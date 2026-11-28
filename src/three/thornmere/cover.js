@@ -17,17 +17,25 @@ export function createCover(count = 8, fall = 1.4) {
   const uniforms = {
     uCoverLo: { value: Array.from({ length: count }, () => far(1e6)) },
     uCoverHi: { value: Array.from({ length: count }, () => far(-1e6)) },
+    uCoverRound: { value: new Array(count).fill(0) },
     uCoverFall: { value: fall }
   };
   const pars = /* glsl */ `
     uniform vec3 uCoverLo[${count}];
     uniform vec3 uCoverHi[${count}];
+    uniform float uCoverRound[${count}];
     uniform float uCoverFall;
     varying vec3 vCoverWorld;
     float coverAt(vec3 p) {
       float c = 0.0;
       for (int i = 0; i < ${count}; i++) {
         vec3 d = max(max(uCoverLo[i] - p, p - uCoverHi[i]), 0.0);
+        // A round room (uCoverRound > 0, its radius): the mask is the upright cylinder of that radius in the box, so the outside of a
+        // round wall, which a square box's corners would reach, keeps the sun and the sky.
+        if (uCoverRound[i] > 0.0) {
+          vec2 mid = (uCoverLo[i].xz + uCoverHi[i].xz) * 0.5;
+          d = vec3(max(length(p.xz - mid) - uCoverRound[i], 0.0), d.y, 0.0);
+        }
         c = max(c, 1.0 - smoothstep(0.0, uCoverFall, length(d)));
       }
       return c;
@@ -41,12 +49,16 @@ export function createCover(count = 8, fall = 1.4) {
 
   return {
     uniforms,
-    /** Give the mask its boxes: `[{ min: [x, y, z], max: [x, y, z] }, ...]`, at most `count`. */
+    /**
+     * Give the mask its boxes: `[{ min: [x, y, z], max: [x, y, z], round?: radius }, ...]`, at most `count`. A box with `round` masks
+     * only the upright cylinder of that radius about its middle (a round room).
+     */
     set(boxes) {
       if (boxes.length > count) throw new Error(`cover: ${boxes.length} boxes, the mask holds ${count}`);
       uniforms.uCoverLo.value.forEach(v => v.setScalar(1e6));
       uniforms.uCoverHi.value.forEach(v => v.setScalar(-1e6));
-      boxes.forEach((b, i) => { uniforms.uCoverLo.value[i].set(...b.min); uniforms.uCoverHi.value[i].set(...b.max); });
+      uniforms.uCoverRound.value.fill(0);
+      boxes.forEach((b, i) => { uniforms.uCoverLo.value[i].set(...b.min); uniforms.uCoverHi.value[i].set(...b.max); uniforms.uCoverRound.value[i] = b.round || 0; });
     },
     /** Patch one lit material (MeshStandardMaterial and its kin). Chains an existing onBeforeCompile; safe to call twice. */
     apply(mat) {

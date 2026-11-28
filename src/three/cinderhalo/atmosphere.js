@@ -110,7 +110,8 @@ export function createChSkyDome(radius = 900) {
 }
 
 export function createChLights({ shadows }) {
-  const key = new THREE.DirectionalLight(new THREE.Color('#f7e6cf'), 1.85);
+  // Realism pass: more sun and less sky, so a face turned from the sun is darker than one turned to it.
+  const key = new THREE.DirectionalLight(new THREE.Color('#f7e6cf'), 2.3);
   key.position.copy(CINDER_SUN).multiplyScalar(240);
   key.castShadow = Boolean(shadows);
   if (shadows) {
@@ -121,7 +122,8 @@ export function createChLights({ shadows }) {
     key.shadow.normalBias = 0.05;
     key.shadow.radius = 2;
   }
-  const hemi = new THREE.HemisphereLight(new THREE.Color('#cfd6dc'), new THREE.Color('#6a6056'), 1.45);
+  // The bounce is the black cinder's, weak and a little warm (was #6a6056, nearly as bright as the sky).
+  const hemi = new THREE.HemisphereLight(new THREE.Color('#c9d2da'), new THREE.Color('#3e3934'), 1.05);
   return { key, hemi };
 }
 
@@ -132,7 +134,7 @@ export function createChEnvironment(renderer) {
   envScene.add(dome);
   const floor = new THREE.Mesh(
     new THREE.CircleGeometry(95, 32),
-    new THREE.MeshBasicMaterial({ color: new THREE.Color('#5a524a') })
+    new THREE.MeshBasicMaterial({ color: new THREE.Color('#3b3632') })
   );
   floor.rotation.x = -Math.PI / 2;
   floor.position.y = -2;

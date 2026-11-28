@@ -23,6 +23,9 @@
 import * as THREE from 'three';
 import { buildBayBench } from '../bench-bay.js';
 import { HOST_PLAN, ROOM } from './site-plan.js';
+import { chamferBoxGeometry, turnedGeometry } from '../kettle/kit.js';
+import { stumpWall, trunkGeometry, rootGeometry, furrowCylinder } from './trunk.js';
+import { noise3 } from '../ember/kit.js';
 
 const LAMP = 0xe8a440;
 const UP = new THREE.Vector3(0, 1, 0);
@@ -34,7 +37,7 @@ function buildTmBench(ctx, { plate, skin }) {
   const M = ctx.M;
   return buildBayBench(ctx, {
     skin, plate,
-    mats: { top: M.benchTop, dark: M.darkSteel, tray: M.catwalk },
+    mats: { top: M.benchTop, dark: M.benchDark || M.darkSteel, tray: M.catwalk },
     tagStyle: { fg: '#1a1e24', bg: '#cfd4dc' },
     dormant(dormant, { height }) {
       const y0 = height + 0.045;
@@ -56,6 +59,17 @@ function buildTmBench(ctx, { plate, skin }) {
 function kitFor(w) {
   const own = (...o) => w.own(...o);
   const { M, t4 } = w;
+  // BUILT SHAPES (the realism pass): every box chamfered and every cylinder bevelled at the rims, uvs in metres with a seeded offset
+  // (Kettle's `chamferBoxGeometry` / `turnedGeometry`), so a material shows one texel density on every part and no two parts show
+  // the same patch. The shapes stay inside the boxes they replace.
+  const seedOf = p => { const v = Math.sin((p?.[0] || 0) * 12.9898 + (p?.[1] || 0) * 78.233 + (p?.[2] || 0) * 37.719) * 43758.5453; return v - Math.floor(v); };
+  const chamfer = (sx, sy, sz) => { const m = Math.min(sx, sy, sz); return m < 0.035 ? 0 : Math.min(0.04, m * 0.16); };
+  const boxGeo = (sx, sy, sz, p) => { const s = seedOf(p); return chamferBoxGeometry(sx, sy, sz, chamfer(sx, sy, sz), [s * 7.3, s * 3.1]); };
+  const cylGeo = (rt, rb, h, seg, p) => {
+    const s = seedOf(p);
+    const bevel = Math.max(rt, rb) < 0.06 || h < 0.03 ? 0 : Math.min(0.04, Math.max(rt, rb) * 0.08, h * 0.2);
+    return turnedGeometry(rt, rb, h, Math.max(seg, 12), { bevel, off: [s * 5.7, s * 2.3] });
+  };
   const place = (m, [x, y, z], rot, shadow) => {
     m.position.set(x, y, z);
     if (rot) m.rotation.set(...rot);
@@ -63,11 +77,11 @@ function kitFor(w) {
     return m;
   };
   const add = (g, geo, mat, p, rot = null, shadow = true) => { const m = place(new THREE.Mesh(own(geo), mat), p, rot, shadow); g.add(m); return m; };
-  const box = (g, s, mat, p, rot = null, shadow = true) => add(g, new THREE.BoxGeometry(...s), mat, p, rot, shadow);
-  const cyl = (g, [rt, rb, h, seg = 14], mat, p, rot = null, shadow = true) => add(g, new THREE.CylinderGeometry(rt, rb, h, seg), mat, p, rot, shadow);
+  const box = (g, s, mat, p, rot = null, shadow = true) => add(g, boxGeo(...s, p), mat, p, rot, shadow);
+  const cyl = (g, [rt, rb, h, seg = 14], mat, p, rot = null, shadow = true) => add(g, cylGeo(rt, rb, h, seg, p), mat, p, rot, shadow);
   const strut = (g, a, b, r, mat, seg = 8) => {
     const va = new THREE.Vector3(...a), vb = new THREE.Vector3(...b);
-    const m = new THREE.Mesh(own(new THREE.CylinderGeometry(r, r, va.distanceTo(vb), seg)), mat);
+    const m = new THREE.Mesh(own(cylGeo(r, r, va.distanceTo(vb), seg, a)), mat);
     m.position.copy(va).add(vb).multiplyScalar(0.5);
     m.quaternion.setFromUnitVectors(UP, vb.clone().sub(va).normalize());
     m.castShadow = m.receiveShadow = t4;
@@ -75,8 +89,14 @@ function kitFor(w) {
     return m;
   };
   const pipe = (g, pts, r, mat) => {
-    for (let i = 0; i < pts.length - 1; i++) strut(g, pts[i], pts[i + 1], r, mat, 10);
-    for (let i = 1; i < pts.length - 1; i++) add(g, new THREE.SphereGeometry(r * 1.02, 10, 8), mat, pts[i], null, false);
+    for (let i = 0; i < pts.length - 1; i++) strut(g, pts[i], pts[i + 1], r, mat, 12);
+    for (let i = 1; i < pts.length - 1; i++) add(g, new THREE.SphereGeometry(r * 1.02, 12, 8), mat, pts[i], null, false);
+  };
+  /** A flange (a collar a little wider than the pipe) at `p` on a run whose axis is `dir`: the joints a real pipe is bolted at. */
+  const flange = (g, p, dir, r, mat) => {
+    const m = add(g, cylGeo(r * 1.55, r * 1.55, Math.max(0.05, r * 0.5), 14, p), mat, p, null, false);
+    m.quaternion.setFromUnitVectors(UP, new THREE.Vector3(...dir).normalize());
+    return m;
   };
   const lamp = (g, x, y, z, { intensity = 9, distance = 14 } = {}) => {
     const mark = new THREE.Object3D();
@@ -85,9 +105,11 @@ function kitFor(w) {
     g.add(mark);
     w.lamps.push(mark);
     box(g, [0.34, 0.12, 0.2], M.lantern, [x, y + 0.1, z], null, false);
-    strut(g, [x, y + 0.16, z], [x, y + 0.7, z], 0.02, M.darkSteel, 5);
+    // A shade over the filament, hung on its rod.
+    cyl(g, [0.08, 0.3, 0.14, 16], M.darkSteel, [x, y + 0.24, z], null, false);
+    strut(g, [x, y + 0.3, z], [x, y + 0.7, z], 0.02, M.darkSteel, 6);
   };
-  return { add, box, cyl, strut, pipe, lamp, own };
+  return { add, box, cyl, strut, pipe, flange, lamp, own };
 }
 
 /** Where slab `i` of `n` stands round the room's centre, and the way it faces. Slab 0 is behind the plate; the door is opposite. */
@@ -122,6 +144,7 @@ function start(w, siteId, name) {
 }
 const finish = h => ({ group: h.g, bench: h.bench, benchLocal: [0, 0, 0], colliders: h.colliders });
 
+const smoothstep = (a, b, t) => { const x = Math.max(0, Math.min(1, (t - a) / (b - a))); return x * x * (3 - 2 * x); };
 /** A deterministic unevenness for piece `i`: 0 to 1. */
 const jag = (i, s = 1) => { const v = Math.sin(i * 12.9898 * s + 4.1) * 43758.5453; return v - Math.floor(v); };
 
@@ -131,13 +154,27 @@ export function buildTappedStump(w) {
   const h = start(w, 'site-1', 'tapped-stump');
   const { k, M, g } = h;
   const R = ROOM.r + 0.55; const N = 28;
-  // Bark ribs all round, uneven in height like a broken stump; the crown closes it overhead.
-  h.colliders.push(...ring(N, R, 2, (i, at) => {
-    const tall = 6.2 + jag(i) * 2.6;
-    const thick = 1.0 + jag(i, 3) * 0.5;
-    k.box(g, [(2 * Math.PI * R) / N + 0.12, tall, thick], i % 2 ? M.bark : M.barkDark, [at.x, tall / 2 - 0.3, at.z], [0, at.a, 0]);
-  }));
-  k.cyl(g, [1.2, R + 0.9, 3.6, 18], M.barkDark, [0, 7.4, CZ]);
+  // One hollow stump: a wall of bark a metre through, furrowed outside and flared into buttresses at its foot, broken off raggedly
+  // between 6 and 9 m up, with the door cut through it (trunk.js `stumpWall`). Built in one piece per slab, so no piece's box
+  // reaches the lamp by the door; the colliders are the slabs' as before.
+  h.colliders.push(...ring(N, R, 2, () => {}));
+  // The broken top: two long rises round the ring, broader lumps, and splinters a hand wide.
+  const top = a => {
+    const c = Math.cos(a), s2 = Math.sin(a);
+    return 5.9 + 1.2 * (0.5 + 0.5 * Math.sin(a * 2 + 0.7)) + 1.5 * Math.pow(noise3(c * 3 + 9, 1.7, s2 * 3, 0x5c), 1.5) + 0.45 * noise3(c * 26, 4.2, s2 * 26, 0x5d);
+  };
+  const gap = Math.PI / N - 0.06 / R;
+  const span = Math.PI * 2 - 2 * gap;
+  const pieces = 27;
+  // The buttresses die away toward the door, where the lamp stands close.
+  const flare = a => 0.12 + 0.53 * smoothstep(gap + 0.35, gap + 0.8, Math.min(a, Math.PI * 2 - a));
+  for (let i = 0; i < pieces; i++) {
+    const a0 = gap + (span * i) / pieces, a1 = gap + (span * (i + 1)) / pieces;
+    const m = k.add(g, stumpWall({ r: R, thick: 1.0, a0, a1, top, seed: 0x51, capStart: i === 0, capEnd: i === pieces - 1, flare }), M.barkV, [0, 0, CZ]);
+    m.name = 'stump-wall';
+  }
+  // The broken crown closing it overhead, ragged at the top, its underside the dark heartwood seen from inside.
+  k.add(g, trunkGeometry(1.2, R + 0.2, 3.6, { seed: 0x52, broken: 0.9, flare: 0, bottom: true }), M.barkDarkV, [0, 7.4, CZ]);
   // The door's lintel: a slab of bark across the gap.
   k.box(g, [4.6, 1.6, 1.1], M.bark, [0, 5.6, CZ + R]);
   // Tapping: three spouts in the back wall run pitch into pails on a timber shelf; a settling tank beside them.
@@ -146,6 +183,7 @@ export function buildTappedStump(w) {
   for (const x of [-2.2, 2.2]) k.box(g, [0.14, 0.9, 0.8], M.timber, [x, 0.45, zb + 0.5]);
   [-1.6, 0, 1.6].forEach(x => {
     k.pipe(g, [[x, 2.2, zb - 0.3], [x, 2.0, zb + 0.3], [x, 1.5, zb + 0.5]], 0.07, M.brass);
+    k.flange(g, [x, 2.19, zb - 0.22], [0, 0.33, 1], 0.07, M.brass);
     k.cyl(g, [0.26, 0.2, 0.42, 14], M.rusted, [x, 1.17, zb + 0.5]);
     k.cyl(g, [0.22, 0.22, 0.03, 14], M.pitch, [x, 1.36, zb + 0.5], null, false);
   });
@@ -195,16 +233,19 @@ export function buildMirrorVault(w) {
   const h = start(w, 'site-3', 'mirror-vault');
   const { k, M, g } = h;
   const R = ROOM.r + 0.6; const N = 22;
-  // Roots as thick as trunks come down from the tree overhead and stand in the ground; the front is open.
+  // Roots as thick as trunks come down from the tree overhead, bowing out as they fall and spreading where they enter the ground
+  // (trunk.js `rootGeometry`); the front is open. Each root runs from inside the roof's foot to a little outside the ring.
   h.colliders.push(...ring(N, R, 6, (i, at) => {
-    const lean = 0.12 + jag(i) * 0.1;
     const rb = 1.25 + jag(i, 2) * 0.35;
-    k.cyl(g, [rb * 0.55, rb, 6.8, 9], i % 2 ? M.root : M.bark, [at.x - Math.sin(at.a) * 0.5, 3.1, at.z - Math.cos(at.a) * 0.5], [-lean * Math.cos(at.a), 0, lean * Math.sin(at.a)]);
+    const ux = Math.sin(at.a), uz = Math.cos(at.a);
+    const bow = 0.3 + jag(i) * 0.5;
+    const pt = (rr, y) => [ux * rr, y, CZ + uz * rr];
+    k.add(g, rootGeometry([pt(R - 1.3, 5.7), pt(R - 0.7 + bow * 0.4, 3.6), pt(R + bow * 0.3, 1.2), pt(R + 0.5, -0.3)], rb * 0.6, rb * 0.92, { seed: 0x300 + i }),
+      i % 2 ? M.rootV : M.barkV, [0, 0, 0]);
   }, 0.9));
   // The foot of the tree itself, spread over the roots as the roof, and its trunk going up out of sight.
-  const roof = k.add(g, new THREE.SphereGeometry(1, 20, 12), M.barkDark, [0, 6.9, CZ]);
-  roof.scale.set(R + 1.6, 1.9, R + 1.6);
-  k.cyl(g, [3.2, 4.6, 16, 14], M.bark, [0, 16, CZ - 0.5]);
+  k.add(g, trunkGeometry(4.6, R + 1.6, 3.8, { seed: 0x31, flare: 0, bottom: true, depth: 0.2 }), M.barkDarkV, [0, 6.9, CZ]);
+  k.add(g, trunkGeometry(3.2, 4.6, 16, { seed: 0x32, flare: 0, depth: 0.18 }), M.barkV, [0, 16.9, CZ - 0.5]);
   // Behind the plate: a tall polished plate on a frame (a mirror), and a second, turned, beside it.
   const zb = CZ - R + 2.0;
   k.box(g, [3.0, 3.6, 0.08], M.mirror, [0, 2.3, zb], null, false);
@@ -227,7 +268,9 @@ export function buildWoodAcidPit(w) {
   const R = ROOM.r + 0.45; const N = 30;
   // The floor is dished into the mound. Piles driven round it hold back the pitch and carry a deck of timbers overhead.
   h.colliders.push(...ring(N, R, 2, (i, at) => {
-    k.cyl(g, [0.72, 0.8, 6.4, 8], i % 2 ? M.timber : M.timberDark, [at.x, 2.9, at.z]);
+    // Each pile a little off plumb and of its own girth, as driven.
+    const lean = (jag(i, 7) - 0.5) * 0.035;
+    k.cyl(g, [0.68 + jag(i, 3) * 0.06, 0.8, 6.4, 14], i % 2 ? M.timber : M.timberDark, [at.x, 2.9, at.z], [lean * Math.cos(at.a), 0, -lean * Math.sin(at.a)]);
   }));
   for (let i = -5; i <= 5; i++) k.box(g, [1.5, 0.34, 2 * Math.sqrt(Math.max(1, (R + 0.8) ** 2 - (i * 1.62) ** 2))], i % 2 ? M.timber : M.timberDark, [i * 1.62, 5.75, CZ]);
   for (const z of [-4.5, 0, 4.5]) k.box(g, [2 * (R + 0.4), 0.4, 0.4], M.timberDark, [0, 5.4, CZ + z]);
@@ -235,6 +278,8 @@ export function buildWoodAcidPit(w) {
   const zb = CZ - R + 2.4;
   const kiln = k.add(g, new THREE.SphereGeometry(1.7, 18, 12, 0, Math.PI * 2, 0, Math.PI / 2), M.brick, [-2.6, 0, zb]);
   kiln.scale.y = 1.25;
+  // The kiln's footing course, a little proud of the dome.
+  k.cyl(g, [1.74, 1.8, 0.28, 24], M.brick, [-2.6, 0.12, zb]);
   k.box(g, [0.9, 0.9, 0.3], M.darkSteel, [-2.6, 0.5, zb + 1.62]);
   k.pipe(g, [[-2.6, 2.1, zb], [-2.6, 2.9, zb], [1.2, 2.9, zb], [1.2, 1.6, zb]], 0.1, M.copper);
   k.box(g, [3.2, 0.5, 0.8], M.timber, [1.4, 1.5, zb]);
@@ -254,12 +299,13 @@ export function buildFallenTrunk(w) {
   const { k, M, g } = h;
   const R = 7.4; const z0 = CZ - 8.4; const z1 = CZ + 9.0; const len = z1 - z0;
   // A hollow trunk lying along the mound: its shell arches overhead from one side of the floor to the other; the far end is whole.
-  const shell = k.add(g, new THREE.CylinderGeometry(R, R * 1.06, len, 26, 1, true, -Math.PI / 2, Math.PI), M.barkShell, [0, 0, (z0 + z1) / 2], [-Math.PI / 2, 0, 0]);
+  // Its bark is furrowed outside and its heartwood rough inside (trunk.js `furrowCylinder`); both baked darker in the furrows.
+  const shell = k.add(g, furrowCylinder(new THREE.CylinderGeometry(R, R * 1.06, len, 160, 12, true, -Math.PI / 2, Math.PI), { seed: 0x501, sign: -1, depth: 0.06, shade: 0.8, fadeFoot: true }), M.barkShellV, [0, 0, (z0 + z1) / 2], [-Math.PI / 2, 0, 0]);
   shell.userData.openShell = true;
-  const outer = k.add(g, new THREE.CylinderGeometry(R + 0.8, R * 1.06 + 0.8, len, 26, 1, true, -Math.PI / 2, Math.PI), M.barkDark, [0, 0, (z0 + z1) / 2], [-Math.PI / 2, 0, 0]);
+  const outer = k.add(g, furrowCylinder(new THREE.CylinderGeometry(R + 0.8, R * 1.06 + 0.8, len, 180, 12, true, -Math.PI / 2, Math.PI), { seed: 0x502, depth: 0.12, inward: true, fadeFoot: true }), M.barkDarkV, [0, 0, (z0 + z1) / 2], [-Math.PI / 2, 0, 0]);
   outer.userData.openShell = true;
   // Its butt end, closed; the broken end is a ragged ring of shell with the way in through it.
-  k.add(g, new THREE.CylinderGeometry(R * 1.06 + 0.8, R * 1.06 + 0.8, 0.9, 26, 1, false, -Math.PI / 2, Math.PI), M.barkDark, [0, 0, z0 - 0.4], [-Math.PI / 2, 0, 0]);
+  k.add(g, furrowCylinder(new THREE.CylinderGeometry(R * 1.06 + 0.8, R * 1.06 + 0.8, 0.9, 120, 1, false, -Math.PI / 2, Math.PI), { seed: 0x503, depth: 0.1, inward: true, fadeFoot: true }), M.barkDarkV, [0, 0, z0 - 0.4], [-Math.PI / 2, 0, 0]);
   for (let i = 0; i < 9; i++) {
     const a = (i / 8) * Math.PI;
     const x = -Math.cos(a) * (R + 0.4); const y = Math.sin(a) * (R + 0.4);
@@ -292,7 +338,8 @@ export function buildPlateWorks(w) {
   const R = ROOM.r + 0.7;
   // Two stumps either side, and one cast plate of the fortress armour leaning across them for a roof.
   for (const s of [-1, 1]) {
-    k.cyl(g, [2.3, 2.9, 6.2, 12], M.bark, [s * (R + 1.2), 3.0, CZ]);
+    // Sawn level where the plate was laid on them; furrowed. No flare: the walk comes right up to them.
+    k.add(g, trunkGeometry(2.3, 2.76, 6.2, { seed: s > 0 ? 0x61 : 0x62, flare: 0, depth: 0.12 }), M.barkV, [s * (R + 1.2), 3.0, CZ]);
     h.colliders.push({ lx: s * (R + 1.2), lz: CZ, r: 2.9 });
   }
   k.box(g, [2 * R + 6.4, 0.42, 2 * R + 2.4], M.armour, [0, 6.75, CZ], [0.075, 0, 0]);

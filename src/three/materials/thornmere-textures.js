@@ -79,3 +79,26 @@ export function ribbedBark(opts = {}) {
     return c;
   }, { normalStrength: 3.2, aoStrength: 1.5 });
 }
+
+/**
+ * The tar lake's skin (the realism pass): a slow surface of low folds and bulges where the tar has crept, a few shallow wrinkles,
+ * and patches dulled by dust and dried skin. Near black everywhere; the roughness is what makes it tar: wet-glossy in the folds,
+ * matte on the dusty skin. The world lays one tile over 24 m.
+ */
+export function tarSkin(opts = {}) {
+  const { size = texSize(512), seed = 41 } = opts;
+  const S = size;
+  const sd = hashStr(`tarskin${seed}`);
+  const height = heightField(S, (u, v) => {
+    const swell = fbm(u * 3, v * 3, { octaves: 3, period: 3, seed: sd });
+    const fold = Math.abs(fbm(u * 6 + swell * 0.8, v * 6, { octaves: 2, period: 6, seed: sd ^ 3 }) - 0.5) * 2;
+    const wrinkle = fbm(u * 22, v * 22, { octaves: 2, period: 22, seed: sd ^ 7 });
+    return 0.5 + (swell - 0.5) * 0.6 - Math.pow(1 - fold, 3) * 0.08 + (wrinkle - 0.5) * 0.03;
+  });
+  const [wet, skin] = [hex('#0c0c0b'), hex('#1e1d1a')];
+  return surface(S, height, (h, u, v, rough) => {
+    const dust = clamp01((fbm(u * 4, v * 4, { octaves: 3, period: 4, seed: sd ^ 0x31 }) - 0.56) * 2.5);
+    rough(0.08 + dust * 0.3 + clamp01(h - 0.55) * 0.08);
+    return mix(wet, skin, dust * 0.8);
+  }, { normalStrength: 0.8, aoStrength: 0.3 });
+}

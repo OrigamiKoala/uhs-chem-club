@@ -10,7 +10,7 @@
 
 import * as THREE from 'three';
 import { fbm2, buildRibbon, buildDisc } from '../ember/terrain.js';
-import { height, MOUNDS, RIDGES, TAR_LEVEL, LAKE_BED, EDGE_IN, RIDGE_HALF, PAD_R, PAD_RISE } from './site-plan.js';
+import { height, MOUNDS, RIDGES, TAR_LEVEL, LAKE_BED, EDGE_IN, RIDGE_HALF, PAD_R, PAD_RISE, HOST_PLAN, ROOM } from './site-plan.js';
 
 export { buildRibbon, buildDisc };
 
@@ -58,6 +58,30 @@ function onTop(x, z) {
   return k;
 }
 
+/**
+ * CONTACT SHADE (the realism pass), baked into the ground's colour: where a room's wall stands on the crust, the ground at its foot
+ * gets less sky, dark in a band outside the wall and inside it, and a room's floor is shaded as a whole. Measured from the plan's
+ * room centres, so it lies where the walls are; the doorway (toward `face`) is left open.
+ */
+const WALLED = { 'tapped-stump': [ROOM.r + 0.55, 0.36, 0.22], 'tar-still': [ROOM.r + 0.5, 0.34, 0.22], 'wood-acid-pit': [ROOM.r + 0.45, 0.28, 0.25], 'mirror-vault': [ROOM.r + 0.9, 0.3, 0.86] };
+function contactShade(x, z) {
+  let k = 1;
+  for (const plan of Object.values(HOST_PLAN)) {
+    const w = WALLED[plan.structure];
+    if (!w) continue;
+    const [R, depth, door] = w;
+    const dx = x - plan.centre[0], dz = z - plan.centre[1];
+    const d = Math.hypot(dx, dz);
+    if (d > R + 4) continue;
+    const toDoor = d > 0.01 ? (dx * plan.face[0] + dz * plan.face[1]) / d : 0;
+    const open = smooth(Math.cos(door + 0.15), Math.cos(Math.max(0.01, door - 0.15)), toDoor);
+    const band = Math.exp(-(((d - (R + 0.7)) / 1.1) ** 2)) + 0.8 * Math.exp(-(((d - (R - 0.8)) / 0.9) ** 2));
+    const floor = 1 - smooth(R - 1.5, R - 0.2, d);
+    k *= 1 - (Math.min(1, band) * depth * (1 - open) + floor * 0.16);
+  }
+  return k;
+}
+
 function groundTint(x, z, y) {
   if (y <= LAKE_BED + 0.05) return TINT.bed;
   const above = y - TAR_LEVEL;
@@ -71,7 +95,8 @@ function groundTint(x, z, y) {
   c = mix3(c, t, top);
   const ridge = onRidge(x, z) * smooth(0.2, 0.6, above);
   c = mix3(c, mix3(TINT.root, TINT.worn, fbm2(x * 0.3, z * 0.3, 17, 2)), ridge * 0.85);
-  return c;
+  const shade = contactShade(x, z);
+  return [c[0] * shade, c[1] * shade, c[2] * shade];
 }
 
 export function buildThornmereTerrainGeometry() {

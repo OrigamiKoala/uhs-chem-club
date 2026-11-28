@@ -98,7 +98,7 @@ export function createLsSkyDome(radius = 900) {
 }
 
 export function createLsLights({ shadows }) {
-  const key = new THREE.DirectionalLight(new THREE.Color('#f0c49a'), 1.85);
+  const key = new THREE.DirectionalLight(new THREE.Color('#f0c49a'), 1.7);
   key.position.copy(LODESTONE_SUN).multiplyScalar(240);
   key.castShadow = Boolean(shadows);
   if (shadows) {
@@ -109,7 +109,9 @@ export function createLsLights({ shadows }) {
     key.shadow.normalBias = 0.05;
     key.shadow.radius = 2;
   }
-  const hemi = new THREE.HemisphereLight(new THREE.Color('#b08a74'), new THREE.Color('#4a3428'), 1.25);
+  // The fill: the sky above, and below it the light the red rock and grit throw back, which in a slot canyon is most
+  // of the light there is (warm, and brighter than the soil's own colour would suggest, off the sunlit upper walls).
+  const hemi = new THREE.HemisphereLight(new THREE.Color('#b08a74'), new THREE.Color('#7c4a32'), 1.45);
   return { key, hemi };
 }
 
@@ -120,7 +122,7 @@ export function createLsEnvironment(renderer) {
   envScene.add(dome);
   const floor = new THREE.Mesh(
     new THREE.CircleGeometry(95, 32),
-    new THREE.MeshBasicMaterial({ color: new THREE.Color('#4e3a30') })
+    new THREE.MeshBasicMaterial({ color: new THREE.Color('#7a4632') })
   );
   floor.rotation.x = -Math.PI / 2;
   floor.position.y = -2;

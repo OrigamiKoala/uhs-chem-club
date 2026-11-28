@@ -28,6 +28,7 @@
 import * as THREE from 'three';
 import { buildBayBench } from '../bench-bay.js';
 import { HOST_PLAN, CELL } from './site-plan.js';
+import { chamferBoxGeometry, turnedGeometry } from '../kettle/kit.js';
 
 const LAMP = 0xe8a440;
 const UP = new THREE.Vector3(0, 1, 0);
@@ -59,18 +60,34 @@ function buildChBench(ctx, { plate, skin }) {
 function kitFor(w) {
   const own = (...o) => w.own(...o);
   const { M, t4 } = w;
+  // BUILT SHAPES (realism pass): every box chamfered and every cylinder turned with bevelled rims, inside the envelope
+  // the stock shape had, uvs in metres with a seeded offset per part; steel takes the world's metric clones
+  // (`w.metricMat`), so a panel is the same size on a 0.3 m bracket and a 12 m truss. The bench is not built here.
+  const mm = mat => w.metricMat?.get(mat) || mat;
+  const seed = p => { const v = Math.sin((p?.[0] || 0) * 12.9898 + (p?.[1] || 0) * 78.233 + (p?.[2] || 0) * 37.719) * 43758.5453; return v - Math.floor(v); };
+  const boxGeo = (sx, sy, sz, p) => {
+    const m = Math.min(sx, sy, sz);
+    const c = m < 0.035 ? 0 : Math.min(m > 0.5 ? 0.045 : 0.03, m * 0.16);
+    const s = seed(p);
+    return chamferBoxGeometry(sx, sy, sz, c, [s * 7.3, s * 3.1]);
+  };
+  const cylGeo = (rt, rb, h, seg, p) => {
+    const s = seed(p);
+    const bevel = Math.max(rt, rb) < 0.06 || h < 0.03 ? 0 : Math.min(0.035, Math.max(rt, rb) * 0.08, h * 0.2);
+    return turnedGeometry(rt, rb, h, seg, { bevel, off: [s * 5.7, s * 2.3] });
+  };
   const place = (m, [x, y, z], rot, shadow) => {
     m.position.set(x, y, z);
     if (rot) m.rotation.set(...rot);
     if (shadow) m.castShadow = m.receiveShadow = t4;
     return m;
   };
-  const add = (g, geo, mat, p, rot = null, shadow = true) => { const m = place(new THREE.Mesh(own(geo), mat), p, rot, shadow); g.add(m); return m; };
-  const box = (g, s, mat, p, rot = null, shadow = true) => add(g, new THREE.BoxGeometry(...s), mat, p, rot, shadow);
-  const cyl = (g, [rt, rb, h, seg = 14], mat, p, rot = null, shadow = true) => add(g, new THREE.CylinderGeometry(rt, rb, h, seg), mat, p, rot, shadow);
+  const add = (g, geo, mat, p, rot = null, shadow = true) => { const m = place(new THREE.Mesh(own(geo), mm(mat)), p, rot, shadow); g.add(m); return m; };
+  const box = (g, s, mat, p, rot = null, shadow = true) => add(g, boxGeo(...s, p), mat, p, rot, shadow);
+  const cyl = (g, [rt, rb, h, seg = 14], mat, p, rot = null, shadow = true) => add(g, cylGeo(rt, rb, h, seg, p), mat, p, rot, shadow);
   const strut = (g, a, b, r, mat, seg = 8) => {
     const va = new THREE.Vector3(...a), vb = new THREE.Vector3(...b);
-    const m = new THREE.Mesh(own(new THREE.CylinderGeometry(r, r, va.distanceTo(vb), seg)), mat);
+    const m = new THREE.Mesh(own(cylGeo(r, r, va.distanceTo(vb), seg, a)), mm(mat));
     m.position.copy(va).add(vb).multiplyScalar(0.5);
     m.quaternion.setFromUnitVectors(UP, vb.clone().sub(va).normalize());
     m.castShadow = m.receiveShadow = t4;
@@ -87,6 +104,9 @@ function kitFor(w) {
     w.lamps.push(mark);
     box(g, [0.34, 0.12, 0.2], M.lantern, [x, y + 0.1, z], null, false);
     strut(g, [x, y + 0.16, z], [x, y + drop, z], 0.02, M.darkSteel, 5);
+    // The conduit that feeds it: up the drop rod and along the soffit to the nearest side wall.
+    const wallX = x < 0 ? IN.x0 + 0.06 : IN.x1 - 0.06;
+    strut(g, [x, y + drop, z], [wallX, y + drop, z], 0.016, M.darkSteel, 5);
   };
   return { add, box, cyl, strut, span, lamp, own };
 }
@@ -123,7 +143,39 @@ function shell(h, plan, { roofY = CELL.roof, wallMat = null, vestMat = null } = 
   h.colliders.push(coll(lo, hi, V.z1 - 0.05, V.z1 + WT), coll(n0, n1, Z1, V.z1));
   // The vestibule's lamp, and a lamp each side of the plate.
   k.lamp(g, ((V.x0 + V.x1) / 2) * m, VR - 0.75, (V.z0 + V.z1) / 2, { intensity: 6, distance: 9, drop: 0.7 });
+  // Steel frames (realism pass): angle jambs and a head at the vestibule's opening, a lining round the inner door,
+  // and a coping along the vestibule roof's open end. A shielded door is framed in steel; concrete arrises chip.
+  const fx = far - m * 0.05;
+  for (const z of [Z1 + 0.05, V.z1 - 0.05]) k.span(g, fx - 0.05, fx + 0.05, 0, VR, z - 0.05, z + 0.05, M.darkSteel);
+  k.span(g, fx - 0.05, fx + 0.05, VR - 0.1, VR, Z1, V.z1, M.darkSteel);
+  for (const x of [d0 + 0.03, d1 - 0.03]) k.span(g, x - 0.03, x + 0.03, 0, 2.9, IN.z1, Z1, M.darkSteel);
+  k.span(g, d0, d1, 2.84, 2.9, IN.z1, Z1, M.darkSteel);
+  // A sill of worn steel plate across each doorway, flush with the floor.
+  k.span(g, d0, d1, 0, 0.02, IN.z1, Z1, M.darkSteel, false);
+  k.span(g, lo, hi, VR + 0.45, VR + 0.6, V.z1 - 0.1, V.z1 + WT + 0.05, wm);
   return (d0 + d1) / 2;
+}
+
+/**
+ * A coping round a flat roof's edge at `y` (its top surface): dressed concrete 0.36 m wide and 0.2 m high, oversailing
+ * the walls by 5 cm so rain drips clear of them, in lengths with a joint every 2.4 m or so.
+ */
+function coping(h, y, mat = null) {
+  const { k, M, g } = h;
+  const cm = mat || M.concrete;
+  const X0 = IN.x0 - WT - 0.05; const X1 = IN.x1 + WT + 0.05; const Z0 = IN.z0 - WT - 0.05; const Z1 = IN.z1 + WT + 0.05;
+  const run = (a, b, along, at, inward) => {
+    const n = Math.max(1, Math.round((b - a) / 2.4));
+    for (let i = 0; i < n; i++) {
+      const s0 = a + ((b - a) * i) / n + 0.006; const s1 = a + ((b - a) * (i + 1)) / n - 0.006;
+      if (along === 'x') k.span(g, s0, s1, y, y + 0.2, Math.min(at, at + inward), Math.max(at, at + inward), cm);
+      else k.span(g, Math.min(at, at + inward), Math.max(at, at + inward), y, y + 0.2, s0, s1, cm);
+    }
+  };
+  run(X0, X1, 'x', Z0, 0.36);
+  run(X0, X1, 'x', Z1, -0.36);
+  run(Z0 + 0.36, Z1 - 0.36, 'z', X0, 0.36);
+  run(Z0 + 0.36, Z1 - 0.36, 'z', X1, -0.36);
 }
 
 function start(w, siteId, name) {
@@ -157,16 +209,22 @@ export function buildDrumStore(w) {
   gable.absarc(0, cy - 4.6, R, Math.PI / 2 - half, Math.PI / 2 + half, false);
   gable.lineTo(-7.2, 0);
   for (const z of [IN.z0 - WT, IN.z1]) k.add(g, new THREE.ExtrudeGeometry(gable, { depth: WT, bevelEnabled: false, curveSegments: 16 }), M.concrete, [0, 4.6, z]);
-  // Drums racked two high behind the plate, and down the left wall.
+  // Drums racked two high behind the plate, and down the left wall. A steel drum is not a plain cylinder: two rolled
+  // hoops stand proud of its side, and its lid sits in a rolled chime.
+  const drum = (x, y, z, mat) => {
+    k.cyl(g, [0.3, 0.3, 1.0, 18], mat, [x, y, z]);
+    for (const dy of [-0.18, 0.18]) k.cyl(g, [0.318, 0.318, 0.035, 18], mat, [x, y + dy, z], null, false);
+    for (const dy of [-0.5, 0.5]) k.cyl(g, [0.32, 0.32, 0.05, 18], M.darkSteel, [x, y + dy, z], null, false);
+  };
   const rack = (x0, x1, z, along) => {
     for (const y of [0.05, 1.25]) k.span(g, along ? x0 : x0, along ? x1 : x1, y, y + 0.08, z - 0.55, z + 0.55, M.darkSteel);
-    for (let x = x0 + 0.4; x < x1 - 0.2; x += 0.8) for (const y of [0.13, 1.33]) k.cyl(g, [0.32, 0.32, 1.05, 14], (Math.round(x * 3) % 3) ? M.drum : M.drumYellow, [x, y + 0.53, z]);
+    for (let x = x0 + 0.4; x < x1 - 0.2; x += 0.8) for (const y of [0.13, 1.33]) drum(x, y + 0.53, z, (Math.round(x * 3) % 3) ? M.drum : M.drumYellow);
   };
   rack(-5.6, 5.6, -4.6, true);
   k.span(g, -6.1, -5.95, 0, 2.6, -4.1, -5.1, M.darkSteel);
   k.span(g, 5.95, 6.1, 0, 2.6, -4.1, -5.1, M.darkSteel);
   h.colliders.push(coll(-6.2, 6.2, -5.4, -4.0));
-  for (let z = -2.6; z < 5.4; z += 0.8) for (const y of [0.13, 1.33]) k.cyl(g, [0.32, 0.32, 1.05, 14], (Math.round(z * 3) % 2) ? M.drum : M.drumYellow, [-5.55, y + 0.53, z]);
+  for (let z = -2.6; z < 5.4; z += 0.8) for (const y of [0.13, 1.33]) drum(-5.55, y + 0.53, z, (Math.round(z * 3) % 2) ? M.drum : M.drumYellow);
   k.span(g, -6.2, -4.9, 1.25, 1.33, -3.0, 5.4, M.darkSteel);
   h.colliders.push(coll(-6.2, -4.85, -3.0, 5.4));
   // The counter cabinet on the right wall.
@@ -185,6 +243,7 @@ export function buildShieldCell(w) {
   const { k, M, g } = h;
   shell(h, h.plan, { roofY: 5.2 });
   slab(h, 5.2, 0.6, M.concreteDark);
+  coping(h, 5.8);
   for (let z = IN.z0 + 1.2; z < IN.z1; z += 2.6) k.span(g, IN.x0, IN.x1, 4.75, 5.2, z - 0.2, z + 0.2, M.darkSteel);
   // The lead wall behind the plate, its window, and the two arms that reach through it.
   k.span(g, -6.2, -1.4, 0, 4.2, -5.4, -4.3, M.lead);
@@ -249,6 +308,7 @@ export function buildSeparationHall(w) {
   const { k, M, g } = h;
   shell(h, h.plan, { roofY: 7.0 });
   slab(h, 7.0, 0.5, M.concreteDark);
+  coping(h, 7.5);
   // Trusses under the roof, across the hall.
   for (let z = IN.z0 + 1.4; z < IN.z1; z += 3.0) {
     k.span(g, IN.x0, IN.x1, 6.75, 6.95, z - 0.1, z + 0.1, M.darkSteel);
@@ -282,6 +342,7 @@ export function buildCaskVault(w) {
   const { k, M, g } = h;
   shell(h, h.plan, { roofY: 5.6 });
   slab(h, 5.6, 0.7, M.concreteDark);
+  coping(h, 6.3);
   for (let x = IN.x0 + 1.0; x < IN.x1; x += 2.4) k.span(g, x - 0.25, x + 0.25, 4.65, 5.6, IN.z0, IN.z1, M.concrete);
   // Air slots in the back wall.
   for (let x = -5; x <= 5; x += 2.5) k.span(g, x - 0.5, x + 0.5, 3.6, 4.0, IN.z0 - 0.02, IN.z0 + 0.01, M.glassDark, false);
@@ -289,6 +350,8 @@ export function buildCaskVault(w) {
   const cask = (x, z, r = 0.62) => {
     k.cyl(g, [r, r, 3.2, 16], M.cask, [x, 1.6, z]);
     k.cyl(g, [r + 0.06, r + 0.06, 0.18, 16], M.darkSteel, [x, 3.25, z]);
+    for (let b = 0; b < 8; b++) { const a = (b / 8) * Math.PI * 2; k.cyl(g, [0.035, 0.035, 0.05, 6], M.steel, [x + Math.cos(a) * (r - 0.06), 3.365, z + Math.sin(a) * (r - 0.06)], null, false); }
+    k.cyl(g, [r + 0.03, r + 0.03, 0.1, 16], M.darkSteel, [x, 0.05, z], null, false);
     for (const a of [0, Math.PI / 2, Math.PI, 1.5 * Math.PI]) k.box(g, [0.16, 0.12, 0.05], M.glassDark, [x + Math.cos(a) * (r + 0.02), 0.5, z + Math.sin(a) * (r + 0.02)], [0, -a, 0], false);
   };
   for (let x = -3.2; x <= 3.2; x += 1.6) cask(x, -4.5);

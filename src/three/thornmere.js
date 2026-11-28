@@ -15,16 +15,18 @@
 import * as THREE from 'three';
 import thornmereData from './world-data/thornmere.json' with { type: 'json' };
 import { tierAtLeast } from './tier.js';
-import { platedMetal, buildMaterial, enableAO, texSize, mergeStatic, consolidateStatic } from './materials/pbr-kit.js';
+import { platedMetal, buildMaterial, enableAO, texSize, mergeStatic, consolidateStatic, addWorldVariation } from './materials/pbr-kit.js';
+import { loadTexturePack, dressFromPack, packsAvailable } from './materials/texture-pack.js';
 import { depotConcrete, haulRoad } from './materials/lodestone-textures.js';
-import { crackedPitch, ribbedBark } from './materials/thornmere-textures.js';
+import { crackedPitch, ribbedBark, tarSkin } from './materials/thornmere-textures.js';
+import { tarLine } from './thornmere/grime.js';
 import {
   createTmSkyDome, createTmLights, followTmShadow, createTmEnvironment, tmSkyUniforms, followCamera, TMSKY
 } from './thornmere/atmosphere.js';
 import { makeThornmereField, buildThornmereTerrainGeometry } from './thornmere/terrain.js';
-import { shoreColliders, coverBoxes } from './thornmere/site-plan.js';
+import { shoreColliders, coverBoxes, HOST_PLAN } from './thornmere/site-plan.js';
 import { createCover } from './thornmere/cover.js';
-import { buildLampPost, buildLandingPad, buildCarapaceGate, buildTar, buildVista } from './thornmere/plant.js';
+import { buildLampPost, buildLandingPad, buildCarapaceGate, buildTar, buildPools, buildVista } from './thornmere/plant.js';
 import { yawPoint } from './ember/kit.js';
 import { HOST_BUILDERS } from './thornmere/stations.js';
 import { LampPool } from './lamp-pool.js';
@@ -60,7 +62,10 @@ export class ThornmereWorld {
     this.field = makeThornmereField();
     this.cover = createCover(8);
     this.coverBoxes = coverBoxes();
-    this.cover.set(this.coverBoxes);
+    // The realism pass: the round rooms' masks are round (cover.js `round`), a little inside their walls, so the outside of a stump
+    // or a ring of piles is lit by the day and only the room within is dark. The fallen trunk and the plate works keep their boxes.
+    const ROUND = { 'tapped-stump': 7.5, 'tar-still': 7.5, 'wood-acid-pit': 7.4, 'mirror-vault': 7.9 };
+    this.cover.set(this.coverBoxes.map((b, i) => ({ ...b, round: ROUND[Object.values(HOST_PLAN)[i].structure] || 0 })));
 
     this.initMaterials();
     this.initLighting();
@@ -74,6 +79,7 @@ export class ThornmereWorld {
     this.bakeStatics();
     this.buildColliders();
     this.enableAmbientOcclusion();
+    this.initPacks();
     // The people who work here, walking their rounds (`npc/attach.js`, `src/npc/crews/thornmere.js`).
     this.crew = attachCrew(this, 'thornmere');
   }
@@ -101,19 +107,27 @@ export class ThornmereWorld {
   initMaterials() {
     const M = {};
     const std = o => new THREE.MeshStandardMaterial(o);
-    const metal = (paint, base, rust, seed, weather, panels = 2, size = 256) => {
-      const m = buildMaterial(platedMetal({ paint, metal: base, rust, panels, seed, weather, size: texSize(size) }), { repeat: 2, roughness: 1.0 });
+    // A copy of a material sharing its maps (`clone` would push the canvas maps listed in userData through JSON).
+    const variant = (m, extra = {}) => { const ud = m.userData; m.userData = {}; const c = m.clone(); m.userData = ud; c.userData = { ...ud }; Object.assign(c, extra); return c; };
+    // EVERY REPEAT IS METRIC (the realism pass): the rooms, the gate and the far country lay their uvs in metres
+    // (stations.js / plant.js built shapes, trunk.js), so a material's repeat is 1 / its tile in metres and one texel
+    // density holds across the world. The bench, the lamp posts and the landing pad keep stock uvs (0..1 a face) and wear
+    // the `Stock` materials below at the old repeats.
+    const metal = (paint, base, rust, seed, weather, panels = 2, size = 256, repeat = 1 / 1.6) => {
+      const m = buildMaterial(platedMetal({ paint, metal: base, rust, panels, seed, weather, size: texSize(size) }), { repeat, roughness: 1.0 });
       m.normalScale.set(1.2, 1.2);
       m.aoMapIntensity = 0.85;
       return m;
     };
 
     const stone = depotConcrete({ size: texSize(512), seed: 29 });
-    M.concrete = buildMaterial(stone, { repeat: 1, roughness: 1.0 });
+    M.concrete = buildMaterial(stone, { repeat: 1 / 2.5, roughness: 1.0 });
+    M.concreteStock = buildMaterial(stone, { repeat: 1, roughness: 1.0 });
     M.stone = M.concrete;
     M.catwalk = buildMaterial(haulRoad({ size: texSize(512), seed: 13 }), { repeat: 3, roughness: 1.0 });
 
-    const bark = (tint, seed, repeat = 2) => {
+    // Bark: a 2.15 m tile (the photographed willow's). The procedural ribs are its lower-tier look.
+    const bark = (tint, seed, repeat = 1 / 2.15) => {
       const m = buildMaterial(ribbedBark({ size: texSize(512), seed, tint }), { repeat, roughness: 1.0 });
       m.normalScale.set(1.4, 1.4);
       m.aoMapIntensity = 0.9;
@@ -122,22 +136,41 @@ export class ThornmereWorld {
     M.bark = bark(['#1c1814', '#57483a', '#786852'], 7);
     M.barkDark = bark(['#141210', '#3a322a', '#55493c'], 11);
     M.root = bark(['#2a241c', '#6e5d48', '#917e62'], 17, 1);
-    M.barkShell = bark(['#1a1612', '#4a3e32', '#66584a'], 19, 3);
+    M.barkShell = bark(['#1a1612', '#4a3e32', '#66584a'], 19, 1);
     M.barkShell.side = THREE.DoubleSide;
+    // The same bark on the shapes that bake their own colour (trunk.js): furrows, soaked feet, the dark inside of a hollow.
+    M.barkV = variant(M.bark, { vertexColors: true });
+    M.barkDarkV = variant(M.barkDark, { vertexColors: true });
+    M.rootV = variant(M.root, { vertexColors: true });
+    M.barkShellV = variant(M.barkShell, { vertexColors: true });
+    // Timber (the pit's piles, deck and shelves): grey weathered wood, a 2 m tile; procedural ribs as the grain below 3D On.
+    M.timber = bark(['#3a3128', '#6a5a46', '#7d6b55'], 23, 1 / 2);
+    M.timberDark = bark(['#231d17', '#463b2f', '#5a4c3c'], 29, 1 / 2);
 
     M.steel = metal('#7d8792', '#646e78', '#5c4d3e', 101, 0.4, 2, 512);
     M.darkSteel = metal('#333942', '#444c57', '#4a3d33', 103, 0.5, 4);
     M.rusted = metal('#78523d', '#58483e', '#86482b', 107, 0.8, 3);
-    M.benchTop = metal('#7c8c94', '#657680', '#485a64', 109, 0.35, 3);
-    M.armour = metal('#8a8672', '#6c6a5e', '#4e4a40', 113, 0.3, 1, 512);
-    M.armourDark = metal('#5e5c50', '#4e4c44', '#3a362e', 117, 0.4, 1);
-    M.copper = std({ color: 0xb66e43, roughness: 0.42, metalness: 0.9 });
-    M.brass = std({ color: 0xb8944f, roughness: 0.42, metalness: 0.9 });
-    M.timber = std({ color: 0x5a4632, roughness: 0.9, metalness: 0 });
-    M.timberDark = std({ color: 0x3c3024, roughness: 0.92, metalness: 0 });
-    M.brick = std({ color: 0x6a4434, roughness: 0.95, metalness: 0 });
+    M.benchTop = metal('#7c8c94', '#657680', '#485a64', 109, 0.35, 3, 256, 2);
+    M.armour = metal('#8a8672', '#6c6a5e', '#4e4a40', 113, 0.3, 1, 512, 1 / 2);
+    M.armourDark = metal('#5e5c50', '#4e4c44', '#3a362e', 117, 0.4, 1, 256, 1 / 2);
+    // Stock-uv twins for the bench and the lamp posts and pad (ember/plant.js), at the repeats they always had.
+    M.benchDark = metal('#333942', '#444c57', '#4a3d33', 103, 0.5, 4, 256, 2);
+    M.steelStock = metal('#7d8792', '#646e78', '#5c4d3e', 101, 0.4, 2, 512, 2);
+    M.darkSteelStock = M.benchDark;
+    M.rustedStock = metal('#78523d', '#58483e', '#86482b', 107, 0.8, 3, 256, 2);
+    M.copper = std({ color: 0xa8663f, roughness: 0.5, metalness: 0.9 });
+    M.brass = std({ color: 0xa8884a, roughness: 0.48, metalness: 0.9 });
+    M.brick = std({ color: 0x5e3e31, roughness: 0.95, metalness: 0 });
     M.pitch = std({ color: 0x141312, roughness: 0.35, metalness: 0.1 });
-    M.tar = std({ color: 0x0b0b0a, roughness: 0.12, metalness: 0.0 });
+    // The tar: near black, glossy in its folds and dulled where dust and skin lie on it (thornmere-textures `tarSkin`, a 24 m tile
+    // over a disc 1800 m across).
+    M.tar = buildMaterial(tarSkin({ size: texSize(512), seed: 41 }), { repeat: 1800 / 24, roughness: 1.0 });
+    M.tar.normalScale.set(0.22, 0.22);
+    M.tar.envMapIntensity = 1.1;
+    // Rainwater lying in the hollows of the crust: dark, still, a mirror (thornmere/plant.js `buildPools`).
+    // Its edge is feathered (vertex alpha), so the crust shows through the shallows.
+    M.pool = std({ color: 0x1a1c1e, roughness: 0.03, metalness: 0.0, transparent: true, opacity: 0.8, vertexColors: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+    M.pool.envMapIntensity = 2.0;
     M.mirror = std({ color: 0xc4c8cc, roughness: 0.06, metalness: 1.0 });
     M.amber = std({ color: 0xd98a2b, roughness: 0.45, metalness: 0.25 });
     M.glass = std({ color: 0xd5dfe8, roughness: 0.08, metalness: 0, transparent: true, opacity: 0.32, depthWrite: false });
@@ -146,7 +179,17 @@ export class ThornmereWorld {
     M.caseDark = std({ color: 0x262b33, roughness: 0.55, metalness: 0.4 });
     M.lantern = std({ color: 0x5c4a34, emissive: FILAMENT, emissiveIntensity: 1.4, roughness: 0.6 });
 
-    for (const m of Object.values(M)) {
+    // THE TAR LINE (thornmere/grime.js): whatever stands in the lake is black and glossy where the tar has crept up it.
+    for (const m of [M.bark, M.barkDark, M.barkV, M.barkDarkV]) tarLine(m, { reach: 1.1, dark: 0.75, gloss: 0.15 });
+    // EVERY BIG SURFACE DRIFTS in tone and roughness (pbr-kit `addWorldVariation`), so no photographed tile reads twice. Bark and
+    // plate take no anti-tile (its rotated second sample would cross their grain and seams); the tar does.
+    for (const m of [M.bark, M.barkDark, M.barkV, M.barkDarkV, M.root, M.rootV, M.barkShell, M.barkShellV]) addWorldVariation(m, { scale: 6, strength: 0.14, roughShift: 0.08, antiTile: 0, streaks: 0.05 });
+    for (const m of [M.timber, M.timberDark]) addWorldVariation(m, { scale: 5, strength: 0.12, roughShift: 0.1, antiTile: 0 });
+    for (const m of [M.armour, M.armourDark, M.steel, M.darkSteel, M.rusted]) addWorldVariation(m, { scale: 5, strength: 0.12, roughShift: 0.12, antiTile: 0, streaks: 0.12 });
+    addWorldVariation(M.concrete, { scale: 6, strength: 0.12, roughShift: 0.08, antiTile: 0.5 });
+    addWorldVariation(M.tar, { scale: 60, strength: 0.25, roughShift: 0.16, antiTile: 0.9 });
+
+    for (const m of new Set(Object.values(M))) {
       this.own(m);
       // Inside a room the sun and the sky do not reach: every lit material carries the cover mask.
       if (m !== M.lantern) this.cover.apply(m);
@@ -154,6 +197,61 @@ export class ThornmereWorld {
     }
     this.M = M;
     this.lanternMat = M.lantern;
+  }
+
+  /**
+   * THE PHOTOGRAPHED SURFACES (CC0, `public/textures/thornmere/LICENSE.md`). At 3D On with a renderer, each pack is fetched after the
+   * world is built and put into the slots its materials' procedural maps already hold (texture-pack.js), so no program changes and
+   * each map is uploaded as it lands; until then, and below 3D On, the procedural maps stay. `scale` = (1 / the photo's tile in
+   * metres) / the material's own repeat, so every photo lies at its real size. The grey after each is the material's colour once it
+   * wears the photo.
+   */
+  initPacks() {
+    if (!this.t4 || !packsAvailable(this.renderer)) return;
+    const M = this.M;
+    const sc = (photo, repeat) => (1 / photo) / repeat;
+    const barkO = (rep, grey) => [{ scale: sc(2.15, rep), normalScale: 1.25, aoIntensity: 0.9 }, grey];
+    const plan = {
+      ground: [[this.terrainMesh?.material, { scale: sc(2.0, 1 / 7), normalScale: 1.0, aoIntensity: 0.7 }, 0xffffff]],
+      bark: [
+        [M.bark, ...barkO(1 / 2.15, 0xe2d8cc)], [M.barkV, ...barkO(1 / 2.15, 0xe2d8cc)],
+        [M.barkDark, ...barkO(1 / 2.15, 0xa69a8e)], [M.barkDarkV, ...barkO(1 / 2.15, 0xa69a8e)]
+      ],
+      root: [
+        [M.root, { scale: [sc(1.0, 1), sc(2.0, 1)], normalScale: 1.2, aoIntensity: 0.9 }, 0xd8ccbc],
+        [M.rootV, { scale: [sc(1.0, 1), sc(2.0, 1)], normalScale: 1.2, aoIntensity: 0.9 }, 0xd8ccbc],
+        [M.barkShell, { scale: [sc(1.0, 1), sc(2.0, 1)], normalScale: 1.0, aoIntensity: 0.9 }, 0x9a8e80],
+        [M.barkShellV, { scale: [sc(1.0, 1), sc(2.0, 1)], normalScale: 1.0, aoIntensity: 0.9 }, 0x9a8e80]
+      ],
+      plate: [
+        [M.steel, { scale: sc(2.0, 1 / 1.6), normalScale: 1.0 }, 0xe4e8ec],
+        [M.darkSteel, { scale: sc(2.0, 1 / 1.6), normalScale: 1.0 }, 0x8c9098]
+      ],
+      // The armour is cast, one plate a piece: it keeps its own paint and takes the rust photo's pitting and roughness only (a
+      // rust-coloured photo repeated across forty plates reads as tiles).
+      rust: [
+        [M.rusted, { scale: sc(2.2, 1 / 1.6), normalScale: 1.0 }, 0xffffff],
+        [M.armour, { scale: sc(2.2, 1 / 2), normalScale: 0.8, albedo: false }, 0x8e8b82],
+        [M.armourDark, { scale: sc(2.2, 1 / 2), normalScale: 0.8, albedo: false }, 0x66635c]
+      ],
+      planks: [
+        [M.timber, { scale: sc(2.0, 1 / 2), normalScale: 1.0, aoIntensity: 0.8 }, 0xe6dccc],
+        [M.timberDark, { scale: sc(2.0, 1 / 2), normalScale: 1.0, aoIntensity: 0.8 }, 0x9c9284]
+      ]
+    };
+    const aniso = this.renderer.capabilities?.getMaxAnisotropy?.() || 8;
+    for (const [name, mats] of Object.entries(plan)) {
+      loadTexturePack('/textures/thornmere', name).then(pack => {
+        if (this._disposed || !pack) return;
+        for (const [mat, opts, grey] of mats) {
+          if (!mat) continue;
+          const made = dressFromPack(mat, pack, { ...opts, renderer: this.renderer });
+          for (const t of made) t.anisotropy = aniso;
+          this.own(...made);
+          if (grey !== undefined) mat.color.setHex(grey);
+        }
+      });
+    }
   }
 
   initLighting() {
@@ -168,7 +266,7 @@ export class ThornmereWorld {
     if (env) {
       this.envTarget = env;
       this.scene.environment = env.texture;
-      this.scene.environmentIntensity = 0.6;
+      this.scene.environmentIntensity = 0.52;
     }
   }
 
@@ -182,6 +280,9 @@ export class ThornmereWorld {
     pitch.vertexColors = true;
     pitch.normalScale.set(1.3, 1.3);
     pitch.envMapIntensity = 0.5;
+    // The foot of every mound is wet black pitch where the lake meets it; the crust drifts in tone over the mound tops.
+    tarLine(pitch, { reach: 0.55, dark: 0.55, gloss: 0.1 });
+    addWorldVariation(pitch, { scale: 9, strength: 0.14, roughShift: 0.1, antiTile: 0.6 });
     this.cover.apply(pitch);
     for (const t of pitch.userData.surfaceMaps || []) { t.anisotropy = aniso; this.own(t); }
     this.own(pitch);
@@ -195,12 +296,13 @@ export class ThornmereWorld {
     this.terrainMesh.receiveShadow = this.t4;
     this.scene.add(this.terrainMesh);
     this.scene.add(buildTar(this.ctx));
+    this.scene.add(buildPools(this.ctx));
   }
 
   /** The far country: merged once, apart from the pump beams, which nod. */
   initVista() {
     const { group, movers } = buildVista(this.ctx);
-    mergeStatic(group);
+    mergeStatic(group, { keep: ['color'] });
     group.userData.noMerge = true;
     this.scene.add(group);
     this.vistaMovers = movers;
@@ -208,14 +310,17 @@ export class ThornmereWorld {
 
   initLandmarks() {
     const ctx = this.ctx;
+    // The lamp posts and the pad are Ember's (stock uvs): they wear the stock-repeat twins of the metric materials.
+    const M = this.M;
+    const stock = { ...ctx, M: { ...M, steel: M.steelStock, darkSteel: M.darkSteelStock, rusted: M.rustedStock, concrete: M.concreteStock } };
     let seed = 1;
     let posts = 0;
     for (const lm of this.data.landmarks) {
       if (lm.minTier === 'T4' && !tierAtLeast('T4')) continue;
       const y = this.getTerrainHeight(lm.pos[0], lm.pos[2]);
       let node = null;
-      if (lm.asset === 'lamp-post') node = buildLampPost(ctx, posts++);
-      else if (lm.asset === 'landing-pad') node = buildLandingPad(ctx, this.field);
+      if (lm.asset === 'lamp-post') node = buildLampPost(stock, posts++);
+      else if (lm.asset === 'landing-pad') node = buildLandingPad(stock, this.field);
       else if (BUILDERS[lm.asset]) node = BUILDERS[lm.asset](ctx, lm, seed++);
       if (!node) continue;
       node.position.set(lm.pos[0], lm.asset === 'landing-pad' ? 0 : y, lm.pos[2]);
@@ -335,7 +440,8 @@ export class ThornmereWorld {
   bakeStatics() {
     const bake = (group) => {
       group.traverse(o => { if (o !== group && (o.userData.phys || o.userData.openShell)) o.userData.noMerge = true; });
-      mergeStatic(group);
+      // The bark's baked colour (trunk.js) rides through the merge.
+      mergeStatic(group, { keep: ['color'] });
     };
     for (const anchor of this.benchAnchors.values()) {
       const dormant = anchor.dormant;
@@ -348,7 +454,7 @@ export class ThornmereWorld {
       if (!node.isGroup || node.userData.partBoxes || node.userData.noMerge || node.userData.phys) continue;
       bake(node);
     }
-    this.staticMerge = this.renderer ? consolidateStatic(this.scene) : null;
+    this.staticMerge = this.renderer ? consolidateStatic(this.scene, { keep: ['color'] }) : null;
     const owned = new Set(this.disposables);
     this.scene.traverse(o => {
       const g = o.userData.ownGeometry;
@@ -386,6 +492,7 @@ export class ThornmereWorld {
   }
 
   dispose() {
+    this._disposed = true;
     this.crew?.dispose();
     this.crew = null;
     this.envTarget?.dispose();

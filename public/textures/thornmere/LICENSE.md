@@ -1,0 +1,28 @@
+# Thornmere textures: sources and licence
+
+Every file here is derived from a Poly Haven texture. Poly Haven publishes all of its assets under
+**CC0 1.0 Universal** (public domain dedication; https://polyhaven.com/license, checked 2026-11-28). No attribution
+is required; the authors are listed anyway.
+
+| File prefix | Poly Haven asset | Author(s) | Real size of one tile | Maps taken (1K JPG) |
+|---|---|---|---|---|
+| `ground_` | [mud_cracked_dry_riverbed_002](https://polyhaven.com/a/mud_cracked_dry_riverbed_002) | Dimitrios Savva, Dario Barresi | 2.0 m | diff, nor_gl, arm |
+| `bark_` | [bark_willow_02](https://polyhaven.com/a/bark_willow_02) | Charlotte Baglioni | 2.15 m | diff, nor_gl, arm |
+| `root_` | [japanese_cedar_bark](https://polyhaven.com/a/japanese_cedar_bark) | Charlotte Baglioni | 1 × 2 m | diff, nor_gl, arm |
+| `plate_` | [metal_plate_02](https://polyhaven.com/a/metal_plate_02) | Rob Tuytel | 2.0 m | diff, nor_gl, arm |
+| `rust_` | [rust_coarse_01](https://polyhaven.com/a/rust_coarse_01) | Dimitrios Savva, Rico Cilliers | 2.2 m | diff, nor_gl, arm |
+| `planks_` | [weathered_planks](https://polyhaven.com/a/weathered_planks) | Dimitrios Savva, Dario Barresi | 2.0 m | diff, nor_gl, arm |
+
+## What was changed
+
+Downloaded 2026-11-28 at 1K and re-encoded as JPEG (quality 70–80) by `tools/textures/prep_thornmere.py`.
+
+- `*_diff.jpg`: graded for Thornmere. Saturation × 0.12 (ground), × 0.45 (bark), × 0.4 (root), × 0.3 (plate),
+  × 0.6 (rust), × 0.4 (planks); mean value set per pack; value clamped to 0.04–0.9 so no albedo is pure black or white.
+  The ground is kept pale and nearly grey: the terrain's vertex colours tint it.
+- `root_*`: the photo is 1 × 2 m; it is kept at that aspect at half size (512 × 1024).
+- `*_nor.jpg`: the OpenGL-convention (`nor_gl`) normal map, unchanged apart from re-encoding.
+- `*_arm.jpg`: Poly Haven's packed map, R = ambient occlusion, G = roughness (stretched into a per-pack range),
+  B = metalness (kept for `plate` and `rust`, zeroed for the rest).
+
+Total: 2.5 MB (18 files), fetched only at 3D On (T4).

@@ -75,7 +75,7 @@ const VERDIGRIS_EXPOSURE = 0.96;
 const BRINEWIRE_EXPOSURE = 0.9;
 // Quicklight is dark storm-belt basalt under an electric indigo sky: dim ground, so it sits near Lanternfall.
 const QUICKLIGHT_EXPOSURE = 1.12;
-const LODESTONE_EXPOSURE = 1.1;
+const LODESTONE_EXPOSURE = 1.2;
 const THORNMERE_EXPOSURE = 1.05;
 // Cinder Halo is black cinder under an ash dusk: dim ground and a low sun, so it sits near Lodestone.
 const CINDERHALO_EXPOSURE = 1.12;

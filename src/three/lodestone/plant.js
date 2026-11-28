@@ -18,7 +18,8 @@
 
 import * as THREE from 'three';
 import { kitFor } from '../kettle/kit.js';
-import { POTHOLE, ARENA } from './canyon-plan.js';
+import { POTHOLE, ARENA, fbm } from './canyon-plan.js';
+import { slabRockGeometry, makeDrawnHeight } from './terrain.js';
 
 export { buildLampPost, buildLandingPad } from '../ember/plant.js';
 
@@ -124,8 +125,7 @@ export function buildRockfall(w) {
     if (plan.onLanding(r.s0 + t)) continue;
     const size = 0.7 + ((ri * 7 + f * 13) % 1) * 0.5;
     const p = onRun(r, t, side * (r.hw - size * 0.75 - 0.15));
-    const geo = own(new THREE.DodecahedronGeometry(size, 0));
-    geo.scale(1.25, 0.72, 1.0);
+    const geo = own(slabRockGeometry(size, ri * 3 + f * 10));
     const m = new THREE.Mesh(geo, M.rock);
     m.position.set(p.x, field.height(p.x, p.z) + size * 0.42, p.z);
     m.rotation.set(0.2 * side, ri * 1.3 + f * 5, 0.1);
@@ -170,7 +170,9 @@ export function buildYard(w) {
 /** Beyond the walk: the ropeway (north), the butte (south), the conveyor (west). The escarpment is in the ground. */
 export function buildFarCountry(w) {
   const k = kitFor(w);
-  const { field, M } = w;
+  const { M } = w;
+  // On the ground as it is drawn out here (the breakaways, `terrain.js` makeDrawnHeight), not the height field.
+  const field = { height: makeDrawnHeight(w.field, w.plan) };
   const g = new THREE.Group();
   g.name = 'far-country';
   // North: the ropeway's pylons, A-frames running away north to a loading tower, two ropes between.
@@ -195,19 +197,34 @@ export function buildFarCountry(w) {
     k.box(g, [18, 3, 18], M.darkSteel, [x + 6, y + 31.5, tz]);
     k.box(g, [8, 10, 8], M.rusted, [x + 6, y + 38, tz]);
   }
-  // South: the black butte of magnetite, alone, its sides broken into columns of the beds.
+  // South: the black butte of magnetite, alone: a mesa, its hard beds standing as cliffs and ledges over the soft ones
+  // cut back between, buttresses and gullies down its sides, a skirt of scree round its foot, its top flat.
   {
     const x = -60, z = -430, y = field.height(x, z) - 6;
-    const geo = w.own(new THREE.CylinderGeometry(52, 78, 92, 11, 4));
+    const H = 92, R = 78, SEG = 56, ROWS = 30;
+    const geo = w.own(new THREE.CylinderGeometry(1, 1, H, SEG, ROWS));
     const p = geo.attributes.position;
+    const bed = t => {
+      // 0..1 up the butte: the scree to 0.3, then beds 0.07 tall, alternately cliff (steep) and ledge (stepped in).
+      if (t < 0.3) return 1 - 0.28 * Math.pow(t / 0.3, 0.7);
+      const b = (t - 0.3) / 0.07, i = Math.floor(b), f = b - i;
+      const cliff = i % 2 === 0;
+      const r0 = 0.72 - 0.035 * i;
+      return cliff ? r0 - 0.012 * f : r0 - 0.035 * Math.min(1, f * 3);
+    };
     for (let i = 0; i < p.count; i++) {
-      const a = Math.atan2(p.getZ(i), p.getX(i));
-      const r = 1 + 0.08 * Math.sin(a * 5 + p.getY(i) * 0.05) + 0.05 * Math.sin(a * 13);
-      p.setXYZ(i, p.getX(i) * r, p.getY(i), p.getZ(i) * r);
+      const px = p.getX(i), py = p.getY(i), pz = p.getZ(i);
+      const rr = Math.hypot(px, pz);
+      if (rr < 1e-6) { p.setY(i, py * 1); continue; }   // the caps' centres
+      const a = Math.atan2(pz, px);
+      const t = py / H + 0.5;
+      const buttress = 0.06 * Math.sin(a * 7 + 1.3) + 0.035 * Math.sin(a * 17 + t * 4) + (fbm(a * 3 + 9, t * 6, 171, 3) - 0.5) * 0.1;
+      const r = R * Math.max(0.3, bed(Math.min(1, t)) + buttress * (0.4 + 0.6 * t));
+      p.setXYZ(i, Math.cos(a) * r, py, Math.sin(a) * r);
     }
     geo.computeVertexNormals();
     const m = new THREE.Mesh(geo, M.butte);
-    m.position.set(x, y + 46, z);
+    m.position.set(x, y + H / 2, z);
     g.add(m);
   }
   // West: the ore conveyor, a gallery on trestles running off west, and its bin.

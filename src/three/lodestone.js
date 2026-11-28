@@ -34,13 +34,14 @@
 import * as THREE from 'three';
 import lodestoneData from './world-data/lodestone.json' with { type: 'json' };
 import { tierAtLeast } from './tier.js';
-import { platedMetal, buildMaterial, enableAO, texSize, mergeStatic, consolidateStatic } from './materials/pbr-kit.js';
+import { platedMetal, buildMaterial, enableAO, texSize, mergeStatic, consolidateStatic, addWorldVariation } from './materials/pbr-kit.js';
+import { loadTexturePack, dressFromPack, packsAvailable } from './materials/texture-pack.js';
 import { canyonGravel, depotConcrete } from './materials/lodestone-textures.js';
 import {
   createLsSkyDome, createLsLights, followLsShadow, createLsEnvironment, lsSkyUniforms, followCamera, LSSKY, LODESTONE_SUN
 } from './lodestone/atmosphere.js';
 import { makeCanyonPlan } from './lodestone/canyon-plan.js';
-import { makeLodestoneField, buildGroundGeometry, buildFaceGeometry, buildRoofGeometries } from './lodestone/terrain.js';
+import { makeLodestoneField, buildGroundGeometry, buildFaceGeometry, buildRoofGeometries, buildTalus } from './lodestone/terrain.js';
 import { bandRock } from './lodestone/rock.js';
 import * as PLANT from './lodestone/plant.js';
 import { HOST_BUILDERS } from './lodestone/stations.js';
@@ -76,6 +77,8 @@ export class LodestoneWorld {
     // The tableland runs to the horizon on its own; the voyage must not lay a ring over it.
     this.hasFarTerrain = true;
     this.t4 = tierAtLeast('T4');
+    // Kettle's built kit (opt-in): every box and bar chamfered, every cylinder bevelled, uvs in metres.
+    this.builtKit = true;
 
     // THE CANYON, AS A PLAN. The height field, the walk, the colliders, the light mask and the guide all stand on it.
     this.plan = makeCanyonPlan();
@@ -83,6 +86,7 @@ export class LodestoneWorld {
     this.field = makeLodestoneField(this.plan, pad ? [pad.pos[0], pad.pos[2]] : null);
 
     this.initMaterials();
+    this.initPacks();
     this.initLighting();
     this.sky = createLsSkyDome(900);
     this.scene.add(this.sky);
@@ -106,7 +110,7 @@ export class LodestoneWorld {
 
   /** What the builders are handed: materials, `own`, the lamp list, the tier, the field and the plan. */
   get ctx() {
-    return { M: this.M, own: (...o) => this.own(...o), lamps: this.lamps, t4: this.t4, field: this.field, plan: this.plan };
+    return { M: this.M, own: (...o) => this.own(...o), lamps: this.lamps, t4: this.t4, field: this.field, plan: this.plan, builtKit: this.builtKit };
   }
 
   /** `aoMap` samples the SECOND uv set, which a primitive geometry does not have: reuse the first. */
@@ -133,12 +137,24 @@ export class LodestoneWorld {
       return m;
     };
     const aniso = this.renderer?.capabilities?.getMaxAnisotropy?.() || 8;
-    // THE ROCK: the canyon's gravel for grain, the beds drawn over it by height (rock.js). Ground, faces, roofs, blocks.
-    M.rock = buildMaterial(canyonGravel({ size: texSize(512), seed: 41 }), { repeat: 1, roughness: 1.0 });
-    M.rock.normalScale.set(1.2, 1.2);
-    M.rock.envMapIntensity = 0.45;
-    for (const t of M.rock.userData.surfaceMaps || []) t.anisotropy = aniso;
+    // THE ROCK: the canyon's gravel for grain, the beds drawn over it by height (rock.js). Two materials, one for the
+    // ground and one for the faces, roofs and blocks, so each can take its own photograph (`initPacks`); until then,
+    // and below T4, both are the same procedural gravel.
+    const rock = () => {
+      const m = buildMaterial(canyonGravel({ size: texSize(512), seed: 41 }), { repeat: 1, roughness: 1.0 });
+      m.normalScale.set(1.2, 1.2);
+      m.envMapIntensity = 0.45;
+      for (const t of m.userData.surfaceMaps || []) t.anisotropy = aniso;
+      return m;
+    };
+    M.rock = rock();
+    M.ground = rock();
+    // The floor drifts in tone over tens of metres and its map is sampled twice to hide the repeat; the faces carry
+    // dark streaks of desert varnish down from the ledges. Then the beds (they read the drifted map as grain).
+    addWorldVariation(M.ground, { scale: 9, strength: 0.14, roughShift: 0.06, antiTile: 0.6 });
+    addWorldVariation(M.rock, { scale: 7, strength: 0.1, roughShift: 0.06, antiTile: 0, streaks: 0.22 });
     bandRock(M.rock);
+    bandRock(M.ground);
 
     M.concrete = buildMaterial(depotConcrete({ size: texSize(512), seed: 17 }), { repeat: 1, roughness: 1.0 });
     M.stone = M.concrete;
@@ -192,6 +208,44 @@ export class LodestoneWorld {
     this.lanternMat = M.lantern;
   }
 
+  /**
+   * THE PHOTOGRAPHS (CC0, `public/textures/lodestone/`, T4 only): put into the slots the procedural maps hold as each
+   * pack lands (`texture-pack.js`). `face` under the beds on the faces, roofs, blocks and talus (grey: it gives only
+   * grain, joints and relief; the beds keep their colour); `floor` on the ground; `rust` on the Fifth's rusted and cast
+   * steel. Each repeat is metric: (metres one uv spans) / (metres the photo spans).
+   */
+  initPacks() {
+    if (!this.t4 || !packsAvailable(this.renderer)) return;
+    const M = this.M;
+    const aniso = this.renderer.capabilities?.getMaxAnisotropy?.() || 8;
+    const plan = {
+      // [material, dressFromPack options, uniforms for the beds (rock.js), colour multiplied over the photo]
+      face: [[M.rock, { scale: 3 / 1.83, normalScale: 1.0, aoIntensity: 0.8 }, { grainMean: 0.24, faceGrain: 0.7, floorTint: [0.6, 0.36, 0.27] }]],
+      floor: [[M.ground, { scale: 7 / 2.0, normalScale: 1.0, aoIntensity: 0.7 }, { grainMean: 0.0763, faceGrain: 0.5, floorTint: [1.5, 1.4, 1.32] }]],
+      rust: [
+        [M.rusted, { scale: 0.5, normalScale: 1.0, aoIntensity: 0.8 }, null, 0xf2e4d8],
+        [M.castIron, { scale: 0.5, normalScale: 0.9, aoIntensity: 0.8 }, null, 0x8c8682]
+      ]
+    };
+    for (const [name, mats] of Object.entries(plan)) {
+      loadTexturePack('/textures/lodestone', name).then(pack => {
+        if (this._disposed || !pack) return;
+        for (const [mat, opts, beds, colour] of mats) {
+          const made = dressFromPack(mat, pack, { ...opts, renderer: this.renderer });
+          for (const t of made) t.anisotropy = aniso;
+          this.own(...made);
+          const U = mat.userData.lsRock;
+          if (U && beds) {
+            U.uLsGrainMean.value = beds.grainMean;
+            U.uLsFaceGrain.value = beds.faceGrain;
+            U.uLsFloorTint.value.set(...beds.floorTint);
+          }
+          if (colour !== undefined) mat.color.setHex(colour);
+        }
+      });
+    }
+  }
+
   /* ------------------------------------------------------------ light and sky */
 
   initLighting() {
@@ -206,7 +260,7 @@ export class LodestoneWorld {
     if (env) {
       this.envTarget = env;
       this.scene.environment = env.texture;
-      this.scene.environmentIntensity = 0.75;
+      this.scene.environmentIntensity = 0.9;
     }
   }
 
@@ -219,7 +273,7 @@ export class LodestoneWorld {
   /** The ground mesh, the canyon's faces and the alcoves' roofs: all GROUND, all the banded rock. */
   initTerrain() {
     const ground = this.own(buildGroundGeometry(this.field, this.plan));
-    this.terrainMesh = new THREE.Mesh(ground, this.M.rock);
+    this.terrainMesh = new THREE.Mesh(ground, this.M.ground);
     this.terrainMesh.name = 'lodestone-ground';
     this.terrainMesh.frustumCulled = false;
     this.terrainMesh.userData.phys = 'ground';
@@ -243,6 +297,12 @@ export class LodestoneWorld {
     }
     this.scene.add(rock);
     this.rock = rock;
+
+    // The talus at the faces' feet: grit and spalls between the walk's edge and the rock (ground, not a body).
+    const talus = buildTalus(this.field, this.plan, this.M.rock);
+    this.own(talus.geometry);
+    talus.receiveShadow = this.t4;
+    this.scene.add(talus);
   }
 
   /** The lamps, the Coil's cable and yard, the rockfall, the far country. */
@@ -451,6 +511,7 @@ export class LodestoneWorld {
   }
 
   dispose() {
+    this._disposed = true;
     this.crew?.dispose();
     this.crew = null;
     this.envTarget?.dispose();

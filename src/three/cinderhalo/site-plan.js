@@ -83,6 +83,29 @@ function noise(x, z) {
 }
 export const fbm = (x, z) => noise(x, z) * 0.55 + noise(x * 2.1 + 9, z * 2.1 - 4) * 0.3 + noise(x * 4.3 - 2, z * 4.3 + 7) * 0.15;
 
+/**
+ * Gullies down the crater walls (realism pass): dry channels cut down the fall line by the ash that slides off the
+ * rims, a few metres apart and wandering, deepest halfway up a wall and gone at its foot and its crest. Sampled on a
+ * circle round each crater (no seam at any angle) and the deepest of the craters taken, so two craters' gullies meet
+ * on the ridge between them without a step. Zero on the walk and within 1.2 m of it: no walkable height moves.
+ */
+function gullies(x, z, out) {
+  if (out < 1.2) return 0;
+  let g = 0;
+  for (const P of Object.values(PARTS)) {
+    if (P === PARTS.L) continue;
+    const R = Math.hypot(x - P.x, z - P.z);
+    const d = R - P.r;
+    if (d < 0 || d > 26) continue;
+    const cx = P.x + ((x - P.x) / R) * (P.r + 6); const cz = P.z + ((z - P.z) / R) * (P.r + 6);
+    const n = noise(cx * 0.27 + d * 0.035 + P.r, cz * 0.27 - d * 0.03);
+    const ridge = 1 - Math.abs(2 * n - 1);
+    const depth = ridge ** 4 * smooth(0.5, 5, d) * (1 - smooth(13, 24, d));
+    g = Math.max(g, depth * (P === PARTS.G ? 1.4 : 1.0));
+  }
+  return g * smooth(1.2, 3.5, out);
+}
+
 /** The ground's height at (x, z). */
 export function height(x, z) {
   let y = PLAIN + (fbm(x * 0.02, z * 0.02) - 0.5) * 2.4;
@@ -97,7 +120,7 @@ export function height(x, z) {
     const k = smooth(0, 2.5, out);
     let rim = 0;
     for (const P of Object.values(PARTS)) { if (P === PARTS.L) continue; const d = Math.hypot(x - P.x, z - P.z) - P.r; rim = Math.max(rim, (P === PARTS.G ? 2.6 : 1.6) * Math.exp(-(((d - (P === PARTS.G ? 26 : 10)) / 4) ** 2))); }
-    y += k * (rim + (fbm(x * 0.18, z * 0.18) - 0.5) * 1.6);
+    y += k * (rim + (fbm(x * 0.18, z * 0.18) - 0.5) * 1.6) - gullies(x, z, out);
   }
   // The landing pad is a plate lying on the landing: its top is the ground there.
   const dp = Math.hypot(x - PAD[0], z - PAD[1]);

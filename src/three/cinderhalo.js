@@ -15,12 +15,14 @@
 import * as THREE from 'three';
 import cinderData from './world-data/cinderhalo.json' with { type: 'json' };
 import { tierAtLeast } from './tier.js';
-import { platedMetal, buildMaterial, enableAO, texSize, mergeStatic, consolidateStatic } from './materials/pbr-kit.js';
+import { platedMetal, buildMaterial, enableAO, texSize, mergeStatic, consolidateStatic, addWorldBoxUV, addWorldVariation } from './materials/pbr-kit.js';
+import { loadTexturePack, dressFromPack, packsAvailable } from './materials/texture-pack.js';
+import { patchCinderGround, setCinderGroundPacks, setCinderContacts } from './cinderhalo/ground.js';
 import { depotConcrete, haulRoad } from './materials/lodestone-textures.js';
 import { cinderRoad } from './materials/ember-textures.js';
 import { createChSkyDome, createChLights, followChShadow, createChEnvironment, chSkyUniforms, followCamera, CHSKY, CINDER_SUN } from './cinderhalo/atmosphere.js';
 import { makeCinderField, buildCinderTerrainGeometry } from './cinderhalo/terrain.js';
-import { wallColliders, coverBoxes } from './cinderhalo/site-plan.js';
+import { wallColliders, coverBoxes, HOST_PLAN, CELL, hostToWorld } from './cinderhalo/site-plan.js';
 import { makeCover } from './lib/cover.js';
 import { buildLampPost, buildLandingPad, buildCore, buildVista } from './cinderhalo/plant.js';
 import { yawPoint } from './ember/kit.js';
@@ -69,6 +71,8 @@ export class CinderHaloWorld {
     this.buildColliders();
     this.enableAmbientOcclusion();
     this.initCover();
+    this.initContacts();
+    this.initPacks();
     // The people who work here, walking their rounds (`npc/attach.js`, `src/npc/crews/cinderhalo.js`).
     this.crew = attachCrew(this, 'cinderhalo');
   }
@@ -79,7 +83,7 @@ export class CinderHaloWorld {
   }
 
   get ctx() {
-    return { M: this.M, own: (...o) => this.own(...o), lamps: this.lamps, t4: this.t4, field: this.field };
+    return { M: this.M, own: (...o) => this.own(...o), lamps: this.lamps, t4: this.t4, field: this.field, metric: m => this.metricMat.get(m) || m };
   }
 
   enableAmbientOcclusion() {
@@ -131,12 +135,126 @@ export class CinderHaloWorld {
     M.amber = std({ color: 0xd98a2b, roughness: 0.45, metalness: 0.25 });
     M.lantern = std({ color: 0x5c4a34, emissive: FILAMENT, emissiveIntensity: 1.4, roughness: 0.6 });
 
+    // REALISM PASS (docs/plans/realism-cinderhalo.md). The concrete is laid from world position in metres
+    // (`addWorldBoxUV`): one 4.8 m tile of the procedural pour (four 1.2 m form panels, a tie hole in each) on every wall,
+    // the same on a 12 m wall and a 0.3 m coping, with tone, roughness and run-streaks drifting across it. Only the
+    // cells, the Core and the far country use these materials (the bench takes steel, the case and the tray).
+    const pour = (m, metres, wv) => {
+      for (const t of m.userData.surfaceMaps || []) t.repeat.set(1, 1);
+      return addWorldVariation(addWorldBoxUV(m, { metres }), wv);
+    };
+    pour(M.concrete, 4.8, { scale: 7, strength: 0.14, roughShift: 0.08, antiTile: 0.45, streaks: 0.32 });
+    pour(M.concreteDark, 4.8, { scale: 6, strength: 0.14, roughShift: 0.08, antiTile: 0.45, streaks: 0.26 });
+    pour(M.concreteShell, 4.8, { scale: 6, strength: 0.16, roughShift: 0.08, antiTile: 0.45, streaks: 0.2 });
+
     for (const m of Object.values(M)) {
       this.own(m);
       for (const t of m.userData?.surfaceMaps || []) this.own(t);
     }
     this.M = M;
     this.lanternMat = M.lantern;
+
+    // METRIC STEEL. The kit's built parts (`stations.js`, the Core) carry uvs in metres; their steel takes these clones,
+    // whose maps repeat once every two metres, so a plate's panels are the same size on a bracket and a truss. The
+    // originals keep their per-face uvs for the bench, the lamp posts and the landing pad.
+    this.metricMat = new Map();
+    for (const key of ['steel', 'darkSteel', 'rusted', 'drum', 'drumYellow', 'cask', 'magnet']) {
+      this.metricMat.set(M[key], this.metricClone(M[key], 2.0));
+    }
+    // Rust is a dull brown under ash, not orange.
+    this.metricMat.get(M.rusted).color.setHex(0x8f8075);
+  }
+
+  /** A copy of a material with its own copies of the maps (sharing the images) repeating once per `metres`. */
+  metricClone(m, metres) {
+    const ud = m.userData;
+    m.userData = {};
+    const c = m.clone();
+    m.userData = ud;
+    c.userData.surfaceMaps = [];
+    for (const slot of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap']) {
+      if (!c[slot]) continue;
+      const t = c[slot].clone();
+      t.repeat.set(1 / metres, 1 / metres);
+      t.needsUpdate = true;
+      c[slot] = t;
+      c.userData.surfaceMaps.push(t);
+      this.own(t);
+    }
+    addWorldVariation(c, { scale: 3, strength: 0.1, roughShift: 0.1, antiTile: 0.35 });
+    return this.own(c);
+  }
+
+  /* ======================================================================
+     PHOTOGRAPHED SURFACES AND CONTACT (realism pass, docs/plans/realism-cinderhalo.md)
+     ====================================================================== */
+
+  /**
+   * THE PHOTOGRAPHED SURFACES (`materials/texture-pack.js`, `public/textures/cinderhalo/`, CC0, see LICENSE.md there).
+   * The world is complete with its procedural maps; at 3D On with a renderer the packs are fetched after the build and
+   * put into the same map slots (the concrete) or the ground shader's uniforms as they land, each sent to the GPU at
+   * once, while the ship is still in flight. Nothing is fetched in Node or below T4; a pack that fails leaves the
+   * procedural surface it would have replaced.
+   */
+  initPacks() {
+    if (!this.t4 || !packsAvailable(this.renderer)) return;
+    const base = '/textures/cinderhalo';
+    const live = () => !this._disposed;
+    const M = this.M;
+    const aniso = this.renderer.capabilities?.getMaxAnisotropy?.() || 8;
+    const upload = (...ts) => {
+      for (const t of ts) {
+        if (!t) continue;
+        t.anisotropy = aniso;
+        try { this.renderer.initTexture(t); } catch (e) { /* drawn later instead */ }
+      }
+    };
+    // The concrete's uvs are world metres / 4.8 at repeat 1; the photo covers 2 m, so its repeat is 2.4.
+    const pour = [[M.concrete, 0xc9c6c0], [M.concreteDark, 0x9c9893], [M.concreteShell, 0xa9a5a0]];
+    this.packsReady = Promise.all([
+      loadTexturePack(base, 'concrete').then(pack => {
+        if (!live() || !pack) return;
+        for (const [mat, tint] of pour) {
+          this.own(...dressFromPack(mat, pack, { scale: 2.4, normalScale: 1.0, aoIntensity: 0.85, renderer: this.renderer }));
+          mat.color.setHex(tint);
+        }
+      }),
+      Promise.all([loadTexturePack(base, 'cinder'), loadTexturePack(base, 'rock')]).then(([cinder, rock]) => {
+        if (!live() || !cinder || !rock) return;
+        upload(cinder.diff, cinder.nor, cinder.arm, rock.diff, rock.nor, rock.arm);
+        setCinderGroundPacks(this.terrainMesh?.material, { cinder, rock });
+      })
+    ]);
+  }
+
+  /**
+   * CONTACT SHADOW ON THE GROUND. A cell or the Core standing on the ash darkens the ground at its foot (the sky cannot
+   * reach it, and dust drifts against it); without that every structure looks set down on the terrain. Each cell's
+   * outside footprint and its vestibule as boxes, the Core and its fallen plates as circles.
+   */
+  initContacts() {
+    const boxes = [];
+    const { inner: IN, wall: WT, vest: V } = CELL;
+    const rect = (plan, x0, x1, z0, z1) => {
+      const a = hostToWorld(plan, x0, z0); const b = hostToWorld(plan, x1, z1);
+      boxes.push([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, Math.abs(b[0] - a[0]) / 2, Math.abs(b[1] - a[1]) / 2]);
+    };
+    for (const plan of Object.values(HOST_PLAN)) {
+      rect(plan, IN.x0 - WT, IN.x1 + WT, IN.z0 - WT, IN.z1 + WT);
+      const vx = [(V.x0 - WT) * plan.mirror, V.x1 * plan.mirror].sort((p, q) => p - q);
+      rect(plan, vx[0], vx[1], IN.z1 + WT, V.z1 + WT);
+    }
+    const circles = [];
+    for (const { lm, node } of this.landmarkNodes) {
+      if (lm.asset !== 'transmutation-core') continue;
+      const rot = node.rotation.y;
+      for (const c of node.userData.colliders || []) {
+        const [dx, dz] = yawPoint(c.x, c.z, rot);
+        circles.push([lm.pos[0] + dx, lm.pos[2] + dz, c.r * (c.r > 5 ? 0.92 : 0.7), c.r > 5 ? 0.95 : 0.7]);
+      }
+    }
+    setCinderContacts(this.terrainMesh.material, { boxes, circles });
+    this.contactCounts = { boxes: boxes.length, circles: circles.length };
   }
 
   initLighting() {
@@ -151,7 +269,7 @@ export class CinderHaloWorld {
     if (env) {
       this.envTarget = env;
       this.scene.environment = env.texture;
-      this.scene.environmentIntensity = 0.85;
+      this.scene.environmentIntensity = 0.7;
     }
   }
 
@@ -174,6 +292,11 @@ export class CinderHaloWorld {
     cinder.envMapIntensity = 0.4;
     for (const t of cinder.userData.surfaceMaps || []) { t.anisotropy = aniso; this.own(t); }
     this.own(cinder);
+    // The photographed ground (realism pass): world-metre grit and rock, contact darkening, the fused floor
+    // (`cinderhalo/ground.js`). Installed now with stand-ins, so the program is compiled in `warmWorld`; the packs
+    // switch it on when they land.
+    patchCinderGround(cinder);
+    for (const t of cinder.userData.groundStandIns || []) this.own(t);
 
     const geo = this.own(buildCinderTerrainGeometry());
     this.terrainMesh = new THREE.Mesh(geo, cinder);
@@ -371,6 +494,7 @@ export class CinderHaloWorld {
   }
 
   dispose() {
+    this._disposed = true;
     this.crew?.dispose();
     this.crew = null;
     this.envTarget?.dispose();

@@ -459,6 +459,38 @@ iff a quest has a module). Plans: `docs/archive/2026-11-26/plans/learn-track.md`
   on cloned materials, only where `vdOut` is 1. Water trap: a normal map derived from an 8-bit height draws the
   height's contour lines as bright rims under a sharp sky reflection; `marshWater` returns `normalCanvas`, normals
   worked from its tiling sine ripples, and the world swaps it in at a low `normalScale`.
+- **Thornmere realism pass (2026-11-28, `docs/plans/realism-thornmere.md`).** A user of `texture-pack.js`
+  (`ThornmereWorld.initPacks`, six Poly Haven packs in `public/textures/thornmere/`, 2.5 MB, T4 only, graded by
+  `tools/textures/prep_thornmere.py`). Thornmere keeps its own `stations.js` kit, now building with Kettle's
+  `chamferBoxGeometry` / `turnedGeometry` (uvs in metres); the bench, lamp posts and pad wear stock-repeat twins
+  (`M.benchDark`, `M.*Stock`). Wood is `thornmere/trunk.js`: `stumpWall`, `trunkGeometry`, `rootGeometry`,
+  `furrowCylinder`, each baking vertex colour, drawn with `…V` material twins. Traps: `mergeStatic` and
+  `consolidateStatic` drop every attribute not in `keep`, so a vertex-coloured material draws black after the merge
+  unless both are called with `{ keep: ['color'] }`; a square cover box round a round room blacks out the outside of
+  its wall (`thornmere/cover.js` `set` takes an opt-in `round` radius per box). `thornmere/grime.js` `tarLine` is a
+  band on world height from `TAR_LEVEL` (black, glossy where the tar meets the mounds and creeps up the snags); the
+  ground's colour bakes contact shade at the rooms' walls (`terrain.js` `contactShade`).
+- **Cinder Halo realism pass (2026-11-28, `docs/plans/realism-cinderhalo.md`).** A user of `texture-pack.js`
+  (`CinderHaloWorld.initPacks`, three Poly Haven packs in `public/textures/cinderhalo/`, 1.8 MB, T4 only, graded by
+  `tools/textures/prep_cinderhalo.py`). Reuse pattern for a terrain with planar uvs on steep walls: call Ember's
+  `patchEmberGround` unchanged and write the world's own tile sizes and photo means into its uniforms
+  (`cinderhalo/ground.js` `patchCinderGround`), then chain a further patch after `emissivemap_fragment` (roughness and
+  normal are final there; `nonPerturbedNormal` is in scope) for the great crater's glossy fused floor. Concrete laid
+  by `addWorldBoxUV` at 4.8 m (the procedural pour's four 1.2 m form panels); steel on metric clones
+  (`metricClone`, maps repeating per 2 m, the originals kept for the bench). Hosts use Kettle's `chamferBoxGeometry`
+  and `turnedGeometry` through their own kit; relief (crater-wall gullies) lives in the one height field, outside the
+  walk only, because `verify:cinderhalo` holds the drawn ground to it.
+- **Lodestone realism pass (2026-11-28, `docs/plans/realism-lodestone.md`).** A user of `texture-pack.js`
+  (`LodestoneWorld.initPacks`, three Poly Haven packs in `public/textures/lodestone/`, 1.4 MB, T4 only, graded by
+  `tools/textures/prep_lodestone.py`, which prints each photo's mean linear luminance) and of Kettle's built kit. Reuse
+  pattern for a colour drawn procedurally over a photo: the banded rock (`lodestone/rock.js` `bandRock`) takes its
+  grain from the map divided by a `grainMean` uniform, so the photo (graded near-grey) supplies grain, joints and relief
+  and the beds keep their colour; `grainMean`, `faceGrain` and `floorTint` are uniforms set when the pack lands (no new
+  program). The thin beds are a box-filtered pulse train (`fwidth`), not a `step`, so they do not alias into hairlines
+  far off. The bed noise uses a sin-free hash, mirrored in JS (`bedHardness`, `bedY`), so `terrain.js` builds the faces
+  with ledges exactly where the iron-rich beds are drawn. `lsFoot` (1 + metres from the wall-floor crease, 0 for none)
+  drives a flood line on faces and a dark crease on the ground. Talus is one `InstancedMesh` (`phys: 'ground'`) between
+  the walk's edge and the faces; the far tableland's breakaways are in the drawn mesh only (`makeDrawnHeight`).
 - **Bellows** (`unit04`, `three/bellows.js` + `bellows/`, `tools/gen-bellows-layout.mjs`, `tools/verify-bellows.mjs`; site rebuilt 2026-11-18, `docs/archive/2026-11-26/plans/bellows-world.md`
   "Site rebuild (2026-11-18)"): A GAS WORKS OVER THE CLOUD, NO GROUND. `bellows/works-plan.js` (pure data on `lib/workings.js`) declares the floor levels (`LEVEL`: stage and
   apron 0, sphere +8, tower hall -4, holder -8, mooring deck +4, cradle -5, cold deck +12), the structures (`PLINTH`, `SPHERE`, `HOLDER`, `COLDBOX`, `BAGS` with `bagBelly`),
