@@ -58,10 +58,10 @@ export const STAGES = [
           vial('v-fe2-cn', 'fe2-cn', { x: 44, y: 49 }, { name: 'Fe²⁺ + CN−' })
         ],
         fixtures: [M.fixture],
-        zones: { slots: [M.slot, { id: 'answer', label: 'Pulled by magnet', at: { x: 128, y: 46 }, size: { w: 28, h: 16 } }] }
+        zones: { slots: [M.slot, { id: 'answer', label: 'Answer: pulled', at: { x: 128, y: 46 }, size: { w: 28, h: 16 } }] }
       }),
       hints: [
-        'Test each vial in the Magnet balance and press "Switch On" to see if it moves toward the poles.',
+        'Watch whether each iron(II) vial moves toward the poles on the magnet balance.',
         'Compare the pull bar for the water complex and the cyanide complex.',
         'Only complexes with unpaired electrons are pulled by a magnet.'
       ],
@@ -92,7 +92,7 @@ export const STAGES = [
         note('g-spread', 'Spread out: one per orbital before any pair', { x: 32, y: 20 }),
         note('g-pair', 'Pair up in the lower three orbitals', { x: 32, y: 44 })
       ],
-      fixtures: [lodeLeadFixture('lead', { x: 112, y: 44 }, { scene: 'd6-equal', w: 62, h: 30, title: 'Watch first' })],
+      fixtures: [lodeLeadFixture('lead', { x: 112, y: 44 }, { scene: 'd6-equal', w: 62, h: 30, title: 'Five equal orbitals' })],
       zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 112, y: 14 }, size: { w: 54, h: 18 } }] }
     }),
     hints: [
@@ -134,14 +134,18 @@ export const STAGES = [
       reward: {
         log: 'With a wide gap, all six pair in the lower three.',
         title: 'Low Spin and High Spin',
-        get body() { const g = guess(); return `When the gap is wider than the pairing cost, all six electrons pair in the lower three orbitals (low spin), leaving none unpaired. A narrow gap lets them spread across all five (high spin).${g ? ` You predicted ${g}.` : ''}`; }
+        get body() {
+          const g = guess();
+          const right = recall(QUEST_KEY) === 'g-pair';
+          return `When the gap is wider than the pairing cost, all six electrons pair in the lower three orbitals (low spin)${g ? (right ? ', matching your prediction' : `, not ${g}`) : ''}. A narrow gap lets them spread across all five (high spin).`;
+        }
       }
     };
   })(),
 
   /* ---------------------------------------------------------------- 4 */
   (() => {
-    const D = dsplitFixture('ds', { x: 64, y: 21 }, { mode: 'fill', countDial: [3, 4, 5, 6, 7, 8], gapDial: true, w: 96, h: 40, title: 'Fill Lowest' });
+    const D = dsplitFixture('ds', { x: 64, y: 20.5 }, { mode: 'fill', countDial: [3, 4, 5, 6, 7, 8], gapDial: true, w: 96, h: 40, title: 'Fill Lowest' });
     const ids = ['d3', 'd5', 'd8'];
     const CHANGES = new Set(['d5']);
     return {
@@ -159,13 +163,13 @@ export const STAGES = [
         fixtures: [D.fixture],
         zones: {
           trays: [
-            { id: 'changes', label: 'Unpaired count changes', at: { x: 78, y: 53 }, size: { w: 38, h: 14 }, cell: 12, cellH: 13 },
-            { id: 'same', label: 'Stays the same', at: { x: 122, y: 53 }, size: { w: 38, h: 14 }, cell: 12, cellH: 13 }
+            { id: 'changes', label: 'Unpaired count changes', at: { x: 78, y: 52 }, size: { w: 38, h: 14 }, cell: 12, cellH: 13 },
+            { id: 'same', label: 'Stays the same', at: { x: 122, y: 52 }, size: { w: 38, h: 14 }, cell: 12, cellH: 13 }
           ]
         }
       }),
       hints: [
-        'Test each electron count with both Narrow and Wide gaps using "Fill Lowest", then sort the cards.',
+        'Check the unpaired electron count for each d count at both Narrow and Wide gaps on the ladder.',
         'Compare the number of unpaired electrons at the narrow gap versus the wide gap.',
         'The unpaired count only changes when an electron has to choose between pairing below or crossing the gap.'
       ],
@@ -175,9 +179,8 @@ export const STAGES = [
         if (off.length) return { ok: false, notYet: true, msg: `${off.length} card${off.length > 1 ? 's still need' : ' still needs'} to be placed in a tray.` };
         const wrong = ids.find(id => (t.pieces[`c-${id}`].zone === 'tray:changes') !== CHANGES.has(id));
         if (!wrong) return { ok: true };
-        if (wrong === 'd8') return { ok: false, msg: 'd⁸ has two unpaired electrons for both the narrow gap and the wide gap.' };
-        if (wrong === 'd3') return { ok: false, msg: 'd³ has three unpaired electrons for both the narrow gap and the wide gap.' };
-        return { ok: false, msg: 'd⁵ has five unpaired electrons with a narrow gap, but only one with a wide gap.' };
+        const sym = { d3: 'd³', d5: 'd⁵', d8: 'd⁸' }[wrong];
+        return { ok: false, msg: `Check ${sym} on the ladder at both Narrow and Wide gaps to see whether its unpaired electron count changes.` };
       },
       reward: {
         log: 'Only d⁵ changes here (d⁴ to d⁷ have two arrangements).',
@@ -210,7 +213,7 @@ export const STAGES = [
         }
       }),
       hints: [
-        'Test each vial on the Magnet balance, or count its unpaired electrons on the ladder.',
+        'Compare the magnetic pull bar or unpaired electron count for all three water complexes.',
         'Count how many unpaired electrons each ion has with water\'s narrow gap.',
         'More unpaired electrons produce a stronger magnetic pull.'
       ],
@@ -239,7 +242,7 @@ export const STAGES = [
     return {
       id: 's6-cobalt',
       title: 'Cobalt Again',
-      briefing: { speaker: SPEAKER, body: 'Test each cobalt(III) vial in the spectrometer and magnet balance to see how its absorbed colour connects to its magnetic pull.' },
+      briefing: { speaker: SPEAKER, body: 'Test each cobalt(III) vial in the spectrometer and magnet balance to see how its absorbed color connects to its magnetic pull.' },
       prompt: 'Which cobalt(III) complex is pulled by the magnet?',
       widget,
       table: lodeTable({
@@ -248,22 +251,23 @@ export const STAGES = [
           vial('v-co-f', 'co-f', { x: 44, y: 50 }, { name: 'CoF₆³−' })
         ],
         fixtures: [S.fixture, M.fixture],
-        zones: { slots: [S.slot, M.slot, { id: 'answer', label: 'Pulled by the magnet', at: { x: 86, y: 50 }, size: { w: 28, h: 16 } }] }
+        zones: { slots: [S.slot, M.slot, { id: 'answer', label: 'Answer: pulled', at: { x: 86, y: 50 }, size: { w: 28, h: 16 } }] }
       }),
       hints: [
-        'Test both vials in the spectrometer and magnet balance, then place the pulled one in the slot.',
-        'Compare the colour each vial absorbs to see which one has the wider gap.',
+        'Compare the absorbed color and magnetic pull of both cobalt(III) vials.',
+        'Compare the color each vial absorbs to see which one has the wider gap.',
         'Check whether a narrow or wide gap leaves six d electrons unpaired.'
       ],
       check(state) {
         const card = Object.values(state.table.pieces).find(p => p.zone === 'slot:answer');
         if (!card) return { ok: false, notYet: true, msg: 'Place a vial in the slot.' };
         if (card.id === 'v-co-f') return { ok: true };
-        return { ok: false, msg: 'The ammonia complex absorbs higher-energy blue light, which means it has a wide gap.' };
+        if (card.props.pull == null) return { ok: false, msg: 'Test that vial in the spectrometer or magnet balance first.' };
+        return { ok: false, msg: 'The ammonia complex showed no magnetic pull on the balance.' };
       },
       reward: {
         log: 'The fluoride complex is pulled by the magnet.',
-        title: 'Colour Meets Magnetism',
+        title: 'Color Meets Magnetism',
         body: 'The fluoride complex is pulled because its narrow gap leaves four of six d electrons unpaired. Ammonia\'s wide gap pairs all six, leaving no magnetic pull.'
       }
     };
@@ -289,20 +293,18 @@ export const STAGES = [
           numCard('c-fe3-w', 'Fe³⁺, wide gap', { x: 101, y: 52 }, 4)
         ],
         fixtures: [M.fixture, D.fixture],
-        zones: { slots: [M.slot, { id: 'answer', label: 'Sealed drum', at: { x: 130, y: 52 }, size: { w: 32, h: 15 } }] }
+        zones: { slots: [M.slot, { id: 'answer', label: 'Answer: sealed drum', at: { x: 130, y: 52 }, size: { w: 32, h: 15 } }] }
       }),
       hints: [
-        'Test both the sealed drum and Cu²⁺ on the magnet balance, then place a card in the slot.',
-        'Compare the drum\'s pull with Cu²⁺\'s pull to find how many unpaired electrons it has.',
-        'Use the ladder to see which iron ion and gap width leave that many unpaired electrons.'
+        'Compare the sealed drum\'s pull with Cu²⁺\'s pull on the magnet balance.',
+        'Use that pull to find how many unpaired electrons the sealed drum holds.',
+        'Check on the ladder which iron ion and gap width leave that many unpaired electrons.'
       ],
       check(state) {
         const card = Object.values(state.table.pieces).find(p => p.zone === 'slot:answer');
         if (!card) return { ok: false, notYet: true, msg: 'Place a card in the slot.' };
         if (card.id === 'c-fe3-w') return { ok: true };
-        if (card.id === 'c-fe3-n') return { ok: false, msg: 'Fe³⁺ with a narrow gap leaves five unpaired electrons, far more than Cu²⁺.' };
-        if (card.id === 'c-fe2-w') return { ok: false, msg: 'Fe²⁺ with a wide gap pairs all six electrons, leaving no magnetic pull.' };
-        return { ok: false, msg: 'Fe²⁺ with a narrow gap leaves four unpaired electrons, far more than Cu²⁺.' };
+        return { ok: false, msg: 'Check on the ladder how many unpaired electrons that iron ion and gap width leave, and compare with the sealed drum\'s pull.' };
       },
       reward: {
         log: 'Fe³⁺ with a wide gap.',

@@ -93,7 +93,7 @@ function pourStage({ id, title, spec, prompt, hints, wantKind, reward }) {
   };
 }
 
-const POUR_HINT = 'Put the pH meter on the flask and press "Pour".';
+const POUR_HINT = 'Watch the remaining units in the window and the pH meter after each pour.';
 
 export const STAGES = [
   /* ---------------------------------------------------------------- 1 */
@@ -113,6 +113,7 @@ export const STAGES = [
     id: 's2-predict',
     title: 'What Will It Read?',
     predict: true,
+    noTour: true,
     prompt: 'What will the pH be when acetic acid and sodium hydroxide are mixed in equal amounts, with none left over?',
     widget,
     table: (() => {
@@ -129,9 +130,9 @@ export const STAGES = [
       }, { w: 170, h: 114 });
     })(),
     hints: [
-      'Place one of the four prediction cards in the slot.',
-      'Think about what the flask holds once the acid and base are both used up.',
-      'Think about whether the ions left behind can react with water.'
+      'Read all four options—predictions are ungraded.',
+      'Think about what is left in the flask once acetic acid and sodium hydroxide react.',
+      'Choose the outcome you want to test when you pour next.'
     ],
     check(state) {
       const card = pieceIn(state.table, 'guess');
@@ -142,7 +143,7 @@ export const STAGES = [
       const card = pieceIn(state.table, 'guess');
       if (card) remember(QUEST_KEY, card.id);
     },
-    reward: { log: 'Prediction locked in.', title: 'Prediction', body: 'Next, pour sodium hydroxide into acetic acid until all the acid is used up.' }
+    reward: { log: 'Prediction locked in.', title: 'Prediction Recorded', body: 'Next, pour sodium hydroxide into acetic acid until all the acid is used up.' }
   },
 
   /* ---------------------------------------------------------------- 3 */
@@ -197,7 +198,7 @@ export const STAGES = [
         zones: { trays, slots: fl.filter(f => f.slot).map(f => f.slot) }
       }, { w: 196, h: 112 }),
       hints: [
-        'Put the pH meter on sodium chloride and sodium fluoride, and read the strong-parents plate.',
+        'Look at the strong-parents plate and the pH readings on the first two flasks.',
         'Compare the two flasks you measured with the other two using the ions on the plate.',
         'Ions from strong parents leave water neutral; an ion from a weak parent shifts the pH.'
       ],
@@ -235,7 +236,7 @@ export const STAGES = [
       entry: { id: 'ph', label: 'pH', unit: '' },
       table: phTable({ fixtures: [m.fixture] }, { w: 130, h: 68 }),
       hints: [
-        'Type the pH in the field; the window shows the flask after the pour.',
+        'Look at the grey acid units remaining in the window and the total volume.',
         'Compare the acid units still grey in the window with the ones that were used up.',
         'Find the moles of acid left over, divide by the total volume (50 mL), and take −log[H₃O⁺].'
       ],
@@ -268,14 +269,15 @@ export const STAGES = [
       id: 's7-acetate',
       title: 'Finding a Salt’s pH',
       briefing: {
-        intro: 'Use Kb of acetate to find [OH⁻], then pOH, then pH = 14 − pOH.'
+        speaker: 'Vess',
+        body: 'Acetate is a weak base: use its Kb on the plate to find [OH⁻] = √(Kb × concentration), then pOH, then pH = 14 − pOH.'
       },
       prompt: 'What is the pH of 0.10 M sodium acetate (to two decimal places)?',
       widget,
       entry: { id: 'ph', label: 'pH', unit: '' },
       table: phTable({ fixtures: [f2.fixture, plaqueFixture('plate', 'Acetate (CH₃COO⁻)', { x: 110, y: 18 }, [`Acetic acid Ka = ${sci(ACIDS.acetic.Ka, 2)}`, `Acetate Kb = Kw ÷ Ka = 5.6 × 10⁻¹⁰`], { w: 56 })] }, { w: 146, h: 52 }),
       hints: [
-        'Use Calc with Kb from the plate to find [OH⁻], then pOH, then pH.',
+        'Look at the acetate concentration on the flask and the Kb value on the plate.',
         'With [OH⁻] = √(Kb × 0.10), take −log to get pOH.',
         'Subtract pOH from 14 to get pH.'
       ],
@@ -324,7 +326,7 @@ export const MISSES = [
   [],
   [...pours(EQUAL_K - 1)],
   [...pours(EQUAL_K + 1)],
-  [put('c-nacl', 'tray:neutral'), put('c-naf', 'tray:neutral'), put('c-nh4cl', 'tray:acidic'), put('c-kno3', 'tray:neutral')],
+  [put('meter', 'slot:f2.seat'), put('c-nacl', 'tray:neutral'), put('c-naf', 'tray:neutral'), put('c-nh4cl', 'tray:acidic'), put('c-kno3', 'tray:neutral')],
   [{ type: { entry: 'ph', value: '7' } }],
   [{ type: { entry: 'ph', value: '5.13' } }]
 ];

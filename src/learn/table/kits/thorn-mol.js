@@ -332,7 +332,7 @@ const LEAD_SCENES = {};
 export const addLeadScene = (name, fn) => { LEAD_SCENES[name] = fn; };
 
 /** A clip on a predict stage: `play` (a `thorndata` reaction, looping) or `scene` (a named painter). */
-export function tleadFixture(id, at, { play = null, scene = null, caption = '', pairs = true, title: ttl = 'Watch first', w = 62, h = 34 } = {}) {
+export function tleadFixture(id, at, { play = null, scene = null, caption = '', pairs = true, title: ttl = 'Reference', w = 62, h = 34 } = {}) {
   return { id, kind: 'tlead', label: ttl, at: { ...at }, size: { w, h }, noRun: true, dials: {}, props: { play, scene, caption, pairs } };
 }
 

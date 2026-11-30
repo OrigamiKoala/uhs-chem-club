@@ -16,7 +16,7 @@ export const UNIT_13 = {
 
   quests: [
     { id: 'q1-chains', title: 'Alkanes', line: 'The black swamp tar is made of carbon-and-hydrogen chains.', arena: 'bench', stageCount: 8, status: 'live', module: () => import('../quests/unit13/q1-chains.js') },
-    { id: 'q2-unsat', title: 'Alkenes and Alkynes', line: 'Heating the tar creates double bonds that react.', arena: 'bench', stageCount: 8, status: 'live', module: () => import('../quests/unit13/q2-unsat.js') },
+    { id: 'q2-unsat', title: 'Double Bonds', line: 'Heating the tar creates double bonds that react.', arena: 'bench', stageCount: 8, status: 'live', module: () => import('../quests/unit13/q2-unsat.js') },
     { id: 'q3-isomers', title: 'Isomers', line: 'Two drums share one formula yet behave differently.', arena: 'bench', stageCount: 8, status: 'live', module: () => import('../quests/unit13/q3-isomers.js') },
     { id: 'q4-groups', title: 'Functional Groups', line: 'One clear liquid from the plant is eating through its steel drum.', arena: 'bench', stageCount: 8, status: 'live', module: () => import('../quests/unit13/q4-groups.js') },
     { id: 'q5-reactions', title: 'Organic Reactions', line: 'Two liquids join into the chemical links of the armor.', arena: 'bench', stageCount: 8, status: 'live', module: () => import('../quests/unit13/q5-reactions.js') },

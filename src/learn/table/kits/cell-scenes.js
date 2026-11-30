@@ -143,15 +143,16 @@ const BUILD = {
   celldipnails(state, f) {
     const parts = f.props.partners;
     const n = parts.length;
+    const aged = Math.round(f.dials.aged?.value ?? 0) === 1;
     const vessels = parts.map((_, i) => ({ x0: 0.04 + i * (0.92 / n), x1: 0.04 + (i + 1) * (0.92 / n) - 0.02, liquid: '#33403a' }));
     const strips = []; const wires = []; const ions = [];
     parts.forEach((p, i) => {
       const cx = 0.04 + (i + 0.5) * (0.92 / n);
       const prot = protectsIron(p.metal);
       const a = strips.length;
-      strips.push({ x: cx - 0.07, color: INK.fe, label: 'Fe', loss: prot ? 0 : 0.5, gain: 0 }, { x: cx + 0.07, color: INK[p.metal], label: METALS[p.metal].symbol, loss: prot ? 0.5 : 0, gain: 0 });
-      wires.push({ from: prot ? a + 1 : a, to: prot ? a : a + 1, dir: 1, flow: 3, queued: 0 });
-      ions.push({ v: i, ...ionOf(prot ? p.metal : 'fe'), n: 4, mode: 'from', strip: prot ? a + 1 : a });
+      strips.push({ x: cx - 0.07, color: INK.fe, label: 'Fe', loss: aged && !prot ? 0.5 : 0, gain: 0 }, { x: cx + 0.07, color: INK[p.metal], label: METALS[p.metal].symbol, loss: aged && prot ? 0.5 : 0, gain: 0 });
+      wires.push({ from: prot ? a + 1 : a, to: prot ? a : a + 1, dir: 1, flow: aged ? 3 : 0, queued: 0 });
+      if (aged) ions.push({ v: i, ...ionOf(prot ? p.metal : 'fe'), n: 4, mode: 'from', strip: prot ? a + 1 : a });
     });
     return { vessels, strips, wires, ions };
   },
@@ -159,13 +160,13 @@ const BUILD = {
   cellgalv(state, f) {
     const r = galvRead(state, f.id);
     const p = f.props;
-    const closed = (r.link === 'bridge') && (!p.wire2 || r.w2);
-    return cell({ left: p.left, right: p.right, closed, bridge: r.link, trickle: r.link === 'rod' || r.link === 'none', sealed: Boolean(p.sealed) });
+    const closed = r.link === 'bridge' && r.ran;
+    return cell({ left: p.left, right: p.right, closed, bridge: r.link, trickle: r.ran && (r.link === 'rod' || r.link === 'none'), sealed: Boolean(p.sealed) });
   },
 
   cellrig(state, f) {
     const r = rigRead(state, f.id);
-    const lit = cellE0(f.props.right, f.props.left) > 1e-9 || cellE0(f.props.left, f.props.right) > 1e-9;
+    const lit = Boolean(r.now?.lit);
     return cell({ left: f.props.left, right: f.props.right, closed: lit, progress: 0.6, flow: r.scale >= 2 ? 6 : 3 });
   },
 
@@ -214,8 +215,7 @@ const BUILD = {
   cellsupply(state, f) {
     const p = f.props;
     const r = supplyRead(state, f.id);
-    const c = comboNow(state, f);
-    const res = c >= 0 ? resultOf(f, c) : r.now;
+    const res = r.now;
     if (p.scene === 'zncu') {
       if (!res) return cell({ left: 'zn', right: 'cu', closed: false });
       const flip = res.zincPlates; const natural = res.natural;
@@ -234,9 +234,9 @@ const BUILD = {
       ions: [{ v: 0, color: ION.h, label: 'H+', n: 3, mode: on ? 'to' : 'wait', strip: 0 }, { v: 0, color: '#8fb0c8', label: 'OH−', n: 3, mode: on ? 'to' : 'wait', strip: 1 }]
     });
     if (p.scene === 'water') return gasElectrolyte('#8fb0c8', '#dcd6cc', Boolean(res?.goes), 6, 3);
-    if (p.scene === 'compare') return gasElectrolyte('#8fb0c8', '#78a142', true, 6, 6);
+    if (p.scene === 'compare') return gasElectrolyte('#8fb0c8', '#78a142', Boolean(res), 6, 6);
     if (p.scene === 'melt') {
-      const on = Boolean(res?.goes ?? true);
+      const on = Boolean(res?.goes);
       const cat = (res?.into === 'left') ? 0 : 1; const an = 1 - cat;
       return {
         vessels: ONE, strips: [0, 1].map(i => ({ x: i ? 0.64 : 0.36, color: INK.pt, label: '', gain: on && i === cat ? 0.5 : 0, coat: ION.na })),

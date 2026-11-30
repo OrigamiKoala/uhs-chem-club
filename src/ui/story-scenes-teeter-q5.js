@@ -54,7 +54,7 @@ function iceBars(ctx, w, h, t) {
   } else {
     const share = (Math.abs(r.drops[0].pix) / (sets.init['N₂O₄'] / sets.max * r.full)) * 100;
     text(ctx, `${share.toFixed(0)} % of the start reacted`, w * 0.5, h * 0.82, { size: fs(h) * 1.15, color: C.amber, weight: 700 });
-    text(ctx, beat === 1 ? 'the bar stays above the dashed line' : 'the bar passes below the dashed line', w * 0.5, h * 0.9, { size: fs(h), color: C.dust });
+    text(ctx, beat === 1 ? 'the bar stays above the 5% dashed line' : 'the bar drops below the 5% dashed line', w * 0.5, h * 0.9, { size: fs(h), color: C.dust });
   }
 }
 

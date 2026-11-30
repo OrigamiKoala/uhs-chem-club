@@ -226,7 +226,7 @@ function paintKprofile(ctx, f, state, b) {
     ctx.stroke();
     ctx.setLineDash([]);
     ctx.lineWidth = 1;
-    say(ctx, `Catalysed (${p.catTs})`, F.x(toX(0.45)), F.y(toY(p.catTs) + 2.4), F.size(1.75, 4.6), { align: 'center', color: '#88e060', weight: 700 });
+    say(ctx, `Catalyzed (${p.catTs})`, F.x(toX(0.45)), F.y(toY(p.catTs) + 2.4), F.size(1.75, 4.6), { align: 'center', color: '#88e060', weight: 700 });
   }
 
   // Progress ball

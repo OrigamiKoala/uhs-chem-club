@@ -57,10 +57,10 @@ export const STAGES = [
   {
     id: 's1-calcium',
     title: 'Calcium\'s Costs',
-    briefing: { speaker: SPEAKER, body: 'The energy needed to remove an electron is called ionization energy. Press "Remove an Electron" to plot each step, then tap the gap where the energy jumps.' },
+    briefing: { speaker: SPEAKER, body: 'Whether a metal can form +2 and +3 depends on ionization energy—the energy needed to remove each electron. Plot calcium\'s first removals and tap the gap where the energy jumps.' },
     prompt: 'Tap the gap showing how many electrons calcium loses before ionization energy jumps.',
     widget,
-    table: lodeTable({ pieces: [], fixtures: [iestripFixture('strip', { x: 75, y: 30 }, { el: 'Ca', w: 112, h: 50 })] }),
+    table: lodeTable({ pieces: [], fixtures: [iestripFixture('strip', { x: 75, y: 30 }, { el: 'Ca', n: 4, scale: 7500, w: 112, h: 50 })] }),
     hints: [
       'Compare the bar heights for the first three electrons and check which shell each leaves.',
       'Look at how much each bar rises compared with the bar before it.',
@@ -70,7 +70,7 @@ export const STAGES = [
     reward: {
       log: 'Calcium: two, then the jump.',
       title: 'Ionization Energy',
-      body: 'Calcium loses two outer electrons easily. The third comes from the full inner 3p shell and takes four times as much ionization energy, so calcium only forms Ca²⁺.'
+      body: 'Calcium loses two outer electrons at low energy. The third comes from the full inner 3p shell and takes four times as much ionization energy, so calcium only forms Ca²⁺.'
     }
   },
 
@@ -107,7 +107,7 @@ export const STAGES = [
         note('g-mn', 'Mn²⁺ (all five 3d electrons are unpaired)', { x: 32, y: 33 }),
         note('g-same', 'About the same (both lose a 3d electron)', { x: 32, y: 52 })
       ],
-      fixtures: [lodeLeadFixture('lead', { x: 112, y: 44 }, { scene: 'ie-ti-v', w: 62, h: 30 })],
+      fixtures: [lodeLeadFixture('lead', { x: 112, y: 44 }, { scene: 'ie-ti-v', title: 'Neighboring ions', w: 62, h: 30 })],
       zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 112, y: 14 }, size: { w: 54, h: 18 } }] }
     }),
     hints: [
@@ -160,10 +160,11 @@ export const STAGES = [
       },
       get reward() {
         const g = guess();
+        const right = recall(QUEST_KEY) === 'g-mn';
         return {
           log: 'Mn²⁺ 3,248 kJ/mol, Fe²⁺ 2,957 kJ/mol.',
           title: 'The Paired Electron',
-          body: `Mn²⁺ needs more energy${g ? ` (you predicted ${g})` : ''}. Fe²⁺'s sixth 3d electron shares an orbital and is pushed away by its partner, so it takes less energy to remove despite iron's extra proton.`
+          body: `Mn²⁺ needs more energy${g ? (right ? ', matching your prediction' : `, not ${g}`) : ''}. Fe²⁺'s sixth 3d electron shares an orbital and is pushed away by its partner, so it takes less energy to remove despite iron's extra proton.`
         };
       }
     };
@@ -191,7 +192,7 @@ export const STAGES = [
         }
       }),
       hints: [
-        'Drop each card onto "Load an atom", inspect its ions, and sort it into a tray.',
+        'Inspect each metal\'s common ions on the ladder before sorting it.',
         'Count the 3d electrons in each metal\'s ions out of the ten that 3d can hold.',
         'A metal qualifies only if at least one of its ions has between 1 and 9 electrons in 3d.'
       ],
@@ -204,8 +205,7 @@ export const STAGES = [
           const el = p.props.el;
           const inYes = p.zone === 'tray:yes';
           if (inYes === TRANS.has(el)) continue;
-          const ions = COMMON_IONS[el].map(q => `${el}${q > 1 ? ['', '', '²', '³'][q] : ''}⁺ has ${ionOf(el, q).d} 3d electron${ionOf(el, q).d === 1 ? '' : 's'}`);
-          return { ok: false, msg: `${cap(ELEMENTS[el].name)}: ${ions.join(', ')}.` };
+          return { ok: false, msg: `Inspect ${ELEMENTS[el].name} on "Load an atom" to check whether any of its ions has a partly filled 3d subshell (1 to 9 electrons).` };
         }
         return { ok: true };
       },
@@ -228,10 +228,10 @@ export const STAGES = [
       table: lodeTable({
         pieces: ['Sc', 'Ti', 'V', 'Cr'].map((el, i) => elemCard(`el-${el}`, el, { x: 10 + i * 14, y: 57 })),
         fixtures: [L.fixture, iestripFixture('strip', { x: 35, y: 22 }, { el: 'Ti', sealed: true, n: 6, mark: false, w: 66, h: 40 })],
-        zones: { slots: [L.slot, { id: 'answer', label: 'The sealed metal', at: { x: 127, y: 52 }, size: { w: 24, h: 13 } }] }
+        zones: { slots: [L.slot, { id: 'answer', label: 'Answer: sealed metal', at: { x: 127, y: 52 }, size: { w: 24, h: 13 } }] }
       }),
       hints: [
-        'Remove electrons from the sealed strip, then inspect each metal card on "Load an atom".',
+        'Find where the ionization energy jumps on the sealed strip, then inspect each metal on the ladder.',
         'Compare how many electrons leave before the jump with each atom\'s total 4s and 3d electrons.',
         'The sharp jump happens right after all 4s and 3d electrons are gone.'
       ],

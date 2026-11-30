@@ -77,13 +77,13 @@ export const STAGES = [
         zones: {
           slots: [
             R.slot,
-            { id: 'gamma', label: 'No charge', at: { x: 38, y: 52 }, size: { w: 22, h: 11 } },
-            { id: 'beta', label: 'Negative', at: { x: 66, y: 52 }, size: { w: 22, h: 11 } }
+            { id: 'gamma', label: 'Answer: no charge', at: { x: 38, y: 52 }, size: { w: 24, h: 11 } },
+            { id: 'beta', label: 'Answer: negative', at: { x: 66, y: 52 }, size: { w: 24, h: 11 } }
           ]
         }
       }),
       hints: [
-        'Drag each source into the Sample slot and press "Run" to watch its tracks.',
+        'Look at which direction each source\'s tracks curve between the positive and negative plates.',
         'Notice which way each source\'s tracks bend between the positive and negative plates.',
         'An uncharged ray goes straight, while a negative particle bends toward the positive plate.'
       ],
@@ -94,6 +94,7 @@ export const STAGES = [
         if (g && g.props.src !== 'co60s') return { ok: false, msg: platesMiss(g, 'run it to see where its tracks go.') };
         if (b && b.props.src !== 'sr90') return { ok: false, msg: platesMiss(b, 'run it to see where its tracks go.') };
         if (!g || !b) return { ok: false, notYet: true, msg: 'Fill both answer slots before submitting.' };
+        if (!seen(g) || !seen(b)) return { ok: false, notYet: true, msg: 'Run both chosen sources between the plates first.' };
         return { ok: true };
       },
       reward: {
@@ -119,16 +120,17 @@ export const STAGES = [
           nsrc('src-u', 'co60s', { x: 12, y: 42 }, { text: 'Source U' })
         ],
         fixtures: [R.fixture],
-        zones: { slots: [R.slot, { id: 'ans', label: 'Alpha', at: { x: 38, y: 51 }, size: { w: 22, h: 12 } }] }
+        zones: { slots: [R.slot, { id: 'ans', label: 'Answer: alpha', at: { x: 38, y: 51 }, size: { w: 22, h: 12 } }] }
       }),
       hints: [
-        'Run each of the three new sources between the charged plates.',
+        'Look at the direction and sharpness of each new source\'s tracks between the plates.',
         'Watch which plate each beam bends toward and how sharply it turns.',
         'A positively charged particle bends toward the negative plate.'
       ],
       check(state) {
         const card = inSlot(state, 'ans');
         if (!card) return { ok: false, notYet: true, msg: 'Place a source card in the answer slot.' };
+        if (!seen(card)) return { ok: false, notYet: true, msg: `${card.label} has not been run between the plates yet.` };
         if (card.props.src === 'po210b') return { ok: true };
         return { ok: false, msg: platesMiss(card, 'run it to see where its tracks go.') };
       },
@@ -145,7 +147,7 @@ export const STAGES = [
     id: 's3-predict',
     title: 'Through or Not',
     predict: true,
-    prompt: 'Which radiation do you expect to pass most easily through paper and aluminium?',
+    prompt: 'Which radiation do you expect to pass most easily through paper and aluminum?',
     widget,
     table: nukeTable({
       pieces: [
@@ -159,9 +161,9 @@ export const STAGES = [
       zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 112, y: 24 }, size: { w: 46, h: 15 } }] }
     }),
     hints: [
-      'There is no wrong prediction, so drag the card you expect into the slot.',
-      'Paper and metal are made of atoms surrounded by electrons.',
-      'Think about how strongly a charged particle interacts with the electrons it passes.'
+      'There is no wrong prediction, so choose the radiation you expect to pass through best.',
+      'Compare the mass and charge listed on each of the three radiation cards.',
+      'Decide whether mass or charge makes radiation more likely to be stopped by matter.'
     ],
     check(state) {
       if (!inSlot(state, 'guess')) return { ok: false, notYet: true, msg: 'Drag a prediction card into the slot.' };
@@ -180,9 +182,9 @@ export const STAGES = [
     const guess = () => GUESS[recall(QUEST_KEY)];
     return {
       id: 's4-shields',
-      title: 'Paper, Aluminium, Lead',
-      briefing: { speaker: SPEAKER, body: 'Ions are atoms that have lost electrons. Test alpha, beta, and gamma behind paper, aluminium, and lead to see what stops each one.' },
-      get prompt() { const g = guess(); return `Which radiation passes through 5 mm of aluminium?${g ? ` You predicted ${g}.` : ''}`; },
+      title: 'Paper, Aluminum, Lead',
+      briefing: { speaker: SPEAKER, body: 'Ions are atoms that have lost electrons. Test alpha, beta, and gamma behind paper, aluminum, and lead to see what stops each one.' },
+      get prompt() { const g = guess(); return `Which radiation passes through 5 mm of aluminum?${g ? ` You predicted ${g}.` : ''}`; },
       widget,
       table: nukeTable({
         pieces: [
@@ -192,10 +194,10 @@ export const STAGES = [
           ...SHIELD_ROW()
         ],
         fixtures: [R.fixture],
-        zones: { slots: [R.slot, R.shieldSlot, { id: 'ans', label: 'Passes aluminium', at: { x: 36, y: 53 }, size: { w: 22, h: 11 } }] }
+        zones: { slots: [R.slot, R.shieldSlot, { id: 'ans', label: 'Answer: passes aluminum', at: { x: 36, y: 53 }, size: { w: 26, h: 11 } }] }
       }),
       hints: [
-        'Place a source in the Sample slot and a shield in the Shield slot, then press "Count".',
+        'Look at the tracks and counts behind paper, aluminum, and lead for each source.',
         'Watch how many ions each track leaves behind and where each beam stops.',
         'Each ion a charged particle creates drains its energy, so ask which radiation creates the fewest ions.'
       ],
@@ -203,19 +205,21 @@ export const STAGES = [
         const card = inSlot(state, 'ans');
         if (!card) return { ok: false, notYet: true, msg: 'Place a source card in the answer slot.' };
         if (card.props.src === 'co60s') {
+          const testedAl = keptCount(state.table, 'src-g', { shield: 'aluminium' }) != null;
           const testedPb = keptCount(state.table, 'src-g', { shield: 'lead' }) != null;
+          if (!testedAl) return { ok: false, notYet: true, msg: 'Count the gamma source behind aluminum first.' };
           if (!testedPb) return { ok: false, notYet: true, msg: 'Test the gamma source behind lead too to see what slows it down.' };
           return { ok: true };
         }
         const c = keptCount(state.table, card.id, { shield: 'aluminium' });
-        return { ok: false, msg: c != null ? `Behind aluminium, the ${card.label.toLowerCase()} counted ${commas(c)}, about the same as background.` : `Count the ${card.label.toLowerCase()} behind aluminium first.` };
+        return { ok: false, msg: c != null ? `Behind aluminum, the ${card.label.toLowerCase()} counted ${commas(c)}, about the same as background.` : `Count the ${card.label.toLowerCase()} behind aluminum first.` };
       },
       get reward() {
         const g = guess();
         return {
-          log: 'Gamma passed aluminium; only thick lead slowed it.',
+          log: 'Gamma passed aluminum; only thick lead slowed it.',
           title: 'Ionizing Radiation',
-          body: `${g ? `You predicted ${g}. ` : ''}Gamma passed through aluminium and only thick lead slowed it, while alpha and beta lost energy tearing electrons off atoms (ionizing radiation).`
+          body: `${g ? `You predicted ${g}. ` : ''}Gamma passed through aluminum and only thick lead slowed it, while alpha and beta lost energy tearing electrons off atoms (ionizing radiation).`
         };
       }
     };
@@ -235,16 +239,18 @@ export const STAGES = [
       ]
     }),
     hints: [
-      'Tap Alpha, Beta, and Gamma on the strip to compare their trails.',
+      'Look at the broken-molecule trails for alpha, beta, and gamma along the strip of cells.',
       'Compare how many molecules each trail breaks in the first two cells beside the source.',
       'Cell damage depends on how many molecules break inside a cell, so look for the densest trail.'
     ],
     check(state) {
       const pick = chosenIndex(state.table, 'ans');
       if (!pick) return { ok: false, notYet: true, msg: 'Tap one of the three choices.' };
+      const kind = Math.round(state.table.fixtures.cells.dials.kind.value);
+      if (!kind) return { ok: false, notYet: true, msg: 'Inspect the radiation trails on the tissue strip first.' };
       if (pick === 2) return { ok: true };
-      if (pick === 3) return { ok: false, msg: 'The gamma ray broke only 1 molecule across the whole strip.' };
-      return { ok: false, msg: 'The beta particle broke 5 molecules spread across many cells.' };
+      if (pick === 3) return { ok: false, msg: 'Look closely at how few molecules gamma breaks compared with the other trails.' };
+      return { ok: false, msg: 'Beta spreads its broken molecules across many cells rather than concentrating them beside the source.' };
     },
     reward: { log: 'Alpha breaks 26 molecules in the first 2 cells.', title: 'Close and Dense', body: 'Alpha: inside the body, it dumps all its energy into the first two cells, breaking 26 molecules in one spot.' }
   },
@@ -270,9 +276,9 @@ export const STAGES = [
         zones: { slots: [R.slot, R.shieldSlot] }
       }),
       hints: [
-        'Count Source M with no shield, then behind paper, aluminium, and lead.',
+        'Look at how Source M\'s count rate changes with no shield, paper, aluminum, and lead.',
         'Compare each count with background (~25/min) to see what each shield blocked.',
-        'Paper stops alpha, aluminium stops beta, and only thick lead reduces gamma near background.'
+        'Paper stops alpha, aluminum stops beta, and only thick lead reduces gamma near background.'
       ],
       check(state) {
         const pick = chosenIndex(state.table, 'ans');
@@ -281,14 +287,15 @@ export const STAGES = [
         const cnt = sh => keptCount(t, 'src-m', { shield: sh });
         const open = cnt('open'); const paper = cnt('paper'); const al = cnt('aluminium'); const pb = cnt('lead');
         if (pick === 3) {
-          if (pb == null) return { ok: false, notYet: true, msg: 'Test Source M behind lead too to see if lead blocks what passed aluminium.' };
+          if (paper == null || al == null) return { ok: false, notYet: true, msg: 'Count Source M behind paper and aluminum first.' };
+          if (pb == null) return { ok: false, notYet: true, msg: 'Test Source M behind lead too to see if lead blocks what passed aluminum.' };
           return { ok: true };
         }
         if (pick === 1) return { ok: false, msg: paper != null ? `Behind paper, Source M still counted ${commas(paper)}, far above background (25), so something passes paper.` : 'Count Source M behind paper first.' };
         if (pick === 2) return { ok: false, msg: open != null && paper != null ? `Paper dropped Source M from ${commas(open)} to ${commas(paper)}, so alpha was blocked.` : 'Count Source M both open and behind paper first.' };
-        return { ok: false, msg: al != null && paper != null ? `Behind aluminium, Source M still counted ${commas(al)} (far above 25), nearly the same as behind paper (${commas(paper)}).` : 'Count Source M behind paper and aluminium first.' };
+        return { ok: false, msg: al != null && paper != null ? `Behind aluminum, Source M still counted ${commas(al)} (far above 25), nearly the same as behind paper (${commas(paper)}).` : 'Count Source M behind paper and aluminum first.' };
       },
-      reward: { log: 'Sample M: alpha and gamma.', title: 'Two at Once', body: 'Alpha and gamma: paper blocked most of the count (alpha), aluminium changed almost nothing, and lead dropped the rest (gamma) to background.' }
+      reward: { log: 'Sample M: alpha and gamma.', title: 'Two at Once', body: 'Alpha and gamma: paper blocked most of the count (alpha), aluminum changed almost nothing, and lead dropped the rest (gamma) to background.' }
     };
   })()
 ];

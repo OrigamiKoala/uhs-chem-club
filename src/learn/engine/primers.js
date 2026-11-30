@@ -68,7 +68,7 @@ export const PRIMERS = {
   },
   amount: {
     title: 'Concentration, volume and amount',
-    html: `<p>Concentration (mol/L) is how many moles are in each litre. Multiply it by the volume in litres to get the amount in moles. Move both.</p>
+    html: `<p>Concentration (mol/L) is how many moles are in each liter. Multiply it by the volume in liters to get the amount in moles. Move both.</p>
       ${slider('am-c', 'Concentration (mol/L)', 0.05, 1, 0.05, 0.1)}${slider('am-v', 'Volume (mL)', 5, 50, 1, 25)}
       <p id="am-r"></p>`,
     wire(root) {

@@ -30,7 +30,7 @@ const FIXTURES = {
     title: 'Complex viewer', dials: false,
     text: f => {
       const m = f.props?.mode;
-      if (m === 'bond') return 'Press "Bond" and watch the coloured electrons, then pick which electrons formed the bond.';
+      if (m === 'bond') return 'Press "Bond" and watch the colored electrons, then pick which electrons formed the bond.';
       if (m === 'ring6') return 'Press "Release", then drag the "Turn" dial to inspect the settled shape.';
       if (m === 'supply') return 'Press the "Add" button until no more ligands can bond.';
       if (m === 'cycle') return 'Tap the dotted rings around the ion to switch ligands.';
@@ -45,16 +45,16 @@ const FIXTURES = {
   'lode:spec': {
     title: 'Prism & strip', dials: false,
     text: f => (f.props?.ammonia
-      ? 'Drop the vial in Sample, press "Add Ammonia", then tap a colour on the strip.'
+      ? 'Drop the vial in Sample, press "Add Ammonia", then tap a color on the strip.'
       : f.props?.tapBands
-        ? 'Drop the vial in Sample, then tap the dark absorbed colour on the strip.'
-        : 'Drop a vial in Sample to see which colours it absorbs.')
+        ? 'Drop the vial in Sample, then tap the dark absorbed color on the strip.'
+        : 'Drop a vial in Sample to see which colors it absorbs.')
   },
   'lode:wheel': {
-    title: 'Colour wheel', dials: false,
+    title: 'Color wheel', dials: false,
     text: f => (f.props?.tapColours
-      ? 'Tap the colour directly opposite the absorbed colour on the wheel.'
-      : 'Use the wheel to match each seen colour with the absorbed colour directly opposite it.')
+      ? 'Tap the color directly opposite the absorbed color on the wheel.'
+      : 'Use the wheel to match each seen color with the absorbed color directly opposite it.')
   },
   'lode:cfield': {
     title: 'Five d orbitals', dials: false,
@@ -64,17 +64,14 @@ const FIXTURES = {
     title: 'Split d orbitals', dials: false,
     text: f => {
       const m = f.props?.mode;
-      if (m === 'ruler') return 'Tap the colour bar whose photon energy matches the dashed gap line.';
+      if (m === 'ruler') return 'Tap the color bar whose photon energy matches the dashed gap line.';
       if (m === 'build') return 'Tap orbital boxes to place electrons, then press "Test Energy".';
       if (m === 'fill') return 'Set the dials and press "Fill Lowest" to see how the d electrons arrange themselves.';
       if (m === 'vial') return 'Drop a vial in Sample and press "Shine Light" to see if an electron can jump the gap.';
       return 'Inspect the split d orbitals.';
     }
   },
-  'lode:lodelead': {
-    title: 'Watch first', dials: false,
-    text: 'Watch the clip, then drag a prediction card into the slot.'
-  },
+  'lode:lodelead': null,
   'lode:magnet': {
     title: 'Magnet balance', dials: false,
     text: 'Drag a vial into Sample and press "Switch On" to measure its magnetic pull.'

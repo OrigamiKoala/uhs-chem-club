@@ -1361,6 +1361,11 @@ class Stage {
       pz = playerPos[2];
       lookX = lookAtPos[0];
       lookZ = lookAtPos[2];
+    } else if (site?.exitPos && site?.exitLookAt) {
+      px = site.exitPos[0];
+      pz = site.exitPos[2];
+      lookX = site.exitLookAt[0];
+      lookZ = site.exitLookAt[2];
     } else if (anchor) {
       const rotY = anchor.rotationY || 0;
       px = anchor.position[0] + 1.1 * Math.sin(rotY);

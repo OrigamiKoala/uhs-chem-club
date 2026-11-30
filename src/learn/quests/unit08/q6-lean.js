@@ -105,7 +105,7 @@ export const STAGES = [
       ]
     }),
     hints: [
-      'Tap the H₂ supply, predict where N₂ will settle on the graph or answer box, then press "Run".',
+      'Look at the Q marker and the N₂ line on the graph after adding H₂ and running the vessel.',
       'Watch where Q jumps relative to K after H₂ goes in, then press "Run" to follow the N₂ line.',
       'Compare the N₂ line after it flattens again with its dashed starting level.'
     ],
@@ -113,10 +113,10 @@ export const STAGES = [
       const t = state.table;
       const v = dialNo(t, 'ans');
       if (v === 4) return { ok: false, notYet: true, msg: 'Predict on the graph or answer box where N₂ will settle.' };
-      if (v === 2) return { ok: true };
       const r = vesselRead(t, 'v');
-      if (!r.changed) return { ok: false, msg: 'Tap the H₂ supply to add H₂ first.' };
-      if (r.t === 0) return { ok: false, msg: 'Press "Run" to let the vessel react after adding H₂.' };
+      if (!r.changed) return { ok: false, notYet: true, msg: 'Tap the H₂ supply to add H₂ first.' };
+      if (r.t === 0) return { ok: false, notYet: true, msg: 'Press "Run" to let the vessel react after adding H₂.' };
+      if (v === 2) return { ok: true };
       return { ok: false, msg: `With ${t.fixtures.v.dials.add.value} mol of H₂ added, N₂ settled at ${amt(r.now.n.N2)} mol, down from ${amt(r.base.n.N2)} mol.` };
     },
     reward: {
@@ -139,7 +139,7 @@ export const STAGES = [
       ]
     }),
     hints: [
-      'Drag the amber piston down, choose your prediction on the dial, then press "Run".',
+      'Look at the total molecule count in the vessel window before and after compressing.',
       'Compare the total particle count after settling with the count before compression.',
       'Watch Q against K after compressing, and check which side of N₂ + 3 H₂ ⇌ 2 NH₃ has fewer gas molecules.'
     ],
@@ -147,10 +147,10 @@ export const STAGES = [
       const t = state.table;
       const v = dialNo(t, 'ans');
       if (v === 4) return { ok: false, notYet: true, msg: 'Choose an answer on the dial.' };
-      if (v === 2) return { ok: true };
       const r = vesselRead(t, 'v');
-      if (!r.changed) return { ok: false, msg: 'Drag the amber piston down to compress the vessel first.' };
-      if (r.t === 0) return { ok: false, msg: 'Press "Run" to let the compressed vessel settle.' };
+      if (!r.changed) return { ok: false, notYet: true, msg: 'Drag the amber piston down to compress the vessel first.' };
+      if (r.t === 0) return { ok: false, notYet: true, msg: 'Press "Run" to let the compressed vessel settle.' };
+      if (v === 2) return { ok: true };
       const s = spheres(r);
       return { ok: false, msg: `The vessel now holds ${s.total} gas molecules, compared with ${s.before} before compression.` };
     },
@@ -175,7 +175,7 @@ export const STAGES = [
       zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 76, y: 44 }, size: { w: 46, h: 16 } }] }
     }, { h: 78 }),
     hints: [
-      'Drag one prediction card into the slot.',
+      'Look at the argon gas animation and the fixed volume of the vessel.',
       'Think about whether adding argon changes the individual pressures of N₂, H₂, or NH₃.',
       'Decide if an unreactive gas at fixed volume changes the concentrations of the reacting gases.'
     ],
@@ -211,7 +211,7 @@ export const STAGES = [
       ]
     }),
     hints: [
-      'Tap the argon supply, then predict on the graph or answer box where NH₃ will settle.',
+      'Look at the Q marker, total pressure, and NH₃ line after adding argon and running.',
       'Compare total pressure, the Q marker, and the NH₃ line before and after adding argon.',
       'Check whether adding argon moved the Q marker off the K line.'
     ],
@@ -219,10 +219,10 @@ export const STAGES = [
       const t = state.table;
       const v = dialNo(t, 'ans');
       if (v === 4) return { ok: false, notYet: true, msg: 'Predict on the graph or answer box where NH₃ will settle.' };
-      if (v === 3) return { ok: true };
       const r = vesselRead(t, 'v');
-      if (!r.changed) return { ok: false, msg: 'Tap the argon supply to add argon first.' };
-      if (r.t === 0) return { ok: false, msg: 'Press "Run" after adding argon.' };
+      if (!r.changed) return { ok: false, notYet: true, msg: 'Tap the argon supply to add argon first.' };
+      if (r.t === 0) return { ok: false, notYet: true, msg: 'Press "Run" after adding argon.' };
+      if (v === 3) return { ok: true };
       return { ok: false, msg: `Total pressure rose from ${Math.round(leanTotalP(r.rxn, r.base.n, r.base.V, r.base.T))} to ${Math.round(r.now.P)} atm, yet NH₃ stayed at ${amt(r.now.n.NH3)} mol (same as ${amt(r.base.n.NH3)} mol before).` };
     },
     get reward() {
@@ -251,7 +251,7 @@ export const STAGES = [
       ]
     }, { h: 90 }),
     hints: [
-      'Tap "heat" on both vessels, press "Run", then tap your answer.',
+      'Look at the K value under each vessel before and after heating.',
       'Compare the new K under each graph with the faint mark showing its value before heating.',
       'A reaction that absorbs heat makes more product when heated, so its K rises.'
     ],
@@ -259,9 +259,9 @@ export const STAGES = [
       const t = state.table;
       const v = dialNo(t, 'ans');
       if (v === 5) return { ok: false, notYet: true, msg: 'Tap an answer.' };
-      if (v === 2) return { ok: true };
       const a = vesselRead(t, 'v1'); const b = vesselRead(t, 'v2');
-      if (!a.changed && !b.changed) return { ok: false, msg: 'Heat both vessels first.' };
+      if (!a.changed && !b.changed) return { ok: false, notYet: true, msg: 'Heat both vessels first.' };
+      if (v === 2) return { ok: true };
       const one = (name, r) => (r.changed ? `${name}\'s K changed from ${fmtQ(r.K0)} (${r.base.T} K) to ${fmtQ(r.res.post.K)} (${r.res.post.T} K).` : `${name} has not been heated yet (K = ${fmtQ(r.K0)}).`);
       return { ok: false, msg: `${one('Vessel 1', a)} ${one('Vessel 2', b)}` };
     },
@@ -286,7 +286,7 @@ export const STAGES = [
       ]
     }, { h: 90 }),
     hints: [
-      'Run both vessels until they settle, then set the answer dial.',
+      'Look at both the final NH₃ levels and the settling times on Vessel 1 and Vessel 2.',
       'Compare the final NH₃ amounts and how many seconds each vessel took to settle.',
       'See whether the iron powder changed where the lines ended or only how fast they got there.'
     ],
@@ -294,11 +294,11 @@ export const STAGES = [
       const t = state.table;
       const v = dialNo(t, 'ans');
       if (v === 5) return { ok: false, notYet: true, msg: 'Choose an answer on the dial.' };
-      if (v === 2) return { ok: true };
       const a = vesselRead(t, 'v1'); const b = vesselRead(t, 'v2');
-      if (a.t === 0 && b.t === 0) return { ok: false, msg: 'Run both vessels first.' };
-      if (a.t === 0 || b.t === 0) return { ok: false, msg: `Run Vessel ${a.t === 0 ? 1 : 2} as well.` };
-      if (!a.settled || !b.settled) return { ok: false, msg: 'Keep pressing "Run" until both vessels finish settling so you can compare their final amounts.' };
+      if (a.t === 0 && b.t === 0) return { ok: false, notYet: true, msg: 'Run both vessels first.' };
+      if (a.t === 0 || b.t === 0) return { ok: false, notYet: true, msg: `Run Vessel ${a.t === 0 ? 1 : 2} as well.` };
+      if (!a.settled || !b.settled) return { ok: false, notYet: true, msg: 'Keep pressing "Run" until both vessels finish settling so you can compare their final amounts.' };
+      if (v === 2) return { ok: true };
       const one = (name, r) => `${name} settled at ${amt(r.now.n.NH3)} mol NH₃ in ${r.tick} s.`;
       return { ok: false, msg: `${one('Vessel 1', a)} ${one('Vessel 2', b)}` };
     },
@@ -322,7 +322,7 @@ export const STAGES = [
       ]
     }),
     hints: [
-      'Tap "take out NH₃", then choose on the graph or answer box where NH₃ will settle.',
+      'Look at the NH₃ line relative to its dashed level after removing NH₃ and running.',
       'Compare the settled NH₃ line against its dashed level from before, and watch Q against K.',
       'Notice whether the vessel replaces all the removed NH₃ or only part of it.'
     ],
@@ -330,10 +330,10 @@ export const STAGES = [
       const t = state.table;
       const v = dialNo(t, 'ans');
       if (v === 4) return { ok: false, notYet: true, msg: 'Choose on the graph or answer box where NH₃ will settle.' };
-      if (v === 2) return { ok: true };
       const r = vesselRead(t, 'v');
-      if (!r.changed) return { ok: false, msg: 'Tap "take out NH₃" first.' };
-      if (r.t === 0) return { ok: false, msg: 'Press "Run" after removing NH₃.' };
+      if (!r.changed) return { ok: false, notYet: true, msg: 'Tap "take out NH₃" first.' };
+      if (r.t === 0) return { ok: false, notYet: true, msg: 'Press "Run" after removing NH₃.' };
+      if (v === 2) return { ok: true };
       return { ok: false, msg: `After removing ${t.fixtures.v.dials.take.value} mol of NH₃, compare the final NH₃ line with its dashed starting level.` };
     },
     reward: {
@@ -368,7 +368,7 @@ export const STAGES = [
       }
     }),
     hints: [
-      'Drag all four change cards into the three trays.',
+      'Look at the reaction N₂ + 3 H₂ ⇌ 2 NH₃ and the Q/K scale on the vessel.',
       'For each change, check whether Q drops below K, rises above K, or stays equal to K.',
       'Use N₂ + 3 H₂ ⇌ 2 NH₃ (4 gas molecules → 2) to see which way each change shifts Q.'
     ],
@@ -380,7 +380,7 @@ export const STAGES = [
       if (!wrong) return { ok: true };
       const idx = PICKS.indexOf(wrong);
       const { res } = pickKind(f, idx);
-      return { ok: false, msg: `After "${wrong.label}", Q is ${fmtQ(res.post.Q)} vs K = ${fmtQ(res.post.K)}, so the vessel shifts ${res.post.Q < res.post.K * 0.99 ? 'toward NH₃' : res.post.Q > res.post.K * 1.01 ? 'away from NH₃' : 'neither way'}.` };
+      return { ok: false, msg: `After "${wrong.label}", Q is ${fmtQ(res.post.Q)} vs K = ${fmtQ(res.post.K)}—check which direction brings Q back to K.` };
     },
     reward: {
       log: 'The four changes were sorted by which way the vessel shifts.',

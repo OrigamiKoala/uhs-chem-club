@@ -71,10 +71,10 @@ export const STAGES = [
           nsrc('ore-c', 'oreFe', { x: 12, y: 39 }, { text: 'Ore C' })
         ],
         fixtures: [R.fixture],
-        zones: { slots: [R.slot, { id: 'gives', label: 'Gives off radiation', at: { x: 24, y: 52 }, size: { w: 40, h: 11 } }] }
+        zones: { slots: [R.slot, { id: 'gives', label: 'Answer: radioactive', at: { x: 24, y: 52 }, size: { w: 40, h: 11 } }] }
       }),
       hints: [
-        'Press "Count" with the Sample slot empty, then drag each ore card into the slot and count it.',
+        'Check the counter reading with no sample and with each ore sample.',
         'Compare each ore\'s count with the empty slot\'s count.',
         'An ore that does not raise the count above the empty slot gives off no radiation of its own.'
       ],
@@ -82,12 +82,12 @@ export const STAGES = [
         const card = inSlot(state, 'gives');
         if (!card) return { ok: false, notYet: true, msg: 'Place an ore card in the answer slot.' };
         const emptyLog = (state.table.fixtures.rig.props.log || []).find(l => !l.src);
+        const c = keptCount(state.table, card.id);
+        if (c == null) return { ok: false, notYet: true, msg: `${card.label} has not been counted yet.` };
         if (card.props.src === 'oreU') {
           if (!emptyLog) return { ok: false, notYet: true, msg: 'Count the empty Sample slot once too so you have a baseline to compare against.' };
           return { ok: true };
         }
-        const c = keptCount(state.table, card.id);
-        if (c == null) return { ok: false, msg: `${card.label} has not been counted yet.` };
         if (!emptyLog) return { ok: false, msg: `${card.label} counted ${commas(c)}. Count the empty Sample slot first to compare.` };
         return { ok: false, msg: `${card.label} counted ${commas(c)} in a minute, about the same as the empty slot (${commas(emptyLog.count)}).` };
       },
@@ -112,7 +112,7 @@ export const STAGES = [
         fixtures: [R.fixture, nchoiceFixture('ans', 'It comes from', { x: 25, y: 32 }, { options: ['The counter\'s own tube', 'Rock, air, and space around it', 'The ore in the drums'], w: 46 })]
       }),
       hints: [
-        'Press "Count" with the housing open, then press "Lead Housing" to cover the tube and count again.',
+        'Look at the counter reading and incoming tracks both with the tube open and with lead around it.',
         'Compare the two counts and notice where the tracks enter the window from.',
         'Lead blocks radiation coming from outside, so think about what disappeared when you closed the housing.'
       ],
@@ -122,7 +122,10 @@ export const STAGES = [
         const log = state.table.fixtures.rig.props.log || [];
         const open = [...log].reverse().find(l => !l.housed && !l.src); const shut = [...log].reverse().find(l => l.housed && !l.src);
         if (open && shut) lastS2 = { open: open.count, shut: shut.count };
-        if (pick === 2) return { ok: true };
+        if (pick === 2) {
+          if (!open || !shut) return { ok: false, notYet: true, msg: 'Count the empty slot with the lead housing both open and closed first.' };
+          return { ok: true };
+        }
         if (pick === 1) return { ok: false, msg: open && shut ? `Inside the lead, only ${shut.count} counts came from the tube itself; the other ${Math.max(1, open.count - shut.count)} that disappeared came from outside.` : 'Count the empty slot with the lead housing both open and closed first.' };
         return { ok: false, msg: 'The tracks enter from all around the room, not from any drum in the slot.' };
       },
@@ -151,13 +154,14 @@ export const STAGES = [
       ]
     }),
     hints: [
-      'Press "Watch the Nucleus" and check the proton and neutron counts before and after.',
+      'Look at the proton and neutron counts of the uranium nucleus before and after it decays.',
       'Match the number of protons left in the nucleus to the atomic numbers list.',
       'An atom\'s proton count determines which element it is.'
     ],
     check(state) {
       const pick = chosenIndex(state.table, 'ans');
       if (!pick) return { ok: false, notYet: true, msg: 'Tap one of the three choices.' };
+      if (!(state.table.fixtures.nuc.props.last?.n > 0)) return { ok: false, notYet: true, msg: 'Watch the uranium nucleus decay first.' };
       if (pick === 2) return { ok: true };
       if (pick === 1) return { ok: false, msg: 'Count the protons left after decay and match that number to the atomic numbers list.' };
       return { ok: false, msg: 'The nucleus lost 2 protons, so it is no longer uranium.' };
@@ -182,13 +186,13 @@ export const STAGES = [
         note('g-same', 'Stay about the same', { x: 30, y: 33 }),
         note('g-rises', 'Rise', { x: 30, y: 52 })
       ],
-      fixtures: [nleadFixture('lead', { x: 112, y: 43 }, { scene: 'fizz', caption: 'A chemical reaction slows down in the cold. Does radioactive ore do the same?', w: 72, h: 36 })],
+      fixtures: [nleadFixture('lead', { x: 112, y: 43 }, { scene: 'fizz', title: 'Chemical reaction comparison', caption: 'A chemical reaction slows down in the cold. Does radioactive ore do the same?', w: 72, h: 36 })],
       zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 112, y: 12 }, size: { w: 46, h: 14 } }] }
     }),
     hints: [
-      'There is no wrong prediction, so drag the card you expect into the slot.',
-      'Think about whether decay happens among the outer electrons or deep inside the nucleus.',
-      'Cold slows down how fast atoms move, so ask whether that motion reaches inside the nucleus.'
+      'There is no wrong prediction, so choose what you expect the counter to show.',
+      'Compare how cooling affects the fizzing tablet with what you saw inside the uranium nucleus.',
+      'Decide whether you expect nuclear decay to behave like a chemical reaction when chilled.'
     ],
     check(state) {
       if (!inSlot(state, 'guess')) return { ok: false, notYet: true, msg: 'Drag a prediction card into the slot.' };
@@ -216,15 +220,18 @@ export const STAGES = [
         zones: { slots: [R.slot] }
       }),
       hints: [
-        'Place the ore in the Sample slot, pick a temperature, and press "Count" at each setting.',
-        'Press "Count" twice at one temperature to see normal variation, then compare across temperatures.',
+        'Check the ore\'s count rate at −40 °C, 20 °C, and 300 °C.',
+        'Compare two counts at the same temperature to see normal variation, then compare across temperatures.',
         'Watch what cooling changes about the atoms in the window and what it leaves unchanged.'
       ],
       check(state) {
         const pick = chosenIndex(state.table, 'ans');
         if (!pick) return { ok: false, notYet: true, msg: 'Tap one of the three choices.' };
-        if (pick === 2) return { ok: true };
         const cold = keptCount(state.table, 'ore', { temp: -40 }); const room = keptCount(state.table, 'ore', { temp: 20 }); const hot = keptCount(state.table, 'ore', { temp: 300 });
+        if (pick === 2) {
+          if (cold == null || room == null) return { ok: false, notYet: true, msg: 'Count the ore at both −40 °C and 20 °C first.' };
+          return { ok: true };
+        }
         if (pick === 1) return { ok: false, msg: cold != null && room != null ? `At −40 °C the ore counted ${commas(cold)} and at 20 °C it counted ${commas(room)}, within normal count-to-count variation.` : 'Count the ore at both −40 °C and 20 °C first.' };
         return { ok: false, msg: hot != null && room != null ? `At 300 °C the ore counted ${commas(hot)} and at 20 °C it counted ${commas(room)}, within normal variation.` : 'Count the ore at both 300 °C and 20 °C first.' };
       },
@@ -259,16 +266,19 @@ export const STAGES = [
         zones: { slots: [R.slot] }
       }),
       hints: [
-        'Count the 1 g, 2 g, and 3 g samples and watch how the tracks increase.',
+        'Look at how the count rate changes from 1 g to 2 g to 3 g of ore.',
         'Compare the 2 g and 3 g count rates with the 1 g count rate.',
-        'Each gram holds the same number of uranium nuclei, so 5 g produces five times the counts of 1 g.'
+        'Each gram holds the same number of uranium nuclei, so scale the per-gram rate up to 5 g.'
       ],
       check(state) {
         const v = entryNumber(state.table, 'count');
         if (v == null) return { ok: false, notYet: true, msg: 'Type the count in the box.' };
         const one = keptCount(state.table, 'g1'); const two = keptCount(state.table, 'g2');
         if (one != null) lastS6 = { one };
-        if (v >= 8990 && v <= 9460) return { ok: true };
+        if (v >= 8990 && v <= 9460) {
+          if (one == null && two == null) return { ok: false, notYet: true, msg: 'Count at least one ore sample on the counter first.' };
+          return { ok: true };
+        }
         if (Math.abs(v - 1860) < 60) return { ok: false, msg: `That is about what 1 g counted${one != null ? ` (${commas(one)})` : ''}.` };
         if (Math.abs(v - 3700) < 80) return { ok: false, msg: `That is about what 2 g counted${two != null ? ` (${commas(two)})` : ''}.` };
         if (Math.abs(v - 7440) < 200) return { ok: false, msg: 'That is about what 4 g would count.' };
@@ -300,7 +310,7 @@ export const STAGES = [
       ]
     }),
     hints: [
-      'Tap each drum to look inside its steel wall.',
+      'Look inside the steel wall of both the uranium drum and the iron drum.',
       'Compare what hits the steel atoms in each drum and how fast those atoms vibrate.',
       'Faster-moving atoms mean a higher temperature, so ask what makes the uranium drum\'s atoms move faster.'
     ],
@@ -335,19 +345,20 @@ export const STAGES = [
           nsrc('drum-c', 'oreFe', { x: 12, y: 42 }, { text: 'Drum C', temp: 30, sub: 'Fresh' })
         ],
         fixtures: [R.fixture],
-        zones: { slots: [R.slot, { id: 'ore', label: 'Radioactive ore', at: { x: 38, y: 52 }, size: { w: 22, h: 11 } }] }
+        zones: { slots: [R.slot, { id: 'ore', label: 'Answer: radioactive', at: { x: 38, y: 52 }, size: { w: 24, h: 11 } }] }
       }),
       hints: [
-        'Drag each drum card into the Sample slot and count it.',
+        'Look at each drum\'s count rate rather than its temperature.',
         'Compare each drum\'s count with the empty-slot background count.',
         'Warm pipes can heat any drum, so only the counter tells you which one is radioactive.'
       ],
       check(state) {
         const card = inSlot(state, 'ore');
         if (!card) return { ok: false, notYet: true, msg: 'Drag a drum card into the answer slot.' };
-        if (card.id === 'drum-b') return { ok: true };
         const c = keptCount(state.table, card.id);
-        return { ok: false, msg: c != null ? `${card.label} counted ${commas(c)}, about the same as background.` : `${card.label} has not been counted yet.` };
+        if (c == null) return { ok: false, notYet: true, msg: `${card.label} has not been counted yet.` };
+        if (card.id === 'drum-b') return { ok: true };
+        return { ok: false, msg: `${card.label} counted ${commas(c)}, about the same as background.` };
       },
       reward: {
         log: 'Drum B, the cold one, holds the uranium ore.',

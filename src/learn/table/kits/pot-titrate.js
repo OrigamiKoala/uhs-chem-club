@@ -199,7 +199,8 @@ function paintTitrator(ctx, f, state, b) {
   ctx.restore();
   const flaskMl = p.mode === 'perm' ? p.perm.fe.mL : p.sys.acid.mL;
   say(ctx, `${flaskMl.toFixed(1)} mL ${p.acidName}`, F.x(1.8), F.y(c0 + 32.6), small, { color: DUST });
-  say(ctx, r.colour, F.x(1.8), F.y(c0 + 35.4), F.size(2.4, 6.5), { color: ink, weight: 700 });
+  const colorLabel = r.colour === 'colourless' ? 'colorless' : r.colour;
+  say(ctx, colorLabel, F.x(1.8), F.y(c0 + 35.4), F.size(2.4, 6.5), { color: ink, weight: 700 });
   if (p.mouth) say(ctx, 'Indicator', F.x(34.5), F.y(c0 + 15.8), small, { align: 'center', color: DIM });
   // The window: the ions that have not yet met, one disc a `unit` of moles.
   if (p.window) {

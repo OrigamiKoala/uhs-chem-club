@@ -34,7 +34,7 @@ export const VOCABULARY = [
   { term: /\btrans\b/i, introducedAt: 4 },
   { term: /\bchiral\b/i, introducedAt: 6 },
   { term: /\benantiomers?\b/i, introducedAt: 6 },
-  { term: /\bstereocentres?\b/i, introducedAt: 8 }
+  { term: /\bstereocenters?\b/i, introducedAt: 8 }
 ];
 
 /** Chains and their formulas are bench 1's; the double bond's second pair is bench 2's. Dispersion forces are Mirrowen's (recapped). */
@@ -120,7 +120,7 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 3 */
   (() => {
-    const T = ttestFixture('rig', { x: 72, y: 30 }, { test: 'heat', only: ['pentane', 'methylbutane'], w: 58, h: 48 });
+    const T = ttestFixture('rig', { x: 73, y: 30 }, { test: 'heat', only: ['pentane', 'methylbutane'], w: 56, h: 48 });
     return {
       id: 's3-compact',
       title: 'The Compact One',
@@ -140,9 +140,9 @@ export const STAGES = [
       check(state) {
         const pick = chosenIndex(state.table, 'ans');
         if (!pick) return { ok: false, notYet: true, msg: 'Tap one of the three choices.' };
-        if (pick === 3) return { ok: true };
         const tested = resultOf(state.table, 'c-pent', 'heat') !== undefined && resultOf(state.table, 'c-mbut', 'heat') !== undefined;
         if (!tested) return { ok: false, msg: 'Heat both available isomers first.' };
+        if (pick === 3) return { ok: true };
         return { ok: false, msg: 'Between the two you heated, the more compact one had less contact in the window and boiled lower.' };
       },
       reward: {
@@ -165,7 +165,7 @@ export const STAGES = [
       table: thornTable({
         pieces: [tcard('c-ane', 'dichloroethane', { x: 14, y: 8 }), tcard('c-12', 'dichloroethene12', { x: 14, y: 22.5 }), tcard('c-11', 'dichloroethene11', { x: 14, y: 37 })],
         fixtures: [T.fixture],
-        zones: { slots: [T.slot, { id: 'two', label: 'Two forms', at: { x: 22, y: 52 }, size: { w: 42, h: 14 } }] }
+        zones: { slots: [T.slot, { id: 'two', label: 'Answer: Two forms', at: { x: 22, y: 52 }, size: { w: 42, h: 14 } }] }
       }),
       hints: [
         'Watch the molecule window as you twist each sample card in the Sample slot.',
@@ -174,10 +174,10 @@ export const STAGES = [
       ],
       check(state) {
         const card = inSlot(state, 'two');
-        if (!card) return { ok: false, notYet: true, msg: 'Place a card in the slot.' };
-        if (card.props.sub === 'dichloroethene12') return { ok: true };
+        if (!card) return { ok: false, notYet: true, msg: 'Place a card in the Answer slot.' };
         const seen = resultOf(state.table, card.id, 'twist');
         if (!seen) return { ok: false, msg: 'Twist that molecule in the rig first.' };
+        if (card.props.sub === 'dichloroethene12') return { ok: true };
         if (card.props.sub === 'dichloroethane') return { ok: false, msg: 'Its single bond twisted freely and stayed turned.' };
         return { ok: false, msg: 'Flipping the far end gives the exact same molecule, because both chlorines are on the same carbon.' };
       },
@@ -203,13 +203,13 @@ export const STAGES = [
         note('g-never', 'Never', { x: 30, y: 33 }),
         note('g-depends', 'It depends on the atoms', { x: 30, y: 52 })
       ],
-      fixtures: [tleadFixture('lead', { x: 108, y: 44 }, { scene: 'mirror-ch2cl2', caption: 'CH₂Cl₂ and its mirror image, rotated until they match.', w: 70, h: 30 })],
+      fixtures: [tleadFixture('lead', { x: 108, y: 44 }, { scene: 'mirror-ch2cl2', title: 'Reference', caption: 'CH₂Cl₂ and its mirror image, rotated until they match.', w: 70, h: 30 })],
       zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 108, y: 14 }, size: { w: 54, h: 18 } }] }
     }),
     hints: [
       'Watch how the picture rotates the mirror image of CH₂Cl₂ until every group lines up with the original.',
       'Think of your left and right hands: compare how they line up when you rotate one.',
-      'Consider whether having two identical chlorines and two identical hydrogens makes matching easier than having four different groups.'
+      'Make your best prediction — you will test a molecule with four different groups on the mirror rig next.'
     ],
     check(state) {
       if (!inSlot(state, 'guess')) return { ok: false, notYet: true, msg: 'Place a prediction card in the slot.' };
@@ -240,8 +240,9 @@ export const STAGES = [
       check(state) {
         const pick = chosenIndex(state.table, 'ans');
         if (!pick) return { ok: false, notYet: true, msg: 'Tap Yes or No.' };
-        if (pick === 2) return { ok: true };
         const r = mirrorRead(state.table, 'mirror');
+        if (r.tried < 3) return { ok: false, msg: 'Rotate the mirror image on the rig first to test whether its groups line up.' };
+        if (pick === 2) return { ok: true };
         return { ok: false, msg: r.tried >= 12 ? 'None of the twelve rotations lined up all four groups.' : `None of the rotations tried so far lined up all four groups (${r.tried} of 12 tried).` };
       },
       get reward() {
@@ -266,7 +267,7 @@ export const STAGES = [
       table: thornTable({
         pieces: [tcard('c-bcm', 'bromochloromethane', { x: 14, y: 8 }), tcard('c-cle', 'chloroethanol', { x: 14, y: 22.5 }), tcard('c-clp', 'chloropropane', { x: 14, y: 37 })],
         fixtures: [M.fixture],
-        zones: { slots: [M.slot, { id: 'chiral', label: 'Chiral', at: { x: 22, y: 52 }, size: { w: 42, h: 14 } }] }
+        zones: { slots: [M.slot, { id: 'chiral', label: 'Answer: Chiral', at: { x: 22, y: 52 }, size: { w: 42, h: 14 } }] }
       }),
       hints: [
         'Look at the best match count printed on each card after testing it in the mirror rig.',
@@ -313,9 +314,9 @@ export const STAGES = [
         return { ok: false, msg: 'That carbon has a double bond to oxygen, so it is only bonded to three groups, not four.' };
       },
       reward: {
-        log: 'Lactic acid\'s middle carbon is a stereocentre.',
-        title: 'Stereocentre',
-        body: 'The middle carbon holds four different groups: H, CH₃, OH, and –COOH. A carbon bonded to four different groups is called a stereocentre.'
+        log: 'Lactic acid\'s middle carbon is a stereocenter.',
+        title: 'Stereocenter',
+        body: 'The middle carbon holds four different groups: H, CH₃, OH, and –COOH. A carbon bonded to four different groups is called a stereocenter.'
       }
     };
   })()

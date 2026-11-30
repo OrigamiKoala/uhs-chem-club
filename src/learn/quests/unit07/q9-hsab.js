@@ -103,13 +103,20 @@ export const STAGES = [
         const total = hard.length + soft.length;
         if (total === 0) return { ok: false, notYet: true, msg: 'Test the ions in the probe and place them in the trays.' };
         if (total < 4) return { ok: false, notYet: true, msg: 'Four ions need to be placed in the trays.' };
+        const tested = ion => t.recorder.rows.some(r => r.label === `probe|${ion}`);
 
-        if (hard.includes('Ag') || hard.includes('I')) {
-          return { ok: false, msg: 'The probe shows silver and iodide clouds pull out of shape under the electric field.' };
+        const badHard = hard.find(id => id === 'Ag' || id === 'I');
+        if (badHard) {
+          if (!tested(badHard)) return { ok: false, msg: 'Test each ion in the cloud probe before sorting it.' };
+          return { ok: false, msg: `In the probe, ${badHard === 'Ag' ? 'Ag⁺' : 'I⁻'} stretched out of shape under the electric field.` };
         }
-        if (soft.includes('Ca') || soft.includes('F')) {
-          return { ok: false, msg: 'The probe shows calcium and fluoride clouds keep their round shape.' };
+        const badSoft = soft.find(id => id === 'Ca' || id === 'F');
+        if (badSoft) {
+          if (!tested(badSoft)) return { ok: false, msg: 'Test each ion in the cloud probe before sorting it.' };
+          return { ok: false, msg: `In the probe, ${badSoft === 'Ca' ? 'Ca²⁺' : 'F⁻'} kept its round shape under the electric field.` };
         }
+        const untested = ['Ca', 'Ag', 'F', 'I'].find(id => !tested(id));
+        if (untested) return { ok: false, notYet: true, msg: 'Test every ion in the cloud probe before submitting.' };
         return { ok: true };
       }
     };
@@ -160,11 +167,13 @@ export const STAGES = [
         const total = solid.length + dissolved.length;
         if (total === 0) return { ok: false, notYet: true, msg: 'Test the reactions and sort the pair cards.' };
         if (total < 4) return { ok: false, notYet: true, msg: 'Four pair cards need to be sorted into the trays.' };
+        const mixed = r => t.recorder.rows.some(row => row.label === `wells|Ca|Ag|${r}`);
 
-        if (solid.includes('pair_cai')) return { ok: false, msg: 'In the well, calcium iodide stays clear and dissolved in water.' };
-        if (solid.includes('pair_agf')) return { ok: false, msg: 'In the well, silver fluoride stays clear and dissolved in water.' };
-        if (dissolved.includes('pair_caf')) return { ok: false, msg: 'In the well, calcium fluoride forms an insoluble white precipitate.' };
-        if (dissolved.includes('pair_agi')) return { ok: false, msg: 'In the well, silver iodide forms a bright yellow precipitate.' };
+        if (solid.includes('pair_cai')) return { ok: false, msg: mixed('I') ? 'In the iodide well, Ca²⁺ stayed clear and dissolved.' : 'Mix iodide (I⁻) in the wells first to check Ca²⁺ with I⁻.' };
+        if (solid.includes('pair_agf')) return { ok: false, msg: mixed('F') ? 'In the fluoride well, Ag⁺ stayed clear and dissolved.' : 'Mix fluoride (F⁻) in the wells first to check Ag⁺ with F⁻.' };
+        if (dissolved.includes('pair_caf')) return { ok: false, msg: mixed('F') ? 'In the fluoride well, Ca²⁺ formed a solid precipitate.' : 'Mix fluoride (F⁻) in the wells first to check Ca²⁺ with F⁻.' };
+        if (dissolved.includes('pair_agi')) return { ok: false, msg: mixed('I') ? 'In the iodide well, Ag⁺ formed a solid precipitate.' : 'Mix iodide (I⁻) in the wells first to check Ag⁺ with I⁻.' };
+        if (!mixed('F') || !mixed('I')) return { ok: false, notYet: true, msg: 'Mix both fluoride and iodide in the wells before submitting.' };
 
         return { ok: true };
       }
@@ -226,8 +235,8 @@ export const STAGES = [
     widget,
     hints: [
       'Compare sulfide\'s large size with the ions you tested in Stages 1 and 2.',
-      'Compare sulfide\'s soft electron cloud with Ag⁺ and Ca²⁺.',
-      'Decide whether sulfide will pair with the soft ion, the hard ion, both or neither.'
+      'Think about how sulfide might behave with Ag⁺ and with Ca²⁺.',
+      'Place the prediction you expect in the tray, then test it in the wells next.'
     ],
     reward: {
       log: 'Prediction locked in.',
@@ -274,9 +283,9 @@ export const STAGES = [
       title: 'Test With Sulfide',
       get prompt() {
         const g = recall(QUEST_KEY);
-        return g === 'ag'
-          ? 'You expected only Ag⁺. Which solid forms when sulfide meets these ions?'
-          : 'Which solid forms when sulfide meets these ions?';
+        const labels = { ag: 'only Ag⁺', ca: 'only Ca²⁺', both: 'both Ag⁺ and Ca²⁺', neither: 'neither ion' };
+        const pre = g && labels[g] ? `You predicted ${labels[g]}. ` : '';
+        return `${pre}Which solid forms when sulfide meets these ions?`;
       },
       widget,
       hints: [
@@ -284,10 +293,14 @@ export const STAGES = [
         'Compare what settles in the silver well with what stays clear in the calcium well.',
         'Collect the solid that settles in the wells.'
       ],
-      reward: {
-        log: 'Soft Ag⁺ formed black Ag₂S with soft S²⁻.',
-        title: 'Sulfide Test Result',
-        body: 'Soft Ag⁺ formed black Ag₂S with soft S²⁻. Hard Ca²⁺ stayed dissolved.'
+      get reward() {
+        const g = recall(QUEST_KEY);
+        const verdict = g ? (g === 'ag' ? 'The wells matched your prediction. ' : 'The wells disagreed with your prediction. ') : '';
+        return {
+          log: 'Soft Ag⁺ formed black Ag₂S with soft S²⁻.',
+          title: 'Sulfide Test Result',
+          body: `${verdict}Soft Ag⁺ formed black Ag₂S with soft S²⁻, while hard Ca²⁺ stayed dissolved.`
+        };
       },
       table: potTable({
         fixtures: [w.fixture],
@@ -337,7 +350,7 @@ export const STAGES = [
       hints: [
         'Compare what happens in both wells with fluoride versus sulfide.',
         'Look for the reagent that forms a solid in the Pb²⁺ well while keeping the Mg²⁺ well clear.',
-        'Fluoride precipitates both ions, while sulfide precipitates only the soft Pb²⁺.'
+        'Pick the reagent that precipitates only Pb²⁺ and leaves Mg²⁺ dissolved.'
       ],
       reward: {
         log: 'Soft sulfide removed Pb²⁺ and left hard Mg²⁺ dissolved.',
@@ -435,8 +448,8 @@ export const SOLUTIONS = [
 ];
 
 export const MISSES = [
-  [put('ag', 'tray:hard'), put('ca', 'tray:hard'), put('f', 'tray:soft'), put('i', 'tray:soft')],
-  [put('pair_cai', 'tray:solid'), put('pair_caf', 'tray:solid'), put('pair_agi', 'tray:dissolved'), put('pair_agf', 'tray:dissolved')],
+  [put('ag', 'slot:probe.in'), run('probe'), put('ag', 'tray:hard'), put('ca', 'tray:hard'), put('f', 'tray:soft'), put('i', 'tray:soft')],
+  [dial('wells', 'reagent', 2), run('wells'), put('pair_cai', 'tray:solid'), put('pair_caf', 'tray:solid'), put('pair_agi', 'tray:dissolved'), put('pair_agf', 'tray:dissolved')],
   [put('chip_covalent', 'slot:bonds.1'), put('chip_ionic', 'slot:bonds.2')],
   [],
   [run('wells'), put('chip_cas', 'tray:collector')],

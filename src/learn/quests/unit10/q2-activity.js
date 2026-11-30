@@ -126,7 +126,7 @@ export const STAGES = [
       }, { w: 176, h: 92 });
     })(),
     hints: [
-      'Drag a strip over a beaker to dip it, then tap the beaker you choose.',
+      'Look at each strip after dipping it in the three solutions to see which beaker coats the others.',
       'Compare how each strip looks after it is dipped in each solution.',
       'A strip is coated when its atoms lose electrons to the ions in the solution.'
     ],
@@ -169,7 +169,7 @@ export const STAGES = [
       }, { w: 200, h: 122 });
     })(),
     hints: [
-      'Dip the strips in the beakers, then drag the four strips onto the rail.',
+      'Look at the marks kept on each beaker after dipping the four strips.',
       'Each beaker remembers every strip dipped in it, so compare which strips got coated in which solutions.',
       'A strip gets coated when it loses electrons to the solution, so order the metals by how many solutions coated them.'
     ],
@@ -215,9 +215,9 @@ export const STAGES = [
       zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 132, y: 44 }, size: { w: 46, h: 16 } }] }
     }, { w: 160, h: 66 }),
     hints: [
-      'Drag one prediction card into My prediction, then press Submit.',
-      'Think about which metal gave electrons to which in the first beaker.',
-      'If zinc gives electrons to copper, can copper give electrons back to zinc?'
+      'Look at the two beaker setups shown above the prediction cards.',
+      'Think about which metal gave electrons to the other in the first beaker.',
+      'Consider whether electron transfer between two metals runs both ways or only one way.'
     ],
     check(state) {
       const card = pieceIn(state.table, 'guess');
@@ -231,7 +231,7 @@ export const STAGES = [
     reward: {
       log: 'Prediction saved.',
       title: 'Prediction Saved',
-      body: 'Prediction saved. Next, dip a copper strip into the zinc solution to test it.'
+      body: 'Next, dip a copper strip into the zinc solution to test your prediction.'
     }
   },
 
@@ -253,7 +253,7 @@ export const STAGES = [
       }, { w: 150, h: 68 });
     })(),
     hints: [
-      'Dip the copper strip in the zinc solution, then set the answer dial.',
+      'Look closely at the copper strip in the zinc solution after dipping it.',
       'Compare the copper strip in the zinc solution with the zinc strip in the copper solution.',
       'If copper cannot lose electrons to zinc ions, the strip will stay as it started.'
     ],
@@ -299,7 +299,7 @@ export const STAGES = [
       }, { w: 192, h: 128 });
     })(),
     hints: [
-      'Dip each metal in the acid beaker to place hydrogen, and in the metal-ion beakers to order the metals.',
+      'Look at which strips form gas bubbles in the acid beaker and which get coated in the metal-ion beakers.',
       'A metal that gets coated in a metal-ion beaker loses electrons more readily than that ion\'s metal.',
       'Metals that bubble in acid sit left of hydrogen; those that stay clean in acid sit right of it.'
     ],
@@ -316,6 +316,8 @@ export const STAGES = [
       const h = order.indexOf('r-h');
       const beforeH = bad < h;
       if (beforeH !== givesHydrogen(m)) {
+        const res = triedIn({ fixtures: t.fixtures, pieces: t.pieces }, 'dip', 'b0', m);
+        if (!res) return { ok: false, msg: `Dip the ${nm(m)} strip in the acid beaker first to see whether it bubbles.` };
         return { ok: false, msg: `${Nm(m)} sits ${beforeH ? 'left' : 'right'} of hydrogen, but it ${givesHydrogen(m) ? 'bubbles' : 'stays clean'} in acid.` };
       }
       return { ok: false, msg: `${Nm(m)} is out of order against the other metals; dip it in the metal-ion beakers to check.` };
@@ -344,7 +346,7 @@ export const STAGES = [
       }, { w: 132, h: 66 });
     })(),
     hints: [
-      'Press "Leave a Week", then tap the nails on the Model that stay free of blue spots.',
+      'Look at each iron nail after leaving them for a week to see which ones stay free of blue spots.',
       'Compare the nails after the week: the blue spots show where iron is dissolving.',
       'A partner higher in the activity series loses electrons instead of iron, keeping the nail clean.'
     ],
@@ -390,7 +392,7 @@ export const STAGES = [
       }, { w: 176, h: 108 });
     })(),
     hints: [
-      'Dip the X strip in each beaker, then drag it to its place on the rail.',
+      'Look at which solutions coat strip X and which leave it clean.',
       'Compare which solutions coated the X strip with the order of the four known metals on the rail.',
       'X loses electrons more readily than any metal whose solution coated it, and less readily than any whose solution left it clean.'
     ],
@@ -433,7 +435,7 @@ export const STAGES = [
       }, { w: 176, h: 112 });
     })(),
     hints: [
-      'Dip each strip in a beaker, then drag your chosen strip into the Answer slot.',
+      'Look at both the coating on each strip and which ion dots disappear from its beaker.',
       'Compare the coating on each strip, and the ions left in its beaker, with the copper and iron ions at the start.',
       'A metal displaces only ions of metals below it in the activity series.'
     ],

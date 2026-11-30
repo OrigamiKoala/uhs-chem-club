@@ -64,7 +64,7 @@ export const STAGES = [
       pieces: [],
       fixtures: [
         beakerFixture('flask', { x: 52, y: 29 }, { w: 100, h: 50 }),
-        lchoiceFixture('pick', 'What happens', { x: 126, y: 29 }, { list: true, w: 44, options: ['Ammonia replaces water on each ion', 'Copper turns into solid metal', 'The two liquids simply mix'] })
+        lchoiceFixture('pick', 'What happens', { x: 126, y: 29 }, { list: true, w: 44, options: ['Ammonia replaces water on each ion', 'Copper turns into solid metal', 'The two liquids just mix'] })
       ]
     }),
     hints: [
@@ -101,7 +101,7 @@ export const STAGES = [
         note('g-nh3', 'Both electrons from ammonia', { x: 32, y: 33 }),
         note('g-cu', 'Both electrons from copper', { x: 32, y: 52 })
       ],
-      fixtures: [lodeLeadFixture('lead', { x: 112, y: 44 }, { scene: 'h2-bond', w: 62, h: 30 })],
+      fixtures: [lodeLeadFixture('lead', { x: 112, y: 44 }, { scene: 'h2-bond', title: 'A covalent bond', w: 62, h: 30 })],
       zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 112, y: 14 }, size: { w: 54, h: 18 } }] }
     }),
     hints: [
@@ -137,9 +137,9 @@ export const STAGES = [
         ]
       }),
       hints: [
-        'Press "Bond" and watch copper\'s 3d electron count and the colour of the two bonding electrons.',
-        'Compare copper\'s electron count before and after bonding, and check the colour of the electrons in the bond.',
-        'Each electron keeps the colour of the atom it came from.'
+        'Watch copper\'s 3d electron count and the color of the two bonding electrons.',
+        'Compare copper\'s electron count before and after bonding, and check the color of the electrons in the bond.',
+        'Each electron keeps the color of the atom it came from.'
       ],
       check(state) {
         const t = state.table;
@@ -147,14 +147,15 @@ export const STAGES = [
         if (!c) return { ok: false, notYet: true, msg: 'Tap your answer.' };
         if (c === 'Ammonia\'s lone pair') return { ok: true };
         if (!cplxRead(t, 'cx').bonded2) return { ok: false, msg: 'Press "Bond" first to see the bond form.' };
-        return { ok: false, msg: 'Copper\'s 3d count stays at 9 before and after, and both electrons in the bond have nitrogen\'s colour.' };
+        return { ok: false, msg: 'Copper\'s 3d count stays at 9 before and after, and both electrons in the bond have nitrogen\'s color.' };
       },
       get reward() {
         const g = guess();
+        const right = recall(QUEST_KEY) === 'g-nh3';
         return {
           log: 'Both bond electrons came from nitrogen.',
           title: 'Coordinate Bond',
-          body: `Both bonding electrons came from nitrogen's lone pair${g ? ` (you predicted ${g})` : ''}, while copper kept all nine of its own. A bond formed from one atom's lone pair is a coordinate bond.`
+          body: `Both bonding electrons came from nitrogen's lone pair${g ? (right ? ', matching your prediction' : `, not ${g}`) : ''}, while copper kept all nine of its own. A bond formed from one atom's lone pair is a coordinate bond.`
         };
       }
     };

@@ -44,7 +44,7 @@ export const UNIT_11 = {
     {
       id: 'q4-collide',
       title: 'Activation Energy',
-      line: 'Fuel vapour sits in the cold tank without burning, even though burning releases energy.',
+      line: 'Fuel vapor sits in the cold tank without burning, even though burning releases energy.',
       arena: 'bench',
       stageCount: 9,
       status: 'live',

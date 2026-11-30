@@ -87,7 +87,7 @@ export const STAGES = [
     id: 's1-predict',
     title: 'Where It Goes',
     predict: true,
-    briefing: { speaker: SPEAKER, body: 'To see how hydroxide (OH⁻) reacts with carbon links, start with a simpler molecule: bromoethane, a carbon chain carrying a bromine atom.' },
+    briefing: { speaker: SPEAKER, body: 'To see how hydroxide (OH⁻) reacts with carbon links, start with a smaller molecule: bromoethane, a carbon chain carrying a bromine atom.' },
     prompt: 'When hydroxide (OH⁻) meets bromoethane, which atom do you expect its spare electron pair to move to?',
     widget,
     table: thornTable({
@@ -96,13 +96,13 @@ export const STAGES = [
         note('g-c', 'The carbon bonded to bromine', { x: 30, y: 33 }),
         note('g-h', 'A hydrogen', { x: 30, y: 52 })
       ],
-      fixtures: [tleadFixture('lead', { x: 112, y: 44 }, { play: 'nh3-hcl', caption: 'Ammonia\'s lone pair moves to the hydrogen of H–Cl.', w: 62, h: 30 })],
+      fixtures: [tmolFixture('ref', { x: 112, y: 44 }, { scene: 'sub-0', mode: 'show', pairs: true, title: 'Bromoethane and OH⁻', w: 62, h: 30 })],
       zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 112, y: 14 }, size: { w: 54, h: 18 } }] }
     }),
     hints: [
-      'The clip shows a lone pair moving to the electron-poor end of H–Cl while chlorine leaves with the shared pair.',
-      'Bromine pulls the electrons it shares with carbon much more strongly than carbon does.',
-      'Find which atom in bromoethane is left short of electrons, just like hydrogen was in H–Cl.'
+      'Look at where the shared electron pair sits along the C–Br bond in bromoethane.',
+      'Compare which atoms in bromoethane have electron pairs pulled toward them or away from them.',
+      'Make your best prediction — you will test where hydroxide\'s pair moves next.'
     ],
     check(state) {
       if (!inSlot(state, 'guess')) return { ok: false, notYet: true, msg: 'Place a prediction card in the slot.' };
@@ -160,13 +160,15 @@ export const STAGES = [
         }
       }),
       hints: [
-        'Test the two available samples in the Approach test, then arrange all four cards on the rail.',
+        'Watch the dashed approach path in the window for the two available samples.',
         'Compare the size of the groups around the carbon in the two samples you can test.',
         'A CH₃ group is much bulkier than a single hydrogen, so more CH₃ groups block more of the path.'
       ],
       check(state) {
         const order = state.table.zones.rail.order;
         if (order.length < 4) return { ok: false, notYet: true, msg: 'Place all four cards on the rail.' };
+        const testedBoth = resultOf(state.table, 'c-m', 'reach') !== undefined && resultOf(state.table, 'c-t', 'reach') !== undefined;
+        if (!testedBoth && order.join() === RANK.join()) return { ok: false, msg: 'Test the two available samples in the Approach test first.' };
         if (order.join() === RANK.join()) return { ok: true };
         const k = order.findIndex((id, i) => i > 0 && CROWD[order[i - 1]] > CROWD[id]);
         const a = state.table.pieces[order[k - 1]]; const b = state.table.pieces[order[k]];
@@ -268,7 +270,7 @@ export const STAGES = [
         zones: { slots: [T.slot], trays: [tray('add', 'Addition', 46), tray('sub', 'Substitution', 88), tray('cond', 'Condensation', 130)] }
       }),
       hints: [
-        'Run each card in the Reaction viewer to see which atoms join and which leave.',
+        'Watch which atoms join and leave in the Reaction viewer for each of the three cards.',
         'Count how many separate molecules exist before and after each reaction.',
         'Addition leaves nothing over, substitution swaps one group for another, and condensation joins two molecules while releasing water.'
       ],
@@ -276,10 +278,11 @@ export const STAGES = [
         const pieces = Object.values(state.table.pieces).filter(p => KINDS[p.id]);
         const placed = pieces.filter(p => String(p.zone || '').startsWith('tray:'));
         if (placed.length < 3) return { ok: false, notYet: true, msg: 'Place all three reaction cards into trays.' };
+        const untested = placed.find(p => resultOf(state.table, p.id, 'react') === undefined);
+        if (untested) return { ok: false, msg: `Run ${untested.label} in the viewer first.` };
         const wrong = placed.find(p => p.zone !== `tray:${KINDS[p.id]}`);
         if (!wrong) return { ok: true };
         const seen = resultOf(state.table, wrong.id, 'react');
-        if (seen === undefined) return { ok: false, msg: `Run ${wrong.label} in the viewer first.` };
         return { ok: false, msg: `${wrong.label} went ${seen} in separate molecules and ions, so it belongs in a different tray.` };
       },
       reward: {

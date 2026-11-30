@@ -223,7 +223,7 @@
         {
           "id": "q5-colour#b1",
           "quest": "q5-colour",
-          "question": "A nickel(II) complex solution absorbs red light. What colour does the solution look?",
+          "question": "A nickel(II) complex solution absorbs red light. What color does the solution look?",
           "options": [
             {
               "id": "a",
@@ -243,7 +243,7 @@
             }
           ],
           "answer": "a",
-          "explanation": "You see the light that passes through. Green sits opposite red on the colour wheel, so a solution that absorbs red looks green."
+          "explanation": "You see the light that passes through. Green sits opposite red on the color wheel, so a solution that absorbs red looks green."
         },
         {
           "id": "q5-colour#b2",
@@ -283,7 +283,7 @@
             "answer": 3.459,
             "unit": "× 10⁻¹⁹ J",
             "calc": "6.63e-34 * 3.00e8 / 575e-9 / 1e-19",
-            "hint": "Use E = hc ÷ λ with λ in metres: 575 nm = 575 × 10⁻⁹ m.",
+            "hint": "Use E = hc ÷ λ with λ in meters: 575 nm = 575 × 10⁻⁹ m.",
             "explain": "(6.63 × 10⁻³⁴ × 3.00 × 10⁸) ÷ (575 × 10⁻⁹) = 3.46 × 10⁻¹⁹ J."
           },
           {

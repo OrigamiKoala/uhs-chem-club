@@ -24,7 +24,7 @@ export const TERMS = [
   { id: 'cis-trans', term: 'cis and trans', gloss: 'two isomers where groups are locked on the same side (cis) or opposite sides (trans) of a double bond', quest: 'q3-isomers', stage: 4, re: /\b(cis|trans)\b/i },
   { id: 'chiral', term: 'chiral', gloss: 'a molecule that cannot be rotated to match its mirror image, just like a left hand and a right hand', quest: 'q3-isomers', stage: 6, re: /\bchiral\b/i },
   { id: 'enantiomer', term: 'enantiomer', gloss: 'either member of a chiral molecule and its non-matching mirror image', quest: 'q3-isomers', stage: 6, re: /\benantiomers?\b/i },
-  { id: 'stereocentre', term: 'stereocentre', gloss: 'a carbon bonded to four different groups', quest: 'q3-isomers', stage: 8, re: /\bstereocentres?\b/i },
+  { id: 'stereocenter', term: 'stereocenter', gloss: 'a carbon bonded to four different groups', quest: 'q3-isomers', stage: 8, re: /\bstereocenters?\b/i },
   // q4-groups
   { id: 'functional-group', term: 'functional group', gloss: 'a small reactive group of atoms on a carbon chain that controls how the molecule behaves', quest: 'q4-groups', stage: 1, re: /\bfunctional groups?\b/i },
   { id: 'alcohol', term: 'alcohol', gloss: 'a carbon chain carrying an –OH group', quest: 'q4-groups', stage: 1, re: /\balcohols?\b/i },
@@ -65,7 +65,7 @@ export const BANNED = [
   { re: /\bS[Nn][12]\b/, use: 'substitution', why: 'college term' }
 ];
 
-export const STORY_ALLOW = ['tar', 'still', 'drum', 'armour', 'plate', 'plates', 'fortress', 'gate', 'Carapace'];
+export const STORY_ALLOW = ['tar', 'still', 'drum', 'armor', 'plate', 'plates', 'fortress', 'gate', 'Carapace'];
 
 /** Recaps a stage offers (`engine/primers.js`): carbon's four bonds from Ligar, and the Charge Gardens' moving pair of electrons. */
 export const NEEDS = {

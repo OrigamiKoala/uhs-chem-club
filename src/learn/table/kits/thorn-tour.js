@@ -41,10 +41,7 @@ const FIXTURES = {
       return 'Tap an electron pair, tap the atom it moves to, then press "{run}".';
     }
   },
-  'thorn:tlead': {
-    title: 'Reference clip', dials: false,
-    text: 'Check the example, then drag a prediction card into the slot.'
-  },
+  'thorn:tlead': null,
   'thorn:ttest': {
     title: f => f.label || 'Test rig', dials: false,
     text: 'Drag a sample card into the Sample slot and press "{run}".'

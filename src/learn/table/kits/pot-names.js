@@ -241,8 +241,8 @@ export function windowRead(state, fid) {
 
 function runWindow(state, fid) {
   const r = windowRead(state, fid);
-  if (!r.item) return { noop: 'Put a crate on the seat first.' };
-  if (!r.content) return { noop: 'That crate cannot be looked into.' };
+  if (!r.item) return { noop: 'Put a sample on the seat first.' };
+  if (!r.content) return { noop: 'That sample cannot be examined here.' };
   const atoms = r.content.type === 'salt' ? Object.values(saltInWater(r.content.cat, r.content.an).atoms).reduce((a, b) => a + b, 0) : moleculeAtoms(r.content.formula).atoms.length;
   return { x: state.recorder.rows.length + 1, y: atoms, label: r.sig };
 }
@@ -322,7 +322,7 @@ addTourText({
   }
 }, {
   'pot:ionchip': ['Ions', 'Drag an ion into a tray to group or balance charges.'],
-  'pot:crate': ['Samples', 'Drag a sample into the particle view slot to inspect it.']
+  'pot:crate': null
 });
 
 const loadQ2 = () => import('../../quests/unit07/q2-names.js');

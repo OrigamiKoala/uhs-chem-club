@@ -64,9 +64,9 @@ export const STAGES = [
       zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 112, y: 14 }, size: { w: 46, h: 14 } }] }
     }),
     hints: [
-      'There is no wrong prediction, so drag the card you expect into the slot.',
-      'Think about whether the four particles have more energy apart or bound together.',
-      'Ask whether a change in energy could show up as a change in mass.'
+      'There is no wrong prediction, so choose how you expect helium-4 to compare with its four parts.',
+      'Compare the four separate nucleons on the left pan with the bound helium-4 nucleus on the right.',
+      'Decide whether binding protons and neutrons together changes their total mass or leaves it unchanged.'
     ],
     check(state) {
       if (!inSlot(state, 'guess')) return { ok: false, notYet: true, msg: 'Drag a prediction card into the slot.' };
@@ -95,16 +95,16 @@ export const STAGES = [
         ]
       }),
       hints: [
-        'Tap "Add Proton" and "Add Neutron" until the left pan holds 2 protons and 2 neutrons.',
+        'Look at the two pan readings once the left pan holds 2 protons and 2 neutrons.',
         'Compare the two pan readings down to the last decimal place.',
         'The balance tips down toward the heavier side.'
       ],
       check(state) {
         const pick = chosenIndex(state.table, 'ans');
         if (!pick) return { ok: false, notYet: true, msg: 'Tap one of the three choices.' };
-        if (pick === 3) return { ok: true };
         const r = scaleRead(state.table, 'scale');
-        if (r.left == null) return { ok: false, msg: 'Load protons and neutrons onto the left pan first.' };
+        if (r.left == null) return { ok: false, notYet: true, msg: 'Load protons and neutrons onto the left pan first.' };
+        if (pick === 3) return { ok: true };
         return { ok: false, msg: `The left pan reads ${r.left.toFixed(3)} u and the helium-4 nucleus reads ${r.right.toFixed(3)} u.` };
       },
       get reward() {
@@ -138,7 +138,7 @@ export const STAGES = [
       ]
     }),
     hints: [
-      'Read the two pan masses and their difference on the balance.',
+      'Look at the two pan masses and their difference on the balance.',
       'Find how much mass is missing when the parts combine into helium-4.',
       'Multiply that missing mass by 931.5 MeV/u, just like the deuterium example.'
     ],
@@ -164,7 +164,7 @@ export const STAGES = [
     widget,
     table: nukeTable({ pieces: [], fixtures: [ncurveFixture('curve', { x: 75, y: 31 }, { w: 140, h: 58 })] }),
     hints: [
-      'Tap points along the curve to read their values.',
+      'Look along the binding-energy curve for where the points reach their greatest height.',
       'Compare the heights of points across the entire curve.',
       'The most tightly bound nucleus sits at the highest point on the curve.'
     ],
@@ -193,7 +193,7 @@ export const STAGES = [
       ]
     }),
     hints: [
-      'Press "Fire Neutron" and compare the balance readings before and after.',
+      'Look at the balance readings before and after the uranium-235 nucleus splits.',
       'Compare total mass before the split with total mass after it.',
       'Any mass that disappears after the split is released as energy.'
     ],
@@ -202,7 +202,7 @@ export const STAGES = [
       if (!pick) return { ok: false, notYet: true, msg: 'Tap one of the two choices.' };
       if (!chainRead(state.table, 'chamber').fired) return { ok: false, notYet: true, msg: 'Press "Fire Neutron" first to split the uranium-235 nucleus.' };
       if (pick === 2) return { ok: true };
-      return { ok: false, msg: 'After the split, the pieces have 0.186 u less mass (235.867 u vs. 236.053 u), so that missing mass became energy.' };
+      return { ok: false, msg: 'After the split, the products have 0.186 u less mass (235.867 u vs. 236.053 u); ask where that missing mass went.' };
     },
     reward: { log: 'Fission of uranium-235: 0.186 u less (about 173 MeV).', title: 'Fission', body: 'Releases energy: the pieces have 0.186 u less mass, releasing about 173 MeV. A heavy nucleus splitting into two lighter ones is fission.' }
   },
@@ -222,17 +222,18 @@ export const STAGES = [
       ]
     }),
     hints: [
-      'Try each rod setting and press "Fire Neutron" to watch four generations.',
+      'Look at how the number of fissions changes across four generations at each rod setting.',
       'Watch how the number of fissions changes from generation to generation at each setting.',
       'A steady reaction keeps exactly 1 fission in every generation.'
     ],
     check(state) {
       const pick = chosenIndex(state.table, 'ans');
       if (!pick) return { ok: false, notYet: true, msg: 'Tap one of the four choices.' };
+      if (!chainRead(state.table, 'chamber').fired) return { ok: false, notYet: true, msg: 'Fire a neutron into the chain chamber first to watch the generations.' };
       if (pick === 3) return { ok: true };
       return { ok: false, msg: ['With 0 absorbed, each generation tripled: 1, 3, 9, 27.', 'With 1 absorbed, each generation doubled: 1, 2, 4, 8.', '', 'With all 3 absorbed, the reaction stopped after 1 fission.'][pick - 1] };
     },
-    reward: { log: 'Two of three soaked up: one fission causes one more.', title: 'Chain Reaction', body: 'Two absorbed: each fission triggers exactly one more (1, 1, 1, 1). Self-sustaining fissions form a chain reaction, and a steady one is critical.' }
+    reward: { log: 'Two of three absorbed: one fission causes one more.', title: 'Chain Reaction', body: 'Two absorbed: each fission triggers exactly one more (1, 1, 1, 1). Self-sustaining fissions form a chain reaction, and a steady one is critical.' }
   },
 
   /* ---------------------------------------------------------------- 7 */
@@ -250,7 +251,7 @@ export const STAGES = [
       ]
     }),
     hints: [
-      'Compare both pans of the balance and tap the two points on the curve.',
+      'Look at both pans of the balance and the two nuclei on the binding-energy curve.',
       'Check which side has less mass and which nucleus sits higher on the curve.',
       'A reaction releases energy when the products have less mass than the starting nuclei.'
     ],
@@ -258,7 +259,7 @@ export const STAGES = [
       const pick = chosenIndex(state.table, 'ans');
       if (!pick) return { ok: false, notYet: true, msg: 'Tap one of the two choices.' };
       if (pick === 2) return { ok: true };
-      return { ok: false, msg: 'Helium-4 has 0.0256 u less mass than two hydrogen-2 nuclei (4.002 u vs. 4.027 u), so joining them releases energy.' };
+      return { ok: false, msg: 'Helium-4 has 0.0256 u less mass than two hydrogen-2 nuclei (4.002 u vs. 4.027 u); ask which direction loses mass.' };
     },
     reward: { log: 'Joining hydrogen-2 into helium-4 gives 0.0256 u out.', title: 'Fusion', body: 'Joining them: helium-4 has 0.0256 u less mass and sits higher on the curve. Light nuclei combining into a heavier one is fusion.' }
   }

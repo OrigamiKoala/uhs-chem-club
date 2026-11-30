@@ -65,6 +65,5 @@ export const NEEDS = {
   'q1-still-warm:3': ['nucleons'],
   'q2-what-comes-off:4': ['ions'],
   'q3-equations:1': ['nucleons'],
-  'q5-half-gone:1': ['firstorder'],
-  'q5-half-gone:5': ['firstorder', 'log']
+  'q5-half-gone:5': ['firstorder']
 };

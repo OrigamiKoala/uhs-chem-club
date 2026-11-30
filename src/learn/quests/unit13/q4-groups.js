@@ -97,9 +97,10 @@ export const STAGES = [
       check(state) {
         const r = molRead(state.table, 'mol');
         if (!r.picked) return { ok: false, notYet: true, msg: 'Tap an atom on the ethanol drawing.' };
+        const testedBoth = resultOf(state.table, 'c-eth', 'heat') !== undefined && resultOf(state.table, 'c-mom', 'heat') !== undefined;
+        if (!testedBoth) return { ok: false, msg: 'Heat both ethanol and methoxymethane first so you can compare them.' };
         if (r.picked === 'ho' || r.picked === 'o') return { ok: true };
-        const tested = resultOf(state.table, 'c-mom', 'heat') !== undefined;
-        return { ok: false, msg: tested ? 'Methoxymethane has CH₃ groups too, yet it boiled at −24.8 °C.' : 'Heat methoxymethane too so you can compare it with ethanol.' };
+        return { ok: false, msg: 'Methoxymethane has CH₃ groups too, yet it boiled at −24.8 °C.' };
       },
       reward: {
         log: 'The –OH group: ethanol is an alcohol.',
@@ -123,13 +124,13 @@ export const STAGES = [
         note('g-seven', 'Leaves it at 7', { x: 30, y: 33 }),
         note('g-down', 'Lowers it below 7', { x: 30, y: 52 })
       ],
-      fixtures: [tleadFixture('lead', { x: 112, y: 44 }, { scene: 'naoh-dissolves', caption: 'Sodium hydroxide in water: Na⁺ and OH⁻ separate.', w: 62, h: 30 })],
+      fixtures: [tleadFixture('lead', { x: 112, y: 44 }, { scene: 'naoh-dissolves', title: 'Reference', caption: 'Sodium hydroxide in water: Na⁺ and OH⁻ separate.', w: 62, h: 30 })],
       zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 112, y: 14 }, size: { w: 54, h: 18 } }] }
     }),
     hints: [
       'The picture shows sodium hydroxide splitting into free Na⁺ and OH⁻ ions in water.',
-      'Compare how OH⁻ is held in ionic NaOH with how ethanol\'s oxygen is bonded to carbon.',
-      'Think about whether ethanol\'s –OH, held to carbon by a covalent bond, breaks off as a free hydroxide ion.'
+      'Compare how OH⁻ is held in ionic NaOH with how ethanol\'s –OH is bonded to carbon.',
+      'Make your best prediction — you will measure both with the pH meter next.'
     ],
     check(state) {
       if (!inSlot(state, 'guess')) return { ok: false, notYet: true, msg: 'Place a prediction card in the slot.' };
@@ -164,9 +165,9 @@ export const STAGES = [
       check(state) {
         const pick = chosenIndex(state.table, 'ans');
         if (!pick) return { ok: false, notYet: true, msg: 'Tap one of the three choices.' };
-        if (pick === 2) return { ok: true };
         const seen = resultOf(state.table, 'c-eth', 'ph');
         if (seen === undefined) return { ok: false, msg: 'Test ethanol in water first.' };
+        if (pick === 2) return { ok: true };
         return { ok: false, msg: `With ethanol in the water, the meter read pH ${seen.toFixed(1)}.` };
       },
       get reward() {
@@ -228,10 +229,10 @@ export const STAGES = [
           tcard('c-acid', 'ethanoic', { x: 14, y: 37 }, { text: 'C: CH₃COOH' })
         ],
         fixtures: [T.fixture],
-        zones: { slots: [T.slot, { id: 'acid', label: 'The acid', at: { x: 22, y: 52 }, size: { w: 42, h: 14 } }] }
+        zones: { slots: [T.slot, { id: 'acid', label: 'Answer: The acid', at: { x: 22, y: 52 }, size: { w: 42, h: 14 } }] }
       }),
       hints: [
-        'Test each of the three liquids and watch the pH meter and the water window.',
+        'Watch the pH meter and the water window for each of the three clear liquids.',
         'Compare the three pH readings and see which molecule hands off a proton in the window.',
         'An acid gives a proton (H⁺) to water and lowers the pH below 7.'
       ],

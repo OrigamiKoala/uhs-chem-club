@@ -105,7 +105,7 @@ export const STAGES = [
       }
     ),
     hints: [
-      'Drag an electrode into the seat to read it, then drag the four electrodes onto the rail.',
+      'Look at each electrode\'s signed voltage on the board after placing it in the seat.',
       'Compare the positive and negative voltages recorded on the board.',
       'Line the electrodes up from the lowest reading to the highest, negative readings first.'
     ],
@@ -135,13 +135,13 @@ export const STAGES = [
   {
     id: 's2-cell',
     title: 'A Cell Nobody Wired',
-    briefing: { speaker: SPEAKER, body: 'A cell\'s voltage is the gap between its two electrodes\' potentials: subtract the lower (anode) potential from the higher (cathode) potential.' },
+    briefing: { speaker: SPEAKER, body: 'Each metal pulls electrons with its own potential against hydrogen (0 V). A cell\'s voltage is the distance (gap) between its two metals\' potentials on the voltage scale.' },
     prompt: 'What is the voltage, in volts, of a cell made from magnesium and silver?',
     widget,
     entry: { id: 'e', label: 'Cell voltage', unit: 'V' },
     table: boardTable([electrodePiece('e-mg', 'mg', { x: 118, y: 12 }), electrodePiece('e-ag', 'ag', { x: 118, y: 32 })], { w: 150, h: 64 }),
     hints: [
-      'Read both electrodes on the board, then type the voltage of the cell in the field.',
+      'Look at the two readings logged on the board for magnesium and silver.',
       'Compare the two readings: the cell takes its voltage from how far apart they are.',
       'Subtract the negative magnesium reading from the positive silver reading to find the total gap.'
     ],
@@ -156,6 +156,7 @@ export const STAGES = [
       if (near(-want)) return { ok: false, msg: 'You subtracted in the wrong order—subtract the lower reading from the higher one.' };
       if (near(hi) || near(lo) || near(-lo)) return { ok: false, msg: 'That is just one electrode\'s reading; subtract the lower reading from the higher one.' };
       if (near(2 * want)) return { ok: false, msg: 'That is double the gap between the two readings.' };
+      if (readOf(state.table, 'Mg') == null || readOf(state.table, 'Ag') == null) return { ok: false, msg: 'Measure both magnesium and silver on the board first.' };
       return { ok: false, msg: `The board read ${voltText(lo)} V for magnesium and ${voltText(hi)} V for silver, which does not give ${fmt(v, 2)} V.` };
     },
     get reward() {
@@ -181,7 +182,7 @@ export const STAGES = [
       return cellTable({ fixtures: rigs }, { w: 104, h: 104 });
     })(),
     hints: [
-      'Tap the lamp of each cell you predict will light, then press "Run" on each cell.',
+      'Look at which metal stands on each side of the four cells, then check each voltmeter and lamp.',
       'Compare each cell\'s voltmeter reading with its lamp, and look at which metal stands on which side.',
       'Check the sign of each voltage: only a positive voltage lights the lamp.'
     ],
@@ -228,9 +229,9 @@ export const STAGES = [
       zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 132, y: 44 }, size: { w: 46, h: 16 } }] }
     }, { w: 160, h: 66 }),
     hints: [
-      'Drag one prediction card into My prediction, then press Submit.',
+      'Look at the two equations shown above the prediction cards.',
       'Think about whether voltage measures energy per electron or total energy.',
-      'Does doubling the amount of metal change how hard each electron is pulled?'
+      'Compare what changes and what stays the same when twice as much metal reacts.'
     ],
     check(state) {
       const card = pieceIn(state.table, 'guess');
@@ -244,7 +245,7 @@ export const STAGES = [
     reward: {
       log: 'Prediction saved.',
       title: 'Prediction Saved',
-      body: 'Prediction saved. Next, run the zinc–copper cell at 1× and 2× scale to compare voltage and energy.'
+      body: 'Next, run the zinc–copper cell at 1× and 2× scale to compare voltage and energy.'
     }
   },
 
@@ -266,7 +267,7 @@ export const STAGES = [
       }, { w: 164, h: 98 });
     })(),
     hints: [
-      'Press "Run" at both settings of the equation dial, then set the answer dial.',
+      'Look at the voltage and energy lines logged on the cell at 1× and 2×.',
       'Compare the two lines kept on the cell: the voltage and the energy released for each setting.',
       'Check which number stays constant and which one doubles with the equation.'
     ],
@@ -306,11 +307,11 @@ export const STAGES = [
     table: cellTable({
       fixtures: [
         rigFixture('rig', { x: 48, y: 42 }, { left: S6.anode, right: S6.cathode, equation: true, w: 70, title: 'Magnesium with copper' }),
-        plaqueFixture('plate', 'For reference', { x: 126, y: 42 }, ['1 mol e⁻ carries 96,485 C', '1 V = 1 J per coulomb'], { w: 52 })
+        plaqueFixture('plate', 'Helpful Information', { x: 126, y: 42 }, ['1 mol e⁻ carries 96,485 C', '1 V = 1 J per coulomb'], { w: 52 })
       ]
     }, { w: 164, h: 84 }),
     hints: [
-      'Press "Run" on the cell and type the energy in kJ in the field.',
+      'Look at the cell\'s voltage after pressing Run, the balanced equation, and the Helpful Information plate.',
       'Read the voltage on the meter and note n = 2 from the equation.',
       'Use the same steps as the worked case in the briefing, with this cell\'s electrons and voltage.'
     ],
@@ -326,6 +327,7 @@ export const STAGES = [
       if (near(-want)) return { ok: false, msg: 'The cell releases energy, so enter its size as a positive number.' };
       const znCu = -deltaG0(cellE0('cu', 'zn'), 2);
       if (near(znCu)) return { ok: false, msg: 'That is for zinc–copper; use the voltage from this magnesium–copper cell.' };
+      if (!rigRead({ fixtures: state.table.fixtures }, 'rig').now) return { ok: false, msg: 'Press Run on the cell first to read its voltage.' };
       return { ok: false, msg: `This cell reads ${voltText(cellE0(S6.cathode, S6.anode))} V and moves ${electronsMoved(S6.cathode, S6.anode)} electrons, which does not give ${fmt(v, 0)} kJ.` };
     },
     get reward() {
@@ -353,11 +355,11 @@ export const STAGES = [
     table: cellTable({
       fixtures: [
         rigFixture('rig', { x: 48, y: 42 }, { left: S7.anode, right: S7.cathode, equation: true, w: 70, title: 'Zinc with silver' }),
-        plaqueFixture('plate', 'For reference', { x: 126, y: 42 }, ['log K = n × E° ÷ 0.0592'], { w: 52 })
+        plaqueFixture('plate', 'Helpful Information', { x: 126, y: 42 }, ['log K = n × E° ÷ 0.0592'], { w: 52 })
       ]
     }, { w: 164, h: 84 }),
     hints: [
-      'Press "Run" on the cell and type log K in the field.',
+      'Look at the cell\'s voltage after pressing Run, the balanced equation, and the Helpful Information plate.',
       'Compare the charges on the ions in the printed equation to see how many electrons it moves.',
       'Follow the worked case in the briefing using this cell\'s n and E°.'
     ],
@@ -370,6 +372,7 @@ export const STAGES = [
       const near = x => Math.abs(v - x) <= 0.03 * Math.abs(x);
       if (near(logK(E0, 1))) return { ok: false, msg: 'That counts one electron, but each zinc atom loses 2 electrons (n = 2).' };
       if (near(lnKof(E0, n))) return { ok: false, msg: 'That is the natural log (ln K); dividing by 0.0592 gives base-10 log K.' };
+      if (!rigRead({ fixtures: state.table.fixtures }, 'rig').now) return { ok: false, msg: 'Press Run on the cell first to read its voltage.' };
       return { ok: false, msg: `This cell reads ${voltText(cellE0(S7.cathode, S7.anode))} V with n = ${electronsMoved(S7.cathode, S7.anode)}, which does not give log K = ${fmt(v, 0)}.` };
     },
     get reward() {

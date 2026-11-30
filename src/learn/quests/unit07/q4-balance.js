@@ -142,9 +142,9 @@ export const STAGES = [
       zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 116, y: 38 }, size: { w: 42, h: 16 } }] }
     }),
     hints: [
-      'Look at the three cards and the prediction slot.',
-      'Think about what each change does to the atoms on the board and to the substances themselves.',
-      'Decide whether you should change a formula or change how many molecules are present.'
+      'Look at the three cards and the equation on the plate.',
+      'Think about what each option would do to the substances in the equation.',
+      'Choose the approach you expect to work, then test it on the board next.'
     ],
     check(state) {
       const card = Object.values(state.table.pieces).find(p => p.zone === 'slot:guess');
@@ -197,7 +197,13 @@ export const STAGES = [
       },
       get reward() {
         const g = recall(QUEST_KEY);
-        const verdict = g === 'chg' ? 'Changing the subscript made the counts agree, but for a different molecule. ' : g === 'front' ? 'Your guess held. ' : '';
+        const verdict = g === 'chg'
+          ? 'Changing the subscript made the counts agree, but for a different molecule. '
+          : g === 'front'
+            ? 'The equation board agreed with your guess. '
+            : g === 'add'
+              ? 'Adding a loose oxygen atom would change what the reaction produces. '
+              : '';
         return {
           log: '2 H₂ + O₂ → 2 H₂O agrees; H₂ + O₂ → H₂O₂ is a different molecule.',
           title: 'The Coefficient',
@@ -307,7 +313,7 @@ export const STAGES = [
       reward: {
         log: 'C₃H₈ + 5 O₂ → 3 CO₂ + 4 H₂O.',
         title: 'Burning Propane',
-        body: 'C₃H₈ + 5 O₂ → 3 CO₂ + 4 H₂O. Because oxygen appears in both products, balancing it last is easiest.'
+        body: 'C₃H₈ + 5 O₂ → 3 CO₂ + 4 H₂O. Because oxygen appears in both products, balancing it last keeps the other counts unchanged.'
       }
     };
   })(),

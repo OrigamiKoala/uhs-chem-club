@@ -74,12 +74,12 @@ export const STAGES = [
       table: lodeTable({
         pieces: ['+3', '+4', '+5', '+6'].map((lbl, i) => numCard(`n-${lbl.slice(1)}`, lbl, { x: 18 + i * 20, y: 49 }, Number(lbl))),
         fixtures: [S],
-        zones: { slots: [{ id: 'answer', label: 'Highest oxidation state', at: { x: 118, y: 49 }, size: { w: 28, h: 16 } }] }
+        zones: { slots: [{ id: 'answer', label: 'Answer: highest state', at: { x: 118, y: 49 }, size: { w: 28, h: 16 } }] }
       }),
       foes: COIL_FOE,
       encounter: { species: 'the coil', act: 'Pulse', intent: 'The Coil measures how many outer electrons leave before the inner shell.' },
       hints: [
-        'Press "Remove an Electron" until the bar height jumps sharply.',
+        'Watch for the sharp jump in bar height as electrons are removed from the sealed sample.',
         'Count how many electrons left before the jump into the inner shell.',
         'The highest oxidation state equals the number of outer electrons removed before the jump.'
       ],
@@ -140,27 +140,27 @@ export const STAGES = [
     const W = wheelFixture('wheel', { x: 108, y: 31 }, { size: 34, taps: true });
     return {
       id: 'p4-colour',
-      title: 'Phase 4 · The Colour',
-      prompt: 'Which colour does [Co(NH₃)₆]³⁺ look when it absorbs the dark colour on the strip?',
+      title: 'Phase 4 · The Color',
+      prompt: 'Which color does [Co(NH₃)₆]³⁺ look when it absorbs the dark color on the strip?',
       widget,
       table: lodeTable({ pieces: [], fixtures: [S.fixture, W] }),
       foes: COIL_FOE,
       encounter: { species: 'the coil', act: 'Filter', intent: 'The Coil shines white light through the cobalt(III) drum.' },
       hints: [
-        'Find which colour is dark on the strip, then locate it on the colour wheel.',
-        'The colour a solution looks sits directly opposite the colour it absorbs on the wheel.',
-        'Look directly across the wheel from the dark colour on the strip.'
+        'Find which color is dark on the strip, then locate it on the color wheel.',
+        'The color a solution looks sits directly opposite the color it absorbs on the wheel.',
+        'Look directly across the wheel from the dark color on the strip.'
       ],
       check(state) {
         const picked = wheelRead(state.table, 'wheel');
-        if (!picked) return { ok: false, notYet: true, msg: 'Tap a colour on the wheel.' };
+        if (!picked) return { ok: false, notYet: true, msg: 'Tap a color on the wheel.' };
         if (picked === 'orange') return { ok: true };
         return { ok: false, msg: `The strip shows blue light is absorbed, and ${picked} is not opposite blue on the wheel.` };
       },
       reward: {
         log: 'Phase 4: blue absorbed, orange seen.',
         title: 'Complementary Match',
-        body: 'Absorbing blue light leaves its complementary colour, orange (yellow-orange), on the colour wheel.'
+        body: 'Absorbing blue light leaves its complementary color, orange (yellow-orange), on the color wheel.'
       }
     };
   })(),
@@ -179,12 +179,12 @@ export const STAGES = [
           vial('v-fe3-cn', 'fe3-cn', { x: 44, y: 49 }, { name: 'Fe(CN)₆³−' })
         ],
         fixtures: [M.fixture],
-        zones: { slots: [M.slot, { id: 'answer', label: 'Pulled harder', at: { x: 124, y: 46 }, size: { w: 28, h: 16 } }] }
+        zones: { slots: [M.slot, { id: 'answer', label: 'Answer: pulled harder', at: { x: 124, y: 46 }, size: { w: 28, h: 16 } }] }
       }),
       foes: COIL_FOE,
       encounter: { species: 'the coil', act: 'Shut Down', intent: 'The Coil swings toward whichever complex has more unpaired electrons.' },
       hints: [
-        'Test both vials in the Magnet balance and press "Switch On".',
+        'Compare the pull bars of both iron(III) complexes on the magnet balance.',
         'Both hold Fe³⁺ (d⁵), but water makes a narrow gap while cyanide makes a wide gap.',
         'High-spin Fe³⁺ has five unpaired electrons, while low-spin Fe³⁺ has only one.'
       ],
@@ -209,7 +209,7 @@ export const DEBRIEF = {
   clue: CLUE_ID,
   sections: [{
     heading: 'The Coil Shut Down',
-    body: 'Every drum in the canyon is accounted for: 4s electrons leave before 3d, core jumps reveal oxidation states, and ligands control coordination number, colour, and spin. A decoded relay chip from the Coil points straight to Cinder Halo.'
+    body: 'Every drum in the canyon is accounted for: 4s electrons leave before 3d, ionization jumps reveal oxidation states, and ligands control coordination number, color, and magnetic pull. With the Coil shut down, the canyon line is safe.'
   }]
 };
 

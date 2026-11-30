@@ -129,8 +129,8 @@ function paintPlot(ctx, F, f, r, x, y, w, h) {
   // Key for the two curves inside the top of the plot.
   const aLab = p.aName ?? 'A';
   const bLab = p.bName ?? 'B';
-  say(ctx, `${aLab}`, F.x(x + w * 0.28), F.y(y) + sz * 0.7, sz, { color: A_INK, weight: 700 });
-  say(ctx, `${bLab}`, F.x(x + w * 0.56), F.y(y) + sz * 0.7, sz, { color: B_INK, weight: 700 });
+  say(ctx, `${aLab}`, F.x(x + w * 0.24), F.y(y) + sz * 0.7, sz, { color: A_INK, weight: 700, maxW: F.len(w * 0.28) });
+  say(ctx, `${bLab}`, F.x(x + w * 0.56), F.y(y) + sz * 0.7, sz, { color: B_INK, weight: 700, maxW: F.len(w * 0.38) });
   // The time reached.
   ctx.strokeStyle = DIM; ctx.beginPath(); ctx.moveTo(F.x(X(r.t)), F.y(y)); ctx.lineTo(F.x(X(r.t)), F.y(y + h)); ctx.stroke();
   say(ctx, 'time (s)', F.x(x + w) - 3, F.y(y + h) + sz * 1.0, sz, { color: DUST, align: 'right' });

@@ -40,7 +40,7 @@ export const QUEST_STORY = {
     mystery: 'The counter clicks fast beside the sealed drums. What is escaping through the walls, and what stops it?',
     beats: [
       { to: 0.32, say: 'Charged plates sorted three radiations: alpha bent slightly toward negative, beta sharply toward positive, and gamma went straight.' },
-      { to: 0.65, say: 'Alpha stopped in paper and beta stopped in aluminium. Uncharged gamma passed both and slowed only in thick lead.' },
+      { to: 0.65, say: 'Alpha stopped in paper and beta stopped in aluminum. Uncharged gamma passed both and slowed only in thick lead.' },
       { to: 0.96, say: 'Inside the body, alpha dumps its energy into the first two cells, breaking 26 molecules.' }
     ],
     pin: 'Source M emits alpha and gamma rays; only thick lead slowed the gamma rays.'
@@ -110,7 +110,7 @@ export const QUEST_STORY = {
       { to: 0.66, say: 'Adding a third carbon replaced one hydrogen and brought three of its own, so the chain gained two hydrogens.' },
       { to: 0.96, say: 'When hexane\'s two ends joined into a ring, each end gave up a hydrogen, leaving twelve hydrogens.' }
     ],
-    pin: 'The swamp tar is alkanes: simple chains and rings of carbon and hydrogen atoms.'
+    pin: 'The swamp tar is alkanes: chains and rings of carbon and hydrogen atoms.'
   },
   'unit13/q2-unsat': {
     scene: 'thorn-unsat',
@@ -176,7 +176,7 @@ export const QUEST_STORY = {
       { to: 0.66, say: 'The chiral sample\'s second carbon held four different groups, and the link\'s C=O carbon was the electron-poor site.' },
       { to: 0.96, say: 'Hydroxide moved to that carbon and broke every amide link, peeling the plastic armor off to reveal heavy lead shielding underneath.' }
     ],
-    pin: 'Heavy lead plates sit under the plastic armor, built to block radiation.'
+    pin: 'Hydrolysis unlinked the plastic armor, revealing heavy lead plates underneath.'
   },
   /* ---- Quicklight: why are the storm-belt cracking towers spiking? ---- */
   'unit12/q1-dblock': {
@@ -195,7 +195,7 @@ export const QUEST_STORY = {
     role: 'Direct Clue',
     mystery: 'Two drums of the same metal are marked +2 and +3. Can one metal form both?',
     beats: [
-      { to: 0.32, say: 'Calcium loses two outer electrons easily, but the third comes from the inner shell and takes four times as much energy.' },
+      { to: 0.32, say: 'Calcium loses two outer electrons at low energy, but the third comes from the inner shell and takes four times as much energy.' },
       { to: 0.64, say: 'Manganese climbs in steady steps through seven outer electrons, letting it form oxidation states from +2 to +7.' },
       { to: 0.95, say: 'Fe²⁺ loses its next electron for 2,957 kJ/mol, less than Mn²⁺\'s 3,248, because its paired 3d electron is repelled by its partner.' }
     ],
@@ -226,13 +226,13 @@ export const QUEST_STORY = {
   'unit12/q5-colour': {
     scene: 'lode-colour',
     role: 'Direct Clue',
-    mystery: 'The drum labels burned off, leaving only the colour of each solution. Can colour tell us what is inside?',
+    mystery: 'The drum labels burned off, leaving only the color of each solution. Can color tell us what is inside?',
     beats: [
       { to: 0.3, say: 'The blue copper solution absorbed orange and red from white light, so the remaining light looked blue.' },
       { to: 0.62, say: 'Six ligands split the five d orbitals into two levels; a photon is absorbed only when its energy lifts a d electron across that gap.' },
       { to: 0.95, say: 'Swapping water for ammonia widened the gap to 199 kJ/mol, so the complex absorbed higher-energy orange light and let red pass through.' }
     ],
-    pin: 'Yes: a complex\'s colour reveals its d-orbital gap and ligands, while d⁰ and d¹⁰ stay colourless.'
+    pin: 'Yes: a complex\'s color reveals its d-orbital gap and ligands, while d⁰ and d¹⁰ stay colorless.'
   },
   'unit12/q6-spin': {
     scene: 'lode-spin',
@@ -241,20 +241,20 @@ export const QUEST_STORY = {
     beats: [
       { to: 0.32, say: 'Unpaired electrons create a magnetic pull: water left iron(II) with four unpaired electrons, while cyanide paired all six.' },
       { to: 0.65, say: 'When the d-orbital gap is wider than the pairing cost, electrons pair in the lower three orbitals first (low spin).' },
-      { to: 0.95, say: 'More unpaired electrons create a stronger magnetic pull, and both colour and magnetism come from the same d-orbital gap.' }
+      { to: 0.95, say: 'More unpaired electrons create a stronger magnetic pull, and both color and magnetism come from the same d-orbital gap.' }
     ],
     pin: 'The magnet pulls only drums whose metal ion has unpaired d electrons.'
   },
   'unit12/boss-coil': {
     scene: 'lode-coil',
     role: 'Boss Payoff',
-    mystery: 'The sorting magnet sorts every metal drum in the canyon by charge, colour, and pull. Can you shut it down?',
+    mystery: 'The sorting magnet sorts every metal drum in the canyon by charge, color, and pull. Can you shut it down?',
     beats: [
       { to: 0.35, say: 'Stripping Mn to Mn²⁺ (3d⁵) and reading vanadium\'s +5 ionization jump broke the Coil\'s first two locks.' },
-      { to: 0.70, say: 'Adding ligand charges gave [Co(NH₃)₅Cl]²⁺ (+2), and blue absorption matched [Co(NH₃)₆]³⁺ to its orange colour.' },
+      { to: 0.70, say: 'Adding ligand charges gave [Co(NH₃)₅Cl]²⁺ (+2), and blue absorption matched [Co(NH₃)₆]³⁺ to its orange color.' },
       { to: 0.95, say: 'High-spin [Fe(H₂O)₆]³⁺ (five unpaired electrons) pulled far harder than low-spin [Fe(CN)₆]³⁻, powering down the Coil.' }
     ],
-    pin: 'Every drum is identified by d electrons, ligands, colour, and pull; the Coil is shut down.'
+    pin: 'Every drum is identified by d electrons, ligands, color, and pull; the Coil is shut down.'
   },
   'unit11/q1-watch': {
     scene: 'rate-watch',
@@ -378,7 +378,7 @@ export const QUEST_STORY = {
     beats: [
       { to: 0.26, say: 'In the zinc and copper beaker, zinc went from 0 to +2 and copper from +2 to 0. An atom\'s oxidation number counts the electrons it has lost or gained.' },
       { to: 0.5, say: 'Written as half-reactions, zinc loses 2 electrons in oxidation and copper gains 2 in reduction—together a redox reaction. The electrons lost equal the electrons gained.' },
-      { to: 0.76, say: 'Aluminium gives 3 electrons and copper takes 2, so the halves are scaled 2 and 3 times: 6 electrons given and 6 taken.' },
+      { to: 0.76, say: 'Aluminum gives 3 electrons and copper takes 2, so the halves are scaled 2 and 3 times: 6 electrons given and 6 taken.' },
       { to: 0.94, say: 'Permanganate takes 5 electrons from 5 iron(II) ions, balancing atoms and charge (+17 on each side).' }
     ],
     pin: 'Electrons are moving between the two metals, and that is what corrodes the pylons.'
@@ -490,7 +490,7 @@ export const QUEST_STORY = {
     beats: [
       { to: 0.28, say: 'Adding base to 25.0 mL of hydrochloric acid raised the pH slowly until it jumped steeply through 7.00 at 25.0 mL. That jump is the equivalence point.' },
       { to: 0.54, say: 'Acetic acid took the same 25.0 mL of base, yet its equivalence point was pH 8.72 instead of 7.00. Equivalence pH depends on the acid.' },
-      { to: 0.78, say: 'Halfway to equivalence, the pH matched each acid’s pKa: 4.75 for acetic acid and 3.75 for formic acid. That is the half-equivalence point.' },
+      { to: 0.78, say: 'Halfway to equivalence, the pH (4.75 for acetic acid, 3.75 for formic acid) matched each acid’s pKa (4.74 and 3.74). That is the half-equivalence point.' },
       { to: 0.94, say: 'Sulfurous acid jumped steeply twice, at 10.0 mL and 20.0 mL. A polyprotic acid gives up its protons one at a time.' }
     ],
     pin: 'The pH curve pinpointed neutralization: 25.0 mL of 0.100 M base for 25.0 mL acid.'
@@ -527,7 +527,7 @@ export const QUEST_STORY = {
       { to: 0.20, say: 'At 60 °C, water splits into more ions so neutral water reads pH 6.51 with equal H₃O⁺ and OH⁻, while a dilute base at 60 °C reads 7.00 with far more OH⁻.' },
       { to: 0.40, say: 'Formic acid read 2.54, acetic acid 2.88, and hydrofluoric acid 3.26. The pH depended on total H₃O⁺ made, not just the share of molecules split.' },
       { to: 0.60, say: 'Ammonium nitrate read 4.98 (acidic), potassium chloride 7.00 (neutral), and sodium carbonate 11.65 (basic). Only ions from weak parents react with water.' },
-      { to: 0.80, say: 'Ammonia reached equivalence at 25.0 mL of acid and pH 5.28. Methyl red changed colour right across that jump, while the other indicators did not.' },
+      { to: 0.80, say: 'Ammonia reached equivalence at 25.0 mL of acid and pH 5.28. Methyl red changed color right across that jump, while the other indicators did not.' },
       { to: 0.94, say: '100 acetic acid spheres with 227 acetate spheres read pH 5.10. Choosing the buffer ratio sets the target pH.' }
     ],
     pin: 'Each vat differed: warm neutral water, weak acids, reactive salts, ammonia, and a 2.27:1 buffer.'
@@ -949,7 +949,7 @@ export const QUEST_STORY = {
   'unit07/q2-names': {
     scene: 'crate-labels',
     role: 'Direct Clue',
-    mystery: 'The foundry crates are stencilled with formulas like Fe₂O₃ instead of names. How do formulas and names match the ions inside?',
+    mystery: 'The foundry crates are stenciled with formulas like Fe₂O₃ instead of names. How do formulas and names match the ions inside?',
     beats: [
       { to: 0.2, say: 'Ions carry charges and a compound carries none. One Mg²⁺ cancels two Cl⁻, so the ionic formula is MgCl₂.' },
       { to: 0.4, say: 'A two-element name keeps the metal and ends the nonmetal in -ide, as in magnesium oxide. In Fe₂O₃, three O²⁻ carry 6−, so each iron is 3+: iron(III) oxide.' },

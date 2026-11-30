@@ -159,11 +159,12 @@ export const STAGES = [
       foes: GOLEM_FOE,
       encounter: { species: 'recipe golem', act: 'Seal Drum', intent: 'The golem stamps a blank drum and sets it on the belt.' },
       hints: [
-        'Dissolve the drum in the particle view and count the copper ions and nitrate groups.',
+        'Look at the copper ions and nitrate groups in the particle view.',
         'Compare the pieces in the water with the ion names on the plate, and count each kind.',
         'The ions together have no charge, and only the nitrate\'s charge is printed.'
       ],
       check(state) {
+        if (!state.table.recorder.rows.some(r => r.label.startsWith('win|'))) return { ok: false, notYet: true, msg: 'Dissolve the drum in the particle view first.' };
         const w = labelWords(state.table, 'lab');
         if (w.some(x => !x)) return { ok: false, notYet: true, msg: 'Place a card in each label slot.' };
         const text = `${w[0]}${w[1]} ${w[2]}`;
@@ -186,7 +187,7 @@ export const STAGES = [
     return {
       id: 'phase3',
       title: "The Golem's Board",
-      prompt: "Which coefficients balance the ethane fuel equation on the golem's board (tap any track number or drag the knob)?",
+      prompt: "Which coefficients balance the ethane fuel equation on the golem's board?",
       widget,
       table: potTable({ fixtures: b.fixtures, zones: { slots: [] } }, { w: 175 }),
       foes: GOLEM_FOE,
@@ -243,6 +244,7 @@ export const STAGES = [
       check(state) {
         const v = entryNumber(state.table, 'pct');
         if (!(v > 0)) return { ok: false, notYet: true, msg: 'Type the percent.' };
+        if (!state.table.recorder.rows.some(r => r.label.startsWith('pot|'))) return { ok: false, notYet: true, msg: 'Run the furnace and weigh the catch jar first.' };
         if (Math.abs(v - GOLEM_PCT) <= 1) return { ok: true };
         const w = weighRead(state.table, 'bal');
         const note = w.item && w.grams > 0 ? ` The balance read ${fixed(w.grams, 1)} g of iron — divide by the maximum iron allowed by whichever reactant runs out first.` : ' Run the furnace and weigh the catch jar.';
@@ -287,6 +289,7 @@ export const STAGES = [
       check(state) {
         const v = entryNumber(state.table, 't');
         if (!(v > 0)) return { ok: false, notYet: true, msg: 'Type the tons of iron.' };
+        if (!state.table.recorder.rows.some(r => r.label.startsWith('pot|'))) return { ok: false, notYet: true, msg: 'Run the furnace and weigh the catch jar first.' };
         if (Math.abs(v - LEDGER.possibleTons) <= 0.3) return { ok: true };
         const w = weighRead(state.table, 'bal');
         const note = w.item && w.grams > 0 ? ` Scale the furnace's iron-to-ore ratio up to ${LEDGER.oreTons.toFixed(1)} tons.` : ' Run the furnace and weigh the catch jar.';

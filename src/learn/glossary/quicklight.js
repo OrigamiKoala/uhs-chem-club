@@ -7,7 +7,7 @@
 export const QUESTS = ['q1-watch', 'q2-law', 'q3-time', 'q4-collide', 'q5-steps', 'q6-shortcut', 'boss-flare'];
 
 export const TERMS = [
-  { id: 'concentration', term: 'concentration', gloss: 'how much of a substance is packed into each litre, written [A] in mol/L', quest: 'q1-watch', stage: 2, re: /\bconcentrations?\b/i },
+  { id: 'concentration', term: 'concentration', gloss: 'how much of a substance is packed into each liter, written [A] in mol/L', quest: 'q1-watch', stage: 2, re: /\bconcentrations?\b/i },
   { id: 'reaction-rate', term: 'reaction rate', gloss: 'how fast the concentration of a reactant or product changes each second', quest: 'q1-watch', stage: 2, re: /\breaction rates?\b/i },
   { id: 'initial-rate', term: 'initial rate', gloss: 'the reaction speed at the very start, before any reactant is used up', quest: 'q2-law', stage: 1, re: /\binitial rates?\b/i },
   { id: 'rate-law', term: 'rate law', gloss: 'an equation linking reaction rate to each reactant\'s concentration raised to its order, times a constant k', quest: 'q2-law', stage: 3, re: /\brate laws?\b/i },

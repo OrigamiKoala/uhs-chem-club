@@ -211,8 +211,8 @@ function paintReactor(ctx, f, state, b) {
 function runReactor(state, fid) {
   const r = reactorRead(state, fid);
   const p = r.f.props;
-  if (!r.fed) return { noop: 'Nothing is fed to the pot yet.' };
-  if (p.out && !r.outJar) return { noop: 'Put an empty jar under the pot to catch what is made.' };
+  if (!r.fed) return { noop: 'Nothing is fed to the vessel yet.' };
+  if (p.out && !r.outJar) return { noop: 'Put an empty jar under the vessel to catch what is made.' };
   const row = { x: Math.round(Object.values(r.feeds).reduce((a, b) => a + b, 0) * 1e6) / 1e6, y: Math.round(r.outMol * 1e6) / 1e6, label: r.sig };
   if (p.out) {
     return { ...row, stamp: { [r.outJar.id]: { species: r.outSpecies, grams: r.outGrams, filled: true, empty: false } } };
@@ -264,7 +264,7 @@ const REACTOR_TEXT = f => {
 
 addTourText({
   'pot:reactor': { title: 'Reaction vessel', dials: false, text: REACTOR_TEXT },
-  'pot:weigh': { title: 'Balance', text: 'Drag a jar onto the pan to weigh its contents.' }
+  'pot:weigh': { title: 'Balance', text: 'Drag a jar onto the balance to weigh its contents.' }
 }, {
   jar: ['Jars', 'Drag a jar onto a seat to use or weigh it.']
 });

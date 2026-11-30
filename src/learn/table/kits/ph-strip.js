@@ -113,7 +113,7 @@ function paintStrip(ctx, f, state, b) {
   if (p.indicator) {
     ctx.fillStyle = mix(RED, YELLOW, r.fr.A); ctx.fillRect(F.x(2), F.y(by + 3.4), F.len(9), F.len(4));
     ctx.strokeStyle = STEEL; ctx.strokeRect(Math.round(F.x(2)) + 0.5, Math.round(F.y(by + 3.4)) + 0.5, Math.round(F.len(9)), Math.round(F.len(4)));
-    put(ctx, 'colour of the solution', F.x(12.5), F.y(by + 5.4), F.size(2.3, 6.8), { align: 'left', color: DUST });
+    put(ctx, 'color of the solution', F.x(12.5), F.y(by + 5.4), F.size(2.3, 6.8), { align: 'left', color: DUST });
   }
   // Below the curves: 40 molecules of the acid in a row. The share in the second form is the curve's at the dial's pH; the molecules trade a proton
   // while that share holds, so the row keeps changing and the count of each form stays.

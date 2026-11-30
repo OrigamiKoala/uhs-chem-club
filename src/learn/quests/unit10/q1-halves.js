@@ -59,7 +59,6 @@ const GUESS = {
   fewer: 'The copper ions take only some of them'
 };
 
-const guessLine = (sentence, g) => (g && GUESS[g] ? `You predicted "${GUESS[g]}". ${sentence}` : sentence);
 const put = (piece, to) => ({ place: { piece, to } });
 const dial = (fixture, name, value) => ({ setDial: { fixture, dial: name, value } });
 
@@ -84,7 +83,7 @@ export const STAGES = [
   {
     id: 's1-number',
     title: 'Before and After',
-    briefing: { speaker: SPEAKER, body: 'An oxidation number tracks electrons lost (+) or gained (−). A neutral atom is 0, and a simple ion\'s number equals its charge (like +2 for Cu²⁺).' },
+    briefing: { speaker: SPEAKER, body: 'When two metals touch, electrons move between them. An oxidation number tracks electrons lost (+) or gained (−): a neutral atom is 0, and a single-atom ion equals its charge (copper(II) is Cu²⁺, +2; sulfate is SO₄²⁻).' },
     prompt: 'Tap each particle (Zn, Cu²⁺, S, O) on the Model to check its oxidation number, then tap again to mark which ones change.',
     widget,
     // The answer is given to the particles: each of the four kinds in the beaker is tapped to read its oxidation number before and after
@@ -93,7 +92,7 @@ export const STAGES = [
       fixtures: [beakerFixture('beaker', { x: 57, y: 31 }, 'zncu', { title: 'Zinc in copper(II) sulfate' })]
     }, { w: 114, h: 60 }),
     hints: [
-      'Tap each particle on the Model to show its before and after numbers.',
+      'Look at each particle\'s before and after oxidation numbers on the Model.',
       'Compare each particle\'s before and after numbers on the Model to see which ones change.',
       'Mark a particle CHANGED (amber ring) only when its before and after numbers are different.'
     ],
@@ -120,7 +119,7 @@ export const STAGES = [
       return {
         log: 'Zinc and copper changed their numbers; sulfate (S and O) did not.',
         title: 'Oxidation Number',
-        body: `Zinc went from ${oxText(z.before)} to ${oxText(z.after)} and copper from ${oxText(c.before)} to ${oxText(c.after)}; in sulfate (SO₄²⁻), sulfur stayed ${oxText(s.before)} and oxygen ${oxText(o.before)}. An oxidation number counts electrons lost (+) or gained (−).`
+        body: `Zinc went from ${oxText(z.before)} to ${oxText(z.after)} and copper from ${oxText(c.before)} to ${oxText(c.after)}; in sulfate (SO₄²⁻), sulfur stayed ${oxText(s.before)} and oxygen ${oxText(o.before)}. Oxidation numbers count electrons lost (+) or gained (−).`
       };
     }
   },
@@ -143,9 +142,9 @@ export const STAGES = [
       zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 132, y: 22 }, size: { w: 46, h: 16 } }] }
     }, { w: 160, h: 48 }),
     hints: [
-      'Drag one prediction card into the My prediction slot, then press Submit.',
-      'Think about what else is in the beaker when zinc loses its electrons.',
-      'Can free electrons float loose in water, or must another particle take them?'
+      'Look at the zinc strip and the copper(II) ions in the beaker.',
+      'Consider what particles are present to interact with the electrons zinc loses.',
+      'Compare whether electrons could stay alone in water or attach to another particle.'
     ],
     check(state) {
       const card = pieceIn(state.table, 'guess');
@@ -159,7 +158,7 @@ export const STAGES = [
     reward: {
       log: 'Prediction saved.',
       title: 'Prediction Saved',
-      body: 'Prediction saved. Next, track the electrons on the zinc and copper cards.'
+      body: 'Next, track the electrons on the zinc and copper half-reaction cards.'
     }
   },
 
@@ -183,7 +182,7 @@ export const STAGES = [
       ]
     }, { w: 172, h: 50 }),
     hints: [
-      'Tap the amber electron dots labeled "in" or "out" on the Model and watch the charge row on each card.',
+      'Look at the charge row on each half-reaction card and the amber electron dots on the Model.',
       'Compare the charge on the left and on the right of the arrow for the zinc card and for the copper card.',
       'Each electron carries a −1 charge, so add electrons to the more positive side until both sides match.'
     ],
@@ -220,13 +219,13 @@ export const STAGES = [
     widget,
     table: cellTable({
       fixtures: [
-        ledgerFixture('ha', { x: 40, y: 22 }, { title: 'Aluminium half', base: HALF.al(), mult: 4, w: 70, hide: true }),
+        ledgerFixture('ha', { x: 40, y: 22 }, { title: 'Aluminum half', base: HALF.al(), mult: 4, w: 70, hide: true }),
         ledgerFixture('hb', { x: 122, y: 22 }, { title: 'Copper half', base: HALF.cu(), mult: 4, w: 70, hide: true }),
         tallyFixture('tl', { x: 81, y: 56 }, ['ha', 'hb'])
       ]
     }, { w: 162, h: 72 }),
     hints: [
-      'Tap the grey circles over each strip on the Model to scale each half-reaction and watch the Electron tally.',
+      'Look at the Electron tally and the multiplier circles over each strip on the Model.',
       'Compare the electrons given (3 per Al) with the electrons taken (2 per Cu²⁺).',
       'Scale both halves until the Electron tally shows the same number given and taken.'
     ],
@@ -234,16 +233,16 @@ export const STAGES = [
       const t = state.table;
       const a = halfOf(t.fixtures.ha); const b = halfOf(t.fixtures.hb);
       if (a.eRight === b.eLeft) return { ok: true };
-      return { ok: false, msg: `Aluminium loses ${a.eRight} electrons and copper gains ${b.eLeft}.` };
+      return { ok: false, msg: `Aluminum loses ${a.eRight} electrons and copper gains ${b.eLeft}.` };
     },
     get reward() {
       const al = HALF.al(); const cu = HALF.cu();
       const m = matchedHalves(al, cu);
       const o = overall(al, m.a, cu, m.b);
       return {
-        log: 'Aluminium and copper balanced when each half was scaled to match electrons.',
+        log: 'Aluminum and copper balanced when each half was scaled to match electrons.',
         title: 'Matching Electrons',
-        body: `Scaling aluminium by ${m.a} and copper by ${m.b} matches ${m.electrons} electrons on both sides: ${equationText(o.left, o.right)}.`
+        body: `Scaling aluminum by ${m.a} and copper by ${m.b} matches ${m.electrons} electrons on both sides: ${equationText(o.left, o.right)}.`
       };
     }
   },
@@ -263,7 +262,7 @@ export const STAGES = [
       ]
     }, { w: 114, h: 122 }),
     hints: [
-      'Tap the metal or the ion in each beaker on the Model.',
+      'Look at the Before and After windows for both beakers on the Model.',
       'Compare each particle\'s Before and After oxidation numbers on the Model.',
       'The reducing agent is the particle that loses electrons to the other particle.'
     ],
@@ -314,7 +313,7 @@ export const STAGES = [
       ]
     }, { w: 150, h: 84 }),
     hints: [
-      'Turn the dials for hydrogen ions, water and electrons on the left and the right of the arrow.',
+      'Look at the four count rows (Mn, O, H, charge) on the permanganate card.',
       'Compare the left count with the right count in each row of the card, one row at a time.',
       'Balance oxygen with H₂O first, then hydrogen with H⁺, then charge with electrons.'
     ],
@@ -389,7 +388,7 @@ export const STAGES = [
       ]
     }, { w: 150, h: 38 }),
     hints: [
-      'Read the four equations above the Model and look for any pure element (oxidation number 0) becoming a compound or ion.',
+      'Look at the four equations above the Model for any pure element (0) becoming an ion or compound.',
       'Check each element\'s Before and After oxidation numbers in each reaction.',
       'A reaction is redox only if at least one element\'s oxidation number changes.'
     ],

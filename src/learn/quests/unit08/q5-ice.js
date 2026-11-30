@@ -107,17 +107,17 @@ export const STAGES = [
         zones: { slots: b.slots }
       }, TALL),
       hints: [
-        'Press "Settle" on the vessel, then place a change card in each column.',
+        'Look at how each bar moves from its dashed start once the vessel settles.',
         'Compare how much the HI bar rose with how much the H₂ and I₂ bars fell.',
         'Match each column\'s sign (− for falling, + for rising) and size to its equation coefficient.'
       ],
       check(state) {
         const t = state.table;
+        const bars = barsRead(t, 'bars');
+        if (!bars.settled) return { ok: false, notYet: true, msg: 'Press "Settle" on the vessel first so you can see how the bars change.' };
         const r = boardRead(t, 'board');
         if (!r.full) return { ok: false, notYet: true, msg: 'Place a change card in every column.' };
         if (r.right) return { ok: true };
-        const bars = barsRead(t, 'bars');
-        if (!bars.settled) return { ok: false, msg: 'Press "Settle" on the vessel first so you can see how the bars change.' };
         const w = r.wrong[0];
         const name = w.s.name;
         const d = bars.amounts[name] - bars.init[name];
@@ -158,7 +158,7 @@ export const STAGES = [
         zones: { slots: b.slots }
       }, TALL),
       hints: [
-        'Press "Settle" on the vessel and read the Equilibrium row of the ICE table.',
+        'Look at the Equilibrium row of the ICE table and the K equation on the plate.',
         'Set up K = (2x)² ÷ (1.0 − x)² = 54, then take the square root of both sides.',
         'Follow the briefing example to solve for x, then multiply x by 2 for HI.'
       ],
@@ -196,9 +196,9 @@ export const STAGES = [
       zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 124, y: 24 }, size: { w: 46, h: 16 } }] }
     }, { h: 78 }),
     hints: [
-      'Drag one prediction card into the slot.',
-      'Compare K = 0.0059 with 1.',
-      'A K far below 1 means very little reactant turns into product.'
+      'Look at the equation N₂O₄ ⇌ 2 NO₂ and its K value of 0.0059.',
+      'Compare K = 0.0059 with 1 to picture how much product might form.',
+      'Choose the prediction that best matches what you expect once the vessel settles.'
     ],
     check(state) {
       if (!pieceIn(state.table, 'guess')) return { ok: false, notYet: true, msg: 'Place a prediction card in the slot.' };
@@ -238,7 +238,7 @@ export const STAGES = [
         zones: { slots: b.slots }
       }, TALL),
       hints: [
-        'Press "Settle" on the vessel and read the Equilibrium row of the ICE table.',
+        'Look at the Equilibrium row of the ICE table and how close the N₂O₄ bar stays to its start.',
         'Notice how close the settled N₂O₄ bar stays to its dashed starting line.',
         'Approximate 1.0 − x as 1.0, solve (2x)² ÷ 1.0 = 0.0059 for x, then double x for NO₂.'
       ],
@@ -278,13 +278,14 @@ export const STAGES = [
       ]
     }, { h: 70 }),
     hints: [
-      'Press "Settle" on each vessel, then tap the vessel you choose.',
+      'Look at the 5% dashed mark on each vessel\'s Reactant bar after settling.',
       'Compare where each Reactant bar ends against its 5% dashed mark.',
       'The small-x approximation is fair only when less than 5% of the Reactant reacts.'
     ],
     check(state) {
       const v = dialValue(state.table, 'pick');
       if (v === 4) return { ok: false, notYet: true, msg: 'Tap a vessel.' };
+      if (!barsRead(state.table, `bars${v}`).settled) return { ok: false, notYet: true, msg: `Press "Settle" on Vessel ${v} first to see how far its Reactant bar drops.` };
       if (v === FAIR) return { ok: true };
       return { ok: false, msg: `In Vessel ${v}, more than 5% of the Reactant reacted, so the small-x approximation is not fair.` };
     },
@@ -311,7 +312,7 @@ export const STAGES = [
         zones: { slots: b.slots }
       }, TALL),
       hints: [
-        'Press "Settle" on the vessel and read the settled HI concentration.',
+        'Look at the settled HI concentration on the vessel and the HI column on the ICE table.',
         'Set the settled [HI] equal to 2x on the ICE table to find x.',
         'Use x to find equilibrium [H₂] and [I₂], then plug all three into K = [HI]² ÷ ([H₂][I₂]).'
       ],

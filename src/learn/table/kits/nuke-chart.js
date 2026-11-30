@@ -44,7 +44,14 @@ const legendKeys = f => {
   ['Alpha', 'Beta', 'Positron'].forEach((t, i) => out.push({ x0, x1: f.size.w - 2, y0: 9.5 + i * 10, y1: 9.5 + i * 10 + 8.5, value: i + 1, text: t }));
   return out;
 };
-const walkKeys = f => keyRow(['Alpha', 'Beta'], f.size.w - 27, f.size.h - 11.6, { h: 5 }).map((z, i) => ({ ...z, dial: i ? 'nb' : 'na', text: i ? 'Beta' : 'Alpha' }));
+const walkKeys = f => {
+  const labels = ['Alpha', '+2 Alpha', 'Beta', '+2 Beta'];
+  const dials = ['na', 'na', 'nb', 'nb'];
+  const steps = [1, 2, 1, 2];
+  const zs = keyRow(labels, 0, f.size.h - 11.6, { h: 5, per: 1.5, pad: 1.8, gap: 1.0 });
+  const width = zs[zs.length - 1].x1;
+  return zs.map((z, i) => ({ ...z, x0: z.x0 + f.size.w - width - 2, x1: z.x1 + f.size.w - width - 2, dial: dials[i], step: steps[i], text: labels[i] }));
+};
 
 function zones(f) {
   const G = gridOf(f);
@@ -57,7 +64,7 @@ function zones(f) {
   }
   if (f.props.mode === 'columns') for (let Z = G.z0; Z <= G.z1; Z++) out.push({ x0: G.X(Z), x1: G.X(Z) + G.cell, y0: G.y0, y1: G.y0 + G.rows * G.cell, dial: 'pick', value: Z - G.z0 + 1 });
   if (f.props.legend) for (const z of legendKeys(f)) out.push({ x0: z.x0, x1: z.x1, y0: z.y0, y1: z.y1, dial: 'move', value: z.value });
-  if (f.props.mode === 'walk') for (const z of walkKeys(f)) out.push({ x0: z.x0, x1: z.x1, y0: z.y0, y1: z.y1, dial: z.dial, step: 1 });
+  if (f.props.mode === 'walk') for (const z of walkKeys(f)) out.push({ x0: z.x0, x1: z.x1, y0: z.y0, y1: z.y1, dial: z.dial, step: z.step });
   return out;
 }
 
@@ -199,5 +206,13 @@ registerFixture('nchart', {
   paint: paintChart,
   tapZones: zones,
   // A walk keeps the order of its steps: each step a key takes is written on the chart's path.
-  dialed: (state, f, dial) => (f.props.mode === 'walk' && (dial === 'na' || dial === 'nb') ? { props: { path: `${f.props.path || ''}${dial === 'na' ? 'a' : 'b'}` } } : null)
+  dialed: (state, f, dial) => {
+    if (f.props.mode !== 'walk' || (dial !== 'na' && dial !== 'nb')) return null;
+    const ch = dial === 'na' ? 'a' : 'b';
+    const curPath = f.props.path || '';
+    const have = [...curPath].filter(c => c === ch).length;
+    const want = Math.round(f.dials[dial].value);
+    const add = Math.max(1, want - have);
+    return { props: { path: `${curPath}${ch.repeat(add)}` } };
+  }
 });

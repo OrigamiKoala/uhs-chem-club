@@ -61,7 +61,7 @@
         {
           "id": "q2-what-comes-off#b1",
           "quest": "q2-what-comes-off",
-          "question": "A source counts 2,000 per minute with no shield, 1,950 behind paper, and 30 behind 5 mm of aluminium (background is 25). What does it give off?",
+          "question": "A source counts 2,000 per minute with no shield, 1,950 behind paper, and 30 behind 5 mm of aluminum (background is 25). What does it give off?",
           "options": [
             {
               "id": "a",
@@ -81,7 +81,7 @@
             }
           ],
           "answer": "a",
-          "explanation": "Paper barely changed the count, so there is no alpha. Aluminium dropped it to background, meaning the radiation was beta with no gamma left over."
+          "explanation": "Paper barely changed the count, so there is no alpha. Aluminum dropped it to background, meaning the radiation was beta with no gamma left over."
         },
         {
           "id": "q2-what-comes-off#b2",

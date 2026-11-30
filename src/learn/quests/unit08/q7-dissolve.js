@@ -100,7 +100,7 @@ export const STAGES = [
       fixtures: [beakerFixture('jar', { x: 75, y: 27 }, { salt: S1_SALT, scoops: true, title: 'CaF₂ in water' })]
     }),
     hints: [
-      'Press "Add solid" on the beaker one scoop at a time.',
+      'Look at the two ion meters and the beaker floor after each scoop.',
       'Watch the two ion meters and the solid collecting on the bottom after each scoop.',
       'Stop once a new scoop leaves both ion meters unchanged.'
     ],
@@ -132,16 +132,16 @@ export const STAGES = [
       ]
     }),
     hints: [
-      'Adjust the three exponent dials on the expression.',
+      'Look at the dissolving equation on the beaker and which substances have ion meters.',
       'Check the equation on the beaker and notice which substances have concentration meters.',
-      'Raise each ion to its equation coefficient, and leave the solid out (power 0).'
+      'Raise each ion to its equation coefficient, and leave the solid out.'
     ],
     check(state) {
       const e = formExpression(state.table, 'form');
       const [cat, an, solid] = e.parts;
-      if (solid.set > 0) return { ok: false, msg: `Pure solids like ${solid.text} are left out of Ksp (set its power to 0).` };
+      if (solid.set > 0) return { ok: false, msg: `Pure solids like ${solid.text} are left out of Ksp—check which substances have meters.` };
       for (const p of [cat, an]) {
-        if (p.set !== p.power) return { ok: false, msg: `The equation has ${p.power > 1 ? `${p.power} ` : '1 '}${p.text}, so its exponent should be ${p.power}, not ${p.set}.` };
+        if (p.set !== p.power) return { ok: false, msg: `Check the coefficient in front of ${p.text} in the dissolving equation; the exponent currently reads ${p.set}.` };
       }
       return { ok: true };
     },
@@ -170,7 +170,7 @@ export const STAGES = [
       ]
     }),
     hints: [
-      'Read the Ksp values on the plate and use the calculator to find s.',
+      'Look at the BaSO₄ beaker alongside the Ksp values on the plate.',
       'Check how the BaSO₄ beaker\'s ion concentration relates to its Ksp on the plate.',
       'For a 1:1 salt like AgCl, Ksp = s², so take the square root of Ksp.'
     ],
@@ -183,7 +183,7 @@ export const STAGES = [
       return { ok: false, msg: `${raw} mol/L is too ${v > want ? 'high' : 'low'} for Ksp = ${sci(ksp(S3_ASK))}; remember Ksp = s².` };
     },
     reward: {
-      log: 'About 1.3e−5 mol/L of AgCl dissolves.',
+      log: 'About 1.3 × 10⁻⁵ mol/L of AgCl dissolves.',
       title: 'Molar Solubility',
       body: 'Each AgCl splits into one Ag⁺ and one Cl⁻, so Ksp = s² and s = 1.3 × 10⁻⁵ mol/L.'
     }
@@ -195,7 +195,7 @@ export const STAGES = [
     title: 'Which Dissolves More',
     // A PREDICT STAGE: no beaker on the table. The guess is made here and comes back with the test.
     predict: true,
-    prompt: 'Which salt dissolves more per litre of water: AgCl or Ag₂CrO₄?',
+    prompt: 'Which salt dissolves more per liter of water: AgCl or Ag₂CrO₄?',
     widget,
     table: pansTable({
       pieces: [
@@ -210,8 +210,8 @@ export const STAGES = [
       zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 122, y: 42 }, size: { w: 42, h: 14 } }] }
     }),
     hints: [
-      'Drag one prediction card into the slot.',
-      'Look at both Ksp values on the plate and notice their formulas.',
+      'Look at both Ksp values on the plate and notice their chemical formulas.',
+      'Compare the number of ions each formula splits into.',
       'Decide whether a larger Ksp always means more salt dissolves.'
     ],
     check(state) {
@@ -250,7 +250,7 @@ export const STAGES = [
         ]
       }, { h: 70 }),
       hints: [
-        'Tap the beaker that holds more dissolved salt.',
+        'Look at the "Dissolved salt" line on both beakers.',
         'Compare the "Dissolved salt" reading (in mol/L) on both beakers.',
         'Read the "Dissolved salt" line itself, not an individual ion concentration.'
       ],
@@ -295,7 +295,7 @@ export const STAGES = [
       zones: { slots: [{ id: 'ans', label: 'What happens', at: { x: 112, y: 66 }, size: { w: 46, h: 14 } }] }
     }, { h: 78 }),
     hints: [
-      'Turn the "Sulfate added" dial on the beaker, then place a card in the slot.',
+      'Look at the Ba²⁺ meter, "Dissolved salt", and the solid on the bottom as sulfate is added.',
       'Watch the Ba²⁺ meter, "Dissolved salt", and the solid on the bottom as you add sulfate.',
       'See whether adding sulfate dissolves more BaSO₄ or forces some out as solid.'
     ],
@@ -334,7 +334,7 @@ export const STAGES = [
         ]
       }, { h: 80 }),
       hints: [
-        'Calculate Q for each mixture and compare it with Ksp on the plate, then tap a beaker.',
+        'Look at the [Pb²⁺] and [I⁻] readings on each beaker alongside Ksp on the plate.',
         'Use Q = [Pb²⁺] × [I⁻]² with the two ion concentrations on each beaker.',
         'A precipitate forms only when Q is greater than Ksp.'
       ],

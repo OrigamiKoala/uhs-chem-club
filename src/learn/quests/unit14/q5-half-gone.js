@@ -57,9 +57,9 @@ export const STAGES = [
     briefing: { speaker: SPEAKER, body: 'Each radioactive nucleus has the same chance of decaying on any day, regardless of its age. The grid shows 256 iodine-131 nuclei on one clock.' },
     prompt: 'On which day have half of the iodine-131 nuclei decayed?',
     widget,
-    table: nukeTable({ pieces: [], fixtures: [iodine()] }),
+    table: nukeTable({ pieces: [], fixtures: [iodine({ bigStep: 4 })] }),
     hints: [
-      'Tap "Wait 1 day" to advance the clock and "Back" to step backward.',
+      'Look at the remaining count under the iodine-131 grid as the clock advances.',
       'Watch the remaining count under the grid compared with the starting 256.',
       'Stop the clock on the day 128 nuclei remain, then press Submit.'
     ],
@@ -85,9 +85,9 @@ export const STAGES = [
       zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 112, y: 30 }, size: { w: 46, h: 16 } }] }
     }),
     hints: [
-      'There is no wrong prediction, so drag the card you expect into the slot.',
-      'During the second 8 days, ask how many nuclei are left to decay.',
-      'Each half-life cuts the remaining amount in half, starting from whatever is still there.'
+      'There is no wrong prediction, so choose how much iodine-131 you expect after 16 days.',
+      'Remember that half of the 256 nuclei decayed during the first 8 days.',
+      'Decide whether the next 8 days remove the same number of nuclei or the same fraction.'
     ],
     check(state) {
       if (!inSlot(state, 'guess')) return { ok: false, notYet: true, msg: 'Drag a prediction card into the slot.' };
@@ -110,7 +110,7 @@ export const STAGES = [
       widget,
       table: nukeTable({ pieces: [], fixtures: [iodine({ bigStep: 8, w: 108, at: { x: 56, y: 31 } }), nchoiceFixture('ans', 'After 16 days', { x: 131, y: 32 }, { options: ['None (0 of 256)', 'A quarter (64 of 256)', 'A half (128 of 256)'], w: 34 })] }),
       hints: [
-        'Advance the clock to day 16 using "Wait 8 days" or "Wait 1 day".',
+        'Look at the remaining nuclei in the grid and on the graph at day 16.',
         'Compare how many nuclei remain at day 16 with day 8.',
         'The second 8 days cut the remaining 128 nuclei in half, not the original 256.'
       ],
@@ -118,8 +118,8 @@ export const STAGES = [
         const pick = chosenIndex(state.table, 'ans');
         if (!pick) return { ok: false, notYet: true, msg: 'Tap one of the three choices.' };
         const r = decayRead(state.table, 'grid');
+        if (r.t < 16) return { ok: false, notYet: true, msg: 'Run the clock to day 16 first to see how many nuclei remain.' };
         if (pick === 2) return { ok: true };
-        if (r.t < 16) return { ok: false, msg: 'Run the clock to day 16 first to see how many nuclei remain.' };
         return { ok: false, msg: pick === 1 ? 'At day 16, 64 of 256 nuclei remain (one quarter of the start).' : 'Day 8 left 128 nuclei, and day 16 leaves 64 (one quarter of 256).' };
       },
       get reward() {
@@ -147,16 +147,16 @@ export const STAGES = [
       ]
     }),
     hints: [
-      'Advance the clock to day 8 and compare both grids and the fraction-left graph.',
+      'Look at both grids and the fraction-left graph as the clock reaches day 8.',
       'Check which day each grid drops to half its starting nuclei.',
       'Every nucleus decays independently with the same odds, so ask whether sample size changes the half-life.'
     ],
     check(state) {
       const pick = chosenIndex(state.table, 'ans');
       if (!pick) return { ok: false, notYet: true, msg: 'Tap one of the three choices.' };
-      if (pick === 3) return { ok: true };
       const r = decayRead(state.table, 'grid');
-      if (r.t < 8) return { ok: false, msg: 'Run the clock to day 8 first to compare how fast both grids halve.' };
+      if (r.t < 8) return { ok: false, notYet: true, msg: 'Run the clock to day 8 first to compare how fast both grids halve.' };
+      if (pick === 3) return { ok: true };
       return { ok: false, msg: 'On day 8, the large grid dropped to 128 of 256 and the small grid dropped to 32 of 64: both halved together.' };
     },
     reward: { log: 'Both samples halve in 8 days.', title: 'The Same Half-Life', body: 'Both take 8 days. Half-life depends only on the isotope, not on how much sample you start with.' }
@@ -176,7 +176,7 @@ export const STAGES = [
     entry: { id: 'k', label: 'k, per day', unit: '' },
     table: nukeTable({ pieces: [], fixtures: [iodine({ bigStep: 8, plot: 'count', w: 112 }), plaqueFixture('ref', 'Rate constant', { x: 134, y: 20 }, ['t½ = 0.693 / k'], { w: 28 })] }),
     hints: [
-      'Find iodine-131\'s half-life from the grid (8 days).',
+      'Look at iodine-131\'s half-life on the grid and the formula on the plate.',
       'Use the formula on the plate to solve for k.',
       'Rearrange t½ = 0.693 / k the same way as the cobalt-60 example.'
     ],
@@ -213,7 +213,7 @@ export const STAGES = [
       ]
     }),
     hints: [
-      'Advance the clock to see when the count rate drops to 1.9 per minute per gram.',
+      'Look at the carbon-14 count rate on the clock as it drops toward 1.9 per minute per gram.',
       'Count how many times 15.3 must be halved to reach 1.9.',
       'Multiply the number of half-lives by 5,730 years.'
     ],
@@ -243,16 +243,16 @@ export const STAGES = [
       ]
     }),
     hints: [
-      'Advance the clock hour by hour and watch the vial\'s count rate.',
+      'Look at how fast the sealed vial\'s count rate drops on the graph.',
       'Find how many hours it takes the count rate to drop from 1,600 to 800.',
       'Match the half-life you measured to the reference list.'
     ],
     check(state) {
       const pick = chosenIndex(state.table, 'ans');
       if (!pick) return { ok: false, notYet: true, msg: 'Tap one of the three choices.' };
-      if (pick === 2) return { ok: true };
       const r = decayRead(state.table, 'grid');
-      if (r.t < 2) return { ok: false, msg: 'Advance the clock first to see how fast the count rate drops.' };
+      if (r.t < 2) return { ok: false, notYet: true, msg: 'Advance the clock first to see how fast the count rate drops.' };
+      if (pick === 2) return { ok: true };
       return { ok: false, msg: pick === 3 ? 'In 2 hours, the count rate only dropped from 1,600 to about 1,270, not half.' : 'In 6 hours, the count rate already halved to 800, far faster than 8 days.' };
     },
     reward: { log: 'The vial halves every 6 hours: technetium-99m.', title: 'Its Own Signature', body: 'Technetium-99m: the count rate halved every 6 hours. Every isotope has its own half-life, which helps identify it.' }

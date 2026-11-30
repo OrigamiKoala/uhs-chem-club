@@ -133,9 +133,9 @@ export const STAGES = [
       zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 116, y: 38 }, size: { w: 36, h: 14 } }] }
     }),
     hints: [
-      'Look at the equation: how many H₂ molecules react for each H₂O molecule made?',
-      'Think about what the coefficients count, and compare the mass of a water molecule to a hydrogen molecule.',
-      'Commit to the mass of water you expect, then run the vessel to see what the balance reads.'
+      'Look at the equation 2 H₂ + O₂ → 2 H₂O and the five mass cards.',
+      'Think about how much water 4.0 g of hydrogen might produce when oxygen is plentiful.',
+      'Place the mass you expect in the prediction slot, then measure it next.'
     ],
     check(state) {
       const card = Object.values(state.table.pieces).find(p => p.zone === 'slot:guess');
@@ -183,17 +183,19 @@ export const STAGES = [
         const t = state.table;
         const v = typedValue(t, 'g');
         if (!(v > 0)) return { ok: false, notYet: true, msg: 'Type the mass of water in grams.' };
-        if (within(v, waterFrom(H2_ASKED), 0.6)) return { ok: true };
         const runs = runsOf(t, 'pot');
-        if (!runs.length) return { ok: false, msg: 'Run the vessel first to measure a trial.' };
+        if (!runs.length) return { ok: false, notYet: true, msg: 'Run the vessel first to measure a trial.' };
+        if (within(v, waterFrom(H2_ASKED), 0.6)) return { ok: true };
         const rows = runs.map(x => `${fixed(x.fed * molarMass('H2'), 1)} g of hydrogen made ${fixed(x.out * molarMass('H2O'), 1)} g`).join(', ');
         return { ok: false, msg: `${fixed(v, 1)} g does not match the pattern from your trials: ${rows}.` };
       },
       get reward() {
+        const g = recall(QUEST_KEY);
+        const verdict = g && GUESS[g] ? (g === 'g36' ? 'Your 4.0 g prediction matched. ' : `You predicted ${GUESS[g]} for 4.0 g. `) : '';
         return {
           log: '4.0 g of hydrogen made 36 g of water; 5.0 g makes 45 g.',
           title: 'Grams Follow the Amount Fed',
-          body: 'Every gram of hydrogen made 9 g of water, so 4.0 g makes 36 g and 5.0 g makes 45 g. The amounts stay in a fixed ratio set by the equation.'
+          body: `${verdict}Every gram of hydrogen made 9 g of water, so 4.0 g makes 36 g and 5.0 g makes 45 g.`
         };
       }
     };
@@ -227,9 +229,9 @@ export const STAGES = [
         const t = state.table;
         const v = typedValue(t, 'mol');
         if (!(v > 0)) return { ok: false, notYet: true, msg: 'Type the moles of ammonia.' };
-        if (within(v, NH3_ASKED, 0.05)) return { ok: true };
         const runs = runsOf(t, 'pot');
-        if (!runs.length) return { ok: false, msg: 'Run the vessel first to observe a trial.' };
+        if (!runs.length) return { ok: false, notYet: true, msg: 'Run the vessel first to observe a trial.' };
+        if (within(v, NH3_ASKED, 0.05)) return { ok: true };
         const rows = runs.map(x => `${fixed(x.fed, 0)} mol of hydrogen made ${fixed(x.out, 0)} mol of ammonia`).join(', ');
         return { ok: false, msg: `${fixed(v, 1)} mol does not match the pattern from your trials: ${rows}.` };
       },
@@ -275,9 +277,10 @@ export const STAGES = [
         const t = state.table;
         const v = typedValue(t, 'g');
         if (!(v > 0)) return { ok: false, notYet: true, msg: 'Type the mass of salt in grams.' };
+        if (!runsOf(t, 'pot').length) return { ok: false, notYet: true, msg: 'Run the vessel and weigh the catch jar first.' };
         if (within(v, NACL_ASKED, 0.6)) return { ok: true };
         const w = weighed(t, 'bal');
-        const trial = w != null && w > 0 ? ` Compare the ${fixed(w, 1)} g weighed from ${CL2_TRIAL.toFixed(1)} g Cl₂ with ${CL2_ASKED.toFixed(1)} g Cl₂.` : ' Run the vessel and weigh the catch jar first.';
+        const trial = w != null && w > 0 ? ` Compare the ${fixed(w, 1)} g weighed from ${CL2_TRIAL.toFixed(1)} g Cl₂ with ${CL2_ASKED.toFixed(1)} g Cl₂.` : ' Weigh the catch jar on the balance.';
         return { ok: false, msg: `${fixed(v, 1)} g does not match.${trial}` };
       },
       reward: {
@@ -371,6 +374,7 @@ export const STAGES = [
         const t = state.table;
         const v = typedValue(t, 'g');
         if (Number.isNaN(v)) return { ok: false, notYet: true, msg: 'Type the mass of hydrogen in grams.' };
+        if (!runsOf(t, 'pot').length) return { ok: false, notYet: true, msg: 'Run the reaction vessel first.' };
         if (within(v, H2_LEFT, 0.06)) return { ok: true };
         return { ok: false, msg: `${fixed(v, 1)} g does not match what is left over from 12.0 g H₂ and 64.0 g O₂.` };
       },
@@ -390,7 +394,7 @@ export const STAGES = [
     return {
       id: 's7-gas',
       title: 'Gas From Limestone',
-      prompt: `How many litres of carbon dioxide does ${LIME_ASKED.toFixed(1)} g of limestone give at room temperature (25 °C) and normal air pressure (1.00 atm)?`,
+      prompt: `How many liters of carbon dioxide does ${LIME_ASKED.toFixed(1)} g of limestone give at room temperature (25 °C) and normal air pressure (1.00 atm)?`,
       entry: { id: 'L', label: 'Gas volume', unit: 'L' },
       widget,
       table: potTable({
@@ -409,10 +413,10 @@ export const STAGES = [
       check(state) {
         const t = state.table;
         const v = typedValue(t, 'L');
-        if (!(v > 0)) return { ok: false, notYet: true, msg: 'Type the volume in litres.' };
-        if (within(v, CO2_ASKED, 0.2)) return { ok: true };
+        if (!(v > 0)) return { ok: false, notYet: true, msg: 'Type the volume in liters.' };
         const runs = runsOf(t, 'pot');
-        if (!runs.length) return { ok: false, msg: 'Heat the limestone in the vessel first.' };
+        if (!runs.length) return { ok: false, notYet: true, msg: 'Heat the limestone in the vessel first.' };
+        if (within(v, CO2_ASKED, 0.2)) return { ok: true };
         return { ok: false, msg: `The gas volume for ${LIME_ASKED.toFixed(1)} g of limestone is not ${fixed(v, 1)} L; compare with the ${LIME_TRIAL.toFixed(1)} g trial.` };
       },
       reward: {
@@ -457,9 +461,10 @@ export const STAGES = [
         const t = state.table;
         const v = typedValue(t, 'pct');
         if (!(v > 0)) return { ok: false, notYet: true, msg: 'Type the percent.' };
+        if (!runsOf(t, 'pot').length) return { ok: false, notYet: true, msg: 'Run the furnace and weigh the catch jar first.' };
         if (within(v, YIELD_PCT, 1)) return { ok: true };
         const w = weighed(t, 'bal');
-        const trial = w != null && w > 0 ? ` ${fixed(w, 1)} g is the mass of iron the furnace made — compare it to the maximum iron allowed from ${ORE_G.toFixed(1)} g of ore.` : ' Run the furnace and weigh the catch jar.';
+        const trial = w != null && w > 0 ? ` ${fixed(w, 1)} g is the mass of iron the furnace made — compare it to the maximum iron allowed from ${ORE_G.toFixed(1)} g of ore.` : ' Weigh the catch jar on the balance.';
         return { ok: false, msg: `${fixed(v, 1)}% is not the percent yield.${trial}` };
       },
       reward: {

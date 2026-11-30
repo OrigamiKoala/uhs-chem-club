@@ -98,7 +98,7 @@ export function probeFixture(id, at, { w = 50, h = 30 } = {}) {
 function runProbe(state, fid) {
   const r = probeRead(state, fid);
   if (!r.ionId) return { noop: 'Put an ion into the socket first.' };
-  return { x: r.data?.polarizability || 0, y: r.data?.deformation || 0, label: r.sig };
+  return { x: r.data?.radius || 0, y: r.data?.deformation || 0, label: r.sig };
 }
 
 function paintProbe(ctx, f, state, b) {

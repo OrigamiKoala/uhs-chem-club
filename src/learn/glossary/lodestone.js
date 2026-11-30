@@ -21,7 +21,7 @@ export const TERMS = [
   { id: 'tetrahedron', term: 'tetrahedron', gloss: 'four positions arranged evenly around a center, 109.5° apart', quest: 'q4-shapes', stage: 2, re: /\btetrahed(ron|ral)\b/i },
   { id: 'isomer', term: 'isomer', gloss: 'one of two or more molecules with the same atoms arranged differently', quest: 'q4-shapes', stage: 3, re: /\bisomers?\b/i },
   { id: 'cis-trans', term: 'cis and trans', gloss: 'matching ligands placed side by side (cis) or across from each other (trans)', quest: 'q4-shapes', stage: 4, re: /\b(cis|trans)\b/i },
-  { id: 'complementary', term: 'complementary colour', gloss: 'the colour opposite another on the colour wheel: the colour absorbed from white light when a solution shows the other', quest: 'q5-colour', stage: 1, re: /\bcomplementary\b/i },
+  { id: 'complementary', term: 'complementary color', gloss: 'the color opposite another on the color wheel: the color absorbed from white light when a solution shows the other', quest: 'q5-colour', stage: 1, re: /\bcomplementary\b/i },
   { id: 'crystal-field', term: 'crystal field splitting', gloss: 'the energy gap that opens between d orbitals pointing at ligands and those pointing between them', quest: 'q5-colour', stage: 2, re: /\bcrystal field splitting\b/i },
   { id: 'paramagnetic', term: 'paramagnetic', gloss: 'pulled toward a magnet because of unpaired electrons', quest: 'q6-spin', stage: 1, re: /\bparamagnetic\b/i },
   { id: 'pairing-cost', term: 'pairing cost', gloss: 'the extra energy needed to put two repelling electrons into the same orbital', quest: 'q6-spin', stage: 3, re: /\bpairing cost\b/i },

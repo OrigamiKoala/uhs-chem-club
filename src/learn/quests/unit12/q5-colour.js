@@ -52,8 +52,8 @@ export const STAGES = [
     return {
       id: 's1-blue',
       title: 'What Blue Absorbs',
-      briefing: { speaker: SPEAKER, body: 'White light contains every colour of the rainbow. Drop the blue copper(II) vial in Sample to see which colours pass through and which are absorbed.' },
-      prompt: 'Which colour of light does the blue copper(II) solution absorb?',
+      briefing: { speaker: SPEAKER, body: 'White light contains every color of the rainbow. Drop the blue copper(II) vial in Sample to see which colors pass through and which are absorbed.' },
+      prompt: 'Which color of light does the blue copper(II) solution absorb?',
       widget,
       table: lodeTable({
         pieces: [vial('v-cu', 'cu-aq', { x: 10, y: 50 })],
@@ -61,21 +61,21 @@ export const STAGES = [
         zones: { slots: [S.slot] }
       }),
       hints: [
-        'Drop the vial in Sample and look for the dark region on the light strip.',
-        'Compare the dark region on the strip with the six colours of white light.',
-        'The colour you see is what passes through, which sits directly opposite the absorbed colour on the colour wheel.'
+        'Look for the dark region on the light strip once the vial is in Sample.',
+        'Compare the dark region on the strip with the six colors of white light.',
+        'The color you see is what passes through, which sits directly opposite the absorbed color on the color wheel.'
       ],
       check(state) {
         const r = specRead(state.table, 'spec');
-        if (!r.chosen) return { ok: false, notYet: true, msg: 'Tap a colour on the strip.' };
+        if (!r.chosen) return { ok: false, notYet: true, msg: 'Tap a color on the strip.' };
         if (!r.complex) return { ok: false, msg: 'Drop the vial into the Sample slot first.' };
         if (r.chosen === 'orange' || r.chosen === 'red') return { ok: true };
         return { ok: false, msg: `The strip shows ${name(r.chosen)} light still passing through the sample.` };
       },
       reward: {
         log: 'Copper(II) absorbs orange and red.',
-        title: 'Complementary Colour',
-        body: 'The solution absorbs orange and red light, so the remaining light looks blue. Orange sits opposite blue on the wheel, making them complementary colours.'
+        title: 'Complementary Color',
+        body: 'The solution absorbs orange and red light, so the remaining light looks blue. Orange sits opposite blue on the wheel, making them complementary colors.'
       }
     };
   })(),
@@ -84,12 +84,12 @@ export const STAGES = [
   {
     id: 's2-split',
     title: 'Ligands Split the d Orbitals',
-    briefing: { speaker: SPEAKER, body: 'A metal ion\'s five d orbitals have equal energy until ligands approach along the axes. Drag "Ligands" toward Bonded to see how their energies split.' },
+    briefing: { speaker: SPEAKER, body: 'Color comes from an energy gap that opens when six ligands approach along the axes and split the five d orbitals. Drag "Ligands" toward Bonded to see which two orbitals rise.' },
     prompt: 'Which two d orbitals rise in energy as six ligands approach along the axes?',
     widget,
     table: lodeTable({ pieces: [], fixtures: [cfieldFixture('cf', { x: 75, y: 31 }, { w: 146, h: 56 })] }),
     hints: [
-      'Drag the "Ligands" dial toward Bonded and watch where each orbital\'s lobes point.',
+      'Watch which orbitals have lobes pointing straight at the incoming ligands along the axes.',
       'Compare where each orbital\'s lobes point relative to the blue ligand lone pairs.',
       'Orbitals whose lobes point straight at the incoming lone pairs feel the most repulsion and rise in energy.'
     ],
@@ -115,17 +115,17 @@ export const STAGES = [
       id: 's3-photon',
       title: 'Gap Meets Light',
       briefing: { speaker: SPEAKER, body: 'Light travels in energy packets called photons, with violet carrying the most energy and red the least. A complex absorbs a photon only when its energy matches the d-orbital gap.' },
-      prompt: 'Which colour of light has photons that match titanium\'s d-orbital gap?',
+      prompt: 'Which color of light has photons that match titanium\'s d-orbital gap?',
       widget,
       table: lodeTable({ pieces: [], fixtures: [D.fixture] }),
       hints: [
-        'Follow the dashed gap line across to the colour bars.',
-        'Compare the height of the dashed gap line with the height of each colour bar.',
+        'Follow the dashed gap line across to the color bars.',
+        'Compare the height of the dashed gap line with the height of each color bar.',
         'Only photons whose energy equals the gap height can lift the d electron.'
       ],
       check(state) {
         const r = dsplitRead(state.table, 'ds');
-        if (!r.band) return { ok: false, notYet: true, msg: 'Tap a colour bar.' };
+        if (!r.band) return { ok: false, notYet: true, msg: 'Tap a color bar.' };
         if (r.band === 'green') return { ok: true };
         const b = BANDS.find(x => x.id === r.band);
         return { ok: false, msg: `${b.name} photons do not match the gap height. Follow the dashed line across to the bar it hits.` };
@@ -150,12 +150,12 @@ export const STAGES = [
         note('g-same', 'Stays the same (copper sets the gap)', { x: 32, y: 20 }),
         note('g-change', 'Widens (ammonia splits the d orbitals more)', { x: 32, y: 44 })
       ],
-      fixtures: [lodeLeadFixture('lead', { x: 112, y: 44 }, { scene: 'metal-colours', w: 62, h: 30 })],
+      fixtures: [lodeLeadFixture('lead', { x: 112, y: 44 }, { scene: 'metal-colours', title: 'Two metals in water', w: 62, h: 30 })],
       zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 112, y: 14 }, size: { w: 54, h: 18 } }] }
     }),
     hints: [
       'Watch the clip showing two different metal ions in water.',
-      'A complex\'s colour depends on the energy gap a d electron jumps across.',
+      'A complex\'s color depends on the energy gap a d electron jumps across.',
       'Think about what causes the d orbitals to split in the first place.'
     ],
     check(state) {
@@ -178,29 +178,30 @@ export const STAGES = [
       id: 's5-band',
       title: 'The Band Moves',
       briefing: { speaker: SPEAKER, body: 'Drop the copper vial in Sample, then press "Add Ammonia" and watch how both the dark band and the energy gap shift.' },
-      get prompt() { const g = guess(); return `After adding ammonia, which colour is no longer absorbed and lights back up${g ? ` (you predicted ${g})` : ''}?`; },
+      get prompt() { const g = guess(); return `After adding ammonia, which color is no longer absorbed and lights back up${g ? ` (you predicted ${g})` : ''}?`; },
       widget,
       table: lodeTable({ pieces: [vial('v-cu', 'cu-aq', { x: 9, y: 54 })], fixtures: [S.fixture], zones: { slots: [S.slot] } }),
       hints: [
         'Compare the light strip before and after pressing "Add Ammonia".',
-        'Notice which colour stays dark and which colour lights back up as the gap widens.',
+        'Notice which color stays dark and which color lights back up as the gap widens.',
         'A wider gap absorbs higher-energy light nearer violet, letting lower-energy red light pass through.'
       ],
       check(state) {
         const r = specRead(state.table, 'spec');
-        if (!r.chosen) return { ok: false, notYet: true, msg: 'Tap a colour on the strip.' };
+        if (!r.chosen) return { ok: false, notYet: true, msg: 'Tap a color on the strip.' };
         if (!r.complex) return { ok: false, msg: 'Drop the vial into the Sample slot first.' };
         if (!r.added) return { ok: false, msg: 'Press "Add Ammonia" first.' };
         if (r.chosen === 'red') return { ok: true };
-        if (r.chosen === 'orange') return { ok: false, msg: 'Orange is still dark after adding ammonia. Look for the colour that lit back up.' };
+        if (r.chosen === 'orange') return { ok: false, msg: 'Orange is still dark after adding ammonia. Look for the color that lit back up.' };
         return { ok: false, msg: `${name(r.chosen)} light was already passing through before you added ammonia.` };
       },
       get reward() {
         const g = guess();
+        const right = recall(QUEST_KEY) === 'g-change';
         return {
           log: 'Ammonia widened the gap; red now passes through.',
-          title: 'Ligands Set the Colour',
-          body: `Red lights back up while orange stays dark${g ? ` (you predicted ${g})` : ''}. Ammonia widens the d-orbital gap compared with water, so the complex absorbs higher-energy orange light instead of red.`
+          title: 'Ligands Set the Color',
+          body: `Red lights back up while orange stays dark${g ? (right ? ', matching your prediction' : `, not ${g}`) : ''}. Ammonia widens the d-orbital gap compared with water, so the complex absorbs higher-energy orange light instead of red.`
         };
       }
     };
@@ -215,7 +216,7 @@ export const STAGES = [
       title: 'The Gap in Kilojoules',
       briefing: {
         speaker: SPEAKER,
-        body: 'One photon\'s energy is E = hc ÷ λ (with λ in metres), and a mole has Avogadro\'s number of photons. For titanium absorbing 500 nm light:',
+        body: 'One photon\'s energy is E = hc ÷ λ (with λ in meters), and a mole has Avogadro\'s number of photons (open the calculator to compute). For titanium absorbing 500 nm light:',
         worked: [
           `E = (6.63 × 10⁻³⁴ × 3.00 × 10⁸) ÷ (500 × 10⁻⁹) = ${(wJ * 1e19).toFixed(2)} × 10⁻¹⁹ J per photon`,
           `× 6.02 × 10²³ = ${Math.round(wKJ * 1000).toLocaleString('en-US')} J/mol, or ${Math.round(wKJ)} kJ/mol`
@@ -234,7 +235,7 @@ export const STAGES = [
       hints: [
         'Read the wavelength at the center of the dark band, then enter your calculated gap.',
         'Follow the same steps as the worked 500 nm titanium example above.',
-        'Compute E = hc ÷ λ with λ in metres, multiply by Avogadro\'s number, and divide by 1000 to convert J to kJ.'
+        'Compute E = hc ÷ λ with λ in meters, multiply by Avogadro\'s number, and divide by 1000 to convert J to kJ.'
       ],
       check(state) {
         const v = entryNumber(state.table, 'kj');
@@ -260,9 +261,9 @@ export const STAGES = [
     const COLOURLESS = new Set(['sc-aq', 'zn-aq']);
     return {
       id: 's7-colourless',
-      title: 'No Colour',
+      title: 'No Color',
       briefing: { speaker: SPEAKER, body: 'Drop each sealed vial in Sample and press "Shine Light" to see if a d electron can jump the gap, then sort the vials.' },
-      prompt: 'Sort these four metal ions into coloured and colourless solutions.',
+      prompt: 'Sort these four metal ions into colored and colorless solutions.',
       widget,
       table: lodeTable({
         pieces: ids.map((id, i) => vial(`v-${id}`, id, { x: 8 + i * 14, y: 55 }, { sealedTint: true, name: COMPLEXES[id].formula.replace(/\[(\w+)\(H₂O\)₆\]/, '$1') })),
@@ -270,13 +271,13 @@ export const STAGES = [
         zones: {
           slots: [D.slot],
           trays: [
-            { id: 'coloured', label: 'Coloured', at: { x: 81, y: 55 }, size: { w: 40, h: 18 }, cell: 10, cellH: 18 },
-            { id: 'clear', label: 'Colourless', at: { x: 125, y: 55 }, size: { w: 40, h: 18 }, cell: 10, cellH: 18 }
+            { id: 'coloured', label: 'Colored', at: { x: 81, y: 55 }, size: { w: 40, h: 18 }, cell: 10, cellH: 18 },
+            { id: 'clear', label: 'Colorless', at: { x: 125, y: 55 }, size: { w: 40, h: 18 }, cell: 10, cellH: 18 }
           ]
         }
       }),
       hints: [
-        'Test each vial in Sample with "Shine Light", then drag it into a tray.',
+        'Inspect each vial on the ladder to see whether a d electron can jump across the gap.',
         'Check whether the ion has both an electron in the lower level and an empty spot in the upper level.',
         'A solution absorbs visible light only if an electron can jump across the gap.'
       ],
@@ -290,9 +291,9 @@ export const STAGES = [
         return { ok: false, msg: `Test ${c.formula} in Sample with "Shine Light" to see whether an electron can jump the gap.` };
       },
       reward: {
-        log: 'Sc³⁺ and Zn²⁺ are colourless.',
+        log: 'Sc³⁺ and Zn²⁺ are colorless.',
         title: 'Nothing to Lift',
-        body: 'Sc³⁺ has no d electrons to lift and Zn²⁺ has no empty upper spots to lift into, so neither absorbs visible light. Ti³⁺ and Cu²⁺ are coloured.'
+        body: 'Sc³⁺ has no d electrons to lift and Zn²⁺ has no empty upper spots to lift into, so neither absorbs visible light. Ti³⁺ and Cu²⁺ are colored.'
       }
     };
   })(),
@@ -309,22 +310,22 @@ export const STAGES = [
         wheelFixture('wheel', { x: 84, y: 24 }, { size: 32 }),
         plaqueFixture('e', 'Photon energy', { x: 128, y: 22 }, ['violet: the most', 'blue, green, yellow', 'orange, red: the least'], { w: 38 })
       ],
-      zones: { slots: [{ id: 'answer', label: 'The wider gap', at: { x: 33, y: 50 }, size: { w: 26, h: 18 } }] }
+      zones: { slots: [{ id: 'answer', label: 'Answer: wider gap', at: { x: 33, y: 50 }, size: { w: 26, h: 18 } }] }
     }),
     hints: [
-      'Note each drum\'s colour, then check the colour wheel and photon energy plate.',
-      'Use the opposite side of the wheel to find which colour each drum absorbs.',
+      'Note each drum\'s color, then check the color wheel and photon energy plate.',
+      'Use the opposite side of the wheel to find which color each drum absorbs.',
       'The wider gap absorbs the higher-energy photons.'
     ],
     check(state) {
       const card = Object.values(state.table.pieces).find(p => p.zone === 'slot:answer');
       if (!card) return { ok: false, notYet: true, msg: 'Place a drum in the slot.' };
       if (card.id === 'v-y') return { ok: true };
-      return { ok: false, msg: 'Find the colour Drum 2 absorbs on the wheel and compare its photon energy with Drum 1.' };
+      return { ok: false, msg: 'Find the color Drum 2 absorbs on the wheel and compare its photon energy with Drum 1.' };
     },
     reward: {
       log: 'The yellow-orange drum has the wider gap.',
-      title: 'Colour Reads the Gap',
+      title: 'Color Reads the Gap',
       body: 'Drum 1 looks yellow-orange because it absorbs higher-energy blue light, while Drum 2 looks green because it absorbs lower-energy red light. Drum 1 has the wider gap.'
     }
   }
@@ -333,7 +334,7 @@ export const STAGES = [
 
 export const DEBRIEF = {
   speaker: SPEAKER,
-  sections: [{ heading: 'What You Found', body: 'Ligands split the five d orbitals into two energy levels. A complex absorbs photons matching that gap and shows the complementary colour, so changing the ligands changes both the gap and the colour.' }]
+  sections: [{ heading: 'What You Found', body: 'Ligands split the five d orbitals into two energy levels. A complex absorbs photons matching that gap and shows the complementary color, so changing the ligands changes both the gap and the color.' }]
 };
 
 const put = (piece, to) => ({ place: { piece, to } });

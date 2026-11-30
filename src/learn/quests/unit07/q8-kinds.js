@@ -134,10 +134,10 @@ const S8_CARDS = [
   { id: 'ch4', eq: 'CH4(g) + 2 O2(g) -> CO2(g) + 2 H2O(g)' }
 ];
 const GUESS = {
-  one_syn: 'Only synthesis (two join into one)',
-  one_comb: 'Only combustion (burns in oxygen)',
-  one_redox: 'Only redox (electrons transfer)',
-  many: 'Synthesis, combustion, and redox'
+  one_syn: 'Synthesis (two join into one)',
+  one_comb: 'Combustion (burns in oxygen)',
+  one_redox: 'Redox (electrons transfer)',
+  many: 'All three: synthesis, combustion, and redox'
 };
 
 /* ------------------------------------------------------------------
@@ -193,11 +193,16 @@ export const STAGES = [
         'Group reactions by whether substances join together, break apart, or do neither.'
       ],
       check(state) {
-        return sortCheck(state, S1_POTS, S1_TRAYS, p => SHAPE_TRAY[shapeOf(eqOf(p.eq))], (p, tray, i, t) => {
+        const res = sortCheck(state, S1_POTS, S1_TRAYS, p => SHAPE_TRAY[shapeOf(eqOf(p.eq))], (p, tray, i, t) => {
           const eq = eqOf(p.eq);
           if (!ranPot(t, 'win', i)) return `${p.name} has not been run in the particle view yet.`;
           return `${p.name} showed ${plural(count(eq, 'lhs'), 'substance')} before and ${count(eq, 'rhs')} after, so it does not belong in "${trayLabel(S1_TRAYS, tray)}".`;
         });
+        if (res.ok) {
+          const unrun = S1_POTS.findIndex((p, i) => !ranPot(state.table, 'win', i));
+          if (unrun >= 0) return { ok: false, notYet: true, msg: `Run ${S1_POTS[unrun].name} in the particle view before submitting.` };
+        }
+        return res;
       },
       reward: {
         log: 'Some reactions join, some split, some do neither.',
@@ -243,7 +248,11 @@ export const STAGES = [
         if (named.every(x => !x.name)) return { ok: false, notYet: true, msg: 'Drag a name onto each sample.' };
         const open = named.find(x => !x.name);
         const wrong = named.find(x => x.name && x.name.gas !== x.s.gas);
-        if (!wrong && !open) return { ok: true };
+        if (!wrong && !open) {
+          const untested = S2_SAMPLES.find(s => !t.recorder.rows.some(r => r.label.startsWith(`rig|${s.id}|`)));
+          if (untested) return { ok: false, notYet: true, msg: `Test ${untested.name} in the gas tester before submitting.` };
+          return { ok: true };
+        }
         if (wrong) {
           const done = GAS_TEST_ORDER.filter(k => t.recorder.rows.some(r => r.label === `rig|${wrong.s.id}|${k}`));
           if (!done.length) return { ok: false, msg: `${wrong.s.name} has not had a test yet.` };
@@ -293,10 +302,10 @@ export const STAGES = [
         const want = new Set(burnerGases());
         const extra = filed.find(f => !want.has(f.gas));
         const missing = BURN_FILES.find(f => want.has(f.gas) && trayOf(t, f.id) !== 'made');
-        if (!extra && !missing) return { ok: true };
         const jarOn = Object.values(t.pieces).find(p => p.kind === 'gjar');
         const tested = GAS_TEST_ORDER.filter(k => t.recorder.rows.some(r => r.label === `rig|${jarOn?.id}|${k}`));
-        if (!jarOn?.props.filled || !tested.length) return { ok: false, msg: 'Burn the fuel into the gas jar and run a test first.' };
+        if (!jarOn?.props.filled || !tested.length) return { ok: false, notYet: true, msg: 'Burn the fuel into the gas jar and run a test first.' };
+        if (!extra && !missing) return { ok: true };
         if (extra) return { ok: false, msg: `${extra.label} is in the tray, but none of the gas tests detected it.` };
         return { ok: false, msg: 'One of the gas tests was positive, but its product is missing from the tray.' };
       },
@@ -327,17 +336,22 @@ export const STAGES = [
       }),
       hints: [
         'Compare the formulas before and after each reaction to see where hydrogen (H) moves.',
-        'Check whether an H⁺ leaves one molecule (like HCl) and joins a different molecule (like OH⁻ → H₂O or NH₃ → NH₄⁺).',
-        'Having HCl present is not enough: in Mg + 2 HCl → MgCl₂ + H₂, H⁺ gains electrons to make H₂ gas instead of moving to another molecule.'
+        'Check whether an H⁺ leaves one molecule and joins a different molecule after the reaction.',
+        'Having HCl present is not enough: check whether H⁺ actually moves to another molecule rather than forming H₂ gas.'
       ],
       check(state) {
-        return sortCheck(state, S4_POTS, S4_TRAYS, p => (protonTransfer(eqOf(p.eq)) ? 'ring' : 'none'), (p, tray, i, t) => {
+        const res = sortCheck(state, S4_POTS, S4_TRAYS, p => (protonTransfer(eqOf(p.eq)) ? 'ring' : 'none'), (p, tray, i, t) => {
           if (!ranPot(t, 'win', i)) return `${p.name} has not been run in the particle view yet.`;
           const tr = protonTransfer(eqOf(p.eq));
           return tr
-            ? `${p.name} transfers H⁺ from ${pretty(tr.donor)} to ${pretty(tr.acceptor)}, so it belongs in "Acid-base".`
-            : `${p.name} does not transfer H⁺ to another molecule, so it belongs in "Not acid-base".`;
+            ? `${p.name} transfers H⁺ from ${pretty(tr.donor)} to ${pretty(tr.acceptor)}.`
+            : `${p.name} does not transfer H⁺ to another molecule.`;
         });
+        if (res.ok) {
+          const unrun = S4_POTS.findIndex((p, i) => !ranPot(state.table, 'win', i));
+          if (unrun >= 0) return { ok: false, notYet: true, msg: `Run ${S4_POTS[unrun].name} in the particle view before submitting.` };
+        }
+        return res;
       },
       reward: {
         log: 'A hydrogen ion passes from an acid to a base.',
@@ -380,8 +394,8 @@ export const STAGES = [
         const took = S5_PARTS.find(p => slotOf(t, p.id) === 'took');
         if (!gave && !took) return { ok: false, notYet: true, msg: 'Drag a particle into each slot.' };
         if (!gave || !took) return { ok: false, notYet: true, msg: 'Fill both slots.' };
+        if (!ranPot(t, 'win', 0)) return { ok: false, notYet: true, msg: 'Run the particle view first.' };
         if (gave.el === 'Zn' && took.el === 'Cu') return { ok: true };
-        if (!ranPot(t, 'win', 0)) return { ok: false, msg: 'Run the particle view first.' };
         if (gave.el === 'SO4' || took.el === 'SO4') return { ok: false, msg: `${S5_PARTS[2].label} has no electrons (orange dots) moving before or after the reaction.` };
         if (gave.el === 'Cu') return { ok: false, msg: `${gave.label} has no electrons (orange dots) to lose before the reaction.` };
         return { ok: false, msg: `${took.label} already has the orange electron dots before the reaction, so it loses them instead of gaining.` };
@@ -415,7 +429,7 @@ export const STAGES = [
         zones: { slots: [] }
       }),
       hints: [
-        'Use the "Worked" dial to see three examples worked out, then type your answer.',
+        'Look at the three worked examples and the oxidation number rules on the plate.',
         'See how the oxygen atoms and the overall charge determine the other atom\'s oxidation number in each example.',
         'Use the oxygen rule and the ion’s overall charge to find manganese’s oxidation number.'
       ],
@@ -494,20 +508,23 @@ export const STAGES = [
         if (cards.every(c => !filed[c.id].size)) return { ok: false, notYet: true, msg: 'Tap the cards that match the selected reaction kind.' };
         for (const c of cards) {
           const want = kindsOfCard(c);
-          const eq = equationOf(c.props.eq);
           for (const k of KINDS) {
             const has = filed[c.id].has(k);
-            if (want.has(k) && !has) return { ok: false, msg: `${c.label} matches ${KIND_LABEL[k]} ("${readingFor(k, eq)}"), so light it under ${KIND_LABEL[k]}.` };
-            if (!want.has(k) && has) return { ok: false, msg: `${c.label} does not match ${KIND_LABEL[k]} ("${readingFor(k, eq)}").` };
+            if (want.has(k) && !has) return { ok: false, msg: `${c.label} is missing at least one reaction kind. Check it under all five kinds on the dial.` };
+            if (!want.has(k) && has) return { ok: false, msg: `${c.label} is marked for ${KIND_LABEL[k]}, which does not match its equation.` };
           }
         }
         return { ok: true };
       },
       get reward() {
+        const g = recall(QUEST_KEY);
+        const verdict = g && GUESS[g]
+          ? (g === 'many' ? 'Your prediction matched. ' : `You predicted "${GUESS[g]}", and testing showed it fits more than one. `)
+          : '';
         return {
           log: 'Magnesium burning is a synthesis, a combustion and a redox reaction.',
           title: 'A Reaction Has Many Kinds',
-          body: 'Burning magnesium is a synthesis, a combustion, and a redox reaction at once. Each of the five furnace-log reactions can fit multiple kinds because each kind tracks a different feature.'
+          body: `${verdict}Burning magnesium is a synthesis, combustion, and redox reaction at once — each kind tracks a different feature.`
         };
       }
     };

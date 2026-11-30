@@ -80,7 +80,7 @@ function halfJoin(ctx, w, h, t) {
   if (t <= 0.76) {
     const p = win(t, 0.53, 0.72);
     const m = matchElectrons(3, 2);
-    text(ctx, 'Aluminium and copper(II) ions', w / 2, 36, { size: 24, color: C.dust });
+    text(ctx, 'Aluminum and copper(II) ions', w / 2, 36, { size: 24, color: C.dust });
     const als = Array.from({ length: m.a }, (_, i) => ({ x: 170, y: 190 + i * 150 }));
     const cus = Array.from({ length: m.b }, (_, i) => ({ x: 790, y: 130 + i * 120 }));
     als.forEach(a => body(ctx, 'Al', a.x, a.y, 48, '#bcc0c2'));

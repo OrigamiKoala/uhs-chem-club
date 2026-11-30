@@ -144,7 +144,7 @@ export const STAGES = [
       intent: 'The Clamp holds four strips of metal over four beakers and does not know which gives.'
     },
     hints: [
-      'Dip the strips in the beakers, then drag the four strips onto the rail.',
+      'Look at the coating marks kept on each beaker after dipping the four strips.',
       'Each beaker remembers every strip dipped in it, so compare which strips got coated in which solutions.',
       'A strip gets coated when it gives electrons to the solution, so rank the metals by how many solutions coated them.'
     ],
@@ -195,7 +195,7 @@ export const STAGES = [
       intent: 'The Clamp clips a magnesium strip and a silver strip into a pair of beakers.'
     },
     hints: [
-      'Press "Run", read the ammeter, then tap the strip you choose.',
+      'Look at the ammeter needle and its LEFT/RIGHT label after pressing Run.',
       'Look at which way the ammeter points, and what its label says that direction means.',
       'The ammeter tells which beaker the electrons move toward, so they left through the other strip.'
     ],
@@ -241,7 +241,7 @@ export const STAGES = [
       intent: 'The Clamp clamps an iron bar and a silver bar together and calls the pair a cell.'
     },
     hints: [
-      'Read both electrodes on the board, then type the voltage of the cell in the field.',
+      'Look at the two readings logged on the board for iron and silver.',
       'Compare the two readings: the cell takes its voltage from how far apart they are.',
       'Take the lower reading away from the higher one.'
     ],
@@ -256,6 +256,8 @@ export const STAGES = [
       if (near(2 * hi - lo)) return { ok: false, msg: `The board read ${voltText(hi)} V for silver; that counts the silver reading twice.` };
       if (near(hi) || near(lo) || near(-lo)) return { ok: false, msg: 'That is just one electrode\'s reading; subtract the lower reading from the higher one.' };
       if (near(2 * P3_WANT)) return { ok: false, msg: 'That is twice the gap between the two readings.' };
+      const noted = state.table.fixtures.board.props.noted || [];
+      if (!noted.some(n => n.name === 'Fe') || !noted.some(n => n.name === 'Ag')) return { ok: false, msg: 'Measure both iron and silver on the board first.' };
       return { ok: false, msg: `The board read ${voltText(lo)} V for iron and ${voltText(hi)} V for silver, which does not give ${fmt(v, 2)} V.` };
     },
     get reward() {
@@ -286,7 +288,7 @@ export const STAGES = [
       intent: 'The Clamp stands two beakers of zinc salt at different concentrations and joins them with a wire.'
     },
     hints: [
-      'Press "Run", read the ammeter, then tap the electrode you choose.',
+      'Look at the ammeter needle and the concentration printed under each beaker after pressing Run.',
       'Compare the side the ammeter pointer swings toward with the concentration printed under each beaker.',
       'The ammeter needle points toward the beaker receiving electrons, so they leave the other electrode.'
     ],
@@ -319,7 +321,7 @@ export const STAGES = [
     table: (() => {
       const s = supplyFixture('sup', { x: 52, y: 36 }, 'plate', { metal: P5.metal, solution: 'Copper(II) sulfate pool', half: 'Cu²⁺ + 2 e⁻ → Cu', currents: [1, 2], times: [30, 60], counter: true });
       return cellTable({
-        fixtures: [s.fixture, plaqueFixture('plate', 'For reference', { x: 140, y: 52 }, [FARADAY_LINE, ...MOLAR_LINES], { w: 58 })]
+        fixtures: [s.fixture, plaqueFixture('plate', 'Helpful Information', { x: 140, y: 52 }, [FARADAY_LINE, ...MOLAR_LINES], { w: 58 })]
       }, { w: 172, h: 84 });
     })(),
     foes: CLAMP_FOE,
@@ -329,7 +331,7 @@ export const STAGES = [
       intent: 'The Clamp pushes 1.50 A through a copper pool—find how much copper it plates.'
     },
     hints: [
-      'Choose a current and a time with the two dials, press "Run", and type the grams of copper in the field.',
+      'Look at the half-reaction line on the cell, the Helpful Information plate, and the prompt\'s current and time.',
       'Compare how the plated mass changes with the current and with the time across the runs.',
       'Convert minutes to seconds, find moles of electrons, then use the half-reaction line and copper\'s molar mass.'
     ],

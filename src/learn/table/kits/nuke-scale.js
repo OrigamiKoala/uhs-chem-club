@@ -151,19 +151,19 @@ registerFixture('ncurve', {
 
 /* ------------------------------------------------------------------ the chain chamber */
 
-const ROD = ['None', 'One', 'Two', 'All three'];
+const ROD = ['0', '1', '2', '3'];
 const ROD_N = [0, 1, 2, 3];
 export function nchainFixture(id, at, { mode = 'chain', w = 96, h = 40, title: ttl = null } = {}) {
-  const dials = mode === 'chain' ? { rods: { min: 0, max: 3, step: 1, value: 0, label: 'Rods soak up' } } : {};
+  const dials = mode === 'chain' ? { rods: { min: 0, max: 3, step: 1, value: 0, label: 'Rods absorb' } } : {};
   return { id, kind: 'nchain', label: ttl || (mode === 'chain' ? 'Chain chamber' : 'One uranium-235 nucleus'), at: { ...at }, size: { w, h }, dials, runLabel: 'Fire Neutron', props: { mode, hidden: Object.keys(dials), last: { n: 0, absorbed: 0 } } };
 }
 /** The last firing: the generations it ran (chain) or that it split (split). */
 export const chainRead = (state, id) => { const f = state.fixtures[id]; return { fired: f.props.last.n, absorbed: f.props.last.absorbed, gens: generations(f.props.last.absorbed, 4) }; };
 const rodKeys = f => {
   if (f.props.mode !== 'chain') return [];
-  const zs = keyRow(ROD.map(r => `Soak up ${r.toLowerCase()}`), 0, 1.0, { h: 4.6, per: 1.45, pad: 1.8, gap: 0.9 });
+  const zs = keyRow(ROD.map(r => `Absorb ${r}`), 0, 1.0, { h: 4.6, per: 1.5, pad: 1.8, gap: 1.0 });
   const width = zs[zs.length - 1].x1;
-  return zs.map((z, i) => ({ ...z, x0: z.x0 + f.size.w - width - 2, x1: z.x1 + f.size.w - width - 2, value: i, text: `Soak up ${ROD[i].toLowerCase()}` }));
+  return zs.map((z, i) => ({ ...z, x0: z.x0 + f.size.w - width - 2, x1: z.x1 + f.size.w - width - 2, value: i, text: `Absorb ${ROD[i]}` }));
 };
 function runChain(state, fid) {
   const f = state.fixtures[fid];
@@ -230,7 +230,7 @@ function paintChain(ctx, f, state, b) {
     for (let i = 0; i < draw; i++) nucleon(ctx, F, x - (rows - 1) * step / 2 + (i % rows) * step, wy + 3.5 + Math.floor(i / rows) * step, Math.min(1.25, step * 0.42), 'p', C.alpha);
     say(ctx, `${n} fission${n === 1 ? '' : 's'}`, F.x(x), F.y(wy + wh - 2.2), F.size(1.8, 6.8), { align: 'center', color: C.amber, weight: 700 });
   }
-  foot(ctx, f, F, p.last.n ? `Rods soak up ${p.last.absorbed} of each fission's 3 neutrons` : `Set the rods, then press "${f.runLabel}"`, C.dust, right);
+  foot(ctx, f, F, p.last.n ? `Rods absorb ${p.last.absorbed} of each fission's 3 neutrons` : `Set the rods, then press "${f.runLabel}"`, C.dust, right);
 }
 registerFixture('nchain', {
   paint: paintChain,

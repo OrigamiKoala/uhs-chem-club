@@ -143,6 +143,16 @@
         1.6,
         32.55
       ],
+      "exitPos": [
+        -35.45,
+        1.6,
+        32.55
+      ],
+      "exitLookAt": [
+        -26.97,
+        1.6,
+        41.03
+      ],
       "label": "Bench 1 - Alkanes",
       "structure": "tapped-stump",
       "mound": "M1",
@@ -189,7 +199,17 @@
         1.6,
         7.92
       ],
-      "label": "Bench 2 - Alkenes and Alkynes",
+      "exitPos": [
+        -3.04,
+        1.6,
+        7.92
+      ],
+      "exitLookAt": [
+        -13.19,
+        1.6,
+        14.33
+      ],
+      "label": "Bench 2 - Double Bonds",
       "structure": "tar-still",
       "mound": "M2",
       "built": true,
@@ -258,6 +278,16 @@
         38.64,
         1.6,
         20.72
+      ],
+      "exitPos": [
+        38.64,
+        1.6,
+        20.72
+      ],
+      "exitLookAt": [
+        27.42,
+        1.6,
+        16.45
       ],
       "label": "Bench 3 - Isomers",
       "structure": "mirror-vault",
@@ -365,6 +395,16 @@
         1.6,
         -19.71
       ],
+      "exitPos": [
+        -31.22,
+        1.6,
+        -19.71
+      ],
+      "exitLookAt": [
+        -21.96,
+        1.6,
+        -12.08
+      ],
       "label": "Bench 4 - Functional Groups",
       "structure": "wood-acid-pit",
       "mound": "M4",
@@ -458,6 +498,16 @@
         0.88,
         1.6,
         -42.2
+      ],
+      "exitPos": [
+        0.88,
+        1.6,
+        -42.2
+      ],
+      "exitLookAt": [
+        -9.5,
+        1.6,
+        -36.18
       ],
       "label": "Bench 5 - Organic Reactions",
       "structure": "fallen-trunk",
@@ -576,6 +626,16 @@
         -38.65,
         1.6,
         -60.69
+      ],
+      "exitPos": [
+        -38.65,
+        1.6,
+        -60.69
+      ],
+      "exitLookAt": [
+        -27.47,
+        1.6,
+        -56.32
       ],
       "label": "Bench 6 - Polymers",
       "structure": "plate-works",

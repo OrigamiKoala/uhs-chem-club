@@ -108,7 +108,7 @@ const guessLine = (sentence, guesses, key) => {
 const dial = (fixture, name, value) => ({ setDial: { fixture, dial: name, value } });
 const put = (piece, to) => ({ place: { piece, to } });
 
-const wayDial = options => selectorFixture('dir', 'Which way it moves', { x: 62, y: 56 }, { options: [...options, ' '], start: options.length + 1, w: 66 });
+const wayDial = options => selectorFixture('dir', 'Which way it moves', { x: 62, y: 56 }, { options: [...options, ' '], start: options.length + 1, w: 66, list: true });
 
 const stageCards = (system, cards, extra = {}) => ({
   pieces: cards.map((c, i) => cardOf(system, c, i)),
@@ -133,7 +133,7 @@ export const STAGES = [
       zones: { slots: [vessel('butane', true).seat] }
     }, { h: TABLE_H }),
     hints: [
-      'Place each mixture card in the test vessel to check where its Q marker lands.',
+      'Look at where the Q marker lands relative to the K line for each mixture.',
       'Compare the Q marker against the K line for each mixture.',
       'A mixture already at equilibrium has Q equal to K and stays unchanged when run.'
     ],
@@ -167,7 +167,7 @@ export const STAGES = [
       zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 126, y: 48 }, size: { w: 46, h: 16 } }] }
     }, { h: TABLE_H }),
     hints: [
-      'Drag one prediction card into the slot.',
+      'Look at the butane and isobutane amounts on the Mixture card and the K = 2.0 card.',
       'Compare isobutane ÷ butane on the mixture card against K = 2.0.',
       'Decide whether this mixture has too much isobutane or too little compared with K = 2.0.'
     ],
@@ -197,9 +197,9 @@ export const STAGES = [
       pieces: [seated('butane', 'c-click', 'Mixture', CLICK_MIX)],
       fixtures: [vessel('butane', true).fixture, wayDial(['Toward butane', 'Toward isobutane', 'Stays as it is'])],
       zones: { slots: [vessel('butane', true).seat] }
-    }, { h: 66 }),
+    }, { h: 78 }),
     hints: [
-      'Press "Run" on the test vessel, then set the answer dial.',
+      'Look at the Q marker relative to K and watch the butane and isobutane bars as the vessel runs.',
       'Watch which bar rises, which falls, and which way the Q marker moves.',
       'See which substance increases as Q drops back down to K.'
     ],
@@ -231,7 +231,7 @@ export const STAGES = [
     widget,
     table: pansTable(stageCards('butane', S4, { noRun: true }), { h: TABLE_H }),
     hints: [
-      'Place each mixture card in the vessel to see where its Q marker sits against K.',
+      'Look at where the Q marker lands against K for each of the three mixtures.',
       'Compare Q and K for all three mixtures.',
       'To make more product (isobutane), Q must start below K.'
     ],
@@ -261,12 +261,12 @@ export const STAGES = [
         pieces: S5.map((c, i) => cardOf('n2o4', c, i)),
         fixtures: [
           tv.fixture,
-          selectorFixture('ans', 'Makes more NO₂', { x: 134, y: 22 }, { options: ['Mixture 1', 'Mixture 2', 'Mixture 3', ' '], start: 4, w: 30 })
+          selectorFixture('ans', 'Makes more NO₂', { x: 134, y: 22 }, { options: ['Mixture 1', 'Mixture 2', 'Mixture 3', ' '], start: 4, w: 30, list: true })
         ],
         zones: { slots: [tv.seat] }
       }, { h: TABLE_H }),
       hints: [
-        'Pick a mixture on the dial, then place a mixture card in the vessel and press "Run".',
+        'Look at the Q marker against K for the mixtures with equal pressures.',
         'Compare the Q marker against the K line for the two mixtures that have equal pressures.',
         'Look for the mixture where Q starts above K, so it reacts back toward NO₂.'
       ],
@@ -275,7 +275,9 @@ export const STAGES = [
         if (v === 4) return { ok: false, notYet: true, msg: 'Choose a mixture on "Makes more NO₂".' };
         const c = S5[v - 1];
         if (wayOf('n2o4', c) === 'reverse') return { ok: true };
-        return { ok: false, msg: ranText('n2o4', c) };
+        const tvRead = qkRead(state.table, 'tv');
+        if (tvRead.ran && tvRead.card?.id === c.id) return { ok: false, msg: ranText('n2o4', c) };
+        return { ok: false, msg: `Test ${c.label} in the vessel first to see whether its Q stands above or below K.` };
       },
       reward: {
         log: 'Two mixtures with equal pressures moved in opposite directions.',
@@ -288,9 +290,9 @@ export const STAGES = [
   /* ---------------------------------------------------------------- 6 */
   (() => {
     const slots = [
-      { id: 'go-p', label: 'Makes more product', at: { x: 124, y: 12 }, size: { w: 42, h: 14 } },
-      { id: 'go-r', label: 'Makes more reactant', at: { x: 124, y: 31 }, size: { w: 42, h: 14 } },
-      { id: 'stay', label: 'Does not change', at: { x: 124, y: 50 }, size: { w: 42, h: 14 } }
+      { id: 'go-p', label: 'Makes more product', at: { x: 124, y: 14 }, size: { w: 42, h: 17 } },
+      { id: 'go-r', label: 'Makes more reactant', at: { x: 124, y: 40 }, size: { w: 42, h: 17 } },
+      { id: 'stay', label: 'Does not change', at: { x: 124, y: 66 }, size: { w: 42, h: 17 } }
     ];
     const WAY = { 'go-p': 'forward', 'go-r': 'reverse', stay: 'none' };
     return {
@@ -307,9 +309,9 @@ export const STAGES = [
           ], { w: 76 })
         ],
         zones: { slots }
-      }, { h: TABLE_H }),
+      }, { h: 82 }),
       hints: [
-        'Use the calculator to find Q for each mixture card, then place it in a slot.',
+        'Look at the amounts on each mixture card and the Q formula on the plate.',
         'Square both SO₃ and SO₂ in Q = SO₃² ÷ (SO₂² × O₂).',
         'Compare each mixture\'s Q with K = 280: below K makes product, above K makes reactant, equal does not change.'
       ],
@@ -320,8 +322,7 @@ export const STAGES = [
         for (const [s, p] of placed) {
           const c = S6.find(x => x.id === p.id);
           if (wayOf('so3', c) !== WAY[s.id]) {
-            const q = systemRatio(SO, c.amounts);
-            return { ok: false, msg: `${c.label} has Q = ${fmtNum(q, 3)} against K = ${fmtNum(SO.K, 3)}, so it belongs in a different slot.` };
+            return { ok: false, msg: `${c.label} does not belong in "${s.label}"—recheck its Q against K = ${fmtNum(SO.K, 3)}.` };
           }
         }
         return { ok: true };

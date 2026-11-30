@@ -80,11 +80,11 @@ export const STAGES = [
         })
       ],
       zones: {
-        slots: [{ id: 'ans', label: 'Second halving', at: { x: 126, y: 23 }, size: { w: 38, h: 14 } }]
+        slots: [{ id: 'ans', label: 'Answer', at: { x: 126, y: 23 }, size: { w: 38, h: 14 } }]
       }
     }),
     hints: [
-      'Press "Run" and watch the halving markers appear on the curve.',
+      'Look at the amber time intervals marked above the decay curve.',
       'Compare the time for the first halving with the time for the second.',
       'Equal time gaps mean the halving time stays constant.'
     ],
@@ -93,7 +93,7 @@ export const STAGES = [
         return { ok: false, notYet: true, msg: 'Press "Run" to trace the curve and its halving markers first.' };
       }
       const card = Object.values(state.table.pieces).find(p => p.zone === 'slot:ans');
-      if (!card) return { ok: false, notYet: true, msg: 'Place a card in "Second halving".' };
+      if (!card) return { ok: false, notYet: true, msg: 'Place a card in "Answer".' };
       if (card.id === 'longer' || card.id === 'shorter') {
         return { ok: false, msg: 'Check the two time intervals marked above the curve.' };
       }
@@ -112,7 +112,7 @@ export const STAGES = [
     title: 'After Three Half-Lives',
     briefing: {
       speaker: SPEAKER,
-      body: 'Each half-life cuts the remaining reactant in half: ½ (0.50) after one, ¼ (0.25) after two. You can type a decimal (0.125) or a fraction (1/8).'
+      body: 'Each half-life cuts the remaining reactant in half: ½ (0.50) after one, ¼ (0.25) after two. You can type a decimal or a fraction (like 1/4).'
     },
     prompt: 'What fraction of the reactant is left after three half-lives?',
     entry: { id: 'frac', label: 'Fraction left', unit: '' },
@@ -128,6 +128,7 @@ export const STAGES = [
           tMax: 65,
           mode: 'reactant',
           halfLives: true,
+          hideThirdFrac: true,
           freezeAt: 1,
           noRun: true,
           w: 106,
@@ -143,7 +144,7 @@ export const STAGES = [
     ],
     check(state) {
       const val = entryNumber(state.table, 'frac');
-      if (Number.isNaN(val)) return { ok: false, notYet: true, msg: 'Type the remaining fraction (for example 0.125 or 1/8).' };
+      if (Number.isNaN(val)) return { ok: false, notYet: true, msg: 'Type the remaining fraction (decimal or fraction).' };
       if (Math.abs(val - 0.125) <= 0.005) return { ok: true };
       if (Math.abs(val - 0.25) <= 0.01) {
         return { ok: false, msg: '0.25 is the fraction left after 2 half-lives (40 s), not 3.' };
@@ -151,7 +152,7 @@ export const STAGES = [
       if (Math.abs(val - 0.333) <= 0.02) {
         return { ok: false, msg: 'Each half-life multiplies the remaining amount by ½, not 1/3.' };
       }
-      return { ok: false, msg: `${val} is not (½)³.` };
+      return { ok: false, msg: 'Count three halvings from 1: ½ after one, ¼ after two, then halve once more.' };
     },
     reward: {
       log: 'Fraction left after 3 half-lives = 0.125 (1/8).',
@@ -185,23 +186,23 @@ export const STAGES = [
         })
       ],
       zones: {
-        slots: [{ id: 'ans', label: 'Straight plot', at: { x: 126, y: 23 }, size: { w: 38, h: 14 } }]
+        slots: [{ id: 'ans', label: 'Answer', at: { x: 126, y: 23 }, size: { w: 38, h: 14 } }]
       }
     }),
     hints: [
-      'Switch the "Plot" dial through [A], ln[A], and 1/[A] and compare each to the dashed straightedge.',
-      'Look for the plot where every point sits right on the dashed line.',
+      'Look at how the data points line up against the dashed amber straightedge on each plot.',
+      'Find the plot where every point sits right on the dashed line.',
       'A reaction with a constant half-life straightens out on one specific plot.'
     ],
     check(state) {
       const card = Object.values(state.table.pieces).find(p => p.zone === 'slot:ans');
-      if (!card) return { ok: false, notYet: true, msg: 'Place a card in "Straight plot".' };
+      if (!card) return { ok: false, notYet: true, msg: 'Place a card in "Answer".' };
       if (card.id === 'A') return { ok: false, msg: 'Against the straightedge, [A] vs time curves downward.' };
       if (card.id === 'invA') return { ok: false, msg: 'Against the straightedge, 1/[A] vs time curves upward.' };
       return { ok: true };
     },
     reward: {
-      log: 'ln[A] vs time is straight for N2O5.',
+      log: 'ln[A] vs time is straight for N₂O₅.',
       title: 'First-Order Plot',
       body: 'ln[A] versus time is a straight line. That is the signature of a first-order reaction.'
     }
@@ -244,9 +245,9 @@ export const STAGES = [
       }
     }),
     hints: [
-      'Select each reaction (R1, R2, R3) and check [A], ln[A], and 1/[A] against the dashed line.',
+      'Look at which plot ([A], ln[A], or 1/[A]) sits straight on the dashed line for each reaction.',
       'Match each reaction\'s straight plot to its order: [A] is zero, ln[A] is first, 1/[A] is second.',
-      'Test each reaction one by one, since their labels are shuffled.'
+      'Check R1, R2, and R3 individually, since their labels are shuffled.'
     ],
     check(state) {
       const pieces = Object.values(state.table.pieces);
@@ -311,10 +312,10 @@ export const STAGES = [
       if (Number.isNaN(val)) return { ok: false, notYet: true, msg: 'Type the rate constant k in 1/s.' };
       if (Math.abs(val - K_5) <= 0.002) return { ok: true };
       if (Math.abs(val - 0.693 * T_HALF_5) <= 0.5) {
-        return { ok: false, msg: 'k should be small when the half-life is long. Divide 0.693 by 15, do not multiply.' };
+        return { ok: false, msg: 'A longer half-life means a smaller k. Check which way to rearrange t½ = 0.693 / k.' };
       }
       if (Math.abs(val - T_HALF_5 / 0.693) <= 1.0) {
-        return { ok: false, msg: 'Dividing 15 by 0.693 flips the formula upside down. Divide 0.693 by 15 instead.' };
+        return { ok: false, msg: 'That flips the ratio upside down; check how t½ = 0.693 / k rearranges for k.' };
       }
       return { ok: false, msg: `${val} 1/s gives a half-life of ${(0.693 / val).toFixed(1)} s, not 15 s.` };
     },
@@ -336,7 +337,7 @@ export const STAGES = [
       worked: [
         'Another run: [A]₀ = 0.50 mol/L, k = 0.10 1/s, t = 10 s',
         'ln[A] = ln 0.50 − 0.10 × 10 = −0.693 − 1.0 = −1.693',
-        '[A] = e^(−1.693) = 0.18 mol/L'
+        '[A] = e⁻¹·⁶⁹³ = 0.18 mol/L'
       ]
     },
     prompt: 'How much reactant is left after 40 s, in mol/L?',
@@ -376,7 +377,7 @@ export const STAGES = [
       return { ok: false, msg: 'That is in the right range (between 0.10 and 0.20 mol/L), so double-check your ln[A] = ln[A]₀ − kt math.' };
     },
     reward: {
-      log: '[A] after 40 s = 0.80 × e^(−0.0462 × 40) = 0.126 mol/L.',
+      log: '[A] after 40 s = 0.80 × exp(−0.0462 × 40) = 0.126 mol/L.',
       title: 'Integrated Rate Law',
       body: 'About 0.126 mol/L remains, right between 0.20 at two half-lives and 0.10 at three. The integrated rate law works for any time.'
     }
@@ -409,11 +410,11 @@ export const STAGES = [
         })
       ],
       zones: {
-        slots: [{ id: 'ans', label: 'Second halving', at: { x: 126, y: 23 }, size: { w: 38, h: 14 } }]
+        slots: [{ id: 'ans', label: 'Answer', at: { x: 126, y: 23 }, size: { w: 38, h: 14 } }]
       }
     }),
     hints: [
-      'Press "Run" and read the time marked for each halving.',
+      'Look at the two amber halving-time intervals marked above the curve.',
       'Compare this with the first-order reaction, where both halvings took the same time.',
       'Because rate depends on [A]², losing half the reactant slows the reaction down sharply.'
     ],
@@ -422,7 +423,7 @@ export const STAGES = [
         return { ok: false, notYet: true, msg: 'Press "Run" to trace the curve and its halving markers first.' };
       }
       const card = Object.values(state.table.pieces).find(p => p.zone === 'slot:ans');
-      if (!card) return { ok: false, notYet: true, msg: 'Place a card in "Second halving".' };
+      if (!card) return { ok: false, notYet: true, msg: 'Place a card in "Answer".' };
       if (card.id === 'same') return { ok: false, msg: 'The markers show 20 s for the first halving and a different time for the second.' };
       if (card.id === 'shorter') return { ok: false, msg: 'The second halving spans more seconds on the axis than the first.' };
       return { ok: true };

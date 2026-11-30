@@ -36,8 +36,8 @@ const FIXTURES = {
     dials: false,
     text: (f) => {
       const s = f.props?.scene;
-      if (s === 'rates') return 'The vertical axis shows how much product has formed and the horizontal axis shows time. Watch both curves, then place your prediction.';
-      if (s === 'collide') return 'Watch the particles collide and check the Collisions and Reacted counters, then place your prediction.';
+      if (s === 'rates') return 'The vertical axis shows how much product has formed and the horizontal axis shows time. Place your prediction card in "My prediction".';
+      if (s === 'collide') return 'Watch the reactant particles bumping inside the chamber, then place your prediction card in "My prediction".';
       if (s === 'catalyst') return 'Compare the vessel with no dust to the one with yellow dust rings, then place your prediction.';
       return 'Watch the preview, then place your prediction card.';
     }
@@ -93,7 +93,7 @@ const FIXTURES = {
     dials: false,
     text: (f) => {
       const p = f.props || {};
-      if (p.tapZones) return 'Compare the solid curve and the dashed catalysed curve, then tap the part of the profile that changes.';
+      if (p.tapZones) return 'Compare the solid curve and the dashed catalyzed curve, then tap the part of the profile that changes.';
       if (p.noProgress) return 'Read the energy levels on the dashed lines straight off the profile.';
       return 'Drag the ball along the hill (or slide "Progress") to read the energy at the start and at the peak.';
     }

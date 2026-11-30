@@ -60,7 +60,7 @@ registerPiece('vial', {
  * holder with no vial piece.
  */
 export function specFixture(id, at, { w = 100, h = 44, taps = false, ammonia = false, gap = false, cursor = false, sealed = false, fixed = null, title: ttl = 'Lamp, sample and prism' } = {}) {
-  const dials = taps ? { band: { min: 0, max: 6, step: 1, value: 0, label: 'Colour' } } : {};
+  const dials = taps ? { band: { min: 0, max: 6, step: 1, value: 0, label: 'Color' } } : {};
   const slotId = `${id}.holder`;
   const x0 = at.x - w / 2; const y0 = at.y - h / 2;
   return {
@@ -111,7 +111,7 @@ function paintSpec(ctx, f, state, b) {
   }
   // The strip, violet to red.
   const bw = (g.x1 - g.x0) / 6;
-  say(ctx, 'light that got through, by colour', F.x(g.x0), F.y(g.y0 - 2.4), F.size(1.7, 6), { color: C.dust });
+  say(ctx, 'Light passing through', F.x(g.x0), F.y(g.y0 - 2.4), F.size(1.7, 6), { color: C.dust });
   if (p.sealed) {
     ctx.fillStyle = '#2a2620'; ctx.fillRect(F.x(g.x0), F.y(g.y0), F.len(g.x1 - g.x0), F.len(g.y1 - g.y0));
     say(ctx, 'covered', F.x((g.x0 + g.x1) / 2), F.y((g.y0 + g.y1) / 2), F.size(2, 6.5), { align: 'center', color: C.dim });
@@ -172,8 +172,8 @@ registerFixture('spec', { paint: paintSpec, run: runSpec, tapZones: specTaps, li
 
 /* ================================================================== wheel */
 
-export function wheelFixture(id, at, { size = 30, taps = false, title: ttl = 'Colour wheel' } = {}) {
-  const dials = taps ? { colour: { min: 0, max: 6, step: 1, value: 0, label: 'Colour' } } : {};
+export function wheelFixture(id, at, { size = 30, taps = false, title: ttl = 'Color wheel' } = {}) {
+  const dials = taps ? { colour: { min: 0, max: 6, step: 1, value: 0, label: 'Color' } } : {};
   return { id, kind: 'wheel', label: ttl, at: { ...at }, size: { w: size, h: size + 4 }, dials, noRun: true, props: { hidden: Object.keys(dials), tapColours: taps } };
 }
 export const wheelRead = (state, id) => { const v = Math.round(state.fixtures[id].dials.colour?.value ?? 0); return v ? BANDS[v - 1].id : null; };
@@ -194,7 +194,7 @@ function paintWheel(ctx, f, state, b) {
     const am = (a0 + a1) / 2;
     say(ctx, band.name, F.x(G.cx + Math.cos(am) * G.R * 0.64), F.y(G.cy + Math.sin(am) * G.R * 0.64), F.size(1.6, 6), { align: 'center', color: '#14100c', weight: 700 });
   });
-  say(ctx, 'opposite colours are complementary', F.x(f.size.w / 2), F.y(f.size.h - 1.8), F.size(1.45, 5.5), { align: 'center', color: C.dim, maxW: F.len(f.size.w - 2) });
+  say(ctx, 'opposite colors are complementary', F.x(f.size.w / 2), F.y(f.size.h - 1.8), F.size(1.45, 5.5), { align: 'center', color: C.dim, maxW: F.len(f.size.w - 2) });
 }
 
 function wheelTaps(f) {
@@ -299,7 +299,7 @@ export function dsplitFixture(id, at, { mode = 'build', gap = GAPS.wide, gapDial
   if (countDial) dials.count = { min: 1, max: countDial.length, step: 1, value: 1, label: 'd electrons', labels: countDial.map(String) };
   if (gapDial) dials.gap = { min: 1, max: 2, step: 1, value: 1, label: 'Gap', labels: ['Narrow', 'Wide'] };
   if (mode === 'build') for (let i = 0; i < 5; i++) { dials[`b${i}`] = { min: 0, max: 2, step: 1, value: 0, label: `Orbital ${i + 1}` }; hidden.push(`b${i}`); }
-  if (mode === 'ruler') { dials.band = { min: 0, max: 6, step: 1, value: 0, label: 'Colour' }; hidden.push('band'); }
+  if (mode === 'ruler') { dials.band = { min: 0, max: 6, step: 1, value: 0, label: 'Color' }; hidden.push('band'); }
   const runLabel = mode === 'build' ? 'Test Energy' : mode === 'fill' ? 'Fill Lowest' : mode === 'vial' ? 'Shine Light' : null;
   const slotId = `${id}.vial`;
   const x0 = at.x - w / 2; const y0 = at.y - h / 2;
@@ -307,7 +307,7 @@ export function dsplitFixture(id, at, { mode = 'build', gap = GAPS.wide, gapDial
   return {
     fixture: {
       id, kind: 'dsplit', label: ttl, at: { ...at }, size: { w, h }, dials, ...(runLabel ? { runLabel } : { noRun: true }),
-      props: { mode, gap, gapDial, count, countDial, pair, cx, hidden, slot: mode === 'vial' ? slotId : null, test: null, filled: null, shone: null, ...(hasVisibleDials ? { top: 10.5, rowPitch: 9.2 } : {}) }
+      props: { mode, gap, gapDial, count, countDial, pair, cx, hidden, slot: mode === 'vial' ? slotId : null, test: null, filled: null, shone: null, ...(hasVisibleDials ? { top: 9.0, rowPitch: 7.4 } : {}) }
     },
     slot: mode === 'vial' ? { id: slotId, label: 'Sample', at: { x: x0 - 9, y: y0 + h / 2 }, size: { w: 13, h: 18 } } : null
   };
@@ -335,11 +335,12 @@ export function dsplitRead(state, id) {
 
 function dsGeom(f) {
   const nDials = Object.keys(f.dials).filter(n => !f.props.hidden.includes(n)).length;
-  const top = nDials ? 10.5 + (nDials - 1) * 9.2 + 6.2 : 9.5;
-  const bottom = f.size.h - 8;
+  const top = nDials ? 9.0 + (nDials - 1) * 7.4 + 5.4 : 9.5;
+  const bottom = f.size.h - (nDials >= 2 ? 6.5 : 8);
   const bw = 7; const gapX = 2;
   const lowerX = 10; const upperX = lowerX + (bw + gapX) * 0.5;
-  return { top, bottom, bw, gapX, lowerX, upperX, bh: 5.2 };
+  const bh = nDials >= 2 ? 3.8 : 5.2;
+  return { top, bottom, bw, gapX, lowerX, upperX, bh };
 }
 
 function paintDsplit(ctx, f, state, b) {
@@ -350,8 +351,8 @@ function paintDsplit(ctx, f, state, b) {
   const G = dsGeom(f);
   if (p.mode === 'vial' && !r.cx) { say(ctx, 'Load a sample', F.x(f.size.w / 2), F.y((G.top + G.bottom) / 2), F.size(2, 6.5), { align: 'center', color: C.dim }); return; }
   // Energy scale: the gap is drawn to scale, 0.09 units per kJ/mol at most, fitted to the height.
-  const span = G.bottom - G.top - G.bh * 2 - 2;
-  const k = Math.min(0.09, span / 320);
+  const span = Math.max(2.5, G.bottom - G.top - G.bh * 2 - 1.2);
+  const k = Math.max(0.012, Math.min(0.09, span / 320));
   const gapShown = glide(`${f.id}:gap`, b, r.gap, r.gap, 1.0);
   const yLow = G.bottom - G.bh; const yUp = yLow - gapShown * k - G.bh;
   ctx.strokeStyle = C.steel;
@@ -389,7 +390,7 @@ function paintDsplit(ctx, f, state, b) {
   // The ruler: one bar per colour, spanning the energies of that colour's photons, to the same scale.
   if (p.mode === 'ruler') {
     const rx = gx + 20; const bw = (f.size.w - rx - 3) / 6;
-    say(ctx, 'photon energy of each colour', F.x(rx), F.y(G.top - 1), F.size(1.7, 6), { color: C.dust });
+    say(ctx, 'Photon energy by color', F.x(rx), F.y(G.top - 1), F.size(1.7, 6), { color: C.dust });
     BANDS.forEach((band, i) => {
       const e = bandE(band);
       const x = rx + i * bw;
@@ -411,7 +412,7 @@ function paintDsplit(ctx, f, state, b) {
   // Shine Light: whether an electron in the lower set can be lifted into a free place above.
   if (p.mode === 'vial' && r.shone && r.shone.cx === r.cx) {
     const can = r.occ.slice(0, 3).some(o => o > 0) && r.occ.slice(3).some(o => o < 2);
-    say(ctx, can ? 'An electron is lifted: light is taken out' : 'No electron can be lifted: the light passes', F.x(2.2), F.y(foot), F.size(1.9, 6.2), { color: can ? C.amber : C.phosphor, weight: 700, maxW: F.len(f.size.w - 26) });
+    say(ctx, can ? 'An electron is lifted: light is absorbed' : 'No electron can be lifted: the light passes', F.x(2.2), F.y(foot), F.size(1.9, 6.2), { color: can ? C.amber : C.phosphor, weight: 700, maxW: F.len(f.size.w - 26) });
     if (can) {
       const ph = ((b.clock || 0) % 1.4) / 1.4;
       const from = r.occ.slice(0, 3).findIndex(o => o > 0); const to = 3 + r.occ.slice(3).findIndex(o => o < 2);

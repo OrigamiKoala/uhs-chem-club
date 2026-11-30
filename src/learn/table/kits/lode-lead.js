@@ -7,7 +7,7 @@ import { registerFixture } from './lode-registry.js';
 import { C, frameOf, say, title, orbital } from './lode-draw.js';
 import { fillLevel, SQ_DIRS } from '../../engine/lodedata.js';
 
-export function lodeLeadFixture(id, at, { scene, title: ttl = 'Watch first', w = 60, h = 30 } = {}) {
+export function lodeLeadFixture(id, at, { scene, title: ttl = 'Setup', w = 60, h = 30 } = {}) {
   return { id, kind: 'lodelead', label: ttl, at: { ...at }, size: { w, h }, noRun: true, dials: {}, props: { scene } };
 }
 
@@ -47,7 +47,7 @@ const SCENES = {
       ctx.fillStyle = cols[i]; ctx.beginPath(); ctx.arc(px, py, F.len(2.1), 0, Math.PI * 2); ctx.fill();
     });
     ctx.fillStyle = '#b88a5a'; ctx.beginPath(); ctx.arc(cx, cy, F.len(2.4), 0, Math.PI * 2); ctx.fill();
-    say(ctx, 'turning keeps the same neighbours', F.x(f.size.w / 2), F.y(f.size.h - 3), F.size(1.8, 6.5), { align: 'center', color: C.amber });
+    say(ctx, 'turning keeps the same neighbors', F.x(f.size.w / 2), F.y(f.size.h - 3), F.size(1.8, 6.5), { align: 'center', color: C.amber });
   },
   /** Two hydrogen atoms meet: each brings one electron, in its own colour, and the pair between them is the bond. */
   'h2-bond'(ctx, f, F, t) {
@@ -68,7 +68,7 @@ const SCENES = {
   },
   /** Two neighbours in the row lose their third electron: one more proton, a higher cost. */
   'ie-ti-v'(ctx, f, F, t) {
-    say(ctx, 'The third electron of two neighbours', F.x(2.2), F.y(7), F.size(1.8, 6), { color: C.dust });
+    say(ctx, 'The third electron of two neighbors', F.x(2.2), F.y(7), F.size(1.8, 6), { color: C.dust });
     const p = Math.min(1, (t % 6) / 2.5);
     const base = f.size.h - 7; const H = f.size.h - 18;
     const rows = [['Ti²⁺', 22, 2652.5, 12], ['V²⁺', 23, 2830, 36]];

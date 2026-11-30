@@ -9,7 +9,7 @@
  */
 
 import { createRunner, stateFromScript, entryNumber } from '../../engine/stagerunner.js';
-import { thornTable, tbuildFixture, tmolFixture, molRead, ttestFixture, resultOf, tcard } from '../../table/kits/thorn.js';
+import { thornTable, tbuildFixture, buildRead, tmolFixture, molRead, ttestFixture, resultOf, tcard } from '../../table/kits/thorn.js';
 import { alkaneH } from '../../engine/thorndata.js';
 import '../../engine/thorn-scenes/q4-groups.js';
 import '../../engine/thorn-scenes/q6-polymers.js';
@@ -54,10 +54,12 @@ export const STAGES = [
         const v = entryNumber(state.table, 'h');
         if (!(v > 0)) return { ok: false, notYet: true, msg: 'Type the number of hydrogen atoms.' };
         if (v === alkaneH(30)) return { ok: true };
+        const r = buildRead(state.table, 'board');
+        if (r.nC < 2) return { ok: false, msg: 'Build short chains of 2, 3, and 4 carbons on the board first to check the hydrogen pattern.' };
         if (v === 120) return { ok: false, msg: 'Look at the board: each carbon inside a chain holds two hydrogens, not four.' };
         if (v === 60) return { ok: false, msg: 'Look at the board: each end carbon holds one extra hydrogen compared with the middle carbons.' };
         if (v === 90) return { ok: false, msg: 'Look at the board: each carbon inside a chain holds two hydrogens, not three.' };
-        return { ok: false, msg: `On the board, chains follow C₃H₈, C₄H₁₀, C₅H₁₂, so ${v} does not fit thirty carbons.` };
+        return { ok: false, msg: `Your board shows ${r.formula}, so check how many hydrogens each added carbon brings for thirty carbons.` };
       },
       reward: { log: 'Phase 1: the wax is C₃₀H₆₂.', title: 'Wax Stripped', body: '62 hydrogens: two for each of the thirty carbons plus one extra at each end, C₃₀H₆₂.' }
     };
@@ -65,7 +67,7 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 2: The Soft Seam */
   (() => {
-    const T = ttestFixture('rig', { x: 88, y: 34 }, { test: 'bromine', w: 66, h: 44 });
+    const T = ttestFixture('rig', { x: 88, y: 29 }, { test: 'bromine', w: 66, h: 44 });
     const JARS = { 'j-a': 'pentane', 'j-b': 'cyclopentane', 'j-c': 'pentene' };
     return {
       id: 'p2-seam',
@@ -75,22 +77,23 @@ export const STAGES = [
       table: thornTable({
         pieces: Object.entries(JARS).map(([id, sub], i) => tcard(id, sub, { x: 14, y: 10 + i * 14.5 }, { text: `${'ABC'[i]}: ${['C₅H₁₂', 'C₅H₁₀', 'C₅H₁₀'][i]}` })),
         fixtures: [T.fixture],
-        zones: { slots: [T.slot, { id: 'ene', label: 'Double bond', at: { x: 22, y: 52 }, size: { w: 42, h: 14 } }] }
+        zones: { slots: [T.slot, { id: 'ene', label: 'Answer: Double bond', at: { x: 22, y: 52 }, size: { w: 42, h: 14 } }] }
       }),
       foes: FOE,
       encounter: { species: 'the carapace', act: 'Open Seam', intent: 'The Carapace\'s seams are sealed with three hydrocarbon samples.' },
       hints: [
-        'Test the samples in the bromine water rig and watch the jar and enlarged window.',
+        'Watch the bromine jar and the enlarged window for the two C₅H₁₀ samples.',
         'Two samples share the formula C₅H₁₀, so compare what each does to the orange bromine water.',
         'Having two fewer hydrogens than a full chain means either a ring or a double bond, and only a double bond reacts with bromine.'
       ],
       check(state) {
         const card = inSlot(state, 'ene');
-        if (!card) return { ok: false, notYet: true, msg: 'Place a sample card in the slot.' };
-        if (card.props.sub === 'pentene') return { ok: true };
+        if (!card) return { ok: false, notYet: true, msg: 'Place a sample card in the Answer slot.' };
         if (card.props.sub === 'pentane') return { ok: false, msg: 'C₅H₁₂ is a full five-carbon alkane chain with no room for a double bond.' };
         const seen = resultOf(state.table, card.id, 'bromine');
-        return { ok: false, msg: seen ? 'That sample left the bromine water orange.' : 'Test that sample with bromine water first.' };
+        if (!seen) return { ok: false, msg: 'Test that sample with bromine water first.' };
+        if (card.props.sub === 'pentene') return { ok: true };
+        return { ok: false, msg: 'That sample left the bromine water orange.' };
       },
       reward: { log: 'Phase 2: sample C is the alkene.', title: 'Seam Found', body: 'Sample C turned bromine water clear because it has a double bond. Sample B is a ring, so it left the bromine water orange.' }
     };
@@ -98,15 +101,15 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 3: The Chiral Sample */
   (() => {
-    const V = tmolFixture('mol', { x: 62, y: 33 }, { scene: 'bromobutane', mode: 'pick', pick: { kind: 'atom', among: ['m1', 'c2', 'c3', 'm4'] }, title: 'Sample: 2-bromobutane', w: 108, h: 50 });
+    const V = tmolFixture('mol', { x: 62, y: 33 }, { scene: 'bromobutane', mode: 'pick', pick: { kind: 'atom', among: ['m1', 'c2', 'c3', 'm4'] }, title: 'Sample: C₄H₉Br', w: 108, h: 50 });
     return {
       id: 'p3-filler',
       title: 'Phase 3 · The Chiral Sample',
-      prompt: 'Which carbon atom makes 2-bromobutane chiral?',
+      prompt: 'Which carbon atom makes this four-carbon molecule chiral?',
       widget,
       table: thornTable({ pieces: [], fixtures: [V] }),
       foes: FOE,
-      encounter: { species: 'the carapace', act: 'Identify Center', intent: 'The Carapace packs its joints with one mirror form of 2-bromobutane.' },
+      encounter: { species: 'the carapace', act: 'Identify Center', intent: 'The Carapace packs its joints with one mirror form of a chiral molecule.' },
       hints: [
         'Check each carbon along the chain and see what groups are attached to it.',
         'List the four things bonded to each carbon and look for any repeats.',
@@ -119,7 +122,7 @@ export const STAGES = [
         if (p === 'c3') return { ok: false, msg: 'That carbon is bonded to two identical hydrogens.' };
         return { ok: false, msg: 'That carbon is bonded to three identical hydrogens.' };
       },
-      reward: { log: 'Phase 3: carbon 2 is the stereocentre.', title: 'Stereocentre Found', body: 'Carbon 2 holds four different groups (H, Br, CH₃, and C₂H₅), making it the stereocentre that makes this molecule chiral.' }
+      reward: { log: 'Phase 3: carbon 2 is the stereocenter.', title: 'Stereocenter Found', body: 'Carbon 2 holds four different groups (H, Br, CH₃, and C₂H₅), making it the stereocenter that makes 2-bromobutane chiral.' }
     };
   })(),
 

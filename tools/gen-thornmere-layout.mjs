@@ -17,12 +17,15 @@ const questExists = id => existsSync(join(root, 'src/learn/quests/unit13', `${id
 
 const sites = Object.entries(HOST_PLAN).map(([id, plan]) => {
   const ap = hostToWorld(plan, 0, APPROACH);
+  const exitLook = hostToWorld(plan, 0, APPROACH + 12);
   return {
     id,
     questId: plan.questId,
     stage: plan.stage,
     pos: [round(plan.pos[0]), 0, round(plan.pos[1])],
     approachPos: [round(ap[0]), 1.6, round(ap[1])],
+    exitPos: [round(ap[0]), 1.6, round(ap[1])],
+    exitLookAt: [round(exitLook[0]), 1.6, round(exitLook[1])],
     label: plan.label,
     structure: plan.structure,
     mound: plan.mound,

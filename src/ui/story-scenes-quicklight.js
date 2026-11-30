@@ -215,8 +215,8 @@ function rateShortcut(ctx, w, h, t) {
   }
   ctx.stroke();
   ctx.restore();
-  text(ctx, 'Uncatalysed (110)', toX(0.45), toY(110) - 16, { size: 20, color: '#5cc8f0', align: 'center', weight: 700 });
-  text(ctx, 'Catalysed shortcut (70)', toX(0.45), toY(70) + 32, { size: 20, color: '#88e060', align: 'center', weight: 700 });
+  text(ctx, 'Uncatalyzed (110)', toX(0.45), toY(110) - 16, { size: 20, color: '#5cc8f0', align: 'center', weight: 700 });
+  text(ctx, 'Catalyzed shortcut (70)', toX(0.45), toY(70) + 32, { size: 20, color: '#88e060', align: 'center', weight: 700 });
   text(ctx, 'Same start & end', toX(0.95), toY(15) - 16, { size: 18, color: C.text, align: 'right' });
 }
 
@@ -230,7 +230,7 @@ function rateFlare(ctx, w, h, t) {
   drawCurve(ctx, gx, gy, gw, gh, surge.points, 30, 0.85, p, C.amber, pt => pt.A, true);
   drawCurve(ctx, gx, gy, gw, gh, calm.points, 30, 0.85, p, '#5cc8f0', pt => pt.A);
   text(ctx, 'THE FLARE · STABILIZED', gx + gw / 2, gy - 22, { size: 24, color: C.amber, align: 'center', weight: 700 });
-  text(ctx, 'Catalysed surge (rate = k[X]²[Y])', gx + 20, gy + 38, { size: 19, color: C.amber, weight: 700 });
+  text(ctx, 'Catalyzed surge (rate = k[X]²[Y])', gx + 20, gy + 38, { size: 19, color: C.amber, weight: 700 });
   text(ctx, 'Controlled burn', gx + 420, gy + 130, { size: 19, color: '#5cc8f0', weight: 700 });
 }
 

@@ -89,7 +89,7 @@ function panBothWays(ctx, w, h, t) {
       // Ringed particles that have changed colour since tick 60.
       let changed = 0;
       for (const i of RINGED) for (let s = 61; s <= k; s++) if (FROM_A.states[s * N + i] !== FROM_A.states[(s - 1) * N + i]) changed++;
-      text(ctx, `ringed particles switched colour ${changed} times`, w * 0.5, h * 0.9, { size: fs(h), color: C.amber, weight: 700 });
+      text(ctx, `ringed particles switched color ${changed} times`, w * 0.5, h * 0.9, { size: fs(h), color: C.amber, weight: 700 });
     } else {
       text(ctx, `butane left: ${N - FROM_A.b[k]}`, w * 0.5, h * 0.74, { size: fs(h) * 1.15, color: A_INK, weight: 700 });
     }

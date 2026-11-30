@@ -22,10 +22,11 @@ const mn = s => String(s).replace(/-/g, '−');
 const fq = v => (v <= 0 ? '0' : mn(fmtK(v)));
 
 const PHASES = [
-  { a: 0, b: 0.3, label: 'H₂ added: 1 mol', st: { add: { H2: 1 } } },
-  { a: 0.3, b: 0.52, label: 'squeezed from 1 L to 0.5 L', st: { V: 0.5 } },
-  { a: 0.52, b: 0.72, label: 'argon added: 2 mol', st: { inert: 2 } },
-  { a: 0.72, b: 1, label: 'heated from 673 K to 773 K', st: { T: 773 } }
+  { a: 0, b: 0.25, label: 'H₂ added: 1 mol', st: { add: { H2: 1 } } },
+  { a: 0.25, b: 0.48, label: 'compressed from 1 L to 0.5 L', st: { V: 0.5 } },
+  { a: 0.48, b: 0.68, label: 'argon added: 2 mol', st: { inert: 2 } },
+  { a: 0.68, b: 0.85, label: 'heated from 673 K to 773 K', st: { T: 773 } },
+  { a: 0.85, b: 1, label: 'NH₃ drained: 0.5 mol removed', st: { add: { NH3: -0.5 } } }
 ];
 
 function box(ctx, x, y, w, h) {
@@ -65,7 +66,7 @@ function scale(ctx, Q, K, K0, x, y, w, size) {
 
 function leanPush(ctx, w, h, t) {
   ground(ctx, w, h);
-  const ph = PHASES.find(p => t <= p.b) || PHASES[3];
+  const ph = PHASES.find(p => t <= p.b) || PHASES[PHASES.length - 1];
   const res = leanStress(RXN, BASE, ph.st);
   const tick = Math.round(ease(win(t, ph.a + (ph.b - ph.a) * 0.08, ph.b - (ph.b - ph.a) * 0.05)) * TICKS);
   const now = leanAt(RXN, res, tick);

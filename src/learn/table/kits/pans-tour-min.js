@@ -20,7 +20,7 @@ addTourText({
   'pans:pan': T('Vessel', f => {
     if (f?.props?.tracer) return 'Press "Run". The eight white-ringed particles appear on the strip below, tracking each particle over time.';
     if (f?.props?.ghost) return 'Press "Run" and compare the solid lines with the dashed Stage 1 lines.';
-    return 'Press "Run". Particles change colour and the graph tracks their counts over time.';
+    return 'Press "Run". Particles change color and the graph tracks their counts over time.';
   }),
   'pans:choice': T('Choice', f => f?.props?.placeholder ? `Select your answer (${f.props.placeholder}).` : 'Tap the option you choose.'),
   'pans:vsl': T('Vessels', f => {

@@ -77,11 +77,7 @@ function atoms(ctx, F, cx, cy, R, core, n, tags, extra = {}) {
   ball(ctx, cx, cy, R, core);
   if (extra.pair) {
     const pr = Math.max(2.6, R * 0.34);
-    for (const dx of [-0.45, 0.45]) {
-      ctx.fillStyle = PAIR_INK;
-      ctx.beginPath(); ctx.arc(cx + dx * R, cy - R * 1.12, pr, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = 'rgba(0,0,0,0.65)'; ctx.lineWidth = 1; ctx.stroke();
-    }
+    for (const dx of [-0.45, 0.45]) ball(ctx, cx + dx * R, cy - R * 1.12, pr, PAIR_INK);
   }
   return pos;
 }
@@ -161,11 +157,7 @@ function paintWindow(ctx, F, f, state, x, y, w, h, b = {}) {
         const pr = Math.max(2.6, R * 0.34);
         const px = lx2 + ((lx2 + rx2) / 2 - lx2) * u;
         const py = (cy - R * 1.12) * (1 - u) + cy * u;
-        for (const d of [-0.36, 0.36]) {
-          ctx.fillStyle = PAIR_INK;
-          ctx.beginPath(); ctx.arc(px + d * R * (1 - u), py + d * R * u, pr, 0, Math.PI * 2); ctx.fill();
-          ctx.strokeStyle = 'rgba(0,0,0,0.65)'; ctx.lineWidth = 1; ctx.stroke();
-        }
+        for (const d of [-0.36, 0.36]) ball(ctx, px + d * R * (1 - u), py + d * R * u, pr, PAIR_INK);
       }
     }
   });
@@ -219,7 +211,7 @@ function runPour(state, fid) {
 registerFixture('phpour', {
   replay: { count: f => (f.props.loop ? 0 : (f.dials.poured.value >= 1 ? 1 : 0)), at: (f, i) => withDial(f, 'poured', i) },
   demo: () => ({ dials: { poured: 1 }, props: { loop: true } }),
-  bodies3d: f => f.props.scene !== 'lewis', paint: paintPour, run: runPour, dress3d: dressPour, live: () => true });
+  bodies3d: true, paint: paintPour, run: runPour, dress3d: dressPour, live: () => true });
 
 function dressPour(f, state, c) {
   const { THREE: T, scale: s, toPlate, box } = c;

@@ -36,6 +36,6 @@ addTourText({
   cellgas: ['Gas bubble', 'Drag under a matching gas tube.'],
   cellcan: ['Cell can', 'Drag onto the rail from lowest to highest voltage.'],
   'cell:tag': ['Name card', 'Drag into the matching seat or slot.'],
-  'cell:note': ['Prediction card', 'Drag into My prediction, then press Submit.'],
+  'cell:note': ['Prediction card', 'Drag your chosen card into My prediction.'],
   'cell:chip': ['Notation token', 'Drag onto the rail in cell-notation order.']
 });

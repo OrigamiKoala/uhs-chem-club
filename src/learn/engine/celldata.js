@@ -33,7 +33,7 @@ export const NERNST_LOG = RT_F * Math.LN10;
  */
 export const METALS = Object.freeze({
   mg: { id: 'mg', symbol: 'Mg', name: 'magnesium', ion: 'Mg²⁺', n: 2, E0: -2.37,  M: 24.305,  deposit: 'silver-white' },
-  al: { id: 'al', symbol: 'Al', name: 'aluminium',  ion: 'Al³⁺', n: 3, E0: -1.66,  M: 26.982,  deposit: 'silver-white' },
+  al: { id: 'al', symbol: 'Al', name: 'aluminum',   ion: 'Al³⁺', n: 3, E0: -1.66,  M: 26.982,  deposit: 'silver-white' },
   zn: { id: 'zn', symbol: 'Zn', name: 'zinc',       ion: 'Zn²⁺', n: 2, E0: -0.76,  M: 65.38,   deposit: 'blue-grey' },
   fe: { id: 'fe', symbol: 'Fe', name: 'iron',       ion: 'Fe²⁺', n: 2, E0: -0.44,  M: 55.845,  deposit: 'dark grey' },
   ni: { id: 'ni', symbol: 'Ni', name: 'nickel',     ion: 'Ni²⁺', n: 2, E0: -0.26,  M: 58.693,  deposit: 'silver-grey' },

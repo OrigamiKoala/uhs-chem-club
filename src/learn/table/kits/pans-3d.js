@@ -74,7 +74,14 @@ export function dressRecorded(handler, opts = {}) {
     const col = new THREE.Color();
     const live = { f, state, clock: 0.001 };
     const colorOf = (css, alpha = 1) => {
-      try { col.set(String(css)); } catch { col.set(0xffffff); }
+      const s = String(css);
+      const m = s.match(/^rgba\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*,\s*([\d.]+)\s*\)$/);
+      if (m) {
+        col.setRGB(Number(m[1]) / 255, Number(m[2]) / 255, Number(m[3]) / 255);
+        alpha *= Number(m[4]);
+      } else {
+        try { col.set(s); } catch { col.set(0xffffff); }
+      }
       if (alpha < 1) col.lerp(new THREE.Color(0x100f0c), 1 - alpha);
       return col;
     };

@@ -117,7 +117,7 @@ registerFixture('phtransfer', {
   paint: paintTransfer, settle, bodies3d: true, live: () => true,
   // A wrong move is replayed: the move as the student made it, then the proton coming straight back.
   replay: { count: f => (f.props.wrong ? 1 : 0), at: (f, i) => withProps(f, { rv: i + 1 }) },
-  demo: () => ({ props: { demo: true } })
+  demo: () => null
 });
 
 /* ------------------------------------------------------------------ the proton (a piece) */

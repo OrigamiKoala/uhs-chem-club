@@ -96,13 +96,13 @@ export const STAGES = [
         note('g-three', 'Three more', { x: 30, y: 33 }),
         note('g-two', 'Two more', { x: 30, y: 52 })
       ],
-      fixtures: [tleadFixture('lead', { x: 112, y: 44 }, { play: 'methane-still', pairs: false, caption: 'One carbon alone holds four hydrogens (methane).', w: 62, h: 30 })],
+      fixtures: [tleadFixture('lead', { x: 112, y: 44 }, { play: 'methane-still', pairs: false, title: 'Reference', caption: 'One carbon alone holds four hydrogens (methane).', w: 62, h: 30 })],
       zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 112, y: 14 }, size: { w: 54, h: 18 } }] }
     }),
     hints: [
       'Look at the picture: a single carbon uses all four of its bonds to hold hydrogens.',
-      'A new carbon has to connect to a carbon that is already full.',
-      'If a carbon already has four bonds, what must it give up to form a new bond?'
+      'Think about what happens when a new carbon connects to a carbon whose four bonds are already full.',
+      'Make your best prediction — you will test it directly on the model board next.'
     ],
     check(state) {
       if (!inSlot(state, 'guess')) return { ok: false, notYet: true, msg: 'Place a prediction card in the slot.' };
@@ -171,11 +171,13 @@ export const STAGES = [
         const v = entryNumber(state.table, 'h');
         if (!(v > 0)) return { ok: false, notYet: true, msg: 'Type the number of hydrogen atoms.' };
         if (v === alkaneH(20)) return { ok: true };
-        if (v === 80) return { ok: false, msg: 'Look at the board: each carbon inside the chain holds two hydrogens, not four.' };
+        const r = buildRead(state.table, 'board');
+        if (r.nC < 2) return { ok: false, msg: 'Build chains of 2, 3, and 4 carbons on the board first to see how the hydrogen count grows.' };
+        if (v === 80) return { ok: false, msg: 'Look at the board: each carbon inside a chain holds two hydrogens, not four.' };
         if (v === 40) return { ok: false, msg: 'Look at the board: each end carbon holds one extra hydrogen compared with the middle carbons.' };
-        if (v === 60) return { ok: false, msg: 'Look at the board: each carbon inside the chain holds two hydrogens, not three.' };
+        if (v === 60) return { ok: false, msg: 'Look at the board: each carbon inside a chain holds two hydrogens, not three.' };
         if (v === 41 || v === 43) return { ok: false, msg: 'Every alkane chain on the board has an even number of hydrogens.' };
-        return { ok: false, msg: `On the board, three carbons hold 8 hydrogens and four hold 10, so ${v} does not fit that pattern.` };
+        return { ok: false, msg: `Your board shows ${r.formula}, so check how many hydrogens each added carbon brings and try again.` };
       },
       reward: {
         log: 'C₂₀H₄₂: 42 hydrogens.',
@@ -293,7 +295,7 @@ export const STAGES = [
     return {
       id: 's8-drum',
       title: 'The Sealed Drum',
-      prompt: 'A sealed drum from the swamp holds a C₄H₈ hydrocarbon with single bonds only: which molecule is it?',
+      prompt: 'A sealed drum from the swamp holds an unbranched C₄H₈ hydrocarbon with single bonds only: which molecule is it?',
       widget,
       table: thornTable({ pieces: [], fixtures: [B] }),
       hints: [

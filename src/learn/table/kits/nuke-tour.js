@@ -33,7 +33,7 @@ const FIXTURES = {
     key: f => (f.props?.mode === 'walk' ? 'fx_nchart_walk' : f.props?.legend ? 'fx_nchart_move' : f.props?.band ? 'fx_nchart_band' : 'fx_nchart'),
     dials: false,
     text: f => {
-      if (f.props?.mode === 'walk') return 'Tap "Alpha" or "Beta" to move the marker one decay at a time from the starting nucleus. Tap Undo to step back.';
+      if (f.props?.mode === 'walk') return 'Tap "Alpha", "+2 Alpha", "Beta", or "+2 Beta" to step the marker from the starting nucleus. Tap Undo to step back.';
       if (f.props?.legend) return 'Tap Alpha, Beta, or Positron beside the chart to preview where that decay lands and select your answer.';
       if (f.props?.band && f.props?.mode === 'columns') return 'Filled amber squares are stable nuclei (bismuth-209 decays too slowly to measure, so it is drawn stable). Tap a column to inspect an element\'s stable isotopes.';
       if (f.props?.eq) return 'Each square is one nucleus: protons increase to the right, neutrons upward. Tap a square to select it (including the starting square) and check the equation underneath.';
@@ -41,7 +41,7 @@ const FIXTURES = {
     }
   },
   'nuke:nlead': {
-    title: 'Watch first', dials: false,
+    title: 'Comparison clip', dials: false,
     text: 'Watch the short looping comparison, then drag a card into "My prediction". Predictions are never graded.'
   },
   'nuke:ndrum': {

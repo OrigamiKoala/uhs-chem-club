@@ -72,11 +72,11 @@ export const STAGES = [
         })
       ],
       zones: {
-        slots: [{ id: 'ans', label: 'Effect of doubling [A]', at: { x: 128, y: 22 }, size: { w: 38, h: 14 } }]
+        slots: [{ id: 'ans', label: 'Answer', at: { x: 128, y: 22 }, size: { w: 38, h: 14 } }]
       }
     }),
     hints: [
-      'Set "[A]" to 0.10 and press "Run", then set "[A]" to 0.20 and press "Run".',
+      'Look at the Rate column in the Initial-rates log for two different [A] rows.',
       'Compare the two initial rates in the log when [A] doubles.',
       'Check how many times larger the second rate is than the first.'
     ],
@@ -86,7 +86,7 @@ export const STAGES = [
         return { ok: false, notYet: true, msg: 'Run at least two concentrations of A to compare them in the log.' };
       }
       const card = Object.values(state.table.pieces).find(p => p.zone === 'slot:ans');
-      if (!card) return { ok: false, notYet: true, msg: 'Place a card in "Effect of doubling [A]".' };
+      if (!card) return { ok: false, notYet: true, msg: 'Place a card in "Answer".' };
       if (card.id === 'four') return { ok: false, msg: 'Check the two rows in the log: the rate did not jump by 4×.' };
       if (card.id === 'same') return { ok: false, msg: 'Check the two rows in the log: the rate changed when [A] doubled.' };
       if (card.id === 'half') return { ok: false, msg: 'Check the two rows in the log: the rate went up, not down.' };
@@ -143,11 +143,15 @@ export const STAGES = [
       }
     }),
     hints: [
-      'Change one dial at a time: run the baseline, double only [B] and run, then reset [B] and double only [C].',
+      'Look at two rows in the log where only one feed concentration changed.',
       'Compare each new row in the log with the baseline row.',
       'See how many times larger the rate gets when [B] doubles, and whether doubling [C] changes it at all.'
     ],
     check(state) {
+      const rows = state.table.fixtures.log.props.rows || [];
+      if (rows.length < 2) {
+        return { ok: false, notYet: true, msg: 'Run at least two settings on the vessel to compare rows in the log first.' };
+      }
       const pieces = Object.values(state.table.pieces);
       const placed = pieces.filter(p => p.zone && p.zone.startsWith('tray:'));
       if (placed.length < 2) {
@@ -175,7 +179,7 @@ export const STAGES = [
     title: 'Writing the Law',
     briefing: {
       speaker: SPEAKER,
-      body: 'A rate law has the form rate = k[A]^a[B]^b[C]^c, where k is the rate constant and each exponent is a feed\'s order. Doubling a feed gives 1× rate for order 0, 2× for order 1, and 4× for order 2.'
+      body: 'A rate law has the form rate = k[A]ᵃ[B]ᵇ[C]ᶜ, where k is the rate constant and each exponent is a feed\'s order. Doubling a feed gives 1× rate for order 0, 2× for order 1, and 4× for order 2.'
     },
     prompt: 'What is the rate law for this reaction?',
     widget,
@@ -205,8 +209,8 @@ export const STAGES = [
       zones: {}
     }),
     hints: [
-      'Tap 0, 1, or 2 on each reactant\'s row on the rate-law board.',
-      'Pick two rows in the log where only one concentration changes.',
+      'Look at pairs of rows in the measured log where only one feed concentration changes.',
+      'Compare how many times larger the rate gets when a single feed doubles.',
       'Match each doubling effect to its order: 1× is order 0, 2× is order 1, and 4× is order 2.'
     ],
     check(state) {
@@ -235,7 +239,7 @@ export const STAGES = [
     title: 'Finding k',
     briefing: {
       speaker: SPEAKER,
-      body: 'Plug any row from the log into the rate law to solve for k. Its units, L²/(mol²·s), make the rate come out in mol/(L·s).',
+      body: 'Plug any row from the log into the rate law to solve for k (use the calculator if helpful). Its units, L²/(mol²·s), make the rate come out in mol/(L·s).',
       worked: [
         'Example: rate = 0.020 = k × 0.10 × 0.20²',
         '0.10 × 0.04 = 0.0040',
@@ -355,7 +359,7 @@ export const SOLUTIONS = [
 
 export const MISSES = [
   [runFx('v1'), dial('v1', 'A', 2), runFx('v1'), put('four', 'slot:ans')],
-  [put('B', 'tray:double'), put('C', 'tray:same')],
+  [runFx('v1'), dial('v1', 'B', 2), runFx('v1'), put('B', 'tray:double'), put('C', 'tray:same')],
   [dial('board', 'o0', 1), dial('board', 'o1', 1), dial('board', 'o2', 0)],
   [{ type: { entry: 'k', value: '0.2' } }],
   [{ type: { entry: 'rate', value: '0.12' } }]

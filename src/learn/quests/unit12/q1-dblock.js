@@ -67,7 +67,7 @@ export const STAGES = [
     return {
       id: 's1-vanadium',
       title: 'Vanadium',
-      briefing: { speaker: SPEAKER, body: 'Vanadium has five outer electrons beyond its full inner shells. The 3d subshell has five equal-energy orbitals, each holding up to two electrons.' },
+      briefing: { speaker: SPEAKER, body: 'Vanadium has five outer electrons beyond its full inner shells. In a neutral atom, 4s sits lower in energy than the five equal-energy 3d orbitals, and each orbital holds up to two electrons.' },
       prompt: 'Arrange vanadium\'s five outer electrons in their lowest-energy orbitals.',
       widget,
       table: lodeTable({ pieces: [], fixtures: [L.fixture] }),
@@ -131,7 +131,7 @@ export const STAGES = [
         note('g-4s', 'The two in 4s', { x: 32, y: 33 }),
         note('g-one', 'One from 4s and one from 3d', { x: 32, y: 52 })
       ],
-      fixtures: [lodeLeadFixture('lead', { x: 112, y: 44 }, { scene: 'fill-fe', w: 62, h: 30 })],
+      fixtures: [lodeLeadFixture('lead', { x: 112, y: 44 }, { scene: 'fill-fe', title: 'Neutral iron', w: 62, h: 30 })],
       zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 112, y: 14 }, size: { w: 54, h: 18 } }] }
     }),
     hints: [
@@ -190,7 +190,7 @@ export const STAGES = [
     return {
       id: 's5-co3',
       title: 'Cobalt(III)',
-      prompt: 'Remove three electrons from cobalt to build the Co³⁺ ion.',
+      prompt: 'Remove three electrons from cobalt to build cobalt(III), Co³⁺ (the Roman numeral III means +3).',
       widget,
       table: lodeTable({ pieces: [], fixtures: [L.fixture] }),
       hints: [
@@ -227,10 +227,10 @@ export const STAGES = [
           L.fixture,
           plaqueFixture('drum', 'The sealed drum', { x: 22, y: 14 }, ['A 3+ ion', 'Five 3d electrons'], { w: 38 })
         ],
-        zones: { slots: [L.slot, { id: 'answer', label: 'The drum\'s metal', at: { x: 22, y: 36 }, size: { w: 26, h: 14 } }] }
+        zones: { slots: [L.slot, { id: 'answer', label: 'Answer: drum metal', at: { x: 22, y: 36 }, size: { w: 26, h: 14 } }] }
       }),
       hints: [
-        'Drop each metal card onto "Load an atom" and remove three electrons.',
+        'Inspect each metal on "Load an atom" after removing three electrons.',
         'Compare how many 3d electrons remain with the five listed on the drum.',
         'Two electrons leave from 4s and the third leaves from 3d, so the neutral atom started with one more 3d electron.'
       ],

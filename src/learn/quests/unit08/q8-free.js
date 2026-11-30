@@ -113,7 +113,7 @@ export const STAGES = [
       zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 124, y: 24 }, size: { w: 46, h: 16 } }] }
     }, { h: 78 }),
     hints: [
-      'Drag one prediction card into the slot.',
+      'Look at the two-well animation and notice what negative vs positive ΔG° means.',
       'Think about what a positive ΔG° means for how much product forms.',
       'Pick the card that best matches what you expect once the vessel settles.'
     ],
@@ -154,7 +154,7 @@ export const STAGES = [
       }
     }, { h: 74 }),
     hints: [
-      'Press "Run" on all three vessels, then place a ΔG° card under each.',
+      'Look at the settled product and reactant bars on all three vessels.',
       'Compare how much product each vessel holds with the ΔG° values on the cards.',
       'A more negative ΔG° produces more product at equilibrium.'
     ],
@@ -185,7 +185,7 @@ export const STAGES = [
     title: 'K From ΔG°',
     briefing: {
       speaker: 'Vess',
-      body: 'ΔG° and K are linked by K = e^(−ΔG° ÷ RT), where R = 8.314 J/(mol·K), T is in kelvin, and ΔG° is in J/mol. Use exp(x) on the calculator.',
+      body: 'ΔG° and K are linked by K = exp(−ΔG° ÷ RT), where R = 8.314 J/(mol·K), T is in kelvin, and ΔG° is in J/mol. Use exp(x) on the calculator.',
       worked: [
         'For ΔG° = −5.0 kJ/mol at 298 K:',
         '−ΔG° = 5000 J/mol',
@@ -205,7 +205,7 @@ export const STAGES = [
       ]
     }),
     hints: [
-      'Use the calculator and type K in the answer box.',
+      'Look at the Given plate (K = exp(−ΔG° ÷ RT)) and check the units of ΔG° and R.',
       'Convert −10.0 kJ/mol to −10,000 J/mol first so the units match R = 8.314 J/(mol·K).',
       'Divide −ΔG° (in J/mol) by RT, then apply exp() to that result.'
     ],
@@ -240,7 +240,7 @@ export const STAGES = [
       ]
     }),
     hints: [
-      'Compare the ΔH and TΔS bars for each salt, then tap your choice.',
+      'Look at the ΔH and TΔS bars on each of the three salt panels.',
       'Use ΔG = ΔH − TΔS to check which salt gives a negative result.',
       'Find the salt whose TΔS bar is larger than its ΔH bar.'
     ],
@@ -279,7 +279,7 @@ export const STAGES = [
       zones: { slots: [{ id: 'why', label: 'What the beaker shows', at: { x: 122, y: 22 }, size: { w: 46, h: 16 } }] }
     }, { h: 72 }),
     hints: [
-      'Press "Run" on the beaker, then place a card in the slot.',
+      'Look at the thermometer, the salt on the bottom, and the ΔH and TΔS bars after running.',
       'Compare the ΔH and TΔS bars with the thermometer drop and the remaining salt.',
       'A salt dissolves when ΔG = ΔH − TΔS is negative, even if ΔH is positive.'
     ],
@@ -304,7 +304,7 @@ export const STAGES = [
   {
     id: 's6-couple',
     title: 'Two Reactions Together',
-    briefing: 'Cells use ATP to drive uphill reactions. Splitting ATP into ADP and phosphate (Pi) has ΔG° = −30.5 kJ/mol.',
+    briefing: 'Cells pair uphill reactions with ATP splitting (ATP and ADP are cell energy carriers; Pi is phosphate; ΔG° = −30.5 kJ/mol).',
     prompt: 'Which two reactions add up to glucose + ATP → glucose-6-phosphate + ADP?',
     widget,
     table: pansTable({
@@ -320,7 +320,7 @@ export const STAGES = [
       zones: { trays: [{ id: 'stack', label: 'The stack', at: { x: 76, y: 33 }, size: { w: 50, h: 52 }, cell: 48, cellH: 13 }] }
     }, { h: 78 }),
     hints: [
-      'Drag two reaction cards into the stack tray.',
+      'Look at the substances on each reaction card and the target equation on the right.',
       'Pick two cards whose shared substances (like Pi and H₂O) sit on opposite sides so they cancel.',
       'Check that the leftover substances match glucose + ATP → glucose-6-phosphate + ADP.'
     ],
@@ -354,7 +354,7 @@ export const STAGES = [
       ]
     }),
     hints: [
-      'Compare the ΔH and TΔS bars on each reaction, then tap your choice.',
+      'Look at both the ΔH and TΔS bars on each of the three reactions.',
       'Compare both bars together (ΔH − TΔS), not ΔH alone.',
       'The reaction with the most negative ΔG° = ΔH − TΔS makes the most product.'
     ],

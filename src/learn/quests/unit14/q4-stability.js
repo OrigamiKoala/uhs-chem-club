@@ -77,13 +77,15 @@ export const STAGES = [
       ]
     }),
     hints: [
-      'Tap columns on the chart to see which isotopes of each element are stable.',
+      'Look at the amber stable squares and the dashed equal-number line on the chart.',
       'Compare where the filled squares sit relative to the dashed equal-number line.',
       'Squares on the dashed line have equal neutrons and protons, while squares above it have more neutrons.'
     ],
     check(state) {
       const pick = chosenIndex(state.table, 'ans');
       if (!pick) return { ok: false, notYet: true, msg: 'Tap one of the three choices.' };
+      const inspected = chartPick(state.table, 'chart');
+      if (!inspected) return { ok: false, notYet: true, msg: 'Inspect at least one element column on the chart first.' };
       if (pick === 1) return { ok: true };
       if (pick === 2) return { ok: false, msg: 'Stable calcium has 20 protons and 20 neutrons, not twice as many.' };
       return { ok: false, msg: 'Every filled square up to calcium sits on or just above the dashed line.' };
@@ -108,9 +110,9 @@ export const STAGES = [
       zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 112, y: 30 }, size: { w: 46, h: 16 } }] }
     }),
     hints: [
-      'There is no wrong prediction, so drag the card you expect into the slot.',
-      'Protons all have a positive charge, and like charges repel each other.',
-      'Think about what a nucleus packed with 82 protons needs to hold together.'
+      'There is no wrong prediction, so choose what you expect for lead\'s 82 protons.',
+      'Compare lead\'s size (82 protons) with the light elements up to calcium you just saw.',
+      'Decide whether you expect the equal-number pattern to continue or bend for heavier nuclei.'
     ],
     check(state) {
       if (!inSlot(state, 'guess')) return { ok: false, notYet: true, msg: 'Drag a prediction card into the slot.' };
@@ -141,13 +143,14 @@ export const STAGES = [
         ]
       }),
       hints: [
-        'Tap a light column and a heavy column on the chart, and watch the repulsion and hold bars.',
+        'Look at where the amber band sits for heavy elements and watch the repulsion and hold bars.',
         'Notice where the amber band bends relative to the dashed line for heavy elements.',
         'Neutrons add strong-force attraction without adding electrical repulsion, so ask what heavy nuclei need more of.'
       ],
       check(state) {
         const pick = chosenIndex(state.table, 'ans');
         if (!pick) return { ok: false, notYet: true, msg: 'Tap one of the three choices.' };
+        if (!chartPick(state.table, 'chart')) return { ok: false, notYet: true, msg: 'Inspect at least one element column on the chart first.' };
         if (pick === 1) return { ok: true };
         return { ok: false, msg: 'Stable lead nuclei hold 122 to 126 neutrons alongside their 82 protons.' };
       },
@@ -170,7 +173,7 @@ export const STAGES = [
     prompt: 'Which decay moves carbon-14 from above the band of stability onto the band?',
     Z: 6, N: 8, label: 'Carbon-14', z: [1, 10], n: [0, 12], answer: 'beta',
     hints: [
-      'Tap each decay button beside the chart to preview where its arrow lands.',
+      'Look at where carbon-14 sits relative to the filled amber squares.',
       'Compare carbon-14\'s neutron count with the stable carbon isotopes in its column.',
       'Pick the decay whose arrow lands on a filled amber square.'
     ],
@@ -184,7 +187,7 @@ export const STAGES = [
     prompt: 'Which decay moves oxygen-15 from below the band of stability onto the band?',
     Z: 8, N: 7, label: 'Oxygen-15', z: [1, 10], n: [0, 12], answer: 'positron',
     hints: [
-      'Tap each decay button beside the chart to preview where its arrow lands.',
+      'Look at where oxygen-15 sits relative to the filled amber squares.',
       'Compare oxygen-15\'s neutron count with the stable oxygen isotopes in its column.',
       'Pick the decay whose arrow lands on a filled amber square.'
     ],
@@ -199,7 +202,7 @@ export const STAGES = [
     prompt: 'With 84 protons past the end of the band, which decay brings polonium-210 onto the band?',
     Z: 84, N: 126, label: 'Polonium-210', z: [76, 90], n: [118, 132], answer: 'alpha',
     hints: [
-      'Find polonium-210 past the 83-proton line and tap the decay buttons to preview.',
+      'Look at polonium-210 past the 83-proton line relative to the filled amber squares.',
       'Compare how many protons each decay removes.',
       'Pick the decay whose arrow lands on a filled amber square.'
     ],
@@ -220,13 +223,14 @@ export const STAGES = [
     entry: { id: 'ratio', label: 'Neutrons per proton', unit: '' },
     table: nukeTable({ pieces: [], fixtures: [nchartFixture('chart', { x: 74, y: 31 }, { z: [70, 83], n: [112, 124], band: true, line: false, mode: 'pick', marks: [{ Z: 79, N: 118, label: 'Gold-197' }], w: 140, h: 60 })] }),
     hints: [
-      'Tap the marked gold-197 square to read its proton and neutron counts.',
+      'Look at gold-197\'s proton and neutron counts on the chart.',
       'Set up a division comparing the neutrons to the protons.',
       'Divide neutrons by protons, not protons by neutrons.'
     ],
     check(state) {
       const v = entryNumber(state.table, 'ratio');
       if (v == null) return { ok: false, notYet: true, msg: 'Type the ratio in the box.' };
+      if (!chartPick(state.table, 'chart')) return { ok: false, notYet: true, msg: 'Inspect the gold-197 square on the chart first.' };
       if (v >= 1.48 && v <= 1.5 + 1e-9) return { ok: true };
       if (Math.abs(v - 2.49) < 0.02) return { ok: false, msg: 'That is 197 ÷ 79, which uses the mass number (protons plus neutrons) instead of neutrons alone.' };
       if (Math.abs(v - 0.67) < 0.02) return { ok: false, msg: 'That is 79 ÷ 118, protons per neutron instead of neutrons per proton.' };

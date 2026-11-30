@@ -294,7 +294,7 @@ function paintCplx(ctx, f, state, b) {
     say(ctx, on ? 'Marked' : 'Tap to mark', F.x(f.size.w - 2.2), F.y(f.size.h - 3.2), F.size(1.9, 6.2), { align: 'right', color: on ? C.amber : C.dim, weight: 700 });
   }
   if (p.meter) {
-    say(ctx, `Charge of the whole: ${signed(r.charge)}`, F.x(f.size.w - 2.2), F.y(f.size.h - 3.4), F.size(2.2, 7), { align: 'right', color: C.amber, weight: 700 });
+    say(ctx, `Overall charge: ${signed(r.charge)}`, F.x(f.size.w - 2.2), F.y(f.size.h - 3.4), F.size(2.2, 7), { align: 'right', color: C.amber, weight: 700 });
   }
   paintPick(ctx, f, state, b);
 }

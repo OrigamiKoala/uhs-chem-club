@@ -117,9 +117,9 @@ export const STAGES = [
       zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 124, y: 24 }, size: { w: 46, h: 16 } }] }
     }, { h: 78 }),
     hints: [
-      'Drag one prediction card into the slot.',
-      'Think about what individual particles are doing, not just the flat totals.',
-      'A flat graph only shows steady totals; decide if particles must stop changing to keep totals steady.'
+      'Look at the flat part of the graph after the amounts stop changing.',
+      'Compare the steady totals with what individual particles might still be doing.',
+      'Pick the card that best matches what you think is happening inside the vessel.'
     ],
     check(state) {
       const card = pieceIn(state.table, 'guess');
@@ -154,7 +154,7 @@ export const STAGES = [
     }),
     hints: [
       'Watch the ringed particles in the strip below the graph, then set the dial.',
-      'Notice whether the ringed particles stay one colour or keep switching back and forth.',
+      'Notice whether the ringed particles stay one color or keep switching back and forth.',
       'Check both change counts under the graph to see if changes happen both ways.'
     ],
     check(state) {
@@ -162,7 +162,7 @@ export const STAGES = [
       if (v === 3) return { ok: false, notYet: true, msg: 'Choose an answer on the dial.' };
       if (v === 2) return { ok: true };
       const r = panRead(state.table, 'pan');
-      return { ok: false, msg: `The ringed particles switched colour ${ringedChanges(r)} times—both orange to blue and blue to orange kept happening.` };
+      return { ok: false, msg: `The ringed particles switched color ${ringedChanges(r)} times—both orange to blue and blue to orange kept happening.` };
     },
     get reward() {
       const g = recall(QUEST_KEY);
@@ -188,7 +188,7 @@ export const STAGES = [
       ]
     }),
     hints: [
-      'Press "Run" to settle the vessel; the dashed lines show Stage 1 (starting from butane alone).',
+      'Look at the dashed Stage 1 lines alongside the solid lines for this vessel.',
       'Compare where the solid orange butane line flattens against the dashed orange line.',
       'Ignore tiny wobbles and check whether the two orange lines level off at the same height.'
     ],
@@ -269,11 +269,11 @@ export const STAGES = [
       ],
       zones: {
         slots: [
-          { id: 'l1', label: 'Vessel 1 is written', at: { x: 28, y: 54 }, size: { w: 32, h: 10 } },
-          { id: 'l2', label: 'Vessel 2 is written', at: { x: 78, y: 54 }, size: { w: 32, h: 10 } }
+          { id: 'l1', label: 'Vessel 1 is written', at: { x: 28, y: 56 }, size: { w: 34, h: 14 } },
+          { id: 'l2', label: 'Vessel 2 is written', at: { x: 78, y: 56 }, size: { w: 34, h: 14 } }
         ]
       }
-    }, { h: 68 }),
+    }, { h: 72 }),
     hints: [
       'Check the P→R count under each graph to see whether product turns back into reactant.',
       'See which vessel uses up all its reactant and which keeps both reactant and product.',

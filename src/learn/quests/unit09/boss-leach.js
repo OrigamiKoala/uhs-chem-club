@@ -25,7 +25,7 @@
 import { createRunner, stateFromScript, entryNumber } from '../../engine/stagerunner.js';
 import { session } from '../../../session.js';
 import {
-  phTable, selectorFixture, plaqueFixture, tag, pieceIn, dialValue, flaskFixture, scaleFlask, scaleMeter, buretteFixture, mixFixture,
+  phTable, selectorFixture, plaqueFixture, tag, pieceIn, dialValue, flaskFixture, scaleFlask, scaleMeter, buretteFixture, buretteRead, mixFixture,
   flaskSol, windowOf, concText, strengthText
 } from '../../table/kits/ph.js';
 import { meterPiece } from '../../table/kits/ph.js';
@@ -137,7 +137,7 @@ export const STAGES = [
       intent: 'The Leach holds three flasks up to its meter, each at a temperature of its own.'
     },
     hints: [
-      'Drag the pH meter onto each flask to read its pH and ion counter, then pick the neutral flask.',
+      'Look at each flask’s pH and ion counter (H₃O⁺ vs OH⁻).',
       'Compare each flask’s H₃O⁺ and OH⁻ concentrations on the ion counter.',
       'Neutral means [H₃O⁺] equals [OH⁻], even when temperature shifts pH away from 7.'
     ],
@@ -182,7 +182,7 @@ export const STAGES = [
       intent: 'The Leach draws three acids from three vats, each at a concentration of its own.'
     },
     hints: [
-      'Put the pH meter on the first flask, compare all three windows, then drag the cards onto the rail.',
+      'Look at each flask’s concentration and ionized count in its window.',
       'Compare both the concentration and the fraction ionized in each flask.',
       'Lower pH means higher [H₃O⁺], which depends on concentration times fraction ionized.'
     ],
@@ -229,7 +229,7 @@ export const STAGES = [
       intent: 'The Leach pours three salts into its vats and calls them all safe.'
     },
     hints: [
-      'Put the pH meter on the salt flasks, check the strong-parents plate, then drag each card into its tray.',
+      'Look at the salt flasks’ pH readings and the strong-parents plate.',
       'Compare each flask’s reading with the ions listed on the plate.',
       'Ions from strong parents leave water neutral; an ion from a weak parent shifts the pH.'
     ],
@@ -258,7 +258,7 @@ export const STAGES = [
   {
     id: 'p4-dye',
     title: 'Phase 4 · The Dosing Run',
-    prompt: 'When HCl is poured into the ammonia flask, which indicator changes colour at equivalence?',
+    prompt: 'When HCl is poured into the ammonia flask, which indicator changes color at equivalence?',
     widget,
     table: phTable({
       pieces: DYES.map((id, i) => tag(`c-${id}`, INDICATORS[id].name[0].toUpperCase() + INDICATORS[id].name.slice(1), { x: 112, y: 12 + i * 17 })),
@@ -267,7 +267,7 @@ export const STAGES = [
           samples: [{ title: 'Ammonia', sub: ['25.0 mL, 0.10 M', 'tube: hydrochloric acid'], ...P4_SPEC, meter: true }], cap: 40, rack: DYES
         })
       ],
-      zones: { slots: [{ id: 'dye', label: 'My indicator', at: { x: 150, y: 40 }, size: { w: 36, h: 14 } }] }
+      zones: { slots: [{ id: 'dye', label: 'Answer', at: { x: 150, y: 40 }, size: { w: 36, h: 14 } }] }
     }, { w: 180, h: 96 }),
     foes: LEACH_FOE,
     encounter: {
@@ -276,9 +276,9 @@ export const STAGES = [
       intent: 'The Leach doses a vat of ammonia from a tube of acid.'
     },
     hints: [
-      'Pour HCl while watching the pH readout and the four indicator tubes, then place a card in the slot.',
-      'Compare the volume where each indicator changes colour with the equivalence volume.',
-      'Look for the indicator that changes colour right across the steep pH drop at equivalence.'
+      'Watch the pH readout and the four indicator tubes as HCl is poured.',
+      'Compare the volume where each indicator changes color with the equivalence volume.',
+      'Look for the indicator that changes color right across the steep pH drop at equivalence.'
     ],
     check(state) {
       const card = pieceIn(state.table, 'dye');
@@ -294,7 +294,7 @@ export const STAGES = [
       return {
         log: 'Methyl red turned over at the steep fall.',
         title: 'An Indicator for a Base',
-        body: `Ammonia reached equivalence at ${mL1(eq)} mL and pH ${fmt(pH, 2)}. Methyl red changes colour right through that pH, making it the right indicator.`
+        body: `Ammonia reached equivalence at ${mL1(eq)} mL and pH ${fmt(pH, 2)}. Methyl red changes color right through that pH, making it the right indicator.`
       };
     }
   },
@@ -320,7 +320,7 @@ export const STAGES = [
       intent: 'The Leach mixes acid and salt in a flask and wants it held at one pH.'
     },
     hints: [
-      'Use the pKa and target pH on the plate, then type the decimal ratio.',
+      'Look at the pKa and target pH on the plate alongside the two reference flasks.',
       'Compare the target pH with the pKa to see whether you need more acetate or more acetic acid.',
       'Subtract pKa from the target pH, then raise 10 to that power to get the ratio.'
     ],
@@ -353,7 +353,7 @@ export const DEBRIEF = {
   sections: [
     {
       heading: 'What You Found',
-      body: 'The Leach stops drawing and stands still. In its last vat is a sample the Fifth labelled only "acid", with nothing measured.'
+      body: 'The Leach stops drawing and stands still. In its last vat is a sample the Fifth labeled only "acid", with nothing measured.'
     },
     {
       heading: 'Why It Is Worth It',
@@ -384,7 +384,7 @@ export const SOLUTIONS = [
 export const MISSES = [
   [put('meter', 'slot:f3.seat'), dial('pick', 'value', 3)],
   [...rail(['hf', 'acetic', 'formic'])],
-  [put('c-nh4no3', 'tray:neutral'), put('c-na2co3', 'tray:basic'), put('c-kcl', 'tray:neutral')],
+  [put('meter', 'slot:f1.seat'), put('c-nh4no3', 'tray:neutral'), put('c-na2co3', 'tray:basic'), put('c-kcl', 'tray:neutral')],
   [{ run: 'bur' }, put('c-bromothymol', 'slot:dye')],
   [typed('ratio', '0.44')]
 ];

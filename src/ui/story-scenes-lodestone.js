@@ -40,14 +40,14 @@ function dblock(ctx, w, h, t) {
   ground(ctx, w, h);
   const fill = Math.min(8, Math.floor(ease(win(t, 0.02, 0.3)) * 8.999));
   if (t < 0.36) {
-    ladder(ctx, 260, 330, 0, Math.min(2, fill), Math.max(0, fill - 2), `Iron: ${fill} of 8 outer electrons`);
+    ladder(ctx, 260, 330, 0, Math.min(2, fill), Math.max(0, fill - 2), 'Fe');
     return;
   }
   // The charge rises to +2: the levels glide, then the two 4s electrons leave.
   const q = t < 0.7 ? 2 * ease(win(t, 0.36, 0.5)) : 2 + ease(win(t, 0.72, 0.85));
   const s = t < 0.55 ? 2 : 0;
   const d = t < 0.86 ? 6 : 5;
-  const name = t < 0.55 ? 'Iron, taking a charge' : t < 0.86 ? 'Fe²⁺: 3d⁶' : 'Fe³⁺: 3d⁵, the sealed drum';
+  const name = t < 0.55 ? 'Fe⁺' : t < 0.86 ? 'Fe²⁺ (3d⁶)' : 'Fe³⁺ (3d⁵)';
   ladder(ctx, 260, 330, Math.min(1, q), s, d, name);
   if (t > 0.5 && t < 0.7) {
     const p = win(t, 0.55, 0.68);
@@ -89,10 +89,15 @@ function charges(ctx, w, h, t) {
     const hh = (v / 4000) * 240 * p;
     ctx.fillStyle = D3; ctx.fillRect(x, 400 - hh, 110, hh);
     if (p >= 1) text(ctx, `${Math.round(v).toLocaleString('en-US')} kJ/mol`, x + 55, 400 - hh - 18, { size: 20, color: C.text, weight: 700 });
-    text(ctx, `${name}: next electron`, x + 55, 432, { size: 20, color: C.text });
-    // Draw the 3d boxes above to show Fe²⁺'s paired electron leaving.
+    text(ctx, name, x + 55, 432, { size: 22, color: C.text, weight: 700 });
+    // Draw the 3d boxes above and animate Fe²⁺'s paired electron lifting away.
     fillLevel(5, dCount).forEach((n, i) => box(ctx, x - 75 + i * 50, 72, n, i === 0 && dCount === 6 ? C.amber : D3));
-    text(ctx, dCount === 6 ? 'paired 3d leaves more easily' : 'all five 3d unpaired', x + 55, 130, { size: 16, color: dCount === 6 ? C.amber : C.dust });
+    if (dCount === 6 && p > 0.35) {
+      const lp = Math.min(1, (p - 0.35) / 0.65);
+      ctx.globalAlpha = 1 - lp;
+      ctx.fillStyle = C.amber; ctx.beginPath(); ctx.arc(x - 46, 90 - lp * 48, 8, 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = 1;
+    }
   }
 }
 
@@ -125,7 +130,6 @@ function complexScene(ctx, w, h, t) {
     const order = [0, 2, 1, 3];
     const ligs = OCT.map((_, i) => (order.indexOf(i) >= 0 && order.indexOf(i) < k ? 'nh3' : 'h2o'));
     complex(ctx, 480, 260, 130, 'Cu²⁺', ligs);
-    text(ctx, `${k} of 4 water molecules in the plane replaced by ammonia`, 480, 470, { size: 20, color: C.text });
     return;
   }
   if (t < 0.64) {
@@ -137,19 +141,19 @@ function complexScene(ctx, w, h, t) {
     ctx.fillStyle = '#6f8fb0'; ctx.beginPath(); ctx.arc(nx, 260, 26, 0, Math.PI * 2); ctx.fill();
     text(ctx, 'N', nx, 260, { size: 20, color: '#0e1218', weight: 700 });
     for (const dy of [-9, 9]) { ctx.fillStyle = '#6f8fb0'; ctx.beginPath(); ctx.arc(nx - 40 - 10 * p, 260 + dy, 7, 0, Math.PI * 2); ctx.fill(); ctx.strokeStyle = '#d8e4f0'; ctx.stroke(); }
-    text(ctx, 'copper\'s 3d electrons: 9', 330, 360, { size: 20, color: C.text });
-    text(ctx, 'two from nitrogen\'s lone pair', 620, 360, { size: 20, color: C.text });
+    text(ctx, '3d⁹', 330, 355, { size: 22, color: C.text, weight: 700 });
+    text(ctx, 'NH₃', nx, 355, { size: 22, color: C.text, weight: 700 });
     return;
   }
   complex(ctx, 220, 250, 100, 'Fe³⁺', ['h2o', 'h2o', 'h2o', 'h2o', 'h2o', 'h2o']);
-  text(ctx, '6 bonded', 220, 420, { size: 20, color: C.text, weight: 700 });
+  text(ctx, '6', 220, 420, { size: 24, color: C.text, weight: 700 });
   if (t > 0.72) {
     complex(ctx, 480, 250, 100, 'Cu²⁺', ['cl', 'cl', 'cl', 'cl', '', '']);
-    text(ctx, '4 bonded', 480, 420, { size: 20, color: C.text, weight: 700 });
+    text(ctx, '4', 480, 420, { size: 24, color: C.text, weight: 700 });
   }
   if (t > 0.84) {
     complex(ctx, 740, 250, 100, 'Cr³⁺', ['cl', 'cl', 'h2o', 'h2o', 'h2o', 'h2o']);
-    text(ctx, '+3 − 2 = +1', 740, 420, { size: 20, color: C.text, weight: 700 });
+    text(ctx, '+1', 740, 420, { size: 24, color: C.text, weight: 700 });
   }
 }
 
@@ -179,12 +183,11 @@ function shapes(ctx, w, h, t) {
     const pts = ring.map((r, i) => { const v = r.map((x, k) => x + (tgt[i][k] - x) * g); const m = Math.hypot(...v) || 1; return { ...proj(v.map(x => x / m)), i }; }).sort((a, b) => a.d - b.d);
     for (const q of pts) { const x = cx + q.x * R; const y = cy + q.y * R; ctx.strokeStyle = C.steel; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(x, y); ctx.stroke(); ctx.lineWidth = 1; ctx.fillStyle = INK[ligs[q.i]]; ctx.beginPath(); ctx.arc(x, y, 15, 0, Math.PI * 2); ctx.fill(); }
     ctx.fillStyle = '#b88a5a'; ctx.beginPath(); ctx.arc(cx, cy, 24, 0, Math.PI * 2); ctx.fill();
-    text(ctx, g < 1 ? 'released from a flat ring' : 'an octahedron: 90° between neighbours', cx, 470, { size: 22, color: C.text });
+    if (g >= 0.95) text(ctx, '90°', cx + 52, cy - 52, { size: 22, color: C.amber, weight: 700 });
     return;
   }
-  square(ctx, 300, 240, 110, ['cl', 'cl', 'nh3', 'nh3'], t > 0.64 ? 'cis' : 'model A');
-  square(ctx, 660, 240, 110, ['cl', 'nh3', 'cl', 'nh3'], t > 0.64 ? 'trans' : 'model B');
-  if (t > 0.45 && t < 0.64) text(ctx, 'no rotation or flip matches B to A', 480, 470, { size: 22, color: C.amber, weight: 700 });
+  square(ctx, 300, 240, 110, ['cl', 'cl', 'nh3', 'nh3'], t > 0.64 ? 'cis' : 'A');
+  square(ctx, 660, 240, 110, ['cl', 'nh3', 'cl', 'nh3'], t > 0.64 ? 'trans' : 'B');
 }
 
 /** A spectrum strip at (x0, y0) with the bands of `cx` dark. */
@@ -202,16 +205,21 @@ function colour(ctx, w, h, t) {
   ground(ctx, w, h);
   if (t < 0.32) {
     spectrum(ctx, 200, 200, 560, 60, 'cu-aq', ease(win(t, 0.05, 0.25)));
-    text(ctx, 'copper(II) in water: orange and red absorbed', 480, 330, { size: 22, color: C.text });
+    text(ctx, '[Cu(H₂O)₆]²⁺', 480, 330, { size: 24, color: C.text, weight: 700 });
     return;
   }
   if (t < 0.64) {
     const g = ease(win(t, 0.34, 0.5));
     const base = 380; const gap = photonKJ(500) * 0.9 * g;
-    for (let i = 0; i < 3; i++) { ctx.strokeStyle = D3; ctx.lineWidth = 3; ctx.strokeRect(300 + i * 60, base - 10 * g, 48, 40); }
-    for (let i = 0; i < 2; i++) { ctx.strokeStyle = D3; ctx.lineWidth = 3; ctx.strokeRect(330 + i * 60, base - 40 - gap, 48, 40); }
-    ctx.lineWidth = 1;
-    if (t > 0.5) { ctx.strokeStyle = '#4f9a52'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(620, base); ctx.lineTo(620, base - gap); ctx.stroke(); ctx.lineWidth = 1; text(ctx, 'a green photon fits the gap', 700, base - gap / 2, { size: 20, color: C.text, align: 'left' }); }
+    const jump = ease(win(t, 0.5, 0.62));
+    for (let i = 0; i < 3; i++) box(ctx, 300 + i * 60, base - 10 * g, i === 0 && jump < 0.5 ? 1 : 0, D3);
+    for (let i = 0; i < 2; i++) box(ctx, 330 + i * 60, base - 40 - gap, i === 0 && jump >= 0.5 ? 1 : 0, D3);
+    if (t > 0.48) {
+      ctx.strokeStyle = '#4f9a52'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(620, base); ctx.lineTo(620, base - gap); ctx.stroke(); ctx.lineWidth = 1;
+      if (jump > 0 && jump < 1) {
+        ctx.fillStyle = C.amber; ctx.beginPath(); ctx.arc(322 + jump * 30, base - 10 * g - jump * (gap + 30), 8, 0, Math.PI * 2); ctx.fill();
+      }
+    }
     return;
   }
   const p = ease(win(t, 0.66, 0.86));
@@ -220,7 +228,7 @@ function colour(ctx, w, h, t) {
   ctx.strokeStyle = D3; ctx.lineWidth = 4;
   ctx.beginPath(); ctx.moveTo(640, 400); ctx.lineTo(760, 400); ctx.moveTo(640, 400 - gp); ctx.lineTo(760, 400 - gp); ctx.stroke(); ctx.lineWidth = 1;
   text(ctx, `${Math.round(photonKJ(800) + (photonKJ(600) - photonKJ(800)) * p)} kJ/mol`, 700, 430, { size: 20, color: C.amber, weight: 700 });
-  text(ctx, p < 0.5 ? 'water' : 'ammonia', 330, 300, { size: 22, color: C.text, weight: 700 });
+  text(ctx, p < 0.5 ? 'H₂O' : 'NH₃', 330, 300, { size: 24, color: C.text, weight: 700 });
 }
 
 /** q6-spin: two vials in the magnet; pairing against a wide gap; pull growing with unpaired electrons. */
@@ -233,10 +241,10 @@ function spin(ctx, w, h, t) {
     text(ctx, 'N', 270, 245, { size: 22, color: C.text, weight: 700 });
     text(ctx, 'S', 450, 245, { size: 22, color: C.text, weight: 700 });
     ctx.fillStyle = COMPLEXES['fe2-aq'].tint; ctx.fillRect(348, 210 + 36 * p, 24, 56);
-    text(ctx, 'Fe(H₂O)₆²⁺: 4 unpaired (pulled)', 360, 340, { size: 19, color: C.amber, weight: 700 });
+    text(ctx, 'Fe(H₂O)₆²⁺', 360, 340, { size: 20, color: C.amber, weight: 700 });
     [2, 1, 1, 1, 1].forEach((n, i) => box(ctx, 225 + i * 54, 375, n, D3));
     ctx.fillStyle = COMPLEXES['fe2-cn'].tint; ctx.fillRect(688, 210, 24, 56);
-    text(ctx, 'Fe(CN)₆⁴⁻: 0 unpaired (no pull)', 700, 340, { size: 19, color: C.dim });
+    text(ctx, 'Fe(CN)₆⁴⁻', 700, 340, { size: 20, color: C.dim, weight: 700 });
     [2, 2, 2, 0, 0].forEach((n, i) => box(ctx, 565 + i * 54, 375, n, D3));
     return;
   }
@@ -246,14 +254,14 @@ function spin(ctx, w, h, t) {
     for (let i = 0; i < 3; i++) box(ctx, 300 + i * 76, base, 2, D3);
     for (let i = 0; i < 2; i++) box(ctx, 338 + i * 76, base - gap, 0, D3);
     ctx.fillStyle = C.dust; ctx.fillRect(580, base - 95 * g, 24, 95 * g);
-    text(ctx, 'low spin: paired below', 480, 440, { size: 22, color: C.text, weight: 700 });
+    text(ctx, 'P', 592, base - 108 * g, { size: 20, color: C.dust, weight: 700 });
     return;
   }
-  const bars = [['Ni²⁺ (2)', 8], ['Cr³⁺ (3)', 15], ['Mn²⁺ (5)', 35]];
+  const bars = [['Ni²⁺', 8], ['Cr³⁺', 15], ['Mn²⁺', 35]];
   bars.forEach(([lbl, v], i) => {
     const bh = v * 5.2; const x = 260 + i * 180;
     ctx.fillStyle = C.amber; ctx.fillRect(x, 380 - bh, 64, bh);
-    text(ctx, lbl, x + 32, 415, { size: 20, color: C.text, weight: 700 });
+    text(ctx, lbl, x + 32, 415, { size: 22, color: C.text, weight: 700 });
   });
 }
 
@@ -267,11 +275,11 @@ function coil(ctx, w, h, t) {
   ctx.lineWidth = 5;
   ctx.beginPath(); ctx.arc(480, 230, 95 + 12 * Math.sin(t * 18) * pulse, 0, Math.PI * 2); ctx.stroke();
   ctx.lineWidth = 1;
-  text(ctx, t > 0.85 ? 'The Coil: silenced' : `The Coil · Phase ${phase}`, 480, 230, { size: 24, color: C.text, weight: 700 });
-  const labels = ['Mn²⁺ (3d⁵)', 'V (+5)', '[Co(NH₃)₅Cl]²⁺', 'orange', '[Fe(H₂O)₆]³⁺'];
+  text(ctx, `${phase} / 5`, 480, 230, { size: 26, color: C.text, weight: 700 });
+  const labels = ['Mn²⁺', 'V (+5)', '+2', 'orange', 'Fe³⁺'];
   labels.forEach((lbl, i) => {
     const on = i < phase;
-    text(ctx, lbl, 140 + i * 170, 410, { size: 17, color: on ? C.amber : C.dim, weight: on ? 700 : 400 });
+    text(ctx, lbl, 140 + i * 170, 410, { size: 19, color: on ? C.amber : C.dim, weight: on ? 700 : 400 });
   });
 }
 

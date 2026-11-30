@@ -9,7 +9,7 @@
  */
 
 import { createRunner, stateFromScript } from '../../engine/stagerunner.js';
-import { remember } from '../../engine/predict.js';
+import { remember, recall } from '../../engine/predict.js';
 import {
   rateTable,
   rateLeadFixture,
@@ -19,6 +19,13 @@ import {
   plaqueFixture,
   stmt
 } from '../../table/kits/rate.js';
+
+const QUEST_KEY = 'unit11/q6-shortcut';
+const GUESS_LABELS = {
+  shortcut: 'It lowers the energy hill',
+  usedUp: 'It adds energy to the reactants',
+  warms: 'It lowers the product energy'
+};
 
 export const meta = { stageCount: 5 };
 
@@ -60,7 +67,7 @@ export const STAGES = [
       pieces: [
         stmt('shortcut', 'It lowers the energy hill', { x: 114, y: 10 }),
         stmt('usedUp', 'It adds energy to the reactants', { x: 114, y: 24 }),
-        stmt('warms', 'It makes the products lower in energy', { x: 114, y: 38 })
+        stmt('warms', 'It lowers the product energy', { x: 114, y: 38 })
       ],
       fixtures: [
         rateLeadFixture('lead', { x: 44, y: 28 }, {
@@ -71,22 +78,22 @@ export const STAGES = [
         })
       ],
       zones: {
-        slots: [{ id: 'ans', label: 'How it works', at: { x: 114, y: 52 }, size: { w: 46, h: 12 } }]
+        slots: [{ id: 'ans', label: 'My prediction', at: { x: 114, y: 52 }, size: { w: 46, h: 12 } }]
       }
     }),
     hints: [
       'Compare the two vessels in the preview; the yellow rings are the added dust.',
       'Notice whether the yellow rings get used up while blue product forms faster.',
-      'Think about what slows a reaction down and how a shortcut could make it easier to cross.'
+      'Think about which part of an energy profile controls reaction speed.'
     ],
     check(state) {
       const card = Object.values(state.table.pieces).find(p => p.zone === 'slot:ans');
-      if (!card) return { ok: false, notYet: true, msg: 'Place one prediction card in "How it works".' };
+      if (!card) return { ok: false, notYet: true, msg: 'Place one prediction card in "My prediction".' };
       return { ok: true };
     },
     onClear(state) {
       const card = Object.values(state.table.pieces).find(p => p.zone === 'slot:ans');
-      if (card) remember('unit11/q6-shortcut', card.id);
+      if (card) remember(QUEST_KEY, card.id);
     },
     reward: {
       log: 'Prediction locked for the catalyst tests.',
@@ -132,17 +139,20 @@ export const STAGES = [
         })
       ],
       zones: {
-        slots: [{ id: 'ans', label: 'Catalyst at end', at: { x: 120, y: 52 }, size: { w: 44, h: 12 } }]
+        slots: [{ id: 'ans', label: 'Answer', at: { x: 120, y: 52 }, size: { w: 44, h: 12 } }]
       }
     }),
     hints: [
-      'Press "Run" on both vessels and watch the Catalyst counter under "With 6 catalyst".',
+      'Look at the Catalyst counter under "With 6 catalyst" as the run finishes.',
       'Compare the Catalyst counter at the start and at the end of the run.',
       'Watch whether any catalyst rings permanently disappear during the run.'
     ],
     check(state) {
+      if (!state.table.fixtures.v1.props.ran || !state.table.fixtures.v2.props.ran) {
+        return { ok: false, notYet: true, msg: 'Press "Run" on both vessels first to compare them.' };
+      }
       const card = Object.values(state.table.pieces).find(p => p.zone === 'slot:ans');
-      if (!card) return { ok: false, notYet: true, msg: 'Place a card in "Catalyst at end".' };
+      if (!card) return { ok: false, notYet: true, msg: 'Place a card in "Answer".' };
       if (card.id === 'usedUp') return { ok: false, msg: 'Check the Catalyst counter under Vessel 2 at the start and at the end.' };
       if (card.id === 'doubled') return { ok: false, msg: 'Catalyst particles are given back unchanged, not newly created.' };
       return { ok: true };
@@ -158,12 +168,17 @@ export const STAGES = [
   {
     id: 's3-lower-barrier',
     title: 'What Changes on the Hill',
-    prompt: 'Which part of the energy profile does the catalyst change?',
+    get prompt() {
+      const g = recall(QUEST_KEY);
+      return g
+        ? `You predicted "${GUESS_LABELS[g]}". Which part of the energy profile does the catalyst change?`
+        : 'Which part of the energy profile does the catalyst change?';
+    },
     widget,
     table: rateTable({
       fixtures: [
         kprofileFixture('prof', { x: 75, y: 28 }, {
-          title: 'Uncatalysed vs catalysed (kJ/mol)',
+          title: 'Uncatalyzed vs catalyzed (kJ/mol)',
           reactants: 40,
           ts: 110,
           catTs: 70,
@@ -180,7 +195,7 @@ export const STAGES = [
       ]
     }),
     hints: [
-      'Compare the solid curve with the dashed green catalysed curve.',
+      'Compare the solid curve with the dashed green catalyzed curve.',
       'Check the reactant level, the product level, and the peak height on both curves.',
       'Both paths share the same start and end; see which feature moves.'
     ],
@@ -194,7 +209,17 @@ export const STAGES = [
     reward: {
       log: 'A catalyst lowers Ea without changing R, P, or ΔH.',
       title: 'Lower Barrier, Same Energy Released',
-      body: 'The catalyst lowers the peak from 110 to 70 kJ/mol while leaving reactants, products, and energy released unchanged.'
+      get body() {
+        const g = recall(QUEST_KEY);
+        const tail = g === 'shortcut'
+          ? ' Your prediction matched.'
+          : g === 'usedUp'
+            ? ' Reactant energy stayed at 40 — only the peak dropped.'
+            : g === 'warms'
+              ? ' Product energy stayed at 15 — only the peak dropped.'
+              : '';
+        return `The catalyst lowers the peak from 110 to 70 kJ/mol while leaving reactants and products unchanged.${tail}`;
+      }
     }
   },
 
@@ -215,14 +240,14 @@ export const STAGES = [
         stmt('O3', 'O₃', { x: 114, y: 38 })
       ],
       fixtures: [
-        plaqueFixture('mech', 'Catalysed breakdown', { x: 46, y: 28 }, [
+        plaqueFixture('mech', 'Catalyzed breakdown', { x: 46, y: 28 }, [
           'Step 1: Cl + O₃ → ClO + O₂',
           'Step 2: ClO + O → Cl + O₂',
           'Overall: O₃ + O → 2 O₂'
         ], { w: 78 })
       ],
       zones: {
-        slots: [{ id: 'ans', label: 'Catalyst', at: { x: 114, y: 52 }, size: { w: 46, h: 12 } }]
+        slots: [{ id: 'ans', label: 'Answer', at: { x: 114, y: 52 }, size: { w: 46, h: 12 } }]
       }
     }),
     hints: [
@@ -232,7 +257,7 @@ export const STAGES = [
     ],
     check(state) {
       const card = Object.values(state.table.pieces).find(p => p.zone === 'slot:ans');
-      if (!card) return { ok: false, notYet: true, msg: 'Place a card in "Catalyst".' };
+      if (!card) return { ok: false, notYet: true, msg: 'Place a card in "Answer".' };
       if (card.id === 'ClO') return { ok: false, msg: 'ClO is made in Step 1 and used up in Step 2, which makes it an intermediate, not a catalyst.' };
       if (card.id === 'O3') return { ok: false, msg: 'O₃ is consumed permanently to form O₂.' };
       return { ok: true };
@@ -270,11 +295,14 @@ export const STAGES = [
       ]
     }),
     hints: [
-      'Press "Play" below the view and watch where the gas molecule lands and stretches.',
+      'Watch where the gas molecule lands and its bond stretches in the solid-catalyst chamber.',
       'Gas molecules cannot reach deep inside the solid metal.',
       'Look at where the gas can touch the solid and weaken its bond.'
     ],
     check(state) {
+      if (!state.table.fixtures.view.props.ran) {
+        return { ok: false, notYet: true, msg: 'Press "Play" to watch where the gas molecule lands first.' };
+      }
       const z = Math.round(state.table.fixtures.view?.dials?.zone?.value ?? 4);
       if (z === 4) return { ok: false, notYet: true, msg: 'Tap the region where the gas molecule lands and reacts.' };
       if (z === 1) return { ok: false, msg: 'In the gas phase above, the bond stays intact until it reaches the metal.' };
@@ -303,10 +331,10 @@ export const SOLUTIONS = [
 
 export const MISSES = [
   [],
-  [put('usedUp', 'slot:ans')],
+  [runFx('v1'), runFx('v2'), put('usedUp', 'slot:ans')],
   [dial('prof', 'zone', 3)],
   [put('ClO', 'slot:ans')],
-  [dial('view', 'zone', 3)]
+  [runFx('view'), dial('view', 'zone', 3)]
 ];
 
 function blankState() { return {}; }

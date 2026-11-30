@@ -81,12 +81,12 @@ function rays(ctx, w, h, t) {
     gammaWave(ctx, PX, 200, 285, 0, 540 * k, t * 40);
     if (k > 0.7) { text(ctx, 'alpha (+2, heavy)', 720, 355, { size: 20, color: K.amber }); text(ctx, 'beta (−1, light)', 540, 182, { size: 20, color: K.text }); text(ctx, 'gamma (no charge)', 740, 290, { size: 20, color: K.text }); }
   } else if (t < 0.66) {
-    head(ctx, 'Paper, aluminium, lead');
+    head(ctx, 'Paper, aluminum, lead');
     const k = win(t, 0.36, 0.58);
     ctx.fillStyle = C.shield.paper; ctx.fillRect(350, 160, 6, 250);
     ctx.fillStyle = C.shield.aluminium; ctx.fillRect(520, 160, 18, 250);
     ctx.fillStyle = C.shield.lead; ctx.fillRect(690, 160, 46, 250);
-    // Alpha stops at paper with a dense trail of ions; beta stops in aluminium; gamma stops deep in lead.
+    // Alpha stops at paper with a dense trail of ions; beta stops in aluminum; gamma stops deep in lead.
     const aLen = Math.min(170, 550 * k);
     const bLen = Math.min(345, 550 * k);
     const gLen = Math.min(540, 560 * k);
@@ -97,7 +97,7 @@ function rays(ctx, w, h, t) {
     for (let x = 210; x < 180 + bLen; x += 48) ctx.fillRect(x, 284 + ((x * 5) % 12), 4, 4);
     gammaWave(ctx, PX, 180, 365, 0, gLen, t * 40);
     text(ctx, 'paper', 353, 442, { size: 20, color: K.text, align: 'center' });
-    text(ctx, 'aluminium', 529, 442, { size: 20, color: K.text, align: 'center' });
+    text(ctx, 'aluminum', 529, 442, { size: 20, color: K.text, align: 'center' });
     text(ctx, 'lead', 713, 442, { size: 20, color: K.text, align: 'center' });
     text(ctx, 'Charged particles tear off electrons (ions) and lose energy fast', 480, 488, { size: 19, color: K.amber, align: 'center' });
   } else {
@@ -240,7 +240,7 @@ function shortfall(ctx, w, h, t) {
   } else {
     head(ctx, 'The chain');
     const k = win(t, 0.69, 0.92);
-    [[0, 'none soaked up'], [2, 'two soaked up']].forEach(([ab, lab], row) => {
+    [[0, '0 absorbed'], [2, '2 absorbed']].forEach(([ab, lab], row) => {
       const g = generations(ab, 4); const shown = Math.min(4, Math.floor(k * 4.5) + 1);
       const ry = 200 + row * 155;
       text(ctx, lab, 90, ry + 8, { size: 21, color: K.text });

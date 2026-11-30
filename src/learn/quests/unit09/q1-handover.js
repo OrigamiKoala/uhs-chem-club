@@ -119,18 +119,19 @@ export const STAGES = [
       }, { w: 184, h: 76 });
     })(),
     hints: [
-      'Press "Pour HCl into water" and watch the white hydrogen, then drag a proton on the proton bench.',
-      'Look at which particle holds the white hydrogen after the pour.',
-      'Check which particle in the window gained the white hydrogen.'
+      'Watch the white hydrogens in the particle window after HCl enters water.',
+      'Compare which particle holds the white hydrogen before and after the pour.',
+      'Match the proton transfer on the bench to the particle that gained the white hydrogen.'
     ],
     check(state) {
       const m = benchMove(state);
       if (m.none) return { ok: false, notYet: true, msg: 'Drag a proton onto a molecule.' };
       if (m.many) return { ok: false, msg: 'Only one proton moves in this reaction; put the other back.' };
       if (m.right) return { ok: true };
-      const n = pourRead(state.table, 'win').moved;
-      if (m.from === m.to) return { ok: false, msg: 'That proton starts on HCl. Drag it to the particle that ends up holding it.' };
-      return { ok: false, msg: `In the window, the white hydrogens leave chlorine in ${n} of 8 pairs. Move a proton onto the particle that gained it.` };
+      const pr = pourRead(state.table, 'win');
+      if (!pr.poured) return { ok: false, msg: 'Pour HCl into water first to see where the white hydrogens go.' };
+      if (m.from === m.to) return { ok: false, msg: 'That proton starts on HCl. Move it to the particle that ends up holding it.' };
+      return { ok: false, msg: `In the window, the white hydrogens leave chlorine in ${pr.moved} of 8 pairs. Move a proton onto the particle that gained it.` };
     },
     reward: {
       log: 'Each HCl donated a proton to a water molecule.',
@@ -144,6 +145,7 @@ export const STAGES = [
     id: 's2-predict',
     title: 'Ammonia in Water',
     predict: true,
+    noTour: true,
     prompt: 'When ammonia (NH₃, which has no OH⁻) is poured into water, what will it do?',
     widget,
     table: phTable({
@@ -160,9 +162,9 @@ export const STAGES = [
     }, { w: 170, h: 114 }),
     leadIn: true,
     hints: [
-      'Place one of the five prediction cards in the slot.',
-      'Consider whether ammonia can donate a proton, or whether water could donate one to ammonia.',
-      'Think about which particles would form if ammonia took a proton from water.'
+      'Read all five options carefully—predictions are ungraded.',
+      'Compare how ammonia’s formula (NH₃) differs from a substance with an OH group.',
+      'Choose the outcome you expect to test in the next stage.'
     ],
     check(state) {
       const card = pieceIn(state.table, 'guess');
@@ -173,7 +175,7 @@ export const STAGES = [
       const card = pieceIn(state.table, 'guess');
       if (card) remember(QUEST_KEY, card.id);
     },
-    reward: { log: 'Prediction locked in.', title: 'Prediction', body: 'Next, pour ammonia into water and watch where the hydrogens go.' }
+    reward: { log: 'Prediction locked in.', title: 'Prediction Recorded', body: 'Next, pour ammonia into water and watch where the hydrogens go.' }
   },
 
   /* ---------------------------------------------------------------- 3 */
@@ -192,8 +194,8 @@ export const STAGES = [
       }, { w: 184, h: 76 });
     })(),
     hints: [
-      'Press "Pour NH₃" and watch where water’s white hydrogens go, then move a proton on the bench.',
-      'Follow the white hydrogens from water and see which particle holds them afterwards.',
+      'Watch water’s white hydrogens in the particle window after ammonia enters water.',
+      'Follow where the white hydrogens from water end up after the pour.',
       'Count the hydrogens on ammonia before and after the pour to see which way the proton moved.'
     ],
     check(state) {
@@ -201,9 +203,10 @@ export const STAGES = [
       if (m.none) return { ok: false, notYet: true, msg: 'Drag a proton onto the molecule that gains it.' };
       if (m.many) return { ok: false, msg: 'Only one proton moves in this reaction; put the other back.' };
       if (m.right) return { ok: true };
-      const n = pourRead(state.table, 'win').moved;
-      if (m.from === m.to) return { ok: false, msg: 'That proton already belongs to that particle. Drag a proton from one particle to the other.' };
-      return { ok: false, msg: `In the window, ${n} of 8 ammonia molecules gained a proton from water. Move the proton the other way.` };
+      const pr = pourRead(state.table, 'win');
+      if (!pr.poured) return { ok: false, msg: 'Pour ammonia into water first to see which way the hydrogens move.' };
+      if (m.from === m.to) return { ok: false, msg: 'That proton already belongs to that particle. Move a proton from one particle to the other.' };
+      return { ok: false, msg: `In the window, ${pr.moved} of 8 ammonia molecules gained a proton from water. Move the proton the other way.` };
     },
     get reward() {
       const g = recall(QUEST_KEY);
@@ -237,8 +240,8 @@ export const STAGES = [
       }, { w: 164, h: 88 });
     })(),
     hints: [
-      'Drag a formula card from the right into the slot beside each acid.',
-      'Compare the hydrogens and charge of each acid with each formula card.',
+      'Look at each acid’s formula on the left and count its hydrogens and charge.',
+      'Compare the hydrogens and charge of each acid with the formula cards on the right.',
       'A conjugate base has one fewer hydrogen and a charge 1 lower than its acid.'
     ],
     check(state) {
@@ -277,14 +280,17 @@ export const STAGES = [
       }, { w: 186, h: 88 });
     })(),
     hints: [
-      'Press "Pour" on both windows, then drag a formula card into the slot.',
-      'Water’s hydrogens are marked white—watch whether water gains or loses one in each window.',
-      'Check which substance gained a proton in one window and lost one in the other.'
+      'Watch water’s white hydrogens in both particle windows.',
+      'Compare whether water gains or loses a proton in the nitric acid window versus the ammonia window.',
+      'Look for the substance that acts as a proton acceptor in one window and a proton donor in the other.'
     ],
     check(state) {
       const c = pieceIn(state.table, 'both');
       if (!c) return { ok: false, notYet: true, msg: 'Place a formula card in the slot.' };
       if (c.label === 'H₂O') return { ok: true };
+      if (!pourRead(state.table, 'winA').poured || !pourRead(state.table, 'winB').poured) {
+        return { ok: false, msg: 'Pour both windows first to see which substance changes role between them.' };
+      }
       const msg = {
         'HNO₃': 'HNO₃ is in the first window only, and there it lost its hydrogen.',
         'NH₃': 'NH₃ is in the second window only, and there it gained a hydrogen.',
@@ -322,8 +328,8 @@ export const STAGES = [
       }, { w: 196, h: 54 });
     })(),
     hints: [
-      'Drag the two cards into the slots above and below the line on the expression board.',
-      'Compare the three numbers the expression board prints for each arrangement you try.',
+      'Look at the three column readings on the expression board as you test arrangements.',
+      'Compare how [H₃O⁺] and [OH⁻] move in opposite directions across pure, acidic, and basic water.',
       'Look for an arrangement where the rise in one concentration cancels the fall in the other.'
     ],
     check(state) {
@@ -359,16 +365,18 @@ export const STAGES = [
       }, { w: 182, h: 76 });
     })(),
     hints: [
-      'Set the "Mark" dial, press "Pour", then set the "What moved" dial.',
-      'Mark the hydrogens of NH₃, then the lone pairs, and compare the windows before and after.',
-      'Watch which marked feature ends up shared between the two molecules.'
+      'Watch the particle window after pouring, comparing NH₃ hydrogens against lone pairs.',
+      'Compare where the marked hydrogens stay versus where the gold lone pairs end up.',
+      'Look for which marked feature moves between nitrogen and boron to join the two molecules.'
     ],
     check(state) {
       const v = dialValue(state.table, 'verdict');
-      if (v === 4) return { ok: false, notYet: true, msg: 'Set the dial.' };
+      if (v === 4) return { ok: false, notYet: true, msg: 'Pick an option on the list.' };
       if (v === 2) return { ok: true };
+      const pr = pourRead(state.table, 'win');
+      if (!pr.poured) return { ok: false, msg: 'Pour the mixture first to see what moves between BF₃ and NH₃.' };
       if (v === 1) return { ok: false, msg: 'In the window every hydrogen of NH₃ is still on the nitrogen after the pour.' };
-      return { ok: false, msg: `In the window all ${pourRead(state.table, 'win').moved} of 8 pairs changed: each BF₃ is now joined to an NH₃.` };
+      return { ok: false, msg: `In the window all ${pr.moved} of 8 pairs changed: each BF₃ is now joined to an NH₃.` };
     },
     reward: {
       log: 'BF₃ accepted a lone pair from NH₃; no proton moved.',
@@ -400,13 +408,13 @@ export const SOLUTIONS = [
 ];
 
 export const MISSES = [
-  [put('bench.h.h2o', sl('bench.take.hcl'))],
+  [{ run: 'win' }, put('bench.h.h2o', sl('bench.take.hcl'))],
   [],
-  [put('bench.h.nh3', sl('bench.take.h2o'))],
+  [{ run: 'win' }, put('bench.h.nh3', sl('bench.take.h2o'))],
   [put('l-' + slugOf('Cl⁻'), sl('p1'))],
-  [put(chip('NH₃'), sl('both'))],
+  [{ run: 'winA' }, { run: 'winB' }, put(chip('NH₃'), sl('both'))],
   [put('t-H', slotT(1))],
-  [dial('verdict', 'value', 1)]
+  [{ run: 'win' }, dial('verdict', 'value', 1)]
 ];
 
 function blankState() { return {}; }

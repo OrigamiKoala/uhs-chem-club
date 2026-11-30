@@ -351,10 +351,15 @@ export const STAGES = [
         for (const id of STAYED) if (!have[id]) return { ok: false, msg: 'One ion that never left the water is missing. Compare before and after across all four mixtures again.' };
         return { ok: true };
       },
-      reward: {
-        log: 'Na⁺, K⁺, NH₄⁺ and NO₃⁻ never left the water.',
-        title: 'Solubility Rules',
-        body: 'Na⁺, K⁺, NH₄⁺, and NO₃⁻ stayed dissolved in all four mixtures, while Ag⁺, Pb²⁺, Cl⁻, and SO₄²⁻ formed solids in some pairs. Solubility rules summarize which pairs form solids and which stay dissolved.'
+      get reward() {
+        const g = recall(`${QUEST_KEY}#5`);
+        const exact = STAYED.slice().sort().join(',');
+        const verdict = g ? (g === exact ? 'Your prediction matched all four. ' : 'Testing the four mixtures narrowed down your prediction. ') : '';
+        return {
+          log: 'Na⁺, K⁺, NH₄⁺ and NO₃⁻ never left the water.',
+          title: 'Solubility Rules',
+          body: `${verdict}Na⁺, K⁺, NH₄⁺, and NO₃⁻ stayed dissolved in all four mixtures, while Ag⁺, Pb²⁺, Cl⁻, and SO₄²⁻ formed solids in some pairs. Solubility rules summarize which pairs form solids.`
+        };
       }
     };
   })(),

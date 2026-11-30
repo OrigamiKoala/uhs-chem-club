@@ -94,6 +94,7 @@ export const STAGES = [
     id: 's1-predict',
     title: 'Which Moves More?',
     predict: true,
+    noTour: true,
     prompt: 'When the same drop of acid is added to water and to acetic acid with sodium acetate, which pH changes more?',
     widget,
     table: (() => {
@@ -111,9 +112,9 @@ export const STAGES = [
       }, { w: 172, h: 94 });
     })(),
     hints: [
-      'Place one of the four prediction cards in the slot.',
-      'Picture what each flask holds before any acid goes in.',
-      'Think about whether anything in each flask can soak up the added acid.'
+      'Read all four options—predictions are ungraded.',
+      'Compare what each flask contains before any acid is added.',
+      'Choose the outcome you want to test when you pour acid next.'
     ],
     check(state) {
       const card = pieceIn(state.table, 'guess');
@@ -124,7 +125,7 @@ export const STAGES = [
       const card = pieceIn(state.table, 'guess');
       if (card) remember(QUEST_KEY, card.id);
     },
-    reward: { log: 'Prediction locked in.', title: 'Prediction', body: 'Next, pour the same acid into both flasks and compare their pH.' }
+    reward: { log: 'Prediction locked in.', title: 'Prediction Recorded', body: 'Next, pour the same acid into both flasks and compare their pH.' }
   },
 
   /* ---------------------------------------------------------------- 2 */
@@ -141,13 +142,13 @@ export const STAGES = [
       }, { w: 168, h: 58 });
     })(),
     hints: [
-      'Press "Pour" on both flasks, then set the answer dial.',
+      'Watch the pH readout on both flasks before and after pouring acid.',
       'Compare the pH each flask read before the pour with the pH it reads after.',
       'Look at how many spheres change in each window while the acid goes in.'
     ],
     check(state) {
       const v = dialValue(state.table, 'pick');
-      if (v === 4) return { ok: false, notYet: true, msg: 'Set the dial.' };
+      if (v === 4) return { ok: false, notYet: true, msg: 'Pick an option on the list.' };
       if (v === 1) return { ok: true };
       const w = read(0, 0, 1); const m = read(MIX.ha, MIX.a, 1);
       return { ok: false, msg: `After one pour, water jumped from ${fmt(read(0, 0).pH, 2)} to ${fmt(w.pH, 2)}, while the mixture moved only from ${fmt(read(MIX.ha, MIX.a).pH, 2)} to ${fmt(m.pH, 2)}.` };
@@ -175,7 +176,7 @@ export const STAGES = [
       return phTable({ fixtures: [f.fixture] }, { w: 100, h: f.size.h + 4 });
     })(),
     hints: [
-      'Set the two dials for acetic acid and acetate, then press "Pour" with "Pour in" on Acid and again on Base.',
+      'Watch how much the pH shifts when acid or base is poured into different mixtures.',
       'Compare the pH after each pour with the pH before it, for several settings.',
       'Compare a flask with only one substance to a flask with both.'
     ],
@@ -211,7 +212,7 @@ export const STAGES = [
       }, { w: 196, h: 58 });
     })(),
     hints: [
-      'Press "Pour" and watch which particle counts change, then drag the proton on the bench.',
+      'Watch the acetate and acetic acid counts in the window after pouring acid.',
       'Compare the acetic acid and acetate counts before and after adding acid.',
       'The particle whose count drops is the one accepting protons from the added acid.'
     ],
@@ -249,7 +250,7 @@ export const STAGES = [
       }, { w: 186, h: 52 });
     })(),
     hints: [
-      'Compare the two metered flasks with the unmetered flask, then type its pH.',
+      'Look at the sphere counts and pH readings on the two metered flasks.',
       'Look at the ratio of acetate to acetic acid in each flask and how it shifts the pH from pKa.',
       'Use pH = pKa + log(acetate ÷ acetic acid) in Calc.'
     ],
@@ -278,11 +279,8 @@ export const STAGES = [
     id: 's6-target',
     title: 'Making a Target pH',
     briefing: {
-      intro: 'For a target pH of 5.04:',
-      worked: [
-        '5.04 − 4.74 = 0.30',
-        'ratio = 10^0.30 = 2.0'
-      ]
+      speaker: 'Vess',
+      body: 'To solve pH = pKa + log(base ÷ acid) backwards, find how far the target pH sits from pKa, then raise 10 to that power.'
     },
     prompt: `What decimal ratio of acetate to acetic acid gives a pH of ${fmt(TARGET, 2)}?`,
     widget,
@@ -295,7 +293,7 @@ export const STAGES = [
       }, { w: 150, h: 52 });
     })(),
     hints: [
-      'Use the pKa and target pH on the plate, then type the decimal ratio.',
+      'Look at the pKa and target pH on the plate alongside the two reference flasks.',
       'Since the target pH is below pKa, you need less acetate than acetic acid (a ratio below 1).',
       'Subtract pKa from the target pH, then raise 10 to that power to get the ratio.'
     ],
@@ -330,13 +328,13 @@ export const STAGES = [
       }, { w: 126, h: 58 });
     })(),
     hints: [
-      'Press "Pour", then set the answer dial.',
+      'Watch the pH readout and particle counts before and after pouring base.',
       'Compare the pH before and after the pour, along with the counts in the window.',
       'Notice whether the pH stays strictly unchanged or shifts slightly compared to plain water.'
     ],
     check(state) {
       const v = dialValue(state.table, 'pick');
-      if (v === 5) return { ok: false, notYet: true, msg: 'Set the dial.' };
+      if (v === 5) return { ok: false, notYet: true, msg: 'Pick an option on the list.' };
       if (v === 2) return { ok: true };
       const m = read(MIX.ha, MIX.a, 0, 1);
       return { ok: false, msg: `The pH rose slightly by 0.09 (from ${fmt(read(MIX.ha, MIX.a).pH, 2)} to ${fmt(m.pH, 2)})—a small rise, not zero.` };
@@ -369,7 +367,7 @@ export const STAGES = [
       }, { w: 124, h: 52 });
     })(),
     hints: [
-      'Press "Pour" five times (10 spheres per pour) and read the sphere counts in the window.',
+      'Watch the CH₃COOH and CH₃COO⁻ counts in the window after 5 pours of NaOH.',
       'Compare the acetic acid and acetate counts in the window with the pKa on the plate.',
       'When [HA] = [A⁻], log([A⁻]/[HA]) = 0, so Henderson–Hasselbalch gives pH = pKa.'
     ],
@@ -414,7 +412,7 @@ export const SOLUTIONS = [
 
 export const MISSES = [
   [],
-  [pour('fm'), dial('pick', 'value', 2)],
+  [pour('fw'), pour('fm'), dial('pick', 'value', 2)],
   [dial('fb', 'ha', 4), pour('fb')],
   [pour('fm'), put('bench.h.h3o', 'slot:bench.take.ha')],
   [{ type: { entry: 'ph', value: '4.27' } }],

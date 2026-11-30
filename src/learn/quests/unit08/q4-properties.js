@@ -100,7 +100,7 @@ export const STAGES = [
         zones: { slots: [...rig.slots, answerSlot('K of 2 NO₂ ⇌ N₂O₄')] }
       }, { h: 86 }),
       hints: [
-        'Build the ratio for 2 NO₂ ⇌ N₂O₄ on the ratio board, then place the matching K card in the answer slot.',
+        'Look at the settled vessel (K = 0.15 for N₂O₄ ⇌ 2 NO₂) and the ratio board below it.',
         'In 2 NO₂ ⇌ N₂O₄, N₂O₄ is the product (top) and NO₂ is the reactant (bottom).',
         'Compare N₂O₄ ÷ NO₂² on the board with the printed K = 0.15 for the reverse direction.'
       ],
@@ -133,9 +133,9 @@ export const STAGES = [
       zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 124, y: 24 }, size: { w: 46, h: 16 } }] }
     }, { h: 78 }),
     hints: [
-      'Drag one prediction card into the slot.',
-      'Think about what doubling every coefficient does to the exponents in K.',
-      'K is a fraction of powers; decide what doubling every exponent does to the whole fraction.'
+      'Look at the equation H₂ + I₂ ⇌ 2 HI and imagine doubling every coefficient.',
+      'Think about how doubling every coefficient changes the exponents in K.',
+      'Choose the prediction that best matches what happens to K.'
     ],
     check(state) {
       if (!pieceIn(state.table, 'guess')) return { ok: false, notYet: true, msg: 'Place a prediction card in the slot.' };
@@ -176,7 +176,7 @@ export const STAGES = [
       zones: { trays: [CHK_TRAY], slots: [answerSlot('K of 4 SO₂ + 2 O₂ ⇌ 4 SO₃')] }
     }, TALL),
     hints: [
-      'Place H₂ + I₂ ⇌ 2 HI on the K reader, press "Larger" while holding it, then press "Read K".',
+      'Look at how K changes on the K reader when H₂ + I₂ ⇌ 2 HI is doubled.',
       'Compare K for H₂ + I₂ ⇌ 2 HI (54) with K for 2 H₂ + 2 I₂ ⇌ 4 HI.',
       'See how 54 changed when doubled, then do the same operation to 280.'
     ],
@@ -220,7 +220,7 @@ export const STAGES = [
       zones: { trays: [{ ...CHK_TRAY, at: { x: 82, y: 19 }, size: { w: 58, h: 24 } }], slots: [answerSlot('K of combined reaction')] }
     }, TALL),
     hints: [
-      'Place both N₂ + O₂ ⇌ 2 NO and 2 NO + O₂ ⇌ 2 NO₂ on the K reader, then press "Read K".',
+      'Look at the two nitrogen reactions and their combined K on the K reader.',
       'Compare the combined K (1.00) with the two individual K values (4.00 and 0.250).',
       'Combine 2.50 and 1.40 the same way 4.00 and 0.250 combined to give 1.00.'
     ],

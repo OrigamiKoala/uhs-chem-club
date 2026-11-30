@@ -126,13 +126,13 @@ export const STAGES = [
         note('g-ene', 'Ethene, with its double bond', { x: 30, y: 33 }),
         note('g-none', 'Neither of them', { x: 30, y: 52 })
       ],
-      fixtures: [tleadFixture('lead', { x: 112, y: 44 }, { scene: 'bromine-water', caption: 'When bromine bonds to a sample, the orange color fades.', w: 62, h: 30 })],
+      fixtures: [tleadFixture('lead', { x: 112, y: 44 }, { scene: 'bromine-water', title: 'Reference', caption: 'When bromine bonds to a sample, the orange color fades.', w: 62, h: 30 })],
       zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 112, y: 14 }, size: { w: 54, h: 18 } }] }
     }),
     hints: [
       'The picture shows orange bromine water turning clear when bromine bonds to a sample.',
-      'A single bond shares one pair of electrons between the carbons, while a double bond shares two pairs.',
-      'Think about which molecule has an exposed pair of electrons that bromine can reach.'
+      'Compare ethane\'s single carbon–carbon bond with ethene\'s double bond.',
+      'Make your best prediction — you will test both samples with bromine water next.'
     ],
     check(state) {
       if (!inSlot(state, 'guess')) return { ok: false, notYet: true, msg: 'Place a prediction card in the slot.' };
@@ -157,26 +157,27 @@ export const STAGES = [
       table: thornTable({
         pieces: [tcard('c-ethane', 'ethane', { x: 14, y: 10 }), tcard('c-ethene', 'ethene', { x: 14, y: 26 })],
         fixtures: [T.fixture],
-        zones: { slots: [T.slot, { id: 'reacts', label: 'Turns it clear', at: { x: 22, y: 52 }, size: { w: 42, h: 14 } }] }
+        zones: { slots: [T.slot, { id: 'reacts', label: 'Answer: Turns clear', at: { x: 22, y: 52 }, size: { w: 42, h: 14 } }] }
       }),
       hints: [
-        'Test both ethane and ethene in the Sample slot and watch the jar and enlarged window.',
+        'Watch the jar color and the enlarged window for both ethane and ethene.',
         'Compare where each molecule\'s electron pairs sit in the window and how bromine responds.',
         'The second pair of a double bond sits outside the single bond where bromine can reach it.'
       ],
       check(state) {
         const card = inSlot(state, 'reacts');
-        if (!card) return { ok: false, notYet: true, msg: 'Place a sample card in the slot.' };
-        if (card.props.sub === 'ethene') return { ok: true };
+        if (!card) return { ok: false, notYet: true, msg: 'Place a sample card in the Answer slot.' };
         const seen = resultOf(state.table, card.id, 'bromine');
-        return { ok: false, msg: seen ? 'The jar with ethane stayed orange.' : 'Test ethane with bromine water first.' };
+        if (!seen) return { ok: false, msg: `Test ${card.label} with bromine water first.` };
+        if (card.props.sub === 'ethene') return { ok: true };
+        return { ok: false, msg: 'The jar with ethane stayed orange.' };
       },
       get reward() {
         const g = guess();
         return {
           log: 'Ethene turned bromine water clear.',
           title: 'The Second Pair',
-          body: `Ethene${g ? ` (you predicted ${g})` : ''}. Its double bond has a second pair of electrons exposed outside the single bond where bromine can reach it, making it an electron-rich site.`
+          body: `Ethene${g ? ` (you predicted ${g})` : ''}. Any carbon–carbon double bond has an exposed second pair of electrons (an electron-rich site) that reacts with bromine.`
         };
       }
     };
@@ -305,20 +306,21 @@ export const STAGES = [
       table: thornTable({
         pieces: Object.entries(JARS).map(([id, sub], i) => tcard(id, sub, { x: 14, y: 8 + i * 14.5 }, { text: `${'ABC'[i]}: ${substance(sub).formula}` })),
         fixtures: [T.fixture],
-        zones: { slots: [T.slot, { id: 'alkene', label: 'The alkene', at: { x: 22, y: 52 }, size: { w: 42, h: 14 } }] }
+        zones: { slots: [T.slot, { id: 'alkene', label: 'Answer: The alkene', at: { x: 22, y: 52 }, size: { w: 42, h: 14 } }] }
       }),
       hints: [
-        'Notice that two jars share the formula C₆H₁₂, and test them in the bromine rig.',
+        'Look at the formulas on the three cards: two jars share C₆H₁₂.',
         'Compare what the two C₆H₁₂ samples do to the orange bromine water.',
         'Losing two hydrogens from a chain makes either a ring or a double bond, and only a double bond reacts with bromine.'
       ],
       check(state) {
         const card = inSlot(state, 'alkene');
-        if (!card) return { ok: false, notYet: true, msg: 'Place a jar card in the slot.' };
-        if (card.props.sub === 'hexene') return { ok: true };
+        if (!card) return { ok: false, notYet: true, msg: 'Place a jar card in the Answer slot.' };
         if (card.props.sub === 'hexane') return { ok: false, msg: 'C₆H₁₄ is a full six-carbon alkane chain with no room for a double bond.' };
         const seen = resultOf(state.table, card.id, 'bromine');
-        return { ok: false, msg: seen ? 'That jar left the bromine water orange.' : 'Test that jar with bromine water first.' };
+        if (!seen) return { ok: false, msg: 'Test that jar with bromine water first.' };
+        if (card.props.sub === 'hexene') return { ok: true };
+        return { ok: false, msg: 'That jar left the bromine water orange.' };
       },
       reward: {
         log: 'Jar C is the alkene, hex-1-ene.',

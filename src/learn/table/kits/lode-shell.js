@@ -255,12 +255,12 @@ function paintStrip(ctx, f, state, b) {
     say(ctx, 'inner shell', F.x(lx), F.y(yP + bhh + 2.2), F.size(1.8, 6), { color: C.p3 });
   }
   // The electron just removed, rising out of the ladder.
-  glide(`${f.id}:rm`, b, 0, p.removed, 0.35);
+  glide(`${f.id}:rm`, b, 0, p.removed, 0.16);
   const k = since(`${f.id}:rm`, b);
-  if (p.removed && k < 0.45 && !p.sealed) {
+  if (p.removed && k < 0.22 && !p.sealed) {
     const sub = r.from[p.removed - 1];
     const y0 = sub === '3d' ? yD : sub === '4s' ? yS : yP;
-    const t = Math.min(1, k / 0.45);
+    const t = Math.min(1, k / 0.22);
     ctx.globalAlpha = 1 - t;
     ctx.fillStyle = C.amber; ctx.beginPath(); ctx.arc(F.x(lx + 12 * lk + t * 8), F.y(y0 - t * 6), Math.max(2.2, F.len(0.7)), 0, Math.PI * 2); ctx.fill();
     ctx.globalAlpha = 1;
@@ -274,7 +274,7 @@ function paintStrip(ctx, f, state, b) {
     const sub = r.from[i];
     const hh = Math.max(1.8, (v / p.scale) * H);
     const x = g.bx0 + i * g.bw + g.bw * 0.15;
-    const grow = i === p.removed - 1 ? Math.min(1, k / 0.25) : 1;
+    const grow = i === p.removed - 1 ? Math.min(1, k / 0.14) : 1;
     ctx.fillStyle = p.sealed ? C.dust : sub === '3p' ? C.p3 : sub === '4s' ? C.s4 : C.d3;
     ctx.fillRect(F.x(x), F.y(g.bottom - hh * grow), F.len(g.bw * 0.7), F.len(hh * grow));
     if (grow >= 1) say(ctx, Math.round(v).toLocaleString('en-US'), F.x(x + g.bw * 0.35), F.y(g.bottom - hh - 1.6), F.size(Math.min(2.2, g.bw * 0.26), 6), { align: 'center', color: C.text, maxW: F.len(g.bw * 1.05) });

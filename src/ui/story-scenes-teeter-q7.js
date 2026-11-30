@@ -19,13 +19,15 @@ const CAT = '#c0652b'; const AN = '#6f8fb0'; const SOLID = '#cfc8b8';
 const fs = h => Math.max(14, h * 0.042);
 const SCOOP = 1 / 3.5;
 
-/** 1.3e−5 as the bench prints it. */
+const SUP = { '-': '⁻', '0': '⁰', '1': '¹', '2': '²', '3': '³', '4': '⁴', '5': '⁵', '6': '⁶', '7': '⁷', '8': '⁸', '9': '⁹' };
+/** 1.3 × 10⁻⁵ with Unicode superscripts. */
 function fmt(x) {
   if (!(x > 0)) return '0';
   let e = Math.floor(Math.log10(x) + 1e-12);
   let ms = (x / Math.pow(10, e) + 1e-9).toFixed(1);
   if (parseFloat(ms) >= 10) { ms = '1.0'; e += 1; }
-  return `${ms}e${e < 0 ? '−' : ''}${Math.abs(e)}`;
+  const exp = String(e).replace(/[-0-9]/g, ch => SUP[ch] || ch);
+  return `${ms} × 10${exp}`;
 }
 
 function box(ctx, x, y, w, h) {
@@ -93,7 +95,7 @@ function trade(ctx, w, h, p) {
   text(ctx, `left the solid: ${f}`, w * 0.68, h * 0.34, { size: fs(h) * 1.25, color: CAT, weight: 700 });
   text(ctx, `came back: ${v}`, w * 0.68, h * 0.46, { size: fs(h) * 1.25, color: AN, weight: 700 });
   text(ctx, 'counted since tick 50', w * 0.68, h * 0.56, { size: fs(h), color: C.dim });
-  text(ctx, `units away now: ${SURFACE.b[k]} of 24`, w * 0.26, h * 0.7, { size: fs(h), color: C.dust });
+  text(ctx, `ions dissolved now: ${SURFACE.b[k]} of 24`, w * 0.26, h * 0.7, { size: fs(h), color: C.dust });
 }
 
 /** A bar on a scale where each step is ten times the last; the figure is read back from the bar's length. */
@@ -137,8 +139,8 @@ function solubilityTrade(ctx, w, h, t) {
   ground(ctx, w, h);
   if (t <= 0.26) scoops(ctx, w, h, win(t, 0, 0.26));
   else if (t <= 0.5) trade(ctx, w, h, win(t, 0.26, 0.5));
-  else if (t <= 0.76) common(ctx, w, h, win(t, 0.5, 0.76));
-  else rank(ctx, w, h, win(t, 0.76, 1));
+  else if (t <= 0.76) rank(ctx, w, h, win(t, 0.5, 0.76));
+  else common(ctx, w, h, win(t, 0.76, 1));
 }
 
 export const TEETER_Q7_SCENES = {

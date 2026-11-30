@@ -97,7 +97,7 @@ export const STAGES = [
     predict: true,
     briefing: {
       speaker: SPEAKER,
-      body: 'An ionic compound is made of positive and negative ions whose charges cancel to zero. A small number in a formula counts how many of that ion are in one unit.'
+      body: 'An ionic compound is made of positive and negative ions held together. A small number in a formula counts how many of that ion are in one unit.'
     },
     prompt: 'Which formula do you expect for an ionic compound of Mg²⁺ and Cl⁻?',
     widget,
@@ -107,9 +107,9 @@ export const STAGES = [
       zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 116, y: 40 }, size: { w: 42, h: 17 } }] }
     }),
     hints: [
-      'Look at the five formula cards and the prediction slot.',
-      'Compare the 2+ charge on one magnesium ion with the 1− charge on one chlorine ion.',
-      'Think about how many 1− charges balance one 2+ charge.'
+      'Look at the five formula cards and the two ions on the plate.',
+      'Think about how Mg²⁺ and Cl⁻ might combine into one formula.',
+      'Place the formula you expect in the prediction slot, then test it next.'
     ],
     check(state) {
       const card = Object.values(state.table.pieces).find(p => p.zone === 'slot:guess');
@@ -300,6 +300,7 @@ export const STAGES = [
       ],
       check(state) {
         const t = state.table;
+        if (!t.recorder.rows.some(r => r.label.startsWith('win|'))) return { ok: false, notYet: true, msg: 'Dissolve Sample B in the particle view first.' };
         const row = labelWords(t, 'fm');
         if (row.every(x => !x)) return { ok: false, notYet: true, msg: 'Place cards in the slots to build the formula.' };
         const text = spell(row);
@@ -307,7 +308,7 @@ export const STAGES = [
         const atoms = atomsOfSpelled(text);
         const want = saltInWater(SALT_B.cat, SALT_B.an).atoms;
         if (!atoms) return { ok: false, msg: `"${row.join('')}" is not a valid formula.` };
-        return { ok: false, msg: `Your formula has ${atomsText(atoms)}, but Sample B shows ${atomsText(want)}. With two NO₃ groups, wrap NO₃ in parentheses and add ₂.` };
+        return { ok: false, msg: `Your formula has ${atomsText(atoms)}, while Sample B shows ${atomsText(want)}. Check how many NO₃ groups appear in Sample B.` };
       },
       reward: {
         log: 'Sample B is calcium nitrate, Ca(NO₃)₂.',
@@ -348,6 +349,7 @@ export const STAGES = [
       ],
       check(state) {
         const t = state.table;
+        if (!t.recorder.rows.some(r => r.label.startsWith('win|'))) return { ok: false, notYet: true, msg: 'Inspect Sample B in the particle view first.' };
         const w = labelWords(t, 'lab');
         if (!w[0] || !w[1]) return { ok: false, notYet: true, msg: 'Place a card in each label slot.' };
         const text = `${w[0]}nitrogen ${w[1]}oxide`;
@@ -398,8 +400,7 @@ export const STAGES = [
         const want = [acidWord('HCl'), acidWord('HNO3')];
         if (wa === want[0] && wb === want[1]) return { ok: true };
         const bad = wa !== want[0] ? 'A' : 'B';
-        const rule = bad === 'A' ? 'Cl⁻ (chloride) ends in -ide, so the acid is hydro-...-ic.' : 'NO₃⁻ (nitrate) ends in -ate, so drop hydro-.';
-        return { ok: false, msg: `Tray ${bad} has H⁺ and ${bad === 'A' ? 'Cl⁻' : 'NO₃⁻'}, so "${bad === 'A' ? wa : wb}" does not fit. ${rule}` };
+        return { ok: false, msg: `Tray ${bad} holds H⁺ and ${bad === 'A' ? 'Cl⁻' : 'NO₃⁻'}, so "${bad === 'A' ? wa : wb}" does not match the naming pattern on the examples plate.` };
       },
       reward: {
         log: 'HCl is hydrochloric acid; HNO₃ is nitric acid.',
@@ -434,6 +435,7 @@ export const STAGES = [
       ],
       check(state) {
         const t = state.table;
+        if (!t.recorder.rows.some(r => r.label.startsWith('win|'))) return { ok: false, notYet: true, msg: 'Dissolve the drum in the particle view first.' };
         const w = labelWords(t, 'lab');
         if (w.some(x => !x)) return { ok: false, notYet: true, msg: 'Place a card in each label slot.' };
         const text = `${w[0]}${w[1]} ${w[2]}`;

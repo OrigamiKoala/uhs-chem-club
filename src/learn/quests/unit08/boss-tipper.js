@@ -128,7 +128,7 @@ export const STAGES = [
       intent: 'The Tipper rocks three vessels on its beam, each on a run of changes of its own.'
     },
     hints: [
-      'Press "Run" on each vessel to see what happens, then tap your choice.',
+      'Look at the graph lines and the two change counts beneath each of the three vessels.',
       'Compare each vessel\'s graph lines with its two change counts underneath.',
       'At equilibrium, the lines are flat and both forward and reverse counts keep rising.'
     ],
@@ -168,7 +168,7 @@ export const STAGES = [
       intent: 'The Tipper feeds a burner with sulfur dioxide and oxygen, and the burner has settled.'
     },
     hints: [
-      'Read the settled bars and equation on the vessel, then type K in the box.',
+      'Look at the settled bar heights and the balanced equation on the vessel.',
       'Put product (SO₃) on top and reactants (SO₂, O₂) on the bottom.',
       'Raise each substance to its equation coefficient: K = [SO₃]² ÷ ([SO₂]² × [O₂]).'
     ],
@@ -208,7 +208,7 @@ export const STAGES = [
       intent: 'The Tipper draws a mixture from each of three vessels into its test vessel.'
     },
     hints: [
-      'Place each mixture card in the test vessel to check its Q against K.',
+      'Look at where the Q marker lands relative to the K line for each mixture.',
       'Compare where the Q marker sits relative to the K line for each mixture.',
       'To make more reactant (butane), Q must start above K.'
     ],
@@ -246,7 +246,7 @@ export const STAGES = [
       intent: 'The Tipper presses on a sealed vessel of brown gas.'
     },
     hints: [
-      'Drag the amber piston down, then choose on the graph or answer box where NO₂ will settle.',
+      'Look at the NO₂ line and the Q/K scale after compressing the vessel.',
       'Compare the NO₂ line with its dashed level from before, and watch Q against K.',
       'Compressing shifts the gas toward the side with fewer molecules (N₂O₄).'
     ],
@@ -287,7 +287,7 @@ export const STAGES = [
       intent: 'The Tipper feeds a vessel with equal amounts of H₂ and I₂.'
     },
     hints: [
-      'Press "Settle" on the vessel, then type [HI] in the box.',
+      'Look at the starting amounts and K = 54 on the plate alongside the settled bars.',
       'Compare the settled bars with the dashed start marks, and read K = 54 on the plate.',
       'Use K = (2x)² ÷ (0.80 − x)² = 54, take the square root of both sides, then double x for [HI].'
     ],

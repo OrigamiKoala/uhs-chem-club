@@ -143,6 +143,7 @@ export const STAGES = [
     title: 'Same Reading?',
     // A PREDICT STAGE: no flask is on the table. The guess is made here and comes back with the test.
     predict: true,
+    noTour: true,
     prompt: 'Between 0.10 M hydrochloric acid and 0.10 M acetic acid, which has the higher pH?',
     widget,
     table: phTable({
@@ -152,14 +153,14 @@ export const STAGES = [
         note('higher', GUESS.higher, { x: 26, y: 34 }),
         note('seven', GUESS.seven, { x: 76, y: 34 })
       ],
-      fixtures: [pourFixture('clip', { x: 86, y: 82 }, { scene: 'acid', solute: HCL, label: 'Hydrochloric acid (0.10 M)', w: 100, window: 14, loop: true })],
+      fixtures: [pourFixture('clip', { x: 86, y: 82 }, { scene: 'acid', solute: HCL, label: 'Acid before measuring', w: 100, window: 14, loop: false, pour: false, hideProducts: true })],
       zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 138, y: 24 }, size: { w: 46, h: 18 } }] }
     }, { w: 170, h: 106 }),
     leadIn: true,
     hints: [
-      'Place one of the four prediction cards in the slot.',
-      'Picture what each flask holds, and what the pH reading counts.',
-      'Consider whether two acids at the same concentration must donate the same fraction of their protons.'
+      'Read all four options—predictions are ungraded.',
+      'Think about what the pH meter measures in an acid solution.',
+      'Choose the outcome you want to test side by side in the next stage.'
     ],
     check(state) {
       const card = pieceIn(state.table, 'guess');
@@ -172,7 +173,7 @@ export const STAGES = [
     },
     reward: {
       log: 'Prediction locked in.',
-      title: 'Prediction',
+      title: 'Prediction Recorded',
       body: 'Next, compare 0.10 M hydrochloric, acetic, and hydrofluoric acids side by side.'
     }
   },
@@ -198,9 +199,9 @@ export const STAGES = [
       }, { w: 192, h: 88 });
     })(),
     hints: [
-      'Use the pH meter on each flask, then drag the three cards into the two trays.',
-      'Compare the pH readings and the windows of the three flasks, which hold the same concentration of acid.',
-      'Count how many of the 200 molecules in each window have donated a proton, and see which flasks show nearly all of them.'
+      'Look at each flask’s particle window and pH reading at the same 0.10 M concentration.',
+      'Compare the ionized counts and pH readings across all three flasks.',
+      'Count how many of the 200 molecules in each window have donated a proton to see which flasks are nearly complete.'
     ],
     check(state) {
       const t = state.table;
@@ -247,7 +248,7 @@ export const STAGES = [
       }, { w: 128, h: 66 });
     })(),
     hints: [
-      'Put the pH meter on the flask, then type the percent in the field.',
+      'Look at the flask’s starting concentration and its pH reading.',
       'Find [H₃O⁺] from the pH reading, then compare it to the starting acid concentration.',
       'Percent ionization is [H₃O⁺] formed divided by starting acid concentration, written as a percent.'
     ],
@@ -280,7 +281,7 @@ export const STAGES = [
     widget,
     table: rigTable(ACETIC_C, [['H', 'H₃O⁺'], ['A', 'CH₃COO⁻'], ['HA', 'CH₃COOH']]),
     hints: [
-      'Drag the three cards into the slots above and below the line on the expression board.',
+      'Look at the three column readings on the expression board as you test ratios.',
       'Compare the three numbers the expression board prints for each arrangement.',
       'Look for an arrangement where the products and reactant balance out to one constant across all three concentrations.'
     ],
@@ -301,7 +302,7 @@ export const STAGES = [
     title: 'Finding pH from Ka',
     briefing: {
       speaker: 'Vess',
-      body: 'Because [H₃O⁺] and [CH₃COO⁻] are equal, [H₃O⁺] = √(Ka × concentration), and then pH = −log[H₃O⁺].'
+      body: 'Each ionized acetic acid molecule makes one H₃O⁺ and one CH₃COO⁻, so [H₃O⁺] = [CH₃COO⁻] = √(Ka × concentration), and pH = −log[H₃O⁺].'
     },
     prompt: 'What is the pH of 0.15 M acetic acid, to two decimal places?',
     widget,
@@ -313,7 +314,7 @@ export const STAGES = [
       }, { w: 140, h: 52 });
     })(),
     hints: [
-      'Use Ka from the plate and Calc to find the pH.',
+      'Look at the acid concentration on the flask and the Ka value on the plate.',
       'Multiply Ka by 0.15 and take the square root to get [H₃O⁺].',
       'Take −log of [H₃O⁺] in Calc.'
     ],
@@ -357,11 +358,11 @@ export const STAGES = [
           note('same', S6_CARDS.same, { x: 118, y: 32 })
         ],
         fixtures: [f.fixture],
-        zones: { slots: [f.slot, { id: 'ans', label: 'My answer', at: { x: 143, y: 58 }, size: { w: 46, h: 18 } }] }
+        zones: { slots: [f.slot, { id: 'ans', label: 'Answer', at: { x: 143, y: 58 }, size: { w: 46, h: 18 } }] }
       }, { w: 198, h: 78 });
     })(),
     hints: [
-      'Press "Dilute" twice, watch the percent ionized, then place a card in the slot.',
+      'Watch the percent ionized and the particle window as the acid is diluted.',
       'Compare the percent ionized on the flask before and after diluting.',
       'The window always holds 200 molecules, so a rising count means a larger share ionized.'
     ],
@@ -392,7 +393,7 @@ export const STAGES = [
     widget,
     table: rigTable(NH3_C, [['OH', 'OH⁻'], ['BH', 'NH₄⁺'], ['B', 'NH₃']]),
     hints: [
-      'Drag the three cards into the slots above and below the line on the expression board.',
+      'Look at the three column readings on the expression board for the ammonia flasks.',
       'Compare the three numbers the expression board prints for each arrangement.',
       'Look for the products over the reactant, just like Ka for an acid.'
     ],
@@ -423,7 +424,7 @@ export const STAGES = [
       }, { w: 176, h: 46 });
     })(),
     hints: [
-      'Drag the two cards into the slots above and below the line on the expression board.',
+      'Look at the Ka and Kb values printed in each column on the expression board.',
       'Compare the three numbers the expression board prints for each pair.',
       'Look for an arrangement where a larger Ka pairs with a smaller Kb to give one constant.'
     ],
@@ -460,7 +461,7 @@ export const SOLUTIONS = [
 export const MISSES = [
   [],
   [put('c-hcl', 'tray:all'), put('c-acetic', 'tray:all'), put('c-hf', 'tray:some')],
-  [{ type: { entry: 'pct', value: '2.88' } }],
+  [put('meter', seat(1)), { type: { entry: 'pct', value: '2.88' } }],
   [put('t-H', slotT(1))],
   [{ type: { entry: 'ph', value: '5.57' } }],
   [{ run: 'f1' }, { run: 'f1' }, put('smaller', 'slot:ans')],

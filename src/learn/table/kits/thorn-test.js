@@ -31,7 +31,7 @@ export function ttestFixture(id, at, { test, only = null, title: ttl = null, w =
       id, kind: 'ttest', label: ttl || T.title, at: { ...at }, size: { w, h }, dials: {}, runLabel: T.key,
       props: { test, slot: slotId, only, last: { n: 0, sub: null, res: null, refused: '' } }
     },
-    slot: { id: slotId, label: 'Sample', at: { x: at.x - w / 2 - 11, y: at.y }, size: { w: 19, h: 12 } }
+    slot: { id: slotId, label: 'Sample', at: { x: at.x - w / 2 - 11, y: at.y }, size: { w: 21, h: 12.5 } }
   };
 }
 
@@ -52,7 +52,7 @@ function runTest(state, fid) {
   const card = seated(state, p.slot);
   if (!card) return { noop: 'There is no sample card in the Sample slot.' };
   if (p.only && !p.only.includes(card.props.sub)) {
-    p.last = { n: p.last.n + 1, sub: null, res: null, refused: 'None of that sample is in store.' };
+    p.last = { n: p.last.n + 1, sub: null, res: null, refused: 'Not available to test.' };
     return { stamp: {} };
   }
   const res = TESTS[p.test].result(card.props.sub);
@@ -74,7 +74,7 @@ function paintTest(ctx, f, state, b) {
   T.paint(ctx, f, F, { sub: showing ? p.last.sub : null, res: showing ? p.last.res : null, k, b, loaded: r.card ? r.card.props.sub : null });
   if (p.last.refused && r.card && !showing) foot(ctx, f, F, p.last.refused, C.amber, right);
   else if (showing && k >= 1) foot(ctx, f, F, T.line(p.last.res), C.text, right);
-  else if (!r.card) foot(ctx, f, F, 'Lay a sample card in the Sample slot', C.dust, right);
+  else if (!r.card) foot(ctx, f, F, 'Place a sample card in the Sample slot', C.dust, right);
   else if (!showing) foot(ctx, f, F, `Press "${f.runLabel}"`, C.dust, right);
 }
 
@@ -86,7 +86,7 @@ registerFixture('ttest', { paint: paintTest, run: runTest, live: () => true });
 export function jar(ctx, F, x, y, w, h, color, label) {
   ctx.fillStyle = color; ctx.fillRect(F.x(x), F.y(y + h * 0.22), F.len(w), F.len(h * 0.78));
   ctx.strokeStyle = '#cfd8de'; ctx.lineWidth = 1.5; ctx.strokeRect(Math.round(F.x(x)) + 0.5, Math.round(F.y(y)) + 0.5, Math.round(F.len(w)), Math.round(F.len(h))); ctx.lineWidth = 1;
-  if (label) say(ctx, label, F.x(x + w / 2), F.y(y + h + 2.6), F.size(1.75, 6), { align: 'center', color: C.dust });
+  if (label) say(ctx, label, F.x(x + w / 2), F.y(y + h + 2.6), F.size(1.9, 7.5), { align: 'center', color: C.dust });
 }
 const mix = (a, b, k) => {
   const pa = [1, 3, 5].map(i => parseInt(a.slice(i, i + 2), 16)); const pb = [1, 3, 5].map(i => parseInt(b.slice(i, i + 2), 16));
@@ -96,14 +96,14 @@ const mix = (a, b, k) => {
 addTest('bromine', {
   title: 'Bromine test',
   key: 'Add Bromine Water',
-  result: sub => (bromineFades(sub) ? 'colourless' : 'orange'),
-  line: res => (res === 'colourless' ? 'The jar is colourless' : 'The jar is still orange'),
-  short: res => (res === 'colourless' ? 'colourless' : 'orange'),
-  seconds: res => (res === 'colourless' ? 3.4 : 2.2),
+  result: sub => (bromineFades(sub) ? 'colorless' : 'orange'),
+  line: res => (res === 'colorless' ? 'The jar is colorless' : 'The jar is still orange'),
+  short: res => (res === 'colorless' ? 'colorless' : 'orange'),
+  seconds: res => (res === 'colorless' ? 3.4 : 2.2),
   paint(ctx, f, F, { sub, res, k, loaded }) {
     const jx = 4; const jy = 9; const jw = 11; const jh = f.size.h - 21;
-    const faded = res === 'colourless' ? clamp((k - 0.72) / 0.28, 0, 1) : 0;
-    jar(ctx, F, jx, jy, jw, jh, sub ? mix(C.orange, C.clear, faded) : loaded ? C.clear : C.win, sub ? (faded >= 1 ? 'Colourless' : 'Orange') : loaded ? 'Sample' : 'Empty');
+    const faded = res === 'colorless' ? clamp((k - 0.72) / 0.28, 0, 1) : 0;
+    jar(ctx, F, jx, jy, jw, jh, sub ? mix(C.orange, C.clear, faded) : loaded ? C.clear : C.win, sub ? (faded >= 1 ? 'Colorless' : 'Orange') : loaded ? 'Sample' : 'Empty');
     // The window: one place in the sample, much enlarged.
     const wx = jx + jw + 5; const wy = 7; const ww = f.size.w - wx - 3; const wh = f.size.h - 15;
     ctx.fillStyle = C.win; ctx.fillRect(F.x(wx), F.y(wy), F.len(ww), F.len(wh));
@@ -139,10 +139,10 @@ addTest('bromine', {
       say(ctx, 'Single-bonded ring — no pair for Br₂', F.x(wx + 1.8), F.y(wy + wh - 2.4), F.size(1.9, 7.5), { color: C.dust, maxW: F.len(ww - 3.6) });
       return;
     }
-    const P = playOf(res === 'colourless' ? 'br2-ene' : 'br2-ane');
+    const P = playOf(res === 'colorless' ? 'br2-ene' : 'br2-ane');
     const G = fitScenes(P.scenes.map(sceneOf), { x: wx + 1, y: wy + 1, w: ww - 2, h: wh - 2 }, 13);
     const n = P.scenes.length - 1;
-    drawPlay(ctx, F, G, P, Math.min(n, (k / (res === 'colourless' ? 0.78 : 1)) * n), { pairs: true });
+    drawPlay(ctx, F, G, P, Math.min(n, (k / (res === 'colorless' ? 0.78 : 1)) * n), { pairs: true });
   }
 });
 
@@ -305,15 +305,15 @@ addTest('ph', {
     const mx = 3; const my = 9; const mw = 20; const mh = 14;
     ctx.fillStyle = C.win; ctx.fillRect(F.x(mx), F.y(my), F.len(mw), F.len(mh));
     ctx.strokeStyle = C.steel; ctx.strokeRect(Math.round(F.x(mx)) + 0.5, Math.round(F.y(my)) + 0.5, Math.round(F.len(mw)), Math.round(F.len(mh)));
-    say(ctx, 'pH meter', F.x(mx + mw / 2), F.y(my + 2.6), F.size(1.6, 6), { align: 'center', color: C.dust });
+    say(ctx, 'pH meter', F.x(mx + mw / 2), F.y(my + 2.6), F.size(1.8, 7.5), { align: 'center', color: C.dust });
     say(ctx, sub && k > 0.8 ? fixed1(res) : sub ? '…' : '7.0', F.x(mx + mw / 2), F.y(my + 8.6), F.size(4.2, 11), { align: 'center', color: sub && k > 0.8 ? C.amber : C.dim, weight: 700 });
-    say(ctx, sub ? '' : 'water alone', F.x(mx + mw / 2), F.y(my + mh + 2.4), F.size(1.5, 6), { align: 'center', color: C.dim });
+    say(ctx, sub ? '' : 'water alone', F.x(mx + mw / 2), F.y(my + mh + 2.4), F.size(1.75, 7.5), { align: 'center', color: C.dim });
     // The window: one molecule of the sample among water molecules.
     const wx = mx + mw + 3; const wy = 7; const ww = f.size.w - wx - 3; const wh = f.size.h - 15;
     ctx.fillStyle = C.win; ctx.fillRect(F.x(wx), F.y(wy), F.len(ww), F.len(wh));
     ctx.strokeStyle = C.steel; ctx.strokeRect(Math.round(F.x(wx)) + 0.5, Math.round(F.y(wy)) + 0.5, Math.round(F.len(ww)), Math.round(F.len(wh)));
     const show = sub || loaded;
-    if (!show) { say(ctx, 'In the water, enlarged', F.x(wx + ww / 2), F.y(wy + wh / 2), F.size(1.8, 6), { align: 'center', color: C.dim }); return; }
+    if (!show) { say(ctx, 'In the water, enlarged', F.x(wx + ww / 2), F.y(wy + wh / 2), F.size(2.0, 8), { align: 'center', color: C.dim }); return; }
     const S = substance(show);
     const kk = sub ? clamp(k / 0.8, 0, 1) : 0;
     const e = kk * kk * (3 - 2 * kk);

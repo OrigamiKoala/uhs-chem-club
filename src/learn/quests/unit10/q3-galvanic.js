@@ -103,9 +103,9 @@ export const STAGES = [
       zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 132, y: 44 }, size: { w: 46, h: 16 } }] }
     }, { w: 160, h: 66 }),
     hints: [
-      'Drag one prediction card into My prediction, then press Submit.',
-      'Think about what happens to the charge in each beaker as electrons move through the wire.',
-      'If electrons only leave one beaker and enter the other, can the charge stay balanced?'
+      'Look at the two beakers and the wire connecting them.',
+      'Think about what happens to the electric charge in each beaker as electrons move through the wire.',
+      'Consider whether current can keep flowing if charge builds up in the beakers.'
     ],
     check(state) {
       const card = pieceIn(state.table, 'guess');
@@ -119,7 +119,7 @@ export const STAGES = [
     reward: {
       log: 'Prediction saved.',
       title: 'Prediction Saved',
-      body: 'Prediction saved. Next, test different connectors between the two beakers to see what keeps current flowing.'
+      body: 'Next, test different connectors between the two beakers to see what keeps current flowing.'
     }
   },
 
@@ -139,7 +139,7 @@ export const STAGES = [
       }, { w: 176, h: 116 });
     })(),
     hints: [
-      'Drag a piece between the beakers, press "Run", and read the current plot.',
+      'Look at the current plot after testing each connector between the beakers.',
       'Compare the current plot for each piece and check which one stays above zero.',
       'Test one piece at a time; only a path that carries ions between beakers keeps the circuit going.'
     ],
@@ -174,7 +174,7 @@ export const STAGES = [
       return cellTable({ fixtures: rigs.map(g => g.fixture) }, { w: 184, h: 100 });
     })(),
     hints: [
-      'Press "Run" on each cell, then set the "Electrons move toward" dial on it.',
+      'Look at the ammeter needle and its LEFT/RIGHT label on each of the three cells.',
       'Look at which way each ammeter pointer swings and which metal stands in each beaker.',
       'Check the ammeter label to see which way the needle points when electrons flow left or right.'
     ],
@@ -216,7 +216,7 @@ export const STAGES = [
       }, { w: 120, h: 104 });
     })(),
     hints: [
-      'Press "Run", then tap each strip on the Model to label it anode or cathode.',
+      'Look at the ion and strip-atom counts under each beaker before and after pressing Run.',
       'Compare each beaker\'s counts after the run with the counts it began with.',
       'At the anode, atoms lose electrons and enter the solution as ions; at the cathode, ions gain electrons and join the strip.'
     ],
@@ -262,7 +262,7 @@ export const STAGES = [
       }, { w: 176, h: 108 });
     })(),
     hints: [
-      'Press "Run", watch the beakers and salt bridge, then tap the beaker that negative ions move toward.',
+      'Look at the ion counts in each beaker and the moving ions inside the salt bridge.',
       'Watch the ion counts in each beaker and which way the bridge ions drift during the run.',
       'Check which beaker gains positive ions from its strip—negative ions move there to keep charge balanced.'
     ],
@@ -308,7 +308,7 @@ export const STAGES = [
       }, { w: 152, h: 112 });
     })(),
     hints: [
-      'Weigh each strip on the balance, drag both into their beakers, press "Run", then weigh them again.',
+      'Look at each strip\'s mass on the balance list before and after running the cell.',
       'Compare each strip\'s two readings on the list under the balance.',
       'Atoms leave the anode and plate onto the cathode, so check which strip got heavier.'
     ],
@@ -355,7 +355,7 @@ export const STAGES = [
       }, { w: 148, h: 92 });
     })(),
     hints: [
-      'Drag the seven symbols onto the rail and put them in order.',
+      'Look at the cell plaque and the Left end / Right end labels on the rail.',
       'Identify which half-cell is the anode and which is the cathode, then order from anode to cathode.',
       'Put the anode solid | ions on the left, || in the middle, and the cathode ions | solid on the right.'
     ],
@@ -382,7 +382,7 @@ export const STAGES = [
   {
     id: 's8-sealed',
     title: 'The Sealed Cell',
-    prompt: 'Weigh and run the sealed cell to find which strip is the anode.',
+    prompt: 'Seat both strips and run the sealed cell to find which strip is the anode.',
     widget,
     table: (() => {
       const g = galvFixture('rig', { x: 44, y: 52 }, { left: S8.left, right: S8.right, link: 'fixed', ammeter: true, strips: true, sealed: true, minutes: true });
@@ -395,11 +395,11 @@ export const STAGES = [
           note('ansB', 'Strip B is the anode', { x: 158, y: 56 })
         ],
         fixtures: [g.fixture, bal.fixture],
-        zones: { slots: [...g.slots, bal.slot, { id: 'ans', label: 'My answer', at: { x: 158, y: 82 }, size: { w: 46, h: 16 }, single: true }] }
+        zones: { slots: [...g.slots, bal.slot, { id: 'ans', label: 'Answer', at: { x: 158, y: 82 }, size: { w: 46, h: 16 }, single: true }] }
       }, { w: 184, h: 122 });
     })(),
     hints: [
-      'Put each strip in its beaker, press "Run", weigh the strips, and drop your answer card in the slot.',
+      'Look at the ammeter needle after running the cell (or check each strip\'s mass on the balance).',
       'Compare which way the ammeter pointer swings with how each strip\'s mass changed.',
       'The ammeter shows which beaker receives the electrons, and the balance shows which strip lost atoms.'
     ],

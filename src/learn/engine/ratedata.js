@@ -37,7 +37,7 @@ export const REACTIONS = {
     equation: '2 H₂O₂ → 2 H₂O + O₂',
     catalyst: 'I⁻',
     intermediate: 'IO⁻',
-    source: 'Iodide-catalysed H₂O₂ decomposition'
+    source: 'Iodide-catalyzed H₂O₂ decomposition'
   },
   nh3_w: {
     id: 'nh3_w',

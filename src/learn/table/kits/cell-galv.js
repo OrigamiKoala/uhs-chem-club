@@ -381,6 +381,7 @@ function paintPlot(ctx, f, state, b) {
     put(ctx, String(t), F.x(X(t)), F.y(y1 + 3.4), F.size(2.0, 6), { color: DUST });
   }
   ctx.strokeStyle = STEEL; ctx.strokeRect(Math.round(F.x(x0)) + 0.5, Math.round(F.y(y0)) + 0.5, Math.round(F.len(x1 - x0)), Math.round(F.len(y1 - y0)));
+  put(ctx, 'Current (A)', F.x(x0), F.y(y0 - 2.4), F.size(2.2, 6.4), { align: 'left', color: DUST, weight: 700 });
   put(ctx, 'seconds', F.x(x1), F.y(y1 + 7.2), F.size(2.0, 6), { color: DIM, align: 'right' });
   for (let k = 1; k <= r.runs; k++) {
     const rows = state.recorder.rows.filter(q => q.label === `${p.rig}|${k}`);
@@ -396,7 +397,7 @@ function paintPlot(ctx, f, state, b) {
   r.past.slice(-4).forEach((q, i) => {
     const ink = RUN_INKS[(q.k - 1) % RUN_INKS.length];
     ctx.fillStyle = ink; ctx.fillRect(F.x(2.4), F.y(keyY + i * 3.3) - 3, 6, 6);
-    put(ctx, `Run ${q.k}: ${LINK_WORDS[q.link]}${q.w2 ? ', second wire' : ''}`, F.x(6.4), F.y(keyY + i * 3.3), F.size(2.1, 6), { align: 'left', color: DUST, maxW: F.len(f.size.w - 9) });
+    put(ctx, `Run ${q.k}: ${LINK_WORDS[q.link]}${q.w2 ? ', second wire' : ''}`, F.x(6.4), F.y(keyY + i * 3.3), F.size(2.3, 6.8), { align: 'left', color: DUST, maxW: F.len(f.size.w - 9) });
   });
   put(ctx, 'Simplified: a real cell\'s current would', F.x(2.4), F.y(f.size.h - 5.4), F.size(2.0, 5.8), { align: 'left', color: DIM, maxW: F.len(f.size.w - 4) });
   put(ctx, 'fall to a small trickle, not exactly zero.', F.x(2.4), F.y(f.size.h - 2.6), F.size(2.0, 5.8), { align: 'left', color: DIM, maxW: F.len(f.size.w - 4) });

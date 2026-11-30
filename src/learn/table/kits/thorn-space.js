@@ -204,7 +204,7 @@ export function tmirrorFixture(id, at, { groups = null, sub = null, holder = fal
     },
     props: { groups, sub, holder: holder ? slotId : null, hidden: ['turn', 'all'], last: { n: 0, from: 0, to: 0 }, tried: {}, seen: null }
   };
-  return holder ? { fixture, slot: { id: slotId, label: 'Sample', at: { x: at.x - w / 2 - 11, y: at.y }, size: { w: 19, h: 12 } } } : fixture;
+  return holder ? { fixture, slot: { id: slotId, label: 'Sample', at: { x: at.x - w / 2 - 11, y: at.y }, size: { w: 21, h: 12.5 } } } : fixture;
 }
 
 const seated = (state, slotId) => (slotId ? Object.values(state.pieces).find(p => p.zone === `slot:${slotId}`) || null : null);

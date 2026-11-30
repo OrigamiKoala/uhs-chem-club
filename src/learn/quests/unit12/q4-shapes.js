@@ -71,7 +71,7 @@ export const STAGES = [
       ]
     }),
     hints: [
-      'Press "Release", then drag the "Turn" dial toward Edge-on.',
+      'Watch the ligands settle out of the flat ring and view the settled shape from the side.',
       'Watch how the ligands move out of the flat ring and inspect the shape from the side.',
       'Repelling ligands move as far apart from each other as 3D space allows.'
     ],
@@ -105,7 +105,7 @@ export const STAGES = [
       ]
     }),
     hints: [
-      'Rotate both models with their "Turn" dials, then pick the flat one.',
+      'Inspect both complexes from the side to see whether all four ligands lie in one plane.',
       'View each model edge-on to see whether all four ligands line up.',
       'A completely flat shape looks like a single straight line when viewed edge-on.'
     ],
@@ -136,7 +136,7 @@ export const STAGES = [
         note('g-2', 'Two: the Cl− ions are side by side or across from each other', { x: 32, y: 33 }),
         note('g-6', 'Six: one for every way to pick two corners', { x: 32, y: 52 })
       ],
-      fixtures: [lodeLeadFixture('lead', { x: 112, y: 44 }, { scene: 'sq-turn', w: 62, h: 30 })],
+      fixtures: [lodeLeadFixture('lead', { x: 112, y: 44 }, { scene: 'sq-turn', title: 'Rotating a square', w: 62, h: 30 })],
       zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 112, y: 14 }, size: { w: 54, h: 18 } }] }
     }),
     hints: [
@@ -174,7 +174,7 @@ export const STAGES = [
         ]
       }),
       hints: [
-        'Tap the rings on each model to place two NH₃ and two Cl−, then press a "Turn" button to compare.',
+        'Build two NH₃ and two Cl− on the models and test whether rotation can match them.',
         'Check which arrangements cannot be rotated or flipped to match each other.',
         'Compare whether the two Cl− ligands sit side by side or across from each other.'
       ],
@@ -214,7 +214,7 @@ export const STAGES = [
       ]
     }),
     hints: [
-      'Build four NH₃ and two Cl− on both models, then press "Turn B to Fit A".',
+      'Build four NH₃ and two Cl− on both models and check whether rotation can match them.',
       'Try placing the two Cl− ligands at different angles around the center and compare.',
       'Any two spots on an octahedron are either side by side (90°) or directly opposite (180°).'
     ],
@@ -244,7 +244,7 @@ export const STAGES = [
       fixtures: SEALED.map((m, i) => cplxFixture(`m${m.id}`, { x: 20 + i * 37, y: 31 }, { metal: 'Pt', q: 2, geom: 'sq', mode: 'show', start: m.arr, turn: true, turnStart: 2, mark: true, title: `Model ${m.id}`, w: 35, h: 52, yaw: m.yaw, tilt: m.tilt }))
     }),
     hints: [
-      'Rotate each model to "Above" with its dial, then tap the trans models.',
+      'View each model from above to see whether its two Cl− ligands sit side by side or opposite.',
       'Check where the two Cl− ligands sit once you look straight down from above.',
       'In the trans isomer, the two matching ligands sit directly across from each other.'
     ],

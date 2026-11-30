@@ -9,7 +9,8 @@
  */
 
 import { createRunner, stateFromScript, entryNumber } from '../../engine/stagerunner.js';
-import { remember } from '../../engine/predict.js';
+import { remember, recall } from '../../engine/predict.js';
+import { planMB } from '../../engine/ratedata.js';
 import {
   rateTable,
   rateLeadFixture,
@@ -19,6 +20,16 @@ import {
   arrplotFixture,
   stmt
 } from '../../table/kits/rate.js';
+
+const QUEST_KEY = 'unit11/q4-collide';
+const GUESS_LABELS = {
+  all: 'All of them',
+  half: 'About half',
+  few: 'A small share'
+};
+const MB_300 = planMB({ T: 300, Ea: 12, eMax: 24, nBins: 36 });
+const MB_360 = planMB({ T: 360, Ea: 12, eMax: 24, nBins: 36 });
+const MB_FACTOR = MB_360.percentAbove / MB_300.percentAbove;
 
 export const meta = { stageCount: 9 };
 
@@ -76,9 +87,9 @@ export const STAGES = [
       }
     }),
     hints: [
-      'Watch the particles in the preview and compare the Collisions and Reacted counters.',
-      'Count how many collisions end with particles simply bouncing apart.',
-      'Most collisions bounce off unchanged instead of reacting.'
+      'Watch the reactant particles moving and bumping inside the chamber.',
+      'Think about whether every bump between reactants is strong enough and lined up to react.',
+      'Pick the share you expect, then test slow-motion collisions on the next bench.'
     ],
     check(state) {
       const card = Object.values(state.table.pieces).find(p => p.zone === 'slot:ans');
@@ -87,7 +98,7 @@ export const STAGES = [
     },
     onClear(state) {
       const card = Object.values(state.table.pieces).find(p => p.zone === 'slot:ans');
-      if (card) remember('unit11/q4-collide', card.id);
+      if (card) remember(QUEST_KEY, card.id);
     },
     reward: {
       log: 'Prediction locked for the collision tests.',
@@ -104,7 +115,12 @@ export const STAGES = [
       speaker: SPEAKER,
       body: 'To react, colliding particles must break old bonds. The minimum energy needed is the activation energy, Ea (marked by the amber bar on the right).'
     },
-    prompt: 'Why did the slow pair bounce back unchanged while the fast pair reacted?',
+    get prompt() {
+      const g = recall(QUEST_KEY);
+      return g
+        ? `You predicted "${GUESS_LABELS[g]}". Why did the slow pair bounce back while the fast pair reacted?`
+        : 'Why did the slow pair bounce back unchanged while the fast pair reacted?';
+    },
     widget,
     table: rateTable({
       pieces: [
@@ -125,17 +141,20 @@ export const STAGES = [
         })
       ],
       zones: {
-        slots: [{ id: 'ans', label: 'Reason', at: { x: 114, y: 52 }, size: { w: 46, h: 12 } }]
+        slots: [{ id: 'ans', label: 'Answer', at: { x: 114, y: 52 }, size: { w: 46, h: 12 } }]
       }
     }),
     hints: [
-      'Switch the "Pair" dial between Slow and Fast and press "Play".',
-      'Compare each pair\'s energy bar to the Ea line on the right.',
+      'Compare each pair\'s energy bar on the right against the amber Ea line.',
+      'Watch which pair reaches the Ea line and which stays below it.',
       'Breaking old bonds takes a minimum amount of collision energy.'
     ],
     check(state) {
+      if (!state.table.fixtures.view.props.ran) {
+        return { ok: false, notYet: true, msg: 'Press "Play" to watch the collision test first.' };
+      }
       const card = Object.values(state.table.pieces).find(p => p.zone === 'slot:ans');
-      if (!card) return { ok: false, notYet: true, msg: 'Place a card in "Reason".' };
+      if (!card) return { ok: false, notYet: true, msg: 'Place a card in "Answer".' };
       if (card.id === 'angle') return { ok: false, msg: 'Both pairs collide head-on along the same line.' };
       if (card.id === 'count') return { ok: false, msg: 'Both pairs use the exact same particles, so only their speed differs.' };
       return { ok: true };
@@ -143,7 +162,11 @@ export const STAGES = [
     reward: {
       log: 'Collisions below Ea bounce back unchanged.',
       title: 'Activation Energy',
-      body: 'A collision must reach the activation energy (Ea) before old bonds can stretch and break.'
+      get body() {
+        const g = recall(QUEST_KEY);
+        const tail = g === 'all' ? ' Not every collision reacts — slow ones bounce off.' : '';
+        return `A collision must reach the activation energy (Ea) before old bonds can stretch and break.${tail}`;
+      }
     }
   },
 
@@ -172,17 +195,20 @@ export const STAGES = [
         })
       ],
       zones: {
-        slots: [{ id: 'ans', label: 'Reason', at: { x: 114, y: 52 }, size: { w: 46, h: 12 } }]
+        slots: [{ id: 'ans', label: 'Answer', at: { x: 114, y: 52 }, size: { w: 46, h: 12 } }]
       }
     }),
     hints: [
-      'Switch the "Pair" dial between Sideways and Head-on and press "Play".',
+      'Look at the ringed reactive ends of both molecules as they meet.',
       'Watch whether the ringed reactive ends touch on impact.',
       'Both pairs have the same molecules and speed; only how they line up differs.'
     ],
     check(state) {
+      if (!state.table.fixtures.view.props.ran) {
+        return { ok: false, notYet: true, msg: 'Press "Play" to watch the collision test first.' };
+      }
       const card = Object.values(state.table.pieces).find(p => p.zone === 'slot:ans');
-      if (!card) return { ok: false, notYet: true, msg: 'Place a card in "Reason".' };
+      if (!card) return { ok: false, notYet: true, msg: 'Place a card in "Answer".' };
       if (card.id === 'lowerEa') return { ok: false, msg: 'Both pairs are the same molecules with the same bonds.' };
       if (card.id === 'hotter') return { ok: false, msg: 'Both pairs have the same molecules and the same speed.' };
       return { ok: true };
@@ -221,19 +247,19 @@ export const STAGES = [
         })
       ],
       zones: {
-        slots: [{ id: 'ans', label: 'Cause', at: { x: 118, y: 52 }, size: { w: 46, h: 12 } }]
+        slots: [{ id: 'ans', label: 'Answer', at: { x: 118, y: 52 }, size: { w: 46, h: 12 } }]
       }
     }),
     hints: [
-      'Slide or tap the "Temperature" dial from 300 K to 330 K to 360 K.',
-      'Watch the Ea = 12 kJ/mol line and the amber bars to its right.',
+      'Watch the Ea = 12 kJ/mol line and the amber bars to its right as temperature rises.',
+      'Compare the percentage past Ea at 300 K, 330 K, and 360 K.',
       'Check how the amber share changes with temperature, and whether the Ea line moves.'
     ],
     check(state) {
       const card = Object.values(state.table.pieces).find(p => p.zone === 'slot:ans');
-      if (!card) return { ok: false, notYet: true, msg: 'Place a card in "Cause".' };
+      if (!card) return { ok: false, notYet: true, msg: 'Place a card in "Answer".' };
       if (card.id === 'eaDrops') return { ok: false, msg: 'The Ea line stays fixed at 12 kJ/mol at every temperature.' };
-      if (card.id === 'all') return { ok: false, msg: 'At 360 K, most particles are still below Ea (only 4.56% are above).' };
+      if (card.id === 'all') return { ok: false, msg: `At 360 K, most particles are still below Ea (only ${MB_360.percentAbove.toFixed(2)}% are above).` };
       return { ok: true };
     },
     reward: {
@@ -268,7 +294,7 @@ export const STAGES = [
       ]
     }),
     hints: [
-      'Drag the ball along the hill (or read the dashed lines) at the start and at the peak.',
+      'Look at the dashed energy levels at the start (reactants) and at the top (transition state).',
       'Compare the starting reactant energy with the peak energy (transition state).',
       'The climb is the difference between the peak and where the reactants start.'
     ],
@@ -372,7 +398,7 @@ export const STAGES = [
         })
       ],
       zones: {
-        slots: [{ id: 'ans', label: 'Faster path', at: { x: 75, y: 49 }, size: { w: 42, h: 12 } }]
+        slots: [{ id: 'ans', label: 'Answer', at: { x: 75, y: 49 }, size: { w: 42, h: 12 } }]
       }
     }),
     hints: [
@@ -382,7 +408,7 @@ export const STAGES = [
     ],
     check(state) {
       const card = Object.values(state.table.pieces).find(p => p.zone === 'slot:ans');
-      if (!card) return { ok: false, notYet: true, msg: 'Place a card in "Faster path".' };
+      if (!card) return { ok: false, notYet: true, msg: 'Place a card in "Answer".' };
       if (card.id === 'pathB') return { ok: false, msg: 'Compare the heights of the two hills above the reactant level, not where the products end.' };
       return { ok: true };
     },
@@ -422,22 +448,23 @@ export const STAGES = [
       ]
     }),
     hints: [
-      'Switch the "Temperature" dial between 300 K and 360 K and read the percentage past Ea at each.',
+      'Look at the percentage past Ea at 300 K and at 360 K.',
       'The rate scales directly with the share of collisions past Ea.',
       'Compare how many times larger the 360 K share is than the 300 K share.'
     ],
     check(state) {
       const val = entryNumber(state.table, 'factor');
       if (Number.isNaN(val)) return { ok: false, notYet: true, msg: 'Type the factor the rate rises by.' };
-      if (Math.abs(val - 2.07) <= 0.12) return { ok: true };
-      if (Math.abs(val - 2.36) <= 0.05) return { ok: false, msg: '2.36 is the difference between the two percentages, not how many times larger the hotter share is.' };
+      if (Math.abs(val - MB_FACTOR) <= 0.12) return { ok: true };
+      const diff = MB_360.percentAbove - MB_300.percentAbove;
+      if (Math.abs(val - diff) <= 0.08) return { ok: false, msg: `${diff.toFixed(2)} is the difference between the two percentages, not how many times larger the hotter share is.` };
       if (val < 1) return { ok: false, msg: 'Warming raises the share of collisions past Ea, so the factor must be greater than 1.' };
       return { ok: false, msg: 'Divide the 360 K share by the 300 K share.' };
     },
     reward: {
-      log: 'Rate factor 4.56 ÷ 2.20 ≈ 2.1.',
+      log: `Rate factor ${MB_360.percentAbove.toFixed(2)} ÷ ${MB_300.percentAbove.toFixed(2)} ≈ ${MB_FACTOR.toFixed(1)}.`,
       title: 'Temperature and Rate',
-      body: 'Warming from 300 K to 360 K raised the share past Ea from 2.20% to 4.56%, about 2.1 times as fast.'
+      body: `Warming from 300 K to 360 K raised the share past Ea from ${MB_300.percentAbove.toFixed(2)}% to ${MB_360.percentAbove.toFixed(2)}%, about ${MB_FACTOR.toFixed(1)} times as fast.`
     }
   },
 
@@ -503,19 +530,19 @@ export const SOLUTIONS = [
   [{ type: { entry: 'ea_fwd', value: '70' } }],
   [{ type: { entry: 'ea_rev', value: '80' } }],
   [put('pathA', 'slot:ans')],
-  [{ type: { entry: 'factor', value: '2.07' } }],
+  [{ type: { entry: 'factor', value: MB_FACTOR.toFixed(2) } }],
   [{ type: { entry: 'ea_arr', value: '75' } }]
 ];
 
 export const MISSES = [
   [],
-  [put('angle', 'slot:ans')],
-  [put('lowerEa', 'slot:ans')],
+  [runFx('view'), put('angle', 'slot:ans')],
+  [runFx('view'), put('lowerEa', 'slot:ans')],
   [put('eaDrops', 'slot:ans')],
   [{ type: { entry: 'ea_fwd', value: '110' } }],
   [{ type: { entry: 'ea_rev', value: '65' } }],
   [put('pathB', 'slot:ans')],
-  [{ type: { entry: 'factor', value: '2.36' } }],
+  [{ type: { entry: 'factor', value: (MB_360.percentAbove - MB_300.percentAbove).toFixed(2) } }],
   [{ type: { entry: 'ea_arr', value: '9' } }]
 ];
 

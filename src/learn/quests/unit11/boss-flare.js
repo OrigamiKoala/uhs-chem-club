@@ -117,18 +117,18 @@ export const STAGES = [
     widget,
     table: rateTable({
       fixtures: [
-        rateslogFixture('log', { x: 40, y: 32 }, {
+        rateslogFixture('log', { x: 37, y: 32 }, {
           title: p2.species,
           species: ['A', 'B'],
           initialRows: p2.rows,
-          w: 70,
+          w: 64,
           h: 42
         }),
-        rateboardFixture('board', { x: 102, y: 40 }, {
+        rateboardFixture('board', { x: 100, y: 41 }, {
           title: 'Rate law',
           species: ['A', 'B'],
           maxOrder: 2,
-          w: 48,
+          w: 52,
           h: 36
         })
       ]
@@ -153,7 +153,7 @@ export const STAGES = [
       return { ok: true };
     },
     reward: {
-      log: 'Phase 2 rate law is rate = k[A]^2[B].',
+      log: 'Phase 2 rate law is rate = k[A]²[B].',
       title: 'Manifold Orders Locked',
       body: 'Doubling [A] quadrupled the rate (order 2) and doubling [B] doubled it (order 1).'
     }
@@ -165,7 +165,7 @@ export const STAGES = [
     title: 'Phase 3 · Fuel Core',
     briefing: {
       speaker: SPEAKER,
-      body: 'Read the half-life and elapsed time on the plate, then halve the fuel once for each half-life. You can type a decimal or a fraction like 1/16.'
+      body: 'Read the half-life and elapsed time on the plate, then halve the fuel once for each half-life. You can type a decimal or a fraction like 1/4.'
     },
     prompt: 'What fraction of the fuel core remains after 48 s?',
     entry: { id: 'frac', label: 'Fraction left', unit: '' },
@@ -195,13 +195,13 @@ export const STAGES = [
       if (Number.isNaN(val)) return { ok: false, notYet: true, msg: 'Enter the remaining fraction (decimal or fraction).' };
       if (Math.abs(val - 0.125) < 0.005) return { ok: false, msg: '0.125 is 3 half-lives (36 s), not 4 half-lives (48 s).' };
       if (Math.abs(val - 0.25) < 0.005) return { ok: false, msg: '0.25 is 2 half-lives (24 s); 48 s is 4 half-lives.' };
-      if (Math.abs(val - p3.answer) > 0.002) return { ok: false, msg: '48 s ÷ 12 s = 4 half-lives, so the fuel halves four times.' };
+      if (Math.abs(val - p3.answer) > 0.002) return { ok: false, msg: 'Count how many 12 s half-lives fit into 48 s, then halve the fuel that many times.' };
       return { ok: true };
     },
     reward: {
       log: 'Phase 3 remaining fraction after 4 half-lives = 0.0625.',
       title: 'Core Timed',
-      body: 'Four 12 s half-lives leave (1/2)^4 = 1/16 = 0.0625 of the starting fuel.'
+      body: 'Four 12 s half-lives leave (½)⁴ = 1/16 = 0.0625 of the starting fuel.'
     }
   },
 
@@ -271,7 +271,7 @@ export const STAGES = [
         ], { w: 56 })
       ],
       zones: {
-        slots: [{ id: 'ans', label: 'Matching mechanism', at: { x: 34, y: 48 }, size: { w: 54, h: 12 } }]
+        slots: [{ id: 'ans', label: 'Answer', at: { x: 34, y: 48 }, size: { w: 54, h: 12 } }]
       }
     }),
     foes: FLARE_FOE,
@@ -287,14 +287,14 @@ export const STAGES = [
     ],
     check(state) {
       const card = Object.values(state.table.pieces).find(p => p.zone === 'slot:ans');
-      if (!card) return { ok: false, notYet: true, msg: 'Place a mechanism card in "Matching mechanism".' };
+      if (!card) return { ok: false, notYet: true, msg: 'Place a mechanism card in "Answer".' };
       if (card.id === 'mech1') return { ok: false, msg: 'A slow Step 1 of X + Y gives rate = k[X][Y], first order in X.' };
       if (card.id === 'mech3') return { ok: false, msg: 'A slow Step 1 of 2 X gives rate = k[X]², which has no [Y] dependence.' };
       if (card.id === 'mech4') return { ok: false, msg: 'Fast 2 Y ⇌ Y₂ followed by slow X + Y₂ gives rate = k[X][Y]², not k[X]²[Y].' };
       return { ok: true };
     },
     reward: {
-      log: 'Phase 5 pre-equilibrium mechanism matches rate = k[X]^2[Y].',
+      log: 'Phase 5 pre-equilibrium mechanism matches rate = k[X]²[Y].',
       title: 'The Flare Halted',
       body: 'Pre-equilibrium 2 X ⇌ X₂ followed by slow X₂ + Y → Z matches rate = k[X]²[Y] and shuts down the flare.'
     }

@@ -50,21 +50,22 @@ export const STAGES = [
           nsrc('can-c', 'oreU', { x: 12, y: 42 }, { text: 'Can C', temp: -40 })
         ],
         fixtures: [R.fixture],
-        zones: { slots: [R.slot, { id: 'hot', label: 'Radioactive', at: { x: 39, y: 52 }, size: { w: 19, h: 12 } }] }
+        zones: { slots: [R.slot, { id: 'hot', label: 'Answer: radioactive', at: { x: 39, y: 52 }, size: { w: 22, h: 12 } }] }
       }),
       foes: FOE,
       encounter: { species: 'the core', act: 'Find Sample', intent: 'The Core hides its radioactive sample among cans at three temperatures.' },
       hints: [
-        'Count each can on the counter.',
+        'Look at each can\'s count rate on the counter rather than its temperature.',
         'Compare each can\'s count rate with background.',
         'Vent heat changes a can\'s temperature, not how fast a radioactive nucleus decays.'
       ],
       check(state) {
         const card = inSlot(state, 'hot');
         if (!card) return { ok: false, notYet: true, msg: 'Drag a can card into the answer slot.' };
-        if (card.id === 'can-c') return { ok: true };
         const c = keptCount(state.table, card.id);
-        return { ok: false, msg: c != null ? `${card.label} counted ${commas(c)}, about the same as background.` : `${card.label} has not been counted yet.` };
+        if (c == null) return { ok: false, notYet: true, msg: `${card.label} has not been counted yet.` };
+        if (card.id === 'can-c') return { ok: true };
+        return { ok: false, msg: `${card.label} counted ${commas(c)}, about the same as background.` };
       },
       reward: { log: 'Phase 1: the frozen can, C, is the radioactive one.', title: 'Found Frozen', body: 'Can C, the frozen one, counted far above background. Cold does not slow nuclear decay.' }
     };
@@ -89,22 +90,23 @@ export const STAGES = [
       foes: FOE,
       encounter: { species: 'the core', act: 'Seal Cask', intent: 'The Core\'s fuel cask leaks through its lid.' },
       hints: [
-        'Count the cask with no shield, then behind paper, aluminium, and lead.',
+        'Look at how the cask\'s count rate changes with no shield, paper, aluminum, and lead.',
         'Notice which shield drops the count sharply and what gets through each one.',
-        'Paper stops alpha, aluminium stops beta, and only thick lead slows gamma.'
+        'Paper stops alpha, aluminum stops beta, and only thick lead slows gamma.'
       ],
       check(state) {
         const pick = chosenIndex(state.table, 'ans');
         if (!pick) return { ok: false, notYet: true, msg: 'Tap one of the three choices.' };
         const n = sh => keptCount(state.table, 'cask', { shield: sh });
         if (pick === 2) {
+          if (n('paper') == null || n('aluminium') == null) return { ok: false, notYet: true, msg: 'Count the cask behind paper and aluminum first.' };
           if (n('lead') == null) return { ok: false, notYet: true, msg: 'Test the cask behind lead too to confirm what slows the remaining counts.' };
           return { ok: true };
         }
         if (pick === 1) return { ok: false, msg: n('open') != null && n('paper') != null ? `Paper only changed the count from ${commas(n('open'))} to ${commas(n('paper'))}, so there is no alpha.` : 'Count the cask open and behind paper first.' };
-        return { ok: false, msg: n('aluminium') != null ? `Behind aluminium, the cask still counted ${commas(n('aluminium'))}, so something passes aluminium.` : 'Count the cask behind aluminium first.' };
+        return { ok: false, msg: n('aluminium') != null ? `Behind aluminum, the cask still counted ${commas(n('aluminium'))}, so something passes aluminum.` : 'Count the cask behind aluminum first.' };
       },
-      reward: { log: 'Phase 2: the cask gives off beta and gamma.', title: 'Cask Identified', body: 'Beta and gamma: paper barely changed the count, aluminium blocked the beta particles, and thick lead slowed the gamma rays.' }
+      reward: { log: 'Phase 2: the cask gives off beta and gamma.', title: 'Cask Identified', body: 'Beta and gamma: paper barely changed the count, aluminum blocked the beta particles, and thick lead slowed the gamma rays.' }
     };
   })(),
 
@@ -124,13 +126,14 @@ export const STAGES = [
     foes: FOE,
     encounter: { species: 'the core', act: 'Drain Coolant', intent: 'Neutrons from the Core turned its sodium coolant radioactive.' },
     hints: [
-      'Press "Watch the Nucleus", then tap the resulting square on the chart.',
+      'Look at the ringed particle inside sodium-24 and the equation beneath the chart.',
       'Watch which particle changes and count the protons before and after.',
       'A beta particle carries −1 charge and zero mass number, so balance both numbers.'
     ],
     check(state) {
       const pk = chartPick(state.table, 'chart');
       if (!pk) return { ok: false, notYet: true, msg: 'Tap a square on the chart.' };
+      if (!(state.table.fixtures.nuc.props.last?.n > 0)) return { ok: false, notYet: true, msg: 'Watch sodium-24 decay first.' };
       if (pk.Z === 12 && pk.N === 12) return { ok: true };
       if (pk.Z + pk.N !== 24) return { ok: false, msg: `The mass numbers do not balance: left is 24, right adds to ${pk.Z + pk.N}.` };
       return { ok: false, msg: `The atomic numbers do not balance: left is 11, right adds to ${pk.Z - 1}.` };
@@ -155,7 +158,7 @@ export const STAGES = [
     foes: FOE,
     encounter: { species: 'the core', act: 'Time Source', intent: 'The Core runs its sensors on a cobalt-60 source that is decaying.' },
     hints: [
-      'Advance the clock and watch the count rate drop toward 400.',
+      'Look at the cobalt-60 count rate as the clock advances toward 400 per minute.',
       'Count how many times 3,200 must halve to reach 400.',
       'Each halving takes one half-life of 5.27 years.'
     ],
@@ -185,7 +188,7 @@ export const STAGES = [
     foes: FOE,
     encounter: { species: 'the core', act: 'Shut Down', intent: 'The Core splits uranium with its rods drawn out.' },
     hints: [
-      'Read both pans and the mass difference on the balance.',
+      'Look at both pans and the mass difference on the balance.',
       'Find how much mass disappears when the nucleus splits.',
       'Multiply the missing mass by 931.5 MeV/u, just as you did for helium-4.'
     ],

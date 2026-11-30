@@ -135,13 +135,15 @@ export function rateboardFixture(id, at, {
   };
 }
 
+const SUP = ['⁰', '¹', '²', '³'];
+
 function paintRateBoard(ctx, f, state, b) {
   const F = frameOf(b);
   const p = f.props;
   say(ctx, p.title, F.x(2), F.y(2.5), F.size(2.1, 5.4), { color: DIM, weight: 700 });
   const parts = p.species.map((sp, idx) => {
     const ord = Math.round(f.dials[`o${idx}`]?.value ?? 0);
-    return `[${sp}]^${ord}`;
+    return `[${sp}]${SUP[ord] ?? `^${ord}`}`;
   });
   const expr = `rate = k ${parts.join(' ')}`;
   say(ctx, expr, F.x(f.size.w / 2), F.y(f.size.h - 4.5), F.size(2.4, 6.2), { align: 'center', color: AMBER, weight: 700, maxW: F.len(f.size.w - 4) });

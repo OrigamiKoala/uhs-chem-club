@@ -71,6 +71,7 @@ function decayCheck({ Z, N, toZ, toN, pA, pZ, capture = false }) {
   return state => {
     const pk = chartPick(state.table, 'chart');
     if (!pk) return { ok: false, notYet: true, msg: 'Tap a square on the chart.' };
+    if (!(state.table.fixtures.nuc.props.last?.n > 0)) return { ok: false, notYet: true, msg: 'Watch the nucleus decay first.' };
     if (pk.Z === toZ && pk.N === toN) return { ok: true };
     return { ok: false, msg: balanceMiss(pk, { Z, A: Z + N, pA, pZ, capture }) };
   };
@@ -86,7 +87,7 @@ export const STAGES = [
     widget,
     table: decayTable({ Z: 92, N: 146, mode: 'alpha', z: [88, 93], n: [142, 146], particle: ALPHA, nucTitle: 'Uranium-238' }),
     hints: [
-      'Press "Watch the Nucleus" to see what leaves, then tap a square on the chart.',
+      'Look at the particle leaving the uranium-238 nucleus and the equation underneath the chart.',
       'Count how many protons and neutrons left the nucleus.',
       'All protons and neutrons before decay must be accounted for afterward in the new nucleus and the particle.'
     ],
@@ -115,9 +116,9 @@ export const STAGES = [
       zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 112, y: 14 }, size: { w: 46, h: 15 } }] }
     }),
     hints: [
-      'There is no wrong prediction, so drag the card you expect into the slot.',
-      'An electron has a −1 charge, and total charge must stay the same before and after decay.',
-      'Think about what particle inside the nucleus could change when a negative electron leaves.'
+      'There is no wrong prediction, so choose the proton count you expect after the electron leaves.',
+      'Compare what happened to the proton count in alpha decay with what leaves here.',
+      'Decide whether ejecting an electron changes the protons inside the nucleus or leaves them unchanged.'
     ],
     check(state) {
       if (!inSlot(state, 'guess')) return { ok: false, notYet: true, msg: 'Drag a prediction card into the slot.' };
@@ -140,13 +141,14 @@ export const STAGES = [
       widget,
       table: decayTable({ Z: 90, N: 144, mode: 'beta', z: [88, 93], n: [140, 145], particle: BETA, nucTitle: 'Thorium-234' }),
       hints: [
-        'Press "Watch the Nucleus" and watch the ringed particle change color.',
+        'Watch the ringed particle inside the thorium-234 nucleus as the electron leaves.',
         'Compare the proton and neutron counts before and after decay.',
         'A beta particle has charge −1 and zero mass number, so balance both numbers accordingly.'
       ],
       check(state) {
         const pk = chartPick(state.table, 'chart');
         if (!pk) return { ok: false, notYet: true, msg: 'Tap a square on the chart.' };
+        if (!(state.table.fixtures.nuc.props.last?.n > 0)) return { ok: false, notYet: true, msg: 'Watch the nucleus decay first.' };
         if (pk.Z === 91 && pk.N === 143) return { ok: true };
         if (pk.Z === 90 && pk.N === 144) return { ok: false, msg: 'A grey neutron turned into a rust proton, so the proton count changed.' };
         return { ok: false, msg: balanceMiss(pk, { Z: 90, A: 234, pA: 0, pZ: -1 }) };
@@ -171,7 +173,7 @@ export const STAGES = [
     widget,
     table: decayTable({ Z: 9, N: 9, mode: 'positron', z: [6, 10], n: [7, 11], particle: POSITRON, nucTitle: 'Fluorine-18' }),
     hints: [
-      'Press "Watch the Nucleus" and watch the ringed particle change color.',
+      'Watch the ringed particle inside fluorine-18 as the positron leaves.',
       'Compare the proton and neutron counts before and after the positron leaves.',
       'A positron has charge +1 and zero mass number, so balance both numbers accordingly.'
     ],
@@ -192,7 +194,7 @@ export const STAGES = [
     widget,
     table: decayTable({ Z: 4, N: 3, mode: 'capture', z: [2, 6], n: [2, 6], particle: null, capture: true, nucTitle: 'Beryllium-7' }),
     hints: [
-      'Press "Watch the Nucleus" and watch the inner electron fall into the nucleus.',
+      'Watch the ringed particle inside beryllium-7 when the inner electron enters.',
       'Compare the proton and neutron counts before and after the electron is captured.',
       'An electron on the left side adds −1 to the left-side atomic number total.'
     ],
@@ -213,17 +215,18 @@ export const STAGES = [
     widget,
     table: decayTable({ Z: 43, N: 56, mode: 'gamma', z: [41, 45], n: [54, 58], particle: GAMMA, meta: true, parentA: '99m', nucTitle: 'Technetium-99m' }),
     hints: [
-      'Press "Watch the Nucleus" and tap the resulting square (it can be the starting square).',
+      'Watch whether any proton or neutron changes inside technetium-99m when the gamma ray leaves.',
       'Compare the proton and neutron counts before and after the gamma ray leaves.',
-      'A gamma ray has no mass and no charge, so think about what can change.'
+      'A gamma ray has no mass and no charge, so think about whether the square changes.'
     ],
     check(state) {
       const pk = chartPick(state.table, 'chart');
       if (!pk) return { ok: false, notYet: true, msg: 'Tap a square on the chart.' };
+      if (!(state.table.fixtures.nuc.props.last?.n > 0)) return { ok: false, notYet: true, msg: 'Watch the nucleus decay first.' };
       if (pk.Z === 43 && pk.N === 56) return { ok: true };
       return { ok: false, msg: `That is ${nameOf(pk.Z)}-${pk.Z + pk.N}, but a gamma ray carries away no protons or neutrons.` };
     },
-    reward: { log: 'Technetium-99m to technetium-99 and a gamma ray.', title: 'Same Square', body: 'Technetium-99, the same square: a gamma ray carries energy only, so neither protons nor neutrons change. The nucleus simply drops to lower energy.' }
+    reward: { log: 'Technetium-99m to technetium-99 and a gamma ray.', title: 'Same Square', body: 'Technetium-99, the same square: a gamma ray carries energy only, so neither protons nor neutrons change. The nucleus drops to lower energy.' }
   },
 
   /* ---------------------------------------------------------------- 7 */
@@ -242,9 +245,9 @@ export const STAGES = [
       fixtures: [nchartFixture('chart', { x: 75, y: 31 }, { z: [80, 93], n: [122, 147], mode: 'walk', start: { Z: 92, N: 146 }, marks: [{ Z: 92, N: 146, label: 'Uranium-238' }, { Z: 82, N: 124, label: 'Lead-206' }], w: 144, h: 62 })]
     }),
     hints: [
-      'Tap "Alpha" or "Beta" to move the marker one decay at a time (any order that stays on the chart works).',
-      'Notice how each type of step changes the mass number.',
-      'Only alpha decay lowers the mass number (by 4 each), so divide the 32-unit mass drop by 4 first.'
+      'Look at the starting uranium-238 square and target lead-206 square on the chart.',
+      'Compare how alpha and beta steps change the mass number and proton count.',
+      'Only alpha decay lowers the mass number (by 4 each), so match the total mass drop with alpha steps first.'
     ],
     check(state) {
       const W = walkAt(state.table.fixtures.chart);

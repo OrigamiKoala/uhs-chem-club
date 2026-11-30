@@ -93,6 +93,7 @@ export const STAGES = [
     id: 's1-predict',
     title: 'Which Form?',
     predict: true,
+    noTour: true,
     prompt: 'Which form of acetic acid is there more of at pH 3, and which at pH 6?',
     widget,
     table: phTable({
@@ -105,9 +106,9 @@ export const STAGES = [
       zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 168, y: 22 }, size: { w: 46, h: 16 } }] }
     }, { w: 204, h: 48 }),
     hints: [
-      'Drag one of the four cards into the My prediction slot — predictions are not graded.',
-      'Remember that low pH means lots of H₃O⁺ in solution, and high pH means very little.',
-      'Think about whether acetic acid keeps or loses its proton when H₃O⁺ is plentiful.'
+      'Read all four options—predictions are ungraded.',
+      'Compare pH 3 (acidic) with pH 6 (closer to neutral).',
+      'Choose the outcome you want to test on the fraction strip next.'
     ],
     check(state) {
       const card = pieceIn(state.table, 'guess');
@@ -118,7 +119,7 @@ export const STAGES = [
       const card = pieceIn(state.table, 'guess');
       if (card) remember(QUEST_KEY, card.id);
     },
-    reward: { log: 'Prediction locked in.', title: 'Prediction', body: 'Next, slide the pH dial across the strip to see which form dominates at each pH.' }
+    reward: { log: 'Prediction locked in.', title: 'Prediction Recorded', body: 'Next, slide the pH dial across the strip to see which form dominates at each pH.' }
   },
 
   /* ---------------------------------------------------------------- 2 */
@@ -134,7 +135,7 @@ export const STAGES = [
       }, { w: 170, h: s.size.h + 4 });
     })(),
     hints: [
-      'Drag the "pH" dial to 3 and then to 6, then pick an option on the list.',
+      'Watch the two curves and percentages on the strip at pH 3 and pH 6.',
       'Compare the two percentages at the amber line at each pH.',
       'Compare the pH to acetic acid’s pKa, and see which form dominates on each side.'
     ],
@@ -161,7 +162,7 @@ export const STAGES = [
   {
     id: 's3-indicator',
     title: 'An Indicator',
-    briefing: 'An indicator is a weak acid whose acid form and base form have different colours.',
+    briefing: 'An indicator is a weak acid whose acid form and base form have different colors.',
     prompt: 'At what pH is methyl red (which shifts from red to yellow) half red and half yellow?',
     widget,
     entry: { id: 'pka', label: 'pH', unit: '' },
@@ -170,7 +171,7 @@ export const STAGES = [
       return phTable({ fixtures: [s.fixture] }, { w: 94, h: s.size.h + 4 });
     })(),
     hints: [
-      'Drag the "pH" dial across the strip and type the pH in the field.',
+      'Look at where the red and yellow curves meet on the fraction strip.',
       'Watch the heights of the red and yellow curves at the amber line as you slide the pH dial.',
       'Find the pH where the red and yellow curves cross at 50% each.'
     ],
@@ -206,7 +207,7 @@ export const STAGES = [
       }, { w: 164, h: a.size.h + 4 });
     })(),
     hints: [
-      'Press "Pour acid" on each flask, then pick the flask that holds its pH better.',
+      'Watch how much each buffer’s pH shifts after pouring acid.',
       'Compare each flask’s pH before and after the pour, and compare their particle counts.',
       'Compare how many spheres of acetate each flask holds with how many spheres of acid one pour adds.'
     ],
@@ -238,7 +239,7 @@ export const STAGES = [
       return phTable({ fixtures: [a.fixture, b.fixture] }, { w: 100, h: a.size.h + 4 });
     })(),
     hints: [
-      'Press "Pour acid" on Flask 1 until its acetate is used up, then type how many pours Flask 2 can take.',
+      'Watch Flask 1’s acetate count drop with each pour, and look at Flask 2’s starting acetate count.',
       'Compare how much acetate Flask 2 starts with compared to Flask 1.',
       'Buffer capacity scales directly with how much acetate is available to neutralize the acid.'
     ],
@@ -272,7 +273,7 @@ export const STAGES = [
       }, { w: 192, h: fl[0].size.h + 4 });
     })(),
     hints: [
-      'Press "Pour base" on each flask, then pick the ratio that holds its pH best.',
+      'Watch how far each flask’s pH shifts after pouring base.',
       'Compare how much each flask’s pH shifts after one pour of base.',
       'Check which ratio keeps plenty of both acid and conjugate base available.'
     ],
@@ -306,7 +307,7 @@ export const STAGES = [
       }, { w: 156, h: s.size.h + 4 });
     })(),
     hints: [
-      'Set the "pH" dial to 4.5, switch through Acids X, Y and Z, then pick the best buffer.',
+      'Look at the acid and base percentages for Acids X, Y, and Z at pH 4.5.',
       'Compare the percentages of the two forms of each acid at pH 4.5.',
       'A buffer needs plenty of both forms, so look for the acid whose two percentages are closest.'
     ],
@@ -346,7 +347,7 @@ export const STAGES = [
       }, { w: 156, h: 46 });
     })(),
     hints: [
-      'Press "Pour acid" on both beakers, watch the solid left, then pick which dissolves more.',
+      'Watch the solid counts and dissolved ions in both beakers after pouring acid.',
       'Compare how much solid remains in Mg(OH)₂ and in AgCl after adding acid.',
       'Acid reacts with the basic OH⁻ ions from Mg(OH)₂, pulling more solid into solution; Cl⁻ does not react with acid.'
     ],
@@ -386,11 +387,11 @@ export const SOLUTIONS = [
 
 export const MISSES = [
   [],
-  [dial('st', 'ph', 3), dial('pick', 'value', 1)],
+  [dial('st', 'ph', 3), dial('st', 'ph', 6), dial('pick', 'value', 1)],
   [{ type: { entry: 'pka', value: '5.5' } }],
-  [pour('fd'), dial('pick', 'value', 1)],
+  [pour('fd'), pour('fc'), dial('pick', 'value', 1)],
   [{ type: { entry: 'n', value: '8' } }],
-  [pour('r2'), dial('pick', 'value', 2)],
+  [pour('r1'), pour('r2'), dial('pick', 'value', 2)],
   [dial('st', 'ph', 4.5), dial('pick', 'value', 1)],
   [pour('mg'), pour('ag'), dial('pick', 'value', 2)]
 ];

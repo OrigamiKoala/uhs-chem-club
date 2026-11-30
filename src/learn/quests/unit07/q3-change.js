@@ -79,8 +79,7 @@ const jarOf = (t, id) => t.pieces[id];
 function shown(id, sealed = false) {
   const p = plan(id, { sealed });
   const lamps = litNames(p);
-  const verdict = p.newSubstance ? 'a new substance formed, so it is a chemical change' : 'only its state changed, so it is a physical change';
-  return `${nameOf(id)}: ${formulas(p.before)} before and ${formulas([...p.after, ...p.escaped])} after (${verdict})`
+  return `${nameOf(id)}: ${formulas(p.before)} before and ${formulas([...p.after, ...p.escaped])} after`
     + `${lamps.length ? `; signs shown: ${lamps.join(', ')}` : '; no sign shown'}`;
 }
 
@@ -151,7 +150,12 @@ export const STAGES = [
       check(state) {
         const r = sortCheck(state.table, truth);
         if (r.open) return { ok: false, notYet: true, msg: 'Put every jar in one of the two trays.' };
-        if (r.ok) return { ok: true };
+        if (r.ok) {
+          const unrun = Object.keys(truth).find(id => !wasRun(state.table, id));
+          if (unrun) return { ok: false, notYet: true, msg: `Run ${nameOf(unrun)} in the reaction vessel before submitting.` };
+          return { ok: true };
+        }
+        if (!wasRun(state.table, r.wrong)) return { ok: false, msg: `Run ${nameOf(r.wrong)} in the reaction vessel first to check its particles.` };
         const more = r.extra ? ` (${r.extra} more ${r.extra === 1 ? 'jar is' : 'jars are'} in the wrong tray.)` : '';
         return { ok: false, msg: `${shown(r.wrong)}.${more}` };
       },
@@ -270,9 +274,9 @@ export const STAGES = [
         const card = cardIn(state.table, 'ans');
         if (!card) return { ok: false, notYet: true, msg: 'Place a card in the slot.' };
         const t = state.table;
-        if (card.id === 'air') return { ok: true };
         const r = changeRead(t, 'pot');
-        if (!r.ran) return { ok: false, msg: 'Run the reaction vessel first so you can compare the balance before and after.' };
+        if (!r.ran) return { ok: false, notYet: true, msg: 'Run the reaction vessel first so you can compare the balance before and after.' };
+        if (card.id === 'air') return { ok: true };
         if (card.id === 'heat') return { ok: false, msg: `Heat adds no particles, yet the balance rose from ${GRAMS(r.plan.massBefore)} to ${GRAMS(r.plan.massAfter)}.` };
         return { ok: false, msg: `The balance rose from ${GRAMS(r.plan.massBefore)} to ${GRAMS(r.plan.massAfter)}, so something was added.` };
       },
@@ -319,7 +323,12 @@ export const STAGES = [
       check(state) {
         const r = sortCheck(state.table, truth);
         if (r.open) return { ok: false, notYet: true, msg: 'Put every jar in one of the two trays.' };
-        if (r.ok) return { ok: true };
+        if (r.ok) {
+          const unrun = Object.keys(truth).find(id => !wasRun(state.table, id));
+          if (unrun) return { ok: false, notYet: true, msg: `Run ${nameOf(unrun)} in the reaction vessel before submitting.` };
+          return { ok: true };
+        }
+        if (!wasRun(state.table, r.wrong)) return { ok: false, msg: `Run ${nameOf(r.wrong)} in the reaction vessel first to check its mass change.` };
         const p = plan(r.wrong);
         return { ok: false, msg: `${nameOf(r.wrong)}: the balance read ${GRAMS(p.massBefore)} before and ${GRAMS(p.massAfter)} after.` };
       },
@@ -354,10 +363,10 @@ export const STAGES = [
         const t = state.table;
         const v = entryNumber(t, 'g');
         if (!(v > 0)) return { ok: false, notYet: true, msg: 'Type the mass in grams.' };
+        const sealedRuns = t.recorder.rows.filter(r => r.label.includes('|1|'));
+        if (!sealedRuns.length) return { ok: false, notYet: true, msg: 'Run the vessel with the lid sealed first.' };
         if (Math.abs(v - ASKED_TOTAL) <= 0.15) return { ok: true };
         if (Math.abs(v - ASKED_IRON) <= 0.15) return { ok: false, msg: `${fixed(v, 1)} g is the steel wool alone; ${ASKED_OXYGEN.toFixed(1)} g of oxygen was sealed in with it.` };
-        const sealedRuns = t.recorder.rows.filter(r => r.label.includes('|1|'));
-        if (!sealedRuns.length) return { ok: false, msg: 'Run the vessel with the lid sealed first.' };
         return { ok: false, msg: `${fixed(v, 1)} g does not match. In a sealed vessel, the mass stays the same before and after; add the starting masses.` };
       },
       reward: {
@@ -444,7 +453,7 @@ export const MISSES = [
   [seat('wood'), run('pot'), put('wood', 'slot:pick')],
   [],
   [seat('wool'), run('pot'), put('heat', 'slot:ans')],
-  [file('wool', 'heavier'), file('magnesium', 'heavier'), file('wood', 'heavier')],
+  [seat('wood'), run('pot'), file('wool', 'heavier'), file('magnesium', 'heavier'), file('wood', 'heavier')],
   [dial('pot', 'lid', 2), run('pot'), typed('g', ASKED_IRON.toFixed(1))],
   [seat('wood'), run('pot'), put('wood', 'slot:pick')]
 ];

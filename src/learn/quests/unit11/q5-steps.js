@@ -85,7 +85,7 @@ export const STAGES = [
       }
     }),
     hints: [
-      'Drag both step cards into "The stack" tray to see how they combine.',
+      'Look at which substances appear on the right of Step 1 and on the left of Step 2.',
       'Anything made on the right of Step 1 and used on the left of Step 2 cancels out.',
       'The overall equation keeps only what is left after matching substances on opposite sides cancel.'
     ],
@@ -96,7 +96,7 @@ export const STAGES = [
       return { ok: true };
     },
     reward: {
-      log: 'Elementary steps sum to NO2 + CO -> NO + CO2.',
+      log: 'Elementary steps sum to NO₂ + CO → NO + CO₂.',
       title: 'Elementary Steps',
       body: 'Each elementary step is a single collision, and adding the steps gives the overall reaction.'
     }
@@ -126,7 +126,7 @@ export const STAGES = [
         ], { w: 78 })
       ],
       zones: {
-        slots: [{ id: 'ans', label: 'Intermediate', at: { x: 114, y: 52 }, size: { w: 46, h: 12 } }]
+        slots: [{ id: 'ans', label: 'Answer', at: { x: 114, y: 52 }, size: { w: 46, h: 12 } }]
       }
     }),
     hints: [
@@ -136,13 +136,13 @@ export const STAGES = [
     ],
     check(state) {
       const card = Object.values(state.table.pieces).find(p => p.zone === 'slot:ans');
-      if (!card) return { ok: false, notYet: true, msg: 'Place a card in "Intermediate".' };
+      if (!card) return { ok: false, notYet: true, msg: 'Place a card in "Answer".' };
       if (card.id === 'NO2') return { ok: false, msg: 'NO₂ is a starting reactant in the overall equation, not something created only in Step 1.' };
       if (card.id === 'CO') return { ok: false, msg: 'CO is a starting reactant in the overall equation.' };
       return { ok: true };
     },
     reward: {
-      log: 'NO3 is the reaction intermediate.',
+      log: 'NO₃ is the reaction intermediate.',
       title: 'Reaction Intermediate',
       body: 'NO₃ is formed in Step 1 and used up in Step 2, so it is a reaction intermediate and cancels from the overall equation.'
     }
@@ -183,17 +183,20 @@ export const STAGES = [
         })
       ],
       zones: {
-        slots: [{ id: 'ans', label: 'Controls rate', at: { x: 118, y: 52 }, size: { w: 46, h: 12 } }]
+        slots: [{ id: 'ans', label: 'Answer', at: { x: 118, y: 52 }, size: { w: 46, h: 12 } }]
       }
     }),
     hints: [
-      'Switch the "Step speeds" dial between both presets and press "Run" for each.',
+      'Compare how fast product P climbs in both step-speed presets.',
       'Watch how fast product P forms in both runs, and whether intermediate I builds up.',
       'Just like a bucket line, the whole reaction can only finish as fast as its bottleneck.'
     ],
     check(state) {
+      if (!state.table.fixtures.v1.props.ran) {
+        return { ok: false, notYet: true, msg: 'Press "Run" on the two-step vessel to see how product P forms first.' };
+      }
       const card = Object.values(state.table.pieces).find(p => p.zone === 'slot:ans');
-      if (!card) return { ok: false, notYet: true, msg: 'Place a card in "Controls rate".' };
+      if (!card) return { ok: false, notYet: true, msg: 'Place a card in "Answer".' };
       if (card.id === 'fast') return { ok: false, msg: 'Making one step fast still leaves product P waiting on the slow step.' };
       if (card.id === 'equal') return { ok: false, msg: 'Look at the two runs: changing which step is slow changes how much intermediate builds up, while product P still waits on the slow step.' };
       return { ok: true };
@@ -247,7 +250,7 @@ export const STAGES = [
       return { ok: true };
     },
     reward: {
-      log: 'Elementary step 2 A -> B has rate = k[A]^2.',
+      log: 'Elementary step 2 A → B has rate = k[A]².',
       title: 'Elementary Rate Law',
       body: 'For a single elementary step, the order matches the number of colliding particles. Two colliding A particles give rate = k[A]².'
     }
@@ -277,7 +280,7 @@ export const STAGES = [
         ], { w: 66 })
       ],
       zones: {
-        slots: [{ id: 'ans', label: 'Valid mechanism', at: { x: 112, y: 52 }, size: { w: 60, h: 12 } }]
+        slots: [{ id: 'ans', label: 'Answer', at: { x: 112, y: 52 }, size: { w: 60, h: 12 } }]
       }
     }),
     hints: [
@@ -287,12 +290,12 @@ export const STAGES = [
     ],
     check(state) {
       const card = Object.values(state.table.pieces).find(p => p.zone === 'slot:ans');
-      if (!card) return { ok: false, notYet: true, msg: 'Place a mechanism card in "Valid mechanism".' };
+      if (!card) return { ok: false, notYet: true, msg: 'Place a mechanism card in "Answer".' };
       if (card.id === 'm2' || card.id === 'm3') return { ok: false, msg: 'A slow step with NO₂ + CO would give rate = k[NO₂][CO], which depends on [CO].' };
       return { ok: true };
     },
     reward: {
-      log: 'Only a slow 2 NO2 step gives rate = k[NO2]^2.',
+      log: 'Only a slow 2 NO₂ step gives rate = k[NO₂]².',
       title: 'Matching Rate Laws',
       body: 'Only a slow 2 NO₂ step gives rate = k[NO₂]² without [CO]. A valid mechanism must match both the overall equation and the measured rate law.'
     }
@@ -305,7 +308,7 @@ export const STAGES = [
     beyondAp: true,
     briefing: {
       speaker: SPEAKER,
-      body: 'Step 1 (2 NO ⇌ N₂O₂) is fast and reversible, so [N₂O₂] rises and falls with [NO]². Step 2 (N₂O₂ + O₂ → 2 NO₂) is slow.'
+      body: 'Step 1 (2 NO ⇌ N₂O₂) is fast and goes both ways, so two NO collide to keep [N₂O₂] proportional to [NO]². Step 2 (N₂O₂ + O₂ → 2 NO₂) is slow.'
     },
     prompt: 'What is the rate law of the overall reaction, in terms of NO and O₂?',
     widget,
@@ -330,7 +333,7 @@ export const STAGES = [
       ]
     }),
     hints: [
-      'Press "Run" and watch N₂O₂ and NO₂ form over time.',
+      'Look at how N₂O₂ and NO₂ change over time on the graph.',
       'The slow step sets the rate, but intermediate N₂O₂ cannot appear in the final rate law.',
       'Swap N₂O₂ for the 2 NO that make it in Step 1, then count the NO and O₂.'
     ],
@@ -415,7 +418,7 @@ export const SOLUTIONS = [
 export const MISSES = [
   [put('e1', 'tray:stack')],
   [put('NO2', 'slot:ans')],
-  [put('fast', 'slot:ans')],
+  [runFx('v1'), put('fast', 'slot:ans')],
   [dial('board', 'o0', 1)],
   [put('m2', 'slot:ans')],
   [dial('board', 'o0', 1), dial('board', 'o1', 1)],

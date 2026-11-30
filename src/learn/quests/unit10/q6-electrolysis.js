@@ -66,7 +66,7 @@ const name = id => METALS[id].name;
 
 /** The table state's supply bench `sup`, read. */
 const bench = t => supplyRead(t, 'sup');
-const ref = lines => plaqueFixture('plate', 'For reference', { x: 140, y: 24 }, lines, { w: 58 });
+const ref = lines => plaqueFixture('plate', 'Helpful Information', { x: 140, y: 24 }, lines, { w: 58 });
 const FARADAY_LINE = '1 mol of electrons carries 96,485 C';
 const MOLAR_LINES = ['Molar masses in g/mol:', 'Ni 58.7 · Cu 63.5 · Zn 65.4 · Ag 107.9'];
 
@@ -90,7 +90,7 @@ export const STAGES = [
     widget,
     table: cellTable({ fixtures: [supplyFixture('sup', { x: 64, y: 40 }, 'zncu').fixture] }, { w: 128, h: 82 }),
     hints: [
-      'Set the two dials, press "Run", and read what the zinc strip did.',
+      'Look at the zinc strip\'s mass change after running the supply at each dial setting.',
       'Compare the zinc strip across runs at each setting of both dials.',
       'To reverse the 1.10 V cell, the supply must beat 1.10 V and send electrons into zinc.'
     ],
@@ -126,7 +126,7 @@ export const STAGES = [
       ]
     }, { w: 172, h: 76 }),
     hints: [
-      'Set the "Electrons sent into" dial, press "Run", and tap the electrode you choose.',
+      'Look at where silvery sodium forms and where pale green gas collects after pressing Run.',
       'Compare where the silvery liquid forms with the electrode the electrons were sent into.',
       'Na⁺ ions gain electrons to form sodium metal, so look where electrons are sent.'
     ],
@@ -161,7 +161,7 @@ export const STAGES = [
       zones: { rail: { at: { x: 59, y: 90 }, size: { w: 104, h: 12 }, first: 'Least charge', last: 'Most charge', items: [], start: [], slots: 3 } }
     }, { w: 118, h: 102 }),
     hints: [
-      'Choose a run with the "Run" dial, press "Run" for each, then drag the three cards onto the rail.',
+      'Look at the silver mass plated and the current and time for each of the three runs.',
       'Compare the mass of silver each run put on the plate with the current and the time it used.',
       'Multiply current (A) by time (s) to find the charge in coulombs for each run.'
     ],
@@ -213,7 +213,7 @@ export const STAGES = [
       ]
     }, { w: 172, h: 72 }),
     hints: [
-      'Choose a current and a time with the two dials, press "Run", and type the grams in the field.',
+      'Look at the half-reaction line on the cell, the Helpful Information plate, and the prompt\'s current and time.',
       'Compare how the plated mass changes with the current and with the time across the runs.',
       'Convert charge to moles of electrons using 96,485 C/mol, then use Cu²⁺ + 2 e⁻ → Cu and molar mass for grams.'
     ],
@@ -265,7 +265,7 @@ export const STAGES = [
       }, { w: 124, h: 90 });
     })(),
     hints: [
-      'Drag cells into the chain, press "Run", and watch the tubes.',
+      'Look at the chain\'s total voltage and the gas tubes after pressing Run.',
       'Compare the chain\'s voltage with whether any gas gathered, at different numbers of cells.',
       'Cells joined one after another add their voltages, so change the number of cells until gas gathers.'
     ],
@@ -306,7 +306,7 @@ export const STAGES = [
       }, { w: 140, h: 108 });
     })(),
     hints: [
-      'Press "Run", then drag one gas bubble to the seat under each tube.',
+      'Look at the gas volume and test description under each of the four tubes after pressing Run.',
       'Compare each tube\'s volume and what its gas does with the other three tubes.',
       'H₂ pops, O₂ relights a glowing splint, and Cl₂ is pale green.'
     ],
@@ -329,7 +329,7 @@ export const STAGES = [
       return {
         log: 'The gas at the anode depended on what was in the cell.',
         title: 'What Forms',
-        body: `Water gave ${fmt(c.water.cathode.mL, 1)} mL H₂ and ${fmt(c.water.anode.mL, 1)} mL O₂; brine gave ${fmt(c.brine.cathode.mL, 1)} mL each of H₂ and Cl₂. Because oxygen forms slowly at real electrodes (overpotential), chloride ions react instead.`
+        body: `Water gave ${fmt(c.water.cathode.mL, 1)} mL H₂ and ${fmt(c.water.anode.mL, 1)} mL O₂; brine gave ${fmt(c.brine.cathode.mL, 1)} mL each of H₂ and Cl₂. Oxygen forms slowly (overpotential), so chloride ions react instead.`
       };
     }
   },
@@ -345,12 +345,12 @@ export const STAGES = [
       const s = supplyFixture('sup', { x: 52, y: 30 }, 'weigh', { metal: S8.metal, solution: 'Nickel(II) sulfate solution', half: 'Ni²⁺ + 2 e⁻ → Ni', I: S8.I, t: S8.t });
       return cellTable({
         pieces: [platePiece('plate-x', { x: 36, y: 74 })],
-        fixtures: [s.fixture, plaqueFixture('plate', 'For reference', { x: 140, y: 24 }, [FARADAY_LINE, ...MOLAR_LINES], { w: 58 })],
+        fixtures: [s.fixture, plaqueFixture('plate', 'Helpful Information', { x: 140, y: 24 }, [FARADAY_LINE, ...MOLAR_LINES], { w: 58 })],
         zones: { slots: s.slots }
       }, { w: 172, h: 90 });
     })(),
     hints: [
-      'Drag Plate X onto the balance to read its mass, then type the current in amperes.',
+      'Look at the mass gained on the balance, the plating time, and the half-reaction line.',
       'Compare the mass on the balance with the time shown and the half-reaction line.',
       'Convert grams to moles of nickel, then moles of electrons, then coulombs, and divide by seconds.'
     ],

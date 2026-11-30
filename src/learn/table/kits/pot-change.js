@@ -202,7 +202,7 @@ function paintChangePot(ctx, f, state, b) {
   say(ctx, 'AFTER', F.x(midx + 1.5), F.y(py + 2.1), F.size(2.1, 6.2), { color: DIM });
   const plan = r.plan;
   if (!plan) {
-    say(ctx, 'nothing in the pot', F.x(px + pw / 2), F.y(py + ph / 2), F.size(2.1, 6.2), { align: 'center', color: DIM });
+    say(ctx, 'nothing in the vessel', F.x(px + pw / 2), F.y(py + ph / 2), F.size(2.1, 6.2), { align: 'center', color: DIM });
     return;
   }
   const rowY = i => py + 6.6 + i * 5.0;
@@ -225,7 +225,7 @@ function paintChangePot(ctx, f, state, b) {
 
 function runChangePot(state, fid) {
   const r = changeRead(state, fid);
-  if (!r.plan) return { noop: 'Put a sample jar in the pot first.' };
+  if (!r.plan) return { noop: 'Put a sample jar in the vessel first.' };
   return { x: r.plan.massBefore, y: r.plan.massAfter, label: r.sig };
 }
 
@@ -261,7 +261,7 @@ registerFixture('potscale', { paint: paintPotScale });
    THE LAMPS
    ------------------------------------------------------------------ */
 
-export const LAMPS = Object.freeze([['gas', 'Gas given off'], ['colour', 'New colour'], ['solid', 'Solid forms'], ['temp', 'Temperature change']]);
+export const LAMPS = Object.freeze([['gas', 'Gas given off'], ['colour', 'New color'], ['solid', 'Solid forms'], ['temp', 'Temperature change']]);
 
 /** Four lamps that light from what the pot `of` did. */
 export function evidenceFixture(id, of, at, { title = 'Signs of a reaction', w = 40, grid = false } = {}) {
@@ -306,7 +306,7 @@ addTourText({
   'pot:potscale': { title: 'Balance', text: 'Shows the vessel\'s mass before and after Run.' },
   'pot:evidence': { title: 'Signs of a reaction', text: 'Lights up each sign observed after pressing Run.' }
 }, {
-  cjar: ['Sample jars', 'Drag a jar into the vessel seat to test it.']
+  cjar: null
 });
 
 const loadQ3 = () => import('../../quests/unit07/q3-change.js');

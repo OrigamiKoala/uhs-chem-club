@@ -122,7 +122,7 @@ const ZN = { dilute: 0.010, strong: 1.0 };
 const DEC = 60;                                                  // pixels for one decade of strength
 
 function dilute(ctx, w, h, t) {
-  text(ctx, 'Two zinc beakers at different strengths', w / 2, 34, { size: 24, color: C.dust });
+  text(ctx, 'Two zinc beakers at different concentrations', w / 2, 34, { size: 24, color: C.dust });
   const p = ease(win(t, 0.62, 0.72));
   const base = 400;
   const barL = (Math.log10(ZN.dilute) + 3) * DEC * p; const barR = (Math.log10(ZN.strong) + 3) * DEC * p;
@@ -132,7 +132,7 @@ function dilute(ctx, w, h, t) {
     rect(ctx, x + 215, base - len, 26, Math.max(1, len), C.amber);
     text(ctx, name, x + 100, 440, { size: 24, color: C.text, weight: 700 });
   });
-  text(ctx, 'strength', 560, 490, { size: 18, color: C.dim });
+  text(ctx, 'concentration', 560, 490, { size: 18, color: C.dim });
   if (p > 0.95) {
     const ratio = 10 ** ((barR - barL) / DEC);
     const V = (RT_F / METALS.zn.n) * Math.log(ratio);

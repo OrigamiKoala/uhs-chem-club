@@ -122,9 +122,9 @@ export const STAGES = [
       zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 118, y: 46 }, size: { w: 36, h: 14 } }] }
     }),
     hints: [
-      'Compare the acid\'s volume and concentration with the base\'s concentration on the plaque.',
-      'Compare how many moles are in a litre of the acid with how many are in a litre of the base.',
-      'Decide whether a more concentrated base is needed in a larger or a smaller volume.'
+      'Look at the acid volume, acid concentration, and base concentration on the plaque.',
+      'Think about how the base concentration compares with the acid concentration.',
+      'Place the volume you expect in the prediction slot, then test it with the burette next.'
     ],
     check(state) {
       const card = Object.values(state.table.pieces).find(p => p.zone === 'slot:guess');
@@ -147,7 +147,7 @@ export const STAGES = [
     const t = titratorFixture('tit', { x: 47, y: 32 }, { sys: SYS2, presses: [0.5, 1, 2, 5], named: false, baseName: 'Base', acidName: 'acid' });
     return {
       id: 's2-colour',
-      title: 'Watch the Colour',
+      title: 'Watch the Color',
       briefing: {
         title: 'Titration and Indicators',
         body: 'In a titration, you add a measured volume of one solution from a burette into another until they completely react. An indicator is a dye that changes color when that happens.'
@@ -172,8 +172,8 @@ export const STAGES = [
         const r = titratorRead(state.table, 'tit');
         if (!r.rows.length) return { ok: false, notYet: true, msg: 'Nothing has run into the flask yet.' };
         if (!r.indicator) return { ok: false, msg: `The flask has no indicator in it, and it reads ${fixed(r.vMl, 1)} mL.` };
-        if (r.colour === 'colourless') return { ok: false, msg: `The flask is still colourless at ${fixed(r.vMl, 1)} mL.` };
-        if (r.vMl > END2 + 1.0) return { ok: false, msg: `The flask had already changed colour before the reading reached ${fixed(r.vMl, 1)} mL.` };
+        if (r.colour === 'colourless') return { ok: false, msg: `The flask is still colorless at ${fixed(r.vMl, 1)} mL.` };
+        if (r.vMl > END2 + 1.0) return { ok: false, msg: `The flask had already changed color before the reading reached ${fixed(r.vMl, 1)} mL.` };
         return { ok: true };
       },
       get reward() {
@@ -232,7 +232,7 @@ export const STAGES = [
       title: 'The Acid in the Flask',
       briefing: {
         title: 'Finding the Acid Concentration',
-        body: 'At the equivalence point, all the acid has reacted with the base (one mole of OH⁻ neutralizes one mole of H⁺). Multiply the base volume (in litres) by its known concentration to find moles of base, then divide by the acid volume (in litres).'
+        body: 'At the equivalence point, all the acid has reacted with the base (one mole of OH⁻ neutralizes one mole of H⁺). Multiply the base volume (in liters) by its known concentration to find moles of base, then divide by the acid volume (in liters).'
       },
       prompt: 'What is the concentration of the HCl acid in the flask, in mol/L?',
       entry: { id: 'M', label: 'Concentration', unit: 'mol/L' },
@@ -244,13 +244,14 @@ export const STAGES = [
       }),
       hints: [
         'Watch the burette reading where the flask first turns pink, and note the known base concentration.',
-        'Compare the burette reading at the colour change with the 25.0 mL of acid in the flask.',
+        'Compare the burette reading at the color change with the 25.0 mL of acid in the flask.',
         'Multiply the base volume (in L) by 0.200 mol/L to find moles of base, then divide by 0.0250 L of acid.'
       ],
       check(state) {
         const t2 = state.table;
         const v = typedValue(t2, 'M');
         if (!(v > 0)) return { ok: false, notYet: true, msg: 'Type the concentration in mol/L.' };
+        if (!titratorRead(t2, 'tit').rows.length) return { ok: false, notYet: true, msg: 'Open the tap to titrate the flask first.' };
         if (within(v, ANS4, 0.006)) return { ok: true };
         return missMsg(t2, 'tit', fixed(v, 3), 'mol/L');
       },
@@ -285,6 +286,7 @@ export const STAGES = [
         const t2 = state.table;
         const v = typedValue(t2, 'M');
         if (!(v > 0)) return { ok: false, notYet: true, msg: 'Type the concentration in mol/L.' };
+        if (!titratorRead(t2, 'tit').rows.length) return { ok: false, notYet: true, msg: 'Open the tap to titrate the flask first.' };
         if (within(v, ANS5, 0.0025)) return { ok: true };
         return missMsg(t2, 'tit', fixed(v, 3), 'mol/L');
       },
@@ -312,22 +314,22 @@ export const STAGES = [
           chip('after', 'After', { x: 124.5, y: 52 })
         ],
         fixtures: [t.fixture, plaqueFixture('facts', 'Acid', { x: 125, y: 9.5 }, ['25.0 mL of acid', '0.0200 mol/L'], { w: 40 })],
-        zones: { slots: [...t.slots, { id: 'when', label: 'Colour change', at: { x: 136, y: 24 }, size: { w: 22, h: 10.5 } }] }
+        zones: { slots: [...t.slots, { id: 'when', label: 'Color change', at: { x: 136, y: 24 }, size: { w: 22, h: 10.5 } }] }
       }),
       hints: [
         'Watch the flask color and the H⁺ circles in the particle view together as you add base.',
-        'Compare the burette reading when the flask changes colour with what the particle view still shows.',
-        'When the indicator changes colour, look at whether any H⁺ is still left in the particle view.'
+        'Compare the burette reading when the flask changes color with what the particle view still shows.',
+        'When the indicator changes color, look at whether any H⁺ is still left in the particle view.'
       ],
       check(state) {
         const t2 = state.table;
         const r = titratorRead(t2, 'tit');
         if (!r.rows.length) return { ok: false, notYet: true, msg: 'Run base into the flask first.' };
         if (!r.indicator) return { ok: false, msg: 'Put the methyl orange card in the slot beside the flask.' };
-        if (r.vMl < END6) return { ok: false, notYet: true, msg: `Keep adding base until the indicator changes colour (at ${fixed(r.vMl, 1)} mL it has not changed yet).` };
+        if (r.vMl < END6) return { ok: false, notYet: true, msg: `Keep adding base until the indicator changes color (at ${fixed(r.vMl, 1)} mL it has not changed yet).` };
         const card = Object.values(t2.pieces).find(p => p.zone === 'slot:when');
         if (!card) return { ok: false, notYet: true, msg: 'Place a card in the slot.' };
-        if (card.id !== 'before') return { ok: false, msg: 'Look at the particle view when the color changed: H⁺ was still left in the flask.' };
+        if (card.id !== 'before') return { ok: false, msg: 'Compare the burette reading where the flask changed color with what the particle view shows at that volume.' };
         return { ok: true };
       },
       reward: {

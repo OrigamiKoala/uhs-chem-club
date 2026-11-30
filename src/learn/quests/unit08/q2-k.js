@@ -128,9 +128,9 @@ export const STAGES = [
       zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 126, y: 57 }, size: { w: 46, h: 16 } }] }
     }, { h: TABLE_H }),
     hints: [
-      'Drag one prediction card into the slot.',
-      'Read what each vessel starts with, then picture how it will settle.',
-      'Decide whether vessels with different starting amounts end up with the same totals or something else.'
+      'Read the starting-amount cards for all three vessels.',
+      'Compare how each vessel starts and picture where its amounts might level off.',
+      'Choose the prediction that best fits what three different starts could share.'
     ],
     check(state) {
       const card = pieceIn(state.table, 'guess');
@@ -154,13 +154,13 @@ export const STAGES = [
     title: 'The Ratio Board',
     briefing: {
       speaker: 'Vess',
-      body: 'Settle the vessels, then place particle cards above and below the line on the ratio board to divide them.'
+      body: 'Concentrations are in mol/L (moles per liter). Settle the vessels, then place particle cards above and below the ratio line to test which fraction stays constant.'
     },
     get prompt() { return guessLine('Which ratio of amounts is the same across all three settled vessels?', recall(QUEST_KEY)); },
     widget,
     table: rigTable('butane', BUT_PANS, [['butane', 1], ['isobutane', 1]]),
     hints: [
-      'Press "Settle", then place particle cards above and below the line on the ratio board.',
+      'Look at the settled bars and the three readings printed along the ratio board.',
       'Watch the three numbers the ratio board prints under the vessels as you try each layout.',
       'Try one card alone, then both together, and keep the layout where all three numbers match.'
     ],
@@ -188,7 +188,7 @@ export const STAGES = [
     widget,
     table: rigTable('hi', HI_PANS, [['H2', 1], ['I2', 1], ['HI', 1], ['HI', 2]], { top: 2, bottom: 2 }),
     hints: [
-      'Press "Settle", then place particle cards on the ratio board.',
+      'Look at the 2 in front of HI and the three readings along the ratio board.',
       'Compare the three readings for each layout; HI² means the HI concentration squared.',
       'Use the 2 in front of HI in the equation as a clue for which HI card to place.'
     ],
@@ -212,7 +212,7 @@ export const STAGES = [
     widget,
     table: rigTable('caco3', CA_PANS, [['CaCO3', 1], ['CaO', 1], ['CO2', 1]], { top: 2, bottom: 2 }),
     hints: [
-      'Press "Settle", then place particle cards on the ratio board.',
+      'Look at the states (s) and (g) in the equation and the three readings on the ratio board.',
       'Compare the three readings with the solids on the board versus with them left off.',
       'Try each card on its own, and keep only what makes all three readings match.'
     ],
@@ -220,7 +220,7 @@ export const STAGES = [
     reward: {
       log: 'Only the gas stayed the same from vessel to vessel.',
       title: 'Solids Are Left Out',
-      body: 'Only the CO₂ gas pressure matches across vessels. Adding more pure solid does not change its density, so solids are left out of K (written Kp for gas pressures).'
+      body: 'Only the CO₂ gas pressure matches across vessels. Adding more pure solid does not change its concentration (density), so solids are left out of K (written Kp for gas pressures).'
     }
   },
 
@@ -280,15 +280,17 @@ export const STAGES = [
       ]
     }, { h: 66 }),
     hints: [
-      'Press "Settle", then tap your choice.',
+      'Look at the Reactant and Product bars in all four vessels after settling.',
       'Compare how much Reactant is left in each vessel after settling.',
       'A reaction that turns almost all reactant into product leaves almost no Reactant.'
     ],
     check(state) {
+      const vsl = vslRead(state.table, 'pans');
+      if (!vsl.settled) return { ok: false, notYet: true, msg: 'Press "Settle" first to see how much reactant turns into product.' };
       const v = dialValue(state.table, 'pick');
       if (v === 5) return { ok: false, notYet: true, msg: 'Tap a vessel.' };
       if (v === BIG_PICK) return { ok: true };
-      const eq = vslRead(state.table, 'pans').pans[v - 1].eq;
+      const eq = vsl.pans[v - 1].eq;
       return { ok: false, msg: `Vessel ${v} still has ${fmtNum(eq.R, 3)} mol/L of Reactant left after settling.` };
     },
     reward: {
@@ -311,7 +313,7 @@ export const STAGES = [
       ]
     }, { h: 66 }),
     hints: [
-      'Compare the K printed on each vessel, then tap your choice.',
+      'Look at the K value printed on each of the four vessels.',
       'Find the K that is smallest compared with 1.',
       'A huge K meant almost all product; a tiny K far below 1 means almost all reactant.'
     ],
@@ -347,7 +349,7 @@ export const SOLUTIONS = [
   [...settle, put('t-HI2', slotT(1)), put('t-H21', slotB(1)), put('t-I21', slotB(2))],
   [...settle, put('t-CO21', slotT(1))],
   [{ type: { entry: 'k', value: '6.7' } }],
-  [dial('pick', 'value', BIG_PICK)],
+  [...settle, dial('pick', 'value', BIG_PICK)],
   [dial('pick', 'value', SMALL_PICK)]
 ];
 
@@ -357,7 +359,7 @@ export const MISSES = [
   [...settle, put('t-HI1', slotT(1)), put('t-H21', slotB(1)), put('t-I21', slotB(2))],
   [...settle, put('t-CaO1', slotT(1)), put('t-CO21', slotT(2)), put('t-CaCO31', slotB(1))],
   [{ type: { entry: 'k', value: '1.3' } }],
-  [dial('pick', 'value', 4)],
+  [...settle, dial('pick', 'value', 4)],
   [dial('pick', 'value', 1)]
 ];
 

@@ -21,7 +21,7 @@
 import { createRunner, stateFromScript, entryNumber } from '../../engine/stagerunner.js';
 import { remember, recall } from '../../engine/predict.js';
 import {
-  phTable, selectorFixture, note, tag, pieceIn, dialValue, concText, buretteFixture, curveFixture
+  phTable, selectorFixture, note, tag, pieceIn, dialValue, concText, buretteFixture, buretteRead, curveFixture
 } from '../../table/kits/ph.js';
 import {
   ACIDS, INDICATORS, TITRATION_UNKNOWNS, fmt, sci, pOf, titrationML, equivalenceML, indicatorWindowML, indicatorEndsAtEquivalence
@@ -92,8 +92,8 @@ export const STAGES = [
       ]
     }, { w: 156, h: 96 }),
     hints: [
-      'Use "Pour size" and "Pour" to add base, then set the mark on the volume axis.',
-      'Look for the volume where the pH jumps fastest.',
+      'Watch the titration curve as base is poured to see where the pH jumps fastest.',
+      'Compare how steeply the curve rises near the middle of the volume axis.',
       'Find the volume where the amount of base added equals the amount of acid in the flask.'
     ],
     check(state) {
@@ -116,6 +116,7 @@ export const STAGES = [
     id: 's2-predict',
     title: 'The Next Acid',
     predict: true,
+    noTour: true,
     prompt: 'What will the pH be at the equivalence point when 0.100 M acetic acid is titrated with 0.100 M sodium hydroxide?',
     widget,
     table: phTable({
@@ -128,9 +129,9 @@ export const STAGES = [
       zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 138, y: 24 }, size: { w: 46, h: 18 } }] }
     }, { w: 170, h: 52 }),
     hints: [
-      'Place one of the four prediction cards in the slot.',
-      'Think about what is left in the flask once all the acid has been used up.',
-      'Think about whether the ions left behind can react with water.'
+      'Read all four options—predictions are ungraded.',
+      'Compare acetic acid with the hydrochloric acid you just titrated.',
+      'Choose the outcome you expect to test on the titration curve next.'
     ],
     check(state) {
       if (!pieceIn(state.table, 'guess')) return { ok: false, notYet: true, msg: 'Place a card in the slot.' };
@@ -140,7 +141,7 @@ export const STAGES = [
       const card = pieceIn(state.table, 'guess');
       if (card) remember(QUEST_KEY, card.id);
     },
-    reward: { log: 'Prediction locked in.', title: 'Prediction', body: 'Next, titrate acetic acid alongside hydrochloric acid.' }
+    reward: { log: 'Prediction locked in.', title: 'Prediction Recorded', body: 'Next, titrate acetic acid alongside hydrochloric acid.' }
   },
 
   /* ---------------------------------------------------------------- 3 */
@@ -157,13 +158,13 @@ export const STAGES = [
       ]
     }, { w: 184, h: 100 }),
     hints: [
-      'Press "Pour" to add base to both flasks, read their pH displays, and set the answer dial.',
+      'Watch both titration curves and pH displays as base is poured.',
       'Compare the two curves and pH readings at the volume where each curve rises steeply.',
       'Find the equivalence volume, then compare acetic acid’s pH there with hydrochloric acid’s.'
     ],
     check(state) {
       const v = dialValue(state.table, 'pick');
-      if (v === 4) return { ok: false, notYet: true, msg: 'Set the dial.' };
+      if (v === 4) return { ok: false, notYet: true, msg: 'Pick an option on the list.' };
       if (v === 3) return { ok: true };
       const e = eq(ACETIC);
       return { ok: false, msg: `At ${mL1(e)} mL the hydrochloric acid display reads ${fmt(titrationML(HCL, e), 2)} and the acetic acid display ${fmt(titrationML(ACETIC, e), 2)}.` };
@@ -202,13 +203,13 @@ export const STAGES = [
       ]
     }, { w: 206, h: 108 }),
     hints: [
-      'Use "Pour size" to reach 12.5 mL and 10.0 mL, read the pH displays, and set the answer dial.',
+      'Look at each flask’s pH reading at 12.5 mL (acetic) and 10.0 mL (formic) alongside its pKa.',
       'Compare each halfway pH reading with the pKa printed under that flask.',
       'Halve each flask’s equivalence volume, then compare the pH there with each acid’s pKa.'
     ],
     check(state) {
       const v = dialValue(state.table, 'pick');
-      if (v === 5) return { ok: false, notYet: true, msg: 'Set the dial.' };
+      if (v === 5) return { ok: false, notYet: true, msg: 'Pick an option on the list.' };
       if (v === 1) return { ok: true };
       const h1 = eq(ACETIC) / 2; const h2 = eq(FORMIC) / 2;
       return { ok: false, msg: `Halfway, acetic acid reads ${fmt(titrationML(ACETIC, h1), 2)} (at ${mL1(h1)} mL) and formic acid reads ${fmt(titrationML(FORMIC, h2), 2)} (at ${mL1(h2)} mL); at equivalence they read ${fmt(titrationML(ACETIC, eq(ACETIC)), 2)} and ${fmt(titrationML(FORMIC, eq(FORMIC)), 2)}.` };
@@ -227,20 +228,20 @@ export const STAGES = [
   {
     id: 's5-dye',
     title: 'The Right Indicator',
-    briefing: 'An indicator is a dye whose colour depends on the pH.',
-    prompt: 'Which indicator changes colour at acetic acid’s equivalence point?',
+    briefing: 'An indicator is a dye whose color depends on the pH.',
+    prompt: 'Which indicator changes color at acetic acid’s equivalence point?',
     widget,
     table: phTable({
       pieces: DYES.map((id, i) => tag(`c-${id}`, INDICATORS[id].name[0].toUpperCase() + INDICATORS[id].name.slice(1), { x: 112, y: 12 + i * 17 })),
       fixtures: [
         buretteFixture('bur', { x: 48, y: 48 }, { samples: [{ title: 'Acetic acid', sub: sub(ACETIC_DYES), ...ACETIC_DYES, meter: false }], cap: 40, rack: DYES })
       ],
-      zones: { slots: [{ id: 'dye', label: 'My indicator', at: { x: 158, y: 38 }, size: { w: 30, h: 14 } }] }
+      zones: { slots: [{ id: 'dye', label: 'Answer', at: { x: 158, y: 38 }, size: { w: 30, h: 14 } }] }
     }, { w: 180, h: 100 }),
     hints: [
-      'Pour base while watching the four indicator tubes, then place a card in the slot.',
-      'Compare the volume where each tube changes colour with the equivalence volume.',
-      'Look for the indicator that changes colour right across the steep pH jump at equivalence.'
+      'Watch the four indicator tubes alongside the flask as base is poured.',
+      'Compare the volume where each tube changes color with the equivalence volume.',
+      'Look for the indicator that changes color right across the steep pH jump at equivalence.'
     ],
     check(state) {
       const card = pieceIn(state.table, 'dye');
@@ -248,7 +249,7 @@ export const STAGES = [
       const id = card.id.slice(2);
       if (RIGHT_DYE.includes(id)) return { ok: true };
       const w = indicatorWindowML(ACETIC_DYES, INDICATORS[id]);
-      return { ok: false, msg: `Pour to watch the tubes: ${INDICATORS[id].name} changes colour between ${mL1(w.from)} mL and ${mL1(w.to)} mL.` };
+      return { ok: false, msg: `${INDICATORS[id].name[0].toUpperCase() + INDICATORS[id].name.slice(1)} changed color between ${mL1(w.from)} mL and ${mL1(w.to)} mL.` };
     },
     get reward() {
       const w = Object.fromEntries(DYES.map(id => [id, indicatorWindowML(ACETIC_DYES, INDICATORS[id])]));
@@ -275,13 +276,13 @@ export const STAGES = [
       ]
     }, { w: 178, h: 100 }),
     hints: [
-      'Keep pressing "Pour" past 22 mL, then set the answer dial.',
+      'Watch the titration curve past 20 mL to count its steep rises.',
       'Count how many steep jumps appear along the titration curve.',
       'Each steep jump marks one proton being completely neutralized.'
     ],
     check(state) {
       const v = dialValue(state.table, 'pick');
-      if (v === 4) return { ok: false, notYet: true, msg: 'Set the dial.' };
+      if (v === 4) return { ok: false, notYet: true, msg: 'Pick an option on the list.' };
       if (v === 2) return { ok: true };
       return { ok: false, msg: 'Pour past 22 mL and count how many times the curve jumps steeply.' };
     },
@@ -304,12 +305,12 @@ export const STAGES = [
     entry: { id: 'c', label: 'Concentration', unit: 'M' },
     table: phTable({
       fixtures: [
-        buretteFixture('bur', { x: 26, y: 48 }, { samples: [{ title: 'Hydrochloric acid', sub: ['25.00 mL', 'concentration unknown'], ...UNKNOWN_STRONG, meter: false, tint: 'bromothymol' }], cap: 40, dyeNote: 'Dye changes colour when acid is used up' })
+        buretteFixture('bur', { x: 26, y: 48 }, { samples: [{ title: 'Hydrochloric acid', sub: ['25.00 mL', 'concentration unknown'], ...UNKNOWN_STRONG, meter: false, tint: 'bromothymol' }], cap: 40, dyeNote: 'Dye changes color when acid is used up' })
       ]
     }, { w: 52, h: 100 }),
     hints: [
-      'Use "Pour size" and "Pour" until the flask colour changes, then type the concentration.',
-      'Watch the flask colour closely as you approach the equivalence volume.',
+      'Watch the flask color as base is poured from the burette.',
+      'Narrow down the exact volume where the flask color switches.',
       'Moles of base added equals moles of acid in the flask; divide by the acid volume to get concentration.'
     ],
     check(state) {
@@ -319,17 +320,17 @@ export const STAGES = [
       if (Math.abs(v / c - 1) <= TOL_C) return { ok: true };
       const e = eq(UNKNOWN_STRONG);
       const near = x => Math.abs(v / x - 1) <= 0.03;
-      if (near(CT * e)) return { ok: false, msg: `${fmt(v, 2)} is 0.100 times the volume where the colour changed; the flask holds 25.00 mL.` };
-      if (near(e / 25)) return { ok: false, msg: `${fmt(v, 3)} uses only the volume where the colour changed and the 25.00 mL flask; the base in the burette is 0.100 M.` };
+      if (near(CT * e)) return { ok: false, msg: `${fmt(v, 2)} is 0.100 times the volume where the color changed; the flask holds 25.00 mL.` };
+      if (near(e / 25)) return { ok: false, msg: `${fmt(v, 3)} uses only the volume where the color changed and the 25.00 mL flask; the base in the burette is 0.100 M.` };
       if (near(CT)) return { ok: false, msg: 'That is the concentration of the NaOH in the burette, not the acid in the flask.' };
-      return { ok: false, msg: `${fmt(v, 3)} M does not match the volume where the colour changed.` };
+      return { ok: false, msg: `${fmt(v, 3)} M does not match the volume where the color changed.` };
     },
     get reward() {
       const e = eq(UNKNOWN_STRONG);
       return {
-        log: 'The colour changed at 31.4 mL.',
+        log: 'The color changed at 31.4 mL.',
         title: 'From Volume to Concentration',
-        body: `The colour changed at ${mL1(e)} mL of 0.100 M base (${fmt(e * CT, 2)} mmol, or 0.00314 mol). In 25.00 mL of acid, that gives ${fmt(TITRATION_UNKNOWN_C, 3)} M.`
+        body: `The color changed at ${mL1(e)} mL of 0.100 M base (${fmt(e * CT, 2)} mmol, or 0.00314 mol). In 25.00 mL of acid, that gives ${fmt(TITRATION_UNKNOWN_C, 3)} M.`
       };
     }
   },
@@ -348,7 +349,7 @@ export const STAGES = [
       ]
     }, { w: 178, h: 100 }),
     hints: [
-      'Pour base to trace the titration curve, find the equivalence and halfway points, then type Ka.',
+      'Look at the titration curve and readings table to locate the equivalence volume.',
       'Find the equivalence volume at the steep jump, then read the pH at half that volume.',
       'Halfway to equivalence, pH = pKa, and Ka = 10^(−pKa).'
     ],
@@ -392,18 +393,18 @@ export const SOLUTIONS = [
   [place('above', 'slot:guess')],
   [size(1), ...runs(5), dial('pick', 'value', 3)],
   [size(1), ...runs(2), size(2), ...runs(2), size(3), ...runs(5), dial('pick', 'value', 1)],
-  [place('c-phenolphthalein', 'slot:dye')],
+  [size(1), ...runs(6), place('c-phenolphthalein', 'slot:dye')],
   [size(1), ...runs(12), dial('pick', 'value', 2)],
   [size(1), ...runs(6), size(2), ...runs(1), size(3), ...runs(4), { type: { entry: 'c', value: '0.126' } }],
   [size(1), ...runs(5), { type: { entry: 'ka', value: '7.0e-6' } }]
 ];
 
 export const MISSES = [
-  [dial('curve', 'mark', 12)],
+  [size(1), ...runs(5), dial('curve', 'mark', 12)],
   [],
-  [dial('pick', 'value', 2)],
-  [dial('pick', 'value', 2)],
-  [place('c-bromothymol', 'slot:dye')],
+  [size(1), ...runs(5), dial('pick', 'value', 2)],
+  [size(1), ...runs(2), size(2), ...runs(2), size(3), ...runs(5), dial('pick', 'value', 2)],
+  [size(1), ...runs(6), place('c-bromothymol', 'slot:dye')],
   [dial('pick', 'value', 1)],
   [{ type: { entry: 'c', value: '3.14' } }],
   [{ type: { entry: 'ka', value: '5.16' } }]

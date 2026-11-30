@@ -21,7 +21,7 @@
 /* ------------------------------------------------------------------ elements */
 
 const SYMS = 'H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Sc Ti V Cr Mn Fe Co Ni Cu Zn Ga Ge As Se Br Kr Rb Sr Y Zr Nb Mo Tc Ru Rh Pd Ag Cd In Sn Sb Te I Xe Cs Ba La Ce Pr Nd Pm Sm Eu Gd Tb Dy Ho Er Tm Yb Lu Hf Ta W Re Os Ir Pt Au Hg Tl Pb Bi Po At Rn Fr Ra Ac Th Pa U Np Pu Am'.split(' ');
-const NAMES = ('hydrogen helium lithium beryllium boron carbon nitrogen oxygen fluorine neon sodium magnesium aluminium silicon phosphorus sulfur ' +
+const NAMES = ('hydrogen helium lithium beryllium boron carbon nitrogen oxygen fluorine neon sodium magnesium aluminum silicon phosphorus sulfur ' +
   'chlorine argon potassium calcium scandium titanium vanadium chromium manganese iron cobalt nickel copper zinc gallium germanium arsenic ' +
   'selenium bromine krypton rubidium strontium yttrium zirconium niobium molybdenum technetium ruthenium rhodium palladium silver cadmium ' +
   'indium tin antimony tellurium iodine xenon caesium barium lanthanum cerium praseodymium neodymium promethium samarium europium gadolinium ' +
@@ -178,7 +178,7 @@ export const PASS = Object.freeze({
 export const KIND_OF = Object.freeze({ alpha: 'alpha', betaHi: 'beta', betaLo: 'beta', gammaHi: 'gamma', gammaLo: 'gamma', gammaOre: 'gamma' });
 export const SHIELDS = Object.freeze({
   paper: { name: 'Paper', thick: '0.1 mm' },
-  aluminium: { name: 'Aluminium', thick: '5 mm' },
+  aluminium: { name: 'Aluminum', thick: '5 mm' },
   lead: { name: 'Lead', thick: '5 cm' }
 });
 

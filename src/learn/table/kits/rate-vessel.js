@@ -48,6 +48,7 @@ export function kvesselFixture(id, at, {
   runLabel = 'Run',
   markedPoints = null,
   halfLives = false,
+  hideThirdFrac = false,
   showCounts = false,
   speciesLabels = null,
   showLegend = false,
@@ -134,6 +135,7 @@ export function kvesselFixture(id, at, {
       twoStep,
       markedPoints,
       halfLives,
+      hideThirdFrac,
       showCounts,
       speciesLabels,
       showLegend,
@@ -470,7 +472,7 @@ function paintKvessel(ctx, f, state, b) {
 
     // Half-life markers with fraction labels
     if (p.halfLives && data.halfLives.length && frac >= 0.99) {
-      const fracLabels = ['½ left', '¼ left', '⅛ left'];
+      const fracLabels = p.hideThirdFrac ? ['½ left', '¼ left', '? left'] : ['½ left', '¼ left', '⅛ left'];
       let prevT = 0;
       data.halfLives.forEach((hl, idx) => {
         const hx = toX(hl.t);
@@ -542,7 +544,7 @@ registerFixture('kvessel', {
 /**
  * Predict lead clip fixture (`kind: 'lead'`) for Quicklight predict stages.
  */
-export function rateLeadFixture(id, at, { scene = 'rates', title = 'Watch first', w = 66, h = 30 } = {}) {
+export function rateLeadFixture(id, at, { scene = 'rates', title = 'Preview', w = 66, h = 30 } = {}) {
   return {
     id,
     kind: 'lead',
@@ -594,16 +596,12 @@ function paintRateLead(ctx, f, state, b) {
       ctx.stroke();
       ctx.lineWidth = 1;
     };
-    drawLeadCurve(6.0, AMBER);
-    drawLeadCurve(1.8, B_COL);
-    say(ctx, 'Fast', F.x(gx + gw * 0.28), F.y(gy + gh * 0.22), F.size(1.9, 5.0), { color: AMBER, weight: 700 });
-    say(ctx, 'Slow', F.x(gx + gw * 0.62), F.y(gy + gh * 0.52), F.size(1.9, 5.0), { color: B_COL, weight: 700 });
+    drawLeadCurve(2.6, B_COL);
+    say(ctx, 'Sample reaction', F.x(gx + gw * 0.48), F.y(gy + gh * 0.42), F.size(1.85, 4.8), { color: B_COL, weight: 700 });
     say(ctx, 'Product', F.x(gx + 1.2), F.y(gy + 2.0), F.size(1.9, 5.0), { color: TEXT, weight: 700 });
     say(ctx, 'Time', F.x(gx + gw), F.y(gy + gh + 2.8), F.size(1.9, 5.0), { align: 'right', color: TEXT, weight: 700 });
   } else if (p.scene === 'collide') {
-    const cCount = Math.floor(b.clock * 14) % 99 + 12;
-    const rCount = Math.max(1, Math.floor(cCount / 22));
-    say(ctx, `Collisions: ${cCount} · Reacted: ${rCount}`, F.x(f.size.w - 2), F.y(2.6), F.size(1.85, 4.8), { align: 'right', color: AMBER, weight: 700 });
+    say(ctx, 'Reactant particles', F.x(f.size.w - 2), F.y(2.6), F.size(1.85, 4.8), { align: 'right', color: DIM, weight: 700 });
     W.fillStyle = '#0e1116';
     W.fillRect(F.x(gx), F.y(gy), F.len(gw), F.len(gh));
     W.strokeStyle = '#7e8c9e';
@@ -611,7 +609,7 @@ function paintRateLead(ctx, f, state, b) {
     for (let i = 0; i < 16; i++) {
       const px = gx + 2 + ((hash01(i, 11) * (gw - 4) + b.clock * 9 * (hash01(i, 12) - 0.5)) % (gw - 4) + (gw - 4)) % (gw - 4);
       const py = gy + 2 + ((hash01(i, 13) * (gh - 4) + b.clock * 9 * (hash01(i, 14) - 0.5)) % (gh - 4) + (gh - 4)) % (gh - 4);
-      W.fillStyle = i < 2 ? I_COL : A_COL;
+      W.fillStyle = A_COL;
       W.beginPath();
       W.arc(F.x(px), F.y(py), Math.max(2.6, F.len(0.8)), 0, Math.PI * 2);
       W.fill();

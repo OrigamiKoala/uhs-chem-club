@@ -106,7 +106,7 @@ function sealedPot(ctx, w, h, t) {
     const p = ease(win(t, 0.04, 0.26));
     drawPot(ctx, R, false);
     const held = paint(ctx, R, ironOpen(R, p, h), r);
-    text(ctx, 'open pot: oxygen from air enters', cx, h * 0.22, { size, color: C.dust });
+    text(ctx, 'open vessel: oxygen from air enters', cx, h * 0.22, { size, color: C.dust });
     read(sumOf(held));
     ends(sums.ironIn, sums.ironOut, p);
     return;
@@ -115,7 +115,7 @@ function sealedPot(ctx, w, h, t) {
     const p = win(t, 0.34, 0.58);
     drawPot(ctx, R, false);
     const held = paint(ctx, R, gasesOut(R, p, h), r * 0.9);
-    text(ctx, 'open pot: gases leave', cx, h * 0.22, { size, color: C.dust });
+    text(ctx, 'open vessel: gases leave', cx, h * 0.22, { size, color: C.dust });
     read(sumOf(held));
     ends(sums.gasIn, sums.gasOut, p);
     return;
@@ -134,7 +134,7 @@ function sealedPot(ctx, w, h, t) {
     ctx.globalAlpha = 1;
   }
   const held = paint(ctx, R, atoms, r);
-  text(ctx, 'sealed pot: atoms rearrange, none cross the lid', cx, h * 0.22, { size, color: C.dust });
+  text(ctx, 'sealed vessel: atoms rearrange, none cross the lid', cx, h * 0.22, { size, color: C.dust });
   read(sumOf(held));
   ends(sums.sealIn, sums.sealOut, p);
 }

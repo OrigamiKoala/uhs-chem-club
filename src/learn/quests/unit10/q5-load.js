@@ -103,9 +103,9 @@ export const STAGES = [
       zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 158, y: 45 }, size: { w: 46, h: 16 } }] }
     }, { w: 186, h: 70 }),
     hints: [
-      'Drag one prediction card into My prediction, then press Submit.',
-      'Think about whether a dead battery has used up all of its ions.',
-      'Can a reaction reach balance and stop while both kinds of ion are still present?'
+      'Look at the tin-and-lead cell setup shown above the prediction cards.',
+      'Think about what happens to both ion counts as the battery powers the lamp.',
+      'Consider whether a battery stops because one ion hits zero or because the reaction reaches balance.'
     ],
     check(state) {
       const card = pieceIn(state.table, 'guess');
@@ -119,7 +119,7 @@ export const STAGES = [
     reward: {
       log: 'Prediction saved.',
       title: 'Prediction Saved',
-      body: 'Prediction saved. Next, run the tin-and-lead cell until it stops and watch the ions in both beakers.'
+      body: 'Next, run the tin-and-lead cell until it stops and watch the ions in both beakers.'
     }
   },
 
@@ -135,7 +135,7 @@ export const STAGES = [
       ]
     }, { w: 176, h: 76 }),
     hints: [
-      'Press "Run" until the voltmeter reaches 0 V, then tap each ion still visible on the Model.',
+      'Look at the voltmeter and both ion windows as the cell runs down to 0 V.',
       'Watch the tin and lead ion counts as the voltage drops to zero.',
       'If both ions are still in the beakers at 0 V, tap both on the Model.'
     ],
@@ -174,7 +174,7 @@ export const STAGES = [
       ]
     }, { w: 150, h: 84 }),
     hints: [
-      'Press "Run" at one zinc concentration, turn the dial to the other, press "Run" again, then use the answer dial.',
+      'Look at the voltage log on the cell at 0.010 M and at 1.0 M zinc ions.',
       'Compare the two lines kept on the cell: the zinc concentration and the voltage beside it.',
       'See which way the voltage moved when the zinc concentration went up.'
     ],
@@ -217,9 +217,9 @@ export const STAGES = [
       zones: { slots: [{ id: 'reason', label: 'Why it stopped', at: { x: 174, y: 50 }, size: { w: 42, h: 15 }, single: true }] }
     }, { w: 196, h: 96 }),
     hints: [
-      'Look at the tin and lead ion counts, then drag one reason card into Why it stopped.',
+      'Look at the tin and lead ion counts under the beakers and the K value on the plate.',
       'Compare the ratio of tin ions to lead ions under the windows with the K value on the plate.',
-      'A cell stops at 0 V when its ion ratio Q matches K.'
+      'Divide the tin ion count by the lead ion count (Q = Sn²⁺ ÷ Pb²⁺) and see how it compares to K.'
     ],
     check(state) {
       const card = pieceIn(state.table, 'reason');
@@ -243,7 +243,7 @@ export const STAGES = [
   {
     id: 's5-copper',
     title: 'Two Copper Beakers',
-    briefing: { speaker: SPEAKER, body: 'Even with the same metal on both sides, different ion concentrations create a voltage as the cell works to equalize them.' },
+    briefing: { speaker: SPEAKER, body: 'Even with the same metal on both sides, different ion concentrations create a voltage: electrons leave the dilute side to raise its concentration while ions plate onto the concentrated side.' },
     prompt: 'In this copper cell (1.0 M vs 0.010 M), press Run, then tap the electrode on the Model that electrons leave.',
     widget,
     table: cellTable({
@@ -253,7 +253,7 @@ export const STAGES = [
       ]
     }, { w: 176, h: 72 }),
     hints: [
-      'Press "Run", read the ammeter, then tap the electrode you choose.',
+      'Look at the ammeter needle and the concentration printed under each beaker after pressing Run.',
       'Compare the side the ammeter pointer swings toward with the concentration printed under each beaker.',
       'The ammeter needle points toward the beaker receiving electrons, so they leave the other side.'
     ],
@@ -290,11 +290,11 @@ export const STAGES = [
     table: cellTable({
       fixtures: [
         readFixture('rig', { x: 40, y: 32 }, { left: 'zn', right: 'cu', aC: S6.aC, cC: S6.cC, wired: false }),
-        plaqueFixture('plate', 'For reference', { x: 116, y: 32 }, ['E° of this cell: 1.10 V', 'E = E° − (0.0592 ÷ n) log Q', 'Q = products ÷ reactants, ions only'], { w: 66 })
+        plaqueFixture('plate', 'Helpful Information', { x: 116, y: 32 }, ['E° of this cell: 1.10 V', 'E = E° − (0.0592 ÷ n) log Q', 'Q = products ÷ reactants, ions only'], { w: 66 })
       ]
     }, { w: 156, h: 66 }),
     hints: [
-      'Read the concentrations under the beakers, open the calculator at bottom right if needed, and type the voltage.',
+      'Look at the concentrations under the two beakers and the Helpful Information plate (open the calculator if needed).',
       'Compare the charges on the two ions and the two concentrations with the equation on the plate.',
       'Follow the worked case in the briefing using this cell\'s concentrations and n = 2.'
     ],
@@ -342,7 +342,7 @@ export const STAGES = [
       }, { w: 176, h: 106 });
     })(),
     hints: [
-      'Drag the three cans onto the rail first, then press "Run" on each cell.',
+      'Look at the Zn²⁺ and Cu²⁺ concentrations under each of the three cells.',
       'Compare the voltages the three voltmeters read, and the concentrations printed under the beakers.',
       'More reactant (Cu²⁺) raises voltage above E°; more product (Zn²⁺) lowers it.'
     ],

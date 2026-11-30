@@ -71,16 +71,16 @@ export const STAGES = [
         stmt('later', 'It starts later', { x: 90, y: 46 })
       ],
       fixtures: [
-        rateLeadFixture('clip', { x: 37, y: 27 }, { scene: 'rates', title: 'Watch first', w: 66, h: 34 })
+        rateLeadFixture('clip', { x: 37, y: 27 }, { scene: 'rates', title: 'Product over time', w: 66, h: 34 })
       ],
       zones: {
         slots: [{ id: 'guess', label: 'My prediction', at: { x: 129, y: 30 }, size: { w: 36, h: 14 } }]
       }
     }),
     hints: [
-      'Watch how the fast and slow curves in the preview climb to the same height.',
-      'A faster reaction makes more product each second.',
-      'Making the same amount in less time changes how steep the curve is.'
+      'Look at the axes on the preview graph: product on the vertical axis and time on the horizontal axis.',
+      'Think about what changes on a product-vs-time graph when the same total product forms sooner.',
+      'Compare how high the graph ends, when it starts, and how steeply it climbs.'
     ],
     check(state) {
       const card = Object.values(state.table.pieces).find(p => p.zone === 'slot:guess');
@@ -104,7 +104,7 @@ export const STAGES = [
     title: 'Two Vessels',
     briefing: {
       speaker: SPEAKER,
-      body: 'Reaction rate is how much product appears each second, measured in moles per litre per second (mol/(L·s)).'
+      body: 'Reaction rate is how much product appears each second, measured in moles per liter per second (mol/(L·s)).'
     },
     get prompt() {
       const g = recall(QUEST_KEY);
@@ -123,7 +123,7 @@ export const STAGES = [
       zones: {}
     }),
     hints: [
-      'Press "Run" on both vessels, then pick the one you choose.',
+      'Look at the two product curves after running both vessels.',
       'Compare how steeply the two product curves climb.',
       'Both reach the same final amount, so look for the one that gets there sooner.'
     ],
@@ -144,8 +144,14 @@ export const STAGES = [
       title: 'Reaction Rate',
       get body() {
         const g = recall(QUEST_KEY);
-        const tail = g === 'steeper' ? ' Your prediction matched what the vessels showed.' : '';
-        return `Vessel 2 made product faster, so its curve is steeper. The steepness of the curve is the reaction rate.${tail}`;
+        const tail = g === 'steeper'
+          ? ' Your prediction matched.'
+          : g === 'higher'
+            ? ' Both ended at the same height, so faster meant steeper, not higher.'
+            : g === 'later'
+              ? ' Both started right away, so faster meant steeper, not later.'
+              : '';
+        return `Vessel 2 made product faster, so its curve is steeper. Steepness is the reaction rate.${tail}`;
       }
     }
   },
@@ -156,7 +162,7 @@ export const STAGES = [
     title: 'Putting a Number on It',
     briefing: {
       speaker: SPEAKER,
-      body: 'Average reaction rate is the change in concentration divided by time. The unit mol/(L·s) means moles per litre, per second.',
+      body: 'Average reaction rate is the change in concentration divided by time. The unit mol/(L·s) means moles per liter, per second.',
       worked: [
         'Other run: 0.40 mol/L at 0 s, 0.10 mol/L at 20 s',
         'Change = 0.40 − 0.10 = 0.30 mol/L in 20 s',
@@ -188,7 +194,7 @@ export const STAGES = [
       zones: {}
     }),
     hints: [
-      'Press "Run" to trace the curve and read the two marked points.',
+      'Look at the two marked points on the curve and the readout at the top right.',
       'Find how much the reactant concentration dropped from 0 s to 10 s.',
       'Divide that drop by the 10 s time span.'
     ],
@@ -246,7 +252,7 @@ export const STAGES = [
       zones: {}
     }),
     hints: [
-      'Press "Run" to trace the curve, then tap one of the three time ranges at the bottom.',
+      'Look at how steeply the reactant curve drops in each of the three time ranges.',
       'Compare how steep the curve is at the start versus the end.',
       'A steeper drop means reactant is disappearing faster.'
     ],
@@ -298,11 +304,11 @@ export const STAGES = [
         })
       ],
       zones: {
-        slots: [{ id: 'ans', label: 'Rate of A vs B', at: { x: 129, y: 30 }, size: { w: 36, h: 14 } }]
+        slots: [{ id: 'ans', label: 'Answer', at: { x: 129, y: 30 }, size: { w: 36, h: 14 } }]
       }
     }),
     hints: [
-      'Press "Run" and watch the counts of A used and B formed.',
+      'Look at the counts of A used and B formed underneath the vessel.',
       'Compare how many A particles disappear for each B particle that appears.',
       'The numbers in 2 A → B tell you how many A are consumed for every B made.'
     ],
@@ -311,7 +317,7 @@ export const STAGES = [
         return { ok: false, notYet: true, msg: 'Press "Run" to watch the particle counts first.' };
       }
       const p = Object.values(state.table.pieces).find(x => x.zone === 'slot:ans');
-      if (!p) return { ok: false, notYet: true, msg: 'Place a card in "Rate of A vs B".' };
+      if (!p) return { ok: false, notYet: true, msg: 'Place a card in "Answer".' };
       if (p.id === 'same') return { ok: false, msg: 'Compare the two counts: more A is used up than B is formed.' };
       if (p.id === 'half') return { ok: false, msg: 'The counts show more A used than B formed in the same time, so A disappears faster.' };
       return { ok: true };
@@ -362,11 +368,14 @@ export const STAGES = [
       }
     }),
     hints: [
-      'Pick each setting on the "Change" dial, press "Run", and compare its curve to the dashed baseline.',
+      'Compare each setting\'s curve against the dashed baseline curve on the graph.',
       'Check which settings climb steeper than the baseline and which climb flatter.',
       'A steeper curve than the baseline means a faster reaction; a flatter curve means a slower one.'
     ],
     check(state) {
+      if (!state.table.fixtures.v1.props.ran) {
+        return { ok: false, notYet: true, msg: 'Press "Run" on the vessel to compare against the dashed baseline first.' };
+      }
       const pieces = Object.values(state.table.pieces);
       const placed = pieces.filter(p => p.zone && p.zone.startsWith('tray:'));
       if (placed.length < 4) {
@@ -386,7 +395,7 @@ export const STAGES = [
     reward: {
       log: 'More A, hotter T, and powdered solid speed the reaction; larger vessel slows it.',
       title: 'Factors Affecting Rate',
-      body: 'More A, higher temperature, and powdered solid all climbed steeper than the baseline. A larger vessel climbed flatter.'
+      body: 'More A, higher temperature, and powdered solid climbed steeper because particles collide more often; a larger vessel spread them out and climbed flatter.'
     }
   },
 
@@ -426,7 +435,7 @@ export const STAGES = [
       zones: {}
     }),
     hints: [
-      'Press "Run" and compare how many H₂ are used with how many NH₃ form.',
+      'Look at the counts of H₂ used and NH₃ formed underneath the vessel.',
       'For every 3 H₂ used, only 2 NH₃ form.',
       'Since 2 NH₃ form for every 3 H₂ used, NH₃ forms at two thirds the speed of H₂.'
     ],

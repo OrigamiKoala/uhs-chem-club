@@ -120,7 +120,7 @@ function rankCheck(stage) {
   };
 }
 
-const RACE_HINT1 = 'Put an acid card in the left slot and a second card in the right slot, press "Race", then drag them back to the rail.';
+const RACE_HINT1 = 'Look at the proton counts in the race log and the structure facts on each card.';
 
 export const STAGES = [
   /* ---------------------------------------------------------------- 1 */
@@ -128,6 +128,7 @@ export const STAGES = [
     id: 's1-predict',
     title: 'Which Is Strongest?',
     predict: true,
+    noTour: true,
     prompt: 'Order the three hydrogen halides HF, HCl and HBr from weakest acid to strongest.',
     widget,
     table: phTable({
@@ -135,9 +136,9 @@ export const STAGES = [
       zones: { rail: { at: { x: 85, y: 48 }, size: { w: 144, h: 16 }, first: WEAK, last: STRONG, items: [], start: [] } }
     }, { w: 170, h: 68 }),
     hints: [
-      'Drag each card onto the rail and arrange them from weakest on the left to strongest on the right.',
-      'Think about what it means for an acid to donate a proton, and which bond breaks more easily.',
-      'Think about what helps the atom left behind hold onto the negative charge.'
+      'Arrange all three cards on the rail—predictions are ungraded.',
+      'Compare the three halogens F, Cl, and Br.',
+      'Choose the order you expect to test in the proton race next.'
     ],
     check(state) {
       if (state.table.zones.rail.order.length < 3) return { ok: false, notYet: true, msg: 'Put all 3 cards on the rail.' };
@@ -150,7 +151,7 @@ export const STAGES = [
     get reward() {
       const g = recall(QUEST_KEY);
       const picked = g && GUESS[g] ? `You predicted ${GUESS[g]}. ` : '';
-      return { log: 'Prediction locked in.', title: 'Prediction', body: `${picked}Next, race the three acids against each other to test it.` };
+      return { log: 'Prediction locked in.', title: 'Prediction Recorded', body: `${picked}Next, race the three acids against each other to test it.` };
     }
   },
 
@@ -165,7 +166,7 @@ export const STAGES = [
     hints: [
       RACE_HINT1,
       'Compare how many of the 100 protons moved to the base in each race you ran.',
-      'Race neighbouring pairs so you know which acid is stronger in each pair.'
+      'Race neighboring pairs so you know which acid is stronger in each pair.'
     ],
     check: rankCheck(2),
     get reward() {
@@ -190,7 +191,7 @@ export const STAGES = [
     hints: [
       RACE_HINT1,
       'Compare the races with the electronegativity printed on each card.',
-      'Race neighbouring pairs and rank the cards by which side of each race kept the protons.'
+      'Race neighboring pairs and rank the cards by which side of each race kept the protons.'
     ],
     check: rankCheck(3),
     reward: {
@@ -210,7 +211,7 @@ export const STAGES = [
     hints: [
       RACE_HINT1,
       'Compare the races with the number of extra oxygen atoms printed on each card.',
-      'Race neighbouring pairs and order the cards by which side of each race kept the protons.'
+      'Race neighboring pairs and order the cards by which side of each race kept the protons.'
     ],
     check: rankCheck(4),
     reward: {
@@ -231,7 +232,7 @@ export const STAGES = [
     hints: [
       RACE_HINT1,
       'Compare the races with whether two oxygens share the charge on each card.',
-      'Race neighbouring pairs and order the cards by which side of each race kept the protons.'
+      'Race neighboring pairs and order the cards by which side of each race kept the protons.'
     ],
     check: rankCheck(5),
     reward: {
@@ -253,7 +254,7 @@ export const STAGES = [
       widget,
       table: raceTable([ref, ...bases], ['h2o', 'hcl', 'hclo', 'hf'], 'Takes the fewest', 'Takes the most'),
       hints: [
-        'Put a base card in the right slot, press "Race", then drag it back to the rail.',
+        'Look at how many protons each base takes from acetic acid in the race log.',
         'Compare how many of the 100 protons each base took from acetic acid.',
         'Race each base against acetic acid and order them from fewest protons taken to most.'
       ],
@@ -272,7 +273,7 @@ export const STAGES = [
   /* ---------------------------------------------------------------- 7 */
   {
     id: 's7-sealed',
-    title: 'Five Unlabelled Acids',
+    title: 'Five Unlabeled Acids',
     briefing: {
       speaker: 'Vess',
       body: 'Rank these five acids using the four structure patterns you just found.'

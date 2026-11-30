@@ -91,13 +91,13 @@ export const STAGES = [
         note('g-single', 'It becomes a single bond', { x: 30, y: 33 }),
         note('g-splits', 'It splits the molecule in two', { x: 30, y: 52 })
       ],
-      fixtures: [tleadFixture('lead', { x: 112, y: 44 }, { play: 'hbr-ethene', caption: 'H–Br adds across ethene\'s double bond.', w: 62, h: 30 })],
+      fixtures: [tmolFixture('ref', { x: 112, y: 44 }, { scene: 'chain-0', mode: 'show', pairs: true, title: 'Alkene molecules', w: 62, h: 30 })],
       zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 112, y: 14 }, size: { w: 54, h: 18 } }] }
     }),
     hints: [
-      'Watch what happens to ethene\'s double bond when H–Br adds across it.',
-      'Compare the bond between the two carbons before and after H–Br adds.',
-      'Think about what happens to the double bond if its second pair is used to connect to the next molecule.'
+      'Look at the double bonds on the waiting alkene molecules in the picture.',
+      'Remember how each carbon can only form four bonds at once.',
+      'Make your best prediction — you will watch these molecules link up in the chain maker next.'
     ],
     check(state) {
       if (!inSlot(state, 'guess')) return { ok: false, notYet: true, msg: 'Place a prediction card in the slot.' };
@@ -129,9 +129,10 @@ export const STAGES = [
       check(state) {
         const pick = chosenIndex(state.table, 'ans');
         if (!pick) return { ok: false, notYet: true, msg: 'Tap one of the three choices.' };
-        if (pick === 2) return { ok: true };
         const r = molRead(state.table, 'maker');
-        if (pick === 1) return { ok: false, msg: r.step ? 'Compare a joined monomer with a waiting one: they do not have the same bond between their carbons.' : 'Press Join Next first to watch a monomer attach.' };
+        if (!r.step) return { ok: false, msg: 'Press Join Next first to watch a monomer attach.' };
+        if (pick === 2) return { ok: true };
+        if (pick === 1) return { ok: false, msg: 'Compare a joined monomer with a waiting one: they do not have the same bond between their carbons.' };
         return { ok: false, msg: 'Each joined monomer still keeps its two carbons bonded together.' };
       },
       get reward() {
@@ -245,9 +246,10 @@ export const STAGES = [
       const v = entryNumber(state.table, 'w');
       if (!(v > 0)) return { ok: false, notYet: true, msg: 'Type the number of water molecules.' };
       if (v === linksIn(500)) return { ok: true };
-      if (v === 500 || v === 501) return { ok: false, msg: 'Four monomers released three waters: always one fewer than the number of monomers.' };
+      if (molRead(state.table, 'maker').step === 0) return { ok: false, msg: 'Press Join Next on the chain maker to check the link-to-monomer pattern first.' };
+      if (v === 500 || v === 501) return { ok: false, msg: 'On the chain maker, the number of waters is always one fewer than the number of monomers.' };
       if (v === 250) return { ok: false, msg: 'Every link between neighboring monomers releases one water molecule.' };
-      return { ok: false, msg: `Four monomers released three waters, so ${v} does not fit that pattern for 500.` };
+      return { ok: false, msg: `Check the chain maker: each link releases one water, so ${v} does not fit 500 monomers.` };
     },
     reward: {
       log: '500 monomers, 499 water molecules.',
@@ -260,7 +262,7 @@ export const STAGES = [
   {
     id: 's7-amino',
     title: 'Amino Acids',
-    briefing: { speaker: SPEAKER, body: 'An amino acid has an amine group at one end and a carboxylic acid group at the other. Glycine is the simplest one.' },
+    briefing: { speaker: SPEAKER, body: 'An amino acid has an amine group at one end and a carboxylic acid group at the other. Glycine is the smallest one.' },
     prompt: 'Which electron pair starts the link between two glycine molecules, and where does it go?',
     widget,
     table: thornTable({ pieces: [], fixtures: [V7] }),
@@ -283,6 +285,7 @@ export const STAGES = [
     return {
       id: 's8-cut',
       title: 'Where to Cut',
+      briefing: { speaker: SPEAKER, body: 'This polyester chain links rigid six-carbon ring blocks (C₆H₄) with two-carbon spacers through ester links.' },
       prompt: 'Which bond in this polyester chain does a hydroxide ion break?',
       widget,
       table: thornTable({ pieces: [], fixtures: [V] }),

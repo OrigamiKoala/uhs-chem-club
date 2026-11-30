@@ -10,7 +10,7 @@
  *   0.76 to 1     the +13.8 bar slides along the −30.5 bar and the length left over is measured.
  */
 
-import { settledAt, MODEL_PAN, WARM, columnRead, COUPLE, dGOf } from '../learn/engine/eqdata-free.js';
+import { settledAt, MODEL_PAN, DISSOLVE, pulls, COUPLE, T_BENCH } from '../learn/engine/eqdata-free.js';
 import { fmtNum } from '../learn/engine/eqdata.js';
 import { C, text, ground, win, ease } from './story-kit.js';
 
@@ -69,28 +69,26 @@ function curve(ctx, w, h, p) {
   text(ctx, 'half of it product', x0 + 80, Y(0.5) - 12, { size: fs(h) * 0.85, color: C.dim });
 }
 
-/** Beat three: ΔG° = ΔH° − TΔS° as a line against T; the dot walks from 298 K to 350 K. */
-function warm(ctx, w, h, p) {
-  const r = WARM.n2o4;
-  const x0 = w * 0.12; const x1 = w * 0.88; const y0 = h * 0.18; const y1 = h * 0.7;
-  box(ctx, x0, y0, x1 - x0, y1 - y0);
-  const Tlo = 280; const Thi = 380; const gLo = -10; const gHi = 10;
-  const X = T => x0 + ((T - Tlo) / (Thi - Tlo)) * (x1 - x0);
-  const Y = g => y1 - ((g - gLo) / (gHi - gLo)) * (y1 - y0);
-  ctx.strokeStyle = C.dim; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.moveTo(x0, Y(0)); ctx.lineTo(x1, Y(0)); ctx.stroke(); ctx.setLineDash([]);
-  ctx.strokeStyle = C.green; ctx.lineWidth = 3; ctx.beginPath();
-  ctx.moveTo(X(Tlo), Y(dGOf({ dH: r.dH, dS: r.dS, T: Tlo }))); ctx.lineTo(X(Thi), Y(dGOf({ dH: r.dH, dS: r.dS, T: Thi }))); ctx.stroke(); ctx.lineWidth = 1;
-  const T = r.Ts[0] + ease(p) * (r.Ts[1] - r.Ts[0]);
-  const g = dGOf({ dH: r.dH, dS: r.dS, T });
-  ctx.fillStyle = C.amber; ctx.beginPath(); ctx.arc(X(T), Y(g), 9, 0, Math.PI * 2); ctx.fill();
-  // Read back from the dot's place: its x gives T, its y gives ΔG°, and ΔG° at T gives the product of the pan.
-  const Tread = Tlo + ((X(T) - x0) / (x1 - x0)) * (Thi - Tlo);
-  const gRead = gLo + ((y1 - Y(g)) / (y1 - y0)) * (gHi - gLo);
-  const prod = columnRead(r.sys, { dG: gRead, T: Tread }).amounts.NO2;
-  text(ctx, `${r.eq}`, w * 0.5, h * 0.1, { size: fs(h), color: C.dust });
-  text(ctx, `${Tread.toFixed(0)} K`, w * 0.28, h * 0.8, { size: fs(h) * 1.15, color: C.dust, weight: 700 });
-  text(ctx, `ΔG° ${sgn(gRead)} kJ/mol`, w * 0.5, h * 0.8, { size: fs(h) * 1.15, color: C.amber, weight: 700 });
-  text(ctx, `NO₂ held ${prod.toPrecision(2)} bar`, w * 0.75, h * 0.8, { size: fs(h) * 1.15, color: P_INK, weight: 700 });
+/** Beat three: NH₄Cl dissolving — absorbs heat (ΔH > 0), yet TΔS is larger so ΔG = ΔH − TΔS < 0. */
+function dissolveEntropy(ctx, w, h, p) {
+  const s = pulls({ ...DISSOLVE.nh4cl, T: T_BENCH });
+  const k = ease(p);
+  text(ctx, 'NH₄Cl dissolving at 298 K: ΔG = ΔH − TΔS', w * 0.5, h * 0.1, { size: fs(h), color: C.dust, weight: 700 });
+  const x0 = w * 0.14; const bw = w * 0.72; const y0 = h * 0.2; const bh = h * 0.52;
+  box(ctx, x0, y0, bw, bh);
+  const base = y0 + bh - 34; const full = bh - 70; const maxV = 26;
+  const bars = [
+    { lab: 'ΔH (heat absorbed)', val: s.dH, ink: R_INK, x: x0 + bw * 0.25 },
+    { lab: 'TΔS (entropy)', val: s.TdS, ink: P_INK, x: x0 + bw * 0.55 },
+    { lab: 'ΔG = ΔH − TΔS', val: Math.abs(s.dG), ink: C.green, x: x0 + bw * 0.82, neg: true }
+  ];
+  bars.forEach(b => {
+    const hh = k * (b.val / maxV) * full;
+    ctx.fillStyle = b.ink; ctx.fillRect(b.x - 36, base - hh, 72, Math.max(1, hh));
+    text(ctx, b.lab, b.x, base + 18, { size: fs(h) * 0.85, color: C.dust });
+    if (k > 0.2) text(ctx, `${b.neg ? '−' : '+'}${(b.val * k).toFixed(1)} kJ/mol`, b.x, base - hh - 14, { size: fs(h) * 0.95, color: b.ink, weight: 700 });
+  });
+  text(ctx, `ΔG = ${sgn(s.dG)} kJ/mol (negative — salt dissolves while cooling the water)`, w * 0.5, h * 0.84, { size: fs(h), color: C.amber, weight: 700 });
 }
 
 /** Beat four: the +13.8 bar slides along the −30.5 bar; the length that is left is measured. */
@@ -120,7 +118,7 @@ function freeK(ctx, w, h, t) {
   ground(ctx, w, h);
   if (t <= 0.26) pans(ctx, w, h, ease(win(t, 0, 0.2)));
   else if (t <= 0.52) curve(ctx, w, h, win(t, 0.26, 0.5));
-  else if (t <= 0.76) warm(ctx, w, h, win(t, 0.52, 0.74));
+  else if (t <= 0.76) dissolveEntropy(ctx, w, h, win(t, 0.52, 0.74));
   else couple(ctx, w, h, win(t, 0.76, 0.96));
 }
 
