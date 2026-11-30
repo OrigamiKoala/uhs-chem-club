@@ -49,6 +49,29 @@ const dialIdx = (f, name) => (f.dials[name] ? Math.round(f.dials[name].value) - 
 export function flaskRead(state, fid) {
   const f = state.fixtures[fid];
   const p = f.props;
+  if (p.dilute) {
+    const d = p.dilute;
+    const pours = f.dials.pours ? Math.round(f.dials.pours.value) : 0;
+    const addedVol = pours * d.stepVol;
+    const volume = d.startVol + addedVol;
+    const c = dilutedTo(d.startM, d.startVol, volume);
+    return {
+      item: { id: 'dilute_sol', props: { sub: d.sub, made: true } },
+      panItem: null,
+      liquid: 'water',
+      volume,
+      addedVol,
+      pours,
+      maxPours: d.maxPours,
+      stockVol: null,
+      c,
+      units: Math.max(1, Math.round(c * 12)),
+      spreads: true,
+      sub: d.sub,
+      drop: null,
+      grams: null
+    };
+  }
   const item = seatedIn(state, p.slot);
   const panItem = p.pan ? seatedIn(state, p.pan) : null;
   const liquid = p.liquids ? p.liquids[dialIdx(f, 'solvent')] : 'water';
@@ -62,6 +85,15 @@ export function flaskRead(state, fid) {
   else if (volume && (pr.grams != null || pr.moles != null)) out.c = (pr.moles ?? pr.grams / STUFF[pr.sub].M) / (volume / 1000);
   out.units = pr.units ?? unitsFor(out.c ?? 0);
   return out;
+}
+
+function runFlask(state, fid) {
+  const f = state.fixtures[fid];
+  if (!f?.props?.dilute) return null;
+  const d = f.props.dilute;
+  const pours = Math.round(f.dials.pours.value);
+  if (pours >= d.maxPours) return { noop: 'The flask is full. Press Restart to empty it.' };
+  return { dials: { [fid]: { pours: pours + 1 } } };
 }
 
 const dropCache = new Map();
@@ -101,24 +133,34 @@ const WIN = Object.freeze({ w: 36, h: 26 });
  * Returns the fixture, the mouth slot (and the pan slot) to stand where they say, and the box it fills.
  */
 export function flaskFixture(id, x0, y0, o = {}) {
-  const { pan = false, volume = 250, fills = null, stocks = null, liquids = null, showM = false, count = false, keep = false, fillStart = 1, stockStart = 1, liquidStart = 1, title = 'Flask bench' } = o;
+  const { pan = false, volume = 250, fills = null, stocks = null, liquids = null, dilute = null, showM = false, count = false, keep = false, fillStart = 1, stockStart = 1, liquidStart = 1, title = 'Flask bench' } = o;
   const dials = {};
   if (fills) dials.fill = { min: 1, max: fills.length, step: 1, value: fillStart, label: 'Flask', labels: fills.map(v => `${v} mL`) };
   if (stocks) dials.stock = { min: 1, max: stocks.length, step: 1, value: stockStart, label: 'Stock poured in', labels: stocks.map(v => `${v} mL`) };
   if (liquids) dials.solvent = { min: 1, max: liquids.length, step: 1, value: liquidStart, label: 'Liquid', labels: liquids.map(l => LIQUIDS[l].label) };
-  const top = Object.keys(dials).length ? TOP_DIALS : TOP_BARE;
+  if (dilute) dials.pours = { min: 0, max: dilute.maxPours, step: 1, value: 0, label: 'Water pours' };
+  const visibleDials = Object.keys(dials).filter(k => !(dilute && k === 'pours'));
+  const top = visibleDials.length ? TOP_DIALS : TOP_BARE;
   const fx0 = pan ? 24 : 2;
   const w = fx0 + 22 + WIN.w + 2;
-  const h = Math.round((top + 37.2) * 10) / 10;
+  const h = Math.round((top + (dilute ? 42.5 : 37.2)) * 10) / 10;
   const at = { x: x0 + w / 2, y: y0 + h / 2 };
-  const mouth = { id: `${id}.mouth`, label: ' ', at: { x: x0 + fx0 + 10, y: y0 + top + 12.2 }, size: { w: 18, h: 19 } };
+  const mouth = dilute ? null : { id: `${id}.mouth`, label: ' ', at: { x: x0 + fx0 + 10, y: y0 + top + 12.2 }, size: { w: 18, h: 19 } };
   const panSlot = pan ? { id: `${id}.pan`, label: ' ', at: { x: x0 + 11, y: y0 + top + 12.2 }, size: { w: 18, h: 19 } } : null;
   return {
     fixture: {
-      id, kind: 'flask', label: title, at, size: { w, h }, dials, noRun: true,
-      props: { backdrop: true, slot: mouth.id, ...(pan ? { pan: panSlot.id } : {}), volume, ...(fills ? { fills } : {}), ...(stocks ? { stocks } : {}), ...(liquids ? { liquids } : {}), showM, count, keep, top, fx0, tickLabels: true }
+      id, kind: 'flask', label: title, at, size: { w, h }, dials,
+      ...(dilute ? { runLabel: 'Add Water' } : { noRun: true }),
+      props: {
+        backdrop: true,
+        ...(mouth ? { slot: mouth.id } : {}),
+        ...(pan ? { pan: panSlot.id } : {}),
+        ...(dilute ? { dilute, hidden: ['pours'] } : {}),
+        volume, ...(fills ? { fills } : {}), ...(stocks ? { stocks } : {}), ...(liquids ? { liquids } : {}),
+        showM, count, keep, top, fx0, tickLabels: true
+      }
     },
-    mouth, pan: panSlot, slotId: mouth.id, panId: panSlot?.id ?? null, size: { w, h }
+    mouth, pan: panSlot, slotId: mouth?.id ?? null, panId: panSlot?.id ?? null, size: { w, h }
   };
 }
 
@@ -142,10 +184,6 @@ function paintPart(ctx, part, x, y, rad, hpx) {
     ctx.fillStyle = '#cfc8b8';
     ctx.beginPath(); ctx.arc(x, y, rad, 0, Math.PI * 2); ctx.fill();
     ctx.strokeStyle = STEEL; ctx.stroke();
-    ctx.strokeStyle = '#8c8376';
-    ctx.beginPath(); ctx.arc(x, y, rad * 0.5, 0, Math.PI * 2); ctx.stroke();
-    ctx.fillStyle = '#a0522d';
-    ctx.beginPath(); ctx.arc(x + rad * 0.5, y - rad * 0.2, Math.max(1.4, rad * 0.16), 0, Math.PI * 2); ctx.fill();
   } else if (part.k === 'grain') {
     ctx.fillStyle = '#8a8274';
     ctx.beginPath();
@@ -167,9 +205,9 @@ function paintPart(ctx, part, x, y, rad, hpx) {
     ctx.strokeStyle = DUST; ctx.lineWidth = Math.max(1.2, rad * 0.08);
     ctx.beginPath(); pts.forEach(([px, py], i) => (i ? ctx.lineTo(px, py) : ctx.moveTo(px, py))); ctx.stroke(); ctx.lineWidth = 1;
     ctx.fillStyle = '#6a655b';
-    for (const [px, py] of pts) { ctx.beginPath(); ctx.arc(px, py, Math.max(1.6, rad * 0.1), 0, Math.PI * 2); ctx.fill(); }
+    for (const [px, py] of pts) { ctx.beginPath(); ctx.arc(px, py, Math.max(2.2, rad * 0.14), 0, Math.PI * 2); ctx.fill(); }
   } else if (part.k === 'small') {
-    paintGlyph(ctx, 'acetone', x, y, rad * 0.95);
+    paintGlyph(ctx, 'acetone', x, y, rad * 1.15);
   }
   void hpx;
 }
@@ -188,7 +226,7 @@ function paintWindow(ctx, F, f, R, wx, wy, b = {}) {
   const V = v => oy + v * hpx;
   const drop = dropFor(R);
   const liquid = R.liquid;
-  if (!b.bodies) {
+  {
     ctx.save();
     ctx.beginPath();
     ctx.rect(F.x(wx) + 1, F.y(wy) + 1, F.len(ww) - 2, F.len(wh) - 2);
@@ -216,14 +254,14 @@ function paintWindow(ctx, F, f, R, wx, wy, b = {}) {
       return { ...q, u: hu + dx / F.len(pw) * ASPECT, v: hv + dy / hpx };
     }) : [];
     if (drop) {
-      // A wrapped ion: three waters touching it. (Drawn under the ion itself.)
+      // A wrapped ion: three waters touching it, using the same water glyph size as the solvent so they match cleanly.
       if (drop.shellOn) {
         for (const q of moved) {
           const rad = Math.max(q.rad * hpx, 4.2);
           for (let k = 0; k < 3; k++) {
             const a = (q.a || 0) + (k / 3) * Math.PI * 2;
-            const d = rad * 1.7;
-            waterGlyph(ctx, U(q.u) + Math.cos(a) * d, V(q.v) + Math.sin(a) * d, Math.max(3.6, rad * 0.55), 0.9);
+            const d = rad * 1.65;
+            waterGlyph(ctx, U(q.u) + Math.cos(a) * d, V(q.v) + Math.sin(a) * d, solventUnit, 0.92);
           }
         }
       }
@@ -240,13 +278,92 @@ function paintWindow(ctx, F, f, R, wx, wy, b = {}) {
     const unitInfo = R.item?.props?.units ? ` (${R.item.props.units} UNITS)` : '';
     reads.push(`${countsOf(drop).total} PARTICLES${unitInfo}`);
   }
-  reads.forEach((t, i) => say(ctx, t, F.x(wx + ww), F.y(wy + wh + 7.4 + i * 3), F.size(2.4, 6.2), { color: AMBER, weight: 700, align: 'right', maxW: F.len(ww) }));
+  reads.forEach((t, i) => say(ctx, t, F.x(wx + ww), F.y(wy + wh + (p.dilute ? 4.8 : 7.4) + i * 3), F.size(2.4, 6.2), { color: AMBER, weight: 700, align: 'right', maxW: F.len(ww) }));
 }
 
-function paintFlaskBlock(ctx, F, f, R, fx0, top) {
+function paintFlaskBlock(ctx, F, f, R, fx0, top, b = {}) {
   const p = f.props;
   const cx = fx0 + 10;
   const neckTop = top + 21; const markY = top + 23.2; const baseY = top + 36.2; const halfBot = 6.8; const halfNeck = 1.9;
+  if (p.dilute) {
+    // Dropper above the flask pouring water in when the button is pressed.
+    const d = p.dilute;
+    const maxVol = d.startVol + d.maxPours * d.stepVol;
+    const clock = b.clock || 0;
+    const pourG = R.pours > 0 ? glide(`${b.scope || ''}dilute:${f.id}:${R.pours}`, 1, clock, { dur: 1.25 }) : 1;
+    const pouring = R.pours > 0 && pourG < 1;
+    const squeeze = pouring ? Math.sin(pourG * Math.PI) * 0.55 : 0;
+    const dy0 = top + 1.5;
+    // Rubber bulb at top of dropper
+    ctx.fillStyle = '#4a4640';
+    ctx.strokeStyle = DUST;
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.ellipse(F.x(cx), F.y(dy0 + 2.5), F.len(2.1 - squeeze), F.len(2.7), 0, 0, Math.PI * 2);
+    ctx.fill(); ctx.stroke();
+    // Glass pipette body & tapered tip
+    ctx.fillStyle = 'rgba(111,143,176,0.34)';
+    ctx.beginPath();
+    ctx.moveTo(F.x(cx - 1.2), F.y(dy0 + 5.0));
+    ctx.lineTo(F.x(cx + 1.2), F.y(dy0 + 5.0));
+    ctx.lineTo(F.x(cx + 0.45), F.y(dy0 + 12.2));
+    ctx.lineTo(F.x(cx - 0.45), F.y(dy0 + 12.2));
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = STEEL;
+    ctx.stroke();
+    // Animated water stream / drops falling from dropper tip into flask neck during a pour
+    const fillFrac = Math.min(1, Math.max(0.18, R.volume / maxVol));
+    const liqY = baseY - 0.5 - fillFrac * (baseY - markY - 1.6);
+    if (pouring) {
+      for (let i = 0; i < 4; i++) {
+        const k = (pourG * 3.2 + i * 0.25) % 1;
+        const dropY = dy0 + 12.6 + k * (liqY - (dy0 + 12.6));
+        ctx.fillStyle = '#7fb2d9';
+        ctx.beginPath();
+        ctx.moveTo(F.x(cx), F.y(dropY - 0.9));
+        ctx.lineTo(F.x(cx + 0.55), F.y(dropY + 0.5));
+        ctx.lineTo(F.x(cx - 0.55), F.y(dropY + 0.5));
+        ctx.closePath();
+        ctx.fill();
+      }
+      // Subtle surface ripple
+      ctx.strokeStyle = '#9cc7e8';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(F.x(cx - 2.6 * Math.sin(pourG * Math.PI)), F.y(liqY));
+      ctx.lineTo(F.x(cx + 2.6 * Math.sin(pourG * Math.PI)), F.y(liqY));
+      ctx.stroke();
+    }
+    // Conical flask liquid rising with volume
+    const tSlope = Math.max(0, Math.min(1, (liqY - (markY + 1.4)) / (baseY - (markY + 1.4))));
+    const halfLiq = halfNeck + tSlope * (halfBot - halfNeck) - 0.35;
+    ctx.fillStyle = 'rgba(111,143,176,0.38)';
+    ctx.beginPath();
+    ctx.moveTo(F.x(cx - halfLiq), F.y(liqY));
+    ctx.lineTo(F.x(cx + halfLiq), F.y(liqY));
+    ctx.lineTo(F.x(cx + halfBot - 0.5), F.y(baseY - 0.5));
+    ctx.lineTo(F.x(cx - halfBot + 0.5), F.y(baseY - 0.5));
+    ctx.closePath();
+    ctx.fill();
+    // Flask outline
+    ctx.strokeStyle = STEEL; ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(F.x(cx - halfNeck), F.y(neckTop));
+    ctx.lineTo(F.x(cx - halfNeck), F.y(markY + 1.4));
+    ctx.lineTo(F.x(cx - halfBot), F.y(baseY));
+    ctx.lineTo(F.x(cx + halfBot), F.y(baseY));
+    ctx.lineTo(F.x(cx + halfNeck), F.y(markY + 1.4));
+    ctx.lineTo(F.x(cx + halfNeck), F.y(neckTop));
+    ctx.stroke();
+    ctx.lineWidth = 1;
+    // Current liquid-level mark and volume readout
+    ctx.strokeStyle = AMBER; ctx.lineWidth = 1.3;
+    ctx.beginPath(); ctx.moveTo(F.x(cx - halfLiq - 0.4), F.y(liqY)); ctx.lineTo(F.x(cx + halfLiq + 0.4), F.y(liqY)); ctx.stroke(); ctx.lineWidth = 1;
+    say(ctx, `${R.volume} mL`, F.x(cx + 3.4), F.y(markY), F.size(2.0, 6), { color: DUST, weight: 700, maxW: F.len(8.5) });
+    say(ctx, `WATER ADDED: ${R.addedVol} mL`, F.x(fx0), F.y(top + 39.2), F.size(2.1, 6.2), { color: AMBER, weight: 700, maxW: F.len(26) });
+    return;
+  }
   // Conical Erlenmeyer flask silhouette with flat base, sloped glass walls, and liquid fill to the mark.
   ctx.fillStyle = R.liquid === 'hexane' ? 'rgba(196,174,116,0.28)' : 'rgba(111,143,176,0.34)';
   ctx.beginPath();
@@ -287,7 +404,7 @@ function paintFlaskFixture(ctx, f, state, b) {
   const R = flaskRead(state, f.id);
   const top = p.top;
   if (p.pan) paintBalance(ctx, F, f, R, top);
-  paintFlaskBlock(ctx, F, f, R, p.fx0, top);
+  paintFlaskBlock(ctx, F, f, R, p.fx0, top, b);
   paintWindow(ctx, F, f, R, p.fx0 + 22, top + 1, b);
 }
 
@@ -315,26 +432,30 @@ function paintSample(ctx, p, state, o) {
     ctx.fillStyle = 'rgba(111,143,176,0.4)';
     ctx.beginPath(); ctx.moveTo(cx - 2.2 * sc, iy + 0.7 * sc); ctx.lineTo(cx + 2.2 * sc, iy + 0.7 * sc); ctx.lineTo(cx + 3 * sc, iy + 2.6 * sc); ctx.lineTo(cx - 3 * sc, iy + 2.6 * sc); ctx.fill();
   } else if (STUFF[pr.sub]?.dry === 'liquid') {
+    // Small beaker with liquid fill (non-circular so it stays a clean flat icon rather than turning into a giant 3D sphere).
     ctx.fillStyle = 'rgba(184,175,160,0.35)';
-    ctx.beginPath(); ctx.arc(cx, iy + 0.4 * sc, 2.2 * sc, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = DUST; ctx.stroke();
+    ctx.fillRect(cx - 2.3 * sc, iy - 0.1 * sc, 4.6 * sc, 2.5 * sc);
+    ctx.strokeStyle = DUST; ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(cx - 2.5 * sc, iy - 2.2 * sc);
+    ctx.lineTo(cx - 2.5 * sc, iy + 2.5 * sc);
+    ctx.lineTo(cx + 2.5 * sc, iy + 2.5 * sc);
+    ctx.lineTo(cx + 2.5 * sc, iy - 2.2 * sc);
+    ctx.stroke(); ctx.lineWidth = 1;
   } else {
     ctx.fillStyle = '#d8d2c4';
     for (const [dx, dy] of [[-2.4, 2], [-0.8, 2], [0.8, 2], [2.4, 2], [-1.6, 0.6], [0, 0.6], [1.6, 0.6], [-0.8, -0.8], [0.8, -0.8], [0, -2]]) {
       ctx.beginPath(); ctx.arc(cx + dx * sc, iy + dy * sc, Math.max(1.3, 0.55 * sc), 0, Math.PI * 2); ctx.fill();
     }
   }
-  let y = box.y0 + 10.2 * sc;
+  let y = box.y0 + 10.6 * sc;
   say(ctx, p.label, cx, y, Math.max(6.2, 1.95 * sc), { align: 'center', weight: 700, maxW: box.w - 1.4 * sc });
-  y += 2.5 * sc;
+  y += 2.6 * sc;
   const second = pr.weighed != null ? `${pr.weighed < 10 ? pr.weighed.toFixed(2) : pr.weighed.toFixed(1)} g` : pr.shown;
-  if (second) { say(ctx, second, cx, y, Math.max(6, 1.7 * sc), { align: 'center', color: pr.weighed != null ? AMBER : DUST, weight: pr.weighed != null ? 700 : 500, maxW: box.w - 1.4 * sc }); y += 2.3 * sc; }
-  for (const [key, name] of [['saw_water', 'water'], ['saw_hexane', 'oil']]) {
-    if (pr[key]) { say(ctx, `${name}: ${pr[key]}`, cx, y, Math.max(6, 1.55 * sc), { align: 'center', color: AMBER, maxW: box.w - 1.2 * sc }); y += 2.1 * sc; }
-  }
+  if (second) { say(ctx, second, cx, y, Math.max(6, 1.7 * sc), { align: 'center', color: pr.weighed != null ? AMBER : DUST, weight: pr.weighed != null ? 700 : 500, maxW: box.w - 1.4 * sc }); }
 }
 
-const sampleFaceKey = p => `sample|${p.label}|${p.props.sub}|${p.props.shown ?? ''}|${p.props.weighed ?? ''}|${p.props.saw_water ?? ''}|${p.props.saw_hexane ?? ''}|${p.props.made ? 1 : 0}`;
+const sampleFaceKey = p => `sample|${p.label}|${p.props.sub}|${p.props.shown ?? ''}|${p.props.weighed ?? ''}|${p.props.made ? 1 : 0}`;
 
 /* ------------------------------------------------------------------
    WHAT A CARD KEEPS (after every action)
@@ -350,7 +471,7 @@ function settle(state) {
   }
 }
 
-registerFixture('flask', { paint: paintFlaskFixture, settle });
+registerFixture('flask', { paint: paintFlaskFixture, settle, run: runFlask });
 registerPiece('sample', { kind: { r: 7.5, rect: RECT, nojoin: true }, paint: paintSample, faceKey: sampleFaceKey, printed: p => String(p.label) });
 
 /* ------------------------------------------------------------------

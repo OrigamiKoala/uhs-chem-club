@@ -151,9 +151,9 @@ export function heatCurveFixture(id, at, o = {}) {
   };
 }
 
-/** The cooler: a slot for one sample card, and the plot of its way down to body temperature. Returns the fixture and the slot. */
+/** The cooler: a slot for one sample card, a molecule window, and the plot of heat released (positive kJ) as it cools to 37 °C. */
 export function coolerFixture(id, at, o = {}) {
-  const { title = 'Cooler: to 37 °C', plot = { xMin: -3, xMax: 0, yMin: 30, yMax: 130, xStep: 1, yStep: 20 }, runLabel = 'Cool' } = o;
+  const { title = 'Cooler: to 37 °C', plot = { xMin: 0, xMax: 3, yMin: 30, yMax: 130, xStep: 1, yStep: 20 }, runLabel = 'Cool' } = o;
   const slotId = `${id}.slot`;
   const x0 = at.x - CURVE_BOX.w / 2; const y0 = at.y - CURVE_BOX.h / 2;
   return {
@@ -168,9 +168,9 @@ export function coolerFixture(id, at, o = {}) {
 export function phaseMapFixture(id, at, o = {}) {
   const { pressures = [0.1, 0.3, 1, 101.325, 30000, 100000], start = 4, title = 'Ice warmed at one pressure', runLabel = 'Heat' } = o;
   return {
-    id, kind: 'phasemap', label: title, at: { ...at }, size: { w: CURVE_BOX.w, h: CURVE_BOX.h },
+    id, kind: 'phasemap', label: title, at: { ...at }, size: { w: CURVE_BOX.w, h: 54 },
     dials: { pressure: { min: 1, max: pressures.length, step: 1, value: start, label: 'Pressure', labels: pressures.map(pressureText) } }, runLabel,
-    props: { backdrop: true, pressures: pressures.slice() }
+    props: { backdrop: true, pressures: pressures.slice(), tickLabels: true }
   };
 }
 
@@ -191,8 +191,8 @@ function tickList(lo, hi, step) {
 }
 
 /** The axes: a dark well, faint grid, tick words and the two axis names. Returns the maps from data to pixels. */
-function axes(ctx, F, a) {
-  const { px, py, pw, ph } = PLOT;
+function axes(ctx, F, a, box = PLOT) {
+  const { px, py, pw, ph } = box;
   const X = v => F.x(px + a.mx(v) * pw);
   const Y = v => F.y(py + ph - a.my(v) * ph);
   ctx.fillStyle = '#100f0c';
@@ -344,7 +344,7 @@ function paintHeatCurve(ctx, f, state, b) {
   const clock = b.clock || 0;
   const qShown = Math.round(glide(`${b.scope || ''}hc:${f.id}`, r.q, clock, { dur: 1.9 }));
   const planShown = planThermal(p.grams, r.start, qShown);
-  samplePanel(ctx, F, top, planShown.T, a, { crowd: !b.bodies && p.window ? crowdOfTwelve(planShown) : null, cup: p.window ? null : `${fixed(p.grams, 1)} g`, clock });
+  samplePanel(ctx, F, top, planShown.T, a, { crowd: p.window ? crowdOfTwelve(planShown) : null, cup: p.window ? null : `${fixed(p.grams, 1)} g`, clock });
   const rowsOut = [['TEMPERATURE', `${minus(fixed(r.plan.T, 1))} °C`, inkOf(r.plan.T)]];
   if (p.showHeat) rowsOut.push(['HEAT ADDED', `${minus(fixed(r.q / 1000, 2, true))} kJ`, AMBER]);
   readouts(ctx, F, top + 24.2, rowsOut);
@@ -367,33 +367,51 @@ function paintHeatCurve(ctx, f, state, b) {
 function paintCooler(ctx, f, state, b) {
   const F = frameOf(b);
   const r = coolRead(state, f.id);
-  const a = heatAxes(f.props.plot);
+  const a = { ...heatAxes(f.props.plot), xName: 'HEAT RELEASED (kJ)' };
   const m = axes(ctx, F, a);
-  say(ctx, 'HEAT GIVEN TO A HAND', F.x(3), F.y(27.4), F.size(1.9, 6), { color: DIM, maxW: F.len(36) });
-  say(ctx, r.cooled ? `${round(r.gave, 2).toFixed(2)} kJ` : r.item ? '—' : '', F.x(3), F.y(31.6), F.size(3.4, 8), { color: r.cooled ? AMBER : DUST, weight: 700 });
-  say(ctx, 'COOLED TO', F.x(3), F.y(37.2), F.size(1.9, 6), { color: DIM });
-  say(ctx, `${BODY_T} °C`, F.x(3), F.y(40.6), F.size(2.8, 6.5), { color: COLD, weight: 700 });
-  pen(ctx, F, tracePoints(r.trace, a, m), PHOS, true, glide(`${b.scope || ''}cool:${f.id}:${r.item?.id}:${r.cooled ? 1 : 0}`, 1, b.clock || 0, { dur: 2.2 }));
+  const prog = r.cooled ? glide(`${b.scope || ''}cool:${f.id}:${r.item?.id}:1`, 1, b.clock || 0, { dur: 2.4 }) : 0;
+  // Positive heat released (kJ): negate trace q so cooling reads cleanly left-to-right from 0 kJ upward.
+  const posTrace = r.trace.map(pt => ({ ...pt, q: -pt.q }));
+  say(ctx, 'HEAT RELEASED', F.x(3), F.y(27.2), F.size(1.9, 6), { color: DIM, maxW: F.len(36) });
+  say(ctx, r.cooled ? `${round(r.gave, 2).toFixed(2)} kJ` : r.item ? '—' : '', F.x(3), F.y(31.2), F.size(3.2, 8), { color: r.cooled ? AMBER : DUST, weight: 700 });
+  // Small 3D molecule window showing steam condensing into liquid water (or liquid water slowing down as it cools).
+  const wx = 3; const wy = 34.8; const ww = 31; const wh = 11.4;
+  ctx.fillStyle = '#100f0c'; ctx.fillRect(F.x(wx), F.y(wy), F.len(ww), F.len(wh));
+  ctx.strokeStyle = STEEL; ctx.strokeRect(Math.round(F.x(wx)) + 0.5, Math.round(F.y(wy)) + 0.5, Math.round(F.len(ww)), Math.round(F.len(wh)));
+  if (r.item) {
+    const t = b.clock || 0;
+    const isGas = r.item.props.phase === 'gas';
+    const curState = isGas && (!r.cooled || prog < 0.72) ? 'gas' : 'liquid';
+    const curT = r.cooled ? 100 - Math.max(0, (prog - (isGas ? 0.7 : 0)) / (isGas ? 0.3 : 1)) * 63 : 100;
+    const mbox = { x0: wx + 2.2, y0: wy + 2.0, w: ww - 4.4, h: wh - 4.0 };
+    for (let i = 0; i < 6; i++) {
+      const home = [wx + 5 + (i % 3) * 10, wy + 3.5 + Math.floor(i / 3) * 4.4];
+      const [mx, my] = placeIn(curState, i, t, curT, home, mbox, 1.4);
+      paintGlyph(ctx, 'H2O', F.x(mx), F.y(my), F.len(1.4));
+    }
+  }
+  pen(ctx, F, tracePoints(posTrace, a, m), PHOS, true, prog);
 }
 
 /* ---- the phase map ---- */
 
 const PHASE_INK = { solid: COLD, liquid: PHOS, gas: AMBER, fluid: DUST };
 const LOGP = { lo: -1, hi: 5 }; // 0.1 kPa to 100 000 kPa
+const MAP_PLOT = Object.freeze({ px: 41, pw: 54, py: 20.5, ph: 21.5 });
 
 function paintPhaseMap(ctx, f, state, b) {
   const F = frameOf(b);
   const r = mapRead(state, f.id);
-  const top = topOf(f, b.lay);
+  const top = 16.8;
   const a = {
     mx: v => (v - SWEEP.lo) / (SWEEP.hi - SWEEP.lo),
     my: P => (Math.log10(P) - LOGP.lo) / (LOGP.hi - LOGP.lo),
     xTicks: linTicks(0, SWEEP.hi, 100),
     yTicks: [0.1, 1, 10, 100, 1000, 10000, 100000].map(v => ({ v, s: v >= 1000 ? `${v / 1000}k` : String(v) })),
-    yName: 'PRESSURE (kPa, TEN TIMES PER STEP)',
+    yName: 'PRESSURE (kPa, ×10 PER STEP)',
     xName: 'TEMPERATURE (°C)'
   };
-  const m = axes(ctx, F, a);
+  const m = axes(ctx, F, a, MAP_PLOT);
   // Every sweep so far: the line at its pressure, coloured by the state, then the places the state changed.
   // The newest sweep is drawn from cold to hot over a couple of seconds, the sample changing state as the pen passes each temperature.
   const lastP = r.swept[r.swept.length - 1];
@@ -417,14 +435,14 @@ function paintPhaseMap(ctx, f, state, b) {
     ctx.beginPath(); ctx.arc(m.X(c.T), m.Y(c.P), Math.max(2, F.len(0.5)), 0, Math.PI * 2); ctx.fill();
   }
   // The list at the left: the states the last sweep went through, and between which temperatures.
-  say(ctx, 'LAST SWEEP', F.x(3), F.y(top + 1.6), F.size(1.9, 6), { color: DIM });
+  say(ctx, 'LAST SWEEP', F.x(3), F.y(top + 2.2), F.size(1.9, 6), { color: DIM });
   if (!r.last) {
-    say(ctx, 'none yet', F.x(3), F.y(top + 6.2), F.size(2.2, 6.2), { color: DUST });
+    say(ctx, 'none yet', F.x(3), F.y(top + 6.8), F.size(2.2, 6.2), { color: DUST });
   } else {
     r.last.stages.forEach((st, i) => {
-      const y = top + 6.2 + i * 6.6;
+      const y = top + 6.8 + i * 6.4;
       say(ctx, st.phase, F.x(3), F.y(y), F.size(2.4, 6.2), { color: PHASE_INK[st.phase], weight: 700 });
-      say(ctx, `${minus(Math.round(st.from))} to ${minus(Math.round(st.to))} °C`, F.x(3), F.y(y + 3), F.size(1.9, 6), { color: DUST, maxW: F.len(36) });
+      say(ctx, `${minus(Math.round(st.from))} to ${minus(Math.round(st.to))} °C`, F.x(3), F.y(y + 2.8), F.size(1.9, 6), { color: DUST, maxW: F.len(36) });
     });
   }
   say(ctx, `${pressureText(r.pressure)} SET`, F.x(3), F.y(f.size.h - 3.4), F.size(2.2, 6.2), { color: DUST, weight: 700 });

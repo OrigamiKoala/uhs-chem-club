@@ -130,15 +130,14 @@ function histogram(ctx, arr, x0, y0, w, h, label) {
 
 function whyDifferent(ctx, t, clock, a) {
   ctx.globalAlpha = a;
-  const k = 8;
-  [['quartz', 70], ['silica', 520]].forEach(([id, ox]) => {
+  const k = 12;
+  [['quartz', 60], ['silica', 510]].forEach(([id, ox]) => {
     const s = SOLIDS[id];
-    net(ctx, arrangementOf(s.picture), ox, 54, k, { jit: 0.03, clock });
-    text(ctx, s.name, ox, 38, { size: 22, color: C.text, weight: 700, align: 'left' });
-    histogram(ctx, arrangementOf(s.picture), ox, 340, 32 * k, 130, s.crystalline ? 'every silicon alike' : 'silicons differ');
+    net(ctx, arrangementOf(s.picture), ox, 130, k, { jit: 0.04, clock });
+    text(ctx, s.name, ox, 92, { size: 26, color: C.text, weight: 700, align: 'left' });
   });
   ctx.globalAlpha = 1;
-  void t;
+  void t; void histogram;
 }
 
 function solidOrder(ctx, w, h, t, clock = 0) {

@@ -131,17 +131,33 @@ export function dropOf({ sub, solvent = 'water', units, spreads }) {
       placed.push({ ...p, ...spot, a: r() * Math.PI * 2 });
     }
   } else {
-    // Packed in rows from a corner: the floor for a solid heavier than the liquid, the top for wax floating on water.
+    // Organic clustered lump: resting on the floor for a solid heavier than the liquid, or floating at the top for wax in water.
     const top = sub === 'wax' && solvent === 'water';
     const rad = all.length ? Math.max(...all.map(p => p.rad)) : 0.05;
-    const step = rad * 2.05;
-    const perRow = Math.max(1, Math.floor((ASPECT * 0.5) / step));
-    all.forEach((p, i) => {
-      const col = i % perRow;
-      const row = Math.floor(i / perRow);
-      const u = 0.07 + rad + col * step + (row % 2 ? step * 0.5 : 0);
-      const v = top ? 0.07 + rad + row * step * 0.9 : 0.93 - rad - row * step * 0.9;
-      placed.push({ ...p, u, v, a: (i * 1.7) % 6.28 });
+    const step = rad * 1.85;
+    // Build triangular mound rows (e.g. for 6 items: 3 on bottom, 2 in middle, 1 on top) with slight organic jitter.
+    const rows = [];
+    let rem = all.length;
+    let rowW = Math.max(2, Math.ceil((Math.sqrt(1 + 8 * rem) - 1) / 2));
+    while (rem > 0) {
+      const take = Math.min(rem, rowW);
+      rows.push(take);
+      rem -= take;
+      rowW = Math.max(1, rowW - 1);
+    }
+    const cx = ASPECT * 0.42;
+    let idx = 0;
+    rows.forEach((count, row) => {
+      for (let col = 0; col < count; col++) {
+        const p = all[idx++];
+        const jx = (r() - 0.5) * rad * 0.35;
+        const jy = (r() - 0.5) * rad * 0.25;
+        const u = Math.max(rad + 0.04, Math.min(ASPECT - rad - 0.04, cx + (col - (count - 1) / 2) * step + jx));
+        const v = top
+          ? 0.07 + rad + row * step * 0.78 + Math.abs(jy)
+          : 0.93 - rad - row * step * 0.78 - Math.abs(jy);
+        placed.push({ ...p, u, v, a: r() * Math.PI * 2 });
+      }
     });
   }
   out.parts = placed.map(p => ({ k: p.k, sym: p.sym, sign: p.sign, rad: p.rad, u: p.u, v: p.v, a: p.a, unit: p.unit }));

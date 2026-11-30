@@ -8,9 +8,8 @@ export const LEAKS = {
   2: [/\bweaker\b/i, /\bstronger\b/i, /\bgrip\b/i],
   3: [/\bhotter\b/i, /\bwarmer\b/i, /\bcolder\b/i, /\btemperature\b/i, /\bheat\b/i],
   5: [/\bequal/i, /\breach/i, /\bboils at\b/i],
-  6: [/\bhydrogen bond/i, /\bheavier\b/i, /\blighter\b/i, /\bstronger\b/i, /\bweaker\b/i],
-  7: [/\bmost strongly\b/i, /\bhighest surface\b/i, /\bstrongest attraction\b/i],
-  8: [/\bfewer\b/i, /\bless dense\b/i, /\blighter\b/i, /\bopen\b/i, /\blattice\b/i]
+  7: [/\bhydrogen bond/i, /\bheavier\b/i, /\blighter\b/i, /\bstronger\b/i, /\bweaker\b/i],
+  8: [/\bmost strongly\b/i, /\bhighest surface\b/i, /\bstrongest attraction\b/i]
 };
 
 export async function check({ q, mod, MD, near, same, holds, start, done }) {
@@ -31,12 +30,10 @@ export async function check({ q, mod, MD, near, same, holds, start, done }) {
   const SUB = MD.SUBSTANCES;
   holds(SUB.ether.grip < SUB.ethanol.grip && SUB.ethanol.grip < SUB.H2O.grip, `${q} stage 2: the attractions run ether < ethanol < water`);
 
-  // Stage 3: ethanol at 40 °C 17.9 kPa (CRC 17.9), ether at 0 °C 24.7, acetone at 25 °C 30.8, water at 80 °C 47.4.
-  const CRC3 = { ethanol: 17.9, ether: 24.7, acetone: 30.8, h2o: 47.4 };
-  same(C.WARM_ORDER.join(), Object.keys(CRC3).sort((a, b) => CRC3[a] - CRC3[b]).join(), `${q} stage 3 (the rank)`);
-  same(C.S3.map(s => `${s.id}@${s.T}`).join(), 'h2o@80,ether@0,ethanol@40,acetone@25', `${q} stage 3 (the samples)`);
+  // Stage 3: same molecule (water) at 20, 40, 60, 80 °C.
+  same(C.WARM_ORDER.join(), 'w20,w40,w60,w80', `${q} stage 3 (the rank)`);
+  same(C.S3.map(s => `${s.id}@${s.T}`).join(), 'w80@80,w20@20,w60@60,w40@40', `${q} stage 3 (the samples)`);
   holds(C.WARM_ORDER.join() !== C.WARM_SLIP.join(), `${q} stage 3: the slip order equals the answer`);
-  holds(C.WARM_ORDER[C.WARM_ORDER.length - 1] === 'h2o', `${q} stage 3: the strongest attraction must settle highest when hot`);
 
   // Stage 5: steam table, water at 65 kPa boils at 88.0 °C (60 kPa 85.95, 70 kPa 89.96). Typed within 3 °C; 100 °C is refused.
   near(C.BP_MOUNTAIN, 88.0, 0.3, `${q} stage 5 (boiling point at 65 kPa)`);
@@ -58,25 +55,17 @@ export async function check({ q, mod, MD, near, same, holds, start, done }) {
   holds(SUB.H2O.M < SUB.C4H10.M && SUB.H2O.bp > SUB.C4H10.bp, `${q} stage 6: water is lighter than butane yet boils higher`);
   same(C.BP_ORDER.slice().sort((x, y) => SUB[x].grip - SUB[y].grip).join(), C.BP_ORDER.join(), `${q} stage 6: attraction order equals boiling order`);
 
-  // Stage 7: CRC surface tension at 20 °C (mN/m): water 72.8, ethanol 22.3, hexane 18.4.
+  // Stage 8: CRC surface tension at 20 °C (mN/m): water 72.8, ethanol 22.3, hexane 18.4.
   const CRC_ST = { H2O: 72.8, ethanol: 22.3, hexane: 18.4 };
-  same(C.PULL_ORDER.join(), Object.keys(CRC_ST).sort((x, y) => CRC_ST[x] - CRC_ST[y]).join(), `${q} stage 7 (surface order)`);
-  same(C.GRIP_ORDER.join(), 'hexane,ethanol,H2O', `${q} stage 7 (attraction order)`);
-  same(C.FOLLOWS, 1, `${q} stage 7 (water has highest surface tension)`);
-  same(C.S7_OPTIONS[C.FOLLOWS - 1], 'Water', `${q} stage 7 (the dial's answer)`);
-  const solved7 = mod.STAGES[6].check(mod.stateFor(6, mod.SOLUTIONS[6]));
-  same(solved7.ok, true, `${q} stage 7 (solution passes)`);
+  same(C.PULL_ORDER.join(), Object.keys(CRC_ST).sort((x, y) => CRC_ST[x] - CRC_ST[y]).join(), `${q} stage 8 (surface order)`);
+  same(C.GRIP_ORDER.join(), 'hexane,ethanol,H2O', `${q} stage 8 (attraction order)`);
+  same(C.FOLLOWS, 1, `${q} stage 8 (water has highest surface tension)`);
+  same(C.S7_OPTIONS[C.FOLLOWS - 1], 'Water', `${q} stage 8 (the dial's answer)`);
+  const solved8 = mod.STAGES[7].check(mod.stateFor(7, mod.SOLUTIONS[7]));
+  same(solved8.ok, true, `${q} stage 8 (solution passes)`);
   // Answering without testing all three liquids is allowed.
-  const early7 = mod.STAGES[6].check(mod.stateFor(6, [{ setDial: { fixture: 'answer', dial: 'value', value: 1 } }]));
-  same(early7.ok, true, `${q} stage 7 (untested right answer passes)`);
-
-  // Stage 8: CRC ice at 0 °C 0.9168, water at 0 °C 0.99984 g/cm³; the picture counts 11 : 12 stand in that ratio within 0.1 %.
-  near(C.BOX_MASS.ice, 0.9168, 1e-9, `${q} stage 8 (ice)`);
-  near(C.BOX_MASS.water, 0.99984, 1e-9, `${q} stage 8 (water)`);
-  near(C.PICTURE_COUNT.ice / C.PICTURE_COUNT.water, 0.9168 / 0.99984, 0.001, `${q} stage 8 (counts against densities)`);
-  const s8 = start(mod, 7);
-  same(s8.pieces.pb.props.n, 11, `${q} stage 8 (picture B)`);
-  same(s8.pieces.pa.props.n, 12, `${q} stage 8 (picture A)`);
+  const early8 = mod.STAGES[7].check(mod.stateFor(7, [{ setDial: { fixture: 'answer', dial: 'value', value: 1 } }]));
+  same(early8.ok, true, `${q} stage 8 (untested right answer passes)`);
 
   // The predict stage shows no instrument; no other stage passes untouched.
   holds(!Object.values(start(mod, 3).fixtures).filter(f => f.kind !== 'lead' && f.kind !== 'mlead').length, `${q} stage 4: the predict stage shows an instrument`);
@@ -85,9 +74,8 @@ export async function check({ q, mod, MD, near, same, holds, start, done }) {
   // Every stage's evidence is on the bench.
   const kinds = i => Object.values(start(mod, i).fixtures).map(f => f.kind);
   for (const i of [0, 1, 2, 4]) holds(kinds(i).includes('vapour'), `${q} stage ${i + 1}: no flask on the bench`);
-  holds(kinds(5).includes('probe'), `${q} stage 6: no probe`);
-  holds(kinds(6).includes('surface') && kinds(6).includes('selector'), `${q} stage 7: no plate or answer dial`);
-  holds(kinds(7).includes('cell'), `${q} stage 8: no equal boxes`);
+  holds(kinds(6).includes('probe'), `${q} stage 7: no probe`);
+  holds(kinds(7).includes('surface') && kinds(7).includes('selector'), `${q} stage 8: no plate or answer dial`);
   // No plate prints the boiling point: the fixtures carry no such prop.
   holds(!JSON.stringify(start(mod, 4).fixtures).includes('88'), `${q} stage 5: a fixture carries the answer`);
   void done;

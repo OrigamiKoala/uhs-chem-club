@@ -35,7 +35,7 @@ export const meta = { stageCount: 8 };
 export const VOCABULARY = [
   { term: /\bvapou?r pressure\b/i, introducedAt: 1 },
   { term: /\bboiling point\b/i, introducedAt: 5 },
-  { term: /\bsurface tension\b/i, introducedAt: 7 }
+  { term: /\bsurface tension\b/i, introducedAt: 8 }
 ];
 
 /** Attractions are q2's; pressure in kPa is Bellows'; the lattice is Ligar's. */
@@ -54,7 +54,10 @@ const PROBE_WELL = 'slot:probe.well';
 const QUEST_KEY = 'unit06/q3-boil';
 const GUESS_LABEL = { always: 'that it still boils at 100 °C', lower: 'below 100 °C', higher: 'above 100 °C' };
 
-const gripText = id => `attraction ${(SUBSTANCES[id].grip + 1e-9).toFixed(1)} kJ`;
+const imfRank = id => {
+  const f = SUBSTANCES[id]?.force;
+  return f === 'hydrogen' ? 'IMF: H-bond (strong)' : f === 'dipole' ? 'IMF: dipole (medium)' : 'IMF: LDF (weak)';
+};
 const mass = id => `${SUBSTANCES[id].M.toFixed(SUBSTANCES[id].M < 100 ? 1 : 0)} g/mol`;
 /** A row of `n` cards along the bottom of the table. */
 const at = (n, y = 54, x0 = 24, pitch = 22) => Array.from({ length: n }, (_, i) => ({ x: x0 + i * pitch, y }));
@@ -72,16 +75,15 @@ const idOf = id => id.toLowerCase();
 const byVp25 = ids => [...ids].sort((a, b) => vaporPressure(a, 25) - vaporPressure(b, 25));
 export const VP25_ORDER = byVp25(S2_LIQ);
 
-/** Stage 3: four samples, each held at its own temperature (the card's). */
+/** Stage 3: four samples of the same molecule (water) at different temperatures. */
 const S3 = [
-  { id: 'h2o', sub: 'H2O', label: 'water', T: 80 },
-  { id: 'ether', sub: 'ether', label: 'ether', T: 0 },
-  { id: 'ethanol', sub: 'ethanol', label: 'ethanol', T: 40 },
-  { id: 'acetone', sub: 'acetone', label: 'acetone', T: 25 }
+  { id: 'w80', sub: 'H2O', label: 'water', T: 80 },
+  { id: 'w20', sub: 'H2O', label: 'water', T: 20 },
+  { id: 'w60', sub: 'H2O', label: 'water', T: 60 },
+  { id: 'w40', sub: 'H2O', label: 'water', T: 40 }
 ];
 export const WARM_ORDER = [...S3].sort((a, b) => vaporPressure(a.sub, a.T) - vaporPressure(b.sub, b.T)).map(s => s.id);
-/** What the order would be if every sample were at 25 °C (the slip). */
-const WARM_SLIP = [...S3].sort((a, b) => vaporPressure(a.sub, 25) - vaporPressure(b.sub, 25)).map(s => s.id);
+const WARM_SLIP = [...S3].sort((a, b) => b.T - a.T).map(s => s.id);
 
 /** Stage 5: water where the outside pressure is 65 kPa. */
 export const BP_MOUNTAIN = boilingPoint('H2O', MOUNTAIN_KPA);
@@ -138,29 +140,29 @@ const kj = v => (v < 1 ? (v + 1e-9).toFixed(2) : (v + 1e-9).toFixed(1));
 export const STAGES = [
   /* ---------------------------------------------------------------- 1 */
   (() => {
-    const flask = flaskFixture('flask', { x: 52, y: 22 }, { rates: true });
-    const ether = liquidCard('ether', 'ether', 'ether', { x: 18, y: 53.5 }, { shown: 'evaporates fast' });
+    const flask = flaskFixture('flask', { x: 46, y: 23 });
+    const ether = liquidCard('ether', 'ether', 'ether', { x: 18, y: 54 }, { shown: imfRank('ether') });
     const choices = [
-      stmt('none', 'None are leaving any more', { x: 126, y: 8 }),
-      stmt('equal', 'As many return as leave', { x: 126, y: 22 }),
-      stmt('more', 'More leave than return', { x: 126, y: 36 })
+      stmt('none', 'Going from liquid to vapor only', { x: 122, y: 8 }),
+      stmt('more', 'Going from vapor to liquid only', { x: 122, y: 22 }),
+      stmt('equal', 'Both at the same rate', { x: 122, y: 36 })
     ];
     return {
       id: 's1-equilibrium',
-      title: 'Leaving and Returning',
-      briefing: { speaker: SPEAKER, body: 'Ether evaporates quickly, showing the same process as canal water in less time. Watch the bars after pressing "Settle".' },
-      prompt: 'When the pressure stops rising, what are the molecules at the surface doing?',
+      title: 'Liquid and Vapor',
+      briefing: { speaker: SPEAKER, body: 'Each liquid card shows its intermolecular force (IMF) strength. Put ether in the flask, press "Settle", and watch the molecules inside.' },
+      prompt: 'When the pressure stops rising, what are the molecules at the liquid surface doing?',
       widget,
       table: matterTable({
         bounds: { w: 150, h: 72 },
         pieces: [ether, ...choices],
         fixtures: [flask.fixture],
-        zones: { slots: [flask.slot, { id: 'answer', label: 'At steady pressure', at: { x: 126, y: 50 }, size: { w: 40, h: 15 } }] }
+        zones: { slots: [flask.slot, { id: 'answer', label: 'At steady pressure', at: { x: 122, y: 52 }, size: { w: 42, h: 15 } }] }
       }),
       hints: [
         'Put ether in the flask and press "Settle", then place one card in the slot.',
-        'Watch how the LEAVING and RETURNING bars change as the pressure levels off.',
-        'Compare the height of the LEAVING and RETURNING bars once the pressure stops climbing.'
+        'Watch the molecules inside the flask once the pressure stops climbing.',
+        'For the pressure to stay steady while molecules keep moving, escaping and returning must balance.'
       ],
       check(state) {
         const t = state.table;
@@ -168,22 +170,22 @@ export const STAGES = [
         if (!card) return { ok: false, notYet: true, msg: 'Place a card in the slot.' };
         if (!flaskRead(t, 'flask').valid) return { ok: false, msg: 'Put ether in the flask and press "Settle" first.' };
         if (card.id === 'equal') return { ok: true };
-        if (card.id === 'none') return { ok: false, msg: 'Look at the LEAVING bar after the flask settles: molecules are still leaving the surface.' };
-        return { ok: false, msg: 'Look at both bars after the flask settles: if more molecules left than returned, the pressure would keep rising.' };
+        if (card.id === 'none') return { ok: false, msg: 'If molecules only went from liquid to vapor, the number of vapor molecules and the pressure would keep climbing forever.' };
+        return { ok: false, msg: 'If molecules only went from vapor to liquid, the vapor would disappear and the pressure would drop to zero.' };
       },
       reward: {
-        log: 'Molecules still leave and return at equal rates.',
+        log: 'Molecules move from liquid to vapor and from vapor to liquid at the same rate.',
         title: 'Vapor Pressure',
-        body: 'Molecules keep leaving and returning at equal rates. That steady pressure of the vapor above the liquid is called its vapor pressure.'
+        body: 'Molecules keep moving from liquid to vapor and from vapor back to liquid at the same rate. So the number of molecules, and thus the pressure, is about constant—that steady pressure is the vapor pressure.'
       }
     };
   })(),
 
   /* ---------------------------------------------------------------- 2 */
   (() => {
-    const flask = flaskFixture('flask', { x: 41, y: 22 });
+    const flask = flaskFixture('flask', { x: 41, y: 23 });
     const pos = shelf(3);
-    const cards = S2_LIQ.map((s, i) => liquidCard(idOf(s), s, SUBSTANCES[s].name.replace('diethyl ', ''), pos[i]));
+    const cards = S2_LIQ.map((s, i) => liquidCard(idOf(s), s, SUBSTANCES[s].name.replace('diethyl ', ''), pos[i], { shown: imfRank(s) }));
     return {
       id: 's2-sealed',
       title: 'Sealed Liquids',
@@ -197,27 +199,27 @@ export const STAGES = [
       }),
       hints: [
         'Test each liquid in the flask with "Settle", then order them on the rail.',
-        'Compare the vapor pressure (kPa) each liquid settled at in the flask.',
-        'Weaker attractions let molecules leave the surface more easily, producing a higher vapor pressure.'
+        'Compare the vapor pressure (kPa) each liquid settled at with the IMF strength printed on its card.',
+        'Weaker intermolecular forces let molecules escape into the vapor more easily, producing a higher vapor pressure.'
       ],
       check: railCheck(VP25_ORDER.map(idOf), vpOf, fmtP, 'kPa', 'flask'),
       reward: {
-        log: 'Weaker attractions gave a higher vapor pressure.',
-        title: 'Attractions Set Vapor Pressure',
-        body: 'Weaker attractions let molecules escape the liquid more easily, producing a higher vapor pressure.'
+        log: 'Weaker intermolecular forces gave a higher vapor pressure.',
+        title: 'IMFs Set Vapor Pressure',
+        body: 'Weaker intermolecular forces let molecules escape the liquid more easily, putting more molecules in the vapor and producing a higher vapor pressure.'
       }
     };
   })(),
 
   /* ---------------------------------------------------------------- 3 */
   (() => {
-    const flask = flaskFixture('flask', { x: 41, y: 22 });
+    const flask = flaskFixture('flask', { x: 41, y: 23 });
     const pos = shelf(4);
     const cards = S3.map((s, i) => liquidCard(s.id, s.sub, s.label, pos[i], { shown: `${s.T} °C`, T: s.T }));
     return {
       id: 's3-warm',
-      title: 'Warm and Cold',
-      prompt: 'At the temperatures shown, order the four samples from lowest vapor pressure to highest.',
+      title: 'Temperature and Vapor Pressure',
+      prompt: 'Order the four water samples from lowest vapor pressure to highest.',
       widget,
       table: matterTable({
         bounds: { w: 150, h: 72 },
@@ -226,15 +228,15 @@ export const STAGES = [
         zones: { slots: [flask.slot], rail: { ...RAIL(4, 'Lowest vapor pressure', 'Highest vapor pressure'), items: cards.map(c => c.id) } }
       }),
       hints: [
-        'Test each sample in the flask with "Settle", then order them on the rail.',
+        'Test each water sample in the flask with "Settle", then order them on the rail.',
         'Compare the vapor pressure each sample reached at the temperature printed on its card.',
         'Order the cards by their measured vapor pressures, from lowest to highest.'
       ],
       check: railCheck(WARM_ORDER, vpOf, fmtP, 'kPa', 'flask'),
       reward: {
-        log: 'Hot water had a higher vapor pressure than cold ether.',
-        title: 'Heat Raises Vapor Pressure',
-        body: 'Warming a liquid sends more molecules into the vapor, so vapor pressure climbs steeply with temperature. Even with stronger attractions, hot water reached a higher vapor pressure than cold ether.'
+        log: 'Warmer water always reached a higher vapor pressure.',
+        title: 'Temperature Raises Vapor Pressure',
+        body: 'At higher temperatures, molecules move faster and more of them have enough energy to escape the liquid, so vapor pressure climbs steeply with temperature.'
       }
     };
   })(),
@@ -249,12 +251,12 @@ export const STAGES = [
     widget,
     table: matterTable({
       pieces: [
-        note('always', 'It still boils at 100 °C', { x: 30, y: 14 }),
-        note('lower', 'It boils below 100 °C', { x: 74, y: 14 }),
-        note('higher', 'It boils above 100 °C', { x: 30, y: 34 })
+        note('always', 'It still boils at 100 °C', { x: 30, y: 16 }),
+        note('lower', 'It boils below 100 °C', { x: 74, y: 16 }),
+        note('higher', 'It boils above 100 °C', { x: 52, y: 36 })
       ],
-      fixtures: [mleadFixture('lead', { x: 117, y: 52 }, { scene: 'sealed', w: 44, h: 24 })],
-      zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 124, y: 24 }, size: { w: 40, h: 15 } }] }
+      fixtures: [],
+      zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 124, y: 26 }, size: { w: 40, h: 15 } }] }
     }),
     hints: [
       'Read the three prediction cards and drag your choice into the slot.',
@@ -273,18 +275,17 @@ export const STAGES = [
     reward: {
       log: 'Prediction locked in.',
       title: 'Now Test It',
-      body: 'Next, use the flask to find where water boils at 65 kPa.'
+      body: 'Next, heat water in the flask at 65 kPa outside pressure and watch when bubbles begin to form.'
     }
   },
 
   /* ---------------------------------------------------------------- 5 */
   (() => {
-    const flask = flaskFixture('flask', { x: 51, y: 27 }, { temps: HEATER_STEPS, outsides: OUTSIDE_STEPS, plot: true, w: 98 });
-    const water = liquidCard('h2o', 'H2O', 'water', { x: 128, y: 24 });
+    const flask = flaskFixture('flask', { x: 52, y: 30 }, { temps: HEATER_STEPS, outsides: OUTSIDE_STEPS, plot: true, w: 98 });
+    const water = liquidCard('h2o', 'H2O', 'water', { x: 128, y: 28 }, { shown: imfRank('H2O') });
     return {
       id: 's5-boil',
       title: 'Where It Boils',
-      briefing: 'Bubbles of vapor can form inside a liquid only when its vapor pressure reaches the outside air pressure. That temperature is its boiling point.',
       get prompt() {
         const guess = recall(QUEST_KEY);
         return guess && GUESS_LABEL[guess]
@@ -296,8 +297,8 @@ export const STAGES = [
       table: matterTable({ pieces: [water], fixtures: [flask.fixture], zones: { slots: [flask.slot] } }),
       hints: [
         'Put water in the flask, set the Outside pressure dial to 65 kPa, step the Heater dial, and press "Settle".',
-        'Compare the plotted vapor pressure curve with the outside pressure line, and watch when bubbles form.',
-        'Find the temperature where the vapor pressure curve reaches the outside pressure line, and enter it below.'
+        'Watch the plotted vapor pressure curve against the 65 kPa outside pressure line, and notice when boiling starts.',
+        'Find the temperature where the vapor pressure curve crosses the 65 kPa line, and enter it below.'
       ],
       check(state) {
         const t = state.table;
@@ -310,9 +311,9 @@ export const STAGES = [
         const guess = recall(QUEST_KEY);
         const verdict = guess === 'lower' ? 'The flask matched your prediction. ' : guess && GUESS_LABEL[guess] ? 'The flask disagreed with your prediction. ' : '';
         return {
-          log: 'Water boiled well below 100 °C at 65 kPa.',
+          log: 'Water boiled at 88 °C when the outside pressure was 65 kPa.',
           title: 'Boiling Point',
-          body: `${verdict}A liquid's boiling point is the temperature where its vapor pressure reaches the outside pressure, which happens below 100 °C on a mountain.`
+          body: `${verdict}Water boiled as soon as its vapor pressure reached the 65 kPa outside air pressure—at 88 °C instead of 100 °C.`
         };
       }
     };
@@ -320,25 +321,65 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 6 */
   (() => {
-    const probe = probeFixture('probe', { x: 34, y: 23 });
-    const pos = at(4);
+    const choices = [
+      note('match', 'Vapor bubbles can form as soon as vapor pressure reaches outside air pressure—a lower target is reached at a lower temperature', { x: 44, y: 16 }, { w: 72 }),
+      note('weaker', 'Water molecules have weaker hydrogen bonds at high altitude', { x: 44, y: 36 }, { w: 72 }),
+      note('hotter', 'Heaters transfer more energy on a mountain than at sea level', { x: 44, y: 56 }, { w: 72 })
+    ];
+    return {
+      id: 's5b-why-boil',
+      title: 'Why Boiling Point Drops',
+      prompt: 'Why did water boil at a lower temperature when the outside air pressure was 65 kPa?',
+      widget,
+      table: matterTable({
+        bounds: { w: 150, h: 72 },
+        pieces: choices,
+        fixtures: [],
+        zones: { slots: [{ id: 'why', label: 'Why it boils lower', at: { x: 118, y: 34 }, size: { w: 48, h: 18 } }] }
+      }),
+      hints: [
+        'Drag the explanation that matches what you saw on the pressure-versus-temperature plot into the slot.',
+        'Look back at what the vapor pressure had to reach before bubbles formed inside the liquid.',
+        'The outside air presses down on the liquid surface; bubbles can only grow once the vapor pressure inside matches it.'
+      ],
+      check(state) {
+        const t = state.table;
+        const card = choices.find(c => t.pieces[c.id].zone === 'slot:why');
+        if (!card) return { ok: false, notYet: true, msg: 'Place an explanation card in the slot.' };
+        if (card.id === 'match') return { ok: true };
+        if (card.id === 'weaker') return { ok: false, msg: 'Water molecules have the exact same hydrogen bonds everywhere; only the outside air pressure changed.' };
+        return { ok: false, msg: 'The temperature was measured directly inside the water—it genuinely boiled at 88 °C, not 100 °C.' };
+      },
+      reward: {
+        log: 'Lower outside pressure means vapor pressure reaches it at a lower temperature.',
+        title: 'Why Boiling Point Depends on Pressure',
+        body: 'A liquid boils when its vapor pressure equals the outside air pressure so bubbles can form inside it. Lower outside pressure requires less vapor pressure, which is reached at a lower temperature.'
+      }
+    };
+  })(),
+
+  /* ---------------------------------------------------------------- 7 */
+  (() => {
+    const probe = probeFixture('probe', { x: 34, y: 22 });
+    const pos = [{ x: 82, y: 12 }, { x: 108, y: 12 }, { x: 82, y: 34 }, { x: 108, y: 34 }];
     const names = { C4H10: 'butane', C5H12: 'n-pentane', acetone: 'acetone', H2O: 'water' };
-    const cards = S6.map((s, i) => molCard(idOf(s), s, names[s], pos[i], { dipoles: SUBSTANCES[s].polar, shown: mass(s) }));
+    const cards = S6.map((s, i) => molCard(idOf(s), s, names[s], pos[i], { dipoles: SUBSTANCES[s].polar, shown: imfRank(s) }));
     return {
       id: 's6-rank',
       title: 'Four Boiling Points',
-      briefing: { speaker: SPEAKER, body: 'Stronger attractions between molecules take more heat to overcome, giving a higher boiling point.' },
+      briefing: { speaker: SPEAKER, body: 'Stronger attractions between molecules take more energy to overcome, giving a higher boiling point.' },
       prompt: 'Order the four liquids from lowest boiling point to highest.',
       widget,
       table: matterTable({
+        bounds: { w: 150, h: 74 },
         pieces: cards,
         fixtures: [probe.fixture],
-        zones: { slots: [probe.slot], rail: { at: { x: 105, y: 34 }, size: { w: 88, h: 16 }, labelLift: 3.2, first: 'Boils lowest', last: 'Boils highest', items: cards.map(c => c.id) } }
+        zones: { slots: [probe.slot], rail: { at: { x: 75, y: 60 }, size: { w: 118, h: 16 }, labelLift: 3.2, first: 'Lowest boiling point', last: 'Highest boiling point', items: cards.map(c => c.id) } }
       }),
       hints: [
         'Separate each liquid in the probe, then order them on the rail.',
-        'Compare the heat each liquid needed in the probe with its molar mass.',
-        'Stronger attractions require more heat to separate and lead to a higher boiling point.'
+        'Compare the energy each liquid needed in the probe with the IMF strength on its card.',
+        'Stronger attractions require more energy to separate and lead to a higher boiling point.'
       ],
       check: state => {
         const t = state.table;
@@ -354,31 +395,31 @@ export const STAGES = [
         return { ok: false, msg: `${a.label} (${kj(gripOf(a))} kJ) is left of ${b.label} (${kj(gripOf(b))} kJ), so their boiling points are out of order.` };
       },
       reward: {
-        log: 'Light water boiled much higher than heavier butane.',
-        title: 'Attractions Set the Boiling Point',
-        body: 'Boiling separates molecules from their neighbors, so stronger attractions require a higher boiling point. Even though water is lighter than butane, its hydrogen bonds make it boil much higher.'
+        log: 'Water boiled at a much higher temperature than heavier butane.',
+        title: 'IMFs Set the Boiling Point',
+        body: 'Boiling separates molecules from their neighbors, so stronger intermolecular forces give a higher boiling point. Even though water is lighter than butane, its hydrogen bonds make it boil at a much higher temperature.'
       }
     };
   })(),
 
-  /* ---------------------------------------------------------------- 7 */
+  /* ---------------------------------------------------------------- 8 */
   (() => {
     const plate = surfaceFixture('plate', { x: 38, y: 23 });
     const answer = selectorFixture('answer', 'Highest surface tension', { x: 118, y: 24 }, { options: S7_OPTIONS, start: S7_OPTIONS.length, w: 46 });
     const pos = at(3);
     const names = { H2O: 'water', ethanol: 'ethanol', hexane: 'hexane' };
-    const cards = S7.map((s, i) => liquidCard(idOf(s), s, names[s], pos[i]));
+    const cards = S7.map((s, i) => liquidCard(idOf(s), s, names[s], pos[i], { shown: imfRank(s) }));
     return {
       id: 's7-surface',
       title: 'Surface Tension',
-      briefing: { speaker: SPEAKER, body: 'Surface tension is how strongly a liquid\'s surface resists being stretched or broken, like a water drop beading up. Higher mN/m means stronger surface tension.' },
+      briefing: { speaker: SPEAKER, body: 'Surface tension measures how much a liquid\'s surface resists being stretched or broken. Higher mN/m means stronger surface tension.' },
       prompt: 'Which of the three liquids has the highest surface tension?',
       widget,
       table: matterTable({ pieces: cards, fixtures: [plate.fixture, answer], zones: { slots: [plate.slot] } }),
       hints: [
         'Test each liquid on the plate with "Test", then set the answer dial.',
         'Compare the surface tension reading (mN/m) for each liquid on the surface plate.',
-        'Stronger attractions between molecules pull the liquid surface inward more tightly.'
+        'Stronger attractions between molecules hold the liquid surface together more tightly.'
       ],
       check(state) {
         const t = state.table;
@@ -393,50 +434,7 @@ export const STAGES = [
       reward: {
         log: 'Water had the highest surface tension.',
         title: 'Surface Tension',
-        body: 'Water has the highest surface tension because its molecules attract each other most strongly, pulling the surface inward.'
-      }
-    };
-  })(),
-
-  /* ---------------------------------------------------------------- 8 */
-  (() => {
-    const cell = cellFixture('cell', { x: 35, y: 23 });
-    const pos = at(2, 54, 14);
-    const samples = [
-      liquidCard('ice', 'H2O', 'ice', pos[0], { shown: '0 °C', phase: 'ice' }),
-      liquidCard('water', 'H2O', 'water', pos[1], { shown: '0 °C', phase: 'water' })
-    ];
-    const pics = [packCard('pa', 'A', { x: 68, y: 54 }, 'packed'), packCard('pb', 'B', { x: 96, y: 54 }, 'open')];
-    const tray = (id, label, x) => ({ id, label, at: { x, y: 26 }, size: { w: 30, h: 36 }, cell: 26, cellH: 21, single: true });
-    return {
-      id: 's8-ice',
-      title: 'Two Pictures',
-      prompt: 'Which molecule picture shows ice, and which shows liquid water at 0 °C?',
-      widget,
-      table: matterTable({
-        pieces: [...samples, ...pics],
-        fixtures: [cell.fixture],
-        zones: { slots: [cell.slot], trays: [tray('ice', 'Ice', 96), tray('water', 'Water at 0 °C', 132)] }
-      }),
-      hints: [
-        'Weigh both equal-volume samples in the box, then drag each molecule picture into its matching tray.',
-        'Compare the masses of the two equal cubes and count how many molecules fit in each picture.',
-        'Fewer molecules in the same volume means less mass per cubic centimeter.'
-      ],
-      check(state) {
-        const t = state.table;
-        const inTray = id => whereIs(t, id);
-        if (!t.zones.trays[inTray('pa')] || !t.zones.trays[inTray('pb')]) return { ok: false, notYet: true, msg: 'Place both molecule pictures in trays.' };
-        if (inTray('pb') === 'ice' && inTray('pa') === 'water') return { ok: true };
-        const bad = inTray('pb') !== 'ice' ? 'pb' : 'pa';
-        const other = bad === 'pb' ? 'pa' : 'pb';
-        const n = id => t.pieces[id].props.n;
-        return { ok: false, msg: `Picture ${t.pieces[bad].label} has ${n(bad)} molecules and Picture ${t.pieces[other].label} has ${n(other)}, so Picture ${t.pieces[bad].label} does not match "${t.zones.trays[inTray(bad)].label}".` };
-      },
-      reward: {
-        log: 'Ice has less mass than liquid water in the same volume.',
-        title: 'Why Ice Floats',
-        body: 'Hydrogen bonds lock ice into an open crystal lattice with more empty space between molecules than liquid water has. Because ice is less dense than liquid water, it floats.'
+        body: 'Water has the highest surface tension because its molecules attract each other most strongly, creating the strongest surface.'
       }
     };
   })()
@@ -475,9 +473,9 @@ export const SOLUTIONS = [
   [...settleAll(S3.map(s => s.id)), ...rail(WARM_ORDER)],
   [put('lower', 'slot:guess')],
   [put('h2o', FLASK_WELL), dial('flask', 'outside', 3), ...heatSteps(HEATER_STEPS, [60, 70, 80, 90, 100]), typed('bp', '88')],
+  [put('match', 'slot:why')],
   [...S6.flatMap(s => [put(idOf(s), PROBE_WELL), { run: 'probe' }]), ...rail(BP_ORDER.map(idOf))],
-  [...S7.flatMap(s => [put(idOf(s), PLATE_WELL), { run: 'plate' }]), dial('answer', 'value', FOLLOWS)],
-  [put('ice', CELL_WELL), { run: 'cell' }, put('water', CELL_WELL), { run: 'cell' }, put(ICE_PICTURE, 'tray:ice'), put('pa', 'tray:water')]
+  [...S7.flatMap(s => [put(idOf(s), PLATE_WELL), { run: 'plate' }]), dial('answer', 'value', FOLLOWS)]
 ];
 
 /** A plausible wrong answer per stage. Each must be refused, and must say why. */
@@ -487,9 +485,9 @@ export const MISSES = [
   [...settleAll(S3.map(s => s.id)), ...rail(WARM_SLIP)],
   [],
   [put('h2o', FLASK_WELL), dial('flask', 'outside', 3), ...heatSteps(HEATER_STEPS, [60, 80, 100]), typed('bp', '100')],
+  [put('weaker', 'slot:why')],
   [...S6.flatMap(s => [put(idOf(s), PROBE_WELL), { run: 'probe' }]), ...rail(MASS_ORDER.map(idOf))],
-  [...S7.flatMap(s => [put(idOf(s), PLATE_WELL), { run: 'plate' }]), dial('answer', 'value', 2)],
-  [put('ice', CELL_WELL), { run: 'cell' }, put('water', CELL_WELL), { run: 'cell' }, put('pa', 'tray:ice'), put(ICE_PICTURE, 'tray:water')]
+  [...S7.flatMap(s => [put(idOf(s), PLATE_WELL), { run: 'plate' }]), dial('answer', 'value', 2)]
 ];
 
 function blankState() { return {}; }

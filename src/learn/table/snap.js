@@ -185,6 +185,20 @@ export function zoneAt(state, p) {
     const r = rectOf(s, SIZES.slot);
     if (p.x >= r.x0 - 4 && p.x <= r.x1 + 4 && p.y >= r.y0 - 4 && p.y <= r.y1 + 4) return { kind: 'slot', id: s.id };
   }
+  // Modest snap margin for padded sorting trays so a tall card dropped overlapping a tray's rim snaps cleanly inside it.
+  let bestTray = null;
+  let bestDist = Infinity;
+  for (const t of Object.values(state.zones.trays)) {
+    if (t.orbit || t.spot || t.nucleus || t.round || !t.padY) continue;
+    const r = rectOf(t, SIZES.tray);
+    if (p.x >= r.x0 - 3.5 && p.x <= r.x1 + 3.5 && p.y >= r.y0 - 3.5 && p.y <= r.y1 + 3.5) {
+      const dx = Math.max(r.x0 - p.x, 0, p.x - r.x1);
+      const dy = Math.max(r.y0 - p.y, 0, p.y - r.y1);
+      const d = Math.hypot(dx, dy);
+      if (d < bestDist) { bestDist = d; bestTray = t.id; }
+    }
+  }
+  if (bestTray) return { kind: 'tray', id: bestTray };
   return null;
 }
 
@@ -237,10 +251,12 @@ export function layoutIn(zone, fallback, n, total = 0) {
   const cols = Math.max(1, Math.floor(r.w / cell));
   const col = n % cols;
   const row = Math.floor(n / cols);
+  const xOff = Math.max(0, (r.w - cols * cell) / 2);
+  const padY = zone.padY || 0;
   // A zone at the near edge of the table (`near.js` sets `growUp`) fills from its bottom row up, so more pieces than it
   // holds spill away from the edge, not off it.
-  if (zone.growUp) return { x: r.x0 + cell / 2 + col * cell, y: r.y1 - cellH / 2 - row * cellH };
-  return { x: r.x0 + cell / 2 + col * cell, y: r.y0 + cellH / 2 + row * cellH };
+  if (zone.growUp) return { x: r.x0 + xOff + cell / 2 + col * cell, y: r.y1 - padY - cellH / 2 - row * cellH };
+  return { x: r.x0 + xOff + cell / 2 + col * cell, y: r.y0 + padY + cellH / 2 + row * cellH };
 }
 
 /**

@@ -32,7 +32,7 @@ const STEEL = PLATE_COLORS.steel;
 const COLD = '#6f8fb0';
 
 /** Where a fixture's own picture starts under its dial rows, in units from its top edge (as `matter-draw.js` `topOf` counts it). */
-export const TOP = nd => (nd ? 13.2 + (nd - 1) * 5 : 10);
+export const TOP = nd => (nd >= 2 ? 23.5 : nd === 1 ? 15.5 : 10);
 const round = (v, d = 2) => Math.round(v * 10 ** d) / 10 ** d;
 /** A pressure as the gauge prints it. */
 export const fmtP = v => (v + 1e-9).toFixed(1);
@@ -84,12 +84,12 @@ function runFlask(state, fid) {
  * liquid is held at the card's own temperature, or at `T0`. `plot` replaces the gauge's trace with the plot of pressure against
  * temperature. Returns the fixture and the slot (stand it where it says).
  */
-export function flaskFixture(id, at, { temps = null, tempStart = 1, outsides = null, outsideStart = 1, T0 = 25, plot = false, rates = false, title = 'Flask', w = plot ? 104 : rates ? 98 : 78 } = {}) {
+export function flaskFixture(id, at, { temps = null, tempStart = 1, outsides = null, outsideStart = 1, T0 = 25, plot = false, rates = false, title = 'Flask', w = plot ? 104 : 82 } = {}) {
   const dials = {};
-  if (temps) dials.heat = { min: 1, max: temps.length, step: 1, value: tempStart, label: 'Heater', labels: temps.map(t => `${t} °C`) };
+  if (temps) dials.heat = { min: 1, max: temps.length, step: 1, value: tempStart, label: 'Heater', labels: temps.map(t => `${t}°`) };
   if (outsides) dials.outside = { min: 1, max: outsides.length, step: 1, value: outsideStart, label: 'Outside pressure', labels: outsides.map(q => (q == null ? 'sealed' : `${Math.round(q)} kPa`)) };
   const top = TOP(Object.keys(dials).length);
-  const h = round(top + 31.5, 1);
+  const h = round(top + 32.5, 1);
   const slotId = `${id}.well`;
   const x0 = at.x - w / 2; const y0 = at.y - h / 2;
   return {
@@ -108,63 +108,67 @@ function paintFlask(ctx, f, state, b) {
   const r = flaskRead(state, f.id);
   const top = TOP(Object.keys(f.dials).length);
   const w = f.size.w; const h = f.size.h;
-  const px = f.props.plot ? 58 : 53; const pw = f.props.rates ? 21 : w - 4 - px;
-  const py = top + 2; const ph = 19;
+  const px = f.props.plot ? 58 : 55; const pw = w - 4 - px;
+  const py = top + 3.2; const ph = 19;
 
-  /* ---- the flask: a round body and a neck, the liquid in its lower part, the vapor above it ---- */
-  const cx = 40; const cy = top + 19; const R = 9.5;
+  /* ---- the flask: round body and neck; in 3D On, dress3d provides a transparent glass sphere over the 3D molecules ---- */
+  const cx = 40; const cy = top + 19.5; const R = 9.2;
   const levelY = cy + 1.2;
-  ctx.fillStyle = '#100f0c';
-  ctx.beginPath(); ctx.arc(F.x(cx), F.y(cy), F.len(R), 0, Math.PI * 2); ctx.fill();
-  ctx.fillRect(F.x(cx - 2.6), F.y(top + 1.4), F.len(5.2), F.len(cy - R - top));
+  if (!b.bodies) {
+    ctx.fillStyle = '#100f0c';
+    ctx.beginPath(); ctx.arc(F.x(cx), F.y(cy), F.len(R), 0, Math.PI * 2); ctx.fill();
+    ctx.fillRect(F.x(cx - 2.6), F.y(top + 2.4), F.len(5.2), F.len(cy - R - top - 1));
+  }
   if (r.item) {
-    ctx.save();
-    ctx.beginPath(); ctx.arc(F.x(cx), F.y(cy), F.len(R - 0.4), 0, Math.PI * 2); ctx.clip();
-    ctx.fillStyle = r.boiling ? 'rgba(192,101,43,0.30)' : 'rgba(111,143,176,0.32)';
-    ctx.fillRect(F.x(cx - R), F.y(levelY), F.len(R * 2), F.len(cy + R - levelY));
-    ctx.restore();
+    if (!b.bodies) {
+      ctx.save();
+      ctx.beginPath(); ctx.arc(F.x(cx), F.y(cy), F.len(R - 0.4), 0, Math.PI * 2); ctx.clip();
+      ctx.fillStyle = r.boiling ? 'rgba(192,101,43,0.30)' : 'rgba(111,143,176,0.32)';
+      ctx.fillRect(F.x(cx - R), F.y(levelY), F.len(R * 2), F.len(cy + R - levelY));
+      ctx.restore();
+    }
     const t = b.clock || 0;
     const sp = speedAt(r.T);
-    if (!b.bodies) {
-      // The liquid: its molecules slide past one another, faster when warm.
-      ctx.fillStyle = '#cfe2f1';
-      for (let i = 0; i < 16; i++) {
-        const hx = cx - 6.6 + (i % 4) * 4.4 + (Math.floor(i / 4) % 2) * 1.6; const hy = levelY + 2 + Math.floor(i / 4) * 1.9;
-        const [dx, dy] = slideAt(i, t, 0.55 * sp, sp);
-        ctx.beginPath(); ctx.arc(F.x(hx + dx), F.y(hy + dy), Math.max(1.2, F.len(0.5)), 0, Math.PI * 2); ctx.fill();
+    // The liquid: its molecules slide past one another, faster when warm.
+    ctx.fillStyle = '#cfe2f1';
+    for (let i = 0; i < 16; i++) {
+      const hx = cx - 6.2 + (i % 4) * 4.1 + (Math.floor(i / 4) % 2) * 1.4; const hy = levelY + 1.8 + Math.floor(i / 4) * 1.8;
+      const [dx, dy] = slideAt(i, t, 0.55 * sp, sp);
+      ctx.beginPath(); ctx.arc(F.x(hx + dx), F.y(hy + dy), Math.max(1.2, F.len(0.55)), 0, Math.PI * 2); ctx.fill();
+    }
+    if (r.boiling) {
+      // Boiling: bubbles of vapor form in the liquid and rise to the surface.
+      ctx.strokeStyle = DUST;
+      for (let i = 0; i < 7; i++) {
+        const rise = (t * (0.5 + 0.4 * h01(i, 4)) + h01(i, 5)) % 1;
+        const bx = cx - 5.5 + h01(i, 1) * 11; const by = levelY + 6.8 - rise * 6.0;
+        ctx.beginPath(); ctx.arc(F.x(bx), F.y(by), F.len(0.5 + rise * 0.8), 0, Math.PI * 2); ctx.stroke();
       }
-      if (r.boiling) {
-        // Boiling: bubbles of vapor form in the liquid and rise to the surface.
-        ctx.strokeStyle = DUST;
-        for (let i = 0; i < 7; i++) {
-          const rise = (t * (0.5 + 0.4 * h01(i, 4)) + h01(i, 5)) % 1;
-          const bx = cx - 6 + h01(i, 1) * 12; const by = levelY + 7.5 - rise * 6.5;
-          ctx.beginPath(); ctx.arc(F.x(bx), F.y(by), F.len(0.5 + rise * 0.9), 0, Math.PI * 2); ctx.stroke();
-        }
-      }
-      if (r.valid) {
-        // The vapor: as many molecules as the planner gives for this liquid at this temperature, flying and bouncing above the surface.
-        const n = vaporDots(r.sub, r.T);
-        ctx.fillStyle = DUST;
-        const y0 = cy - 8.2; const y1 = levelY - 1.4;
-        for (let i = 0; i < n; i++) {
-          const [u, v] = gasAt(i, t, sp * 2.4);
-          const y = y0 + v * (y1 - y0);
-          const half = Math.sqrt(Math.max(0.5, (R - 1.1) ** 2 - (y - cy) ** 2));
-          const x = cx + (u - 0.5) * 2 * half * 0.92;
-          ctx.beginPath(); ctx.arc(F.x(x), F.y(y), Math.max(1.3, F.len(0.62)), 0, Math.PI * 2); ctx.fill();
-        }
+    }
+    if (r.valid) {
+      // The vapor: as many molecules as the planner gives for this liquid at this temperature, flying and bouncing above the surface.
+      const n = vaporDots(r.sub, r.T);
+      ctx.fillStyle = AMBER;
+      const y0 = cy - 7.8; const y1 = levelY - 1.4;
+      for (let i = 0; i < n; i++) {
+        const [u, v] = gasAt(i, t, sp * 2.4);
+        const y = y0 + v * (y1 - y0);
+        const half = Math.sqrt(Math.max(0.5, (R - 1.2) ** 2 - (y - cy) ** 2));
+        const x = cx + (u - 0.5) * 2 * half * 0.88;
+        ctx.beginPath(); ctx.arc(F.x(x), F.y(y), Math.max(1.3, F.len(0.62)), 0, Math.PI * 2); ctx.fill();
       }
     }
   }
-  ctx.strokeStyle = STEEL; ctx.lineWidth = 2;
-  ctx.beginPath(); ctx.arc(F.x(cx), F.y(cy), F.len(R), Math.PI * 1.31, Math.PI * 1.69, true); ctx.arc(F.x(cx), F.y(cy), F.len(R), Math.PI * 1.69, Math.PI * 1.31 + Math.PI * 2, true);
-  ctx.stroke(); ctx.lineWidth = 1;
-  ctx.strokeStyle = STEEL;
-  ctx.beginPath(); ctx.moveTo(F.x(cx - 2.6), F.y(top + 1.4)); ctx.lineTo(F.x(cx - 2.6), F.y(cy - R + 0.6)); ctx.moveTo(F.x(cx + 2.6), F.y(top + 1.4)); ctx.lineTo(F.x(cx + 2.6), F.y(cy - R + 0.6)); ctx.stroke();
+  if (!b.bodies) {
+    ctx.strokeStyle = STEEL; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(F.x(cx), F.y(cy), F.len(R), Math.PI * 1.31, Math.PI * 1.69, true); ctx.arc(F.x(cx), F.y(cy), F.len(R), Math.PI * 1.69, Math.PI * 1.31 + Math.PI * 2, true);
+    ctx.stroke(); ctx.lineWidth = 1;
+    ctx.strokeStyle = STEEL;
+    ctx.beginPath(); ctx.moveTo(F.x(cx - 2.6), F.y(top + 2.4)); ctx.lineTo(F.x(cx - 2.6), F.y(cy - R + 0.6)); ctx.moveTo(F.x(cx + 2.6), F.y(top + 2.4)); ctx.lineTo(F.x(cx + 2.6), F.y(cy - R + 0.6)); ctx.stroke();
+  }
 
   /* ---- the readout, bottom left ---- */
-  if (r.outside != null && r.valid) say(ctx, r.boiling ? 'BOILS' : 'NOT BOILING', F.x(3), F.y(top + 21.4), F.size(1.9, 6), { color: r.boiling ? AMBER : DIM, weight: 700 });
+  if (r.outside != null && r.valid) say(ctx, r.boiling ? 'BOILS' : 'NOT BOILING', F.x(3), F.y(top + 21.8), F.size(1.9, 6), { color: r.boiling ? AMBER : DIM, weight: 700 });
   say(ctx, 'PRESSURE', F.x(3), F.y(h - 7.6), F.size(1.9, 6), { color: DIM });
   say(ctx, r.valid ? `${fmtP(r.value)} kPa` : r.item ? '—' : '', F.x(3), F.y(h - 3.6), F.size(3.4, 8), { color: r.valid ? AMBER : DUST, weight: 700 });
 
@@ -183,8 +187,8 @@ function paintFlask(ctx, f, state, b) {
     ctx.setLineDash([]);
     for (const v of [0, 50, 100]) say(ctx, String(v), F.x(px - 0.8), F.y(Y(v)), F.size(1.7, 5.8), { color: DUST, align: 'right' });
     for (const T of [20, 60, 100]) say(ctx, String(T), F.x(X(T)), F.y(py + ph + 2.3), F.size(1.7, 5.8), { color: DUST, align: 'center' });
-    say(ctx, 'kPa', F.x(px), F.y(top + 0.2), F.size(1.7, 5.8), { color: DIM });
-    say(ctx, '°C', F.x(px + pw), F.y(top + 0.2), F.size(1.7, 5.8), { color: DIM, align: 'right' });
+    say(ctx, 'kPa', F.x(px), F.y(py - 1.4), F.size(1.7, 5.8), { color: DIM });
+    say(ctx, '°C', F.x(px + pw), F.y(py - 1.4), F.size(1.7, 5.8), { color: DIM, align: 'right' });
     if (r.outside != null) {
       ctx.strokeStyle = AMBER;
       ctx.beginPath(); ctx.moveTo(F.x(px), F.y(Y(r.outside))); ctx.lineTo(F.x(px + pw), F.y(Y(r.outside))); ctx.stroke();
@@ -204,7 +208,7 @@ function paintFlask(ctx, f, state, b) {
     const Y = v => py + ph - (Math.min(v, top80) / top80) * ph;
     say(ctx, String(top80), F.x(px - 0.8), F.y(py + 0.6), F.size(1.7, 5.8), { color: DUST, align: 'right' });
     say(ctx, '0', F.x(px - 0.8), F.y(py + ph - 0.4), F.size(1.7, 5.8), { color: DUST, align: 'right' });
-    say(ctx, 'kPa', F.x(px), F.y(top + 0.2), F.size(1.7, 5.8), { color: DIM });
+    say(ctx, 'kPa', F.x(px), F.y(py - 1.4), F.size(1.7, 5.8), { color: DIM });
     say(ctx, 'time', F.x(px + pw), F.y(py + ph + 2.3), F.size(1.7, 5.8), { color: DIM, align: 'right' });
     if (r.valid) {
       ctx.strokeStyle = DIM; ctx.setLineDash([3, 3]);
@@ -218,24 +222,31 @@ function paintFlask(ctx, f, state, b) {
       }
       ctx.stroke(); ctx.lineWidth = 1;
     }
-    if (f.props.rates) {
-      const rx = px + pw + 3;
-      const bw = Math.max(8, w - rx - 3);
-      const prog = r.valid ? glide(`${b.scope || ''}rates:${f.id}:${r.item?.id ?? ''}`, 1, b.clock || 0, { dur: 2.8 }) : 0;
-      const leaveFrac = r.valid ? 0.92 : 0;
-      const returnFrac = r.valid ? 0.92 * prog : 0;
-      say(ctx, 'LEAVING', F.x(rx), F.y(top + 4.2), F.size(1.7, 5.8), { color: AMBER });
-      ctx.fillStyle = '#1b1814'; ctx.fillRect(F.x(rx), F.y(top + 5.6), F.len(bw), F.len(3.4));
-      if (r.valid) { ctx.fillStyle = AMBER; ctx.fillRect(F.x(rx), F.y(top + 5.6), F.len(bw * leaveFrac), F.len(3.4)); }
-      say(ctx, 'RETURNING', F.x(rx), F.y(top + 13.6), F.size(1.7, 5.8), { color: COLD });
-      ctx.fillStyle = '#1b1814'; ctx.fillRect(F.x(rx), F.y(top + 15.0), F.len(bw), F.len(3.4));
-      if (r.valid) { ctx.fillStyle = COLD; ctx.fillRect(F.x(rx), F.y(top + 15.0), F.len(bw * returnFrac), F.len(3.4)); }
-      say(ctx, r.valid ? (prog > 0.92 ? 'matched' : 'rising...') : r.item ? '—' : '', F.x(rx), F.y(top + 21.4), F.size(1.9, 6), { color: DUST });
-    }
   }
 }
 
-registerFixture('vapour', { paint: paintFlask, run: runFlask });
+/** Transparent 3D glass flask dome over the moving 3D molecules. */
+function dressFlask(f, state, c) {
+  const { THREE, scale: s, toPlate, own, box, ground } = c;
+  const top = TOP(Object.keys(f.dials).length);
+  const cx = box.x0 + 40; const cy = box.y0 + top + 19.5; const R = 9.2 * s;
+  const pl = toPlate({ x: cx, y: cy });
+  const group = new THREE.Group();
+  const glassMat = own(new THREE.MeshStandardMaterial({
+    color: 0xcfe2f1, transparent: true, opacity: 0.16, roughness: 0.12, metalness: 0.05, depthWrite: false
+  }));
+  const dome = new THREE.Mesh(own(new THREE.SphereGeometry(R, 24, 16, 0, Math.PI * 2, 0, Math.PI * 0.55)), glassMat);
+  dome.position.set(pl.x, ground + 0.002, pl.z);
+  dome.renderOrder = 3;
+  group.add(dome);
+  const rim = new THREE.Mesh(own(new THREE.TorusGeometry(R, 0.0018, 8, 32)), own(new THREE.MeshStandardMaterial({ color: 0x6b665c, roughness: 0.4, metalness: 0.5 })));
+  rim.rotation.x = Math.PI / 2;
+  rim.position.set(pl.x, ground + 0.003, pl.z);
+  group.add(rim);
+  return group;
+}
+
+registerFixture('vapour', { paint: paintFlask, run: runFlask, dress3d: dressFlask });
 
 /* ------------------------------------------------------------------
    THE SURFACE PLATE: a ring lifted off the surface, 5 mL through a narrow tube
@@ -360,7 +371,7 @@ function paintJar(ctx, f, state, b) {
   ctx.strokeStyle = DIM; ctx.beginPath(); ctx.moveTo(F.x(1), F.y(level)); ctx.lineTo(F.x(29), F.y(level)); ctx.stroke();
   ctx.fillStyle = DUST;
   const t = b.clock || 0;
-  if (!b.bodies) {
+  {
     for (let i = 0; i < 36; i++) {
       // The gas and the water vapor fly about together and bounce off the walls and the water.
       const [u, v] = gasAt(i, t, speedAt(p.T) * 2.2);

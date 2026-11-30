@@ -1228,11 +1228,11 @@ export const QUEST_STORY = {
   'unit06/q2-grip': {
     scene: 'grip-bars',
     role: 'Direct Clue',
-    mystery: 'Water molecules are light, yet the canal ice grips like stone. What holds water molecules to each other so hard?',
+    mystery: 'The canal ice is really hard to break. What holds these water molecules together so tightly?',
     beats: [
       { to: 0.3, say: 'Larger electron clouds attract their neighbors more strongly: helium needs 0.08 kJ per mole to separate, while xenon needs 12.6 kJ.' },
-      { to: 0.64, say: 'Water weighs 18 g per mole and hydrogen sulfide weighs 34 g, yet water needs 40.7 kJ to separate versus 18.7 kJ. Hydrogen bonds outweigh mass.' },
-      { to: 0.9, say: 'Even so, breaking every O-H bond inside a mole of water takes 926 kJ. Forces between molecules are much weaker than bonds inside them.' }
+      { to: 0.64, say: 'Water weighs 18 g per mole and hydrogen sulfide weighs 34 g, yet water needs 40.7 kJ to separate versus 18.7 kJ. Hydrogen bonds are stronger than ordinary dipole-dipole forces.' },
+      { to: 0.9, say: 'Even so, breaking every O-H bond inside a mole of water takes 926 kJ. Attractions between molecules are much weaker than bonds inside them.' }
     ],
     pin: 'Strong hydrogen bonds between water molecules hold the ice together.'
   },
@@ -1241,9 +1241,9 @@ export const QUEST_STORY = {
     role: 'Direct Clue',
     mystery: 'Someone poured something on the canal, and it froze hard overnight. Is the ice still water, or something new?',
     beats: [
-      { to: 0.28, say: 'A solid keeps its shape, a liquid keeps its volume and a gas fills its jar. Each jar holds the same eight molecules of water.' },
-      { to: 0.62, say: 'Carry the jar from solid to liquid to gas and the analyzer names H₂O the whole way. The molecules only rearrange, so no bond breaks.' },
-      { to: 0.9, say: 'A litre of liquid water weighs about 1,700 times a litre of steam, so a gas is mostly empty space. Melting and boiling overcome the intermolecular forces between molecules, never the bonds inside them.' }
+      { to: 0.28, say: 'A solid keeps its shape, a liquid keeps its volume, and a gas fills its container. Each jar holds the same eight molecules of water.' },
+      { to: 0.62, say: 'Heat the water from solid to liquid to gas and the analyzer reads H₂O the whole way. The molecules only rearrange, so no bond breaks.' },
+      { to: 0.9, say: 'A liter of liquid water weighs about 1,700 times more than a liter of steam, so gas is mostly empty space. Phase changes overcome intermolecular forces, never internal bonds.' }
     ],
     pin: 'It is still water—the molecules stayed whole and were only locked in place.'
   },
@@ -1252,11 +1252,11 @@ export const QUEST_STORY = {
     role: 'Station Fix',
     mystery: 'Why does canal water evaporate even when it is far below 100 °C?',
     beats: [
-      { to: 0.32, say: 'In a sealed flask molecules leave the liquid and come back to it. The pressure reading stops rising when the leaving and returning rates match, and that steady pressure is the vapor pressure.' },
+      { to: 0.32, say: 'In a sealed flask, molecules move from liquid to vapor and from vapor back to liquid. When both happen at the same rate, the number of vapor molecules, and thus the pressure, is about constant.' },
       { to: 0.66, say: 'Warming the liquid sends more molecules into the vapor, so its vapor pressure climbs: water reaches 3.2 kPa at 25 °C and 47.3 kPa at 80 °C.' },
-      { to: 0.92, say: 'A liquid boils when its vapor pressure reaches the pressure outside it. Water does that at 100 °C at sea level, and at 88 °C where the outside pressure is 65 kPa.' }
+      { to: 0.92, say: 'A liquid boils when its vapor pressure reaches the outside air pressure. Water does that at 100 °C at sea level, and at 88 °C where the outside pressure is 65 kPa.' }
     ],
-    pin: 'Water leaves the surface at any temperature; boiling is only when vapor pressure reaches outside pressure.'
+    pin: 'Water evaporates at any temperature; boiling happens when vapor pressure reaches outside pressure.'
   },
   'unit06/q4-solids': {
     scene: 'solid-order',
@@ -1286,8 +1286,8 @@ export const QUEST_STORY = {
     mystery: 'The drums on the quay are empty, and their chemical is in the canal water. Did it dissolve, and how much is in each litre?',
     beats: [
       { to: 0.33, say: 'Dissolved salt does not vanish. Its ions leave the crystal one by one and spread through the water, each surrounded by water molecules.' },
-      { to: 0.66, say: 'Four units of sodium chloride split into 8 ions, four of calcium chloride into 12 ions, and four of sugar stay 4 molecules. Molarity counts formula units, not split ions.' },
-      { to: 0.94, say: 'Adding water leaves the moles unchanged and spreads them over more liters: 25 mL of 2.00 M stock diluted to 100 mL becomes 0.500 M.' }
+      { to: 0.66, say: 'Four units of NaCl split into 8 ions, four of CaCl₂ into 12 ions, and four of sugar stay 4 molecules — so fewer CaCl₂ units give the same particle concentration.' },
+      { to: 0.94, say: 'Adding water leaves the moles unchanged and spreads them over more liters: adding 75 mL of water to 25 mL of 2.00 M solution dilutes it to 100 mL of 0.500 M.' }
     ],
     pin: 'It dissolved into ions, and we measured its molarity (0.250 M) in moles per litre.'
   },

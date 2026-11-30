@@ -37,55 +37,96 @@ function gripBars(ctx, w, h, t) {
   ground(ctx, w, h);
   const a = 1 - ease(win(t, 0.3, 0.36));
   if (a > 0) {
-    // The four noble gases: the cloud is drawn at its van der Waals radius and the bar is what the probe reads.
+    // Beat 1: Helium vs Xenon electron clouds shifting in sync — larger cloud distorts more, stronger LDF attraction.
     ctx.globalAlpha = a;
-    const base = 400; const maxH = 260; const top = SUBSTANCES.Xe.grip;
-    line(ctx, 80, base, 880, base, C.steel, 2);
-    const grow = ease(win(t, 0.04, 0.26));
-    NOBLE.forEach((id, i) => {
-      const s = SUBSTANCES[id];
-      const x = 170 + i * 200;
-      const bh = Math.max(3, (s.grip / top) * maxH * grow);
-      ctx.fillStyle = C.amber; ctx.fillRect(x - 34, base - bh, 68, bh);
-      ctx.globalAlpha = a * 0.55; disc(ctx, x, base + 62, (s.r / 216) * 38, '#3a3a38', C.dust); ctx.globalAlpha = a;
-      text(ctx, id, x, base + 62, { size: 24, color: C.text, weight: 700 });
-      text(ctx, `${kj(s.grip)}`, x, base - bh - 18, { size: 22, color: C.text, weight: 700 });
-    });
-    text(ctx, 'heat to separate one mole (kJ)', w / 2, 56, { size: 24, color: C.dust });
+    const lop = Math.sin(t * 26);
+    const pairs = [
+      { id: 'He', y: 175, r: 34, shift: 5, gap: 96, lw: 2 },
+      { id: 'Xe', y: 375, r: 86, shift: 28, gap: 150, lw: 6 }
+    ];
+    for (const p of pairs) {
+      const x0 = w / 2 - p.gap; const x1 = w / 2 + p.gap;
+      const dx = lop * p.shift;
+      ctx.save();
+      ctx.globalAlpha = a * (0.25 + 0.75 * Math.abs(lop));
+      ctx.strokeStyle = C.amber; ctx.lineWidth = p.lw; ctx.setLineDash([8, 8]);
+      ctx.beginPath(); ctx.moveTo(x0 + p.r * 0.75, p.y); ctx.lineTo(x1 - p.r * 0.75, p.y); ctx.stroke();
+      ctx.restore();
+      for (const x of [x0, x1]) {
+        ctx.save();
+        ctx.globalAlpha = a * 0.28;
+        ctx.fillStyle = lop >= 0 ? C.amber : C.cold;
+        ctx.beginPath();
+        ctx.ellipse(x + dx, p.y, p.r * (1 + 0.14 * Math.abs(lop)), p.r * (1 - 0.08 * Math.abs(lop)), 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalAlpha = a * 0.85;
+        ctx.strokeStyle = C.dust; ctx.lineWidth = 2; ctx.stroke();
+        ctx.restore();
+        disc(ctx, x, p.y, Math.max(8, p.r * 0.18), C.text, C.steel);
+      }
+      text(ctx, p.id, 110, p.y, { size: 32, color: C.text, weight: 700 });
+    }
     ctx.globalAlpha = 1;
   }
   const b = ease(win(t, 0.34, 0.4)) * (1 - ease(win(t, 0.62, 0.68)));
   if (b > 0) {
-    // Water and hydrogen sulfide: the lighter one holds harder.
+    // Beat 2: H2O (strong hydrogen bonds) vs H2S (weaker dipole-dipole only).
     ctx.globalAlpha = b;
-    const base = 400; const maxH = 270; const top = SUBSTANCES.H2O.grip;
-    line(ctx, 160, base, 800, base, C.steel, 2);
-    const grow = ease(win(t, 0.4, 0.58));
-    [['H2O', 300], ['H2S', 660]].forEach(([id, x]) => {
-      const s = SUBSTANCES[id];
-      const bh = (s.grip / top) * maxH * grow;
-      ctx.fillStyle = C.amber; ctx.fillRect(x - 40, base - bh, 80, bh);
-      molecule(ctx, id, x, base + 56, 40);
-      text(ctx, `${s.formula}   ${s.M.toFixed(0)} g/mol`, x, base + 112, { size: 22, color: C.text, weight: 700 });
-      text(ctx, `${kj(s.grip)}`, x, base - bh - 18, { size: 24, color: C.text, weight: 700 });
-    });
-    text(ctx, 'heat to separate one mole (kJ)', w / 2, 56, { size: 24, color: C.dust });
+    const pull = ease(win(t, 0.42, 0.6));
+    // Left: H2O pair held tightly by thick amber H-bond
+    const wx = 260; const wy = 265;
+    const wSep = 62 + pull * 16;
+    ctx.save();
+    ctx.strokeStyle = C.amber; ctx.lineWidth = 5; ctx.setLineDash([8, 6]);
+    ctx.beginPath(); ctx.moveTo(wx - wSep + 32, wy); ctx.lineTo(wx + wSep - 32, wy); ctx.stroke();
+    ctx.restore();
+    molecule(ctx, 'H2O', wx - wSep, wy, 48);
+    molecule(ctx, 'H2O', wx + wSep, wy, 48);
+    text(ctx, 'H₂O', wx, 415, { size: 30, color: C.amber, weight: 700 });
+
+    // Right: H2S pair with thinner dipole-dipole link, separating much further under the same pull
+    const sx = 700; const sy = 265;
+    const sSep = 74 + pull * 72;
+    ctx.save();
+    ctx.globalAlpha = b * Math.max(0.15, 1 - pull * 0.85);
+    ctx.strokeStyle = C.dust; ctx.lineWidth = 2.5; ctx.setLineDash([5, 7]);
+    ctx.beginPath(); ctx.moveTo(sx - sSep + 32, sy); ctx.lineTo(sx + sSep - 32, sy); ctx.stroke();
+    ctx.restore();
+    molecule(ctx, 'H2S', sx - sSep, sy, 48);
+    molecule(ctx, 'H2S', sx + sSep, sy, 48);
+    text(ctx, 'H₂S', sx, 415, { size: 30, color: C.dust, weight: 700 });
     ctx.globalAlpha = 1;
   }
   const c = ease(win(t, 0.66, 0.72));
   if (c > 0) {
-    // A grip beside a bond: every O–H bond in a mole of water against the pull of the molecules from each other.
+    // Beat 3: Pulling two water molecules apart (easy) vs trying to snap an O-H covalent bond (hard).
     ctx.globalAlpha = c;
-    const x0 = 100; const full = 760; const gw = (SUBSTANCES.H2O.grip / OH2) * full;
-    const grow = ease(win(t, 0.72, 0.9));
-    text(ctx, 'one mole of water', x0, 150, { size: 24, color: C.dust, align: 'left' });
-    ctx.fillStyle = C.amber; ctx.fillRect(x0, 220, gw * grow, 52);
-    text(ctx, `pull the molecules apart  ${kj(SUBSTANCES.H2O.grip)} kJ`, x0, 304, { size: 22, color: C.text, align: 'left' });
-    ctx.fillStyle = C.warm; ctx.fillRect(x0, 350, full * grow, 52);
-    text(ctx, `break every O–H bond  ${kj(OH2)} kJ`, x0, 434, { size: 22, color: C.text, align: 'left' });
+    const p = ease(win(t, 0.72, 0.94));
+    // Left: two H2O molecules separate smoothly
+    const lx = 260; const ly = 265;
+    const sep = 58 + p * 88;
+    ctx.save();
+    ctx.globalAlpha = c * Math.max(0, 1 - p * 1.4);
+    ctx.strokeStyle = C.amber; ctx.lineWidth = 4; ctx.setLineDash([7, 6]);
+    ctx.beginPath(); ctx.moveTo(lx - sep + 28, ly); ctx.lineTo(lx + sep - 28, ly); ctx.stroke();
+    ctx.restore();
+    molecule(ctx, 'H2O', lx - sep, ly, 42);
+    molecule(ctx, 'H2O', lx + sep, ly, 42);
+    text(ctx, `${kj(SUBSTANCES.H2O.grip)} kJ`, lx, 415, { size: 28, color: C.amber, weight: 700 });
+
+    // Right: one H2O molecule with O-H bond resisting tension (vibrates tightly, barely stretches)
+    const rx = 700; const ry = 265;
+    const jit = Math.sin(t * 90) * 3 * p;
+    const stretch = p * 10;
+    const ox = rx - 24 - stretch + jit; const oy = ry;
+    const hx = rx + 42 + stretch - jit; const hy = ry;
+    line(ctx, ox, oy, hx, hy, C.warm, 7);
+    disc(ctx, ox, oy, 24, inkOf('O'), C.steel);
+    disc(ctx, hx, hy, 16, inkOf('H'), C.steel);
+    text(ctx, `${kj(OH2)} kJ`, rx, 415, { size: 28, color: C.warm, weight: 700 });
     ctx.globalAlpha = 1;
   }
-  void lerp; void HYDRATION;
+  void lerp; void HYDRATION; void NOBLE;
 }
 
 /* ---- boss-undertow: five benches light in turn, each with the figure it measured; the crawler lets go ---- */

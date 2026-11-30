@@ -52,16 +52,16 @@ const dialAt = (state, fid, name) => Math.round(state.fixtures[fid].dials[name].
 const STRIP_K = 2.6; // table units to a centimetre of paper
 
 /** The strip: a slot for the ink, a ruler, one lane of paper per solvent. With more than one solvent, a Solvent dial picks the lane the Run key fills. */
-export function stripFixture(id, at, { solvents = ['water'], title = 'Paper strip' } = {}) {
+export function stripFixture(id, at, { solvents = ['water'], title = 'Paper strip', polarNote = false } = {}) {
   const multi = solvents.length > 1;
   const top = contentTop(multi ? 1 : 0);
   const h = r1(top + 5 + 11 * STRIP_K + 8.5);
-  const w = 38 + solvents.length * 12 + 3;
+  const w = 38 + solvents.length * 12 + 8;
   const slotId = `${id}.ink`;
   const x0 = at.x - w / 2; const y0 = at.y - h / 2;
   const dials = multi ? { solvent: { min: 1, max: solvents.length, step: 1, value: 1, label: 'Solvent', labels: solvents.map(s => SOLVENT_LABEL[s]) } } : {};
   return {
-    fixture: { id, kind: 'strip', label: title, at: { ...at }, size: { w, h }, dials, runLabel: 'Run Strip', props: { backdrop: true, slot: slotId, solvents: [...solvents], ctop: top, tickLabels: true } },
+    fixture: { id, kind: 'strip', label: title, at: { ...at }, size: { w, h }, dials, runLabel: 'Run Strip', props: { backdrop: true, slot: slotId, solvents: [...solvents], ctop: top, tickLabels: true, polarNote } },
     slot: { id: slotId, label: ' ', at: { x: x0 + 15, y: y0 + top + 12.5 }, size: { w: 24, h: 20 } },
     slotId, size: { w, h }
   };
@@ -118,38 +118,52 @@ function paintStrip(ctx, f, state, b) {
       ctx.beginPath(); ctx.moveTo(F.x(xc - 4.4), F.y(fy)); ctx.lineTo(F.x(xc + 4.4), F.y(fy)); ctx.stroke();
       ctx.restore();
       if (i === 0 || lit) {
-        seg(ctx, F, rx - 2.4, fy, rx + 2.0, fy, AMBER);
-        word(ctx, F, `front ${frontCm.toFixed(1)}`, rx - 3.2, fy - 1.5, 1.75, { align: 'right', color: AMBER, weight: 700 });
+        seg(ctx, F, rx - 1.4, fy, rx + 2.0, fy, AMBER);
+        const rxLabel = 38 + r.solvents.length * 12 + 1.2;
+        word(ctx, F, `${frontCm.toFixed(1)}`, rxLabel, fy, 1.85, { align: 'left', color: AMBER, weight: 700, maxW: 6.2 });
       }
     }
     seg(ctx, F, xc - 4, cmY(0), xc + 4, cmY(0), DIM);
     if (!r.item) return;
     const dyes = INKS[r.item.props.ink]?.dyes || [];
-    if (!did) { if (!b.bodies) disc(ctx, F, xc, cmY(0), 1.3, '#2a2620', STEEL); return; }
-    if (!b.bodies) {
+    if (!did) {
+      // Starting ink line on the baseline
+      rect(ctx, F, xc - 2.6, cmY(0) - 0.55, 5.2, 1.1, '#2a2620', STEEL);
+      return;
+    }
+    {
       for (const d of dyes) {
         const y = cmY(spotCm(d, s, r.ran[s]) * rise);
-        ctx.fillStyle = DYE_COLOUR[d];
-        ctx.beginPath(); ctx.arc(F.x(xc), F.y(y), F.len(1.5), 0, Math.PI * 2); ctx.fill();
+        // Horizontal chromatography band/line across the paper strip (with a soft outer edge)
+        ctx.save();
+        ctx.globalAlpha = 0.35;
+        rect(ctx, F, xc - 3.2, y - 0.85, 6.4, 1.7, DYE_COLOUR[d]);
+        ctx.globalAlpha = 1;
+        rect(ctx, F, xc - 2.9, y - 0.48, 5.8, 0.96, DYE_COLOUR[d]);
+        ctx.restore();
       }
     }
   });
-  word(ctx, F, 'A SIMULATION', 3, top + 25, 2.0, { maxW: 26 });
+  if (p.polarNote) {
+    word(ctx, F, 'PAPER: POLAR', 3, top + 24.5, 1.85, { color: DUST, maxW: 26 });
+    const solPol = r.selected === 'water' ? 'SOLVENT: POLAR' : r.selected === 'hexane' ? 'SOLVENT: NONPOLAR' : 'SOLVENT: MIXED';
+    word(ctx, F, solPol, 3, top + 27.6, 1.85, { color: AMBER, weight: 700, maxW: 26 });
+  }
 }
 
 /* ==================================================================
    THE FILTER
    ================================================================== */
 
-/** The filter: a slot for a mixture, paper in a funnel, a cup under it and a slide with a dried drop of the cup. */
+/** The filter: a slot for a mixture, paper in a funnel, and a cup underneath. */
 export function filterFixture(id, at, { title = 'Filter' } = {}) {
   const top = contentTop(0);
-  const h = r1(top + 40); const w = 62;
+  const h = r1(top + 40); const w = 54;
   const slotId = `${id}.mix`;
   const x0 = at.x - w / 2; const y0 = at.y - h / 2;
   return {
     fixture: { id, kind: 'filter', label: title, at: { ...at }, size: { w, h }, dials: {}, runLabel: 'Pour Through', props: { backdrop: true, slot: slotId, ctop: top } },
-    slot: { id: slotId, label: ' ', at: { x: x0 + 15, y: y0 + top + 11 }, size: { w: 24, h: 20 } },
+    slot: { id: slotId, label: ' ', at: { x: x0 + 14, y: y0 + top + 12 }, size: { w: 23, h: 20 } },
     slotId, size: { w, h }
   };
 }
@@ -171,57 +185,63 @@ function paintFilter(ctx, f, state, b) {
   const F = frameOf(b);
   const top = f.props.ctop; const r = filterRead(state, f.id);
   const pr = r.poured;
-  word(ctx, F, 'PAPER', 58, top + 2.2, 2.0, { align: 'right' });
-  // The funnel and its paper.
+  const fx = 40;
+  word(ctx, F, 'FILTER PAPER', 52, top + 2.0, 1.85, { align: 'right', color: DUST });
+  // The funnel and its filter paper cone.
+  ctx.lineWidth = 1.2;
+  seg(ctx, F, fx - 10, top + 4, fx, top + 16, STEEL); seg(ctx, F, fx + 10, top + 4, fx, top + 16, STEEL);
+  seg(ctx, F, fx - 8.5, top + 4.5, fx, top + 14.5, DUST); seg(ctx, F, fx + 8.5, top + 4.5, fx, top + 14.5, DUST);
   ctx.lineWidth = 1;
-  seg(ctx, F, 35, top + 4, 45, top + 16, STEEL); seg(ctx, F, 55, top + 4, 45, top + 16, STEEL);
-  seg(ctx, F, 36.5, top + 4.5, 45, top + 14.5, DUST); seg(ctx, F, 53.5, top + 4.5, 45, top + 14.5, DUST);
   const clock = b.clock || 0;
-  // After the key, the mixture falls into the funnel: grains stop on the paper and the liquid drips through into the cup.
-  const fall = pr ? glide(`${b.scope || ''}filter:${f.id}:${r.item.id}`, 1, clock, { dur: 1.6 }) : 1;
-  if (!b.bodies) {
-    if (pr?.onPaper) {
-      const col = MIXTURES[r.item.props.mix].id === 'sand' ? '#b79a5f' : '#8a6a3f';
-      for (let i = 0; i < 9; i++) {
-        const t = (i + 0.5) / 9; const side = i % 2 ? 1 : -1;
-        const yy = top + 6 + t * 8; const xx = 45 + side * (8.5 - t * 7.5) * (1 - t * 0.1);
-        disc(ctx, F, xx, top + 0.5 + (yy - top - 0.5) * fall, 0.7, col);
-      }
-    }
-    if (pr) {
-      for (let i = 0; i < 4; i++) {
-        const k = (clock * 0.9 + i / 4) % 1;
-        disc(ctx, F, 45 + Math.sin(i * 2.1) * 0.6, top + 15.5 + k * 6.5, 0.5, '#7fb2d9');
-      }
+  // After pressing Pour Through: grains collect inside the filter paper cone; liquid drips into the cup below.
+  const fall = pr ? glide(`${b.scope || ''}filter:${f.id}:${r.item.id}`, 1, clock, { dur: 1.5 }) : 1;
+  if (pr?.onPaper) {
+    const col = MIXTURES[r.item.props.mix].id === 'sand' ? '#c8a968' : '#9c7848';
+    const grains = [
+      [0, 12.6], [-1.7, 11.4], [1.7, 11.4], [-3.2, 10.1], [0, 10.3], [3.2, 10.1],
+      [-4.6, 8.8], [-1.5, 8.9], [1.6, 8.9], [4.6, 8.8], [-2.6, 7.6], [0.2, 7.7], [2.7, 7.6]
+    ];
+    for (let i = 0; i < grains.length; i++) {
+      const [gx, gy] = grains[i];
+      const yNow = top + 1.5 + (top + gy - (top + 1.5)) * fall;
+      disc(ctx, F, fx + gx, yNow, 0.85, col, '#4a3d28');
     }
   }
-  // The cup under it.
-  word(ctx, F, 'CUP', 58, top + 17, 2.0, { align: 'right' });
-  rect(ctx, F, 36, top + 18, 18, 13, '#100f0c', STEEL);
   if (pr) {
-    rect(ctx, F, 36.6, top + 22, 16.8, 8.4, pr.cup ? `${pr.cup}66` : GLASS);
-    if (!b.bodies) for (let i = 0; i < 3; i++) disc(ctx, F, 45, top + 16.6 + i * 0.1, 0.35, TEXT);
+    const dropCol = pr.cup ? pr.cup : '#7fb2d9';
+    for (let i = 0; i < 4; i++) {
+      const k = (clock * 0.95 + i / 4) % 1;
+      disc(ctx, F, fx + Math.sin(i * 2.1) * 0.45, top + 15.6 + k * 6.8, 0.55, dropCol);
+    }
   }
-  // The slide with a dried drop of the cup.
-  rect(ctx, F, 3, top + 23, 24, 10, '#100f0c', STEEL);
-  if (pr?.dried === 'crust') {
-    for (let i = 0; i < 16; i++) rect(ctx, F, 8 + (i % 8) * 1.9 + ((i * 7) % 3) * 0.3, top + 25.4 + Math.floor(i / 8) * 2.6 + ((i * 5) % 3) * 0.4, 0.9, 0.9, '#e6e0d0');
-  } else if (pr?.dried === 'stain') {
-    ctx.fillStyle = `${pr.cup || '#b8382c'}99`; ctx.beginPath(); ctx.ellipse(F.x(15), F.y(top + 28), F.len(5), F.len(2.8), 0, 0, Math.PI * 2); ctx.fill();
+  // The cup underneath.
+  word(ctx, F, 'CUP', 52, top + 17.2, 1.9, { align: 'right', color: DUST });
+  rect(ctx, F, fx - 9, top + 18.2, 18, 13.4, '#100f0c', STEEL);
+  if (pr) {
+    rect(ctx, F, fx - 8.4, top + 21.8, 16.8, 9.2, pr.cup ? `${pr.cup}66` : GLASS);
+    if (!pr.onPaper) {
+      // Dissolved solute passed through the filter paper into the cup water: show visible salt or dye particles in the water.
+      const pCol = pr.cup ? '#e06054' : '#ece6d8';
+      for (let i = 0; i < 14; i++) {
+        const [dx, dy] = slideAt(i + 12, clock, 0.55);
+        const px = fx - 6.8 + ((i * 3.7) % 13.6) + dx;
+        const py = top + 23.4 + ((i * 2.3) % 6.2) + dy;
+        disc(ctx, F, px, py, pr.cup ? 0.52 : 0.6, pCol);
+      }
+    }
   }
-  word(ctx, F, 'CUP DROP, DRIED', 3, top + 36.4, 2.0, { maxW: 24 });
 }
 
 /* ==================================================================
    THE STILL
    ================================================================== */
 
-/** The still: a flask of three liquids, a column of three steps and a receiver that fills one vial at a time. The cut count is a dial with no control. */
+/** The still: a heated flask of three liquids, a column, a condenser tube, and three collection vials. */
 export function stillFixture(id, at, { title = 'Still' } = {}) {
   const top = contentTop(0);
-  const h = r1(top + 44); const w = 82;
+  const h = r1(top + 44); const w = 78;
   return {
-    fixture: { id, kind: 'still', label: title, at: { ...at }, size: { w, h }, dials: { cuts: { min: 0, max: STILL_CUTS, step: 1, value: 0, label: 'Cuts' } }, runLabel: 'Collect Cut', props: { backdrop: true, ctop: top, hidden: ['cuts'] } },
+    fixture: { id, kind: 'still', label: title, at: { ...at }, size: { w, h }, dials: { cuts: { min: 0, max: STILL_CUTS, step: 1, value: 0, label: 'Fractions' } }, runLabel: 'Boil & Collect', props: { backdrop: true, ctop: top, hidden: ['cuts'] } },
     size: { w, h }
   };
 }
@@ -234,67 +254,113 @@ export function stillRead(state, fid) {
 
 function runStill(state, fid) {
   const r = stillRead(state, fid);
-  if (r.cuts >= STILL_CUTS) return { noop: 'The flask is empty.' };
+  if (r.cuts >= STILL_CUTS) return { noop: 'The flask is empty. Press Restart to refill it.' };
   return { dials: { [fid]: { cuts: r.cuts + 1 } } };
 }
 
 function paintStill(ctx, f, state, b) {
   const F = frameOf(b);
   const top = f.props.ctop; const r = stillRead(state, f.id);
-  // The flask: its level falls by a third of the liquid with every cut.
-  const level = 1 - r.cuts / STILL_CUTS;
-  ctx.strokeStyle = STEEL;
-  seg(ctx, F, 12, top + 1, 12, top + 8, STEEL); seg(ctx, F, 18, top + 1, 18, top + 8, STEEL);
-  seg(ctx, F, 12, top + 8, 5, top + 26, STEEL); seg(ctx, F, 18, top + 8, 25, top + 26, STEEL); seg(ctx, F, 5, top + 26, 25, top + 26, STEEL);
-  if (level > 0) {
-    const yl = top + 26 - 14 * level;
-    const w2 = 3 + (yl - (top + 8)) / 18 * 10;
-    ctx.fillStyle = 'rgba(160,150,120,0.35)';
-    ctx.beginPath(); ctx.moveTo(F.x(15 - w2), F.y(yl)); ctx.lineTo(F.x(15 + w2), F.y(yl)); ctx.lineTo(F.x(25), F.y(top + 26)); ctx.lineTo(F.x(5), F.y(top + 26)); ctx.closePath(); ctx.fill();
-  }
-  STILL_LIQUIDS.forEach((id, i) => {
-    const y = top + 30.2 + i * 3.4;
-    rect(ctx, F, 3, y - 1, 2, 2, STILL_INK[id]);
-    word(ctx, F, STILL_NAME[id], 6.5, y, 2.0, { color: DUST, maxW: 20 });
-  });
-  word(ctx, F, 'SIMPLE MODEL', 3, top + 42.2, 2.0, { maxW: 26 });
-  // The flask boils while it has liquid: bubbles rise and vapour climbs the column; each new cut drips into its vial.
   const clock = b.clock || 0;
-  if (!b.bodies) {
-    if (level > 0 && r.cuts > 0) {
-      for (let i = 0; i < 5; i++) {
-        const k = (clock * 0.55 + h01(i, 1)) % 1;
-        disc(ctx, F, 10 + h01(i, 2) * 10, top + 25 - k * 8 * level, 0.5 + k * 0.5, 'rgba(220,214,200,0.8)');
-      }
-      for (let i = 0; i < 6; i++) {
-        const k = (clock * 0.35 + i / 6) % 1;
-        disc(ctx, F, 36.2 + (i % 2) * 3.6, top + 30 - k * 27, 0.6, '#d8cfbc');
-      }
+  const level = 1 - r.cuts / STILL_CUTS;
+  const activeIdx = Math.max(0, r.cuts - 1);
+  const activeCut = r.done[activeIdx] || null;
+  const fillG = r.cuts > 0 ? glide(`${b.scope || ''}still:${f.id}:${r.cuts}`, 1, clock, { dur: 2.2 }) : 1;
+  const activeVaporCol = activeCut
+    ? STILL_INK[STILL_LIQUIDS[activeCut.shares.indexOf(Math.max(...activeCut.shares))]]
+    : '#d8cfbc';
+
+  // Connecting tubes: flask neck -> column bottom, and column top -> active collection vial (condenser).
+  ctx.lineWidth = 1.4;
+  seg(ctx, F, 15, top + 2.2, 34, top + 2.2, STEEL);
+  seg(ctx, F, 34, top + 2.2, 34, top + 26, STEEL);
+  const activeXv = 48.5 + (r.cuts > 0 ? activeIdx : 0) * 9.5;
+  seg(ctx, F, 39, top + 3.2, activeXv + 3.2, top + 3.2, STEEL);
+  seg(ctx, F, activeXv + 3.2, top + 3.2, activeXv + 3.2, top + 6.4, STEEL);
+  ctx.lineWidth = 1;
+
+  // Burner flame under the boiling flask (pulses when heating/boiling).
+  const flameOn = r.cuts > 0 && (level > 0 || fillG < 1);
+  const flicker = flameOn ? 0.8 + 0.35 * Math.sin(clock * 11) : 0.35;
+  ctx.fillStyle = flameOn ? 'rgba(224,142,48,0.85)' : 'rgba(180,120,60,0.28)';
+  ctx.beginPath();
+  ctx.moveTo(F.x(15 - 3.6 * flicker), F.y(top + 28.4));
+  ctx.lineTo(F.x(15), F.y(top + 28.4 - 2.6 * flicker));
+  ctx.lineTo(F.x(15 + 3.6 * flicker), F.y(top + 28.4));
+  ctx.closePath();
+  ctx.fill();
+
+  // The boiling flask: its level falls by a third with each collected vial.
+  seg(ctx, F, 12, top + 2.2, 12, top + 8, STEEL); seg(ctx, F, 18, top + 2.2, 18, top + 8, STEEL);
+  seg(ctx, F, 12, top + 8, 5, top + 25.5, STEEL); seg(ctx, F, 18, top + 8, 25, top + 25.5, STEEL); seg(ctx, F, 5, top + 25.5, 25, top + 25.5, STEEL);
+  const drawLevel = r.cuts > 0 ? level + (1 / STILL_CUTS) * (1 - fillG) : 1;
+  if (drawLevel > 0.02) {
+    const yl = top + 25.5 - 13.5 * drawLevel;
+    const w2 = 3 + (yl - (top + 8)) / 17.5 * 10;
+    ctx.fillStyle = 'rgba(160,150,120,0.36)';
+    ctx.beginPath(); ctx.moveTo(F.x(15 - w2), F.y(yl)); ctx.lineTo(F.x(15 + w2), F.y(yl)); ctx.lineTo(F.x(25), F.y(top + 25.5)); ctx.lineTo(F.x(5), F.y(top + 25.5)); ctx.closePath(); ctx.fill();
+  }
+
+  // Legend under the flask
+  STILL_LIQUIDS.forEach((id, i) => {
+    const y = top + 31.4 + i * 3.2;
+    rect(ctx, F, 3, y - 0.9, 2, 1.8, STILL_INK[id]);
+    word(ctx, F, STILL_NAME[id], 6.4, y, 1.9, { color: DUST, maxW: 19 });
+  });
+
+  // Boiling bubbles in the flask, vapor climbing the column, and condensed drops falling into the active vial.
+  if (flameOn) {
+    for (let i = 0; i < 7; i++) {
+      const k = (clock * 0.65 + h01(i, 1)) % 1;
+      const by = top + 24.8 - k * 11 * Math.max(0.2, drawLevel);
+      disc(ctx, F, 9 + h01(i, 2) * 12, by, 0.45 + k * 0.45, activeVaporCol);
     }
-    if (r.cuts > 0 && r.cuts <= 3) {
-      const vi = r.cuts - 1; const xv = 52.5 + vi * 10;
-      const fall = glide(`${b.scope || ''}still:${f.id}:${r.cuts}`, 1, clock, { dur: 1.4 });
-      if (fall < 1) for (let i = 0; i < 4; i++) disc(ctx, F, xv + 3.5, top + 3 + ((fall * 5 + i * 0.25) % 1) * 22 * (1 - 0.2 * i), 0.5, '#7fb2d9');
+    // Vapor moving along the upper neck tube into the column
+    for (let i = 0; i < 4; i++) {
+      const k = (clock * 0.5 + i / 4) % 1;
+      disc(ctx, F, 15 + k * 19, top + 2.2, 0.55, activeVaporCol);
+    }
+    // Vapor rising up through the fractionating column
+    for (let i = 0; i < 7; i++) {
+      const k = (clock * 0.42 + i / 7) % 1;
+      disc(ctx, F, 35.4 + (i % 2) * 2.4, top + 27.5 - k * 24, 0.62, activeVaporCol);
+    }
+    // Condensed vapor traveling across the condenser tube & dripping into the active vial
+    for (let i = 0; i < 4; i++) {
+      const k = (clock * 0.55 + i / 4) % 1;
+      const dx = 39 + k * (activeXv + 3.2 - 39);
+      disc(ctx, F, dx, top + 3.2, 0.5, activeVaporCol);
+    }
+    for (let i = 0; i < 4; i++) {
+      const k = (clock * 0.95 + i * 0.25) % 1;
+      disc(ctx, F, activeXv + 3.2, top + 6.8 + k * 19.5, 0.55, activeVaporCol);
     }
   }
-  // The column: three steps in a tube, and the thermometer reading at its top.
-  rect(ctx, F, 35, top + 3, 6, 27, '#100f0c', STEEL);
-  for (let i = 1; i <= COLUMN_STAGES; i++) seg(ctx, F, 35, top + 3 + i * 6.75, 41, top + 3 + i * 6.75, DIM);
-  seg(ctx, F, 38, top + 30, 38, top + 33, STEEL);
+
+  // The fractionating column and its top temperature reading.
+  rect(ctx, F, 33.5, top + 3.2, 6, 25.5, '#100f0c', STEEL);
+  for (let i = 1; i <= COLUMN_STAGES; i++) seg(ctx, F, 33.5, top + 3.2 + i * 6.3, 39.5, top + 3.2 + i * 6.3, DIM);
+  seg(ctx, F, 36.5, top + 28.7, 36.5, top + 31.5, STEEL);
   const last = r.done[r.done.length - 1];
-  word(ctx, F, last ? `TOP ${last.T.toFixed(1)} °C` : 'TOP —', 31, top + 34.5, 2.2, { color: last ? AMBER : DIM, weight: 700, maxW: 24 });
-  // The receiver: one vial per cut, ten cells to a vial, each cell one tenth of what was collected.
+  word(ctx, F, last ? `VAPOR ${last.T.toFixed(1)} °C` : 'VAPOR —', 28, top + 33.8, 2.0, { color: last ? AMBER : DIM, weight: 700, maxW: 24 });
+
+  // The three collection vials: ten color-coded slices per vial, filling smoothly as each vial is collected.
   [0, 1, 2].forEach(i => {
-    const xv = 52.5 + i * 10;
-    word(ctx, F, String(i + 1), xv + 3.5, top + 4.5, 2.0, { align: 'center' });
-    rect(ctx, F, xv, top + 7, 7, 22, null, STEEL);
+    const xv = 48.5 + i * 9.5;
+    word(ctx, F, `Vial ${i + 1}`, xv + 3.2, top + 5.0, 1.65, { align: 'center', color: DUST });
+    rect(ctx, F, xv, top + 7.2, 6.4, 21.5, null, STEEL);
     const cut = r.done[i];
     if (!cut) return;
+    const prog = i === activeIdx ? fillG : 1;
+    const maxCells = Math.max(1, Math.round(10 * prog));
     let cell = 0;
     STILL_LIQUIDS.forEach((id, j) => {
-      for (let c = 0; c < cut.cells[j]; c++) { rect(ctx, F, xv + 0.5, top + 28.5 - (cell + 1) * 2.1, 6, 1.9, STILL_INK[id]); cell++; }
+      for (let c = 0; c < cut.cells[j]; c++) {
+        if (cell < maxCells) rect(ctx, F, xv + 0.45, top + 28.2 - (cell + 1) * 2.05, 5.5, 1.85, STILL_INK[id]);
+        cell++;
+      }
     });
-    word(ctx, F, cut.T.toFixed(1), xv + 3.5, top + 32.3, 2.0, { align: 'center', color: DUST, maxW: 9 });
+    word(ctx, F, `${cut.T.toFixed(0)}°C`, xv + 3.2, top + 31.4, 1.8, { align: 'center', color: DUST, maxW: 9 });
   });
 }
 
@@ -338,15 +404,36 @@ function paintBoiler(ctx, f, state, b) {
   const F = frameOf(b);
   const top = f.props.ctop; const r = boilerRead(state, f.id);
   word(ctx, F, 'IN 1.00 kg OF WATER', 3, top + 24.5, 2.0, { maxW: 26 });
-  word(ctx, F, 'IDEAL SOLUTION', 3, top + 28, 2.0, { maxW: 26 });
-  // The pot: bubbles once it has boiled.
-  seg(ctx, F, 33, top + 6, 33, top + 22, STEEL); seg(ctx, F, 51, top + 6, 51, top + 22, STEEL); seg(ctx, F, 33, top + 22, 51, top + 22, STEEL);
-  rect(ctx, F, 33.6, top + 12, 16.8, 9.8, r.item ? GLASS : 'rgba(111,143,176,0.1)');
+  // The pot: shows water molecules trying to escape at the surface, and dissolved solute particles crowding the surface.
+  seg(ctx, F, 32, top + 4, 32, top + 22, STEEL); seg(ctx, F, 52, top + 4, 52, top + 22, STEEL); seg(ctx, F, 32, top + 22, 52, top + 22, STEEL);
+  rect(ctx, F, 32.6, top + 11.5, 18.8, 10.2, r.item ? GLASS : 'rgba(111,143,176,0.14)');
   const clock = b.clock || 0;
-  // The water's molecules slide about; once boiled, bubbles rise from the bottom to the surface.
-  if (!b.bodies) {
-    if (r.item) for (let i = 0; i < 12; i++) { const [dx, dy] = slideAt(i, clock, 0.8); disc(ctx, F, 35.4 + (i % 6) * 2.9 + dx, top + 15 + Math.floor(i / 6) * 3.4 + dy, 0.5, '#cfe2f1'); }
-    if (r.reading != null) for (let i = 0; i < 6; i++) { const k = (clock * (0.5 + 0.3 * h01(i, 3)) + h01(i, 4)) % 1; disc(ctx, F, 36 + (i * 2.7) % 13, top + 21 - k * 9, 0.5 + k * 0.5, TEXT); }
+  // Water molecules inside the liquid
+  for (let i = 0; i < 12; i++) {
+    const [dx, dy] = slideAt(i, clock, 0.7);
+    disc(ctx, F, 34.4 + (i % 6) * 3.0 + dx, top + 14.5 + Math.floor(i / 6) * 3.8 + dy, 0.45, '#8db9dc');
+  }
+  // Dissolved solute particles crowding the water & surface (more particles = harder for water to escape!)
+  if (r.item) {
+    const sol = BOIL_SOLUTES[r.item.props.solute];
+    const nParts = Math.min(18, Math.round(sol.i * r.amount * 5));
+    const pCol = sol.i === 1 ? '#d8d0c0' : '#8cb85c';
+    for (let i = 0; i < nParts; i++) {
+      const [dx, dy] = slideAt(i + 30, clock, 0.45);
+      // Half crowd right along the surface line to visually show why water needs more heat to escape
+      const onSurface = i % 2 === 0;
+      const px = 34.0 + ((i * 2.9) % 16.0) + dx;
+      const py = onSurface ? top + 12.2 + (dy * 0.4) : top + 15.8 + ((i * 1.9) % 4.5) + dy;
+      disc(ctx, F, px, py, 0.62, pCol, '#1d1a16');
+    }
+    word(ctx, F, `${(sol.i * r.amount).toFixed(1)} mol particles`, 42, top + 25.0, 1.85, { align: 'center', color: AMBER, weight: 700, maxW: 24 });
+  }
+  // Escaping vapor bubbles rising above the liquid once boiled
+  if (r.reading != null) {
+    for (let i = 0; i < 6; i++) {
+      const k = (clock * (0.55 + 0.25 * h01(i, 3)) + h01(i, 4)) % 1;
+      disc(ctx, F, 35 + (i * 2.9) % 14, top + 20.5 - k * 14.5, 0.45 + k * 0.4, '#cfe2f1');
+    }
   }
   // The thermometer: 99.5 to 103.5 °C, a mark at the boiling point of water alone, and a column that stands at the reading.
   const ty0 = top + 3; const ty1 = top + 30; const lo = 99.5; const hi = 103.5;
@@ -424,9 +511,6 @@ const RECT = { hw: 10.2, hh: 9.5 };
 /** Text lines under a card's picture. */
 function linesOf(p) {
   const pr = p.props;
-  if (pr.pic === 'mix' && pr.poured) {
-    return [pr.poured.onPaper ? 'paper: grains' : 'paper: clean', pr.poured.dried === 'crust' ? 'cup drop: crust' : pr.poured.dried === 'stain' ? 'cup drop: stain' : 'cup drop: clean'];
-  }
   return pr.shown ? [pr.shown] : [];
 }
 
@@ -474,24 +558,20 @@ registerFixture('plan', { paint: paintPlan });
 addTourText({
   'matter:strip': {
     title: 'Paper strip', dials: false,
-    text: 'A strip of paper stands in a jar of liquid, with a ruler beside it in centimetres and a pencil line at zero. Drag an ink card into the slot, then press the key: the liquid climbs the paper and carries the ink with it. Where a coloured mark ends up on the ruler, and how far the wet edge got, are the readings. Where a dial lists liquids, the dial picks which strip the key runs, and each strip keeps its own result. The strip is a simulation, drawn from a model.'
+    text: 'A strip of paper stands in a jar of liquid, with a ruler beside it in centimetres and a start line at zero. Drag an ink card into the slot, then press "Run Strip": the liquid climbs the paper and carries each dye as a horizontal band. Where each band stops on the ruler, and how far the wet edge got, are the readings. Where a dial lists solvents, the dial picks which strip runs.'
   },
   'matter:filter': {
     title: 'Filter', dials: false,
-    text: 'A funnel holds a sheet of filter paper over a cup. Drag a mixture card into the slot and press the key to pour it through. The paper shows what it held back, the cup shows what came through, and the slide shows a drop of the cup after the water has dried off it. The card keeps what it showed.'
+    text: 'A funnel holds a sheet of filter paper over a cup. Drag a mixture card into the slot and press "Pour Through". Watch whether grains stay trapped on the filter paper or pass right through into the cup.'
   },
   'matter:still': {
     title: 'Still', dials: false,
-    text: 'A flask holds a mixture of three liquids, with a column above it and a receiver of three glass vials beside it. Press the key to heat the flask and collect the next third of the liquid into the next vial. Each vial is ten cells, coloured by the liquids in it, and the number under it is the temperature at the top of the column while it filled. The still is a simple model.'
+    text: 'A heated flask holds a mixture of three liquids connected to a column and three collection vials. Press "Boil & Collect" to heat the flask, vaporize the next fraction, and condense it into the next vial. Each vial is colored by the liquids collected, and the temperature shows the vapor temperature.'
   },
   'matter:boiler': {
     title: 'Boiling flask', dials: false,
-    text: 'A flask of water, 1.00 kg of it, has a thermometer beside it with a line where plain water boils. Drag a card into the slot, set how much of it is dissolved with the dial, and press the key. The thermometer rises to where that solution boils. The card is a picture of the particles each formula makes in water.'
-  },
-  'matter:plan': {
-    title: 'What the plan does', dials: false,
-    text: 'The board starts with one flask holding sand, salt and water. Lay step cards on the row below, and the board shows where each of the three ends up: on the paper, in the flask or in the receiver. It changes as the cards change.'
+    text: 'A flask of 1.00 kg of water has a thermometer beside it with a line where plain water boils. Drag a solute card into the slot, set how many moles are dissolved with the dial, and press "Boil" to watch the particles crowd the surface and raise the boiling point.'
   }
 }, {
-  smp: ['Sample cards', 'Each card is something to put in an instrument: an ink, a mixture, a swatch of dye or a particle picture. Drag one into a slot, onto the strip or into a tray. A card that has been through an instrument keeps what it showed, so you can compare cards after they are out again.']
+  smp: ['Sample cards', 'Each card is a sample to test in an instrument: an ink, a mixture, a dye, or a solute. Drag one into a slot, onto the rail, or into a tray.']
 });

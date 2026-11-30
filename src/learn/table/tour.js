@@ -150,7 +150,7 @@ const SKIP_FIXTURES = new Set(['plaque', 'plate', 'tchoice', 'lchoice', 'nchoice
 // Pieces that are self-explanatory cards, statements, or inputs already covered by an instrument step.
 const SKIP_PIECES = new Set([
   'token', 'model', 'guess', 'stmt', 'note', 'tag', 'chip', 'num', 'card',
-  'matter:stmt', 'cell:tag', 'cell:note', 'cell:chip',
+  'matter:stmt', 'matter:mol', 'cell:tag', 'cell:note', 'cell:chip',
   'heat:stmt', 'heat:tag', 'heat:note', 'heat:chip', 'heat:num', 'heat:gcard', 'heat:shift', 'heat:phase', 'heat:shelf',
   'ph:tag', 'ph:note',
   'thorn:tcard'

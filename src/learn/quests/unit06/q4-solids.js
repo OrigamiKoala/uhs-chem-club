@@ -20,11 +20,12 @@
 
 import { createRunner, stateFromScript } from '../../engine/stagerunner.js';
 import { remember, recall } from '../../engine/predict.js';
-import { matterTable, note, whereIs, leadFixture } from '../../table/kits/matter.js';
+import { matterTable, note, whereIs } from '../../table/kits/matter.js';
 import { solidCard, solidTestFixture, cardRows } from '../../table/kits/matter-tester.js';
+import { cellFixture, liquidCard, packCard } from '../../table/kits/matter-vapour.js';
 import { SOLIDS, meltText, currentReading } from '../../engine/matterdata-tester.js';
 
-export const meta = { stageCount: 6 };
+export const meta = { stageCount: 10 };
 
 
 export const VOCABULARY = [
@@ -44,7 +45,7 @@ export function toolNoteFor() { return null; }
 const widget = { type: 'table', label: 'The bench' };
 const QUEST_KEY = 'unit06/q4-solids';
 const SLOT = 'slot:tester.slot';
-const TESTER_AT = { x: 37, y: 23.5 };
+const TESTER_AT = { x: 37, y: 25 };
 const GUESS_LABEL = { alike: 'both would melt at one temperature', differ: 'the glass would go soft gradually', higher: 'the glass would stay rigid longer' };
 
 /* ------------------------------------------------------------------
@@ -69,9 +70,9 @@ const S5 = [
   { id: 'x5', solid: 'potassium', label: 'X5', tray: 'ionic' }
 ];
 const S6 = [
-  { id: 'naphthalene', solid: 'naphthalene', label: 'naphthalene', tray: 'chains' },
-  { id: 'polyethylene', solid: 'polyethylene', label: 'polyethylene', tray: 'chains' },
-  { id: 'crosslinked', solid: 'crosslinked', label: 'cross-linked resin', tray: 'crosslink' }
+  { id: 'naphthalene', solid: 'naphthalene', label: 'Sample A', tray: 'chains' },
+  { id: 'polyethylene', solid: 'polyethylene', label: 'Sample B', tray: 'chains' },
+  { id: 'crosslinked', solid: 'crosslinked', label: 'Sample C', tray: 'crosslink' }
 ];
 
 /* ------------------------------------------------------------------
@@ -92,8 +93,8 @@ function trayRow(defs) {
   return defs.map(([id, label, view], i) => ({ id, label, ...(view ? { view } : {}), at: { x: x0 + i * pitch + w / 2, y: 61 }, size: { w, h: 21 }, cell: 23.2, cellH: 19 }));
 }
 
-function benchTable(items, tester, trays, cardPos = CARD_AT) {
-  const cards = items.map((s, i) => solidCard(s.id, s.solid, s.label ?? s.id, cardPos[i]));
+function benchTable(items, tester, trays, cardPos = CARD_AT, { showStruct = false } = {}) {
+  const cards = items.map((s, i) => solidCard(s.id, s.solid, s.label ?? s.id, cardPos[i], showStruct ? { props: { solid: s.solid, showStruct: true } } : {}));
   return matterTable({
     bounds: { w: 150, h: 72 },
     recorder: { at: { x: 147.4, y: 2.4 }, size: { w: 5, h: 3.4 } },
@@ -128,13 +129,12 @@ function fileCheck(items, say, mustTest = null) {
 const cap = text => text.charAt(0).toUpperCase() + text.slice(1);
 const NOT_TESTED = p => cap(`${p.label} has not been tested yet.`);
 
-/** Stage 1: what the heater did to the sample, and the tray it sits in. */
+/** Stage 1: what the conductivity test showed for the sample, and the tray it sits in. */
 const meltSay = (p, tray) => {
-  const m = p.props.melt;
-  if (!m) return NOT_TESTED(p);
-  const did = m.held ? `stayed solid up to ${m.maxT} °C` : `melted at ${meltText(m)}`;
-  const lamp = p.props.cur ? (p.props.cur.cold ? ', and conducted electricity when cold' : ', and did not conduct electricity when cold') : ', and has not been tested for conductivity';
-  return cap(`${p.label} ${did}${lamp}, so it does not belong in "${tray}".`);
+  if (!p.props.cur) return NOT_TESTED(p);
+  const c = p.props.cur;
+  const did = c.cold ? 'conducted electricity when cold and when molten' : c.molten ? 'conducted electricity when molten' : 'did not conduct electricity cold or molten';
+  return cap(`${p.label} ${did}, so it does not belong in "${tray}".`);
 };
 
 /** Stage 3: the shape of the trace. */
@@ -158,24 +158,24 @@ const recordSay = (p, tray) => {
 export const STAGES = [
   /* ---------------------------------------------------------------- 1 */
   (() => {
-    const tester = solidTestFixture('tester', TESTER_AT, { tests: ['melt', 'current'], T0: -40, maxT: 200 });
+    const tester = solidTestFixture('tester', TESTER_AT, { tests: ['current'], T0: -40, maxT: 1000, title: 'Conductivity Tester' });
     return {
       id: 's1-melt',
-      title: 'Five Solids',
-      briefing: 'A molecular solid is made of whole molecules held together only by weak attractions between them. The lamp lights if a solid conducts electricity.',
+      title: 'Molecular Solids',
+      briefing: 'A molecular solid is made of whole, neutral molecules held together by intermolecular forces. Molecular solids do not conduct electricity, even when melted.',
       prompt: 'Which of these five samples are molecular solids?',
       widget,
-      table: benchTable(S1, tester, [['grips', 'Molecular solid'], ['stronger', 'Not molecular']]),
+      table: benchTable(S1, tester, [['grips', 'Molecular solid'], ['stronger', 'Not molecular']], CARD_AT, { showStruct: true }),
       hints: [
-        'Test each sample in the tester with both Melt and Current, then sort them into the two trays.',
-        'Compare each sample\'s melting trace with whether it conducts electricity when cold or molten.',
-        'A molecular solid melts at a low temperature and does not conduct electricity.'
+        'Test each sample in the tester with "Test", then sort them into the two trays.',
+        'Look at both the 3D structure on each card and whether it conducts electricity when solid or melted.',
+        'A molecular solid is made of separate neutral molecules and does not conduct electricity when solid or melted.'
       ],
-      check: fileCheck(S1, meltSay, t => S1.map(s => t.pieces[s.id]).find(p => !p.props.melt && !p.props.cur)),
+      check: fileCheck(S1, meltSay, t => S1.map(s => t.pieces[s.id]).find(p => !p.props.cur)),
       reward: {
-        log: 'Ice, iodine, and naphthalene melted low and did not conduct; gallium melted low and conducted.',
+        log: 'Ice, iodine, and mothball did not conduct electricity cold or melted; gallium and salt conducted.',
         title: 'Molecular Solids',
-        body: 'Ice, iodine, and naphthalene are molecular solids: weak attractions make them melt easily, and they do not conduct electricity. Gallium melts low too, but it conducts electricity because it is a metal.'
+        body: 'Ice, iodine, and mothball (naphthalene) are molecular solids: they are made of neutral molecules with no free charges, so they do not conduct electricity even when melted.'
       }
     };
   })(),
@@ -190,12 +190,12 @@ export const STAGES = [
     widget,
     table: matterTable({
       pieces: [
-        note('alike', 'Both melt at one sharp temperature', { x: 30, y: 14 }),
-        note('differ', 'Quartz melts sharply; glass softens gradually', { x: 74, y: 14 }),
-        note('higher', 'Glass melts at a higher sharp temperature', { x: 30, y: 34 })
+        note('alike', 'Both melt at one sharp temperature', { x: 30, y: 16 }),
+        note('differ', 'Quartz melts sharply; glass softens gradually', { x: 74, y: 16 }),
+        note('higher', 'Glass melts at a higher sharp temperature', { x: 52, y: 36 })
       ],
-      fixtures: [leadFixture('lead', { x: 117, y: 52 }, { scene: 'heater', w: 44, h: 24, leftLabel: 'SOLID' })],
-      zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 124, y: 24 }, size: { w: 40, h: 15 } }] }
+      fixtures: [],
+      zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 124, y: 26 }, size: { w: 40, h: 15 } }] }
     }),
     hints: [
       'Read the three prediction cards and drag your choice into the slot.',
@@ -234,8 +234,8 @@ export const STAGES = [
       table: benchTable(S3, tester, [['one', 'Melts at one temperature'], ['range', 'Softens over a range']], CARD_AT_4),
       hints: [
         'Heat each sample in the tester with "Heat", then sort them into the two trays.',
-        'Compare each sample\'s particle arrangement with how its stiffness curve drops as it heats up.',
-        'Particles in a repeating pattern break free all at once, while disordered particles soften gradually.'
+        'Compare each sample\'s 3D particle arrangement with how its stiffness curve drops as it heats up.',
+        'Particles in a repeating pattern melt all at once, while disordered particles soften gradually.'
       ],
       check: fileCheck(S3, traceSay, t => S3.map(s => t.pieces[s.id]).find(p => !p.props.melt)),
       get reward() {
@@ -252,20 +252,183 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 4 */
   (() => {
+    const choices = [
+      note('same', 'In a crystal, every bond sits in the same repeating arrangement and gives way at the same temperature; in glass, irregular bonds vary in strength and give way gradually', { x: 46, y: 16 }, { w: 78 }),
+      note('atoms', 'Glass contains heavier atoms that take longer to warm up than quartz', { x: 46, y: 38 }, { w: 78 }),
+      note('weak', 'Glass has no chemical bonds at all, only loose atoms', { x: 46, y: 58 }, { w: 78 })
+    ];
+    return {
+      id: 's3b-why-amorphous',
+      title: 'Why Glass Softens Gradually',
+      prompt: 'Why does crystalline quartz melt at one sharp temperature while amorphous glass softens over a range?',
+      widget,
+      table: matterTable({
+        bounds: { w: 150, h: 72 },
+        pieces: choices,
+        fixtures: [],
+        zones: { slots: [{ id: 'why', label: 'Why they differ', at: { x: 118, y: 36 }, size: { w: 46, h: 18 } }] }
+      }),
+      hints: [
+        'Compare the 3D atomic patterns of quartz and fused silica you just saw.',
+        'Both are made of the exact same silicon and oxygen atoms bonded together—only the regularity of the pattern differs.',
+        'If every bond sits in an identical environment, they all break at the same energy; if the environments vary, weaker spots give way first.'
+      ],
+      check(state) {
+        const t = state.table;
+        const card = choices.find(c => t.pieces[c.id].zone === 'slot:why');
+        if (!card) return { ok: false, notYet: true, msg: 'Place an explanation card in the slot.' };
+        if (card.id === 'same') return { ok: true };
+        if (card.id === 'atoms') return { ok: false, msg: 'Quartz and fused silica glass are made of the exact same Si and O atoms.' };
+        return { ok: false, msg: 'Glass is still a rigid solid up to over 1000 °C—its atoms are strongly bonded, just without a repeating pattern.' };
+      },
+      reward: {
+        log: 'Repeating environments break together; irregular environments soften over a range.',
+        title: 'Why Order Controls Melting',
+        body: 'In a crystalline solid, every bond sits in the same repeating arrangement, so all of them give way at one temperature. In an amorphous solid, irregular bond angles and lengths mean weaker spots loosen first and stronger spots later.'
+      }
+    };
+  })(),
+
+  /* ---------------------------------------------------------------- 5 */
+  (() => {
+    const cell = cellFixture('cell', { x: 35, y: 23 });
+    const samples = [
+      liquidCard('ice', 'H2O', 'ice', { x: 14, y: 54 }, { shown: '0 °C', phase: 'ice' }),
+      liquidCard('water', 'H2O', 'water', { x: 38, y: 54 }, { shown: '0 °C', phase: 'water' })
+    ];
+    const pics = [packCard('pa', 'A', { x: 70, y: 54 }, 'packed'), packCard('pb', 'B', { x: 100, y: 54 }, 'open')];
+    const tray = (id, label, x) => ({ id, label, at: { x, y: 26 }, size: { w: 30, h: 36 }, cell: 26, cellH: 21, single: true });
+    return {
+      id: 's3c-ice-density',
+      title: 'Why Ice Floats',
+      briefing: 'Water is unusual: solid ice is less dense than liquid water at 0 °C. Weigh equal 1 cm³ cubes of each and compare the 3D molecular arrangements.',
+      prompt: 'Which 3D molecular arrangement is crystalline ice, and which is liquid water at 0 °C?',
+      widget,
+      table: matterTable({
+        pieces: [...samples, ...pics],
+        fixtures: [cell.fixture],
+        zones: { slots: [cell.slot], trays: [tray('ice', 'Ice', 94), tray('water', 'Liquid water', 128)] }
+      }),
+      hints: [
+        'Weigh both equal-volume samples in the box, then drag each 3D molecule box into its matching tray.',
+        'Compare the masses of the two equal cubes and count how many water molecules fit in each 3D arrangement.',
+        'Fewer molecules in the same volume means less mass per cubic centimeter—lower density.'
+      ],
+      check(state) {
+        const t = state.table;
+        const inTray = id => whereIs(t, id);
+        if (!t.zones.trays[inTray('pa')] || !t.zones.trays[inTray('pb')]) return { ok: false, notYet: true, msg: 'Place both molecule boxes in trays.' };
+        if (inTray('pb') === 'ice' && inTray('pa') === 'water') return { ok: true };
+        const bad = inTray('pb') !== 'ice' ? 'pb' : 'pa';
+        const other = bad === 'pb' ? 'pa' : 'pb';
+        const n = id => t.pieces[id].props.n;
+        return { ok: false, msg: `Box ${t.pieces[bad].label} has ${n(bad)} molecules and Box ${t.pieces[other].label} has ${n(other)}, so Box ${t.pieces[bad].label} does not match "${t.zones.trays[inTray(bad)].label}".` };
+      },
+      reward: {
+        log: 'Ice\'s open hydrogen-bonded crystal holds fewer molecules per cubic centimeter than liquid water.',
+        title: 'Why Ice Floats',
+        body: 'Hydrogen bonds lock solid ice into an open, repeating crystal lattice with extra empty space between molecules. When ice melts, that open structure collapses slightly so liquid water packs more molecules into the same volume.'
+      }
+    };
+  })(),
+
+  /* ---------------------------------------------------------------- 6 */
+  (() => {
+    const cards = [
+      note('metal', 'Free-moving sea of electrons lets charge flow even while solid', { x: 34, y: 58 }, { w: 44 }),
+      note('ionic', 'Charged ions are locked in place when solid, but move freely once melted', { x: 82, y: 58 }, { w: 44 }),
+      note('molnet', 'No free electrons or ions—all charges stay bound in neutral molecules or covalent bonds', { x: 128, y: 58 }, { w: 44 })
+    ];
+    const tRow = [
+      { id: 'both', label: 'Metallic (conducts solid & molten)', at: { x: 28, y: 22 }, size: { w: 44, h: 28 }, cell: 42, cellH: 18, single: true },
+      { id: 'molten', label: 'Ionic (conducts molten only)', at: { x: 76, y: 22 }, size: { w: 44, h: 28 }, cell: 42, cellH: 18, single: true },
+      { id: 'neither', label: 'Molecular / Network (never conducts)', at: { x: 124, y: 22 }, size: { w: 44, h: 28 }, cell: 42, cellH: 18, single: true }
+    ];
+    const want = { metal: 'both', ionic: 'molten', molnet: 'neither' };
+    return {
+      id: 's4a-conduct-why',
+      title: 'Refresher: Why Solids Conduct',
+      briefing: 'Before identifying unknown solids, review the four main solid types—metallic, ionic, covalent network, and molecular—and why each behaves the way it does.',
+      prompt: 'Match each particle-level reason to the kind of solid whose conductivity it explains.',
+      widget,
+      table: matterTable({ bounds: { w: 152, h: 74 }, pieces: cards, fixtures: [], zones: { trays: tRow } }),
+      hints: [
+        'Drag each particle-level explanation card into the matching solid type tray.',
+        'Electricity flows only when charged particles (electrons or ions) are free to move.',
+        'Metals have mobile electrons at all times; ionic solids only free their ions when melted.'
+      ],
+      check(state) {
+        const t = state.table;
+        if (Object.keys(want).some(id => !t.zones.trays[whereIs(t, id)])) return { ok: false, notYet: true, msg: 'Place all three explanation cards in trays.' };
+        const bad = Object.keys(want).find(id => whereIs(t, id) !== want[id]);
+        if (!bad) return { ok: true };
+        return { ok: false, msg: `Check whether "${t.pieces[bad].label}" gives mobile charges when solid, only when molten, or never.` };
+      },
+      reward: {
+        log: 'Mobile electrons explain metals; mobile molten ions explain salts; bound charges explain molecular and network solids.',
+        title: 'Why Conductivity Separates Solids',
+        body: 'Metals conduct when solid via free electrons, and ionic solids conduct once melting frees their ions. Molecular and network solids have no free charges, so they never conduct.'
+      }
+    };
+  })(),
+
+  /* ---------------------------------------------------------------- 7 */
+  (() => {
+    const cards = [
+      note('metal', 'Positive ion layers slide past each other inside the electron sea → flattens', { x: 38, y: 47 }, { w: 66 }),
+      note('ionic', 'Shifting a layer forces like-charged ions together so they repel → shatters', { x: 112, y: 47 }, { w: 66 }),
+      note('network', 'Strong covalent bonds link every atom in 3D → shatters & melts very high', { x: 38, y: 69 }, { w: 66 }),
+      note('molecular', 'Only weak IMFs hold whole molecules together → crumbles & melts low', { x: 112, y: 69 }, { w: 66 })
+    ];
+    const tRow = [
+      { id: 'metallic', label: 'Metallic', at: { x: 21, y: 20 }, size: { w: 34, h: 28 }, cell: 32, cellH: 18, single: true },
+      { id: 'ionic', label: 'Ionic', at: { x: 57, y: 20 }, size: { w: 34, h: 28 }, cell: 32, cellH: 18, single: true },
+      { id: 'network', label: 'Network', at: { x: 93, y: 20 }, size: { w: 34, h: 28 }, cell: 32, cellH: 18, single: true },
+      { id: 'molecular', label: 'Molecular', at: { x: 129, y: 20 }, size: { w: 34, h: 28 }, cell: 32, cellH: 18, single: true }
+    ];
+    const want = { metal: 'metallic', ionic: 'ionic', network: 'network', molecular: 'molecular' };
+    return {
+      id: 's4b-strike-why',
+      title: 'Refresher: Strength and Shape',
+      prompt: 'Match each molecular explanation to the solid type whose hammer and melting behavior it explains.',
+      widget,
+      table: matterTable({ bounds: { w: 150, h: 84 }, pieces: cards, fixtures: [], zones: { trays: tRow } }),
+      hints: [
+        'Drag each explanation card into the matching solid type tray.',
+        'Compare what breaks or slides when you hit or heat each solid.',
+        'Stronger bonds throughout a 3D network give the highest melting points; weak IMFs between separate molecules give the lowest.'
+      ],
+      check(state) {
+        const t = state.table;
+        if (Object.keys(want).some(id => !t.zones.trays[whereIs(t, id)])) return { ok: false, notYet: true, msg: 'Place all four explanation cards in trays.' };
+        const bad = Object.keys(want).find(id => whereIs(t, id) !== want[id]);
+        if (!bad) return { ok: true };
+        return { ok: false, msg: `Look at what particles are described in "${t.pieces[bad].label}"—it belongs in a different tray.` };
+      },
+      reward: {
+        log: 'Particle bonding explains why each solid type bends, shatters, or melts where it does.',
+        title: 'Four Solid Types',
+        body: 'Metals flatten as layers slide in free electrons, while ionic solids shatter when like charges align. Network solids melt highest via 3D covalent bonds; molecular solids melt lowest via weak IMFs.'
+      }
+    };
+  })(),
+
+  /* ---------------------------------------------------------------- 8 */
+  (() => {
     const tester = solidTestFixture('tester', TESTER_AT, {});
     return {
       id: 's4-sealed',
       title: 'Four Sealed Solids',
       briefing: {
         speaker: 'Vess',
-        body: 'Test each sealed solid with Melt, Strike, and Current in the tester to compare how metals, ionic, network, and molecular solids behave.'
+        body: 'Use what you just reviewed: test each sealed solid with Melt, Strike, and Current in the tester to identify all four types.'
       },
       prompt: 'What kind of solid is each sealed sample?',
       widget,
       table: benchTable(S4, tester, [['metallic', 'Metallic'], ['ionic', 'Ionic'], ['network', 'Network'], ['molecular', 'Molecular']]),
       hints: [
         'Drag a sample into the tester, pick Melt, Strike, or Current on the Mode dial, and press "Test".',
-        'Compare the melt trace, the hammer result, and whether each sample conducts electricity cold or molten.',
+        'Compare the melt trace, the 3D hammer result, and whether each sample conducts electricity cold or molten.',
         'Use the hammer, heater, and conductivity test together: no single test separates all four kinds.'
       ],
       check: fileCheck(S4, recordSay, t => S4.map(s => t.pieces[s.id]).find(p => !p.props.melt && !p.props.strike && !p.props.cur)),
@@ -277,7 +440,7 @@ export const STAGES = [
     };
   })(),
 
-  /* ---------------------------------------------------------------- 5 */
+  /* ---------------------------------------------------------------- 9 */
   (() => {
     const tester = solidTestFixture('tester', { x: 39, y: 23.5 }, { tests: ['melt'], view: 'trace', w: 74, title: 'Melt & Trace Viewer' });
     const cardPos5 = [{ x: 89, y: 14 }, { x: 113, y: 14 }, { x: 137, y: 14 }, { x: 89, y: 35.5 }, { x: 113, y: 35.5 }];
@@ -314,30 +477,30 @@ export const STAGES = [
     };
   })(),
 
-  /* ---------------------------------------------------------------- 6 */
+  /* ---------------------------------------------------------------- 10 */
   (() => {
-    const tester = solidTestFixture('tester', TESTER_AT, { tests: ['melt', 'strike'], view: 'trace', w: 66, maxT: 500, title: 'Polymer Tester' });
+    const tester = solidTestFixture('tester', TESTER_AT, { tests: ['melt', 'strike'], view: 'trace', w: 68, maxT: 500, title: 'Chain Tester', hideFooter: true });
     const polySay = (card, tray) => `${cap(card.label)} melted at ${meltText(card.props.melt)} and ${card.props.strike} under the hammer, which does not match "${tray}".`;
     return {
       id: 's6-polymers',
-      title: 'Long Chains and Cross-Links',
+      title: 'Tangled vs Non-Tangled Chains',
       briefing: {
         speaker: SPEAKER,
-        body: 'A polymer is made of long chain-like molecules. Heat and strike all three samples in the tester to compare how they soften and break.'
+        body: 'Look at the 3D structures on the three sample cards. Test each sample with Melt and Strike to see which ones soften and bend versus stay rigid.'
       },
-      prompt: 'Which solids are held only by dispersion between molecules or chains, and which by covalent cross-links?',
+      prompt: 'Which samples are made of non-tangled chains (or separate molecules) and which are locked together as tangled chains?',
       widget,
-      table: benchTable(S6, tester, [['chains', 'Dispersion (molecules/chains)'], ['crosslink', 'Covalent cross-links']]),
+      table: benchTable(S6, tester, [['chains', 'Non-tangled chains'], ['crosslink', 'Tangled chains']], CARD_AT, { showStruct: true }),
       hints: [
         'Heat and strike each sample in the tester, then sort them into trays.',
-        'Compare the softening temperature of polyethylene with naphthalene and with the cross-linked resin.',
-        'Unlinked chains soften over a low range and flatten; covalent cross-links keep the solid rigid and brittle.'
+        'Compare whether each sample softens and flattens or stays rigid and shatters.',
+        'Chains that are not tied together can slide past each other when heated; chains locked together stay rigid.'
       ],
       check: fileCheck(S6, polySay, t => S6.map(s => t.pieces[s.id]).find(p => !p.props.melt && !p.props.strike)),
       reward: {
-        log: 'Long chains softened over a range above naphthalene; cross-linked resin stayed rigid.',
-        title: 'Polymers and Cross-Linking',
-        body: 'Polyethylene softens higher than small naphthalene molecules because longer chains have stronger dispersion forces. Covalent cross-links lock chains together so the resin stays rigid until high heat.'
+        log: 'Non-tangled chains softened and bent; tangled, locked chains stayed rigid.',
+        title: 'Chain Structure and Strength',
+        body: 'Separate molecules and non-tangled chains are held only by intermolecular attractions, so they soften easily when heated. When chains are tied together into a tangled network, they cannot slide apart and stay rigid.'
       }
     };
   })()
@@ -372,9 +535,13 @@ const file = (s, tray, dials = [null]) => [
 const fileAll = (items, dials, override = {}) => items.flatMap(s => file(s, override[s.id], dials));
 
 export const SOLUTIONS = [
-  fileAll(S1, [1, 2]),
+  fileAll(S1),
   [put('differ', 'slot:guess')],
   fileAll(S3),
+  [put('same', 'slot:why')],
+  [put('ice', 'slot:cell.well'), { run: 'cell' }, put('water', 'slot:cell.well'), { run: 'cell' }, put('pb', 'tray:ice'), put('pa', 'tray:water')],
+  [put('metal', 'tray:both'), put('ionic', 'tray:molten'), put('molnet', 'tray:neither')],
+  [put('metal', 'tray:metallic'), put('ionic', 'tray:ionic'), put('network', 'tray:network'), put('molecular', 'tray:molecular')],
   fileAll(S4, [1, 2, 3]),
   fileAll(S5),
   fileAll(S6, [1, 2])
@@ -382,9 +549,13 @@ export const SOLUTIONS = [
 
 /** A plausible wrong answer per stage. Each must be refused, and must say why. */
 export const MISSES = [
-  fileAll(S1, [1, 2], { gallium: 'grips' }),
+  fileAll(S1, [null], { gallium: 'grips' }),
   [],
   fileAll(S3, [null], { silica: 'one' }),
+  [put('atoms', 'slot:why')],
+  [put('ice', 'slot:cell.well'), { run: 'cell' }, put('water', 'slot:cell.well'), { run: 'cell' }, put('pa', 'tray:ice'), put('pb', 'tray:water')],
+  [put('metal', 'tray:molten'), put('ionic', 'tray:both'), put('molnet', 'tray:neither')],
+  [put('metal', 'tray:ionic'), put('ionic', 'tray:metallic'), put('network', 'tray:network'), put('molecular', 'tray:molecular')],
   fileAll(S4, [1, 2, 3], { x1: 'ionic', x4: 'network' }),
   fileAll(S5, [null], { x1: 'ionic', x5: 'amorphous' }),
   fileAll(S6, [1, 2], { polyethylene: 'crosslink' })

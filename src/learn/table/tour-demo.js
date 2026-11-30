@@ -114,7 +114,7 @@ export async function stageDemo(load, index, { max = 4, gap = 1.6 } = {}) {
       s.drag = { piece: action.join[0], from: { ...now.pieces[action.join[0]].at }, to: { ...now.pieces[action.join[1]].at } };
     } else if (action.place?.piece && table.pieces[action.place.piece]) {
       const to = where(action.place.to);
-      if (to) s.drag = { piece: action.place.piece, to };
+      if (to) s.drag = { piece: action.place.piece, from: { ...(now.pieces[action.place.piece]?.at || table.pieces[action.place.piece].at) }, to };
     } else if (action.run) {
       s.press = typeof action.run === 'string' ? action.run : action.run.fixture;
     } else if (action.setDial) {
@@ -285,7 +285,15 @@ export async function buildLiveDemo(table, step) {
     }
   } else if (step.pc && table.pieces?.[step.pc]) {
     const p = table.pieces[step.pc];
-    if (p.kind === 'element' || p.kind === 'hub' || p.kind === 'shift' || p.kind === 'gcard' || p.kind === 'claim' || p.kind === 'card' || p.kind === 'mixc' || p.kind === 'rtile' || p.kind === 'rxnc' || p.kind === 'kval' || p.kind === 'chc' || p.kind === 'dgc' || p.kind === 'stmt' || p.kind === 'arr' || p.kind === 'tag' || p.kind === 'pbox' || p.kind === 'note') {
+    if (p.kind === 'tag') {
+      const tray = Object.values(table.zones?.trays || {}).find(z => `tray:${z.id}` !== p.zone && (!z.accepts || z.accepts.includes(p.kind)));
+      if (tray) {
+        steps.push({ at, drag: { piece: p.id, from: { ...p.at }, to: tray.at }, action: { place: { piece: p.id, to: `tray:${tray.id}` } } });
+        at += 1.5;
+      } else {
+        return null;
+      }
+    } else if (p.kind === 'element' || p.kind === 'hub' || p.kind === 'shift' || p.kind === 'gcard' || p.kind === 'claim' || p.kind === 'card' || p.kind === 'mixc' || p.kind === 'rtile' || p.kind === 'rxnc' || p.kind === 'kval' || p.kind === 'chc' || p.kind === 'dgc' || p.kind === 'stmt' || p.kind === 'arr' || p.kind === 'pbox' || p.kind === 'note') {
       // Highlight without giving away a sort, prediction, or answer-slot choice.
       return null;
     } else if (p.kind === 'block') {
@@ -409,7 +417,7 @@ export async function playLiveTourDemo(tabletop, table, step, onPointer) {
       if (reduced || t < s.at - LEAD || t > s.at + 0.35) return;
       const k = Math.min(1, Math.max(0, (t - (s.at - LEAD)) / LEAD));
       if (s.drag && d.table.pieces[s.drag.piece]) {
-        const from = d.table.pieces[s.drag.piece].at;
+        const from = s.drag.from || d.table.pieces[s.drag.piece].at;
         const pos = { x: from.x + (s.drag.to.x - from.x) * ease(k), y: from.y + (s.drag.to.y - from.y) * ease(k) };
         if (t < s.at) { shown[s.drag.piece] = pos; hand = pos; pressing = k > 0.12; }
         else hand = s.drag.to;

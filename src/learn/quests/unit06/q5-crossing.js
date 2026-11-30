@@ -100,8 +100,6 @@ export const STAGES = [
       title: 'Ice · 18.0 g', T0: -20, phase0: 'solid', pulses: [1, 3, 8], pulseStart: 1, window: false, cursor: 'mk',
       plot: { xMin: 0, xMax: 10, yMin: -30, yMax: 40, xStep: 2, yStep: 10 }
     });
-    rec.props.gate = { fixtureDial: 'mk', dial: 'value', start: 0 };
-    rec.props.gateMsg = 'Set your guess on the Answer dial first, then press "Heat".';
     return {
       id: 's1-curve',
       title: 'Ice on the Heater',
@@ -112,9 +110,9 @@ export const STAGES = [
         fixtures: [rec, markerFixture('mk', 'Answer (kJ)', { x: 126, y: 14 }, { min: 0, max: 10, step: 0.5, start: 0, unit: 'kJ' })]
       }),
       hints: [
-        'Set your prediction on the Answer dial first, then press "Heat" to trace the curve.',
+        'Press "Heat" to trace the curve, then set the Answer dial to where the flat line ends.',
         'Watch the thermometer and the curve as more heat is added.',
-        'Read the heat on the bottom axis where the flat stretch ends, and set the Answer dial there.'
+        'Read the heat on the bottom axis where the flat line ends and the temperature starts rising again.'
       ],
       check(state) {
         const t = state.table;
@@ -130,7 +128,7 @@ export const STAGES = [
       reward: {
         log: 'Ice stayed at 0 °C while about 6 kJ melted it.',
         title: 'The Heating Curve',
-        body: 'A heating curve graphs temperature against heat added. The temperature stayed flat at 0 °C while 6 kJ melted the ice, showing that added heat does not always raise temperature.'
+        body: 'The line stays flat at 0 °C because all the added heat goes toward melting the ice instead of increasing its temperature.'
       }
     };
   })(),
@@ -145,12 +143,12 @@ export const STAGES = [
     widget,
     table: matterTable({
       pieces: [
-        note('lost', 'It leaks out of the cup into the air', { x: 30, y: 14 }),
-        note('apart', 'It frees the molecules from each other', { x: 74, y: 14 }),
-        note('other', 'It warms the cup walls instead of the ice', { x: 30, y: 34 })
+        note('lost', 'It leaks out of the cup into the air', { x: 30, y: 16 }),
+        note('apart', 'It frees the molecules from each other', { x: 74, y: 16 }),
+        note('other', 'It warms the cup walls instead of the ice', { x: 52, y: 36 })
       ],
-      fixtures: [mleadFixture('lead', { x: 117, y: 52 }, { scene: 'pull', w: 44, h: 24 })],
-      zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 124, y: 24 }, size: { w: 40, h: 15 } }] }
+      fixtures: [],
+      zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 124, y: 26 }, size: { w: 40, h: 15 } }] }
     }),
     hints: [
       'Drag your chosen prediction card into the slot.',
@@ -201,8 +199,8 @@ export const STAGES = [
         const verdict = guess === 'apart' ? 'The particle window matched your prediction. ' : guess && GUESS_LABEL[guess] ? 'The particle window disagreed with your prediction. ' : '';
         return {
           log: 'The molecules broke free from each other while the temperature stayed flat.',
-          title: 'Heat Against the Attraction',
-          body: `${verdict}While the temperature stayed flat, the heat overcame attractions between molecules: first freeing them from ice, then separating them into steam.`
+          title: 'Why the Line Stays Flat',
+          body: `${verdict}The line stays flat because all the added heat goes toward melting or boiling (breaking attractions between molecules), so the temperature does not increase.`
         };
       }
     };
@@ -221,7 +219,7 @@ export const STAGES = [
       prompt: 'How many kilojoules of heat does it take to melt 36.0 g of ice at 0 °C?',
       entry: { id: 'kj', label: 'Heat to melt', unit: 'kJ' },
       widget,
-      table: matterTable({ fixtures: [rec, plaqueFixture('ref', 'What you may use', { x: 126, y: 14 }, ['1 mol of water = 18.0 g', '36.0 g = 2.00 mol'], { w: 44 })] }),
+      table: matterTable({ fixtures: [rec, plaqueFixture('ref', 'Helpful Information', { x: 126, y: 14 }, ['1 mol of water = 18.0 g', '36.0 g = 2.00 mol'], { w: 44 })] }),
       hints: [
         'Use the "Heat" button to melt the 18.0 g cup of ice, then enter your answer below.',
         'Check how much heat melted the 18.0 g (1.00 mol) cup of ice on the heating curve.',
@@ -252,19 +250,19 @@ export const STAGES = [
       id: 's5-whole',
       title: 'Water to Steam',
       briefing: {
-        body: 'A sloped stretch takes mass × specific heat (c) × temperature change (ΔT). A flat stretch takes moles × heat of fusion or vaporization.',
+        body: 'Split a multi-step heating process into separate steps and add them together: warming a single state uses mass × specific heat × temperature change (q = m c ΔT), while melting or boiling at a constant temperature uses moles × heat of fusion (or vaporization).',
         worked: [
           'Example: 9.0 g (0.50 mol) of ice at 0 °C to water at 50 °C:',
-          'melt: 0.50 mol × 6.01 = 3.01 kJ',
-          'warm: 9.0 g × 4.184 × 50 = 1.88 kJ',
-          'total 4.89 kJ'
+          'Step 1 (melt ice): 0.50 mol × 6.01 kJ/mol = 3.01 kJ',
+          'Step 2 (warm water): 9.0 g × 4.184 J/(g·°C) × 50 °C = 1.88 kJ',
+          'Total: 3.01 + 1.88 = 4.89 kJ'
         ]
       },
       prompt: 'How many kilojoules of heat turn 18.0 g of liquid water at 0 °C into steam at 100 °C?',
       entry: { id: 'kj', label: 'Heat needed', unit: 'kJ' },
       widget,
       table: matterTable({
-        fixtures: [rec, plaqueFixture('ref', 'What you may use', { x: 126, y: 18 }, [
+        fixtures: [rec, plaqueFixture('ref', 'Helpful Information', { x: 126, y: 18 }, [
           'Water: 4.184 J/(g·°C)', 'Boiling: 40.65 kJ/mol', '1 mol of water is 18.0 g'
         ], { w: 44 })]
       }),
@@ -295,25 +293,26 @@ export const STAGES = [
       sampleCard('s100', 'Steam 100 °C', { x: 44, y: 59 }, { grams: 1, T: 100, phase: 'gas' })
     ];
     const choices = [
-      stmt('condense', 'From condensing to liquid water', { x: 126, y: 8 }),
-      stmt('cool', 'From cooling the liquid to body temperature', { x: 126, y: 22 }),
-      stmt('hotter', 'From being hotter than the water', { x: 126, y: 36 })
+      stmt('condense', 'Steam releases extra heat when it condenses into liquid', { x: 126, y: 8 }),
+      stmt('cool', 'Liquid water releases more heat as it cools to body temperature', { x: 126, y: 22 }),
+      stmt('hotter', 'Steam starts at a higher temperature than the water', { x: 126, y: 36 })
     ];
     return {
       id: 's6-burn',
-      title: 'A Burn',
-      prompt: 'Why does 100 °C steam release far more heat onto a hand than 100 °C liquid water?',
+      title: 'Cooling Steam and Water',
+      briefing: 'Cool both 1.00 g samples from 100 °C down to 37 °C in the cooler. Watch the molecules and compare how much heat each sample releases.',
+      prompt: 'After cooling both 100 °C samples to 37 °C, what explains the difference in the heat they release?',
       widget,
       table: matterTable({
         bounds: { w: 150, h: 72 },
         pieces: [...cards, ...choices],
         fixtures: [cool.fixture],
-        zones: { slots: [cool.slot, { id: 'answer', label: 'Extra heat comes', at: { x: 126, y: 50 }, size: { w: 38, h: 14 } }] }
+        zones: { slots: [cool.slot, { id: 'answer', label: 'Explanation', at: { x: 126, y: 50 }, size: { w: 38, h: 14 } }] }
       }),
       hints: [
-        'Cool both samples in the cooler with "Cool", then place a card in the slot.',
-        'Compare the two cooling curves: steam starts with a long flat stretch before its temperature drops.',
-        'Think about what phase change steam undergoes at 100 °C during that flat stretch.'
+        'Put each sample card in the cooler and press "Cool", then place an explanation card in the slot.',
+        'Compare the total heat released (kJ) and watch what the steam molecules do during the flat line at 100 °C.',
+        'Boiling absorbed a large amount of heat to separate water molecules—reversing that process releases the same heat back.'
       ],
       check(state) {
         const t = state.table;
@@ -324,19 +323,19 @@ export const STAGES = [
           return { ok: false, msg: 'Cool both samples first to compare how much heat each releases.' };
         }
         if (card.id === 'hotter') return { ok: false, msg: 'Both samples start at 100 °C, yet steam releases 2.52 kJ while water releases 0.26 kJ.' };
-        return { ok: false, msg: 'Both samples cool from 100 °C to 37 °C, releasing only 0.26 kJ as liquid. Look at the long flat stretch on steam\'s curve.' };
+        return { ok: false, msg: 'Both samples cool from 100 °C to 37 °C as liquid (0.26 kJ). Look at the long flat line on steam\'s curve at 100 °C.' };
       },
       reward: {
         log: 'Steam at 100 °C released about ten times more heat than liquid water at 100 °C.',
-        title: 'Why Steam Burns',
-        body: 'Steam at 100 °C released 2.52 kJ per gram, while liquid water at 100 °C released only 0.26 kJ. Most of steam\'s heat comes from condensing into liquid water before it even cools.'
+        title: 'Condensation Releases Heat',
+        body: 'Steam at 100 °C released 2.52 kJ per gram, while liquid water at 100 °C released only 0.26 kJ. Most of steam\'s heat was released while condensing into liquid water at 100 °C.'
       }
     };
   })(),
 
   /* ---------------------------------------------------------------- 7 */
   (() => {
-    const map = phaseMapFixture('map', { x: 51, y: 28 });
+    const map = phaseMapFixture('map', { x: 51, y: 29 });
     return {
       id: 's7-diagram',
       title: 'Skipping the Liquid',

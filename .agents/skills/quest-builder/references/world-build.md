@@ -54,8 +54,11 @@ for it.
 - **One sky function** that is also the fog and the PMREM environment map.
 - **Materials from the PBR kit** (`src/three/materials/pbr-kit.js`); OpenGL-style normals, never
   compensated per material (`verify:normals`).
-- **Nothing overlaps.** No two bodies occupy the same space (`tools/lib/overlap.mjs`, tolerance 0.06 m),
-  nothing is buried, and every site can be walked to from the spawn.
+- **Nothing overlaps or z-fights.** No two bodies occupy the same space (`tools/lib/overlap.mjs`, tolerance 0.06 m),
+  nothing is buried, no coplanar surfaces z-fight (especially the ship landing pad, building walls/seams,
+  and tray/plate edges), and every site can be walked to from the spawn.
+- **Clean exit cameras.** Leaving a site or stage must orient the player's camera along the walkable path
+  toward the next landmark — never 1 m from a blank wall, drum, or crate.
 - **Only lamps are lit.** A lamp is a `lampMark` in the world's `LampPool` with a fixed light count; a
   changed count recompiles every material. Never add a `PointLight`. Lighting a cleared site must reuse
   pool lamps, not add lights.

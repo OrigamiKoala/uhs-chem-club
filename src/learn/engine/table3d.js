@@ -1588,6 +1588,12 @@ export class Table3D extends BenchViewer3D {
     const k = this.reduced ? 1 : 1 - Math.exp(-delta * 16);
     const held = this.state.carry.held;
     for (const [id, to] of Object.entries(this.targets())) {
+      if (this._previewShown && this._previewShown[id]) {
+        const ps = this._previewShown[id];
+        this.shown[id] = { x: ps.x, y: ps.y };
+        this.lifts[id] = this._previewDrag?.has(id) ? LIFT : 0;
+        continue;
+      }
       const cur = this.shown[id] || (this.shown[id] = { ...to });
       const dx = to.x - cur.x;
       const dy = to.y - cur.y;
@@ -1772,14 +1778,31 @@ export class Table3D extends BenchViewer3D {
   setPreview(state, shown = null) {
     if (state) {
       if (!this._savedState) this._savedState = this.state;
-      this.setState(state, { preview: true });
+      if (this.state !== state) this.setState(state, { preview: true });
       if (shown) {
-        for (const [id, pt] of Object.entries(shown)) this.shown[id] = { ...pt };
-        this.syncPieces();
+        this._previewShown = {};
+        this._previewDrag = new Set();
+        for (const [id, pt] of Object.entries(shown)) {
+          this._previewShown[id] = { x: pt.x, y: pt.y };
+          this.shown[id] = { x: pt.x, y: pt.y };
+          const p = state.pieces?.[id];
+          if (p && Math.hypot(pt.x - p.at.x, pt.y - p.at.y) > 0.25) {
+            this._previewDrag.add(id);
+            this.lifts[id] = LIFT;
+          } else {
+            this.lifts[id] = 0;
+          }
+        }
+        this.placePieces();
+      } else {
+        this._previewShown = null;
+        this._previewDrag = null;
       }
     } else if (this._savedState) {
       const s = this._savedState;
       this._savedState = null;
+      this._previewShown = null;
+      this._previewDrag = null;
       this.setState(s, { preview: true });
       this.settleToTargets(true);
     }

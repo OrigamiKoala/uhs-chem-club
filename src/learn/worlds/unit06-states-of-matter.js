@@ -58,7 +58,7 @@ export const UNIT_06 = {
       title: 'Types of Solids',
       line: 'Glass shatters and quartz does not. Same silicon, different order.',
       arena: 'bench',
-      stageCount: 6,
+      stageCount: 10,
       status: 'live',
       module: () => import('../quests/unit06/q4-solids.js')
     },
@@ -85,7 +85,7 @@ export const UNIT_06 = {
       title: 'Separating Mixtures',
       line: 'Get one thing out of another without changing either.',
       arena: 'bench',
-      stageCount: 7,
+      stageCount: 8,
       status: 'live',
       module: () => import('../quests/unit06/q7-separate.js')
     },

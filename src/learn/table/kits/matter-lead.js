@@ -13,7 +13,7 @@
 
 import { registerFixture } from './matter-registry.js';
 import { PLATE_COLORS } from '../../engine/plates.js';
-import { say, frameOf } from './matter-draw.js';
+import { say, frameOf, paintGlyph } from './matter-draw.js';
 import { gasAt, slideAt, shakeAt, h01, tri } from './matter-motion.js';
 
 const DUST = PLATE_COLORS.dust;
@@ -34,6 +34,32 @@ function paintLeadClip(ctx, f, state, b) {
   const w = f.size.w; const h = f.size.h; const top = 6;
   const box = (x, y, bw, bh) => { ctx.strokeStyle = DIM; ctx.lineWidth = 1; ctx.strokeRect(Math.round(F.x(x)) + 0.5, Math.round(F.y(y)) + 0.5, Math.round(F.len(bw)), Math.round(F.len(bh))); };
   const scene = f.props.scene;
+  if (scene === 'water-heat') {
+    // Tiny water molecules (O-H-H) heating from solid -> liquid -> gas with intact bonds, no iron.
+    const T = 9; const u = t % T;
+    const phase = u < 3 ? 0 : u < 6 ? 1 : 2;
+    box(3, top, w - 6, h - top - 3);
+    const unit = F.len(1.8);
+    const bx = 6; const by = top + 2.5; const bw = w - 12; const bh = h - top - 8;
+    for (let i = 0; i < 6; i++) {
+      let mx; let my;
+      if (phase === 0) {
+        const [dx, dy] = shakeAt(i, t, 0.35, 1.0);
+        mx = bx + (i % 3 + 0.5) * (bw / 3) + dx;
+        my = by + bh * 0.48 + Math.floor(i / 3) * (bh * 0.32) + dy;
+      } else if (phase === 1) {
+        const [dx, dy] = slideAt(i, t, 1.8, 1.1);
+        mx = bx + (i % 3 + 0.5) * (bw / 3) + dx;
+        my = by + bh * 0.4 + Math.floor(i / 3) * (bh * 0.36) + dy;
+      } else {
+        const [pu, pv] = gasAt(i, t, 1.6);
+        mx = bx + pu * bw;
+        my = by + pv * bh;
+      }
+      paintGlyph(ctx, 'H2O', F.x(mx), F.y(my), unit);
+    }
+    return;
+  }
   if (scene === 'pull') {
     const T = 9; const u = t % T;
     const apart = ease((u - 2) / 2.2) * (1 - ease((u - 6) / 1.6));
@@ -44,8 +70,8 @@ function paintLeadClip(ctx, f, state, b) {
     box(3, top, w - 6, h - top - 3);
     ctx.strokeStyle = AMBER; ctx.lineWidth = Math.max(1, F.len(0.45 * (1 - apart * 0.7)));
     ctx.beginPath(); ctx.moveTo(F.x(cx - gap + ax), F.y(cy + ay)); ctx.lineTo(F.x(cx + gap + bx), F.y(cy + by)); ctx.stroke(); ctx.lineWidth = 1;
-    if (!b.bodies) { dot(ctx, F, cx - gap + ax, cy + ay, 2.4, '#7a98b8'); dot(ctx, F, cx + gap + bx, cy + by, 2.4, '#7a98b8'); }
-    say(ctx, 'Pulling two molecules apart takes heat', F.x(cx), F.y(h - 5), F.size(1.8, 5.8), { align: 'center', color: DUST, maxW: F.len(w - 10) });
+    dot(ctx, F, cx - gap + ax, cy + ay, 2.4, '#7a98b8'); dot(ctx, F, cx + gap + bx, cy + by, 2.4, '#7a98b8');
+    say(ctx, 'Pulling two molecules apart takes energy', F.x(cx), F.y(h - 5), F.size(1.8, 5.8), { align: 'center', color: DUST, maxW: F.len(w - 10) });
     return;
   }
   if (scene === 'sealed') {
@@ -54,16 +80,14 @@ function paintLeadClip(ctx, f, state, b) {
     const fx = 12; const fw = w - 24; const levelY = top + (h - top) * 0.62;
     box(fx, top, fw, h - top - 3);
     ctx.fillStyle = 'rgba(111,143,176,0.28)'; ctx.fillRect(F.x(fx) + 1, F.y(levelY), F.len(fw) - 1, F.len(h - 3 - levelY));
-    if (!b.bodies) {
-      for (let i = 0; i < 14; i++) {
-        const [dx, dy] = slideAt(i, t, 0.6 + warm * 0.5, 0.8 + warm);
-        dot(ctx, F, fx + 3 + (i % 7) * ((fw - 6) / 6) + dx, levelY + 3 + Math.floor(i / 7) * 3.2 + dy, 0.8, '#cfe2f1');
-      }
-      const n = Math.round(2 + warm * 14);
-      for (let i = 0; i < n; i++) {
-        const [pu, pv] = gasAt(i, t, 1 + warm * 1.4);
-        dot(ctx, F, fx + 2 + pu * (fw - 4), top + 2 + pv * (levelY - top - 4), 0.8, DUST);
-      }
+    for (let i = 0; i < 14; i++) {
+      const [dx, dy] = slideAt(i, t, 0.6 + warm * 0.5, 0.8 + warm);
+      dot(ctx, F, fx + 3 + (i % 7) * ((fw - 6) / 6) + dx, levelY + 3 + Math.floor(i / 7) * 3.2 + dy, 0.8, '#cfe2f1');
+    }
+    const n = Math.round(2 + warm * 14);
+    for (let i = 0; i < n; i++) {
+      const [pu, pv] = gasAt(i, t, 1 + warm * 1.4);
+      dot(ctx, F, fx + 2 + pu * (fw - 4), top + 2 + pv * (levelY - top - 4), 0.8, DUST);
     }
     return;
   }
@@ -74,23 +98,18 @@ function paintLeadClip(ctx, f, state, b) {
     ctx.beginPath(); ctx.moveTo(F.x(8), F.y(meshY)); ctx.lineTo(F.x(w - 8), F.y(meshY)); ctx.stroke(); ctx.setLineDash([]);
     say(ctx, 'FILTER PAPER', F.x(w / 2), F.y(meshY - 1.5), F.size(1.7, 5.5), { align: 'center', color: DUST });
     say(ctx, 'CLEAN CUP', F.x(w / 2), F.y(h - 5), F.size(1.7, 5.5), { align: 'center', color: DIM });
-    if (!b.bodies) {
-      // Show the mixture pouring onto the paper without revealing what passes through before the student predicts.
-      for (let i = 0; i < 10; i++) {
-        const k = (t * (0.14 + 0.06 * h01(i, 1)) + h01(i, 2)) % 1;
-        dot(ctx, F, 14 + (w - 28) * h01(i, 3), top + 1.5 + k * (meshY - top - 3), 0.85, i % 3 === 0 ? '#d8c49a' : '#7fb2d9');
-      }
+    for (let i = 0; i < 10; i++) {
+      const k = (t * (0.14 + 0.06 * h01(i, 1)) + h01(i, 2)) % 1;
+      dot(ctx, F, 14 + (w - 28) * h01(i, 3), top + 1.5 + k * (meshY - top - 3), 0.85, i % 3 === 0 ? '#d8c49a' : '#7fb2d9');
     }
     return;
   }
   if (scene === 'water') {
     box(8, top, w - 16, h - top - 3);
     ctx.fillStyle = 'rgba(111,143,176,0.22)'; ctx.fillRect(F.x(8) + 1, F.y(top + 4), F.len(w - 16) - 2, F.len(h - top - 7));
-    if (!b.bodies) {
-      for (let i = 0; i < 12; i++) {
-        const [dx, dy] = slideAt(i, t, 0.9, 1.0);
-        dot(ctx, F, 14 + (i % 4) * ((w - 28) / 3) + dx, top + 8 + Math.floor(i / 4) * 5 + dy, 0.9, '#7fb2d9');
-      }
+    for (let i = 0; i < 12; i++) {
+      const [dx, dy] = slideAt(i, t, 0.9, 1.0);
+      dot(ctx, F, 14 + (i % 4) * ((w - 28) / 3) + dx, top + 8 + Math.floor(i / 4) * 5 + dy, 0.9, '#7fb2d9');
     }
     say(ctx, '500 mL WATER', F.x(w / 2), F.y(h - 5), F.size(1.7, 5.5), { align: 'center', color: DUST });
     return;

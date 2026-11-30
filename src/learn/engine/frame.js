@@ -1101,6 +1101,13 @@ export class LearnFrame {
         if (this.disposed || !host?.isConnected) return;
         this.modelView = m.mountModel(host, spec);
       }).catch(err => console.error('Model failed to mount:', err));
+    } else if (reward.anim) {
+      const host = this.el.widget.querySelector('.lq-reward');
+      const kind = reward.anim;
+      import('../../ui/mirrowen-explainers.js').then(m => {
+        if (this.disposed || !host?.isConnected) return;
+        this.modelView = m.mountMirrowenExplainer(host, kind);
+      }).catch(err => console.error('Explainer failed to mount:', err));
     }
     const dockCommit = this.el.dockCommit;
     if (dockCommit) {

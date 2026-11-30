@@ -45,8 +45,10 @@ export function paintGlyph(ctx, id, cx, cy, unit, { alpha = 1, cloud = false, ma
   ctx.globalAlpha = alpha;
   if (g.atoms.length === 1) {
     const r = (cloud ? cloudRadius(id) : 0.34) * unit;
-    ctx.fillStyle = cloud ? 'rgba(184,175,160,0.22)' : inkOf(g.atoms[0][0]);
+    ctx.fillStyle = cloud ? '#8e8679' : inkOf(g.atoms[0][0]);
+    if (cloud) ctx.globalAlpha = alpha * 0.45;
     ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
+    ctx.globalAlpha = alpha;
     ctx.strokeStyle = cloud ? DUST : STEEL; ctx.lineWidth = 1; ctx.stroke();
     ctx.fillStyle = inkOf(g.atoms[0][0]);
     ctx.beginPath(); ctx.arc(cx, cy, Math.max(1.5, unit * 0.08), 0, Math.PI * 2); ctx.fill();
@@ -156,10 +158,8 @@ function paintProbe(ctx, f, state, b) {
       const ionR = F.len((r.item.props.r / 140) * 1.9);
       const [sx, sy] = shakeAt(0, t, 0.22, speedAt(20));
       const ix = cx + F.len(sx); const iy = cy + F.len(sy);
-      if (!b.bodies) {
-        ctx.fillStyle = '#2f3d4a'; ctx.beginPath(); ctx.arc(ix, iy, ionR, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = DUST; ctx.stroke();
-      }
+      ctx.fillStyle = '#2f3d4a'; ctx.beginPath(); ctx.arc(ix, iy, ionR, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = DUST; ctx.stroke();
       const close = Math.max(0.65, r.item.props.r / 130);
       const wOff = [[-sep * 1.05 * close, -3.4], [sep * 1.05 * close, 3.4], [-sep * 0.9 * close, 3.6], [sep * 0.9 * close, -3.6]];
       for (let i = 0; i < wOff.length; i++) {
@@ -170,7 +170,7 @@ function paintProbe(ctx, f, state, b) {
           ctx.save(); ctx.globalAlpha = linkAlpha; ctx.strokeStyle = AMBER; ctx.lineWidth = 1.4; ctx.setLineDash([2.2, 2]);
           ctx.beginPath(); ctx.moveTo(ix, iy); ctx.lineTo(mx, my); ctx.stroke(); ctx.restore();
         }
-        if (!b.bodies) paintGlyph(ctx, 'H2O', mx, my, unit * 0.56, { marks: true });
+        paintGlyph(ctx, 'H2O', mx, my, unit * 0.56, { marks: true });
       }
     } else {
       // Two molecules approaching or pulled apart.
@@ -189,14 +189,15 @@ function paintProbe(ctx, f, state, b) {
           ctx.beginPath(); ctx.moveTo(x0 + F.len(1.8), y0); ctx.lineTo(x1 - F.len(1.8), y1); ctx.stroke(); ctx.restore();
         }
         for (const [mx, my] of [[x0, y0], [x1, y1]]) {
-          if (r.item.props.cloud && !b.bodies) {
+          if (r.item.props.cloud) {
             const cr = F.len(cloudRadius(id) * 1.9);
             ctx.save();
-            ctx.fillStyle = lop >= 0 ? 'rgba(224,168,75,0.22)' : 'rgba(130,170,210,0.22)';
+            ctx.globalAlpha = 0.16;
+            ctx.fillStyle = lop >= 0 ? '#e0a84b' : '#82aad2';
             ctx.beginPath(); ctx.arc(mx + shift, my, cr, 0, Math.PI * 2); ctx.fill();
             ctx.restore();
           }
-          if (!b.bodies) paintGlyph(ctx, id, mx, my, unit * 0.78, { cloud: Boolean(r.item.props.cloud) });
+          paintGlyph(ctx, id, mx, my, unit * 0.78, { cloud: Boolean(r.item.props.cloud) });
           if (linkAlpha > 0.15 && Math.abs(lop) > 0.15) {
             const sgn = lop > 0;
             say(ctx, sgn ? 'δ−' : 'δ+', mx + F.len(2.1), my - F.len(3.1), F.size(1.8, 6), { align: 'center', color: sgn ? PLATE_COLORS.text : AMBER, weight: 700 });
@@ -208,10 +209,8 @@ function paintProbe(ctx, f, state, b) {
           ctx.save(); ctx.globalAlpha = linkAlpha * 0.9; ctx.strokeStyle = AMBER; ctx.lineWidth = 1.4; ctx.setLineDash([2, 2]);
           ctx.beginPath(); ctx.moveTo(x0 + F.len(1.8), y0); ctx.lineTo(x1 - F.len(1.8), y1); ctx.stroke(); ctx.restore();
         }
-        if (!b.bodies) {
-          paintGlyph(ctx, id, x0, y0, unit * 0.76, { marks: true });
-          paintGlyph(ctx, id, x1, y1, unit * 0.76, { marks: true });
-        }
+        paintGlyph(ctx, id, x0, y0, unit * 0.76, { marks: true });
+        paintGlyph(ctx, id, x1, y1, unit * 0.76, { marks: true });
         say(ctx, 'δ+', x0 - F.len(2.2), y0 - F.len(3.2), F.size(1.8, 6), { align: 'center', color: AMBER, weight: 700 });
         say(ctx, 'δ−', x0 + F.len(2.2), y0 - F.len(3.2), F.size(1.8, 6), { align: 'center', color: PLATE_COLORS.text, weight: 700 });
         say(ctx, 'δ+', x1 - F.len(2.2), y1 - F.len(3.2), F.size(1.8, 6), { align: 'center', color: AMBER, weight: 700 });
@@ -223,15 +222,13 @@ function paintProbe(ctx, f, state, b) {
           ctx.beginPath(); ctx.moveTo(x0 + F.len(1.2), y0); ctx.lineTo(x1 - F.len(1.2), y1); ctx.stroke(); ctx.restore();
           say(ctx, 'H-bond', (x0 + x1) / 2, cy - F.len(4.2), F.size(1.6, 5.8), { align: 'center', color: AMBER, weight: 700 });
         }
-        if (!b.bodies) {
-          paintGlyph(ctx, id, x0, y0, unit * 0.78, { marks: true });
-          paintGlyph(ctx, id, x1, y1, unit * 0.78, { marks: true });
-        }
+        paintGlyph(ctx, id, x0, y0, unit * 0.78, { marks: true });
+        paintGlyph(ctx, id, x1, y1, unit * 0.78, { marks: true });
       }
     }
   }
   const y = f.size.h - 3.6;
-  say(ctx, p.mode === 'ion' ? 'HEAT GIVEN OUT, PER MOLE' : 'HEAT TO SEPARATE ONE MOLE', F.x(3), F.y(y - 4.2), F.size(1.9, 5.8), { color: DIM });
+  say(ctx, p.mode === 'ion' ? 'ENERGY RELEASED, PER MOLE' : 'ENERGY TO SEPARATE ONE MOLE', F.x(3), F.y(y - 4.2), F.size(1.9, 5.8), { color: DIM });
   say(ctx, r.pulled ? `${fmtKJ(r.value)} kJ` : r.item ? '—' : '', F.x(3), F.y(y), F.size(3.4, 8), { color: r.pulled ? AMBER : DUST, weight: 700 });
 }
 

@@ -75,13 +75,16 @@ const SALT_G = 5.85;
 const ASKED_ML = 400; // not a step of the Flask dial (100, 250, 500): the figure is worked past it
 const FILLS = [100, 250, 500];
 const M_ASKED = molarityOf('NaCl', SALT_G, ASKED_ML);
-// Stage 3: 2.00 M stock, 100 mL of 0.500 M wanted.
+// Stage 3: 25 mL of 2.00 M concentrated solution diluted with water to 0.500 M.
 const STOCK_M = 2.0;
 const WANT_M = 0.5;
-const FLASK_ML = 100;
-const STOCKS = [10, 20, 30, 40, 50];
-const V_ASKED = (WANT_M * FLASK_ML) / STOCK_M;
-const stockM = ml => (STOCK_M * ml) / FLASK_ML;
+const START_VOL = 25;
+const STEP_VOL = 20;
+const MAX_POURS = 5;
+const FLASK_ML = (STOCK_M * START_VOL) / WANT_M; // 100 mL final volume
+const V_ASKED = FLASK_ML - START_VOL; // 75 mL water to add
+const WATER_STEPS = Array.from({ length: MAX_POURS + 1 }, (_, i) => i * STEP_VOL);
+const diluteM = added => (STOCK_M * START_VOL) / (START_VOL + added);
 // Stage 5: 0.100 mol of each in a 500 mL flask -> moles of particles in water.
 const MOLES = 0.1;
 const FIVE_ML = 500;
@@ -112,7 +115,7 @@ const describeDrop = s => {
    ------------------------------------------------------------------ */
 
 /** A sorting tray: two columns of the 16-wide cards. */
-const tray = (id, label, x, w = 34, cell = 17, view = null) => ({ id, label, ...(view ? { view } : {}), at: { x, y: 27 }, size: { w, h: 42 }, cell, cellH: 19.5 });
+const tray = (id, label, x, w = 34, cell = 17, view = null) => ({ id, label, ...(view ? { view } : {}), at: { x, y: 27 }, size: { w, h: 43 }, cell, cellH: 19.8, padY: 1.4 });
 
 export const STAGES = [
   /* ---------------------------------------------------------------- 1 */
@@ -201,41 +204,44 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 3 */
   (() => {
-    const fl = flaskFixture('flask', 2, 2, { stocks: STOCKS, volume: FLASK_ML, showM: true });
-    const plate = plaqueFixture('target', 'Target', { x: 110, y: 14 }, [`${FLASK_ML} mL of ${WANT_M.toFixed(3)} M`], { w: 44 });
+    const fl = flaskFixture('flask', 2, 2, {
+      dilute: { startM: STOCK_M, startVol: START_VOL, stepVol: STEP_VOL, maxPours: MAX_POURS, sub: 'NaCl' },
+      showM: true
+    });
+    const plate = plaqueFixture('target', 'Target', { x: 110, y: 18 }, [`Start: ${START_VOL} mL of ${STOCK_M.toFixed(2)} M`, `Target: ${WANT_M.toFixed(3)} M`], { w: 46 });
     return {
       id: 's3-dilute',
-      title: 'Stock to a Flask',
-      prompt: 'How many mL of 2.00 M stock are needed to make 100 mL of 0.500 M solution?',
-      entry: { id: 'ml', label: 'Stock needed', unit: 'mL' },
+      title: 'Diluting a Solution',
+      prompt: 'How many mL of water must be added to 25 mL of 2.00 M solution to dilute it to 0.500 M?',
+      entry: { id: 'ml', label: 'Water to add', unit: 'mL' },
       widget,
       table: matterTable({
         bounds: { w: 150, h: 72 },
-        pieces: [sample('stock', 'NaCl', 'Stock', cardAt(0), { made: true, stock: true, M: STOCK_M, shown: '2.00 M' })],
+        pieces: [],
         fixtures: [fl.fixture, plate],
-        zones: { slots: [fl.mouth] }
+        zones: {}
       }),
       hints: [
-        'Drag the stock into the flask and adjust the "Stock poured in" dial while watching the molarity.',
-        'Check the molarity readings on either side of 0.500 M to see what volume falls between them.',
-        'Because all the solute moles come from the stock, the final molarity is proportional to the stock volume added.'
+        'Press "Add Water" to pour water from the dropper into the flask and watch how the molarity changes.',
+        'Check the molarity just above and just below 0.500 M to see what amount of added water falls between them.',
+        'Adding water keeps the moles of solute the same while increasing the total volume; remember to subtract the 25 mL already in the flask.'
       ],
       check(state) {
         const t = state.table;
         const v = entryNumber(t, 'ml');
         if (!(v > 0)) return { ok: false, notYet: true, msg: 'Enter your answer in the field at the bottom.' };
-        if (Math.abs(v - V_ASKED) <= 0.5) return { ok: true };
-        if (v > FLASK_ML) return { ok: false, msg: `${v} mL is more than the ${FLASK_ML} mL flask holds.` };
-        const lo = [...STOCKS].reverse().find(s => s <= v) ?? STOCKS[0];
-        const hi = STOCKS.find(s => s >= v) ?? STOCKS[STOCKS.length - 1];
-        const m = ml => (stockM(ml) >= 1 ? stockM(ml).toFixed(2) : stockM(ml).toFixed(3));
-        const where = lo === hi ? `the dial reads ${m(lo)} M at ${lo} mL` : `the dial reads ${m(lo)} M at ${lo} mL and ${m(hi)} M at ${hi} mL`;
-        return { ok: false, msg: `${v} mL does not give 0.500 M: ${where}.` };
+        if (Math.abs(v - V_ASKED) <= 1.0) return { ok: true };
+        if (Math.abs(v - FLASK_ML) <= 1.0) return { ok: false, msg: `${v} mL is the final total volume, not the amount of water added to the ${START_VOL} mL already in the flask.` };
+        const lo = [...WATER_STEPS].reverse().find(s => s <= v) ?? WATER_STEPS[0];
+        const hi = WATER_STEPS.find(s => s >= v) ?? WATER_STEPS[WATER_STEPS.length - 1];
+        const m = added => (diluteM(added) >= 1 ? diluteM(added).toFixed(2) : diluteM(added).toFixed(3));
+        const where = lo === hi ? `adding ${lo} mL reads ${m(lo)} M` : `adding ${lo} mL reads ${m(lo)} M and adding ${hi} mL reads ${m(hi)} M`;
+        return { ok: false, msg: `Adding ${v} mL of water does not give 0.500 M: ${where}.` };
       },
       reward: {
-        log: '25.0 mL of 2.00 M stock diluted to 100 mL makes 0.500 M.',
+        log: 'Adding 75 mL of water to 25 mL of 2.00 M solution makes 100 mL of 0.500 M.',
         title: 'Dilution',
-        body: 'Adding water spreads the same moles of solute over a larger volume (dilution). By M₁V₁ = M₂V₂, 25.0 mL of 2.00 M stock diluted to 100 mL makes 0.500 M.'
+        body: 'Adding water spreads the same moles of solute over a larger volume (dilution). By M₁V₁ = M₂V₂, 25 mL of 2.00 M reaches 0.500 M at 100 mL total, which requires adding 75 mL of water.'
       }
     };
   })(),
@@ -250,13 +256,13 @@ export const STAGES = [
     widget,
     table: matterTable({
       pieces: [
-        note('same', 'All three put the same number in', { x: 30, y: 14 }),
-        note('salt', 'Table salt (NaCl)', { x: 74, y: 14 }),
-        note('cacl2', 'Calcium chloride (CaCl₂)', { x: 30, y: 34 }),
-        note('sugar', 'Sugar (C₁₂H₂₂O₁₁)', { x: 74, y: 34 })
+        note('same', 'All three put the same number in', { x: 30, y: 18 }),
+        note('salt', 'Table salt (NaCl)', { x: 74, y: 18 }),
+        note('cacl2', 'Calcium chloride (CaCl₂)', { x: 30, y: 38 }),
+        note('sugar', 'Sugar (C₁₂H₂₂O₁₁)', { x: 74, y: 38 })
       ],
-      fixtures: [mleadFixture('lead', { x: 123, y: 52 }, { scene: 'water', w: 38, h: 24 })],
-      zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 124, y: 24 }, size: { w: 40, h: 15 } }] }
+      fixtures: [],
+      zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 124, y: 28 }, size: { w: 40, h: 15 } }] }
     }),
     hints: [
       'Read the four prediction cards and drag your choice into the slot.',
@@ -336,15 +342,15 @@ export const STAGES = [
         zones: {
           slots: [fl.mouth],
           trays: [
-            { id: 'water', label: 'Water', at: { x: 88, y: 27 }, size: { w: 23, h: 42 }, cell: 23, cellH: 19.5 },
-            { id: 'hexane', label: 'Oil', at: { x: 112, y: 27 }, size: { w: 23, h: 42 }, cell: 23, cellH: 19.5 },
-            { id: 'both', label: 'Both', at: { x: 136, y: 27 }, size: { w: 23, h: 42 }, cell: 23, cellH: 19.5 }
+            { id: 'water', label: 'Water', at: { x: 88, y: 27 }, size: { w: 23, h: 43 }, cell: 23, cellH: 19.8, padY: 1.4 },
+            { id: 'hexane', label: 'Oil', at: { x: 112, y: 27 }, size: { w: 23, h: 43 }, cell: 23, cellH: 19.8, padY: 1.4 },
+            { id: 'both', label: 'Both', at: { x: 136, y: 27 }, size: { w: 23, h: 43 }, cell: 23, cellH: 19.8, padY: 1.4 }
           ]
         }
       }),
       hints: [
         'Drag each sample into the flask, switch the "Liquid" dial between water and oil, then sort the sample into a tray.',
-        'Check the water and oil test results saved on each sample card.',
+        'Watch the particle window in both water and oil to see whether each sample spreads apart or stays clumped.',
         'Sort each sample into the tray matching the liquid or liquids in which its particles spread out.'
       ],
       check(state) {
@@ -357,7 +363,9 @@ export const STAGES = [
         const wrong = LIKE.find(s => whereIs(t, s.id) !== s.tray);
         if (!wrong) return { ok: true };
         const p = t.pieces[wrong.id];
-        return { ok: false, msg: `${p.label} is in "${t.zones.trays[whereIs(t, wrong.id)].label}", but its card shows water: ${p.props.saw_water}, oil: ${p.props.saw_hexane}.` };
+        const wDesc = p.props.saw_water === 'spreads' ? 'spreads in water' : 'clumps in water';
+        const oDesc = p.props.saw_hexane === 'spreads' ? 'spreads in oil' : 'clumps in oil';
+        return { ok: false, msg: `${p.label} is in "${t.zones.trays[whereIs(t, wrong.id)].label}", but in the window it ${wDesc} and ${oDesc}.` };
       },
       reward: {
         log: 'Salt and sugar dissolved in water, wax in oil, and acetone in both.',
@@ -375,7 +383,7 @@ export const STAGES = [
     return {
       id: 's8-sealed',
       title: 'Three Sealed Flasks',
-      prompt: 'Order the three sealed flasks from lowest molarity to highest.',
+      prompt: 'With 12 dissolved particles in every drop, order the flasks from fewest moles of original solute dissolved to most.',
       widget,
       table: matterTable({
         bounds: { w: 150, h: 72 },
@@ -383,13 +391,13 @@ export const STAGES = [
         fixtures: [fl.fixture],
         zones: {
           slots: [fl.mouth],
-          rail: { at: { x: 110, y: 34 }, size: { w: 74, h: 16 }, labelLift: 3.2, first: 'Lowest molarity', last: 'Highest molarity', items: SEALED.map(s => s.id) }
+          rail: { at: { x: 110, y: 34 }, size: { w: 74, h: 16 }, labelLift: 3.2, first: 'Fewest solute moles', last: 'Most solute moles', items: SEALED.map(s => s.id) }
         }
       }),
       hints: [
         'Drag each flask card onto the flask\'s mouth to inspect its drop, then order them on the rail.',
-        'Compare the total particles in each drop with how many ions or molecules each solute splits into.',
-        'Molarity counts dissolved formula units, not split ions, so work back from the particles to the original units.'
+        'All three drops hold the same total particle concentration (12 particles), so compare how many particles each compound breaks into.',
+        'A compound that splits into more ions needs fewer dissolved units to produce the same 12 particles in the drop.'
       ],
       check(state) {
         const t = state.table;
@@ -404,9 +412,9 @@ export const STAGES = [
       get reward() {
         const same = countsOf(dropOf({ sub: SEALED[0].sub, units: unitsFor(SEALED[0].M), spreads: true })).total;
         return {
-          log: `Every drop held ${same} particles, yet the molarities were 0.200, 0.300, and 0.600 M.`,
-          title: 'Same Crowd, Different Molarity',
-          body: `Every drop held ${same} particles, yet their molarities differ: sugar gives 1 particle per molecule, NaCl gives 2 ions, and CaCl₂ gives 3. Molarity counts formula units dissolved, not split ions.`
+          log: `Every drop held ${same} particles, from 0.200 M CaCl₂, 0.300 M NaCl, and 0.600 M sugar.`,
+          title: 'Same Particle Count, Fewer Solute Units',
+          body: `All three drops have the same total particle concentration (${same} particles), because fewer units of CaCl₂ (3 ions each) or NaCl (2 ions each) are needed than whole sugar molecules to put the same number of particles in water.`
         };
       }
     };
@@ -440,7 +448,7 @@ const filePowders = tray => POWDERS.flatMap(s => [put(s.id, MOUTH), put(s.id, `t
 export const SOLUTIONS = [
   filePowders(s => s.tray),
   [put('salt', PAN), put('salt', MOUTH), dial('flask', 'fill', 2), typed('m', '0.250')],
-  [put('stock', MOUTH), dial('flask', 'stock', 2), typed('ml', '25')],
+  [{ run: 'flask' }, { run: 'flask' }, { run: 'flask' }, { run: 'flask' }, typed('ml', '75')],
   [put('same', 'slot:guess')],
   [put('cacl2', MOUTH), typed('n', '0.300')],
   LIKE.flatMap(s => [dial('flask', 'solvent', 1), put(s.id, MOUTH), dial('flask', 'solvent', 2), put(s.id, `tray:${s.tray}`)]),
@@ -451,7 +459,7 @@ export const SOLUTIONS = [
 export const MISSES = [
   POWDERS.flatMap(s => [put(s.id, MOUTH), put(s.id, `tray:${s.id === 'a' ? 'lumps' : s.tray}`)]),
   [put('salt', PAN), put('salt', MOUTH), typed('m', '0.100')],
-  [put('stock', MOUTH), typed('ml', '50')],
+  [{ run: 'flask' }, typed('ml', '100')],
   [],
   [put('cacl2', MOUTH), typed('n', '0.100')],
   LIKE.flatMap(s => [dial('flask', 'solvent', 1), put(s.id, MOUTH), dial('flask', 'solvent', 2), put(s.id, `tray:${s.id === 'salt' ? 'both' : s.tray}`)]),
@@ -480,6 +488,6 @@ export function mount(container, ctx) {
 
 /* Exported for `verify:learn`, which holds every graded figure to the real tables. */
 export const CHECKS = {
-  POWDERS, SALT_G, M_ASKED, ASKED_ML, STOCK_M, WANT_M, FLASK_ML, V_ASKED, STOCKS, MOLES, N_ASKED, LIKE, SEALED, SEALED_BY_M, FIVE_ML, POWDER_UNITS, LIKE_UNITS
+  POWDERS, SALT_G, M_ASKED, ASKED_ML, STOCK_M, WANT_M, START_VOL, STEP_VOL, FLASK_ML, V_ASKED, WATER_STEPS, MOLES, N_ASKED, LIKE, SEALED, SEALED_BY_M, FIVE_ML, POWDER_UNITS, LIKE_UNITS
 };
 export { flaskRead, dropFor };

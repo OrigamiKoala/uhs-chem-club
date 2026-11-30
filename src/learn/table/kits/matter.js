@@ -63,18 +63,14 @@ export const MOVING_KINDS = new Set(['press', 'window', 'vapour', 'probe', 'heat
 const MOVING_PIECES = new Set(['pbox']);
 export const isMoving = f => (MOVING_KINDS.has(f.kind) && !f.props?.still) || heatLive(f);
 
-/** Fixture rows are laid out from the top by their dials; the recording context has no layout, so give it the rows the real one has. */
-const withRows = (f, b) => ({ ...b, lay: { ...b.lay, dials: Object.keys(f.dials || {}).map((_, i) => ({ y: b.lay.box.y0 + 8 + i * 5 })) } });
-const crowdMatter = dressRecorded({ paint: (ctx, f, state, b) => paintFixture(ctx, f, state, withRows(f, b)) }, { flat: true });
 const crowdHeat = dressRecorded({ paint: heatMotion });
-const crowdOf = (f, state, c) => (MOVING_KINDS.has(f.kind) ? crowdMatter : crowdHeat)(f, state, c);
 
 const dress3d = (f, state, c) => {
   const h = fixtureHandler(f.kind);
   const solid = h?.dress3d ? h.dress3d(f, state, c) : HEAT_KIT.dress3d(f, state, c);
-  // The moving particles stand up over the plate as a crowd of spheres, read from the same painter as the flat bench.
-  if (!isMoving(f)) return solid;
-  const crowd = crowdOf(f, state, c);
+  // Heat-kit live fixtures (e.g. `lead`) still use `crowdHeat`; matter fixtures use `solids.js` (`solid-claims.js`) for true 3D ball-and-stick molecules.
+  if (!heatLive(f)) return solid;
+  const crowd = crowdHeat(f, state, c);
   const g = new c.THREE.Group();
   if (solid) g.add(solid);
   g.add(crowd);

@@ -26,7 +26,7 @@ export const TERMS = [
   { id: 'ion-dipole', term: 'ion–dipole force', gloss: 'the attraction between an ion and the partial charges of water', quest: 'q2-grip', stage: 5, re: /\bion.dipole\b/i },
   { id: 'vapor-pressure', term: 'vapor pressure', gloss: 'the pressure of a liquid\'s own vapor above it in a sealed flask', quest: 'q3-boil', stage: 1, re: /\bvapou?r pressure\b/i },
   { id: 'boiling-point', term: 'boiling point', gloss: 'the temperature at which a liquid\'s vapor pressure equals the pressure outside it', quest: 'q3-boil', stage: 5, re: /\bboiling points?\b/i },
-  { id: 'surface-tension', term: 'surface tension', gloss: 'the inward pull on molecules at the surface of a liquid', quest: 'q3-boil', stage: 7, re: /\bsurface tension\b/i },
+  { id: 'surface-tension', term: 'surface tension', gloss: 'how much a liquid\'s surface resists being stretched or broken', quest: 'q3-boil', stage: 8, re: /\bsurface tension\b/i },
   { id: 'molecular-solid', term: 'molecular solid', gloss: 'a solid of whole molecules held by weak attractions', quest: 'q4-solids', stage: 1, re: /\bmolecular solids?\b/i },
   { id: 'crystalline', term: 'crystalline', gloss: 'having particles in a pattern that repeats in every direction', quest: 'q4-solids', stage: 3, re: /\bcrystalline\b/i },
   { id: 'amorphous', term: 'amorphous', gloss: 'having particles with no repeating pattern', quest: 'q4-solids', stage: 3, re: /\bamorphous\b/i },
@@ -42,7 +42,7 @@ export const TERMS = [
   { id: 'filtrate', term: 'filtrate', gloss: 'the liquid that passes through filter paper', quest: 'q7-separate', stage: 2, re: /\bfiltrate\b/i },
   { id: 'chromatography', term: 'chromatography', gloss: 'separating a mixture as a liquid climbs paper that holds each part differently', quest: 'q7-separate', stage: 3, re: /\bchromatography\b/i },
   { id: 'rf', term: 'retention factor (Rf)', gloss: 'how far a dye travelled divided by how far the liquid travelled', quest: 'q7-separate', stage: 3, re: /\bretention factor\b|\bRf\b/ },
-  { id: 'distillation', term: 'distillation', gloss: 'separating liquids by boiling them off one after another and cooling the vapor', quest: 'q7-separate', stage: 5, re: /\bdistillation\b/i }
+  { id: 'distillation', term: 'distillation', gloss: 'separating liquids by boiling them off one after another and cooling the vapor', quest: 'q7-separate', stage: 6, re: /\bdistillation\b/i }
 ];
 
 /** Words that are not glossary terms and must not stand in for one inside Mirrowen's play text (the Undertow and the story keep their fiction). */

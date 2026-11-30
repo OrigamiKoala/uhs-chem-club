@@ -89,10 +89,10 @@ function dilutePart(ctx, t, alpha) {
   if (alpha <= 0) return;
   ctx.globalAlpha = alpha;
   const grow = ease(win(t, 0.6, 0.76));
-  const PX_PER_ML = 6;
+  const PX_PER_ML = 5.2;
   const v1 = 25; const v2 = 100; const C1 = 2.0;
   const w = (v1 + (v2 - v1) * grow) * PX_PER_ML;
-  const x0 = 90; const y0 = 150; const h = 250;
+  const x0 = 60; const y0 = 150; const h = 250;
   ctx.strokeStyle = C.steel; ctx.lineWidth = 2; ctx.strokeRect(x0, y0, w, h);
   ctx.fillStyle = 'rgba(111,143,176,0.16)'; ctx.fillRect(x0, y0, w, h);
   const drop = dropOf({ sub: 'NaCl', units: 8, spreads: true });
@@ -101,9 +101,9 @@ function dilutePart(ctx, t, alpha) {
     disc(ctx, x0 + 14 + (p.u / ASPECT) * (w - 28), y0 + 14 + p.v * (h - 28), p.k === 'anion' ? 14 : 10, colorOf(p.k), C.steel);
   });
   const mL = w / PX_PER_ML;
-  text(ctx, `pairs of ions  ${pairs}`, 780, 190, { size: 28, color: C.text, weight: 700 });
-  text(ctx, `volume  ${mL.toFixed(0)} mL`, 780, 250, { size: 28, color: C.dust });
-  text(ctx, `${dilutedTo(C1, v1, mL).toFixed(2)} M`, 780, 330, { size: 52, color: C.amber, weight: 700 });
+  text(ctx, `pairs of ions  ${pairs}`, 770, 190, { size: 26, color: C.text, weight: 700 });
+  text(ctx, `volume  ${mL.toFixed(0)} mL`, 770, 250, { size: 26, color: C.dust });
+  text(ctx, `${dilutedTo(C1, v1, mL).toFixed(2)} M`, 770, 330, { size: 50, color: C.amber, weight: 700 });
   ctx.globalAlpha = 1;
 }
 

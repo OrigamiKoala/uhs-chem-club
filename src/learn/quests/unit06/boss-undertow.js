@@ -193,7 +193,7 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 3 */
   (() => {
-    const flask = vapourFlask('flask', { x: 51, y: 27 }, { temps: HEATER_STEPS, outsides: OUTSIDE_STEPS, plot: true, w: 98 });
+    const flask = vapourFlask('flask', { x: 52, y: 30 }, { temps: HEATER_STEPS, outsides: OUTSIDE_STEPS, plot: true, w: 98 });
     const card = liquidCard('eth', 'ethanol', 'ethanol', { x: 112, y: 46 });
     return {
       id: 'p3-vent',
@@ -241,7 +241,7 @@ export const STAGES = [
       entry: { id: 'kj', label: 'Heat needed', unit: 'kJ' },
       widget,
       table: matterTable({
-        fixtures: [rec, plaqueFixture('ref', 'What you may use', { x: 126, y: 40 }, [
+        fixtures: [rec, plaqueFixture('ref', 'Helpful Information', { x: 126, y: 40 }, [
           'Water: 4.184 J/(g·°C)', 'Melting: 6.01 kJ/mol', '1 mol of water is 18.0 g'
         ], { w: 44 })]
       }),

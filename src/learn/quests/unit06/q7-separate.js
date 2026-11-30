@@ -30,7 +30,7 @@ import {
   STILL_CUTS, comesOverOrder, richestCut, boilingRise, BOIL_AMOUNTS, KB_WATER
 } from '../../engine/matterdata-strip.js';
 
-export const meta = { stageCount: 7 };
+export const meta = { stageCount: 8 };
 
 
 export const VOCABULARY = [
@@ -38,9 +38,9 @@ export const VOCABULARY = [
   { term: /\bchromatograph/i, introducedAt: 3 },
   { term: /\bsolvent front\b/i, introducedAt: 3 },
   { term: /\bretention factor\b|\bRf\b/, introducedAt: 3 },
-  { term: /\bdistill/i, introducedAt: 5 },
-  { term: /\bboiling point elevation\b/i, introducedAt: 6 },
-  { term: /\bcolligative\b/i, introducedAt: 6 }
+  { term: /\bdistill/i, introducedAt: 6 },
+  { term: /\bboiling point elevation\b/i, introducedAt: 7 },
+  { term: /\bcolligative\b/i, introducedAt: 7 }
 ];
 
 /** Polarity is Ligar's; the grips behind boiling points are this world's second bench. */
@@ -61,9 +61,9 @@ const RF_TOL = 0.03;
 const HEXANE_ORDER = dyesByTravel('hexane');
 const WATER_ORDER = dyesByTravel('water');
 const STILL_ORDER = comesOverOrder();
-const RISE_ANSWER = boilingRise('CaCl2', 3, 2);
+const RISE_ANSWER = boilingRise('CaCl2', 2, 1);
 const RISE_TOL = 0.05;
-const STEP_LABEL = { filter: 'Pour through the paper', boil: 'Boil the water off', strip: 'Run a paper strip' };
+const STEP_LABEL = { filter: 'Filter through paper', boil: 'Distill the water', strip: 'Paper chromatography' };
 
 const joinWords = list => (list.length < 2 ? list.join('') : `${list.slice(0, -1).join(', ')} and ${list[list.length - 1]}`);
 const cm1 = v => v.toFixed(1);
@@ -82,12 +82,12 @@ export const STAGES = [
     widget,
     table: matterTable({
       pieces: [
-        note('clean', 'Clean water, with the salt left on the paper', { x: 30, y: 14 }),
-        note('same', 'Salty water, just as salty as before', { x: 30, y: 34 }),
-        note('less', 'Water that is less salty than before', { x: 74, y: 14 })
+        note('clean', 'Clean water, with the salt left on the paper', { x: 30, y: 18 }),
+        note('same', 'Salty water, just as salty as before', { x: 30, y: 38 }),
+        note('less', 'Water that is less salty than before', { x: 74, y: 18 })
       ],
-      fixtures: [mleadFixture('lead', { x: 117, y: 52 }, { scene: 'sieve', w: 44, h: 24 })],
-      zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 124, y: 24 }, size: { w: 40, h: 15 } }] }
+      fixtures: [],
+      zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 124, y: 28 }, size: { w: 40, h: 15 } }] }
     }),
     hints: [
       'Read the three prediction cards and drag your choice into the slot.',
@@ -106,16 +106,16 @@ export const STAGES = [
     reward: {
       log: 'Prediction locked in.',
       title: 'Now Test It',
-      body: 'Next, pour four mixtures through filter paper and inspect what stays on the paper and what goes into the cup.'
+      body: 'Next, pour four mixtures through filter paper and watch what stays on the paper and what enters the cup.'
     }
   },
 
   /* ---------------------------------------------------------------- 2 */
   (() => {
-    const fil = filterFixture('filter', { x: 36, y: 29 });
+    const fil = filterFixture('filter', { x: 31, y: 29 });
     const at = [14, 36, 58, 80].map(x => ({ x, y: 62.5 }));
     const cards = MIXES.map((m, i) => mixCard(m, m, at[i]));
-    const tray = (id, x) => ({ id, label: TRAY_LABEL[id], at: { x, y: 29 }, size: { w: 38, h: 44 }, cell: 19, cellH: 19 });
+    const tray = (id, x) => ({ id, label: TRAY_LABEL[id], at: { x, y: 29 }, size: { w: 43, h: 46 }, cell: 21, cellH: 21, padY: 1.5 });
     return {
       id: 's2-filter',
       title: 'Four Mixtures',
@@ -125,11 +125,11 @@ export const STAGES = [
         bounds: { w: 150, h: 72 },
         pieces: cards,
         fixtures: [fil.fixture],
-        zones: { slots: [fil.slot], trays: [tray('filter', 88), tray('boil', 129)] }
+        zones: { slots: [fil.slot], trays: [tray('filter', 82), tray('boil', 127)] }
       }),
       hints: [
         'Pour each mixture through the filter with "Pour Through", then sort each card into a tray.',
-        'Compare what stays on the filter paper with what is left when a drop from the cup dries.',
+        'Watch whether grains stay trapped on the filter paper or pass right through into the cup.',
         'Put a mixture under "Filter it" when the paper traps the solid, and under "Boil the water off" when it passes into the cup.'
       ],
       check(state) {
@@ -144,16 +144,20 @@ export const STAGES = [
         const res = pourThrough(m);
         const tray = TRAY_LABEL[whereIs(t, m)];
         return { ok: false, msg: res.onPaper
-          ? `${MIXTURES[m].name} is in "${tray}", but the filter paper trapped its grains while the drop from the cup dried clean.`
-          : `${MIXTURES[m].name} is in "${tray}", but nothing stayed on the paper while the drop from the cup dried to a ${res.dried}.` };
+          ? `${MIXTURES[m].name} is in "${tray}", but the filter paper trapped its grains while clean water entered the cup.`
+          : `${MIXTURES[m].name} is in "${tray}", but nothing stayed on the paper and it passed straight into the cup.` };
       },
       get reward() {
         const g = recall(QUEST_KEY);
-        const verdict = g === 'same' ? 'The test matched your prediction. ' : g && GUESS_LABEL[g] ? 'The test overturned your prediction. ' : '';
+        const verdict = g === 'same'
+          ? 'Your prediction was right: salt passed straight through into the cup with the water (the filtrate). '
+          : g && GUESS_LABEL[g]
+            ? 'The test overturned your prediction: dissolved salt particles are far too small for filter paper pores to trap, so the salt passed straight through into the cup with the water (the filtrate). '
+            : 'The liquid that passes through filter paper is the filtrate. ';
         return {
           log: 'Salt and dye passed through the filter paper with the water.',
           title: 'The Filtrate',
-          body: `${verdict}The liquid that passes through filter paper is the filtrate. Paper traps large grains like sand and sawdust, while dissolved salt and dye pass through and need the water boiled off.`
+          body: `${verdict}Filter paper traps large grains like sand and sawdust, while tiny dissolved salt and dye particles pass through and need the water boiled off.`
         };
       }
     };
@@ -161,23 +165,23 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 3 */
   (() => {
-    const strip = stripFixture('strip', { x: 30, y: 31 });
+    const strip = stripFixture('strip', { x: 32, y: 31 });
     return {
       id: 's3-rf',
       title: 'Black Ink',
       briefing: 'In chromatography, a liquid climbs paper and carries each dye a different distance. Retention factor (Rf) = dye distance ÷ solvent-front distance.',
-      prompt: 'What is the red dye\'s retention factor (Rf = spot distance ÷ wet-edge distance)?',
+      prompt: 'What is the red dye\'s retention factor (Rf = band distance ÷ wet-edge distance)?',
       entry: { id: 'rf', label: 'Rf (0 to 1)', unit: '' },
       widget,
       table: matterTable({
-        pieces: [inkCard('ink', { x: 100, y: 30 })],
+        pieces: [inkCard('ink', { x: 102, y: 30 })],
         fixtures: [strip.fixture],
         zones: { slots: [strip.slot] }
       }),
       hints: [
         'Place the ink on the strip, press "Run Strip", and enter your answer below.',
-        'Measure both the red spot and the wet edge (solvent front) from the start line on the ruler.',
-        'Compare how far the red spot climbed as a fraction of how far the wet edge climbed.'
+        'Measure both the red band and the wet edge (solvent front) from the start line on the ruler.',
+        'Compare how far the red band climbed as a fraction of how far the wet edge climbed.'
       ],
       check(state) {
         const t = state.table;
@@ -187,7 +191,7 @@ export const STAGES = [
         const r = stripRead(t, 'strip');
         if (!r.item || r.ran.water == null) return { ok: false, msg: 'Run the paper strip first.' };
         if (v > 1) return { ok: false, msg: `${fixed(v, 2)} is greater than 1, meaning the dye climbed past the wet edge.` };
-        return { ok: false, msg: v > RF_RED ? `${fixed(v, 2)} places the red spot farther from the start line than the ruler shows.` : `${fixed(v, 2)} places the red spot closer to the start line than the ruler shows.` };
+        return { ok: false, msg: v > RF_RED ? `${fixed(v, 2)} places the red band farther from the start line than the ruler shows.` : `${fixed(v, 2)} places the red band closer to the start line than the ruler shows.` };
       },
       reward: {
         log: 'Black ink split into three dyes, and the red dye climbed about half as far as the water.',
@@ -199,7 +203,7 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 4 */
   (() => {
-    const strip = stripFixture('strip', { x: 38, y: 32 }, { solvents: ['water', 'hexane'] });
+    const strip = stripFixture('strip', { x: 40, y: 32 }, { solvents: ['water', 'hexane'], polarNote: true });
     const cards = ['yellow', 'red', 'blue'].map((d, i) => dyeCard(d, d, { x: 96 + i * 22, y: 56 }));
     return {
       id: 's4-solvent',
@@ -211,13 +215,13 @@ export const STAGES = [
         fixtures: [strip.fixture],
         zones: {
           slots: [strip.slot],
-          rail: { at: { x: 112, y: 34 }, size: { w: 74, h: 16 }, labelLift: 3.2, first: 'Traveled least', last: 'Traveled farthest', items: cards.map(c => c.id) }
+          rail: { at: { x: 112, y: 34 }, size: { w: 70, h: 16 }, labelLift: 3.2, first: 'Traveled least', last: 'Traveled farthest', items: cards.map(c => c.id) }
         }
       }),
       hints: [
         'Set the "Solvent" dial to Hexane and acetone, press "Run Strip", then order the dyes on the rail.',
-        'Compare where each colored spot ends on the ruler with where it ended in water.',
-        'Order the dyes by how far their spots traveled in hexane and acetone, closest to the start line first.'
+        'Compare where each colored band ends on the ruler with where it ended in water.',
+        'Order the dyes by how far their bands traveled in hexane and acetone, closest to the start line first.'
       ],
       check(state) {
         const t = state.table;
@@ -228,19 +232,58 @@ export const STAGES = [
         if (order.join() === HEXANE_ORDER.join()) return { ok: true };
         const k = order.findIndex((d, i) => i > 0 && spotCm(order[i - 1], 'hexane') > spotCm(d, 'hexane'));
         const a = DYE_NAME[order[k - 1]]; const b = DYE_NAME[order[k]];
-        return { ok: false, msg: `${a} is left of ${b} on the rail, but on the hexane and acetone strip the ${a.toLowerCase()} spot climbed higher than the ${b.toLowerCase()} spot.` };
+        return { ok: false, msg: `${a} is left of ${b} on the rail, but on the hexane and acetone strip the ${a.toLowerCase()} band climbed higher than the ${b.toLowerCase()} band.` };
       },
       reward: {
         log: 'Blue led in water and trailed in hexane and acetone, while yellow did the opposite.',
-        title: 'Reading Polarity',
-        body: 'The order reversed: polar water carries polar dyes farthest, while nonpolar hexane and acetone carry nonpolar dyes farthest. Comparing the two strips reveals each dye\'s polarity.'
+        title: 'Opposite Order',
+        body: 'Switching from polar water to nonpolar hexane and acetone completely reversed the order of the three dyes. Next, use both strips to see why.'
       }
     };
   })(),
 
   /* ---------------------------------------------------------------- 5 */
   (() => {
-    const still = stillFixture('still', { x: 43, y: 32 });
+    const strip = stripFixture('strip', { x: 40, y: 32 }, { solvents: ['water', 'hexane'], polarNote: true });
+    const cards = ['blue', 'yellow', 'red'].map((d, i) => dyeCard(d, d, { x: 96 + i * 22, y: 56 }));
+    return {
+      id: 's5-polarity',
+      title: 'Why Dyes Separate',
+      prompt: 'Given that paper is polar, compare both strips and order the three dyes from least polar to most polar.',
+      widget,
+      table: matterTable({
+        pieces: [inkCard('ink', { ...strip.slot.at }, { ran: { water: FRONT_CM, hexane: FRONT_CM } }, { zone: `slot:${strip.slotId}` }), ...cards],
+        fixtures: [strip.fixture],
+        zones: {
+          slots: [strip.slot],
+          rail: { at: { x: 112, y: 34 }, size: { w: 70, h: 16 }, labelLift: 3.2, first: 'Least polar', last: 'Most polar', items: cards.map(c => c.id) }
+        }
+      }),
+      hints: [
+        'Compare each dye\'s band in polar water with its band in nonpolar hexane and acetone, then order the dyes on the rail.',
+        'Like dissolves like: a polar dye rides farther with polar water, and clings to the polar paper when nonpolar hexane flows past.',
+        'Put the dye that traveled farthest in nonpolar hexane (and least in polar water) at "Least polar", and the opposite at "Most polar".'
+      ],
+      check(state) {
+        const t = state.table;
+        const order = t.zones.rail.order;
+        if (order.length < 3) return { ok: false, notYet: true, msg: 'Place all 3 dyes on the rail.' };
+        if (order.join() === WATER_ORDER.join()) return { ok: true };
+        const k = order.findIndex((d, i) => i > 0 && spotCm(order[i - 1], 'water') > spotCm(d, 'water'));
+        const a = DYE_NAME[order[k - 1]]; const b = DYE_NAME[order[k]];
+        return { ok: false, msg: `${a} is left of ${b}, yet ${a.toLowerCase()} climbed farther in polar water and stayed closer to the polar paper in hexane than ${b.toLowerCase()} did.` };
+      },
+      reward: {
+        log: 'Yellow is least polar, red is in between, and blue is most polar.',
+        title: 'Paper vs. Solvent',
+        body: 'Dyes separate because of a competition between polar paper and the moving solvent. Polar blue rides farthest with polar water and clings to the polar paper in nonpolar hexane; nonpolar yellow does the reverse.'
+      }
+    };
+  })(),
+
+  /* ---------------------------------------------------------------- 6 */
+  (() => {
+    const still = stillFixture('still', { x: 41, y: 32 });
     const cards = [['acetone', 'acetone'], ['ethanol', 'ethanol'], ['h2o', 'H2O']].map(([id, sub], i) => molCard(id, sub, STILL_NAME[sub], { x: 96 + i * 22, y: 56 }));
     return {
       id: 's5-still',
@@ -250,11 +293,11 @@ export const STAGES = [
       table: matterTable({
         pieces: cards,
         fixtures: [still.fixture],
-        zones: { rail: { at: { x: 115, y: 34 }, size: { w: 68, h: 16 }, labelLift: 3.2, first: 'Comes over first', last: 'Comes over last', items: cards.map(c => c.id) } }
+        zones: { rail: { at: { x: 117, y: 34 }, size: { w: 62, h: 16 }, labelLift: 3.2, first: 'Boils off first', last: 'Boils off last', items: cards.map(c => c.id) } }
       }),
       hints: [
-        'Press "Collect Cut" until all three vials fill, then order the liquids on the rail.',
-        'Check which liquid dominates each vial and note the column temperature as it fills.',
+        'Press "Boil & Collect" until all three vials fill, then order the liquids on the rail.',
+        'Watch which liquid dominates each vial and note the vapor temperature as it fills.',
         'Order the liquids by which vial holds the most of each, from vial 1 to vial 3.'
       ],
       check(state) {
@@ -262,7 +305,7 @@ export const STAGES = [
         const order = t.zones.rail.order;
         if (order.length < 3) return { ok: false, notYet: true, msg: 'Place all 3 liquids on the rail.' };
         const s = stillRead(t, 'still');
-        if (s.cuts < STILL_CUTS) return { ok: false, msg: `You have collected ${s.cuts} of ${STILL_CUTS} vials so far; press "Collect Cut" until all three fill.` };
+        if (s.cuts < STILL_CUTS) return { ok: false, msg: `You have collected ${s.cuts} of ${STILL_CUTS} vials so far; press "Boil & Collect" until all three fill.` };
         const want = STILL_ORDER.map(id => (id === 'H2O' ? 'h2o' : id));
         if (order.join() === want.join()) return { ok: true };
         const sub = id => (id === 'h2o' ? 'H2O' : id);
@@ -273,12 +316,12 @@ export const STAGES = [
       reward: {
         log: 'Each vial was richest in one liquid, though none was completely pure.',
         title: 'Distillation',
-        body: 'Distillation heats a mixture so the liquid with the weakest attractions boils off first and cools into a vial. Each vial is enriched in one liquid rather than pure; a taller column separates them better.'
+        body: 'Distillation heats a mixture so the liquid with the weakest attractions boils off first, travels up the column, and cools into a vial. Each vial is enriched in one liquid rather than pure; a taller column separates them better.'
       }
     };
   })(),
 
-  /* ---------------------------------------------------------------- 6 */
+  /* ---------------------------------------------------------------- 7 */
   (() => {
     const boil = boilerFixture('boil', { x: 42, y: 30 });
     const cards = [soluteCard('sugar', 'sugar', { x: 110, y: 12 }), soluteCard('nacl', 'NaCl', { x: 110, y: 32 }), soluteCard('cacl2', 'CaCl2', { x: 110, y: 52 })];
@@ -287,40 +330,40 @@ export const STAGES = [
       title: 'A Salted Flask',
       briefing: {
         speaker: 'Vess',
-        body: 'Test sugar, NaCl, and CaCl₂ in the boiling flask to see how the boiling-point rise depends on the number of dissolved particles.'
+        body: 'Dissolved particles crowd the water\'s surface and make it harder for water molecules to escape as vapor. Test sugar, NaCl, and CaCl₂ in 1.00 kg of water to see how much each raises the boiling point.'
       },
-      prompt: 'How many degrees above 100 °C does 2.00 kg of water boil when 3.00 mol of CaCl₂ is dissolved in it?',
+      prompt: 'How many degrees above 100 °C does 1.00 kg of water boil when 2.00 mol of CaCl₂ is dissolved in it?',
       entry: { id: 'rise', label: 'Rise in boiling point', unit: '°C' },
       widget,
       table: matterTable({ pieces: cards, fixtures: [boil.fixture], zones: { slots: [boil.slot] } }),
       hints: [
-        'Drag a solute card into the boiling flask, set the "Dissolved" dial, press "Boil", then enter your answer below.',
-        'Compare the boiling-point rise for sugar, NaCl, and CaCl₂ at the same moles, and count the ions on each card.',
-        'Scale the boiling-point rise from 1.00 kg of water to 3.00 mol of CaCl₂ in 2.00 kg of water.'
+        'Drag a solute card into the boiling flask, set the "Dissolved" dial to 0.50 mol and 1.00 mol, and press "Boil".',
+        'Notice how doubling the dissolved moles from 0.50 mol to 1.00 mol doubles the boiling-point rise above 100 °C.',
+        'Use the boiling-point rise you measured for 1.00 mol of CaCl₂ in 1.00 kg of water to predict 2.00 mol.'
       ],
       check(state) {
         const t = state.table;
         const v = entryNumber(t, 'rise');
         if (!(v > 0)) return { ok: false, notYet: true, msg: 'Enter your answer in the field at the bottom.' };
         if (Math.abs(v - RISE_ANSWER) <= RISE_TOL) return { ok: true };
+        if (v >= 99) return { ok: false, msg: `${fixed(v, 2)} °C is the boiling temperature, not how many degrees above 100 °C it rose.` };
         const near = x => Math.abs(v - x) <= RISE_TOL;
-        if (near(boilingRise('NaCl', 3, 2)) || near(boilingRise('sugar', 3, 2))) return { ok: false, msg: `${fixed(v, 2)} °C matches a different solute at this amount, not CaCl₂.` };
-        if (near(boilingRise('CaCl2', 3, 1))) return { ok: false, msg: `${fixed(v, 2)} °C is the rise for 3.00 mol in 1.00 kg of water, but this flask holds 2.00 kg.` };
+        if (near(boilingRise('NaCl', 2, 1)) || near(boilingRise('sugar', 2, 1))) return { ok: false, msg: `${fixed(v, 2)} °C matches a different solute at 2.00 mol, not CaCl₂.` };
+        if (near(boilingRise('CaCl2', 1, 1))) return { ok: false, msg: `${fixed(v, 2)} °C is the rise for 1.00 mol of CaCl₂ in 1.00 kg of water, not 2.00 mol.` };
         return { ok: false, msg: `${fixed(v, 2)} °C does not match the boiling-point rises shown for CaCl₂ in 1.00 kg of water.` };
       },
       reward: {
         log: 'Dissolved solute raised the boiling point in proportion to the number of dissolved particles.',
         title: 'Boiling Point Elevation',
-        body: 'Dissolving 3.00 mol of CaCl₂ in 2.00 kg of water gives 1.50 mol/kg, or 4.50 mol of ions per kg, raising the boiling point by 2.3 °C. Properties that depend only on particle count are colligative properties.'
+        body: 'Dissolved particles crowd the water\'s surface, so more heat is needed to boil. Because each CaCl₂ unit splits into 3 ions, 2.00 mol raises 1.00 kg of water by 3.07 °C — a colligative property.'
       }
     };
   })(),
 
-  /* ---------------------------------------------------------------- 7 */
+  /* ---------------------------------------------------------------- 8 */
   (() => {
-    const board = planFixture('plan', { x: 34, y: 24 });
     const card = (id, step, x) => tag(id, STEP_LABEL[step], { x, y: 52 }, { props: { step } });
-    const cards = [card('s-strip', 'strip', 76), card('s-boil', 'boil', 106), card('s-filter', 'filter', 136)];
+    const cards = [card('s-strip', 'strip', 38), card('s-boil', 'boil', 75), card('s-filter', 'filter', 112)];
     return {
       id: 's7-plan',
       title: 'Sand, Salt and Water',
@@ -328,13 +371,13 @@ export const STAGES = [
       widget,
       table: matterTable({
         pieces: cards,
-        fixtures: [board],
-        zones: { rail: { at: { x: 108, y: 24 }, size: { w: 80, h: 16 }, first: 'First step', last: 'Last step', items: [] } }
+        fixtures: [],
+        zones: { rail: { at: { x: 75, y: 24 }, size: { w: 100, h: 16 }, first: 'First step', last: 'Last step', items: [] } }
       }),
       hints: [
-        'Drag step cards onto the rail in order, then press Submit to see where each part ends up.',
+        'Drag the needed step cards onto the rail in order, then press Submit.',
         'Decide which step traps the sand and which step separates dissolved salt from liquid water.',
-        'Notice which step only works while the water is still there.'
+        'Notice which step only works while the water is still mixed with the sand and salt.'
       ],
       check(state) {
         const t = state.table;
@@ -344,7 +387,7 @@ export const STAGES = [
         const idle = r.moved.findIndex(m => !m);
         if (r.separated && idle < 0) return { ok: true };
         if (r.separated) return { ok: false, msg: `The "${STEP_LABEL[steps[idle]]}" step did nothing: the result is the same without it.` };
-        const where = { paper: 'the paper', flask: 'the flask', receiver: 'the receiver' };
+        const where = { paper: 'the filter paper', flask: 'the flask', receiver: 'the collection flask' };
         const crowded = ['paper', 'flask', 'receiver'].filter(k => r[k].length > 1);
         if (!crowded.length) return { ok: false, msg: 'The three parts are not separated yet.' };
         const k = crowded[0];
@@ -352,9 +395,9 @@ export const STAGES = [
         return { ok: false, msg: text[0].toUpperCase() + text.slice(1) };
       },
       reward: {
-        log: 'Filtering first, then boiling the water off, separated all three parts.',
+        log: 'Filtering first, then distilling the water, separated all three parts.',
         title: 'Choosing a Method',
-        body: 'Filtering first traps the sand grains, and boiling the water off next leaves the salt behind while collecting clean water. Match each separation step to how the parts differ.'
+        body: 'Filtering first traps the sand grains on the paper, and distilling the water next leaves the salt behind while collecting clean water. Match each separation step to how the parts differ.'
       }
     };
   })()
@@ -389,8 +432,9 @@ export const SOLUTIONS = [
   pourAll(methodFor),
   [put('ink', 'slot:strip.ink'), { run: 'strip' }, typed('rf', RF_RED)],
   [dial('strip', 'solvent', 2), { run: 'strip' }, ...rail(HEXANE_ORDER)],
+  [...rail(WATER_ORDER)],
   [...Array.from({ length: STILL_CUTS }, () => ({ run: 'still' })), ...rail(STILL_ORDER.map(id => (id === 'H2O' ? 'h2o' : id)))],
-  [put('cacl2', 'slot:boil.pot'), dial('boil', 'amount', 3), { run: 'boil' }, dial('boil', 'amount', 2), { run: 'boil' }, typed('rise', RISE_ANSWER.toFixed(2))],
+  [put('cacl2', 'slot:boil.pot'), dial('boil', 'amount', 1), { run: 'boil' }, dial('boil', 'amount', 2), { run: 'boil' }, typed('rise', RISE_ANSWER.toFixed(2))],
   [put('s-filter', 'rail:0'), put('s-boil', 'rail:1')]
 ];
 
@@ -398,10 +442,11 @@ export const SOLUTIONS = [
 export const MISSES = [
   [],
   pourAll(m => (m === 'salt' ? 'filter' : methodFor(m))),
-  [put('ink', 'slot:strip.ink'), { run: 'strip' }, typed('rf', (spotCm('red', 'water') ).toFixed(1))],
+  [put('ink', 'slot:strip.ink'), { run: 'strip' }, typed('rf', (spotCm('red', 'water')).toFixed(1))],
   [dial('strip', 'solvent', 2), { run: 'strip' }, ...rail(WATER_ORDER)],
+  [...rail(HEXANE_ORDER)],
   [...Array.from({ length: STILL_CUTS }, () => ({ run: 'still' })), ...rail(['h2o', 'ethanol', 'acetone'])],
-  [put('cacl2', 'slot:boil.pot'), dial('boil', 'amount', 3), { run: 'boil' }, typed('rise', boilingRise('NaCl', 3, 2).toFixed(2))],
+  [put('cacl2', 'slot:boil.pot'), dial('boil', 'amount', 2), { run: 'boil' }, typed('rise', boilingRise('NaCl', 2, 1).toFixed(2))],
   [put('s-boil', 'rail:0'), put('s-filter', 'rail:1')]
 ];
 

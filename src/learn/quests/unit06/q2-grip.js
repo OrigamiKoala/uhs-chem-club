@@ -80,7 +80,7 @@ const SEALED = [
 
 /** Cards in a row under the probe and the rail. */
 const row = (n, y = 54, x0 = 70, pitch = 22) => Array.from({ length: n }, (_, i) => ({ x: x0 + i * pitch, y }));
-const RAIL = { at: { x: 107, y: 34 }, size: { w: 84, h: 16 }, labelLift: 3.2, first: 'Least heat to pull apart', last: 'Most heat to pull apart' };
+const RAIL = { at: { x: 107, y: 34 }, size: { w: 84, h: 16 }, labelLift: 3.2, first: 'Least energy to pull apart', last: 'Most energy to pull apart' };
 const PROBE_AT = { x: 34, y: 23 };
 
 /** A rank of cards on the rail, with the probe: a stage's whole table. */
@@ -140,22 +140,19 @@ export const STAGES = [
     return {
       id: 's1-noble',
       title: 'Four Atoms',
-      briefing: {
-        speaker: SPEAKER,
-        body: 'Start with single noble-gas atoms, the simplest case of particles attracting each other, before testing water.'
-      },
-      prompt: 'Order the four atoms from the least heat needed to pull them apart to the most.',
+      prompt: 'Order the four atoms from the least energy needed to pull them apart to the most.',
       widget,
       table: rankTable(cards, probe),
       hints: [
         'Test all four atoms in the probe, then order them on the rail.',
-        'Compare the size of each atom\'s electron cloud with how much heat it needed in the probe.',
+        'Compare the size of each atom\'s electron cloud with how much energy it needed in the probe.',
         'A larger electron cloud shifts out of shape more easily, creating a stronger attraction.'
       ],
       check: railCheck(NOBLE_BY_GRIP.map(s => s.toLowerCase()), 4),
       reward: {
-        log: 'Larger electron clouds needed more heat to separate.',
+        log: 'Larger electron clouds needed more energy to separate.',
         title: 'London Dispersion Forces',
+        anim: 'ldf',
         body: 'Moving electrons create brief, uneven charges (London dispersion forces). A larger electron cloud shifts out of shape more easily (more polarizable), creating a stronger attraction.'
       }
     };
@@ -164,11 +161,10 @@ export const STAGES = [
   /* ---------------------------------------------------------------- 2 */
   (() => {
     const probe = probeFixture('probe', PROBE_AT);
-    const at = row(3, 53, 13, 22);
+    const at = row(2, 53, 22, 26);
     const cards = [
-      molCard('ar', 'Ar', 'Ar', at[0], { cloud: true, shown: mass('Ar') }),
-      molCard('kr', 'Kr', 'Kr', at[1], { cloud: true, shown: mass('Kr') }),
-      molCard('hcl', 'HCl', 'HCl', at[2], { dipoles: true, shown: mass('HCl') })
+      molCard('kr', 'Kr', 'Kr', at[0], { cloud: true, shown: mass('Kr') }),
+      molCard('hcl', 'HCl', 'HCl', at[1], { dipoles: true, shown: mass('HCl') })
     ];
     const reasons = [
       stmt('polar', 'HCl has permanent + and − ends', { x: 85, y: 11 }),
@@ -202,13 +198,13 @@ export const STAGES = [
           return { ok: false, msg: 'Separate both HCl and Kr in the probe first.' };
         }
         if (card.id === 'polar') return { ok: true };
-        if (card.id === 'heavier') return { ok: false, msg: 'Krypton (83.8 g/mol) is heavier than HCl (36.5 g/mol), yet HCl needed more heat to separate.' };
-        return { ok: false, msg: 'Krypton has the larger electron cloud, yet HCl needed more heat to separate.' };
+        if (card.id === 'heavier') return { ok: false, msg: 'Krypton (83.8 g/mol) is heavier than HCl (36.5 g/mol), yet HCl needed more energy to separate.' };
+        return { ok: false, msg: 'Krypton has the larger electron cloud, yet HCl needed more energy to separate.' };
       },
       reward: {
-        log: 'Light HCl beat much heavier Kr.',
+        log: 'HCl needed more energy to separate than Kr.',
         title: 'Dipole–Dipole Forces',
-        body: 'A polar molecule has permanent + and − ends (a dipole) that attract opposite ends on neighboring molecules. These dipole–dipole forces add to dispersion, letting light HCl beat heavier Kr.'
+        body: 'A polar molecule has permanent + and − ends (a dipole) that attract opposite ends on neighboring molecules. These dipole–dipole forces are stronger than the London dispersion forces in noble gases.'
       }
     };
   })(),
@@ -219,21 +215,21 @@ export const STAGES = [
     title: 'Which Attracts More?',
     // A PREDICT STAGE: the probe is not on the table yet. The guess is made first, here, and comes back with the test.
     predict: true,
-    prompt: 'Which needs more heat to separate a mole: water (18 g/mol) or hydrogen sulfide (34 g/mol)?',
+    prompt: 'Which needs more energy to separate a mole: water (18 g/mol) or hydrogen sulfide (34 g/mol)?',
     widget,
     table: matterTable({
       pieces: [
-        note('heavier', 'Hydrogen sulfide (34 g/mol)', { x: 30, y: 14 }),
-        note('lighter', 'Water (18 g/mol)', { x: 74, y: 14 }),
-        note('same', 'About the same heat', { x: 30, y: 34 })
+        note('heavier', 'Hydrogen sulfide (34 g/mol)', { x: 30, y: 16 }),
+        note('lighter', 'Water (18 g/mol)', { x: 74, y: 16 }),
+        note('same', 'About the same energy', { x: 52, y: 36 })
       ],
-      fixtures: [mleadFixture('lead', { x: 117, y: 52 }, { scene: 'pull', w: 44, h: 24 })],
-      zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 124, y: 24 }, size: { w: 40, h: 15 } }] }
+      fixtures: [],
+      zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 124, y: 26 }, size: { w: 40, h: 15 } }] }
     }),
     hints: [
       'Drag one of the three prediction cards into the slot.',
       'Think about what the last two stages showed about cloud size and permanent dipoles.',
-      'Pick which molecule you expect to need more heat to separate.'
+      'Pick which molecule you expect to need more energy to separate.'
     ],
     check(state) {
       const card = Object.values(state.table.pieces).find(p => p.zone === 'slot:guess');
@@ -257,7 +253,7 @@ export const STAGES = [
     const at = row(4, 62, 14, 22);
     const cards = HYDRIDES.map((id, i) => molCard(id.toLowerCase(), id, SUBSTANCES[id].formula, at[i], { dipoles: true, shown: mass(id) }));
     const want = { h2o: 'hbond', nh3: 'hbond', h2s: 'none', ph3: 'none' };
-    const tray = (id, label, x) => ({ id, label, at: { x, y: 28 }, size: { w: 34, h: 38 }, cell: 24, cellH: 18 });
+    const tray = (id, label, x) => ({ id, label, at: { x, y: 28 }, size: { w: 34, h: 42 }, cell: 24, cellH: 20 });
     return {
       id: 's4-hydrogen',
       title: 'Four Hydrides',
@@ -268,14 +264,14 @@ export const STAGES = [
       prompt: 'Which of these molecules form strong hydrogen bonds with their own kind?',
       widget,
       table: matterTable({
-        bounds: { w: 150, h: 72 },
+        bounds: { w: 150, h: 74 },
         pieces: cards,
         fixtures: [probe.fixture],
         zones: { slots: [probe.slot], trays: [tray('hbond', 'Forms hydrogen bonds', 90), tray('none', 'Does not', 128)] }
       }),
       hints: [
         'Separate each molecule in the probe, then sort each card into a tray.',
-        'Compare each molecule\'s separation heat with its molar mass, and watch for dashed H-bond lines in the probe.',
+        'Compare each molecule\'s separation energy with its molar mass, and watch for dashed H-bond lines in the probe.',
         'Check which molecules have hydrogen bonded directly to nitrogen, oxygen, or fluorine.'
       ],
       check(state) {
@@ -285,16 +281,16 @@ export const STAGES = [
         if (ids.some(id => t.pieces[id].props.grip == null)) return { ok: false, msg: 'Separate all four molecules in the probe first.' };
         const bad = ids.find(id => whereIs(t, id) !== want[id]);
         if (!bad) return { ok: true };
-        return { ok: false, msg: `${t.pieces[bad].label} is in "${t.zones.trays[whereIs(t, bad)].label}". Compare the probe readings: H₂O (40.7 kJ) and NH₃ (23.4 kJ) need far more heat than H₂S (18.7 kJ) and PH₃ (14.6 kJ).` };
+        return { ok: false, msg: `${t.pieces[bad].label} is in "${t.zones.trays[whereIs(t, bad)].label}". Compare the probe readings: H₂O (40.7 kJ) and NH₃ (23.4 kJ) need far more energy than H₂S (18.7 kJ) and PH₃ (14.6 kJ).` };
       },
       get reward() {
         const guess = recall(QUEST_KEY);
         const verdict = guess === 'lighter' ? 'The probe matched your prediction. '
           : guess && GUESS_LABEL[guess] ? 'The probe overturned your prediction. ' : '';
         return {
-          log: 'Water and ammonia needed far more heat than their mass alone predicts.',
+          log: 'Water and ammonia needed far more energy than their mass alone predicts.',
           title: 'Hydrogen Bonding',
-          body: `${verdict}Water and ammonia form hydrogen bonds (H bonded to N, O, or F attracted to a neighboring lone pair), so they need far more heat to separate than heavier H₂S and PH₃.`
+          body: `${verdict}Hydrogen bonds are an especially strong kind of dipole–dipole attraction: N, O, and F pull electrons strongly away from the small hydrogen atom, creating large partial charges that get very close.`
         };
       }
     };
@@ -312,23 +308,24 @@ export const STAGES = [
         speaker: SPEAKER,
         body: 'Salt dissolves in canal water. Drop each ion into water in the probe to measure how strongly water attracts it.'
       },
-      prompt: 'Order the four ions from the least heat released in water to the most.',
+      prompt: 'Order the four ions from the least energy released in water to the most.',
       widget,
       table: matterTable({
         pieces: cards,
         fixtures: [probe.fixture],
-        zones: { slots: [probe.slot], rail: { ...RAIL, first: 'Releases least heat', last: 'Releases most heat', items: cards.map(c => c.id) } }
+        zones: { slots: [probe.slot], rail: { ...RAIL, first: 'Releases least energy', last: 'Releases most energy', items: cards.map(c => c.id) } }
       }),
       hints: [
         'Test all four ions in the probe, then order them along the rail.',
-        'Compare the size and charge of each ion with the heat it released.',
-        'A smaller ion or one with a higher charge pulls water closer and releases more heat.'
+        'Compare the size and charge of each ion with the energy it released.',
+        'A smaller ion or one with a higher charge pulls water closer and releases more energy.'
       ],
       check: railCheck(IONS_BY_OUT.map(id => id.toLowerCase().replace('+', 'p')), 4),
       reward: {
-        log: 'Small, highly charged ions released the most heat.',
+        log: 'Small, highly charged ions released the most energy.',
         title: 'Ion–Dipole Forces',
-        body: 'Water is polar, so an ion attracts the oppositely charged end of each water molecule (an ion–dipole force). Smaller ions with higher charge pull water closer and release more heat.'
+        anim: 'ion-dipole',
+        body: 'Water is polar, so an ion attracts the oppositely charged end of each water molecule (an ion–dipole force). Smaller ions with higher charge pull water closer and release more energy.'
       }
     };
   })(),
@@ -336,46 +333,44 @@ export const STAGES = [
   /* ---------------------------------------------------------------- 6 */
   (() => {
     const probe = probeFixture('probe', PROBE_AT);
-    const at = row(3, 53, 13, 22);
-    const names = { C4H10: 'butane', C5H12: 'n-pentane', neoC5: 'neopentane' };
-    const cards = SHAPES.map((id, i) => molCard(id.toLowerCase(), id, names[id], at[i], { shown: `${SUBSTANCES[id].formula} · ${mass(id)}` }));
-    const choices = [
-      stmt('pent', 'n-pentane', { x: 85, y: 11 }),
-      stmt('neo', 'neopentane', { x: 85, y: 31 }),
-      stmt('same', 'The same', { x: 128, y: 21 })
+    const cards = [
+      molCard('c5h12', 'C5H12', 'n-pentane', { x: 20, y: 54 }, { shown: `${SUBSTANCES.C5H12.formula} · ${mass('C5H12')}` }),
+      molCard('neoc5', 'neoC5', 'neopentane', { x: 46, y: 54 }, { shown: `${SUBSTANCES.neoC5.formula} · ${mass('neoC5')}` })
     ];
+    const sameCard = stmt('same', 'The same', { x: 100, y: 54 });
     return {
       id: 's6-shape',
       title: 'Same Formula',
       briefing: {
         speaker: SPEAKER,
-        body: 'Neopentane and n-pentane have the same C₅H₁₂ formula, but neopentane is a compact ball while n-pentane is a long chain.'
+        body: 'Neopentane and n-pentane have the same C₅H₁₂ formula, but neopentane is compact while n-pentane is a long chain.'
       },
-      prompt: 'Both n-pentane and neopentane are C₅H₁₂—which needs more heat to separate a mole?',
+      prompt: 'Both n-pentane and neopentane are C₅H₁₂—which needs more energy to separate a mole?',
       widget,
       table: matterTable({
-        pieces: [...cards, ...choices],
+        pieces: [...cards, sameCard],
         fixtures: [probe.fixture],
-        zones: { slots: [probe.slot, { id: 'ans', label: 'Needs more heat', at: { x: 125, y: 51 }, size: { w: 42, h: 16 } }] }
+        zones: { slots: [probe.slot, { id: 'ans', label: 'Needs more energy', at: { x: 112, y: 24 }, size: { w: 42, h: 22 } }] }
       }),
       hints: [
-        'Separate n-pentane and neopentane in the probe, then place an answer card in the slot.',
+        'Separate n-pentane and neopentane in the probe, then drag the winning card (or "The same") into the slot.',
         'Which shape can lie flat alongside its neighbors with more surface contact?',
         'A long chain touches its neighbors over more of its surface than a compact ball.'
       ],
       check(state) {
         const t = state.table;
-        const card = choices.find(c => t.pieces[c.id].zone === 'slot:ans');
-        if (!card) return { ok: false, notYet: true, msg: 'Place an answer card in the slot.' };
+        const card = ['c5h12', 'neoc5', 'same'].map(id => t.pieces[id]).find(p => p.zone === 'slot:ans');
+        if (!card) return { ok: false, notYet: true, msg: 'Place a molecule card (or "The same") in the slot.' };
         if (t.pieces.c5h12.props.grip == null || t.pieces.neoc5.props.grip == null) {
           return { ok: false, msg: 'Separate both n-pentane and neopentane in the probe first.' };
         }
-        if (card.id === 'pent') return { ok: true };
+        if (card.id === 'c5h12') return { ok: true };
         return { ok: false, msg: `In the probe, n-pentane needed ${kj(SUBSTANCES.C5H12.grip)} kJ while neopentane needed ${kj(SUBSTANCES.neoC5.grip)} kJ.` };
       },
       reward: {
-        log: 'The long chain needed more heat than its compact twin.',
+        log: 'The long chain needed more energy than its compact twin.',
         title: 'Shape and Contact',
+        anim: 'shape-contact',
         body: 'Molecules with the same formula can have different attractions. A long chain makes more surface contact with neighbors than a compact ball, giving it stronger dispersion forces.'
       }
     };
@@ -384,11 +379,11 @@ export const STAGES = [
   /* ---------------------------------------------------------------- 7 */
   (() => {
     const probe = probeFixture('probe', { x: 86, y: 22 });
-    const crank = wellFixture('crank', { x: 28, y: 22 }, { bond: 'O-H', atoms: ['O', 'H'], bondLabel: 'O–H bond', title: 'Bond pull dial', pullLabel: 'Pull' });
+    const crank = wellFixture('crank', { x: 26, y: 22 }, { bond: 'O-H', atoms: ['O', 'H'], bondLabel: 'O–H bond', title: 'Bond pull dial', pullLabel: 'Pull' });
     const choices = [
-      note('same', 'About the same', { x: 24, y: 54 }),
-      note('twice', 'About twice as much', { x: 68, y: 54 }),
-      note('twenty', 'More than twenty times as much', { x: 112, y: 54 })
+      note('same', 'About the same', { x: 24, y: 56 }),
+      note('twice', 'About twice as much', { x: 68, y: 56 }),
+      note('twenty', 'More than twenty times as much', { x: 112, y: 56 })
     ];
     return {
       id: 's7-bond',
@@ -396,9 +391,10 @@ export const STAGES = [
       prompt: 'How does the energy to break both O–H bonds in a mole of water compare with separating water molecules?',
       widget,
       table: matterTable({
-        pieces: [molCard('h2o', 'H2O', 'H₂O', { x: 132, y: 12 }, { dipoles: true }), ...choices],
+        bounds: { w: 164, h: 72 },
+        pieces: [molCard('h2o', 'H2O', 'H₂O', { x: 140, y: 12 }, { dipoles: true }), ...choices],
         fixtures: [crank, probe.fixture],
-        zones: { slots: [probe.slot, { id: 'cmp', label: 'Comparison', at: { x: 126, y: 31 }, size: { w: 42, h: 15 } }] }
+        zones: { slots: [probe.slot, { id: 'cmp', label: 'Comparison', at: { x: 140, y: 34 }, size: { w: 42, h: 15 } }] }
       }),
       hints: [
         'Pull the O–H bond dial to measure one bond, separate water in the probe, then place a comparison card in the slot.',
@@ -424,24 +420,24 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 8 */
   (() => {
-    const probe = probeFixture('probe', PROBE_AT);
-    const at = row(5, 62, 24, 22);
+    const probe = probeFixture('probe', { x: 32, y: 24 });
+    const at = row(5, 68, 22, 23);
     const cards = SEALED.map((s, i) => molCard(s.id, s.sub, s.id.toUpperCase(), at[i], { dipoles: true, cloud: SUBSTANCES[s.sub].r != null }));
-    const tray = (id, label, x) => ({ id, label, at: { x, y: 31 }, size: { w: 26, h: 42 }, cell: 24, cellH: 14 });
+    const tray = (id, label, x) => ({ id, label, at: { x, y: 31 }, size: { w: 28, h: 48 }, cell: 24, cellH: 21 });
     return {
       id: 's8-sealed',
       title: 'Five Sealed Samples',
       prompt: 'What is the strongest intermolecular force in each sample?',
       widget,
       table: matterTable({
-        bounds: { w: 150, h: 74 },
+        bounds: { w: 158, h: 80 },
         pieces: cards,
         fixtures: [probe.fixture],
-        zones: { slots: [probe.slot], trays: [tray('dispersion', 'Dispersion', 78), tray('dipole', 'Dipole–dipole', 106), tray('hydrogen', 'Hydrogen bond', 134)] }
+        zones: { slots: [probe.slot], trays: [tray('dispersion', 'Dispersion', 80), tray('dipole', 'Dipole–dipole', 110), tray('hydrogen', 'Hydrogen bond', 140)] }
       }),
       hints: [
         'Separate each sample in the probe, then sort it into a tray.',
-        'Watch what appears between the molecules in the probe and compare the heat readings.',
+        'Watch what appears between the molecules in the probe and compare the energy readings.',
         'Look for + and − charges, and check for hydrogen bonded to nitrogen, oxygen, or fluorine.'
       ],
       check(state) {
@@ -464,42 +460,38 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 9 */
   (() => {
-    const probe = probeFixture('probe', PROBE_AT);
     const DOMAINS = [
       { id: 'dna', label: 'DNA base pairs (N–H···O, N–H···N)', tray: 'hbond' },
       { id: 'shell', label: 'Polar protein surface (–OH, –NH₂)', tray: 'hbond' },
       { id: 'core', label: 'Nonpolar protein core (–CH₃, –CH₂–)', tray: 'hydrophobic' }
     ];
-    const tray = (id, label, x) => ({ id, label, at: { x, y: 24 }, size: { w: 42, h: 34 }, cell: 40, cellH: 13 });
+    const tray = (id, label, x) => ({ id, label, at: { x, y: 27 }, size: { w: 50, h: 42 }, cell: 46, cellH: 18 });
     return {
       id: 's9-biomolecules',
       title: 'Attractions in Biomolecules',
       briefing: {
         speaker: SPEAKER,
-        body: 'Large biological molecules like DNA and proteins use these same attractions. Compare water and hexane in the probe, then sort the three regions.'
+        body: 'Large biological molecules like DNA and proteins use these same intermolecular attractions. Sort each region by the attraction that holds it together.'
       },
       prompt: 'Which attraction holds each biological molecule region together?',
       widget,
       table: matterTable({
-        bounds: { w: 170, h: 86 },
+        bounds: { w: 150, h: 78 },
         pieces: [
-          molCard('h2o', 'H2O', 'Known: Water', { x: 18, y: 56 }, { dipoles: true }),
-          molCard('hex', 'hexane', 'Known: Hexane', { x: 42, y: 56 }, { dipoles: true }),
-          note(DOMAINS[0].id, DOMAINS[0].label, { x: 86, y: 56 }, { w: 36 }),
-          note(DOMAINS[1].id, DOMAINS[1].label, { x: 134, y: 56 }, { w: 36 }),
-          note(DOMAINS[2].id, DOMAINS[2].label, { x: 110, y: 74 }, { w: 36 })
+          note(DOMAINS[0].id, DOMAINS[0].label, { x: 30, y: 63 }, { w: 42 }),
+          note(DOMAINS[1].id, DOMAINS[1].label, { x: 76, y: 63 }, { w: 42 }),
+          note(DOMAINS[2].id, DOMAINS[2].label, { x: 122, y: 63 }, { w: 42 })
         ],
-        fixtures: [probe.fixture],
+        fixtures: [],
         zones: {
-          slots: [probe.slot],
           trays: [
-            tray('hbond', 'Hydrogen bonding', 92),
-            tray('hydrophobic', 'Dispersion (water-avoiding)', 142)
+            tray('hbond', 'Hydrogen bonding', 44),
+            tray('hydrophobic', 'Dispersion (water-avoiding)', 106)
           ]
         }
       }),
       hints: [
-        'Test water and hexane in the probe to compare polar and nonpolar attractions, then sort the three region cards.',
+        'Sort the three biological molecule region cards into the two trays.',
         'Check the atoms in each card: N–H and O–H groups form hydrogen bonds, while –CH₃ and –CH₂– chains are nonpolar.',
         'Nonpolar hydrocarbon chains avoid water and cluster inside a protein core by dispersion.'
       ],
@@ -552,10 +544,10 @@ export const SOLUTIONS = [
   [put('lighter', 'slot:guess')],
   [...pullAll(low(HYDRIDES)), put('h2o', 'tray:hbond'), put('nh3', 'tray:hbond'), put('h2s', 'tray:none'), put('ph3', 'tray:none')],
   [...pullAll(IONS.map(ionId)), ...rail(IONS_BY_OUT.map(ionId))],
-  [...pullAll(['c5h12', 'neoc5']), put('pent', 'slot:ans')],
+  [...pullAll(['c5h12', 'neoc5']), put('c5h12', 'slot:ans')],
   [put('h2o', WELL), { run: 'probe' }, dial('crank', 'pull', 7), put('twenty', 'slot:cmp')],
   [...SEALED.flatMap(s => [put(s.id, WELL), { run: 'probe' }, put(s.id, `tray:${s.tray}`)])],
-  [put('h2o', WELL), { run: 'probe' }, put('dna', 'tray:hbond'), put('shell', 'tray:hbond'), put('core', 'tray:hydrophobic')]
+  [put('dna', 'tray:hbond'), put('shell', 'tray:hbond'), put('core', 'tray:hydrophobic')]
 ];
 
 /** A plausible wrong answer per stage. Each must be refused, and must say why. */
@@ -565,7 +557,7 @@ export const MISSES = [
   [],
   [...pullAll(low(HYDRIDES)), put('h2o', 'tray:hbond'), put('nh3', 'tray:none'), put('h2s', 'tray:none'), put('ph3', 'tray:none')],
   [...pullAll(IONS.map(ionId)), ...rail(['lip', 'nap', 'kp', 'mg2p'])],
-  [...pullAll(['c5h12', 'neoc5']), put('neo', 'slot:ans')],
+  [...pullAll(['c5h12', 'neoc5']), put('neoc5', 'slot:ans')],
   [put('h2o', WELL), { run: 'probe' }, put('twice', 'slot:cmp')],
   [...SEALED.flatMap(s => [put(s.id, WELL), { run: 'probe' }, put(s.id, s.id === 'x4' ? 'tray:dipole' : `tray:${s.tray}`)])],
   [put('dna', 'tray:hbond'), put('shell', 'tray:hydrophobic'), put('core', 'tray:hydrophobic')]

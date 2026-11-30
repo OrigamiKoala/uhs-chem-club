@@ -87,16 +87,13 @@ function paintCrowd(ctx, parts, px, py, pw, ph, unitK = 1, mot = null) {
       [x, y] = placeIn(mot.state, i, mot.clock, mot.T, [x, y], box, unit * 0.5);
       ang += mot.state === 'solid' ? Math.sin(mot.clock * 6 + i) * 0.25 : mot.clock * (0.4 + (i % 5) * 0.2) * speedAt(mot.T) * (mot.state === 'gas' ? 1.6 : 0.8);
     }
-    ctx.strokeStyle = PHOS; ctx.lineWidth = Math.max(1, unit * 0.12); ctx.globalAlpha = 0.5;
-    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - Math.cos(m.ang2) * m.tail * k * 0.5, y - Math.sin(m.ang2) * m.tail * k * 0.5); ctx.stroke();
-    ctx.globalAlpha = 1;
-    paintMolecule(ctx, m.mol, x, y, unit, ang, Boolean(mot?.bondsOnly));
+    paintMolecule(ctx, m.mol, x, y, unit, ang, false);
     if (i === 0) first = [x, y];
   });
-  // The analyzer has read this window: a ring pulses round the molecule it examined.
+  // The analyzer has read this window: a steady amber ring marks the molecule it examined.
   if (mot?.mark && first) {
     ctx.strokeStyle = AMBER; ctx.lineWidth = Math.max(1.4, unit * 0.18);
-    ctx.beginPath(); ctx.arc(first[0], first[1], unit * (1.5 + 0.25 * Math.sin(mot.clock * 5)), 0, Math.PI * 2); ctx.stroke(); ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.arc(first[0], first[1], unit * 1.55, 0, Math.PI * 2); ctx.stroke(); ctx.lineWidth = 1;
   }
 }
 
@@ -113,13 +110,21 @@ function paintJar(ctx, p, state, o) {
   const box = slab(ctx, o, RECT_JAR, '#1d1a16');
   const sc = o.sc;
   const has = p.props.mass != null;
-  ctx.fillStyle = '#6b625a'; ctx.fillRect(box.x0 + 6.4 * sc, box.y0 + 1.2 * sc, 7.6 * sc, 1.6 * sc);
-  ctx.fillStyle = '#2c2a27'; ctx.fillRect(box.x0 + 5.4 * sc, box.y0 + 2.8 * sc, 9.6 * sc, 7.4 * sc);
-  ctx.strokeStyle = STEEL; ctx.strokeRect(box.x0 + 5.4 * sc, box.y0 + 2.8 * sc, 9.6 * sc, 7.4 * sc);
+  if (p.props.showMols) {
+    const ix = box.x0 + 1.4 * sc; const iy = box.y0 + 1.2 * sc; const iw = box.w - 2.8 * sc; const ih = 9.8 * sc;
+    ctx.fillStyle = '#0e0d0b'; ctx.fillRect(ix, iy, iw, ih);
+    ctx.strokeStyle = STEEL; ctx.strokeRect(ix + 0.5, iy + 0.5, iw - 1, ih - 1);
+    const st = jarStateOf(p);
+    paintCrowd(ctx, arrange({ state: st, T: p.props.T ?? 20, seed: `jar${p.id}` }), ix, iy, iw, ih, 0.9, null);
+  } else {
+    ctx.fillStyle = '#6b625a'; ctx.fillRect(box.x0 + 6.4 * sc, box.y0 + 1.2 * sc, 7.6 * sc, 1.6 * sc);
+    ctx.fillStyle = '#2c2a27'; ctx.fillRect(box.x0 + 5.4 * sc, box.y0 + 2.8 * sc, 9.6 * sc, 7.4 * sc);
+    ctx.strokeStyle = STEEL; ctx.strokeRect(box.x0 + 5.4 * sc, box.y0 + 2.8 * sc, 9.6 * sc, 7.4 * sc);
+  }
   const name = String(p.label);
   const size = name.length <= 2 ? Math.max(7, 3.2 * sc) : Math.max(6, 2.0 * sc);
-  say(ctx, name, o.x, box.y0 + (has ? 12.9 : 14.4) * sc, size, { align: 'center', weight: 700, maxW: box.w - 1.6 * sc });
-  if (has) say(ctx, `${fmtMass(p.props.mass)} g`, o.x, box.y0 + 16.5 * sc, Math.max(6, 2.0 * sc), { align: 'center', weight: 700, color: AMBER, maxW: box.w - 1.6 * sc });
+  say(ctx, name, o.x, box.y0 + (has ? 13.1 : 14.4) * sc, size, { align: 'center', weight: 700, maxW: box.w - 1.6 * sc });
+  if (has) say(ctx, `${fmtMass(p.props.mass)} g`, o.x, box.y0 + 16.7 * sc, Math.max(6, 2.0 * sc), { align: 'center', weight: 700, color: AMBER, maxW: box.w - 1.6 * sc });
 }
 
 function paintBox(ctx, p, state, o) {
@@ -135,7 +140,7 @@ function paintBox(ctx, p, state, o) {
 registerPiece('jar', {
   kind: { r: 7.5, rect: RECT_JAR, nojoin: true },
   paint: paintJar,
-  faceKey: p => `jar|${p.label}|${p.props.mass ?? ''}`,
+  faceKey: p => `jar|${p.label}|${p.props.mass ?? ''}|${p.props.showMols ? jarStateOf(p) : ''}`,
   printed: p => String(p.label)
 });
 registerPiece('pbox', {
@@ -145,9 +150,9 @@ registerPiece('pbox', {
   printed: p => String(p.label)
 });
 
-/** A sealed jar. `sample` is a `SAMPLES` id; `state` (stated outright) or `T` (degC) fixes its state; `split` is a jar of what water splits into. */
-export const jarCard = (id, label, at, { sample = 'H2O', state = null, T = null, split = false, mass = null } = {}, extra = {}) => ({
-  id, kind: 'jar', label, at, props: { sample, ...(state ? { state } : {}), ...(T != null ? { T } : {}), ...(split ? { split: true } : {}), ...(mass != null ? { mass } : {}) }, ...extra
+/** A sealed jar. `sample` is a `SAMPLES` id; `state` (stated outright) or `T` (degC) fixes its state; `split` is a jar of what water splits into; `showMols` shows its molecules on the card. */
+export const jarCard = (id, label, at, { sample = 'H2O', state = null, T = null, split = false, mass = null, showMols = false } = {}, extra = {}) => ({
+  id, kind: 'jar', label, at, props: { sample, ...(state ? { state } : {}), ...(T != null ? { T } : {}), ...(split ? { split: true } : {}), ...(mass != null ? { mass } : {}), ...(showMols ? { showMols: true } : {}) }, ...extra
 });
 /** A box of molecules in a state; `seed` varies the arrangement. */
 export const boxCard = (id, label, at, state, seed = '', extra = {}) => ({ id, kind: 'pbox', label, at, props: { state, seed }, ...extra });
@@ -217,15 +222,15 @@ function paintPress(ctx, f, state, b) {
     const free = CYL.y1 - H / between(l => [1, 1.5, 2, 3][l - 1]);
     pistonY = Math.min(free, top);
     if (r.st === 'gas') {
-      if (!b.bodies) jarDots(ctx, F, 'gas', { x0: CYL.x0, y0: pistonY + 1.4, w: cw, h: CYL.y1 - pistonY - 1.4 }, b.clock || 0, r.jar.props.T ?? 20);
+      jarDots(ctx, F, 'gas', { x0: CYL.x0, y0: pistonY + 1.4, w: cw, h: CYL.y1 - pistonY - 1.4 }, b.clock || 0, r.jar.props.T ?? 20);
     } else if (r.st === 'solid') {
       ctx.fillStyle = SOLID_TONE; ctx.fillRect(F.x(CYL.x0 + (cw - BLOCK.w) / 2), F.y(CYL.y1 - BLOCK.h), F.len(BLOCK.w), F.len(BLOCK.h));
       ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.fillRect(F.x(CYL.x0 + (cw - BLOCK.w) / 2), F.y(CYL.y1 - BLOCK.h), F.len(BLOCK.w), Math.max(1, F.len(0.8)));
-      if (!b.bodies) jarDots(ctx, F, 'solid', { x0: CYL.x0 + (cw - BLOCK.w) / 2 + 0.6, y0: CYL.y1 - BLOCK.h + 1.4, w: BLOCK.w - 1.2, h: BLOCK.h - 2 }, b.clock || 0, r.jar.props.T ?? 20);
+      jarDots(ctx, F, 'solid', { x0: CYL.x0 + (cw - BLOCK.w) / 2 + 0.6, y0: CYL.y1 - BLOCK.h + 1.4, w: BLOCK.w - 1.2, h: BLOCK.h - 2 }, b.clock || 0, r.jar.props.T ?? 20);
     } else {
       ctx.fillStyle = LIQUID_TONE; ctx.fillRect(F.x(CYL.x0), F.y(CYL.y1 - sh), F.len(cw), F.len(sh));
       ctx.fillStyle = 'rgba(200,225,245,0.5)'; ctx.fillRect(F.x(CYL.x0), F.y(CYL.y1 - sh), F.len(cw), Math.max(1, F.len(0.5)));
-      if (!b.bodies) jarDots(ctx, F, 'liquid', { x0: CYL.x0 + 0.4, y0: CYL.y1 - sh + 1, w: cw - 0.8, h: sh - 1.4 }, b.clock || 0, r.jar.props.T ?? 20);
+      jarDots(ctx, F, 'liquid', { x0: CYL.x0 + 0.4, y0: CYL.y1 - sh + 1, w: cw - 0.8, h: sh - 1.4 }, b.clock || 0, r.jar.props.T ?? 20);
     }
   }
   ctx.strokeStyle = DUST; ctx.lineWidth = Math.max(1, F.len(0.3));
@@ -240,13 +245,13 @@ function paintPress(ctx, f, state, b) {
     if (r.shape === 'lump') {
       ctx.fillStyle = SOLID_TONE; ctx.fillRect(F.x(TANK.x0 + 4), F.y(TANK.y1 - BLOCK.h), F.len(BLOCK.w), F.len(BLOCK.h));
       ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.fillRect(F.x(TANK.x0 + 4), F.y(TANK.y1 - BLOCK.h), F.len(BLOCK.w), Math.max(1, F.len(0.8)));
-      if (!b.bodies) jarDots(ctx, F, 'solid', { x0: TANK.x0 + 4.6, y0: TANK.y1 - BLOCK.h + 1.4, w: BLOCK.w - 1.2, h: BLOCK.h - 2 }, b.clock || 0, r.jar.props.T ?? 20);
+      jarDots(ctx, F, 'solid', { x0: TANK.x0 + 4.6, y0: TANK.y1 - BLOCK.h + 1.4, w: BLOCK.w - 1.2, h: BLOCK.h - 2 }, b.clock || 0, r.jar.props.T ?? 20);
     } else if (r.shape === 'pool') {
       const lh = AREA / tw;
       ctx.fillStyle = LIQUID_TONE; ctx.fillRect(F.x(TANK.x0), F.y(TANK.y1 - lh), F.len(tw), F.len(lh));
       ctx.fillStyle = 'rgba(200,225,245,0.5)'; ctx.fillRect(F.x(TANK.x0), F.y(TANK.y1 - lh), F.len(tw), Math.max(1, F.len(0.5)));
-      if (!b.bodies) jarDots(ctx, F, 'liquid', { x0: TANK.x0 + 0.4, y0: TANK.y1 - lh + 1, w: tw - 0.8, h: lh - 1.4 }, b.clock || 0, r.jar.props.T ?? 20);
-    } else if (!b.bodies) jarDots(ctx, F, 'gas', { x0: TANK.x0, y0: TANK.y0, w: tw, h: th }, b.clock || 0, r.jar.props.T ?? 20);
+      jarDots(ctx, F, 'liquid', { x0: TANK.x0 + 0.4, y0: TANK.y1 - lh + 1, w: tw - 0.8, h: lh - 1.4 }, b.clock || 0, r.jar.props.T ?? 20);
+    } else jarDots(ctx, F, 'gas', { x0: TANK.x0, y0: TANK.y0, w: tw, h: th }, b.clock || 0, r.jar.props.T ?? 20);
   }
   ctx.strokeStyle = STEEL;
   ctx.strokeRect(Math.round(F.x(TANK.x0)) + 0.5, Math.round(F.y(TANK.y0)) + 0.5, Math.round(F.len(tw)), Math.round(F.len(th)));
@@ -310,7 +315,7 @@ export function pressFixture(id, at, { w = 90, title = 'Piston and tank' } = {})
    THE WINDOW
    ------------------------------------------------------------------ */
 
-const CELL = { x0: 31, y0: 12.4, w: 38, h: 26 };
+const CELL = { x0: 31, y0: 16.4, w: 38, h: 24.4 };
 
 /** The window's read: the jar, the heater, the molecules in the glass, and what the reader has named at each temperature. */
 export function windowRead(state, fid) {
@@ -330,16 +335,16 @@ function paintWindow(ctx, f, state, b) {
   ctx.fillStyle = '#100f0c'; ctx.fillRect(F.x(CELL.x0), F.y(CELL.y0), F.len(CELL.w), F.len(CELL.h));
   if (r.jar) {
     const parts = arrange({ state: r.st, T: r.T, mols: r.mols, seed: `win${r.jar.id}` });
-    paintCrowd(ctx, parts, F.x(CELL.x0), F.y(CELL.y0), F.len(CELL.w), F.len(CELL.h), 1, { state: r.st, T: r.T, clock: b.clock || 0, mark: Boolean(r.here), bondsOnly: Boolean(b.bodies) });
+    paintCrowd(ctx, parts, F.x(CELL.x0), F.y(CELL.y0), F.len(CELL.w), F.len(CELL.h), 1, { state: r.st, T: r.T, clock: b.clock || 0, mark: Boolean(r.here) });
   }
   ctx.strokeStyle = STEEL;
   ctx.strokeRect(Math.round(F.x(CELL.x0)) + 0.5, Math.round(F.y(CELL.y0)) + 0.5, Math.round(F.len(CELL.w)), Math.round(F.len(CELL.h)));
   // What the reader has named, one line for every temperature it was pressed at.
-  say(ctx, 'ANALYZER', F.x(3), F.y(32.8), F.size(2.0, 6.2), { color: DUST, weight: 700 });
+  say(ctx, 'ANALYZER', F.x(3), F.y(36.2), F.size(1.9, 6), { color: DUST, weight: 700 });
   const rows = r.jar ? Object.entries(r.reads).map(([T, n]) => [Number(T), n]).sort((a, c) => a[0] - c[0]) : [];
   rows.slice(0, 3).forEach(([T, n], i) => {
     const here = T === r.T;
-    say(ctx, `${degC(T)}  ${n}`, F.x(3), F.y(35 + i * 3.6), F.size(2.4, 6), { color: here ? AMBER : DUST, weight: here ? 700 : 500, maxW: F.len(27) });
+    say(ctx, `${degC(T)}  ${n}`, F.x(3), F.y(39.0 + i * 3.4), F.size(2.3, 6), { color: here ? AMBER : DUST, weight: here ? 700 : 500, maxW: F.len(27) });
   });
 }
 
@@ -355,7 +360,7 @@ registerFixture('window', { paint: paintWindow, run: runWindow });
 /** The window: Ts are the heater's temperatures in degC. */
 export function windowFixture(id, at, { Ts, title = 'Window' } = {}) {
   const top = contentTop(1);
-  const w = 72; const h = 46.5;
+  const w = 72; const h = 50.5;
   const slotId = `${id}.well`;
   const x0 = at.x - w / 2; const y0 = at.y - h / 2;
   return {
@@ -364,7 +369,7 @@ export function windowFixture(id, at, { Ts, title = 'Window' } = {}) {
       dials: { heat: { min: 1, max: Ts.length, step: 1, value: 1, label: 'Heater', labels: Ts.map(degC) } },
       props: { backdrop: true, slot: slotId, Ts: [...Ts], tickLabels: true }
     },
-    slot: { id: slotId, label: ' ', accepts: ['jar'], at: { x: x0 + 13.5, y: y0 + top + 12.2 }, size: { w: 22, h: 16 } },
+    slot: { id: slotId, label: ' ', accepts: ['jar'], at: { x: x0 + 14, y: y0 + top + 14.2 }, size: { w: 22, h: 16 } },
     slotId, size: { w, h }
   };
 }
@@ -384,18 +389,9 @@ export function scaleRead(state, fid) {
 function paintScale(ctx, f, state, b) {
   const F = frameOf(b);
   const r = scaleRead(state, f.id);
-  say(ctx, r.weighed ? `${fmtMass(r.value)} g` : '0 g', F.x(33), F.y(18), F.size(4.4, 9), { color: r.weighed ? AMBER : DUST, weight: 700 });
-  // The balance's needle swings to the weight and settles, a damped swing: heavier jars swing further. (The printed mass is the reading.)
-  const cx = f.size.w - 11; const cy = 13; const R = 6.5;
-  ctx.strokeStyle = DIM; ctx.beginPath(); ctx.arc(F.x(cx), F.y(cy), F.len(R), Math.PI, Math.PI * 2); ctx.stroke();
-  const k = r.weighed ? glide(`${b.scope || ''}scale:${f.id}:${r.jar.id}:${r.value}`, 1, b.clock || 0, { dur: 2.6 }) : 0;
-  const target = r.weighed ? Math.min(1, Math.log10(1 + r.value) / 3.1) : 0;
-  const swing = target * (1 - Math.exp(-5 * k) * Math.cos(11 * k)) * Math.min(1, k * 8 + (k >= 1 ? 1 : 0));
-  const ang = Math.PI + swing * Math.PI;
-  ctx.strokeStyle = AMBER; ctx.lineWidth = Math.max(1, F.len(0.4));
-  ctx.beginPath(); ctx.moveTo(F.x(cx), F.y(cy)); ctx.lineTo(F.x(cx + Math.cos(ang) * (R - 0.8)), F.y(cy + Math.sin(ang) * (R - 0.8))); ctx.stroke(); ctx.lineWidth = 1;
-  ctx.fillStyle = AMBER; ctx.beginPath(); ctx.arc(F.x(cx + Math.cos(ang) * (R - 0.8)), F.y(cy + Math.sin(ang) * (R - 0.8)), Math.max(1.5, F.len(0.6)), 0, Math.PI * 2); ctx.fill();
-  (f.props.lines || []).forEach((ln, i) => say(ctx, ln, F.x(31), F.y(25 + i * 3.6), F.size(2.4, 6), { color: DUST, maxW: F.len(f.size.w - 33) }));
+  say(ctx, 'MASS', F.x(31), F.y(11.5), F.size(2.0, 6), { color: DIM, weight: 700 });
+  say(ctx, r.weighed ? `${fmtMass(r.value)} g` : '0 g', F.x(31), F.y(17.5), F.size(4.4, 9), { color: r.weighed ? AMBER : DUST, weight: 700 });
+  (f.props.lines || []).forEach((ln, i) => say(ctx, ln, F.x(31), F.y(24.5 + i * 3.6), F.size(2.4, 6), { color: DUST, maxW: F.len(f.size.w - 33) }));
 }
 
 function runScale(state, fid) {

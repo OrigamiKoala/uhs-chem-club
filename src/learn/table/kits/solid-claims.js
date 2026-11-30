@@ -20,8 +20,29 @@ claimSolids('domain', { fixtures: { twist: {} } });
 // Ember Reach and Mirrowen: the energy well's two atoms already stand up in the kit's dress; the particle cards and samples.
 claimSolids('heat', { fixtures: { well: { minR: 2, build: false } }, pieces: { shift: CROWD } });
 claimSolids('matter', {
-  fixtures: { well: { minR: 2, build: false } },
-  pieces: { mol: {}, liquid: {}, pack: CROWD, pbox: {}, sample: CROWD, smp: CROWD }
+  fixtures: {
+    well: { minR: 2, build: false },
+    press: { live: true, minR: 0.2, maxR: 2.0, bonds: 'none' },
+    window: { live: true, minR: 0.15, maxR: 3.5 },
+    probe: { live: true, minR: 0.15, maxR: 3.5 },
+    vapour: { live: true, minR: 0.2, maxR: 2.2, bonds: 'none' },
+    solidtest: { live: true, minR: 0.15, maxR: 3.0 },
+    heatcurve: { live: true, minR: 0.15, maxR: 2.5 },
+    cooler: { live: true, minR: 0.15, maxR: 2.5 },
+    flask: { live: true, minR: 0.28, maxR: 2.5, bonds: 'lines' },
+    mlead: { live: true, minR: 0.15, maxR: 3.0 },
+    cell: { live: true, minR: 0.15, maxR: 2.5 }
+  },
+  pieces: {
+    mol: { minR: 0.15, maxR: 3.8 },
+    liquid: { minR: 0.15, maxR: 3.8 },
+    pack: { minR: 0.15, maxR: 3.0 },
+    pbox: { minR: 0.15, maxR: 3.0 },
+    solid: { minR: 0.15, maxR: 3.0 },
+    jar: { minR: 0.15, maxR: 3.0 },
+    sample: CROWD,
+    smp: CROWD
+  }
 });
 
 // Kettle: equation windows (space-filling molecules), ion pots, reaction and titration windows, ion pieces and chips.

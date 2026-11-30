@@ -125,3 +125,8 @@ Check the design against each. The first six have all been built in this reposit
 | A wall of story | Three paragraphs before stage 1 | Two sentences from Vess, then play |
 | The stuck player | No way forward after several misses | Rung 3 shows the move; nothing ever locks |
 | False simplification | A rule stated as always true that later chemistry breaks | State the limit in a clause, or choose cases where the rule holds |
+| Discouraging or unnatural copy | Saying "simple", "easy", or "simplest case"; awkward grammar or plain-text `Pb2+`/`10-34` | Plain, natural US English with proper sub/superscripts; never call a stage "easy" |
+| Overlaps, tiny targets & camera tilt | Cards overhanging slots, dark-on-dark keys, 3 px targets, near-miss drags spinning the 3D camera | Size slots for all cards, ≥ 28 px high-contrast targets, guard camera drag near controls |
+| 2D molecules or text-heavy explainers | Flat 2D molecules at 3D On, 2D underlays beneath 3D, or interactive/text-filled explainer canvases | True 3D molecules at 3D On; explainer animations are passive, one concept each, and text-free |
+| Broken tours, misses or predict links | Template tours naming absent controls, how-to-submit tours, misses quoting unperformed tests, hardcoded "You guessed [right]" | Tour only new instruments once; miss messages cite only performed state; read stored predictions dynamically |
+| Unsupported story clues | Debrief/Case Pin claiming plot facts no stage ever measured | Every clue and debrief slide must follow strictly from what the player saw on screen |

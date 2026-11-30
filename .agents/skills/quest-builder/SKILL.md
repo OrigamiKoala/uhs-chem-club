@@ -186,19 +186,22 @@ One decision per stage. The screen holds what that decision needs and nothing el
 
 ## Rules that make it playable by someone with no chemistry
 
-- **Plain, direct language—no wacky euphemisms or cutesy nicknames.** Write in short, clear, lively sentences that a 12-year-old with zero chemistry background understands on the first pass. Use the real term with a plain one-clause gloss when it is needed (e.g., *charge*, *molecule*, *proton*, *pressure*, *ion*, *chain*), and never invent goofy stand-in nicknames (no "bouncers", "sparks", "sponges", "hungry targets", "sleepy targets", or "givers/receivers" as quirky characters). Keep college-level jargon out of play; introduce formal terms on the post-solve chemistry card and debrief once the student has seen the idea happen.
+- **Plain, direct language—no wacky euphemisms, discouraging words, or cutesy nicknames.** Write in short, clear, natural US English sentences that a 12-year-old with zero chemistry background understands on the first pass. Use the real term with a plain one-clause gloss when it is needed (e.g., *charge*, *molecule*, *proton*, *pressure*, *ion*, *chain*), and never invent goofy stand-in nicknames (no "bouncers", "sparks", "sponges", "hungry targets", "sleepy targets", "room" for volume, or "push"/"knocks" for pressure). Never use discouraging words ("simple", "easy", "simplest case"). Format all chemical symbols, charges, and exponents properly (`Mg²⁺`, `10⁻³⁴`), never plain digits or raw underscores. Keep college-level jargon out of play; introduce formal terms on the post-solve chemistry card and debrief once the student has seen the idea happen.
+- **Always explain the "why".** Never assert a rule without letting the player see the physical cause. Debriefs and clues must follow strictly from evidence the player actually saw on screen.
 - **No anthropomorphic motives.** Do not say atoms or molecules "want", are "happy", or are "hungry". Describe what physically happens: attraction, repulsion, crowding, balance, and movement.
 - **Nothing to memorize, nothing to look up.** No formula, equation, or periodic table memorization is needed to play. If a stage uses chemical symbols or structures, the visual cues on screen carry the reasoning.
 - **No arithmetic beyond counting.** A quest whose stages are sums is a worksheet. If a stage ever asks for a
-  number, it carries the game's Calc key (`src/ui/calculator.js`), but no stage should need one.
+  number, it carries the game's Calc key (`src/ui/calculator.js`) sitting above the 3D canvas in z-order/pointer events, with clean paste formatting, but no stage should need one.
 - **The visual code is taught once and never changes.** Erebus: red is negative/electron-rich, blue is positive/electron-poor, brighter is stronger. Every cue is doubled (colour plus shape, size or motion), because colour alone fails some players.
+- **True 3D molecules and honest, passive animations.** At 3D On, never draw molecules in 2D or leave a redundant 2D underlay projection beneath a 3D model. Keep bonded atoms intact and particles contained inside vessels. Any explainer/debrief animation must be **passive** (no buttons or sliders), show one concept at a time, and contain **no text inside the animation** (at most a tiny essential label like an angle `109.5°`).
+- **Controls, sizing, and zero overlaps.** Every slot/tray fits its assigned pieces without overhang, stacking, or covering labels; card pools stay fixed-position (no reflow on pickup) and displaced pieces return home. Interactive targets and knobs are ≥ 28 px, clearly visible, aligned with their labels, and guarded so near-miss drags don't accidentally tilt the 3D camera. HUD overlays (miss banners, hints, toasts, calculators) never cover prompts or controls or shift bench coordinates. Miss messages cite only what the screen currently shows (never unperformed tests), and Restart/Undo/stage transitions cleanly reset all state and typed inputs.
 - **Honest chemistry throughout.** What the player learns to do (which piece goes where, what blocks what, what happens first) must be what really happens, so nothing has to be un-taught later. Where the game simplifies, the debrief says so in a clause.
 - **Every drag has a two-tap twin**, the play area is `touch-action: none` with single-pointer drags, and
   the stage works at 375 px wide in landscape. Many players arrive on a phone.
 - **3D Off is the same quest.** With WebGL off, the same stage, the same answer payload and the same
-  grader run from a DOM or canvas view. It may look plainer; it may not be easier or different.
+  grader run from a DOM or canvas view. It may look plainer; it may not be easier or different. Toggling 3D Off mid-stage must rebuild cleanly without requiring a reload.
 - **Guest mode works.** `session.startGuest()` plays the whole quest from `localStorage` with no Sheet
-  traffic; the local proxy mock answers every route.
+  traffic and preserves guest state on reload; the local proxy mock answers every route.
 
 ## XP
 

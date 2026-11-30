@@ -52,39 +52,29 @@ const stateName = s => (s < 0.5 ? 'solid' : s < 1.5 ? 'liquid' : 'gas');
 
 function statesThree(ctx, w, h, t) {
   ground(ctx, w, h);
-  // 1. Three jars: the same eight molecules in each.
+  // 1. Three jars: the same eight water molecules in each (simple labels only).
   const a = 1 - ease(win(t, 0.27, 0.33));
   if (a > 0) {
     ctx.globalAlpha = a * ease(win(t, 0, 0.05));
     const pw = 270;
     ['solid', 'liquid', 'gas'].forEach((name, i) => {
       const x = 45 + i * 300; const y = 150;
-      const lens = jar(ctx, x, y, pw, i);
-      text(ctx, name, x + pw / 2, y + 225, { size: 28, color: C.text, weight: 700 });
-      text(ctx, `${SOLID.length} molecules, all intact`, x + pw / 2, y + 262, { size: 20, color: C.dust });
+      jar(ctx, x, y, pw, i);
+      text(ctx, name, x + pw / 2, y + 232, { size: 28, color: C.text, weight: 700 });
     });
-    text(ctx, 'one jar of water, three ways', w / 2, 70, { size: 26, color: C.dust });
     ctx.globalAlpha = 1;
   }
-  // 2. One jar carried from solid to liquid to gas, the bonds counted at every frame.
+  // 2. One jar heated from solid to liquid to gas, bonds intact throughout.
   const b = ease(win(t, 0.3, 0.36)) * (1 - ease(win(t, 0.62, 0.68)));
   if (b > 0) {
     ctx.globalAlpha = b;
     const s = 2 * ease(win(t, 0.36, 0.6));
-    const pw = 470; const x = 60; const y = 120;
-    const lens = jar(ctx, x, y, pw, s);
-    const refLen = lens[0] || 1;
-    const whole = lens.filter(l => Math.abs(l - refLen) < 0.15).length;
-    text(ctx, stateName(s), x + pw / 2, y + 340, { size: 34, color: C.text, weight: 700 });
-    const rx = 640;
-    text(ctx, 'ANALYZER', rx, 150, { size: 20, color: C.dim, align: 'left' });
-    text(ctx, SAMPLES.H2O.formula, rx, 190, { size: 46, color: C.amber, weight: 700, align: 'left' });
-    text(ctx, `molecules  ${lens.length / 2}`, rx, 270, { size: 28, color: C.text, align: 'left' });
-    text(ctx, `bonds intact  ${whole}`, rx, 320, { size: 28, color: C.text, align: 'left' });
-    text(ctx, `bonds broken  ${lens.length - whole}`, rx, 370, { size: 28, color: C.amber, weight: 700, align: 'left' });
+    const pw = 470; const x = 245; const y = 110;
+    jar(ctx, x, y, pw, s);
+    text(ctx, `${SAMPLES.H2O.formula} · ${stateName(s)}`, w / 2, y + 356, { size: 32, color: C.amber, weight: 700 });
     ctx.globalAlpha = 1;
   }
-  // 3. A jar of water against a jar of steam, equal in size: the grams on the balance.
+  // 3. A jar of liquid water against a jar of steam, equal in size.
   const c = ease(win(t, 0.66, 0.72));
   if (c > 0) {
     ctx.globalAlpha = c;
@@ -98,9 +88,6 @@ function statesThree(ctx, w, h, t) {
       text(ctx, name, x, base + 36, { size: 26, color: C.text, weight: 700 });
       text(ctx, `${(g < 1 ? g.toFixed(3) : String(Math.round(g)))} g`, x, base - bh - 24, { size: 26, color: C.text, weight: 700 });
     });
-    text(ctx, 'one litre of each', w / 2, 70, { size: 26, color: C.dust });
-    const ratio = Math.round(water1 / steam1 / 100) * 100;
-    if (t > 0.86) text(ctx, `about ${ratio.toLocaleString('en-US')} times as many molecules in the water`, w / 2, 500, { size: 24, color: C.amber, weight: 700 });
     ctx.globalAlpha = 1;
   }
 }

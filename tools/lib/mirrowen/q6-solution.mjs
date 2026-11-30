@@ -8,7 +8,7 @@
 export const LEAKS = {
   1: [/\bsolut/i, /\bsolvent\b/i, /\bhomogeneous\b/i, /\buniform/i],
   2: [/\b0\.4\d*\b/, /\bdivide\b/i, /\bper litre\b/i],
-  3: [/\b25(\.0)?\b/, /\bM1V1\b/i, /\bmultiply\b/i, /\bdivide\b/i],
+  3: [/\b75(\.0)?\b/, /\bM1V1\b/i, /\bmultiply\b/i, /\bdivide\b/i],
   5: [/\bthree\b/i, /\b3\b/, /\b0\.3\d?\b/, /\bions?\b/i],
   6: [/\blike\b/i, /\bpolar/i, /\bcharge/i, /\bmiscible\b/i],
   7: [/\bunits?\b/i, /\bformula\b/i, /\bper\b/i, /\bthree (particles|ions)\b/i]
@@ -26,10 +26,10 @@ export async function check({ q, mod, MD, near, same, holds, start, done }) {
   // Stage 2: 5.85 g / 58.44 g/mol = 0.1001 mol in 0.400 L = 0.2503 mol/L (worked by hand), a volume the dial (100, 250, 500) lacks.
   near(CK.M_ASKED, (5.85 / 58.44) / 0.4, 1e-9, `${q} stage 2 (molarity)`);
   holds(CK.M_ASKED > 0.24 && CK.M_ASKED < 0.26, `${q} stage 2: the molarity is not 0.250`);
-  // Stage 3: M1 V1 = M2 V2, 2.00 x V1 = 0.500 x 100.
-  near(CK.V_ASKED, 0.5 * 100 / 2.0, 1e-9, `${q} stage 3 (dilution)`);
-  holds(!CK.STOCKS.includes(CK.V_ASKED), `${q} stage 3: the answer is a step on the dial, so it could be found by hunting`);
-  holds(CK.STOCKS.some(s => s < CK.V_ASKED) && CK.STOCKS.some(s => s > CK.V_ASKED), `${q} stage 3: the answer does not lie between two steps of the dial`);
+  // Stage 3: M1 V1 = M2 V2, 2.00 x 25 = 0.500 x 100 -> 75 mL of water to add.
+  near(CK.V_ASKED, (2.0 * 25 / 0.5) - 25, 1e-9, `${q} stage 3 (dilution water added)`);
+  holds(!CK.WATER_STEPS.includes(CK.V_ASKED), `${q} stage 3: the answer is a step on the button, so it could be found by hunting`);
+  holds(CK.WATER_STEPS.some(s => s < CK.V_ASKED) && CK.WATER_STEPS.some(s => s > CK.V_ASKED), `${q} stage 3: the answer does not lie between two pour steps`);
   // Stage 5: 0.100 mol x 3 particles = 0.300 mol of particles.
   near(CK.N_ASKED, 0.1 * 3, 1e-9, `${q} stage 5 (moles of particles)`);
   holds(Math.abs(CK.N_ASKED - 0.1) > 0.1, `${q} stage 5: counting formula units alone passes`);
@@ -52,8 +52,8 @@ export async function check({ q, mod, MD, near, same, holds, start, done }) {
   const r2 = FL.flaskRead(T, 'flask');
   near(r2.c, (5.85 / 58.44) / 0.25, 1e-9, `${q} stage 2: the window's molarity at the 250 mL step`);
   same(FD.countsOf(FL.dropFor(r2)).total, 2 * Math.round(r2.c * 20), `${q} stage 2: the window's particles`);
-  const T3 = mod.stateFor(2, [{ place: { piece: 'stock', to: 'slot:flask.mouth' } }, { setDial: { fixture: 'flask', dial: 'stock', value: 3 } }]).table;
-  near(FL.flaskRead(T3, 'flask').c, 2.0 * 30 / 100, 1e-9, `${q} stage 3: the molarity at 30 mL`);
+  const T3 = mod.stateFor(2, [{ run: 'flask' }, { run: 'flask' }, { run: 'flask' }]).table;
+  near(FL.flaskRead(T3, 'flask').c, 2.0 * 25 / 85, 1e-9, `${q} stage 3: the molarity after adding 60 mL water`);
   // Stage 5: the drop holds four units of each, and 8, 12 and 4 particles.
   for (const [id, n] of [['nacl', 8], ['cacl2', 12], ['sugar', 4]]) {
     const T5 = mod.stateFor(4, [{ place: { piece: id, to: 'slot:flask.mouth' } }]).table;

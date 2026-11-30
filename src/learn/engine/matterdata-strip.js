@@ -137,7 +137,7 @@ export const richestCut = (id, ids = STILL_LIQUIDS) => { const cuts = stillCuts(
 
 export const KB_WATER = 0.512;
 export const WATER_BP = PHASE_WATER.Tb;
-export const BOIL_AMOUNTS = Object.freeze([0.5, 1.0, 2.0]);
+export const BOIL_AMOUNTS = Object.freeze([0.5, 1.0]);
 export const BOIL_SOLUTES = Object.freeze({
   sugar: { id: 'sugar', label: 'Sugar',  shown: 'C₁₂H₂₂O₁₁', i: 1 },
   NaCl:  { id: 'NaCl',  label: 'NaCl',   shown: 'salt',      i: 2 },

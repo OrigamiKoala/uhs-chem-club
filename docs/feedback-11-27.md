@@ -6,7 +6,7 @@ Note: for explainer animations, there should NEVER be any text in the animation 
 
 ***IMPORTANT: For all kits that display molecules, make them 3D, not just flat 2D representations. I should see everything in 3D, like in Ligar. NEVER have a 2D molecule representation.***
 
-***In general, a lot of these stages introduce a rule but don't explain why this rule exists - for example, amorphous solids soften over a temperature range, whereas crystals melt imeediately. Please make sure every stage explains the why - if a stage doesn't, introduce another stage after it that introduces why. It's okay for a stage to introduce only a phenomenon if a follow-up stage introduces the why.***
+***In general, a lot of these stages introduce a rule but don't explain why this rule exists - for example, amorphous solids soften over a temperature range, whereas crystals melt imeediately. Please make sure every stage explains the why - if a stage doesn't, introduce another stage after it that introduces why. It's okay for a stage to introduce only a phenomenon if a follow-up stage introduces the why. Additionally, a lot of "explanation" text only serves to confuse the user further because the language isn't precise. It uses weird euphemisms and doesn't sound like English a human would write. The flow is bad, and in some cases the grammar is too. Precise, however, does not mean "filled with jargon". Please rework the affected stages and rewrite necessary parts.***
 
 ![alt text](image.png) The tour animation for this stage shows a pointer dragging the card, but the card glitches. This happens for many tours in this world. For this tour specifically, Instead of saying "lay it in a labeled box", say "sort it".
 
@@ -114,6 +114,20 @@ For this quest, I would like the cards to show the order of IMFs (explain this i
 
 ![alt text](image-53.png) Remove the weird bar charts - we never went over those.
 
+![alt text](image-54.png) There shouldn't be a predict stage here.
+
+![alt text](image-55.png) Remove the Watch first window.
+
+![alt text](image-57.png) The tour text is confusing - what is "a sloped stretch" and what does it mean "takes mass..."? Please rewrite this whole tour so it uses clear language - say you're splitting the process into multiple steps. ALso, I think across the board for all learn worlds instead of "What you may use", replace that with "Helpful Information".
+
+![alt text](image-58.png) This stage makes no sense - please redo it so it actually makes sense. I have no idea what "100 C steam relases far more heat onto a hand" mean. Also, I don't like being told this, instead of discovering it. Why can you add negative heat? What is going on? I need a visual (molecules).
+
+![alt text](image-59.png) Fix all the overlap problems.
+
+
+During this stage, you should explain more clearly why the line is flat - it is because the heat is going towards melting/boiling, so the temperature doesn't increase.
+
+![alt text](image-60.png) This UI is terrible - please fix it.
 
 
 
