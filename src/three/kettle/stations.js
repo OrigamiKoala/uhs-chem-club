@@ -86,8 +86,8 @@ export function buildKtBench(ctx, { kind = 'heap', plate = 'KET-01', skin = 'she
 
 /* --------------------------------------------------------------- start and finish */
 
-/** A host's lamps: a bay's lamp is hung lower than a hall's, so it is dimmer. */
-const BAY_LAMP = { intensity: 10, distance: 13 };
+/** A host's lamps: bright enough to read the room and crew clearly at zero extra light cost. */
+const BAY_LAMP = { intensity: 28, distance: 22 };
 
 function start(w, siteId, name) {
   const k = kitFor(w);

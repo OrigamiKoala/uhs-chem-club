@@ -240,27 +240,28 @@ export const STAGES = [
         zones: { trays: [trayOf('ca', 'Tray A', 20, 13, 2, 1), trayOf('cb', 'Tray B', 24, 42, 3, 2)], slots: [...la.slots, ...lb.slots] }
       }),
       hints: [
-        'Look at the numeral cards and the slot in each label.',
-        'Each iron ion has no charge printed on it, so the charge meter shows only the oxide ions\' total.',
-        'Each tray has no charge overall, so its iron ions must cancel that negative total.'
+        'Look at the numeral cards, the oxide ions in each tray, and the charge meters.',
+        'Each charge meter reads 0, so the iron ions balance the total charge of the O²⁻ ions in that tray.',
+        'Find the total negative charge from the O²⁻ ions, then share the matching positive charge evenly across the iron ions.'
       ],
       check(state) {
         const t = state.table;
         const wa = labelWords(t, 'la')[0]; const wb = labelWords(t, 'lb')[0];
         if (!wa || !wb) return { ok: false, notYet: true, msg: 'Place a numeral card in each label slot.' };
+        const visibleCharge = chips => printedCharge(chips.map(c => ({ ion: c.props.ion, hide: Boolean(c.props.hide) })));
         const want = ['ca', 'cb'].map(tray => {
           const chips = inCell(t, tray);
           const nFe = chips.filter(p => p.props.hide).length;
-          return `(${romanOf(metalChargeFrom(needleRead(t, tray === 'ca' ? 'na' : 'nb').charge, nFe))})`;
+          return `(${romanOf(metalChargeFrom(visibleCharge(chips), nFe))})`;
         });
         if (wa === want[0] && wb === want[1]) return { ok: true };
         const bad = wa !== want[0] ? 'A' : 'B';
         const tray = bad === 'A' ? 'ca' : 'cb';
         const chips = inCell(t, tray);
         const nFe = chips.filter(p => p.props.hide).length;
-        const qTot = needleRead(t, bad === 'A' ? 'na' : 'nb').charge;
-        const each = metalChargeFrom(qTot, nFe);
-        return { ok: false, msg: `Tray ${bad} has ${nFe} Fe and a charge meter reading of ${signed(qTot)}, while its label says ${bad === 'A' ? wa : wb}.` };
+        const nO = chips.length - nFe;
+        const qOx = visibleCharge(chips);
+        return { ok: false, msg: `Tray ${bad} has ${nFe} Fe and ${nO} O²⁻ (${signed(qOx)}) with a net charge of 0, while its label says ${bad === 'A' ? wa : wb}.` };
       },
       reward: {
         log: 'FeO is iron(II) oxide; Fe₂O₃ is iron(III) oxide.',

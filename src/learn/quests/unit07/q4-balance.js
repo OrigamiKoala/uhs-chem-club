@@ -13,7 +13,7 @@
  *   4  the furnace recipe: a pot's diagram, with carbon monoxide left over; set the board to describe the change
  *   5  state tiles under each substance of 2 Na + 2 H2O -> 2 NaOH + H2; the window draws how each sits  -> state symbol
  *   6  propane burning: the ledger and four dials
- *   7  Ca(OH)2 + H3PO4 -> Ca3(PO4)2 + H2O: the ledger counts PO4 and OH as one piece each
+ *   7  Ca(OH)2 + H3PO4 -> Ca3(PO4)2 + H2O: the ledger counts PO4 and OH as intact polyatomic ions
  *   8  sealed: P4 + 5 O2 -> 2 (sealed bags); build the formula of what is in them
  *
  * THE TEACHING STANCE. The ledger prints counts and never a verdict. A refusal names what the window or the ledger shows, never the
@@ -29,7 +29,7 @@ import { eqBench, boardRead, windowRead, ledgerRead, tallyRead, tallyFixture, fo
 import { parseEquation, parseFormula, pretty, atomLedger } from '../../engine/reactdata.js';
 import { diagramOf, smallestCoefs, STATE_OF, STATE_PICTURE, groupLedger } from '../../engine/reactdata-balance.js';
 
-export const meta = { stageCount: 8 };
+export const meta = { stageCount: 10 };
 
 export const VOCABULARY = [
   { term: /\bchemical equations?\b/i, introducedAt: 1 },
@@ -37,7 +37,7 @@ export const VOCABULARY = [
   { term: /\bproducts?\b/i, introducedAt: 1 },
   { term: /\bcoefficients?\b/i, introducedAt: 3 },
   { term: /\bsubscripts?\b/i, introducedAt: 3 },
-  { term: /\bstate symbols?\b/i, introducedAt: 5 }
+  { term: /\bstate symbols?\b/i, introducedAt: 7 }
 ];
 
 /** Conservation of mass is the first bench's; solid, liquid and gas pictures are Mirrowen's. */
@@ -57,6 +57,8 @@ const QUEST_KEY = 'unit07/q4-balance';
    ------------------------------------------------------------------ */
 
 const EQ_WATER = 'H2 + O2 -> H2O';
+const EQ_METHANE = 'CH4 + O2 -> CO2 + H2O';
+const EQ_METHANE_STEP2 = 'CH4 + O2 -> CO2 + 2 H2O';
 const EQ_FURNACE = 'Fe2O3 + CO -> Fe + CO2';
 const FURNACE_POT = { Fe2O3: 1, CO: 4 };
 const EQ_SODIUM = '2 Na + 2 H2O -> 2 NaOH + H2';
@@ -182,13 +184,13 @@ export const STAGES = [
       table: potTable({ fixtures: b.fixtures, zones: { slots: [] } }),
       hints: [
         'Look at the equation board, the atom ledger, and the particle view.',
-        'After each turn of a dial, compare the two columns of the ledger and look at what the particle view redraws.',
-        'One kind of dial changes how many molecules there are, and the other changes which molecule it is.'
+        'Click + or − above and below a coefficient box, then compare the two columns of the ledger and the particle view.',
+        'Coefficients change how many molecules there are, while the subscript dial changes which molecule it is.'
       ],
       check(state) {
         const t = state.table;
         const r = board(t);
-        if (untouched(r)) return { ok: false, notYet: true, msg: 'Turn a dial on the board.' };
+        if (untouched(r)) return { ok: false, notYet: true, msg: 'Click + or − on the equation board.' };
         const changed = Object.keys(r.subs).map(i => r.plan.species[i].f);
         if (changed.length) return { ok: false, msg: `The particle view now shows ${pretty(changed[0])} after the change, a different molecule from the one you started with.` };
         const miss = ledgerMiss(t);
@@ -215,6 +217,75 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 4 */
   (() => {
+    const b = eqBench({ eq: EQ_METHANE, dialed: [3], lex: 2, ledger: 'atoms', boardTitle: 'Equation' });
+    return {
+      id: 's4-guide-h',
+      title: 'Worked Example: First Atom',
+      briefing: {
+        speaker: SPEAKER,
+        fx: 'bd',
+        body: 'Guideline for balancing: start with the largest species at coefficient 1, and balance atoms that appear in only one molecule on each side first. Here 1 CH₄ already matches 1 CO₂ for carbon (1 = 1); hydrogen only appears in CH₄ and H₂O.'
+      },
+      prompt: 'Set the coefficient of H₂O so hydrogen matches on both sides of CH₄ + O₂ → CO₂ + H₂O.',
+      widget,
+      table: potTable({ fixtures: b.fixtures, zones: { slots: [] } }),
+      hints: [
+        'Look at the H row in the atom ledger and the + / − buttons on H₂O.',
+        'Count the hydrogen atoms in 1 CH₄ on the left, then raise H₂O until the right side has the same number.',
+        'Each H₂O molecule carries 2 hydrogen atoms, so match the 4 hydrogen atoms in CH₄.'
+      ],
+      check(state) {
+        const t = state.table;
+        const r = board(t);
+        if (untouched(r)) return { ok: false, notYet: true, msg: 'Click + on H₂O to raise its count.' };
+        const hRow = ledgerRead(t, 'led').rows.find(row => row.el === 'H');
+        if (hRow.left !== hRow.right) return { ok: false, msg: countsMsg(hRow) };
+        return { ok: true };
+      },
+      reward: {
+        log: '2 H₂O gives 4 hydrogen atoms on each side, matching 1 CH₄.',
+        title: 'Single-Molecule Atoms First',
+        body: 'Setting H₂O to 2 balances hydrogen (4 = 4) without changing carbon (1 = 1). Next, balance oxygen last since it appears in both products.'
+      }
+    };
+  })(),
+
+  /* ---------------------------------------------------------------- 5 */
+  (() => {
+    const b = eqBench({ eq: EQ_METHANE_STEP2, dialed: [1], lex: 2, ledger: 'atoms', boardTitle: 'Equation' });
+    return {
+      id: 's5-guide-o',
+      title: 'Worked Example: Last Atom',
+      briefing: {
+        speaker: SPEAKER,
+        fx: 'bd',
+        body: 'Carbon (1 = 1) and hydrogen (4 = 4) are now balanced. Oxygen appears in both CO₂ and H₂O on the right, so adjusting O₂ last balances oxygen without changing C or H.'
+      },
+      prompt: 'Set the coefficient of O₂ to finish balancing CH₄ + O₂ → CO₂ + 2 H₂O.',
+      widget,
+      table: potTable({ fixtures: b.fixtures, zones: { slots: [] } }),
+      hints: [
+        'Look at the O row in the atom ledger and the + / − buttons on O₂.',
+        'Count the total oxygen atoms on the right across CO₂ and 2 H₂O, then raise O₂ to match.',
+        'Each O₂ molecule supplies 2 oxygen atoms; match the 4 oxygen atoms on the right.'
+      ],
+      check(state) {
+        const t = state.table;
+        const r = board(t);
+        if (untouched(r)) return { ok: false, notYet: true, msg: 'Click + on O₂ to raise its count.' };
+        const miss = ledgerMiss(t);
+        return miss ? { ok: false, msg: miss } : { ok: true };
+      },
+      reward: {
+        log: 'CH₄ + 2 O₂ → CO₂ + 2 H₂O is balanced.',
+        title: 'Balancing Strategy',
+        body: 'CH₄ + 2 O₂ → CO₂ + 2 H₂O. Always start with the largest species at 1, balance atoms found in only one molecule per side first, and save multi-molecule atoms like O₂ for last.'
+      }
+    };
+  })(),
+
+  /* ---------------------------------------------------------------- 6 */
+  (() => {
     const b = eqBench({ eq: EQ_FURNACE, dialed: 'all', lex: 2, ledger: 'atoms', pot: { eq: EQ_FURNACE, feed: FURNACE_POT }, boardTitle: 'Equation' });
     return {
       id: 's4-furnace',
@@ -230,7 +301,7 @@ export const STAGES = [
       check(state) {
         const t = state.table;
         const r = board(t);
-        if (untouched(r)) return { ok: false, notYet: true, msg: 'Turn a dial on the board.' };
+        if (untouched(r)) return { ok: false, notYet: true, msg: 'Click + or − on the equation board.' };
         const want = FURNACE.coefs;
         const sp = r.plan.species;
         for (let i = 0; i < sp.length; i++) {
@@ -264,9 +335,9 @@ export const STAGES = [
         zones: { slots: b.slots }
       }),
       hints: [
-        'Look at how each substance\'s particles sit in the particle view.',
-        'Compare each row in the particle view with the cues on the state tiles: rows, jumbled, far apart, or in water.',
-        'Use how the particles are arranged to decide whether each substance is solid, liquid, gas or in water.'
+        'Look at how each substance\'s particles are arranged in the 3D particle view.',
+        'Compare whether each substance is packed in an ordered solid lattice, jumbled as a liquid, dissolved in water, or spread far apart as a gas.',
+        'Match each substance to (s) solid, (l) liquid, (aq) in water, or (g) gas.'
       ],
       check(state) {
         const t = state.table;
@@ -289,9 +360,9 @@ export const STAGES = [
     };
   })(),
 
-  /* ---------------------------------------------------------------- 6 */
+  /* ---------------------------------------------------------------- 8 */
   (() => {
-    const b = eqBench({ eq: EQ_PROPANE, dialed: 'all', lex: 2, ledger: 'check', boardTitle: 'Equation' });
+    const b = eqBench({ eq: EQ_PROPANE, dialed: 'all', lex: 2, ledger: 'atoms', boardTitle: 'Equation' });
     return {
       id: 's6-propane',
       title: 'Propane',
@@ -300,13 +371,13 @@ export const STAGES = [
       table: potTable({ fixtures: b.fixtures, zones: { slots: [] } }),
       hints: [
         'Look at the carbon, hydrogen, and oxygen atoms on each side of the particle view.',
-        'Start with carbon and hydrogen, which each appear in one product; oxygen is in both products, so set it last.',
+        'Start with the largest species (C₃H₈) at 1, then balance carbon and hydrogen before setting O₂ last.',
         'Balance carbon first, then hydrogen, and count total oxygen on the right to set O₂ last.'
       ],
       check(state) {
         const t = state.table;
         const r = board(t);
-        if (untouched(r)) return { ok: false, notYet: true, msg: 'Turn a dial on the board.' };
+        if (untouched(r)) return { ok: false, notYet: true, msg: 'Click + or − on the equation board.' };
         const miss = ledgerMiss(t);
         return miss ? { ok: false, msg: miss } : { ok: true };
       },
@@ -318,36 +389,36 @@ export const STAGES = [
     };
   })(),
 
-  /* ---------------------------------------------------------------- 7 */
+  /* ---------------------------------------------------------------- 9 */
   (() => {
     const b = eqBench({ eq: EQ_PHOSPHATE, dialed: 'all', lex: 2, ledger: 'groups', rings: true, groups: GROUPS, boardTitle: 'Equation' });
     return {
       id: 's7-groups',
-      title: 'Groups That Stay Whole',
+      title: 'Polyatomic Ions',
       briefing: {
         speaker: SPEAKER,
         fx: 'win',
-        body: 'Each dashed ring in the particle view marks a group of atoms (OH, PO₄) that stays whole through the reaction. Count each ring as one piece.'
+        body: 'OH⁻ and PO₄³⁻ are separate polyatomic ions—groups of bonded atoms that stay together and do not split apart during this reaction. Count each polyatomic ion as one unit (treating H₂O as H–OH).'
       },
-      prompt: 'With each dashed ring (OH, PO₄) counted as one piece, which coefficients balance this equation?',
+      prompt: 'Counting each polyatomic ion (OH, PO₄) as one unit that does not split apart, which coefficients balance this equation?',
       widget,
       table: potTable({ fixtures: b.fixtures, zones: { slots: [] } }),
       hints: [
-        'Compare the Reactants and Products columns of the ledger.',
-        'Look at the rings in the particle view: what is inside a ring stays whole, so compare how many of each ring stand on each side.',
-        'Balance the pieces that appear in only one substance on each side first, then the one that appears in two.'
+        'Compare the Reactants and Products columns of the ledger for each atom and polyatomic ion.',
+        'Look at Ca and the intact PO₄ polyatomic ion first, since each appears in only one substance on each side.',
+        'Because neither OH nor PO₄ splits apart in this reaction, match Ca and PO₄ first, then set H₂O to match the remaining H and OH ions.'
       ],
       check(state) {
         const t = state.table;
         const r = board(t);
-        if (untouched(r)) return { ok: false, notYet: true, msg: 'Turn a dial on the board.' };
+        if (untouched(r)) return { ok: false, notYet: true, msg: 'Click + or − on the equation board.' };
         const miss = ledgerMiss(t);
         return miss ? { ok: false, msg: miss } : { ok: true };
       },
       reward: {
         log: '3 Ca(OH)₂ + 2 H₃PO₄ → Ca₃(PO₄)₂ + 6 H₂O.',
-        title: 'Groups That Stay Whole',
-        body: 'Because PO₄ stays intact on both sides, you can balance it as one unit: 3 Ca(OH)₂ + 2 H₃PO₄ → Ca₃(PO₄)₂ + 6 H₂O.'
+        title: 'Polyatomic Ions',
+        body: 'Because OH and PO₄ are polyatomic ions that do not split apart in this reaction, you can balance each as a single unit: 3 Ca(OH)₂ + 2 H₃PO₄ → Ca₃(PO₄)₂ + 6 H₂O.'
       }
     };
   })(),
@@ -392,7 +463,7 @@ export const DEBRIEF = {
   sections: [
     {
       heading: 'What You Found',
-      body: 'A balanced equation has the same number of each atom on both sides, achieved only by adjusting coefficients. The furnace reaction is Fe₂O₃ + 3 CO → 2 Fe + 3 CO₂.'
+      body: 'A balanced equation has the same number of each atom on both sides, achieved only by adjusting coefficients. Polyatomic ions that do not split apart can be balanced as single units. The furnace reaction is Fe₂O₃ + 3 CO → 2 Fe + 3 CO₂.'
     }
   ]
 };
@@ -409,6 +480,8 @@ export const SOLUTIONS = [
   [dial('tally', 'before', 2), dial('tally', 'after', 1)],
   [put('front', 'slot:guess')],
   [coef(0, 2), coef(2, 2)],
+  [coef(3, 2)],
+  [coef(1, 2)],
   [coef(1, 3), coef(2, 2), coef(3, 3)],
   [put('t_s', 'slot:bd.s0'), put('t_l', 'slot:bd.s1'), put('t_aq', 'slot:bd.s2'), put('t_g', 'slot:bd.s3')],
   [coef(1, 5), coef(2, 3), coef(3, 4)],
@@ -421,6 +494,8 @@ export const MISSES = [
   [dial('tally', 'before', 2), dial('tally', 'after', 2)],
   [],
   [dial('bd', 'sub', 2)],
+  [coef(3, 3)],
+  [coef(1, 3)],
   [coef(1, 4), coef(2, 2), coef(3, 3)],
   [put('t_g', 'slot:bd.s0')],
   [coef(1, 2), coef(2, 3), coef(3, 4)],

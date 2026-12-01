@@ -117,8 +117,8 @@ export function createKtLights({ shadows }) {
     key.shadow.normalBias = 0.05;
     key.shadow.radius = 2;
   }
-  // The bounce is the crust's: warm, and darker than the sky (it was nearly as bright, which flattened every face).
-  const hemi = new THREE.HemisphereLight(new THREE.Color('#cfc0a0'), new THREE.Color('#957f60'), 1.0);
+  // The bounce is the crust's: warm, and darker than the sky, strong enough to keep covered bays readable.
+  const hemi = new THREE.HemisphereLight(new THREE.Color('#d8cab0'), new THREE.Color('#a48d6d'), 1.45);
   return { key, hemi };
 }
 

@@ -25,13 +25,12 @@ import { cjar, changePotFixture, potScaleFixture, evidenceFixture, changeRead, s
 import { planChange, CASES } from '../../engine/reactdata-change.js';
 import { pretty } from '../../engine/reactdata.js';
 
-export const meta = { stageCount: 7 };
+export const meta = { stageCount: 6 };
 
 export const VOCABULARY = [
   { term: /\bphysical changes?\b/i, introducedAt: 1 },
   { term: /\bchemical changes?\b/i, introducedAt: 1 },
-  { term: /\bevidence of reaction\b/i, introducedAt: 2 },
-  { term: /\bconservation of mass\b/i, introducedAt: 6 }
+  { term: /\bevidence of reaction\b/i, introducedAt: 2 }
 ];
 
 /** The conservation of mass is bench 1's: this bench uses it on a whole pot. */
@@ -302,7 +301,7 @@ export const STAGES = [
     return {
       id: 's5-lighter',
       title: 'Heavier or Lighter',
-      prompt: 'Which burns make an open vessel gain mass and which make it lose mass?',
+      prompt: 'Which reactions make an open vessel gain mass and which make it lose mass?',
       widget,
       table: potTable({
         pieces: [JARS.wool({ x: 101, y: 11 }), JARS.magnesium({ x: 120, y: 11 }), JARS.wood({ x: 139, y: 11 })],
@@ -316,9 +315,9 @@ export const STAGES = [
         }
       }),
       hints: [
-        'Look at the balance before and after each burn and at any gas entering or leaving.',
-        'Compare the balance before and after, and look at which rows of the particle view are grey.',
-        'A burn that takes a gas in from the air gains mass, and one that lets a gas out loses mass.'
+        'Look at the balance before and after each reaction and at any gas entering or leaving.',
+        'Compare the balance before and after, and check whether gas enters from the air or leaves the vessel.',
+        'A reaction that takes a gas in from the air gains mass, and one that lets a gas out loses mass.'
       ],
       check(state) {
         const r = sortCheck(state.table, truth);
@@ -342,7 +341,7 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 6 */
   (() => {
-    const pot = changePotFixture('pot', { x: 36, y: 31 }, { caseId: 'wool', lid: 'dial', lidStart: 2, amounts: { label: 'Steel wool', ...WOOL_DIAL }, unit: 0.15, w: POT_W });
+    const pot = changePotFixture('pot', { x: 36, y: 32 }, { caseId: 'wool', lid: 'dial', lidStart: 2, amounts: { label: 'Steel wool', ...WOOL_DIAL }, unit: 0.15, w: POT_W });
     const bal = potScaleFixture('bal', 'pot', { x: 96, y: 15 });
     return {
       id: 's6-sealed',
@@ -372,41 +371,7 @@ export const STAGES = [
       reward: {
         log: `${ASKED_IRON.toFixed(1)} g of iron and ${ASKED_OXYGEN.toFixed(1)} g of oxygen have a mass of ${ASKED_TOTAL.toFixed(1)} g as iron oxide.`,
         title: 'A Sealed Vessel Keeps Its Mass',
-        body: `${ASKED_IRON.toFixed(1)} g of iron and ${ASKED_OXYGEN.toFixed(1)} g of oxygen form ${ASKED_TOTAL.toFixed(1)} g of iron oxide. Because nothing enters or leaves, this shows conservation of mass.`
-      }
-    };
-  })(),
-
-  /* ---------------------------------------------------------------- 7 */
-  (() => {
-    const pot = changePotFixture('pot', POT_AT, { w: POT_W });
-    return {
-      id: 's7-same',
-      title: 'The Same Particles',
-      prompt: 'Which change leaves the exact same substances, with no new substance formed?',
-      widget,
-      table: potTable({
-        pieces: [JARS.saltwater({ x: 82, y: 14 }), JARS.wood({ x: 101, y: 14 }), JARS.wool({ x: 82, y: 30 }), JARS.magnesium({ x: 101, y: 30 })],
-        fixtures: [pot.fixture],
-        zones: { slots: [...pot.slots, { id: 'pick', label: 'My pick', at: { x: 130, y: 24 }, size: { w: 24, h: 16 } }] }
-      }),
-      hints: [
-        'Look at the particles before and after each change in the particle view.',
-        'Compare the particles before and after, row by row, for each jar.',
-        'The same particles before and after means no new substance formed, even if they spread out.'
-      ],
-      check(state) {
-        const jar = cardIn(state.table, 'pick');
-        if (!jar) return { ok: false, notYet: true, msg: 'Put a jar in the slot.' };
-        if (!wasRun(state.table, jar.props.case)) return { ok: false, notYet: true, msg: 'Run this jar in the reaction vessel before submitting it.' };
-        const p = plan(jar.props.case);
-        if (!p.newSubstance) return { ok: true };
-        return { ok: false, msg: `${shown(jar.props.case)}.` };
-      },
-      reward: {
-        log: 'Salt in water: the same ions before and after.',
-        title: 'Dissolving Is Physical',
-        body: 'The Na⁺ and Cl⁻ ions are unchanged before and after. Dissolving salt spreads the ions apart, so it is a physical change.'
+        body: `${ASKED_IRON.toFixed(1)} g of iron and ${ASKED_OXYGEN.toFixed(1)} g of oxygen form ${ASKED_TOTAL.toFixed(1)} g of iron oxide. Because nothing enters or leaves, the vessel doesn't gain or lose any mass.`
       }
     };
   })()
@@ -443,8 +408,7 @@ export const SOLUTIONS = [
   [put('less', 'slot:guess')],
   [seat('wool'), run('pot'), put('air', 'slot:ans')],
   [seat('wool'), run('pot'), file('wool', 'heavier'), seat('magnesium'), run('pot'), file('magnesium', 'heavier'), seat('wood'), run('pot'), file('wood', 'lighter')],
-  [dial('pot', 'lid', 2), dial('pot', 'amount', 3), run('pot'), typed('g', ASKED_TOTAL.toFixed(1))],
-  [seat('saltwater'), run('pot'), put('saltwater', 'slot:pick')]
+  [dial('pot', 'lid', 2), dial('pot', 'amount', 3), run('pot'), typed('g', ASKED_TOTAL.toFixed(1))]
 ];
 
 /** A plausible wrong answer per stage. Each must be refused, and must say why. */
@@ -454,8 +418,7 @@ export const MISSES = [
   [],
   [seat('wool'), run('pot'), put('heat', 'slot:ans')],
   [seat('wood'), run('pot'), file('wool', 'heavier'), file('magnesium', 'heavier'), file('wood', 'heavier')],
-  [dial('pot', 'lid', 2), run('pot'), typed('g', ASKED_IRON.toFixed(1))],
-  [seat('wood'), run('pot'), put('wood', 'slot:pick')]
+  [dial('pot', 'lid', 2), run('pot'), typed('g', ASKED_IRON.toFixed(1))]
 ];
 
 function blankState() { return {}; }

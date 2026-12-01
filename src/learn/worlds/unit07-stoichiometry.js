@@ -35,7 +35,7 @@ export const UNIT_07 = {
       title: 'Physical or Chemical',
       line: "Does the ore turn into something new?",
       arena: 'bench',
-      stageCount: 7,
+      stageCount: 6,
       status: 'live',
       module: () => import('../quests/unit07/q3-change.js')
     },
@@ -44,7 +44,7 @@ export const UNIT_07 = {
       title: 'Balancing Equations',
       line: "Count the atoms on both sides of the furnace equation.",
       arena: 'bench',
-      stageCount: 8,
+      stageCount: 10,
       status: 'live',
       module: () => import('../quests/unit07/q4-balance.js')
     },

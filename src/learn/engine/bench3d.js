@@ -829,6 +829,8 @@ export class BenchViewer3D {
     );
 
     this._onPointerDown = e => {
+      if (e === this._lastDownEvent) return;
+      this._lastDownEvent = e;
       if (this._isChrome(e)) { this.dragging = false; this.dragPointerId = null; return; }
 
       // A CONTROL ON THE BENCH TAKES THE PRESS BEFORE THE VIEW DOES.

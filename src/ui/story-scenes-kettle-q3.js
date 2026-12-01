@@ -96,7 +96,7 @@ function sealedPot(ctx, w, h, t) {
     sealIn: sumOf(inPot(R, sealedAtoms(R, 0))),
     sealOut: sumOf(inPot(R, sealedAtoms(R, 1)))
   };
-  const read = v => tag(ctx, `balance ${v.toFixed(1)}`, cx, h * 0.8, { size: size * 1.1, color: C.amber });
+  const read = v => tag(ctx, `mass ${v.toFixed(1)} g`, cx, h * 0.8, { size: size * 1.1, color: C.amber });
   const ends = (before, after, p) => {
     text(ctx, `before ${before.toFixed(1)}`, w * 0.12, h * 0.8, { size: size * 0.9, color: C.dim, align: 'left' });
     if (p > 0.97) text(ctx, `after ${after.toFixed(1)}`, w * 0.88, h * 0.8, { size: size * 0.9, color: C.dim, align: 'right' });

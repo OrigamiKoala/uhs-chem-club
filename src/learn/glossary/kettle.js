@@ -23,7 +23,7 @@ export const TERMS = [
   { id: 'product', term: 'product', gloss: 'a substance formed in a reaction, written after the arrow', quest: 'q4-balance', stage: 1, re: /\bproducts?\b/i },
   { id: 'coefficient', term: 'coefficient', gloss: 'the number in front of a formula that counts molecules or formula units', quest: 'q4-balance', stage: 3, re: /\bcoefficients?\b/i },
   { id: 'subscript', term: 'subscript', gloss: 'the small number inside a formula that says how many atoms of that element are in one unit', quest: 'q4-balance', stage: 3, re: /\bsubscripts?\b/i },
-  { id: 'state-symbol', term: 'state symbol', gloss: 'a letter in parentheses: (s) solid, (l) liquid, (g) gas, or (aq) dissolved in water', quest: 'q4-balance', stage: 5, re: /\bstate symbols?\b/i },
+  { id: 'state-symbol', term: 'state symbol', gloss: 'a letter in parentheses: (s) solid, (l) liquid, (g) gas, or (aq) dissolved in water', quest: 'q4-balance', stage: 7, re: /\bstate symbols?\b/i },
 
   { id: 'solution', term: 'solution', gloss: 'a mixture of one substance dissolved evenly in another, usually water', quest: 'q5-ionic', stage: 1, re: /\bsolutions?\b/i },
   { id: 'precipitate', term: 'precipitate', gloss: 'a solid that forms when two solutions are mixed', quest: 'q5-ionic', stage: 1, re: /\bprecipitates?\b/i },

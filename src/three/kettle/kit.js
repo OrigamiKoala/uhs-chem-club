@@ -266,10 +266,10 @@ export function kitFor(w) {
   const post = (g, x, z, top, s = 0.16, mat = M.darkSteel, y0 = 0) => { footing(g, x, z, Math.max(0.28, s + 0.14), y0); return box(g, [s, top - y0 - 0.05, s], mat, [x, y0 + 0.05 + (top - y0 - 0.05) / 2, z]); };
 
   /** A lamp: the mark the pool reads, and the filament behind glass. */
-  const lamp = (g, x, y, z, { intensity = 9, distance = 13, color = FILAMENT, bulb = true } = {}) => {
+  const lamp = (g, x, y, z, { intensity = 26, distance = 22, color = FILAMENT, bulb = true } = {}) => {
     const mark = new THREE.Object3D();
     mark.position.set(x, y, z);
-    mark.userData.lamp = { color, intensity, distance, decay: 1.7 };
+    mark.userData.lamp = { color, intensity, distance, decay: 1.4 };
     g.add(mark);
     w.lamps.push(mark);
     if (bulb) box(g, [0.34, 0.1, 0.2], M.lantern, [x, y + 0.12, z], null, false);

@@ -53,12 +53,18 @@ const settle = state => {
   for (const h of allFixtureHandlers()) h.settle?.(state);
 };
 
+const hotspots = (f, state) => {
+  const h = fixtureHandler(f.kind);
+  return h?.hotspots ? h.hotspots(f, state) : null;
+};
+
 export const POT_KIT = {
   ...HEAT_KIT,
   id: POT_KIT_ID,
   returnFree: true,
   kinds: { ...HEAT_KIT.kinds, ...pieceKinds() },
   run,
+  hotspots,
   paintPiece,
   paintFixture,
   faceKey,

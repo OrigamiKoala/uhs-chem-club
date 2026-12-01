@@ -34,8 +34,8 @@ const DADO = 3.4;
 export const RAIL_H = 1.1;
 const KERB = 0.16;
 /** A hall lamp hangs high, so it is brighter and reaches further than a bay's. */
-export const HALL_LAMP = { intensity: 30, distance: 24 };
-export const AISLE_LAMP = { intensity: 12, distance: 14 };
+export const HALL_LAMP = { intensity: 54, distance: 32 };
+export const AISLE_LAMP = { intensity: 28, distance: 22 };
 
 /** A room's floor: a plane on its rectangle, graded where the room is a ramp. */
 function floorGeometry(plan, v, tile) {

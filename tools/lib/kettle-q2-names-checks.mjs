@@ -59,9 +59,9 @@ export async function check({ near }) {
   if (read(1, [put('m1', 'tray:cell'), put('m2', 'tray:cell'), put('c1', 'tray:cell'), put('c2', 'tray:cell'), put('c3', 'tray:cell'), put('c4', 'tray:cell')], 'needle') !== 0) bad.push('stage 2: 2 Mg and 4 Cl do not read 0');
   if (read(1, [put('m1', 'tray:cell'), put('c1', 'tray:cell'), put('c2', 'tray:cell'), put('c3', 'tray:cell')], 'needle') !== -1) bad.push('stage 2: 1 Mg and 3 Cl do not read -1');
   if (read(1, [], 'needle') !== 0) bad.push('stage 2: an empty cell does not read 0');
-  // Stage 4 (index 3): the iron chips print no charge, so each needle adds only the oxide chips: one O2- is -2, three are -6.
-  if (read(3, [], 'na') !== -2) bad.push('stage 4: cell A reads other than -2');
-  if (read(3, [], 'nb') !== -6) bad.push('stage 4: cell B reads other than -6');
+  // Stage 4 (index 3): each tray holds a neutral iron oxide (FeO and Fe2O3), so both charge meters read net 0.
+  if (read(3, [], 'na') !== 0) bad.push('stage 4: cell A reads other than 0');
+  if (read(3, [], 'nb') !== 0) bad.push('stage 4: cell B reads other than 0');
   const t4 = q.stateFor(3, []).table;
   const hidden = Object.values(t4.pieces).filter(p => p.kind === 'ionchip' && p.props.ion.startsWith('Fe'));
   if (hidden.length !== 3 || hidden.some(p => !p.props.hide)) bad.push('stage 4: an iron chip prints its charge, or there are not 3 irons in the two cells');

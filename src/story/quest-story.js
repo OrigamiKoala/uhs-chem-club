@@ -937,7 +937,7 @@ export const QUEST_STORY = {
   'unit07/q4-balance': {
     scene: 'recipe-board',
     role: 'Station Fix',
-    mystery: 'The furnace turns ore into iron. How do we count atoms in a recipe so no atom is lost?',
+    mystery: 'The furnace turns iron ore into iron. How do we write a reaction so the atoms match on both sides?',
     beats: [
       { to: 0.22, say: 'The furnace equation lists the reactants, Fe₂O₃ and CO, and the products, Fe and CO₂. Count the atoms and the sides disagree: oxygen is 4 on the left and 2 on the right.' },
       { to: 0.48, say: 'A coefficient in front of a formula counts molecules, changing the atom counts while keeping each substance the same. Raise them one at a time until every row matches.' },
@@ -949,7 +949,7 @@ export const QUEST_STORY = {
   'unit07/q2-names': {
     scene: 'crate-labels',
     role: 'Direct Clue',
-    mystery: 'The foundry crates are stenciled with formulas like Fe₂O₃ instead of names. How do formulas and names match the ions inside?',
+    mystery: 'How do formulas and names match the molecules inside these crates?',
     beats: [
       { to: 0.2, say: 'Ions carry charges and a compound carries none. One Mg²⁺ cancels two Cl⁻, so the ionic formula is MgCl₂.' },
       { to: 0.4, say: 'A two-element name keeps the metal and ends the nonmetal in -ide, as in magnesium oxide. In Fe₂O₃, three O²⁻ carry 6−, so each iron is 3+: iron(III) oxide.' },
@@ -964,9 +964,9 @@ export const QUEST_STORY = {
     role: 'Direct Clue',
     mystery: 'The foundry log says the furnace put out more metal than went into it. Can a reaction ever make mass?',
     beats: [
-      { to: 0.3, say: 'In an open vessel, burning iron pulls in oxygen from the air, so the balance counts more atoms and reads higher.' },
-      { to: 0.62, say: 'When burning produces gases that escape from an open vessel, the balance counts fewer atoms and reads lower.' },
-      { to: 0.94, say: 'Seal the lid and nothing enters or leaves. The same iron and oxygen atoms form iron oxide, so the balance reads the same.' }
+      { to: 0.3, say: 'In an open vessel, burning iron pulls in oxygen from the air, so the mass increases.' },
+      { to: 0.62, say: 'When burning produces gases that escape from an open vessel, those atoms leave, so the mass decreases.' },
+      { to: 0.94, say: 'Seal the lid and nothing enters or leaves. The same iron and oxygen atoms form iron oxide, so the mass stays the same.' }
     ],
     pin: 'A sealed reaction never creates mass. Either air entered the furnace, or the log is wrong.'
   },

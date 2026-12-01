@@ -46,23 +46,23 @@ const ramp = (axis, from, to, y1) => ({ y0: 0, y1, axis, from, to });
  * of the sky's fill the cover mask leaves in it (a tall hall is dim; a cellar is dark).
  */
 export const ROOMS = [
-  { id: 'nave', kind: 'hall', rect: rect(-6, 6, -36, 46), floor: { y0: 0 }, top: 13, skin: 'hall', sky: 0.24 },
-  { id: 'cast', kind: 'hall', rect: rect(-12, 12, -64, -36), floor: { y0: 0 }, top: 14, skin: 'cast', sky: 0.2 },
-  { id: 'stores', kind: 'bay', rect: rect(6, 28, 28, 44), floor: { y0: 0 }, top: 5.2, skin: 'brick', sky: 0.07 },
-  { id: 'scale', kind: 'bay', rect: rect(-30, -6, 18, 40), floor: { y0: 0 }, top: 7.5, skin: 'brick', sky: 0.09 },
-  { id: 'lobby', kind: 'aisle', rect: rect(-30, -6, 6, 18), floor: { y0: 0 }, top: 6, skin: 'brick', sky: 0.09 },
-  { id: 'cabin-ramp', kind: 'ramp', rect: rect(-20, -14, -8, 6), floor: ramp('z', 6, -8, 1.2), top: 6, skin: 'brick', sky: 0.07 },
-  { id: 'cabin', kind: 'bay', rect: rect(-20, -6, -22, -8), floor: { y0: 1.2 }, top: 6, skin: 'panel', sky: 0.07 },
-  { id: 'sump-ramp', kind: 'ramp', rect: rect(-30, -26, -8, 6), floor: ramp('z', 6, -8, -2.4), top: 5, skin: 'concrete', sky: 0.05 },
-  { id: 'sump', kind: 'bay', rect: rect(-40, -20, -28, -8), floor: { y0: -2.4 }, top: 2.4, skin: 'concrete', sky: 0.03 },
-  { id: 'foot', kind: 'aisle', rect: rect(6, 12, 22, 26), floor: { y0: 0 }, top: 6, skin: 'brick', sky: 0.12 },
-  { id: 'charge-ramp', kind: 'ramp', rect: rect(6, 12, 2, 22), floor: ramp('z', 22, 2, 3.2), top: 13, skin: 'hall', sky: 0.24 },
-  { id: 'charge', kind: 'bay', rect: rect(6, 32, -28, 2), floor: { y0: 3.2 }, top: 13, skin: 'hall', sky: 0.22 },
-  { id: 'pickling', kind: 'bay', rect: rect(12, 34, 6, 26), floor: { y0: 0 }, top: 6.5, skin: 'brick', sky: 0.07 },
-  { id: 'pit-ramp', kind: 'ramp', rect: rect(12, 26, -42, -38), floor: ramp('x', 12, 26, -2.2), top: 6, skin: 'concrete', sky: 0.07 },
-  { id: 'pit-landing', kind: 'aisle', rect: rect(26, 30, -44, -38), floor: { y0: -2.2 }, top: 6, skin: 'concrete', sky: 0.07 },
-  { id: 'pit', kind: 'bay', rect: rect(12, 30, -62, -44), floor: { y0: -2.2 }, top: 4.8, skin: 'firebrick', sky: 0.1 },
-  { id: 'refining', kind: 'bay', rect: rect(-36, -12, -62, -40), floor: { y0: 0 }, top: 7, skin: 'brick', sky: 0.07 }
+  { id: 'nave', kind: 'hall', rect: rect(-6, 6, -36, 46), floor: { y0: 0 }, top: 13, skin: 'hall', sky: 0.28 },
+  { id: 'cast', kind: 'hall', rect: rect(-12, 12, -64, -36), floor: { y0: 0 }, top: 14, skin: 'cast', sky: 0.28 },
+  { id: 'stores', kind: 'bay', rect: rect(6, 28, 28, 44), floor: { y0: 0 }, top: 5.2, skin: 'brick', sky: 0.26 },
+  { id: 'scale', kind: 'bay', rect: rect(-30, -6, 18, 40), floor: { y0: 0 }, top: 7.5, skin: 'brick', sky: 0.26 },
+  { id: 'lobby', kind: 'aisle', rect: rect(-30, -6, 6, 18), floor: { y0: 0 }, top: 6, skin: 'brick', sky: 0.26 },
+  { id: 'cabin-ramp', kind: 'ramp', rect: rect(-20, -14, -8, 6), floor: ramp('z', 6, -8, 1.2), top: 6, skin: 'brick', sky: 0.26 },
+  { id: 'cabin', kind: 'bay', rect: rect(-20, -6, -22, -8), floor: { y0: 1.2 }, top: 6, skin: 'panel', sky: 0.26 },
+  { id: 'sump-ramp', kind: 'ramp', rect: rect(-30, -26, -8, 6), floor: ramp('z', 6, -8, -2.4), top: 5, skin: 'concrete', sky: 0.24 },
+  { id: 'sump', kind: 'bay', rect: rect(-40, -20, -28, -8), floor: { y0: -2.4 }, top: 2.4, skin: 'concrete', sky: 0.24 },
+  { id: 'foot', kind: 'aisle', rect: rect(6, 12, 22, 26), floor: { y0: 0 }, top: 6, skin: 'brick', sky: 0.26 },
+  { id: 'charge-ramp', kind: 'ramp', rect: rect(6, 12, 2, 22), floor: ramp('z', 22, 2, 3.2), top: 13, skin: 'hall', sky: 0.28 },
+  { id: 'charge', kind: 'bay', rect: rect(6, 32, -28, 2), floor: { y0: 3.2 }, top: 13, skin: 'hall', sky: 0.28 },
+  { id: 'pickling', kind: 'bay', rect: rect(12, 34, 6, 26), floor: { y0: 0 }, top: 6.5, skin: 'brick', sky: 0.26 },
+  { id: 'pit-ramp', kind: 'ramp', rect: rect(12, 26, -42, -38), floor: ramp('x', 12, 26, -2.2), top: 6, skin: 'concrete', sky: 0.26 },
+  { id: 'pit-landing', kind: 'aisle', rect: rect(26, 30, -44, -38), floor: { y0: -2.2 }, top: 6, skin: 'concrete', sky: 0.26 },
+  { id: 'pit', kind: 'bay', rect: rect(12, 30, -62, -44), floor: { y0: -2.2 }, top: 4.8, skin: 'firebrick', sky: 0.26 },
+  { id: 'refining', kind: 'bay', rect: rect(-36, -12, -62, -40), floor: { y0: 0 }, top: 7, skin: 'brick', sky: 0.26 }
 ];
 
 /** `a`'s `side`, the span along it, and the room on the other side (`null` is the yard). */

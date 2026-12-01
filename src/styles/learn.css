@@ -3318,6 +3318,10 @@ body.bench-deployed .modal-container .modal-card {
 
 /* Dedicated full-screen display for worked problems and end-of-quest practice,
    cutting out the 3D scene cleanly instead of docking to a tiny side card. */
+.modal-container.modal-worked,
+.modal-container.modal-fullscreen-practice,
+.modal-container:has(#bp-host),
+.modal-container:has(.bp-worked),
 body.bench-deployed .modal-container:has(.lq-practice-options),
 body.bench-deployed .modal-container:has(#bp-host),
 body.bench-deployed .modal-container:has(.bp-worked),
@@ -3329,13 +3333,17 @@ body.bench-deployed .modal-container.modal-fullscreen-practice {
   padding: 2rem 1.5rem;
 }
 
+.modal-container.modal-worked .modal-card,
+.modal-container.modal-fullscreen-practice .modal-card,
+.modal-container:has(#bp-host) .modal-card,
+.modal-container:has(.bp-worked) .modal-card,
 body.bench-deployed .modal-container:has(.lq-practice-options) .modal-card,
 body.bench-deployed .modal-container:has(#bp-host) .modal-card,
 body.bench-deployed .modal-container:has(.bp-worked) .modal-card,
 body.bench-deployed .modal-container:has(.lq-practice-question) .modal-card,
 body.bench-deployed .modal-container.modal-fullscreen-practice .modal-card {
-  width: min(820px, 94vw);
-  max-width: 820px;
+  width: min(900px, 94vw);
+  max-width: 900px;
   margin: 0 auto;
   background: #141210;
   border: 1px solid var(--border-durasteel);

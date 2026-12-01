@@ -5,13 +5,13 @@
 const npc = id => `npc:${id}`;
 
 /** Two of the crew are found arguing by the problem; the second puts the question to the player. */
-export const overheard = (a, b, lineA, lineB) => [
+export const overheard = (a, b, lineA, lineB = null) => [
   { do: 'place', who: npc(a), at: 'stand', face: 'stand2' },
   { do: 'place', who: npc(b), at: 'stand2', face: 'stand' },
   { do: 'look', at: npc(a), dur: 1.0 },
   { do: 'go', who: 'cam', to: 'view', lookAt: npc(a) },
   { do: 'say', who: npc(a), lines: [lineA] },
-  { do: 'say', who: npc(b), lines: [lineB], ask: true }
+  { do: 'say', who: npc(b), lines: lineB ? [lineB] : [], ask: true }
 ];
 
 /** One of the crew comes over, says what is wrong and leads the player to it. */
@@ -75,10 +75,10 @@ export const followTrail = (speaker, line) => [
 ];
 
 /** One of the crew, already at the problem, calls the player over to it. */
-export const calledOver = (id, call, show) => [
+export const calledOver = (id, call, show = null) => [
   { do: 'place', who: npc(id), at: 'stand', face: 'player' },
   { do: 'look', at: npc(id), dur: 1.2 },
   { do: 'say', who: npc(id), lines: [call] },
   { do: 'go', who: 'cam', to: 'view', lookAt: 'spot' },
-  { do: 'say', who: npc(id), lines: [show], ask: true }
+  { do: 'say', who: npc(id), lines: show ? [show] : [], ask: true }
 ];

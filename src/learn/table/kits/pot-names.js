@@ -123,12 +123,12 @@ registerPiece('crate', {
    THE CHARGE NEEDLE
    ------------------------------------------------------------------ */
 
-/** What a tray's needle reads: the charges printed on the ion chips lying in it. */
+/** What a tray's needle reads: the true net charge of all ion chips lying in it (even when a chip's charge label is hidden). */
 export function needleRead(state, fid) {
   const f = state.fixtures[fid];
   const chips = piecesInTray(state, f.props.tray).filter(p => p.kind === 'ionchip');
-  const printed = printedCharge(chips.map(c => ({ ion: c.props.ion, hide: Boolean(c.props.hide) })));
-  return { f, chips, count: chips.length, charge: printed, range: f.props.range || 6 };
+  const charge = printedCharge(chips.map(c => ({ ion: c.props.ion, hide: false })));
+  return { f, chips, count: chips.length, charge, range: f.props.range || 6 };
 }
 
 /** A gauge for the tray `tray`. Returns the fixture; stand it beside the tray. */
