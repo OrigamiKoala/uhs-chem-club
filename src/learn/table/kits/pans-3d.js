@@ -55,6 +55,8 @@ export function readPainter(handler, f, state, box, clock, scope = '3d') {
 
 export function dressRecorded(handler, opts = {}) {
   const flat = Boolean(opts.flat);
+  // `keep(dot)`: only these dots are this dress's (a glass from the 3D reaction kit stands the rest up, `vessel-drive.js`).
+  const keep = opts.keep || null;
   return function dress3d(f, state, c) {
     const { THREE, scale: s, toPlate, own, box, ground } = c;
     const group = new THREE.Group();
@@ -101,7 +103,7 @@ export function dressRecorded(handler, opts = {}) {
       });
       cols.count = bars.length; cols.instanceMatrix.needsUpdate = true; if (cols.instanceColor) cols.instanceColor.needsUpdate = true;
       const inBar = d => bars.find(r => d.x >= r.x - 0.2 && d.x <= r.x + r.w + 0.2 && d.y >= r.y - 0.2 && d.y <= r.y + r.h + 0.2);
-      const dots = out.dots.slice(0, CAP);
+      const dots = (keep ? out.dots.filter(keep) : out.dots).slice(0, CAP);
       dots.forEach((d, i) => {
         const bar = inBar(d);
         const rad = Math.max(0.0035, d.r * s * 0.85);
@@ -124,7 +126,7 @@ export function dressRecorded(handler, opts = {}) {
         else spheres.setColorAt(i, colorOf(d.color, d.alpha));
       });
       spheres.count = dots.length; spheres.instanceMatrix.needsUpdate = true; if (spheres.instanceColor) spheres.instanceColor.needsUpdate = true;
-      const rs = out.rings.slice(0, RINGS);
+      const rs = (keep ? out.rings.filter(keep) : out.rings).slice(0, RINGS);
       rs.forEach((r, i) => {
         const near = dots.findIndex(d => Math.abs(d.x - r.x) < 0.05 && Math.abs(d.y - r.y) < 0.05);
         const bar = near >= 0 ? inBar(dots[near]) : null;

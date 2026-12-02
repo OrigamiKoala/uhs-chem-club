@@ -14,6 +14,7 @@
 import { PLATE_COLORS } from '../../engine/plates.js';
 import { addTourText } from '../tour.js';
 import { registerFixture, registerPiece } from './pot-registry.js';
+import { vesselDress } from './vessel-dress.js';
 import { frameOf, say, slab } from './pot-draw.js';
 import { seatedIn, dialAt } from './pot-read.js';
 import { contentTop } from './heat-draw.js';
@@ -192,10 +193,11 @@ function paintTitrator(ctx, f, state, b) {
     if (stroke) { ctx.strokeStyle = stroke; ctx.stroke(); }
   };
   const ink = COLOUR_INK[r.colour] || COLOUR_INK.colourless;
-  poly([[fx - 3, neckY], [fx + 3, neckY], [fx + 3, bodyY], [fx + 10.5, baseY], [fx - 10.5, baseY], [fx - 3, bodyY]], '#100f0c', STEEL);
+  // At 3D On a glass flask stands here instead (`titratorVessels`).
+  if (!b.bodies) poly([[fx - 3, neckY], [fx + 3, neckY], [fx + 3, bodyY], [fx + 10.5, baseY], [fx - 10.5, baseY], [fx - 3, bodyY]], '#100f0c', STEEL);
   ctx.save();
   ctx.globalAlpha = r.colour === 'colourless' ? 0.35 : 0.8;
-  poly([[fx + 3, bodyY + 1.2], [fx + 9.9, baseY - 0.4], [fx - 9.9, baseY - 0.4], [fx - 3, bodyY + 1.2]], ink, null);
+  if (!b.bodies) poly([[fx + 3, bodyY + 1.2], [fx + 9.9, baseY - 0.4], [fx - 9.9, baseY - 0.4], [fx - 3, bodyY + 1.2]], ink, null);
   ctx.restore();
   const flaskMl = p.mode === 'perm' ? p.perm.fe.mL : p.sys.acid.mL;
   say(ctx, `${flaskMl.toFixed(1)} mL ${p.acidName}`, F.x(1.8), F.y(c0 + 32.6), small, { color: DUST });
@@ -216,7 +218,32 @@ function paintTitrator(ctx, f, state, b) {
   }
 }
 
-registerFixture('titrator', { paint: paintTitrator, run: runTitrator });
+/**
+ * The flask at 3D On (the 3D reaction kit, `vessel-dress.js`): a glass flask under the burette tip, its liquid the indicator's colour.
+ * Where the stage has the particle window, the flask also holds the H3O+ and OH- the window counts (one per `unit` of moles, at most 24
+ * each); otherwise it holds only water, so the ions never show what the indicator is there to show.
+ */
+function titratorVessels(f, state) {
+  const p = f.props;
+  const r = titratorRead(state, f.id);
+  const c0 = p.c0;
+  const tint = r.colour === 'colourless' ? '#8aa0b0' : COLOUR_INK[r.colour] || COLOUR_INK.colourless;
+  const contents = [];
+  if (p.window && p.mode !== 'perm') {
+    const cap = n => Math.min(24, Math.round(n));
+    const h = cap(r.flask.acidLeft / p.unit); const oh = cap(r.flask.baseLeft / p.unit);
+    if (h) contents.push({ f: 'H3O+', phase: 'aq', n: h });
+    if (oh) contents.push({ f: 'OH-', phase: 'aq', n: oh });
+  }
+  if (!contents.length) contents.push({ f: 'H2O', phase: 'l', n: 10 });
+  return [{
+    key: 'flask', shape: 'flask', x: 11, y: c0 + 24, w: 14, d: 14, h: 17,
+    liquid: { level: 0.42, tint }, solvent: contents[0].f !== 'H2O' ? { n: 8 } : false,
+    contents, sig: 'flask'
+  }];
+}
+
+registerFixture('titrator', { paint: paintTitrator, run: runTitrator, dress3d: vesselDress(titratorVessels) });
 
 /* ------------------------------------------------------------------
    TOUR WORDS

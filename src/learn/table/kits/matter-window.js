@@ -335,7 +335,7 @@ function paintWindow(ctx, f, state, b) {
   ctx.fillStyle = '#100f0c'; ctx.fillRect(F.x(CELL.x0), F.y(CELL.y0), F.len(CELL.w), F.len(CELL.h));
   if (r.jar) {
     const parts = arrange({ state: r.st, T: r.T, mols: r.mols, seed: `win${r.jar.id}` });
-    paintCrowd(ctx, parts, F.x(CELL.x0), F.y(CELL.y0), F.len(CELL.w), F.len(CELL.h), 1, { state: r.st, T: r.T, clock: b.clock || 0, mark: Boolean(r.here) });
+    paintCrowd(ctx, parts, F.x(CELL.x0), F.y(CELL.y0), F.len(CELL.w), F.len(CELL.h), 1, { state: r.st, T: r.T, clock: b.clock || 0, mark: Boolean(r.here) && !b.bodies });
   }
   ctx.strokeStyle = STEEL;
   ctx.strokeRect(Math.round(F.x(CELL.x0)) + 0.5, Math.round(F.y(CELL.y0)) + 0.5, Math.round(F.len(CELL.w)), Math.round(F.len(CELL.h)));

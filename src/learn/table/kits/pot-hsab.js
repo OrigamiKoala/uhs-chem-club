@@ -28,6 +28,8 @@ import { seatedIn, dialAt } from './pot-read.js';
 import { contentTop } from './heat-draw.js';
 import { probeIon, pairOutcome, HSAB_DATA, PRECIPITATE_COLORS } from '../../engine/reactdata-hsab.js';
 import { IONS, ionText, pretty } from '../../engine/reactdata.js';
+import { vesselDress } from './vessel-dress.js';
+import { ionsOf } from '../../engine/molecules3d.js';
 
 const AMBER = PLATE_COLORS.amber;
 const DUST = PLATE_COLORS.dust;
@@ -218,7 +220,7 @@ function runWells(state, fid) {
   return { x: 0, y: 0, label: r.sig };
 }
 
-function drawWell(ctx, F, x, y, w, h, title, cat, an, ran, sc) {
+function drawWell(ctx, F, x, y, w, h, title, cat, an, ran, sc, b3d = false) {
   ctx.fillStyle = '#14120e';
   ctx.fillRect(x, y, w, h);
   ctx.strokeStyle = '#2d2822';
@@ -244,6 +246,8 @@ function drawWell(ctx, F, x, y, w, h, title, cat, an, ran, sc) {
   const ly = y + 4.4 * sc;
   const lh = h - 9.2 * sc;
   if (out.precipitates) {
+    // At 3D On a beaker in the well shows the solid forming; the well keeps its bottom line.
+    if (b3d) { say(ctx, `${out.color || 'Solid'} precipitate`, x + w / 2, y + h - 2.0 * sc, F.size(1.6, 5.0), { align: 'center', weight: 700, color: AMBER }); return; }
     // Cloudy liquid
     ctx.fillStyle = out.ink || '#e6e2da';
     ctx.globalAlpha = 0.35;
@@ -256,6 +260,7 @@ function drawWell(ctx, F, x, y, w, h, title, cat, an, ran, sc) {
     say(ctx, `${pretty(out.formula)}(s) solid`, x + w / 2, y + h / 2 - 0.8 * sc, F.size(1.9, 5.8), { align: 'center', weight: 700, color: '#ffffff' });
     say(ctx, `${out.color || 'Solid'} precipitate`, x + w / 2, y + h - 2.0 * sc, F.size(1.6, 5.0), { align: 'center', weight: 700, color: AMBER });
   } else {
+    if (b3d) { say(ctx, 'Stays in water (aq)', x + w / 2, y + h - 2.0 * sc, F.size(1.6, 5.0), { align: 'center', color: DUST }); return; }
     // Clear solution
     ctx.fillStyle = '#4a7fb0';
     ctx.globalAlpha = 0.2;
@@ -279,11 +284,36 @@ function paintWells(ctx, f, state, b) {
   const wellTop = f.props?.wellTop ?? 6.2;
   const ww = (f.size.w - 8) / 2 * sc;
   const wh = Math.max(14, f.size.h - wellTop - 7.5) * sc;
-  drawWell(ctx, F, F.x(3), F.y(wellTop), ww, wh, cat1 ? `${ionText(cat1)} well` : 'Well 1', cat1, an, r.ran, sc);
-  drawWell(ctx, F, F.x(5 + (f.size.w - 8) / 2), F.y(wellTop), ww, wh, cat2 ? `${ionText(cat2)} well` : 'Well 2', cat2, an, r.ran, sc);
+  drawWell(ctx, F, F.x(3), F.y(wellTop), ww, wh, cat1 ? `${ionText(cat1)} well` : 'Well 1', cat1, an, r.ran, sc, Boolean(b.bodies));
+  drawWell(ctx, F, F.x(5 + (f.size.w - 8) / 2), F.y(wellTop), ww, wh, cat2 ? `${ionText(cat2)} well` : 'Well 2', cat2, an, r.ran, sc, Boolean(b.bodies));
 }
 
-registerFixture('hsabwells', { paint: paintWells, run: runWells });
+/** An ion id as the 3D kit names it (`Ag` → `Ag+`, `Pb2` → `Pb 2+`). */
+const ionSpecies = id => `${IONS[id].f} ${Math.abs(IONS[id].q)}${IONS[id].q > 0 ? '+' : '-'}`;
+
+/**
+ * A beaker in each well at 3D On (the 3D reaction kit, `vessel-dress.js`): water before Mix; on Mix the reagent's ions join the well's
+ * and, where the planner says a solid forms, the pair's ions gather into it on the floor. Three formula units of the pair's formula.
+ */
+function wellsVessels(f, state) {
+  const r = wellsRead(state, f.id);
+  const wellTop = f.props?.wellTop ?? 6.2;
+  const ww = (f.size.w - 8) / 2;
+  const wh = Math.max(14, f.size.h - wellTop - 7.5);
+  const dia = Math.min(ww - 4, wh - 7);
+  const one = (key, x, cat) => {
+    const glass = { key, shape: 'beaker', x, y: wellTop + 4.4 + dia / 2, w: dia, d: dia, h: Math.min(13, dia * 1.05), liquid: { level: 0.6 } };
+    if (!cat || !r.reagent || !r.ran) return { ...glass, contents: [], sig: `${r.sig}|0` };
+    const out = pairOutcome(cat, r.reagent);
+    const ions = ionsOf(out.formula) || [{ f: ionSpecies(cat), n: 1 }, { f: ionSpecies(r.reagent), n: 1 }];
+    const before = ions.map(x2 => ({ f: x2.f, phase: 'aq', n: x2.n * 3 }));
+    const after = ions.map(x2 => ({ f: x2.f, phase: out.precipitates ? 's' : 'aq', n: x2.n * 3 }));
+    return { ...glass, play: true, sig: `${r.sig}|1`, before, contents: after, liquid: { level: 0.6, ...(out.precipitates ? { tint: out.ink || '#e6e2da' } : {}) } };
+  };
+  return [one('w1', 3 + ww / 2, r.cat1 || f.props?.cat1), one('w2', 5 + ww + ww / 2, r.cat2 || f.props?.cat2)];
+}
+
+registerFixture('hsabwells', { paint: paintWells, run: runWells, dress3d: vesselDress(wellsVessels) });
 
 /* ------------------------------------------------------------------
    BOND MECHANISM VIEWER FIXTURE

@@ -21,6 +21,7 @@
  *   live         true: re-read the painter as its clock runs (a moving picture)
  *   lift         metres the lowest ball floats above the plate (default 0.002)
  *   when(f, state)  optional: claim only some of the kind's tables
+ *   keepAt(f, state) optional: -> (x, y) table units; atoms elsewhere are stripped but not stood up here (another dress shows them)
  */
 
 const SKIP_WORLDS = new Set(['unit01', 'unit02']);
@@ -398,7 +399,17 @@ export function fixtureSolids(paint, f, state, c, cfg, layOf) {
     const b = { x0: X(lay.box.x0), y0: Y(lay.box.y0), x1: X(lay.box.x1), y1: Y(lay.box.y1), sc: SC, X, Y, lay, bodies: true, clock: live.clock, scope: '' };
     const W = Math.ceil(X(lay.box.x1) + SC); const H = Math.ceil(Y(lay.box.y1) + SC);
     const ops = record(ctx => paint(ctx, live.f, live.state, b), { width: W, height: H });
-    return ops ? readOps(ops, SC, cfg) : null;
+    const r = ops ? readOps(ops, SC, cfg) : null;
+    // `keepAt(f, state)` -> (x, y) in table units: atoms elsewhere are still stripped from the plate but stood up by another dress (the
+    // 3D reaction kit's glass, `vessel-drive.js`), so they are left out here.
+    if (r && cfg.keepAt) {
+      const keep = cfg.keepAt(live.f, live.state);
+      const map = new Map(); const atoms = [];
+      r.atoms.forEach((a, i) => { if (keep(a.c[0] / SC, a.c[1] / SC)) { map.set(i, atoms.length); atoms.push(a); } });
+      r.atoms = atoms;
+      r.bonds = r.bonds.filter(bd => map.has(bd.a) && map.has(bd.b)).map(bd => ({ ...bd, a: map.get(bd.a), b: map.get(bd.b) }));
+    }
+    return r;
   };
   const first = take();
   // Room for a crowd that grows (a chain that splits, a sample that fills): half again what the first reading holds.

@@ -273,7 +273,7 @@ const heatAxes = p => ({
 /* ---- the left panel ---- */
 
 /** A well of twelve molecules, or a cup, with a thermometer column at its right. */
-function samplePanel(ctx, F, top, T, a, { crowd = null, cup = null, clock = 0 }) {
+function samplePanel(ctx, F, top, T, a, { crowd = null, cup = null, clock = 0, trails = true }) {
   const wx = 3; const wy = top + 0.4; const ww = 21; const wh = 21;
   ctx.fillStyle = '#100f0c';
   ctx.fillRect(F.x(wx), F.y(wy), F.len(ww), F.len(wh));
@@ -289,8 +289,11 @@ function samplePanel(ctx, F, top, T, a, { crowd = null, cup = null, clock = 0 })
       const [px, py] = placeIn(m.state, i, clock, T, [wx + 1.5 + m.at[0] * (ww - 3), wy + 1.5 + m.at[1] * (wh - 3)], { x0: wx + 1.5, y0: wy + 1.5, w: ww - 3, h: wh - 3 }, 0.9);
       const cx = F.x(px); const cy = F.y(py);
       const ang = 0.6 + i * 2.1 + (m.state === 'solid' ? 0 : clock * (0.5 + (i % 4) * 0.25));
-      ctx.strokeStyle = DUST; ctx.globalAlpha = 0.5; ctx.lineWidth = Math.max(1, F.len(0.28));
-      ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx - Math.cos(ang) * F.len(tail), cy - Math.sin(ang) * F.len(tail)); ctx.stroke();
+      // Motion trails belong to the flat picture; at 3D On the molecules in the glass move for themselves.
+      if (trails) {
+        ctx.strokeStyle = DUST; ctx.globalAlpha = 0.5; ctx.lineWidth = Math.max(1, F.len(0.28));
+        ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx - Math.cos(ang) * F.len(tail), cy - Math.sin(ang) * F.len(tail)); ctx.stroke();
+      }
       ctx.globalAlpha = 1;
       paintGlyph(ctx, 'H2O', cx, cy, unit);
     }
@@ -344,7 +347,7 @@ function paintHeatCurve(ctx, f, state, b) {
   const clock = b.clock || 0;
   const qShown = Math.round(glide(`${b.scope || ''}hc:${f.id}`, r.q, clock, { dur: 1.9 }));
   const planShown = planThermal(p.grams, r.start, qShown);
-  samplePanel(ctx, F, top, planShown.T, a, { crowd: p.window ? crowdOfTwelve(planShown) : null, cup: p.window ? null : `${fixed(p.grams, 1)} g`, clock });
+  samplePanel(ctx, F, top, planShown.T, a, { crowd: p.window ? crowdOfTwelve(planShown) : null, cup: p.window ? null : `${fixed(p.grams, 1)} g`, clock, trails: !b.bodies });
   const rowsOut = [['TEMPERATURE', `${minus(fixed(r.plan.T, 1))} °C`, inkOf(r.plan.T)]];
   if (p.showHeat) rowsOut.push(['HEAT ADDED', `${minus(fixed(r.q / 1000, 2, true))} kJ`, AMBER]);
   readouts(ctx, F, top + 24.2, rowsOut);

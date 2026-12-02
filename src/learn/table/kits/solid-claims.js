@@ -8,6 +8,8 @@
  */
 
 import { claimSolids } from '../solids.js';
+import { outsideWindows } from './vessel-drive.js';
+import { CELL_GLASS_KINDS } from './cell-vessels.js';
 
 const CROWD = { bonds: 'none' };
 const MOVING = { bonds: 'none', live: true };
@@ -18,17 +20,18 @@ claimSolids('bonds', { fixtures: { wells: { minR: 1.5 } }, pieces: { atom: {}, i
 claimSolids('domain', { fixtures: { twist: {} } });
 
 // Ember Reach and Mirrowen: the energy well's two atoms already stand up in the kit's dress; the particle cards and samples.
+// `build: false` on Mirrowen's window, flask, heating cup and cooler: glassware with the molecules inside stands there (`matter-vessels.js`).
 claimSolids('heat', { fixtures: { well: { minR: 2, build: false } }, pieces: { shift: CROWD } });
 claimSolids('matter', {
   fixtures: {
     well: { minR: 2, build: false },
     press: { live: true, minR: 0.2, maxR: 2.0, bonds: 'none' },
-    window: { live: true, minR: 0.15, maxR: 3.5 },
+    window: { live: true, minR: 0.15, maxR: 3.5, build: false },
     probe: { live: true, minR: 0.15, maxR: 3.5 },
-    vapour: { live: true, minR: 0.2, maxR: 2.2, bonds: 'none' },
+    vapour: { live: true, minR: 0.2, maxR: 2.2, bonds: 'none', build: false },
     solidtest: { live: true, minR: 0.15, maxR: 3.0 },
-    heatcurve: { live: true, minR: 0.15, maxR: 2.5 },
-    cooler: { live: true, minR: 0.15, maxR: 2.5 },
+    heatcurve: { live: true, minR: 0.15, maxR: 2.5, build: false },
+    cooler: { live: true, minR: 0.15, maxR: 2.5, build: false },
     flask: { live: true, minR: 0.28, maxR: 2.5, bonds: 'lines' },
     mlead: { live: true, minR: 0.15, maxR: 3.0 },
     cell: { live: true, minR: 0.15, maxR: 2.5 }
@@ -65,7 +68,9 @@ const PANS = { minR: 0.1, bonds: 'none', build: false };
 claimSolids('pans', { fixtures: Object.fromEntries(['pan', 'clip', 'beaker', 'vessel', 'vsl', 'kbars', 'kcheck', 'qk'].map(k => [k, PANS])) });
 
 // Brinewire: ions and atoms in the half-cells, the dip dishes, the galvanic cell and the load run.
-claimSolids('cell', { fixtures: Object.fromEntries(['celldip', 'cellgalv', 'cellloadrun', 'cellredox', 'cellscene', 'cellboard'].map(k => [k, MOVING])) });
+// The ions inside the beakers of the dip rack, galvanic cell, redox beaker and load run stand in glass (`cell-vessels.js`); the rest stand here.
+const BEAKERS = new Set(CELL_GLASS_KINDS);
+claimSolids('cell', { fixtures: Object.fromEntries(['celldip', 'cellgalv', 'cellloadrun', 'cellredox', 'cellscene', 'cellboard'].map(k => [k, BEAKERS.has(k) ? { ...MOVING, keepAt: outsideWindows } : MOVING])) });
 
 // Lodestone: the complex in its beaker, the complex builder, the ligands closing in on the field, the lead clips.
 claimSolids('lode', {

@@ -12,6 +12,7 @@
  * SCOURED PLATE: phosphor and dust on a recessed plate, hairline rims, nothing blooms.
  */
 
+import { paintMolGlyph } from '../../engine/molglyph.js';
 import { PLATE_COLORS } from '../../engine/plates.js';
 import { isRevealed, isCommitted } from './commit-gate.js';
 import {
@@ -629,7 +630,8 @@ function paintCommon(ctx, f, state, b) {
     kinds.forEach((k, i) => {
       const y = top + 15.2 + i * 3.4;
       ctx.fillStyle = DUST;
-      shape(ctx, k.shape, F.x(3), F.y(y), Math.max(1.4, F.len(0.7)));
+      // At 3D On the tank holds each gas's molecule, so the key shows that molecule; flat, the key shows the gas's shape.
+      if (b.bodies) paintMolGlyph(ctx, k.gas, F.x(3), F.y(y), Math.max(4, F.len(2.6))); else shape(ctx, k.shape, F.x(3), F.y(y), Math.max(1.4, F.len(0.7)));
       say(ctx, GASES[k.gas].sym, F.x(5.2), F.y(y), F.size(2.4, 6), { color: DUST, maxW: F.len(10) });
       say(ctx, hide?.has('partials') ? '—' : fmtP(partialOf(rd, k.gas)), F.x(f.size.w * (show.share ? 0.38 : 0.5)), F.y(y), F.size(2.6, 6.5), { color: hide?.has('partials') ? DIM : PHOS, weight: 700, align: 'right', maxW: F.len(f.size.w * 0.26) });
       if (show.share) say(ctx, hide?.has('partials') ? '—' : `${Math.round((rd.rows.find(r => r.gas === k.gas)?.P ?? 0) / (rd.P || 1) * 100)} %`, F.x(f.size.w * 0.5), F.y(y), F.size(2.5, 6.5), { color: hide?.has('partials') ? DIM : AMBER, weight: 700, align: 'right', maxW: F.len(f.size.w * 0.12) });
@@ -639,7 +641,8 @@ function paintCommon(ctx, f, state, b) {
     kinds.forEach((k, i) => {
       const y = top + 12.5 + i * 3.4;
       ctx.fillStyle = DUST;
-      shape(ctx, k.shape, F.x(3), F.y(y), Math.max(1.4, F.len(0.7)));
+      // At 3D On the tank holds each gas's molecule, so the key shows that molecule; flat, the key shows the gas's shape.
+      if (b.bodies) paintMolGlyph(ctx, k.gas, F.x(3), F.y(y), Math.max(4, F.len(2.6))); else shape(ctx, k.shape, F.x(3), F.y(y), Math.max(1.4, F.len(0.7)));
       say(ctx, GASES[k.gas].sym, F.x(5.2), F.y(y), F.size(2.4, 6), { color: DUST, maxW: F.len(10) });
     });
   }

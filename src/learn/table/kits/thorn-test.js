@@ -10,6 +10,8 @@
  * planner in `thorndata.js`; `paint` draws the window for the sample last tested, `k` running 0 to 1 after the key is pressed.
  */
 
+import { vesselDress } from './vessel-dress.js';
+import { liveDress } from './lode-3d.js';
 import { substance, bromineFades, phOf, playOf, sceneOf } from '../../engine/thorndata.js';
 import { registerFixture, registerPiece } from './thorn-registry.js';
 import { C, ATOM_INK, frameOf, say, title, foot, progress, fitScenes, lerp, clamp, fixed1 } from './thorn-draw.js';
@@ -78,14 +80,48 @@ function paintTest(ctx, f, state, b) {
   else if (!showing) foot(ctx, f, F, `Press "${f.runLabel}"`, C.dust, right);
 }
 
-registerFixture('ttest', { paint: paintTest, run: runTest, live: () => true });
+/**
+ * The bromine test's jar at 3D On (the 3D reaction kit, `vessel-dress.js`): a glass tube of the liquid, orange bromine water with Br₂
+ * molecules in it once a sample is tested, the molecules gone and the liquid clear where the planner says the colour fades. The sample's own
+ * molecules are not drawn: which substance it is, is what the test is for.
+ */
+function testVessels(f, state) {
+  const p = f.props;
+  if (p.test !== 'bromine') return [];
+  const r = testRead(state, f.id);
+  const showing = r.card && p.last.sub && r.card.props.sub === p.last.sub;
+  const jh = f.size.h - 21;
+  const glass = { key: 'jar', shape: 'tube', x: 4 + 5.5, y: 9 + jh / 2, w: 9, d: 9, h: Math.min(18, jh * 1.1), sig: 'jar' };
+  if (!showing) return [{ ...glass, contents: [], liquid: r.card ? { level: 0.6, tint: C.clear } : null }];
+  const gone = p.last.res === 'colorless';
+  return [{ ...glass, liquid: { level: 0.6, tint: gone ? C.clear : C.orange }, solvent: false, contents: gone ? [] : [{ f: 'Br2', phase: 'aq', n: 5 }] }];
+}
+const tubeDress = vesselDress(testVessels);
+
+/** The tube beside the live screen the kit gives every live fixture (`lode-3d.js`). */
+function dressTest(f, state, c) {
+  const screen = liveDress({ paint: paintTest })(f, state, c);
+  if (f.props.test !== 'bromine') return screen;
+  const g = new c.THREE.Group();
+  const glass = tubeDress(f, state, c);
+  g.add(screen, glass);
+  g.userData.sync = (fx, st) => { screen.userData.sync?.(fx, st); glass.userData.sync(fx, st); };
+  g.userData.update = (fx, st) => screen.userData.update?.(fx, st);
+  g.userData.tick = (dt, still) => { screen.userData.tick?.(dt, still); glass.userData.tick(dt, still); };
+  return g;
+}
+
+registerFixture('ttest', { paint: paintTest, run: runTest, live: () => true, dress3d: dressTest });
 
 /* ------------------------------------------------------------------ the bromine test */
 
 /** A jar: outline, liquid of `color`, a name under it. */
-export function jar(ctx, F, x, y, w, h, color, label) {
-  ctx.fillStyle = color; ctx.fillRect(F.x(x), F.y(y + h * 0.22), F.len(w), F.len(h * 0.78));
-  ctx.strokeStyle = '#cfd8de'; ctx.lineWidth = 1.5; ctx.strokeRect(Math.round(F.x(x)) + 0.5, Math.round(F.y(y)) + 0.5, Math.round(F.len(w)), Math.round(F.len(h))); ctx.lineWidth = 1;
+export function jar(ctx, F, x, y, w, h, color, label, { glass = true } = {}) {
+  // `glass: false` at 3D On, where a glass tube stands here (`testVessels`): only the name is painted.
+  if (glass) {
+    ctx.fillStyle = color; ctx.fillRect(F.x(x), F.y(y + h * 0.22), F.len(w), F.len(h * 0.78));
+    ctx.strokeStyle = '#cfd8de'; ctx.lineWidth = 1.5; ctx.strokeRect(Math.round(F.x(x)) + 0.5, Math.round(F.y(y)) + 0.5, Math.round(F.len(w)), Math.round(F.len(h))); ctx.lineWidth = 1;
+  }
   if (label) say(ctx, label, F.x(x + w / 2), F.y(y + h + 2.6), F.size(1.9, 7.5), { align: 'center', color: C.dust });
 }
 const mix = (a, b, k) => {
@@ -100,10 +136,10 @@ addTest('bromine', {
   line: res => (res === 'colorless' ? 'The jar is colorless' : 'The jar is still orange'),
   short: res => (res === 'colorless' ? 'colorless' : 'orange'),
   seconds: res => (res === 'colorless' ? 3.4 : 2.2),
-  paint(ctx, f, F, { sub, res, k, loaded }) {
+  paint(ctx, f, F, { sub, res, k, loaded, b }) {
     const jx = 4; const jy = 9; const jw = 11; const jh = f.size.h - 21;
     const faded = res === 'colorless' ? clamp((k - 0.72) / 0.28, 0, 1) : 0;
-    jar(ctx, F, jx, jy, jw, jh, sub ? mix(C.orange, C.clear, faded) : loaded ? C.clear : C.win, sub ? (faded >= 1 ? 'Colorless' : 'Orange') : loaded ? 'Sample' : 'Empty');
+    jar(ctx, F, jx, jy, jw, jh, sub ? mix(C.orange, C.clear, faded) : loaded ? C.clear : C.win, sub ? (faded >= 1 ? 'Colorless' : 'Orange') : loaded ? 'Sample' : 'Empty', { glass: !(b?.bodies || b?.scope === '3d-live') });
     // The window: one place in the sample, much enlarged.
     const wx = jx + jw + 5; const wy = 7; const ww = f.size.w - wx - 3; const wh = f.size.h - 15;
     ctx.fillStyle = C.win; ctx.fillRect(F.x(wx), F.y(wy), F.len(ww), F.len(wh));

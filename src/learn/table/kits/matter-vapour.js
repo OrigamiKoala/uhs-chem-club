@@ -111,7 +111,7 @@ function paintFlask(ctx, f, state, b) {
   const px = f.props.plot ? 58 : 55; const pw = w - 4 - px;
   const py = top + 3.2; const ph = 19;
 
-  /* ---- the flask: round body and neck; in 3D On, dress3d provides a transparent glass sphere over the 3D molecules ---- */
+  /* ---- the flask: round body and neck; at 3D On a glass flask with the molecules in it stands here (`matter-vessels.js`) ---- */
   const cx = 40; const cy = top + 19.5; const R = 9.2;
   const levelY = cy + 1.2;
   if (!b.bodies) {
@@ -225,28 +225,8 @@ function paintFlask(ctx, f, state, b) {
   }
 }
 
-/** Transparent 3D glass flask dome over the moving 3D molecules. */
-function dressFlask(f, state, c) {
-  const { THREE, scale: s, toPlate, own, box, ground } = c;
-  const top = TOP(Object.keys(f.dials).length);
-  const cx = box.x0 + 40; const cy = box.y0 + top + 19.5; const R = 9.2 * s;
-  const pl = toPlate({ x: cx, y: cy });
-  const group = new THREE.Group();
-  const glassMat = own(new THREE.MeshStandardMaterial({
-    color: 0xcfe2f1, transparent: true, opacity: 0.16, roughness: 0.12, metalness: 0.05, depthWrite: false
-  }));
-  const dome = new THREE.Mesh(own(new THREE.SphereGeometry(R, 24, 16, 0, Math.PI * 2, 0, Math.PI * 0.55)), glassMat);
-  dome.position.set(pl.x, ground + 0.002, pl.z);
-  dome.renderOrder = 3;
-  group.add(dome);
-  const rim = new THREE.Mesh(own(new THREE.TorusGeometry(R, 0.0018, 8, 32)), own(new THREE.MeshStandardMaterial({ color: 0x6b665c, roughness: 0.4, metalness: 0.5 })));
-  rim.rotation.x = Math.PI / 2;
-  rim.position.set(pl.x, ground + 0.003, pl.z);
-  group.add(rim);
-  return group;
-}
-
-registerFixture('vapour', { paint: paintFlask, run: runFlask, dress3d: dressFlask });
+// At 3D On the flask is glass with the liquid and its vapour inside (`matter-vessels.js`).
+registerFixture('vapour', { paint: paintFlask, run: runFlask });
 
 /* ------------------------------------------------------------------
    THE SURFACE PLATE: a ring lifted off the surface, 5 mL through a narrow tube

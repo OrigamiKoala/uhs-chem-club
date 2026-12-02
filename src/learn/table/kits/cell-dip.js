@@ -44,7 +44,7 @@ export const COAT_INK = Object.freeze({
   mg: '#f0f0e8', al: '#e8ecee', zn: '#a5bdd4', fe: '#8e949c', ni: '#c8d0c8', sn: '#d8dce0', pb: '#c4c4d0', cu: '#e0703c', ag: '#f5f5ee', au: '#f0c43c'
 });
 /** The dots of a mixed beaker's ions. */
-const ION_INK = Object.freeze({ cu: '#5ca0cc', fe: '#9ac476', zn: '#a8b8d0', mg: '#d4cfc0', ag: '#e6e6e0', pb: '#bcbcc8', ni: '#c4ccc4' });
+export const ION_INK = Object.freeze({ cu: '#5ca0cc', fe: '#9ac476', zn: '#a8b8d0', mg: '#d4cfc0', ag: '#e6e6e0', pb: '#bcbcc8', ni: '#c4ccc4' });
 const LIQUID = Object.freeze({ cu: '#2c546e', fe: '#355440', acid: '#4a4a34', mix: '#325460', default: '#364652' });
 
 /** What a beaker is called on the rack. */

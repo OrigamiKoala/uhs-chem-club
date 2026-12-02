@@ -656,6 +656,57 @@ windows). Molecules lie level, each at the height of its biggest ball.
   the same draws twice (so the skip indexes hold), the stripped picture keeps no atom, the solids hold one ball per atom read, and
   Tallow/Lanternfall claim nothing.
 
+## The 3D reaction kit: glassware with molecules in it (2026-12-01)
+
+Where a bench draws a container of particles (a reaction pot, a beaker, a flask, a window onto a sample), `3D On` stands real glass on
+the plate with ball-and-stick molecules inside that move by phase. Plan and status: `docs/plans/reaction-kit-3d.md`.
+
+- **Shapes** (`src/learn/engine/molecules3d.js`, pure): `molecule(text)` gives a species in three dimensions with bond orders: hand-written
+  shapes for the common species (water bent, CO2 linear, NH3 pyramidal, CH4 tetrahedral, nitrate planar, sugar rings), VSEPR for one centre
+  with atoms round it (oxyacids put their H on O), a zigzag chain with hydrogens filled to valence for the rest. `ionsOf` splits an ionic
+  formula into its ions (`Fe2O3` → 2 Fe³⁺ + 3 O²⁻); a salt is never drawn as a molecule. `roomPhase` is a species' phase when a bench's
+  equation gives none.
+- **Glass** (`src/learn/engine/vessel3d.js`): `beaker`, `flask`, `round`, `tube`, `jar`, `tank`; liquid to a level, lid or stopper.
+  Solids pack into a lattice on the floor and shake (a 1:1 salt alternates its ions); liquids drift slowly under the surface and push
+  apart; dissolved particles spread through the water with water molecules among them; gases fly and bounce, and a gas marked `escape`
+  leaves an open glass. `tempC` speeds everything up when warmer. A reaction is played from `before` to `contents`: particles in both
+  stay (an ion that ends in a solid travels to its lattice place), used particles meet in groups, products appear where they met. The
+  same set-up with new contents (a burette press) keeps what it can and fades or grows the rest; a change of phase moves the same molecule.
+  Instanced balls and sticks, no lights, glass `depthWrite: false`. Reduced motion shows the end state.
+- **Wiring** (`src/learn/table/kits/vessel-dress.js`): a kit writes `vessels(f, state)` from its own planner reading and registers
+  `dress3d: vesselDress(fn)`; the vessel runs its own motion. The flat crowd under the glass is stripped by the kit's claim
+  (`build: false`) or by the painter checking `b.bodies` (and `b.scope === '3d-live'` on a live screen). Wired this way: Kettle `changepot`,
+  `eqwindow` (with `phases`), `reactor` (no window, no syringe), `ionpot` (no window), `titrator` (ions only where the stage has the particle
+  window), `hsabwells`; Mirrowen `window`, `vapour`, `heatcurve` (with `window`), `cooler` (`matter-vessels.js`); Lodestone `beaker` (a flask
+  of copper complexes, `Cu(NH3)k(H2O)6-k 2+`, beside its live screen); Thornmere `ttest` bromine (a tube of bromine water, Br₂ gone when the
+  colour goes; the sample's molecules are never drawn); Lanternfall's cuvette piece (one coloured ion per drop, none in a sealed cuvette).
+- **Driven mode** (`src/learn/table/kits/vessel-drive.js`, `vessel.drive`): where a bench's painter moves its own particles and the bench
+  counts that motion, the painter keeps every particle. `drivenDress` re-reads the painter each frame and stands each dot inside a WINDOW in
+  glass, as its species' molecule where the kit maps the ink (else a plain ball); side view (down the picture is down the glass) or top view;
+  depth from the particle's index. Windows are given by the kit or found (`findWindows`: dark panels that hold dots). Rings round a dot are
+  kept as an amber ring (a tracer); a window may take hollow rings as particles, add particles the picture draws as squares (`extra`), tint
+  molecules by the dot's colour (temperature), stand a piston, or leave out the glass where the bench builds its own container. Dots outside
+  the windows keep the fixture's own dress (`rest`; `pans-3d.js` `keep`, `ph-3d.js` `keep`, `solids.js` claim `keepAt`). Wired: Teeter `pan`
+  (glass tray, A and B plain), `vessel` (gas molecules under a piston), `beaker` (the salt's ions; the heap a lattice of them)
+  (`pans-vessels.js`); Verdigris `phflask` (species from its legend), `phmix`, `phneut`, `phrace`, `phscale`, `phsolid` (`ph.js`
+  `GLASS_KINDS`); Ember Reach `cup` (water molecules tinted by temperature inside the lagged cup, the sample's rings as atoms) and `lattice`
+  (`heat.js`); Brinewire `celldip`, `cellgalv`, `cellredox`, `cellloadrun` (metal ions by ink; `cell-vessels.js`); Quicklight `kvessel` and
+  `lead` (the equation's first reactant and product; `rate-vessels.js`).
+- **Bellows** keeps its own planner-driven particle field (`engine/gas-particles.js`); a kind that names its gas (`species`) is drawn as that
+  molecule, and the mixture tank's legend shows the molecule (`engine/molglyph.js`) at 3D On instead of the bead shape.
+- **Shapes added for these:** a salt's formula unit is an ion cluster with no bonds (`ionCluster`), octahedral and square metal complexes
+  (`complexOf`), acetone and diethyl ether.
+- **Not wired, and why:** Kettle's gas jars (a 3D jar would show the gas the bench asks you to test for); counting windows graded by disc
+  count; Teeter's clips and bar instruments; Verdigris `phpour`, `phtransfer` (their balls are the atoms of one drawn molecule) and strip,
+  burette and rig marks; Brinewire `cellscene` (already a 3D model of glass, liquid, strips and ions); Quicklight `collview`; Tallow (piles
+  on balance pans and sealed crates, no container of particles); Ligar (blocks on a hotplate and a lattice grid built from pieces); Cinder
+  Halo (its decay grids are counted); Mirrowen's press, solution drop and solid tester.
+- **Check:** `verify:vessels` (`tools/verify-vessels.mjs`): every species' shape is sound and matches its formula; every glass on every
+  live stage (a dress's own or nested in it) builds, syncs and ticks with every particle finite and inside, the key is pressed where it
+  can be and the reaction played, and a settled solid stands still under reduced motion; Bellows' gases stand as their molecules; the
+  cuvette holds one ion per drop and a sealed one none. `verify:solids` counts a `keepAt` claim's atoms; `verify:teaching-teeter` walks
+  nested instanced meshes.
+
 ## Quest questions, opening scenes and world troubles (2026-11-20)
 
 Plan and status: `docs/plans/mystery-walkup-plan.md`. Every non-Toolkit quest opens on a question (`quest-story.js` `mystery`) and its

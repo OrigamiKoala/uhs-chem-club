@@ -23,6 +23,8 @@ import { frameOf, topOf, say, slab } from './pot-draw.js';
 import { reactorRead, weighRead, nameOfSpecies, inkOfSpecies } from './pot-read.js';
 import { pretty, molarMass } from '../../engine/reactdata.js';
 import { contentTop } from './heat-draw.js';
+import { vesselDress } from './vessel-dress.js';
+import { roomPhase } from '../../engine/molecules3d.js';
 
 const AMBER = PLATE_COLORS.amber;
 const DUST = PLATE_COLORS.dust;
@@ -171,10 +173,10 @@ function paintReactor(ctx, f, state, b) {
   }
   if (!p.window) {
     if (r.ran) {
-      // Visual reaction particles + any leftover reactant
+      // Visual reaction particles + any leftover reactant (at 3D On the glass on this panel shows the particles instead).
       const prodInk = p.outSpecies ? inkOfSpecies(p.outSpecies) : AMBER;
       ctx.fillStyle = prodInk; ctx.globalAlpha = 0.75;
-      for (let i = 0; i < 6; i++) {
+      for (let i = 0; i < (b.bodies ? 0 : 6); i++) {
         ctx.beginPath();
         ctx.arc(F.x(px + 8 + i * 5), F.y(py + ph * 0.55 + (i % 2 ? -1.1 : 1.1)), Math.max(2, F.len(0.9)), 0, Math.PI * 2);
         ctx.fill();
@@ -220,7 +222,37 @@ function runReactor(state, fid) {
   return row;
 }
 
-registerFixture('reactor', { paint: paintReactor, run: runReactor });
+/**
+ * The glass at 3D On (the 3D reaction kit, `vessel-dress.js`), for a pot with no particle window and no gas syringe: what is fed, and
+ * after the key the reaction played. The counts are whole particles that obey the balanced equation: `E` runs of the equation for the
+ * part that reacts, and a reactant left over keeps particles in proportion to what is left. Phases are the equation's, or the species'
+ * own at room conditions.
+ */
+function reactorVessels(f, state) {
+  const p = f.props;
+  if (p.window || p.gas) return [];
+  const r = reactorRead(state, f.id);
+  const py = p.panelTop; const ph = f.size.h - py - 7; const pw = f.size.w - 5;
+  const glass = { key: 'pot', shape: 'tank', x: 2.5 + pw / 2, y: py + (ph - 2.6) / 2, w: Math.min(46, pw - 8), d: Math.max(6, ph - 4.4), h: 12 };
+  if (!r.fed || !r.plan) return [{ ...glass, contents: [], sig: `${r.sig}|empty` }];
+  const phase = s => (s.state || roomPhase(s.f));
+  const maxCoef = Math.max(...[...r.eq.lhs, ...r.eq.rhs].map(s => s.n));
+  const E = Math.max(1, Math.min(4, Math.floor(10 / maxCoef)));
+  const extent = r.plan.extent || 0;
+  const before = r.eq.lhs.map(s => {
+    const left = r.plan.left[s.f];
+    const extra = left == null ? 2 : left > 1e-9 && extent > 0 ? Math.max(1, Math.round((left / extent) * E)) : 0;
+    return { f: s.f, phase: phase(s), n: s.n * E + extra, extra };
+  });
+  if (!r.ran) return [{ ...glass, contents: before.map(({ f: ff, phase: ph2, n }) => ({ f: ff, phase: ph2, n })), sig: `${r.sig}|0` }];
+  const after = [
+    ...before.filter(b => b.extra > 0).map(b => ({ f: b.f, phase: b.phase, n: b.extra })),
+    ...r.eq.rhs.map(s => ({ f: s.f, phase: phase(s), n: s.n * E }))
+  ];
+  return [{ ...glass, play: true, sig: `${r.sig}|1`, before: before.map(({ f: ff, phase: ph2, n }) => ({ f: ff, phase: ph2, n })), contents: after }];
+}
+
+registerFixture('reactor', { paint: paintReactor, run: runReactor, dress3d: vesselDress(reactorVessels) });
 
 /* ------------------------------------------------------------------
    THE BALANCE

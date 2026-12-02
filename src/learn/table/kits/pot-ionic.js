@@ -21,6 +21,7 @@ import { frameOf, say, slab } from './pot-draw.js';
 import { seatedIn, dialAt } from './pot-read.js';
 import { contentTop } from './heat-draw.js';
 import { seededRng } from './heat-read.js';
+import { vesselDress } from './vessel-dress.js';
 import { IONS, ionText, pretty } from '../../engine/reactdata.js';
 import { mixOutcome, solution, SOLID_LOOK, SOLUTION_TINT } from '../../engine/reactdata-ionic.js';
 
@@ -246,10 +247,11 @@ function paintWater(ctx, x, y, r) {
   for (const dx of [-0.78, 0.78]) { ctx.beginPath(); ctx.arc(x + dx * rr, y - rr * 0.7, rr * 0.45, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
 }
 
-function paintGlass(ctx, F, r, gx, gy, gw, gh) {
+function paintGlass(ctx, F, r, gx, gy, gw, gh, b3d = false) {
   ctx.fillStyle = '#100f0c'; ctx.fillRect(F.x(gx), F.y(gy), F.len(gw), F.len(gh));
   const solid = r.out?.solid;
-  if (r.ran) {
+  // At 3D On a beaker stands here and shows the liquid, the ions and the solid; the pad keeps only its label.
+  if (r.ran && !b3d) {
     const tint = SOLUTION_TINT[r.A.cat] || SOLUTION_TINT[r.A.an] || SOLUTION_TINT[r.B.cat] || SOLUTION_TINT[r.B.an] || '#7f98a8';
     ctx.fillStyle = tint; ctx.globalAlpha = 0.3; ctx.fillRect(F.x(gx), F.y(gy + gh * 0.22), F.len(gw), F.len(gh * 0.78)); ctx.globalAlpha = 1;
     // Draw dissolved ions floating in the liquid
@@ -303,7 +305,7 @@ function paintIonPot(ctx, f, state, b) {
     say(ctx, '+', F.x(LW / 2), F.y(top + 14), F.size(3, 7), { align: 'center', color: DIM });
     say(ctx, t('B'), F.x(LW / 2), F.y(top + 21), F.size(2.5, 6.5), { align: 'center', weight: 700, maxW: F.len(LW - 2) });
   }
-  if (!p.window) { paintGlass(ctx, F, r, LW + 4, top + 1, 16, 22); return; }
+  if (!p.window) { paintGlass(ctx, F, r, LW + 4, top + 1, 16, 22, Boolean(b.bodies)); return; }
   const wx = LW + 2;
   const solid = r.out?.solid;
   const py = top + 0.5;
@@ -352,7 +354,31 @@ function runIonPot(state, fid) {
   return { x: r.out.lamp.before, y: r.out.lamp.after, label: r.sig };
 }
 
-registerFixture('ionpot', { paint: paintIonPot, run: runIonPot });
+/** An ion id as the 3D kit names it: `Cu2` → `Cu 2+`; a hydrogen ion in water is drawn as hydronium, H3O+. */
+const ionSpecies = id => (id === 'H' ? 'H3O+' : `${IONS[id].f} ${Math.abs(IONS[id].q)}${IONS[id].q > 0 ? '+' : '-'}`);
+
+/**
+ * The glass at 3D On for a pot with no window (the 3D reaction kit, `vessel-dress.js`): empty until Mix, then the two solutions poured
+ * in and what they do played. Ions that leave the water travel to their places in the solid on the floor; spectators keep drifting.
+ * Every count is the planner's (`mixOutcome`), times three so the picture is full; the filter takes the solid away.
+ */
+function ionPotVessels(f, state) {
+  if (f.props.window) return [];
+  const r = ionPotRead(state, f.id);
+  const glass = { key: 'glass', shape: 'beaker', x: LW + 4 + 8, y: f.props.top + 1 + 11, w: 16, d: 16, h: 16 };
+  if (!r.ran) return [{ ...glass, contents: [], sig: `${r.sig}|0` }];
+  const o = r.out;
+  const K = 3;
+  const tint = SOLUTION_TINT[r.A.cat] || SOLUTION_TINT[r.A.an] || SOLUTION_TINT[r.B.cat] || SOLUTION_TINT[r.B.an] || null;
+  const liquid = { level: 0.62, ...(tint ? { tint } : {}) };
+  const ions = counts => Object.entries(counts).map(([id, n]) => ({ f: ionSpecies(id), phase: 'aq', n: n * K }));
+  const after = ions(o.after);
+  if (o.solid && !r.filtered) for (const x of o.solid.ions) after.push({ f: ionSpecies(x.ion), phase: 's', n: x.n * K });
+  if (o.water) after.push({ f: 'H2O', phase: 'l', n: o.water * K });
+  return [{ ...glass, liquid, play: !r.filtered, sig: `${r.sig}|1|${r.filtered ? 1 : 0}`, before: ions(o.before), contents: after }];
+}
+
+registerFixture('ionpot', { paint: paintIonPot, run: runIonPot, dress3d: vesselDress(ionPotVessels) });
 
 /* ------------------------------------------------------------------
    THE FILTER

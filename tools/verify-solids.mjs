@@ -97,7 +97,10 @@ for (const q of quests) {
         const lay = fixtureLayout(f);
         const g = S.fixtureSolids((cx, fx, st, b) => kit.paintFixture(cx, fx, st, b), f, t, { THREE, scale: 0.01, toPlate: u => ({ x: u.x * 0.01, z: u.y * 0.01 }), own: m => m, box: lay.box, ground: 0 }, cfg, fx => fixtureLayout(fx));
         const c = g?.userData.counts;
-        if (!c || c.atoms !== Math.min(read.atoms.length, g.children[0].instanceMatrix.count)) fail(`${label}: the ${what} ${f.kind} read ${read.atoms.length} atoms but stood up ${c?.atoms}`);
+        // A claim with `keepAt` leaves the atoms inside the 3D reaction kit's glass to that glass.
+        const keep = cfg.keepAt ? cfg.keepAt(f, t) : null;
+        const want = keep ? read.atoms.filter(a => keep(a.c[0] / SC, a.c[1] / SC)).length : read.atoms.length;
+        if (!c || c.atoms !== Math.min(want, g.children[0].instanceMatrix.count)) fail(`${label}: the ${what} ${f.kind} read ${want} atoms to stand up but stood up ${c?.atoms}`);
         g?.userData.tick?.(0.1, false);
       }
       const w = perWorld.get(skin) || { kinds: new Set(), balls: 0 };

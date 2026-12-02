@@ -140,7 +140,8 @@ for (const kind of ['pan', 'vessel', 'beaker', 'vsl', 'qk', 'icebars', 'kbars', 
 {
   const THREE = await import('three');
   const c = { THREE, scale: 0.01, mats: {}, toPlate: p => ({ x: p.x * 0.01, z: p.y * 0.01 }), own: m => m, box: { x0: 10, y0: 10, x1: 120, y1: 70 }, ground: 0 };
-  const sig = g => { let h = 0; for (const ch of g.children) if (ch.isInstancedMesh) for (let i = 0; i < ch.count * 16; i++) h += ch.instanceMatrix.array[i] * (i % 7 + 1); return h.toFixed(6); };
+  // Every instanced mesh in the dress, nested ones too (a glass from the 3D reaction kit holds its own).
+  const sig = g => { let h = 0; g.traverse(ch => { if (ch.isInstancedMesh) for (let i = 0; i < ch.count * 16; i++) h += ch.instanceMatrix.array[i] * (i % 7 + 1); }); return h.toFixed(6); };
   for (const kind of REG.allKinds()) {
     if (!stagesWith(kind).length) continue;
     const handler = REG.fixtureHandler(kind);

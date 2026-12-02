@@ -17,13 +17,16 @@
  *
  * Particles do not collide with one another here (that is the ideal gas, and the picture says so); they knock the walls. Nothing is
  * random at runtime: every position and direction is a hash of the particle's index, so the same gas is the same crowd on every
- * machine. Reduced motion holds the crowd still. Nothing in it is lit: it is bone-coloured beads that catch the table's light.
+ * machine. Reduced motion holds the crowd still. Nothing in it is lit. A kind that names its gas (`species`, a `GASES` key) is drawn as
+ * that gas's molecule, balls and sticks in element colours (the 3D reaction kit's shapes, `molecules3d.js`), sized so its outermost ball
+ * reaches the particle radius and turning as it flies; a kind with no species is a bead of the kit's shape.
  *
  * Pure over THREE (no DOM), so `verify:bench` builds it in Node.
  */
 
 import * as THREE from 'three';
 import { speedBins, GASES } from './gasdata.js';
+import { molecule } from './molecules3d.js';
 
 /** The kit's own shapes for the gases of a mixture, in the order the gases first appear (circle, square, triangle, diamond). */
 const GEOMETRY = {
@@ -89,6 +92,7 @@ export class ParticleField {
     this.group = new THREE.Group();
     this.group.name = 'gas-particles';
     this.cap = cap;
+    this.own = own;
     this.kinds = kinds.map((k, ki) => {
       const mat = own(new THREE.MeshStandardMaterial({ color: k.color, roughness: 0.38, metalness: 0.2 }));
       const mesh = new THREE.InstancedMesh(GEOMETRY[k.shape || 'circle'](), mat, cap);
@@ -97,11 +101,14 @@ export class ParticleField {
       mesh.count = 0;
       mesh.name = `gas-kind-${ki}`;
       this.group.add(mesh);
-      return {
-        mesh, count: 0,
+      const kind = {
+        mesh, count: 0, species: null, balls: null, sticks: null, ki,
         pos: new Float32Array(cap * 3), vel: new Float32Array(cap * 3), speed: new Float32Array(cap), dir: new Float32Array(cap * 3)
       };
+      if (k.species) this.setSpecies(kind, k.species);
+      return kind;
     });
+    this.clock = 0;
     this.box = { x0: -0.1, x1: 0.1, y0: 0, y1: 0.1, z0: -0.05, z1: 0.05 };
     this.radius = 0.006;
     this.m = new THREE.Matrix4();
@@ -133,6 +140,7 @@ export class ParticleField {
     groups.forEach((g, ki) => {
       const k = this.kinds[ki];
       if (!k) return;
+      if (g.species !== undefined) this.setSpecies(k, g.species);
       const n = Math.max(0, Math.min(this.cap, Math.round(g.count)));
       for (let i = 0; i < n; i++) {
         const sp = (g.speeds[rankOf(i, n)] ?? g.speeds[g.speeds.length - 1] ?? 0) * VISUAL_SPEED;
@@ -149,9 +157,29 @@ export class ParticleField {
       k.count = n;
       k.mesh.count = n;
     });
-    this.kinds.forEach((k, ki) => { if (ki >= groups.length) { k.count = 0; k.mesh.count = 0; } });
+    this.kinds.forEach((k, ki) => { if (ki >= groups.length) { k.count = 0; k.mesh.count = 0; if (k.balls) { k.balls.count = 0; k.sticks.count = 0; } } });
     this.constrain();
     this.write();
+  }
+
+  /** Draw kind `k` as the molecule of `species` (a formula), or as its bead when `species` is null. */
+  setSpecies(k, species) {
+    if (k.species === species) return;
+    if (k.balls) { this.group.remove(k.balls, k.sticks); k.balls = null; k.sticks = null; }
+    k.species = species || null;
+    k.mesh.visible = !k.species;
+    if (!k.species) return;
+    const mol = molecule(k.species);
+    k.mol = mol;
+    const ballMat = this.own(new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.4, metalness: 0.08 }));
+    const stickMat = this.own(new THREE.MeshStandardMaterial({ color: 0xa49c8c, roughness: 0.5, metalness: 0.15 }));
+    const nb = Math.max(1, mol.atoms.length) * this.cap;
+    const ns = Math.max(1, mol.bonds.reduce((a, b) => a + b[2], 0)) * this.cap;
+    k.balls = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 12, 9), ballMat, nb);
+    k.sticks = new THREE.InstancedMesh(new THREE.CylinderGeometry(1, 1, 1, 7, 1, true), stickMat, ns);
+    for (const m of [k.balls, k.sticks]) { m.frustumCulled = false; m.castShadow = false; m.count = 0; this.group.add(m); }
+    const col = new THREE.Color();
+    for (let i = 0; i < this.cap; i++) mol.atoms.forEach((a, j) => k.balls.setColorAt(i * mol.atoms.length + j, col.set(a.colour)));
   }
 
   /** Pull every particle back inside the (possibly smaller) box. */
@@ -176,6 +204,7 @@ export class ParticleField {
   tick(dt, still = false) {
     if (still || !(dt > 0)) return;
     const step = Math.min(dt, 0.05);
+    this.clock += step;
     const { x0, x1, y0, y1, z0, z1 } = this.box;
     const r = this.radius;
     const lo = [x0 + r, y0 + r, z0 + r];
@@ -200,6 +229,7 @@ export class ParticleField {
   /** Write the particles' places into their instanced bodies. */
   write() {
     for (const k of this.kinds) {
+      if (k.species) { this.writeMolecules(k); continue; }
       for (let i = 0; i < k.count; i++) {
         this.p.set(k.pos[i * 3], k.pos[i * 3 + 1], k.pos[i * 3 + 2]);
         this.s.setScalar(this.radius);
@@ -208,6 +238,46 @@ export class ParticleField {
       }
       k.mesh.instanceMatrix.needsUpdate = true;
     }
+  }
+
+  /** Write kind `k`'s molecules: each turns about its own axis, faster as it flies faster. */
+  writeMolecules(k) {
+    const mol = k.mol;
+    const u = this.radius / Math.max(0.3, mol.radius);
+    const q = this.q; const p = this.p; const s = this.s; const m = this.m;
+    const a = new THREE.Vector3(); const b = new THREE.Vector3(); const d = new THREE.Vector3(); const up = new THREE.Vector3(0, 1, 0);
+    const off = new THREE.Vector3(); const ref = new THREE.Vector3(); const qs = new THREE.Quaternion();
+    const world = mol.atoms.map(() => new THREE.Vector3());
+    let bi = 0; let si = 0;
+    for (let i = 0; i < k.count; i++) {
+      const spin = (0.6 + 2.2 * hashUnit(i, 41 + k.ki)) * (1 + k.speed[i] * 3);
+      q.setFromAxisAngle(ref.set(k.dir[i * 3 + 2], k.dir[i * 3], k.dir[i * 3 + 1]).normalize(), hashUnit(i, 43 + k.ki) * 6.283 + this.clock * spin);
+      const cx = k.pos[i * 3]; const cy = k.pos[i * 3 + 1]; const cz = k.pos[i * 3 + 2];
+      mol.atoms.forEach((at, j) => {
+        world[j].set(at.x * u, at.y * u, at.z * u).applyQuaternion(q).add(p.set(cx, cy, cz));
+        s.setScalar(at.r * u * (mol.single ? 1 : 0.92));
+        m.compose(world[j], qs.identity(), s);
+        k.balls.setMatrixAt(bi++, m);
+      });
+      ref.set(0, 0, 1).applyQuaternion(q);
+      for (const [x, y, order] of mol.bonds) {
+        a.copy(world[x]); b.copy(world[y]); d.subVectors(b, a);
+        const L = d.length(); if (L < 1e-9) continue; d.divideScalar(L);
+        const rr = 0.11 * u * (order > 1 ? 0.72 : 1);
+        off.crossVectors(d, ref); if (off.lengthSq() < 1e-9) off.crossVectors(d, up); off.normalize().multiplyScalar(rr * 2.1);
+        qs.setFromUnitVectors(up, d);
+        for (let n = 0; n < order; n++) {
+          const sh = order === 1 ? 0 : n - (order - 1) / 2;
+          p.addVectors(a, b).multiplyScalar(0.5).addScaledVector(off, sh);
+          s.set(rr, L, rr); m.compose(p, qs, s);
+          k.sticks.setMatrixAt(si++, m);
+        }
+      }
+    }
+    k.balls.count = bi; k.sticks.count = si;
+    k.balls.instanceMatrix.needsUpdate = true; k.sticks.instanceMatrix.needsUpdate = true;
+    if (k.balls.instanceColor) k.balls.instanceColor.needsUpdate = true;
+    k.mesh.count = k.count;
   }
 
   /** A reading for tests: the number of particles standing, per kind. */

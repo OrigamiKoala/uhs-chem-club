@@ -31,6 +31,8 @@ import './matter-flask.js';
 import './matter-strip.js';
 import './matter-lead.js';
 import './matter-tour-min.js';
+// Glassware at 3D On for the instruments above: imported after them, since it dresses what they register.
+import './matter-vessels.js';
 
 export const MATTER_KIT_ID = 'matter';
 export const MATTER_BOUNDS = HEAT_BOUNDS;

@@ -32,6 +32,8 @@ import { replayPans } from './pans-pan.js';
 import { replayGlide } from './pans-ratio.js';
 import { replaySettle } from './pans-ice.js';
 import { replayVessels } from './pans-stress.js';
+// Glass for the windows whose particles are real molecules or a dish (the 3D reaction kit); must come before `installDresses`.
+import './pans-vessels.js';
 import { installDresses } from './pans-3d.js';
 import { revealTable, gateRun } from './commit-gate.js';
 installDresses();

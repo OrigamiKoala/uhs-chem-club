@@ -8,6 +8,9 @@
  * crowd, a hole lets some out, two kinds of particle share a tank. Nothing is graded from the 3D: the fields are told what the
  * planners read (`rigRead`, `boxRead`, `pinholeRead`, `commonRead`), and the flat picture beneath says the same in numbers.
  *
+ * Each particle is the gas's own molecule (helium a lone atom, nitrogen two balls on a triple bond, carbon dioxide a straight O=C=O), from
+ * the 3D reaction kit's shapes (`ParticleField` `species`).
+ *
  * `dress3d(f, state, c)` returns a Group whose `userData.sync(f, state)` re-sets the crowd whenever the table changes (a dial, a
  * piece moved into a place) and whose `userData.tick(dt, still)` moves it each frame (`still` holds it for reduced motion).
  */
@@ -96,7 +99,7 @@ function dressRig(f, state, c) {
       const vol = (box3.x1 - box3.x0) * (box3.y1 - box3.y0) * (box3.z1 - box3.z0);
       const base = it.dia * 0.045;
       const radius = live.props.trueSize ? trueRadius(q.crowd, q.dots, vol, base * 0.8) : base;
-      it.field.set({ box: box3, radius, groups: [{ count: q.dots, speeds: speedQuantiles(q.gasKey, q.T, q.dots) }] });
+      it.field.set({ box: box3, radius, groups: [{ count: q.dots, speeds: speedQuantiles(q.gasKey, q.T, q.dots), species: q.gasKey }] });
       it.plate.position.x = px;
       const rodLen = Math.max(0.01, it.len / 2 + 0.03 - px);
       it.rod.scale.set(1, rodLen, 1);
@@ -193,7 +196,7 @@ function dressBox(f, state, c) {
   group.userData.sync = (live, st) => {
     const q = boxRead(st, live.id);
     const box3 = { x0: -w / 2 + 0.012, x1: w / 2 - 0.012, y0: 0.014 + 0.012, y1: 0.014 + h - 0.012, z0: -d / 2 + 0.012, z1: d / 2 - 0.012 };
-    field.set({ box: box3, radius: Math.min(w, d) * 0.04, groups: [{ count: q.dots, speeds: speedQuantiles(q.gasKey, q.T, q.dots) }] });
+    field.set({ box: box3, radius: Math.min(w, d) * 0.04, groups: [{ count: q.dots, speeds: speedQuantiles(q.gasKey, q.T, q.dots), species: q.gasKey }] });
     const a = needleAngle(q.P, live.props.gaugeMax || 600);
     roof.userData.needle.rotation.y = a;
     sideHead.userData.needle.rotation.y = a;
@@ -238,7 +241,7 @@ function dressPinhole(f, state, c) {
       if (!ch) return;
       const count = Math.round(24 * ch.left);
       const box3 = { x0: -it.w / 2 + 0.014, x1: it.w / 2 - 0.014, y0: 0.006, y1: lidH - 0.006, z0: -it.d / 2 + 0.014, z1: it.d / 2 - 0.014 };
-      it.field.set({ box: box3, radius: 0.0045, groups: [{ count, speeds: speedQuantiles(ch.gas, live.props.T ?? 300, Math.max(count, 1)) }] });
+      it.field.set({ box: box3, radius: 0.0045, groups: [{ count, speeds: speedQuantiles(ch.gas, live.props.T ?? 300, Math.max(count, 1)), species: ch.gas }] });
     });
   };
   group.userData.tick = (dt, still) => items.forEach(it => it.field.tick(dt, still));
@@ -274,7 +277,7 @@ function dressCommon(f, state, c) {
       box: box3, radius: 0.0042,
       groups: rd.parts.slice(0, SHAPES.length).map(part => {
         const count = Math.max(1, Math.round(part.n * 12));
-        return { count, speeds: speedQuantiles(part.gas, rd.T, count) };
+        return { count, speeds: speedQuantiles(part.gas, rd.T, count), species: part.gas };
       })
     });
   };

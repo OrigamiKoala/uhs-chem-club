@@ -1,0 +1,848 @@
+/**
+ * engine/vessel3d.js — The 3D reaction kit: a piece of glassware on the bench with ball-and-stick molecules inside it, at `3D On`.
+ *
+ * WHAT IT SHOWS. Each species a bench puts in the glass is drawn as its real molecule (`molecules3d.js`), and moves the way its phase
+ * moves:
+ *   s   packed tight in a crystal block on the floor of the glass, each particle shaking about its place;
+ *       an ionic solid is a lattice of its ions, a metal a lattice of its atoms;
+ *   l   inside a body of liquid that fills the glass to a level, molecules close together that drift and turn slowly;
+ *   aq  dissolved: the solute spread through the water (an ionic solute as its separate ions), with water molecules among it;
+ *   g   far apart, flying in straight lines and bouncing off the glass; in an open glass a gas marked `escape` rises out and is gone.
+ * A REACTION is played, not cut to: given what the glass held before and what it holds after, particles that are in both stay (a
+ * spectator ion stays where it was; a dissolved ion that ends up in a solid travels to its place in the lattice); particles that are used
+ * up gather in small groups and meet; the products appear where they met and then take their own phase's motion.
+ *
+ * WHAT IT DOES NOT DO. Nothing here decides a figure. What is in the glass, in what phase and how many, is the bench's planner's answer,
+ * passed in by the kit (`table/kits/vessel-dress.js`). Nothing is graded from it, and `3D Off` keeps the flat picture.
+ *
+ * Usage: `const v = createVessel(THREE, { own, shape, w, d, h, unit })`; `v.set(spec)` whenever the table changes; `v.tick(dt, still)` each
+ * frame (`still` for reduced motion: the glass shows the end state, nothing moves). Sizes are metres; `unit` is metres per ångström.
+ */
+
+import { molecule, ionsOf, isMetal, speciesKey, splitCharge } from './molecules3d.js';
+
+const TAU = Math.PI * 2;
+const MEET = 0.9;        // seconds reactants take to meet
+const GROW = 0.35;       // seconds a product takes to appear
+const SETTLE = 1.4;      // seconds a particle takes to reach its place in a solid
+const WATER_TINT = '#6f8fb0';
+const GLASS = 0xd6dcdf;
+
+/* ------------------------------------------------------------------ small helpers */
+
+function rng(seed) {
+  let a = seed >>> 0;
+  return () => { a = (a + 0x6d2b79f5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+}
+const hashText = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
+const ease = k => { const c = Math.max(0, Math.min(1, k)); return c * c * (3 - 2 * c); };
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+
+/** The particles a content entry stands for: an ionic formula in any phase but gas is its ions; otherwise its molecules. */
+export function particlesOf(entry) {
+  const n = Math.max(0, Math.round(entry.n ?? 1));
+  const phase = entry.phase || 's';
+  const ions = phase === 'g' ? null : ionsOf(entry.f);
+  if (ions) {
+    const out = [];
+    for (let k = 0; k < n; k++) for (const ion of ions) for (let j = 0; j < ion.n; j++) out.push({ key: ion.f, phase, entry, unitIndex: k });
+    return out;
+  }
+  return Array.from({ length: n }, (_, k) => ({ key: speciesKey(entry.f), phase, entry, unitIndex: k }));
+}
+
+/* ------------------------------------------------------------------ shapes of glass */
+
+/**
+ * A glass shape's outer profile `[r, y]` from the bottom centre up (metres), its neck radius and the height of its mouth.
+ * `tank` is a box and has no profile.
+ */
+function profileOf(shape, w, d, h) {
+  const R = Math.min(w, d) / 2;
+  const pts = [];
+  if (shape === 'flask') {
+    const neck = R * 0.3; const top = h; const shoulder = h * 0.64;
+    pts.push([0, 0], [R * 0.93, 0], [R, h * 0.05], [neck * 1.05, shoulder], [neck, shoulder + h * 0.05], [neck, top]);
+    return { pts, R, neck, top };
+  }
+  if (shape === 'round') {
+    const Rb = Math.min(R, h * 0.36); const neck = Rb * 0.34;
+    for (let k = 0; k <= 14; k++) {
+      const a = -Math.PI / 2 + (k / 14) * (Math.PI / 2 + Math.asin(Math.min(0.98, Math.sqrt(1 - (neck / Rb) ** 2))));
+      const x = Rb * Math.cos(a); const y = Rb + Rb * Math.sin(a);
+      pts.push([Math.max(neck, x) * (k === 0 ? 0 : 1), y]);
+      if (x <= neck) break;
+    }
+    pts.push([neck, h]);
+    return { pts, R: Rb, neck, top: h };
+  }
+  if (shape === 'tube') {
+    for (let k = 0; k <= 6; k++) { const a = -Math.PI / 2 + (k / 6) * (Math.PI / 2); pts.push([R * Math.cos(a), R + R * Math.sin(a)]); }
+    pts.push([R, h]);
+    return { pts, R, neck: R, top: h };
+  }
+  // beaker and jar: straight walls
+  pts.push([0, 0], [R * 0.95, 0], [R, h * 0.03], [R, h]);
+  return { pts, R, neck: R, top: h };
+}
+
+/** The outer radius of a profile at height y. */
+function radiusAt(pts, y) {
+  if (y <= pts[0][1]) return pts[0][0];
+  for (let k = 1; k < pts.length; k++) {
+    const [r0, y0] = pts[k - 1]; const [r1, y1] = pts[k];
+    if (y <= y1) return y1 === y0 ? Math.max(r0, r1) : r0 + ((y - y0) / (y1 - y0)) * (r1 - r0);
+  }
+  return pts[pts.length - 1][0];
+}
+
+/* ------------------------------------------------------------------ the vessel */
+
+export function createVessel(THREE, { own = m => m, mats = {}, shape = 'beaker', w, d, h, unit = null, wall = 0.0025, glass: showGlass = true } = {}) {
+  const group = new THREE.Group();
+  group.name = `vessel-${shape}`;
+  const box = shape === 'tank';
+  const prof = box ? null : profileOf(shape, w, d, h);
+  const hw = w / 2 - wall; const hd = d / 2 - wall;
+  const floor = wall * 1.2;
+  const top = h;
+  /** The room inside at height y: radius (round glass) or half extents (a tank). */
+  const inner = y => (box ? null : Math.max(0, radiusAt(prof.pts, y) - wall));
+  const innerMin = box ? Math.min(2 * hw, 2 * hd, h) : Math.min(2 * prof.R, h);
+  // Where a solid block starts: the lowest height with room for most of the floor.
+  let solidFloor = floor;
+  if (!box) {
+    const want = prof.R * 0.62;
+    for (let y = floor; y < h * 0.5; y += h / 200) { if (inner(y) >= want) { solidFloor = y; break; } }
+  }
+
+  /* --- glass --- */
+  const glassMat = own(new THREE.MeshStandardMaterial({ color: GLASS, roughness: 0.06, metalness: 0, transparent: true, opacity: 0.16, depthWrite: false, side: THREE.DoubleSide }));
+  const rimMat = own(new THREE.MeshStandardMaterial({ color: 0xe4e8ea, roughness: 0.2, metalness: 0, transparent: true, opacity: 0.42, depthWrite: false }));
+  // `glass: false`: the bench already stands its own container here (Ember Reach's lagged cup); only the particles are this vessel's.
+  if (!showGlass) { /* no glass */ } else if (box) {
+    const glass = new THREE.Mesh(own(new THREE.BoxGeometry(w, h, d)), glassMat);
+    glass.position.y = h / 2; glass.renderOrder = 3;
+    const edges = new THREE.LineSegments(own(new THREE.EdgesGeometry(new THREE.BoxGeometry(w, h, d))), own(new THREE.LineBasicMaterial({ color: 0xb8c0c4, transparent: true, opacity: 0.55 })));
+    edges.position.y = h / 2;
+    group.add(glass, edges);
+  } else {
+    const pts = prof.pts.map(([r, y]) => new THREE.Vector2(Math.max(0.0001, r), y));
+    const glass = new THREE.Mesh(own(new THREE.LatheGeometry(pts, 40)), glassMat);
+    glass.renderOrder = 3;
+    const lip = new THREE.Mesh(own(new THREE.TorusGeometry(prof.neck, Math.max(0.0012, wall * 0.7), 6, 40)), rimMat);
+    lip.rotation.x = Math.PI / 2; lip.position.y = prof.top; lip.renderOrder = 3;
+    const base = new THREE.Mesh(own(new THREE.TorusGeometry(Math.max(0.002, radiusAt(prof.pts, h * 0.03) * 0.96), Math.max(0.001, wall * 0.6), 6, 40)), rimMat);
+    base.rotation.x = Math.PI / 2; base.position.y = Math.min(h * 0.03, 0.003); base.renderOrder = 3;
+    group.add(glass, lip);
+    if (shape === 'beaker' || shape === 'jar') group.add(base);
+  }
+
+  /* --- lid or stopper --- */
+  const lidMat = mats.labSteel || own(new THREE.MeshStandardMaterial({ color: 0x5a5d60, roughness: 0.45, metalness: 0.6 }));
+  const stopMat = mats.rubber || own(new THREE.MeshStandardMaterial({ color: 0x3a302a, roughness: 0.85, metalness: 0 }));
+  let lid;
+  if (box) {
+    lid = new THREE.Mesh(own(new THREE.BoxGeometry(w * 1.02, Math.max(0.003, h * 0.03), d * 1.02)), glassMat);
+    lid.position.y = h + Math.max(0.003, h * 0.03) / 2;
+  } else if (shape === 'beaker' || shape === 'jar') {
+    const th = Math.max(0.004, h * 0.05);
+    lid = new THREE.Mesh(own(new THREE.CylinderGeometry(prof.neck * 1.06, prof.neck * 1.06, th, 32)), lidMat);
+    lid.position.y = h + th / 2;
+  } else {
+    const th = Math.max(0.008, h * 0.1);
+    lid = new THREE.Mesh(own(new THREE.CylinderGeometry(prof.neck * 1.12, prof.neck * 0.88, th, 20)), stopMat);
+    lid.position.y = h + th * 0.25;
+  }
+  lid.visible = false;
+  group.add(lid);
+  // A piston: a steel plate across the inside that a gas is held under (a share of the inside height).
+  const piston = new THREE.Mesh(own(box ? new THREE.BoxGeometry(2 * hw * 0.99, Math.max(0.003, h * 0.025), 2 * hd * 0.99) : new THREE.CylinderGeometry(prof.neck * 0.97, prof.neck * 0.97, Math.max(0.003, h * 0.025), 28)), lidMat);
+  const rod = new THREE.Mesh(own(new THREE.CylinderGeometry(Math.max(0.002, innerMin * 0.03), Math.max(0.002, innerMin * 0.03), 1, 10)), lidMat);
+  piston.visible = false; rod.visible = false;
+  group.add(piston, rod);
+  const setPiston = k => {
+    const on = k != null && k < 0.999;
+    piston.visible = on; rod.visible = on;
+    if (!on) return;
+    const y = floor + clamp(k, 0.05, 1) * (top - floor);
+    piston.position.y = y;
+    const len = Math.max(0.002, top + h * 0.15 - y);
+    rod.scale.set(1, len, 1); rod.position.y = y + len / 2;
+  };
+
+  /* --- liquid --- */
+  const liquidMat = own(new THREE.MeshStandardMaterial({ color: WATER_TINT, roughness: 0.15, metalness: 0, transparent: true, opacity: 0.26, depthWrite: false, side: THREE.DoubleSide }));
+  const liquid = new THREE.Mesh(new THREE.BufferGeometry(), liquidMat);
+  liquid.renderOrder = 2; liquid.visible = false;
+  const surfaceMat = own(new THREE.MeshStandardMaterial({ color: WATER_TINT, roughness: 0.1, metalness: 0, transparent: true, opacity: 0.34, depthWrite: false, side: THREE.DoubleSide }));
+  const surface = new THREE.Mesh(new THREE.BufferGeometry(), surfaceMat);
+  surface.renderOrder = 2; surface.visible = false;
+  group.add(liquid, surface);
+  let liquidSig = '';
+  const setLiquid = (levelY, tint, cloudy) => {
+    const sig = `${levelY.toFixed(4)}|${tint}|${cloudy}`;
+    if (sig === liquidSig) return;
+    liquidSig = sig;
+    const on = levelY > floor + 0.001;
+    liquid.visible = on; surface.visible = on;
+    if (!on) return;
+    liquidMat.color.set(tint); surfaceMat.color.set(tint);
+    liquidMat.opacity = cloudy ? 0.55 : 0.26; surfaceMat.opacity = cloudy ? 0.62 : 0.34;
+    liquid.geometry.dispose(); surface.geometry.dispose();
+    if (box) {
+      liquid.geometry = new THREE.BoxGeometry(2 * hw * 0.995, levelY - floor, 2 * hd * 0.995);
+      liquid.geometry.translate(0, floor + (levelY - floor) / 2, 0);
+      surface.geometry = new THREE.PlaneGeometry(2 * hw * 0.995, 2 * hd * 0.995);
+      surface.geometry.rotateX(-Math.PI / 2); surface.geometry.translate(0, levelY, 0);
+    } else {
+      const lp = [];
+      for (const [r, y] of prof.pts) { if (y >= levelY) break; lp.push(new THREE.Vector2(Math.max(0.0001, r - wall), Math.max(floor, y))); }
+      lp.push(new THREE.Vector2(Math.max(0.0001, inner(levelY)), levelY));
+      liquid.geometry = new THREE.LatheGeometry(lp, 40);
+      surface.geometry = new THREE.CircleGeometry(Math.max(0.0001, inner(levelY)), 40);
+      surface.geometry.rotateX(-Math.PI / 2); surface.geometry.translate(0, levelY, 0);
+    }
+  };
+
+  /* --- balls and sticks --- */
+  const ballGeo = own(new THREE.SphereGeometry(1, 16, 12));
+  const stickGeo = own(new THREE.CylinderGeometry(1, 1, 1, 8, 1, true));
+  const ballMat = own(new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.4, metalness: 0.08 }));
+  const stickMat = own(new THREE.MeshStandardMaterial({ color: 0xa49c8c, roughness: 0.5, metalness: 0.15 }));
+  let balls = null; let sticks = null;
+  // Rings round marked particles (a tracer): amber, lying level round the particle.
+  const ringMat = own(new THREE.MeshStandardMaterial({ color: 0xe59b24, roughness: 0.4, metalness: 0.2, emissive: 0x3a2206, emissiveIntensity: 0.6 }));
+  const rings = new THREE.InstancedMesh(own(new THREE.TorusGeometry(1, 0.09, 6, 24)), ringMat, 32);
+  rings.frustumCulled = false; rings.count = 0;
+  group.add(rings);
+  const flatQ = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), Math.PI / 2);
+  const ensure = (nb, ns) => {
+    if (!balls || balls.instanceMatrix.count < nb) {
+      if (balls) group.remove(balls);
+      balls = new THREE.InstancedMesh(ballGeo, ballMat, Math.max(64, Math.ceil(nb * 1.3)));
+      balls.frustumCulled = false; balls.castShadow = false; balls.count = 0;
+      balls.setColorAt(0, new THREE.Color(0xffffff));
+      group.add(balls);
+    }
+    if (!sticks || sticks.instanceMatrix.count < ns) {
+      if (sticks) group.remove(sticks);
+      sticks = new THREE.InstancedMesh(stickGeo, stickMat, Math.max(64, Math.ceil(ns * 1.3)));
+      sticks.frustumCulled = false; sticks.castShadow = false; sticks.count = 0;
+      group.add(sticks);
+    }
+  };
+
+  /* --- state --- */
+  const st = {
+    parts: [], level: floor, sealed: false, sig: '', clock: 0, playing: 0, u: unit || innerMin * 0.05, rand: rng(1),
+    gasFloor: floor, liquidTint: WATER_TINT, warm: 1
+  };
+
+  const unitFor = contents => {
+    if (unit) return unit;
+    let maxR = 1;
+    for (const p of contents) maxR = Math.max(maxR, molecule(p.key).radius);
+    return Math.min(innerMin * 0.05, (0.3 * innerMin) / (2 * maxR));
+  };
+
+  /* --- where particles stand --- */
+
+  /** Lattice places for the solid particles, block by block, on the floor. */
+  function layLattices(parts, u) {
+    const solids = parts.filter(p => p.phase === 's');
+    if (!solids.length) return floor;
+    // One block per content entry, side by side along x.
+    const blocks = [];
+    for (const p of solids) { let b = blocks.find(k => k.entry === p.entry); if (!b) { b = { entry: p.entry, list: [] }; blocks.push(b); } b.list.push(p); }
+    const span = box ? 2 * hw : 2 * inner(solidFloor) * 0.72;
+    const depth = box ? 2 * hd : span;
+    let x0 = -span / 2; let topY = floor;
+    const share = span / blocks.length;
+    for (const b of blocks) {
+      const rMax = b.list.reduce((a, p) => Math.max(a, p.mol.radius), 0.3);
+      const metal = b.list.every(p => p.mol.single);
+      const sp = rMax * 2 * u * (metal ? 0.96 : 0.92);
+      const maxNx = Math.max(1, Math.floor(share / sp)); const maxNz = Math.max(1, Math.floor(depth / sp));
+      const n = b.list.length;
+      const layers = Math.max(1, Math.round(Math.cbrt(n) * 0.75));
+      const per = Math.ceil(n / layers);
+      const nx = clamp(Math.ceil(Math.sqrt(per * 1.3)), 1, maxNx);
+      const nz = clamp(Math.ceil(per / nx), 1, maxNz);
+      const cx = x0 + share / 2;
+      // A 1:1 ionic solid alternates its ions (rock salt); any other solid fills its places in order.
+      const ions = b.list.filter(p => p.mol.charge);
+      const pos = ions.filter(p => p.mol.charge > 0); const neg = ions.filter(p => p.mol.charge < 0);
+      const checker = ions.length === n && pos.length === neg.length;
+      const slots = [];
+      for (let k = 0; slots.length < n; k++) {
+        const iy = Math.floor(k / (nx * nz)); const r = k % (nx * nz); const ix = r % nx; const iz = Math.floor(r / nx);
+        const off = metal && iy % 2 ? sp / 2 : 0;
+        const pt = [cx + (ix - (nx - 1) / 2) * sp + off * 0.5, solidFloor + rMax * u + iy * sp * (metal ? 0.86 : 1), (iz - (nz - 1) / 2) * sp + off * 0.5];
+        if (!box) {
+          // A place the curve of the glass cuts off is pulled in to the wall.
+          const R = Math.max(0, inner(pt[1]) - rMax * u); const r = Math.hypot(pt[0], pt[2]);
+          if (r > R) { pt[0] *= R / r; pt[2] *= R / r; }
+        }
+        slots.push({ ix, iy, iz, p: pt });
+      }
+      if (checker) {
+        const even = slots.filter(s => (s.ix + s.iy + s.iz) % 2 === 0); const odd = slots.filter(s => (s.ix + s.iy + s.iz) % 2 === 1);
+        const evenFirst = [...even, ...odd]; const oddFirst = [...odd, ...even];
+        const used = new Set();
+        const take = order => order.find(s => !used.has(s));
+        pos.forEach(p => { const s = take(evenFirst); used.add(s); p.home = s.p; });
+        neg.forEach(p => { const s = take(oddFirst); used.add(s); p.home = s.p; });
+      } else {
+        // Interleave kinds so a 2:3 solid mixes its ions through the block.
+        const order = interleave(b.list);
+        order.forEach((p, k) => { p.home = slots[k].p; });
+      }
+      for (const p of b.list) topY = Math.max(topY, p.home[1] + p.mol.radius * u);
+      x0 += share;
+    }
+    return topY;
+  }
+
+  function interleave(list) {
+    const kinds = new Map();
+    for (const p of list) { if (!kinds.has(p.key)) kinds.set(p.key, []); kinds.get(p.key).push(p); }
+    const queues = [...kinds.values()];
+    const out = []; const total = list.length; const taken = queues.map(() => 0);
+    for (let k = 0; k < total; k++) {
+      let best = 0; let bestNeed = -Infinity;
+      queues.forEach((q, i) => { const need = (q.length * (k + 1)) / total - taken[i]; if (taken[i] < q.length && need > bestNeed) { bestNeed = need; best = i; } });
+      out.push(queues[best][taken[best]++]);
+    }
+    return out;
+  }
+
+  /** A random point inside the room between heights y0 and y1, kept `m` from the glass. */
+  function pointIn(y0, y1, m, rand) {
+    const y = y0 + rand() * Math.max(0, y1 - y0);
+    if (box) return [(rand() * 2 - 1) * Math.max(0, hw - m), y, (rand() * 2 - 1) * Math.max(0, hd - m)];
+    const R = Math.max(0, inner(y) - m); const a = rand() * TAU; const r = R * Math.sqrt(rand());
+    return [r * Math.cos(a), y, r * Math.sin(a)];
+  }
+
+  const randQuat = rand => {
+    const u1 = rand(); const u2 = rand(); const u3 = rand();
+    return new THREE.Quaternion(Math.sqrt(1 - u1) * Math.sin(TAU * u2), Math.sqrt(1 - u1) * Math.cos(TAU * u2), Math.sqrt(u1) * Math.sin(TAU * u3), Math.sqrt(u1) * Math.cos(TAU * u3));
+  };
+
+  /* --- motion --- */
+
+  const speedOf = phase => st.warm * (phase === 'g' ? innerMin * 1.1 : phase === 'aq' ? innerMin * 0.07 : innerMin * 0.045);
+  const spinOf = phase => (phase === 'g' ? 2.6 : phase === 's' ? 0 : 0.45);
+
+  function randomVel(phase, rand) {
+    const s = speedOf(phase) * (0.6 + 0.8 * rand());
+    const a = rand() * TAU; const z = rand() * 2 - 1; const r = Math.sqrt(1 - z * z);
+    return [s * r * Math.cos(a), s * z, s * r * Math.sin(a)];
+  }
+
+  /** Keep a particle inside its room; bounce (gas) or slide (liquid) off the glass. */
+  function confine(p, y0, y1, bounce) {
+    const m = p.mol.radius * st.u * 0.8;
+    const lo = y0 + m; const hi = Math.max(lo, y1 - m * (p.phase === 'g' ? 1 : 0.5));
+    if (p.pos[1] < lo) { p.pos[1] = lo; if (p.vel[1] < 0) p.vel[1] = bounce ? -p.vel[1] : 0; }
+    if (p.pos[1] > hi && !p.leaving) { p.pos[1] = hi; if (p.vel[1] > 0) p.vel[1] = bounce ? -p.vel[1] : 0; }
+    if (box) {
+      for (const [i, half] of [[0, hw], [2, hd]]) {
+        const lim = Math.max(0, half - m);
+        if (p.pos[i] > lim) { p.pos[i] = lim; if (p.vel[i] > 0) p.vel[i] = bounce ? -p.vel[i] : 0; }
+        if (p.pos[i] < -lim) { p.pos[i] = -lim; if (p.vel[i] < 0) p.vel[i] = bounce ? -p.vel[i] : 0; }
+      }
+    } else {
+      const R = Math.max(0, inner(clamp(p.pos[1], 0, h)) - m);
+      const r = Math.hypot(p.pos[0], p.pos[2]);
+      if (r > R) {
+        const nx = p.pos[0] / (r || 1); const nz = p.pos[2] / (r || 1);
+        p.pos[0] = nx * R; p.pos[2] = nz * R;
+        const vn = p.vel[0] * nx + p.vel[2] * nz;
+        if (vn > 0) { const k = bounce ? 2 : 1; p.vel[0] -= k * vn * nx; p.vel[2] -= k * vn * nz; }
+      }
+    }
+  }
+
+  /** The room each phase has: [bottom, top]. */
+  const roomOf = p => {
+    if (p.phase === 'l' || p.phase === 'aq') return [floor, st.level];
+    if (p.phase === 'g') return [Math.max(floor, st.gasFloor), top];
+    return [floor, top];
+  };
+
+  function step(dt) {
+    const rand = st.rand;
+    const parts = st.parts;
+    for (const p of parts) {
+      p.age += dt;
+      if (p.dying) continue;
+      // Reactants on their way to meet.
+      if (p.meet) {
+        const k = ease(Math.min(1, st.playing / MEET));
+        for (let i = 0; i < 3; i++) p.pos[i] = p.from[i] + (p.meet[i] - p.from[i]) * k;
+        spin(p, dt, 3);
+        continue;
+      }
+      if (p.phase === 's') {
+        if (!p.home) continue; // waiting for its place in a solid that is still forming
+        if (p.settle < 1) {
+          p.settle = Math.min(1, p.settle + dt / SETTLE);
+          const k = ease(p.settle);
+          for (let i = 0; i < 3; i++) p.pos[i] = p.from[i] + (p.home[i] - p.from[i]) * k;
+          slerpTo(p, p.homeQ, k);
+        } else {
+          // Shake about the lattice place.
+          const a = st.u * 0.09 * st.warm;
+          const t = st.clock * 14;
+          p.pos[0] = p.home[0] + a * Math.sin(t + p.seed * 7.1);
+          p.pos[1] = p.home[1] + a * Math.sin(t * 1.13 + p.seed * 3.7);
+          p.pos[2] = p.home[2] + a * Math.sin(t * 0.91 + p.seed * 5.3);
+          p.quat.copy(p.homeQ);
+        }
+        continue;
+      }
+      const [y0, y1] = roomOf(p);
+      if (p.phase === 'g') {
+        if (p.escape && !st.sealed) {
+          // A gas leaving an open glass: rises through any liquid as a bubble, then flies out of the mouth.
+          if (p.pos[1] < st.level) { p.vel[0] *= 0.9; p.vel[2] *= 0.9; p.vel[1] = speedOf('aq') * 4; }
+          else if (p.vel[1] < speedOf('g') * 0.3) p.vel[1] += speedOf('g') * dt * 2;
+          for (let i = 0; i < 3; i++) p.pos[i] += p.vel[i] * dt;
+          p.leaving = true;
+          confine(p, floor, top, true);
+          if (p.pos[1] > top + h * 0.35) {
+            const src = st.level > floor + 0.002 ? st.level * (0.2 + 0.6 * rand()) : floor + 0.004;
+            const q = pointIn(src, src, p.mol.radius * st.u, rand);
+            p.pos = q; p.vel = randomVel('g', rand); p.vel[1] = Math.abs(p.vel[1]);
+          }
+        } else {
+          p.leaving = false;
+          for (let i = 0; i < 3; i++) p.pos[i] += p.vel[i] * dt;
+          confine(p, y0, y1, true);
+        }
+        spin(p, dt, 1);
+        continue;
+      }
+      // Liquid and dissolved: a slow wander, nudged at random, kept below the surface.
+      const s = speedOf(p.phase);
+      for (let i = 0; i < 3; i++) p.vel[i] += (rand() * 2 - 1) * s * dt * 6;
+      const vm = Math.hypot(p.vel[0], p.vel[1], p.vel[2]);
+      if (vm > s * 1.6) for (let i = 0; i < 3; i++) p.vel[i] *= (s * 1.6) / vm;
+      for (let i = 0; i < 3; i++) p.pos[i] += p.vel[i] * dt;
+      confine(p, y0, y1, false);
+      spin(p, dt, 1);
+    }
+    // Neighbours in a liquid push apart instead of passing through each other.
+    const soft = parts.filter(p => (p.phase === 'l' || p.phase === 'aq') && !p.meet && !p.dying);
+    for (let a = 0; a < soft.length; a++) {
+      for (let b = a + 1; b < soft.length; b++) {
+        const A = soft[a]; const B = soft[b];
+        const dx = B.pos[0] - A.pos[0]; const dy = B.pos[1] - A.pos[1]; const dz = B.pos[2] - A.pos[2];
+        const dist = Math.hypot(dx, dy, dz) || 1e-6;
+        const want = (A.mol.radius + B.mol.radius) * st.u * 0.85;
+        if (dist < want) {
+          const push = (want - dist) * 0.5;
+          const nx = dx / dist; const ny = dy / dist; const nz = dz / dist;
+          A.pos[0] -= nx * push; A.pos[1] -= ny * push; A.pos[2] -= nz * push;
+          B.pos[0] += nx * push; B.pos[1] += ny * push; B.pos[2] += nz * push;
+        }
+      }
+    }
+    // Products grow in where their reactants met.
+    for (const p of parts) if (p.grow < 1) p.grow = Math.min(1, p.grow + dt / GROW);
+  }
+
+  const tmpQ = new THREE.Quaternion(); const axis = new THREE.Vector3();
+  function spin(p, dt, k) {
+    const w = spinOf(p.phase) * k;
+    if (!w) return;
+    axis.set(p.spinAxis[0], p.spinAxis[1], p.spinAxis[2]);
+    tmpQ.setFromAxisAngle(axis, w * dt);
+    p.quat.premultiply(tmpQ);
+  }
+  function slerpTo(p, q, k) { p.quat.copy(p.fromQ).slerp(q, k); }
+
+  /* --- drawing --- */
+
+  const m4 = new THREE.Matrix4(); const v = new THREE.Vector3(); const sc = new THREE.Vector3(); const q0 = new THREE.Quaternion();
+  const a3 = new THREE.Vector3(); const b3 = new THREE.Vector3(); const dir = new THREE.Vector3(); const off = new THREE.Vector3(); const up = new THREE.Vector3(0, 1, 0);
+  const ref = new THREE.Vector3(); const col = new THREE.Color(); const dark = new THREE.Color(0x14161a);
+  const colours = new Map();
+  const colourOfHex = hex => { let c = colours.get(hex); if (!c) { c = new THREE.Color(hex); colours.set(hex, c); } return c; };
+  const world = [];
+  const pool3 = [];
+
+  function draw() {
+    const u = st.u;
+    let nb = 0; let ns = 0;
+    for (const p of st.parts) { nb += p.mol.atoms.length; ns += p.mol.bonds.reduce((a, b) => a + b[2], 0); }
+    ensure(nb, ns);
+    let bi = 0; let si = 0;
+    for (const p of st.parts) {
+      let g = p.grow < 1 ? 0.25 + 0.75 * ease(p.grow) : 1;
+      if (p.dying) g *= Math.max(0, 1 - p.dying);
+      if (p.leaving && p.pos[1] > top) g *= clamp(1 - (p.pos[1] - top) / (h * 0.35), 0, 1);
+      if (g <= 0.01) continue;
+      const k = u * g * (p.solvent ? 0.9 : 1);
+      world.length = 0;
+      for (const [ai, at] of p.mol.atoms.entries()) {
+        v.set(at.x * k, at.y * k, at.z * k).applyQuaternion(p.quat);
+        v.x += p.pos[0]; v.y += p.pos[1]; v.z += p.pos[2];
+        if (!pool3[ai]) pool3[ai] = new THREE.Vector3();
+        world.push(pool3[ai].copy(v));
+        const r = at.r * k * (p.mol.single ? 1 : 0.92);
+        sc.set(r, r, r); m4.compose(v, q0, sc);
+        balls.setMatrixAt(bi, m4);
+        col.copy(colourOfHex(at.colour));
+        if (p.tint) col.lerp(colourOfHex(p.tint), 0.55);
+        if (p.solvent) col.lerp(dark, 0.35);
+        balls.setColorAt(bi, col);
+        bi++;
+      }
+      ref.set(0, 0, 1).applyQuaternion(p.quat);
+      for (const [i, j, order] of p.mol.bonds) {
+        a3.copy(world[i]); b3.copy(world[j]);
+        dir.subVectors(b3, a3);
+        const L = dir.length();
+        if (L < 1e-6) continue;
+        dir.divideScalar(L);
+        const rr = 0.11 * k * (order > 1 ? 0.72 : 1);
+        off.crossVectors(dir, ref);
+        if (off.lengthSq() < 1e-6) off.crossVectors(dir, up);
+        off.normalize().multiplyScalar(rr * 2.1);
+        tmpQ.setFromUnitVectors(up, dir);
+        for (let n = 0; n < order; n++) {
+          const shift = order === 1 ? 0 : n - (order - 1) / 2;
+          v.addVectors(a3, b3).multiplyScalar(0.5).addScaledVector(off, shift);
+          sc.set(rr, L, rr); m4.compose(v, tmpQ, sc);
+          sticks.setMatrixAt(si++, m4);
+        }
+      }
+    }
+    let ri = 0;
+    for (const p of st.parts) {
+      if (!p.mark || ri >= 32) continue;
+      const rr = p.mol.radius * u * 1.5;
+      v.set(p.pos[0], p.pos[1], p.pos[2]); sc.set(rr, rr, rr); m4.compose(v, flatQ, sc);
+      rings.setMatrixAt(ri++, m4);
+    }
+    rings.count = ri; rings.instanceMatrix.needsUpdate = true;
+    balls.count = bi; sticks.count = si;
+    balls.instanceMatrix.needsUpdate = true; sticks.instanceMatrix.needsUpdate = true;
+    if (balls.instanceColor) balls.instanceColor.needsUpdate = true;
+  }
+
+  /* --- contents --- */
+
+  function makeParticle(desc, rand, at = null) {
+    const mol = molecule(desc.key);
+    const p = {
+      key: desc.key, phase: desc.phase, entry: desc.entry, mol, solvent: Boolean(desc.solvent), escape: Boolean(desc.entry?.escape),
+      pos: at ? [...at] : [0, 0, 0], vel: randomVel(desc.phase, rand), quat: randQuat(rand), seed: rand() * 10,
+      spinAxis: (() => { const a = rand() * TAU; const z = rand() * 2 - 1; const r = Math.sqrt(1 - z * z); return [r * Math.cos(a), z, r * Math.sin(a)]; })(),
+      age: 0, grow: 1, settle: 1, home: null, homeQ: null, from: null, fromQ: null, meet: null, dying: 0, leaving: false
+    };
+    return p;
+  }
+
+  /** Expand a list of content entries into particle descriptions. */
+  function describe(contents) {
+    const out = [];
+    for (const e of contents || []) for (const p of particlesOf(e)) out.push(p);
+    return out;
+  }
+
+  /** Liquid level: the bench's, or enough to hold the liquid's own molecules packed loosely. */
+  function levelFor(spec, descs, u) {
+    if (spec.liquid?.level != null) return floor + clamp(spec.liquid.level, 0, 0.95) * (top - floor);
+    const wet = descs.filter(d => d.phase === 'l' || d.phase === 'aq');
+    if (!wet.length) return floor;
+    if (descs.some(d => d.phase === 'aq')) return floor + 0.6 * (top - floor);
+    const vol = wet.reduce((a, d) => a + (4 / 3) * Math.PI * (molecule(d.key).radius * u) ** 3, 0) / 0.42;
+    const area = box ? 4 * hw * hd : Math.PI * prof.R * prof.R;
+    return floor + clamp(vol / area, 0.22 * (top - floor), 0.8 * (top - floor));
+  }
+
+  /** Water molecules among a solution's solute, set by the room: a few, so the solute can still be seen. */
+  function solventFor(spec, descs, u) {
+    if (spec.solvent === false) return [];
+    if (!descs.some(d => d.phase === 'aq')) return [];
+    const n = spec.solvent?.n ?? clamp(Math.round(14 - descs.length * 0.5), 6, 14);
+    return Array.from({ length: n }, () => ({ key: 'H2O', phase: 'l', solvent: true, entry: null }));
+  }
+
+  /** Lay every particle in a fresh place for its phase (no reaction to play). */
+  function scatter(parts) {
+    const rand = st.rand;
+    for (const p of parts) {
+      if (p.phase === 's') { p.pos = [...p.home]; p.settle = 1; continue; }
+      const [y0, y1] = roomOf(p);
+      p.pos = pointIn(y0 + p.mol.radius * st.u, Math.max(y0 + p.mol.radius * st.u, y1 - p.mol.radius * st.u), p.mol.radius * st.u, rand);
+    }
+  }
+
+  function prepareHomes(parts) {
+    const solidTop = layLattices(parts, st.u);
+    for (const p of parts) if (p.phase === 's') {
+      if (!p.homeQ) p.homeQ = p.mol.single ? new THREE.Quaternion() : randQuat(rng(hashText(p.key))).clone();
+    }
+    st.gasFloor = Math.max(st.level, parts.some(p => p.phase === 's') && st.level <= floor + 0.001 ? solidTop : floor);
+  }
+
+  /**
+   * Show what the glass holds. `spec`:
+   *   contents  [{ f, phase: 's'|'l'|'aq'|'g', n, escape? }]   what is in the glass now
+   *   before    the same, for what it held before a reaction; with `play: true` the change from before to contents is played
+   *   sig       a label for this set-up; a new label is a new set-up (scatter afresh), the same label keeps every particle where it is
+   *   liquid    { tint, level (0..1 of the inside height), cloudy }  or null; a pure liquid with no `level` fills to fit its molecules
+   *   sealed    true puts on the lid or stopper
+   *   solvent   false: no water molecules drawn in a solution
+ *   tempC     the contents' temperature: warmer particles move faster (20 °C is the base pace)
+   */
+  function set(spec, still = false) {
+    st.sealed = Boolean(spec.sealed);
+    lid.visible = st.sealed;
+    // Warmer is faster: speed goes as the square root of the kelvin temperature (20 °C is 1), drawn larger than life.
+    const warm = spec.tempC == null ? 1 : clamp(Math.sqrt((spec.tempC + 273.15) / 293.15) ** 2.2, 0.5, 2.2);
+    if (Math.abs(warm - st.warm) > 1e-6) {
+      const k = warm / st.warm;
+      for (const p of st.parts) for (let i = 0; i < 3; i++) p.vel[i] *= k;
+      st.warm = warm;
+    }
+    const sig = String(spec.sig ?? JSON.stringify([spec.contents, spec.before, spec.play]));
+    const fresh = sig !== st.sig;
+    const playing = fresh && spec.play && spec.before && !still;
+    const nowDescs = describe(spec.contents);
+    const allKeys = [...nowDescs, ...(spec.before ? describe(spec.before) : [])].map(d => ({ key: d.key }));
+    st.u = unitFor(allKeys.length ? allKeys : [{ key: 'H2O' }]);
+    if (sig !== st.sig) st.rand = rng(hashText(sig));
+    st.level = levelFor(spec, [...nowDescs, ...(spec.before ? describe(spec.before) : [])], st.u);
+    st.liquidTint = spec.liquid?.tint || WATER_TINT;
+    setLiquid(st.level, st.liquidTint, Boolean(spec.liquid?.cloudy));
+    const contentSig = JSON.stringify([spec.contents, spec.solvent]);
+    if (!fresh) {
+      if (contentSig !== st.contentSig && !st.pending) reconcile(spec, nowDescs, still);
+      st.contentSig = contentSig;
+      draw();
+      return;
+    }
+    st.sig = sig;
+    st.contentSig = contentSig;
+    const rand = st.rand;
+
+    if (!playing) {
+      const descs = [...nowDescs, ...solventFor(spec, nowDescs, st.u)];
+      st.parts = descs.map(d => makeParticle(d, rand));
+      prepareHomes(st.parts);
+      scatter(st.parts);
+      st.playing = 0;
+      draw();
+      return;
+    }
+
+    // A reaction: lay out "before", then match it to "after".
+    const beforeDescs = describe(spec.before);
+    const before = [...beforeDescs, ...solventFor(spec, beforeDescs, st.u)].map(d => makeParticle(d, rand));
+    prepareHomes(before);
+    scatter(before);
+    const afterDescs = [...nowDescs, ...solventFor(spec, nowDescs, st.u)];
+    const pool = new Map();
+    for (const p of before) { const k = p.solvent ? '~water' : p.key; if (!pool.has(k)) pool.set(k, []); pool.get(k).push(p); }
+    const next = []; const made = [];
+    for (const d of afterDescs) {
+      const k = d.solvent ? '~water' : d.key;
+      const q = pool.get(k);
+      if (q?.length) {
+        const p = q.shift();
+        if (p.phase !== d.phase) { p.phase = d.phase; p.entry = d.entry; p.vel = randomVel(d.phase, rand); }
+        else p.entry = d.entry;
+        next.push(p);
+      } else made.push(d);
+    }
+    const used = [...pool.values()].flat();
+    // Products meet where their reactants met: group the used particles, one group per product particle.
+    const groups = made.length ? Array.from({ length: made.length }, () => []) : [];
+    used.sort((a, b) => a.pos[0] - b.pos[0] || a.pos[2] - b.pos[2]);
+    used.forEach((p, i) => { if (groups.length) groups[Math.floor((i * groups.length) / used.length)].push(p); });
+    const meets = groups.map(g => {
+      if (!g.length) return pointIn(floor + 0.004, Math.max(floor + 0.004, (st.level > floor + 0.002 ? st.level : top) * 0.8), innerMin * 0.08, rand);
+      const c = [0, 0, 0]; for (const p of g) for (let i = 0; i < 3; i++) c[i] += p.pos[i] / g.length;
+      return c;
+    });
+    for (const [gi, g] of groups.entries()) for (const p of g) { p.from = [...p.pos]; p.meet = meets[gi]; }
+    for (const p of used) if (!p.meet) { p.from = [...p.pos]; p.meet = [...p.pos]; }
+    st.pending = { made, meets, used };
+    st.parts = [...next, ...used];
+    // Matched particles that change phase head for their new place.
+    for (const p of next) if (p.phase === 's') { p.home = null; p.homeQ = null; }
+    st.next = next;
+    st.playing = 0.0001;
+    draw();
+  }
+
+  /**
+   * The same set-up with different contents (a burette press, a dial turned a step): particles of a kind that is still there stay where
+   * they are; a kind with fewer loses some (they fade), a kind with more gains some (they grow in, in their phase's room).
+   */
+  function reconcile(spec, nowDescs, still) {
+    const rand = st.rand;
+    const want = [...nowDescs, ...solventFor(spec, nowDescs, st.u)];
+    const pool = new Map();
+    for (const p of st.parts) { if (p.dying) continue; const k = `${p.solvent ? '~' : ''}${p.key}|${p.phase}`; if (!pool.has(k)) pool.set(k, []); pool.get(k).push(p); }
+    const keep = []; const born = []; const missing = [];
+    for (const d of want) {
+      const k = `${d.solvent ? '~' : ''}${d.key}|${d.phase}`;
+      const q = pool.get(k);
+      if (q?.length) { const p = q.shift(); p.entry = d.entry; keep.push(p); continue; }
+      missing.push(d);
+    }
+    // A particle of the same kind in another phase changes phase where it stands (ice melting, water boiling) instead of fading out.
+    const spare = [...pool.values()].flat();
+    for (const d of missing) {
+      const i = spare.findIndex(p => p.key === d.key && p.solvent === Boolean(d.solvent));
+      if (i >= 0) {
+        const [p] = spare.splice(i, 1);
+        p.phase = d.phase; p.entry = d.entry; p.vel = randomVel(d.phase, rand); p.home = null; p.homeQ = null; p.leaving = false;
+        p.escape = Boolean(d.entry?.escape);
+        keep.push(p);
+        continue;
+      }
+      const p = makeParticle(d, rand);
+      if (!still) p.grow = 0;
+      born.push(p);
+    }
+    const gone = spare;
+    for (const p of gone) p.dying = still ? 1 : 0.0001;
+    const all = [...keep, ...born];
+    prepareHomes(all);
+    for (const p of born) {
+      if (p.phase === 's') { p.pos = [...p.home]; continue; }
+      const [y0, y1] = roomOf(p);
+      const m = p.mol.radius * st.u;
+      p.pos = pointIn(y0 + m, Math.max(y0 + m, y1 - m), m, rand);
+    }
+    for (const p of keep) if (p.phase === 's' && p.home) { p.from = [...p.pos]; p.fromQ = p.quat.clone(); p.settle = still ? 1 : 0; if (still) p.pos = [...p.home]; }
+    st.parts = still ? all : [...all, ...gone];
+  }
+
+  /** The moment reactants meet: they go, the products appear, and every solid particle is given its place. */
+  function swap() {
+    const rand = st.rand;
+    const { made, meets, used } = st.pending;
+    const born = made.map((d, i) => { const p = makeParticle(d, rand, meets[i]); p.grow = 0; return p; });
+    for (const p of used) { p.meet = null; p.dying = 0.0001; }
+    const all = [...st.next, ...born];
+    const homesBefore = new Map(all.filter(p => p.phase === 's' && p.home).map(p => [p, p.home]));
+    prepareHomes(all);
+    for (const p of all) if (p.phase === 's') {
+      if (!homesBefore.has(p) || homesBefore.get(p) !== p.home) { p.from = [...p.pos]; p.fromQ = p.quat.clone(); p.settle = 0; }
+    }
+    st.parts = [...all, ...used];
+    st.pending = null;
+  }
+
+  function tick(dt, still) {
+    if (st.driven) return;
+    if (still) { if (st.pending) { swap(); finish(); } draw(); return; }
+    dt = Math.min(0.05, Math.max(0, dt));
+    st.clock += dt;
+    if (st.pending) {
+      st.playing += dt;
+      if (st.playing >= MEET) swap();
+    }
+    for (const p of st.parts) if (p.dying) p.dying += dt / 0.25;
+    if (st.parts.some(p => p.dying >= 1)) st.parts = st.parts.filter(p => !(p.dying >= 1));
+    step(dt);
+    draw();
+  }
+
+  /** Reduced motion: jump straight to the end of a reaction. */
+  function finish() {
+    st.parts = st.parts.filter(p => !p.dying);
+    for (const p of st.parts) { p.grow = 1; if (p.phase === 's' && p.home) { p.settle = 1; p.pos = [...p.home]; p.quat.copy(p.homeQ); } }
+  }
+
+  /* --- driven: a bench painter places every particle --- */
+
+  const plain = new Map();
+  /** A plain ball (a particle the bench draws as a dot of no particular species): its radius in ångström at the vessel's scale. */
+  const plainMol = (colour, rA) => {
+    const k = `${colour}|${rA.toFixed(3)}`;
+    let m = plain.get(k);
+    if (!m) { m = { key: `@${k}`, atoms: [{ el: '', x: 0, y: 0, z: 0, r: rA, colour }], bonds: [], radius: rA, charge: 0, single: true }; plain.set(k, m); }
+    return m;
+  };
+  const euler = new THREE.Euler();
+
+  /** Move a point inside the glass, `m` metres from the walls (for a painter's particle that falls on the glass). */
+  function fit(pt, m) {
+    pt[1] = clamp(pt[1], floor + m, top - m);
+    if (box) { pt[0] = clamp(pt[0], -(hw - m), hw - m); pt[2] = clamp(pt[2], -(hd - m), hd - m); return pt; }
+    const R = Math.max(0, inner(pt[1]) - m); const r = Math.hypot(pt[0], pt[2]);
+    if (r > R) { pt[0] *= R / r; pt[2] *= R / r; }
+    return pt;
+  }
+
+  /**
+   * Show particles a bench painter has placed this frame, instead of the vessel's own motion (the counts and every move stay the
+   * painter's). `list`: [{ key?, colour?, r?, pos: [x, y, z], spin?, solvent? }] — `key` a species drawn as its molecule, else a plain ball
+   * of `colour` and radius `r` metres. `spin` is how fast it turns (radians a second; a solid's is 0). `look` sets liquid and lid.
+   */
+  function drive(list, clock = 0, look = {}) {
+    st.driven = true;
+    st.pending = null;
+    st.sealed = Boolean(look.sealed); lid.visible = st.sealed;
+    setPiston(look.piston);
+    if (look.unit) st.u = look.unit;
+    const lv = look.liquid?.level != null ? floor + clamp(look.liquid.level, 0, 0.95) * (top - floor) : floor;
+    st.level = lv;
+    setLiquid(lv, look.liquid?.tint || WATER_TINT, Boolean(look.liquid?.cloudy));
+    const parts = st.parts;
+    parts.length = Math.min(parts.length, list.length);
+    list.forEach((e, i) => {
+      let p = parts[i];
+      if (!p || !p.driven) { p = { driven: true, quat: new THREE.Quaternion(), grow: 1, dying: 0, leaving: false, phase: 'l' }; parts[i] = p; }
+      p.mol = e.key ? molecule(e.key) : plainMol(e.colour || '#b8afa0', Math.max(0.05, (e.r || 0.004) / st.u));
+      p.key = p.mol.key; p.solvent = Boolean(e.solvent); p.phase = e.phase || 'l'; p.mark = Boolean(e.mark); p.tint = e.key && e.tint ? e.tint : null;
+      p.pos = fit([...e.pos], p.mol.radius * st.u * 0.7);
+      const a = (i * 2.399963) % TAU; const w = e.spin ?? 0.6;
+      euler.set(a + clock * w * 0.7, a * 1.7 + clock * w, a * 0.6 + clock * w * 0.4);
+      p.quat.setFromEuler(euler);
+    });
+    draw();
+  }
+
+  /** Every particle's place, radius and phase (for checks). */
+  function snapshot() {
+    return st.parts.map(p => ({ key: p.key, phase: p.phase, pos: [...p.pos], r: p.mol.radius * st.u, solvent: p.solvent, dying: p.dying > 0 }));
+  }
+
+  return {
+    group, set, tick, snapshot, drive,
+    /** The inside of the glass: floor and mouth heights and the room across (metres), for a dress that places particles. */
+    room: { floor, top, half: box ? [hw, hd] : null, radiusAt: y => (box ? Math.min(hw, hd) : inner(y)) },
+    /** How many balls (atoms) and sticks are drawn now. */
+    get drawn() { return { balls: balls?.count ?? 0, sticks: sticks?.count ?? 0 }; },
+    get unit() { return st.u; },
+    get level() { return st.level; },
+    inside: (pt, margin = 0) => {
+      if (pt[1] < -margin || pt[1] > top + margin) return false;
+      if (box) return Math.abs(pt[0]) <= hw + margin && Math.abs(pt[2]) <= hd + margin;
+      return Math.hypot(pt[0], pt[2]) <= inner(clamp(pt[1], 0, h)) + margin;
+    },
+    dims: { w, d, h, shape }
+  };
+}
+
+/** The phase word a bench may use for a state symbol: `(s)`, `solid`, `aq`… → 's' | 'l' | 'aq' | 'g'. */
+export function phaseOf(text) {
+  const t = String(text || '').toLowerCase().replace(/[()]/g, '');
+  if (t === 'aq' || t.startsWith('dis') || t === 'in water') return 'aq';
+  if (t === 'g' || t.startsWith('gas') || t.startsWith('vap')) return 'g';
+  if (t === 'l' || t.startsWith('liq')) return 'l';
+  return 's';
+}
+
+export { splitCharge, isMetal };

@@ -23,7 +23,8 @@ import { paintPiece, paintFixture, faceKey, RECTS, contentTop, wrap, wrapN, note
 import { buildIngot, buildTin, buildCupWall, buildThermometer } from '../../engine/heat-props.js';
 import { buildBathDress, buildPairDress, buildBondChip, buildPhaseCard, buildCellsDress, buildChamberDress, buildParticle, buildLeadChamber3d, buildCurveChamber3d, buildRxn3d } from '../../engine/heat-solids.js';
 import { cupRead, wellRead, plotRead, warmRead, cellsOpen, occupiedCells, loggedArrangements, shakesOf, shakeCells, targetMap, BOND_ENTHALPIES, cardTerms, fmtEqn, seatedIn } from './heat-read.js';
-import { paintMotion, isLive, replayHeat, contentTopOf, curvePath, curveAt, curveU } from './heat-motion.js';
+import { paintMotion, isLive, replayHeat, contentTopOf, curvePath, curveAt, curveU, cupParts } from './heat-motion.js';
+import { drivenDress, recordDots } from './vessel-drive.js';
 import { dressRecorded } from './pans-3d.js';
 import { revealTable, gateRun, isCommitted } from './commit-gate.js';
 import './heat-tour.js';
@@ -116,7 +117,7 @@ function dress3d(f, state, c) {
   const solid = solidDress3d(f, state, c);
   // The moving model of a fixture (`heat-motion.js`) stands up over the plate as a crowd of spheres, read from the same painter as the flat bench.
   if (state.kit !== HEAT_KIT_ID || !isLive(f) || !MOTION_DRESS.has(f.kind)) return solid;
-  const crowd = (MOTION_CROWD ||= dressRecorded({ paint: paintMotion }))(f, state, c);
+  const crowd = (f.kind === 'cup' ? CUP_GLASS : f.kind === 'lattice' ? LATTICE_GLASS : (MOTION_CROWD ||= dressRecorded({ paint: paintMotion })))(f, state, c);
   const g = new c.THREE.Group();
   if (solid) g.add(solid);
   g.add(crowd);
@@ -128,6 +129,33 @@ function dress3d(f, state, c) {
 }
 const MOTION_DRESS = new Set(['cup', 'lattice']);
 let MOTION_CROWD = null;
+
+/**
+ * The 3D reaction kit in driven mode (`vessel-drive.js`): the motion painter still places every particle and colours it by its temperature;
+ * in the cup the water's dots stand up as water molecules (tinted by that colour) inside the lagged cup, the sample's and the heater's rings
+ * as atoms among them; in the particle view each block's box is a glass box of its atoms. What lies outside (the ice at the mouth) keeps
+ * the recorded crowd.
+ */
+const readMotion = (f, state, box, clock) => recordDots(paintMotion, f, state, box, clock);
+const restMotion = (f, state, c, outside) => dressRecorded({ paint: paintMotion }, { keep: outside })(f, state, c);
+const CUP_GLASS = drivenDress({
+  read: readMotion,
+  rest: restMotion,
+  windows: (f, state) => {
+    const r = cupRead(state, f.id);
+    const g = cupParts(f, r);
+    const metal = Math.abs(r.c - 4.184) > 0.01;
+    return [{
+      key: 'cup', view: 'side', shape: 'tank', glass: false, x: g.cx0, y: g.cy0, w: g.cx1 - g.cx0, h: g.cy1 - g.cy0, depth: 15, heightM: 0.066,
+      species: () => (metal ? null : 'H2O'), tint: true, rings: true, spin: () => (metal ? 0 : 0.9)
+    }];
+  }
+});
+const LATTICE_GLASS = drivenDress({
+  read: readMotion,
+  rest: restMotion,
+  windows: (f, state, found) => found.map(w => ({ ...w, view: 'side', shape: 'tank', depth: Math.min(w.w, w.h) * 0.8, height: Math.min(w.h, 12), spin: () => 0 }))
+});
 
 function solidDress3d(f, state, c) {
   const { scale: s, toPlate, box } = c;

@@ -34,7 +34,7 @@ export function recordBalls(paint, f, state, box, clock, key = '3d') {
 export const FRAME_SCALE = S;
 
 /** The group of spheres for one fixture whose handler paints through `ball`. `paint` is the handler's flat painter. */
-export function bodiesDress(f, state, c, paint) {
+export function bodiesDress(f, state, c, paint, keep = null) {
   const { THREE, scale: s, toPlate, box } = c;
   const group = new THREE.Group();
   group.name = 'ph-bodies';
@@ -57,7 +57,9 @@ export function bodiesDress(f, state, c, paint) {
   const inkOf = ink => { let c0 = cache.get(ink); if (!c0) { c0 = new THREE.Color(ink); cache.set(ink, c0); } return c0; };
 
   const render = () => {
-    const rec = recordBalls(paint, st.f, st.state, box, st.clock);
+    // `keep([x, y])`: only the spheres outside the glass of the 3D reaction kit are this dress's (`vessel-drive.js`).
+    const all = recordBalls(paint, st.f, st.state, box, st.clock);
+    const rec = keep ? all.filter(([x, y, r, ink]) => keep({ x: x / S, y: y / S, r: r / S, color: ink })) : all;
     const n = Math.min(rec.length, CAP);
     for (let i = 0; i < n; i++) {
       const [px, py, pr, ink] = rec[i];

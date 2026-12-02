@@ -17,6 +17,7 @@ import { registerFixture, registerPiece } from './pot-registry.js';
 import { frameOf, say, slab } from './pot-draw.js';
 import { seatedIn, dialAt } from './pot-read.js';
 import { fixtureLayout } from '../layout.js';
+import { vesselDress } from './vessel-dress.js';
 import { parseEquation, pretty, atomLedger } from '../../engine/reactdata.js';
 import { boardPlan, groupLedger, shapeOf, extentOf, RADIUS, INK, STATE_OF, diagramOf } from '../../engine/reactdata-balance.js';
 
@@ -429,162 +430,38 @@ function paintWindow(ctx, f, state, b) {
 }
 
 /* ------------------------------------------------------------------
-   3D PARTICLE DISPLAY (dress3d for eqwindow — especially states of matter)
+   3D STATES (the 3D reaction kit, `vessel-dress.js`): a window with `phases` stands a small glass tank in each substance's cell
    ------------------------------------------------------------------ */
 
-const WIN_3D_CAP = 260;
+/** How many particles a cell shows for each state: enough to see the arrangement, not an amount. */
+const CELL_COUNT = { s: 12, l: 12, g: 6, aq: 3 };
 
-function dressWindow(f, state, c) {
-  if (!f.props.phases) return null;
-  const { THREE, scale: s, toPlate, box, own } = c;
-  const group = new THREE.Group();
-  group.name = 'eqwindow-phases-3d';
-
-  const sphereGeo = own(new THREE.SphereGeometry(1, 10, 8));
-  const atomMat = own(new THREE.MeshStandardMaterial({
-    color: 0xffffff, roughness: 0.36, metalness: 0.18, emissive: 0x1e1a15, emissiveIntensity: 0.3
-  }));
-  const mesh = new THREE.InstancedMesh(sphereGeo, atomMat, WIN_3D_CAP);
-  mesh.frustumCulled = false;
-  mesh.count = 0;
-  mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(WIN_3D_CAP * 3), 3);
-  group.add(mesh);
-
-  // Translucent blue water volume for the aqueous cell(s)
-  const waterGeo = own(new THREE.BoxGeometry(1, 1, 1));
-  const waterMat = own(new THREE.MeshStandardMaterial({
-    color: 0x5c92bd, roughness: 0.14, metalness: 0.05, transparent: true, opacity: 0.24, depthWrite: false
-  }));
-  const waterBoxes = [];
-
-  const st = { f, state, clock: 0 };
-  const m4 = new THREE.Matrix4();
-  const q = new THREE.Quaternion();
-  const v = new THREE.Vector3();
-  const sc = new THREE.Vector3();
-  const col = new THREE.Color();
-  const colorCache = new Map();
-  const ink = hex => { let c0 = colorCache.get(hex); if (!c0) { c0 = new THREE.Color(hex); colorCache.set(hex, c0); } return c0; };
-
-  const render = () => {
-    const r = windowRead(st.state, st.f.id);
-    const w = st.f.size.w;
-    const h = st.f.size.h;
-    const mid = w / 2;
-    const bodyH = h - WINDOW_BODY.top - WINDOW_BODY.bottom;
-    const t = st.clock;
-    let count = 0;
-    let waterIdx = 0;
-
-    const placeAtom = (px, py, pz, rad, hex) => {
-      if (count >= WIN_3D_CAP) return;
-      v.set(px, py, pz);
-      sc.set(rad, rad, rad);
-      m4.compose(v, q, sc);
-      mesh.setMatrixAt(count, m4);
-      mesh.setColorAt(count, col.copy(ink(hex)));
-      count++;
-    };
-
-    const placeMol = (formula, cx, cy, cz, u, rotY) => {
-      const atoms = shapeOf(formula);
-      const cos = Math.cos(rotY); const sin = Math.sin(rotY);
-      for (const a of atoms) {
-        const rx = (a.x * cos) * u;
-        const rz = (a.x * sin) * u;
-        const ry = a.y * u * 0.65;
-        placeAtom(cx + rx, cy + ry, cz + rz, (RADIUS[a.el] || 0.8) * u * 0.82, INK[a.el] || '#b8afa0');
-      }
-    };
-
-    const renderSide = (groups, x0, sideW) => {
-      const rowH = bodyH / Math.max(1, groups.length);
-      const ax = x0 + LABEL_W;
-      const aw = sideW - LABEL_W;
-      groups.forEach((g, gi) => {
-        const ry0 = WINDOW_BODY.top + gi * rowH;
-        const cellCenter = toPlate({ x: box.x0 + ax + aw / 2, y: box.y0 + ry0 + rowH / 2 });
-        const cellW = (aw - 1.2) * s;
-        const cellD = (rowH - 2.2) * s;
-        const cellH = 8.5 * s;
-        const baseY = c.ground + 0.01;
-        const stateKind = g.state || 's';
-        const u = Math.min(cellW, cellD) * 0.075;
-
-        if (stateKind === 's') {
-          // Crisp 3D 3x2x2 ordered solid crystal lattice vibrating in place
-          const nx = 3; const ny = 2; const nz = 2;
-          const sp = u * 1.95;
-          for (let ix = 0; ix < nx; ix++) {
-            for (let iy = 0; iy < ny; iy++) {
-              for (let iz = 0; iz < nz; iz++) {
-                const jx = Math.sin(t * 11 + ix * 3 + iy * 5 + iz) * 0.0008;
-                const jy = Math.cos(t * 12 + ix * 2 + iy * 7) * 0.0008;
-                placeMol(g.f,
-                  cellCenter.x + (ix - (nx - 1) / 2) * sp + jx,
-                  baseY + u * 1.1 + iy * sp + jy,
-                  cellCenter.z + (iz - (nz - 1) / 2) * sp,
-                  u, 0);
-              }
-            }
-          }
-        } else if (stateKind === 'l') {
-          // Dense, jumbled 3D liquid molecules sliding over each other in a lower pool
-          const nMol = 9;
-          for (let i = 0; i < nMol; i++) {
-            const a = i * 2.1 + t * 0.7;
-            const px = cellCenter.x + ((i % 3) - 1) * cellW * 0.25 + Math.sin(a) * cellW * 0.08;
-            const pz = cellCenter.z + (Math.floor(i / 3) - 1) * cellD * 0.25 + Math.cos(a * 0.9) * cellD * 0.08;
-            const py = baseY + u * 1.1 + (i % 2) * u * 1.45 + Math.sin(t * 2.0 + i * 1.5) * u * 0.35;
-            placeMol(g.f, px, py, pz, u * 0.82, t * 0.8 + i * 1.3);
-          }
-        } else if (stateKind === 'aq') {
-          // Translucent 3D water tank with dispersed solute molecules + small drifting water spheres
-          let wb = waterBoxes[waterIdx];
-          if (!wb) { wb = new THREE.Mesh(waterGeo, waterMat); group.add(wb); waterBoxes.push(wb); }
-          wb.visible = true;
-          wb.scale.set(cellW, cellH * 0.62, cellD);
-          wb.position.set(cellCenter.x, baseY + cellH * 0.31, cellCenter.z);
-          waterIdx++;
-          for (let i = 0; i < 3; i++) {
-            const px = cellCenter.x + (i - 1) * cellW * 0.28 + Math.sin(t * 1.2 + i * 2.1) * cellW * 0.06;
-            const pz = cellCenter.z + Math.cos(t * 1.1 + i * 1.7) * cellD * 0.24;
-            const py = baseY + cellH * (0.24 + 0.14 * (i % 2)) + Math.sin(t * 1.6 + i) * cellH * 0.06;
-            placeMol(g.f, px, py, pz, u * 0.82, t * 0.6 + i);
-          }
-          for (let i = 0; i < 14; i++) {
-            const px = cellCenter.x + Math.sin(i * 4.1 + t * 0.7) * cellW * 0.42;
-            const pz = cellCenter.z + Math.cos(i * 3.3 + t * 0.6) * cellD * 0.4;
-            const py = baseY + cellH * (0.12 + ((i * 0.23) % 0.44)) + Math.sin(t * 1.8 + i) * cellH * 0.04;
-            placeAtom(px, py, pz, u * 0.36, '#7cb4dc');
-          }
-        } else {
-          // Gas: widely separated molecules moving freely throughout the full 3D volume
-          const nGas = 4;
-          for (let i = 0; i < nGas; i++) {
-            const px = cellCenter.x + Math.sin(t * 1.9 + i * 2.4) * cellW * 0.38;
-            const pz = cellCenter.z + Math.cos(t * 1.6 + i * 1.9) * cellD * 0.34;
-            const py = baseY + cellH * (0.35 + 0.55 * (0.5 + 0.5 * Math.sin(t * 2.3 + i * 1.7)));
-            placeMol(g.f, px, py, pz, u * 0.88, t * 2.2 + i);
-          }
-        }
+function windowVessels(f, state) {
+  if (!f.props.phases) return [];
+  const r = windowRead(state, f.id);
+  const mid = f.size.w / 2;
+  const bodyH = f.size.h - WINDOW_BODY.top - WINDOW_BODY.bottom;
+  const out = [];
+  const side = (groups, x0, sideW, tag) => {
+    const rowH = bodyH / Math.max(1, groups.length);
+    const ax = x0 + LABEL_W; const aw = sideW - LABEL_W;
+    groups.forEach((g, gi) => {
+      if (g.sealed) return;
+      const st = g.state || 's';
+      const y = WINDOW_BODY.top + gi * rowH;
+      out.push({
+        key: `${tag}${gi}`, shape: 'tank', x: ax + aw / 2, y: y + rowH / 2, w: aw - 1, d: rowH - 1.8, h: Math.min(9, aw * 0.5),
+        sealed: st === 'g', contents: [{ f: g.f, phase: st, n: CELL_COUNT[st] ?? 6 }], sig: `${g.f}|${st}`,
+        liquid: st === 'aq' ? { level: 0.7 } : null
       });
-    };
-
-    if (r.before.length) renderSide(r.before, 3, mid - 4.8);
-    if (r.after.length) renderSide(r.after, mid + 1.8, mid - 4.8);
-    for (let k = waterIdx; k < waterBoxes.length; k++) waterBoxes[k].visible = false;
-
-    mesh.count = count;
-    mesh.instanceMatrix.needsUpdate = true;
-    if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+    });
   };
-
-  render();
-  group.userData.sync = (fx, stt) => { st.f = fx; st.state = stt; render(); };
-  group.userData.tick = (dt, still) => { if (still) return; st.clock += dt; render(); };
-  return group;
+  if (r.before.length) side(r.before, 3, mid - 4.8, 'b');
+  if (r.after.length) side(r.after, mid + 1.8, mid - 4.8, 'a');
+  return out;
 }
+
+const dressWindow = vesselDress(windowVessels);
 
 /** The window. `board` is the board it draws; or `pot` is `{ eq, feed }` for a locked diagram of a pot; `phases` draws each substance's state; `rings` rings the groups that stay whole. */
 export function windowFixture(id, at, { board = null, pot = null, phases = false, rings = false, w = 68, h = 30, title = 'Particle view' } = {}) {

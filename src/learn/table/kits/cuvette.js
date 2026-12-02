@@ -12,6 +12,8 @@
  * planners' answer, shown as the picture. A sealed cuvette is read but its strength is never printed.
  */
 
+import * as THREE3 from 'three';
+import { createVessel } from '../../engine/vessel3d.js';
 import { registerKit } from './registry.js';
 import { BUILTIN_TOOLS } from '../tools.js';
 import { paintPiece, paintFixture, faceKey, RECTS, cuvetteLook, paintLegend } from './cuvette-draw.js';
@@ -64,11 +66,34 @@ function piece3d(p, state, c) {
   if (p.kind === 'cuvette') {
     const look = cuvetteLook(p);
     const legend = c.paint(c.hw * 1.85, 0.064, (ctx, W, H) => paintLegend(ctx, p, W, H), { seed: `${p.id}|${p.label}|${p.props.drops || 0}|${p.props.read ?? ''}`, px: 512 });
-    return buildCuvette(c, { level: look.level, tint: look.tint, legend });
+    const cuv = buildCuvette(c, { level: look.level, tint: look.tint, legend });
+    return withSolute(cuv, p, c);
   }
   if (p.kind === 'dropper') return buildDropper(c);
   if (p.kind === 'rinse') return buildRinseBottle(c);
   return null;
+}
+
+/** The coloured particle of each solute: copper(II) in water is the hexaaqua ion, permanganate its ion. */
+const SOLUTE_ION = { cuso4: 'Cu(H2O)6 2+', kmno4: 'MnO4-' };
+
+/**
+ * The solute inside a cuvette at 3D On (the 3D reaction kit, `engine/vessel3d.js`, inside the cuvette's own glass): one coloured ion for every
+ * drop, drifting in the liquid, so more drops is visibly more of what absorbs the light. A sealed cuvette shows none: its strength is what
+ * the bench asks the player to find from its absorbance.
+ */
+function withSolute(cuv, p, c) {
+  if (p.props.sealed || p.props.conc != null) return cuv;
+  const n = Math.min(12, p.props.drops || 0);
+  const vessel = createVessel(THREE3, { own: c.own || (m => m), shape: 'tank', w: 0.026, d: 0.026, h: CUVETTE_TOP - 0.013, glass: false });
+  vessel.group.position.set(0, 0.011, -c.hh * 0.22);
+  vessel.set({ sig: `${p.id}|${n}`, liquid: { level: 0.8, tint: '#268cdc' }, solvent: false, contents: n ? [{ f: SOLUTE_ION[p.props.solute || 'cuso4'] || 'Cu(H2O)6 2+', phase: 'aq', n }] : [] }, true);
+  // The liquid itself is the cuvette's own; this adds only the particles.
+  vessel.group.traverse(o => { if (o.isMesh && !o.isInstancedMesh) o.visible = false; });
+  cuv.add(vessel.group);
+  const prev = cuv.userData.tick;
+  cuv.userData.tick = (dt, still) => { prev?.(dt, still); vessel.tick(dt, still); };
+  return cuv;
 }
 
 /**

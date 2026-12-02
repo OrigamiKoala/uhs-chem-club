@@ -22,6 +22,7 @@ import { seatedIn, dialAt } from './pot-read.js';
 import { contentTop } from './heat-draw.js';
 import { planChange, CASES } from '../../engine/reactdata-change.js';
 import { pretty } from '../../engine/reactdata.js';
+import { vesselDress } from './vessel-dress.js';
 
 const AMBER = PLATE_COLORS.amber;
 const DUST = PLATE_COLORS.dust;
@@ -355,286 +356,41 @@ function runChangePot(state, fid) {
 }
 
 /* ------------------------------------------------------------------
-   3D REACTION CHAMBER (dress3d for changepot)
+   3D REACTION CHAMBER (the 3D reaction kit, `vessel-dress.js`)
    ------------------------------------------------------------------ */
 
-const MAX_ATOMS = 140;
-const MAX_FX = 48;
-
-function buildClusterList(items, limit = 4) {
-  const out = [];
-  for (const it of items) {
-    const count = Math.max(1, Math.min(limit, Math.round(it.mol / 0.15) || 2));
-    for (let k = 0; k < count; k++) out.push({ f: it.f, st: it.st, from: it.from });
-  }
-  return out.slice(0, 10);
+/**
+ * The glass tank standing on the chamber pad at 3D On: what the pot holds before the key, and after it the reaction played from
+ * before to after. Counts are the slate's (moles over the pot's unit), all multiplied by one factor so a small sample still fills a
+ * lattice; the same factor on both sides keeps every atom. An open pot lets a gas made in it rise out of the mouth.
+ */
+function changeVessels(f, state) {
+  const r = changeRead(state, f.id);
+  const p = f.props;
+  const cx = p.seat ? 23 : 2.5;
+  const cw = f.size.w - cx - 2.8;
+  const cy = p.top + 0.8;
+  const ch = p.seatH - 2.0;
+  const glass = { key: 'chamber', shape: 'tank', x: cx + cw / 2, y: cy + ch / 2, w: Math.min(34, cw - 3), d: ch - 1.6, h: 12, sealed: r.sealed };
+  const plan = r.plan;
+  if (!plan) return [{ ...glass, contents: [], sig: `${r.sig}|empty` }];
+  const count = it => Math.max(1, Math.round(it.mol / r.unit));
+  const beforeList = [...plan.before, ...(p.hideAir ? [] : plan.air)];
+  const afterList = [...plan.after, ...plan.escaped.filter(e => !plan.after.some(a => a.f === e.f && a.st === e.st))];
+  const most = Math.max(...[...beforeList, ...afterList].map(count));
+  const k = Math.max(1, Math.min(4, Math.floor(16 / most)));
+  const entry = (it, escape = false) => ({ f: it.f, phase: it.st, n: count(it) * k, escape });
+  const liquid = plan.solvent ? { level: 0.55 } : null;
+  const before = plan.before.map(it => entry(it));
+  if (!r.ran) return [{ ...glass, contents: before, liquid, sig: `${r.sig}|0` }];
+  return [{
+    ...glass, liquid, play: true, sig: `${r.sig}|1`,
+    before: beforeList.map(it => entry(it)),
+    contents: afterList.map(it => entry(it, it.st === 'g' && !r.sealed))
+  }];
 }
 
-function dressChangePot(f, state, c) {
-  const { THREE, scale: s, toPlate, box, own } = c;
-  const group = new THREE.Group();
-  group.name = 'changepot-3d';
-
-  const hasSeat = Boolean(f.props.seat);
-  const fx0 = box.x0;
-  const fy0 = box.y0;
-  const padX = hasSeat ? 23 : 2.5;
-  const padW = f.size.w - padX - 2.8;
-  const chCenterX = fx0 + padX + padW / 2;
-  const chCenterY = fy0 + f.props.top + (f.props.seatH - 1.2) / 2;
-  const chW = Math.min(34, padW - 4) * s;
-  const chD = (hasSeat ? 11.5 : 9.4) * s;
-  const chH = 12.0 * s;
-  const center = toPlate({ x: chCenterX, y: chCenterY });
-  const baseY = c.ground + 0.008;
-
-  // Chamber glass housing (open top unless sealed)
-  const glassMat = own(new THREE.MeshStandardMaterial({
-    color: 0xcfdce0, roughness: 0.12, metalness: 0.05, transparent: true, opacity: 0.2, depthWrite: false
-  }));
-  const wallT = 0.004;
-  const wallGeo = own(new THREE.BoxGeometry(1, 1, 1));
-  const addWall = (sx, sy, sz, ox, oy, oz, mat = glassMat) => {
-    const m = new THREE.Mesh(wallGeo, mat);
-    m.scale.set(sx, sy, sz);
-    m.position.set(center.x + ox, baseY + oy, center.z + oz);
-    group.add(m);
-    return m;
-  };
-  addWall(chW, chH, wallT, 0, chH / 2, -chD / 2);
-  addWall(chW, chH, wallT, 0, chH / 2, chD / 2);
-  addWall(wallT, chH, chD, -chW / 2, chH / 2, 0);
-  addWall(wallT, chH, chD, chW / 2, chH / 2, 0);
-
-  // Dark base rim
-  const rimMat = own(new THREE.MeshStandardMaterial({ color: 0x3b3732, roughness: 0.55, metalness: 0.6 }));
-  addWall(chW + 0.008, 0.008, chD + 0.008, 0, 0.004, 0, rimMat);
-
-  // Removable glass lid (visible when sealed)
-  const lidMat = own(new THREE.MeshStandardMaterial({
-    color: 0xd9a74a, roughness: 0.35, metalness: 0.55, transparent: true, opacity: 0.55
-  }));
-  const lidMesh = addWall(chW + 0.01, 0.009, chD + 0.01, 0, chH + 0.0045, 0, lidMat);
-
-  // Subtle water fill for aqueous dissolving changes
-  const waterMat = own(new THREE.MeshStandardMaterial({
-    color: 0x5c8ab0, roughness: 0.15, metalness: 0.05, transparent: true, opacity: 0.24, depthWrite: false
-  }));
-  const waterMesh = addWall(chW - 0.008, chH * 0.52, chD - 0.008, 0, chH * 0.26 + 0.005, 0, waterMat);
-  waterMesh.visible = false;
-
-  // Instanced atoms for 3D molecules
-  const sphereGeo = own(new THREE.SphereGeometry(1, 10, 8));
-  const atomMat = own(new THREE.MeshStandardMaterial({
-    color: 0xffffff, roughness: 0.38, metalness: 0.18, emissive: 0x1c1814, emissiveIntensity: 0.28
-  }));
-  const atomMesh = new THREE.InstancedMesh(sphereGeo, atomMat, MAX_ATOMS);
-  atomMesh.frustumCulled = false;
-  atomMesh.count = 0;
-  atomMesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(MAX_ATOMS * 3), 3);
-  group.add(atomMesh);
-
-  // Instanced FX particles (fire, sparks, rising bubbles, vapor)
-  const fxMat = own(new THREE.MeshStandardMaterial({
-    color: 0xffffff, roughness: 0.3, metalness: 0.0, emissive: 0x402408, emissiveIntensity: 0.65,
-    transparent: true, opacity: 0.78, depthWrite: false
-  }));
-  const fxMesh = new THREE.InstancedMesh(sphereGeo, fxMat, MAX_FX);
-  fxMesh.frustumCulled = false;
-  fxMesh.count = 0;
-  fxMesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(MAX_FX * 3), 3);
-  group.add(fxMesh);
-
-  const st = { f, state, clock: 0, anim: 0, lastSig: '', wasRan: false };
-  const m4 = new THREE.Matrix4();
-  const q = new THREE.Quaternion();
-  const v = new THREE.Vector3();
-  const sc = new THREE.Vector3();
-  const col = new THREE.Color();
-  const colorCache = new Map();
-  const ink = hex => { let c0 = colorCache.get(hex); if (!c0) { c0 = new THREE.Color(hex); colorCache.set(hex, c0); } return c0; };
-
-  const placeMolecule = (idxRef, formula, px, py, pz, molScale, rotY) => {
-    const atoms = shapeFor(formula);
-    const cos = Math.cos(rotY); const sin = Math.sin(rotY);
-    const shrink = atoms.length > 5 ? 0.65 : 1;
-    for (const a of atoms) {
-      if (idxRef.n >= MAX_ATOMS) break;
-      const rx = (a.x * cos - a.z * sin) * molScale * shrink;
-      const rz = (a.x * sin + a.z * cos) * molScale * shrink;
-      const ry = a.y * molScale * shrink;
-      const ar = (ATOM_RAD[a.el] || 0.75) * molScale * shrink * 0.78;
-      v.set(px + rx, py + ry, pz + rz);
-      sc.set(ar, ar, ar);
-      m4.compose(v, q, sc);
-      atomMesh.setMatrixAt(idxRef.n, m4);
-      atomMesh.setColorAt(idxRef.n, col.copy(ink(ATOM_INK[a.el] || '#b8afa0')));
-      idxRef.n++;
-    }
-  };
-
-  const render = () => {
-    const r = changeRead(st.state, st.f.id);
-    const plan = r.plan;
-    lidMesh.visible = Boolean(r.sealed);
-    waterMesh.visible = Boolean(plan?.solvent);
-    const idx = { n: 0 };
-    let fxCount = 0;
-
-    if (!plan) {
-      atomMesh.count = 0;
-      fxMesh.count = 0;
-      atomMesh.instanceMatrix.needsUpdate = true;
-      fxMesh.instanceMatrix.needsUpdate = true;
-      return;
-    }
-
-    const t = st.clock;
-    const p = r.ran ? Math.min(1, st.anim) : 0;
-    const molScale = Math.min(chW, chH) * 0.085;
-    const beforeMols = buildClusterList([...plan.before, ...(r.ran ? plan.air : [])], 3);
-    const afterMols = buildClusterList([...plan.after, ...plan.escaped], 3);
-
-    // Phase 0..0.48: reactants move in and collide in center; 0.48..1: products form and settle/rise
-    const showProducts = r.ran && p >= 0.48;
-    const list = showProducts ? afterMols : beforeMols;
-    const count = Math.max(1, list.length);
-
-    list.forEach((m, i) => {
-      const frac = (i + 0.5) / count - 0.5;
-      let ox = frac * chW * 0.72;
-      let oz = ((i % 2) ? 0.22 : -0.22) * chD;
-      let oy = baseY + chH * 0.28 + ((i % 3) * chH * 0.14);
-
-      if (!r.ran) {
-        // Resting pre-reaction state
-        if (m.st === 's') {
-          oy = baseY + chH * 0.2 + Math.floor(i / 3) * chH * 0.16 + Math.sin(t * 9 + i) * 0.0012;
-          ox = ((i % 3) - 1) * chW * 0.2;
-        } else if (m.st === 'g') {
-          oy = baseY + chH * 0.62 + Math.sin(t * 2.4 + i * 1.7) * chH * 0.14;
-          ox += Math.cos(t * 1.8 + i) * chW * 0.08;
-        } else {
-          oy = baseY + chH * 0.34 + Math.sin(t * 2.2 + i) * chH * 0.06;
-        }
-      } else if (!showProducts) {
-        // Converging & colliding in the center (p: 0 -> 0.48)
-        const k = Math.min(1, p / 0.48);
-        const ease = k * k * (3 - 2 * k);
-        if (m.from === 'air') {
-          // O2 swoops down from above the open rim to collide
-          oy = baseY + chH * (1.15 - 0.72 * ease);
-          ox = frac * chW * 0.65 * (1 - 0.75 * ease);
-          oz *= (1 - 0.7 * ease);
-        } else {
-          ox *= (1 - 0.82 * ease);
-          oz *= (1 - 0.82 * ease);
-          oy = baseY + chH * (0.24 + 0.2 * ease) + Math.sin(t * 16 + i) * 0.003 * ease;
-        }
-      } else {
-        // Post-collision product formation (q: 0 -> 1)
-        const u = Math.min(1, (p - 0.48) / 0.52);
-        const spread = 1 - Math.pow(1 - u, 3);
-        if (m.st === 'g') {
-          if (r.sealed) {
-            // Gas bounces inside the sealed chamber
-            oy = baseY + chH * (0.42 + 0.36 * spread) + Math.sin(t * 3.0 + i * 2.1) * chH * 0.12;
-            ox = Math.sin(t * 1.5 + i * 1.9) * chW * 0.36 * spread;
-          } else {
-            // Gas rises and escapes through the open top continuously
-            const cycle = (t * 0.42 + i * 0.27) % 1;
-            oy = baseY + chH * (0.38 + cycle * 0.85);
-            ox = frac * chW * 0.55 + Math.sin(t * 2 + i) * chW * 0.07;
-          }
-        } else if (m.st === 's') {
-          oy = baseY + chH * 0.22 + Math.floor(i / 3) * chH * 0.15 + Math.sin(t * 6 + i) * 0.001;
-          ox = ((i % 3) - 1) * chW * 0.22 * spread;
-        } else {
-          // Liquid or aqueous: gently drifting & spread out
-          oy = baseY + chH * 0.32 + Math.sin(t * 2.1 + i * 1.4) * chH * 0.09;
-          ox = frac * chW * 0.74 * spread + Math.cos(t * 1.3 + i) * chW * 0.06;
-        }
-      }
-      placeMolecule(idx, m.f, center.x + ox, oy, center.z + oz, molScale, t * (m.st === 's' ? 0.3 : 1.2) + i);
-    });
-
-    // Real-time 3D observable effects: fire/sparks for burning, bubbles/vapor for gas
-    if (r.ran) {
-      const isBurn = r.caseId === 'wool' || r.caseId === 'magnesium' || r.caseId === 'wood';
-      const isGas = Boolean(plan.lamps.gas);
-      if (isBurn && p > 0.18) {
-        const flash = p < 0.85 ? 1 : 0.45 + 0.25 * Math.sin(t * 5);
-        const nFlame = 18;
-        for (let i = 0; i < nFlame && fxCount < MAX_FX; i++) {
-          const cyc = (t * 1.5 + i * 0.19) % 1;
-          const fx = center.x + Math.sin(i * 2.7 + t * 3) * chW * 0.26 * (1 - cyc * 0.5);
-          const fz = center.z + Math.cos(i * 3.1 + t * 2.5) * chD * 0.22 * (1 - cyc * 0.5);
-          const fy = baseY + chH * (0.2 + cyc * 0.58);
-          const rad = molScale * (0.48 - cyc * 0.28) * flash;
-          v.set(fx, fy, fz);
-          sc.set(rad, rad * 1.3, rad);
-          m4.compose(v, q, sc);
-          fxMesh.setMatrixAt(fxCount, m4);
-          const flameHex = r.caseId === 'magnesium'
-            ? (cyc < 0.45 ? '#fffdf0' : '#ffd875')
-            : (cyc < 0.35 ? '#ffb838' : '#e85d1a');
-          fxMesh.setColorAt(fxCount, col.copy(ink(flameHex)));
-          fxCount++;
-        }
-      }
-      if (isGas && p > 0.25) {
-        const nBub = 16;
-        for (let i = 0; i < nBub && fxCount < MAX_FX; i++) {
-          const cyc = (t * 0.65 + i * 0.17) % 1;
-          const maxH = r.sealed ? 0.84 : 1.18;
-          const bx = center.x + Math.sin(i * 4.3 + t * 1.8) * chW * 0.32;
-          const bz = center.z + Math.cos(i * 2.9 + t * 1.4) * chD * 0.25;
-          const by = baseY + chH * (0.22 + cyc * (maxH - 0.22));
-          const rad = molScale * (0.26 + 0.18 * Math.sin(cyc * Math.PI));
-          v.set(bx, by, bz);
-          sc.set(rad, rad, rad);
-          m4.compose(v, q, sc);
-          fxMesh.setMatrixAt(fxCount, m4);
-          fxMesh.setColorAt(fxCount, col.copy(ink(r.caseId === 'dryice' ? '#d8e8f4' : '#c8c2b8')));
-          fxCount++;
-        }
-      }
-    }
-
-    atomMesh.count = idx.n;
-    atomMesh.instanceMatrix.needsUpdate = true;
-    if (atomMesh.instanceColor) atomMesh.instanceColor.needsUpdate = true;
-    fxMesh.count = fxCount;
-    fxMesh.instanceMatrix.needsUpdate = true;
-    if (fxMesh.instanceColor) fxMesh.instanceColor.needsUpdate = true;
-  };
-
-  render();
-  group.userData.sync = (fx, stt) => {
-    st.f = fx;
-    st.state = stt;
-    const r = changeRead(stt, fx.id);
-    if (r.sig !== st.lastSig) {
-      st.lastSig = r.sig;
-      st.wasRan = r.ran;
-      st.anim = r.ran ? 0.01 : 0;
-    } else if (r.ran && !st.wasRan) {
-      st.wasRan = true;
-      st.anim = 0.01;
-    } else if (!r.ran) {
-      st.wasRan = false;
-      st.anim = 0;
-    }
-    render();
-  };
-  group.userData.tick = (dt, still) => {
-    if (still) return;
-    st.clock += dt;
-    if (st.wasRan && st.anim < 1) st.anim = Math.min(1, st.anim + dt / 2.2);
-    render();
-  };
-  return group;
-}
+const dressChangePot = vesselDress(changeVessels);
 
 registerFixture('changepot', { paint: paintChangePot, run: runChangePot, dress3d: dressChangePot });
 

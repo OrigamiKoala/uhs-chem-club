@@ -21,6 +21,8 @@
 import { registerFixture } from './lode-registry.js';
 import { C, frameOf, say, title, glide, since, paintPick, signed } from './lode-draw.js';
 import { LIGANDS, OCT_DIRS, SQ_DIRS, complexCharge, fitTurn } from '../../engine/lodedata.js';
+import { vesselDress } from './vessel-dress.js';
+import { liveDress } from './lode-3d.js';
 
 const TET_DIRS = [[1, 1, 1], [-1, -1, 1], [-1, 1, -1], [1, -1, -1]].map(v => v.map(x => x / Math.sqrt(3)));
 const DONOR_INK = { O: '#b5573a', N: '#6f8fb0', Cl: '#7fa04a', C: '#55524c', F: '#a8c48a' };
@@ -91,14 +93,18 @@ function paintBeaker(ctx, f, state, b) {
   const mix = Math.min(1, g / p.steps);
   const lerp = (a, c, t) => Math.round(a + (c - a) * t);
   const tint = `rgb(${lerp(143, 59, mix)},${lerp(180, 63, mix)},${lerp(216, 158, mix)})`;
-  ctx.fillStyle = tint; ctx.globalAlpha = 0.85;
-  ctx.fillRect(F.x(fx + 2), F.y(fy + fh * 0.35), F.len(fw - 4), F.len(fh * 0.65 - 1));
-  ctx.globalAlpha = 1;
-  ctx.strokeStyle = C.dust; ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.moveTo(F.x(fx + fw * 0.35), F.y(fy)); ctx.lineTo(F.x(fx + fw * 0.35), F.y(fy + fh * 0.3)); ctx.lineTo(F.x(fx), F.y(fy + fh));
-  ctx.lineTo(F.x(fx + fw), F.y(fy + fh)); ctx.lineTo(F.x(fx + fw * 0.65), F.y(fy + fh * 0.3)); ctx.lineTo(F.x(fx + fw * 0.65), F.y(fy));
-  ctx.stroke(); ctx.lineWidth = 1;
+  // At 3D On a glass flask of the solution stands here instead, holding its complex ions (`beakerVessels`).
+  // (the live screen paints with `scope: '3d-live'`, the plate with `bodies`: both are 3D On)
+  if (!b.bodies && b.scope !== '3d-live') {
+    ctx.fillStyle = tint; ctx.globalAlpha = 0.85;
+    ctx.fillRect(F.x(fx + 2), F.y(fy + fh * 0.35), F.len(fw - 4), F.len(fh * 0.65 - 1));
+    ctx.globalAlpha = 1;
+    ctx.strokeStyle = C.dust; ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(F.x(fx + fw * 0.35), F.y(fy)); ctx.lineTo(F.x(fx + fw * 0.35), F.y(fy + fh * 0.3)); ctx.lineTo(F.x(fx), F.y(fy + fh));
+    ctx.lineTo(F.x(fx + fw), F.y(fy + fh)); ctx.lineTo(F.x(fx + fw * 0.65), F.y(fy + fh * 0.3)); ctx.lineTo(F.x(fx + fw * 0.65), F.y(fy));
+    ctx.stroke(); ctx.lineWidth = 1;
+  }
   say(ctx, `Ammonia added: ${p.added} of ${p.steps}`, F.x(fx), F.y(f.size.h - 3.2), F.size(1.9, 6.2), { color: C.dust });
   // The window: one Cu²⁺ and its six ligands, the four in the plane changing to ammonia one a press.
   const wx = 36; const wy = 6; const ww = f.size.w - wx - 3; const wh = f.size.h - 15;
@@ -124,7 +130,36 @@ function runBeaker(state, fid) {
   return { stamp: {} };
 }
 
-registerFixture('beaker', { paint: paintBeaker, run: runBeaker, live: () => true });
+/**
+ * The flask at 3D On (the 3D reaction kit, `vessel-dress.js`): a glass flask of the solution, its tint the flat picture's, holding four copper
+ * complex ions. Each has as many ammonia molecules in its plane as the presses have added (of four), the rest of its six places water, the
+ * same change the window beside it shows on one ion. Water molecules of the solution are not drawn: each ion already carries six ligands.
+ */
+function beakerVessels(f) {
+  const p = f.props;
+  const mix = Math.min(1, p.added / p.steps);
+  const lerp = (a, c, t) => Math.round(a + (c - a) * t);
+  const tint = `#${[lerp(143, 59, mix), lerp(180, 63, mix), lerp(216, 158, mix)].map(v => v.toString(16).padStart(2, '0')).join('')}`;
+  const k = Math.round(mix * 4);
+  const ion = k ? `Cu(NH3)${k}(H2O)${6 - k} 2+` : 'Cu(H2O)6 2+';
+  const fh = f.size.h - 15;
+  return [{ key: 'flask', shape: 'flask', x: 5 + 13, y: 9 + fh * 0.62, w: 18, d: 18, h: Math.min(22, fh), liquid: { level: 0.5, tint }, solvent: false, sig: 'flask', contents: [{ f: ion, phase: 'aq', n: 4 }] }];
+}
+const flaskDress = vesselDress(beakerVessels);
+
+/** The flask's glass beside the live screen the kit gives every live fixture (`lode-3d.js`). */
+function dressBeaker(f, state, c) {
+  const g = new c.THREE.Group();
+  const screen = liveDress({ paint: paintBeaker })(f, state, c);
+  const glass = flaskDress(f, state, c);
+  g.add(screen, glass);
+  g.userData.sync = (fx, st) => { screen.userData.sync?.(fx, st); glass.userData.sync(fx, st); };
+  g.userData.update = (fx, st) => screen.userData.update?.(fx, st);
+  g.userData.tick = (dt, still) => { screen.userData.tick?.(dt, still); glass.userData.tick(dt, still); };
+  return g;
+}
+
+registerFixture('beaker', { paint: paintBeaker, run: runBeaker, live: () => true, dress3d: dressBeaker });
 
 /* ================================================================== cplx */
 

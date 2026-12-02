@@ -17,6 +17,9 @@ import { HEAT_KIT, HEAT_BOUNDS, HEAT_RECORDER } from './heat.js';
 import { paintPiece as heatPiece, paintFixture as heatFixture, faceKey as heatFaceKey } from './heat-draw.js';
 import { fixtureHandler, pieceDef, pieceKinds, allFixtureHandlers } from './ph-registry.js';
 import { bodiesDress } from './ph-3d.js';
+import { drivenDress } from './vessel-drive.js';
+import { windowSpecies, windowOf } from './ph-read.js';
+import { speciesKey } from '../../engine/molecules3d.js';
 import { markReplay, replayView, replayMark, demoView } from './ph-replay.js';
 import { revealTable } from './commit-gate.js';
 import './ph-tour.js';
@@ -75,8 +78,34 @@ const piece3d = (p, state, c) => {
   if (def?.piece3d) return def.piece3d(p, state, c);
   return HEAT_KIT.piece3d(p, state, c);
 };
+/**
+ * The instruments whose spheres are separate particles of a solution stand them in glass at 3D On (the 3D reaction kit in driven mode,
+ * `vessel-drive.js`): every window the painter draws becomes a glass of water with the same spheres at the same places, now in depth too.
+ * In a flask the spheres are the molecules and ions its legend names. Left as spheres over the plate: the instruments whose spheres are the
+ * atoms of one drawn molecule (pour, transfer) or marks on a strip, burette or rig.
+ */
+const GLASS_KINDS = new Set(['phflask', 'phmix', 'phneut', 'phrace', 'phscale', 'phsolid']);
+
+/** The species each ink of a flask's window stands for, from its own legend (`windowSpecies`). */
+function inkSpecies(f) {
+  if (f.kind !== 'phflask') return () => null;
+  let sp;
+  try { sp = windowSpecies(windowOf(f.props)); } catch { return () => null; }
+  const map = new Map([[sp.whole.ink.toLowerCase(), sp.whole.name], ...sp.parts.map(x => [x.ink.toLowerCase(), x.name])]);
+  return d => { const n = map.get(String(d.color).toLowerCase()); return n ? speciesKey(n) : null; };
+}
+
+const glassDress = h => drivenDress({
+  windows: (f, state, found) => {
+    const species = inkSpecies(f);
+    return found.map(w => ({ ...w, view: 'side', shape: 'tank', depth: Math.min(w.w, w.h) * 0.8, height: Math.min(w.h, 16), liquid: { level: 0.94 }, species, spin: () => 0.5 }));
+  },
+  rest: (f, state, c, outside) => bodiesDress(f, state, c, paintHandler(h, '3d'), outside)
+});
+
 const dress3d = (f, state, c) => {
   const h = fixtureHandler(f.kind);
+  if (GLASS_KINDS.has(f.kind) && hasBodies(h, f)) return glassDress(h)(f, state, c);
   const base = h?.dress3d ? h.dress3d(f, state, c) : HEAT_KIT.dress3d(f, state, c);
   if (!hasBodies(h, f)) return base;
   const bodies = bodiesDress(f, state, c, paintHandler(h, '3d'));
