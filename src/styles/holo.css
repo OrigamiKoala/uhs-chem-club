@@ -1909,3 +1909,35 @@
 .settings-slider:focus-visible { outline: 1px solid var(--accent-amber); outline-offset: 2px; }
 
 .settings-submit { width: 100%; }
+
+/* Manifest 30-A (side leads): the struck-off manifest page, drawn flat. A held piece is typed onto its line. */
+.case-manifest {
+  margin-bottom: 1.1rem;
+  padding: 1rem 1.15rem 1.1rem;
+  background: var(--plate-100);
+  border: 1px solid var(--border-durasteel);
+  border-top: 1px solid rgba(150, 124, 80, 0.7);
+}
+.case-manifest-title {
+  margin: 0 0 0.2rem;
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent-gold);
+}
+.case-manifest-struck { margin: 0 0 0.75rem; font-family: var(--font-mono); font-size: 0.74rem; color: var(--text-muted); }
+.case-manifest-rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.case-manifest-row { padding: 0.5rem 0 0.55rem; border-top: 1px solid var(--border-subtle); }
+.case-manifest-line { font-family: var(--font-mono); font-size: 0.76rem; letter-spacing: 0.04em; color: var(--text-muted); }
+.case-manifest-row.has-piece .case-manifest-line { color: var(--text-bright); }
+.case-manifest-row.is-complete .case-manifest-line { color: var(--accent-gold); }
+.case-manifest-piece {
+  margin: 0.3rem 0 0;
+  padding-left: 0.5rem;
+  border-left: 1px solid var(--accent-amber);
+  font-size: 0.84rem;
+  line-height: 1.45;
+  color: var(--text-primary);
+}
+.case-manifest-out { margin: 0.3rem 0 0; font-family: var(--font-mono); font-size: 0.7rem; color: var(--text-muted); }

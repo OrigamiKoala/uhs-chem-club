@@ -12,7 +12,7 @@
  *     nobody waits longer than 12 s at a stretch, everybody reaches every stop of their schedule.
  *  4. Lines: each at most 25 words; no digits; none of the words the story bible bans from narrative or
  *     that give an atom a motive.
- *  5. Tasks and unlocks name real things: the giver, the item spot (clear and reachable), the benches
+ *  5. Tasks (worlds whose side leads are not built yet) and unlocks name real things: the giver, the item spot (clear and reachable), the benches
  *     (that world's quest ids) and clues (`CLUES`); every task's note resolves in the lore notebook;
  *     ids are unique across worlds.
  *  6. Nothing under src/npc or src/three/npc pays XP or grades.
@@ -217,8 +217,12 @@ console.log('npc: across worlds');
   const names = CREW_WORLDS.flatMap(w => w.crew.map(c => c.name));
   const dupN = names.filter((n, i) => names.indexOf(n) !== i);
   if (dupN.length) bad.push(`names used twice: ${dupN.join(', ')}`);
-  const withoutTask = CREW_WORLDS.filter(w => Object.keys(w.tasks).length !== 1).map(w => w.key);
-  if (withoutTask.length) bad.push(`worlds without exactly one task: ${withoutTask.join(', ')}`);
+  // Each world's errand: its old task in its crew file, or (once its side leads are built) the story lead that grew
+  // out of it (`fromTask`); `verify:leads` checks the leads themselves.
+  const { LEAD_WORLDS } = await import('../src/npc/leads.js');
+  const errands = w => LEAD_WORLDS.find(l => l.key === w.key).leads.filter(l => l.fromTask).length;
+  const withoutTask = CREW_WORLDS.filter(w => errands(w) !== 1 || Object.keys(w.tasks).length > 1).map(w => w.key);
+  if (withoutTask.length) bad.push(`worlds without exactly one task or story lead grown from one: ${withoutTask.join(', ')}`);
   check(!bad.length, `${CREW_WORLDS.length} worlds, ${ids.length} people, unique ids, names and tasks`, bad.join('\n         '));
 }
 

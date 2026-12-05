@@ -200,7 +200,7 @@ the epilogue baseline are whole without them. Every piece reads on its own; a th
 
 | Thread | Pieces, one per lead (worlds in road order; any order is legal) |
 |---|---|
-| **Deepcut Seven** | Tallow: the raiders' tarp is stenciled DC-7, a station struck off thirty years ago, and they took food, not salt. Kettle: a log page carries "A.R." and a Deepcut Seven shift number. Cinder Halo: a lost radiation badge reads "A. Renko"; The Catalyst has worked beside the core for years. |
+| **Deepcut Seven** | Tallow: the raiders' tarp is stenciled DC-7, a station struck off thirty years ago, and they took the refinery's ration packs as well as salt: food for a crew. Kettle: a log page carries "A.R." and a Deepcut Seven shift number. Cinder Halo: a lost radiation badge reads "A. Renko"; The Catalyst has worked beside the core for years. |
 | **Lamp Station Nine** | Lanternfall: the dark glass is Station Nine's lamp pattern, and a far flicker is an old distress flare, still fired. Bellows: the warm cylinder carries Station Nine's stamp. Quicklight: Signe Tarrant answers on the dead emergency carrier. |
 | **Crucible Four** | Ember Reach: the pipe was cut with Crucible Four's tools, and the tapped heat is enough to warm a shelter where people live. Lodestone: the drum routes are Marcus Teale's. Cinder Halo: his guardian workshop. |
 | **Dry Basin Twelve** | Mirrowen: the drum seal is Dry Basin Twelve's, and the drum held still waste: they were making drinking water. Teeter: Ezra Pine asks the player to find his twin's mark on the night pumps, and gives them a message. Brinewire: the plating clamp is Rin's; the player delivers Ezra's message. |

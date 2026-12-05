@@ -81,6 +81,9 @@ export const CREW = Object.freeze([
         ['We pump salty water up from under the flat, boil the water off, and collect the white salt crystals left behind.'],
         ['Someone shut off the conveyor belt during the raid. The log shows someone pulled the emergency switch by hand.']
       ],
+      afterBench: {
+        'q6-weigh': [['Dario still mutters about the ration crate the raiders broke open. Nobody had counted the packs before the raid.']]
+      },
       afterClue: {
         clue_tallow_slag: [['A heavy lump of metal inside a salt bin would have wrecked my crusher if it had come down the belt.']]
       }
@@ -114,7 +117,8 @@ export const CREW = Object.freeze([
       default: [
         ['Half the crew thinks the Fifth Guild turned our salt into gold. I have shoveled salt for twenty years, and salt stays salt.'],
         ['Watch the wind out here. Every afternoon it blows salt dust off the piles right into your face.'],
-        ['Witnesses saw the raiders hauling a crate that looked way too heavy for two people to carry.']
+        ['Witnesses saw the raiders hauling a crate that looked way too heavy for two people to carry.'],
+        ['Orrin was on watch the night of the raid. He saw them closer than anyone did.']
       ]
     }
   },
@@ -139,7 +143,6 @@ export const CREW = Object.freeze([
       { post: 'hauler-watch', act: 'look', for: [40, 60] },
       { post: 'bag-dock', act: 'idle', for: [15, 25] }
     ],
-    task: 'tallow-tarp',
     talk: {
       default: [
         ['Quiet tonight, so I am keeping my eyes on the west flat near the old cargo truck.']
@@ -149,31 +152,11 @@ export const CREW = Object.freeze([
 ]);
 
 /**
- * Side tasks. No XP and nothing gated (the Learn track pays none): the reward is the thank-you and a note
- * filed on the Case Board (`story/lore.js`, id `crew:<task id>`).
+ * Tallow's old side task (the scorched tarp) is now the first three steps of its story lead
+ * (`src/npc/leads/tallow.js`, `fromTask: 'tallow-tarp'`). The task shape is archived in
+ * archive/2026-12-04/npc-tasks/. Empty, so the crew registry keeps one shape for every world.
  */
-export const TASKS = Object.freeze({
-  'tallow-tarp': {
-    id: 'tallow-tarp',
-    worldId: 'unit01',
-    giver: 'tallow-watch',
-    item: { label: 'Scorched Tarp Scrap', pos: [-40, 0] },
-    ask: [
-      'The night of the raid I saw two hooded figures cross the pan by the hauler, carrying a dark crate.',
-      'One snagged a tarp on the hauler\'s track. Bring me what is left of it.'
-    ],
-    remind: ['The scrap should still be by the hauler\'s tracks, at the west edge of the yard.'],
-    thanks: [
-      'That is it. Scorched along one edge, as if it touched something very hot.',
-      'I will log it. Whatever they carried, it was not salt.'
-    ],
-    note: {
-      title: 'Tallow · Night Watch Report',
-      speaker: 'Orrin Sabe',
-      text: 'A tarp scrap from the raiders\' crate, found by the hauler. One edge is scorched, as if it touched something very hot.'
-    }
-  }
-});
+export const TASKS = Object.freeze({});
 
 /** The yaw a member faces at a post (bodies face +z at yaw 0). */
 export function postFace(post) {

@@ -151,6 +151,8 @@ function contentsOf(state, zone) {
 
 /** How many particles a crate stands for, in a balance's unit, and what it weighs. */
 function crateLoad(p, unit) {
+  // Goods (a ration pack, a crate of them) are weighed, never counted as particles: they have no formula.
+  if (p.props.goods) return { species: null, grams: p.props.grams ?? 0, particles: 0, weight: p.props.grams ?? 0, sealed: true };
   const species = p.props.species;
   const m = speciesMass(species);
   if (unit === 'g') {
@@ -595,6 +597,7 @@ function weigh(state, f) {
   if (f.noRun) return null;
   const read = scaleRead(state, f.id);
   if (!read.crate) return { noop: 'There is nothing on the scale to weigh.' };
+  if (read.crate.props.goods) return { noop: 'The scale reads its own dial; nothing to log.' };
   return { x: speciesMass(read.crate.props.species), y: read.weight, label: read.crate.label };
 }
 
@@ -665,7 +668,7 @@ export function massTable(spec) {
   return { kit: MASS_KIT_ID, bounds: { ...MASS_BOUNDS }, tools: [], recorder: MASS_RECORDER, ...spec };
 }
 
-/** A crate or a drum: a rect piece standing in a pan, sealed or open (`props {species, n | grams, sealed?, note?}`). */
+/** A crate or a drum: a rect piece standing in a pan, sealed or open (`props {species, n | grams, sealed?, note?}`), or goods that are only weighed (`props {goods: true, grams}`). */
 export const crate = (id, label, at, props) => ({ id, kind: 'crate', label, at, props });
 
 const PANS_Y = 50;

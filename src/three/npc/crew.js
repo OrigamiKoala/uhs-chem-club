@@ -1,6 +1,8 @@
 /**
  * crew.js — a world's crew, alive: the simulation (`src/npc/crew-sim.js`) moving the bodies
- * (`figures.js`), [E] TALK targets, the talk card (`ui/npc-card.js`) and the side task's item.
+ * (`figures.js`), [E] TALK targets, the talk card (`ui/npc-card.js`), and the world's side leads (`src/npc/leads/`):
+ * the item a lead has the player find, the props it has them look at, choose between or work at (`lead-props.js`),
+ * and the field check it opens (`ui/field-check.js`).
  *
  * A world builds one in its constructor (3D On with a renderer only, through `attach.js`) and calls
  * `update(delta, cameraPos)` every frame. The walk grid fills a few milliseconds a frame on the first
@@ -24,7 +26,11 @@ import { isTouchPrimary } from '../tier.js';
 import { aimBox } from '../aim-target.js';
 import { bayBoxes } from '../bench-bay.js';
 import { WalkGrid, CrewSim, bayRects, CREW_RADIUS } from '../../npc/crew-sim.js';
-import { talkFor, TASK_FLAG } from '../../npc/talk.js';
+import { talkFor } from '../../npc/talk.js';
+import {
+  LEAD_FLAG, isOffered, currentStep, meets, carrying, leadTargets, targetAction, advance, migrateTask, stepsDone
+} from '../../npc/lead-state.js';
+import { leadLoreId } from '../../npc/leads.js';
 import { makeFigure, preloadCrew } from './figures.js';
 import { openLineCard, closeLineCard, isLineCardOpen, setCrewCarry } from '../../ui/npc-card.js';
 
@@ -93,7 +99,7 @@ function buildCrumple(w, d, color, { rough = 0.9, folds = 1 } = {}) {
 }
 
 /**
- * A side task's item, by `item.kind`: tarp (Tallow's scrap), cloth, glove, paper, glass (a dark shard),
+ * A lead's found item, by `item.kind`: tarp (Tallow's scrap), cloth, glove, paper, glass (a dark shard),
  * metal (a small stamped plate: a tag, a badge, a clamp jaw) or bolt (a short steel cylinder: a bolt, a seal,
  * a filter, a flare casing). Every item lies flat on the ground and casts its own small shadow.
  */
@@ -125,12 +131,13 @@ function buildItem(kind) {
 export class Crew {
   /**
    * @param {object} world   the world (colliders, getTerrainHeight, benchAnchor, data, scene, cover?)
-   * @param {object} spec    { worldId, crew, posts (with `face`), tasks, walk (WalkGrid options), renderer }
+   * @param {object} spec    { worldId, crew, posts (with `face`), leads, leadProps, walk (WalkGrid options), renderer }
    */
-  constructor(world, { worldId, crew, posts, tasks, walk = {}, renderer = null }) {
+  constructor(world, { worldId, crew, posts, leads = [], leadProps = null, walk = {}, renderer = null }) {
     this.world = world;
     this.worldId = worldId;
-    this.tasks = tasks || {};
+    this.leads = leads;
+    this.leadProps = leadProps;
     this.lite = isTouchPrimary();
     this.renderer = renderer;
     this.uploads = [];             // textures waiting to go to the GPU
@@ -151,17 +158,21 @@ export class Crew {
     this.hidden = false;
     this._blobGeo = new THREE.PlaneGeometry(0.9, 0.9).rotateX(-Math.PI / 2);
     this._blobMat = new THREE.MeshBasicMaterial({ map: blob(), transparent: true, depthWrite: false, toneMapped: false });
-    this.items = new Map();        // task id -> mesh
-    for (const task of Object.values(this.tasks)) {
-      if (task.worldId !== worldId) continue;
-      const mesh = buildItem(task.item.kind);
-      const [x, z] = task.item.pos;
-      mesh.position.set(x, world.getTerrainHeight(x, z), z);
-      mesh.rotation.y = 0.7;
-      mesh.visible = false;
-      this.group.add(mesh);
-      this.items.set(task.id, mesh);
+    this.items = new Map();        // `${lead id}/${item id}` -> { mesh, lead, index }
+    for (const lead of this.leads) {
+      lead.steps.forEach((step, index) => {
+        if (step.do !== 'find') return;
+        const mesh = buildItem(step.item.kind);
+        const [x, z] = step.item.pos;
+        mesh.position.set(x, world.getTerrainHeight(x, z), z);
+        mesh.rotation.y = 0.7;
+        mesh.visible = false;
+        this.group.add(mesh);
+        this.items.set(`${lead.id}/${step.item.id}`, { mesh, lead, index });
+      });
     }
+    this._leadCtx = null;
+    this._leadCtxAt = -1;
     preloadCrew(crew.map(c => c.model), { lite: this.lite });
     this.load(crew);
   }
@@ -241,8 +252,41 @@ export class Crew {
     }
   }
 
-  taskState(taskId) {
-    return session.getFlag(TASK_FLAG(taskId)) || null;
+  /** A lead's flag value. A lead grown from an old side task picks up that task's progress the first time it is read. */
+  leadRaw(lead) {
+    const raw = session.getFlag(LEAD_FLAG(lead.id));
+    if (raw != null) return raw;
+    if (lead.fromTask) {
+      const moved = migrateTask(lead, session.getFlag(`npc_task_${lead.fromTask}`));
+      if (moved != null) {
+        session.setFlag(LEAD_FLAG(lead.id), moved);
+        return moved;
+      }
+    }
+    return null;
+  }
+
+  /** What the leads' `requires` are read against: every cleared bench ('unitNN/qid') and every clue held. Re-read twice a second at most. */
+  leadCtx() {
+    const now = typeof performance !== 'undefined' ? performance.now() : 0;
+    if (this._leadCtx && now - this._leadCtxAt < 500) return this._leadCtx;
+    const cleared = new Set();
+    for (const [k, v] of Object.entries(session.learn || {})) if (k !== 'saga' && v?.completedAt) cleared.add(k);
+    const saga = session.getSaga ? session.getSaga() : { clues: [] };
+    this._leadCtx = { cleared, clues: new Set(saga.clues || []) };
+    this._leadCtxAt = now;
+    return this._leadCtx;
+  }
+
+  /** Store a lead's new flag value and file what it earned: the old task's note at its third step, the lead's note when done. */
+  setLead(lead, next) {
+    const before = stepsDone(lead, this.leadRaw(lead));
+    session.setFlag(LEAD_FLAG(lead.id), next);
+    const after = stepsDone(lead, next);
+    if (lead.fromTask && lead.taskNote && before < 3 && after >= 3) session.recordNotebook?.(`crew:${lead.fromTask}`);
+    if (next === 'done' && lead.note) session.recordNotebook?.(leadLoreId(lead));
+    this._leadCtx = null;
+    this.syncCarry();
   }
 
   /** The player arrived on this world (true) or left it (false). */
@@ -266,9 +310,7 @@ export class Crew {
 
   syncCarry() {
     let label = null;
-    for (const t of Object.values(this.tasks)) {
-      if (t.worldId === this.worldId && this.taskState(t.id) === 'carrying') label = t.item.label;
-    }
+    for (const lead of this.leads) label = carrying(lead, this.leadRaw(lead)) || label;
     setCrewCarry(label);
   }
 
@@ -311,8 +353,13 @@ export class Crew {
       }
     });
 
-    // Items lie where they are while their task waits on them.
-    for (const [id, mesh] of this.items) mesh.visible = this.taskState(id) === 'asked';
+    // An item lies where it is while its find step is the one open.
+    const lctx = this.leadCtx();
+    for (const it of this.items.values()) {
+      const raw = this.leadRaw(it.lead);
+      const cur = currentStep(it.lead, raw);
+      it.mesh.visible = Boolean(cur && cur.index === it.index && isOffered(it.lead, raw, lctx) && meets(cur.step.requires, lctx));
+    }
 
     // Walking off ends a talk.
     if (this.talking) {
@@ -337,7 +384,7 @@ export class Crew {
     fig.play(m.state === 'act' ? m.act : 'idle');
   }
 
-  /** [E] targets: each person within talking reach, and a task item lying in the world. */
+  /** [E] targets: each person within talking reach, a lead's item lying in the world, and a lead prop its open step answers at. */
   aimTargets(eye) {
     if (!this.active || this.hidden || !this.sim) return [];
     const out = [];
@@ -351,12 +398,21 @@ export class Crew {
         boxes: [aimBox([m.x, y + 0.92, m.z], [0.32, 0.92, 0.28], m.yaw)]
       });
     }
-    for (const [id, mesh] of this.items) {
-      if (!mesh.visible) continue;
-      out.push({
-        kind: 'npc-item', taskId: id, reach: 2.6,
-        boxes: [aimBox([mesh.position.x, mesh.position.y + 0.15, mesh.position.z], [0.45, 0.25, 0.45])]
-      });
+    const lctx = this.leadCtx();
+    for (const lead of this.leads) {
+      const raw = this.leadRaw(lead);
+      for (const t of leadTargets(lead, raw, lctx)) {
+        if (t.kind === 'find') {
+          const it = this.items.get(`${lead.id}/${t.ref}`);
+          if (!it?.mesh.visible) continue;
+          const p = it.mesh.position;
+          out.push({ kind: 'npc-lead', lead, target: t, reach: 2.6, boxes: [aimBox([p.x, p.y + 0.15, p.z], [0.45, 0.25, 0.45])] });
+          continue;
+        }
+        const at = this.leadProps?.at(lead.id, t.ref);
+        if (!at) continue;
+        out.push({ kind: 'npc-lead', lead, target: t, reach: 2.8, boxes: [aimBox([at.x, at.y + at.height / 2 + 0.1, at.z], [0.6, at.height / 2 + 0.15, 0.6])] });
+      }
     }
     return out;
   }
@@ -367,15 +423,11 @@ export class Crew {
       const def = hit.member.def;
       return { prompt: `[E] TALK TO ${def.name.toUpperCase()}`, act: () => this.talk(hit.member.id) };
     }
-    if (hit.kind === 'npc-item') {
-      const task = this.tasks[hit.taskId];
-      return {
-        prompt: `[E] TAKE ${task.item.label.toUpperCase()}`,
-        act: () => {
-          session.setFlag(TASK_FLAG(task.id), 'carrying');
-          this.syncCarry();
-        }
-      };
+    if (hit.kind === 'npc-lead') {
+      const { lead, target } = hit;
+      const step = currentStep(lead, this.leadRaw(lead))?.step;
+      const verb = step?.verb || { find: 'TAKE', inspect: 'LOOK AT', choose: 'CHOOSE', check: 'WORK AT' }[target.kind];
+      return { prompt: `[E] ${verb} ${target.label.toUpperCase()}`, act: () => this.workLead(lead, target) };
     }
     return null;
   }
@@ -392,13 +444,12 @@ export class Crew {
     const turn = this.turns.get(memberId) || 0;
     const res = talkFor(def, {
       cleared, clues: new Set(saga.clues || []), turn,
-      tasks: this.tasks, taskState: def.task ? this.taskState(def.task) : null
+      leads: this.leads.map(lead => ({ lead, raw: this.leadRaw(lead) })), leadCtx: this.leadCtx()
     });
     if (!res.lines?.length) return;
-    if (res.task) {
-      session.setFlag(TASK_FLAG(res.task.id), res.task.next);
-      if (res.task.next === 'done') session.recordNotebook?.(`crew:${res.task.id}`);
-      this.syncCarry();
+    if (res.lead) {
+      const lead = this.leads.find(l => l.id === res.lead.id);
+      if (lead) this.setLead(lead, res.lead.next);
     } else {
       this.turns.set(memberId, turn + 1);
     }
@@ -413,13 +464,30 @@ export class Crew {
     });
   }
 
+  /** [E] on a lead's item or prop: take it, read it, choose it, or open its field check. */
+  workLead(lead, target) {
+    const raw = this.leadRaw(lead);
+    const res = targetAction(lead, raw, target.ref, this.leadCtx());
+    if (!res) return;
+    if (res.openCheck) {
+      const next = advance(lead, raw);
+      import('../../ui/field-check.js')
+        .then(m => m.openFieldCheck({ checkId: res.openCheck, worldId: this.worldId, title: target.label, onPass: () => this.setLead(lead, next) }))
+        .catch(err => console.error('Field check failed to open:', err));
+      return;
+    }
+    if (res.next !== undefined) this.setLead(lead, res.next);
+    if (res.lines?.length) openLineCard({ name: target.label, role: res.miss ? 'Not this one' : '', lines: res.lines });
+  }
+
   dispose() {
     this.disposed = true;
     if (this.talking) closeLineCard();
     setCrewCarry(null);
     for (const b of this.bodies.values()) b.fig.dispose();
     this.bodies.clear();
-    for (const mesh of this.items.values()) { mesh.geometry.dispose(); mesh.material.dispose(); }
+    for (const { mesh } of this.items.values()) { mesh.geometry.dispose(); mesh.material.dispose(); }
+    this.leadProps?.dispose();
     this._blobGeo.dispose();
     this._blobMat.dispose();
     this.group.removeFromParent();

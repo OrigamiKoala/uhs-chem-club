@@ -19,12 +19,13 @@
  *   erebus:pylon:<stage>    the transmission that opens a pylon
  *   erebus:milestone:<stage>
  *   erebus:debrief:<n>      a section of the contract debrief
- *   crew:<taskId>           a crew member's side task, done (`src/npc/tasks.js`)
+ *   crew:<taskId>           a crew member's old side task, returned (`src/npc/leads.js` `leadForTask`)
+ *   lead:<leadId>           a side lead, done: its field note (`src/npc/leads/<world>.js`)
  */
 
 import { ACTS, CLUES, SPINE_BEATS, CAMPAIGN_STORY, EPISODES } from './saga.js';
 import { QUEST1_STORY } from './quest1.js';
-import { CREW_TASKS } from '../npc/tasks.js';
+import { ALL_LEADS, leadForTask } from '../npc/leads.js';
 
 export const LORE_KINDS = {
   briefing: 'Briefing',
@@ -113,13 +114,26 @@ export function getLore(id) {
   }
 
   if (kind === 'crew') {
-    const task = CREW_TASKS[a];
-    const ep = task && EPISODES[task.worldId];
-    if (!task || !ep) return null;
+    const lead = leadForTask(a);
+    const note = lead?.taskNote;
+    const ep = lead && EPISODES[lead.worldId];
+    if (!note || !ep) return null;
     return {
-      id, kind: 'fieldnote', act: ep.act, worldId: task.worldId, sort: [ACT_ORDER.indexOf(ep.act), worldOrder(task.worldId), 40],
-      title: task.note.title, speaker: task.note.speaker, text: task.note.text,
+      id, kind: 'fieldnote', act: ep.act, worldId: lead.worldId, sort: [ACT_ORDER.indexOf(ep.act), worldOrder(lead.worldId), 40],
+      title: note.title, speaker: note.speaker, text: note.text,
       source: `${ep.worldName} · crew`
+    };
+  }
+
+  if (kind === 'lead') {
+    const lead = ALL_LEADS[a];
+    const ep = lead && EPISODES[lead.worldId];
+    if (!lead?.note || !ep) return null;
+    const order = Object.values(ALL_LEADS).filter(l => l.worldId === lead.worldId).indexOf(lead);
+    return {
+      id, kind: 'fieldnote', act: ep.act, worldId: lead.worldId, sort: [ACT_ORDER.indexOf(ep.act), worldOrder(lead.worldId), 41 + order / 100],
+      title: lead.note.title, speaker: lead.note.speaker, text: lead.note.text,
+      source: `${ep.worldName} · lead`
     };
   }
 
@@ -178,7 +192,10 @@ export function allLoreIds() {
   QUEST1_STORY.pylons.forEach((p, i) => { if (p.transmission) ids.push(`erebus:pylon:${i + 1}`); });
   Object.keys(QUEST1_STORY.milestones).forEach(m => ids.push(`erebus:milestone:${m}`));
   (QUEST1_STORY.debrief.sections || []).forEach((_, i) => ids.push(`erebus:debrief:${i}`));
-  Object.keys(CREW_TASKS).forEach(t => ids.push(`crew:${t}`));
+  for (const lead of Object.values(ALL_LEADS)) {
+    if (lead.fromTask && lead.taskNote) ids.push(`crew:${lead.fromTask}`);
+    if (lead.note) ids.push(`lead:${lead.id}`);
+  }
   return ids;
 }
 

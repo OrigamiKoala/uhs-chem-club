@@ -121,6 +121,7 @@ export function roundTo(x, step) {
  *   onLoad: (stage: object, i: number, runner: object) => void,
  *   onDispose?: () => void,
  *   onWidgetChange?: (runner: object) => void,
+ *   onFinish?: () => void,   (after the last stage's reward, in place of the debrief and practice)
  * }} cfg
  */
 export function createRunner(container, ctx, cfg) {
@@ -227,6 +228,8 @@ export function createRunner(container, ctx, cfg) {
   }
 
   function next() {
+    // A field check (`src/npc/checks/`) ends on its reward card: no story animation, no practice.
+    if (index >= STAGES.length - 1 && cfg.onFinish) { cfg.onFinish(); return; }
     if (index >= STAGES.length - 1) {
       // The quest ends on its story animation, which is Vess's debrief said over a scene (`story/quest-story.js`); a quest that
       // has none yet ends on the debrief card. Either way the player then leaves.

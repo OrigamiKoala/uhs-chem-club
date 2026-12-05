@@ -1524,6 +1524,20 @@ console.log('\nLegacy ratchet — tools/table-legacy.json\n');
     if (!tableStages.length) fail(`${q.key} is not listed in table-legacy.json but has no table stage: new quests get no line, and old ones keep theirs until converted`);
   }
   if (failures === before) ok(`${live.length} built quests: ${listed.size} unconverted (listed), ${live.length - listed.size} converted; ${tables} real table stage(s) checked`);
+
+  // Side leads' field checks (`src/npc/checks/`) are bench stages worked in the world, held to the same rules.
+  const beforeChecks = failures;
+  const { ALL_LEADS } = await import('../src/npc/leads.js');
+  const checkIds = [...new Set(Object.values(ALL_LEADS).flatMap(l => l.steps.filter(s => s.do === 'check').map(s => s.check)))];
+  for (const id of checkIds) {
+    const mod = await import(`../src/npc/checks/${id}.js`);
+    (mod.STAGES || []).forEach((st, i) => {
+      if (st.widget?.type !== 'table') { fail(`field check ${id} stage ${i + 1} is not a table`); return; }
+      const misses = [...(mod.MISSES?.[i] ? [mod.MISSES[i]] : []), ...(i === 0 ? mod.MORE_MISSES || [] : [])].map(script => ({ script }));
+      checkTableStage(`field check ${id} stage ${i + 1}`, st, mod.SOLUTIONS[i], misses);
+    });
+  }
+  if (failures === beforeChecks) ok(`${checkIds.length} side-lead field check(s) held to the same table rules`);
 }
 
 console.log('\nLayout ratchet — tools/layout-legacy.json\n');

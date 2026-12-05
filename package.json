@@ -50,6 +50,7 @@
     "verify:docs": "node tools/verify-docs.mjs",
     "verify:galaxy": "node tools/verify-galaxy.mjs",
     "verify:npc": "node tools/verify-npc.mjs",
+    "verify:leads": "node tools/verify-leads.mjs",
     "verify:solids": "node tools/verify-solids.mjs",
     "verify:vessels": "node tools/verify-vessels.mjs"
   },

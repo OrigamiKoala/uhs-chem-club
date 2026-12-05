@@ -1240,7 +1240,7 @@ class Stage {
       const crew = this.activeWorld.crew;
       const targets = crew ? [...learnWorldAimTargets(this.activeWorld, origin.y), ...crew.aimTargets(origin)] : learnWorldAimTargets(this.activeWorld, origin.y);
       const hit = pickAimTarget(origin, dir, targets);
-      if (crew && (hit?.kind === "npc" || hit?.kind === "npc-item")) return crew.interaction(hit);
+      if (crew && (hit?.kind === "npc" || hit?.kind === "npc-lead")) return crew.interaction(hit);
       if (hit?.kind === "site") {
         const site = hit.site;
         return {

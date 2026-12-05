@@ -15,6 +15,42 @@ import { QUEST_STORY } from '../story/quest-story.js';
 import { loreEntries } from '../story/lore.js';
 import { openCampaignStoryModal } from '../story/story-modal.js';
 import { WORLDS } from '../learn/curriculum.js';
+import { MANIFEST, THREADS, PIECES, piecesOf, heldPieces } from '../story/threads.js';
+import { LEAD_FLAG } from '../npc/lead-state.js';
+import { LEAD_WORLDS } from '../npc/leads.js';
+
+/**
+ * The Manifest 30-A panel: the page drawn flat, one row per thread. A held piece stamps its line; a row with
+ * pieces still out names the worlds that hold them (only worlds whose leads are built). Shown at 3D On once
+ * the player holds a piece (side leads exist only at 3D On, and the name is earned by the lead that shows it).
+ */
+function manifestMarkup() {
+  if (!tierManager.is3D()) return '';
+  const held = new Set(heldPieces(id => session.getFlag(LEAD_FLAG(id)) === 'done'));
+  if (!held.size) return '';
+  const built = new Set(LEAD_WORLDS.filter(w => !w.stub).map(w => w.worldId));
+  const worldName = id => WORLDS.find(w => w.id === id)?.world || id;
+  const rows = THREADS.map(t => {
+    const pieces = piecesOf(t.id);
+    const have = pieces.filter(p => held.has(p));
+    const out = [...new Set(pieces.filter(p => !held.has(p) && built.has(PIECES[p].world)).map(p => PIECES[p].world))];
+    const complete = have.length === pieces.length;
+    return `
+      <li class="case-manifest-row${have.length ? ' has-piece' : ''}${complete ? ' is-complete' : ''}">
+        <div class="case-manifest-line">${t.line ? `${t.line}.` : ''} ${esc(have.length ? t.title : t.row)}</div>
+        ${have.map(p => `<p class="case-manifest-piece">${esc(PIECES[p].line)}</p>`).join('')}
+        ${!complete && out.length ? `<p class="case-manifest-out">Still out: ${esc(out.map(worldName).join(', '))}</p>` : ''}
+      </li>
+    `;
+  }).join('');
+  return `
+    <section class="case-manifest">
+      <h3 class="case-manifest-title">${esc(MANIFEST.title)}</h3>
+      <p class="case-manifest-struck">${esc(MANIFEST.struck)}</p>
+      <ol class="case-manifest-rows">${rows}</ol>
+    </section>
+  `;
+}
 
 function fileUnlockedTransmissions(saga) {
   const bosses = Object.entries(session.learn || {})
@@ -181,6 +217,7 @@ export function renderCaseFile(container) {
     <div class="${isT4 ? 'in-world-terminal casefile-terminal' : 'screen-container case-screen'} m-screen m-casefile">
       ${headerMarkup}
       ${prologueMarkup}
+      ${manifestMarkup()}
       <div class="case-board">
         ${actsMarkup}
       </div>
