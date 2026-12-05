@@ -756,8 +756,7 @@ thirteen after it (`unit02`–`unit14`), 84 in all, each world with one side tas
   `afterClue` sets) and `TASKS` (one per world; `item.kind` is tarp, cloth, glove, paper, glass, metal or bolt). `src/npc/crews.js`
   registers every world (`CREW_WORLDS`: key, world id, module, class, its crew, posts and tasks) and gives `walkFor(key, world)` (the walk
   grid options) and `keepOffFor(world)` (the boss arena from `data.arena`: discs round the boss, the player's mark and between).
-  `src/npc/talk.js` picks a line set (unlocked sets first, then everyday ones, moving on each talk) and runs a task's ask → remind →
-  thanks; `src/npc/tasks.js` gathers every world's tasks for the lore notebook.
+  `src/npc/talk.js` picks a line set (a side lead's step first, then unlocked sets, then everyday ones, moving on each talk).
 - **Posts** for the thirteen later worlds were proposed by `tools/npc/pick-posts.mjs <world>` (reachable from the spawn, clear by 0.8 m,
   7 m from every bench approach and every other post, off the arena; by landmarks first, then spread over ground within 24 m of a
   bench or landmark; dealt into six rounds of three neighbouring posts, plus a task item spot) and pasted into the crew files.
@@ -783,9 +782,12 @@ thirteen after it (`unit02`–`unit14`), 84 in all, each world with one side tas
   `onInteract` advances the open talk card first; `worldColliders` appends the crew's moving discs (updated in place, so the player cannot walk
   through a person); `syncCrew` switches the standing world's crew on and the rest off; `setArenaBench` hides the crew during a boss fight.
 - **Talk card and carry chip**: `src/ui/npc-card.js` (bottom card, name + role, one line per [E]/click/tap, Esc or walking 4 m away closes).
-- **Side tasks** (one per world, chemistry-free: a dropped thing the giver saw on the night the Fifth came): state in the synced flag
-  `npc_task_<id>` (`asked`, `carrying`, `done`); done files `crew:<id>` in the lore notebook (`story/lore.js`, kind `fieldnote`), which the
-  Case Board lists with the act's notes. No XP and nothing gated. 3D Off has no crew and no tasks.
+- **Side leads** replace the old side tasks (plan `docs/plans/side-leads-plan.md`, patterns `docs/plans/side-leads-patterns.md`):
+  a step machine (`src/npc/lead-state.js`, flag `npc_lead_<id>`), per-world data (`src/npc/leads/<world>.js`, registry
+  `src/npc/leads.js`; a world not yet given leads runs its old `TASKS` entry as a three-step lead), props (`three/npc/lead-props.js`),
+  field checks (`src/npc/checks/`, opened over the world by `ui/field-check.js`), and the Manifest 30-A story (`src/story/threads.js`).
+  A finished lead files `lead:<id>` (an old task's return still files `crew:<task id>`). No XP and nothing gated; 3D Off has no leads.
+  Checked by `verify:leads`; the task code is archived in `archive/2026-12-04/npc-tasks/`.
 - **Checks**: `verify:npc` (`tools/verify-npc.mjs [world]`, starts first in `npm run verify`; loads glTF headlessly through
   `tools/lib/npc-gltf.mjs`), per world: posts clear, reachable, off bays and the arena; every leg walks clear; ten simulated minutes with a
   wandering player (no wall, bay, arena or person overlap, no ground steeper than the walk allows plus 0.15 m, no wait over 12 s, every stop

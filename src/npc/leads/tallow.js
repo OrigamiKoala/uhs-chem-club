@@ -37,7 +37,7 @@ export const LEADS = Object.freeze({
         do: 'deliver', to: 'tallow-watch',
         say: [
           'Scorched along one edge, and under the soot there is a stencil: DC-7.',
-          'That is no Guild code I know. Tomas keeps the old Guild register in the bagging shed.'
+          'That is no code I know. Tomas keeps the old Guild register in the bagging shed.'
         ]
       },
       {
@@ -45,7 +45,7 @@ export const LEADS = Object.freeze({
         remind: ['The old Guild register is in the bagging shed. See if DC-7 is in it.'],
         say: [
           'DC-7: Deepcut Seven, a Mineral Mining borehole.',
-          'Struck off thirty years ago on Manifest 30-A, "abandoned due to environmental attrition."',
+          'Struck off the Guild list thirty years ago on Manifest 30-A, marked "abandoned."',
           'In the margin, in pencil: "Crew still aboard."'
         ]
       }
@@ -82,12 +82,12 @@ export const LEADS = Object.freeze({
       },
       {
         do: 'check', prop: 'ration-crate', check: 'tallow-rations',
-        remind: ['The ration crate is on the stores scale by the bagging dock.']
+        remind: ['The ration crate is on the stores scale by the loadout.']
       },
       {
         do: 'talk', who: 'tallow-foreman',
         say: [
-          'Thirty-six packs is weeks of food for a small crew. Nobody steals that to sell.',
+          'Thirty-six packs is food for a whole crew, not something you steal to sell.',
           'Whoever raided us was feeding people.'
         ]
       }

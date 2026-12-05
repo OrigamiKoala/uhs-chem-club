@@ -16,7 +16,7 @@
 export const MANIFEST = Object.freeze({
   id: 'manifest-30a',
   title: 'Manifest 30-A',
-  struck: 'Struck off thirty years ago: abandoned due to environmental attrition.'
+  struck: 'Five stations struck off the Guild list thirty years ago, marked "abandoned."'
 });
 
 /** The people the leads meet. `station` is a thread id. */

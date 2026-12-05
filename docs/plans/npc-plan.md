@@ -97,7 +97,7 @@ to glTF with mocap walk, idle, look-around and talk clips. Details in `docs/engi
 - Line selection: latest matching `afterClue`, else latest `afterBench` (bench cleared via existing progress), else `default`. A small per-NPC index rotates through default sets so repeat talks vary.
 - While a bench is leaned-in (`mode === 'quest'`), NPCs are not aim targets.
 
-## 5. Side tasks: `src/npc/tasks.js`
+## 5. Side tasks: `src/npc/tasks.js` (archived 2026-12-04; replaced by side leads, `docs/plans/side-leads-plan.md`)
 
 Shape: `{ id, giver, ask: [lines], fetch: { fieldPointId | post, label }, thanks: [lines], caseNote }`.
 
