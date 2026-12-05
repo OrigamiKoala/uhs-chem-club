@@ -211,7 +211,7 @@ export const SPINE_BEATS = [
     act: 'act3',
     order: 4,
     title: 'Who They Really Are',
-    prereq: { clues: ['clue_kettle_ledger'] },
+    prereq: { clues: ['clue_quicklight_flare'] },
     speaker: 'Vess',
     transmission: 'Their leader goes by The Catalyst. They are the old outpost crews the Four Guilds abandoned thirty years ago.',
     onScreen: 'Old crew lists match the radio signals coming from the Fifth Guild.'
@@ -221,9 +221,9 @@ export const SPINE_BEATS = [
     act: 'act4',
     order: 5,
     title: 'The Trail Ends at Cinder Halo',
-    prereq: { clues: ['clue_tallow_slag', 'clue_kettle_ledger'] },
+    prereq: { clues: ['clue_brinewire_clamp', 'clue_lodestone_coil', 'clue_thornmere_carapace'] },
     speaker: 'Vess',
-    transmission: 'Every copper wire, sorted drum, and lead plate leads straight to Cinder Halo. They are running an old nuclear reactor there.',
+    transmission: 'Every copper wire, sorted drum, and lead plate leads straight to Cinder Halo. Whatever runs there needs lead to block nuclear radiation.',
     onScreen: 'The star map locks onto Cinder Halo as radiation warnings flash.'
   }
 ];
