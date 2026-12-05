@@ -10,9 +10,10 @@
 
 import {
   C, W, H, TAU, win, span, lerp, clamp01, alpha, rng, sky, stars, nebula, ridge, hauler, vessWindow, frame, block,
-  heatLines, person, fifthMark, brackets, scan, shake, held, setLight
+  heatLines, person, fifthMark, brackets, scan, shake, held, setLight, keyLight, mix, ground, moon, texture
 } from './kit.js';
-import { light, cone, pool, halo } from './shot.js';
+import { light, cone, pool, halo, snow } from './shot.js';
+import { heap, tank, stack, lattice, truss, building, crate, cylGrad, weather, tone, lampGlow, pipe, footShadow, smoke } from './props.js';
 
 const B1 = 6.4;
 const B2 = 7.6;
@@ -43,56 +44,83 @@ function panel(ctx, x, y, pw, ph, a, draw) {
   });
 }
 
+/** Metal in the salt: a heap of white salt in a pan at dusk, and a dark nugget of metal half-buried in it, glinting. */
 function saltPanel(ctx, pw, ph, clock) {
-  ctx.fillStyle = '#2a2420';
-  ctx.fillRect(0, ph * 0.7, pw, ph);
-  const r = rng(31);
-  for (let i = 0; i < 40; i++) {
-    const bx = 30 + r() * (pw - 60);
-    const by = ph * 0.72 - Math.sin(((bx - 30) / (pw - 60)) * Math.PI) * 60 + r() * 8;
-    block(ctx, bx, by, 12 + r() * 6, '#ece6d8', '#a69e90', '#cfc8b8');
-  }
-  block(ctx, pw * 0.52, ph * 0.5, 22, '#8a8274', '#2a2622', '#4a453e');
-  ctx.fillStyle = `rgba(255, 250, 240, ${0.4 + 0.3 * Math.sin(clock * 2)})`;
-  ctx.fillRect(pw * 0.52 - 8, ph * 0.5 - 26, 10, 2);
+  setLight({ x: pw * 0.85, y: ph * 0.35, color: '236, 200, 150', power: 0.7 });
+  sky(ctx, [[0, '#1a1614'], [0.6, '#4a3a2e'], [1, '#8a6a4a']], ph * 0.7);
+  ridge(ctx, { y: ph * 0.66, amp: 16, seed: 3101, color: '#2a2420', top: '#5a4a3a', rim: 0.6, bottom: ph * 0.72 });
+  ground(ctx, ph * 0.7, '#cfc8b8', '#8a8274', 'rgba(236, 200, 150, 0.3)', 0, 3103);
+  heap(ctx, pw * 0.5, ph * 0.86, pw * 0.8, ph * 0.3, { base: '#e6e0d2', grain: 'grit', seed: 31, lumps: 14, lumpColors: ['#f4f0e6', '#a69e90', '#d6cebd'] });
+  // The nugget: dark, metallic, a bright point of light on its edge.
+  block(ctx, pw * 0.52, ph * 0.66, 22, '#8a8274', '#1e1c1a', '#3a3632', 3105);
+  const gl = 0.5 + 0.4 * Math.sin(clock * 2);
+  light(ctx, () => lampGlow(ctx, pw * 0.52 + 6, ph * 0.66 - 22, 12, '255, 250, 240', 0.5 * gl));
+  ctx.fillStyle = `rgba(255, 250, 240, ${gl})`;
+  ctx.fillRect(pw * 0.52 + 2, ph * 0.66 - 23, 8, 1.6);
 }
 
+/** A tank that stays hot in the frost: snow falling and lying all round, none on the tank, the air above it wavering. */
 function tankPanel(ctx, pw, ph, clock) {
-  ctx.fillStyle = '#3a3e44';
-  ctx.fillRect(0, 0, pw, ph);
+  setLight({ x: pw * 0.2, y: ph * 0.2, color: '200, 210, 220', power: 0.45 });
+  sky(ctx, [[0, '#14181e'], [1, '#3a3e44']], ph);
+  ridge(ctx, { y: ph * 0.62, amp: 22, seed: 4101, color: '#2a2e34', top: '#5a5e64', rim: 0.4, snow: 0.8, bottom: ph * 0.76 });
+  ground(ctx, ph * 0.75, '#b4bcc2', '#6a7278', 'rgba(220, 226, 230, 0.4)', 0, 4103);
+  tank(ctx, pw / 2, ph * 0.78, 64, ph * 0.42, { base: '#6a5a48', hoops: 3, seed: 41, ladder: true });
+  // A ring of bare wet ground round its foot where the snow has melted.
+  ctx.fillStyle = 'rgba(40, 36, 32, 0.6)';
+  ctx.beginPath(); ctx.ellipse(pw / 2, ph * 0.78 + 3, 60, 6, 0, 0, TAU); ctx.fill();
+  heatLines(ctx, pw / 2, ph * 0.33, 60, 70, clock, 0.45);
+  // Falling snow, melting to nothing in the warm air over the tank.
   const r = rng(41);
-  ctx.fillStyle = 'rgba(236, 240, 244, 0.5)';
-  for (let i = 0; i < 140; i++) ctx.fillRect(r() * pw, r() * ph, 2, 2);
-  ctx.fillStyle = '#2a2622';
-  ctx.fillRect(0, ph * 0.75, pw, ph);
-  const g = ctx.createLinearGradient(pw / 2 - 30, 0, pw / 2 + 30, 0);
-  g.addColorStop(0, '#9a8a74');
-  g.addColorStop(1, '#3a3128');
-  ctx.fillStyle = g;
-  ctx.fillRect(pw / 2 - 28, ph * 0.3, 56, ph * 0.45);
-  heatLines(ctx, pw / 2, ph * 0.3, 60, 70, clock, 0.45);
+  for (let i = 0; i < 90; i++) {
+    const x = r() * pw;
+    const y = ((r() * ph + clock * (20 + r() * 20)) % ph);
+    const near = Math.abs(x - pw / 2) < 50 && y > ph * 0.2;
+    if (near) continue;
+    ctx.fillStyle = `rgba(236, 240, 244, ${0.5 + r() * 0.4})`;
+    ctx.beginPath(); ctx.arc(x + Math.sin(clock + i) * 4, y, 1 + r() * 1.2, 0, TAU); ctx.fill();
+  }
 }
 
+/**
+ * A foundry that ships more iron than it took in ore: the yard at night, the ore heap under its weigh board (40 t) and
+ * the iron stack under its board (50 t, in red).
+ */
 function foundryPanel(ctx, pw, ph) {
-  ctx.fillStyle = '#1d1916';
+  setLight({ x: pw * 0.5, y: ph * 0.6, color: '236, 150, 80', power: 0.7 });
+  ctx.fillStyle = '#0e0c0a';
   ctx.fillRect(0, 0, pw, ph);
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.font = '700 34px Quantico, monospace';
-  ctx.fillStyle = C.dust;
-  ctx.fillText('40 t', pw * 0.28, ph * 0.45);
-  ctx.fillStyle = C.danger;
-  ctx.fillText('50 t', pw * 0.74, ph * 0.45);
-  ctx.strokeStyle = C.steel;
-  ctx.lineWidth = 3;
-  ctx.beginPath();
-  ctx.moveTo(pw * 0.42, ph * 0.45); ctx.lineTo(pw * 0.58, ph * 0.45);
-  ctx.moveTo(pw * 0.55, ph * 0.4); ctx.lineTo(pw * 0.58, ph * 0.45); ctx.lineTo(pw * 0.55, ph * 0.5);
-  ctx.stroke();
-  for (let i = 0; i < 8; i++) block(ctx, pw * 0.6 + (i % 4) * 26, ph * 0.85 - Math.floor(i / 4) * 14, 22, '#d9d0bd', '#5b554c', '#8d8579');
-  const r = rng(51);
-  for (let i = 0; i < 8; i++) block(ctx, pw * 0.15 + r() * pw * 0.25, ph * 0.86, 14 + r() * 8, '#5a4a3a', '#2a2018', '#4a3a2c');
+  building(ctx, -20, ph * 0.78, pw + 40, ph * 0.7, { base: '#2a221c', roof: 'flat', windows: [2, 7], lit: 0.4, seed: 5101, depth: 0, fittings: false, wear: 1, litColor: '236, 150, 80' });
+  ground(ctx, ph * 0.78, '#2a2018', '#0c0908', 'rgba(236, 150, 80, 0.2)', 0, 5103);
+  const board = (x, label, color) => {
+    ctx.fillStyle = '#0c0b09';
+    ctx.fillRect(x - 46, ph * 0.22, 92, 50);
+    ctx.strokeStyle = '#4a443c';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(x - 46, ph * 0.22, 92, 50);
+    ctx.fillStyle = '#26221e';
+    ctx.fillRect(x - 2, ph * 0.22 + 50, 4, 26);
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = '700 28px Quantico, monospace';
+    ctx.fillStyle = color;
+    ctx.fillText(label, x, ph * 0.22 + 26);
+  };
+  board(pw * 0.27, '40 t', C.amber);
+  board(pw * 0.73, '50 t', C.danger);
+  heap(ctx, pw * 0.27, ph * 0.9, pw * 0.38, ph * 0.2, { base: '#4a3a2c', grain: 'rock', seed: 51, lumps: 10, lumpColors: ['#6a5644', '#2a2018', '#4a3a2c'] });
+  for (let i = 0; i < 12; i++) {
+    const row = Math.floor(i / 4);
+    const x = pw * 0.6 + (i % 4) * 26 + (row % 2) * 13 - 6;
+    const y = ph * 0.9 - row * 10;
+    ctx.fillStyle = '#4c4844';
+    ctx.fillRect(x - 11, y - 8, 22, 8);
+    ctx.fillStyle = mix('#8a857c', keyLight().color, 0.3);
+    ctx.fillRect(x - 10, y - 11, 22, 3);
+  }
 }
+
+const PLANETS = ['#a08a74', '#8a8e94', '#9a6a4a', '#b8afa0', '#7a8a6a', '#a07a5a', '#8a8274', '#6a7078', '#9a8270'];
 
 const RIM = [[200, 470], [300, 390], [410, 330], [530, 290], [650, 275], [770, 285], [880, 320], [980, 370], [1070, 440]];
 
@@ -116,14 +144,13 @@ function starMap(ctx, T, clock) {
   const head = k < RIM.length - 1 ? [lerp(RIM[k][0], RIM[k + 1][0], p - k), lerp(RIM[k][1], RIM[k + 1][1], p - k)] : RIM[RIM.length - 1];
   ctx.lineTo(head[0], head[1]);
   ctx.stroke();
+  // Each world a small sphere, lit from the rim's star off the top of the frame; brighter once the route reaches it.
+  setLight({ x: 640, y: -200, color: '236, 220, 196', power: 0.8 });
   RIM.forEach(([x, y], i) => {
     const lit = i <= p;
     const r = 12 + (i % 3) * 4;
-    const g = ctx.createLinearGradient(x - r, y - r, x + r, y + r);
-    g.addColorStop(0, lit ? '#b8afa0' : '#544e46');
-    g.addColorStop(1, '#15130f');
-    ctx.fillStyle = g;
-    ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill();
+    const tint = PLANETS[i % PLANETS.length];
+    alpha(ctx, lit ? 1 : 0.55, () => moon(ctx, x, y, r, tint, '#0c0b0a'));
     if (lit) { ctx.strokeStyle = C.amber; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x, y, r + 6, 0, TAU); ctx.stroke(); }
   });
   // The Avalon at the head of the route.
@@ -137,30 +164,57 @@ function starMap(ctx, T, clock) {
 
 /** Draw an articulated industrial leg/arm segment from (x0, y0) through knee (mx, my) to (x1, y1). */
 function strut(ctx, x0, y0, mx, my, x1, y1, w, color, rim) {
-  ctx.lineCap = 'round';
-  ctx.lineJoin = 'round';
-  ctx.strokeStyle = color;
-  ctx.lineWidth = w;
-  ctx.beginPath();
-  ctx.moveTo(x0, y0);
-  ctx.lineTo(mx, my);
-  ctx.lineTo(x1, y1);
-  ctx.stroke();
-  ctx.strokeStyle = rim;
-  ctx.lineWidth = Math.max(1.5, w * 0.22);
-  ctx.beginPath();
-  ctx.moveTo(x0 - 1, y0 - 2);
-  ctx.lineTo(mx - 1, my - 2);
-  ctx.lineTo(x1 - 1, y1 - 2);
-  ctx.stroke();
+  const L = keyLight();
+  // One shaded segment: a dark underside, the body, and a lit edge on the side facing the light.
+  const seg = (ax, ay, bx, by, wa, wb) => {
+    const nx = -(by - ay);
+    const ny = bx - ax;
+    const nl = Math.hypot(nx, ny) || 1;
+    const ux = nx / nl;
+    const uy = ny / nl;
+    const toL = (L.x - ax) * ux + (L.y - ay) * uy > 0 ? 1 : -1;
+    const quad = (k) => {
+      ctx.beginPath();
+      ctx.moveTo(ax + ux * wa / 2 * k, ay + uy * wa / 2 * k); ctx.lineTo(bx + ux * wb / 2 * k, by + uy * wb / 2 * k);
+      ctx.lineTo(bx - ux * wb / 2 * k, by - uy * wb / 2 * k); ctx.lineTo(ax - ux * wa / 2 * k, ay - uy * wa / 2 * k);
+      ctx.closePath();
+    };
+    ctx.fillStyle = tone(color, -0.45);
+    quad(1);
+    ctx.fill();
+    ctx.fillStyle = color;
+    quad(0.7);
+    ctx.fill();
+    ctx.strokeStyle = rim;
+    ctx.lineWidth = Math.max(1.2, wa * 0.16);
+    ctx.beginPath();
+    ctx.moveTo(ax + toL * ux * wa * 0.3, ay + toL * uy * wa * 0.3); ctx.lineTo(bx + toL * ux * wb * 0.3, by + toL * uy * wb * 0.3);
+    ctx.stroke();
+  };
+  // Thigh: a heavy box section; shin: a hydraulic ram, sleeve then polished rod.
+  seg(x0, y0, mx, my, w * 1.2, w);
+  const sx = lerp(mx, x1, 0.55);
+  const sy = lerp(my, y1, 0.55);
+  seg(mx, my, sx, sy, w * 0.9, w * 0.8);
+  seg(sx, sy, x1, y1, w * 0.45, w * 0.45);
+  ctx.strokeStyle = 'rgba(240, 226, 196, 0.35)';
+  ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(x1, y1); ctx.stroke();
+  // A slave cylinder braced across the knee.
+  ctx.strokeStyle = tone(color, -0.2);
+  ctx.lineWidth = Math.max(1.5, w * 0.25);
+  ctx.beginPath(); ctx.moveTo(lerp(x0, mx, 0.4), lerp(y0, my, 0.4)); ctx.lineTo(lerp(mx, x1, 0.3), lerp(my, y1, 0.3)); ctx.stroke();
+  // Foot pad.
+  ctx.fillStyle = tone(color, -0.3);
+  ctx.beginPath(); ctx.moveTo(x1 - w, y1); ctx.lineTo(x1 - w * 0.6, y1 - w * 0.5); ctx.lineTo(x1 + w * 0.6, y1 - w * 0.5); ctx.lineTo(x1 + w, y1); ctx.closePath(); ctx.fill();
   // Riveted hinge pin at the joint.
   ctx.fillStyle = '#1b1815';
   ctx.beginPath();
-  ctx.arc(mx, my, Math.max(2, w * 0.52), 0, TAU);
+  ctx.arc(mx, my, Math.max(2, w * 0.62), 0, TAU);
   ctx.fill();
   ctx.fillStyle = '#8d8579';
   ctx.beginPath();
-  ctx.arc(mx, my, Math.max(1, w * 0.24), 0, TAU);
+  ctx.arc(mx, my, Math.max(1, w * 0.26), 0, TAU);
   ctx.fill();
 }
 
@@ -188,45 +242,35 @@ function guardiansShot(ctx, lt, clock) {
   ridge(ctx, { y: gy - 120, amp: 54, seed: 31, color: '#14120f', top: '#241f1a', rim: 0.25, jag: 0.25 });
   ridge(ctx, { y: gy - 55, amp: 32, seed: 57, color: '#1b1814', top: '#2b251e', rim: 0.2, jag: 0.15 });
 
-  // Outpost yard ground and riveted bulkhead gantry in the background.
-  const gnd = ctx.createLinearGradient(0, gy, 0, H);
-  gnd.addColorStop(0, '#231f1a');
-  gnd.addColorStop(1, '#0e0c0a');
-  ctx.fillStyle = gnd;
-  ctx.fillRect(0, gy, W, H - gy);
-  ctx.fillStyle = 'rgba(214, 196, 168, 0.14)';
-  ctx.fillRect(0, gy, W, 2);
+  // Distant station silos and the gantry frame on the right.
+  tank(ctx, 957, gy, 74, 260, { base: '#26221d', hoops: 5, seed: 61, ladder: true });
+  tank(ctx, 1044, gy, 58, 210, { base: '#221e1a', hoops: 4, seed: 62, ladder: false });
+  lattice(ctx, 870, gy, 20, 290, { color: '#26221d', wTop: 14, bays: 9 });
+  lattice(ctx, 1110, gy, 20, 290, { color: '#26221d', wTop: 14, bays: 9 });
+  truss(ctx, 860, gy - 290, 1120, gy - 290, 16, { color: '#26221d' });
 
-  // Distant station silos and gantry frame on the right.
-  ctx.fillStyle = '#161411';
-  ctx.fillRect(920, gy - 260, 74, 260);
-  ctx.fillRect(1015, gy - 210, 58, 210);
-  ctx.strokeStyle = '#26221d';
-  ctx.lineWidth = 4;
-  ctx.strokeRect(860, gy - 290, 260, 290);
-  ctx.beginPath();
-  ctx.moveTo(860, gy - 290); ctx.lineTo(1120, gy - 140);
-  ctx.moveTo(1120, gy - 290); ctx.lineTo(860, gy - 140);
-  ctx.stroke();
+  // Outpost yard ground.
+  ground(ctx, gy, '#2a251f', '#0e0c0a', 'rgba(214, 196, 168, 0.14)', 0, 63);
 
-  // Hidden Fifth Guild extraction rig / sealed drum stack behind the guardian (what it protects).
+  // Hidden Fifth Guild extraction rig behind the guardian (what it protects): a riveted housing with its intake pipes
+  // glowing hot.
   const rigX = 965;
-  ctx.fillStyle = '#2c2722';
-  ctx.fillRect(rigX - 58, gy - 118, 116, 118);
-  ctx.strokeStyle = '#4a433b';
-  ctx.lineWidth = 2;
-  ctx.strokeRect(rigX - 58, gy - 118, 116, 118);
-  // Glowing amber intake pipes on the hidden rig.
-  ctx.fillStyle = `rgba(229, 155, 36, ${0.45 + 0.18 * Math.sin(clock * 3.1)})`;
-  ctx.fillRect(rigX - 42, gy - 96, 84, 8);
-  ctx.fillRect(rigX - 42, gy - 68, 84, 6);
+  crate(ctx, rigX, gy, 116, 118, { base: '#3a332c', steel: true, seed: 64 });
+  const hot = 0.45 + 0.18 * Math.sin(clock * 3.1);
+  for (const [py, pr] of [[gy - 92, 4.5], [gy - 66, 3.5]]) {
+    pipe(ctx, [[rigX - 60, py], [rigX + 60, py]], pr, { base: '#4a3a2a', flanges: true });
+    light(ctx, () => {
+      ctx.fillStyle = `rgba(229, 155, 36, ${hot})`;
+      ctx.fillRect(rigX - 56, py - pr * 0.6, 112, pr * 1.2);
+    });
+  }
   fifthMark(ctx, rigX, gy - 36, 14, C.rust, 2.5);
   heatLines(ctx, rigX, gy - 122, 70, 56, clock, 0.24);
 
-  // Scattered outpost scrap / salt crates on the ground.
-  block(ctx, 520, gy, 24, '#5a534a', '#24201c', '#3d3730');
-  block(ctx, 548, gy, 18, '#4e4840', '#1f1c18', '#332e28');
-  block(ctx, 882, gy, 26, '#625a50', '#26221e', '#413b33');
+  // Outpost scrap and crates on the ground.
+  crate(ctx, 524, gy, 30, 24, { base: '#5a534a', seed: 65 });
+  crate(ctx, 556, gy, 22, 18, { base: '#4e4840', seed: 66 });
+  crate(ctx, 882, gy, 32, 26, { base: '#625a50', seed: 67 });
 
   // --- THE GUARDIAN MACHINE (centered around gx, rising from dormant to towering guard stance) ---
   const gx = 740;
@@ -260,30 +304,47 @@ function guardiansShot(ctx, lt, clock) {
   ctx.translate(gx, bodyY);
   ctx.rotate(tilt);
 
-  const hull = ctx.createLinearGradient(-72, -74, 72, 66);
-  hull.addColorStop(0, '#6a6257');
-  hull.addColorStop(0.45, '#3b3630');
-  hull.addColorStop(1, '#1b1815');
-  ctx.fillStyle = hull;
-  ctx.beginPath();
-  ctx.moveTo(-64, -68);
-  ctx.lineTo(64, -68);
-  ctx.lineTo(78, -14);
-  ctx.lineTo(54, 56);
-  ctx.lineTo(-54, 56);
-  ctx.lineTo(-78, -14);
-  ctx.closePath();
+  // The torso is an old ore hopper turned on its side: a faceted steel body, its upper faces lit, lower ones in shadow,
+  // plate seams and rivets, rust and soot over it.
+  const body = () => {
+    ctx.beginPath();
+    ctx.moveTo(-64, -68); ctx.lineTo(64, -68); ctx.lineTo(78, -14); ctx.lineTo(54, 56); ctx.lineTo(-54, 56); ctx.lineTo(-78, -14);
+    ctx.closePath();
+  };
+  ctx.fillStyle = '#3b3630';
+  body();
   ctx.fill();
-  ctx.strokeStyle = 'rgba(214, 196, 168, 0.24)';
-  ctx.lineWidth = 2;
-  ctx.stroke();
+  ctx.save();
+  body();
+  ctx.clip();
+  ctx.fillStyle = mix('#6a6257', '#e5ae6e', 0.25);
+  ctx.beginPath(); ctx.moveTo(-64, -68); ctx.lineTo(64, -68); ctx.lineTo(78, -14); ctx.lineTo(-78, -14); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#1e1b17';
+  ctx.beginPath(); ctx.moveTo(-78, -14); ctx.lineTo(-54, 56); ctx.lineTo(-20, 56); ctx.lineTo(-40, -14); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#2a2622';
+  ctx.beginPath(); ctx.moveTo(40, -14); ctx.lineTo(78, -14); ctx.lineTo(54, 56); ctx.lineTo(20, 56); ctx.closePath(); ctx.fill();
+  weather(ctx, -80, -70, 160, 128, 1.2, 71);
+  ctx.strokeStyle = 'rgba(0, 0, 0, 0.45)';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(-78, -14); ctx.lineTo(78, -14); ctx.moveTo(0, -68); ctx.lineTo(0, -54); ctx.moveTo(0, -20); ctx.lineTo(0, 56); ctx.stroke();
+  ctx.fillStyle = '#1b1815';
+  for (let k = -60; k <= 60; k += 12) { ctx.beginPath(); ctx.arc(k, -62, 1.6, 0, TAU); ctx.arc(k * 0.9, -10, 1.6, 0, TAU); ctx.fill(); }
+  ctx.restore();
+  ctx.strokeStyle = 'rgba(214, 196, 168, 0.3)';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(-78, -14); ctx.lineTo(-64, -68); ctx.lineTo(64, -68); ctx.stroke();
 
-  // Industrial exhaust stacks & pressure tank welded onto its shoulders.
-  ctx.fillStyle = '#2d2924';
+  // Exhaust stacks and a pressure tank welded onto its shoulders.
+  ctx.fillStyle = cylGrad(ctx, -52, -34, '#2d2924');
   ctx.fillRect(-52, -98, 18, 32);
+  ctx.fillStyle = cylGrad(ctx, 34, 50, '#2d2924');
   ctx.fillRect(34, -94, 16, 28);
+  ctx.fillStyle = '#141210';
+  ctx.beginPath(); ctx.ellipse(-43, -98, 9, 2.5, 0, 0, TAU); ctx.ellipse(42, -94, 8, 2.2, 0, 0, TAU); ctx.fill();
   ctx.fillStyle = '#4a433a';
-  ctx.fillRect(-26, -86, 52, 18);
+  ctx.beginPath(); ctx.moveTo(-26, -68); ctx.lineTo(-26, -80); ctx.quadraticCurveTo(-26, -88, -16, -88); ctx.lineTo(16, -88); ctx.quadraticCurveTo(26, -88, 26, -80); ctx.lineTo(26, -68); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = 'rgba(240, 210, 170, 0.3)';
+  ctx.fillRect(-18, -87, 34, 1.5);
 
   // Glowing chemical/thermal pressure seams along its casing (what the survey hand scans).
   const seamA = 0.18 + wake * (0.62 + 0.16 * Math.sin(clock * 4.5));
@@ -291,12 +352,14 @@ function guardiansShot(ctx, lt, clock) {
   ctx.fillRect(-52, -4, 104, 5);
   ctx.fillRect(-38, 22, 76, 4);
 
-  // Sensor head / filament eye iris.
-  ctx.fillStyle = '#181512';
+  // Sensor head: a recessed visor box with a lens in a ringed mount.
+  ctx.fillStyle = '#100e0c';
   ctx.fillRect(-34, -52, 68, 32);
   ctx.strokeStyle = '#5e564c';
   ctx.lineWidth = 2;
   ctx.strokeRect(-34, -52, 68, 32);
+  ctx.fillStyle = '#2a2622';
+  ctx.beginPath(); ctx.arc(-8, -36, 15, 0, TAU); ctx.fill();
   const eyeR = 11;
   ctx.fillStyle = wake > 0.05 ? `rgba(229, 155, 36, ${clamp01(0.25 + wake * 0.75)})` : '#2a241e';
   ctx.beginPath();
@@ -329,13 +392,19 @@ function guardiansShot(ctx, lt, clock) {
     clawX, clawY,
     14, '#433d36', '#7b7266'
   );
-  // Twin industrial pincer jaws at the arm tip.
-  ctx.strokeStyle = '#6c6459';
-  ctx.lineWidth = 5;
-  ctx.beginPath();
-  ctx.moveTo(clawX, clawY); ctx.lineTo(clawX - 24, clawY - 14);
-  ctx.moveTo(clawX, clawY); ctx.lineTo(clawX - 24, clawY + 14);
-  ctx.stroke();
+  // Twin pincer jaws at the arm tip: hooked steel blades on a pivot block.
+  ctx.fillStyle = '#2d2924';
+  ctx.fillRect(clawX - 6, clawY - 7, 12, 14);
+  for (const k of [-1, 1]) {
+    ctx.fillStyle = k < 0 ? '#6c6459' : '#4a443c';
+    ctx.beginPath();
+    ctx.moveTo(clawX - 4, clawY + k * 3);
+    ctx.quadraticCurveTo(clawX - 20, clawY + k * 20, clawX - 30, clawY + k * 8);
+    ctx.lineTo(clawX - 24, clawY + k * 6);
+    ctx.quadraticCurveTo(clawX - 16, clawY + k * 12, clawX - 4, clawY - k * 2);
+    ctx.closePath();
+    ctx.fill();
+  }
 
   // --- HOODED FIFTH ENGINEER (welds the guardian 0..2.4s, then steps back into shadow) ---
   const weldOn = lt < 2.35;
@@ -428,8 +497,18 @@ export function introScene(lines) {
         ctx.fillStyle = '#0c0b09';
         ctx.fillRect(0, 0, W, H);
         // Bulkhead plates round the window.
-        ctx.fillStyle = '#15130f';
-        for (let i = 0; i < 8; i++) ctx.fillRect(i * 160 + 2, H * 0.12, 156, H * 0.76);
+        for (let i = 0; i < 8; i++) {
+          const g = ctx.createLinearGradient(0, H * 0.12, 0, H * 0.88);
+          g.addColorStop(0, '#1a1712');
+          g.addColorStop(1, '#100e0b');
+          ctx.fillStyle = g;
+          ctx.fillRect(i * 160 + 2, H * 0.12, 156, H * 0.76);
+          ctx.fillStyle = 'rgba(240, 226, 196, 0.06)';
+          ctx.fillRect(i * 160 + 2, H * 0.12, 156, 1.5);
+          ctx.fillStyle = '#0a0908';
+          for (const yy of [0.15, 0.85]) for (const xx of [12, 144]) { ctx.beginPath(); ctx.arc(i * 160 + xx, H * yy, 2.2, 0, TAU); ctx.fill(); }
+        }
+        weather(ctx, 0, H * 0.12, W, H * 0.76, 0.6, 81);
         const zoom = lerp(1, 1.12, win(T, 3.0, B1));
         ctx.save();
         ctx.translate(W / 2, H / 2);

@@ -17,7 +17,7 @@
 
 import {
   C, W, H, TAU, win, span, lerp, clamp01, alpha, rng, person, fifthMark, held, shake, setLight, sky, stars, skyGlow,
-  sunDisc, ridge, ground, haze, clouds, moon, brackets, heatLines, drift, block
+  sunDisc, ridge, ground, haze, clouds, moon, brackets, heatLines, drift, block, keyLight, mix
 } from './kit.js';
 import { scape } from './scape.js';
 import {
@@ -25,10 +25,12 @@ import {
   reflect, shimmer, craft, craftLamps, craftShadow, device, glove, darkShip, burst
 } from './shot.js';
 import { PROPS_C } from './worlds-c.js';
+import { building, crate, heap, pipe, cylGrad, weather, footShadow, lampGlow, tone, boulder } from './props.js';
+import { texture } from './tex.js';
 
 const GY = 560;
 const LAMP = '240, 226, 196';
-const { BRINE, pylon, cable, sparks, QUICK, fuelTower, LODE, drum, CINDER, reactor, outpost } = PROPS_C;
+const { BRINE, pylon, cable, sparks, clampBox, QUICK, fuelTower, LODE, drum, CINDER, reactor, outpost } = PROPS_C;
 
 // ================================================================= BRINEWIRE: the blackout
 
@@ -42,12 +44,40 @@ function townLights(ctx, y, on) {
     for (let i = 0; i < 14; i++) {
       const x = 120 + d * 180 + r() * 160;
       const yy = y - r() * 26;
+      // A house: walls and a pitched roof, dark against the sky; a window lit while its district has power.
       ctx.fillStyle = '#0c0e10';
-      ctx.fillRect(x - 6, yy - 4, 14, y - yy + 6);
-      if (r() > 0.3) { ctx.fillStyle = `rgba(229, 190, 120, ${0.85 * k})`; ctx.fillRect(x, yy, 3, 3); }
+      ctx.beginPath();
+      ctx.moveTo(x - 6, y + 2); ctx.lineTo(x - 6, yy); ctx.lineTo(x + 1, yy - 6); ctx.lineTo(x + 8, yy); ctx.lineTo(x + 8, y + 2);
+      ctx.closePath();
+      ctx.fill();
+      if (r() > 0.3) { ctx.fillStyle = `rgba(229, 190, 120, ${0.85 * k})`; ctx.fillRect(x, yy + 3, 2.5, 2.5); }
     }
     light(ctx, () => halo(ctx, 200 + d * 180, y - 6, 120, '229, 190, 120', 0.12 * k));
   }
+}
+
+/** The salt marsh from the horizon y down: dark mud flats, grit, and long flat pools catching the sky. */
+function marsh(ctx, y, x0 = 0, x1 = W) {
+  const g = ctx.createLinearGradient(0, y, 0, H + 200);
+  g.addColorStop(0, '#1e2222');
+  g.addColorStop(1, '#0c0e0e');
+  ctx.fillStyle = g;
+  ctx.fillRect(x0, y, x1 - x0, H + 400 - y);
+  ctx.save();
+  ctx.beginPath(); ctx.rect(x0, y, x1 - x0, H + 400 - y); ctx.clip();
+  texture(ctx, 'grit', 0.6, { x: x0, y, w: x1 - x0, h: H + 400 - y, oy: y });
+  const r = rng(10107);
+  for (let i = 0; i < 16; i++) {
+    const k = r();
+    const py = y + 6 + k * k * 260;
+    const pw = 60 + k * 400 * (0.5 + r());
+    const px = x0 + r() * (x1 - x0);
+    ctx.fillStyle = 'rgba(40, 48, 52, 0.9)';
+    ctx.beginPath(); ctx.ellipse(px, py, pw / 2, 1.5 + k * 10, 0, 0, TAU); ctx.fill();
+    ctx.fillStyle = 'rgba(160, 170, 176, 0.18)';
+    ctx.beginPath(); ctx.ellipse(px, py - (1 + k * 6), pw / 2 * 0.9, 0.6 + k * 1.5, 0, 0, TAU); ctx.fill();
+  }
+  ctx.restore();
 }
 
 /** Pylons marching off to a vanishing point at (vx, vy); `spark(i)` 0..1 lights a tap on pylon i. */
@@ -87,8 +117,7 @@ const brinewire = [
       sky(ctx, MARSH_NIGHT);
       stars(ctx, 10103, 120, clock, hy - 60);
       townLights(ctx, hy, d => 1 - win(t, 3.4 + d * 0.22, 3.5 + d * 0.22));
-      ctx.fillStyle = '#16191a';
-      ctx.fillRect(0, hy, W, H - hy);
+      marsh(ctx, hy);
       pylonRow(ctx, 360, hy, 7, clock, i => (i === 1 ? held(t, 3.0, 5.2, 0.1) : 0));
       const land = span(t, 0.2, 3.6);
       const ly = lerp(100, 600, land);
@@ -112,8 +141,7 @@ const brinewire = [
       sky(ctx, MARSH_NIGHT);
       stars(ctx, 10111, 100, clock, 300);
       townLights(ctx, 420, () => win(t, 2.9, 3.4));
-      ctx.fillStyle = '#16191a';
-      ctx.fillRect(0, 420, W, H);
+      marsh(ctx, 420);
       // The pylon, close, the tap box low on its leg and the lineworker strapped on above it.
       ctx.save();
       ctx.translate(760, GY + 40);
@@ -124,8 +152,7 @@ const brinewire = [
       const tapY = GY - 100;
       // The clamp box: on the leg, then knocked off and falling into the pool.
       const fall = span(t, 2.3, 3.2);
-      ctx.fillStyle = '#4a453e';
-      ctx.fillRect(tapX - 13, lerp(tapY - 17, GY + 50, fall * fall), 26, 34);
+      clampBox(ctx, tapX, lerp(tapY, GY + 67, fall * fall));
       const worker = person(ctx, 820, GY - 210, 0.6, { kind: 'local', pose: t < 2.3 ? 'point' : 'stand', f: -1, clock });
       // The hot stick: from the worker's hands down to the box.
       ctx.strokeStyle = '#c4b44a';
@@ -153,8 +180,7 @@ const brinewire = [
         ctx.fillRect(-400, -400, W + 800, 400);
         stars(ctx, 10121, 140, clock, 340);
         townLights(ctx, 430, d => 1 - win(t, 2.6 + d * 0.25, 2.7 + d * 0.25));
-        ctx.fillStyle = '#16191a';
-        ctx.fillRect(-400, 430, W + 800, 600);
+        marsh(ctx, 430, -400, W + 400);
         pylonRow(ctx, 360, 430, 9, clock, i => win(t, 0.6 + (8 - i) * 0.2, 0.8 + (8 - i) * 0.2) * (i === 0 ? 0 : 1));
         grade(ctx, '3, 4, 6', 0.25);
       });
@@ -167,13 +193,20 @@ const brinewire = [
 
 /** A rotating warning beacon: a lamp housing with a beam turning round it. */
 function beacon(ctx, x, y, clock, k = 1) {
-  ctx.fillStyle = '#26221e';
-  ctx.fillRect(x - 6, y, 12, 8);
+  ctx.fillStyle = cylGrad(ctx, x - 7, x + 7, '#2a2622');
+  ctx.fillRect(x - 7, y, 14, 8);
   const a = clock * 4;
   const facing = Math.cos(a);
-  ctx.fillStyle = `rgba(229, 155, 36, ${0.4 + 0.6 * Math.max(0, facing)})`;
-  ctx.fillRect(x - 5, y - 8, 10, 8);
-  light(ctx, () => cone(ctx, x, y - 4, a % TAU > Math.PI ? Math.PI : 0, 0.18, 260 * Math.abs(Math.sin(a)), '229, 155, 36', 0.18 * k));
+  // The amber dome over the turning lamp, brightest when the lamp faces out.
+  const lit = 0.4 + 0.6 * Math.max(0, facing);
+  ctx.fillStyle = `rgba(229, 155, 36, ${lit})`;
+  ctx.beginPath(); ctx.moveTo(x - 6, y); ctx.lineTo(x - 6, y - 5); ctx.quadraticCurveTo(x, y - 12, x + 6, y - 5); ctx.lineTo(x + 6, y); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = `rgba(255, 236, 200, ${0.6 * Math.max(0, facing)})`;
+  ctx.fillRect(x - 2, y - 7, 4, 3);
+  light(ctx, () => {
+    cone(ctx, x, y - 4, a % TAU > Math.PI ? Math.PI : 0, 0.18, 260 * Math.abs(Math.sin(a)), '229, 155, 36', 0.18 * k);
+    lampGlow(ctx, x, y - 5, 16, '229, 155, 36', 0.3 * lit * k);
+  });
 }
 
 /** A flame jet from a vent at (x, y), along `ang`, `len` long. */
@@ -226,13 +259,30 @@ const quicklight = [
       fuelTower(ctx, 1000, GY, 0.98, clock);
       beacon(ctx, 1000, GY - 308, clock);
       // The vent box at the foot of the tower, and the low concrete barrier in front of it.
-      ctx.fillStyle = '#26221e';
-      ctx.fillRect(900, GY - 50, 50, 50);
+      // The vent: a steel housing with a louvred mouth, scorched round it.
+      ctx.fillStyle = cylGrad(ctx, 896, 954, '#3a332c');
+      ctx.fillRect(898, GY - 54, 56, 54);
+      ctx.fillStyle = '#0c0a08';
+      ctx.fillRect(898, GY - 44, 10, 30);
+      ctx.fillStyle = 'rgba(20, 12, 8, 0.6)';
+      ctx.beginPath(); ctx.ellipse(898, GY - 30, 16, 26, 0, 0, TAU); ctx.fill();
       flare(ctx, 900, GY - 30, Math.PI + 0.05, 420 * jet, clock);
-      ctx.fillStyle = '#3c3833';
-      ctx.fillRect(560, GY - 56, 150, 56);
+      // The barrier: a precast concrete wall with a sloped foot, hazard paint along its top.
+      const bar = () => { ctx.beginPath(); ctx.moveTo(552, GY); ctx.lineTo(566, GY - 20); ctx.lineTo(572, GY - 56); ctx.lineTo(698, GY - 56); ctx.lineTo(704, GY - 20); ctx.lineTo(718, GY); ctx.closePath(); };
+      footShadow(ctx, 552, 718, GY, 56, 0.5);
+      const bg = ctx.createLinearGradient(0, GY - 56, 0, GY);
+      bg.addColorStop(0, '#5a544c');
+      bg.addColorStop(1, '#3a3631');
+      ctx.fillStyle = bg;
+      bar();
+      ctx.fill();
+      ctx.save();
+      bar();
+      ctx.clip();
+      weather(ctx, 552, GY - 56, 166, 56, 1, 1131);
       ctx.fillStyle = 'rgba(229, 155, 36, 0.6)';
-      for (let i = 0; i < 5; i++) ctx.fillRect(566 + i * 30, GY - 52, 14, 6);
+      for (let i = 0; i < 6; i++) { ctx.beginPath(); ctx.moveTo(572 + i * 24, GY - 56); ctx.lineTo(584 + i * 24, GY - 56); ctx.lineTo(576 + i * 24, GY - 46); ctx.lineTo(564 + i * 24, GY - 46); ctx.closePath(); ctx.fill(); }
+      ctx.restore();
       // Down behind the barrier when it fires, up and running once it stops.
       let px;
       let pose;
@@ -249,39 +299,71 @@ const quicklight = [
     dur: 5.0,
     say: 'objective',
     paint(ctx, t, clock) {
-      ctx.fillStyle = '#14120f';
+      setLight({ x: 300, y: 0, color: '236, 172, 100', power: 0.6 });
+      // The tower's skin round the vent: riveted plate, heat-stained.
+      ctx.fillStyle = '#2a241e';
       ctx.fillRect(0, 0, W, H);
-      // The grate: slats with heat glowing faintly through them.
-      ctx.fillStyle = '#26221e';
+      weather(ctx, 0, 0, W, H, 1.2, 1141);
+      ctx.fillStyle = '#16120e';
+      for (let x = 40; x < W; x += 80) { ctx.beginPath(); ctx.arc(x, 120, 3, 0, TAU); ctx.arc(x, 600, 3, 0, TAU); ctx.fill(); }
+      // The grate: a heavy frame, and louvres with the heat glowing faintly between them.
+      ctx.fillStyle = cylGrad(ctx, 240, 1040, '#3a342e');
       ctx.fillRect(240, 160, 800, 400);
+      ctx.fillStyle = 'rgba(240, 210, 170, 0.2)';
+      ctx.fillRect(240, 160, 800, 2);
       for (let i = 0; i < 14; i++) {
+        const lx = 270 + i * 54;
         ctx.fillStyle = '#0c0b09';
-        ctx.fillRect(270 + i * 54, 190, 30, 340);
-        ctx.fillStyle = `rgba(229, 120, 40, ${0.25 + 0.1 * Math.sin(clock * 3 + i)})`;
-        ctx.fillRect(272 + i * 54, 400, 26, 130);
+        ctx.fillRect(lx, 290, 30, 240);
+        const hg = ctx.createLinearGradient(0, 380, 0, 530);
+        hg.addColorStop(0, 'rgba(229, 120, 40, 0)');
+        hg.addColorStop(1, `rgba(229, 120, 40, ${0.35 + 0.1 * Math.sin(clock * 3 + i)})`);
+        ctx.fillStyle = hg;
+        ctx.fillRect(lx + 2, 380, 26, 150);
+        ctx.fillStyle = cylGrad(ctx, lx - 6, lx + 6, '#4a443c');
+        ctx.fillRect(lx - 6, 290, 10, 240);
       }
-      // The name, scratched across the plate above the slats.
-      ctx.fillStyle = '#3c3833';
-      ctx.fillRect(300, 196, 680, 70);
-      ctx.fillStyle = '#b8afa0';
+      // The name, scratched into the plate above the louvres: each stroke a dark groove with a bright burr on its lower lip.
+      ctx.fillStyle = cylGrad(ctx, 300, 980, '#4a443c');
+      ctx.fillRect(300, 190, 680, 84);
+      ctx.save();
+      ctx.beginPath(); ctx.rect(300, 190, 680, 84); ctx.clip();
+      weather(ctx, 300, 190, 680, 84, 0.8, 1143);
+      ctx.restore();
       ctx.font = '700 42px Quantico, monospace';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
+      ctx.fillStyle = 'rgba(240, 226, 200, 0.5)';
+      ctx.fillText('— THE CATALYST', 641.5, 234);
+      ctx.fillStyle = 'rgba(14, 11, 8, 0.9)';
       ctx.fillText('— THE CATALYST', 640, 232);
-      // Dust over it all, wiped away where the glove has passed.
+      // Dust over it all, wiped away where the glove has passed: soft grey drifts with fine grit in them.
       const wipe = lerp(260, 1000, span(t, 0.6, 2.6));
       const r = rng(11121);
-      for (let i = 0; i < 900; i++) {
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(240, 160, 800, 400);
+      ctx.clip();
+      ctx.beginPath();
+      ctx.rect(wipe, 160, 1040 - wipe, 130);
+      ctx.rect(240, 290, 800, 270);
+      ctx.clip();
+      for (let i = 0; i < 90; i++) {
         const x = 240 + r() * 800;
         const y = 160 + r() * 400;
-        const k = r();
-        if (y < 280 && x < wipe) continue;
-        ctx.fillStyle = `rgba(150, 142, 128, ${0.35 + k * 0.4})`;
-        ctx.fillRect(x, y, 3 + k * 6, 2 + k * 4);
+        const rad = 20 + r() * 50;
+        const g = ctx.createRadialGradient(x, y, 0, x, y, rad);
+        g.addColorStop(0, `rgba(150, 142, 128, ${0.25 + r() * 0.25})`);
+        g.addColorStop(1, 'rgba(150, 142, 128, 0)');
+        ctx.fillStyle = g;
+        ctx.fillRect(x - rad, y - rad, rad * 2, rad * 2);
       }
+      ctx.restore();
+      // Smears where the glove dragged through, along the wiped edge.
+      ctx.fillStyle = 'rgba(150, 142, 128, 0.25)';
+      for (let i = 0; i < 4; i++) ctx.fillRect(260, 200 + i * 20, Math.max(0, wipe - 260), 3);
       // A drift of it piled along the bottom.
-      ctx.fillStyle = '#8a8274';
-      ctx.beginPath(); ctx.moveTo(240, 560); ctx.quadraticCurveTo(640, 500, 1040, 560); ctx.closePath(); ctx.fill();
+      heap(ctx, 640, 562, 800, 50, { base: '#8a8274', grain: 'grit', seed: 11123, lumps: 0 });
       glove(ctx, lerp(200, 940, span(t, 0.6, 2.6)) + 200, 760, lerp(220, 980, span(t, 0.6, 2.6)), 250 + Math.sin(t * 9) * 6, 1.2);
       brackets(ctx, 640, 232, 690, 80, win(t, 2.8, 3.6));
     }
@@ -291,36 +373,93 @@ const quicklight = [
 // ================================================================= LODESTONE: the coil
 
 /** One side of a slot canyon: a wall of red strata, leaning in toward the top. */
+/**
+ * One side of a slot canyon: a wall of red sandstone leaning in toward the top, its beds curving with the wall, cross
+ * cracks, and its inner edge lit by the strip of sky above.
+ */
 function canyonWall(ctx, side, y0, y1, clock) {
   const r = rng(side > 0 ? 12101 : 12103);
   const edge = y => (side < 0 ? lerp(140, 460, (y - y0) / (y1 - y0)) : lerp(1140, 820, (y - y0) / (y1 - y0)));
-  ctx.fillStyle = side < 0 ? '#3a1e12' : '#2a160e';
-  ctx.beginPath();
-  ctx.moveTo(side < 0 ? -400 : W + 400, y0);
-  for (let y = y0; y <= y1; y += 20) ctx.lineTo(edge(y) + Math.sin(y * 0.03) * 16 + (r() - 0.5) * 10, y);
-  ctx.lineTo(side < 0 ? -400 : W + 400, y1);
-  ctx.closePath();
+  const pts = [];
+  for (let y = y0; y <= y1; y += 20) pts.push([edge(y) + Math.sin(y * 0.03) * 16 + (r() - 0.5) * 10, y]);
+  const out = side < 0 ? -400 : W + 400;
+  const wall = () => {
+    ctx.beginPath();
+    ctx.moveTo(out, y0);
+    pts.forEach(([x, y]) => ctx.lineTo(x, y));
+    ctx.lineTo(out, y1);
+    ctx.closePath();
+  };
+  const g = ctx.createLinearGradient(side < 0 ? 460 : 820, 0, side < 0 ? -400 : W + 400, 0);
+  g.addColorStop(0, side < 0 ? '#5a2e18' : '#3a1e12');
+  g.addColorStop(0.3, side < 0 ? '#3a1e12' : '#2a160e');
+  g.addColorStop(1, '#140a06');
+  ctx.fillStyle = g;
+  wall();
   ctx.fill();
-  // Strata.
+  ctx.save();
+  wall();
+  ctx.clip();
+  // Beds: bands that follow the wall's line, alternately harder (lit lip) and softer (recessed, dark).
   for (let y = y0; y < y1; y += 26 + r() * 20) {
-    ctx.fillStyle = r() > 0.5 ? 'rgba(178, 88, 42, 0.25)' : 'rgba(0, 0, 0, 0.2)';
-    const e = edge(y);
-    ctx.fillRect(side < 0 ? -400 : e, y, side < 0 ? e + 400 : W + 400 - e, 4 + r() * 6);
+    const th = 4 + r() * 8;
+    const hard = r() > 0.5;
+    ctx.fillStyle = hard ? 'rgba(178, 88, 42, 0.22)' : 'rgba(0, 0, 0, 0.25)';
+    ctx.beginPath();
+    ctx.moveTo(out, y);
+    for (let x = side < 0 ? -400 : W + 400; side < 0 ? x < edge(y) + 20 : x > edge(y) - 20; x -= side * 40) ctx.lineTo(x, y + Math.sin(x * 0.01 + y) * 4);
+    ctx.lineTo(edge(y) + side * -20, y + th);
+    ctx.lineTo(out, y + th);
+    ctx.closePath();
+    ctx.fill();
   }
+  ctx.strokeStyle = 'rgba(0, 0, 0, 0.3)';
+  ctx.lineWidth = 1.2;
+  ctx.beginPath();
+  for (let i = 0; i < 30; i++) {
+    const y = lerp(y0, y1, r());
+    const x = edge(y) - side * (20 + r() * 300);
+    ctx.moveTo(x, y); ctx.lineTo(x + (r() - 0.5) * 20, y + 30 + r() * 60);
+  }
+  ctx.stroke();
+  texture(ctx, 'rock', 0.6, { x: Math.min(out, 460) - 10, y: y0, w: Math.abs(out - edge(y1)) + 500, h: y1 - y0, ox: side * 300, oy: y0, scale: 1.2 });
+  ctx.restore();
+  // The lip toward the slot, lit by the sky.
+  ctx.strokeStyle = 'rgba(244, 160, 96, 0.35)';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  pts.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+  ctx.stroke();
 }
 
 /** The sorting coil: a heavy ring magnet hanging on a cable, its lamp lit while it is on. */
+/**
+ * The sorting coil: a heavy lifting electromagnet on its cable, a steel-cased drum with the copper winding showing at
+ * its rim and a lamp that lights while it is on.
+ */
 function coil(ctx, x, y, on, clock) {
   ctx.strokeStyle = '#3c3833'; ctx.lineWidth = 3;
-  ctx.beginPath(); ctx.moveTo(x, -400); ctx.lineTo(x, y - 40); ctx.stroke();
-  ctx.fillStyle = '#2e2a26';
-  ctx.beginPath(); ctx.ellipse(x, y, 110, 34, 0, 0, TAU); ctx.fill();
-  ctx.fillStyle = '#4a3a2a';
-  ctx.beginPath(); ctx.ellipse(x, y - 6, 100, 26, 0, 0, TAU); ctx.fill();
-  ctx.strokeStyle = '#a0603a'; ctx.lineWidth = 2;
-  for (let i = 0; i < 9; i++) { ctx.beginPath(); ctx.ellipse(x, y - 6, 96 - i * 2, 24 - i * 0.5, 0, 0, TAU); ctx.stroke(); }
+  ctx.beginPath(); ctx.moveTo(x - 4, -400); ctx.lineTo(x - 4, y - 50); ctx.moveTo(x + 4, -400); ctx.lineTo(x + 4, y - 50); ctx.stroke();
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(x, y - 50); ctx.lineTo(x - 80, y - 26); ctx.moveTo(x, y - 50); ctx.lineTo(x + 80, y - 26); ctx.stroke();
+  // Casing: a short wide cylinder seen a little from below.
+  ctx.fillStyle = cylGrad(ctx, x - 110, x + 110, '#3a3430', { spec: 0.6 });
+  ctx.fillRect(x - 110, y - 26, 220, 34);
+  ctx.fillStyle = '#4a443c';
+  ctx.beginPath(); ctx.ellipse(x, y - 26, 110, 12, 0, 0, TAU); ctx.fill();
+  ctx.fillStyle = 'rgba(240, 210, 170, 0.25)';
+  ctx.beginPath(); ctx.ellipse(x, y - 27, 108, 10, 0, Math.PI * 1.05, Math.PI * 1.6); ctx.fill();
+  // The winding band round its waist, copper, with its turns showing.
+  ctx.fillStyle = cylGrad(ctx, x - 110, x + 110, '#a0603a');
+  ctx.fillRect(x - 110, y - 8, 220, 10);
+  ctx.fillStyle = 'rgba(40, 20, 10, 0.4)';
+  for (let k = -108; k < 110; k += 4) ctx.fillRect(x + k, y - 8, 1, 10);
+  // Its flat face underneath.
+  ctx.fillStyle = '#1e1b18';
+  ctx.beginPath(); ctx.ellipse(x, y + 8, 110, 12, 0, 0, Math.PI); ctx.fill();
   ctx.fillStyle = on > 0.5 ? C.amber : '#3c3833';
-  ctx.fillRect(x - 5, y - 46, 10, 8);
+  ctx.beginPath(); ctx.arc(x, y - 36, 4, 0, TAU); ctx.fill();
+  if (on > 0.5) light(ctx, () => lampGlow(ctx, x, y - 36, 14, '229, 155, 36', 0.4));
   // The hum of the field, as faint arcs under it.
   if (on > 0.01) {
     ctx.strokeStyle = `rgba(229, 190, 120, ${0.2 * on})`;
@@ -348,10 +487,15 @@ const lodestone = [
         light(ctx, () => cone(ctx, 700, -900, Math.PI * 0.5 + 0.1, 0.12, 1500, '244, 140, 76', 0.12));
         canyonWall(ctx, -1, -900, GY, clock);
         canyonWall(ctx, 1, -900, GY, clock);
-        ctx.fillStyle = '#1a100a';
-        ctx.fillRect(-400, GY, W + 800, 400);
-        ctx.fillStyle = '#3c3833';
-        ctx.fillRect(-400, GY + 30, W + 800, 6);
+        ground(ctx, GY, '#3a2014', '#120a06', 'rgba(244, 140, 76, 0.15)', 0, 12107);
+        // The rail line along the canyon floor.
+        ctx.fillStyle = '#2a2420';
+        for (let x = -400; x < W + 400; x += 30) ctx.fillRect(x, GY + 32, 18, 6);
+        ctx.fillStyle = '#4a443c';
+        ctx.fillRect(-400, GY + 28, W + 800, 3);
+        ctx.fillRect(-400, GY + 38, W + 800, 3);
+        ctx.fillStyle = 'rgba(244, 160, 96, 0.3)';
+        ctx.fillRect(-400, GY + 28, W + 800, 1);
         for (let i = 0; i < 4; i++) drum(ctx, 820 + i * 40, GY, i % 2);
         const ly = lerp(-700, GY, span(t, 0, 4.8));
         craft(ctx, 600, ly, 0.85, { tilt: Math.sin(t * 2) * 0.04, thrust: (1 - win(t, 4.7, 5.1)) * 0.8, clock });
@@ -368,8 +512,6 @@ const lodestone = [
       ctx.save();
       ctx.translate(qx, qy);
       scape(ctx, 0, { ...LODE, farAmp: 220, midAmp: 90 }, clock);
-      ctx.fillStyle = '#1a100a';
-      ctx.fillRect(0, GY, W, H);
       const cx = lerp(1400, 760, span(t, 0, 1.4));
       const cyy = 230;
       // The lander dragged toward it a little, rocking.
@@ -384,15 +526,32 @@ const lodestone = [
         const tx = cx + (r() - 0.5) * 160;
         const x = lerp(x0, tx, up);
         const y = lerp(GY - 4, cyy + 30 + r() * 10, up * up);
+        // A piece of scrap: a bent plate or a bolt, tumbling as it flies.
+        const sw = 5 + r() * 8;
+        const sh = 3 + r() * 4;
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(up * (r() - 0.5) * 8);
         ctx.fillStyle = r() > 0.5 ? '#5b554c' : '#3c3833';
-        ctx.fillRect(x, y, 5 + r() * 8, 3 + r() * 4);
+        ctx.beginPath(); ctx.moveTo(-sw / 2, -sh / 2); ctx.lineTo(sw / 2, -sh / 2 + 1); ctx.lineTo(sw / 2 - 1, sh / 2); ctx.lineTo(-sw / 2 + 1, sh / 2); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = 'rgba(244, 160, 96, 0.4)';
+        ctx.fillRect(-sw / 2, -sh / 2, sw, 1);
+        ctx.restore();
       }
       coil(ctx, cx, cyy, on, clock);
       // The survey hand, down on one knee, holding the rail as the tools tear off the belt.
       person(ctx, 640, GY, 0.74, { kind: 'hand', pose: on > 0.5 ? 'crouch' : 'stand', f: 1, clock });
       const w = span(t, 1.8, 2.6) * (1 - span(t, 4.2, 4.6));
+      // A spanner torn off the belt.
+      ctx.save();
+      ctx.translate(lerp(650, cx - 30, w), lerp(GY - 50, cyy + 34, w * w));
+      ctx.rotate(w * 5);
       ctx.fillStyle = '#8f887b';
-      ctx.fillRect(lerp(650, cx - 30, w), lerp(GY - 50, cyy + 34, w * w), 18, 5);
+      ctx.fillRect(-9, -1.5, 18, 3);
+      ctx.beginPath(); ctx.arc(9, 0, 4, 0, TAU); ctx.fill();
+      ctx.fillStyle = '#1a100a';
+      ctx.fillRect(10, -1.2, 4, 2.4);
+      ctx.restore();
       ctx.restore();
     }
   },
@@ -402,25 +561,32 @@ const lodestone = [
     say: 'objective',
     paint(ctx, t, clock) {
       scape(ctx, 0, { ...LODE, farAmp: 220, midAmp: 90 }, clock);
-      ctx.fillStyle = '#1a100a';
-      ctx.fillRect(0, GY, W, H);
       // The sled climbing away with its crate, burners under it.
       const up = span(t, 0, 3.4);
       const sx = lerp(760, 980, up);
       const sy = lerp(GY - 20, 60, up);
-      ctx.fillStyle = '#3a2e22';
-      ctx.fillRect(sx - 70, sy - 70, 140, 70);
-      ctx.fillStyle = '#26221e';
+      crate(ctx, sx, sy, 140, 70, { base: '#4a3a2a', seed: 1231, shadow: false });
+      ctx.fillStyle = cylGrad(ctx, sx - 90, sx + 90, '#2e2a26');
       ctx.fillRect(sx - 90, sy, 180, 12);
+      ctx.fillStyle = '#1a1714';
+      ctx.fillRect(sx - 60, sy + 12, 20, 6);
+      ctx.fillRect(sx + 40, sy + 12, 20, 6);
       light(ctx, () => { cone(ctx, sx - 50, sy + 12, Math.PI / 2, 0.1, 80, '255, 214, 150', 0.5); cone(ctx, sx + 50, sy + 12, Math.PI / 2, 0.1, 80, '255, 214, 150', 0.5); });
       // The chip: drops, bounces once, lies blinking.
       const fall = win(t, 0.6, 1.4);
       const cx = lerp(800, 700, fall);
       const cy = fall < 1 ? lerp(GY - 140, GY - 6, fall * fall) : GY - 6 - Math.abs(Math.sin(win(t, 1.4, 1.8) * Math.PI)) * 16;
-      ctx.fillStyle = '#26221e';
+      // The chip: a small dark board with contact pins along its edge and a status lamp.
+      ctx.fillStyle = '#1a1816';
       ctx.fillRect(cx - 12, cy - 6, 24, 8);
-      ctx.fillStyle = Math.sin(clock * 6) > 0 ? C.amber : '#5b554c';
+      ctx.fillStyle = '#8a7a50';
+      for (let k = 0; k < 6; k++) ctx.fillRect(cx - 10 + k * 4, cy + 2, 2, 2);
+      ctx.fillStyle = 'rgba(244, 160, 96, 0.3)';
+      ctx.fillRect(cx - 12, cy - 6, 24, 1);
+      const blink = Math.sin(clock * 6) > 0;
+      ctx.fillStyle = blink ? C.amber : '#5b554c';
       ctx.fillRect(cx + 4, cy - 5, 4, 3);
+      if (blink) light(ctx, () => lampGlow(ctx, cx + 6, cy - 4, 8, '229, 155, 36', 0.4));
       person(ctx, lerp(500, 640, span(t, 1.2, 2.4)), GY, 0.74, { kind: 'hand', pose: t < 2.4 ? 'walk' : 'crouch', phase: t * 7.5, f: 1, clock });
       // Its route, read on the wrist: this canyon, a string of jumps, and an end point off the charts we carry.
       device(ctx, 860, 120, 300, 180, win(t, 2.6, 3.2), () => {
@@ -446,35 +612,85 @@ const lodestone = [
 // ================================================================= THORNMERE: under the plastic
 
 /** A dead tree standing in the water, moss hanging off its branches. */
+/** A tapered limb from (x0, y0) to (x1, y1), w0 thick at its base, bending a little, dark with a lit edge. */
+function limb(ctx, x0, y0, x1, y1, w0, bend, color) {
+  const L = keyLight();
+  const nx = -(y1 - y0);
+  const ny = x1 - x0;
+  const nl = Math.hypot(nx, ny) || 1;
+  const ux = nx / nl;
+  const uy = ny / nl;
+  const mx = (x0 + x1) / 2 + ux * bend;
+  const my = (y0 + y1) / 2 + uy * bend;
+  const w1 = w0 * 0.25;
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.moveTo(x0 + ux * w0 / 2, y0 + uy * w0 / 2);
+  ctx.quadraticCurveTo(mx + ux * (w0 + w1) / 4, my + uy * (w0 + w1) / 4, x1 + ux * w1 / 2, y1 + uy * w1 / 2);
+  ctx.lineTo(x1 - ux * w1 / 2, y1 - uy * w1 / 2);
+  ctx.quadraticCurveTo(mx - ux * (w0 + w1) / 4, my - uy * (w0 + w1) / 4, x0 - ux * w0 / 2, y0 - uy * w0 / 2);
+  ctx.closePath();
+  ctx.fill();
+  const ld = L.x < x0 ? -1 : 1;
+  ctx.strokeStyle = `rgba(${L.color}, 0.12)`;
+  ctx.lineWidth = Math.max(0.6, w0 * 0.12);
+  ctx.beginPath();
+  ctx.moveTo(x0 + ld * ux * w0 * 0.4, y0 + ld * uy * w0 * 0.4);
+  ctx.quadraticCurveTo(mx + ld * ux * w0 * 0.3, my + ld * uy * w0 * 0.3, x1, y1);
+  ctx.stroke();
+}
+
+/** A dead tree standing in the water: a tapering trunk flared at its foot, crooked branches, moss hanging off them. */
 function deadTree(ctx, x, y, s, seed) {
   const r = rng(seed);
-  ctx.strokeStyle = '#141612';
-  ctx.lineWidth = 10 * s;
-  ctx.lineCap = 'round';
-  ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 6 * s, y - 300 * s); ctx.stroke();
-  ctx.lineWidth = 4 * s;
+  const col = '#141612';
+  // Flared buttress roots at the waterline.
+  ctx.fillStyle = col;
+  ctx.beginPath(); ctx.moveTo(x - 24 * s, y + 2); ctx.quadraticCurveTo(x - 6 * s, y - 10 * s, x - 5 * s, y - 40 * s); ctx.lineTo(x + 7 * s, y - 40 * s); ctx.quadraticCurveTo(x + 8 * s, y - 10 * s, x + 26 * s, y + 2); ctx.closePath(); ctx.fill();
+  limb(ctx, x + 1 * s, y - 20 * s, x + 6 * s, y - 300 * s, 14 * s, 8 * s, col);
+  const moss = [];
   for (let i = 0; i < 5; i++) {
     const by = y - (120 + i * 40) * s;
     const dir = i % 2 ? 1 : -1;
     const ex = x + dir * (60 + r() * 50) * s;
     const ey = by - (20 + r() * 40) * s;
-    ctx.beginPath(); ctx.moveTo(x + 3 * s, by); ctx.lineTo(ex, ey); ctx.stroke();
-    ctx.strokeStyle = 'rgba(60, 66, 50, 0.7)';
-    ctx.lineWidth = 1.5 * s;
-    ctx.beginPath();
-    for (let k = 0; k < 6; k++) { const mx = lerp(x, ex, k / 6); const my = lerp(by, ey, k / 6); ctx.moveTo(mx, my); ctx.lineTo(mx + 2, my + (20 + r() * 40) * s); }
-    ctx.stroke();
-    ctx.strokeStyle = '#141612';
-    ctx.lineWidth = 4 * s;
+    limb(ctx, x + 3 * s, by, ex, ey, 6 * s, dir * (r() - 0.3) * 14 * s, col);
+    // A twig off the end.
+    limb(ctx, lerp(x, ex, 0.7), lerp(by, ey, 0.7), ex + dir * 20 * s, ey - 26 * s, 2.4 * s, 4 * s, col);
+    moss.push([x, by, ex, ey]);
   }
+  // Moss hanging in strands, swaying a little.
+  ctx.strokeStyle = 'rgba(70, 78, 58, 0.65)';
+  ctx.lineWidth = 1.2 * s;
+  ctx.beginPath();
+  for (const [x0, y0, ex, ey] of moss) {
+    for (let k = 1; k < 7; k++) {
+      const mx = lerp(x0, ex, k / 7);
+      const my = lerp(y0, ey, k / 7);
+      const len = (20 + r() * 40) * s;
+      ctx.moveTo(mx, my); ctx.quadraticCurveTo(mx + 3, my + len * 0.5, mx + (r() - 0.5) * 6, my + len);
+    }
+  }
+  ctx.stroke();
 }
 
 /** The skiff: a flat boat at (x, y). */
+/** The skiff: a flat-bottomed boat at (x, y), its inside showing, planked, with a raised gunwale catching the light. */
 function skiff(ctx, x, y) {
-  ctx.fillStyle = '#2a2420';
+  const L = keyLight();
+  // The inside, seen from a little above: the far gunwale and the bottom boards.
+  ctx.fillStyle = '#1a1612';
+  ctx.beginPath(); ctx.moveTo(x - 86, y - 10); ctx.quadraticCurveTo(x, y - 18, x + 104, y - 14); ctx.lineTo(x + 96, y - 10); ctx.lineTo(x - 86, y - 10); ctx.closePath(); ctx.fill();
+  const hg = ctx.createLinearGradient(0, y - 10, 0, y + 4);
+  hg.addColorStop(0, mix('#3a3028', L.color, 0.15));
+  hg.addColorStop(1, '#1a1612');
+  ctx.fillStyle = hg;
   ctx.beginPath(); ctx.moveTo(x - 90, y - 10); ctx.lineTo(x + 100, y - 10); ctx.lineTo(x + 80, y + 4); ctx.lineTo(x - 80, y + 4); ctx.closePath(); ctx.fill();
-  ctx.fillStyle = 'rgba(214, 196, 168, 0.15)';
-  ctx.fillRect(x - 90, y - 10, 190, 2);
+  ctx.strokeStyle = 'rgba(0, 0, 0, 0.4)';
+  ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(x - 86, y - 4); ctx.lineTo(x + 92, y - 4); ctx.stroke();
+  ctx.fillStyle = `rgba(${L.color}, 0.3)`;
+  ctx.fillRect(x - 90, y - 10, 190, 1.5);
 }
 
 const SWAMP = [[0, '#0a0c0a'], [0.6, '#1e241c'], [1, '#3a4236']];
@@ -552,33 +768,72 @@ const thornmere = [
       ctx.fillStyle = '#121410';
       ctx.fillRect(0, 0, W, H);
       // The plated wall, close.
+      setLight({ x: 200, y: -100, color: '214, 218, 196', power: 0.5 });
+      const plate = (x, y, w, h, seed, oy = 0) => {
+        const g = ctx.createLinearGradient(x, y, x + w * 0.4, y + h);
+        g.addColorStop(0, '#565648');
+        g.addColorStop(1, '#3e3e36');
+        ctx.fillStyle = g;
+        ctx.fillRect(x, y, w, h);
+        ctx.save();
+        ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
+        weather(ctx, x, y, w, h, 1, seed);
+        // Swamp scum dried in a band at the waterline height.
+        ctx.fillStyle = 'rgba(60, 70, 44, 0.3)';
+        ctx.fillRect(x, wy - 40 - oy, w, 40);
+        ctx.restore();
+        ctx.strokeStyle = 'rgba(0, 0, 0, 0.35)';
+        ctx.lineWidth = 1.5;
+        ctx.strokeRect(x + 8, y + 8, w - 16, h - 16);
+        ctx.fillStyle = 'rgba(255, 250, 240, 0.12)';
+        ctx.fillRect(x, y, w, 2);
+        [[13, 13], [w - 13, 13], [13, h - 13], [w - 13, h - 13]].forEach(([bx, by]) => {
+          ctx.fillStyle = '#1e1e1a';
+          ctx.beginPath(); ctx.arc(x + bx, y + by, 4.5, 0, TAU); ctx.fill();
+          ctx.fillStyle = 'rgba(255, 250, 240, 0.25)';
+          ctx.beginPath(); ctx.arc(x + bx - 1, y + by - 1, 1.5, 0, TAU); ctx.fill();
+        });
+      };
+      // Each plate hangs a little askew on its bolts and throws a shadow on the wall behind it.
+      const PJ = rng(1330);
       for (let i = 0; i < 5; i++) {
         for (let j = 0; j < 3; j++) {
-          const x = 120 + i * 210;
-          const y = 90 + j * 140;
-          ctx.fillStyle = '#4a4a40';
-          ctx.fillRect(x, y, 200, 132);
-          ctx.fillStyle = 'rgba(255, 250, 240, 0.08)';
-          ctx.fillRect(x, y, 200, 4);
-          ctx.fillStyle = '#2a2a24';
-          [[10, 10], [184, 10], [10, 116], [184, 116]].forEach(([bx, by]) => ctx.fillRect(x + bx, y + by, 6, 6));
+          const jx = (PJ() - 0.5) * 8;
+          const jy = (PJ() - 0.5) * 6;
+          const rot = (PJ() - 0.5) * 0.02;
+          if (i === 2 && j === 2) continue;
+          ctx.save();
+          ctx.translate(220 + i * 210 + jx, 156 + j * 140 + jy);
+          ctx.rotate(rot);
+          ctx.fillStyle = 'rgba(0, 0, 0, 0.5)';
+          ctx.fillRect(-96, -60, 200, 132);
+          plate(-100, -66, 200, 132, 1300 + i * 3 + j, 156 + j * 140 + jy);
+          ctx.restore();
         }
       }
       // One plate peeling back from the bottom: plastic outside, grey metal sheet behind it.
       const peel = span(t, 0.4, 2.2);
-      ctx.fillStyle = '#5e6064';
+      ctx.fillStyle = cylGrad(ctx, 540, 740, '#5e6064', { spec: 0.9 });
       ctx.fillRect(540, 370, 200, 132);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.12)';
+      for (let k = 0; k < 6; k++) ctx.fillRect(540, 380 + k * 20, 200, 1);
       ctx.fillStyle = 'rgba(0, 0, 0, 0.2)';
       ctx.fillRect(540, 370, 200, 6);
       ctx.save();
       ctx.translate(540, 370);
       ctx.transform(1, 0, 0, 1 - peel * 0.8, 0, 0);
-      ctx.fillStyle = '#4a4a40';
-      ctx.fillRect(0, 0, 200, 132);
+      plate(0, 0, 200, 132, 1320, 370);
       ctx.restore();
-      // The pry bar, and the glove on it.
-      ctx.strokeStyle = '#8f887b'; ctx.lineWidth = 6;
-      ctx.beginPath(); ctx.moveTo(660, 370 + 132 * (1 - peel * 0.8)); ctx.lineTo(800, 620); ctx.stroke();
+      // The peeled lip: the plate's underside, pale, and the thin metal core showing at its edge.
+      const lipY = 370 + 132 * (1 - peel * 0.8);
+      ctx.fillStyle = '#6a6a5c';
+      ctx.fillRect(540, lipY, 200, 5 * peel);
+      // The pry bar: a round steel bar with its flattened tip under the plate.
+      ctx.strokeStyle = '#4a453e'; ctx.lineWidth = 8; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(660, lipY); ctx.lineTo(800, 620); ctx.stroke();
+      ctx.strokeStyle = '#a49c90'; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.moveTo(659, lipY - 2); ctx.lineTo(799, 618); ctx.stroke();
+      ctx.lineCap = 'butt';
       glove(ctx, 1000, 760, 800, 610, 1.1);
       // A broken corner of the metal sheet falls into the water and is gone at once.
       const drop = win(t, 2.6, 3.0);
@@ -586,7 +841,14 @@ const thornmere = [
         ctx.fillStyle = '#5e6064';
         const y = lerp(470, wy + 160, drop * drop);
         ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, wy + (drop < 1 ? 200 : 0)); ctx.clip();
-        if (drop < 1) ctx.fillRect(700, y, 30, 22);
+        if (drop < 1) {
+          ctx.save();
+          ctx.translate(715, y + 11);
+          ctx.rotate(drop * 2);
+          ctx.fillStyle = cylGrad(ctx, -15, 15, '#5e6064', { spec: 0.9 });
+          ctx.beginPath(); ctx.moveTo(-15, -11); ctx.lineTo(13, -9); ctx.lineTo(15, 11); ctx.lineTo(-10, 8); ctx.closePath(); ctx.fill();
+          ctx.restore();
+        }
         ctx.restore();
       }
       ctx.fillStyle = 'rgba(12, 15, 12, 0.92)';
@@ -614,8 +876,7 @@ function crater(ctx, clock, t) {
   stars(ctx, 14101, 200, clock, 380);
   moon(ctx, 1000, 140, 30, '#8f887b', '#15130f');
   ridge(ctx, { y: 380, amp: 40, seed: 14103, color: '#0e0c0c', top: '#2a2624', par: 0, rim: 0.6 });
-  ctx.fillStyle = '#0e0c0c';
-  ctx.fillRect(0, 380, W, H);
+  ground(ctx, 380, '#1a1716', '#0a0909', 'rgba(196, 200, 212, 0.1)', 0, 14104);
   ctx.save();
   ctx.translate(520, 470);
   ctx.scale(0.6, 0.6);
@@ -627,11 +888,29 @@ function crater(ctx, clock, t) {
     const u = ((t * 0.18 + i * 0.5) % 1);
     const hx = lerp(1300, 800, u);
     const hy = lerp(200, 440, u);
-    ctx.fillStyle = '#0a0909';
-    ctx.fillRect(hx - 40, hy - 12, 80, 20);
+    darkShip(ctx, hx, hy, 0.22, 0.4);
     ctx.fillStyle = 'rgba(229, 155, 36, 0.8)';
-    ctx.fillRect(hx - 38, hy + 8, 3, 3);
+    ctx.beginPath(); ctx.arc(hx - 36, hy + 6, 1.6, 0, TAU); ctx.fill();
+    light(ctx, () => lampGlow(ctx, hx - 36, hy + 6, 8, '229, 155, 36', 0.3));
   }
+}
+
+/** The crater rim in the foreground: dark broken rock from y0 at the left through ym to y1 at the right. */
+function rimRock(ctx, y0, ym, y1) {
+  const path = () => { ctx.beginPath(); ctx.moveTo(-40, y0); ctx.quadraticCurveTo(640, ym, W + 40, y1); ctx.lineTo(W + 40, H + 200); ctx.lineTo(-40, H + 200); ctx.closePath(); };
+  const g = ctx.createLinearGradient(0, ym, 0, H);
+  g.addColorStop(0, '#221e1c');
+  g.addColorStop(1, '#0c0a0a');
+  ctx.fillStyle = g;
+  path();
+  ctx.fill();
+  ctx.save();
+  path();
+  ctx.clip();
+  texture(ctx, 'rock', 0.7, { y: ym, h: H - ym + 200, oy: ym, scale: 1.3 });
+  const r = rng(14109);
+  for (let i = 0; i < 14; i++) boulder(ctx, r() * W, ym + 40 + r() * 200, 40 + r() * 90, 20 + r() * 40, { seed: 14110 + i, base: '#1e1a18' });
+  ctx.restore();
 }
 
 /** The wrist dosimeter: bars that fill as the dose rate climbs. */
@@ -651,8 +930,7 @@ const cinderhalo = [
     paint(ctx, t, clock) {
       crater(ctx, clock, t);
       // The rim in the foreground.
-      ctx.fillStyle = '#1a1716';
-      ctx.beginPath(); ctx.moveTo(0, 560); ctx.quadraticCurveTo(640, 520, W, 580); ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.closePath(); ctx.fill();
+      rimRock(ctx, 560, 520, 580);
       ctx.strokeStyle = 'rgba(196, 200, 212, 0.25)'; ctx.lineWidth = 1.5;
       ctx.beginPath(); ctx.moveTo(0, 560); ctx.quadraticCurveTo(640, 520, W, 580); ctx.stroke();
       const u = span(t, 0, 4.6);
@@ -670,8 +948,7 @@ const cinderhalo = [
     paint(ctx, t, clock) {
       camera(ctx, 640, 380, 1.25, () => {
         crater(ctx, clock, t);
-        ctx.fillStyle = '#1a1716';
-        ctx.beginPath(); ctx.moveTo(0, 540); ctx.quadraticCurveTo(640, 500, W, 520); ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.closePath(); ctx.fill();
+        rimRock(ctx, 540, 500, 520);
         const flat = held(t, 1.8, 3.8, 0.3);
         const px = lerp(260, 560, span(t, 0, 1.8)) + span(t, 3.8, 5.6) * 220;
         person(ctx, px, 524, 0.5, { kind: 'hand', pose: flat > 0.5 ? 'kneel' : 'walk', phase: t * 5, f: 1, clock, crouch: 0.6 + 0.4 * flat });
@@ -691,39 +968,81 @@ const cinderhalo = [
       ctx.fillRect(0, 0, W, H);
       ctx.save();
       ctx.beginPath(); ctx.rect(200, 120, 880, 440); ctx.clip();
-      ctx.fillStyle = '#121014';
+      // The hall inside: a concrete back wall in panels, a crane rail high up.
+      const wg = ctx.createLinearGradient(0, 120, 0, 560);
+      wg.addColorStop(0, '#16141a');
+      wg.addColorStop(1, '#0e0c10');
+      ctx.fillStyle = wg;
       ctx.fillRect(200, 120, 880, 440);
-      // The pool, and the core's pale glow through the water.
-      ctx.fillStyle = '#16182a';
-      ctx.fillRect(360, 360, 560, 200);
+      weather(ctx, 200, 120, 880, 440, 0.6, 1421);
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.4)';
+      for (let x = 200; x < 1080; x += 110) ctx.fillRect(x, 120, 2, 240);
+      // The pool, tiled at its lip, and the core's pale glow through the water.
+      ctx.fillStyle = '#2a2a30';
+      ctx.fillRect(350, 352, 580, 10);
+      ctx.fillStyle = 'rgba(200, 206, 230, 0.2)';
+      ctx.fillRect(350, 352, 580, 1.5);
+      const pg = ctx.createLinearGradient(0, 362, 0, 560);
+      pg.addColorStop(0, '#1e2238');
+      pg.addColorStop(1, '#101220');
+      ctx.fillStyle = pg;
+      ctx.fillRect(360, 362, 560, 200);
       light(ctx, () => { halo(ctx, 640, 470, 240, '150, 160, 220', 0.35 + 0.05 * Math.sin(clock * 2)); pool(ctx, 640, 360, 300, '150, 160, 220', 0.25, 0.2); });
+      // The core: a square grid of fuel assemblies, seen through the water, glowing at their tops.
       ctx.fillStyle = '#2a2a3a';
       ctx.fillRect(560, 430, 160, 100);
+      for (let i = 0; i < 6; i++) {
+        for (let j = 0; j < 4; j++) {
+          ctx.fillStyle = 'rgba(170, 180, 236, 0.35)';
+          ctx.fillRect(566 + i * 26, 436 + j * 24, 20, 18);
+          ctx.fillStyle = 'rgba(20, 20, 40, 0.5)';
+          ctx.fillRect(566 + i * 26, 446 + j * 24, 20, 8);
+        }
+      }
       ctx.strokeStyle = 'rgba(190, 200, 236, 0.35)';
       ctx.lineWidth = 1;
       for (let i = 0; i < 6; i++) { ctx.beginPath(); ctx.moveTo(380 + i * 4, 364 + i * 6 + Math.sin(clock + i) * 2); ctx.lineTo(900 - i * 4, 364 + i * 6 + Math.sin(clock * 1.3 + i) * 2); ctx.stroke(); }
       // The control rods, drawn up out of the core on their drives, almost to the ceiling.
       for (let i = 0; i < 5; i++) {
         const x = 580 + i * 30;
-        ctx.fillStyle = '#5b554c';
+        ctx.fillStyle = cylGrad(ctx, x - 5, x + 5, '#5b554c');
         ctx.fillRect(x - 5, 160, 10, 240 - i % 2 * 10);
-        ctx.fillStyle = '#26221e';
+        ctx.fillStyle = cylGrad(ctx, x - 9, x + 9, '#2e2a26');
         ctx.fillRect(x - 9, 140, 18, 24);
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
+        ctx.fillRect(x - 9, 148, 18, 2);
       }
-      ctx.fillStyle = '#1d1b18';
-      ctx.fillRect(520, 130, 240, 14);
+      ctx.fillStyle = cylGrad(ctx, 520, 760, '#24221e');
+      ctx.fillRect(520, 128, 240, 16);
       // At the desk on the right, a hooded figure writes in a log under a lamp.
-      ctx.fillStyle = '#26221e';
-      ctx.fillRect(900, 470, 150, 16);
+      ctx.fillStyle = '#2a2622';
+      ctx.fillRect(900, 470, 150, 10);
+      ctx.fillStyle = '#1a1714';
+      ctx.fillRect(906, 480, 6, 80);
+      ctx.fillRect(1038, 480, 6, 80);
+      ctx.strokeStyle = '#3a3631'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(1014, 470); ctx.lineTo(1018, 432); ctx.lineTo(994, 420); ctx.stroke();
+      ctx.fillStyle = '#3a3631';
+      ctx.beginPath(); ctx.moveTo(980, 416); ctx.lineTo(1004, 416); ctx.lineTo(998, 426); ctx.lineTo(986, 426); ctx.closePath(); ctx.fill();
       light(ctx, () => halo(ctx, 980, 460, 70, '229, 190, 120', 0.3));
       person(ctx, 1000, 560, 0.7, { kind: 'hood', pose: Math.sin(clock * 2) > 0 ? 'point' : 'stand', f: -1, clock });
       ctx.fillStyle = '#cfc8b8';
       ctx.fillRect(930, 462, 40, 8);
+      // Grime and a faint reflection on the glass.
+      texture(ctx, 'grime', 0.5, { x: 200, y: 120, w: 880, h: 440, scale: 1.4 });
+      const rg = ctx.createLinearGradient(200, 120, 640, 560);
+      rg.addColorStop(0, 'rgba(200, 206, 220, 0.06)');
+      rg.addColorStop(0.5, 'rgba(200, 206, 220, 0)');
+      rg.addColorStop(1, 'rgba(200, 206, 220, 0.04)');
+      ctx.fillStyle = rg;
+      ctx.fillRect(200, 120, 880, 440);
       ctx.restore();
-      // Window frame and grime.
-      ctx.strokeStyle = '#26221e'; ctx.lineWidth = 14;
+      // Window frame: the outer wall round it, deep reveals, and a mullion.
+      ctx.strokeStyle = '#1e1c1a'; ctx.lineWidth = 14;
       ctx.strokeRect(200, 120, 880, 440);
       ctx.beginPath(); ctx.moveTo(640, 120); ctx.lineTo(640, 560); ctx.stroke();
+      ctx.strokeStyle = 'rgba(196, 200, 212, 0.15)'; ctx.lineWidth = 1.5;
+      ctx.strokeRect(192, 112, 896, 456);
       dosimeter(ctx, 1104, 470, lerp(0.7, 0.95, span(t, 0, 3)), 1);
       brackets(ctx, 640, 280, 200, 280, win(t, 2.2, 3.0));
     }

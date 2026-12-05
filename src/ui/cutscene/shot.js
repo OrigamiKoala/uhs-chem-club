@@ -452,34 +452,84 @@ export function plane(ctx, hy, near, farC, bands = 0, bandColor = 'rgba(0, 0, 0,
 
 /* ------------------------------------------------------------ story props */
 
-/** A ship running with no lights: a dark hull that shows only where it hides what is behind it. */
+/**
+ * A ship running with no lights: a long faceted hull with a raked prow and swept fins, black against the stars, that
+ * shows only where it hides what is behind it and along the one edge the moon or a beam catches (`rim` 0..1).
+ */
 export function darkShip(ctx, x, y, s, rim = 0) {
-  ctx.fillStyle = '#050608';
+  const P = (u, v) => [x + u * s, y + v * s];
+  const hull = [[-180, 6], [-150, -14], [-60, -22], [60, -24], [150, -10], [200, 2], [150, 16], [40, 26], [-90, 26], [-170, 18]];
+  const fin = [[-120, -16], [-150, -44], [-100, -44], [-60, -20]];
+  const keel = [[-60, 24], [-90, 46], [-20, 40], [20, 25]];
+  const poly = (pts) => { ctx.beginPath(); pts.forEach(([u, v], i) => (i ? ctx.lineTo(...P(u, v)) : ctx.moveTo(...P(u, v)))); ctx.closePath(); };
+  ctx.fillStyle = '#040507';
+  for (const pts of [fin, keel, hull]) { poly(pts); ctx.fill(); }
+  // Facet lines, barely darker than the hull, so the eye finds its shape.
+  ctx.strokeStyle = 'rgba(30, 34, 40, 0.8)';
+  ctx.lineWidth = Math.max(0.6, s);
   ctx.beginPath();
-  ctx.moveTo(x - 170 * s, y + 8 * s); ctx.lineTo(x - 120 * s, y - 16 * s); ctx.lineTo(x + 110 * s, y - 22 * s);
-  ctx.lineTo(x + 190 * s, y); ctx.lineTo(x + 110 * s, y + 22 * s); ctx.lineTo(x - 140 * s, y + 26 * s);
-  ctx.closePath();
-  ctx.fill();
+  ctx.moveTo(...P(-150, -14)); ctx.lineTo(...P(-140, 10)); ctx.lineTo(...P(150, 4));
+  ctx.moveTo(...P(-20, -23)); ctx.lineTo(...P(-10, 24));
+  ctx.moveTo(...P(90, -18)); ctx.lineTo(...P(96, 20));
+  ctx.stroke();
+  // Engine bells at the stern, cold.
+  ctx.fillStyle = '#0a0b0e';
+  ctx.fillRect(...P(-196, -6), 16 * s, 8 * s);
+  ctx.fillRect(...P(-196, 6), 16 * s, 8 * s);
   if (rim > 0.01) {
     ctx.strokeStyle = `rgba(240, 226, 196, ${0.5 * rim})`;
-    ctx.lineWidth = 1.5;
-    ctx.beginPath(); ctx.moveTo(x - 140 * s, y + 26 * s); ctx.lineTo(x + 110 * s, y + 22 * s); ctx.lineTo(x + 190 * s, y); ctx.stroke();
+    ctx.lineWidth = Math.max(0.8, 1.4 * s);
+    ctx.beginPath();
+    ctx.moveTo(...P(-150, -14)); ctx.lineTo(...P(-60, -22)); ctx.lineTo(...P(60, -24)); ctx.lineTo(...P(150, -10)); ctx.lineTo(...P(200, 2));
+    ctx.moveTo(...P(-150, -44)); ctx.lineTo(...P(-100, -44));
+    ctx.stroke();
   }
 }
 
-/** The survey hand's gloved forearm reaching in from (x0, y0) to a hand at (x, y). */
+/**
+ * The survey hand's gloved forearm reaching in from (x0, y0) to a hand at (x, y): a ribbed suit sleeve, a cuff ring,
+ * and a glove with its fingers curled round what it holds.
+ */
 export function glove(ctx, x0, y0, x, y, s = 1) {
-  ctx.strokeStyle = '#3c3833';
-  ctx.lineWidth = 34 * s;
-  ctx.lineCap = 'round';
-  ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x, y); ctx.stroke();
-  ctx.strokeStyle = '#5b554c';
-  ctx.lineWidth = 6 * s;
-  ctx.beginPath(); ctx.moveTo(x0 - 8 * s, y0 - 10 * s); ctx.lineTo(x - 8 * s, y - 12 * s); ctx.stroke();
-  ctx.fillStyle = '#2e2a26';
-  ctx.beginPath(); ctx.ellipse(x, y, 30 * s, 22 * s, -0.3, 0, TAU); ctx.fill();
-  ctx.fillStyle = '#26221e';
-  for (let i = 0; i < 4; i++) ctx.fillRect(x - 26 * s + i * 13 * s, y - 30 * s, 10 * s, 18 * s);
+  const ang = Math.atan2(y - y0, x - x0);
+  const len = Math.hypot(x - x0, y - y0);
+  ctx.save();
+  ctx.translate(x0, y0);
+  ctx.rotate(ang);
+  // Sleeve: a tapered tube, lit along its upper edge.
+  const sg = ctx.createLinearGradient(0, -22 * s, 0, 22 * s);
+  sg.addColorStop(0, '#777064');
+  sg.addColorStop(0.35, '#4f4a42');
+  sg.addColorStop(1, '#1e1c19');
+  ctx.fillStyle = sg;
+  ctx.beginPath();
+  ctx.moveTo(-10, -22 * s); ctx.lineTo(len - 24 * s, -16 * s); ctx.lineTo(len - 24 * s, 16 * s); ctx.lineTo(-10, 22 * s);
+  ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(0, 0, 0, 0.35)';
+  ctx.lineWidth = 2 * s;
+  for (let u = 30 * s; u < len - 40 * s; u += 22 * s) { ctx.beginPath(); ctx.moveTo(u, -19 * s); ctx.quadraticCurveTo(u + 4 * s, 0, u, 19 * s); ctx.stroke(); }
+  // Cuff ring.
+  ctx.fillStyle = '#9a9284';
+  ctx.fillRect(len - 30 * s, -19 * s, 9 * s, 38 * s);
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
+  ctx.fillRect(len - 23 * s, -19 * s, 2 * s, 38 * s);
+  // Glove: the back of the hand, then four curled fingers and a thumb.
+  const gg = ctx.createLinearGradient(0, -24 * s, 0, 24 * s);
+  gg.addColorStop(0, '#4a4640');
+  gg.addColorStop(1, '#1a1815');
+  ctx.fillStyle = gg;
+  ctx.beginPath(); ctx.ellipse(len - 4 * s, 0, 26 * s, 21 * s, 0, 0, TAU); ctx.fill();
+  for (let i = 0; i < 4; i++) {
+    const fy = -15 * s + i * 10 * s;
+    ctx.fillStyle = i % 2 ? '#2a2724' : '#33302b';
+    ctx.beginPath(); ctx.ellipse(len + 20 * s, fy, 10 * s, 5.5 * s, 0.2, 0, TAU); ctx.fill();
+    ctx.fillStyle = 'rgba(214, 206, 189, 0.12)';
+    ctx.fillRect(len + 14 * s, fy - 5 * s, 8 * s, 1.5 * s);
+  }
+  ctx.fillStyle = '#2e2b27';
+  ctx.beginPath(); ctx.ellipse(len + 4 * s, -22 * s, 12 * s, 6 * s, -0.6, 0, TAU); ctx.fill();
+  ctx.restore();
 }
 
 /** A short burst of sparks at (x, y), fresh every few frames. */

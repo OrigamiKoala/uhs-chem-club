@@ -24,6 +24,8 @@ import {
   craft, craftLamps, craftShadow, device, darkShip, glove, burst
 } from './shot.js';
 import { PROPS_A } from './worlds-a.js';
+import { boulder, truss, pipe, cylGrad, lampGlow, weather } from './props.js';
+import { texture } from './tex.js';
 
 const GY = 560;
 const LAMP = '240, 226, 196';
@@ -84,10 +86,16 @@ const erebus = [
       // The stamp: a short handle with a triangle die, lying on its side, then lifted.
       const sx = t < 3.3 ? 790 : who.hand[0];
       const sy = t < 3.3 ? GY - 4 : who.hand[1];
-      ctx.fillStyle = '#5b554c';
-      ctx.fillRect(sx - 3, sy - 16, 6, 16);
-      ctx.fillStyle = '#3c3833';
-      ctx.fillRect(sx - 8, sy - 4, 16, 6);
+      // A turned wooden handle on a steel die block.
+      ctx.fillStyle = cylGrad(ctx, sx - 3.5, sx + 3.5, '#5a4636');
+      ctx.beginPath();
+      ctx.moveTo(sx - 2.5, sy - 4); ctx.lineTo(sx - 3.5, sy - 13); ctx.quadraticCurveTo(sx, sy - 19, sx + 3.5, sy - 13); ctx.lineTo(sx + 2.5, sy - 4);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = cylGrad(ctx, sx - 8, sx + 8, '#5b554c');
+      ctx.fillRect(sx - 8, sy - 5, 16, 6);
+      ctx.fillStyle = 'rgba(240, 226, 196, 0.4)';
+      ctx.fillRect(sx - 8, sy - 5, 16, 1);
       grade(ctx, '4, 5, 9', 0.55);
       light(ctx, () => {
         cone(ctx, who.head[0] + 6, who.head[1], 0.35 + pick * 0.4, 0.2, 320, LAMP, 0.22);
@@ -116,14 +124,22 @@ const erebus = [
         // The panel, open, with the two cut ends of the main feed.
         ctx.fillStyle = '#0c0b09';
         ctx.fillRect(612, GY - 180, 56, 84);
-        ctx.strokeStyle = '#3c3833';
+        ctx.fillStyle = '#16140f';
+        ctx.fillRect(615, GY - 177, 50, 78);
+        // Terminal rails either side, and the main feed: a jacketed cable cut through, its copper core showing.
+        ctx.fillStyle = '#2a2723';
+        for (let i = 0; i < 6; i++) { ctx.fillRect(617, GY - 172 + i * 12, 8, 6); ctx.fillRect(655, GY - 172 + i * 12, 8, 6); }
+        for (const [y0, y1] of [[GY - 180, GY - 151], [GY - 129, GY - 96]]) {
+          ctx.fillStyle = cylGrad(ctx, 633, 647, '#2a2622');
+          ctx.fillRect(633, y0, 14, y1 - y0);
+          ctx.fillStyle = '#c47a3a';
+          ctx.beginPath(); ctx.ellipse(640, y0 === GY - 180 ? y1 : y0, 5, 1.8, 0, 0, TAU); ctx.fill();
+          ctx.fillStyle = '#e8a868';
+          ctx.fillRect(637, (y0 === GY - 180 ? y1 : y0) - 1, 3, 1.5);
+        }
+        ctx.strokeStyle = '#4a453e';
+        ctx.lineWidth = 2;
         ctx.strokeRect(612, GY - 180, 56, 84);
-        ctx.fillStyle = '#26221e';
-        ctx.fillRect(634, GY - 180, 12, 30);
-        ctx.fillRect(634, GY - 128, 12, 32);
-        ctx.fillStyle = '#c47a3a';
-        ctx.fillRect(636, GY - 152, 8, 3);
-        ctx.fillRect(636, GY - 129, 8, 3);
         // The jumper comes in from the right and clips across the gap.
         const j = span(t, 0.4, 1.8);
         ctx.strokeStyle = '#8f887b';
@@ -137,10 +153,10 @@ const erebus = [
         light(ctx, () => halo(ctx, 646, GY - 140, 40, '255, 214, 150', 0.4 * held(t, 1.8, 2.6, 0.1)));
         // The emitter catches for a breath, flickers, and goes dark again.
         const on = held(t, 3.0, 4.0, 0.15) * (Math.sin(clock * 40) > -0.3 ? 1 : 0.2);
-        const top = GY - 230 * 1.4 - 12 * 1.4;
-        ctx.fillStyle = `rgba(229, 155, 36, ${on})`;
-        ctx.fillRect(640 - 7 * 1.4, top, 14 * 1.4, 12 * 1.4);
-        light(ctx, () => halo(ctx, 640, top + 8, 60, '229, 155, 36', 0.35 * on));
+        const top = GY - 230 * 1.4 - 19 * 1.4;
+        ctx.fillStyle = `rgba(240, 170, 60, ${on})`;
+        ctx.beginPath(); ctx.ellipse(640, top, 7 * 1.4, 2.6 * 1.4, 0, 0, TAU); ctx.fill();
+        light(ctx, () => halo(ctx, 640, top, 60, '229, 155, 36', 0.35 * on));
       });
     }
   }
@@ -248,10 +264,7 @@ const tallow = [
       const lumpY = dropped ? Math.min(GY - 46, who.hand[1] + Math.pow(t - 3.6, 2) * 900) : who.hand[1];
       const lumpX = dropped ? who.hand[0] : who.hand[0];
       if (t > 2.2) {
-        ctx.fillStyle = '#5a5262';
-        ctx.fillRect(lumpX - 8, lumpY - 8, 16, 14);
-        ctx.fillStyle = 'rgba(255, 240, 210, 0.7)';
-        ctx.fillRect(lumpX - 8, lumpY - 8, 16, 2);
+        block(ctx, lumpX, lumpY + 6, 15, '#8a8294', '#2e2a34', '#5a5262', 2185);
       }
       // It hits the salt heap and sinks in with a puff.
       plume(ctx, 2181, 740, GY - 46, span(t, 3.75, 4.6), win(t, 3.7, 3.8) * (1 - win(t, 4.6, 5.2)), { color: '236, 230, 216', reach: 60, rise: 30 });
@@ -269,8 +282,15 @@ const tallow = [
       sky(ctx, SUNSET);
       skyGlow(ctx, 470);
       sunDisc(ctx, 70);
-      ctx.fillStyle = '#c8b494';
+      const fl = ctx.createLinearGradient(0, 470, 0, H);
+      fl.addColorStop(0, '#d8c4a0');
+      fl.addColorStop(1, '#a8967a');
+      ctx.fillStyle = fl;
       ctx.fillRect(0, 470, W, H - 470);
+      ctx.save();
+      ctx.beginPath(); ctx.rect(0, 470, W, H - 470); ctx.clip();
+      texture(ctx, 'grit', 0.6, { y: 470, h: H - 470, oy: 470 });
+      ctx.restore();
       veil(ctx, 440, 70, '246, 210, 160', 0.5);
       // The glove dips under the weight as it takes it, then steadies.
       const dip = Math.exp(-t * 2.2) * Math.sin(t * 9) * 16;
@@ -385,8 +405,16 @@ const lanternfall = [
         // The great lamp comes on in the lantern room: the glass glows, but the air in front of it stays dark.
         const on = win(t, 3.3, 3.6);
         const ly = GY - h - 14 * s;
-        ctx.fillStyle = `rgba(250, 236, 204, ${0.95 * on})`;
-        ctx.fillRect(tx - 14 * s, ly - 12 * s, 28 * s, 24 * s);
+        lighthouse(ctx, tx, GY, s, 0, 0, clock);
+        alpha(ctx, on, () => {
+          const lg = ctx.createRadialGradient(tx, ly, 0, tx, ly, 14 * s);
+          lg.addColorStop(0, '#fffaf0');
+          lg.addColorStop(1, '#e8c890');
+          ctx.fillStyle = lg;
+          ctx.fillRect(tx - 13 * s, ly - 13 * s, 26 * s, 26 * s);
+          ctx.fillStyle = '#1a1d22';
+          for (const k of [-1, -0.33, 0.33, 1]) ctx.fillRect(tx + k * 14 * s - 1.2 * s, ly - 13 * s, 2.4 * s, 26 * s);
+        });
         light(ctx, () => {
           halo(ctx, tx, ly, 40, '250, 236, 204', 0.35 * on);
           // What does leave the lens is a faint violet smear, nothing a ship could see by.
@@ -401,22 +429,52 @@ const lanternfall = [
     dur: 4.8,
     say: 'objective',
     paint(ctx, t, clock) {
-      ctx.fillStyle = '#0e1016';
+      // The lantern room at night: the glazing round it, dark sky and snow beyond, the frames slanting in to the roof.
+      const bg = ctx.createLinearGradient(0, 0, 0, H);
+      bg.addColorStop(0, '#060810');
+      bg.addColorStop(1, '#161a22');
+      ctx.fillStyle = bg;
       ctx.fillRect(0, 0, W, H);
-      // Window panes behind, and snow beyond them.
-      ctx.strokeStyle = '#2a2e34';
-      ctx.lineWidth = 6;
-      for (let i = 0; i < 5; i++) { ctx.beginPath(); ctx.moveTo(i * 320, 80); ctx.lineTo(i * 320 + 40, 640); ctx.stroke(); }
+      stars(ctx, 3133, 80, clock, 400);
       snow(ctx, 3131, clock, { n: 90, wind: -140, fall: 40, a: 0.25 });
+      for (let i = 0; i < 5; i++) {
+        const x0 = i * 320 - 20;
+        ctx.fillStyle = cylGrad(ctx, x0, x0 + 18, '#2a2e34');
+        ctx.beginPath(); ctx.moveTo(x0, 70); ctx.lineTo(x0 + 14, 70); ctx.lineTo(x0 + 58, 660); ctx.lineTo(x0 + 40, 660); ctx.closePath(); ctx.fill();
+      }
+      ctx.fillStyle = '#1a1d22';
+      ctx.fillRect(0, 610, W, 40);
+      ctx.fillStyle = 'rgba(240, 226, 196, 0.15)';
+      ctx.fillRect(0, 610, W, 2);
       // The lamp, very bright.
       light(ctx, () => halo(ctx, 300, 360, 220, '250, 236, 204', 0.55));
-      ctx.fillStyle = '#fff6e0';
-      ctx.beginPath(); ctx.arc(300, 360, 26, 0, TAU); ctx.fill();
+      // The lamp: a mantle on a brass stand.
+      ctx.fillStyle = cylGrad(ctx, 290, 310, '#7a6440');
+      ctx.fillRect(292, 380, 16, 230);
+      ctx.fillStyle = cylGrad(ctx, 270, 330, '#6a5636');
+      ctx.fillRect(270, 384, 60, 12);
+      const mg = ctx.createRadialGradient(300, 360, 0, 300, 360, 28);
+      mg.addColorStop(0, '#ffffff');
+      mg.addColorStop(0.6, '#fff2d6');
+      mg.addColorStop(1, 'rgba(255, 236, 200, 0)');
+      ctx.fillStyle = mg;
+      ctx.beginPath(); ctx.arc(300, 360, 28, 0, TAU); ctx.fill();
       // The lens: rings of glass, ground with a faint violet cast.
+      // The lens: a stack of glass prism rings, each ring catching the lamp as a bright edge.
       for (let i = 6; i >= 1; i--) {
-        ctx.fillStyle = i % 2 ? 'rgba(170, 160, 196, 0.22)' : 'rgba(110, 104, 140, 0.25)';
+        const rg = ctx.createLinearGradient(560 - 26 - i * 10, 0, 560 + 26 + i * 10, 0);
+        rg.addColorStop(0, 'rgba(200, 192, 224, 0.32)');
+        rg.addColorStop(0.5, 'rgba(110, 104, 140, 0.18)');
+        rg.addColorStop(1, 'rgba(60, 56, 80, 0.3)');
+        ctx.fillStyle = rg;
         ctx.beginPath(); ctx.ellipse(560, 360, 26 + i * 10, 40 + i * 24, 0, 0, TAU); ctx.fill();
+        ctx.strokeStyle = 'rgba(236, 230, 250, 0.3)';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.ellipse(560, 360, 26 + i * 10, 40 + i * 24, 0, Math.PI * 0.6, Math.PI * 1.4); ctx.stroke();
       }
+      ctx.fillStyle = 'rgba(40, 36, 30, 0.9)';
+      ctx.fillRect(468, 160, 184, 10);
+      ctx.fillRect(468, 550, 184, 10);
       ctx.strokeStyle = 'rgba(220, 214, 236, 0.4)';
       ctx.lineWidth = 2;
       ctx.beginPath(); ctx.ellipse(560, 360, 86, 184, 0, 0, TAU); ctx.stroke();
@@ -424,8 +482,11 @@ const lanternfall = [
       light(ctx, () => cone(ctx, 600, 360, 0, 0.12, 420, '130, 110, 170', 0.07));
       // The survey hand's glove holds a white card in the path; it barely lights.
       const cx = lerp(1100, 920, span(t, 0.2, 1.2));
+      // A stiff white card, edge on, in the glove.
       ctx.fillStyle = '#d6d0c4';
-      ctx.fillRect(cx - 4, 250, 10, 220);
+      ctx.beginPath(); ctx.moveTo(cx - 6, 252); ctx.lineTo(cx + 6, 246); ctx.lineTo(cx + 8, 468); ctx.lineTo(cx - 4, 474); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.25)';
+      ctx.fillRect(cx + 3, 248, 5, 222);
       light(ctx, () => halo(ctx, cx, 360, 40, '120, 100, 160', 0.12));
       glove(ctx, 1300, 600, cx + 30, 420, 1.1);
       // The scanner on the wrist reads the same light: nothing in the visible band, a tall spike past violet.
@@ -470,22 +531,37 @@ function pit(ctx, gy, clock) {
       const [x1, y1] = side[i + 1];
       const outer = dir > 0 ? -400 : W + 400;
       // The wall face of this bench, columns of basalt, then the lit top of the bench below it.
+      const bx0 = Math.min(outer, x1);
+      const bw = Math.abs(x1 - outer);
       const g = ctx.createLinearGradient(0, y0, 0, y1);
-      g.addColorStop(0, '#2a231e');
+      g.addColorStop(0, '#30281f');
       g.addColorStop(1, '#141210');
       ctx.fillStyle = g;
-      ctx.fillRect(Math.min(outer, x1), y0, Math.abs(x1 - outer), y1 - y0 + 2);
-      ctx.strokeStyle = 'rgba(214, 196, 168, 0.06)';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      for (let x = Math.min(outer, x1); x < Math.max(outer, x1); x += 22) { ctx.moveTo(x, y0 + 8); ctx.lineTo(x, y1 - 4); }
-      ctx.stroke();
-      ctx.fillStyle = 'rgba(236, 140, 80, 0.25)';
-      ctx.fillRect(Math.min(outer, x1), y1 - 2, Math.abs(x1 - outer), 3);
+      ctx.fillRect(bx0, y0, bw, y1 - y0 + 2);
+      ctx.save();
+      ctx.beginPath(); ctx.rect(bx0, y0, bw, y1 - y0 + 2); ctx.clip();
+      // Columns of basalt in the bench face: lit and shaded faces, cross-joints, and a broken, uneven lip.
+      const r = rng(4400 + i * 7 + (dir > 0 ? 0 : 50));
+      for (let x = bx0; x < bx0 + bw; x += 20 + r() * 6) {
+        const cw = 18 + r() * 6;
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.32)';
+        ctx.fillRect(x + cw * 0.5, y0, cw * 0.5, y1 - y0);
+        ctx.fillStyle = 'rgba(214, 160, 120, 0.05)';
+        ctx.fillRect(x, y0, 1.5, y1 - y0);
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.4)';
+        for (let yy = y0 + 20 + r() * 30; yy < y1; yy += 30 + r() * 40) ctx.fillRect(x, yy, cw, 1.5);
+      }
+      texture(ctx, 'rock', 0.5, { x: bx0, y: y0, w: bw, h: y1 - y0, ox: bx0, oy: y0 });
+      ctx.restore();
+      // The top of the bench below, lit by the low sun, with loose scree on it.
+      const tg = ctx.createLinearGradient(0, y1 - 4, 0, y1 + 6);
+      tg.addColorStop(0, 'rgba(236, 140, 80, 0.35)');
+      tg.addColorStop(1, 'rgba(236, 140, 80, 0)');
+      ctx.fillStyle = tg;
+      ctx.fillRect(bx0, y1 - 4, bw, 10);
     }
   }
-  ctx.fillStyle = '#1d1916';
-  ctx.fillRect(-200, gy, W + 400, 300);
+  ground(ctx, gy, '#2a231e', '#100d0b', 'rgba(236, 140, 80, 0.15)', 0, 4105);
 }
 
 const ligar = [
@@ -533,8 +609,7 @@ const ligar = [
       ctx.fillStyle = g;
       ctx.fillRect(-20, -20, W + 40, H + 40);
       cliff(ctx, 300, GY, 1, 0, clock);
-      ctx.fillStyle = '#1d1916';
-      ctx.fillRect(-20, GY, W + 40, H);
+      ground(ctx, GY, '#2a231e', '#100d0b', 'rgba(229, 190, 120, 0.1)', 0, 4115);
       const stop = win(t, 1.3, 1.5);
       const back = span(t, 3.7, 5.2);
       const crew = [[420, -1], [600, 1], [760, -1]];
@@ -566,7 +641,9 @@ const ligar = [
       const r = rng(4113);
       for (let i = 0; i < 18; i++) {
         const u = win(t, 3.6 + r() * 0.8, 4.3 + r() * 0.8);
-        if (u > 0 && u < 1) block(ctx, 300 + r() * 500, lerp(60, GY, u * u), 5 + r() * 6, '#4a443d', '#25201c', '#3a342e');
+        const px = 300 + r() * 500;
+      const ps = 5 + r() * 6;
+      if (u > 0 && u < 1) block(ctx, px, lerp(60, GY, u * u), ps, '#5a4e44', '#1d1916', '#3a322b', 4200 + i);
       }
       ctx.restore();
     }
@@ -579,14 +656,12 @@ const ligar = [
       ctx.fillStyle = '#0e0b09';
       ctx.fillRect(0, 0, W, H);
       // Rough basalt round the cut.
+      setLight({ x: 1180, y: 60, color: '240, 226, 196', power: 0.35 });
       const r = rng(4121);
-      for (let i = 0; i < 60; i++) {
-        ctx.fillStyle = r() > 0.5 ? '#1d1916' : '#2a231e';
-        ctx.beginPath();
+      for (let i = 0; i < 26; i++) {
         const x = r() * W;
-        const y = 80 + r() * 560;
-        ctx.moveTo(x, y); ctx.lineTo(x + 60 + r() * 80, y + r() * 30); ctx.lineTo(x + 30, y + 70 + r() * 40); ctx.lineTo(x - 40, y + 40);
-        ctx.fill();
+        const y = 120 + r() * 620;
+        boulder(ctx, x, y, 90 + r() * 140, 60 + r() * 90, { seed: 4130 + i, base: r() > 0.5 ? '#2a231e' : '#221c18' });
       }
       // The cut face: a dark mirror.
       ctx.save();
@@ -652,19 +727,35 @@ function rig(ctx, x, y, clock, tanks = 3) {
   g.addColorStop(1, '#2e3034');
   ctx.fillStyle = g;
   ctx.beginPath(); ctx.ellipse(x, ey, 360, 78, 0, 0, TAU); ctx.fill();
-  ctx.strokeStyle = 'rgba(30, 32, 36, 0.5)';
-  ctx.lineWidth = 2;
-  for (let i = -3; i <= 3; i++) { ctx.beginPath(); ctx.ellipse(x + i * 96, ey, 8, 76 * Math.sqrt(1 - (i / 3.8) ** 2), 0, 0, TAU); ctx.stroke(); }
+  ctx.save();
+  ctx.beginPath(); ctx.ellipse(x, ey, 360, 78, 0, 0, TAU); ctx.clip();
+  // The envelope's fabric gores, sagging slightly between the frames, and weather stains along its underside.
+  ctx.strokeStyle = 'rgba(30, 32, 36, 0.45)';
+  ctx.lineWidth = 1.5;
+  for (let i = -3; i <= 3; i++) { ctx.beginPath(); ctx.ellipse(x + i * 96, ey, 10, 78 * Math.sqrt(1 - (i / 3.8) ** 2), 0, 0, TAU); ctx.stroke(); }
+  ctx.beginPath(); ctx.moveTo(x - 360, ey + 20); ctx.quadraticCurveTo(x, ey + 34, x + 360, ey + 20); ctx.stroke();
+  weather(ctx, x - 360, ey - 78, 720, 156, 0.6, 5);
+  const hl = ctx.createLinearGradient(0, ey - 78, 0, ey - 30);
+  hl.addColorStop(0, 'rgba(255, 255, 255, 0.25)');
+  hl.addColorStop(1, 'rgba(255, 255, 255, 0)');
+  ctx.fillStyle = hl;
+  ctx.fillRect(x - 360, ey - 78, 720, 48);
+  ctx.restore();
+  // Fins at the tail and an engine gondola under it.
+  ctx.fillStyle = '#4a4e54';
+  ctx.beginPath(); ctx.moveTo(x - 300, ey - 30); ctx.lineTo(x - 380, ey - 90); ctx.lineTo(x - 360, ey - 20); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(x - 300, ey + 30); ctx.lineTo(x - 380, ey + 90); ctx.lineTo(x - 360, ey + 20); ctx.closePath(); ctx.fill();
   ctx.strokeStyle = '#2a2622';
   ctx.lineWidth = 2;
   const dy = y + bob;
   ctx.beginPath();
   for (const k of [-0.8, -0.3, 0.3, 0.8]) { ctx.moveTo(x + k * 300, ey + 60); ctx.lineTo(x + k * 200, dy); }
   ctx.stroke();
-  ctx.fillStyle = '#26221e';
-  ctx.fillRect(x - 240, dy, 480, 16);
+  truss(ctx, x - 240, dy + 16, x + 240, dy + 16, 14, { color: '#26221e' });
+  ctx.fillStyle = '#2e2a26';
+  ctx.fillRect(x - 244, dy, 488, 8);
   ctx.fillStyle = 'rgba(236, 240, 244, 0.5)';
-  ctx.fillRect(x - 240, dy, 480, 2);
+  ctx.fillRect(x - 244, dy, 488, 2);
   for (let i = 0; i < tanks; i++) fuelTank(ctx, x - 140 + i * 140, dy, 0.55, 0.93, 0.6, clock);
   return dy;
 }
@@ -719,6 +810,9 @@ const bellows = [
         cloudSea(ctx, 600, clock, t, '200, 204, 210');
         ctx.fillStyle = '#26221e';
         ctx.fillRect(-200, GY, W + 400, 30);
+        truss(ctx, -200, GY + 30, W + 200, GY + 30, 26, { color: '#1e1b18' });
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
+        for (let x = -200; x < W + 200; x += 60) ctx.fillRect(x, GY, 1.5, 30);
         ctx.fillStyle = 'rgba(236, 240, 244, 0.55)';
         ctx.fillRect(-200, GY, W + 400, 3);
         for (let i = 0; i < 3; i++) fuelTank(ctx, 360 + i * 260, GY, 1.1, 0.96, 1, clock);
@@ -752,6 +846,13 @@ const bellows = [
         cloudSea(ctx, 520, clock, t, '200, 204, 210');
         ctx.fillStyle = '#2a2622';
         ctx.fillRect(-200, GY, W + 400, 200);
+        ctx.save();
+        ctx.beginPath(); ctx.rect(-200, GY, W + 400, 200); ctx.clip();
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
+        for (let x = -200; x < W + 200; x += 90) ctx.fillRect(x, GY, 2, 200);
+        for (let y = GY + 30; y < GY + 200; y += 40) ctx.fillRect(-200, y, W + 400, 2);
+        texture(ctx, 'grime', 0.4, { x: -200, y: GY, w: W + 400, h: 200, oy: GY });
+        ctx.restore();
         // Frost over the deck plates, thinning to bare steel in a ring round the cylinder.
         const r = rng(5131);
         for (let i = 0; i < 260; i++) {
