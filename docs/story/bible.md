@@ -176,3 +176,74 @@ The Case Board (`#/casefile`) displays the 4 Act questions, the 15 recovered clu
 - **Strict Vocabulary Schedule:** No concept may be named in dialogue or debrief copy before the stage that introduces it. "Catalyst" belongs strictly to Unit 11; "Nucleus" belongs strictly to Unit 1 Quest 2.
 - **No Route Hints:** Dialogue sets the atmosphere and urgency; it never tells the student which dial to turn or which sample to select.
 - **Critical Text Only & Unadorned Identity:** Speakers use simple, unadorned names (`Vess`, not `VESS // QUARTERMASTER`). Banners and transmissions strip pseudo-technical `//` delimiters, fake status tags (`status: clear`, `integrity: high`), and decorative jargon. Every word must be necessary, helpful, and meaningful to the student.
+
+---
+
+## 9. Manifest 30-A (side leads)
+
+Thirty years ago the Four Guilds' Council filed **Manifest 30-A**: five stations struck off as *abandoned due to environmental
+attrition*. The people on them were alive. They are the Fifth. Side leads (`docs/plans/side-leads-plan.md`) let the player put a
+name, a fate and a place to each line of the manifest. Leads are optional, 3D On only, pay no XP and gate nothing; the main story and
+the epilogue baseline are whole without them. Every piece reads on its own; a thread resolves when all its pieces are held, in any order.
+
+### The manifest
+
+| Line | Station (Guild) | Who the player meets | What happened |
+|---|---|---|---|
+| 1 | **Deepcut Seven**, borehole (Mineral Mining) | Joel Renko, assayer; his daughter **Ada Renko**, 9 when the station was struck off | Left when the vein thinned. Ada grew up in the Fifth and is **The Catalyst**. Joel is alive; his lungs are bad from thirty years of rock dust. |
+| 2 | **Lamp Station Nine**, signal post (Atmospheric Harvesters) | **Signe Tarrant**, signal keeper | Its lamps went dark when the Guild's supply ship stopped coming. Signe still keeps the old emergency carrier and still fires distress flares from the station's old position. |
+| 3 | **Crucible Four**, smelter (Thermal Smelters) | **Marcus Teale**, furnace engineer | Marcus builds the Fifth's guardians from station hardware. The heat he taps from Ember Reach keeps an underground shelter warm. |
+| 4 | **Dry Basin Twelve**, water works (Moisture Extraction) | Twins **Ezra and Rin Pine** | Ezra got off on a cargo hauler as a young man and has raked the Teeter ponds ever since (Teeter's retired raker). Rin stayed; Rin now runs the Fifth's copper plating clamps at Brinewire. The twins have not spoken in thirty years. |
+| 5 | **Survey Barge Halcyon** (all four Guilds' survey crew) | The Halcyon's surveyors | Their camp drinks from a cistern below their own acid runoff. Their cloaks are cut from Halcyon survey tarps. The **quartermaster** left on the last shuttle and promised to come back. |
+
+### The seven threads
+
+| Thread | Pieces, one per lead (worlds in road order; any order is legal) |
+|---|---|
+| **Deepcut Seven** | Tallow: the raiders' tarp is stenciled DC-7, a station struck off thirty years ago, and they took food, not salt. Kettle: a log page carries "A.R." and a Deepcut Seven shift number. Cinder Halo: a lost radiation badge reads "A. Renko"; The Catalyst has worked beside the core for years. |
+| **Lamp Station Nine** | Lanternfall: the dark glass is Station Nine's lamp pattern, and a far flicker is an old distress flare, still fired. Bellows: the warm cylinder carries Station Nine's stamp. Quicklight: Signe Tarrant answers on the dead emergency carrier. |
+| **Crucible Four** | Ember Reach: the pipe was cut with Crucible Four's tools, and the tapped heat is enough to warm a shelter where people live. Lodestone: the drum routes are Marcus Teale's. Cinder Halo: his guardian workshop. |
+| **Dry Basin Twelve** | Mirrowen: the drum seal is Dry Basin Twelve's, and the drum held still waste: they were making drinking water. Teeter: Ezra Pine asks the player to find his twin's mark on the night pumps, and gives them a message. Brinewire: the plating clamp is Rin's; the player delivers Ezra's message. |
+| **Halcyon** | Verdigris: an acid-eaten glove carries a Halcyon patch; the player marks the unsafe cistern by their camp. Thornmere: the cloaks are cut from Halcyon survey tarps. |
+| **The Council knew** | Bellows: the report said Station Nine's air ran out in two days; its own tank holds weeks. Kettle: the evacuation sheet said there was not enough fuel to lift Deepcut Seven; its own numbers say there was. Lodestone: Guild cargo routes passed the struck-off stations every week and never stopped. |
+| **Vess** (D3b: never confirmed or denied) | Ligar: a miner hears the Avalon's radio and says the voice sounds like someone from the old survey days. Quicklight: Signe mentions the Halcyon's quartermaster, who left on the last shuttle. Thornmere: the Halcyon roster has the quartermaster's line burned out. |
+
+No line anywhere says Vess was the Halcyon's quartermaster, or that Vess was not. Vess never comments on the Vess pieces until the
+thread beat, and the beat does not answer.
+
+### Gating: which story word needs what
+
+A lead or a step that uses a word below carries that gate in its `requires`. Chemistry terms follow each world's glossary.
+
+| Word or fact | Earned by |
+|---|---|
+| "Manifest 30-A", "struck off", the five station names | Free (the lead that shows the document introduces it) |
+| "Catalyst" as a name; Ada Renko as The Catalyst; Signe naming her | `clue_quicklight_flare` |
+| "nuclear", "radiation" | `clue_thornmere_carapace` or `unit14/q1-still-warm` |
+| "half-life" | `unit14/q5-half-gone` |
+| "reactor", "uranium", "fission" | `unit14/q6-shortfall` |
+| "core" (the Cinder Halo machine) | Arrival on Cinder Halo |
+| The Council lied (as a statement) | The Council piece of the world saying it; never stated before a piece is held |
+
+### Aboard the Avalon: thread beats (Vess, queued like spine beats, order-free)
+
+- **Deepcut Seven:** "Joel Renko's girl was nine when they left her station. She signs her messages The Catalyst now."
+- **Lamp Station Nine:** "Signe Tarrant kept a lamp burning for thirty years for a ship that was never sent. We are sending one."
+- **Crucible Four:** "Marcus Teale built those guardians to keep his people hidden, not to hurt anyone. That changes what we owe him."
+- **Dry Basin Twelve:** "Ezra and Rin Pine have a channel open between them now. Thirty years is a long time to wait for one message."
+- **Halcyon:** "The Halcyon's crew are drinking clean water tonight because you put a warning on a cistern."
+- **The Council knew:** "The air report, the fuel sheet and the cargo routes all say the same thing. The Council could have brought them home."
+- **Vess:** "Some crews have a line nobody can read anymore. I have flown past a lot of those." (Answers nothing.)
+
+### Epilogue: "The Crews Come Home" (after the Cinder Halo boss)
+
+A 2D canvas cutscene, paced Next/Back/Skip; reduced motion shows last frames. Vess speaks every line as a subtitle.
+
+- **Baseline (always, and the whole ending at 3D Off or with no thread complete):** the core is shut down and cooling; Fifth crews walk
+  up the Avalon's ramp and are given blankets and medics; the Council's charter seal is shown under the manifest page. Lines: "The core
+  is cold and the crews of Manifest 30-A are coming aboard. The Council will have to answer for that page."
+- **One shot per completed crew thread:** Deepcut Seven (Joel and Ada Renko at the ramp), Station Nine (Signe switches off her
+  emergency carrier), Crucible Four (Marcus sets down his tools), Dry Basin Twelve (the twins on one deck), Halcyon (survey tarps
+  folded on a bunk). One line each, naming them.
+- **The Council knew:** the three documents laid on the Guild hearing table. "This time the evidence goes in the record."
+- **Vess:** Vess's silhouette stops at the Halcyon roster's burned line, and the shot holds without a line.
