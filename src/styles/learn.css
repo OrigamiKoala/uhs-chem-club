@@ -77,7 +77,7 @@
 
 /* The story's hook for the world, under what it teaches. */
 .learn-world-story {
-  font-size: 0.82rem;
+  font-size: var(--fs-small);
   line-height: 1.45;
   color: var(--accent-gold);
   margin: 0.35rem 0 0;
@@ -97,7 +97,7 @@
 
 .learn-code-num {
   font-family: var(--font-imperial);
-  font-size: 1.55rem;
+  font-size: var(--fs-display);
   font-weight: 800;
   line-height: 1;
   color: var(--text-secondary);
@@ -119,7 +119,7 @@
 
 .learn-world-name {
   font-family: var(--font-imperial);
-  font-size: 1.05rem;
+  font-size: var(--fs-headline);
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -130,7 +130,7 @@
 
 .learn-world-topic {
   font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-size: var(--fs-caption);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--accent-gold);
@@ -138,13 +138,13 @@
 
 .learn-quest-prog {
   font-family: var(--font-mono);
-  font-size: 0.68rem;
+  font-size: var(--fs-label);
   color: var(--accent-amber);
 }
 
 .learn-row-locked {
   font-family: var(--font-mono);
-  font-size: 0.68rem;
+  font-size: var(--fs-label);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--text-muted);
@@ -152,7 +152,7 @@
 
 .learn-tag-quiet,
 .learn-tag-xs {
-  font-size: 0.58rem;
+  font-size: var(--fs-label);
   padding: 1px 5px;
 }
 
@@ -185,7 +185,7 @@
   border: 0;
   border-bottom: 2px solid transparent;
   font-family: var(--font-display);
-  font-size: 0.76rem;
+  font-size: var(--fs-caption);
   font-weight: 600;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -208,7 +208,7 @@
 
 .learn-tab-count {
   font-family: var(--font-mono);
-  font-size: 0.68rem;
+  font-size: var(--fs-label);
   color: var(--text-muted);
 }
 
@@ -221,7 +221,7 @@
 
 .learn-world-title {
   font-family: var(--font-display);
-  font-size: 0.68rem;
+  font-size: var(--fs-label);
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--accent-gold);
@@ -229,7 +229,7 @@
 
 .learn-world-line,
 .learn-quest-line {
-  font-size: 1rem;
+  font-size: var(--fs-body);
   color: var(--text-secondary);
   line-height: 1.5;
   margin: 0.25rem 0 0;
@@ -254,7 +254,7 @@
 
 .learn-enter {
   width: 100%;
-  font-size: 0.68rem;
+  font-size: var(--fs-label);
   padding: 9px 14px;
   min-height: 38px;
 }
@@ -287,7 +287,7 @@
 }
 
 .learn-brief-body {
-  font-size: 1rem;
+  font-size: var(--fs-body);
   color: var(--text-primary);
   line-height: 1.6;
   margin: 0 0 0.9rem;
@@ -297,7 +297,7 @@
 
 .learn-quest-index {
   font-family: var(--font-mono);
-  font-size: 1.05rem;
+  font-size: var(--fs-headline);
   letter-spacing: 0.1em;
   color: var(--text-muted);
   border-right: 1px solid var(--border-durasteel);
@@ -312,7 +312,7 @@
 
 .learn-quest-title {
   font-family: var(--font-display);
-  font-size: 1rem;
+  font-size: var(--fs-body);
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -333,7 +333,7 @@
 }
 
 .learn-host-back {
-  font-size: 0.68rem;
+  font-size: var(--fs-label);
   padding: 7px 12px;
   min-height: 34px;
   flex-shrink: 0;
@@ -348,7 +348,7 @@
 
 .learn-host-title {
   font-family: var(--font-display);
-  font-size: 1rem;
+  font-size: var(--fs-body);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--text-bright);
@@ -369,7 +369,7 @@
   min-height: clamp(10rem, 40vh, 22rem);
   margin: 0;
   font-family: var(--font-mono);
-  font-size: 0.68rem;
+  font-size: var(--fs-label);
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--text-muted);
@@ -388,7 +388,7 @@
   border-left: 2px solid var(--accent-bronze);
   padding: 11px 14px;
   margin: 1rem 0 1.25rem;
-  font-size: 1rem;
+  font-size: var(--fs-body);
   line-height: 1.5;
   color: var(--text-secondary);
 }
@@ -425,7 +425,7 @@
   border: 1px solid var(--border-durasteel);
   border-top-color: var(--seam-light);
   font-family: var(--font-mono);
-  font-size: 0.68rem;
+  font-size: var(--fs-label);
   letter-spacing: 0.08em;
   color: var(--text-muted);
   padding: 0;
@@ -435,7 +435,7 @@
 }
 
 .lq-lamp em { font-style: normal; }
-.lq-lamp.done { background: rgba(111, 143, 63, 0.16); border-color: var(--accent-green-deep); color: var(--accent-green); }
+.lq-lamp.done { background: color-mix(in srgb, var(--accent-green) 16%, transparent); border-color: var(--accent-green-deep); color: var(--accent-green); }
 .lq-lamp.here { background: var(--plate-400); border-color: var(--border-strong); color: var(--lamp-amber); }
 
 /* ---- Two columns: the bench on the left, the deck on the right ---- */
@@ -465,7 +465,7 @@
 
 .lq-stage-title {
   font-family: var(--font-display);
-  font-size: 1.05rem;
+  font-size: var(--fs-headline);
   font-weight: 600;
   letter-spacing: 0.07em;
   text-transform: uppercase;
@@ -520,7 +520,7 @@
 
 .lq-tool-note dt {
   font-family: var(--font-mono);
-  font-size: 0.68rem;
+  font-size: var(--fs-label);
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -529,7 +529,7 @@
 
 .lq-tool-note dd {
   margin: 0;
-  font-size: 1rem;
+  font-size: var(--fs-body);
   line-height: 1.45;
   color: var(--text-secondary);
 }
@@ -554,7 +554,7 @@
   border: 1px solid var(--border-durasteel);
   border-top-color: var(--seam-light);
   border-bottom-color: var(--seam-dark);
-  border-radius: 2px;
+  border-radius: 0;
 }
 
 .lq-bench-guide-head {
@@ -568,14 +568,14 @@
 .lq-bench-guide-head .eyebrow {
   margin: 0;
   font-family: var(--font-mono);
-  font-size: 0.65rem;
+  font-size: var(--fs-label);
   letter-spacing: 0.08em;
   color: var(--accent-amber);
 }
 
 .lq-guide-reopen-btn {
   padding: 2px 7px;
-  font-size: 0.62rem;
+  font-size: var(--fs-label);
   height: auto;
   line-height: 1.3;
 }
@@ -590,14 +590,14 @@
   display: flex;
   gap: 0.4rem;
   align-items: baseline;
-  font-size: 0.78rem;
+  font-size: var(--fs-small);
   line-height: 1.35;
 }
 
 .lq-bench-guide-lbl {
   font-family: var(--font-mono);
   font-weight: 700;
-  font-size: 0.66rem;
+  font-size: var(--fs-label);
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--text-bright);
@@ -621,17 +621,17 @@
 .lq-briefing-instruments {
   margin-top: 0.8rem;
   padding-top: 0.7rem;
-  border-top: 1px solid rgba(217, 148, 35, 0.25);
+  border-top: 1px solid color-mix(in srgb, var(--accent-amber) 25%, transparent);
 }
 .lq-instrument-cards { display: flex; flex-direction: column; gap: 0.45rem; margin-top: 0.35rem; }
 .lq-instrument-card {
   padding: 0.5rem 0.65rem;
   background: rgba(18, 16, 13, 0.75);
   border: 1px solid var(--border-durasteel);
-  border-radius: 2px;
+  border-radius: 0;
 }
 .lq-instrument-card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.2rem; }
-.lq-instrument-card-desc { margin: 0; font-size: 0.78rem; color: var(--text-secondary); line-height: 1.35; }
+.lq-instrument-card-desc { margin: 0; font-size: var(--fs-small); color: var(--text-secondary); line-height: 1.35; }
 
 /* ---- Briefing: one transmission, a line or two, one key ---- */
 .lq-brief-card {
@@ -746,7 +746,7 @@
 
 .lq-dial-value {
   font-family: var(--font-mono);
-  font-size: 1rem;
+  font-size: var(--fs-body);
   color: var(--text-amber);
   min-width: 1.1em;
   text-align: center;
@@ -772,7 +772,7 @@
    error — the stage expects it to run out. */
 .cb-charges {
   font-family: var(--font-mono);
-  font-size: 0.68rem;
+  font-size: var(--fs-label);
   margin-left: 0.45rem;
   padding: 0 5px;
   border: 1px solid var(--border-durasteel);
@@ -783,7 +783,7 @@
    the reserved hues stay as ink (CLAUDE.md §4). */
 .cb-charge {
   font-family: var(--font-mono);
-  font-size: 0.68rem;
+  font-size: var(--fs-label);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--text-secondary);
@@ -808,7 +808,7 @@
   position: relative;
   background: var(--plate-200);
   border: 1px solid var(--border-durasteel);
-  border-radius: 3px;
+  border-radius: 0;
   padding: 8px;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
 }
@@ -837,7 +837,7 @@
 
 .scope-plate-label {
   font-family: var(--font-mono);
-  font-size: 0.68rem;
+  font-size: var(--fs-label);
   letter-spacing: 0.12em;
   color: var(--text-secondary);
 }
@@ -846,7 +846,7 @@
 
 .scope-plate-tag {
   font-family: var(--font-mono);
-  font-size: 0.68rem;
+  font-size: var(--fs-label);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--text-muted);
@@ -858,7 +858,7 @@
 .scope-plate-note {
   margin-top: 5px;
   font-family: var(--font-mono);
-  font-size: 0.68rem;
+  font-size: var(--fs-label);
   letter-spacing: 0.06em;
   color: var(--text-muted);
 }
@@ -934,7 +934,7 @@
 
 .lq-prompt-body {
   margin: 0;
-  font-size: 1rem;
+  font-size: var(--fs-body);
   line-height: 1.55;
   color: var(--text-primary);
 }
@@ -953,8 +953,7 @@
   padding: 0.6rem 0.8rem;
   background: var(--plate-200);
   border: 1px solid var(--border-durasteel);
-  border-left: 3px solid var(--accent-amber);
-  border-radius: 4px;
+  border-radius: 0;
 }
 .lq-foe[hidden] {
   display: none !important;
@@ -969,14 +968,14 @@
 .lq-foe-species { margin-right: auto; }
 .lq-foe-tag {
   font-family: var(--font-mono);
-  font-size: 0.7rem;
+  font-size: var(--fs-label);
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--text-secondary);
 }
 .lq-foe[data-beat="flawless"] .lq-foe-tag { color: var(--accent-amber); }
 .lq-foe[data-beat="counter"] .lq-foe-tag,
-.lq-foe[data-beat="knockback"] .lq-foe-tag { color: var(--accent-danger); }
+.lq-foe[data-beat="knockback"] .lq-foe-tag { color: var(--text-danger); }
 
 .lq-integrity {
   display: inline-flex;
@@ -985,7 +984,7 @@
 }
 .lq-integrity-label {
   font-family: var(--font-mono);
-  font-size: 0.65rem;
+  font-size: var(--fs-label);
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--text-muted);
@@ -1019,21 +1018,21 @@
 .lq-foe-pack .lq-foe-art { width: 2.8rem; }
 .lq-foe-name {
   font-family: var(--font-mono);
-  font-size: 0.65rem;
+  font-size: var(--fs-label);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--text-muted);
 }
 .lq-foe-cap {
   max-width: 7.5rem;
-  font-size: 0.7rem;
+  font-size: var(--fs-label);
   line-height: 1.3;
   text-align: center;
   color: var(--text-secondary);
 }
 .lq-foe-line {
   margin: 0;
-  font-size: 0.85rem;
+  font-size: var(--fs-detail);
   line-height: 1.45;
   color: var(--text-secondary);
 }
@@ -1043,7 +1042,7 @@
 .lq-move {
   display: block;
   font-family: var(--font-mono);
-  font-size: 0.65rem;
+  font-size: var(--fs-label);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--accent-amber);
@@ -1072,7 +1071,7 @@
 
 .lq-readout-head {
   font-family: var(--font-mono);
-  font-size: 0.68rem;
+  font-size: var(--fs-label);
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--text-muted);
@@ -1080,7 +1079,7 @@
 
 .lq-readout-code {
   font-family: var(--font-display);
-  font-size: 1.05rem;
+  font-size: var(--fs-headline);
   font-weight: 700;
   letter-spacing: 0.14em;
   color: var(--accent-gold);
@@ -1099,7 +1098,7 @@
 .lq-meter-label,
 .lq-meter-value {
   font-family: var(--font-mono);
-  font-size: 0.68rem;
+  font-size: var(--fs-label);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--text-muted);
@@ -1121,14 +1120,14 @@
 .lq-readout-hold {
   margin-top: 7px;
   font-family: var(--font-mono);
-  font-size: 0.68rem;
+  font-size: var(--fs-label);
   letter-spacing: 0.05em;
   color: var(--text-amber);
 }
 
 .lq-readout-line {
   margin: 5px 0 0;
-  font-size: 1rem;
+  font-size: var(--fs-body);
   line-height: 1.5;
   color: var(--text-secondary);
 }
@@ -1141,7 +1140,7 @@
 
 .lq-number-value {
   font-family: var(--font-display);
-  font-size: 1.55rem;
+  font-size: var(--fs-display);
   font-weight: 700;
   letter-spacing: 0.1em;
   color: var(--text-amber);
@@ -1152,7 +1151,7 @@
 
 .lq-answer-value {
   font-family: var(--font-mono);
-  font-size: 1rem;
+  font-size: var(--fs-body);
   letter-spacing: 0.12em;
   color: var(--text-amber);
   background: var(--plate-100);
@@ -1180,16 +1179,16 @@
 .lq-build-row.no-dot { grid-template-columns: 1fr auto 2ch auto; }
 
 .lq-build-dot { width: 13px; height: 13px; border-radius: var(--radius-full); }
-.lq-build-dot[data-tint="bone"] { background: #b8afa0; }
-.lq-build-dot[data-tint="sand"] { background: #c39a63; }
+.lq-build-dot[data-tint="bone"] { background: var(--text-secondary); }
+.lq-build-dot[data-tint="sand"] { background: var(--accent-gold); }
 .lq-build-dot[data-tint="iron"] { background: #6b625a; }
-.lq-build-dot[data-tint="rust"] { background: #9c5423; }
+.lq-build-dot[data-tint="rust"] { background: var(--accent-rust); }
 .lq-build-dot[data-tint="pale"] { background: #8f8678; }
 
 .lq-build-code,
 .lq-build-count {
   font-family: var(--font-mono);
-  font-size: 0.68rem;
+  font-size: var(--fs-label);
   letter-spacing: 0.1em;
   color: var(--text-secondary);
 }
@@ -1200,7 +1199,7 @@
 
 .lq-bin-sample {
   font-family: var(--font-mono);
-  font-size: 0.68rem;
+  font-size: var(--fs-label);
   letter-spacing: 0.12em;
   color: var(--text-secondary);
 }
@@ -1218,14 +1217,14 @@
 
 .lq-bin-label {
   font-family: var(--font-display);
-  font-size: 0.68rem;
+  font-size: var(--fs-label);
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--text-primary);
 }
 
 .lq-bin-note {
-  font-size: 1rem;
+  font-size: var(--fs-body);
   line-height: 1.4;
   color: var(--text-secondary);
 }
@@ -1240,7 +1239,7 @@
   flex: 1;
   min-height: 38px;
   font-family: var(--font-display);
-  font-size: 1rem;
+  font-size: var(--fs-body);
   font-weight: 700;
 }
 
@@ -1253,7 +1252,7 @@
 
 .lq-tally {
   margin-top: 4px;
-  font-size: 0.68rem;
+  font-size: var(--fs-label);
   letter-spacing: 0.12em;
 }
 
@@ -1290,7 +1289,7 @@
 
 .lq-bin-legend dt {
   font-family: var(--font-display);
-  font-size: 0.68rem;
+  font-size: var(--fs-label);
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -1299,7 +1298,7 @@
 
 .lq-bin-legend dd {
   margin: 0;
-  font-size: 1rem;
+  font-size: var(--fs-body);
   line-height: 1.4;
   color: var(--text-secondary);
 }
@@ -1336,7 +1335,7 @@
 .lq-bins-matrix .lq-bin-note { display: none; }
 
 .lq-bins-matrix .lq-bin-label {
-  font-size: 0.68rem;
+  font-size: var(--fs-label);
   line-height: 1.2;
   overflow-wrap: break-word;
   text-wrap: balance;
@@ -1345,7 +1344,7 @@
 /* Selected in a row of peers: a lit sill under the key, since a lit left
    edge on a key this narrow reads as a stray rule rather than a lamp. */
 .lq-bins-matrix .lq-bin-key.selected {
-  border-color: rgba(217, 148, 35, 0.45);
+  border-color: color-mix(in srgb, var(--accent-amber) 45%, transparent);
   box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.6), inset 0 -2px 0 var(--accent-amber);
 }
 
@@ -1406,7 +1405,7 @@
   background: var(--plate-100);
   border-left: 2px solid var(--accent-bronze);
   padding: 7px 10px;
-  font-size: 1rem;
+  font-size: var(--fs-body);
   line-height: 1.55;
   color: var(--text-primary);
 }
@@ -1419,7 +1418,7 @@
 .lq-hint .btn-chip {
   min-height: 0;
   padding: 2px 8px;
-  font-size: 0.68rem;
+  font-size: var(--fs-label);
   line-height: 1.25;
   letter-spacing: 0.06em;
   flex-shrink: 0;
@@ -1431,7 +1430,7 @@
 
 .lq-hint-rung {
   font-family: var(--font-mono);
-  font-size: 0.68rem;
+  font-size: var(--fs-label);
   color: var(--accent-amber);
   flex-shrink: 0;
 }
@@ -1446,7 +1445,7 @@
 
 .lq-reward-title {
   font-family: var(--font-display);
-  font-size: 1rem;
+  font-size: var(--fs-body);
   font-weight: 600;
   letter-spacing: 0.07em;
   text-transform: uppercase;
@@ -1457,7 +1456,7 @@
 
 .lq-reward-body {
   margin: 0;
-  font-size: 1rem;
+  font-size: var(--fs-body);
   line-height: 1.6;
   color: var(--text-primary);
 }
@@ -1484,7 +1483,7 @@
 
 .lq-finding-head {
   font-family: var(--font-display);
-  font-size: 1rem;
+  font-size: var(--fs-body);
   font-weight: 600;
   line-height: 1.3;
   letter-spacing: 0.08em;
@@ -1496,7 +1495,7 @@
 .lq-finding-body {
   margin: 0;
   max-width: 68ch;
-  font-size: 1rem;
+  font-size: var(--fs-body);
   line-height: 1.6;
   color: var(--text-primary);
 }
@@ -1531,7 +1530,7 @@
 
 
 .lq-brief-body {
-  font-size: 1rem;
+  font-size: var(--fs-body);
   line-height: 1.65;
   color: var(--text-primary);
   margin: 0.9rem 0 1.4rem;
@@ -1566,7 +1565,7 @@
     border-top-color: var(--seam-light);
     border-bottom-color: var(--seam-dark);
     box-shadow: 0 6px 14px rgba(0, 0, 0, 0.45);
-    font-size: 1rem;
+    font-size: var(--fs-body);
     line-height: 1.45;
     color: var(--text-primary);
   }
@@ -1679,7 +1678,7 @@
 
 .learn-walk-name {
   font-family: var(--font-display);
-  font-size: 0.92rem;
+  font-size: var(--fs-body-sm);
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -1689,7 +1688,7 @@
 
 .learn-walk-topic {
   font-family: var(--font-mono);
-  font-size: 0.66rem;
+  font-size: var(--fs-label);
   letter-spacing: 0.06em;
   color: var(--accent-gold);
 }
@@ -1703,12 +1702,12 @@
 
 .learn-walk-count {
   font-family: var(--font-mono);
-  font-size: 0.7rem;
+  font-size: var(--fs-label);
   color: var(--text-secondary);
 }
 
 .learn-walk-toggle {
-  font-size: 0.82rem;
+  font-size: var(--fs-small);
   font-weight: 700;
   padding: 2px 7px;
   min-height: 24px;
@@ -1716,7 +1715,7 @@
 }
 
 .learn-walk-expand {
-  font-size: 0.72rem;
+  font-size: var(--fs-caption);
   padding: 6px 12px;
   min-height: 32px;
   background: rgba(14, 13, 17, 0.9);
@@ -1742,7 +1741,7 @@
   align-items: center;
   justify-content: center;
   text-align: center;
-  font-size: 0.68rem;
+  font-size: var(--fs-label);
   padding: 5px 8px;
   min-height: 30px;
 }
@@ -1791,13 +1790,13 @@
 }
 
 .learn-sites-heading {
-  font-size: 1.05rem;
+  font-size: var(--fs-headline);
   margin: 0;
 }
 
 .learn-sites-sub {
   font-family: var(--font-mono);
-  font-size: 0.7rem;
+  font-size: var(--fs-label);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--accent-gold);
@@ -1812,7 +1811,7 @@
 
 .learn-sites-count {
   font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-size: var(--fs-caption);
   letter-spacing: 0.08em;
   color: var(--text-secondary);
 }
@@ -1849,7 +1848,7 @@
 
 .learn-site-index {
   font-family: var(--font-mono);
-  font-size: 0.86rem;
+  font-size: var(--fs-detail);
   color: var(--accent-gold);
   text-align: center;
 }
@@ -1864,20 +1863,20 @@
   gap: 0.4rem;
   flex-wrap: wrap;
   font-family: var(--font-display);
-  font-size: 0.92rem;
+  font-size: var(--fs-body-sm);
   letter-spacing: 0.04em;
   color: var(--text-bright);
 }
 
 .learn-site-line {
-  font-size: 0.74rem;
+  font-size: var(--fs-caption);
   line-height: 1.35;
   color: var(--text-secondary);
 }
 
 .learn-quest-prog {
   font-family: var(--font-mono);
-  font-size: 0.7rem;
+  font-size: var(--fs-label);
   color: var(--accent-amber);
 }
 
@@ -1928,7 +1927,7 @@
   border: 1px solid var(--border-durasteel) !important;
   border-top-color: var(--seam-light) !important;
   border-bottom-color: var(--seam-dark) !important;
-  border-radius: var(--radius-sm, 3px) var(--radius-sm, 3px) 0 0 !important;
+  border-radius: 0 !important;
   box-shadow: inset 0 1px 0 var(--seam-light), 0 2px 8px rgba(0, 0, 0, 0.4) !important;
 }
 
@@ -1936,7 +1935,7 @@
   flex: none !important;
   min-height: 30px !important;
   padding: 4px 12px !important;
-  font-size: 0.72rem !important;
+  font-size: var(--fs-caption) !important;
   letter-spacing: 0.08em !important;
   text-transform: uppercase !important;
 }
@@ -1952,7 +1951,7 @@
 
 .learn-quest-2d .learn-host-title {
   font-family: var(--font-display) !important;
-  font-size: 0.95rem !important;
+  font-size: var(--fs-body-sm) !important;
   font-weight: 700 !important;
   letter-spacing: 0.08em !important;
   text-transform: uppercase !important;
@@ -1964,7 +1963,7 @@
 
 .learn-quest-2d .learn-host-builds {
   font-family: var(--font-mono) !important;
-  font-size: 0.68rem !important;
+  font-size: var(--fs-label) !important;
   color: var(--text-muted) !important;
   margin-left: 0.5rem !important;
 }
@@ -1986,7 +1985,7 @@
   background: var(--plate-100) !important;
   border: 1px solid var(--border-durasteel) !important;
   border-top: none !important;
-  border-radius: 0 0 var(--radius-sm, 3px) var(--radius-sm, 3px) !important;
+  border-radius: 0 !important;
   box-shadow: inset 0 1px 0 var(--seam-dark) !important;
 }
 
@@ -1999,9 +1998,9 @@
   justify-content: center !important;
   background: var(--plate-300) !important;
   border: 1px solid var(--border-durasteel) !important;
-  border-radius: 2px !important;
+  border-radius: 0 !important;
   font-family: var(--font-mono) !important;
-  font-size: 0.72rem !important;
+  font-size: var(--fs-caption) !important;
   font-weight: 600 !important;
   letter-spacing: 0.08em !important;
   color: var(--text-muted) !important;
@@ -2018,7 +2017,7 @@
   background: var(--plate-400) !important;
   border-color: var(--accent-amber) !important;
   color: var(--accent-amber) !important;
-  box-shadow: inset 0 0 0 1px var(--accent-amber), 0 0 8px rgba(229, 155, 36, 0.25) !important;
+  box-shadow: inset 0 0 0 1px var(--accent-amber) !important;
 }
 
 /* ---- LQ Frame Mount Point ---- */
@@ -2065,7 +2064,7 @@
   border: 1px solid var(--border-durasteel) !important;
   border-top-color: var(--seam-light) !important;
   border-bottom-color: var(--seam-dark) !important;
-  border-radius: var(--radius-sm, 3px) !important;
+  border-radius: 0 !important;
   padding: 0.75rem !important;
   box-sizing: border-box !important;
   box-shadow: inset 0 1px 0 var(--seam-light), 0 4px 16px rgba(0, 0, 0, 0.4) !important;
@@ -2089,7 +2088,7 @@
 
 .learn-quest-2d .lq-stage-title {
   font-family: var(--font-display) !important;
-  font-size: 1.05rem !important;
+  font-size: var(--fs-headline) !important;
   font-weight: 700 !important;
   letter-spacing: 0.08em !important;
   text-transform: uppercase !important;
@@ -2100,7 +2099,7 @@
 
 .learn-quest-2d .lq-stage-count {
   font-family: var(--font-mono) !important;
-  font-size: 0.68rem !important;
+  font-size: var(--fs-label) !important;
   letter-spacing: 0.1em !important;
   text-transform: uppercase !important;
   color: var(--accent-amber) !important;
@@ -2115,7 +2114,7 @@
 .learn-quest-2d .lq-stage-actions .quest-btn-sm {
   min-height: 30px !important;
   padding: 4px 12px !important;
-  font-size: 0.72rem !important;
+  font-size: var(--fs-caption) !important;
   letter-spacing: 0.08em !important;
 }
 
@@ -2128,7 +2127,7 @@
   padding: 0.5rem 0.75rem !important;
   background: var(--plate-100) !important;
   border: 1px solid var(--border-durasteel) !important;
-  border-radius: var(--radius-sm, 2px) !important;
+  border-radius: 0 !important;
 }
 
 .learn-quest-2d .lq-controls:empty {
@@ -2163,7 +2162,7 @@
   padding: 0 !important;
   background: var(--plate-000, #080708) !important;
   border: 1px solid var(--border-durasteel) !important;
-  border-radius: 3px !important;
+  border-radius: 0 !important;
   overflow: hidden !important;
   position: relative !important;
 }
@@ -2218,7 +2217,7 @@
   border: 1px solid var(--border-durasteel) !important;
   border-top-color: var(--seam-light) !important;
   border-bottom-color: var(--seam-dark) !important;
-  border-radius: var(--radius-sm, 3px) !important;
+  border-radius: 0 !important;
   box-shadow: inset 0 1px 0 var(--seam-light), 0 4px 16px rgba(0, 0, 0, 0.4) !important;
   overflow: hidden !important;
 }
@@ -2236,7 +2235,7 @@
   padding-left: 8px !important;
   border-left: 2px solid var(--accent-amber) !important;
   font-family: var(--font-mono) !important;
-  font-size: 0.82rem !important;
+  font-size: var(--fs-small) !important;
   line-height: 1.4 !important;
   color: var(--accent-amber) !important;
   letter-spacing: 0.04em !important;
@@ -2244,7 +2243,7 @@
 
 .learn-quest-2d .lq-prompt-body {
   margin: 0 !important;
-  font-size: 1.08rem !important;
+  font-size: var(--fs-headline) !important;
   line-height: 1.55 !important;
   font-weight: 600 !important;
   color: var(--text-bright) !important;
@@ -2295,7 +2294,7 @@
 .learn-quest-2d .lq-actions .lq-commit {
   flex: 1 1 auto !important;
   min-height: 44px !important;
-  font-size: 0.85rem !important;
+  font-size: var(--fs-detail) !important;
   font-weight: 700 !important;
   letter-spacing: 0.1em !important;
 }
@@ -2305,7 +2304,7 @@
   flex: 0 0 auto !important;
   min-height: 44px !important;
   padding: 0 1.25rem !important;
-  font-size: 0.8rem !important;
+  font-size: var(--fs-small) !important;
 }
 
 .learn-quest-2d .choice-option.lq-bin-key,
@@ -2314,7 +2313,7 @@
   padding: 8px 12px !important;
   background: var(--plate-200) !important;
   border: 1px solid var(--border-durasteel) !important;
-  border-radius: 3px !important;
+  border-radius: 0 !important;
   transition: all 0.15s ease !important;
 }
 
@@ -2337,15 +2336,15 @@
 
 .learn-quest-2d .stage-error-banner {
   padding: 0.65rem 0.85rem !important;
-  border-radius: 3px !important;
-  font-size: 0.88rem !important;
+  border-radius: 0 !important;
+  font-size: var(--fs-detail) !important;
   line-height: 1.45 !important;
 }
 
 .learn-quest-2d .stage-success-banner {
   padding: 0.65rem 0.85rem !important;
-  border-radius: 3px !important;
-  font-size: 0.88rem !important;
+  border-radius: 0 !important;
+  font-size: var(--fs-detail) !important;
   line-height: 1.45 !important;
 }
 
@@ -2353,12 +2352,12 @@
   padding: 0.65rem 0.85rem !important;
   background: rgba(120, 161, 66, 0.12) !important;
   border: 1px solid var(--accent-green) !important;
-  border-radius: 3px !important;
+  border-radius: 0 !important;
 }
 
 .learn-quest-2d .lq-reward-body {
   margin: 0 !important;
-  font-size: 0.92rem !important;
+  font-size: var(--fs-body-sm) !important;
   line-height: 1.5 !important;
   color: var(--text-bright) !important;
 }
@@ -2450,7 +2449,7 @@
   margin-bottom: 0.35rem !important;
   background: var(--bg-surface) !important;
   border: 1px solid var(--border-durasteel) !important;
-  border-radius: 4px !important;
+  border-radius: 0 !important;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.7) !important;
   align-self: flex-start !important;
 }
@@ -2462,7 +2461,7 @@
   padding: 5px 8px !important;
   background: var(--bg-surface) !important;
   border: 1px solid var(--border-durasteel) !important;
-  border-radius: 4px !important;
+  border-radius: 0 !important;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.7) !important;
   align-self: flex-start !important;
 }
@@ -2482,7 +2481,7 @@
   overscroll-behavior: contain !important;
   background: var(--bg-surface) !important;
   border: 1px solid var(--border-durasteel) !important;
-  border-radius: 4px !important;
+  border-radius: 0 !important;
   padding: 1.15rem 1.4rem !important;
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.08),
@@ -2523,7 +2522,7 @@
 
 .learn-quest-overworld .lq-stage-title {
   font-family: var(--font-display) !important;
-  font-size: 1rem !important;
+  font-size: var(--fs-body) !important;
   font-weight: 600 !important;
   letter-spacing: 0.1em !important;
   text-transform: uppercase !important;
@@ -2533,7 +2532,7 @@
 
 .learn-quest-overworld .lq-stage-count {
   font-family: var(--font-mono) !important;
-  font-size: 0.68rem !important;
+  font-size: var(--fs-label) !important;
   color: var(--accent-amber) !important;
   letter-spacing: 0.08em !important;
 }
@@ -2554,7 +2553,7 @@
   background: var(--plate-100) !important;
   border: 1px solid var(--border-durasteel) !important;
   padding: 6px 9px !important;
-  border-radius: 2px !important;
+  border-radius: 0 !important;
 }
 
 .learn-quest-overworld .lq-controls:empty,
@@ -2583,7 +2582,7 @@
 
 .learn-quest-overworld .lq-prompt {
   display: block !important;
-  font-size: 0.88rem !important;
+  font-size: var(--fs-detail) !important;
   line-height: 1.45 !important;
   color: var(--text-bright) !important;
   margin: 0 0 0.25rem 0 !important;
@@ -2595,7 +2594,7 @@
 .learn-quest-overworld .lq-prompt-body {
   margin: 0 !important;
   padding: 0 !important;
-  font-size: 0.88rem !important;
+  font-size: var(--fs-detail) !important;
   line-height: 1.45 !important;
   color: var(--text-bright) !important;
 }
@@ -2621,13 +2620,13 @@
   padding: 0.5rem 0.75rem !important;
   background: var(--plate-100) !important;
   border: 1px solid var(--border-durasteel) !important;
-  border-radius: 2px !important;
+  border-radius: 0 !important;
   margin-bottom: 0.25rem !important;
 }
 
 .learn-quest-overworld .lq-readout-head {
   font-family: var(--font-mono) !important;
-  font-size: 0.68rem !important;
+  font-size: var(--fs-label) !important;
   letter-spacing: 0.08em !important;
   text-transform: uppercase !important;
   color: var(--text-secondary) !important;
@@ -2636,7 +2635,7 @@
 
 .learn-quest-overworld .lq-readout-line {
   margin: 0 !important;
-  font-size: 0.84rem !important;
+  font-size: var(--fs-detail) !important;
   line-height: 1.4 !important;
   color: var(--text-primary) !important;
 }
@@ -2662,7 +2661,7 @@
 
 .learn-quest-overworld .lq-answer .form-label {
   font-family: var(--font-mono) !important;
-  font-size: 0.72rem !important;
+  font-size: var(--fs-caption) !important;
   text-transform: uppercase !important;
   letter-spacing: 0.08em !important;
   color: var(--text-secondary) !important;
@@ -2700,13 +2699,13 @@
 
 .learn-quest-overworld .choice-option.lq-bin-key.selected {
   background: var(--plate-100) !important;
-  border-color: rgba(217, 148, 35, 0.4) !important;
+  border-color: color-mix(in srgb, var(--accent-amber) 40%, transparent) !important;
   border-left-color: var(--accent-amber) !important;
   box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.6) !important;
 }
 
 .learn-quest-overworld .choice-option.lq-bin-key .lq-bin-label {
-  font-size: 0.88rem !important;
+  font-size: var(--fs-detail) !important;
   line-height: 1.4 !important;
   color: inherit !important;
 }
@@ -2723,7 +2722,7 @@
 
 .learn-quest-overworld .lq-number-value {
   font-family: var(--font-mono) !important;
-  font-size: 1.1rem !important;
+  font-size: var(--fs-lead) !important;
   font-weight: 600 !important;
   color: var(--text-bright) !important;
   min-width: 3rem !important;
@@ -2745,7 +2744,7 @@
 
 .learn-quest-overworld .lq-bin-sample {
   font-family: var(--font-mono) !important;
-  font-size: 0.78rem !important;
+  font-size: var(--fs-small) !important;
   color: var(--text-secondary) !important;
 }
 
@@ -2896,7 +2895,7 @@ body.touch-walking .lq-dock-bar {
   border-top-color: var(--seam-light);
   box-shadow: inset 0 1px 0 var(--seam-light);
   padding: 0.75rem 0.9rem;
-  border-radius: 4px;
+  border-radius: 0;
 }
 
 .learn-quest-inworld .lq-deck {
@@ -2946,7 +2945,7 @@ body.touch-walking .lq-dock-bar {
   padding-bottom: 0.45rem;
 }
 .map-links .quest-btn-sm {
-  font-size: 0.72rem;
+  font-size: var(--fs-caption);
   text-decoration: none;
   white-space: nowrap;
 }
@@ -2958,7 +2957,7 @@ body.touch-walking .lq-dock-bar {
   border-bottom: 0;
   color: var(--text-secondary);
   font-family: var(--font-mono);
-  font-size: 0.68rem;
+  font-size: var(--fs-label);
   letter-spacing: 0.12em;
   text-transform: uppercase;
   padding: 8px 16px;
@@ -3004,7 +3003,7 @@ body.touch-walking .lq-dock-bar {
 
 .map-learn-name {
   font-family: var(--font-imperial);
-  font-size: 1.05rem;
+  font-size: var(--fs-headline);
   font-weight: 700;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -3012,20 +3011,20 @@ body.touch-walking .lq-dock-bar {
   text-shadow: var(--engrave);
 }
 
-.map-learn-place { font-size: 0.68rem; margin-top: 2px; }
+.map-learn-place { font-size: var(--fs-label); margin-top: 2px; }
 
 .map-learn-line {
-  font-size: 1rem;
+  font-size: var(--fs-body);
   color: var(--text-secondary);
   line-height: 1.4;
   margin: 0.3rem 0 0.25rem;
 }
 
-.map-learn-count { font-size: 0.68rem; }
+.map-learn-count { font-size: var(--fs-label); }
 
 /* The story's hook for this world: a line of transmission, not a signal. */
 .map-learn-story {
-  font-size: 0.8rem;
+  font-size: var(--fs-small);
   line-height: 1.4;
   color: var(--accent-gold);
   margin: 0.15rem 0 0.35rem;
@@ -3033,7 +3032,7 @@ body.touch-walking .lq-dock-bar {
 
 .map-learn-action { display: flex; gap: 0.4rem; align-items: center; flex-wrap: wrap; }
 
-.map-learn-blocked { font-size: 0.68rem; color: var(--text-muted); }
+.map-learn-blocked { font-size: var(--fs-label); color: var(--text-muted); }
 
 /* ==========================================================================
    DIEGETIC BENCH PANELS
@@ -3069,7 +3068,7 @@ body.touch-walking .lq-dock-bar {
     linear-gradient(180deg, var(--plate-200), var(--plate-100) 62%, var(--plate-000));
   border: 1px solid var(--border-durasteel);
   border-top: 1px solid var(--seam-light);
-  border-radius: 4px 4px 0 0;
+  border-radius: 0;
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.08),
     inset 0 0 44px rgba(0, 0, 0, 0.55),
@@ -3122,9 +3121,9 @@ body.touch-walking .lq-dock-bar {
 /* Type is read from about a metre away at a slight angle, so it is set a touch
    larger and a touch looser than the same words in a page column. The words
    are identical; only the face changes. */
-.lq-world-panel .lq-prompt-body { font-size: 1.05rem; line-height: 1.55; }
-.lq-world-panel .lq-hint { font-size: 1.05rem; line-height: 1.5; }
-.lq-world-panel .lq-reward-body { font-size: 1.05rem; line-height: 1.55; }
+.lq-world-panel .lq-prompt-body { font-size: var(--fs-headline); line-height: 1.55; }
+.lq-world-panel .lq-hint { font-size: var(--fs-headline); line-height: 1.5; }
+.lq-world-panel .lq-reward-body { font-size: var(--fs-headline); line-height: 1.55; }
 
 /* Scrollbars, as a recessed track rather than the platform's default. */
 .lq-world-panel ::-webkit-scrollbar { width: 7px; }
@@ -3187,7 +3186,7 @@ body.touch-walking .lq-dock-bar {
 
 .lq-practice-question {
   margin: 0 0 1.1rem;
-  font-size: 1.08rem;
+  font-size: var(--fs-headline);
   max-width: 62ch;
   line-height: 1.5;
   color: var(--text-bright);
@@ -3206,7 +3205,7 @@ body.touch-walking .lq-dock-bar {
   padding: 0.75rem 1rem;
   width: 100%;
   min-height: 50px;
-  font-size: 0.98rem;
+  font-size: var(--fs-body);
   line-height: 1.4;
 }
 
@@ -3216,7 +3215,7 @@ body.touch-walking .lq-dock-bar {
 .lq-practice-verdict {
   display: flex;
   gap: 0.5rem;
-  font-size: 1rem;
+  font-size: var(--fs-body);
   line-height: 1.55;
   padding: 0.5rem 0.75rem;
   color: var(--text-primary);
@@ -3230,19 +3229,19 @@ body.touch-walking .lq-dock-bar {
 
 .lq-practice-mark {
   font-family: var(--font-mono);
-  font-size: 0.68rem;
+  font-size: var(--fs-label);
   letter-spacing: 0.1em;
   flex: none;
 }
 
 .lq-practice-verdict.correct .lq-practice-mark { color: var(--accent-green); }
-.lq-practice-verdict.incorrect .lq-practice-mark { color: var(--accent-danger); }
+.lq-practice-verdict.incorrect .lq-practice-mark { color: var(--text-danger); }
 
 .lq-practice-keys { display: flex; gap: 0.6rem; align-items: center; flex-wrap: wrap; }
 .lq-practice-keys .btn-primary { margin-left: auto; }
 
 .lq-practice-summary {
-  font-size: 1rem;
+  font-size: var(--fs-body);
   line-height: 1.6;
   color: var(--text-bright);
   margin-bottom: 0.5rem;
@@ -3250,7 +3249,7 @@ body.touch-walking .lq-dock-bar {
 
 .lq-practice-note {
   font-family: var(--font-mono);
-  font-size: 0.68rem;
+  font-size: var(--fs-label);
   letter-spacing: 0.1em;
   color: var(--text-muted);
   margin-bottom: 1.1rem;
@@ -3362,7 +3361,7 @@ body.bench-deployed .modal-container.modal-fullscreen-practice .modal-card {
   display: flex;
   flex-direction: column;
   gap: 1.25rem;
-  color: var(--ink-bright, #ede7dc);
+  color: var(--ink-bright, var(--text-primary));
   font-family: var(--font-sans, system-ui, sans-serif);
 }
 .bp-bar {
@@ -3371,22 +3370,22 @@ body.bench-deployed .modal-container.modal-fullscreen-practice .modal-card {
   justify-content: space-between;
   gap: 1rem;
   padding-bottom: 1rem;
-  border-bottom: 1px solid var(--border-durasteel, #3a3630);
+  border-bottom: 1px solid var(--border-durasteel);
 }
 .bp-id { display: flex; flex-direction: column; gap: 0.2rem; }
 .bp-title {
   margin: 0;
   font-family: var(--font-display, "Quantico", monospace);
-  font-size: 1.25rem;
+  font-size: var(--fs-heading);
   letter-spacing: 0.04em;
-  color: var(--ink-bright, #f2ede4);
+  color: var(--ink-bright, var(--text-bright));
 }
 .bp-where {
   margin: 0;
-  font-size: 0.78rem;
+  font-size: var(--fs-small);
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--ink-dim, #9c9488);
+  color: var(--ink-dim, var(--text-secondary));
 }
 .bp-tools {
   display: flex;
@@ -3403,15 +3402,15 @@ body.bench-deployed .modal-container.modal-fullscreen-practice .modal-card {
 .bp-meter-seg {
   width: 18px;
   height: 5px;
-  background: #2b2722;
-  border: 1px solid #3f3a33;
+  background: var(--plate-400);
+  border: 1px solid var(--plate-500);
 }
-.bp-meter-seg.is-done { background: #7aa36b; border-color: #7aa36b; }
+.bp-meter-seg.is-done { background: var(--accent-green); border-color: var(--accent-green); }
 .bp-meter-seg.is-now { background: var(--amber, #e59b24); border-color: var(--amber, #e59b24); }
 .bp-meter-count {
   margin-left: 0.35rem;
   font-family: var(--font-mono, "JetBrains Mono", monospace);
-  font-size: 0.78rem;
+  font-size: var(--fs-small);
   color: var(--ink-dim, #a9a194);
 }
 .bp-tool { display: inline-flex; align-items: center; gap: 0.35rem; }
@@ -3436,7 +3435,7 @@ body.bench-deployed .modal-container.modal-fullscreen-practice .modal-card {
   align-items: center;
   justify-content: space-between;
   font-family: var(--font-display, "Quantico", monospace);
-  font-size: 0.76rem;
+  font-size: var(--fs-caption);
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--amber, #e59b24);
@@ -3444,7 +3443,7 @@ body.bench-deployed .modal-container.modal-fullscreen-practice .modal-card {
 }
 .bp-brief-tab::-webkit-details-marker { display: none; }
 .bp-brief-inner { margin-top: 0.65rem; display: flex; flex-direction: column; gap: 0.75rem; }
-.bp-setup { margin: 0; font-size: 0.94rem; line-height: 1.55; color: #ddd6ca; }
+.bp-setup { margin: 0; font-size: var(--fs-body-sm); line-height: 1.55; color: #ddd6ca; }
 .bp-fig {
   font-family: var(--font-mono, "JetBrains Mono", monospace);
   color: var(--amber, #e59b24);
@@ -3458,13 +3457,13 @@ body.bench-deployed .modal-container.modal-fullscreen-practice .modal-card {
 .bp-label {
   display: block;
   font-family: var(--font-display, "Quantico", monospace);
-  font-size: 0.7rem;
+  font-size: var(--fs-label);
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--ink-dim, #9c9488);
+  color: var(--ink-dim, var(--text-secondary));
   margin-bottom: 0.2rem;
 }
-.bp-note p { margin: 0; font-size: 0.86rem; line-height: 1.45; color: #cfc7ba; }
+.bp-note p { margin: 0; font-size: var(--fs-detail); line-height: 1.45; color: var(--text-primary); }
 .bp-steps {
   list-style: none;
   margin: 0;
@@ -3480,13 +3479,13 @@ body.bench-deployed .modal-container.modal-fullscreen-practice .modal-card {
   align-items: start;
   padding: 0.85rem 1rem;
   background: #181612;
-  border: 1px solid #2e2a25;
+  border: 1px solid var(--plate-400);
 }
 .bp-step.is-current {
   background: #1d1a15;
   border-color: var(--amber, #e59b24);
 }
-.bp-step.is-done { opacity: 0.85; border-color: #313b2d; }
+.bp-step.is-done { opacity: 0.85; border-color: var(--plate-500); }
 .bp-step.is-ahead { opacity: 0.45; padding: 0.5rem 1rem; }
 .bp-node {
   width: 24px;
@@ -3495,49 +3494,49 @@ body.bench-deployed .modal-container.modal-fullscreen-practice .modal-card {
   align-items: center;
   justify-content: center;
   font-family: var(--font-mono, "JetBrains Mono", monospace);
-  font-size: 0.78rem;
+  font-size: var(--fs-small);
   font-weight: 700;
-  background: #27231e;
-  border: 1px solid #454038;
-  color: #bfb7aa;
+  background: var(--plate-300);
+  border: 1px solid var(--plate-500);
+  color: var(--text-secondary);
 }
 .bp-step.is-current .bp-node { background: var(--amber, #e59b24); border-color: var(--amber, #e59b24); color: #12100d; }
-.bp-step.is-done .bp-node, .bp-step.is-finish .bp-node { background: #364b30; border-color: #6b9a5c; color: #e2f0dd; }
+.bp-step.is-done .bp-node, .bp-step.is-finish .bp-node { background: var(--accent-green-deep); border-color: var(--accent-green); color: var(--text-primary); }
 .bp-step-body { display: flex; flex-direction: column; gap: 0.55rem; min-width: 0; }
 .bp-beat {
   font-family: var(--font-display, "Quantico", monospace);
-  font-size: 0.7rem;
+  font-size: var(--fs-label);
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--ink-dim, #9c9488);
+  color: var(--ink-dim, var(--text-secondary));
 }
-.bp-ahead-bar { display: block; height: 8px; width: 42%; background: #26231e; margin-top: 0.45rem; }
-.bp-q { margin: 0; font-size: 0.94rem; line-height: 1.45; color: #e7e1d6; font-weight: 600; }
-.bp-q-now { font-size: 1rem; }
+.bp-ahead-bar { display: block; height: 8px; width: 42%; background: var(--plate-300); margin-top: 0.45rem; }
+.bp-q { margin: 0; font-size: var(--fs-body-sm); line-height: 1.45; color: var(--text-primary); font-weight: 600; }
+.bp-q-now { font-size: var(--fs-body); }
 .bp-entry { display: flex; align-items: stretch; gap: 0.6rem; flex-wrap: wrap; }
 .bp-field {
   display: inline-flex;
   align-items: center;
   background: #100f0c;
-  border: 1px solid #4a443b;
+  border: 1px solid var(--accent-green-deep);
   padding: 0 0.65rem;
   min-width: 150px;
 }
 .bp-field:focus-within { border-color: var(--amber, #e59b24); }
-.bp-field.is-right { border-color: #6b9a5c; }
+.bp-field.is-right { border-color: var(--accent-green); }
 .bp-input {
   width: 110px;
   background: transparent;
   border: 0;
   outline: none;
-  color: #f2ede4;
+  color: var(--text-bright);
   font-family: var(--font-mono, "JetBrains Mono", monospace);
-  font-size: 0.96rem;
+  font-size: var(--fs-body-sm);
   padding: 0.5rem 0;
 }
 .bp-unit {
   font-family: var(--font-mono, "JetBrains Mono", monospace);
-  font-size: 0.82rem;
+  font-size: var(--fs-small);
   color: var(--ink-dim, #a69e91);
   margin-left: 0.4rem;
 }
@@ -3549,17 +3548,17 @@ body.bench-deployed .modal-container.modal-fullscreen-practice .modal-card {
   text-align: left;
   padding: 0.55rem 0.75rem;
   background: #12100d;
-  border: 1px solid #3c3730;
-  color: #e6e0d5;
+  border: 1px solid var(--plate-500);
+  color: var(--text-primary);
   cursor: pointer;
-  font-size: 0.9rem;
+  font-size: var(--fs-detail);
 }
 .bp-opt:hover:not(:disabled) { border-color: var(--amber, #e59b24); background: #1f1b15; }
-.bp-opt.is-right { border-color: #6b9a5c; background: rgba(107, 154, 92, 0.14); }
-.bp-opt.is-wrong { border-color: #a64b3b; opacity: 0.55; }
+.bp-opt.is-right { border-color: var(--accent-green); background: color-mix(in srgb, var(--accent-green) 14%, transparent); }
+.bp-opt.is-wrong { border-color: var(--accent-danger); opacity: 0.55; }
 .bp-opt-key {
   font-family: var(--font-mono, "JetBrains Mono", monospace);
-  font-size: 0.74rem;
+  font-size: var(--fs-caption);
   font-weight: 700;
   color: var(--amber, #e59b24);
 }
@@ -3568,24 +3567,24 @@ body.bench-deployed .modal-container.modal-fullscreen-practice .modal-card {
   align-items: flex-start;
   gap: 0.5rem;
   padding: 0.55rem 0.7rem;
-  font-size: 0.86rem;
+  font-size: var(--fs-detail);
   line-height: 1.45;
   background: #14120f;
-  border: 1px solid #3a3630;
+  border: 1px solid var(--plate-500);
 }
-.bp-verdict.is-right { border-color: #6b9a5c; color: #d6e8cf; }
-.bp-verdict.is-miss { border-color: #b05644; color: #f0cfc7; }
+.bp-verdict.is-right { border-color: var(--accent-green); color: var(--text-primary); }
+.bp-verdict.is-miss { border-color: var(--accent-danger); color: var(--text-primary); }
 .bp-verdict p { margin: 0; }
 .bp-result { display: flex; flex-direction: column; gap: 0.25rem; }
 .bp-val {
   font-family: var(--font-mono, "JetBrains Mono", monospace);
-  font-size: 0.86rem;
+  font-size: var(--fs-detail);
   font-weight: 700;
-  color: #8cc07c;
+  color: var(--lamp-green);
 }
-.bp-how { margin: 0; font-size: 0.84rem; line-height: 1.4; color: #b7afa2; }
+.bp-how { margin: 0; font-size: var(--fs-detail); line-height: 1.4; color: var(--text-secondary); }
 .bp-keys { display: flex; gap: 0.55rem; flex-wrap: wrap; }
-.bp-finish { margin: 0; font-size: 0.94rem; line-height: 1.5; color: #e7e1d6; }
+.bp-finish { margin: 0; font-size: var(--fs-body-sm); line-height: 1.5; color: var(--text-primary); }
 
 /* Below the width where a docked card would leave no bench beside it, the
    transmission goes back to being a card over the view — an unreadable panel
@@ -3637,7 +3636,7 @@ body.bench-deployed .modal-container.modal-fullscreen-practice .modal-card {
 
 .cat-head {
   font-family: var(--font-mono);
-  font-size: 0.68rem;
+  font-size: var(--fs-label);
   letter-spacing: 0.08em;
   color: var(--text-muted);
   text-align: center;
@@ -3662,7 +3661,7 @@ body.bench-deployed .modal-container.modal-fullscreen-practice .modal-card {
   color: var(--text-secondary);
   cursor: pointer;
   text-align: center;
-  border-radius: 2px;
+  border-radius: 0;
 }
 
 .cat-cell:hover { border-color: var(--accent-bronze); }
@@ -3676,7 +3675,7 @@ body.bench-deployed .modal-container.modal-fullscreen-practice .modal-card {
 
 .cat-cell-code {
   font-family: var(--font-mono);
-  font-size: 0.68rem;
+  font-size: var(--fs-label);
   letter-spacing: 0.06em;
   color: var(--text-primary);
   line-height: 1.1;
@@ -3684,7 +3683,7 @@ body.bench-deployed .modal-container.modal-fullscreen-practice .modal-card {
 
 .cat-cell-name {
   font-family: var(--font-mono);
-  font-size: 0.68rem;
+  font-size: var(--fs-label);
   letter-spacing: 0.02em;
   color: var(--text-muted);
   line-height: 1.1;
@@ -3698,7 +3697,7 @@ body.bench-deployed .modal-container.modal-fullscreen-practice .modal-card {
    asks the player to walk along. */
 .cat-cell-pips {
   font-family: var(--font-mono);
-  font-size: 0.68rem;
+  font-size: var(--fs-label);
   letter-spacing: 0.06em;
   color: var(--accent-bronze);
   line-height: 1;
@@ -3706,7 +3705,7 @@ body.bench-deployed .modal-container.modal-fullscreen-practice .modal-card {
 
 .cat-cell-tag {
   font-family: var(--font-mono);
-  font-size: 0.68rem;
+  font-size: var(--fs-label);
   letter-spacing: 0.02em;
   text-transform: uppercase;
   color: var(--accent-green);
@@ -3728,7 +3727,7 @@ body.bench-deployed .modal-container.modal-fullscreen-practice .modal-card {
 
 .cat-slot-mark {
   font-family: var(--font-mono);
-  font-size: 1rem;
+  font-size: var(--fs-body);
   color: var(--text-muted);
   pointer-events: none;
 }
@@ -3746,7 +3745,7 @@ body.bench-deployed .modal-container.modal-fullscreen-practice .modal-card {
 
 .cat-drawer-empty {
   font-family: var(--font-mono);
-  font-size: 0.68rem;
+  font-size: var(--fs-label);
   letter-spacing: 0.06em;
   color: var(--text-muted);
 }
@@ -3789,7 +3788,7 @@ body.bench-deployed .modal-container.modal-fullscreen-practice .modal-card {
 
 .assay-extract li {
   font-family: var(--font-mono);
-  font-size: 0.68rem;
+  font-size: var(--fs-label);
   letter-spacing: 0.06em;
   color: var(--text-secondary);
 }
@@ -3925,7 +3924,7 @@ body.bench-deployed .modal-container.modal-fullscreen-practice .modal-card {
 /* THE ONE LINE A QUEST SAYS ABOUT WHAT IT BUILDS ON. Linked, quiet, and gating nothing. */
 .learn-host-builds {
   font-family: var(--font-mono);
-  font-size: 0.66rem;
+  font-size: var(--fs-label);
   letter-spacing: 0.06em;
   color: var(--text-muted);
 }
@@ -3944,24 +3943,25 @@ body.bench-deployed .modal-container.modal-fullscreen-practice .modal-card {
   background: none !important; border: 0 !important; padding: 0 !important; margin: 0 !important;
 }
 .learn-quest-overworld .lq-readout-card > * { display: inline; margin: 0 0.25em 0 0 !important; }
-.learn-quest-overworld .lq-reward-body { margin: 0 !important; font-size: 0.88rem; line-height: 1.45; color: var(--text-bright); }
+.learn-quest-overworld .lq-reward-body { margin: 0 !important; font-size: var(--fs-detail); line-height: 1.45; color: var(--text-bright); }
 .learn-quest-overworld .stage-success-banner {
   position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0);
 }
-.learn-quest-overworld .lq-hint { margin: 0 !important; font-size: 0.82rem !important; line-height: 1.4 !important; }
+.learn-quest-overworld .lq-hint { margin: 0 !important; font-size: var(--fs-small) !important; line-height: 1.4 !important; }
 
-.lq-brief-text { margin: 0 0 0.9rem; font-size: 0.95rem; line-height: 1.5; color: var(--text-bright); }
+.lq-brief-text { margin: 0 0 0.9rem; font-size: var(--fs-body-sm); line-height: 1.5; color: var(--text-bright); }
 /* A worked case under a briefing: the steps of one calculation, one line each, on a recessed plate. */
-.lq-brief-worked { margin: 0 0 0.9rem; padding: 0.55rem 0.7rem 0.55rem 2rem; background: var(--plate-100); border: 1px solid var(--plate-500); font-family: var(--font-mono); font-size: 0.88rem; line-height: 1.55; color: var(--text-bright); }
+.lq-brief-worked { margin: 0 0 0.9rem; padding: 0.55rem 0.7rem 0.55rem 2rem; background: var(--plate-100); border: 1px solid var(--plate-500); font-family: var(--font-mono); font-size: var(--fs-detail); line-height: 1.55; color: var(--text-bright); }
 .lq-brief-worked li { margin: 0; }
-.lq-story { display: block; margin: 0 0 0.3rem; font-size: 0.8rem; line-height: 1.4; font-style: italic; color: var(--accent-amber); }
-.learn-quest-overworld .lq-story { margin: 0 0 0.2rem !important; font-size: 0.78rem !important; line-height: 1.35 !important; }
+.lq-story { display: block; margin: 0 0 0.3rem; font-size: var(--fs-small); line-height: 1.4; font-style: italic; color: var(--accent-amber); }
+.learn-quest-overworld .lq-story { margin: 0 0 0.2rem !important; font-size: var(--fs-small) !important; line-height: 1.35 !important; }
 
 /* Damage vignette flash on wrong answer */
 .fps-damage-vignette {
   position: fixed;
   inset: 0;
-  box-shadow: inset 0 0 60px 22px rgba(229, 62, 36, 0.35);
+  /* Red creeping in from the screen edges, clear in the middle. */
+  background: radial-gradient(ellipse at center, transparent 62%, color-mix(in srgb, var(--lamp-red) 35%, transparent) 100%);
   opacity: 0;
   transition: opacity 0.08s ease-out;
   pointer-events: none;
@@ -3973,7 +3973,7 @@ body.bench-deployed .modal-container.modal-fullscreen-practice .modal-card {
 }
 
 .fps-damage-vignette.heavy {
-  box-shadow: inset 0 0 90px 36px rgba(200, 40, 24, 0.55);
+  background: radial-gradient(ellipse at center, transparent 50%, color-mix(in srgb, var(--accent-danger) 55%, transparent) 100%);
 }
 
 /* ---- Boss health plate: name, phased bar, the rig's Integrity ---- */
@@ -3986,8 +3986,8 @@ body.bench-deployed .modal-container.modal-fullscreen-practice .modal-card {
   padding: 8px 12px 7px;
   background: var(--bg-surface, var(--plate-200));
   border: 1px solid var(--border-durasteel);
-  border-radius: 4px;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 8px 24px rgba(0, 0, 0, 0.7);
+  border-radius: 0;
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--text-bright) 8%, transparent), 0 8px 24px rgba(0, 0, 0, 0.7);
   pointer-events: none;
   z-index: 60;
   font-family: var(--font-display);
@@ -4004,13 +4004,13 @@ body.bench-deployed .modal-container.modal-fullscreen-practice .modal-card {
   margin-bottom: 5px;
 }
 .boss-hud-name {
-  font-size: 0.95rem;
+  font-size: var(--fs-body-sm);
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--text-bright);
 }
 .boss-hud-phase {
-  font-size: 0.68rem;
+  font-size: var(--fs-label);
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--text-secondary);
@@ -4053,7 +4053,7 @@ body.bench-deployed .modal-container.modal-fullscreen-practice .modal-card {
   margin-top: 5px;
 }
 .boss-hud-hp {
-  font-size: 0.68rem;
+  font-size: var(--fs-label);
   letter-spacing: 0.1em;
   color: var(--text-secondary);
   font-variant-numeric: tabular-nums;
@@ -4106,7 +4106,7 @@ body.bench-deployed .modal-container.modal-fullscreen-practice .modal-card {
 .boss-intro span {
   padding: 10px 28px;
   font-family: var(--font-imperial, var(--font-display));
-  font-size: clamp(1.4rem, 5vw, 2.6rem);
+  font-size: clamp(var(--fs-heading), 5vw, var(--fs-hero));
   letter-spacing: 0.3em;
   text-transform: uppercase;
   color: var(--text-bright);
@@ -4159,14 +4159,14 @@ body.bench-deployed .modal-container.modal-fullscreen-practice .modal-card {
 }
 .lq-benchlog-title {
   font-family: var(--font-mono, monospace);
-  font-size: 0.75rem;
+  font-size: var(--fs-caption);
   font-weight: 700;
   letter-spacing: 0.08em;
   color: var(--text-secondary);
   text-transform: uppercase;
 }
 .lq-benchlog-toggle {
-  font-size: 0.65rem;
+  font-size: var(--fs-label);
   padding: 2px 6px;
 }
 .lq-benchlog-body.collapsed {
@@ -4176,7 +4176,7 @@ body.bench-deployed .modal-container.modal-fullscreen-practice .modal-card {
   width: 100%;
   border-collapse: collapse;
   font-family: var(--font-mono, monospace);
-  font-size: 0.72rem;
+  font-size: var(--fs-caption);
   line-height: 1.3;
 }
 .lq-benchlog-table th {
@@ -4225,7 +4225,7 @@ body.bench-deployed .modal-container.modal-fullscreen-practice .modal-card {
   background: rgba(0, 0, 0, 0.25);
   border: 1px dashed var(--accent-amber);
   font-family: var(--font-mono, monospace);
-  font-size: 0.72rem;
+  font-size: var(--fs-caption);
 }
 .lq-pinned-row {
   display: flex;
@@ -4237,7 +4237,7 @@ body.bench-deployed .modal-container.modal-fullscreen-practice .modal-card {
   background: var(--accent-amber);
   color: var(--plate-000);
   font-weight: 700;
-  font-size: 0.62rem;
+  font-size: var(--fs-label);
   padding: 1px 4px;
 }
 .lq-pinned-val {
@@ -4255,7 +4255,7 @@ body.bench-deployed .modal-container.modal-fullscreen-practice .modal-card {
   border-top: 1px solid var(--border-durasteel);
 }
 .lq-benchlog-compute-label {
-  font-size: 0.65rem;
+  font-size: var(--fs-label);
   color: var(--text-muted);
   font-weight: 700;
 }
@@ -4273,7 +4273,7 @@ body.bench-deployed .modal-container.modal-fullscreen-practice .modal-card {
   margin-left: 0.5rem;
   color: var(--accent-amber);
   font-weight: 700;
-  font-size: 0.85rem;
+  font-size: var(--fs-detail);
 }
 
 /* ---- W2: Paired Readouts ---- */
@@ -4294,24 +4294,24 @@ body.bench-deployed .modal-container.modal-fullscreen-practice .modal-card {
 }
 .lq-paired-label {
   font-family: var(--font-mono, monospace);
-  font-size: 0.68rem;
+  font-size: var(--fs-label);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--text-muted);
 }
 .lq-paired-val {
   font-family: var(--font-mono, monospace);
-  font-size: 1.15rem;
+  font-size: var(--fs-lead);
   font-weight: 700;
   color: var(--accent-gold);
 }
 .lq-paired-val small {
-  font-size: 0.72rem;
+  font-size: var(--fs-caption);
   color: var(--text-muted);
   margin-left: 2px;
 }
 .lq-paired-sep {
-  font-size: 1.3rem;
+  font-size: var(--fs-heading);
   color: var(--text-muted);
 }
 
@@ -4363,14 +4363,14 @@ body.bench-deployed .modal-container.modal-fullscreen-practice .modal-card {
 }
 .lq-slate-title {
   font-family: var(--font-mono, monospace);
-  font-size: 0.75rem;
+  font-size: var(--fs-caption);
   font-weight: 700;
   letter-spacing: 0.08em;
   color: var(--text-secondary);
 }
 .lq-slate-target {
   font-family: var(--font-mono, monospace);
-  font-size: 0.72rem;
+  font-size: var(--fs-caption);
   color: var(--accent-gold);
   font-weight: 700;
 }
@@ -4403,12 +4403,12 @@ body.bench-deployed .modal-container.modal-fullscreen-practice .modal-card {
   cursor: default;
 }
 .lq-slot-label {
-  font-size: 0.65rem;
+  font-size: var(--fs-label);
   color: var(--text-muted);
   text-transform: uppercase;
 }
 .lq-slot-val {
-  font-size: 0.95rem;
+  font-size: var(--fs-body-sm);
   font-weight: 700;
   color: var(--text-bright);
   margin: 2px 0;
@@ -4417,7 +4417,7 @@ body.bench-deployed .modal-container.modal-fullscreen-practice .modal-card {
   color: var(--accent-amber);
 }
 .lq-slot-unit {
-  font-size: 0.62rem;
+  font-size: var(--fs-label);
   color: var(--text-muted);
 }
 .lq-slate-constants {
@@ -4431,11 +4431,11 @@ body.bench-deployed .modal-container.modal-fullscreen-practice .modal-card {
 }
 .lq-slate-const-label {
   font-family: var(--font-mono, monospace);
-  font-size: 0.65rem;
+  font-size: var(--fs-label);
   color: var(--text-muted);
 }
 .lq-slate-const-btn {
-  font-size: 0.65rem;
+  font-size: var(--fs-label);
   padding: 2px 6px;
 }
 .lq-slate-calc {
@@ -4448,7 +4448,7 @@ body.bench-deployed .modal-container.modal-fullscreen-practice .modal-card {
 }
 .lq-slate-formula {
   font-family: var(--font-mono, monospace);
-  font-size: 0.85rem;
+  font-size: var(--fs-detail);
   color: var(--text-secondary);
 }
 .lq-slate-result-box {
@@ -4458,11 +4458,11 @@ body.bench-deployed .modal-container.modal-fullscreen-practice .modal-card {
 }
 .lq-slate-res {
   font-family: var(--font-mono, monospace);
-  font-size: 0.95rem;
+  font-size: var(--fs-body-sm);
   color: var(--accent-gold);
 }
 .lq-slate-gloss {
-  font-size: 0.68rem;
+  font-size: var(--fs-label);
   color: var(--text-muted);
   font-style: italic;
   margin-top: 0.3rem;
@@ -4471,7 +4471,7 @@ body.bench-deployed .modal-container.modal-fullscreen-practice .modal-card {
 /* ---- Beyond AP tag ---- */
 .tag.tag-dim {
   color: var(--text-muted);
-  border-color: rgba(255, 255, 255, 0.14);
+  border-color: color-mix(in srgb, var(--text-bright) 14%, transparent);
   background: rgba(255, 255, 255, 0.04);
 }
 
@@ -4493,7 +4493,7 @@ body.bench-deployed .modal-container.modal-fullscreen-practice .modal-card {
   align-items: center;
   gap: 8px;
   font-family: var(--font-mono);
-  font-size: 0.68rem;
+  font-size: var(--fs-label);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--text-muted);
@@ -4541,7 +4541,7 @@ body.bench-deployed .modal-container.modal-fullscreen-practice .modal-card {
 
 .lq-rail-label {
   font-family: var(--font-display);
-  font-size: 0.78rem;
+  font-size: var(--fs-small);
   letter-spacing: 0.04em;
   line-height: 1.25;
   overflow-wrap: anywhere;
@@ -4658,11 +4658,11 @@ body.bench-deployed .modal-container.modal-fullscreen-practice .modal-card {
   flex: 1 1 auto !important;
   min-width: 0 !important;
   margin: 0 !important;
-  font-size: 0.8rem !important;
+  font-size: var(--fs-small) !important;
   line-height: 1.3 !important;
 }
 .lq-tstrip .lq-prompt-body {
-  font-size: 0.8rem !important;
+  font-size: var(--fs-small) !important;
   line-height: 1.3 !important;
   display: -webkit-box;
   -webkit-line-clamp: 3;
@@ -4692,7 +4692,7 @@ body.bench-deployed .modal-container.modal-fullscreen-practice .modal-card {
 .lq-tstrip .lq-foe-line {
   flex: 1 1 auto;
   min-width: 0;
-  font-size: 0.75rem;
+  font-size: var(--fs-caption);
   line-height: 1.3;
   white-space: nowrap;
   overflow: hidden;
@@ -4721,7 +4721,7 @@ body.bench-deployed .modal-container.modal-fullscreen-practice .modal-card {
   height: 22px;
   min-height: 22px;
   padding: 0 3px;
-  font-size: 0.68rem;
+  font-size: var(--fs-label);
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
@@ -4760,7 +4760,7 @@ body.bench-deployed .modal-container.modal-fullscreen-practice .modal-card {
 /* What is being carried in from the field. */
 .lq-carry {
   font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-size: var(--fs-caption);
   letter-spacing: 0.06em;
   color: var(--text-amber);
   padding: 2px 8px;
@@ -4793,8 +4793,8 @@ body.bench-deployed .modal-container.modal-fullscreen-practice .modal-card {
 .lq-tmsg .lq-banner:empty,
 .lq-tmsg .lq-widget:empty,
 .lq-tmsg .lq-hints:empty { display: none; }
-.lq-tmsg .lq-hint { margin: 0 !important; font-size: 0.8rem !important; line-height: 1.35 !important; }
-.lq-tmsg .lq-reward-body { margin: 0 !important; font-size: 0.9rem; line-height: 1.45; }
+.lq-tmsg .lq-hint { margin: 0 !important; font-size: var(--fs-small) !important; line-height: 1.35 !important; }
+.lq-tmsg .lq-reward-body { margin: 0 !important; font-size: var(--fs-detail); line-height: 1.45; }
 .lq-brief-worked sup, .lq-tour-text sup, .lq-brief-text sup, .lq-reward-body sup { font-size: 0.72em; vertical-align: super; line-height: 0; }
 .lq-brief-worked sub, .lq-tour-text sub, .lq-brief-text sub, .lq-reward-body sub { font-size: 0.72em; vertical-align: sub; line-height: 0; }
 .lq-tmsg:has(.lq-model) { max-height: min(500px, 64vh); }
@@ -4830,13 +4830,13 @@ body.bench-leaning .boss-hud.hit {
 
 /* Keep miss banners bright and readable against the dark message plate. */
 .lq-tmsg .stage-error-banner {
-  background: rgba(168, 52, 42, 0.24);
+  background: color-mix(in srgb, var(--accent-danger) 24%, transparent);
   border-color: rgba(212, 77, 61, 0.65);
   color: var(--text-bright);
   margin-bottom: 0;
 }
 .lq-tmsg .stage-error-banner.soft {
-  background: rgba(217, 148, 35, 0.18);
+  background: color-mix(in srgb, var(--accent-amber) 18%, transparent);
   border-color: rgba(229, 155, 36, 0.55);
 }
 .lq-tmsg .stage-error-banner .banner-body {
@@ -4853,9 +4853,9 @@ body.bench-leaning .toast-container {
 
 /* A stage that asks for a number: the field sits ahead of Hint and Submit. */
 .lq-entry { display: inline-flex; align-items: center; gap: 8px; margin-right: 10px; }
-.lq-entry-label { font-size: 14px; font-weight: 600; color: var(--text-primary); }
+.lq-entry-label { font-size: var(--fs-detail); font-weight: 600; color: var(--text-primary); }
 .lq-entry-input { width: 128px; min-height: 40px; padding: 6px 10px; font-size: 16px; text-align: right; font-variant-numeric: tabular-nums; border-color: var(--amber); }
-.lq-entry-unit { font-size: 14px; color: var(--text-secondary); min-width: 24px; }
+.lq-entry-unit { font-size: var(--fs-detail); color: var(--text-secondary); min-width: 24px; }
 @media (max-width: 768px) { .lq-entry-input { min-height: 44px; } }
 
 /* Stacked horizontal fraction bar in stage prompts (e.g. PV/nT). */
@@ -4884,7 +4884,7 @@ body.bench-leaning .toast-container {
   grid-template-columns: minmax(120px, auto) 1fr 48px;
   align-items: center;
   gap: 12px;
-  font-size: 0.9rem;
+  font-size: var(--fs-detail);
   color: var(--text-primary);
 }
 .lq-primer-row output {
@@ -4932,7 +4932,7 @@ body.bench-leaning .toast-container {
   z-index: 40;
   pointer-events: none;
   color: var(--text-muted);
-  font-size: 0.95rem;
+  font-size: var(--fs-body-sm);
   letter-spacing: 0.04em;
 }
 
@@ -4992,15 +4992,15 @@ body.bench-leaning .toast-container {
   padding: 0.75rem 0.9rem;
   background: var(--plate-000, #100f0c);
   border: 1px solid var(--amber, #e59b24);
-  color: var(--text-bright, #ede7dc);
+  color: var(--text-bright);
   pointer-events: auto;
 }
 
 .lq-tour-text {
   margin: 0.4rem 0 0.7rem;
-  font-size: 0.88rem;
+  font-size: var(--fs-detail);
   line-height: 1.45;
-  color: var(--text-bright, #ede7dc);
+  color: var(--text-bright);
 }
 
 .lq-tour-actions {
@@ -5027,7 +5027,7 @@ body.bench-leaning .toast-container {
 
 .lq-glossary-count {
   font-family: var(--font-mono, monospace);
-  font-size: 0.74rem;
+  font-size: var(--fs-caption);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--text-muted, #8f8678);
@@ -5039,7 +5039,7 @@ body.bench-leaning .toast-container {
 
 .lq-glossary-search {
   width: 100%;
-  font-size: 0.9rem;
+  font-size: var(--fs-detail);
   padding: 0.5rem 0.75rem;
 }
 
@@ -5060,9 +5060,9 @@ body.bench-leaning .toast-container {
   gap: 0.45rem 1rem;
   align-items: baseline;
   padding: 0.65rem 0.85rem;
-  background: var(--plate-100, #161512);
-  border: 1px solid var(--border-durasteel, #2e2a24);
-  border-left: 2px solid var(--border-durasteel, #3f3930);
+  background: var(--plate-100);
+  border: 1px solid var(--border-durasteel);
+  border-left: 2px solid var(--border-durasteel);
 }
 
 .lq-glossary-entry[hidden] {
@@ -5077,7 +5077,7 @@ body.bench-leaning .toast-container {
 .lq-glossary-term {
   margin: 0;
   font-family: var(--font-display, var(--font-mono, monospace));
-  font-size: 0.9rem;
+  font-size: var(--fs-detail);
   font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: capitalize;
@@ -5087,9 +5087,9 @@ body.bench-leaning .toast-container {
 .lq-glossary-def {
   margin: 0;
   font-family: var(--font-main, sans-serif);
-  font-size: 0.9rem;
+  font-size: var(--fs-detail);
   line-height: 1.48;
-  color: var(--text-bright, #ede7dc);
+  color: var(--text-bright);
 }
 
 @media (max-width: 600px) {

@@ -123,7 +123,7 @@
   .mobile-menu-title {
     color: var(--text-bright);
     font-family: var(--font-imperial);
-    font-size: 1rem;
+    font-size: var(--fs-body);
     font-weight: 700;
     letter-spacing: 0.16em;
     line-height: 1;
@@ -143,7 +143,7 @@
     padding: 4px 6px !important;
     min-height: auto !important;
     font-family: var(--font-mono);
-    font-size: 0.65rem;
+    font-size: var(--fs-label);
     font-weight: 700;
     letter-spacing: 0.1em;
     cursor: pointer;
@@ -226,7 +226,7 @@
     align-items: center;
     justify-content: space-between;
     padding: 0.85rem 1rem 0.85rem 1.15rem;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    border-bottom: 1px solid color-mix(in srgb, var(--text-bright) 7%, transparent);
     flex-shrink: 0;
   }
 
@@ -245,7 +245,7 @@
 
   .mobile-sidebar-title {
     font-family: var(--font-imperial);
-    font-size: 1.1rem;
+    font-size: var(--fs-lead);
     font-weight: 700;
     letter-spacing: 0.16em;
     color: var(--text-bright);
@@ -253,7 +253,7 @@
 
   .mobile-sidebar-tag {
     font-family: var(--font-mono);
-    font-size: 0.58rem;
+    font-size: var(--fs-label);
     color: var(--text-muted);
     border-left: 1px solid var(--border-durasteel);
     padding-left: 6px;
@@ -274,8 +274,8 @@
   }
 
   .mobile-sidebar-close:hover {
-    background: rgba(255, 255, 255, 0.1);
-    color: #fff;
+    background: color-mix(in srgb, var(--text-bright) 10%, transparent);
+    color: var(--text-bright);
     border-color: var(--accent-amber);
   }
 
@@ -283,7 +283,7 @@
   .mobile-sidebar-profile {
     padding: 0.85rem 1.15rem;
     background: rgba(255, 255, 255, 0.02);
-    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    border-bottom: 1px solid color-mix(in srgb, var(--text-bright) 6%, transparent);
     flex-shrink: 0;
   }
 
@@ -304,7 +304,7 @@
     justify-content: center;
     font-family: var(--font-imperial);
     font-weight: 700;
-    font-size: 0.85rem;
+    font-size: var(--fs-detail);
     color: var(--accent-amber);
     background: rgba(229, 155, 36, 0.08);
     flex-shrink: 0;
@@ -318,7 +318,7 @@
   .sidebar-profile-name {
     font-family: var(--font-display);
     font-weight: 700;
-    font-size: 0.88rem;
+    font-size: var(--fs-detail);
     color: var(--text-bright);
     white-space: nowrap;
     overflow: hidden;
@@ -335,7 +335,7 @@
 
   .sidebar-level-badge {
     font-family: var(--font-mono);
-    font-size: 0.62rem;
+    font-size: var(--fs-label);
     color: var(--accent-amber);
     background: rgba(229, 155, 36, 0.12);
     border: 1px solid rgba(229, 155, 36, 0.3);
@@ -345,7 +345,7 @@
 
   .sidebar-team-badge {
     font-family: var(--font-mono);
-    font-size: 0.62rem;
+    font-size: var(--fs-label);
     color: var(--text-secondary);
     border: 1px solid var(--border-durasteel);
     padding: 1px 5px;
@@ -361,15 +361,15 @@
     display: flex;
     justify-content: space-between;
     font-family: var(--font-mono);
-    font-size: 0.62rem;
+    font-size: var(--fs-label);
     color: var(--text-muted);
     margin-bottom: 3px;
   }
 
   .sidebar-xp-bar {
     height: 4px;
-    background: rgba(255, 255, 255, 0.08);
-    border-radius: 2px;
+    background: color-mix(in srgb, var(--text-bright) 8%, transparent);
+    border-radius: 0;
     overflow: hidden;
   }
 
@@ -417,7 +417,6 @@
     background: linear-gradient(90deg, rgba(229, 155, 36, 0.14) 0%, rgba(229, 155, 36, 0.02) 100%);
     color: var(--accent-amber);
     border-left-color: var(--accent-amber);
-    box-shadow: inset 1px 0 8px rgba(229, 155, 36, 0.15);
   }
 
   .mobile-nav-item.active::after {
@@ -426,7 +425,7 @@
 
   .mobile-nav-item.active .mobile-nav-title {
     color: var(--accent-amber);
-    text-shadow: 0 0 8px rgba(229, 155, 36, 0.4);
+    text-shadow: none;
   }
 
   .mobile-nav-item.active .mobile-nav-icon {
@@ -450,7 +449,7 @@
   .mobile-nav-title {
     font-family: var(--font-display);
     font-weight: 700;
-    font-size: 0.82rem;
+    font-size: var(--fs-small);
     letter-spacing: 0.1em;
     color: var(--text-bright);
     transition: color 0.18s ease;
@@ -458,13 +457,13 @@
 
   .mobile-nav-desc {
     font-family: var(--font-mono);
-    font-size: 0.58rem;
+    font-size: var(--fs-label);
     color: var(--text-muted);
     letter-spacing: 0.04em;
   }
 
   .mobile-nav-chevron {
-    font-size: 1.1rem;
+    font-size: var(--fs-lead);
     color: var(--text-muted);
     opacity: 0.35;
     flex-shrink: 0;
@@ -480,7 +479,7 @@
   /* Sidebar Footer */
   .mobile-sidebar-footer {
     padding: 0.85rem 1.15rem;
-    border-top: 1px solid rgba(255, 255, 255, 0.07);
+    border-top: 1px solid color-mix(in srgb, var(--text-bright) 7%, transparent);
     background: rgba(0, 0, 0, 0.25);
     display: flex;
     flex-direction: column;
@@ -499,7 +498,7 @@
     text-align: center;
     padding: 7px 10px;
     font-family: var(--font-display);
-    font-size: 0.68rem;
+    font-size: var(--fs-label);
     font-weight: 700;
     letter-spacing: 0.1em;
     color: var(--text-secondary);
@@ -510,7 +509,7 @@
   }
 
   .sidebar-link-btn:hover {
-    background: rgba(255, 255, 255, 0.08);
+    background: color-mix(in srgb, var(--text-bright) 8%, transparent);
     color: var(--text-bright);
     border-color: rgba(229, 155, 36, 0.4);
   }
@@ -525,7 +524,7 @@
     text-align: center;
     justify-content: center;
     min-height: 38px;
-    font-size: 0.72rem;
+    font-size: var(--fs-caption);
     letter-spacing: 0.12em;
     display: flex;
     align-items: center;
@@ -563,15 +562,15 @@
   .page-header { margin-bottom: 1rem; }
   .page-header-body { gap: 0.9rem; align-items: stretch; flex-direction: column; }
   .page-header-body > div:first-child { min-width: 0; }
-  .page-title { font-size: 1.15rem; letter-spacing: 0.12em; overflow-wrap: anywhere; }
-  .page-sub { font-size: 0.86rem; }
+  .page-title { font-size: var(--fs-lead); letter-spacing: 0.12em; overflow-wrap: anywhere; }
+  .page-sub { font-size: var(--fs-detail); }
   .page-actions { width: 100%; }
   .page-actions .btn-primary, .page-actions .btn-secondary { flex: 1 1 140px; }
 
   .panel-banner { height: 96px; margin-bottom: 0.9rem; }
   .panel-banner.tall { height: 128px; }
 
-  .section-title { font-size: 0.95rem; letter-spacing: 0.1em; }
+  .section-title { font-size: var(--fs-body-sm); letter-spacing: 0.1em; }
 
   .stat-row {
     display: grid;
@@ -580,11 +579,11 @@
     padding: 0.7rem 0.8rem;
   }
   .stat-tile { min-width: 0; }
-  .stat-value { font-size: 0.98rem; overflow-wrap: anywhere; }
+  .stat-value { font-size: var(--fs-body); overflow-wrap: anywhere; }
 
   .step-rail { flex-wrap: nowrap; margin-bottom: 1rem; }
-  .step-node { padding: 5px 8px; gap: 0.35rem; letter-spacing: 0.1em; font-size: 0.6rem; }
-  .step-sep { padding: 0; font-size: 0.6rem; }
+  .step-node { padding: 5px 8px; gap: 0.35rem; letter-spacing: 0.1em; font-size: var(--fs-label); }
+  .step-sep { padding: 0; font-size: var(--fs-label); }
 
   .empty-state { padding-left: 0.5rem; padding-right: 0.5rem; }
 
@@ -594,7 +593,7 @@
     right: 0.75rem;
     bottom: calc(0.75rem + env(safe-area-inset-bottom));
   }
-  .toast { max-width: none; font-size: 0.78rem; padding: 10px 12px; }
+  .toast { max-width: none; font-size: var(--fs-small); padding: 10px 12px; }
 
   /* ---- Modal: near-full-width sheet that scrolls inside itself ---- */
   .modal-container {
@@ -609,18 +608,18 @@
      wraps rather than being capped in ch, the option keys stay full-width 48 px
      targets, and Close / Skip / Next sit on one row with Next pushed right. */
   .lq-practice-head { flex-direction: column; gap: 0.4rem; }
-  .lq-practice-question { max-width: none; font-size: 0.95rem; }
+  .lq-practice-question { max-width: none; font-size: var(--fs-body-sm); }
   .lq-practice-opt { width: 100%; }
   .lq-practice-keys { gap: 0.45rem; }
   .lq-practice-keys .btn-secondary,
   .lq-practice-keys .btn-primary { min-height: 44px; flex: 1 1 auto; }
-  .prose-block { font-size: 0.88rem; line-height: 1.6; }
+  .prose-block { font-size: var(--fs-detail); line-height: 1.6; }
 
   /* ---- Vess transmissions ---- */
   .transmission-card { gap: 0.6rem; padding: 0.6rem 0.7rem; }
   .transmission-crt { width: 40px; height: 40px; }
   .transmission-header-row { flex-wrap: wrap; gap: 0.25rem 0.5rem; }
-  .transmission-text { font-size: 0.8rem; overflow-wrap: anywhere; }
+  .transmission-text { font-size: var(--fs-small); overflow-wrap: anywhere; }
 
   /* ---- Cinematics: captions sit under the frame so they never cover it ---- */
   .cinematic-overlay {
@@ -632,24 +631,24 @@
     top: 100%;
     bottom: auto;
     padding: 10px 12px;
-    font-size: 0.8rem;
+    font-size: var(--fs-small);
     line-height: 1.4;
     border: 1px solid var(--border-durasteel);
   }
-  .cinematic-skip-cue { top: 8px; right: 8px; font-size: 0.56rem; padding: 3px 6px; }
+  .cinematic-skip-cue { top: 8px; right: 8px; font-size: var(--fs-label); padding: 3px 6px; }
 }
 
 /* Narrow phones: the level plate yields its space to the controls. */
 @media (max-width: 400px) {
   .level-badge { display: none; }
-  .hud-title { font-size: 0.85rem; letter-spacing: 0.16em; }
+  .hud-title { font-size: var(--fs-detail); letter-spacing: 0.16em; }
   #user-btn { max-width: 76px; }
 }
 
 /* Phones held sideways: the frame fits the short edge. */
 @media (max-height: 500px) and (pointer: coarse) {
   .cinematic-frame { width: auto; height: calc(100dvh - 5.5rem); max-width: 100%; }
-  .cinematic-caption-bar { font-size: 0.74rem; padding: 6px 10px; min-height: 0; }
+  .cinematic-caption-bar { font-size: var(--fs-caption); padding: 6px 10px; min-height: 0; }
 }
 
 /* ===================================================================

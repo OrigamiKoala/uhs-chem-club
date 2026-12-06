@@ -158,7 +158,7 @@ export function renderFallbackInputs(container, stageConfig, kind, onPayloadChan
   } else if (kind === 'chain') {
     wrap.innerHTML = `
       <label class="form-label">Reaction cascade</label>
-      <div style="margin-bottom:0.5rem; font-size:0.85rem; color:var(--text-secondary);">Step 1: Attack Arrow</div>
+      <div style="margin-bottom:0.5rem; font-size:var(--fs-detail); color:var(--text-secondary);">Step 1: Attack Arrow</div>
       <div class="fallback-arrow-row" style="display:flex; gap:0.5rem; align-items:center; margin-bottom:0.75rem;">
         <select id="step1-from" class="form-select" style="flex:1;">
           <option value="">-- From --</option>
@@ -170,7 +170,7 @@ export function renderFallbackInputs(container, stageConfig, kind, onPayloadChan
           ${(stageConfig.anchors || []).map(a => `<option value="${a}">${a}</option>`).join('')}
         </select>
       </div>
-      <div style="margin-bottom:0.5rem; font-size:0.85rem; color:var(--text-secondary);">Step 2: Departure Arrow</div>
+      <div style="margin-bottom:0.5rem; font-size:var(--fs-detail); color:var(--text-secondary);">Step 2: Departure Arrow</div>
       <div class="fallback-arrow-row" style="display:flex; gap:0.5rem; align-items:center;">
         <select id="step2-from" class="form-select" style="flex:1;">
           <option value="">-- From --</option>

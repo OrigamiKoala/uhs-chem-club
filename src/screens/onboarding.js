@@ -145,14 +145,14 @@ export async function renderOnboarding(container) {
   function renderRosterListHtml(members) {
     if (!members) {
       return `
-        <div style="font-family: var(--font-mono); font-size: 0.74rem; color: var(--text-muted); padding: 0.5rem 0;">
+        <div style="font-family: var(--font-mono); font-size: var(--fs-caption); color: var(--text-muted); padding: 0.5rem 0;">
           Syncing guild roster…
         </div>
       `;
     }
     if (members.length === 0) {
       return `
-        <div style="font-family: var(--font-mono); font-size: 0.74rem; color: var(--text-muted); padding: 0.5rem 0;">
+        <div style="font-family: var(--font-mono); font-size: var(--fs-caption); color: var(--text-muted); padding: 0.5rem 0;">
           You are the first to report for this shift.
         </div>
       `;
@@ -164,10 +164,10 @@ export async function renderOnboarding(container) {
           const trDef = TRINKETS.find(x => x.id === trId) || TRINKETS[0];
           return `
             <div style="display: flex; align-items: center; gap: 0.6rem; padding: 4px 8px; background: var(--plate-100); border: 1px solid var(--border-durasteel);">
-              <span style="font-family: var(--font-mono); font-size: 0.68rem; color: var(--accent-amber);">[+]</span>
+              <span style="font-family: var(--font-mono); font-size: var(--fs-label); color: var(--accent-amber);">[+]</span>
               <div class="party-roster-name" style="overflow: hidden;">
-                <div style="font-family: var(--font-display); font-size: 0.84rem; font-weight: 600; color: var(--text-bright); text-overflow: ellipsis; white-space: nowrap;">${esc(m.display_name)}</div>
-                <div style="font-family: var(--font-mono); font-size: 0.62rem; color: var(--text-muted); text-overflow: ellipsis; white-space: nowrap;">${esc(trDef.name)}</div>
+                <div style="font-family: var(--font-display); font-size: var(--fs-detail); font-weight: 600; color: var(--text-bright); text-overflow: ellipsis; white-space: nowrap;">${esc(m.display_name)}</div>
+                <div style="font-family: var(--font-mono); font-size: var(--fs-label); color: var(--text-muted); text-overflow: ellipsis; white-space: nowrap;">${esc(trDef.name)}</div>
               </div>
             </div>
           `;
@@ -341,8 +341,8 @@ export async function renderOnboarding(container) {
                      data-team="${t.team_id}"
                      style="flex-direction: column; align-items: flex-start; text-align: left; padding: 0.9rem; opacity: ${isFull ? 0.4 : 1}; cursor: ${isFull ? 'not-allowed' : 'pointer'}; ${isSelected ? `border-left-color: ${meta.accent};` : ''}">
                   <div class="m-head" style="display: flex; justify-content: space-between; align-items: center; gap: 0.4rem; width: 100%;">
-                    <span style="font-family: var(--font-imperial); font-weight: 700; font-size: 0.96rem; letter-spacing: 0.14em; text-transform: uppercase; color: ${meta.accent}; text-shadow: var(--engrave);">${meta.title}</span>
-                    <span class="tag ${isFull ? 'danger' : 'live'}" style="font-size: 0.58rem; padding: 2px 6px; white-space: nowrap;">
+                    <span style="font-family: var(--font-imperial); font-weight: 700; font-size: var(--fs-body-sm); letter-spacing: 0.14em; text-transform: uppercase; color: ${meta.accent}; text-shadow: var(--engrave);">${meta.title}</span>
+                    <span class="tag ${isFull ? 'danger' : 'live'}" style="font-size: var(--fs-label); padding: 2px 6px; white-space: nowrap;">
                       ${isFull ? 'Full' : `${t.available ?? 12} open`}
                     </span>
                   </div>
@@ -464,8 +464,8 @@ export async function renderOnboarding(container) {
           <div id="oath-section" class="oath-section" style="text-align: center; margin: 1.5rem 0 2rem;">
             <div class="eyebrow" style="margin-bottom: 0.8rem;">HOLD TO CONFIRM</div>
             <div style="position: relative; max-width: 260px; margin: 0 auto;">
-              <button type="button" id="hold-oath-btn" class="btn-primary" style="width: 100%; padding: 16px 0; font-size: 1.1rem; letter-spacing: 0.18em; position: relative; overflow: hidden;">
-                <span id="hold-fill-bar" style="position: absolute; inset: 0; background: rgba(255,255,255,0.22); width: 0%; transition: width 0.05s linear;"></span>
+              <button type="button" id="hold-oath-btn" class="btn-primary" style="width: 100%; padding: 16px 0; font-size: var(--fs-lead); letter-spacing: 0.18em; position: relative; overflow: hidden;">
+                <span id="hold-fill-bar" style="position: absolute; inset: 0; background: color-mix(in srgb, var(--text-bright) 22%, transparent); width: 0%; transition: width 0.05s linear;"></span>
                 <span style="position: relative; z-index: 2;">CONFIRM</span>
               </button>
             </div>
@@ -478,7 +478,7 @@ export async function renderOnboarding(container) {
             <!-- CSS 3D Die Container -->
             <div class="die-stage" style="perspective: 600px; width: 100px; height: 100px; margin: 0 auto 1.5rem;">
               <div id="d20-cube" class="die-cube rolling" style="width: 80px; height: 80px; margin: 10px auto; background: var(--plate-200); border: 2px solid var(--accent-amber); display: flex; align-items: center; justify-content: center; box-shadow: 0 0 20px rgba(0,0,0,0.8);">
-                <span id="d20-value" style="font-family: var(--font-mono); font-size: 2rem; font-weight: 700; color: var(--accent-amber);">?</span>
+                <span id="d20-value" style="font-family: var(--font-mono); font-size: var(--fs-display-lg); font-weight: 700; color: var(--accent-amber);">?</span>
               </div>
             </div>
 
@@ -487,7 +487,7 @@ export async function renderOnboarding(container) {
               <div class="m-head" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem;">
                 <span class="eyebrow" style="color: ${awardedTrinket.rarity === 'rare' ? 'var(--accent-gold)' : 'var(--text-muted)'};">${awardedTrinket.rarity.toUpperCase()}</span>
               </div>
-              <h3 style="font-family: var(--font-display); font-size: 1.15rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-bright); margin-bottom: 0.35rem;">
+              <h3 style="font-family: var(--font-display); font-size: var(--fs-lead); font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-bright); margin-bottom: 0.35rem;">
                 ${awardedTrinket.name}
               </h3>
             </div>
@@ -628,7 +628,7 @@ export async function renderOnboarding(container) {
             <!-- Header -->
             <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 0.85rem; border-bottom: 1px solid var(--border-durasteel); padding-bottom: 0.5rem;">
               <span class="eyebrow lit" style="color: var(--accent-gold);">SCENE 04 · CREW ORIENTATION</span>
-              <h2 style="font-family: var(--font-display); font-size: 1.05rem; font-weight: 700; text-transform: uppercase; color: var(--text-bright); margin: 0;">
+              <h2 style="font-family: var(--font-display); font-size: var(--fs-headline); font-weight: 700; text-transform: uppercase; color: var(--text-bright); margin: 0;">
                 The Avalon & The Rim
               </h2>
             </div>
@@ -638,7 +638,7 @@ export async function renderOnboarding(container) {
               <div>
                 <div class="story-novel-header">
                   <div class="story-novel-speaker">
-                    <span style="display: inline-block; width: 6px; height: 6px; background: var(--accent-gold); border-radius: 50%; box-shadow: 0 0 6px var(--accent-gold);"></span>
+                    <span style="display: inline-block; width: 6px; height: 6px; background: var(--accent-gold); border-radius: 50%;"></span>
                     ${esc(item.speaker)}
                   </div>
                   <div class="story-novel-step-badge">
@@ -669,11 +669,11 @@ export async function renderOnboarding(container) {
             <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border-durasteel); padding-top: 0.85rem; margin-top: 1.15rem;">
               <div>
                 ${currentPara > 0 ? `
-                  <button type="button" id="story-slide-prev-btn" class="btn-secondary" style="padding: 7px 14px; font-size: 0.8rem;">
+                  <button type="button" id="story-slide-prev-btn" class="btn-secondary" style="padding: 7px 14px; font-size: var(--fs-small);">
                     ◀ Back
                   </button>
                 ` : `
-                  <div style="font-family: var(--font-mono); font-size: 0.68rem; color: var(--text-muted);">
+                  <div style="font-family: var(--font-mono); font-size: var(--fs-label); color: var(--text-muted);">
                     HAULER AVALON // CREW DISPATCH
                   </div>
                 `}
@@ -681,11 +681,11 @@ export async function renderOnboarding(container) {
 
               <div style="display: flex; gap: 0.5rem; align-items: center;">
                 ${!isLast ? `
-                  <button type="button" id="story-slide-next-btn" class="btn-primary" style="padding: 8px 18px; font-size: 0.85rem; letter-spacing: 0.08em;">
+                  <button type="button" id="story-slide-next-btn" class="btn-primary" style="padding: 8px 18px; font-size: var(--fs-detail); letter-spacing: 0.08em;">
                     Continue ▶
                   </button>
                 ` : `
-                  <button type="button" id="story-slide-next-btn" class="btn-primary" style="padding: 8px 20px; font-size: 0.85rem; letter-spacing: 0.08em; background: var(--accent-gold); color: #000; font-weight: 700;">
+                  <button type="button" id="story-slide-next-btn" class="btn-primary" style="padding: 8px 20px; font-size: var(--fs-detail); letter-spacing: 0.08em; background: var(--accent-gold); color: #000; font-weight: 700;">
                     Acknowledge Orders & Disembark ▶
                   </button>
                 `}

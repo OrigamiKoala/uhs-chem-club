@@ -55,7 +55,7 @@ export function renderQuarters(container) {
   const terminalHeaderMarkup = isT4 ? `
     <div class="terminal-header">
       <div>
-        <h2 class="section-title" style="font-size: 1.15rem; margin-top: 2px;">PROFILE & LOCKER</h2>
+        <h2 class="section-title" style="font-size: var(--fs-lead); margin-top: 2px;">PROFILE & LOCKER</h2>
       </div>
       <button type="button" id="close-quarters-terminal-btn" class="terminal-close-btn">CLOSE</button>
     </div>
@@ -66,7 +66,7 @@ export function renderQuarters(container) {
     title: 'Profile & Locker',
     actions: `
       <div style="display: flex; gap: 0.5rem; align-items: center;">
-        <button type="button" id="btn-open-field-manual" class="btn-secondary" style="font-size: 0.8rem; padding: 6px 12px;">Field Manual (${cleanCount}/20)</button>
+        <button type="button" id="btn-open-field-manual" class="btn-secondary" style="font-size: var(--fs-small); padding: 6px 12px;">Field Manual (${cleanCount}/20)</button>
         <a href="#/settings" class="btn-secondary" style="text-decoration: none;">Settings</a>
       </div>
     `
@@ -82,7 +82,7 @@ export function renderQuarters(container) {
 
       ${isT4 ? `
         <div style="margin-bottom: 1rem; text-align: right;">
-          <button type="button" id="btn-open-field-manual-t4" class="btn-secondary" style="font-size: 0.76rem; padding: 5px 12px;">Open Field Manual (${cleanCount}/20)</button>
+          <button type="button" id="btn-open-field-manual-t4" class="btn-secondary" style="font-size: var(--fs-caption); padding: 5px 12px;">Open Field Manual (${cleanCount}/20)</button>
         </div>
       ` : ''}
 
@@ -98,8 +98,8 @@ export function renderQuarters(container) {
             </svg>
           </div>
 
-          <div class="nameplate-plate ${esc(userLoadout.nameplate || 'default')}" style="display: inline-block; padding: 0.3rem 0.8rem; border-radius: 4px; margin-bottom: 0.35rem;">
-            <div class="m-wrap" style="font-family: var(--font-display); font-size: 1.1rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-bright); text-shadow: var(--engrave);">
+          <div class="nameplate-plate ${esc(userLoadout.nameplate || 'default')}" style="display: inline-block; padding: 0.3rem 0.8rem; border-radius: 0; margin-bottom: 0.35rem;">
+            <div class="m-wrap" style="font-family: var(--font-display); font-size: var(--fs-lead); font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-bright); text-shadow: var(--engrave);">
               ${esc(p.display_name || 'Player')}
             </div>
           </div>
@@ -114,13 +114,13 @@ export function renderQuarters(container) {
           ` : ''}
 
           ${trinket ? `
-            <div style="font-family: var(--font-mono); font-size: 0.76rem; color: var(--accent-gold); margin-bottom: 1.25rem;">
+            <div style="font-family: var(--font-mono); font-size: var(--fs-caption); color: var(--accent-gold); margin-bottom: 1.25rem;">
               Trinket: <strong>${esc(trinket.name)}</strong> (#${trinket.roll || '20'})
             </div>
           ` : ''}
 
           <!-- Avatar Customization Controls -->
-          <div style="text-align: left; font-size: 0.8rem; border-top: 1px solid var(--border-durasteel); padding-top: 1rem;">
+          <div style="text-align: left; font-size: var(--fs-small); border-top: 1px solid var(--border-durasteel); padding-top: 1rem;">
             <div class="form-group">
               <label class="form-label" for="avatar-visor">Visor Color</label>
               <select id="avatar-visor" class="form-select">
@@ -137,11 +137,11 @@ export function renderQuarters(container) {
         <div class="glass-panel">
           <div class="m-head" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
             <h2 class="section-title" style="margin: 0;">Locker (Level ${lvl})</h2>
-            ${nextReq ? `<span class="tag" style="font-size: 0.7rem; color: var(--accent-gold);" title="Next unlock at Level ${nextReq.level}">Next: Lvl ${nextReq.level}</span>` : ''}
+            ${nextReq ? `<span class="tag" style="font-size: var(--fs-label); color: var(--accent-gold);" title="Next unlock at Level ${nextReq.level}">Next: Lvl ${nextReq.level}</span>` : ''}
           </div>
 
           <div style="margin-bottom: 1.25rem;">
-            <label class="form-label" for="select-nameplate" style="font-size: 0.8rem;">Nameplate Finish</label>
+            <label class="form-label" for="select-nameplate" style="font-size: var(--fs-small);">Nameplate Finish</label>
             <select id="select-nameplate" class="form-select" style="margin-bottom: 0.75rem;">
               <option value="default" ${userLoadout.nameplate === 'default' ? 'selected' : ''}>Default Durasteel</option>
               ${nameplateReqs.map(r => `
@@ -149,7 +149,7 @@ export function renderQuarters(container) {
               `).join('')}
             </select>
 
-            <label class="form-label" for="select-title" style="font-size: 0.8rem;">Equipped Title</label>
+            <label class="form-label" for="select-title" style="font-size: var(--fs-small);">Equipped Title</label>
             <select id="select-title" class="form-select" style="margin-bottom: 1rem;">
               <option value="" ${!userLoadout.title ? 'selected' : ''}>No Title</option>
               ${titleReqs.map(r => `
@@ -162,11 +162,11 @@ export function renderQuarters(container) {
 
           <!-- Rename Form -->
           <div style="border-top: 1px solid var(--border-durasteel); padding-top: 1rem;">
-            <h3 class="section-title" style="font-size: 0.95rem; margin-bottom: 0.75rem;">Display Name</h3>
+            <h3 class="section-title" style="font-size: var(--fs-body-sm); margin-bottom: 0.75rem;">Display Name</h3>
             <form id="rename-form">
               <div class="form-group" style="margin-bottom: 0.5rem;">
                 <input type="text" id="new-display-name" class="form-input" minlength="3" maxlength="20" required autocapitalize="off" placeholder="New display name">
-                <span class="form-help" id="rename-help" style="font-size: 0.7rem;">3–20 chars · letters, numbers, space, - _</span>
+                <span class="form-help" id="rename-help" style="font-size: var(--fs-label);">3–20 chars · letters, numbers, space, - _</span>
               </div>
               <div id="rename-error" class="form-banner hidden" role="alert"></div>
               <button type="submit" id="rename-btn" class="btn-secondary" style="width: 100%;">Update Name</button>
@@ -180,11 +180,11 @@ export function renderQuarters(container) {
         <div class="m-head" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; flex-wrap: wrap; gap: 0.5rem;">
           <div>
             <h2 class="section-title" style="margin: 0;">Commendations Board</h2>
-            <div style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--text-muted); margin-top: 2px;">
+            <div style="font-family: var(--font-mono); font-size: var(--fs-caption); color: var(--text-muted); margin-top: 2px;">
               Pinned to active dress: ${pinnedPlates.length}/3
             </div>
           </div>
-          <button type="button" id="btn-open-field-manual-sub" class="btn-secondary" style="font-size: 0.75rem; padding: 5px 12px;">Open Field Manual</button>
+          <button type="button" id="btn-open-field-manual-sub" class="btn-secondary" style="font-size: var(--fs-caption); padding: 5px 12px;">Open Field Manual</button>
         </div>
 
         <div style="display: flex; flex-direction: column; gap: 1.25rem; margin-top: 1rem;">
@@ -193,7 +193,7 @@ export function renderQuarters(container) {
             if (roadComms.length === 0) return '';
             return `
               <div>
-                <h3 style="font-family: var(--font-display); font-size: 0.85rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent-gold); margin-bottom: 0.6rem; border-bottom: 1px solid var(--border-durasteel); padding-bottom: 0.25rem;">
+                <h3 style="font-family: var(--font-display); font-size: var(--fs-detail); letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent-gold); margin-bottom: 0.6rem; border-bottom: 1px solid var(--border-durasteel); padding-bottom: 0.25rem;">
                   ${road.toUpperCase()} ROAD
                 </h3>
                 <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 0.75rem;">
@@ -201,11 +201,11 @@ export function renderQuarters(container) {
                     const earned = earnedCommendations.includes(comm.id);
                     const isPinned = pinnedPlates.includes(comm.id);
                     return `
-                      <div style="display: flex; flex-direction: column; justify-content: space-between; background: var(--plate-200); border: 1px solid var(--border-durasteel); border-radius: 4px; padding: 0.75rem;">
+                      <div style="display: flex; flex-direction: column; justify-content: space-between; background: var(--plate-200); border: 1px solid var(--border-durasteel); border-radius: 0; padding: 0.75rem;">
                         ${renderCommendationPlate(comm, { earned, showRoad: false })}
                         ${earned ? `
                           <div style="margin-top: 0.5rem; text-align: right;">
-                            <button type="button" class="btn-chip ${isPinned ? 'active' : ''} toggle-pin-btn" data-plate-id="${esc(comm.id)}" style="font-size: 0.68rem; padding: 3px 8px;">
+                            <button type="button" class="btn-chip ${isPinned ? 'active' : ''} toggle-pin-btn" data-plate-id="${esc(comm.id)}" style="font-size: var(--fs-label); padding: 3px 8px;">
                               ${isPinned ? '★ Pinned' : '☆ Pin to Dress'}
                             </button>
                           </div>
@@ -227,7 +227,7 @@ export function renderQuarters(container) {
           <span class="eyebrow lit">${esc(session.team?.name || session.teamId || 'Guild')}</span>
         </div>
         <div id="crew-roster-slot">
-          <div style="font-family: var(--font-mono); font-size: 0.8rem; color: var(--text-muted);">Loading…</div>
+          <div style="font-family: var(--font-mono); font-size: var(--fs-small); color: var(--text-muted);">Loading…</div>
         </div>
       </div>
 
@@ -238,7 +238,7 @@ export function renderQuarters(container) {
           <span class="tag live">${clearedCount} / 20 Cleared</span>
         </div>
         ${clearedCount === 0 ? `
-          <div style="font-family: var(--font-mono); font-size: 0.8rem; color: var(--text-muted); padding: 1rem 0;">
+          <div style="font-family: var(--font-mono); font-size: var(--fs-small); color: var(--text-muted); padding: 1rem 0;">
             No stages completed yet.
           </div>
         ` : `
@@ -250,14 +250,14 @@ export function renderQuarters(container) {
               return `
                 <div class="mission-log-entry" style="padding: 0.75rem 1rem; background: var(--plate-200); border: 1px solid var(--border-durasteel); border-left: 2px solid ${isClean ? 'var(--accent-gold)' : 'var(--accent-green)'};">
                   <div class="m-head" style="display: flex; justify-content: space-between; margin-bottom: 0.25rem;">
-                    <span style="font-family: var(--font-display); font-size: 0.85rem; font-weight: 600; color: var(--text-bright);">
+                    <span style="font-family: var(--font-display); font-size: var(--fs-detail); font-weight: 600; color: var(--text-bright);">
                       Stage ${i + 1} · ${esc(cfg.title || ('Stage ' + (i + 1)))}
                     </span>
-                    <span class="tag ${isClean ? 'warn' : 'live'}" style="font-size: 0.65rem;">
+                    <span class="tag ${isClean ? 'warn' : 'live'}" style="font-size: var(--fs-label);">
                       ${isClean ? '★ CLEAN RUN' : 'CLEARED'}
                     </span>
                   </div>
-                  <div style="font-family: var(--font-mono); font-size: 0.76rem; color: var(--accent-gold);">
+                  <div style="font-family: var(--font-mono); font-size: var(--fs-caption); color: var(--accent-gold);">
                     ${esc(pylon?.onClear || '')}
                   </div>
                 </div>
@@ -322,21 +322,21 @@ export function renderQuarters(container) {
       const slot = container.querySelector('#crew-roster-slot');
       if (!slot) return;
       if (!Array.isArray(roster) || roster.length === 0) {
-        slot.innerHTML = `<div style="font-family: var(--font-mono); font-size: 0.8rem; color: var(--text-muted);">No members registered yet.</div>`;
+        slot.innerHTML = `<div style="font-family: var(--font-mono); font-size: var(--fs-small); color: var(--text-muted);">No members registered yet.</div>`;
         return;
       }
       slot.innerHTML = `
         <div class="crew-roster-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.75rem;">
           ${roster.map(m => `
             <div class="crew-roster-card m-wrap" style="background: var(--plate-200); border: 1px solid var(--border-durasteel); padding: 0.75rem 1rem;">
-              <div style="font-family: var(--font-display); font-size: 0.9rem; font-weight: 600; color: var(--text-bright);">
+              <div style="font-family: var(--font-display); font-size: var(--fs-detail); font-weight: 600; color: var(--text-bright);">
                 ${esc(m.display_name || 'Member')}
               </div>
-              <div style="font-family: var(--font-mono); font-size: 0.72rem; color: var(--text-secondary); margin-top: 0.2rem;">
+              <div style="font-family: var(--font-mono); font-size: var(--fs-caption); color: var(--text-secondary); margin-top: 0.2rem;">
                 LVL ${m.level || 1}
               </div>
               ${m.trinket ? `
-                <div style="font-family: var(--font-mono); font-size: 0.7rem; color: var(--accent-gold); margin-top: 0.35rem;">
+                <div style="font-family: var(--font-mono); font-size: var(--fs-label); color: var(--accent-gold); margin-top: 0.35rem;">
                   ${esc(m.trinket.name || 'Trinket')}
                 </div>
               ` : ''}
@@ -346,7 +346,7 @@ export function renderQuarters(container) {
       `;
     }).catch(() => {
       const slot = container.querySelector('#crew-roster-slot');
-      if (slot) slot.innerHTML = `<div style="font-family: var(--font-mono); font-size: 0.8rem; color: var(--text-muted);">Could not load roster.</div>`;
+      if (slot) slot.innerHTML = `<div style="font-family: var(--font-mono); font-size: var(--fs-small); color: var(--text-muted);">Could not load roster.</div>`;
     });
   }
 

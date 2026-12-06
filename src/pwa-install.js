@@ -49,7 +49,7 @@ export function showInstallModal(opts = {}) {
   const modalHtml = `
     <div class="pwa-install-dialog" role="document">
       <div class="pwa-modal-head" style="margin-bottom: 1.15rem;">
-        <h2 id="pwa-modal-title" class="pwa-modal-title" style="font-size: 1.15rem; letter-spacing: 0.1em; line-height: 1.35; color: var(--text-bright); margin: 0;">Add Avalon to Home Screen</h2>
+        <h2 id="pwa-modal-title" class="pwa-modal-title" style="font-size: var(--fs-lead); letter-spacing: 0.1em; line-height: 1.35; color: var(--text-bright); margin: 0;">Add Avalon to Home Screen</h2>
       </div>
 
       <div class="pwa-steps-list">

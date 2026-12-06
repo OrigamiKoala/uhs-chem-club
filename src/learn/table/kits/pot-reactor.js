@@ -24,6 +24,7 @@ import { reactorRead, weighRead, nameOfSpecies, inkOfSpecies } from './pot-read.
 import { pretty, molarMass } from '../../engine/reactdata.js';
 import { contentTop } from './heat-draw.js';
 import { vesselDress } from './vessel-dress.js';
+import { buildLabContainer3d } from './pot-props3d.js';
 import { roomPhase } from '../../engine/molecules3d.js';
 
 const AMBER = PLATE_COLORS.amber;
@@ -41,8 +42,8 @@ export const JAR_RECT = Object.freeze({ hw: 8.5, hh: 6.6 });
  * A jar. `species` is a formula (`H2`, `Fe2O3`); give its `grams` or its `mol` (`pure`: the share of the grams that is that species, for a sample that is not pure); `shown` is the amount line printed on it (a reagent's
  * setting). A catch jar is `jar(id, '', at, { catchFor: 'H2O' })`: empty until the pot's key fills it.
  */
-export const jar = (id, label, at, { species = null, grams = null, mol = null, pure = null, shown = null, catchFor = null } = {}, extra = {}) => ({
-  id, kind: 'jar', label, at, props: { ...(species ? { species } : {}), ...(grams != null ? { grams } : {}), ...(mol != null ? { mol } : {}), ...(pure != null ? { pure } : {}), ...(shown ? { shown } : {}), ...(catchFor ? { catchFor, empty: true } : {}) }, ...extra
+export const jar = (id, label, at, { species = null, grams = null, mol = null, pure = null, shown = null, catchFor = null, rxnJar = false } = {}, extra = {}) => ({
+  id, kind: 'jar', label, at, props: { ...(species ? { species } : {}), ...(grams != null ? { grams } : {}), ...(mol != null ? { mol } : {}), ...(pure != null ? { pure } : {}), ...(shown ? { shown } : {}), ...(catchFor ? { catchFor, empty: true } : {}), ...(rxnJar ? { rxnJar: true } : {}) }, ...extra
 });
 
 function paintJar(ctx, p, state, o) {
@@ -69,7 +70,40 @@ function paintJar(ctx, p, state, o) {
 registerPiece('jar', {
   kind: { r: 7, rect: JAR_RECT, nojoin: true },
   paint: paintJar,
-  faceKey: p => `jar|${p.label}|${p.props.species ?? ''}|${p.props.shown ?? ''}|${p.props.filled ? 1 : 0}|${p.props.empty ? 1 : 0}`,
+  piece3d: (p, state, c) => {
+    const pr = p.props;
+    // When a reaction jar is seated inside its reactor, the reactor's 3D vessel renders the live animated jar & molecules in place;
+    // keep only a low pickable collar here so dragging it out to the balance swaps seamlessly to the portable 3D jar.
+    if (pr.rxnJar && p.zone && p.zone.endsWith('.out')) {
+      const g = new (c.faceInfo ? Object.getPrototypeOf(c.label('', 0.01, 0.01).parent || c.label('', 0.01, 0.01)).constructor : Object)();
+      void g;
+      const ring = c.paint(c.hw * 1.9, c.hh * 0.45, (ctx, W, H) => {
+        ctx.fillStyle = '#181511'; ctx.fillRect(0, 0, W, H);
+        ctx.strokeStyle = '#c89b44'; ctx.lineWidth = 3; ctx.strokeRect(2, 2, W - 4, H - 4);
+        ctx.font = `700 ${Math.max(12, Math.round(H * 0.54))}px Quantico, "JetBrains Mono", monospace`;
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#f4eee2';
+        ctx.fillText(pr.filled ? `${p.label || 'Reaction jar'} (drag to scale)` : (p.label || 'Reaction jar'), W / 2, H / 2, W - 12);
+      }, { px: 384, seed: `rxnjar|${pr.filled ? 1 : 0}` });
+      ring.position.set(0, 0.005, c.hh * 0.78);
+      return ring;
+    }
+    const empty = pr.empty && !pr.filled;
+    const f = pr.species;
+    const ph = f ? roomPhase(f) : 'l';
+    const fillKind = empty ? 'empty' : (ph === 's' ? 'powder' : ph === 'g' ? 'gas' : 'liquid');
+    const name = p.label || (f ? nameOfSpecies(f) : '');
+    const line = pr.shown ?? (f && !empty ? pretty(f) : '');
+    return buildLabContainer3d(c, {
+      shape: pr.rxnJar ? 'jar' : (ph === 'g' ? 'gas' : 'jar'),
+      fillKind,
+      fillColor: f ? inkOfSpecies(f) : '#7f98a8',
+      fillAlpha: ph === 'l' ? 0.56 : 0.72,
+      fillLevel: empty ? 0 : (pr.filled ? 0.56 : 0.62),
+      title: name,
+      accent: line
+    });
+  },
+  faceKey: p => `jar|${p.label}|${p.props.species ?? ''}|${p.props.shown ?? ''}|${p.props.filled ? 1 : 0}|${p.props.empty ? 1 : 0}|${p.props.rxnJar && p.zone?.endsWith('.out') ? 'inpot' : ''}`,
   printed: p => String(p.label || p.props.species || '')
 });
 
@@ -77,7 +111,7 @@ registerPiece('jar', {
    THE REACTOR
    ------------------------------------------------------------------ */
 
-const SEAT = { w: 18, h: 13 };
+const SEAT = { w: 20, h: 14.5 };
 
 /**
  * The pot. `eq` is the balanced equation (`'2 H2 + O2 -> 2 H2O'`). `seats` is how many reagent seats it has (0 to 2); `pour` is
@@ -87,13 +121,13 @@ const SEAT = { w: 18, h: 13 };
  * syringe `{ species, tC, atm, maxL }`. Returns the fixture, its seat slots and its size (stand the slots where it says).
  */
 export function reactorFixture(id, at, o = {}) {
-  const { eq, seats = 0, pour = null, plenty = [], out = null, unitMol = 1, window = true, yieldFrac = 1, gas = null, title = 'Pot', runLabel = 'Run', w = 84, pourLabel = 'Fed' } = o;
+  const { eq, seats = 0, pour = null, plenty = [], out = null, unitMol = 1, unitKind = 'mol', window = true, yieldFrac = 1, gas = null, title = 'Pot', runLabel = 'Run', w = 84, pourLabel = 'Fed' } = o;
   const dials = {};
   if (pour) dials.pour = { min: 1, max: pour.list.length, step: 1, value: pour.start ?? 1, label: pourLabel, labels: pour.list.map(v => `${v} ${pour.unit}`) };
   const nd = Object.keys(dials).length;
-  const top = nd ? contentTop(nd) + 3.4 : contentTop(0);
+  const top = nd ? 16.0 + (nd - 1) * 8.0 : contentTop(0);
   const seatH = seats || out ? 16.4 : 2.4;
-  const h = Math.round((top + seatH + (window || gas ? (seats || out ? 19 : 25) : 10.6) + 7) * 10) / 10;
+  const h = Math.round((top + seatH + (window || gas ? (seats || out ? 19 : 26) : 11.6) + 7) * 10) / 10;
   const x0 = at.x - w / 2;
   const y0 = at.y - h / 2;
   const slotY = y0 + top + 7.5;
@@ -107,12 +141,14 @@ export function reactorFixture(id, at, o = {}) {
   let outId = null;
   if (out) {
     outId = `${id}.out`;
-    slots.push({ id: outId, label: ' ', at: { x: x0 + w - 11, y: slotY }, size: { ...SEAT } });
+    // When there are no separate reagent seats (dial-fed), center the reaction jar right in the vessel; otherwise seat it on the right.
+    const ox = seats === 0 ? x0 + w / 2 : x0 + w - 11;
+    slots.push({ id: outId, label: ' ', at: { x: ox, y: slotY }, size: { ...SEAT } });
   }
   return {
     fixture: {
       id, kind: 'reactor', label: title, at: { ...at }, size: { w, h }, dials, runLabel,
-      props: { backdrop: true, eq, ins, out: outId, outSpecies: out, pour: pour ? { ...pour, label: pourLabel } : null, plenty, unitMol, window, yieldFrac, gas, top, panelTop: Math.round((top + seatH) * 10) / 10, ...(nd ? { grab: { pour: 3.4 }, dialIndent: 5 } : {}) }
+      props: { backdrop: true, eq, ins, out: outId, outSpecies: out, pour: pour ? { ...pour, label: pourLabel } : null, plenty, unitMol, unitKind, window, yieldFrac, gas, ctop: top, panelTop: Math.round((top + seatH) * 10) / 10, ...(nd ? { grab: { pour: 3.4 }, dialIndent: 5 } : {}) }
     },
     slots, ins, outSlot: outId, size: { w, h }
   };
@@ -120,15 +156,22 @@ export function reactorFixture(id, at, o = {}) {
 
 const DISC_MAX = 12;
 
-/** One row of discs: a species' name and as many discs as it has `unitMol` units of moles. */
-function row(ctx, F, label, mol, unitMol, ink, x0, x1, y, size) {
+/** One row of units (crates for moles, discs for molecules) in the 2D fallback view. */
+function row(ctx, F, label, mol, unitMol, ink, x0, x1, y, size, asCrates = false) {
   say(ctx, label, F.x(x0), F.y(y), size, { color: DUST, weight: 700 });
   const n = Math.round(mol / unitMol);
   const r = F.len(0.95);
   const step = F.len(Math.min(2.6, (x1 - x0 - 9.5) / DISC_MAX));
   ctx.fillStyle = ink;
   for (let i = 0; i < Math.min(n, DISC_MAX); i++) {
-    ctx.beginPath(); ctx.arc(F.x(x0 + 9.4) + i * step + r, F.y(y), r, 0, Math.PI * 2); ctx.fill();
+    const cx = F.x(x0 + 9.4) + i * step + r;
+    if (asCrates) {
+      ctx.fillRect(cx - r * 0.95, F.y(y) - r * 0.85, r * 1.9, r * 1.7);
+      ctx.strokeStyle = '#181511'; ctx.lineWidth = 1;
+      ctx.strokeRect(cx - r * 0.95, F.y(y) - r * 0.85, r * 1.9, r * 1.7);
+    } else {
+      ctx.beginPath(); ctx.arc(cx, F.y(y), r, 0, Math.PI * 2); ctx.fill();
+    }
   }
   if (n > DISC_MAX) say(ctx, `+${n - DISC_MAX}`, F.x(x1), F.y(y), size, { align: 'right', color: DIM });
 }
@@ -192,21 +235,27 @@ function paintReactor(ctx, f, state, b) {
   }
   // Before on the left, after on the right.
   const midx = px + pw / 2;
+  const asCrates = p.unitKind !== 'molecule';
   ctx.strokeStyle = STEEL; ctx.beginPath(); ctx.moveTo(F.x(midx), F.y(py + 1)); ctx.lineTo(F.x(midx), F.y(py + ph - 1)); ctx.stroke();
   say(ctx, 'BEFORE', F.x(px + 1.5), F.y(py + 2.1), F.size(2.1, 6), { color: DIM });
   say(ctx, 'AFTER', F.x(midx + 1.5), F.y(py + 2.1), F.size(2.1, 6), { color: DIM });
-  const left = Object.entries(r.feeds);
-  left.forEach(([sp, mol], i) => row(ctx, F, pretty(sp), mol, p.unitMol, inkOfSpecies(sp), px + 1.5, midx - 1.5, py + 6.4 + i * 6, size));
-  if (r.ran && r.plan) {
-    const right = [
-      ...Object.entries(r.plan.left).filter(([, mol]) => mol > 1e-9),
-      ...Object.entries(r.plan.made)
-    ];
-    right.forEach(([sp, mol], i) => row(ctx, F, pretty(sp), mol, p.unitMol, inkOfSpecies(sp), midx + 1.5, px + pw - 1.5, py + 6.4 + i * 6, size));
+  if (!b.bodies) {
+    const left = Object.entries(r.feeds);
+    left.forEach(([sp, mol], i) => row(ctx, F, pretty(sp), mol, p.unitMol, inkOfSpecies(sp), px + 1.5, midx - 1.5, py + 6.4 + i * 6, size, asCrates));
+    if (r.ran && r.plan) {
+      const right = [
+        ...Object.entries(r.plan.left).filter(([, mol]) => mol > 1e-9),
+        ...Object.entries(r.plan.made)
+      ];
+      right.forEach(([sp, mol], i) => row(ctx, F, pretty(sp), mol, p.unitMol, inkOfSpecies(sp), midx + 1.5, px + pw - 1.5, py + 6.4 + i * 6, size, asCrates));
+    } else if (!r.ran) {
+      say(ctx, r.fed ? 'press Run' : 'nothing fed', F.x(midx + pw / 4), F.y(py + ph / 2), F.size(2.1, 6), { align: 'center', color: DIM });
+    }
   } else if (!r.ran) {
     say(ctx, r.fed ? 'press Run' : 'nothing fed', F.x(midx + pw / 4), F.y(py + ph / 2), F.size(2.1, 6), { align: 'center', color: DIM });
   }
-  say(ctx, `one disc is ${p.unitMol} mol`, F.x(px + pw - 1.5), F.y(py + ph - 1.8), F.size(1.8, 5.6), { align: 'right', color: DIM });
+  const unitNote = asCrates ? `1 crate = ${p.unitMol} mol` : `1 molecule each`;
+  say(ctx, unitNote, F.x(px + pw - 1.5), F.y(py + ph - 1.8), F.size(1.8, 5.6), { align: 'right', color: DIM });
 }
 
 /** The key: a catch jar (if the pot has one) is filled; every run is filed under its set-up so the pot knows it has been run. */
@@ -223,33 +272,94 @@ function runReactor(state, fid) {
 }
 
 /**
- * The glass at 3D On (the 3D reaction kit, `vessel-dress.js`), for a pot with no particle window and no gas syringe: what is fed, and
- * after the key the reaction played. The counts are whole particles that obey the balanced equation: `E` runs of the equation for the
- * part that reacts, and a reactant left over keeps particles in proportion to what is left. Phases are the equation's, or the species'
- * own at room conditions.
+ * The 3D glassware at 3D On (`vessel-dress.js`):
+ * - Standard reactor (`!window && !gas`): a real 3D glass `jar` (not a giant tank!) where the reaction visibly animates; when a
+ *   pickable reaction jar is lifted off the vessel onto the balance, the vessel's jar disappears with it.
+ * - Particle window (`window: true`):
+ *     - `unitKind === 'molecule'`: two 3D flasks showing individual 3D molecules reacting (BEFORE and AFTER).
+ *     - `unitKind === 'mol'`: two 3D decks holding 3D shipping CRATES (1 crate = 1 mol) so moles are never confused with atoms.
+ * - Gas syringe (`gas`): a 3D flask showing the solid heating and releasing gas bubbles.
  */
 function reactorVessels(f, state) {
   const p = f.props;
-  if (p.window || p.gas) return [];
   const r = reactorRead(state, f.id);
   const py = p.panelTop; const ph = f.size.h - py - 7; const pw = f.size.w - 5;
-  const glass = { key: 'pot', shape: 'tank', x: 2.5 + pw / 2, y: py + (ph - 2.6) / 2, w: Math.min(46, pw - 8), d: Math.max(6, ph - 4.4), h: 12 };
-  if (!r.fed || !r.plan) return [{ ...glass, contents: [], sig: `${r.sig}|empty` }];
   const phase = s => (s.state || roomPhase(s.f));
+
+  if (p.window) {
+    const asCrates = p.unitKind !== 'molecule';
+    const midx = 2.5 + pw / 2;
+    const bw = pw / 2 - 4;
+    const bh = Math.max(12, ph - 5);
+    const cy = py + ph * 0.54;
+    const baseCfg = asCrates
+      ? { shape: 'tank', style: 'crates', labels: true, labelPrefix: '1 mol ', w: Math.min(30, bw), d: Math.min(18, bh), h: 12, scaleMul: 1.35 }
+      : { shape: 'flask', style: 'molecules', labels: true, w: Math.min(20, bw), d: Math.min(20, bh), h: 17, scaleMul: 1.45 };
+    const beforeList = [];
+    for (const [sp, mol] of Object.entries(r.feeds)) {
+      const n = Math.max(1, Math.min(12, Math.round(mol / p.unitMol)));
+      beforeList.push({ f: sp, phase: asCrates ? 's' : roomPhase(sp), n, tint: inkOfSpecies(sp) });
+    }
+    // Also show the supplied reactant in molecule mode so the full recipe (e.g. 1 N2 + 3 H2 -> 2 NH3) is visible!
+    if (!asCrates && r.plan && p.plenty?.length) {
+      for (const sp of p.plenty) {
+        const term = r.eq.lhs.find(t => t.f === sp);
+        const n = term ? Math.max(1, Math.round((r.plan.extent || 1) * term.n / p.unitMol)) : 1;
+        beforeList.push({ f: sp, phase: roomPhase(sp), n: Math.min(8, n), tint: inkOfSpecies(sp), poured: true });
+      }
+    }
+    const out = [{ key: 'before', ...baseCfg, x: 2.5 + pw / 4, y: cy, contents: beforeList, sig: `${r.sig}|winB` }];
+    if (!r.ran || !r.plan) {
+      out.push({ key: 'after', ...baseCfg, x: midx + pw / 4, y: cy, contents: [], sig: `${r.sig}|winA0` });
+    } else {
+      const afterList = [];
+      for (const [sp, mol] of Object.entries(r.plan.left)) {
+        const n = Math.round(mol / p.unitMol);
+        if (n > 0) afterList.push({ f: sp, phase: asCrates ? 's' : roomPhase(sp), n: Math.min(12, n), tint: inkOfSpecies(sp) });
+      }
+      for (const [sp, mol] of Object.entries(r.plan.made)) {
+        const n = Math.max(1, Math.round(mol / p.unitMol));
+        afterList.push({ f: sp, phase: asCrates ? 's' : roomPhase(sp), n: Math.min(12, n), tint: inkOfSpecies(sp) });
+      }
+      out.push({ key: 'after', ...baseCfg, x: midx + pw / 4, y: cy, play: true, pour: !asCrates, before: beforeList, contents: afterList, sig: `${r.sig}|winA1` });
+    }
+    return out;
+  }
+
+  if (p.gas) {
+    const gx = 10; const gy = py + ph * 0.5;
+    const glass = { key: 'gasflask', shape: 'flask', x: gx, y: gy, w: 12, d: 12, h: 13, labels: true, scaleMul: 1.25 };
+    if (!r.fed || !r.plan) return [{ ...glass, contents: [], sig: `${r.sig}|g0` }];
+    const before = r.eq.lhs.map(s => ({ f: s.f, phase: phase(s), n: 4 }));
+    if (!r.ran) return [{ ...glass, contents: before, sig: `${r.sig}|g1` }];
+    const after = r.eq.rhs.map(s => ({ f: s.f, phase: phase(s), n: 4, escape: phase(s) === 'g' }));
+    return [{ ...glass, play: true, before, contents: after, sig: `${r.sig}|g2` }];
+  }
+
+  // Standard reaction vessel: a real 3D glass jar where the reaction takes place (not a gigantic tank).
+  // If the stage uses a pickable reaction jar (`rxnJar`), position the 3D jar right on the jar seat and hide it when lifted off.
+  const hasRxnJar = Boolean(p.out && Object.values(state.pieces).some(pc => pc.props?.rxnJar));
+  if (hasRxnJar && !r.outJar) return [];
+  const top = p.ctop ?? p.top ?? 16;
+  const jarX = hasRxnJar ? (p.ins?.length === 0 ? f.size.w / 2 : f.size.w - 11) : 2.5 + pw / 2;
+  const jarY = hasRxnJar ? top + 7.5 : py + ph / 2;
+  const glass = { key: 'pot', shape: 'jar', x: jarX, y: jarY, w: 16, d: 16, h: 16, labels: true, scaleMul: 1.35 };
+  if (!r.fed || !r.plan) return [{ ...glass, contents: [], sig: `${r.sig}|empty` }];
   const maxCoef = Math.max(...[...r.eq.lhs, ...r.eq.rhs].map(s => s.n));
-  const E = Math.max(1, Math.min(4, Math.floor(10 / maxCoef)));
+  const E = Math.max(1, Math.min(3, Math.floor(8 / maxCoef)));
   const extent = r.plan.extent || 0;
-  const before = r.eq.lhs.map(s => {
+  const before = r.eq.lhs.map((s, idx) => {
     const left = r.plan.left[s.f];
-    const extra = left == null ? 2 : left > 1e-9 && extent > 0 ? Math.max(1, Math.round((left / extent) * E)) : 0;
-    return { f: s.f, phase: phase(s), n: s.n * E + extra, extra };
+    const extra = left == null ? 1 : left > 1e-9 && extent > 0 ? Math.max(1, Math.round((left / extent) * E)) : 0;
+    return { f: s.f, phase: phase(s), n: s.n * E + extra, extra, poured: idx > 0 };
   });
   if (!r.ran) return [{ ...glass, contents: before.map(({ f: ff, phase: ph2, n }) => ({ f: ff, phase: ph2, n })), sig: `${r.sig}|0` }];
   const after = [
     ...before.filter(b => b.extra > 0).map(b => ({ f: b.f, phase: b.phase, n: b.extra })),
     ...r.eq.rhs.map(s => ({ f: s.f, phase: phase(s), n: s.n * E }))
   ];
-  return [{ ...glass, play: true, sig: `${r.sig}|1`, before: before.map(({ f: ff, phase: ph2, n }) => ({ f: ff, phase: ph2, n })), contents: after }];
+  const hasLiq = after.some(a => a.phase === 'l');
+  return [{ ...glass, ...(hasLiq ? { liquid: { level: 0.45 } } : {}), play: true, pour: true, sig: `${r.sig}|1`, before: before.map(({ f: ff, phase: ph2, n, poured }) => ({ f: ff, phase: ph2, n, poured })), contents: after }];
 }
 
 registerFixture('reactor', { paint: paintReactor, run: runReactor, dress3d: vesselDress(reactorVessels) });
@@ -278,7 +388,6 @@ function paintWeigh(ctx, f, state, b) {
   ctx.fillStyle = '#100f0c'; ctx.fillRect(F.x(3), F.y(4.6), F.len(w - 6), F.len(6.2));
   ctx.strokeStyle = STEEL; ctx.strokeRect(Math.round(F.x(3)) + 0.5, Math.round(F.y(4.6)) + 0.5, Math.round(F.len(w - 6)), Math.round(F.len(6.2)));
   say(ctx, r.item ? `${r.grams.toFixed(f.props.digits ?? 1)} g` : '— g', F.x(w - 4.5), F.y(7.8), F.size(3.4, 8), { align: 'right', color: r.item ? AMBER : DIM, weight: 700 });
-  say(ctx, 'jar mass left out', F.x(w / 2), F.y(f.size.h - 1.9), F.size(1.8, 5.6), { align: 'center', color: DIM });
 }
 
 registerFixture('weigh', { paint: paintWeigh });

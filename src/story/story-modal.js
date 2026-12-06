@@ -72,12 +72,12 @@ export function openWorldStoryModal(worldOrId, opts = {}) {
         <!-- Header -->
         <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.85rem; border-bottom: 1px solid var(--border-durasteel); padding-bottom: 0.6rem;">
           <div>
-            <h2 style="font-family: var(--font-imperial); font-size: 1.25rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-bright); margin: 0;">
+            <h2 style="font-family: var(--font-imperial); font-size: var(--fs-heading); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-bright); margin: 0;">
               ${esc(worldName)}
             </h2>
           </div>
           <div style="display: flex; align-items: center; gap: 0.6rem;">
-            <button type="button" id="story-modal-close-x" class="terminal-close-btn" aria-label="Close briefing" style="padding: 4px 10px; font-family: var(--font-mono); font-size: 0.72rem; border: 1px solid var(--border-durasteel); background: transparent; color: var(--text-muted); cursor: pointer;">
+            <button type="button" id="story-modal-close-x" class="terminal-close-btn" aria-label="Close briefing" style="padding: 4px 10px; font-family: var(--font-mono); font-size: var(--fs-caption); border: 1px solid var(--border-durasteel); background: transparent; color: var(--text-muted); cursor: pointer;">
               ✕
             </button>
           </div>
@@ -115,22 +115,22 @@ export function openWorldStoryModal(worldOrId, opts = {}) {
         <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 1.15rem; padding-top: 0.75rem; border-top: 1px solid var(--border-durasteel);">
           <div>
             ${currentIdx > 0 ? `
-              <button type="button" id="story-prev-btn" class="btn-secondary" style="padding: 7px 14px; font-size: 0.8rem;">
+              <button type="button" id="story-prev-btn" class="btn-secondary" style="padding: 7px 14px; font-size: var(--fs-small);">
                 ◀ Back
               </button>
             ` : ''}
           </div>
 
           <div style="display: flex; gap: 0.5rem; align-items: center;">
-            <button type="button" id="story-footer-skip-btn" class="btn-secondary" style="padding: 7px 12px; font-size: 0.8rem; color: var(--text-muted);" title="Skip">
+            <button type="button" id="story-footer-skip-btn" class="btn-secondary" style="padding: 7px 12px; font-size: var(--fs-small); color: var(--text-muted);" title="Skip">
               Skip
             </button>
             ${!isLast ? `
-              <button type="button" id="story-next-btn" class="btn-primary" style="padding: 8px 18px; font-size: 0.85rem; letter-spacing: 0.08em;">
+              <button type="button" id="story-next-btn" class="btn-primary" style="padding: 8px 18px; font-size: var(--fs-detail); letter-spacing: 0.08em;">
                 Continue
               </button>
             ` : `
-              <button type="button" id="story-modal-dismiss-btn" class="btn-primary" style="padding: 8px 20px; font-size: 0.85rem; letter-spacing: 0.08em; background: var(--accent-gold); color: #000; font-weight: 700;">
+              <button type="button" id="story-modal-dismiss-btn" class="btn-primary" style="padding: 8px 20px; font-size: var(--fs-detail); letter-spacing: 0.08em; background: var(--accent-gold); color: #000; font-weight: 700;">
                 ${isPreLaunch ? 'Take Off' : 'Enter Sector'}
               </button>
             `}
@@ -257,7 +257,7 @@ export function openCampaignStoryModal(opts = {}) {
         <!-- Topbar -->
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.85rem; border-bottom: 1px solid var(--border-durasteel); padding-bottom: 0.5rem;">
           <div style="display: flex; align-items: baseline; gap: 0.6rem;">
-            <span class="eyebrow lit" style="color: var(--accent-gold); font-size: 0.68rem; letter-spacing: 0.12em;">Prologue</span>
+            <span class="eyebrow lit" style="color: var(--accent-gold); font-size: var(--fs-label); letter-spacing: 0.12em;">Prologue</span>
           </div>
         </div>
 
@@ -266,7 +266,7 @@ export function openCampaignStoryModal(opts = {}) {
           <div>
             <div class="story-novel-header">
               <div class="story-novel-speaker">
-                <span style="display: inline-block; width: 6px; height: 6px; background: var(--accent-gold); border-radius: 50%; box-shadow: 0 0 6px var(--accent-gold);"></span>
+                <span style="display: inline-block; width: 6px; height: 6px; background: var(--accent-gold); border-radius: 50%;"></span>
                 ${esc(item.speaker)}
               </div>
               <div class="story-novel-step-badge">
@@ -297,26 +297,26 @@ export function openCampaignStoryModal(opts = {}) {
         <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 1.15rem; padding-top: 0.75rem; border-top: 1px solid var(--border-durasteel);">
           <div>
             ${currentIdx > 0 ? `
-              <button type="button" id="campaign-slide-prev" class="btn-secondary" style="padding: 7px 14px; font-size: 0.8rem;">
+              <button type="button" id="campaign-slide-prev" class="btn-secondary" style="padding: 7px 14px; font-size: var(--fs-small);">
                 ◀ Back
               </button>
             ` : `
-              <div style="font-family: var(--font-mono); font-size: 0.68rem; color: var(--text-muted);">
+              <div style="font-family: var(--font-mono); font-size: var(--fs-label); color: var(--text-muted);">
                 HAULER AVALON // VESS DIRECT LINK
               </div>
             `}
           </div>
 
           <div style="display: flex; gap: 0.5rem; align-items: center;">
-            <button type="button" id="campaign-footer-skip-btn" class="btn-secondary" style="padding: 7px 12px; font-size: 0.8rem; color: var(--text-muted);" title="Skip">
+            <button type="button" id="campaign-footer-skip-btn" class="btn-secondary" style="padding: 7px 12px; font-size: var(--fs-small); color: var(--text-muted);" title="Skip">
               Skip ⏭
             </button>
             ${!isLast ? `
-              <button type="button" id="campaign-slide-next" class="btn-primary" style="padding: 8px 18px; font-size: 0.85rem; letter-spacing: 0.08em;">
+              <button type="button" id="campaign-slide-next" class="btn-primary" style="padding: 8px 18px; font-size: var(--fs-detail); letter-spacing: 0.08em;">
                 Continue ▶
               </button>
             ` : `
-              <button type="button" id="campaign-slide-finish" class="btn-primary" style="padding: 8px 20px; font-size: 0.85rem; letter-spacing: 0.08em; background: var(--accent-gold); color: #000; font-weight: 700;">
+              <button type="button" id="campaign-slide-finish" class="btn-primary" style="padding: 8px 20px; font-size: var(--fs-detail); letter-spacing: 0.08em; background: var(--accent-gold); color: #000; font-weight: 700;">
                 Acknowledge Orders & Disembark ▶
               </button>
             `}

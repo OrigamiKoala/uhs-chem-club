@@ -319,7 +319,7 @@ export function mountDOrbitals3D(view, wrap, config, still) {
 export function mountDebriefOrbitalViewer(host, config, still) {
   const container = document.createElement('div');
   container.className = 'lq-debrief-orbital-viewer';
-  container.style.cssText = 'display:flex;flex-direction:column;width:100%;background:#0d0c0a;border-radius:3px;overflow:hidden;';
+  container.style.cssText = 'display:flex;flex-direction:column;width:100%;background:#0d0c0a;border-radius:0;overflow:hidden;';
   host.appendChild(container);
 
   let activeType = 's'; // 's', 'p', 'd'
@@ -327,11 +327,11 @@ export function mountDebriefOrbitalViewer(host, config, still) {
 
   // 1. Top tabs: s, p, d
   const nav = document.createElement('div');
-  nav.style.cssText = 'display:flex;gap:6px;padding:6px 8px;background:#161411;border-bottom:1px solid #2e2a26;align-items:center;flex-wrap:wrap;';
+  nav.style.cssText = 'display:flex;gap:6px;padding:6px 8px;background:var(--plate-200);border-bottom:1px solid var(--plate-400);align-items:center;flex-wrap:wrap;';
 
   const title = document.createElement('span');
   title.textContent = '3D ORBITAL SHAPES:';
-  title.style.cssText = 'font-family:ui-monospace,monospace;font-size:10px;font-weight:bold;color:#8c8376;margin-right:4px;';
+  title.style.cssText = 'font-family:ui-monospace,monospace;font-size:var(--fs-label);font-weight:bold;color:#8c8376;margin-right:4px;';
   nav.appendChild(title);
 
   const tabs = [
@@ -345,7 +345,7 @@ export function mountDebriefOrbitalViewer(host, config, still) {
     btn.type = 'button';
     btn.textContent = t.label;
     const isAct = t.type === activeType;
-    btn.style.cssText = `font-family:ui-monospace,monospace;font-size:10px;padding:3px 8px;cursor:pointer;border:1px solid ${isAct ? '#d99423' : '#3e3933'};background:${isAct ? '#2a2214' : '#1a1815'};color:${isAct ? '#d99423' : '#a59c86'};border-radius:2px;`;
+    btn.style.cssText = `font-family:ui-monospace,monospace;font-size:var(--fs-label);padding:3px 8px;cursor:pointer;border:1px solid ${isAct ? 'var(--accent-amber)' : 'var(--plate-500)'};background:${isAct ? '#2a2214' : '#1a1815'};color:${isAct ? 'var(--accent-amber)' : 'var(--text-secondary)'};border-radius:0;`;
     btn.addEventListener('click', () => {
       activeType = t.type;
       tabBtns.forEach(({ b, item }) => {
@@ -367,7 +367,7 @@ export function mountDebriefOrbitalViewer(host, config, still) {
   dSubNav.style.cssText = 'display:none;gap:4px;padding:4px 8px;background:#100e0c;border-bottom:1px solid #24201c;align-items:center;';
   const dLabel = document.createElement('span');
   dLabel.textContent = 'd:';
-  dLabel.style.cssText = 'font-family:ui-monospace,monospace;font-size:9px;color:#8c8376;margin-right:2px;';
+  dLabel.style.cssText = 'font-family:ui-monospace,monospace;font-size:var(--fs-label);color:#8c8376;margin-right:2px;';
   dSubNav.appendChild(dLabel);
 
   const dBtns = D_ORBITALS_DEF.map((o, idx) => {
@@ -375,7 +375,7 @@ export function mountDebriefOrbitalViewer(host, config, still) {
     btn.type = 'button';
     btn.textContent = o.label;
     const isAct = idx === activeDIndex;
-    btn.style.cssText = `font-family:ui-monospace,monospace;font-size:9.5px;padding:2px 6px;cursor:pointer;border:1px solid ${isAct ? '#d99423' : '#322d26'};background:${isAct ? '#241e12' : '#14120f'};color:${isAct ? '#d99423' : '#8c8376'};border-radius:2px;`;
+    btn.style.cssText = `font-family:ui-monospace,monospace;font-size:var(--fs-label);padding:2px 6px;cursor:pointer;border:1px solid ${isAct ? 'var(--accent-amber)' : 'var(--plate-400)'};background:${isAct ? '#241e12' : '#14120f'};color:${isAct ? 'var(--accent-amber)' : '#8c8376'};border-radius:0;`;
     btn.addEventListener('click', () => {
       activeDIndex = idx;
       dBtns.forEach(({ b, i }) => {
@@ -401,17 +401,17 @@ export function mountDebriefOrbitalViewer(host, config, still) {
 
   // 3. Description banner at bottom
   const descBanner = document.createElement('div');
-  descBanner.style.cssText = 'padding:6px 10px;background:#12100d;border-top:1px solid #24201c;font-family:ui-monospace,monospace;font-size:10.5px;color:#8c8376;line-height:1.4;';
+  descBanner.style.cssText = 'padding:6px 10px;background:#12100d;border-top:1px solid #24201c;font-family:ui-monospace,monospace;font-size:var(--fs-label);color:#8c8376;line-height:1.4;';
   container.appendChild(descBanner);
 
   const updateDesc = () => {
     if (activeType === 's') {
-      descBanner.innerHTML = `<span style="color:#d99423;font-weight:bold;">s Orbital (1s):</span> Spherical probability cloud. Electron is equally likely in all directions from the nucleus with no angular nodes.`;
+      descBanner.innerHTML = `<span style="color:var(--accent-amber);font-weight:bold;">s Orbital (1s):</span> Spherical probability cloud. Electron is equally likely in all directions from the nucleus with no angular nodes.`;
     } else if (activeType === 'p') {
-      descBanner.innerHTML = `<span style="color:#d99423;font-weight:bold;">p Orbital (2pz):</span> Two lobes separated by a flat nodal plane (xy-plane) through the nucleus where the probability of finding the electron is zero.`;
+      descBanner.innerHTML = `<span style="color:var(--accent-amber);font-weight:bold;">p Orbital (2pz):</span> Two lobes separated by a flat nodal plane (xy-plane) through the nucleus where the probability of finding the electron is zero.`;
     } else {
       const dDef = D_ORBITALS_DEF[activeDIndex];
-      descBanner.innerHTML = `<span style="color:#d99423;font-weight:bold;">${dDef.name}:</span> ${dDef.desc}`;
+      descBanner.innerHTML = `<span style="color:var(--accent-amber);font-weight:bold;">${dDef.name}:</span> ${dDef.desc}`;
     }
   };
   updateDesc();

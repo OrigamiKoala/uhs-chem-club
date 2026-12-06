@@ -45,9 +45,9 @@ export function createTransmissionElement(opts = {}) {
     <div class="transmission-body">
       <div class="transmission-header-row" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.2rem;">
         <div class="transmission-speaker eyebrow lit">${currentSpeaker}</div>
-        <span class="transmission-badge tag live ${currentBadge ? '' : 'hidden'}" style="font-size: 0.58rem; padding: 1px 6px;">${currentBadge}</span>
+        <span class="transmission-badge tag live ${currentBadge ? '' : 'hidden'}" style="font-size: var(--fs-label); padding: 1px 6px;">${currentBadge}</span>
       </div>
-      <div class="transmission-subtitle eyebrow ${currentSubtitle ? '' : 'hidden'}" style="font-size: 0.62rem; color: var(--text-muted); margin-bottom: 0.25rem;">${currentSubtitle}</div>
+      <div class="transmission-subtitle eyebrow ${currentSubtitle ? '' : 'hidden'}" style="font-size: var(--fs-label); color: var(--text-muted); margin-bottom: 0.25rem;">${currentSubtitle}</div>
       <div class="transmission-text" id="typewriter-text"></div>
       <div class="transmission-skip-hint">Skip</div>
     </div>

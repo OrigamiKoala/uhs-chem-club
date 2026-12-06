@@ -75,7 +75,7 @@ export function renderRegister(container) {
           </button>
         </form>
 
-        <div class="m-foot" style="display: flex; justify-content: space-between; align-items: center; margin-top: 1.25rem; font-family: var(--font-mono); font-size: 0.72rem;">
+        <div class="m-foot" style="display: flex; justify-content: space-between; align-items: center; margin-top: 1.25rem; font-family: var(--font-mono); font-size: var(--fs-caption);">
           <a href="#/login" class="link-accent">Sign in</a>
         </div>
       </div>

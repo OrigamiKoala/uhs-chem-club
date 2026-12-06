@@ -22,6 +22,7 @@ import { seatedIn, dialAt } from './pot-read.js';
 import { contentTop } from './heat-draw.js';
 import { seededRng } from './heat-read.js';
 import { vesselDress } from './vessel-dress.js';
+import { buildLabContainer3d } from './pot-props3d.js';
 import { IONS, ionText, pretty } from '../../engine/reactdata.js';
 import { mixOutcome, solution, SOLID_LOOK, SOLUTION_TINT } from '../../engine/reactdata-ionic.js';
 
@@ -82,12 +83,27 @@ function paintSol(ctx, p, state, o) {
 registerPiece('sol', {
   kind: { r: 7, rect: SOL_RECT, nojoin: true },
   paint: paintSol,
+  piece3d: (p, state, c) => {
+    const pr = p.props;
+    const coloured = SOLUTION_TINT[pr.cat] || SOLUTION_TINT[pr.an];
+    const s = solution(pr.cat, pr.an);
+    return buildLabContainer3d(c, {
+      shape: 'bottle',
+      fillKind: 'liquid',
+      fillColor: coloured || '#7f98a8',
+      fillAlpha: coloured ? 0.65 : 0.34,
+      fillLevel: 0.62,
+      title: pr.sealed ? p.label : s.text,
+      subtitle: pr.sealed ? '' : (pr.name ?? s.name),
+      accent: pr.sealed ? '' : `${ionText(pr.cat)}, ${ionText(pr.an)}`
+    });
+  },
   faceKey: p => `sol|${p.label}|${p.props.cat}|${p.props.an}|${p.props.sealed ? 1 : 0}|${p.props.name ?? ''}`,
   printed: p => String(p.label)
 });
 
-/** One ion as a puck. */
-export const ionPuck = (id, ionId, at, extra = {}) => ({ id, kind: 'ion', label: ionText(ionId), at, props: { ion: ionId }, ...extra });
+/** One ion as a puck (2D card/disc only, no Bohr nucleus/electrons topper). */
+export const ionPuck = (id, ionId, at, extra = {}) => ({ id, kind: 'ion', label: ionText(ionId), at, props: { ion: ionId, disk: true }, ...extra });
 
 const DARK_IONS = new Set(['I', 'Cu2', 'O', 'Ba', 'Fe2', 'Fe3', 'NO3']);
 const inkTextOf = ion => (DARK_IONS.has(ion) ? '#f5f0e6' : '#12100c');
@@ -177,7 +193,7 @@ export function ionPotFixture(id, at, o = {}) {
   const { mixes = null, window = false, lamp = false, title = 'Reaction vessel', runLabel = 'Mix' } = o;
   const dials = {};
   if (mixes) dials.mix = { min: 1, max: mixes.length, step: 1, value: 1, label: 'Mixture', labels: mixes.map((_, i) => String(i + 1)) };
-  const top = mixes ? contentTop(1) + 3.2 : contentTop(0);
+  const top = mixes ? 16.0 : contentTop(0);
   const winW = PANEL.w * 2 + 3 + 2;
   const w = Math.round((LW + 2 + (window ? winW : 22) + (lamp ? LAMP_W + 2 : 0) + 2) * 10) / 10;
   const h = Math.round((top + (mixes ? 26.5 : 28) + 7.5) * 10) / 10;
@@ -191,7 +207,7 @@ export function ionPotFixture(id, at, o = {}) {
     }
   }
   return {
-    fixture: { id, kind: 'ionpot', label: title, at: { ...at }, size: { w, h }, dials, runLabel, props: { backdrop: true, ins, mixes, window, lamp, top, ...(mixes ? { grab: { mix: 3.4 }, dialIndent: 4.5 } : {}) } },
+    fixture: { id, kind: 'ionpot', label: title, at: { ...at }, size: { w, h }, dials, runLabel, props: { backdrop: true, ins, mixes, window, lamp, ctop: top, ...(mixes ? { grab: { mix: 3.4 }, dialIndent: 4.5 } : {}) } },
     slots, ins, size: { w, h }
   };
 }
@@ -298,7 +314,7 @@ function paintIonPot(ctx, f, state, b) {
   const F = frameOf(b);
   const r = ionPotRead(state, f.id);
   const p = f.props;
-  const top = p.top;
+  const top = p.ctop ?? p.top;
   if (p.mixes) {
     const t = side => solution(r[side].cat, r[side].an).text;
     say(ctx, t('A'), F.x(LW / 2), F.y(top + 7), F.size(2.5, 6.5), { align: 'center', weight: 700, maxW: F.len(LW - 2) });
@@ -358,24 +374,70 @@ function runIonPot(state, fid) {
 const ionSpecies = id => (id === 'H' ? 'H3O+' : `${IONS[id].f} ${Math.abs(IONS[id].q)}${IONS[id].q > 0 ? '+' : '-'}`);
 
 /**
- * The glass at 3D On for a pot with no window (the 3D reaction kit, `vessel-dress.js`): empty until Mix, then the two solutions poured
- * in and what they do played. Ions that leave the water travel to their places in the solid on the floor; spectators keep drifting.
- * Every count is the planner's (`mixOutcome`), times three so the picture is full; the filter takes the solid away.
+ * The 3D flasks at 3D On (`vessel-dress.js`):
+ * - Without `window` (Stage 1): one 3D flask that pours and precipitates when Mix is pressed.
+ * - With `window` (Stages 3–7): two 3D flasks — BEFORE (dissolved ions swimming freely) and AFTER (sample dumped in when Mix is
+ *   pressed, ions swimming and bumping, precipitating ions clumping and settling to the bottom while spectator ions keep swimming).
+ *   Exact planner counts (`K = 1`) and crisp readable labels on every solute ion/molecule (`solvent: false` so water balls don't
+ *   clutter the labelled ions; the 3D tinted liquid volume shows the water).
  */
 function ionPotVessels(f, state) {
-  if (f.props.window) return [];
   const r = ionPotRead(state, f.id);
-  const glass = { key: 'glass', shape: 'beaker', x: LW + 4 + 8, y: f.props.top + 1 + 11, w: 16, d: 16, h: 16 };
-  if (!r.ran) return [{ ...glass, contents: [], sig: `${r.sig}|0` }];
+  const top = f.props.ctop ?? f.props.top;
+  const tint = r.ready ? (SOLUTION_TINT[r.A.cat] || SOLUTION_TINT[r.A.an] || SOLUTION_TINT[r.B.cat] || SOLUTION_TINT[r.B.an] || null) : null;
+  if (!f.props.window) {
+    const glass = { key: 'glass', shape: 'flask', x: LW + 4 + 8, y: top + 1 + 11, w: 17, d: 17, h: 17, labels: true, scaleMul: 1.3 };
+    if (!r.ran) return [{ ...glass, contents: [], sig: `${r.sig}|0` }];
+    const o = r.out;
+    const K = 2;
+    const liquid = { level: 0.64, ...(tint ? { tint } : {}), cloudy: Boolean(o.solid && !r.filtered) };
+    const ions = counts => Object.entries(counts).map(([id, n]) => ({ f: ionSpecies(id), phase: 'aq', n: n * K, label: ionText(id) }));
+    const after = ions(o.after);
+    if (o.solid && !r.filtered) for (const x of o.solid.ions) after.push({ f: ionSpecies(x.ion), phase: 's', n: x.n * K, label: ionText(x.ion) });
+    if (o.water) after.push({ f: 'H2O', phase: 'l', n: o.water * K, label: 'H₂O' });
+    return [{ ...glass, liquid, solvent: false, play: !r.filtered, pour: !r.filtered, sig: `${r.sig}|1|${r.filtered ? 1 : 0}`, before: ions(o.before), contents: after }];
+  }
+  const wx = LW + 2;
+  const py = top + 0.5;
+  const ax = wx + PANEL.w + 3;
+  const beforeGlass = { key: 'before', shape: 'flask', x: wx + PANEL.w / 2, y: py + PANEL.h * 0.54, w: 20, d: 20, h: 18, labels: true, scaleMul: 1.55, solvent: false };
+  const afterGlass = { key: 'after', shape: 'flask', x: ax + PANEL.w / 2, y: py + PANEL.h * 0.54, w: 20, d: 20, h: 18, labels: true, scaleMul: 1.55, solvent: false };
+  if (!r.ready) {
+    return [
+      { ...beforeGlass, contents: [], sig: 'empty|b' },
+      { ...afterGlass, contents: [], sig: 'empty|a' }
+    ];
+  }
   const o = r.out;
-  const K = 3;
-  const tint = SOLUTION_TINT[r.A.cat] || SOLUTION_TINT[r.A.an] || SOLUTION_TINT[r.B.cat] || SOLUTION_TINT[r.B.an] || null;
-  const liquid = { level: 0.62, ...(tint ? { tint } : {}) };
-  const ions = counts => Object.entries(counts).map(([id, n]) => ({ f: ionSpecies(id), phase: 'aq', n: n * K }));
-  const after = ions(o.after);
-  if (o.solid && !r.filtered) for (const x of o.solid.ions) after.push({ f: ionSpecies(x.ion), phase: 's', n: x.n * K });
-  if (o.water) after.push({ f: 'H2O', phase: 'l', n: o.water * K });
-  return [{ ...glass, liquid, play: !r.filtered, sig: `${r.sig}|1|${r.filtered ? 1 : 0}`, before: ions(o.before), contents: after }];
+  const sa = solution(r.A.cat, r.A.an);
+  const sb = solution(r.B.cat, r.B.an);
+  const beforeList = [
+    { f: ionSpecies(r.A.cat), phase: 'aq', n: o.units.a * sa.nCat, label: ionText(r.A.cat) },
+    { f: ionSpecies(r.A.an), phase: 'aq', n: o.units.a * sa.nAn, label: ionText(r.A.an) },
+    { f: ionSpecies(r.B.cat), phase: 'aq', n: o.units.b * sb.nCat, label: ionText(r.B.cat), poured: true },
+    { f: ionSpecies(r.B.an), phase: 'aq', n: o.units.b * sb.nAn, label: ionText(r.B.an), poured: true }
+  ];
+  const liquid = { level: 0.66, ...(tint ? { tint } : {}) };
+  const out = [{ ...beforeGlass, liquid, contents: beforeList, sig: `${r.sig}|b` }];
+  if (!r.ran) {
+    out.push({ ...afterGlass, contents: [], sig: `${r.sig}|a0` });
+  } else {
+    const afterList = Object.entries(o.after).map(([id, n]) => ({ f: ionSpecies(id), phase: 'aq', n, label: ionText(id) }));
+    if (o.solid && !r.filtered) for (const x of o.solid.ions) afterList.push({ f: ionSpecies(x.ion), phase: 's', n: x.n, label: ionText(x.ion) });
+    if (o.water) afterList.push({ f: 'H2O', phase: 'l', n: o.water, label: 'H₂O' });
+    const afterLiq = { level: 0.66, ...(tint ? { tint } : {}), cloudy: Boolean(o.solid && !r.filtered) };
+    out.push({
+      ...afterGlass,
+      liquid: afterLiq,
+      play: !r.filtered,
+      pour: !r.filtered,
+      pourTint: o.solid ? solidInk(o.solid.formula) : (tint || '#7f98a8'),
+      sig: `${r.sig}|a1|${r.filtered ? 1 : 0}`,
+      before: beforeList,
+      contents: afterList
+    });
+  }
+  return out;
 }
 
 registerFixture('ionpot', { paint: paintIonPot, run: runIonPot, dress3d: vesselDress(ionPotVessels) });

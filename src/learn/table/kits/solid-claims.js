@@ -54,14 +54,14 @@ claimSolids('pot', {
     eqwindow: { minR: 0.2, bonds: 'touch', live: true },
     kwindow: { bonds: 'touch', live: true },
     hsabbond: { bonds: 'none' },
-    ionpot: { bonds: 'none', live: true },
+    ionpot: { bonds: 'none', build: false },
     changepot: MOVING,
-    reactor: MOVING,
+    reactor: { bonds: 'none', build: false },
     titrator: MOVING
   },
-  pieces: { ion: {}, ionchip: {} }
+  pieces: { ionchip: {} }
 });
-claimSolids('heap', { pieces: { atom: {} } });
+// Heap atoms are built directly as clean floating 3D spheres by `heap.js` `piece3d` (no card underneath, no Bohr electrons).
 
 // Teeter: every crowd already stands up as spheres (`pans-3d.js`); the flat dots under them go.
 const PANS = { minR: 0.1, bonds: 'none', build: false };

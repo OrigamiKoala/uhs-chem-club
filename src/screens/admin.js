@@ -21,19 +21,19 @@ export function renderAdmin(container) {
         <div class="admin-counters" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; margin-bottom: 1.5rem;">
           <div class="holo-card admin-counter" style="padding: 1rem;">
             <div class="stat-label">Total Players</div>
-            <div class="admin-counter-value" id="stat-total-players" style="font-family: var(--font-mono); font-size: 1.6rem; color: var(--accent-amber);">${stats.totalPlayers}</div>
+            <div class="admin-counter-value" id="stat-total-players" style="font-family: var(--font-mono); font-size: var(--fs-display); color: var(--accent-amber);">${stats.totalPlayers}</div>
           </div>
           <div class="holo-card admin-counter" style="padding: 1rem;">
             <div class="stat-label">Submissions</div>
-            <div class="admin-counter-value" id="stat-total-subs" style="font-family: var(--font-mono); font-size: 1.6rem; color: var(--accent-green);">${stats.totalSubmissions}</div>
+            <div class="admin-counter-value" id="stat-total-subs" style="font-family: var(--font-mono); font-size: var(--fs-display); color: var(--accent-green);">${stats.totalSubmissions}</div>
           </div>
           <div class="holo-card admin-counter" style="padding: 1rem;">
             <div class="stat-label">Completions</div>
-            <div class="admin-counter-value" id="stat-completions" style="font-family: var(--font-mono); font-size: 1.6rem; color: var(--accent-amber);">${stats.completions}</div>
+            <div class="admin-counter-value" id="stat-completions" style="font-family: var(--font-mono); font-size: var(--fs-display); color: var(--accent-amber);">${stats.completions}</div>
           </div>
           <div class="holo-card admin-counter" style="padding: 1rem;">
             <div class="stat-label">3D Off Submissions</div>
-            <div class="admin-counter-value" id="stat-t1-subs" style="font-family: var(--font-mono); font-size: 1.6rem; color: var(--accent-gold);">${stats.gfxTiers?.T1 ?? 0}</div>
+            <div class="admin-counter-value" id="stat-t1-subs" style="font-family: var(--font-mono); font-size: var(--fs-display); color: var(--accent-gold);">${stats.gfxTiers?.T1 ?? 0}</div>
           </div>
         </div>
 
@@ -51,7 +51,7 @@ export function renderAdmin(container) {
               <label class="form-label">Temporary Password</label>
               <div class="admin-pw-row" style="display: flex; gap: 0.5rem;">
                 <input type="text" id="target-new-pw" class="form-input" value="ember-42-drift" required style="font-family: var(--font-mono);">
-                <button type="button" id="gen-pw-btn" class="btn-secondary" style="font-size: 0.75rem; white-space: nowrap;">Generate</button>
+                <button type="button" id="gen-pw-btn" class="btn-secondary" style="font-size: var(--fs-caption); white-space: nowrap;">Generate</button>
               </div>
             </div>
             <button type="submit" class="btn-primary" style="width: 100%;">

@@ -728,7 +728,7 @@ export class Table3D extends BenchViewer3D {
     const out = [];
     for (const c of Object.values(state.zones.containers)) {
       const pile = kit.pileOf?.(c);
-      if (pile) out.push({ id: c.id, at: c.at, pile });
+      if (pile && !pile.skip3d) out.push({ id: c.id, at: c.at, pile });
     }
     for (const p of kit.pilesOf?.(state) || []) out.push({ id: p.id, at: p.at, pile: p });
     return out;
@@ -765,7 +765,7 @@ export class Table3D extends BenchViewer3D {
     const out = [];
     for (const c of Object.values(state.zones.containers)) {
       const pile = kit.pileOf?.(c);
-      if (pile) out.push({ id: c.id, at: c.at, pile });
+      if (pile && !pile.skip3d) out.push({ id: c.id, at: c.at, pile });
     }
     for (const p of kit.pilesOf?.(state) || []) out.push({ id: p.id, at: p.at, pile: p });
     return out;

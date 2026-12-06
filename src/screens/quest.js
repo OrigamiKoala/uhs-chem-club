@@ -21,6 +21,7 @@ import { renderGardensMap } from '../ui/gardens-map.js';
 import { createTransmissionElement } from '../ui/transmission.js';
 import { QUEST1_STORY } from '../story/quest1.js';
 import { renderFieldManualModal } from '../ui/field-manual.js';
+import { runWithLoading } from '../ui/loading-screen.js';
 
 const QUEST_ID = 'q1';
 
@@ -140,7 +141,7 @@ function showStageModal(cfg, currentStageIdx, isReplay, stageXp, onStart = null)
 
   showModal(`
     <div class="quest-modal-head" style="text-align: center; margin-bottom: 1rem;">
-      <h2 id="stage-modal-title" class="page-title" style="font-size: 1.35rem; margin-top: 0.25rem;">
+      <h2 id="stage-modal-title" class="page-title" style="font-size: var(--fs-heading); margin-top: 0.25rem;">
         Stage ${currentStageIdx + 1} · ${esc(cfg.title || ('Stage ' + (currentStageIdx + 1)))}
       </h2>
       <div style="margin-top: 0.35rem; display: flex; justify-content: center; gap: 0.5rem; flex-wrap: wrap;">
@@ -149,7 +150,7 @@ function showStageModal(cfg, currentStageIdx, isReplay, stageXp, onStart = null)
       </div>
     </div>
 
-    <div style="background: var(--plate-100); border: 1px solid var(--border-durasteel); padding: 0.85rem 1.1rem; margin-bottom: 0.85rem; font-size: 0.92rem; line-height: 1.5; color: var(--text-bright);">
+    <div style="background: var(--plate-100); border: 1px solid var(--border-durasteel); padding: 0.85rem 1.1rem; margin-bottom: 0.85rem; font-size: var(--fs-body-sm); line-height: 1.5; color: var(--text-bright);">
       ${esc(cfg.prompt || 'Connect the molecules to trigger the reaction.')}
     </div>
 
@@ -159,31 +160,31 @@ function showStageModal(cfg, currentStageIdx, isReplay, stageXp, onStart = null)
         <div class="lq-instrument-card plate" style="padding: 0.5rem 0.75rem;">
           <div class="lq-instrument-card-head" style="display: flex; justify-content: space-between;">
             <span class="eyebrow lit">Target Arrow</span>
-            <span class="tag live" style="font-size: 0.58rem; padding: 1px 6px;">LEFT-DRAG</span>
+            <span class="tag live" style="font-size: var(--fs-label); padding: 1px 6px;">LEFT-DRAG</span>
           </div>
-          <p class="lq-instrument-card-desc" style="font-size: 0.78rem; margin: 0.2rem 0 0; color: var(--text-secondary);">Click and drag from the electron donor to the receiver.</p>
+          <p class="lq-instrument-card-desc" style="font-size: var(--fs-small); margin: 0.2rem 0 0; color: var(--text-secondary);">Click and drag from the electron donor to the receiver.</p>
         </div>
         <div class="lq-instrument-card plate" style="padding: 0.5rem 0.75rem;">
           <div class="lq-instrument-card-head" style="display: flex; justify-content: space-between;">
             <span class="eyebrow lit">Chamber Camera</span>
-            <span class="tag live" style="font-size: 0.58rem; padding: 1px 6px;">RIGHT-DRAG</span>
+            <span class="tag live" style="font-size: var(--fs-label); padding: 1px 6px;">RIGHT-DRAG</span>
           </div>
-          <p class="lq-instrument-card-desc" style="font-size: 0.78rem; margin: 0.2rem 0 0; color: var(--text-secondary);">Right-drag to rotate the molecule in 3D.</p>
+          <p class="lq-instrument-card-desc" style="font-size: var(--fs-small); margin: 0.2rem 0 0; color: var(--text-secondary);">Right-drag to rotate the molecule in 3D.</p>
         </div>
         ${isMulti ? `
           <div class="lq-instrument-card plate" style="padding: 0.5rem 0.75rem;">
             <div class="lq-instrument-card-head" style="display: flex; justify-content: space-between;">
               <span class="eyebrow lit">Sequence Order</span>
-              <span class="tag live" style="font-size: 0.58rem; padding: 1px 6px;">${requiredArrows} ARROWS</span>
+              <span class="tag live" style="font-size: var(--fs-label); padding: 1px 6px;">${requiredArrows} ARROWS</span>
             </div>
-            <p class="lq-instrument-card-desc" style="font-size: 0.78rem; margin: 0.2rem 0 0; color: var(--text-secondary);">Click an arrow's number to change order; click the line to remove.</p>
+            <p class="lq-instrument-card-desc" style="font-size: var(--fs-small); margin: 0.2rem 0 0; color: var(--text-secondary);">Click an arrow's number to change order; click the line to remove.</p>
           </div>
         ` : ''}
       </div>
     </div>
 
     <div style="margin-top: 1rem;">
-      <button type="button" id="modal-start-stage-btn" class="btn-primary" style="width: 100%; padding: 10px 0; font-size: 0.92rem; letter-spacing: 0.08em;">
+      <button type="button" id="modal-start-stage-btn" class="btn-primary" style="width: 100%; padding: 10px 0; font-size: var(--fs-body-sm); letter-spacing: 0.08em;">
         Start Stage ▶
       </button>
     </div>
@@ -298,18 +299,18 @@ export function renderQuest(container) {
       <div class="erebus-world-hud">
         <div class="erebus-hud-card">
           <div style="display: flex; gap: 0.75rem; align-items: center; margin-bottom: 0.35rem;">
-            <a href="#/bridge" class="btn-secondary quest-btn-sm" style="text-decoration: none; font-size: 0.7rem;">
+            <a href="#/bridge" class="btn-secondary quest-btn-sm" style="text-decoration: none; font-size: var(--fs-label);">
               ← Bridge
             </a>
-            <span class="eyebrow lit" style="font-size: 0.68rem;">EREBUS</span>
+            <span class="eyebrow lit" style="font-size: var(--fs-label);">EREBUS</span>
           </div>
-          <div style="font-family: var(--font-display); font-size: 0.85rem; font-weight: 700; color: var(--text-bright); text-transform: uppercase;">
+          <div style="font-family: var(--font-display); font-size: var(--fs-detail); font-weight: 700; color: var(--text-bright); text-transform: uppercase;">
             The Charge Gardens
           </div>
-          <div style="font-family: var(--font-mono); font-size: 0.7rem; color: var(--accent-gold); margin-top: 0.2rem;">
+          <div style="font-family: var(--font-mono); font-size: var(--fs-label); color: var(--accent-gold); margin-top: 0.2rem;">
             Stage ${Math.min(maxStageReached + 1, TOTAL_STAGES)} of ${TOTAL_STAGES}
           </div>
-          <div style="font-family: var(--font-mono); font-size: 0.65rem; color: var(--text-muted); margin-top: 0.35rem;">
+          <div style="font-family: var(--font-mono); font-size: var(--fs-label); color: var(--text-muted); margin-top: 0.35rem;">
             WASD: Move · Drag: Look · E: Interact
           </div>
         </div>
@@ -334,13 +335,21 @@ export function renderQuest(container) {
     });
   }
 
+  // Building the chamber blocks the page, so it is built under the loading plate.
+  let deploying = false;
   function deployChamber(idx) {
+    if (deploying) return;
+    deploying = true;
     stage.setWorldWaypoint(null);
-    if (stage.canvas) {
-      viewer = new QuestViewer(stage.canvas);
-      stage.setQuestScene(viewer);
-    }
-    loadStage(idx);
+    runWithLoading(() => {
+      // The player may have left the Gardens while the plate was being drawn.
+      if (window.location.hash !== '#/quest') return;
+      if (stage.canvas) {
+        viewer = new QuestViewer(stage.canvas);
+        stage.setQuestScene(viewer);
+      }
+      loadStage(idx);
+    }).finally(() => { deploying = false; });
   }
 
   function exitChamber() {
@@ -536,7 +545,7 @@ export function renderQuest(container) {
 
           <!-- Density Legend -->
           <div class="colormap-legend" style="min-width: 168px;">
-            <div style="display: flex; justify-content: space-between; margin-bottom: 5px; font-size: 0.62rem; letter-spacing: 0.16em;">
+            <div style="display: flex; justify-content: space-between; margin-bottom: 5px; font-size: var(--fs-label); letter-spacing: 0.16em;">
               <span style="color: var(--charge-red-ink);">NEGATIVE</span>
               <span style="color: var(--charge-blue-ink);">POSITIVE</span>
             </div>
@@ -573,7 +582,7 @@ export function renderQuest(container) {
               </div>
             </div>
 
-            <div class="stage-instruction" style="font-size: 0.88rem; line-height: 1.45; color: var(--text-bright); margin-bottom: 0.4rem;">
+            <div class="stage-instruction" style="font-size: var(--fs-detail); line-height: 1.45; color: var(--text-bright); margin-bottom: 0.4rem;">
               ${esc(cfg.prompt || '')}
             </div>
 
@@ -1091,7 +1100,7 @@ export function renderQuest(container) {
     showModal(`
       <div class="quest-modal-head" style="text-align: center; margin-bottom: 0.85rem;">
         <div class="eyebrow lit" style="letter-spacing: 0.18em;">COMPLETE</div>
-        <h2 id="quest-complete-title" class="page-title" style="font-size: 1.35rem; margin-top: 0.25rem;">The Charge Gardens</h2>
+        <h2 id="quest-complete-title" class="page-title" style="font-size: var(--fs-heading); margin-top: 0.25rem;">The Charge Gardens</h2>
       </div>
 
       <div class="stat-row quest-debrief-stats" style="margin: 0.75rem 0 1rem; justify-content: space-around;">
@@ -1109,29 +1118,29 @@ export function renderQuest(container) {
         </div>
       </div>
 
-      <div class="debrief-tally" style="margin: 0.75rem 0 1rem; padding: 0.75rem 1rem; background: var(--plate-200); border: 1px solid var(--border-durasteel); border-radius: 4px;">
-        <div style="font-family: var(--font-display); font-size: 0.8rem; letter-spacing: 0.1em; color: var(--accent-gold); margin-bottom: 0.5rem; text-transform: uppercase;">
+      <div class="debrief-tally" style="margin: 0.75rem 0 1rem; padding: 0.75rem 1rem; background: var(--plate-200); border: 1px solid var(--border-durasteel); border-radius: 0;">
+        <div style="font-family: var(--font-display); font-size: var(--fs-small); letter-spacing: 0.1em; color: var(--accent-gold); margin-bottom: 0.5rem; text-transform: uppercase;">
           Expedition Debrief Tally
         </div>
-        <div style="display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--text-muted); margin-bottom: 0.25rem;">
+        <div style="display: flex; justify-content: space-between; font-size: var(--fs-small); color: var(--text-muted); margin-bottom: 0.25rem;">
           <span>Stages Cleared (20/20)</span>
           <span style="font-family: var(--font-mono); color: var(--text-bright);">650 XP</span>
         </div>
-        <div style="display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--text-muted); margin-bottom: 0.25rem;">
+        <div style="display: flex; justify-content: space-between; font-size: var(--fs-small); color: var(--text-muted); margin-bottom: 0.25rem;">
           <span>Expedition Complete</span>
           <span style="font-family: var(--font-mono); color: var(--accent-gold);">+40 XP</span>
         </div>
-        <div style="display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--text-muted); margin-bottom: 0.5rem;">
+        <div style="display: flex; justify-content: space-between; font-size: var(--fs-small); color: var(--text-muted); margin-bottom: 0.5rem;">
           <span>On-Time Bonus</span>
           <span style="font-family: var(--font-mono); color: var(--accent-gold);">+25 XP</span>
         </div>
-        <div style="display: flex; justify-content: space-between; font-size: 0.85rem; font-weight: 700; border-top: 1px solid var(--border-durasteel); padding-top: 0.5rem;">
+        <div style="display: flex; justify-content: space-between; font-size: var(--fs-detail); font-weight: 700; border-top: 1px solid var(--border-durasteel); padding-top: 0.5rem;">
           <span style="color: var(--text-bright);">Total Mission Yield</span>
           <span style="font-family: var(--font-mono); color: var(--accent-amber);">${totalXp} XP</span>
         </div>
-        <div style="margin-top: 0.6rem; padding-top: 0.5rem; border-top: 1px dashed var(--border-durasteel); display: flex; justify-content: space-between; align-items: center; font-size: 0.78rem;">
+        <div style="margin-top: 0.6rem; padding-top: 0.5rem; border-top: 1px dashed var(--border-durasteel); display: flex; justify-content: space-between; align-items: center; font-size: var(--fs-small);">
           <span style="color: var(--text-muted);">Field Manual Entries: <strong>${cleanCount}/20 Discovered</strong></span>
-          <button type="button" id="debrief-open-manual-btn" class="btn-secondary" style="font-size: 0.7rem; padding: 2px 8px;">View Manual</button>
+          <button type="button" id="debrief-open-manual-btn" class="btn-secondary" style="font-size: var(--fs-label); padding: 2px 8px;">View Manual</button>
         </div>
       </div>
 
@@ -1147,7 +1156,7 @@ export function renderQuest(container) {
               <span class="stage-dot ${i === 0 ? 'active' : ''}" data-debrief-dot="${i}" style="width: 7px; height: 7px; pointer-events: none;"></span>
             `).join('')}
           </div>
-          <span class="eyebrow" id="debrief-counter" style="font-size: 0.65rem; color: var(--accent-gold); letter-spacing: 0.1em;">
+          <span class="eyebrow" id="debrief-counter" style="font-size: var(--fs-label); color: var(--accent-gold); letter-spacing: 0.1em;">
             1 / ${sections.length}
           </span>
         </div>

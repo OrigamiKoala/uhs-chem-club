@@ -192,14 +192,14 @@ body:has(#modal-container:not(.hidden)) #fps-interact-prompt {
 }
 
 .hud-logo-icon {
-  font-size: 1.1rem;
+  font-size: var(--fs-lead);
   color: var(--accent-amber);
   opacity: 0.85;
 }
 
 .hud-title {
   font-family: var(--font-imperial);
-  font-size: 1.15rem;
+  font-size: var(--fs-lead);
   letter-spacing: 0.1em;
   font-weight: 700;
   color: var(--text-bright);
@@ -207,7 +207,7 @@ body:has(#modal-container:not(.hidden)) #fps-interact-prompt {
 
 .hud-season-tag {
   font-family: var(--font-mono);
-  font-size: 0.62rem;
+  font-size: var(--fs-label);
   padding: 2px 7px;
   color: var(--text-muted);
   border-left: 1px solid var(--border-durasteel);
@@ -230,7 +230,7 @@ body:has(#modal-container:not(.hidden)) #fps-interact-prompt {
   border: 1px solid var(--border-durasteel);
   color: var(--text-secondary);
   font-family: var(--font-display);
-  font-size: 0.72rem;
+  font-size: var(--fs-caption);
   font-weight: 700;
   letter-spacing: 0.07em;
   padding: 6px 11px;
@@ -295,13 +295,13 @@ body:has(#modal-container:not(.hidden)) #fps-interact-prompt {
 
 .xp-val {
   font-family: var(--font-mono);
-  font-size: 0.82rem;
+  font-size: var(--fs-small);
   color: var(--accent-amber);
 }
 
 .xp-unit {
   font-family: var(--font-mono);
-  font-size: 0.58rem;
+  font-size: var(--fs-label);
   color: var(--text-muted);
   letter-spacing: 0.1em;
 }
@@ -325,7 +325,7 @@ body:has(#modal-container:not(.hidden)) #fps-interact-prompt {
   display: inline-flex;
   align-items: center;
   font-family: var(--font-mono);
-  font-size: 0.65rem;
+  font-size: var(--fs-label);
   font-weight: 400;
   padding: 4px 8px;
   background: var(--plate-100);
@@ -337,7 +337,7 @@ body:has(#modal-container:not(.hidden)) #fps-interact-prompt {
 
 .team-badge {
   font-family: var(--font-mono);
-  font-size: 0.65rem;
+  font-size: var(--fs-label);
   letter-spacing: 0.12em;
   padding: 4px 8px;
   display: inline-flex;
@@ -362,7 +362,7 @@ body:has(#modal-container:not(.hidden)) #fps-interact-prompt {
   border: 1px solid var(--border-durasteel);
   color: var(--text-secondary);
   font-family: var(--font-mono);
-  font-size: 0.7rem;
+  font-size: var(--fs-label);
   letter-spacing: 0.1em;
   padding: 6px 9px;
   cursor: pointer;
@@ -399,19 +399,17 @@ body:has(#modal-container:not(.hidden)) #fps-interact-prompt {
   color: var(--text-muted);
 }
 
-/* A real indicator lamp: small, and it does glow, because it is a lamp. */
+/* 3D on/off lamp: solid colour, no glow; the label beside it says the state. */
 .gfx-dot {
   width: 5px;
   height: 5px;
   border-radius: 50%;
   background: var(--lamp-green);
-  box-shadow: var(--glow-green);
-  transition: background 0.2s ease, box-shadow 0.2s ease;
+  transition: background 0.2s ease;
 }
 
 .gfx-dot.is-off {
   background: var(--text-dim);
-  box-shadow: none;
 }
 
 /* ===================================================================
@@ -446,20 +444,20 @@ body:has(#modal-container:not(.hidden)) #fps-interact-prompt {
   justify-content: center;
   gap: 0.6rem;
   position: relative;
-  background: linear-gradient(180deg, #e59b24 0%, #bd7b16 100%);
+  background: linear-gradient(180deg, #e59b24 0%, color-mix(in srgb, var(--accent-amber) 80%, var(--plate-000)) 100%);
   color: #0d0a05;
   font-family: var(--font-display);
-  font-size: 0.8rem;
+  font-size: var(--fs-small);
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   padding: 12px 24px;
-  border: 1px solid #c98218;
+  border: 1px solid color-mix(in srgb, var(--accent-amber) 86%, var(--plate-000));
   cursor: pointer;
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.4),
     inset 0 -1px 0 rgba(0, 0, 0, 0.2),
-    0 4px 16px rgba(229, 155, 36, 0.25),
+    0 4px 16px rgba(0, 0, 0, 0.4),
     0 2px 4px rgba(0, 0, 0, 0.5);
   transition: all 0.2s var(--ease-spring);
   min-height: 44px;
@@ -471,10 +469,10 @@ body:has(#modal-container:not(.hidden)) #fps-interact-prompt {
 .btn-primary > * { position: relative; }
 
 .btn-primary:hover:not(:disabled) {
-  background: linear-gradient(180deg, #efa730 0%, #cb8419 100%);
+  background: linear-gradient(180deg, var(--lamp-amber) 0%, color-mix(in srgb, var(--accent-amber) 87%, var(--plate-000)) 100%);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.48),
-    0 6px 24px rgba(229, 155, 36, 0.38),
+    0 6px 24px rgba(0, 0, 0, 0.45),
     0 2px 6px rgba(0, 0, 0, 0.5);
   transform: translateY(-1px);
 }
@@ -504,7 +502,7 @@ body:has(#modal-container:not(.hidden)) #fps-interact-prompt {
   background: var(--plate-300);
   color: var(--text-primary);
   font-family: var(--font-display);
-  font-size: 0.8rem;
+  font-size: var(--fs-small);
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -553,7 +551,7 @@ body:has(#modal-container:not(.hidden)) #fps-interact-prompt {
 
 .form-label {
   font-family: var(--font-mono);
-  font-size: 0.66rem;
+  font-size: var(--fs-label);
   font-weight: 400;
   color: var(--text-muted);
   letter-spacing: 0.2em;
@@ -566,7 +564,7 @@ body:has(#modal-container:not(.hidden)) #fps-interact-prompt {
   border-top-color: #000;
   color: var(--text-bright);
   font-family: var(--font-mono);
-  font-size: 0.95rem;
+  font-size: var(--fs-body-sm);
   letter-spacing: 0.04em;
   padding: 11px 14px;
   outline: none;
@@ -606,7 +604,7 @@ body:has(#modal-container:not(.hidden)) #fps-interact-prompt {
   color: var(--text-secondary);
   text-decoration: none;
   font-family: var(--font-mono);
-  font-size: 0.74rem;
+  font-size: var(--fs-caption);
   letter-spacing: 0.12em;
   text-transform: uppercase;
   background: transparent;
@@ -649,7 +647,7 @@ body:has(#modal-container:not(.hidden)) #fps-interact-prompt {
   border-left: 3px solid var(--accent-amber);
   color: var(--text-primary);
   font-family: var(--font-mono);
-  font-size: 0.8rem;
+  font-size: var(--fs-small);
   letter-spacing: 0.03em;
   padding: 10px 16px;
   max-width: 340px;
@@ -672,7 +670,7 @@ body:has(#modal-container:not(.hidden)) #fps-interact-prompt {
    =================================================================== */
 .hidden { display: none !important; }
 .relative { position: relative; }
-.text-danger { color: var(--accent-danger) !important; }
+.text-danger { color: var(--text-danger) !important; }
 .text-green { color: var(--accent-green) !important; }
 .text-amber { color: var(--accent-amber) !important; }
 
@@ -684,7 +682,7 @@ body:has(#modal-container:not(.hidden)) #fps-interact-prompt {
 /* Stencilled kicker. Small, wide, and quiet — it is a part number. */
 .eyebrow {
   font-family: var(--font-mono);
-  font-size: 0.68rem;
+  font-size: var(--fs-label);
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--text-muted);
@@ -704,7 +702,7 @@ body:has(#modal-container:not(.hidden)) #fps-interact-prompt {
 
 .page-title {
   font-family: var(--font-imperial);
-  font-size: 1.75rem;
+  font-size: var(--fs-display-lg);
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -714,7 +712,7 @@ body:has(#modal-container:not(.hidden)) #fps-interact-prompt {
 }
 
 .page-sub {
-  font-size: 0.92rem;
+  font-size: var(--fs-body-sm);
   color: var(--text-secondary);
   margin: 0.4rem 0 0;
   max-width: 58ch;
@@ -760,7 +758,7 @@ body:has(#modal-container:not(.hidden)) #fps-interact-prompt {
 
 .section-title {
   font-family: var(--font-display);
-  font-size: 1.1rem;
+  font-size: var(--fs-lead);
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -783,7 +781,7 @@ body:has(#modal-container:not(.hidden)) #fps-interact-prompt {
 
 .stat-label {
   font-family: var(--font-mono);
-  font-size: 0.6rem;
+  font-size: var(--fs-label);
   letter-spacing: 0.2em;
   text-transform: uppercase;
   color: var(--text-muted);
@@ -792,7 +790,7 @@ body:has(#modal-container:not(.hidden)) #fps-interact-prompt {
 
 .stat-value {
   font-family: var(--font-mono);
-  font-size: 1.05rem;
+  font-size: var(--fs-headline);
   font-weight: 400;
   color: var(--accent-amber);
   line-height: 1.2;
@@ -807,7 +805,7 @@ body:has(#modal-container:not(.hidden)) #fps-interact-prompt {
   align-items: center;
   gap: 5px;
   font-family: var(--font-mono);
-  font-size: 0.62rem;
+  font-size: var(--fs-label);
   font-weight: 400;
   letter-spacing: 0.18em;
   text-transform: uppercase;
@@ -817,16 +815,16 @@ body:has(#modal-container:not(.hidden)) #fps-interact-prompt {
   background: var(--plate-100);
 }
 
-.tag.live { color: var(--accent-green); border-color: rgba(111, 143, 63, 0.45); }
+.tag.live { color: var(--accent-green); border-color: color-mix(in srgb, var(--accent-green) 45%, transparent); }
 .tag.locked { color: var(--text-muted); opacity: 0.7; }
-.tag.warn { color: var(--accent-amber); border-color: rgba(217, 148, 35, 0.4); }
-.tag.danger { color: var(--accent-danger); border-color: rgba(168, 52, 42, 0.5); }
+.tag.warn { color: var(--accent-amber); border-color: color-mix(in srgb, var(--accent-amber) 40%, transparent); }
+.tag.danger { color: var(--text-danger); border-color: color-mix(in srgb, var(--accent-danger) 50%, transparent); }
 
 /* ---- Links ---- */
 .link-accent {
   color: var(--accent-amber);
   text-decoration: none;
-  border-bottom: 1px solid rgba(217, 148, 35, 0.3);
+  border-bottom: 1px solid color-mix(in srgb, var(--accent-amber) 30%, transparent);
 }
 
 .link-accent:hover {
@@ -849,7 +847,7 @@ body:has(#modal-container:not(.hidden)) #fps-interact-prompt {
   align-items: center;
   gap: 0.5rem;
   font-family: var(--font-mono);
-  font-size: 0.65rem;
+  font-size: var(--fs-label);
   letter-spacing: 0.2em;
   text-transform: uppercase;
   color: var(--text-muted);
@@ -867,22 +865,22 @@ body:has(#modal-container:not(.hidden)) #fps-interact-prompt {
   height: 15px;
   background: var(--plate-400);
   color: var(--text-secondary);
-  font-size: 0.6rem;
+  font-size: var(--fs-label);
 }
 
 .step-node.active {
   color: var(--accent-amber);
-  border-color: rgba(217, 148, 35, 0.45);
+  border-color: color-mix(in srgb, var(--accent-amber) 45%, transparent);
 }
 
 .step-node.active .step-num { background: var(--accent-amber); color: #14110b; }
 
-.step-node.done { color: var(--accent-green); border-color: rgba(111, 143, 63, 0.4); }
+.step-node.done { color: var(--accent-green); border-color: color-mix(in srgb, var(--accent-green) 40%, transparent); }
 .step-node.done .step-num { background: var(--accent-green); color: var(--plate-000); }
 
 .step-sep {
   color: var(--plate-500);
-  font-size: 0.7rem;
+  font-size: var(--fs-label);
   padding: 0 2px;
   letter-spacing: -1px;
 }
@@ -890,7 +888,7 @@ body:has(#modal-container:not(.hidden)) #fps-interact-prompt {
 /* ---- Field helper text ---- */
 .form-help {
   font-family: var(--font-mono);
-  font-size: 0.68rem;
+  font-size: var(--fs-label);
   letter-spacing: 0.04em;
   color: var(--text-muted);
   line-height: 1.4;
@@ -912,7 +910,7 @@ body:has(#modal-container:not(.hidden)) #fps-interact-prompt {
   border: 1px solid var(--border-durasteel);
   color: var(--text-muted);
   font-family: var(--font-mono);
-  font-size: 0.6rem;
+  font-size: var(--fs-label);
   letter-spacing: 0.15em;
   padding: 5px 8px;
   cursor: pointer;
@@ -926,20 +924,20 @@ body:has(#modal-container:not(.hidden)) #fps-interact-prompt {
   align-items: flex-start;
   gap: 0.6rem;
   font-family: var(--font-mono);
-  font-size: 0.8rem;
+  font-size: var(--fs-small);
   line-height: 1.45;
   padding: 0.7rem 0.9rem;
   margin-bottom: 1rem;
-  border: 1px solid rgba(168, 52, 42, 0.5);
+  border: 1px solid color-mix(in srgb, var(--accent-danger) 50%, transparent);
   border-left: 3px solid var(--accent-danger);
-  background: rgba(168, 52, 42, 0.1);
+  background: color-mix(in srgb, var(--accent-danger) 10%, transparent);
   color: var(--text-bright);
 }
 
 .form-banner.info {
   border-color: var(--border-durasteel);
   border-left-color: var(--accent-amber);
-  background: rgba(217, 148, 35, 0.07);
+  background: color-mix(in srgb, var(--accent-amber) 7%, transparent);
 }
 
 /* ---- Empty bays ---- */
@@ -950,7 +948,7 @@ body:has(#modal-container:not(.hidden)) #fps-interact-prompt {
 
 .empty-state .empty-icon {
   font-family: var(--font-mono);
-  font-size: 1.4rem;
+  font-size: var(--fs-heading);
   letter-spacing: 0.35em;
   color: var(--plate-600);
   margin-bottom: 0.9rem;
@@ -990,7 +988,7 @@ body:has(#modal-container:not(.hidden)) #fps-interact-prompt {
 /* Long-form debrief text */
 .prose-block {
   white-space: pre-line;
-  font-size: 0.9rem;
+  font-size: var(--fs-detail);
   line-height: 1.7;
   color: var(--text-primary);
   text-align: left;
@@ -1037,20 +1035,20 @@ body:has(#modal-container:not(.hidden)) #fps-interact-prompt {
   .hud { height: auto; min-height: var(--hud-h); padding: 0.5rem 0.75rem; flex-wrap: wrap; gap: 0.5rem; }
   .hud-left, .hud-right { gap: 0.5rem; flex-wrap: wrap; }
   .hud-nav { margin-left: 0; order: 3; width: 100%; overflow-x: auto; padding-bottom: 2px; }
-  .nav-btn { min-height: 34px; padding: 5px 10px; font-size: 0.64rem; letter-spacing: 0.12em; }
+  .nav-btn { min-height: 34px; padding: 5px 10px; font-size: var(--fs-label); letter-spacing: 0.12em; }
   .btn-chip-icon { width: 34px; min-width: 34px; padding: 0; }
   .screen-container { padding: 1rem; }
-  .page-title { font-size: 1.25rem; letter-spacing: 0.16em; }
+  .page-title { font-size: var(--fs-heading); letter-spacing: 0.16em; }
   .glass-panel, .plate { padding: 1.2rem 1.25rem; --c: 8px; }
 }
 
 @media (max-width: 620px) {
-  .hud-title { font-size: 0.95rem; letter-spacing: 0.2em; }
+  .hud-title { font-size: var(--fs-body-sm); letter-spacing: 0.2em; }
   .hud-season-tag { display: none; }
   .hud-stats { gap: 0.35rem; }
   .xp-bar-mini { display: none; }
   .team-badge { display: none; }
-  .btn-chip { min-height: 34px; padding: 4px 8px; font-size: 0.64rem; }
+  .btn-chip { min-height: 34px; padding: 4px 8px; font-size: var(--fs-label); }
   #gfx-tier-toggle { display: none; }
   .panel-banner { height: 104px; }
   .page-header-body { align-items: flex-start; }
@@ -1106,7 +1104,7 @@ body:has(#modal-container:not(.hidden)) #fps-interact-prompt {
   border: 1px solid var(--border-durasteel);
   color: var(--accent-gold);
   font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-size: var(--fs-caption);
   padding: 4px 8px;
   cursor: pointer;
   letter-spacing: 0.08em;
@@ -1204,12 +1202,11 @@ body:has(#modal-container:not(.hidden)) #fps-interact-prompt {
 
 /* Video-game Novelistic Story Cards */
 .story-novel-box {
-  background: radial-gradient(circle at 50% 0%, rgba(20, 32, 48, 0.65), rgba(7, 12, 18, 0.9));
+  background: radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--plate-300) 65%, transparent), color-mix(in srgb, var(--plate-100) 90%, transparent));
   border: 1px solid var(--border-durasteel);
-  border-left: 3px solid var(--accent-gold);
-  border-radius: 4px;
+  border-radius: 0;
   padding: 1.35rem 1.45rem;
-  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.45), inset 0 0 35px rgba(0, 229, 255, 0.03);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.45);
   position: relative;
   min-height: 180px;
   display: flex;
@@ -1221,8 +1218,8 @@ body:has(#modal-container:not(.hidden)) #fps-interact-prompt {
 }
 
 .story-novel-box:hover {
-  border-color: rgba(217, 148, 35, 0.6);
-  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.5), inset 0 0 40px rgba(217, 148, 35, 0.06);
+  border-color: color-mix(in srgb, var(--accent-amber) 60%, transparent);
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.5);
 }
 
 .story-novel-header {
@@ -1231,12 +1228,12 @@ body:has(#modal-container:not(.hidden)) #fps-interact-prompt {
   align-items: center;
   margin-bottom: 0.85rem;
   padding-bottom: 0.5rem;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  border-bottom: 1px solid color-mix(in srgb, var(--text-bright) 8%, transparent);
 }
 
 .story-novel-speaker {
   font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-size: var(--fs-caption);
   letter-spacing: 0.14em;
   color: var(--accent-gold);
   text-transform: uppercase;
@@ -1247,14 +1244,14 @@ body:has(#modal-container:not(.hidden)) #fps-interact-prompt {
 
 .story-novel-step-badge {
   font-family: var(--font-mono);
-  font-size: 0.68rem;
+  font-size: var(--fs-label);
   letter-spacing: 0.1em;
   color: var(--text-muted);
 }
 
 .story-novel-text {
   font-family: var(--font-sans);
-  font-size: 1.04rem;
+  font-size: var(--fs-headline);
   line-height: 1.65;
   color: var(--text-bright);
   margin: 0 0 1rem 0;
@@ -1278,12 +1275,12 @@ body:has(#modal-container:not(.hidden)) #fps-interact-prompt {
   align-items: center;
   margin-top: auto;
   padding-top: 0.75rem;
-  border-top: 1px dashed rgba(255, 255, 255, 0.07);
+  border-top: 1px dashed color-mix(in srgb, var(--text-bright) 7%, transparent);
 }
 
 .story-novel-hint {
   font-family: var(--font-mono);
-  font-size: 0.66rem;
+  font-size: var(--fs-label);
   color: var(--text-muted);
   letter-spacing: 0.08em;
   display: flex;
@@ -1302,7 +1299,7 @@ body:has(#modal-container:not(.hidden)) #fps-interact-prompt {
   display: inline-block;
   height: 5px;
   background: var(--border-durasteel);
-  border-radius: 1px;
+  border-radius: 0;
   transition: all 0.2s ease;
 }
 
@@ -1336,7 +1333,7 @@ body:has(#modal-container:not(.hidden)) #fps-interact-prompt {
 .bridge-meta {
   margin: 0.35rem 0 0;
   font-family: var(--font-mono);
-  font-size: 0.82rem;
+  font-size: var(--fs-small);
   color: var(--text-secondary);
   font-variant-numeric: tabular-nums;
 }
@@ -1365,14 +1362,14 @@ body:has(#modal-container:not(.hidden)) #fps-interact-prompt {
 
 .bridge-condition-name {
   font-family: var(--font-display);
-  font-size: 0.88rem;
+  font-size: var(--fs-detail);
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--text-bright);
 }
 
 .bridge-condition-desc {
-  font-size: 0.86rem;
+  font-size: var(--fs-detail);
   color: var(--text-secondary);
 }
 
@@ -1401,7 +1398,7 @@ body:has(#modal-container:not(.hidden)) #fps-interact-prompt {
 
 .bridge-count {
   font-family: var(--font-mono);
-  font-size: 0.78rem;
+  font-size: var(--fs-small);
   letter-spacing: 0.1em;
   color: var(--text-secondary);
   font-variant-numeric: tabular-nums;
@@ -1410,7 +1407,7 @@ body:has(#modal-container:not(.hidden)) #fps-interact-prompt {
 
 .bridge-road-sub {
   margin: 0;
-  font-size: 0.9rem;
+  font-size: var(--fs-detail);
   color: var(--text-secondary);
   line-height: 1.5;
   font-variant-numeric: tabular-nums;
@@ -1472,3 +1469,72 @@ body:has(#modal-container:not(.hidden)) #fps-interact-prompt {
 }
 
 
+
+/* ── Loading plate (src/ui/loading-screen.js) ─────────────────────────────
+   Covers the screen while a 3D scene is built. Shown opaque at once (no fade
+   in: the main thread may block right after it is drawn, and a fade would
+   freeze half done). The sweep is a transform animation, which keeps running
+   off the main thread while a scene is being built. */
+.loading-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 100000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--plate-000);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 180ms ease-out, visibility 0s linear 180ms;
+}
+.loading-screen.is-active {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition: none;
+}
+.loading-plate {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.85rem;
+  width: min(240px, 70vw);
+}
+.loading-label {
+  font-family: var(--font-display);
+  font-size: var(--fs-small);
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+.loading-track {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 2px;
+  overflow: hidden;
+  background: var(--plate-400);
+}
+.loading-sweep {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 35%;
+  background: var(--accent-gold);
+  will-change: transform;
+  animation: loading-sweep 1.1s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+}
+@keyframes loading-sweep {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(290%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .loading-sweep {
+    width: 100%;
+    animation: loading-pulse 1.6s ease-in-out infinite alternate;
+  }
+  @keyframes loading-pulse {
+    from { opacity: 0.25; }
+    to { opacity: 1; }
+  }
+}

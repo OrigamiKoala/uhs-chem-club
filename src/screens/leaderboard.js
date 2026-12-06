@@ -72,7 +72,7 @@ export async function renderLeaderboard(container) {
     const terminalHeaderMarkup = isT4 ? `
       <div class="terminal-header">
         <div>
-          <h2 class="section-title" style="font-size: 1.15rem; margin-top: 2px;">STANDINGS</h2>
+          <h2 class="section-title" style="font-size: var(--fs-lead); margin-top: 2px;">STANDINGS</h2>
         </div>
         <button type="button" id="close-comms-terminal-btn" class="terminal-close-btn">CLOSE</button>
       </div>
@@ -80,7 +80,7 @@ export async function renderLeaderboard(container) {
         <div class="lb-tabs" style="display: flex; gap: 0.4rem; flex-wrap: wrap;" role="tablist" aria-label="Standings view">
           ${tabButtonsMarkup(true)}
         </div>
-        ${rankMovement ? `<div style="font-family: var(--font-mono); font-size: 0.72rem; color: var(--accent-gold);">${esc(rankMovement)}</div>` : ''}
+        ${rankMovement ? `<div style="font-family: var(--font-mono); font-size: var(--fs-caption); color: var(--accent-gold);">${esc(rankMovement)}</div>` : ''}
       </div>
     ` : pageHeader({
       art: '/art/comms.jpg',
@@ -89,7 +89,7 @@ export async function renderLeaderboard(container) {
       title: 'Standings',
       actions: `
         <div style="display: flex; align-items: center; gap: 1rem; flex-wrap: wrap;">
-          ${rankMovement ? `<span style="font-family: var(--font-mono); font-size: 0.78rem; color: var(--accent-gold);">${esc(rankMovement)}</span>` : ''}
+          ${rankMovement ? `<span style="font-family: var(--font-mono); font-size: var(--fs-small); color: var(--accent-gold);">${esc(rankMovement)}</span>` : ''}
           <div class="lb-tabs" style="display: flex; gap: 0.4rem; flex-wrap: wrap;" role="tablist" aria-label="Standings view">
             ${tabButtonsMarkup(false)}
           </div>
@@ -166,10 +166,10 @@ export async function renderLeaderboard(container) {
           return `
             <article class="holo-card lb-team-card" style="${isMine ? `border-left: 2px solid ${accent};` : ''}">
               <div class="m-head" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.8rem;">
-                <span style="font-family: var(--font-mono); font-size: 1.5rem; color: ${accent};">${String(t.rank).padStart(2, '0')}</span>
+                <span style="font-family: var(--font-mono); font-size: var(--fs-display); color: ${accent};">${String(t.rank).padStart(2, '0')}</span>
                 <span class="tag">${t.active_members ?? 0}/${t.roster_size ?? 0} active</span>
               </div>
-              <h2 class="lb-team-name" style="font-family: var(--font-imperial); font-size: 1.2rem; font-weight: 700; letter-spacing: 0.16em; color: ${accent}; margin-bottom: 1rem; text-transform: uppercase; text-shadow: var(--engrave);">
+              <h2 class="lb-team-name" style="font-family: var(--font-imperial); font-size: var(--fs-lead); font-weight: 700; letter-spacing: 0.16em; color: ${accent}; margin-bottom: 1rem; text-transform: uppercase; text-shadow: var(--engrave);">
                 ${esc(PROPER[tid] || t.name || t.team_id)} ${isMine ? '<span class="tag warn" style="vertical-align: middle;">Yours</span>' : ''}
               </h2>
               <div class="stat-row" style="justify-content: space-between;">
@@ -217,7 +217,7 @@ export async function renderLeaderboard(container) {
       const pinnedChips = (row.pinned_plates || []).slice(0, 3).map(id => {
         const c = COMMENDATIONS_BY_ID[id];
         const icon = c?.icon || '★';
-        return `<span title="${esc(c?.title || id)}" style="display: inline-block; font-size: 0.72rem; color: var(--accent-gold); margin-left: 3px;">${icon}</span>`;
+        return `<span title="${esc(c?.title || id)}" style="display: inline-block; font-size: var(--fs-caption); color: var(--accent-gold); margin-left: 3px;">${icon}</span>`;
       }).join('');
 
       return `
@@ -226,16 +226,16 @@ export async function renderLeaderboard(container) {
           <td class="lb-player" style="padding: 12px; font-weight: 700; color: var(--text-bright);">
             <div style="display: flex; align-items: center; gap: 0.4rem; flex-wrap: wrap;">
               <span class="${nameplateClass}">${esc(row.display_name)}</span>
-              ${row.title ? `<span class="tag" style="font-size: 0.65rem; padding: 1px 5px; border-color: var(--accent-gold); color: var(--accent-gold);">${esc(row.title)}</span>` : ''}
+              ${row.title ? `<span class="tag" style="font-size: var(--fs-label); padding: 1px 5px; border-color: var(--accent-gold); color: var(--accent-gold);">${esc(row.title)}</span>` : ''}
               ${pinnedChips}
               ${isMe ? '<span class="tag warn">You</span>' : ''}
             </div>
           </td>
-          <td class="lb-team" style="padding: 12px; font-size: 0.85rem; color: ${TEAM_ACCENTS[tid] || 'var(--text-secondary)'};">
+          <td class="lb-team" style="padding: 12px; font-size: var(--fs-detail); color: ${TEAM_ACCENTS[tid] || 'var(--text-secondary)'};">
             ${esc(PROPER[tid] || row.team_id || '—')}
           </td>
           <td class="lb-level" style="padding: 12px;">
-            <span class="level-badge" style="font-size: 0.65rem;">LVL ${row.level || 1}${row.level_title ? ' ' + esc(row.level_title).toUpperCase() : ''}</span>
+            <span class="level-badge" style="font-size: var(--fs-label);">LVL ${row.level || 1}${row.level_title ? ' ' + esc(row.level_title).toUpperCase() : ''}</span>
           </td>
           <td class="lb-xp" style="padding: 12px; text-align: right; font-family: var(--font-mono); color: var(--accent-amber);">${row.xp}</td>
         </tr>
@@ -245,9 +245,9 @@ export async function renderLeaderboard(container) {
     return `
       <div class="glass-panel lb-players" style="padding: 1rem;">
         <div class="lb-table-wrap" style="overflow-x: auto;">
-          <table class="lb-table" style="width: 100%; border-collapse: collapse; text-align: left; font-size: 0.9rem;">
+          <table class="lb-table" style="width: 100%; border-collapse: collapse; text-align: left; font-size: var(--fs-detail);">
             <thead>
-              <tr style="border-bottom: 1px solid var(--border-durasteel); color: var(--text-muted); font-size: 0.72rem; font-family: var(--font-mono); letter-spacing: 0.08em;">
+              <tr style="border-bottom: 1px solid var(--border-durasteel); color: var(--text-muted); font-size: var(--fs-caption); font-family: var(--font-mono); letter-spacing: 0.08em;">
                 <th style="padding: 10px 12px;">RANK</th>
                 <th style="padding: 10px 12px;">CREW MEMBER</th>
                 <th style="padding: 10px 12px;">GUILD</th>
@@ -259,7 +259,7 @@ export async function renderLeaderboard(container) {
               ${topRows.map(renderRow).join('')}
               ${neighbourhoodRows.length > 0 ? `
                 <tr class="lb-divider">
-                  <td colspan="5" style="text-align: center; padding: 8px; color: var(--text-muted); font-family: var(--font-mono); font-size: 0.8rem; background: rgba(0,0,0,0.2);">
+                  <td colspan="5" style="text-align: center; padding: 8px; color: var(--text-muted); font-family: var(--font-mono); font-size: var(--fs-small); background: rgba(0,0,0,0.2);">
                     &bull; &bull; &bull;
                   </td>
                 </tr>

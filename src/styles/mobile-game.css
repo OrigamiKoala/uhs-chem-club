@@ -72,7 +72,7 @@ body.touch-primary #fullscreen-toggle { display: inline-flex; }
   border-radius: var(--radius-full);
   border: 1px solid var(--border-durasteel);
   background:
-    radial-gradient(circle at 38% 32%, rgba(217, 148, 35, 0.06), transparent 62%),
+    radial-gradient(circle at 38% 32%, color-mix(in srgb, var(--accent-amber) 6%, transparent), transparent 62%),
     rgba(14, 12, 10, 0.52);
   box-shadow:
     inset 0 1px 0 var(--seam-light),
@@ -146,7 +146,7 @@ body.touch-primary #fullscreen-toggle { display: inline-flex; }
   /* A one-glyph legend, so it is sized like an engraved key cap rather than a
      word, and tracking is off — trailing letter-spacing pushes a single
      character off the centre of its key. */
-  font-size: 1.05rem;
+  font-size: var(--fs-headline);
   letter-spacing: normal;
   text-shadow: var(--engrave);
   box-shadow:
@@ -180,7 +180,7 @@ body.touch-walking #fps-interact-prompt {
   transform: translateY(50%) !important;
   max-width: none;
   text-align: left;
-  font-size: 11px;
+  font-size: var(--fs-label);
   line-height: 1.3;
   padding: 5px 8px;
   box-sizing: border-box;
@@ -198,11 +198,11 @@ body.touch-walking #fps-interact-prompt {
   .tc-keys {
     right: max(148px, calc(env(safe-area-inset-right) + 148px));
   }
-  .tc-key { width: 56px; height: 56px; font-size: 1rem; }
+  .tc-key { width: 56px; height: 56px; font-size: var(--fs-body); }
   body.touch-walking #fps-interact-prompt {
     left: calc(146px + env(safe-area-inset-left)) !important;
     right: calc(280px + env(safe-area-inset-right)) !important;
-    font-size: 10.5px;
+    font-size: var(--fs-label);
   }
 }
 
@@ -238,17 +238,17 @@ body.touch-walking #fps-interact-prompt {
     padding: 0.5rem 0.75rem;
   }
 
-  .learn-walk-card .eyebrow { font-size: 0.62rem; }
-  .learn-walk-name { font-size: 0.82rem; margin-top: 0; }
+  .learn-walk-card .eyebrow { font-size: var(--fs-label); }
+  .learn-walk-name { font-size: var(--fs-small); margin-top: 0; }
   .learn-walk-line { display: none; }
-  .learn-walk-prog { font-size: 0.66rem; }
+  .learn-walk-prog { font-size: var(--fs-label); }
   .learn-walk-hint { display: none; }
 
   .learn-walk-keys { margin-top: 0.35rem; gap: 0.35rem; flex-wrap: wrap; }
 
   .learn-walk-hud .quest-btn-sm,
   .learn-walk-hud .btn-primary.quest-btn-sm {
-    font-size: 0.64rem;
+    font-size: var(--fs-label);
     padding: 4px 10px;
     min-height: 30px;
     min-width: 0;

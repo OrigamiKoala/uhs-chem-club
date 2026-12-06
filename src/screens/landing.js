@@ -36,7 +36,7 @@ export function renderLanding(container) {
         </div>
 
         <div class="landing-body" style="padding: 1.8rem 1.8rem 2rem; text-align: center;">
-          <h1 class="landing-title" style="font-family: var(--font-imperial); font-size: 2.4rem; letter-spacing: 0.12em; font-weight: 700; margin: 0.4rem 0 0; color: var(--text-bright);">
+          <h1 class="landing-title" style="font-family: var(--font-imperial); font-size: var(--fs-hero); letter-spacing: 0.12em; font-weight: 700; margin: 0.4rem 0 0; color: var(--text-bright);">
             AVALON
           </h1>
           <div style="height: 1px; background: linear-gradient(90deg, transparent, var(--border-durasteel) 25%, var(--border-durasteel) 75%, transparent); margin: 0.9rem 0 0.85rem;"></div>
@@ -66,9 +66,9 @@ export function renderLanding(container) {
               <button type="button" id="landing-guest-btn" class="btn-secondary">
                 Continue as Guest
               </button>
-              <div class="m-foot" style="display: flex; justify-content: space-between; align-items: center; margin-top: 0.8rem; font-family: var(--font-mono); font-size: 0.72rem;">
+              <div class="m-foot" style="display: flex; justify-content: space-between; align-items: center; margin-top: 0.8rem; font-family: var(--font-mono); font-size: var(--fs-caption);">
                 <a href="#/login" class="link-accent">Sign in</a>
-                <button type="button" id="landing-sound-btn" class="btn-chip" style="font-size: 0.65rem;">
+                <button type="button" id="landing-sound-btn" class="btn-chip" style="font-size: var(--fs-label);">
                   ${isMuted ? 'Sound off' : 'Sound on'}
                 </button>
               </div>

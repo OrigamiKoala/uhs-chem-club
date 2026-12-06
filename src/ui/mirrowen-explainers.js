@@ -139,7 +139,7 @@ export function mountMirrowenExplainer(host, kind) {
   canvas.width = 320;
   canvas.height = 128;
   canvas.className = 'lq-reward-anim';
-  canvas.style.cssText = 'display:block;width:240px;height:96px;border:1px solid #3a3630;background:#100f0c;flex-shrink:0;';
+  canvas.style.cssText = 'display:block;width:240px;height:96px;border:1px solid var(--plate-500);background:#100f0c;flex-shrink:0;';
   host.prepend(canvas);
   const ctx = canvas.getContext('2d');
   const reduced = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;

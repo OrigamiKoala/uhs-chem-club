@@ -52,7 +52,9 @@
     "verify:npc": "node tools/verify-npc.mjs",
     "verify:leads": "node tools/verify-leads.mjs",
     "verify:solids": "node tools/verify-solids.mjs",
-    "verify:vessels": "node tools/verify-vessels.mjs"
+    "verify:vessels": "node tools/verify-vessels.mjs",
+    "verify:loading": "node tools/verify-loading.mjs",
+    "verify:design": "node tools/verify-design.mjs"
   },
   "dependencies": {
     "@vercel/analytics": "^2.0.1",

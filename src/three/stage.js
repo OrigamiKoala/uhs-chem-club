@@ -5,6 +5,7 @@
  */
 
 import * as THREE from "three";
+import { noteStageFrame, holdLoading, runWithLoading } from "../ui/loading-screen.js";
 import { tierManager, tierAtLeast, isTouchPrimary } from "./tier.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { CameraRig, SHIP_ANCHORS } from "./camera-rig.js";
@@ -615,7 +616,8 @@ class Stage {
       return;
     }
     if (!this.renderer) {
-      this._setupWebGL();
+      // Turning 3D on builds the renderer and the ship: do it under the loading plate.
+      runWithLoading(() => this._setupWebGL());
       return;
     }
     this.renderer.setAnimationLoop(this.render.bind(this));
@@ -813,6 +815,22 @@ class Stage {
     }
   }
 
+  /** True once the world for `key` has been built (building one is the slow part of going there). */
+  hasWorld(key) {
+    const prop = {
+      erebus: "worldScene", tallow: "tallowWorld", ligar: "ligarWorld", lanternfall: "lanternfallWorld",
+      bellows: "bellowsWorld", ember: "emberWorld", mirrowen: "mirrowenWorld", kettle: "kettleWorld",
+      teeter: "teeterWorld", verdigris: "verdigrisWorld", brinewire: "brinewireWorld", quicklight: "quicklightWorld",
+      lodestone: "lodestoneWorld", thornmere: "thornmereWorld", cinderhalo: "cinderhaloWorld"
+    }[key];
+    return Boolean(prop && this[prop]);
+  }
+
+  /** The built world for `key`, or null without building it. */
+  builtWorld(key) {
+    return this.hasWorld(key) ? this.worldFor(key) : null;
+  }
+
   /**
    * The built world a voyage can fly to, by key — built on first use, the
    * same instance the walk uses, so the ground the ship lands on is the
@@ -901,7 +919,9 @@ class Stage {
     // What is in the scene now is the world's; a bench's own bodies come later (shadow-pace.js).
     if (world?.scene) markWorldOwn(world.scene);
     if (world?.scene && r?.compileAsync) {
-      r.compileAsync(world.scene, this.camera).catch(() => {});
+      // When the loading plate is up, it stays up until the programs are linked,
+      // so the first frame on the ground does not stall waiting for them.
+      holdLoading(r.compileAsync(world.scene, this.camera).catch(() => {}));
     }
     // Compiling leaves textures to be sent to the GPU on the first frame they are drawn, which is the
     // first frame on the ground. A world's own textures are small canvases; they go up now, in flight.
@@ -1720,6 +1740,7 @@ class Stage {
   render(now) {
     if (this.isPaused || !this.renderer) return;
     if (this.skipRefresh(now)) return;
+    noteStageFrame();
 
     tierManager.recordFrame(now);
     // The chest lamp is the ship's. Carried into a world with the camera it

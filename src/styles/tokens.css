@@ -54,6 +54,7 @@
   --accent-green: #78a142;   /* aged phosphor telemetry */
   --accent-green-deep: #3f4a2a; /* the recess a lit green lamp or meter cell sits in (a border, never text) */
   --accent-danger: #b8382c;  /* emergency & fault indicator */
+  --text-danger: #e5735f;    /* fault red for text: >=4.5:1 on plate-000 to plate-400 (accent-danger is 2.5-3.5:1) */
   --accent-bronze: #967c50;  /* guild insignia metal */
   --accent-cyan: #628786;    /* weathered patina */
   --accent-orange: #be6d4f;
@@ -63,11 +64,6 @@
   --lamp-green: #97bd58;
   --lamp-red: #d44d3d;
 
-  /* Controlled indicator halos */
-  --glow-amber: 0 0 8px rgba(229, 155, 36, 0.45);
-  --glow-green: 0 0 8px rgba(120, 161, 66, 0.45);
-  --glow-red: 0 0 8px rgba(184, 56, 44, 0.45);
-  --glow-cyan: 0 0 8px rgba(98, 135, 134, 0.35);
 
   /* -----------------------------------------------------------------
      GUILDS — four working houses.
@@ -98,6 +94,22 @@
   --font-display: 'Quantico', sans-serif;
   --font-imperial: 'Quantico', sans-serif;
   --font-mono: 'Quantico', 'JetBrains Mono', monospace;
+
+  /* Type scale. Every font-size picks a step; no in-between sizes.
+     Mirrored in DESIGN.md typography; tools/verify-design.mjs enforces it. */
+  --fs-label: 0.6875rem;    /* 11px: uppercase labels; the smallest text anywhere */
+  --fs-caption: 0.75rem;    /* captions, status tags */
+  --fs-small: 0.8rem;       /* secondary text, buttons */
+  --fs-detail: 0.88rem;     /* dense reading text */
+  --fs-body-sm: 0.95rem;    /* compact body */
+  --fs-body: 1rem;
+  --fs-headline: 1.05rem;
+  --fs-lead: 1.15rem;       /* section titles, lead lines */
+  --fs-heading: 1.3rem;
+  --fs-display: 1.55rem;
+  --fs-display-lg: 1.8rem;
+  --fs-hero: 2.4rem;        /* screen titles */
+  --fs-numeral: 3.2rem;     /* single large readouts */
 
   --text-primary: #dcd6cc;   /* crisp warm titanium */
   --text-secondary: #a49c90; /* legible subtext */
@@ -138,7 +150,7 @@
   --grime: linear-gradient(180deg, rgba(255, 240, 220, 0.025) 0%, transparent 18%, transparent 62%, rgba(0, 0, 0, 0.32) 100%),
            radial-gradient(120% 90% at 50% 40%, transparent 60%, rgba(0, 0, 0, 0.3) 100%);
   --screws:
-    radial-gradient(circle at 9px 9px, #6b665e 0 1.2px, #2b2926 1.6px 2.6px, rgba(0, 0, 0, 0.7) 3px, transparent 3.6px),
+    radial-gradient(circle at 9px 9px, #6b665e 0 1.2px, var(--plate-400) 1.6px 2.6px, rgba(0, 0, 0, 0.7) 3px, transparent 3.6px),
     radial-gradient(circle at calc(100% - 9px) 9px, #6b665e 0 1.2px, #2b2926 1.6px 2.6px, rgba(0, 0, 0, 0.7) 3px, transparent 3.6px),
     radial-gradient(circle at 9px calc(100% - 9px), #6b665e 0 1.2px, #2b2926 1.6px 2.6px, rgba(0, 0, 0, 0.7) 3px, transparent 3.6px),
     radial-gradient(circle at calc(100% - 9px) calc(100% - 9px), #6b665e 0 1.2px, #2b2926 1.6px 2.6px, rgba(0, 0, 0, 0.7) 3px, transparent 3.6px);

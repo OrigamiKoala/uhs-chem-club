@@ -252,7 +252,7 @@ export function renderStarMap(container) {
       <div class="in-world-terminal starmap-terminal m-screen m-starmap">
         <div class="terminal-header">
           <div>
-            <h2 class="section-title" style="font-size: 1.15rem; margin-top: 2px;">STAR MAP</h2>
+            <h2 class="section-title" style="font-size: var(--fs-lead); margin-top: 2px;">STAR MAP</h2>
           </div>
           <button type="button" id="close-terminal-btn" class="terminal-close-btn">CLOSE</button>
         </div>
@@ -263,14 +263,14 @@ export function renderStarMap(container) {
 
         <!-- Integrated Active Quest: Sector 01 (The Charge Gardens) -->
         <section class="glass-panel" style="margin-bottom: 1.2rem; padding: 1.1rem;">
-          <h3 style="font-family: var(--font-imperial); font-size: 1.2rem; color: var(--text-bright); text-transform: uppercase; margin: 0 0 0.8rem;">
+          <h3 style="font-family: var(--font-imperial); font-size: var(--fs-lead); color: var(--text-bright); text-transform: uppercase; margin: 0 0 0.8rem;">
             THE CHARGE GARDENS
           </h3>
 
           ${renderGardensMap({ clearedCount: cleared, compact: true })}
 
           <div style="margin-top: 1rem;">
-            <button type="button" id="launch-sector1-btn" class="btn-primary" style="width: 100%; min-height: 42px; font-size: 0.85rem; letter-spacing: 0.12em;">
+            <button type="button" id="launch-sector1-btn" class="btn-primary" style="width: 100%; min-height: 42px; font-size: var(--fs-detail); letter-spacing: 0.12em;">
               ${canPlay ? (isComplete ? "Replay The Charge Gardens" : `Continue Stage ${cleared + 1}`) : "Try Demo"}
             </button>
           </div>
@@ -331,21 +331,21 @@ export function renderStarMap(container) {
                   <span class="tag ${isLive ? "live" : "locked"}">${isLive ? "Open" : "Coming soon"}</span>
                 </div>
 
-                <h2 class="sector-world" style="font-family: var(--font-imperial); font-size: 1.25rem; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: ${isLive ? "var(--text-bright)" : "var(--text-secondary)"}; text-shadow: var(--engrave);">
+                <h2 class="sector-world" style="font-family: var(--font-imperial); font-size: var(--fs-heading); font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: ${isLive ? "var(--text-bright)" : "var(--text-secondary)"}; text-shadow: var(--engrave);">
                   ${s.world}
                 </h2>
                 <div class="eyebrow" style="margin-top: 4px;">${s.place}</div>
 
                 <div style="height: 1px; background: var(--border-durasteel); margin: 0.9rem 0;"></div>
 
-                <div style="font-family: var(--font-display); font-size: 0.85rem; letter-spacing: 0.1em; text-transform: uppercase; color: ${isLive ? "var(--accent-gold)" : "var(--text-muted)"}; margin-bottom: ${s.line ? "0.3rem" : "1.25rem"};">
+                <div style="font-family: var(--font-display); font-size: var(--fs-detail); letter-spacing: 0.1em; text-transform: uppercase; color: ${isLive ? "var(--accent-gold)" : "var(--text-muted)"}; margin-bottom: ${s.line ? "0.3rem" : "1.25rem"};">
                   ${s.quest}
                 </div>
-                ${s.line ? `<p style="font-size: 0.86rem; color: var(--text-secondary); margin-bottom: 1.25rem; line-height: 1.5;">${s.line}</p>` : ''}
+                ${s.line ? `<p style="font-size: var(--fs-detail); color: var(--text-secondary); margin-bottom: 1.25rem; line-height: 1.5;">${s.line}</p>` : ''}
 
                 <div style="margin-top: auto;">
                   ${isLive ? `
-                    <button type="button" class="btn-primary sector-enter-btn m-tap" style="width: 100%; font-size: 0.7rem; padding: 9px 14px; min-height: 38px;">
+                    <button type="button" class="btn-primary sector-enter-btn m-tap" style="width: 100%; font-size: var(--fs-label); padding: 9px 14px; min-height: 38px;">
                       ${canPlay ? `Enter (${TOTAL_STAGES} stages)` : "Try Demo"}
                     </button>
                   ` : `

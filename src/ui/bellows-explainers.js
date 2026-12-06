@@ -96,7 +96,7 @@ export function mountBellowsExplainer(view, spec, still = false) {
   const canvas = document.createElement('canvas');
   canvas.width = 960;
   canvas.height = 540;
-  canvas.style.cssText = 'display:block;width:100%;height:auto;max-height:220px;object-fit:contain;background:#0d0c0a;border:1px solid #3a352e;';
+  canvas.style.cssText = 'display:block;width:100%;height:auto;max-height:220px;object-fit:contain;background:#0d0c0a;border:1px solid var(--plate-500);';
   view.appendChild(canvas);
   const ctx = canvas.getContext('2d');
   if (still) {

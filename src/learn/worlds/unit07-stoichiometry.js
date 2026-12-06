@@ -53,7 +53,7 @@ export const UNIT_07 = {
       title: 'Net Ionic Equations',
       line: "Find which ions in the cloudy pond reacted.",
       arena: 'bench',
-      stageCount: 8,
+      stageCount: 7,
       status: 'live',
       module: () => import('../quests/unit07/q5-ionic.js')
     },
@@ -62,7 +62,7 @@ export const UNIT_07 = {
       title: 'Stoichiometry',
       line: 'Forty tons of ore: how much iron can it give?',
       arena: 'bench',
-      stageCount: 9,
+      stageCount: 10,
       status: 'live',
       module: () => import('../quests/unit07/q6-stoich.js')
     },

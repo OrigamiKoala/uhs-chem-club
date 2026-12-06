@@ -142,7 +142,7 @@ export function mountShapeExplainer(host, spec) {
 
   // Floating angle badge overlay (always crisp, never occluded)
   const badge = document.createElement('div');
-  badge.style.cssText = 'position:absolute;top:10px;right:12px;padding:4px 9px;background:rgba(13,12,10,0.88);border:1px solid #d99423;color:#f2a629;font:700 13px/1.2 "Quantico","JetBrains Mono",monospace;letter-spacing:0.04em;pointer-events:none;';
+  badge.style.cssText = 'position:absolute;top:10px;right:12px;padding:4px 9px;background:rgba(13,12,10,0.88);border:1px solid var(--accent-amber);color:var(--accent-amber);font:700 13px/1.2 "Quantico","JetBrains Mono",monospace;letter-spacing:0.04em;pointer-events:none;';
   badge.textContent = baseAngleText;
   if (baseAngleText) stage.appendChild(badge);
 

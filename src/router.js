@@ -36,6 +36,8 @@ import { renderDrills } from './screens/drills.js';
 import { renderContracts } from './screens/contracts.js';
 import { renderInfo } from './screens/info.js';
 import { trackPageView } from './analytics.js';
+import { beginLoading, afterPaint, runWithLoading } from './ui/loading-screen.js';
+import { tierManager } from './three/tier.js';
 
 const ROUTE_ROOM = {
   '/': 'cockpit',
@@ -247,10 +249,44 @@ function voyageTargetFor(raw) {
   return { key, hash };
 }
 
+/** The voyage key of the Learn world a route stands on, or null. */
+function worldKeyFor(worldId) {
+  const w3d = world3dFor(worldId);
+  return w3d ? (w3d.key || String(w3d.worldName).toLowerCase()) : null;
+}
+
+/**
+ * Will drawing this route build or swap a 3D scene? Those are the routes that
+ * block the page long enough to look frozen, so they get the loading plate.
+ * Called after the voyage has had its chance: a flight brings its own film.
+ */
+function routeNeedsLoading(raw) {
+  if (!stage.renderer || tierManager.currentTier === 'T1') return false;
+  // Walked down the ramp onto the world: it is already built and in view.
+  if (stage.arrivedByVoyage) return false;
+  if (raw === '/quest') {
+    // At T4 the Charge Gardens is Erebus's ground; elsewhere it is the chamber.
+    if (tierManager.currentTier !== 'T4') return true;
+    return !(stage.mode === 'world' && stage.worldScene && stage.activeWorld === stage.worldScene);
+  }
+  if (raw === '/demo') return true;
+  // A bench builds its own instrument, and its world if the player is not on it.
+  if (isLearnQuestRoute(raw)) return true;
+  if (isWalkableLearnRoute(raw)) {
+    const world = stage.builtWorld(worldKeyFor(matchParamRoute(raw).params.worldId));
+    return !(world && stage.activeWorld === world);
+  }
+  // Every other route is aboard the ship: only leaving a world or a bench swaps the scene.
+  return stage.mode === 'world' || stage.mode === 'quest';
+}
+
 export class Router {
   constructor(appContainer) {
     this.appContainer = appContainer;
     this.booted = false;
+    // Bumped on every navigation, so a draw deferred behind the loading plate
+    // is dropped if the player has already gone somewhere else.
+    this.routeToken = 0;
     this.currentHash = window.location.hash || '#/';
     window.addEventListener('hashchange', () => this.handleRoute());
     // The ship is down and the player has walked off it: draw the route they
@@ -298,7 +334,9 @@ export class Router {
       openWorldStoryModal(worldId, {
         isPreLaunch: true,
         onLaunch: () => {
-          this._executeVoyage(target, raw);
+          // Building the destination is the slow part of launching: do it under the loading plate.
+          if (stage.hasWorld(target.key)) this._executeVoyage(target, raw);
+          else runWithLoading(() => this._executeVoyage(target, raw));
         },
         onClose: () => {
           try { history.replaceState(null, '', prevHash); } catch (e) {}
@@ -385,6 +423,8 @@ export class Router {
       return;
     }
 
+    const token = ++this.routeToken;
+
     // A dialog must never survive a navigation
     closeModal();
 
@@ -394,6 +434,32 @@ export class Router {
 
     if (this.tryVoyage(raw)) return;
 
+    // Building or swapping a 3D scene blocks the page. Put the loading plate up,
+    // let the browser draw it, and only then do the work, so the click that got
+    // here visibly did something. Not on the first route of a page load: the
+    // boot plate is already up (main.js).
+    if (this.booted && routeNeedsLoading(raw)) {
+      // Full screen is granted only inside the gesture that navigated here, and
+      // the wait for a paint could outlast it, so ask now (see stage.enterTallowScene).
+      if (stage.isTouch && raw !== '/demo' && (raw === '/quest' || isWalkableLearnRoute(raw))) gameMode.enterWorld();
+      const end = beginLoading();
+      afterPaint().then(() => {
+        try {
+          if (token === this.routeToken) this._drawRoute(raw, routeDef, params);
+        } catch (err) {
+          console.error('Route failed to draw:', err);
+        } finally {
+          end();
+        }
+      });
+      return;
+    }
+
+    this._drawRoute(raw, routeDef, params);
+  }
+
+  /** Swap the 3D scene for `raw` and draw its screen. */
+  _drawRoute(raw, routeDef, params) {
     // If leaving quest scene or navigating to ship compartments
     if (raw !== '/quest' && raw !== '/demo' && !isLearnQuestRoute(raw) && !isWalkableLearnRoute(raw)) {
       if (stage.mode === 'quest' || stage.mode === 'world') {

@@ -139,6 +139,41 @@ for (const q of allQuests().filter(x => x.status === 'live')) {
   four === 4 * per && sealed === 0 ? ok(`cuvette: 4 drops stand ${four} balls (four copper ions); a sealed cuvette none`) : fail(`cuvette: 4 drops stand ${four} balls (want ${4 * per}); sealed stands ${sealed} (want 0)`);
 }
 
+/* 5. Kettle substance jars are 3D containers (not flat cards), and no fixture with visible dials collides via props.top. */
+{
+  const potKit = getKit('pot');
+  const mat = new THREE.MeshStandardMaterial();
+  const c = { hw: 0.03, hh: 0.03, s: 0.003, mats: new Proxy({}, { get: () => mat }), own: m => m, paint: () => new THREE.Mesh(), label: () => new THREE.Group(), face: () => mat };
+  const samples = [
+    { id: 's', kind: 'sol', label: 'KI', props: { cat: 'K', an: 'I' } },
+    { id: 'j', kind: 'jar', label: 'H2', props: { species: 'H2', grams: 4 } },
+    { id: 'c', kind: 'cjar', label: 'Ice', props: { case: 'ice' } },
+    { id: 'g', kind: 'gjar', label: 'Gas A', props: { gas: ['CO2'], filled: true } },
+    { id: 'i', kind: 'indicator', label: 'Litmus', props: { indicator: 'litmus' } }
+  ];
+  let badJars = 0;
+  for (const p of samples) if (!potKit.piece3d?.(p, { pieces: {}, fixtures: {} }, c)) { fail(`Kettle ${p.kind}: missing 3D container piece3d`); badJars++; }
+  if (!badJars) ok(`Kettle: all ${samples.length} substance container piece kinds build 3D containers`);
+
+  let badDials = 0;
+  for (const q of allQuests().filter(x => x.status === 'live')) {
+    const mod = await q.module();
+    for (const [i, stg] of (mod.STAGES || []).entries()) {
+      if (!stg.table) continue;
+      let t;
+      try { t = MODEL.createTable(stg.table, stg.title); } catch { continue; }
+      for (const f of Object.values(t.fixtures || {})) {
+        const visDials = Object.keys(f.dials || {}).filter(n => !f.props?.hidden?.includes(n));
+        if (visDials.length && typeof f.props?.top === 'number' && f.props.top > 12 && f.props.top < 25 && !['kspform', 'wells'].includes(f.kind)) {
+          fail(`${q.key} stage ${i + 1} ${f.kind}: props.top (${f.props.top}) shifts dial down over content — use props.ctop`);
+          badDials++;
+        }
+      }
+    }
+  }
+  if (!badDials) ok('dial layout: no fixture with visible dials collides via props.top');
+}
+
 const badShapes = checkShapes();
 if (!badShapes) ok(`${species.size} species have sound shapes`);
 for (const [skin, w] of [...perWorld].sort()) ok(`${skin}: ${w.glasses} glasses across stages — ${[...w.kinds].join(', ')}`);

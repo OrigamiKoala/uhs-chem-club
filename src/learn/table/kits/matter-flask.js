@@ -117,7 +117,7 @@ export const sawOf = read => (read.spreads ? 'spreads' : 'lumps');
    THE FIXTURE
    ------------------------------------------------------------------ */
 
-const TOP_DIALS = 13.4;
+const TOP_DIALS = 15.8;
 const TOP_BARE = 10;
 const WIN = Object.freeze({ w: 36, h: 26 });
 
@@ -157,7 +157,7 @@ export function flaskFixture(id, x0, y0, o = {}) {
         ...(pan ? { pan: panSlot.id } : {}),
         ...(dilute ? { dilute, hidden: ['pours'] } : {}),
         volume, ...(fills ? { fills } : {}), ...(stocks ? { stocks } : {}), ...(liquids ? { liquids } : {}),
-        showM, count, keep, top, fx0, tickLabels: true
+        showM, count, keep, ctop: top, fx0, tickLabels: true
       }
     },
     mouth, pan: panSlot, slotId: mouth?.id ?? null, panId: panSlot?.id ?? null, size: { w, h }
@@ -402,7 +402,7 @@ function paintFlaskFixture(ctx, f, state, b) {
   const F = frameOf(b);
   const p = f.props;
   const R = flaskRead(state, f.id);
-  const top = p.top;
+  const top = p.ctop ?? p.top;
   if (p.pan) paintBalance(ctx, F, f, R, top);
   paintFlaskBlock(ctx, F, f, R, p.fx0, top, b);
   paintWindow(ctx, F, f, R, p.fx0 + 22, top + 1, b);

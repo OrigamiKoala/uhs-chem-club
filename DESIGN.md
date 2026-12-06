@@ -64,10 +64,64 @@ typography:
     letterSpacing: "normal"
   label:
     fontFamily: "Quantico, JetBrains Mono, monospace"
-    fontSize: "0.68rem"
+    fontSize: "0.6875rem"
     fontWeight: 400
     lineHeight: 1.4
     letterSpacing: "0.12em"
+  caption:
+    fontFamily: "Quantico, sans-serif"
+    fontSize: "0.75rem"
+    fontWeight: 400
+    lineHeight: 1.4
+    letterSpacing: "normal"
+  small:
+    fontFamily: "Quantico, sans-serif"
+    fontSize: "0.8rem"
+    fontWeight: 400
+    lineHeight: 1.45
+    letterSpacing: "normal"
+  detail:
+    fontFamily: "Quantico, sans-serif"
+    fontSize: "0.88rem"
+    fontWeight: 400
+    lineHeight: 1.5
+    letterSpacing: "normal"
+  body-sm:
+    fontFamily: "Quantico, sans-serif"
+    fontSize: "0.95rem"
+    fontWeight: 400
+    lineHeight: 1.5
+    letterSpacing: "normal"
+  lead:
+    fontFamily: "Quantico, sans-serif"
+    fontSize: "1.15rem"
+    fontWeight: 600
+    lineHeight: 1.3
+    letterSpacing: "0.06em"
+  heading:
+    fontFamily: "Quantico, sans-serif"
+    fontSize: "1.3rem"
+    fontWeight: 700
+    lineHeight: 1.25
+    letterSpacing: "0.1em"
+  display-lg:
+    fontFamily: "Quantico, sans-serif"
+    fontSize: "1.8rem"
+    fontWeight: 700
+    lineHeight: 1.15
+    letterSpacing: "0.12em"
+  hero:
+    fontFamily: "Quantico, sans-serif"
+    fontSize: "2.4rem"
+    fontWeight: 700
+    lineHeight: 1.1
+    letterSpacing: "0.12em"
+  numeral:
+    fontFamily: "Quantico, sans-serif"
+    fontSize: "3.2rem"
+    fontWeight: 700
+    lineHeight: 1
+    letterSpacing: "normal"
 rounded:
   sm: "0px"
   md: "0px"
@@ -146,7 +200,7 @@ components:
 <!-- impeccable:design-map -->
 Name: Avalon
 Colors: primary: accent-amber #e59b24; secondary: accent-gold #cca56e; tertiary: accent-green #78a142; neutral: plate-200 #161519; primary: lamp-amber #f5b742; secondary: accent-rust #ab5722 (+11 more in the sidecar)
-Fonts: Quantico (display, headline, title, body, label)
+Fonts: Quantico; type scale label 0.6875 (11px), caption 0.75, small 0.8, detail 0.88, body-sm 0.95, body 1, headline 1.05, lead 1.15, heading 1.3, display 1.55, display-lg 1.8, hero 2.4, numeral 3.2 (rem, tokens --fs-*)
 Spacing: xs 4px, sm 8px, md 16px, lg 24px, xl 28px, hud 64px
 Radius: sm 0px, md 0px, lg 0px, full 9999px, chamfer 10px, chamfer-sm 6px
 North Star: "The Scoured Plate"

@@ -23,12 +23,11 @@
     border: 1px solid var(--accent-amber);
     border-radius: var(--radius-sm);
     box-shadow:
-      0 0 10px rgba(229, 155, 36, 0.35),
       inset 0 1px 0 rgba(255, 245, 230, 0.2),
       inset 0 -1px 0 rgba(0, 0, 0, 0.6);
     color: var(--text-bright);
     font-family: var(--font-mono);
-    font-size: 0.62rem;
+    font-size: var(--fs-label);
     font-weight: 700;
     letter-spacing: 0.1em;
     text-decoration: none;
@@ -57,7 +56,6 @@
   .hud-install-btn:not(.hidden):hover {
     background: linear-gradient(180deg, rgba(229, 155, 36, 0.3) 0%, rgba(30, 29, 34, 0.98) 100%);
     box-shadow:
-      0 0 16px rgba(229, 155, 36, 0.6),
       inset 0 1px 0 rgba(255, 245, 230, 0.4),
       inset 0 -1px 0 rgba(0, 0, 0, 0.7);
   }
@@ -65,7 +63,6 @@
   .hud-install-btn:not(.hidden):active {
     transform: translateY(1px);
     box-shadow:
-      0 0 6px rgba(229, 155, 36, 0.3),
       inset 0 2px 4px rgba(0, 0, 0, 0.8);
   }
 }
@@ -74,37 +71,13 @@
   .hud-install-btn:not(.hidden) {
     min-height: 34px;
     padding: 3px 8px;
-    font-size: 0.58rem;
+    font-size: var(--fs-label);
     letter-spacing: 0.08em;
   }
 }
 
 .hud-install-btn.hidden {
   display: none !important;
-}
-
-/* Pulse filament lamp dot */
-.install-pulse-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: var(--radius-full);
-  background: var(--lamp-amber);
-  box-shadow: 0 0 6px var(--accent-amber);
-  flex-shrink: 0;
-  animation: pwaPulseDot 2s ease-in-out infinite;
-}
-
-@keyframes pwaPulseDot {
-  0%, 100% {
-    opacity: 0.5;
-    transform: scale(0.9);
-    box-shadow: 0 0 4px rgba(229, 155, 36, 0.4);
-  }
-  50% {
-    opacity: 1;
-    transform: scale(1.2);
-    box-shadow: 0 0 10px rgba(245, 183, 66, 0.9);
-  }
 }
 
 .hud-install-icon {
@@ -132,7 +105,7 @@
 }
 
 .pwa-modal-title {
-  font-size: 1.15rem;
+  font-size: var(--fs-lead);
   letter-spacing: 0.1em;
   line-height: 1.35;
   color: var(--text-bright);
@@ -168,7 +141,7 @@
   border: 1px solid var(--accent-amber);
   color: var(--accent-amber);
   font-family: var(--font-mono);
-  font-size: 0.75rem;
+  font-size: var(--fs-caption);
   font-weight: 700;
   margin-top: 1px;
 }
@@ -179,7 +152,7 @@
 }
 
 .pwa-step-label {
-  font-size: 0.85rem;
+  font-size: var(--fs-detail);
   font-weight: 700;
   letter-spacing: 0.08em;
   color: var(--text-bright);
@@ -188,7 +161,7 @@
 }
 
 .pwa-step-desc {
-  font-size: 0.82rem;
+  font-size: var(--fs-small);
   line-height: 1.45;
   color: var(--text-secondary);
 }
@@ -203,7 +176,7 @@
   border: 1px solid var(--border-durasteel);
   color: var(--accent-amber);
   font-family: var(--font-mono);
-  font-size: 0.74rem;
+  font-size: var(--fs-caption);
   font-weight: 600;
   vertical-align: middle;
 }
@@ -277,7 +250,6 @@
   color: var(--accent-amber);
   animation: phoneRotateAnim 3.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
   transform-origin: center center;
-  filter: drop-shadow(0 0 10px rgba(229, 155, 36, 0.5));
 }
 
 @keyframes phoneRotateAnim {
@@ -316,8 +288,8 @@
 }
 
 .orientation-title {
-  font-size: 1.05rem;
-  letter-spacing: 0.1em;
+  font-size: var(--fs-headline);
+  letter-spacing: 0.02em;
   color: var(--text-bright);
   margin: 0;
   line-height: 1.4;

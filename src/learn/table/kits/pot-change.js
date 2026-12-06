@@ -23,6 +23,7 @@ import { contentTop } from './heat-draw.js';
 import { planChange, CASES } from '../../engine/reactdata-change.js';
 import { pretty } from '../../engine/reactdata.js';
 import { vesselDress } from './vessel-dress.js';
+import { buildLabContainer3d } from './pot-props3d.js';
 
 const AMBER = PLATE_COLORS.amber;
 const DUST = PLATE_COLORS.dust;
@@ -187,6 +188,15 @@ function paintCjar(ctx, p, state, o) {
 registerPiece('cjar', {
   kind: { r: 7, rect: CJAR_RECT, nojoin: true },
   paint: paintCjar,
+  piece3d: (p, state, c) => buildLabContainer3d(c, {
+    shape: 'jar',
+    fillKind: ['sugarwater', 'saltwater'].includes(p.props.case) ? 'liquid' : 'powder',
+    fillColor: SAMPLE_INK[p.props.case] || '#b8afa0',
+    fillAlpha: 0.68,
+    fillLevel: 0.58,
+    title: p.label,
+    accent: p.props.shown || ''
+  }),
   faceKey: p => `cjar|${p.label}|${p.props.shown ?? ''}`,
   printed: p => String(p.label)
 });
@@ -232,7 +242,7 @@ export function changePotFixture(id, at, o = {}) {
         backdrop: true, seat: seatId, caseId, lid, lidDial, hideAir,
         amounts: amounts ? { ...amounts } : null, unit,
         ...(nd ? { rowPitch, grab, tickLabels: true, dialIndent: 5.5 } : {}),
-        top: Math.round(top * 10) / 10,
+        ctop: Math.round(top * 10) / 10,
         seatH: Math.round(seatH * 10) / 10,
         panelTop: Math.round((top + seatH) * 10) / 10
       }
@@ -310,7 +320,7 @@ function paintChangePot(ctx, f, state, b) {
   // Machined pad where the 3D reaction chamber stands (no 2D text inside at 3D On).
   const cx = p.seat ? 23 : 2.5;
   const cw = f.size.w - cx - 2.8;
-  const cy = p.top + 0.8;
+  const cy = (p.ctop ?? p.top) + 0.8;
   const ch = p.seatH - 2.0;
   ctx.fillStyle = '#0d0c09';
   ctx.fillRect(F.x(cx), F.y(cy), F.len(cw), F.len(ch));
@@ -369,9 +379,9 @@ function changeVessels(f, state) {
   const p = f.props;
   const cx = p.seat ? 23 : 2.5;
   const cw = f.size.w - cx - 2.8;
-  const cy = p.top + 0.8;
+  const cy = (p.ctop ?? p.top) + 0.8;
   const ch = p.seatH - 2.0;
-  const glass = { key: 'chamber', shape: 'tank', x: cx + cw / 2, y: cy + ch / 2, w: Math.min(34, cw - 3), d: ch - 1.6, h: 12, sealed: r.sealed };
+  const glass = { key: 'chamber', shape: 'jar', x: cx + cw / 2, y: cy + ch / 2, w: Math.min(20, cw - 3), d: Math.min(20, ch - 1.4), h: 14, sealed: r.sealed, labels: true };
   const plan = r.plan;
   if (!plan) return [{ ...glass, contents: [], sig: `${r.sig}|empty` }];
   const count = it => Math.max(1, Math.round(it.mol / r.unit));
@@ -384,7 +394,7 @@ function changeVessels(f, state) {
   const before = plan.before.map(it => entry(it));
   if (!r.ran) return [{ ...glass, contents: before, liquid, sig: `${r.sig}|0` }];
   return [{
-    ...glass, liquid, play: true, sig: `${r.sig}|1`,
+    ...glass, liquid, play: true, pour: true, sig: `${r.sig}|1`,
     before: beforeList.map(it => entry(it)),
     contents: afterList.map(it => entry(it, it.st === 'g' && !r.sealed))
   }];

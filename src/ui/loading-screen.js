@@ -1,0 +1,168 @@
+/**
+ * loading-screen.js — The plate that covers the screen while a 3D scene is built.
+ *
+ * WHY IT EXISTS. Building a world, a bench or the Charge Gardens chamber runs on
+ * the main thread for anywhere from a fraction of a second to several seconds,
+ * and while it runs the page cannot paint or answer a click. Without a cover the
+ * player's click looks ignored. So every heavy scene change goes through here:
+ *
+ *   1. `beginLoading()` puts the plate up synchronously.
+ *   2. `afterPaint()` resolves once the browser has actually drawn it. Heavy work
+ *      must start only after this, or the plate is never seen.
+ *   3. The work runs. Anything it starts that finishes later (a shader compile,
+ *      a quest module download) is added with `holdLoading(promise)`.
+ *   4. When the last hold ends, the plate stays up until the stage has drawn a
+ *      few frames of the new scene: the first frame of a new scene is itself a
+ *      stall (textures upload, programs link), and it happens under the plate.
+ *
+ * The bar's sweep is a CSS transform animation, which the browser runs off the
+ * main thread, so it keeps moving even while the main thread is blocked.
+ *
+ * Loadable in plain Node (no DOM): every call is a no-op there.
+ */
+
+const HAS_DOM = typeof document !== 'undefined' && typeof window !== 'undefined';
+
+/** Frames of the new scene to draw under the plate before lifting it. */
+const SETTLE_FRAMES = 3;
+/** If the 3D loop is not running (3D Off, tab hidden), stop waiting for frames after this many animation ticks. */
+const NO_FRAME_TICKS = 12;
+/** Once shown, the plate stays at least this long, so a quick change reads as a load rather than a flicker. */
+const MIN_VISIBLE_MS = 300;
+/** Never leave the player stuck behind the plate if something never settles. */
+const MAX_VISIBLE_MS = 20000;
+
+let el = null;
+let holds = 0;
+let shownAt = 0;
+let stageFrames = 0;
+let settleRun = 0;
+let capTimer = null;
+
+function now() {
+  return (typeof performance !== 'undefined' && performance.now) ? performance.now() : Date.now();
+}
+
+function plate() {
+  if (!HAS_DOM) return null;
+  if (el && el.isConnected) return el;
+  el = document.getElementById('loading-screen');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'loading-screen';
+    el.className = 'loading-screen';
+    el.setAttribute('role', 'status');
+    el.setAttribute('aria-live', 'polite');
+    el.innerHTML = '<div class="loading-plate"><span class="loading-label">Loading</span>'
+      + '<span class="loading-track" aria-hidden="true"><span class="loading-sweep"></span></span></div>';
+    document.body.appendChild(el);
+  }
+  return el;
+}
+
+function show() {
+  const p = plate();
+  if (!p) return;
+  if (!p.classList.contains('is-active')) {
+    shownAt = now();
+    p.classList.add('is-active');
+    p.setAttribute('aria-busy', 'true');
+  }
+  clearTimeout(capTimer);
+  capTimer = setTimeout(forceHide, MAX_VISIBLE_MS);
+}
+
+function hide() {
+  const p = plate();
+  if (!p) return;
+  p.classList.remove('is-active');
+  p.removeAttribute('aria-busy');
+  clearTimeout(capTimer);
+  capTimer = null;
+}
+
+function forceHide() {
+  holds = 0;
+  settleRun++;
+  hide();
+}
+
+/** Lift the plate once the stage has drawn the new scene (or is not drawing at all). */
+function settle() {
+  const run = ++settleRun;
+  const startFrames = stageFrames;
+  let ticks = 0;
+  const tick = () => {
+    if (run !== settleRun || holds > 0) return;
+    ticks++;
+    const drawn = stageFrames - startFrames;
+    const ready = drawn >= SETTLE_FRAMES || (drawn === 0 && ticks >= NO_FRAME_TICKS);
+    if (!ready) { requestAnimationFrame(tick); return; }
+    const wait = MIN_VISIBLE_MS - (now() - shownAt);
+    if (wait > 0) {
+      setTimeout(() => { if (run === settleRun && holds === 0) hide(); }, wait);
+      return;
+    }
+    hide();
+  };
+  requestAnimationFrame(tick);
+}
+
+/** True while the plate is up. */
+export function isLoading() {
+  return Boolean(el && el.classList.contains('is-active'));
+}
+
+/**
+ * Put the plate up now. Returns `end()`; call it once when the work it covers
+ * has been done. The plate lifts when every open hold has ended.
+ */
+export function beginLoading() {
+  if (!HAS_DOM) return () => {};
+  holds++;
+  settleRun++;
+  show();
+  let ended = false;
+  return () => {
+    if (ended) return;
+    ended = true;
+    holds = Math.max(0, holds - 1);
+    if (holds === 0) settle();
+  };
+}
+
+/**
+ * Keep the plate up until `promise` settles — but only if it is already up.
+ * Work that runs without a plate (a world built during a flight) is not given one.
+ */
+export function holdLoading(promise) {
+  if (!HAS_DOM || !isLoading() || !promise || typeof promise.then !== 'function') return promise;
+  const end = beginLoading();
+  promise.then(end, end);
+  return promise;
+}
+
+/** Resolves after the browser has painted what is on screen now (two animation frames). */
+export function afterPaint() {
+  if (!HAS_DOM) return Promise.resolve();
+  return new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+}
+
+/**
+ * Put the plate up, wait for it to be drawn, then run `work`. If `work` returns
+ * a promise the plate stays up until it settles. Resolves with what `work` returned.
+ */
+export function runWithLoading(work) {
+  const end = beginLoading();
+  return afterPaint()
+    .then(() => work())
+    .then(
+      v => { end(); return v; },
+      err => { end(); console.error('Loading step failed:', err); return undefined; }
+    );
+}
+
+/** Called by the stage at the end of every frame it draws. */
+export function noteStageFrame() {
+  stageFrames++;
+}

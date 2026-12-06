@@ -64,7 +64,7 @@ export function mountShieldingExplainer(view, wrap, spec, still = false) {
   // 1. Controls bar
   const controlBar = document.createElement('div');
   controlBar.className = 'shielding-controls';
-  controlBar.style.cssText = 'display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding:8px 12px;background:#14120f;border-bottom:1px solid #2a241e;font-family:ui-monospace,monospace;font-size:11px;';
+  controlBar.style.cssText = 'display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding:8px 12px;background:#14120f;border-bottom:1px solid var(--plate-300);font-family:ui-monospace,monospace;font-size:var(--fs-label);';
 
   // Atom buttons
   const atomGroup = document.createElement('div');
@@ -76,7 +76,7 @@ export function mountShieldingExplainer(view, wrap, spec, still = false) {
     btn.type = 'button';
     btn.textContent = sym;
     btn.setAttribute('aria-label', ATOMS[sym].name);
-    btn.style.cssText = 'padding:3px 9px;cursor:pointer;border-radius:2px;font-family:ui-monospace,monospace;font-size:11px;font-weight:600;transition:all 0.15s ease;';
+    btn.style.cssText = 'padding:3px 9px;cursor:pointer;border-radius:0;font-family:ui-monospace,monospace;font-size:var(--fs-label);font-weight:600;transition:all 0.15s ease;';
     btn.addEventListener('click', () => {
       currentKey = sym;
       updateButtons();
@@ -94,7 +94,7 @@ export function mountShieldingExplainer(view, wrap, spec, still = false) {
   const btnShielded = document.createElement('button');
   btnShielded.type = 'button';
   btnShielded.textContent = 'Shielded';
-  btnShielded.style.cssText = 'padding:3px 9px;cursor:pointer;border-radius:2px;font-family:ui-monospace,monospace;font-size:11px;font-weight:600;transition:all 0.15s ease;';
+  btnShielded.style.cssText = 'padding:3px 9px;cursor:pointer;border-radius:0;font-family:ui-monospace,monospace;font-size:var(--fs-label);font-weight:600;transition:all 0.15s ease;';
   btnShielded.addEventListener('click', () => {
     if (isShielded) return;
     isShielded = true;
@@ -106,7 +106,7 @@ export function mountShieldingExplainer(view, wrap, spec, still = false) {
   const btnUnshielded = document.createElement('button');
   btnUnshielded.type = 'button';
   btnUnshielded.textContent = 'Unshielded';
-  btnUnshielded.style.cssText = 'padding:3px 9px;cursor:pointer;border-radius:2px;font-family:ui-monospace,monospace;font-size:11px;font-weight:600;transition:all 0.15s ease;';
+  btnUnshielded.style.cssText = 'padding:3px 9px;cursor:pointer;border-radius:0;font-family:ui-monospace,monospace;font-size:var(--fs-label);font-weight:600;transition:all 0.15s ease;';
   btnUnshielded.addEventListener('click', () => {
     if (!isShielded) return;
     isShielded = false;
@@ -124,12 +124,12 @@ export function mountShieldingExplainer(view, wrap, spec, still = false) {
   // 2. Readout bar (Nuclear charge - inner electrons = effective pull)
   const readoutBar = document.createElement('div');
   readoutBar.className = 'shielding-readout';
-  readoutBar.style.cssText = 'padding:7px 12px;background:#100e0c;border-bottom:1px solid #221e1a;font-family:ui-monospace,monospace;font-size:11px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;';
+  readoutBar.style.cssText = 'padding:7px 12px;background:#100e0c;border-bottom:1px solid #221e1a;font-family:ui-monospace,monospace;font-size:var(--fs-label);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;';
 
   // 3. Legend / explanation footer
   const infoFooter = document.createElement('div');
   infoFooter.className = 'shielding-footer';
-  infoFooter.style.cssText = 'padding:6px 12px;background:#0d0c0a;border-top:1px solid #221e1a;font-family:ui-monospace,monospace;font-size:10px;color:#8c8376;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;';
+  infoFooter.style.cssText = 'padding:6px 12px;background:#0d0c0a;border-top:1px solid #221e1a;font-family:ui-monospace,monospace;font-size:var(--fs-label);color:#8c8376;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;';
 
   const updateButtons = () => {
     Object.keys(atomBtns).forEach(k => {
@@ -155,7 +155,7 @@ export function mountShieldingExplainer(view, wrap, spec, still = false) {
     if (isShielded) {
       readoutBar.innerHTML = `
         <div style="display:flex;align-items:center;gap:6px;">
-          <span style="color:#d99423;font-weight:700;">+${atom.z} Protons</span>
+          <span style="color:var(--accent-amber);font-weight:700;">+${atom.z} Protons</span>
           <span style="color:#6b625a;">−</span>
           <span style="color:#60a5fa;font-weight:700;">${atom.coreElectrons} Core</span>
           <span style="color:#6b625a;">=</span>
@@ -163,8 +163,8 @@ export function mountShieldingExplainer(view, wrap, spec, still = false) {
         </div>
       `;
       infoFooter.innerHTML = `
-        <div style="display:flex;gap:12px;font-size:10px;">
-          <span style="color:#d99423;">● Nucleus</span>
+        <div style="display:flex;gap:12px;font-size:var(--fs-label);">
+          <span style="color:var(--accent-amber);">● Nucleus</span>
           <span style="color:#60a5fa;">● Core (${atom.coreElectrons} e⁻)</span>
           <span style="color:#4ade80;">● Valence e⁻</span>
         </div>
@@ -178,7 +178,7 @@ export function mountShieldingExplainer(view, wrap, spec, still = false) {
         </div>
       `;
       infoFooter.innerHTML = `
-        <div style="display:flex;gap:12px;font-size:10px;">
+        <div style="display:flex;gap:12px;font-size:var(--fs-label);">
           <span style="color:#f87171;">● Nucleus (+${atom.z})</span>
           <span style="color:#4ade80;">● Valence e⁻</span>
         </div>

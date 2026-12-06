@@ -18,21 +18,21 @@ import { STAGE_CONFIGS, evaluateStageLocally, diagnoseMiss } from '../quest3d/ev
 function showDemoModal(cfg) {
   showModal(`
     <div class="quest-modal-head" style="text-align: center; margin-bottom: 1.25rem;">
-      <h2 id="demo-modal-title" class="page-title" style="font-size: 1.35rem; margin-top: 0.3rem;">
+      <h2 id="demo-modal-title" class="page-title" style="font-size: var(--fs-heading); margin-top: 0.3rem;">
         ${esc(cfg.title || 'Stage 1')}
       </h2>
     </div>
 
-    <div style="background: var(--plate-100); border: 1px solid var(--border-durasteel); padding: 1rem 1.15rem; margin-bottom: 1.25rem; font-size: 0.95rem; line-height: 1.55; color: var(--text-bright);">
+    <div style="background: var(--plate-100); border: 1px solid var(--border-durasteel); padding: 1rem 1.15rem; margin-bottom: 1.25rem; font-size: var(--fs-body-sm); line-height: 1.55; color: var(--text-bright);">
       ${cfg.prompt ? esc(cfg.prompt) : 'Connect the molecules to trigger the reaction.'}
     </div>
 
-    <div style="background: var(--plate-200); border-left: 2px solid var(--accent-cyan); padding: 8px 12px; margin-bottom: 1.25rem; font-size: 0.82rem; color: var(--text-secondary); line-height: 1.45;">
+    <div style="background: var(--plate-200); border-left: 2px solid var(--accent-cyan); padding: 8px 12px; margin-bottom: 1.25rem; font-size: var(--fs-small); color: var(--text-secondary); line-height: 1.45;">
       Drag from the electron donor (negative, red) to the electron acceptor (positive, blue).
     </div>
 
     <div style="margin-top: 1.25rem;">
-      <button type="button" id="modal-start-demo-btn" class="btn-primary" style="width: 100%; padding: 10px 0; font-size: 0.9rem;">
+      <button type="button" id="modal-start-demo-btn" class="btn-primary" style="width: 100%; padding: 10px 0; font-size: var(--fs-detail);">
         Start Stage
       </button>
     </div>
@@ -69,7 +69,7 @@ export function renderDemo(container) {
           <span class="stage-counter">STAGE <strong>1</strong></span>
         </div>
         <div class="colormap-legend" style="min-width: 168px;">
-          <div style="display: flex; justify-content: space-between; margin-bottom: 5px; font-size: 0.62rem; letter-spacing: 0.16em;">
+          <div style="display: flex; justify-content: space-between; margin-bottom: 5px; font-size: var(--fs-label); letter-spacing: 0.16em;">
             <span style="color: var(--charge-red-ink);">NEGATIVE</span>
             <span style="color: var(--charge-blue-ink);">POSITIVE</span>
           </div>

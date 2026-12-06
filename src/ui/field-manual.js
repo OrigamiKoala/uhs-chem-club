@@ -807,9 +807,9 @@ export function renderFieldManualModal(sessionState = {}, activeFilter = 'all') 
               <div class="field-manual-term-card unearned">
                 <div style="display: flex; justify-content: space-between; margin-bottom: 0.4rem;">
                   <span class="term-blank"></span>
-                  <span class="tag" style="font-size: 0.6rem;">${esc(t.stageLabel)}</span>
+                  <span class="tag" style="font-size: var(--fs-label);">${esc(t.stageLabel)}</span>
                 </div>
-                <div style="font-family: var(--font-mono); font-size: 0.74rem; color: var(--text-muted); font-style: italic;">
+                <div style="font-family: var(--font-mono); font-size: var(--fs-caption); color: var(--text-muted); font-style: italic;">
                   // Withheld until stage complete
                 </div>
               </div>
@@ -819,19 +819,19 @@ export function renderFieldManualModal(sessionState = {}, activeFilter = 'all') 
           return `
             <div class="field-manual-term-card">
               <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.35rem;">
-                <span style="font-family: var(--font-display); font-size: 0.95rem; font-weight: 700; color: var(--accent-amber); letter-spacing: 0.08em; text-transform: uppercase;">
+                <span style="font-family: var(--font-display); font-size: var(--fs-body-sm); font-weight: 700; color: var(--accent-amber); letter-spacing: 0.08em; text-transform: uppercase;">
                   ${esc(t.term)}
                 </span>
-                <span class="tag live" style="font-size: 0.62rem;">${esc(t.stageLabel)}</span>
+                <span class="tag live" style="font-size: var(--fs-label);">${esc(t.stageLabel)}</span>
               </div>
-              <div style="font-family: var(--font-mono); font-size: 0.76rem; font-weight: 600; color: var(--text-bright); margin-bottom: 0.3rem;">
+              <div style="font-family: var(--font-mono); font-size: var(--fs-caption); font-weight: 600; color: var(--text-bright); margin-bottom: 0.3rem;">
                 ${esc(t.title)}
               </div>
-              <div style="font-family: var(--font-mono); font-size: 0.73rem; color: var(--text-secondary); line-height: 1.45; margin-bottom: 0.75rem;">
+              <div style="font-family: var(--font-mono); font-size: var(--fs-caption); color: var(--text-secondary); line-height: 1.45; margin-bottom: 0.75rem;">
                 ${esc(t.body)}
               </div>
               <div style="text-align: right;">
-                <a href="${t.route}" class="btn-secondary fm-revisit-link" style="font-size: 0.68rem; padding: 4px 10px; text-decoration: none;">
+                <a href="${t.route}" class="btn-secondary fm-revisit-link" style="font-size: var(--fs-label); padding: 4px 10px; text-decoration: none;">
                   Revisit Stage
                 </a>
               </div>

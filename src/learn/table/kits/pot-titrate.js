@@ -15,6 +15,7 @@ import { PLATE_COLORS } from '../../engine/plates.js';
 import { addTourText } from '../tour.js';
 import { registerFixture, registerPiece } from './pot-registry.js';
 import { vesselDress } from './vessel-dress.js';
+import { buildLabContainer3d } from './pot-props3d.js';
 import { frameOf, say, slab } from './pot-draw.js';
 import { seatedIn, dialAt } from './pot-read.js';
 import { contentTop } from './heat-draw.js';
@@ -75,6 +76,18 @@ function paintIndicator(ctx, p, state, o) {
 registerPiece('indicator', {
   kind: { r: 8, rect: INDICATOR_RECT, nojoin: true },
   paint: paintIndicator,
+  piece3d: (p, state, c) => {
+    const def = INDICATORS[p.props.indicator];
+    const col = def?.colours?.find(k => k !== 'colourless');
+    return buildLabContainer3d(c, {
+      shape: 'dropper',
+      fillKind: 'liquid',
+      fillColor: col ? COLOUR_INK[col] : '#8a98a8',
+      fillAlpha: 0.65,
+      fillLevel: 0.52,
+      title: p.label
+    });
+  },
   faceKey: p => `indicator|${p.props.indicator}`,
   printed: p => String(p.label)
 });
@@ -99,7 +112,7 @@ export function titratorFixture(id, at, o = {}) {
     named = true, title = named ? 'Burette and flask' : 'Tube and flask', runLabel = 'Open Tap', baseName = 'Base', acidName = 'acid'
   } = o;
   const dials = { press: { min: 1, max: presses.length, step: 1, value: pressStart, label: 'Per press', labels: presses.map(v => `${v} mL`) } };
-  const top = contentTop(1) + 2.6;
+  const top = 15.8;
   const w = win ? 96 : 58;
   const h = 58;
   const x0 = at.x - w / 2;
@@ -114,7 +127,7 @@ export function titratorFixture(id, at, o = {}) {
   return {
     fixture: {
       id, kind: 'titrator', label: title, at: { ...at }, size: { w, h }, dials, runLabel,
-      props: { backdrop: true, named, top, c0, mode: perm ? 'perm' : 'acid', sys, perm, presses: presses.slice(), window: win, unit, mouth, baseName, acidName, grab: { press: 3.6 }, dialIndent: 5.5 }
+      props: { backdrop: true, named, ctop: top, c0, mode: perm ? 'perm' : 'acid', sys, perm, presses: presses.slice(), window: win, unit, mouth, baseName, acidName, grab: { press: 3.6 }, dialIndent: 5.5 }
     },
     slots, mouth, size: { w, h }
   };

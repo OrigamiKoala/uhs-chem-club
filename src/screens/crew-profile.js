@@ -55,8 +55,8 @@ export async function renderCrewProfile(container, params = {}) {
   const headerMarkup = isT4 ? `
     <div class="terminal-header">
       <div style="display: flex; align-items: center; gap: 0.75rem;">
-        <a href="#/leaderboard" class="btn-secondary" style="font-size: 0.75rem; text-decoration: none; padding: 0.25rem 0.6rem;">&larr; STANDINGS</a>
-        <h2 class="section-title" style="font-size: 1.15rem; margin: 0;">CREW DOSSIER</h2>
+        <a href="#/leaderboard" class="btn-secondary" style="font-size: var(--fs-caption); text-decoration: none; padding: 0.25rem 0.6rem;">&larr; STANDINGS</a>
+        <h2 class="section-title" style="font-size: var(--fs-lead); margin: 0;">CREW DOSSIER</h2>
       </div>
       <button type="button" onclick="window.location.hash='#/leaderboard'" class="terminal-close-btn">CLOSE</button>
     </div>
@@ -91,15 +91,15 @@ export async function renderCrewProfile(container, params = {}) {
           </svg>
         </div>
 
-        <div class="nameplate-plate ${esc(profile.nameplate || 'default')}" style="display: inline-block; padding: 0.4rem 1.2rem; border-radius: 4px; margin-bottom: 0.5rem;">
-          <div style="font-family: var(--font-display); font-size: 1.3rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-bright); text-shadow: var(--engrave);">
+        <div class="nameplate-plate ${esc(profile.nameplate || 'default')}" style="display: inline-block; padding: 0.4rem 1.2rem; border-radius: 0; margin-bottom: 0.5rem;">
+          <div style="font-family: var(--font-display); font-size: var(--fs-heading); font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-bright); text-shadow: var(--engrave);">
             ${esc(profile.display_name)}
           </div>
         </div>
 
         <div style="display: flex; justify-content: center; align-items: center; gap: 0.75rem; flex-wrap: wrap; margin-bottom: 1rem;">
           <span class="eyebrow" style="color: var(--accent-amber);">${esc(profile.team_id ? profile.team_id.toUpperCase() : 'AVALON')} GUILD</span>
-          ${profile.title ? `<span class="tag" style="background: var(--plate-200); border: 1px solid var(--accent-gold); color: var(--accent-gold); font-family: var(--font-mono); font-size: 0.75rem;">${esc(profile.title)}</span>` : ''}
+          ${profile.title ? `<span class="tag" style="background: var(--plate-200); border: 1px solid var(--accent-gold); color: var(--accent-gold); font-family: var(--font-mono); font-size: var(--fs-caption);">${esc(profile.title)}</span>` : ''}
         </div>
 
         <div style="display: flex; justify-content: center; margin-top: 0.75rem;">
@@ -109,37 +109,37 @@ export async function renderCrewProfile(container, params = {}) {
 
       <!-- Pinned Plates -->
       <div class="holo-card" style="margin-bottom: 1.5rem;">
-        <h3 class="section-title" style="font-size: 0.95rem; margin-bottom: 1rem; color: var(--accent-gold);">PINNED COMMENDATIONS</h3>
+        <h3 class="section-title" style="font-size: var(--fs-body-sm); margin-bottom: 1rem; color: var(--accent-gold);">PINNED COMMENDATIONS</h3>
         ${pinnedCards ? `
           <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 0.75rem;">
             ${pinnedCards}
           </div>
         ` : `
-          <p style="font-family: var(--font-mono); font-size: 0.8rem; color: var(--text-muted); margin: 0;">No commendations pinned to active dress.</p>
+          <p style="font-family: var(--font-mono); font-size: var(--fs-small); color: var(--text-muted); margin: 0;">No commendations pinned to active dress.</p>
         `}
       </div>
 
       <!-- Service Records (Totals) -->
       <div class="m-grid-1" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 0.75rem; margin-bottom: 1.5rem;">
         <div class="holo-card" style="text-align: center; padding: 1rem 0.5rem;">
-          <div style="font-family: var(--font-mono); font-size: 1.25rem; font-weight: 700; color: var(--accent-gold);">${counts.campaign}</div>
-          <div class="eyebrow" style="font-size: 0.68rem; margin-top: 0.25rem;">Campaign</div>
+          <div style="font-family: var(--font-mono); font-size: var(--fs-heading); font-weight: 700; color: var(--accent-gold);">${counts.campaign}</div>
+          <div class="eyebrow" style="font-size: var(--fs-label); margin-top: 0.25rem;">Campaign</div>
         </div>
         <div class="holo-card" style="text-align: center; padding: 1rem 0.5rem;">
-          <div style="font-family: var(--font-mono); font-size: 1.25rem; font-weight: 700; color: var(--accent-gold);">${counts.craft}</div>
-          <div class="eyebrow" style="font-size: 0.68rem; margin-top: 0.25rem;">Craft</div>
+          <div style="font-family: var(--font-mono); font-size: var(--fs-heading); font-weight: 700; color: var(--accent-gold);">${counts.craft}</div>
+          <div class="eyebrow" style="font-size: var(--fs-label); margin-top: 0.25rem;">Craft</div>
         </div>
         <div class="holo-card" style="text-align: center; padding: 1rem 0.5rem;">
-          <div style="font-family: var(--font-mono); font-size: 1.25rem; font-weight: 700; color: var(--accent-gold);">${counts.learn}</div>
-          <div class="eyebrow" style="font-size: 0.68rem; margin-top: 0.25rem;">Learn</div>
+          <div style="font-family: var(--font-mono); font-size: var(--fs-heading); font-weight: 700; color: var(--accent-gold);">${counts.learn}</div>
+          <div class="eyebrow" style="font-size: var(--fs-label); margin-top: 0.25rem;">Learn</div>
         </div>
         <div class="holo-card" style="text-align: center; padding: 1rem 0.5rem;">
-          <div style="font-family: var(--font-mono); font-size: 1.25rem; font-weight: 700; color: var(--accent-gold);">${counts.crew}</div>
-          <div class="eyebrow" style="font-size: 0.68rem; margin-top: 0.25rem;">Crew</div>
+          <div style="font-family: var(--font-mono); font-size: var(--fs-heading); font-weight: 700; color: var(--accent-gold);">${counts.crew}</div>
+          <div class="eyebrow" style="font-size: var(--fs-label); margin-top: 0.25rem;">Crew</div>
         </div>
         <div class="holo-card" style="text-align: center; padding: 1rem 0.5rem;">
-          <div style="font-family: var(--font-mono); font-size: 1.25rem; font-weight: 700; color: var(--accent-gold);">${profile.field_manual_count || 0}/20</div>
-          <div class="eyebrow" style="font-size: 0.68rem; margin-top: 0.25rem;">Field Manual</div>
+          <div style="font-family: var(--font-mono); font-size: var(--fs-heading); font-weight: 700; color: var(--accent-gold);">${profile.field_manual_count || 0}/20</div>
+          <div class="eyebrow" style="font-size: var(--fs-label); margin-top: 0.25rem;">Field Manual</div>
         </div>
       </div>
     </div>

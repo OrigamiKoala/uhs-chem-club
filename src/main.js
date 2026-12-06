@@ -16,6 +16,7 @@ import { progressionFeed } from './progression/feed.js';
 import { initPwaAndOrientation } from './pwa-install.js';
 import { sync } from './sync.js';
 import { initAnalytics } from './analytics.js';
+import { beginLoading, afterPaint } from './ui/loading-screen.js';
 
 /** Guild liveries, keyed by team id. Legacy ids are aliased in session.js. */
 const TEAM_LIVERY = {
@@ -31,6 +32,12 @@ const TEAM_LIVERY = {
 
 async function bootstrapApp() {
   const appContainer = document.getElementById('app');
+
+  // The loading plate is up from the first paint (index.html). Hold it through
+  // building the ship and the first route, and make sure it has been drawn
+  // before that work blocks the page.
+  const endBootLoading = beginLoading();
+  await afterPaint();
 
   // Initialize Vercel Analytics
   initAnalytics();
@@ -86,6 +93,7 @@ async function bootstrapApp() {
   // 3. Start Client Router immediately (foreground displays with zero network delay)
   const router = new Router(appContainer);
   router.init();
+  endBootLoading();
 
   // 4. Fetch Initial Bootstrap Config & User State asynchronously
   try {

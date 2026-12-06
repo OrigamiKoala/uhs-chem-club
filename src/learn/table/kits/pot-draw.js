@@ -52,7 +52,7 @@ export const frameOf = b => ({
   size: (k, min = 6.5) => Math.max(min, k * b.sc)
 });
 
-export const topOf = (f, lay) => (lay.dials.length ? lay.dials.reduce((a, d) => Math.max(a, d.y), 0) - lay.box.y0 + 3.6 : 10);
+export const topOf = (f, lay) => (f.props?.ctop != null ? f.props.ctop : (lay.dials.length ? lay.dials.reduce((a, d) => Math.max(a, d.y), 0) - lay.box.y0 + 5.8 : 10));
 
 export function paintFixture(ctx, f, state, b) {
   const h = fixtureHandler(f.kind);

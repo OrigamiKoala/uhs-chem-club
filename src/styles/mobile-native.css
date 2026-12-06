@@ -88,7 +88,7 @@ body.touch-primary:not(.touch-walking) #fps-interact-prompt { display: none !imp
     border-bottom: 1px solid var(--border-durasteel);
   }
   .in-world-terminal .terminal-header .section-title {
-    font-size: 0.92rem !important;
+    font-size: var(--fs-body-sm) !important;
     margin: 0 !important;
   }
   .in-world-terminal .terminal-header .eyebrow { display: none; }
@@ -126,12 +126,12 @@ body.touch-primary:not(.touch-walking) #fps-interact-prompt { display: none !imp
   .lq-tstrip .learn-host-back {
     min-height: 34px !important;
     padding: 0 10px !important;
-    font-size: 0.62rem;
+    font-size: var(--fs-label);
     letter-spacing: 0.08em;
     white-space: nowrap;
   }
   .lq-tstrip .lq-prompt,
-  .lq-tstrip .lq-prompt-body { font-size: 0.76rem !important; line-height: 1.25 !important; }
+  .lq-tstrip .lq-prompt-body { font-size: var(--fs-caption) !important; line-height: 1.25 !important; }
   .lq-tstrip .lq-prompt-body { -webkit-line-clamp: 2; }
   .lq-tstrip .lq-lamp { width: 10px; min-width: 10px; height: 10px; min-height: 10px; padding: 0; }
   /* At lamp size there is no room for the stage number; it stays in the
@@ -189,10 +189,10 @@ body.touch-primary:not(.touch-walking) #fps-interact-prompt { display: none !imp
     padding-bottom: 0.35rem !important;
   }
   .story-briefing-modal h2,
-  .campaign-story-modal h2 { font-size: 0.95rem !important; }
+  .campaign-story-modal h2 { font-size: var(--fs-body-sm) !important; }
   .story-novel-box { min-height: 0; padding: 0.6rem 0.85rem; }
   .story-novel-header { margin-bottom: 0.4rem; padding-bottom: 0.3rem; }
-  .story-novel-text { font-size: 0.92rem; line-height: 1.5; margin-bottom: 0.5rem; }
+  .story-novel-text { font-size: var(--fs-body-sm); line-height: 1.5; margin-bottom: 0.5rem; }
   .story-novel-footer { padding-top: 0.4rem; }
   .story-novel-hint { display: none; }
   .story-briefing-modal > div:last-child,
@@ -266,7 +266,7 @@ body.touch-primary:not(.touch-walking) #fps-interact-prompt { display: none !imp
   .learn-walk-hud .learn-walk-toggle,
   .learn-walk-prog { display: none; }
   .learn-walk-identity { display: contents; }
-  .learn-walk-name { margin: 0 0.15rem; font-size: 0.74rem; white-space: nowrap; }
+  .learn-walk-name { margin: 0 0.15rem; font-size: var(--fs-caption); white-space: nowrap; }
   .learn-walk-keys { margin: 0; flex-wrap: nowrap; }
   .learn-walk-hud .quest-btn-sm,
   .learn-walk-hud .btn-primary.quest-btn-sm {
@@ -299,7 +299,7 @@ body.touch-primary:not(.touch-walking) #fps-interact-prompt { display: none !imp
   .learn-sites-terminal > p { display: none; }
   .learn-site-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.4rem; margin-top: 0; }
   .learn-site-row { padding: 0.4rem 0.55rem; }
-  .learn-site-title { font-size: 0.84rem; }
+  .learn-site-title { font-size: var(--fs-detail); }
   .learn-site-open { min-height: 40px !important; }
 
   /* ---------------------------------------------------------------
@@ -314,8 +314,8 @@ body.touch-primary:not(.touch-walking) #fps-interact-prompt { display: none !imp
   .glass-panel.page-header { padding: 0.5rem 0.8rem; margin-bottom: 0.6rem; }
   .page-header-body { flex-direction: row; flex-wrap: nowrap; align-items: center; gap: 0.75rem; text-align: left; }
   .page-header-body > div:first-child { min-width: 0; }
-  .page-title { font-size: 1.05rem; margin: 0; }
-  .page-sub { font-size: 0.8rem; margin-top: 0.15rem; line-height: 1.4; }
+  .page-title { font-size: var(--fs-headline); margin: 0; }
+  .page-sub { font-size: var(--fs-small); margin-top: 0.15rem; line-height: 1.4; }
   .page-actions { width: auto; flex-wrap: nowrap; flex: none; gap: 0.5rem; }
   .page-actions .btn-primary,
   .page-actions .btn-secondary {
@@ -323,7 +323,7 @@ body.touch-primary:not(.touch-walking) #fps-interact-prompt { display: none !imp
     min-height: 40px !important;
     padding: 0 14px;
     margin: 0 !important;
-    font-size: 0.72rem;
+    font-size: var(--fs-caption);
     white-space: nowrap;
   }
 
@@ -352,7 +352,7 @@ body.touch-primary:not(.touch-walking) #fps-interact-prompt { display: none !imp
     flex-direction: column;
     justify-content: center;
   }
-  .m-landing .landing-title { font-size: 1.6rem !important; margin: 0 !important; }
+  .m-landing .landing-title { font-size: var(--fs-display) !important; margin: 0 !important; }
   .m-landing .landing-body > div:nth-child(2) { margin: 0.5rem 0 0.6rem !important; }
   .m-landing .page-sub { margin: 0 auto 0.6rem !important; }
   .m-landing .m-cta-stack { gap: 0.45rem !important; max-width: 300px !important; width: 100%; }
@@ -449,8 +449,8 @@ body.touch-primary:not(.touch-walking) #fps-interact-prompt { display: none !imp
     min-height: 0;
     overflow-y: auto;
   }
-  .galaxy-plate-name { font-size: 1rem; }
-  .galaxy-plate-line { font-size: 0.8rem; line-height: 1.35; }
+  .galaxy-plate-name { font-size: var(--fs-body); }
+  .galaxy-plate-line { font-size: var(--fs-small); line-height: 1.35; }
   .galaxy-plate-actions { min-width: 0; align-self: end; }
   .galaxy-plate-actions > * { min-height: 40px !important; }
   .galaxy-legend,
@@ -471,7 +471,7 @@ body.touch-primary:not(.touch-walking) #fps-interact-prompt { display: none !imp
 
   /* ---------- Tab rows inside a terminal ---------- */
   .casefile-tabs { margin-bottom: 0.5rem !important; }
-  .casefile-tabs .map-tab { padding: 0 8px !important; font-size: 0.66rem !important; }
+  .casefile-tabs .map-tab { padding: 0 8px !important; font-size: var(--fs-label) !important; }
   .notebook-controls { flex-direction: row !important; flex-wrap: wrap; align-items: center; }
   .notebook-controls > * { flex: 1 1 auto; }
 
@@ -479,7 +479,7 @@ body.touch-primary:not(.touch-walking) #fps-interact-prompt { display: none !imp
   .m-drills { gap: 0.6rem; }
   .drill-modes { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.5rem; }
   .drill-card { padding: 0.6rem 0.8rem; gap: 0.3rem; }
-  .drill-card-title { font-size: 0.95rem; }
+  .drill-card-title { font-size: var(--fs-body-sm); }
 
   /* A round in play: the whole glass, four answers as two rows of two, and
      Next where the right thumb already is. */
@@ -519,7 +519,7 @@ body.touch-primary:not(.touch-walking) #fps-interact-prompt { display: none !imp
   }
   .drill-run-top .quest-btn-sm { min-height: 34px !important; }
   .drill-pips { margin-bottom: 0.5rem; }
-  .drill-question { font-size: 0.98rem; line-height: 1.4; margin-bottom: 0.55rem; }
+  .drill-question { font-size: var(--fs-body); line-height: 1.4; margin-bottom: 0.55rem; }
   .drill-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.4rem; }
   .drill-feedback { margin-top: 0.45rem; }
   .drill-run-foot {
@@ -529,7 +529,7 @@ body.touch-primary:not(.touch-walking) #fps-interact-prompt { display: none !imp
     padding-top: 0.45rem;
   }
   .drill-result { padding: 0.8rem 1rem; }
-  .drill-result-title { font-size: 1.2rem; }
+  .drill-result-title { font-size: var(--fs-lead); }
 
   /* ---------- Practice and worked problems at a bench ---------- */
   body.bench-deployed .modal-container:has(.lq-practice-options),
@@ -564,7 +564,7 @@ body.touch-primary:not(.touch-walking) #fps-interact-prompt { display: none !imp
   .modal-container.modal-fullscreen-practice .modal-card:not(:has(.bp-worked)) { display: flex; flex-direction: column; }
   .modal-card > .lq-practice-keys { margin-top: auto; }
   .lq-modal-head { padding-bottom: 0.35rem; margin-bottom: 0.5rem; }
-  .lq-practice-question { max-width: none; font-size: 0.95rem; line-height: 1.4; margin: 0 0 0.5rem; }
+  .lq-practice-question { max-width: none; font-size: var(--fs-body-sm); line-height: 1.4; margin: 0 0 0.5rem; }
   .lq-practice-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.4rem; }
   .lq-practice-opt { width: auto; min-height: 44px; }
   .lq-practice-keys .btn-secondary,
@@ -572,7 +572,7 @@ body.touch-primary:not(.touch-walking) #fps-interact-prompt { display: none !imp
   .lq-practice-keys { justify-content: flex-end; }
   .lq-practice-feedback { min-height: 0; margin-bottom: 0.5rem; }
   .lq-practice-options { margin-bottom: 0.5rem; }
-  .lq-practice-verdict { font-size: 0.9rem; line-height: 1.4; padding: 0.4rem 0.7rem; }
+  .lq-practice-verdict { font-size: var(--fs-detail); line-height: 1.4; padding: 0.4rem 0.7rem; }
 
   /* ---------- Sign in and registration: fields two across ----------
      Two fields side by side keep the form on one screen, and keep the
@@ -606,7 +606,7 @@ body.touch-primary:not(.touch-walking) #fps-interact-prompt { display: none !imp
     grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
     gap: 0.4rem !important;
   }
-  .m-register .bg-option { padding: 6px 4px !important; min-height: 42px; justify-content: center; font-size: 0.72rem; }
+  .m-register .bg-option { padding: 6px 4px !important; min-height: 42px; justify-content: center; font-size: var(--fs-caption); }
   .m-register > .glass-panel,
   .m-onboarding > .glass-panel { padding: 0.7rem 0.9rem; }
 
@@ -656,7 +656,7 @@ body.touch-primary:not(.touch-walking) #fps-interact-prompt { display: none !imp
     padding: 18px max(16px, env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
     border: 0;
     background: linear-gradient(180deg, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.82) 55%);
-    font-size: 0.8rem;
+    font-size: var(--fs-small);
     line-height: 1.35;
   }
   .cinematic-caption-bar:empty { display: none; }
@@ -664,7 +664,7 @@ body.touch-primary:not(.touch-walking) #fps-interact-prompt { display: none !imp
     top: max(8px, env(safe-area-inset-top));
     right: max(10px, env(safe-area-inset-right));
     padding: 6px 10px;
-    font-size: 0.6rem;
+    font-size: var(--fs-label);
   }
   .cinematic-skip-cue span { display: none; }
   .cinematic-skip-cue::after { content: 'TAP TO SKIP'; }

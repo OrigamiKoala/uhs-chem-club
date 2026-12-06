@@ -1266,7 +1266,7 @@ export class LearnFrame {
     const kit = this.tourTable && st.fx ? getKit(this.tourTable.kit) : null;
     const f = kit && this.tourTable.fixtures?.[st.fx];
     if (!f || !kit.demoOf || !kit.paintFixture) return '';
-    return '<canvas class="lq-tour-clip" data-clip="1" width="320" height="180" style="display:block;width:100%;max-width:320px;margin:0 auto 10px;background:#100f0c;border:1px solid #3a352e"></canvas>';
+    return '<canvas class="lq-tour-clip" data-clip="1" width="320" height="180" style="display:block;width:100%;max-width:320px;margin:0 auto 10px;background:#100f0c;border:1px solid var(--plate-500)"></canvas>';
   }
 
   startTourClip(st) {
@@ -1754,7 +1754,7 @@ export class LearnFrame {
           <span class="tag live">${i + 1} / ${total}</span>
         </div>
         <div id="lq-debrief-transmission" class="lq-modal-tx"></div>
-        ${s.orbitals ? '<div id="lq-debrief-orbitals" style="margin: 0.5rem 0 1rem; border: 1px solid #2e2a26; border-radius: 4px; overflow: hidden; background: #0d0c0a;"></div>' : ''}
+        ${s.orbitals ? '<div id="lq-debrief-orbitals" style="margin: 0.5rem 0 1rem; border: 1px solid var(--plate-400); border-radius: 0; overflow: hidden; background: #0d0c0a;"></div>' : ''}
         <div class="debrief-controls-left lq-modal-keys">
           <button type="button" class="btn-secondary" data-step="-1" ${i === 0 ? 'disabled' : ''}>Back</button>
           ${last

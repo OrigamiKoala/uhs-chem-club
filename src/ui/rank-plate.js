@@ -21,7 +21,7 @@ export function renderRankPlate({ level = 1, customTitle, subtext }) {
       <span class="rank-plate-eyebrow">AVALON QUARTERMASTER ISSUE</span>
       <div class="rank-plate-num">${level}</div>
       <div class="rank-plate-title">${esc(title)}</div>
-      ${subtext ? `<div style="font-family: var(--font-mono); font-size: 0.72rem; color: var(--text-secondary); margin-top: 0.35rem;">${esc(subtext)}</div>` : ''}
+      ${subtext ? `<div style="font-family: var(--font-mono); font-size: var(--fs-caption); color: var(--text-secondary); margin-top: 0.35rem;">${esc(subtext)}</div>` : ''}
     </div>
   `;
 }

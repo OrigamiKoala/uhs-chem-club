@@ -136,7 +136,7 @@ export function solidTestFixture(id, at, { tests = TESTS, T0 = 0, maxT = 2000, v
   return {
     fixture: {
       id, kind: 'solidtest', label: title, at: { ...at }, size: { w, h }, dials, ...(window ? { noRun: true } : { runLabel }),
-      props: { backdrop: true, slot: slotId, tests: list, T0, maxT, view, top, hideFooter, tickLabels: true }
+      props: { backdrop: true, slot: slotId, tests: list, T0, maxT, view, ctop: top, hideFooter, tickLabels: true }
     },
     slot: { id: slotId, label: ' ', at: { x: x0 + 13.5, y: y0 + top + 12.2 }, size: { w: 22, h: 16 } },
     slotId,
@@ -347,7 +347,7 @@ function dressTester(f, state, c) {
     const show = r.test === 'strike' && live.f.props.view !== 'window' && live.f.props.view !== 'both';
     group.visible = show;
     if (!show) return;
-    const py = (live.f.props.top || 10) + 1;
+    const py = (live.f.props.ctop ?? live.f.props.top ?? 10) + 1;
     const pl = toPlate({ x: box.x0 + PANEL.x + PANEL.w / 2, y: box.y0 + py + PANEL.h * 0.55 });
     pivot.position.set(pl.x + 8.5 * s, ground + 4.5 * s, pl.z);
     intact.position.set(pl.x, ground + 1.9 * s, pl.z);

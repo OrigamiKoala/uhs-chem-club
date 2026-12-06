@@ -46,18 +46,18 @@ export function vesselDress(vessels) {
       const seen = new Set();
       for (const sp of list) {
         const w = sp.w * s; const d = (sp.d ?? sp.w) * s; const h = sp.h * s;
-        const geom = [sp.shape || 'beaker', w.toFixed(5), d.toFixed(5), h.toFixed(5), unit?.toFixed(7)].join('|');
+        const geom = [sp.shape || 'beaker', w.toFixed(5), d.toFixed(5), h.toFixed(5)].join('|');
         let rec = live.get(sp.key);
         if (!rec || rec.geom !== geom) {
           if (rec) group.remove(rec.v.group);
-          rec = { geom, v: createVessel(THREE, { own, mats, shape: sp.shape || 'beaker', w, d, h, unit }) };
+          rec = { geom, v: createVessel(THREE, { own, mats, shape: sp.shape || 'beaker', w, d, h, unit: sp.unit ?? unit }) };
           live.set(sp.key, rec);
           group.add(rec.v.group);
         }
         const at = toPlate({ x: box.x0 + sp.x, y: box.y0 + sp.y });
         rec.v.group.position.set(at.x, ground + 0.001, at.z);
         rec.v.group.visible = true;
-        rec.v.set(sp, still);
+        rec.v.set({ ...sp, ...(unit != null && sp.unit == null ? { unit } : {}) }, still);
         seen.add(sp.key);
       }
       for (const [k, rec] of live) if (!seen.has(k)) rec.v.group.visible = false;

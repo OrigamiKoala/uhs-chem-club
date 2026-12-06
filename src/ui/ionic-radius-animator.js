@@ -100,11 +100,11 @@ export function mountIonicRadius(view, wrap, spec, still) {
   // 1. Controls bar
   const bar = document.createElement('div');
   bar.className = 'lq-ir-bar';
-  bar.style.cssText = 'display:flex;gap:4px;padding:6px 8px;background:#14120f;border-bottom:1px solid #2e2a26;flex-wrap:wrap;align-items:center;';
+  bar.style.cssText = 'display:flex;gap:4px;padding:6px 8px;background:#14120f;border-bottom:1px solid var(--plate-400);flex-wrap:wrap;align-items:center;';
 
   const label = document.createElement('span');
   label.textContent = 'ACTION:';
-  label.style.cssText = 'font-family:ui-monospace,monospace;font-size:10px;font-weight:bold;color:#8c8376;margin-right:2px;';
+  label.style.cssText = 'font-family:ui-monospace,monospace;font-size:var(--fs-label);font-weight:bold;color:#8c8376;margin-right:2px;';
   bar.appendChild(label);
 
   const modeButtons = [];
@@ -113,7 +113,7 @@ export function mountIonicRadius(view, wrap, spec, still) {
     btn.type = 'button';
     btn.textContent = m.label;
     const isAct = m.id === currentMode.id;
-    btn.style.cssText = `font-family:ui-monospace,monospace;font-size:10px;padding:3px 8px;cursor:pointer;border:1px solid ${isAct ? '#d99423' : '#3e3933'};background:${isAct ? '#2a2214' : '#1a1815'};color:${isAct ? '#d99423' : '#a59c86'};border-radius:2px;`;
+    btn.style.cssText = `font-family:ui-monospace,monospace;font-size:var(--fs-label);padding:3px 8px;cursor:pointer;border:1px solid ${isAct ? 'var(--accent-amber)' : 'var(--plate-500)'};background:${isAct ? '#2a2214' : '#1a1815'};color:${isAct ? 'var(--accent-amber)' : 'var(--text-secondary)'};border-radius:0;`;
     btn.addEventListener('click', () => {
       if (currentMode.id === m.id) {
         animTime = 0;
@@ -138,7 +138,7 @@ export function mountIonicRadius(view, wrap, spec, still) {
   const replayBtn = document.createElement('button');
   replayBtn.type = 'button';
   replayBtn.textContent = '⟳ Replay';
-  replayBtn.style.cssText = 'margin-left:auto;font-family:ui-monospace,monospace;font-size:10px;padding:3px 8px;cursor:pointer;border:1px solid #3e3933;background:#1a1815;color:#a59c86;border-radius:2px;';
+  replayBtn.style.cssText = 'margin-left:auto;font-family:ui-monospace,monospace;font-size:var(--fs-label);padding:3px 8px;cursor:pointer;border:1px solid var(--plate-500);background:#1a1815;color:var(--text-secondary);border-radius:0;';
   replayBtn.addEventListener('click', () => {
     animTime = 0;
   });
@@ -147,12 +147,12 @@ export function mountIonicRadius(view, wrap, spec, still) {
   // 2. Status readout banner
   const statusBar = document.createElement('div');
   statusBar.className = 'lq-ir-status';
-  statusBar.style.cssText = 'padding:6px 12px;font-family:ui-monospace,monospace;font-size:11px;background:#0d0c0a;border-bottom:1px solid #24201c;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;';
+  statusBar.style.cssText = 'padding:6px 12px;font-family:ui-monospace,monospace;font-size:var(--fs-label);background:#0d0c0a;border-bottom:1px solid #24201c;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;';
 
   const updateStatus = () => {
     statusBar.innerHTML = `
       <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-        <span style="display:inline-block;padding:1px 6px;background:${currentMode.tagColor}22;color:${currentMode.tagColor};border:1px solid ${currentMode.tagColor}44;font-size:10px;font-weight:700;border-radius:2px;">${currentMode.tag}</span>
+        <span style="display:inline-block;padding:1px 6px;background:${currentMode.tagColor}22;color:${currentMode.tagColor};border:1px solid ${currentMode.tagColor}44;font-size:var(--fs-label);font-weight:700;border-radius:0;">${currentMode.tag}</span>
         <span style="color:#dcd6cc;font-weight:600;">${currentMode.metric}</span>
       </div>
     `;

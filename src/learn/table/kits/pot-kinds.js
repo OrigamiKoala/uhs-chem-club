@@ -21,6 +21,7 @@ import { registerFixture, registerPiece } from './pot-registry.js';
 import { frameOf, topOf, say, slab } from './pot-draw.js';
 import { seatedIn, dialAt } from './pot-read.js';
 import { contentTop } from './heat-draw.js';
+import { buildLabContainer3d } from './pot-props3d.js';
 import { parseEquation, parseFormula, pretty, chargeText, equationText } from '../../engine/reactdata.js';
 import {
   KINDS, KIND_LABEL, GAS_TEST_ORDER, GAS_TESTS, oxNumbers, electronFlow, protonTransfer, kindsFull, oxygenOf, gasTest, burnPlan
@@ -99,11 +100,11 @@ export function windowFixture(id, at, { mode, cases, dialLabel = 'Pot', title = 
   const shortLabel = name => (dialLabel && name.startsWith(`${dialLabel} `) ? name.slice(dialLabel.length + 1) : name);
   const dials = cases.length > 1 ? { pot: { min: 1, max: cases.length, step: 1, value: 1, label: dialLabel, labels: cases.map(c => shortLabel(c.name)) } } : {};
   const nd = Object.keys(dials).length;
-  const top = nd ? contentTop(nd) + 3.4 : contentTop(0);
+  const top = nd ? 16.0 + (nd - 1) * 8.0 : contentTop(0);
   const h = Math.round((top + picture + 7.5) * 10) / 10;
   return {
     id, kind: 'kwindow', label: title, at: { ...at }, size: { w, h }, dials, ...(mode === 'numbers' ? { noRun: true } : { runLabel }),
-    props: { backdrop: true, mode, cases, picture, top, ...(nd ? { grab: { pot: 3.4 }, dialIndent: 5 } : {}) }
+    props: { backdrop: true, mode, cases, picture, ctop: top, ...(nd ? { grab: { pot: 3.4 }, dialIndent: 5 } : {}) }
   };
 }
 
@@ -248,6 +249,14 @@ function paintGjar(ctx, p, state, o) {
 registerPiece('gjar', {
   kind: { r: 7, rect: GJAR_RECT, nojoin: true },
   paint: paintGjar,
+  piece3d: (p, state, c) => buildLabContainer3d(c, {
+    shape: 'gas',
+    fillKind: p.props.empty ? 'empty' : 'gas',
+    fillColor: '#8a948a',
+    frosted: !p.props.empty,
+    title: p.label,
+    subtitle: p.props.empty ? 'empty' : 'gas'
+  }),
   faceKey: p => `gjar|${p.label}|${p.props.filled ? 1 : 0}|${p.props.empty ? 1 : 0}`,
   printed: p => String(p.label)
 });
@@ -311,12 +320,12 @@ registerFixture('burner', { paint: paintBurner, run: runBurner });
 /** The gas rig: a seat for a gas jar, a "Test" dial over the four tests, and a key that runs the test the dial is on. */
 export function gasrigFixture(id, at, { title = 'Gas tests', runLabel = 'Test', w = 70 } = {}) {
   const dials = { test: { min: 1, max: GAS_TEST_ORDER.length, step: 1, value: 1, label: 'Test', labels: GAS_TEST_ORDER.map(k => GAS_TESTS[k].label) } };
-  const top = contentTop(1) + 3.4;
+  const top = 16.0;
   const h = Math.round((top + 25 + 7.5) * 10) / 10;
   const x0 = at.x - w / 2; const y0 = at.y - h / 2;
   const seat = `${id}.seat`;
   return {
-    fixture: { id, kind: 'gasrig', label: title, at: { ...at }, size: { w, h }, dials, runLabel, props: { backdrop: true, seat, top, grab: { test: 3.4 }, dialIndent: 5 } },
+    fixture: { id, kind: 'gasrig', label: title, at: { ...at }, size: { w, h }, dials, runLabel, props: { backdrop: true, seat, ctop: top, grab: { test: 3.4 }, dialIndent: 5 } },
     slot: { id: seat, label: ' ', at: { x: x0 + 12, y: y0 + top + 10.5 }, size: { ...SEAT } },
     slotId: seat, size: { w, h }
   };

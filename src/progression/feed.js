@@ -70,7 +70,7 @@ class ProgressionFeed {
             ${renderRankPlate({ level: lvl, subtext: req ? `Requisition: ${req.name}` : '' })}
             <div class="glass-panel" style="margin-top: 1.25rem; text-align: left; border-left: 2px solid var(--accent-amber); padding: 0.9rem 1.15rem;">
               <div class="eyebrow lit" style="color: var(--accent-gold); margin-bottom: 0.35rem;">TRANSMISSION · ${esc(story.speaker || 'Vess')}</div>
-              <div style="font-family: var(--font-mono); font-size: 0.85rem; color: var(--text-bright); line-height: 1.5;">
+              <div style="font-family: var(--font-mono); font-size: var(--fs-detail); color: var(--text-bright); line-height: 1.5;">
                 "${esc(story.text)}"
               </div>
             </div>
@@ -106,7 +106,7 @@ class ProgressionFeed {
             ${story ? `
               <div class="glass-panel" style="margin-top: 1.25rem; text-align: left; border-left: 2px solid var(--accent-amber); padding: 0.85rem 1rem;">
                 <div class="eyebrow lit" style="color: var(--accent-gold); margin-bottom: 0.25rem;">TRANSMISSION · ${esc(story.speaker || 'Vess')}</div>
-                <div style="font-family: var(--font-mono); font-size: 0.82rem; color: var(--text-bright);">
+                <div style="font-family: var(--font-mono); font-size: var(--fs-small); color: var(--text-bright);">
                   "${esc(story.text)}"
                 </div>
               </div>
@@ -136,9 +136,9 @@ class ProgressionFeed {
             <div class="eyebrow lit" style="color: var(--accent-gold); margin-bottom: 0.5rem;">WEEKLY WATCH STANDING</div>
             <div class="stat-tile" style="display: inline-block; padding: 1.25rem 2rem; background: var(--plate-200); border: 1px solid var(--border-durasteel);">
               <div class="stat-label">Consecutive Weeks</div>
-              <div class="stat-value" style="font-size: 2.2rem; color: var(--accent-amber);">WATCH ${ev.watchCount}</div>
+              <div class="stat-value" style="font-size: var(--fs-hero); color: var(--accent-amber);">WATCH ${ev.watchCount}</div>
             </div>
-            <p style="font-family: var(--font-mono); font-size: 0.8rem; color: var(--text-secondary); margin-top: 0.9rem;">
+            <p style="font-family: var(--font-mono); font-size: var(--fs-small); color: var(--text-secondary); margin-top: 0.9rem;">
               You have stood active watch this week.
             </p>
             <div class="progression-moment-dismiss">

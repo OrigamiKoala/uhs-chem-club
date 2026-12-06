@@ -144,7 +144,7 @@ export class FpsControls {
       el.style.border = "1px solid #d99423";
       el.style.color = "#d99423";
       el.style.fontFamily = "'Quantico', 'JetBrains Mono', monospace";
-      el.style.fontSize = "13px";
+      el.style.fontSize = "var(--fs-small)";
       el.style.letterSpacing = "0.1em";
       el.style.pointerEvents = "none";
       el.style.display = "none";

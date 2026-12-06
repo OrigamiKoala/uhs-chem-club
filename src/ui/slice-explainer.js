@@ -33,7 +33,7 @@ export function mountSliceExplainer(mountEl) {
 
   const container = document.createElement('div');
   container.className = 'slice-explainer-view';
-  container.style.cssText = 'position:relative;width:100%;background:#0d0c0a;border:1px solid #332d26;border-radius:2px;overflow:hidden;';
+  container.style.cssText = 'position:relative;width:100%;background:#0d0c0a;border:1px solid var(--plate-400);border-radius:0;overflow:hidden;';
 
   // 3D Canvas wrapper
   const canvasWrap = document.createElement('div');
@@ -250,10 +250,10 @@ export function showSliceExplainerModal() {
 
   const html = `
     <div class="lq-slice-explainer-modal" style="max-width:520px;margin:auto;">
-      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;border-bottom:1px solid #29241f;padding-bottom:6px;">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;border-bottom:1px solid var(--plate-300);padding-bottom:6px;">
         <div>
-          <span class="eyebrow lit" style="color:#e59b24;font-size:10px;letter-spacing:1px;font-weight:700;">ORBITAL SLICING</span>
-          <h3 style="margin:2px 0 0;font-size:1.1rem;color:#dcd6cc;font-weight:700;">Cross-Sectional Slicing</h3>
+          <span class="eyebrow lit" style="color:#e59b24;font-size:var(--fs-label);letter-spacing:1px;font-weight:700;">ORBITAL SLICING</span>
+          <h3 style="margin:2px 0 0;font-size:var(--fs-lead);color:#dcd6cc;font-weight:700;">Cross-Sectional Slicing</h3>
         </div>
         <button type="button" class="btn-secondary quest-btn-sm" data-close-modal="true" style="padding:3px 8px;">✕</button>
       </div>

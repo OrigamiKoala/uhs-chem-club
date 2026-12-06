@@ -129,7 +129,7 @@ function button(text, active) {
   btn.type = 'button';
   btn.textContent = text;
   const paint = on => {
-    btn.style.cssText = `font-family:ui-monospace,monospace;font-size:10px;padding:3px 8px;cursor:pointer;border:1px solid ${on ? '#d99423' : '#3e3933'};background:${on ? '#2a2214' : '#1a1815'};color:${on ? '#d99423' : '#a59c86'};border-radius:2px;`;
+    btn.style.cssText = `font-family:ui-monospace,monospace;font-size:var(--fs-label);padding:3px 8px;cursor:pointer;border:1px solid ${on ? 'var(--accent-amber)' : 'var(--plate-500)'};background:${on ? '#2a2214' : '#1a1815'};color:${on ? 'var(--accent-amber)' : 'var(--text-secondary)'};border-radius:0;`;
   };
   paint(active);
   btn.paint = paint;
@@ -154,7 +154,7 @@ export function mountBondOverlap(view, wrap, spec = {}, still = false) {
   let syncScene = () => {};
 
   const bar = document.createElement('div');
-  bar.style.cssText = 'display:flex;gap:4px;padding:6px 8px;background:#14120f;border-bottom:1px solid #2e2a26;flex-wrap:wrap;align-items:center;';
+  bar.style.cssText = 'display:flex;gap:4px;padding:6px 8px;background:#14120f;border-bottom:1px solid var(--plate-400);flex-wrap:wrap;align-items:center;';
   const modeButtons = MODES.map(m => {
     const b = button(m.label, m.id === mode.id);
     b.addEventListener('click', () => {
@@ -175,7 +175,7 @@ export function mountBondOverlap(view, wrap, spec = {}, still = false) {
   bar.appendChild(replay);
 
   const status = document.createElement('div');
-  status.style.cssText = 'padding:6px 12px;font-family:ui-monospace,monospace;font-size:11px;background:#0d0c0a;border-bottom:1px solid #24201c;display:flex;align-items:center;gap:10px;flex-wrap:wrap;';
+  status.style.cssText = 'padding:6px 12px;font-family:ui-monospace,monospace;font-size:var(--fs-label);background:#0d0c0a;border-bottom:1px solid #24201c;display:flex;align-items:center;gap:10px;flex-wrap:wrap;';
 
   const slider = document.createElement('input');
   slider.type = 'range';
@@ -197,7 +197,7 @@ export function mountBondOverlap(view, wrap, spec = {}, still = false) {
   const distEl = document.createElement('span');
   distEl.style.cssText = 'color:#dcd6cc;font-weight:600;min-width:64px;';
   const legend = document.createElement('span');
-  legend.style.cssText = 'margin-left:auto;display:flex;gap:8px;font-size:10px;color:#a59c86;';
+  legend.style.cssText = 'margin-left:auto;display:flex;gap:8px;font-size:var(--fs-label);color:var(--text-secondary);';
   legend.innerHTML = '<span style="color:#e59b24">■ + phase</span><span style="color:#1a99e0">■ − phase</span><span style="color:#84c23d">■ both atoms</span>';
   status.append(tagEl, distEl, slider, legend);
 
@@ -206,7 +206,7 @@ export function mountBondOverlap(view, wrap, spec = {}, still = false) {
     const tag = bonded ? mode.tag : 'ORBITALS APPROACH';
     const col = bonded ? mode.tagColor : '#8c8376';
     tagEl.textContent = tag;
-    tagEl.style.cssText = `display:inline-block;padding:1px 6px;background:${col}22;color:${col};border:1px solid ${col}44;font-size:10px;font-weight:700;border-radius:2px;`;
+    tagEl.style.cssText = `display:inline-block;padding:1px 6px;background:${col}22;color:${col};border:1px solid ${col}44;font-size:var(--fs-label);font-weight:700;border-radius:0;`;
     distEl.textContent = `${Math.round(sepOf() * PM_PER_UNIT)} pm`;
     if (!scrubbing || document.activeElement !== slider) slider.value = String(Math.round(progress * 1000));
   }

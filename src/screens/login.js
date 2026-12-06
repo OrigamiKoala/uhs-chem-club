@@ -23,7 +23,7 @@ export function renderLogin(container) {
     <div class="screen-container m-screen m-login" style="max-width: 460px;">
       <div class="glass-panel">
         <div style="text-align: center; margin-bottom: 1.5rem;">
-          <h1 class="page-title" style="font-size: 1.5rem;">Sign In</h1>
+          <h1 class="page-title" style="font-size: var(--fs-display);">Sign In</h1>
         </div>
 
         <form id="login-form" novalidate>
@@ -54,7 +54,7 @@ export function renderLogin(container) {
         </button>
         <p class="form-help" style="display: block; text-align: center; margin-top: 0.5rem;">Guest progress is saved on this device only.</p>
 
-        <div class="m-foot m-foot-center" style="text-align: center; margin-top: 1.5rem; font-size: 0.85rem; color: var(--text-secondary);">
+        <div class="m-foot m-foot-center" style="text-align: center; margin-top: 1.5rem; font-size: var(--fs-detail); color: var(--text-secondary);">
           <a href="#/register" class="link-accent">Create account</a>
         </div>
       </div>

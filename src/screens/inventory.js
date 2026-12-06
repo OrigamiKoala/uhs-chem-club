@@ -50,7 +50,7 @@ export function renderInventory(container) {
     const terminalHeader = isT4 ? `
       <div class="terminal-header">
         <div>
-          <h2 class="section-title" style="font-size: 1.15rem; margin-top: 2px;">INVENTORY</h2>
+          <h2 class="section-title" style="font-size: var(--fs-lead); margin-top: 2px;">INVENTORY</h2>
         </div>
         <button type="button" id="close-inv-terminal-btn" class="terminal-close-btn">CLOSE</button>
       </div>
@@ -72,14 +72,14 @@ export function renderInventory(container) {
               <span class="eyebrow lit" style="color: var(--accent-gold);">STARTER TRINKET</span>
             </div>
             <div style="display: flex; gap: 1.2rem; align-items: center; flex-wrap: wrap;">
-              <div style="font-family: var(--font-mono); font-size: 1.1rem; color: var(--accent-gold); width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; background: var(--plate-300); border: 1px solid var(--border-durasteel);">
+              <div style="font-family: var(--font-mono); font-size: var(--fs-lead); color: var(--accent-gold); width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; background: var(--plate-300); border: 1px solid var(--border-durasteel);">
                 #${trinketData.roll || '20'}
               </div>
               <div class="inv-locker-text" style="flex: 1; min-width: 200px;">
-                <div style="font-family: var(--font-display); font-size: 1.05rem; font-weight: 600; color: var(--text-bright); text-transform: uppercase; letter-spacing: 0.1em;">
+                <div style="font-family: var(--font-display); font-size: var(--fs-headline); font-weight: 600; color: var(--text-bright); text-transform: uppercase; letter-spacing: 0.1em;">
                   ${esc(trinketData.name)}
                 </div>
-                <div style="font-size: 0.85rem; color: var(--text-secondary); margin-top: 0.2rem;">
+                <div style="font-size: var(--fs-detail); color: var(--text-secondary); margin-top: 0.2rem;">
                   ${esc(trinketData.desc)}
                 </div>
               </div>
@@ -104,20 +104,20 @@ export function renderInventory(container) {
                   <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 0.75rem; margin-bottom: 0.9rem;">
                     <div class="inv-card-title">
                       <span class="eyebrow" style="color: ${rarityColor};">${def.rarity}</span>
-                      <h3 style="font-family: var(--font-display); font-size: 1rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-bright); margin-top: 0.3rem; text-shadow: var(--engrave);">
+                      <h3 style="font-family: var(--font-display); font-size: var(--fs-body); font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-bright); margin-top: 0.3rem; text-shadow: var(--engrave);">
                         ${def.name}
                       </h3>
                     </div>
                     <span class="tag">x${inv.qty}</span>
                   </div>
 
-                  <div style="font-family: var(--font-mono); font-size: 0.74rem; letter-spacing: 0.05em; color: var(--text-secondary); margin-bottom: 1.25rem;">
+                  <div style="font-family: var(--font-mono); font-size: var(--fs-caption); letter-spacing: 0.05em; color: var(--text-secondary); margin-bottom: 1.25rem;">
                     ${def.effect}
                   </div>
 
                   <div style="margin-top: auto;">
                     ${def.usable ? `
-                      <button type="button" class="btn-primary use-item-btn m-tap" data-item-id="${inv.item_id}" style="width: 100%; font-size: 0.7rem; padding: 9px 16px; min-height: 38px;">
+                      <button type="button" class="btn-primary use-item-btn m-tap" data-item-id="${inv.item_id}" style="width: 100%; font-size: var(--fs-label); padding: 9px 16px; min-height: 38px;">
                         Use
                       </button>
                     ` : `

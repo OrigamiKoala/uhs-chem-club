@@ -42,7 +42,7 @@ const CSS = `
 #intro-bars .bar.bottom { bottom: 0; transform: translateY(100%); }
 #intro-bars.on .bar { transform: none; }
 #intro-bars .skip { position: absolute; right: 16px; bottom: calc(9vh - 34px); pointer-events: auto; background: none; border: 1px solid rgba(214,196,168,0.25);
-  color: var(--text-muted, #9a958c); font-family: var(--font-mono, monospace); font-size: 0.66rem; letter-spacing: 0.1em; padding: 4px 10px; cursor: pointer; }
+  color: var(--text-muted); font-family: var(--font-mono, monospace); font-size: var(--fs-label); letter-spacing: 0.1em; padding: 4px 10px; cursor: pointer; }
 body.intro-playing .touch-controls { display: none; }
 #intro-fade { position: fixed; inset: 0; background: #000; opacity: 0; pointer-events: none; z-index: 1002; transition: opacity 0.45s ease; }
 `;

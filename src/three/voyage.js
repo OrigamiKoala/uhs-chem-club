@@ -47,6 +47,7 @@
  */
 
 import * as THREE from "three";
+import { runWithLoading } from '../ui/loading-screen.js';
 import { createStarfield } from "./materials/starfield.js";
 import { createPlanetMaterial, createAtmosphereShell } from "./materials/celestial.js";
 import { doorways, roomAt, ROOMS, HULL, AIRLOCK_HATCH } from "./ship-rooms.js";
@@ -1260,7 +1261,11 @@ export class Voyage {
     this._emit();
     const q = this.queued;
     this.queued = null;
-    if (q && q.key !== this.parked?.key) this.request(q);
+    if (q && q.key !== this.parked?.key) {
+      // A world not yet built is built under the loading plate, not mid-frame.
+      if (st.hasWorld?.(q.key)) this.request(q);
+      else runWithLoading(() => this.request(q));
+    }
   }
 
   _showAirlockGuide() {

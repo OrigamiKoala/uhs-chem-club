@@ -9,7 +9,7 @@
   position: relative;
   background: var(--bg-card);
   border: 1px solid var(--border-durasteel);
-  border-radius: 4px;
+  border-radius: 0;
   padding: 1.35rem 1.4rem;
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.06),
@@ -38,7 +38,7 @@
 
 .holo-title {
   font-family: var(--font-display);
-  font-size: 1.05rem;
+  font-size: var(--fs-headline);
   font-weight: 600;
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -47,7 +47,7 @@
 }
 
 .holo-subtitle {
-  font-size: 0.88rem;
+  font-size: var(--fs-detail);
   color: var(--text-secondary);
   line-height: 1.5;
 }
@@ -98,13 +98,13 @@
   background: var(--plate-300);
   color: var(--text-primary);
   font-family: var(--font-display);
-  font-size: 0.7rem;
+  font-size: var(--fs-label);
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   padding: 6px 12px;
   border: 1px solid var(--border-durasteel);
-  border-radius: 2px;
+  border-radius: 0;
   cursor: pointer;
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.08),
@@ -133,12 +133,12 @@
 
 .stage-counter {
   font-family: var(--font-mono);
-  font-size: 0.7rem;
+  font-size: var(--fs-label);
   letter-spacing: 0.12em;
   color: var(--text-secondary);
   background: var(--plate-100);
   border: 1px solid var(--border-durasteel);
-  border-radius: 2px;
+  border-radius: 0;
   padding: 7px 11px;
   white-space: nowrap;
   box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.5);
@@ -180,12 +180,12 @@
 
 .stage-dot.completed {
   background: var(--accent-green);
-  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.5), var(--glow-green);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.5);
 }
 
 .stage-dot.active {
   background: var(--lamp-amber);
-  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.5), 0 0 6px rgba(240, 178, 70, 0.7);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.5);
 }
 
 /* ---- Polarity key ---- */
@@ -198,7 +198,7 @@
   padding: 8px 11px;
   pointer-events: auto;
   font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-size: var(--fs-caption);
   box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.75);
 }
 
@@ -241,7 +241,7 @@
   overscroll-behavior: contain;
   background: var(--bg-surface);
   border: 1px solid var(--border-durasteel);
-  border-radius: 4px;
+  border-radius: 0;
   padding: 1.15rem 1.4rem;
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.08),
@@ -262,7 +262,7 @@
 
 .stage-title {
   font-family: var(--font-display);
-  font-size: 1rem;
+  font-size: var(--fs-body);
   font-weight: 600;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -271,7 +271,7 @@
 
 .stage-shape {
   font-family: var(--font-mono);
-  font-size: 0.65rem;
+  font-size: var(--fs-label);
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--text-secondary);
@@ -280,17 +280,17 @@
 
 .stage-xp-tag {
   font-family: var(--font-mono);
-  font-size: 0.68rem;
+  font-size: var(--fs-label);
   color: var(--accent-amber);
   background: var(--plate-100);
-  border: 1px solid rgba(217, 148, 35, 0.3);
+  border: 1px solid color-mix(in srgb, var(--accent-amber) 30%, transparent);
   padding: 3px 8px;
   letter-spacing: 0.1em;
   white-space: nowrap;
 }
 
 .stage-instruction {
-  font-size: 0.95rem;
+  font-size: var(--fs-body-sm);
   color: var(--text-primary);
   margin-bottom: 0.9rem;
   line-height: 1.55;
@@ -316,7 +316,7 @@
 
 .arrow-counter {
   font-family: var(--font-mono);
-  font-size: 0.7rem;
+  font-size: var(--fs-label);
   letter-spacing: 0.1em;
   color: var(--text-muted);
   background: var(--plate-100);
@@ -329,13 +329,13 @@
 
 .stage-tip {
   font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-size: var(--fs-caption);
   letter-spacing: 0.04em;
   color: var(--text-secondary);
 }
 
 .stage-note {
-  font-size: 0.78rem;
+  font-size: var(--fs-small);
   color: var(--text-secondary);
   line-height: 1.5;
   background: var(--plate-100);
@@ -358,11 +358,11 @@
 
 .clean-streak {
   font-family: var(--font-mono);
-  font-size: 0.66rem;
+  font-size: var(--fs-label);
   letter-spacing: 0.16em;
   color: var(--accent-green);
   background: var(--plate-100);
-  border: 1px solid rgba(111, 143, 63, 0.35);
+  border: 1px solid color-mix(in srgb, var(--accent-green) 35%, transparent);
   padding: 7px 10px;
   white-space: nowrap;
 }
@@ -393,7 +393,7 @@
 
 .choice-option.selected {
   background: var(--plate-100);
-  border-color: rgba(217, 148, 35, 0.4);
+  border-color: color-mix(in srgb, var(--accent-amber) 40%, transparent);
   border-left-color: var(--accent-amber);
   box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.6);
 }
@@ -401,14 +401,14 @@
 /* A latched answer key. The marks are ink on a hairline rule — the palette is
    the brief's own --accent-green / --accent-danger, not a web-default red. */
 .choice-option.correct {
-  background: rgba(111, 143, 63, 0.14);
+  background: color-mix(in srgb, var(--accent-green) 14%, transparent);
   border-color: var(--border-durasteel);
   border-left-color: var(--accent-green);
   color: var(--text-bright);
 }
 
 .choice-option.incorrect {
-  background: rgba(168, 52, 42, 0.14);
+  background: color-mix(in srgb, var(--accent-danger) 14%, transparent);
   border-color: var(--border-durasteel);
   border-left-color: var(--accent-danger);
   color: var(--text-bright);
@@ -432,8 +432,8 @@
   color: var(--text-primary);
 }
 
-.choice-option:disabled.correct:hover { background: rgba(111, 143, 63, 0.14); }
-.choice-option:disabled.incorrect:hover { background: rgba(168, 52, 42, 0.14); }
+.choice-option:disabled.correct:hover { background: color-mix(in srgb, var(--accent-green) 14%, transparent); }
+.choice-option:disabled.incorrect:hover { background: color-mix(in srgb, var(--accent-danger) 14%, transparent); }
 
 /* ---- Rank rails ---- */
 .rank-list {
@@ -491,8 +491,8 @@
   display: flex;
   align-items: flex-start;
   gap: 0.7rem;
-  background: rgba(168, 52, 42, 0.12);
-  border: 1px solid rgba(168, 52, 42, 0.45);
+  background: color-mix(in srgb, var(--accent-danger) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent-danger) 45%, transparent);
   border-left: 3px solid var(--accent-danger);
   padding: 10px 13px;
   color: var(--text-bright);
@@ -502,21 +502,21 @@
 }
 
 .stage-error-banner.soft {
-  background: rgba(217, 148, 35, 0.1);
-  border-color: rgba(217, 148, 35, 0.4);
+  background: color-mix(in srgb, var(--accent-amber) 10%, transparent);
+  border-color: color-mix(in srgb, var(--accent-amber) 40%, transparent);
   border-left-color: var(--accent-amber);
 }
 
 .stage-error-banner.stage-success-banner {
-  background: rgba(111, 143, 63, 0.12);
-  border-color: rgba(111, 143, 63, 0.4);
+  background: color-mix(in srgb, var(--accent-green) 12%, transparent);
+  border-color: color-mix(in srgb, var(--accent-green) 40%, transparent);
   border-left-color: var(--accent-green);
 }
 
 /* The banner's leading mark: a stencilled glyph, not an emoji. */
 .banner-mark {
   font-family: var(--font-mono);
-  font-size: 0.95rem;
+  font-size: var(--fs-body-sm);
   line-height: 1.5;
   flex-shrink: 0;
   opacity: 0.9;
@@ -524,14 +524,14 @@
 
 .banner-title {
   font-family: var(--font-mono);
-  font-size: 0.78rem;
+  font-size: var(--fs-small);
   letter-spacing: 0.16em;
   text-transform: uppercase;
 }
 
 .banner-body {
   font-family: var(--font-main);
-  font-size: 0.86rem;
+  font-size: var(--fs-detail);
   color: var(--text-primary);
   margin-top: 3px;
   line-height: 1.5;
@@ -539,7 +539,7 @@
 
 .banner-meta {
   font-family: var(--font-mono);
-  font-size: 0.68rem;
+  font-size: var(--fs-label);
   letter-spacing: 0.14em;
   color: var(--accent-amber);
   margin-top: 8px;
@@ -550,7 +550,7 @@
   border: none;
   color: var(--text-muted);
   font-family: var(--font-mono);
-  font-size: 0.85rem;
+  font-size: var(--fs-detail);
   line-height: 1;
   padding: 2px 4px;
   cursor: pointer;
@@ -573,7 +573,7 @@
   inset: 0;
   pointer-events: none !important;
   z-index: 85;
-  background: radial-gradient(circle at center, rgba(168, 52, 42, 0.3) 0%, rgba(120, 22, 16, 0.6) 100%);
+  background: radial-gradient(circle at center, color-mix(in srgb, var(--accent-danger) 30%, transparent) 0%, color-mix(in srgb, color-mix(in srgb, var(--accent-danger) 65%, var(--plate-000)) 60%, transparent) 100%);
   opacity: 0;
   transition: opacity 0.4s ease-out;
 }
@@ -596,8 +596,7 @@
 .chem-card {
   background: var(--plate-000);
   border: 1px solid var(--border-durasteel);
-  border-left: 3px solid var(--accent-amber);
-  border-radius: 3px;
+  border-radius: 0;
   padding: 12px 14px;
   margin-bottom: 0.85rem;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 4px 12px rgba(0, 0, 0, 0.4);
@@ -613,24 +612,24 @@
 
 .chem-badge {
   font-family: var(--font-mono);
-  font-size: 0.62rem;
+  font-size: var(--fs-label);
   letter-spacing: 0.12em;
   color: var(--plate-000);
   background: var(--accent-amber);
   padding: 2px 7px;
-  border-radius: 2px;
+  border-radius: 0;
 }
 
 .chem-card-title {
   font-family: var(--font-mono);
-  font-size: 0.78rem;
+  font-size: var(--fs-small);
   color: var(--accent-gold);
   letter-spacing: 0.1em;
   text-transform: uppercase;
 }
 
 .chem-card-body {
-  font-size: 0.85rem;
+  font-size: var(--fs-detail);
   line-height: 1.55;
   color: var(--text-primary);
   margin: 0;
@@ -663,7 +662,7 @@
 
 .concept-badge {
   font-family: var(--font-mono);
-  font-size: 0.6rem;
+  font-size: var(--fs-label);
   letter-spacing: 0.18em;
   color: var(--plate-100);
   background: var(--accent-bronze);
@@ -672,7 +671,7 @@
 
 .concept-card-title {
   font-family: var(--font-mono);
-  font-size: 0.76rem;
+  font-size: var(--fs-caption);
   color: var(--accent-gold);
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -684,7 +683,7 @@
   border: 1px solid var(--border-durasteel);
   color: var(--text-muted);
   font-family: var(--font-mono);
-  font-size: 0.64rem;
+  font-size: var(--fs-label);
   letter-spacing: 0.14em;
   text-transform: uppercase;
   padding: 4px 9px;
@@ -709,7 +708,7 @@
 }
 
 .concept-card-intro {
-  font-size: 0.86rem;
+  font-size: var(--fs-detail);
   color: var(--text-primary);
   line-height: 1.5;
   margin-bottom: 8px;
@@ -730,7 +729,7 @@
    printed ink on a hairline rule — never as a glowing block. */
 .concept-pill {
   padding: 7px 10px;
-  font-size: 0.79rem;
+  font-size: var(--fs-small);
   line-height: 1.45;
   background: var(--plate-200);
   border-left: 2px solid var(--plate-500);
@@ -750,7 +749,7 @@
 .concept-pill.warning-pill strong { color: var(--accent-amber); }
 
 .concept-card-action {
-  font-size: 0.83rem;
+  font-size: var(--fs-small);
   color: var(--text-primary);
   line-height: 1.45;
   border-top: 1px solid var(--border-durasteel);
@@ -776,9 +775,9 @@
   align-items: baseline;
   background: var(--plate-100);
   border: 1px solid var(--border-durasteel);
-  border-left: 2px solid rgba(217, 148, 35, 0.4);
+  border-left: 2px solid color-mix(in srgb, var(--accent-amber) 40%, transparent);
   padding: 7px 11px;
-  font-size: 0.85rem;
+  font-size: var(--fs-detail);
   line-height: 1.5;
 }
 
@@ -786,7 +785,7 @@
 
 .hint-rung-label {
   font-family: var(--font-mono);
-  font-size: 0.6rem;
+  font-size: var(--fs-label);
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--accent-amber);
@@ -799,7 +798,7 @@
 
 .hint-rung-count {
   font-family: var(--font-mono);
-  font-size: 0.66rem;
+  font-size: var(--fs-label);
   opacity: 0.7;
 }
 
@@ -847,23 +846,23 @@
 .pylon-filament {
   width: 4px;
   height: 8px;
-  border-radius: 1px;
+  border-radius: 0;
   background: var(--plate-500);
   transition: all 0.25s ease;
 }
 
 .pylon-node.dark .pylon-filament {
-  background: #2a2520;
+  background: var(--plate-300);
 }
 
 .pylon-node.active {
   border-color: var(--accent-amber);
-  box-shadow: 0 0 8px rgba(224, 150, 48, 0.4);
+  box-shadow: none;
 }
 
 .pylon-node.active .pylon-filament {
   background: var(--accent-amber);
-  box-shadow: 0 0 6px var(--accent-amber);
+  box-shadow: none;
   animation: filament-pulse 1.5s infinite alternate;
 }
 
@@ -873,12 +872,12 @@
 
 .pylon-node.lit .pylon-filament {
   background: var(--accent-green);
-  box-shadow: 0 0 6px var(--accent-green);
+  box-shadow: none;
 }
 
 .pylon-num {
   font-family: var(--font-mono);
-  font-size: 0.55rem;
+  font-size: var(--fs-label);
   color: var(--text-muted);
   margin-top: 2px;
 }
@@ -900,7 +899,7 @@
 }
 
 .gardens-map.compact .gardens-header .eyebrow {
-  font-size: 0.55rem;
+  font-size: var(--fs-label);
 }
 
 .gardens-map.compact .pylon-grid {
@@ -963,7 +962,7 @@
   border: 1px solid var(--border-durasteel);
   position: relative;
   overflow: hidden;
-  border-radius: 2px;
+  border-radius: 0;
   box-shadow: inset 0 0 6px rgba(0, 0, 0, 0.8);
 }
 
@@ -973,14 +972,6 @@
   object-fit: cover;
   display: block;
   filter: contrast(1.1) brightness(0.85);
-}
-
-.transmission-silhouette {
-  position: absolute;
-  inset: 4px;
-  background: radial-gradient(circle, var(--accent-amber) 30%, transparent 70%);
-  opacity: 0.4;
-  mask-image: radial-gradient(circle, black 40%, transparent 80%);
 }
 
 .transmission-raster {
@@ -993,14 +984,14 @@
 }
 
 .transmission-speaker {
-  font-size: 0.62rem;
+  font-size: var(--fs-label);
   margin-bottom: 0.2rem;
   letter-spacing: 0.16em;
 }
 
 .transmission-text {
   font-family: var(--font-mono);
-  font-size: 0.82rem;
+  font-size: var(--fs-small);
   line-height: 1.4;
   color: var(--accent-gold);
 }
@@ -1024,7 +1015,7 @@
 
 .transmission-skip-hint {
   font-family: var(--font-mono);
-  font-size: 0.55rem;
+  font-size: var(--fs-label);
   letter-spacing: 0.14em;
   color: var(--text-muted);
   margin-top: 0.3rem;
@@ -1085,7 +1076,7 @@
   border-top: 1px solid var(--border-durasteel);
   padding: 12px 20px;
   font-family: var(--font-mono);
-  font-size: 0.88rem;
+  font-size: var(--fs-detail);
   color: var(--accent-gold);
   text-align: center;
   min-height: 48px;
@@ -1099,12 +1090,12 @@
   top: 14px;
   right: 18px;
   font-family: var(--font-mono);
-  font-size: 0.64rem;
+  font-size: var(--fs-label);
   letter-spacing: 0.16em;
   color: var(--text-muted);
   background: rgba(0, 0, 0, 0.6);
   padding: 4px 8px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid color-mix(in srgb, var(--text-bright) 10%, transparent);
 }
 
 /* ===================================================================
@@ -1130,12 +1121,12 @@
   border: 2px solid var(--accent-gold);
   color: var(--accent-gold);
   font-family: var(--font-mono);
-  font-size: 1.5rem;
+  font-size: var(--fs-display);
   font-weight: 700;
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: inset 0 0 10px rgba(195, 154, 99, 0.3);
+  box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.5);
 }
 
 .hold-commit-btn {
@@ -1150,7 +1141,7 @@
   left: 0;
   top: 0;
   bottom: 0;
-  background: rgba(224, 150, 48, 0.3);
+  background: color-mix(in srgb, var(--accent-amber) 30%, transparent);
   pointer-events: none;
   transition: width 0.05s linear;
 }
@@ -1165,10 +1156,10 @@
   .stage-pill-track { max-width: 100%; padding: 5px 8px; }
   .stage-card-wrap { justify-content: center; }
   .stage-prompt-card { padding: 0.9rem 1rem; max-width: 100%; max-height: 68vh; --c: 8px; }
-  .stage-title { font-size: 0.9rem; }
-  .stage-instruction { font-size: 0.88rem; margin-bottom: 0.7rem; }
+  .stage-title { font-size: var(--fs-detail); }
+  .stage-instruction { font-size: var(--fs-detail); margin-bottom: 0.7rem; }
   /* Touch players need the rotate gesture most, so the tip stays — it wraps. */
-  .stage-tip { font-size: 0.62rem; flex-basis: 100%; order: 3; }
+  .stage-tip { font-size: var(--fs-label); flex-basis: 100%; order: 3; }
   .stage-toolbar-right { margin-left: auto; }
   .clean-streak { display: none; }
   .hint-rung { flex-direction: column; gap: 2px; }
@@ -1209,7 +1200,7 @@
     linear-gradient(180deg, var(--plate-300), var(--plate-100) 46%, var(--plate-000));
   border: 1px solid var(--border-durasteel);
   border-top: 1px solid var(--seam-light);
-  border-radius: 6px 6px 0 0;
+  border-radius: 0;
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.08),
     inset 0 0 40px rgba(0, 0, 0, 0.5),
@@ -1260,7 +1251,7 @@
 
 /* The desk is short, so the deck's own furniture tightens up on it. */
 .quest-console-panel .stage-header { margin-bottom: 0.3rem !important; padding-bottom: 0.3rem !important; }
-.quest-console-panel .stage-instruction { font-size: 0.95rem; line-height: 1.4; }
+.quest-console-panel .stage-instruction { font-size: var(--fs-body-sm); line-height: 1.4; }
 .quest-console-panel .stage-toolbar { margin: 0.35rem 0 !important; }
 .quest-console-panel .stage-tip { display: none; }
 .quest-console-panel .stage-dock-bar { display: none !important; }
@@ -1333,12 +1324,12 @@
 
 .story-anim-tx .transmission-card {
   min-height: 7.4rem;
-  font-size: 1.12rem;
+  font-size: var(--fs-lead);
   line-height: 1.55;
 }
 
 .story-anim-tx .transmission-text {
-  font-size: 1.12rem;
+  font-size: var(--fs-lead);
   line-height: 1.55;
 }
 
@@ -1360,7 +1351,7 @@
   border-left: 2px solid var(--accent-bronze);
   background: var(--plate-100);
   color: var(--text-primary);
-  font-size: 0.92rem;
+  font-size: var(--fs-body-sm);
   line-height: 1.45;
 }
 
@@ -1390,7 +1381,7 @@
   display: block;
   width: 18px;
   height: 4px;
-  background: var(--plate-400, #3a3631);
+  background: var(--plate-400);
 }
 
 .story-anim-pips i.done {
@@ -1441,7 +1432,7 @@
   right: 8px;
   padding: 4px 10px;
   font-family: var(--font-mono);
-  font-size: 0.72rem;
+  font-size: var(--fs-caption);
   color: var(--text-muted);
   background: transparent;
   border: 1px solid var(--border-durasteel);
@@ -1459,7 +1450,7 @@
   display: block;
   min-height: 1rem;
   font-family: var(--font-mono);
-  font-size: 0.7rem;
+  font-size: var(--fs-label);
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--accent-amber);
@@ -1470,7 +1461,7 @@
   width: fit-content;
   max-width: 46rem;
   text-align: left;
-  font-size: 1.02rem;
+  font-size: var(--fs-body);
   line-height: 1.45;
   color: var(--text-bright, #dcd6cc);
 }
@@ -1498,7 +1489,7 @@
   display: block;
   width: 18px;
   height: 4px;
-  background: var(--plate-400, #3a3631);
+  background: var(--plate-400);
 }
 
 .cutscene-pips i.done { background: var(--text-muted); }
@@ -1508,7 +1499,7 @@
   .cutscene { padding: 6px; }
   .cutscene-frame { --cut-w: clamp(280px, calc((100vh - 130px) * 1.7778), 100%); }
   .cutscene-sub { min-height: 3.4rem; padding: 0.3rem 0.75rem 0.4rem; }
-  .cutscene-line { font-size: 0.9rem; }
+  .cutscene-line { font-size: var(--fs-detail); }
 }
 
 @media (max-width: 640px) {
@@ -1570,7 +1561,7 @@
   padding: 8px 12px;
   border-top: 1px solid var(--border-durasteel);
   font-family: var(--font-mono);
-  font-size: 0.78rem;
+  font-size: var(--fs-small);
   color: var(--text-muted);
 }
 
@@ -1585,10 +1576,10 @@
 
 .case-terminal-head { align-items: center; gap: 0.75rem; }
 .case-terminal-title { display: flex; align-items: baseline; gap: 0.75rem; flex-wrap: wrap; min-width: 0; }
-.case-terminal-title .section-title { margin: 0; font-size: 1.15rem; }
+.case-terminal-title .section-title { margin: 0; font-size: var(--fs-lead); }
 .case-terminal-count {
   font-family: var(--font-mono);
-  font-size: 0.7rem;
+  font-size: var(--fs-label);
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--text-muted);
@@ -1599,7 +1590,7 @@
 .case-section-label {
   margin: 0 0 0.45rem;
   font-family: var(--font-mono);
-  font-size: 0.66rem;
+  font-size: var(--fs-label);
   font-weight: 400;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -1612,7 +1603,7 @@
   background: var(--plate-200);
 }
 .case-prologue .case-section-label { color: var(--accent-gold); }
-.case-prologue-line { margin: 0 0 0.45rem; font-size: 0.92rem; line-height: 1.55; color: var(--text-primary); max-width: 72ch; }
+.case-prologue-line { margin: 0 0 0.45rem; font-size: var(--fs-body-sm); line-height: 1.55; color: var(--text-primary); max-width: 72ch; }
 .case-prologue-line:last-child { margin-bottom: 0; }
 
 .case-board { display: flex; flex-direction: column; gap: 1.1rem; }
@@ -1633,7 +1624,7 @@
 }
 .case-act-worlds {
   font-family: var(--font-mono);
-  font-size: 0.68rem;
+  font-size: var(--fs-label);
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--accent-gold);
@@ -1644,7 +1635,7 @@
 .case-act-question {
   margin: 0 0 0.9rem;
   font-family: var(--font-display);
-  font-size: 1.1rem;
+  font-size: var(--fs-lead);
   line-height: 1.35;
   letter-spacing: 0.02em;
   color: var(--text-bright);
@@ -1671,22 +1662,22 @@
 }
 .case-clue-source {
   font-family: var(--font-mono);
-  font-size: 0.64rem;
+  font-size: var(--fs-label);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   color: var(--text-muted);
   margin-bottom: 0.25rem;
 }
 .case-clue.is-found .case-clue-source { color: var(--accent-gold); }
-.case-clue-name { font-family: var(--font-display); font-size: 0.9rem; color: var(--text-muted); }
+.case-clue-name { font-family: var(--font-display); font-size: var(--fs-detail); color: var(--text-muted); }
 .case-clue.is-found .case-clue-name { color: var(--text-bright); margin-bottom: 0.3rem; }
-.case-clue-summary { margin: 0 0 0.4rem; font-size: 0.82rem; line-height: 1.45; color: var(--text-secondary); }
+.case-clue-summary { margin: 0 0 0.4rem; font-size: var(--fs-small); line-height: 1.45; color: var(--text-secondary); }
 .case-clue-note {
   margin: 0;
   padding-left: 0.5rem;
   border-left: 1px solid var(--accent-amber);
   font-family: var(--font-mono);
-  font-size: 0.74rem;
+  font-size: var(--fs-caption);
   line-height: 1.45;
   color: var(--text-primary);
 }
@@ -1707,8 +1698,8 @@
   border: 1px solid var(--border-subtle);
   border-left-color: var(--accent-gold);
 }
-.case-message-from { font-family: var(--font-mono); font-size: 0.68rem; color: var(--accent-gold); margin-bottom: 0.25rem; }
-.case-message-text { margin: 0; font-size: 0.88rem; line-height: 1.5; color: var(--text-bright); }
+.case-message-from { font-family: var(--font-mono); font-size: var(--fs-label); color: var(--accent-gold); margin-bottom: 0.25rem; }
+.case-message-text { margin: 0; font-size: var(--fs-detail); line-height: 1.5; color: var(--text-bright); }
 
 .case-pin {
   padding: 0.4rem 0.6rem;
@@ -1716,7 +1707,7 @@
   border: 1px solid var(--border-subtle);
   border-left-color: var(--accent-bronze);
   font-family: var(--font-mono);
-  font-size: 0.76rem;
+  font-size: var(--fs-caption);
   line-height: 1.45;
   color: var(--text-primary);
 }
@@ -1728,8 +1719,8 @@
 .case-log > summary::before { content: '+'; width: 1.1em; color: var(--text-secondary); }
 .case-log[open] > summary::before { content: '\2212'; }
 .case-log-entry { padding: 0.5rem 0.7rem; background: var(--plate-100); border: 1px solid var(--border-durasteel); }
-.case-log-title { font-family: var(--font-mono); font-size: 0.66rem; color: var(--accent-bronze); margin-bottom: 0.2rem; }
-.case-log-text { margin: 0; font-size: 0.84rem; line-height: 1.5; color: var(--text-primary); }
+.case-log-title { font-family: var(--font-mono); font-size: var(--fs-label); color: var(--accent-bronze); margin-bottom: 0.2rem; }
+.case-log-text { margin: 0; font-size: var(--fs-detail); line-height: 1.5; color: var(--text-primary); }
 
 .case-answer {
   margin: 0;
@@ -1737,7 +1728,7 @@
   background: rgba(0, 0, 0, 0.3);
   border: 1px solid var(--border-subtle);
   font-family: var(--font-mono);
-  font-size: 0.8rem;
+  font-size: var(--fs-small);
   line-height: 1.5;
   color: var(--text-secondary);
 }
@@ -1761,7 +1752,7 @@
    =================================================================== */
 .settings-screen { max-width: 680px; }
 .settings-back { text-decoration: none; }
-.settings-terminal-title { margin: 0; font-size: 1.15rem; }
+.settings-terminal-title { margin: 0; font-size: var(--fs-lead); }
 
 .settings-section { margin-bottom: 1.25rem; padding: 1.4rem 1.5rem; }
 .settings-section > .section-title { margin-bottom: 1rem; }
@@ -1774,14 +1765,14 @@
 .settings-choice-name {
   font-family: var(--font-display);
   font-weight: 700;
-  font-size: 0.9rem;
+  font-size: var(--fs-detail);
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--text-bright);
 }
 .settings-choice-help {
   display: block;
-  font-size: 0.82rem;
+  font-size: var(--fs-small);
   line-height: 1.45;
   color: var(--text-secondary);
 }
@@ -1802,7 +1793,7 @@
 .settings-lamp:checked {
   background: var(--lamp-amber);
   border-color: var(--border-hazard);
-  box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.25), 0 0 4px rgba(245, 183, 66, 0.4);
+  box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.25);
 }
 .settings-lamp:disabled { cursor: not-allowed; }
 .settings-choice:has(.settings-lamp:focus-visible) { outline: 1px solid var(--accent-amber); outline-offset: 2px; }
@@ -1822,7 +1813,7 @@
 .settings-row-label {
   display: block;
   font-family: var(--font-display);
-  font-size: 0.85rem;
+  font-size: var(--fs-detail);
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -1859,7 +1850,7 @@
 .settings-sliders { display: flex; flex-direction: column; gap: 1.1rem; transition: opacity 0.15s ease; }
 .settings-sliders.is-muted { opacity: 0.45; }
 .settings-slider-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 0.5rem; }
-.settings-value { font-family: var(--font-mono); font-size: 0.85rem; color: var(--accent-amber); font-variant-numeric: tabular-nums; }
+.settings-value { font-family: var(--font-mono); font-size: var(--fs-detail); color: var(--accent-amber); font-variant-numeric: tabular-nums; }
 
 /* Fader: a machined slot and a square cap. */
 .settings-slider {
@@ -1921,23 +1912,23 @@
 .case-manifest-title {
   margin: 0 0 0.2rem;
   font-family: var(--font-mono);
-  font-size: 0.8rem;
+  font-size: var(--fs-small);
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--accent-gold);
 }
-.case-manifest-struck { margin: 0 0 0.75rem; font-family: var(--font-mono); font-size: 0.74rem; color: var(--text-muted); }
+.case-manifest-struck { margin: 0 0 0.75rem; font-family: var(--font-mono); font-size: var(--fs-caption); color: var(--text-muted); }
 .case-manifest-rows { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
 .case-manifest-row { padding: 0.5rem 0 0.55rem; border-top: 1px solid var(--border-subtle); }
-.case-manifest-line { font-family: var(--font-mono); font-size: 0.76rem; letter-spacing: 0.04em; color: var(--text-muted); }
+.case-manifest-line { font-family: var(--font-mono); font-size: var(--fs-caption); letter-spacing: 0.04em; color: var(--text-muted); }
 .case-manifest-row.has-piece .case-manifest-line { color: var(--text-bright); }
 .case-manifest-row.is-complete .case-manifest-line { color: var(--accent-gold); }
 .case-manifest-piece {
   margin: 0.3rem 0 0;
   padding-left: 0.5rem;
   border-left: 1px solid var(--accent-amber);
-  font-size: 0.84rem;
+  font-size: var(--fs-detail);
   line-height: 1.45;
   color: var(--text-primary);
 }
-.case-manifest-out { margin: 0.3rem 0 0; font-family: var(--font-mono); font-size: 0.7rem; color: var(--text-muted); }
+.case-manifest-out { margin: 0.3rem 0 0; font-family: var(--font-mono); font-size: var(--fs-label); color: var(--text-muted); }

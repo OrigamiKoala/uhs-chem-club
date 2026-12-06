@@ -29,10 +29,12 @@
  * IS AUTHORED: the weights are the listed masses, the joins are the planner, the counts are what the heaps hold.
  */
 
+import * as THREE from 'three';
 import { registerKit } from './registry.js';
 import { MASS_KIT, listedMass } from './mass.js';
 import { countsOf, formulaFrom, elementOf, isScratch, TABLE_BOUNDS, PARKED_RECORDER } from './atoms.js';
 import { nameOf, zOf } from '../../engine/electrons.js';
+import { molecule } from '../../engine/molecules3d.js';
 import { TINTS } from '../../engine/scope.js';
 import { PLATE_COLORS, plateText } from '../../engine/plates.js';
 import { clusterOf, rectOf, SIZES } from '../snap.js';
@@ -106,7 +108,7 @@ export function pileOf(c) {
   const cap = Math.max(c.capacity || 0, Math.ceil(total), 1);
   const { slots, r: dot } = pileSlots(cap, r.w, r.h);
   const n = Math.min(slots.length, Math.max(0, Math.round(total)));
-  return { n, cap: slots.length, slots, r: dot, colour: colourOf(c), molecule: !c.props.pile.el, rect: r };
+  return { n, cap: slots.length, slots, r: dot, colour: colourOf(c), molecule: !c.props.pile.el, skip3d: !c.props.pile.el, rect: r };
 }
 
 /* ------------------------------------------------------------------
@@ -371,6 +373,229 @@ const printed = (p, state) => (p.kind === 'tag' ? tagLines(p.label)[0] : MASS_KI
 const faceKey = (p, state) => (p.kind === 'tag' ? String(p.label) : MASS_KIT.faceKey(p, state));
 
 /* ------------------------------------------------------------------
+   3D ATOMS (floating labelled spheres, no card underneath, no Bohr
+   electrons) & 3D MAKER ANIMATION (spheres rise, bond, land in Built)
+   ------------------------------------------------------------------ */
+
+const HEAP_EL_COLOR = {
+  H: '#ebe5d8', O: '#c8432f', C: '#403c36', N: '#4a6fb5', S: '#d2b43c', Cl: '#5fa14a', Na: '#8d6fc2', Fe: '#b06a3a'
+};
+const HEAP_EL_RADIUS = { H: 0.44, O: 0.64, C: 0.66, N: 0.62, S: 0.72, Cl: 0.7, Na: 0.72, Fe: 0.72 };
+
+const atomLabelTexCache = new Map();
+function heapAtomLabelTex(sym, own) {
+  if (atomLabelTexCache.has(sym)) return atomLabelTexCache.get(sym);
+  if (typeof document === 'undefined') return null;
+  const cv = document.createElement('canvas');
+  cv.width = 128; cv.height = 128;
+  const ctx = cv.getContext('2d');
+  if (!ctx) return null;
+  ctx.clearRect(0, 0, 128, 128);
+  ctx.font = '700 72px Quantico, "JetBrains Mono", monospace';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.lineWidth = 12; ctx.strokeStyle = 'rgba(14,12,10,0.92)'; ctx.strokeText(sym, 64, 68);
+  ctx.fillStyle = '#f8f3e8'; ctx.fillText(sym, 64, 68);
+  const tex = own(new THREE.CanvasTexture(cv));
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.userData = { shared: true };
+  atomLabelTexCache.set(sym, tex);
+  return tex;
+}
+
+/** Build a clean floating 3D sphere for a heap atom (no card underneath, no Bohr nucleus/electrons, center joinY). */
+function piece3d(p, state, c) {
+  if (p.kind !== 'atom') return MASS_KIT.piece3d?.(p, state, c) ?? null;
+  const { hw, hh, own } = c;
+  const el = p.props?.el || p.label || 'H';
+  const base = Math.min(hw, hh);
+  const r = base * (HEAP_EL_RADIUS[el] ?? 0.58);
+  const lift = base * 0.92;
+  const group = new THREE.Group();
+  const col = HEAP_EL_COLOR[el] || TINTS[elementOf(el)?.tint]?.fill || '#d8d2c4';
+  const mat = own(new THREE.MeshStandardMaterial({ color: new THREE.Color(col), roughness: 0.36, metalness: 0.08 }));
+  const sphere = new THREE.Mesh(own(new THREE.SphereGeometry(r, 22, 16)), mat);
+  sphere.position.y = lift;
+  sphere.castShadow = true;
+  group.add(sphere);
+  const tex = heapAtomLabelTex(el, own);
+  if (tex) {
+    const sp = new THREE.Sprite(own(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false, depthWrite: false, toneMapped: false })));
+    sp.position.set(0, lift + r * 1.15, 0);
+    sp.scale.set(r * 1.9, r * 1.9, 1);
+    sp.renderOrder = 6;
+    group.add(sp);
+  }
+  group.userData.joinY = lift;
+  group.userData.height = lift + r * 1.8;
+  return group;
+}
+
+/** Build a small 3D ball-and-stick molecule mesh for the Built tray or the assembly flight animation. */
+function buildMiniMolecule(formula, unitM, own) {
+  const mol = molecule(formula || 'H2O');
+  const g = new THREE.Group();
+  const up = new THREE.Vector3(0, 1, 0);
+  const atoms = [];
+  for (const at of mol.atoms) {
+    const m = new THREE.Mesh(
+      own(new THREE.SphereGeometry(Math.max(0.003, at.r * unitM), 14, 10)),
+      own(new THREE.MeshStandardMaterial({ color: new THREE.Color(at.colour), roughness: 0.38, metalness: 0.08 }))
+    );
+    const pos = new THREE.Vector3(at.x * unitM, at.y * unitM, at.z * unitM);
+    m.position.copy(pos);
+    m.castShadow = true;
+    g.add(m);
+    atoms.push({ mesh: m, el: at.el, target: pos });
+  }
+  const rods = [];
+  const rodMat = own(new THREE.MeshStandardMaterial({ color: 0xa49c8c, roughness: 0.5, metalness: 0.15 }));
+  for (const [i, j] of mol.bonds) {
+    const A = atoms[i].target; const B = atoms[j].target;
+    const dir = B.clone().sub(A);
+    const len = dir.length();
+    if (len < 1e-6) continue;
+    const rod = new THREE.Mesh(own(new THREE.CylinderGeometry(unitM * 0.14, unitM * 0.14, len, 8)), rodMat);
+    rod.position.copy(A).lerp(B, 0.5);
+    rod.quaternion.setFromUnitVectors(up, dir.normalize());
+    g.add(rod);
+    rods.push(rod);
+  }
+  g.userData = { atoms, rods, mol };
+  return g;
+}
+
+/**
+ * 3D dress for the `maker` fixture:
+ *   1. Renders actual 3D ball-and-stick molecules in the third ("Built") tray.
+ *   2. Whenever "Make Molecule" is pressed, animates the constituent spheres rising from the supply trays, connecting with bonds
+ *      in mid-air, and arcing down into the Built tray!
+ */
+function dress3d(f, state, c) {
+  if (f.kind !== 'maker') return MASS_KIT.dress3d?.(f, state, c) ?? null;
+  const { scale: s, toPlate, own, ground } = c;
+  const group = new THREE.Group();
+  group.name = 'heap-maker-3d';
+  const builtGroup = new THREE.Group();
+  const flightGroup = new THREE.Group();
+  group.add(builtGroup, flightGroup);
+
+  const prodId = f.props.product;
+  const builtMeshes = [];
+  const flights = [];
+  let lastCount = 0;
+  let lastFormula = 'H2O';
+  const unitM = Math.max(0.008, s * 1.45);
+  const ease = k => { const x = Math.max(0, Math.min(1, k)); return x * x * (3 - 2 * x); };
+
+  const slotWorld = (idx, prodZone) => {
+    const r = rectOf(prodZone, SIZES.container);
+    const cap = Math.max(prodZone.capacity || 24, idx + 1);
+    const { slots } = pileSlots(cap, r.w, r.h);
+    const sl = slots[Math.min(idx, slots.length - 1)] || { x: 0, y: 0, h: 0 };
+    const p = toPlate({ x: prodZone.at.x + sl.x, y: prodZone.at.y + sl.y });
+    return new THREE.Vector3(p.x, ground + unitM * 1.15, p.z);
+  };
+
+  const sync = (fx, stt, initial = false) => {
+    const prodZone = stt.zones.containers[prodId];
+    if (!prodZone) return;
+    const entries = Object.entries(prodZone.contents || {}).filter(([, n]) => n > 0);
+    const total = entries.reduce((a, [, n]) => a + n, 0);
+    const formula = entries[0]?.[0] || lastFormula;
+    if (entries.length) lastFormula = formula;
+
+    // Ensure enough built 3D molecule meshes exist in the Built tray.
+    while (builtMeshes.length < total) {
+      const idx = builtMeshes.length;
+      const m = buildMiniMolecule(formula, unitM, own);
+      m.position.copy(slotWorld(idx, prodZone));
+      m.rotation.set(0.25, (idx * 1.15) % (Math.PI * 2), 0.1);
+      builtGroup.add(m);
+      builtMeshes.push(m);
+    }
+    for (let i = 0; i < builtMeshes.length; i++) {
+      const flying = flights.some(fl => fl.targetIdx === i);
+      builtMeshes[i].visible = i < total && !flying;
+    }
+
+    // Spawn an assembly flight animation when a new molecule is created!
+    if (!initial && total > lastCount) {
+      for (let idx = lastCount; idx < total; idx++) {
+        const m = buildMiniMolecule(formula, unitM * 1.35, own);
+        const target = slotWorld(idx, prodZone);
+        const makerPos = toPlate(fx.at);
+        const meet = new THREE.Vector3(makerPos.x, ground + 0.14, makerPos.z - 0.04);
+        const starts = m.userData.atoms.map((a, ai) => {
+          const hid = fx.props.heaps?.[a.el];
+          const hz = hid ? stt.zones.containers[hid] : null;
+          const hp = hz ? toPlate({ x: hz.at.x + (ai - 1) * 2.2, y: hz.at.y }) : makerPos;
+          return new THREE.Vector3(hp.x, ground + 0.025, hp.z);
+        });
+        // Start atoms at their supply trays, bonds hidden until they connect.
+        m.position.set(0, 0, 0);
+        m.userData.atoms.forEach((a, ai) => a.mesh.position.copy(starts[ai]));
+        m.userData.rods.forEach(r => { r.visible = false; });
+        flightGroup.add(m);
+        if (builtMeshes[idx]) builtMeshes[idx].visible = false;
+        flights.push({ t: 0, dur: 1.05, mesh: m, starts, meet, target, targetIdx: idx });
+      }
+    }
+    if (total < lastCount) {
+      // Undo/restart: clear active flights cleanly.
+      for (const fl of flights) flightGroup.remove(fl.mesh);
+      flights.length = 0;
+    }
+    lastCount = total;
+  };
+
+  sync(f, state, true);
+  group.userData.sync = (fx, stt) => sync(fx, stt, false);
+  group.userData.tick = (dt, still) => {
+    if (!flights.length) return;
+    const stepDt = still ? 10 : Math.min(0.05, Math.max(0, dt));
+    for (let i = flights.length - 1; i >= 0; i--) {
+      const fl = flights[i];
+      fl.t += stepDt;
+      const p = Math.min(1, fl.t / fl.dur);
+      const { atoms, rods } = fl.mesh.userData;
+      if (p < 0.45) {
+        // Phase 1: spheres rise from supply trays and converge at the meeting point above the maker.
+        const k = ease(p / 0.45);
+        const arc = Math.sin(k * Math.PI) * 0.05;
+        fl.mesh.position.set(0, 0, 0);
+        atoms.forEach((a, ai) => {
+          const dst = fl.meet.clone().add(a.target);
+          a.mesh.position.lerpVectors(fl.starts[ai], dst, k);
+          a.mesh.position.y += arc;
+        });
+        rods.forEach(r => { r.visible = false; });
+      } else if (p < 0.62) {
+        // Phase 2: bonds snap in connecting the centers of the spheres!
+        const k = ease((p - 0.45) / 0.17);
+        fl.mesh.position.copy(fl.meet);
+        atoms.forEach(a => a.mesh.position.copy(a.target));
+        rods.forEach(r => { r.visible = true; r.scale.set(1, Math.max(0.05, k), 1); });
+      } else {
+        // Phase 3: assembled 3D molecule arcs over and falls into the Built tray.
+        const k = ease((p - 0.62) / 0.38);
+        const arc = Math.sin(k * Math.PI) * 0.07;
+        fl.mesh.position.lerpVectors(fl.meet, fl.target, k);
+        fl.mesh.position.y += arc;
+        fl.mesh.scale.setScalar(1 - 0.25 * k);
+        atoms.forEach(a => a.mesh.position.copy(a.target));
+        rods.forEach(r => { r.visible = true; r.scale.set(1, 1, 1); });
+      }
+      if (p >= 1) {
+        flightGroup.remove(fl.mesh);
+        if (builtMeshes[fl.targetIdx]) builtMeshes[fl.targetIdx].visible = true;
+        flights.splice(i, 1);
+      }
+    }
+  };
+  return group;
+}
+
+/* ------------------------------------------------------------------
    THE KIT
    ------------------------------------------------------------------ */
 
@@ -382,6 +607,8 @@ export const HEAP_KIT = {
   paintFixture,
   paintContainer,
   paintPiece,
+  piece3d,
+  dress3d,
   printed,
   faceKey,
   pileOf

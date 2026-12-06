@@ -52,14 +52,14 @@
   grid-area: name;
   margin: 0;
   font-family: var(--font-imperial);
-  font-size: 1.25rem;
+  font-size: var(--fs-heading);
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--text-bright);
 }
-.galaxy-plate-line { grid-area: line; margin: 0; font-size: 0.95rem; line-height: 1.45; color: var(--text-secondary); }
+.galaxy-plate-line { grid-area: line; margin: 0; font-size: var(--fs-body-sm); line-height: 1.45; color: var(--text-secondary); }
 .galaxy-plate-moons { grid-area: moons; display: flex; flex-wrap: wrap; gap: 5px; margin-top: 4px; }
-.galaxy-plate-count { grid-area: count; font-size: 0.7rem; }
+.galaxy-plate-count { grid-area: count; font-size: var(--fs-label); }
 .galaxy-plate-actions { grid-area: actions; display: flex; flex-direction: column; gap: 0.4rem; align-self: end; min-width: 150px; }
 .galaxy-plate-actions > * { text-align: center; }
 
@@ -76,7 +76,7 @@
   margin: 0;
   padding: 0;
   font-family: var(--font-mono);
-  font-size: 0.7rem;
+  font-size: var(--fs-label);
   color: var(--text-muted);
 }
 .galaxy-legend li { display: inline-flex; align-items: center; gap: 6px; }

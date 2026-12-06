@@ -44,7 +44,7 @@ export function renderCommendationPlate({ commendation, earned = false, isPinned
       </div>
       ${earned && canPin ? `
         <div class="plate-actions">
-          <button type="button" class="btn-chip pin-toggle-btn" data-plate-id="${commendation.id}" style="font-size: 0.68rem; padding: 3px 8px;">
+          <button type="button" class="btn-chip pin-toggle-btn" data-plate-id="${commendation.id}" style="font-size: var(--fs-label); padding: 3px 8px;">
             ${isPinned ? 'UNPIN' : 'PIN TO PROFILE'}
           </button>
         </div>

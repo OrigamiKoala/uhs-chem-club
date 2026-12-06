@@ -22,11 +22,28 @@
 import { molecule, ionsOf, isMetal, speciesKey, splitCharge } from './molecules3d.js';
 
 const TAU = Math.PI * 2;
-const MEET = 0.9;        // seconds reactants take to meet
+const POUR_DUR = 0.55;   // seconds a poured sample takes to drop into the flask
+const MEET = 1.1;        // seconds reactants swim and meet before transforming/precipitating
 const GROW = 0.35;       // seconds a product takes to appear
-const SETTLE = 1.4;      // seconds a particle takes to reach its place in a solid
+const SETTLE = 1.35;     // seconds a particle takes to reach its place in a solid
 const WATER_TINT = '#6f8fb0';
 const GLASS = 0xd6dcdf;
+
+const SUB = { 0: '₀', 1: '₁', 2: '₂', 3: '₃', 4: '₄', 5: '₅', 6: '₆', 7: '₇', 8: '₈', 9: '₉' };
+const SUP = { 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹', '+': '⁺', '-': '⁻' };
+
+/** Format a species key like `Pb 2+`, `NO3-`, `SO4 2-`, `H2O` into readable chemistry notation (`Pb²⁺`, `NO₃⁻`, `SO₄²⁻`, `H₂O`). */
+function prettySpecies(key) {
+  const s = String(key || '').trim();
+  if (!s) return '';
+  const m = /^(.*?)\s*(\d*)([+-])$/.exec(s);
+  if (m) {
+    const base = m[1].replace(/(\d+)/g, d => d.split('').map(c => SUB[c] || c).join(''));
+    const mag = m[2] && m[2] !== '1' ? m[2].split('').map(c => SUP[c] || c).join('') : '';
+    return `${base}${mag}${SUP[m[3]]}`;
+  }
+  return s.replace(/(\d+)/g, d => d.split('').map(c => SUB[c] || c).join(''));
+}
 
 /* ------------------------------------------------------------------ small helpers */
 
@@ -217,6 +234,59 @@ export function createVessel(THREE, { own = m => m, mats = {}, shape = 'beaker',
   rings.frustumCulled = false; rings.count = 0;
   group.add(rings);
   const flatQ = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), Math.PI / 2);
+
+  /* --- 3D crates (for mole-level displays, so moles never look like atoms) --- */
+  const crateGeo = own(new THREE.BoxGeometry(1, 0.78, 0.86));
+  const crateMat = own(new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.68, metalness: 0.12 }));
+  let crates = null;
+  const ensureCrates = nc => {
+    if (!crates || crates.instanceMatrix.count < nc) {
+      if (crates) group.remove(crates);
+      crates = new THREE.InstancedMesh(crateGeo, crateMat, Math.max(16, Math.ceil(nc * 1.4)));
+      crates.frustumCulled = false; crates.castShadow = true; crates.count = 0;
+      crates.setColorAt(0, new THREE.Color(0xc8a46e));
+      group.add(crates);
+    }
+  };
+
+  /* --- pouring stream (brief animated drop when a sample is dumped in) --- */
+  const streamMat = own(new THREE.MeshStandardMaterial({ color: 0xd8d2c4, roughness: 0.35, metalness: 0.05, transparent: true, opacity: 0.65, depthWrite: false }));
+  const streamMesh = new THREE.Mesh(own(new THREE.CylinderGeometry(Math.max(0.002, innerMin * 0.05), Math.max(0.003, innerMin * 0.08), 1, 12)), streamMat);
+  streamMesh.visible = false;
+  streamMesh.renderOrder = 4;
+  group.add(streamMesh);
+
+  /* --- floating readable labels on solute ions/molecules or crates --- */
+  const labelGroup = new THREE.Group();
+  labelGroup.name = 'vessel-labels';
+  group.add(labelGroup);
+  const labelTex = new Map();
+  const labelPool = [];
+  const texForLabel = (text, bg = 'rgba(18,16,13,0.88)', fg = '#f5f0e6', border = '#d8a24a') => {
+    const key = `${text}|${bg}|${fg}|${border}`;
+    if (labelTex.has(key)) return labelTex.get(key);
+    if (typeof document === 'undefined') return null;
+    const cv = document.createElement('canvas');
+    cv.width = 256; cv.height = 112;
+    const x = cv.getContext('2d');
+    if (!x) return null;
+    x.clearRect(0, 0, cv.width, cv.height);
+    x.fillStyle = bg;
+    x.fillRect(10, 10, cv.width - 20, cv.height - 20);
+    x.strokeStyle = border;
+    x.lineWidth = 6;
+    x.strokeRect(10, 10, cv.width - 20, cv.height - 20);
+    const fs = text.length > 6 ? 40 : text.length > 4 ? 48 : 58;
+    x.font = `700 ${fs}px Quantico, "JetBrains Mono", monospace`;
+    x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.fillStyle = fg;
+    x.fillText(text, cv.width / 2, cv.height / 2 + 2, cv.width - 32);
+    const tex = own(new THREE.CanvasTexture(cv));
+    tex.colorSpace = THREE.SRGBColorSpace;
+    labelTex.set(key, tex);
+    return tex;
+  };
+
   const ensure = (nb, ns) => {
     if (!balls || balls.instanceMatrix.count < nb) {
       if (balls) group.remove(balls);
@@ -235,15 +305,16 @@ export function createVessel(THREE, { own = m => m, mats = {}, shape = 'beaker',
 
   /* --- state --- */
   const st = {
-    parts: [], level: floor, sealed: false, sig: '', clock: 0, playing: 0, u: unit || innerMin * 0.05, rand: rng(1),
-    gasFloor: floor, liquidTint: WATER_TINT, warm: 1
+    parts: [], level: floor, sealed: false, sig: '', clock: 0, playing: 0, pourClock: 0, u: unit || innerMin * 0.05, rand: rng(1),
+    gasFloor: floor, liquidTint: WATER_TINT, warm: 1, showLabels: false, style: 'molecules', scaleMul: 1, labelPrefix: ''
   };
 
-  const unitFor = contents => {
-    if (unit) return unit;
+  const unitFor = (contents, specUnit = null, scaleMul = 1) => {
+    if (specUnit) return specUnit * scaleMul;
+    if (unit) return unit * scaleMul;
     let maxR = 1;
     for (const p of contents) maxR = Math.max(maxR, molecule(p.key).radius);
-    return Math.min(innerMin * 0.05, (0.3 * innerMin) / (2 * maxR));
+    return Math.min(innerMin * 0.058 * scaleMul, (0.34 * innerMin * scaleMul) / (2 * maxR));
   };
 
   /* --- where particles stand --- */
@@ -332,8 +403,8 @@ export function createVessel(THREE, { own = m => m, mats = {}, shape = 'beaker',
 
   /* --- motion --- */
 
-  const speedOf = phase => st.warm * (phase === 'g' ? innerMin * 1.1 : phase === 'aq' ? innerMin * 0.07 : innerMin * 0.045);
-  const spinOf = phase => (phase === 'g' ? 2.6 : phase === 's' ? 0 : 0.45);
+  const speedOf = phase => st.warm * (phase === 'g' ? innerMin * 1.1 : phase === 'aq' ? innerMin * 0.24 : innerMin * 0.08);
+  const spinOf = phase => (phase === 'g' ? 2.6 : phase === 's' ? 0 : 0.65);
 
   function randomVel(phase, rand) {
     const s = speedOf(phase) * (0.6 + 0.8 * rand());
@@ -378,9 +449,19 @@ export function createVessel(THREE, { own = m => m, mats = {}, shape = 'beaker',
     for (const p of parts) {
       p.age += dt;
       if (p.dying) continue;
-      // Reactants on their way to meet.
+      // Poured particles drop from the mouth into the vessel before swimming/meeting.
+      if (p.dropT != null && p.dropT < 1) {
+        p.dropT = Math.min(1, p.dropT + dt / POUR_DUR);
+        const k = ease(p.dropT);
+        for (let i = 0; i < 3; i++) p.pos[i] = p.dropFrom[i] + (p.dropTo[i] - p.dropFrom[i]) * k;
+        spin(p, dt, 2);
+        if (p.dropT >= 1 && p.meet) p.from = [...p.pos];
+        continue;
+      }
+      // Reactants (or precipitating ions) on their way to meet and collide.
       if (p.meet) {
-        const k = ease(Math.min(1, st.playing / MEET));
+        const meetPhase = Math.max(0, st.playing - (st.pourTotal || 0));
+        const k = ease(Math.min(1, meetPhase / MEET));
         for (let i = 0; i < 3; i++) p.pos[i] = p.from[i] + (p.meet[i] - p.from[i]) * k;
         spin(p, dt, 3);
         continue;
@@ -393,9 +474,9 @@ export function createVessel(THREE, { own = m => m, mats = {}, shape = 'beaker',
           for (let i = 0; i < 3; i++) p.pos[i] = p.from[i] + (p.home[i] - p.from[i]) * k;
           slerpTo(p, p.homeQ, k);
         } else {
-          // Shake about the lattice place.
-          const a = st.u * 0.09 * st.warm;
-          const t = st.clock * 14;
+          // Subtle tight vibration about fixed lattice place — clearly solid and stationary compared to swimming liquid/aq.
+          const a = st.style === 'crates' ? 0 : st.u * 0.045 * st.warm;
+          const t = st.clock * 16;
           p.pos[0] = p.home[0] + a * Math.sin(t + p.seed * 7.1);
           p.pos[1] = p.home[1] + a * Math.sin(t * 1.13 + p.seed * 3.7);
           p.pos[2] = p.home[2] + a * Math.sin(t * 0.91 + p.seed * 5.3);
@@ -434,19 +515,25 @@ export function createVessel(THREE, { own = m => m, mats = {}, shape = 'beaker',
       confine(p, y0, y1, false);
       spin(p, dt, 1);
     }
-    // Neighbours in a liquid push apart instead of passing through each other.
-    const soft = parts.filter(p => (p.phase === 'l' || p.phase === 'aq') && !p.meet && !p.dying);
+    // Neighbours in a liquid push apart and bounce softly off each other instead of passing through.
+    const soft = parts.filter(p => (p.phase === 'l' || p.phase === 'aq') && !p.meet && !p.dying && !(p.dropT != null && p.dropT < 1));
     for (let a = 0; a < soft.length; a++) {
       for (let b = a + 1; b < soft.length; b++) {
         const A = soft[a]; const B = soft[b];
         const dx = B.pos[0] - A.pos[0]; const dy = B.pos[1] - A.pos[1]; const dz = B.pos[2] - A.pos[2];
         const dist = Math.hypot(dx, dy, dz) || 1e-6;
-        const want = (A.mol.radius + B.mol.radius) * st.u * 0.85;
+        const want = (A.mol.radius + B.mol.radius) * st.u * 0.95;
         if (dist < want) {
           const push = (want - dist) * 0.5;
           const nx = dx / dist; const ny = dy / dist; const nz = dz / dist;
           A.pos[0] -= nx * push; A.pos[1] -= ny * push; A.pos[2] -= nz * push;
           B.pos[0] += nx * push; B.pos[1] += ny * push; B.pos[2] += nz * push;
+          const rvx = B.vel[0] - A.vel[0]; const rvy = B.vel[1] - A.vel[1]; const rvz = B.vel[2] - A.vel[2];
+          const vn = rvx * nx + rvy * ny + rvz * nz;
+          if (vn < 0) {
+            A.vel[0] += nx * vn; A.vel[1] += ny * vn; A.vel[2] += nz * vn;
+            B.vel[0] -= nx * vn; B.vel[1] -= ny * vn; B.vel[2] -= nz * vn;
+          }
         }
       }
     }
@@ -476,15 +563,55 @@ export function createVessel(THREE, { own = m => m, mats = {}, shape = 'beaker',
 
   function draw() {
     const u = st.u;
-    let nb = 0; let ns = 0;
-    for (const p of st.parts) { nb += p.mol.atoms.length; ns += p.mol.bonds.reduce((a, b) => a + b[2], 0); }
-    ensure(nb, ns);
-    let bi = 0; let si = 0;
+    const isCrates = st.style === 'crates';
+    let nb = 0; let ns = 0; let nc = 0;
+    if (isCrates) {
+      for (const p of st.parts) if (!p.solvent) nc++;
+      ensure(0, 0);
+      ensureCrates(nc);
+    } else {
+      for (const p of st.parts) { nb += p.mol.atoms.length; ns += p.mol.bonds.reduce((a, b) => a + b[2], 0); }
+      ensure(nb, ns);
+      if (crates) crates.count = 0;
+    }
+    let bi = 0; let si = 0; let ci = 0; let li = 0;
     for (const p of st.parts) {
       let g = p.grow < 1 ? 0.25 + 0.75 * ease(p.grow) : 1;
       if (p.dying) g *= Math.max(0, 1 - p.dying);
       if (p.leaving && p.pos[1] > top) g *= clamp(1 - (p.pos[1] - top) / (h * 0.35), 0, 1);
       if (g <= 0.01) continue;
+      if (isCrates) {
+        if (p.solvent) continue;
+        const cs = Math.max(0.012, p.mol.radius * u * 1.9 * g);
+        v.set(p.pos[0], p.pos[1], p.pos[2]);
+        sc.set(cs, cs, cs);
+        m4.compose(v, q0, sc);
+        crates.setMatrixAt(ci, m4);
+        const baseCol = p.entry?.tint || p.mol.atoms[0]?.colour || '#c8a46e';
+        col.copy(colourOfHex(baseCol));
+        crates.setColorAt(ci, col);
+        ci++;
+        if (st.showLabels) {
+          const text = p.entry?.label || `${st.labelPrefix}${prettySpecies(p.key)}`;
+          const tex = texForLabel(text, 'rgba(24,20,14,0.92)', '#f7f1e3', '#e59b24');
+          if (tex) {
+            let sp = labelPool[li];
+            if (!sp) {
+              sp = new THREE.Sprite(own(new THREE.SpriteMaterial({ transparent: true, depthTest: false, depthWrite: false, toneMapped: false })));
+              sp.renderOrder = 6;
+              labelPool[li] = sp;
+              labelGroup.add(sp);
+            }
+            if (sp.material.map !== tex) { sp.material.map = tex; sp.material.needsUpdate = true; }
+            const lw = Math.max(0.022, cs * 1.65);
+            sp.scale.set(lw, lw * 0.44, 1);
+            sp.position.set(p.pos[0], p.pos[1] + cs * 0.72, p.pos[2]);
+            sp.visible = true;
+            li++;
+          }
+        }
+        continue;
+      }
       const k = u * g * (p.solvent ? 0.9 : 1);
       world.length = 0;
       for (const [ai, at] of p.mol.atoms.entries()) {
@@ -520,6 +647,45 @@ export function createVessel(THREE, { own = m => m, mats = {}, shape = 'beaker',
           sticks.setMatrixAt(si++, m4);
         }
       }
+      if (st.showLabels && !p.solvent && !p.dying) {
+        const text = p.entry?.label || `${st.labelPrefix}${prettySpecies(p.key)}`;
+        const border = p.phase === 's' ? '#e59b24' : '#8fb0c8';
+        const tex = texForLabel(text, 'rgba(18,16,13,0.9)', '#f5f0e6', border);
+        if (tex) {
+          let sp = labelPool[li];
+          if (!sp) {
+            sp = new THREE.Sprite(own(new THREE.SpriteMaterial({ transparent: true, depthTest: false, depthWrite: false, toneMapped: false })));
+            sp.renderOrder = 6;
+            labelPool[li] = sp;
+            labelGroup.add(sp);
+          }
+          if (sp.material.map !== tex) { sp.material.map = tex; sp.material.needsUpdate = true; }
+          const lw = Math.max(0.022, p.mol.radius * u * 3.1);
+          sp.scale.set(lw, lw * 0.44, 1);
+          sp.position.set(p.pos[0], p.pos[1] + p.mol.radius * u * 1.45, p.pos[2]);
+          sp.visible = true;
+          li++;
+        }
+      }
+    }
+    for (let k = li; k < labelPool.length; k++) labelPool[k].visible = false;
+    if (crates) {
+      crates.count = ci;
+      crates.instanceMatrix.needsUpdate = true;
+      if (crates.instanceColor) crates.instanceColor.needsUpdate = true;
+    }
+    // Pouring stream visual during the initial dump phase
+    if (st.pourClock > 0 && st.pourClock < POUR_DUR) {
+      const k = 1 - st.pourClock / POUR_DUR;
+      const sy0 = Math.max(floor + 0.005, st.level > floor + 0.002 ? st.level * 0.72 : floor + 0.005);
+      const sy1 = top * 1.18;
+      const len = Math.max(0.01, sy1 - sy0);
+      streamMesh.scale.set(0.6 + 0.5 * k, len, 0.6 + 0.5 * k);
+      streamMesh.position.set(0, sy0 + len / 2, 0);
+      streamMat.opacity = 0.62 * Math.sin(Math.min(1, st.pourClock / POUR_DUR) * Math.PI);
+      streamMesh.visible = true;
+    } else {
+      streamMesh.visible = false;
     }
     let ri = 0;
     for (const p of st.parts) {
@@ -604,6 +770,10 @@ export function createVessel(THREE, { own = m => m, mats = {}, shape = 'beaker',
   function set(spec, still = false) {
     st.sealed = Boolean(spec.sealed);
     lid.visible = st.sealed;
+    st.showLabels = Boolean(spec.labels);
+    st.style = spec.style || 'molecules';
+    st.scaleMul = spec.scaleMul || 1;
+    st.labelPrefix = spec.labelPrefix || '';
     // Warmer is faster: speed goes as the square root of the kelvin temperature (20 °C is 1), drawn larger than life.
     const warm = spec.tempC == null ? 1 : clamp(Math.sqrt((spec.tempC + 273.15) / 293.15) ** 2.2, 0.5, 2.2);
     if (Math.abs(warm - st.warm) > 1e-6) {
@@ -616,12 +786,12 @@ export function createVessel(THREE, { own = m => m, mats = {}, shape = 'beaker',
     const playing = fresh && spec.play && spec.before && !still;
     const nowDescs = describe(spec.contents);
     const allKeys = [...nowDescs, ...(spec.before ? describe(spec.before) : [])].map(d => ({ key: d.key }));
-    st.u = unitFor(allKeys.length ? allKeys : [{ key: 'H2O' }]);
+    st.u = unitFor(allKeys.length ? allKeys : [{ key: 'H2O' }], spec.unit ?? null, st.scaleMul);
     if (sig !== st.sig) st.rand = rng(hashText(sig));
     st.level = levelFor(spec, [...nowDescs, ...(spec.before ? describe(spec.before) : [])], st.u);
     st.liquidTint = spec.liquid?.tint || WATER_TINT;
     setLiquid(st.level, st.liquidTint, Boolean(spec.liquid?.cloudy));
-    const contentSig = JSON.stringify([spec.contents, spec.solvent]);
+    const contentSig = JSON.stringify([spec.contents, spec.solvent, st.style]);
     if (!fresh) {
       if (contentSig !== st.contentSig && !st.pending) reconcile(spec, nowDescs, still);
       st.contentSig = contentSig;
@@ -638,6 +808,9 @@ export function createVessel(THREE, { own = m => m, mats = {}, shape = 'beaker',
       prepareHomes(st.parts);
       scatter(st.parts);
       st.playing = 0;
+      st.pourClock = 0;
+      st.pourTotal = 0;
+      st.pending = null;
       draw();
       return;
     }
@@ -647,17 +820,40 @@ export function createVessel(THREE, { own = m => m, mats = {}, shape = 'beaker',
     const before = [...beforeDescs, ...solventFor(spec, beforeDescs, st.u)].map(d => makeParticle(d, rand));
     prepareHomes(before);
     scatter(before);
+    const doPour = Boolean(spec.pour);
+    if (doPour) {
+      const mouthR = box ? Math.min(hw, hd) * 0.22 : prof.neck * 0.55;
+      const nonSolvent = before.filter(p => !p.solvent);
+      const poured = nonSolvent.some(p => p.entry?.poured) ? nonSolvent.filter(p => p.entry?.poured) : nonSolvent.slice(Math.floor(nonSolvent.length / 2));
+      for (const p of poured) {
+        const ang = rand() * TAU; const rr = rand() * mouthR;
+        p.dropTo = [...p.pos];
+        p.dropFrom = [rr * Math.cos(ang), top * (0.94 + rand() * 0.04), rr * Math.sin(ang)];
+        p.pos = [...p.dropFrom];
+        p.dropT = 0;
+      }
+      st.pourClock = 0.0001;
+      st.pourTotal = POUR_DUR;
+      if (spec.pourTint) streamMat.color.set(spec.pourTint);
+      else streamMat.color.set(st.liquidTint || '#d8d2c4');
+    } else {
+      st.pourClock = 0;
+      st.pourTotal = 0;
+    }
     const afterDescs = [...nowDescs, ...solventFor(spec, nowDescs, st.u)];
     const pool = new Map();
     for (const p of before) { const k = p.solvent ? '~water' : p.key; if (!pool.has(k)) pool.set(k, []); pool.get(k).push(p); }
-    const next = []; const made = [];
+    const next = []; const made = []; const precip = [];
     for (const d of afterDescs) {
       const k = d.solvent ? '~water' : d.key;
       const q = pool.get(k);
       if (q?.length) {
         const p = q.shift();
-        if (p.phase !== d.phase) { p.phase = d.phase; p.entry = d.entry; p.vel = randomVel(d.phase, rand); }
-        else p.entry = d.entry;
+        if (p.phase !== d.phase) {
+          const prevPhase = p.phase;
+          p.phase = d.phase; p.entry = d.entry; p.vel = randomVel(d.phase, rand);
+          if (d.phase === 's' && prevPhase !== 's') precip.push(p);
+        } else p.entry = d.entry;
         next.push(p);
       } else made.push(d);
     }
@@ -668,14 +864,26 @@ export function createVessel(THREE, { own = m => m, mats = {}, shape = 'beaker',
     used.forEach((p, i) => { if (groups.length) groups[Math.floor((i * groups.length) / used.length)].push(p); });
     const meets = groups.map(g => {
       if (!g.length) return pointIn(floor + 0.004, Math.max(floor + 0.004, (st.level > floor + 0.002 ? st.level : top) * 0.8), innerMin * 0.08, rand);
-      const c = [0, 0, 0]; for (const p of g) for (let i = 0; i < 3; i++) c[i] += p.pos[i] / g.length;
+      const c = [0, 0, 0]; for (const p of g) for (let i = 0; i < 3; i++) c[i] += (p.dropTo || p.pos)[i] / g.length;
       return c;
     });
-    for (const [gi, g] of groups.entries()) for (const p of g) { p.from = [...p.pos]; p.meet = meets[gi]; }
-    for (const p of used) if (!p.meet) { p.from = [...p.pos]; p.meet = [...p.pos]; }
-    st.pending = { made, meets, used };
+    for (const [gi, g] of groups.entries()) for (const p of g) { p.from = [...(p.dropTo || p.pos)]; p.meet = meets[gi]; }
+    for (const p of used) if (!p.meet) { p.from = [...(p.dropTo || p.pos)]; p.meet = [...(p.dropTo || p.pos)]; }
+    // Precipitating ions swim and collide in small clumps during MEET, then settle to the bottom lattice at swap().
+    if (precip.length) {
+      const nClumps = Math.max(1, Math.ceil(precip.length / 3));
+      const clumps = Array.from({ length: nClumps }, () => []);
+      precip.forEach((p, i) => clumps[i % nClumps].push(p));
+      for (const cl of clumps) {
+        const mid = [0, 0, 0];
+        for (const p of cl) for (let i = 0; i < 3; i++) mid[i] += (p.dropTo || p.pos)[i] / cl.length;
+        mid[1] = clamp(mid[1], floor + innerMin * 0.16, Math.max(floor + innerMin * 0.2, st.level * 0.72));
+        for (const p of cl) { p.from = [...(p.dropTo || p.pos)]; p.meet = [...mid]; }
+      }
+    }
+    st.pending = { made, meets, used, precip };
     st.parts = [...next, ...used];
-    // Matched particles that change phase head for their new place.
+    // Matched particles that change phase head for their new place after meeting.
     for (const p of next) if (p.phase === 's') { p.home = null; p.homeQ = null; }
     st.next = next;
     st.playing = 0.0001;
@@ -730,9 +938,10 @@ export function createVessel(THREE, { own = m => m, mats = {}, shape = 'beaker',
   /** The moment reactants meet: they go, the products appear, and every solid particle is given its place. */
   function swap() {
     const rand = st.rand;
-    const { made, meets, used } = st.pending;
+    const { made, meets, used, precip = [] } = st.pending;
     const born = made.map((d, i) => { const p = makeParticle(d, rand, meets[i]); p.grow = 0; return p; });
     for (const p of used) { p.meet = null; p.dying = 0.0001; }
+    for (const p of precip) { p.meet = null; }
     const all = [...st.next, ...born];
     const homesBefore = new Map(all.filter(p => p.phase === 's' && p.home).map(p => [p, p.home]));
     prepareHomes(all);
@@ -748,9 +957,10 @@ export function createVessel(THREE, { own = m => m, mats = {}, shape = 'beaker',
     if (still) { if (st.pending) { swap(); finish(); } draw(); return; }
     dt = Math.min(0.05, Math.max(0, dt));
     st.clock += dt;
+    if (st.pourClock > 0 && st.pourClock < POUR_DUR) st.pourClock += dt;
     if (st.pending) {
       st.playing += dt;
-      if (st.playing >= MEET) swap();
+      if (st.playing >= (st.pourTotal || 0) + MEET) swap();
     }
     for (const p of st.parts) if (p.dying) p.dying += dt / 0.25;
     if (st.parts.some(p => p.dying >= 1)) st.parts = st.parts.filter(p => !(p.dying >= 1));
@@ -760,8 +970,9 @@ export function createVessel(THREE, { own = m => m, mats = {}, shape = 'beaker',
 
   /** Reduced motion: jump straight to the end of a reaction. */
   function finish() {
+    st.pourClock = 0;
     st.parts = st.parts.filter(p => !p.dying);
-    for (const p of st.parts) { p.grow = 1; if (p.phase === 's' && p.home) { p.settle = 1; p.pos = [...p.home]; p.quat.copy(p.homeQ); } }
+    for (const p of st.parts) { p.dropT = 1; p.meet = null; p.grow = 1; if (p.phase === 's' && p.home) { p.settle = 1; p.pos = [...p.home]; p.quat.copy(p.homeQ); } }
   }
 
   /* --- driven: a bench painter places every particle --- */

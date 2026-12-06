@@ -78,8 +78,8 @@ export async function check({ near }) {
   // A pot with a jar missing refuses to run; a different pair is a different run.
   const pot4 = P.ionPotRead(Q.stateFor(2, [put('pb', 'free:60,58'), run('pot')]).table, 'pot');
   if (pot4.ran) bad.push('stage 3: the pot ran with a seat empty');
-  const runs = P.mixesRun(Q.stateFor(5, [dial('pot', 'mix', 2), run('pot')]).table, 'pot');
-  if (runs.join() !== 'false,true,false,false') bad.push(`stage 6: the mixtures run are ${runs.join()}, worked by hand false,true,false,false`);
+  const runs = P.mixesRun(Q.stateFor(3, [dial('pot', 'mix', 2), run('pot')]).table, 'pot');
+  if (runs.join() !== 'false,true,false,false') bad.push(`stage 4: the mixtures run are ${runs.join()}, worked by hand false,true,false,false`);
 
   // Predict stages show no instrument; every blank bench is refused.
   Q.STAGES.forEach((st, i) => {
@@ -88,11 +88,11 @@ export async function check({ near }) {
     const blank = Q.stateFor(i, []);
     if (!st.predict || true) { const r = st.check(blank); if (r.ok) bad.push(`stage ${i + 1}: a blank bench passes`); }
   });
-  if (!(Q.STAGES[1].predict && Q.STAGES[4].predict)) bad.push('stages 2 and 5 are not predict stages');
+  if (!Q.STAGES[1].predict) bad.push('stage 2 is not a predict stage');
 
-  // Stage 8 carries both solution jars on the table.
-  const sealed = Q.STAGES[7].table.pieces.filter(p => p.kind === 'sol');
-  if (!sealed.length) bad.push('stage 8: missing solution jars');
+  // Stage 6 (complete ionic) carries both solution jars on the table.
+  const sealed = Q.STAGES[5].table.pieces.filter(p => p.kind === 'sol');
+  if (!sealed.length) bad.push('stage 6: missing solution jars');
 
   // No refusal carries the rule or the method; every miss is refused.
   Q.MISSES.forEach((script, i) => {

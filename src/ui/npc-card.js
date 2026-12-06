@@ -15,16 +15,16 @@ const CSS = `
 #npc-card { position: fixed; left: 50%; bottom: 128px; transform: translateX(-50%); width: min(560px, calc(100vw - 32px));
   background: var(--plate-200, #161519); border: 1px solid var(--border-durasteel, rgba(214,196,168,0.16));
   border-top: 1px solid var(--border-strong, rgba(229,155,36,0.42)); padding: 12px 16px 10px; z-index: 1001;
-  font-family: var(--font-main, sans-serif); color: var(--text-primary, #e8e2d6); cursor: pointer; user-select: none; }
+  font-family: var(--font-main, sans-serif); color: var(--text-primary); cursor: pointer; user-select: none; }
 #npc-card[hidden] { display: none; }
 #npc-card .npc-who { display: flex; gap: 10px; align-items: baseline; margin-bottom: 6px; }
-#npc-card .npc-name { font-family: var(--font-mono, monospace); font-size: 0.78rem; letter-spacing: 0.12em; color: var(--accent-amber, #e59b24); text-transform: uppercase; }
-#npc-card .npc-role { font-size: 0.72rem; color: var(--text-muted, #9a958c); }
-#npc-card .npc-line { font-size: 0.95rem; line-height: 1.45; margin: 0; }
-#npc-card .npc-next { margin-top: 8px; text-align: right; font-family: var(--font-mono, monospace); font-size: 0.72rem; font-weight: 600; letter-spacing: 0.1em; color: var(--accent-amber, #e59b24); }
+#npc-card .npc-name { font-family: var(--font-mono, monospace); font-size: var(--fs-small); letter-spacing: 0.12em; color: var(--accent-amber, #e59b24); text-transform: uppercase; }
+#npc-card .npc-role { font-size: var(--fs-caption); color: var(--text-muted); }
+#npc-card .npc-line { font-size: var(--fs-body-sm); line-height: 1.45; margin: 0; }
+#npc-card .npc-next { margin-top: 8px; text-align: right; font-family: var(--font-mono, monospace); font-size: var(--fs-caption); font-weight: 600; letter-spacing: 0.1em; color: var(--accent-amber, #e59b24); }
 #npc-carry { position: fixed; left: 16px; bottom: 16px; z-index: 1000; padding: 5px 10px; pointer-events: none;
   background: var(--plate-200, #161519); border: 1px solid var(--border-durasteel, rgba(214,196,168,0.16));
-  font-family: var(--font-mono, monospace); font-size: 0.72rem; letter-spacing: 0.08em; color: var(--accent-gold, #cca56e); }
+  font-family: var(--font-mono, monospace); font-size: var(--fs-caption); letter-spacing: 0.08em; color: var(--accent-gold, #cca56e); }
 #npc-carry[hidden] { display: none; }
 body.touch-walking #npc-card { bottom: 168px; }
 `;

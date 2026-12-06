@@ -1,18 +1,20 @@
 /**
  * Unit 7 · Bench 6 — Stoichiometry (q6-stoich)
  *
- * The blast-furnace charge floor, on the pot kit (`table/kits/pot.js`) and the heap kit (`table/kits/heap.js` for stage 5):
- * a reaction vessel fed from jars (or a dial), a catch jar the vessel's key fills, a balance that reads what a jar holds,
- * and a particle view. Every amount the vessel makes is `reactdata.js` `reactPlan` of what was fed; nothing on the table is authored.
+ * The blast-furnace charge floor, on the pot kit (`table/kits/pot.js`) and the heap kit (`table/kits/heap.js` for stage 6):
+ * a 3D reaction jar that animates the reaction and can be picked up and weighed on the balance, a 3D molecule recipe view,
+ * a 3D crate mole-ratio view, and a 3D molecule maker. Every amount the vessel makes is `reactdata.js` `reactPlan` of what was fed.
  *
  *   1  PREDICT: how many grams of water does 4.0 g of hydrogen make?
- *   2  TEST: the vessel at 1 to 4 g of hydrogen, the balance, then 5.0 g past the dial -> grams follow grams fed
- *   3  moles in, moles out: the particle view, one circle a mole; 12 mol past the dial -> mole ratio
- *   4  grams to grams, with a worked case in the briefing                              -> grams -> moles -> moles -> grams
- *   5  limiting reactant seen with countable atoms (moved from q1 stage 4)             -> limiting reactant
- *   6  two jars, the balance on what was made; type the hydrogen left                  -> excess reactant in grams
- *   7  heat limestone; the syringe at 10.0 g, then 50.0 g past it                      -> gas volume from molar volume
- *   8  the furnace makes less than the equation allows; type the percent               -> theoretical & percent yield
+ *   2  TEST: run the 3D reaction jar at 1 to 4 g of hydrogen, pick it up to weigh on the balance, then 5.0 g -> grams follow grams fed
+ *   3  molecule recipe: 1 N2 + 3 H2 -> 2 NH3 as 3D molecules, scaling 3, 6, 9 -> 12 H2 molecules            -> chemical ratio
+ *   4  moles in, moles out: scaling the same ratio up to 3D crates (1 crate = 1 mol = 6.022 × 10²³)         -> mole ratio
+ *   5  grams to grams, with a worked case in the briefing                                                   -> grams -> moles -> moles -> grams
+ *   6  limiting reactant seen with countable floating 3D atoms & animated molecule maker into Built tray    -> limiting reactant
+ *   7  two jars, weigh the reaction jar; type the hydrogen left                                             -> excess reactant in grams
+ *   8  heat limestone; the syringe at 7.5 g, then 50.0 g past it                                            -> gas volume from molar volume
+ *   9  the furnace makes less than the equation allows; type the percent                                    -> theoretical & percent yield
+ *  10  purity from elemental analysis                                                                       -> sample purity
  *
  * This quest pays no XP, writes no Submission and never reaches Standings.
  */
@@ -20,17 +22,17 @@
 import { createRunner, stateFromScript, entryNumber } from '../../engine/stagerunner.js';
 import { remember, recall } from '../../engine/predict.js';
 import { potTable, jar, reactorFixture, weighFixture, plaqueFixture, stmt, reactorRead, weighRead, seatedIn, fixed } from '../../table/kits/pot.js';
-import { heapTable, heap, dock, product, limitOf, tallyOf } from '../../table/kits/heap.js';
+import { heapTable, heap, dock, product, limitOf, madeOf } from '../../table/kits/heap.js';
 import { molarMass, reactPlan, parseEquation, gasVolume, percentYield } from '../../engine/reactdata.js';
 
-export const meta = { stageCount: 9 };
+export const meta = { stageCount: 10 };
 
 export const VOCABULARY = [
-  { term: /\bmole ratio\b/i, introducedAt: 3 },
-  { term: /\blimiting reactants?\b/i, introducedAt: 5 },
-  { term: /\bexcess reactants?\b/i, introducedAt: 5 },
-  { term: /\btheoretical yield\b/i, introducedAt: 8 },
-  { term: /\bpercent yield\b/i, introducedAt: 8 }
+  { term: /\bmole ratio\b/i, introducedAt: 4 },
+  { term: /\blimiting reactants?\b/i, introducedAt: 6 },
+  { term: /\bexcess reactants?\b/i, introducedAt: 6 },
+  { term: /\btheoretical yield\b/i, introducedAt: 9 },
+  { term: /\bpercent yield\b/i, introducedAt: 9 }
 ];
 
 /** Moles and molar mass are Tallow's. */
@@ -63,40 +65,40 @@ const H2_ASKED = 5;
 const waterFrom = gH2 => made(EQ_WATER, { H2: gOf('H2', gH2) }).H2O * molarMass('H2O');
 const PREDICT_ASKED = 4;
 
-// Stage 3: three nitrogen-with-hydrogen settings, and 12 mol past the dial.
+// Stage 3 (molecules) and Stage 4 (moles): three nitrogen-with-hydrogen settings, and 12 past the dial.
 const H2_MOLES = [3, 6, 9];
 const H2_ASKED_MOL = 12;
 const NH3_ASKED = made(EQ_AMMONIA, { H2: H2_ASKED_MOL }).NH3;
 
-// Stage 4: chlorine with sodium to spare; 5.0 g in the trial (not a simple factor of 21.3 g), 21.3 g asked.
+// Stage 5: chlorine with sodium to spare; 5.0 g in the trial (not a simple factor of 21.3 g), 21.3 g asked.
 const CL2_TRIAL = 5.0;
 const CL2_ASKED = 21.3;
 const NACL_ASKED = made(EQ_SALT, { Cl2: gOf('Cl2', CL2_ASKED) }).NaCl * molarMass('NaCl');
 
-// Stage 5: countable atoms (18 H, 11 O -> 9 H2O).
+// Stage 6: countable atoms (18 H, 11 O -> 9 H2O).
 const WATER_NEED = { H: 2, O: 1 };
 const atomAt = (id, el, x, y) => ({ id, kind: 'atom', label: el, at: { x, y }, props: { el } });
 
-// Stage 6: 12.0 g of hydrogen and 64.0 g of oxygen.
+// Stage 7: 12.0 g of hydrogen and 64.0 g of oxygen.
 const S6 = { H2: 12.0, O2: 64.0 };
 const S6_PLAN = reactPlan(parseEquation(EQ_WATER), { H2: gOf('H2', S6.H2), O2: gOf('O2', S6.O2) });
 const H2_LEFT = S6_PLAN.left.H2 * molarMass('H2');
 
-// Stage 7: limestone, 7.5 g in the trial (not a simple factor of 50.0 g), 50.0 g asked, at 25 °C and 1.00 atm.
+// Stage 8: limestone, 7.5 g in the trial (not a simple factor of 50.0 g), 50.0 g asked, at 25 °C and 1.00 atm.
 const GAS = { tC: 25, atm: 1.0 };
 const LIME_TRIAL = 7.5;
 const LIME_ASKED = 50.0;
 const litresFrom = g => gasVolume(made(EQ_LIME, { CaCO3: gOf('CaCO3', g) }).CO2, GAS.tC, GAS.atm);
 const CO2_ASKED = litresFrom(LIME_ASKED);
 
-// Stage 8: 79.8 g of ore in a furnace that keeps 62 % of the iron.
+// Stage 9: 79.8 g of ore in a furnace that keeps 62 % of the iron.
 const ORE_G = 79.8;
 const FURNACE = 0.62;
 const FE_POSSIBLE = made(EQ_ORE, { Fe2O3: gOf('Fe2O3', ORE_G) }).Fe * molarMass('Fe');
 const FE_MADE = Math.round(FE_POSSIBLE * FURNACE * 10) / 10;
 const YIELD_PCT = percentYield(FE_MADE, FE_POSSIBLE);
 
-// Stage 9: purity from elemental analysis (impure limestone measuring 32.0 % Ca).
+// Stage 10: purity from elemental analysis (impure limestone measuring 32.0 % Ca).
 const SAMPLE_CA_PCT = 32.0;
 const PURE_CA_PCT = (molarMass('Ca') / molarMass('CaCO3')) * 100;
 const PURITY_PCT = (SAMPLE_CA_PCT / PURE_CA_PCT) * 100;
@@ -115,9 +117,16 @@ const weighed = (t, fid) => { const r = weighRead(t, fid); return r.item ? r.gra
 
 const GUESS = { g2: '2.0 g', g4: '4.0 g', g18: '18 g', g36: '36 g', g72: '72 g' };
 const GUESS_VALUE = { g2: 2.0, g4: 4.0, g18: 18, g36: 36, g72: 72 };
+const GUESS_POS = [
+  { x: 24, y: 12 },
+  { x: 62, y: 12 },
+  { x: 24, y: 28 },
+  { x: 62, y: 28 },
+  { x: 43, y: 44 }
+];
 
 /* ------------------------------------------------------------------
-   THE EIGHT STAGES
+   THE TEN STAGES
    ------------------------------------------------------------------ */
 export const STAGES = [
   /* ---------------------------------------------------------------- 1 */
@@ -128,7 +137,8 @@ export const STAGES = [
     prompt: 'How many grams of water do you expect from 4.0 g of hydrogen with plenty of oxygen (guess now, test next)?',
     widget,
     table: potTable({
-      pieces: Object.entries(GUESS).map(([id, label], i) => stmt(id, label, { x: 24 + (i % 2) * 38, y: 10 + Math.floor(i / 2) * 16 })),
+      layout: 'as-drawn',
+      pieces: Object.entries(GUESS).map(([id, label], i) => stmt(id, label, GUESS_POS[i])),
       fixtures: [plaqueFixture('eq', 'Equation', { x: 116, y: 12 }, ['2 H₂ + O₂ → 2 H₂O'], { w: 50 })],
       zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 116, y: 38 }, size: { w: 36, h: 14 } }] }
     }),
@@ -149,13 +159,13 @@ export const STAGES = [
     reward: {
       log: 'Prediction locked in.',
       title: 'Now Test It',
-      body: 'Next, run the reaction vessel on several amounts of hydrogen and weigh the water it makes.'
+      body: 'Next, run the reaction in the 3D jar on several amounts of hydrogen, then pick up the jar and weigh it on the balance.'
     }
   },
 
   /* ---------------------------------------------------------------- 2 */
   (() => {
-    const r = reactorFixture('pot', { x: 47, y: 25 }, {
+    const r = reactorFixture('pot', { x: 47, y: 26 }, {
       eq: EQ_WATER, pour: { species: 'H2', unit: 'g', list: H2_DIAL }, pourLabel: 'Hydrogen fed', plenty: ['O2'], out: 'H2O', window: false, title: 'Reaction vessel'
     });
     const b = weighFixture('bal', { x: 112, y: 38 });
@@ -170,13 +180,13 @@ export const STAGES = [
       entry: { id: 'g', label: 'Water made', unit: 'g' },
       widget,
       table: potTable({
-        pieces: [jar('catch', 'Catch jar', { x: 139, y: 42 }, { catchFor: 'H2O' })],
+        pieces: [jar('catch', 'Reaction jar', { x: 0, y: 0 }, { catchFor: 'H2O', rxnJar: true }, { zone: 'slot:pot.out' })],
         fixtures: [r.fixture, b.fixture, plaqueFixture('eq', 'Equation', { x: 121, y: 10 }, ['2 H₂ + O₂ → 2 H₂O'], { w: 52 })],
         zones: { slots: [...r.slots, b.slot] }
       }),
       hints: [
-        'Look at the hydrogen fed on the dial and the grams of water read on the balance.',
-        'Compare the grams of hydrogen fed with the grams of water on the balance at each dial setting.',
+        'Run the reaction in the jar, then drag the jar onto the balance to weigh the water made.',
+        'Compare the grams of hydrogen fed on the dial with the grams of water weighed on the balance at each setting.',
         'The mass of water grows steadily with the hydrogen fed in, so see how much water each gram of hydrogen makes.'
       ],
       check(state) {
@@ -204,26 +214,68 @@ export const STAGES = [
   /* ---------------------------------------------------------------- 3 */
   (() => {
     const r = reactorFixture('pot', { x: 47, y: 29 }, {
-      eq: EQ_AMMONIA, pour: { species: 'H2', unit: 'mol', list: H2_MOLES }, pourLabel: 'Hydrogen fed', plenty: ['N2'], unitMol: 1, window: true, title: 'Reaction vessel'
+      eq: EQ_AMMONIA, pour: { species: 'H2', unit: 'H₂', list: H2_MOLES }, pourLabel: 'H₂ molecules', plenty: ['N2'], unitMol: 1, unitKind: 'molecule', window: true, title: 'Reaction vessel'
     });
     return {
-      id: 's3-moles',
-      title: 'Ammonia by the Mole',
+      id: 's3-recipe',
+      title: 'A Chemical Recipe',
       briefing: {
-        title: 'Counting in Moles',
-        body: 'A mole is a fixed, very large number of particles. Each circle in the particle view stands for one mole.'
+        title: 'Equations Are Recipes',
+        body: 'Read N₂ + 3 H₂ → 2 NH₃ like a recipe: 1 molecule of N₂ + 3 molecules of H₂ react to form 2 molecules of NH₃. Double the recipe (2 N₂ + 6 H₂ → 4 NH₃) and the 1 : 3 : 2 ratio stays the same.'
       },
-      prompt: `With each circle standing for 1 mole (6.02 × 10²³ particles), how many moles of ammonia does ${H2_ASKED_MOL} mol of hydrogen make?`,
-      entry: { id: 'mol', label: 'Ammonia made', unit: 'mol' },
+      prompt: `How many NH₃ molecules does ${H2_ASKED_MOL} molecules of H₂ make with plenty of N₂?`,
+      entry: { id: 'n', label: 'NH₃ molecules', unit: '' },
       widget,
       table: potTable({
-        fixtures: [r.fixture, plaqueFixture('eq', 'Equation', { x: 121, y: 12 }, ['N₂ + 3 H₂ → 2 NH₃'], { w: 52 })],
+        fixtures: [r.fixture, plaqueFixture('eq', 'Recipe (molecules)', { x: 121, y: 12 }, ['N₂ + 3 H₂ → 2 NH₃', '1 N₂ + 3 H₂ → 2 NH₃', '2 N₂ + 6 H₂ → 4 NH₃'], { w: 54 })],
         zones: { slots: [] }
       }),
       hints: [
-        'Compare the H₂ circles before the reaction with the NH₃ circles after it.',
-        'Compare the circles of hydrogen before the reaction with the circles of ammonia after it, at each setting.',
-        'Compare the moles of hydrogen fed with the moles of ammonia made, then scale that ratio up to 12 mol.'
+        'Compare the H₂ molecules in the Before flask with the NH₃ molecules in the After flask.',
+        'Try 3, 6, and 9 molecules of H₂ and notice how the number of NH₃ molecules scales up.',
+        'Every 3 molecules of H₂ make 2 molecules of NH₃ — scale that recipe up to 12 molecules of H₂.'
+      ],
+      check(state) {
+        const t = state.table;
+        const v = typedValue(t, 'n');
+        if (!(v > 0)) return { ok: false, notYet: true, msg: 'Type the number of ammonia molecules.' };
+        const runs = runsOf(t, 'pot');
+        if (!runs.length) return { ok: false, notYet: true, msg: 'Run the vessel first to watch the molecules react.' };
+        if (within(v, NH3_ASKED, 0.05)) return { ok: true };
+        const rows = runs.map(x => `${fixed(x.fed, 0)} H₂ made ${fixed(x.out, 0)} NH₃`).join(', ');
+        return { ok: false, msg: `${fixed(v, 0)} NH₃ molecules does not match your trials: ${rows}.` };
+      },
+      reward: {
+        log: '12 molecules of H₂ make 8 molecules of NH₃.',
+        title: 'Ratios Scale to Any Count',
+        body: '3 H₂ → 2 NH₃, 6 H₂ → 4 NH₃, 9 H₂ → 6 NH₃, so 12 H₂ → 8 NH₃. Because the equation gives a fixed ratio, you can scale it up by dozens, thousands, or moles.'
+      }
+    };
+  })(),
+
+  /* ---------------------------------------------------------------- 4 */
+  (() => {
+    const r = reactorFixture('pot', { x: 47, y: 29 }, {
+      eq: EQ_AMMONIA, pour: { species: 'H2', unit: 'mol', list: H2_MOLES }, pourLabel: 'Hydrogen fed', plenty: ['N2'], unitMol: 1, unitKind: 'mol', window: true, title: 'Reaction vessel'
+    });
+    return {
+      id: 's4-moles',
+      title: 'Scaling Up to Moles',
+      briefing: {
+        title: 'Counting in Moles',
+        body: 'A mole is 6.022 × 10²³ of something — for example, a mole of eggs is 6.022 × 10²³ eggs, and a mole of atoms is 6.022 × 10²³ atoms. Because N₂ + 3 H₂ → 2 NH₃ is a ratio, scaling it up keeps the same numbers (1 mol N₂ + 3 mol H₂ → 2 mol NH₃), with each crate holding 1 mole.'
+      },
+      prompt: `With each crate holding 1 mole (6.022 × 10²³ molecules), how many moles of ammonia does ${H2_ASKED_MOL} mol of hydrogen make?`,
+      entry: { id: 'mol', label: 'Ammonia made', unit: 'mol' },
+      widget,
+      table: potTable({
+        fixtures: [r.fixture, plaqueFixture('eq', 'Scaling the same ratio', { x: 121, y: 14 }, ['N₂ + 3 H₂ → 2 NH₃', '1 + 3 → 2 molecules', '2 + 6 → 4 molecules', '1 + 3 → 2 moles (crates)'], { w: 54 })],
+        zones: { slots: [] }
+      }),
+      hints: [
+        'Compare the H₂ crates before the reaction with the NH₃ crates after it.',
+        'Notice that the number of crates scales in the exact same 3 : 2 pattern as individual molecules did.',
+        'Compare the moles of hydrogen fed with the moles of ammonia made, then scale up to 12 mol.'
       ],
       check(state) {
         const t = state.table;
@@ -238,17 +290,17 @@ export const STAGES = [
       reward: {
         log: '12 mol of hydrogen makes 8 mol of ammonia.',
         title: 'The Mole Ratio',
-        body: 'Every 3 mol of hydrogen made 2 mol of ammonia, matching the equation\'s coefficients. That is the mole ratio.'
+        body: 'Just like 3 molecules of H₂ make 2 molecules of NH₃, 3 crates (3 mol) of H₂ make 2 crates (2 mol) of NH₃. Scaling a recipe by 6.022 × 10²³ keeps the exact same ratio — that is the mole ratio.'
       }
     };
   })(),
 
-  /* ---------------------------------------------------------------- 4 */
+  /* ---------------------------------------------------------------- 5 */
   (() => {
     const r = reactorFixture('pot', { x: 47, y: 24 }, { eq: EQ_SALT, seats: 1, plenty: ['Na'], out: 'NaCl', window: false, title: 'Reaction vessel' });
     const b = weighFixture('bal', { x: 112, y: 44.5 });
     return {
-      id: 's4-gramsgrams',
+      id: 's5-gramsgrams',
       title: 'Grams to Grams',
       briefing: {
         title: 'Grams Go Through Moles',
@@ -260,7 +312,7 @@ export const STAGES = [
       table: potTable({
         pieces: [
           jar('cl2', 'Chlorine', { x: 14, y: 55 }, { species: 'Cl2', grams: CL2_TRIAL, shown: `${CL2_TRIAL.toFixed(1)} g` }),
-          jar('catch', 'Catch jar', { x: 38, y: 55 }, { catchFor: 'NaCl' })
+          jar('catch', 'Reaction jar', { x: 0, y: 0 }, { catchFor: 'NaCl', rxnJar: true }, { zone: 'slot:pot.out' })
         ],
         fixtures: [
           r.fixture, b.fixture,
@@ -277,10 +329,10 @@ export const STAGES = [
         const t = state.table;
         const v = typedValue(t, 'g');
         if (!(v > 0)) return { ok: false, notYet: true, msg: 'Type the mass of salt in grams.' };
-        if (!runsOf(t, 'pot').length) return { ok: false, notYet: true, msg: 'Run the vessel and weigh the catch jar first.' };
+        if (!runsOf(t, 'pot').length) return { ok: false, notYet: true, msg: 'Run the vessel and weigh the reaction jar first.' };
         if (within(v, NACL_ASKED, 0.6)) return { ok: true };
         const w = weighed(t, 'bal');
-        const trial = w != null && w > 0 ? ` Compare the ${fixed(w, 1)} g weighed from ${CL2_TRIAL.toFixed(1)} g Cl₂ with ${CL2_ASKED.toFixed(1)} g Cl₂.` : ' Weigh the catch jar on the balance.';
+        const trial = w != null && w > 0 ? ` Compare the ${fixed(w, 1)} g weighed from ${CL2_TRIAL.toFixed(1)} g Cl₂ with ${CL2_ASKED.toFixed(1)} g Cl₂.` : ' Weigh the reaction jar on the balance.';
         return { ok: false, msg: `${fixed(v, 1)} g does not match.${trial}` };
       },
       reward: {
@@ -291,11 +343,12 @@ export const STAGES = [
     };
   })(),
 
-  /* ---------------------------------------------------------------- 5 */
+  /* ---------------------------------------------------------------- 6 */
   {
-    id: 's5-limiting',
+    id: 's6-limiting',
     title: 'One Reactant Runs Out',
     prompt: 'How many water molecules can the two supply trays make?',
+    entry: { id: 'made', label: 'Water molecules', unit: '' },
     widget,
     table: heapTable({
       pieces: [
@@ -306,45 +359,45 @@ export const STAGES = [
         containers: [
           heap('heap-h', 'Hydrogen supply', 'H', 18, { x: 17, y: 17 }),
           heap('heap-o', 'Oxygen supply', 'O', 11, { x: 49, y: 17 }),
-          product('made', 'Built', { x: 92, y: 18 }, 24),
-          dock('dock', 'Molecule to copy', { x: 17, y: 53 }, { w: 28, h: 16 })
+          product('made', 'Water built', { x: 92, y: 18 }, 24),
+          dock('dock', 'Molecule to copy', { x: 24, y: 53 }, { w: 28, h: 16 })
         ]
       },
       fixtures: [
         {
-          id: 'maker', kind: 'maker', label: 'Maker', runLabel: 'Make Molecule', at: { x: 54, y: 52 }, size: { w: 34, h: 18 },
+          id: 'maker', kind: 'maker', label: 'Maker', runLabel: 'Make Molecule', at: { x: 76, y: 52 }, size: { w: 38, h: 18 },
           props: { dock: 'container:dock', heaps: { H: 'heap-h', O: 'heap-o' }, product: 'made' }
-        },
-        { id: 'tally', kind: 'tally', label: 'Tally', at: { x: 96, y: 52 }, size: { w: 38, h: 18 }, noRun: true, dials: { n: { min: 0, max: 12, step: 1, value: 0, label: 'Molecules made' } }, props: { tickLabels: true, dialIndent: 5.5, grab: { n: 3.4 } } }
+        }
       ]
     }),
     hints: [
-      'Watch the counts on the Hydrogen and Oxygen supply trays as you build water molecules.',
-      'Check which supply tray empties first and how many atoms remain in the other.',
-      'Keep pressing until one supply cannot make another molecule, then set the tally to how many molecules were built.'
+      'Build one water molecule (2 H joined to 1 O), put it in "Molecule to copy", and press Make Molecule.',
+      'Watch the atoms assemble and land in the "Water built" tray until one supply runs out.',
+      'Keep pressing Make Molecule until one supply empties, then type the number of water molecules built.'
     ],
     check(state) {
       const t = state.table;
       const left = { H: t.zones.containers['heap-h'].capacity, O: t.zones.containers['heap-o'].capacity };
       const want = limitOf(left, WATER_NEED);
-      const tally = tallyOf(t, 'tally');
-      if (tally === 0) return { ok: false, notYet: true, msg: 'Set the tally dial to the number of molecules built.' };
-      if (tally !== want.made) return { ok: false, msg: 'That count does not match what the supplies can make. Keep building until one supply runs out, then count.' };
+      const v = typedValue(t, 'made');
+      if (!(v > 0)) return { ok: false, notYet: true, msg: 'Type the number of water molecules built.' };
+      if (madeOf(t, 'made') === 0) return { ok: false, notYet: true, msg: 'Use the Maker to build water molecules from the supplies first.' };
+      if (!within(v, want.made, 0.01)) return { ok: false, msg: 'That count does not match what the supplies can make. Keep building until one supply runs out, then count.' };
       return { ok: true };
     },
     reward: {
       log: 'The hydrogen supply ran out at 9 water molecules.',
       title: 'The Limiting Reactant',
-      body: 'Hydrogen ran out first and stopped the reaction. The reactant that runs out first is the limiting reactant; what is left of the other is the excess reactant.'
+      body: 'Hydrogen ran out first and stopped the reaction at 9 water molecules. The reactant that runs out first is the limiting reactant; what is left of the other is the excess reactant.'
     }
   },
 
-  /* ---------------------------------------------------------------- 6 */
+  /* ---------------------------------------------------------------- 7 */
   (() => {
     const r = reactorFixture('pot', { x: 47, y: 24 }, { eq: EQ_WATER, seats: 2, out: 'H2O', window: false, title: 'Reaction vessel' });
     const b = weighFixture('bal', { x: 112, y: 40 });
     return {
-      id: 's6-excess',
+      id: 's7-excess',
       title: 'What Is Left Over',
       briefing: {
         title: 'Limiting Reactant in Grams',
@@ -357,7 +410,7 @@ export const STAGES = [
         pieces: [
           jar('h2', 'Hydrogen', { x: 14, y: 55 }, { species: 'H2', grams: S6.H2, shown: `${S6.H2.toFixed(1)} g` }),
           jar('o2', 'Oxygen', { x: 36, y: 55 }, { species: 'O2', grams: S6.O2, shown: `${S6.O2.toFixed(1)} g` }),
-          jar('catch', 'Catch jar', { x: 58, y: 55 }, { catchFor: 'H2O' })
+          jar('catch', 'Reaction jar', { x: 0, y: 0 }, { catchFor: 'H2O', rxnJar: true }, { zone: 'slot:pot.out' })
         ],
         fixtures: [
           r.fixture, b.fixture,
@@ -386,13 +439,13 @@ export const STAGES = [
     };
   })(),
 
-  /* ---------------------------------------------------------------- 7 */
+  /* ---------------------------------------------------------------- 8 */
   (() => {
     const r = reactorFixture('pot', { x: 47, y: 29 }, {
       eq: EQ_LIME, seats: 1, gas: { species: 'CO2', ...GAS, maxL: 3 }, window: false, title: 'Reaction vessel', runLabel: 'Heat'
     });
     return {
-      id: 's7-gas',
+      id: 's8-gas',
       title: 'Gas From Limestone',
       prompt: `How many liters of carbon dioxide does ${LIME_ASKED.toFixed(1)} g of limestone give at room temperature (25 °C) and normal air pressure (1.00 atm)?`,
       entry: { id: 'L', label: 'Gas volume', unit: 'L' },
@@ -427,12 +480,12 @@ export const STAGES = [
     };
   })(),
 
-  /* ---------------------------------------------------------------- 8 */
+  /* ---------------------------------------------------------------- 9 */
   (() => {
     const r = reactorFixture('pot', { x: 47, y: 24 }, { eq: EQ_ORE, seats: 1, plenty: ['CO'], out: 'Fe', yieldFrac: FURNACE, window: false, title: 'Furnace' });
     const b = weighFixture('bal', { x: 112, y: 40 });
     return {
-      id: 's8-yield',
+      id: 's9-yield',
       title: 'What the Furnace Keeps',
       briefing: {
         title: 'Theoretical and Percent Yield',
@@ -444,7 +497,7 @@ export const STAGES = [
       table: potTable({
         pieces: [
           jar('ore', 'Iron ore', { x: 14, y: 55 }, { species: 'Fe2O3', grams: ORE_G, shown: `${ORE_G.toFixed(1)} g` }),
-          jar('catch', 'Catch jar', { x: 38, y: 55 }, { catchFor: 'Fe' })
+          jar('catch', 'Reaction jar', { x: 0, y: 0 }, { catchFor: 'Fe', rxnJar: true }, { zone: 'slot:pot.out' })
         ],
         fixtures: [
           r.fixture, b.fixture,
@@ -461,10 +514,10 @@ export const STAGES = [
         const t = state.table;
         const v = typedValue(t, 'pct');
         if (!(v > 0)) return { ok: false, notYet: true, msg: 'Type the percent.' };
-        if (!runsOf(t, 'pot').length) return { ok: false, notYet: true, msg: 'Run the furnace and weigh the catch jar first.' };
+        if (!runsOf(t, 'pot').length) return { ok: false, notYet: true, msg: 'Run the furnace and weigh the reaction jar first.' };
         if (within(v, YIELD_PCT, 1)) return { ok: true };
         const w = weighed(t, 'bal');
-        const trial = w != null && w > 0 ? ` ${fixed(w, 1)} g is the mass of iron the furnace made — compare it to the maximum iron allowed from ${ORE_G.toFixed(1)} g of ore.` : ' Weigh the catch jar on the balance.';
+        const trial = w != null && w > 0 ? ` ${fixed(w, 1)} g is the mass of iron the furnace made — compare it to the maximum iron allowed from ${ORE_G.toFixed(1)} g of ore.` : ' Weigh the reaction jar on the balance.';
         return { ok: false, msg: `${fixed(v, 1)}% is not the percent yield.${trial}` };
       },
       reward: {
@@ -475,10 +528,10 @@ export const STAGES = [
     };
   })(),
 
-  /* ---------------------------------------------------------------- 9 */
+  /* ---------------------------------------------------------------- 10 */
   (() => {
     return {
-      id: 's9-purity',
+      id: 's10-purity',
       title: 'Purity From Elemental Mass',
       briefing: {
         title: 'Sample Purity',
@@ -527,7 +580,7 @@ export const DEBRIEF = {
   sections: [
     {
       heading: 'What You Found',
-      body: 'A balanced equation works in moles, so convert grams to moles to use the mole ratio. The limiting reactant sets the theoretical yield, and percent yield measures how much of it the furnace actually makes.'
+      body: 'A balanced equation works in molecules and in moles, so convert grams to moles to use the mole ratio. The limiting reactant sets the theoretical yield, and percent yield measures how much of it the furnace actually makes.'
     }
   ]
 };
@@ -545,26 +598,28 @@ const makes = n => Array.from({ length: n }, () => ({ run: 'maker' }));
 
 export const SOLUTIONS = [
   [put('g36', 'slot:guess')],
-  [put('catch', 'slot:pot.out'), dial('pot', 'pour', 4), run('pot'), put('catch', 'slot:bal.pan'), typed('g', '45')],
+  [dial('pot', 'pour', 4), run('pot'), put('catch', 'slot:bal.pan'), typed('g', '45')],
+  [dial('pot', 'pour', 3), run('pot'), typed('n', '8')],
   [dial('pot', 'pour', 3), run('pot'), typed('mol', '8')],
-  [put('cl2', 'slot:pot.in1'), put('catch', 'slot:pot.out'), run('pot'), put('catch', 'slot:bal.pan'), typed('g', '35.1')],
-  [joinTo('h1', 'o1'), joinTo('h2', 'o1'), put('o1', 'container:dock'), ...makes(9), dial('tally', 'n', 9)],
-  [put('h2', 'slot:pot.in1'), put('o2', 'slot:pot.in2'), put('catch', 'slot:pot.out'), run('pot'), put('catch', 'slot:bal.pan'), typed('g', '4.0')],
+  [put('cl2', 'slot:pot.in1'), run('pot'), put('catch', 'slot:bal.pan'), typed('g', '35.1')],
+  [joinTo('h1', 'o1'), joinTo('h2', 'o1'), put('o1', 'container:dock'), ...makes(9), typed('made', '9')],
+  [put('h2', 'slot:pot.in1'), put('o2', 'slot:pot.in2'), run('pot'), put('catch', 'slot:bal.pan'), typed('g', '4.0')],
   [put('lime', 'slot:pot.in1'), run('pot'), typed('L', '12.2')],
-  [put('ore', 'slot:pot.in1'), put('catch', 'slot:pot.out'), run('pot'), put('catch', 'slot:bal.pan'), typed('pct', '62')],
+  [put('ore', 'slot:pot.in1'), run('pot'), put('catch', 'slot:bal.pan'), typed('pct', '62')],
   [typed('pct', '79.9')]
 ];
 
 /** A plausible wrong answer per stage. Each must be refused, and must say why. */
 export const MISSES = [
   [],
-  [put('catch', 'slot:pot.out'), dial('pot', 'pour', 2), run('pot'), put('catch', 'slot:bal.pan'), typed('g', '10')],
+  [dial('pot', 'pour', 2), run('pot'), put('catch', 'slot:bal.pan'), typed('g', '10')],
+  [dial('pot', 'pour', 3), run('pot'), typed('n', '18')],
   [dial('pot', 'pour', 3), run('pot'), typed('mol', '18')],
-  [put('cl2', 'slot:pot.in1'), put('catch', 'slot:pot.out'), run('pot'), put('catch', 'slot:bal.pan'), typed('g', '17.55')],
-  [joinTo('h1', 'o1'), joinTo('h2', 'o1'), put('o1', 'container:dock'), ...makes(9), dial('tally', 'n', 11)],
-  [put('h2', 'slot:pot.in1'), put('o2', 'slot:pot.in2'), put('catch', 'slot:pot.out'), run('pot'), put('catch', 'slot:bal.pan'), typed('g', '0')],
+  [put('cl2', 'slot:pot.in1'), run('pot'), put('catch', 'slot:bal.pan'), typed('g', '17.55')],
+  [joinTo('h1', 'o1'), joinTo('h2', 'o1'), put('o1', 'container:dock'), ...makes(9), typed('made', '11')],
+  [put('h2', 'slot:pot.in1'), put('o2', 'slot:pot.in2'), run('pot'), put('catch', 'slot:bal.pan'), typed('g', '0')],
   [put('lime', 'slot:pot.in1'), run('pot'), typed('L', '22.4')],
-  [put('ore', 'slot:pot.in1'), put('catch', 'slot:pot.out'), run('pot'), put('catch', 'slot:bal.pan'), typed('pct', '100')],
+  [put('ore', 'slot:pot.in1'), run('pot'), put('catch', 'slot:bal.pan'), typed('pct', '100')],
   [typed('pct', '32')]
 ];
 

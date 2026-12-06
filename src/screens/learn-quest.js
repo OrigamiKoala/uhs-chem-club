@@ -24,6 +24,7 @@ import { canWalk, world3dFor } from '../learn/worlds3d.js';
 import { setBenchSite } from '../learn/engine/bench-host.js';
 import { benchIsBuilt } from '../learn/engine/instruments.js';
 import { BossArena, BOSS_ARENA_SPOTS } from '../learn/engine/boss-arena.js';
+import { holdLoading } from '../ui/loading-screen.js';
 
 /** The mounted game, so a navigation can tear it down. */
 let active = null;
@@ -71,7 +72,7 @@ function shell({ world, quest, body, inWorld, overWorld }) {
         <div class="learn-host-id">
           <span class="eyebrow">${esc(world.unit)}</span>
           <span class="learn-host-title">${esc(quest.title)}</span>
-          ${(quest.beyondAp || world.beyondAp) ? '<span class="tag tag-dim" style="font-size: 0.58rem; padding: 1px 5px; margin-left: 0.5rem;">Beyond AP</span>' : ''}
+          ${(quest.beyondAp || world.beyondAp) ? '<span class="tag tag-dim" style="font-size: var(--fs-label); padding: 1px 5px; margin-left: 0.5rem;">Beyond AP</span>' : ''}
         </div>
       </div>
       <div id="learn-quest-mount" class="learn-quest-mount">${body || ''}</div>
@@ -240,7 +241,8 @@ export function renderLearnQuest(container, params = {}) {
     </section>
   `;
 
-  loadQuestModule(quest).then(mod => {
+  // The loading plate, if the router put it up, stays up until the bench is mounted.
+  holdLoading(loadQuestModule(quest).then(mod => {
     // The player may have navigated away while the module was in flight.
     if (!active || active.token !== token) return;
     if (!mod) {
@@ -286,5 +288,5 @@ export function renderLearnQuest(container, params = {}) {
       }
     }
     mountPoint.innerHTML = failed();
-  });
+  }));
 }
