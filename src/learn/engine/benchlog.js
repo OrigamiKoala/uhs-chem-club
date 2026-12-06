@@ -172,9 +172,11 @@ export class BenchLog {
     if (this.entries.length === 0) {
       this.container.innerHTML = '';
       this.container.classList?.add('empty');
+      if (this.host) this.host.hidden = true;
       return;
     }
     this.container.classList?.remove('empty');
+    if (this.host) this.host.hidden = false;
 
     const cols = this.columns();
 

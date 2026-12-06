@@ -137,19 +137,31 @@
   .m-oath #launch-cta-btn { min-height: 48px; }
 
   /* ---------- Bridge ---------- */
-  .m-bridge .bridge-grid { gap: 1rem !important; }
-  .m-bridge .bridge-quest-banner { height: 104px !important; }
-  .m-bridge .bridge-quest-cta {
-    min-height: 48px;
-    text-align: center;
-    white-space: normal;
+  .m-bridge .bridge-head {
+    padding-bottom: 1rem;
+    margin-bottom: 1rem;
   }
-  .m-bridge .bridge-decks { gap: 0.5rem !important; }
-  .m-bridge .bridge-decks .btn-secondary {
-    padding: 8px 6px;
-    letter-spacing: 0.1em;
-    text-align: center;
-    white-space: normal;
+  .m-bridge .bridge-head-actions {
+    width: 100%;
+  }
+  .m-bridge .bridge-head-actions > * {
+    flex: 1 1 0;
+    min-height: 44px;
+    justify-content: center;
+  }
+  .m-bridge .bridge-roads {
+    gap: 1rem;
+  }
+  .m-bridge .bridge-road-actions {
+    flex-wrap: wrap;
+  }
+  .m-bridge .bridge-road-actions > * {
+    min-height: 44px;
+    justify-content: center;
+  }
+  .m-bridge .bridge-track-dense {
+    gap: 2px;
+    padding: 5px;
   }
 
   /* ---------- Star map ---------- */

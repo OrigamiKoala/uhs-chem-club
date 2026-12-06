@@ -296,14 +296,14 @@ export class LearnFrame {
 
           <aside class="lq-deck plate">
             <div class="lq-prompt"></div>
-            <div class="lq-bench-guide"></div>
+            <div class="lq-bench-guide" hidden></div>
             <div class="lq-foe" hidden></div>
             <div class="lq-deck-body">
               <div class="lq-readout"></div>
               <div class="lq-trendplot-slot" hidden></div>
               <div class="lq-device-slot" hidden><div class="lq-trendplot-panel"><canvas class="lq-device-canvas" width="360" height="120"></canvas></div></div>
-              <div class="lq-benchlog-slot"></div>
-              <div class="lq-slate-slot"></div>
+              <div class="lq-benchlog-slot" hidden></div>
+              <div class="lq-slate-host" hidden></div>
               <div class="lq-widget"></div>
               <div class="lq-hints"></div>
             </div>
@@ -339,7 +339,7 @@ export class LearnFrame {
       trendplot: q('.lq-trendplot-slot'),
       device: q('.lq-device-slot'),
       benchlog: q('.lq-benchlog-slot'),
-      slate: q('.lq-slate-slot'),
+      slate: q('.lq-slate-host'),
       banner: q('.lq-banner'),
       widget: q('.lq-widget'),
       actions: q('.lq-actions'),

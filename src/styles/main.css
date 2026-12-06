@@ -1315,3 +1315,160 @@ body:has(#modal-container:not(.hidden)) #fps-interact-prompt {
   width: 8px;
 }
 
+/* ===================================================================
+   BRIDGE (2D two-road hub)
+   =================================================================== */
+.bridge-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 1rem 1.5rem;
+  padding-bottom: 1.25rem;
+  margin-bottom: 1.5rem;
+  border-bottom: 1px solid var(--border-durasteel);
+}
+
+.bridge-title {
+  margin: 0;
+}
+
+.bridge-meta {
+  margin: 0.35rem 0 0;
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.bridge-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+}
+
+.bridge-head-actions a {
+  text-decoration: none;
+}
+
+.bridge-condition {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.65rem 0.9rem;
+  padding: 0.75rem 1rem;
+  margin-bottom: 1.5rem;
+  background: var(--plate-100);
+  border: 1px solid var(--border-durasteel);
+}
+
+.bridge-condition-name {
+  font-family: var(--font-display);
+  font-size: 0.88rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-bright);
+}
+
+.bridge-condition-desc {
+  font-size: 0.86rem;
+  color: var(--text-secondary);
+}
+
+.bridge-roads {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem;
+}
+
+.bridge-road {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.bridge-road-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.75rem;
+}
+
+.bridge-road-head .section-title {
+  margin: 0;
+}
+
+.bridge-count {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.1em;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.bridge-road-sub {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+}
+
+.bridge-track {
+  display: flex;
+  gap: 4px;
+  padding: 6px;
+  background: var(--plate-100);
+  border: 1px solid var(--border-subtle);
+  box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.55);
+}
+
+.bridge-track-dense {
+  gap: 3px;
+}
+
+.bridge-pip {
+  flex: 1 1 0;
+  height: 8px;
+  background: var(--plate-400);
+}
+
+.bridge-pip.is-milestone {
+  box-shadow: inset 0 2px 0 var(--accent-gold);
+}
+
+.bridge-pip.is-done {
+  background: var(--accent-green);
+}
+
+.bridge-pip.is-active {
+  background: var(--accent-amber);
+}
+
+.bridge-road-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin-top: auto;
+  padding-top: 0.5rem;
+}
+
+.bridge-road-actions a {
+  text-decoration: none;
+}
+
+.bridge-road-cta {
+  flex: 1 1 auto;
+  text-align: center;
+}
+
+@media (max-width: 760px) {
+  .bridge-roads {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+  }
+}
+
+

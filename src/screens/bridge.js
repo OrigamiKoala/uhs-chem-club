@@ -1,37 +1,30 @@
 /**
- * bridge.js — Command Bridge dashboard & 3D Helm Terminal (T4)
- *
- * Implements:
- * - In T4: in-world tactical helm terminal overlay with 3D bridge view and Star Map integration.
- * - In lower tiers: full-screen bridge dashboard page.
+ * bridge.js — Command Bridge (2D two-road hub; 3D T4 uses the in-world helm)
  */
 
 import { session, levelProgress, levelTitle } from "../session.js";
 import { stage } from "../three/stage.js";
-import { pageHeader, statRow, esc } from "../ui/layout.js";
+import { esc } from "../ui/layout.js";
 import { TOTAL_STAGES, TOTAL_QUEST_XP } from "../quest3d/evaluator.js";
-import { renderGardensMap } from "../ui/gardens-map.js";
-import { QUEST1_STORY } from "../story/quest1.js";
 import { tierManager } from "../three/tier.js";
 import { playCinematic } from "../ui/cinematic.js";
 import { openCampaignStoryModal, openWorldStoryModal } from "../story/story-modal.js";
+import { currentWorld, worldProgress, nextQuest, isQuestComplete } from "../learn/progress.js";
 
 let unsubscribeBridge = null;
-let bridgeHoloListener = null;
-let bridgeHoloOpenListener = null;
+
+function renderTrack(cells, label, extraClass = "") {
+  return `
+    <div class="bridge-track ${extraClass}" role="img" aria-label="${esc(label)}">
+      ${cells.map(c => `<span class="bridge-pip ${c.cls}" title="${esc(c.title)}"></span>`).join("")}
+    </div>
+  `;
+}
 
 export function renderBridge(container) {
   if (unsubscribeBridge) {
     unsubscribeBridge();
     unsubscribeBridge = null;
-  }
-  if (bridgeHoloListener) {
-    window.removeEventListener("club-holo:close", bridgeHoloListener);
-    bridgeHoloListener = null;
-  }
-  if (bridgeHoloOpenListener) {
-    window.removeEventListener("club-holo:open", bridgeHoloOpenListener);
-    bridgeHoloOpenListener = null;
   }
 
   if (stage.cameraRig && tierManager.currentTier !== "T4") {
@@ -48,114 +41,110 @@ export function renderBridge(container) {
     return Math.max(0, Math.min(reached, TOTAL_STAGES));
   }
 
-  function getBridgeTransmission(cleared) {
-    if (cleared >= TOTAL_STAGES) {
-      return QUEST1_STORY.debrief.lines[0];
-    }
-    if (cleared === 0) {
-      const tid = session.teamId || "neutral";
-      return QUEST1_STORY.guildOpeners[tid] || QUEST1_STORY.guildOpeners.neutral;
-    }
-    const pylon = QUEST1_STORY.pylons[cleared];
-    return pylon?.transmission || "Pylon " + (cleared + 1) + " awaits connection. Check the gauges before you commit.";
-  }
-
   function render() {
+    const isT4 = tierManager.currentTier === "T4";
+    if (isT4) {
+      container.innerHTML = "";
+      return;
+    }
+
     const p = session.player || {};
     const t = session.team || {};
     const activeEv = session.events ? session.events[session.teamId] : null;
     const prog = levelProgress(session.xp || 0);
+    const guildName = t.name || t.team_id || "Unassigned";
+
+    // Road 1: Learn (study track — no XP)
+    const resumeWorld = currentWorld();
+    const learnProg = worldProgress(resumeWorld);
+    const resumeQuest = resumeWorld ? nextQuest(resumeWorld) : null;
+    const liveQuests = resumeWorld ? resumeWorld.quests.filter(q => q.status === "live") : [];
+    const learnCells = liveQuests.map(q => {
+      const done = isQuestComplete(q);
+      const active = !done && resumeQuest && resumeQuest.id === q.id;
+      return {
+        cls: done ? "is-done" : active ? "is-active" : "",
+        title: `${q.title}${done ? " · Complete" : active ? " · Next" : ""}`
+      };
+    });
+    const learnHref = resumeWorld ? `#/learn/${esc(resumeWorld.id)}` : "#/learn";
+    const learnCta = !resumeWorld
+      ? "Open"
+      : learnProg.complete
+        ? "Review"
+        : learnProg.questsComplete > 0
+          ? "Continue"
+          : "Start";
+    const learnSub = resumeWorld
+      ? `Unit ${resumeWorld.code} · ${resumeQuest ? resumeQuest.title : resumeWorld.title}`
+      : "AP Chemistry worlds";
+
+    // Road 2: The Charge Gardens (competition quest)
     const cleared = stagesCleared();
     const isComplete = cleared >= TOTAL_STAGES;
     const currentPylonNum = Math.min(cleared + 1, TOTAL_STAGES);
-    const transmissionText = getBridgeTransmission(cleared);
-    const isT4 = tierManager.currentTier === "T4";
-
-    if (isT4) {
-      container.innerHTML = '';
-      return;
+    const campaignCells = [];
+    for (let i = 0; i < TOTAL_STAGES; i++) {
+      const done = i < cleared;
+      const active = !isComplete && i === cleared;
+      const milestone = i === 6 || i === 9 || i === 19;
+      campaignCells.push({
+        cls: `${done ? "is-done" : active ? "is-active" : ""}${milestone ? " is-milestone" : ""}`.trim(),
+        title: `Stage ${i + 1}${done ? " · Cleared" : active ? " · Next" : ""}`
+      });
     }
+    const campaignCta = isComplete ? "Replay" : cleared > 0 ? `Stage ${currentPylonNum}` : "Start";
+
+    const condClass = activeEv?.polarity === "bad" ? "danger" : activeEv?.polarity === "good" ? "live" : "";
 
     container.innerHTML = `
       <div class="screen-container m-screen m-bridge">
-        ${pageHeader({
-      art: "/art/bridge.jpg",
-      video: "/video/cockpit_loop.webm",
-      eyebrow: esc(t.name || t.team_id || "Unassigned") + " Guild",
-      title: esc(p.display_name || "Explorer"),
-      actions: statRow([
-        { label: "Total XP", value: `${session.xp || 0}` },
-        { label: "Level", value: `${prog.level} · ${levelTitle(prog.level)}`, plain: true },
-        { label: "To next level", value: `${Math.max(0, prog.needed - prog.into)} XP`, plain: true }
-      ])
-    })}
-
-        <div id="bridge-announcement-panel" class="glass-panel" style="margin-bottom: 1.25rem; border-left: 2px solid var(--accent-amber); padding: 0.9rem 1.15rem; ${session.hasFlag('clubHoloClosed') ? 'display: none;' : ''}">
-          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
-            <div>
-              <div style="font-family: var(--font-display); font-size: 0.95rem; font-weight: 700; color: var(--accent-amber);">Avalon</div>
-              <div style="font-family: var(--font-mono); font-size: 0.85rem; color: var(--text-bright); margin-top: 2px;">A game to help you understand chemistry</div>
-            </div>
-            <div style="display: flex; align-items: center; gap: 0.75rem;">
-              <button type="button" id="bridge-story-dossier-btn" class="btn-secondary quest-btn-sm m-tap" style="font-size: 0.72rem; padding: 3px 8px; color: var(--accent-gold); border-color: rgba(217, 148, 35, 0.4);" >
-                Prologue
-              </button>
-              <button type="button" id="bridge-announcement-close" class="btn-chip" style="font-size: 0.72rem; padding: 2px 8px; color: var(--accent-amber); border-color: rgba(217, 148, 35, 0.4); cursor: pointer;" title="Close [X]">Close [X]</button>
-            </div>
+        <header class="bridge-head">
+          <div class="bridge-identity">
+            <h1 class="page-title bridge-title">${esc(p.display_name || "Explorer")}</h1>
+            <p class="bridge-meta">${esc(guildName)} Guild · Level ${prog.level} ${esc(levelTitle(prog.level))}</p>
           </div>
-        </div>
+          <div class="bridge-head-actions">
+            <a href="#/leaderboard" class="btn-secondary m-tap">Standings</a>
+            <button type="button" id="bridge-story-dossier-btn" class="btn-secondary m-tap">Prologue</button>
+          </div>
+        </header>
 
-        <div class="m-grid-1 bridge-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 1.5rem;">
-          <section class="glass-panel">
-            <div class="panel-banner bridge-quest-banner" style="height: 130px;">
-              <video class="banner-video" poster="/art/crucible.jpg" playsinline autoplay loop muted preload="none">
-                <source src="/video/crucible_loop.webm" type="video/webm">
-              </video>
-              <img src="/art/crucible.jpg" alt="The reaction chamber" loading="lazy" />
+        ${activeEv ? `
+          <div class="bridge-condition" role="status">
+            <span class="tag ${condClass}">${esc(String(activeEv.polarity || "neutral").toUpperCase())}</span>
+            <strong class="bridge-condition-name">${esc(activeEv.name)}</strong>
+            ${activeEv.description ? `<span class="bridge-condition-desc">${esc(activeEv.description)}</span>` : ""}
+          </div>
+        ` : ""}
+
+        <div class="bridge-roads">
+          <section class="plate bridge-road">
+            <div class="bridge-road-head">
+              <h2 class="section-title">${esc(resumeWorld ? resumeWorld.world : "Learn")}</h2>
+              ${learnProg.complete
+                ? '<span class="tag live">Complete</span>'
+                : `<span class="bridge-count">${learnProg.questsComplete} / ${learnProg.liveTotal}</span>`}
             </div>
-
-            <div class="m-head" style="display: flex; justify-content: flex-end; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem;">
-              <span class="tag ${isComplete ? "live" : "warn"}">${isComplete ? "Complete" : cleared > 0 ? "Underway" : "Sealed"}</span>
+            <p class="bridge-road-sub">${esc(learnSub)}</p>
+            ${learnCells.length ? renderTrack(learnCells, `${learnProg.questsComplete} of ${learnProg.liveTotal} quests completed`) : ""}
+            <div class="bridge-road-actions">
+              <a href="${learnHref}" class="btn-primary bridge-road-cta m-tap">${learnCta}</a>
+              <a href="#/learn" class="btn-secondary m-tap">All Worlds</a>
             </div>
-
-            <h2 class="section-title">The Charge Gardens</h2>
-
-            <div style="margin: 0.75rem 0 1.25rem;">
-              ${renderGardensMap({ clearedCount: cleared, currentStageIdx: isComplete ? null : cleared })}
-            </div>
-
-            ${statRow([
-      { label: "Stages", value: `${cleared} / ${TOTAL_STAGES}`, plain: true },
-      { label: "Quest XP", value: TOTAL_QUEST_XP },
-      { label: "Run time", value: "~30 min", plain: true }
-    ])}
-
-            <a href="#/quest" class="btn-primary bridge-quest-cta" style="width: 100%; text-decoration: none; margin-top: 1.25rem;">
-              ${isComplete ? "Replay Gardens" : cleared > 0 ? `Continue Stage ${currentPylonNum}` : "Start Stage 1"}
-            </a>
           </section>
 
-          <section class="glass-panel">
-            ${activeEv ? `
-              <span class="eyebrow">Guild Condition</span>
-              <h2 class="section-title" style="margin-top: 0.4rem;">${esc(activeEv.name)}</h2>
-              ${activeEv.description ? `<p class="page-sub" style="margin-bottom: 1rem;">${esc(activeEv.description)}</p>` : ''}
-              <div style="margin-bottom: 1.25rem;">
-                <span class="tag ${activeEv.polarity === "bad" ? "danger" : activeEv.polarity === "good" ? "live" : ""}">
-                  ${esc(String(activeEv.polarity || "neutral").toUpperCase())}
-                </span>
-              </div>
-            ` : ''}
-
-            <div style="${activeEv ? 'border-top: 1px solid var(--border-durasteel); padding-top: 1.25rem; margin-top: 1.25rem;' : ''}">
-              <div class="bridge-decks" style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
-                <a href="#/starmap" class="btn-secondary" style="font-size: 0.72rem; text-decoration: none;">Star Map</a>
-                <a href="#/contracts" class="btn-secondary" style="font-size: 0.72rem; text-decoration: none;">Contracts</a>
-                <a href="#/briefing" class="btn-secondary" style="font-size: 0.72rem; text-decoration: none;">Briefing</a>
-                <a href="#/leaderboard" class="btn-secondary" style="font-size: 0.72rem; text-decoration: none;">Standings</a>
-                <a href="#/inventory" class="btn-secondary" style="font-size: 0.72rem; text-decoration: none;">Inventory</a>
-                <a href="#/quarters" class="btn-secondary" style="font-size: 0.72rem; text-decoration: none;">Crew</a>
-              </div>
+          <section class="plate bridge-road">
+            <div class="bridge-road-head">
+              <h2 class="section-title">The Charge Gardens</h2>
+              ${isComplete
+                ? '<span class="tag live">Complete</span>'
+                : `<span class="bridge-count">${cleared} / ${TOTAL_STAGES}</span>`}
+            </div>
+            <p class="bridge-road-sub">${TOTAL_QUEST_XP} XP · Competition</p>
+            ${renderTrack(campaignCells, `${cleared} of ${TOTAL_STAGES} stages cleared`, "bridge-track-dense")}
+            <div class="bridge-road-actions">
+              <a href="#/quest" class="btn-secondary bridge-road-cta bridge-quest-cta m-tap">${campaignCta}</a>
             </div>
           </section>
         </div>
@@ -165,7 +154,7 @@ export function renderBridge(container) {
     container.querySelector(".bridge-quest-cta")?.addEventListener("click", async (e) => {
       e.preventDefault();
       if (!stage.canVoyage?.("erebus")) {
-        openWorldStoryModal('erebus', {
+        openWorldStoryModal("erebus", {
           isPreLaunch: true,
           onLaunch: async () => {
             try {
@@ -179,35 +168,9 @@ export function renderBridge(container) {
       window.location.hash = "#/quest";
     });
 
-    const panel = container.querySelector("#bridge-announcement-panel");
-    const closeBtn = container.querySelector("#bridge-announcement-close");
-    closeBtn?.addEventListener("click", () => {
-      if (panel) panel.style.display = "none";
-      session.setFlag("clubHoloClosed", true);
-      stage.closeClubHolo?.();
-    });
-
     container.querySelector("#bridge-story-dossier-btn")?.addEventListener("click", () => {
       openCampaignStoryModal();
     });
-
-    if (bridgeHoloListener) {
-      window.removeEventListener("club-holo:close", bridgeHoloListener);
-    }
-    bridgeHoloListener = () => {
-      const p = container.querySelector("#bridge-announcement-panel");
-      if (p) p.style.display = "none";
-    };
-    window.addEventListener("club-holo:close", bridgeHoloListener);
-
-    if (bridgeHoloOpenListener) {
-      window.removeEventListener("club-holo:open", bridgeHoloOpenListener);
-    }
-    bridgeHoloOpenListener = () => {
-      const p = container.querySelector("#bridge-announcement-panel");
-      if (p) p.style.display = "";
-    };
-    window.addEventListener("club-holo:open", bridgeHoloOpenListener);
   }
 
   render();
@@ -216,14 +179,6 @@ export function renderBridge(container) {
     if (!window.location.hash.includes("bridge")) {
       if (unsubscribeBridge) unsubscribeBridge();
       unsubscribeBridge = null;
-      if (bridgeHoloListener) {
-        window.removeEventListener("club-holo:close", bridgeHoloListener);
-        bridgeHoloListener = null;
-      }
-      if (bridgeHoloOpenListener) {
-        window.removeEventListener("club-holo:open", bridgeHoloOpenListener);
-        bridgeHoloOpenListener = null;
-      }
       return;
     }
     render();

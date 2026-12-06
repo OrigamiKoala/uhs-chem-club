@@ -543,6 +543,10 @@
 .lq-bench-guide {
   margin: 0.35rem 0 0.5rem;
 }
+.lq-bench-guide[hidden],
+.lq-bench-guide:empty {
+  display: none !important;
+}
 
 .lq-bench-guide-card {
   padding: 0.45rem 0.65rem 0.55rem;
@@ -4312,7 +4316,9 @@ body.bench-deployed .modal-container.modal-fullscreen-practice .modal-card {
 }
 
 .lq-trendplot-slot[hidden],
-.lq-device-slot[hidden] {
+.lq-device-slot[hidden],
+.lq-benchlog-slot[hidden],
+.lq-slate-host[hidden] {
   display: none;
 }
 .lq-device-canvas {

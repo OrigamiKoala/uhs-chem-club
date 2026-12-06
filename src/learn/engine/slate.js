@@ -150,9 +150,11 @@ export class FormulaSlate {
     if (!this.config) {
       this.container.innerHTML = '';
       this.container.classList?.add('hidden');
+      if (this.host) this.host.hidden = true;
       return;
     }
     this.container.classList?.remove('hidden');
+    if (this.host) this.host.hidden = false;
 
     const template = this.config.template || '';
     const slots = this.config.slots || [];

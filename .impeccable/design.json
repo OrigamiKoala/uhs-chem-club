@@ -1,232 +1,247 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-09-18T03:40:23Z",
+  "generatedAt": "2026-12-06T21:01:00Z",
   "title": "Design System: Avalon",
   "extensions": {
     "colorMeta": {
       "accent-amber": {
         "role": "primary",
         "displayName": "Spice Amber",
-        "canonical": "#d99423",
+        "canonical": "#e59b24",
         "tonalRamp": [
-          "#2a1c06",
-          "#4a310b",
-          "#6b4711",
-          "#8c5d17",
-          "#ad741d",
-          "#d99423",
-          "#e6ae53",
-          "#f3d19c"
+          "#2e1f07",
+          "#52370c",
+          "#764f12",
+          "#9a6817",
+          "#be801d",
+          "#e59b24",
+          "#edb65c",
+          "#f6d8a6"
         ]
       },
       "lamp-amber": {
         "role": "primary",
         "displayName": "The Filament",
-        "canonical": "#f0b246",
+        "canonical": "#f5b742",
         "tonalRamp": [
-          "#2f2109",
-          "#503810",
-          "#714f18",
-          "#926620",
-          "#b37d28",
-          "#f0b246",
-          "#f5c877",
-          "#fae3b6"
+          "#31240a",
+          "#553f12",
+          "#795a1b",
+          "#9e7523",
+          "#c4922c",
+          "#f5b742",
+          "#f8cc77",
+          "#fce5b8"
         ]
       },
       "accent-gold": {
         "role": "secondary",
         "displayName": "Sunlit Sand",
-        "canonical": "#c39a63",
+        "canonical": "#cca56e",
         "tonalRamp": [
-          "#261c0f",
-          "#42311a",
-          "#5e4526",
-          "#7a5a32",
-          "#96703f",
-          "#c39a63",
-          "#d5b58a",
-          "#e8d5bb"
+          "#292116",
+          "#473926",
+          "#655136",
+          "#846a47",
+          "#a48458",
+          "#cca56e",
+          "#dcc096",
+          "#eee0ca"
         ]
       },
       "accent-rust": {
         "role": "secondary",
         "displayName": "Oxidised Iron",
-        "canonical": "#9c5423",
+        "canonical": "#ab5722",
         "tonalRamp": [
-          "#1f1007",
-          "#381d0c",
-          "#512a12",
-          "#6a3717",
-          "#83441d",
-          "#9c5423",
-          "#c07a4a",
-          "#dcab8a"
+          "#221107",
+          "#3d1f0c",
+          "#582d12",
+          "#733b17",
+          "#8f491d",
+          "#ab5722",
+          "#c97e4f",
+          "#e2b192"
         ]
       },
       "accent-bronze": {
         "role": "secondary",
         "displayName": "Guild Bronze",
-        "canonical": "#8a7148",
+        "canonical": "#967c50",
         "tonalRamp": [
-          "#1c170e",
-          "#302818",
-          "#443823",
-          "#58492d",
-          "#6c5a38",
-          "#8a7148",
-          "#ab946f",
-          "#cbbba1"
+          "#1e1910",
+          "#352c1c",
+          "#4c3f29",
+          "#635235",
+          "#7b6642",
+          "#967c50",
+          "#b49f7b",
+          "#d3c5ad"
         ]
       },
       "accent-green": {
         "role": "tertiary",
         "displayName": "Aged Phosphor",
-        "canonical": "#6f8f3f",
+        "canonical": "#78a142",
         "tonalRamp": [
-          "#161d0c",
-          "#273217",
-          "#374721",
-          "#485c2c",
-          "#587636",
-          "#6f8f3f",
-          "#93ad6b",
-          "#c0d1a4"
+          "#18200d",
+          "#2a3817",
+          "#3c5121",
+          "#4f6a2b",
+          "#638436",
+          "#78a142",
+          "#9bbd6e",
+          "#c5daaa"
+        ]
+      },
+      "accent-green-deep": {
+        "role": "tertiary",
+        "displayName": "Phosphor Recess",
+        "canonical": "#3f4a2a",
+        "tonalRamp": [
+          "#0d0f08",
+          "#191e11",
+          "#262d19",
+          "#333c22",
+          "#3f4a2a",
+          "#5d6c41",
+          "#88986b",
+          "#bcc7a8"
         ]
       },
       "accent-danger": {
         "role": "tertiary",
         "displayName": "Blast Hazard Red",
-        "canonical": "#a8342a",
+        "canonical": "#b8382c",
         "tonalRamp": [
-          "#220a08",
-          "#3c120f",
-          "#561a15",
-          "#70221c",
-          "#8a2a23",
-          "#a8342a",
-          "#c66258",
-          "#e0a099"
+          "#250b09",
+          "#421410",
+          "#5f1d17",
+          "#7c261e",
+          "#9a2f25",
+          "#b8382c",
+          "#d1685e",
+          "#e7a7a1"
         ]
       },
       "accent-cyan": {
         "role": "tertiary",
         "displayName": "Dead Instrument Patina",
-        "canonical": "#5c7b7a",
+        "canonical": "#628786",
         "tonalRamp": [
-          "#121818",
-          "#202b2b",
-          "#2e3d3d",
-          "#3c4f4f",
-          "#4a6161",
-          "#5c7b7a",
-          "#849b9a",
-          "#b8c6c5"
+          "#141b1b",
+          "#22302f",
+          "#314443",
+          "#415958",
+          "#51706f",
+          "#628786",
+          "#8aa7a6",
+          "#bccdcd"
         ]
       },
       "plate-200": {
         "role": "neutral",
         "displayName": "Panel Ground",
-        "canonical": "#171614",
+        "canonical": "#161519",
         "tonalRamp": [
-          "#0a0908",
-          "#100f0d",
-          "#171614",
-          "#1f1d1a",
-          "#2a2724",
-          "#393430",
-          "#4a443d",
-          "#6b6357"
+          "#080708",
+          "#0f0e11",
+          "#161519",
+          "#1e1d22",
+          "#29282f",
+          "#38363f",
+          "#4a4854",
+          "#6b6878"
         ]
       },
       "text-primary": {
         "role": "neutral",
         "displayName": "Bone White, Dust-Warmed",
-        "canonical": "#c9c0b1",
+        "canonical": "#dcd6cc",
         "tonalRamp": [
-          "#1a1815",
-          "#2e2b26",
-          "#433f38",
-          "#58524a",
-          "#6d665c",
-          "#8f8678",
-          "#c9c0b1",
-          "#e8e0d0"
+          "#1c1b1a",
+          "#33302d",
+          "#4c4843",
+          "#69635b",
+          "#8c8376",
+          "#a49c90",
+          "#dcd6cc",
+          "#fbf9f5"
         ]
       },
       "border-durasteel": {
         "role": "neutral",
         "displayName": "Durasteel Seam",
-        "canonical": "#2e2a26",
+        "canonical": "rgba(214, 196, 168, 0.16)",
         "tonalRamp": [
-          "#0a0908",
-          "#151310",
-          "#1f1d1a",
-          "#2e2a26",
-          "#393430",
-          "#4a443d",
-          "#635c52",
-          "#8f8678"
+          "#080708",
+          "#161519",
+          "#29282f",
+          "#38363f",
+          "#4a4854",
+          "#6c6760",
+          "#a49c90",
+          "#d6c4a8"
         ]
       },
       "team-earth": {
         "role": "secondary",
         "displayName": "Mineral Mining Bronze",
-        "canonical": "#8a7148",
+        "canonical": "#967c50",
         "tonalRamp": [
-          "#1c170e",
-          "#302818",
-          "#443823",
-          "#58492d",
-          "#6c5a38",
-          "#8a7148",
-          "#ab946f",
-          "#cbbba1"
+          "#1e1910",
+          "#352c1c",
+          "#4c3f29",
+          "#635235",
+          "#7b6642",
+          "#967c50",
+          "#b49f7b",
+          "#d3c5ad"
         ]
       },
       "team-air": {
         "role": "secondary",
         "displayName": "Atmospheric Harvesters Storm",
-        "canonical": "#75818a",
+        "canonical": "#7d8b96",
         "tonalRamp": [
-          "#181a1c",
-          "#282c30",
-          "#383e44",
-          "#485058",
-          "#58626c",
-          "#75818a",
-          "#9aa4ab",
-          "#c4cace"
+          "#191c1e",
+          "#2c3135",
+          "#3f464c",
+          "#525c63",
+          "#67737c",
+          "#7d8b96",
+          "#a0acb5",
+          "#cad2d8"
         ]
       },
       "team-fire": {
         "role": "secondary",
         "displayName": "Thermal Smelters Rust",
-        "canonical": "#9c5423",
+        "canonical": "#ab5722",
         "tonalRamp": [
-          "#1f1007",
-          "#381d0c",
-          "#512a12",
-          "#6a3717",
-          "#83441d",
-          "#9c5423",
-          "#c07a4a",
-          "#dcab8a"
+          "#221107",
+          "#3d1f0c",
+          "#582d12",
+          "#733b17",
+          "#8f491d",
+          "#ab5722",
+          "#c97e4f",
+          "#e2b192"
         ]
       },
       "team-water": {
         "role": "secondary",
         "displayName": "Moisture Extraction Deep Teal",
-        "canonical": "#3f7d76",
+        "canonical": "#42877f",
         "tonalRamp": [
-          "#0d1918",
-          "#172c2a",
-          "#213f3b",
-          "#2b524d",
-          "#35655f",
-          "#3f7d76",
-          "#6ba49d",
-          "#a5c9c4"
+          "#0d1b19",
+          "#17302d",
+          "#214440",
+          "#2c5954",
+          "#377069",
+          "#42877f",
+          "#6eaba4",
+          "#a8cfca"
         ]
       },
       "charge-red": {
@@ -262,30 +277,30 @@
     },
     "typographyMeta": {
       "display": {
-        "displayName": "Imperial Title",
-        "purpose": "Cinzel. Page titles only, one per screen, always via pageHeader."
+        "displayName": "Page Title",
+        "purpose": "Quantico 700. Page titles only, one per screen, always via pageHeader."
       },
       "headline": {
         "displayName": "Section Head",
-        "purpose": "Chakra Petch. Section and card headings."
+        "purpose": "Quantico 600. Section and card headings (.section-title, .holo-title)."
       },
       "title": {
         "displayName": "Legend",
-        "purpose": "Chakra Petch. Stage names and switchgear legends."
+        "purpose": "Quantico 600. Stage names and switchgear legends."
       },
       "body": {
         "displayName": "Reading Copy",
-        "purpose": "Rajdhani. Prompts, concept cards, epilogue, story. The only untracked role."
+        "purpose": "Quantico 400. Prompts, concept cards, epilogue, story transmissions."
       },
       "label": {
         "displayName": "Telemetry",
-        "purpose": "Share Tech Mono. Kickers, form labels, helper text, tags, stat values, part numbers."
+        "purpose": "Quantico (JetBrains Mono fallback). Kickers, form labels, helper text, status tags, banner titles, stat values, part numbers."
       }
     },
     "shadows": [
       {
         "name": "seam-pair",
-        "value": "inset 0 1px 0 rgba(214,196,168,0.07), inset 0 -1px 0 rgba(0,0,0,0.55)",
+        "value": "inset 0 1px 0 rgba(255,245,230,0.12), inset 0 -1px 0 rgba(0,0,0,0.65)",
         "purpose": "Default on every raised surface. Lamp hairline on top, shadow line below — the edge of a separate piece of metal."
       },
       {
@@ -300,7 +315,7 @@
       },
       {
         "name": "hud-cast",
-        "value": "inset 0 1px 0 rgba(214,196,168,0.07), inset 0 -2px 0 rgba(0,0,0,0.5), 0 6px 20px rgba(0,0,0,0.7)",
+        "value": "inset 0 1px 0 rgba(255,245,230,0.12), inset 0 -2px 0 rgba(0,0,0,0.5), 0 6px 20px rgba(0,0,0,0.7)",
         "purpose": "The overhead bulkhead the whole ship hangs off."
       },
       {
@@ -315,11 +330,16 @@
       },
       {
         "name": "indicator-halo",
-        "value": "0 0 4px rgba(217,148,35,0.4)",
+        "value": "0 0 8px rgba(229,155,36,0.45)",
         "purpose": "The ONLY outward glow permitted, and only on objects that are literally lamps."
       }
     ],
     "motion": [
+      {
+        "name": "ease-spring",
+        "value": "cubic-bezier(0.32, 0.72, 0, 1)",
+        "purpose": "Primary spring curve for machined switchgear and panel transitions."
+      },
       {
         "name": "press",
         "value": "transform 0.08s ease",
@@ -387,8 +407,8 @@
       ]
     },
     "grain": {
-      "value": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E\")",
-      "purpose": "One shared sandblast tile. 3.5% opacity + mix-blend-mode overlay on plate surfaces; 10% + multiply on the painted key cap for worn paint."
+      "value": "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.86 0 0 0 0 0.8 0 0 0 0 0.7 0.9 0 0 0 -0.43'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E\")",
+      "purpose": "Shared static SVG wear tile on plate surfaces alongside --scuff, --grime, and --screws."
     }
   },
   "components": [
@@ -396,41 +416,41 @@
       "name": "Primary Button",
       "kind": "button",
       "refersTo": "button-primary",
-      "description": "The painted key cap. The only painted thing on a panel of bare durasteel — which is why it reads first.",
+      "description": "The machined amber switch. The only painted thing on a panel of bare durasteel — which is why it reads first.",
       "html": "<button class=\"ds-btn-primary\">Launch</button>",
-      "css": ".ds-btn-primary { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 0.6rem; min-height: 44px; padding: 11px 24px; background: linear-gradient(180deg, #c08420, #a06c19); color: #14110b; font-family: 'Chakra Petch', monospace; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; border: 1px solid #6d4a12; border-radius: 0; cursor: pointer; overflow: hidden; text-shadow: 0 1px 0 rgba(255,220,160,0.25); box-shadow: inset 0 1px 0 rgba(255,226,168,0.35), inset 0 -2px 0 rgba(0,0,0,0.3), 0 2px 0 #1a1610, 0 4px 10px rgba(0,0,0,0.55); transition: background 0.12s ease, transform 0.08s ease, box-shadow 0.08s ease; } .ds-btn-primary::before { content: ''; position: absolute; inset: 0; background-image: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E\"); opacity: 0.1; mix-blend-mode: multiply; pointer-events: none; } .ds-btn-primary:hover { background: linear-gradient(180deg, #d09424, #ac761c); } .ds-btn-primary:focus-visible { outline: 2px solid #f0b246; outline-offset: 2px; } .ds-btn-primary:active { transform: translateY(2px); box-shadow: inset 0 2px 4px rgba(0,0,0,0.45), 0 0 0 #1a1610; }"
+      "css": ".ds-btn-primary { position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 0.6rem; min-height: 44px; padding: 11px 24px; background: linear-gradient(180deg, #e59b24 0%, #bd7b16 100%); color: #0d0a05; font-family: 'Quantico', sans-serif; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; border: 1px solid #6d4a12; border-radius: 2px; cursor: pointer; overflow: hidden; box-shadow: inset 0 1px 0 rgba(255,255,255,0.28), inset 0 -2px 0 rgba(0,0,0,0.3), 0 2px 0 #1a1610, 0 4px 10px rgba(0,0,0,0.55); transition: background 0.12s ease, transform 0.08s ease, box-shadow 0.08s ease; } .ds-btn-primary:hover { background: linear-gradient(180deg, #f0ab35 0%, #ca861a 100%); transform: translateY(-1px); } .ds-btn-primary:focus-visible { outline: 2px solid #f5b742; outline-offset: 2px; } .ds-btn-primary:active { transform: translateY(1px) scale(0.99); box-shadow: inset 0 2px 4px rgba(0,0,0,0.45), 0 0 0 #1a1610; }"
     },
     {
       "name": "Secondary Button",
       "kind": "button",
       "refersTo": "button-secondary",
-      "description": "Bare durasteel with an engraved legend. The default control; it never competes with the painted key.",
+      "description": "Bare durasteel with crisp Quantico legend. The default control; it never competes with the painted key.",
       "html": "<button class=\"ds-btn-secondary\">Stage Panel</button>",
-      "css": ".ds-btn-secondary { display: inline-flex; align-items: center; justify-content: center; gap: 0.6rem; min-height: 44px; padding: 11px 22px; background: #1f1d1a; color: #c9c0b1; font-family: 'Chakra Petch', monospace; font-size: 0.78rem; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; border: 1px solid #2e2a26; border-radius: 0; cursor: pointer; text-shadow: 0 1px 0 rgba(0,0,0,0.7); box-shadow: inset 0 1px 0 rgba(214,196,168,0.07), inset 0 -1px 0 rgba(0,0,0,0.55), 0 2px 0 #0c0b0a; transition: background 0.12s ease, color 0.12s ease, transform 0.08s ease; } .ds-btn-secondary:hover { background: #2a2724; color: #e8e0d0; border-color: #393430; } .ds-btn-secondary:focus-visible { outline: 2px solid #d99423; outline-offset: 2px; } .ds-btn-secondary:active { transform: translateY(2px); box-shadow: inset 0 2px 4px rgba(0,0,0,0.5); }"
+      "css": ".ds-btn-secondary { display: inline-flex; align-items: center; justify-content: center; gap: 0.6rem; min-height: 44px; padding: 11px 22px; background: #1e1d22; color: #dcd6cc; font-family: 'Quantico', sans-serif; font-size: 0.78rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; border: 1px solid rgba(214,196,168,0.16); border-radius: 2px; cursor: pointer; box-shadow: inset 0 1px 0 rgba(255,245,230,0.12), inset 0 -1px 0 rgba(0,0,0,0.65), 0 2px 0 #080708; transition: background 0.12s ease, color 0.12s ease, transform 0.08s ease; } .ds-btn-secondary:hover { background: #29282f; color: #fbf9f5; border-color: #38363f; } .ds-btn-secondary:focus-visible { outline: 2px solid #e59b24; outline-offset: 2px; } .ds-btn-secondary:active { transform: translateY(1px) scale(0.99); box-shadow: inset 0 2px 4px rgba(0,0,0,0.5); }"
     },
     {
       "name": "Input Field",
       "kind": "input",
       "refersTo": "input-field",
-      "description": "A recessed well. On focus the text itself lights amber — the instrument lights from inside, there is no ring.",
+      "description": "A recessed well. On focus the text itself lights filament amber — the instrument lights from inside, there is no ring.",
       "html": "<label class=\"ds-field\"><span class=\"ds-field-label\">Display Name</span><input class=\"ds-input\" type=\"text\" value=\"drift-42-ember\" /><span class=\"ds-field-help\">3–20 characters. Letters, numbers and dashes.</span></label>",
-      "css": ".ds-field { display: flex; flex-direction: column; gap: 6px; } .ds-field-label { font-family: 'Share Tech Mono', monospace; font-size: 0.66rem; font-weight: 400; color: #635c52; letter-spacing: 0.2em; text-transform: uppercase; } .ds-input { background: #100f0d; border: 1px solid #2e2a26; border-top-color: #000; border-radius: 0; color: #e8e0d0; font-family: 'Share Tech Mono', monospace; font-size: 0.95rem; letter-spacing: 0.04em; padding: 11px 14px; min-height: 44px; outline: none; box-shadow: inset 0 2px 6px rgba(0,0,0,0.75); transition: border-color 0.15s ease, color 0.15s ease; } .ds-input:focus { border-color: #d99423; color: #f0b246; } .ds-input::placeholder { color: #635c52; opacity: 0.7; } .ds-field-help { font-family: 'Share Tech Mono', monospace; font-size: 0.68rem; letter-spacing: 0.04em; color: #635c52; line-height: 1.4; }"
+      "css": ".ds-field { display: flex; flex-direction: column; gap: 6px; } .ds-field-label { font-family: 'Quantico', 'JetBrains Mono', monospace; font-size: 0.68rem; font-weight: 400; color: #8c8376; letter-spacing: 0.12em; text-transform: uppercase; } .ds-input { background: #0f0e11; border: 1px solid rgba(214,196,168,0.16); border-top-color: #000; border-radius: 0; color: #fbf9f5; font-family: 'Quantico', 'JetBrains Mono', monospace; font-size: 0.95rem; letter-spacing: 0.04em; padding: 11px 14px; min-height: 44px; outline: none; box-shadow: inset 0 2px 6px rgba(0,0,0,0.75); transition: border-color 0.15s ease, color 0.15s ease; } .ds-input:focus { border-color: #e59b24; color: #f5b742; } .ds-input::placeholder { color: #8c8376; opacity: 0.7; } .ds-field-help { font-family: 'Quantico', 'JetBrains Mono', monospace; font-size: 0.68rem; letter-spacing: 0.04em; color: #8c8376; line-height: 1.4; }"
     },
     {
       "name": "Nav Button",
       "kind": "nav",
       "refersTo": "nav-button",
-      "description": "HUD navigation. The active tab is pressed INTO the bulkhead and takes a 2px amber bar down its left edge.",
+      "description": "HUD navigation. The active tab is pressed into the bulkhead and takes a 2px amber bar down its left edge.",
       "html": "<nav class=\"ds-nav\"><button class=\"ds-nav-btn\">Bridge</button><button class=\"ds-nav-btn active\">Learn</button><button class=\"ds-nav-btn\">Standings</button></nav>",
-      "css": ".ds-nav { display: flex; gap: 6px; padding: 10px 14px; background: linear-gradient(180deg, #1f1d1a, #171614 70%, #100f0d); border-bottom: 1px solid #000; box-shadow: inset 0 1px 0 rgba(214,196,168,0.07), inset 0 -2px 0 rgba(0,0,0,0.5), 0 6px 20px rgba(0,0,0,0.7); } .ds-nav-btn { position: relative; background: #1f1d1a; border: 1px solid #2e2a26; border-radius: 0; color: #8f8678; font-family: 'Chakra Petch', monospace; font-size: 0.7rem; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; padding: 6px 13px; min-height: 38px; cursor: pointer; box-shadow: inset 0 1px 0 rgba(214,196,168,0.07), inset 0 -1px 0 rgba(0,0,0,0.55); transition: color 0.15s ease, background 0.15s ease; } .ds-nav-btn:hover { color: #e8e0d0; background: #2a2724; } .ds-nav-btn:focus-visible { outline: 2px solid #d99423; outline-offset: 2px; } .ds-nav-btn.active { color: #d99423; background: #100f0d; box-shadow: inset 0 1px 3px rgba(0,0,0,0.7); } .ds-nav-btn.active::after { content: ''; position: absolute; left: -1px; top: -1px; bottom: -1px; width: 2px; background: #d99423; }"
+      "css": ".ds-nav { display: flex; gap: 6px; padding: 10px 14px; background: linear-gradient(180deg, #1e1d22, #161519 70%, #0f0e11); border-bottom: 1px solid #000; box-shadow: inset 0 1px 0 rgba(255,245,230,0.12), inset 0 -2px 0 rgba(0,0,0,0.5), 0 6px 20px rgba(0,0,0,0.7); } .ds-nav-btn { position: relative; background: #1e1d22; border: 1px solid rgba(214,196,168,0.16); border-radius: 0; color: #a49c90; font-family: 'Quantico', sans-serif; font-size: 0.7rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; padding: 6px 13px; min-height: 38px; cursor: pointer; box-shadow: inset 0 1px 0 rgba(255,245,230,0.12), inset 0 -1px 0 rgba(0,0,0,0.65); transition: color 0.15s ease, background 0.15s ease; } .ds-nav-btn:hover { color: #fbf9f5; background: #29282f; } .ds-nav-btn:focus-visible { outline: 2px solid #e59b24; outline-offset: 2px; } .ds-nav-btn.active { color: #e59b24; background: #0f0e11; box-shadow: inset 0 1px 3px rgba(0,0,0,0.7); } .ds-nav-btn.active::after { content: ''; position: absolute; left: -1px; top: -1px; bottom: -1px; width: 2px; background: #e59b24; }"
     },
     {
       "name": "Plate Panel",
       "kind": "card",
       "refersTo": "panel-plate",
-      "description": "The system's signature silhouette: two relieved corners with matching hairlines, the seam pair, a cast shadow, and sandblast grain.",
+      "description": "Machined double-bezel enclosure with precision 2-4px corners, seam pair, cast shadow, and static wear layer.",
       "html": "<section class=\"ds-plate\"><p class=\"ds-eyebrow\">Sector 01 · Erebus</p><h2 class=\"ds-plate-title\">The Charge Gardens</h2><p class=\"ds-plate-body\">Find what pulls. Draw the line.</p></section>",
-      "css": ".ds-plate { --c: 10px; position: relative; padding: 1.6rem 1.75rem; overflow: hidden; border: 1px solid #2e2a26; border-radius: 0; background: linear-gradient(135deg, transparent calc(50% - 0.5px), #2e2a26 calc(50% - 0.5px) calc(50% + 0.5px), transparent calc(50% + 0.5px)) top left / var(--c) var(--c) no-repeat, linear-gradient(135deg, transparent calc(50% - 0.5px), #2e2a26 calc(50% - 0.5px) calc(50% + 0.5px), transparent calc(50% + 0.5px)) bottom right / var(--c) var(--c) no-repeat, rgba(23,22,20,0.95); clip-path: polygon(var(--c) 0, 100% 0, 100% calc(100% - var(--c)), calc(100% - var(--c)) 100%, 0 100%, 0 var(--c)); box-shadow: inset 0 1px 0 rgba(214,196,168,0.07), inset 0 -1px 0 rgba(0,0,0,0.55), 0 14px 34px rgba(0,0,0,0.6); } .ds-plate::before { content: ''; position: absolute; inset: 0; background-image: url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E\"); opacity: 0.035; mix-blend-mode: overlay; pointer-events: none; } .ds-plate > * { position: relative; } .ds-eyebrow { font-family: 'Share Tech Mono', monospace; font-size: 0.65rem; letter-spacing: 0.3em; text-transform: uppercase; color: #635c52; margin: 0; } .ds-plate-title { font-family: 'Cinzel', serif; font-size: 1.55rem; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: #e8e0d0; line-height: 1.2; margin: 0.45rem 0 0; text-shadow: 0 1px 0 rgba(0,0,0,0.7); } .ds-plate-body { font-family: 'Rajdhani', sans-serif; font-size: 0.9rem; color: #8f8678; line-height: 1.5; margin: 0.5rem 0 0; }"
+      "css": ".ds-plate { position: relative; padding: 1.6rem 1.75rem; overflow: hidden; border: 1px solid rgba(214,196,168,0.16); border-radius: 2px; background: rgba(22,21,25,0.94); box-shadow: inset 0 1px 0 rgba(255,255,255,0.08), inset 0 -1px 0 rgba(0,0,0,0.65), 0 20px 48px rgba(0,0,0,0.75); } .ds-plate > * { position: relative; } .ds-eyebrow { font-family: 'Quantico', 'JetBrains Mono', monospace; font-size: 0.68rem; letter-spacing: 0.14em; text-transform: uppercase; color: #8c8376; margin: 0; } .ds-plate-title { font-family: 'Quantico', sans-serif; font-size: 1.55rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #fbf9f5; line-height: 1.2; margin: 0.45rem 0 0; } .ds-plate-body { font-family: 'Quantico', sans-serif; font-size: 1rem; color: #dcd6cc; line-height: 1.55; margin: 0.5rem 0 0; }"
     },
     {
       "name": "Status Tag",
@@ -438,7 +458,7 @@
       "refersTo": "status-tag",
       "description": "A stamped marking. State recolours the text and border only — never the fill.",
       "html": "<span class=\"ds-tag live\">Live</span> <span class=\"ds-tag warn\">Charted</span> <span class=\"ds-tag locked\">Locked</span> <span class=\"ds-tag danger\">Fault</span>",
-      "css": ".ds-tag { display: inline-flex; align-items: center; gap: 5px; font-family: 'Share Tech Mono', monospace; font-size: 0.62rem; font-weight: 400; letter-spacing: 0.18em; text-transform: uppercase; padding: 3px 8px; border: 1px solid #2e2a26; border-radius: 0; color: #635c52; background: #100f0d; } .ds-tag.live { color: #6f8f3f; border-color: rgba(111,143,63,0.45); } .ds-tag.warn { color: #d99423; border-color: rgba(217,148,35,0.4); } .ds-tag.danger { color: #a8342a; border-color: rgba(168,52,42,0.5); } .ds-tag.locked { color: #635c52; opacity: 0.7; }"
+      "css": ".ds-tag { display: inline-flex; align-items: center; gap: 5px; font-family: 'Quantico', 'JetBrains Mono', monospace; font-size: 0.68rem; font-weight: 400; letter-spacing: 0.12em; text-transform: uppercase; padding: 3px 8px; border: 1px solid rgba(214,196,168,0.16); border-radius: 0; color: #8c8376; background: #0f0e11; } .ds-tag.live { color: #78a142; border-color: rgba(120,161,66,0.45); } .ds-tag.warn { color: #e59b24; border-color: rgba(229,155,36,0.42); } .ds-tag.danger { color: #b8382c; border-color: rgba(184,56,44,0.5); } .ds-tag.locked { color: #8c8376; opacity: 0.7; }"
     },
     {
       "name": "Fault Banner",
@@ -446,7 +466,7 @@
       "refersTo": null,
       "description": "The quest's miss display. Four parts, a 3px left edge carrying the state, and a stencilled leading mark — never an emoji.",
       "html": "<div class=\"ds-banner\"><span class=\"ds-banner-mark\">!!</span><div><div class=\"ds-banner-title\">Two Givers</div><div class=\"ds-banner-body\">Both sites you picked are pushing. One of them has to be pulling.</div><div class=\"ds-banner-meta\">Scan the lower right site</div></div></div>",
-      "css": ".ds-banner { display: flex; align-items: flex-start; gap: 0.7rem; background: rgba(168,52,42,0.12); border: 1px solid rgba(168,52,42,0.45); border-left: 3px solid #a8342a; border-radius: 0; padding: 10px 13px; color: #e8e0d0; font-family: 'Share Tech Mono', monospace; animation: ds-bannerPop 0.2s ease-out; } @keyframes ds-bannerPop { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } } .ds-banner-mark { font-family: 'Share Tech Mono', monospace; font-size: 0.95rem; line-height: 1.5; flex-shrink: 0; opacity: 0.9; } .ds-banner-title { font-family: 'Share Tech Mono', monospace; font-size: 0.78rem; letter-spacing: 0.16em; text-transform: uppercase; } .ds-banner-body { font-family: 'Rajdhani', sans-serif; font-size: 0.86rem; color: #c9c0b1; margin-top: 3px; line-height: 1.5; } .ds-banner-meta { font-family: 'Share Tech Mono', monospace; font-size: 0.68rem; letter-spacing: 0.14em; color: #d99423; margin-top: 8px; }"
+      "css": ".ds-banner { display: flex; align-items: flex-start; gap: 0.7rem; background: rgba(184,56,44,0.12); border: 1px solid rgba(184,56,44,0.45); border-left: 3px solid #b8382c; border-radius: 0; padding: 10px 13px; color: #fbf9f5; font-family: 'Quantico', 'JetBrains Mono', monospace; animation: ds-bannerPop 0.2s ease-out; } @keyframes ds-bannerPop { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } } .ds-banner-mark { font-family: 'Quantico', 'JetBrains Mono', monospace; font-size: 0.95rem; line-height: 1.5; flex-shrink: 0; opacity: 0.9; } .ds-banner-title { font-family: 'Quantico', 'JetBrains Mono', monospace; font-size: 0.78rem; letter-spacing: 0.12em; text-transform: uppercase; } .ds-banner-body { font-family: 'Quantico', sans-serif; font-size: 0.9rem; color: #dcd6cc; margin-top: 3px; line-height: 1.5; } .ds-banner-meta { font-family: 'Quantico', 'JetBrains Mono', monospace; font-size: 0.68rem; letter-spacing: 0.12em; color: #e59b24; margin-top: 8px; }"
     },
     {
       "name": "Toast",
@@ -454,7 +474,7 @@
       "refersTo": "toast",
       "description": "Transient message docked bottom-right. The 3px left edge is the only thing that carries the type.",
       "html": "<div class=\"ds-toast success\">Pylon 07 back online.</div>",
-      "css": ".ds-toast { background: #171614; border: 1px solid #2e2a26; border-left: 3px solid #d99423; border-radius: 0; color: #c9c0b1; font-family: 'Share Tech Mono', monospace; font-size: 0.8rem; letter-spacing: 0.03em; padding: 10px 16px; max-width: 340px; box-shadow: 0 8px 22px rgba(0,0,0,0.8), inset 0 1px 0 rgba(214,196,168,0.07); animation: ds-toastIn 0.22s ease-out; } @keyframes ds-toastIn { from { transform: translateX(14px); opacity: 0; } to { transform: none; opacity: 1; } } .ds-toast.success { border-left-color: #6f8f3f; } .ds-toast.error { border-left-color: #a8342a; } .ds-toast.warning { border-left-color: #c39a63; } .ds-toast.info { border-left-color: #4a443d; }"
+      "css": ".ds-toast { background: #161519; border: 1px solid rgba(214,196,168,0.16); border-left: 3px solid #e59b24; border-radius: 0; color: #dcd6cc; font-family: 'Quantico', 'JetBrains Mono', monospace; font-size: 0.8rem; letter-spacing: 0.03em; padding: 10px 16px; max-width: 340px; box-shadow: 0 8px 22px rgba(0,0,0,0.8), inset 0 1px 0 rgba(255,245,230,0.12); animation: ds-toastIn 0.22s ease-out; } @keyframes ds-toastIn { from { transform: translateX(14px); opacity: 0; } to { transform: none; opacity: 1; } } .ds-toast.success { border-left-color: #78a142; } .ds-toast.error { border-left-color: #b8382c; } .ds-toast.warning { border-left-color: #cca56e; } .ds-toast.info { border-left-color: #4a4854; }"
     },
     {
       "name": "Stage Lamps",
@@ -462,27 +482,26 @@
       "refersTo": null,
       "description": "Signature. An 8x10px panel bulb, taller than wide. One of only three things in the system permitted to glow.",
       "html": "<div class=\"ds-lamp-track\"><i class=\"ds-lamp completed\"></i><i class=\"ds-lamp completed\"></i><i class=\"ds-lamp active\"></i><i class=\"ds-lamp\"></i><i class=\"ds-lamp locked\"></i></div>",
-      "css": ".ds-lamp-track { display: flex; gap: 4px; align-items: center; padding: 8px 10px; background: #171614; border: 1px solid #2e2a26; } .ds-lamp { width: 8px; height: 10px; flex-shrink: 0; background: #2a2724; border: none; box-shadow: inset 0 0 0 1px rgba(0,0,0,0.6); transition: background 0.15s ease, box-shadow 0.15s ease; } .ds-lamp.completed { background: #6f8f3f; box-shadow: inset 0 0 0 1px rgba(0,0,0,0.5), 0 0 4px rgba(111,143,63,0.4); } .ds-lamp.active { background: #f0b246; box-shadow: inset 0 0 0 1px rgba(0,0,0,0.5), 0 0 6px rgba(240,178,70,0.7); } .ds-lamp.locked { opacity: 0.4; }"
+      "css": ".ds-lamp-track { display: flex; gap: 4px; align-items: center; padding: 8px 10px; background: #161519; border: 1px solid rgba(214,196,168,0.16); } .ds-lamp { width: 8px; height: 10px; flex-shrink: 0; background: #29282f; border: none; box-shadow: inset 0 0 0 1px rgba(0,0,0,0.6); transition: background 0.15s ease, box-shadow 0.15s ease; } .ds-lamp.completed { background: #78a142; box-shadow: inset 0 0 0 1px #3f4a2a, 0 0 4px rgba(120,161,66,0.45); } .ds-lamp.active { background: #f5b742; box-shadow: inset 0 0 0 1px rgba(0,0,0,0.5), 0 0 6px rgba(245,183,66,0.7); } .ds-lamp.locked { opacity: 0.4; }"
     },
     {
       "name": "Instrument Plate",
       "kind": "custom",
       "refersTo": null,
-      "description": "Signature. The Learn bench aperture: a phosphor field in a durasteel rim on a chamfered plate, with a six-segment power dial.",
+      "description": "Signature. The Learn bench aperture: a phosphor field in a durasteel rim on a plate, with a six-segment power dial.",
       "html": "<div class=\"ds-scope\"><div class=\"ds-scope-head\"><span class=\"ds-scope-label\">Crate B</span><span class=\"ds-scope-tag lit\">Probed</span></div><div class=\"ds-scope-aperture\"></div><div class=\"ds-scope-dial\"><span class=\"ds-scope-dial-label\">Power</span><span class=\"ds-scope-segs\"><i class=\"lit\"></i><i class=\"lit\"></i><i class=\"lit\"></i><i></i><i></i><i></i></span><span class=\"ds-scope-dial-value\">3</span></div></div>",
-      "css": ".ds-scope { --c: 6px; position: relative; padding: 0.7rem 0.8rem; background: #171614; border: 1px solid #2e2a26; clip-path: polygon(var(--c) 0, 100% 0, 100% calc(100% - var(--c)), calc(100% - var(--c)) 100%, 0 100%, 0 var(--c)); box-shadow: inset 0 1px 0 rgba(214,196,168,0.07), inset 0 -1px 0 rgba(0,0,0,0.55); max-width: 280px; } .ds-scope-head { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem; } .ds-scope-label { font-family: 'Share Tech Mono', monospace; font-size: 0.66rem; letter-spacing: 0.18em; text-transform: uppercase; color: #c9c0b1; } .ds-scope-tag { font-family: 'Share Tech Mono', monospace; font-size: 0.6rem; letter-spacing: 0.16em; text-transform: uppercase; color: #635c52; } .ds-scope-tag.lit { color: #6f8f3f; } .ds-scope-aperture { aspect-ratio: 16 / 10; width: 100%; background: radial-gradient(circle at 42% 38%, #1a1714 0%, #0d0c0a 70%); border: 1px solid #2e2a26; box-shadow: inset 0 2px 8px rgba(0,0,0,0.8); } .ds-scope-dial { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.55rem; } .ds-scope-dial-label { font-family: 'Share Tech Mono', monospace; font-size: 0.6rem; letter-spacing: 0.2em; text-transform: uppercase; color: #635c52; } .ds-scope-segs { display: flex; gap: 3px; } .ds-scope-segs i { width: 3px; height: 12px; background: #2a2724; border: 1px solid #1a1714; display: block; } .ds-scope-segs i.lit { background: #d99423; border-color: #9a7419; } .ds-scope-dial-value { font-family: 'Share Tech Mono', monospace; font-size: 0.8rem; color: #d99423; margin-left: auto; }"
+      "css": ".ds-scope { position: relative; padding: 0.7rem 0.8rem; background: #161519; border: 1px solid rgba(214,196,168,0.16); border-radius: 2px; box-shadow: inset 0 1px 0 rgba(255,245,230,0.12), inset 0 -1px 0 rgba(0,0,0,0.65); max-width: 280px; } .ds-scope-head { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem; } .ds-scope-label { font-family: 'Quantico', 'JetBrains Mono', monospace; font-size: 0.68rem; letter-spacing: 0.12em; text-transform: uppercase; color: #dcd6cc; } .ds-scope-tag { font-family: 'Quantico', 'JetBrains Mono', monospace; font-size: 0.64rem; letter-spacing: 0.12em; text-transform: uppercase; color: #8c8376; } .ds-scope-tag.lit { color: #78a142; } .ds-scope-aperture { aspect-ratio: 16 / 10; width: 100%; background: radial-gradient(circle at 42% 38%, #1e1d22 0%, #0f0e11 70%); border: 1px solid rgba(214,196,168,0.16); box-shadow: inset 0 2px 8px rgba(0,0,0,0.8); } .ds-scope-dial { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.55rem; } .ds-scope-dial-label { font-family: 'Quantico', 'JetBrains Mono', monospace; font-size: 0.64rem; letter-spacing: 0.12em; text-transform: uppercase; color: #8c8376; } .ds-scope-segs { display: flex; gap: 3px; } .ds-scope-segs i { width: 3px; height: 12px; background: #29282f; border: 1px solid #0f0e11; display: block; } .ds-scope-segs i.lit { background: #e59b24; border-color: #b37f19; } .ds-scope-dial-value { font-family: 'Quantico', 'JetBrains Mono', monospace; font-size: 0.8rem; color: #e59b24; margin-left: auto; }"
     }
   ],
   "narrative": {
     "northStar": "The Scoured Plate",
-    "overview": "Everything on this ship is forty years old and still works. Avalon's interface is not a dark-mode website with a space theme laid over it — it is machined hardware that has been in the dust for four decades, maintained badly, and never once failed to do its job. Advanced technology, poorly maintained. Sand gets into everything, so the neutrals carry a brown bias; the light comes from filaments behind dusty glass, not from LEDs; and the metal is sandblasted rather than polished.\n\nThe system's discipline is restraint with one signal. Amber means live. It is the only painted thing on a panel of bare durasteel, which is exactly why the eye finds it without being shouted at. A screen that is mostly amber has said nothing. The corollary is that this interface never advertises itself: there are no feature cards, no hero gradients, no badges claiming a connection is active. Every string on screen is a label, a rule the player must satisfy, an error, something being taught, or a character speaking.\n\nDepth is structural, not atmospheric. A plate is bolted to a bulkhead, so it catches a hairline of lamp light on its top edge, drops a shadow along its bottom, and casts a real shadow onto the surface behind it. What it never does is emit. A wide coloured box-shadow is the single loudest tell of vibe-coded design and is banned outright; the only exceptions are objects that are literally lamps. The reference points are the used-universe of a desert-planet space opera, never named in player-facing copy, only felt.",
+    "overview": "Everything on this ship is forty years old and still works. Avalon's interface is not a dark-mode website with a space theme laid over it — it is machined hardware that has been in the dust for four decades, maintained badly, and never once failed to do its job. Advanced technology, poorly maintained. Sand gets into everything, so the neutrals carry a brown bias; the light comes from filaments behind dusty glass, not from LEDs; and the metal is sandblasted rather than polished.\n\nThe system's discipline is restraint with one signal. Amber means live. It is the only painted thing on a panel of bare durasteel, which is exactly why the eye finds it without being shouted at. A screen that is mostly amber has said nothing. The corollary is that this interface never advertises itself: there are no feature cards, no hero gradients, no badges claiming a connection is active. Every string on screen is 100% critical: a necessary label, a rule the player must satisfy, an error, something being taught, or a character speaking. Zero decorative fluff, zero pseudo-technical noise (such as // delimiters or fake status readouts like status: clear / integrity: high), and zero ceremonial titles (Vess, not Vess // Quartermaster). All copy must make practical sense and help the user directly.\n\nDepth is structural, not atmospheric. A plate is bolted to a bulkhead, so it catches a hairline of lamp light on its top edge, drops a shadow along its bottom, and casts a real shadow onto the surface behind it. What it never does is emit. box-shadow: 0 0 20px <colour> is the single loudest tell of vibe-coded design and is banned outright; the only exceptions are objects that are literally lamps. The reference points are the used-universe of a desert-planet space opera, never named in player-facing copy, only felt.",
     "keyCharacteristics": [
-      "Warm dark neutrals with a sand/brown bias — never blue-black.",
-      "Zero border radius. Machined plate has cut corners, not rounded ones.",
-      "A shared sandblast grain tile on every large surface at 3–4% opacity.",
+      "Obsidian and titanium neutrals — near-neutral dark with the faintest cool cast, deliberately. Warmth lives in the text ramp and the filament amber, not the plates. Never saturated navy.",
+      "Radius tokens are zero; machined plate takes a 2–4px precision corner, nothing rounder.",
       "Amber as a scarce signal; bare durasteel as the default.",
-      "Engraved type — a dark line under the glyph — never a glowing one.",
-      "Four typefaces with four distinct jobs: imperial serif, display, body, telemetry mono.",
+      "Crisp type (--engrave: none) — never a glowing one.",
+      "One typeface, Quantico, across every role (JetBrains Mono as the telemetry fallback).",
       "Charge red and blue are reserved for chemistry and appear nowhere else as surfaces."
     ],
     "rules": [
@@ -493,22 +512,22 @@
       },
       {
         "name": "The Reserved Hues Rule",
-        "body": "Charge red (#ff1744) and charge blue (#00b0ff) belong to the chemistry and appear only inside the 3D chamber. In UI chrome the same signal appears as printed ink on a hairline rule — #e05a55 and #5aa9cf — never as a glowing block and never as a ramp between the two.",
+        "body": "Charge red (#ff1744) and charge blue (#00b0ff) belong to the chemistry and appear only inside the 3D chamber. In UI chrome the same signal appears as printed ink on a hairline rule — #e05a55 and #5aa9cf — on the polarity key and a concept pill's left border. Never as a glowing block and never as a ramp between the two, because the label on a panel must always mean the same thing as the cloud in the chamber.",
         "section": "colors"
       },
       {
         "name": "The No Web Colour Rule",
-        "body": "Tailwind-default palette hexes (#fbbf24, #10b981, #ff5252) and electric cyan (#00e5ff) are banned on sight. The HUD guild badge derives its livery from TEAM_LIVERY in main.js, never from the backend sheet's accent_hex.",
+        "body": "Tailwind-default palette hexes (#fbbf24, #10b981, #ff5252) and electric cyan (#00e5ff) are banned on sight. The HUD guild badge derives its livery from TEAM_LIVERY in main.js, never from the backend sheet's accent_hex — a stale hex in a spreadsheet once leaked a bright web colour straight into the header.",
         "section": "colors"
       },
       {
-        "name": "The Engraved Type Rule",
-        "body": "Type sits in the surface. Titles and legends carry text-shadow: 0 1px 0 rgba(0,0,0,0.7) — a dark line under the glyph, cut into the plate. Type never glows.",
+        "name": "The Crisp Rendering Rule",
+        "body": "Type is razor-sharp. Muddy dark text-shadows (--engrave: none) that blur letterforms are eliminated. Surfaces achieve depth through high-contrast typography (--text-bright: #fbf9f5, --text-primary: #dcd6cc) and precision double-bezel framing.",
         "section": "typography"
       },
       {
-        "name": "The Tracking Ladder Rule",
-        "body": "The smaller the type, the wider the tracking. A 0.65rem kicker runs at 0.3em; 16px body runs at normal. Small mono type in this system is a stencil, and a stencil is spaced.",
+        "name": "The Controlled Tracking Rule",
+        "body": "Letter-spacing is architectural and disciplined. Over-tracked type (0.3em+) is eliminated in favor of clean instrument legibility (0.08em–0.14em for stencils and titles; normal for body).",
         "section": "typography"
       },
       {
@@ -518,61 +537,104 @@
       },
       {
         "name": "The 375 Rule",
-        "body": "Every screen, instrument and quest must work at 375px wide. This is the product's confirmed device floor, not a courtesy tier.",
+        "body": "Every screen outside a bench or a world must work in portrait at 375px wide. Benches and worlds may require landscape on a phone (game mode locks orientation and #orientation-guard asks for it); there they must work at 667 x 375. This is the product's confirmed device floor, not a courtesy tier (PRODUCT.md, Capabilities).",
         "section": "layout"
       },
       {
         "name": "The 44 Rule",
-        "body": "Every interactive control has min-height 44px (38px for the compact HUD nav). A student is playing this on a phone with dusty fingers.",
+        "body": "Every interactive control has min-height: 44px (38px for the compact HUD nav). A student is playing this on a phone with dusty fingers.",
         "section": "layout"
       },
       {
         "name": "The Nothing Blooms Rule",
-        "body": "box-shadow: 0 0 20px <colour> is banned. The sole exceptions are objects that are physically lamps: .gfx-dot, .stage-dot.active, .stage-dot.completed. If you cannot justify a glow as a bulb behind glass, it is not allowed.",
+        "body": "box-shadow: 0 0 20px <colour> is banned. The sole exceptions are objects that are physically lamps: .gfx-dot, .stage-dot.active (0 0 6px of filament amber), .stage-dot.completed. If you cannot justify a glow as a bulb behind glass, it is not allowed.",
         "section": "elevation"
       },
       {
         "name": "The Press Rule",
-        "body": "A pressed control moves. Both button variants take transform: translateY(2px) on :active and swap their cast shadow for an inset one. Transitions are 0.08s for the press and 0.12–0.15s for colour; fast enough to feel mechanical rather than animated.",
+        "body": "A pressed control moves. Both button variants take transform: translateY(2px) on :active and swap their cast shadow for an inset one — the key travels into the panel. Transitions are 0.08s for the press and 0.12–0.15s for colour; fast enough to feel mechanical rather than animated.",
         "section": "elevation"
       },
       {
-        "name": "The Cut Corner Rule",
-        "body": "If a container has a border and a fill, it gets the chamfer treatment — clip-path plus a matching corner hairline. Decide the grade first: a panel is relieved at top-left AND bottom-right (.plate, .glass-panel at 10px; .scope-plate at 6px); a card is relieved at top-left only (.holo-card at 6px; .stage-prompt-card at 10px). Never relieve bottom-right alone, and never relieve a corner without drawing its hairline.",
+        "name": "The Double-Bezel Rule",
+        "body": "Every instrument enclosure features a machined dual boundary: an outer durasteel boundary framing an inner illuminated or ground plate face.",
         "section": "shapes"
       },
       {
-        "name": "The Grain-Under-Content Rule",
-        "body": "Grain goes on ::before, content goes on position: relative. Forget the second half and the noise renders over the text.",
+        "name": "The Worn Plate Rule",
+        "body": "Wear lives on metal, never on what the player reads: no scanlines, sepia or noise over text, viewports, banners or instruments. Plates look forty years old; their labels and readouts stay sharp.",
         "section": "shapes"
+      },
+      {
+        "name": "The Key Legend Rule",
+        "body": "Every control a stage offers carries one plain sentence saying what it does, drawn under the keys (toolNotes() in src/learn/engine/frame.js, .lq-tool-notes) for as long as the stage offers it.",
+        "section": "components"
+      },
+      {
+        "name": "The Flat Picture Rule",
+        "body": "A built instrument is real geometry, but what the instrument resolves is drawn in two dimensions on a raked screen standing behind each well so every piece is in the picture, in the same place, at the same size, on every tier.",
+        "section": "components"
+      },
+      {
+        "name": "The Aimed, Not Skewed Rule",
+        "body": "Deployed on a walkable world the quest frame is a page over the glass, so the instrument clears the chrome by aiming the camera higher, never by skewing the projection.",
+        "section": "components"
+      },
+      {
+        "name": "The Honest Picture Rule",
+        "body": "What a field draws is what the quest grades against.",
+        "section": "components"
+      },
+      {
+        "name": "The Docked Transmission Rule",
+        "body": "body.bench-deployed (set by src/screens/learn-quest.js whenever the player is at a bench built in the world) docks the modal down the left of the glass at min(430px, 44vw) and drops the scrim to 0.34 so the briefing never covers what it asks the player to look at.",
+        "section": "components"
       },
       {
         "name": "The Stencil, Not Colour Rule",
-        "body": "On the core bench a marked grain is told apart by a stencilled cross, never by its colour alone. It is the only version of the instrument that survives a colour-blind player, and it is non-negotiable.",
+        "body": "On the core bench a marked grain is told apart by a stencilled cross, never by its colour alone, and on the join bench a charged piece in a block is told apart by a stencilled plus or minus.",
         "section": "components"
       }
     ],
     "dos": [
       "Do read src/styles/tokens.css before styling anything. It is the contract, and it is commented with the reasoning behind every group.",
-      "Do build every screen header from pageHeader in ui/layout.js. Hand-rolled banner markup is how a system drifts.",
+      "Do build every screen header from pageHeader in src/ui/layout.js. Hand-rolled banner markup is how a system drifts.",
       "Do give every raised surface the seam pair — inset 0 1px 0 var(--seam-light), inset 0 -1px 0 var(--seam-dark). It is two lines of CSS and it is most of the look.",
-      "Do pick the chamfer grade by what the container is: two corners (top-left + bottom-right) for a panel, top-left only for a card — and always draw the matching corner hairline.",
+      "Do pick the chamfer grade by what the container is — two corners for a panel, top-left only for a card — and always draw the matching corner hairline.",
       "Do keep the grain on ::before and put position: relative on direct children.",
       "Do add a phone hook (m-grid-1, m-head, m-cta-stack, m-subpanel…) when you add a grid or table to a screen, and verify it at 375px.",
       "Do label state with a coloured left edge or a recoloured border, not a coloured fill.",
       "Do keep every interactive control at min-height: 44px.",
-      "Do write copy that is a label, a rule, an error, teaching, or a character speaking. Delete anything else."
+      "Do write copy that is 100% critical: a functional label, an actionable rule, an error, direct teaching, or an unadorned character speaker (Vess). Keep necessary text clear and helpful without becoming cryptic, but strip all extra or decorative words. Delete anything else.",
+      "Do cap a teaching card at three sentences. Both the campaign's .chem-card and the Learn track's .lq-reward land after the work, in bits, and a card that runs to a paragraph is the end-of-quest lecture moved earlier.",
+      "Do teach real chemistry concepts directly from stage one (atoms, protons, neutrons, electrons, isotopes, molecules, compounds). Analogies to familiar concepts (balancing seesaws, cooking recipes) are welcome to build intuition, but never invent replacement code words.",
+      "Do write for a 12 to 17 year old with no chemistry course: plain words, the real term once it is earned, and how-to printed on the object. Never print which move solves the stage.",
+      "Do frame ordinary stages as trials: a wrong answer is a missed trial with a reason. Bosses fight, and their foes are dispersed, never killed.",
+      "Do ensure stage actions (Tour, Findings, Hint, Submit, Undo, Start Over, Hide Panel, Leave Bench) and modal close buttons are always interactive (pointer-events: auto).",
+      "Do make an instrument's control a thing you turn, press or slide in the world when the bench is built — and keep a keyboard path to the same value. A control that answers only to a drag is invisible to a keyboard and unusable on a trackpad.",
+      "Do put the move stick bottom-LEFT and the look stick bottom-RIGHT on a phone. That is where every twin-stick scheme a player has already used puts them, and a walk that steers backwards from muscle memory reads as broken input rather than as a choice.",
+      "Do build concrete physical mechanism intuition for organic reactions (charges attracting, making room, 3D crowding, helper molecules) rather than terrifying middle and high schoolers with college organic chemistry jargon.",
+      "Do ensure players discover chemistry to solve practical storyline challenges, prioritizing hands-on 3D manipulation and visual instrumentation over dense text walls.",
+      "Do inset a part into the part it is carried by rather than ending it flush. Two faces in the same plane cannot be ordered by a depth buffer, and the surface flickers — a shelf as wide as the posts holding it, a box whose underside is exactly the lid below it, an I-beam web the same length as its flanges. A few millimetres of overlap is the fix."
     ],
     "donts": [
+      "Don't overwhelm middle and high schoolers with college organic chemistry terminology (\"alkyl halide\", \"carbonyl\", \"carbocation\", \"nucleophile\", \"SN1/SN2\"). Teach the physical mechanism intuition instead.",
+      "Don't make the game feel like a dense sci-fi textbook with a haphazard 3D layer. Visuals and hands-on instruments must drive the discovery.",
       "Don't add box-shadow: 0 0 Npx <colour> as a glow. The exceptions are .gfx-dot and the active/completed stage lamps, and there are no others.",
-      "Don't introduce a border radius. --radius-sm is 0 and that is a decision, not an oversight.",
+      "Don't introduce a border radius above 4px. The 2–4px machined corner is the ceiling, and --radius-full is only for genuinely round objects.",
       "Don't use charge red (#ff1744) or charge blue (#00b0ff) outside the 3D chamber. In chrome they appear only as --charge-red-ink / --charge-blue-ink on a hairline.",
       "Don't reach for blue-black neutrals, electric cyan (#00e5ff), glassmorphism, candy gradients with white specular highlights, or Tailwind-default palette hexes (#fbbf24, #10b981, #ff5252).",
-      "Don't put an emoji in player-facing markup. A banner's leading mark is a stencilled !! or //.",
+      "Don't put an emoji in player-facing markup.",
+      "Don't use decorative slash markers (//), sci-fi role tags (// Quartermaster, // Helm), or fabricated status labels (status: clear, integrity: high, tactical alert). All text must be 100% critical and mean something real to the player.",
+      "Don't advertise features or describe the interface. Strip all promotional copy, feature bullet points, and decorative descriptions.",
       "Don't put an arrow glyph in a button label, or write a label longer than two words.",
       "Don't use placeholder text to carry an instruction or an example — use an explicit label and helper text.",
       "Don't build an auto-fit grid of feature cards advertising what the product does. The interface does not describe itself.",
-      "Don't add a 'COMMS LIVE' or 'LIVE COMMS' badge, or any other claim that a connection is active. Comms channels are labelled diegetically (COMMS) and claim nothing.",
+      "Don't add a \"COMMS LIVE\" or \"LIVE COMMS\" badge, or any other claim that a connection is active. Comms channels are labelled diegetically (COMMS) and claim nothing.",
+      "Don't let an instrument invent a reading. The comms board shows the real standings or says NO GUILD TELEMETRY ON THIS CHANNEL; it never falls back to a plausible season. Avalon is pre-launch and a screen that makes data up is lying to a student. verify:holo enforces it.",
+      "Don't invent replacement ciphers or analogues for chemical concepts (e.g. calling electrons \"light pieces\" or atoms \"grains\") and later reveal \"in the real world this is called X\". Teach real chemistry directly from stage one. Analogies to build intuition are encouraged, but invented replacement words are forbidden.",
+      "Don't spoon-feed answers or make the right answer obvious in prompts, stage guides, or hints. The user must investigate on the bench, observe the readings, and deduce the answer themselves.",
+      "Don't frame a wrong answer on an ordinary stage as an attack or say the player \"takes the hit\": it is a missed trial with a reason, three to a safety reset. Only bosses have foes, and foes are dispersed, never killed.",
       "Don't read a guild's colour from the backend accent_hex. TEAM_LIVERY in main.js is the only source.",
       "Don't fix a phone bug in main.css or holo.css. Phone rules live in the max-width: 760px sheets so desktop cannot be collateral damage."
     ]
