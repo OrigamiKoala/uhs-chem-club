@@ -617,21 +617,24 @@
   border: 1px solid var(--border-durasteel) !important;
 }
 
-/* ---- Instrument cards (Erebus quest briefing) ---- */
-.lq-briefing-instruments {
-  margin-top: 0.8rem;
-  padding-top: 0.7rem;
-  border-top: 1px solid color-mix(in srgb, var(--accent-amber) 25%, transparent);
+/* ---- Erebus stage briefing: control list ---- */
+.quest-controls {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 0.35rem 0.85rem;
+  margin: 0;
+  font-size: var(--fs-small);
+  line-height: 1.4;
 }
-.lq-instrument-cards { display: flex; flex-direction: column; gap: 0.45rem; margin-top: 0.35rem; }
-.lq-instrument-card {
-  padding: 0.5rem 0.65rem;
-  background: rgba(18, 16, 13, 0.75);
-  border: 1px solid var(--border-durasteel);
-  border-radius: 0;
+.quest-controls dt {
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent-gold);
+  padding-top: 0.1rem;
 }
-.lq-instrument-card-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.2rem; }
-.lq-instrument-card-desc { margin: 0; font-size: var(--fs-small); color: var(--text-secondary); line-height: 1.35; }
+.quest-controls dd { margin: 0; color: var(--text-secondary); }
 
 /* ---- Briefing: one transmission, a line or two, one key ---- */
 .lq-brief-card {

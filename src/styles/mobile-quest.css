@@ -112,48 +112,6 @@
     outline-offset: 2px;
   }
 
-  /* ---------------------------------------------------------------
-     3. GARDENS MAP (compact, quest HUD) — one slim line: tally + lamps
-     --------------------------------------------------------------- */
-  .quest-gardens-slot {
-    width: 100%;
-    min-width: 0;
-    pointer-events: none;
-  }
-
-  .quest-gardens-slot .gardens-map.compact {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 4px 6px;
-    min-width: 0;
-  }
-
-  .quest-gardens-slot .gardens-map.compact .gardens-header {
-    margin: 0;
-    flex: 0 0 auto;
-    flex-wrap: nowrap;
-  }
-
-  .quest-gardens-slot .gardens-map.compact .gardens-header .eyebrow { display: none; }
-
-  .quest-gardens-slot .gardens-map.compact .gardens-header .tag {
-    font-size: var(--fs-label);
-    padding: 2px 5px;
-    white-space: nowrap;
-  }
-
-  .quest-gardens-slot .gardens-map.compact .pylon-grid {
-    flex: 1 1 auto;
-    min-width: 0;
-    gap: 1px;
-  }
-
-  .quest-gardens-slot .gardens-map.compact .pylon-node {
-    min-width: 0;
-    height: 10px;
-  }
-
   /* Full (Bridge) map: 20 columns do not fit a phone, so wrap to 10. */
   .gardens-map:not(.compact) { padding: 0.7rem 0.75rem; }
   .gardens-map:not(.compact) .pylon-grid {
@@ -441,7 +399,6 @@
    SHORT PHONES / LANDSCAPE — give the chamber every pixel
    --------------------------------------------------------------- */
 @media (max-width: 760px) and (max-height: 700px) {
-  .quest-gardens-slot { display: none; }
   .stage-prompt-card { max-height: 42vh; max-height: 42dvh; }
 }
 

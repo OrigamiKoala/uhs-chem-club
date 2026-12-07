@@ -275,30 +275,6 @@
   vertical-align: middle;
 }
 
-/* --- Debrief Tally Plate --- */
-.debrief-tally {
-  margin: 1rem 0;
-  padding: 1rem;
-  background: var(--plate-200);
-  border: 1px solid var(--border-durasteel);
-}
-
-.tally-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 0.4rem 0;
-  border-bottom: 1px solid var(--border-subtle);
-  font-family: var(--font-mono);
-  font-size: var(--fs-small);
-}
-
-.tally-row:last-child {
-  border-bottom: none;
-  font-weight: 700;
-  color: var(--accent-amber);
-}
-
 /* --- Progression Moment Modal (Level-Up / Stamp) --- */
 .progression-moment-modal {
   text-align: center;

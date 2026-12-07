@@ -142,7 +142,7 @@ function showStageModal(cfg, currentStageIdx, isReplay, stageXp, onStart = null)
   showModal(`
     <div class="quest-modal-head" style="text-align: center; margin-bottom: 1rem;">
       <h2 id="stage-modal-title" class="page-title" style="font-size: var(--fs-heading); margin-top: 0.25rem;">
-        Stage ${currentStageIdx + 1} · ${esc(cfg.title || ('Stage ' + (currentStageIdx + 1)))}
+        ${esc(cfg.title || ('Stage ' + (currentStageIdx + 1)))}
       </h2>
       <div style="margin-top: 0.35rem; display: flex; justify-content: center; gap: 0.5rem; flex-wrap: wrap;">
         <span class="tag live">Stage ${currentStageIdx + 1} of ${TOTAL_STAGES}</span>
@@ -154,40 +154,17 @@ function showStageModal(cfg, currentStageIdx, isReplay, stageXp, onStart = null)
       ${esc(cfg.prompt || 'Connect the molecules to trigger the reaction.')}
     </div>
 
-    <div class="lq-briefing-instruments" style="margin-bottom: 0.85rem;">
-      <div class="form-label lit" style="margin-bottom: 0.4rem; letter-spacing: 0.08em;">CONTROLS</div>
-      <div class="lq-instrument-cards" style="display: flex; flex-direction: column; gap: 0.4rem;">
-        <div class="lq-instrument-card plate" style="padding: 0.5rem 0.75rem;">
-          <div class="lq-instrument-card-head" style="display: flex; justify-content: space-between;">
-            <span class="eyebrow lit">Target Arrow</span>
-            <span class="tag live" style="font-size: var(--fs-label); padding: 1px 6px;">LEFT-DRAG</span>
-          </div>
-          <p class="lq-instrument-card-desc" style="font-size: var(--fs-small); margin: 0.2rem 0 0; color: var(--text-secondary);">Click and drag from the electron donor to the receiver.</p>
-        </div>
-        <div class="lq-instrument-card plate" style="padding: 0.5rem 0.75rem;">
-          <div class="lq-instrument-card-head" style="display: flex; justify-content: space-between;">
-            <span class="eyebrow lit">Chamber Camera</span>
-            <span class="tag live" style="font-size: var(--fs-label); padding: 1px 6px;">RIGHT-DRAG</span>
-          </div>
-          <p class="lq-instrument-card-desc" style="font-size: var(--fs-small); margin: 0.2rem 0 0; color: var(--text-secondary);">Right-drag to rotate the molecule in 3D.</p>
-        </div>
-        ${isMulti ? `
-          <div class="lq-instrument-card plate" style="padding: 0.5rem 0.75rem;">
-            <div class="lq-instrument-card-head" style="display: flex; justify-content: space-between;">
-              <span class="eyebrow lit">Sequence Order</span>
-              <span class="tag live" style="font-size: var(--fs-label); padding: 1px 6px;">${requiredArrows} ARROWS</span>
-            </div>
-            <p class="lq-instrument-card-desc" style="font-size: var(--fs-small); margin: 0.2rem 0 0; color: var(--text-secondary);">Click an arrow's number to change order; click the line to remove.</p>
-          </div>
-        ` : ''}
-      </div>
-    </div>
+    <dl class="quest-controls">
+      <dt>Left-drag</dt><dd>Draw an arrow from the electron donor to the receiver.</dd>
+      <dt>Right-drag</dt><dd>Rotate the molecule.</dd>
+      ${isMulti ? `
+        <dt>${requiredArrows} arrows</dt><dd>Click an arrow's number to change its order; click its line to remove it.</dd>
+      ` : ''}
+    </dl>
 
-    <div style="margin-top: 1rem;">
-      <button type="button" id="modal-start-stage-btn" class="btn-primary" style="width: 100%; padding: 10px 0; font-size: var(--fs-body-sm); letter-spacing: 0.08em;">
-        Start Stage ▶
-      </button>
-    </div>
+    <button type="button" id="modal-start-stage-btn" class="btn-primary" style="width: 100%; margin-top: 1rem; padding: 10px 0; font-size: var(--fs-body-sm); letter-spacing: 0.08em;">
+      Start
+    </button>
   `, {
     labelledBy: 'stage-modal-title',
     onClose: triggerStart
@@ -297,30 +274,15 @@ export function renderQuest(container) {
   function renderErebusHUD() {
     container.innerHTML = `
       <div class="erebus-world-hud">
-        <div class="erebus-hud-card">
-          <div style="display: flex; gap: 0.75rem; align-items: center; margin-bottom: 0.35rem;">
-            <a href="#/bridge" class="btn-secondary quest-btn-sm" style="text-decoration: none; font-size: var(--fs-label);">
-              ← Bridge
-            </a>
-            <span class="eyebrow lit" style="font-size: var(--fs-label);">EREBUS</span>
-          </div>
-          <div style="font-family: var(--font-display); font-size: var(--fs-detail); font-weight: 700; color: var(--text-bright); text-transform: uppercase;">
-            The Charge Gardens
-          </div>
-          <div style="font-family: var(--font-mono); font-size: var(--fs-label); color: var(--accent-gold); margin-top: 0.2rem;">
-            Stage ${Math.min(maxStageReached + 1, TOTAL_STAGES)} of ${TOTAL_STAGES}
-          </div>
-          <div style="font-family: var(--font-mono); font-size: var(--fs-label); color: var(--text-muted); margin-top: 0.35rem;">
-            WASD: Move · Drag: Look · E: Interact
-          </div>
-        </div>
-
         <div class="erebus-hud-card" style="min-width: 220px;">
-          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem;">
-            <span class="eyebrow lit">STAGES</span>
-            <span class="tag live">${maxStageReached} / ${TOTAL_STAGES} CLEARED</span>
+          <div style="display: flex; gap: 0.75rem; align-items: center; margin-bottom: 0.5rem;">
+            <a href="#/bridge" class="btn-secondary quest-btn-sm" style="text-decoration: none; font-size: var(--fs-label);">Bridge</a>
+            <span style="font-family: var(--font-display); font-size: var(--fs-detail); font-weight: 700; color: var(--text-bright); text-transform: uppercase;">The Charge Gardens</span>
           </div>
           ${renderGardensMap({ clearedCount: maxStageReached, currentStageIdx: Math.min(maxStageReached, TOTAL_STAGES - 1), compact: true })}
+          <div style="font-family: var(--font-mono); font-size: var(--fs-label); color: var(--text-muted); margin-top: 0.5rem;">
+            WASD: Move · Drag: Look · E: Interact
+          </div>
         </div>
       </div>
     `;
@@ -516,16 +478,16 @@ export function renderQuest(container) {
         <div class="quest-hud-top">
           <div class="quest-nav-cluster">
             <button type="button" id="quest-exit-btn" class="btn-secondary quest-btn-sm" title="${isT4 ? 'Return to Erebus surface' : 'Return to bridge'}">
-              ${isT4 ? '← Surface' : '← Exit'}
+              ${isT4 ? 'Surface' : 'Exit'}
             </button>
             <button type="button" id="prev-stage-btn" class="btn-secondary quest-btn-sm" ${currentStageIdx === 0 ? 'disabled' : ''} title="Previous stage" aria-label="Previous stage">
-              ◀
+              <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M6.5 1.5 3 5l3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
             </button>
             <div class="stage-counter" aria-live="polite">
               STAGE <strong>${currentStageIdx + 1}</strong> / ${TOTAL_STAGES}
             </div>
             <button type="button" id="next-stage-btn" class="btn-secondary quest-btn-sm" ${currentStageIdx >= navMaxIdx() ? 'disabled' : ''} title="Next stage" aria-label="Next stage">
-              ▶
+              <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3.5 1.5 7 5 3.5 8.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
             </button>
             <div class="stage-pill-track" role="group" aria-label="Stage progress">
               ${Array.from({ length: TOTAL_STAGES }, (_, i) => `
@@ -536,11 +498,6 @@ export function renderQuest(container) {
                      title="Stage ${i + 1}${i > navMaxIdx() ? ' (locked)' : ''}"></button>
               `).join('')}
             </div>
-          </div>
-
-          <!-- Compact Gardens Relay Grid -->
-          <div class="quest-gardens-slot">
-            ${renderGardensMap({ clearedCount: maxStageReached, currentStageIdx, compact: true })}
           </div>
 
           <!-- Density Legend -->
@@ -754,7 +711,7 @@ export function renderQuest(container) {
       hintBanner.classList.remove('hidden');
       hintBanner.innerHTML = `
         <div style="display: flex; justify-content: flex-end; margin-bottom: 2px;">
-          <button type="button" class="banner-dismiss-btn" id="dismiss-hints-btn" title="Hide hints" aria-label="Hide hints">✕</button>
+          <button type="button" class="banner-dismiss-btn" id="dismiss-hints-btn" title="Hide hints" aria-label="Hide hints"><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 2l6 6M8 2l-6 6" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button>
         </div>
         ${availableHints.slice(0, hintRung + 1).map((text, i) => `
           <div class="hint-rung ${i === hintRung ? 'fresh' : ''}">
@@ -774,7 +731,7 @@ export function renderQuest(container) {
       }
       if (hintBtn && hintRung >= availableHints.length - 1) {
         hintBtn.disabled = true;
-        hintBtn.innerHTML = '◈ No hints left';
+        hintBtn.textContent = 'No hints left';
       }
     }
 
@@ -914,7 +871,7 @@ export function renderQuest(container) {
                     ${awarded > 0 ? `+${awarded} XP` : 'REPLAY · XP ALREADY EARNED'}${isCleanSolve && !isReplay ? ' · CLEAN SOLVE' : ''}
                   </div>
                 </div>
-                <button type="button" class="banner-dismiss-btn" id="dismiss-feedback-btn" aria-label="Dismiss feedback">✕</button>
+                <button type="button" class="banner-dismiss-btn" id="dismiss-feedback-btn" aria-label="Dismiss feedback"><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 2l6 6M8 2l-6 6" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button>
               `;
               const dismissBtn = feedback.querySelector('#dismiss-feedback-btn');
               if (dismissBtn) dismissBtn.addEventListener('click', clearFeedback);
@@ -932,12 +889,6 @@ export function renderQuest(container) {
             // naming it here is a payoff rather than a lecture.
             if (cfg.chem && feedback) {
               feedback.insertAdjacentHTML('afterend', renderChemCard(cfg.chem));
-            }
-
-            const streakEl = q('#clean-streak');
-            if (streakEl) {
-              streakEl.textContent = `${cleanStreak} CLEAN`;
-              streakEl.classList.toggle('hidden', cleanStreak <= 0);
             }
 
             if (isT4 && stage.worldScene) {
@@ -976,8 +927,6 @@ export function renderQuest(container) {
           if (!res.incomplete) {
             misses++;
             cleanStreak = 0;
-            const streakEl = q('#clean-streak');
-            if (streakEl) streakEl.classList.add('hidden');
           }
 
           if (flash && !isSoftError) {
@@ -1001,7 +950,7 @@ export function renderQuest(container) {
                 </div>
                 <div class="banner-body">${msg}</div>
               </div>
-              <button type="button" class="banner-dismiss-btn" id="dismiss-feedback-btn" aria-label="Dismiss feedback">✕</button>
+              <button type="button" class="banner-dismiss-btn" id="dismiss-feedback-btn" aria-label="Dismiss feedback"><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 2l6 6M8 2l-6 6" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button>
             `;
             const dismissBtn = feedback.querySelector('#dismiss-feedback-btn');
             if (dismissBtn) dismissBtn.addEventListener('click', clearFeedback);
@@ -1099,8 +1048,7 @@ export function renderQuest(container) {
 
     showModal(`
       <div class="quest-modal-head" style="text-align: center; margin-bottom: 0.85rem;">
-        <div class="eyebrow lit" style="letter-spacing: 0.18em;">COMPLETE</div>
-        <h2 id="quest-complete-title" class="page-title" style="font-size: var(--fs-heading); margin-top: 0.25rem;">The Charge Gardens</h2>
+        <h2 id="quest-complete-title" class="page-title" style="font-size: var(--fs-heading); margin-top: 0.25rem;">The Charge Gardens: Complete</h2>
       </div>
 
       <div class="stat-row quest-debrief-stats" style="margin: 0.75rem 0 1rem; justify-content: space-around;">
@@ -1118,30 +1066,9 @@ export function renderQuest(container) {
         </div>
       </div>
 
-      <div class="debrief-tally" style="margin: 0.75rem 0 1rem; padding: 0.75rem 1rem; background: var(--plate-200); border: 1px solid var(--border-durasteel); border-radius: 0;">
-        <div style="font-family: var(--font-display); font-size: var(--fs-small); letter-spacing: 0.1em; color: var(--accent-gold); margin-bottom: 0.5rem; text-transform: uppercase;">
-          Expedition Debrief Tally
-        </div>
-        <div style="display: flex; justify-content: space-between; font-size: var(--fs-small); color: var(--text-muted); margin-bottom: 0.25rem;">
-          <span>Stages Cleared (20/20)</span>
-          <span style="font-family: var(--font-mono); color: var(--text-bright);">650 XP</span>
-        </div>
-        <div style="display: flex; justify-content: space-between; font-size: var(--fs-small); color: var(--text-muted); margin-bottom: 0.25rem;">
-          <span>Expedition Complete</span>
-          <span style="font-family: var(--font-mono); color: var(--accent-gold);">+40 XP</span>
-        </div>
-        <div style="display: flex; justify-content: space-between; font-size: var(--fs-small); color: var(--text-muted); margin-bottom: 0.5rem;">
-          <span>On-Time Bonus</span>
-          <span style="font-family: var(--font-mono); color: var(--accent-gold);">+25 XP</span>
-        </div>
-        <div style="display: flex; justify-content: space-between; font-size: var(--fs-detail); font-weight: 700; border-top: 1px solid var(--border-durasteel); padding-top: 0.5rem;">
-          <span style="color: var(--text-bright);">Total Mission Yield</span>
-          <span style="font-family: var(--font-mono); color: var(--accent-amber);">${totalXp} XP</span>
-        </div>
-        <div style="margin-top: 0.6rem; padding-top: 0.5rem; border-top: 1px dashed var(--border-durasteel); display: flex; justify-content: space-between; align-items: center; font-size: var(--fs-small);">
-          <span style="color: var(--text-muted);">Field Manual Entries: <strong>${cleanCount}/20 Discovered</strong></span>
-          <button type="button" id="debrief-open-manual-btn" class="btn-secondary" style="font-size: var(--fs-label); padding: 2px 8px;">View Manual</button>
-        </div>
+      <div style="display: flex; justify-content: space-between; align-items: center; gap: 0.75rem; margin: 0 0 1rem; font-size: var(--fs-small); color: var(--text-muted);">
+        <span>Field Manual entries: <strong style="color: var(--text-bright);">${cleanCount} / ${TOTAL_STAGES}</strong></span>
+        <button type="button" id="debrief-open-manual-btn" class="btn-secondary quest-btn-sm">Field Manual</button>
       </div>
 
       <div id="modal-debrief-transmission-slot" style="margin-bottom: 0.75rem;"></div>
@@ -1149,20 +1076,15 @@ export function renderQuest(container) {
       <div class="debrief-controls" style="display: flex; justify-content: space-between; align-items: center; background: var(--plate-100); border: 1px solid var(--border-durasteel); padding: 0.55rem 0.85rem; margin-bottom: 1.25rem;">
         <div class="debrief-controls-left" style="display: flex; align-items: center; gap: 0.65rem;">
           <button type="button" id="debrief-prev-btn" class="btn-secondary quest-btn-sm" style="min-width: 62px;" disabled>
-            ◀ Prev
+            Back
           </button>
-          <div class="debrief-step-dots" style="display: flex; gap: 4px; align-items: center;" role="group" aria-label="Debrief sections">
-            ${sections.map((_, i) => `
-              <span class="stage-dot ${i === 0 ? 'active' : ''}" data-debrief-dot="${i}" style="width: 7px; height: 7px; pointer-events: none;"></span>
-            `).join('')}
-          </div>
           <span class="eyebrow" id="debrief-counter" style="font-size: var(--fs-label); color: var(--accent-gold); letter-spacing: 0.1em;">
             1 / ${sections.length}
           </span>
         </div>
 
         <button type="button" id="debrief-next-btn" class="btn-primary quest-btn-sm" style="min-width: 80px; padding: 6px 14px;">
-          Next ▶
+          Next
         </button>
       </div>
 
@@ -1220,18 +1142,13 @@ export function renderQuest(container) {
       if (prevBtn) prevBtn.disabled = (idx === 0);
       if (counter) counter.textContent = `${idx + 1} / ${sections.length}`;
 
-      document.querySelectorAll('[data-debrief-dot]').forEach((dot, dIdx) => {
-        dot.classList.toggle('active', dIdx === idx);
-        dot.classList.toggle('completed', dIdx < idx);
-      });
-
       if (idx === sections.length - 1) {
         if (nextBtn) nextBtn.textContent = 'Done';
         if (exitActions) exitActions.classList.remove('hidden');
         if (salvageBanner) salvageBanner.classList.remove('hidden');
         if (clueBanner) clueBanner.classList.remove('hidden');
       } else {
-        if (nextBtn) nextBtn.textContent = 'Next ▶';
+        if (nextBtn) nextBtn.textContent = 'Next';
       }
     }
 

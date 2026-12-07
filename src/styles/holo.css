@@ -356,17 +356,6 @@
   color: var(--accent-amber);
 }
 
-.clean-streak {
-  font-family: var(--font-mono);
-  font-size: var(--fs-label);
-  letter-spacing: 0.16em;
-  color: var(--accent-green);
-  background: var(--plate-100);
-  border: 1px solid color-mix(in srgb, var(--accent-green) 35%, transparent);
-  padding: 7px 10px;
-  white-space: nowrap;
-}
-
 /* ===================================================================
    SELECTORS — tactile toggles, used by the quest and by settings
    =================================================================== */
@@ -1161,7 +1150,6 @@
   /* Touch players need the rotate gesture most, so the tip stays — it wraps. */
   .stage-tip { font-size: var(--fs-label); flex-basis: 100%; order: 3; }
   .stage-toolbar-right { margin-left: auto; }
-  .clean-streak { display: none; }
   .hint-rung { flex-direction: column; gap: 2px; }
   .hint-rung-label { min-width: 0; }
 }
@@ -1257,7 +1245,6 @@
 .quest-console-panel .stage-dock-bar { display: none !important; }
 
 .quest-console-panel .quest-nav-cluster,
-.quest-console-panel .quest-gardens-slot,
 .quest-console-panel .colormap-legend {
   background: none;
   border: none;
@@ -1268,7 +1255,6 @@
 }
 
 .quest-console-panel .quest-nav-cluster { gap: 6px; }
-.quest-console-panel .quest-gardens-slot { flex: 1; min-height: 0; overflow: hidden; }
 .quest-console-panel .stage-pill-track { flex-wrap: wrap; }
 
 .quest-console-panel ::-webkit-scrollbar { width: 7px; }

@@ -345,8 +345,6 @@
     letter-spacing: 0.1em;
     overflow: hidden;
   }
-  .clean-streak { display: none; }
-
   .stage-pill-track {
     flex: 1 1 100%;
     width: 100%;
@@ -358,7 +356,6 @@
   }
   .stage-pill-track .stage-dot { height: 30px; }
 
-  .quest-gardens-slot,
   .colormap-legend { display: none; }
 
   .stage-card-wrap {

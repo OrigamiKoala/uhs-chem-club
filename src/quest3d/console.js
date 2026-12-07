@@ -323,7 +323,6 @@ export function mountQuestConsole(container, viewer) {
   const overlay = container.querySelector('.quest-hud-overlay');
   const deckCard = container.querySelector('.stage-card-wrap');
   const nav = container.querySelector('.quest-nav-cluster');
-  const gardens = container.querySelector('.quest-gardens-slot');
   const legend = container.querySelector('.colormap-legend');
   if (!overlay || !deckCard || !nav) return null;
 
@@ -340,7 +339,7 @@ export function mountQuestConsole(container, viewer) {
    * The nodes keep their ids, their classes and their handlers; only their
    * parent changes. Where they sit on the fascia is decided by CSS on
    * `.quest-console-panel`, which is a two-column grid — the deck on the left,
-   * the rail and the relay strip on the right.
+   * the nav rail and the colour legend on the right.
    */
   const wrap = document.createElement('div');
   wrap.className = 'quest-console-panel quest-console-dash';
@@ -359,7 +358,7 @@ export function mountQuestConsole(container, viewer) {
   };
 
   region('qc-deck', [deckCard]);
-  region('qc-rail', [nav, gardens, legend]);
+  region('qc-rail', [nav, legend]);
 
   const panel = new WorldPanel({
     element: wrap,
