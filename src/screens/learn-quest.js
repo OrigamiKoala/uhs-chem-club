@@ -235,8 +235,7 @@ export function renderLearnQuest(container, params = {}) {
   const failed = () => `
     <section class="glass-panel learn-build-plate">
       <div class="stage-error-banner">
-        <span class="banner-mark" aria-hidden="true">!!</span>
-        <span class="banner-body">This site would not come online. Try again, or take another quest.</span>
+        <span class="banner-body">Could not load this bench. Try again, or pick another quest.</span>
       </div>
     </section>
   `;

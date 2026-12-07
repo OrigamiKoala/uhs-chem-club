@@ -181,8 +181,8 @@ export function drivenDress({ windows, read = null, rest = null }) {
         if (!rec.unit) {
           let dr = 0; let mr = 0; let n = 0;
           for (const d of mine) { const k = w.species?.(d); if (k) { dr += d.r; mr += molecule(k).radius; n++; } }
-          const fitU = Math.min(room.top - room.floor, (room.half ? 2 * Math.min(...room.half) : 2 * room.radiusAt(room.top / 2))) * 0.06;
-          rec.unit = n ? Math.min(fitU, (1.5 * (dr / n) * s) / (mr / n)) : fitU;
+          const fitU = Math.min(room.top - room.floor, (room.half ? 2 * Math.min(...room.half) : 2 * room.radiusAt(room.top / 2))) * 0.095;
+          rec.unit = n ? Math.min(fitU, (1.85 * (dr / n) * s) / (mr / n)) : fitU;
         }
         const x0 = box.x0 + w.x; const y0 = box.y0 + w.y; const cx = x0 + w.w / 2; const cy = y0 + w.h / 2;
         const depth = room.half ? room.half[1] : room.radiusAt((room.floor + room.top) / 2);

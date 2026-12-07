@@ -26,7 +26,7 @@ export async function renderCrewProfile(container, params = {}) {
   container.innerHTML = `
     <div class="${isT4 ? 'in-world-terminal m-screen m-profile' : 'screen-container m-screen m-profile'}" style="max-width: 780px;">
       <div style="padding: 2rem; text-align: center; font-family: var(--font-mono); color: var(--text-muted);">
-        ACCESSING CREW ROSTER ARCHIVE...
+        Loading profile…
       </div>
     </div>
   `;
@@ -38,9 +38,9 @@ export async function renderCrewProfile(container, params = {}) {
     container.innerHTML = `
       <div class="${isT4 ? 'in-world-terminal m-screen m-profile' : 'screen-container m-screen m-profile'}" style="max-width: 780px;">
         <div style="padding: 2rem; text-align: center;">
-          <h2 style="font-family: var(--font-display); color: var(--accent-red); margin-bottom: 1rem;">RECORD NOT FOUND</h2>
-          <p style="color: var(--text-muted); margin-bottom: 1.5rem;">The requested crew record could not be retrieved from the manifest.</p>
-          <a href="#/leaderboard" class="btn-secondary" style="text-decoration: none;">Return to Standings</a>
+          <h2 style="font-family: var(--font-display); color: var(--text-danger); margin-bottom: 1rem;">Profile not found</h2>
+          <p style="color: var(--text-muted); margin-bottom: 1.5rem;">This player profile could not be loaded.</p>
+          <a href="#/leaderboard" class="btn-secondary" style="text-decoration: none;">Back to Standings</a>
         </div>
       </div>
     `;
@@ -55,16 +55,16 @@ export async function renderCrewProfile(container, params = {}) {
   const headerMarkup = isT4 ? `
     <div class="terminal-header">
       <div style="display: flex; align-items: center; gap: 0.75rem;">
-        <a href="#/leaderboard" class="btn-secondary" style="font-size: var(--fs-caption); text-decoration: none; padding: 0.25rem 0.6rem;">&larr; STANDINGS</a>
-        <h2 class="section-title" style="font-size: var(--fs-lead); margin: 0;">CREW DOSSIER</h2>
+        <a href="#/leaderboard" class="btn-secondary" style="font-size: var(--fs-caption); text-decoration: none; padding: 0.25rem 0.6rem;">Standings</a>
+        <h2 class="section-title" style="font-size: var(--fs-lead); margin: 0;">Profile</h2>
       </div>
       <button type="button" onclick="window.location.hash='#/leaderboard'" class="terminal-close-btn">CLOSE</button>
     </div>
   ` : pageHeader({
     art: '/art/comms.jpg',
     artAlt: '',
-    title: 'Crew Dossier',
-    actions: `<a href="#/leaderboard" class="btn-secondary" style="text-decoration: none;">&larr; Standings</a>`
+    title: 'Profile',
+    actions: `<a href="#/leaderboard" class="btn-secondary" style="text-decoration: none;">Standings</a>`
   });
 
   const pinnedList = Array.isArray(profile.pinned_plates) ? profile.pinned_plates : [];
@@ -109,13 +109,13 @@ export async function renderCrewProfile(container, params = {}) {
 
       <!-- Pinned Plates -->
       <div class="holo-card" style="margin-bottom: 1.5rem;">
-        <h3 class="section-title" style="font-size: var(--fs-body-sm); margin-bottom: 1rem; color: var(--accent-gold);">PINNED COMMENDATIONS</h3>
+        <h3 class="section-title" style="font-size: var(--fs-body-sm); margin-bottom: 1rem; color: var(--accent-gold);">Pinned Badges</h3>
         ${pinnedCards ? `
           <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 0.75rem;">
             ${pinnedCards}
           </div>
         ` : `
-          <p style="font-family: var(--font-mono); font-size: var(--fs-small); color: var(--text-muted); margin: 0;">No commendations pinned to active dress.</p>
+          <p style="font-family: var(--font-mono); font-size: var(--fs-small); color: var(--text-muted); margin: 0;">No pinned badges.</p>
         `}
       </div>
 

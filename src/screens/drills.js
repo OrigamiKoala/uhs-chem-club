@@ -123,7 +123,7 @@ export function renderDrills(container, params = {}) {
         <div class="drill-modes">
           <article class="plate drill-card" data-mode-card="run">
             <h2 class="drill-card-title">Quick Run</h2>
-            <p class="drill-card-line">${RUN_LENGTH} questions. Earn up to three stars.</p>
+            <p class="drill-card-line">${RUN_LENGTH} questions.</p>
             <label class="drill-scope">
               <span class="eyebrow">Questions from</span>
               <select id="drill-scope" class="form-input">
@@ -148,7 +148,7 @@ export function renderDrills(container, params = {}) {
 
           <article class="plate drill-card" data-mode-card="weak">
             <h2 class="drill-card-title">Review</h2>
-            <p class="drill-card-line">Questions you missed come back here.</p>
+            <p class="drill-card-line">Practice questions you missed.</p>
             <div class="drill-card-foot">
               <span class="tag ${weakCount ? 'warn' : ''}">${weakCount} waiting</span>
               <button type="button" class="btn-primary quest-btn-sm m-tap" data-start="weak"${weakCount && finishedWorlds.length ? '' : ' disabled'}>Start</button>
@@ -276,7 +276,7 @@ export function renderDrills(container, params = {}) {
      --------------------------------------------------------------- */
   async function start(mode) {
     const p = practice();
-    container.innerHTML = `<div class="screen-container m-screen m-drills is-active"><p class="drill-notice" role="status">Pulling questions…</p></div>`;
+    container.innerHTML = `<div class="screen-container m-screen m-drills is-active"><p class="drill-notice" role="status">Loading questions…</p></div>`;
     let pool = [];
     try {
       const raw = await loadPool(mode === 'run' ? scope : 'all');
@@ -369,7 +369,7 @@ export function renderDrills(container, params = {}) {
           </div>
 
           <div class="drill-run-foot">
-            <span class="eyebrow">${sprint ? '90 seconds per question.' : `Question ${run.i + 1} of ${total}`}</span>
+            <span class="eyebrow">${sprint ? '' : `Question ${run.i + 1} of ${total}`}</span>
             <button type="button" class="btn-primary" id="drill-next" disabled>Next</button>
           </div>
         </section>
@@ -495,7 +495,6 @@ export function renderDrills(container, params = {}) {
       detail = missed
         ? `${missed} missed — ${missed === 1 ? 'it' : 'they'} will come back in Review until you have them.`
         : 'No misses.';
-      if (r.mode === 'run' && earned >= 3) detail = 'A clean run. ' + detail;
     }
     session.savePractice();
     session.checkCommendations();
@@ -510,7 +509,7 @@ export function renderDrills(container, params = {}) {
           <div class="drill-result-keys">
             <button type="button" class="btn-primary" data-again>Again</button>
             <button type="button" class="btn-secondary" data-weak${weakIds(p).length ? '' : ' disabled'}>Review</button>
-            <button type="button" class="btn-secondary" data-deck>Back to Deck</button>
+            <button type="button" class="btn-secondary" data-deck>Back to Practice</button>
           </div>
         </section>
       </div>

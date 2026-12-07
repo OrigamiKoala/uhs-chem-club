@@ -57,7 +57,7 @@ export function renderSettings(container) {
             <input type="radio" class="settings-lamp" name="gfx-3d" value="off" ${!is3D ? 'checked' : ''}>
             <span class="settings-choice-text">
               <span class="settings-choice-name">3D Off</span>
-              <span class="settings-choice-help">Flat 2D screens. Use this on slower devices.</span>
+              <span class="settings-choice-help">2D view for slower devices.</span>
             </span>
           </label>
         </div>

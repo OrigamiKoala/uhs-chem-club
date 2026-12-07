@@ -24,6 +24,7 @@ import { planChange, CASES } from '../../engine/reactdata-change.js';
 import { pretty } from '../../engine/reactdata.js';
 import { vesselDress } from './vessel-dress.js';
 import { buildLabContainer3d } from './pot-props3d.js';
+import { pourable, pourBusy } from './pour-show.js';
 
 const AMBER = PLATE_COLORS.amber;
 const DUST = PLATE_COLORS.dust;
@@ -188,15 +189,16 @@ function paintCjar(ctx, p, state, o) {
 registerPiece('cjar', {
   kind: { r: 7, rect: CJAR_RECT, nojoin: true },
   paint: paintCjar,
-  piece3d: (p, state, c) => buildLabContainer3d(c, {
+  // Every sample is a solid (the water for sugar and salt is poured from a bottle of its own): the jar holds it as a powder or pieces.
+  piece3d: (p, state, c) => pourable(buildLabContainer3d(c, {
     shape: 'jar',
-    fillKind: ['sugarwater', 'saltwater'].includes(p.props.case) ? 'liquid' : 'powder',
+    fillKind: 'powder',
     fillColor: SAMPLE_INK[p.props.case] || '#b8afa0',
     fillAlpha: 0.68,
     fillLevel: 0.58,
     title: p.label,
     accent: p.props.shown || ''
-  }),
+  }), p.id),
   faceKey: p => `cjar|${p.label}|${p.props.shown ?? ''}`,
   printed: p => String(p.label)
 });
@@ -231,7 +233,7 @@ export function changePotFixture(id, at, o = {}) {
   let seatId = null;
   if (seat) {
     seatId = `${id}.in`;
-    slots.push({ id: seatId, label: ' ', at: { x: x0 + 11, y: y0 + top + 7.8 }, size: { ...SEAT } });
+    slots.push({ id: seatId, label: ' ', at: { x: x0 + 11, y: y0 + top + 9.0 }, size: { ...SEAT } });
   }
   const grab = {};
   for (const k of Object.keys(dials)) grab[k] = 3.4;
@@ -262,7 +264,7 @@ const PLAIN_NAME = {
 function paintMolecule(ctx, F, formula, cx, cy, scale, dim) {
   const atoms = shapeFor(formula);
   const isBig = atoms.length > 5;
-  const u = isBig ? scale * 0.62 : scale;
+  const u = isBig ? scale * 0.72 : scale;
   // Subtle bond lines between nearby atoms so molecules read as bonded units
   if (atoms.length > 1) {
     ctx.strokeStyle = dim ? '#3a3630' : '#7b7468';
@@ -305,7 +307,7 @@ function row(ctx, F, item, unit, x0, x1, y, size, dim = false, prefix = '') {
   const molSpan = atoms.length > 5 ? 3.8 : atoms.length > 1 ? 3.2 : 2.3;
   const startX = x0 + labelW + 1.8;
   for (let i = 0; i < shown; i++) {
-    paintMolecule(ctx, F, item.f, startX + i * molSpan, y, 0.85, dim);
+    paintMolecule(ctx, F, item.f, startX + i * molSpan, y, 1.0, dim);
   }
   if (n > shown) {
     say(ctx, `×${n}`, F.x(x1), F.y(y), F.size(2.4, 7.5), { align: 'right', color: dim ? DUST : AMBER, weight: 700 });
@@ -314,7 +316,9 @@ function row(ctx, F, item, unit, x0, x1, y, size, dim = false, prefix = '') {
 
 function paintChangePot(ctx, f, state, b) {
   const F = frameOf(b);
-  const r = changeRead(state, f.id);
+  const read = changeRead(state, f.id);
+  // While the 3D glass is still pouring and reacting, the after side waits for it.
+  const r = read.ran && pourBusy(f.id) ? { ...read, ran: false, running: true } : read;
   const p = f.props;
   const px = 2.5; const pw = f.size.w - 5; const py = p.panelTop; const ph = f.size.h - py - 6.2;
   // Machined pad where the 3D reaction chamber stands (no 2D text inside at 3D On).
@@ -350,7 +354,7 @@ function paintChangePot(ctx, f, state, b) {
     const right = [...plan.after, ...plan.escaped];
     right.forEach((it, i) => row(ctx, F, it, r.unit, midx + 1.5, px + pw - 1.5, rowY(i), size, it.from === 'escaped', i > 0 ? '+ ' : ''));
   } else {
-    say(ctx, 'press Run', F.x(midx + pw / 4), F.y(py + ph / 2), F.size(2.1, 6.2), { align: 'center', color: DIM });
+    say(ctx, r.running ? 'reacting' : 'press Run', F.x(midx + pw / 4), F.y(py + ph / 2), F.size(2.1, 6.2), { align: 'center', color: DIM });
   }
   const foot = py + ph - 1.7;
   const bits = [];
@@ -388,15 +392,22 @@ function changeVessels(f, state) {
   const beforeList = [...plan.before, ...(p.hideAir ? [] : plan.air)];
   const afterList = [...plan.after, ...plan.escaped.filter(e => !plan.after.some(a => a.f === e.f && a.st === e.st))];
   const most = Math.max(...[...beforeList, ...afterList].map(count));
-  const k = Math.max(1, Math.min(4, Math.floor(16 / most)));
+  const k = Math.max(1, Math.min(2, Math.floor(6 / most)));
   const entry = (it, escape = false) => ({ f: it.f, phase: it.st, n: count(it) * k, escape });
   const liquid = plan.solvent ? { level: 0.55 } : null;
-  const before = plan.before.map(it => entry(it));
-  if (!r.ran) return [{ ...glass, contents: before, liquid, sig: `${r.sig}|0` }];
+  // A sample in a jar is poured in when the key is pressed, and the water for it after; one fixed on the pot is in it already.
+  const fromJar = Boolean(p.seat && r.jar);
+  if (!r.ran) {
+    const inPot = fromJar ? plan.before.filter(it => it.from !== 'jar') : plan.before;
+    return [{ ...glass, contents: inPot.map(it => entry(it)), liquid: fromJar ? null : liquid, sig: `${r.sig}|0` }];
+  }
+  const ran = { ...glass, liquid, play: true, sig: `${r.sig}|1`, contents: afterList.map(it => entry(it, it.st === 'g' && !r.sealed)) };
+  if (!fromJar) return [{ ...ran, pour: true, before: beforeList.map(it => entry(it)) }];
+  const pours = [{ piece: r.jar.id, kind: 'powder', tint: SAMPLE_INK[r.caseId] || '#b8afa0' }];
+  if (plan.solvent) pours.push({ proxy: { name: 'Water', shape: 'bottle' }, kind: 'liquid', tint: '#6f8fb0' });
   return [{
-    ...glass, liquid, play: true, pour: true, sig: `${r.sig}|1`,
-    before: beforeList.map(it => entry(it)),
-    contents: afterList.map(it => entry(it, it.st === 'g' && !r.sealed))
+    ...ran, pours, ...(plan.solvent ? { solventVia: 1 } : {}),
+    before: beforeList.map(it => ({ ...entry(it), ...(it.from === 'jar' ? { via: 0 } : {}) }))
   }];
 }
 
@@ -415,7 +426,8 @@ export function potScaleFixture(id, of, at, { title = 'Balance', w = 34 } = {}) 
 
 function paintPotScale(ctx, f, state, b) {
   const F = frameOf(b);
-  const r = scaleRead(state, f.id);
+  const read = scaleRead(state, f.id);
+  const r = read.after != null && pourBusy(f.props.of) ? { ...read, after: null } : read;
   const w = f.size.w;
   ctx.fillStyle = '#100f0c'; ctx.fillRect(F.x(2.5), F.y(5.0), F.len(w - 5), F.len(10.2));
   ctx.strokeStyle = STEEL; ctx.strokeRect(Math.round(F.x(2.5)) + 0.5, Math.round(F.y(5.0)) + 0.5, Math.round(F.len(w - 5)), Math.round(F.len(10.2)));
@@ -443,7 +455,8 @@ export function evidenceFixture(id, of, at, { title = 'Signs of a reaction', w =
 
 function paintEvidence(ctx, f, state, b) {
   const F = frameOf(b);
-  const r = lampsRead(state, f.id);
+  const read = lampsRead(state, f.id);
+  const r = read.ran && pourBusy(f.props.of) ? { ...read, ran: false, lamps: null } : read;
   LAMPS.forEach(([key, name], i) => {
     const grid = f.props.grid;
     const y = grid ? 8.2 + Math.floor(i / 2) * 5.2 : 9.2 + i * 5.4;

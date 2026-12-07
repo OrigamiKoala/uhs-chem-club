@@ -38,24 +38,20 @@ export function renderRegister(container) {
 
   container.innerHTML = `
     <div class="screen-container m-screen m-register" style="max-width: 520px;">
-      <div class="m-topbar" style="display: flex; justify-content: flex-end; align-items: center; margin-bottom: 0.8rem;">
-        <a href="#/login" class="eyebrow m-skip" style="text-decoration: none; color: var(--text-muted);">Sign In</a>
-      </div>
-
       <div class="glass-panel">
         <form id="register-form" novalidate>
           <div class="form-group">
             <label class="form-label" for="reg-name">Display Name</label>
             <input type="text" id="reg-name" class="form-input"
                    minlength="3" maxlength="20" required autocomplete="username" autocapitalize="off">
-            <span class="form-help" id="reg-name-help">3–20 chars · letters, numbers, space, - _</span>
+            <span class="form-help" id="reg-name-help">3–20 characters (letters, numbers, spaces, - or _).</span>
           </div>
 
           <div class="form-group">
             <label class="form-label" for="reg-email">Email</label>
             <input type="email" id="reg-email" class="form-input"
                    required autocomplete="email" autocapitalize="off">
-            <span class="form-help" id="reg-email-help">Sign-in only.</span>
+            <span class="form-help" id="reg-email-help"></span>
           </div>
 
           <div class="form-group">
@@ -65,7 +61,7 @@ export function renderRegister(container) {
                      minlength="8" required autocomplete="new-password">
               <button type="button" class="reveal-btn" data-reveal="reg-pw" aria-label="Show password">SHOW</button>
             </div>
-            <span class="form-help warn" id="reg-pw-help">Not your school password.</span>
+            <span class="form-help warn" id="reg-pw-help">At least 8 characters. Do not use your school password.</span>
           </div>
 
           <div id="reg-error" class="form-banner hidden" role="alert"></div>
@@ -100,7 +96,7 @@ export function renderRegister(container) {
     const val = nameInput.value;
     if (!val) {
       nameHelp.className = 'form-help';
-      nameHelp.textContent = '3–20 chars · letters, numbers, space, - _';
+      nameHelp.textContent = '3–20 characters (letters, numbers, spaces, - or _).';
       if (vessLine) vessLine.textContent = '"Name for the manifest? We need to know who to credit when the haul lands."';
       return;
     }
@@ -121,7 +117,7 @@ export function renderRegister(container) {
   pwInput.addEventListener('input', () => {
     if (!pwInput.value) {
       pwHelp.className = 'form-help warn';
-      pwHelp.textContent = 'Not your school password.';
+      pwHelp.textContent = 'At least 8 characters. Do not use your school password.';
       return;
     }
     const short = pwInput.value.length < 8;

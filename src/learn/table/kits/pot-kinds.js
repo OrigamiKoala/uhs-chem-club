@@ -271,8 +271,8 @@ export function burnerFixture(id, at, { title = 'Burner', runLabel = 'Burn', w =
   return {
     fixture: { id, kind: 'burner', label: title, at: { ...at }, size: { w, h }, dials: {}, runLabel, props: { backdrop: true, fuel, out } },
     slots: [
-      { id: fuel, label: ' ', at: { x: x0 + 12, y: y0 + 11 }, size: { ...SEAT } },
-      { id: out, label: ' ', at: { x: x0 + w - 12, y: y0 + 11 }, size: { ...SEAT } }
+      { id: fuel, label: ' ', at: { x: x0 + 12, y: y0 + 12.5 }, size: { ...SEAT } },
+      { id: out, label: ' ', at: { x: x0 + w - 12, y: y0 + 12.5 }, size: { ...SEAT } }
     ],
     fuelSlot: fuel, outSlot: out, size: { w, h }
   };

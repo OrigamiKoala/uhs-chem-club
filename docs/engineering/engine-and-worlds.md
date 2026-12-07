@@ -691,6 +691,19 @@ the plate with ball-and-stick molecules inside that move by phase. Plan and stat
   window), `hsabwells`; Mirrowen `window`, `vapour`, `heatcurve` (with `window`), `cooler` (`matter-vessels.js`); Lodestone `beaker` (a flask
   of copper complexes, `Cu(NH3)k(H2O)6-k 2+`, beside its live screen); Thornmere `ttest` bromine (a tube of bromine water, Br₂ gone when the
   colour goes; the sample's molecules are never drawn); Lanternfall's cuvette piece (one coloured ion per drop, none in a sealed cuvette).
+- **Pouring, slowly (2026-12-07)** (`engine/pour-timeline.js`, `table/kits/pour-show.js`): a played set-up may give `pours`
+  (`[{ kind: 'powder'|'liquid'|'gas', tint, piece?: id, proxy?: { name, shape, side } }]`); a `before` entry with `via: k` arrives with
+  pour k, the solvent's water with `solventVia`, anything else is in the glass from the start. Before the key the glass holds only that;
+  on the key each container in turn opens, rises, moves over the glass, tips about its pouring lip (held high enough that no shoulder dips
+  below the lip) and empties (powder as falling grains, liquid as a stream, a gas jar mouth to mouth), then goes back; a `proxy` (water for a
+  solution, the pot's own supply, a reagent bottle) is set down beside the glass first and taken away after. A liquid pour raises the
+  level by its share; a sealed glass's lid comes off for the pours. The reaction plays after the last pour (meet 1.2 s, grow 0.35 s, settle
+  1.0 s); a powder then its water is poured within about 6.5 s (a set-down container gets ready while the last one pours). Both sides read one clock (the glass's `showClock` and the shared timeline). A jar that poured stays empty while its glass shows
+  that run (`pourable(container, pieceId)` on the piece's `buildLabContainer3d`). While a glass is busy, `pourBusy(fid)` holds the
+  fixture's after readings (slate, lamps, balance after, lamp bulbs) and the pot kit's `live` repaints the plate until it ends. Wired:
+  `changepot` (sample jar, then a Water bottle when the change is in water), `reactor` (seated jars, then the dial's supply; crates are
+  not poured), `ionpot` (both solution jars, or two bottles for a dial of mixtures), `hsabwells` (a reagent bottle per well).
+  `verify-vessels.mjs` seats a jar where a stage leaves a seat empty and checks the order and pace of every pour.
 - **Driven mode** (`src/learn/table/kits/vessel-drive.js`, `vessel.drive`): where a bench's painter moves its own particles and the bench
   counts that motion, the painter keeps every particle. `drivenDress` re-reads the painter each frame and stands each dot inside a WINDOW in
   glass, as its species' molecule where the kit maps the ink (else a plain ball); side view (down the picture is down the glass) or top view;

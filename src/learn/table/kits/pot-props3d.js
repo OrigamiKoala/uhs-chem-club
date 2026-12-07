@@ -25,8 +25,13 @@ export function buildLabContainer3d(c, {
 } = {}) {
   const { hw, hh, own, paint } = c;
   const group = new THREE.Group();
-  const baseR = Math.min(hw, hh) * 0.64;
-  const H = Math.max(baseR * 2.1, Math.min(hw, hh) * 1.65);
+  const hasPlaque = Boolean(title || subtitle || accent);
+  const baseR = Math.min(hw, hh) * (hasPlaque ? 0.48 : 0.62);
+  const H = Math.max(baseR * 1.9, Math.min(hw, hh) * (hasPlaque ? 1.25 : 1.55));
+  const body = new THREE.Group();
+  const bodyZ = hasPlaque ? -hh * 0.34 : 0;
+  body.position.z = bodyZ;
+  group.add(body);
 
   // Subtle base pad so the container sits grounded and carries a crisp readable label facing the camera.
   const padH = 0.004;
@@ -35,7 +40,7 @@ export function buildLabContainer3d(c, {
   pad.position.y = padH / 2;
   pad.castShadow = true;
   pad.receiveShadow = true;
-  group.add(pad);
+  body.add(pad);
 
   // Glass profile points [r, y] for LatheGeometry
   const pts = [];
@@ -73,7 +78,8 @@ export function buildLabContainer3d(c, {
     );
   }
 
-  // Inner contents
+  // Inner contents (kept as `fill` so a pour can run them to the mouth and empty them: `pour-show.js`)
+  let fill = null;
   if (fillKind !== 'empty' && fillLevel > 0.02) {
     const col = new THREE.Color(fillColor || '#7f98a8');
     if (fillKind === 'powder') {
@@ -87,13 +93,15 @@ export function buildLabContainer3d(c, {
         new THREE.Vector2(0.0002, padH + ph)
       ];
       const powder = new THREE.Mesh(own(new THREE.LatheGeometry(pPts, 20)), pMat);
-      group.add(powder);
+      body.add(powder);
+      fill = powder;
     } else if (fillKind === 'gas') {
       const gMat = own(new THREE.MeshStandardMaterial({ color: col, roughness: 0.35, metalness: 0, transparent: true, opacity: 0.24, depthWrite: false }));
       const gas = new THREE.Mesh(own(new THREE.CylinderGeometry(baseR * 0.84, baseR * 0.84, H * 0.74, 20)), gMat);
       gas.position.y = padH + H * 0.4;
       gas.renderOrder = 2;
-      group.add(gas);
+      body.add(gas);
+      fill = gas;
     } else {
       // liquid
       const lh = H * Math.min(0.68, Math.max(0.18, fillLevel));
@@ -102,7 +110,8 @@ export function buildLabContainer3d(c, {
       const liq = new THREE.Mesh(own(new THREE.CylinderGeometry(Math.max(0.002, topR), baseR * 0.86, lh, 24)), lMat);
       liq.position.y = padH + 0.002 + lh / 2;
       liq.renderOrder = 2;
-      group.add(liq);
+      body.add(liq);
+      fill = liq;
     }
   }
 
@@ -118,7 +127,7 @@ export function buildLabContainer3d(c, {
   }));
   const glass = new THREE.Mesh(own(new THREE.LatheGeometry(pts, 28)), glassMat);
   glass.renderOrder = 3;
-  group.add(glass);
+  body.add(glass);
 
   // Rim highlight
   const rimMat = own(new THREE.MeshStandardMaterial({ color: 0xe6ecee, roughness: 0.22, metalness: 0.1, transparent: true, opacity: 0.55, depthWrite: false }));
@@ -126,62 +135,83 @@ export function buildLabContainer3d(c, {
   rim.rotation.x = Math.PI / 2;
   rim.position.y = padH + H;
   rim.renderOrder = 3;
-  group.add(rim);
+  body.add(rim);
 
-  // Cap or stopper
+  // Cap or stopper: a group of its own standing on the container's spot, so it can be taken off while the body is carried away.
+  const capGroup = new THREE.Group();
+  capGroup.position.z = bodyZ;
+  group.add(capGroup);
+  let capH = H * 0.12;
   const capMat = own(new THREE.MeshStandardMaterial({ color: capColor, roughness: 0.52, metalness: shape === 'gas' || shape === 'dropper' ? 0.1 : 0.45 }));
   if (shape === 'gas') {
     const stop = new THREE.Mesh(own(new THREE.CylinderGeometry(neckR * 0.94, neckR * 0.78, H * 0.14, 20)), capMat);
     stop.position.y = padH + H + H * 0.04;
     stop.castShadow = true;
-    group.add(stop);
+    capGroup.add(stop);
   } else if (shape === 'dropper') {
     const cap = new THREE.Mesh(own(new THREE.CylinderGeometry(neckR * 1.08, neckR * 1.08, H * 0.12, 18)), capMat);
     cap.position.y = padH + H + H * 0.06;
     const bulb = new THREE.Mesh(own(new THREE.SphereGeometry(neckR * 0.75, 14, 10)), own(new THREE.MeshStandardMaterial({ color: 0x2c2622, roughness: 0.85 })));
     bulb.scale.set(1, 1.4, 1);
     bulb.position.y = padH + H + H * 0.2;
-    group.add(cap, bulb);
+    capGroup.add(cap, bulb);
   } else {
-    const capH = Math.max(0.006, H * 0.12);
+    capH = Math.max(0.006, H * 0.12);
     const cap = new THREE.Mesh(own(new THREE.CylinderGeometry(neckR * 1.08, neckR * 1.08, capH, 22)), capMat);
     cap.position.y = padH + H + capH * 0.45;
     cap.castShadow = true;
-    group.add(cap);
+    capGroup.add(cap);
   }
 
-  // Crisp readable front/tilted nameplate at the front rim of the base so it's legible from the tabletop camera.
-  if (title || subtitle || accent) {
-    const lw = hw * 1.88;
+  // Crisp readable front/tilted nameplate placed strictly in front of the container body so the jar never overlaps its own label.
+  if (hasPlaque) {
+    const lw = hw * 1.92;
     const lh = hh * 0.78;
+    const tilt = 0.42;
     const plaque = paint(lw, lh, (ctx, W, Ht) => {
-      ctx.fillStyle = '#181511';
+      ctx.fillStyle = '#16130f';
       ctx.fillRect(0, 0, W, Ht);
-      ctx.strokeStyle = '#c89b44';
-      ctx.lineWidth = Math.max(2, Math.round(Ht * 0.05));
+      ctx.strokeStyle = '#d8a24a';
+      ctx.lineWidth = Math.max(2, Math.round(Ht * 0.055));
       ctx.strokeRect(2, 2, W - 4, Ht - 4);
       const lines = [
-        title ? { text: title, color: '#f4eee2', weight: 700, k: 0.34 } : null,
-        subtitle ? { text: subtitle, color: '#bfb5a4', weight: 600, k: 0.24 } : null,
-        accent ? { text: accent, color: '#e59b24', weight: 700, k: 0.24 } : null
+        title ? { text: title, color: '#f6f0e4', weight: 700, k: 0.36 } : null,
+        subtitle ? { text: subtitle, color: '#c4baaa', weight: 600, k: 0.24 } : null,
+        accent ? { text: accent, color: '#e59b24', weight: 700, k: 0.26 } : null
       ].filter(Boolean);
       const n = lines.length;
       lines.forEach((ln, i) => {
-        const fs = Math.max(12, Math.round(Ht * (n === 1 ? 0.46 : n === 2 ? ln.k * 1.15 : ln.k)));
+        const fs = Math.max(13, Math.round(Ht * (n === 1 ? 0.50 : n === 2 ? ln.k * 1.22 : ln.k * 1.05)));
         ctx.font = `${ln.weight} ${fs}px Quantico, "JetBrains Mono", monospace`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillStyle = ln.color;
-        const y = n === 1 ? Ht * 0.52 : Ht * (0.24 + (i / (n - 1)) * 0.54);
-        ctx.fillText(ln.text, W / 2, y, W - 16);
+        const y = n === 1 ? Ht * 0.52 : Ht * (0.26 + (i / (n - 1)) * 0.50);
+        ctx.fillText(ln.text, W / 2, y, W - 18);
       });
-    }, { px: 384, seed: `${title}|${subtitle}|${accent}` });
-    plaque.position.set(0, padH + lh * 0.32, baseR * 0.92);
-    plaque.rotation.x = -Math.PI / 2 + 0.58;
+    }, { px: 448, seed: `${title}|${subtitle}|${accent}` });
+    const plaqueZ = hh * 0.62;
+    plaque.position.set(0, padH + lh * 0.24, plaqueZ);
+    plaque.rotation.x = -Math.PI / 2 + tilt;
     plaque.renderOrder = 4;
     group.add(plaque);
+    const halfProjZ = (lh / 2) * Math.cos(tilt);
+    group.userData.containerLayout = {
+      bodyMaxZ: bodyZ + baseR * 1.18,
+      plaqueMinZ: plaqueZ - halfProjZ,
+      plaqueMaxZ: plaqueZ + halfProjZ,
+      hh
+    };
   }
 
   group.userData.height = padH + H + 0.015;
+  // What a pour moves (`pour-show.js`): the body (glass and contents), the cap, and the contents' extent along the body.
+  let fillRig = null;
+  if (fill) {
+    fill.geometry.computeBoundingBox();
+    const bb = fill.geometry.boundingBox;
+    fillRig = { mesh: fill, y0: fill.position.y, geoLo: bb.min.y, lo: fill.position.y + bb.min.y, len: bb.max.y - bb.min.y };
+  }
+  group.userData.pourRig = { body, cap: capGroup, capHome: capGroup.position.clone(), fill: fillRig, mouthY: padH + H, neckR: neckR * 1.08, profile: [[baseR * 1.18, 0], [baseR * 1.12, padH], ...pts.map(v => [v.x, v.y]), [neckR * 1.04 + baseR * 0.045, padH + H]], bodyZ, H, baseR, capH };
   return group;
 }

@@ -15,17 +15,25 @@
  * WHAT IT DOES NOT DO. Nothing here decides a figure. What is in the glass, in what phase and how many, is the bench's planner's answer,
  * passed in by the kit (`table/kits/vessel-dress.js`). Nothing is graded from it, and `3D Off` keeps the flat picture.
  *
+ * POURING. A set-up may say what is poured in and from what (`pours`, read with `engine/pour-timeline.js`): the glass then starts with
+ * only what was in it already, and each poured particle falls in from the mouth while its container is tipped over the glass (the
+ * container itself is moved by the kit, `table/kits/pour-show.js`, on the same clock). A pour of liquid raises the level as it goes.
+ *
  * Usage: `const v = createVessel(THREE, { own, shape, w, d, h, unit })`; `v.set(spec)` whenever the table changes; `v.tick(dt, still)` each
  * frame (`still` for reduced motion: the glass shows the end state, nothing moves). Sizes are metres; `unit` is metres per ångström.
  */
 
 import { molecule, ionsOf, isMetal, speciesKey, splitCharge } from './molecules3d.js';
+import { pourTimeline } from './pour-timeline.js';
 
 const TAU = Math.PI * 2;
-const POUR_DUR = 0.55;   // seconds a poured sample takes to drop into the flask
-const MEET = 1.1;        // seconds reactants swim and meet before transforming/precipitating
-const GROW = 0.35;       // seconds a product takes to appear
-const SETTLE = 1.35;     // seconds a particle takes to reach its place in a solid
+// Slow enough to follow by eye: a student should see each thing arrive, meet and change.
+const POUR_DUR = 0.7;    // seconds a poured sample takes to drop into the flask (a glass with no containers to pour from)
+const FALL = 0.45;       // seconds one particle takes to fall from a container's mouth to its place in the glass
+const MEET = 1.2;        // seconds reactants swim and meet before transforming/precipitating
+const GROW = 0.35;        // seconds a product takes to appear
+const SETTLE = 1.0;      // seconds a particle takes to reach its place in a solid
+const FADE = 0.3;        // seconds a used-up particle takes to fade
 const WATER_TINT = '#6f8fb0';
 const GLASS = 0xd6dcdf;
 
@@ -173,6 +181,10 @@ export function createVessel(THREE, { own = m => m, mats = {}, shape = 'beaker',
   }
   lid.visible = false;
   group.add(lid);
+  const lidHome = lid.position.clone();
+  // Where the poured contents leave their container: above the middle of the mouth (a gas jar stands mouth to mouth on the glass).
+  const clear = Math.max(0.008, h * 0.16);
+  const mouthY = kind => top + (kind === 'gas' ? 0.002 : clear);
   // A piston: a steel plate across the inside that a gas is held under (a share of the inside height).
   const piston = new THREE.Mesh(own(box ? new THREE.BoxGeometry(2 * hw * 0.99, Math.max(0.003, h * 0.025), 2 * hd * 0.99) : new THREE.CylinderGeometry(prof.neck * 0.97, prof.neck * 0.97, Math.max(0.003, h * 0.025), 28)), lidMat);
   const rod = new THREE.Mesh(own(new THREE.CylinderGeometry(Math.max(0.002, innerMin * 0.03), Math.max(0.002, innerMin * 0.03), 1, 10)), lidMat);
@@ -255,6 +267,13 @@ export function createVessel(THREE, { own = m => m, mats = {}, shape = 'beaker',
   streamMesh.visible = false;
   streamMesh.renderOrder = 4;
   group.add(streamMesh);
+  // A powder falls as grains, not as a rod: small pieces dropping from the container's mouth in a narrow stream.
+  const GRAINS = 48;
+  const grainMat = own(new THREE.MeshStandardMaterial({ color: 0xd8d2c4, roughness: 0.85, metalness: 0.02 }));
+  const grains = new THREE.InstancedMesh(own(new THREE.IcosahedronGeometry(1, 0)), grainMat, GRAINS);
+  grains.frustumCulled = false; grains.count = 0; grains.renderOrder = 4;
+  group.add(grains);
+  const grainSeed = Array.from({ length: GRAINS }, (_, i) => { const r = rng(9001 + i); return [r(), r(), r(), r()]; });
 
   /* --- floating readable labels on solute ions/molecules or crates --- */
   const labelGroup = new THREE.Group();
@@ -262,25 +281,26 @@ export function createVessel(THREE, { own = m => m, mats = {}, shape = 'beaker',
   group.add(labelGroup);
   const labelTex = new Map();
   const labelPool = [];
-  const texForLabel = (text, bg = 'rgba(18,16,13,0.88)', fg = '#f5f0e6', border = '#d8a24a') => {
+  let lastLabelList = [];
+  const texForLabel = (text, bg = 'rgba(16,14,11,0.94)', fg = '#f5f0e6', border = '#d8a24a') => {
     const key = `${text}|${bg}|${fg}|${border}`;
     if (labelTex.has(key)) return labelTex.get(key);
     if (typeof document === 'undefined') return null;
     const cv = document.createElement('canvas');
-    cv.width = 256; cv.height = 112;
+    cv.width = 384; cv.height = 144;
     const x = cv.getContext('2d');
     if (!x) return null;
     x.clearRect(0, 0, cv.width, cv.height);
     x.fillStyle = bg;
     x.fillRect(10, 10, cv.width - 20, cv.height - 20);
     x.strokeStyle = border;
-    x.lineWidth = 6;
+    x.lineWidth = 7;
     x.strokeRect(10, 10, cv.width - 20, cv.height - 20);
-    const fs = text.length > 6 ? 40 : text.length > 4 ? 48 : 58;
+    const fs = text.length > 8 ? 50 : text.length > 6 ? 58 : text.length > 4 ? 68 : 80;
     x.font = `700 ${fs}px Quantico, "JetBrains Mono", monospace`;
     x.textAlign = 'center'; x.textBaseline = 'middle';
     x.fillStyle = fg;
-    x.fillText(text, cv.width / 2, cv.height / 2 + 2, cv.width - 32);
+    x.fillText(text, cv.width / 2, cv.height / 2 + 2, cv.width - 36);
     const tex = own(new THREE.CanvasTexture(cv));
     tex.colorSpace = THREE.SRGBColorSpace;
     labelTex.set(key, tex);
@@ -306,15 +326,20 @@ export function createVessel(THREE, { own = m => m, mats = {}, shape = 'beaker',
   /* --- state --- */
   const st = {
     parts: [], level: floor, sealed: false, sig: '', clock: 0, playing: 0, pourClock: 0, u: unit || innerMin * 0.05, rand: rng(1),
-    gasFloor: floor, liquidTint: WATER_TINT, warm: 1, showLabels: false, style: 'molecules', scaleMul: 1, labelPrefix: ''
+    gasFloor: floor, liquidTint: WATER_TINT, warm: 1, showLabels: false, style: 'molecules', scaleMul: 1, labelPrefix: '',
+    // The pour and reaction being shown: its clock (Infinity when nothing is being shown), when it is over, the pours' timeline, the
+    // level the liquid reaches, each pour's share of that level, and whether (and from when) the liquid turns cloudy.
+    showClock: Infinity, showEnd: 0, tl: null, levelTarget: floor, levelShares: null, cloudy: false, cloudyAt: 0
   };
+  const showing = () => Number.isFinite(st.showClock) && st.showClock < st.showEnd;
 
   const unitFor = (contents, specUnit = null, scaleMul = 1) => {
-    if (specUnit) return specUnit * scaleMul;
-    if (unit) return unit * scaleMul;
     let maxR = 1;
     for (const p of contents) maxR = Math.max(maxR, molecule(p.key).radius);
-    return Math.min(innerMin * 0.058 * scaleMul, (0.34 * innerMin * scaleMul) / (2 * maxR));
+    const cap = (0.52 * innerMin) / (2 * maxR);
+    if (specUnit) return Math.min(specUnit * scaleMul, cap);
+    if (unit) return Math.min(unit * scaleMul, cap);
+    return Math.min(innerMin * 0.115 * scaleMul, (0.48 * innerMin * scaleMul) / (2 * maxR), cap);
   };
 
   /* --- where particles stand --- */
@@ -449,9 +474,13 @@ export function createVessel(THREE, { own = m => m, mats = {}, shape = 'beaker',
     for (const p of parts) {
       p.age += dt;
       if (p.dying) continue;
-      // Poured particles drop from the mouth into the vessel before swimming/meeting.
+      // A poured particle waits in its container until its turn, then falls from the mouth into the vessel before swimming/meeting.
+      if (p.dropT != null && p.dropT < 0) {
+        if (st.playing < p.arriveAt) continue;
+        p.dropT = 0;
+      }
       if (p.dropT != null && p.dropT < 1) {
-        p.dropT = Math.min(1, p.dropT + dt / POUR_DUR);
+        p.dropT = Math.min(1, p.dropT + dt / (p.fallDur || POUR_DUR));
         const k = ease(p.dropT);
         for (let i = 0; i < 3; i++) p.pos[i] = p.dropFrom[i] + (p.dropTo[i] - p.dropFrom[i]) * k;
         spin(p, dt, 2);
@@ -575,14 +604,24 @@ export function createVessel(THREE, { own = m => m, mats = {}, shape = 'beaker',
       if (crates) crates.count = 0;
     }
     let bi = 0; let si = 0; let ci = 0; let li = 0;
+    // Collect at most ONE label per distinct molecule/species type (the highest, frontmost live particle of each type).
+    const labelByType = st.showLabels ? new Map() : null;
+    const considerLabel = (p, text, border, bg, fg, rWorld) => {
+      const score = p.pos[1] * 1.4 + p.pos[2] * 0.8;
+      const prev = labelByType.get(text);
+      if (!prev || score > prev.score) {
+        labelByType.set(text, { p, text, border, bg, fg, rWorld, score });
+      }
+    };
     for (const p of st.parts) {
+      if (p.dropT != null && p.dropT < 0) continue; // still in its container
       let g = p.grow < 1 ? 0.25 + 0.75 * ease(p.grow) : 1;
       if (p.dying) g *= Math.max(0, 1 - p.dying);
       if (p.leaving && p.pos[1] > top) g *= clamp(1 - (p.pos[1] - top) / (h * 0.35), 0, 1);
       if (g <= 0.01) continue;
       if (isCrates) {
         if (p.solvent) continue;
-        const cs = Math.max(0.012, p.mol.radius * u * 1.9 * g);
+        const cs = Math.max(0.014, p.mol.radius * u * 1.9 * g);
         v.set(p.pos[0], p.pos[1], p.pos[2]);
         sc.set(cs, cs, cs);
         m4.compose(v, q0, sc);
@@ -591,24 +630,9 @@ export function createVessel(THREE, { own = m => m, mats = {}, shape = 'beaker',
         col.copy(colourOfHex(baseCol));
         crates.setColorAt(ci, col);
         ci++;
-        if (st.showLabels) {
+        if (labelByType && !p.dying) {
           const text = p.entry?.label || `${st.labelPrefix}${prettySpecies(p.key)}`;
-          const tex = texForLabel(text, 'rgba(24,20,14,0.92)', '#f7f1e3', '#e59b24');
-          if (tex) {
-            let sp = labelPool[li];
-            if (!sp) {
-              sp = new THREE.Sprite(own(new THREE.SpriteMaterial({ transparent: true, depthTest: false, depthWrite: false, toneMapped: false })));
-              sp.renderOrder = 6;
-              labelPool[li] = sp;
-              labelGroup.add(sp);
-            }
-            if (sp.material.map !== tex) { sp.material.map = tex; sp.material.needsUpdate = true; }
-            const lw = Math.max(0.022, cs * 1.65);
-            sp.scale.set(lw, lw * 0.44, 1);
-            sp.position.set(p.pos[0], p.pos[1] + cs * 0.72, p.pos[2]);
-            sp.visible = true;
-            li++;
-          }
+          considerLabel(p, text, '#e59b24', 'rgba(24,20,14,0.94)', '#f7f1e3', cs * 0.65);
         }
         continue;
       }
@@ -619,7 +643,7 @@ export function createVessel(THREE, { own = m => m, mats = {}, shape = 'beaker',
         v.x += p.pos[0]; v.y += p.pos[1]; v.z += p.pos[2];
         if (!pool3[ai]) pool3[ai] = new THREE.Vector3();
         world.push(pool3[ai].copy(v));
-        const r = at.r * k * (p.mol.single ? 1 : 0.92);
+        const r = at.r * k * (p.mol.single ? 1.15 : 1.05);
         sc.set(r, r, r); m4.compose(v, q0, sc);
         balls.setMatrixAt(bi, m4);
         col.copy(colourOfHex(at.colour));
@@ -635,7 +659,7 @@ export function createVessel(THREE, { own = m => m, mats = {}, shape = 'beaker',
         const L = dir.length();
         if (L < 1e-6) continue;
         dir.divideScalar(L);
-        const rr = 0.11 * k * (order > 1 ? 0.72 : 1);
+        const rr = 0.14 * k * (order > 1 ? 0.75 : 1);
         off.crossVectors(dir, ref);
         if (off.lengthSq() < 1e-6) off.crossVectors(dir, up);
         off.normalize().multiplyScalar(rr * 2.1);
@@ -647,25 +671,56 @@ export function createVessel(THREE, { own = m => m, mats = {}, shape = 'beaker',
           sticks.setMatrixAt(si++, m4);
         }
       }
-      if (st.showLabels && !p.solvent && !p.dying) {
+      if (labelByType && !p.solvent && !p.dying) {
         const text = p.entry?.label || `${st.labelPrefix}${prettySpecies(p.key)}`;
         const border = p.phase === 's' ? '#e59b24' : '#8fb0c8';
-        const tex = texForLabel(text, 'rgba(18,16,13,0.9)', '#f5f0e6', border);
-        if (tex) {
-          let sp = labelPool[li];
-          if (!sp) {
-            sp = new THREE.Sprite(own(new THREE.SpriteMaterial({ transparent: true, depthTest: false, depthWrite: false, toneMapped: false })));
-            sp.renderOrder = 6;
-            labelPool[li] = sp;
-            labelGroup.add(sp);
+        considerLabel(p, text, border, 'rgba(16,14,11,0.94)', '#f5f0e6', p.mol.radius * u);
+      }
+    }
+    lastLabelList = [];
+    if (labelByType && labelByType.size) {
+      const placed = [];
+      for (const item of labelByType.values()) {
+        const lw = clamp(Math.max(innerMin * 0.54, item.rWorld * 2.9), 0.038, Math.max(0.06, innerMin * 0.82));
+        const lh = lw * 0.375;
+        placed.push({
+          ...item,
+          lw,
+          lh,
+          x: item.p.pos[0],
+          y: item.p.pos[1] + item.rWorld * 1.25 + lh * 0.48,
+          z: item.p.pos[2]
+        });
+      }
+      placed.sort((a, b) => a.y - b.y);
+      for (let pass = 0; pass < 3; pass++) {
+        for (let i = 0; i < placed.length; i++) {
+          for (let j = i + 1; j < placed.length; j++) {
+            const A = placed[i]; const B = placed[j];
+            const minX = (A.lw + B.lw) * 0.44;
+            const minY = (A.lh + B.lh) * 0.56;
+            if (Math.abs(B.x - A.x) < minX && Math.abs(B.y - A.y) < minY) {
+              B.y = A.y + minY;
+            }
           }
-          if (sp.material.map !== tex) { sp.material.map = tex; sp.material.needsUpdate = true; }
-          const lw = Math.max(0.022, p.mol.radius * u * 3.1);
-          sp.scale.set(lw, lw * 0.44, 1);
-          sp.position.set(p.pos[0], p.pos[1] + p.mol.radius * u * 1.45, p.pos[2]);
-          sp.visible = true;
-          li++;
         }
+      }
+      lastLabelList = placed.map(({ text, lw, lh, x, y, z }) => ({ text, lw, lh, x, y, z }));
+      for (const item of placed) {
+        const tex = texForLabel(item.text, item.bg, item.fg, item.border);
+        if (!tex) continue;
+        let sp = labelPool[li];
+        if (!sp) {
+          sp = new THREE.Sprite(own(new THREE.SpriteMaterial({ transparent: true, depthTest: false, depthWrite: false, toneMapped: false })));
+          sp.renderOrder = 6;
+          labelPool[li] = sp;
+          labelGroup.add(sp);
+        }
+        if (sp.material.map !== tex) { sp.material.map = tex; sp.material.needsUpdate = true; }
+        sp.scale.set(item.lw, item.lh, 1);
+        sp.position.set(item.x, item.y, item.z);
+        sp.visible = true;
+        li++;
       }
     }
     for (let k = li; k < labelPool.length; k++) labelPool[k].visible = false;
@@ -674,8 +729,41 @@ export function createVessel(THREE, { own = m => m, mats = {}, shape = 'beaker',
       crates.instanceMatrix.needsUpdate = true;
       if (crates.instanceColor) crates.instanceColor.needsUpdate = true;
     }
-    // Pouring stream visual during the initial dump phase
-    if (st.pourClock > 0 && st.pourClock < POUR_DUR) {
+    // The stream from a container being poured: a liquid as a column, a powder as falling grains; a gas jar stands on the mouth.
+    const flow = st.tl && Number.isFinite(st.showClock) ? st.tl.rows.find(r => st.showClock >= r.flowA && st.showClock < r.flowB) : null;
+    let gi = 0;
+    if (flow && flow.kind === 'powder') {
+      const y0 = mouthY('powder'); const y1 = floor + 0.003;
+      const gr = Math.max(0.0007, innerMin * 0.016);
+      const spread = (box ? Math.min(hw, hd) : prof.neck) * 0.16;
+      const taper = Math.min(1, (st.showClock - flow.flowA) / 0.4, (flow.flowB - st.showClock) / 0.4);
+      grainMat.color.set(flow.tint);
+      for (let i = 0; i < GRAINS; i++) {
+        const [a, b, c2, d2] = grainSeed[i];
+        if (d2 > taper) continue;
+        const ph = (st.showClock * (1.1 + 0.5 * c2) + a) % 1;
+        const fall = ph * ph;
+        v.set(Math.cos(b * TAU) * spread * (0.3 + fall), y0 - fall * (y0 - y1), Math.sin(b * TAU) * spread * (0.3 + fall));
+        const gs = gr * (0.6 + 0.8 * c2);
+        sc.set(gs, gs, gs);
+        tmpQ.setFromAxisAngle(up, a * TAU + st.showClock * 3);
+        m4.compose(v, tmpQ, sc);
+        grains.setMatrixAt(gi++, m4);
+      }
+    }
+    grains.count = gi;
+    if (gi) grains.instanceMatrix.needsUpdate = true;
+    if (flow && flow.kind === 'liquid') {
+      const k = Math.min(1, (st.showClock - flow.flowA) / 0.35, (flow.flowB - st.showClock) / 0.35);
+      const sy0 = st.level > floor + 0.002 ? st.level : floor + 0.002;
+      const sy1 = mouthY('liquid');
+      const len = Math.max(0.01, sy1 - sy0);
+      streamMesh.scale.set(0.35 + 0.45 * k, len, 0.35 + 0.45 * k);
+      streamMesh.position.set(0, sy0 + len / 2, 0);
+      streamMat.color.set(flow.tint);
+      streamMat.opacity = 0.55 * k;
+      streamMesh.visible = k > 0.02;
+    } else if (st.pourClock > 0 && st.pourClock < POUR_DUR) {
       const k = 1 - st.pourClock / POUR_DUR;
       const sy0 = Math.max(floor + 0.005, st.level > floor + 0.002 ? st.level * 0.72 : floor + 0.005);
       const sy1 = top * 1.18;
@@ -766,6 +854,10 @@ export function createVessel(THREE, { own = m => m, mats = {}, shape = 'beaker',
    *   sealed    true puts on the lid or stopper
    *   solvent   false: no water molecules drawn in a solution
  *   tempC     the contents' temperature: warmer particles move faster (20 °C is the base pace)
+   *   pours     [{ kind: 'powder'|'liquid'|'gas', tint, proxy?, liquidShare? }] what is poured in, in order (`pour-timeline.js`);
+   *             a `before` entry with `via: k` arrives with pour k (one without `via` is in the glass from the start), and the
+   *             solvent's water arrives with pour `solventVia`. A liquid pour raises the level by its share (all liquid pours share it
+   *             equally when no share is given); with no liquid pour the liquid is there from the start.
    */
   function set(spec, still = false) {
     st.sealed = Boolean(spec.sealed);
@@ -788,9 +880,11 @@ export function createVessel(THREE, { own = m => m, mats = {}, shape = 'beaker',
     const allKeys = [...nowDescs, ...(spec.before ? describe(spec.before) : [])].map(d => ({ key: d.key }));
     st.u = unitFor(allKeys.length ? allKeys : [{ key: 'H2O' }], spec.unit ?? null, st.scaleMul);
     if (sig !== st.sig) st.rand = rng(hashText(sig));
-    st.level = levelFor(spec, [...nowDescs, ...(spec.before ? describe(spec.before) : [])], st.u);
+    const lv = levelFor(spec, [...nowDescs, ...(spec.before ? describe(spec.before) : [])], st.u);
     st.liquidTint = spec.liquid?.tint || WATER_TINT;
-    setLiquid(st.level, st.liquidTint, Boolean(spec.liquid?.cloudy));
+    st.cloudy = Boolean(spec.liquid?.cloudy);
+    // A pour under way keeps its own level (it is rising); only a new set-up or a still glass takes the bench's level at once.
+    if (fresh || !showing()) { st.level = lv; st.levelTarget = lv; setLiquid(st.level, st.liquidTint, st.cloudy); } else st.levelTarget = lv;
     const contentSig = JSON.stringify([spec.contents, spec.solvent, st.style]);
     if (!fresh) {
       if (contentSig !== st.contentSig && !st.pending) reconcile(spec, nowDescs, still);
@@ -811,17 +905,60 @@ export function createVessel(THREE, { own = m => m, mats = {}, shape = 'beaker',
       st.pourClock = 0;
       st.pourTotal = 0;
       st.pending = null;
+      st.showClock = Infinity; st.tl = null; st.levelShares = null;
+      resetLid();
       draw();
       return;
     }
 
     // A reaction: lay out "before", then match it to "after".
+    const pours = Array.isArray(spec.pours) && spec.pours.length ? spec.pours : null;
     const beforeDescs = describe(spec.before);
-    const before = [...beforeDescs, ...solventFor(spec, beforeDescs, st.u)].map(d => makeParticle(d, rand));
+    let beforeWater = solventFor(spec, beforeDescs, st.u);
+    // Water poured in for the change (sugar into water): it is in the glass before the change, brought by its pour.
+    if (pours && spec.solventVia != null && !beforeWater.length) beforeWater = solventFor(spec, nowDescs, st.u);
+    const before = [...beforeDescs, ...beforeWater].map(d => makeParticle(d, rand));
     prepareHomes(before);
     scatter(before);
     const doPour = Boolean(spec.pour);
-    if (doPour) {
+    st.tl = null; st.levelShares = null;
+    if (pours) {
+      const tl = pourTimeline(pours);
+      st.tl = { ...tl, rows: tl.rows.map((r, k) => ({ ...r, tint: pours[k].tint || '#d8d2c4' })) };
+      const mouthR = box ? Math.min(hw, hd) * 0.2 : prof.neck * 0.35;
+      const byPour = pours.map(() => []);
+      for (const p of before) {
+        const k = p.solvent ? spec.solventVia : p.entry?.via;
+        if (k != null && byPour[k]) byPour[k].push(p);
+      }
+      byPour.forEach((list, k) => {
+        const row = st.tl.rows[k];
+        // A solid fills from the floor up; anything else arrives in no particular order.
+        for (const p of list) p.order = p.phase === 's' ? p.pos[1] + rand() * 1e-4 : rand();
+        list.sort((a, b) => a.order - b.order);
+        list.forEach((p, i) => {
+          p.arriveAt = row.flowA + ((i + 0.5) / list.length) * (row.flowB - row.flowA) * 0.88;
+          p.fallDur = row.kind === 'gas' ? FALL * 2.4 : FALL;
+          const ang = rand() * TAU; const rr = rand() * mouthR;
+          p.dropTo = [...p.pos];
+          p.dropFrom = [rr * Math.cos(ang), mouthY(row.kind), rr * Math.sin(ang)];
+          p.pos = [...p.dropFrom];
+          p.dropT = -1;
+        });
+      });
+      st.pourClock = 0;
+      st.pourTotal = st.tl.reactAt;
+      // The liquid comes in with the liquid pours: it starts at what was in the glass already.
+      const share = pours.map(pp => (pp.kind === 'liquid' ? (pp.liquidShare ?? 1) : 0));
+      const sum = share.reduce((a, b) => a + b, 0);
+      if (sum > 0 && st.levelTarget > floor + 0.001) {
+        const given = pours.some(pp => pp.liquidShare != null);
+        st.levelShares = share.map(v => (given ? v : v / sum));
+        const startK = Math.max(0, 1 - st.levelShares.reduce((a, b) => a + b, 0));
+        st.level = floor + startK * (st.levelTarget - floor);
+        setLiquid(st.level, st.liquidTint, false);
+      }
+    } else if (doPour) {
       const mouthR = box ? Math.min(hw, hd) * 0.22 : prof.neck * 0.55;
       const nonSolvent = before.filter(p => !p.solvent);
       const poured = nonSolvent.some(p => p.entry?.poured) ? nonSolvent.filter(p => p.entry?.poured) : nonSolvent.slice(Math.floor(nonSolvent.length / 2));
@@ -840,6 +977,10 @@ export function createVessel(THREE, { own = m => m, mats = {}, shape = 'beaker',
       st.pourClock = 0;
       st.pourTotal = 0;
     }
+    st.showClock = 0;
+    st.showEnd = Math.max(st.tl ? st.tl.doneAt : 0, st.pourTotal + MEET + GROW + SETTLE);
+    st.cloudyAt = st.pourTotal + MEET * 0.6;
+    if (st.cloudy) setLiquid(st.level, st.liquidTint, false);
     const afterDescs = [...nowDescs, ...solventFor(spec, nowDescs, st.u)];
     const pool = new Map();
     for (const p of before) { const k = p.solvent ? '~water' : p.key; if (!pool.has(k)) pool.set(k, []); pool.get(k).push(p); }
@@ -952,17 +1093,50 @@ export function createVessel(THREE, { own = m => m, mats = {}, shape = 'beaker',
     st.pending = null;
   }
 
+  /** Where the lid stands while the glass is open for a pour: lifted, then set aside behind the glass. */
+  function resetLid() { lid.position.copy(lidHome); }
+  function placeLid() {
+    if (!st.sealed || !st.tl || !st.tl.rows.length) { resetLid(); return; }
+    const first = st.tl.rows[0]; const last = st.tl.rows[st.tl.rows.length - 1];
+    const t = st.showClock;
+    const k = Number.isFinite(t) ? ease((t - first.t0 - first.pre) / 0.35) * (1 - ease((t - last.flowB - 0.4) / 0.35)) : 0;
+    lid.position.set(lidHome.x, lidHome.y + h * 0.3 * ease(k * 2), lidHome.z - (box ? d : prof.R * 2) * 0.9 * ease(k * 2 - 1));
+  }
+
+  /** The liquid during a pour: each liquid pour raises it by its share while it pours; it clouds once a solid has formed. */
+  function placeLiquid() {
+    let lv = st.level;
+    if (st.levelShares && st.tl) {
+      let k = Math.max(0, 1 - st.levelShares.reduce((a, b) => a + b, 0));
+      st.tl.rows.forEach((r, i) => { k += st.levelShares[i] * clamp((st.showClock - r.flowA) / (r.flowB - r.flowA), 0, 1); });
+      lv = floor + (Math.round(k * 200) / 200) * (st.levelTarget - floor);
+      st.level = lv;
+      st.gasFloor = Math.max(st.gasFloor, lv);
+    }
+    setLiquid(lv, st.liquidTint, st.cloudy && st.showClock >= st.cloudyAt);
+  }
+
   function tick(dt, still) {
     if (st.driven) return;
-    if (still) { if (st.pending) { swap(); finish(); } draw(); return; }
+    if (still) {
+      if (st.pending) { swap(); finish(); }
+      if (Number.isFinite(st.showClock)) finish();
+      draw(); return;
+    }
     dt = Math.min(0.05, Math.max(0, dt));
     st.clock += dt;
     if (st.pourClock > 0 && st.pourClock < POUR_DUR) st.pourClock += dt;
+    if (Number.isFinite(st.showClock)) {
+      st.showClock += dt;
+      placeLiquid();
+      placeLid();
+      if (st.showClock >= st.showEnd + 1) { st.showClock = Infinity; st.levelShares = null; }
+    }
     if (st.pending) {
       st.playing += dt;
       if (st.playing >= (st.pourTotal || 0) + MEET) swap();
     }
-    for (const p of st.parts) if (p.dying) p.dying += dt / 0.25;
+    for (const p of st.parts) if (p.dying) p.dying += dt / FADE;
     if (st.parts.some(p => p.dying >= 1)) st.parts = st.parts.filter(p => !(p.dying >= 1));
     step(dt);
     draw();
@@ -971,8 +1145,13 @@ export function createVessel(THREE, { own = m => m, mats = {}, shape = 'beaker',
   /** Reduced motion: jump straight to the end of a reaction. */
   function finish() {
     st.pourClock = 0;
+    st.showClock = Infinity;
+    st.levelShares = null;
+    st.level = st.levelTarget;
+    setLiquid(st.level, st.liquidTint, st.cloudy);
+    resetLid();
     st.parts = st.parts.filter(p => !p.dying);
-    for (const p of st.parts) { p.dropT = 1; p.meet = null; p.grow = 1; if (p.phase === 's' && p.home) { p.settle = 1; p.pos = [...p.home]; p.quat.copy(p.homeQ); } }
+    for (const p of st.parts) { if (p.dropTo && p.dropT != null && p.dropT < 1) p.pos = [...p.dropTo]; p.dropT = 1; p.meet = null; p.grow = 1; if (p.phase === 's' && p.home) { p.settle = 1; p.pos = [...p.home]; p.quat.copy(p.homeQ); } }
   }
 
   /* --- driven: a bench painter places every particle --- */
@@ -1027,7 +1206,8 @@ export function createVessel(THREE, { own = m => m, mats = {}, shape = 'beaker',
 
   /** Every particle's place, radius and phase (for checks). */
   function snapshot() {
-    return st.parts.map(p => ({ key: p.key, phase: p.phase, pos: [...p.pos], r: p.mol.radius * st.u, solvent: p.solvent, dying: p.dying > 0 }));
+    // `inFlight`: still in its container or falling from it (above the mouth, not yet in the glass).
+    return st.parts.map(p => ({ key: p.key, phase: p.phase, pos: [...p.pos], r: p.mol.radius * st.u, solvent: p.solvent, dying: p.dying > 0, inFlight: p.dropT != null && p.dropT < 1, waiting: p.dropT != null && p.dropT < 0 }));
   }
 
   return {
@@ -1035,9 +1215,17 @@ export function createVessel(THREE, { own = m => m, mats = {}, shape = 'beaker',
     /** The inside of the glass: floor and mouth heights and the room across (metres), for a dress that places particles. */
     room: { floor, top, half: box ? [hw, hd] : null, radiusAt: y => (box ? Math.min(hw, hd) : inner(y)) },
     /** How many balls (atoms) and sticks are drawn now. */
-    get drawn() { return { balls: balls?.count ?? 0, sticks: sticks?.count ?? 0 }; },
+    get drawn() { return { balls: balls?.count ?? 0, sticks: sticks?.count ?? 0, labels: labelPool.filter(sp => sp.visible).length }; },
+    get labelSpecs() { return lastLabelList; },
     get unit() { return st.u; },
     get level() { return st.level; },
+    /** The pour-and-reaction clock (seconds since Run; Infinity when nothing is being shown) and whether it is still under way. */
+    get showClock() { return st.showClock; },
+    get busy() { return showing(); },
+    /** The pours' timeline being shown, or null. */
+    get timeline() { return st.tl; },
+    /** Where a container of this kind holds its mouth to pour, in the glass's own frame. */
+    mouth: kind => [0, mouthY(kind), 0],
     inside: (pt, margin = 0) => {
       if (pt[1] < -margin || pt[1] > top + margin) return false;
       if (box) return Math.abs(pt[0]) <= hw + margin && Math.abs(pt[2]) <= hd + margin;

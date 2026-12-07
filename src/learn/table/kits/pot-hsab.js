@@ -30,6 +30,7 @@ import { probeIon, pairOutcome, HSAB_DATA, PRECIPITATE_COLORS } from '../../engi
 import { IONS, ionText, pretty } from '../../engine/reactdata.js';
 import { vesselDress } from './vessel-dress.js';
 import { ionsOf } from '../../engine/molecules3d.js';
+import { pourBusy } from './pour-show.js';
 
 const AMBER = PLATE_COLORS.amber;
 const DUST = PLATE_COLORS.dust;
@@ -284,8 +285,10 @@ function paintWells(ctx, f, state, b) {
   const wellTop = f.props?.wellTop ?? 6.2;
   const ww = (f.size.w - 8) / 2 * sc;
   const wh = Math.max(14, f.size.h - wellTop - 7.5) * sc;
-  drawWell(ctx, F, F.x(3), F.y(wellTop), ww, wh, cat1 ? `${ionText(cat1)} well` : 'Well 1', cat1, an, r.ran, sc, Boolean(b.bodies));
-  drawWell(ctx, F, F.x(5 + (f.size.w - 8) / 2), F.y(wellTop), ww, wh, cat2 ? `${ionText(cat2)} well` : 'Well 2', cat2, an, r.ran, sc, Boolean(b.bodies));
+  // While the 3D wells are still pouring and reacting, what they show waits for them.
+  const shownRan = r.ran && !pourBusy(f.id);
+  drawWell(ctx, F, F.x(3), F.y(wellTop), ww, wh, cat1 ? `${ionText(cat1)} well` : 'Well 1', cat1, an, shownRan, sc, Boolean(b.bodies));
+  drawWell(ctx, F, F.x(5 + (f.size.w - 8) / 2), F.y(wellTop), ww, wh, cat2 ? `${ionText(cat2)} well` : 'Well 2', cat2, an, shownRan, sc, Boolean(b.bodies));
 }
 
 /** An ion id as the 3D kit names it (`Ag` → `Ag+`, `Pb2` → `Pb 2+`). */
@@ -301,16 +304,20 @@ function wellsVessels(f, state) {
   const ww = (f.size.w - 8) / 2;
   const wh = Math.max(14, f.size.h - wellTop - 7.5);
   const dia = Math.min(ww - 4, wh - 7);
-  const one = (key, x, cat) => {
+  // Each well holds its metal ion in water; Mix pours the reagent in from a bottle set down beside it (the first well's on its left,
+  // the second's on its right, so the two never cross).
+  const one = (key, x, cat, side) => {
     const glass = { key, shape: 'beaker', x, y: wellTop + 4.4 + dia / 2, w: dia, d: dia, h: Math.min(13, dia * 1.05), liquid: { level: 0.6 } };
-    if (!cat || !r.reagent || !r.ran) return { ...glass, contents: [], sig: `${r.sig}|0` };
-    const out = pairOutcome(cat, r.reagent);
-    const ions = ionsOf(out.formula) || [{ f: ionSpecies(cat), n: 1 }, { f: ionSpecies(r.reagent), n: 1 }];
-    const before = ions.map(x2 => ({ f: x2.f, phase: 'aq', n: x2.n * 3 }));
+    if (!cat) return { ...glass, contents: [], sig: `${r.sig}|0` };
+    const out = r.reagent ? pairOutcome(cat, r.reagent) : null;
+    const ions = (out && ionsOf(out.formula)) || [{ f: ionSpecies(cat), n: 1 }, ...(r.reagent ? [{ f: ionSpecies(r.reagent), n: 1 }] : [])];
+    if (!r.reagent || !r.ran) return { ...glass, contents: [{ f: ions[0].f, phase: 'aq', n: ions[0].n * 3 }], sig: `${r.sig}|0` };
+    const before = ions.map((x2, i) => ({ f: x2.f, phase: 'aq', n: x2.n * 3, ...(i > 0 ? { via: 0 } : {}) }));
     const after = ions.map(x2 => ({ f: x2.f, phase: out.precipitates ? 's' : 'aq', n: x2.n * 3 }));
-    return { ...glass, play: true, sig: `${r.sig}|1`, before, contents: after, liquid: { level: 0.6, ...(out.precipitates ? { tint: out.ink || '#e6e2da' } : {}) } };
+    const pours = [{ proxy: { name: `${ionText(r.reagent)} solution`, shape: 'bottle', side }, kind: 'liquid', tint: '#7f98a8', liquidShare: 0.25 }];
+    return { ...glass, play: true, pours, sig: `${r.sig}|1`, before, contents: after, liquid: { level: 0.6, ...(out.precipitates ? { tint: out.ink || '#e6e2da' } : {}) } };
   };
-  return [one('w1', 3 + ww / 2, r.cat1 || f.props?.cat1), one('w2', 5 + ww + ww / 2, r.cat2 || f.props?.cat2)];
+  return [one('w1', 3 + ww / 2, r.cat1 || f.props?.cat1, -1), one('w2', 5 + ww + ww / 2, r.cat2 || f.props?.cat2, 1)];
 }
 
 registerFixture('hsabwells', { paint: paintWells, run: runWells, dress3d: vesselDress(wellsVessels) });

@@ -10,6 +10,7 @@
  *     w, d, h,             its width, depth and height in table units (d defaults to w)
  *     shape,               'beaker' | 'flask' | 'round' | 'tube' | 'jar' | 'tank'
  *     contents, before, play, sig, liquid, sealed, solvent   as `vessel3d.js` `set` reads them
+ *     pours, solventVia    what is poured in and from what (`pour-show.js`): the jar on a seat, or a container set down for it
  *   }]
  *
  * Glasses on one fixture share one scale (`unit`, metres per ångström), so the same molecule is the same size in each of them.
@@ -20,6 +21,7 @@
 import { createVessel } from '../../engine/vessel3d.js';
 import { molecule } from '../../engine/molecules3d.js';
 import { particlesOf } from '../../engine/vessel3d.js';
+import { pourRig } from './pour-show.js';
 
 /** The scale every glass on a fixture can share: the smallest that fits the largest molecule into the smallest glass. */
 function sharedUnit(list, s) {
@@ -28,7 +30,7 @@ function sharedUnit(list, s) {
     const inner = Math.min(sp.w, sp.d ?? sp.w, sp.h) * s;
     let maxR = 1;
     for (const e of [...(sp.contents || []), ...(sp.before || [])]) for (const p of particlesOf({ ...e, n: 1 })) maxR = Math.max(maxR, molecule(p.key).radius);
-    u = Math.min(u, inner * 0.05, (0.3 * inner) / (2 * maxR));
+    u = Math.min(u, inner * 0.11, (0.46 * inner) / (2 * maxR));
   }
   return Number.isFinite(u) ? u : null;
 }
@@ -39,18 +41,20 @@ export function vesselDress(vessels) {
     const group = new THREE.Group();
     group.name = 'vessels-3d';
     const live = new Map();
+    const pours = pourRig(c, group);
+    const seen = pours.watch(f.id, live);
 
     const apply = (fx, stt, still) => {
       const list = (vessels(fx, stt) || []).filter(Boolean);
       const unit = sharedUnit(list, s);
-      const seen = new Set();
+      const shown = new Set();
       for (const sp of list) {
         const w = sp.w * s; const d = (sp.d ?? sp.w) * s; const h = sp.h * s;
         const geom = [sp.shape || 'beaker', w.toFixed(5), d.toFixed(5), h.toFixed(5)].join('|');
         let rec = live.get(sp.key);
         if (!rec || rec.geom !== geom) {
-          if (rec) group.remove(rec.v.group);
-          rec = { geom, v: createVessel(THREE, { own, mats, shape: sp.shape || 'beaker', w, d, h, unit: sp.unit ?? unit }) };
+          if (rec) { pours.clear(rec); group.remove(rec.v.group); }
+          rec = { geom, bound: [], proxies: [], pourSig: '', v: createVessel(THREE, { own, mats, shape: sp.shape || 'beaker', w, d, h, unit: sp.unit ?? unit }) };
           live.set(sp.key, rec);
           group.add(rec.v.group);
         }
@@ -58,14 +62,18 @@ export function vesselDress(vessels) {
         rec.v.group.position.set(at.x, ground + 0.001, at.z);
         rec.v.group.visible = true;
         rec.v.set({ ...sp, ...(unit != null && sp.unit == null ? { unit } : {}) }, still);
-        seen.add(sp.key);
+        pours.sync(fx.id, rec, sp);
+        shown.add(sp.key);
       }
-      for (const [k, rec] of live) if (!seen.has(k)) rec.v.group.visible = false;
+      for (const [k, rec] of live) if (!shown.has(k)) { rec.v.group.visible = false; pours.clear(rec); }
     };
 
     apply(f, state, true);
     group.userData.sync = (fx, stt) => apply(fx, stt, false);
-    group.userData.tick = (dt, still) => { for (const rec of live.values()) if (rec.v.group.visible) rec.v.tick(dt, still); };
+    group.userData.tick = (dt, still) => {
+      seen();
+      for (const rec of live.values()) if (rec.v.group.visible) { rec.v.tick(dt, still); pours.tick(rec); }
+    };
     group.userData.vessels = live;
     // What is drawn, for checks: every ball (atom) in every glass that is shown.
     Object.defineProperty(group.userData, 'counts', {

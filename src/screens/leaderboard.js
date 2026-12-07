@@ -103,12 +103,10 @@ export async function renderLeaderboard(container) {
 
         ${loading && !hasData ? `
           <div class="glass-panel empty-state">
-            <div class="empty-icon" aria-hidden="true">///</div>
-            <div style="font-family: var(--font-mono); letter-spacing: 0.16em; color: var(--accent-amber);">Connecting to Comms Relay…</div>
+            <div style="font-family: var(--font-mono); letter-spacing: 0.12em; color: var(--accent-amber);">Loading standings…</div>
           </div>
         ` : failed && !hasData ? `
           <div class="glass-panel empty-state">
-            <div class="empty-icon" aria-hidden="true">///</div>
             <h2 class="section-title">Could not load standings</h2>
             <div style="margin-top: 1.25rem;"><button type="button" id="lb-retry" class="btn-secondary">Retry</button></div>
           </div>
@@ -170,7 +168,7 @@ export async function renderLeaderboard(container) {
                 <span class="tag">${t.active_members ?? 0}/${t.roster_size ?? 0} active</span>
               </div>
               <h2 class="lb-team-name" style="font-family: var(--font-imperial); font-size: var(--fs-lead); font-weight: 700; letter-spacing: 0.16em; color: ${accent}; margin-bottom: 1rem; text-transform: uppercase; text-shadow: var(--engrave);">
-                ${esc(PROPER[tid] || t.name || t.team_id)} ${isMine ? '<span class="tag warn" style="vertical-align: middle;">Yours</span>' : ''}
+                ${esc(PROPER[tid] || t.name || t.team_id)} ${isMine ? '<span class="tag warn" style="vertical-align: middle;">Your Guild</span>' : ''}
               </h2>
               <div class="stat-row" style="justify-content: space-between;">
                 <div class="stat-tile">
@@ -249,9 +247,9 @@ export async function renderLeaderboard(container) {
             <thead>
               <tr style="border-bottom: 1px solid var(--border-durasteel); color: var(--text-muted); font-size: var(--fs-caption); font-family: var(--font-mono); letter-spacing: 0.08em;">
                 <th style="padding: 10px 12px;">RANK</th>
-                <th style="padding: 10px 12px;">CREW MEMBER</th>
+                <th style="padding: 10px 12px;">PLAYER</th>
                 <th style="padding: 10px 12px;">GUILD</th>
-                <th style="padding: 10px 12px;">RANK TITLE</th>
+                <th style="padding: 10px 12px;">LEVEL</th>
                 <th style="padding: 10px 12px; text-align: right;">${activeTab === 'week' ? 'WEEK XP' : 'XP'}</th>
               </tr>
             </thead>

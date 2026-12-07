@@ -95,10 +95,10 @@ export function stepRail(current = 1, customSteps = null) {
 /**
  * Empty-state block for screens with nothing to show yet.
  */
-export function emptyState({ icon = '[ ]', title, body, action = '' }) {
+export function emptyState({ icon = '', title, body, action = '' }) {
   return `
     <div class="glass-panel empty-state">
-      <div class="empty-icon" aria-hidden="true">${icon}</div>
+      ${icon ? `<div class="empty-icon" aria-hidden="true">${icon}</div>` : ''}
       <h2 class="section-title">${title}</h2>
       ${body ? `<p class="page-sub" style="margin: 0 auto 1.5rem;">${body}</p>` : ''}
       ${action}

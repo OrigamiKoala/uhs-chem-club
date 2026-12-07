@@ -26,6 +26,7 @@ import { contentTop } from './heat-draw.js';
 import { vesselDress } from './vessel-dress.js';
 import { buildLabContainer3d } from './pot-props3d.js';
 import { roomPhase } from '../../engine/molecules3d.js';
+import { pourable, pourBusy } from './pour-show.js';
 
 const AMBER = PLATE_COLORS.amber;
 const DUST = PLATE_COLORS.dust;
@@ -93,7 +94,7 @@ registerPiece('jar', {
     const fillKind = empty ? 'empty' : (ph === 's' ? 'powder' : ph === 'g' ? 'gas' : 'liquid');
     const name = p.label || (f ? nameOfSpecies(f) : '');
     const line = pr.shown ?? (f && !empty ? pretty(f) : '');
-    return buildLabContainer3d(c, {
+    return pourable(buildLabContainer3d(c, {
       shape: pr.rxnJar ? 'jar' : (ph === 'g' ? 'gas' : 'jar'),
       fillKind,
       fillColor: f ? inkOfSpecies(f) : '#7f98a8',
@@ -101,7 +102,7 @@ registerPiece('jar', {
       fillLevel: empty ? 0 : (pr.filled ? 0.56 : 0.62),
       title: name,
       accent: line
-    });
+    }), pr.rxnJar || pr.catchFor ? null : p.id);
   },
   faceKey: p => `jar|${p.label}|${p.props.species ?? ''}|${p.props.shown ?? ''}|${p.props.filled ? 1 : 0}|${p.props.empty ? 1 : 0}|${p.props.rxnJar && p.zone?.endsWith('.out') ? 'inpot' : ''}`,
   printed: p => String(p.label || p.props.species || '')
@@ -178,7 +179,10 @@ function row(ctx, F, label, mol, unitMol, ink, x0, x1, y, size, asCrates = false
 
 function paintReactor(ctx, f, state, b) {
   const F = frameOf(b);
-  const r = reactorRead(state, f.id);
+  const read = reactorRead(state, f.id);
+  // While the 3D glass is still pouring and reacting, the after side waits for it.
+  const running = read.ran && pourBusy(f.id);
+  const r = running ? { ...read, ran: false } : read;
   const p = f.props;
   const top = topOf(f, b.lay);
   const px = 2.5; const pw = f.size.w - 5; const py = p.panelTop - 1.4 + 1.4; const ph = f.size.h - py - 7;
@@ -229,7 +233,7 @@ function paintReactor(ctx, f, state, b) {
       const status = leftovers.length ? `DONE · leftover ${leftovers.join(', ')}` : `DONE · ${p.outSpecies ? pretty(p.outSpecies) + ' collected' : 'reacted'}`;
       say(ctx, status, F.x(px + pw / 2), F.y(py + ph / 2 - 1.4), F.size(2.5, 6.8), { align: 'center', color: AMBER, weight: 700, maxW: F.len(pw - 4) });
     } else {
-      say(ctx, r.fed ? 'READY' : 'EMPTY', F.x(px + pw / 2), F.y(py + ph / 2 - 1.2), F.size(3, 7.5), { align: 'center', color: DIM, weight: 700 });
+      say(ctx, running ? 'REACTING' : r.fed ? 'READY' : 'EMPTY', F.x(px + pw / 2), F.y(py + ph / 2 - 1.2), F.size(3, 7.5), { align: 'center', color: DIM, weight: 700 });
     }
     return;
   }
@@ -249,10 +253,10 @@ function paintReactor(ctx, f, state, b) {
       ];
       right.forEach(([sp, mol], i) => row(ctx, F, pretty(sp), mol, p.unitMol, inkOfSpecies(sp), midx + 1.5, px + pw - 1.5, py + 6.4 + i * 6, size, asCrates));
     } else if (!r.ran) {
-      say(ctx, r.fed ? 'press Run' : 'nothing fed', F.x(midx + pw / 4), F.y(py + ph / 2), F.size(2.1, 6), { align: 'center', color: DIM });
+      say(ctx, running ? 'reacting' : r.fed ? 'press Run' : 'nothing fed', F.x(midx + pw / 4), F.y(py + ph / 2), F.size(2.1, 6), { align: 'center', color: DIM });
     }
   } else if (!r.ran) {
-    say(ctx, r.fed ? 'press Run' : 'nothing fed', F.x(midx + pw / 4), F.y(py + ph / 2), F.size(2.1, 6), { align: 'center', color: DIM });
+    say(ctx, running ? 'reacting' : r.fed ? 'press Run' : 'nothing fed', F.x(midx + pw / 4), F.y(py + ph / 2), F.size(2.1, 6), { align: 'center', color: DIM });
   }
   const unitNote = asCrates ? `1 crate = ${p.unitMol} mol` : `1 molecule each`;
   say(ctx, unitNote, F.x(px + pw - 1.5), F.y(py + ph - 1.8), F.size(1.8, 5.6), { align: 'right', color: DIM });
@@ -280,6 +284,27 @@ function runReactor(state, fid) {
  *     - `unitKind === 'mol'`: two 3D decks holding 3D shipping CRATES (1 crate = 1 mol) so moles are never confused with atoms.
  * - Gas syringe (`gas`): a 3D flask showing the solid heating and releasing gas bubbles.
  */
+/**
+ * What is poured into the pot when its key is pressed: each seated jar in seat order, then the dial's amount from the pot's own supply.
+ * Returns the pours and, for each species, the pour that brings it (a species the pot supplies in plenty is in it from the start).
+ */
+function reactorPours(f, r) {
+  const p = f.props;
+  const pours = []; const via = {};
+  const kindOf = sp => { const ph = roomPhase(sp); return ph === 's' ? 'powder' : ph === 'g' ? 'gas' : 'liquid'; };
+  for (const j of r.fedJars) {
+    const sp = j.props.species;
+    if (via[sp] == null) via[sp] = pours.length;
+    pours.push({ piece: j.id, kind: kindOf(sp), tint: inkOfSpecies(sp) });
+  }
+  if (p.pour) {
+    const sp = p.pour.species;
+    if (via[sp] == null) via[sp] = pours.length;
+    pours.push({ proxy: { name: nameOfSpecies(sp) }, kind: kindOf(sp), tint: inkOfSpecies(sp) });
+  }
+  return { pours, via };
+}
+
 function reactorVessels(f, state) {
   const p = f.props;
   const r = reactorRead(state, f.id);
@@ -300,12 +325,13 @@ function reactorVessels(f, state) {
       const n = Math.max(1, Math.min(12, Math.round(mol / p.unitMol)));
       beforeList.push({ f: sp, phase: asCrates ? 's' : roomPhase(sp), n, tint: inkOfSpecies(sp) });
     }
-    // Also show the supplied reactant in molecule mode so the full recipe (e.g. 1 N2 + 3 H2 -> 2 NH3) is visible!
+    // Also show the supplied reactant in molecule mode so the full recipe (e.g. 1 N2 + 3 H2 -> 2 NH3) is visible; the pot holds it
+    // from the start.
     if (!asCrates && r.plan && p.plenty?.length) {
       for (const sp of p.plenty) {
         const term = r.eq.lhs.find(t => t.f === sp);
         const n = term ? Math.max(1, Math.round((r.plan.extent || 1) * term.n / p.unitMol)) : 1;
-        beforeList.push({ f: sp, phase: roomPhase(sp), n: Math.min(8, n), tint: inkOfSpecies(sp), poured: true });
+        beforeList.push({ f: sp, phase: roomPhase(sp), n: Math.min(8, n), tint: inkOfSpecies(sp), supplied: true });
       }
     }
     const out = [{ key: 'before', ...baseCfg, x: 2.5 + pw / 4, y: cy, contents: beforeList, sig: `${r.sig}|winB` }];
@@ -321,7 +347,10 @@ function reactorVessels(f, state) {
         const n = Math.max(1, Math.round(mol / p.unitMol));
         afterList.push({ f: sp, phase: asCrates ? 's' : roomPhase(sp), n: Math.min(12, n), tint: inkOfSpecies(sp) });
       }
-      out.push({ key: 'after', ...baseCfg, x: midx + pw / 4, y: cy, play: true, pour: !asCrates, before: beforeList, contents: afterList, sig: `${r.sig}|winA1` });
+      // Molecules: the jars (or the pot's supply) are poured into the after glass. Crates stand for moles, not things poured: no pour.
+      const { pours, via } = asCrates ? { pours: [], via: {} } : reactorPours(f, r);
+      const before = beforeList.map(({ supplied, ...e }) => (supplied || via[e.f] == null ? e : { ...e, via: via[e.f] }));
+      out.push({ key: 'after', ...baseCfg, x: midx + pw / 4, y: cy, play: true, ...(pours.length ? { pours } : {}), before, contents: afterList, sig: `${r.sig}|winA1` });
     }
     return out;
   }
@@ -351,15 +380,23 @@ function reactorVessels(f, state) {
   const before = r.eq.lhs.map((s, idx) => {
     const left = r.plan.left[s.f];
     const extra = left == null ? 1 : left > 1e-9 && extent > 0 ? Math.max(1, Math.round((left / extent) * E)) : 0;
-    return { f: s.f, phase: phase(s), n: s.n * E + extra, extra, poured: idx > 0 };
+    return { f: s.f, phase: phase(s), n: s.n * E + extra, extra };
   });
-  if (!r.ran) return [{ ...glass, contents: before.map(({ f: ff, phase: ph2, n }) => ({ f: ff, phase: ph2, n })), sig: `${r.sig}|0` }];
+  // Before the key the reagents are still in their jars (or the pot's supply): only what the pot supplies in plenty is in it.
+  const { pours, via } = reactorPours(f, r);
+  const inPot = before.filter(b => via[b.f] == null);
+  if (!r.ran) return [{ ...glass, contents: inPot.map(({ f: ff, phase: ph2, n }) => ({ f: ff, phase: ph2, n })), sig: `${r.sig}|0` }];
   const after = [
     ...before.filter(b => b.extra > 0).map(b => ({ f: b.f, phase: b.phase, n: b.extra })),
     ...r.eq.rhs.map(s => ({ f: s.f, phase: phase(s), n: s.n * E }))
   ];
   const hasLiq = after.some(a => a.phase === 'l');
-  return [{ ...glass, ...(hasLiq ? { liquid: { level: 0.45 } } : {}), play: true, pour: true, sig: `${r.sig}|1`, before: before.map(({ f: ff, phase: ph2, n, poured }) => ({ f: ff, phase: ph2, n, poured })), contents: after }];
+  return [{
+    ...glass, ...(hasLiq ? { liquid: { level: 0.45 } } : {}), play: true, sig: `${r.sig}|1`,
+    ...(pours.length ? { pours } : { pour: true }),
+    before: before.map(({ f: ff, phase: ph2, n }) => ({ f: ff, phase: ph2, n, ...(via[ff] != null ? { via: via[ff] } : {}) })),
+    contents: after
+  }];
 }
 
 registerFixture('reactor', { paint: paintReactor, run: runReactor, dress3d: vesselDress(reactorVessels) });

@@ -9,6 +9,7 @@ import { stage } from '../three/stage.js';
 import { tierManager } from '../three/tier.js';
 import { QuestViewer } from '../quest3d/viewer.js';
 import { mountQuestConsole } from '../quest3d/console.js';
+import { mountStage0Tutorial } from '../quest3d/tutorial.js';
 import { MOLECULE_DATA } from '../quest3d/molecule.js';
 import { renderFallbackInputs } from '../fallback2d/stages.js';
 import { showToast } from '../ui/toast.js';
@@ -39,6 +40,21 @@ const QUEST_ID = 'q1';
 const AUTO_MODAL_STAGES = new Set([0, 4, 7, 10]);
 
 const INTRO_SEEN_KEY = `avalon_${QUEST_ID}_intro_seen`;
+const TUTORIAL_SEEN_KEY = `avalon_${QUEST_ID}_stage0_seen`;
+
+function hasSeenTutorial() {
+  try {
+    return localStorage.getItem(TUTORIAL_SEEN_KEY) === '1';
+  } catch (e) {
+    return false;
+  }
+}
+
+function markTutorialSeen() {
+  try {
+    localStorage.setItem(TUTORIAL_SEEN_KEY, '1');
+  } catch (e) {}
+}
 
 function hasSeenStageIntro(idx) {
   try {
@@ -144,23 +160,17 @@ function showStageModal(cfg, currentStageIdx, isReplay, stageXp, onStart = null)
       <h2 id="stage-modal-title" class="page-title" style="font-size: var(--fs-heading); margin-top: 0.25rem;">
         ${esc(cfg.title || ('Stage ' + (currentStageIdx + 1)))}
       </h2>
-      <div style="margin-top: 0.35rem; display: flex; justify-content: center; gap: 0.5rem; flex-wrap: wrap;">
-        <span class="tag live">Stage ${currentStageIdx + 1} of ${TOTAL_STAGES}</span>
-        ${isReplay ? '<span class="tag">Replay</span>' : `<span class="tag live">+${stageXp} XP</span>`}
-      </div>
     </div>
 
     <div style="background: var(--plate-100); border: 1px solid var(--border-durasteel); padding: 0.85rem 1.1rem; margin-bottom: 0.85rem; font-size: var(--fs-body-sm); line-height: 1.5; color: var(--text-bright);">
       ${esc(cfg.prompt || 'Connect the molecules to trigger the reaction.')}
     </div>
 
-    <dl class="quest-controls">
-      <dt>Left-drag</dt><dd>Draw an arrow from the electron donor to the receiver.</dd>
-      <dt>Right-drag</dt><dd>Rotate the molecule.</dd>
-      ${isMulti ? `
+    ${isMulti ? `
+      <dl class="quest-controls">
         <dt>${requiredArrows} arrows</dt><dd>Click an arrow's number to change its order; click its line to remove it.</dd>
-      ` : ''}
-    </dl>
+      </dl>
+    ` : ''}
 
     <button type="button" id="modal-start-stage-btn" class="btn-primary" style="width: 100%; margin-top: 1rem; padding: 10px 0; font-size: var(--fs-body-sm); letter-spacing: 0.08em;">
       Start
@@ -236,6 +246,12 @@ export function renderQuest(container) {
   // before every re-render, because the nodes it is holding are the very nodes
   // the next render is about to rebuild.
   let questConsole = null;
+  let activeTutorial = null;
+  const retireTutorial = () => {
+    if (!activeTutorial) return;
+    try { activeTutorial.dispose(); } catch (err) { console.error('Tutorial teardown failed:', err); }
+    activeTutorial = null;
+  };
   const retireConsole = () => {
     if (!questConsole) return;
     try { questConsole.dispose(); } catch (err) { console.error('Console teardown failed:', err); }
@@ -327,6 +343,7 @@ export function renderQuest(container) {
       activeTransmission.destroy();
       activeTransmission = null;
     }
+    retireTutorial();
     retireConsole();
     stage.exitQuestScene();
     if (isT4 && stage.worldScene) {
@@ -344,11 +361,7 @@ export function renderQuest(container) {
     if (!isT4) return;
     const site = e.detail;
     if (!site) return;
-    const targetIdx = site.stage - 1;
-    if (targetIdx > maxStageReached) {
-      showToast(`Pylon ${site.stage} is dormant. Calibrate preceding conduit relays first.`, 'info');
-      return;
-    }
+    const targetIdx = (maxStageReached === 0 && !hasSeenTutorial()) ? -1 : navMaxIdx();
     deployChamber(targetIdx);
   };
   window.addEventListener('pylon:interact', onPylonInteract);
@@ -356,10 +369,10 @@ export function renderQuest(container) {
   const cleanupPylon = () => {
     window.removeEventListener('pylon:interact', onPylonInteract);
     window.removeEventListener('hashchange', cleanupPylon);
-    import('../ui/calculator.js').then(m => m.closeCalculator()).catch(() => {});
     // Navigating away from the chamber has to put the deck's nodes back in the
     // page before the router empties it, or the next screen inherits a set of
     // orphaned panels standing in a scene nobody is rendering.
+    retireTutorial();
     retireConsole();
   };
   window.addEventListener('hashchange', cleanupPylon);
@@ -394,6 +407,7 @@ export function renderQuest(container) {
       activeTransmission.destroy();
       activeTransmission = null;
     }
+    retireTutorial();
     retireConsole();
     isAdvancing = false;
     isGrading = false;
@@ -405,6 +419,78 @@ export function renderQuest(container) {
     misses = 0;
     hintRung = -1;
     usedSolutionHint = false;
+
+    const renderStageTrack = () => `
+      <div class="stage-pill-track" role="group" aria-label="Stage progress">
+        <button type="button" class="stage-dot ${(hasSeenTutorial() || maxStageReached > 0) ? 'completed' : ''} ${currentStageIdx === -1 ? 'active' : ''} clickable"
+             data-stage-idx="-1"
+             aria-label="Stage 0"
+             title="Stage 0"></button>
+        ${Array.from({ length: TOTAL_STAGES }, (_, i) => `
+          <button type="button" class="stage-dot ${i < maxStageReached ? 'completed' : ''} ${i === currentStageIdx ? 'active' : ''} ${i <= navMaxIdx() ? 'clickable' : ''}"
+               data-stage-idx="${i}"
+               ${i > navMaxIdx() ? 'disabled' : ''}
+               aria-label="Stage ${i + 1}${i > navMaxIdx() ? ' (locked)' : ''}"
+               title="Stage ${i + 1}${i > navMaxIdx() ? ' (locked)' : ''}"></button>
+        `).join('')}
+      </div>
+    `;
+
+    // Stage 0: looping controls demonstration (left-drag arrow, right-drag rotate)
+    if (currentStageIdx === -1) {
+      container.innerHTML = `
+        <div class="quest-hud-overlay">
+          <div class="quest-hud-top">
+            <div class="quest-nav-cluster">
+              <button type="button" id="quest-exit-btn" class="btn-secondary quest-btn-sm" title="${isT4 ? 'Return to Erebus surface' : 'Return to bridge'}">
+                Exit
+              </button>
+              <button type="button" id="prev-stage-btn" class="btn-secondary quest-btn-sm" disabled title="Previous stage" aria-label="Previous stage">
+                <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M6.5 1.5 3 5l3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+              </button>
+              <div class="stage-counter" aria-live="polite">
+                STAGE <strong>0</strong> / ${TOTAL_STAGES}
+              </div>
+              <button type="button" id="next-stage-btn" class="btn-secondary quest-btn-sm" title="Next stage" aria-label="Next stage">
+                <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3.5 1.5 7 5 3.5 8.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+              </button>
+              ${renderStageTrack()}
+            </div>
+          </div>
+          <div id="stage0-host"></div>
+        </div>
+      `;
+
+      const goStage = (targetIdx) => {
+        markTutorialSeen();
+        loadStage(targetIdx);
+      };
+
+      q('#quest-exit-btn')?.addEventListener('click', () => {
+        if (isT4) exitChamber();
+        else window.location.hash = '#/bridge';
+      });
+      q('#next-stage-btn')?.addEventListener('click', () => goStage(0));
+      qa('.stage-dot.clickable').forEach(dot => {
+        dot.addEventListener('click', () => {
+          const targetIdx = Number(dot.getAttribute('data-stage-idx'));
+          if (!isNaN(targetIdx) && targetIdx >= 0 && targetIdx <= navMaxIdx()) {
+            goStage(targetIdx);
+          }
+        });
+      });
+
+      const host = q('#stage0-host');
+      if (host) {
+        activeTutorial = mountStage0Tutorial(host, viewer, {
+          onContinue: () => {
+            soundscape.playNavRelayClick();
+            goStage(0);
+          }
+        });
+      }
+      return;
+    }
 
     const localCfg = STAGE_CONFIGS[currentStageIdx] || STAGE_CONFIGS[0];
     const stageMeta = questData?.stages?.[currentStageIdx] || {
@@ -478,9 +564,9 @@ export function renderQuest(container) {
         <div class="quest-hud-top">
           <div class="quest-nav-cluster">
             <button type="button" id="quest-exit-btn" class="btn-secondary quest-btn-sm" title="${isT4 ? 'Return to Erebus surface' : 'Return to bridge'}">
-              ${isT4 ? 'Surface' : 'Exit'}
+              Exit
             </button>
-            <button type="button" id="prev-stage-btn" class="btn-secondary quest-btn-sm" ${currentStageIdx === 0 ? 'disabled' : ''} title="Previous stage" aria-label="Previous stage">
+            <button type="button" id="prev-stage-btn" class="btn-secondary quest-btn-sm" title="Previous stage" aria-label="Previous stage">
               <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M6.5 1.5 3 5l3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
             </button>
             <div class="stage-counter" aria-live="polite">
@@ -489,15 +575,7 @@ export function renderQuest(container) {
             <button type="button" id="next-stage-btn" class="btn-secondary quest-btn-sm" ${currentStageIdx >= navMaxIdx() ? 'disabled' : ''} title="Next stage" aria-label="Next stage">
               <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M3.5 1.5 7 5 3.5 8.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
             </button>
-            <div class="stage-pill-track" role="group" aria-label="Stage progress">
-              ${Array.from({ length: TOTAL_STAGES }, (_, i) => `
-                <button type="button" class="stage-dot ${i < maxStageReached ? 'completed' : ''} ${i === currentStageIdx ? 'active' : ''} ${i <= navMaxIdx() ? 'clickable' : ''}"
-                     data-stage-idx="${i}"
-                     ${i > navMaxIdx() ? 'disabled' : ''}
-                     aria-label="Stage ${i + 1}${i > navMaxIdx() ? ' (locked)' : ''}"
-                     title="Stage ${i + 1}${i > navMaxIdx() ? ' (locked)' : ''}"></button>
-              `).join('')}
-            </div>
+            ${renderStageTrack()}
           </div>
 
           <!-- Density Legend -->
@@ -516,9 +594,6 @@ export function renderQuest(container) {
             <button type="button" id="stage-card-open-btn" class="btn-secondary quest-btn-sm stage-reopen-btn" title="Open stage panel" aria-label="Open stage panel">
               Stage Panel
             </button>
-            <button type="button" id="stage-dock-calc-btn" class="btn-secondary quest-btn-sm" title="Open scientific calculator" aria-label="Open scientific calculator">
-              Calc
-            </button>
             <button type="button" id="stage-dock-grade-btn" class="btn-primary quest-btn-sm" title="Submit answer">
               Submit
             </button>
@@ -527,7 +602,6 @@ export function renderQuest(container) {
             <div class="stage-header" style="margin-bottom: 0.4rem; padding-bottom: 0.4rem;">
               <div class="stage-header-main" style="display: flex; align-items: center; gap: 0.6rem;">
                 <span class="stage-title">${cfg.title || ('Stage ' + (currentStageIdx + 1))}</span>
-                ${isReplay ? '<span class="tag">Replay</span>' : `<span class="tag live">+${stageXp} XP</span>`}
               </div>
               <div class="stage-header-actions" style="display: flex; gap: 0.4rem; align-items: center;">
                 <button type="button" id="stage-info-btn" class="btn-secondary quest-btn-sm" title="Instructions">
@@ -551,7 +625,6 @@ export function renderQuest(container) {
                     Arrows: <strong id="arrow-count">0</strong> / ${requiredArrows}
                   </span>
                 ` : ''}
-                <span class="stage-tip">Drag to connect · right-drag to rotate</span>
               </div>
               <div class="stage-toolbar-right">
                 ${(cfg.hints || []).length ? `
@@ -561,9 +634,6 @@ export function renderQuest(container) {
                 ` : ''}
                 <button type="button" id="tool-clear-btn" class="btn-secondary quest-btn-sm">
                   Clear
-                </button>
-                <button type="button" id="stage-calc-btn" class="btn-secondary quest-btn-sm" title="Open scientific calculator" aria-label="Open scientific calculator">
-                  Calc
                 </button>
                 <button type="button" id="grade-btn" class="btn-primary" style="padding: 7px 22px; min-height: 34px;">Submit</button>
               </div>
@@ -590,14 +660,6 @@ export function renderQuest(container) {
     const openBtn = q('#stage-card-open-btn');
     const dockGradeBtn = q('#stage-dock-grade-btn');
     const gradeBtn = q('#grade-btn');
-    const stageCalcBtn = q('#stage-calc-btn');
-    const dockCalcBtn = q('#stage-dock-calc-btn');
-
-    const toggleCalc = () => {
-      import('../ui/calculator.js').then(m => m.toggleCalculator()).catch(() => {});
-    };
-    stageCalcBtn?.addEventListener('click', toggleCalc);
-    dockCalcBtn?.addEventListener('click', toggleCalc);
 
     function syncDockGradeBtn() {
       if (!dockGradeBtn || !gradeBtn) return;
@@ -682,7 +744,7 @@ export function renderQuest(container) {
 
     // 2. Stage navigation
     q('#prev-stage-btn')?.addEventListener('click', () => {
-      if (currentStageIdx > 0) loadStage(currentStageIdx - 1);
+      if (currentStageIdx >= 0) loadStage(currentStageIdx - 1);
     });
     q('#next-stage-btn')?.addEventListener('click', () => {
       if (currentStageIdx < navMaxIdx()) loadStage(currentStageIdx + 1);
@@ -690,7 +752,7 @@ export function renderQuest(container) {
     qa('.stage-dot.clickable').forEach(dot => {
       dot.addEventListener('click', () => {
         const targetIdx = Number(dot.getAttribute('data-stage-idx'));
-        if (!isNaN(targetIdx) && targetIdx >= 0 && targetIdx <= navMaxIdx() && targetIdx !== currentStageIdx) {
+        if (!isNaN(targetIdx) && targetIdx >= -1 && targetIdx <= navMaxIdx() && targetIdx !== currentStageIdx) {
           loadStage(targetIdx);
         }
       });
@@ -846,7 +908,7 @@ export function renderQuest(container) {
             }
           }
 
-          showToast(awarded > 0 ? `Correct · +${awarded} XP` : 'Correct · replay, XP already earned', 'success');
+          showToast('Correct!', 'success');
 
           const isLastStage = targetStageIdx >= TOTAL_STAGES;
 
@@ -862,14 +924,10 @@ export function renderQuest(container) {
             if (feedback) {
               feedback.className = 'stage-error-banner stage-success-banner';
               const explanation = cfg.reaction?.explanation || 'Bond created! The two regions snapped together.';
-              const clearStory = pylonStory?.onClear || '';
               feedback.innerHTML = `
                 <div class="banner-content" style="flex: 1;">
                   <div class="banner-title" style="color: var(--accent-green);">Stage ${currentStageIdx + 1} Complete</div>
                   <div class="banner-body">${explanation}</div>
-                  <div class="banner-meta">
-                    ${awarded > 0 ? `+${awarded} XP` : 'REPLAY · XP ALREADY EARNED'}${isCleanSolve && !isReplay ? ' · CLEAN SOLVE' : ''}
-                  </div>
                 </div>
                 <button type="button" class="banner-dismiss-btn" id="dismiss-feedback-btn" aria-label="Dismiss feedback"><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 2l6 6M8 2l-6 6" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></button>
               `;
@@ -881,14 +939,6 @@ export function renderQuest(container) {
             // player just worked out, and only once they have worked it out.
             if (cfg.concept && cfg.conceptTiming !== 'intro' && feedback) {
               feedback.insertAdjacentHTML('afterend', renderConceptCard(cfg.concept));
-            }
-
-            // And the chemistry itself, in one to three sentences, every stage.
-            // This is the one place in the campaign where the real words are
-            // used before the epilogue: the player has just done the thing, so
-            // naming it here is a payoff rather than a lecture.
-            if (cfg.chem && feedback) {
-              feedback.insertAdjacentHTML('afterend', renderChemCard(cfg.chem));
             }
 
             if (isT4 && stage.worldScene) {
@@ -943,7 +993,6 @@ export function renderQuest(container) {
           if (feedback) {
             feedback.className = `stage-error-banner ${isSoftError ? 'soft' : ''}`;
             feedback.innerHTML = `
-              <span class="banner-mark" aria-hidden="true">!!</span>
               <div class="banner-content" style="flex: 1;">
                 <div class="banner-title" style="color: ${isSoftError ? 'var(--accent-amber)' : 'var(--lamp-red)'};">
                   ${bannerTitle}
@@ -1214,7 +1263,7 @@ export function renderQuest(container) {
         }
       }
     } else {
-      loadStage(currentStageIdx);
+      loadStage(maxStageReached === 0 && !hasSeenTutorial() ? -1 : currentStageIdx);
     }
   };
   startQuest();

@@ -146,14 +146,14 @@ export async function renderOnboarding(container) {
     if (!members) {
       return `
         <div style="font-family: var(--font-mono); font-size: var(--fs-caption); color: var(--text-muted); padding: 0.5rem 0;">
-          Syncing guild roster…
+          Loading guild members…
         </div>
       `;
     }
     if (members.length === 0) {
       return `
         <div style="font-family: var(--font-mono); font-size: var(--fs-caption); color: var(--text-muted); padding: 0.5rem 0;">
-          You are the first to report for this shift.
+          No members in this guild yet.
         </div>
       `;
     }
@@ -164,7 +164,6 @@ export async function renderOnboarding(container) {
           const trDef = TRINKETS.find(x => x.id === trId) || TRINKETS[0];
           return `
             <div style="display: flex; align-items: center; gap: 0.6rem; padding: 4px 8px; background: var(--plate-100); border: 1px solid var(--border-durasteel);">
-              <span style="font-family: var(--font-mono); font-size: var(--fs-label); color: var(--accent-amber);">[+]</span>
               <div class="party-roster-name" style="overflow: hidden;">
                 <div style="font-family: var(--font-display); font-size: var(--fs-detail); font-weight: 600; color: var(--text-bright); text-overflow: ellipsis; white-space: nowrap;">${esc(m.display_name)}</div>
                 <div style="font-family: var(--font-mono); font-size: var(--fs-label); color: var(--text-muted); text-overflow: ellipsis; white-space: nowrap;">${esc(trDef.name)}</div>
@@ -462,18 +461,17 @@ export async function renderOnboarding(container) {
         <div class="glass-panel">
           <!-- Hold-to-Commit Keycap -->
           <div id="oath-section" class="oath-section" style="text-align: center; margin: 1.5rem 0 2rem;">
-            <div class="eyebrow" style="margin-bottom: 0.8rem;">HOLD TO CONFIRM</div>
             <div style="position: relative; max-width: 260px; margin: 0 auto;">
-              <button type="button" id="hold-oath-btn" class="btn-primary" style="width: 100%; padding: 16px 0; font-size: var(--fs-lead); letter-spacing: 0.18em; position: relative; overflow: hidden;">
+              <button type="button" id="hold-oath-btn" class="btn-primary" style="width: 100%; padding: 16px 0; font-size: var(--fs-lead); letter-spacing: 0.14em; position: relative; overflow: hidden;">
                 <span id="hold-fill-bar" style="position: absolute; inset: 0; background: color-mix(in srgb, var(--text-bright) 22%, transparent); width: 0%; transition: width 0.05s linear;"></span>
-                <span style="position: relative; z-index: 2;">CONFIRM</span>
+                <span style="position: relative; z-index: 2;">Hold to Confirm</span>
               </button>
             </div>
           </div>
 
           <!-- Item Roll (Revealed after hold) -->
           <div id="roll-section" class="hidden roll-section" style="text-align: center; padding: 1.5rem 0;">
-            <div class="eyebrow lit" style="margin-bottom: 1rem;">STARTER ITEM</div>
+            <div class="eyebrow lit" style="margin-bottom: 1rem;">Starter Item</div>
 
             <!-- CSS 3D Die Container -->
             <div class="die-stage" style="perspective: 600px; width: 100px; height: 100px; margin: 0 auto 1.5rem;">
@@ -493,7 +491,7 @@ export async function renderOnboarding(container) {
             </div>
 
             <button type="button" id="launch-cta-btn" class="btn-primary hidden" style="width: 100%; padding: 12px 0;">
-              Mission Briefing ▶
+              Mission Briefing
             </button>
           </div>
         </div>
@@ -627,7 +625,6 @@ export async function renderOnboarding(container) {
           <div class="glass-panel" style="padding: 1.25rem;">
             <!-- Header -->
             <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 0.85rem; border-bottom: 1px solid var(--border-durasteel); padding-bottom: 0.5rem;">
-              <span class="eyebrow lit" style="color: var(--accent-gold);">SCENE 04 · CREW ORIENTATION</span>
               <h2 style="font-family: var(--font-display); font-size: var(--fs-headline); font-weight: 700; text-transform: uppercase; color: var(--text-bright); margin: 0;">
                 The Avalon & The Rim
               </h2>
@@ -659,7 +656,7 @@ export async function renderOnboarding(container) {
                     `).join('')}
                   </div>
                   <div class="story-novel-hint">
-                    ${isLast ? 'FINAL LOG · ORDERS CONFIRMED' : 'CLICK OR PRESS SPACE TO ADVANCE ▶'}
+                    ${isLast ? '' : 'Click or press Space to continue'}
                   </div>
                 </div>
               </div>
@@ -670,23 +667,19 @@ export async function renderOnboarding(container) {
               <div>
                 ${currentPara > 0 ? `
                   <button type="button" id="story-slide-prev-btn" class="btn-secondary" style="padding: 7px 14px; font-size: var(--fs-small);">
-                    ◀ Back
+                    Back
                   </button>
-                ` : `
-                  <div style="font-family: var(--font-mono); font-size: var(--fs-label); color: var(--text-muted);">
-                    HAULER AVALON // CREW DISPATCH
-                  </div>
-                `}
+                ` : ''}
               </div>
 
               <div style="display: flex; gap: 0.5rem; align-items: center;">
                 ${!isLast ? `
                   <button type="button" id="story-slide-next-btn" class="btn-primary" style="padding: 8px 18px; font-size: var(--fs-detail); letter-spacing: 0.08em;">
-                    Continue ▶
+                    Continue
                   </button>
                 ` : `
                   <button type="button" id="story-slide-next-btn" class="btn-primary" style="padding: 8px 20px; font-size: var(--fs-detail); letter-spacing: 0.08em; background: var(--accent-gold); color: #000; font-weight: 700;">
-                    Acknowledge Orders & Disembark ▶
+                    Continue to Bridge
                   </button>
                 `}
               </div>

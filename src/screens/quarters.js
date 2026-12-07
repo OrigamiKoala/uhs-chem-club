@@ -55,7 +55,7 @@ export function renderQuarters(container) {
   const terminalHeaderMarkup = isT4 ? `
     <div class="terminal-header">
       <div>
-        <h2 class="section-title" style="font-size: var(--fs-lead); margin-top: 2px;">PROFILE & LOCKER</h2>
+        <h2 class="section-title" style="font-size: var(--fs-lead); margin-top: 2px;">PROFILE</h2>
       </div>
       <button type="button" id="close-quarters-terminal-btn" class="terminal-close-btn">CLOSE</button>
     </div>
@@ -63,7 +63,7 @@ export function renderQuarters(container) {
     art: '/art/quarters.jpg',
     video: '/video/airlock_loop.webm',
     artAlt: '',
-    title: 'Profile & Locker',
+    title: 'Profile',
     actions: `
       <div style="display: flex; gap: 0.5rem; align-items: center;">
         <button type="button" id="btn-open-field-manual" class="btn-secondary" style="font-size: var(--fs-small); padding: 6px 12px;">Field Manual (${cleanCount}/20)</button>
@@ -143,7 +143,7 @@ export function renderQuarters(container) {
           <div style="margin-bottom: 1.25rem;">
             <label class="form-label" for="select-nameplate" style="font-size: var(--fs-small);">Nameplate Finish</label>
             <select id="select-nameplate" class="form-select" style="margin-bottom: 0.75rem;">
-              <option value="default" ${userLoadout.nameplate === 'default' ? 'selected' : ''}>Default Durasteel</option>
+              <option value="default" ${userLoadout.nameplate === 'default' ? 'selected' : ''}>Default</option>
               ${nameplateReqs.map(r => `
                 <option value="${esc(r.id)}" ${userLoadout.nameplate === r.id ? 'selected' : ''}>${esc(r.label)} (Lvl ${r.level})</option>
               `).join('')}
@@ -157,7 +157,7 @@ export function renderQuarters(container) {
               `).join('')}
             </select>
 
-            <button type="button" id="save-loadout-btn" class="btn-primary" style="width: 100%; margin-bottom: 1.25rem;">Equip Loadout</button>
+            <button type="button" id="save-loadout-btn" class="btn-primary" style="width: 100%; margin-bottom: 1.25rem;">Save Loadout</button>
           </div>
 
           <!-- Rename Form -->
@@ -179,12 +179,11 @@ export function renderQuarters(container) {
       <div class="glass-panel quarters-section" style="margin-bottom: 1.5rem; padding: 1.25rem;">
         <div class="m-head" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem; flex-wrap: wrap; gap: 0.5rem;">
           <div>
-            <h2 class="section-title" style="margin: 0;">Commendations Board</h2>
+            <h2 class="section-title" style="margin: 0;">Badges</h2>
             <div style="font-family: var(--font-mono); font-size: var(--fs-caption); color: var(--text-muted); margin-top: 2px;">
-              Pinned to active dress: ${pinnedPlates.length}/3
+              Pinned: ${pinnedPlates.length}/3
             </div>
           </div>
-          <button type="button" id="btn-open-field-manual-sub" class="btn-secondary" style="font-size: var(--fs-caption); padding: 5px 12px;">Open Field Manual</button>
         </div>
 
         <div style="display: flex; flex-direction: column; gap: 1.25rem; margin-top: 1rem;">
@@ -194,7 +193,7 @@ export function renderQuarters(container) {
             return `
               <div>
                 <h3 style="font-family: var(--font-display); font-size: var(--fs-detail); letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent-gold); margin-bottom: 0.6rem; border-bottom: 1px solid var(--border-durasteel); padding-bottom: 0.25rem;">
-                  ${road.toUpperCase()} ROAD
+                  ${road.toUpperCase()}
                 </h3>
                 <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 0.75rem;">
                   ${roadComms.map(comm => {
@@ -206,7 +205,7 @@ export function renderQuarters(container) {
                         ${earned ? `
                           <div style="margin-top: 0.5rem; text-align: right;">
                             <button type="button" class="btn-chip ${isPinned ? 'active' : ''} toggle-pin-btn" data-plate-id="${esc(comm.id)}" style="font-size: var(--fs-label); padding: 3px 8px;">
-                              ${isPinned ? '★ Pinned' : '☆ Pin to Dress'}
+                              ${isPinned ? 'Pinned' : 'Pin'}
                             </button>
                           </div>
                         ` : ''}
@@ -285,7 +284,7 @@ export function renderQuarters(container) {
       } else {
         const ok = session.pinPlate(plateId);
         if (!ok) {
-          showToast('Maximum 3 plates can be pinned to active dress.', 'warn');
+          showToast('You can pin up to 3 badges.', 'warn');
           return;
         }
       }

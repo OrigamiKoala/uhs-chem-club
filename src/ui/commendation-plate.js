@@ -23,12 +23,10 @@ export function renderCommendationPlate({ commendation, earned = false, isPinned
     return `
       <div class="commendation-plate ${finishClass} locked" data-plate-id="${commendation.id}">
         <div class="plate-header">
-          <span class="plate-name" style="color: var(--text-muted);">// UNDISCOVERED</span>
+          <span class="plate-name" style="color: var(--text-muted);">Undiscovered</span>
           <span class="plate-tier-badge">${esc(commendation.tier || 'painted')}</span>
         </div>
-        <div class="plate-line" style="font-style: italic; color: var(--accent-gold);">
-          "${esc(commendation.clue || 'A hidden mark awaits discovery.')}"
-        </div>
+        ${commendation.clue ? `<div class="plate-line" style="font-style: italic; color: var(--accent-gold);">${esc(commendation.clue)}</div>` : ''}
       </div>
     `;
   }

@@ -68,9 +68,6 @@ export function renderInventory(container) {
 
         ${trinketData ? `
           <div class="glass-panel inv-locker" style="margin-bottom: 1.5rem; padding: 1.1rem 1.25rem; border-left: 2px solid var(--accent-gold);">
-            <div class="m-head" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.6rem;">
-              <span class="eyebrow lit" style="color: var(--accent-gold);">STARTER TRINKET</span>
-            </div>
             <div style="display: flex; gap: 1.2rem; align-items: center; flex-wrap: wrap;">
               <div style="font-family: var(--font-mono); font-size: var(--fs-lead); color: var(--accent-gold); width: 44px; height: 44px; display: flex; align-items: center; justify-content: center; background: var(--plate-300); border: 1px solid var(--border-durasteel);">
                 #${trinketData.roll || '20'}
@@ -89,7 +86,6 @@ export function renderInventory(container) {
 
         ${inventory.length === 0 ? `
           ${emptyState({
-            icon: '[ ]',
             title: 'No items',
             body: 'Complete stages to earn items.',
             action: '<a href="#/quest" class="btn-primary" style="text-decoration: none;">Stages</a>'
@@ -115,15 +111,13 @@ export function renderInventory(container) {
                     ${def.effect}
                   </div>
 
-                  <div style="margin-top: auto;">
-                    ${def.usable ? `
+                  ${def.usable ? `
+                    <div style="margin-top: auto;">
                       <button type="button" class="btn-primary use-item-btn m-tap" data-item-id="${inv.item_id}" style="width: 100%; font-size: var(--fs-label); padding: 9px 16px; min-height: 38px;">
                         Use
                       </button>
-                    ` : `
-                      <div class="eyebrow" style="text-align: center; padding: 10px 0;">Item</div>
-                    `}
-                  </div>
+                    </div>
+                  ` : ''}
                 </div>
               `;
             }).join('')}

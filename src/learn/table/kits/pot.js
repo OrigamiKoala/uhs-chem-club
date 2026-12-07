@@ -14,6 +14,7 @@ import { registerKit } from './registry.js';
 import { HEAT_KIT, HEAT_BOUNDS, HEAT_RECORDER } from './heat.js';
 import { paintPiece, paintFixture, faceKey } from './pot-draw.js';
 import { fixtureHandler, pieceDef, pieceKinds, allFixtureHandlers } from './pot-registry.js';
+import { pourLive } from './pour-show.js';
 
 /* One import per bench: each file registers its own instruments and pieces. */
 import './pot-reactor.js';
@@ -71,6 +72,8 @@ export const POT_KIT = {
   piece3d,
   dress3d,
   settle,
+  // While a glass pours and reacts at 3D On, the plate is repainted so its readings appear once the glass has shown the reaction.
+  live: state => Boolean(HEAT_KIT.live?.(state)) || pourLive(),
   printed: p => (pieceDef(p.kind)?.printed ? pieceDef(p.kind).printed(p) : HEAT_KIT.printed(p))
 };
 

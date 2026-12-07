@@ -57,8 +57,8 @@ const SECTORS = [
 const LEARN_STATUS_TAG = {
   open: { label: "Open", cls: "live" },
   complete: { label: "Complete", cls: "live" },
-  locked: { label: "Sealed", cls: "warn" },
-  charted: { label: "No Charts", cls: "locked" }
+  locked: { label: "Locked", cls: "warn" },
+  charted: { label: "Coming soon", cls: "locked" }
 };
 
 /**

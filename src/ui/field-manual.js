@@ -779,11 +779,10 @@ export function renderFieldManualModal(sessionState = {}, activeFilter = 'all') 
     <div class="field-manual-overlay">
       <div class="field-manual-header">
         <div>
-          <span class="eyebrow lit" style="color: var(--accent-gold);">FIELD MANUAL</span>
-          <h2 class="section-title" style="margin: 2px 0 0;">Collected Vocabulary</h2>
+          <h2 class="section-title" style="margin: 0;">Field Manual</h2>
         </div>
         <div class="stat-tile" style="text-align: right;">
-          <div class="stat-label">Terms Logged</div>
+          <div class="stat-label">Terms</div>
           <div class="stat-value">${stats.earned} / ${stats.total}</div>
         </div>
       </div>
@@ -810,7 +809,7 @@ export function renderFieldManualModal(sessionState = {}, activeFilter = 'all') 
                   <span class="tag" style="font-size: var(--fs-label);">${esc(t.stageLabel)}</span>
                 </div>
                 <div style="font-family: var(--font-mono); font-size: var(--fs-caption); color: var(--text-muted); font-style: italic;">
-                  // Withheld until stage complete
+                  Complete this stage to unlock.
                 </div>
               </div>
             `;

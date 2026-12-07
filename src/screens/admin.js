@@ -12,7 +12,6 @@ export function renderAdmin(container) {
   container.innerHTML = `
       <div class="screen-container m-screen m-admin" style="max-width: 920px;">
         ${pageHeader({
-          eyebrow: 'Restricted · logged',
           title: 'Admin',
           actions: `<a href="#/bridge" class="btn-secondary" style="text-decoration: none;">Bridge</a>`
         })}
