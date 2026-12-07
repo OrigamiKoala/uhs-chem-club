@@ -122,7 +122,12 @@ export function frameOf(rm) {
   if (rm.id === 'room-5') {
     const r6 = ROOMS.find(r => r.id === 'room-6');
     const D6 = box(doorRect(r6));
-    F.extra.push({ side: sideOf('minX'), lo: D6.z0, hi: D6.z1, depth: WALL_T, top: DOOR_TOP, rect: D6 });
+    const side6 = sideOf('minX');
+    // The span runs along the side it is cut in: x for a front or back wall, z for a left or right one. Taking z
+    // regardless put this door's span past the end of a front wall, so no hole was cut and the ice and the canvas
+    // were drawn straight across the opening the colliders leave.
+    const [lo6, hi6] = side6 === 'front' || side6 === 'back' ? [D6.x0, D6.x1] : [D6.z0, D6.z1];
+    F.extra.push({ side: side6, lo: lo6, hi: hi6, depth: WALL_T, top: DOOR_TOP, rect: D6 });
   }
   return F;
 }

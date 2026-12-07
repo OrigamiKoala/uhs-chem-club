@@ -390,6 +390,8 @@ export class BenchViewer3D {
       // hovering over it or sunk into it.
       this.root.position.y = world.topY - 0.895;
       this.root.rotation.y = world.rotationY || 0;
+      // Deployed and stood down again: never part of the world's map of drawn solids (`walk-grid.js`).
+      this.root.userData.walkThrough = true;
       this.scene.add(this.root);
     } else {
       this.scene = new THREE.Scene();

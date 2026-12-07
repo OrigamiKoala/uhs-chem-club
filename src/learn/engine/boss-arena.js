@@ -115,9 +115,9 @@ export const BOSS_ARENA_SPOTS = {
   // `verify:kettle` holds the two together).
   'boss-golem': {
     worldId: 'unit07',
-    playerPos: [0, 1.6, -40.5],
-    lookAtPos: [0, 1.6, -54.5],
-    bossPos: [0, 0, -54.5],
+    playerPos: [0, 1.6, -40.0],
+    lookAtPos: [0, 1.6, -54.0],
+    bossPos: [0, 0, -54.0],
     scale: 1.4,
     species: 'recipe golem'
   },
@@ -249,6 +249,8 @@ export class BossArena {
     // A boss that walks stands ON the ground; one that flies hovers where it was put.
     if (!flies) this.monster.heightOffset = 0;
     this.monster.onEvent = (name, at) => this.onMonsterEvent(name, at);
+    // It moves and is dispersed: never part of the world's map of drawn solids (`walk-grid.js`).
+    this.monster.group.userData.walkThrough = true;
     if (this.scene) this.scene.add(this.monster.group);
 
     // A soft dark pool under it: the sun's shadow map is only drawn at a few

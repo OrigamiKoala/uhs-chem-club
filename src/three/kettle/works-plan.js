@@ -32,7 +32,8 @@ export const WALK = 100;
 export const SPAWN = [0, 1.6, 76];
 export const PAD = [56, 78];
 /** Where the Recipe Golem is fought: the cast house floor, the furnace's front behind it. */
-export const ARENA = { boss: [0, 0, -54.5], player: [0, 1.6, -40.5] };
+// The boss stands 7 m clear of the furnace's drawn front (its foot reaches 7.47 m behind this mark).
+export const ARENA = { boss: [0, 0, -54.0], player: [0, 1.6, -40.0] };
 /** A wall's thickness, standing inside its own room from the room's plane. */
 export const WALL_T = 0.25;
 /** The furnace: its centre and the radius of its hearth, north of the cast house's end wall. */

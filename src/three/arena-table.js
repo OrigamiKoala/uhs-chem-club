@@ -126,6 +126,9 @@ export function buildArenaTable(world, { questId, spot }) {
   const dormant = bench.dormant;
   dormant.visible = false;
 
+  // Stood up for one fight and taken down after it: held off by its collider, never baked into the
+  // world's map of drawn solids (`walk-grid.js`).
+  group.userData.walkThrough = true;
   world.scene.add(group);
   world.colliders?.push(plan.collider);
 

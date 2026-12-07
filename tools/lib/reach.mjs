@@ -18,7 +18,7 @@
  * diagonal squeezes, so anything it says is reachable really is.
  */
 
-/** Exactly `FpsControls.testBoxCollision`. */
+/** Exactly the listed-collider half of `FpsControls.testBoxCollision`; the drawn-solid half is `walk-grid.js`, held by `verify-walk.mjs`. */
 export function isFree(colliders, x, z, r = 0.25) {
   for (const b of colliders) {
     if (x + r > b.minX && x - r < b.maxX && z + r > b.minZ && z - r < b.maxZ) {

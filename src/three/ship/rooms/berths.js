@@ -531,7 +531,7 @@ export function buildBerth(ship, roomId, { locker, designator }) {
 
   if (room.route) {
     ship.interactiveTerminals.push({
-      id: roomId, name: room.name, pos: [-3.2, 1.55, -1.2], route: room.route,
+      id: roomId, name: room.name, pos: [-3.2, 1.55, -1.0], route: room.route,
       prompt: 'ACCESS CREW QUARTERS & LOGS',
       // The desk with its terminal, and the bunk alcove with its drawers.
       aim: [

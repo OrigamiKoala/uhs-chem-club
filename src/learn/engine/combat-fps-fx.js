@@ -131,6 +131,7 @@ export class CombatFpsFx {
     this.reduced = Boolean(opts.reduced);
     this.group = new THREE.Group();
     this.group.name = 'boss-combat-fx';
+    this.group.userData.walkThrough = true;
     this.scene.add(this.group);
 
     this.effects = [];          // anything with update(dt) -> alive, dispose()
@@ -683,6 +684,7 @@ export class DamageEmitter {
     this.scene = scene;
     this.group = new THREE.Group();
     this.group.name = 'boss-damage-emitter';
+    this.group.userData.walkThrough = true;
     scene.add(this.group);
 
     this.smoke = [];

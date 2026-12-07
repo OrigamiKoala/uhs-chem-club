@@ -77,6 +77,9 @@ export class MysterySite {
       this.cloak = buildCloak(this.kit);
       this.group.add(this.cloak.group);
     }
+    // Here until the mystery is solved; its props carry their own discs, so the world's map of drawn
+    // solids (`walk-grid.js`) must not bake them in.
+    this.group.userData.walkThrough = true;
     world.scene.add(this.group);
 
     // The world's lamps, as the world built them, so they can be put back.

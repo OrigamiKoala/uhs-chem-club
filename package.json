@@ -19,6 +19,7 @@
     "verify:geometry": "node tools/verify-geometry.mjs",
     "verify:media": "node tools/verify-media.mjs",
     "verify:ship": "node tools/verify-ship.mjs",
+    "verify:walk": "node tools/verify-walk.mjs",
     "verify:progression": "node tools/verify-progression.mjs",
     "verify:story": "node tools/verify-story.mjs",
     "verify:intros": "node tools/verify-intros.mjs",

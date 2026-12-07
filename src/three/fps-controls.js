@@ -108,6 +108,8 @@ export class FpsControls {
     this.boundaryBounds = null; // { minX, maxX, minZ, maxZ }
     this.boxColliders = []; // [{ minX, maxX, minZ, maxZ }]
     this.radialColliders = []; // [{ x, z, radius }]
+    // What the drawn scene puts at body height (`walk-grid.js`): everything solid that nobody listed.
+    this.walkGrid = null;
     this.onInteract = null; // Callback for [E] / click on interactive target
     // [X] is owned by stage.js's window-level keydown handler. A second handler
     // here toggled the holograms twice per press — open and shut in one frame,
@@ -430,6 +432,20 @@ export class FpsControls {
     }
   }
 
+  /**
+   * The height the feet stand at: the world's walking surface, lifted by any low surface drawn on it
+   * (a pad, a grating, a kerb) so the feet stand on that instead of inside it.
+   */
+  groundAt(x, z) {
+    const base = this.terrainHeightFn ? this.terrainHeightFn(x, z) : 0;
+    return base + (this.walkGrid ? this.walkGrid.floorAt(x, z) : 0);
+  }
+
+  /** The scene's own solids (`walk-grid.js`); null to walk by the listed colliders alone. */
+  setWalkGrid(grid) {
+    this.walkGrid = grid || null;
+  }
+
   syncFromCamera() {
     if (!this.camera) return;
     this.basePosition.copy(this.camera.position);
@@ -438,13 +454,15 @@ export class FpsControls {
     this.euler.z = 0;
     this.velocity.set(0, 0, 0);
     if (this._canHover()) {
-      const ground = this.terrainHeightFn ? this.terrainHeightFn(this.basePosition.x, this.basePosition.z) : 0;
+      const ground = this.groundAt(this.basePosition.x, this.basePosition.z);
       this.hoverOffset = Math.max(HOVER_MIN, Math.min(HOVER_MAX, this.basePosition.y - ground - this.eyeHeight));
     }
   }
 
   setMode(mode, terrainFn = null, bounds = null, colliders = [], ceilingFn = null) {
     this.mode = mode;
+    // The last place's drawn solids are not this one's; the stage hands over the new map after this call.
+    this.walkGrid = null;
     this.terrainHeightFn = terrainFn;
     this.ceilingHeightFn = ceilingFn;
     this.boundaryBounds = bounds;
@@ -461,6 +479,17 @@ export class FpsControls {
       if (x + r > b.minX && x - r < b.maxX && z + r > b.minZ && z - r < b.maxZ) {
         return true;
       }
+    }
+    return Boolean(this.walkGrid?.blocks(x, z, r));
+  }
+
+  /** Is (x, z) somewhere a body can stand: clear of every box, disc and drawn solid? */
+  testCollision(x, z) {
+    if (this.testBoxCollision(x, z)) return true;
+    const r = this.playerRadius;
+    for (const c of this.radialColliders) {
+      const dx = x - c.x, dz = z - c.z, m = c.radius + r;
+      if (dx * dx + dz * dz < m * m) return true;
     }
     return false;
   }
@@ -501,7 +530,7 @@ export class FpsControls {
     // the body is STILL in the solid, it steps out to the nearest clear deck
     // rather than to the nearest edge. Nothing runs here unless the player is
     // genuinely stuck.
-    if (this.testBoxCollision(pos.x, pos.z)) {
+    if (this.testCollision(pos.x, pos.z)) {
       const free = this.nearestFreeSpot(pos.x, pos.z);
       if (free) { pos.x = free.x; pos.z = free.z; }
     }
@@ -520,7 +549,7 @@ export class FpsControls {
         const a = (i / n) * Math.PI * 2;
         const cx = x + Math.cos(a) * d;
         const cz = z + Math.sin(a) * d;
-        if (!this.testBoxCollision(cx, cz)) return { x: cx, z: cz };
+        if (!this.testCollision(cx, cz)) return { x: cx, z: cz };
       }
     }
     return null;
@@ -590,42 +619,44 @@ export class FpsControls {
       this.velocity.z += moveDir.z * speed * throttle * 8.0 * dt;
     }
 
-    // Attempt translation with sliding collision on basePosition
-    const nextX = this.basePosition.x + this.velocity.x * dt;
-    const nextZ = this.basePosition.z + this.velocity.z * dt;
-
-    // Test X move
-    if (!this.testBoxCollision(nextX, this.basePosition.z)) {
-      this.basePosition.x = nextX;
-    } else {
-      this.velocity.x = 0;
-    }
-
-    // Test Z move
-    if (!this.testBoxCollision(this.basePosition.x, nextZ)) {
-      this.basePosition.z = nextZ;
-    } else {
-      this.velocity.z = 0;
+    // Translate with sliding collision, in steps no longer than a wall is thick. One step of a whole
+    // frame's travel (a sprint at a slow frame is 0.7 m) could start on one side of a thin wall and
+    // end clear on the other, never once testing inside it.
+    const b = this.boundaryBounds;
+    const r = this.playerRadius;
+    const clampX = x => (b ? Math.max(b.minX + r, Math.min(b.maxX - r, x)) : x);
+    const clampZ = z => (b ? Math.max(b.minZ + r, Math.min(b.maxZ - r, z)) : z);
+    const travel = Math.hypot(this.velocity.x, this.velocity.z) * dt;
+    const steps = Math.max(1, Math.ceil(travel / 0.08));
+    const sx = (this.velocity.x * dt) / steps;
+    const sz = (this.velocity.z * dt) / steps;
+    // A body already inside something (a teleport, a crew member stepping into it) is not moved here:
+    // the push-outs below put it clear, and only then does it walk.
+    for (let i = 0; i < steps; i++) {
+      if (sx !== 0) {
+        const nx = clampX(this.basePosition.x + sx);
+        if (!this.testCollision(nx, this.basePosition.z)) this.basePosition.x = nx;
+        else this.velocity.x = 0;
+      }
+      if (sz !== 0) {
+        const nz = clampZ(this.basePosition.z + sz);
+        if (!this.testCollision(this.basePosition.x, nz)) this.basePosition.z = nz;
+        else this.velocity.z = 0;
+      }
     }
 
     // Penetration push-out fallback so player can never be stuck inside a collider
     this.resolveBoxCollisions(this.basePosition);
 
-    // Resolve radial obstacle collisions (e.g. pylons, rocks, lander)
+    // Resolve radial obstacle collisions (e.g. pylons, rocks, lander) — crew discs move into the player.
     this.resolveRadialCollisions(this.basePosition);
 
     // Boundary constraints
-    if (this.boundaryBounds) {
-      const b = this.boundaryBounds;
-      const r = this.playerRadius;
-      this.basePosition.x = Math.max(b.minX + r, Math.min(b.maxX - r, this.basePosition.x));
-      this.basePosition.z = Math.max(b.minZ + r, Math.min(b.maxZ - r, this.basePosition.z));
-    }
+    this.basePosition.x = clampX(this.basePosition.x);
+    this.basePosition.z = clampZ(this.basePosition.z);
 
     // Vertical kinematics & jump
-    const baseGroundY = this.terrainHeightFn
-      ? this.terrainHeightFn(this.basePosition.x, this.basePosition.z)
-      : 0;
+    const baseGroundY = this.groundAt(this.basePosition.x, this.basePosition.z);
     // Hover keys move the head up and down smoothly when hovering is allowed;
     // otherwise the offset eases back to standing height.
     const canHover = this._canHover();
@@ -669,7 +700,12 @@ export class FpsControls {
         this.isGrounded = true;
       }
     } else {
-      this.basePosition.y = targetBaseEyeY;
+      // A step up onto a pad or down off a kerb is taken over a few frames, not in one jolt; the
+      // ordinary rise and fall of the ground (a few centimetres a frame) is followed exactly.
+      const diff = targetBaseEyeY - this.basePosition.y;
+      this.basePosition.y = Math.abs(diff) > 0.06 && Math.abs(diff) < 0.6
+        ? this.basePosition.y + diff * Math.min(1, dt * 16)
+        : targetBaseEyeY;
     }
 
     if (Number.isFinite(ceilY)) {

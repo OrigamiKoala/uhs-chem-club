@@ -280,6 +280,17 @@ iff a quest has a module). Plans: `docs/archive/2026-11-26/plans/learn-track.md`
 
 ## Worlds, ship, voyage (3D)
 
+- **The walk meets what is drawn (2026-12-06).** `fps-controls.js` holds the player off the listed colliders AND
+  `walk-grid.js`'s map of the drawn scene: every opaque triangle between knee (0.4 m) and head (1.85 m) above the
+  walking height marks its 0.1 m cell solid; a surface under the knee (pad, grating, brine) lifts the feet
+  (`floorAt`). Built per world and for the ship in 6 ms slices on entry (`stage.walkGridFor`); colliders alone
+  until it is ready. Not solid: `phys: 'ambient'`, `userData.walkThrough`, crew, ship doors (`name 'door'`),
+  see-through/glow materials, and the terrain mesh (read as floor only: its hole rims would wall off cave mouths).
+  Moves are sub-stepped at 8 cm so a slow frame cannot step over a thin wall. A shell tagged `phys: 'ground'` is
+  still read: its rails and hoppers are solid. `verify:walk` holds the walk on test scenes and every spawn,
+  approach mark and ship station as standable and reachable; `world-shape-checks.flood` reads the grid too.
+  Traps met: Lanternfall's records-tent annexe door had its span on the wrong axis, so no hole was cut and
+  ice was drawn across an open doorway; the quarters nav station stood 0.2 m off the bunk.
 - **Every bench is part of its host and is checked from the lean-in view (§2.6).** Benches are built into their world's machinery, clear the bay envelope, and frame their active pieces inside the free glass at all supported aspects.
 - **Graphics:** `3D On` (T4, default) and `3D Off` (T1, DOM-only). A phone is not disqualified from T4
   (`isT4Capable`); DPR capped 1.5 everywhere (a Retina Mac too: with MSAA, 2x costs 1.8x the pixels for no

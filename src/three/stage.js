@@ -29,6 +29,7 @@ import { ThornmereWorld } from "./thornmere.js";
 import { CinderHaloWorld } from "./cinderhalo.js";
 import { buildArenaTable } from "./arena-table.js";
 import { FpsControls } from "./fps-controls.js";
+import { buildWalkGrid } from "./walk-grid.js";
 import { pickAimTarget, learnWorldAimTargets } from "./aim-target.js";
 import { TouchControls } from "./touch-controls.js";
 import { session } from "../session.js";
@@ -350,6 +351,8 @@ class Stage {
       this.shipInterior.getActiveColliders(),
       shipCeilingHeight
     );
+
+    this.fpsControls?.setWalkGrid(this.walkGridFor(this.shipInterior));
 
     // The Avalon's flights between worlds (T4): turning to the canopy, the
     // jump, the approach, the landing and the walk out through the airlock.
@@ -1020,7 +1023,24 @@ class Stage {
         learn ? { minX: -100, maxX: 100, minZ: -100, maxZ: 100 } : { minX: -85, maxX: 85, minZ: -85, maxZ: 85 },
         this.worldColliders(world)
       );
+      this.fpsControls?.setWalkGrid(this.walkGridFor(world));
     }
+  }
+
+  /**
+   * The drawn solids the walk holds the player off (`walk-grid.js`), built once per world or ship in
+   * slices over the first frames. Until it is ready the walk goes by the listed colliders alone.
+   */
+  walkGridFor(place) {
+    if (!place?.scene && !place?.group) return null;
+    if (!place._bodyGrid) {
+      const isShip = place === this.shipInterior;
+      const root = isShip ? place.group : place.scene;
+      const ground = isShip ? () => 0 : (x, z) => place.getTerrainHeight(x, z);
+      const bounds = isShip ? SHIP_BOUNDS : { minX: -100, maxX: 100, minZ: -100, maxZ: 100 };
+      place._bodyGrid = buildWalkGrid(root, ground, bounds, { budgetMs: 6, terrain: place.terrainMesh });
+    }
+    return place._bodyGrid;
   }
 
   /** A world's colliders, plus the ship's where it stands on that world. */
@@ -1062,6 +1082,7 @@ class Stage {
         { minX: -85, maxX: 85, minZ: -85, maxZ: 85 },
         this.worldColliders(this.worldScene)
       );
+      this.fpsControls?.setWalkGrid(this.walkGridFor(this.worldScene));
       return;
     }
 
@@ -1090,6 +1111,7 @@ class Stage {
           { minX: -85, maxX: 85, minZ: -85, maxZ: 85 },
           this.worldColliders(this.worldScene)
         );
+        this.fpsControls?.setWalkGrid(this.walkGridFor(this.worldScene));
       }
     }
   }
@@ -1367,6 +1389,7 @@ class Stage {
         { minX: -100, maxX: 100, minZ: -100, maxZ: 100 },
         this.worldColliders(world)
       );
+      this.fpsControls?.setWalkGrid(this.walkGridFor(world));
       return;
     }
     this._arrivalHold = null;
@@ -1427,6 +1450,7 @@ class Stage {
         { minX: -100, maxX: 100, minZ: -100, maxZ: 100 },
         this.worldColliders(world)
       );
+      this.fpsControls?.setWalkGrid(this.walkGridFor(world));
     }
   }
 
@@ -1556,6 +1580,7 @@ class Stage {
         this.shipInterior ? this.shipInterior.getActiveColliders() : [],
         shipCeilingHeight
       );
+      this.fpsControls?.setWalkGrid(this.walkGridFor(this.shipInterior));
     }
     if (this.cameraRig && !boarding) {
       this.cameraRig.moveTo(locationKey);

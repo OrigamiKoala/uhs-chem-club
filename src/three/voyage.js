@@ -601,6 +601,9 @@ export class Voyage {
     if (!this.exteriorModel && this.stage.shipInterior) {
       this.exteriorModel = buildShipExterior(this.stage.shipInterior);
       this.exteriorModel.group.visible = false;
+      // It moves from world to world; `parkedColliders` holds the walk off it, so a world's map of drawn
+      // solids (`walk-grid.js`) must not bake it in where it happened to stand.
+      this.exteriorModel.group.userData.walkThrough = true;
     }
     return this.exteriorModel;
   }
