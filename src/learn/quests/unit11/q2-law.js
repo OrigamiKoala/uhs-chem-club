@@ -179,7 +179,8 @@ export const STAGES = [
     title: 'Writing the Law',
     briefing: {
       speaker: SPEAKER,
-      body: 'A rate law has the form rate = k[A]ᵃ[B]ᵇ[C]ᶜ, where k is the rate constant and each exponent is a feed\'s order. Doubling a feed gives 1× rate for order 0, 2× for order 1, and 4× for order 2.'
+      parts: [{ title: 'The Rate Law', body: 'A rate law has the form rate = k[A]ᵃ[B]ᵇ[C]ᶜ, where k is the rate constant, a number fixed for the reaction at one temperature. Each exponent is that feed\'s order.' }, { title: 'Reading an Order', body: 'Doubling a feed multiplies the rate by 2 raised to its order: 1× for order 0, 2× for order 1 and 4× for order 2.' }],
+      body: 'A rate law has the form rate = k[A]ᵃ[B]ᵇ[C]ᶜ, where k is the rate constant and each exponent is that feed\'s order.'
     },
     prompt: 'What is the rate law for this reaction?',
     widget,
@@ -211,7 +212,7 @@ export const STAGES = [
     hints: [
       'Look at pairs of rows in the measured log where only one feed concentration changes.',
       'Compare how many times larger the rate gets when a single feed doubles.',
-      'Match each doubling effect to its order: 1× is order 0, 2× is order 1, and 4× is order 2.'
+      'Each feed\'s doubling result, read as a power of 2, is its order.'
     ],
     check(state) {
       const d = state.table.fixtures.board.dials;

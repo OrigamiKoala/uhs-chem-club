@@ -167,7 +167,7 @@ export const STAGES = [
     title: 'Which Plot Is Straight',
     briefing: {
       speaker: SPEAKER,
-      body: 'ln[A] is the natural log of [A] (the ln key on a calculator). For a reaction with equal half-lives, one of these three plots turns into a straight line.'
+      body: 'ln[A], the natural log of [A], is a logarithm like log but built on the number e ≈ 2.72 instead of 10; the calculator\'s ln key gives it. For a reaction with equal half-lives, one of these three plots turns into a straight line.'
     },
     prompt: 'Which plot of this reaction\'s data forms a straight line?',
     widget,
@@ -272,7 +272,8 @@ export const STAGES = [
     title: 'k From the Half-Life',
     briefing: {
       speaker: SPEAKER,
-      body: 'For a first-order reaction, k = 0.693 ÷ half-life (where 0.693 is ln 2). The unit 1/s means "per second".',
+      see: 'ln-halving',
+      body: 'For a first-order reaction, k = 0.693 ÷ half-life, where 0.693 is ln 2: halving any amount always lowers its ln by the same 0.693. The unit 1/s means "per second".',
       worked: [
         'Example: half-life = 10 s',
         'k = 0.693 ÷ 10 = 0.0693 1/s'

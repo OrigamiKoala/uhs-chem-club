@@ -437,7 +437,7 @@ export const STAGES = [
     hints: [
       'Look at the counts of H₂ used and NH₃ formed underneath the vessel.',
       'For every 3 H₂ used, only 2 NH₃ form.',
-      'Since 2 NH₃ form for every 3 H₂ used, NH₃ forms at two thirds the speed of H₂.'
+      'Compare the numbers in front of H₂ and NH₃ in the equation: they set how the two speeds compare.'
     ],
     check(state) {
       if (!state.table.fixtures.v1.props.ran) {
