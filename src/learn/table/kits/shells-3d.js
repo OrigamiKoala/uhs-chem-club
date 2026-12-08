@@ -14,7 +14,7 @@
 
 import * as THREE from 'three';
 import { zOf, symbolOf } from './shells-read.js';
-import { readOf, magnetRead, wellRead } from './shells-read.js';
+import { readOf, magnetRead, wellRead, pairsLayout } from './shells-read.js';
 
 const GOLDEN = Math.PI * (3 - Math.sqrt(5));
 
@@ -597,5 +597,77 @@ export function dress3d(f, state, c) {
   if (f.kind === 'magnet') {
     return dressMagnet(f, state, c);
   }
+  if (f.kind === 'pairs') return dressPairs(f, state, c);
   return null;
+}
+
+/**
+ * The exchange-pair panel at 3D On: five open boxes, each electron a ball spinning about its own axis (↑ green, ↓ pale), and a thin
+ * arch over the row for each same-spin pair, ↑ pairs above and ↓ pairs lower. Rebuilt as electrons are placed or taken.
+ */
+function dressPairs(f, state, c) {
+  const { scale: s, toPlate, ground, box, own } = c;
+  const group = new THREE.Group();
+  group.name = 'shells-pairs-3d';
+  const frameMat = c.mats?.labSteel || own(new THREE.MeshStandardMaterial({ color: 0x8d8a84, roughness: 0.4, metalness: 0.6 }));
+  const upMat = own(new THREE.MeshStandardMaterial({ color: 0x9fbf6a, roughness: 0.35, metalness: 0.1 }));
+  const downMat = own(new THREE.MeshStandardMaterial({ color: 0xe8e1d2, roughness: 0.35, metalness: 0.1 }));
+  const ballGeo = own(new THREE.SphereGeometry(1, 14, 10));
+  const poleGeo = own(new THREE.CylinderGeometry(1, 1, 1, 6));
+  const at = (x, y, h = 0) => { const p = toPlate({ x: box.x0 + x, y: box.y0 + y }); return new THREE.Vector3(p.x, ground + h, p.z); };
+  let key = null;
+  let spinners = [];
+  const sync = (fx, st) => {
+    const L = pairsLayout(fx, st);
+    const k = L.boxes.map(b => b.a).join(',');
+    if (k === key) return;
+    key = k;
+    for (const ch of [...group.children]) group.remove(ch);
+    spinners = [];
+    const half = L.pitch * 0.42 * s;
+    for (const b of L.boxes) {
+      const ctr = at(b.x, b.y);
+      for (const [dx, dz, w, d] of [[0, -half, half * 2, 0.0015], [0, half, half * 2, 0.0015], [-half, 0, 0.0015, half * 2], [half, 0, 0.0015, half * 2]]) {
+        const bar = new THREE.Mesh(own(new THREE.BoxGeometry(Math.max(w, 0.0015), 0.004, Math.max(d, 0.0015))), frameMat);
+        bar.position.set(ctr.x + dx, ground + 0.002, ctr.z + dz);
+        group.add(bar);
+      }
+    }
+    const r = Math.max(0.002, L.pitch * 0.14 * s);
+    const lift = r * 2.2;
+    const pos = L.electrons.map(e => at(e.x, e.y, e.spin === 'u' ? lift * 1.4 : lift));
+    L.electrons.forEach((e, i) => {
+      const g = new THREE.Group();
+      g.position.copy(pos[i]);
+      const ball = new THREE.Mesh(ballGeo, e.spin === 'u' ? upMat : downMat);
+      ball.scale.setScalar(r);
+      ball.castShadow = true;
+      // The spin axis: a short rod through the ball, pointing up for ↑ and tipped down for ↓.
+      const axis = new THREE.Mesh(poleGeo, e.spin === 'u' ? upMat : downMat);
+      axis.scale.set(r * 0.18, r * 3, r * 0.18);
+      g.add(ball, axis);
+      if (e.spin === 'd') g.rotation.z = Math.PI;
+      group.add(g);
+      spinners.push({ g, dir: e.spin === 'u' ? 1 : -1 });
+    });
+    // One arch per same-spin pair: ↑ pairs rise higher than ↓ pairs, so the two sets read apart.
+    for (const [i, j] of L.arcs) {
+      const A = pos[i]; const B = pos[j];
+      const up = L.electrons[i].spin === 'u';
+      const mid = A.clone().lerp(B, 0.5);
+      mid.y += (up ? 1.6 : 0.9) * A.distanceTo(B) * 0.35 + r;
+      const curve = new THREE.QuadraticBezierCurve3(A, mid, B);
+      const tube = new THREE.Mesh(own(new THREE.TubeGeometry(curve, 16, Math.max(0.0005, r * 0.12), 5, false)), up ? upMat : downMat);
+      group.add(tube);
+    }
+  };
+  sync(f, state);
+  group.userData.sync = sync;
+  group.userData.update = sync;
+  group.userData.tick = (dt, still) => {
+    if (still) return;
+    const k = Math.min(0.05, Math.max(0, dt));
+    for (const sp of spinners) sp.g.rotation.y += sp.dir * 4 * k;
+  };
+  return group;
 }

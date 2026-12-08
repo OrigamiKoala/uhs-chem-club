@@ -135,6 +135,47 @@ function paintSpring(ctx, f, state, b) {
   line(`ELECTRONS BETWEEN ${r.between}`);
   if (show.feel) line(`${f.props.feelWord || 'CHARGE FELT'} +${r.zeff}`, PHOS, 700);
   if (show.dist) line(`DISTANCE ${r.distPm} pm`);
+  if (show.tug) paintTug(ctx, f, r, F, b);
+}
+
+/**
+ * Where the pull picture under a gauge's numbers stands, in the fixture's own units: the nucleus, the electron at its measured
+ * distance (200 pm across the picture), and one pull line per unit of charge felt. The flat and the solid pictures share it.
+ */
+export function tugLayout(f, r) {
+  const x0 = 24;
+  const span = f.size.w - x0 - 4;
+  const y = f.size.h - 8.2;
+  const d = Math.min(span, (Math.max(0, r.distPm || 0) * span) / 200);
+  return { nucleus: { x: x0, y }, electron: { x: x0 + d, y }, lines: Math.max(0, Math.round(r.zeff || 0)), caption: { x: x0 - 2, y: f.size.h - 2.6 } };
+}
+
+/** The pull lines may bow out by this fraction of the distance, the outermost line most. */
+const TUG_BOW = 0.3;
+
+/** The pull picture: one line from the nucleus to the electron for each unit of charge felt, the electron at its distance. */
+function paintTug(ctx, f, r, F, b) {
+  const L = tugLayout(f, r);
+  const nx = F.x(L.nucleus.x); const ny = F.y(L.nucleus.y);
+  const ex = F.x(L.electron.x); const ey = F.y(L.electron.y);
+  // At 3D On the nucleus, the electron and the lines stand up as solids (`trends.js` dress3d); the plate keeps the caption.
+  if (!b.bodies) {
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = PHOS;
+    const d = ex - nx;
+    for (let k = 0; k < L.lines; k++) {
+      const off = L.lines > 1 ? (k / (L.lines - 1) - 0.5) * 2 : 0;
+      ctx.beginPath();
+      ctx.moveTo(nx, ny);
+      ctx.quadraticCurveTo((nx + ex) / 2, ny + off * d * TUG_BOW, ex, ey);
+      ctx.stroke();
+    }
+    ctx.fillStyle = AMBER;
+    ctx.beginPath(); ctx.arc(nx, ny, Math.max(2.5, F.len(1.6)), 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = PLATE_COLORS.text;
+    ctx.beginPath(); ctx.arc(ex, ey, Math.max(2, F.len(1.1)), 0, Math.PI * 2); ctx.fill();
+  }
+  say(ctx, 'ONE LINE PER UNIT OF CHARGE FELT, 200 pm ACROSS', F.x(L.caption.x), F.y(L.caption.y), F.size(1.9, 6), { color: DIM, maxW: F.len(f.size.w - L.caption.x - 2) });
 }
 
 /** Subshell rows for each atom, lowest at the bottom, electrons as arrows; the outermost electron (the one a remover takes) is amber. */

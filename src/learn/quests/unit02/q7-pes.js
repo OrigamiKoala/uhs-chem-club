@@ -302,6 +302,7 @@ export const STAGES = [
       title: 'Counting Outer Electrons',
       briefing: {
         speaker: SPEAKER,
+        see: 'successive-ie',
         body: 'The energy needed to remove the outermost electron from an atom is its ionization energy. Removing a second electron, then a third, takes more energy each time.'
       },
       prompt: 'How many electrons are in this atom\'s outer shell?',

@@ -63,6 +63,8 @@ const cards = items => items.map(([id, label], i) =>
 );
 
 const SHELF_AT = { x: 38, y: 32 };
+/** The exchange-pair panel beside the rack (Chromium and Copper): the 3d row again, every same-spin pair linked and counted. */
+const PAIRS = { id: 'pairs', kind: 'pairs', label: 'Same-spin pairs in 3d', at: { x: 112, y: 42 }, size: { w: 62, h: 34 }, noRun: true, dials: {}, props: { rack: 'rack', row: '3d' } };
 
 /* ------------------------------------------------------------------
    THE STAGES
@@ -342,7 +344,7 @@ export const STAGES = [
       widget,
       table: shellsTable({
         pieces: [...rack.boxes, ...hands(86, 10, 16)],
-        fixtures: [rack.fixture]
+        fixtures: [rack.fixture, PAIRS]
       }),
       hints: [
         'Argon\'s 18 electrons are already placed; chromium needs 6 more electrons across 4s and 3d.',
@@ -379,7 +381,7 @@ export const STAGES = [
       widget,
       table: shellsTable({
         pieces: [...rack.boxes, ...hands(86, 10, 16)],
-        fixtures: [rack.fixture]
+        fixtures: [rack.fixture, PAIRS]
       }),
       hints: [
         'Argon\'s 18 electrons are placed; copper needs 11 more electrons across 4s and 3d.',

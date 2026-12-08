@@ -199,3 +199,28 @@ export const stripBlock = p => blockOf(zOf(p.props.sym));
 /** Everything a rack's rows can be, for a stage that wants a row by its id. */
 export { pieces as allPieces };
 void rowOf; void LADDER; void capacityOf;
+
+/**
+ * The exchange-pair panel (`pairs` fixture): the rack's 3d row copied into five boxes, an arc for every two electrons of the same spin,
+ * and the count. Positions are the fixture's own units. A simplified picture of exchange energy: each same-spin pair lowers the energy.
+ */
+export function pairsLayout(f, state) {
+  const row = f.props.row || '3d';
+  const rack = rackOf(state, f.props.rack || 'rack');
+  const n = 5;
+  const w = f.size.w;
+  const pitch = Math.min(9, (w - 8) / n);
+  const x0 = (w - pitch * n) / 2 + pitch / 2;
+  const y = 15;
+  const boxes = Array.from({ length: n }, (_, i) => ({ x: x0 + i * pitch, y, a: rack[boxKey(row, i)] || '' }));
+  const electrons = [];
+  boxes.forEach((b, i) => {
+    if (b.a.includes('u')) electrons.push({ box: i, spin: 'u', x: b.x - pitch * 0.14, y });
+    if (b.a.includes('d')) electrons.push({ box: i, spin: 'd', x: b.x + pitch * 0.14, y });
+  });
+  const arcs = [];
+  for (let i = 0; i < electrons.length; i++) {
+    for (let j = i + 1; j < electrons.length; j++) if (electrons[i].spin === electrons[j].spin) arcs.push([i, j]);
+  }
+  return { row, pitch, boxes, electrons, arcs, count: arcs.length };
+}

@@ -11,7 +11,7 @@
 
 import { PLATE_COLORS } from '../../engine/plates.js';
 import {
-  arrowsOf, readOf, finderLight, addressOfFinder, magnetRead, wellRead, reachPm, rowOf, mlOf, fmtMl, groundConfig, LADDER, capacityOf, fmtMs, zOf, symbolOf, findRoom, addressOfToken
+  arrowsOf, readOf, finderLight, addressOfFinder, magnetRead, wellRead, reachPm, rowOf, mlOf, fmtMl, groundConfig, LADDER, capacityOf, fmtMs, zOf, symbolOf, findRoom, addressOfToken, pairsLayout
 } from './shells-read.js';
 
 const AMBER = PLATE_COLORS.amber;
@@ -428,6 +428,34 @@ function paintFinder(ctx, f, state, b) {
   say(ctx, parts.join('   '), F.x(f.size.w / 2), F.y(f.size.h - 3.2), F.size(2.5, 7), { align: 'center', color: PHOS, weight: 700, maxW: F.len(f.size.w - 3) });
 }
 
+/**
+ * The exchange-pair panel: the rack's 3d row again, with an arc over the row for every two ↑ electrons and one under it for every two
+ * ↓ electrons, and their count. At 3D On the boxes, electrons and arcs stand up (`shells-3d.js`); the plate keeps the words.
+ */
+function paintPairs(ctx, f, state, b) {
+  const F = frameOf(b);
+  const L = pairsLayout(f, state);
+  const half = L.pitch * 0.42;
+  if (!b.bodies) {
+    ctx.lineWidth = 1;
+    for (const bx of L.boxes) { ctx.strokeStyle = STEEL; ctx.strokeRect(F.x(bx.x - half), F.y(bx.y - half), F.len(half * 2), F.len(half * 2)); }
+    for (const [i, j] of L.arcs) {
+      const a = L.electrons[i]; const c = L.electrons[j];
+      const up = a.spin === 'u';
+      const lift = half + (up ? 1 + Math.abs(c.x - a.x) * 0.32 : 0.6 + Math.abs(c.x - a.x) * 0.16);
+      ctx.strokeStyle = up ? PHOS : DUST;
+      ctx.beginPath();
+      ctx.moveTo(F.x(a.x), F.y(a.y + (up ? -half : half)));
+      ctx.quadraticCurveTo(F.x((a.x + c.x) / 2), F.y(a.y + (up ? -lift : lift)), F.x(c.x), F.y(c.y + (up ? -half : half)));
+      ctx.stroke();
+    }
+    for (const e of L.electrons) arrow(ctx, F.x(e.x), F.y(e.y), F.len(L.pitch * 0.6), e.spin === 'u', e.spin === 'u' ? PHOS : DUST);
+  }
+  say(ctx, L.row, F.x(1.6), F.y(15), F.size(2.4, 6.5), { color: DIM });
+  say(ctx, `SAME-SPIN PAIRS ${L.count}`, F.x(f.size.w / 2), F.y(f.size.h - 6.8), F.size(2.6, 7), { align: 'center', color: PHOS, weight: 700, maxW: F.len(f.size.w - 3) });
+  say(ctx, 'Simplified, beyond AP: each same-spin pair lowers the energy a little.', F.x(f.size.w / 2), F.y(f.size.h - 2.4), F.size(1.9, 6), { align: 'center', color: DIM, maxW: F.len(f.size.w - 3) });
+}
+
 function paintMagnet(ctx, f, state, b) {
   const F = frameOf(b);
   const read = magnetRead(state, f.id);
@@ -538,6 +566,7 @@ function paintFixture(ctx, f, state, b) {
   else if (f.kind === 'finder') paintFinder(ctx, f, state, b);
   else if (f.kind === 'well') paintWell(ctx, f, state, b);
   else if (f.kind === 'magnet') paintMagnet(ctx, f, state, b);
+  else if (f.kind === 'pairs') paintPairs(ctx, f, state, b);
 }
 
 export { paintPiece, paintFixture, faceKey, readOf };

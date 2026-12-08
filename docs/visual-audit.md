@@ -18,6 +18,8 @@ A stage whose briefing picture shows its mechanism counts as covered, even when 
 
 One more was dropped while building: Tallow `q4-ledger` 3. Its specimens already draw both chlorine isotopes with the same shells, and the partner test would print the same "gains an electron" result for sulfur as for chlorine. That would answer the wrong question.
 
+Lanternfall `q9-absorb` 7 was dropped too. It asks only which band each recorded wavelength falls in, read against the visible-light scale. The motion each band causes plays on stage 6's bench immediately before it.
+
 ## Worlds with no gaps
 
 | World | Why it passes |
@@ -45,7 +47,6 @@ Each row gives the stage, what the student has to picture, what the bench shows 
 | `q6-filling` 8–9 *Chromium's / Copper's Exception* | Why 4s¹ 3d⁵ and 4s¹ 3d¹⁰ are lower in energy | Arrow boxes only, no Energy test (the energy ladder puts 4s below 3d for every atom, so it cannot show the exception) | An exchange-pair counter beside the boxes that links every pair of same-spin d electrons and counts them, for the aufbau and the actual configuration side by side. Labelled as a simplification and marked beyond AP | P2 |
 | `q7-pes` 6–7 *Counting Outer Electrons / Group From IE* | Which shell each removed electron comes from | Plaque and bars | A shell diagram linked to the bars: reading bar n strips the nth electron from the drawn atom, and the jump lands on the first core electron | P1 |
 | `q8-trends` 5 *Removing an Electron* | How strongly each outer electron is pulled, and from how far | Scale atom cards, no instrument | The Electron Remover strip on the table, so each removal is drawn and its cost read | P1 |
-| `q9-absorb` 7 *Three Readings* | The molecular motion each wavelength causes | A plaque and reading cards | A reading card dropped in a tray plays the stage 6 motion (spin, stretch, electron lift) on a small molecule | P2 |
 
 ### Ligar (`unit03`)
 
@@ -124,12 +125,13 @@ Each row gives the stage, what the student has to picture, what the bench shows 
 
 ## Totals
 
-45 stages in 31 rows across 12 worlds: 33 P1 and 12 P2, counting each stage of a combined row. Build order: world by world, P1 first, with `verify` for each world and `npm run build` before every commit.
+44 stages in 30 rows across 12 worlds: 33 P1 and 11 P2, counting each stage of a combined row. Build order: world by world, P1 first, with `verify` for each world and `npm run build` before every commit.
 
 ## Progress
 
 | World | Built |
 | --- | --- |
+| Lanternfall | `q8-trends` 5: the pull gauge with a pull picture (`trends` kit `spring`, `show.tug`), the nucleus and the outermost electron at its measured distance joined by one line per unit of charge felt; no energy is printed. In 3D, balls and rods with the electron swinging on its arc. `q7-pes` 6–7: drawing the stage's own atom would print the answer, so the briefing gains an animated explainer on a neighbouring case (`successive-ie`): sodium loses electrons one by one beside growing bars, and the jump is labelled as the first electron from the shell beneath. `q6-filling` 8–9: the same-spin pair panel (`shells` kit `pairs`) mirrors the rack's 3d row and links and counts every same-spin pair, stated as simplified and beyond AP; in 3D, spinning electron balls under arches. |
 | Tallow | `q3-catalogue` 7: Group 1 atoms to one scale (`cards` kit `sizes`); flat circles with shell rings, 3D glass spheres with an electron circling each shell, amber wire guess that follows the dial. `q6-weigh` 5: scale scoops (`mass` kit `scale`, `scoops: true`); 3D steel bowls of trembling atoms. Explainers already in the briefings (`atomic-radius`, `moles-scoops`). |
 
 ## Rules every build follows

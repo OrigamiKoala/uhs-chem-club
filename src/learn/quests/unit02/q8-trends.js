@@ -282,6 +282,7 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 5 */
   (() => {
+    const sp = springFixture(SPRING, { x: 33, y: 20.5 }, { show: { feel: true, dist: true, tug: true } });
     const ids = ['na', 'c', 'f'];
     return {
       title: 'Removing an Electron',
@@ -292,16 +293,12 @@ export const STAGES = [
       prompt: 'What is the order of sodium, carbon and fluorine from the lowest ionization energy to the highest?',
       widget,
       table: trendsTable({
-        pieces: [
-          atomCard('c', NAMES.C, 'C', { x: 42, y: 52 }),
-          atomCard('f', NAMES.F, 'F', { x: 75, y: 52 }),
-          atomCard('na', NAMES.Na, 'Na', { x: 108, y: 52 })
-        ],
-        fixtures: [],
-        zones: { rail: { id: 'rail', at: { x: 75, y: 24 }, size: { w: 112, h: 17 }, first: 'Lowest ionization energy', last: 'Highest ionization energy', items: [], labelLift: 1.6 } }
+        pieces: row([['c', 'C'], ['f', 'F'], ['na', 'Na']]),
+        fixtures: [sp.fixture],
+        zones: { slots: sp.slots, rail: railAt('Lowest ionization energy', 'Highest ionization energy') }
       }),
       hints: [
-        'Drag the three cards onto the rail; the cards are drawn to scale.',
+        'Put each card in the holder to see its outermost electron\'s pull, then drag the three cards onto the rail.',
         'Compare the charge each atom\'s outermost electron feels and how far that electron sits from the nucleus.',
         'An electron is attracted more strongly when it feels a larger charge and when it is closer to the nucleus.'
       ],

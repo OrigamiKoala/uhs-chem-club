@@ -30,11 +30,18 @@ export const LANTERNFALL_TOUR = {
       text: () => 'Press "{run}" to measure the magnetic pull.',
       dials: false
     },
+    'shells:pairs': { title: 'Same-spin pairs', text: 'A copy of the 3d row. Each arc links two electrons with the same spin, and the count adds them up. A simplified model, beyond AP: each pair lowers the energy a little.', dials: false },
     'shells:marker': { title: 'Marker', text: 'Drag the dial to your count.', dials: false },
     'pes:pes': { title: 'Chamber & strip', text: 'Place a specimen in the holder, then press "{run}".', dials: false },
     'pes:build': { title: 'Build an atom', text: 'Set Protons and Electrons to overlay outlines on the strip.', dials: false },
     'pes:writer': { title: 'Page of rows', text: 'Set each dial to the number of electrons in that row.', dials: false },
-    'trends:spring': { title: 'Spring gauge', text: 'Place an atom, pick an electron, and press "{run}" to measure pull.', dials: false },
+    'trends:spring': {
+      title: 'Spring gauge',
+      text: f => (f.props?.show?.tug
+        ? 'Drag an atom into the holder and pick an electron. The lines run from the nucleus to that electron, one for each unit of charge it feels, drawn at its real distance.'
+        : 'Place an atom, pick an electron, and press "{run}" to measure pull.'),
+      dials: false
+    },
     'trends:sizer': { title: 'Radius reader', text: 'The radius reader measures an atom from its nucleus to the outer edge of its electrons. Drag an atom into the holder. The reading, in picometres, is its radius.', dials: false },
     'trends:gain': { title: 'Atom gauge', text: 'Place an atom in the holder and press "{run}".', dials: false },
     'trends:strip': { title: 'Electron Remover', text: 'Place an atom and press "{run}" to remove its outer electron.', dials: false },

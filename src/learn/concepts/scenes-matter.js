@@ -195,6 +195,44 @@ const electronTransfer = {
   }
 };
 
+const successiveIe = {
+  dur: 7,
+  alt: 'Sodium (shells 2, 8, 1) loses electrons one at a time while a bar for each grows beside it. The first comes from the outer shell and is cheap; the second comes from the shell beneath, much nearer the nucleus, and its bar is about nine times taller.',
+  paint(ctx, p, clock) {
+    ground(ctx, clock);
+    // Sodium's measured energies, kJ/mol; one electron leaves at a time, the bar for it grows as it goes.
+    const IE = [496, 4562, 6910];
+    const goes = [ph(p, 0.06, 0.24), ph(p, 0.34, 0.52), ph(p, 0.62, 0.8)];
+    const cx = 175; const cy = 170; const r0 = 28; const gap = 34;
+    const shells = [2, goes[2] > 0.02 ? 6 : goes[1] > 0.02 ? 7 : 8, goes[0] > 0.02 ? 0 : 1];
+    shellAtom(ctx, cx, cy, shells[2] ? shells : shells.slice(0, 2), { r0, gap, nucleus: 14, clock });
+    if (!shells[2]) ring(ctx, cx, cy, r0 + 2 * gap, C.dim, 1);
+    // The electron in flight: from its shell, up and away to the left.
+    goes.forEach((g, i) => {
+      if (g <= 0.02 || g >= 0.98) return;
+      const r = i === 0 ? r0 + 2 * gap : r0 + gap;
+      electron(ctx, cx + r * Math.cos(-2.2) - g * 120, cy + r * Math.sin(-2.2) - g * 70, 6);
+    });
+    label(ctx, 'Na  +11', cx, cy + r0 + 2 * gap + 30, { size: 20, color: C.pale });
+    // The bars: energy to remove each electron in turn.
+    const bx = 380; const base = 290; const top = 112; const bw = 50; const scale = (base - top) / 7000;
+    line(ctx, bx - 20, base, 610, base, C.steel, 1.5);
+    IE.forEach((v, i) => {
+      const hgt = v * scale * goes[i];
+      const x = bx + i * 80;
+      if (hgt > 0.5) {
+        ctx.fillStyle = i === 0 ? C.pale : C.amber;
+        ctx.fillRect(x, base - hgt, bw, hgt);
+      }
+      label(ctx, ['1st', '2nd', '3rd'][i], x + bw / 2, base + 24, { size: 18 });
+      alpha(ctx, ph(goes[i], 0.7, 1), () => label(ctx, `${v}`, x + bw / 2, base - hgt - 14, { size: 17, color: C.text }));
+    });
+    label(ctx, 'kJ/mol to remove', 495, 30, { size: 18, color: C.dim });
+    alpha(ctx, ph(p, 0.5, 0.6), () => { tag(ctx, 'from the shell beneath', 485, 64, { size: 16, color: C.amber, edge: C.amber }); arrow(ctx, 485, 80, 485, 150, C.amber, 2, 8); });
+    caption(ctx, 'The jump: the first electron taken from an inner shell', ph(p, 0.84, 1));
+  }
+};
+
 const atomicRadius = {
   dur: 3,
   alt: 'An atom drawn with its shells; a line from the nucleus to the edge of the outer shell is its atomic radius, measured in picometres.',
@@ -668,6 +706,7 @@ export const SCENES_MATTER = {
   'shells-fill': shellsFill,
   'electron-transfer': electronTransfer,
   'atomic-radius': atomicRadius,
+  'successive-ie': successiveIe,
   'ions-form': ionsForm,
   'seesaw-average': seesawAverage,
   'mole-batch': moleBatch,

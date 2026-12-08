@@ -12,8 +12,8 @@
  */
 
 import { registerKit } from './registry.js';
-import { paintPiece, paintFixture, faceKey, RECTS } from './trends-draw.js';
-import { seatedIn, pullOf, costOf, itemOf, shellsNow, radiusOf, gainOf } from './trends-read.js';
+import { paintPiece, paintFixture, faceKey, RECTS, tugLayout } from './trends-draw.js';
+import { seatedIn, pullOf, costOf, itemOf, shellsNow, radiusOf, gainOf, springRead } from './trends-read.js';
 
 export const TRENDS_KIT_ID = 'trends';
 export const TRENDS_BOUNDS_H = 64;
@@ -65,6 +65,82 @@ function planJoin(a, b) {
   return { holds: false, home: true, reason: 'Nothing here joins.' };
 }
 
+/**
+ * The pull gauge at 3D On (`show.tug`): the nucleus and the electron as balls, the electron swinging on its arc at the measured
+ * distance, and one thin rod per unit of charge felt from the nucleus to it. Follows the atom in the holder and the Electron dial.
+ */
+function tugDress(f, state, c) {
+  const { THREE, scale: s, toPlate, ground, box, own } = c;
+  const group = new THREE.Group();
+  group.name = 'trends-tug-3d';
+  const nucMat = own(new THREE.MeshStandardMaterial({ color: 0xc8432f, roughness: 0.45, metalness: 0.1 }));
+  const eMat = own(new THREE.MeshStandardMaterial({ color: 0xf2ecdf, roughness: 0.3, metalness: 0.1 }));
+  const rodMat = own(new THREE.MeshStandardMaterial({ color: 0x9fbf6a, roughness: 0.5, metalness: 0.1 }));
+  const ball = own(new THREE.SphereGeometry(1, 16, 12));
+  const rodGeo = own(new THREE.CylinderGeometry(1, 1, 1, 6));
+  const nucleus = new THREE.Mesh(ball, nucMat);
+  const electron = new THREE.Mesh(ball, eMat);
+  nucleus.castShadow = true; electron.castShadow = true;
+  group.add(nucleus, electron);
+  const rods = [];
+  const lift = 0.012;
+  let L = null; let t = 0;
+  const at = (x, y) => toPlate({ x: box.x0 + x, y: box.y0 + y });
+  const up = new THREE.Vector3(0, 1, 0);
+  const place = swing => {
+    if (!L) return;
+    const n = at(L.nucleus.x, L.nucleus.y);
+    const d = (L.electron.x - L.nucleus.x) * s;
+    const a = Math.sin(swing) * 0.35;
+    const N = new THREE.Vector3(n.x, ground + lift, n.z);
+    const E = new THREE.Vector3(n.x + Math.cos(a) * d, ground + lift + Math.max(0, Math.sin(a)) * d * 0.25, n.z - Math.sin(a) * d * 0.6);
+    nucleus.position.copy(N);
+    electron.position.copy(E);
+    rods.forEach((rod, k) => {
+      const off = rods.length > 1 ? (k / (rods.length - 1) - 0.5) * 2 : 0;
+      // Each rod runs from the nucleus to the electron through a point bowed out sideways, as the flat picture's lines bow.
+      const mid = N.clone().lerp(E, 0.5); mid.z += off * d * 0.3; mid.y += Math.abs(off) * d * 0.05;
+      const half = (A, B, seg) => {
+        const dir = B.clone().sub(A); const len = dir.length();
+        seg.position.copy(A).lerp(B, 0.5);
+        seg.scale.set(seg.userData.r, Math.max(1e-4, len), seg.userData.r);
+        seg.quaternion.setFromUnitVectors(up, dir.normalize());
+      };
+      half(N, mid, rod[0]); half(mid, E, rod[1]);
+    });
+  };
+  const sync = (fx, st) => {
+    const r = springRead(st, fx.id);
+    const ok = Boolean(r.piece && r.pull != null);
+    group.visible = ok;
+    if (!ok) { L = null; return; }
+    L = tugLayout(fx, r);
+    nucleus.scale.setScalar(Math.max(0.003, 1.6 * s));
+    electron.scale.setScalar(Math.max(0.002, 1.1 * s));
+    while (rods.length < L.lines) {
+      const pair = [new THREE.Mesh(rodGeo, rodMat), new THREE.Mesh(rodGeo, rodMat)];
+      pair.forEach(m => { m.userData.r = Math.max(0.0006, 0.18 * s); group.add(m); });
+      rods.push(pair);
+    }
+    while (rods.length > L.lines) rods.pop().forEach(m => group.remove(m));
+    place(t);
+  };
+  sync(f, state);
+  group.userData.sync = sync;
+  group.userData.update = sync;
+  group.userData.tick = (dt, still) => {
+    if (still || !L) return;
+    t += Math.min(0.05, Math.max(0, dt)) * 1.4;
+    place(t);
+  };
+  return group;
+}
+
+function dress3d(f, state, c) {
+  if (f.kind === 'spring' && f.props?.show?.tug) return tugDress(f, state, c);
+  return null;
+}
+
 export const TRENDS_KIT = {
   id: TRENDS_KIT_ID,
   kinds: {
@@ -77,6 +153,7 @@ export const TRENDS_KIT = {
   run,
   paintPiece,
   paintFixture,
+  dress3d,
   slot3d: () => 'holder',
   deckStyle: () => 'instrument',
   printed: p => String(p.label),
@@ -107,7 +184,8 @@ export const electronPiece = (id, at, label = 'Add Electron') => ({ id, kind: 'e
 
 /** The spring gauge: a holder, a dial naming which electron, the readings the stage shows, and a Tug Electron key. */
 export function springFixture(id, at, { show = {}, feelWord = 'CHARGE FELT', label = 'Charge on an electron' } = {}) {
-  const size = { w: 62, h: 38 };
+  // The pull picture (`show.tug`) takes a strip under the numbers.
+  const size = { w: 62, h: show.tug ? 41 : 38 };
   const slotId = `${id}.atom`;
   const x0 = at.x - size.w / 2;
   const y0 = at.y - size.h / 2;

@@ -28,7 +28,10 @@ const fail = m => { failures++; console.log(`  FAIL ${m}`); };
  */
 const ENTRIES = [
   { unit: 'unit01', quest: 'q3-catalogue', stage: 7, fixture: 'sizes', script: [{ setDial: { fixture: 'stamp', dial: 'radius', value: 230 } }], turn: [{ setDial: { fixture: 'stamp', dial: 'radius', value: 140 } }] },
-  { unit: 'unit01', quest: 'q6-weigh', stage: 5, fixture: 'scale', script: [{ place: { piece: 'd3', to: 'slot:weigh' } }], turn: [{ place: { piece: 'd3', to: 'rail:0' } }, { place: { piece: 'd1', to: 'slot:weigh' } }] }
+  { unit: 'unit01', quest: 'q6-weigh', stage: 5, fixture: 'scale', script: [{ place: { piece: 'd3', to: 'slot:weigh' } }], turn: [{ place: { piece: 'd3', to: 'rail:0' } }, { place: { piece: 'd1', to: 'slot:weigh' } }] },
+  { unit: 'unit02', quest: 'q8-trends', stage: 5, fixture: 'sp', script: [{ place: { piece: 'f', to: 'slot:sp.atom' } }], turn: [{ place: { piece: 'f', to: 'rail:0' } }, { place: { piece: 'na', to: 'slot:sp.atom' } }] },
+  { unit: 'unit02', quest: 'q6-filling', stage: 8, fixture: 'pairs', turn: [{ place: { piece: 'down', to: 'piece:rack.3d.0' } }] },
+  { unit: 'unit02', quest: 'q6-filling', stage: 9, fixture: 'pairs' }
 ];
 
 const THREE = await import('three');
