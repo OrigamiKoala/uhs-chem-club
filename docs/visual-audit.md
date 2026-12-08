@@ -1,0 +1,131 @@
+# Visual audit: what a student still has to picture (2026-12-08)
+
+Every bench stage in the fourteen Learn worlds was read in play order: prompt, briefing, the instruments on the table, the hints, the reward card and any reward model or debrief animation. Each instrument's painter was then checked to see what it actually draws. A stage is listed here when its question depends on something happening at the particle scale (atoms moving, colliding, bonding, gaining or losing electrons, spreading out, sharing charge) and nothing on the bench or in its explainer shows it. The student either reads the mechanism in words or has to picture it.
+
+Two limits, as agreed with the owner:
+
+- **Boss phases and practice banks are out of scope.** They are review, and picturing the mechanism there is intended.
+- **Pure arithmetic stays as it is.** A typed stage is listed only when the reasoning depends on a picture of what the numbers mean, and the bench does not draw it. An example is the number of particles in a drum. The goal is the microscopic scene behind the result, not the result itself (atoms colliding, not the explosion).
+
+Reading aid used: `node tools/teaching-report.mjs <unit> --read`, plus a variant that also prints each stage's fixture kinds, reward model and `onClear`.
+
+## Worlds with no gaps
+
+| World | Why it passes |
+| --- | --- |
+| Brinewire (`unit10`) | Every stage carries the `cellscene` particle Model (electrons, ions, plating, bridge ions). |
+| Cinder Halo (`unit14`) | The counter draws each radiation track: its bend between the plates, where it stops in a shield, and the ion trail it leaves. Decays are shown on `nnuc` and cell damage on `ntissue`. |
+
+Bellows, Ember Reach, Teeter, Quicklight, Lodestone and Thornmere are almost all covered: their vessels, cylinders, phase cards, collision views and electron views draw the particles. Their few gaps are listed below.
+
+## The gaps, by world
+
+Each row gives the stage, what the student has to picture, what the bench shows now, and the visual to build. **P1** marks a stage whose question cannot be reasoned out without the missing picture. **P2** marks a stage where the picture is described in words or can be pieced together from another stage.
+
+### Tallow (`unit01`)
+
+| Stage | Must picture | Bench now | Visual to build | P |
+| --- | --- | --- | --- | --- |
+| `q2-core` 6 *The Outer Shell Decides* | An outer electron leaving the sample, or one joining it | The partner test prints "Loses an electron" as text | The tester animates the specimen in its slot: the valence electron flies off to the partner (or one arrives from it) and the outer ring redraws | P1 |
+| `q3-catalogue` 4 *The Ones That Do Not React* | Same as above, on the element cards | The same text-only tester | Same tester animation, drawn on the card's dots | P2 |
+| `q3-catalogue` 7 *Estimating From Neighbours* | Atoms growing by one shell down Group 1 | Cards and a number dial | Lithium and sodium drawn to scale with their shells, and a potassium outline that grows with the dial, its fourth shell drawn | P1 |
+| `q4-ledger` 3 *Which Ones React Alike* | Isotopes doing the same thing with their electrons | Static specimens | A partner test on the table: both chlorine isotopes take one electron in the same way, and the other element does not | P2 |
+| `q6-weigh` 4 *Moles in a Drum* | 72 g of water as four batches of 6.02 × 10²³ molecules | Drum lid and a plate | The drum opens to show its contents as mole batches, one block of molecules per 18 g, with a running count | P2 |
+| `q6-weigh` 5 *Which Drum Holds the Most* | Many light atoms or few heavy ones | A scale that reads mass only | An atom counter on the scale and a fixed-size particle window per drum, with dot density in proportion to moles | P1 |
+| `q6-weigh` 7 *The Formula From the Masses* | Moles turning into an atom ratio | Crates and a plate | Each crate shows its mole count as atoms, then the atoms pair off into C : H groups of 1 : 3 | P2 |
+
+### Lanternfall (`unit02`)
+
+| Stage | Must picture | Bench now | Visual to build | P |
+| --- | --- | --- | --- | --- |
+| `q6-filling` 8–9 *Chromium's / Copper's Exception* | Why 4s¹ 3d⁵ and 4s¹ 3d¹⁰ are lower in energy | Arrow boxes only, no Energy test (the energy ladder puts 4s below 3d for every atom, so it cannot show the exception) | An exchange-pair counter beside the boxes that links every pair of same-spin d electrons and counts them, for the aufbau and the actual configuration side by side. Labelled as a simplification and marked beyond AP | P2 |
+| `q7-pes` 6–7 *Counting Outer Electrons / Group From IE* | Which shell each removed electron comes from | Plaque and bars | A shell diagram linked to the bars: reading bar n strips the nth electron from the drawn atom, and the jump lands on the first core electron | P1 |
+| `q8-trends` 5 *Removing an Electron* | How strongly each outer electron is pulled, and from how far | Scale atom cards, no instrument | The Electron Remover strip on the table, so each removal is drawn and its cost read | P1 |
+| `q9-absorb` 7 *Three Readings* | The molecular motion each wavelength causes | A plaque and reading cards | A reading card dropped in a tray plays the stage 6 motion (spin, stretch, electron lift) on a small molecule | P2 |
+
+### Ligar (`unit03`)
+
+| Stage | Must picture | Bench now | Visual to build | P |
+| --- | --- | --- | --- | --- |
+| `q2-lattice` 4 *What Breaks When It Melts* | Which links come apart in each solid | Slab pictures, no hotplate | A hotplate on the table: melting each block shows which links break (between molecules only, or bonds everywhere) | P1 |
+| `q7-polarity` 1 *How Evenly Is It Shared* | Where the shared pair sits | Cards print electronegativity numbers | The shared pair drawn on each card at the position set by the electronegativity difference: centred for H₂, shifted for HBr and HCl, moved across with charges shown for KF | P1 |
+
+### Bellows (`unit04`)
+
+| Stage | Must picture | Bench now | Visual to build | P |
+| --- | --- | --- | --- | --- |
+| `q4-mixtures` 5 *Moles, Not Mass* | The number of particles in each tank | Tank discs with gauges | A particle window on each tank face, with dot count in proportion to moles | P1 |
+| `q4-mixtures` 6 *Gas Over Water* | Water vapour mixed into the collected gas | A blue water band | Vapour particles leaving the water surface and mixing with the gas, in a share that matches 24 of 752 mmHg | P2 |
+
+### Ember Reach (`unit05`)
+
+| Stage | Must picture | Bench now | Visual to build | P |
+| --- | --- | --- | --- | --- |
+| `q2-calorimetry` 6–7 *Heat With No Rise / Ice to Steam* | Where the heat goes on the flat parts of the curve | The curve only | A particle window synced to the burner dial: vibrating lattice, then lattice breaking up on the flat, then liquid, then particles flying apart on the second flat | P1 |
+| `q3-enthalpy` 6 *Ten Grams Each* | 10 g of hydrogen as far more molecules than 10 g of methane | Charges in a cup | Each fuel charge shows its 10 g as a count of molecules in mole batches | P2 |
+| `q6-entropy` 3 *Scaling Up to the Real World* | The distribution narrowing as particles are added | A plaque | The two-box chamber with a particle-count dial (4, 10, 20, 100) building its own bar chart | P1 |
+| `q6-entropy` 7 *Absolute Zero and the Third Law* | A perfect crystal with one arrangement | Note cards only | A crystal cooled by a dial to 0 K: vibration stops and the arrangement count reads W = 1 | P1 |
+
+### Mirrowen (`unit06`)
+
+| Stage | Must picture | Bench now | Visual to build | P |
+| --- | --- | --- | --- | --- |
+| `q2-grip` 9 *Attractions in Biomolecules* | The contacts holding each region together | Note cards only | Region cards drawn as fragments with their contact drawn: a dashed N–H···O hydrogen bond, or packed nonpolar chains | P2 |
+| `q3-boil` 6 *Why Boiling Point Drops* | A bubble inside the liquid against outside pressure | Note cards only | A flask cut-away: a vapour bubble in the liquid, vapour molecules pushing out and air molecules hitting the surface; dials for outside pressure (101 / 65 kPa) and temperature; the bubble survives only when its push matches the outside | P1 |
+| `q4-solids` 4 *Why Glass Softens Gradually* | All crystal links giving way at once, and glass links one by one | Note cards only | Quartz (regular) beside glass (irregular), warmed by one dial: every quartz link lets go at one temperature, glass links over a range | P1 |
+| `q4-solids` 6–7 *Refreshers* | The particle reason behind each solid's behaviour | Note cards only | Each reason card carries its particle picture, animated from the bonds kit's `planSlab`: free electrons drifting, ions freed on melting, layers sliding, like charges meeting | P2 |
+
+### Kettle (`unit07`)
+
+| Stage | Must picture | Bench now | Visual to build | P |
+| --- | --- | --- | --- | --- |
+| `q6-stoich` 10 *Run the Furnace* | Why less iron came out than predicted | Furnace and balance; the reason is stated | The furnace particle view leaves some Fe₂O₃ units unreacted and carries some iron off into the slag, counted against the 55.8 g | P1 |
+| `q6-stoich` 12–13 *Purity* | The 100 g sample as CaCO₃ units among impurity | Plaque only | The 100 g sample drawn as CaCO₃ formula units (calcium ringed) among impurity grains, and the calcium mass traced back to CaCO₃ units | P2 |
+| `q7-titrate` 2 *Indicators and the Burette* | Indicator molecules in the flask and their colour switch (owner feedback 2026-12-08) | Dropping the indicator shows nothing | Indicator molecules appear in the particle view and switch to the pink form once OH⁻ is in excess | P1 |
+
+### Teeter (`unit08`)
+
+| Stage | Must picture | Bench now | Visual to build | P |
+| --- | --- | --- | --- | --- |
+| `q8-free` 4–5 *Salts in Water / A Cold Pack* | Ions leaving the lattice (water cools) and spreading out (more arrangements) | Two bars, ΔH and TΔS | A beaker particle view beside the bars: ions break off the lattice while the water particles slow, then spread among the water | P1 |
+
+### Verdigris (`unit09`)
+
+| Stage | Must picture | Bench now | Visual to build | P |
+| --- | --- | --- | --- | --- |
+| `q1-handover` 4 *What Is Left* | The proton leaving each acid | Chips only | A placed chip plays its proton leaving and turns into the conjugate base with its − charge | P2 |
+| `q1-handover` 6 *Ions in Pure Water* | Two water molecules swapping a proton | Expression board only | A water window where, now and then, one water passes a proton to another; H₃O⁺ and OH⁻ always appear together, with the scale stated | P1 |
+| `q2-scale` 6, 8 *Diluting Again / Warming the Water* | Water's own H₃O⁺ beside the acid's | The flask never draws water's ions | A magnifier with a stated scale (each sphere is N units): H₃O⁺ from water and from acid in two tints. At 10⁻⁹ M the water's own dominate; when warmed, more pairs come apart, always equal | P1 |
+| `q4-structure` 2–7 *Proton race* | How the conjugate base holds its − charge | Cards print structure facts | Conjugate-base cards draw the charge as a density cloud: spread out on Br⁻ and tight on F⁻, pulled toward extra oxygens, shared over two oxygens in a carboxylate | P1 |
+| `q5-salts` 3–5 *Salt hydrolysis* | Acetate or NH₄⁺ taking or giving a proton with water | Windows of 100 or 200 units cannot show a 10⁻⁵ share | A hydrolysis lens: one ion among water molecules, an animated proton transfer, and the share stated ("about 1 in N at any moment") | P1 |
+
+### Quicklight (`unit11`)
+
+| Stage | Must picture | Bench now | Visual to build | P |
+| --- | --- | --- | --- | --- |
+| `q5-steps` 2 *Spotting the Intermediate* | NO₃ forming in step 1 and being used in step 2 | Plaque only | A two-step collision viewer: NO₂ + NO₂ → NO₃ + NO, then NO₃ + CO → NO₂ + CO₂, with NO₃ ringed for as long as it exists | P1 |
+| `q6-shortcut` 4 *Catalyst vs Intermediate* | Cl going in and coming out, ClO appearing and vanishing | Plaque only | The same viewer: Cl + O₃ → ClO + O₂, then ClO + O → Cl + O₂, with Cl ringed in and out and ClO ringed while it exists | P1 |
+
+### Lodestone (`unit12`)
+
+| Stage | Must picture | Bench now | Visual to build | P |
+| --- | --- | --- | --- | --- |
+| `q2-charges` 4 *Mn²⁺ and Fe²⁺* | Fe²⁺'s sixth d electron paired and pushed by its partner | Ionization-energy strips only | d-orbital ladders for Mn²⁺ (d⁵) and Fe²⁺ (d⁶) beside the strips, with the paired electron marked and the next electron to go lit | P1 |
+| `q5-colour` 8 *Two Cobalt Drums* | A photon lifting an electron across the gap | Colour wheel and plaque | A gap view per drum: a photon of the absorbed colour lifts a d electron across a gap of matching height | P2 |
+
+### Thornmere (`unit13`)
+
+| Stage | Must picture | Bench now | Visual to build | P |
+| --- | --- | --- | --- | --- |
+| `q3-isomers` 3 *The Compact One* | How few contacts the compact isomer makes | No card for 2,2-dimethylpropane | A view-only card that loads the Heat test window and draws its two molecules and their contacts, with no boiling reading | P2 |
+
+## Totals
+
+51 stages in 37 rows across 12 worlds: 34 P1 and 17 P2, counting each stage of a combined row. Build order: world by world, P1 first, with `verify` for each world and `npm run build` before every commit.
+
+## Rules every build follows
+
+- Every new view is derived from the stage's own data or its planner; nothing is authored to match an answer, and no view prints the answer.
+- 2D/3D Off parity: a flat painter on the fixture face at both settings, with spatial pieces dressed at 3D On only where the kit already does that.
+- A simplification is stated on the bench under the view (the Lanternfall exchange count, and the stated scale in the Verdigris magnifiers).
+- No new reward card carries the lesson; captions say how to read the view, not what it proves.
