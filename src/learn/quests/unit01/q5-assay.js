@@ -117,7 +117,8 @@ export const STAGES = [
     title: 'Where the Atoms Balance',
     briefing: {
       speaker: SPEAKER,
-      body: 'The beam tips toward the side with more atoms further from the pivot. Where it lies level is the average mass of one atom in the sample.'
+      see: 'seesaw-average',
+      body: 'The beam is a seesaw: each atom sits on it at its own mass, and the beam dips toward the side carrying more atoms or carrying them further from the pivot. Where it lies level is the average mass of one atom in the sample.'
     },
     prompt: 'What is the average mass of an atom in Chlorine sample A?',
     widget: { type: 'table', label: 'The bench' },

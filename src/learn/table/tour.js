@@ -33,42 +33,42 @@ const DIAL = {
  * `dials: false` means the text already covers the fixture's dials.
  */
 const FIXTURE = {
-  scope: { title: 'Lens & Power', dials: false, text: 'Drag the lens onto a dish; turn Power to zoom.' },
-  reader: { title: 'Scale', text: 'Drag an atom into the slot to read its mass.' },
-  beam: { title: 'Beam & detectors', text: 'Press "{run}" to fire shots at the foil and count hits.' },
-  field: { title: 'Charged plates', text: 'Drag particles between the plates, then press "{run}".' },
-  needle: { title: 'Charge meter', text: 'Shows total charge: + from protons, − from electrons.' },
-  mass: { title: 'Mass counter', text: 'Shows total mass (protons + neutrons).' },
-  tester: { title: 'Partner test', text: 'Drag a {item} into the slot, then press "{run}".' },
-  'cards:tester': { title: 'Partner test', text: 'Drag a card into the slot, then press "{run}".' },
+  scope: { title: 'Lens & Power', dials: false, text: 'The lens magnifies whatever dish it sits on, far past any real microscope. Drag it onto a dish, then turn "Power" to zoom. Each step up shows a smaller part of the sample, larger.' },
+  reader: { title: 'Scale', text: 'The scale weighs a single atom. Drag an atom into its slot. The number it shows is the mass of that one atom.' },
+  beam: { title: 'Beam & detectors', text: 'The beam fires fast particles at a thin foil, and the detectors round it count where each one lands. Press "{run}" to fire a burst. The Ahead, Side and Back counts say how many went straight on, were nudged aside, or bounced back.' },
+  field: { title: 'Charged plates', text: 'Two charged plates, + on one side and − on the other. Drag particles onto the bed between them, then press "{run}". Watch which particles are pulled sideways and which go straight.' },
+  needle: { title: 'Charge meter', text: 'The charge meter adds up every charge on the atom: +1 for each proton, −1 for each electron. Watch it as you add or take away particles. A reading of zero means the charges cancel.' },
+  mass: { title: 'Mass counter', text: 'The mass counter counts 1 for each proton and each neutron; electrons are too light to count. Watch it as you add particles to the middle. Its reading is the total of protons and neutrons.' },
+  tester: { title: 'Electron transfer test', text: 'The test brings a partner atom up to the {item} in its slot and shows what happens to the outer shell. Drag a {item} into the slot, then press "{run}". Watch whether an electron leaves the outer shell, joins it, or neither.' },
+  'cards:tester': { title: 'Electron transfer test', text: 'The test brings a partner atom up to the element on the card in its slot. Drag a card into the slot, then press "{run}". Watch whether an electron leaves the outer shell, joins it, or neither.' },
   stamp: { title: 'Stamp', dials: false, text: 'Set the "Protons" dial for the unmeasured card.' },
-  assay: { title: 'Mass spectrometer', text: 'Drag a sample onto the chute, then press "{run}".' },
+  assay: { title: 'Mass spectrometer', text: 'The mass spectrometer sorts a sample\'s atoms by mass and counts how many land at each mass. Drag a sample onto the chute, then press "{run}". Each bar is one mass, and its height is how many atoms had it.' },
   coder: { title: 'Code reader', dials: false, text: 'Pick a "Bin", then press "{run}" to read its element.' },
-  balance: { title: 'Balance', text: 'Drag items onto the pans to compare their mass.' },
-  scale: { title: 'Scale', text: 'Drag an item onto the pan to weigh it.' },
-  mixer: { title: 'Mix', text: 'Pan filled with two atom kinds; mass depends on their ratio.' },
-  spectrum: { title: 'Mass spectrum', dials: false, text: 'Each bar shows an isotope mass and its percentage.' },
+  balance: { title: 'Balance', text: 'Two pans on one beam. Drag items onto the pans. The beam lies level when both pans hold the same mass and dips on the heavier side.' },
+  scale: { title: 'Scale', text: 'The scale weighs whatever is on its pan. Drag an item onto the pan. The number is its mass.' },
+  mixer: { title: 'Mix', text: 'A pan holding two kinds of atom, one heavier than the other. Change the mix with its dial. The total mass on the pan changes with how many are the heavier kind.' },
+  spectrum: { title: 'Mass spectrum', dials: false, text: 'The spectrometer\'s count drawn as bars: mass along the bottom, percent of the atoms up the side. A tall bar means many of the atoms have that mass.' },
   tally: { title: 'Tally', dials: false, text: 'Set the "Moles" dial to your answer.' }
 };
 
 /** A kind of piece, by `kind`: [title, text, optional (table) => extra sentence]. Only tool-like pieces get a step. */
 const PIECE = {
-  dish: ['Sample dishes', 'Drag the lens onto a dish to look inside.'],
-  lens: ['Lens', 'Drag the lens onto a dish to magnify it.'],
-  cutter: ['Break bonds', 'Drag across a dish to split the sample into smaller pieces.'],
-  atom: ['Atoms', 'Drag one atom onto another to join them; tap the bond to split.'],
-  proton: ['Particles', 'Drag a particle onto or off the atom.'],
+  dish: ['Sample dishes', 'Each dish holds one sample. Drag the lens onto a dish to look inside it.'],
+  lens: ['Lens', 'The lens magnifies the dish it sits on. Drag it onto a dish, then turn its power up.'],
+  cutter: ['Break bonds', 'This tool breaks every bond in the dish it is laid on. Drag it onto a dish. Compare the picture before and after to see what came apart.'],
+  atom: ['Atoms', 'Loose atoms to build with. Drag one atom onto another to join them with a bond; tap a bond to break it.'],
+  proton: ['Particles', 'Loose particles from the trays. Drag a particle onto the atom to add it, or off the atom to take it away. Watch the meters change as you do.'],
   neutron: null,
   electron: null,
-  nucleus: ['Nucleus', 'Each + disc in the centre is a proton.'],
-  specimen: ['Atom samples', 'Drag each sample into the matching tray.'],
-  speck: ['Particles', 'Drag a particle into a tray to sort it.'],
+  nucleus: ['Nucleus', 'The nucleus sits in the middle of the atom. Each + disc in it is a proton.'],
+  specimen: ['Atom samples', 'Atoms to sort. Drag each sample into the tray that matches it.'],
+  speck: ['Particles', 'Particles taken out of a nucleus. Test them between the plates, then drag each one into the tray it belongs in.'],
   model: null,
-  detector: ['Detectors', 'Counts shots that land on it.'],
-  ion: ['Charged tiles', 'Drag tiles onto the pad to add their charges.'],
-  element: ['Element cards', 'Shows protons, outer electrons, and atomic weight.'],
-  sample: ['Samples', 'Drag a sample onto the chute to test it.'],
-  crate: ['Crates', 'Drag a crate onto a pan or scale to weigh it.'],
+  detector: ['Detectors', 'A detector counts every particle that lands on it.'],
+  ion: ['Ion tiles', 'Each tile is one ion, with its charge printed on it. Drag tiles onto the pad. The pad\'s meter adds the charges of every tile on it.'],
+  element: ['Element cards', 'Each card is one element: its symbol, its atomic number (the number of protons) and its outer-shell electrons as dots. Drag a card to move it.'],
+  sample: ['Samples', 'Samples to test. Drag a sample onto the chute to run it.'],
+  crate: ['Drums', 'Sealed drums of one substance, named on the label. Drag a drum onto a pan or the scale to weigh it.'],
   token: null,
   /* ---- LIGAR (unit03) ---- */
   guess: null
@@ -164,7 +164,7 @@ const SKIP_PIECES = new Set([
  * @param {{intro?: string, speaker?: string, worked?: string[]|null}} [opts]
  * @returns {Array<{flag: string, name: string, desc: string}>}
  */
-export function tourSteps(table, { intro = '', speaker = 'Vess', worked = null, fx = null } = {}) {
+export function tourSteps(table, { intro = '', speaker = 'Vess', worked = null, fx = null, see = null } = {}) {
   if (!table) return [];
   const kit = table.kit;
   const steps = [];
@@ -177,10 +177,12 @@ export function tourSteps(table, { intro = '', speaker = 'Vess', worked = null, 
       const text = typeof part === 'string' ? part : part.body;
       const title = typeof part === 'string' ? speaker : (part.title || speaker);
       const partFx = typeof part === 'object' ? part.fx : null;
-      if (text) steps.push({ flag: `tour_bench_${kit}_${hash(text)}_${idx}`, name: title, desc: text, isBriefing: true, ...(partFx ? { fx: partFx } : {}), ...(idx === intro.length - 1 && worked?.length ? { lines: worked.slice() } : {}) });
+      // A part's own picture, or the briefing's picture on its first part (concepts/index.js).
+      const partSee = (typeof part === 'object' && part.see) || (idx === 0 ? see : null);
+      if (text) steps.push({ flag: `tour_bench_${kit}_${hash(text)}_${idx}`, name: title, desc: text, isBriefing: true, ...(partFx ? { fx: partFx } : {}), ...(partSee ? { see: partSee } : {}), ...(idx === intro.length - 1 && worked?.length ? { lines: worked.slice() } : {}) });
     });
   } else if (intro) {
-    steps.push({ flag: `tour_bench_${kit}_${hash(intro)}`, name: speaker, desc: intro, isBriefing: true, ...(fx ? { fx } : {}), ...(worked?.length ? { lines: worked.slice() } : {}) });
+    steps.push({ flag: `tour_bench_${kit}_${hash(intro)}`, name: speaker, desc: intro, isBriefing: true, ...(fx ? { fx } : {}), ...(see ? { see } : {}), ...(worked?.length ? { lines: worked.slice() } : {}) });
   }
 
   // The instruments, in the order they stand on the plate (top to bottom, left to right). One step per fixture kind,

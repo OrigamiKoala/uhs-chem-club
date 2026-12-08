@@ -4999,6 +4999,22 @@ body.bench-leaning .toast-container {
   pointer-events: auto;
 }
 
+/* A briefing's concept picture (concepts/index.js): the idea drawn above the words. Flat plate, 1px seam, no rounding. */
+.lq-concept {
+  display: block;
+  width: 100%;
+  max-width: 360px;
+  aspect-ratio: 16 / 9;
+  height: auto;
+  margin: 0.5rem auto 0.4rem;
+  background: var(--plate-000, #100f0c);
+  border: 1px solid var(--plate-500, #3c3833);
+}
+
+.lq-tour-card:has(.lq-concept) {
+  width: min(380px, calc(100vw - 24px));
+}
+
 .lq-tour-text {
   margin: 0.4rem 0 0.7rem;
   font-size: var(--fs-detail);
