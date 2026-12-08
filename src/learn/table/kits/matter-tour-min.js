@@ -91,3 +91,17 @@ demo('pc_matter_smp', 'q7-separate', 1, { max: 3 });
 demo('fx_strip', 'q7-separate', 2, { max: 3 });
 demo('fx_still', 'q7-separate', 5, { max: 3 });
 demo('fx_boiler', 'q7-separate', 6, { max: 3 });
+
+/** A hand moving a fixture's dials in turn: for a tool whose film is its dials. */
+async function dialsDemo(file, index, fid, moves, { gap = 2.2 } = {}) {
+  const [MODEL, LAYOUT, mod] = await Promise.all([import('../model.js'), import('../layout.js'), unit(file)()]);
+  const stage = mod.STAGES[index];
+  const table = MODEL.createTable(stage.table, stage.title);
+  const f = table.fixtures[fid];
+  const box = LAYOUT.fixtureLayout(f).box;
+  const steps = moves.map(([dial, value], k) => ({ at: 1 + k * gap, action: { setDial: { fixture: fid, dial, value } }, tap: { x: box.x0 + 6 + (value - 1) / Math.max(1, f.dials[dial].max - 1) * (f.size.w - 10), y: box.y0 + 8 } }));
+  return { table, steps, loop: 1 + moves.length * gap + 1.6 };
+}
+addTourDemo('matter:fx_bubble', () => dialsDemo('q3-boil', 5, 'inside', [['temp', 3], ['temp', 5], ['air', 2], ['temp', 3]]));
+addTourDemo('matter:fx_soften', () => dialsDemo('q4-solids', 3, 'warm', [['heat', 3], ['heat', 5], ['heat', 6]]));
+demo('pc_matter_reason', 'q4-solids', 5, { max: 3 });

@@ -21,6 +21,8 @@
 import { createRunner, stateFromScript } from '../../engine/stagerunner.js';
 import { remember, recall } from '../../engine/predict.js';
 import { matterTable, note, whereIs } from '../../table/kits/matter.js';
+import { softenFixture } from '../../table/kits/matter-soften.js';
+import { reasonCard } from '../../table/kits/matter-reasons.js';
 import { solidCard, solidTestFixture, cardRows } from '../../table/kits/matter-tester.js';
 import { cellFixture, liquidCard, packCard } from '../../table/kits/matter-vapour.js';
 import { SOLIDS, meltText, currentReading } from '../../engine/matterdata-tester.js';
@@ -266,11 +268,11 @@ export const STAGES = [
       table: matterTable({
         bounds: { w: 150, h: 72 },
         pieces: choices,
-        fixtures: [],
-        zones: { slots: [{ id: 'why', label: 'Why they differ', at: { x: 118, y: 36 }, size: { w: 46, h: 18 } }] }
+        fixtures: [softenFixture('warm', { x: 118, y: 25 })],
+        zones: { slots: [{ id: 'why', label: 'Why they differ', at: { x: 118, y: 59 }, size: { w: 46, h: 14 } }] }
       }),
       hints: [
-        'Compare the 3D atomic patterns of quartz and fused silica you just saw.',
+        'Step the Heater dial up and count the links still holding in each panel.',
         'Both are made of the exact same silicon and oxygen atoms bonded together—only the regularity of the pattern differs.',
         'If every bond sits in an identical environment, they all break at the same energy; if the environments vary, weaker spots give way first.'
       ],
@@ -336,14 +338,14 @@ export const STAGES = [
   /* ---------------------------------------------------------------- 6 */
   (() => {
     const cards = [
-      note('metal', 'Free-moving sea of electrons lets charge flow even while solid', { x: 34, y: 58 }, { w: 44 }),
-      note('ionic', 'Charged ions are locked in place when solid, but move freely once melted', { x: 82, y: 58 }, { w: 44 }),
-      note('molnet', 'No free electrons or ions—all charges stay bound in neutral molecules or covalent bonds', { x: 128, y: 58 }, { w: 44 })
+      reasonCard('metal', 'Free-moving sea of electrons lets charge flow even while solid', { x: 28, y: 58 }, 'sea'),
+      reasonCard('ionic', 'Charged ions are locked in place when solid, but move freely once melted', { x: 76, y: 58 }, 'ions'),
+      reasonCard('molnet', 'No free electrons or ions—all charges stay bound in neutral molecules or covalent bonds', { x: 124, y: 58 }, 'bound')
     ];
     const tRow = [
-      { id: 'both', label: 'Metallic (conducts solid & molten)', at: { x: 28, y: 22 }, size: { w: 44, h: 28 }, cell: 42, cellH: 18, single: true },
-      { id: 'molten', label: 'Ionic (conducts molten only)', at: { x: 76, y: 22 }, size: { w: 44, h: 28 }, cell: 42, cellH: 18, single: true },
-      { id: 'neither', label: 'Molecular / Network (never conducts)', at: { x: 124, y: 22 }, size: { w: 44, h: 28 }, cell: 42, cellH: 18, single: true }
+      { id: 'both', label: 'Metallic (conducts solid & molten)', at: { x: 28, y: 22 }, size: { w: 44, h: 28 }, cell: 42, cellH: 23, single: true },
+      { id: 'molten', label: 'Ionic (conducts molten only)', at: { x: 76, y: 22 }, size: { w: 44, h: 28 }, cell: 42, cellH: 23, single: true },
+      { id: 'neither', label: 'Molecular / Network (never conducts)', at: { x: 124, y: 22 }, size: { w: 44, h: 28 }, cell: 42, cellH: 23, single: true }
     ];
     const want = { metal: 'both', ionic: 'molten', molnet: 'neither' };
     return {
@@ -376,16 +378,16 @@ export const STAGES = [
   /* ---------------------------------------------------------------- 7 */
   (() => {
     const cards = [
-      note('metal', 'Positive ion layers slide past each other inside the electron sea → flattens', { x: 38, y: 47 }, { w: 66 }),
-      note('ionic', 'Shifting a layer forces like-charged ions together so they repel → shatters', { x: 112, y: 47 }, { w: 66 }),
-      note('network', 'Strong covalent bonds link every atom in 3D → shatters & melts very high', { x: 38, y: 69 }, { w: 66 }),
-      note('molecular', 'Only weak IMFs hold whole molecules together → crumbles & melts low', { x: 112, y: 69 }, { w: 66 })
+      reasonCard('metal', 'Positive ion layers slide past each other inside the electron sea → flattens', { x: 38, y: 48 }, 'slide'),
+      reasonCard('ionic', 'Shifting a layer forces like-charged ions together so they repel → shatters', { x: 112, y: 48 }, 'repel'),
+      reasonCard('network', 'Strong covalent bonds link every atom in 3D → shatters & melts very high', { x: 38, y: 72 }, 'network'),
+      reasonCard('molecular', 'Only weak IMFs hold whole molecules together → crumbles & melts low', { x: 112, y: 72 }, 'molecular')
     ];
     const tRow = [
-      { id: 'metallic', label: 'Metallic', at: { x: 21, y: 20 }, size: { w: 34, h: 28 }, cell: 32, cellH: 18, single: true },
-      { id: 'ionic', label: 'Ionic', at: { x: 57, y: 20 }, size: { w: 34, h: 28 }, cell: 32, cellH: 18, single: true },
-      { id: 'network', label: 'Network', at: { x: 93, y: 20 }, size: { w: 34, h: 28 }, cell: 32, cellH: 18, single: true },
-      { id: 'molecular', label: 'Molecular', at: { x: 129, y: 20 }, size: { w: 34, h: 28 }, cell: 32, cellH: 18, single: true }
+      { id: 'metallic', label: 'Metallic', at: { x: 21, y: 20 }, size: { w: 34, h: 28 }, cell: 32, cellH: 23, single: true },
+      { id: 'ionic', label: 'Ionic', at: { x: 57, y: 20 }, size: { w: 34, h: 28 }, cell: 32, cellH: 23, single: true },
+      { id: 'network', label: 'Network', at: { x: 93, y: 20 }, size: { w: 34, h: 28 }, cell: 32, cellH: 23, single: true },
+      { id: 'molecular', label: 'Molecular', at: { x: 129, y: 20 }, size: { w: 34, h: 28 }, cell: 32, cellH: 23, single: true }
     ];
     const want = { metal: 'metallic', ionic: 'ionic', network: 'network', molecular: 'molecular' };
     return {
@@ -393,7 +395,7 @@ export const STAGES = [
       title: 'Refresher: Strength and Shape',
       prompt: 'Match each molecular explanation to the solid type whose hammer and melting behavior it explains.',
       widget,
-      table: matterTable({ bounds: { w: 150, h: 84 }, pieces: cards, fixtures: [], zones: { trays: tRow } }),
+      table: matterTable({ bounds: { w: 150, h: 86 }, pieces: cards, fixtures: [], zones: { trays: tRow } }),
       hints: [
         'Drag each explanation card into the matching solid type tray.',
         'Compare what breaks or slides when you hit or heat each solid.',

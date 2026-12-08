@@ -23,6 +23,7 @@
 import { createRunner, stateFromScript, entryNumber } from '../../engine/stagerunner.js';
 import { remember, recall } from '../../engine/predict.js';
 import { matterTable, molCard, probeFixture, selectorFixture, dialAt, whereIs, note, stmt, fixed, probeRead, mleadFixture } from '../../table/kits/matter.js';
+import { bubbleFixture } from '../../table/kits/matter-bubble.js';
 import { flaskFixture, flaskRead, liquidCard, packCard, surfaceFixture, surfaceRows, cellFixture, fmtP } from '../../table/kits/matter-vapour.js';
 import { SUBSTANCES, vaporPressure, boilingPoint, LIQUID_PROPS } from '../../engine/matterdata.js';
 import {
@@ -338,11 +339,11 @@ export const STAGES = [
       table: matterTable({
         bounds: { w: 150, h: 72 },
         pieces: choices,
-        fixtures: [],
-        zones: { slots: [{ id: 'why', label: 'Why it boils lower', at: { x: 118, y: 34 }, size: { w: 48, h: 18 } }] }
+        fixtures: [bubbleFixture('inside', { x: 116, y: 25 })],
+        zones: { slots: [{ id: 'why', label: 'Why it boils lower', at: { x: 116, y: 60 }, size: { w: 48, h: 14 } }] }
       }),
       hints: [
-        'Drag the explanation that matches what you saw on the pressure-versus-temperature plot into the slot.',
+        'Set the Outside air dial to each pressure and step the Water dial up until the bubble lives.',
         'Look back at what the vapor pressure had to reach before bubbles formed inside the liquid.',
         'The outside air presses down on the liquid surface; bubbles can only grow once the vapor pressure inside matches it.'
       ],

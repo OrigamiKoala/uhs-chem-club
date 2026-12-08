@@ -30,6 +30,9 @@ import './matter-curve.js';
 import './matter-flask.js';
 import './matter-strip.js';
 import './matter-lead.js';
+import './matter-bubble.js';
+import './matter-soften.js';
+import './matter-reasons.js';
 import './matter-tour-min.js';
 // Glassware at 3D On for the instruments above: imported after them, since it dresses what they register.
 import './matter-vessels.js';
@@ -62,7 +65,7 @@ const piece3d = (p, state, c) => {
 
 /** The kinds of fixture whose particles move (`matter-motion.js`): the molecules in their windows, boxes, cylinders and flasks. */
 export const MOVING_KINDS = new Set(['press', 'window', 'vapour', 'probe', 'heatcurve', 'flask', 'solidtest', 'surface', 'cell', 'jar', 'mlead', 'jarscale', 'strip', 'filter', 'still', 'boiler', 'plan', 'cooler', 'phasemap']);
-const MOVING_PIECES = new Set(['pbox']);
+const MOVING_PIECES = new Set(['pbox', 'reason']);
 export const isMoving = f => (MOVING_KINDS.has(f.kind) && !f.props?.still) || heatLive(f);
 
 const crowdHeat = dressRecorded({ paint: heatMotion });
