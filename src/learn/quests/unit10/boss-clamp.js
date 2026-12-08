@@ -124,7 +124,7 @@ export const STAGES = [
   {
     id: 'p1-rank',
     title: 'Phase 1 · The Dip Rack',
-    prompt: 'Dip the strips to rank iron, nickel, tin, and silver from most ready to give electrons to least.',
+    prompt: 'Which of iron, nickel, tin and silver loses electrons most easily, and which least?',
     widget,
     table: (() => {
       const d = dipFixture('dip', { x: 64, y: 33 }, { beakers: P1_METALS.map((ion, i) => ({ id: `b${i}`, ion })) });
@@ -176,7 +176,7 @@ export const STAGES = [
   {
     id: 'p2-anode',
     title: 'Phase 2 · The Open Cell',
-    prompt: 'Press Run, then tap the strip on the Model that is the anode of this magnesium–silver cell.',
+    prompt: 'Which strip is the anode of this magnesium–silver cell?',
     widget,
     table: (() => {
       const g = galvFixture('rig', { x: 44, y: 46 }, { left: P2.left, right: P2.right, link: 'fixed', ammeter: true });
@@ -223,7 +223,7 @@ export const STAGES = [
   {
     id: 'p3-volts',
     title: 'Phase 3 · The Potential Board',
-    prompt: 'Measure iron and silver on the board, then type the voltage (in V) of an iron–silver cell.',
+    prompt: 'What voltage (in V) does an iron–silver cell give?',
     widget,
     entry: { id: 'e', label: 'Cell voltage', unit: 'V' },
     table: (() => {
@@ -273,7 +273,7 @@ export const STAGES = [
   {
     id: 'p4-bar',
     title: 'Phase 4 · The Zinc Beakers',
-    prompt: 'Press Run, then tap the electrode electrons leave in this zinc cell (0.010 M vs 1.0 M).',
+    prompt: 'In this zinc cell (0.010 M vs 1.0 M), which electrode do electrons leave?',
     widget,
     table: cellTable({
       fixtures: [

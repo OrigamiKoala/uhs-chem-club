@@ -83,8 +83,13 @@ export const STAGES = [
   {
     id: 's1-number',
     title: 'Before and After',
-    briefing: { speaker: SPEAKER, body: 'When two metals touch, electrons move between them. An oxidation number tracks electrons lost (+) or gained (−): a neutral atom is 0, and a single-atom ion equals its charge (copper(II) is Cu²⁺, +2; sulfate is SO₄²⁻).' },
-    prompt: 'Tap each particle (Zn, Cu²⁺, S, O) on the Model to check its oxidation number, then tap again to mark which ones change.',
+    briefing: {
+      speaker: SPEAKER,
+      see: 'redox-transfer',
+      parts: [{ title: 'Electrons Move', see: 'redox-transfer', body: 'When zinc meets copper ions, electrons move from the zinc atoms to the copper ions.' }, { title: 'Oxidation Number', body: 'An oxidation number tracks the electrons an atom has lost (+) or gained (−): a neutral atom is 0, and a one-atom ion equals its charge. Copper(II) is Cu²⁺, so +2.' }],
+      body: 'An oxidation number tracks the electrons an atom has lost (+) or gained (−): a neutral atom is 0, and a one-atom ion equals its charge.'
+    },
+    prompt: 'Which particles (Zn, Cu²⁺, S, O) change oxidation number in this reaction?',
     widget,
     // The answer is given to the particles: each of the four kinds in the beaker is tapped to read its oxidation number before and after
     // (a grey sphere), and tapped again to mark a change (amber). The marks are hidden dials of the model (`own`, below).
@@ -167,7 +172,7 @@ export const STAGES = [
     id: 's3-halves',
     title: 'Writing the Halves',
     briefing: { speaker: SPEAKER, body: 'Losing electrons is oxidation, and gaining electrons is reduction. Each is written separately as a half-reaction showing the electrons.' },
-    prompt: 'Tap the electron dots on the Model to balance the charge on both sides of each half-reaction card.',
+    prompt: 'How many electrons does each half-reaction need for its charge to balance?',
     widget,
     table: cellTable({
       fixtures: [
@@ -215,7 +220,7 @@ export const STAGES = [
   {
     id: 's4-scale',
     title: 'Matching the Electrons',
-    prompt: 'Tap the atoms on the Model to scale each half-reaction until electrons given equal electrons taken.',
+    prompt: 'How many times must each half-reaction run so the electrons lost equal the electrons gained?',
     widget,
     table: cellTable({
       fixtures: [
@@ -251,8 +256,11 @@ export const STAGES = [
   {
     id: 's5-agents',
     title: 'Who Loses',
-    briefing: { speaker: SPEAKER, body: 'The reducing agent gives electrons away, causing the other particle to be reduced. The oxidizing agent is the particle that takes those electrons.' },
-    prompt: 'Tap the reducing agent in each beaker on the Model.',
+    briefing: {
+      speaker: SPEAKER,
+      body: 'The reducing agent is the particle that gives its electrons away. The oxidizing agent is the particle that takes them.'
+    },
+    prompt: 'Which particle is the reducing agent in each beaker?',
     widget,
     // The answer is given to the particles: in each beaker, the metal or its ion is tapped (hidden dials `g1`, `g2` of the model: 1 metal, 2 ion).
     table: cellTable({
@@ -294,7 +302,7 @@ export const STAGES = [
     id: 's6-permanganate',
     title: 'Permanganate in Acid',
     briefing: { speaker: SPEAKER, body: 'In acid, plenty of H⁺ and H₂O are available. Use the dials to add H⁺, H₂O, and electrons to either side until every row balances.' },
-    prompt: 'Balance Mn, O, H, and charge for the permanganate half-reaction in acid.',
+    prompt: 'How many H⁺, H₂O and electrons balance the permanganate half-reaction in acid?',
     widget,
     table: cellTable({
       fixtures: [
@@ -338,7 +346,7 @@ export const STAGES = [
   {
     id: 's7-join',
     title: 'Joining Two Halves',
-    prompt: 'Tap the ions on the Model to scale the iron(II) half until electrons lost equal electrons gained.',
+    prompt: 'How many times must the iron(II) half run so electrons lost equal electrons gained?',
     widget,
     table: cellTable({
       fixtures: [
@@ -374,7 +382,7 @@ export const STAGES = [
   {
     id: 's8-sealed',
     title: 'Four Sealed Reactions',
-    prompt: 'Check the four equations, then tap the letters (A–D) on the Model for the reactions that are redox.',
+    prompt: 'Which of the four reactions (A–D) are redox reactions?',
     widget,
     // Four sealed beakers side by side in the model; tapping one marks its reaction as redox (hidden dials `r0` to `r3`).
     table: cellTable({
