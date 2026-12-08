@@ -150,7 +150,10 @@ export const STAGES = [
     return {
       id: 's1-equilibrium',
       title: 'Liquid and Vapor',
-      briefing: { speaker: SPEAKER, body: 'Each liquid card shows its intermolecular force (IMF) strength. Put ether in the flask, press "Settle", and watch the molecules inside.' },
+      briefing: {
+        speaker: SPEAKER,
+        body: 'Each liquid card shows how strong its intermolecular forces are. Put ether in the flask, press "Settle", and watch the molecules at the liquid surface.'
+      },
       prompt: 'When the pressure stops rising, what are the molecules at the liquid surface doing?',
       widget,
       table: matterTable({
@@ -189,6 +192,7 @@ export const STAGES = [
     return {
       id: 's2-sealed',
       title: 'Sealed Liquids',
+      briefing: { speaker: SPEAKER, see: 'vapor-surface', body: 'In a closed flask, the steady pressure of the vapor above a liquid is its vapor pressure.' },
       prompt: 'Order the three liquids from lowest vapor pressure to highest.',
       widget,
       table: matterTable({
@@ -230,7 +234,7 @@ export const STAGES = [
       hints: [
         'Test each water sample in the flask with "Settle", then order them on the rail.',
         'Compare the vapor pressure each sample reached at the temperature printed on its card.',
-        'Order the cards by their measured vapor pressures, from lowest to highest.'
+        'Warmer molecules move faster, so ask which sample has the most molecules moving fast enough to leave the surface.'
       ],
       check: railCheck(WARM_ORDER, vpOf, fmtP, 'kPa', 'flask'),
       reward: {
@@ -298,7 +302,7 @@ export const STAGES = [
       hints: [
         'Put water in the flask, set the Outside pressure dial to 65 kPa, step the Heater dial, and press "Settle".',
         'Watch the plotted vapor pressure curve against the 65 kPa outside pressure line, and notice when boiling starts.',
-        'Find the temperature where the vapor pressure curve crosses the 65 kPa line, and enter it below.'
+        'Bubbles of vapor can form once the vapor pressure has risen to match the pressure pressing on the surface.'
       ],
       check(state) {
         const t = state.table;
@@ -412,7 +416,7 @@ export const STAGES = [
     return {
       id: 's7-surface',
       title: 'Surface Tension',
-      briefing: { speaker: SPEAKER, body: 'Surface tension measures how much a liquid\'s surface resists being stretched or broken. Higher mN/m means stronger surface tension.' },
+      briefing: { speaker: SPEAKER, body: 'Surface tension measures how much a liquid\'s surface resists being stretched or broken. It is read in mN/m, millinewtons for each metre of surface edge, and a higher reading means stronger surface tension.' },
       prompt: 'Which of the three liquids has the highest surface tension?',
       widget,
       table: matterTable({ pieces: cards, fixtures: [plate.fixture, answer], zones: { slots: [plate.slot] } }),

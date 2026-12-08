@@ -558,7 +558,7 @@ registerFixture('plan', { paint: paintPlan });
 addTourText({
   'matter:strip': {
     title: 'Paper strip', dials: false,
-    text: 'A strip of paper stands in a jar of liquid, with a ruler beside it in centimetres and a start line at zero. Drag an ink card into the slot, then press "Run Strip": the liquid climbs the paper and carries each dye as a horizontal band. Where each band stops on the ruler, and how far the wet edge got, are the readings. Where a dial lists solvents, the dial picks which strip runs.'
+    text: 'A strip of paper stands in a jar of liquid, with a ruler beside it in centimetres and a start line at zero. Drag an ink card into the slot, then press "Run Strip": the liquid climbs the paper and carries each dye as a horizontal band. Where each dye band stops on the ruler, and how far the solvent front (the wet edge of the liquid) got, are the readings. Where a dial lists solvents, the dial picks which strip runs.'
   },
   'matter:filter': {
     title: 'Filter', dials: false,

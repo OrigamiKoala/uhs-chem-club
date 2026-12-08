@@ -296,7 +296,11 @@ export const STAGES = [
     return {
       id: 's5-forces',
       title: 'What Holds the Ice',
-      briefing: { speaker: SPEAKER, body: 'Compare ice at −10 °C with liquid water at 5 °C in the analyzer. Watch both the molecule formula and how the molecules move.' },
+      briefing: {
+        speaker: SPEAKER,
+        see: 'imf-bond',
+        body: 'Atoms inside a molecule are held by bonds; neighbouring molecules are held by a much weaker attraction, an intermolecular force. Compare ice at −10 °C with liquid water at 5 °C in the analyzer and watch how the molecules move.'
+      },
       prompt: 'What holds the water molecules of ice in their fixed places?',
       widget,
       table: matterTable({

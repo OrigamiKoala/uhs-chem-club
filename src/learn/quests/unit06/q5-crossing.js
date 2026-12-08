@@ -180,13 +180,13 @@ export const STAGES = [
     return {
       id: 's3-window',
       title: 'Twelve Molecules',
-      prompt: 'Watch the 12 molecules as you heat the ice until all 12 are flying free as steam.',
+      prompt: 'Where does the heat go while the temperature stays flat as the 12 molecules are heated?',
       widget,
       table: matterTable({ fixtures: [rec] }),
       hints: [
         'Use the "Heat per press" dial and "Heat" button, and watch the particle window.',
         'Compare the particle window with the thermometer while the curve is flat and while it climbs.',
-        'Keep adding heat through both flat stretches until all 12 molecules are moving freely as gas.'
+        'Look at what the molecules do during each flat stretch that they do not do while the temperature climbs.'
       ],
       check(state) {
         const r = heatRead(state.table, 'rec');

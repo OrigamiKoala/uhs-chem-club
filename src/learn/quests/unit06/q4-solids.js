@@ -224,6 +224,7 @@ export const STAGES = [
     return {
       id: 's3-glass',
       title: 'Quartz and Glass',
+      briefing: { speaker: SPEAKER, see: 'crystal-amorphous', body: 'In a crystalline solid the particles sit in a pattern that repeats; in an amorphous solid, such as glass, they are jumbled with no repeating pattern.' },
       get prompt() {
         const g = recall(QUEST_KEY);
         return g && GUESS_LABEL[g]
@@ -483,24 +484,25 @@ export const STAGES = [
     const polySay = (card, tray) => `${cap(card.label)} melted at ${meltText(card.props.melt)} and ${card.props.strike} under the hammer, which does not match "${tray}".`;
     return {
       id: 's6-polymers',
-      title: 'Tangled vs Non-Tangled Chains',
+      title: 'Separate vs Cross-Linked Chains',
       briefing: {
         speaker: SPEAKER,
-        body: 'Look at the 3D structures on the three sample cards. Test each sample with Melt and Strike to see which ones soften and bend versus stay rigid.'
+        see: 'cross-linked',
+        body: 'A polymer is a very long molecule made of many repeating units linked into a chain. In some polymers the chains are separate; in others, bonds called cross-links tie neighbouring chains into one network.'
       },
-      prompt: 'Which samples are made of non-tangled chains (or separate molecules) and which are locked together as tangled chains?',
+      prompt: 'Which samples are separate chains or separate molecules, and which are cross-linked chains?',
       widget,
-      table: benchTable(S6, tester, [['chains', 'Non-tangled chains'], ['crosslink', 'Tangled chains']], CARD_AT, { showStruct: true }),
+      table: benchTable(S6, tester, [['chains', 'Separate chains'], ['crosslink', 'Cross-linked chains']], CARD_AT, { showStruct: true }),
       hints: [
         'Heat and strike each sample in the tester, then sort them into trays.',
         'Compare whether each sample softens and flattens or stays rigid and shatters.',
-        'Chains that are not tied together can slide past each other when heated; chains locked together stay rigid.'
+        'Ask what heat can do to chains held only by attractions, and what it cannot do to chains tied by bonds.'
       ],
       check: fileCheck(S6, polySay, t => S6.map(s => t.pieces[s.id]).find(p => !p.props.melt && !p.props.strike)),
       reward: {
-        log: 'Non-tangled chains softened and bent; tangled, locked chains stayed rigid.',
+        log: 'Separate chains softened and bent; cross-linked chains stayed rigid.',
         title: 'Chain Structure and Strength',
-        body: 'Separate molecules and non-tangled chains are held only by intermolecular attractions, so they soften easily when heated. When chains are tied together into a tangled network, they cannot slide apart and stay rigid.'
+        body: 'Separate molecules and separate chains are held only by intermolecular attractions, so they soften when heated. Cross-linked chains are tied by bonds into one network, so they cannot slide apart and stay rigid.'
       }
     };
   })()

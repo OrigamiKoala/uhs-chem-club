@@ -169,8 +169,8 @@ export const STAGES = [
     return {
       id: 's3-rf',
       title: 'Black Ink',
-      briefing: 'In chromatography, a liquid climbs paper and carries each dye a different distance. Retention factor (Rf) = dye distance ÷ solvent-front distance.',
-      prompt: 'What is the red dye\'s retention factor (Rf = band distance ÷ wet-edge distance)?',
+      briefing: 'In chromatography, a liquid climbs paper and carries each dye a different distance. The retention factor, Rf, is the distance the dye band climbed divided by the distance the solvent front (the wet edge of the liquid) climbed.',
+      prompt: 'What is the red dye\'s retention factor, Rf?',
       entry: { id: 'rf', label: 'Rf (0 to 1)', unit: '' },
       widget,
       table: matterTable({
@@ -180,8 +180,8 @@ export const STAGES = [
       }),
       hints: [
         'Place the ink on the strip, press "Run Strip", and enter your answer below.',
-        'Measure both the red band and the wet edge (solvent front) from the start line on the ruler.',
-        'Compare how far the red band climbed as a fraction of how far the wet edge climbed.'
+        'Measure both the red dye band and the solvent front from the start line on the ruler.',
+        'Compare how far the red dye band climbed as a fraction of how far the solvent front climbed.'
       ],
       check(state) {
         const t = state.table;
@@ -190,7 +190,7 @@ export const STAGES = [
         if (Math.abs(v - RF_RED) <= RF_TOL) return { ok: true };
         const r = stripRead(t, 'strip');
         if (!r.item || r.ran.water == null) return { ok: false, msg: 'Run the paper strip first.' };
-        if (v > 1) return { ok: false, msg: `${fixed(v, 2)} is greater than 1, meaning the dye climbed past the wet edge.` };
+        if (v > 1) return { ok: false, msg: `${fixed(v, 2)} is greater than 1, meaning the dye climbed past the solvent front.` };
         return { ok: false, msg: v > RF_RED ? `${fixed(v, 2)} places the red band farther from the start line than the ruler shows.` : `${fixed(v, 2)} places the red band closer to the start line than the ruler shows.` };
       },
       reward: {
