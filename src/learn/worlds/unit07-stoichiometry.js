@@ -62,7 +62,7 @@ export const UNIT_07 = {
       title: 'Stoichiometry',
       line: 'Forty tons of ore: how much iron can it give?',
       arena: 'bench',
-      stageCount: 10,
+      stageCount: 13,
       status: 'live',
       module: () => import('../quests/unit07/q6-stoich.js')
     },

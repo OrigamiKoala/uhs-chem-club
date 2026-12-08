@@ -119,67 +119,171 @@ const POSSIBLE = (() => {
   return reactPlan(EQ, { Fe2O3: kmol }).made.Fe * molarMass('Fe') / 1000;
 })();
 
+/** One H2 molecule: two hydrogens joined by a single bond stick. */
+function h2Mol(ctx, x, y, u, a = 1, dim = false) {
+  const prev = ctx.globalAlpha;
+  ctx.globalAlpha = prev * a;
+  const dx = u * 0.52;
+  const col = dim ? C.dim : INK.H;
+  line(ctx, x - dx, y, x + dx, y, dim ? '#3a3731' : C.dust, Math.max(1.5, u * 0.14));
+  disc(ctx, x - dx, y, u * 0.38, col);
+  disc(ctx, x + dx, y, u * 0.38, col);
+  ctx.globalAlpha = prev;
+}
+
+/** One O2 molecule: two oxygens joined by a double bond (two parallel sticks). */
+function o2Mol(ctx, x, y, u, a = 1, dim = false) {
+  const prev = ctx.globalAlpha;
+  ctx.globalAlpha = prev * a;
+  const dx = u * 0.7;
+  const dy = u * 0.16;
+  const col = dim ? C.dim : INK.O;
+  const bondCol = dim ? '#3a3731' : C.dust;
+  line(ctx, x - dx, y - dy, x + dx, y - dy, bondCol, Math.max(1.5, u * 0.12));
+  line(ctx, x - dx, y + dy, x + dx, y + dy, bondCol, Math.max(1.5, u * 0.12));
+  disc(ctx, x - dx, y, u * 0.56, col);
+  disc(ctx, x + dx, y, u * 0.56, col);
+  ctx.globalAlpha = prev;
+}
+
+/** One NH3 molecule: a central nitrogen bonded to three hydrogens with sticks. */
+function nh3Mol(ctx, x, y, u, a = 1) {
+  const prev = ctx.globalAlpha;
+  ctx.globalAlpha = prev * a;
+  const hs = [
+    [x - u * 0.85, y + u * 0.62],
+    [x, y + u * 0.92],
+    [x + u * 0.85, y + u * 0.62]
+  ];
+  for (const [hx, hy] of hs) line(ctx, x, y, hx, hy, C.dust, Math.max(1.5, u * 0.12));
+  disc(ctx, x, y, u * 0.56, INK.N);
+  for (const [hx, hy] of hs) disc(ctx, hx, hy, u * 0.34, INK.H);
+  ctx.globalAlpha = prev;
+}
+
 function furnaceLedger(ctx, w, h, t) {
   ground(ctx, w, h);
-  // Beat one (0 to 0.25): two hydrogens and one oxygen make two waters; the masses are counted from the atoms drawn.
+  const fadeForFurnace = 1 - ease(win(t, 0.70, 0.76));
+
+  // Beat one (0 to 0.25): two H2 and one O2 make two H2O — all ball-and-stick molecules.
   const a = ease(win(t, 0.0, 0.2));
-  ctx.globalAlpha = 1 - 0.8 * ease(win(t, 0.26, 0.32));
-  {
-    const u = h * 0.03;
-    const lhs = { H: 4, O: 2 };
-    const y = h * 0.2;
-    for (let i = 0; i < 2; i++) {
-      disc(ctx, w * (0.08 + 0.07 * i), y - u * 0.5, u * 0.4 * a, INK.H);
-      disc(ctx, w * (0.08 + 0.07 * i) + u * 0.8, y - u * 0.5, u * 0.4 * a, INK.H);
-    }
-    disc(ctx, w * 0.25, y, u * 0.62 * a, INK.O); disc(ctx, w * 0.25 + u * 1.2, y, u * 0.62 * a, INK.O);
+  ctx.globalAlpha = (1 - 0.75 * ease(win(t, 0.26, 0.32))) * fadeForFurnace;
+  if (ctx.globalAlpha > 0.01) {
+    const u = h * 0.032;
+    const y = h * 0.19;
+    h2Mol(ctx, w * 0.11, y, u * a, 1);
+    h2Mol(ctx, w * 0.20, y, u * a, 1);
+    o2Mol(ctx, w * 0.32, y, u * a, 1);
     if (a > 0.5) {
-      text(ctx, `2 H₂ + O₂: ${(2 * 2 * ATOMIC.H + 2 * ATOMIC.O).toFixed(1)}`, w * 0.2, y + h * 0.07, { size: fs(h), color: C.dust });
+      text(ctx, `2 H₂ + O₂: ${(2 * 2 * ATOMIC.H + 2 * ATOMIC.O).toFixed(1)}`, w * 0.21, y + h * 0.08, { size: fs(h), color: C.dust });
       const waters = tally(['O', 'H', 'H']);
-      text(ctx, `2 H₂O: ${(2 * massOf(waters)).toFixed(1)}`, w * 0.62, y + h * 0.07, { size: fs(h), color: C.dust });
-      line(ctx, w * 0.44, y, w * 0.54, y, C.amber, 2);
-      water(ctx, w * 0.62, y - h * 0.012, u, a); water(ctx, w * 0.72, y - h * 0.012, u, a);
-      void lhs;
+      text(ctx, `2 H₂O: ${(2 * massOf(waters)).toFixed(1)}`, w * 0.67, y + h * 0.08, { size: fs(h), color: C.dust });
+      line(ctx, w * 0.43, y, w * 0.53, y, C.amber, 2);
+      water(ctx, w * 0.62, y - h * 0.012, u, a);
+      water(ctx, w * 0.72, y - h * 0.012, u, a);
     }
   }
   ctx.globalAlpha = 1;
-  // Beat two (0.25 to 0.5): the mole ratio, three hydrogens to two ammonias, counted by pairing the discs.
+
+  // Beat two (0.25 to 0.5): the mole ratio, 6 H2 -> 4 NH3, shown as actual ball-and-stick H2 and NH3 molecules.
   const b = ease(win(t, 0.26, 0.46));
-  ctx.globalAlpha = 1 - 0.8 * ease(win(t, 0.5, 0.56));
-  if (b > 0.01) {
-    const y = h * 0.42; const u = h * 0.022;
-    for (let i = 0; i < 6; i++) disc(ctx, w * (0.08 + 0.045 * i), y, u * b, INK.H);
-    for (let i = 0; i < 4; i++) disc(ctx, w * (0.58 + 0.06 * i), y, u * 1.2 * b, INK.N);
-    if (b > 0.7) text(ctx, '6 H₂ → 4 NH₃: the ratio is 3 to 2', w * 0.4, y + h * 0.06, { size: fs(h), color: C.dust });
+  ctx.globalAlpha = (1 - 0.75 * ease(win(t, 0.5, 0.56))) * fadeForFurnace;
+  if (b > 0.01 && ctx.globalAlpha > 0.01) {
+    const y = h * 0.44; const u = h * 0.028;
+    for (let i = 0; i < 6; i++) {
+      const col = i % 3; const row = Math.floor(i / 3);
+      h2Mol(ctx, w * (0.10 + 0.095 * col), y + (row - 0.5) * h * 0.08, u * b, 1);
+    }
+    line(ctx, w * 0.39, y, w * 0.48, y, C.amber, 2);
+    for (let i = 0; i < 4; i++) {
+      nh3Mol(ctx, w * (0.56 + 0.10 * i), y - h * 0.015, u * b, 1);
+    }
+    if (b > 0.7) text(ctx, '6 H₂ → 4 NH₃: the ratio is 3 to 2', w * 0.48, y + h * 0.105, { size: fs(h), color: C.dust });
   }
   ctx.globalAlpha = 1;
-  // Beat three (0.5 to 0.72): two piles, one runs out; what is left is counted.
+
+  // Beat three (0.5 to 0.72): limiting reactant — 5 H2 + 2 O2 as ball-and-stick molecules, 4 H2 and 2 O2 react, 1 H2 left.
   const c = ease(win(t, 0.5, 0.68));
-  ctx.globalAlpha = 1 - 0.8 * ease(win(t, 0.74, 0.8));
-  if (c > 0.01) {
-    const y = h * 0.62; const u = h * 0.02;
+  ctx.globalAlpha = fadeForFurnace;
+  if (c > 0.01 && ctx.globalAlpha > 0.01) {
+    const y = h * 0.72; const u = h * 0.028;
     const plan = reactPlan(parseEquation('2 H2 + O2 -> 2 H2O'), { H2: 5, O2: 2 });
-    const used = Math.round(5 - plan.left.H2 * c * 1);
-    void used;
-    for (let i = 0; i < 5; i++) disc(ctx, w * (0.08 + 0.04 * i), y, u, i < 5 - plan.left.H2 ? (c > 0.6 ? C.dim : INK.H) : INK.H);
-    for (let i = 0; i < 2; i++) disc(ctx, w * (0.4 + 0.05 * i), y, u * 1.2, c > 0.6 ? C.dim : INK.O);
-    if (c > 0.7) text(ctx, `oxygen gone, ${plan.left.H2} hydrogen left`, w * 0.62, y, { size: fs(h), color: C.amber });
+    const reactedH2 = 5 - plan.left.H2;
+    for (let i = 0; i < 5; i++) {
+      h2Mol(ctx, w * (0.09 + 0.068 * i), y, u, 1, c > 0.6 && i < reactedH2);
+    }
+    for (let i = 0; i < 2; i++) {
+      o2Mol(ctx, w * (0.47 + 0.085 * i), y, u, 1, c > 0.6);
+    }
+    if (c > 0.7) text(ctx, `oxygen gone, ${plan.left.H2} H₂ left`, w * 0.77, y, { size: fs(h), color: C.amber, weight: 700 });
   }
   ctx.globalAlpha = 1;
-  // Beat four (0.72 to 1): the ledger. Forty tons of ore can give POSSIBLE tons; the ledger says fifty.
+
+  // Beat four (0.72 to 1): animated blast furnace — 40.0 t iron ore enters on the left, at most 28.0 t iron exits on the right.
   const d = ease(win(t, 0.74, 0.96));
   if (d > 0.01) {
-    const bx = w * 0.08; const bw = w * 0.84; const scale = bw / 56;
-    const row = (label, tons, yy, color) => {
-      text(ctx, label, bx, yy - h * 0.028, { size: fs(h), color: C.dust, align: 'left' });
-      box(ctx, bx, yy, bw, h * 0.03, '#100f0c', C.steel);
-      ctx.fillStyle = color;
-      ctx.fillRect(bx + 1, yy + 1, Math.max(0, tons * scale * d - 2), h * 0.03 - 2);
-      if (d > 0.8) text(ctx, `${tons.toFixed(1)} t`, bx + tons * scale + w * 0.03, yy + h * 0.015, { size: fs(h), color: C.pale, align: 'left', weight: 700 });
-    };
-    row('ore in', ORE_TONS, h * 0.78, '#8a4a32');
-    row('iron the equation allows', POSSIBLE, h * 0.86, C.pale);
-    row('iron the ledger claims', CLAIMED_TONS, h * 0.94, C.danger);
+    ctx.globalAlpha = ease(win(t, 0.72, 0.78));
+    // Left conveyor / chute carrying iron ore into the furnace
+    const beltY = h * 0.44;
+    box(ctx, w * 0.05, beltY, w * 0.34, h * 0.028, '#1a1713', C.steel);
+    for (let i = 0; i < 5; i++) {
+      const p = ((i / 5) + d * 0.75) % 1;
+      const ox = w * 0.07 + p * (w * 0.30);
+      const oy = beltY - h * 0.022;
+      ctx.fillStyle = '#8a4a32';
+      ctx.fillRect(ox - w * 0.018, oy - h * 0.022, w * 0.036, h * 0.042);
+      ctx.strokeStyle = '#c07a58'; ctx.lineWidth = 1;
+      ctx.strokeRect(ox - w * 0.018, oy - h * 0.022, w * 0.036, h * 0.042);
+    }
+    text(ctx, `IRON ORE IN: ${ORE_TONS.toFixed(1)} t`, w * 0.21, beltY - h * 0.10, { size: fs(h) * 1.05, color: '#d4906e', weight: 700 });
+    text(ctx, 'Fe₂O₃', w * 0.21, beltY - h * 0.055, { size: fs(h) * 0.9, color: C.dust });
+
+    // Center blast furnace silhouette
+    const fx = w * 0.49;
+    ctx.fillStyle = '#201d18';
+    ctx.strokeStyle = C.steel;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(fx - w * 0.045, h * 0.18);
+    ctx.lineTo(fx + w * 0.045, h * 0.18);
+    ctx.lineTo(fx + w * 0.085, h * 0.56);
+    ctx.lineTo(fx + w * 0.075, h * 0.78);
+    ctx.lineTo(fx - w * 0.075, h * 0.78);
+    ctx.lineTo(fx - w * 0.085, h * 0.56);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    // Glowing amber hearth inside the furnace
+    const glow = 0.55 + 0.35 * Math.sin(t * 28);
+    ctx.fillStyle = `rgba(229, 155, 36, ${0.35 + 0.3 * glow})`;
+    ctx.fillRect(fx - w * 0.052, h * 0.56, w * 0.104, h * 0.14);
+    ctx.strokeStyle = C.amber; ctx.lineWidth = 1.5;
+    ctx.strokeRect(fx - w * 0.052, h * 0.56, w * 0.104, h * 0.14);
+    text(ctx, 'FURNACE', fx, h * 0.36, { size: fs(h) * 0.95, color: C.pale, weight: 700 });
+
+    // Right output track: iron ingots coming out the tap spout (max 28.0 t)
+    const outY = h * 0.64;
+    box(ctx, fx + w * 0.075, outY, w * 0.35, h * 0.028, '#1a1713', C.steel);
+    const nIngots = Math.max(1, Math.round(4 * d));
+    for (let i = 0; i < nIngots; i++) {
+      const p = Math.min(1, d * 1.15 - i * 0.18);
+      if (p <= 0) continue;
+      const ix = fx + w * 0.095 + p * (w * 0.28) * (1 - i * 0.2);
+      const iy = outY - h * 0.022;
+      ctx.fillStyle = INK.Fe;
+      ctx.fillRect(ix - w * 0.02, iy - h * 0.018, w * 0.04, h * 0.036);
+      ctx.strokeStyle = C.pale; ctx.lineWidth = 1;
+      ctx.strokeRect(ix - w * 0.02, iy - h * 0.018, w * 0.04, h * 0.036);
+    }
+    text(ctx, `MAX IRON OUT: ${POSSIBLE.toFixed(1)} t`, w * 0.76, outY - h * 0.105, { size: fs(h) * 1.05, color: C.pale, weight: 700 });
+    text(ctx, 'theoretical yield (Fe)', w * 0.76, outY - h * 0.06, { size: fs(h) * 0.85, color: C.dust });
+
+    // Bottom callout: ledger claim vs physical maximum
+    if (d > 0.55) {
+      box(ctx, w * 0.18, h * 0.83, w * 0.64, h * 0.105, '#1a1110', C.danger, 1.5);
+      text(ctx, `Ledger claims ${CLAIMED_TONS.toFixed(1)} t — impossible (max ${POSSIBLE.toFixed(1)} t from ${ORE_TONS.toFixed(1)} t ore)`, w * 0.5, h * 0.882, { size: fs(h) * 0.98, color: C.danger, weight: 700 });
+    }
+    ctx.globalAlpha = 1;
   }
 }
 

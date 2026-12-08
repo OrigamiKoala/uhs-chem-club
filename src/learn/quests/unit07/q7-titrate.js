@@ -144,36 +144,39 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 2 */
   (() => {
-    const t = titratorFixture('tit', { x: 47, y: 32 }, { sys: SYS2, presses: [0.5, 1, 2, 5], named: false, baseName: 'Base', acidName: 'acid' });
+    const t = titratorFixture('tit', { x: 47, y: 32 }, { sys: SYS2, presses: [0.5, 1, 2, 5], named: true, baseName: 'Base', acidName: 'acid' });
     return {
       id: 's2-colour',
-      title: 'Watch the Color',
+      title: 'Indicators and the Burette',
       briefing: {
-        title: 'Titration and Indicators',
-        body: 'In a titration, you add a measured volume of one solution from a burette into another until they completely react. An indicator is a dye that changes color when that happens.'
+        title: 'How Titration and Indicators Work',
+        body: 'Because both the acid in the flask and the base in the burette (a graduated tube with a tap) are clear liquids, you add an indicator — a dye like phenolphthalein that stays colorless in acid and turns pink as soon as extra base is present. Slowly adding measured base from a burette until the indicator changes color is called a titration.'
       },
       get prompt() {
         const g = recall(QUEST_KEY);
-        const guess = g && GUESS[g] ? `You predicted ${GUESS[g]}. Test it: ` : '';
-        return `${guess}add base a little at a time and watch when the flask changes color.`;
+        const guess = g && GUESS[g] ? `You predicted ${GUESS[g]}. ` : '';
+        return `${guess}Drop phenolphthalein into the flask, then add base from the burette until the flask turns pink.`;
       },
       widget,
       table: potTable({
-        pieces: [indicatorCard('ph', PH, { x: 100, y: 24 })],
-        fixtures: [t.fixture, plaqueFixture('facts', 'Acid', { x: 120, y: 10 }, ['25.0 mL of 0.100 mol/L acid'], { w: 50 })],
+        pieces: [indicatorCard('ph', PH, { x: 100, y: 26 })],
+        fixtures: [t.fixture, plaqueFixture('facts', 'Acid and indicator', { x: 120, y: 11 }, [
+          'Flask: 25.0 mL of 0.100 mol/L acid',
+          'Phenolphthalein: colorless in acid, pink in base'
+        ], { w: 56 })],
         zones: { slots: [...t.slots] }
       }),
       hints: [
-        'Watch the flask color and the burette reading together once the indicator is in its slot.',
-        'Watch the flask and the reading together as the base runs in.',
-        'Take big presses at first and small ones as the flask starts to look different.'
+        'Drag the Phenolphthalein dropper onto "Add indicator" so indicator molecules enter the flask.',
+        'Pick an amount on "Add per press" and click "Open Tap" to drip base into the flask while watching "Volume added".',
+        'Use larger presses at first, then switch to 0.5 mL presses as you near the color change, and stop as soon as it turns pink.'
       ],
       check(state) {
         const r = titratorRead(state.table, 'tit');
         if (!r.rows.length) return { ok: false, notYet: true, msg: 'Nothing has run into the flask yet.' };
-        if (!r.indicator) return { ok: false, msg: `The flask has no indicator in it, and it reads ${fixed(r.vMl, 1)} mL.` };
-        if (r.colour === 'colourless') return { ok: false, msg: `The flask is still colorless at ${fixed(r.vMl, 1)} mL.` };
-        if (r.vMl > END2 + 1.0) return { ok: false, msg: `The flask had already changed color before the reading reached ${fixed(r.vMl, 1)} mL.` };
+        if (!r.indicator) return { ok: false, msg: `The flask has no indicator in it, and ${fixed(r.vMl, 1)} mL of base has been added.` };
+        if (r.colour === 'colourless') return { ok: false, msg: `The flask is still colorless at ${fixed(r.vMl, 1)} mL added.` };
+        if (r.vMl > END2 + 1.0) return { ok: false, msg: `The flask had already turned pink before ${fixed(r.vMl, 1)} mL was added.` };
         return { ok: true };
       },
       get reward() {
@@ -182,9 +185,9 @@ export const STAGES = [
           ? `You predicted ${GUESS[g]}. `
           : '';
         return {
-          log: `The flask changed color at ${fixed(END2, 1)} mL.`,
+          log: `The flask turned pink at ${fixed(END2, 1)} mL added.`,
           title: 'Titration',
-          body: `${verdict}The indicator changed color at ${fixed(END2, 1)} mL on the burette — slightly past the exact 10.0 mL match, because phenolphthalein turns pink once a tiny excess of base is present.`
+          body: `${verdict}The phenolphthalein indicator turned pink at ${fixed(END2, 1)} mL on the burette — slightly past the exact 10.0 mL match, because it needs a tiny drop of extra base to switch color.`
         };
       }
     };

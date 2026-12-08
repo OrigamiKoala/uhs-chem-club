@@ -58,33 +58,37 @@ class Context2DShim {
 
   putImageData(img, dx = 0, dy = 0) {
     const { width: cw, height: ch } = this.canvas;
-    for (let y = 0; y < img.height; y++) {
-      const ty = y + dy;
-      if (ty < 0 || ty >= ch) continue;
-      for (let x = 0; x < img.width; x++) {
-        const tx = x + dx;
-        if (tx < 0 || tx >= cw) continue;
-        const si = (y * img.width + x) * 4;
-        const di = (ty * cw + tx) * 4;
-        this._buffer[di] = img.data[si];
-        this._buffer[di + 1] = img.data[si + 1];
-        this._buffer[di + 2] = img.data[si + 2];
-        this._buffer[di + 3] = img.data[si + 3];
-      }
+    if (dx === 0 && dy === 0 && img.width === cw && img.height === ch) {
+      this._buffer.set(img.data);
+      return;
+    }
+    const x0 = Math.max(0, dx), x1 = Math.min(cw, dx + img.width);
+    const y0 = Math.max(0, dy), y1 = Math.min(ch, dy + img.height);
+    if (x0 >= x1 || y0 >= y1) return;
+    const rowBytes = (x1 - x0) * 4;
+    for (let ty = y0; ty < y1; ty++) {
+      const si = ((ty - dy) * img.width + (x0 - dx)) * 4;
+      const di = (ty * cw + x0) * 4;
+      this._buffer.set(img.data.subarray(si, si + rowBytes), di);
     }
   }
 
   getImageData(x = 0, y = 0, w = this.canvas.width, h = this.canvas.height) {
     const out = new ImageDataShim(w, h);
     const cw = this.canvas.width;
-    for (let j = 0; j < h; j++) {
-      for (let i = 0; i < w; i++) {
-        const si = ((y + j) * cw + (x + i)) * 4;
-        const di = (j * w + i) * 4;
-        out.data[di] = this._buffer[si] ?? 0;
-        out.data[di + 1] = this._buffer[si + 1] ?? 0;
-        out.data[di + 2] = this._buffer[si + 2] ?? 0;
-        out.data[di + 3] = this._buffer[si + 3] ?? 255;
+    const ch = this.canvas.height;
+    if (x === 0 && y === 0 && w === cw && h === ch) {
+      out.data.set(this._buffer);
+      return out;
+    }
+    const x0 = Math.max(0, x), x1 = Math.min(cw, x + w);
+    const y0 = Math.max(0, y), y1 = Math.min(ch, y + h);
+    if (x0 < x1 && y0 < y1) {
+      const rowBytes = (x1 - x0) * 4;
+      for (let sy = y0; sy < y1; sy++) {
+        const si = (sy * cw + x0) * 4;
+        const di = ((sy - y) * w + (x0 - x)) * 4;
+        out.data.set(this._buffer.subarray(si, si + rowBytes), di);
       }
     }
     return out;

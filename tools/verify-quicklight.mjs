@@ -531,8 +531,8 @@ const PLAN_QUESTS = ['q1-watch', 'q2-law', 'q3-time', 'q4-collide', 'q5-steps', 
       let junctions = 0;
       for (const v of alleys) for (const o of v.openings) if (ids.has(o.to) && v.id < o.to) junctions++;
       check(alleys.length >= 9 && junctions >= 8, `${alleys.length} alleys meet at ${junctions} junctions: a grid, not a road`, `${alleys.length} alleys and ${junctions} junctions: not a grid`);
-      const bodies = SHAPE.bodiesOf(built);
-      const ray = new THREE.Raycaster();
+      const up = new THREE.Vector3(0, 1, 0);
+      const orig = new THREE.Vector3();
       const covered = [], packed = [];
       for (const v of alleys) {
         const r2 = v.rect, alongX = r2.maxX - r2.minX > r2.maxZ - r2.minZ;
@@ -545,18 +545,16 @@ const PLAN_QUESTS = ['q1-watch', 'q2-law', 'q3-time', 'q4-collide', 'q5-steps', 
           if (plan.volumeAt(x, z) !== v) continue;
           const y = built.getTerrainHeight(x, z);
           n++;
-          ray.set(new THREE.Vector3(x, y + 2.5, z), new THREE.Vector3(0, 1, 0));
-          ray.far = 9;
-          if (ray.intersectObjects(bodies, false).length) over++;
+          orig.set(x, y + 2.5, z);
+          if (SHAPE.rayHitsAny(built, THREE, orig, up, 9)) over++;
           for (const s of [-1, 1]) {
             const d = alongX ? new THREE.Vector3(0, 0, s) : new THREE.Vector3(s, 0, 0);
             // A sightline out through a junction, a ramp's mouth or a door is down another walk, not into a block: not counted.
             const half = (alongX ? r2.maxZ - r2.minZ : r2.maxX - r2.minX) / 2;
             if (plan.volumeAt(x + d.x * (half + 1.0), z + d.z * (half + 1.0))) continue;
-            ray.set(new THREE.Vector3(x, y + 1.8, z), d);
-            ray.far = 25;
+            orig.set(x, y + 1.8, z);
             sides++;
-            if (ray.intersectObjects(bodies, false).length) closed++;
+            if (SHAPE.rayHitsAny(built, THREE, orig, d, 25)) closed++;
           }
         }
         covered.push([v.id, over / Math.max(1, n)]);

@@ -43,7 +43,7 @@ export async function checkKettle({ fail, ok }) {
   if (C.LIME_TRIAL === C.LIME_ASKED) bad('q6-stoich stage 7: the trial is the asked amount');
 
   // No plate prints a stage's answer (a figure to be copied), and no jar's printed amount is one.
-  const answers = { 1: null, 2: ['45'], 3: ['8'], 4: ['8'], 5: ['35.1'], 6: null, 7: ['4.0', '4'], 8: ['12.2', '12'], 9: ['62'], 10: ['79.9', '80', '80.0'] };
+  const answers = { 1: null, 2: ['45'], 3: ['8'], 4: ['8'], 5: ['35.1'], 6: null, 7: ['4.0', '4'], 8: ['12.2', '12'], 9: ['55.8'], 10: ['34.6'], 11: ['62'], 12: ['59.9'], 13: ['79.9', '80', '80.0'] };
   q6.STAGES.forEach((st, i) => {
     const printed = [];
     for (const f of st.table.fixtures || []) if (f.kind === 'plaque') printed.push(...f.props.lines);
@@ -67,8 +67,8 @@ export async function checkKettle({ fail, ok }) {
   if (!near(trial5, 8.24, 0.05)) bad(`q6-stoich stage 5: the 5.0 g trial weighs ${trial5} g of salt, worked by hand 8.24`);
   const w7 = weigh(6, [put('h2', 'slot:pot.in1'), put('o2', 'slot:pot.in2'), run('pot'), put('catch', 'slot:bal.pan')]);
   if (!near(w7, 72.0, 0.01)) bad(`q6-stoich stage 7: the reaction jar weighs ${w7} g, worked by hand 72.0`);
-  const w9 = weigh(8, [put('ore', 'slot:pot.in1'), run('pot'), put('catch', 'slot:bal.pan')]);
-  if (!near(w9, 34.6, 0.01)) bad(`q6-stoich stage 9: the reaction jar weighs ${w9} g, worked by hand 34.6`);
+  const w10 = weigh(9, [put('ore', 'slot:pot.in1'), run('pot'), put('catch', 'slot:bal.pan')]);
+  if (!near(w10, 34.6, 0.01)) bad(`q6-stoich stage 10: the reaction jar weighs ${w10} g, worked by hand 34.6`);
   const gas = K.reactorRead(q6.stateFor(7, [put('lime', 'slot:pot.in1'), run('pot')]).table, 'pot').gas;
   if (!gas || !near(gas.L, 1.83, 0.01)) bad(`q6-stoich stage 8: the 7.5 g trial fills ${gas?.L} L, worked by hand 1.83`);
   // A pot that is not run weighs nothing; a jar that was never fed fills with nothing.

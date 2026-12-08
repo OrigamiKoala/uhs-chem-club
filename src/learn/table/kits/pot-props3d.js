@@ -35,21 +35,26 @@ export function buildLabContainer3d(c, {
 
   // Subtle base pad so the container sits grounded and carries a crisp readable label facing the camera.
   const padH = 0.004;
-  const padMat = own(new THREE.MeshStandardMaterial({ color: 0x24201a, roughness: 0.78, metalness: 0.12 }));
+  const glassY0 = padH + 0.0018; // Lift glass base clear of pad top to prevent bottom z-fighting across all shapes.
+  const fillY0 = glassY0 + 0.0022;
+  const padMat = own(new THREE.MeshStandardMaterial({
+    color: 0x24201a, roughness: 0.78, metalness: 0.12,
+    polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1
+  }));
   const pad = new THREE.Mesh(own(new THREE.CylinderGeometry(baseR * 1.12, baseR * 1.18, padH, 24)), padMat);
   pad.position.y = padH / 2;
   pad.castShadow = true;
   pad.receiveShadow = true;
   body.add(pad);
 
-  // Glass profile points [r, y] for LatheGeometry
+  // Glass profile points [r, y] for LatheGeometry (bottom lifted to glassY0 so it is never coplanar with pad top)
   const pts = [];
   let neckR = baseR * 0.62;
   if (shape === 'flask') {
     neckR = baseR * 0.36;
     pts.push(
-      new THREE.Vector2(0.0002, padH),
-      new THREE.Vector2(baseR * 0.96, padH),
+      new THREE.Vector2(0.0002, glassY0),
+      new THREE.Vector2(baseR * 0.96, glassY0),
       new THREE.Vector2(baseR, padH + H * 0.14),
       new THREE.Vector2(neckR * 1.06, padH + H * 0.68),
       new THREE.Vector2(neckR, padH + H * 0.96),
@@ -58,8 +63,8 @@ export function buildLabContainer3d(c, {
   } else if (shape === 'bottle' || shape === 'dropper') {
     neckR = baseR * 0.42;
     pts.push(
-      new THREE.Vector2(0.0002, padH),
-      new THREE.Vector2(baseR * 0.9, padH),
+      new THREE.Vector2(0.0002, glassY0),
+      new THREE.Vector2(baseR * 0.9, glassY0),
       new THREE.Vector2(baseR * 0.94, padH + H * 0.62),
       new THREE.Vector2(neckR, padH + H * 0.78),
       new THREE.Vector2(neckR, padH + H * 0.98),
@@ -69,8 +74,8 @@ export function buildLabContainer3d(c, {
     // 'jar' or 'gas'
     neckR = baseR * 0.78;
     pts.push(
-      new THREE.Vector2(0.0002, padH),
-      new THREE.Vector2(baseR * 0.92, padH),
+      new THREE.Vector2(0.0002, glassY0),
+      new THREE.Vector2(baseR * 0.92, glassY0),
       new THREE.Vector2(baseR * 0.96, padH + H * 0.78),
       new THREE.Vector2(neckR, padH + H * 0.88),
       new THREE.Vector2(neckR, padH + H),
@@ -86,29 +91,29 @@ export function buildLabContainer3d(c, {
       const ph = H * Math.min(0.62, Math.max(0.18, fillLevel * 0.55));
       const pMat = own(new THREE.MeshStandardMaterial({ color: col, roughness: 0.92, metalness: 0.04 }));
       const pPts = [
-        new THREE.Vector2(0.0002, padH + 0.002),
-        new THREE.Vector2(baseR * 0.84, padH + 0.002),
-        new THREE.Vector2(baseR * 0.84, padH + ph * 0.65),
-        new THREE.Vector2(baseR * 0.48, padH + ph * 0.92),
-        new THREE.Vector2(0.0002, padH + ph)
+        new THREE.Vector2(0.0002, fillY0),
+        new THREE.Vector2(baseR * 0.84, fillY0),
+        new THREE.Vector2(baseR * 0.84, fillY0 + ph * 0.65),
+        new THREE.Vector2(baseR * 0.48, fillY0 + ph * 0.92),
+        new THREE.Vector2(0.0002, fillY0 + ph)
       ];
       const powder = new THREE.Mesh(own(new THREE.LatheGeometry(pPts, 20)), pMat);
       body.add(powder);
       fill = powder;
     } else if (fillKind === 'gas') {
       const gMat = own(new THREE.MeshStandardMaterial({ color: col, roughness: 0.35, metalness: 0, transparent: true, opacity: 0.24, depthWrite: false }));
-      const gas = new THREE.Mesh(own(new THREE.CylinderGeometry(baseR * 0.84, baseR * 0.84, H * 0.74, 20)), gMat);
-      gas.position.y = padH + H * 0.4;
+      const gas = new THREE.Mesh(own(new THREE.CylinderGeometry(baseR * 0.84, baseR * 0.84, H * 0.72, 20)), gMat);
+      gas.position.y = fillY0 + H * 0.37;
       gas.renderOrder = 2;
       body.add(gas);
       fill = gas;
     } else {
       // liquid
-      const lh = H * Math.min(0.68, Math.max(0.18, fillLevel));
+      const lh = H * Math.min(0.66, Math.max(0.18, fillLevel));
       const topR = shape === 'flask' ? baseR * (1 - (lh / H) * 0.65) : baseR * 0.86;
       const lMat = own(new THREE.MeshStandardMaterial({ color: col, roughness: 0.14, metalness: 0, transparent: true, opacity: fillAlpha, depthWrite: false }));
       const liq = new THREE.Mesh(own(new THREE.CylinderGeometry(Math.max(0.002, topR), baseR * 0.86, lh, 24)), lMat);
-      liq.position.y = padH + 0.002 + lh / 2;
+      liq.position.y = fillY0 + lh / 2;
       liq.renderOrder = 2;
       body.add(liq);
       fill = liq;

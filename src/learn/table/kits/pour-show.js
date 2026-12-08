@@ -39,6 +39,13 @@ export function pourBusy(fid) {
   return Boolean(f && now() - f.seen < STALE_MS && f.busy());
 }
 
+/** Progress (0..1) of a gas-collecting reaction on fixture `fid` (1 when complete or at 3D Off). */
+export function pourGasProgress(fid) {
+  const f = FIXTURES.get(fid);
+  if (!f || now() - f.seen >= STALE_MS || !f.gasProgress) return 1;
+  return f.gasProgress();
+}
+
 /** True while any glass is showing a run, and for a moment after (so the readings are painted once it ends). */
 export function pourLive() {
   for (const f of FIXTURES.values()) if (now() - f.seen < STALE_MS && f.live()) return true;
@@ -262,7 +269,11 @@ export function pourRig(c, group) {
     const f = {
       seen: now(),
       busy: () => { for (const rec of recs.values()) if (rec.v.group.visible && rec.v.busy) return true; return false; },
-      live: () => { for (const rec of recs.values()) if (rec.v.group.visible && Number.isFinite(rec.v.showClock)) return true; return false; }
+      live: () => { for (const rec of recs.values()) if (rec.v.group.visible && Number.isFinite(rec.v.showClock)) return true; return false; },
+      gasProgress: () => {
+        for (const rec of recs.values()) if (rec.v.group.visible && rec.v.gasProgress != null) return rec.v.gasProgress;
+        return 1;
+      }
     };
     FIXTURES.set(fid, f);
     return () => { f.seen = now(); };

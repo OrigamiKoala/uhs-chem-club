@@ -25,14 +25,14 @@ import { potTable, jar, reactorFixture, weighFixture, plaqueFixture, stmt, react
 import { heapTable, heap, dock, product, limitOf, madeOf } from '../../table/kits/heap.js';
 import { molarMass, reactPlan, parseEquation, gasVolume, percentYield } from '../../engine/reactdata.js';
 
-export const meta = { stageCount: 10 };
+export const meta = { stageCount: 13 };
 
 export const VOCABULARY = [
   { term: /\bmole ratio\b/i, introducedAt: 4 },
   { term: /\blimiting reactants?\b/i, introducedAt: 6 },
   { term: /\bexcess reactants?\b/i, introducedAt: 6 },
-  { term: /\btheoretical yield\b/i, introducedAt: 9 },
-  { term: /\bpercent yield\b/i, introducedAt: 9 }
+  { term: /\btheoretical yield\b/i, introducedAt: 10 },
+  { term: /\bpercent yield\b/i, introducedAt: 11 }
 ];
 
 /** Moles and molar mass are Tallow's. */
@@ -98,7 +98,9 @@ const FE_POSSIBLE = made(EQ_ORE, { Fe2O3: gOf('Fe2O3', ORE_G) }).Fe * molarMass(
 const FE_MADE = Math.round(FE_POSSIBLE * FURNACE * 10) / 10;
 const YIELD_PCT = percentYield(FE_MADE, FE_POSSIBLE);
 
-// Stage 10: purity from elemental analysis (impure limestone measuring 32.0 % Ca).
+// Stages 12–13: purity from elemental analysis using the 100.0 g sample strategy.
+const TRIAL_CA_PCT = 24.0;
+const TRIAL_CACO3_G = (TRIAL_CA_PCT / molarMass('Ca')) * molarMass('CaCO3');
 const SAMPLE_CA_PCT = 32.0;
 const PURE_CA_PCT = (molarMass('Ca') / molarMass('CaCO3')) * 100;
 const PURITY_PCT = (SAMPLE_CA_PCT / PURE_CA_PCT) * 100;
@@ -180,7 +182,7 @@ export const STAGES = [
       entry: { id: 'g', label: 'Water made', unit: 'g' },
       widget,
       table: potTable({
-        pieces: [jar('catch', 'Reaction jar', { x: 0, y: 0 }, { catchFor: 'H2O', rxnJar: true }, { zone: 'slot:pot.out' })],
+        pieces: [jar('catch', 'Jar', { x: 0, y: 0 }, { catchFor: 'H2O', rxnJar: true }, { zone: 'slot:pot.out' })],
         fixtures: [r.fixture, b.fixture, plaqueFixture('eq', 'Equation', { x: 121, y: 10 }, ['2 H₂ + O₂ → 2 H₂O'], { w: 52 })],
         zones: { slots: [...r.slots, b.slot] }
       }),
@@ -312,7 +314,7 @@ export const STAGES = [
       table: potTable({
         pieces: [
           jar('cl2', 'Chlorine', { x: 14, y: 55 }, { species: 'Cl2', grams: CL2_TRIAL, shown: `${CL2_TRIAL.toFixed(1)} g` }),
-          jar('catch', 'Reaction jar', { x: 0, y: 0 }, { catchFor: 'NaCl', rxnJar: true }, { zone: 'slot:pot.out' })
+          jar('catch', 'Jar', { x: 0, y: 0 }, { catchFor: 'NaCl', rxnJar: true }, { zone: 'slot:pot.out' })
         ],
         fixtures: [
           r.fixture, b.fixture,
@@ -410,7 +412,7 @@ export const STAGES = [
         pieces: [
           jar('h2', 'Hydrogen', { x: 14, y: 55 }, { species: 'H2', grams: S6.H2, shown: `${S6.H2.toFixed(1)} g` }),
           jar('o2', 'Oxygen', { x: 36, y: 55 }, { species: 'O2', grams: S6.O2, shown: `${S6.O2.toFixed(1)} g` }),
-          jar('catch', 'Reaction jar', { x: 0, y: 0 }, { catchFor: 'H2O', rxnJar: true }, { zone: 'slot:pot.out' })
+          jar('catch', 'Jar', { x: 0, y: 0 }, { catchFor: 'H2O', rxnJar: true }, { zone: 'slot:pot.out' })
         ],
         fixtures: [
           r.fixture, b.fixture,
@@ -482,62 +484,178 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 9 */
   (() => {
-    const r = reactorFixture('pot', { x: 47, y: 24 }, { eq: EQ_ORE, seats: 1, plenty: ['CO'], out: 'Fe', yieldFrac: FURNACE, window: false, title: 'Furnace' });
-    const b = weighFixture('bal', { x: 112, y: 40 });
     return {
-      id: 's9-yield',
-      title: 'What the Furnace Keeps',
-      briefing: {
-        title: 'Theoretical and Percent Yield',
-        body: 'The most product a balanced equation allows is the theoretical yield. Percent yield compares what you actually made to that theoretical yield.\n\n(3.0 g actual ÷ 4.0 g theoretical) × 100% = 75%'
-      },
-      prompt: 'What is the percent yield of iron from this furnace?',
-      entry: { id: 'pct', label: 'Percent made', unit: '%' },
+      id: 's9-yield-predict',
+      title: 'Predict the Iron',
+      prompt: `How many grams of iron should ${ORE_G.toFixed(1)} g of iron ore (Fe₂O₃) make according to the balanced equation?`,
+      entry: { id: 'g', label: 'Expected iron', unit: 'g' },
       widget,
       table: potTable({
-        pieces: [
-          jar('ore', 'Iron ore', { x: 14, y: 55 }, { species: 'Fe2O3', grams: ORE_G, shown: `${ORE_G.toFixed(1)} g` }),
-          jar('catch', 'Reaction jar', { x: 0, y: 0 }, { catchFor: 'Fe', rxnJar: true }, { zone: 'slot:pot.out' })
-        ],
+        pieces: [],
         fixtures: [
-          r.fixture, b.fixture,
-          plaqueFixture('eq', 'Equation and listed masses', { x: 121, y: 11 }, ['Fe₂O₃ + 3 CO → 2 Fe + 3 CO₂', 'Fe₂O₃ 159.6 g/mol', 'Fe 55.8 g/mol'], { w: 56 })
+          plaqueFixture('eq', 'Equation and listed masses', { x: 88, y: 18 }, [
+            'Fe₂O₃ + 3 CO → 2 Fe + 3 CO₂',
+            `Ore fed: ${ORE_G.toFixed(1)} g Fe₂O₃ (plenty of CO)`,
+            'Fe₂O₃: 159.6 g/mol',
+            'Fe: 55.8 g/mol'
+          ], { w: 68 })
         ],
-        zones: { slots: [...r.slots, b.slot] }
+        zones: { slots: [] }
       }),
       hints: [
-        'Compare the actual iron on the balance with the theoretical iron the equation allows from 79.8 g of ore.',
-        'Find how many moles of Fe₂O₃ are in 79.8 g, then how many grams of Fe the equation allows.',
-        'Divide the actual iron weighed on the balance by the theoretical yield, then multiply by 100.'
+        'Look at the starting mass of Fe₂O₃ and the molar masses on the plaque.',
+        'Find how many moles of Fe₂O₃ are in 79.8 g, then use the 1 Fe₂O₃ : 2 Fe ratio.',
+        'Convert 79.8 g Fe₂O₃ → moles → moles of Fe → grams of Fe using 55.8 g/mol.'
       ],
       check(state) {
-        const t = state.table;
-        const v = typedValue(t, 'pct');
-        if (!(v > 0)) return { ok: false, notYet: true, msg: 'Type the percent.' };
-        if (!runsOf(t, 'pot').length) return { ok: false, notYet: true, msg: 'Run the furnace and weigh the reaction jar first.' };
-        if (within(v, YIELD_PCT, 1)) return { ok: true };
-        const w = weighed(t, 'bal');
-        const trial = w != null && w > 0 ? ` ${fixed(w, 1)} g is the mass of iron the furnace made — compare it to the maximum iron allowed from ${ORE_G.toFixed(1)} g of ore.` : ' Weigh the reaction jar on the balance.';
-        return { ok: false, msg: `${fixed(v, 1)}% is not the percent yield.${trial}` };
+        const v = typedValue(state.table, 'g');
+        if (!(v > 0)) return { ok: false, notYet: true, msg: 'Type the expected mass of iron in grams.' };
+        if (within(v, FE_POSSIBLE, 0.6)) return { ok: true };
+        return { ok: false, msg: `${fixed(v, 1)} g does not match what the equation predicts from ${ORE_G.toFixed(1)} g of Fe₂O₃.` };
       },
       reward: {
-        log: '34.6 g of the 55.8 g possible: 62%.',
-        title: 'Percent Yield',
-        body: 'The equation allows 55.8 g (the theoretical yield), but real furnaces lose some material or react incompletely; 34.6 g is a 62% yield.'
+        log: 'The equation predicts 55.8 g of iron from 79.8 g of ore.',
+        title: 'Now Run the Furnace',
+        body: 'The balanced equation predicts 55.8 g of iron. Next, run the real furnace with 79.8 g of ore and see how much iron actually comes out.'
       }
     };
   })(),
 
   /* ---------------------------------------------------------------- 10 */
   (() => {
+    const r = reactorFixture('pot', { x: 47, y: 24 }, { eq: EQ_ORE, seats: 1, plenty: ['CO'], out: 'Fe', yieldFrac: FURNACE, window: false, title: 'Furnace' });
+    const b = weighFixture('bal', { x: 112, y: 40 });
     return {
-      id: 's10-purity',
-      title: 'Purity From Elemental Mass',
-      briefing: {
-        title: 'Sample Purity',
-        body: 'A pure compound always has the same mass percent of each element. Impurities that contain no calcium dilute that percentage in proportion to how much pure compound is present.'
+      id: 's10-yield-actual',
+      title: 'Run the Furnace',
+      prompt: 'The equation predicted 55.8 g of iron — run the furnace with 79.8 g of ore and weigh how much iron it actually makes.',
+      entry: { id: 'g', label: 'Actual iron', unit: 'g' },
+      widget,
+      table: potTable({
+        pieces: [
+          jar('ore', 'Iron ore', { x: 14, y: 55 }, { species: 'Fe2O3', grams: ORE_G, shown: `${ORE_G.toFixed(1)} g` }),
+          jar('catch', 'Jar', { x: 0, y: 0 }, { catchFor: 'Fe', rxnJar: true }, { zone: 'slot:pot.out' })
+        ],
+        fixtures: [
+          r.fixture, b.fixture,
+          plaqueFixture('eq', 'Predicted iron', { x: 121, y: 11 }, ['Fe₂O₃ + 3 CO → 2 Fe + 3 CO₂', 'Equation predicted: 55.8 g Fe'], { w: 56 })
+        ],
+        zones: { slots: [...r.slots, b.slot] }
+      }),
+      hints: [
+        'Place the 79.8 g iron ore jar in the furnace and press Run.',
+        'Drag the jar from the furnace onto the balance to measure the iron produced.',
+        'Type the exact mass in grams shown on the balance.'
+      ],
+      check(state) {
+        const t = state.table;
+        const v = typedValue(t, 'g');
+        if (!(v > 0)) return { ok: false, notYet: true, msg: 'Type the mass of iron shown on the balance.' };
+        if (!runsOf(t, 'pot').length) return { ok: false, notYet: true, msg: 'Run the furnace and weigh the iron on the balance first.' };
+        if (within(v, FE_MADE, 0.3)) return { ok: true };
+        const w = weighed(t, 'bal');
+        const note = w != null && w > 0 ? ` Look at the balance reading (${fixed(w, 1)} g).` : ' Drag the jar onto the balance to weigh the iron.';
+        return { ok: false, msg: `${fixed(v, 1)} g does not match what the furnace actually made.${note}` };
       },
-      prompt: 'If lab analysis measures 32.0% calcium in impure limestone, what percent of the sample is pure CaCO₃?',
+      reward: {
+        log: 'The furnace made 34.6 g of iron instead of the 55.8 g predicted.',
+        title: 'Theoretical vs. Actual Yield',
+        body: '55.8 g is the theoretical yield — what the equation would make if every atom reacted with zero loss. Real furnaces lose material and leave some ore unreacted, so the actual yield was only 34.6 g.'
+      }
+    };
+  })(),
+
+  /* ---------------------------------------------------------------- 11 */
+  (() => {
+    return {
+      id: 's11-yield-pct',
+      title: 'Percent Yield',
+      briefing: {
+        title: 'Why Real Reactions Make Less',
+        body: 'Theoretical yield is the maximum product the equation predicts with no losses, whereas real furnaces lose material or leave some ore unreacted so the actual yield is lower. Percent yield compares the two: (actual yield ÷ theoretical yield) × 100%.'
+      },
+      prompt: 'What is the percent yield when the furnace actually makes 34.6 g of iron out of the 55.8 g predicted?',
+      entry: { id: 'pct', label: 'Percent yield', unit: '%' },
+      widget,
+      table: potTable({
+        pieces: [],
+        fixtures: [
+          plaqueFixture('eq', 'Furnace results', { x: 88, y: 18 }, [
+            `Ore fed: ${ORE_G.toFixed(1)} g Fe₂O₃`,
+            `Theoretical yield (equation): ${FE_POSSIBLE.toFixed(1)} g Fe`,
+            `Actual yield (furnace): ${FE_MADE.toFixed(1)} g Fe`
+          ], { w: 68 })
+        ],
+        zones: { slots: [] }
+      }),
+      hints: [
+        'Compare the actual yield (34.6 g) with the theoretical yield (55.8 g) on the plaque.',
+        'Find what fraction of the 55.8 g maximum the furnace actually produced.',
+        'Divide 34.6 g by 55.8 g, then multiply by 100 to get the percent yield.'
+      ],
+      check(state) {
+        const v = typedValue(state.table, 'pct');
+        if (!(v > 0)) return { ok: false, notYet: true, msg: 'Type the percent yield.' };
+        if (within(v, YIELD_PCT, 1)) return { ok: true };
+        return { ok: false, msg: `${fixed(v, 1)}% does not match ${FE_MADE.toFixed(1)} g out of ${FE_POSSIBLE.toFixed(1)} g.` };
+      },
+      reward: {
+        log: '34.6 g of the 55.8 g possible: 62% yield.',
+        title: 'Percent Yield',
+        body: '34.6 g ÷ 55.8 g × 100% = 62%. Percent yield measures how close a real reaction came to the equation\'s maximum.'
+      }
+    };
+  })(),
+
+  /* ---------------------------------------------------------------- 12 */
+  (() => {
+    return {
+      id: 's12-purity-grams',
+      title: 'Pretend You Have 100 g',
+      briefing: {
+        title: 'Using a 100 g Sample',
+        body: 'When a lab report only gives a percentage of an element, pretend you have 100.0 g of the impure rock so 24.0% calcium becomes 24.0 g of Ca. Convert grams of Ca → moles of Ca → moles of CaCO₃ → grams of pure CaCO₃.'
+      },
+      prompt: 'How many grams of pure CaCO₃ are in a 100.0 g sample of impure limestone that contains 24.0% calcium (24.0 g Ca)?',
+      entry: { id: 'g', label: 'Pure CaCO₃', unit: 'g' },
+      widget,
+      table: potTable({
+        pieces: [],
+        fixtures: [
+          plaqueFixture('eq', '100.0 g limestone sample', { x: 88, y: 18 }, [
+            'Pretend sample: 100.0 g impure limestone',
+            'Calcium measured: 24.0% → 24.0 g Ca (impurities have no Ca)',
+            'Ca: 40.08 g/mol   ·   CaCO₃: 100.09 g/mol',
+            '1 mol CaCO₃ contains 1 mol Ca'
+          ], { w: 76 })
+        ],
+        zones: { slots: [] }
+      }),
+      hints: [
+        'Start with the 24.0 g of calcium inside the 100.0 g sample.',
+        'Divide 24.0 g of Ca by Ca\'s molar mass (40.08 g/mol) to find moles of Ca — which equals moles of CaCO₃.',
+        'Multiply those moles of CaCO₃ by 100.09 g/mol to find grams of pure CaCO₃.'
+      ],
+      check(state) {
+        const v = typedValue(state.table, 'g');
+        if (!(v > 0)) return { ok: false, notYet: true, msg: 'Type the grams of pure CaCO₃.' };
+        if (within(v, TRIAL_CACO3_G, 0.8)) return { ok: true };
+        return { ok: false, msg: `${fixed(v, 1)} g does not match the mass of CaCO₃ that holds 24.0 g of Ca.` };
+      },
+      reward: {
+        log: '24.0 g Ca in 100.0 g rock comes from 59.9 g of pure CaCO₃ (59.9% pure).',
+        title: 'From Grams in 100 g to Percent',
+        body: '24.0 g Ca is 0.599 mol Ca, which comes from 59.9 g of pure CaCO₃. Out of 100.0 g total, 59.9 g is simply 59.9% pure.'
+      }
+    };
+  })(),
+
+  /* ---------------------------------------------------------------- 13 */
+  (() => {
+    return {
+      id: 's13-purity',
+      title: 'Purity From Elemental Mass',
+      prompt: 'If a new limestone sample measures 32.0% calcium (impurities have no Ca), pretend you have 100.0 g — what percent is pure CaCO₃?',
       entry: { id: 'pct', label: 'Sample purity', unit: '%' },
       widget,
       table: potTable({
@@ -545,27 +663,27 @@ export const STAGES = [
         fixtures: [
           plaqueFixture('eq', 'Elemental analysis and molar masses', { x: 88, y: 18 }, [
             'Sample: 32.0% Ca (impurities have no Ca)',
-            'CaCO₃: 100.09 g/mol',
-            'Ca: 40.08 g/mol'
-          ], { w: 68 })
+            'Ca: 40.08 g/mol   ·   CaCO₃: 100.09 g/mol',
+            '1 mol CaCO₃ contains 1 mol Ca'
+          ], { w: 72 })
         ],
         zones: { slots: [] }
       }),
       hints: [
-        'Look at the molar masses of Ca and CaCO₃ on the plaque.',
-        'Find what percent of pure CaCO₃ is calcium by dividing Ca\'s molar mass (40.08) by CaCO₃\'s molar mass (100.09).',
-        'Pure CaCO₃ is 40.04% calcium, while this sample measures 32.0% calcium — divide measured % by pure % to find purity.'
+        'Pretend you have 100.0 g of the limestone sample, so 32.0% calcium means 32.0 g of Ca.',
+        'Convert 32.0 g of Ca to moles using 40.08 g/mol — that equals the moles of pure CaCO₃.',
+        'Multiply those moles by 100.09 g/mol to get grams of pure CaCO₃ in 100.0 g, which is the percent purity.'
       ],
       check(state) {
         const v = typedValue(state.table, 'pct');
         if (!(v > 0)) return { ok: false, notYet: true, msg: 'Type the percent.' };
         if (within(v, PURITY_PCT, 1)) return { ok: true };
-        return { ok: false, msg: `${fixed(v, 1)}% is not the purity. 32.0% is the calcium percent of the sample — compare it to the calcium percent of pure CaCO₃.` };
+        return { ok: false, msg: `${fixed(v, 1)}% is not the purity of a sample measuring 32.0% calcium.` };
       },
       reward: {
-        log: '32.0% Ca vs 40.04% Ca in pure CaCO₃ gives 79.9% purity.',
+        log: '32.0 g Ca in 100.0 g rock gives 79.9 g pure CaCO₃ (79.9% purity).',
         title: 'Elemental Purity',
-        body: 'Pure CaCO₃ is 40.04% calcium, so a sample measuring 32.0% calcium is 79.9% pure CaCO₃.'
+        body: 'In 100.0 g of limestone, 32.0 g of Ca comes from 79.9 g of pure CaCO₃ — so the sample is 79.9% pure.'
       }
     };
   })()
@@ -605,7 +723,10 @@ export const SOLUTIONS = [
   [joinTo('h1', 'o1'), joinTo('h2', 'o1'), put('o1', 'container:dock'), ...makes(9), typed('made', '9')],
   [put('h2', 'slot:pot.in1'), put('o2', 'slot:pot.in2'), run('pot'), put('catch', 'slot:bal.pan'), typed('g', '4.0')],
   [put('lime', 'slot:pot.in1'), run('pot'), typed('L', '12.2')],
-  [put('ore', 'slot:pot.in1'), run('pot'), put('catch', 'slot:bal.pan'), typed('pct', '62')],
+  [typed('g', '55.8')],
+  [put('ore', 'slot:pot.in1'), run('pot'), put('catch', 'slot:bal.pan'), typed('g', '34.6')],
+  [typed('pct', '62')],
+  [typed('g', '59.9')],
   [typed('pct', '79.9')]
 ];
 
@@ -619,7 +740,10 @@ export const MISSES = [
   [joinTo('h1', 'o1'), joinTo('h2', 'o1'), put('o1', 'container:dock'), ...makes(9), typed('made', '11')],
   [put('h2', 'slot:pot.in1'), put('o2', 'slot:pot.in2'), run('pot'), put('catch', 'slot:bal.pan'), typed('g', '0')],
   [put('lime', 'slot:pot.in1'), run('pot'), typed('L', '22.4')],
-  [put('ore', 'slot:pot.in1'), run('pot'), put('catch', 'slot:bal.pan'), typed('pct', '100')],
+  [typed('g', '27.9')],
+  [put('ore', 'slot:pot.in1'), run('pot'), put('catch', 'slot:bal.pan'), typed('g', '55.8')],
+  [typed('pct', '100')],
+  [typed('g', '24')],
   [typed('pct', '32')]
 ];
 

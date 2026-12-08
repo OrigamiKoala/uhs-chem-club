@@ -49,22 +49,52 @@ export function benchGround(world) {
   return { heights, lo, hi, span: hi - lo };
 }
 
+/** Precomputed world AABBs for every body mesh, cached on the world for fast ray culling. */
+function bodyBoxesOf(world, THREE) {
+  if (world.__shapeBodyBoxes) return world.__shapeBodyBoxes;
+  const boxes = [];
+  for (const o of bodiesOf(world)) {
+    if (o.isInstancedMesh && !o.boundingBox) o.computeBoundingBox();
+    const box = new THREE.Box3().setFromObject(o);
+    if (!box.isEmpty()) boxes.push({ o, box });
+  }
+  world.__shapeBodyBoxes = boxes;
+  return boxes;
+}
+
+const _rayHit = { pt: null };
+/** Fast boolean raycast against `bodiesOf(world)`: culls by cached world AABB and exits on the very first hit. */
+export function rayHitsAny(world, THREE, origin, dir, far) {
+  const boxes = bodyBoxesOf(world, THREE);
+  const ray = world.__shapeRay || (world.__shapeRay = new THREE.Raycaster());
+  const pt = _rayHit.pt || (_rayHit.pt = new THREE.Vector3());
+  ray.set(origin, dir);
+  ray.far = far;
+  const far2 = far * far;
+  for (let i = 0; i < boxes.length; i++) {
+    const { o, box } = boxes[i];
+    if (!box.containsPoint(origin)) {
+      if (!ray.ray.intersectBox(box, pt)) continue;
+      if (pt.distanceToSquared(origin) > far2) continue;
+    }
+    if (ray.intersectObject(o, false).length) return true;
+  }
+  return false;
+}
+
 /** `[{ id, roof, closed, code, housed }]`, the reading `world-shape.mjs` prints. */
 export function housing(world, THREE) {
-  const bodies = bodiesOf(world);
-  const ray = new THREE.Raycaster();
+  const up = new THREE.Vector3(0, 1, 0);
+  const dir = new THREE.Vector3();
   return world.data.sites.map((s, i) => {
     const [x, z] = marksOf(world)[i];
     const eye = new THREE.Vector3(x, world.getTerrainHeight(x, z) + EYE, z);
-    ray.far = 14;
-    ray.set(eye, new THREE.Vector3(0, 1, 0));
-    const roof = ray.intersectObjects(bodies, false).length > 0;
-    ray.far = 12;
+    const roof = rayHitsAny(world, THREE, eye, up, 14);
     let closed = 0;
     for (let k = 0; k < 8; k++) {
       const a = k * Math.PI / 4;
-      ray.set(eye, new THREE.Vector3(Math.sin(a), 0, Math.cos(a)));
-      if (ray.intersectObjects(bodies, false).length) closed++;
+      dir.set(Math.sin(a), 0, Math.cos(a));
+      if (rayHitsAny(world, THREE, eye, dir, 12)) closed++;
     }
     return { id: s.id, roof, closed, code: (roof ? 'R' : '-') + closed, housed: roof && closed >= 4 };
   });
@@ -122,9 +152,7 @@ export function twoColumns(data, tol = 3) {
  * of the plate that meets nothing on the way.
  */
 export function platesInView(world, THREE, eye) {
-  const bodies = bodiesOf(world);
   const from = new THREE.Vector3(...eye);
-  const ray = new THREE.Raycaster();
   const seen = [];
   for (const site of world.data.sites) {
     const a = world.benchAnchor(site.questId);
@@ -134,9 +162,7 @@ export function platesInView(world, THREE, eye) {
     for (const lx of [-2, 0, 2]) {
       const to = new THREE.Vector3(a.position[0] + lx * cos, a.topY + 0.25, a.position[2] - lx * sin);
       const d = from.distanceTo(to);
-      ray.set(from, to.clone().sub(from).normalize());
-      ray.far = d - 0.6;
-      if (!ray.intersectObjects(bodies, false).length) { open = true; break; }
+      if (!rayHitsAny(world, THREE, from, to.clone().sub(from).normalize(), d - 0.6)) { open = true; break; }
     }
     if (open) seen.push(site.id);
   }
@@ -222,6 +248,16 @@ export function flood(world, { bound = 100, cell = 0.5, radius = 0.25, step = 0.
  * @returns {string[]} the first few offenders
  */
 export function lowBodies(world, THREE, cells, { from = 0.35, clear = 2.4, every = 5, allow = null, skip = null } = {}) {
+  if (!cells.length) return [];
+  let cMinX = Infinity, cMaxX = -Infinity, cMinZ = Infinity, cMaxZ = -Infinity, cMinH = Infinity, cMaxH = -Infinity;
+  for (let k = 0; k < cells.length; k += every) {
+    const [x, z, h] = cells[k];
+    if (x < cMinX) cMinX = x; if (x > cMaxX) cMaxX = x;
+    if (z < cMinZ) cMinZ = z; if (z > cMaxZ) cMaxZ = z;
+    if (h < cMinH) cMinH = h; if (h > cMaxH) cMaxH = h;
+  }
+  const bandMinY = cMinH + from, bandMaxY = cMaxH + clear;
+
   const bodies = bodiesOf(world).filter(o => !(skip && skip(o)));
   const CELL = 4;
   const key = (ix, iz) => ix * 8192 + iz;
@@ -234,44 +270,71 @@ export function lowBodies(world, THREE, cells, { from = 0.35, clear = 2.4, every
   };
 
   const vA = new THREE.Vector3(), vB = new THREE.Vector3(), vC = new THREE.Vector3();
-  for (const o of bodies) {
-    const box = new THREE.Box3().setFromObject(o);
-    if (box.isEmpty()) continue;
-    const x0 = Math.floor(box.min.x / CELL), x1 = Math.floor(box.max.x / CELL);
-    const z0 = Math.floor(box.min.z / CELL), z1 = Math.floor(box.max.z / CELL);
-    const span = (x1 - x0 + 1) * (z1 - z0 + 1);
-    const pos = o.geometry?.attributes?.position;
-    const triCount = pos ? (o.geometry.index ? o.geometry.index.count : pos.count) / 3 : 0;
-
-    // Large spanning meshes (terrain, merged statics) are bucketed per-triangle so rays only test local triangles.
-    if (!o.isInstancedMesh && !Array.isArray(o.material) && span > 64 && triCount > 500) {
-      const idx = o.geometry.index;
-      const mat = o.matrixWorld;
-      const side = o.material ? o.material.side : THREE.FrontSide;
-      const doubleSide = side === THREE.DoubleSide;
-      const flip = side === THREE.BackSide;
-      for (let t = 0; t < triCount; t++) {
-        const i0 = idx ? idx.getX(t * 3) : t * 3;
-        const i1 = idx ? idx.getX(t * 3 + 1) : t * 3 + 1;
-        const i2 = idx ? idx.getX(t * 3 + 2) : t * 3 + 2;
-        vA.fromBufferAttribute(pos, i0).applyMatrix4(mat);
-        vB.fromBufferAttribute(pos, flip ? i2 : i1).applyMatrix4(mat);
-        vC.fromBufferAttribute(pos, flip ? i1 : i2).applyMatrix4(mat);
-        const minX = Math.min(vA.x, vB.x, vC.x), maxX = Math.max(vA.x, vB.x, vC.x);
-        const minY = Math.min(vA.y, vB.y, vC.y), maxY = Math.max(vA.y, vB.y, vC.y);
-        const minZ = Math.min(vA.z, vB.z, vC.z), maxZ = Math.max(vA.z, vB.z, vC.z);
-        const tri = {
-          o, doubleSide, minX, maxX, minY, maxY, minZ, maxZ,
-          ax: vA.x, ay: vA.y, az: vA.z,
-          bx: vB.x, by: vB.y, bz: vB.z,
-          cx: vC.x, cy: vC.y, cz: vC.z
-        };
-        const tx0 = Math.floor(minX / CELL), tx1 = Math.floor(maxX / CELL);
-        const tz0 = Math.floor(minZ / CELL), tz1 = Math.floor(maxZ / CELL);
-        for (let ix = tx0; ix <= tx1; ix++) {
-          for (let iz = tz0; iz <= tz1; iz++) addTo(triGrid, key(ix, iz), tri);
-        }
+  const instMat = new THREE.Matrix4(), fullMat = new THREE.Matrix4(), instBox = new THREE.Box3();
+  const addTriangles = (o, pos, idx, mat, side) => {
+    const doubleSide = side === THREE.DoubleSide;
+    const flip = side === THREE.BackSide;
+    const triCount = (idx ? idx.count : pos.count) / 3;
+    for (let t = 0; t < triCount; t++) {
+      const i0 = idx ? idx.getX(t * 3) : t * 3;
+      const i1 = idx ? idx.getX(t * 3 + 1) : t * 3 + 1;
+      const i2 = idx ? idx.getX(t * 3 + 2) : t * 3 + 2;
+      vA.fromBufferAttribute(pos, i0).applyMatrix4(mat);
+      vB.fromBufferAttribute(pos, flip ? i2 : i1).applyMatrix4(mat);
+      vC.fromBufferAttribute(pos, flip ? i1 : i2).applyMatrix4(mat);
+      const minX = Math.min(vA.x, vB.x, vC.x), maxX = Math.max(vA.x, vB.x, vC.x);
+      if (maxX < cMinX || minX > cMaxX) continue;
+      const minZ = Math.min(vA.z, vB.z, vC.z), maxZ = Math.max(vA.z, vB.z, vC.z);
+      if (maxZ < cMinZ || minZ > cMaxZ) continue;
+      const minY = Math.min(vA.y, vB.y, vC.y), maxY = Math.max(vA.y, vB.y, vC.y);
+      if (maxY < bandMinY || minY > bandMaxY) continue;
+      const tri = {
+        o, doubleSide, minX, maxX, minY, maxY, minZ, maxZ,
+        ax: vA.x, ay: vA.y, az: vA.z,
+        bx: vB.x, by: vB.y, bz: vB.z,
+        cx: vC.x, cy: vC.y, cz: vC.z
+      };
+      const tx0 = Math.floor(minX / CELL), tx1 = Math.floor(maxX / CELL);
+      const tz0 = Math.floor(minZ / CELL), tz1 = Math.floor(maxZ / CELL);
+      for (let ix = tx0; ix <= tx1; ix++) {
+        for (let iz = tz0; iz <= tz1; iz++) addTo(triGrid, key(ix, iz), tri);
       }
+    }
+  };
+
+  for (const o of bodies) {
+    const pos = o.geometry?.attributes?.position;
+    if (!pos) continue;
+    if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
+    const geoBox = o.geometry.boundingBox;
+    if (!geoBox || geoBox.isEmpty()) continue;
+
+    if (o.isInstancedMesh) {
+      const idx = o.geometry.index;
+      const mat0 = Array.isArray(o.material) ? o.material[0] : o.material;
+      const side = mat0 ? mat0.side : THREE.FrontSide;
+      for (let ii = 0; ii < o.count; ii++) {
+        o.getMatrixAt(ii, instMat);
+        fullMat.multiplyMatrices(o.matrixWorld, instMat);
+        instBox.copy(geoBox).applyMatrix4(fullMat);
+        if (instBox.max.x < cMinX || instBox.min.x > cMaxX || instBox.max.z < cMinZ || instBox.min.z > cMaxZ || instBox.max.y < bandMinY || instBox.min.y > bandMaxY) continue;
+        addTriangles(o, pos, idx, fullMat, side);
+      }
+      continue;
+    }
+
+    const box = geoBox.clone().applyMatrix4(o.matrixWorld);
+    if (box.isEmpty()) continue;
+    if (box.max.x < cMinX || box.min.x > cMaxX || box.max.z < cMinZ || box.min.z > cMaxZ || box.max.y < bandMinY || box.min.y > bandMaxY) continue;
+    const x0 = Math.floor(Math.max(box.min.x, cMinX) / CELL), x1 = Math.floor(Math.min(box.max.x, cMaxX) / CELL);
+    const z0 = Math.floor(Math.max(box.min.z, cMinZ) / CELL), z1 = Math.floor(Math.min(box.max.z, cMaxZ) / CELL);
+    const triCount = (o.geometry.index ? o.geometry.index.count : pos.count) / 3;
+
+    // Bucket per-triangle for any mesh with more than 32 triangles (including multi-material meshes) so vertical rays never brute-force.
+    if (triCount > 32) {
+      const mat0 = Array.isArray(o.material) ? o.material[0] : o.material;
+      const side = mat0 ? mat0.side : THREE.FrontSide;
+      addTriangles(o, pos, o.geometry.index, o.matrixWorld, side);
     } else {
       const entry = { o, box };
       for (let ix = x0; ix <= x1; ix++) {

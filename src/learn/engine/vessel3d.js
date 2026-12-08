@@ -27,13 +27,14 @@ import { molecule, ionsOf, isMetal, speciesKey, splitCharge } from './molecules3
 import { pourTimeline } from './pour-timeline.js';
 
 const TAU = Math.PI * 2;
-// Slow enough to follow by eye: a student should see each thing arrive, meet and change.
+// Slow enough to follow by eye: pouring stays brisk (pour-timeline.js), while the reaction itself unfolds clearly.
 const POUR_DUR = 0.7;    // seconds a poured sample takes to drop into the flask (a glass with no containers to pour from)
 const FALL = 0.45;       // seconds one particle takes to fall from a container's mouth to its place in the glass
-const MEET = 1.2;        // seconds reactants swim and meet before transforming/precipitating
-const GROW = 0.35;        // seconds a product takes to appear
-const SETTLE = 1.0;      // seconds a particle takes to reach its place in a solid
-const FADE = 0.3;        // seconds a used-up particle takes to fade
+const MEET = 2.4;        // seconds reactants swim and meet before transforming/precipitating
+const GROW = 0.9;        // seconds a product takes to appear
+const SETTLE = 1.5;      // seconds a particle takes to reach its place in a solid
+const FADE = 0.75;       // seconds a used-up particle takes to fade
+const ESCAPE_DUR = 3.8;  // seconds a finite gas-evolution cloud rises and finishes
 const WATER_TINT = '#6f8fb0';
 const GLASS = 0xd6dcdf;
 
@@ -275,6 +276,29 @@ export function createVessel(THREE, { own = m => m, mats = {}, shape = 'beaker',
   group.add(grains);
   const grainSeed = Array.from({ length: GRAINS }, (_, i) => { const r = rng(9001 + i); return [r(), r(), r(), r()]; });
 
+  /* --- pale rising gas cloud (symbolizes gas rising out of an open vessel with gas molecules inside it) --- */
+  const cloudGroup = new THREE.Group();
+  cloudGroup.name = 'gas-cloud';
+  cloudGroup.visible = false;
+  const cloudMat = own(new THREE.MeshStandardMaterial({
+    color: 0xe6e2d8, roughness: 0.95, metalness: 0, transparent: true, opacity: 0.24, depthWrite: false
+  }));
+  const cloudPuffs = [];
+  const puffGeo = own(new THREE.SphereGeometry(1, 14, 10));
+  const puffSeeds = [
+    [0, 0, 0, 1.0], [-0.48, 0.16, 0.22, 0.78], [0.5, 0.12, -0.18, 0.82],
+    [-0.22, 0.42, -0.32, 0.72], [0.28, 0.38, 0.3, 0.74], [0, -0.26, 0.24, 0.68],
+    [-0.36, -0.14, -0.22, 0.66], [0.34, -0.18, 0.18, 0.64]
+  ];
+  for (const [px, py, pz, ps] of puffSeeds) {
+    const m = new THREE.Mesh(puffGeo, cloudMat);
+    m.userData.base = [px, py, pz, ps];
+    m.renderOrder = 4;
+    cloudGroup.add(m);
+    cloudPuffs.push(m);
+  }
+  group.add(cloudGroup);
+
   /* --- floating readable labels on solute ions/molecules or crates --- */
   const labelGroup = new THREE.Group();
   labelGroup.name = 'vessel-labels';
@@ -329,7 +353,8 @@ export function createVessel(THREE, { own = m => m, mats = {}, shape = 'beaker',
     gasFloor: floor, liquidTint: WATER_TINT, warm: 1, showLabels: false, style: 'molecules', scaleMul: 1, labelPrefix: '',
     // The pour and reaction being shown: its clock (Infinity when nothing is being shown), when it is over, the pours' timeline, the
     // level the liquid reaches, each pour's share of that level, and whether (and from when) the liquid turns cloudy.
-    showClock: Infinity, showEnd: 0, tl: null, levelTarget: floor, levelShares: null, cloudy: false, cloudyAt: 0
+    showClock: Infinity, showEnd: 0, tl: null, levelTarget: floor, levelShares: null, liquidFromProduct: false, cloudy: false, cloudyAt: 0,
+    finiteEscape: false, gasCloud: false, escapeAt: 0, escapeDur: ESCAPE_DUR
   };
   const showing = () => Number.isFinite(st.showClock) && st.showClock < st.showEnd;
 
@@ -516,16 +541,33 @@ export function createVessel(THREE, { own = m => m, mats = {}, shape = 'beaker',
       const [y0, y1] = roomOf(p);
       if (p.phase === 'g') {
         if (p.escape && !st.sealed) {
-          // A gas leaving an open glass: rises through any liquid as a bubble, then flies out of the mouth.
-          if (p.pos[1] < st.level) { p.vel[0] *= 0.9; p.vel[2] *= 0.9; p.vel[1] = speedOf('aq') * 4; }
-          else if (p.vel[1] < speedOf('g') * 0.3) p.vel[1] += speedOf('g') * dt * 2;
-          for (let i = 0; i < 3; i++) p.pos[i] += p.vel[i] * dt;
-          p.leaving = true;
-          confine(p, floor, top, true);
-          if (p.pos[1] > top + h * 0.35) {
-            const src = st.level > floor + 0.002 ? st.level * (0.2 + 0.6 * rand()) : floor + 0.004;
-            const q = pointIn(src, src, p.mol.radius * st.u, rand);
-            p.pos = q; p.vel = randomVel('g', rand); p.vel[1] = Math.abs(p.vel[1]);
+          if (st.finiteEscape) {
+            // Finite gas evolution: rises gently inside the pale rising gas cloud without shrinking or looping infinitely.
+            const prog = Number.isFinite(st.showClock) ? clamp((st.showClock - st.escapeAt) / st.escapeDur, 0, 1) : 1;
+            const cloudY = top * 0.75 + prog * (h * 1.15);
+            const spread = innerMin * (0.22 + 0.18 * prog);
+            const ang = p.seed * TAU + st.clock * 0.9;
+            const tx = Math.cos(ang) * spread * (0.45 + 0.5 * ((p.seed * 3.7) % 1));
+            const tz = Math.sin(ang) * spread * (0.45 + 0.5 * ((p.seed * 5.3) % 1));
+            const ty = cloudY + Math.sin(p.seed * 9.1 + st.clock * 1.5) * (innerMin * 0.14);
+            const blend = Math.min(1, dt * 4.5);
+            p.pos[0] += (tx - p.pos[0]) * blend;
+            p.pos[1] += (ty - p.pos[1]) * blend;
+            p.pos[2] += (tz - p.pos[2]) * blend;
+            p.leaving = true;
+            if (prog >= 1) p.dying = Math.max(p.dying, 0.0001);
+          } else {
+            // Continuous boiling in an open glass: rises through any liquid as a bubble, then flies out of the mouth.
+            if (p.pos[1] < st.level) { p.vel[0] *= 0.9; p.vel[2] *= 0.9; p.vel[1] = speedOf('aq') * 4; }
+            else if (p.vel[1] < speedOf('g') * 0.3) p.vel[1] += speedOf('g') * dt * 2;
+            for (let i = 0; i < 3; i++) p.pos[i] += p.vel[i] * dt;
+            p.leaving = true;
+            confine(p, floor, top, true);
+            if (p.pos[1] > top + h * 0.35) {
+              const src = st.level > floor + 0.002 ? st.level * (0.2 + 0.6 * rand()) : floor + 0.004;
+              const q = pointIn(src, src, p.mol.radius * st.u, rand);
+              p.pos = q; p.vel = randomVel('g', rand); p.vel[1] = Math.abs(p.vel[1]);
+            }
           }
         } else {
           p.leaving = false;
@@ -617,7 +659,7 @@ export function createVessel(THREE, { own = m => m, mats = {}, shape = 'beaker',
       if (p.dropT != null && p.dropT < 0) continue; // still in its container
       let g = p.grow < 1 ? 0.25 + 0.75 * ease(p.grow) : 1;
       if (p.dying) g *= Math.max(0, 1 - p.dying);
-      if (p.leaving && p.pos[1] > top) g *= clamp(1 - (p.pos[1] - top) / (h * 0.35), 0, 1);
+      if (p.leaving && !st.finiteEscape && p.pos[1] > top) g *= clamp(1 - (p.pos[1] - top) / (h * 0.35), 0, 1);
       if (g <= 0.01) continue;
       if (isCrates) {
         if (p.solvent) continue;
@@ -636,7 +678,7 @@ export function createVessel(THREE, { own = m => m, mats = {}, shape = 'beaker',
         }
         continue;
       }
-      const k = u * g * (p.solvent ? 0.9 : 1);
+      const k = u * g * (p.solvent ? 0.9 : (p.entry?.scale ?? 1));
       world.length = 0;
       for (const [ai, at] of p.mol.atoms.entries()) {
         v.set(at.x * k, at.y * k, at.z * k).applyQuaternion(p.quat);
@@ -786,6 +828,27 @@ export function createVessel(THREE, { own = m => m, mats = {}, shape = 'beaker',
     balls.count = bi; sticks.count = si;
     balls.instanceMatrix.needsUpdate = true; sticks.instanceMatrix.needsUpdate = true;
     if (balls.instanceColor) balls.instanceColor.needsUpdate = true;
+    // Update the pale rising gas cloud when a finite gas-evolution reaction is releasing gas.
+    if (st.gasCloud && !st.sealed && Number.isFinite(st.showClock) && st.showClock >= st.escapeAt) {
+      const prog = clamp((st.showClock - st.escapeAt) / st.escapeDur, 0, 1);
+      const fadeIn = clamp(prog / 0.14, 0, 1);
+      const fadeOut = clamp((1 - prog) / 0.22, 0, 1);
+      const alpha = fadeIn * fadeOut;
+      cloudGroup.visible = alpha > 0.01;
+      if (cloudGroup.visible) {
+        const cloudY = top * 0.75 + prog * (h * 1.15);
+        const rad = innerMin * (0.28 + 0.26 * prog);
+        cloudGroup.position.set(0, cloudY, 0);
+        cloudMat.opacity = 0.26 * alpha;
+        for (const m of cloudPuffs) {
+          const [px, py, pz, ps] = m.userData.base;
+          m.position.set(px * rad, py * rad * 0.85, pz * rad);
+          m.scale.setScalar(rad * ps * 0.62);
+        }
+      }
+    } else {
+      cloudGroup.visible = false;
+    }
   }
 
   /* --- contents --- */
@@ -866,6 +929,8 @@ export function createVessel(THREE, { own = m => m, mats = {}, shape = 'beaker',
     st.style = spec.style || 'molecules';
     st.scaleMul = spec.scaleMul || 1;
     st.labelPrefix = spec.labelPrefix || '';
+    st.finiteEscape = Boolean(spec.finiteEscape);
+    st.gasCloud = Boolean(spec.gasCloud);
     // Warmer is faster: speed goes as the square root of the kelvin temperature (20 °C is 1), drawn larger than life.
     const warm = spec.tempC == null ? 1 : clamp(Math.sqrt((spec.tempC + 273.15) / 293.15) ** 2.2, 0.5, 2.2);
     if (Math.abs(warm - st.warm) > 1e-6) {
@@ -897,7 +962,8 @@ export function createVessel(THREE, { own = m => m, mats = {}, shape = 'beaker',
     const rand = st.rand;
 
     if (!playing) {
-      const descs = [...nowDescs, ...solventFor(spec, nowDescs, st.u)];
+      const filteredNow = st.finiteEscape ? nowDescs.filter(d => !d.entry?.escape) : nowDescs;
+      const descs = [...filteredNow, ...solventFor(spec, filteredNow, st.u)];
       st.parts = descs.map(d => makeParticle(d, rand));
       prepareHomes(st.parts);
       scatter(st.parts);
@@ -905,7 +971,7 @@ export function createVessel(THREE, { own = m => m, mats = {}, shape = 'beaker',
       st.pourClock = 0;
       st.pourTotal = 0;
       st.pending = null;
-      st.showClock = Infinity; st.tl = null; st.levelShares = null;
+      st.showClock = Infinity; st.tl = null; st.levelShares = null; st.liquidFromProduct = false;
       resetLid();
       draw();
       return;
@@ -951,12 +1017,18 @@ export function createVessel(THREE, { own = m => m, mats = {}, shape = 'beaker',
       // The liquid comes in with the liquid pours: it starts at what was in the glass already.
       const share = pours.map(pp => (pp.kind === 'liquid' ? (pp.liquidShare ?? 1) : 0));
       const sum = share.reduce((a, b) => a + b, 0);
+      st.liquidFromProduct = false;
       if (sum > 0 && st.levelTarget > floor + 0.001) {
         const given = pours.some(pp => pp.liquidShare != null);
         st.levelShares = share.map(v => (given ? v : v / sum));
         const startK = Math.max(0, 1 - st.levelShares.reduce((a, b) => a + b, 0));
         st.level = floor + startK * (st.levelTarget - floor);
         setLiquid(st.level, st.liquidTint, false);
+      } else if (sum === 0 && st.levelTarget > floor + 0.001 && !beforeDescs.some(d => d.phase === 'l' || d.phase === 'aq') && !beforeWater.length) {
+        // No liquid was poured or present before: the liquid is a reaction product (e.g. H2 + O2 -> H2O(l)), so keep empty until swap().
+        st.liquidFromProduct = true;
+        st.level = floor;
+        setLiquid(floor, st.liquidTint, false);
       }
     } else if (doPour) {
       const mouthR = box ? Math.min(hw, hd) * 0.22 : prof.neck * 0.55;
@@ -978,7 +1050,10 @@ export function createVessel(THREE, { own = m => m, mats = {}, shape = 'beaker',
       st.pourTotal = 0;
     }
     st.showClock = 0;
-    st.showEnd = Math.max(st.tl ? st.tl.doneAt : 0, st.pourTotal + MEET + GROW + SETTLE);
+    const hasFiniteEsc = st.finiteEscape && nowDescs.some(d => d.entry?.escape);
+    st.escapeAt = st.pourTotal + MEET;
+    st.escapeDur = ESCAPE_DUR;
+    st.showEnd = Math.max(st.tl ? st.tl.doneAt : 0, st.pourTotal + MEET + GROW + SETTLE, hasFiniteEsc ? st.escapeAt + st.escapeDur : 0);
     st.cloudyAt = st.pourTotal + MEET * 0.6;
     if (st.cloudy) setLiquid(st.level, st.liquidTint, false);
     const afterDescs = [...nowDescs, ...solventFor(spec, nowDescs, st.u)];
@@ -1112,6 +1187,11 @@ export function createVessel(THREE, { own = m => m, mats = {}, shape = 'beaker',
       lv = floor + (Math.round(k * 200) / 200) * (st.levelTarget - floor);
       st.level = lv;
       st.gasFloor = Math.max(st.gasFloor, lv);
+    } else if (st.liquidFromProduct) {
+      const k = ease(clamp((st.showClock - (st.pourTotal + MEET)) / (GROW + 0.35), 0, 1));
+      lv = floor + (Math.round(k * 200) / 200) * (st.levelTarget - floor);
+      st.level = lv;
+      st.gasFloor = Math.max(st.gasFloor, lv);
     }
     setLiquid(lv, st.liquidTint, st.cloudy && st.showClock >= st.cloudyAt);
   }
@@ -1136,6 +1216,9 @@ export function createVessel(THREE, { own = m => m, mats = {}, shape = 'beaker',
       st.playing += dt;
       if (st.playing >= (st.pourTotal || 0) + MEET) swap();
     }
+    if (st.finiteEscape && Number.isFinite(st.showClock) && st.showClock >= st.escapeAt + st.escapeDur) {
+      for (const p of st.parts) if (p.escape && !st.sealed) p.dying = Math.max(p.dying, 0.0001);
+    }
     for (const p of st.parts) if (p.dying) p.dying += dt / FADE;
     if (st.parts.some(p => p.dying >= 1)) st.parts = st.parts.filter(p => !(p.dying >= 1));
     step(dt);
@@ -1147,10 +1230,12 @@ export function createVessel(THREE, { own = m => m, mats = {}, shape = 'beaker',
     st.pourClock = 0;
     st.showClock = Infinity;
     st.levelShares = null;
+    st.liquidFromProduct = false;
     st.level = st.levelTarget;
     setLiquid(st.level, st.liquidTint, st.cloudy);
     resetLid();
-    st.parts = st.parts.filter(p => !p.dying);
+    cloudGroup.visible = false;
+    st.parts = st.parts.filter(p => !p.dying && !(st.finiteEscape && p.escape && !st.sealed));
     for (const p of st.parts) { if (p.dropTo && p.dropT != null && p.dropT < 1) p.pos = [...p.dropTo]; p.dropT = 1; p.meet = null; p.grow = 1; if (p.phase === 's' && p.home) { p.settle = 1; p.pos = [...p.home]; p.quat.copy(p.homeQ); } }
   }
 
@@ -1222,6 +1307,12 @@ export function createVessel(THREE, { own = m => m, mats = {}, shape = 'beaker',
     /** The pour-and-reaction clock (seconds since Run; Infinity when nothing is being shown) and whether it is still under way. */
     get showClock() { return st.showClock; },
     get busy() { return showing(); },
+    /** Progress (0..1) of a finite gas-evolution reaction (null when not a finite-escape glass). */
+    get gasProgress() {
+      if (!st.finiteEscape) return null;
+      if (!Number.isFinite(st.showClock)) return 1;
+      return clamp((st.showClock - st.escapeAt) / st.escapeDur, 0, 1);
+    },
     /** The pours' timeline being shown, or null. */
     get timeline() { return st.tl; },
     /** Where a container of this kind holds its mouth to pour, in the glass's own frame. */

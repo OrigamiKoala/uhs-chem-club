@@ -121,6 +121,7 @@ console.log(`npc: ${W.key} ten minutes`);
   const problems = [];
   const note = msg => { if (problems.length < 12 && !problems.includes(msg)) problems.push(msg); };
   let worstGap = Infinity, maxWait = 0;
+  const lastPos = new Map();
   for (let t = 0; t < 600; t += dt) {
     // The player walks post to post at 1.4 m/s and stands a few seconds at each.
     if (ppath.pause > 0) ppath.pause -= dt;
@@ -139,7 +140,11 @@ console.log(`npc: ${W.key} ten minutes`);
     }
     sim.update(dt, player);
     for (const m of sim.members) {
-      if (grid.blockedAt(m.x, m.z, CREW_RADIUS - 0.06, STEP_TOL)) note(`${m.id} stands in a wall, a bay or off the walk at [${m.x.toFixed(2)}, ${m.z.toFixed(2)}] (t=${t.toFixed(1)})`);
+      const prev = lastPos.get(m.id);
+      if (!prev || prev[0] !== m.x || prev[1] !== m.z) {
+        if (grid.blockedAt(m.x, m.z, CREW_RADIUS - 0.06, STEP_TOL)) note(`${m.id} stands in a wall, a bay or off the walk at [${m.x.toFixed(2)}, ${m.z.toFixed(2)}] (t=${t.toFixed(1)})`);
+        if (prev) { prev[0] = m.x; prev[1] = m.z; } else lastPos.set(m.id, [m.x, m.z]);
+      }
       if (m.state === 'act') reached.get(m.id).add(m.leg);
       const w = m.state === 'walk' && m.speed === 0 ? waits.get(m.id) + dt : 0;
       waits.set(m.id, w);

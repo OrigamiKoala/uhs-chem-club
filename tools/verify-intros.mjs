@@ -105,13 +105,15 @@ const styles = new Set(INTRO_WORLDS.map(w => w.style));
 if (styles.size !== INTRO_WORLDS.length) fail('two worlds share a STYLE line');
 ok('no two worlds open their benches the same way');
 
-// 2. Spots, against each world as it is built now.
+// 2. Spots, against each world as it is built now (keep each built world for section 3 so we never build 14 worlds twice).
 let spotsChecked = 0;
+const builtWorlds = new Map();
 for (const iw of INTRO_WORLDS) {
   const cfg = CREW_WORLDS.find(w => w.key === iw.key);
   const mod = await import(`../src/three/${cfg.module}.js`);
   const world = new mod[cfg.className](null);
   const grid = new WalkGrid(world, bayRects(world, bayBoxes), walkFor(cfg.key, world));
+  builtWorlds.set(iw.key, { cfg, world });
   const S = SPOTS[iw.key];
   if (!S) { fail(`${iw.key}: no spots (run tools/npc/pick-spots.mjs)`); continue; }
   const posts = Object.values(cfg.posts).map(p => p.pos);
@@ -188,10 +190,12 @@ ok(`${spotsChecked} props stand clear of walls, bays, posts and each other; ever
   const { simPostsOf } = await import('../src/npc/crews.js');
   const { isLineCardOpen, advanceLineCard } = await import('../src/ui/npc-card.js');
   let played = 0, longest = 0;
+  // Fast-forward wall-clock timers (fade delays) during headless playback so 90+ scenes don't sleep in real time.
+  const realSetTimeout = globalThis.setTimeout;
+  globalThis.setTimeout = (fn, _ms, ...args) => { setImmediate(() => fn(...args)); return 0; };
+  try {
   for (const iw of INTRO_WORLDS) {
-    const cfg = CREW_WORLDS.find(w => w.key === iw.key);
-    const mod = await import(`../src/three/${cfg.module}.js`);
-    const world = new mod[cfg.className](null);
+    const { cfg, world } = builtWorlds.get(iw.key);
     world.mystery = new MysterySite(world, iw.key);
     for (const c of world.mystery.colliders) world.colliders.push(c);
     const grid = new WalkGrid(world, bayRects(world, bayBoxes), walkFor(cfg.key, world));
@@ -210,13 +214,13 @@ ok(`${spotsChecked} props stand clear of walls, bays, posts and each other; ever
       while (!done && !director.ending && frames < 30 * 240) {
         director.update(1 / 30);
         world.mystery.update(1 / 30);
-        if (isLineCardOpen() && frames % 20 === 0) advanceLineCard();
+        const cardOpen = isLineCardOpen();
+        if (cardOpen && frames % 20 === 0) advanceLineCard();
         if (![camera.position.x, camera.position.y, camera.position.z, camera.quaternion.x, camera.quaternion.y, camera.quaternion.z, camera.quaternion.w].every(Number.isFinite)) nan = true;
         frames++;
-        await new Promise(r => setImmediate(r));
+        if (cardOpen || frames % 10 === 0) await new Promise(r => setImmediate(r));
       }
-      // The fade at the end waits on a real timer.
-      for (let k = 0; k < 200 && !done; k++) await new Promise(r => setTimeout(r, 10));
+      for (let k = 0; k < 200 && !done; k++) await new Promise(r => setImmediate(r));
       if (frames >= 30 * 240) { fail(`${iw.key}/${questId}: the scene never reached its end`); director.skip(); }
       if (!done) { fail(`${iw.key}/${questId}: the scene never ended`); director.skip(); continue; }
       if (nan) fail(`${iw.key}/${questId}: the view went to NaN`);
@@ -228,6 +232,9 @@ ok(`${spotsChecked} props stand clear of walls, bays, posts and each other; ever
       longest = Math.max(longest, frames / 30);
       if (process.argv.includes('--times')) console.log(`       ${iw.key}/${questId}: ${(frames / 30).toFixed(1)} s with lines read at once`);
     }
+  }
+  } finally {
+    globalThis.setTimeout = realSetTimeout;
   }
   ok(`${played} scenes played through headless (longest ${longest.toFixed(0)} s of walking and looking): each ends with the player back at the bench and the crew back on schedule`);
 }

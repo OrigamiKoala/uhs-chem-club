@@ -38,9 +38,18 @@ function furnaceLog(ctx, w, h, t) {
   // Beat four: the oxygens of the ore go across to the carbons.
   const move = ease(win(t, 0.8, 0.96));
   o.forEach(a => disc(ctx, lerp(a.x, a.toX, move), lerp(a.y, a.toY, move), u * 0.6 * Math.max(a1, 0.01), INK.O));
-  // Beat two: the carbons, each with the oxygen beside it.
+  // Beat two: the carbons, each bonded to its oxygen (CO), and bonded to the arriving oxygen once CO2 forms.
   const a2 = ease(win(t, 0.26, 0.4));
-  c.forEach(a => {
+  c.forEach((a, i) => {
+    if (a2 > 0.05) {
+      line(ctx, a.x, a.y - u * 0.14, a.x + u * 1.35, a.y - u * 0.14, C.dust, 2);
+      line(ctx, a.x, a.y + u * 0.14, a.x + u * 1.35, a.y + u * 0.14, C.dust, 2);
+      if (move > 0.7) {
+        const ox = lerp(o[i].x, o[i].toX, move);
+        line(ctx, ox, a.y - u * 0.14, a.x, a.y - u * 0.14, C.dust, 2);
+        line(ctx, ox, a.y + u * 0.14, a.x, a.y + u * 0.14, C.dust, 2);
+      }
+    }
     disc(ctx, a.x, a.y, u * 0.7 * Math.max(a2, 0.01), INK.C);
     disc(ctx, a.x + u * 1.35, a.y, u * 0.6 * Math.max(a2, 0.01), INK.O);
   });

@@ -42,8 +42,8 @@ export const COLOUR_INK = Object.freeze({
 
 /** The colours each indicator can show, for the card's swatches (the colour words are `indicatorColour`'s). */
 export const INDICATORS = Object.freeze({
-  phenolphthalein: { name: 'Phenolphthalein', colours: ['colourless', 'pink'] },
-  'methyl orange': { name: 'Methyl orange', colours: ['red', 'orange', 'yellow'] }
+  phenolphthalein: { name: 'Phenolphthalein', subtitle: 'Acid: clear · Base: pink', colours: ['colourless', 'pink'] },
+  'methyl orange': { name: 'Methyl orange', subtitle: 'Acid: red · Base: yellow', colours: ['red', 'orange', 'yellow'] }
 });
 
 /* ------------------------------------------------------------------
@@ -85,7 +85,8 @@ registerPiece('indicator', {
       fillColor: col ? COLOUR_INK[col] : '#8a98a8',
       fillAlpha: 0.65,
       fillLevel: 0.52,
-      title: p.label
+      title: p.label,
+      subtitle: def?.subtitle || ''
     });
   },
   faceKey: p => `indicator|${p.props.indicator}`,
@@ -109,9 +110,9 @@ const PER_LINE = 13;
 export function titratorFixture(id, at, o = {}) {
   const {
     sys = null, perm = null, presses = [0.5, 1, 2, 5, 10], pressStart = 1, window: win = false, unit = 0.00025, indicator = true,
-    named = true, title = named ? 'Burette and flask' : 'Tube and flask', runLabel = 'Open Tap', baseName = 'Base', acidName = 'acid'
+    named = true, title = 'Burette and flask', runLabel = 'Open Tap', baseName = 'Base', acidName = 'acid'
   } = o;
-  const dials = { press: { min: 1, max: presses.length, step: 1, value: pressStart, label: 'Per press', labels: presses.map(v => `${v} mL`) } };
+  const dials = { press: { min: 1, max: presses.length, step: 1, value: pressStart, label: 'Add per press', labels: presses.map(v => `${v} mL`) } };
   const top = 15.8;
   const w = win ? 96 : 58;
   const h = 58;
@@ -191,11 +192,11 @@ function paintTitrator(ctx, f, state, b) {
   // The tap and the tip.
   ctx.fillStyle = STEEL; ctx.fillRect(F.x(tx + 1), F.y(c0 + th), F.len(tw - 2), F.len(1.4));
   ctx.fillRect(F.x(tx + tw / 2 - 0.4), F.y(c0 + th + 1.4), F.len(0.8), F.len(1.8));
-  // Its name, its known strength and the total let out.
-  say(ctx, `Known ${p.baseName.toLowerCase()}`, F.x(17.5), F.y(c0 + 1.4), small, { color: DIM });
+  // What is in the burette, its concentration, and the total volume added to the flask.
+  say(ctx, `${p.baseName} in burette`, F.x(17.5), F.y(c0 + 1.4), small, { color: DIM });
   const strength = p.mode === 'perm' ? p.perm.mn.M : p.sys.base.M;
   say(ctx, `${strength.toFixed(3)} mol/L`, F.x(17.5), F.y(c0 + 4.4), F.size(2.6, 7), { color: DUST, weight: 700 });
-  say(ctx, 'reading', F.x(17.5), F.y(c0 + 8.0), small, { color: DIM });
+  say(ctx, 'Volume added', F.x(17.5), F.y(c0 + 8.0), small, { color: DIM });
   say(ctx, `${r.vMl.toFixed(1)} mL`, F.x(17.5), F.y(c0 + 11.4), F.size(3.2, 7.5), { color: AMBER, weight: 700 });
   // The flask under the tip: a neck and a body, filled with the colour the planner gives.
   const fx = tx + tw / 2;
@@ -212,11 +213,18 @@ function paintTitrator(ctx, f, state, b) {
   ctx.globalAlpha = r.colour === 'colourless' ? 0.35 : 0.8;
   if (!b.bodies) poly([[fx + 3, bodyY + 1.2], [fx + 9.9, baseY - 0.4], [fx - 9.9, baseY - 0.4], [fx - 3, bodyY + 1.2]], ink, null);
   ctx.restore();
+  if (!b.bodies && r.indicator) {
+    // 2D fallback parity: show tiny indicator dye specks floating inside the flask once added.
+    ctx.fillStyle = r.colour === 'colourless' ? '#e6e0d2' : ink;
+    for (const [dx, dy] of [[-4, -2.5], [3.5, -3.2], [-1.5, -5.2], [2.2, -1.6]]) {
+      ctx.beginPath(); ctx.arc(F.x(fx + dx), F.y(baseY + dy), Math.max(1.8, F.len(0.65)), 0, Math.PI * 2); ctx.fill();
+    }
+  }
   const flaskMl = p.mode === 'perm' ? p.perm.fe.mL : p.sys.acid.mL;
   say(ctx, `${flaskMl.toFixed(1)} mL ${p.acidName}`, F.x(1.8), F.y(c0 + 32.6), small, { color: DUST });
   const colorLabel = r.colour === 'colourless' ? 'colorless' : r.colour;
   say(ctx, colorLabel, F.x(1.8), F.y(c0 + 35.4), F.size(2.4, 6.5), { color: ink, weight: 700 });
-  if (p.mouth) say(ctx, 'Indicator', F.x(34.5), F.y(c0 + 15.8), small, { align: 'center', color: DIM });
+  if (p.mouth) say(ctx, 'Add indicator', F.x(34.5), F.y(c0 + 15.8), small, { align: 'center', color: DIM });
   // The window: the ions that have not yet met, one disc a `unit` of moles.
   if (p.window) {
     const wx = 48; const ww = 45;
@@ -249,9 +257,14 @@ function titratorVessels(f, state) {
     if (oh) contents.push({ f: 'OH-', phase: 'aq', n: oh });
   }
   if (!contents.length) contents.push({ f: 'H2O', phase: 'l', n: 10 });
+  // When an indicator bottle is placed on the slot, show a few tiny indicator dye molecules floating inside the flask.
+  if (r.indicator) {
+    const indTint = r.colour === 'colourless' ? '#e8e4dc' : (COLOUR_INK[r.colour] || '#d94a8c');
+    contents.push({ f: 'C2H5OH', phase: 'aq', n: 4, scale: 0.48, tint: indTint });
+  }
   return [{
     key: 'flask', shape: 'flask', x: 11, y: c0 + 24, w: 14, d: 14, h: 17,
-    liquid: { level: 0.42, tint }, solvent: contents[0].f !== 'H2O' ? { n: 8 } : false,
+    liquid: { level: 0.42, tint }, solvent: p.window && p.mode !== 'perm' ? { n: 8 } : false,
     contents, sig: 'flask'
   }];
 }
@@ -263,8 +276,8 @@ registerFixture('titrator', { paint: paintTitrator, run: runTitrator, dress3d: v
    ------------------------------------------------------------------ */
 
 const TITRATOR_TEXT = f => (f.props.mouth
-  ? `First drag an indicator card into the slot beside the flask, then set "Per press" and press "${f.runLabel}" to add base.`
-  : `Set "Per press" and press "${f.runLabel}" to add solution from the burette to the flask.`);
+  ? `First drag an indicator bottle onto the "Add indicator" slot, then set "Add per press" and press "${f.runLabel}" to drip base into the flask.`
+  : `Set "Add per press" and press "${f.runLabel}" to drip solution from the burette into the flask.`);
 
 addTourText({
   'pot:titrator': { title: f => f.label, dials: false, text: TITRATOR_TEXT }

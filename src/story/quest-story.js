@@ -968,7 +968,7 @@ export const QUEST_STORY = {
       { to: 0.62, say: 'When burning produces gases that escape from an open vessel, those atoms leave, so the mass decreases.' },
       { to: 0.94, say: 'Seal the lid and nothing enters or leaves. The same iron and oxygen atoms form iron oxide, so the mass stays the same.' }
     ],
-    pin: 'A sealed reaction never creates mass. Either air entered the furnace, or the log is wrong.'
+    pin: 'No, a reaction never creates mass. Either air entered the furnace, or the log is wrong.'
   },
   'unit07/q6-stoich': {
     scene: 'furnace-ledger',
@@ -980,7 +980,7 @@ export const QUEST_STORY = {
       { to: 0.72, say: 'Feed two reactants and the reaction stops when the limiting reactant runs out; what remains is excess. Impurities also lower the measured element percent.' },
       { to: 0.94, say: 'Forty tons of ore can give at most 28.0 tons of iron (the theoretical yield), and a real furnace keeps only part of that.' }
     ],
-    pin: '40 tons of ore make at most 28 tons; someone added 22 tons of outside iron.'
+    pin: 'No, this is not possible. 40 tons of ore make at most 28 tons of iron.'
   },
   'unit07/q7-titrate': {
     scene: 'burette-count',
