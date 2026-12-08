@@ -81,6 +81,10 @@ export const STAGES = [
     title: 'Pulling Apart',
     briefing: {
       speaker: SPEAKER,
+      parts: [
+        { title: 'Potential Energy', body: 'Potential energy is energy stored in where the atoms sit: the lower the curve, the more tightly the two atoms are held. kJ/mol means kilojoules for a whole mole of bonds, 6.02 × 10²³ of them.' },
+        { title: 'Reading the Curve', body: 'This graph plots potential energy against the distance between two atoms (pm), with zero when they are completely separated. The lowest point is where the bond forms, and its depth below zero is the bond energy.' }
+      ],
       body: 'This graph plots potential energy (kJ/mol) against the distance between two atoms (pm), with zero when they are completely separated. The lowest point is where the bond forms, and its depth below zero is the bond energy needed to break one mole of bonds.'
     },
     prompt: 'What is the bond energy of one mole of H–Cl bonds?',
@@ -170,6 +174,11 @@ export const STAGES = [
   /* ---------------------------------------------------------------- 4 */
   {
     title: 'Salt Strength',
+    briefing: {
+      speaker: SPEAKER,
+      see: 'coulomb-pull',
+      body: 'The attraction between two ions grows with the product of their charges and shrinks as their centres get farther apart: this is Coulomb\'s law. The energy released when separate ions pack into a solid is its lattice energy, and a stronger attraction gives a larger one.'
+    },
     prompt: 'How do these three ionic solids rank from lowest to highest melting point?',
     widget: { type: 'table', label: 'The bench' },
     table: bondsTable({
@@ -207,7 +216,7 @@ export const STAGES = [
     title: 'A Salt Not Yet Heated',
     briefing: {
       speaker: SPEAKER,
-      body: 'The attraction between two ions grows with the product of their charges and shrinks as their centers get farther apart. This is Coulomb\'s law.'
+      body: 'No hotplate this time: each card prints its ion charges and the distance between the ion centres. Coulomb\'s law decides which pair attracts most strongly.'
     },
     prompt: 'How do these four ionic solids rank from weakest to strongest attraction?',
     widget: { type: 'table', label: 'The bench' },

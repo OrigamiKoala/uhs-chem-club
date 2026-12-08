@@ -336,9 +336,9 @@ export const STAGES = [
       title: 'Chromium\'s Exception',
       briefing: {
         speaker: SPEAKER,
-        body: 'Half-filled and completely filled d subshells have extra stability. Because 4s and 3d are very close in energy, chromium (Z = 24) promotes one 4s electron into 3d so every 3d orbital holds one unpaired electron.'
+        body: '4s and 3d lie so close in energy that the plain filling order does not always give the lowest energy. A d subshell that is exactly half full, or completely full, has less repulsion between its electrons than one electron short of it.'
       },
-      prompt: 'Arrange chromium\'s six electrons after argon ([Ar] 4s¹ 3d⁵) to show its ground-state exception.',
+      prompt: 'Which arrangement of chromium\'s six electrons after argon gives the atom its lowest energy?',
       widget,
       table: shellsTable({
         pieces: [...rack.boxes, ...hands(86, 10, 16)],
@@ -346,17 +346,17 @@ export const STAGES = [
       }),
       hints: [
         'Argon\'s 18 electrons are already placed; chromium needs 6 more electrons across 4s and 3d.',
-        'Instead of 4s² 3d⁴, promote one electron from 4s to give a half-filled 3d⁵ subshell.',
-        'Put 1 electron in 4s and 1 electron in each of the five 3d orbitals (all parallel spin).'
+        'Compare the plain filling order, 4s first, with arrangements that put more of the six electrons in 3d.',
+        'Ask how many 3d electrons would leave that subshell exactly half full, and where the rest must then sit.'
       ],
       check(state) {
         const t = state.table;
         const r = readOf(t, 'rack');
         if (r.total <= 18) return { ok: false, notYet: true, msg: 'Place chromium\'s six remaining electrons.' };
         if (r.total !== 24) return { ok: false, msg: `Chromium has 24 electrons total, and the diagram holds ${r.total}.` };
-        if (r.counts['4s'] === 2 && r.counts['3d'] === 4) return { ok: false, msg: '4s² 3d⁴ is the simple aufbau guess — promote one 4s electron to half-fill 3d⁵.' };
+        if (r.counts['4s'] === 2 && r.counts['3d'] === 4) return { ok: false, msg: '4s² 3d⁴ follows the plain filling order, but it leaves 3d one electron short of half full.' };
         if (r.counts['4s'] === 1 && r.counts['3d'] === 5 && r.ruleHolds) return { ok: true };
-        return { ok: false, msg: 'Chromium\'s ground state is [Ar] 4s¹ 3d⁵ with all five 3d electrons unpaired and parallel.' };
+        return { ok: false, msg: 'That arrangement does not give chromium its lowest energy: count the electrons in 3d and check their spins.' };
       },
       reward: {
         log: 'Chromium: [Ar] 4s¹ 3d⁵ (half-filled d subshell).',
@@ -373,9 +373,9 @@ export const STAGES = [
       title: 'Copper\'s Exception',
       briefing: {
         speaker: SPEAKER,
-        body: 'Copper (Z = 29) has eleven electrons after argon. Just like chromium, it promotes one 4s electron into 3d — this time to achieve a completely filled 3d¹⁰ subshell.'
+        body: 'Copper (Z = 29) has eleven electrons after argon. Its 4s and 3d lie as close in energy as chromium\'s.'
       },
-      prompt: 'Arrange copper\'s eleven electrons after argon ([Ar] 4s¹ 3d¹⁰) to show its ground-state exception.',
+      prompt: 'Which arrangement of copper\'s eleven electrons after argon gives the atom its lowest energy?',
       widget,
       table: shellsTable({
         pieces: [...rack.boxes, ...hands(86, 10, 16)],
@@ -383,17 +383,17 @@ export const STAGES = [
       }),
       hints: [
         'Argon\'s 18 electrons are placed; copper needs 11 more electrons across 4s and 3d.',
-        'Instead of 4s² 3d⁹, promote one electron from 4s to completely fill all five 3d orbitals.',
-        'Put 1 electron in 4s and 2 electrons (↑↓) in each of the five 3d orbitals.'
+        'Compare the plain filling order with an arrangement that moves one electron between 4s and 3d.',
+        'Ask which count of 3d electrons, nine or ten, leaves that subshell completely full.'
       ],
       check(state) {
         const t = state.table;
         const r = readOf(t, 'rack');
         if (r.total <= 18) return { ok: false, notYet: true, msg: 'Place copper\'s eleven remaining electrons.' };
         if (r.total !== 29) return { ok: false, msg: `Copper has 29 electrons total, and the diagram holds ${r.total}.` };
-        if (r.counts['4s'] === 2 && r.counts['3d'] === 9) return { ok: false, msg: '4s² 3d⁹ is the simple aufbau guess — promote one 4s electron to completely fill 3d¹⁰.' };
+        if (r.counts['4s'] === 2 && r.counts['3d'] === 9) return { ok: false, msg: '4s² 3d⁹ follows the plain filling order, but it leaves 3d one electron short of full.' };
         if (r.counts['4s'] === 1 && r.counts['3d'] === 10) return { ok: true };
-        return { ok: false, msg: 'Copper\'s ground state is [Ar] 4s¹ 3d¹⁰ with one electron in 4s and ten in 3d.' };
+        return { ok: false, msg: 'That arrangement does not give copper its lowest energy: count the electrons in 4s and in 3d.' };
       },
       reward: {
         log: 'Copper: [Ar] 4s¹ 3d¹⁰ (full d subshell).',

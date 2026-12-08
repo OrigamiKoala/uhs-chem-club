@@ -35,7 +35,7 @@ export const LANTERNFALL_TOUR = {
     'pes:build': { title: 'Build an atom', text: 'Set Protons and Electrons to overlay outlines on the strip.', dials: false },
     'pes:writer': { title: 'Page of rows', text: 'Set each dial to the number of electrons in that row.', dials: false },
     'trends:spring': { title: 'Spring gauge', text: 'Place an atom, pick an electron, and press "{run}" to measure pull.', dials: false },
-    'trends:sizer': { title: 'Size gauge', text: 'Place an atom in the holder to measure its radius.', dials: false },
+    'trends:sizer': { title: 'Radius reader', text: 'The radius reader measures an atom from its nucleus to the outer edge of its electrons. Drag an atom into the holder. The reading, in picometres, is its radius.', dials: false },
     'trends:gain': { title: 'Atom gauge', text: 'Place an atom in the holder and press "{run}".', dials: false },
     'trends:strip': { title: 'Electron Remover', text: 'Place an atom and press "{run}" to remove its outer electron.', dials: false },
     'cuvette:spectro': { title: 'Spectrometer', text: 'Slide a cuvette into the beam to read it.', dials: false },

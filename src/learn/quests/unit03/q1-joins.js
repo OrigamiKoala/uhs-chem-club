@@ -198,7 +198,7 @@ export const STAGES = [
     hints: [
       'Drag one atom onto its partner and let go to see if they stay joined.',
       'Compare the outer shells of the pairs that stayed joined with those that came apart.',
-      'A full outer shell (shown by a lit ring) cannot accept another electron, so check each pair for a lit ring.'
+      'A lit ring means that atom\'s outer shell already holds all it can, so check which pairs include a lit ring.'
     ],
     check(state) {
       const t = state.table;
@@ -216,7 +216,7 @@ export const STAGES = [
     reward: {
       log: 'Sodium with chlorine bonded. Neon with neon did not. Hydrogen with hydrogen bonded. Argon with hydrogen did not.',
       title: 'Which Atoms Bond',
-      body: 'Neon and argon already have full outer shells, so they did not bond. Most atoms reach a full outer shell of 8 electrons (full s and p subshells) by bonding.'
+      body: 'Neon and argon started with full outer shells, and neither stayed joined. Every pair that bonded began with outer shells that were not full.'
     }
   },
 
@@ -225,6 +225,10 @@ export const STAGES = [
     title: 'Where the Electron Went',
     briefing: {
       speaker: SPEAKER,
+      parts: [
+        { title: 'Ionic and Covalent', see: 'ionic-covalent', body: 'In an ionic bond one atom takes an electron from the other and the two oppositely charged ions attract. In a covalent bond the two atoms share a pair of electrons held between them.' },
+        { title: 'Electronegativity', body: 'Electronegativity, the number on each atom, measures how strongly an atom attracts shared electrons.' }
+      ],
       body: 'Electronegativity (the number on each atom) measures how strongly an atom pulls on shared electrons. In an ionic bond, one atom takes electrons from the other so opposite ions attract, while in a covalent bond, atoms share electron pairs.'
     },
     prompt: 'Which pairs form an ionic bond, and which form a covalent bond?',
@@ -257,7 +261,7 @@ export const STAGES = [
     reward: {
       log: 'Two pairs transferred an electron, two shared a pair.',
       title: 'Ionic and Covalent Bonds',
-      body: 'When electronegativities differ greatly, one atom takes electrons and the ions attract strongly (ionic). When they are similar, atoms share pairs (covalent). Ionic bonds hold far more strongly than attractions between separate covalent molecules.',
+      body: 'Where the electronegativities differed greatly, one atom took an electron and the two ions attracted: ionic. Where they were close, the atoms shared a pair: covalent.',
       model: { type: 'electronegativity-pull', left: 'H', right: 'Cl', enLeft: 2.2, enRight: 3.2, caption: 'A more electronegative atom pulls shared electrons closer.' }
     }
   },
@@ -267,7 +271,7 @@ export const STAGES = [
     title: 'How Many It Takes',
     briefing: {
       speaker: SPEAKER,
-      body: 'Atoms keep bonding until their outer shells are full (8 electrons for most atoms). Bond chlorine atoms to magnesium until every joined atom has a full outer shell.'
+      body: 'When magnesium bonds to chlorine, one of magnesium\'s valence electrons moves to the chlorine atom. A ring lights when a joined atom\'s outer shell holds 8 electrons.'
     },
     prompt: 'How many chlorine atoms does one magnesium atom bond with?',
     widget: { type: 'table', label: 'The bench' },
@@ -278,7 +282,7 @@ export const STAGES = [
     hints: [
       'Drag chlorine atoms onto the magnesium atom and watch the outer-shell rings on every joined atom.',
       'Magnesium has 2 valence electrons to give away, while each chlorine only needs 1 to reach a full shell of 8.',
-      'Keep bonding chlorine atoms to magnesium until every joined atom has a full outer shell.'
+      'Each chlorine takes exactly one electron, so match the number of chlorines to the electrons magnesium has to give.'
     ],
     check(state) {
       const t = state.table;

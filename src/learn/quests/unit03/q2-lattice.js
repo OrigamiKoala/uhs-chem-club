@@ -211,6 +211,7 @@ export const STAGES = [
     title: 'Heat All Four',
     briefing: {
       speaker: SPEAKER,
+      see: 'four-solids',
       body: 'The four kinds of solid are molecular (separate molecules), ionic (ions), metal (positive ions in free-moving electrons), and covalent network (atoms covalently bonded throughout). The melting point is the temperature where a solid melts into a liquid.'
     },
     prompt: 'How do these four solids rank from lowest to highest melting point?',

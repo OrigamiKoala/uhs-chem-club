@@ -118,6 +118,10 @@ export const STAGES = [
       title: 'An Orbital\'s Address',
       briefing: {
         speaker: SPEAKER,
+        parts: [
+          { title: 'Shell and Shape', see: 'orbital-boxes', body: 'Every orbital is picked out by three quantum numbers. The first, n, is its shell (its main energy layer), and the second, l, is its shape: 0 for s and 1 for p.' },
+          { title: 'Direction', body: 'The third, ml, tells apart orbitals of the same shape that point in different directions. The diagram draws each orbital as one square.' }
+        ],
         body: 'Every orbital is picked out by three quantum numbers. The diagram draws each orbital as a square: n is its shell (its main energy layer), l is its shape (0 for s, 1 for p), and ml tells apart orbitals of the same shape that point in different directions.'
       },
       prompt: 'What are the three quantum numbers of the orbital marked TARGET?',

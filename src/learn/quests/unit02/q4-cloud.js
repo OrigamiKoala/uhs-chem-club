@@ -227,7 +227,8 @@ export const STAGES = [
       title: 'Waves That Fit',
       briefing: {
         speaker: SPEAKER,
-        body: 'Because an electron acts as a wave (measured in picometres, pm), a wave wrapping round a ring reinforces itself only when crests meet crests after each lap; otherwise crests meet troughs and it cancels out.'
+        see: 'standing-ring',
+        body: 'An electron also behaves as a wave, and a wave wrapped round a ring reinforces itself only when crests land on crests after each lap. Otherwise crests meet troughs and the wave cancels out.'
       },
       prompt: 'Which wavelengths grow stronger on this ring and which grow weaker?',
       widget,
@@ -275,7 +276,7 @@ export const STAGES = [
         speaker: SPEAKER,
         body: 'Not every orbital is round. While s orbitals are spherical, p orbitals have two opposite lobes separated by a flat empty plane (a node) through the nucleus.'
       },
-      prompt: 'Rotate each cloud with the joystick, then sort the spherical s orbitals and two-lobed p orbitals.',
+      prompt: 'Which of these clouds are round s orbitals, and which are two-lobed p orbitals?',
       widget,
       table: cloudTable({
         pieces: cards,
@@ -290,7 +291,7 @@ export const STAGES = [
       hints: [
         'Drag the joystick to turn all four clouds in 3D and check their shapes from multiple angles.',
         'An s orbital looks round from every angle; a p orbital shows two separate lobes with a gap through the middle.',
-        'Sort the two round clouds into the s orbital tray and the two two-lobed clouds into the p orbital tray.'
+        'A cloud that looks round from one side can show two lobes from another, so judge each from more than one angle.'
       ],
       check(state) {
         const t = state.table;

@@ -126,9 +126,10 @@ export const STAGES = [
       title: 'Electron Shielding',
       briefing: {
         speaker: SPEAKER,
+        see: 'shielding-pull',
         body: 'Inner-shell electrons sit between the positive nucleus and the outer valence electron, blocking part of the nucleus\'s pull. This blocking is called shielding.'
       },
-      prompt: 'Sodium has a +11 nucleus and 10 inner electrons: dial in its shielding electrons to see what net pull its outer electron feels.',
+      prompt: 'Sodium has a +11 nucleus and 10 inner electrons: what net charge does its outer electron feel?',
       widget,
       table: trendsTable({
         pieces: [],
@@ -138,7 +139,7 @@ export const STAGES = [
       hints: [
         'Use the "Inner electrons shielding" dial and watch the amber pull lines from the +11 nucleus.',
         'Each inner electron blocks one unit of nuclear charge from reaching the outer electron.',
-        'Set Nucleus protons to +11 and Inner electrons shielding to 10 so the outer electron feels +1.'
+        'Each inner electron cancels the pull of about one proton, so the net charge is what the inner electrons leave uncancelled.'
       ],
       check(state) {
         const d = state.table.fixtures.shield.dials;
@@ -352,7 +353,7 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 7 */
   (() => {
-    const sz = sizerFixture('sz', { x: 27, y: 18 }, { label: 'Size gauge' });
+    const sz = sizerFixture('sz', { x: 27, y: 18 }, { label: 'Radius reader' });
     return {
       title: 'Ions',
       briefing: {
@@ -371,7 +372,7 @@ export const STAGES = [
         zones: { slots: [...sz.slots, answerSlot] }
       }),
       hints: [
-        'Put Chlorine in the Size gauge to see its radius, then drag "Add Electron" onto Chlorine.',
+        'Put Chlorine in the Radius reader to see its radius, then drag "Add Electron" onto Chlorine.',
         'Compare the radius of the neutral chlorine atom with the chloride ion after adding an electron.',
         'Chlorine\'s nucleus stays +17 while its outer shell gains an electron, and electrons repel one another.'
       ],
