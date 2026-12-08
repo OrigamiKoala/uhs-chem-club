@@ -39,16 +39,16 @@ const heatFlow = {
 
 const heatCapacity = {
   dur: 5,
-  alt: 'The same amount of heat goes into 100 g of a metal and 100 g of a liquid. The metal\'s thermometer climbs far higher: it has the smaller heat capacity.',
+  alt: 'The same heat goes into a small pot of 50 g of water and a large pot of 200 g. The small pot\'s thermometer climbs four times as far: it has the smaller heat capacity.',
   paint(ctx, p, clock) {
     ground(ctx, clock);
     const q = ph(p, 0.15, 0.8);
-    panel(ctx, 60, 40, 220, 220, '100 g of metal');
-    panel(ctx, 360, 40, 220, 220, '100 g of liquid');
+    panel(ctx, 60, 40, 220, 220, '50 g of water');
+    panel(ctx, 360, 40, 220, 220, '200 g of water');
     [170, 470].forEach(x => { ctx.fillStyle = '#3c3833'; ctx.fillRect(x - 50, 220, 100, 14); disc(ctx, x, 248, 10, q > 0 ? C.amber : C.dim); });
-    readout(ctx, 320, 296, `heat added to each: ${Math.round(q * 400)} J`, { size: 17 });
-    thermometer(ctx, 170, 70, 120, 0.1 + q * 0.8, `+${(q * 9).toFixed(1)} °C`);
-    thermometer(ctx, 470, 70, 120, 0.1 + q * 0.1, `+${(q * 1).toFixed(1)} °C`);
+    readout(ctx, 320, 296, `heat added to each: ${Math.round(q * 1680)} J`, { size: 17 });
+    thermometer(ctx, 170, 70, 120, 0.1 + q * 0.8, `+${(q * 8).toFixed(1)} °C`);
+    thermometer(ctx, 470, 70, 120, 0.1 + q * 0.2, `+${(q * 2).toFixed(1)} °C`);
     caption(ctx, 'Heat capacity: the heat needed to raise the temperature by 1 °C', ph(p, 0.8, 1));
   }
 };

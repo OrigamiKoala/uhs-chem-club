@@ -97,10 +97,8 @@ export const STAGES = [
     title: 'Gibbs Free Energy and Spontaneity',
     briefing: {
       speaker: SPEAKER,
-      body: [
-        'A spontaneous process happens on its own without continuous outside input, driven by releasing heat (ΔH < 0) and gaining entropy (ΔS > 0).',
-        'Gibbs free energy combines both as ΔG = ΔH − TΔS (where TΔS is the entropy drive in energy units), and a process is spontaneous whenever ΔG < 0.'
-      ]
+      see: 'spontaneous-bars',
+      body: 'A spontaneous change happens on its own, without being driven from outside, and two things favour it: releasing heat (ΔH < 0) and gaining entropy (ΔS > 0). Gibbs free energy combines both as ΔG = ΔH − TΔS, where TΔS is the entropy gain in energy units.'
     },
     prompt: 'When ΔG = ΔH − TΔS is calculated for a process, which sign of ΔG means the process is spontaneous?',
     widget,
@@ -122,9 +120,9 @@ export const STAGES = [
       zones: { slots: [{ id: 'answer', label: 'Spontaneous when', at: { x: 38, y: 46 }, size: { w: 48, h: 14 } }] }
     }),
     hints: [
-      'Read the Gibbs Free Energy plaque on the left.',
+      'Read ΔG = ΔH − TΔS on the plaque on the left.',
       'Releasing heat makes ΔH negative, and gaining entropy makes −TΔS negative.',
-      'When both favorable effects pull ΔG downward, ΔG becomes negative (< 0).'
+      'Work out what sign each favourable effect gives ΔH and −TΔS, then what that does to their sum.'
     ],
     check(state) {
       const card = Object.values(state.table.pieces).find(p => p.zone === 'slot:answer');
@@ -145,10 +143,7 @@ export const STAGES = [
     title: 'Heat Against Entropy',
     briefing: {
       speaker: SPEAKER,
-      body: [
-        'TΔS physically measures how strongly the entropy gain (ΔS) drives the process in energy units at temperature T — the higher the temperature, the more weight entropy carries.',
-        'Slide the Temperature dial to watch the HEAT (ΔH) and ENTROPY (TΔS) bars and find where ΔG crosses zero.'
-      ]
+      body: 'TΔS grows with temperature, so the hotter it is, the more weight the entropy gain carries. The two bars show the heat to absorb (ΔH) and the entropy drive (TΔS) at the dial\'s temperature.'
     },
     prompt: 'At what temperature does the salt switch from staying solid to dissolving on its own?',
     widget,

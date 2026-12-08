@@ -111,11 +111,7 @@ export const STAGES = [
     title: 'Two Routes, One Total',
     briefing: {
       speaker: SPEAKER,
-      body: [
-        'Each card is a measured step with its ΔH; (s) marks a solid and (g) a gas.',
-        'Stacking cards adds their reactions, canceling any substance produced in one step and consumed in another.',
-        'The energy ladder beside each stack moves up or down by each card\'s ΔH.'
-      ]
+      body: 'Each card is one measured step with its ΔH, and stacking cards adds their reactions: a substance made in one step and used in the next cancels out. (s) marks a solid and (g) a gas.'
     },
     prompt: 'Build both routes to CO₂: does burning carbon in two steps release the same heat as one?',
     widget,
@@ -165,7 +161,10 @@ export const STAGES = [
   {
     id: 's3-methane',
     title: 'Building Methane',
-    briefing: { speaker: SPEAKER, body: 'Tap any card to Flip it (reversing its arrow and ΔH sign), Duplicate it to add another copy, or Remove an extra copy. Using Hess\'s Law, combine known steps to design the target heating reaction.' },
+    briefing: {
+      speaker: SPEAKER,
+      body: 'Flipping a reaction runs it backwards, so heat it released is now absorbed: ΔH keeps its size and changes sign. Doubling a reaction doubles its ΔH.'
+    },
     prompt: 'Which steps, flipped or duplicated as needed, add up to C(s) + 2 H₂(g) → CH₄(g)?',
     widget,
     table: heatTable({
@@ -180,7 +179,7 @@ export const STAGES = [
     hints: [
       'Compare the target reaction at the top with the combined reaction printed below it.',
       'Spot any substance that is on the wrong side of the arrow, or needs two copies.',
-      'Flip a card to move a substance to the opposite side, and press Duplicate to add a second copy of a step.'
+      'Check each substance in the target: which card has it on the wrong side, and which supplies too few of it?'
     ],
     check(state) { return stackAnswer(state); },
     reward: {
@@ -196,10 +195,7 @@ export const STAGES = [
     title: 'Elements in Standard States',
     briefing: {
       speaker: SPEAKER,
-      body: [
-        'Every element has a standard state — its most stable physical form at room temperature (25 °C) and 1 atm, such as C(s), O₂(g), H₂(g), and Ca(s).',
-        'A compound\'s standard enthalpy of formation (ΔH°f) is the heat change for making 1 mole of that compound directly from its pure elements in their standard states. Pure elements in standard states have ΔH°f = 0.'
-      ]
+      body: 'An element\'s standard state is its everyday form at 25 °C and 1 atm, such as O₂(g) or C(s). The standard enthalpy of formation, ΔH°f, is the heat change for making one mole of a compound from elements in those forms, so an element already in its standard state has ΔH°f = 0.'
     },
     prompt: 'Sort each substance: is it an element in its standard state (ΔH°f = 0) or a compound?',
     widget,
@@ -222,7 +218,7 @@ export const STAGES = [
     hints: [
       'Look at how many different elements appear in each formula.',
       'A pure element in its standard state contains only one kind of atom in its normal 25 °C form.',
-      'O₂(g), C(s), and Ca(s) are pure elements in standard states (ΔH°f = 0); CO₂, H₂O, and CaCO₃ are compounds.'
+      'A substance that is one element in its everyday form needs no forming at all, so ask what forming it would take.'
     ],
     check(state) {
       const t = state.table;
@@ -246,10 +242,7 @@ export const STAGES = [
     title: 'Down to the Elements and Back',
     briefing: {
       speaker: SPEAKER,
-      body: [
-        'Because enthalpy is a state function (Hess\'s Law), we can imagine ANY reaction taking a two-part detour:',
-        'First, break every reactant down into its pure elements in standard states (reversing their formation steps). Second, build the products from those elements.'
-      ]
+      body: 'Any reaction can be pictured as a detour: break the reactants down into their elements, then build the products from them. Breaking a compound down is its formation step run backwards.'
     },
     prompt: 'Which formation steps, flipped as needed, add up to CaCO₃(s) → CaO(s) + CO₂(g)?',
     widget,
@@ -265,7 +258,7 @@ export const STAGES = [
     hints: [
       'Compare the target reaction at the top with the combined reaction printed below it.',
       'CaCO₃ is a reactant, so we need to break it down into its pure elements.',
-      'Flip the CaCO₃ formation card so CaCO₃ is on the left, then add the CaO and CO₂ formation cards.'
+      'The reactant must be broken down and the products built, so decide which way each formation card has to run.'
     ],
     check(state) { return stackAnswer(state); },
     reward: {
@@ -281,7 +274,7 @@ export const STAGES = [
     title: 'Calculating ΔH° From Formation Values',
     briefing: {
       speaker: SPEAKER,
-      body: 'Use ΔH°rxn = Σ ΔH°f(products) − Σ ΔH°f(reactants). Multiply each ΔH°f by its coefficient in the balanced equation, and remember elements in standard states have ΔH°f = 0.'
+      body: 'ΔH°rxn is the formation enthalpies of the products minus those of the reactants, each multiplied by its coefficient in the equation. Elements in their standard states count as zero.'
     },
     prompt: 'Using the formation enthalpies on the bench, what is ΔH° for CH₄(g) + 2 O₂(g) → CO₂(g) + 2 H₂O(l)?',
     entry: { id: 'dh', label: 'Reaction ΔH°', unit: 'kJ' },
@@ -303,7 +296,7 @@ export const STAGES = [
     hints: [
       'Sum the products first: 1 × ΔH°f(CO₂) + 2 × ΔH°f(H₂O).',
       'Sum the reactants: 1 × ΔH°f(CH₄) + 2 × 0 (since O₂(g) is an element in its standard state).',
-      'Subtract reactants from products: (−393.5 + 2 × −285.8) − (−74.8).'
+      'Keep every minus sign: subtracting a negative reactant total makes the answer less negative.'
     ],
     check(state) {
       const v = entryNumber(state.table, 'dh');
