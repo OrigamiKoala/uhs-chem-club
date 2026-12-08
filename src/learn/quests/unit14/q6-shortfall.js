@@ -85,6 +85,7 @@ export const STAGES = [
     return {
       id: 's2-balance',
       title: 'The Balance',
+      briefing: { speaker: SPEAKER, body: 'Nuclear masses are measured in atomic mass units (u): 1 u is about the mass of one proton or one neutron.' },
       get prompt() { const g = guess(); return `Does a helium-4 nucleus have the same mass as its separate protons and neutrons?${g ? ` You predicted ${g}.` : ''}`; },
       widget,
       table: nukeTable({
@@ -124,7 +125,7 @@ export const STAGES = [
     title: 'Mass Into Energy',
     briefing: {
       speaker: SPEAKER,
-      body: 'Mass and energy are equivalent (E = mc²): 1 u of mass equals 931.5 MeV, an energy unit sized for single nuclei.',
+      body: 'Mass and energy are equivalent (E = mc²): 1 u of mass equals 931.5 MeV (million electronvolts, an energy unit sized for single nuclei).',
       worked: ['Deuterium: 2.016 u apart vs. 2.014 u together (0.002388 u missing)', '0.002388 u × 931.5 MeV/u = 2.22 MeV']
     },
     prompt: 'How much energy, in MeV, holds a helium-4 nucleus together?',

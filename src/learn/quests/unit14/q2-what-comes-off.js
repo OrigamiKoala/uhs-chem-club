@@ -183,7 +183,10 @@ export const STAGES = [
     return {
       id: 's4-shields',
       title: 'Paper, Aluminum, Lead',
-      briefing: { speaker: SPEAKER, body: 'Ions are atoms that have lost electrons. Test alpha, beta, and gamma behind paper, aluminum, and lead to see what stops each one.' },
+      briefing: {
+        speaker: SPEAKER,
+        body: 'Radiation passing through matter can knock electrons off atoms, turning them into ions, and each knock costs the radiation some energy. Paper, aluminum and lead shields can sit between each source and the counter.'
+      },
       get prompt() { const g = guess(); return `Which radiation passes through 5 mm of aluminum?${g ? ` You predicted ${g}.` : ''}`; },
       widget,
       table: nukeTable({
