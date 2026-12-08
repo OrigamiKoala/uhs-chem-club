@@ -60,7 +60,7 @@ export const STAGES = [
       id: 's1-another',
       title: 'One Formula, Two Molecules',
       briefing: { speaker: SPEAKER, body: 'Molecules with the same formula whose atoms are connected in a different order are called structural isomers. Butane connects its four carbons in one continuous line.' },
-      prompt: 'Build a different C₄H₁₀ molecule whose carbons are not connected in one line.',
+      prompt: 'Which other C₄H₁₀ molecule has carbons that are not all in one line?',
       widget,
       table: thornTable({ pieces: [], fixtures: [V, B] }),
       hints: [
@@ -124,7 +124,10 @@ export const STAGES = [
     return {
       id: 's3-compact',
       title: 'The Compact One',
-      briefing: { speaker: SPEAKER, body: 'Molecules attract each other most where their surfaces touch. You only have samples of two of the three C₅H₁₂ isomers to heat.' },
+      briefing: {
+        speaker: SPEAKER,
+        body: 'Molecules attract each other most where their surfaces touch. The most compact isomer, 2,2-dimethylpropane, is propane with two methyl branches on carbon 2, and only the other two isomers are here to heat.'
+      },
       prompt: 'Compared with the other two isomers, where does the most compact one, 2,2-dimethylpropane, boil?',
       widget,
       table: thornTable({
@@ -262,6 +265,7 @@ export const STAGES = [
     return {
       id: 's7-which',
       title: 'Which Is Chiral',
+      briefing: { speaker: SPEAKER, see: 'chiral-mirror', body: 'A molecule whose mirror image can never be turned to match it is chiral, like a hand. Each sample here has its mirror image beside it.' },
       prompt: 'Which of these three molecules is chiral?',
       widget,
       table: thornTable({

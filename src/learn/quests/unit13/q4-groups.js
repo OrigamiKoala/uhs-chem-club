@@ -283,7 +283,7 @@ export const STAGES = [
     hints: [
       'Look at the gold lone pair on nitrogen and the O–H bonds of water.',
       'Compare the lone pair on nitrogen with the electron-poor hydrogens on water.',
-      'Nitrogen\'s lone pair moves to an electron-poor hydrogen on water, leaving OH⁻ behind.'
+      'Find the only unshared pair on methylamine, then the most electron-poor atoms on water.'
     ],
     check: arrowCheck,
     reward: {
