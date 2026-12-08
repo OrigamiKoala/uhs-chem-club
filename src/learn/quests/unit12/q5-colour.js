@@ -177,7 +177,7 @@ export const STAGES = [
     return {
       id: 's5-band',
       title: 'The Band Moves',
-      briefing: { speaker: SPEAKER, body: 'Drop the copper vial in Sample, then press "Add Ammonia" and watch how both the dark band and the energy gap shift.' },
+      briefing: { speaker: SPEAKER, body: 'The dark band on the strip marks the color a solution absorbs, and its place matches the d-orbital gap. Light toward violet carries more energy per photon; light toward red carries less.' },
       get prompt() { const g = guess(); return `After adding ammonia, which color is no longer absorbed and lights back up${g ? ` (you predicted ${g})` : ''}?`; },
       widget,
       table: lodeTable({ pieces: [vial('v-cu', 'cu-aq', { x: 9, y: 54 })], fixtures: [S.fixture], zones: { slots: [S.slot] } }),
@@ -216,7 +216,7 @@ export const STAGES = [
       title: 'The Gap in Kilojoules',
       briefing: {
         speaker: SPEAKER,
-        body: 'One photon\'s energy is E = hc ÷ λ (with λ in meters), and a mole has Avogadro\'s number of photons (open the calculator to compute). For titanium absorbing 500 nm light:',
+        body: 'One photon\'s energy is E = hc ÷ λ, where h is Planck\'s constant (6.63 × 10⁻³⁴ J·s), c is the speed of light (3.00 × 10⁸ m/s) and λ is the wavelength in meters. A mole of photons is Avogadro\'s number of them (6.02 × 10²³), so for titanium absorbing 500 nm light:',
         worked: [
           `E = (6.63 × 10⁻³⁴ × 3.00 × 10⁸) ÷ (500 × 10⁻⁹) = ${(wJ * 1e19).toFixed(2)} × 10⁻¹⁹ J per photon`,
           `× 6.02 × 10²³ = ${Math.round(wKJ * 1000).toLocaleString('en-US')} J/mol, or ${Math.round(wKJ)} kJ/mol`
@@ -262,7 +262,7 @@ export const STAGES = [
     return {
       id: 's7-colourless',
       title: 'No Color',
-      briefing: { speaker: SPEAKER, body: 'Drop each sealed vial in Sample and press "Shine Light" to see if a d electron can jump the gap, then sort the vials.' },
+      briefing: { speaker: SPEAKER, body: 'A solution is colored when a d electron absorbs visible light by jumping from a lower d orbital to an empty space in an upper one. Each sealed vial holds a different metal ion.' },
       prompt: 'Sort these four metal ions into colored and colorless solutions.',
       widget,
       table: lodeTable({

@@ -57,7 +57,7 @@ export const STAGES = [
   {
     id: 's1-ammonia',
     title: 'Ammonia on Copper',
-    briefing: { speaker: SPEAKER, body: 'In water, each copper(II) ion (Cu²⁺) has six water molecules bonded around it. Press "Add Ammonia" and watch what changes around the ion.' },
+    briefing: { speaker: SPEAKER, see: 'ligand-ring', body: 'A molecule or ion bonded to a metal ion is a ligand; in water, each copper(II) ion (Cu²⁺) carries six water ligands. The magnified window shows one ion while ammonia is added.' },
     prompt: 'What happens to the copper(II) ions when ammonia is added?',
     widget,
     table: lodeTable({
@@ -165,7 +165,7 @@ export const STAGES = [
   {
     id: 's4-water',
     title: 'Water Around Iron',
-    briefing: { speaker: SPEAKER, body: 'Press "Add H₂O" to bond water molecules around Fe³⁺ until no more fit, then submit.' },
+    briefing: { speaker: SPEAKER, body: 'Ligands bond in the space around a metal ion, and only so many fit before they crowd each other out. Here Fe³⁺ starts bare, with water molecules ready to bond.' },
     prompt: 'How many water molecules can bond to one Fe³⁺ ion?',
     widget,
     table: lodeTable({ pieces: [], fixtures: [cplxFixture('cx', { x: 75, y: 31 }, { metal: 'Fe', q: 3, mode: 'supply', lig: 'h2o', geom: 'oct', title: 'Fe³⁺ in water', w: 92, h: 54 })] }),
@@ -206,14 +206,14 @@ export const STAGES = [
   {
     id: 's6-charge',
     title: 'Overall Charge',
-    briefing: { speaker: SPEAKER, body: 'Tap the dotted rings around Fe³⁺ to switch between water (H₂O, charge 0) and chloride (Cl−, charge −1). Watch how the charge meter updates.' },
-    prompt: 'Build an Fe³⁺ complex with six ligands that has an overall charge of 0.',
+    briefing: { speaker: SPEAKER, body: 'A complex ion\'s overall charge is the metal ion\'s charge plus the charge of every ligand. Water (H₂O) is neutral, while each chloride ion (Cl−) carries −1.' },
+    prompt: 'Which mix of six H₂O and Cl− ligands gives an Fe³⁺ complex an overall charge of 0?',
     widget,
     table: lodeTable({ pieces: [], fixtures: [cplxFixture('cx', { x: 75, y: 31 }, { metal: 'Fe', q: 3, mode: 'cycle', palette: ['h2o', 'cl'], meter: true, title: 'Fe³⁺ with water and chloride', w: 92, h: 54 })] }),
     hints: [
       'Watch the charge meter as you switch each ring between H₂O and Cl−.',
       'Compare how one H₂O and one Cl− affect the total charge.',
-      'The overall charge equals the metal ion\'s charge plus the charges of all its ligands.'
+      'Each Cl− lowers the total by one, so count how many it takes to bring +3 down to 0.'
     ],
     check(state) {
       const r = cplxRead(state.table, 'cx');
@@ -253,7 +253,7 @@ export const STAGES = [
   {
     id: 's8-drum',
     title: 'The Sealed Drum',
-    prompt: 'Build the chromium complex described on the sealed drum.',
+    prompt: 'Which mix of H₂O and Cl− ligands around Cr³⁺ matches the sealed drum?',
     widget,
     table: lodeTable({
       pieces: [],

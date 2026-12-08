@@ -57,8 +57,8 @@ export const STAGES = [
   {
     id: 's1-calcium',
     title: 'Calcium\'s Costs',
-    briefing: { speaker: SPEAKER, body: 'Whether a metal can form +2 and +3 depends on ionization energy—the energy needed to remove each electron. Plot calcium\'s first removals and tap the gap where the energy jumps.' },
-    prompt: 'Tap the gap showing how many electrons calcium loses before ionization energy jumps.',
+    briefing: { speaker: SPEAKER, body: 'Whether a metal can form +2 and +3 depends on ionization energy, the energy needed to remove each electron in turn. Each bar on the strip is the cost of one more removal.' },
+    prompt: 'How many electrons does calcium lose before its ionization energy jumps?',
     widget,
     table: lodeTable({ pieces: [], fixtures: [iestripFixture('strip', { x: 75, y: 30 }, { el: 'Ca', n: 4, scale: 7500, w: 112, h: 50 })] }),
     hints: [
@@ -78,7 +78,7 @@ export const STAGES = [
   {
     id: 's2-manganese',
     title: 'Manganese\'s Costs',
-    prompt: 'Tap the gap showing how many electrons manganese loses before ionization energy jumps.',
+    prompt: 'How many electrons does manganese lose before its ionization energy jumps?',
     widget,
     table: lodeTable({ pieces: [], fixtures: [iestripFixture('strip', { x: 75, y: 30 }, { el: 'Mn', w: 112, h: 50 })] }),
     hints: [

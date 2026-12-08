@@ -39,7 +39,7 @@ export const STAGES = [
     return {
       id: 'p1-ion',
       title: 'Phase 1 · The Ion',
-      prompt: 'Remove two electrons from manganese to make Mn²⁺.',
+      prompt: 'Which two electrons leave manganese when it becomes Mn²⁺?',
       widget,
       table: lodeTable({ pieces: [], fixtures: [L.fixture] }),
       foes: COIL_FOE,
