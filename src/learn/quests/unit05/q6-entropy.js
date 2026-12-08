@@ -98,10 +98,7 @@ export const STAGES = [
     title: 'Shake and Count',
     briefing: {
       speaker: SPEAKER,
-      body: [
-        'Each time you press Shake, every particle randomly lands in either the left box or the right box.',
-        'The bar chart below tracks the overall distribution across ALL your shakes — each shake adds 1 to the column for how many particles landed in the left box (0, 1, 2, 3, or 4).'
-      ]
+      body: 'Each Shake drops every particle at random into the left or the right box. After every shake the chart adds one to the column for how many landed on the left, from 0 to 4.'
     },
     prompt: 'After many shakes, where are the four particles found most often?',
     widget,
@@ -133,7 +130,7 @@ export const STAGES = [
     reward: {
       log: 'The particles almost always ended up spread across both boxes.',
       title: 'Statistically Spread Out',
-      body: 'There are 16 ways to distribute 4 particles across the two boxes, and only 1 way for all four to land in the left box. Statistically, it is much more likely for the particles to be spread out.'
+      body: 'Of the 16 ways four particles can land, only 1 puts all four on the left, while 6 split them two and two. The spread-out outcomes turned up most.'
     }
   },
 
@@ -143,10 +140,7 @@ export const STAGES = [
     title: 'Scaling Up to the Real World',
     briefing: {
       speaker: SPEAKER,
-      body: [
-        'With 4 particles, all 4 still land on the left 1 time out of 16, but adding more particles squeezes the bar chart tightly around the middle.',
-        'With 20 particles the odds of all-left drop to 1 in a million, and with trillions of real-world molecules it is effectively zero.'
-      ]
+      body: 'With 4 particles, all four land on the left about once in 16 shakes. Change the number of particles and watch the shape of the chart.'
     },
     prompt: 'As the number of particles grows to real-world scales, what happens to the distribution?',
     widget,
@@ -170,7 +164,7 @@ export const STAGES = [
     hints: [
       'Read the table on the left showing how fast the odds of all-left shrink as you add particles.',
       'Compare 4 particles (1 in 16) with 20 particles (1 in a million) and a real sample of gas.',
-      'The law of large numbers means real-world samples stay overwhelmingly near an even, spread-out split.'
+      'With more particles there are vastly more ways to split them evenly than to gather them all on one side.'
     ],
     check(state) {
       const card = Object.values(state.table.pieces).find(p => p.zone === 'slot:answer');
@@ -239,12 +233,10 @@ export const STAGES = [
     title: 'Warming and Energy Levels',
     briefing: {
       speaker: SPEAKER,
-      body: [
-        'Particles do not just spread out in space — they also share energy across discrete energy levels, like rungs on a ladder.',
-        'When a sample is cold, only the lowest energy rungs are accessible. Warming the sample gives particles enough energy to reach many higher rungs, creating far more ways to distribute energy among them.'
-      ]
+      see: 'energy-rungs',
+      body: 'Particles share their energy among fixed energy levels, like rungs on a ladder, and when cold they reach only the lowest rungs. The Heater dial warms the sample.'
     },
-    prompt: 'Warm the sample with the Heater dial: why does higher temperature increase entropy even without a phase change?',
+    prompt: 'Why does a warmer sample have higher entropy, even with no change of phase?',
     widget,
     table: heatTable({
       pieces: [
@@ -260,7 +252,7 @@ export const STAGES = [
     hints: [
       'Turn the Heater dial up and watch both the particle speed and the entropy gained readout.',
       'Notice that the water stays liquid the entire time, yet its entropy still increases.',
-      'Higher temperature opens up more accessible energy levels, so there are more ways to distribute energy among the particles.'
+      'Count the rungs within reach before and after warming, and ask what that does to the number of ways to share the energy.'
     ],
     check(state) {
       const t = state.table;
@@ -321,12 +313,9 @@ export const STAGES = [
     title: 'Absolute Zero and the Third Law',
     briefing: {
       speaker: SPEAKER,
-      body: [
-        'If warming a substance increases its entropy, what happens if we cool a perfect crystal all the way down to absolute zero (0 K, or −273 °C)?',
-        'By the Third Law of Thermodynamics, at 0 K every particle sits locked in its single lowest-energy position — only 1 arrangement is possible, so its entropy is exactly zero (S = 0).'
-      ]
+      body: 'Warming a substance gives its particles more arrangements, and cooling takes them away. Cool a perfect crystal to absolute zero (0 K, or −273 °C) and every particle sits locked in its single lowest-energy position.'
     },
-    prompt: 'According to the Third Law of Thermodynamics, what is the entropy of a perfect crystal at 0 K?',
+    prompt: 'What is the entropy of a perfect crystal cooled to 0 K?',
     widget,
     table: heatTable({
       pieces: [
@@ -339,7 +328,7 @@ export const STAGES = [
     hints: [
       'At absolute zero (0 K), thermal motion stops and every particle settles into its lowest energy state.',
       'With only 1 possible arrangement, there is no uncertainty left in how the particles are arranged.',
-      'Unlike enthalpy, entropy has a true zero point: S = 0 at 0 K for any perfect crystal.'
+      'Entropy counts the ways the particles can be arranged, so ask how many ways remain when each particle has only one place.'
     ],
     check(state) {
       const card = Object.values(state.table.pieces).find(p => p.zone === 'slot:answer');
@@ -350,7 +339,7 @@ export const STAGES = [
     reward: {
       log: 'A perfect crystal at 0 K has S = 0.',
       title: 'The Third Law of Thermodynamics',
-      body: 'Because every perfect crystal has S = 0 at 0 K, we can measure a substance\'s absolute (third-law) entropy S° by warming it from 0 K to 298 K and adding up all the entropy it gains.'
+      body: 'With one arrangement left, a perfect crystal at 0 K has S = 0: the third law of thermodynamics. Unlike enthalpy, entropy has a true zero.'
     }
   },
 
@@ -360,10 +349,7 @@ export const STAGES = [
     title: 'Down to 0 K and Back Up',
     briefing: {
       speaker: SPEAKER,
-      body: [
-        'Entropy is a state function, so ΔS° depends only on the reactants and products. By Nernst\'s heat theorem, any reaction between perfect crystals at 0 K has ΔS = 0.',
-        'That means we can imagine a 3-step path: (1) cool the reactants to 0 K (losing S° of reactants), (2) react at 0 K (ΔS = 0), and (3) warm the products back up to 298 K (gaining S° of products).'
-      ]
+      body: 'Entropy is a state function: ΔS° depends only on where a reaction starts and ends. Picture cooling the reactants to 0 K, reacting there where no arrangement can change, and warming the products back to 298 K.'
     },
     prompt: 'Following the path from reactants down to 0 K and back up to products, what is ΔS° for a reaction?',
     widget,
@@ -385,7 +371,7 @@ export const STAGES = [
     hints: [
       'Read the three steps on the plaque: cooling reactants removes their entropy, reacting at 0 K adds 0, and warming products adds their entropy.',
       'Add the three steps together: (− Σ S°(reactants)) + 0 + (+ Σ S°(products)).',
-      'The total change equals products minus reactants.'
+      'On the way down the reactants lose all of their S°, and on the way up the products gain all of theirs.'
     ],
     check(state) {
       const card = Object.values(state.table.pieces).find(p => p.zone === 'slot:answer');
@@ -396,7 +382,7 @@ export const STAGES = [
     reward: {
       log: 'The 0 K path gives ΔS° = Σ S°(products) − Σ S°(reactants).',
       title: 'Where the Entropy Formula Comes From',
-      body: 'Because S = 0 at 0 K (Third Law) and ΔS = 0 at 0 K (Nernst\'s theorem), cooling to 0 K and warming back up proves that ΔS°rxn = Σ S°(products) − Σ S°(reactants).'
+      body: 'Cooling the reactants loses their S°, reacting at 0 K changes nothing, and warming the products gains theirs, so ΔS° = S°(products) − S°(reactants).'
     }
   },
 

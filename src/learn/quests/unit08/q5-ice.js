@@ -8,7 +8,7 @@
  *   3  PREDICT: how much of 1.0 M N₂O₄ turns into NO₂ when K is 0.0059?
  *   4  TEST: typed [NO₂]                                                     -> small-x approximation (fair under 5%)
  *   5  three vessels: in which vessel is the small-x approximation fair?
- *   6  typed: K from a start and one settled amount (HI)
+ *   6  typed: K from a start and one equilibrium amount (HI)
  *
  * This quest pays no XP, writes no Submission and never reaches Standings.
  */
@@ -77,7 +77,7 @@ function boardWith(species, { lay = false } = {}) {
 const gradedTyped = (t, id) => entryNumber(t, id);
 
 function aboveBelow(v, want, name) {
-  return v > want ? `The ${name} bar settles lower than ${sig3(v)}.` : `The ${name} bar settles higher than ${sig3(v)}.`;
+  return v > want ? `The ${name} bar ends lower than ${sig3(v)}.` : `The ${name} bar ends higher than ${sig3(v)}.`;
 }
 
 const guessKey = () => { const g = recall(QUEST_KEY); return g && GUESS[g] ? g : null; };
@@ -96,7 +96,7 @@ export const STAGES = [
         speaker: 'Vess',
         body: 'An ICE table tracks three rows for each substance: Initial amount, Change, and Equilibrium amount.'
       },
-      prompt: 'How does each substance change as the vessel settles?',
+      prompt: 'How does each substance change as the vessel reaches equilibrium?',
       widget,
       table: pansTable({
         pieces: [
@@ -107,7 +107,7 @@ export const STAGES = [
         zones: { slots: b.slots }
       }, TALL),
       hints: [
-        'Look at how each bar moves from its dashed start once the vessel settles.',
+        'Look at how each bar moves from its dashed start once the vessel reaches equilibrium.',
         'Compare how much the HI bar rose with how much the H₂ and I₂ bars fell.',
         'Match each column\'s sign (− for falling, + for rising) and size to its equation coefficient.'
       ],
@@ -121,7 +121,7 @@ export const STAGES = [
         const w = r.wrong[0];
         const name = w.s.name;
         const d = bars.amounts[name] - bars.init[name];
-        if (Math.sign(d) !== Math.sign(w.chip.props.nu)) return { ok: false, msg: `The ${name} bar ${d < 0 ? 'fell' : 'rose'} when settled, so its change card should be ${d < 0 ? 'negative' : 'positive'}.` };
+        if (Math.sign(d) !== Math.sign(w.chip.props.nu)) return { ok: false, msg: `The ${name} bar ${d < 0 ? 'fell' : 'rose'} at equilibrium, so its change card should be ${d < 0 ? 'negative' : 'positive'}.` };
         const other = S1_COLS.find(c => c.name !== name);
         const od = Math.abs(bars.amounts[other.name] - bars.init[other.name]);
         const rel = Math.abs(Math.abs(d) - od) < 1e-6 ? 'the same distance as' : Math.abs(d) > od ? 'further than' : 'less far than';
@@ -198,7 +198,7 @@ export const STAGES = [
     hints: [
       'Look at the equation N₂O₄ ⇌ 2 NO₂ and its K value of 0.0059.',
       'Compare K = 0.0059 with 1 to picture how much product might form.',
-      'Choose the prediction that best matches what you expect once the vessel settles.'
+      'Choose the prediction that best matches what you expect once the vessel reaches equilibrium.'
     ],
     check(state) {
       if (!pieceIn(state.table, 'guess')) return { ok: false, notYet: true, msg: 'Place a prediction card in the slot.' };
@@ -211,7 +211,7 @@ export const STAGES = [
     reward: {
       log: 'Prediction locked in.',
       title: 'Prediction',
-      body: 'Next, we settle the vessel to see how much N₂O₄ actually reacts.'
+      body: 'Next, we bring the vessel to equilibrium to see how much N₂O₄ actually reacts.'
     }
   },
 
@@ -239,7 +239,7 @@ export const STAGES = [
       }, TALL),
       hints: [
         'Look at the Equilibrium row of the ICE table and how close the N₂O₄ bar stays to its start.',
-        'Notice how close the settled N₂O₄ bar stays to its dashed starting line.',
+        'Notice how close the equilibrium N₂O₄ bar stays to its dashed starting line.',
         'Approximate 1.0 − x as 1.0, solve (2x)² ÷ 1.0 = 0.0059 for x, then double x for NO₂.'
       ],
       check(state) {
@@ -278,7 +278,7 @@ export const STAGES = [
       ]
     }, { h: 70 }),
     hints: [
-      'Look at the 5% dashed mark on each vessel\'s Reactant bar after settling.',
+      'Look at the 5% dashed mark on each vessel\'s Reactant bar at equilibrium.',
       'Compare where each Reactant bar ends against its 5% dashed mark.',
       'The small-x approximation is fair only when less than 5% of the Reactant reacts.'
     ],
@@ -303,7 +303,7 @@ export const STAGES = [
     return {
       id: 's6-partial',
       title: 'K From One Reading',
-      prompt: 'Using the settled HI concentration, what is K for this reaction?',
+      prompt: 'Using the equilibrium HI concentration, what is K for this reaction?',
       entry: { id: 'k', label: 'K', unit: '' },
       widget,
       table: pansTable({
@@ -312,8 +312,8 @@ export const STAGES = [
         zones: { slots: b.slots }
       }, TALL),
       hints: [
-        'Look at the settled HI concentration on the vessel and the HI column on the ICE table.',
-        'Set the settled [HI] equal to 2x on the ICE table to find x.',
+        'Look at the equilibrium HI concentration on the vessel and the HI column on the ICE table.',
+        'Set the equilibrium [HI] equal to 2x on the ICE table to find x.',
         'Use x to find equilibrium [H₂] and [I₂], then plug all three into K = [HI]² ÷ ([H₂][I₂]).'
       ],
       check(state) {
@@ -323,11 +323,11 @@ export const STAGES = [
         const a = K_PARTIAL.amounts;
         if (within(v, a.HI / (a['H₂'] * a['I₂']), 0.03)) return { ok: false, msg: `${sig3(v)} divides [HI] by [H₂][I₂] without squaring [HI].` };
         if (within(v, a.HI / a['H₂'], 0.03)) return { ok: false, msg: `${sig3(v)} only divides [HI] by [H₂]; include [I₂] and square [HI].` };
-        return { ok: false, msg: `${sig3(v)} does not match [HI]² ÷ ([H₂][I₂]) for this settled vessel.` };
+        return { ok: false, msg: `${sig3(v)} does not match [HI]² ÷ ([H₂][I₂]) for this vessel at equilibrium.` };
       },
       reward: {
-        log: 'One settled amount gave x, then every amount, then K.',
-        title: 'K From a Settled Vessel',
+        log: 'One equilibrium amount gave x, then every amount, then K.',
+        title: 'K From a Vessel at Equilibrium',
         body: 'One measured amount gives x, x gives every other equilibrium concentration, and those give K = 54.'
       }
     };
@@ -337,7 +337,7 @@ export const STAGES = [
 /** The quest's closing card, shown only where a quest has no story animation yet. */
 export const DEBRIEF = {
   title: 'Equilibrium Concentrations',
-  body: 'A start and a K fix what a vessel holds when it settles: an ICE table sets the unknown x, and K solves for it.'
+  body: 'A start and a K fix what a vessel holds when it reaches equilibrium: an ICE table sets the unknown x, and K solves for it.'
 };
 
 const put = (piece, to) => ({ place: { piece, to } });

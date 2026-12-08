@@ -119,6 +119,7 @@ export const STAGES = [
     });
     return {
       title: 'Pressure on Every Wall',
+      briefing: { speaker: 'Vess', body: 'Each meter reads pressure in kilopascals (kPa): one kilopascal is a push of 1000 newtons on every square metre of wall.' },
       prompt: 'Which statement matches the three pressure meters as you heat the box?',
       widget,
       table: gasTable({
@@ -171,7 +172,7 @@ export const STAGES = [
       hints: [
         'Record the pressure at several temperatures on the Heater dial to plot points on the graph.',
         'Notice that the plotted points form a straight line sloping down toward 0 kPa.',
-        'Press Straightedge to extend the line to 0 kPa, then set the marker to that temperature.'
+        'A straight trend keeps going the same way, so follow the line past your last point to where the pressure would be zero.'
       ],
       check(state) {
         const t = state.table;
@@ -238,7 +239,7 @@ export const STAGES = [
       title: 'Using Boyle\'s Law',
       briefing: {
         speaker: 'Vess',
-        body: 'When a quantity doubles, it is multiplied by a factor of 2; when it halves, it is multiplied by 0.5. At a fixed temperature, pressure × volume stays constant (P₁V₁ = P₂V₂).'
+        body: 'When a quantity doubles, it is multiplied by a factor of 2; when it halves, it is multiplied by 0.5. At a fixed temperature, pressure × volume stays constant: P₁V₁ = P₂V₂, where ₁ marks the values before the change and ₂ after.'
       },
       prompt: `If this gas starts at 24 L and is compressed to ${BEYOND} L, by what factor is its pressure multiplied?`,
       entry: { id: 'ans', label: 'Pressure factor', unit: '×' },
@@ -247,7 +248,7 @@ export const STAGES = [
       hints: [
         'Compare the volume change from 24 L to 1.5 L.',
         'Use the Piston dial to see how halving the volume affects pressure.',
-        'Since pressure is inversely proportional to volume, divide 24 L by 1.5 L.'
+        'Pressure and volume change by opposite factors, so work out how many times smaller the new volume is.'
       ],
       check(state) {
         const t = state.table;
@@ -329,7 +330,7 @@ export const STAGES = [
       title: 'Mass and Kinetic Energy',
       briefing: {
         speaker: 'Vess',
-        body: 'Kinetic energy is energy of motion (measured in zeptojoules, zJ). A particle has more kinetic energy if it is heavier or moving faster.'
+        body: 'Kinetic energy is energy of motion, measured here in zeptojoules (zJ): 10⁻²¹ J, a unit sized for one particle. A particle has more kinetic energy if it is heavier or moving faster.'
       },
       prompt: 'At what temperature do carbon dioxide (CO₂) particles have the same average kinetic energy as helium (He) particles at 300 K?',
       widget,
@@ -342,7 +343,7 @@ export const STAGES = [
       hints: [
         'Turn Cylinder B\'s Heater dial and watch its KINETIC ENERGY reading change.',
         'Compare the KINETIC ENERGY and SPEED readings of both cylinders as Cylinder B warms up.',
-        'Look at both temperatures when the two KINETIC ENERGY readings match.'
+        'A heavier particle carries the same kinetic energy at a lower speed, so compare the kinetic energy readings, not the speeds.'
       ],
       check(state) {
         const t = state.table;

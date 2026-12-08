@@ -127,7 +127,7 @@ export const STAGES = [
   {
     id: 's2-run',
     title: 'The Cell Runs Down',
-    get prompt() { return guessLine('Press Run until voltage hits zero, then tap each ion (Sn²⁺, Pb²⁺) still on the Model.', recall(QUEST_KEY)); },
+    get prompt() { return guessLine('Which ions (Sn²⁺, Pb²⁺) are still in the beakers when the voltage reaches zero?', recall(QUEST_KEY)); },
     widget,
     table: cellTable({
       fixtures: [
@@ -201,7 +201,10 @@ export const STAGES = [
   {
     id: 's4-balance',
     title: 'The Balance Point',
-    briefing: { speaker: SPEAKER, body: 'The ratio of product ions to reactant ions at any moment is the reaction quotient, Q (here Sn²⁺ ÷ Pb²⁺). K is the balance ratio where the cell stops.' },
+    briefing: {
+      speaker: SPEAKER,
+      body: 'The reaction quotient, Q, is the same ratio as K (here Sn²⁺ ÷ Pb²⁺) taken at any moment, not only at equilibrium. K is that ratio when the cell has stopped.'
+    },
     prompt: 'Why does the cell\'s voltage reach zero?',
     widget,
     table: cellTable({
@@ -244,7 +247,7 @@ export const STAGES = [
     id: 's5-copper',
     title: 'Two Copper Beakers',
     briefing: { speaker: SPEAKER, body: 'Even with the same metal on both sides, different ion concentrations create a voltage: electrons leave the dilute side to raise its concentration while ions plate onto the concentrated side.' },
-    prompt: 'In this copper cell (1.0 M vs 0.010 M), press Run, then tap the electrode on the Model that electrons leave.',
+    prompt: 'In this copper cell (1.0 M vs 0.010 M), which electrode do electrons leave?',
     widget,
     table: cellTable({
       fixtures: [
@@ -281,7 +284,7 @@ export const STAGES = [
     title: 'A Cell Nobody Wired',
     briefing: {
       speaker: SPEAKER,
-      body: 'More product ions lower the voltage; more reactant ions raise it. The Nernst equation gives the exact value: E = E° − (0.0592 ÷ n) × log Q.',
+      body: 'More product ions lower the voltage and more reactant ions raise it. The Nernst equation gives the exact value: E = E° − (0.0592 ÷ n) × log Q.',
       worked: ['0.010 M Zn²⁺, 1.0 M Cu²⁺ (E° = 1.10 V, n = 2):', 'Q = 0.010 ÷ 1.0 = 0.010, log Q = −2', 'E = 1.10 − (0.0592 ÷ 2) × (−2) = 1.16 V']
     },
     prompt: 'Find the voltage (in V) of this zinc–copper cell with 1.0 M Zn²⁺ and 0.0010 M Cu²⁺.',
@@ -330,7 +333,7 @@ export const STAGES = [
   {
     id: 's7-rank',
     title: 'Three Prepared Cells',
-    prompt: 'Order these three cells on the rail from lowest voltage to highest, then press Run to test.',
+    prompt: 'What is the order of these three cells from lowest voltage to highest?',
     widget,
     table: (() => {
       const fixtures = S7_CELLS.map(([fid, , name, a, c], i) => readFixture(fid, { x: 32 + i * 56, y: 30 }, { left: 'zn', right: 'cu', aC: a, cC: c, w: 50, title: name }));

@@ -262,7 +262,7 @@ export const STAGES = [
       hints: [
         'Turn the Gas dial to Methane, 16 g/mol (4 times helium\'s 4 g/mol).',
         'Compare methane\'s half-empty time (2.82 s) with helium\'s (1.41 s).',
-        'Divide methane\'s half-empty time by helium\'s to find the factor.'
+        'Compare methane\'s half-empty time with helium\'s: how many times longer is it?'
       ],
       check(state) {
         const t = state.table;

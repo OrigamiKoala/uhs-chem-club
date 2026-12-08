@@ -212,7 +212,7 @@ export const STAGES = [
     hints: [
       'Attach all four hydrogen atoms to carbon, then click H, C, and another H to measure the H–C–H bond angle.',
       'All four domains around carbon are identical C–H bonds, with no lone pairs.',
-      'Four equal domains settle into a symmetric tetrahedron with 109.5° between every pair of bonds.'
+      'Four equal domains spread as far apart as they can in three dimensions, not in a flat square.'
     ],
     check(state) {
       const t = state.table;
@@ -391,7 +391,7 @@ export const STAGES = [
     hints: [
       'Attach the two bonds and three lone pairs, rotate with the joystick, and click a bonded atom, the center, and the other bonded atom.',
       'Compare where the three lone pairs settled with the ring and top/bottom positions from the last stage.',
-      'In the flat ring, the three lone pairs sit 120° apart, farther from each other than any other arrangement allows.'
+      'Lone pairs repel more than bonds, so ask which positions give the three lone pairs the most room; in the flat ring, the three lone pairs sit 120° apart, farther from each other than any other arrangement allows.'
     ],
     check(state) {
       const t = state.table;

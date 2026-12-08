@@ -236,7 +236,7 @@ export const STAGES = [
   {
     id: 's6-sealed',
     title: 'Which Are Trans',
-    briefing: { speaker: SPEAKER, body: 'Drag each model\'s "Turn" dial to "Above" to see whether its two Cl− ligands are side by side (cis) or opposite (trans), then tap the trans models.' },
+    briefing: { speaker: SPEAKER, body: 'Two matching ligands on a square sit either side by side, called cis, or directly opposite, called trans. A model can look different from the side, so view each one from above.' },
     prompt: 'Which of these four sealed Pt(NH₃)₂Cl₂ models are the trans isomer?',
     widget,
     table: lodeTable({

@@ -112,7 +112,7 @@ export const STAGES = [
   {
     id: 's1-coat',
     title: 'Coated or Clean',
-    prompt: 'Dip each strip into the beakers, then tap the beaker whose ions take electrons from both of the other metals.',
+    prompt: 'Whose ions take electrons from both of the other metals?',
     widget,
     table: (() => {
       const d = rack(S1_METALS, { x: 49, y: 33 });
@@ -155,7 +155,7 @@ export const STAGES = [
     id: 's2-rank',
     title: 'Ranking Four Metals',
     briefing: { speaker: 'Vess', body: 'A metal that gives up electrons more easily will get coated in more solutions.' },
-    prompt: 'Dip the strips in the beakers, then order them on the rail from most ready to lose electrons to least.',
+    prompt: 'What is the order of these metals from the one that loses electrons most easily to least?',
     widget,
     table: (() => {
       const d = rack(S2_METALS, { x: 64, y: 33 });
@@ -239,7 +239,7 @@ export const STAGES = [
   {
     id: 's4-test',
     title: 'Copper in Zinc',
-    get prompt() { return guessLine('Test your prediction: dip the copper strip in the zinc solution and choose what happens.', recall(QUEST_KEY)); },
+    get prompt() { return guessLine('What happens when the copper strip sits in the zinc solution?', recall(QUEST_KEY)); },
     widget,
     table: (() => {
       const d = rack(S4_METALS, { x: 34, y: 33 });
@@ -282,7 +282,7 @@ export const STAGES = [
     id: 's5-hydrogen',
     title: 'Hydrogen in the List',
     briefing: { speaker: 'Vess', body: 'Acid contains H⁺ ions. Any metal that loses electrons more easily than hydrogen turns H⁺ into H₂ gas bubbles, so place H₂ between the metals that bubble and those that stay clean.' },
-    prompt: 'Order these five metals and hydrogen (H₂) on the rail from most ready to lose electrons to least.',
+    prompt: 'Where does hydrogen (H₂) fall among these five metals, from the one that loses electrons most easily to least?',
     widget,
     table: (() => {
       const d = rack(['acid', 'zn', 'fe', 'cu', 'ag'], { x: 79, y: 33 });
@@ -337,7 +337,7 @@ export const STAGES = [
     id: 's6-nails',
     title: 'Iron and a Partner',
     briefing: { speaker: 'Vess', body: 'Iron rusts when it loses electrons in salty water (brine). Each iron nail is wired to a partner metal; blue spots show where iron is rusting.' },
-    prompt: 'Press Leave a Week, then tap the iron nails on the Model that stayed clean (no blue spots).',
+    prompt: 'Which iron nails stay free of rust when wired to their partner metal?',
     widget,
     table: (() => {
       const n = nailsFixture('nails', { x: 64, y: 31 }, { partners: S6_PARTNERS });
@@ -375,7 +375,7 @@ export const STAGES = [
   {
     id: 's7-sealed',
     title: 'The Sealed Strip',
-    prompt: 'Dip metal X in the beakers, then place it on the rail among zinc, iron, lead, and copper.',
+    prompt: 'Where does metal X fall among zinc, iron, lead and copper?',
     widget,
     table: (() => {
       const d = rack(S7_KNOWN, { x: 64, y: 33 });
@@ -424,7 +424,7 @@ export const STAGES = [
   {
     id: 's8-mix',
     title: 'Take Out the Copper',
-    prompt: 'Dip the strips to find which metal displaces copper(II) ions without touching iron(II) ions, then place it in Answer.',
+    prompt: 'Which metal removes copper(II) ions from solution but leaves iron(II) ions alone?',
     widget,
     table: (() => {
       const d = rack(S8_STRIPS.map(() => 'mix'), { x: 64, y: 33 });

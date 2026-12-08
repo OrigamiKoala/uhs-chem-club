@@ -166,7 +166,7 @@ export const STAGES = [
     hints: [
       RACE_HINT1,
       'Compare how many of the 100 protons moved to the base in each race you ran.',
-      'Race neighboring pairs so you know which acid is stronger in each pair.'
+      'Down a group the atom holding the proton gets larger, so ask how that changes how tightly the proton is held.'
     ],
     check: rankCheck(2),
     get reward() {
@@ -191,7 +191,7 @@ export const STAGES = [
     hints: [
       RACE_HINT1,
       'Compare the races with the electronegativity printed on each card.',
-      'Race neighboring pairs and rank the cards by which side of each race kept the protons.'
+      'Across a row the atom holding the proton grows more electronegative, so ask what that does to the bond to the proton.'
     ],
     check: rankCheck(3),
     reward: {
@@ -211,7 +211,7 @@ export const STAGES = [
     hints: [
       RACE_HINT1,
       'Compare the races with the number of extra oxygen atoms printed on each card.',
-      'Race neighboring pairs and order the cards by which side of each race kept the protons.'
+      'Each extra oxygen pulls electron density away from the O–H bond, so ask what that does to the proton.'
     ],
     check: rankCheck(4),
     reward: {
@@ -232,7 +232,7 @@ export const STAGES = [
     hints: [
       RACE_HINT1,
       'Compare the races with whether two oxygens share the charge on each card.',
-      'Race neighboring pairs and order the cards by which side of each race kept the protons.'
+      'Ask over how many atoms the negative charge left behind can spread in each conjugate base.'
     ],
     check: rankCheck(5),
     reward: {

@@ -101,7 +101,7 @@ function leachOpen(ctx, w, h, t) {
   const p = ease(win(t, 0.82, 0.94));
   const nA = Math.round(p * 227);
   const st = bufferState({ Ka: KA, nHA: 100 * U, nA: nA * U, V: 0.1 });
-  text(ctx, '100 acetic acid spheres, with acetate added', w / 2, 34, { size: 24, color: C.dust });
+  text(ctx, '100 acetic acid particles, with acetate added', w / 2, 34, { size: 24, color: C.dust });
   const cells = cellGrid(340, 20, 90, 70, 520, 340);
   ctx.fillStyle = '#100f0c'; ctx.fillRect(80, 60, 540, 360);
   ctx.strokeStyle = C.steel; ctx.strokeRect(80.5, 60.5, 539, 359);

@@ -206,7 +206,7 @@ export const STAGES = [
     id: 's4-roles',
     title: 'Atoms Leave, Atoms Join',
     briefing: { speaker: SPEAKER, body: 'Each metal strip in a cell is an electrode. Oxidation happens at the anode (atoms leave as ions), and reduction happens at the cathode (ions join as atoms).' },
-    prompt: 'Press Run, then tap each strip on the Model once for anode (atoms leave) or twice for cathode (atoms join).',
+    prompt: 'Which strip is the anode and which is the cathode?',
     widget,
     table: (() => {
       const g = galvFixture('rig', { x: 44, y: 52 }, { ...S4, link: 'fixed', ammeter: false, windows: 'metal' });
@@ -249,7 +249,7 @@ export const STAGES = [
   {
     id: 's5-ions',
     title: 'What the Bridge Carries',
-    prompt: 'Press Run, then tap the beaker on the Model that negative ions in the salt bridge move toward.',
+    prompt: 'Toward which beaker do the negative ions in the salt bridge move?',
     widget,
     table: (() => {
       const g = galvFixture('rig', { x: 44, y: 54 }, { ...S5, link: 'fixed', ammeter: false, windows: 'full', bridgeWindow: true });
@@ -293,7 +293,7 @@ export const STAGES = [
   {
     id: 's6-weigh',
     title: 'Weighing the Strips',
-    prompt: 'Weigh each strip before and after running the cell, then tap the strip on the Model that gained mass.',
+    prompt: 'Which strip gains mass while the cell runs?',
     widget,
     table: (() => {
       const g = galvFixture('rig', { x: 48, y: 46 }, { left: S6.left, right: S6.right, link: 'fixed', ammeter: false, strips: true, minutes: true });
@@ -342,7 +342,7 @@ export const STAGES = [
     id: 's7-notation',
     title: 'Shorthand',
     briefing: { speaker: SPEAKER, body: 'Cell notation writes a cell from anode (left) to cathode (right). Use one bar (|) between a solid and its ions, and two bars (||) for the salt bridge.' },
-    prompt: 'Arrange the symbols on the rail to write the zinc–copper cell in cell notation.',
+    prompt: 'How is the zinc–copper cell written in cell notation?',
     widget,
     table: (() => {
       const chips = notationChips('zn', 'cu');
@@ -382,7 +382,7 @@ export const STAGES = [
   {
     id: 's8-sealed',
     title: 'The Sealed Cell',
-    prompt: 'Seat both strips and run the sealed cell to find which strip is the anode.',
+    prompt: 'Which strip in the sealed cell is the anode?',
     widget,
     table: (() => {
       const g = galvFixture('rig', { x: 44, y: 52 }, { left: S8.left, right: S8.right, link: 'fixed', ammeter: true, strips: true, sealed: true, minutes: true });

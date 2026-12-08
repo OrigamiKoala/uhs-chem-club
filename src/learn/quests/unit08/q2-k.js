@@ -10,7 +10,7 @@
  *   4  the same, for CaCO₃(s) ⇌ CaO(s) + CO₂(g), where the amount of solid varies      -> solids are left out; Kp
  *   5  typed: K to two significant figures for 2 NO₂ ⇌ N₂O₄ (with worked case in briefing)
  *   6  pick the vessel whose reaction goes nearly to completion                        -> large K
- *   7  predict which vessel will make the least product from its K (before settling)   -> small K
+ *   7  predict which vessel will make the least product from its K (before equilibrium)   -> small K
  *
  * The ratio board prints a reading for whatever is laid on it and never says which arrangement is right; the planner is
  * `engine/eqdata.js` (`rigReading`, `settleAmounts`). Both arrangements that give a steady number are accepted (a ratio and its inverse).
@@ -44,9 +44,9 @@ export function toolNoteFor() { return null; }
 const widget = { type: 'table', label: 'The bench' };
 const QUEST_KEY = 'unit08/q2-k';
 const GUESS = {
-  equal: 'Every vessel settles with equal amounts of butane and isobutane',
-  same: 'All three vessels settle with the exact same amounts of each',
-  diff: 'Every vessel settles differently, with nothing in common',
+  equal: 'Every vessel reaches equilibrium with equal amounts of butane and isobutane',
+  same: 'All three vessels reach equilibrium with the exact same amounts of each',
+  diff: 'Every vessel reaches a different equilibrium, with nothing in common',
   gone: 'Every vessel uses up all its butane'
 };
 
@@ -96,7 +96,7 @@ const readingsText = r => {
 function rigCheck(state) {
   const r = rigRead(state.table, 'rig');
   if (!r.laid) return { ok: false, notYet: true, msg: 'Place at least one particle card on the ratio board.' };
-  if (!r.settled) return { ok: false, notYet: true, msg: 'Press "Settle" first so the ratio board can read the settled vessels.' };
+  if (!r.settled) return { ok: false, notYet: true, msg: 'Press "Settle" first so the ratio board can read the vessels at equilibrium.' };
   if (readingsAgree(r.readings)) return { ok: true };
   return { ok: false, msg: `The ratio board reads ${readingsText(r)}—those three numbers do not match.` };
 }
@@ -112,7 +112,7 @@ export const STAGES = [
     id: 's1-predict',
     title: 'Where Do They End?',
     predict: true,
-    prompt: 'Three vessels start with different amounts: what do they have in common once settled?',
+    prompt: 'Three vessels start with different amounts: what do they have in common at equilibrium?',
     widget,
     table: pansTable({
       pieces: [
@@ -144,7 +144,7 @@ export const STAGES = [
     reward: {
       log: 'Prediction locked in.',
       title: 'Prediction',
-      body: 'Next, we settle and measure all three vessels.'
+      body: 'Next, we bring all three vessels to equilibrium and measure them.'
     }
   },
 
@@ -154,15 +154,15 @@ export const STAGES = [
     title: 'The Ratio Board',
     briefing: {
       speaker: 'Vess',
-      body: 'Concentrations are in mol/L (moles per liter). Settle the vessels, then place particle cards above and below the ratio line to test which fraction stays constant.'
+      body: 'Concentrations are in mol/L, moles per litre. The ratio board divides the amounts of the cards placed above its line by those placed below and shows the result for each vessel.'
     },
-    get prompt() { return guessLine('Which ratio of amounts is the same across all three settled vessels?', recall(QUEST_KEY)); },
+    get prompt() { return guessLine('Which ratio of amounts is the same across all three vessels at equilibrium?', recall(QUEST_KEY)); },
     widget,
     table: rigTable('butane', BUT_PANS, [['butane', 1], ['isobutane', 1]]),
     hints: [
-      'Look at the settled bars and the three readings printed along the ratio board.',
+      'Look at the equilibrium bars and the three readings printed along the ratio board.',
       'Watch the three numbers the ratio board prints under the vessels as you try each layout.',
-      'Try one card alone, then both together, and keep the layout where all three numbers match.'
+      'A ratio that holds for every start must be built from both the product and the reactant, not from one alone.'
     ],
     check: rigCheck,
     get reward() {
@@ -184,7 +184,7 @@ export const STAGES = [
       speaker: 'Vess',
       body: 'Notice the 2 in front of HI. Try the HI² card (HI multiplied by itself) on the ratio board.'
     },
-    prompt: 'Which ratio is the same across all three settled vessels of H₂ + I₂ ⇌ 2 HI?',
+    prompt: 'Which ratio is the same across all three vessels at equilibrium of H₂ + I₂ ⇌ 2 HI?',
     widget,
     table: rigTable('hi', HI_PANS, [['H2', 1], ['I2', 1], ['HI', 1], ['HI', 2]], { top: 2, bottom: 2 }),
     hints: [
@@ -208,7 +208,7 @@ export const STAGES = [
       speaker: 'Vess',
       body: 'CaCO₃ and CaO are solids (s); CO₂ is a gas (g) measured in atm. You can leave the bottom of the ratio board empty.'
     },
-    prompt: 'Which ratio is the same across all three settled vessels of CaCO₃(s) ⇌ CaO(s) + CO₂(g)?',
+    prompt: 'Which ratio is the same across all three vessels at equilibrium of CaCO₃(s) ⇌ CaO(s) + CO₂(g)?',
     widget,
     table: rigTable('caco3', CA_PANS, [['CaCO3', 1], ['CaO', 1], ['CO2', 1]], { top: 2, bottom: 2 }),
     hints: [
@@ -245,7 +245,7 @@ export const STAGES = [
     hints: [
       'Read the pressure of NO₂ and N₂O₄ from the bars and check the equation beside them.',
       'Divide the product pressure by the reactant pressure raised to its coefficient.',
-      'Follow the briefing example: divide N₂O₄ by NO₂², then round to two significant figures.'
+      'Each substance\'s amount is raised to its coefficient before the products are divided by the reactants.'
     ],
     check(state) {
       const v = entryNumber(state.table, 'k');
@@ -263,7 +263,7 @@ export const STAGES = [
     reward: {
       log: 'K for 2 NO₂ ⇌ N₂O₄ came from the bars.',
       title: 'K From a Vessel',
-      body: `Using the settled pressures with 2 as an exponent gives K = ${fmtNum(NO.K, 2)}. Every vessel of this reaction at this temperature settles to the same K.`
+      body: `Using the equilibrium pressures with 2 as an exponent gives K = ${fmtNum(NO.K, 2)}. Every vessel of this reaction at this temperature reaches the same K at equilibrium.`
     }
   },
 
@@ -280,8 +280,8 @@ export const STAGES = [
       ]
     }, { h: 66 }),
     hints: [
-      'Look at the Reactant and Product bars in all four vessels after settling.',
-      'Compare how much Reactant is left in each vessel after settling.',
+      'Look at the Reactant and Product bars in all four vessels at equilibrium.',
+      'Compare how much Reactant is left in each vessel at equilibrium.',
       'A reaction that turns almost all reactant into product leaves almost no Reactant.'
     ],
     check(state) {
@@ -291,12 +291,12 @@ export const STAGES = [
       if (v === 5) return { ok: false, notYet: true, msg: 'Tap a vessel.' };
       if (v === BIG_PICK) return { ok: true };
       const eq = vsl.pans[v - 1].eq;
-      return { ok: false, msg: `Vessel ${v} still has ${fmtNum(eq.R, 3)} mol/L of Reactant left after settling.` };
+      return { ok: false, msg: `Vessel ${v} still has ${fmtNum(eq.R, 3)} mol/L of Reactant left at equilibrium.` };
     },
     reward: {
       log: 'Vessel 2 went nearly to completion.',
       title: 'Large K',
-      body: `Vessel 2 left almost no Reactant; its K is ${fmtNum(K_BIG[BIG_PICK - 1], 2)}. A K far above 1 means the reaction settles as nearly all product.`
+      body: `Vessel 2 left almost no Reactant; its K is ${fmtNum(K_BIG[BIG_PICK - 1], 2)}. A K far above 1 means the reaction reaches equilibrium as nearly all product.`
     }
   },
 
@@ -304,7 +304,7 @@ export const STAGES = [
   {
     id: 's7-small',
     title: 'Hardly Started',
-    prompt: 'Which vessel will make the least product once it settles?',
+    prompt: 'Which vessel will make the least product once it reaches equilibrium?',
     widget,
     table: pansTable({
       fixtures: [
@@ -327,7 +327,7 @@ export const STAGES = [
     reward: {
       log: 'Vessel 3 barely started.',
       title: 'Small K',
-      body: `Vessel 3 (K = ${fmtNum(K_SMALL[SMALL_PICK - 1], 2)}) makes almost no product. A K far below 1 means the reaction settles as nearly all reactant.`
+      body: `Vessel 3 (K = ${fmtNum(K_SMALL[SMALL_PICK - 1], 2)}) makes almost no product. A K far below 1 means the reaction reaches equilibrium as nearly all reactant.`
     }
   }
 ];
@@ -335,7 +335,7 @@ export const STAGES = [
 /** The quest's closing card, shown only where a quest has no story animation yet. */
 export const DEBRIEF = {
   title: 'The Number That Holds',
-  body: 'From any start, a vessel settles at amounts whose ratio, products over reactants, is the same number. That number is K.'
+  body: 'From any start, a vessel reaches equilibrium at amounts whose ratio, products over reactants, is the same number. That number is K.'
 };
 
 /** Every settled-vessel stage presses "Settle" on its own vessels. */

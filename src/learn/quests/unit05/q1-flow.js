@@ -58,7 +58,11 @@ export const STAGES = [
   {
     id: 's1-meet',
     title: 'Where Two Blocks Meet',
-    briefing: { speaker: SPEAKER, body: 'Temperature measures how fast particles move on average, while heat is energy flowing from a hotter object to a colder one. When two blocks touch, heat flows until both reach the same temperature, called thermal equilibrium.' },
+    briefing: {
+      speaker: SPEAKER,
+      see: 'heat-flow',
+      body: 'Temperature measures how fast particles move on average, while heat is energy flowing from a hotter object to a colder one. When two blocks touch, heat flows until both reach the same temperature, called thermal equilibrium.'
+    },
     prompt: 'Which two blocks reach thermal equilibrium at 50 °C?',
     widget,
     table: heatTable({
@@ -181,11 +185,8 @@ export const STAGES = [
       title: 'Warmers, Packs, and Tablets',
       briefing: {
         speaker: SPEAKER,
-        body: [
-          'The reaction or process inside the dashed line is the system.',
-          'The water bath around it, where the thermometer sits, is the surroundings.',
-          'An exothermic process releases heat to the surroundings; an endothermic process absorbs heat from them.'
-        ]
+        see: 'exo-endo',
+        body: 'The reaction inside the dashed line is the system, and the water bath around it, where the thermometer sits, is the surroundings. An exothermic process releases heat to the surroundings; an endothermic process absorbs heat from them.'
       },
       prompt: 'Which processes are exothermic and which are endothermic?',
       widget,

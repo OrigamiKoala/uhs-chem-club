@@ -139,7 +139,11 @@ export const STAGES = [
     return {
       id: 's2-test',
       title: 'Equal Rises',
-      briefing: { speaker: SPEAKER, body: 'Heat is measured in joules (J). An object\'s heat capacity (C) is the heat needed to raise its temperature by 1 °C: q = C × ΔT.' },
+      briefing: {
+        speaker: SPEAKER,
+        see: 'heat-capacity',
+        body: 'Heat is measured in joules (J). An object\'s heat capacity (C) is the heat needed to raise its temperature by 1 °C: q = C × ΔT.'
+      },
       prompt: 'The water rose 5.0 °C using 2,092 J, so how much heat does the iron need for the same rise?',
       widget,
       table: heatTable({ fixtures: [w.fixture, i.fixture], zones: { slots: [w.slot, i.slot] } }),
@@ -346,10 +350,7 @@ export const STAGES = [
     title: 'Ice to Steam',
     briefing: {
       speaker: SPEAKER,
-      body: [
-        'Turning ice at 0 °C into steam at 100 °C splits into three separate steps: (1) melting ice at 0 °C, (2) warming liquid water from 0 °C to 100 °C, and (3) boiling water into steam at 100 °C.',
-        'Slide the burner dial to see all three stages on the graph, calculate each step separately, and add them together. The heat to boil 1 g is the heat of vaporization.'
-      ]
+      body: 'Turning ice at 0 °C into steam at 100 °C takes three steps: melting, warming the liquid from 0 °C to 100 °C, and boiling. Each step needs its own heat, and the total is their sum.'
     },
     prompt: 'How much heat, in kilojoules (kJ), turns 10.0 g of ice at 0 °C into steam at 100 °C?',
     entry: { id: 'kj', label: 'Heat needed', unit: 'kJ' },

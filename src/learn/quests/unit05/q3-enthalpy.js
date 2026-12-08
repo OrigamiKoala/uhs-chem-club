@@ -86,11 +86,8 @@ export const STAGES = [
       title: 'Heat per Mole',
       briefing: {
         speaker: SPEAKER,
-        body: [
-          'A mole (mol) is a fixed count of 6.02 × 10²³ particles.',
-          'The enthalpy change of a reaction (ΔH) is the heat released or absorbed per mole.',
-          'ΔH is negative when a reaction releases heat to the bath, and positive when it absorbs heat.'
-        ]
+        see: 'exo-endo',
+        body: 'The enthalpy change of a reaction, ΔH, is the heat it releases or absorbs for each mole (6.02 × 10²³ particles) that reacts. ΔH is negative when the reaction releases heat to the bath and positive when it absorbs heat.'
       },
       prompt: 'What is the enthalpy change (ΔH) for one mole of this hot-pack powder?',
       widget,

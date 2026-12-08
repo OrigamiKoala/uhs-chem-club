@@ -65,7 +65,7 @@ function bufferCatch(ctx, w, h, t) {
       const r = windowPic(ctx, x, 130, 360, 150, ha, a, 'acid', p, title);
       const after = p > 0.95;
       text(ctx, after ? `pH ${fmt(r.st0.pH, 2)} to ${fmt(r.n.pH, 2)}` : `pH ${fmt(r.st0.pH, 2)}`, x + 180, 330, { size: 26, color: C.amber, weight: 700 });
-      text(ctx, `${r.drawn.H + r.caught} spheres of acid poured`, x + 180, 372, { size: 17, color: C.dim });
+      text(ctx, `${r.drawn.H + r.caught} particles of acid poured`, x + 180, 372, { size: 17, color: C.dim });
     });
     return;
   }
@@ -76,7 +76,7 @@ function bufferCatch(ctx, w, h, t) {
     const shown = r.shown;
     text(ctx, `acetate ${r.st0.A - shown}`, 300 + 100, 330, { size: 26, color: C.green, weight: 700 });
     text(ctx, `acetic acid ${r.st0.HA + shown}`, 300 + 270, 330, { size: 26, color: C.dust, weight: 700 });
-    text(ctx, 'ringed spheres caught the acid', w / 2, 380, { size: 17, color: C.dim });
+    text(ctx, 'ringed particles caught the acid', w / 2, 380, { size: 17, color: C.dim });
     return;
   }
   if (t < 0.76) {

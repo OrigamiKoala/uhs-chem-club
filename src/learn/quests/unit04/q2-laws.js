@@ -108,7 +108,7 @@ export const STAGES = [
       hints: [
         'Turn Cylinder B\'s Heater dial until its volume is twice Cylinder A\'s.',
         'Compare Cylinder B\'s kelvin temperature at double volume with Cylinder A\'s 300 K.',
-        'Divide the doubled-volume kelvin temperature by 300 K.'
+        'Compare the kelvin temperature at which the volume has doubled with the one you started from.'
       ],
       check(state) {
         const t = state.table;
@@ -202,7 +202,7 @@ export const STAGES = [
       hints: [
         'Turn the Heater dial to 243 K and compare the pressure with the starting reading at 293 K.',
         'Find how many kPa the pressure dropped and compare that drop with the starting 244 kPa.',
-        'Notice that the pressure drops by the same fraction as the kelvin temperature (50 out of 293).'
+        'Compare the share of the starting kelvin temperature that was lost with the share of the starting pressure that was lost.'
       ],
       check(state) {
         const t = state.table;
@@ -244,7 +244,7 @@ export const STAGES = [
       hints: [
         'Use the Piston and Heater dials to set 2 L and 900 K and compare with the starting 100 kPa pressure.',
         'Find what factor cutting volume to a third multiplies pressure by, and what factor heating from 300 K to 900 K multiplies it by.',
-        'Multiply the volume factor and the temperature factor together.'
+        'Work out what each change alone does to the pressure before you combine the two.'
       ],
       check(state) {
         const t = state.table;

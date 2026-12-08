@@ -454,10 +454,10 @@ export const QUEST_STORY = {
     beats: [
       { to: 0.26, say: 'At pH 3 the strip showed 98 acetic acid to 2 acetate, and at pH 6 it showed 5 to 95. An acid keeps its H⁺ below its pKa and loses its H⁺ above it.' },
       { to: 0.5, say: 'The same pour moved the 0.010 M buffer from 4.75 to 4.27 and the 0.10 M buffer only from 4.74 to 4.70. Buffer capacity grows with concentration.' },
-      { to: 0.76, say: 'Flask 1 held 40 spheres of acetate and each pour used 5. After 8 pours its acetate was nearly used up (2 left) and the pH dropped from 4.75 to 3.05.' },
-      { to: 0.94, say: 'One pour of 10 acid spheres dissolved 5 units of magnesium hydroxide, because acid reacts with its OH⁻, but none of the silver chloride. Salts whose ions react with acid dissolve more in acid.' }
+      { to: 0.76, say: 'Flask 1 held 40 particles of acetate and each pour used 5. After 8 pours its acetate was nearly used up (2 left) and the pH dropped from 4.75 to 3.05.' },
+      { to: 0.94, say: 'One pour of 10 acid particles dissolved 5 units of magnesium hydroxide, because acid reacts with its OH⁻, but none of the silver chloride. Salts whose ions react with acid dissolve more in acid.' }
     ],
-    pin: 'The larger buffer holds 120 spheres of acetate—about 24 pours before protection fails.'
+    pin: 'The larger buffer holds 120 particles of acetate—about 24 pours before protection fails.'
   },
   'unit09/q7-buffer': {
     scene: 'buffer-catch',
@@ -465,7 +465,7 @@ export const QUEST_STORY = {
     mystery: 'Acid from the marsh keeps splashing into the fort\'s drinking water. What can we add to keep the water steady?',
     beats: [
       { to: 0.28, say: 'The same pour of acid dropped plain water from 7.00 to 2.04, while the mixture moved only from 4.74 to 4.66. A weak acid with its conjugate base is a buffer.' },
-      { to: 0.52, say: 'In the buffer, acetate caught the added acid: acetate fell from 100 spheres to 90 and acetic acid rose from 100 to 110.' },
+      { to: 0.52, say: 'In the buffer, acetate caught the added acid: acetate fell from 100 particles to 90 and acetic acid rose from 100 to 110.' },
       { to: 0.76, say: 'Added base works the other way: acetic acid fell from 100 to 90 and acetate rose to 110, so the pH rose only from 4.74 to 4.83.' },
       { to: 0.94, say: 'Buffer pH equals pKa + log(acetate ÷ acetic acid): 100 to 100 reads 4.74, 150 to 50 reads 5.22, and 100 to 10 reads 5.74.' }
     ],
@@ -528,7 +528,7 @@ export const QUEST_STORY = {
       { to: 0.40, say: 'Formic acid read 2.54, acetic acid 2.88, and hydrofluoric acid 3.26. The pH depended on total H₃O⁺ made, not just the share of molecules split.' },
       { to: 0.60, say: 'Ammonium nitrate read 4.98 (acidic), potassium chloride 7.00 (neutral), and sodium carbonate 11.65 (basic). Only ions from weak parents react with water.' },
       { to: 0.80, say: 'Ammonia reached equivalence at 25.0 mL of acid and pH 5.28. Methyl red changed color right across that jump, while the other indicators did not.' },
-      { to: 0.94, say: '100 acetic acid spheres with 227 acetate spheres read pH 5.10. Choosing the buffer ratio sets the target pH.' }
+      { to: 0.94, say: '100 acetic acid particles with 227 acetate particles read pH 5.10. Choosing the buffer ratio sets the target pH.' }
     ],
     pin: 'Each vat differed: warm neutral water, weak acids, reactive salts, ammonia, and a 2.27:1 buffer.'
   },

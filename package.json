@@ -55,7 +55,8 @@
     "verify:solids": "node tools/verify-solids.mjs",
     "verify:vessels": "node tools/verify-vessels.mjs",
     "verify:loading": "node tools/verify-loading.mjs",
-    "verify:design": "node tools/verify-design.mjs"
+    "verify:design": "node tools/verify-design.mjs",
+    "verify:concepts": "node tools/verify-concepts.mjs"
   },
   "dependencies": {
     "@vercel/analytics": "^2.0.1",

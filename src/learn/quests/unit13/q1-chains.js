@@ -225,7 +225,10 @@ export const STAGES = [
     return {
       id: 's6-branch',
       title: 'Naming a Branch',
-      briefing: { speaker: SPEAKER, body: 'A branched alkane is named from its longest continuous carbon chain, numbered from the nearer end. A carbon attached to the side is a branch (a one-carbon branch is called methyl).' },
+      briefing: {
+        speaker: SPEAKER,
+        body: 'A branched alkane is named after its longest continuous carbon chain, numbered from the end nearer the branch. A carbon attached to the side of that chain is a branch: a one-carbon branch is methyl, and its number says which chain carbon holds it.'
+      },
       prompt: 'What is the name of this branched alkane?',
       widget,
       table: thornTable({

@@ -168,7 +168,7 @@ export const STAGES = [
       hints: [
         'Look along the chain for the C=O groups and the C–N bonds right beside them.',
         'Find the amide links where monomers joined by releasing water.',
-        'Hydroxide moves to the electron-poor C=O carbon and breaks the C–N link right beside it.'
+        'Hydrolysis breaks the same bond that condensation formed when the chain was built.'
       ],
       check(state) {
         const p = pickOf(state, 'mol');

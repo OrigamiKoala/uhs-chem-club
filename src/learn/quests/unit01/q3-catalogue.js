@@ -296,9 +296,9 @@ export const STAGES = [
     title: 'The Ones That Do Not React',
     briefing: {
       speaker: SPEAKER,
-      body: 'In the partner test an atom with a full outer shell neither loses nor gains an electron.'
+      body: 'In the electron transfer test an atom with a full outer shell neither loses nor gains an electron.'
     },
-    prompt: 'Which elements on the chart will show no change in the partner test?',
+    prompt: 'Which elements on the chart will show no change in the electron transfer test?',
     widget: { type: 'table', label: 'The desk' },
     table: cardTable({
       pieces: chartCards({ fixed: false }),
@@ -306,10 +306,10 @@ export const STAGES = [
         trays: [cardTray('inert', 'No change', { x: 36, y: 54 }, 4, 1)],
         slots: [cardSlot('tester', { x: 92, y: 51 }, { label: 'Card' })]
       },
-      fixtures: [{ id: 'tester', kind: 'tester', label: 'Partner test', runLabel: 'Test Card', at: { x: 126, y: 54 }, size: { w: 36, h: 15 }, props: { slot: 'tester' } }]
+      fixtures: [{ id: 'tester', kind: 'tester', label: 'Electron transfer test', runLabel: 'Test Card', at: { x: 126, y: 54 }, size: { w: 36, h: 15 }, props: { slot: 'tester' } }]
     }),
     hints: [
-      'Look at the outer-shell dots on each card, or test a card in the Partner test.',
+      'Look at the outer-shell dots on each card, or test a card in the electron transfer test.',
       'A full first shell holds 2 electrons; a full second or third shell holds 8.',
       'Find the group whose elements all have full outer shells.'
     ],
@@ -424,6 +424,11 @@ export const STAGES = [
   /* ---------------------------------------------------------------- 7 */
   {
     title: 'Estimating From Neighbours',
+    briefing: {
+      speaker: SPEAKER,
+      see: 'atomic-radius',
+      body: 'An atom\'s radius is the distance from its nucleus to the outer edge of its electrons. Atoms are so small that radii are given in picometres (pm), and one picometre is a trillionth of a metre.'
+    },
     prompt: 'Lithium (152 pm) and sodium (186 pm) sit above potassium in Group 1: what is a reasonable atomic radius for potassium?',
     widget: { type: 'table', label: 'The desk' },
     table: cardTable({

@@ -7,7 +7,7 @@
  * phase is a different tool and ONE decision:
  *
  *   1  the pans      which of three vessels has reached equilibrium, read from its graph and two counts (the pan, bench 1)
- *   2  the burner    K of 2 SO₂ + O₂ ⇌ 2 SO₃ from a settled vessel's bars, typed                        (the vessels, bench 2)
+ *   2  the burner    K of 2 SO₂ + O₂ ⇌ 2 SO₃ from a vessel at equilibrium's bars, typed                        (the vessels, bench 2)
  *   3  the draw      the mixture of butane ⇌ isobutane that makes more butane when left alone           (the test vessel, bench 3, noRun)
  *   4  the squeeze   the NO₂ amount after N₂O₄ ⇌ 2 NO₂ is compressed                                    (the vessel, bench 6)
  *   5  the feed      the HI amount in a vessel with equal 0.80 M starts, typed                          (the settling bars, bench 5)
@@ -147,7 +147,7 @@ export const STAGES = [
     reward: {
       log: 'Vessel 2 held steady with changes counted both ways.',
       title: 'Level, Not Finished',
-      body: 'Vessel 2 held steady with both change counts rising—that is equilibrium. Vessel 1 was one-way (nothing turned back), and Vessel 3 was still settling.'
+      body: 'Vessel 2 held steady with both change counts rising—that is equilibrium. Vessel 1 was one-way (nothing turned back), and Vessel 3 had not yet reached equilibrium.'
     }
   },
 
@@ -168,7 +168,7 @@ export const STAGES = [
       intent: 'The Tipper feeds a burner with sulfur dioxide and oxygen, and the burner has settled.'
     },
     hints: [
-      'Look at the settled bar heights and the balanced equation on the vessel.',
+      'Look at the equilibrium bar heights and the balanced equation on the vessel.',
       'Put product (SO₃) on top and reactants (SO₂, O₂) on the bottom.',
       'Raise each substance to its equation coefficient: K = [SO₃]² ÷ ([SO₂]² × [O₂]).'
     ],
@@ -186,7 +186,7 @@ export const STAGES = [
     reward: {
       log: 'K for 2 SO₂ + O₂ ⇌ 2 SO₃ came from the bars.',
       title: 'K From a Vessel',
-      body: `Squaring SO₃ and SO₂ gave K = ${fmtNum(SO.K, 2)} at 1000 K. Every vessel of this reaction at this temperature settles to the same K.`
+      body: `Squaring SO₃ and SO₂ gave K = ${fmtNum(SO.K, 2)} at 1000 K. Every vessel of this reaction at this temperature reaches the same K at equilibrium.`
     }
   },
 
@@ -253,11 +253,11 @@ export const STAGES = [
     check(state) {
       const t = state.table;
       const v = Math.round(dialValue(t, 'ans'));
-      if (v === 4) return { ok: false, notYet: true, msg: 'Choose on the graph or answer box where NO₂ will settle.' };
+      if (v === 4) return { ok: false, notYet: true, msg: 'Choose on the graph or answer box where NO₂ will be at equilibrium.' };
       const r = vesselRead(t, 'v');
       if (!r.changed) return { ok: false, msg: 'The piston has not moved yet: drag the amber piston down to compress the vessel first.' };
       if (v === P4_ANSWER) return { ok: true };
-      if (r.t === 0) return { ok: false, msg: 'Press "Run" to let the compressed vessel settle.' };
+      if (r.t === 0) return { ok: false, msg: 'Press "Run" to let the compressed vessel reach equilibrium.' };
       return { ok: false, msg: `At ${r.res.post.V} L, the NO₂ line reads ${r.now.n.NO2.toFixed(4)} mol now and stood at ${r.base.n.NO2.toFixed(4)} mol before.` };
     },
     reward: {
@@ -287,8 +287,8 @@ export const STAGES = [
       intent: 'The Tipper feeds a vessel with equal amounts of H₂ and I₂.'
     },
     hints: [
-      'Look at the starting amounts and K = 54 on the plate alongside the settled bars.',
-      'Compare the settled bars with the dashed start marks, and read K = 54 on the plate.',
+      'Look at the starting amounts and K = 54 on the plate alongside the equilibrium bars.',
+      'Compare the equilibrium bars with the dashed start marks, and read K = 54 on the plate.',
       'Use K = (2x)² ÷ (0.80 − x)² = 54, take the square root of both sides, then double x for [HI].'
     ],
     check(state) {
@@ -296,9 +296,9 @@ export const STAGES = [
       if (!(v > 0)) return { ok: false, notYet: true, msg: 'Type the concentration in the box.' };
       const want = P5_ICE.amounts.HI;
       if (within(v, want, P5_TOL)) return { ok: true };
-      if (within(v, P5_ICE.x, 0.03)) return { ok: false, msg: `${sig3(v)} M is x, and the settled HI bar stands at twice ${sig3(v)} (2x).` };
-      if (within(v, 2 * Math.min(...Object.values(P5_START)), 0.02)) return { ok: false, msg: `${sig3(v)} M counts all the H₂ as used up, yet the settled H₂ bar stays above zero.` };
-      return { ok: false, msg: v > want ? `The HI bar settles lower than ${sig3(v)}.` : `The HI bar settles higher than ${sig3(v)}.` };
+      if (within(v, P5_ICE.x, 0.03)) return { ok: false, msg: `${sig3(v)} M is x, and the equilibrium HI bar stands at twice ${sig3(v)} (2x).` };
+      if (within(v, 2 * Math.min(...Object.values(P5_START)), 0.02)) return { ok: false, msg: `${sig3(v)} M counts all the H₂ as used up, yet the equilibrium H₂ bar stays above zero.` };
+      return { ok: false, msg: v > want ? `The HI bar ends lower than ${sig3(v)}.` : `The HI bar ends higher than ${sig3(v)}.` };
     },
     get reward() {
       return {
@@ -331,7 +331,7 @@ export const DEBRIEF = {
     },
     {
       heading: 'Why It Is Worth It',
-      body: 'Every phase asked a vessel the same kind of question: has it settled, what is its K, which way will it go, how does it answer a change, how much is left. That was enough to read the machine.'
+      body: 'Every phase asked a vessel the same kind of question: is it at equilibrium, what is its K, which way will it go, how does it answer a change, how much is left. That was enough to read the machine.'
     },
     {
       heading: 'Next',

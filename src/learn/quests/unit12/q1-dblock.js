@@ -68,7 +68,7 @@ export const STAGES = [
       id: 's1-vanadium',
       title: 'Vanadium',
       briefing: { speaker: SPEAKER, body: 'Vanadium has five outer electrons beyond its full inner shells. In a neutral atom, 4s sits lower in energy than the five equal-energy 3d orbitals, and each orbital holds up to two electrons.' },
-      prompt: 'Arrange vanadium\'s five outer electrons in their lowest-energy orbitals.',
+      prompt: 'Which orbitals hold vanadium\'s five outer electrons at the lowest energy?',
       widget,
       table: lodeTable({ pieces: [], fixtures: [L.fixture] }),
       hints: [
@@ -96,7 +96,7 @@ export const STAGES = [
     return {
       id: 's2-iron',
       title: 'Iron',
-      prompt: 'Arrange iron\'s eight outer electrons in their lowest-energy orbitals.',
+      prompt: 'Which orbitals hold iron\'s eight outer electrons at the lowest energy?',
       widget,
       table: lodeTable({ pieces: [], fixtures: [L.fixture] }),
       hints: [
@@ -158,7 +158,7 @@ export const STAGES = [
     return {
       id: 's4-fe2',
       title: 'Making Fe²⁺',
-      get prompt() { const g = guess(); return `Remove two electrons to form Fe²⁺${g ? ` (you predicted ${g})` : ''}.`; },
+      get prompt() { const g = guess(); return `Which two electrons leave iron to form Fe²⁺${g ? ` (you predicted ${g})` : ''}?`; },
       widget,
       table: lodeTable({ pieces: [], fixtures: [L.fixture] }),
       hints: [
@@ -190,13 +190,13 @@ export const STAGES = [
     return {
       id: 's5-co3',
       title: 'Cobalt(III)',
-      prompt: 'Remove three electrons from cobalt to build cobalt(III), Co³⁺ (the Roman numeral III means +3).',
+      prompt: 'Which three electrons leave cobalt to form cobalt(III), Co³⁺ (the Roman numeral III means +3)?',
       widget,
       table: lodeTable({ pieces: [], fixtures: [L.fixture] }),
       hints: [
         'Watch which level moves highest as cobalt takes on a positive charge.',
         'After 4s is empty, look for a 3d orbital that holds a pair of electrons.',
-        'Remove both 4s electrons first, then take one electron from a paired 3d orbital.'
+        'An electron that shares its orbital is repelled by its partner, so it is easier to remove than a lone one.'
       ],
       check(state) {
         const r = dshellRead(state.table, 'ladder');
@@ -232,7 +232,7 @@ export const STAGES = [
       hints: [
         'Inspect each metal on "Load an atom" after removing three electrons.',
         'Compare how many 3d electrons remain with the five listed on the drum.',
-        'Two electrons leave from 4s and the third leaves from 3d, so the neutral atom started with one more 3d electron.'
+        'Work backward from the ion: give back the three lost electrons in the order the atom would hold them.'
       ],
       check(state) {
         const card = Object.values(state.table.pieces).find(p => p.zone === 'slot:answer');

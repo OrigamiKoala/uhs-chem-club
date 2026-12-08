@@ -271,7 +271,8 @@ export const STAGES = [
     title: 'What the Nucleus Holds',
     briefing: {
       speaker: SPEAKER,
-      body: 'A particle with an electric charge is pulled sideways between charged plates; one with no charge goes straight. A + charge is pulled toward the − plate.'
+      see: 'plates-bend',
+      body: 'The nucleus holds two kinds of particle: protons, which carry a + charge, and neutrons, which carry none. Between charged plates a charged particle is pulled sideways, + toward the − plate, while an uncharged one goes straight.'
     },
     prompt: 'Which particles from the nucleus are protons and which are neutrons?',
     widget: { type: 'table', label: 'The bench' },
@@ -360,6 +361,7 @@ export const STAGES = [
     title: 'Where the Electrons Sit',
     briefing: {
       speaker: SPEAKER,
+      see: 'shells-fill',
       body: 'Electrons sit in shells, layers round the nucleus at set distances. Samples A, B and C show how three other atoms fill theirs.'
     },
     prompt: 'How are the 11 electrons of Sample D arranged in its shells?',
@@ -417,9 +419,10 @@ export const STAGES = [
     title: 'The Outer Shell Decides',
     briefing: {
       speaker: SPEAKER,
-      body: 'Electrons in the outermost shell are valence electrons. Test the samples in the partner test and watch what each does with its outer electrons.'
+      see: 'electron-transfer',
+      body: 'Electrons in the outermost shell are valence electrons. The electron transfer test brings a partner atom up to a sample and shows whether an outer electron leaves the sample, joins it, or neither.'
     },
-    prompt: 'What does each sample do in the partner test?',
+    prompt: 'What does each sample do in the electron transfer test?',
     widget: { type: 'table', label: 'The bench' },
     table: atomTable({
       pieces: [
@@ -437,10 +440,10 @@ export const STAGES = [
           specimenTray('inert', 'No change', 99, 38, 38, 14)
         ]
       },
-      fixtures: [{ id: 'tester', kind: 'tester', label: 'Partner test', runLabel: 'Run Test', at: { x: 96, y: 54 }, size: { w: 40, h: 16 }, props: { slot: 'tester' } }]
+      fixtures: [{ id: 'tester', kind: 'tester', label: 'Electron transfer test', runLabel: 'Run Test', at: { x: 96, y: 54 }, size: { w: 40, h: 16 }, props: { slot: 'tester' } }]
     }),
     hints: [
-      'Drop each sample into the Partner test slot and press "Run Test".',
+      'Drop each sample into the electron transfer test slot and press "Run Test".',
       'Watch whether an electron leaves or joins the outer shell.',
       'Sort Sample D and Sample E into the trays matching what happened in the test.'
     ],

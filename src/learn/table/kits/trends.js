@@ -131,7 +131,7 @@ export function levelsFixture(id, at, atoms, { label = 'Subshells', size = { w: 
   return { id, kind: 'levels', label, at: { ...at }, size, noRun: true, dials: {}, props: { backdrop: true, atoms: atoms.slice() } };
 }
 
-export function sizerFixture(id, at, { measure = false, label = 'Size gauge', w = 44 } = {}) {
+export function sizerFixture(id, at, { measure = false, label = 'Radius reader', w = 44 } = {}) {
   const size = { w, h: 28 };
   const slotId = `${id}.atom`;
   const x0 = at.x - size.w / 2;

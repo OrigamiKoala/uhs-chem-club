@@ -176,7 +176,7 @@ export const STAGES = [
       title: 'Moles in a Tank',
       briefing: {
         speaker: 'Vess',
-        body: 'Rearranging PV = nRT gives n = PV ÷ (RT), with R = 8.31 L·kPa/(mol·K).'
+        body: 'Rearranging PV = nRT gives n = PV ÷ (RT), with R = 8.31 L·kPa/(mol·K). The units of R are those of P × V divided by those of n × T, so P goes in kPa, V in litres and T in kelvin.'
       },
       prompt: 'How many moles of gas are in Tank X?',
       entry: { id: 'ans', label: 'Moles in Tank X', unit: 'mol' },
@@ -185,7 +185,7 @@ export const STAGES = [
       hints: [
         'Read Tank X\'s pressure (kPa), volume (L), and temperature (K) directly from the tank.',
         'Rearrange PV = nRT to solve for moles: n = PV ÷ (RT).',
-        'Multiply pressure by volume, then divide by the product of R (8.31) and kelvin temperature using Calc.'
+        'Check that every reading is in the units R expects (kPa, litres and kelvin) before you use it.'
       ],
       check(state) {
         const v = entryNumber(state.table, 'ans');
@@ -210,6 +210,7 @@ export const STAGES = [
     });
     return {
       title: 'Naming a Gas',
+      briefing: { speaker: 'Vess', body: 'The molar mass of a substance is the mass of one mole of it, in grams per mole (g/mol). Each gas has its own molar mass, so it can name the gas.' },
       prompt: 'Which gas is inside the sealed tank?',
       widget,
       table: gasTable({
@@ -220,7 +221,7 @@ export const STAGES = [
       hints: [
         'Drag the sealed tank onto the scale to measure the mass of the gas inside.',
         'Use n = PV ÷ (RT) with the tank\'s pressure, volume, and temperature to find how many moles it holds.',
-        'Divide the gas\'s mass in grams by its moles to get its molar mass (g/mol) and match a card.'
+        'The tank\'s mass and its moles together say how much one mole of this gas weighs.'
       ],
       check(state) {
         const t2 = state.table;
@@ -265,7 +266,7 @@ export const STAGES = [
       hints: [
         'Read Tank Y\'s pressure (atm), volume (L), and temperature (°C) along with the Constants plaque.',
         'Convert the Celsius temperature to kelvin before using PV = nRT.',
-        'Because pressure is in atm, use R = 0.0821 in n = PV ÷ (RT) with the Calc button.'
+        'Pressure here is in atm, so use the R whose units match atm, litres and kelvin.'
       ],
       check(state) {
         const v = entryNumber(state.table, 'ans');

@@ -324,8 +324,8 @@ export const STAGES = [
       }),
       hints: [
         'Look at the molar masses on the plaque and compare them with the 21.3 g of chlorine asked.',
-        'Divide 21.3 g of Cl₂ by its molar mass (71.0 g/mol) to find moles of Cl₂.',
-        'Convert Cl₂ grams → moles, double for the 1 Cl₂ : 2 NaCl ratio, then multiply by NaCl\'s molar mass (58.5 g/mol).'
+        'Find the moles of Cl₂ first, using its molar mass on the plaque.',
+        'The equation\'s ratio turns moles of Cl₂ into moles of NaCl, and NaCl\'s molar mass turns those into grams.'
       ],
       check(state) {
         const t = state.table;
@@ -349,6 +349,7 @@ export const STAGES = [
   {
     id: 's6-limiting',
     title: 'One Reactant Runs Out',
+    briefing: { speaker: SPEAKER, see: 'limiting-reactant', body: 'When one reactant runs out the reaction stops, even if the other is left over. The reactant that runs out first is the limiting reactant, and the one left over is in excess.' },
     prompt: 'How many water molecules can the two supply trays make?',
     entry: { id: 'made', label: 'Water molecules', unit: '' },
     widget,
@@ -375,7 +376,7 @@ export const STAGES = [
     hints: [
       'Build one water molecule (2 H joined to 1 O), put it in "Molecule to copy", and press Make Molecule.',
       'Watch the atoms assemble and land in the "Water built" tray until one supply runs out.',
-      'Keep pressing Make Molecule until one supply empties, then type the number of water molecules built.'
+      'Each water molecule needs two H and one O, so ask how many molecules each supply could make on its own.'
     ],
     check(state) {
       const t = state.table;
@@ -390,7 +391,7 @@ export const STAGES = [
     reward: {
       log: 'The hydrogen supply ran out at 9 water molecules.',
       title: 'The Limiting Reactant',
-      body: 'Hydrogen ran out first and stopped the reaction at 9 water molecules. The reactant that runs out first is the limiting reactant; what is left of the other is the excess reactant.'
+      body: 'Hydrogen ran out first and stopped the reaction at 9 water molecules: hydrogen was the limiting reactant, and the oxygen left over was the excess reactant.'
     }
   },
 
@@ -423,7 +424,7 @@ export const STAGES = [
       hints: [
         'Compare the starting masses of H₂ and O₂ using their molar masses on the plaque.',
         'Convert both 12.0 g H₂ and 64.0 g O₂ to moles, then check which one runs out first.',
-        'Use the 2 H₂ : 1 O₂ mole ratio to find how many moles of H₂ react with the O₂, then convert leftover H₂ moles to grams.'
+        'Only the hydrogen the limiting oxygen can use reacts; the rest is left over.'
       ],
       check(state) {
         const t = state.table;
@@ -449,6 +450,7 @@ export const STAGES = [
     return {
       id: 's8-gas',
       title: 'Gas From Limestone',
+      briefing: { speaker: SPEAKER, body: 'At 25 °C and 1.00 atm, one mole of any gas fills 24.5 L: this is the molar volume.' },
       prompt: `How many liters of carbon dioxide does ${LIME_ASKED.toFixed(1)} g of limestone give at room temperature (25 °C) and normal air pressure (1.00 atm)?`,
       entry: { id: 'L', label: 'Gas volume', unit: 'L' },
       widget,
@@ -463,7 +465,7 @@ export const STAGES = [
       hints: [
         'Look at the molar mass of CaCO₃ and the volume of 1 mol of gas on the plaque.',
         'Compare the moles in 50.0 g of CaCO₃ with the 1:1 ratio to CO₂ in the equation.',
-        'Find the moles of carbon dioxide from the equation, then multiply by 24.5 L/mol.'
+        'The moles of gas and the molar volume together give the volume it fills.'
       ],
       check(state) {
         const t = state.table;
@@ -505,7 +507,7 @@ export const STAGES = [
       hints: [
         'Look at the starting mass of Fe₂O₃ and the molar masses on the plaque.',
         'Find how many moles of Fe₂O₃ are in 79.8 g, then use the 1 Fe₂O₃ : 2 Fe ratio.',
-        'Convert 79.8 g Fe₂O₃ → moles → moles of Fe → grams of Fe using 55.8 g/mol.'
+        'Go from mass to moles, across the equation\'s ratio, and back to mass.'
       ],
       check(state) {
         const v = typedValue(state.table, 'g');
@@ -528,7 +530,7 @@ export const STAGES = [
     return {
       id: 's10-yield-actual',
       title: 'Run the Furnace',
-      prompt: 'The equation predicted 55.8 g of iron — run the furnace with 79.8 g of ore and weigh how much iron it actually makes.',
+      prompt: 'The equation predicted 55.8 g of iron: how much does the furnace actually make from 79.8 g of ore?',
       entry: { id: 'g', label: 'Actual iron', unit: 'g' },
       widget,
       table: potTable({
@@ -545,7 +547,7 @@ export const STAGES = [
       hints: [
         'Place the 79.8 g iron ore jar in the furnace and press Run.',
         'Drag the jar from the furnace onto the balance to measure the iron produced.',
-        'Type the exact mass in grams shown on the balance.'
+        'Weigh only what the furnace made, and compare it with the 55.8 g the equation predicted.'
       ],
       check(state) {
         const t = state.table;
@@ -591,7 +593,7 @@ export const STAGES = [
       hints: [
         'Compare the actual yield (34.6 g) with the theoretical yield (55.8 g) on the plaque.',
         'Find what fraction of the 55.8 g maximum the furnace actually produced.',
-        'Divide 34.6 g by 55.8 g, then multiply by 100 to get the percent yield.'
+        'Percent yield is the share of the predicted mass the furnace actually made, written as a percent.'
       ],
       check(state) {
         const v = typedValue(state.table, 'pct');
@@ -634,7 +636,7 @@ export const STAGES = [
       hints: [
         'Start with the 24.0 g of calcium inside the 100.0 g sample.',
         'Divide 24.0 g of Ca by Ca\'s molar mass (40.08 g/mol) to find moles of Ca — which equals moles of CaCO₃.',
-        'Multiply those moles of CaCO₃ by 100.09 g/mol to find grams of pure CaCO₃.'
+        'Each mole of calcium came from one mole of CaCO₃, so the moles carry straight over before you turn them into grams.'
       ],
       check(state) {
         const v = typedValue(state.table, 'g');
@@ -672,7 +674,7 @@ export const STAGES = [
       hints: [
         'Pretend you have 100.0 g of the limestone sample, so 32.0% calcium means 32.0 g of Ca.',
         'Convert 32.0 g of Ca to moles using 40.08 g/mol — that equals the moles of pure CaCO₃.',
-        'Multiply those moles by 100.09 g/mol to get grams of pure CaCO₃ in 100.0 g, which is the percent purity.'
+        'In a 100.0 g sample, the grams of pure CaCO₃ and the percent purity are the same number.'
       ],
       check(state) {
         const v = typedValue(state.table, 'pct');

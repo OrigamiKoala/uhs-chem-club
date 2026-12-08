@@ -32,6 +32,7 @@ import { mysteryFor } from '../../story/quest-story.js';
 import { glossaryFor, needsFor } from '../glossary/index.js';
 import { getKit } from '../table/kits/index.js';
 import { fixtureLayout } from '../table/layout.js';
+import { hasConcept, CONCEPTS, progressAt, paintConcept, LOGICAL_W, LOGICAL_H } from '../concepts/index.js';
 import { PRIMERS } from './primers.js';
 import { BenchLog } from './benchlog.js';
 import { FormulaSlate } from './slate.js';
@@ -1293,6 +1294,35 @@ export class LearnFrame {
     frame();
   }
 
+  /**
+   * The picture that goes with a briefing step (`st.see`, concepts/index.js): the idea happening on a neighbouring case, drawn above
+   * the words so the student sees what they mean. Returns markup; `startConcept` animates it once it is in the page.
+   */
+  conceptMarkup(st) {
+    if (!st?.see || !hasConcept(st.see)) return '';
+    return `<canvas class="lq-concept" data-concept="${esc(st.see)}" width="${LOGICAL_W}" height="${LOGICAL_H}" role="img" aria-label="${esc(CONCEPTS[st.see].alt)}"></canvas>`;
+  }
+
+  /** Loop the concept picture inside `root` until it leaves the page; reduced motion shows the last frame, which carries the idea. */
+  startConcept(root) {
+    const cv = root?.querySelector?.('canvas[data-concept]');
+    if (!cv || !cv.getContext) return;
+    const ctx = cv.getContext('2d');
+    if (!ctx) return;
+    const id = cv.dataset.concept;
+    const still = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
+    const t0 = performance.now();
+    const draw = () => {
+      if (!cv.isConnected) return;
+      const t = (performance.now() - t0) / 1000;
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, cv.width, cv.height);
+      try { paintConcept(id, ctx, cv.width, cv.height, still ? 1 : progressAt(id, t), still ? 0 : t); } catch { /* a picture that cannot draw is just not shown */ }
+      if (!still) requestAnimationFrame(draw);
+    };
+    draw();
+  }
+
   showBriefing(force = false) {
     const viewer = activeBenchViewer();
     if (this.tourSteps) {
@@ -1375,6 +1405,7 @@ export class LearnFrame {
             <span class="eyebrow lit" id="lq-briefing-title">${esc(st.name)}</span>
             ${steps.length > 1 ? `<span class="tag live">${i + 1} / ${steps.length}</span>` : ''}
           </div>
+          ${this.conceptMarkup(st)}
           <p class="lq-brief-text">${escSuper(clampSentences(st.desc, 4))}</p>
           ${st.lines?.length ? `<ol class="lq-brief-worked">${st.lines.map(l => `<li>${escSuper(l)}</li>`).join('')}</ol>` : ''}
           <div class="debrief-controls-left lq-modal-keys">
@@ -1397,6 +1428,7 @@ export class LearnFrame {
         });
       });
       document.querySelector('#modal-container [data-tour="next"], #modal-container [data-tour="skip"]:last-of-type')?.focus();
+      this.startConcept(document.querySelector('#modal-container'));
     };
     render();
   }
@@ -1563,6 +1595,7 @@ export class LearnFrame {
           <span class="eyebrow lit" id="lq-tour-title">${esc(st.name)}</span>
           ${steps.length > 1 ? `<span class="tag live">${i + 1} / ${steps.length}</span>` : ''}
         </div>
+        ${this.conceptMarkup(st)}
         <p class="lq-tour-text">${escSuper(st.desc)}</p>
         ${st.lines?.length ? `<ol class="lq-brief-worked">${st.lines.map(l => `<li>${escSuper(l)}</li>`).join('')}</ol>` : ''}
         <div class="lq-tour-actions">
@@ -1582,6 +1615,7 @@ export class LearnFrame {
       });
       positionCard(this.tourTargetRect(st));
       card.querySelector('[data-tour="next"], [data-tour="skip"]:last-of-type')?.focus();
+      this.startConcept(card);
 
       if (!st.isBriefing && (st.fx || st.pc || st.tool || st.demo || st.drum)) {
         const mine = i;

@@ -193,7 +193,7 @@ export const STAGES = [
     hints: [
       'Look at the gold lone pairs on ethanol\'s oxygen and the C=O carbon of ethanoic acid.',
       'Check which molecule has an exposed lone pair and which carbon has its electrons pulled away by oxygens.',
-      'The lone pair moves to the electron-poor C=O carbon, while the C=O pair shifts onto oxygen so carbon keeps four bonds.'
+      'Match the alcohol\'s unshared pair with the acid\'s most electron-poor atom, as hydroxide did with bromoethane.'
     ],
     check: arrowCheck,
     reward: {
@@ -261,7 +261,11 @@ export const STAGES = [
     return {
       id: 's7-kinds',
       title: 'Three Kinds',
-      briefing: { speaker: SPEAKER, body: 'Addition joins atoms across a double bond with nothing left over, substitution swaps one group for another, and condensation joins two molecules while releasing a small one.' },
+      briefing: {
+        speaker: SPEAKER,
+        parts: [{ title: 'Addition', body: 'An addition reaction joins atoms across a double bond, leaving nothing over: ethene and H–Br became bromoethane alone.' }, { title: 'Substitution', body: 'A substitution reaction swaps one group for another: hydroxide took bromine\'s place on bromoethane, and Br⁻ left.' }, { title: 'Condensation', body: 'A condensation reaction joins two molecules while releasing a small one such as water, as when an acid and an alcohol made an ester.' }],
+        body: 'Condensation joins two molecules while releasing a small one such as water.'
+      },
       prompt: 'Sort these three reactions into addition, substitution, and condensation.',
       widget,
       table: thornTable({
@@ -272,7 +276,7 @@ export const STAGES = [
       hints: [
         'Watch which atoms join and leave in the Reaction viewer for each of the three cards.',
         'Count how many separate molecules exist before and after each reaction.',
-        'Addition leaves nothing over, substitution swaps one group for another, and condensation joins two molecules while releasing water.'
+        'For each reaction, compare what went in with what came out and look for anything released.'
       ],
       check(state) {
         const pieces = Object.values(state.table.pieces).filter(p => KINDS[p.id]);

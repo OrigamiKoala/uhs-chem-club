@@ -52,9 +52,9 @@ export async function checkVerdigrisQ7({ ok, fail }) {
   near(Math.pow(10, 4.40 - pKa), 0.45217, 0.0002, 'ratio for 4.40');
   // The species after the pour: 90 and 110 spheres, and the free hydronium is under half a sphere.
   const s1 = st(100, 100, 1);
-  holds(Math.round(s1.A / U) === 90 && Math.round(s1.HA / U) === 110 && Math.round((s1.h * s1.Vt) / U) === 0, 'the buffer after an acid pour is not 90 and 110 spheres with no free hydronium');
+  holds(Math.round(s1.A / U) === 90 && Math.round(s1.HA / U) === 110 && Math.round((s1.h * s1.Vt) / U) === 0, 'the buffer after an acid pour is not 90 and 110 particles with no free hydronium');
   const w1 = st(0, 0, 1);
-  holds(Math.round((w1.h * w1.Vt) / U) === 10, 'the water after an acid pour does not hold 10 spheres of hydronium');
+  holds(Math.round((w1.h * w1.Vt) / U) === 10, 'the water after an acid pour does not hold 10 particles of hydronium');
   ok('q7-buffer planner: pH and sphere counts agree with the closed forms worked by hand');
 
   /* ---- the flask reads the planner through the table ---- */
@@ -80,7 +80,7 @@ export async function checkVerdigrisQ7({ ok, fail }) {
   /* ---- stage 3: the build, every setting against a hand rule ---- */
   const L = Q.CHECKS.LEVELS;
   const handOK = (ha, a) => {
-    if (ha < 10 || a < 10) return false; // one pour is 10 spheres: it uses up a member that holds fewer
+    if (ha < 10 || a < 10) return false; // one pour is 10 particles: it uses up a member that holds fewer
     const base = Math.log10(a / ha);
     const acid = Math.log10((a - 10) / (ha + 10)) - base;
     const bas = Math.log10((a + 10) / (ha - 10 || 1e-9)) - base;
@@ -140,7 +140,7 @@ export async function checkVerdigrisQ7({ ok, fail }) {
     return out;
   };
   const one = grab(0.27); const two = grab(0.5); const three = grab(0.75); const four = grab(0.93);
-  holds(one.includes('pH 7.00 to 2.04') && one.includes('pH 4.74 to 4.66') && one.filter(x => x === '10 spheres of acid poured').length === 2, 'story beat 1 does not draw its two pH changes and its 10 spheres');
+  holds(one.includes('pH 7.00 to 2.04') && one.includes('pH 4.74 to 4.66') && one.filter(x => x === '10 particles of acid poured').length === 2, 'story beat 1 does not draw its two pH changes and its 10 particles');
   holds(two.includes('acetate 90') && two.includes('acetic acid 110'), 'story beat 2 does not draw 90 and 110');
   holds(three.includes('acetate 110') && three.includes('acetic acid 90') && three.includes('pH 4.74 to 4.83'), 'story beat 3 does not draw 110, 90 and the pH 4.83');
   holds(['100 acetate', '100 acetic acid', '150 acetate', '50 acetic acid', '10 acetic acid', 'pH 4.74', 'pH 5.22', 'pH 5.74'].every(s => four.includes(s)), 'story beat 4 does not draw its three ratios and pH readings');

@@ -86,7 +86,7 @@ export const STAGES = [
     id: 's1-reverse',
     title: 'Reversing the Cell',
     briefing: { speaker: SPEAKER, body: 'A power supply sends electrons into whichever strip you choose. Plating means coating solid metal from the solution onto a strip.' },
-    prompt: 'Set the power supply dials and press Run so zinc plates onto the zinc strip.',
+    prompt: 'Which way must the power supply send electrons for zinc to plate onto the zinc strip?',
     widget,
     table: cellTable({ fixtures: [supplyFixture('sup', { x: 64, y: 40 }, 'zncu').fixture] }, { w: 128, h: 82 }),
     hints: [
@@ -117,7 +117,7 @@ export const STAGES = [
     id: 's2-melt',
     title: 'Molten Salt',
     briefing: { speaker: SPEAKER, body: 'Molten means melted: liquid sodium chloride has free Na⁺ and Cl⁻ ions that can move to the electrodes.' },
-    prompt: 'Set the direction dial, press Run, then tap the electrode on the Model where sodium forms.',
+    prompt: 'At which electrode does sodium metal form?',
     widget,
     table: cellTable({
       fixtures: [
@@ -153,7 +153,7 @@ export const STAGES = [
     id: 's3-charge',
     title: 'How Much Passed',
     briefing: { speaker: SPEAKER, body: 'Electric charge is measured in coulombs (C). A current of 1 ampere (A) carries 1 coulomb each second (C = A × s).' },
-    prompt: 'Run all three trials, then order the cards on the rail from least charge passed to most.',
+    prompt: 'Which trial passes the least charge, and which the most?',
     widget,
     table: cellTable({
       pieces: S3_RUNS.map((r, i) => tag(`r${i + 1}`, `${r.I} A, ${r.t} s`, { x: 24 + i * 35, y: 70 })),
@@ -195,7 +195,7 @@ export const STAGES = [
     title: 'Plating Copper',
     briefing: {
       speaker: SPEAKER,
-      body: 'Three steps to plated mass: (1) multiply amperes × seconds (convert minutes to seconds first) for coulombs; (2) divide by 96,485 C/mol for moles of electrons; (3) divide by electrons per atom and multiply by molar mass.',
+      body: 'Current × time gives the charge in coulombs, and 96,485 coulombs is one mole of electrons. Each Cu²⁺ takes two electrons to become one copper atom.',
       worked: [
         'Example (Al³⁺ + 3 e⁻ → Al): 1.00 A for 965 s',
         '1) Charge: 1.00 A × 965 s = 965 C',
@@ -254,7 +254,7 @@ export const STAGES = [
     id: 's6-chain',
     title: 'Cells Driving Cells',
     briefing: { speaker: SPEAKER, body: 'Electricity can split water into hydrogen (H₂) and oxygen (O₂) gas once the voltage is high enough. Stack zinc–copper cells in the chain until gas collects in the tubes.' },
-    prompt: 'Stack zinc–copper cells in the chain and press Run to find how many it takes to split water.',
+    prompt: 'How many zinc–copper cells in a chain does it take to split water?',
     widget,
     table: (() => {
       const s = supplyFixture('sup', { x: 62, y: 28 }, 'water', { cells: 3 });
@@ -294,7 +294,7 @@ export const STAGES = [
       speaker: SPEAKER,
       body: 'Water and salty brine are both powered at 3.0 V. Use each tube\'s gas volume and test result to identify what formed.'
     },
-    prompt: 'Press Run, then drag the matching gas bubble (H₂, O₂, or Cl₂) under each of the four tubes.',
+    prompt: 'Which gas (H₂, O₂ or Cl₂) collects in each of the four tubes?',
     widget,
     table: (() => {
       const s = supplyFixture('sup', { x: 68, y: 40 }, 'compare', S7);
@@ -338,7 +338,7 @@ export const STAGES = [
   {
     id: 's8-sealed',
     title: 'The Sealed Plate',
-    prompt: 'Weigh Plate X on the balance, convert the plating time to seconds, and type the current in amperes.',
+    prompt: 'What current, in amperes, plated Plate X?',
     widget,
     entry: { id: 'i', label: 'Current', unit: 'A' },
     table: (() => {

@@ -94,7 +94,8 @@ export const STAGES = [
   {
     id: 's1-limit',
     title: 'Adding Solid',
-    prompt: 'Find the point where adding another scoop of CaF₂ dissolves no more salt.',
+    briefing: { speaker: 'Vess', body: 'A solution that holds as much dissolved salt as it can at that temperature is saturated: any more solid stays undissolved.' },
+    prompt: 'After how many scoops of CaF₂ is the water saturated?',
     widget,
     table: pansTable({
       fixtures: [beakerFixture('jar', { x: 75, y: 27 }, { salt: S1_SALT, scoops: true, title: 'CaF₂ in water' })]
@@ -172,7 +173,7 @@ export const STAGES = [
     hints: [
       'Look at the BaSO₄ beaker alongside the Ksp values on the plate.',
       'Check how the BaSO₄ beaker\'s ion concentration relates to its Ksp on the plate.',
-      'For a 1:1 salt like AgCl, Ksp = s², so take the square root of Ksp.'
+      'Each mole of AgCl that dissolves gives one mole of each ion, so both ion concentrations equal s.'
     ],
     check(state) {
       const { raw, v } = typed(state.table, 's');

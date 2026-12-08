@@ -22,7 +22,7 @@ export const meta = { stageCount: 8 };
 
 export const VOCABULARY = [
   { term: /\bformula mass\b/i, introducedAt: 1 },
-  { term: /\bmolar mass\b/i, introducedAt: 3 },
+  { term: /\bmolar mass\b/i, introducedAt: 4 },
   { term: /\bmoles?\b/i, introducedAt: 3 },
   { term: /\bpercent by mass\b/i, introducedAt: 6 },
   { term: /\bempirical formula\b/i, introducedAt: 7 },
@@ -142,9 +142,10 @@ export const STAGES = [
     title: 'The Same Number of Atoms',
     briefing: {
       speaker: SPEAKER,
-      body: 'Atoms are far too small to count one at a time, so they are counted by weighing. The counter on each pan shows how many atoms that pan holds.'
+      see: 'mole-batch',
+      body: 'Atoms are far too small to count one at a time, so chemists count them in batches: one mole is 6.02 × 10²³ atoms. The counter on each pan shows how many atoms that pan holds.'
     },
-    prompt: 'Pour oxygen onto the pan until both pans hold the same number of atoms.',
+    prompt: 'How many grams of oxygen hold as many atoms as the 12 g of carbon?',
     widget: { type: 'table', label: 'The bench' },
     table: balanceTable({
       unit: 'g',
@@ -169,7 +170,7 @@ export const STAGES = [
     reward: {
       log: '12 g of carbon and 16 g of oxygen each hold 6.02 × 10²³ atoms.',
       title: 'The Mole',
-      body: '12 g of carbon and 16 g of oxygen each hold 6.02 × 10²³ atoms. That number is one mole, and the mass of one mole in grams, the molar mass, equals the atomic mass in u.'
+      body: '12 g of carbon and 16 g of oxygen each hold 6.02 × 10²³ atoms: one mole of each. An oxygen atom has more mass than a carbon atom, so a mole of oxygen weighs more.'
     }
   },
 
@@ -178,7 +179,8 @@ export const STAGES = [
     title: 'Moles in a Drum',
     briefing: {
       speaker: SPEAKER,
-      body: 'The number of moles is the mass divided by the molar mass.',
+      see: 'moles-scoops',
+      body: 'The mass of one mole in grams is the molar mass, and it matches the atomic mass in u. The number of moles is the mass divided by the molar mass.',
       worked: ['molar mass of O = 16 g', '48 g ÷ 16 g = 3 mol']
     },
     prompt: 'How many moles of water are in the 72-gram drum?',
@@ -208,7 +210,7 @@ export const STAGES = [
     reward: {
       log: '72 g of water contains 4 moles.',
       title: 'Moles From Mass',
-      body: '72 g of water at 18 g for each mole is 4 mol.'
+      body: '72 g of water at a molar mass of 18 g is 4 mol.'
     }
   },
 
@@ -233,7 +235,7 @@ export const STAGES = [
       ]
     }),
     hints: [
-      'Use the scale\'s pan and the rail.',
+      'Use the scale\'s pan and the row of slots that runs from fewest atoms to most.',
       'The heaviest drum does not always hold the most atoms, so weigh each drum first.',
       'Compare the moles in each drum using its mass and molar mass, with the fewest on the left.'
     ],
@@ -311,6 +313,7 @@ export const STAGES = [
     title: 'The Formula From the Masses',
     briefing: {
       speaker: SPEAKER,
+      see: 'empirical-ratio',
       body: 'The empirical formula is the simplest whole-number ratio of atoms in a compound, found by comparing moles.',
       worked: ['4.0 ÷ 1.0 = 4 mol H', '32.0 ÷ 16.0 = 2 mol O', '4 : 2 = 2 H for each O']
     },

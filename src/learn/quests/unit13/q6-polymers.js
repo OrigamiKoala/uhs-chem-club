@@ -124,7 +124,7 @@ export const STAGES = [
       hints: [
         'Watch the orange second pair of each double bond as you press Join Next.',
         'Compare the bond between a monomer\'s two carbons before and after it joins the chain.',
-        'Each double bond spends its second pair to connect to the chain, leaving one bond between its own carbons.'
+        'Count the bonds between each monomer\'s two carbons before and after it joins the chain.'
       ],
       check(state) {
         const pick = chosenIndex(state.table, 'ans');
@@ -269,7 +269,7 @@ export const STAGES = [
     hints: [
       'Look at the gold lone pair on the right glycine\'s nitrogen and the C=O carbon on the left glycine.',
       'Compare the lone pairs on nitrogen and oxygen, and check which carbon has its electrons pulled away by oxygens.',
-      'This works just like making an ester, except nitrogen\'s lone pair moves to the C=O carbon instead of oxygen\'s.'
+      'Compare with making an ester: which atom of glycine carries an unshared pair, as the alcohol\'s oxygen did?'
     ],
     check: arrowCheck,
     reward: {
@@ -292,7 +292,7 @@ export const STAGES = [
       hints: [
         'Look along the polyester chain for the C=O groups and the C–O bonds right beside them.',
         'Find the ester links where two monomers were joined when water left.',
-        'Just like on the ester bench, hydroxide moves to the C=O carbon and breaks the C–O link beside it.'
+        'Remember the ester bench: hydrolysis breaks the same bond that condensation formed.'
       ],
       check(state) {
         const r = molRead(state.table, 'mol');

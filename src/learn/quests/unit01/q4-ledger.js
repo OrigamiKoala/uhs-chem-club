@@ -140,7 +140,7 @@ export const STAGES = [
     title: 'Three Numbers Off One Atom',
     briefing: {
       speaker: SPEAKER,
-      body: 'The mass meter counts 1 for each proton and each neutron. The protons and neutrons together are the atom\'s mass number.'
+      body: 'The mass counter counts 1 for each proton and each neutron. The protons and neutrons together are the atom\'s mass number.'
     },
     prompt: 'Which particles, and how many of each, make up Sample A?',
     widget: { type: 'table', label: 'The bench' },
@@ -321,7 +321,12 @@ export const STAGES = [
   /* ---------------------------------------------------------------- 5 */
   {
     title: 'Lose the Outer Shell',
-    prompt: 'Remove magnesium\'s valence electrons to form its +2 ion.',
+    briefing: {
+      speaker: SPEAKER,
+      see: 'ions-form',
+      body: 'An atom that loses electrons becomes a positive ion, a cation; one that gains electrons becomes a negative ion, an anion. The shell lamp on the bench lights when the outermost shell that holds electrons is full.'
+    },
+    prompt: 'What ion does magnesium form when it loses its valence electrons?',
     widget: { type: 'table', label: 'The bench' },
     table: atomTable({
       pieces: [
@@ -360,14 +365,14 @@ export const STAGES = [
       log: 'Magnesium outer shell gone at +2.',
       model: { type: 'mg-cation', caption: 'Magnesium 2+ has a full outer shell, so it is stable.' },
       title: 'Cations and Full Shells',
-      body: 'Without its two valence electrons magnesium has a charge of +2 and a full shell outermost. A positive ion is a cation.'
+      body: 'Without its two valence electrons magnesium is Mg²⁺, a cation, with a full shell outermost.'
     }
   },
 
   /* ---------------------------------------------------------------- 6 */
   {
     title: 'Fill It Past Neutral',
-    prompt: 'Add electrons to fill chlorine\'s outer shell and form its ion.',
+    prompt: 'What ion does chlorine form when its outer shell fills?',
     widget: { type: 'table', label: 'The bench' },
     table: atomTable({
       pieces: [
@@ -406,13 +411,17 @@ export const STAGES = [
     reward: {
       log: 'Chlorine loaded 2 / 8 / 8. Charge -1.',
       title: 'Anions',
-      body: 'One more electron fills chlorine\'s outer shell and leaves a charge of −1. A negative ion is an anion.'
+      body: 'One more electron fills chlorine\'s outer shell and leaves Cl⁻, with a charge of −1: an anion.'
     }
   },
 
   /* ---------------------------------------------------------------- 7 */
   {
     title: 'Cancel The Charges',
+    briefing: {
+      speaker: SPEAKER,
+      body: 'Chlorine\'s −1 ion is called chloride, Cl⁻. The pad\'s charge meter adds up the charges of every ion tile on the pad.'
+    },
     prompt: 'How many magnesium ions and chloride ions make a group with no charge?',
     widget: { type: 'table', label: 'The bench' },
     table: atomTable({

@@ -152,7 +152,7 @@ export const STAGES = [
     id: 's2-predict',
     title: 'Far More Isobutane',
     predict: true,
-    prompt: 'What will this mixture do as it settles?',
+    prompt: 'What will this mixture do as it reaches equilibrium?',
     widget,
     table: pansTable({
       pieces: [

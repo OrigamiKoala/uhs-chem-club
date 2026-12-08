@@ -118,6 +118,7 @@ export const STAGES = [
       title: 'Red to Violet',
       briefing: {
         speaker: SPEAKER,
+        see: 'wave-freq',
         body: 'Light is a wave. The distance from one crest (the top of a wave) to the next is its wavelength, and the number of crests that pass a point each second is its frequency.'
       },
       prompt: 'Find a colour of light that has a higher frequency than Beacon 1\'s green light.',
@@ -309,6 +310,10 @@ export const STAGES = [
       title: 'Wavelength to Frequency',
       briefing: {
         speaker: SPEAKER,
+        parts: [
+          { title: 'Powers of Ten', see: 'sci-notation', body: '3.00 × 10⁸ means 3.00 with the decimal point moved 8 places to the right: 300,000,000. A negative power moves it left, so 1 nm (one nanometre) is 10⁻⁹ m.' },
+          { title: 'Frequency From Wavelength', body: 'Each second, light travels 3.00 × 10⁸ metres. Divide that distance by the length of one wave, in metres, to find how many waves passed: frequency = speed of light ÷ wavelength.' }
+        ],
         body: 'Each second, light travels 3.00 × 10⁸ metres. Divide that distance by the length of one wave, in metres, to find how many waves passed: frequency = speed of light ÷ wavelength.',
         worked: [
           `A blue lamp: wavelength ${WORKED_NM} nm = ${(WORKED_NM / 100).toFixed(2)} × 10⁻⁷ m`,

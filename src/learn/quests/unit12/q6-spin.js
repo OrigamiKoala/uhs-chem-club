@@ -116,7 +116,7 @@ export const STAGES = [
     return {
       id: 's3-test',
       title: 'Pairing Against the Gap',
-      get prompt() { const g = guess(); return `Arrange six d electrons at the lowest energy across this wide gap${g ? ` (you predicted ${g})` : ''}.`; },
+      get prompt() { const g = guess(); return `Where do six d electrons sit at the lowest energy across this wide gap${g ? ` (you predicted ${g})` : ''}?`; },
       briefing: { speaker: SPEAKER, body: 'Putting two electrons in the same orbital requires energy (the pairing cost, shown by the purple bar). Jumping across the gap also requires energy.' },
       widget,
       table: lodeTable({ fixtures: [D.fixture] }),
@@ -151,7 +151,7 @@ export const STAGES = [
     return {
       id: 's4-counts',
       title: 'Which Counts Change',
-      briefing: { speaker: SPEAKER, body: 'Set "d electrons" and "Gap" (Narrow or Wide), then press "Fill Lowest" to see if the number of unpaired electrons changes.' },
+      briefing: { speaker: SPEAKER, body: 'Each new electron either pairs below the gap or crosses it, whichever costs less energy. The bench fills any number of d electrons across a narrow or a wide gap.' },
       prompt: 'For which d-electron counts does gap width change the number of unpaired electrons?',
       widget,
       table: lodeTable({
@@ -197,7 +197,7 @@ export const STAGES = [
     return {
       id: 's5-rank',
       title: 'Ranking the Pull',
-      briefing: { speaker: SPEAKER, body: 'Test each vial on the Magnet balance (or check unpaired electrons on the ladder), then order all three vials on the rail from weakest to strongest pull.' },
+      briefing: { speaker: SPEAKER, body: 'The Magnet balance measures each vial\'s pull directly. The orbital ladder shows how many unpaired electrons each ion holds.' },
       prompt: 'Order these three complexes from weakest to strongest magnetic pull.',
       widget,
       table: lodeTable({
@@ -242,7 +242,7 @@ export const STAGES = [
     return {
       id: 's6-cobalt',
       title: 'Cobalt Again',
-      briefing: { speaker: SPEAKER, body: 'Test each cobalt(III) vial in the spectrometer and magnet balance to see how its absorbed color connects to its magnetic pull.' },
+      briefing: { speaker: SPEAKER, body: 'A complex that absorbs higher-energy light has a wider gap, and the gap width decides whether electrons pair. The spectrometer and the Magnet balance read both sides of that link.' },
       prompt: 'Which cobalt(III) complex is pulled by the magnet?',
       widget,
       table: lodeTable({

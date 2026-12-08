@@ -230,7 +230,7 @@ export const STAGES = [
     return {
       id: 's6-propene',
       title: 'Three Carbons, Six Hydrogens',
-      prompt: 'Build the C₃H₆ molecule that turns bromine water clear.',
+      prompt: 'Which C₃H₆ molecule turns bromine water clear?',
       widget,
       table: thornTable({ pieces: [], fixtures: [B] }),
       hints: [

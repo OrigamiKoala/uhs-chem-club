@@ -56,7 +56,7 @@ function capacityLimit(ctx, w, h, t) {
   }
   if (t < 0.5) {
     const p = ease(win(t, 0.28, 0.44));
-    text(ctx, 'The same pour of acid, 5 spheres, into two buffers', w / 2, 34, { size: 24, color: C.dust });
+    text(ctx, 'The same pour of acid, 5 particles, into two buffers', w / 2, 34, { size: 24, color: C.dust });
     [[10, 10, '0.010 M of each', 90], [100, 100, '0.10 M of each', 530]].forEach(([ha, a, title, x]) => {
       const s0 = after(ha, a, 0, 5); const s1 = after(ha, a, 1, 5);
       const aNow = Math.round(s0.A + (s1.A - s0.A) * p); const haNow = ha + a - aNow;
@@ -69,7 +69,7 @@ function capacityLimit(ctx, w, h, t) {
   }
   if (t < 0.76) {
     const k = ease(win(t, 0.52, 0.7));
-    text(ctx, 'Flask 1: 40 spheres of acetate, 5 spheres of acid a pour', w / 2, 34, { size: 24, color: C.dust });
+    text(ctx, 'Flask 1: 40 particles of acetate, 5 particles of acid a pour', w / 2, 34, { size: 24, color: C.dust });
     [0, 4, 8].forEach((n, i) => {
       const x = 60 + i * 300;
       const s = after(40, 40, n, 5);
@@ -82,7 +82,7 @@ function capacityLimit(ctx, w, h, t) {
     return;
   }
   const k = ease(win(t, 0.78, 0.9));
-  text(ctx, 'One pour of acid, 10 spheres, on a solid with 40 spheres', w / 2, 34, { size: 24, color: C.dust });
+  text(ctx, 'One pour of acid, 10 particles, on a solid with 40 particles', w / 2, 34, { size: 24, color: C.dust });
   [['Mg_OH_2', true, 'Magnesium hydroxide', 80], ['AgCl', false, 'Silver chloride', 540]].forEach(([salt, basic, title, x]) => {
     const n = k > 0.95 ? 1 : 0;
     const q = solidAfter({ salt, solid: 40, basic, n, acidSph: 10 });

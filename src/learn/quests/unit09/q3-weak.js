@@ -302,7 +302,7 @@ export const STAGES = [
     title: 'Finding pH from Ka',
     briefing: {
       speaker: 'Vess',
-      body: 'Each ionized acetic acid molecule makes one H₃O⁺ and one CH₃COO⁻, so [H₃O⁺] = [CH₃COO⁻] = √(Ka × concentration), and pH = −log[H₃O⁺].'
+      body: 'Ka, the acid ionization constant, is the steady ratio [H₃O⁺][CH₃COO⁻] ÷ [CH₃COOH] from the last stage. Each ionized acetic acid molecule makes one H₃O⁺ and one CH₃COO⁻, so [H₃O⁺] = √(Ka × concentration).'
     },
     prompt: 'What is the pH of 0.15 M acetic acid, to two decimal places?',
     widget,
@@ -316,7 +316,7 @@ export const STAGES = [
     hints: [
       'Look at the acid concentration on the flask and the Ka value on the plate.',
       'Multiply Ka by 0.15 and take the square root to get [H₃O⁺].',
-      'Take −log of [H₃O⁺] in Calc.'
+      'Find [H₃O⁺] first, then turn it into a pH the way you did on the pH bench.'
     ],
     check(state) {
       const v = entryNumber(state.table, 'ph');

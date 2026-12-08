@@ -99,7 +99,7 @@ export const STAGES = [
   /* ---------------------------------------------------------------- 1 */
   pourStage({
     id: 's1-strong', title: 'Acid Used Up', spec: S1, wantKind: 1,
-    prompt: 'Find the exact pour where sodium hydroxide completely neutralizes the hydrochloric acid.',
+    prompt: 'Which pour of sodium hydroxide exactly neutralizes the hydrochloric acid?',
     hints: [POUR_HINT, 'Watch the window and the pH meter after each pour.', 'Stop at the first pour where the window shows no acid left.'],
     reward: {
       log: 'The flask read 7.00 with the acid used up.',
@@ -150,10 +150,10 @@ export const STAGES = [
   (() => {
     const st = pourStage({
       id: 's3-weak-acid', title: 'Acetic Acid Used Up', spec: S3, wantKind: 2,
-      prompt: 'Find the exact pour where sodium hydroxide completely neutralizes the acetic acid.',
+      prompt: 'Which pour of sodium hydroxide exactly neutralizes the acetic acid?',
       hints: [POUR_HINT, 'Check the pH meter when the window shows no acid left—compare it with pH 7.', 'Think about what the acetate ion left behind does in water.']
     });
-    Object.defineProperty(st, 'prompt', { get() { return guessLine('Find the exact pour where sodium hydroxide completely neutralizes the acetic acid.', recall(QUEST_KEY)); }, enumerable: true });
+    Object.defineProperty(st, 'prompt', { get() { return guessLine('Which pour of sodium hydroxide exactly neutralizes the acetic acid?', recall(QUEST_KEY)); }, enumerable: true });
     Object.defineProperty(st, 'reward', {
       enumerable: true,
       get() {
@@ -172,7 +172,7 @@ export const STAGES = [
   /* ---------------------------------------------------------------- 4 */
   pourStage({
     id: 's4-weak-base', title: 'Ammonia Used Up', spec: S4, wantKind: 0,
-    prompt: 'Find the exact pour where hydrochloric acid completely neutralizes the ammonia.',
+    prompt: 'Which pour of hydrochloric acid exactly neutralizes the ammonia?',
     hints: [POUR_HINT, 'Check the pH meter when the window shows no base left—compare it with pH 7.', 'Think about what the ammonium ion formed from ammonia does in water.'],
     reward: {
       log: 'The flask read 5.28 with the base used up.',
@@ -194,13 +194,13 @@ export const STAGES = [
       widget,
       table: phTable({
         pieces: [meterPiece('meter', { x: 172, y: 10 }), ...SALTS.map((s, i) => tag(`c-${s.key}`, s.name, { x: 172, y: 34 + i * 20 }))],
-        fixtures: [...fl.map(f => f.fixture), plaqueFixture('parents', 'Strong parents', { x: 76, y: 58 }, ['HCl, HNO₃ · NaOH, KOH', 'A salt takes after its stronger parent'], { w: 108 })],
+        fixtures: [...fl.map(f => f.fixture), plaqueFixture('parents', 'Strong acids and bases', { x: 76, y: 58 }, ['HCl, HNO₃ · NaOH, KOH', 'A salt is made of the ions of an acid and a base'], { w: 108 })],
         zones: { trays, slots: fl.filter(f => f.slot).map(f => f.slot) }
       }, { w: 196, h: 112 }),
       hints: [
-        'Look at the strong-parents plate and the pH readings on the first two flasks.',
+        'Look at the plate of strong acids and bases and the pH readings on the first two flasks.',
         'Compare the two flasks you measured with the other two using the ions on the plate.',
-        'Ions from strong parents leave water neutral; an ion from a weak parent shifts the pH.'
+        'Ions that came from a strong acid or a strong base leave water neutral; an ion that came from a weak acid or weak base shifts the pH.'
       ],
       check(state) {
         const t = state.table;
@@ -304,7 +304,7 @@ export const STAGES = [
 
 export const DEBRIEF = {
   title: 'Neutralization and Salts',
-  body: 'Neutralizing an acid and base does not always end at pH 7. If either parent is weak, its leftover ion reacts with water to make the salt acidic or basic.'
+  body: 'Neutralizing an acid and base does not always end at pH 7. If the acid or the base it came from is weak, its leftover ion reacts with water to make the salt acidic or basic.'
 };
 
 const put = (piece, to) => ({ place: { piece, to } });

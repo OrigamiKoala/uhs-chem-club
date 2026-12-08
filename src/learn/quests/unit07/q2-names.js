@@ -180,7 +180,7 @@ export const STAGES = [
       title: 'Name the Compound',
       briefing: {
         speaker: SPEAKER,
-        body: 'To name a two-element ionic compound, write the metal ion first and change the nonmetal ion\'s ending to -ide.'
+        body: 'To name a two-element ionic compound, write the metal ion first and change the ending of the nonmetal ion to -ide. For example, Na⁺ and Cl⁻ make sodium chloride.'
       },
       prompt: 'What is the compound of Mg²⁺ and O²⁻ called?',
       widget,
@@ -376,7 +376,7 @@ export const STAGES = [
       title: 'Name the Acids',
       briefing: {
         speaker: SPEAKER,
-        body: 'An acid releases H⁺ in water. If the negative ion ends in -ide, the acid name uses hydro-...-ic; if it ends in -ate, drop hydro- and end in -ic.'
+        body: 'An acid is a compound that releases hydrogen ions, H⁺, in water. If its negative ion ends in -ide the acid is named hydro-…-ic acid (Br⁻ gives hydrobromic acid); if it ends in -ate, drop hydro- and end in -ic.'
       },
       prompt: 'What is the acid made of the ions in each tray called?',
       widget,

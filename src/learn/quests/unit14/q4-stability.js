@@ -169,7 +169,7 @@ export const STAGES = [
   moveStage({
     id: 's4-above',
     title: 'Too Many Neutrons',
-    briefing: 'The buttons beside the chart preview three decay moves. Unstable nuclei decay toward the filled amber squares.',
+    briefing: 'Each decay moves a nucleus on the chart: alpha removes 2 protons and 2 neutrons, beta turns a neutron into a proton, and positron emission turns a proton into a neutron. Unstable nuclei decay toward the filled amber squares.',
     prompt: 'Which decay moves carbon-14 from above the band of stability onto the band?',
     Z: 6, N: 8, label: 'Carbon-14', z: [1, 10], n: [0, 12], answer: 'beta',
     hints: [

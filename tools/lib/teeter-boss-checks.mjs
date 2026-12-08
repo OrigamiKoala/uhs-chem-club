@@ -100,7 +100,7 @@ export async function checkTeeterBoss(ok, bad) {
   const x = run(4, [typed('hi', '0.629')]); const full = run(4, [typed('hi', '1.6')]); const lo = run(4, [typed('hi', '0.9')]);
   yes(!x.ok && /twice 0\.629/.test(x.msg), `phase 5 refuses x: "${x.msg}"`);
   yes(!full.ok && /H₂ as used up/.test(full.msg), `phase 5 refuses a pan that went to completion: "${full.msg}"`);
-  yes(!lo.ok && /settles higher/.test(lo.msg), `phase 5 says which way a low figure is off: "${lo.msg}"`);
+  yes(!lo.ok && /ends higher/.test(lo.msg), `phase 5 says which way a low figure is off: "${lo.msg}"`);
   yes(run(4, []).notYet, 'phase 5 waits for a number');
 
   /* ---- the Tipper's planner: the beam sits where the gauge puts Q against K ---- */

@@ -218,7 +218,7 @@ export const STAGES = [
       const trays = [['acidic', 'Acidic', 24], ['neutral', 'Neutral', 72], ['basic', 'Basic', 120]].map(([id, label, x]) => ({ id, label, at: { x, y: 80 }, size: { w: 44, h: 30 }, cell: 42, cellH: 10 }));
       return phTable({
         pieces: [meterPiece('meter', { x: 162, y: 40 }), ...P3_SALTS.map((s, i) => tag(`c-${s.key}`, s.name, { x: 24 + i * 46, y: 50 }))],
-        fixtures: [...fl.map(f => f.fixture), plaqueFixture('parents', 'Strong parents', { x: 166, y: 80 }, ['Acids: HCl, HNO₃', 'Bases: NaOH, KOH'], { w: 44 })],
+        fixtures: [...fl.map(f => f.fixture), plaqueFixture('parents', 'Strong acids and bases', { x: 166, y: 80 }, ['Acids: HCl, HNO₃', 'Bases: NaOH, KOH'], { w: 44 })],
         zones: { trays, slots: fl.filter(f => f.slot).map(f => f.slot) }
       }, { w: 192, h: 104 });
     })(),
@@ -229,9 +229,9 @@ export const STAGES = [
       intent: 'The Leach pours three salts into its vats and calls them all safe.'
     },
     hints: [
-      'Look at the salt flasks’ pH readings and the strong-parents plate.',
+      'Look at the salt flasks’ pH readings and the plate of strong acids and bases.',
       'Compare each flask’s reading with the ions listed on the plate.',
-      'Ions from strong parents leave water neutral; an ion from a weak parent shifts the pH.'
+      'Ions that came from a strong acid or a strong base leave water neutral; an ion that came from a weak acid or weak base shifts the pH.'
     ],
     check(state) {
       const t = state.table;
@@ -248,8 +248,8 @@ export const STAGES = [
       const p = Object.fromEntries(P3_SALTS.map(s => [s.key, fmt(p3PH(s), 2)]));
         return {
           log: 'Ammonium nitrate read acidic and sodium carbonate read basic.',
-          title: 'Salts of Weak Parents',
-          body: `Ammonium nitrate is acidic (${p.nh4no3}), sodium carbonate is basic (${p.na2co3}), and potassium chloride is neutral (${p.kcl}). Only ions from weak parents react with water.`
+          title: 'Salts of Weak Acids and Bases',
+          body: `Ammonium nitrate is acidic (${p.nh4no3}), sodium carbonate is basic (${p.na2co3}), and potassium chloride is neutral (${p.kcl}). Only ions that came from a weak acid or a weak base react with water.`
         };
       }
     },

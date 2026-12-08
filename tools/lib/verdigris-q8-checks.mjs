@@ -97,7 +97,7 @@ export async function checkVerdigrisQ8({ ok, fail }) {
   const fl = C.read(40, 40, 8, 0, 5);
   near(fl.A / U, 1.59, 0.1, 'flask 1 acetate after 8 pours');
   for (const v of ['24', '23', '25']) holds(run(4, [typed('n', v)]).ok, `stage 5 refused ${v}`);
-  for (const v of ['8', '3', '16', '30', '120']) { const r = run(4, [typed('n', v)]); holds(!r.ok && /spheres of acid/.test(r.msg) && /120 spheres of acetate/.test(r.msg), `stage 5 accepted or gave no reading for ${v}`); }
+  for (const v of ['8', '3', '16', '30', '120']) { const r = run(4, [typed('n', v)]); holds(!r.ok && /particles of acid/.test(r.msg) && /120 particles of acetate/.test(r.msg), `stage 5 accepted or gave no reading for ${v}`); }
   holds(run(4, [typed('n', '')]).notYet, 'stage 5 does not wait for a figure');
   const live = Q.stateFor(4, [pour('f1'), pour('f1')]).table;
   holds(mixRead(live, 'f1').na === 2 && live.fixtures.f2.noRun === true, 'flask 1 does not pour or flask 2 does');
@@ -120,7 +120,7 @@ export async function checkVerdigrisQ8({ ok, fail }) {
   holds(/98 percent/.test(body(1)) && /95 percent/.test(body(1)) && /4\.74/.test(body(1)), 'stage 2 reward misses 98, 95 or 4.74');
   holds(/5\.1/.test(body(2)), 'stage 3 reward misses 5.1');
   holds(/4\.27/.test(body(3)) && /4\.70/.test(body(3)), 'stage 4 reward misses 4.27 or 4.70');
-  holds(/40 spheres/.test(body(4)) && /8 pours/.test(body(4)) && /takes 24/.test(body(4)), 'stage 5 reward misses 40, 8 or 24');
+  holds(/40 particles/.test(body(4)) && /8 pours/.test(body(4)) && /takes 24/.test(body(4)), 'stage 5 reward misses 40, 8 or 24');
   holds(/0\.09/.test(body(5)) && /0\.21/.test(body(5)) && /0\.61/.test(body(5)), 'stage 6 reward misses 0.09, 0.21 or 0.61');
   holds(/64 percent/.test(body(6)) && /36 percent/.test(body(6)), 'stage 7 reward misses 64 and 36');
   ok('q8-capacity rewards: the figures printed are the ones worked by hand');
@@ -138,7 +138,7 @@ export async function checkVerdigrisQ8({ ok, fail }) {
   holds(three.includes('40 acetate left') && three.includes('20 acetate left') && three.includes('2 acetate left') && three.includes('pH 3.05') && three.includes('pH 4.75'), 'story beat 3 does not draw 40, 20 and 2 acetate and pH 3.05');
   holds(four.includes('5 dissolved, 35 solid') && four.includes('0 dissolved, 40 solid'), 'story beat 4 does not draw 5/35 and 0/40');
   const say = story.beats.map(x => x.say);
-  holds(/98 acetic acid to 2 acetate/.test(say[0]) && /5 to 95/.test(say[0]) && /4\.75 to 4\.27/.test(say[1]) && /4\.74 to 4\.70/.test(say[1]) && /40 spheres/.test(say[2]) && /8 pours.*2 left/.test(say[2]) && /4\.75 to 3\.05/.test(say[2]) && /5 units of magnesium/.test(say[3]), 'a line of Vess quotes a number the scene does not draw');
+  holds(/98 acetic acid to 2 acetate/.test(say[0]) && /5 to 95/.test(say[0]) && /4\.75 to 4\.27/.test(say[1]) && /4\.74 to 4\.70/.test(say[1]) && /40 particles/.test(say[2]) && /8 pours.*2 left/.test(say[2]) && /4\.75 to 3\.05/.test(say[2]) && /5 units of magnesium/.test(say[3]), 'a line of Vess quotes a number the scene does not draw');
   ok('q8-capacity story: every number Vess quotes is drawn from the same planner counts');
 
   /* ---- no refusal carries the rule ---- */

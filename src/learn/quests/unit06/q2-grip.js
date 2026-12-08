@@ -140,13 +140,14 @@ export const STAGES = [
     return {
       id: 's1-noble',
       title: 'Four Atoms',
+      briefing: { speaker: SPEAKER, see: 'dispersion', body: 'Electrons keep moving, so for an instant more of them can sit on one side of an atom, giving a brief + and − end that attracts a neighbour: a London dispersion force. How easily an electron cloud is pulled out of shape is its polarizability.' },
       prompt: 'Order the four atoms from the least energy needed to pull them apart to the most.',
       widget,
       table: rankTable(cards, probe),
       hints: [
         'Test all four atoms in the probe, then order them on the rail.',
         'Compare the size of each atom\'s electron cloud with how much energy it needed in the probe.',
-        'A larger electron cloud shifts out of shape more easily, creating a stronger attraction.'
+        'Compare the sizes of the four electron clouds, and ask which one is pulled out of shape most easily.'
       ],
       check: railCheck(NOBLE_BY_GRIP.map(s => s.toLowerCase()), 4),
       reward: {
@@ -176,7 +177,8 @@ export const STAGES = [
       title: 'A Polar Molecule',
       briefing: {
         speaker: SPEAKER,
-        body: 'Separate HCl and Kr in the probe and watch what appears between their molecules.'
+        see: 'dipole-line',
+        body: 'A polar molecule has a permanent + end and − end, a dipole, because one atom attracts the shared electrons more strongly than the other. Separate HCl and Kr in the probe and watch what appears between their molecules.'
       },
       prompt: 'Which attracts its neighbors more strongly, HCl or Kr, and why?',
       widget,
@@ -259,7 +261,8 @@ export const STAGES = [
       title: 'Four Hydrides',
       briefing: {
         speaker: SPEAKER,
-        body: 'Separate all four molecules in the probe and watch for dashed attraction lines between them.'
+        see: 'hydrogen-bond',
+        body: 'A hydrogen bond is a strong attraction between a hydrogen atom bonded to N, O or F and a lone pair on a neighbouring N, O or F. Separate all four molecules in the probe and watch for dashed attraction lines between them.'
       },
       prompt: 'Which of these molecules form strong hydrogen bonds with their own kind?',
       widget,
@@ -272,7 +275,7 @@ export const STAGES = [
       hints: [
         'Separate each molecule in the probe, then sort each card into a tray.',
         'Compare each molecule\'s separation energy with its molar mass, and watch for dashed H-bond lines in the probe.',
-        'Check which molecules have hydrogen bonded directly to nitrogen, oxygen, or fluorine.'
+        'Look at which atom each molecule\'s hydrogens are bonded to.'
       ],
       check(state) {
         const t = state.table;
@@ -306,7 +309,8 @@ export const STAGES = [
       title: 'Ions in Water',
       briefing: {
         speaker: SPEAKER,
-        body: 'Salt dissolves in canal water. Drop each ion into water in the probe to measure how strongly water attracts it.'
+        see: 'ion-dipole',
+        body: 'Water is polar, so an ion attracts the oppositely charged end of every water molecule round it: an ion–dipole force. Drop each ion into water in the probe to measure how strongly water attracts it.'
       },
       prompt: 'Order the four ions from the least energy released in water to the most.',
       widget,

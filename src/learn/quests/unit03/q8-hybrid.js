@@ -117,7 +117,7 @@ export const STAGES = [
   predictStage({
     key: QUEST_KEY,
     title: 'Carbon as It Stands',
-    briefing: { speaker: SPEAKER, body: 'Carbon\'s four valence electrons sit as a pair in its 2s orbital and one each in two of its three 2p orbitals. A covalent bond forms when two orbitals, each holding one electron, overlap.' },
+    briefing: { speaker: SPEAKER, parts: [{ title: 'Orbitals', see: 'orbital-shapes', body: 'An orbital is the region round a nucleus where an electron is likely to be found, and it holds at most two electrons. An s orbital is a sphere; a p orbital has two lobes on opposite sides of the nucleus.' }, { title: 'Carbon', body: 'Carbon\'s four valence electrons sit as a pair in its 2s orbital and one each in two of its three 2p orbitals. A covalent bond forms when two orbitals, each holding one electron, overlap.' }], body: 'Carbon\'s four valence electrons sit as a pair in its 2s orbital and one each in two of its three 2p orbitals. A covalent bond forms when two orbitals, each holding one electron, overlap.' },
     prompt: 'How many hydrogen atoms can carbon bond with using its unmixed s and p orbitals?',
     cards: GUESSES,
     hints: [
@@ -173,8 +173,8 @@ export const STAGES = [
     const mx = mixbowl('mx', { x: 50, y: 22 }, { hub: 'C' });
     return {
       title: 'Four Hybrids',
-      briefing: { speaker: SPEAKER, body: 'An atom\'s orbitals can mix into the same number of identical new orbitals, called hybrid orbitals. Drag orbitals into the mixer tray and press Mix to combine them.' },
-      prompt: 'Drag carbon\'s orbitals into the mixer and press Mix to make four identical orbitals for CH₄.',
+      briefing: { speaker: SPEAKER, body: 'An atom\'s orbitals can mix into the same number of identical new orbitals, called hybrid orbitals. The mixer tray mixes whatever orbitals you put in it.' },
+      prompt: 'How many of carbon\'s orbitals must mix to make four identical orbitals for CH₄?',
       widget: { type: 'table', label: 'The bench' },
       table: domainTable({
         pieces: [
@@ -211,7 +211,7 @@ export const STAGES = [
   {
     title: 'The Second Bond',
     briefing: { speaker: SPEAKER, body: 'Two orbitals overlapping head-on along the line between the nuclei form a sigma bond. Two p orbitals overlapping side-by-side above and below that line form a pi bond.' },
-    prompt: 'Ethene (C₂H₄) has a C=C double bond: drag orbitals from one carbon onto the other to form both bonds.',
+    prompt: 'Ethene (C₂H₄) has a C=C double bond: which orbitals overlap to form each of its two bonds?',
     widget: { type: 'table', label: 'The bench' },
     table: domainTable({
       pieces: ethene(),
@@ -261,7 +261,7 @@ export const STAGES = [
   {
     title: 'Twisting',
     get prompt() {
-      return testPrompt(TWIST_KEY, TWIST_GUESSES, 'Turn both bonds 90 degrees and see what happens.');
+      return testPrompt(TWIST_KEY, TWIST_GUESSES, 'Which bond still holds once its far end has turned 90 degrees?');
     },
     widget: { type: 'table', label: 'The bench' },
     table: domainTable({
@@ -329,7 +329,7 @@ export const STAGES = [
     const mx = mixbowl('mx', { x: 50, y: 22 }, { hub: 'B' });
     return {
       title: 'Three Hybrids',
-      prompt: 'Drag boron\'s orbitals into the mixer and press Mix to make one hybrid orbital for each bond in BF₃.',
+      prompt: 'How many of boron\'s orbitals must mix to give one hybrid orbital for each bond in BF₃?',
       widget: { type: 'table', label: 'The bench' },
       table: domainTable({
         pieces: [
@@ -367,7 +367,7 @@ export const STAGES = [
     const mx = mixbowl('mx', { x: 50, y: 22 }, { hub: 'C' });
     return {
       title: 'Two Hybrids',
-      prompt: 'Drag carbon\'s orbitals into the mixer and press Mix to make one hybrid orbital for each oxygen in CO₂.',
+      prompt: 'How many of carbon\'s orbitals must mix to give one hybrid orbital for each oxygen in CO₂?',
       widget: { type: 'table', label: 'The bench' },
       table: domainTable({
         pieces: [

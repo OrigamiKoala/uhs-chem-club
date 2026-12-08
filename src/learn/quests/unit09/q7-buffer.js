@@ -52,7 +52,7 @@ const GUESS = {
 const Ka = ACIDS.acetic.Ka;
 const U = 1e-4;
 const V = 0.1;
-const PER = 10; // spheres of acid or base one press pours
+const PER = 10; // particles of acid or base one press pours
 const PLATE_PKA = pOf(Ka);
 
 /** The planner's reading of a flask of `ha` acetic acid and `a` acetate spheres after `na` acid and `nb` base pours of `per` spheres. */
@@ -144,7 +144,7 @@ export const STAGES = [
     hints: [
       'Watch the pH readout on both flasks before and after pouring acid.',
       'Compare the pH each flask read before the pour with the pH it reads after.',
-      'Look at how many spheres change in each window while the acid goes in.'
+      'Look at how many particles change in each window while the acid goes in.'
     ],
     check(state) {
       const v = dialValue(state.table, 'pick');
@@ -250,7 +250,7 @@ export const STAGES = [
       }, { w: 186, h: 52 });
     })(),
     hints: [
-      'Look at the sphere counts and pH readings on the two metered flasks.',
+      'Look at the particle counts and pH readings on the two metered flasks.',
       'Look at the ratio of acetate to acetic acid in each flask and how it shifts the pH from pKa.',
       'Use pH = pKa + log(acetate ÷ acetic acid) in Calc.'
     ],
@@ -354,15 +354,15 @@ export const STAGES = [
     id: 's8-half-equiv',
     title: 'Halfway to Equivalence',
     briefing: 'When a weak acid (HA) meets half as many moles of strong base (OH⁻), half the HA becomes its conjugate base A⁻, forming a buffer with [HA] = [A⁻] and pH = pKa.',
-    prompt: 'What is the pH when 50 spheres of NaOH (5 pours) are added to 100 spheres of CH₃COOH?',
+    prompt: 'What is the pH when 50 particles of NaOH (5 pours) are added to 100 particles of CH₃COOH?',
     widget,
     entry: { id: 'ph', label: 'pH at 2:1 ratio', unit: '' },
     table: (() => {
-      const f = flaskAt('fm', 26, 1, { title: 'CH₃COOH (100 spheres)', ha: 100, a: 0, reagent: 'base', meter: false, showCounts: true });
+      const f = flaskAt('fm', 26, 1, { title: 'CH₃COOH (100 particles)', ha: 100, a: 0, reagent: 'base', meter: false, showCounts: true });
       return phTable({
         fixtures: [
           f.fixture,
-          plaqueFixture('plate', 'Acetic acid', { x: 86, y: 14 }, [`pKa ${fmt(PLATE_PKA, 2)}`, '1 pour = 10 spheres NaOH'], { w: 54 })
+          plaqueFixture('plate', 'Acetic acid', { x: 86, y: 14 }, [`pKa ${fmt(PLATE_PKA, 2)}`, '1 pour = 10 particles NaOH'], { w: 54 })
         ]
       }, { w: 124, h: 52 });
     })(),
@@ -373,9 +373,9 @@ export const STAGES = [
     ],
     check(state) {
       const r = mixRead(state.table, 'fm');
-      if (r.nb === 0) return { ok: false, notYet: true, msg: 'Pour 50 spheres of NaOH (5 pours) first.' };
+      if (r.nb === 0) return { ok: false, notYet: true, msg: 'Pour 50 particles of NaOH (5 pours) first.' };
       if (r.nb === 10) return { ok: false, msg: '10 pours is a 1:1 ratio (equivalence), where all CH₃COOH becomes CH₃COO⁻ (pH 8.72); the prompt asks for 2:1.' };
-      if (r.nb !== 5) return { ok: false, msg: `You poured ${r.nb * PER} spheres of NaOH (${r.nb} pours); 50 spheres (5 pours) gives a 2:1 ratio with 100 spheres of CH₃COOH.` };
+      if (r.nb !== 5) return { ok: false, msg: `You poured ${r.nb * PER} particles of NaOH (${r.nb} pours); 50 particles (5 pours) gives a 2:1 ratio with 100 particles of CH₃COOH.` };
       const v = entryNumber(state.table, 'ph');
       if (!Number.isFinite(v)) return { ok: false, notYet: true, msg: 'Type the pH in the field.' };
       const want = ph(50, 50);

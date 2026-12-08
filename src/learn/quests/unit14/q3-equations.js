@@ -82,7 +82,12 @@ export const STAGES = [
   {
     id: 's1-alpha',
     title: 'Alpha Decay',
-    briefing: { speaker: SPEAKER, body: 'In a nuclear equation, each nucleus shows its mass number on top and atomic number on the bottom (like ⁴₂He for an alpha particle). On the chart, protons increase to the right and neutrons increase upward.' },
+    briefing: {
+      speaker: SPEAKER,
+      see: 'nuclear-notation',
+      parts: [{ title: 'Notation', see: 'nuclear-notation', body: 'In a nuclear equation each nucleus carries its mass number (protons plus neutrons) on top and its atomic number (protons) below, so an alpha particle is ⁴₂He.' }, { title: 'Chart', body: 'On the chart, protons increase to the right and neutrons increase upward.' }],
+      body: 'On the chart, protons increase to the right and neutrons increase upward.'
+    },
     prompt: 'Which nucleus is left when uranium-238 gives off an alpha particle?',
     widget,
     table: decayTable({ Z: 92, N: 146, mode: 'alpha', z: [88, 93], n: [142, 146], particle: ALPHA, nucTitle: 'Uranium-238' }),
@@ -137,6 +142,7 @@ export const STAGES = [
     return {
       id: 's3-beta',
       title: 'Inside Beta Decay',
+      briefing: { speaker: SPEAKER, see: 'beta-decay', body: 'A beta particle is a fast electron thrown out of a nucleus, written ⁰₋₁e: mass number 0, charge −1.' },
       get prompt() { const g = guess(); return `Which nucleus is left when thorium-234 gives off a beta particle?${g ? ` You predicted ${g}.` : ''}`; },
       widget,
       table: decayTable({ Z: 90, N: 144, mode: 'beta', z: [88, 93], n: [140, 145], particle: BETA, nucTitle: 'Thorium-234' }),

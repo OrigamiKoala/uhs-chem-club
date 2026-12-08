@@ -44,8 +44,8 @@ export const meta = { stageCount: 6 };
 export const VOCABULARY = [
   { term: /\bphotoelectric\b/i, introducedAt: 1 },
   { term: /\bthreshold frequency\b/i, introducedAt: 3 },
-  { term: /\bphotons?\b/i, introducedAt: 3 },
-  { term: /\bwork functions?\b/i, introducedAt: 3 }
+  { term: /\bphotons?\b/i, introducedAt: 4 },
+  { term: /\bwork functions?\b/i, introducedAt: 5 }
 ];
 
 /** Wavelength, frequency and the speed of light are plain words from q1-wave. */
@@ -216,9 +216,9 @@ export const STAGES = [
         const verdict = !guess || !GUESS_LABEL[guess] ? '' : guess === 'none' ? 'Your prediction held. ' : 'The plate did not agree with your prediction. ';
         return {
           log: 'Red at full brightness: none. Violet at lowest brightness: electrons.',
-          title: 'Photons and Threshold Frequency',
-          body: `${verdict}Light arrives in energy packets called photons. Each metal has a minimum energy to free an electron (its work function) and a matching threshold frequency; below it, no brightness frees electrons.`,
-          model: { type: 'photons', metal: 'Na', nm: 400, brightness: 1, caption: 'Below the threshold frequency (red), no electrons leave at any brightness. Above it (UV/violet), photons free electrons.' }
+          title: 'Threshold Frequency',
+          body: `${verdict}Red light freed no electrons at any brightness, while violet freed them even at the dimmest setting. Below a threshold frequency, no brightness frees electrons.`,
+          model: { type: 'photons', metal: 'Na', nm: 400, brightness: 1, caption: 'Below the threshold frequency (red), no electrons leave at any brightness. Above it (violet), electrons leave even at the dimmest setting.' }
         };
       }
     };
@@ -231,7 +231,8 @@ export const STAGES = [
       title: 'More Light',
       briefing: {
         speaker: SPEAKER,
-        body: 'One photon removes at most one electron. Any energy the photon carries beyond what the removal takes goes into the electron\'s speed.'
+        see: 'photon-packets',
+        body: 'Light arrives in packets of energy called photons, and one photon removes at most one electron. Any energy the photon carries beyond what the removal takes goes into the electron\'s speed.'
       },
       prompt: 'What does a brighter violet lamp change about the electrons that leave?',
       widget,
@@ -333,7 +334,7 @@ export const STAGES = [
       title: 'Energy of the Electron',
       briefing: {
         speaker: SPEAKER,
-        body: 'A photon\'s energy is E_photon = h × frequency (in joules, J). KE_electron = E_photon - W.',
+        body: 'A photon\'s energy is E_photon = h × frequency, in joules (J), where h is Planck\'s constant, 6.6 × 10⁻³⁴ J·s. The freed electron keeps what is left after the work function W as kinetic energy (energy of motion): KE_electron = E_photon − W.',
         worked: [
           `Light of ${WORKED.hz14.toFixed(1)} × 10¹⁴ /s on ${WORKED.metal} (W = ${WORKED.work.toFixed(1)} × 10⁻¹⁹ J)`,
           `E_photon = 6.6 × 10⁻³⁴ × ${WORKED.hz14.toFixed(1)} × 10¹⁴ = ${workedPhoton.toFixed(1)} × 10⁻¹⁹ J`,

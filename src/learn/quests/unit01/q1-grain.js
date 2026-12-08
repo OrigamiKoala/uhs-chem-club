@@ -302,6 +302,7 @@ export const STAGES = [
     title: 'What Cannot Be Split',
     briefing: {
       speaker: SPEAKER,
+      see: 'bond-molecule',
       body: 'Atoms can be joined by bonds; a group of atoms bonded together is a molecule. Lay the Break bonds tool on a dish to break every bond in it.'
     },
     prompt: 'Which sample has no bonds to break?',
@@ -378,6 +379,7 @@ export const STAGES = [
     title: 'Same Elements, Different Compound',
     briefing: {
       speaker: SPEAKER,
+      see: 'same-elements',
       body: 'A compound is a substance made of two or more elements bonded together. Its formula counts the atoms of each element in one molecule: water is H₂O.'
     },
     prompt: 'Build one molecule of Sample A and one of Sample B.',
@@ -418,6 +420,7 @@ export const STAGES = [
     title: 'Mixture or Compound?',
     briefing: {
       speaker: SPEAKER,
+      see: 'compound-mixture',
       body: 'In a mixture, different substances lie side by side with no bonds between them.'
     },
     prompt: 'Make a mixture in one tray and a compound in the other.',

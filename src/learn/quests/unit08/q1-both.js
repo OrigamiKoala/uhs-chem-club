@@ -179,7 +179,7 @@ export const STAGES = [
   {
     id: 's4-from-b',
     title: 'Isobutane Alone',
-    prompt: 'Starting with only isobutane, does the vessel settle with more, less, or the same butane as Stage 1 (dashed line)?',
+    prompt: 'Starting with only isobutane, does the vessel reach equilibrium with more, less, or the same butane as Stage 1 (dashed line)?',
     widget,
     table: pansTable({
       fixtures: [
@@ -204,21 +204,22 @@ export const STAGES = [
       return { ok: false, msg: `Both the solid orange line and the dashed Stage 1 line wobble around the same level (near ${LEVEL_A} butane particles).` };
     },
     reward: {
-      log: 'Isobutane alone settled at the same amounts.',
+      log: 'Isobutane alone reached equilibrium at the same amounts.',
       title: 'Same Level From Either End',
-      body: 'It settled at the same mix as when it started from butane. Where a reaction settles does not depend on which side you start from.'
+      body: 'It reached equilibrium at the same mix as when it started from butane. Where equilibrium lies does not depend on which side you start from.'
     }
   },
 
   /* ---------------------------------------------------------------- 5 */
   {
     id: 's6-not-equal',
-    title: 'Two Settled Vessels',
+    title: 'Two Vessels at Equilibrium',
     briefing: {
       speaker: 'Vess',
-      body: 'A reactant is what a reaction starts with; a product is what it makes.'
+      see: 'dynamic-eq',
+      body: 'A reactant is what a reaction starts with; a product is what it makes. At equilibrium the forward and reverse changes keep running at the same rate, so the amounts hold steady.'
     },
-    prompt: 'Which statement is NOT true of these two settled vessels?',
+    prompt: 'Which statement do these two vessels at equilibrium prove wrong?',
     widget,
     table: pansTable({
       pieces: [
@@ -247,7 +248,7 @@ export const STAGES = [
     reward: {
       log: 'The amounts were not equal; the rates were about the same.',
       title: 'Not Equal Amounts',
-      body: 'At equilibrium, forward and reverse rates match, not necessarily the amounts: Vessel 1 holds twice as much isobutane as butane, while Vessel 2 settles near equal.'
+      body: 'At equilibrium, forward and reverse rates match, not necessarily the amounts: Vessel 1 holds twice as much isobutane as butane, while Vessel 2 holds them near equal.'
     }
   },
 

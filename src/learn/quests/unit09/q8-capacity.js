@@ -126,7 +126,7 @@ export const STAGES = [
   {
     id: 's2-form',
     title: 'Reading the Strip',
-    get prompt() { return guessLine('Check the strip at pH 3 and pH 6: which form has the higher percentage at each?', recall(QUEST_KEY)); },
+    get prompt() { return guessLine('Which form of acetic acid has the higher percentage at pH 3, and which at pH 6?', recall(QUEST_KEY)); },
     widget,
     table: (() => {
       const s = flaskAt('st', 46, 1, { acids: [ACETIC], start: 5, w: 84, title: 'Acetic acid' }, stripFixture);
@@ -209,7 +209,7 @@ export const STAGES = [
     hints: [
       'Watch how much each buffer’s pH shifts after pouring acid.',
       'Compare each flask’s pH before and after the pour, and compare their particle counts.',
-      'Compare how many spheres of acetate each flask holds with how many spheres of acid one pour adds.'
+      'Compare how many particles of acetate each flask holds with how many particles of acid one pour adds.'
     ],
     check(state) {
       const v = dialValue(state.table, 'pick');
@@ -248,14 +248,14 @@ export const STAGES = [
       if (!Number.isFinite(v)) return { ok: false, notYet: true, msg: 'Type a number in the field.' };
       const want = LARGE.a / POUR5;
       if (Math.abs(v - want) <= 1) return { ok: true };
-      return { ok: false, msg: `${fmt(v, 0)} pours add ${fmt(v * POUR5, 0)} spheres of acid, while Flask 2 holds ${LARGE.a} spheres of acetate.` };
+      return { ok: false, msg: `${fmt(v, 0)} pours add ${fmt(v * POUR5, 0)} particles of acid, while Flask 2 holds ${LARGE.a} particles of acetate.` };
     },
     get reward() {
       const k = SMALL.a / POUR5;
       return {
         log: 'A buffer is spent when the component that neutralizes the pour runs out.',
         title: 'The Limit',
-        body: `Flask 1’s ${SMALL.a} spheres of acetate lasted ${k} pours, so Flask 2’s ${LARGE.a} spheres takes ${LARGE.a / POUR5}. A buffer fails once either component runs out.`
+        body: `Flask 1’s ${SMALL.a} particles of acetate lasted ${k} pours, so Flask 2’s ${LARGE.a} particles takes ${LARGE.a / POUR5}. A buffer fails once either component runs out.`
       };
     }
   },

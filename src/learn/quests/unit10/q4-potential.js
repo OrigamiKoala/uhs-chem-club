@@ -94,8 +94,11 @@ export const STAGES = [
   {
     id: 's1-reference',
     title: 'Against a Reference',
-    briefing: { speaker: SPEAKER, body: 'Voltage measures how strongly a half-reaction pulls electrons. Each metal is measured against a hydrogen reference (0 V) to get its standard reduction potential, E°.' },
-    prompt: 'Drag each metal into the board seat to read its E°, then order all four on the rail from lowest to highest.',
+    briefing: {
+      speaker: SPEAKER,
+      body: 'Each metal\'s half-cell is measured against a hydrogen half-cell set at 0 V. The reading is its standard reduction potential, E°: the higher it is, the more readily its ions gain electrons.'
+    },
+    prompt: 'What is the order of the four metals from lowest E° to highest?',
     widget,
     table: boardTable(
       S1_METALS.map((m, i) => electrodePiece(`e-${m}`, m, { x: 112 + (i % 2) * 34, y: 10 + Math.floor(i / 2) * 20 })),
@@ -173,7 +176,7 @@ export const STAGES = [
   {
     id: 's3-lamp',
     title: 'Which Cells Run',
-    prompt: 'Tap the lamp on each cell you predict will light, then press Run on all four cells to test.',
+    prompt: 'Which of the four cells will light its lamp?',
     widget,
     table: (() => {
       const rigs = S3_CELLS.map(([id, l, r, name], i) => rigFixture(id, { x: 26 + (i % 2) * 52, y: 26 + Math.floor(i / 2) * 50 }, { left: l, right: r, title: name, markable: true }));
@@ -298,10 +301,10 @@ export const STAGES = [
     title: 'The Energy Released',
     briefing: {
       speaker: SPEAKER,
-      body: 'Three steps to energy: (1) multiply moles of electrons (n) by the Faraday constant (F = 96,485 C/mol) to get charge in coulombs; (2) multiply by volts (1 V = 1 J/C) for joules; (3) divide by 1000 for kJ. In symbols: ΔG° = −nFE°.',
+      body: 'The energy a cell releases per mole is ΔG° = −nFE°: n moles of electrons, F = 96,485 coulombs in a mole of electrons, and E° in volts, where 1 V = 1 J for each coulomb.',
       worked: ['1) Charge: 1 mol e⁻ × 96,485 C/mol = 96,485 C', '2) Energy: 96,485 C × 0.80 V = 77,188 J', '3) In kJ: 77,188 ÷ 1000 ≈ 77 kJ']
     },
-    prompt: 'Run the cell (n = 2 electrons per Mg) and find how much energy, in kJ, is released per mole.',
+    prompt: 'How much energy, in kJ per mole, does this cell release (n = 2 electrons per Mg)?',
     widget,
     entry: { id: 'kj', label: 'Energy released', unit: 'kJ' },
     table: cellTable({
@@ -349,7 +352,7 @@ export const STAGES = [
       body: 'A cell runs until it reaches equilibrium, where the equilibrium constant K compares products to reactants. A larger E° means a much larger K.',
       worked: ['Zn + Cu²⁺ → Zn²⁺ + Cu (n = 2 e⁻, E° = 1.10 V)', '2 × 1.10 ÷ 0.0592 = 37.2', 'K is about 10³⁷']
     },
-    prompt: 'Run the cell, then find log K (to the nearest whole number) for zinc reacting with silver ions.',
+    prompt: 'What is log K, to the nearest whole number, for zinc reacting with silver ions?',
     widget,
     entry: { id: 'logk', label: 'log K', unit: '' },
     table: cellTable({
