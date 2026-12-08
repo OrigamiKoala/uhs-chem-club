@@ -30,8 +30,11 @@ const ENTRIES = [
   { unit: 'unit01', quest: 'q3-catalogue', stage: 7, fixture: 'sizes', script: [{ setDial: { fixture: 'stamp', dial: 'radius', value: 230 } }], turn: [{ setDial: { fixture: 'stamp', dial: 'radius', value: 140 } }] },
   { unit: 'unit01', quest: 'q6-weigh', stage: 5, fixture: 'scale', script: [{ place: { piece: 'd3', to: 'slot:weigh' } }], turn: [{ place: { piece: 'd3', to: 'rail:0' } }, { place: { piece: 'd1', to: 'slot:weigh' } }] },
   { unit: 'unit02', quest: 'q8-trends', stage: 5, fixture: 'sp', script: [{ place: { piece: 'f', to: 'slot:sp.atom' } }], turn: [{ place: { piece: 'f', to: 'rail:0' } }, { place: { piece: 'na', to: 'slot:sp.atom' } }] },
+  { unit: 'unit02', quest: 'q7-pes', stage: 6, fixture: 'na', script: [{ setDial: { fixture: 'na', dial: 'removed', value: 1 } }], turn: [{ setDial: { fixture: 'na', dial: 'removed', value: 2 } }] },
   { unit: 'unit02', quest: 'q6-filling', stage: 8, fixture: 'pairs', turn: [{ place: { piece: 'down', to: 'piece:rack.3d.0' } }] },
-  { unit: 'unit02', quest: 'q6-filling', stage: 9, fixture: 'pairs' }
+  { unit: 'unit02', quest: 'q6-filling', stage: 9, fixture: 'pairs' },
+  { unit: 'unit03', quest: 'q7-polarity', stage: 1, piece: 'c', skin: 'unit03' },
+  { unit: 'unit03', quest: 'q2-lattice', stage: 4, piece: 'w4', skin: 'unit03', script: [{ place: { piece: 'w4', to: 'free:49,26' } }, { setDial: { fixture: 'hp', dial: 'heat', value: 2000 } }] }
 ];
 
 const THREE = await import('three');
@@ -41,7 +44,12 @@ const play = (t, steps) => { for (const step of steps) for (const a of MODEL.exp
 const REG = await imp('src/learn/table/kits/registry.js');
 const T2D = await imp('src/learn/engine/table2d.js');
 
-const ctx = new Proxy({}, { get: (t, k) => (k === 'measureText' ? () => ({ width: 1 }) : k === 'createLinearGradient' || k === 'createRadialGradient' || k === 'createPattern' ? () => ({ addColorStop() {} }) : (k in t ? t[k] : () => undefined)), set: (t, k, v) => { t[k] = v; return true; } });
+/** The table's materials as a kit asks for them by name (`mats.ligIron`): any name gives a plain lit material. */
+const anyMats = () => new Proxy({}, { get: (t, k) => (typeof k === 'string' ? (t[k] ||= new THREE.MeshStandardMaterial()) : undefined) });
+/** Particle shapes drawn on the plate since the last reset: at 3D On a picture must stand up as solids, never as a flat drawing. */
+let shapes = 0;
+const SHAPES = new Set(['arc', 'ellipse', 'quadraticCurveTo', 'bezierCurveTo']);
+const ctx = new Proxy({}, { get: (t, k) => (k === 'measureText' ? () => ({ width: 1 }) : k === 'createLinearGradient' || k === 'createRadialGradient' || k === 'createPattern' ? () => ({ addColorStop() {} }) : SHAPES.has(k) ? () => { shapes++; } : (k in t ? t[k] : () => undefined)), set: (t, k, v) => { t[k] = v; return true; } });
 /** Where every mesh in a dress stands, how big and how turned: two equal signatures are the same picture. */
 const sig = g => {
   let h = 0; let i = 0;
@@ -56,27 +64,62 @@ const sig = g => {
 };
 const meshes = g => { let n = 0; g.traverse(o => { if (o.isMesh) n++; }); return n; };
 
+/**
+ * A picture a piece carries (a card whose solid is built by `kit.piece3d`): it paints flat at both settings, builds a solid at 3D On
+ * with the stage's skin, and that solid moves and holds still under reduced motion.
+ */
+async function checkPiece(e, name, table, kit) {
+  const p = table.pieces[e.piece];
+  if (!p) { fail(`${name}: no such piece on the table`); return; }
+  let flatShapes = 0;
+  for (const flat of [false, true]) {
+    try { shapes = 0; kit.paintPiece?.(ctx, p, table, { x: 300, y: 200, sc: 6, r: 30, lit: false, flat }); ok(`${name}: paints at 3D ${flat ? 'On' : 'Off'}`); } catch (err) { fail(`${name}: painting at 3D ${flat ? 'On' : 'Off'} throws ${err.message}`); }
+    if (flat) flatShapes = shapes;
+  }
+  const mat = new THREE.MeshBasicMaterial();
+  // Whether the solid wears the painted face: only then does the flat painter reach the 3D view, and it must draw no shapes there.
+  let faceWorn = false;
+  const c = { hw: 0.1, hh: 0.08, s: 0.008, mats: anyMats(), own: m => m, label: () => new THREE.Group(), paint: () => new THREE.Group(), face: () => { faceWorn = true; return mat; }, faceInfo: () => { faceWorn = true; return { mat, body: '#888888' }; }, skin: e.skin };
+  const build = () => { try { return kit.piece3d?.(p, table, c) || null; } catch (err) { fail(`${name}: building the solid throws ${err.message} ${process.env.VV_STACK ? err.stack : ""}`); return null; } };
+  const g = build();
+  if (!g) { fail(`${name}: no solid at 3D On`); return; }
+  ok(`${name}: solid of ${meshes(g)} meshes`);
+  if (!faceWorn) ok(`${name}: at 3D On the solid replaces the painted face`);
+  else flatShapes === 0 ? ok(`${name}: at 3D On the face keeps only words; the picture is solid`) : fail(`${name}: at 3D On the face still draws ${flatShapes} flat shapes`);
+  const a = sig(g);
+  for (let k = 0; k < 90; k++) g.userData.tick?.(1 / 30, false);
+  a !== sig(g) ? ok(`${name}: moves over 90 frames`) : fail(`${name}: the solid stands still`);
+  const g2 = build();
+  const s0 = sig(g2);
+  for (let k = 0; k < 30; k++) g2.userData.tick?.(1 / 30, true);
+  s0 === sig(g2) ? ok(`${name}: holds still under reduced motion`) : fail(`${name}: moves under reduced motion`);
+}
+
 console.log('Visual audit pictures\n');
 for (const e of ENTRIES) {
-  const name = `${e.unit}/${e.quest}:${e.stage} ${e.fixture}`;
+  const name = `${e.unit}/${e.quest}:${e.stage} ${e.fixture || e.piece}`;
   const mod = await imp(`src/learn/quests/${e.unit}/${e.quest}.js`);
   const st = mod.STAGES[e.stage - 1];
   if (!st?.table) { fail(`${name}: no such table stage`); continue; }
   let table;
   if (e.script) table = play(MODEL.createTable(st.table, st.title), e.script);
   else { try { table = RUNNER.stateFromScript(st, mod.SOLUTIONS?.[e.stage - 1] ?? []).table; } catch { table = RUNNER.stateFromScript(st, []).table; } }
+  const kit = REG.getKit(table.kit);
+  if (e.piece) { await checkPiece(e, name, table, kit); continue; }
   const f = table.fixtures[e.fixture];
   if (!f) { fail(`${name}: no such fixture on the table`); continue; }
-  const kit = REG.getKit(table.kit);
   const lay = T2D.fixtureLayout(f);
   // The flat picture, at 3D Off and with the bodies standing up at 3D On.
   for (const bodies of [false, true]) {
     try {
+      shapes = 0;
       kit.paintFixture?.(ctx, f, table, { x0: lay.box.x0 * 6, y0: lay.box.y0 * 6, x1: lay.box.x1 * 6, y1: lay.box.y1 * 6, sc: 6, X: x => x * 6, Y: y => y * 6, lay, bodies, clock: 1.3, scope: '' });
       ok(`${name}: paints at 3D ${bodies ? 'On' : 'Off'}`);
+      if (bodies) shapes === 0 ? ok(`${name}: at 3D On the plate keeps only words; the picture is solid`) : fail(`${name}: at 3D On the plate still draws ${shapes} flat shapes`);
+      else shapes > 0 ? ok(`${name}: at 3D Off the picture is drawn (${shapes} shapes)`) : fail(`${name}: at 3D Off nothing is drawn`);
     } catch (err) { fail(`${name}: painting at 3D ${bodies ? 'On' : 'Off'} throws ${err.message}`); }
   }
-  const c = { THREE, scale: 0.008, mats: {}, toPlate: p => ({ x: p.x * 0.008, z: p.y * 0.008 }), own: m => m, box: lay.box, ground: 0 };
+  const c = { THREE, scale: 0.008, mats: anyMats(), toPlate: p => ({ x: p.x * 0.008, z: p.y * 0.008 }), own: m => m, box: lay.box, ground: 0 };
   const g = kit.dress3d?.(f, table, c);
   if (!g) { fail(`${name}: no 3D dress at 3D On`); continue; }
   const n = meshes(g);

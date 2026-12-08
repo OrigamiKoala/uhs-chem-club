@@ -16,6 +16,7 @@
 
 import { registerKit } from './registry.js';
 import { paintPiece, paintFixture, faceKey, RECTS } from './pes-draw.js';
+import { dress3d } from './pes-3d.js';
 import {
   ENERGY_STEPS, TOP_STEP, BINS, WRITER_ROWS, seatedIn, chamberPiles, capacityOf
 } from './pes-read.js';
@@ -44,6 +45,7 @@ export const PES_KIT = {
   pilesOf: chamberPiles,
   paintPiece,
   paintFixture,
+  dress3d,
   slot3d: () => 'chamber',
   deckStyle: () => 'instrument',
   printed: p => String(p.label),
@@ -130,6 +132,15 @@ export function plaqueFixture(id, label, at, lines, { w = 44 } = {}) {
 }
 
 /** Vertical bars showing successive ionization energies side by side so a shell jump stands out visually. */
+/** A neighbouring atom to compare with (`peel`): its shells, its measured ionization energies in turn, and a "Removed" dial. */
+export function peelFixture(id, at, { sym, name, shells, ie, label = 'For comparison', size = { w: 66, h: 34 } }) {
+  return {
+    id, kind: 'peel', label, at: { ...at }, size, noRun: true,
+    dials: { removed: { min: 0, max: ie.length, step: 1, value: 0, label: 'Removed' } },
+    props: { sym, name, shells: shells.slice(), ie: ie.slice() }
+  };
+}
+
 export function ieBarsFixture(id, label, at, values, { w = 56, h = 40 } = {}) {
   return { id, kind: 'iebars', label, at: { ...at }, size: { w, h }, noRun: true, dials: {}, props: { values } };
 }

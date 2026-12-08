@@ -36,7 +36,7 @@
 import { createRunner, stateFromScript, entryNumber } from '../../engine/stagerunner.js';
 import { remember, recall } from '../../engine/predict.js';
 import {
-  pesTable, plaqueFixture, ieBarsFixture, specimen, chamber, buildFixture, writerFixture,
+  pesTable, plaqueFixture, ieBarsFixture, peelFixture, specimen, chamber, buildFixture, writerFixture,
   chamberRead, buildRead, writtenRead, writerTarget, freedBy, holdOf, electronsIn, spectrumOf, shellsOf,
   ENERGY_STEPS, TOP_STEP, WRITER_ROWS, BINS, binOf, pilesOf, energyAt, LADDER, groundConfig, zOf
 } from '../../table/kits/pes.js';
@@ -49,6 +49,9 @@ export const VOCABULARY = [
 ];
 
 export const BUILDS_ON = ['unit02/q6-filling', 'unit02/q2-photon'];
+
+/** Sodium for comparison (stage 6): its shells and its three first ionization energies, kJ/mol, removed one at a time with a dial. */
+const NA_PEEL = peelFixture('na', { x: 42, y: 46 }, { sym: 'Na', name: 'Sodium', shells: [2, 8, 1], ie: [496, 4562, 6910], label: 'Sodium, for comparison' });
 
 const SPEAKER = 'Vess';
 
@@ -286,7 +289,7 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 6 */
   (() => {
-    const plate = plaqueFixture('plate', 'Energy to remove each electron in turn', { x: 42, y: 26 }, [
+    const plate = plaqueFixture('plate', 'Energy to remove each electron in turn', { x: 42, y: 13 }, [
       'First: 738 kJ/mol',
       'Second: 1451 kJ/mol',
       'Third: 7733 kJ/mol',
@@ -308,9 +311,9 @@ export const STAGES = [
       prompt: 'How many electrons are in this atom\'s outer shell?',
       entry: { id: 'ans', label: 'Outer-shell electrons', unit: '' },
       widget,
-      table: pesTable({ pieces: [], fixtures: [plate, chart], zones: {} }),
+      table: pesTable({ pieces: [], fixtures: [plate, chart, NA_PEEL], zones: {} }),
       hints: [
-        'The plate lists the energy needed to remove the first four electrons, one after another.',
+        'The plate lists the energy needed to remove the first four electrons, one after another; sodium below shows where each electron comes from.',
         'Compare each energy with the one before it.',
         'An electron in a shell nearer the nucleus has a far higher binding energy, so look for where the list shows that.'
       ],

@@ -205,6 +205,51 @@ function paintWriter(ctx, f, state, b) {
   say(ctx, `${read.total} ELECTRONS WRITTEN`, F.x(f.size.w - 2), F.y(f.size.h - 3), F.size(2.3, 6), { align: 'right', color: read.total ? PHOS : DIM });
 }
 
+/**
+ * The comparison atom (`peel`): a neighbouring element drawn as its shells, with the electrons the "Removed" dial has taken gone,
+ * the outer shell's first; each removal is listed with its measured cost and the shell it came from. Positions in fixture units.
+ */
+export function peelLayout(f, state) {
+  const shells = f.props.shells || [];
+  const removed = Math.max(0, Math.min(f.props.ie.length, f.dials.removed.value));
+  // Which shell each removal empties from: the outermost electrons first.
+  const from = [];
+  const left = shells.slice();
+  for (let k = 0; k < removed; k++) { let s = left.length - 1; while (s > 0 && !left[s]) s--; left[s]--; from.push(s); }
+  const r0 = 3.6; const gap = Math.min(3.8, (f.size.h - 16) / 2 / Math.max(1, shells.length));
+  return { cx: 13.5, cy: f.size.h / 2 + 4, r0, gap, shells, left, removed, from };
+}
+
+const ORDINAL = ['1st', '2nd', '3rd', '4th', '5th'];
+function paintPeel(ctx, f, state, b) {
+  const F = frameOf(b);
+  const L = peelLayout(f, state);
+  // At 3D On the atom stands up as a nucleus, shell rings and electrons (`pes-3d.js`); the plate keeps the list.
+  if (!b.bodies) {
+    L.shells.forEach((n, s) => {
+      const r = L.r0 + s * L.gap;
+      ctx.strokeStyle = STEEL; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.arc(F.x(L.cx), F.y(L.cy), F.len(r), 0, Math.PI * 2); ctx.stroke();
+      for (let k = 0; k < L.left[s]; k++) {
+        const a = -Math.PI / 2 + (k / Math.max(1, n)) * Math.PI * 2;
+        ctx.fillStyle = PLATE_COLORS.text;
+        ctx.beginPath(); ctx.arc(F.x(L.cx + Math.cos(a) * r), F.y(L.cy + Math.sin(a) * r), Math.max(1.6, F.len(0.7)), 0, Math.PI * 2); ctx.fill();
+      }
+    });
+    ctx.fillStyle = AMBER;
+    ctx.beginPath(); ctx.arc(F.x(L.cx), F.y(L.cy), Math.max(2.4, F.len(1.4)), 0, Math.PI * 2); ctx.fill();
+  }
+  const x = 29;
+  const maxW = F.len(f.size.w - x - 2);
+  say(ctx, `${f.props.name.toUpperCase()}  SHELLS ${L.shells.join(', ')}`, F.x(x), F.y(13.6), F.size(2.4, 6.5), { color: DUST, weight: 700, maxW });
+  if (!L.removed) say(ctx, 'NOTHING REMOVED YET', F.x(x), F.y(18.2), F.size(2.4, 6.5), { color: DIM, maxW });
+  for (let k = 0; k < L.removed; k++) {
+    const jump = k > 0 && L.from[k] !== L.from[k - 1];
+    say(ctx, `${ORDINAL[k]}  ${f.props.ie[k]} kJ/mol  from shell ${L.from[k] + 1}`, F.x(x), F.y(18.2 + k * 4), F.size(2.4, 6.5), { color: jump ? AMBER : PHOS, weight: jump ? 700 : 500, maxW });
+  }
+  say(ctx, 'Shell 1 is nearest the nucleus.', F.x(x), F.y(f.size.h - 2.6), F.size(2, 6), { color: DIM, maxW });
+}
+
 function paintPlaque(ctx, f, state, b) {
   const F = frameOf(b);
   (f.props.lines || []).forEach((line, i) => say(ctx, line, F.x(2.2), F.y(8.4 + i * 3.8), F.size(2.7, 7), { color: DUST, maxW: F.len(f.size.w - 4) }));
@@ -238,6 +283,7 @@ export function paintFixture(ctx, f, state, b) {
   else if (f.kind === 'writer') paintWriter(ctx, f, state, b);
   else if (f.kind === 'plaque') paintPlaque(ctx, f, state, b);
   else if (f.kind === 'iebars') paintIeBars(ctx, f, state, b);
+  else if (f.kind === 'peel') paintPeel(ctx, f, state, b);
   else if (f.kind === 'tally') paintMarker(ctx, f, state, b);
 }
 

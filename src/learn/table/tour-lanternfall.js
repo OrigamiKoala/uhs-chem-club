@@ -33,6 +33,7 @@ export const LANTERNFALL_TOUR = {
     'shells:pairs': { title: 'Same-spin pairs', text: 'A copy of the 3d row. Each arc links two electrons with the same spin, and the count adds them up. A simplified model, beyond AP: each pair lowers the energy a little.', dials: false },
     'shells:marker': { title: 'Marker', text: 'Drag the dial to your count.', dials: false },
     'pes:pes': { title: 'Chamber & strip', text: 'Place a specimen in the holder, then press "{run}".', dials: false },
+    'pes:peel': { title: 'Comparison atom', text: 'A neighbouring element with its shells drawn. Turn "Removed" up to take its electrons off one at a time, the outermost first. Each line gives that electron\'s measured cost and the shell it came from.', dials: false },
     'pes:build': { title: 'Build an atom', text: 'Set Protons and Electrons to overlay outlines on the strip.', dials: false },
     'pes:writer': { title: 'Page of rows', text: 'Set each dial to the number of electrons in that row.', dials: false },
     'trends:spring': {

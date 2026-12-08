@@ -632,14 +632,17 @@ export function build3DMaterialBlock(c, opts = {}) {
     liquidMetalness = 0.4;
   }
 
+  // The melt is see-through whatever it is, so the particles moving in it (below) are what the eye reads, as the flat picture's are.
+  void isTransparent; void liquidOpacity;
   const liquidMat = own(new THREE.MeshStandardMaterial({
     color: liquidColor,
     emissive: new THREE.Color(liquidEmissive),
-    emissiveIntensity,
+    emissiveIntensity: emissiveIntensity * 0.35,
     roughness: liquidRoughness,
-    metalness: liquidMetalness,
-    transparent: isTransparent,
-    opacity: liquidOpacity
+    metalness: Math.min(0.2, liquidMetalness),
+    transparent: true,
+    opacity: 0.38,
+    depthWrite: false
   }));
 
   // High-density surface grid for dynamic wave ripples
@@ -671,6 +674,56 @@ export function build3DMaterialBlock(c, opts = {}) {
       });
     }
   }
+
+  // What moves in the other melts, as `planSlab` lays the molten phase: a molecular solid's molecules come out whole and tumble past
+  // one another (only the forces between molecules broke); a network's atoms come apart one by one (its covalent bonds broke); a
+  // metal's ions slide past one another with their electrons still among them.
+  const swimmers = [];
+  const drift = (obj, spin = 0) => {
+    liquidGroup.add(obj);
+    swimmers.push({
+      obj, spin,
+      cx: (rnd() - 0.5) * gridW * 0.66,
+      cz: basinCenterZ + (rnd() - 0.5) * gridD * 0.62,
+      r: 0.004 + rnd() * 0.01,
+      speed: (0.9 + rnd() * 1.2) * (rnd() < 0.5 ? -1 : 1),
+      phase: rnd() * Math.PI * 2
+    });
+  };
+  if (buildType === 'clusters') {
+    const aMat = own(new THREE.MeshStandardMaterial({ color: 0xebba38, roughness: 0.28, metalness: 0.1 }));
+    const bMat = own(new THREE.MeshStandardMaterial({ color: 0x5a5246, roughness: 0.4 }));
+    const aGeo = new THREE.SphereGeometry(0.0042, 12, 8);
+    const up = new THREE.Vector3(0, 1, 0);
+    for (let i = 0; i < 6; i++) {
+      const mol = new THREE.Group();
+      const pts = [new THREE.Vector3(0, 0.003, 0), new THREE.Vector3(-0.0055, 0, -0.003), new THREE.Vector3(0.0055, 0, 0.003)];
+      pts.forEach(q => { const a = new THREE.Mesh(aGeo, aMat); a.position.copy(q); a.castShadow = true; mol.add(a); });
+      for (const q of pts.slice(1)) {
+        const dir = q.clone().sub(pts[0]);
+        const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.0011, 0.0011, dir.length(), 6), bMat);
+        rod.position.copy(pts[0]).lerp(q, 0.5);
+        rod.quaternion.setFromUnitVectors(up, dir.normalize());
+        mol.add(rod);
+      }
+      drift(mol, 1.4 + rnd());
+    }
+  } else if (buildType === 'web') {
+    const aMat = own(new THREE.MeshStandardMaterial({ color: 0x686e7a, roughness: 0.3, metalness: 0.4 }));
+    const aGeo = new THREE.SphereGeometry(0.0045, 12, 8);
+    for (let i = 0; i < 14; i++) drift(new THREE.Mesh(aGeo, aMat));
+  } else if (buildType === 'metallic') {
+    const mMat = own(new THREE.MeshStandardMaterial({ color: 0xdb6832, roughness: 0.25, metalness: 0.8 }));
+    const eMat = own(new THREE.MeshStandardMaterial({ color: 0xf2ecdf, roughness: 0.3 }));
+    const mGeo = new THREE.SphereGeometry(0.005, 12, 8);
+    const eGeo = new THREE.SphereGeometry(0.0016, 8, 6);
+    for (let i = 0; i < 10; i++) drift(new THREE.Mesh(mGeo, mMat));
+    for (let i = 0; i < 10; i++) { drift(new THREE.Mesh(eGeo, eMat)); swimmers[swimmers.length - 1].speed *= 2.4; }
+  }
+
+  // Every particle in the melt stands at its starting place, so a melt seen under reduced motion (no tick) still shows them apart.
+  for (const sw of swimmers) sw.obj.position.set(sw.cx + Math.cos(sw.phase) * sw.r, baseY + 0.009, sw.cz + Math.sin(sw.phase) * sw.r);
+  for (const ion of swimmingIons) ion.mesh.position.set(ion.cx + Math.cos(ion.phase) * ion.r, baseY + 0.009, ion.cz + Math.sin(ion.phase) * ion.r);
 
   // Visibility toggle
   solidGroup.visible = !molten;
@@ -794,6 +847,12 @@ export function build3DMaterialBlock(c, opts = {}) {
       }
       pos.needsUpdate = true;
       liquidGeo.computeVertexNormals();
+
+      for (const sw of swimmers) {
+        const it = t * sw.speed + sw.phase;
+        sw.obj.position.set(sw.cx + Math.cos(it) * sw.r, liquidSurfaceY + 0.002 + Math.sin(it * 1.5) * 0.001, sw.cz + Math.sin(it) * sw.r);
+        if (sw.spin) { sw.obj.rotation.y = it * sw.spin; sw.obj.rotation.x = Math.sin(it * 0.7) * 0.6; }
+      }
 
       // Swimming ions in molten salt
       for (let i = 0; i < swimmingIons.length; i++) {

@@ -96,8 +96,8 @@ export const STAGES = [
     widget: { type: 'table', label: 'The bench' },
     table: domainTable({
       pieces: [
-        molCard('a', 'H2', pullRow(0), { show: ['pulls'] }), molCard('b', 'HBr', pullRow(1), { show: ['pulls'] }), molCard('c', 'KF', pullRow(2), { show: ['pulls'] }),
-        molCard('d', 'HCl', pullRow(3), { show: ['pulls'] })
+        molCard('a', 'H2', pullRow(0), { show: ['pulls', 'pair'] }), molCard('b', 'HBr', pullRow(1), { show: ['pulls', 'pair'] }), molCard('c', 'KF', pullRow(2), { show: ['pulls', 'pair'] }),
+        molCard('d', 'HCl', pullRow(3), { show: ['pulls', 'pair'] })
       ],
       zones: { trays: [
         { id: 'none', label: TRAY_NAME.none, at: { x: 22, y: 20 }, size: { w: 36, h: 26 }, cell: 26 },

@@ -118,7 +118,9 @@ const PIECE = {
   'domain:protractor': ['Protractor', 'Drag onto two bonds to measure the angle between them.'],
   'domain:dmol': ['Molecule cards', 'Drag into the gap between plates, then press "Switch Field".'],
   'domain:tmol': ['Molecule card', 'Drag between plates, then use "Rotate Molecule" and "Switch Field".'],
-  'domain:mol': ['Molecule card', 'Shows the molecule and its printed data for this stage.'],
+  'domain:mol': ['Molecule card', 'Shows the molecule and its printed data for this stage.', table => (Object.values(table.pieces).some(p => p.kind === 'mol' && (p.props.show || []).includes('pair'))
+    ? 'The two dots on the bond are the shared pair, drawn as far toward one atom as Pauling\'s estimate of its share puts it. The pair is really a cloud; the dots mark its centre.'
+    : '')],
   'domain:arrows': ['Dipole arrows', 'Drag onto a molecule card to draw its bond dipoles.'],
   'domain:orb': ['Orbitals', 'Drag into the mixer, or onto another atom\'s orbital to bond.'],
   'mo:mocard': ['Gas cards', 'Drag into the slot and press "Test Sample".']

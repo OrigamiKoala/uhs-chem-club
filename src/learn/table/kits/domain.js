@@ -21,7 +21,7 @@ import {
 } from './domain-hub.js';
 import {
   planFieldJoin, fieldPairable, runPlates, paintFieldKind, printedField, faceKeyField, paintFieldFixture, fieldTapZones, MOL_RECT, STREAM_RECT,
-  molRead, dmolPose, restVectors, viewFor, isFieldMol, arrowsOn
+  molRead, dmolPose, restVectors, viewFor, isFieldMol, arrowsOn, pairShare
 } from './domain-field.js';
 import { buildMolModel } from '../../engine/ligar-mol3d.js';
 import { YAW0 } from './domain-draw.js';
@@ -116,9 +116,11 @@ function piece3d(p, state, c) {
         yaw: pose.turned ? 0 : (read.plan.n === 1 ? pose.view.yaw : YAW0),
         arrows: arrowsOn(state, p) ? read.dip.arrows : null,
         net: arrowsOn(state, p) && net ? (pose.turned ? [-1, 0, 0] : (p.props.flipped ? [-net[0], net[1], -net[2]] : net)) : null,
-        orbitals: p.props.orbitals || null
+        orbitals: p.props.orbitals || null,
+        pair: (p.props.show || []).includes('pair') ? pairShare(read) : null
       }, tile.userData.height);
       tile.add(model);
+      if (model.userData.tick) tile.userData.tick = model.userData.tick;
       return tile;
     }
     case 'stream': return buildEnamelTile(c, {});

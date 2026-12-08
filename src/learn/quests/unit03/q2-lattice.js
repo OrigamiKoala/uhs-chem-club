@@ -270,10 +270,11 @@ export const STAGES = [
           tray('ionmet', 'Ionic or metallic bonds', 37),
           tray('covnet', 'Covalent bonds throughout', 60)
         ]
-      }
+      },
+      fixtures: [plate(2000)]
     }),
     hints: [
-      'Look inside each block: are the particles separate molecules, charged ions, or one continuous web of bonds?',
+      'Set each block on the hotplate, turn up the heat until it melts, and watch which links come apart.',
       'When a molecular solid melts, the covalent bonds inside each molecule stay intact and only the weak attractions between molecules break.',
       'Match each solid to what holds its particles together: weak forces between molecules, ionic or metallic bonds, or covalent bonds throughout.'
     ],

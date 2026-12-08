@@ -210,6 +210,20 @@ export function runPlates(state, f) {
   return { dials: { [f.id]: { field: fieldIsOn(f) ? 0 : 1 } } };
 }
 
+/**
+ * Where a two-atom card's shared pair sits (`show: ['pair']`): `t` is how far along the bond from the hub atom (0) to the other (1),
+ * set by Pauling's estimate of the share one atom takes, 1 − e^(−Δ²/4) for an electronegativity difference Δ. Null for a card that is
+ * not one bond between two atoms. A simplification the Tour states: the pair is a cloud, drawn here as two dots at its centre.
+ */
+export function pairShare(read) {
+  const atoms = read.arms.filter(x => x.kind === 'atom');
+  if (atoms.length !== 1) return null;
+  const a = EN[read.hub] ?? 0;
+  const b = EN[atoms[0].sym] ?? 0;
+  const share = 1 - Math.exp(-((a - b) ** 2) / 4);
+  return { t: 0.5 + 0.5 * share * Math.sign(b - a), share };
+}
+
 /* ------------------------------------------------------------------
    PAINTING
    ------------------------------------------------------------------ */
@@ -262,6 +276,23 @@ function paintCard(ctx, p, state, o) {
     ctx.fillRect(bx0 + (bx1 - bx0) * (b.mu / full) - 2, by - 4, 4, 8);
     fitted(ctx, 'EQUAL', bx0, by - small * 0.9, w * 0.3, { size: small, align: 'left', color: PLATE_COLORS.dim });
     fitted(ctx, 'TRANSFERRED', bx1, by - small * 0.9, w * 0.45, { size: small, align: 'right', color: PLATE_COLORS.dim });
+  }
+  if (shows.includes('pair') && star) {
+    // The shared pair on the bond, as far toward the stronger-pulling atom as its share (`pairShare`). At 3D On the solid carries it.
+    const ps = pairShare(read);
+    const end = star.points.find(q => pose.vectors[q.i]?.kind === 'atom');
+    if (ps && end) {
+      const x = star.hx + (end.x - star.hx) * ps.t;
+      const y = star.hy + (end.y - star.hy) * ps.t;
+      const r = Math.max(1.8, h * 0.035);
+      for (const d of [-1, 1]) {
+        ctx.fillStyle = '#f2ecdf';
+        ctx.strokeStyle = '#16140f';
+        ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.arc(x + d * r * 1.15, y - r * 1.9, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      }
+      fitted(ctx, 'SHARED PAIR', Math.min(x0 + w * 0.74, Math.max(x0 + w * 0.26, x)), y - r * 4.4, w * 0.5, { size: Math.max(5, Math.round(h * 0.085)), align: 'center', base: 'middle', color: PLATE_COLORS.dim });
+    }
   }
   if (shows.includes('angles') && read.angles.length) note(`ATOMS ${read.angles.join(' ')}°`);
   if (arrowsOn(state, p)) {
