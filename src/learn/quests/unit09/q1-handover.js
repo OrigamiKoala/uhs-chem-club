@@ -225,9 +225,10 @@ export const STAGES = [
     title: 'What Is Left',
     briefing: {
       speaker: 'Vess',
+      see: 'hydronium',
       body: 'What is left of an acid after it donates a proton is its conjugate base. The two differ by one proton (H⁺).'
     },
-    prompt: 'Match each acid to its conjugate base (what remains after it donates one proton).',
+    prompt: 'When ammonia meets water, which way does a proton move?',
     widget,
     table: (() => {
       const slots = S4_ACIDS.map((a, i) => ({ id: `p${i}`, label: 'Conjugate base', at: { x: 68, y: 12 + i * 20 }, size: { w: 22, h: 12 } }));

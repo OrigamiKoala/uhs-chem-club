@@ -194,13 +194,13 @@ export const STAGES = [
       widget,
       table: phTable({
         pieces: [meterPiece('meter', { x: 172, y: 10 }), ...SALTS.map((s, i) => tag(`c-${s.key}`, s.name, { x: 172, y: 34 + i * 20 }))],
-        fixtures: [...fl.map(f => f.fixture), plaqueFixture('parents', 'Strong parents', { x: 76, y: 58 }, ['HCl, HNO₃ · NaOH, KOH', 'A salt takes after its stronger parent'], { w: 108 })],
+        fixtures: [...fl.map(f => f.fixture), plaqueFixture('parents', 'Strong acids and bases', { x: 76, y: 58 }, ['HCl, HNO₃ · NaOH, KOH', 'A salt is made of the ions of an acid and a base'], { w: 108 })],
         zones: { trays, slots: fl.filter(f => f.slot).map(f => f.slot) }
       }, { w: 196, h: 112 }),
       hints: [
-        'Look at the strong-parents plate and the pH readings on the first two flasks.',
+        'Look at the plate of strong acids and bases and the pH readings on the first two flasks.',
         'Compare the two flasks you measured with the other two using the ions on the plate.',
-        'Ions from strong parents leave water neutral; an ion from a weak parent shifts the pH.'
+        'Ions that came from a strong acid or a strong base leave water neutral; an ion that came from a weak acid or weak base shifts the pH.'
       ],
       check(state) {
         const t = state.table;
@@ -304,7 +304,7 @@ export const STAGES = [
 
 export const DEBRIEF = {
   title: 'Neutralization and Salts',
-  body: 'Neutralizing an acid and base does not always end at pH 7. If either parent is weak, its leftover ion reacts with water to make the salt acidic or basic.'
+  body: 'Neutralizing an acid and base does not always end at pH 7. If the acid or the base it came from is weak, its leftover ion reacts with water to make the salt acidic or basic.'
 };
 
 const put = (piece, to) => ({ place: { piece, to } });

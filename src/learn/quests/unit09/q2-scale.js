@@ -175,7 +175,8 @@ export const STAGES = [
     title: 'Between the Flasks',
     briefing: {
       speaker: 'Vess',
-      body: 'Powers of ten give whole-number pH values; for concentrations in between, the calculator’s log key gives pH = −log[H₃O⁺].'
+      parts: [{ title: 'Logarithms', see: 'log-scale', body: 'The logarithm (log) of a number is the power of ten that makes it: log 1000 = 3 and log 0.001 = −3. A number between two powers of ten has a log between them, so log 0.0005 lies between −4 and −3.' }, { title: 'pH Between the Steps', body: 'For a concentration between two powers of ten, the calculator\'s log key gives pH = −log[H₃O⁺].' }],
+      body: 'For a concentration between two powers of ten, the calculator\'s log key gives pH = −log[H₃O⁺].'
     },
     prompt: 'What is the pH of 3.2 × 10⁻⁴ M hydrochloric acid (to two decimal places)?',
     widget,
@@ -192,7 +193,7 @@ export const STAGES = [
     hints: [
       'Look at the concentration on the third flask compared with the two metered flasks beside it.',
       'Compare 3.2 × 10⁻⁴ M with the 1.0 × 10⁻³ M and 1.0 × 10⁻⁴ M flasks.',
-      'Use pH = −log[H₃O⁺] with the log key in Calc.'
+      'The concentration lies between two powers of ten, so its pH must lie between the two whole numbers they give.'
     ],
     check(state) {
       const v = entryNumber(state.table, 'ph');
@@ -442,7 +443,7 @@ export const STAGES = [
     hints: [
       'Look at the sealed flask’s pH reading on the meter first.',
       'Compare the meter reading with the powers of ten on earlier flasks.',
-      'Use [H₃O⁺] = 10^(−pH) with the meter reading in Calc.'
+      'Undoing the log turns the pH back into a power of ten: a pH between 3 and 4 means a concentration between 10⁻⁴ and 10⁻³.'
     ],
     check(state) {
       const v = entryNumber(state.table, 'h');
