@@ -28,6 +28,7 @@ import { vesselDress } from './vessel-dress.js';
 import { buildLabContainer3d } from './pot-props3d.js';
 import { roomPhase } from '../../engine/molecules3d.js';
 import { pourable, pourBusy, pourGasProgress } from './pour-show.js';
+import { paintYield, dressYield } from './pot-yield.js';
 
 const AMBER = PLATE_COLORS.amber;
 const DUST = PLATE_COLORS.dust;
@@ -118,13 +119,13 @@ const SEAT = { w: 20, h: 14.5 };
  * syringe `{ species, tC, atm, maxL }`. Returns the fixture, its seat slots and its size (stand the slots where it says).
  */
 export function reactorFixture(id, at, o = {}) {
-  const { eq, seats = 0, pour = null, plenty = [], out = null, unitMol = 1, unitKind = 'mol', window = true, yieldFrac = 1, gas = null, title = 'Pot', runLabel = 'Run', w = 84, pourLabel = 'Fed' } = o;
+  const { eq, seats = 0, pour = null, plenty = [], out = null, unitMol = 1, unitKind = 'mol', window = true, yieldFrac = 1, gas = null, title = 'Pot', runLabel = 'Run', w = 84, pourLabel = 'Fed', yieldView = null } = o;
   const dials = {};
   if (pour) dials.pour = { min: 1, max: pour.list.length, step: 1, value: pour.start ?? 1, label: pourLabel, labels: pour.list.map(v => `${v} ${pour.unit}`) };
   const nd = Object.keys(dials).length;
   const top = nd ? 16.0 + (nd - 1) * 8.0 : contentTop(0);
   const seatH = seats || out ? 16.4 : 2.4;
-  const h = Math.round((top + seatH + (window || gas ? (seats || out ? 19 : 26) : 11.6) + 7) * 10) / 10;
+  const h = Math.round((top + seatH + (window || gas ? (seats || out ? 19 : 26) : yieldView ? 17 : 11.6) + 7) * 10) / 10;
   const x0 = at.x - w / 2;
   const y0 = at.y - h / 2;
   const slotY = y0 + top + 7.5;
@@ -145,7 +146,7 @@ export function reactorFixture(id, at, o = {}) {
   return {
     fixture: {
       id, kind: 'reactor', label: title, at: { ...at }, size: { w, h }, dials, runLabel,
-      props: { backdrop: true, eq, ins, out: outId, outSpecies: out, pour: pour ? { ...pour, label: pourLabel } : null, plenty, unitMol, unitKind, window, yieldFrac, gas, ctop: top, panelTop: Math.round((top + seatH) * 10) / 10, ...(nd ? { grab: { pour: 3.4 }, dialIndent: 5 } : {}) }
+      props: { backdrop: true, eq, ins, out: outId, outSpecies: out, pour: pour ? { ...pour, label: pourLabel } : null, plenty, unitMol, unitKind, window, yieldFrac, gas, ...(yieldView ? { yieldView } : {}), ctop: top, panelTop: Math.round((top + seatH) * 10) / 10, ...(nd ? { grab: { pour: 3.4 }, dialIndent: 5 } : {}) }
     },
     slots, ins, outSlot: outId, size: { w, h }
   };
@@ -214,6 +215,10 @@ function paintReactor(ctx, f, state, b) {
     const gasText = read.ran && read.gas ? (gasProg > 0.001 ? `${L.toFixed(2)} L` : 'heating...') : 'not run';
     say(ctx, gasText, F.x(gx), F.y(gy - 2.2), F.size(2.8, 7), { color: read.ran && gasProg > 0.001 ? AMBER : DIM, weight: 700 });
     say(ctx, `${pretty(p.gas.species)} collected at ${p.gas.tC} °C, ${p.gas.atm.toFixed(2)} atm`, F.x(px + 1.5), F.y(py + ph - 1.8), F.size(1.9, 5.8), { color: DIM, maxW: F.len(pw - 3) });
+    return;
+  }
+  if (!p.window && p.yieldView) {
+    paintYield(ctx, f, r, b, { px, py, pw, ph });
     return;
   }
   if (!p.window) {
@@ -400,7 +405,21 @@ function reactorVessels(f, state) {
   }];
 }
 
-registerFixture('reactor', { paint: paintReactor, run: runReactor, dress3d: vesselDress(reactorVessels) });
+const reactorGlass = vesselDress(reactorVessels);
+/** A furnace with a yield view also stands its iron atoms up over the panel (`pot-yield.js`). */
+const reactorDress = (f, state, c) => {
+  const glass = reactorGlass(f, state, c);
+  if (!f.props.yieldView) return glass;
+  const atoms = dressYield(f, state, c);
+  const g = new THREE.Group();
+  if (glass) g.add(glass);
+  g.add(atoms);
+  g.userData.update = (fx, st) => { glass?.userData?.update?.(fx, st); atoms.userData.sync(fx, st); };
+  g.userData.sync = (fx, st) => { glass?.userData?.sync?.(fx, st); atoms.userData.sync(fx, st); };
+  g.userData.tick = (dt, still) => { glass?.userData?.tick?.(dt, still); atoms.userData.tick(dt, still); };
+  return g;
+};
+registerFixture('reactor', { paint: paintReactor, run: runReactor, dress3d: reactorDress });
 
 /* ------------------------------------------------------------------
    THE BALANCE

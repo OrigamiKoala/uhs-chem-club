@@ -22,6 +22,7 @@
 import { createRunner, stateFromScript, entryNumber } from '../../engine/stagerunner.js';
 import { remember, recall } from '../../engine/predict.js';
 import { potTable, jar, reactorFixture, weighFixture, plaqueFixture, stmt, reactorRead, weighRead, seatedIn, fixed } from '../../table/kits/pot.js';
+import { grainsFixture } from '../../table/kits/pot-grains.js';
 import { heapTable, heap, dock, product, limitOf, madeOf } from '../../table/kits/heap.js';
 import { molarMass, reactPlan, parseEquation, gasVolume, percentYield } from '../../engine/reactdata.js';
 
@@ -525,7 +526,7 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 10 */
   (() => {
-    const r = reactorFixture('pot', { x: 47, y: 24 }, { eq: EQ_ORE, seats: 1, plenty: ['CO'], out: 'Fe', yieldFrac: FURNACE, window: false, title: 'Furnace' });
+    const r = reactorFixture('pot', { x: 47, y: 26.5 }, { eq: EQ_ORE, seats: 1, plenty: ['CO'], out: 'Fe', yieldFrac: FURNACE, window: false, title: 'Furnace', yieldView: { label: 'Fe₂O₃', perUnit: 2, n: 10 } });
     const b = weighFixture('bal', { x: 112, y: 40 });
     return {
       id: 's10-yield-actual',
@@ -535,7 +536,7 @@ export const STAGES = [
       widget,
       table: potTable({
         pieces: [
-          jar('ore', 'Iron ore', { x: 14, y: 55 }, { species: 'Fe2O3', grams: ORE_G, shown: `${ORE_G.toFixed(1)} g` }),
+          jar('ore', 'Iron ore', { x: 139, y: 52 }, { species: 'Fe2O3', grams: ORE_G, shown: `${ORE_G.toFixed(1)} g` }),
           jar('catch', 'Jar', { x: 0, y: 0 }, { catchFor: 'Fe', rxnJar: true }, { zone: 'slot:pot.out' })
         ],
         fixtures: [
@@ -545,7 +546,7 @@ export const STAGES = [
         zones: { slots: [...r.slots, b.slot] }
       }),
       hints: [
-        'Place the 79.8 g iron ore jar in the furnace and press Run.',
+        'Place the 79.8 g iron ore jar in the furnace, press Run, and watch where the iron atoms go.',
         'Drag the jar from the furnace onto the balance to measure the iron produced.',
         'Weigh only what the furnace made, and compare it with the 55.8 g the equation predicted.'
       ],
@@ -629,7 +630,8 @@ export const STAGES = [
             'Calcium measured: 24.0% → 24.0 g Ca (impurities have no Ca)',
             'Ca: 40.08 g/mol   ·   CaCO₃: 100.09 g/mol',
             '1 mol CaCO₃ contains 1 mol Ca'
-          ], { w: 76 })
+          ], { w: 76 }),
+          grainsFixture('grains', { x: 88, y: 47 })
         ],
         zones: { slots: [] }
       }),
@@ -667,7 +669,8 @@ export const STAGES = [
             'Sample: 32.0% Ca (impurities have no Ca)',
             'Ca: 40.08 g/mol   ·   CaCO₃: 100.09 g/mol',
             '1 mol CaCO₃ contains 1 mol Ca'
-          ], { w: 72 })
+          ], { w: 72 }),
+          grainsFixture('grains', { x: 88, y: 46 })
         ],
         zones: { slots: [] }
       }),

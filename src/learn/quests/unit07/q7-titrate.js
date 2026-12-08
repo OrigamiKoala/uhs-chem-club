@@ -19,6 +19,7 @@ import { createRunner, stateFromScript, entryNumber } from '../../engine/stageru
 import { remember, recall } from '../../engine/predict.js';
 import { potTable, stmt, chip, plaqueFixture, fixed } from '../../table/kits/pot.js';
 import { titratorFixture, titratorRead, indicatorCard } from '../../table/kits/pot-titrate.js';
+import { lensFixture } from '../../table/kits/pot-indlens.js';
 import {
   flaskAt, equivalenceMl, endpointMl, acidMolarity, acidMoles
 } from '../../engine/reactdata-titrate.js';
@@ -159,15 +160,15 @@ export const STAGES = [
       },
       widget,
       table: potTable({
-        pieces: [indicatorCard('ph', PH, { x: 100, y: 26 })],
+        pieces: [indicatorCard('ph', PH, { x: 100, y: 25 })],
         fixtures: [t.fixture, plaqueFixture('facts', 'Acid and indicator', { x: 120, y: 11 }, [
           'Flask: 25.0 mL of 0.100 mol/L acid',
           'Phenolphthalein: colorless in acid, pink in base'
-        ], { w: 56 })],
+        ], { w: 56 }), lensFixture('lens', { x: 112, y: 47 }, { of: 'tit', w: 58 })],
         zones: { slots: [...t.slots] }
       }),
       hints: [
-        'Drag the Phenolphthalein dropper onto "Add indicator" so indicator molecules enter the flask.',
+        'Drag the Phenolphthalein dropper onto "Add indicator", then watch the lens as base drips in.',
         'Pick an amount on "Add per press" and click "Open Tap" to drip base into the flask while watching "Volume added".',
         'Use larger presses at first, then switch to 0.5 mL presses as you near the color change, and stop as soon as it turns pink.'
       ],
