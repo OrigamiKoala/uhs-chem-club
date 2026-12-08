@@ -126,7 +126,7 @@ export const STAGES = [
   {
     id: 's2-form',
     title: 'Reading the Strip',
-    get prompt() { return guessLine('Check the strip at pH 3 and pH 6: which form has the higher percentage at each?', recall(QUEST_KEY)); },
+    get prompt() { return guessLine('Which form of acetic acid has the higher percentage at pH 3, and which at pH 6?', recall(QUEST_KEY)); },
     widget,
     table: (() => {
       const s = flaskAt('st', 46, 1, { acids: [ACETIC], start: 5, w: 84, title: 'Acetic acid' }, stripFixture);

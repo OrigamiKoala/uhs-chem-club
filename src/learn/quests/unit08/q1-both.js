@@ -219,7 +219,7 @@ export const STAGES = [
       see: 'dynamic-eq',
       body: 'A reactant is what a reaction starts with; a product is what it makes. At equilibrium the forward and reverse changes keep running at the same rate, so the amounts hold steady.'
     },
-    prompt: 'Which statement is NOT true of these two vessels at equilibrium?',
+    prompt: 'Which statement do these two vessels at equilibrium prove wrong?',
     widget,
     table: pansTable({
       pieces: [

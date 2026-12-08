@@ -99,7 +99,7 @@ export const STAGES = [
   /* ---------------------------------------------------------------- 1 */
   pourStage({
     id: 's1-strong', title: 'Acid Used Up', spec: S1, wantKind: 1,
-    prompt: 'Find the exact pour where sodium hydroxide completely neutralizes the hydrochloric acid.',
+    prompt: 'Which pour of sodium hydroxide exactly neutralizes the hydrochloric acid?',
     hints: [POUR_HINT, 'Watch the window and the pH meter after each pour.', 'Stop at the first pour where the window shows no acid left.'],
     reward: {
       log: 'The flask read 7.00 with the acid used up.',
@@ -150,10 +150,10 @@ export const STAGES = [
   (() => {
     const st = pourStage({
       id: 's3-weak-acid', title: 'Acetic Acid Used Up', spec: S3, wantKind: 2,
-      prompt: 'Find the exact pour where sodium hydroxide completely neutralizes the acetic acid.',
+      prompt: 'Which pour of sodium hydroxide exactly neutralizes the acetic acid?',
       hints: [POUR_HINT, 'Check the pH meter when the window shows no acid left—compare it with pH 7.', 'Think about what the acetate ion left behind does in water.']
     });
-    Object.defineProperty(st, 'prompt', { get() { return guessLine('Find the exact pour where sodium hydroxide completely neutralizes the acetic acid.', recall(QUEST_KEY)); }, enumerable: true });
+    Object.defineProperty(st, 'prompt', { get() { return guessLine('Which pour of sodium hydroxide exactly neutralizes the acetic acid?', recall(QUEST_KEY)); }, enumerable: true });
     Object.defineProperty(st, 'reward', {
       enumerable: true,
       get() {
@@ -172,7 +172,7 @@ export const STAGES = [
   /* ---------------------------------------------------------------- 4 */
   pourStage({
     id: 's4-weak-base', title: 'Ammonia Used Up', spec: S4, wantKind: 0,
-    prompt: 'Find the exact pour where hydrochloric acid completely neutralizes the ammonia.',
+    prompt: 'Which pour of hydrochloric acid exactly neutralizes the ammonia?',
     hints: [POUR_HINT, 'Check the pH meter when the window shows no base left—compare it with pH 7.', 'Think about what the ammonium ion formed from ammonia does in water.'],
     reward: {
       log: 'The flask read 5.28 with the base used up.',

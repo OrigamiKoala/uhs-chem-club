@@ -334,7 +334,7 @@ export const STAGES = [
       title: 'Energy of the Electron',
       briefing: {
         speaker: SPEAKER,
-        body: 'A photon\'s energy is E_photon = h × frequency (in joules, J). KE_electron = E_photon - W.',
+        body: 'A photon\'s energy is E_photon = h × frequency, in joules (J), where h is Planck\'s constant, 6.6 × 10⁻³⁴ J·s. The freed electron keeps what is left after the work function W as kinetic energy (energy of motion): KE_electron = E_photon − W.',
         worked: [
           `Light of ${WORKED.hz14.toFixed(1)} × 10¹⁴ /s on ${WORKED.metal} (W = ${WORKED.work.toFixed(1)} × 10⁻¹⁹ J)`,
           `E_photon = 6.6 × 10⁻³⁴ × ${WORKED.hz14.toFixed(1)} × 10¹⁴ = ${workedPhoton.toFixed(1)} × 10⁻¹⁹ J`,

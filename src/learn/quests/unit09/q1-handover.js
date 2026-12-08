@@ -182,7 +182,7 @@ export const STAGES = [
   {
     id: 's3-nh3',
     title: 'Ammonia Acts',
-    get prompt() { return guessLine('Move a proton from one particle to another to show what happens when ammonia meets water.', recall(QUEST_KEY)); },
+    get prompt() { return guessLine('When ammonia meets water, which particle gives up a proton and which takes it?', recall(QUEST_KEY)); },
     widget,
     table: (() => {
       const w = pourFixture('win', { x: 54, y: 38 }, { scene: 'base', solute: NH3, label: 'Particle window', mark: 'water', hideProducts: true, hideConc: true, runLabel: 'Pour NH₃' });
