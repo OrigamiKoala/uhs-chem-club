@@ -230,7 +230,7 @@ export const STAGES = [
         rail: { id: 'rail', at: { x: 56, y: 54 }, size: { w: 84, h: 20 }, first: 'fewest atoms', last: 'most atoms', items: ['d1', 'd2', 'd3'], start: ['d1', 'd3', 'd2'] }
       },
       fixtures: [
-        { id: 'scale', kind: 'scale', label: 'Scale', at: { x: 118, y: 22 }, size: { w: 56, h: 34 }, noRun: true, props: { pan: 'slot:weigh', unit: 'g' } },
+        { id: 'scale', kind: 'scale', label: 'Scale', at: { x: 118, y: 22 }, size: { w: 56, h: 34 }, noRun: true, props: { pan: 'slot:weigh', unit: 'g', scoops: true } },
         { id: 'plate', kind: 'plate', label: 'Molar masses', at: { x: 40, y: 22 }, size: { w: 52, h: 24 }, noRun: true, props: { lines: ['H 1.0 g/mol', 'C 12.0 g/mol', 'O 16.0 g/mol'] } }
       ]
     }),

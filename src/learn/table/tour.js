@@ -48,7 +48,8 @@ const FIXTURE = {
   scale: { title: 'Scale', text: 'The scale weighs whatever is on its pan. Drag an item onto the pan. The number is its mass.' },
   mixer: { title: 'Mix', text: 'A pan holding two kinds of atom, one heavier than the other. Change the mix with its dial. The total mass on the pan changes with how many are the heavier kind.' },
   spectrum: { title: 'Mass spectrum', dials: false, text: 'The spectrometer\'s count drawn as bars: mass along the bottom, percent of the atoms up the side. A tall bar means many of the atoms have that mass.' },
-  tally: { title: 'Tally', dials: false, text: 'Set the "Moles" dial to your answer.' }
+  tally: { title: 'Tally', dials: false, text: 'Set the "Moles" dial to your answer.' },
+  sizes: { title: 'Atoms to one scale', dials: false, text: 'Each circle is an atom drawn at its measured radius, with a ring for each electron shell. The dashed circle is drawn at the radius on your dial, so you can compare it with the others.' }
 };
 
 /** A kind of piece, by `kind`: [title, text, optional (table) => extra sentence]. Only tool-like pieces get a step. */

@@ -432,11 +432,15 @@ export const STAGES = [
     prompt: 'Lithium (152 pm) and sodium (186 pm) sit above potassium in Group 1: what is a reasonable atomic radius for potassium?',
     widget: { type: 'table', label: 'The desk' },
     table: cardTable({
+      bounds: { w: 150, h: 78 },
       pieces: [
         ...chartCards({ skip: [] }),
         card('c19', { x: X(0), y: 48.5 }, { fixed: true })
       ],
-      fixtures: [{ id: 'stamp', kind: 'stamp', label: 'Radius (pm)', at: { x: 75, y: 8 }, size: { w: 66, h: 12 }, noRun: true, dials: { radius: { min: 0, max: 300, step: 1, value: 0, label: 'Estimated radius (pm)' } } }]
+      fixtures: [
+        { id: 'stamp', kind: 'stamp', label: 'Radius (pm)', at: { x: 75, y: 8 }, size: { w: 66, h: 12 }, noRun: true, dials: { radius: { min: 0, max: 300, step: 1, value: 0, label: 'Estimated radius (pm)' } } },
+        { id: 'sizes', kind: 'sizes', label: 'Group 1 atoms to one scale', at: { x: 96, y: 63 }, size: { w: 98, h: 26 }, noRun: true, props: { atoms: [{ sym: 'Li', pm: 152 }, { sym: 'Na', pm: 186 }], guess: { sym: 'K', dial: ['stamp', 'radius'] } } }
+      ]
     }),
     hints: [
       'Use the Estimated radius dial.',

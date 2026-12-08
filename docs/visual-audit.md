@@ -16,6 +16,8 @@ A stage whose briefing picture shows its mechanism counts as covered, even when 
 - Tallow `q6-weigh` 7 (`empirical-ratio`, building on `mole-batch` in stage 3)
 - Verdigris `q1-handover` 4 (`hydronium`, which shows the acid becoming its conjugate base)
 
+One more was dropped while building: Tallow `q4-ledger` 3. Its specimens already draw both chlorine isotopes with the same shells, and the partner test would print the same "gains an electron" result for sulfur as for chlorine. That would answer the wrong question.
+
 ## Worlds with no gaps
 
 | World | Why it passes |
@@ -34,8 +36,7 @@ Each row gives the stage, what the student has to picture, what the bench shows 
 | Stage | Must picture | Bench now | Visual to build | P |
 | --- | --- | --- | --- | --- |
 | `q3-catalogue` 7 *Estimating From Neighbours* | Atoms growing by one shell down Group 1 | Cards and a number dial | Lithium and sodium drawn to scale with their shells, and a potassium outline that grows with the dial, its fourth shell drawn | P1 |
-| `q4-ledger` 3 *Which Ones React Alike* | Isotopes doing the same thing with their electrons | Static specimens | A partner test on the table: both chlorine isotopes take one electron in the same way, and the other element does not | P2 |
-| `q6-weigh` 5 *Which Drum Holds the Most* | Many light atoms or few heavy ones | A scale that reads mass only | An atom counter on the scale and a fixed-size particle window per drum, with dot density in proportion to moles | P1 |
+| `q6-weigh` 5 *Which Drum Holds the Most* | Many light atoms or few heavy ones | A scale that reads mass only | Scoops on the scale: the drum on the pan is shared out one mole to a scoop, every full scoop holding the same heap of atoms, each scoop's mass printed under it | P1 |
 
 ### Lanternfall (`unit02`)
 
@@ -123,11 +124,19 @@ Each row gives the stage, what the student has to picture, what the bench shows 
 
 ## Totals
 
-46 stages in 32 rows across 12 worlds: 33 P1 and 13 P2, counting each stage of a combined row. Build order: world by world, P1 first, with `verify` for each world and `npm run build` before every commit.
+45 stages in 31 rows across 12 worlds: 33 P1 and 12 P2, counting each stage of a combined row. Build order: world by world, P1 first, with `verify` for each world and `npm run build` before every commit.
+
+## Progress
+
+| World | Built |
+| --- | --- |
+| Tallow | `q3-catalogue` 7: Group 1 atoms to one scale (`cards` kit `sizes`); flat circles with shell rings, 3D glass spheres with an electron circling each shell, amber wire guess that follows the dial. `q6-weigh` 5: scale scoops (`mass` kit `scale`, `scoops: true`); 3D steel bowls of trembling atoms. Explainers already in the briefings (`atomic-radius`, `moles-scoops`). |
 
 ## Rules every build follows
 
 - Every new view is derived from the stage's own data or its planner; nothing is authored to match an answer, and no view prints the answer.
-- 2D/3D Off parity: a flat painter on the fixture face at both settings, with spatial pieces dressed at 3D On only where the kit already does that.
+- 2D/3D parity: a flat painter on the fixture face at 3D Off. At 3D On the same picture stands up as an animated 3D dress (`kit.dress3d`), laid out from the same numbers, and the plate keeps only names and numbers. Each dress moves, holds still under reduced motion, and follows the student's dial or pan.
+- Every built picture is an entry in `tools/verify-visuals.mjs` (`npm run verify:visuals`). The check paints it flat at both settings and builds its 3D dress headlessly.
+- Explainers: where a stage's briefing picture (`src/learn/concepts/`) does not already show the mechanism, an animated one is added beside the bench picture.
 - A simplification is stated on the bench under the view (the Lanternfall exchange count, and the stated scale in the Verdigris magnifiers).
 - No new reward card carries the lesson; captions say how to read the view, not what it proves.

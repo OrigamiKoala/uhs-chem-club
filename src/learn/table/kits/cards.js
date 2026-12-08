@@ -327,8 +327,149 @@ function paintNet(ctx, f, state, b) {
   if (!f.props.hideDH && !none) fitted(ctx, `ΔH ${signed(net.dH)} kJ`, b.x0 + w / 2, b.y0 + h * 0.8, w * 0.94, { size, weight: 700, color: AMBER });
 }
 
+/**
+ * Atoms side by side to one scale (`props {atoms: [{sym, pm}], guess: {sym, dial: [fixtureId, dialKey]}}`): each measured atom is a
+ * circle of its radius with its shells drawn inside, the radius printed under it; the guessed atom is a broken circle as large as the dial
+ * says, with its shells drawn in the same proportion, so the student sees the step one more shell makes. The guess is not judged here.
+ */
+function paintSizes(ctx, f, state, b) {
+  const w = b.x1 - b.x0;
+  const h = b.y1 - b.y0;
+  const atoms = f.props.atoms || [];
+  const g = f.props.guess;
+  const dial = g ? state.fixtures[g.dial[0]]?.dials?.[g.dial[1]] : null;
+  const guessPm = dial ? dial.value : 0;
+  const cols = atoms.length + (g ? 1 : 0);
+  const top = f.props.maxPm || 260;
+  const R = Math.min(h * 0.36, (w / cols) * 0.42);
+  const cy = b.y0 + h * 0.44;
+  const size = Math.max(7, Math.round(h * 0.11));
+  const shellsOf = sym => shellsFor(zOf(sym)).length;
+  const drawShells = (cx, r, n, dashed) => {
+    ctx.strokeStyle = PLATE_COLORS.dim;
+    ctx.lineWidth = 1;
+    for (let k = 1; k < n; k++) {
+      ctx.beginPath(); ctx.arc(cx, cy, (r * k) / n, 0, Math.PI * 2); ctx.stroke();
+    }
+    ctx.setLineDash(dashed ? [4, 3] : []);
+    ctx.strokeStyle = dashed ? AMBER : PLATE_COLORS.text;
+    ctx.lineWidth = dashed ? 1.6 : 1.3;
+    ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle = PLATE_COLORS.dust;
+    ctx.beginPath(); ctx.arc(cx, cy, Math.max(1.5, R * 0.05), 0, Math.PI * 2); ctx.fill();
+  };
+  // At 3D On the atoms stand up as spheres (`sizesDress`); the plate keeps the names and the numbers.
+  const flat = !b.bodies;
+  atoms.forEach((a, i) => {
+    const cx = b.x0 + (w * (i + 0.5)) / cols;
+    if (flat) drawShells(cx, (R * a.pm) / top, shellsOf(a.sym), false);
+    plateText(ctx, `${a.sym}  ${a.pm} pm`, cx, b.y0 + h * 0.93, { size, align: 'center', base: 'middle', color: PLATE_COLORS.text, maxW: w / cols - 4 });
+  });
+  if (g) {
+    const cx = b.x0 + (w * (cols - 0.5)) / cols;
+    const n = shellsOf(g.sym);
+    if (flat && guessPm > 0) drawShells(cx, (R * Math.min(guessPm, top * 1.15)) / top, n, true);
+    plateText(ctx, `${g.sym}  ${guessPm > 0 ? `${guessPm} pm?` : 'set the dial'}`, cx, b.y0 + h * 0.93, { size, align: 'center', base: 'middle', color: AMBER, maxW: w / cols - 4 });
+  }
+}
+
+/**
+ * The size line-up at 3D On: each atom a glass sphere at its radius, a fainter sphere for each inner shell, one electron
+ * circling on every shell; the guess a sphere of amber wire that grows and shrinks with its dial. Laid out as `paintSizes` lays
+ * the flat picture, in table units, so the plate's names sit under the right sphere.
+ */
+function sizesDress(f, state, c) {
+  const { THREE, scale: s, toPlate, ground, box, own } = c;
+  const w = box.x1 - box.x0;
+  const h = box.y1 - box.y0;
+  const atoms = f.props.atoms || [];
+  const g = f.props.guess;
+  const cols = atoms.length + (g ? 1 : 0);
+  if (!cols) return null;
+  const top = f.props.maxPm || 260;
+  const R = Math.min(h * 0.36, (w / cols) * 0.42);
+  const cy = box.y0 + h * 0.44;
+  const group = new THREE.Group();
+  group.name = 'cards-sizes-3d';
+  const glass = own(new THREE.MeshStandardMaterial({ color: 0xd9d2c2, roughness: 0.25, metalness: 0.05, transparent: true, opacity: 0.16, depthWrite: false }));
+  const inner = own(new THREE.MeshStandardMaterial({ color: 0xb7ae9c, roughness: 0.4, metalness: 0.05, transparent: true, opacity: 0.08, depthWrite: false }));
+  const nucMat = own(new THREE.MeshStandardMaterial({ color: 0xc8432f, roughness: 0.5, metalness: 0.1 }));
+  const eMat = own(new THREE.MeshStandardMaterial({ color: 0xf2ecdf, roughness: 0.3, metalness: 0.1 }));
+  const wire = own(new THREE.MeshBasicMaterial({ color: 0xe0a040, wireframe: true, transparent: true, opacity: 0.7 }));
+  const unitSphere = own(new THREE.SphereGeometry(1, 28, 18));
+  const ball = own(new THREE.SphereGeometry(1, 12, 8));
+  const spin = [];
+  const atomAt = (col, pm, sym) => {
+    const r = ((R * pm) / top) * s;
+    const p = toPlate({ x: box.x0 + (w * (col + 0.5)) / cols, y: cy });
+    const a = new THREE.Group();
+    a.position.set(p.x, ground + r + 0.004, p.z);
+    const n = shellsFor(zOf(sym)).length;
+    const outer = new THREE.Mesh(unitSphere, glass);
+    outer.scale.setScalar(r);
+    outer.renderOrder = 3;
+    a.add(outer);
+    for (let k = 1; k < n; k++) {
+      const m = new THREE.Mesh(unitSphere, inner);
+      m.scale.setScalar((r * k) / n);
+      m.renderOrder = 2;
+      a.add(m);
+    }
+    const nuc = new THREE.Mesh(ball, nucMat);
+    nuc.scale.setScalar(Math.max(0.0025, r * 0.07));
+    a.add(nuc);
+    // One electron on each shell, each shell on its own tilt, so the rings of the flat picture read as shells in space.
+    for (let k = 1; k <= n; k++) {
+      const orbit = new THREE.Group();
+      orbit.rotation.set(0.5 + k * 0.7, k * 1.3, 0.2 * k);
+      const e = new THREE.Mesh(ball, eMat);
+      e.scale.setScalar(Math.max(0.002, r * 0.05));
+      e.position.x = (r * k) / n;
+      orbit.add(e);
+      a.add(orbit);
+      spin.push({ orbit, rate: 1.6 / k });
+    }
+    group.add(a);
+    return a;
+  };
+  atoms.forEach((a, i) => atomAt(i, a.pm, a.sym));
+  let guess = null;
+  if (g) {
+    const p = toPlate({ x: box.x0 + (w * (cols - 0.5)) / cols, y: cy });
+    guess = new THREE.Mesh(own(new THREE.SphereGeometry(1, 20, 12)), wire);
+    guess.position.set(p.x, ground, p.z);
+    group.add(guess);
+  }
+  const sync = (fx, st) => {
+    if (!guess) return;
+    const d = st.fixtures[g.dial[0]]?.dials?.[g.dial[1]];
+    const pm = d ? d.value : 0;
+    guess.visible = pm > 0;
+    const r = Math.max(0.001, ((R * Math.min(pm, top * 1.15)) / top) * s);
+    guess.scale.setScalar(r);
+    guess.position.y = ground + r + 0.004;
+  };
+  sync(f, state);
+  group.userData.sync = sync;
+  group.userData.update = sync;
+  group.userData.tick = (dt, still) => {
+    if (still) return;
+    const k = Math.min(0.05, Math.max(0, dt));
+    for (const o of spin) o.orbit.rotation.y += o.rate * k;
+    if (guess) guess.rotation.y += 0.3 * k;
+  };
+  return group;
+}
+
+function dress3d(f, state, c) {
+  if (f.kind === 'sizes') return sizesDress(f, state, c);
+  return null;
+}
+
 function paintFixture(ctx, f, state, b) {
   if (f.kind === 'net') paintNet(ctx, f, state, b);
+  else if (f.kind === 'sizes') paintSizes(ctx, f, state, b);
 }
 
 /**
@@ -356,7 +497,8 @@ export const CARDS_KIT = {
   paintPiece,
   printed,
   faceKey,
-  paintFixture
+  paintFixture,
+  dress3d
 };
 
 registerKit(CARDS_KIT);

@@ -40,6 +40,7 @@ import { registerKit } from './registry.js';
 import { ATOMS_KIT, SCOPE_KINDS, symOfKind } from './atoms.js';
 import { CARDS_KIT } from './cards.js';
 import { planPour, packBin } from '../../engine/assay.js';
+import { TINTS } from '../../engine/scope.js';
 import { PLATE_COLORS, plateText } from '../../engine/plates.js';
 import { BUILTIN_TOOLS } from '../tools.js';
 import { gliding } from '../glide.js';
@@ -503,13 +504,164 @@ function paintBalance(ctx, f, state, b) {
   }
 }
 
+/** The tint a species' particles are drawn in: its first element's (the atom kit's own colours). */
+const TINT_OF_SYM = { H: 'bone', C: 'iron', O: 'rust', N: 'pale', Na: 'pale', Cl: 'sand', S: 'sand', He: 'pale', Mg: 'bone' };
+
+/**
+ * What a drum on the scale holds, poured out in scoops of one mole each (`props.scoops`): a scoop is a heap of atoms of the drum's
+ * element, as many scoops as the grams on the pan cover at the molar mass, each labelled with what one scoop weighs. A scoop is the
+ * count every scoop shares (6.02 × 10²³ particles), so the row is the number of particles, seen; it is derived from the drum and the
+ * listed masses and prints no count of moles. Stage 3's balance is where one scoop was found to be a mole.
+ */
+/**
+ * What a scale's scoops hold: one scoop is one mole of the crate's element, so `n` is whole moles plus a part-filled last scoop
+ * (at most ten drawn). Null when there is nothing on the pan to scoop.
+ */
+function scoopPlan(read) {
+  const crate = read.crate;
+  if (!crate || crate.props.sealed || crate.props.goods || !crate.props.species || !(crate.props.grams > 0)) return null;
+  const per = speciesMass(crate.props.species);
+  const whole = Math.floor(crate.props.grams / per + 1e-9);
+  const part = crate.props.grams / per - whole;
+  const n = Math.min(10, whole + (part > 0.05 ? 1 : 0));
+  if (!n) return null;
+  const sym = Object.keys(formulaOfSpecies(crate.props.species))[0];
+  return { n, whole, part, per, sym, tint: TINTS[TINT_OF_SYM[sym] || 'pale'] };
+}
+
+/** Where the scoops sit in a box (pixels with `sc`, or table units with `sc` 1): the same numbers lay out the flat and the solid scoops. */
+function scoopSpots(box, sc, n, top, bottom) {
+  const w = box.x1 - box.x0;
+  const pitch = Math.min(9 * sc, (w - 4 * sc) / n);
+  const x0 = box.x0 + (w - pitch * n) / 2;
+  const bowlW = pitch * 0.78;
+  const bowlH = Math.min(bottom - top, 6 * sc) * 0.55;
+  return { pitch, bowlW, bowlH, by: top + bowlH * 1.15, xs: Array.from({ length: n }, (_, i) => x0 + pitch * (i + 0.5)) };
+}
+
+function paintScoops(ctx, f, read, b, top, bottom) {
+  const plan = scoopPlan(read);
+  if (!plan) return;
+  const { n, whole, part, per, tint } = plan;
+  const sc = b.sc;
+  const w = b.x1 - b.x0;
+  const { pitch, bowlW, bowlH, by, xs } = scoopSpots(b, sc, n, top, bottom);
+  for (let i = 0; i < n; i++) {
+    const cx = xs[i];
+    const fill = i < whole ? 1 : part;
+    // At 3D On the scoops and their atoms stand up as solids (`scoopsDress`); the plate keeps the masses under them.
+    if (!b.bodies) {
+      // The scoop: a shallow bowl.
+      ctx.strokeStyle = PLATE_COLORS.dust;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(cx - bowlW / 2, by - bowlH * 0.5);
+      ctx.quadraticCurveTo(cx, by + bowlH * 0.9, cx + bowlW / 2, by - bowlH * 0.5);
+      ctx.stroke();
+      // Its heap: the same number of dots in every full scoop, because every scoop holds the same number of atoms.
+      const dots = Math.round(7 * fill);
+      const r = Math.max(1, bowlW * 0.09);
+      for (let k = 0; k < dots; k++) {
+        const [dx, dy] = heapSpot(k, r);
+        ctx.fillStyle = tint.fill;
+        ctx.beginPath(); ctx.arc(cx + dx, by - bowlH * 0.25 + dy, r, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = tint.rim; ctx.stroke();
+      }
+    }
+    plateText(ctx, `${weightText(per * fill)} g`, cx, by + bowlH * 0.95, { size: Math.max(6, Math.round(1.7 * sc)), align: 'center', base: 'middle', color: PLATE_COLORS.dust, maxW: pitch * 0.96 });
+  }
+  plateText(ctx, 'Each full scoop: 6.02 × 10²³ atoms', b.x0 + w / 2, bottom, { size: Math.max(7, Math.round(2.0 * sc)), align: 'center', base: 'middle', color: PLATE_COLORS.dust, maxW: w - 3 * sc });
+}
+
+/** The k-th ball of a seven-ball heap (four, then two, then one), as an offset from the heap's foot for balls of radius r. */
+function heapSpot(k, r) {
+  const row = k < 4 ? 0 : k < 6 ? 1 : 2;
+  const inRow = row === 0 ? 4 : row === 1 ? 2 : 1;
+  const idx = row === 0 ? k : row === 1 ? k - 4 : 0;
+  return [(idx - (inRow - 1) / 2) * r * 2.1, -row * r * 1.9];
+}
+
+/**
+ * The scoops at 3D On: a steel bowl per mole with its heap of balls, each ball trembling in place (atoms in a solid are never
+ * still). Rebuilt when what is on the pan changes.
+ */
+function scoopsDress(f, state, c) {
+  const { THREE, scale: s, toPlate, ground, box, own } = c;
+  const group = new THREE.Group();
+  group.name = 'mass-scoops-3d';
+  const steel = c.mats?.labSteel || own(new THREE.MeshStandardMaterial({ color: 0x8d8a84, roughness: 0.35, metalness: 0.7 }));
+  const bowlGeo = own(new THREE.SphereGeometry(1, 20, 8, 0, Math.PI * 2, Math.PI * 0.62, Math.PI * 0.38));
+  const ballGeo = own(new THREE.SphereGeometry(1, 12, 8));
+  const mats = new Map();
+  const matOf = col => {
+    if (!mats.has(col)) mats.set(col, own(new THREE.MeshStandardMaterial({ color: new THREE.Color(col), roughness: 0.4, metalness: 0.08 })));
+    return mats.get(col);
+  };
+  let key = '';
+  let balls = [];
+  const h = box.y1 - box.y0;
+  const sync = (fx, st) => {
+    const plan = scoopPlan(scaleRead(st, fx.id));
+    const k = plan ? `${plan.sym}:${plan.n}:${plan.whole}:${plan.part.toFixed(3)}` : '';
+    if (k === key) return;
+    key = k;
+    for (const ch of [...group.children]) group.remove(ch);
+    balls = [];
+    if (!plan) return;
+    const { xs, bowlW, by } = scoopSpots(box, 1, plan.n, box.y0 + h * 0.42, box.y0 + h * 0.9);
+    const bowlR = (bowlW / 2) * s;
+    const r = Math.max(0.0015, bowlW * 0.09 * s);
+    const mat = matOf(plan.tint.fill);
+    xs.forEach((x, i) => {
+      const p = toPlate({ x, y: by });
+      const bowl = new THREE.Mesh(bowlGeo, steel);
+      bowl.scale.set(bowlR, bowlR * 0.7, bowlR);
+      bowl.position.set(p.x, ground + bowlR * 0.7 + 0.002, p.z);
+      bowl.castShadow = true;
+      group.add(bowl);
+      const fill = i < plan.whole ? 1 : plan.part;
+      const dots = Math.round(7 * fill);
+      const floor = ground + 0.004 + r;
+      for (let j = 0; j < dots; j++) {
+        const [dx, dy] = heapSpot(j, r);
+        const m = new THREE.Mesh(ballGeo, mat);
+        m.scale.setScalar(r);
+        const home = new THREE.Vector3(p.x + dx, floor - dy, p.z + (j % 2 ? r * 0.6 : -r * 0.6) * (j < 4 ? 1 : 0));
+        m.position.copy(home);
+        m.castShadow = true;
+        group.add(m);
+        balls.push({ m, home, ph: i * 1.7 + j * 2.3, amp: r * 0.12 });
+      }
+    });
+  };
+  sync(f, state);
+  let t = 0;
+  group.userData.sync = sync;
+  group.userData.update = sync;
+  group.userData.tick = (dt, still) => {
+    if (still || !balls.length) return;
+    t += Math.min(0.05, Math.max(0, dt));
+    for (const b of balls) {
+      b.m.position.set(b.home.x + Math.sin(t * 13 + b.ph) * b.amp, b.home.y + Math.sin(t * 17 + b.ph * 1.3) * b.amp, b.home.z + Math.cos(t * 11 + b.ph) * b.amp);
+    }
+  };
+  return group;
+}
+
+function dress3d(f, state, c) {
+  if (f.kind === 'scale' && f.props?.scoops) return scoopsDress(f, state, c);
+  return ATOMS_KIT.dress3d?.(f, state, c) ?? null;
+}
+
 function paintScale(ctx, f, state, b) {
   const sc = b.sc;
   const h = b.y1 - b.y0;
   const read = scaleRead(state, f.id);
   const size = Math.max(8, Math.round(2.4 * sc));
   const unit = read.unit === 'g' ? 'g' : '';
-  plateText(ctx, read.empty ? 'WEIGHT 0' : `WEIGHT ${weightText(read.weight)}${unit ? ` ${unit}` : ''}`, b.x0 + 2 * sc, b.y0 + h * 0.5, { size, weight: 700, color: read.empty ? PLATE_COLORS.dim : PLATE_COLORS.text });
+  const scoops = Boolean(f.props.scoops);
+  plateText(ctx, read.empty ? 'WEIGHT 0' : `WEIGHT ${weightText(read.weight)}${unit ? ` ${unit}` : ''}`, b.x0 + 2 * sc, b.y0 + h * (scoops ? 0.3 : 0.5), { size, weight: 700, color: read.empty ? PLATE_COLORS.dim : PLATE_COLORS.text });
+  if (scoops) paintScoops(ctx, f, read, b, b.y0 + h * 0.42, b.y0 + h * 0.9);
   if (f.props.counter) {
     plateText(ctx, `${f.props.counter.label || 'ATOMS'} ${read.empty || read.crate?.props.sealed ? '—' : countText(read.particles)}`, b.x0 + 2 * sc, b.y0 + h * 0.74, { size: Math.max(7, Math.round(2.1 * sc)), weight: 700, color: PLATE_COLORS.dust });
   }
@@ -646,6 +798,7 @@ export const MASS_KIT = {
   printed,
   faceKey,
   paintFixture,
+  dress3d,
   /** One pour gesture: the scoop a stage hands out (`table.opts.steps[what]`, else `table.opts.step`, else 1). */
   pourStep(state, from, to, what) {
     return state.opts?.steps?.[what] ?? state.opts?.step ?? 1;
