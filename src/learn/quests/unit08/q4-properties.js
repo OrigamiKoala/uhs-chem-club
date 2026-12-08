@@ -84,7 +84,7 @@ export const STAGES = [
         speaker: 'Vess',
         body: 'The vessel shows K = 0.15 for N₂O₄ ⇌ 2 NO₂. Use the ratio board to find K for the same reaction written backwards.'
       },
-      prompt: 'What is K for 2 NO₂ ⇌ N₂O₄ in this same settled vessel?',
+      prompt: 'What is K for 2 NO₂ ⇌ N₂O₄ in this same vessel at equilibrium?',
       widget,
       table: pansTable({
         pieces: [
@@ -94,13 +94,13 @@ export const STAGES = [
           ...[T1.a, T1.right, T1.b, T1.c].map((l, i) => kTile(`t${i + 1}`, l, [{ x: 118, y: 59 }, { x: 138, y: 59 }, { x: 118, y: 73 }, { x: 138, y: 73 }][i]))
         ],
         fixtures: [
-          vesselFixture('pans', { x: 56, y: 21 }, { system: 'n2o4_rev', pans: [{ start: { N2O4: 0.3 } }], settled: true, showEq: true, showK: true, w: 104, titles: ['Settled vessel (298 K)'] }),
+          vesselFixture('pans', { x: 56, y: 21 }, { system: 'n2o4_rev', pans: [{ start: { N2O4: 0.3 } }], settled: true, showEq: true, showK: true, w: 104, titles: ['Vessel at equilibrium (298 K)'] }),
           rig.fixture
         ],
         zones: { slots: [...rig.slots, answerSlot('K of 2 NO₂ ⇌ N₂O₄')] }
       }, { h: 86 }),
       hints: [
-        'Look at the settled vessel (K = 0.15 for N₂O₄ ⇌ 2 NO₂) and the ratio board below it.',
+        'Look at the vessel at equilibrium (K = 0.15 for N₂O₄ ⇌ 2 NO₂) and the ratio board below it.',
         'In 2 NO₂ ⇌ N₂O₄, N₂O₄ is the product (top) and NO₂ is the reactant (bottom).',
         'Compare N₂O₄ ÷ NO₂² on the board with the printed K = 0.15 for the reverse direction.'
       ],
@@ -129,7 +129,7 @@ export const STAGES = [
     widget,
     table: pansTable({
       pieces: [note('doubles', GUESS.doubles, { x: 30, y: 14 }), note('same', GUESS.same, { x: 78, y: 14 }), note('squares', GUESS.squares, { x: 30, y: 36 }), note('halves', GUESS.halves, { x: 78, y: 36 })],
-      fixtures: [clipFixture('clip', { x: 124, y: 55 }, 'react', { title: 'A settled vessel', from: 110, kf: 0.1, kr: 0.05, seed: 6, span: 36, h: 32 })],
+      fixtures: [clipFixture('clip', { x: 124, y: 55 }, 'react', { title: 'A vessel at equilibrium', from: 110, kf: 0.1, kr: 0.05, seed: 6, span: 36, h: 32 })],
       zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 124, y: 24 }, size: { w: 46, h: 16 } }] }
     }, { h: 78 }),
     hints: [
@@ -158,7 +158,7 @@ export const STAGES = [
     title: 'Every Coefficient Doubled',
     briefing: {
       speaker: 'Vess',
-      body: 'Place H₂ + I₂ ⇌ 2 HI on the K reader, press "Larger" to double it, and see how K changes. Then apply that rule to 2 SO₂ + O₂ ⇌ 2 SO₃.'
+      body: 'The K reader shows K for any reaction card placed on it, and "Larger" doubles every coefficient on the card. Compare K before and after the doubling.'
     },
     get prompt() {
       const g = guessLine();
@@ -178,7 +178,7 @@ export const STAGES = [
     hints: [
       'Look at how K changes on the K reader when H₂ + I₂ ⇌ 2 HI is doubled.',
       'Compare K for H₂ + I₂ ⇌ 2 HI (54) with K for 2 H₂ + 2 I₂ ⇌ 4 HI.',
-      'See how 54 changed when doubled, then do the same operation to 280.'
+      'Doubling every coefficient doubles every exponent in K, so ask what that does to the whole ratio.'
     ],
     check(state) {
       return tileCheck(state, T3.right, t => {
@@ -204,7 +204,7 @@ export const STAGES = [
     title: 'Two Reactions in a Row',
     briefing: {
       speaker: 'Vess',
-      body: 'Put both nitrogen reaction cards on the K reader to see how their K values combine, then apply that rule to the two carbon reactions.'
+      body: 'Two reactions run one after the other add up to one combined reaction. Put both nitrogen cards on the K reader and compare their two K values with the combined K.'
     },
     prompt: 'What is K for the combined reaction C(s) + 2 H₂O ⇌ CO₂ + 2 H₂?',
     widget,
@@ -222,7 +222,7 @@ export const STAGES = [
     hints: [
       'Look at the two nitrogen reactions and their combined K on the K reader.',
       'Compare the combined K (1.00) with the two individual K values (4.00 and 0.250).',
-      'Combine 2.50 and 1.40 the same way 4.00 and 0.250 combined to give 1.00.'
+      'Adding two reactions stacks their ratios, so ask which operation on two K values does that.'
     ],
     check(state) {
       return tileCheck(state, T4.right, t => {

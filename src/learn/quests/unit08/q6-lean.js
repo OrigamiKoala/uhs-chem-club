@@ -6,13 +6,13 @@
  * react raises the pressure and so shifts the vessel, and that a catalyst gives more product.
  *
  *   1  add H2 to the settled N2 + 3 H2 <-> 2 NH3 vessel       -> the N2 amount falls (the H2 pushed Q below K)
- *   2  squeeze the vessel                                      -> fewer gas molecules once settled
+ *   2  squeeze the vessel                                      -> fewer gas molecules at equilibrium
  *   3  PREDICT: argon at a fixed volume                        -> the held model: more gas, more pressure, so it shifts
- *   4  TEST: argon in the settled vessel                       -> the pressure of every reacting gas, and Q, do not move
+ *   4  TEST: argon in the vessel at equilibrium                       -> the pressure of every reacting gas, and Q, do not move
  *   5  heat two vessels                                        -> K falls in one and rises in the other (heat is the one change of K)
  *   6  iron powder in a vessel mixed from N2 and H2            -> the same end, sooner (a catalyst changes the rate, not K)
- *   7  take NH3 out of the settled vessel                      -> it makes some back but settles with less than before (a product taken out)
- *   8  sort four new changes by which way the vessel shifts    -> a settled vessel shifts until Q is back on K (Le Chatelier)
+ *   7  take NH3 out of the vessel at equilibrium                      -> it makes some back but reaches equilibrium with less than before (a product taken out)
+ *   8  sort four new changes by which way the vessel shifts    -> a vessel at equilibrium shifts until Q is back on K (Le Chatelier)
  *
  * Simulation: ideal gases, K(T) from the van 't Hoff relation with a constant dH, every amount moving at one rate (`engine/eqdata.js`).
  *
@@ -94,9 +94,9 @@ export const STAGES = [
     title: 'Adding H₂',
     briefing: {
       speaker: 'Vess',
-      body: 'When a settled vessel is disturbed, it shifts to counter the disturbance. Tap the H₂ supply, predict higher/same/lower on the graph or answer box, then press "Run".'
+      body: 'Adding H₂ raises the rate of the forward reaction, which keeps running faster than the reverse until Q is back at K. Tap the H₂ supply, mark your prediction on the graph or the answer box, then press "Run".'
     },
-    prompt: 'After H₂ is added to the settled vessel, what happens to the amount of N₂?',
+    prompt: 'After H₂ is added to the vessel at equilibrium, what happens to the amount of N₂?',
     widget,
     table: pansTable({
       fixtures: [
@@ -112,12 +112,12 @@ export const STAGES = [
     check(state) {
       const t = state.table;
       const v = dialNo(t, 'ans');
-      if (v === 4) return { ok: false, notYet: true, msg: 'Predict on the graph or answer box where N₂ will settle.' };
+      if (v === 4) return { ok: false, notYet: true, msg: 'Predict on the graph or answer box where N₂ will be at equilibrium.' };
       const r = vesselRead(t, 'v');
       if (!r.changed) return { ok: false, notYet: true, msg: 'Tap the H₂ supply to add H₂ first.' };
       if (r.t === 0) return { ok: false, notYet: true, msg: 'Press "Run" to let the vessel react after adding H₂.' };
       if (v === 2) return { ok: true };
-      return { ok: false, msg: `With ${t.fixtures.v.dials.add.value} mol of H₂ added, N₂ settled at ${amt(r.now.n.N2)} mol, down from ${amt(r.base.n.N2)} mol.` };
+      return { ok: false, msg: `With ${t.fixtures.v.dials.add.value} mol of H₂ added, N₂ reached equilibrium at ${amt(r.now.n.N2)} mol, down from ${amt(r.base.n.N2)} mol.` };
     },
     reward: {
       log: 'Adding H₂ made the N₂ amount fall.',
@@ -130,7 +130,7 @@ export const STAGES = [
   {
     id: 's2-squeeze',
     title: 'Compressing the Vessel',
-    prompt: 'After compressing the vessel and letting it settle, does it hold more, fewer, or the same gas molecules?',
+    prompt: 'After compressing the vessel and letting it reach equilibrium, does it hold more, fewer, or the same gas molecules?',
     widget,
     table: pansTable({
       fixtures: [
@@ -140,7 +140,7 @@ export const STAGES = [
     }),
     hints: [
       'Look at the total molecule count in the vessel window before and after compressing.',
-      'Compare the total particle count after settling with the count before compression.',
+      'Compare the total particle count at equilibrium with the count before compression.',
       'Watch Q against K after compressing, and check which side of N₂ + 3 H₂ ⇌ 2 NH₃ has fewer gas molecules.'
     ],
     check(state) {
@@ -149,7 +149,7 @@ export const STAGES = [
       if (v === 4) return { ok: false, notYet: true, msg: 'Choose an answer on the dial.' };
       const r = vesselRead(t, 'v');
       if (!r.changed) return { ok: false, notYet: true, msg: 'Drag the amber piston down to compress the vessel first.' };
-      if (r.t === 0) return { ok: false, notYet: true, msg: 'Press "Run" to let the compressed vessel settle.' };
+      if (r.t === 0) return { ok: false, notYet: true, msg: 'Press "Run" to let the compressed vessel reach equilibrium.' };
       if (v === 2) return { ok: true };
       const s = spheres(r);
       return { ok: false, msg: `The vessel now holds ${s.total} gas molecules, compared with ${s.before} before compression.` };
@@ -191,7 +191,7 @@ export const STAGES = [
     reward: {
       log: 'Prediction locked in.',
       title: 'Prediction',
-      body: 'Next, we add argon to a settled vessel and watch what happens.'
+      body: 'Next, we add argon to a vessel at equilibrium and watch what happens.'
     }
   },
 
@@ -218,7 +218,7 @@ export const STAGES = [
     check(state) {
       const t = state.table;
       const v = dialNo(t, 'ans');
-      if (v === 4) return { ok: false, notYet: true, msg: 'Predict on the graph or answer box where NH₃ will settle.' };
+      if (v === 4) return { ok: false, notYet: true, msg: 'Predict on the graph or answer box where NH₃ will be at equilibrium.' };
       const r = vesselRead(t, 'v');
       if (!r.changed) return { ok: false, notYet: true, msg: 'Tap the argon supply to add argon first.' };
       if (r.t === 0) return { ok: false, notYet: true, msg: 'Press "Run" after adding argon.' };
@@ -240,7 +240,7 @@ export const STAGES = [
   {
     id: 's5-heat',
     title: 'Heating Two Vessels',
-    briefing: 'Heating a settled vessel shifts it in the direction that absorbs heat.',
+    briefing: 'Heating a vessel at equilibrium shifts it in the direction that absorbs heat.',
     prompt: 'Which reaction absorbs heat as it makes product?',
     widget,
     table: pansTable({
@@ -282,12 +282,12 @@ export const STAGES = [
       fixtures: [
         vesselFixture('v1', { x: 38, y: 29 }, { ...HABER, settled: false, window: false, w: 70, dials: {}, title: 'Vessel 1: without iron powder' }),
         vesselFixture('v2', { x: 112, y: 29 }, { ...HABER, settled: false, window: false, w: 70, dials: {}, catalyst: true, title: 'Vessel 2: with iron powder' }),
-        selectorFixture('ans', 'The iron powder changes', { x: 75, y: 73 }, { options: ['The final NH₃ amount', 'How soon it settles', 'Both of those', 'Neither of those', ' '], start: 5, w: 56, list: true })
+        selectorFixture('ans', 'The iron powder changes', { x: 75, y: 73 }, { options: ['The final NH₃ amount', 'Time to equilibrium', 'Both of those', 'Neither of those', ' '], start: 5, w: 56, list: true })
       ]
     }, { h: 90 }),
     hints: [
-      'Look at both the final NH₃ levels and the settling times on Vessel 1 and Vessel 2.',
-      'Compare the final NH₃ amounts and how many seconds each vessel took to settle.',
+      'Look at both the final NH₃ levels and the times to equilibrium on Vessel 1 and Vessel 2.',
+      'Compare the final NH₃ amounts and how many seconds each vessel took to reach equilibrium.',
       'See whether the iron powder changed where the lines ended or only how fast they got there.'
     ],
     check(state) {
@@ -297,15 +297,15 @@ export const STAGES = [
       const a = vesselRead(t, 'v1'); const b = vesselRead(t, 'v2');
       if (a.t === 0 && b.t === 0) return { ok: false, notYet: true, msg: 'Run both vessels first.' };
       if (a.t === 0 || b.t === 0) return { ok: false, notYet: true, msg: `Run Vessel ${a.t === 0 ? 1 : 2} as well.` };
-      if (!a.settled || !b.settled) return { ok: false, notYet: true, msg: 'Keep pressing "Run" until both vessels finish settling so you can compare their final amounts.' };
+      if (!a.settled || !b.settled) return { ok: false, notYet: true, msg: 'Keep pressing "Run" until both vessels reach equilibrium so you can compare their final amounts.' };
       if (v === 2) return { ok: true };
-      const one = (name, r) => `${name} settled at ${amt(r.now.n.NH3)} mol NH₃ in ${r.tick} s.`;
+      const one = (name, r) => `${name} reached equilibrium at ${amt(r.now.n.NH3)} mol NH₃ in ${r.tick} s.`;
       return { ok: false, msg: `${one('Vessel 1', a)} ${one('Vessel 2', b)}` };
     },
     reward: {
       log: 'The iron powder gave the same amounts, sooner.',
       title: 'A Catalyst',
-      body: 'Both vessels settled at the exact same amounts. Iron powder is a catalyst: it speeds forward and reverse reactions equally, settling faster without changing K.'
+      body: 'Both vessels reached equilibrium at the exact same amounts. Iron powder is a catalyst: it speeds forward and reverse reactions equally, reaching equilibrium faster without changing K.'
     }
   },
 
@@ -313,7 +313,7 @@ export const STAGES = [
   {
     id: 's7-take',
     title: 'Taking NH₃ Out',
-    prompt: 'After removing some NH₃, how does the new settled amount of NH₃ compare with before?',
+    prompt: 'After removing some NH₃, how does the new equilibrium amount of NH₃ compare with before?',
     widget,
     table: pansTable({
       fixtures: [
@@ -323,13 +323,13 @@ export const STAGES = [
     }),
     hints: [
       'Look at the NH₃ line relative to its dashed level after removing NH₃ and running.',
-      'Compare the settled NH₃ line against its dashed level from before, and watch Q against K.',
+      'Compare the equilibrium NH₃ line against its dashed level from before, and watch Q against K.',
       'Notice whether the vessel replaces all the removed NH₃ or only part of it.'
     ],
     check(state) {
       const t = state.table;
       const v = dialNo(t, 'ans');
-      if (v === 4) return { ok: false, notYet: true, msg: 'Choose on the graph or answer box where NH₃ will settle.' };
+      if (v === 4) return { ok: false, notYet: true, msg: 'Choose on the graph or answer box where NH₃ will be at equilibrium.' };
       const r = vesselRead(t, 'v');
       if (!r.changed) return { ok: false, notYet: true, msg: 'Tap "take out NH₃" first.' };
       if (r.t === 0) return { ok: false, notYet: true, msg: 'Press "Run" after removing NH₃.' };
@@ -337,7 +337,7 @@ export const STAGES = [
       return { ok: false, msg: `After removing ${t.fixtures.v.dials.take.value} mol of NH₃, compare the final NH₃ line with its dashed starting level.` };
     },
     reward: {
-      log: 'Taking NH₃ out left the vessel settling with less NH₃ than before.',
+      log: 'Taking NH₃ out left the vessel at equilibrium with less NH₃ than before.',
       title: 'Taking a Product Out',
       body: 'Removing NH₃ dropped Q below K, so the vessel made more NH₃—though less than was removed. Continuously draining product keeps a reaction making more.'
     }
@@ -347,7 +347,7 @@ export const STAGES = [
   {
     id: 's8-shift',
     title: 'Which Way Will It Shift?',
-    prompt: 'Sort each change by how it shifts the settled vessel.',
+    prompt: 'Sort each change by how it shifts the vessel at equilibrium.',
     widget,
     table: pansTable({
       pieces: [
@@ -393,7 +393,7 @@ export const STAGES = [
 /** The quest's closing card, shown only where a quest has no story animation yet. */
 export const DEBRIEF = {
   title: "Le Chatelier's Principle",
-  body: 'A change that moves Q off K makes a settled vessel shift until Q is back on K; only a change of temperature moves K.'
+  body: 'A change that moves Q off K makes a vessel at equilibrium shift until Q is back on K; only a change of temperature moves K.'
 };
 
 const put = (piece, to) => ({ place: { piece, to } });

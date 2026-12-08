@@ -5,15 +5,15 @@
  * reaction as bars: faint at the start, solid where it settles. Seven stages and ONE click: the belief that a positive ΔG° means a
  * reaction never happens. ΔG° and its sign are Ember Reach's (`unit05/q7-gibbs`); K is the bench before.
  *
- *   1  PREDICT: what does a vessel of a reaction with ΔG° = +8 kJ/mol hold once it settles?
+ *   1  PREDICT: what does a vessel of a reaction with ΔG° = +8 kJ/mol hold once it reaches equilibrium?
  *   2  TEST: three vessels, three ΔG° cards                   -> sign of ΔG° against K above or below 1, and the order
  *   3  TYPED: K for ΔG° = −10 kJ/mol at 298 K                 -> ΔG° = −RT ln K
  *   4  three salts, ΔH and TΔS of each                        -> dissolving is a ΔG question
  *   5  a cold pack in a beaker                                -> a change can cool its water and still run (entropy wins)
  *   6  cards on a stack: ATP with glucose + Pi                -> coupled reactions (ΔG° values add)
- *   7  three reactions, sealed                                -> the lowest ΔG settles with the most product
+ *   7  three reactions, sealed                                -> the lowest ΔG reaches equilibrium with the most product
  *
- * THE WRONG MODEL IS ON THE TABLE. Card 1 of the prediction says no product forms. The vessel with ΔG° = +8 kJ/mol settles holding some.
+ * THE WRONG MODEL IS ON THE TABLE. Card 1 of the prediction says no product forms. The vessel with ΔG° = +8 kJ/mol reaches equilibrium holding some.
  *
  * SIMPLIFICATIONS, stated on the bench or in a reward: ΔH° and ΔS° are held constant; K is dimensionless
  * (amounts in mol/L or bar over their standard values); the ATP values are for the biochemical standard state at pH 7; spontaneous
@@ -100,7 +100,7 @@ export const STAGES = [
       speaker: 'Vess',
       body: 'Free energy change (ΔG° = ΔH − TΔS) balances heat change (ΔH) against how much particles spread out (entropy, TΔS). Negative ΔG° favors products.'
     },
-    prompt: `Starting with only reactant and ΔG° = +${DG_PREDICT} kJ/mol, what does the settled vessel hold?`,
+    prompt: `Starting with only reactant and ΔG° = +${DG_PREDICT} kJ/mol, what does the vessel at equilibrium hold?`,
     widget,
     table: pansTable({
       pieces: [
@@ -115,7 +115,7 @@ export const STAGES = [
     hints: [
       'Look at the two-well animation and notice what negative vs positive ΔG° means.',
       'Think about what a positive ΔG° means for how much product forms.',
-      'Pick the card that best matches what you expect once the vessel settles.'
+      'Pick the card that best matches what you expect once the vessel reaches equilibrium.'
     ],
     check(state) {
       const card = pieceIn(state.table, 'guess');
@@ -129,14 +129,14 @@ export const STAGES = [
     reward: {
       log: 'Prediction locked in.',
       title: 'Prediction',
-      body: 'Next, we settle three vessels and match each one to its ΔG° card.'
+      body: 'Next, we bring three vessels to equilibrium and match each one to its ΔG° card.'
     }
   },
 
   /* ---------------------------------------------------------------- 2 */
   {
     id: 's2-sign',
-    title: 'ΔG° and Where a Vessel Settles',
+    title: 'ΔG° and Where Equilibrium Lies',
     get prompt() {
       const g = recall(QUEST_KEY);
       return g && GUESS[g] ? `You predicted "${GUESS[g]}". Which ΔG° belongs to which vessel?` : 'Which ΔG° belongs to which vessel?';
@@ -154,7 +154,7 @@ export const STAGES = [
       }
     }, { h: 74 }),
     hints: [
-      'Look at the settled product and reactant bars on all three vessels.',
+      'Look at the equilibrium product and reactant bars on all three vessels.',
       'Compare how much product each vessel holds with the ΔG° values on the cards.',
       'A more negative ΔG° produces more product at equilibrium.'
     ],
@@ -165,7 +165,7 @@ export const STAGES = [
       const bad = PANS2.findIndex((p, i) => laid[i].id !== CARD_OF[p.id]);
       if (bad < 0) return { ok: true };
       const r = read2(PANS2[bad].dG);
-      return { ok: false, msg: `Vessel ${bad + 1} settles with ${amt(r.amounts.B)} mol/L product and ${amt(r.amounts.A)} mol/L reactant—check whether ${CARD_LABEL[laid[bad].id]} matches that ratio.` };
+      return { ok: false, msg: `Vessel ${bad + 1} reaches equilibrium with ${amt(r.amounts.B)} mol/L product and ${amt(r.amounts.A)} mol/L reactant—check whether ${CARD_LABEL[laid[bad].id]} matches that ratio.` };
     },
     get reward() {
       const g = recall(QUEST_KEY);
@@ -345,7 +345,7 @@ export const STAGES = [
   {
     id: 's7-sealed',
     title: 'Three Reactions',
-    prompt: `Which reaction settles with the most product at ${T_BENCH} K?`,
+    prompt: `Which reaction reaches equilibrium with the most product at ${T_BENCH} K?`,
     widget,
     table: pansTable({
       fixtures: [
@@ -366,7 +366,7 @@ export const STAGES = [
       return { ok: false, msg: `Reaction ${v} has ΔG = ΔH − TΔS = ${fmt1(a.dG)} kJ/mol; find the reaction with an even more negative ΔG.` };
     },
     reward: {
-      log: 'The lowest ΔG settled with the most product.',
+      log: 'The lowest ΔG reached equilibrium with the most product.',
       title: 'Free Energy Decides',
       body: 'The reaction with the most negative ΔH − TΔS has the largest K, even though it absorbs heat. ΔG° sets where equilibrium lands, not how fast.'
     }
@@ -376,7 +376,7 @@ export const STAGES = [
 /** The quest's closing card, shown only where a quest has no story animation yet. */
 export const DEBRIEF = {
   title: 'Free Energy and K',
-  body: 'ΔG° sets K: the lower it is, the more product a vessel holds when it settles.'
+  body: 'ΔG° sets K: the lower it is, the more product a vessel holds when it reaches equilibrium.'
 };
 
 /* ------------------------------------------------------------------
