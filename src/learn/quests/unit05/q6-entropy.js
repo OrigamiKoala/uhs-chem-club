@@ -18,7 +18,7 @@
 import { createRunner, stateFromScript, entryNumber } from '../../engine/stagerunner.js';
 import { remember, recall } from '../../engine/predict.js';
 import {
-  heatTable, phaseCard, shiftCard, tag, note, leadFixture, rxnFixture, chamberFixture, warmFixture,
+  heatTable, phaseCard, shiftCard, tag, note, leadFixture, rxnFixture, chamberFixture, warmFixture, spreadFixture, freezeFixture,
   shakesOf, whereIs, waysOf, plaqueFixture, FORMATION_TABLE, fixed
 } from '../../table/kits/heat.js';
 
@@ -150,8 +150,10 @@ export const STAGES = [
         note('flat', 'Stays wide so all-left happens often', { x: 112, y: 31 }),
         note('corner', 'Shifts so all particles gather in one box', { x: 112, y: 48 })
       ],
+      bounds: { w: 150, h: 84 },
       fixtures: [
-        plaqueFixture('scale', 'Chance all particles land on the left', { x: 38, y: 20 }, [
+        spreadFixture('spread', { x: 38, y: 22 }),
+        plaqueFixture('scale', 'Chance all particles land on the left', { x: 38, y: 61 }, [
           '4 particles:   1 in 16',
           '10 particles:  1 in 1,024',
           '20 particles:  1 in 1,048,576',
@@ -159,10 +161,10 @@ export const STAGES = [
           '(never happens in the age of the universe)'
         ], { w: 68 })
       ],
-      zones: { slots: [{ id: 'answer', label: 'At real-world scales', at: { x: 38, y: 46 }, size: { w: 48, h: 14 } }] }
+      zones: { slots: [{ id: 'answer', label: 'At real-world scales', at: { x: 112, y: 70 }, size: { w: 48, h: 14 } }] }
     }),
     hints: [
-      'Read the table on the left showing how fast the odds of all-left shrink as you add particles.',
+      'Turn the Particles dial from 4 up to 200 and watch how far the trace swings away from half.',
       'Compare 4 particles (1 in 16) with 20 particles (1 in a million) and a real sample of gas.',
       'With more particles there are vastly more ways to split them evenly than to gather them all on one side.'
     ],
@@ -319,14 +321,15 @@ export const STAGES = [
     widget,
     table: heatTable({
       pieces: [
-        note('zero', 'Exactly 0 J/(mol·K)', { x: 28, y: 18 }),
-        note('neg', 'A negative number', { x: 75, y: 18 }),
-        note('same', 'Different for every element', { x: 122, y: 18 })
+        note('zero', 'Exactly 0 J/(mol·K)', { x: 28, y: 10 }),
+        note('neg', 'A negative number', { x: 75, y: 10 }),
+        note('same', 'Different for every element', { x: 122, y: 10 })
       ],
-      zones: { slots: [{ id: 'answer', label: 'Entropy at 0 K', at: { x: 75, y: 45 }, size: { w: 50, h: 20 } }] }
+      fixtures: [freezeFixture('crystal', { x: 42, y: 41 })],
+      zones: { slots: [{ id: 'answer', label: 'Entropy at 0 K', at: { x: 116, y: 44 }, size: { w: 50, h: 20 } }] }
     }),
     hints: [
-      'At absolute zero (0 K), thermal motion stops and every particle settles into its lowest energy state.',
+      'Turn the Cool to dial down to 0 K and watch how far each atom swings from its site.',
       'With only 1 possible arrangement, there is no uncertainty left in how the particles are arranged.',
       'Entropy counts the ways the particles can be arranged, so ask how many ways remain when each particle has only one place.'
     ],

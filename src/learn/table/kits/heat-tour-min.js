@@ -26,11 +26,13 @@ addTourText({
   'heat:chamber': T('Shaking chamber', 'Press "Shake". The bars track the overall distribution across all shakes.'),
   'heat:plot': T('Temperature plot', 'Slide the Temperature dial to compare heat and entropy at each temperature.'),
   'heat:warm': T('Warmed sample', 'Turn the "Heater" dial to warm the sample and speed up its particles.'),
+  'heat:spread': T('Drifting particles', 'Turn the Particles dial. The trace follows the share on the left.'),
+  'heat:freeze': T('Cooling crystal', 'Turn the "Cool to" dial and watch each atom shake about its site.'),
   'heat:marker': T('Number dial', 'Drag the knob to select your number.'),
   'heat:selector': T('Answer list', 'Tap an option directly to select it.')
 }, {
   block: ['Metal block', 'Drag one block onto another to join them. Tap the gap to separate.'],
-  charge: ['Sample', 'Drag a sample onto the cup mouth to test it in the water.'],
+  charge: ['Sample', 'Drag a sample onto the cup mouth. Any dots count its molecules in batches.'],
   eqn: ['Reaction card', 'Drag into the stack. Tap to Flip, Duplicate, or Remove.'],
   bond: ['Bond card', 'Drag into a tray. Tap to Duplicate or Remove.'],
   shelf: ['Energy diagram', 'Drag it into the matching slot or tray.'],
@@ -93,6 +95,8 @@ demo('pc_shift', 'q6-entropy', 3, { max: 3 });
 demo('pc_phase', 'q6-entropy', 5, { max: 3 });
 addTourDemo('heat:fx_plot', () => dialDemo('q7-gibbs', 2, 'plot', 'temp', [0, 0.5, 1]));
 demo('pc_gcard', 'q7-gibbs', 3, { max: 3 });
+addTourDemo('heat:fx_spread', () => dialDemo('q6-entropy', 2, 'spread', 'n', [0, 0.34, 0.67, 1], { gap: 2.4 }));
+addTourDemo('heat:fx_freeze', () => dialDemo('q6-entropy', 6, 'crystal', 'temp', [0, 0.5, 1], { gap: 2.4 }));
 addTourDemo('heat:fx_warm', () => dialDemo('q6-entropy', 4, 'warmer', 'temp', [0, 0.5, 1]));
 addTourDemo('*:rail', () => stageDemo(unit('q3-enthalpy'), 5, { max: 3 }));
 addTourDemo('heat:predict', () => stageDemo(unit('q4-bonds'), 0, { max: 1 }));

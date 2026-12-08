@@ -19,13 +19,15 @@
  */
 
 import { registerKit } from './registry.js';
-import { paintPiece, paintFixture, faceKey, RECTS, contentTop, wrap, wrapN, noteLines } from './heat-draw.js';
+import { paintPiece, paintFixture, faceKey, RECTS, contentTop, wrap, wrapN, noteLines, batchDots, batchSpots } from './heat-draw.js';
 import { buildIngot, buildTin, buildCupWall, buildThermometer } from '../../engine/heat-props.js';
 import { buildBathDress, buildPairDress, buildBondChip, buildPhaseCard, buildCellsDress, buildChamberDress, buildParticle, buildLeadChamber3d, buildCurveChamber3d, buildRxn3d } from '../../engine/heat-solids.js';
 import { cupRead, wellRead, plotRead, warmRead, cellsOpen, occupiedCells, loggedArrangements, shakesOf, shakeCells, targetMap, BOND_ENTHALPIES, cardTerms, fmtEqn, seatedIn } from './heat-read.js';
 import { paintMotion, isLive, replayHeat, contentTopOf, curvePath, curveAt, curveU, cupParts } from './heat-motion.js';
 import { drivenDress, recordDots } from './vessel-drive.js';
 import { dressRecorded } from './pans-3d.js';
+import { paintSpread, paintFreeze } from './heat-entropy.js';
+import { dressSpread, dressFreeze } from '../../engine/heat-entropy-3d.js';
 import { revealTable, gateRun, isCommitted } from './commit-gate.js';
 import './heat-tour.js';
 import './heat-tour-min.js';
@@ -97,7 +99,11 @@ function planJoin(a, b, state) {
  */
 function piece3d(p, state, c) {
   if (p.kind === 'block') return buildIngot(c);
-  if (p.kind === 'charge') return buildTin(c);
+  if (p.kind === 'charge') {
+    if (!p.props.batch) return buildTin(c);
+    const R = RECTS.charge;
+    return buildTin({ ...c, cardW: R.hw * 2, cardH: R.hh * 2, batches: batchSpots(batchDots(p.props.moles, p.props.batch), R.hw * 2 - 3, 9.0, 11.0) });
+  }
   if (p.kind === 'bond') return buildBondChip(c, p.props.which);
   if (p.kind === 'phase') return buildPhaseCard(c, p);
   if (p.kind === 'ptc') return buildParticle(c);
@@ -158,6 +164,8 @@ const LATTICE_GLASS = drivenDress({
 });
 
 function solidDress3d(f, state, c) {
+  if (f.kind === 'spread') return dressSpread(f, state, c);
+  if (f.kind === 'freeze') return dressFreeze(f, state, c);
   const { scale: s, toPlate, box } = c;
   const nd = Object.keys(f.dials).length;
   const top = contentTop(nd);
@@ -283,12 +291,14 @@ function settle(state) {
 
 /** The drawn fixture: the plate's own picture, then the moving model over it (the built table stands the moving model up as solids). */
 function paintFixtureLive(ctx, f, state, b) {
+  if (f.kind === 'spread') { paintSpread(ctx, f, state, b); return; }
+  if (f.kind === 'freeze') { paintFreeze(ctx, f, state, b); return; }
   paintFixture(ctx, f, state, b);
   if (!b.bodies) paintMotion(ctx, f, state, b);
 }
 
 /** A table moves when it holds a moving model, or a block, a phase or a change card (their particles shake on the flat bench). */
-const live = state => state.kit === HEAT_KIT_ID && (Object.values(state.fixtures || {}).some(isLive) || Object.values(state.pieces || {}).some(p => !p.hidden && ['block', 'phase', 'shift', 'bond', 'gcard'].includes(p.kind)));
+const live = state => state.kit === HEAT_KIT_ID && (Object.values(state.fixtures || {}).some(isLive) || Object.values(state.pieces || {}).some(p => !p.hidden && (['block', 'phase', 'shift', 'bond', 'gcard'].includes(p.kind) || (p.kind === 'charge' && p.props.batch))));
 
 /**
  * Places on an instrument that are the particles themselves, dragged or touched: the atoms of a bond (pull them apart), the shelf of the
@@ -378,8 +388,8 @@ const piece = (kind, id, label, at, props = {}, extra = {}) => ({ id, kind, labe
 export const block = (id, label, at, { m, c, T, mat = '', mass = null, latent = null }, extra = {}) =>
   piece('block', id, label, at, { m, c, T, mat, ...(mass ? { mass } : {}), ...(latent ? { latent } : {}) }, extra);
 /** A charge of chemicals for the cup: its moles and its ΔH per mole (the system's sign). `shown` replaces the moles line (pass '' to hide). */
-export const charge = (id, label, at, { moles, dH, shown = undefined }, extra = {}) =>
-  piece('charge', id, label, at, { moles, dH, ...(shown !== undefined ? { shown } : {}) }, extra);
+export const charge = (id, label, at, { moles, dH, shown = undefined, batch = null }, extra = {}) =>
+  piece('charge', id, label, at, { moles, dH, ...(shown !== undefined ? { shown } : {}), ...(batch ? { batch } : {}) }, extra);
 /** A step card: `lhs` and `rhs` are `[[coefficient, species], ...]`, `dH` the step's measured ΔH. */
 export const eqn = (id, at, lhs, rhs, dH, extra = {}) => piece('eqn', id, id, at, { lhs, rhs, dH, ...(extra.symbol ? { symbol: extra.symbol } : {}), ...(extra.hideDH ? { hideDH: true } : {}) }, extra);
 /** A bond chip: its kind ("C-H"), its energy, and how many of them there are; `note` says where it comes from ("methane"). */
@@ -623,5 +633,6 @@ export function selectorFixture(id, label, at, { options, start = 1, w = 46, lis
   };
 }
 
+export { spreadFixture, freezeFixture } from './heat-entropy.js';
 export * from './heat-read.js';
 export * from './heat-parts.js';

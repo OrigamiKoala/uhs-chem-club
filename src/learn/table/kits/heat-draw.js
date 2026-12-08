@@ -130,8 +130,30 @@ function paintCharge(ctx, p, state, o) {
   const box = slab(ctx, o, RECTS.charge, '#1d1a16');
   const sc = o.sc;
   const sub = p.props.shown !== undefined ? p.props.shown : (p.props.moles != null ? `${sig(p.props.moles, 3)} mol` : '');
-  say(ctx, p.label, o.x, box.y0 + (sub ? 3.4 : 6.0) * sc, Math.max(6.5, 2.15 * sc), { align: 'center', weight: 700, maxW: box.w - 2 * sc });
-  if (sub) say(ctx, sub, o.x, box.y0 + 8.2 * sc, Math.max(6.2, 1.9 * sc), { align: 'center', color: DUST, maxW: box.w - 2 * sc });
+  const dots = p.props.batch ? batchDots(p.props.moles, p.props.batch) : 0;
+  const lift = dots ? 1.2 : 0;
+  say(ctx, p.label, o.x, box.y0 + ((sub ? 3.4 : 6.0) - lift) * sc, Math.max(6.5, 2.15 * sc), { align: 'center', weight: 700, maxW: box.w - 2 * sc });
+  if (sub) say(ctx, sub, o.x, box.y0 + (8.2 - lift * 1.9) * sc, Math.max(6.2, 1.9 * sc), { align: 'center', color: DUST, maxW: box.w - 2 * sc });
+  // The sample as batches of molecules, one dot to a batch (the 3D tin stands them up as balls on its lid).
+  if (dots && !o.flat) {
+    ctx.fillStyle = PHOS;
+    batchSpots(dots, RECTS.charge.hw * 2 - 3, 9.0, 11.0).forEach(([x, y], k) => {
+      const j = o.clock > 0 ? Math.sin(o.clock * 7 + k * 1.7) * 0.12 : 0;
+      ctx.beginPath(); ctx.arc(o.x + (x + j) * sc, box.y0 + (y + j * 0.6) * sc, Math.max(1, 0.36 * sc), 0, Math.PI * 2); ctx.fill();
+    });
+  }
+}
+/** How many batches of `batch` moles a sample of `moles` holds, to the nearest whole batch (at least one). */
+export const batchDots = (moles, batch) => Math.max(1, Math.round(moles / batch));
+/** Where `n` batch dots stand on a tin, in up to two rows across `w` units centred on 0, between heights `y0` and `y1`. */
+export function batchSpots(n, w, y0, y1) {
+  const per = Math.ceil(n / (n > 10 ? 2 : 1));
+  const pitch = Math.min(1.0, w / Math.max(1, per));
+  return Array.from({ length: n }, (_, k) => {
+    const row = n > 10 ? Math.floor(k / per) : 0;
+    const i = k - row * per; const inRow = row === 0 ? Math.min(per, n) : n - per;
+    return [(i - (inRow - 1) / 2) * pitch, n > 10 ? (row ? y1 : y0) : (y0 + y1) / 2];
+  });
 }
 
 function paintEqn(ctx, p, state, o) {

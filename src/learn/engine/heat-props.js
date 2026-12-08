@@ -14,6 +14,7 @@
  */
 
 import * as THREE from 'three';
+import { PLATE_COLORS } from './plates.js';
 import { roundedSlab, wallGeometry, lathe } from './table-props.js';
 
 const mesh = (geo, mat, { cast = true, receive = true } = {}) => {
@@ -57,6 +58,26 @@ export function buildTin(c) {
   lid.receiveShadow = true;
   g.add(lid);
   g.userData.height = H;
+  // A sample counted in batches: one ball on the lid for each batch of molecules, trembling, in the rows the flat card draws.
+  if (c.batches?.length) {
+    const k = (hw * 2) / (c.cardW || hw * 2);
+    const r = 0.36 * k;
+    const balls = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 10, 8), c.own(new THREE.MeshStandardMaterial({ color: PLATE_COLORS.phosphor, roughness: 0.4, metalness: 0.05 })), c.batches.length);
+    g.add(balls);
+    const o = new THREE.Object3D();
+    let clock = 0;
+    const place = () => {
+      c.batches.forEach(([x, y], i) => {
+        const j = Math.sin(clock * 7 + i * 1.7) * 0.12 * k;
+        o.position.set(x * k + j, H + r + 0.001 + Math.abs(j) * 0.5, (y - c.cardH / 2) * k + j * 0.6);
+        o.scale.setScalar(r); o.updateMatrix(); balls.setMatrixAt(i, o.matrix);
+      });
+      balls.instanceMatrix.needsUpdate = true;
+    };
+    place();
+    g.userData.tick = (dt, still) => { if (still || !(dt > 0)) return; clock += Math.min(dt, 0.1); place(); };
+    g.userData.height = H + 2 * r;
+  }
   return g;
 }
 

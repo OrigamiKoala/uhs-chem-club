@@ -40,7 +40,7 @@ const WARM = '#c0652b';
 const COLD = '#6f8fb0';
 
 /** The kinds whose painter below draws a moving model. */
-export const MOTION_KINDS = new Set(['cup', 'lattice', 'rxn', 'curve', 'shelves', 'plot', 'stack', 'warm', 'chamber', 'well', 'lead']);
+export const MOTION_KINDS = new Set(['cup', 'lattice', 'rxn', 'curve', 'shelves', 'plot', 'stack', 'warm', 'chamber', 'well', 'lead', 'spread', 'freeze']);
 
 export const contentTopOf = f => { const nd = Object.keys(f.dials || {}).length; return nd ? 8 + (nd - 1) * 5 + 3.6 : 10; };
 const frameOf = b => ({ x: d => b.X(b.lay.box.x0 + d), y: d => b.Y(b.lay.box.y0 + d), len: d => d * b.sc });

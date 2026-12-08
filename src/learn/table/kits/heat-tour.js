@@ -41,6 +41,14 @@ const FIXTURES = {
     title: 'Shaking chamber', dials: false,
     text: 'Press "Shake" to randomly place each particle into either the left box or the right box. Every time you shake, the bar chart adds 1 to the matching column, building up the overall distribution of how many particles land in the left box across all shakes.'
   },
+  'heat:spread': {
+    title: 'Drifting particles', dials: false,
+    text: 'Particles drift at random through a box; the dashed line marks halfway, and nothing stops them crossing it. Turn the "Particles" dial to change how many there are. The trace on the right follows the share standing on the left over the last twelve seconds. The motion is slowed so it can be followed.'
+  },
+  'heat:freeze': {
+    title: 'Cooling crystal', dials: false,
+    text: 'Atoms of a crystal sit on their sites, marked with small crosses; each shakes about its own site, and the faint ring shows how far it goes. Turn the "Cool to" dial down to lower the temperature and watch the shaking shrink. A real crystal at 0 K keeps a tiny quantum quiver; it is drawn still here.'
+  },
   'heat:plot': {
     title: 'Temperature plot', dials: false,
     text: 'The line shows how the net balance changes with temperature, with values below zero meaning the process runs on its own. Slide the Temperature dial to compare heat (ΔH) and the entropy drive (TΔS) at each temperature.'

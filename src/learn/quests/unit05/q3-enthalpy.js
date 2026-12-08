@@ -304,7 +304,7 @@ export const STAGES = [
       hideRiseUntilCommit: true,
       gate: { railChanged: ['methane', 'hydrogen', 'methanol', 'carbon'] }
     });
-    const tin = (id, at) => ({ ...charge(id, `${FUELS[id].name[0].toUpperCase()}${FUELS[id].name.slice(1)}`, at, { moles: molesOf(id), dH: FUELS[id].dHc, shown: `${GRAMS} g = ${Number(molesOf(id).toPrecision(2))} mol` }) });
+    const tin = (id, at) => ({ ...charge(id, `${FUELS[id].name[0].toUpperCase()}${FUELS[id].name.slice(1)}`, at, { moles: molesOf(id), dH: FUELS[id].dHc, shown: `${GRAMS} g = ${Number(molesOf(id).toPrecision(2))} mol`, batch: 0.25 }) });
     return {
       id: 's4-rank',
       title: 'Ten Grams Each',
@@ -313,7 +313,7 @@ export const STAGES = [
       table: heatTable({
         // A tin bumped out of the cup's mouth comes to rest on the strip below the rail.
         pieces: FUEL_IDS.map((id, i) => tin(id, { x: 66 + i * 24, y: 54 })),
-        fixtures: [c.fixture],
+        fixtures: [c.fixture, plaqueFixture('key', 'Dots on each sample', { x: 104, y: 13 }, ['One dot: ¼ mol of molecules', '(about 1.5 × 10²³ of them)'], { w: 60 })],
         zones: {
           slots: [c.slot],
           rail: { at: { x: 104, y: 34 }, size: { w: 88, h: 16 }, first: 'Least heat', last: 'Most heat', items: FUEL_IDS, start: ['methane', 'hydrogen', 'methanol', 'carbon'] }
