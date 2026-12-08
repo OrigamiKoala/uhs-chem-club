@@ -17,7 +17,7 @@ import { PLATE_COLORS } from '../../engine/plates.js';
 import { isRevealed, isCommitted } from './commit-gate.js';
 import {
   rigRead, valueOf, speedScreen, tallestBar, shareAbove, tankRead, commonRead, partialOf, scaleRead, pinholeRead, tubeRead, walkRead,
-  markerRead, seatedIn, GASES, sig, litres, speeds, speedBins, recordCurve, kPaToAtm, kPaToMmHg, ATM_KPA, secondsOf, boxRead
+  markerRead, seatedIn, GASES, sig, litres, speeds, speedBins, recordCurve, kPaToAtm, kPaToMmHg, ATM_KPA, secondsOf, boxRead, vapourDots
 } from './gas-read.js';
 
 function hiddenKeys(f, state) {
@@ -122,11 +122,14 @@ function paintTank(ctx, p, state, o) {
   ctx.strokeStyle = DIM;
   ctx.lineWidth = 1;
   ctx.beginPath(); ctx.arc(o.x, o.y, r * 0.8, Math.PI * 0.85, Math.PI * 2.15); ctx.stroke();
-  const rd = tankRead(p);
-  const frac = Math.min(1, rd.P / (p.props.gaugeMax || 600));
-  ctx.strokeStyle = PHOS;
-  ctx.lineWidth = Math.max(1.5, r * 0.07);
-  ctx.beginPath(); ctx.arc(o.x, o.y, r * 0.8, Math.PI * 0.85, Math.PI * (0.85 + 1.3 * frac)); ctx.stroke();
+  // The needle's arc is the gauge too: a tank with no gauge (`noGauge`) shows the empty dial, not its pressure.
+  if (!p.props.noGauge) {
+    const rd = tankRead(p);
+    const frac = Math.min(1, rd.P / (p.props.gaugeMax || 600));
+    ctx.strokeStyle = PHOS;
+    ctx.lineWidth = Math.max(1.5, r * 0.07);
+    ctx.beginPath(); ctx.arc(o.x, o.y, r * 0.8, Math.PI * 0.85, Math.PI * (0.85 + 1.3 * frac)); ctx.stroke();
+  }
   ctx.lineWidth = 1;
   const big = Math.max(6.5, r * 0.34);
   say(ctx, f.name, o.x, o.y - r * 0.5, big, { align: 'center', weight: 700, maxW: r * 1.6 });
@@ -344,10 +347,20 @@ function paintBarrel(ctx, F, g, cj, q, f, b) {
   ctx.fillStyle = PHOS;
   ctx.strokeStyle = PHOS;
   const pts = [];
+  // Over water, the gas fills the room above the water, and some of what flies there is water's own vapour (`vapourDots`).
+  const { all: crowd, vap } = vapourDots(f, q);
+  const waterH = f.props.overWater ? Math.max(4, (by1 - by0) * 0.28) : 0;
+  const gasBottom = by1 - waterH;
   // The built table stands the particles up as bodies in the glass (`gas-3d.js`); the same count is drawn here when it does not.
-  for (let i = 0; i < (b.bodies ? 0 : q.dots); i++) {
+  for (let i = 0; i < (b.bodies ? 0 : crowd); i++) {
     const x = bx0 + 1.5 + rnd() * room;
-    const y = by0 + 1.2 + rnd() * Math.max(1, by1 - by0 - 2.4);
+    const y = by0 + 1.2 + rnd() * Math.max(1, gasBottom - by0 - 2.4);
+    if (i < vap) {
+      // A water molecule: an open ring in the water's blue, set apart from the gas's dots.
+      ctx.save(); ctx.strokeStyle = '#8fb3cf'; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.arc(x, y, dr * 1.3, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
+      continue;
+    }
     pts.push([x, y]);
     ctx.beginPath(); ctx.arc(x, y, dr, 0, Math.PI * 2); ctx.fill();
     if (streak > 2) { ctx.globalAlpha = 0.45; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(Math.max(bx0 + 1, x - streak), y); ctx.stroke(); ctx.globalAlpha = 1; }
@@ -379,7 +392,7 @@ function paintBarrel(ctx, F, g, cj, q, f, b) {
     ctx.fillRect(bx0 + 1, by1 - wh, Math.max(1, pxp - bx0 - 2), wh - 1);
     ctx.strokeStyle = 'rgba(130, 190, 235, 0.8)';
     ctx.beginPath(); ctx.moveTo(bx0 + 1, by1 - wh); ctx.lineTo(pxp - 1, by1 - wh); ctx.stroke();
-    say(ctx, 'WATER (24 mmHg)', bx0 + F.len(1.4), by1 - wh / 2, F.size(1.8, 6), { color: '#b7daf2', maxW: Math.max(20, pxp - bx0 - 4) });
+    say(ctx, `WATER · ${vapourDots(f, q).vap} OF ${vapourDots(f, q).all} MOLECULES ABOVE IT ARE WATER VAPOUR`, bx0 + F.len(1.4), by1 - wh / 2, F.size(1.8, 6), { color: '#b7daf2', maxW: Math.max(20, pxp - bx0 - 4) });
   }
   // The piston: a plate across the barrel; sealed rigid tanks (`hold === 'V'`) have a fixed end cap instead of a movable piston.
   if (cj.c.hold !== 'V') {
@@ -837,6 +850,7 @@ export function paintFixture(ctx, f, state, b) {
   if (f.kind === 'rig') paintRig(ctx, f, state, b);
   else if (f.kind === 'box') paintBox(ctx, f, state, b);
   else if (f.kind === 'rings') paintRings(ctx, f, state, b);
+  else if (f.kind === 'hits') paintHits(ctx, f, state, b);
   else if (f.kind === 'common') paintCommon(ctx, f, state, b);
   else if (f.kind === 'scale') paintScale(ctx, f, state, b);
   else if (f.kind === 'pinhole') paintPinhole(ctx, f, state, b);
@@ -869,3 +883,64 @@ export function paintTag(ctx, p, W, H) {
 }
 
 export { kPaToAtm, kPaToMmHg, seatedIn, secondsOf, speeds, valueOf, tallestBar };
+
+/* ------------------------------------------------------------------
+   THE WALL HITS: why pressure counts particles, not grams
+   ------------------------------------------------------------------ */
+
+const tri = u => { const m = ((u % 2) + 2) % 2; return m < 1 ? m : 2 - m; };
+
+/**
+ * Two chambers holding the same number of particles at the same temperature, one gas light and one heavy (`hits` fixture). At one
+ * temperature every particle has the same average kinetic energy, so speed goes as 1/√M: the light ones hit the wall more often,
+ * the heavy ones push harder each time (momentum mv goes as √M), and the product, the pressure, comes out the same. Fixture units.
+ */
+export function hitsLayout(f) {
+  const gases = f.props.gases || ['Ne', 'Kr'];
+  const n = f.props.n || 8;
+  const colW = f.size.w / gases.length;
+  const Ms = gases.map(g => GASES[g].M);
+  const vmax = Math.max(...Ms.map(M => 1 / Math.sqrt(M)));
+  const pmax = Math.max(...Ms.map(M => Math.sqrt(M)));
+  return gases.map((g, i) => {
+    const M = GASES[g].M;
+    const ch = { x0: i * colW + 2, y0: 9.4, w: colW * 0.46, h: f.size.h - 12.6 };
+    const speed = (1 / Math.sqrt(M)) / vmax;
+    const r = 0.55 + 0.35 * Math.cbrt(M / Math.max(...Ms));
+    const parts = Array.from({ length: n }, (_, k) => {
+      const a = (k * 2.399 + i) % (Math.PI * 2);
+      return { u0: ((k * 0.618) + 0.1) % 1, v0: ((k * 0.382) + 0.3) % 1, du: Math.cos(a) * speed * 0.55, dv: Math.sin(a) * speed * 0.55 };
+    });
+    return {
+      gas: g, sym: GASES[g].sym, M, ch, r, parts,
+      bars: { hits: speed, push: Math.sqrt(M) / pmax, pressure: 1 },
+      at: t => parts.map(q => ({ x: ch.x0 + r + tri(q.u0 + q.du * t) * (ch.w - 2 * r), y: ch.y0 + r + tri(q.v0 + q.dv * t) * (ch.h - 2 * r) }))
+    };
+  });
+}
+
+function paintHits(ctx, f, state, b) {
+  const F = frameOf(b);
+  const cols = hitsLayout(f);
+  const t = b.clock || 0;
+  const colW = f.size.w / cols.length;
+  cols.forEach((c, i) => {
+    ctx.strokeStyle = STEEL; ctx.lineWidth = 1;
+    ctx.strokeRect(F.x(c.ch.x0), F.y(c.ch.y0), F.len(c.ch.w), F.len(c.ch.h));
+    // At 3D On the chambers stand up as glass with the particles in them (`gas-3d.js`); the plate keeps the names and bars.
+    if (!b.bodies) {
+      ctx.fillStyle = i ? DUST : PLATE_COLORS.text;
+      for (const q of c.at(t)) { ctx.beginPath(); ctx.arc(F.x(q.x), F.y(q.y), F.len(c.r), 0, Math.PI * 2); ctx.fill(); }
+    }
+    say(ctx, `${c.sym}  ${sig(c.M, 3)} g/mol`, F.x(c.ch.x0), F.y(7.2), F.size(2.1, 6), { color: DUST, weight: 700, maxW: F.len(colW - 3) });
+    const bx = c.ch.x0 + c.ch.w + 2;
+    const lw = colW - (bx - i * colW) - 2;
+    [['HITS ON WALL', c.bars.hits], ['PUSH PER HIT', c.bars.push], ['PRESSURE', c.bars.pressure]].forEach(([name, v], k) => {
+      const y = c.ch.y0 + 1.6 + k * (c.ch.h / 3);
+      say(ctx, name, F.x(bx), F.y(y), F.size(1.8, 5.5), { color: DIM, maxW: F.len(lw) });
+      ctx.fillStyle = k === 2 ? PHOS : DUST;
+      ctx.fillRect(F.x(bx), F.y(y + 1.4), F.len(lw * v), F.len(1.3));
+    });
+  });
+  say(ctx, `Same number of particles, same temperature`, F.x(f.size.w / 2), F.y(f.size.h - 1.4), F.size(1.9, 6), { align: 'center', color: DIM, maxW: F.len(f.size.w - 4) });
+}

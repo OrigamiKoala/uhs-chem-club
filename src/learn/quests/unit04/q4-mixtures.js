@@ -12,7 +12,7 @@
 
 import { createRunner, stateFromScript, entryNumber } from '../../engine/stagerunner.js';
 import {
-  gasTable, rig, tank, commonTank, tankRead, planMixture, plaqueFixture, stmt, R
+  gasTable, rig, tank, commonTank, tankRead, planMixture, plaqueFixture, hitsFixture, stmt, R
 } from '../../table/kits/gas.js';
 import { widget, put, cardIn, predictStage, answerCards, answerSlot, typed } from './_shared.js';
 
@@ -211,7 +211,7 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 4 */
   (() => {
-    const plate = plaqueFixture('plate', 'Molar masses', { x: 24, y: 30 }, [
+    const plate = plaqueFixture('plate', 'Molar masses', { x: 24, y: 26 }, [
       'He: 4 g/mol',
       'N₂: 28 g/mol',
       'CO₂: 44 g/mol',
@@ -224,7 +224,7 @@ export const STAGES = [
       widget,
       table: gasTable({
         pieces: tanks,
-        fixtures: [plate],
+        fixtures: [plate, hitsFixture('hits', { x: 75, y: 51.8 })],
         zones: {
           rail: { id: 'rail', at: { x: 102, y: 24 }, size: { w: 92, h: 16 }, first: 'Lowest pressure', last: 'Highest pressure', labelsBelow: true, items: ['a', 'b', 'c', 'd'], start: ['d', 'c', 'b', 'a'] }
         }

@@ -304,3 +304,16 @@ export function walkRead(state, id) {
 
 /** The marker (a dial the player sets to a number they have read). */
 export const markerRead = (state, id) => state.fixtures[id].dials.value.value;
+
+/**
+ * A jar collected over water (`overWater`): the crowd it draws (`all`, at least 32 so a few-percent share can be drawn honestly) and how
+ * many of those are water molecules (`vap`), in proportion to water's partial pressure (`vapor`, mmHg; 24 at 25 °C) in the total the jar
+ * reads. `{all: q.dots, vap: 0}` for any other vessel.
+ */
+export function vapourDots(f, q) {
+  if (!f.props.overWater) return { all: q.dots, vap: 0 };
+  const all = Math.max(32, q.dots);
+  const totalMmHg = q.P * 7.5006168;
+  if (!(totalMmHg > 0)) return { all, vap: 0 };
+  return { all, vap: Math.max(1, Math.round((all * (f.props.vapor ?? 24)) / totalMmHg)) };
+}

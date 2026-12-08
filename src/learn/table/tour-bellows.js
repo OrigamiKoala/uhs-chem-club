@@ -52,6 +52,10 @@ const FIXTURES = {
         : `Pressure meters on the roof, side wall, and floor measure how hard the gas presses on each wall.${run}`;
     }
   },
+  hits: {
+    title: 'Wall hits',
+    text: 'Two chambers with the same number of particles at the same temperature, one gas light and one heavy. The light particles move faster and hit the walls more often. The heavy ones hit less often but push harder each time. Compare the three bars under each chamber.'
+  },
   common: {
     title: 'Common tank',
     text: 'Drag tanks into the glass common tank to open them into it and watch the total and partial pressures. {runSentence}'

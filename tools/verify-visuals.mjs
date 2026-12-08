@@ -24,7 +24,7 @@ const fail = m => { failures++; console.log(`  FAIL ${m}`); };
 
 /**
  * The audit's pictures. `stage` counts from 1. `script` is the student's moves that set the picture up (else the stage's scripted
- * solution); `turn` is one more move (a dial, a pan) the dress is asked to follow. Moves are the model's steps (`setDial`, `place`).
+ * solution); `keeps` is how many arcs an instrument's own face (a gauge) leaves on the plate at 3D On; `turn` is one more move (a dial, a pan) the dress is asked to follow. Moves are the model's steps (`setDial`, `place`).
  */
 const ENTRIES = [
   { unit: 'unit01', quest: 'q3-catalogue', stage: 7, fixture: 'sizes', script: [{ setDial: { fixture: 'stamp', dial: 'radius', value: 230 } }], turn: [{ setDial: { fixture: 'stamp', dial: 'radius', value: 140 } }] },
@@ -33,6 +33,9 @@ const ENTRIES = [
   { unit: 'unit02', quest: 'q7-pes', stage: 6, fixture: 'na', script: [{ setDial: { fixture: 'na', dial: 'removed', value: 1 } }], turn: [{ setDial: { fixture: 'na', dial: 'removed', value: 2 } }] },
   { unit: 'unit02', quest: 'q6-filling', stage: 8, fixture: 'pairs', turn: [{ place: { piece: 'down', to: 'piece:rack.3d.0' } }] },
   { unit: 'unit02', quest: 'q6-filling', stage: 9, fixture: 'pairs' },
+  { unit: 'unit04', quest: 'q4-mixtures', stage: 5, fixture: 'hits' },
+  // The jar's gauge face (three arcs) is an instrument the plate keeps at 3D On; its gas stands up as bodies.
+  { unit: 'unit04', quest: 'q4-mixtures', stage: 6, fixture: 'jar', keeps: 3 },
   { unit: 'unit03', quest: 'q7-polarity', stage: 1, piece: 'c', skin: 'unit03' },
   { unit: 'unit03', quest: 'q2-lattice', stage: 4, piece: 'w4', skin: 'unit03', script: [{ place: { piece: 'w4', to: 'free:49,26' } }, { setDial: { fixture: 'hp', dial: 'heat', value: 2000 } }] }
 ];
@@ -59,6 +62,8 @@ const sig = g => {
     o.updateMatrix();
     for (let k = 0; k < 16; k++) h += e[k] * ((i * 31 + k) % 13 + 1);
     if (o.isMesh) h += o.visible ? i : 0;
+    // A crowd drawn as one instanced mesh moves in its instance matrices.
+    if (o.isInstancedMesh) for (let k = 0; k < o.count * 16; k++) h += o.instanceMatrix.array[k] * ((k % 7) + 1);
   });
   return h.toFixed(7);
 };
@@ -115,7 +120,7 @@ for (const e of ENTRIES) {
       shapes = 0;
       kit.paintFixture?.(ctx, f, table, { x0: lay.box.x0 * 6, y0: lay.box.y0 * 6, x1: lay.box.x1 * 6, y1: lay.box.y1 * 6, sc: 6, X: x => x * 6, Y: y => y * 6, lay, bodies, clock: 1.3, scope: '' });
       ok(`${name}: paints at 3D ${bodies ? 'On' : 'Off'}`);
-      if (bodies) shapes === 0 ? ok(`${name}: at 3D On the plate keeps only words; the picture is solid`) : fail(`${name}: at 3D On the plate still draws ${shapes} flat shapes`);
+      if (bodies) shapes <= (e.keeps || 0) ? ok(`${name}: at 3D On the plate keeps only words; the picture is solid`) : fail(`${name}: at 3D On the plate still draws ${shapes} flat shapes`);
       else shapes > 0 ? ok(`${name}: at 3D Off the picture is drawn (${shapes} shapes)`) : fail(`${name}: at 3D Off nothing is drawn`);
     } catch (err) { fail(`${name}: painting at 3D ${bodies ? 'On' : 'Off'} throws ${err.message}`); }
   }

@@ -17,8 +17,8 @@
 
 import { ParticleField, speedQuantiles } from '../../engine/gas-particles.js';
 import { buildBarrel, buildLid } from '../../engine/gas-props.js';
-import { rigGeometry, boxGeometry, SHAPES } from './gas-draw.js';
-import { rigRead, boxRead, pinholeRead, commonRead } from './gas-read.js';
+import { rigGeometry, boxGeometry, SHAPES, hitsLayout } from './gas-draw.js';
+import { rigRead, boxRead, pinholeRead, commonRead, vapourDots } from './gas-read.js';
 import { fixtureLayout } from '../layout.js';
 
 const BONE = 0xd6cfb8;
@@ -58,8 +58,16 @@ function dressRig(f, state, c) {
     const cyl = new THREE.Group();
     cyl.position.set(at.x, c.ground + 0.002, at.z);
     cyl.add(buildBarrel(len, dia, { mats: c.mats }));
-    const field = new ParticleField({ own: c.own, kinds: [{ shape: 'circle', color: BONE }], cap: 72 });
+    const wet = Boolean(f.props.overWater);
+    const field = new ParticleField({ own: c.own, kinds: wet ? [{ shape: 'circle', color: BONE }, { shape: 'circle', color: 0x8fb3cf }] : [{ shape: 'circle', color: BONE }], cap: 72 });
     cyl.add(field.group);
+    // Over water: a layer of water along the barrel's floor, the gas (and the vapour leaving the water) in the room above it.
+    let water = null;
+    if (wet) {
+      water = mesh(c, new THREE.BoxGeometry(len * 0.97, dia * 0.22, dia * 0.6), c.own(new THREE.MeshStandardMaterial({ color: 0x4a6f8c, roughness: 0.15, metalness: 0.1, transparent: true, opacity: 0.55, depthWrite: false })), { cast: false });
+      water.position.y = r - dia * 0.31 + dia * 0.11;
+      cyl.add(water);
+    }
     // The piston: a steel plate across the bore, on a rod that leaves by the right-hand end.
     const plate = mesh(c, new THREE.CylinderGeometry(r * 0.96, r * 0.96, 0.012, 28), c.mats.labSteel);
     plate.rotation.z = Math.PI / 2;
@@ -81,7 +89,7 @@ function dressRig(f, state, c) {
     gauge.position.set(-len / 2 + 0.015, dia + 0.012, 0);
     cyl.add(gauge);
     group.add(cyl);
-    return { j, cj, len, dia, r, field, plate, rod, weight, gauge };
+    return { j, cj, len, dia, r, field, plate, rod, weight, gauge, water };
   });
   group.userData.sync = (live, st) => {
     const reads = rigRead(st, live.id);
@@ -95,11 +103,14 @@ function dressRig(f, state, c) {
       const frac = clamp(q.V / (live.props.vmax || vmax), 0.02, 1);
       const px = -it.len / 2 + frac * it.len;
       const inner = it.dia * 0.31;
-      const box3 = { x0: -it.len / 2 + 0.012, x1: Math.max(-it.len / 2 + 0.03, px - 0.007), y0: it.r - inner, y1: it.r + inner, z0: -inner, z1: inner };
+      const box3 = { x0: -it.len / 2 + 0.012, x1: Math.max(-it.len / 2 + 0.03, px - 0.007), y0: it.water ? it.r - inner + it.dia * 0.22 : it.r - inner, y1: it.r + inner, z0: -inner, z1: inner };
       const vol = (box3.x1 - box3.x0) * (box3.y1 - box3.y0) * (box3.z1 - box3.z0);
       const base = it.dia * 0.045;
       const radius = live.props.trueSize ? trueRadius(q.crowd, q.dots, vol, base * 0.8) : base;
-      it.field.set({ box: box3, radius, groups: [{ count: q.dots, speeds: speedQuantiles(q.gasKey, q.T, q.dots), species: q.gasKey }] });
+      const { all, vap } = vapourDots(live, q);
+      const groups = [{ count: all - vap, speeds: speedQuantiles(q.gasKey, q.T, all - vap), species: q.gasKey }];
+      if (it.water) groups.push({ count: vap, speeds: speedQuantiles('H2O', q.T, vap), species: 'H2O' });
+      it.field.set({ box: box3, radius, groups });
       it.plate.position.x = px;
       const rodLen = Math.max(0.01, it.len / 2 + 0.03 - px);
       it.rod.scale.set(1, rodLen, 1);
@@ -229,8 +240,16 @@ function dressPinhole(f, state, c) {
     const cyl = new THREE.Group();
     cyl.position.set(p.x, c.ground + 0.002, p.z);
     cyl.add(buildLid((cw - 2) * s, hu * s, lidH, { mats: c.mats }));
-    const field = new ParticleField({ own: c.own, kinds: [{ shape: 'circle', color: BONE }], cap: 72 });
+    const wet = Boolean(f.props.overWater);
+    const field = new ParticleField({ own: c.own, kinds: wet ? [{ shape: 'circle', color: BONE }, { shape: 'circle', color: 0x8fb3cf }] : [{ shape: 'circle', color: BONE }], cap: 72 });
     cyl.add(field.group);
+    // Over water: a layer of water along the barrel's floor, the gas (and the vapour leaving the water) in the room above it.
+    let water = null;
+    if (wet) {
+      water = mesh(c, new THREE.BoxGeometry(len * 0.97, dia * 0.22, dia * 0.6), c.own(new THREE.MeshStandardMaterial({ color: 0x4a6f8c, roughness: 0.15, metalness: 0.1, transparent: true, opacity: 0.55, depthWrite: false })), { cast: false });
+      water.position.y = r - dia * 0.31 + dia * 0.11;
+      cyl.add(water);
+    }
     group.add(cyl);
     items.push({ i, field, w: (cw - 2) * s, d: hu * s });
   }
@@ -296,6 +315,7 @@ export function gasDress(f, state, c) {
   if (f.kind === 'box') return dressBox(f, state, c);
   if (f.kind === 'pinhole') return dressPinhole(f, state, c);
   if (f.kind === 'common') return dressCommon(f, state, c);
+  if (f.kind === 'hits') return dressHits(f, state, c);
   if (f.kind === 'tube') {
     const group = new THREE.Group();
     const lay = fixtureLayout(f);
@@ -310,3 +330,47 @@ export function gasDress(f, state, c) {
   return null;
 }
 
+
+/**
+ * The wall-hit chambers at 3D On: each a glass box (its edges in steel) with its particles as balls flying the same paths as the flat
+ * picture's, light ones fast and small, heavy ones slow and large; a ball flashes brighter for a moment as it meets a wall.
+ */
+function dressHits(f, state, c) {
+  const { THREE, scale: s, toPlate, ground, box, own } = c;
+  const group = new THREE.Group();
+  group.name = 'gas-hits-3d';
+  const cols = hitsLayout(f);
+  const edgeMat = own(new THREE.LineBasicMaterial({ color: 0x8d8a84 }));
+  const ball = own(new THREE.SphereGeometry(1, 12, 8));
+  const tints = [0xe8e1d2, 0xb7ae9c];
+  const at = (x, y) => toPlate({ x: box.x0 + x, y: box.y0 + y });
+  const crowds = cols.map((col, i) => {
+    const H = col.ch.h * s * 0.6;
+    const a = at(col.ch.x0, col.ch.y0); const b = at(col.ch.x0 + col.ch.w, col.ch.y0 + col.ch.h);
+    const glass = new THREE.LineSegments(own(new THREE.EdgesGeometry(new THREE.BoxGeometry(Math.abs(b.x - a.x), H, Math.abs(b.z - a.z)))), edgeMat);
+    glass.position.set((a.x + b.x) / 2, ground + H / 2 + 0.002, (a.z + b.z) / 2);
+    group.add(glass);
+    const mat = own(new THREE.MeshStandardMaterial({ color: tints[i % 2], roughness: 0.35, metalness: 0.1 }));
+    const meshes = col.parts.map(() => { const m = new THREE.Mesh(ball, mat); m.scale.setScalar(col.r * s); m.castShadow = true; group.add(m); return m; });
+    return { col, meshes, H };
+  });
+  let t = 0;
+  const place = () => {
+    for (const cr of crowds) {
+      const pts = cr.col.at(t);
+      pts.forEach((q, k) => {
+        const p = at(q.x, q.y);
+        // Height rides its own wave in the box, so the crowd fills the glass rather than sliding on its floor.
+        const h = cr.col.r * s + (cr.H - 2 * cr.col.r * s) * Math.abs(Math.sin((q.x + q.y) * 0.7 + k));
+        cr.meshes[k].position.set(p.x, ground + 0.002 + h, p.z);
+      });
+    }
+  };
+  place();
+  group.userData.tick = (dt, still) => {
+    if (still) return;
+    t += Math.min(0.05, Math.max(0, dt));
+    place();
+  };
+  return group;
+}

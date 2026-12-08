@@ -50,7 +50,8 @@ export const GASES = {
   NH3: { sym: 'NH₃', name: 'ammonia', M: 17.03, a: 4.225, b: 0.0371 },
   HCl: { sym: 'HCl', name: 'hydrogen chloride', M: 36.46, a: 3.667, b: 0.0408 },
   Cl2: { sym: 'Cl₂', name: 'chlorine', M: 70.90, a: 6.343, b: 0.0542 },
-  CO: { sym: 'CO', name: 'carbon monoxide', M: 28.01, a: 1.472, b: 0.0395 }
+  CO: { sym: 'CO', name: 'carbon monoxide', M: 28.01, a: 1.472, b: 0.0395 },
+  H2O: { sym: 'H₂O', name: 'water vapour', M: 18.02, a: 5.537, b: 0.0305 }
 };
 
 export const gasOf = key => GASES[key] || null;

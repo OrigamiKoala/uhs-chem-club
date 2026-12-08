@@ -144,6 +144,8 @@ export const GAS_KIT = {
   paintFixture,
   piece3d,
   dress3d,
+  // The flat wall-hit chambers move with the clock; nothing else on a gas table needs the loop.
+  live: state => Object.values(state.fixtures || {}).some(f => f.kind === 'hits'),
   slot3d: slotRole,
   deckStyle: () => 'instrument',
   // What a piece's face prints as one line of words: a tank its name, a card its first line (long statements break in two).
@@ -368,6 +370,11 @@ export function rings(id, at, { atms, start = 1, w = 56, h = 32 } = {}) {
 }
 
 /** A printed reference: lines of text on a plate. */
+/** Two chambers of `n` particles each, the same temperature, light gas and heavy (`hitsLayout`): the wall hits behind a pressure. */
+export function hitsFixture(id, at, { gases = ['Ne', 'Kr'], n = 8, w = 96, h = 24, label = 'Wall hits, one particle count' } = {}) {
+  return { id, kind: 'hits', label, at: { ...at }, size: { w, h }, noRun: true, dials: {}, props: { gases: gases.slice(), n } };
+}
+
 export function plaqueFixture(id, label, at, lines, { w = 44, manometer = null } = {}) {
   const h = Math.max(8.4 + lines.length * 3.8, manometer ? 32 : 0);
   return { id, kind: 'plaque', label, at: { ...at }, size: { w, h }, noRun: true, dials: {}, props: { lines: lines.slice(), ...(manometer ? { manometer } : {}) } };
