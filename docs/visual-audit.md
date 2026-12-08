@@ -7,7 +7,14 @@ Two limits, as agreed with the owner:
 - **Boss phases and practice banks are out of scope.** They are review, and picturing the mechanism there is intended.
 - **Pure arithmetic stays as it is.** A typed stage is listed only when the reasoning depends on a picture of what the numbers mean, and the bench does not draw it. An example is the number of particles in a drum. The goal is the microscopic scene behind the result, not the result itself (atoms colliding, not the explosion).
 
-Reading aid used: `node tools/teaching-report.mjs <unit> --read`, plus a variant that also prints each stage's fixture kinds, reward model and `onClear`.
+Reading aid used: `node tools/teaching-report.mjs <unit> --read`, plus a variant that also prints each stage's fixture kinds, reward model, `onClear` and briefing picture (`briefing.see`, `src/learn/concepts/`).
+
+A stage whose briefing picture shows its mechanism counts as covered, even when the picture uses a neighbouring case. Five stages were dropped from the first draft for this reason, after the briefing pictures landed on `3d`:
+
+- Tallow `q2-core` 6 (`electron-transfer`, which also covers the same partner test in `q3-catalogue` 4)
+- Tallow `q6-weigh` 4 (`moles-scoops`)
+- Tallow `q6-weigh` 7 (`empirical-ratio`, building on `mole-batch` in stage 3)
+- Verdigris `q1-handover` 4 (`hydronium`, which shows the acid becoming its conjugate base)
 
 ## Worlds with no gaps
 
@@ -26,13 +33,9 @@ Each row gives the stage, what the student has to picture, what the bench shows 
 
 | Stage | Must picture | Bench now | Visual to build | P |
 | --- | --- | --- | --- | --- |
-| `q2-core` 6 *The Outer Shell Decides* | An outer electron leaving the sample, or one joining it | The partner test prints "Loses an electron" as text | The tester animates the specimen in its slot: the valence electron flies off to the partner (or one arrives from it) and the outer ring redraws | P1 |
-| `q3-catalogue` 4 *The Ones That Do Not React* | Same as above, on the element cards | The same text-only tester | Same tester animation, drawn on the card's dots | P2 |
 | `q3-catalogue` 7 *Estimating From Neighbours* | Atoms growing by one shell down Group 1 | Cards and a number dial | Lithium and sodium drawn to scale with their shells, and a potassium outline that grows with the dial, its fourth shell drawn | P1 |
 | `q4-ledger` 3 *Which Ones React Alike* | Isotopes doing the same thing with their electrons | Static specimens | A partner test on the table: both chlorine isotopes take one electron in the same way, and the other element does not | P2 |
-| `q6-weigh` 4 *Moles in a Drum* | 72 g of water as four batches of 6.02 × 10²³ molecules | Drum lid and a plate | The drum opens to show its contents as mole batches, one block of molecules per 18 g, with a running count | P2 |
 | `q6-weigh` 5 *Which Drum Holds the Most* | Many light atoms or few heavy ones | A scale that reads mass only | An atom counter on the scale and a fixed-size particle window per drum, with dot density in proportion to moles | P1 |
-| `q6-weigh` 7 *The Formula From the Masses* | Moles turning into an atom ratio | Crates and a plate | Each crate shows its mole count as atoms, then the atoms pair off into C : H groups of 1 : 3 | P2 |
 
 ### Lanternfall (`unit02`)
 
@@ -93,7 +96,6 @@ Each row gives the stage, what the student has to picture, what the bench shows 
 
 | Stage | Must picture | Bench now | Visual to build | P |
 | --- | --- | --- | --- | --- |
-| `q1-handover` 4 *What Is Left* | The proton leaving each acid | Chips only | A placed chip plays its proton leaving and turns into the conjugate base with its − charge | P2 |
 | `q1-handover` 6 *Ions in Pure Water* | Two water molecules swapping a proton | Expression board only | A water window where, now and then, one water passes a proton to another; H₃O⁺ and OH⁻ always appear together, with the scale stated | P1 |
 | `q2-scale` 6, 8 *Diluting Again / Warming the Water* | Water's own H₃O⁺ beside the acid's | The flask never draws water's ions | A magnifier with a stated scale (each sphere is N units): H₃O⁺ from water and from acid in two tints. At 10⁻⁹ M the water's own dominate; when warmed, more pairs come apart, always equal | P1 |
 | `q4-structure` 2–7 *Proton race* | How the conjugate base holds its − charge | Cards print structure facts | Conjugate-base cards draw the charge as a density cloud: spread out on Br⁻ and tight on F⁻, pulled toward extra oxygens, shared over two oxygens in a carboxylate | P1 |
@@ -121,7 +123,7 @@ Each row gives the stage, what the student has to picture, what the bench shows 
 
 ## Totals
 
-51 stages in 37 rows across 12 worlds: 34 P1 and 17 P2, counting each stage of a combined row. Build order: world by world, P1 first, with `verify` for each world and `npm run build` before every commit.
+46 stages in 32 rows across 12 worlds: 33 P1 and 13 P2, counting each stage of a combined row. Build order: world by world, P1 first, with `verify` for each world and `npm run build` before every commit.
 
 ## Rules every build follows
 
