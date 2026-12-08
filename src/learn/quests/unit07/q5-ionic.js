@@ -113,7 +113,7 @@ export const STAGES = [
       title: 'Two Clear Solutions',
       briefing: {
         speaker: SPEAKER,
-        body: 'When an ionic compound dissolves in water, its ions separate and swim freely. Each bottle holds a clear solution of dissolved ions.'
+        body: 'When an ionic compound dissolves in water, its ions separate and move freely through the water. Each bottle holds a clear solution of dissolved ions.'
       },
       prompt: 'Mix the two solutions and filter them — what do you find on the paper?',
       widget,
@@ -159,7 +159,7 @@ export const STAGES = [
     }),
     hints: [
       'Think about which ions from Pb²⁺, NO₃⁻, K⁺, and I⁻ joined to make the yellow solid.',
-      'Think about which of the four ions formed the yellow precipitate, and which could keep swimming.',
+      'Think about which of the four ions formed the yellow precipitate, and which could stay dissolved.',
       'Choose which ions you expect to stay dissolved in the water, then test it next.'
     ],
     check(state) {
@@ -174,7 +174,7 @@ export const STAGES = [
     reward: {
       log: 'Prediction locked in.',
       title: 'Now Test It',
-      body: 'Next, mix the same two solutions and watch which ions settle as a solid and which keep swimming in the water.'
+      body: 'Next, mix the same two solutions and watch which ions settle as a solid and which stay dissolved in the water.'
     }
   },
 
@@ -184,10 +184,11 @@ export const STAGES = [
     return {
       id: 's3-water',
       title: 'Still Dissolved',
+      briefing: { speaker: SPEAKER, see: 'precipitate', body: 'The yellow solid is a precipitate: ions that lock together into a solid and leave the solution. The other ions in the flask stay as they were.' },
       get prompt() {
         const g = recall(QUEST_KEY);
         const guess = g && GUESS[g] ? `Your guess was: ${GUESS[g]}. Test it: ` : '';
-        return `${guess}Which ions are still swimming in the water after mixing?`;
+        return `${guess}Which ions are still dissolved in the water after mixing?`;
       },
       widget,
       table: potTable({
@@ -199,9 +200,9 @@ export const STAGES = [
         zones: { slots: p.slots, trays: [trayAt('water', 'Still in the water', { x: 122, y: 26 }, { w: 34, h: 30 })] }
       }),
       hints: [
-        'Compare the ions swimming before mixing with the ions still swimming after mixing.',
+        'Compare the ions dissolved before mixing with the ions still dissolved after mixing.',
         'Look at which ions stay moving freely in the liquid instead of clumping at the bottom of the flask.',
-        'Dissolved ions keep swimming in the water after mixing, while the solid sits packed at the bottom.'
+        'Dissolved ions keep moving freely through the water, while the ions in the solid sit packed at the bottom.'
       ],
       check(state) {
         const t = state.table;
@@ -210,8 +211,8 @@ export const STAGES = [
         const have = ionsIn(t, 'water');
         if (!total(have)) return { ok: false, notYet: true, msg: 'The tray is empty.' };
         const want = r.out.after;
-        for (const id of Object.keys(have)) if (!want[id]) return { ok: false, msg: `No ${ionText(id)} ions are swimming free after mixing.` };
-        for (const id of Object.keys(want)) if (!have[id]) return { ok: false, msg: `Free ${ionText(id)} ions are still swimming in the water after mixing, but they are missing from your tray.` };
+        for (const id of Object.keys(have)) if (!want[id]) return { ok: false, msg: `No ${ionText(id)} ions are still dissolved after mixing.` };
+        for (const id of Object.keys(want)) if (!have[id]) return { ok: false, msg: `Free ${ionText(id)} ions are still dissolved in the water after mixing, but they are missing from your tray.` };
         return { ok: true };
       },
       get reward() {
@@ -220,7 +221,7 @@ export const STAGES = [
         return {
           log: 'K⁺ and NO₃⁻ stayed dissolved in the water before and after.',
           title: 'Spectator Ions',
-          body: `${verdict}Pb²⁺ and I⁻ clumped into a solid on the bottom, while K⁺ and NO₃⁻ kept swimming unchanged. Ions that stay dissolved and do not react are called spectator ions.`
+          body: `${verdict}Pb²⁺ and I⁻ clumped into a solid on the bottom, while K⁺ and NO₃⁻ stayed dissolved, unchanged. Ions that stay dissolved and do not react are called spectator ions.`
         };
       }
     };
@@ -241,7 +242,7 @@ export const STAGES = [
       }),
       hints: [
         'Use the Mixture dial to test all four pairs and watch the flasks after each mix.',
-        'For each mixture, notice which ions stay swimming in the water and which settle to the bottom as a solid.',
+        'For each mixture, notice which ions stay dissolved in the water and which settle to the bottom as a solid.',
         'An ion belongs in the tray only if it never settled into a solid in any of the four mixtures.'
       ],
       check(state) {
@@ -290,7 +291,7 @@ export const STAGES = [
         }
       }),
       hints: [
-        'Compare the ions swimming before mixing with the particles in the flask after mixing.',
+        'Compare the ions dissolved before mixing with the particles in the flask after mixing.',
         'Notice which two ions disappear after mixing and what new molecule appears in their place.',
         'Put only the ions that combined in the tray, and place the card for the molecule they formed in the slot.'
       ],
@@ -302,7 +303,7 @@ export const STAGES = [
         const chip = chipIn(t, 'formed');
         if (!total(have) && !chip) return { ok: false, notYet: true, msg: 'The tray and the slot are empty.' };
         const o = r.out;
-        for (const id of Object.keys(have)) if (!o.reacted[id]) return { ok: false, msg: `${ionText(id)} is still swimming unchanged before and after, so it did not react.` };
+        for (const id of Object.keys(have)) if (!o.reacted[id]) return { ok: false, msg: `${ionText(id)} is still dissolved and unchanged before and after, so it did not react.` };
         for (const [id, n] of Object.entries(o.reacted)) if ((have[id] || 0) !== n) return { ok: false, msg: `${n} ${ionText(id)} ${plural(n)} left the solution, but your tray holds ${have[id] || 0}.` };
         if (!chip) return { ok: false, msg: 'A new molecule formed after mixing; place its card in the slot.' };
         if (chip.props.f !== 'H2O') return { ok: false, msg: 'The new molecule in the flask after mixing does not match that card.' };
@@ -324,7 +325,7 @@ export const STAGES = [
       title: 'Complete Ionic Equation',
       briefing: {
         speaker: SPEAKER,
-        body: 'Now write down the full picture in symbols. A complete ionic equation lists every dissolved ion before mixing, then shows the solid that formed along with every spectator ion still dissolved afterward.'
+        body: 'A complete ionic equation lists every dissolved ion before mixing, then the solid that formed and every ion still dissolved afterward. The ions that stay dissolved and unchanged are the spectator ions.'
       },
       prompt: 'Build the complete ionic equation for mixing silver nitrate and potassium bromide.',
       widget,
@@ -347,7 +348,7 @@ export const STAGES = [
         }
       }),
       hints: [
-        'Compare the dissolved ions swimming in the Before flask with what stays swimming and what settles in the After flask.',
+        'Compare the dissolved ions in the Before flask with what stays dissolved and what settles in the After flask.',
         'Every dissolved ion goes in a tray, and the ions packed on the bottom are written as one solid formula.',
         'Put all four ions from both bottles in "Before mixing", and only the ions still dissolved in "After mixing".'
       ],
@@ -401,7 +402,7 @@ export const STAGES = [
         }
       }),
       hints: [
-        'Compare the Before and After flasks to see which ions stay swimming unchanged and which settle into the solid.',
+        'Compare the Before and After flasks to see which ions stay dissolved and unchanged and which settle into the solid.',
         'Count how many of each ion leave the water to form the solid at the bottom.',
         'Leave out the unchanged ions, put only the ions that reacted in the tray, and match the solid to one formula card.'
       ],

@@ -223,16 +223,15 @@ export const STAGES = [
       title: 'Worked Example: First Atom',
       briefing: {
         speaker: SPEAKER,
-        fx: 'bd',
-        body: 'Guideline for balancing: start with the largest species at coefficient 1, and balance atoms that appear in only one molecule on each side first. Here 1 CH₄ already matches 1 CO₂ for carbon (1 = 1); hydrogen only appears in CH₄ and H₂O.'
+        body: 'Start with the largest molecule at coefficient 1, and balance first any atom that appears in only one substance on each side. Here 1 CH₄ already matches 1 CO₂ for carbon, and hydrogen appears only in CH₄ and H₂O.'
       },
-      prompt: 'Set the coefficient of H₂O so hydrogen matches on both sides of CH₄ + O₂ → CO₂ + H₂O.',
+      prompt: 'In CH₄ + O₂ → CO₂ + H₂O, what coefficient of H₂O makes hydrogen match on both sides?',
       widget,
       table: potTable({ fixtures: b.fixtures, zones: { slots: [] } }),
       hints: [
         'Look at the H row in the atom ledger and the + / − buttons on H₂O.',
         'Count the hydrogen atoms in 1 CH₄ on the left, then raise H₂O until the right side has the same number.',
-        'Each H₂O molecule carries 2 hydrogen atoms, so match the 4 hydrogen atoms in CH₄.'
+        'Count the hydrogen atoms one CH₄ brings, and how many each H₂O can carry away.'
       ],
       check(state) {
         const t = state.table;
@@ -261,13 +260,13 @@ export const STAGES = [
         fx: 'bd',
         body: 'Carbon (1 = 1) and hydrogen (4 = 4) are now balanced. Oxygen appears in both CO₂ and H₂O on the right, so adjusting O₂ last balances oxygen without changing C or H.'
       },
-      prompt: 'Set the coefficient of O₂ to finish balancing CH₄ + O₂ → CO₂ + 2 H₂O.',
+      prompt: 'In CH₄ + O₂ → CO₂ + 2 H₂O, what coefficient of O₂ makes oxygen match on both sides?',
       widget,
       table: potTable({ fixtures: b.fixtures, zones: { slots: [] } }),
       hints: [
         'Look at the O row in the atom ledger and the + / − buttons on O₂.',
         'Count the total oxygen atoms on the right across CO₂ and 2 H₂O, then raise O₂ to match.',
-        'Each O₂ molecule supplies 2 oxygen atoms; match the 4 oxygen atoms on the right.'
+        'Count every oxygen atom on the right, across both products, and how many each O₂ supplies.'
       ],
       check(state) {
         const t = state.table;
@@ -397,8 +396,7 @@ export const STAGES = [
       title: 'Polyatomic Ions',
       briefing: {
         speaker: SPEAKER,
-        fx: 'win',
-        body: 'OH⁻ and PO₄³⁻ are separate polyatomic ions—groups of bonded atoms that stay together and do not split apart during this reaction. Count each polyatomic ion as one unit (treating H₂O as H–OH).'
+        body: 'OH⁻ and PO₄³⁻ are polyatomic ions: groups of bonded atoms that stay together as one unit through this reaction. Count each as one unit, and count water as H joined to OH.'
       },
       prompt: 'Counting each polyatomic ion (OH, PO₄) as one unit that does not split apart, which coefficients balance this equation?',
       widget,

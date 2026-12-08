@@ -149,8 +149,8 @@ export const STAGES = [
       id: 's2-colour',
       title: 'Indicators and the Burette',
       briefing: {
-        title: 'How Titration and Indicators Work',
-        body: 'Because both the acid in the flask and the base in the burette (a graduated tube with a tap) are clear liquids, you add an indicator — a dye like phenolphthalein that stays colorless in acid and turns pink as soon as extra base is present. Slowly adding measured base from a burette until the indicator changes color is called a titration.'
+        speaker: SPEAKER,
+        body: 'An indicator is a dye that shows when the acid is used up: phenolphthalein stays colourless in acid and turns pink as soon as extra base is present. The burette is a marked tube with a tap that adds base a measured volume at a time.'
       },
       get prompt() {
         const g = recall(QUEST_KEY);
@@ -199,7 +199,7 @@ export const STAGES = [
     return {
       id: 's3-equal',
       title: 'Nothing Left Over',
-      prompt: 'At what burette reading is no H⁺ left in the flask (press Undo if you overshoot)?',
+      prompt: 'How much base from the burette turns the phenolphthalein in the flask pink?',
       widget,
       table: potTable({
         fixtures: [t.fixture, plaqueFixture('facts', 'Acid', { x: 127, y: 12 }, ['25.0 mL of acid', '0.200 mol/L'], { w: 40 })],
@@ -234,8 +234,8 @@ export const STAGES = [
       id: 's4-unknown',
       title: 'The Acid in the Flask',
       briefing: {
-        title: 'Finding the Acid Concentration',
-        body: 'At the equivalence point, all the acid has reacted with the base (one mole of OH⁻ neutralizes one mole of H⁺). Multiply the base volume (in liters) by its known concentration to find moles of base, then divide by the acid volume (in liters).'
+        speaker: SPEAKER,
+        body: 'At the equivalence point all the acid has reacted with the base, and one mole of OH⁻ neutralizes one mole of H⁺. The base\'s volume and its known concentration give its moles.'
       },
       prompt: 'What is the concentration of the HCl acid in the flask, in mol/L?',
       entry: { id: 'M', label: 'Concentration', unit: 'mol/L' },
@@ -248,7 +248,7 @@ export const STAGES = [
       hints: [
         'Watch the burette reading where the flask first turns pink, and note the known base concentration.',
         'Compare the burette reading at the color change with the 25.0 mL of acid in the flask.',
-        'Multiply the base volume (in L) by 0.200 mol/L to find moles of base, then divide by 0.0250 L of acid.'
+        'The moles of base equal the moles of acid, and concentration is moles for each litre of the acid.'
       ],
       check(state) {
         const t2 = state.table;

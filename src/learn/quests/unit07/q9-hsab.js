@@ -65,10 +65,11 @@ export const STAGES = [
       id: 's1-probe',
       title: 'Hard and Soft',
       briefing: {
-        title: 'Electron Clouds',
-        body: 'An ion\'s electrons form a cloud around its nucleus. The probe brings a charge nearby to show whether the cloud keeps its shape or stretches.'
+        speaker: SPEAKER,
+        see: 'hard-soft',
+        body: 'An ion\'s electrons form a cloud round its nucleus. A hard ion is small and highly charged and holds its cloud tightly, so it barely stretches near a charge; a soft ion is large, with a loose cloud that stretches easily.'
       },
-      prompt: 'Metals dissolve as ions — which of these ions are hard and which are soft in the electric field?',
+      prompt: 'Which of these ions are hard and which are soft?',
       widget,
       hints: [
         'Watch the electron cloud inside the probe when you test each ion.',
@@ -291,7 +292,7 @@ export const STAGES = [
       hints: [
         'Compare what happens in the Ag⁺ well and the Ca²⁺ well after mixing with sulfide.',
         'Compare what settles in the silver well with what stays clear in the calcium well.',
-        'Collect the solid that settles in the wells.'
+        'Use what Stage 1 showed about each ion\'s cloud to explain which well turned cloudy.'
       ],
       get reward() {
         const g = recall(QUEST_KEY);

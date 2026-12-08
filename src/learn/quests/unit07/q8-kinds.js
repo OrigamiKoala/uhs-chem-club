@@ -222,7 +222,7 @@ export const STAGES = [
         title: 'Testing Unknown Gases',
         body: 'A glowing wooden splint, a lit splint, and clear limewater each react differently with different gases. Test each jar to learn the gas tests you will use on a flame\'s products next.'
       },
-      prompt: 'Learn the gas tests for reading combustion products next: which gas is in each sample jar?',
+      prompt: 'Which gas is in each sample jar?',
       widget,
       table: potTable({
         pieces: [

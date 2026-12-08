@@ -13,7 +13,7 @@ function ion(ctx, x, y, r, sym, charge, color) {
 
 const precipitate = {
   dur: 6,
-  alt: 'Two clear solutions are poured together. Silver ions meet bromide ions and lock into a solid that sinks: a precipitate. Sodium and nitrate ions stay dissolved, unchanged: spectator ions.',
+  alt: 'Two clear solutions are poured together. Calcium ions meet carbonate ions and lock into a solid that sinks: a precipitate. Lithium and chloride ions stay dissolved, unchanged: spectator ions.',
   paint(ctx, p, clock) {
     ground(ctx, clock);
     const mix = ph(p, 0.1, 0.45); const fall = ph(p, 0.45, 0.85);
@@ -27,12 +27,12 @@ const precipitate = {
       const dropY = lerp(y, 262 - (i % 2) * 10, fall);
       const ag = [ax + jx * (1 - fall), lerp(y, dropY, fall) + jy * (1 - fall)];
       const br = [bx + jx * (1 - fall), lerp(y, dropY, fall) + jy * (1 - fall)];
-      ion(ctx, ag[0], ag[1], 12, 'Ag', '+', '#b8b2a4');
-      ion(ctx, br[0], br[1], 14, 'Br', '−', '#9a6a3a');
+      ion(ctx, ag[0], ag[1], 12, 'Ca', '2+', '#b8b2a4');
+      ion(ctx, br[0], br[1], 14, 'CO₃', '2−', '#9a6a3a');
     });
-    [[200, 100], [450, 150], [330, 100], [200, 250]].forEach(([x, y], i) => { const [jx, jy] = jig(i + 9, clock, 4); ion(ctx, x + jx, y + jy, 10, 'Na', '+', '#d9cfb8'); });
-    [[440, 100], [270, 120], [350, 230], [430, 250]].forEach(([x, y], i) => { const [jx, jy] = jig(i + 19, clock, 4); ion(ctx, x + jx, y + jy, 13, 'NO₃', '−', '#7d8a96'); });
-    alpha(ctx, fall, () => { label(ctx, 'precipitate (solid AgBr)', 560, 262, { size: 16, color: C.amber }); arrow(ctx, 500, 262, 470, 262, C.amber, 2, 9); });
+    [[200, 100], [450, 150], [330, 100], [200, 250]].forEach(([x, y], i) => { const [jx, jy] = jig(i + 9, clock, 4); ion(ctx, x + jx, y + jy, 10, 'Li', '+', '#d9cfb8'); });
+    [[440, 100], [270, 120], [350, 230], [430, 250]].forEach(([x, y], i) => { const [jx, jy] = jig(i + 19, clock, 4); ion(ctx, x + jx, y + jy, 13, 'Cl', '−', '#7d8a96'); });
+    alpha(ctx, fall, () => { label(ctx, 'precipitate (solid CaCO₃)', 560, 262, { size: 16, color: C.amber }); arrow(ctx, 500, 262, 470, 262, C.amber, 2, 9); });
     alpha(ctx, fall, () => label(ctx, 'spectator ions: still dissolved', 320, 34, { size: 16, color: C.pale }));
     caption(ctx, 'Ions that form an insoluble solid leave the solution', ph(p, 0.85, 1));
   }
