@@ -119,7 +119,7 @@ const STAGE_REWARDS = [
     reward: {
       log: 'Seal leak identified.',
       title: 'Effusion Match',
-      body: 'Gases that effuse at the same rate have the same molar mass. The 8.07 s leak rate matches xenon.',
+      body: 'Gases that effuse at the same rate have the same molar mass. The 8.07 s half-empty time matches xenon.',
       last: true
     }
   }
@@ -302,7 +302,7 @@ export const STAGES = [
     return {
       id: 'phase5',
       title: 'Phase 5 · The Seals',
-      prompt: 'Which reference gas matches SEAL B\'s leak rate (8.07 s)?',
+      prompt: 'Which reference gas matches SEAL B\'s half-empty time (8.07 s)?',
       widget,
       table: gasTable({ fixtures: [p] }),
       foes: COMPRESSOR_FOE,

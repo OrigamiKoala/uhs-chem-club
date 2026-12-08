@@ -187,7 +187,7 @@ export const STAGES = [
       hints: [
         'Drag all four tanks into the glass common tank to read the total pressure.',
         'Add up the moles from all four tanks, then divide nitrogen\'s moles by that total to find its mole fraction.',
-        'Multiply nitrogen\'s mole fraction by the total pressure in the common tank.'
+        'A gas\'s share of the moles is also its share of the total pressure.'
       ],
       check(state) {
         const t = state.table;
@@ -267,7 +267,7 @@ export const STAGES = [
       title: 'Gas Over Water',
       briefing: {
         speaker: 'Vess',
-        body: `Pressure can also be measured in mmHg (760 mmHg = 1 atm). A gas collected over water is mixed with water vapor (${OVER_WATER.vapor} mmHg at 25 °C), so subtract the water vapor pressure from the total pressure.`
+        body: `Pressure can also be measured in mmHg (760 mmHg = 1 atm). Water evaporates into a jar collected over water, and its vapor adds its own partial pressure (${OVER_WATER.vapor} mmHg at 25 °C) to the total.`
       },
       prompt: 'If a jar over water reads 752 mmHg total (including 24 mmHg of water vapor), what is the partial pressure of the gas alone?',
       entry: { id: 'ans', label: 'Gas alone', unit: 'mmHg' },
@@ -276,7 +276,7 @@ export const STAGES = [
       hints: [
         'Read the total pressure on the jar (752 mmHg) and the water vapor pressure (24 mmHg).',
         'By Dalton\'s law, total pressure equals the dry gas\'s pressure plus the water vapor pressure.',
-        'Subtract the water vapor pressure from the total pressure to leave the gas alone.'
+        'The total is the sum of the partial pressures of every gas in the jar, water vapor included.'
       ],
       check(state) {
         const v = entryNumber(state.table, 'ans');
