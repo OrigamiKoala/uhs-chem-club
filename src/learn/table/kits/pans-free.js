@@ -17,6 +17,7 @@ import { settleProgress } from './pans-ice.js';
 import { say, frameOf } from './matter-draw.js';
 import { columnRead, dGOf, pulls, coldPack, T_BENCH } from '../../engine/eqdata-free.js';
 import { addTourText } from '../tour.js';
+import { dressPack } from './pans-pack-3d.js';
 
 const DUST = PLATE_COLORS.dust;
 const DIM = PLATE_COLORS.dim;
@@ -158,21 +159,13 @@ function paintPulls(ctx, f, state, b) {
     say(ctx, `water ${T.toFixed(1)} °C`, F.x(bx + 2), F.y(13.6), sz, { color: r.shown ? AMBER : DUST, weight: 700, maxW: F.len(bwid - 9) });
     say(ctx, r.shown ? `salt left ${r.pack.left.toFixed(2)} mol` : `salt ${r.pack.mol.toFixed(2)} mol, ${p.water.waterG} g water`, F.x(bx + 2), F.y(h - 2.6), sz, { color: DUST, maxW: F.len(bwid - 4) });
     // The salt dissolving: crystals at the foot go into the water as ions, and the ions slow as the water cools (the speed follows the reading).
-    {
+    // At 3D On the glass beaker (`pans-pack-3d.js`) stands the same crystals and ions up from `packScene`.
+    if (b.clock && !b.bodies) {
       const prog = r.shown ? settleProgress(`${b.scope || ""}${f.id}:T`, true, b.clock || 0) : 0;
-      const nIon = Math.round(prog * 14); const nSolid = 14 - nIon;
-      const wx = bx + 1.6; const ww2 = bwid - 9; const wy = 24; const wh = 4.2;
-      if (b.clock) {
-        for (let k = 0; k < 14; k++) {
-          const d = driftOf(300 + k, b.clock, 0.6 + Math.max(0, T) / 25);
-          if (k < nSolid) { ctx.fillStyle = '#d6cfb8'; ctx.fillRect(F.x(wx + (k % 7) * (ww2 / 7) + d.dx * 0.25), F.y(wy + 1.6 + Math.floor(k / 7) * 1.4 + d.dy * 0.15), Math.max(2, F.len(ww2 / 7 - 0.4)), Math.max(1.5, F.len(1.1))); }
-          else {
-            ctx.fillStyle = k % 2 ? B_INK : A_INK;
-            ctx.beginPath(); ctx.arc(F.x(wx + ww2 * ((k * 0.137) % 1) + d.dx * 1.3), F.y(wy - 1.8 + d.dy * 1.6), Math.max(1.6, F.len(0.6)), 0, Math.PI * 2); ctx.fill();
-          }
-        }
+      for (const q of packScene(f, prog, b.clock, T)) {
+        if (q.kind === 'crystal') { ctx.fillStyle = '#d6cfb8'; ctx.fillRect(F.x(q.x), F.y(q.y), Math.max(2, F.len(q.w)), Math.max(1.5, F.len(q.h))); }
+        else { ctx.fillStyle = q.kind === 'cat' ? B_INK : A_INK; ctx.beginPath(); ctx.arc(F.x(q.x), F.y(q.y), Math.max(1.6, F.len(0.6)), 0, Math.PI * 2); ctx.fill(); }
       }
-      void wh;
     }
     // The thermometer tube: 0 to 40 °C, the mercury as high as the reading.
     const tx = bx + bwid - 4.5; const ty0 = 15.5; const ty1 = 27.5;
@@ -180,6 +173,26 @@ function paintPulls(ctx, f, state, b) {
     const hg = Math.max(0, Math.min(1, T / 40)) * (ty1 - ty0);
     ctx.fillStyle = AMBER; ctx.fillRect(F.x(tx) + 1, F.y(ty1) - F.len(hg), Math.max(1.5, F.len(1.6)) - 1, F.len(hg));
   }
+}
+
+/** The beaker's frame, in fixture units: where its water stands. */
+export const packBox = f => { const w = f.size.w; return { x0: w * 0.5 + 1, y0: 10, w: w * 0.5 - 4, h: 19 }; };
+/**
+ * The cold pack's particles at `clock`, with `prog` of the salt dissolved and the water at `T` °C: crystals (`{kind, x, y, w, h}`) at the
+ * foot and ions (`{kind: 'cat'|'an', x, y}`) in the water, in fixture units. Fourteen in all; as many become ions as `prog` says, and the
+ * ions move more slowly as the water cools.
+ */
+export function packScene(f, prog, clock, T) {
+  const B = packBox(f);
+  const wx = B.x0 + 1.6; const ww2 = B.w - 9; const wy = 24;
+  const nIon = Math.round(prog * 14); const nSolid = 14 - nIon;
+  const out = [];
+  for (let k = 0; k < 14; k++) {
+    const d = driftOf(300 + k, clock, 0.6 + Math.max(0, T) / 25);
+    if (k < nSolid) out.push({ kind: 'crystal', x: wx + (k % 7) * (ww2 / 7) + d.dx * 0.25, y: wy + 1.6 + Math.floor(k / 7) * 1.4 + d.dy * 0.15, w: ww2 / 7 - 0.4, h: 1.1 });
+    else out.push({ kind: k % 2 ? 'cat' : 'an', x: Math.max(B.x0 + 1.2, Math.min(B.x0 + B.w - 6, wx + ww2 * ((k * 0.137) % 1) + d.dx * 1.3)), y: Math.max(16, wy - 4.6 + d.dy * 3.6) });
+  }
+  return out;
 }
 
 function runPulls(state, fid) {
@@ -190,7 +203,7 @@ function runPulls(state, fid) {
   return { x: 1, y: Math.round(r.pack.T1 * 10) / 10, label: fid, dials: { [fid]: { shown: 1 } } };
 }
 
-registerFixture('pulls', { paint: paintPulls, run: runPulls, live: f => Boolean(f.props.water) });
+registerFixture('pulls', { paint: paintPulls, run: runPulls, live: f => Boolean(f.props.water), dress3d: (f, state, c) => (f.props.water ? dressPack(f, state, c) : null) });
 
 /**
  * The two pulls of a change: `change` is `{dH, dS, T}` (kJ/mol, J/(mol·K), K). `range` is the shared scale in kJ/mol, `[lo, hi]`, so

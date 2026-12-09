@@ -24,7 +24,7 @@ const fail = m => { failures++; console.log(`  FAIL ${m}`); };
 
 /**
  * The audit's pictures. `stage` counts from 1. `script` is the student's moves that set the picture up (else the stage's scripted
- * solution); `keeps` is how many arcs an instrument's own face (a gauge) leaves on the plate at 3D On; `turn` is one more move (a dial, a pan) the dress is asked to follow. Moves are the model's steps (`setDial`, `place`).
+ * solution); `later` looks at the picture that many seconds after the key has played; `keeps` is how many arcs an instrument's own face (a gauge) leaves on the plate at 3D On; `turn` is one more move (a dial, a pan) the dress is asked to follow. Moves are the model's steps (`setDial`, `place`).
  */
 const ENTRIES = [
   { unit: 'unit01', quest: 'q3-catalogue', stage: 7, fixture: 'sizes', script: [{ setDial: { fixture: 'stamp', dial: 'radius', value: 230 } }], turn: [{ setDial: { fixture: 'stamp', dial: 'radius', value: 140 } }] },
@@ -36,6 +36,7 @@ const ENTRIES = [
   { unit: 'unit07', quest: 'q6-stoich', stage: 10, fixture: 'pot', script: [{ place: { piece: 'ore', to: 'slot:pot.in1' } }, { run: 'pot' }] },
   { unit: 'unit07', quest: 'q7-titrate', stage: 2, fixture: 'lens', script: [{ place: { piece: 'ph', to: 'slot:tit.mouth' } }, { run: 'tit' }], turn: [{ setDial: { fixture: 'tit', dial: 'press', value: 4 } }, { run: 'tit' }, { run: 'tit' }] },
   { unit: 'unit07', quest: 'q6-stoich', stage: 12, fixture: 'grains' },
+  { unit: 'unit08', quest: 'q8-free', stage: 5, fixture: 'cup', script: [{ run: 'cup' }], later: 5 },
   { unit: 'unit06', quest: 'q4-solids', stage: 6, piece: 'metal' },
   { unit: 'unit06', quest: 'q4-solids', stage: 7, piece: 'ionic' },
   { unit: 'unit06', quest: 'q3-boil', stage: 6, fixture: 'inside', turn: [{ setDial: { fixture: 'inside', dial: 'air', value: 2 } }] },
@@ -127,8 +128,11 @@ for (const e of ENTRIES) {
   // The flat picture, at 3D Off and with the bodies standing up at 3D On.
   for (const bodies of [false, true]) {
     try {
+      const at = clock => kit.paintFixture?.(ctx, f, table, { x0: lay.box.x0 * 6, y0: lay.box.y0 * 6, x1: lay.box.x1 * 6, y1: lay.box.y1 * 6, sc: 6, X: x => x * 6, Y: y => y * 6, lay, bodies, clock, scope: '' });
+      // `later`: a picture that plays out after a key (a salt dissolving) is looked at once it has played.
+      if (e.later) at(1.3);
       shapes = 0;
-      kit.paintFixture?.(ctx, f, table, { x0: lay.box.x0 * 6, y0: lay.box.y0 * 6, x1: lay.box.x1 * 6, y1: lay.box.y1 * 6, sc: 6, X: x => x * 6, Y: y => y * 6, lay, bodies, clock: 1.3, scope: '' });
+      at(e.later ? 1.3 + e.later : 1.3);
       ok(`${name}: paints at 3D ${bodies ? 'On' : 'Off'}`);
       if (bodies) shapes <= (e.keeps || 0) ? ok(`${name}: at 3D On the plate keeps only words; the picture is solid`) : fail(`${name}: at 3D On the plate still draws ${shapes} flat shapes`);
       else shapes > 0 ? ok(`${name}: at 3D Off the picture is drawn (${shapes} shapes)`) : fail(`${name}: at 3D Off nothing is drawn`);
