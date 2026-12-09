@@ -15,6 +15,7 @@ import './rate-plotter.js';
 import './rate-collide.js';
 import './rate-mb.js';
 import './rate-profile.js';
+import './rate-steps.js';
 // Glass for the vessel and the lead clip (the 3D reaction kit): after the fixtures above, before `installRateDresses`.
 import './rate-vessels.js';
 import { replayVessels, paintPickFrame, paintPickHint } from './rate-vessel.js';
@@ -101,3 +102,4 @@ export { plotterFixture, arrplotFixture } from './rate-plotter.js';
 export { collviewFixture } from './rate-collide.js';
 export { mbhistFixture } from './rate-mb.js';
 export { kprofileFixture } from './rate-profile.js';
+export { stepsFixture, stepScene } from './rate-steps.js';

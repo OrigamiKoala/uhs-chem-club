@@ -38,6 +38,8 @@ const ENTRIES = [
   { unit: 'unit07', quest: 'q6-stoich', stage: 12, fixture: 'grains' },
   { unit: 'unit08', quest: 'q8-free', stage: 5, fixture: 'cup', script: [{ run: 'cup' }], later: 5 },
   { unit: 'unit09', quest: 'q1-handover', stage: 6, fixture: 'pairs' },
+  { unit: 'unit11', quest: 'q5-steps', stage: 2, fixture: 'viewer' },
+  { unit: 'unit11', quest: 'q6-shortcut', stage: 4, fixture: 'viewer' },
   { unit: 'unit09', quest: 'q5-salts', stage: 3, fixture: 'lens', script: [{ run: 'mix' }] },
   { unit: 'unit09', quest: 'q5-salts', stage: 4, fixture: 'lens', script: [{ run: 'mix' }] },
   { unit: 'unit09', quest: 'q5-salts', stage: 5, fixture: 'lens' },

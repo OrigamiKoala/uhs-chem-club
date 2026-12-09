@@ -16,6 +16,7 @@ import {
   kvesselFixture,
   kprofileFixture,
   collviewFixture,
+  stepsFixture,
   plaqueFixture,
   stmt
 } from '../../table/kits/rate.js';
@@ -244,12 +245,14 @@ export const STAGES = [
           'Step 1: Cl + O₃ → ClO + O₂',
           'Step 2: ClO + O → Cl + O₂',
           'Overall: O₃ + O → 2 O₂'
-        ], { w: 78 })
+        ], { w: 78 }),
+        // The two steps played as collisions, atom by atom (`rate-steps.js`): which species exist, and when.
+        stepsFixture('viewer', { x: 50, y: 86 }, { mech: 'clo3' })
       ],
       zones: {
         slots: [{ id: 'ans', label: 'Answer', at: { x: 114, y: 52 }, size: { w: 46, h: 12 } }]
       }
-    }),
+    }, { w: 150, h: 112 }),
     hints: [
       'Check which species each step uses up and which it produces.',
       'A catalyst goes in during Step 1 and comes back out in Step 2.',

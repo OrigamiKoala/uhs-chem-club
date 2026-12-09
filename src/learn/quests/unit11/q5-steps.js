@@ -12,6 +12,7 @@ import {
   rateTable,
   kvesselFixture,
   collviewFixture,
+  stepsFixture,
   rateboardFixture,
   kprofileFixture,
   plaqueFixture,
@@ -123,12 +124,14 @@ export const STAGES = [
           'Step 1: NO₂ + NO₂ → NO₃ + NO',
           'Step 2: NO₃ + CO → NO₂ + CO₂',
           'Overall: NO₂ + CO → NO + CO₂'
-        ], { w: 78 })
+        ], { w: 78 }),
+        // The two steps played as collisions, atom by atom (`rate-steps.js`): which species exist, and when.
+        stepsFixture('viewer', { x: 50, y: 86 }, { mech: 'no2co' })
       ],
       zones: {
         slots: [{ id: 'ans', label: 'Answer', at: { x: 114, y: 52 }, size: { w: 46, h: 12 } }]
       }
-    }),
+    }, { w: 150, h: 112 }),
     hints: [
       'Compare the two steps with the overall equation on the plate.',
       'Look for a substance that appears in the steps but is missing from the overall equation.',
