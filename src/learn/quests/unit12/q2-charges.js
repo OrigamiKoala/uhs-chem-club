@@ -138,8 +138,8 @@ export const STAGES = [
       table: lodeTable({
         pieces: [],
         fixtures: [
-          pickOf(iestripFixture('mn', { x: 38, y: 23 }, { el: 'Mn', q0: 2, n: 1, mark: false, scale: 4000, w: 70, h: 40 }), 1),
-          pickOf(iestripFixture('fe', { x: 112, y: 23 }, { el: 'Fe', q0: 2, n: 1, mark: false, scale: 4000, w: 70, h: 40 }), 2),
+          pickOf(iestripFixture('mn', { x: 38, y: 23 }, { el: 'Mn', q0: 2, n: 1, mark: false, scale: 4000, w: 70, h: 40, pairs: true }), 1),
+          pickOf(iestripFixture('fe', { x: 112, y: 23 }, { el: 'Fe', q0: 2, n: 1, mark: false, scale: 4000, w: 70, h: 40, pairs: true }), 2),
           lchoiceFixture('pick', 'Needs more energy', { x: 75, y: 51 }, { options: ['Mn²⁺', 'Fe²⁺'], w: 52 })
         ]
       }),

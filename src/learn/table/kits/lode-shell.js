@@ -15,6 +15,8 @@
 
 import { registerFixture, registerPiece } from './lode-registry.js';
 import { C, frameOf, say, title, orbital, glide, since, paintPick, fixed, ionName, signed } from './lode-draw.js';
+import { dressPairs } from './lode-pairs-3d.js';
+import { liveDress } from './lode-3d.js';
 import { ELEMENTS, IE, COMMON_IONS, ionOf, removalOrder, shellLevels, PAIR_ATOM, testEnergy, fillLevel, unpaired, total } from '../../engine/lodedata.js';
 
 /* ================================================================== dshell */
@@ -191,12 +193,12 @@ registerFixture('dshell', { paint: paintDshell, run: runDshell, tapZones: dshell
  * The strip. `el` and `q0` (the charge it starts at); `n` electrons it can remove; `sealed` hides the element's name; `scale` the top of the
  * bars (kJ/mol); `mark` adds the taps between bars that mark where the cost jumps.
  */
-export function iestripFixture(id, at, { el, q0 = 0, n = 8, sealed = false, scale = 20000, mark = true, title: ttl = null, w = 78, h = 40 } = {}) {
+export function iestripFixture(id, at, { el, q0 = 0, n = 8, sealed = false, scale = 20000, mark = true, title: ttl = null, w = 78, h = 40, pairs = false } = {}) {
   const dials = mark ? { mark: { min: 0, max: n - 1, step: 1, value: 0, label: 'Jump' } } : {};
   return {
     id, kind: 'iestrip', label: ttl || (sealed ? 'Sealed strip' : `${ELEMENTS[el].name[0].toUpperCase()}${ELEMENTS[el].name.slice(1)}${q0 ? `, starting as ${ionName(el, q0)}` : ''}`),
     at: { ...at }, size: { w, h }, dials, runLabel: 'Remove an Electron',
-    props: { el, q0, n, sealed, scale, hidden: Object.keys(dials), removed: 0 }
+    props: { el, q0, n, sealed, scale, hidden: Object.keys(dials), removed: 0, pairs }
   };
 }
 
@@ -230,6 +232,19 @@ function ladderLeft(el, q0, removed) {
   return { s, d, p };
 }
 
+/** Which 3d orbital (0-4) gives up the next electron, or -1 when the next one comes from 4s, 3p or nowhere. */
+export function nextFromD(el, q0, removed) {
+  const a = ladderLeft(el, q0, removed).d; const z = ladderLeft(el, q0, removed + 1).d;
+  return a.findIndex((v, i) => v !== z[i]);
+}
+
+/** Where the strip's small ladder stands, table units from the fixture's corner (shared with the 3D electrons, `lode-pairs-3d.js`). */
+export function ladderGeom(f) {
+  const lk = stripGeom(f).lk;
+  return { lx: 2.5, lk, bs: 3.1 * lk, pitch: 3.6 * lk, bhh: 3.8 * lk, yD: 9 * lk, x0: 2.5 + 4.2 * lk };
+}
+export { ladderLeft };
+
 function paintStrip(ctx, f, state, b) {
   const F = frameOf(b);
   const p = f.props;
@@ -247,7 +262,11 @@ function paintStrip(ctx, f, state, b) {
     say(ctx, 'costs only', F.x(lx), F.y(yS + 2), F.size(1.9, 6.2), { color: C.dim, maxW: leftW });
   } else {
     say(ctx, '3d', F.x(lx), F.y(yD + bhh / 2), F.size(2.1 * lk, 6.5), { color: C.d3, weight: 700 });
-    left.d.forEach((v, i) => orbital(ctx, F, lx + 4.2 * lk + i * pitch, yD, bs, bhh, v, { colour: C.d3 }));
+    // With `pairs`: a pair in one orbital trembles apart, and the orbital that gives up the next electron is lit. At 3D On these
+    // electrons stand up over the ladder (`lode-pairs-3d.js`), and the screen under them keeps only the row's name (`b.skipD`).
+    const next = p.pairs ? nextFromD(p.el, p.q0, p.removed) : -1;
+    const clk = b.clock || 0;
+    if (!b.skipD) left.d.forEach((v, i) => orbital(ctx, F, lx + 4.2 * lk + i * pitch, yD, bs, bhh, v, { colour: C.d3, lit: i === next, spread: p.pairs && v === 2 ? bs * 0.05 * (1 + Math.sin(clk * 7 + i)) : 0 }));
     say(ctx, '4s', F.x(lx), F.y(yS + bhh / 2), F.size(2.1 * lk, 6.5), { color: C.s4, weight: 700 });
     orbital(ctx, F, lx + 4.2 * lk, yS, bs, bhh, left.s, { colour: C.s4 });
     say(ctx, '3p', F.x(lx), F.y(yP + bhh / 2), F.size(2.1 * lk, 6.5), { color: C.p3, weight: 700 });
@@ -312,7 +331,7 @@ function runStrip(state, fid) {
   return { stamp: {} };
 }
 
-registerFixture('iestrip', { paint: paintStrip, run: runStrip, tapZones: stripTaps, live: () => true });
+registerFixture('iestrip', { paint: paintStrip, run: runStrip, tapZones: stripTaps, live: () => true, dress3d: (f, state, c) => (f.props.pairs ? dressPairs(f, state, c, paintStrip) : liveDress({ paint: paintStrip })(f, state, c)) });
 
 /* ================================================================== lchoice */
 

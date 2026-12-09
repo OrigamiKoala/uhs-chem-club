@@ -46,7 +46,7 @@ export function title(ctx, f, F, b, text) {
 }
 
 /** An orbital box at (x, y) units, w × h, holding `n` electrons (↑, then ↑↓). `lit` rings it amber. */
-export function orbital(ctx, F, x, y, w, h, n, { lit = false, ghost = 0, colour = C.box } = {}) {
+export function orbital(ctx, F, x, y, w, h, n, { lit = false, ghost = 0, colour = C.box, spread = 0 } = {}) {
   ctx.strokeStyle = lit ? C.amber : colour;
   ctx.lineWidth = lit ? 2 : 1.2;
   ctx.strokeRect(Math.round(F.x(x)) + 0.5, Math.round(F.y(y)) + 0.5, Math.round(F.len(w)), Math.round(F.len(h)));
@@ -61,8 +61,9 @@ export function orbital(ctx, F, x, y, w, h, n, { lit = false, ghost = 0, colour 
     ctx.beginPath(); ctx.moveTo(X, tip); ctx.lineTo(X - hd, tip + s * hd * 1.2); ctx.lineTo(X + hd, tip + s * hd * 1.2); ctx.closePath(); ctx.fill();
     ctx.lineWidth = 1;
   };
-  if (n >= 1) arrow(n === 2 ? x + w * 0.33 : x + w * 0.5, true, 1);
-  if (n >= 2) arrow(x + w * 0.67, false, 1);
+  // `spread`: a pair pushed apart by each other (the two arrows tremble away from the middle by that much, in table units).
+  if (n >= 1) arrow(n === 2 ? x + w * 0.33 - spread : x + w * 0.5, true, 1);
+  if (n >= 2) arrow(x + w * 0.67 + spread, false, 1);
   if (ghost) arrow(x + w * 0.5, true, 0.4);
 }
 
