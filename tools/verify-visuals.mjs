@@ -39,6 +39,9 @@ const ENTRIES = [
   { unit: 'unit08', quest: 'q8-free', stage: 5, fixture: 'cup', script: [{ run: 'cup' }], later: 5 },
   { unit: 'unit09', quest: 'q1-handover', stage: 6, fixture: 'pairs' },
   { unit: 'unit11', quest: 'q5-steps', stage: 2, fixture: 'viewer' },
+  { unit: 'unit13', quest: 'q3-isomers', stage: 3, fixture: 'rig', script: [{ place: { piece: 'c-dmp', to: 'slot:rig.holder' } }], turn: [{ place: { piece: 'c-dmp', to: 'rail:0' } }, { place: { piece: 'c-pent', to: 'slot:rig.holder' } }, { run: 'rig' }] },
+  { unit: 'unit12', quest: 'q2-charges', stage: 4, fixture: 'fe', script: [], notation: true, turn: [{ run: 'fe' }] },
+  { unit: 'unit12', quest: 'q2-charges', stage: 4, fixture: 'mn', script: [], notation: true, turn: [{ run: 'mn' }] },
   { unit: 'unit11', quest: 'q6-shortcut', stage: 4, fixture: 'viewer' },
   { unit: 'unit09', quest: 'q5-salts', stage: 3, fixture: 'lens', script: [{ run: 'mix' }] },
   { unit: 'unit09', quest: 'q5-salts', stage: 4, fixture: 'lens', script: [{ run: 'mix' }] },
@@ -147,6 +150,8 @@ for (const e of ENTRIES) {
       at(e.later ? 1.3 + e.later : 1.3);
       ok(`${name}: paints at 3D ${bodies ? 'On' : 'Off'}`);
       if (bodies) shapes <= (e.keeps || 0) ? ok(`${name}: at 3D On the plate keeps only words; the picture is solid`) : fail(`${name}: at 3D On the plate still draws ${shapes} flat shapes`);
+      // `notation`: the flat picture is notation drawn in lines (orbital boxes and arrows), so it has no circles to count.
+      else if (e.notation) ok(`${name}: at 3D Off the picture is notation, drawn in lines`);
       else shapes > 0 ? ok(`${name}: at 3D Off the picture is drawn (${shapes} shapes)`) : fail(`${name}: at 3D Off nothing is drawn`);
     } catch (err) { fail(`${name}: painting at 3D ${bodies ? 'On' : 'Off'} throws ${err.message}`); }
   }

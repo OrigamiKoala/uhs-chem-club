@@ -16,6 +16,7 @@ import { substance, bromineFades, phOf, playOf, sceneOf } from '../../engine/tho
 import { registerFixture, registerPiece } from './thorn-registry.js';
 import { C, ATOM_INK, frameOf, say, title, foot, progress, fitScenes, lerp, clamp, fixed1 } from './thorn-draw.js';
 import { drawPlay, addLeadScene } from './thorn-mol.js';
+import { dressHeat } from './thorn-heat-3d.js';
 
 const TESTS = {};
 export const addTest = (name, def) => { TESTS[name] = def; };
@@ -100,6 +101,7 @@ const tubeDress = vesselDress(testVessels);
 
 /** The tube beside the live screen the kit gives every live fixture (`lode-3d.js`). */
 function dressTest(f, state, c) {
+  if (f.props.test === 'heat') return dressHeat(f, state, c, liveDress({ paint: (ctx, ff, st, b) => paintTest(ctx, ff, st, { ...b, skipMol: true }) })(f, state, c));
   const screen = liveDress({ paint: paintTest })(f, state, c);
   if (f.props.test !== 'bromine') return screen;
   const g = new c.THREE.Group();
@@ -250,6 +252,23 @@ const SHAPES = {
  * Two copies of a shape, the second turned over and brought up under the first until they touch: the offset of the second, and the pairs
  * of atoms that touch (one from each molecule). Pure; `tools/lib/thornmere/data-checks.mjs` holds the counts to the boiling points' order.
  */
+/**
+ * Where the heat window puts the two molecules, table units from the fixture's corner: `at(p, lower)` for an atom of the upper (a) or
+ * lower (b) molecule, `u` the size of one atom place, `apart` how far the two have parted (0 until the sample boils, then to 1).
+ * Shared by the flat window and the 3D one (`thorn-heat-3d.js`).
+ */
+export function heatLayout(f, S, k, heated) {
+  const wx = 3; const wy = 7; const ww = f.size.w - 22; const wh = f.size.h - 15;
+  const all = [...S.a, ...S.b];
+  const x0 = Math.min(...all.map(p => p[1])); const x1 = Math.max(...all.map(p => p[1]));
+  const y0 = Math.min(...all.map(p => p[2])); const y1 = Math.max(...all.map(p => p[2]));
+  const u = Math.min(7.5, (ww - 6) / (x1 - x0 + 1.4), (wh - 9) / (y1 - y0 + 1.4));
+  const cx = wx + ww / 2; const cy = wy + wh / 2;
+  // Once the sample boils the two molecules part.
+  const apart = heated ? clamp((k - 0.72) / 0.28, 0, 1) : 0;
+  return { u, apart, heatK: heated ? clamp(k / 0.7, 0, 1) : 0, at: (p, lower) => ({ x: cx + (p[1] - (x0 + x1) / 2) * u, y: cy - (p[2] - (y0 + y1) / 2) * u + (lower ? 1 : -1) * apart * u * 0.9 }) };
+}
+
 export function heatContacts(sub) {
   const A = SHAPES[sub];
   if (!A) return { a: [], b: [], touching: [] };
@@ -270,7 +289,7 @@ addTest('heat', {
   line: res => `Boiled at ${fixed1(res)} °C`,
   short: res => `${fixed1(res)} °C`,
   seconds: () => 4.2,
-  paint(ctx, f, F, { sub, res, k, loaded }) {
+  paint(ctx, f, F, { sub, res, k, loaded, b }) {
     const wx = 3; const wy = 7; const ww = f.size.w - 22; const wh = f.size.h - 15;
     ctx.fillStyle = C.win; ctx.fillRect(F.x(wx), F.y(wy), F.len(ww), F.len(wh));
     ctx.strokeStyle = C.steel; ctx.strokeRect(Math.round(F.x(wx)) + 0.5, Math.round(F.y(wy)) + 0.5, Math.round(F.len(ww)), Math.round(F.len(wh)));
@@ -293,14 +312,11 @@ addTest('heat', {
     }
     const S = heatContacts(show);
     if (!S.a.length) return;
-    const all = [...S.a, ...S.b];
-    const x0 = Math.min(...all.map(p => p[1])); const x1 = Math.max(...all.map(p => p[1]));
-    const y0 = Math.min(...all.map(p => p[2])); const y1 = Math.max(...all.map(p => p[2]));
-    const u = Math.min(7.5, (ww - 6) / (x1 - x0 + 1.4), (wh - 9) / (y1 - y0 + 1.4));
-    const cx = wx + ww / 2; const cy = wy + wh / 2;
-    // Once the sample boils the two molecules part.
-    const apart = sub ? clamp((k - 0.72) / 0.28, 0, 1) : 0;
-    const P = (p, lower) => ({ x: F.x(cx + (p[1] - (x0 + x1) / 2) * u), y: F.y(cy - (p[2] - (y0 + y1) / 2) * u + (lower ? 1 : -1) * apart * u * 0.9) });
+    // At 3D On the two molecules and their contacts stand up as balls and rods (`thorn-heat-3d.js`); the plate keeps the words.
+    if (b?.bodies || b?.skipMol) { say(ctx, 'Dashes: where the two molecules touch', F.x(wx + 1.5), F.y(wy + wh - 2.4), F.size(1.9, 7.5), { color: C.dust, maxW: F.len(ww - 3) }); return; }
+    const L = heatLayout(f, S, sub ? k : 0, Boolean(sub));
+    const { u, apart } = L;
+    const P = (p, lower) => { const q = L.at(p, lower); return { x: F.x(q.x), y: F.y(q.y) }; };
     // The places where the two lie against each other, and a hydrogen bond where an O–H meets an oxygen.
     if (apart < 1) {
       ctx.globalAlpha = 1 - apart;
