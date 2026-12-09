@@ -236,23 +236,23 @@ export const STAGES = [
     widget,
     table: rateTable({
       pieces: [
-        stmt('Cl', 'Cl', { x: 114, y: 10 }),
-        stmt('ClO', 'ClO', { x: 114, y: 24 }),
-        stmt('O3', 'O₃', { x: 114, y: 38 })
+        stmt('Cl', 'Cl', { x: 118, y: 14 }),
+        stmt('ClO', 'ClO', { x: 118, y: 28 }),
+        stmt('O3', 'O₃', { x: 118, y: 42 })
       ],
       fixtures: [
-        plaqueFixture('mech', 'Catalyzed breakdown', { x: 46, y: 28 }, [
+        plaqueFixture('mech', 'Catalyzed breakdown', { x: 48, y: 15 }, [
           'Step 1: Cl + O₃ → ClO + O₂',
           'Step 2: ClO + O → Cl + O₂',
           'Overall: O₃ + O → 2 O₂'
         ], { w: 78 }),
         // The two steps played as collisions, atom by atom (`rate-steps.js`): which species exist, and when.
-        stepsFixture('viewer', { x: 50, y: 86 }, { mech: 'clo3' })
+        stepsFixture('viewer', { x: 48, y: 54 }, { mech: 'clo3', w: 88, h: 42 })
       ],
       zones: {
-        slots: [{ id: 'ans', label: 'Answer', at: { x: 114, y: 52 }, size: { w: 46, h: 12 } }]
+        slots: [{ id: 'ans', label: 'Answer', at: { x: 118, y: 60 }, size: { w: 46, h: 12 } }]
       }
-    }, { w: 150, h: 112 }),
+    }, { w: 148, h: 80 }),
     hints: [
       'Check which species each step uses up and which it produces.',
       'A catalyst goes in during Step 1 and comes back out in Step 2.',

@@ -2,7 +2,7 @@
  * concepts/scenes-react.js — pictures of reactions in water: precipitates, limiting reactants, acids, redox (Kettle, Verdigris, Brinewire, Lodestone).
  */
 
-import { C, ground, label, caption, arrow, panel, readout, line, disc, ring, text, alpha, ph, lerp, jig, atom, electron } from './draw.js';
+import { C, ground, label, arrow, panel, readout, line, disc, ring, text, alpha, ph, lerp, jig, atom, electron } from './draw.js';
 
 /** A small hydrated ion: a disc with its charge printed on it. */
 function ion(ctx, x, y, r, sym, charge, color) {
@@ -23,18 +23,18 @@ const precipitate = {
     const pairs = [[220, 130], [300, 160], [380, 120], [250, 210], [410, 200]];
     pairs.forEach(([x, y], i) => {
       const [jx, jy] = jig(i, clock, 3);
-      const ax = lerp(x - 30, x - 8, mix); const bx = lerp(x + 30, x + 8, mix);
-      const dropY = lerp(y, 262 - (i % 2) * 10, fall);
-      const ag = [ax + jx * (1 - fall), lerp(y, dropY, fall) + jy * (1 - fall)];
-      const br = [bx + jx * (1 - fall), lerp(y, dropY, fall) + jy * (1 - fall)];
+      // Ca²⁺ and CO₃²⁻ close until they touch, then settle side by side on the floor (pairs 57 apart, so none overlap).
+      const ax = lerp(x - 30, x - 13, mix); const bx = lerp(x + 30, x + 13, mix);
+      const fx = 205 + [0, 2, 4, 1, 3][i] * 57;
+      const ag = [lerp(ax, fx - 13, fall) + jx * (1 - fall), lerp(y, 264, fall) + jy * (1 - fall)];
+      const br = [lerp(bx, fx + 13, fall) + jx * (1 - fall), lerp(y, 264, fall) + jy * (1 - fall)];
       ion(ctx, ag[0], ag[1], 12, 'Ca', '2+', '#b8b2a4');
       ion(ctx, br[0], br[1], 14, 'CO₃', '2−', '#9a6a3a');
     });
-    [[200, 100], [450, 150], [330, 100], [200, 250]].forEach(([x, y], i) => { const [jx, jy] = jig(i + 9, clock, 4); ion(ctx, x + jx, y + jy, 10, 'Li', '+', '#d9cfb8'); });
-    [[440, 100], [270, 120], [350, 230], [430, 250]].forEach(([x, y], i) => { const [jx, jy] = jig(i + 19, clock, 4); ion(ctx, x + jx, y + jy, 13, 'Cl', '−', '#7d8a96'); });
-    alpha(ctx, fall, () => { label(ctx, 'precipitate (solid CaCO₃)', 560, 262, { size: 16, color: C.amber }); arrow(ctx, 500, 262, 470, 262, C.amber, 2, 9); });
-    alpha(ctx, fall, () => label(ctx, 'spectator ions: still dissolved', 320, 34, { size: 16, color: C.pale }));
-    caption(ctx, 'Ions that form an insoluble solid leave the solution', ph(p, 0.85, 1));
+    [[200, 100], [450, 150], [330, 100], [205, 195]].forEach(([x, y], i) => { const [jx, jy] = jig(i + 9, clock, 4); ion(ctx, x + jx, y + jy, 10, 'Li', '+', '#d9cfb8'); });
+    [[440, 100], [270, 120], [350, 190], [440, 205]].forEach(([x, y], i) => { const [jx, jy] = jig(i + 19, clock, 4); ion(ctx, x + jx, y + jy, 13, 'Cl', '−', '#7d8a96'); });
+    alpha(ctx, fall, () => { label(ctx, 'precipitate (solid CaCO₃)', 320, 318, { size: 16, color: C.amber }); arrow(ctx, 320, 304, 320, 284, C.amber, 2, 9); });
+    alpha(ctx, fall, () => label(ctx, 'spectator ions', 320, 34, { size: 16, color: C.pale }));
   }
 };
 
@@ -53,10 +53,9 @@ const limitingReactant = {
     for (let i = made * 2; i < 6; i++) nut(60 + i * 38, 210);
     for (let i = 0; i < made; i++) { const x = 400 + i * 70; bolt(x, 150); nut(x - 14, 190); nut(x + 14, 190); }
     alpha(ctx, ph(p, 0.8, 0.9), () => {
-      label(ctx, 'nuts ran out: limiting', 160, 250, { size: 15, color: C.amber });
-      label(ctx, 'bolts left: in excess', 160, 96 + 6, { size: 15, color: C.pale });
+      label(ctx, 'limiting', 160, 250, { size: 15, color: C.amber });
+      label(ctx, 'in excess', 221, 172, { size: 15, color: C.pale });
     });
-    caption(ctx, 'The reactant that runs out first sets how much product forms', ph(p, 0.85, 1));
   }
 };
 
@@ -66,8 +65,8 @@ const hardSoft = {
   paint(ctx, p, clock) {
     ground(ctx, clock);
     const k = ph(p, 0.2, 0.7);
-    panel(ctx, 40, 40, 260, 240, 'Hard: small, tight cloud');
-    panel(ctx, 340, 40, 260, 240, 'Soft: large, loose cloud');
+    panel(ctx, 40, 40, 260, 240, 'Hard');
+    panel(ctx, 340, 40, 260, 240, 'Soft');
     // hard: small ion, cloud barely moves toward the neighbour
     ctx.fillStyle = 'rgba(207,200,184,0.18)'; ctx.beginPath(); ctx.ellipse(150 + k * 3, 165, 34 + k * 2, 34, 0, 0, Math.PI * 2); ctx.fill();
     disc(ctx, 150, 165, 16, '#b8b2a4'); text(ctx, '3+', 150, 165, { size: 14, color: '#14120f', weight: 700 });
@@ -75,8 +74,6 @@ const hardSoft = {
     ctx.fillStyle = 'rgba(207,200,184,0.18)'; ctx.beginPath(); ctx.ellipse(450 + k * 22, 165, 62 + k * 22, 62 - k * 8, 0, 0, Math.PI * 2); ctx.fill();
     disc(ctx, 450, 165, 30, '#8f887b'); text(ctx, '1+', 450, 165, { size: 15, color: '#14120f', weight: 700 });
     [[250, 165], [570, 165]].forEach(([x, y]) => { disc(ctx, x, y, 12, '#9a6a3a'); text(ctx, '−', x, y, { size: 15, color: C.text, weight: 700 }); });
-    alpha(ctx, k, () => label(ctx, 'cloud pulled out of shape', 470, 250, { size: 15, color: C.amber }));
-    caption(ctx, 'Polarizability: how easily an electron cloud is distorted', ph(p, 0.8, 1));
   }
 };
 
@@ -103,7 +100,6 @@ const hydronium = {
     alpha(ctx, 1 - k, () => { label(ctx, 'acid HA', 190, 270, { size: 18 }); label(ctx, 'water', 410, 270, { size: 18 }); });
     arrow(ctx, 250, 100, 340, 100, C.amber, 2.5, 10);
     label(ctx, 'H⁺ moves', 295, 80, { size: 16, color: C.amber });
-    caption(ctx, 'An acid donates H⁺; water accepts it and becomes H₃O⁺', ph(p, 0.8, 1));
   }
 };
 
@@ -124,10 +120,9 @@ const redoxTransfer = {
     });
     if (k > 0.05 && k < 0.95) arrow(ctx, 260, 70, 380, 70, C.amber, 2.5, 10);
     alpha(ctx, ph(p, 0.75, 0.85), () => {
-      label(ctx, 'loses e⁻: oxidized', 170, 240, { size: 17, color: C.amber });
-      label(ctx, 'gains e⁻: reduced', 470, 240, { size: 17, color: C.pale });
+      label(ctx, 'oxidized', 170, 240, { size: 17, color: C.amber });
+      label(ctx, 'reduced', 470, 240, { size: 17, color: C.pale });
     });
-    caption(ctx, 'Oxidation is loss of electrons; reduction is gain', ph(p, 0.85, 1));
   }
 };
 

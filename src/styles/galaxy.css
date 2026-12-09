@@ -17,7 +17,9 @@
 .galaxy-canvas {
   display: block;
   width: 100%;
-  min-height: 300px;
+  /* Height is set inline by galaxy-map.js to match the backing buffer 1:1;
+     do not set a non-zero min-height here or the canvas will stretch vertically. */
+  min-height: 0;
   touch-action: none; /* a drag pans the chart; the page scrolls around it */
   cursor: grab;
 }
@@ -98,5 +100,4 @@
   }
   .galaxy-plate-actions { flex-direction: row; flex-wrap: wrap; min-width: 0; }
   .galaxy-plate-actions > * { flex: 1 1 40%; }
-  .galaxy-canvas { min-height: 280px; }
 }

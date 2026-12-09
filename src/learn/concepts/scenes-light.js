@@ -2,7 +2,7 @@
  * concepts/scenes-light.js — pictures of waves, photons, orbitals and the number notation they need (Lanternfall, Quicklight).
  */
 
-import { C, ground, label, caption, electron, arrow, panel, readout, ring, line, disc, text, tag, alpha, ph, lerp } from './draw.js';
+import { C, ground, label, electron, arrow, panel, readout, ring, line, disc, text, tag, alpha, ph, lerp } from './draw.js';
 
 /** A sine wave from x0 to x1 about y, with wavelength `lam` (logical units), scrolled by `shift`. */
 function wave(ctx, x0, x1, y, amp, lam, shift, color = C.amber, width = 3) {
@@ -33,7 +33,6 @@ const waveFreq = {
       const crests = Math.floor((speed * t) / r.lam);
       readout(ctx, 560, r.y, `crests past: ${crests}`, { size: 16 });
     });
-    caption(ctx, 'Frequency: how many crests pass a point each second', ph(p, 0.8, 1));
   }
 };
 
@@ -59,8 +58,6 @@ const photonPackets = {
       }
     }
     alpha(ctx, ph(p, 0.2, 0.35), () => tag(ctx, 'one photon', 120, 60, { size: 17, color: '#cdbff0', edge: '#6b5a8f' }));
-    readout(ctx, 300, 300, 'one photon frees at most one electron', { size: 16 });
-    caption(ctx, 'Light arrives in packets of energy called photons', ph(p, 0.8, 1));
   }
 };
 
@@ -81,11 +78,10 @@ const standingRing = {
         if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
       }
       ctx.strokeStyle = ok ? C.amber : C.pale; ctx.lineWidth = 3; ctx.stroke();
-      label(ctx, ok ? `${n} whole waves: it holds` : `${n} waves: it cancels`, cx, 284, { size: 18, color: ok ? C.amber : C.pale });
+      label(ctx, ok ? `${n} whole waves` : `${n} waves`, cx, 284, { size: 18, color: ok ? C.amber : C.pale });
     };
     draw(170, 5, true);
     draw(470, 4.5, false);
-    caption(ctx, 'Only waves that fit the ring a whole number of times last', ph(p, 0.8, 1));
   }
 };
 
@@ -96,17 +92,16 @@ const orbitalBoxes = {
     ground(ctx, clock);
     const box = (x, y, lit) => { ctx.fillStyle = lit ? 'rgba(229,155,36,0.25)' : '#100f0c'; ctx.fillRect(x, y, 46, 40); ctx.strokeStyle = lit ? C.amber : C.steel; ctx.lineWidth = 2; ctx.strokeRect(x, y, 46, 40); };
     const a = ph(p, 0.05, 0.3); const b = ph(p, 0.3, 0.6); const c = ph(p, 0.6, 0.85);
-    alpha(ctx, a, () => { box(150, 230, false); label(ctx, '1s', 110, 250, { size: 20 }); label(ctx, 'n = 1', 40, 250, { size: 18, color: C.amber, align: 'left' }); });
+    alpha(ctx, a, () => { box(150, 230, false); label(ctx, '1s', 110, 250, { size: 20 }); label(ctx, 'n = 1', 20, 250, { size: 18, color: C.amber, align: 'left' }); });
     alpha(ctx, b, () => {
       box(150, 150, false); label(ctx, '2s', 110, 170, { size: 20 });
       [0, 1, 2].forEach(k => box(260 + k * 56, 110, c > 0.5 && k === 2));
       label(ctx, '2p', 230, 130, { size: 20 });
-      label(ctx, 'n = 2', 40, 150, { size: 18, color: C.amber, align: 'left' });
+      label(ctx, 'n = 2', 20, 150, { size: 18, color: C.amber, align: 'left' });
     });
     alpha(ctx, ph(p, 0.4, 0.6), () => { label(ctx, 'l = 0 (s)', 173, 210, { size: 15, color: C.dim }); label(ctx, 'l = 1 (p)', 344, 90, { size: 15, color: C.dim }); });
     alpha(ctx, c, () => { ['−1', '0', '+1'].forEach((m, k) => label(ctx, `ml ${m}`, 283 + k * 56, 172, { size: 14 })); });
     alpha(ctx, ph(p, 0.75, 0.9), () => tag(ctx, 'n = 2, l = 1, ml = +1', 520, 230, { size: 17, color: C.amber, edge: C.amber }));
-    caption(ctx, 'Three numbers pick out one orbital: shell, shape, direction', ph(p, 0.85, 1));
   }
 };
 
@@ -130,7 +125,6 @@ const sciNotation = {
       text(ctx, m >= 7 ? '4.70 × 10⁻⁷ m' : small, 470, 236, { size: 28, color: C.text });
       label(ctx, m >= 7 ? '= 0.000 000 470 m' : '', 470, 272, { size: 17, color: C.dim });
     });
-    caption(ctx, 'A power of ten says how many places the decimal point moves', ph(p, 0.85, 1));
   }
 };
 
@@ -151,9 +145,8 @@ const logScale = {
     alpha(ctx, ph(p, 0.65, 0.85), () => {
       const y = 40 + 6.5 * 36;
       arrow(ctx, 560, y, 310, y, C.amber, 2, 10);
-      tag(ctx, '0.0003: log ≈ −3.5', 560, y - 30, { size: 16, color: C.amber, edge: C.amber });
+      tag(ctx, '0.0003: log ≈ −3.5', 470, 326, { size: 16, color: C.amber, edge: C.amber });
     });
-    caption(ctx, 'A log is the power of ten that makes the number', ph(p, 0.85, 1));
   }
 };
 
@@ -175,8 +168,7 @@ const lnHalving = {
       if (k) line(ctx, lx - 56, ly - 46, lx, ly, C.amber, 2);
       text(ctx, v.toString().slice(0, 5), x, 280 - v * 190 + (k ? 0 : 6), { size: 13, color: C.dim });
     }
-    alpha(ctx, ph(p, 0.6, 0.8), () => tag(ctx, 'each halving: ln drops 0.693', 470, 260, { size: 15, color: C.amber, edge: C.amber }));
-    caption(ctx, 'ln is a logarithm; equal halvings make equal steps down', ph(p, 0.85, 1));
+    alpha(ctx, ph(p, 0.6, 0.8), () => tag(ctx, '−0.693 per halving', 450, 252, { size: 15, color: C.amber, edge: C.amber }));
   }
 };
 
@@ -194,7 +186,6 @@ const shieldingPull = {
     line(ctx, 250, 165, 336, 165, C.amber, Math.max(2, felt * 0.7));
     readout(ctx, 510, 130, `inner electrons: ${inner}`, { size: 17 });
     readout(ctx, 510, 180, `charge felt: +${felt}`, { size: 17, color: C.amber, edge: C.amber });
-    caption(ctx, 'Inner electrons shield the outer electron from the nucleus', ph(p, 0.8, 1));
   }
 };
 

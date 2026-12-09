@@ -2,7 +2,7 @@
  * concepts/scenes-energy.js — pictures of heat, energy and equilibrium (Ember Reach, Teeter).
  */
 
-import { C, ground, label, caption, arrow, panel, readout, thermometer, line, disc, text, tag, alpha, ph, lerp } from './draw.js';
+import { C, ground, label, arrow, panel, readout, thermometer, line, disc, text, tag, alpha, ph, lerp } from './draw.js';
 
 /** Particles jiggling inside a box at a speed set by `temp` (0..1): faster particles get longer motion streaks. */
 function jiggleBox(ctx, x, y, w, h, n, temp, clock, color = '#8f887b', seed = 0) {
@@ -33,7 +33,6 @@ const heatFlow = {
     alpha(ctx, k < 0.95 ? 1 : 0, () => label(ctx, 'heat', 290, 40, { size: 18, color: C.amber }));
     thermometer(ctx, 50, 90, 120, hot, `${Math.round(lerp(80, 50, k))} °C`);
     thermometer(ctx, 540, 90, 120, cold, `${Math.round(lerp(20, 50, k))} °C`);
-    caption(ctx, k > 0.95 ? 'Same temperature: thermal equilibrium' : 'Heat flows from the hotter block to the colder one');
   }
 };
 
@@ -49,7 +48,6 @@ const heatCapacity = {
     readout(ctx, 320, 296, `heat added to each: ${Math.round(q * 1680)} J`, { size: 17 });
     thermometer(ctx, 170, 70, 120, 0.1 + q * 0.8, `+${(q * 8).toFixed(1)} °C`);
     thermometer(ctx, 470, 70, 120, 0.1 + q * 0.2, `+${(q * 2).toFixed(1)} °C`);
-    caption(ctx, 'Heat capacity: the heat needed to raise the temperature by 1 °C', ph(p, 0.8, 1));
   }
 };
 
@@ -59,21 +57,21 @@ const exoEndo = {
   paint(ctx, p, clock) {
     ground(ctx, clock);
     const draw = (cx, out, k) => {
-      ctx.fillStyle = 'rgba(60,72,80,0.45)'; ctx.fillRect(cx - 130, 70, 260, 190);
-      ctx.strokeStyle = C.steel; ctx.lineWidth = 2; ctx.strokeRect(cx - 130, 70, 260, 190);
+      ctx.fillStyle = 'rgba(60,72,80,0.45)'; ctx.fillRect(cx - 105, 70, 210, 190);
+      ctx.strokeStyle = C.steel; ctx.lineWidth = 2; ctx.strokeRect(cx - 105, 70, 210, 190);
       line(ctx, cx - 50, 120, cx + 50, 120, C.pale, 1.5, [5, 5]); line(ctx, cx + 50, 120, cx + 50, 210, C.pale, 1.5, [5, 5]);
       line(ctx, cx + 50, 210, cx - 50, 210, C.pale, 1.5, [5, 5]); line(ctx, cx - 50, 210, cx - 50, 120, C.pale, 1.5, [5, 5]);
       label(ctx, 'system', cx, 165, { size: 17 });
       label(ctx, 'surroundings', cx, 246, { size: 15, color: C.dim });
       [[-1, 0], [1, 0], [0, -1], [0, 1]].forEach(([ux, uy]) => {
-        const a0 = out ? 56 : 104; const a1 = out ? 104 : 60;
+        const a0 = out ? 56 : 96; const a1 = out ? 96 : 60;
         if (k > 0.05 && k < 0.98) arrow(ctx, cx + ux * a0, 165 + uy * a0 * 0.8, cx + ux * a1, 165 + uy * a1 * 0.8, out ? C.amber : '#7fa6c0', 2.5, 9);
       });
-      thermometer(ctx, cx + 150, 80, 110, out ? 0.4 + 0.45 * k : 0.4 - 0.3 * k, out ? 'warms' : 'cools', out ? C.amber : '#7fa6c0');
-      label(ctx, out ? 'exothermic: releases heat' : 'endothermic: absorbs heat', cx, 50, { size: 18, color: out ? C.amber : '#a9c4d6' });
+      thermometer(ctx, cx + 138, 80, 110, out ? 0.4 + 0.45 * k : 0.4 - 0.3 * k, out ? 'warms' : 'cools', out ? C.amber : '#7fa6c0');
+      label(ctx, out ? 'exothermic' : 'endothermic', cx, 50, { size: 18, color: out ? C.amber : '#a9c4d6' });
     };
-    draw(160, true, ph(p, 0.1, 0.45));
-    draw(470, false, ph(p, 0.5, 0.85));
+    draw(150, true, ph(p, 0.1, 0.45));
+    draw(465, false, ph(p, 0.5, 0.85));
   }
 };
 
@@ -92,7 +90,6 @@ const energyRungs = {
     ladder(40, [5, 2, 1]);
     const mix = (a, b) => a.map((v, i) => Math.round(lerp(v, b[i] || 0, w)));
     ladder(340, mix([5, 2, 1, 0, 0, 0], [2, 2, 1, 1, 1, 1]));
-    caption(ctx, 'More rungs within reach: more ways to share the energy', ph(p, 0.8, 1));
   }
 };
 
@@ -110,8 +107,7 @@ const spontaneousBars = {
     label(ctx, 'entropy drive (TΔS)', 425, base + 24, { size: 16 });
     readout(ctx, 320, 50, `temperature ${Math.round(T)} K`, { size: 18 });
     const goes = tds > dH;
-    readout(ctx, 320, 96, goes ? 'happens on its own' : 'does not happen on its own', { size: 17, color: goes ? C.amber : C.pale, edge: goes ? C.amber : C.steel });
-    caption(ctx, 'A spontaneous change happens without being driven from outside', ph(p, 0.85, 1));
+    readout(ctx, 290, 96, goes ? 'spontaneous' : 'not spontaneous', { size: 17, color: goes ? C.amber : C.pale, edge: goes ? C.amber : C.steel });
   }
 };
 
@@ -132,8 +128,7 @@ const dynamicEq = {
     label(ctx, 'A', 60, 270, { size: 20, color: C.amber }); label(ctx, '⇌', 90, 270, { size: 20 }); label(ctx, 'B', 120, 270, { size: 20, color: '#a9c86a' });
     readout(ctx, 540, 90, `A: ${16 - nB}  B: ${nB}`, { size: 17 });
     alpha(ctx, ph(p, 0.65, 0.8), () => { readout(ctx, 540, 140, 'A → B: 3 each second', { size: 15 }); readout(ctx, 540, 180, 'B → A: 3 each second', { size: 15 }); });
-    alpha(ctx, ph(p, 0.65, 0.8), () => label(ctx, 'ringed: changing right now', 300, 250, { size: 15, color: C.dim }));
-    caption(ctx, 'Counts steady, changes still running both ways: dynamic equilibrium', ph(p, 0.8, 1));
+    alpha(ctx, ph(p, 0.65, 0.8), () => label(ctx, 'ringed: changing', 300, 250, { size: 15, color: C.dim }));
   }
 };
 

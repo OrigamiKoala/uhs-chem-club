@@ -2,12 +2,13 @@
  * verify-concepts.mjs — the pictures that go with briefings (src/learn/concepts/), run in Node.
  *
  * Checks that every scene draws at the start, middle and end of its motion with no NaN and something on the plate, stays inside the
- * 640 x 360 logical space, carries a plain alt sentence; that every `see` named by a Learn briefing (or one of its parts) exists; and
+ * 640 x 360 logical space, carries a plain alt sentence, prints no sentence of its own (no caption, no label over four words); that every `see` named by a Learn briefing (or one of its parts) exists; and
  * that the Tour hands the picture to the briefing step it belongs to.
  *
  * Run with `npm run verify:concepts`.
  */
 
+import { readdirSync, readFileSync } from 'node:fs';
 import { makeCtx } from './lib/ctx-stub.mjs';
 import { installUiStub } from './lib/ui-stub.mjs';
 
@@ -17,6 +18,15 @@ const ok = m => console.log(`  ok   ${m}`);
 
 installUiStub();
 const { CONCEPTS, hasConcept, paintConcept, progressAt, LOGICAL_W, LOGICAL_H } = await import('../src/learn/concepts/index.js');
+
+/* ---- no scene calls the caption plate ---- */
+const MAX_WORDS = 4;
+{
+  const dir = new URL('../src/learn/concepts/', import.meta.url);
+  const files = readdirSync(dir).filter(f => f.startsWith('scenes-') && f.endsWith('.js'));
+  const hits = files.filter(f => /\bcaption\s*\(/.test(readFileSync(new URL(f, dir), 'utf8')));
+  hits.length ? hits.forEach(f => fail(`${f}: calls caption(); pictures print no sentences`)) : ok(`${files.length} scene files print no caption`);
+}
 
 /* ---- every scene draws ---- */
 const ids = Object.keys(CONCEPTS);
@@ -34,6 +44,14 @@ for (const id of ids) {
       if (s.calls < 5) { fail(`${id} @ p=${p}: drew almost nothing (${s.calls} calls)`); bad++; }
       if (s.maxX > LOGICAL_W * 1.6 || s.maxY > LOGICAL_H * 1.6) { fail(`${id} @ p=${p}: drew far off the plate (${s.maxX.toFixed(0)}, ${s.maxY.toFixed(0)})`); bad++; }
     }
+  }
+  // A picture carries no sentence (owner rule 2026-12-09): only symbols, names, axis words and readouts. The briefing beside it has the words.
+  const words = str => (String(str).match(/[A-Za-z]{2,}/g) || []).length;
+  const seen = new Set();
+  for (const p of [0, 0.25, 0.5, 0.75, 1]) {
+    const ctx = makeCtx(LOGICAL_W, LOGICAL_H);
+    try { paintConcept(id, ctx, LOGICAL_W, LOGICAL_H, p, 1.7); } catch { continue; }
+    for (const t of ctx.stats.text) if (words(t) > MAX_WORDS && !seen.has(t)) { seen.add(t); fail(`${id}: prints "${t}" (${words(t)} words); a picture labels, it does not explain`); bad++; }
   }
   if (progressAt(id, 0) !== 0 || progressAt(id, sc.dur + 0.5) !== 1) { fail(`${id}: progress does not run then hold`); bad++; }
   if (!bad) ok(`${id} draws`);

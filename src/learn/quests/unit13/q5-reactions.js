@@ -263,7 +263,7 @@ export const STAGES = [
       title: 'Three Kinds',
       briefing: {
         speaker: SPEAKER,
-        parts: [{ title: 'Addition', body: 'An addition reaction joins atoms across a double bond, leaving nothing over: ethene and H–Br became bromoethane alone.' }, { title: 'Substitution', body: 'A substitution reaction swaps one group for another: hydroxide took bromine\'s place on bromoethane, and Br⁻ left.' }, { title: 'Condensation', body: 'A condensation reaction joins two molecules while releasing a small one such as water, as when an acid and an alcohol made an ester.' }],
+        parts: [{ title: 'Addition', see: 'rx-addition', body: 'An addition reaction joins atoms across a double bond, leaving nothing over: ethene and H–Br became bromoethane alone.' }, { title: 'Substitution', see: 'rx-substitution', body: 'A substitution reaction swaps one group for another: hydroxide took bromine\'s place on bromoethane, and Br⁻ left.' }, { title: 'Condensation', see: 'rx-condensation', body: 'A condensation reaction joins two molecules while releasing a small one such as water, as when an acid and an alcohol made an ester.' }],
         body: 'Condensation joins two molecules while releasing a small one such as water.'
       },
       prompt: 'Sort these three reactions into addition, substitution, and condensation.',

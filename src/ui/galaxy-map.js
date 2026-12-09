@@ -402,6 +402,33 @@ export function fitScale(w, h) {
   return Math.min(w / GALAXY_W, h / GALAXY_H);
 }
 
+/**
+ * Compute the chart's CSS/backing height in px so the canvas stays 1:1 (never
+ * stretched) and keeps desktop 2D charts tall enough for overlap-free labels
+ * (fitScale >= LABEL_REF_K = 0.6 -> h >= 420).
+ */
+export function computeChartHeight(nw, {
+  inTerminal = false,
+  isLandscapePhone = false,
+  viewportHeight = 800,
+  roomInTerminal = null,
+  roomInLandscape = null
+} = {}) {
+  const base = Math.round(Math.max(300, Math.min(560, nw * 0.72)));
+  if (isLandscapePhone && roomInLandscape != null) {
+    return Math.max(170, Math.round(roomInLandscape));
+  }
+  if (inTerminal && roomInTerminal != null) {
+    return Math.min(base, Math.max(260, Math.round(roomInTerminal)));
+  }
+  // 2D full-page view (.screen-container): the page scrolls past the banner,
+  // so size to the chart's natural proportion within the viewport rather than
+  // subtracting the banner's offset above it.
+  const vhCap = Math.round(viewportHeight * 0.68);
+  const floor = nw >= 600 ? 420 : 280;
+  return Math.max(floor, Math.min(base, vhCap));
+}
+
 export function clampView(view, w, h) {
   const kMin = fitScale(w, h) * 0.9;
   const kMax = fitScale(w, h) * 9;
@@ -1128,23 +1155,30 @@ export function mountGalaxyMap(root, opts) {
     // Hidden (the other tab is showing): wait for the observer to tell us it has a width.
     if (!rect.width) return;
     const nw = Math.max(280, Math.round(rect.width));
-    let nh = Math.round(Math.max(300, Math.min(560, nw * 0.72)));
-    // A phone held sideways: the chart is the glass that is left under the terminal's header and tabs, no taller, so the
-    // world plate beside it and its Enter key are never a scroll away (a drag on the chart pans it, it does not scroll).
-    if (typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse) and (max-height: 500px) and (orientation: landscape)').matches) {
-      const host = canvas.closest?.('.in-world-terminal, .screen-container');
+    const isLandscapePhone = typeof window !== 'undefined' && Boolean(window.matchMedia?.('(pointer: coarse) and (max-height: 500px) and (orientation: landscape)').matches);
+    const term = canvas.closest?.('.in-world-terminal');
+    const vh = typeof window !== 'undefined' ? (window.visualViewport?.height || window.innerHeight || 800) : 800;
+    let roomInLandscape = null;
+    let roomInTerminal = null;
+    if (isLandscapePhone) {
+      // A phone held sideways: the chart is the glass left under the header and tabs,
+      // so the world plate beside it and its Enter key are never a scroll away.
+      const host = term || canvas.closest?.('.screen-container');
       const hostTop = host ? host.getBoundingClientRect().top - host.scrollTop : -(window.scrollY || 0);
-      const glass = Math.round(window.visualViewport?.height || window.innerHeight || 360);
-      nh = Math.max(170, glass - Math.round(rect.top - hostTop) - 8);
+      roomInLandscape = Math.round(vh) - Math.round(rect.top - hostTop) - 8;
+    } else if (term) {
+      // Inside the 3D terminal overlay, keep the chart + world plate together inside the panel.
+      const termRect = term.getBoundingClientRect();
+      const topInTerm = rect.top - termRect.top + term.scrollTop;
+      roomInTerminal = term.clientHeight - topInTerm - 24 - PLATE_ALLOWANCE;
     }
-    else if (typeof window !== 'undefined') {
-      // Everything under the chart (the world plate) stays on screen with it: the chart takes what is left of the
-      // terminal, or of the window, after a fixed allowance for the plate. It is never taller than it was before.
-      const term = canvas.closest?.('.in-world-terminal');
-      const bottom = term ? term.getBoundingClientRect().bottom - 24 : (window.visualViewport?.height || window.innerHeight || 800) - 16;
-      const room = Math.round(bottom - rect.top - PLATE_ALLOWANCE);
-      nh = Math.min(nh, Math.max(200, room));
-    }
+    const nh = computeChartHeight(nw, {
+      inTerminal: Boolean(term),
+      isLandscapePhone,
+      viewportHeight: vh,
+      roomInTerminal,
+      roomInLandscape
+    });
     const nd = Math.min(2, window.devicePixelRatio || 1);
     if (nw === w && nh === h && nd === dpr) return;
     const first = !sized;

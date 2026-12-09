@@ -727,7 +727,7 @@ export class Table3D extends BenchViewer3D {
   pileSources(kit, state) {
     const out = [];
     for (const c of Object.values(state.zones.containers)) {
-      const pile = kit.pileOf?.(c);
+      const pile = kit.pileOf?.(c, state);
       if (pile && !pile.skip3d) out.push({ id: c.id, at: c.at, pile });
     }
     for (const p of kit.pilesOf?.(state) || []) out.push({ id: p.id, at: p.at, pile: p });
@@ -758,17 +758,6 @@ export class Table3D extends BenchViewer3D {
     if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
     mesh.count = pile.shown ? pile.cap : pile.n;
     mesh.userData.shown = pile.shown ? (pile.key ?? pile.shown.join('')) : null;
-  }
-
-  /** Every pile on the table: a container that is one (`kit.pileOf`) and any a kit stands on its own (`kit.pilesOf`). */
-  pileSources(kit, state) {
-    const out = [];
-    for (const c of Object.values(state.zones.containers)) {
-      const pile = kit.pileOf?.(c);
-      if (pile && !pile.skip3d) out.push({ id: c.id, at: c.at, pile });
-    }
-    for (const p of kit.pilesOf?.(state) || []) out.push({ id: p.id, at: p.at, pile: p });
-    return out;
   }
 
   /** Show as many atoms of each pile as its container holds. */

@@ -7,19 +7,24 @@
  *
  * Every scene is a pure painter of progress `p` in [0, 1] (and an optional `clock` in seconds for idle motion such as jiggling
  * particles), drawn in a 640 x 360 logical space. The card loops it and holds the last frame; reduced motion and a missing canvas show
- * the last frame, which on its own must carry the whole idea. Pure over a 2D context, so Node draws every scene (`verify:concepts`).
+ * the last frame, which on its own must carry the whole idea.
+ * A picture prints no sentence: only symbols, names, axis words and readouts of four words or fewer; the briefing beside it carries
+ * the words (`verify:concepts` fails a scene that calls `caption()` or draws a longer string).
+ * Pure over a 2D context, so Node draws every scene (`verify:concepts`).
  */
 
 import { SCENES_MATTER } from './scenes-matter.js';
 import { SCENES_LIGHT } from './scenes-light.js';
 import { SCENES_ENERGY } from './scenes-energy.js';
 import { SCENES_REACT } from './scenes-react.js';
+import { SCENES_PHYSICAL } from './scenes-physical.js';
+import { SCENES_ORGANIC } from './scenes-organic.js';
 
 export const LOGICAL_W = 640;
 export const LOGICAL_H = 360;
 
 /** id -> { dur: seconds of motion before the hold, alt: one plain sentence saying what the picture shows, paint(ctx, p, clock) }. */
-export const CONCEPTS = { ...SCENES_MATTER, ...SCENES_LIGHT, ...SCENES_ENERGY, ...SCENES_REACT };
+export const CONCEPTS = { ...SCENES_MATTER, ...SCENES_LIGHT, ...SCENES_ENERGY, ...SCENES_REACT, ...SCENES_PHYSICAL, ...SCENES_ORGANIC };
 
 export const hasConcept = id => typeof id === 'string' && Object.prototype.hasOwnProperty.call(CONCEPTS, id);
 

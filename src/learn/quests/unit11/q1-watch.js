@@ -104,6 +104,7 @@ export const STAGES = [
     title: 'Two Vessels',
     briefing: {
       speaker: SPEAKER,
+      see: 'rate-count',
       body: 'Reaction rate is how much product appears each second, measured in moles per liter per second (mol/(L·s)).'
     },
     get prompt() {

@@ -101,14 +101,16 @@ function colourOf(c) {
  * The drawn table paints these dots; the built table stands one instanced body per container on the same slots.
  * Null for a container that is not a pile.
  */
-export function pileOf(c) {
+export function pileOf(c, state = null) {
   if (!c.props?.pile) return null;
   const total = Object.values(c.contents).reduce((a, b) => a + b, 0);
   const r = rectOf(c, SIZES.container);
   const cap = Math.max(c.capacity || 0, Math.ceil(total), 1);
   const { slots, r: dot } = pileSlots(cap, r.w, r.h);
   const n = Math.min(slots.length, Math.max(0, Math.round(total)));
-  return { n, cap: slots.length, slots, r: dot, colour: colourOf(c), molecule: !c.props.pile.el, skip3d: !c.props.pile.el, rect: r };
+  // When a maker fixture drives this product tray, its dress3d renders 3D ball-and-stick molecules instead of an instanced dot pile.
+  const hasMaker = !c.props.pile.el && Boolean(state && Object.values(state.fixtures || {}).some(f => f.kind === 'maker' && f.props?.product === c.id));
+  return { n, cap: slots.length, slots, r: dot, colour: colourOf(c), molecule: !c.props.pile.el, skip3d: hasMaker, rect: r };
 }
 
 /* ------------------------------------------------------------------

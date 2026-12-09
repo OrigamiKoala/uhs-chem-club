@@ -25,6 +25,7 @@ import { setBenchSite } from '../learn/engine/bench-host.js';
 import { benchIsBuilt } from '../learn/engine/instruments.js';
 import { BossArena, BOSS_ARENA_SPOTS } from '../learn/engine/boss-arena.js';
 import { holdLoading } from '../ui/loading-screen.js';
+import { worldThemeStyle } from '../learn/world-themes.js';
 
 /** The mounted game, so a navigation can tear it down. */
 let active = null;
@@ -66,11 +67,11 @@ export function disposeLearnQuest() {
 function shell({ world, quest, body, inWorld, overWorld }) {
   const mod = inWorld ? ' learn-quest-inworld' : (overWorld ? ' learn-quest-overworld' : ' learn-quest-2d');
   return `
-    <div class="screen-container m-screen m-learn-quest${mod}">
+    <div class="screen-container m-screen m-learn-quest${mod}" data-world="${esc(world.id)}" style="${esc(worldThemeStyle(world.id))}">
       <div class="learn-host-bar plate">
         <a href="#/learn/${esc(world.id)}" class="btn-secondary learn-host-back m-tap" style="text-decoration: none;">Leave Bench</a>
         <div class="learn-host-id">
-          <span class="eyebrow">${esc(world.unit)}</span>
+          <span class="eyebrow">${esc(world.world)} · ${esc(world.unit)}</span>
           <span class="learn-host-title">${esc(quest.title)}</span>
           ${(quest.beyondAp || world.beyondAp) ? '<span class="tag tag-dim" style="font-size: var(--fs-label); padding: 1px 5px; margin-left: 0.5rem;">Beyond AP</span>' : ''}
         </div>

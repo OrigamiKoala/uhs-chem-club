@@ -14,6 +14,7 @@ import { openWorldPractice, worldHasPractice, practiceOfferedFlag } from '../lea
 import { openWorldStoryModal } from '../story/story-modal.js';
 import { session } from '../session.js';
 import { showToast } from '../ui/toast.js';
+import { worldThemeStyle } from '../learn/world-themes.js';
 
 /**
  * Open a bench on a walkable world, playing its in-world opening scene first when it has one
@@ -281,10 +282,10 @@ export function renderLearnWorld(container, params = {}) {
   const worked = collectWorked(world);
 
   container.innerHTML = `
-    <div class="screen-container m-screen m-learn-world">
+    <div class="screen-container m-screen m-learn-world" data-world="${esc(world.id)}" style="${esc(worldThemeStyle(world.id))}">
       ${pageHeader({
+        // The banner paints the world's own horizon (`styles/learn-worlds.css`); the image is only its fallback.
         art: '/art/crucible.jpg',
-        video: '/video/crucible_loop.webm',
         artAlt: '',
         title: esc(world.world),
         subtitle: `${esc(world.unit)} · ${esc(world.title)}${prog.liveTotal ? ` · ${prog.questsComplete}/${prog.liveTotal}` : ''}`,

@@ -23,6 +23,7 @@ export const MATTER = {
   Li: ['#a9a08e', '#e9e2d1', '#46423a'],
   Mg: ['#8b8576', '#d3ccba', '#3a372f'],
   Cl37: ['#3d5a20', '#93b567', '#16210b'],
+  Br: ['#5e2a1e', '#a8644c', '#220c07'],
   proton: ['#e59b24', '#ffd98a', '#6b430a'],
   neutron: ['#a39b8c', '#e4ddcc', '#3f3b34'],
   electron: ['#dcd6cc', '#ffffff', '#6b625a'],

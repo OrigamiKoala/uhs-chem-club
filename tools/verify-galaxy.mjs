@@ -133,6 +133,40 @@ for (const [w, h] of [[340, 280], [960, 560]]) {
   }
 }
 
+/* ---- sizing & CSS aspect-ratio guard ---- */
+{
+  // 2D desktop (screen-container): chart must stay tall enough for overlap-free labels (fitScale >= 0.6).
+  const h2d = G.computeChartHeight(1072, { inTerminal: false, viewportHeight: 800 });
+  const k2d = G.fitScale(1072, h2d);
+  h2d >= 420 && k2d >= 0.6
+    ? ok(`2D desktop (1072px wide, 800px tall viewport): chart height ${h2d}px, fitScale ${k2d.toFixed(2)}`)
+    : fail(`2D desktop chart too crushed: height=${h2d}px, fitScale=${k2d.toFixed(2)}`);
+
+  const hTerm = G.computeChartHeight(538, { inTerminal: true, roomInTerminal: 426 });
+  hTerm >= 300 && hTerm <= 426
+    ? ok(`3D terminal (538px wide): chart height ${hTerm}px fits above plate`)
+    : fail(`3D terminal chart height unexpected: ${hTerm}px`);
+
+  const hPhone = G.computeChartHeight(350, { inTerminal: false, viewportHeight: 667 });
+  hPhone >= 280 && hPhone <= 340
+    ? ok(`2D portrait phone (350px wide): chart height ${hPhone}px`)
+    : fail(`2D portrait phone chart height unexpected: ${hPhone}px`);
+
+  const hLand = G.computeChartHeight(520, { isLandscapePhone: true, roomInLandscape: 240 });
+  hLand === 240
+    ? ok(`landscape phone: chart height ${hLand}px matches available glass`)
+    : fail(`landscape phone chart height unexpected: ${hLand}px`);
+
+  // CSS must never set a non-zero min-height on .galaxy-canvas (which stretches the backing buffer vertically).
+  const css = fs.readFileSync(path.join(root, 'src/styles/galaxy.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+  const badMinH = [...css.matchAll(/\.galaxy-canvas\s*\{[^}]*min-height\s*:\s*([^;}\s]+)/g)]
+    .map(m => m[1])
+    .filter(v => !/^0(px|rem|em|%)?$/.test(v));
+  badMinH.length === 0
+    ? ok('galaxy.css does not set a non-zero min-height on .galaxy-canvas')
+    : fail(`galaxy.css sets non-zero min-height on .galaxy-canvas (${badMinH.join(', ')}), which stretches the canvas`);
+}
+
 /* ---- the screen wires it, and it cannot pay XP ---- */
 {
   const star = fs.readFileSync(path.join(root, 'src/screens/starmap.js'), 'utf8');

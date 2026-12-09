@@ -4,7 +4,7 @@
  */
 
 import {
-  C, W, H, ground, jig, label, caption, atom, electron, nucleon, bond, arrow, attraction, panel, readout, ring, line, disc, text, tag,
+  C, W, H, ground, jig, label, atom, electron, nucleon, bond, arrow, attraction, panel, readout, ring, line, disc, text, tag,
   alpha, ph, lerp, win
 } from './draw.js';
 
@@ -55,7 +55,8 @@ const bondMolecule = {
   paint(ctx, p, clock) {
     ground(ctx, clock);
     const j = ph(p, 0.1, 0.45);
-    const brk = ph(p, 0.72, 0.9);
+    // Joined, broken apart, then joined again, so the last frame (all a reduced-motion viewer sees) is the molecule.
+    const brk = ph(p, 0.6, 0.7) * (1 - ph(p, 0.8, 0.92));
     const k = j * (1 - brk);
     const o = [320, 170];
     const h1 = [lerp(150, 284, k), lerp(110, 196, k)];
@@ -65,13 +66,12 @@ const bondMolecule = {
     atom(ctx, h1[0], h1[1], 15, 'H');
     atom(ctx, h2[0], h2[1], 15, 'H');
     atom(ctx, oo[0], oo[1], 24, 'O');
-    const shown = win(p, 0.45, 0.52) * (1 - win(p, 0.7, 0.74));
+    const shown = win(p, 0.45, 0.52) * (1 - win(p, 0.58, 0.62)) + win(p, 0.93, 0.98);
     alpha(ctx, shown, () => {
       line(ctx, 302, 186, 250, 250, C.steel, 1.5);
       tag(ctx, 'bond', 240, 262, { size: 20 });
       tag(ctx, 'one molecule', 320, 82, { size: 20, color: C.amber, edge: C.amber });
     });
-    caption(ctx, p < 0.72 ? 'Atoms held together by bonds make a molecule' : 'Breaking the bonds gives back separate atoms');
   }
 };
 
@@ -93,7 +93,6 @@ const sameElements = {
       atom(ctx, 410, 150, 20, 'O'); atom(ctx, 470, 150, 22, 'C'); atom(ctx, 530, 150, 20, 'O');
       label(ctx, 'CO₂', 470, 232, { size: 30, color: C.text, weight: 700 });
     });
-    caption(ctx, 'The formula counts the atoms of each element in one molecule', ph(p, 0.6, 0.9));
   }
 };
 
@@ -120,7 +119,6 @@ const compoundMixture = {
         atom(ctx, x - 18 + dx, y + dy, 15, 'O'); atom(ctx, x + 18 + dx, y + dy, 15, 'O');
       });
     });
-    caption(ctx, 'Bonded together: a compound. Side by side, no bonds: a mixture', ph(p, 0.75, 1));
   }
 };
 
@@ -131,8 +129,8 @@ const platesBend = {
     ground(ctx, clock);
     ctx.fillStyle = '#5a3a14'; ctx.fillRect(150, 50, 360, 14);
     ctx.fillStyle = '#2c3a46'; ctx.fillRect(150, 266, 360, 14);
-    label(ctx, '+ plate', 116, 57, { size: 20, color: C.amber });
-    label(ctx, '− plate', 116, 273, { size: 20, color: C.pale });
+    label(ctx, '+ plate', 138, 57, { size: 20, color: C.amber, align: 'right' });
+    label(ctx, '− plate', 138, 273, { size: 20, color: C.pale, align: 'right' });
     const paths = [
       { q: '+', bend: 1, y: 165 }, { q: '0', bend: 0, y: 165 }, { q: '−', bend: -1, y: 165 }
     ];
@@ -147,9 +145,7 @@ const platesBend = {
       const color = pp.q === '+' ? '#e59b24' : pp.q === '−' ? '#cfc8b8' : '#6b625a';
       disc(ctx, x, y, 11, color);
       text(ctx, pp.q === '0' ? '' : pp.q, x, y + 1, { size: 18, color: '#1a1815', weight: 700 });
-      if (s > 0.98) label(ctx, pp.q === '0' ? 'no charge: straight on' : pp.q === '+' ? '+ pulled to − plate' : '− pulled to + plate', 590, y + (pp.bend ? 0 : -24), { size: 17, align: 'right', color: C.pale });
     });
-    caption(ctx, 'A charged particle bends toward the opposite plate', ph(p, 0.75, 1));
   }
 };
 
@@ -167,7 +163,6 @@ const shellsFill = {
     readout(ctx, 500, 120, `electrons: ${n}`);
     readout(ctx, 500, 170, `first shell: ${s1}`, { color: s1 === 2 ? C.amber : C.text });
     readout(ctx, 500, 220, `second shell: ${s2}`);
-    caption(ctx, 'An inner shell fills before the next one starts', ph(p, 0.8, 1));
   }
 };
 
@@ -188,10 +183,9 @@ const electronTransfer = {
       if (m < 0.98) arrow(ctx, 230, 70, 380, 70, C.amber, 2.5);
     }
     alpha(ctx, ph(p, 0.75, 0.9), () => {
-      tag(ctx, 'loses one electron', 170, 40, { size: 18 });
-      tag(ctx, 'gains one electron', 460, 40, { size: 18 });
+      tag(ctx, '−1 electron', 170, 40, { size: 18 });
+      tag(ctx, '+1 electron', 460, 40, { size: 18 });
     });
-    caption(ctx, 'An outer electron can leave one atom and join another', ph(p, 0.8, 1));
   }
 };
 
@@ -228,8 +222,7 @@ const successiveIe = {
       alpha(ctx, ph(goes[i], 0.7, 1), () => label(ctx, `${v}`, x + bw / 2, base - hgt - 14, { size: 17, color: C.text }));
     });
     label(ctx, 'kJ/mol to remove', 495, 30, { size: 18, color: C.dim });
-    alpha(ctx, ph(p, 0.5, 0.6), () => { tag(ctx, 'from the shell beneath', 485, 64, { size: 16, color: C.amber, edge: C.amber }); arrow(ctx, 485, 80, 485, 150, C.amber, 2, 8); });
-    caption(ctx, 'The jump: the first electron taken from an inner shell', ph(p, 0.84, 1));
+    alpha(ctx, ph(p, 0.5, 0.6), () => { tag(ctx, 'inner shell', 485, 64, { size: 16, color: C.amber, edge: C.amber }); arrow(ctx, 485, 80, 485, 150, C.amber, 2, 8); });
   }
 };
 
@@ -245,9 +238,7 @@ const atomicRadius = {
     alpha(ctx, ph(p, 0.55, 0.85), () => {
       label(ctx, '1 picometre (pm)', 470, 120, { size: 22, color: C.text });
       label(ctx, '= 0.000 000 000 001 m', 470, 152, { size: 20 });
-      label(ctx, 'a trillionth of a metre', 470, 184, { size: 18, color: C.dim });
     });
-    caption(ctx, 'Atomic radius: from the nucleus to the outer edge of the atom', ph(p, 0.7, 1));
   }
 };
 
@@ -263,8 +254,7 @@ const ionsForm = {
     if (gain > 0.02 && gain < 0.98) electron(ctx, 470 - 140 + gain * 80, 70 + 20 * gain, 6);
     readout(ctx, 170, 262, lose > 0.98 ? 'Li⁺  charge +1' : 'Li  charge 0', { color: lose > 0.98 ? C.amber : C.text });
     readout(ctx, 470, 262, gain > 0.98 ? 'F⁻  charge −1' : 'F  charge 0', { color: gain > 0.98 ? C.amber : C.text });
-    alpha(ctx, ph(p, 0.78, 0.92), () => { label(ctx, 'cation: a + ion', 170, 300, { size: 18 }); label(ctx, 'anion: a − ion', 470, 300, { size: 18 }); });
-    caption(ctx, 'Losing electrons leaves + charge; gaining them leaves − charge', ph(p, 0.85, 1));
+    alpha(ctx, ph(p, 0.78, 0.92), () => { label(ctx, 'cation', 170, 300, { size: 18 }); label(ctx, 'anion', 470, 300, { size: 18 }); });
   }
 };
 
@@ -288,7 +278,6 @@ const seesawAverage = {
     label(ctx, 'mass 6', x6, y + 70, { size: 20 });
     label(ctx, 'mass 7', x7, y + 70, { size: 20 });
     readout(ctx, piv, y + 104, `balance point ${((piv - x6) / (x7 - x6) + 6).toFixed(2)}`, { color: Math.abs(tilt) < 0.01 ? C.amber : C.text });
-    caption(ctx, 'The seesaw balances at the average mass of one atom', ph(p, 0.8, 1));
   }
 };
 
@@ -306,7 +295,7 @@ const moleBatch = {
       const [dx, dy] = jig(k, clock, 1.5);
       disc(ctx, 120 + Math.cos(a) * r + dx, 150 + Math.sin(a) * r + dy, 7, '#8f887b');
     }
-    label(ctx, 'atoms seen through the lens', 120, 62, { size: 16, color: C.dim });
+    label(ctx, 'atoms', 120, 62, { size: 16, color: C.dim });
     // Atoms stream into a batch box while a counter climbs.
     const f = ph(p, 0.1, 0.55);
     for (let k = 0; k < 8; k++) {
@@ -326,7 +315,6 @@ const moleBatch = {
       readout(ctx, 560, 120, '1 mol He: 4 g', { size: 17 });
       readout(ctx, 560, 170, '1 mol C: 12 g', { size: 17 });
     });
-    caption(ctx, 'Atoms are counted in moles, a fixed number of atoms', ph(p, 0.85, 1));
   }
 };
 
@@ -349,8 +337,7 @@ const molesScoops = {
       });
     }
     readout(ctx, 410, 270, `${n} mol`, { color: n === 3 ? C.amber : C.text });
-    alpha(ctx, ph(p, 0.8, 0.95), () => label(ctx, 'molar mass of O: 16 g for each mole', 410, 90, { size: 18 }));
-    caption(ctx, 'Moles = mass ÷ mass of one mole', ph(p, 0.85, 1));
+    alpha(ctx, ph(p, 0.8, 0.95), () => label(ctx, 'molar mass of O: 16 g/mol', 410, 90, { size: 18 }));
   }
 };
 
@@ -370,9 +357,8 @@ const empiricalRatio = {
     alpha(ctx, ph(p, 0.7, 0.85), () => {
       tag(ctx, 'HO', 200 - 40, 230, { size: 22, color: C.amber, edge: C.amber });
       tag(ctx, 'HO', 440 + 40, 120, { size: 22, color: C.amber, edge: C.amber });
-      label(ctx, 'empirical formula: HO (1 to 1)', 320, 262, { size: 24, color: C.text });
+      label(ctx, 'empirical formula: HO (1 to 1)', 320, 300, { size: 24, color: C.text });
     });
-    caption(ctx, 'The empirical formula is the simplest whole-number ratio of atoms', ph(p, 0.8, 1));
   }
 };
 
@@ -392,14 +378,13 @@ const ionicCovalent = {
     alpha(ctx, ph(p, 0.45, 0.55), () => {
       label(ctx, '+', 110, 112, { size: 24, color: C.amber, weight: 700 }); label(ctx, '−', 252, 112, { size: 26, color: C.pale, weight: 700 });
       attraction(ctx, 136, 168, 198, 168);
-      label(ctx, 'electron moved: ions attract', 169, 240, { size: 16 });
+      label(ctx, 'ions', 169, 240, { size: 16 });
     });
     const k = ph(p, 0.5, 0.85);
     const a1 = lerp(400, 445, k); const a2 = lerp(540, 495, k);
     atom(ctx, a1, 150, 24, 'H'); atom(ctx, a2, 150, 24, 'H');
     alpha(ctx, k, () => { electron(ctx, 470, 142, 5); electron(ctx, 470, 158, 5); ring(ctx, 470, 150, 16, C.amber, 1.5, [3, 3]); });
-    alpha(ctx, ph(p, 0.85, 0.95), () => label(ctx, 'a pair held between both', 470, 240, { size: 16 }));
-    caption(ctx, 'Electronegativity decides: one atom takes the electron, or the pair is shared', ph(p, 0.85, 1));
+    alpha(ctx, ph(p, 0.85, 0.95), () => label(ctx, 'shared pair', 470, 240, { size: 16 }));
   }
 };
 
@@ -444,7 +429,6 @@ const coulombPull = {
     line(ctx, x0 + 34, 160, x1 - 40, 160, C.amber, wdt);
     readout(ctx, 320, 236, `distance ${Math.round(d / 3)} pm   charges ${q}+ and ${q}−`, { size: 17 });
     readout(ctx, 320, 92, force < 1.5 ? 'weak pull' : force < 6 ? 'stronger pull' : 'much stronger pull', { color: C.amber, edge: C.amber, size: 18 });
-    caption(ctx, 'Bigger charges and a shorter distance give a stronger attraction', ph(p, 0.85, 1));
   }
 };
 
@@ -456,13 +440,12 @@ const orbitalShapes = {
     const a = ph(p, 0.05, 0.45); const b = ph(p, 0.4, 0.8);
     cloud(ctx, 180, 160, 80, 80, 'rgba(207,200,184,', a);
     disc(ctx, 180, 160, 6, '#b5731c');
-    label(ctx, 's orbital: a sphere', 180, 268, { size: 20, a });
+    label(ctx, 's orbital', 180, 268, { size: 20, a });
     cloud(ctx, 400, 160, 62, 44, 'rgba(229,155,36,', b);
     cloud(ctx, 524, 160, 62, 44, 'rgba(229,155,36,', b);
     disc(ctx, 462, 160, 6, '#b5731c');
     alpha(ctx, b, () => line(ctx, 462, 100, 462, 220, C.dim, 1, [4, 4]));
-    label(ctx, 'p orbital: two lobes', 462, 268, { size: 20, a: b });
-    caption(ctx, 'An orbital is where an electron is likely to be found', ph(p, 0.75, 1));
+    label(ctx, 'p orbital', 462, 268, { size: 20, a: b });
   }
 };
 
@@ -478,9 +461,8 @@ const imfBond = {
     const a = ph(p, 0.35, 0.65);
     attraction(ctx, at[0].h2[0], at[0].h2[1], at[1].o[0], at[1].o[1], a);
     attraction(ctx, at[1].h1[0], at[1].h1[1], at[2].o[0], at[2].o[1], a);
-    alpha(ctx, ph(p, 0.1, 0.3), () => { line(ctx, at[0].h1[0], at[0].h1[1] - 10, 120, 60, C.steel, 1.2); tag(ctx, 'bond: inside a molecule', 130, 50, { size: 17 }); });
-    alpha(ctx, ph(p, 0.6, 0.8), () => tag(ctx, 'attraction between molecules', 420, 290, { size: 17, color: C.amber, edge: C.amber }));
-    caption(ctx, 'Intermolecular forces pull neighbouring molecules together', ph(p, 0.8, 1));
+    alpha(ctx, ph(p, 0.1, 0.3), () => { line(ctx, at[0].h1[0], at[0].h1[1] - 10, 120, 60, C.steel, 1.2); tag(ctx, 'bond', 130, 50, { size: 17 }); });
+    alpha(ctx, ph(p, 0.6, 0.8), () => tag(ctx, 'intermolecular force', 420, 290, { size: 17, color: C.amber, edge: C.amber }));
   }
 };
 
@@ -497,8 +479,7 @@ const dispersion = {
     alpha(ctx, s, () => { label(ctx, 'δ−', 286, 100, { size: 24, color: C.pale }); label(ctx, 'δ+', 150, 100, { size: 24, color: C.amber }); });
     alpha(ctx, t2, () => { label(ctx, 'δ+', 356, 100, { size: 24, color: C.amber }); label(ctx, 'δ−', 490, 100, { size: 24, color: C.pale }); });
     attraction(ctx, 300, 160, 340, 160, ph(p, 0.7, 0.8));
-    label(ctx, 'δ means a small part of a charge', 320, 262, { size: 17, color: C.dim });
-    caption(ctx, 'A brief uneven spread of electrons attracts the neighbour', ph(p, 0.8, 1));
+    label(ctx, 'δ = partial charge', 320, 262, { size: 17, color: C.dim });
   }
 };
 
@@ -518,7 +499,6 @@ const dipoleLine = {
       alpha(ctx, ph(p, 0.55, 0.7), () => { label(ctx, 'δ+', hx, hy - 24, { size: 17, color: C.amber }); label(ctx, 'δ−', bx, by - 32, { size: 17, color: C.pale }); });
     });
     alpha(ctx, ph(p, 0.65, 0.8), () => { attraction(ctx, 175, 130, 296, 130); attraction(ctx, 355, 130, 476, 130); attraction(ctx, 265, 230, 386, 230); });
-    caption(ctx, 'A polar molecule has lasting + and − ends: a dipole', ph(p, 0.8, 1));
   }
 };
 
@@ -539,7 +519,6 @@ const hydrogenBond = {
       label(ctx, 'δ−', ox2 - 4, oy - 30, { size: 18, color: C.pale });
       tag(ctx, 'hydrogen bond', (ox1 + 58 + ox2 - 20) / 2, oy + 60, { size: 18, color: C.amber, edge: C.amber });
     });
-    caption(ctx, 'H on O, N or F is strongly attracted to a neighbour\'s O, N or F', ph(p, 0.75, 1));
   }
 };
 
@@ -556,7 +535,6 @@ const ionDipole = {
       const x = 320 + Math.cos(a) * r; const y = 165 + Math.sin(a) * r;
       water(ctx, x, y, a + lerp(1.2 * (i % 2 ? 1 : -1), 0, k), 0.8);
     }
-    caption(ctx, 'An ion pulls on the oppositely charged ends of water molecules', ph(p, 0.75, 1));
   }
 };
 
@@ -579,7 +557,6 @@ const vaporSurface = {
     label(ctx, 'return', 390, 125, { size: 17, color: C.pale });
     readout(ctx, 560, 120, `vapor: ${nVap}`, { size: 17 });
     alpha(ctx, ph(p, 0.6, 0.8), () => readout(ctx, 560, 170, 'steady', { size: 17, color: C.amber, edge: C.amber }));
-    caption(ctx, 'The pressure of that steady vapor is the vapor pressure', ph(p, 0.75, 1));
   }
 };
 
@@ -593,7 +570,6 @@ const crystalAmorphous = {
     const a = ph(p, 0.05, 0.4); const b = ph(p, 0.4, 0.75);
     alpha(ctx, a, () => { for (let r = 0; r < 5; r++) for (let c = 0; c < 6; c++) disc(ctx, 70 + c * 40 + (r % 2) * 20, 80 + r * 40, 12, '#8f887b'); });
     alpha(ctx, b, () => { for (let k = 0; k < 30; k++) { const x = 370 + ((k * 97) % 200) + Math.sin(k) * 10; const y = 80 + ((k * 53) % 165); disc(ctx, x, y, 12, '#8f887b'); } });
-    caption(ctx, 'A repeating pattern, or none', ph(p, 0.75, 1));
   }
 };
 
@@ -611,7 +587,6 @@ const crossLinked = {
       for (let c = 0; c < 9; c++) { disc(ctx, 360 + c * 28, 90 + r * 70, 9, '#8f887b'); if (c < 8) line(ctx, 369 + c * 28, 90 + r * 70, 379 + c * 28, 90 + r * 70, C.steel, 3); }
     });
     alpha(ctx, ph(p, 0.1, 0.4), () => { [2, 6].forEach(c => [0, 1].forEach(r => line(ctx, 360 + c * 28, 99 + r * 70, 360 + c * 28, 151 + r * 70, C.amber, 3))); });
-    caption(ctx, 'Cross-links hold the chains so they cannot slide apart', ph(p, 0.7, 1));
   }
 };
 
@@ -632,7 +607,7 @@ const ligandRing = {
       water(ctx, x, y, a + Math.PI, 0.72);
       if (k > 0.98) line(ctx, x + Math.cos(a) * 14, y + Math.sin(a) * 14, 320 - Math.cos(a) * 26, 165 - Math.sin(a) * 26, C.amber, 2);
     });
-    alpha(ctx, ph(p, 0.7, 0.85), () => tag(ctx, 'each water molecule is a ligand', 320, 300, { size: 17, color: C.amber, edge: C.amber }));
+    alpha(ctx, ph(p, 0.7, 0.85), () => tag(ctx, 'ligands', 320, 300, { size: 17, color: C.amber, edge: C.amber }));
   }
 };
 
@@ -659,7 +634,7 @@ const chiralMirror = {
     const spin = ph(p, 0.25, 0.8) * Math.PI;
     const sx = Math.cos(spin);
     mol(470, 'C', 'B', sx, sx > 0);
-    alpha(ctx, ph(p, 0.85, 1), () => tag(ctx, 'turned: B and C match, but D is now behind', 470, 318, { size: 15, color: C.amber, edge: C.amber }));
+    alpha(ctx, ph(p, 0.85, 1), () => tag(ctx, 'no match', 470, 318, { size: 15, color: C.amber, edge: C.amber }));
   }
 };
 
@@ -680,7 +655,6 @@ const betaDecay = {
     alpha(ctx, ph(p, 0.1, 0.25) * (1 - ch), () => tag(ctx, 'a neutron', 220, 66, { size: 17 }));
     alpha(ctx, ph(p, 0.45, 0.6), () => { tag(ctx, 'now a proton', 220, 66, { size: 17, color: C.amber, edge: C.amber }); tag(ctx, 'beta particle (an electron)', 500, 62, { size: 17 }); });
     readout(ctx, 220, 270, ch > 0.5 ? 'protons: 4  neutrons: 3' : 'protons: 3  neutrons: 4', { size: 17 });
-    caption(ctx, 'Beta decay: a neutron becomes a proton and throws out an electron', ph(p, 0.8, 1));
   }
 };
 
@@ -692,8 +666,8 @@ const nuclearNotation = {
     text(ctx, 'U', 330, 170, { size: 120, color: C.text, weight: 700 });
     alpha(ctx, ph(p, 0.1, 0.35), () => text(ctx, '238', 246, 110, { size: 44, color: C.amber, weight: 700 }));
     alpha(ctx, ph(p, 0.4, 0.65), () => text(ctx, '92', 252, 232, { size: 44, color: C.pale, weight: 700 }));
-    alpha(ctx, ph(p, 0.2, 0.45), () => { line(ctx, 210, 110, 120, 80, C.steel, 1.5); tag(ctx, 'mass number: protons + neutrons', 150, 60, { size: 16 }); });
-    alpha(ctx, ph(p, 0.5, 0.75), () => { line(ctx, 220, 232, 130, 270, C.steel, 1.5); tag(ctx, 'atomic number: protons', 140, 290, { size: 16 }); });
+    alpha(ctx, ph(p, 0.2, 0.45), () => { line(ctx, 210, 110, 190, 76, C.steel, 1.5); tag(ctx, 'mass number: protons + neutrons', 190, 60, { size: 16 }); });
+    alpha(ctx, ph(p, 0.5, 0.75), () => { line(ctx, 220, 232, 150, 274, C.steel, 1.5); tag(ctx, 'atomic number: protons', 150, 290, { size: 16 }); });
     alpha(ctx, ph(p, 0.75, 0.95), () => label(ctx, 'neutrons = 238 − 92 = 146', 500, 300, { size: 18 }));
   }
 };

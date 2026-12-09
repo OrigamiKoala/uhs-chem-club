@@ -115,23 +115,23 @@ export const STAGES = [
     widget,
     table: rateTable({
       pieces: [
-        stmt('NO3', 'NO₃', { x: 114, y: 10 }),
-        stmt('NO2', 'NO₂', { x: 114, y: 24 }),
-        stmt('CO', 'CO', { x: 114, y: 38 })
+        stmt('NO3', 'NO₃', { x: 118, y: 14 }),
+        stmt('NO2', 'NO₂', { x: 118, y: 28 }),
+        stmt('CO', 'CO', { x: 118, y: 42 })
       ],
       fixtures: [
-        plaqueFixture('steps', 'Two-step path', { x: 46, y: 28 }, [
+        plaqueFixture('steps', 'Two-step path', { x: 48, y: 15 }, [
           'Step 1: NO₂ + NO₂ → NO₃ + NO',
           'Step 2: NO₃ + CO → NO₂ + CO₂',
           'Overall: NO₂ + CO → NO + CO₂'
         ], { w: 78 }),
         // The two steps played as collisions, atom by atom (`rate-steps.js`): which species exist, and when.
-        stepsFixture('viewer', { x: 50, y: 86 }, { mech: 'no2co' })
+        stepsFixture('viewer', { x: 48, y: 54 }, { mech: 'no2co', w: 88, h: 42 })
       ],
       zones: {
-        slots: [{ id: 'ans', label: 'Answer', at: { x: 114, y: 52 }, size: { w: 46, h: 12 } }]
+        slots: [{ id: 'ans', label: 'Answer', at: { x: 118, y: 60 }, size: { w: 46, h: 12 } }]
       }
-    }, { w: 150, h: 112 }),
+    }, { w: 148, h: 80 }),
     hints: [
       'Compare the two steps with the overall equation on the plate.',
       'Look for a substance that appears in the steps but is missing from the overall equation.',

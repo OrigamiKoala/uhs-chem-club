@@ -84,7 +84,7 @@ export const STAGES = [
   {
     id: 's2-split',
     title: 'Ligands Split the d Orbitals',
-    briefing: { speaker: SPEAKER, body: 'Color comes from an energy gap that opens when six ligands approach along the axes and split the five d orbitals. Drag "Ligands" toward Bonded to see which two orbitals rise.' },
+    briefing: { speaker: SPEAKER, see: 'crystal-field', body: 'Color comes from an energy gap that opens when six ligands approach along the axes and split the five d orbitals. Drag "Ligands" toward Bonded to see which two orbitals rise.' },
     prompt: 'Which two d orbitals rise in energy as six ligands approach along the axes?',
     widget,
     table: lodeTable({ pieces: [], fixtures: [cfieldFixture('cf', { x: 75, y: 31 }, { w: 146, h: 56 })] }),

@@ -288,7 +288,7 @@ export const STAGES = [
     });
     return {
       title: 'Using Graham\'s Law',
-      briefing: 'Use Graham\'s law: half-empty time scales with the square root of molar mass.',
+      briefing: { see: 'speed-sqrt', body: 'Use Graham\'s law: half-empty time scales with the square root of molar mass.' },
       prompt: 'What is the molar mass of the unknown gas?',
       entry: { id: 'ans', label: 'Molar mass', unit: 'g/mol' },
       widget,

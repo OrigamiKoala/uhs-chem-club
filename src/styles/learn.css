@@ -5007,8 +5007,8 @@ body.bench-leaning .toast-container {
   aspect-ratio: 16 / 9;
   height: auto;
   margin: 0.5rem auto 0.4rem;
-  background: var(--plate-000, #100f0c);
-  border: 1px solid var(--plate-500, #3c3833);
+  background: var(--plate-000);
+  border: 1px solid var(--plate-500);
 }
 
 .lq-tour-card:has(.lq-concept) {

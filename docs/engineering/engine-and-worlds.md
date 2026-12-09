@@ -939,6 +939,15 @@ Fourth round (2026-11-06): `gestures.js` has a `tap` hit for TAP ZONES (`props.t
 - Site: `src/three/cinderhalo.js` and `cinderhalo/` (`site-plan.js` is the one declaration: crater floors, cuttings, the min-of-walls height field, wall colliders on every cell touching the walk, the six cells, cover boxes, routes through each dog-leg). Layout from `tools/gen-cinderhalo-layout.mjs`; checks `tools/verify-cinderhalo.mjs` on the shared `tools/lib/world-shape-checks.mjs`; cover from the shared `src/three/lib/cover.js`. Cells face along the axes so their box colliders stay boxes and their cover boxes are exact.
 - Traps: a rig with a shield slot stacks two slots, which need 19 units between centres for the first label; the counter's scatter is seeded by the run number, so two counts of one setting differ and a miss must quote the card's kept count, never a fixed number; `nchartFixture` `columns` mode picks an element and reports its heaviest stable nucleus; a partial `TorusGeometry` reports a bounding box far larger than its arc (use an open cylinder segment); the world's `spawn` is `{ pos, lookAt }` as `stage.js` reads it (Thornmere's JSON holds a bare array).
 
+## World themes on the flat screens (2026-12-08)
+
+The 2D bench (`.learn-quest-2d`) and the world screen (`.m-learn-world`) take each world's colours from `src/learn/world-themes.js`, set inline as tokens on the screen container (`worldThemeStyle(id)`), so any rule that reads `--plate-*`, `--border-durasteel`, `--seam-light` or `--text-muted` is tinted without being restated. `src/styles/learn-worlds.css` adds what the plain look has no slot for: the backdrop, the world accent (story line, current stage lamp, stage count, eyebrow) and slightly see-through panel edges.
+
+- **Backdrop:** a static SVG of the world's horizon. Sky and ground colours are the ones in `three/<world>/atmosphere.js`, dimmed toward obsidian and under a CSS scrim; the skyline is what the story puts there (Lanternfall's dark glacier lighthouses, Kettle's foundry, Cinder Halo's reactor). On the world screen it replaces the banner video and only fills the page at 3D Off.
+- **Drawn instrument glass:** a `mix-blend-mode: lighten` layer lifts only the near-black plate toward the world hue, leaving the instrument's lines and spectral colours as drawn.
+- **Amber stays the signal colour:** keys, selections and hover stay amber in every world.
+- `npm run verify:themes` (`tools/verify-world-themes.mjs`): every world has a theme, text and accent reach contrast on every tinted plate (including over the see-through edge), no cyan accent, accents differ, backdrops stay dark and still, and both screens carry the theme.
+
 ## Loading plate (no visible freezes)
 
 Building or entering a 3D scene blocks the main thread. Every such step runs under the loading plate (`src/ui/loading-screen.js`): the plate goes up, the browser paints it, and only then does the work run. It lifts once every hold has ended (shader compiles via `warmWorld`, a bench's module download) and the stage has drawn a few frames of the new scene.

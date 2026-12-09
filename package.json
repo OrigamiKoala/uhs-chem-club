@@ -57,7 +57,8 @@
     "verify:loading": "node tools/verify-loading.mjs",
     "verify:design": "node tools/verify-design.mjs",
     "verify:concepts": "node tools/verify-concepts.mjs",
-    "verify:visuals": "node tools/verify-visuals.mjs"
+    "verify:visuals": "node tools/verify-visuals.mjs",
+    "verify:themes": "node tools/verify-world-themes.mjs"
   },
   "dependencies": {
     "@vercel/analytics": "^2.0.1",

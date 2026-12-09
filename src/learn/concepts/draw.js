@@ -25,7 +25,7 @@ export function label(ctx, str, x, y, { size = 22, color = C.dust, align = 'cent
   alpha(ctx, a, () => text(ctx, str, x, y, { size, color, align, weight }));
 }
 
-/** A caption plate along the bottom: the one line that says what is happening. */
+/** A caption plate along the bottom. Retired 2026-12-09: pictures print no sentences, and `verify:concepts` fails a scene that calls it. */
 export function caption(ctx, str, a = 1) {
   alpha(ctx, a, () => tag(ctx, str, W / 2, H - 26, { size: 20, color: C.text }));
 }

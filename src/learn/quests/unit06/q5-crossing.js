@@ -339,7 +339,7 @@ export const STAGES = [
     return {
       id: 's7-diagram',
       title: 'Skipping the Liquid',
-      briefing: 'The state of water depends on pressure as well as temperature. A phase diagram maps the state at each pressure and temperature.',
+      briefing: { see: 'phase-map', body: 'The state of water depends on pressure as well as temperature. A phase diagram maps the state at each pressure and temperature.' },
       prompt: 'At which pressure does warming ice turn straight into vapor without ever forming liquid water?',
       widget,
       table: matterTable({
