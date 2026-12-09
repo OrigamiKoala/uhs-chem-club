@@ -22,7 +22,7 @@ import { createRunner, stateFromScript } from '../../engine/stagerunner.js';
 import { remember, recall } from '../../engine/predict.js';
 import {
   phTable, selectorFixture, note, pieceIn, dialValue, pourFixture, pourRead, formulaChip, rigParts, tile, rigRead, steady, readingsText,
-  transferParts, transferRead, H_INK, OH_INK, ACID_INK, BASE_INK
+  transferParts, transferRead, pairsFixture, H_INK, OH_INK, ACID_INK, BASE_INK
 } from '../../table/kits/ph.js';
 import { sci, fmt, waterIons, waterKw, formulaStats, isConjugate, KW25 } from '../../engine/phdata.js';
 
@@ -324,9 +324,10 @@ export const STAGES = [
       });
       return phTable({
         pieces: [tile('t-H', 'H', 'H₃O⁺', { x: 180, y: 14 }), tile('t-OH', 'OH', 'OH⁻', { x: 180, y: 36 })],
-        fixtures: [rig.fixture],
+        // Below the board: pure water close up, one water now and then handing a proton to another (an H₃O⁺ and an OH⁻ at once).
+        fixtures: [rig.fixture, pairsFixture('pairs', { x: 86, y: 74 }, { mode: 'swap', w: 120, wh: 18 })],
         zones: { slots: rig.slots }
-      }, { w: 196, h: 54 });
+      }, { w: 196, h: 94 });
     })(),
     hints: [
       'Look at the three column readings on the expression board as you test arrangements.',

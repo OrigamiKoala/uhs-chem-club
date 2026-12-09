@@ -37,6 +37,8 @@ import './ph-buffer.js';
 import './ph-strip.js';
 import './ph-solid.js';
 import './ph-transfer.js';
+import './ph-pairs.js';
+import './ph-hydro.js';
 
 export const PH_KIT_ID = 'ph';
 export const PH_BOUNDS = HEAT_BOUNDS;
@@ -84,10 +86,12 @@ const piece3d = (p, state, c) => {
  * In a flask the spheres are the molecules and ions its legend names. Left as spheres over the plate: the instruments whose spheres are the
  * atoms of one drawn molecule (pour, transfer) or marks on a strip, burette or rig.
  */
-const GLASS_KINDS = new Set(['phflask', 'phmix', 'phneut', 'phrace', 'phscale', 'phsolid']);
+const GLASS_KINDS = new Set(['phflask', 'phmix', 'phneut', 'phrace', 'phscale', 'phsolid', 'phpairs', 'phhydro']);
 
 /** The species each ink of a flask's window stands for, from its own legend (`windowSpecies`). */
 function inkSpecies(f) {
+  const own = fixtureHandler(f.kind)?.inkSpecies;
+  if (own) return own(f);
   if (f.kind !== 'phflask') return () => null;
   let sp;
   try { sp = windowSpecies(windowOf(f.props)); } catch { return () => null; }
@@ -98,7 +102,7 @@ function inkSpecies(f) {
 const glassDress = h => drivenDress({
   windows: (f, state, found) => {
     const species = inkSpecies(f);
-    return found.map(w => ({ ...w, view: 'side', shape: 'tank', depth: Math.min(w.w, w.h) * 0.8, height: Math.min(w.h, 16), liquid: { level: 0.94 }, species, spin: () => 0.5 }));
+    return found.map(w => ({ ...w, view: 'side', shape: 'tank', depth: Math.min(w.w, w.h) * 0.8, height: Math.min(w.h, 16), liquid: { level: 0.94 }, species, spin: () => 0.5, ...(h.glass?.(f) || {}) }));
   },
   rest: (f, state, c, outside) => bodiesDress(f, state, c, paintHandler(h, '3d'), outside)
 });
@@ -168,3 +172,5 @@ export { mixFixture, mixRead, U as MIX_UNIT } from './ph-buffer.js';
 export { stripFixture, stripRead } from './ph-strip.js';
 export { transferParts, transferRead, takeSlot } from './ph-transfer.js';
 export { solidFixture, solidRead, solidAfter, saturatedSpheres } from './ph-solid.js';
+export { pairsFixture, swapScene, countRead } from './ph-pairs.js';
+export { hydroFixture, hydroScene, hydroRarity } from './ph-hydro.js';

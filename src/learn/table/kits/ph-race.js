@@ -20,6 +20,7 @@ import { ionizedCells, cellGrid, ACID_INK, BASE_INK } from './ph-read.js';
 import { RACE, raceCount } from '../../engine/phdata.js';
 import { wobble, scratch } from '../../engine/phmotion.js';
 import './ph-race-tour.js';
+import { buildAcidCard } from '../../engine/conjbase-3d.js';
 
 const DUST = PLATE_COLORS.dust;
 const DIM = PLATE_COLORS.dim;
@@ -28,7 +29,9 @@ const AMBER = PLATE_COLORS.amber;
 const TEXT = PLATE_COLORS.text;
 
 export const SITES = 100;
-const CARD = { hw: 11.5, hh: 9.5 };
+export const CARD = { hw: 11.5, hh: 9.5 };
+/** Where the base's charge cloud is drawn on a card: card units from the card's centre across, from its top edge down. */
+export const SHADE_AT = { x: -2.6, y: 15.1 };
 const W = 166; const H = 70;
 const COL = { a: 23, b: 71 };
 const WIN = { y: 33, s: 28 };
@@ -43,7 +46,7 @@ export const acidCard = (id, acid, at, { rows = [], face = 'acid', label = null,
   id, kind: 'phacid', label: label ?? (face === 'base' ? RACE[acid].base : RACE[acid].acid), at, props: { acid, rows, face, anon, conj }
 });
 
-const CONJ_STYLE = {
+export const CONJ_STYLE = {
   hf: { kind: 'ion', r: 1.15, alpha: 0.56, tag: 'F⁻' },
   hcl: { kind: 'ion', r: 1.55, alpha: 0.36, tag: 'Cl⁻' },
   hbr: { kind: 'ion', r: 1.95, alpha: 0.24, tag: 'Br⁻' },
@@ -71,12 +74,13 @@ function drawShade(ctx, x, y, rx, ry, alpha) {
   ctx.restore();
 }
 
-function drawConjBase(ctx, p, box, sc, ox) {
+function drawConjBase(ctx, p, box, sc, ox, flat = false) {
   const spec = p.props.conj !== false && CONJ_STYLE[p.props.acid];
   if (!spec) return;
-  const cy = box.y0 + 15.1 * sc;
-  const gx = ox - 2.6 * sc;
-  if (spec.kind === 'ion') {
+  const cy = box.y0 + SHADE_AT.y * sc;
+  const gx = ox + SHADE_AT.x * sc;
+  // At 3D On the cloud stands up over the card as a solid (`engine/conjbase-3d.js`); the face keeps the base's name.
+  if (flat) { /* no shade on the face */ } else if (spec.kind === 'ion') {
     drawShade(ctx, gx, cy, spec.r * sc, spec.r * sc, spec.alpha);
   } else if (spec.kind === 'oxy') {
     const a = Math.max(0.16, 0.55 - spec.extra * 0.13);
@@ -98,12 +102,13 @@ function paintCard(ctx, p, state, o) {
   const big = ionText(p.label);
   put(ctx, big, o.x, box.y0 + (rows.length ? 4.0 : 8.5) * sc, Math.max(10, Math.min(3.7 * sc, (box.w - 1.2 * sc) / (Math.max(2, big.length) * 0.56))), { weight: 700, color: '#f4efe6', maxW: box.w - 1 * sc });
   rows.slice(0, 2).forEach((r, i) => put(ctx, ionText(r), o.x, box.y0 + (8.2 + i * 3.3) * sc, Math.max(8.2, 2.25 * sc), { color: '#e5dfd3', weight: 600, maxW: box.w - 1 * sc }));
-  drawConjBase(ctx, p, box, sc, o.x);
+  drawConjBase(ctx, p, box, sc, o.x, Boolean(o.flat));
 }
 
 registerPiece('phacid', {
   kind: { r: 9, rect: CARD, nojoin: true },
   paint: paintCard,
+  piece3d: (p, state, c) => buildAcidCard(p, c),
   faceKey: p => `phacid|${p.label}|${(p.props.rows || []).join('/')}|${p.props.conj !== false ? p.props.acid : 'plain'}|${p.props.anon ? 1 : 0}`,
   printed: p => ionText(p.label)
 });

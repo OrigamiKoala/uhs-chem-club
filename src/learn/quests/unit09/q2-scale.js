@@ -20,7 +20,7 @@
 import { createRunner, stateFromScript, entryNumber } from '../../engine/stagerunner.js';
 import { remember, recall } from '../../engine/predict.js';
 import {
-  phTable, selectorFixture, note, pieceIn, dialValue, scaleFlask, scaleMeter, scaleWindow, scaleRead, strengthText
+  phTable, selectorFixture, note, pieceIn, dialValue, scaleFlask, scaleMeter, scaleWindow, scaleRead, strengthText, pairsFixture
 } from '../../table/kits/ph.js';
 import { scaleSolution, waterIons, sci, fmt, pOf } from '../../engine/phdata.js';
 
@@ -320,9 +320,10 @@ export const STAGES = [
           note('near7', S6_CARDS.near7, { x: 168, y: 12 }),
           note('near14', S6_CARDS.near14, { x: 118, y: 32 })
         ],
-        fixtures: [f.fixture],
+        // The flask's ions at a stated scale, following its dilutions: the acid's H₃O⁺ and water's own (each with an OH⁻) in two tints.
+        fixtures: [f.fixture, pairsFixture('ions', { x: 100, y: 96 }, { mode: 'count', of: 'f1', unit: 1e-8, acid: true, w: 120, wh: 22, label: 'Ions close-up' })],
         zones: { slots: [f.slot, { id: 'ans', label: 'Answer', at: { x: 143, y: 58 }, size: { w: 46, h: 18 } }] }
-      }, { w: 198, h: 78 });
+      }, { w: 198, h: 116 });
     })(),
     hints: [
       'Watch the pH reading as the acid concentration drops past 1.0 × 10⁻⁷ M.',
@@ -393,9 +394,13 @@ export const STAGES = [
       const f = flaskAt('f1', 32, 1, { solute: WATER, label: 'Pure water', w: 54, window: 16, temps: TEMPS, lens: true, lensOnMeter: true });
       return phTable({
         pieces: [scaleMeter('meter', { x: 102, y: 12 }, 'pH')],
-        fixtures: [f.fixture, selectorFixture('pick', 'Neutral = equal H₃O⁺ & OH⁻', { x: 126, y: 48 }, { options: ['Acidic', 'Neutral', 'Basic', ' '], start: 4, w: 60 })],
+        fixtures: [
+          f.fixture, selectorFixture('pick', 'Neutral = equal H₃O⁺ & OH⁻', { x: 126, y: 48 }, { options: ['Acidic', 'Neutral', 'Basic', ' '], start: 4, w: 60 }),
+          // The water's own ions at a stated scale, following the temperature dial: each pair that comes apart is one H₃O⁺ and one OH⁻.
+          pairsFixture('ions', { x: 82, y: 98 }, { mode: 'count', of: 'f1', unit: 1e-8, w: 120, wh: 22, label: 'Ions close-up' })
+        ],
         zones: { slots: [f.slot] }
-      }, { w: 164, h: 78 });
+      }, { w: 164, h: 118 });
     })(),
     hints: [
       'Look at the H₃O⁺ and OH⁻ concentrations on the ion counter at 50 °C.',

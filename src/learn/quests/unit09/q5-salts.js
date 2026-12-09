@@ -20,7 +20,7 @@
 import { createRunner, stateFromScript, entryNumber } from '../../engine/stagerunner.js';
 import { remember, recall } from '../../engine/predict.js';
 import {
-  phTable, selectorFixture, plaqueFixture, note, tag, pieceIn, dialValue, flaskFixture, meterPiece, neutParts, mixOf, flaskSol, concText
+  phTable, selectorFixture, plaqueFixture, note, tag, pieceIn, dialValue, flaskFixture, meterPiece, neutParts, mixOf, flaskSol, concText, hydroFixture
 } from '../../table/kits/ph.js';
 import { ACIDS, fmt, sci, titrationPH } from '../../engine/phdata.js';
 
@@ -68,7 +68,7 @@ function neut(spec, at, o = {}) {
 
 /* ---------------------------------------------------------------- the three "pour until nothing is left" stages */
 
-function pourStage({ id, title, spec, prompt, hints, wantKind, reward }) {
+function pourStage({ id, title, spec, prompt, hints, wantKind, reward, lens = null }) {
   const m = neut(spec, { x: 46, y: 36 });
   const eq = mixAfter(spec, EQUAL_K);
   const what = spec.kind === 'base' ? 'base' : 'acid';
@@ -76,7 +76,8 @@ function pourStage({ id, title, spec, prompt, hints, wantKind, reward }) {
     id, title, prompt, widget,
     table: phTable({
       pieces: [meterPiece('meter', { x: 132, y: 12 })],
-      fixtures: [m.fixture],
+      // Beside the flask, where a stage has one: the salt's ion among water molecules, close up (`ph-hydro.js`).
+      fixtures: [m.fixture, ...(lens ? [hydroFixture('lens', { x: 138, y: 46 }, { of: 'mix', ...lens })] : [])],
       zones: { slots: [m.slot] }
     }, { w: 184, h: 72 }),
     hints,
@@ -149,7 +150,7 @@ export const STAGES = [
   /* ---------------------------------------------------------------- 3 */
   (() => {
     const st = pourStage({
-      id: 's3-weak-acid', title: 'Acetic Acid Used Up', spec: S3, wantKind: 2,
+      id: 's3-weak-acid', title: 'Acetic Acid Used Up', spec: S3, wantKind: 2, lens: { ion: 'acetate', c: 0.05, spectator: 'Na⁺' },
       prompt: 'Which pour of sodium hydroxide exactly neutralizes the acetic acid?',
       hints: [POUR_HINT, 'Check the pH meter when the window shows no acid left—compare it with pH 7.', 'Think about what the acetate ion left behind does in water.']
     });
@@ -171,7 +172,7 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 4 */
   pourStage({
-    id: 's4-weak-base', title: 'Ammonia Used Up', spec: S4, wantKind: 0,
+    id: 's4-weak-base', title: 'Ammonia Used Up', spec: S4, wantKind: 0, lens: { ion: 'nh4', c: 0.05, spectator: 'Cl⁻' },
     prompt: 'Which pour of hydrochloric acid exactly neutralizes the ammonia?',
     hints: [POUR_HINT, 'Check the pH meter when the window shows no base left—compare it with pH 7.', 'Think about what the ammonium ion formed from ammonia does in water.'],
     reward: {
@@ -194,7 +195,11 @@ export const STAGES = [
       widget,
       table: phTable({
         pieces: [meterPiece('meter', { x: 172, y: 10 }), ...SALTS.map((s, i) => tag(`c-${s.key}`, s.name, { x: 172, y: 34 + i * 20 }))],
-        fixtures: [...fl.map(f => f.fixture), plaqueFixture('parents', 'Strong acids and bases', { x: 76, y: 58 }, ['HCl, HNO₃ · NaOH, KOH', 'A salt is made of the ions of an acid and a base'], { w: 108 })],
+        fixtures: [
+          ...fl.map(f => f.fixture), plaqueFixture('parents', 'Strong acids and bases', { x: 50, y: 58 }, ['HCl, HNO₃ · NaOH, KOH', 'A salt is made of the ions of an acid and a base'], { w: 92 }),
+          // A metered salt close up (sodium fluoride): F⁻ now and then takes a proton from water; Na⁺ never does. The unmetered two get none.
+          hydroFixture('lens', { x: 128, y: 53 }, { ion: 'fluoride', c: 0.10, spectator: 'Na⁺', w: 60, wh: 12, label: 'Sodium fluoride close-up' })
+        ],
         zones: { trays, slots: fl.filter(f => f.slot).map(f => f.slot) }
       }, { w: 196, h: 112 }),
       hints: [

@@ -37,6 +37,16 @@ const ENTRIES = [
   { unit: 'unit07', quest: 'q7-titrate', stage: 2, fixture: 'lens', script: [{ place: { piece: 'ph', to: 'slot:tit.mouth' } }, { run: 'tit' }], turn: [{ setDial: { fixture: 'tit', dial: 'press', value: 4 } }, { run: 'tit' }, { run: 'tit' }] },
   { unit: 'unit07', quest: 'q6-stoich', stage: 12, fixture: 'grains' },
   { unit: 'unit08', quest: 'q8-free', stage: 5, fixture: 'cup', script: [{ run: 'cup' }], later: 5 },
+  { unit: 'unit09', quest: 'q1-handover', stage: 6, fixture: 'pairs' },
+  { unit: 'unit09', quest: 'q5-salts', stage: 3, fixture: 'lens', script: [{ run: 'mix' }] },
+  { unit: 'unit09', quest: 'q5-salts', stage: 4, fixture: 'lens', script: [{ run: 'mix' }] },
+  { unit: 'unit09', quest: 'q5-salts', stage: 5, fixture: 'lens' },
+  { unit: 'unit09', quest: 'q4-structure', stage: 2, piece: 'hbr' },
+  { unit: 'unit09', quest: 'q4-structure', stage: 4, piece: 'hclo4' },
+  { unit: 'unit09', quest: 'q4-structure', stage: 5, piece: 'acetic' },
+  { unit: 'unit09', quest: 'q4-structure', stage: 6, piece: 'h2o' },
+  { unit: 'unit09', quest: 'q2-scale', stage: 6, fixture: 'ions', script: [], turn: [{ run: 'f1' }, { run: 'f1' }] },
+  { unit: 'unit09', quest: 'q2-scale', stage: 8, fixture: 'ions', script: [], turn: [{ setDial: { fixture: 'f1', dial: 'T', value: 2 } }] },
   { unit: 'unit06', quest: 'q4-solids', stage: 6, piece: 'metal' },
   { unit: 'unit06', quest: 'q4-solids', stage: 7, piece: 'ionic' },
   { unit: 'unit06', quest: 'q3-boil', stage: 6, fixture: 'inside', turn: [{ setDial: { fixture: 'inside', dial: 'air', value: 2 } }] },
@@ -63,7 +73,7 @@ const anyMats = () => new Proxy({}, { get: (t, k) => (typeof k === 'string' ? (t
 /** Particle shapes drawn on the plate since the last reset: at 3D On a picture must stand up as solids, never as a flat drawing. */
 let shapes = 0;
 const SHAPES = new Set(['arc', 'ellipse', 'quadraticCurveTo', 'bezierCurveTo']);
-const ctx = new Proxy({}, { get: (t, k) => (k === 'measureText' ? () => ({ width: 1 }) : k === 'createLinearGradient' || k === 'createRadialGradient' || k === 'createPattern' ? () => ({ addColorStop() {} }) : SHAPES.has(k) ? () => { shapes++; } : (k in t ? t[k] : () => undefined)), set: (t, k, v) => { t[k] = v; return true; } });
+const ctx = new Proxy({}, { get: (t, k) => (k === 'measureText' ? () => ({ width: 1 }) : k === 'createLinearGradient' || k === 'createRadialGradient' || k === 'createPattern' ? () => ({ addColorStop() {} }) : SHAPES.has(k) ? () => { shapes++; } : (k in t ? t[k] : typeof k === 'string' && k.startsWith('__') ? undefined : () => undefined)), set: (t, k, v) => { t[k] = v; return true; } });
 /** Where every mesh in a dress stands, how big and how turned: two equal signatures are the same picture. */
 const sig = g => {
   let h = 0; let i = 0;
