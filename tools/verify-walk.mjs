@@ -110,7 +110,8 @@ if (!pick.length) {
     scene.add(pad);
     const grid = buildWalkGrid(scene, () => 0, BOUNDS);
     const ctl = rig(() => 0, [], grid);
-    walk(ctl, 1.6, 1 / 60, false);
+    // About 6.7 m of walking (onto the middle of the pad), whatever the walking speed is.
+    walk(ctl, 6.7 / ctl.walkSpeed, 1 / 60, false);
     for (let i = 0; i < 30; i++) ctl.update(1 / 60);
     const z = ctl.basePosition.z, eye = ctl.basePosition.y;
     check(z < -2 && Math.abs(eye - (0.25 + ctl.eyeHeight)) < 0.03,

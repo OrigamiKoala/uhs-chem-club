@@ -1,0 +1,267 @@
+/* ===================================================================
+   pixel.css — 3D Off is a pixel game (`src/pixel/`).
+
+   Two halves:
+   1. THE GAME SCREENS: the walked ship, the worlds and the star map. One small canvas each, scaled up
+      by a whole number with no smoothing.
+   2. THE RESTYLE: every other screen at 3D Off (`body.pixel-mode`, set by `three/tier.js`) keeps its
+      layout but drops what reads as soft and expensive (gradients, blurred drop shadows, wear textures,
+      photo banners) for hard edges, flat fills and a pixel face on headings. The SCOURED PLATE colours
+      stay: obsidian and titanium plates, amber only as the signal.
+   =================================================================== */
+
+:root {
+  --font-pixel: 'Silkscreen', var(--font-display);
+  --px-edge: #080708;
+}
+
+/* ------------------------------------------------------------------ 1. the game screens */
+
+.px-screen {
+  position: fixed;
+  top: var(--hud-h);
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 1;
+  overflow: hidden;
+  background: #080708;
+  pointer-events: auto;
+}
+
+.px-host,
+.px-root { position: absolute; inset: 0; }
+
+.px-game { position: absolute; inset: 0; overflow: hidden; }
+
+.px-canvas,
+.px-star-canvas {
+  display: block;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+  outline: none;
+  touch-action: none;
+}
+
+.px-error {
+  margin: 2rem;
+  color: var(--text-secondary);
+}
+
+/* What [E] will do: a button, so it can be clicked or tapped as well as keyed. */
+.px-prompt {
+  position: absolute;
+  left: 50%;
+  bottom: max(20px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  max-width: calc(100% - 32px);
+  padding: 8px 14px;
+  background: var(--plate-200);
+  color: var(--text-bright);
+  border: 2px solid var(--accent-amber);
+  box-shadow: 4px 4px 0 var(--px-edge);
+  font-family: var(--font-mono);
+  font-size: var(--fs-small);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  z-index: 5;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.px-prompt[hidden] { display: none; }
+.px-prompt:active { transform: translateX(-50%) translate(2px, 2px); box-shadow: 2px 2px 0 var(--px-edge); }
+
+/* Touch: a stick in the bottom-right corner (the HUD card keeps the left). */
+.px-stick {
+  position: absolute;
+  right: max(18px, env(safe-area-inset-right));
+  bottom: max(18px, env(safe-area-inset-bottom));
+  width: 104px;
+  height: 104px;
+  border: 2px solid var(--border-durasteel);
+  background: rgba(8, 7, 8, 0.45);
+  touch-action: none;
+  z-index: 4;
+}
+.px-stick-knob {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 40px;
+  height: 40px;
+  margin: -20px 0 0 -20px;
+  background: var(--plate-400);
+  border: 2px solid var(--text-muted);
+  pointer-events: none;
+}
+.px-screen:has(.px-stick) .px-prompt { bottom: max(132px, env(safe-area-inset-bottom)); }
+
+/* The ship deck's corner card: where you are aboard. */
+.px-hud {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 12px;
+  background: var(--plate-200);
+  border: 2px solid var(--border-durasteel);
+  box-shadow: 4px 4px 0 var(--px-edge);
+  pointer-events: none;
+  z-index: 5;
+}
+.px-hud-place {
+  font-family: var(--font-pixel);
+  font-size: 16px;
+  color: var(--text-bright);
+  text-transform: uppercase;
+}
+.px-hud-room {
+  font-family: var(--font-mono);
+  font-size: var(--fs-caption);
+  letter-spacing: 0.12em;
+  color: var(--accent-gold);
+  text-transform: capitalize;
+}
+
+/* A world's HUD sits over the map; on a narrow screen it moves to the top so the prompt has the bottom. */
+.px-screen .learn-walk-hud { position: absolute; z-index: 6; }
+@media (max-width: 720px), (pointer: coarse) {
+  .px-screen .learn-walk-hud { top: 10px; bottom: auto; left: 10px; }
+}
+.px-screen .learn-sites-popup-scrim { z-index: 20; }
+
+/* The Gardens' card. */
+.px-erebus-hud { position: absolute; top: 12px; left: 12px; right: auto; z-index: 6; }
+.px-erebus-hud .erebus-hud-card { pointer-events: auto; min-width: 220px; }
+.px-erebus-head { display: flex; gap: 0.75rem; align-items: center; margin-bottom: 0.5rem; }
+.px-erebus-title { font-family: var(--font-pixel); font-size: 16px; color: var(--text-bright); text-transform: uppercase; }
+.px-controls { margin: 0.5rem 0 0; font-family: var(--font-mono); font-size: var(--fs-label); color: var(--text-muted); }
+.px-hud .px-controls { margin-top: 4px; max-width: 30ch; line-height: 1.4; }
+.px-screen .learn-walk-card .px-controls { max-width: 34ch; line-height: 1.4; }
+@media (pointer: coarse) { .px-erebus-hud .px-controls { display: none; } }
+
+/* The bridge console's panel over the deck. */
+.px-dialog {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 12px;
+  background: rgba(8, 7, 8, 0.78);
+  overflow: auto;
+}
+.px-dialog[hidden] { display: none; }
+.px-dialog-card {
+  width: min(1080px, 100%);
+  background: var(--plate-100);
+  border: 2px solid var(--border-durasteel);
+  box-shadow: 6px 6px 0 var(--px-edge);
+}
+.px-dialog-head { display: flex; justify-content: flex-end; padding: 8px 8px 0; }
+.px-dialog-body .screen-container { margin: 0 auto; }
+
+/* The star map: chart above, the chosen world's plate below. */
+.px-starmap { display: flex; flex-direction: column; gap: 12px; }
+.px-star-canvas { margin: 0 auto; border: 2px solid var(--border-durasteel); box-shadow: 4px 4px 0 var(--px-edge); }
+.px-plate { padding: 14px 16px; }
+.px-plate-head { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.px-plate-name {
+  margin: 6px 0 2px;
+  font-family: var(--font-pixel);
+  font-size: var(--fs-pixel);
+  font-weight: 400;
+  color: var(--text-bright);
+  text-transform: uppercase;
+}
+.px-plate-place { margin: 0; color: var(--accent-gold); font-size: var(--fs-detail); }
+.px-plate-line { margin: 6px 0 0; color: var(--text-secondary); font-size: var(--fs-body-sm); line-height: 1.5; max-width: 62ch; }
+.px-plate-count { margin: 6px 0 0; font-family: var(--font-mono); font-size: var(--fs-label); color: var(--text-muted); letter-spacing: 0.08em; }
+.px-plate-actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+
+/* ------------------------------------------------------------------ 2. the restyle at 3D Off */
+
+/* No photo backdrop: a still field of pixel stars, one inline 120px tile (nothing to fetch). */
+body.pixel-mode .fallback-backdrop {
+  background-color: #080708 !important;
+  background-image: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120' shape-rendering='crispEdges'><rect x='13' y='21' width='1' height='1' fill='%23a49c90'/><rect x='71' y='9' width='1' height='1' fill='%234a4854'/><rect x='37' y='63' width='1' height='1' fill='%234a4854'/><rect x='97' y='83' width='1' height='1' fill='%23cca56e'/><rect x='5' y='101' width='1' height='1' fill='%234a4854'/><rect x='59' y='113' width='1' height='1' fill='%23a49c90'/></svg>") !important;
+  background-size: 120px 120px !important;
+  background-repeat: repeat !important;
+}
+body.pixel-mode .fallback-backdrop::after { display: none; }
+
+/* Headings take the pixel face. */
+body.pixel-mode .page-title,
+body.pixel-mode .hud-title,
+body.pixel-mode .mobile-menu-title {
+  font-family: var(--font-pixel);
+  font-weight: 400;
+  letter-spacing: 0.04em;
+}
+body.pixel-mode .page-title { font-size: var(--fs-pixel-lg); line-height: 1.1; }
+body.pixel-mode .section-title,
+body.pixel-mode .learn-walk-name,
+body.pixel-mode .learn-sites-heading,
+body.pixel-mode .learn-quest-2d h1,
+body.pixel-mode .learn-quest-2d h2 {
+  font-family: var(--font-pixel);
+  font-weight: 400;
+  letter-spacing: 0.04em;
+}
+
+/* Panels: flat fill, a hard two-pixel edge and a hard offset shadow, no wear layer. */
+body.pixel-mode .plate,
+body.pixel-mode .glass-panel,
+body.pixel-mode .holo-card,
+body.pixel-mode .learn-walk-card,
+body.pixel-mode .in-world-terminal,
+body.pixel-mode .erebus-hud-card {
+  border-width: 2px;
+  box-shadow: 4px 4px 0 var(--px-edge);
+}
+body.pixel-mode .plate::before,
+body.pixel-mode .glass-panel::before { display: none; }
+
+/* Keys: flat colour, a one-pixel bevel drawn as hard inset edges, and a press that moves two pixels. */
+body.pixel-mode .btn-primary,
+body.pixel-mode .btn-secondary,
+body.pixel-mode .btn-chip,
+body.pixel-mode .nav-btn {
+  transition: none;
+}
+body.pixel-mode .btn-primary {
+  background: var(--accent-amber);
+  border: 2px solid var(--px-edge);
+  box-shadow: inset -2px -2px 0 rgba(0, 0, 0, 0.28), inset 2px 2px 0 var(--seam-light), 3px 3px 0 var(--px-edge);
+}
+body.pixel-mode .btn-primary:hover:not(:disabled) {
+  background: var(--lamp-amber);
+  transform: none;
+  box-shadow: inset -2px -2px 0 rgba(0, 0, 0, 0.28), inset 2px 2px 0 var(--seam-light), 3px 3px 0 var(--px-edge);
+}
+body.pixel-mode .btn-secondary {
+  border-width: 2px;
+  box-shadow: inset -2px -2px 0 rgba(0, 0, 0, 0.35), inset 2px 2px 0 var(--seam-light), 3px 3px 0 var(--px-edge);
+}
+body.pixel-mode .btn-secondary:hover:not(:disabled) { transform: none; }
+body.pixel-mode .btn-primary:active:not(:disabled),
+body.pixel-mode .btn-secondary:active:not(:disabled) {
+  transform: translate(2px, 2px);
+  box-shadow: inset 2px 2px 0 rgba(0, 0, 0, 0.35), 1px 1px 0 var(--px-edge);
+}
+body.pixel-mode .tag { border-width: 2px; }
+
+/* The bench's own drawings stay as drawn; only its frame changes. */
+body.pixel-mode .learn-quest-2d .lq-stage,
+body.pixel-mode .learn-quest-2d .lq-deck,
+body.pixel-mode .learn-quest-2d .lq-rail { box-shadow: 4px 4px 0 var(--px-edge); }
+
+@media (prefers-reduced-motion: reduce) {
+  .px-prompt:active { transform: translateX(-50%); }
+}

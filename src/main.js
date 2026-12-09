@@ -93,6 +93,22 @@ async function bootstrapApp() {
   // 3. Start Client Router immediately (foreground displays with zero network delay)
   const router = new Router(appContainer);
   router.init();
+  // Switching 3D on or off redraws the screen in the other form: the walked ship, star map and worlds are
+  // pixel maps at 3D Off (`src/pixel/`) and the 3D scene at 3D On. A bench redraws itself (`learn-quest.js`).
+  // Turning 3D on builds the renderer under the loading plate first, so wait for it.
+  tierManager.subscribe(tier => {
+    const hash = window.location.hash;
+    if (/^#\/learn\/[^/]+\/[^/]+/.test(hash)) return;
+    if (!/^#\/(bridge|starmap|quest|learn\/[^/]+)\/?$/.test(hash)) return;
+    if (tier === 'T1') { router.handleRoute(); return; }
+    const t0 = performance.now();
+    const wait = () => {
+      if (window.location.hash !== hash) return;
+      if (stage.renderer) router.handleRoute();
+      else if (performance.now() - t0 < 15000) requestAnimationFrame(wait);
+    };
+    requestAnimationFrame(wait);
+  });
   endBootLoading();
 
   // 4. Fetch Initial Bootstrap Config & User State asynchronously

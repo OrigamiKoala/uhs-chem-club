@@ -15,6 +15,8 @@ import { openWorldStoryModal } from '../story/story-modal.js';
 import { session } from '../session.js';
 import { showToast } from '../ui/toast.js';
 import { worldThemeStyle } from '../learn/world-themes.js';
+import { tierManager } from '../three/tier.js';
+import { hasPixelWorld, mountLearnWorldWalk } from '../pixel/world-walk.js';
 
 /**
  * Open a bench on a walkable world, playing its in-world opening scene first when it has one
@@ -273,6 +275,12 @@ export function renderLearnWorld(container, params = {}) {
     return;
   }
 
+  // 3D Off: the world is walked as its pixel map (`src/pixel/world-walk.js`).
+  if (!tierManager.is3D() && hasPixelWorld(world.id)) {
+    renderPixelWorld(container, world);
+    return;
+  }
+
   if (stage.cameraRig) {
     stage.cameraRig.moveTo('starmap');
   }
@@ -312,12 +320,36 @@ export function renderLearnWorld(container, params = {}) {
   maybeOfferStory(world, { returningFromBench: Boolean(sessionStorage.getItem('avalon_learn_last_site')) });
 }
 
+/** A Learn world at 3D Off: its pixel map to walk, under the same HUD and Quests list as the 3D walk. */
+function renderPixelWorld(container, world) {
+  let returning = false;
+  try { returning = Boolean(sessionStorage.getItem('avalon_learn_last_site')); } catch (e) { /* private mode */ }
+  container.innerHTML = `
+    <div class="px-screen" data-world="${esc(world.id)}" style="${esc(worldThemeStyle(world.id))}">
+      <div class="px-host"></div>
+      <div class="px-hud-slot"></div>
+    </div>
+  `;
+  let game = null;
+  const touch = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
+  renderWalkHud(container.querySelector('.px-hud-slot'), world, {
+    openSite: questId => Boolean(game?.openFromList(questId)),
+    controls: touch ? 'Drag the stick to walk. Tap a bench to work there.' : 'Walk with WASD or the arrow keys. Press E at a bench to work there.'
+  });
+  mountLearnWorldWalk(container.querySelector('.px-host'), world, {
+    openBench: questId => { window.location.hash = `#/learn/${world.id}/${questId}`; }
+  }).then(g => { game = g; });
+  bindPracticeKeys(container);
+  maybeOfferPractice(world);
+  maybeOfferStory(world, { returningFromBench: returning });
+}
+
 /**
  * The HUD worn while walking a Learn world, plus the Quests / Worked Problems modal.
  * The modal scrim is a direct sibling of `.learn-walk-hud` so its z-index stacks cleanly
  * above the HUD and canvas.
  */
-function renderWalkHud(container, world) {
+function renderWalkHud(container, world, { openSite = null, controls = '' } = {}) {
   const prog = worldProgress(world);
   const worked = collectWorked(world);
   const nq = nextQuest(world);
@@ -343,6 +375,7 @@ function renderWalkHud(container, world) {
           ${practiceKey(world)}
           <a href="#/learn" class="btn-secondary quest-btn-sm learn-walk-back" style="text-decoration: none;">All Worlds</a>
         </div>
+        ${controls ? `<p class="px-controls">${esc(controls)}</p>` : ''}
       </div>
 
       <div class="learn-walk-card learn-walk-card-collapsed">
@@ -426,6 +459,12 @@ function renderWalkHud(container, world) {
       const questId = link.dataset.questId;
       if (!questId) return;
       if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+      if (openSite) {
+        // The pixel walk: stand the player at the bench and open it (a quest with no bench is a plain link).
+        if (scrim) scrim.classList.add('hidden');
+        if (openSite(questId)) e.preventDefault();
+        return;
+      }
       const w3d = world3dFor(world.id);
       const site = w3d?.siteForQuest(questId);
       if (!site || site.built === false) return;

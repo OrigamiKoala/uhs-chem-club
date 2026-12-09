@@ -10,6 +10,7 @@ import { tierManager } from "../three/tier.js";
 import { playCinematic } from "../ui/cinematic.js";
 import { openCampaignStoryModal, openWorldStoryModal } from "../story/story-modal.js";
 import { currentWorld, worldProgress, nextQuest, isQuestComplete } from "../learn/progress.js";
+import { mountShipDeck } from "../pixel/ship-deck.js";
 
 let unsubscribeBridge = null;
 
@@ -41,12 +42,55 @@ export function renderBridge(container) {
     return Math.max(0, Math.min(reached, TOTAL_STAGES));
   }
 
+  // 3D Off: the Avalon is walked as a pixel deck (`src/pixel/ship-deck.js`); this panel opens from the
+  // bridge console on it. `panel` is where the panel is drawn: the console's dialog, or the page itself.
+  let panel = container;
+  if (tierManager.currentTier !== "T4") {
+    container.innerHTML = `
+      <div class="px-screen px-ship">
+        <div class="px-host"></div>
+        <div class="px-hud">
+          <span class="px-hud-place">The Avalon</span>
+          <span class="px-hud-room"></span>
+          <p class="px-controls">${matchMedia("(pointer: coarse)").matches ? "Drag the stick to walk. Tap a console to use it." : "Walk with WASD or the arrow keys. Press E at a console to use it."}</p>
+        </div>
+        <div class="px-dialog" hidden role="dialog" aria-modal="true" aria-label="Bridge console">
+          <div class="px-dialog-card">
+            <div class="px-dialog-head"><button type="button" class="terminal-close-btn px-dialog-close">Close</button></div>
+            <div class="px-dialog-body"></div>
+          </div>
+        </div>
+      </div>
+    `;
+    const dialog = container.querySelector(".px-dialog");
+    panel = dialog.querySelector(".px-dialog-body");
+    const roomEl = container.querySelector(".px-hud-room");
+    const closeConsole = () => {
+      dialog.hidden = true;
+      dialog.classList.remove("px-dialog-open");
+      container.querySelector(".px-canvas")?.focus({ preventScroll: true });
+    };
+    const openConsole = () => {
+      dialog.hidden = false;
+      dialog.classList.add("px-dialog-open");
+      dialog.querySelector(".px-dialog-close")?.focus();
+    };
+    dialog.querySelector(".px-dialog-close").addEventListener("click", closeConsole);
+    dialog.addEventListener("click", e => { if (e.target === dialog) closeConsole(); });
+    dialog.addEventListener("keydown", e => { if (e.key === "Escape") closeConsole(); });
+    mountShipDeck(container.querySelector(".px-host"), {
+      openConsole,
+      onRoom: name => { roomEl.textContent = name ? name.toLowerCase() : ""; }
+    });
+  }
+
   function render() {
     const isT4 = tierManager.currentTier === "T4";
     if (isT4) {
       container.innerHTML = "";
       return;
     }
+    if (!panel.isConnected) return;
 
     const p = session.player || {};
     const t = session.team || {};
@@ -97,7 +141,7 @@ export function renderBridge(container) {
 
     const condClass = activeEv?.polarity === "bad" ? "danger" : activeEv?.polarity === "good" ? "live" : "";
 
-    container.innerHTML = `
+    panel.innerHTML = `
       <div class="screen-container m-screen m-bridge">
         <header class="bridge-head">
           <div class="bridge-identity">
@@ -151,7 +195,7 @@ export function renderBridge(container) {
       </div>
     `;
 
-    container.querySelector(".bridge-quest-cta")?.addEventListener("click", async (e) => {
+    panel.querySelector(".bridge-quest-cta")?.addEventListener("click", async (e) => {
       e.preventDefault();
       if (!stage.canVoyage?.("erebus")) {
         openWorldStoryModal("erebus", {
@@ -168,7 +212,7 @@ export function renderBridge(container) {
       window.location.hash = "#/quest";
     });
 
-    container.querySelector("#bridge-story-dossier-btn")?.addEventListener("click", () => {
+    panel.querySelector("#bridge-story-dossier-btn")?.addEventListener("click", () => {
       openCampaignStoryModal();
     });
   }

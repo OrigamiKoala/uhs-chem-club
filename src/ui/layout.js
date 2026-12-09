@@ -23,9 +23,11 @@ export function pageHeader(opts = {}) {
     }
   }
 
+  // At 3D Off (the pixel game) the photo and film banners are left out: they cost more to fetch than the game.
+  const pixel = typeof document !== 'undefined' && document.body?.classList.contains('pixel-mode');
   return `
     <header class="glass-panel page-header">
-      ${(art || video) ? `
+      ${(art || video) && !pixel ? `
         <div class="panel-banner ${tall ? 'tall' : ''}">
           ${video ? `
             <video class="banner-video" poster="${art || ''}" playsinline autoplay loop muted preload="auto">

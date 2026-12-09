@@ -22,6 +22,7 @@ Avalon is the UHS Chemistry Club's competition and learning portal for middle- a
 - `src/npc/` — Pure NPC crew data, sim, talk, and world intro/symptom definitions.
 - `src/story/` — Fifth Guild mystery data (`saga.js`, `quest-story.js`, `lore.js`, `story-modal.js`).
 - `src/screens/` & `src/ui/` — DOM screens, route views, shared UI, explainers, and 2D canvas cutscenes (`ui/cutscene/`).
+- `src/pixel/` — The 3D Off pixel game: ship deck, star map, world and Erebus walks, on maps baked from the 3D worlds by `tools/gen-pixel-maps.mjs` (re-bake after a layout change; `verify:pixel` catches stale maps).
 - `api/[...route].js` & `apps-script/` — Vercel serverless proxy and Google Sheets backend.
 
 ## Teaching Doctrine (Learn Track)
@@ -41,6 +42,18 @@ Full rules in `PRODUCT.md`. Non-negotiables:
 - **Physical honesty & 2D/3D parity:** Flat things (spectra, graphs, Lewis/skeletal notation) stay flat; spatial concepts (orbitals, lattices, molecules) use 3D at 3D On and fall back cleanly in `.learn-quest-2d` at 3D Off. What is drawn is what is graded.
 - **3D & performance:** No physical overlaps (`tools/lib/overlap.mjs`, 0.06 m tolerance). Never lock pointer. Fixed pooled `PointLight`s only (`src/three/lamp-pool.js`). Merge static props; keep shadows resting when idle (`shadow-pace.js`); no `backdrop-filter` over live canvas; DPR capped 1.5; warm worlds/crews before first frame.
 - **UI lifecycle:** `mountConsole` must be the final statement in Charge Gardens stage render.
+
+## Keeping the 3D Off pixel game in step
+
+At 3D Off the ship, star map, Learn worlds and Erebus ring are a pixel game (`src/pixel/`, details in `docs/engineering/engine-and-worlds.md`). Its maps are baked from the 3D code, so **every change to the 3D game must be carried over in the same change**:
+
+- **Any edit to a world, the ship or Erebus under `src/three/`** (layout, props, terrain, materials, `world-data/*.json`, a bench's position): re-bake with `node tools/gen-pixel-maps.mjs <key>` (all places: no key; `--png` writes previews to `tools/pixel-previews/` to look at). Keys are in `src/pixel/places.js`. Commit the changed `src/pixel/maps/*.json`.
+- **Walking speed:** the 3D walk (`fps-controls.js`) and the pixel walks (`ship-deck.js`, `world-walk.js`) move together; `verify:pixel` holds their floors.
+- **New Learn world:** add it to `PLACES` in `src/pixel/places.js` (`worldId`, `module`, `className`, `sources`), bake it, and make sure its name only uses letters in `src/pixel/font.js`. Benches, the boss arena, the landing pad, the crew and the planet's look are read from the world's own data; nothing else needs listing.
+- **New or moved bench, crew member, post or lead:** nothing to add by hand. Re-bake if the 3D layout moved, then run the check below; it fails if a bench or crew spot can't be walked to or a crew route has no path.
+- **New or moved ship terminal:** update `STATIONS` in `src/pixel/ship-deck.js` (spot, route, prompt label and the short name drawn on the deck) to match `interactiveTerminals` in `src/three/ship.js`, then re-bake `ship`.
+- **New screen that has a 3D view:** give it a pixel counterpart when `!tierManager.is3D()`, and add its route to the redraw list in `src/main.js` if it should switch live when 3D is toggled. Plain DOM screens need nothing: `body.pixel-mode` restyles them through `src/styles/pixel.css`.
+- **Check:** `npm run verify:pixel` (part of `npm run verify`). It fails when a map is older than any `src/three/` file it is baked from, and names the re-bake command.
 
 ## Aesthetic — "SCOURED PLATE"
 

@@ -23,6 +23,7 @@ import { createTransmissionElement } from '../ui/transmission.js';
 import { QUEST1_STORY } from '../story/quest1.js';
 import { renderFieldManualModal } from '../ui/field-manual.js';
 import { runWithLoading } from '../ui/loading-screen.js';
+import { mountErebusWalk } from '../pixel/world-walk.js';
 
 const QUEST_ID = 'q1';
 
@@ -260,6 +261,9 @@ export function renderQuest(container) {
 
   // Initialize 3D Quest Scene unless on Tier 1
   const isT4 = tierManager.currentTier === 'T4';
+  // 3D Off: the Gardens are walked as a pixel map (`src/pixel/world-walk.js`) and the chamber is deployed
+  // from a pylon on it, as at T4.
+  const pixelWalk = !isT4 && tierManager.currentTier === 'T1';
 
   // A player who flew here and walked down the Avalon's ramp has already
   // arrived: the descent film would be a second, different landing.
@@ -288,6 +292,7 @@ export function renderQuest(container) {
   }
 
   function renderErebusHUD() {
+    if (pixelWalk) { renderErebusWalk(); return; }
     container.innerHTML = `
       <div class="erebus-world-hud">
         <div class="erebus-hud-card" style="min-width: 220px;">
@@ -310,6 +315,37 @@ export function renderQuest(container) {
           deployChamber(idx);
         }
       });
+    });
+  }
+
+  /** The Gardens on foot at 3D Off: the baked map, the pylons on it, and the same progress card as at T4. */
+  function renderErebusWalk() {
+    const touch = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches;
+    container.innerHTML = `
+      <div class="px-screen">
+        <div class="px-host"></div>
+        <div class="erebus-world-hud px-erebus-hud">
+          <div class="erebus-hud-card">
+            <div class="px-erebus-head">
+              <a href="#/bridge" class="btn-secondary quest-btn-sm" style="text-decoration: none;">Bridge</a>
+              <span class="px-erebus-title">The Charge Gardens</span>
+            </div>
+            ${renderGardensMap({ clearedCount: maxStageReached, currentStageIdx: Math.min(maxStageReached, TOTAL_STAGES - 1), compact: true })}
+            <p class="px-controls">${touch ? 'Drag the stick or tap the ground to walk.' : 'Walk with WASD or the arrow keys, or click the ground.'}</p>
+          </div>
+        </div>
+      </div>
+    `;
+    container.querySelectorAll('.gardens-map-pylon.reachable, .gardens-map-pylon.cleared').forEach(dot => {
+      dot.addEventListener('click', () => {
+        const idx = parseInt(dot.getAttribute('data-stage-idx'), 10);
+        if (!isNaN(idx) && idx <= maxStageReached) loadStage(idx);
+      });
+    });
+    mountErebusWalk(container.querySelector('.px-host'), {
+      cleared: () => maxStageReached,
+      nextIdx: () => (maxStageReached === 0 && !hasSeenTutorial()) ? -1 : navMaxIdx(),
+      deploy: idx => loadStage(idx)
     });
   }
 
@@ -442,7 +478,7 @@ export function renderQuest(container) {
         <div class="quest-hud-overlay">
           <div class="quest-hud-top">
             <div class="quest-nav-cluster">
-              <button type="button" id="quest-exit-btn" class="btn-secondary quest-btn-sm" title="${isT4 ? 'Return to Erebus surface' : 'Return to bridge'}">
+              <button type="button" id="quest-exit-btn" class="btn-secondary quest-btn-sm" title="${isT4 || pixelWalk ? 'Return to Erebus surface' : 'Return to bridge'}">
                 Exit
               </button>
               <button type="button" id="prev-stage-btn" class="btn-secondary quest-btn-sm" disabled title="Previous stage" aria-label="Previous stage">
@@ -467,7 +503,7 @@ export function renderQuest(container) {
       };
 
       q('#quest-exit-btn')?.addEventListener('click', () => {
-        if (isT4) exitChamber();
+        if (isT4 || pixelWalk) exitChamber();
         else window.location.hash = '#/bridge';
       });
       q('#next-stage-btn')?.addEventListener('click', () => goStage(0));
@@ -563,7 +599,7 @@ export function renderQuest(container) {
         <!-- Top HUD -->
         <div class="quest-hud-top">
           <div class="quest-nav-cluster">
-            <button type="button" id="quest-exit-btn" class="btn-secondary quest-btn-sm" title="${isT4 ? 'Return to Erebus surface' : 'Return to bridge'}">
+            <button type="button" id="quest-exit-btn" class="btn-secondary quest-btn-sm" title="${isT4 || pixelWalk ? 'Return to Erebus surface' : 'Return to bridge'}">
               Exit
             </button>
             <button type="button" id="prev-stage-btn" class="btn-secondary quest-btn-sm" title="Previous stage" aria-label="Previous stage">
@@ -735,7 +771,7 @@ export function renderQuest(container) {
     });
 
     q('#quest-exit-btn')?.addEventListener('click', () => {
-      if (isT4) {
+      if (isT4 || pixelWalk) {
         exitChamber();
       } else {
         window.location.hash = '#/bridge';
@@ -1262,6 +1298,8 @@ export function renderQuest(container) {
           stage.setWorldWaypoint({ x: at[0], z: at[2], label: site.label });
         }
       }
+    } else if (pixelWalk) {
+      renderErebusWalk();
     } else {
       loadStage(maxStageReached === 0 && !hasSeenTutorial() ? -1 : currentStageIdx);
     }
@@ -1293,7 +1331,7 @@ export function renderQuest(container) {
           }
           // Only jump the player forward if they have not started playing yet, and
           // never on a completed quest — there, stage 1 is a deliberate replay start.
-          if (!isT4 && currentStageIdx === 0 && maxStageReached < TOTAL_STAGES) loadStage(navMaxIdx());
+          if (!isT4 && !pixelWalk && currentStageIdx === 0 && maxStageReached < TOTAL_STAGES) loadStage(navMaxIdx());
         }
       }
     }

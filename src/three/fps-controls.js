@@ -52,8 +52,8 @@ export class FpsControls {
     this.touchMode = false;
 
     // Speeds & kinematics
-    this.walkSpeed = 4.2; // m/s
-    this.sprintSpeed = 7.0; // m/s
+    this.walkSpeed = 7.6; // m/s
+    this.sprintSpeed = 12.6; // m/s
     this.jumpSpeed = 5.2; // m/s
     this.gravity = 18.0; // m/s^2
     this.verticalVelocity = 0;

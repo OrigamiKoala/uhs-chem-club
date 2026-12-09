@@ -110,6 +110,8 @@
   --fs-display-lg: 1.8rem;
   --fs-hero: 2.4rem;        /* screen titles */
   --fs-numeral: 3.2rem;     /* single large readouts */
+  --fs-pixel: 1.5rem;       /* Silkscreen at 3D Off: drawn on an 8px grid, so only 24px and 32px stay crisp */
+  --fs-pixel-lg: 2rem;
 
   --text-primary: #dcd6cc;   /* crisp warm titanium */
   --text-secondary: #a49c90; /* legible subtext */

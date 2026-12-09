@@ -1,0 +1,223 @@
+/**
+ * world-walk.js — A world on foot at 3D Off: the Learn worlds and Erebus (the Charge Gardens).
+ *
+ * The ground is the world's baked map (`places.js`, `tools/gen-pixel-maps.mjs`); where things stand is the
+ * world's own JSON, the same file the 3D world is built from. Benches are worked by walking up to them, as
+ * in 3D ("Work at Bench 3 - ..."); a lamp stands over the next one, a tick over each finished one and a lock
+ * over each that is still sealed, and an amber chevron at the screen's edge points to the next one while it
+ * is out of view. The Avalon stands on the landing pad: walk up to it to go back aboard.
+ */
+import { mountPixelGame } from './game.js';
+import { placeForWorld } from './places.js';
+import { PixelCrew } from './crew.js';
+import { marker, shipSprite } from './sprites.js';
+import { placeLabels } from './font.js';
+import { world3dFor } from '../learn/worlds3d.js';
+import { isQuestComplete, isQuestOpen, nextQuest, questStatus } from '../learn/progress.js';
+import { openLineCard } from '../ui/npc-card.js';
+import erebusData from '../three/world-data/erebus.json' with { type: 'json' };
+
+/** True when this Learn world (or 'erebus') has a baked map to walk. */
+export function hasPixelWorld(worldId) {
+  return Boolean(placeForWorld(worldId));
+}
+
+const LAST_SITE = 'avalon_learn_last_site';
+
+/** Where the Avalon stands on a world: its landing pad. */
+function padOf(data) {
+  const lm = (data.landmarks || []).find(l => l.asset === 'landing-pad');
+  if (lm) return [lm.pos[0], lm.pos[2]];
+  if (data.pad?.pos) return [data.pad.pos[0], data.pad.pos[2]];
+  return null;
+}
+
+const xz = p => [p[0], p[p.length - 1]];
+
+/** A walk mount that waits for its map, and gives up quietly if the player left first. */
+async function mountWhenLoaded(host, key, build) {
+  let place;
+  try {
+    place = await (await import('./map-load.js')).loadPlace(key);
+  } catch (err) {
+    console.error('Pixel map failed to load:', err);
+    host.innerHTML = '<p class="px-error">This map could not be loaded. Reload the page to try again.</p>';
+    return null;
+  }
+  if (!host.isConnected) return null;
+  return build(place);
+}
+
+/** What a bench is called on the map: 'Bench 7 - Photoelectron Spectroscopy' -> 'Bench 7' (the prompt gives the rest). */
+export function shortName(label) {
+  return String(label).split(/\s+[-–]\s+/)[0];
+}
+
+/**
+ * Walk a Learn world. `host` is the element the game fills; `openBench(questId)` opens a bench (the caller
+ * routes to it).
+ */
+export function mountLearnWorldWalk(host, world, { openBench }) {
+  const key = placeForWorld(world.id);
+  const w3d = world3dFor(world.id);
+  const data = w3d?.data || {};
+  let fromSite = null;
+  try { fromSite = sessionStorage.getItem(LAST_SITE); sessionStorage.removeItem(LAST_SITE); } catch (e) { /* private mode */ }
+
+  return mountWhenLoaded(host, key, place => {
+    const benches = [];
+    for (const q of world.quests) {
+      const site = w3d?.siteForQuest(q.id);
+      if (site && site.built !== false) {
+        benches.push({ quest: q, site, at: xz(site.approachPos || site.pos), plate: xz(site.pos), label: site.label });
+      } else if (q.arena === 'boss' && data.arena?.player) {
+        const p = xz(data.arena.player);
+        benches.push({ quest: q, site: null, at: p, plate: p, label: q.title });
+      }
+    }
+
+    let spawn = xz(data.spawn?.pos || data.spawn || place.spawn);
+    let face = 'up';
+    const back = fromSite && benches.find(b => b.site?.id === fromSite);
+    if (back) { spawn = back.at; face = 'up'; }
+    const pad = padOf(data);
+    const crew = new PixelCrew(place, key, data);
+    crew.syncCarry();
+
+    const sealedLine = b => {
+      if (b.quest.arena === 'boss') return `Opens once every bench on ${world.world} is finished.`;
+      const prev = world.quests.slice(0, b.quest.index).reverse().find(q => q.status === 'live' && !q.optional && !isQuestComplete(q));
+      const prevBench = prev && benches.find(x => x.quest.id === prev.id);
+      return prevBench ? `Opens once ${prevBench.label} is finished.` : 'Opens once the bench before it is finished.';
+    };
+
+    const open = b => {
+      if (!isQuestOpen(world, b.quest) && !isQuestComplete(b.quest)) {
+        openLineCard({ name: b.label, role: 'Sealed', lines: [sealedLine(b)] });
+        return;
+      }
+      if (b.site) { try { sessionStorage.setItem(LAST_SITE, b.site.id); } catch (e) { /* private mode */ } }
+      openBench(b.quest.id);
+    };
+
+    const benchTargets = benches.map(b => ({
+      x: b.at[0], z: b.at[1], hitX: b.plate[0], hitZ: b.plate[1], reach: 2.6,
+      label: `Work at ${b.label}`, act: () => open(b)
+    }));
+    const padTarget = pad ? [{ x: pad[0], z: pad[1], reach: 7, label: 'Board the Avalon', act: () => { window.location.hash = '#/bridge'; } }] : [];
+
+    // Bench names over the benches (the prompt gives the full name), and the ship's on the pad; 4 px a metre.
+    const names = placeLabels([
+      ...benches.map(b => ({ x: b.plate[0], z: b.plate[1], text: shortName(b.label), lift: 22, b })),
+      ...(pad ? [{ x: pad[0], z: pad[1] + 5, text: 'Avalon', lift: 46 }] : [])
+    ], 4);
+
+    const game = mountPixelGame(host, {
+      place, cellPx: 2, spawn, face, speed: 9, runSpeed: 15,
+      ariaLabel: `${world.world}. Arrow keys or WASD walk, E works at the bench in front of you.`,
+      targets: () => [...benchTargets, ...padTarget, ...crew.targets()],
+      sprites: t => {
+        const out = crew.sprites();
+        // Parked on the pad: 36 × 42 pixels is about 9 × 10 m at 4 pixels a metre, inside a 10 m pad.
+        if (pad) out.push({ x: pad[0], z: pad[1] + 5, img: shipSprite(2) });
+        const next = nextQuest(world);
+        for (const b of benches) {
+          const st = questStatus(world, b.quest);
+          let img = null;
+          if (st === 'complete') img = marker('tick');
+          else if (next && b.quest.id === next.id) { if (Math.floor(t / 700) % 2 === 0) img = marker('lamp'); }
+          else if (st === 'locked') img = marker('lock');
+          if (img) out.push({ x: b.plate[0], z: b.plate[1], img, lift: 10, layer: 2 });
+        }
+        return out;
+      },
+      labels: () => {
+        const next = nextQuest(world);
+        return names.map(l => ({ ...l, color: l.b ? (next && l.b.quest.id === next.id ? '#f5b742' : '#dcd6cc') : '#cca56e' }));
+      },
+      guide: () => {
+        const next = nextQuest(world);
+        const b = next && benches.find(x => x.quest.id === next.id);
+        return b ? { x: b.plate[0], z: b.plate[1] } : null;
+      },
+      update: (dt, player) => crew.update(dt, player),
+      onDispose: () => crew.dispose()
+    });
+
+    /** Stand the player at a bench (for the Quests list) and open it. */
+    game.openFromList = questId => {
+      const b = benches.find(x => x.quest.id === questId);
+      if (!b) return false;
+      game.teleport(b.at[0], b.at[1], 'up');
+      open(b);
+      return true;
+    };
+    return game;
+  });
+}
+
+/* ------------------------------------------------------------------ Erebus */
+
+let lastPylon = null;
+
+/**
+ * Walk the Charge Gardens. `cleared()` is how many pylons are lit; `nextIdx()` the stage the next pylon
+ * opens (the tutorial is -1); `deploy(idx)` opens a stage.
+ */
+export function mountErebusWalk(host, { cleared, nextIdx, deploy }) {
+  const sites = erebusData.sites || [];
+  const lander = (erebusData.landmarks || []).find(l => l.asset === 'lander');
+  return mountWhenLoaded(host, 'erebus', place => {
+    const spawn = lastPylon != null && sites[lastPylon] ? xz(sites[lastPylon].approachPos || sites[lastPylon].pos) : xz(erebusData.spawn.pos);
+    const targets = sites.map((s, i) => {
+      const at = xz(s.approachPos || s.pos), plate = xz(s.pos);
+      return {
+        x: at[0], z: at[1], hitX: plate[0], hitZ: plate[1], reach: 2.6,
+        label: `Deploy chamber at ${s.label}`,
+        act: () => {
+          const lit = cleared();
+          if (i > lit) {
+            openLineCard({ name: s.label, role: 'Dark', lines: [`This pylon lights once pylon ${lit + 1} is lit.`] });
+            return;
+          }
+          lastPylon = i;
+          deploy(i < lit ? i : nextIdx());
+        }
+      };
+    });
+    if (lander) {
+      const p = xz(lander.pos);
+      targets.push({ x: p[0], z: p[1], reach: 8, label: 'Board the Avalon', act: () => { window.location.hash = '#/bridge'; } });
+    }
+    const names = placeLabels([
+      ...sites.map((s, i) => ({ x: s.pos[0], z: s.pos[2], text: String(i + 1), lift: 24, i })),
+      ...(lander ? [{ x: lander.pos[0], z: lander.pos[2], text: 'Avalon', lift: 30 }] : [])
+    ], 4);
+    return mountPixelGame(host, {
+      place, cellPx: 2, spawn, face: 'up', speed: 9, runSpeed: 15,
+      ariaLabel: 'The Charge Gardens. Arrow keys or WASD walk, E deploys the chamber at the pylon in front of you.',
+      targets: () => targets,
+      sprites: t => {
+        const lit = cleared();
+        const out = [];
+        sites.forEach((s, i) => {
+          const p = xz(s.pos);
+          let img = null;
+          if (i < lit) img = marker('tick');
+          else if (i === lit && Math.floor(t / 700) % 2 === 0) img = marker('lamp');
+          if (img) out.push({ x: p[0], z: p[1], img, lift: 12, layer: 2 });
+        });
+        return out;
+      },
+      labels: () => {
+        const lit = cleared();
+        return names.map(l => ({ ...l, color: l.i == null ? '#cca56e' : l.i === lit ? '#f5b742' : l.i < lit ? '#97bd58' : '#8c8376' }));
+      },
+      guide: () => {
+        const lit = cleared();
+        const s = sites[Math.min(lit, sites.length - 1)];
+        return lit < sites.length && s ? { x: s.pos[0], z: s.pos[2] } : null;
+      }
+    });
+  });
+}

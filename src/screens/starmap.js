@@ -17,6 +17,7 @@ import { WORLDS } from "../learn/curriculum.js";
 import { worldStatus, worldProgress, isQuestComplete, currentWorld } from "../learn/progress.js";
 import { openWorldStoryModal, openCampaignStoryModal } from "../story/story-modal.js";
 import { mountGalaxyMap } from "../ui/galaxy-map.js";
+import { mountPixelStarMap } from "../pixel/star-map.js";
 import { ACTS, getEpisode } from "../story/saga.js";
 
 const SECTORS = [
@@ -367,7 +368,17 @@ export function renderStarMap(container) {
   }
 
   const galaxyRoot = container.querySelector("[data-galaxy-root]");
-  if (galaxyRoot) {
+  if (galaxyRoot && !tierManager.is3D()) {
+    // 3D Off: the same chart as pixel art, with the Avalon flying the lanes (`src/pixel/star-map.js`).
+    activeGalaxy = mountPixelStarMap(galaxyRoot, {
+      nodes: galaxyNodes(cleared, isComplete),
+      currentId: currentWorld()?.id || null,
+      reducedMotion: Boolean(session.reduceMotion),
+      onAction: (id) => {
+        if (id === "erebus-enter") handleSector01Enter();
+      }
+    });
+  } else if (galaxyRoot) {
     activeGalaxy = mountGalaxyMap(galaxyRoot, {
       nodes: galaxyNodes(cleared, isComplete),
       acts: ACTS.map(a => ({ id: a.id, label: a.title.split(":")[0] })),

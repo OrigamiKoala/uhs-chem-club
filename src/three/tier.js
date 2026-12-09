@@ -148,6 +148,8 @@ class TierManager {
 
     if (typeof document !== 'undefined' && document.body) {
       document.body.classList.toggle('tier-t4', tier === 'T4');
+      // 3D Off is the pixel game (`src/pixel/`): its styles key off this class.
+      document.body.classList.toggle('pixel-mode', tier === 'T1');
     }
 
     // Toggle backdrop visibility

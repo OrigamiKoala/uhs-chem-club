@@ -122,6 +122,18 @@ typography:
     fontWeight: 700
     lineHeight: 1
     letterSpacing: "normal"
+  pixel:
+    fontFamily: "Silkscreen, Quantico, sans-serif"
+    fontSize: "1.5rem"
+    fontWeight: 400
+    lineHeight: 1.1
+    letterSpacing: "0.04em"
+  pixel-lg:
+    fontFamily: "Silkscreen, Quantico, sans-serif"
+    fontSize: "2rem"
+    fontWeight: 400
+    lineHeight: 1.1
+    letterSpacing: "0.04em"
 rounded:
   sm: "0px"
   md: "0px"
@@ -200,7 +212,7 @@ components:
 <!-- impeccable:design-map -->
 Name: Avalon
 Colors: primary: accent-amber #e59b24; secondary: accent-gold #cca56e; tertiary: accent-green #78a142; neutral: plate-200 #161519; primary: lamp-amber #f5b742; secondary: accent-rust #ab5722 (+11 more in the sidecar)
-Fonts: Quantico; type scale label 0.6875 (11px), caption 0.75, small 0.8, detail 0.88, body-sm 0.95, body 1, headline 1.05, lead 1.15, heading 1.3, display 1.55, display-lg 1.8, hero 2.4, numeral 3.2 (rem, tokens --fs-*)
+Fonts: Quantico; Silkscreen for headings at 3D Off (pixel 1.5, pixel-lg 2: multiples of its 8px grid); type scale label 0.6875 (11px), caption 0.75, small 0.8, detail 0.88, body-sm 0.95, body 1, headline 1.05, lead 1.15, heading 1.3, display 1.55, display-lg 1.8, hero 2.4, numeral 3.2, pixel 1.5, pixel-lg 2 (rem, tokens --fs-*)
 Spacing: xs 4px, sm 8px, md 16px, lg 24px, xl 28px, hud 64px
 Radius: sm 0px, md 0px, lg 0px, full 9999px, chamfer 10px, chamfer-sm 6px
 North Star: "The Scoured Plate"
