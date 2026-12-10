@@ -16,7 +16,8 @@ import {
   cellsOpen, loggedArrangements, waysOf, shakesOf, occupiedCells, sig, WELL, LID_LOSS, whereIs, seededRng
 } from './heat-read.js';
 import { bondAtoms, inkOfElement, phaseDots } from './heat-parts.js';
-import { glide, bathShown, speedAt, tempInk, chamberFlight, replayHeat, curvePath, curveAt, curveShown, curveFoot, contentTopOf, latticeLayout, cupParts, BLOCK_GLIDE_S, LEAD_MEET } from './heat-motion.js';
+import { moleculeOf, ATOM_INK, atomRadius } from './heat-mols.js';
+import { glide, bathShown, speedAt, vigour, tempInk, chamberFlight, replayHeat, curvePath, curveAt, curveShown, curveFoot, contentTopOf, latticeLayout, cupParts, BLOCK_GLIDE_S, LEAD_MEET } from './heat-motion.js';
 import { isCommitted, isRevealed } from './commit-gate.js';
 void replayHeat;
 
@@ -657,6 +658,7 @@ function paintStack(ctx, f, state, b) {
     const sumCol = p.neutralSum ? PLATE_COLORS.text : PHOS;
     line(fmtSide(r.lhs) || '—', fmtSide(r.rhs) || '—', 18.0, { color: sumCol, weight: 700 });
   }
+  paintStackStrip(ctx, F, f, r, b.clock > 0 ? b.clock : 0);
   if (!p.hideSum) say(ctx, `${p.symbol || 'ΔH'} ${r.empty ? '—' : signedKJ(r.dH)} kJ`, F.x(f.size.w - 2), F.y(f.size.h - 3.2), F.size(2.9, 6.5), { align: 'right', weight: 700, color: AMBER });
   if (p.ladder) {
     // The energy ladder: it starts at the reactants' level, and each card in the stack steps down (heat given out) or up (heat taken in)
@@ -682,6 +684,69 @@ function paintStack(ctx, f, state, b) {
       ctx.beginPath(); ctx.moveTo(F.x(x), F.y(yOf(acc))); ctx.lineTo(F.x(x + sw), F.y(yOf(acc))); ctx.stroke();
     });
     ctx.lineWidth = 1;
+  }
+}
+
+/**
+ * The stack's molecules (Hess benches with room under the sum): what the stacked steps start from, the molecules one step makes and the
+ * next uses (two copies that meet and go, again and again), and what they end with. Each species is drawn as its molecule
+ * (`heat-mols.js`); halves are doubled so every molecule is whole.
+ */
+function paintStackStrip(ctx, F, f, r, clock) {
+  const x0 = 2; const x1 = f.size.w - (f.props.ladder ? 16 : 2);
+  const y0 = 22.5; const y1 = f.size.h - 7;
+  if (y1 - y0 < 8 || r.empty) return;
+  const made = {}; const used = {};
+  for (const c of r.cards) {
+    const t = cardTerms(c);
+    for (const [n, sp] of t.rhs) made[sp] = (made[sp] || 0) + n;
+    for (const [n, sp] of t.lhs) used[sp] = (used[sp] || 0) + n;
+  }
+  const mid = Object.keys(made).filter(sp => used[sp]).map(sp => [Math.min(made[sp], used[sp]), sp]);
+  const groups = [r.lhs, mid, r.rhs];
+  const half = groups.flat().some(([n]) => Math.abs(n - Math.round(n)) > 1e-6);
+  const gw = (x1 - x0) / 3;
+  const L = Math.min(1.5, (y1 - y0) / 6, gw / 5.5);
+  groups.forEach((list, gi) => {
+    const mols = [];
+    for (const [n, sp] of list) for (let k = 0; k < Math.min(4, Math.round(n * (half ? 2 : 1))); k++) mols.push(sp);
+    const shown = mols.slice(0, 6);
+    const cols = shown.length > 3 ? 2 : 1;
+    const rows = Math.ceil(shown.length / cols);
+    shown.forEach((sp, i) => {
+      const cx = x0 + gi * gw + gw * (((i % cols) + 0.5) / cols);
+      const cy = y0 + (y1 - y0) * ((Math.floor(i / cols) + 0.5) / Math.max(1, rows));
+      const m = moleculeOf(sp);
+      // Each molecule shrinks to fit its cell, so neighbours in a crowded group never touch.
+      const colW = gw / cols; const rowH = (y1 - y0) / Math.max(1, rows);
+      const ex = Math.max(...m.xy.map(([ax]) => Math.abs(ax))) + 0.6;
+      const ey = Math.max(...m.xy.map(([, ay]) => Math.abs(ay))) + 0.6;
+      const Lm = Math.min(L, (colW * (gi === 1 ? 0.3 : 0.42)) / ex, (rowH * 0.45) / ey);
+      // The middle group: the copy one step makes and the copy the next uses meet and go.
+      const ph = gi === 1 ? (clock * 0.45 + i * 0.2) % 1 : 0;
+      const copies = gi === 1 ? [-1, 1] : [0];
+      for (const side of copies) {
+        const dx = side * (1 - ph) * colW * 0.18;
+        ctx.globalAlpha = gi === 1 ? 1 - ph : 1;
+        const at = m.xy.map(([ax, ay]) => [cx + dx + ax * Lm, cy + ay * Lm]);
+        for (const [a, bb, order] of m.bonds) drawBondFlat(ctx, F, at[a], at[bb], order);
+        m.atoms.forEach((el, k) => { ctx.fillStyle = ATOM_INK[el] || inkOfElement(el); ctx.beginPath(); ctx.arc(F.x(at[k][0]), F.y(at[k][1]), Math.max(1, F.len(atomRadius(el) * Lm * 0.42)), 0, Math.PI * 2); ctx.fill(); });
+      }
+      ctx.globalAlpha = 1;
+    });
+  });
+  ctx.fillStyle = DIM;
+  say(ctx, '→', F.x(x0 + gw), F.y((y0 + y1) / 2), F.size(2.2, 6), { color: DIM, align: 'center' });
+  say(ctx, '→', F.x(x0 + 2 * gw), F.y((y0 + y1) / 2), F.size(2.2, 6), { color: DIM, align: 'center' });
+}
+/** A flat bond of `order` lines between two points. */
+function drawBondFlat(ctx, F, a, b, order) {
+  const dx = b[0] - a[0]; const dy = b[1] - a[1]; const d = Math.hypot(dx, dy) || 1;
+  const nx = -dy / d; const ny = dx / d;
+  ctx.strokeStyle = DUST; ctx.lineWidth = 1;
+  for (let n = 0; n < order; n++) {
+    const off = (n - (order - 1) / 2) * 0.22;
+    ctx.beginPath(); ctx.moveTo(F.x(a[0] + nx * off), F.y(a[1] + ny * off)); ctx.lineTo(F.x(b[0] + nx * off), F.y(b[1] + ny * off)); ctx.stroke();
   }
 }
 
@@ -840,10 +905,11 @@ function paintPlot(ctx, f, state, b) {
     // Bars sit lower with their numbers right beside them and ONE label each (no duplicate labels).
     drawCompBars(ctx, F, b, px + pw + 3.5, py + 3.2, totalW - pw - 3.5, ph - 1.2, g.dH, g.TdS, { words: p.words, showNums: !p.hideTug });
   } else if (!p.hideTug) {
-    const y = f.size.h - 3.2;
+    // Below the sliding temperature label, so the two never share a line.
+    const y = f.size.h - 1.7;
     say(ctx, p.words ? `HEAT ${signedKJ(r.dH)}   ENTROPY ${signedKJ(r.TdS)}` : `ΔH ${signedKJ(r.dH)}   TΔS ${signedKJ(r.TdS)}`, F.x(f.size.w / 2), F.y(y), F.size(2.1, 5.8), { color: DUST, align: 'center', maxW: F.len(f.size.w * 0.55) });
   }
-  if (!p.hideDG) say(ctx, `${p.words ? 'NET' : 'ΔG'} ${signedKJ(r.dG)} kJ`, F.x(f.size.w - 2.5), F.y(f.size.h - 3.0), F.size(2.5, 6.2), { color: AMBER, weight: 700, align: 'right' });
+  if (!p.hideDG) say(ctx, `${p.words ? 'NET' : 'ΔG'} ${signedKJ(r.dG)} kJ`, F.x(f.size.w - 2.5), F.y(f.size.h - 1.9), F.size(2.5, 6.2), { color: AMBER, weight: 700, align: 'right' });
 }
 
 function paintGibbsBars(ctx, f, state, b) {
@@ -855,30 +921,77 @@ function paintGibbsBars(ctx, f, state, b) {
   say(ctx, `ΔH ${signedKJ(dH)} kJ   T = ${Math.round(T)} K`, F.x(f.size.w / 2), F.y(f.size.h - 3.2), F.size(2.1, 5.8), { align: 'center', color: DUST, maxW: F.len(f.size.w - 6) });
 }
 
+/** The energy ladder beside a warm sample: `LADDER_N` particles on `LADDER_RUNGS` evenly spaced rungs. */
+export const LADDER_N = 12;
+export const LADDER_RUNGS = 10;
+/**
+ * The rung each of the ladder's particles stands on at temperature `Tc` (°C): the shares follow the Boltzmann rule, p(n) ∝ e^(−n·ε/kT),
+ * and particle `i` takes the rung where the running share passes (slot + ½) ÷ N. `turn` rotates the slots, so particles trade rungs while
+ * the shares stay as the temperature says.
+ *
+ * DRAWN LARGER THAN LIFE, as the kit's motion is (`vigour`): from 10 °C to 90 °C kT grows by only 28 %, which would barely move a
+ * dozen particles, so kT is taken as growing with `vigour` (about four times over that range). The direction and the rule are real:
+ * a warmer sample spreads over more rungs.
+ */
+export function ladderRungs(Tc, turn = 0) {
+  const x = 0.23 / vigour(Tc);
+  const q = Math.exp(-x);
+  const out = [];
+  for (let i = 0; i < LADDER_N; i++) {
+    const slot = (i * 5 + turn) % LADDER_N;
+    const target = (slot + 0.5) / LADDER_N;
+    // Geometric shares: the share at or below rung n is 1 − q^(n+1).
+    let n = Math.ceil(Math.log(1 - target) / Math.log(q) - 1);
+    n = Math.max(0, Math.min(LADDER_RUNGS - 1, n));
+    out.push(n);
+  }
+  return out;
+}
+
 function paintWarm(ctx, f, state, b) {
   const F = frameOf(b);
   const r = warmRead(state, f.id);
   const { top } = cupGeometry(f, b.lay);
-  // A sample whose particles move faster as it is warmed: a streak as long as the temperature.
+  const live = b.clock > 0;
+  const shownT = glide(`${b.scope || ''}warm:${f.id}`, b.clock, f.props.Ts[0], r.T);
+  // Left: the sample's particles in a box, moving faster as it warms.
+  const bw = (f.size.w - 9) * 0.45; const bh = 13;
   ctx.fillStyle = '#100f0c';
-  ctx.fillRect(F.x(3), F.y(top + 1), F.len(f.size.w - 6), F.len(11));
+  ctx.fillRect(F.x(3), F.y(top + 1), F.len(bw), F.len(bh));
   ctx.strokeStyle = STEEL;
-  ctx.strokeRect(Math.round(F.x(3)) + 0.5, Math.round(F.y(top + 1)) + 0.5, Math.round(F.len(f.size.w - 6)), Math.round(F.len(11)));
+  ctx.strokeRect(Math.round(F.x(3)) + 0.5, Math.round(F.y(top + 1)) + 0.5, Math.round(F.len(bw)), Math.round(F.len(bh)));
   const streak = F.len(0.8 + (r.T + 40) / 90 * 2.6);
   ctx.strokeStyle = PHOS; ctx.fillStyle = PHOS;
   const tri = u => { const m = ((u % 2) + 2) % 2; return m < 1 ? m : 2 - m; };
-  const shownT = glide(`${b.scope || ''}warm:${f.id}`, b.clock, f.props.Ts[0], r.T);
   const sp = speedAt(shownT);
   for (let i = 0; i < 6; i++) {
     // Live: each particle bounces about the box at a speed that goes as the square root of the kelvin temperature. Still: the streak.
-    const x = b.clock > 0 ? F.x(5 + (f.size.w - 10) * tri(i * 0.37 + b.clock * 0.16 * sp * (0.8 + (i % 3) * 0.2))) : F.x(8 + i * ((f.size.w - 16) / 5));
-    const y = b.clock > 0 ? F.y(top + 2 + 9 * tri(i * 0.53 + b.clock * 0.13 * sp * (0.9 + (i % 2) * 0.3))) : F.y(top + 3.2 + (i % 2) * 5.2);
+    const x = live ? F.x(4.5 + (bw - 3) * tri(i * 0.37 + b.clock * 0.16 * sp * (0.8 + (i % 3) * 0.2))) : F.x(6 + i * ((bw - 6) / 5));
+    const y = live ? F.y(top + 2.5 + (bh - 3) * tri(i * 0.53 + b.clock * 0.13 * sp * (0.9 + (i % 2) * 0.3))) : F.y(top + 3.2 + (i % 2) * 5.2);
     ctx.beginPath(); ctx.arc(x, y, Math.max(1.2, F.len(0.55)), 0, Math.PI * 2); ctx.fill();
-    if (!(b.clock > 0)) { ctx.globalAlpha = 0.5; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - streak, y + streak * 0.35); ctx.stroke(); ctx.globalAlpha = 1; }
+    if (!live) { ctx.globalAlpha = 0.5; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - streak, y + streak * 0.35); ctx.stroke(); ctx.globalAlpha = 1; }
   }
-  void tempInk;
-  say(ctx, `${Math.round(r.T)} °C`, F.x(3), F.y(top + 16), F.size(3, 7), { color: inkOf(r.T), weight: 700 });
-  if (!f.props.hideS || state.recorder.rows.some(r => r.label === 'ΔS')) say(ctx, `ENTROPY GAINED ${fixed(r.dS, 1, true)} J/K`, F.x(f.size.w - 3), F.y(top + 16), F.size(2.4, 6), { color: AMBER, weight: 700, align: 'right', maxW: F.len(f.size.w - 20) });
+  // Right: the energy ladder. Each particle stands on a rung; they trade rungs, and the shares follow the temperature.
+  const lx0 = 3 + bw + 3; const lx1 = f.size.w - 3;
+  const ly0 = top + 1.2; const ly1 = top + bh + 0.6;
+  const yOf = n => ly1 - (n / (LADDER_RUNGS - 1)) * (ly1 - ly0);
+  ctx.strokeStyle = DIM; ctx.lineWidth = 1;
+  for (let n = 0; n < LADDER_RUNGS; n++) { ctx.beginPath(); ctx.moveTo(F.x(lx0), F.y(yOf(n))); ctx.lineTo(F.x(lx1), F.y(yOf(n))); ctx.stroke(); }
+  const HOP = 1.3;
+  const turn = live ? Math.floor(b.clock / HOP) : 0;
+  const k = live ? Math.min(1, ((b.clock / HOP) % 1) / 0.35) : 1;
+  const now = ladderRungs(shownT, turn); const was = ladderRungs(shownT, Math.max(0, turn - 1));
+  const per = new Map();
+  now.forEach((n, i) => {
+    const slot = per.get(n) || 0; per.set(n, slot + 1);
+    const x = lx0 + 1.4 + slot * 1.9 + (i % 2) * 0.2;
+    const kk = k * k * (3 - 2 * k);
+    const y = yOf(was[i]) + (yOf(n) - yOf(was[i])) * kk;
+    ctx.fillStyle = PHOS;
+    ctx.beginPath(); ctx.arc(F.x(Math.min(x, lx1 - 0.8)), F.y(y) - F.len(0.6), Math.max(1.2, F.len(0.55)), 0, Math.PI * 2); ctx.fill();
+  });
+  say(ctx, `${Math.round(r.T)} °C`, F.x(3), F.y(top + 18.5), F.size(3, 7), { color: inkOf(r.T), weight: 700 });
+  if (!f.props.hideS || state.recorder.rows.some(r => r.label === 'ΔS')) say(ctx, `ENTROPY GAINED ${fixed(r.dS, 1, true)} J/K`, F.x(f.size.w - 3), F.y(top + 18.5), F.size(2.4, 6), { color: AMBER, weight: 700, align: 'right', maxW: F.len(f.size.w - 20) });
 }
 
 /** The heating curve face: axes, dashed full guide, solid traced line up to burner position `u`, and readouts (rendered in both 2D and 3D!). */

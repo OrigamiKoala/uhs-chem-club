@@ -24,6 +24,7 @@ Status values: not started, planned (plan rows written), in progress, done, play
 - Status: done (not yet played by the owner)
 - Benches done: all eight. Cold-read review run after `q1-flow` and on the finished world; findings fixed or listed under "Still weak" in the world file.
 - Checks at the end (2026-11-11): `verify:learn`, `verify:table`, `verify:ember`, `verify:teaching`, `verify:bench`, `verify:docs` and `npm run build` pass. `verify:story` fails on `unit10/q1-halves` (baseline) and `unit02/q10-wavefunctions has no story animation` (not in the baseline table, not Ember Reach).
+- Why-audit (2026-12-09): `ember-why-audit.md`. 21 stages showed a phenomenon without its particle-scale cause; 20 now play it (wall hits, cup contents, particles per gram, attractions on the heating curve, bonds paid for by water, energy rungs, arrangements on both sides, molecules in the Hess stack). Held by `tools/verify-ember-why.mjs`.
 - Not committed.
 - 2026-11-12, after the owner played it: particle views reworked (no energy packets, named box per block, sample and heater as rings, stretched motion scale). Record in `worlds/unit05-ember.md`, "Particle rework". `verify:learn`, `verify:table`, `verify:ember`, `verify:teaching`, `verify:bench`, `verify:docs`, `npm run build` pass; `verify:story` fails on the same two baseline items.
 

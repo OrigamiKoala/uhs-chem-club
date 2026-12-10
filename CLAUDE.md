@@ -7,7 +7,7 @@ Avalon is the UHS Chemistry Club's competition and learning portal for middle- a
 - `PRODUCT.md` — Scope, audience, pitfall ledger, and 22 teaching principles (wins any scope dispute).
 - `DESIGN.md` & `src/styles/tokens.css` — SCOURED PLATE visual system and tokens.
 - `docs/engineering/engine-and-worlds.md` — Engine architecture, per-world notes, and tabletop layout rules.
-- `docs/plans/world-plans.md` — World plans, CED maps, and tabletop kits.
+- `docs/archive/2026-12-09/plans/world-plans.md` — World plans, CED maps, and tabletop kits (archived).
 - `docs/teaching-pass/README.md` & `PROGRESS.md` — Teaching pass standard and status.
 - `.agents/skills/quest-builder/SKILL.md` — Side quest (Contract) builder (`docs/quests/`).
 - `.agents/skills/playtest-review/SKILL.md` — Browser playtest audit workflow (`docs/feedback*.md`).

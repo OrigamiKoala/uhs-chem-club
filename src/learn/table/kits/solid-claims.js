@@ -52,7 +52,7 @@ claimSolids('matter', {
 claimSolids('pot', {
   fixtures: {
     eqwindow: { minR: 0.2, bonds: 'touch', live: true },
-    kwindow: { bonds: 'touch', live: true },
+    kwindow: { minR: 0.15, bonds: 'touch', live: true },
     hsabbond: { bonds: 'none' },
     ionpot: { bonds: 'none', build: false },
     changepot: MOVING,

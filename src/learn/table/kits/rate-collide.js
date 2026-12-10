@@ -105,6 +105,120 @@ function drawArrow(ctx, F, x1, y1, x2, y2, col) {
   ctx.lineWidth = 1;
 }
 
+
+/* ------------------------------------------------------------------ collisions drawn as atoms and bonds */
+
+const ATOM_R = 1.6;
+const BOND = 3.1;
+const W_INK = '#e8e2d4';
+const lerp = (a, b, u) => a + (b - a) * Math.max(0, Math.min(1, u));
+const ease = u => { const v = Math.max(0, Math.min(1, u)); return v * v * (3 - 2 * v); };
+
+/**
+ * The atoms and bonds of a slow-motion collision at progress t (0..1; contact at 0.5), centred on (0, 0):
+ *   'swap'    A–B meets C. If it reacts, the A–B bond stretches and breaks while B–C forms (both drawn dashed while they change); A leaves
+ *             alone and B–C leaves together. If not, A–B is squeezed, springs back, and both bounce away unchanged.
+ *   'orient'  two molecules, each with a ringed reactive end. Lined up, the ringed ends join and the old bond on the left breaks;
+ *             turned away, the ring meets nothing and both bounce.
+ *   'join'    A + A: the two touch and a bond forms between them; they leave as one molecule.
+ * Bonds: [i, j, dashed]. `status` names what the picture shows.
+ */
+export function collisionScene(kind, t, { reacts = true, fast = true, same = true } = {}) {
+  const atoms = []; const bonds = [];
+  const app = ease(t / 0.5);           // 0 → 1 while approaching
+  const aft = ease((t - 0.5) / 0.5);   // 0 → 1 after contact
+  const mid = ease((t - 0.5) / 0.22);  // the moment of change
+  if (kind === 'swap') {
+    // Left molecule A–B (B in front), atom C coming from the right; contact when B and C touch.
+    const gap0 = 13; const cx0 = lerp(-gap0, -(BOND / 2 + ATOM_R), app);
+    let aX = cx0 - BOND / 2; let bX = cx0 + BOND / 2;
+    let cX = lerp(gap0 + 2, bX + ATOM_R * 2 - 0.1, app);
+    let status = '';
+    if (t >= 0.5) {
+      if (reacts) {
+        // A–B stretches and breaks; B–C forms. Then A drifts left, B–C right.
+        const ab = lerp(BOND, BOND * 1.9, mid);
+        const bc = lerp(ATOM_R * 2 - 0.1, BOND, mid);
+        bX = -ATOM_R + lerp(0, 1.6, mid) + aft * 7;
+        aX = bX - ab - aft * 9;
+        cX = bX + bc;
+        bonds.push([0, 1, mid < 1], [1, 2, mid < 1]);
+        if (mid >= 1) bonds.splice(0, 2, [1, 2, false]);
+        status = mid < 1 ? 'Old bond breaking' : 'Reacted';
+      } else {
+        // Squeezed a little, then both fly back out.
+        const sq = Math.sin(Math.min(1, (t - 0.5) / 0.16) * Math.PI);
+        const back = aft * 11;
+        const ab = BOND - sq * (fast ? 0.5 : 0.35);
+        bX = -(ATOM_R) - back * 0.9 - sq * 0.2; aX = bX - ab; cX = ATOM_R - 0.1 + back;
+        bonds.push([0, 1, false]);
+        status = 'Bounced apart';
+      }
+    } else bonds.push([0, 1, false]);
+    atoms.push({ x: aX, y: 0, r: ATOM_R, col: A_COL }, { x: bX, y: 0, r: ATOM_R, col: W_INK }, { x: cX, y: 0, r: ATOM_R, col: B_COL });
+    return { atoms, bonds, status };
+  }
+  if (kind === 'orient') {
+    // Left: D–A* (A* ringed, in front). Right: C*–E, C* in front when lined up, turned up and away when not.
+    const lx = lerp(-15, -BOND / 2 - ATOM_R - 0.05, app);
+    let dX = lx - BOND / 2; let aX = lx + BOND / 2;
+    let rx = lerp(15, aX + ATOM_R * 2 + BOND / 2 - 0.1, app);
+    if (!reacts) rx = lerp(15, aX + ATOM_R * 2 - 0.1 + 0.9, app);
+    const turn = reacts ? 0 : 1;
+    let cX = rx - BOND / 2 * Math.cos(turn * 1.1); let cY = -BOND / 2 * Math.sin(turn * 1.1) * 2.2;
+    let eX = rx + BOND / 2 * Math.cos(turn * 1.1); let eY = BOND / 2 * Math.sin(turn * 1.1) * 0.4;
+    if (!reacts) { cX = rx + 0.3; cY = -2.4; eX = rx - 0.9; eY = 0.4; }
+    let status = '';
+    const b = [[0, 1, false], [2, 3, false]];
+    if (t >= 0.5) {
+      if (reacts) {
+        // The ringed ends join (A*–C*); D–A* breaks and D leaves.
+        const da = lerp(BOND, BOND * 1.9, mid);
+        const shift = aft * 7;
+        aX += shift; cX = aX + lerp(ATOM_R * 2 - 0.1, BOND, mid); eX = cX + BOND; dX = aX - da - aft * 9;
+        b.length = 0;
+        if (mid < 1) b.push([0, 1, true], [1, 2, true], [2, 3, false]);
+        else b.push([1, 2, false], [2, 3, false]);
+        status = mid < 1 ? 'Old bond breaking' : 'Reactive ends met: reacted';
+      } else {
+        const back = aft * 11;
+        dX -= back; aX -= back; cX += back; eX += back;
+        status = 'Reactive ends missed: bounced';
+      }
+    }
+    atoms.push({ x: dX, y: 0, r: ATOM_R, col: B_COL }, { x: aX, y: 0, r: ATOM_R, col: AMBER, ring: true }, { x: cX, y: cY, r: ATOM_R, col: AMBER, ring: true }, { x: eX, y: eY, r: ATOM_R, col: B_COL });
+    bonds.push(...b);
+    return { atoms, bonds, status };
+  }
+  // 'join': A + A → A–A.
+  const lx = lerp(-15, -ATOM_R + 0.05, app);
+  let aX = lx; let bX = -lx;
+  if (t >= 0.5) { const bl = lerp(ATOM_R * 2 - 0.1, BOND, mid); aX = -bl / 2 + aft * 3; bX = bl / 2 + aft * 3; bonds.push([0, 1, mid < 1]); }
+  atoms.push({ x: aX, y: 0, r: ATOM_R, col: A_COL }, { x: bX, y: 0, r: ATOM_R, col: same ? A_COL : B_COL });
+  return { atoms, bonds, status: t >= 0.75 ? 'Joined' : '' };
+}
+
+/** Draw a collision scene centred at (cx, cy), table units. Bonds go under the atoms; a changing bond is dashed. */
+function drawScene(ctx, F, sc, cx, cy) {
+  for (const [i, j, dash] of sc.bonds) {
+    const a = sc.atoms[i]; const b = sc.atoms[j];
+    ctx.strokeStyle = dash ? AMBER : '#c9c2b4';
+    ctx.lineWidth = Math.max(2, F.len(dash ? 0.4 : 0.6));
+    ctx.setLineDash(dash ? [4, 3] : []);
+    ctx.beginPath(); ctx.moveTo(F.x(cx + a.x), F.y(cy + a.y)); ctx.lineTo(F.x(cx + b.x), F.y(cy + b.y)); ctx.stroke();
+  }
+  ctx.setLineDash([]); ctx.lineWidth = 1;
+  for (const a of sc.atoms) {
+    ctx.fillStyle = a.col;
+    ctx.beginPath(); ctx.arc(F.x(cx + a.x), F.y(cy + a.y), Math.max(4, F.len(a.r)), 0, Math.PI * 2); ctx.fill();
+    if (a.ring) {
+      ctx.strokeStyle = '#ffe066'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(F.x(cx + a.x), F.y(cy + a.y), Math.max(5, F.len(a.r + 0.6)), 0, Math.PI * 2); ctx.stroke();
+      ctx.lineWidth = 1;
+    }
+  }
+}
+
 function collGeom(f) {
   const p = f.props;
   const hasDials = Object.keys(f.dials || {}).filter(d => !(p.hidden || []).includes(d)).length > 0;
@@ -153,49 +267,15 @@ function paintCollview(ctx0, f, state, b) {
     const midX = bx + trackW / 2;
     const midY = by + bh * 0.48;
     const speedLen = isFast ? 11 : 4.5;
-    const animProg = pair.locked ? 0 : prog;
-
-    let lx, rx;
-    let reacted = false;
-    if (!p.ran || pair.locked || animProg === 0) {
-      lx = midX - 15;
-      rx = midX + 15;
-    } else if (animProg < 0.5) {
-      const k = animProg * 2;
-      lx = midX - 15 + k * 12.2;
-      rx = midX + 15 - k * 12.2;
-    } else {
-      const k = (animProg - 0.5) * 2;
-      if (pair.reacts) {
-        reacted = true;
-        lx = midX - 2.6;
-        rx = midX + 2.6;
-      } else {
-        lx = midX - 2.6 - k * 11.5;
-        rx = midX + 2.6 + k * 11.5;
-      }
+    const t = pair.locked || !p.ran ? 0 : prog;
+    const sc = collisionScene('swap', t, { reacts: Boolean(pair.reacts), fast: isFast });
+    if (t < 0.5) {
+      drawArrow(ctx, F, midX + sc.atoms[1].x + 2.2, midY, midX + sc.atoms[1].x + 2.2 + speedLen, midY, AMBER);
+      drawArrow(ctx, F, midX + sc.atoms[2].x - 2.2, midY, midX + sc.atoms[2].x - 2.2 - speedLen, midY, AMBER);
     }
+    if (!b.bodies) drawScene(ctx, F, sc, midX, midY);
 
-    // Speed arrows before collision (or bounce arrows after)
-    if (!p.ran || animProg < 0.5) {
-      drawArrow(ctx, F, lx + 3.0, midY, lx + 3.0 + speedLen, midY, AMBER);
-      drawArrow(ctx, F, rx - 3.0, midY, rx - 3.0 - speedLen, midY, AMBER);
-    } else if (!pair.reacts) {
-      drawArrow(ctx, F, lx - 3.0, midY, lx - 7.0, midY, '#8a96a6');
-      drawArrow(ctx, F, rx + 3.0, midY, rx + 7.0, midY, '#8a96a6');
-    }
-
-    ctx.fillStyle = reacted ? REACT_COL : A_COL;
-    ctx.beginPath();
-    ctx.arc(F.x(lx), F.y(midY), Math.max(4.5, F.len(2.6)), 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.fillStyle = reacted ? REACT_COL : B_COL;
-    ctx.beginPath();
-    ctx.arc(F.x(rx), F.y(midY), Math.max(4.5, F.len(2.6)), 0, Math.PI * 2);
-    ctx.fill();
-
-    // Ea energy bar on the right side of the chamber
+    // Ea energy bar on the right side of the chamber: how hard this pair hits, against the activation energy.
     const gx = bx + bw - 10;
     const gy = by + 3;
     const gh = bh - 7;
@@ -213,72 +293,26 @@ function paintCollview(ctx0, f, state, b) {
     ctx.stroke();
     ctx.lineWidth = 1;
     say(ctx, 'Ea', F.x(gx + 2.8), F.y(eaY - 1.4), F.size(1.6, 4.4), { align: 'center', color: AMBER, weight: 700 });
+    say(ctx, 'Collision energy', F.x(gx + 2.8), F.y(gy + gh + 2.4), F.size(1.5, 4.2), { align: 'center', color: DIM });
 
-    const status = pair.locked
-      ? 'Sort before testing'
-      : !p.ran
-        ? 'Press "Play"'
-        : animProg < 0.5
-          ? 'Approaching...'
-          : pair.reacts
-            ? 'Above Ea · Reacted'
-            : 'Below Ea · Bounced apart';
-    say(ctx, `${pair.label} · ${status}`, F.x(midX), F.y(by + bh - 2.0), F.size(1.9, 5.0), { align: 'center', color: reacted ? REACT_COL : TEXT, weight: 700 });
+    const status = pair.locked ? 'Sort before testing' : !p.ran ? 'Press "Play"' : t < 0.5 ? 'Approaching...' : sc.status;
+    say(ctx, `${pair.label} · ${status}`, F.x(midX), F.y(by + bh - 2.0), F.size(1.9, 5.0), { align: 'center', color: TEXT, weight: 700 });
   } else if (p.mode === 'orientation') {
     const idx = Math.max(0, Math.min(p.pairs.length - 1, Math.round(f.dials.pair?.value ?? 1) - 1));
     const pair = p.pairs[idx] || { label: 'Head-on', angle: 0, reacts: true };
     const aligned = Boolean(pair.reacts);
     const midX = bx + bw / 2;
     const midY = by + bh * 0.48;
-    let lx = midX - 15, rx = midX + 15, reacted = false;
-    if (p.ran) {
-      if (prog < 0.5) {
-        const k = prog * 2;
-        lx = midX - 15 + k * 11.5;
-        rx = midX + 15 - k * 11.5;
-      } else {
-        const k = (prog - 0.5) * 2;
-        if (aligned) {
-          reacted = true;
-          lx = midX - 3.2;
-          rx = midX + 3.2;
-        } else {
-          lx = midX - 3.2 - k * 11;
-          rx = midX + 3.2 + k * 11;
-        }
-      }
+    const t = p.ran ? prog : 0;
+    const sc = collisionScene('orient', t, { reacts: aligned });
+    if (t < 0.5) {
+      drawArrow(ctx, F, midX + sc.atoms[0].x + 2.4, midY + 4.2, midX + sc.atoms[0].x + 10.4, midY + 4.2, AMBER);
+      drawArrow(ctx, F, midX + sc.atoms[3].x - 2.4, midY + 4.2, midX + sc.atoms[3].x - 10.4, midY + 4.2, AMBER);
     }
-    if (!p.ran || prog < 0.5) {
-      drawArrow(ctx, F, lx + 4.5, midY, lx + 12.5, midY, AMBER);
-      drawArrow(ctx, F, rx - 4.5, midY, rx - 12.5, midY, AMBER);
-    }
-
-    // Left molecule: blue body + bright ringed amber reactive end on the right
-    ctx.fillStyle = B_COL;
-    ctx.beginPath(); ctx.arc(F.x(lx - 2.2), F.y(midY), Math.max(3.6, F.len(2.2)), 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = reacted ? REACT_COL : AMBER;
-    ctx.beginPath(); ctx.arc(F.x(lx + 1.8), F.y(midY), Math.max(3.6, F.len(2.2)), 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = '#ffe066';
-    ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.arc(F.x(lx + 1.8), F.y(midY), Math.max(4.6, F.len(2.8)), 0, Math.PI * 2); ctx.stroke();
-    ctx.lineWidth = 1;
-
-    // Right molecule: if aligned, reactive end faces left; if sideways/misaligned, reactive end faces away/up
-    const tipX = aligned ? rx - 1.8 : rx + 2.2;
-    const tipY = aligned ? midY : midY - 2.4;
-    const backX = aligned ? rx + 2.2 : rx - 1.8;
-    ctx.fillStyle = B_COL;
-    ctx.beginPath(); ctx.arc(F.x(backX), F.y(midY), Math.max(3.6, F.len(2.2)), 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = reacted ? REACT_COL : AMBER;
-    ctx.beginPath(); ctx.arc(F.x(tipX), F.y(tipY), Math.max(3.6, F.len(2.2)), 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = '#ffe066';
-    ctx.lineWidth = 2;
-    ctx.beginPath(); ctx.arc(F.x(tipX), F.y(tipY), Math.max(4.6, F.len(2.8)), 0, Math.PI * 2); ctx.stroke();
-    ctx.lineWidth = 1;
-
+    if (!b.bodies) drawScene(ctx, F, sc, midX, midY);
     say(ctx, 'Ring = reactive end', F.x(bx + 2), F.y(by + 2.4), F.size(1.6, 4.4), { color: '#ffe066' });
-    const msg = !p.ran ? `${pair.label} · Press "Play"` : prog < 0.5 ? `${pair.label} · Approaching...` : aligned ? `${pair.label} · Reactive ends met — Reacted` : `${pair.label} · Reactive ends missed — Bounced`;
-    say(ctx, msg, F.x(midX), F.y(by + bh - 2.0), F.size(1.85, 4.8), { align: 'center', color: reacted ? REACT_COL : TEXT, weight: 700 });
+    const msg = !p.ran ? `${pair.label} · Press "Play"` : t < 0.5 ? `${pair.label} · Approaching...` : `${pair.label} · ${sc.status}`;
+    say(ctx, msg, F.x(midX), F.y(by + bh - 2.0), F.size(1.85, 4.8), { align: 'center', color: TEXT, weight: 700 });
   } else if (p.mode === 'elementary') {
     const pair = p.pairs[0] || {};
     const aLbl = pair.aLabel || 'A';
@@ -287,31 +321,18 @@ function paintCollview(ctx0, f, state, b) {
     const preLbl = pair.preLabel || `1 ${aLbl} + 1 ${bLbl}`;
     const midX = bx + bw / 2;
     const midY = by + bh * 0.5;
-    let lx = midX - 15, rx = midX + 15, reacted = false;
-    if (p.ran) {
-      if (prog < 0.5) {
-        const k = prog * 2;
-        lx = midX - 15 + k * 12.2;
-        rx = midX + 15 - k * 12.2;
-      } else {
-        reacted = true;
-        lx = midX - 2.6;
-        rx = midX + 2.6;
-      }
+    const t = p.ran ? prog : 0;
+    const sc = collisionScene('join', t, { same: aLbl === bLbl });
+    if (t < 0.5) {
+      drawArrow(ctx, F, midX + sc.atoms[0].x + 2.4, midY, midX + sc.atoms[0].x + 9.5, midY, AMBER);
+      drawArrow(ctx, F, midX + sc.atoms[1].x - 2.4, midY, midX + sc.atoms[1].x - 9.5, midY, AMBER);
     }
-    if (!p.ran || prog < 0.5) {
-      drawArrow(ctx, F, lx + 3.2, midY, lx + 10.5, midY, AMBER);
-      drawArrow(ctx, F, rx - 3.2, midY, rx - 10.5, midY, AMBER);
+    if (!b.bodies) drawScene(ctx, F, sc, midX, midY);
+    if (t < 0.5) {
+      say(ctx, aLbl, F.x(midX + sc.atoms[0].x), F.y(midY - 3.6), F.size(1.9, 5.0), { align: 'center', color: TEXT, weight: 700 });
+      say(ctx, bLbl, F.x(midX + sc.atoms[1].x), F.y(midY - 3.6), F.size(1.9, 5.0), { align: 'center', color: TEXT, weight: 700 });
     }
-    ctx.fillStyle = reacted ? REACT_COL : A_COL;
-    ctx.beginPath(); ctx.arc(F.x(lx), F.y(midY), Math.max(4.5, F.len(2.6)), 0, Math.PI * 2); ctx.fill();
-    say(ctx, aLbl, F.x(lx), F.y(midY - 4.2), F.size(1.9, 5.0), { align: 'center', color: TEXT, weight: 700 });
-
-    ctx.fillStyle = reacted ? REACT_COL : (aLbl === bLbl ? A_COL : B_COL);
-    ctx.beginPath(); ctx.arc(F.x(rx), F.y(midY), Math.max(4.5, F.len(2.6)), 0, Math.PI * 2); ctx.fill();
-    say(ctx, bLbl, F.x(rx), F.y(midY - 4.2), F.size(1.9, 5.0), { align: 'center', color: TEXT, weight: 700 });
-
-    say(ctx, reacted ? prodLbl : preLbl, F.x(midX), F.y(by + bh - 2.0), F.size(1.9, 5.0), { align: 'center', color: reacted ? REACT_COL : TEXT, weight: 700 });
+    say(ctx, t >= 0.75 ? prodLbl : preLbl, F.x(midX), F.y(by + bh - 2.0), F.size(1.9, 5.0), { align: 'center', color: TEXT, weight: 700 });
   } else if (p.mode === 'surface') {
     const ySurf = by + bh * 0.44;
     ctx.fillStyle = CAT_SURF;

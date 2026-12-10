@@ -31,6 +31,10 @@ import { PLATE_COLORS } from '../../engine/plates.js';
 import { blockRead, cupRead, shelvesRead, plotRead, stackRead, shakesOf, seededRng } from './heat-read.js';
 import { inkOfElement } from './heat-parts.js';
 import { gliding } from '../glide.js';
+import { atomsOf, ATOM_INK, atomRadius } from './heat-mols.js';
+import { rxnPlan, rxnFrame, BATH_H, RXN_T } from './heat-rxn.js';
+import { isCommitted, isRevealed } from './commit-gate.js';
+import { chamberLinks, liquidShare, gridPairs } from './heat-links.js';
 
 const AMBER = PLATE_COLORS.amber;
 const PHOS = PLATE_COLORS.phosphor;
@@ -40,7 +44,7 @@ const WARM = '#c0652b';
 const COLD = '#6f8fb0';
 
 /** The kinds whose painter below draws a moving model. */
-export const MOTION_KINDS = new Set(['cup', 'lattice', 'rxn', 'curve', 'shelves', 'plot', 'stack', 'warm', 'chamber', 'well', 'lead', 'spread', 'freeze']);
+export const MOTION_KINDS = new Set(['cup', 'lattice', 'rxn', 'curve', 'shelves', 'plot', 'stack', 'warm', 'chamber', 'well', 'lead', 'spread', 'freeze', 'ways']);
 
 export const contentTopOf = f => { const nd = Object.keys(f.dials || {}).length; return nd ? 8 + (nd - 1) * 5 + 3.6 : 10; };
 const frameOf = b => ({ x: d => b.X(b.lay.box.x0 + d), y: d => b.Y(b.lay.box.y0 + d), len: d => d * b.sc });
@@ -163,6 +167,45 @@ export function cupParts(f, r) {
   return { top, cx0, cx1, cy0, cy1, surface, sample, heater, wy0, wy1 };
 }
 
+/** The molar heat capacity of a solid metal, J/(mol·K) (the Dulong–Petit rule), used to tell how many atoms a gram of metal holds. */
+export const METAL_MOLAR_C = 25;
+const WATER_MOLAR_MASS = 18.02;
+/** Water molecules drawn in a cup of water. */
+export const CUP_WATER_N = 18;
+/**
+ * Atoms drawn in a cup of metal: as many as the metal holds beside the same mass of water. Its molar mass comes from its specific heat
+ * (M ≈ 25 ÷ c), so 100 g of iron (c = 0.449) is 6 atoms against water's 18 molecules.
+ */
+export const cupMetalN = c => clamp(Math.round(CUP_WATER_N * (WATER_MOLAR_MASS * c) / METAL_MOLAR_C), 2, CUP_WATER_N);
+
+/**
+ * How many reacting units a charge is drawn as: one unit is a fixed amount of moles for the whole table, chosen so that every charge on it
+ * (and every setting of a moles dial) is a whole number of units, at most 10, so twice the moles is twice the units.
+ */
+export function cupUnits(state, f, moles) {
+  const vals = [];
+  for (const p of Object.values(state.pieces || {})) if (p.kind === 'charge' && p.props.moles > 0) vals.push(p.props.moles);
+  if (f.props.molesList) vals.push(...f.props.molesList);
+  if (moles > 0) vals.push(moles);
+  const max = Math.max(...vals, 1e-9);
+  let unit = max / 10;
+  for (let k = 10; k >= 4; k--) {
+    const u = max / k;
+    if (vals.every(v => Math.abs(v / u - Math.round(v / u)) < 0.02)) { unit = u; break; }
+  }
+  return clamp(Math.round(moles / unit), moles > 0 ? 1 : 0, 10);
+}
+
+/**
+ * THE CUP. Water molecules (O with two H, turning faster as they warm) wander the bath. What is in the cup is drawn as rings:
+ *   a block stays a block: its atoms shake in a lattice hanging in the top of the water, and the water molecules under it strike its face,
+ *     so the water nearest it changes first;
+ *   a charge is drawn as reacting units, one for each share of its moles (`cupUnits`). Heat out: two particles meet, join, and the joined
+ *     unit leaves fast, so the water round it speeds up. Heat in: a joined unit is pulled apart, and the pieces come away slow, having taken
+ *     the motion from the water that struck them. The water's temperature follows the share of units that have reacted;
+ *   the heater's element lies on the floor, and the water warms from the floor up.
+ * A cup of metal draws its atoms in a lattice, as many as its mass holds beside the same mass of water (`cupMetalN`).
+ */
 function paintCupMotion(ctx, f, state, b) {
   const F = frameOf(b);
   const { r, animT: T } = bathShown(f, state, b);
@@ -170,30 +213,43 @@ function paintCupMotion(ctx, f, state, b) {
   const clock = b.clock || 0;
   const key = `${b.scope || ''}${state?.title || ''}|cup:${f.id}`;
   const p = progressOf(key, clock, 0.9);
-  // The change starts where the bath touches what heats or cools it: the sample at the top, the heater's element on the floor.
-  const fromTop = g.sample;
-  const far = d => (fromTop ? d : 1 - d);
-  const N = 18;
+  const pc = progressOf(key, clock, CUP_GLIDE_S);
   const metal = Math.abs(r.c - 4.184) > 0.01;
-  const W = g.cx1 - g.cx0; const H = g.wy1 - g.wy0;
-  for (let i = 0; i < N; i++) {
-    let px; let py; let v;
-    if (metal) {
-      // A cup of metal is a lattice: each atom shakes about its own place, with a wider swing as it warms.
-      const gx = i % 6; const gy = Math.floor(i / 6);
-      const Ti = spreadT(key, clock, far((gy + 0.5) / 3), T, CUP_GLIDE_S);
-      v = vigour(Ti);
-      px = g.cx0 + 2.4 + gx * ((W - 4.8) / 5) + Math.sin(clock * 8 + i * 1.7) * 0.75 * v;
-      py = g.wy0 + 1.6 + gy * ((H - 3.2) / 2) + Math.cos(clock * 9.1 + i * 2.3) * 0.75 * v;
-      dot(ctx, F.x(px), F.y(py), F.len(0.9), tempInk(Ti), 0.95);
-    } else {
-      // Water: each molecule wanders at a fixed pace and jostles harder the warmer the water round it is.
+  const block = g.sample && r.item.kind === 'block' && !r.item.props.latent;
+  const W = g.cx1 - g.cx0;
+  // A block takes the top of the water; the water molecules keep below it.
+  const blockH = block ? 5.2 : 0;
+  const wy0 = g.wy0 + blockH; const H = g.wy1 - wy0;
+  // A charge: its units react one after another while the bath's reading glides.
+  const units = g.sample && r.item.kind === 'charge' ? cupUnits(state, f, r.moles) : 0;
+  const tOf = i => ((i + 0.6) / Math.max(1, units)) * 0.8;
+  let done = 0;
+  for (let i = 0; i < units; i++) done += clamp((pc - tOf(i)) / 0.12, 0, 1);
+  const share = units ? done / units : null;
+  const waterT = d => (share == null ? spreadT(key, clock, block ? d : g.heater ? 1 - d : d, T, CUP_GLIDE_S) : lerp(r.T0, r.Tf, share));
+  if (metal) {
+    const n = cupMetalN(r.c);
+    const cols = Math.min(n, 3); const rows = Math.ceil(n / cols);
+    for (let i = 0; i < n; i++) {
+      const gx = i % cols; const gy = Math.floor(i / cols);
+      const Ti = spreadT(key, clock, 1 - (gy + 0.5) / rows, T, CUP_GLIDE_S);
+      const v = vigour(Ti);
+      const px = g.cx0 + W * ((gx + 0.5) / cols) + Math.sin(clock * 8 + i * 1.7) * 0.75 * v;
+      const py = wy0 + H * ((gy + 0.5) / rows) + Math.cos(clock * 9.1 + i * 2.3) * 0.75 * v;
+      dot(ctx, F.x(px), F.y(py), F.len(1.1), tempInk(Ti), 0.95);
+    }
+  } else {
+    // Water: each molecule wanders at a fixed pace, jostles harder and turns faster the warmer it is.
+    for (let i = 0; i < CUP_WATER_N; i++) {
       const u = tri(hash('cy', i) * 2 + clock * 0.045 * (0.7 + hash('vy', i)));
-      const Ti = spreadT(key, clock, far(u), T, CUP_GLIDE_S);
-      v = vigour(Ti);
-      px = g.cx0 + 1.8 + (W - 3.6) * tri(hash('cx', i) * 2 + clock * 0.05 * (0.7 + hash('vx', i))) + Math.sin(clock * 9 + i * 2.1) * (0.2 + 0.9 * v);
-      py = g.wy0 + 1.6 + (H - 3.2) * u + Math.cos(clock * 10.3 + i * 1.3) * (0.2 + 0.9 * v);
-      dot(ctx, F.x(clamp(px, g.cx0 + 0.9, g.cx1 - 0.9)), F.y(clamp(py, g.wy0 + 0.9, g.wy1 - 0.9)), F.len(0.8), tempInk(Ti), 0.9);
+      const Ti = waterT(u);
+      const v = vigour(Ti);
+      const px = g.cx0 + 1.8 + (W - 3.6) * tri(hash('cx', i) * 2 + clock * 0.05 * (0.7 + hash('vx', i))) + Math.sin(clock * 9 + i * 2.1) * (0.2 + 0.9 * v);
+      let py = wy0 + 1.6 + (H - 3.2) * u + Math.cos(clock * 10.3 + i * 1.3) * (0.2 + 0.9 * v);
+      // Under a block, the top molecules rise to strike its face and fall back.
+      if (block && u < 0.25) py -= (1.6 + 0.6 * v) * Math.pow(Math.max(0, Math.sin(clock * 3.1 + i * 1.9)), 4);
+      const x = clamp(px, g.cx0 + 1.2, g.cx1 - 1.2); const y = clamp(py, wy0 - 0.4, g.wy1 - 1.1);
+      drawWater(ctx, F, x, y, 0.7, Ti, clock * (1 + 3 * v) + i * 1.3);
     }
   }
   // Ice at the mouth: a small lattice that loses atoms as the ice melts, each leaving as a water molecule into the bath.
@@ -206,18 +262,39 @@ function paintCupMotion(ctx, f, state, b) {
     }
     return;
   }
-  // The sample particles intermingle throughout the water bath so they are seen colliding with water molecules.
-  if (g.sample) {
-    const isBlock = r.item.kind === 'block';
-    const began = isBlock ? r.item.props.T : r.q > 1e-6 ? r.T0 + 90 : r.q < -1e-6 ? r.T0 - 60 : r.T0;
-    const Ts = lerp(began, r.Tf, ease(p));
+  if (block) {
+    // The block: a lattice across the top of the water, shaking at its own temperature, which falls (or rises) to the bath's.
+    const Ts = lerp(r.item.props.T, r.Tf, ease(pc));
     const v = vigour(Ts);
-    for (let i = 0; i < 10; i++) {
-      const ux = tri(hash('sx', i) * 2 + clock * (isBlock ? 0.015 : 0.055) * (0.7 + hash('svx', i)));
-      const uy = tri(hash('sy', i) * 2 + clock * (isBlock ? 0.015 : 0.048) * (0.7 + hash('svy', i)));
-      const x = clamp(g.cx0 + 2.0 + (W - 4.0) * ux + Math.sin(clock * 11 + i * 2.3) * 0.45 * v, g.cx0 + 1.0, g.cx1 - 1.0);
-      const y = clamp(g.wy0 + 1.5 + (H - 3.0) * uy + Math.cos(clock * 13.7 + i * 3.1) * 0.45 * v, g.wy0 + 1.0, g.wy1 - 1.0);
-      ring(ctx, F.x(x), F.y(y), F.len(0.72), tempInk(Ts), 1);
+    const n = clamp(atomsFor(r.item.props.m), 4, 10);
+    const cols = Math.ceil(n / 2);
+    for (let i = 0; i < n; i++) {
+      const gx = i % cols; const gy = Math.floor(i / cols);
+      const x = g.cx0 + 3 + (W - 6) * (cols > 1 ? gx / (cols - 1) : 0.5) + Math.sin(clock * 13 + i * 2.3) * 0.35 * v;
+      const y = g.wy0 + 1.4 + gy * 2.3 + Math.cos(clock * 15.7 + i * 3.1) * 0.35 * v;
+      ring(ctx, F.x(x), F.y(y), F.len(0.8), tempInk(Ts), 1);
+    }
+  } else if (units) {
+    // The units: each is two rings. Heat out: apart, then joined and fast. Heat in: joined, then apart and slow.
+    const out = r.q > 0;
+    for (let i = 0; i < units; i++) {
+      const k = clamp((pc - tOf(i)) / 0.12, 0, 1);
+      const joined = out ? k > 0.5 : k < 0.5;
+      // Just after its moment a unit is far hotter (or colder) than the bath, then it shares its motion and comes to the bath's temperature.
+      const kick = k > 0 ? Math.exp(-Math.max(0, pc - tOf(i)) * 4) : 0;
+      const Tu = k <= 0 ? r.T0 : lerp(r.Tf, out ? r.T0 + 90 : r.T0 - 60, kick);
+      const v = vigour(Tu);
+      const pace = 0.03 + 0.05 * v;
+      const cx = g.cx0 + 2.2 + (W - 4.4) * tri(hash('ux', i) * 2 + clock * pace * (0.7 + hash('uvx', i)));
+      const cy = wy0 + 1.6 + (H - 3.2) * tri(hash('uy', i) * 2 + clock * pace * 0.9 * (0.7 + hash('uvy', i)));
+      const ang = hash('ua', i) * 6.28 + clock * 0.4;
+      const half = joined ? 0.62 : out ? 1.6 * (1 - k * 2) + 0.62 : 0.62 + 1.4 * (k - 0.5) * 2;
+      const jx = Math.sin(clock * 11 + i * 2.3) * 0.25 * v; const jy = Math.cos(clock * 13.7 + i * 3.1) * 0.25 * v;
+      for (const sgn of [-1, 1]) {
+        const x = clamp(cx + Math.cos(ang) * half * sgn + jx, g.cx0 + 1.0, g.cx1 - 1.0);
+        const y = clamp(cy + Math.sin(ang) * half * sgn + jy, wy0 + 0.8, g.wy1 - 0.8);
+        ring(ctx, F.x(x), F.y(y), F.len(0.62), tempInk(Tu), 1);
+      }
     }
   }
   // The heater's element, as a row of rings on the floor: hot while it is giving its heat, then at the bath's temperature.
@@ -281,22 +358,44 @@ export function latticeLayout(f, state) {
   return out;
 }
 
+/** Seconds between two meetings of one pair of atoms across a shared wall, and how sharp the lean into the wall is. */
+export const WALL_HIT_S = 1.1;
+const WALL_LEAN_POW = 6;
+/** How far into its lean an edge atom is at `clock`, 0 to 1 (1 = touching the atom across the wall). */
+export const wallLean = (clock, row) => Math.pow(Math.max(0, Math.cos(2 * Math.PI * (clock / WALL_HIT_S - row * 0.37))), WALL_LEAN_POW);
+
+/**
+ * The particle view. Each block's atoms shake about their places, harder the warmer they are. Where two blocks are joined, the atoms on
+ * either side of the shared wall lean into it in turn and meet their neighbour across it: that meeting is how motion passes from one block
+ * to the other, so the change in shake starts at the wall and spreads (`spreadT`). At each meeting the two atoms are ringed, the rings as
+ * bold as the difference in their temperatures, so the rings fade as the blocks come to one temperature though the atoms go on meeting.
+ */
 function paintLattice(ctx, f, state, b) {
   const F = frameOf(b);
   const clock = b.clock || 0;
-  for (const q of latticeLayout(f, state)) {
+  const lay = latticeLayout(f, state);
+  const boxes = lay.map(q => {
     const r = blockRead(state, q.id);
     const key = `${b.scope || ''}${state?.title || ''}|blk:${q.id}`;
     const T = glide(key, clock, r.T0, r.T, BLOCK_GLIDE_S);
     const sx = q.w / q.cols; const sy = q.h / q.rows;
     const cell = Math.min(sx, sy);
     const rad = Math.min(1.5, cell * 0.34);
+    const atoms = [];
     for (let a = 0; a < q.count; a++) {
       const gx = a % q.cols; const gy = Math.floor(a / q.cols);
       const u = (gx + 0.5) / q.cols;
       // How far this particle stands from a wall shared with a joined block, 0 at the wall and 1 at the far side.
       const d = q.contact.left && q.contact.right ? Math.min(u, 1 - u) * 2 : q.contact.left ? u : q.contact.right ? 1 - u : 0;
-      const Ta = spreadT(key, clock, d, T, BLOCK_GLIDE_S);
+      atoms.push({ a, gx, gy, Ta: spreadT(key, clock, d, T, BLOCK_GLIDE_S) });
+    }
+    return { q, sx, sy, cell, rad, atoms };
+  });
+  const marks = [];
+  boxes.forEach((B, bi) => {
+    const { q, sx, sy, cell, rad } = B;
+    for (const at of B.atoms) {
+      const { a, gx, gy, Ta } = at;
       const v = vigour(Ta);
       // Keep very hot sparks glowing bright orange-amber rather than greying out mid-glide.
       const ink = Ta > 200 ? '#e07a32' : tempInk(Ta);
@@ -304,8 +403,19 @@ function paintLattice(ctx, f, state, b) {
       // Multi-harmonic thermal jostling (bumping back and forth rather than smooth circular spirals).
       const h1 = hash(q.id, a) * 6.28;
       const h2 = hash(q.id, a + 50) * 6.28;
-      const bumpX = (Math.sin(clock * 13 + h1) * 0.65 + Math.sin(clock * 23 + h2) * 0.35) * swing;
+      let bumpX = (Math.sin(clock * 13 + h1) * 0.65 + Math.sin(clock * 23 + h2) * 0.35) * swing;
       const bumpY = (Math.sin(clock * 17 + h2) * 0.65 + Math.cos(clock * 29 + h1) * 0.35) * swing;
+      // An atom against a shared wall leans into it and meets the atom across it (the row's partner in the joined box).
+      const side = gx === q.cols - 1 && q.contact.right ? 1 : gx === 0 && q.contact.left ? -1 : 0;
+      const mate = side ? boxes[bi + side] : null;
+      if (mate && !q.water && !mate.q.water && gy < mate.q.rows) {
+        const row = Math.min(gy, mate.q.rows - 1);
+        const k = wallLean(clock, row);
+        const reach = sx / 2 - rad;
+        bumpX = bumpX * (1 - k) + side * reach * k;
+        const other = mate.atoms.find(o => o.gy === row && o.gx === (side > 0 ? 0 : mate.q.cols - 1));
+        if (k > 0.82 && other && side > 0) marks.push({ me: at, other, rad, orad: mate.rad, dT: Math.abs(Ta - other.Ta) });
+      }
       let px = q.x + sx * (gx + 0.5) + bumpX;
       let py = q.y + sy * (gy + 0.5) + bumpY;
       if (q.water) {
@@ -314,8 +424,20 @@ function paintLattice(ctx, f, state, b) {
         dot(ctx, F.x(clamp(px, q.x + 1.2, q.x + q.w - 1.2)), F.y(clamp(py, q.y + 1.2, q.y + q.h - 1.2)), F.len(rad), ink, 0.95);
         dot(ctx, F.x(clamp(px - rad * 0.9, q.x + 0.8, q.x + q.w - 0.8)), F.y(clamp(py - rad * 0.75, q.y + 0.8, q.y + q.h - 0.8)), F.len(rad * 0.5), '#e6e0d2', 0.95);
         dot(ctx, F.x(clamp(px + rad * 0.9, q.x + 0.8, q.x + q.w - 0.8)), F.y(clamp(py - rad * 0.75, q.y + 0.8, q.y + q.h - 0.8)), F.len(rad * 0.5), '#e6e0d2', 0.95);
-      } else dot(ctx, F.x(clamp(px, q.x + 1.0, q.x + q.w - 1.0)), F.y(clamp(py, q.y + 1.0, q.y + q.h - 1.0)), F.len(rad), ink, 0.95);
+      } else {
+        px = clamp(px, q.x + 0.4, q.x + q.w - 0.4); py = clamp(py, q.y + 1.0, q.y + q.h - 1.0);
+        dot(ctx, F.x(px), F.y(py), F.len(rad), ink, 0.95);
+      }
+      at.px = px; at.py = py;
     }
+  });
+  // The meeting marks: one ring round each of the two atoms that touch, as bold as their difference in temperature.
+  for (const m of marks) {
+    const alpha = clamp(m.dT / 25, 0, 1);
+    if (alpha < 0.05) continue;
+    if (m.me.px == null || m.other.px == null) continue;
+    ring(ctx, F.x(m.me.px), F.y(m.me.py), F.len(m.rad * 1.35), AMBER, alpha);
+    ring(ctx, F.x(m.other.px), F.y(m.other.py), F.len(m.orad * 1.35), AMBER, alpha);
   }
 }
 
@@ -323,56 +445,39 @@ function paintLattice(ctx, f, state, b) {
    A REACTION AS ATOMS
    ------------------------------------------------------------------ */
 
-const SUB = { '₀': 0, '₁': 1, '₂': 2, '₃': 3, '₄': 4, '₅': 5, '₆': 6, '₇': 7, '₈': 8, '₉': 9 };
-/** The atoms of a formula: "CaCO₃(s)" is Ca, C, O, O, O. State symbols and charges are ignored. */
-export function atomsOf(species) {
-  const s = String(species).replace(/\((?:s|l|g|aq)\)/g, '').replace(/[⁺⁻²³]/g, '');
-  const out = [];
-  const re = /([A-Z][a-z]?)([₀-₉0-9]*)/g;
-  let m;
-  while ((m = re.exec(s))) {
-    const num = m[2] ? Number([...m[2]].map(ch => (ch in SUB ? SUB[ch] : ch)).join('')) : 1;
-    for (let i = 0; i < num; i++) out.push(m[1]);
-  }
-  return out;
-}
-const INK = el => ({ H: '#e6e0d2', C: '#5a554d', O: '#c0652b', N: '#6f8fb0', Cl: '#c9b66a', Ca: '#9aa89a', Na: '#9fa4c0', Fe: '#8a8f94', S: '#c9b66a', Mg: '#9aa89a' }[el] || inkOfElement(el));
-const RADIUS = el => ({ H: 0.62, C: 0.9, N: 0.88, O: 0.88, Cl: 1.05, Ca: 1.2, Na: 1.1, Fe: 1.1, S: 1.05, Mg: 1.1 }[el] || 0.95);
-
-/** The places of a molecule's atoms about its centre: two side by side, more on a ring (the first in the middle when there are four or more). */
-function shapeOf(atoms) {
-  const n = atoms.length;
-  if (n === 1) return [[0, 0]];
-  if (n === 2) return [[-0.75, 0], [0.75, 0]];
-  if (n === 3) return [[0, -0.5], [-1.05, 0.55], [1.05, 0.55]];
-  return atoms.map((_, i) => (i === 0 ? [0, 0] : [Math.cos(((i - 1) / (n - 1)) * 6.283) * 1.55, Math.sin(((i - 1) / (n - 1)) * 6.283) * 1.55]));
-}
+export { atomsOf };
+const INK = el => ATOM_INK[el] || inkOfElement(el);
+const RADIUS = atomRadius;
 
 /**
- * Each side of a reaction as molecules laid out on a grid in its half of the box. Atoms of one element are matched in order between the
- * reactant and product lists, so a bond between two atoms breaks when they go to different molecules and forms when they meet.
+ * A bond between two points with `order` lines (1, 2 or 3), `k` how whole it is: a breaking bond thins and parts in the middle, a forming
+ * one grows in from both atoms.
  */
-export function rxnLayout(lhs, rhs, w, h) {
-  const side = (list, x0, x1) => {
-    const mols = [];
-    for (const [n, sp] of list) for (let i = 0; i < Math.max(1, Math.round(n)); i++) mols.push({ species: sp, atoms: atomsOf(sp) });
-    const cols = Math.ceil(Math.sqrt(mols.length * ((x1 - x0) / h)));
-    const rows = Math.ceil(mols.length / cols);
-    mols.forEach((m, i) => {
-      const cx = x0 + ((i % cols) + 0.5) * ((x1 - x0) / cols);
-      const cy = 5 + (Math.floor(i / cols) + 0.5) * ((h - 6) / rows);
-      m.shape = shapeOf(m.atoms).map(([dx, dy]) => [cx + dx * 0.78, cy + dy * 0.78]);
-    });
-    return mols;
-  };
-  const left = side(lhs, 2, w / 2 - 3);
-  const right = side(rhs, w / 2 + 3, w - 2);
-  const flat = ms => ms.flatMap(m => m.atoms.map((el, k) => ({ el, at: m.shape[k], mol: m })));
-  const A = flat(left); const B = flat(right);
-  const pool = {};
-  for (const a of B) (pool[a.el] ||= []).push(a);
-  for (const a of A) a.to = (pool[a.el] || []).shift() || null;
-  return { A, B, left, right };
+export function drawBond(ctx, F, a, b, order, k = 1, color = DUST) {
+  if (k <= 0) return;
+  const dx = b[0] - a[0]; const dy = b[1] - a[1]; const d = Math.hypot(dx, dy) || 1;
+  const nx = -dy / d; const ny = dx / d;
+  const gap = 0.32;
+  ctx.globalAlpha = Math.min(1, 0.35 + k); ctx.strokeStyle = color; ctx.lineWidth = Math.max(1.5, F.len(0.3));
+  for (let n = 0; n < order; n++) {
+    const off = (n - (order - 1) / 2) * gap;
+    const ox = nx * off; const oy = ny * off;
+    const reach = 0.5 * k;
+    ctx.beginPath();
+    ctx.moveTo(F.x(a[0] + ox), F.y(a[1] + oy)); ctx.lineTo(F.x(a[0] + dx * reach + ox), F.y(a[1] + dy * reach + oy));
+    ctx.moveTo(F.x(b[0] + ox), F.y(b[1] + oy)); ctx.lineTo(F.x(b[0] - dx * reach + ox), F.y(b[1] - dy * reach + oy));
+    ctx.stroke();
+  }
+  ctx.globalAlpha = 1; ctx.lineWidth = 1;
+}
+
+/** A water molecule: O with two H, turned by `ang`, inked by its temperature. */
+export function drawWater(ctx, F, x, y, r, T, ang = 0) {
+  dot(ctx, F.x(x), F.y(y), F.len(r), tempInk(T), 0.95);
+  for (const s of [-1, 1]) {
+    const a = ang + s * 0.95;
+    dot(ctx, F.x(x + Math.cos(a) * r * 1.05), F.y(y + Math.sin(a) * r * 1.05), F.len(r * 0.52), INK('H'), 0.95);
+  }
 }
 
 function paintRxn(ctx, f, state, b) {
@@ -381,45 +486,31 @@ function paintRxn(ctx, f, state, b) {
   const clock = b.clock || 0;
   const top = contentTopOf(f);
   const w = f.size.w; const h = f.size.h - top - 1;
-  const lay = rxnCache(f, w, h);
-  // The loop: the bonds quiver (0 to 2 s), the atoms travel and the bonds change (2 to 4 s), the products quiver (4 to 6.4 s), then again.
-  const period = 6.4;
-  const t = ((clock % period) + period) % period;
-  const k = ease((t - 2) / 2);
+  // Gated (q4 5): before the answer is placed only the reactants stand, quivering, so the water's verdict cannot be read early.
+  const open = !p.gate || isCommitted(state, p.gate) || isRevealed(state, f.id);
+  const plan = rxnCache(f, w, h, open);
+  const fr = rxnFrame(plan, open ? clock : clock % RXN_T.quiver, Math.sign(p.dH || 0));
+  const Y = y => top + y;
   ctx.strokeStyle = DIM; ctx.lineWidth = 1;
-  ctx.beginPath(); ctx.moveTo(F.x(w / 2), F.y(top + 1)); ctx.lineTo(F.x(w / 2), F.y(top + h)); ctx.stroke();
-  // A reaction that gives out heat leaves its products moving faster, and one that takes heat in leaves them slower: that motion is what
-  // then warms or cools whatever the products touch.
-  const swing = 0.14 * (p.dH < 0 ? 1 + 2.4 * k : p.dH > 0 ? 1 - 0.7 * k : 1);
-  const pos = lay.A.map((a, i) => {
-    const to = a.to ? a.to.at : a.at;
-    const wx = Math.sin(clock * 7 + hash(`${a.el}${i}`, 1) * 6.28) * swing;
-    const wy = Math.cos(clock * 8.3 + hash(`${a.el}${i}`, 2) * 6.28) * swing;
-    return { x: lerp(a.at[0], to[0], k) + wx, y: top + lerp(a.at[1], to[1], k) + wy };
+  ctx.beginPath(); ctx.moveTo(F.x(w / 2), F.y(Y(1))); ctx.lineTo(F.x(w / 2), F.y(Y(plan.bath ? h - BATH_H - 1 : h))); ctx.stroke();
+  if (plan.bath) {
+    ctx.setLineDash([2, 3]);
+    ctx.beginPath(); ctx.moveTo(F.x(1), F.y(Y(h - BATH_H - 0.5))); ctx.lineTo(F.x(w - 1), F.y(Y(h - BATH_H - 0.5))); ctx.stroke();
+    ctx.setLineDash([]);
+  }
+  for (const bd of fr.bonds) drawBond(ctx, F, [fr.pos[bd.i][0], Y(fr.pos[bd.i][1])], [fr.pos[bd.j][0], Y(fr.pos[bd.j][1])], bd.order, bd.k);
+  plan.atoms.forEach((a, i) => dot(ctx, F.x(fr.pos[i][0]), F.y(Y(fr.pos[i][1])), F.len(RADIUS(a.el)), INK(a.el), 1));
+  fr.water.forEach((wm, n) => {
+    if (wm.touching) ring(ctx, F.x(wm.x), F.y(Y(wm.y - 0.9)), F.len(1.3), AMBER, 0.9);
+    drawWater(ctx, F, wm.x, Y(wm.y), 0.75, wm.T, clock * (1.2 + 0.03 * (wm.T + 30)) + n);
   });
-  const bonds = (groups, alpha) => {
-    if (alpha <= 0) return;
-    ctx.globalAlpha = alpha; ctx.strokeStyle = DUST; ctx.lineWidth = Math.max(1, F.len(0.35));
-    for (const idxs of groups.values()) for (let a = 1; a < idxs.length; a++) {
-      ctx.beginPath(); ctx.moveTo(F.x(pos[idxs[0]].x), F.y(pos[idxs[0]].y)); ctx.lineTo(F.x(pos[idxs[a]].x), F.y(pos[idxs[a]].y)); ctx.stroke();
-    }
-    ctx.globalAlpha = 1; ctx.lineWidth = 1;
-  };
-  const before = new Map(); const after = new Map();
-  lay.A.forEach((a, i) => {
-    if (!before.has(a.mol)) before.set(a.mol, []);
-    before.get(a.mol).push(i);
-    if (a.to) { if (!after.has(a.to.mol)) after.set(a.to.mol, []); after.get(a.to.mol).push(i); }
-  });
-  bonds(before, k < 0.2 ? 1 : k < 0.5 ? 1 - (k - 0.2) / 0.3 : 0);
-  bonds(after, k > 0.6 ? (k - 0.6) / 0.4 : 0);
-  lay.A.forEach((a, i) => dot(ctx, F.x(pos[i].x), F.y(pos[i].y), F.len(RADIUS(a.el)), INK(a.el), 1));
 }
 const rxnMemo = new Map();
-function rxnCache(f, w, h) {
-  const key = `${f.id}|${JSON.stringify(f.props.lhs)}|${JSON.stringify(f.props.rhs)}|${w}|${h}`;
+function rxnCache(f, w, h, open = true) {
+  const bath = Boolean(f.props.bath) && open;
+  const key = `${f.id}|${JSON.stringify(f.props.lhs)}|${JSON.stringify(f.props.rhs)}|${w}|${h}|${bath}`;
   let v = rxnMemo.get(key);
-  if (!v) { v = rxnLayout(f.props.lhs, f.props.rhs, w, h); rxnMemo.set(key, v); }
+  if (!v) { v = rxnPlan(f.props.lhs, f.props.rhs, w, h, { bath }); rxnMemo.set(key, v); }
   return v;
 }
 
@@ -476,27 +567,33 @@ function paintCurve(ctx, f, state, b) {
   const path = curvePath(f.props);
   const u = curveShown(f, b);
   const at = curveAt(path, u);
-  // 2D fallback particle chamber: 24 particles warming from solid lattice -> melting -> liquid -> boiling -> gas.
+  // The chamber: 24 particles warming from a solid lattice, melting, a liquid, boiling, a gas. Each attraction between neighbours is a link
+  // (`heat-links.js`): on a slope the burner makes the particles shake harder; on a flat their shake holds and the links break instead.
   const bx = 3; const by = top + 1; const bw = 22; const bh = f.size.h - top - curveFoot(f);
   ctx.strokeStyle = DIM; ctx.lineWidth = 1;
   ctx.strokeRect(Math.round(F.x(bx)) + 0.5, Math.round(F.y(by)) + 0.5, Math.round(F.len(bw)), Math.round(F.len(bh)));
   const N = 24; const ink = tempInk(at.T);
+  const v = vigour(at.T);
+  const pos = []; const mode = []; const thresh = [];
   for (let i = 0; i < N; i++) {
     const col = i % 6; const row = Math.floor(i / 6);
     const lx = bx + 3.2 + col * 3.1; const ly = by + bh - 2.4 - row * 2.8;
-    const v = vigour(at.T);
     const jx = Math.sin(clock * 12 + i * 1.9); const jy = Math.cos(clock * 14 + i * 2.7);
     const solid = { x: lx + jx * (0.08 + 0.55 * v), y: ly + jy * (0.08 + 0.55 * v) };
     const liquid = { x: bx + 2.0 + (bw - 4.0) * tri(hash('lx', i) * 2 + clock * (0.12 + 0.2 * v)) + jx * 0.25, y: by + bh - 2.0 - (bh * 0.42 - 1) * tri(hash('ly', i) * 2 + clock * (0.1 + 0.16 * v)) + jy * 0.25 };
     const gas = { x: bx + 1.5 + (bw - 3.0) * tri(hash('gx', i) * 2 + clock * 0.85), y: by + 1.5 + (bh - 3.0) * tri(hash('gy', i) * 2 + clock * 0.72) };
     const mine = hash('ph', i);
-    let pos;
-    if (at.kind === 'melt') pos = at.mix > mine ? liquid : solid;
-    else if (at.kind === 'boil') pos = at.mix > mine ? gas : liquid;
-    else pos = at.phase === 'solid' ? solid : at.phase === 'liquid' ? liquid : gas;
-    dot(ctx, F.x(pos.x), F.y(pos.y), F.len(0.75), ink, 0.95);
+    let m;
+    if (at.kind === 'melt') m = at.mix > mine ? 'liquid' : 'solid';
+    else if (at.kind === 'boil') m = at.mix > mine ? 'gas' : 'liquid';
+    else m = at.phase;
+    pos.push(m === 'solid' ? solid : m === 'liquid' ? liquid : gas); mode.push(m); thresh.push(mine);
   }
+  const links = chamberLinks({ mode, thresh, mix: at.mix, kind: at.kind, grid: CURVE_GRID, pos, liq: liquidShare(f.props.Lf, f.props.Lv), maxD: 4.2 });
+  for (const l of links) drawBond(ctx, F, [pos[l.i].x, pos[l.i].y], [pos[l.j].x, pos[l.j].y], 1, l.k, DUST);
+  pos.forEach(q => dot(ctx, F.x(q.x), F.y(q.y), F.len(0.75), ink, 0.95));
 }
+const CURVE_GRID = gridPairs(6, 4);
 
 /* ------------------------------------------------------------------
    THE LEAD-IN: a few seconds of a neighbouring case before a prediction

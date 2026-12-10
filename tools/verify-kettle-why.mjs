@@ -162,21 +162,22 @@ const settle = (before, after) => regroupScene(mols(before), mols(after), SETTLE
   check(out === 0 && B.every(b => b.piston === B[0].piston), 'the two gases stay inside their barrels, and both pistons stand at one place', `${out} atom positions fall outside the barrels, or the pistons differ`);
 }
 
-/* ------------------------------------------------ the electron pairs */
+/* ------------------------------------------------ the oxidation-number walkthroughs */
 {
-  const bad = [];
-  for (const [sp, P] of Object.entries(KINDS.PAIRS)) {
-    const counts = parseFormula(sp);
-    const charge = { CO2: 0, NO3: -1, SO4: -2 }[sp];
-    const have = 2 * (P.bonds.reduce((a, b) => a + b, 0) + P.lone.reduce((a, b) => a + b, 0));
-    const want = Object.entries(counts).reduce((a, [el, n]) => a + VALENCE[el] * n, 0) - charge;
-    if (have !== want) bad.push(`${sp}: ${have} electrons drawn, ${want} in the species`);
-    const H = KINDS.pairsHeld(sp); const on = oxNumbers(sp, charge);
-    if (H.centre.valence - H.centre.held !== on[P.centre]) bad.push(`${sp}: the centre counts ${H.centre.valence - H.centre.held}, the rules give ${on[P.centre]}`);
-    if (H.ends.some(e => e.valence - e.held !== on.O)) bad.push(`${sp}: an oxygen does not count ${on.O}`);
-    if (P.bonds.length !== counts.O) bad.push(`${sp}: ${P.bonds.length} oxygens drawn, ${counts.O} in the formula`);
-  }
-  check(!bad.length, 'each electron-pair drawing holds the right electrons, and valence minus electrons held gives the rules\' numbers', bad.join('; '));
+  const mod = await quest('q8-kinds');
+  const bad = []; let n = 0;
+  mod.STAGES.forEach(st => {
+    for (const f of Object.values(st.table?.fixtures || {})) {
+      if (f.kind !== 'oxwalk') continue;
+      const { species, charge = 0, unknown } = f.props;
+      const wr = KINDS.workedRows(species, charge);
+      if (wr.total !== charge) bad.push(`${species}: row total ${wr.total} != charge ${charge}`);
+      const on = oxNumbers(species, charge);
+      if (on[unknown] == null) bad.push(`${species}: unknown ${unknown} missing from oxNumbers`);
+      else n++;
+    }
+  });
+  check(!bad.length && n >= 2, `${n} oxidation-number step-by-step walkthroughs sum to their species' charge`, bad.join('; '));
 }
 
 console.log('');

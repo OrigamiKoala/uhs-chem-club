@@ -35,6 +35,13 @@ import {
 } from '../../engine/celldata-galvanic.js';
 
 import { attachScenes } from '../../table/kits/cell-attach.js';
+import { attachCloseUps } from '../../table/kits/cell-close.js';
+import { faceFixture } from '../../table/kits/cell-face.js';
+import { pairFixture } from '../../table/kits/cell-pair.js';
+import { chargeFixture } from '../../table/kits/cell-charge.js';
+import { ladderFixture } from '../../table/kits/cell-ladder.js';
+import { mno4Fixture } from '../../table/kits/cell-mno4.js';
+const ORIGIN = { x: 0, y: 0 };
 
 export const meta = { stageCount: 8 };
 
@@ -495,3 +502,12 @@ export function mount(container, ctx) {
 }
 
 export const CHECKS = { S3_CELLS, S4, S5, S6, S8, GUESS, stripMass };
+
+/* The why-pass (`docs/teaching-pass/brinewire-why-audit.md`): the particle-scale cause of each stage, played beside the bench. */
+attachCloseUps(STAGES, {
+  1: () => chargeFixture('close', ORIGIN, { of: 'rig' }),
+  2: () => ladderFixture('close', ORIGIN, { of: ['ra', 'rb', 'rc'], empty: 'Run a cell to see its electrons drop.' }),
+  3: () => pairFixture('close', ORIGIN, { of: 'rig', count: true }),
+  4: () => chargeFixture('close', ORIGIN, { of: 'rig' }),
+  5: () => pairFixture('close', ORIGIN, { of: 'rig', count: true, mass: true })
+});

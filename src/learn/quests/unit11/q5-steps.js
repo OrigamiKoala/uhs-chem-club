@@ -320,7 +320,7 @@ export const STAGES = [
         kvesselFixture('v1', { x: 44, y: 28 }, {
           title: 'Pre-equilibrium run',
           mode: 'twostep',
-          speciesLabels: { i: 'N₂O₂', b: 'NO₂' },
+          speciesLabels: { a: 'NO', i: 'N₂O₂', o: 'O₂', b: 'NO₂' },
           twoStep: { mode: 'preeq', k1f: 0.4, k1r: 0.3, k2: 0.04, a0: 1.0, b0: 1.0 },
           tMax: 60,
           w: 76,

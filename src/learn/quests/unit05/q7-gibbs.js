@@ -16,7 +16,7 @@
 import { createRunner, stateFromScript, entryNumber } from '../../engine/stagerunner.js';
 import { remember, recall } from '../../engine/predict.js';
 import {
-  heatTable, note, leadFixture, rxnFixture, gCard, plotFixture, gibbsBarsFixture, plaqueFixture,
+  heatTable, note, leadFixture, rxnFixture, gCard, plotFixture, gibbsBarsFixture, plaqueFixture, waysFixture,
   whereIs, plotRead, plotAt, gibbsFreeEnergy, crossingTemperature, fixed, FORMATION_TABLE
 } from '../../table/kits/heat.js';
 
@@ -109,15 +109,14 @@ export const STAGES = [
         note('zero', 'Always zero (ΔG = 0)', { x: 112, y: 48 })
       ],
       fixtures: [
-        plaqueFixture('gdef', 'Gibbs Free Energy (G)', { x: 38, y: 20 }, [
+        plaqueFixture('gdef', 'Gibbs Free Energy (G)', { x: 38, y: 10.4 }, [
           'ΔG = ΔH − TΔS',
-          'ΔH: heat absorbed (+) or released (−)',
-          'TΔS: entropy drive at temperature T',
           'Releasing heat (−ΔH) and gaining entropy (+ΔS)',
           'both push ΔG below zero.'
-        ], { w: 68 })
+        ], { w: 68 }),
+        waysFixture('ways', { x: 38, y: 33.5 }, { dH: SALT.dH, dS: SALT.dS, system: 'salt', T: 298, w: 68, h: 25, title: 'Cold-pack salt dissolving at 298 K' })
       ],
-      zones: { slots: [{ id: 'answer', label: 'Spontaneous when', at: { x: 38, y: 46 }, size: { w: 48, h: 14 } }] }
+      zones: { slots: [{ id: 'answer', label: 'Spontaneous when', at: { x: 38, y: 53 }, size: { w: 48, h: 12 } }] }
     }),
     hints: [
       'Read ΔG = ΔH − TΔS on the plaque on the left.',
@@ -150,13 +149,14 @@ export const STAGES = [
     table: heatTable({
       fixtures: [
         plotFixture('plot', { x: 44, y: 30 }, { dH: SALT.dH, dS: SALT.dS, Ts: SALT.Ts, tempStart: 1, hideCrossing: true, hideDG: true, bars: true, words: true, title: 'Cold-pack salt in water', w: 68 }),
-        plaqueFixture('key', 'Free energy balance', { x: 118, y: 22 }, [
+        plaqueFixture('key', 'Free energy balance', { x: 118, y: 15 }, [
           'HEAT (ΔH): heat absorbed',
           'ENTROPY (TΔS): T × entropy gained',
           'NET (ΔG = ΔH − TΔS)',
           'Kelvin: K = °C + 273',
           'Below zero: spontaneous'
-        ], { w: 58 })
+        ], { w: 58 }),
+        waysFixture('ways', { x: 116.5, y: 47 }, { dH: SALT.dH, dS: SALT.dS, system: 'salt', follows: 'plot', Ts: SALT.Ts, w: 55, h: 32, title: 'Arrangements on both sides' })
       ]
     }),
     hints: [
@@ -283,7 +283,8 @@ export const STAGES = [
     table: heatTable({
       fixtures: [
         plotFixture('plot', { x: 44, y: 30 }, { dH: ICE.dH, dS: ICE.dS, Ts: ICE.Ts, tempStart: 1, hideCrossing: true, title: 'Melting ice', w: 64 }),
-        plaqueFixture('facts', 'Melting ice', { x: 118, y: 18 }, ['ΔH = +6.01 kJ', 'ΔS = +22.0 J/(mol·K)', 'At ΔG = 0: T = ΔH ÷ ΔS'], { w: 54 })
+        plaqueFixture('facts', 'Melting ice', { x: 118, y: 18 }, ['ΔH = +6.01 kJ', 'ΔS = +22.0 J/(mol·K)', 'At ΔG = 0: T = ΔH ÷ ΔS'], { w: 54 }),
+        waysFixture('ways', { x: 116.5, y: 46.5 }, { dH: ICE.dH, dS: ICE.dS, system: 'ice', follows: 'plot', Ts: ICE.Ts, w: 55, h: 32, title: 'Arrangements on both sides' })
       ]
     }),
     hints: [

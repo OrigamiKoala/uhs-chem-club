@@ -30,6 +30,13 @@ import { METALS, activityOrder, givesHydrogen, protectsIron } from '../../engine
 import { dipResult, dipWords, coated, stripsTakingOnly } from '../../engine/celldata-q2-activity.js';
 
 import { attachScenes } from '../../table/kits/cell-attach.js';
+import { attachCloseUps } from '../../table/kits/cell-close.js';
+import { faceFixture } from '../../table/kits/cell-face.js';
+import { pairFixture } from '../../table/kits/cell-pair.js';
+import { chargeFixture } from '../../table/kits/cell-charge.js';
+import { ladderFixture } from '../../table/kits/cell-ladder.js';
+import { mno4Fixture } from '../../table/kits/cell-mno4.js';
+const ORIGIN = { x: 0, y: 0 };
 
 export const meta = { stageCount: 8 };
 
@@ -518,3 +525,14 @@ export function mount(container, ctx) {
 }
 
 export const CHECKS = { S1_METALS, S1_ANSWER, S2_METALS, S2_WANT, S4_METALS, S5_METALS, S6_PARTNERS, S7_KNOWN, S7_X, S7_WANT, S8_STRIPS, S8_ANSWER, GUESS };
+
+/* The why-pass (`docs/teaching-pass/brinewire-why-audit.md`): the particle-scale cause of each stage, played beside the bench. */
+attachCloseUps(STAGES, {
+  0: () => faceFixture('close', ORIGIN, { of: 'dip' }),
+  1: () => faceFixture('close', ORIGIN, { of: 'dip' }),
+  3: () => faceFixture('close', ORIGIN, { of: 'dip' }),
+  4: () => faceFixture('close', ORIGIN, { of: 'dip' }),
+  5: () => pairFixture('close', ORIGIN, { of: 'nails', title: 'Close-up: a nail and its partner' }),
+  6: () => faceFixture('close', ORIGIN, { of: 'dip' }),
+  7: () => faceFixture('close', ORIGIN, { of: 'dip' })
+});

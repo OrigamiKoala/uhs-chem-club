@@ -35,7 +35,7 @@
     "verify:bellows": "node tools/verify-bellows.mjs",
     "verify:teeter": "node tools/verify-teeter.mjs && node tools/check-teeter-text.mjs",
     "verify:verdigris": "node tools/verify-verdigris.mjs",
-    "verify:brinewire": "node tools/verify-brinewire.mjs",
+    "verify:brinewire": "node tools/verify-brinewire.mjs && node tools/check-brinewire-text.mjs",
     "verify:quicklight": "node tools/verify-quicklight.mjs",
     "verify:lodestone": "node tools/verify-lodestone.mjs",
     "verify:thornmere": "node tools/verify-thornmere.mjs",

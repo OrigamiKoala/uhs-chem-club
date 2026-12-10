@@ -251,7 +251,18 @@ export async function buildLiveDemo(table, step) {
       }
     }
 
-    if (!f.noRun) {
+    if (f.kind === 'klook') {
+      const val = 2;
+      const action = { setDial: { fixture: f.id, dial: 'look', value: val } };
+      const spot = zoneSpot(table, kit, LAYOUT, action.setDial) || { x: f.at.x, y: f.at.y };
+      steps.push({ at, tap: spot, action });
+      at += 1.3;
+      const card = Object.values(table.pieces || {}).find(q => !q.hidden && q.kind === 'rxn');
+      if (card) {
+        steps.push({ at, tap: { ...card.at }, action: { flip: card.id } });
+        at += 1.4;
+      }
+    } else if (!f.noRun) {
       steps.push({ at, press: f.id, action: { run: f.id } });
       at += 1.6;
     } else if (Object.keys(f.dials || {}).length) {
@@ -320,7 +331,7 @@ export async function buildLiveDemo(table, step) {
         at += 1.5;
       }
     } else if (p.props?.markable) {
-      steps.push({ at, tap: { ...p.at }, action: { mark: p.id } });
+      steps.push({ at, tap: { ...p.at }, action: p.kind === 'rxn' ? { flip: p.id } : { mark: p.id } });
       at += 1.4;
     } else if (p.kind === 'lens' || p.kind === 'cutter') {
       const dish = Object.values(table.pieces).find(q => q.id !== p.id && !q.hidden && q.kind === 'dish');

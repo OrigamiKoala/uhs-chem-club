@@ -999,12 +999,13 @@ export const QUEST_STORY = {
     role: 'Station Fix',
     mystery: 'How can we classify the reactions in the foundry\'s furnace logs?',
     beats: [
-      { to: 0.24, say: 'Reactions sort by what changes: synthesis joins substances into one, decomposition splits one into several, and combustion burns fuel in oxygen to make CO₂ and H₂O.' },
-      { to: 0.5, say: 'In an acid-base reaction, a proton (H⁺) moves from an acid to a base. In a redox reaction, electrons transfer and oxidation numbers change.' },
-      { to: 0.78, say: 'In Fe₂O₃ + 3 CO → 2 Fe + 3 CO₂, six electrons move from carbon to iron: iron drops +3 to 0 (reduced) and carbon rises +2 to +4 (oxidized).' },
-      { to: 0.97, say: 'One reaction can belong to several kinds at once because each kind tracks a different feature; the ore reaction is redox, leaving pure iron behind.' }
+      { to: 0.20, say: 'Reactions are classified by what changes. In synthesis, two or more substances join into one, like H₂ and O₂ joining into H₂O.' },
+      { to: 0.40, say: 'In decomposition, one substance breaks apart into two or more, like CaCO₃ splitting into CaO and CO₂.' },
+      { to: 0.60, say: 'In combustion, a carbon compound burns in oxygen to produce carbon dioxide and water, like CH₄ burning in O₂.' },
+      { to: 0.80, say: 'In an acid-base reaction, a proton (H⁺) transfers from an acid to a base, like HCl passing H⁺ to OH⁻ to make water.' },
+      { to: 0.98, say: 'In a redox reaction, electrons transfer between atoms and oxidation numbers change, like Zn giving two electrons to Cu²⁺. One reaction can belong to multiple types at once.' }
     ],
-    pin: 'Reactions sort by joining, splitting, burning, proton transfer, or electron transfer; ore smelting is redox.'
+    pin: 'Reactions are classified by joining, splitting, burning in O₂, proton transfer, or electron transfer.'
   },
   'unit07/q9-hsab': {
     scene: 'hsab-vat',

@@ -14,10 +14,14 @@ import { parseEquation } from '../../engine/reactdata.js';
 
 const A_COL = '#f0a030';
 const B_COL = '#5cc8f0';
+const SOLID_COL = '#9e845c';
+
+// Letters standing for any substance (A, B, P, "products") are not formulas: their particles stay plain balls.
+const GENERIC = /(^|[\s+→])(A|B|C|I|P|products)(?=$|[\s+→])/;
 
 function speciesOf(f) {
   const eq = String(f.props?.equation || '');
-  if (!eq) return () => null;
+  if (!eq || GENERIC.test(eq)) return () => null;
   let parsed;
   try { parsed = parseEquation(eq.replace(/\s*\(([^)]*)\)/g, '')); } catch { return () => null; }
   const a = parsed.lhs[0]?.f; const b = parsed.rhs[0]?.f;
@@ -32,7 +36,9 @@ const glass = drivenDress({
     const wet = inWater(f);
     return found.map(w => ({
       ...w, view: 'top', shape: 'tank', height: Math.min(10, w.h * 0.6), sealed: !wet, liquid: wet ? { level: 0.85 } : null,
-      species, rings: true, spin: () => (wet ? 0.6 : 1.8)
+      species, rings: true, spin: d => (String(d.color).toLowerCase() === SOLID_COL ? 0 : wet ? 0.6 : 1.8),
+      // The solid's particles (a lump or a powder) rest on the vessel's floor.
+      floorDots: d => String(d.color).toLowerCase() === SOLID_COL
     }));
   }
 });

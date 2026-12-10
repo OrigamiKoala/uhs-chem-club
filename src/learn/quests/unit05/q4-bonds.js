@@ -24,7 +24,7 @@
 import { createRunner, stateFromScript, entryNumber } from '../../engine/stagerunner.js';
 import { remember, recall } from '../../engine/predict.js';
 import {
-  heatTable, bondChip, note, tag, wellFixture, ledgerFixture, markerFixture, selectorFixture, leadFixture, markerRead, dialAt, ledgerRead, wellRead,
+  heatTable, bondChip, note, tag, wellFixture, ledgerFixture, rxnFixture, markerFixture, selectorFixture, leadFixture, markerRead, dialAt, ledgerRead, wellRead,
   whereIs, bondEnthalpySum, BOND_ENTHALPIES, signedKJ
 } from '../../table/kits/heat.js';
 
@@ -159,7 +159,10 @@ export const STAGES = [
     widget,
     table: heatTable({
       pieces: CH4_CHIPS.map(([id, bond, count, noteText], i) => bondChip(id, bond, { x: 17, y: 14 + i * 13 }, { note: noteText })),
-      fixtures: [ledgerFixture('ledger', { x: 123, y: 34 }, { broken: 'broken', formed: 'formed', hideNet: true, w: 48, title: 'CH₄ + 2O₂ → CO₂ + 2H₂O' })],
+      fixtures: [
+        ledgerFixture('ledger', { x: 124, y: 13 }, { broken: 'broken', formed: 'formed', hideNet: true, w: 48, title: 'CH₄ + 2O₂ → CO₂ + 2H₂O' }),
+        rxnFixture('atoms', { x: 122, y: 44 }, { lhs: [[1, 'CH₄'], [2, 'O₂']], rhs: [[1, 'CO₂'], [2, 'H₂O']], dH: -802, bath: true, w: 44, h: 38, title: 'The reaction in water' })
+      ],
       zones: { trays: trays(68) }
     }),
     hints: [
@@ -246,13 +249,16 @@ export const STAGES = [
         tag('cool', 'Cools the bath', { x: 108, y: 56 }),
         tag('same', 'No temperature change', { x: 134, y: 56 })
       ],
-      fixtures: [ledgerFixture('ledger', { x: 110, y: 17 }, { broken: 'broken', formed: 'formed', hideNet: true, hideTotalsUntilCommit: true, gate: { slot: 'answer' }, w: 52, title: 'N₂ + O₂ → 2 NO' })],
+      fixtures: [
+        ledgerFixture('ledger', { x: 91, y: 13 }, { broken: 'broken', formed: 'formed', hideNet: true, hideTotalsUntilCommit: true, gate: { slot: 'answer' }, w: 44, title: 'N₂ + O₂ → 2 NO' }),
+        rxnFixture('atoms', { x: 131, y: 26 }, { lhs: [[1, 'N₂'], [1, 'O₂']], rhs: [[2, 'NO']], dH: 181, bath: true, gate: { slot: 'answer' }, w: 34, h: 44, title: 'The reaction in water' })
+      ],
       zones: {
         trays: [
           { id: 'broken', label: 'Broken', at: { x: 36, y: 19 }, size: { w: 56, h: 25 }, cell: 27, cellH: 12 },
           { id: 'formed', label: 'Formed', at: { x: 36, y: 49 }, size: { w: 56, h: 25 }, cell: 27, cellH: 12 }
         ],
-        slots: [{ id: 'answer', label: 'My answer', at: { x: 108, y: 38 }, size: { w: 34, h: 14 } }]
+        slots: [{ id: 'answer', label: 'My answer', at: { x: 91, y: 34 }, size: { w: 34, h: 14 } }]
       }
     }),
     hints: [
@@ -290,7 +296,8 @@ export const STAGES = [
         bondChip('hc', 'H-Cl', { x: 17, y: 44 }, { note: 'hydrogen chloride' })
       ],
       fixtures: [
-        ledgerFixture('ledger', { x: 123, y: 34 }, { broken: 'broken', formed: 'formed', hideNet: true, w: 48, title: 'H₂ + Cl₂ → 2 HCl' })
+        ledgerFixture('ledger', { x: 124, y: 13 }, { broken: 'broken', formed: 'formed', hideNet: true, w: 48, title: 'H₂ + Cl₂ → 2 HCl' }),
+        rxnFixture('atoms', { x: 122, y: 44 }, { lhs: [[1, 'H₂'], [1, 'Cl₂']], rhs: [[2, 'HCl']], dH: -184, bath: true, w: 44, h: 38, title: 'The reaction in water' })
       ],
       zones: {
         trays: trays(68)

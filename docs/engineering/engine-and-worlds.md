@@ -44,7 +44,7 @@ Lanternfall (10 + `boss-eater`), Ligar (9 + `boss-warden`), Bellows (6 + `boss-c
 (7 + `boss-crucible`), Kettle (`q1-recipe` + `boss-golem`; no walkable world, so at T4 its bench builds its
 own room); later worlds are listed in `PRODUCT.md` (Thornmere, organic chemistry, 6 benches + `boss-carapace`, on the thorn kit; Cinder Halo, nuclear chemistry, 6 benches + `boss-core`, on the nuke kit). Tallow, Lanternfall, Ligar, Bellows and Ember Reach are walkable at T4 (`learn/worlds3d.js`). **Every built world is open from the start**; inside a world quest N opens
 when N−1 is complete; charted (unbuilt) quests don't hold anything shut. World `status` is derived (`live`
-iff a quest has a module). Plans: `docs/archive/2026-11-26/plans/learn-track.md`, `learn-quests.md`, `docs/plans/world-plans.md`, and per-world records.
+iff a quest has a module). Plans: `docs/archive/2026-11-26/plans/learn-track.md`, `learn-quests.md`, `docs/archive/2026-12-09/plans/world-plans.md`, and per-world records.
 `docs/archive/2026-11-06/passes/bench-integration.md` (benches fold into each world's equipment, Ligar gets a mine) is complete across all five walkable worlds: P0 (shared groundwork), P1 (Tallow re-laid, six hosts), P2/P3 (Ligar: four surface hosts, two hills, a mine of five chambers), P4 (Lanternfall: nine hosts in an aurora expedition's camp), P5 (Bellows: six hosts on the plant, the ring gantries gone), P6 (Ember Reach: seven hosts in the geothermal field, the shelters gone), and P7/T7 (records and retirement of all legacy 3D instruments). `docs/archive/2026-11-06/passes/bench-tabletop.md` is complete: every quest across all units is an open tabletop (drag, snap, pour, arrange, predict-then-test, T4 field fetches) graded on what is on the table, leaning in over the plate in 3D.
 
 - **Registry** `learn/curriculum.js` (pure data/functions, no DOM), `progress.js`, `worlds/unitNN-*.js`,
@@ -351,7 +351,7 @@ iff a quest has a module). Plans: `docs/archive/2026-11-26/plans/learn-track.md`
   1 m to the side of the belt's line, so anything over the tail must clear it; raising a host 5 cm onto a slab pushed the weigh hopper's lamp into the belt head (the lamps moved
   off the belt's line, which crosses the whole head house); a host that is baked loses its parts' names, so the extent check builds a second, unbaked world; the old pad, belt
   tail and pit gauge board had low bodies over walkable ground that the single-floor check found, now collided.
-- **Tallow realism pass (2026-11-26, `docs/plans/realism-tallow.md`).** Photographed CC0 surfaces through a shared,
+- **Tallow realism pass (2026-11-26, `docs/archive/2026-12-09/plans/realism-tallow.md`).** Photographed CC0 surfaces through a shared,
   opt-in loader: `materials/texture-pack.js` (`dressWorld` / `dressFromPack`) fetches `public/textures/<world>/<name>_{diff,nor,arm}.jpg`
   after the world is built and swaps them into the map slots the procedural materials already hold (same program, no
   recompile), uploading each with `renderer.initTexture` during the flight; nothing is fetched with no renderer (Node
@@ -360,7 +360,7 @@ iff a quest has a module). Plans: `docs/archive/2026-11-26/plans/learn-track.md`
   roughness drift, anti-tile second sample, optional run streaks) and `addWorldBoxUV` (box-projected world uvs for
   stock boxes). Tallow's ground shader takes contact occlusion as distance fields (`setTallowContacts`) and a
   photographed grain (`setTallowGrain`); salt drifts at hall feet are `phys: 'ground'` and stay within 0.5 m of the wall.
-- **Lanternfall realism pass (2026-11-27, `docs/plans/realism-lanternfall.md`).** Second user of `texture-pack.js`
+- **Lanternfall realism pass (2026-11-27, `docs/archive/2026-12-09/plans/realism-lanternfall.md`).** Second user of `texture-pack.js`
   (six packs in `public/textures/lanternfall/`, 2.8 MB, T4 only, graded by `tools/textures/prep_lanternfall.py`).
   Lanternfall calls `loadTexturePack` + `dressFromPack` itself (not `dressWorld`) so a pack can be used for its relief
   only (`{ diff: null, nor, arm: null }`: the ice faces take the rock photo's normal and keep their own colour) and so
@@ -372,7 +372,7 @@ iff a quest has a module). Plans: `docs/archive/2026-11-26/plans/learn-track.md`
   `addWorldVariation`) go on AFTER the build, on the material and its kit-made `__vc` twin, because `Material.clone`
   copies `userData` (the patch flags) but not `onBeforeCompile`. A material that had no maps is given a neutral
   procedural set (`grainSurface`) graded to the photo's mean, so the slot exists to swap into and the tone holds.
-- **Bellows realism pass (2026-11-27, `docs/plans/realism-bellows.md`).** Third user of `texture-pack.js`, through
+- **Bellows realism pass (2026-11-27, `docs/archive/2026-12-09/plans/realism-bellows.md`).** Third user of `texture-pack.js`, through
   `dressWorld` (`BellowsWorld.initPacks`): six Poly Haven packs in `public/textures/bellows/` (1.6 MB, T4 only, graded
   by `tools/textures/prep_bellows.py`; painted packs carry metalness 0). The bench plate is its own clone
   (`M.benchTop`, passed as `mats.top` in `stations.js`), so no photo or world variation reaches it. Reusable pieces in
@@ -382,7 +382,7 @@ iff a quest has a module). Plans: `docs/archive/2026-11-26/plans/learn-track.md`
   its own uvs instead of `worldUV`: the sphere's plates laid in courses). `plant.js` `billowPuff` makes a cumulus
   puff (displaced, flat-based, smooth); `turned` builds a lathe body band by band so flanges keep crisp edges.
   Contact shade is baked into the deck plate's vertex colour (`contactShapes` / `contactShade`).
-- **Ember Reach realism pass (2026-11-27, `docs/plans/realism-ember.md`).** Fourth user of `texture-pack.js`, through
+- **Ember Reach realism pass (2026-11-27, `docs/archive/2026-12-09/plans/realism-ember.md`).** Fourth user of `texture-pack.js`, through
   `loadTexturePack` + `dressFromPack` (`EmberReachWorld.initPacks`): five Poly Haven packs in `public/textures/ember/`
   (2.7 MB, T4 only, graded by `tools/textures/prep_ember.py`). Reusable pieces, all in Ember's own files:
   `ember/ground.js` `patchEmberGround` (a terrain material samples photographs in WORLD METRES: one pack projected
@@ -397,7 +397,7 @@ iff a quest has a module). Plans: `docs/archive/2026-11-26/plans/learn-track.md`
   `ROUND` (concrete and brick shells become `RoundedBoxGeometry` within their own bounds), `addTube` (round rail and
   posts), `axisLines({ growth, bands })` (denser far grid plus an even band over the cone). The shells draw with their
   own clones (`SHELL_MAT` -> `M.shell*`, world box uvs and world variation), so plant props and hosts keep theirs.
-- **Kettle realism pass (2026-11-27, `docs/plans/realism-kettle.md`).** Fifth user of `texture-pack.js` (`KettleWorld.initPacks`):
+- **Kettle realism pass (2026-11-27, `docs/archive/2026-12-09/plans/realism-kettle.md`).** Fifth user of `texture-pack.js` (`KettleWorld.initPacks`):
   six Poly Haven packs in `public/textures/kettle/` (2.9 MB, T4 only, graded by `tools/textures/prep_kettle.py`), each
   building material re-tinted to its old paint (old colour over the pack's linear mean). Reusable pieces:
   `kettle/kit.js` BUILT SHAPES, opt-in per world (`w.builtKit = true`; Verdigris, Brinewire, Lodestone, Quicklight and
@@ -412,7 +412,7 @@ iff a quest has a module). Plans: `docs/archive/2026-11-26/plans/learn-track.md`
   opt-in extra attributes (Kettle passes `['color']`) carried through the bake; the default is unchanged.
   `kettle/terrain.js` `patchKettleGround`: a `kheap` vertex attribute flattens the crust's relief on the heaps and,
   once the `slag` pack lands (`setKettleSlag`, a uniform), draws them in clinker in world metres.
-- **Mirrowen realism pass (2026-11-27, `docs/plans/realism-mirrowen.md`).** Sixth user of `texture-pack.js`, through
+- **Mirrowen realism pass (2026-11-27, `docs/archive/2026-12-09/plans/realism-mirrowen.md`).** Sixth user of `texture-pack.js`, through
   `loadTexturePack` + `dressFromPack` (`MirrowenWorld.initPacks`): ten Poly Haven packs in `public/textures/mirrowen/`
   (4.0 MB, T4 only, graded by `tools/textures/prep_mirrowen.py`, which prints each albedo's linear mean; `tintTo` sets a
   material's colour to its old paint over that mean when the pack lands). The bench plate is its own clone
@@ -425,7 +425,7 @@ iff a quest has a module). Plans: `docs/archive/2026-11-26/plans/learn-track.md`
   second sample, so on boards, coursed stone, brick, corrugation or plate seams it draws them crossed (boards read as
   blockwork); Mirrowen sets `antiTile: 0` on every directional map. A mover's material is copied before the world-uv
   patch (`initSurfaces`), since a projection in the world's frame swims on a moving part.
-- **Teeter realism pass (2026-11-27, `docs/plans/realism-teeter.md`).** Seventh user of `texture-pack.js`
+- **Teeter realism pass (2026-11-27, `docs/archive/2026-12-09/plans/realism-teeter.md`).** Seventh user of `texture-pack.js`
   (`TeeterWorld.initPacks`, six Poly Haven packs in `public/textures/teeter/`, 2.9 MB, T4 only, graded by
   `tools/textures/prep_teeter.py`), and the second world on Kettle's opt-in built kit (`builtKit = true`; `ctx` carries
   the flag so `kitFor(ctx)` works from helpers handed only the context). Reusable pieces: masonry blocks whose uvs are
@@ -435,7 +435,7 @@ iff a quest has a module). Plans: `docs/archive/2026-11-26/plans/learn-track.md`
   (`teeter/grime.js` `grimed`: damp band plus salt tide line; lift `userData` before `clone()`, which JSON-serialises
   it and every canvas map listed there); the ramps split off the ground mesh as their own mesh sharing its vertices;
   far-land erosion in the drawn mesh only (`relief`), faded round anything built out there, the walked height untouched.
-- **Brinewire realism pass (2026-11-27, `docs/plans/realism-brinewire.md`).** A user of `texture-pack.js`
+- **Brinewire realism pass (2026-11-27, `docs/archive/2026-12-09/plans/realism-brinewire.md`).** A user of `texture-pack.js`
   (`BrinewireWorld.initPacks`, eight Poly Haven packs in `public/textures/brinewire/`, 3.0 MB, T4 only, graded by
   `tools/textures/prep_brinewire.py`) and of Kettle's opt-in built kit (`builtKit = true`). Every material's repeat is
   1 / its tile in metres; the bench keeps stock-box materials at the old repeat (`M.benchTop`, `M.benchDark`). In
@@ -446,7 +446,7 @@ iff a quest has a module). Plans: `docs/archive/2026-11-26/plans/learn-track.md`
   paving darkens over the last half metre before every wall (`contact`, from `plan.work.walls`). A pack's maps can be
   turned (`texture.rotation`) after `dressFromPack` when the photograph's direction is wrong for the world (the board
   marks are laid level).
-- **Quicklight realism pass (2026-11-27, `docs/plans/realism-quicklight.md`).** A user of `texture-pack.js`
+- **Quicklight realism pass (2026-11-27, `docs/archive/2026-12-09/plans/realism-quicklight.md`).** A user of `texture-pack.js`
   (`QuicklightWorld.initPacks`, seven Poly Haven packs in `public/textures/quicklight/`, 3.3 MB, T4 only, graded by
   `tools/textures/prep_quicklight.py`) and of Kettle's built kit (`builtKit = true`). Two more OPT-IN kit values in
   `kettle/kit.js`, for a world near the triangle budget: `builtKit: 'metric'` (uvs in metres with a seeded offset, no
@@ -458,7 +458,7 @@ iff a quest has a module). Plans: `docs/archive/2026-11-26/plans/learn-track.md`
   fence); far-land erosion in the drawn mesh only (`farRelief`). `grime.js`: foot grime on cloned concrete materials
   from a `ttFoot` attribute (as Teeter's, vertical faces only, the foot found from each body's base when not set) and
   `addSawnJoints`, world-space joints in the paving drawn crisp and faded before they shimmer.
-- **Verdigris realism pass (2026-11-27, `docs/plans/realism-verdigris.md`).** A user of `texture-pack.js`
+- **Verdigris realism pass (2026-11-27, `docs/archive/2026-12-09/plans/realism-verdigris.md`).** A user of `texture-pack.js`
   (`VerdigrisWorld.initPacks`, four Poly Haven packs in `public/textures/verdigris/`, 1.9 MB, T4 only, graded by
   `tools/textures/prep_verdigris.py`, which can also turn a photo a quarter turn with its normals turned to match) and
   of Kettle's built kit (`builtKit = true`). In `verdigris/terrain.js`: every masonry and deck block is the kit's
@@ -470,7 +470,7 @@ iff a quest has a module). Plans: `docs/archive/2026-11-26/plans/learn-track.md`
   on cloned materials, only where `vdOut` is 1. Water trap: a normal map derived from an 8-bit height draws the
   height's contour lines as bright rims under a sharp sky reflection; `marshWater` returns `normalCanvas`, normals
   worked from its tiling sine ripples, and the world swaps it in at a low `normalScale`.
-- **Thornmere realism pass (2026-11-28, `docs/plans/realism-thornmere.md`).** A user of `texture-pack.js`
+- **Thornmere realism pass (2026-11-28, `docs/archive/2026-12-09/plans/realism-thornmere.md`).** A user of `texture-pack.js`
   (`ThornmereWorld.initPacks`, six Poly Haven packs in `public/textures/thornmere/`, 2.5 MB, T4 only, graded by
   `tools/textures/prep_thornmere.py`). Thornmere keeps its own `stations.js` kit, now building with Kettle's
   `chamferBoxGeometry` / `turnedGeometry` (uvs in metres); the bench, lamp posts and pad wear stock-repeat twins
@@ -481,7 +481,7 @@ iff a quest has a module). Plans: `docs/archive/2026-11-26/plans/learn-track.md`
   its wall (`thornmere/cover.js` `set` takes an opt-in `round` radius per box). `thornmere/grime.js` `tarLine` is a
   band on world height from `TAR_LEVEL` (black, glossy where the tar meets the mounds and creeps up the snags); the
   ground's colour bakes contact shade at the rooms' walls (`terrain.js` `contactShade`).
-- **Cinder Halo realism pass (2026-11-28, `docs/plans/realism-cinderhalo.md`).** A user of `texture-pack.js`
+- **Cinder Halo realism pass (2026-11-28, `docs/archive/2026-12-09/plans/realism-cinderhalo.md`).** A user of `texture-pack.js`
   (`CinderHaloWorld.initPacks`, three Poly Haven packs in `public/textures/cinderhalo/`, 1.8 MB, T4 only, graded by
   `tools/textures/prep_cinderhalo.py`). Reuse pattern for a terrain with planar uvs on steep walls: call Ember's
   `patchEmberGround` unchanged and write the world's own tile sizes and photo means into its uniforms
@@ -491,7 +491,7 @@ iff a quest has a module). Plans: `docs/archive/2026-11-26/plans/learn-track.md`
   (`metricClone`, maps repeating per 2 m, the originals kept for the bench). Hosts use Kettle's `chamferBoxGeometry`
   and `turnedGeometry` through their own kit; relief (crater-wall gullies) lives in the one height field, outside the
   walk only, because `verify:cinderhalo` holds the drawn ground to it.
-- **Lodestone realism pass (2026-11-28, `docs/plans/realism-lodestone.md`).** A user of `texture-pack.js`
+- **Lodestone realism pass (2026-11-28, `docs/archive/2026-12-09/plans/realism-lodestone.md`).** A user of `texture-pack.js`
   (`LodestoneWorld.initPacks`, three Poly Haven packs in `public/textures/lodestone/`, 1.4 MB, T4 only, graded by
   `tools/textures/prep_lodestone.py`, which prints each photo's mean linear luminance) and of Kettle's built kit. Reuse
   pattern for a colour drawn procedurally over a photo: the banded rock (`lodestone/rock.js` `bandRock`) takes its
@@ -670,7 +670,7 @@ windows). Molecules lie level, each at the height of its biggest ball.
 ## The 3D reaction kit: glassware with molecules in it (2026-12-01)
 
 Where a bench draws a container of particles (a reaction pot, a beaker, a flask, a window onto a sample), `3D On` stands real glass on
-the plate with ball-and-stick molecules inside that move by phase. Plan and status: `docs/plans/reaction-kit-3d.md`.
+the plate with ball-and-stick molecules inside that move by phase. Plan and status: `docs/archive/2026-12-09/plans/reaction-kit-3d.md`.
 
 - **Shapes** (`src/learn/engine/molecules3d.js`, pure): `molecule(text)` gives a species in three dimensions with bond orders: hand-written
   shapes for the common species (water bent, CO2 linear, NH3 pyramidal, CH4 tetrahedral, nitrate planar, sugar rings), VSEPR for one centre
@@ -733,7 +733,7 @@ the plate with ball-and-stick molecules inside that move by phase. Plan and stat
 
 ## Quest questions, opening scenes and world troubles (2026-11-20)
 
-Plan and status: `docs/plans/mystery-walkup-plan.md`. Every non-Toolkit quest opens on a question (`quest-story.js` `mystery`) and its
+Plan and status: `docs/archive/2026-12-09/plans/mystery-walkup-plan.md`. Every non-Toolkit quest opens on a question (`quest-story.js` `mystery`) and its
 debrief's Case Pin answers it; the debrief (`ui/story-anim.js`) and the Case Board show the question above the pin.
 
 - **Asking.** 3D On, on foot, with an opening scene for that quest (`src/npc/intros/<world>.js` `INTROS`) and its crew loaded: `[E]` at the
@@ -759,7 +759,7 @@ debrief's Case Pin answers it; the debrief (`ui/story-anim.js`) and the Case Boa
 
 ## Crews (NPCs) — every Learn world (2026-11-19)
 
-Plan and status: `docs/plans/npc-plan.md`. Every Learn world has six people walking their rounds: Tallow (`unit01`, the pilot) and the
+Plan and status: `docs/archive/2026-12-09/plans/npc-plan.md`. Every Learn world has six people walking their rounds: Tallow (`unit01`, the pilot) and the
 thirteen after it (`unit02`–`unit14`), 84 in all, each world with one side task.
 
 - **Bodies** are Microsoft Rocketbox avatars (MIT; notice in `public/models/npc/LICENSE-rocketbox.txt`), 28 listed in `src/npc/models.js`
@@ -806,7 +806,7 @@ thirteen after it (`unit02`–`unit14`), 84 in all, each world with one side tas
   `onInteract` advances the open talk card first; `worldColliders` appends the crew's moving discs (updated in place, so the player cannot walk
   through a person); `syncCrew` switches the standing world's crew on and the rest off; `setArenaBench` hides the crew during a boss fight.
 - **Talk card and carry chip**: `src/ui/npc-card.js` (bottom card, name + role, one line per [E]/click/tap, Esc or walking 4 m away closes).
-- **Side leads** replace the old side tasks (plan `docs/plans/side-leads-plan.md`, patterns `docs/plans/side-leads-patterns.md`):
+- **Side leads** replace the old side tasks (plan `docs/archive/2026-12-09/plans/side-leads-plan.md`, patterns `docs/archive/2026-12-09/plans/side-leads-patterns.md`):
   a step machine (`src/npc/lead-state.js`, flag `npc_lead_<id>`), per-world data (`src/npc/leads/<world>.js`, registry
   `src/npc/leads.js`; a world not yet given leads runs its old `TASKS` entry as a three-step lead), props (`three/npc/lead-props.js`),
   field checks (`src/npc/checks/`, opened over the world by `ui/field-check.js`), and the Manifest 30-A story (`src/story/threads.js`).

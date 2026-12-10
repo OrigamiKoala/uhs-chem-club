@@ -52,23 +52,24 @@ export const STAGES = [
         stmt('half', 'Halves', { x: 120, y: 53 })
       ],
       fixtures: [
-        kvesselFixture('v1', { x: 28, y: 22 }, {
+        kvesselFixture('v1', { x: 28, y: 24 }, {
           title: 'Feed A',
           order: 1,
           k: 0.05,
           a0: 0.40,
           tMax: 20,
           w: 50,
-          h: 36,
+          h: 44,
           logTo: 'log',
+          tally: true,
           concDials: { A: { values: [0.10, 0.20, 0.40], start: 1 } },
           concRateLaw: { k: 0.05, orders: { A: 1 } }
         }),
-        rateslogFixture('log', { x: 78, y: 22 }, {
+        rateslogFixture('log', { x: 78, y: 24 }, {
           title: 'Initial-rates log',
           species: ['A'],
           w: 44,
-          h: 36
+          h: 44
         })
       ],
       zones: {
@@ -111,7 +112,7 @@ export const STAGES = [
         stmt('C', 'Doubling C', { x: 64, y: 53 })
       ],
       fixtures: [
-        kvesselFixture('v1', { x: 29, y: 22 }, {
+        kvesselFixture('v1', { x: 29, y: 25 }, {
           title: 'Feeds B and C',
           equation: 'A + 2 B + C → P',
           order: 1,
@@ -119,19 +120,22 @@ export const STAGES = [
           a0: 0.40,
           tMax: 20,
           w: 52,
-          h: 40,
+          h: 46,
           logTo: 'log',
+          tally: true,
+          feedRule: 'abb',
+          feedHold: { A: 10 },
           concDials: {
             B: { values: [0.10, 0.20], start: 1 },
             C: { values: [0.10, 0.20], start: 1 }
           },
           concRateLaw: { k: 1.0, orders: { B: 2, C: 0 } }
         }),
-        rateslogFixture('log', { x: 80, y: 22 }, {
+        rateslogFixture('log', { x: 80, y: 25 }, {
           title: 'Initial-rates log',
           species: ['B', 'C'],
           w: 44,
-          h: 40
+          h: 46
         })
       ],
       zones: {

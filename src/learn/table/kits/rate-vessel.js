@@ -7,6 +7,7 @@ import { PLATE_COLORS } from '../../engine/plates.js';
 import { planKineticsRun, planTwoStepRun, planInitialRate } from '../../engine/ratedata.js';
 import { registerFixture, shapesOff } from './rate-registry.js';
 import { say, frameOf } from './matter-draw.js';
+import { simFor, simTally, SIM, INK } from './rate-sim.js';
 
 const A_COL = '#f0a030';
 const B_COL = '#5cc8f0';
@@ -17,8 +18,6 @@ const DUST = PLATE_COLORS.dust;
 const AMBER = PLATE_COLORS.amber;
 const TEXT = PLATE_COLORS.text;
 
-const runStartFlat = new Map();
-const runStart3d = new Map();
 
 export function replayVessels() {
   // Intentionally a no-op so submitting or missing never wipes finished curves.
@@ -63,7 +62,12 @@ export function kvesselFixture(id, at, {
   twoStepDial = null,
   freezeAt = null,
   extendTo = null,
-  readout = null
+  readout = null,
+  tally = false,
+  rule = null,
+  play = null,
+  feedRule = null,
+  feedHold = null
 } = {}) {
   const dials = {};
   const hidden = [];
@@ -151,6 +155,11 @@ export function kvesselFixture(id, at, {
       freezeAt,
       extendTo,
       readout,
+      tally,
+      rule,
+      play,
+      feedRule,
+      feedHold,
       hidden,
       top: 8.2,
       rowPitch: visDials > 1 ? 8.2 : 6.0,
@@ -232,8 +241,9 @@ function vesselGeom(f) {
   const topY = visDials === 0 ? 5.2 : visDials === 1 ? 15.0 : 8.2 + (visDials - 1) * 8.2 + 6.4;
   const bottomPad = f.noRun ? 5.0 : 8.6;
   const winX = 2.5;
-  const winW = Math.min(18.5, f.size.w * 0.27);
-  const countH = (p.showCounts ? 2.6 : 0) + (p.catalystCount > 0 ? 2.4 : 0);
+  // The feed bench has no curve (its window follows the dials, not a run): the window takes the whole width.
+  const winW = p.concDials ? f.size.w - 5 : Math.min(18.5, f.size.w * 0.27);
+  const countH = keyRows(p) * 2.4 + (p.showCounts ? 4.8 : 0) + (p.catalystCount > 0 ? 2.4 : 0) + (p.tally ? tallyLineCount(p) * 2.4 : 0);
   const winH = Math.max(8, f.size.h - topY - bottomPad - countH);
   const gx = winX + winW + 6.2;
   const gy = topY + 0.4;
@@ -253,99 +263,61 @@ function paintKvessel(ctx, f, state, b) {
     say(ctx, p.equation, F.x(f.size.w - 2), F.y(2.6), F.size(2.1, 5.4), { align: 'right', color: AMBER, weight: 700, maxW: F.len(f.size.w * 0.44) });
   }
 
-  // Track animation progress persistently by fixture id so submit/miss never wipes finished curves
-  let frac = 0;
-  const runStart = b.scope === '3d' ? runStart3d : runStartFlat;
-  if (p.freezeAt != null) {
-    frac = p.freezeAt;
-  } else if (p.ran) {
-    const key = `${f.id}:${p.runSeq}`;
-    let rec = runStart.get(f.id);
-    if (!rec || rec.key !== key || b.clock < rec.t0) {
-      rec = { key, t0: b.clock };
-      runStart.set(f.id, rec);
-    }
-    const elapsed = Math.max(0, b.clock - rec.t0);
-    frac = b.clock === 0 ? 1 : Math.min(1, elapsed / 1.4);
-  } else {
-    runStart.delete(f.id);
-  }
-
   const { isTwoStep, data } = activeRunParams(f);
   const pts = data.points;
-  const curIdx = Math.min(pts.length - 1, Math.round(frac * (pts.length - 1)));
-  const curPt = pts[curIdx];
 
   const W = b.bodies ? shapesOff(ctx) : ctx;
-  // Left particle window
+  // Left particle window: a collision simulation (`rate-sim.js`) that follows this run's curve.
   const winY = topY;
-
   W.fillStyle = '#0e1116';
   W.fillRect(F.x(winX), F.y(winY), F.len(winW), F.len(winH));
   W.strokeStyle = '#7e8c9e';
   W.strokeRect(Math.round(F.x(winX)) + 0.5, Math.round(F.y(winY)) + 0.5, Math.round(F.len(winW)), Math.round(F.len(winH)));
 
-  const changeIdx = p.changeDial && f.dials.change ? Math.round(f.dials.change.value) - 1 : -1;
-  const activePreset = changeIdx >= 0 ? p.changeDial.presets[changeIdx] : null;
-
-  const nParticles = activePreset?.moreParticles ? 32 : 22;
-  const aFrac = curPt.A / Math.max(1e-6, p.a0);
-  const nA = Math.round(aFrac * nParticles);
-  const nI = isTwoStep ? Math.round((curPt.I / Math.max(1e-6, p.a0)) * nParticles) : 0;
-  const speedScale = (p.ran && frac < 1 ? 1.8 : 0.7) * (activePreset?.hot ? 1.7 : 1.0);
-
-  for (let i = 0; i < nParticles; i++) {
-    const px = winX + 1.4 + ((hash01(i, 1) * (winW - 2.8) + b.clock * speedScale * (hash01(i, 3) - 0.5) * 4) % (winW - 2.8) + (winW - 2.8)) % (winW - 2.8);
-    const py = winY + 1.4 + ((hash01(i, 2) * (winH - 2.8) + b.clock * speedScale * (hash01(i, 4) - 0.5) * 4) % (winH - 2.8) + (winH - 2.8)) % (winH - 2.8);
-    let col = i < nA ? A_COL : B_COL;
-    if (isTwoStep && i >= nA && i < nA + nI) col = I_COL;
-    W.fillStyle = col;
-    W.beginPath();
-    W.arc(F.x(px), F.y(py), Math.max(2.4, F.len(0.7)), 0, Math.PI * 2);
-    W.fill();
-  }
-
-  // Solid lump vs powdered solid visual for surface-area comparison
-  if (activePreset?.powder) {
-    W.fillStyle = '#d4b483';
-    for (let s = 0; s < 10; s++) {
-      const sx = winX + 2 + (s % 5) * ((winW - 4) / 4);
-      const sy = winY + winH - 1.6 - Math.floor(s / 5) * 1.4;
-      W.beginPath();
-      W.arc(F.x(sx), F.y(sy), Math.max(1.8, F.len(0.45)), 0, Math.PI * 2);
-      W.fill();
-    }
-  } else if (p.changeDial && p.changeDial.presets.some(pr => pr.powder)) {
-    W.fillStyle = '#9e845c';
-    W.fillRect(F.x(winX + winW * 0.28), F.y(winY + winH - 3.4), F.len(winW * 0.44), F.len(2.6));
-  }
-
-  // Catalyst particles (unchanged bright gold rings)
-  for (let c = 0; c < (p.catalystCount || 0); c++) {
-    const px = winX + 1.8 + ((hash01(c + 50, 5) * (winW - 3.6) + b.clock * 0.9 * (hash01(c + 50, 6) - 0.5) * 3) % (winW - 3.6) + (winW - 3.6)) % (winW - 3.6);
-    const py = winY + 1.8 + ((hash01(c + 50, 7) * (winH - 3.6) + b.clock * 0.9 * (hash01(c + 50, 8) - 0.5) * 3) % (winH - 3.6) + (winH - 3.6)) % (winH - 3.6);
-    W.strokeStyle = CAT_COL;
-    W.lineWidth = Math.max(2.0, F.len(0.36));
-    W.beginPath();
-    W.arc(F.x(px), F.y(py), Math.max(3.0, F.len(0.95)), 0, Math.PI * 2);
-    W.stroke();
-    W.lineWidth = 1;
-  }
+  const PAD = 0.3;
+  const sim = simFor(f, b, winW - 2 * PAD, winH - 2 * PAD);
+  let frac = 0;
+  if (p.freezeAt != null) frac = p.freezeAt;
+  else if (p.ran) frac = b.clock === 0 ? 1 : (sim.u ?? 0);
+  const curIdx = Math.min(pts.length - 1, Math.round(frac * (pts.length - 1)));
+  // At 3D On the particles stand up in the vessel's glass (`rate-vessels.js`); the plate keeps the counts and the curve.
+  if (!b.bodies) paintSim(W, F, sim, winX + PAD, winY + PAD);
 
   let countY = winY + winH + 2.4;
+  const cMaxW = F.len(winW + 1);
+  const cSize = F.size(1.8, 4.8);
   if (p.showCounts) {
-    const sa = p.stoich?.a || 1; const sb = p.stoich?.b || 1;
-    const events = Math.round(((p.a0 - curPt.A) * 30) / sa);
-    const aUsed = events * sa;
-    const bMade = events * sb;
     const aLbl = p.speciesLabels?.a || 'A';
     const bLbl = p.speciesLabels?.b || 'B';
-    say(ctx, `${aLbl} used: ${aUsed}  ${bLbl}: ${bMade}`, F.x(winX), F.y(countY), F.size(1.9, 5.0), { color: AMBER, weight: 700, maxW: F.len(winW + 14) });
-    countY += 2.5;
+    say(ctx, `${aLbl} used: ${sim.s.used}`, F.x(winX), F.y(countY), cSize, { color: AMBER, weight: 700, maxW: cMaxW });
+    countY += 2.4;
+    say(ctx, `${bLbl} made: ${sim.s.made}`, F.x(winX), F.y(countY), cSize, { color: AMBER, weight: 700, maxW: cMaxW });
+    countY += 2.4;
   }
   if (p.catalystCount > 0) {
-    say(ctx, `Catalyst: ${p.catalystCount}`, F.x(winX), F.y(countY), F.size(1.9, 5.0), { color: CAT_COL, weight: 700, maxW: F.len(winW + 10) });
+    const n = sim.s.parts.filter(q => q.kind === 'CAT').length;
+    say(ctx, `Catalyst: ${n}`, F.x(winX), F.y(countY), cSize, { color: CAT_COL, weight: 700, maxW: cMaxW });
+    countY += 2.4;
   }
+  const key = keyOf(sim.spec, p);
+  const perRow = p.concDials ? key.length : 2;
+  for (let r = 0; r < key.length; r += perRow) {
+    key.slice(r, r + perRow).forEach(([ink, label], c) => {
+      const kx = winX + c * (winW + 1) / perRow;
+      ctx.fillStyle = ink;
+      ctx.fillRect(F.x(kx), F.y(countY - 1.5), F.len(1.4), F.len(1.4));
+      say(ctx, label, F.x(kx + 2.0), F.y(countY), cSize, { color: TEXT, maxW: F.len((winW + 1) / perRow - 2.2) });
+    });
+    countY += 2.4;
+  }
+  if (p.tally) {
+    const t = simTally(sim.s, sim.spec.kind === 'feed' ? SIM.FEED_TALLY : SIM.TALLY);
+    for (const line of tallyLines(sim.spec, t, sim.s.t)) {
+      say(ctx, line.text, F.x(winX), F.y(countY), cSize, { color: line.dim ? DIM : TEXT, weight: line.dim ? 500 : 700, maxW: cMaxW });
+      countY += 2.4;
+    }
+  }
+  if (p.concDials) return;
 
   // Right graph backdrop & grid
   ctx.fillStyle = '#141922';
@@ -538,8 +510,88 @@ registerFixture('kvessel', {
   paint: paintKvessel,
   run: runKvessel,
   tapZones: kvesselTapZones,
-  live: f => Boolean(f.props.ran && f.props.freezeAt == null)
+  // The particles always move, before a run as well (they collide whether or not anything is reacting).
+  live: () => true
 });
+
+/* ------------------------------------------------------------------ the particle window */
+
+const FLASH_COL = '#f2d98a';
+
+/** Draw the simulation `sim` with its box's corner at (x0, y0), table units. */
+function paintSim(W, F, sim, x0, y0) {
+  const { s, spec } = sim;
+  const z = spec.zoom || 1;
+  const X = x => F.x(x0 + x / z); const Y = y => F.y(y0 + y / z);
+  const R = r => Math.max(1.6, F.len(r / z));
+  for (const q of s.solids) {
+    W.fillStyle = INK.SOLID;
+    W.beginPath(); W.arc(X(q.x), Y(q.y), R(q.r), 0, Math.PI * 2); W.fill();
+  }
+  for (const q of s.parts) {
+    if (q.kind === 'CAT') continue;
+    const ink = INK[q.kind] || INK.A;
+    W.globalAlpha = q.gone != null ? Math.max(0.15, Math.min(1, q.gone / 0.6)) : 1;
+    W.fillStyle = ink;
+    W.beginPath(); W.arc(X(q.x), Y(q.y), R(q.held ? q.r * 0.8 : q.r), 0, Math.PI * 2); W.fill();
+    W.globalAlpha = 1;
+    if (q.flash > 0 && !q.held) {
+      W.strokeStyle = FLASH_COL;
+      W.globalAlpha = Math.min(1, q.flash / SIM.FLASH);
+      W.lineWidth = Math.max(1.2, F.len(0.22));
+      W.beginPath(); W.arc(X(q.x), Y(q.y), R(q.r * 1.7), 0, Math.PI * 2); W.stroke();
+      W.globalAlpha = 1; W.lineWidth = 1;
+    }
+  }
+  for (const q of s.parts) {
+    if (q.kind !== 'CAT') continue;
+    W.strokeStyle = INK.CAT;
+    W.lineWidth = Math.max(2.0, F.len(0.36));
+    W.beginPath(); W.arc(X(q.x), Y(q.y), R(q.r), 0, Math.PI * 2); W.stroke();
+    W.lineWidth = 1;
+  }
+  if (z > 1) {
+    // The baseline vessel's size, for comparison: the same particles now have more room.
+    W.strokeStyle = 'rgba(194,206,220,0.35)';
+    W.setLineDash?.([3, 3]);
+    W.strokeRect(X((s.W - s.W / z) / 2), Y((s.H - s.H / z) / 2), F.len(s.W / z / z), F.len(s.H / z / z));
+    W.setLineDash?.([]);
+  }
+}
+
+/** A key under the window, for vessels whose particles are not the two named by the curve's own legend. */
+function keyOf(spec, p) {
+  const L = p.speciesLabels || {};
+  if (spec.kind === 'feed') {
+    const joins = spec.slowRule !== 'self';
+    return [...Object.keys(spec.counts).map(sp => [INK[`F${sp}`], sp]), ...(joins ? [[INK.I, 'Joined']] : []), [INK.FP, 'Product']];
+  }
+  if (spec.kind === 'preeq') return [[INK.A, L.a || 'A'], [INK.I, L.i || 'I'], [INK.O, L.o || 'O'], [INK.B, L.b || 'P']];
+  return [];
+}
+function keyRows(p) {
+  if (p.concDials) return 1;
+  if (p.twoStep && p.twoStep.mode !== 'seq') return 2;
+  return 0;
+}
+
+const TALLY_LABEL = { surface: 'Hits on solid', pair: 'A meets A', hit: 'Collisions', cat: 'Catalyst contacts' };
+
+function tallyLineCount(p) {
+  return p.concDials ? 1 : p.rule === 'self' ? 2 : 3;
+}
+
+/** The tally under the window: what the motion did over the last few seconds. */
+function tallyLines(spec, t, now) {
+  if (spec.kind === 'feed') {
+    // Until the window has run a full span since the last dial change, say how long it has been counting.
+    const span = now < SIM.FEED_TALLY ? `first ${Math.max(1, Math.ceil(now))} s` : `last ${SIM.FEED_TALLY} s`;
+    return [{ text: `Reactions in the ${span}: ${t.react}` }];
+  }
+  if (spec.rule === 'self') return [{ text: `Reacted: ${t.react}` }, { text: `in the last ${SIM.TALLY} s`, dim: true }];
+  const n = spec.rule === 'surface' ? t.solid : spec.rule === 'pair' ? t.meet : t.hit + t.meet;
+  return [{ text: `${TALLY_LABEL[spec.rule] || 'Collisions'}: ${n}` }, { text: `Reacted: ${t.react}` }, { text: `in the last ${SIM.TALLY} s`, dim: true }];
+}
 
 /**
  * Predict lead clip fixture (`kind: 'lead'`) for Quicklight predict stages.

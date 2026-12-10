@@ -274,6 +274,27 @@ export function planMB({ T = 300, Ea = 52, eMax = 80, nBins = 40 } = {}) {
 }
 
 /**
+ * The energies of `n` particles drawn from the same spread as `planMB` at temperature T: particle i sits at the (i + ½)/n point of the
+ * spread, so the same particle keeps its place in the line-up at every temperature and simply gains energy as T rises. The share at or
+ * past Ea comes out as the histogram's share, rounded to whole particles.
+ */
+export function mbQuantiles({ T = 300, n = 60, eMax = 80 } = {}) {
+  const RT = R_KJ * T;
+  const norm = (2 / Math.sqrt(Math.PI)) * Math.pow(RT, -1.5);
+  const pdf = E => (E <= 0 ? 0 : norm * Math.sqrt(E) * Math.exp(-E / RT));
+  const top = Math.max(eMax, RT * 30);
+  const steps = 6000; const h = top / steps;
+  const out = []; let cdf = 0; let i = 0;
+  for (let k = 0; k < steps && i < n; k++) {
+    const e = (k + 0.5) * h;
+    cdf += pdf(e) * h;
+    while (i < n && cdf >= (i + 0.5) / n) { out.push(e); i++; }
+  }
+  while (out.length < n) out.push(top);
+  return out;
+}
+
+/**
  * Boss Flare phase planner: generates each phase's parameters from the same kinetics functions.
  */
 export function planFoe(phase) {

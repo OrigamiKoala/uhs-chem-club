@@ -1,10 +1,13 @@
 /**
  * kits/rate-profile.js — Reaction energy profile (`kprofile`) supporting 1-hump, 2-hump,
  * catalysed dashed path, draggable progress ball, and `tapZones` for Quicklight (unit11).
+ * A wide profile also carries a close-up of the molecules at the current point on the hill (`hillScene`): what the climb is (bonds
+ * stretching), what the top is (old and new bonds both half made), what the valley of a two-step path holds, and what a catalyst does.
+ * At 3D On the close-up stands up as balls and rods (`rate-3d.js`); the profile itself stays a flat graph.
  */
 
 import { PLATE_COLORS } from '../../engine/plates.js';
-import { registerFixture } from './rate-registry.js';
+import { registerFixture, shapesOff } from './rate-registry.js';
 import { say, frameOf } from './matter-draw.js';
 
 const DIM = PLATE_COLORS.dim;
@@ -25,6 +28,7 @@ export function kprofileFixture(id, at, {
   showLevels = true,
   noProgress = false,
   tapZones = null,
+  closeUp = null,
   w = 96,
   h = 44
 } = {}) {
@@ -70,6 +74,7 @@ export function kprofileFixture(id, at, {
       showLevels,
       noProgress,
       tapZones,
+      closeUp,
       hidden,
       top: 8.2
     }
@@ -110,19 +115,23 @@ function evalProfile(p, u, useCat = false) {
   return p.products;
 }
 
+/** Whether the profile carries its molecule close-up: wide fixtures only (two narrow profiles side by side keep the whole width). */
+const hasCloseUp = f => f.props.closeUp ?? f.size.w >= 90;
+const CLOSE_W = 22;
+
 function profileGeom(f) {
   const p = f.props;
   const gy = p.noProgress ? 7.2 : 14.8;
   const gx = 12;
-  const gw = f.size.w - 16;
+  const gw = f.size.w - 16 - (hasCloseUp(f) ? CLOSE_W + 3 : 0);
   const gh = Math.max(10, f.size.h - gy - 5.2);
-  return { gx, gy, gw, gh };
+  return { gx, gy, gw, gh, cx: gx + gw + 3, cw: CLOSE_W };
 }
 
 function paintKprofile(ctx, f, state, b) {
   const F = frameOf(b);
   const p = f.props;
-  const { gx, gy, gw, gh } = profileGeom(f);
+  const { gx, gy, gw, gh, cx, cw } = profileGeom(f);
   say(ctx, p.title, F.x(2), F.y(2.6), F.size(2.2, 5.6), { color: TEXT, weight: 700, maxW: F.len(f.size.w * 0.62) });
 
   const hasBall = !p.noProgress && Boolean(f.dials.progress);
@@ -238,6 +247,120 @@ function paintKprofile(ctx, f, state, b) {
   }
 
   say(ctx, 'Reaction progress', F.x(gx + gw / 2), F.y(gy + gh + 2.8), F.size(1.75, 4.6), { align: 'center', color: TEXT });
+
+  if (hasCloseUp(f)) {
+    // Without a Progress dial the close-up rides the hill on its own, and a ring on the curve marks where it is.
+    const u = hasBall ? uBall : riderLoop(b.clock || 0);
+    if (!hasBall) {
+      ctx.strokeStyle = AMBER;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(F.x(toX(u)), F.y(toY(evalProfile(p, u, false))), Math.max(4.0, F.len(0.9)), 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.lineWidth = 1;
+    }
+    paintCloseUp(ctx, F, b, p, u, cx, gy, cw, gh);
+  }
+}
+
+/* ------------------------------------------------------------------ the molecules at this point on the hill */
+
+const CLOSE_COL = '#0f1219';
+const A_INK = '#f0a030'; const B_INK = '#e8e2d4'; const C_INK = '#5cc8f0'; const SURF_INK = '#7f8a98';
+const lerp = (a, b, u) => a + (b - a) * Math.max(0, Math.min(1, u));
+const sm = u => { const v = Math.max(0, Math.min(1, u)); return v * v * (3 - 2 * v); };
+
+/** Progress for a profile with no dial: up the hill over 6 s, a pause at the end, back to the start. */
+export function riderLoop(clock) {
+  const t = clock % 8;
+  return t < 6 ? t / 6 : 1;
+}
+
+/**
+ * The molecules at progress u (0..1), in close-up units centred on (0, 0): atoms [{ x, y, ink }] and bonds [[i, j, partial]].
+ * One hill: A–B meets C. Climbing, C comes in and the A–B bond stretches; at the top both A–B and B–C are half made (dashed): the
+ * transition state. Going down, B–C shortens to a full bond and A leaves.
+ * Two hills: first C joins B, making A–B–C, a whole molecule that sits in the valley (the intermediate); then the A–B bond stretches over
+ * the second hill and A leaves.
+ * On a catalyst (`cat`): the same atoms lie on a metal surface, each held by it (dotted), so A–B has already been pulled longer before the
+ * climb starts and needs less stretching at the top.
+ */
+export function hillScene(p, u, cat = false) {
+  const BOND = 2.3; const FAR = 4.6;
+  const atoms = []; const bonds = [];
+  let aX; let bX; let cX; let ab; let bc;
+  if (p.valley == null || p.ts2 == null) {
+    const peak = 0.45;
+    const up = sm(u / peak); const down = sm((u - peak) / (1 - peak));
+    const stretchTop = cat ? 1.3 : 1.45;
+    const start = cat ? 1.15 : 1;
+    if (u <= peak) { ab = BOND * lerp(start, stretchTop, up); bc = lerp(BOND * 1.9, BOND * stretchTop, up); }
+    else { ab = lerp(BOND * stretchTop, FAR + 2, down); bc = lerp(BOND * stretchTop, BOND, down); }
+    bX = 0; aX = -ab; cX = bc;
+    const top = Math.abs(u - peak) < 0.12;
+    bonds.push([0, 1, u > peak - 0.12 ? (u < peak + 0.12 ? true : null) : false]);
+    bonds.push([1, 2, u < peak - 0.12 ? null : top]);
+  } else {
+    // 0.28 first top (B–C half made), 0.52 valley (A–B–C), 0.76 second top (A–B half broken).
+    if (u <= 0.52) { ab = BOND; bc = lerp(BOND * 2.0, BOND, sm(u / 0.52)); }
+    else { ab = lerp(BOND, FAR + 2, sm((u - 0.52) / 0.48)); bc = BOND; }
+    bX = 0; aX = -ab; cX = bc;
+    const top1 = Math.abs(u - 0.28) < 0.1; const top2 = Math.abs(u - 0.76) < 0.1;
+    bonds.push([0, 1, u > 0.86 ? null : top2]);
+    bonds.push([1, 2, u < 0.18 ? null : top1]);
+  }
+  // Keep the group centred in the window.
+  const mid = (aX + cX) / 2;
+  atoms.push({ x: aX - mid, y: 0, ink: A_INK }, { x: bX - mid, y: 0, ink: B_INK }, { x: cX - mid, y: 0, ink: C_INK });
+  return { atoms, bonds: bonds.filter(bd => bd[2] !== null) };
+}
+
+function paintCloseUp(ctx, F, b, p, u, x0, y0, w, h) {
+  const W = b.bodies ? shapesOff(ctx) : ctx;
+  const rows = p.catTs != null ? [false, true] : [false];
+  const rh = h / rows.length;
+  W.fillStyle = CLOSE_COL;
+  rows.forEach((cat, k) => W.fillRect(F.x(x0), F.y(y0 + k * rh + (k ? 0.4 : 0)), F.len(w), F.len(rh - (rows.length > 1 ? 0.4 : 0))));
+  ctx.strokeStyle = '#7e8c9e';
+  rows.forEach((cat, k) => ctx.strokeRect(F.x(x0), F.y(y0 + k * rh + (k ? 0.4 : 0)), F.len(w), F.len(rh - (rows.length > 1 ? 0.4 : 0))));
+  const R = 0.85;
+  // At 3D On the atoms and bonds stand up over the window (`rate-3d.js`); the plate keeps the frame and the words.
+  rows.forEach((cat, k) => {
+    if (b.bodies) { if (rows.length > 1) say(ctx, cat ? 'On catalyst' : 'No catalyst', F.x(x0 + 1), F.y(y0 + k * rh + 2.2 + (k ? 0.4 : 0)), F.size(1.5, 4.2), { color: DIM, maxW: F.len(w - 2) }); return; }
+    const cy = y0 + k * rh + rh * (cat ? 0.42 : 0.55);
+    const ccx = x0 + w / 2;
+    const sc = hillScene(p, u, cat);
+    if (cat) {
+      // The catalyst's surface: a row of metal atoms under the molecule, holding each atom it touches (dotted).
+      const sy = cy + 2.0;
+      for (let i = 0; i < 9; i++) {
+        W.fillStyle = SURF_INK;
+        W.beginPath(); W.arc(F.x(x0 + 1.5 + i * (w - 3) / 8), F.y(sy), Math.max(2, F.len(R)), 0, Math.PI * 2); W.fill();
+      }
+      for (const a of sc.atoms) {
+        if (Math.abs(a.x) > 4.2) continue;
+        W.strokeStyle = 'rgba(200,190,170,0.75)';
+        W.setLineDash([2, 2]);
+        W.beginPath(); W.moveTo(F.x(ccx + a.x), F.y(cy)); W.lineTo(F.x(ccx + a.x), F.y(sy - R)); W.stroke();
+        W.setLineDash([]);
+      }
+    }
+    for (const [i, j, partial] of sc.bonds) {
+      const A = sc.atoms[i]; const B = sc.atoms[j];
+      W.strokeStyle = partial ? AMBER : '#c9c2b4';
+      W.lineWidth = Math.max(1.6, F.len(partial ? 0.28 : 0.4));
+      W.setLineDash(partial ? [3, 2] : []);
+      W.beginPath(); W.moveTo(F.x(ccx + A.x), F.y(cy)); W.lineTo(F.x(ccx + B.x), F.y(cy)); W.stroke();
+    }
+    W.setLineDash([]); W.lineWidth = 1;
+    for (const a of sc.atoms) {
+      if (Math.abs(a.x) > w / 2 - R) continue;
+      W.fillStyle = a.ink;
+      W.beginPath(); W.arc(F.x(ccx + a.x), F.y(cy), Math.max(2.4, F.len(R)), 0, Math.PI * 2); W.fill();
+    }
+    if (rows.length > 1) say(ctx, cat ? 'On catalyst' : 'No catalyst', F.x(x0 + 1), F.y(y0 + k * rh + 2.2 + (k ? 0.4 : 0)), F.size(1.5, 4.2), { color: DIM, maxW: F.len(w - 2) });
+  });
+  say(ctx, 'At this point', F.x(x0 + w / 2), F.y(y0 + h + 2.8), F.size(1.6, 4.4), { align: 'center', color: TEXT });
 }
 
 function kprofileTapZones(f) {
@@ -261,5 +384,7 @@ function kprofileTapZones(f) {
 
 registerFixture('kprofile', {
   paint: paintKprofile,
-  tapZones: kprofileTapZones
+  tapZones: kprofileTapZones,
+  // A close-up with no Progress dial rides the hill on its own.
+  live: f => hasCloseUp(f) && !f.dials?.progress
 });

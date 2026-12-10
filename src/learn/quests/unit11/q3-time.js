@@ -69,6 +69,8 @@ export const STAGES = [
         kvesselFixture('v1', { x: 50, y: 23 }, {
           title: 'Fuel breakdown',
           equation: 'A → products',
+          rule: 'self',
+          tally: true,
           order: 1,
           k: K_20,
           a0: 0.80,
@@ -122,6 +124,7 @@ export const STAGES = [
       fixtures: [
         kvesselFixture('v1', { x: 75, y: 28 }, {
           title: 'Fuel decay · half-life = 20 s',
+          rule: 'self',
           order: 1,
           k: K_20,
           a0: 0.80,
@@ -287,6 +290,7 @@ export const STAGES = [
       fixtures: [
         kvesselFixture('v1', { x: 48, y: 28 }, {
           title: 'First-order decay',
+          rule: 'self',
           order: 1,
           k: Math.LN2 / T_HALF_5,
           a0: 0.80,
@@ -349,6 +353,7 @@ export const STAGES = [
       fixtures: [
         kvesselFixture('v1', { x: 48, y: 28 }, {
           title: 'First-order decay',
+          rule: 'self',
           order: 1,
           k: K_5,
           a0: 0.80,
@@ -400,6 +405,7 @@ export const STAGES = [
         kvesselFixture('v1', { x: 50, y: 23 }, {
           title: 'Second-order decay',
           equation: '2 NO₂ → 2 NO + O₂',
+          tally: true,
           order: 2,
           k: 0.0625,
           a0: 0.80,

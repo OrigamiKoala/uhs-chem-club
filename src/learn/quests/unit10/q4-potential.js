@@ -29,6 +29,13 @@ import {
 import { METALS, cellE0, electronsMoved, deltaG0, logK, activityOrder, fmt, sci } from '../../engine/celldata.js';
 
 import { attachScenes } from '../../table/kits/cell-attach.js';
+import { attachCloseUps } from '../../table/kits/cell-close.js';
+import { faceFixture } from '../../table/kits/cell-face.js';
+import { pairFixture } from '../../table/kits/cell-pair.js';
+import { chargeFixture } from '../../table/kits/cell-charge.js';
+import { ladderFixture } from '../../table/kits/cell-ladder.js';
+import { mno4Fixture } from '../../table/kits/cell-mno4.js';
+const ORIGIN = { x: 0, y: 0 };
 
 export const meta = { stageCount: 7 };
 
@@ -440,3 +447,12 @@ export function mount(container, ctx) {
 }
 
 export const CHECKS = { S1_METALS, S1_WANT, S3_CELLS, S6, S7, TOL_V, GUESS };
+
+/* The why-pass (`docs/teaching-pass/brinewire-why-audit.md`): the particle-scale cause of each stage, played beside the bench. */
+attachCloseUps(STAGES, {
+  0: () => ladderFixture('close', ORIGIN, { of: 'board' }),
+  1: () => ladderFixture('close', ORIGIN, { of: 'board', drop: false, w: 40, h: 58 }),
+  2: () => ladderFixture('close', ORIGIN, { of: ['ra', 'rb', 'rc', 'rd'] }),
+  4: () => ladderFixture('close', ORIGIN, { of: 'rig', energy: true }),
+  5: () => ladderFixture('close', ORIGIN, { of: 'rig' })
+});

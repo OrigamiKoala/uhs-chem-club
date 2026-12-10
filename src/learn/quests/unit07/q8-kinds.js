@@ -1,43 +1,39 @@
 /**
  * Unit 7 · Bench 8 — Kinds of Reaction (q8-kinds)
  *
- * The furnace tapping floor, on the pot kit (`table/kits/pot.js`) with the instruments of `pot-kinds.js`: a particle view that draws a
- * reaction's atoms before and after, a burner and a rig of gas tests, and a board of reaction cards. Every reading is a planner's answer
- * (`engine/reactdata.js`, `engine/reactdata-kinds.js`); nothing is authored.
- *
- *   1  a particle view shows what joins and what splits; file six reactions        -> synthesis, decomposition
- *   2  three unlabelled gas jars, four tests; name each gas                        -> gas tests (before combustion)
- *   3  burn a fuel, try four tests on the gas jar, file what the burning made      -> combustion
- *   4  a particle view rings the hydrogen ion that passes; file five reactions     -> acid-base reaction
- *   5  zinc in copper sulfate: which particle was oxidised, which reduced          -> oxidation, reduction, redox
- *   6  three species worked out; type the oxidation number of Mn in MnO4-          -> oxidation number
- *   7  PREDICT: what kind is burning magnesium?                                    (the held model: one kind only)
- *   8  five reaction cards, a "Look for" dial: light each card under every kind it belongs to
+ * The furnace tapping floor, on the pot kit (`table/kits/pot.js`) with the instruments of `pot-kinds.js`:
+ *   1  place each 3D vessel on the test plate, run, and sort into synthesis / decomposition / neither -> synthesis, decomposition
+ *   2  burn methane inside a 3D glass combustion vessel (CH4 + O2 -> flame -> CO2 + H2O)              -> combustion
+ *   3  place each 3D vessel on the test plate, watch the amber H+ move, sort acid-base / not          -> acid-base reaction
+ *   4  zinc in copper sulfate: watch the electrons fly from Zn to Cu2+, sort oxidized / reduced       -> oxidation, reduction, redox
+ *   5  step-by-step CO2 oxidation-number walkthrough (Steps 1-4), then find S in SO3                  -> oxidation number (neutral)
+ *   6  step-by-step NO3- oxidation-number walkthrough (Steps 1-4), then find Mn in MnO4-              -> oxidation number (ion)
+ *   7  five reaction cards + clickable Reaction Types panel: label each reaction with all its types   -> multi-classification
+ *   8  three unlabelled gas jars, dial-free gas tester (runs all 4 tests at once) + guide             -> gas tests (at the end)
  *
  * This quest pays no XP, writes no Submission and never reaches Standings.
  */
 
 import { createRunner, stateFromScript, entryNumber } from '../../engine/stagerunner.js';
-import { remember, recall } from '../../engine/predict.js';
-import { potTable, jar, plaqueFixture, stmt, tag, chip, seatedIn } from '../../table/kits/pot.js';
+import { potTable, jar, plaqueFixture, tag } from '../../table/kits/pot.js';
 import {
-  windowFixture, windowRead, burnerFixture, burnerRead, gasrigFixture, rigRead, gjar, rxn, kboardFixture, lookFixture,
-  boardRead, filedKinds, kindsOfCard, readingFor, equationOf, workedRows, KINDS, KIND_LABEL
+  kvessel, windowFixture, oxwalkFixture, burnerFixture, burnerRead, gasrigFixture, rigRead, gjar, rxn, kboardFixture, lookFixture,
+  filedKinds, kindsOfCard, equationOf, KINDS, KIND_LABEL
 } from '../../table/kits/pot-kinds.js';
-import { parseEquation, chargeText, pretty } from '../../engine/reactdata.js';
-import { kindsFull, shapeOf, protonTransfer, oxNumbers, electronFlow, gasTest, GAS_TESTS, GAS_TEST_ORDER } from '../../engine/reactdata-kinds.js';
+import { chargeText, pretty } from '../../engine/reactdata.js';
+import { kindsFull, shapeOf, protonTransfer, oxNumbers, gasTest, GAS_TESTS, GAS_TEST_ORDER } from '../../engine/reactdata-kinds.js';
 
 export const meta = { stageCount: 8 };
 
 export const VOCABULARY = [
   { term: /\bsynthesis\b/i, introducedAt: 1 },
   { term: /\bdecomposition\b/i, introducedAt: 1 },
-  { term: /\bcombustion\b/i, introducedAt: 3 },
-  { term: /\bacid-base\b/i, introducedAt: 4 },
-  { term: /\boxidi[sz](?:ation|ed|e)\b/i, introducedAt: 5 },
-  { term: /\breduction\b|\breduced\b/i, introducedAt: 5 },
-  { term: /\bredox\b/i, introducedAt: 5 },
-  { term: /\boxidation numbers?\b/i, introducedAt: 6 }
+  { term: /\bcombustion\b/i, introducedAt: 2 },
+  { term: /\bacid-base\b/i, introducedAt: 3 },
+  { term: /\boxidi[sz](?:ation|ed|e)\b/i, introducedAt: 4 },
+  { term: /\breduction\b|\breduced\b/i, introducedAt: 4 },
+  { term: /\bredox\b/i, introducedAt: 4 },
+  { term: /\boxidation numbers?\b/i, introducedAt: 5 }
 ];
 
 /** The moles of an equation are the stoichiometry bench's. */
@@ -49,7 +45,6 @@ const SPEAKER = 'Vess';
 export function toolNoteFor() { return null; }
 
 const widget = { type: 'table', label: 'The bench' };
-const QUEST_KEY = 'unit07/q8-kinds';
 
 /* ------------------------------------------------------------------
    THE CASES
@@ -73,20 +68,7 @@ const S1_TRAYS = [
   { id: 'neither', label: 'Neither' }
 ];
 
-// Stage 2: three unlabelled gases, and a name that matches none.
-const S2_SAMPLES = [
-  { id: 'ga', name: 'Sample A', gas: 'CO2' },
-  { id: 'gb', name: 'Sample B', gas: 'H2' },
-  { id: 'gc', name: 'Sample C', gas: 'O2' }
-];
-const S2_NAMES = [
-  { id: 'nO2', label: 'Oxygen', gas: 'O2' },
-  { id: 'nH2', label: 'Hydrogen', gas: 'H2' },
-  { id: 'nCO2', label: 'Carbon dioxide', gas: 'CO2' },
-  { id: 'nN2', label: 'Nitrogen', gas: 'N2' }
-];
-
-// Stage 3: methane burns in plenty of oxygen.
+// Stage 2: methane burns in plenty of oxygen.
 const FUEL = 'CH4';
 const BURN_FILES = [
   { id: 'co2', label: 'Carbon dioxide', gas: 'CO2' },
@@ -95,50 +77,54 @@ const BURN_FILES = [
   { id: 'hydrogen', label: 'Hydrogen', gas: 'H2' }
 ];
 
-// Stage 4: five reactions. A hydrogen ion passes in two of them.
-const S4_POTS = [
+// Stage 3: five reactions. A hydrogen ion passes in two of them.
+const S3_POTS = [
   { id: 'pa', name: 'Vessel A', eq: 'HCl + NaOH -> NaCl + H2O' },
   { id: 'pb', name: 'Vessel B', eq: '2 Na + Cl2 -> 2 NaCl' },
   { id: 'pc', name: 'Vessel C', eq: 'NH3 + HCl -> NH4Cl' },
   { id: 'pd', name: 'Vessel D', eq: 'CH4 + 2 O2 -> CO2 + 2 H2O' },
   { id: 'pe', name: 'Vessel E', eq: 'Mg + 2 HCl -> MgCl2 + H2' }
 ];
-const S4_TRAYS = [
+const S3_TRAYS = [
   { id: 'ring', label: 'Acid-base' },
   { id: 'none', label: 'Not acid-base' }
 ];
 
-// Stage 5: zinc in copper sulfate.
-const S5_EQ = 'Zn + CuSO4 -> ZnSO4 + Cu';
-const S5_PARTS = [
+// Stage 4: zinc in copper sulfate.
+const S4_EQ = 'Zn + CuSO4 -> ZnSO4 + Cu';
+const S4_PARTS = [
   { id: 'zn', label: 'Zn', el: 'Zn' },
   { id: 'cu', label: `Cu${chargeText(2)}`, el: 'Cu' },
   { id: 'so4', label: `SO₄${chargeText(-2)}`, el: 'SO4' }
 ];
 
-// Stage 6: three worked species, one asked.
-const S6_WORKED = [
-  { name: 'CO₂', species: 'CO2', charge: 0 },
-  { name: `NO₃${chargeText(-1)}`, species: 'NO3', charge: -1 },
-  { name: `SO₄${chargeText(-2)}`, species: 'SO4', charge: -2 }
-];
+// Stages 5 & 6: oxidation numbers (neutral molecule SO3, then charged ion MnO4-).
+const S5_ASKED = { species: 'SO3', charge: 0, element: 'S' };
+const S_NUMBER = oxNumbers(S5_ASKED.species, S5_ASKED.charge)[S5_ASKED.element];
 const S6_ASKED = { species: 'MnO4', charge: -1, element: 'Mn' };
 const MN_NUMBER = oxNumbers(S6_ASKED.species, S6_ASKED.charge)[S6_ASKED.element];
 
-// Stage 7 and 8: five reaction cards on the furnace log.
-const S8_CARDS = [
+// Stage 7: five reaction cards on the furnace log.
+const S7_CARDS = [
   { id: 'zn', eq: 'Zn(s) + CuSO4(aq) -> ZnSO4(aq) + Cu(s)' },
   { id: 'mg', eq: '2 Mg(s) + O2(g) -> 2 MgO(s)' },
   { id: 'acid', eq: 'HCl(aq) + NaOH(aq) -> NaCl(aq) + H2O(l)' },
   { id: 'lime', eq: 'CaCO3(s) -> CaO(s) + CO2(g)' },
   { id: 'ch4', eq: 'CH4(g) + 2 O2(g) -> CO2(g) + 2 H2O(g)' }
 ];
-const GUESS = {
-  one_syn: 'Synthesis (two join into one)',
-  one_comb: 'Combustion (burns in oxygen)',
-  one_redox: 'Redox (electrons transfer)',
-  many: 'All three: synthesis, combustion, and redox'
-};
+
+// Stage 8: three unlabelled gases, and a name that matches none.
+const S8_SAMPLES = [
+  { id: 'ga', name: 'Sample A', gas: 'CO2' },
+  { id: 'gb', name: 'Sample B', gas: 'H2' },
+  { id: 'gc', name: 'Sample C', gas: 'O2' }
+];
+const S8_NAMES = [
+  { id: 'nO2', label: 'Oxygen', gas: 'O2' },
+  { id: 'nH2', label: 'Hydrogen', gas: 'H2' },
+  { id: 'nCO2', label: 'Carbon dioxide', gas: 'CO2' },
+  { id: 'nN2', label: 'Nitrogen', gas: 'N2' }
+];
 
 /* ------------------------------------------------------------------
    HELPERS
@@ -146,20 +132,21 @@ const GUESS = {
 
 const trayOf = (t, id) => (t.pieces[id]?.zone || '').replace(/^tray:/, '') || null;
 const slotOf = (t, id) => (t.pieces[id]?.zone || '').replace(/^slot:/, '') || null;
+const ranVessel = (t, fid, vesselId) => t.recorder.rows.some(r => r.label === `${fid}|${vesselId}`);
 const ranPot = (t, fid, idx) => t.recorder.rows.some(r => r.label === `${fid}|${idx}`);
 const count = (eq, side) => (side === 'lhs' ? eq.lhs.length : eq.rhs.length);
 const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
 const sgn = v => (v > 0 ? `+${v}` : String(v).replace('-', '−'));
 
-/** A sort of reactions into trays by what the particle view showed: shared check of stages 1 and 4. */
+/** A sort of reactions into trays by what the particle view showed: shared check of stages 1 and 3. */
 function sortCheck(state, pots, trays, truthOf, why) {
   const t = state.table;
   const where = pots.map(p => ({ p, tray: trayOf(t, p.id) }));
-  if (where.every(w => !w.tray)) return { ok: false, notYet: true, msg: 'Put each card in a tray.' };
+  if (where.every(w => !w.tray)) return { ok: false, notYet: true, msg: 'Put each vessel in a tray.' };
   const loose = where.find(w => !w.tray);
   const wrong = where.find(w => w.tray && w.tray !== truthOf(w.p));
   if (!wrong && !loose) return { ok: true };
-  if (wrong) return { ok: false, msg: why(wrong.p, wrong.tray, pots.indexOf(wrong.p), t) };
+  if (wrong) return { ok: false, msg: why(wrong.p, wrong.tray, t) };
   return { ok: false, notYet: true, msg: `${loose.p.name} is not in a tray yet.` };
 }
 const trayLabel = (trays, id) => trays.find(x => x.id === id)?.label || id;
@@ -172,7 +159,7 @@ const trayZone = (trays, at0, step, size) => trays.map((tr, i) => ({ id: tr.id, 
 export const STAGES = [
   /* ---------------------------------------------------------------- 1 */
   (() => {
-    const w = windowFixture('win', { x: 44, y: 26 }, { mode: 'pieces', cases: S1_POTS.map(p => ({ name: p.name, eq: p.eq })), dialLabel: 'Vessel', title: 'Particle view' });
+    const w = windowFixture('win', { x: 47, y: 23.5 }, { mode: 'pieces', slot: true, w: 90, picture: 24, cases: S1_POTS, title: 'Particle view' });
     return {
       id: 's1-pieces',
       title: 'Join or Split',
@@ -183,145 +170,88 @@ export const STAGES = [
       prompt: 'Put each vessel in a tray: synthesis (joins into one), decomposition (splits into several), or neither.',
       widget,
       table: potTable({
-        pieces: S1_POTS.map((p, i) => chip(p.id, p.name, { x: 10.5 + i * 18.6, y: 57.6 })),
-        fixtures: [w],
-        zones: { trays: trayZone(S1_TRAYS, { x: 131.2, y: 12 }, 20, { w: 36, h: 14, cell: 18, cellH: 10 }) }
+        pieces: S1_POTS.map((p, i) => kvessel(p.id, p.name, { x: 10.5 + i * 17.5, y: 54.5 }, { eq: p.eq })),
+        fixtures: [w.fixture],
+        zones: {
+          slots: [w.slot],
+          trays: trayZone(S1_TRAYS, { x: 129, y: 12.5 }, 18.5, { w: 36, h: 13.5, cell: 17.5, cellH: 12 })
+        }
       }),
       hints: [
-        'Look at how many different substances appear before and after each reaction.',
+        'Place each vessel on the test plate and press Run to see what happens inside.',
         'Compare how many different substances stand on the left of the particle view with how many stand on the right.',
         'Group reactions by whether substances join together, break apart, or do neither.'
       ],
       check(state) {
-        const res = sortCheck(state, S1_POTS, S1_TRAYS, p => SHAPE_TRAY[shapeOf(eqOf(p.eq))], (p, tray, i, t) => {
+        const res = sortCheck(state, S1_POTS, S1_TRAYS, p => SHAPE_TRAY[shapeOf(eqOf(p.eq))], (p, tray, t) => {
           const eq = eqOf(p.eq);
-          if (!ranPot(t, 'win', i)) return `${p.name} has not been run in the particle view yet.`;
+          if (!ranVessel(t, 'win', p.id)) return `${p.name} has not been tested on the plate yet.`;
           return `${p.name} showed ${plural(count(eq, 'lhs'), 'substance')} before and ${count(eq, 'rhs')} after, so it does not belong in "${trayLabel(S1_TRAYS, tray)}".`;
         });
         if (res.ok) {
-          const unrun = S1_POTS.findIndex((p, i) => !ranPot(state.table, 'win', i));
-          if (unrun >= 0) return { ok: false, notYet: true, msg: `Run ${S1_POTS[unrun].name} in the particle view before submitting.` };
+          const unrun = S1_POTS.find(p => !ranVessel(state.table, 'win', p.id));
+          if (unrun) return { ok: false, notYet: true, msg: `Test ${unrun.name} on the plate before submitting.` };
         }
         return res;
       },
       reward: {
         log: 'Some reactions join, some split, some do neither.',
         title: 'Synthesis and Decomposition',
-        body: 'Counting the substances on each side sorts synthesis and decomposition. The "neither" reactions have names you will meet next — replacement and combustion — where atoms change partners.'
+        body: 'Counting the substances on each side sorts synthesis and decomposition. The "neither" reactions have names you will meet next — combustion and redox — where atoms change partners.'
       }
     };
   })(),
 
   /* ---------------------------------------------------------------- 2 */
   (() => {
-    const g = gasrigFixture('rig', { x: 40, y: 27 });
+    const b = burnerFixture('burn', { x: 48, y: 23 });
     return {
-      id: 's2-gases',
-      title: 'Three Gas Jars',
-      briefing: {
-        title: 'Testing Unknown Gases',
-        body: 'A glowing wooden splint, a lit splint, and clear limewater each react differently with different gases. Test each jar to learn the gas tests you will use on a flame\'s products next.'
-      },
-      prompt: 'Which gas is in each sample jar?',
+      id: 's2-burn',
+      title: 'Burn a Fuel',
+      prompt: 'When methane burns in oxygen, what products come out?',
       widget,
       table: potTable({
         pieces: [
-          ...S2_SAMPLES.map((s, i) => gjar(s.id, s.name, { x: 14 + i * 21, y: 56.4 }, { gas: [s.gas] })),
-          ...S2_NAMES.map((n, i) => tag(n.id, n.label, { x: 97, y: 9 + i * 15 }))
+          jar('fuel', 'Methane', { x: 106, y: 23 }, { species: FUEL, mol: 1 }),
+          ...BURN_FILES.map((f, i) => tag(f.id, f.label, { x: 15 + i * 28, y: 54.5 }))
         ],
-        fixtures: [g.fixture],
+        fixtures: [b.fixture],
         zones: {
-          slots: [
-            g.slot,
-            ...S2_SAMPLES.map((s, i) => ({ id: `n${s.id}`, label: s.name, at: { x: 132, y: 12 + i * 20 }, size: { w: 28, h: 13 } }))
-          ]
+          slots: [...b.slots],
+          trays: [{ id: 'made', label: 'Made by the burning', at: { x: 133, y: 29 }, size: { w: 28, h: 42 }, cell: 26, cellH: 12 }]
         }
       }),
       hints: [
-        'Watch how each test responds when you run it on a sample jar.',
-        'Compare which tests change in each jar and which stay as they were.',
-        'Run only the tests needed to tell each jar apart from the other gases.'
+        'Place the methane jar on the fuel seat and press Burn to watch the reaction inside the glass vessel.',
+        'Watch what molecules fly around and what collects on the glass after the flame.',
+        'Drag the two substances formed by burning methane into the tray.'
       ],
       check(state) {
         const t = state.table;
-        const named = S2_SAMPLES.map(s => ({ s, name: S2_NAMES.find(n => slotOf(t, n.id) === `n${s.id}`) }));
-        if (named.every(x => !x.name)) return { ok: false, notYet: true, msg: 'Drag a name onto each sample.' };
-        const open = named.find(x => !x.name);
-        const wrong = named.find(x => x.name && x.name.gas !== x.s.gas);
-        if (!wrong && !open) {
-          const untested = S2_SAMPLES.find(s => !t.recorder.rows.some(r => r.label.startsWith(`rig|${s.id}|`)));
-          if (untested) return { ok: false, notYet: true, msg: `Test ${untested.name} in the gas tester before submitting.` };
-          return { ok: true };
-        }
-        if (wrong) {
-          const done = GAS_TEST_ORDER.filter(k => t.recorder.rows.some(r => r.label === `rig|${wrong.s.id}|${k}`));
-          if (!done.length) return { ok: false, msg: `${wrong.s.name} has not had a test yet.` };
-          const seen = done.map(k => `${GAS_TESTS[k].label}: ${gasTest([wrong.s.gas], k).text.toLowerCase()}`).join('; ');
-          return { ok: false, msg: `${wrong.s.name} is named ${wrong.name.label}, but its tests gave ${seen}.` };
-        }
-        return { ok: false, notYet: true, msg: `${open.s.name} has no name yet.` };
+        const filed = BURN_FILES.filter(f => trayOf(t, f.id) === 'made');
+        if (!filed.length) return { ok: false, notYet: true, msg: 'Drag what the burning made into the tray.' };
+        const br = burnerRead(t, 'burn');
+        if (!br.ran) return { ok: false, notYet: true, msg: 'Place the methane jar on the burner and press Burn first.' };
+        const want = new Set(burnerGases());
+        const extra = filed.find(f => !want.has(f.gas));
+        const missing = BURN_FILES.find(f => want.has(f.gas) && trayOf(t, f.id) !== 'made');
+        if (!extra && !missing) return { ok: true };
+        if (extra) return { ok: false, msg: `${extra.label} is in the tray, but it did not form inside the vessel.` };
+        return { ok: false, msg: 'One of the products formed in the vessel is missing from the tray.' };
       },
       reward: {
-        log: 'Each gas has a test pattern that tells it from the others.',
-        title: 'Gas Tests',
-        body: 'Oxygen relights a glowing splint, hydrogen pops with a lit one, and carbon dioxide turns limewater cloudy. Nitrogen changes none of them.'
+        log: 'Methane burns in oxygen to make carbon dioxide and water.',
+        title: 'Combustion',
+        body: 'Burning a carbon compound in oxygen to produce carbon dioxide and water is combustion — a new type of reaction.'
       }
     };
   })(),
 
   /* ---------------------------------------------------------------- 3 */
   (() => {
-    const b = burnerFixture('burn', { x: 25, y: 19.5 });
-    const g = gasrigFixture('rig', { x: 87, y: 27 });
+    const w = windowFixture('win', { x: 49, y: 22.5 }, { mode: 'proton', slot: true, cases: S3_POTS, title: 'Particle view' });
     return {
-      id: 's3-burn',
-      title: 'Burn a Fuel',
-      prompt: 'When methane burns in oxygen and you test the gas jar, what products come out?',
-      widget,
-      table: potTable({
-        pieces: [
-          jar('fuel', 'Methane', { x: 12, y: 43.5 }, { species: FUEL, mol: 1 }),
-          gjar('gas', 'Gas jar', { x: 34, y: 43.5 }, { empty: true }),
-          ...BURN_FILES.map((f, i) => tag(f.id, f.label, { x: 14 + i * 28, y: 57.6 }))
-        ],
-        fixtures: [b.fixture, g.fixture],
-        zones: {
-          slots: [...b.slots, g.slot],
-          trays: [{ id: 'made', label: 'Made by the burning', at: { x: 135, y: 34 }, size: { w: 28, h: 46 }, cell: 26, cellH: 12 }]
-        }
-      }),
-      hints: [
-        'Burn the methane into the gas jar, then compare how each gas test responds.',
-        'Compare how each test changes in the jar after the burner has run, and what that test is for.',
-        'A positive gas test means that substance was formed by burning the methane.'
-      ],
-      check(state) {
-        const t = state.table;
-        const filed = BURN_FILES.filter(f => trayOf(t, f.id) === 'made');
-        if (!filed.length) return { ok: false, notYet: true, msg: 'Drag what the burning made into the tray.' };
-        const want = new Set(burnerGases());
-        const extra = filed.find(f => !want.has(f.gas));
-        const missing = BURN_FILES.find(f => want.has(f.gas) && trayOf(t, f.id) !== 'made');
-        const jarOn = Object.values(t.pieces).find(p => p.kind === 'gjar');
-        const tested = GAS_TEST_ORDER.filter(k => t.recorder.rows.some(r => r.label === `rig|${jarOn?.id}|${k}`));
-        if (!jarOn?.props.filled || !tested.length) return { ok: false, notYet: true, msg: 'Burn the fuel into the gas jar and run a test first.' };
-        if (!extra && !missing) return { ok: true };
-        if (extra) return { ok: false, msg: `${extra.label} is in the tray, but none of the gas tests detected it.` };
-        return { ok: false, msg: 'One of the gas tests was positive, but its product is missing from the tray.' };
-      },
-      reward: {
-        log: 'Methane burns in oxygen to make carbon dioxide and water.',
-        title: 'Combustion',
-        body: 'The tests found carbon dioxide and water. Burning a fuel in oxygen (using up O₂) is combustion — one of the Stage 1 reactions that was neither synthesis nor decomposition.'
-      }
-    };
-  })(),
-
-  /* ---------------------------------------------------------------- 4 */
-  (() => {
-    const w = windowFixture('win', { x: 44, y: 26 }, { mode: 'proton', cases: S4_POTS.map(p => ({ name: p.name, eq: p.eq })), dialLabel: 'Vessel', title: 'Particle view' });
-    return {
-      id: 's4-proton',
+      id: 's3-proton',
       title: 'A Proton Moves',
       briefing: {
         title: 'Acid-Base Reactions',
@@ -330,26 +260,29 @@ export const STAGES = [
       prompt: 'In which reactions does a proton (H⁺) move from one molecule to another (acid-base)?',
       widget,
       table: potTable({
-        pieces: S4_POTS.map((p, i) => chip(p.id, p.name, { x: 10.5 + i * 18.6, y: 57.6 })),
-        fixtures: [w],
-        zones: { trays: trayZone(S4_TRAYS, { x: 128, y: 17 }, 28, { w: 44, h: 18, cell: 22, cellH: 10 }) }
+        pieces: S3_POTS.map((p, i) => kvessel(p.id, p.name, { x: 12 + i * 19.5, y: 54.5 }, { eq: p.eq })),
+        fixtures: [w.fixture],
+        zones: {
+          slots: [w.slot],
+          trays: trayZone(S3_TRAYS, { x: 129, y: 17.5 }, 27.5, { w: 42, h: 19, cell: 19, cellH: 13 })
+        }
       }),
       hints: [
-        'Compare the formulas before and after each reaction to see where hydrogen (H) moves.',
+        'Place each vessel on the test plate and press Run to see where hydrogen (H) moves.',
         'Check whether an H⁺ leaves one molecule and joins a different molecule after the reaction.',
         'Having HCl present is not enough: check whether H⁺ actually moves to another molecule rather than forming H₂ gas.'
       ],
       check(state) {
-        const res = sortCheck(state, S4_POTS, S4_TRAYS, p => (protonTransfer(eqOf(p.eq)) ? 'ring' : 'none'), (p, tray, i, t) => {
-          if (!ranPot(t, 'win', i)) return `${p.name} has not been run in the particle view yet.`;
+        const res = sortCheck(state, S3_POTS, S3_TRAYS, p => (protonTransfer(eqOf(p.eq)) ? 'ring' : 'none'), (p, tray, t) => {
+          if (!ranVessel(t, 'win', p.id)) return `${p.name} has not been tested on the plate yet.`;
           const tr = protonTransfer(eqOf(p.eq));
           return tr
             ? `${p.name} transfers H⁺ from ${pretty(tr.donor)} to ${pretty(tr.acceptor)}.`
             : `${p.name} does not transfer H⁺ to another molecule.`;
         });
         if (res.ok) {
-          const unrun = S4_POTS.findIndex((p, i) => !ranPot(state.table, 'win', i));
-          if (unrun >= 0) return { ok: false, notYet: true, msg: `Run ${S4_POTS[unrun].name} in the particle view before submitting.` };
+          const unrun = S3_POTS.find(p => !ranVessel(state.table, 'win', p.id));
+          if (unrun) return { ok: false, notYet: true, msg: `Test ${unrun.name} on the plate before submitting.` };
         }
         return res;
       },
@@ -361,20 +294,20 @@ export const STAGES = [
     };
   })(),
 
-  /* ---------------------------------------------------------------- 5 */
+  /* ---------------------------------------------------------------- 4 */
   (() => {
-    const w = windowFixture('win', { x: 44, y: 26 }, { mode: 'electrons', cases: [{ name: 'Zinc strip', eq: S5_EQ }], title: 'Particle view' });
+    const w = windowFixture('win', { x: 44, y: 26 }, { mode: 'electrons', cases: [{ name: 'Zinc strip', eq: S4_EQ }], title: 'Particle view' });
     return {
-      id: 's5-electrons',
+      id: 's4-electrons',
       title: 'Zinc in Copper Sulfate',
       briefing: {
         title: 'Oxidation and Reduction',
-        body: 'Watch the small orange dots (electrons) on each atom before and after the reaction. Losing electrons is oxidation; gaining electrons is reduction.'
+        body: 'Watch the small orange dots (electrons) move between atoms when you press Run. Losing electrons is oxidation; gaining electrons is reduction.'
       },
       prompt: 'Which particle loses electrons (is oxidized) and which gains electrons (is reduced)?',
       widget,
       table: potTable({
-        pieces: S5_PARTS.map((p, i) => tag(p.id, p.label, { x: 14 + i * 28, y: 57.6 })),
+        pieces: S4_PARTS.map((p, i) => tag(p.id, p.label, { x: 14 + i * 28, y: 57.6 })),
         fixtures: [w],
         zones: {
           slots: [
@@ -384,21 +317,21 @@ export const STAGES = [
         }
       }),
       hints: [
-        'Compare the small orange electron dots on each atom before and after the reaction.',
-        'Check which atom starts with orange electron dots and loses them, and which atom gains them.',
+        'Press Run and watch which atom the orange electron dots leave and which atom they land on.',
+        'Check which atom starts with the electrons and loses them, and which ion gains them.',
         'The particle that loses electrons is oxidized; the one that gains them is reduced.'
       ],
       check(state) {
         const t = state.table;
-        const gave = S5_PARTS.find(p => slotOf(t, p.id) === 'gave');
-        const took = S5_PARTS.find(p => slotOf(t, p.id) === 'took');
+        const gave = S4_PARTS.find(p => slotOf(t, p.id) === 'gave');
+        const took = S4_PARTS.find(p => slotOf(t, p.id) === 'took');
         if (!gave && !took) return { ok: false, notYet: true, msg: 'Drag a particle into each slot.' };
         if (!gave || !took) return { ok: false, notYet: true, msg: 'Fill both slots.' };
         if (!ranPot(t, 'win', 0)) return { ok: false, notYet: true, msg: 'Run the particle view first.' };
         if (gave.el === 'Zn' && took.el === 'Cu') return { ok: true };
-        if (gave.el === 'SO4' || took.el === 'SO4') return { ok: false, msg: `${S5_PARTS[2].label} has no electrons (orange dots) moving before or after the reaction.` };
-        if (gave.el === 'Cu') return { ok: false, msg: `${gave.label} has no electrons (orange dots) to lose before the reaction.` };
-        return { ok: false, msg: `${took.label} already has the orange electron dots before the reaction, so it loses them instead of gaining.` };
+        if (gave.el === 'SO4' || took.el === 'SO4') return { ok: false, msg: `${S4_PARTS[2].label} has no electrons (orange dots) moving in the reaction.` };
+        if (gave.el === 'Cu') return { ok: false, msg: `${gave.label} gains the orange electron dots rather than losing them.` };
+        return { ok: false, msg: `${took.label} loses its orange electron dots rather than gaining them.` };
       },
       reward: {
         log: 'Zinc lost 2 electrons; copper gained them.',
@@ -408,30 +341,70 @@ export const STAGES = [
     };
   })(),
 
+  /* ---------------------------------------------------------------- 5 */
+  (() => {
+    const walk = oxwalkFixture('walk', { x: 46, y: 29 }, { species: 'CO2', charge: 0, unknown: 'C', title: 'Step-by-step example: CO₂' });
+    return {
+      id: 's5-ox-neutral',
+      title: 'Oxidation Numbers: Molecules',
+      briefing: {
+        title: 'Oxidation Numbers',
+        body: 'An oxidation number tracks how electrons are counted on each atom: oxygen is almost always −2, and a neutral molecule adds up to 0. Walk through CO₂ step by step.'
+      },
+      prompt: 'What is the oxidation number of sulfur in SO₃?',
+      entry: { id: 'on', label: 'Oxidation number of S', unit: '' },
+      widget,
+      table: potTable({
+        fixtures: [
+          walk,
+          plaqueFixture('rules', 'Oxidation number rules', { x: 122, y: 22 }, ['A lone atom: 0', 'Oxygen: −2', 'Hydrogen: +1', 'Sum = overall charge'], { w: 48 })
+        ],
+        zones: { slots: [] }
+      }),
+      hints: [
+        'Click "Next step" on the CO₂ example to see how each oxygen is set to −2 and the unknown atom is solved.',
+        'SO₃ is a neutral molecule, so sulfur plus three oxygens must add up to 0.',
+        'Each of the three oxygens counts as −2, so find the number on sulfur that balances them to 0.'
+      ],
+      check(state) {
+        const v = entryNumber(state.table, 'on');
+        if (!(Number.isFinite(v)) || state.table.entries.on === undefined || state.table.entries.on === '') return { ok: false, notYet: true, msg: 'Type the oxidation number of sulfur.' };
+        if (v === S_NUMBER) return { ok: true };
+        const total = v + 3 * -2;
+        return { ok: false, msg: `With ${sgn(v)} on sulfur and −2 on each of three oxygens, the total is ${sgn(total)}, not 0.` };
+      },
+      reward: {
+        log: 'Sulfur has oxidation number +6 in SO₃.',
+        title: 'Oxidation Numbers in Neutral Molecules',
+        body: 'Three oxygens at −2 make −6, and SO₃ is neutral (total 0), so sulfur has oxidation number +6.'
+      }
+    };
+  })(),
+
   /* ---------------------------------------------------------------- 6 */
   (() => {
-    const w = windowFixture('win', { x: 44, y: 28 }, { mode: 'numbers', cases: S6_WORKED, dialLabel: 'Worked', title: 'Worked out', picture: 30 });
+    const walk = oxwalkFixture('walk', { x: 46, y: 29 }, { species: 'NO3', charge: -1, unknown: 'N', title: 'Step-by-step example: NO₃⁻' });
     return {
-      id: 's6-numbers',
-      title: 'Oxidation Number',
+      id: 's6-ox-ion',
+      title: 'Oxidation Numbers: Ions',
       briefing: {
-        title: 'Oxidation Number',
-        body: 'An oxidation number is the charge an atom would have if every shared electron went to the atom that attracts electrons more. Oxygen is usually −2.'
+        title: 'Charged Ions',
+        body: 'For a charged ion, the oxidation numbers add up to the ion\'s overall charge instead of 0. Step through NO₃⁻, then find manganese in MnO₄⁻.'
       },
       prompt: `What is the oxidation number of manganese in MnO₄${chargeText(-1)}?`,
       entry: { id: 'on', label: 'Oxidation number of Mn', unit: '' },
       widget,
       table: potTable({
         fixtures: [
-          w,
-          plaqueFixture('rules', 'Oxidation number rules', { x: 122, y: 18 }, ['A lone atom: 0', 'Oxygen: −2', 'Hydrogen: +1', 'Sum = overall charge'], { w: 48 })
+          walk,
+          plaqueFixture('rules', 'Oxidation number rules', { x: 122, y: 22 }, ['A lone atom: 0', 'Oxygen: −2', 'Hydrogen: +1', 'Sum = overall charge'], { w: 48 })
         ],
         zones: { slots: [] }
       }),
       hints: [
-        'Look at the three worked examples and the oxidation number rules on the plate.',
-        'See how the oxygen atoms and the overall charge determine the other atom\'s oxidation number in each example.',
-        'Use the oxygen rule and the ion’s overall charge to find manganese’s oxidation number.'
+        'Walk through steps 1–4 on NO₃⁻ to see how the −1 charge changes the total.',
+        'MnO₄⁻ has four oxygens (each −2) and an overall charge of −1.',
+        'Find the oxidation number on Mn so that Mn plus four oxygens equals −1.'
       ],
       check(state) {
         const v = entryNumber(state.table, 'on');
@@ -443,89 +416,113 @@ export const STAGES = [
       reward: {
         log: 'Manganese has oxidation number +7 in MnO₄⁻.',
         title: 'Oxidation Number',
-        body: 'Four oxygens at −2 make −8, and the ion’s charge is −1, so manganese has oxidation number +7. A rising oxidation number means electrons were lost (oxidation, the opposite of reduction).'
+        body: 'Four oxygens at −2 make −8, and the ion\'s charge is −1, so manganese has oxidation number +7. A rising oxidation number means oxidation; a falling one means reduction.'
       }
     };
   })(),
 
   /* ---------------------------------------------------------------- 7 */
-  {
-    id: 's7-predict',
-    title: 'Burning Magnesium',
-    predict: true,
-    prompt: 'What kind of reaction is magnesium burning in oxygen?',
-    widget,
-    table: potTable({
-      pieces: Object.entries(GUESS).map(([id, label], i) => stmt(id, label, { x: 24 + (i % 2) * 38, y: 10 + Math.floor(i / 2) * 16 })),
-      fixtures: [plaqueFixture('eq', 'Equation', { x: 116, y: 12 }, ['2 Mg + O₂ → 2 MgO'], { w: 50 })],
-      zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 116, y: 38 }, size: { w: 36, h: 14 } }] }
-    }),
-    hints: [
-      'Look at the equation 2 Mg + O₂ → 2 MgO and think about which reaction definitions it fits.',
-      'Think about what is happening to the magnesium, to the oxygen, and to the electrons.',
-      'Commit to the answer you expect, then check it against the furnace log on the next bench.'
-    ],
-    check(state) {
-      const card = Object.values(state.table.pieces).find(p => p.zone === 'slot:guess');
-      if (!card) return { ok: false, notYet: true, msg: 'Place a card in the prediction slot.' };
-      return { ok: true };
-    },
-    onClear(state) {
-      const card = Object.values(state.table.pieces).find(p => p.zone === 'slot:guess');
-      if (card) remember(QUEST_KEY, card.id);
-    },
-    reward: { log: 'Prediction locked in.', title: 'Now Test It', body: 'Next, check the furnace log reaction by reaction.' }
-  },
-
-  /* ---------------------------------------------------------------- 8 */
   (() => {
-    const rows = S8_CARDS.map((c, i) => ({ card: c.id, x: i < 3 ? 28 : 84, y: 12 + (i % 3) * 16 }));
-    const board = kboardFixture('board', { x: 56, y: 32 }, { rows });
-    const look = lookFixture('look', { x: 130, y: 12 });
+    const rows = S7_CARDS.map((c, i) => ({ card: c.id, x: i < 3 ? 27.5 : 78.5, y: 12 + (i % 3) * 16 }));
+    const board = kboardFixture('board', { x: 53, y: 31 }, { rows, w: 102, h: 56 });
+    const look = lookFixture('look', { x: 127, y: 31 }, { w: 42, h: 56 });
     return {
-      id: 's8-sort',
+      id: 's7-sort',
       title: 'The Furnace Log',
-      get prompt() {
-        const g = recall(QUEST_KEY);
-        const guess = g && GUESS[g] ? `You guessed "${GUESS[g]}". ` : '';
-        return `${guess}For each kind on the dial, tap every equation that fits it (one equation can belong to several kinds).`;
-      },
+      prompt: 'Label each reaction with its reaction type(s) — one reaction can have more than one type.',
       widget,
       table: potTable({
-        pieces: S8_CARDS.map((c, i) => rxn(c.id, c.eq, { x: rows[i].x, y: rows[i].y })),
+        pieces: S7_CARDS.map((c, i) => rxn(c.id, c.eq, { x: rows[i].x, y: rows[i].y })),
         fixtures: [board, look],
         zones: { slots: [] }
       }),
       hints: [
-        'Check the rule shown under the "Look for" dial, then inspect each equation.',
-        'Compare each equation with what that kind of reaction needs, and check the same equation under all five kinds.',
-        'A reaction can belong to more than one kind, so check every card under all five kinds.'
+        'Click a reaction type on the right panel, then click every reaction card that fits it.',
+        'Check each equation under all five reaction types: synthesis, decomposition, combustion, acid-base, and redox.',
+        'One reaction can belong to several types at once — for example, joining with oxygen also transfers electrons.'
       ],
       check(state) {
         const t = state.table;
         const filed = filedKinds(t);
         const cards = Object.values(t.pieces).filter(p => p.kind === 'rxn');
-        if (cards.every(c => !filed[c.id].size)) return { ok: false, notYet: true, msg: 'Tap the cards that match the selected reaction kind.' };
+        if (cards.every(c => !filed[c.id].size)) return { ok: false, notYet: true, msg: 'Select a reaction type on the panel, then click the matching reaction cards.' };
         for (const c of cards) {
           const want = kindsOfCard(c);
           for (const k of KINDS) {
             const has = filed[c.id].has(k);
-            if (want.has(k) && !has) return { ok: false, msg: `${c.label} is missing at least one reaction kind. Check it under all five kinds on the dial.` };
-            if (!want.has(k) && has) return { ok: false, msg: `${c.label} is marked for ${KIND_LABEL[k]}, which does not match its equation.` };
+            if (want.has(k) && !has) return { ok: false, msg: `${c.label} is missing at least one reaction type. Check it under all five types on the panel.` };
+            if (!want.has(k) && has) return { ok: false, msg: `${c.label} is labeled ${KIND_LABEL[k]}, which does not match its equation.` };
           }
         }
         return { ok: true };
       },
-      get reward() {
-        const g = recall(QUEST_KEY);
-        const verdict = g && GUESS[g]
-          ? (g === 'many' ? 'Your prediction matched. ' : `You predicted "${GUESS[g]}", and testing showed it fits more than one. `)
-          : '';
-        return {
-          log: 'Magnesium burning is a synthesis, a combustion and a redox reaction.',
-          title: 'A Reaction Has Many Kinds',
-          body: `${verdict}Burning magnesium is a synthesis, combustion, and redox reaction at once — each kind tracks a different feature.`
-        };
+      reward: {
+        log: 'Magnesium burning is a synthesis, a combustion and a redox reaction.',
+        title: 'A Reaction Has Many Types',
+        body: 'Burning magnesium is a synthesis, combustion, and redox reaction. One reaction can be classified multiple ways.'
+      }
+    };
+  })(),
+
+  /* ---------------------------------------------------------------- 8 */
+  (() => {
+    const g = gasrigFixture('rig', { x: 36, y: 17.0 }, { w: 68 });
+    return {
+      id: 's8-gases',
+      title: 'Three Gas Jars',
+      briefing: {
+        title: 'Testing Unknown Gases',
+        body: 'Test each gas to determine its contents.'
+      },
+      prompt: 'Which gas is in each sample jar?',
+      widget,
+      table: potTable({
+        pieces: [
+          ...S8_SAMPLES.map((s, i) => gjar(s.id, s.name, { x: 14 + i * 22, y: 56.5 }, { gas: [s.gas] })),
+          ...S8_NAMES.map((n, i) => tag(n.id, n.label, { x: 94, y: 9.5 + i * 14 }))
+        ],
+        fixtures: [
+          g.fixture,
+          plaqueFixture('guide', 'Gas test guide', { x: 36, y: 41.5 }, [
+            'O₂: relights glowing · H₂: pops lit',
+            'CO₂: clouds limewater · N₂: no change'
+          ], { w: 68 })
+        ],
+        zones: {
+          slots: [
+            g.slot,
+            ...S8_SAMPLES.map((s, i) => ({ id: `n${s.id}`, label: s.name, at: { x: 131, y: 11.5 + i * 17.5 }, size: { w: 28, h: 12 } }))
+          ]
+        }
+      }),
+      hints: [
+        'Place each sample jar on the gas tester seat and press Test to run all four tests at once.',
+        'Compare each jar\'s test results with the Gas test guide.',
+        'Drag the matching gas name into each sample\'s slot.'
+      ],
+      check(state) {
+        const t = state.table;
+        const named = S8_SAMPLES.map(s => ({ s, name: S8_NAMES.find(n => slotOf(t, n.id) === `n${s.id}`) }));
+        if (named.every(x => !x.name)) return { ok: false, notYet: true, msg: 'Drag a name onto each sample.' };
+        const open = named.find(x => !x.name);
+        const wrong = named.find(x => x.name && x.name.gas !== x.s.gas);
+        if (!wrong && !open) {
+          const untested = S8_SAMPLES.find(s => !t.recorder.rows.some(r => r.label === `rig|${s.id}|all`));
+          if (untested) return { ok: false, notYet: true, msg: `Test ${untested.name} in the gas tester before submitting.` };
+          return { ok: true };
+        }
+        if (wrong) {
+          const tested = t.recorder.rows.some(r => r.label === `rig|${wrong.s.id}|all`);
+          if (!tested) return { ok: false, msg: `${wrong.s.name} has not been tested yet.` };
+          const seen = GAS_TEST_ORDER.map(k => `${GAS_TESTS[k].label}: ${gasTest([wrong.s.gas], k).text.toLowerCase()}`).join('; ');
+          return { ok: false, msg: `${wrong.s.name} is named ${wrong.name.label}, but its tests gave ${seen}.` };
+        }
+        return { ok: false, notYet: true, msg: `${open.s.name} has no name yet.` };
+      },
+      reward: {
+        log: 'Each gas has a test pattern that tells it from the others.',
+        title: 'Gas Tests',
+        body: 'Oxygen relights a glowing splint, hydrogen pops with a lit one, and carbon dioxide turns limewater cloudy. Nitrogen changes none of them.'
       }
     };
   })()
@@ -533,7 +530,6 @@ export const STAGES = [
 
 /** The gases a burn of the fuel leaves. */
 function burnerGases() { return ['CO2', 'H2O']; }
-
 
 /* ------------------------------------------------------------------
    THE DEBRIEF
@@ -543,7 +539,7 @@ export const DEBRIEF = {
   sections: [
     {
       heading: 'What You Found',
-      body: 'A reaction can join substances, split them, burn in oxygen, transfer a proton, or move electrons. One reaction often belongs to several kinds at once because each tracks a different feature.'
+      body: 'Reactions are classified by what changes: synthesis joins substances, decomposition splits them, combustion burns a carbon compound in oxygen, acid-base transfers a proton, and redox transfers electrons. One reaction can belong to several types at once.'
     }
   ]
 };
@@ -558,40 +554,36 @@ const run = id => ({ run: id });
 const typed = (entry, value) => ({ type: { entry, value: String(value) } });
 const tap = id => ({ flip: id });
 
-const filePots = (pots, trayOfPot) => pots.flatMap((p, i) => [dial('win', 'pot', i + 1), run('win'), put(p.id, `tray:${trayOfPot(p)}`)]);
+const fileVessels = (pots, trayOfPot) => pots.flatMap(p => [put(p.id, 'slot:win.seat'), run('win'), put(p.id, `tray:${trayOfPot(p)}`)]);
 
-const FILL_BURNER = [put('fuel', 'slot:burn.fuel'), put('gas', 'slot:burn.out'), run('burn')];
-const TEST_JAR = [put('gas', 'slot:rig.seat'), dial('rig', 'test', 3), run('rig'), dial('rig', 'test', 4), run('rig')];
-
-const testSample = (s, tests) => [put(s.id, 'slot:rig.seat'), ...tests.flatMap(k => [dial('rig', 'test', GAS_TEST_ORDER.indexOf(k) + 1), run('rig')])];
-const S2_SOLVE = [
-  ...testSample(S2_SAMPLES[0], ['limewater']), ...testSample(S2_SAMPLES[1], ['lit']), ...testSample(S2_SAMPLES[2], ['glowing']),
-  ...S2_SAMPLES.map(s => put(S2_NAMES.find(n => n.gas === s.gas).id, `slot:n${s.id}`))
+const S8_SOLVE = [
+  ...S8_SAMPLES.flatMap(s => [put(s.id, 'slot:rig.seat'), run('rig')]),
+  ...S8_SAMPLES.map(s => put(S8_NAMES.find(n => n.gas === s.gas).id, `slot:n${s.id}`))
 ];
 
-const lightKinds = pick => KINDS.flatMap((k, i) => [dial('look', 'look', i + 1), ...S8_CARDS.filter(c => pick(c, k)).map(c => tap(c.id))]);
+const lightKinds = pick => KINDS.flatMap((k, i) => [dial('look', 'look', i + 1), ...S7_CARDS.filter(c => pick(c, k)).map(c => tap(c.id))]);
 
 export const SOLUTIONS = [
-  filePots(S1_POTS, p => SHAPE_TRAY[shapeOf(eqOf(p.eq))]),
-  S2_SOLVE,
-  [...FILL_BURNER, ...TEST_JAR, put('co2', 'tray:made'), put('water', 'tray:made')],
-  filePots(S4_POTS, p => (protonTransfer(eqOf(p.eq)) ? 'ring' : 'none')),
+  fileVessels(S1_POTS, p => SHAPE_TRAY[shapeOf(eqOf(p.eq))]),
+  [put('fuel', 'slot:burn.fuel'), run('burn'), put('co2', 'tray:made'), put('water', 'tray:made')],
+  fileVessels(S3_POTS, p => (protonTransfer(eqOf(p.eq)) ? 'ring' : 'none')),
   [run('win'), put('zn', 'slot:gave'), put('cu', 'slot:took')],
-  [dial('win', 'pot', 1), dial('win', 'pot', 2), dial('win', 'pot', 3), typed('on', '7')],
-  [put('many', 'slot:guess')],
-  lightKinds((c, k) => kindsFull(eqOf(c.eq)).has(k))
+  [run('walk'), run('walk'), run('walk'), typed('on', '6')],
+  [run('walk'), run('walk'), run('walk'), typed('on', '7')],
+  lightKinds((c, k) => kindsFull(eqOf(c.eq)).has(k)),
+  S8_SOLVE
 ];
 
 /** A plausible wrong answer per stage. Each must be refused, and must say why. */
 export const MISSES = [
-  [...filePots(S1_POTS, p => SHAPE_TRAY[shapeOf(eqOf(p.eq))]).slice(0, 15), dial('win', 'pot', 6), run('win'), put('pf', 'tray:join')],
-  [...testSample(S2_SAMPLES[0], ['limewater']), put('nH2', 'slot:nga')],
-  [...FILL_BURNER, put('gas', 'slot:rig.seat'), dial('rig', 'test', 4), run('rig'), put('carbon', 'tray:made'), put('water', 'tray:made')],
-  [...filePots(S4_POTS, p => (protonTransfer(eqOf(p.eq)) ? 'ring' : 'none')).slice(0, 12), dial('win', 'pot', 5), run('win'), put('pe', 'tray:ring')],
+  [...fileVessels(S1_POTS, p => SHAPE_TRAY[shapeOf(eqOf(p.eq))]).slice(0, 15), put('pf', 'slot:win.seat'), run('win'), put('pf', 'tray:join')],
+  [put('fuel', 'slot:burn.fuel'), run('burn'), put('carbon', 'tray:made'), put('water', 'tray:made')],
+  [...fileVessels(S3_POTS, p => (protonTransfer(eqOf(p.eq)) ? 'ring' : 'none')).slice(0, 12), put('pe', 'slot:win.seat'), run('win'), put('pe', 'tray:ring')],
   [run('win'), put('cu', 'slot:gave'), put('zn', 'slot:took')],
+  [typed('on', '4')],
   [typed('on', '8')],
-  [],
-  [dial('look', 'look', 1), tap('mg'), dial('look', 'look', 5), tap('zn')]
+  [dial('look', 'look', 1), tap('mg'), dial('look', 'look', 5), tap('zn')],
+  [put(S8_SAMPLES[0].id, 'slot:rig.seat'), run('rig'), put('nH2', 'slot:nga')]
 ];
 
 function blankState() { return {}; }
@@ -614,9 +606,8 @@ export function mount(container, ctx) {
   return { dispose: () => runner.dispose() };
 }
 
-/* Exported for `verify:learn`, which holds every graded figure to the real tables. */
+/** Values worked from the planner for the verifier's hand-worked checks. */
 export const CHECKS = {
-  S1_POTS, S4_POTS, S5_EQ, S6_WORKED, S6_ASKED, S2_SAMPLES, S2_NAMES, S8_CARDS, GUESS, FUEL,
-  answers: { mn: MN_NUMBER }
+  S1_POTS, S3_POTS, S4_EQ, S7_CARDS, S8_SAMPLES,
+  answers: { s: S_NUMBER, mn: MN_NUMBER }
 };
-export { windowRead, burnerRead, rigRead, boardRead, filedKinds, seatedIn, workedRows, electronFlow, pretty, parseEquation };

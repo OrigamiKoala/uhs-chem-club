@@ -4,8 +4,8 @@
  */
 
 import { PLATE_COLORS } from '../../engine/plates.js';
-import { planMB } from '../../engine/ratedata.js';
-import { registerFixture } from './rate-registry.js';
+import { planMB, mbQuantiles } from '../../engine/ratedata.js';
+import { registerFixture, shapesOff } from './rate-registry.js';
 import { say, frameOf } from './matter-draw.js';
 
 const DIM = PLATE_COLORS.dim;
@@ -14,6 +14,10 @@ const AMBER = PLATE_COLORS.amber;
 const TEXT = PLATE_COLORS.text;
 const BELOW_COL = '#48586b';
 const ABOVE_COL = '#d89236';
+const SLOW_COL = '#7898b8';
+const BOX_COL = '#121720';
+const N_PARTS = 60;
+const hash = i => { const v = Math.sin(i * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); };
 
 export function mbhistFixture(id, at, {
   title = 'Particle energy spread',
@@ -59,30 +63,33 @@ function paintMB(ctx, f, state, b) {
   const gy = 16.2;
   const gh = f.size.h - gy - 5.2;
 
-  // Small particle speed box on the left so students see bars represent moving particles
+  // A box of 60 particles from the same spread: each keeps its place in the line-up, so warming speeds every one of them up, and the
+  // ones at or past Ea (amber) are the fastest few. Each moves at a speed set by its own energy (speed ∝ √E) and bounces off the walls.
   let gx = 6;
   if (p.showParticles) {
+    const W = b.bodies ? shapesOff(ctx) : ctx;
     const px0 = 2.5;
     const pw = 16;
-    ctx.fillStyle = '#121720';
-    ctx.fillRect(F.x(px0), F.y(gy), F.len(pw), F.len(gh));
+    W.fillStyle = BOX_COL;
+    W.fillRect(F.x(px0), F.y(gy), F.len(pw), F.len(gh));
     ctx.strokeStyle = DUST;
     ctx.strokeRect(F.x(px0), F.y(gy), F.len(pw), F.len(gh));
-    const speed = 1.0 + (T - 270) / 55;
-    const nFast = Math.max(1, Math.round((mb.percentAbove / 100) * 18));
-    for (let i = 0; i < 14; i++) {
-      const s1 = Math.sin((i + 1) * 91.7) * 43758.5453;
-      const s2 = Math.sin((i + 1) * 213.3) * 43758.5453;
-      const r1 = s1 - Math.floor(s1);
-      const r2 = s2 - Math.floor(s2);
-      const dx = ((r1 * (pw - 3) + b.clock * speed * (r2 - 0.5) * 6) % (pw - 3) + (pw - 3)) % (pw - 3);
-      const dy = ((r2 * (gh - 3) + b.clock * speed * (r1 - 0.5) * 6) % (gh - 3) + (gh - 3)) % (gh - 3);
-      ctx.fillStyle = i < nFast ? ABOVE_COL : '#7898b8';
-      ctx.beginPath();
-      ctx.arc(F.x(px0 + 1.5 + dx), F.y(gy + 1.5 + dy), Math.max(2.2, F.len(0.65)), 0, Math.PI * 2);
-      ctx.fill();
-    }
-    say(ctx, 'Particles', F.x(px0 + pw / 2), F.y(gy + gh + 2.8), F.size(1.6, 4.4), { align: 'center', color: TEXT });
+    const es = mbQuantiles({ T, n: N_PARTS, eMax: p.eMax });
+    const r = 0.5;
+    const iw = pw - 2 * r - 0.4; const ih = gh - 2 * r - 0.4;
+    const tri = (v, L) => { const m = ((v % (2 * L)) + 2 * L) % (2 * L); return m <= L ? m : 2 * L - m; };
+    if (!b.bodies) es.forEach((e, i) => {
+      const ang = hash(i * 7 + 1) * Math.PI * 2;
+      const v = 3.2 * Math.sqrt(e);
+      const x = tri(hash(i * 7 + 2) * iw * 2 + Math.cos(ang) * v * b.clock, iw);
+      const y = tri(hash(i * 7 + 3) * ih * 2 + Math.sin(ang) * v * b.clock, ih);
+      W.fillStyle = e >= p.Ea ? ABOVE_COL : SLOW_COL;
+      W.beginPath();
+      W.arc(F.x(px0 + 0.2 + r + x), F.y(gy + 0.2 + r + y), Math.max(1.8, F.len(r)), 0, Math.PI * 2);
+      W.fill();
+    });
+    say(ctx, `${N_PARTS} particles`, F.x(px0 + pw / 2), F.y(gy + gh + 2.8), F.size(1.6, 4.4), { align: 'center', color: TEXT });
+    say(ctx, 'amber: ≥ Ea', F.x(px0 + pw / 2), F.y(gy - 1.2), F.size(1.6, 4.4), { align: 'center', color: ABOVE_COL });
     gx = px0 + pw + 4.5;
   }
 
@@ -138,3 +145,4 @@ function paintMB(ctx, f, state, b) {
 }
 
 registerFixture('mbhist', { paint: paintMB, live: f => Boolean(f.props.showParticles) });
+export { BOX_COL as MB_BOX_COL };

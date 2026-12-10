@@ -32,6 +32,13 @@ import {
 import { oxNumber } from '../../engine/celldata.js';
 
 import { attachScenes } from '../../table/kits/cell-attach.js';
+import { attachCloseUps } from '../../table/kits/cell-close.js';
+import { faceFixture } from '../../table/kits/cell-face.js';
+import { pairFixture } from '../../table/kits/cell-pair.js';
+import { chargeFixture } from '../../table/kits/cell-charge.js';
+import { ladderFixture } from '../../table/kits/cell-ladder.js';
+import { mno4Fixture } from '../../table/kits/cell-mno4.js';
+const ORIGIN = { x: 0, y: 0 };
 
 export const meta = { stageCount: 8 };
 
@@ -486,3 +493,12 @@ export function mount(container, ctx) {
 }
 
 export const CHECKS = { S1_CARDS, S5_CARDS, S5_SLOT, S8_CARDS, S6_ROWS, GUESS };
+
+/* The why-pass (`docs/teaching-pass/brinewire-why-audit.md`): the particle-scale cause of each stage, played beside the bench. */
+attachCloseUps(STAGES, {
+  0: () => faceFixture('close', ORIGIN, { of: 'beaker' }),
+  2: () => faceFixture('close', ORIGIN, { fixed: [{ metal: 'zn', ion: 'cu' }] }),
+  4: () => faceFixture('close', ORIGIN, { of: ['b1', 'b2'], w: 96, h: 48 }),
+  5: () => mno4Fixture('close', ORIGIN, { of: 'hm', h: 40 }),
+  7: () => faceFixture('close', ORIGIN, { mode: 'four', w: 112, h: 40, title: 'Close-up: the four reactions' })
+});

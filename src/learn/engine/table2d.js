@@ -543,7 +543,7 @@ export class Table2D extends PlateBench {
   draw(ctx, w, h) {
     const st = this.preview?.state || this.state;
     const shown = this.preview?.shown || this.shown;
-    return drawTable(ctx, w, h, st, { shown, drag: this.drag, railGap: this.railGap, pourFrom: this.gestures.pourFrom, clock: this.clock || 0 });
+    return drawTable(ctx, w, h, st, { shown, drag: this.drag, railGap: this.railGap, pourFrom: this.gestures.pourFrom, clock: this.clock || 0.001 });
   }
 
   /** Show a non-destructive tour preview state on the live canvas, or null to restore. */

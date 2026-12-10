@@ -47,9 +47,9 @@ const CHANGE_OPTIONS = ['Baseline', 'More A', 'Hotter', 'Powdered solid', 'Large
 const CHANGE_PRESETS = [
   { k: 0.08, a0: 0.40 },
   { k: 0.08, a0: 0.70, moreParticles: true },
-  { k: 0.22, a0: 0.40, hot: true },
+  { k: 0.16, a0: 0.40, hot: true },
   { k: 0.18, a0: 0.40, powder: true },
-  { k: 0.04, a0: 0.25 }
+  { k: 0.04, a0: 0.25, bigger: true }
 ];
 
 export const STAGES = [
@@ -241,6 +241,7 @@ export const STAGES = [
           a0: 0.80,
           tMax: 30,
           mode: 'reactant',
+          tally: true,
           w: 112,
           h: 42,
           tapZones: [
@@ -352,8 +353,10 @@ export const STAGES = [
           tMax: 30,
           mode: 'product',
           w: 66,
-          h: 42,
+          h: 48,
           baseline: { order: 1, k: 0.08, a0: 0.40 },
+          tally: true,
+          play: 10,
           changeDial: {
             label: 'Change',
             options: CHANGE_OPTIONS,
@@ -396,7 +399,7 @@ export const STAGES = [
     reward: {
       log: 'More A, hotter T, and powdered solid speed the reaction; larger vessel slows it.',
       title: 'Factors Affecting Rate',
-      body: 'More A, higher temperature, and powdered solid climbed steeper because particles collide more often; a larger vessel spread them out and climbed flatter.'
+      body: 'More A, a hotter vessel and powdered solid climbed steeper: more particles hit the solid each second, and when hot more of those hits react. A larger vessel spread them out, so fewer hit.'
     }
   },
 

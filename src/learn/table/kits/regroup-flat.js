@@ -16,8 +16,8 @@
 
 import { regroupMolecules } from '../../engine/regroup.js';
 
-export const CYCLE = 8;
-const STAND = 1.2; const BREAK = 0.6; const FLY = 2.4; const LEAVE = 1.8;
+export const CYCLE = 6.5;
+const STAND = 0.15; const BREAK = 0.45; const FLY = 2.0; const LEAVE = 1.4;
 export const SETTLED = STAND + BREAK + FLY;
 const ease = k => { const c = Math.max(0, Math.min(1, k)); return c * c * (3 - 2 * c); };
 

@@ -36,6 +36,8 @@ import './cell-tour-min.js';
 import './cell-tour-demos.js';
 // Glass beakers at 3D On for the instruments above (the 3D reaction kit): imported after them, since it dresses what they register.
 import './cell-vessels.js';
+// Brinewire's close-ups (the why-pass) and their glass: after the instruments they read.
+import './cell-close.js';
 
 export const CELL_KIT_ID = 'cell';
 export const CELL_BOUNDS = HEAT_BOUNDS;

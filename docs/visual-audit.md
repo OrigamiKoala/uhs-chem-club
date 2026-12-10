@@ -195,6 +195,10 @@ A defect class found on the way: the legends of seven ph painters (8 swatches) d
 
 The same stricter audit for Teeter (`unit08`), stage by stage, is in `docs/teaching-pass/teeter-why-audit.md`: 47 stages, 24 gaps, all built. In short: the pans, ratio vessels and stress vessels now draw their forward and reverse rates and ring each particle as it reacts, so the student sees equilibrium as two equal rates, not a stopped reaction. A meeting box shows why HI enters K squared, a close-up plays one H₂ + I₂ → 2 HI, an energy hill shows why heating and a catalyst do what they do (q6 5, 6; q8 2), and a crystal face shows ions leaving and landing until the two balance (q7 1, 6). Each picture is in `verify:visuals`, and its rings stand up as 3D rings at 3D On.
 
+## Quicklight "why" pass (2026-12-09)
+
+The same stricter audit for Quicklight (`unit11`), stage by stage, is in `docs/teaching-pass/quicklight-why-audit.md`: 25 gaps, all built. The first pass above had called Quicklight covered because its vessels drew particles; in fact the vessel's dots drifted through each other and were recoloured to the curve, with no collision or reaction anywhere. Now every vessel is a collision simulation following the planner (reactions happen at visible hits, meetings, solid surfaces or catalyst particles), the initial-rates bench shows the mechanism behind its orders, the collision view draws bonds stretching and breaking, the energy-spread box gives each particle its own energy, and every wide energy profile carries a close-up of the molecules at that point on the hill. Each picture is in `verify:visuals`.
+
 ## Rules every build follows
 
 - Every new view is derived from the stage's own data or its planner; nothing is authored to match an answer, and no view prints the answer.

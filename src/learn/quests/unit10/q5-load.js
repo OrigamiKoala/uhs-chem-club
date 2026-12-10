@@ -30,6 +30,13 @@ import { cellE0, nernst, fmt } from '../../engine/celldata.js';
 import { LOAD, CONC_STEPS, loadAt, balanceOf, readAt, concCellRead, concLabel, milliText } from '../../engine/celldata-q5.js';
 
 import { attachScenes } from '../../table/kits/cell-attach.js';
+import { attachCloseUps } from '../../table/kits/cell-close.js';
+import { faceFixture } from '../../table/kits/cell-face.js';
+import { pairFixture } from '../../table/kits/cell-pair.js';
+import { chargeFixture } from '../../table/kits/cell-charge.js';
+import { ladderFixture } from '../../table/kits/cell-ladder.js';
+import { mno4Fixture } from '../../table/kits/cell-mno4.js';
+const ORIGIN = { x: 0, y: 0 };
 
 export const meta = { stageCount: 7 };
 
@@ -421,3 +428,12 @@ export function mount(container, ctx) {
 }
 
 export const CHECKS = { TL, START, S5, S6, S7_CELLS, S7_WANT, TOL_V, GUESS };
+
+/* The why-pass (`docs/teaching-pass/brinewire-why-audit.md`): the particle-scale cause of each stage, played beside the bench. */
+attachCloseUps(STAGES, {
+  1: () => pairFixture('close', ORIGIN, { of: 'load', h: 50 }),
+  2: () => pairFixture('close', ORIGIN, { of: 'rig', h: 50 }),
+  3: () => pairFixture('close', ORIGIN, { of: 'load', h: 50 }),
+  4: () => pairFixture('close', ORIGIN, { of: 'cc', h: 50 }),
+  6: () => pairFixture('close', ORIGIN, { of: ['fa', 'fb', 'fc'], h: 50 })
+});

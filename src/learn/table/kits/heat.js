@@ -27,8 +27,10 @@ import { paintMotion, isLive, replayHeat, contentTopOf, curvePath, curveAt, curv
 import { drivenDress, recordDots } from './vessel-drive.js';
 import { dressRecorded } from './pans-3d.js';
 import { paintSpread, paintFreeze } from './heat-entropy.js';
+import { liquidShare } from './heat-links.js';
+import { paintWays } from './heat-ways.js';
 import { dressSpread, dressFreeze } from '../../engine/heat-entropy-3d.js';
-import { revealTable, gateRun, isCommitted } from './commit-gate.js';
+import { revealTable, gateRun, isCommitted, isRevealed } from './commit-gate.js';
 import './heat-tour.js';
 import './heat-tour-min.js';
 
@@ -144,8 +146,11 @@ let MOTION_CROWD = null;
  */
 const readMotion = (f, state, box, clock) => recordDots(paintMotion, f, state, box, clock);
 const restMotion = (f, state, c, outside) => dressRecorded({ paint: paintMotion }, { keep: outside })(f, state, c);
+// The cup's water molecules are drawn flat as an O with two small H; the glass stands each O up as a whole water molecule, so the H are left out.
+const H_INK = '#e6e0d2';
+const readCup = (f, state, box, clock) => { const all = readMotion(f, state, box, clock); const kept = all.filter(d => !(d.r < 0.5 && String(d.color).toLowerCase() === H_INK)); kept.rings = all.rings; return kept; };
 const CUP_GLASS = drivenDress({
-  read: readMotion,
+  read: readCup,
   rest: restMotion,
   windows: (f, state) => {
     const r = cupRead(state, f.id);
@@ -234,7 +239,7 @@ function solidDress3d(f, state, c) {
     const path = curvePath(f.props);
     group.userData.update = fx => {
       const u = curveU(fx, true);
-      dress.userData.set(curveAt(path, u));
+      dress.userData.set({ ...curveAt(path, u), liq: liquidShare(fx.props.Lf, fx.props.Lv) });
     };
     group.userData.tick = (dt, still) => dress.userData.tick(dt, still);
     group.userData.update(f);
@@ -242,21 +247,23 @@ function solidDress3d(f, state, c) {
   }
 
   if (f.kind === 'rxn') {
-    const rw = f.size.w - 6;
-    const rh = f.size.h - top - 3;
-    const dress = buildRxn3d(f.props.lhs, f.props.rhs, f.props.dH || 0, rw * s, rh * s, { mats: c.mats, own: c.own });
-    put(dress, box.x0 + f.size.w / 2, box.y0 + top + 1 + rh / 2, 0.002);
+    // The same plan box as the flat painter (`heat-motion.js` paintRxn): the fixture's width, under its title.
+    const rw = f.size.w; const rh = f.size.h - top - 1;
+    const dress = buildRxn3d(f.props, rw, rh, s, { mats: c.mats, own: c.own });
+    put(dress, box.x0 + rw / 2, box.y0 + top + rh / 2, 0.002);
+    group.userData.update = (fx, st) => dress.userData.set({ open: !fx.props.gate || isCommitted(st, fx.props.gate) || isRevealed(st, fx.id) });
     group.userData.tick = (dt, still) => dress.userData.tick(dt, still);
+    group.userData.update(f, state);
     return group;
   }
 
   if (f.kind === 'lead') {
     const sc = f.props.scene;
     if (sc === 'react') {
-      const rw = f.size.w - 6;
-      const rh = f.size.h - 9;
-      const dress = buildRxn3d(f.props.lhs, f.props.rhs, f.props.dH || 0, rw * s, rh * s, { mats: c.mats, own: c.own });
-      put(dress, box.x0 + f.size.w / 2, box.y0 + 6 + rh / 2, 0.002);
+      // The flat clip draws the reaction in a box 4 units taller than the fixture, under a 10-unit title band.
+      const rw = f.size.w; const rh = f.size.h - 7;
+      const dress = buildRxn3d(f.props, rw, rh, s, { mats: c.mats, own: c.own });
+      put(dress, box.x0 + rw / 2, box.y0 + 10 + rh / 2, 0.002);
       group.userData.tick = (dt, still) => dress.userData.tick(dt, still);
       return group;
     }
@@ -293,6 +300,7 @@ function settle(state) {
 function paintFixtureLive(ctx, f, state, b) {
   if (f.kind === 'spread') { paintSpread(ctx, f, state, b); return; }
   if (f.kind === 'freeze') { paintFreeze(ctx, f, state, b); return; }
+  if (f.kind === 'ways') { paintWays(ctx, f, state, b); return; }
   paintFixture(ctx, f, state, b);
   if (!b.bodies) paintMotion(ctx, f, state, b);
 }
@@ -563,6 +571,15 @@ export function gibbsBarsFixture(id, title, at, { dH, dS, T, w = 52, h = 44 } = 
   };
 }
 
+/**
+ * Arrangements on both sides of a change that takes in heat (`heat-ways.js`): the system's particles spreading, the surroundings'
+ * particles stepping down an energy ladder, and bars of the arrangements each gains or loses. `follows`: a plot whose temperature dial the
+ * view follows (its `Ts` are the plot's); else it stands at `T` kelvin. `system`: 'salt' or 'ice'.
+ */
+export function waysFixture(id, at, { dH, dS, system = 'salt', follows = null, T = 298, Ts = null, w = 56, h = 30, title = 'Arrangements on both sides' } = {}) {
+  return { id, kind: 'ways', label: title, at: { ...at }, size: { w, h }, noRun: true, dials: {}, props: { dH, dS, system, follows, T, ...(Ts ? { Ts } : {}) } };
+}
+
 /** A sample that is warmed without changing phase: a dial of temperatures in °C, and what warming it does to its entropy. */
 export function warmFixture(id, at, { Ts, m = 100, c = 4.184, hideS = false, title = 'Warm sample', w = 46, record = true, runLabel = 'Record' } = {}) {
   return {
@@ -586,8 +603,13 @@ export function latticeFixture(id, at, { blocks, w = 140, h = 22, title = 'Parti
  * bonds break and form. `lhs` and `rhs` are `[[coefficient, species], ...]`; `dH` (kJ, the system's sign) leaves the products
  * moving faster (heat given out) or slower (heat taken in), only where a stage already states the sign.
  */
-export function rxnFixture(id, at, { lhs, rhs, dH = 0, w = 60, h = 30, title = 'Reaction, atom by atom' } = {}) {
-  return { id, kind: 'rxn', label: title, at: { ...at }, size: { w, h }, noRun: true, dials: {}, props: { lhs, rhs, dH } };
+/**
+ * A reaction played atom by atom (`heat-rxn.js`). `bath`: a row of water molecules under it, one per bond, that strike each bond as it
+ * breaks (and come away slower) and are struck by each new molecule as its bond forms (and come away faster). `gate`: until the answer is
+ * placed only the reactants stand.
+ */
+export function rxnFixture(id, at, { lhs, rhs, dH = 0, w = 60, h = 30, title = 'Reaction, atom by atom', bath = false, gate = null } = {}) {
+  return { id, kind: 'rxn', label: title, at: { ...at }, size: { w, h }, noRun: true, dials: {}, props: { lhs, rhs, dH, ...(bath ? { bath } : {}), ...(gate ? { gate } : {}) } };
 }
 
 /**

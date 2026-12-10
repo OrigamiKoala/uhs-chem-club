@@ -28,6 +28,13 @@ import { driveZnCu, platingRun, currentFor, waterRun, compareRun, RUN_SECONDS } 
 
 import { gasPiece } from '../../table/kits/cell-dip.js';
 import { attachScenes } from '../../table/kits/cell-attach.js';
+import { attachCloseUps } from '../../table/kits/cell-close.js';
+import { faceFixture } from '../../table/kits/cell-face.js';
+import { pairFixture } from '../../table/kits/cell-pair.js';
+import { chargeFixture } from '../../table/kits/cell-charge.js';
+import { ladderFixture } from '../../table/kits/cell-ladder.js';
+import { mno4Fixture } from '../../table/kits/cell-mno4.js';
+const ORIGIN = { x: 0, y: 0 };
 
 export const meta = { stageCount: 7 };
 
@@ -426,3 +433,14 @@ export function mount(container, ctx) {
 }
 
 export const CHECKS = { S3_RUNS, S3_WANT, S4, S7, S8, TOL_G, TOL_A, RUN_SECONDS, PLATE_TIME };
+
+/* The why-pass (`docs/teaching-pass/brinewire-why-audit.md`): the particle-scale cause of each stage, played beside the bench. */
+attachCloseUps(STAGES, {
+  0: () => ladderFixture('close', ORIGIN, { of: 'sup', empty: null }),
+  1: () => pairFixture('close', ORIGIN, { of: 'sup', title: 'Close-up: the two electrodes' }),
+  2: () => faceFixture('close', ORIGIN, { mode: 'plate', of: 'sup', h: 40 }),
+  3: () => faceFixture('close', ORIGIN, { mode: 'plate', of: 'sup', h: 40 }),
+  4: () => ladderFixture('close', ORIGIN, { of: 'sup' }),
+  5: () => pairFixture('close', ORIGIN, { of: 'sup', title: 'Close-up: the anodes' }),
+  6: () => faceFixture('close', ORIGIN, { mode: 'plate', of: 'sup', h: 40 })
+});

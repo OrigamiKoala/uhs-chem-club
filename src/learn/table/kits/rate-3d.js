@@ -26,7 +26,11 @@ const hash = i => { let x = (i + 1) * 2654435761 % 4294967296; x = ((x ^ (x >>> 
 const KINDS = {
   kvessel: { tank: true, tankOnly: true, tankK: 0.20 },
   lead: { tank: true, tankOnly: true, tankK: 0.18 },
-  collview: { tank: true, rest: true, big: 1.5, lines: true, tankK: 0.16 }
+  collview: { tank: true, rest: true, big: 1.5, lines: true, tankK: 0.16 },
+  // Only the particle box stands up (the histogram beside it is a graph and stays flat).
+  mbhist: { tank: true, tankOnly: true, tankK: 0.32, tankColor: '#121720', noFilms: true },
+  // Only the close-up of the molecule on the hill stands up; the energy profile stays a flat graph.
+  kprofile: { tank: true, tankOnly: true, tankK: 0.3, tankColor: '#0f1219', noFilms: true, lines: true, linesInTank: true }
 };
 
 function recorder() {
@@ -150,7 +154,8 @@ export function rateDress(handler, kindName) {
     const rebuild = () => {
       const out = readRate(handler, live.f, live.state, box, live.clock);
       const t = live.clock;
-      const lines = opt.lines ? out.lines : [];
+      const inTank = (x, y) => out.rects.some(r => isDark(r.color) && r.w >= 9 && r.h >= 9 && (!opt.tankColor || String(r.color).toLowerCase() === opt.tankColor) && x >= r.x && x <= r.x + r.w && y >= r.y && y <= r.y + r.h);
+      const lines = opt.lines ? (opt.linesInTank ? out.lines.filter(l => l.pts.every(pt => inTank(pt.x, pt.y))) : out.lines) : [];
       // The baseline the standing graph rests on: the lowest line drawn (the horizontal axis).
       let baseY = box.y0 + live.f.size.h - 4; let minX = 1e9; let maxX = -1e9; let topY = 1e9;
       if (opt.wall && lines.length) {
@@ -164,7 +169,8 @@ export function rateDress(handler, kindName) {
       for (const r of out.rects) {
         const a = alphaOf(r.color, r.alpha);
         const dark = isDark(r.color);
-        if (opt.tank && dark && r.w >= 9 && r.h >= 9 && tankRects.length < TANKS) { tankRects.push(r); continue; }
+        if (opt.tank && dark && r.w >= 9 && r.h >= 9 && tankRects.length < TANKS && (!opt.tankColor || String(r.color).toLowerCase() === opt.tankColor)) { tankRects.push(r); continue; }
+        if (opt.noFilms) continue;
         if (opt.columns && a >= 0.5 && ci < CAP_COL) {
           const cx = r.x + r.w / 2; const pl = where(cx, baseY);
           const hh = Math.max(0.004, r.h * s);

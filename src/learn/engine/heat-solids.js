@@ -18,6 +18,9 @@
 import * as THREE from 'three';
 import { roundedSlab, CARD_H, buildCard } from './table-props.js';
 import { bondAtoms, inkOfElement, phaseDots } from '../table/kits/heat-parts.js';
+import { rxnPlan, rxnFrame, RXN_T } from '../table/kits/heat-rxn.js';
+import { ATOM_INK, atomRadius } from '../table/kits/heat-mols.js';
+import { chamberLinks, liquidShare, gridPairs } from '../table/kits/heat-links.js';
 
 const mesh = (geo, mat, { cast = true, receive = true } = {}) => {
   const m = new THREE.Mesh(geo, mat);
@@ -476,7 +479,19 @@ export function buildCurveChamber3d(w, d, { mats: m, own }) {
       ph1: i * 1.9, ph2: i * 2.7, ph3: i * 3.3
     };
   });
-  let stateRef = { T: -20, phase: 'solid', kind: 'solid', mix: 0 };
+  let stateRef = { T: -20, phase: 'solid', kind: 'solid', mix: 0, liq: liquidShare() };
+  // The attractions between neighbours, as thin rods (`heat-links.js`): all neighbours in the solid, a fixed share re-forming in the liquid.
+  const GRID = gridPairs(4, 3, 2);
+  const linkMat = own(new THREE.MeshStandardMaterial({ color: 0xb5aca0, roughness: 0.5, metalness: 0.2 }));
+  const linkGeo = new THREE.CylinderGeometry(r * 0.18, r * 0.18, 1, 6);
+  const rods = Array.from({ length: GRID.length * 2 }, () => { const c = mesh(linkGeo, linkMat, { cast: false, receive: false }); c.visible = false; g.add(c); return c; });
+  const upV = new THREE.Vector3(0, 1, 0); const dir = new THREE.Vector3(); const pa = new THREE.Vector3(); const pb = new THREE.Vector3();
+  const rod = (c, A, B, k) => {
+    // A breaking link is two stubs reaching from each particle `k` of the way to the middle.
+    dir.subVectors(B, A); const len = dir.length();
+    if (len < 1e-5) { c.visible = false; return; }
+    c.visible = true; c.position.copy(A).addScaledVector(dir, k * 0.25); c.scale.set(1, len * k * 0.5, 1); c.quaternion.setFromUnitVectors(upV, dir.normalize());
+  };
   let clock = 0;
   const hw = w / 2 - r - 0.008;
   const hd = d / 2 - r - 0.008;
@@ -492,10 +507,12 @@ export function buildCurveChamber3d(w, d, { mats: m, own }) {
     const kCol = clamp01((T + 20) / 140);
     mat.color.copy(coldC).lerp(warmC, kCol);
     const heat = clamp01((T + 30) / 140);
+    const modes = [];
     for (const p of parts) {
       let mode = phase;
       if (kind === 'melt') mode = mix > p.thresh ? 'liquid' : 'solid';
       else if (kind === 'boil') mode = mix > p.thresh ? 'gas' : 'liquid';
+      modes.push(mode);
 
       if (mode === 'solid') {
         const vib = r * (0.08 + 0.36 * clamp01((T + 30) / 35));
@@ -519,140 +536,93 @@ export function buildCurveChamber3d(w, d, { mats: m, own }) {
         p.s.position.set(x, y, z);
       }
     }
+    const pos = parts.map(p => ({ x: p.s.position.x, y: p.s.position.y, z: p.s.position.z }));
+    const links = chamberLinks({ mode: modes, thresh: parts.map(p => p.thresh), mix, kind, grid: GRID, pos, liq: stateRef.liq ?? liquidShare(), maxD: r * 3.4 });
+    let n = 0;
+    for (const l of links) {
+      if (n + 2 > rods.length) break;
+      pa.copy(parts[l.i].s.position); pb.copy(parts[l.j].s.position);
+      rod(rods[n++], pa, pb, l.k); rod(rods[n++], pb, pa, l.k);
+    }
+    for (; n < rods.length; n++) rods[n].visible = false;
   };
   g.userData.tick(0.016, false);
   return g;
 }
 
 /**
- * 3D glass reaction chamber (`rxn`): bonded 3D molecules approach and collide in the middle,
- * old bonds snap apart, atoms rearrange, and new bonds snap together with recoil energy!
+ * 3D glass reaction chamber (`rxn`), drawn from the same plan as the flat bench (`heat-rxn.js`): every reactant bond breaks in turn, the
+ * atoms travel to their products, every product bond forms in turn. Bonds stand as one, two or three rods. With `bath`, a row of water
+ * molecules along the front strikes each bond as it breaks (and turns cooler) and is struck by each new molecule (and turns warmer).
+ * `w` × `h` are the plan's units and `s` metres per unit; the group's origin is the plan's centre. `set({ open })` holds the reactants
+ * still until a gated answer is placed.
  */
-export function buildRxn3d(lhs, rhs, dH, w, d, { mats: m, own }) {
+export function buildRxn3d(props, w, h, s, { mats: m, own }) {
   const g = new THREE.Group();
-  const h = Math.min(0.16, Math.max(0.11, d * 0.6));
-  addFrameEdges(g, w, d, h, m);
-
-  const SUB = { '₀': 0, '₁': 1, '₂': 2, '₃': 3, '₄': 4, '₅': 5, '₆': 6, '₇': 7, '₈': 8, '₉': 9 };
-  const parseAtoms = sp => {
-    const s = String(sp).replace(/\((?:s|l|g|aq)\)/g, '').replace(/[⁺⁻²³]/g, '');
-    const out = [];
-    const re = /([A-Z][a-z]?)([₀-₉0-9]*)/g;
-    let mt;
-    while ((mt = re.exec(s))) {
-      const n = mt[2] ? Number([...mt[2]].map(ch => (ch in SUB ? SUB[ch] : ch)).join('')) : 1;
-      for (let i = 0; i < n; i++) out.push(mt[1]);
-    }
-    return out;
-  };
-  const molShape = atoms => {
-    const n = atoms.length;
-    if (n === 1) return [[0, 0, 0]];
-    if (n === 2) return [[-1, 0, 0], [1, 0, 0]];
-    if (n === 3) return [[0, 0.45, 0], [-1.05, -0.45, 0.3], [1.05, -0.45, -0.3]];
-    if (n === 4) return [[0, 0.35, 0], [1.0, -0.35, 0], [-0.5, -0.35, 0.87], [-0.5, -0.35, -0.87]];
-    return atoms.map((_, i) => (i === 0 ? [0, 0, 0] : [Math.cos(((i - 1) / (n - 1)) * 6.283) * 1.15, ((i % 2) - 0.5) * 0.7, Math.sin(((i - 1) / (n - 1)) * 6.283) * 1.15]));
-  };
-  const makeSide = (list, xSign) => {
-    const mols = [];
-    for (const [n, sp] of list) for (let i = 0; i < Math.max(1, Math.round(n)); i++) mols.push({ atoms: parseAtoms(sp) });
-    const spread = Math.min(w * 0.28, d * 0.35);
-    const scale = Math.min(w, d) * 0.065;
-    mols.forEach((mol, i) => {
-      const ang = (i / Math.max(1, mols.length)) * Math.PI * 2;
-      const cx = xSign * w * 0.24 + (mols.length > 1 ? Math.cos(ang) * spread * 0.35 : 0);
-      const cy = 0.012 + h * 0.52 + (mols.length > 2 ? ((i % 2) - 0.5) * h * 0.22 : 0);
-      const cz = mols.length > 1 ? Math.sin(ang) * spread * 0.65 : 0;
-      mol.pts = molShape(mol.atoms).map(([dx, dy, dz]) => new THREE.Vector3(cx + dx * scale, cy + dy * scale, cz + dz * scale));
-    });
-    return mols;
-  };
-
-  const leftMols = makeSide(lhs, -1);
-  const rightMols = makeSide(rhs, 1);
-  const flat = ms => ms.flatMap((mol, mi) => mol.atoms.map((el, ai) => ({ el, pt: mol.pts[ai], mol: mi })));
-  const A = flat(leftMols);
-  const B = flat(rightMols);
-  const pool = {};
-  for (const b of B) (pool[b.el] ||= []).push(b);
-  for (const a of A) a.to = (pool[a.el] || []).shift() || a;
-
-  const baseR = Math.min(w, d) * 0.042;
-  const rOf = el => baseR * (el === 'H' ? 0.72 : el === 'Cl' ? 1.15 : 1.0);
-  const atomMeshes = A.map(a => {
-    const msh = mesh(new THREE.SphereGeometry(rOf(a.el), 14, 10), std(own, inkOfElement(a.el), 0.4, 0.12), { receive: false });
-    g.add(msh);
-    return msh;
-  });
-
-  // Physical 3D bond cylinders for reactant bonds and product bonds
+  const H = Math.min(0.16, Math.max(0.11, h * s * 0.6));
+  addFrameEdges(g, w * s, h * s, H, m);
+  const plans = { open: rxnPlan(props.lhs, props.rhs, w, h, { bath: Boolean(props.bath) }), shut: props.bath ? rxnPlan(props.lhs, props.rhs, w, h) : null };
+  let open = !props.gate;
+  const yMid = 0.012 + H * 0.5;
+  const P = (x, y, lift = 0) => new THREE.Vector3((x - w / 2) * s, yMid + lift, (y - h / 2) * s);
+  const atomGeo = new THREE.SphereGeometry(s, 14, 10);
+  const rodGeo = new THREE.CylinderGeometry(s * 0.16, s * 0.16, 1, 8);
   const rodMat = std(own, '#b5aca0', 0.45, 0.35);
-  const makeBonds = (list, key) => {
-    const groups = new Map();
-    list.forEach((a, i) => {
-      const k = key === 'before' ? a.mol : a.to.mol;
-      if (!groups.has(k)) groups.set(k, []);
-      groups.get(k).push(i);
+  const inkMats = new Map();
+  const matOf = el => { if (!inkMats.has(el)) inkMats.set(el, std(own, ATOM_INK[el] || inkOfElement(el), 0.4, 0.12)); return inkMats.get(el); };
+  const parts = new THREE.Group(); g.add(parts);
+  let atoms = []; let rods = []; let waters = [];
+  const cold = new THREE.Color('#6f8fb0'); const warm = new THREE.Color('#d97834');
+  const build = plan => {
+    parts.clear();
+    atoms = plan.atoms.map(a => { const ms = mesh(atomGeo, matOf(a.el), { receive: false }); ms.scale.setScalar(atomRadius(a.el) * 0.85); parts.add(ms); return ms; });
+    rods = Array.from({ length: (plan.before.length + plan.after.length) * 3 }, () => { const c = mesh(rodGeo, rodMat, { cast: false, receive: false }); c.visible = false; parts.add(c); return c; });
+    waters = plan.water.map(() => {
+      const wg = new THREE.Group();
+      const om = own(new THREE.MeshStandardMaterial({ color: 0x9a8f80, roughness: 0.4, metalness: 0.1 }));
+      const o = mesh(atomGeo, om, { receive: false }); o.scale.setScalar(0.7); wg.add(o);
+      for (const sx of [-1, 1]) { const hh = mesh(atomGeo, matOf('H'), { receive: false }); hh.scale.setScalar(0.38); hh.position.set(sx * 0.62 * s, 0.4 * s, 0); wg.add(hh); }
+      wg.userData.om = om; parts.add(wg); return wg;
     });
-    const pairs = [];
-    for (const idxs of groups.values()) {
-      for (let k = 1; k < idxs.length; k++) {
-        const cyl = mesh(new THREE.CylinderGeometry(baseR * 0.26, baseR * 0.26, 1, 8), rodMat, { cast: false, receive: false });
-        g.add(cyl);
-        pairs.push({ i0: idxs[0], i1: idxs[k], cyl });
+  };
+  let plan = null;
+  const choose = () => { const want = open || !plans.shut ? plans.open : plans.shut; if (want !== plan) { plan = want; build(plan); } };
+  choose();
+  const upV = new THREE.Vector3(0, 1, 0); const dir = new THREE.Vector3(); const nrm = new THREE.Vector3(); const pa = new THREE.Vector3(); const pb = new THREE.Vector3();
+  const placeRod = (cyl, p0, p1) => {
+    dir.subVectors(p1, p0); const len = dir.length();
+    if (len < 1e-5) { cyl.visible = false; return; }
+    cyl.visible = true; cyl.position.copy(p0).add(p1).multiplyScalar(0.5); cyl.scale.set(1, len, 1); cyl.quaternion.setFromUnitVectors(upV, dir.normalize());
+  };
+  let clock = 0;
+  const draw = () => {
+    const t = open ? clock : clock % RXN_T.quiver;
+    const fr = rxnFrame(plan, t, Math.sign(props.dH || 0));
+    fr.pos.forEach(([x, y], i) => atoms[i].position.copy(P(x, y, Math.sin(t * 5 + i) * s * 0.15)));
+    let r = 0;
+    for (const bd of fr.bonds) {
+      const A = atoms[bd.i].position; const B = atoms[bd.j].position;
+      dir.subVectors(B, A); nrm.set(-dir.z, 0, dir.x).normalize().multiplyScalar(s * 0.34);
+      for (let n = 0; n < bd.order && r < rods.length; n++) {
+        const off = n - (bd.order - 1) / 2;
+        pa.copy(A).addScaledVector(nrm, off); pb.copy(B).addScaledVector(nrm, off);
+        // A bond that is breaking or forming is drawn as two stubs that reach from each atom by `k` of the way to the middle.
+        const k = bd.k * 0.5;
+        const m1 = pa.clone().lerp(pb, k); const m2 = pb.clone().lerp(pa, k);
+        placeRod(rods[r++], pa, m1);
+        if (r < rods.length) placeRod(rods[r++], pb, m2);
       }
     }
-    return pairs;
-  };
-  const beforeBonds = makeBonds(A, 'before');
-  const afterBonds = makeBonds(A, 'after');
-
-  const upV = new THREE.Vector3(0, 1, 0);
-  const tmpA = new THREE.Vector3(), tmpB = new THREE.Vector3(), tmpDir = new THREE.Vector3();
-  const placeBond = (cyl, p0, p1, vis) => {
-    cyl.visible = vis;
-    if (!vis) return;
-    tmpDir.subVectors(p1, p0);
-    const len = tmpDir.length();
-    if (len < 1e-4) { cyl.visible = false; return; }
-    cyl.position.copy(p0).add(p1).multiplyScalar(0.5);
-    cyl.scale.set(1, len, 1);
-    cyl.quaternion.setFromUnitVectors(upV, tmpDir.normalize());
-  };
-
-  let clock = 0;
-  const midPt = new THREE.Vector3(0, 0.012 + h * 0.52, 0);
-  g.userData.tick = (dt, still) => {
-    if (!still && dt > 0) clock += Math.min(dt, 0.04);
-    const period = 6.0;
-    const t = clock % period;
-    // Phase 0..1.5s: reactants approach center to collide
-    // Phase 1.5..2.6s: collision! old bonds break, atoms separate briefly
-    // Phase 2.6..4.0s: atoms snap into new product bonds and recoil (faster if exothermic dH < 0)
-    // Phase 4.0..6.0s: products vibrate/settle
-    const approach = smoothstep(t / 1.5);
-    const breakK = smoothstep((t - 1.5) / 1.0);
-    const formK = smoothstep((t - 2.5) / 1.1);
-    const vibAmp = baseR * (t > 3.2 && dH < 0 ? 0.34 : 0.14);
-
-    A.forEach((a, i) => {
-      // Pull reactant toward center during approach, then scatter briefly, then snap to product
-      tmpA.copy(a.pt).lerp(midPt, approach * 0.52);
-      tmpB.copy(a.to.pt);
-      const pos = tmpA.lerp(tmpB, formK);
-      // Slight collision burst at t = 1.5..2.8
-      const burst = Math.sin(clamp01((t - 1.4) / 1.4) * Math.PI) * baseR * 0.9;
-      pos.x += Math.cos(i * 2.1) * burst + Math.sin(clock * 14 + i * 1.7) * vibAmp;
-      pos.y += Math.sin(i * 3.3) * burst * 0.5 + Math.cos(clock * 16 + i * 2.3) * vibAmp;
-      pos.z += Math.sin(i * 1.9) * burst + Math.sin(clock * 13 + i * 2.9) * vibAmp;
-      atomMeshes[i].position.copy(pos);
+    for (; r < rods.length; r++) rods[r].visible = false;
+    fr.water.forEach((wm, n) => {
+      waters[n].position.copy(P(wm.x, wm.y, -H * 0.25));
+      waters[n].rotation.y = t * (1.2 + 0.03 * (wm.T + 30)) + n;
+      waters[n].userData.om.color.copy(cold).lerp(warm, clamp01((wm.T + 10) / 110));
     });
-    const showBefore = breakK < 0.65;
-    const showAfter = formK > 0.65;
-    for (const b of beforeBonds) placeBond(b.cyl, atomMeshes[b.i0].position, atomMeshes[b.i1].position, showBefore);
-    for (const b of afterBonds) placeBond(b.cyl, atomMeshes[b.i0].position, atomMeshes[b.i1].position, showAfter);
   };
-  g.userData.tick(0.016, false);
+  g.userData.set = ({ open: o }) => { const was = open; open = props.gate ? Boolean(o) : true; if (was !== open) { choose(); } draw(); };
+  g.userData.tick = (dt, still) => { if (!still && dt > 0) clock += Math.min(dt, 0.04); draw(); };
+  draw();
   return g;
 }
 

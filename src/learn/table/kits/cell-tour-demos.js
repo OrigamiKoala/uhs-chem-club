@@ -22,3 +22,6 @@ reg('fx_cellboard', Q4, 0); reg('pc_cellelectrode', Q4, 0); reg('fx_cellrig', Q4
 reg('fx_cellloadrun', Q5, 1); reg('fx_cellloadread', Q5, 2); reg('fx_cellloadcc', Q5, 4);
 reg('fx_selector', Q2, 3); reg('pc_cellgas', Q2, 4); reg('pc_cellcan', Q5, 6);
 reg('fx_cellsupply', Q6, 0); reg('pc_cellsupplypack', Q6, 4); reg('pc_cellsupplyplate', Q6, 6);
+// the close-ups beside the benches (kits/cell-close.js)
+reg('fx_cellface', Q1, 0); reg('fx_cellmno4', Q1, 5); reg('fx_cellcharge', Q3, 1);
+reg('fx_cellpair', Q3, 3); reg('fx_cellladder', Q4, 4);

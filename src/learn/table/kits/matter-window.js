@@ -435,7 +435,7 @@ addTourText({
     text: 'The balance has one balance, and every jar is the same size. Drag a jar onto the balance and press "Weigh". The balance prints how much the jar weighs, and the jar keeps that number when you take it off.'
   }
 }, {
-  jar: ['Jars', 'Each jar is sealed, and its label is all it shows. Drag a jar into the square of an instrument to try it, or into a tray, a slot or onto the strip to file it.'],
+  'matter:jar': ['Jars', 'Each jar is sealed, and its label is all it shows. Drag a jar into the square of an instrument to try it, or into a tray, a slot or onto the strip to file it.'],
   pbox: ['Molecule boxes', 'Each box is a picture of the molecules in one jar at one moment. A short streak behind a molecule shows how far it moves in a moment. Drag a box into a tray to file it. A real gas has far wider gaps than the picture can fit.']
 });
 

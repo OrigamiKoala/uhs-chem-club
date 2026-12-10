@@ -471,6 +471,13 @@ console.log('\nEmber Reach — the benches and the boss, held to the rules of th
   check(failures === bad0, `${counts.stages} stages in ${mods.size} quests: 3 to 9 each, predict-first, Tour coverage, ${counts.models} reward models, four story animations`);
 }
 
+/* ------------------------------------------------ the particle pictures, held to their chemistry (their own script) */
+{
+  const { spawnSync } = await import('node:child_process');
+  const run = spawnSync(process.execPath, [join(root, 'tools', 'verify-ember-why.mjs')], { encoding: 'utf8' });
+  check(run.status === 0, 'the particle pictures hold to the chemistry they show (verify-ember-why)', `verify-ember-why failed:\n${(run.stdout || '').split('\n').filter(l => /FAIL/.test(l)).join('\n')}${run.stderr || ''}`);
+}
+
 console.log('');
 if (failures) {
   console.log(`EMBER REACH FAILED — ${failures} problem${failures === 1 ? '' : 's'}`);

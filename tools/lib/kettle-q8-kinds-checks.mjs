@@ -17,7 +17,8 @@ export async function check() {
   const eq = t => R.parseEquation(t);
   const kinds = t => [...P.kindsFull(eq(t))].sort();
 
-  // Oxidation numbers: MnO4-: Mn + 4(-2) = -1, so +7. NaOH keeps H at +1. NH4Cl: N -3, H +1, Cl -1.
+  // Oxidation numbers: SO3: S + 3(-2) = 0 -> +6. MnO4-: Mn + 4(-2) = -1 -> +7.
+  same('S in SO3', P.oxNumbers('SO3', 0).S, 6);
   same('Mn in MnO4-', P.oxNumbers('MnO4', -1).Mn, 7);
   same('C in CO', P.oxNumbers('CO').C, 2);
   same('N in NO3-', P.oxNumbers('NO3', -1).N, 5);
@@ -29,17 +30,17 @@ export async function check() {
     zn: ['redox'], mg: ['combustion', 'redox', 'synthesis'], acid: ['acid-base'], lime: ['decomposition'],
     ch4: ['combustion', 'redox']
   };
-  for (const c of q.CHECKS.S8_CARDS) same(`kinds of ${c.id}`, kinds(c.eq), log[c.id]);
-  // The click needs a card in three kinds, and every kind used by at least one card.
+  for (const c of q.CHECKS.S7_CARDS) same(`kinds of ${c.id}`, kinds(c.eq), log[c.id]);
   same('Mg is three kinds', kinds('2 Mg + O2 -> 2 MgO').length, 3);
-  for (const k of P.KINDS) if (q.CHECKS.S8_CARDS.filter(c => kinds(c.eq).includes(k)).length < 1) bad.push(`kind ${k} appears on no cards`);
+  for (const k of P.KINDS) if (q.CHECKS.S7_CARDS.filter(c => kinds(c.eq).includes(k)).length < 1) bad.push(`kind ${k} appears on no cards`);
+
   // The shapes of stage 1: A join, B split, C neither, D split, E join, F neither.
   same('shapes of stage 1', q.CHECKS.S1_POTS.map(p => P.shapeOf(eq(p.eq))), ['many-to-one', 'one-to-many', 'neither', 'one-to-many', 'many-to-one', 'neither']);
-  // The protons of stage 4: A and C only (Mg with HCl is electrons, not a proton).
-  same('protons of stage 4', q.CHECKS.S4_POTS.map(p => Boolean(P.protonTransfer(eq(p.eq)))), [true, false, true, false, false]);
+  // The protons of stage 3: A and C only (Mg with HCl is electrons, not a proton).
+  same('protons of stage 3', q.CHECKS.S3_POTS.map(p => Boolean(P.protonTransfer(eq(p.eq)))), [true, false, true, false, false]);
   same('proton A', P.protonTransfer(eq('HCl + NaOH -> NaCl + H2O')).donor + '>' + P.protonTransfer(eq('HCl + NaOH -> NaCl + H2O')).acceptor, 'HCl>NaOH');
   // Electrons: zinc loses 2 as copper(II) gains 2; the ore: 2 Fe gain 3 each, 3 C lose 2 each.
-  same('electrons, zinc', P.electronFlow(eq(q.CHECKS.S5_EQ)).total, 2);
+  same('electrons, zinc', P.electronFlow(eq(q.CHECKS.S4_EQ)).total, 2);
   same('electrons, ore', P.electronFlow(eq('Fe2O3 + 3 CO -> 2 Fe + 3 CO2')).total, 6);
   same('no electrons in limestone', P.electronFlow(eq('CaCO3 -> CaO + CO2')), null);
   // Gas tests: oxygen relights, hydrogen pops, CO2 cloudy, water mists; nitrogen answers none.
@@ -50,41 +51,41 @@ export async function check() {
   same('N2 answers nothing', ['glowing', 'lit', 'limewater', 'glass'].map(t => P.gasTest('N2', t).result), ['goes out', 'goes out', 'clear', 'dry']);
   same('burn methane', P.burnPlan('CH4').gases, ['CO2', 'H2O']);
 
-  // The asked figure is past everything the window shows, and nothing printed carries it.
+  // Stages 5 & 6: walkthrough species are not the asked species, and no plate prints the answer.
+  same('S answer', q.CHECKS.answers.s, 6);
   same('Mn answer', q.CHECKS.answers.mn, 7);
+  const s5 = q.STAGES[4];
+  const walk5 = Object.values(s5.table.fixtures).find(f => f.kind === 'oxwalk');
+  if (!walk5 || walk5.props.species === 'SO3') bad.push('stage 5: walkthrough missing or is the asked species');
   const s6 = q.STAGES[5];
-  const win6 = Object.values(s6.table.fixtures).find(f => f.kind === 'kwindow');
-  for (const c of win6.props.cases) {
-    if (c.species === 'MnO4') bad.push('stage 6: a worked case is the asked species');
-    const wr = K.workedRows(c.species, c.charge);
-    if (wr.rows.some(r => r.on === 7 || r.sum === 7)) bad.push(`stage 6: worked case ${c.name} prints the answer +7`);
-  }
+  const walk6 = Object.values(s6.table.fixtures).find(f => f.kind === 'oxwalk');
+  if (!walk6 || walk6.props.species === 'MnO4') bad.push('stage 6: walkthrough missing or is the asked species');
   for (const f of Object.values(s6.table.fixtures)) if (f.kind === 'plaque' && f.props.lines.some(l => /7/.test(l))) bad.push('stage 6: a plate prints the answer');
-  // No stage prints an equation that gives the answer to the sort it asks: the cards of stage 8 print equations only, the board readings are raw.
-  for (const c of q.STAGES[7].table.pieces) if (/synthesis|decomposition|combustion|acid|redox/i.test(c.label)) bad.push(`stage 8: card ${c.id} names a kind`);
 
-  // The click: the predict stage shows no instrument; a blank bench never passes; a card lit under one kind only is refused.
-  const predict = q.STAGES[6];
-  if (!predict.predict) bad.push('stage 7 is not a predict stage');
-  if ((predict.table.fixtures || []).some(f => f.kind !== 'plaque')) bad.push('stage 7 shows an instrument');
+  // Stage 7: cards print equations only; panel has no visible dial and uses clickable taps; no predict stage.
+  const s7 = q.STAGES[6];
+  for (const c of s7.table.pieces) if (/synthesis|decomposition|combustion|acid|redox/i.test(c.label)) bad.push(`stage 7: card ${c.id} names a kind`);
+  const look7 = Object.values(s7.table.fixtures).find(f => f.kind === 'klook');
+  if (!look7?.props?.hidden?.includes('look') || (look7?.props?.taps?.length || 0) !== 5) bad.push('stage 7: reaction types panel should have 5 clickable buttons and no visible dial');
+
+  // Blank benches never pass.
   q.STAGES.forEach((st, i) => { const r = st.check(q.stateFor(i, {})); if (r.ok) bad.push(`stage ${i + 1}: a blank bench passes`); });
   const lit = (i, script) => q.stateFor(i, script);
-  const oneKind = lit(7, [{ setDial: { fixture: 'look', dial: 'look', value: 1 } }, { flip: 'mg' }]);
-  if (q.STAGES[7].check(oneKind).ok) bad.push('stage 8: lighting Mg under synthesis only passes');
-  // Lights are kept per kind: lit under redox, the card is dark under synthesis and lit again when the dial comes back.
-  const keep = lit(7, [{ setDial: { fixture: 'look', dial: 'look', value: 5 } }, { flip: 'mg' }, { setDial: { fixture: 'look', dial: 'look', value: 1 } }]);
+  const oneKind = lit(6, [{ setDial: { fixture: 'look', dial: 'look', value: 1 } }, { flip: 'mg' }]);
+  if (q.STAGES[6].check(oneKind).ok) bad.push('stage 7: lighting Mg under synthesis only passes');
+  // Labels are kept per kind across clicks on the panel.
+  const keep = lit(6, [{ setDial: { fixture: 'look', dial: 'look', value: 5 } }, { flip: 'mg' }, { setDial: { fixture: 'look', dial: 'look', value: 1 } }]);
   same('Mg dark under synthesis', Boolean(keep.table.pieces.mg.props.flipped), false);
-  const back = lit(7, [{ setDial: { fixture: 'look', dial: 'look', value: 5 } }, { flip: 'mg' }, { setDial: { fixture: 'look', dial: 'look', value: 1 } }, { setDial: { fixture: 'look', dial: 'look', value: 5 } }]);
+  const back = lit(6, [{ setDial: { fixture: 'look', dial: 'look', value: 5 } }, { flip: 'mg' }, { setDial: { fixture: 'look', dial: 'look', value: 1 } }, { setDial: { fixture: 'look', dial: 'look', value: 5 } }]);
   same('Mg lit again under redox', Boolean(back.table.pieces.mg.props.flipped), true);
   same('filed kinds of Mg', [...K.filedKinds(back.table).mg], ['redox']);
-  // The rig reads only what has been tried, and hides the gas in an untested jar.
-  const rig0 = K.rigRead(lit(1, [{ place: { piece: 'ga', to: 'slot:rig.seat' } }]).table, 'rig');
+
+  // Stage 8 (Gas tests): dial-free rig runs all 4 tests at once.
+  const rig0 = K.rigRead(lit(7, [{ place: { piece: 'ga', to: 'slot:rig.seat' } }]).table, 'rig');
   same('untested jar shows nothing', Object.values(rig0.shown).filter(Boolean).length, 0);
-  const rig1 = K.rigRead(lit(1, [{ place: { piece: 'ga', to: 'slot:rig.seat' } }, { setDial: { fixture: 'rig', dial: 'test', value: 3 } }, { run: 'rig' }]).table, 'rig');
+  const rig1 = K.rigRead(lit(7, [{ place: { piece: 'ga', to: 'slot:rig.seat' } }, { run: 'rig' }]).table, 'rig');
+  same('all four tests run at once on sample A', Object.values(rig1.shown).filter(Boolean).length, 4);
   same('limewater on sample A', rig1.shown.limewater.result, 'cloudy');
-  // An empty gas jar cannot be tested, and the burner fills only an empty jar.
-  const empty = lit(2, [{ place: { piece: 'gas', to: 'slot:rig.seat' } }, { run: 'rig' }]);
-  same('empty jar is not tested', empty.table.recorder.rows.length, 0);
 
   // No refusal gives the method.
   q.MISSES.forEach((script, i) => {

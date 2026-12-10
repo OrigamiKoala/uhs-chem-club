@@ -520,7 +520,7 @@ export class Table3D extends BenchViewer3D {
       // A kit may dress an instrument with solid parts of its own (`kit.dress3d`: a glass envelope, a rail, a prism) on top of what
       // the flat picture shows; the controls below are still the table's.
       const solidCfg = solidsFor(state.kit, 'fixture', f.kind, this.skin, f, state);
-      const dc3 = { THREE, scale: s, mats: this.kitMats, toPlate: this.map.toPlate, own: m => this.mine(m), box: lay.box, ground: GROUND_Y, skin: this.skin, solids: solidCfg };
+      const dc3 = { THREE, scale: s, mats: this.kitMats, toPlate: this.map.toPlate, own: m => this.mine(m), box: lay.box, ground: GROUND_Y, skin: this.skin, solids: solidCfg, getClock: () => this.liveClock || 0.001 };
       // The atoms and molecules the fixture draws stand up as balls and sticks (`table/solids.js`); the plate's picture is painted without them.
       const dress = joinDress(THREE, kit.dress3d?.(f, state, dc3), solidCfg && kit.paintFixture ? fixtureSolids((cx, fx, st, b) => kit.paintFixture(cx, fx, st, b), f, state, dc3, solidCfg, fx => fixtureLayout(fx)) : null);
       if (dress) {
@@ -696,7 +696,7 @@ export class Table3D extends BenchViewer3D {
     drawTable(g.ctx, g.W, g.H, this.state, {
       look: 'mat', seed: this.matSeed, pieces: false, controls: false, sheet: false, crt: false, piles: false, pourFrom: this.gestures.pourFrom, drag: this.drag, screens: Boolean(this.skin),
       solids: f => solidsFor(this.state.kit, 'fixture', f.kind, this.skin, f, this.state),
-      clock: this.liveClock || 0,
+      clock: this.liveClock || 0.001,
       // Where the world has the field point, the player walks to it; a plate would only be a shortcut past it.
       sites: id => this.showsSite(id)
     });
@@ -1511,6 +1511,10 @@ export class Table3D extends BenchViewer3D {
         const role = slot ? getKit(this.state.kit).slot3d?.(slot, this.state, { skin: this.skin }) : null;
         if (role === 'holder') socketElev = 0.0105;
         else if (role === 'well') socketElev = 0.022;
+        else socketElev = 0.0022;
+      } else if (!kitElev && p?.zone?.startsWith('tray:')) {
+        const tray = this.state.zones?.trays?.[p.zone.slice(5)];
+        if (tray && !tray.orbit && !tray.spot && !tray.nucleus) socketElev = 0.0022;
       }
       const baseElev = isLensOverDish ? DISH_H + 0.002 : (kitElev || socketElev || 0);
 

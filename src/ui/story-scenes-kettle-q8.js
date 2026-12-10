@@ -1,91 +1,185 @@
 /**
- * story-scenes-kettle-q8.js — the story painters of Kettle's q8 bench, spread into `KETTLE_SCENES` (`story-scenes-kettle.js`).
- * Follow `story-scenes-kettle.js`: 960 x 540 plate, a pure function of `t`, every number counted from what is drawn.
- *
- * `furnace-log`: the ore reaction of the furnace log, Fe2O3 + 3 CO -> 2 Fe + 3 CO2. The oxidation numbers on the atoms are the planner's
- * (`reactdata-kinds.js` `oxNumbers`); the electrons are drawn travelling from the carbon atoms to the iron atoms, and the number on each
- * atom changes by one for every electron that has left or arrived, so the final numbers are counted from the dots, not typed.
+ * story-scenes-kettle-q8.js — the debrief cutscene painter for Kettle's q8-kinds (`furnace-log`).
+ * 960 x 540 plate, pure function of `t` (0..1), zero text inside the animation:
+ *   0.00 - 0.20  Synthesis:       2 H2 + O2 joining into 2 H2O
+ *   0.20 - 0.40  Decomposition:   CaCO3 splitting apart into CaO + CO2
+ *   0.40 - 0.60  Combustion:      CH4 + 2 O2 igniting with a flame into CO2 + 2 H2O
+ *   0.60 - 0.80  Acid-base:       HCl transferring an amber H+ proton to OH- to form Cl- + H2O
+ *   0.80 - 1.00  Redox:           Zn transferring two glowing amber electrons to Cu2+ to form Zn2+ + Cu
  */
 
-import { parseEquation } from '../learn/engine/reactdata.js';
-import { oxNumbers, electronFlow } from '../learn/engine/reactdata-kinds.js';
-import { C, disc, line, legacyText as text, ground, win, ease, lerp } from './story-kit.js';
+import { C, disc, line, ground, win, ease, lerp } from './story-kit.js';
 
-const ORE = parseEquation('Fe2O3 + 3 CO -> 2 Fe + 3 CO2');
-const FLOW = electronFlow(ORE);
-const N_ORE = oxNumbers('Fe2O3');
-const N_CO = oxNumbers('CO');
-const FE_ATOMS = FLOW.gained[0].atoms;
-const C_ATOMS = FLOW.lost[0].atoms;
-const PER_FE = FLOW.gained[0].electrons / FE_ATOMS;
-const PER_C = FLOW.lost[0].electrons / C_ATOMS;
-const INK = { Fe: '#9aa0a6', O: '#9a4a2e', C: '#4b4741' };
-const sgn = v => (v > 0 ? `+${v}` : String(v).replace('-', '−'));
-const fs = h => Math.max(13, h * 0.042);
+const INK = {
+  H: '#e2dcd0',
+  O: '#b55233',
+  C: '#4a4640',
+  Ca: '#cfc8b8',
+  Cl: '#c9b66a',
+  Zn: '#8a9aa6',
+  Cu: '#b87338'
+};
+
+const atom = (ctx, x, y, r, color) => disc(ctx, x, y, r, color);
+
+function drawSynthesis(ctx, w, h, p) {
+  const u = h * 0.068;
+  const k = ease(win(p, 0.15, 0.78));
+  const cy = h * 0.5;
+  // Two H2 on left, O2 on right -> two H2O molecules centered
+  const h1a = { x: lerp(w * 0.22, w * 0.36 - u * 0.9, k), y: lerp(cy - u * 1.4, cy - u * 0.35, k) };
+  const h1b = { x: lerp(w * 0.22 + u * 1.1, w * 0.36 + u * 0.9, k), y: lerp(cy - u * 1.4, cy - u * 0.35, k) };
+  const h2a = { x: lerp(w * 0.22, w * 0.64 - u * 0.9, k), y: lerp(cy + u * 1.4, cy + u * 0.85, k) };
+  const h2b = { x: lerp(w * 0.22 + u * 1.1, w * 0.64 + u * 0.9, k), y: lerp(cy + u * 1.4, cy + u * 0.85, k) };
+  const o1 = { x: lerp(w * 0.74 - u * 0.7, w * 0.36, k), y: lerp(cy, cy - u * 1.1, k) };
+  const o2 = { x: lerp(w * 0.74 + u * 0.7, w * 0.64, k), y: lerp(cy, cy + u * 0.1, k) };
+
+  if (k < 0.35) {
+    line(ctx, h1a.x, h1a.y, h1b.x, h1b.y, C.dust, 3);
+    line(ctx, h2a.x, h2a.y, h2b.x, h2b.y, C.dust, 3);
+    line(ctx, o1.x, o1.y, o2.x, o2.y, C.dust, 4);
+  }
+  if (k > 0.65) {
+    line(ctx, o1.x, o1.y, h1a.x, h1a.y, C.dust, 3);
+    line(ctx, o1.x, o1.y, h1b.x, h1b.y, C.dust, 3);
+    line(ctx, o2.x, o2.y, h2a.x, h2a.y, C.dust, 3);
+    line(ctx, o2.x, o2.y, h2b.x, h2b.y, C.dust, 3);
+  }
+  atom(ctx, o1.x, o1.y, u * 0.72, INK.O);
+  atom(ctx, o2.x, o2.y, u * 0.72, INK.O);
+  [h1a, h1b, h2a, h2b].forEach(a => atom(ctx, a.x, a.y, u * 0.48, INK.H));
+}
+
+function drawDecomposition(ctx, w, h, p) {
+  const u = h * 0.068;
+  const k = ease(win(p, 0.18, 0.8));
+  const cy = h * 0.5;
+  // CaCO3 cluster at center -> splits into CaO (left) + CO2 (right)
+  const ca = { x: lerp(w * 0.44, w * 0.27, k), y: cy };
+  const o1 = { x: lerp(w * 0.50, w * 0.35, k), y: cy };
+  const c = { x: lerp(w * 0.55, w * 0.67, k), y: cy };
+  const o2 = { x: lerp(w * 0.55, w * 0.67 - u * 1.35, k), y: lerp(cy - u * 1.15, cy, k) };
+  const o3 = { x: lerp(w * 0.55, w * 0.67 + u * 1.35, k), y: lerp(cy + u * 1.15, cy, k) };
+
+  if (k > 0.55) {
+    line(ctx, ca.x, ca.y, o1.x, o1.y, C.dust, 3);
+    line(ctx, o2.x, o2.y - 3, c.x, c.y - 3, C.dust, 2.5);
+    line(ctx, o2.x, o2.y + 3, c.x, c.y + 3, C.dust, 2.5);
+    line(ctx, c.x, c.y - 3, o3.x, o3.y - 3, C.dust, 2.5);
+    line(ctx, c.x, c.y + 3, o3.x, o3.y + 3, C.dust, 2.5);
+  }
+  atom(ctx, ca.x, ca.y, u * 0.85, INK.Ca);
+  atom(ctx, c.x, c.y, u * 0.72, INK.C);
+  [o1, o2, o3].forEach(a => atom(ctx, a.x, a.y, u * 0.65, INK.O));
+}
+
+function drawCombustion(ctx, w, h, p) {
+  const u = h * 0.064;
+  const k = ease(win(p, 0.2, 0.82));
+  const flame = Math.sin(win(p, 0.15, 0.6) * Math.PI);
+  const cy = h * 0.5;
+
+  // Warm flame glow in center during ignition
+  if (flame > 0.02) {
+    ctx.save();
+    ctx.globalAlpha = flame * 0.68;
+    ctx.fillStyle = '#e57c24';
+    ctx.beginPath();
+    ctx.moveTo(w * 0.42, cy + u * 2.4);
+    ctx.quadraticCurveTo(w * 0.5, cy - u * 3.8 * flame, w * 0.58, cy + u * 2.4);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = '#ffe08a';
+    ctx.beginPath();
+    ctx.moveTo(w * 0.46, cy + u * 2.1);
+    ctx.quadraticCurveTo(w * 0.5, cy - u * 2.2 * flame, w * 0.54, cy + u * 2.1);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // CH4 (left) + 2 O2 (right) -> CO2 (top-center) + 2 H2O (bottom-left & bottom-right)
+  const c = { x: lerp(w * 0.28, w * 0.5, k), y: lerp(cy, cy - u * 1.4, k) };
+  const hs = [
+    { x: lerp(w * 0.28 - u, w * 0.30 - u * 0.8, k), y: lerp(cy - u, cy + u * 1.7, k) },
+    { x: lerp(w * 0.28 + u, w * 0.30 + u * 0.8, k), y: lerp(cy - u, cy + u * 1.7, k) },
+    { x: lerp(w * 0.28 - u, w * 0.70 - u * 0.8, k), y: lerp(cy + u, cy + u * 1.7, k) },
+    { x: lerp(w * 0.28 + u, w * 0.70 + u * 0.8, k), y: lerp(cy + u, cy + u * 1.7, k) }
+  ];
+  const os = [
+    { x: lerp(w * 0.72 - u * 0.6, w * 0.5 - u * 1.35, k), y: lerp(cy - u * 1.2, cy - u * 1.4, k) },
+    { x: lerp(w * 0.72 + u * 0.6, w * 0.5 + u * 1.35, k), y: lerp(cy - u * 1.2, cy - u * 1.4, k) },
+    { x: lerp(w * 0.72 - u * 0.6, w * 0.30, k), y: lerp(cy + u * 1.2, cy + u * 1.0, k) },
+    { x: lerp(w * 0.72 + u * 0.6, w * 0.70, k), y: lerp(cy + u * 1.2, cy + u * 1.0, k) }
+  ];
+
+  if (k > 0.65) {
+    line(ctx, os[0].x, os[0].y, c.x, c.y, C.dust, 3);
+    line(ctx, c.x, c.y, os[1].x, os[1].y, C.dust, 3);
+    line(ctx, os[2].x, os[2].y, hs[0].x, hs[0].y, C.dust, 2.5);
+    line(ctx, os[2].x, os[2].y, hs[1].x, hs[1].y, C.dust, 2.5);
+    line(ctx, os[3].x, os[3].y, hs[2].x, hs[2].y, C.dust, 2.5);
+    line(ctx, os[3].x, os[3].y, hs[3].x, hs[3].y, C.dust, 2.5);
+  }
+  atom(ctx, c.x, c.y, u * 0.72, INK.C);
+  os.forEach(a => atom(ctx, a.x, a.y, u * 0.64, INK.O));
+  hs.forEach(a => atom(ctx, a.x, a.y, u * 0.44, INK.H));
+}
+
+function drawAcidBase(ctx, w, h, p) {
+  const u = h * 0.072;
+  const k = ease(win(p, 0.16, 0.8));
+  const cy = h * 0.5;
+  // HCl on left, OH- on right -> amber H+ hops from Cl to O, forming Cl- and H2O
+  const cl = { x: w * 0.30, y: cy };
+  const o = { x: w * 0.68, y: cy };
+  const hStay = { x: o.x + u * 1.05, y: cy + u * 0.55 };
+  const hMove = {
+    x: lerp(cl.x + u * 1.15, o.x - u * 1.05, k),
+    y: lerp(cy, cy + u * 0.55, k) - Math.sin(Math.PI * k) * u * 1.5
+  };
+
+  if (k < 0.3) line(ctx, cl.x, cl.y, hMove.x, hMove.y, C.dust, 3);
+  line(ctx, o.x, o.y, hStay.x, hStay.y, C.dust, 3);
+  if (k > 0.7) line(ctx, o.x, o.y, hMove.x, hMove.y, C.dust, 3);
+
+  atom(ctx, cl.x, cl.y, u * 0.86, INK.Cl);
+  atom(ctx, o.x, o.y, u * 0.74, INK.O);
+  atom(ctx, hStay.x, hStay.y, u * 0.48, INK.H);
+  // Highlighted amber proton (H+)
+  atom(ctx, hMove.x, hMove.y, u * 0.52, C.amber);
+}
+
+function drawRedox(ctx, w, h, p) {
+  const u = h * 0.075;
+  const k = ease(win(p, 0.14, 0.82));
+  const cy = h * 0.5;
+  const zn = { x: w * 0.32, y: cy };
+  const cu = { x: w * 0.68, y: cy };
+
+  atom(ctx, zn.x, zn.y, u * 0.95, INK.Zn);
+  atom(ctx, cu.x, cu.y, u * 0.95, INK.Cu);
+
+  // Two glowing amber electrons arcing from Zn to Cu2+
+  for (let i = 0; i < 2; i++) {
+    const dir = i === 0 ? -1 : 1;
+    const sx = zn.x + u * 1.25 * (i === 0 ? 0.2 : -0.2);
+    const sy = zn.y + dir * u * 1.35;
+    const ex = cu.x + u * 1.25 * (i === 0 ? -0.2 : 0.2);
+    const ey = cu.y + dir * u * 1.35;
+    const x = lerp(sx, ex, k);
+    const y = lerp(sy, ey, k) + dir * Math.sin(Math.PI * k) * u * 1.1;
+    atom(ctx, x, y, u * 0.24, C.amber);
+  }
+}
 
 function furnaceLog(ctx, w, h, t) {
   ground(ctx, w, h);
-  const u = h * 0.07;
-  const size = fs(h);
-  // The ore: iron atoms with three oxygen atoms beside them. The carbons each hold an oxygen of their own.
-  const fe = Array.from({ length: FE_ATOMS }, (_, i) => ({ x: w * 0.2, y: h * (0.3 + 0.2 * i) }));
-  const c = Array.from({ length: C_ATOMS }, (_, i) => ({ x: w * 0.62, y: h * (0.24 + 0.16 * i) }));
-  const o = c.map((a, i) => ({ x: w * 0.1, y: h * (0.24 + 0.16 * i), toX: a.x - u * 1.35, toY: a.y }));
-
-  // Beat one: the ore and its numbers.
-  const a1 = ease(win(t, 0.0, 0.14));
-  fe.forEach(a => disc(ctx, a.x, a.y, u * 0.85 * Math.max(a1, 0.01), INK.Fe));
-  // Beat four: the oxygens of the ore go across to the carbons.
-  const move = ease(win(t, 0.8, 0.96));
-  o.forEach(a => disc(ctx, lerp(a.x, a.toX, move), lerp(a.y, a.toY, move), u * 0.6 * Math.max(a1, 0.01), INK.O));
-  // Beat two: the carbons, each bonded to its oxygen (CO), and bonded to the arriving oxygen once CO2 forms.
-  const a2 = ease(win(t, 0.26, 0.4));
-  c.forEach((a, i) => {
-    if (a2 > 0.05) {
-      line(ctx, a.x, a.y - u * 0.14, a.x + u * 1.35, a.y - u * 0.14, C.dust, 2);
-      line(ctx, a.x, a.y + u * 0.14, a.x + u * 1.35, a.y + u * 0.14, C.dust, 2);
-      if (move > 0.7) {
-        const ox = lerp(o[i].x, o[i].toX, move);
-        line(ctx, ox, a.y - u * 0.14, a.x, a.y - u * 0.14, C.dust, 2);
-        line(ctx, ox, a.y + u * 0.14, a.x, a.y + u * 0.14, C.dust, 2);
-      }
-    }
-    disc(ctx, a.x, a.y, u * 0.7 * Math.max(a2, 0.01), INK.C);
-    disc(ctx, a.x + u * 1.35, a.y, u * 0.6 * Math.max(a2, 0.01), INK.O);
-  });
-
-  // Beat three: the electrons, one dot each, leaving a carbon for an iron one after the other.
-  const total = FLOW.total;
-  const dots = Array.from({ length: total }, (_, k) => ({
-    from: c[Math.floor(k / PER_C)], to: fe[Math.floor(k / PER_FE)], ci: Math.floor(k / PER_C), fi: Math.floor(k / PER_FE),
-    p: ease(win(t, 0.52 + (k / total) * 0.14, 0.62 + (k / total) * 0.14))
-  }));
-  for (const d of dots) {
-    if (d.p <= 0 || d.p >= 1) continue;
-    disc(ctx, lerp(d.from.x, d.to.x, d.p), lerp(d.from.y, d.to.y, d.p) - Math.sin(d.p * Math.PI) * u * 0.8, u * 0.17, C.amber);
-  }
-  const left = i => dots.filter(d => d.ci === i && d.p > 0).length;
-  const arrived = i => dots.filter(d => d.fi === i && d.p >= 1).length;
-  const gone = dots.filter(d => d.p >= 1).length;
-
-  // The numbers: each changes by one for every electron that has gone or come.
-  if (a1 > 0.5) {
-    fe.forEach((a, i) => text(ctx, sgn(N_ORE.Fe - arrived(i)), a.x, a.y - u * 1.35, { size, color: arrived(i) ? C.amber : C.pale, weight: 700 }));
-    o.forEach(a => text(ctx, sgn(N_ORE.O), lerp(a.x, a.toX, move), lerp(a.y, a.toY, move) - u, { size: size * 0.9, color: C.dust }));
-    text(ctx, `all together ${sgn(FE_ATOMS * N_ORE.Fe + o.length * N_ORE.O)}`, w * 0.15, h * 0.76, { size, color: C.dust });
-  }
-  if (a2 > 0.5) {
-    c.forEach((a, i) => {
-      text(ctx, sgn(N_CO.C + left(i)), a.x, a.y - u * 1.1, { size, color: left(i) ? C.amber : C.pale, weight: 700 });
-      text(ctx, sgn(N_CO.O), a.x + u * 1.35, a.y - u, { size: size * 0.9, color: C.dust });
-    });
-  }
-  if (t > 0.5) text(ctx, `electrons moved: ${gone}`, w * 0.41, h * 0.86, { size: size * 1.1, color: C.amber, weight: 700 });
-  if (t > 0.88) {
-    text(ctx, `iron ${sgn(N_ORE.Fe)} to ${sgn(N_ORE.Fe - arrived(0))}`, w * 0.2, h * 0.92, { size, color: C.pale });
-    text(ctx, `carbon ${sgn(N_CO.C)} to ${sgn(N_CO.C + left(0))}`, w * 0.62, h * 0.92, { size, color: C.pale });
-  }
-  line(ctx, w * 0.34, h * 0.45, w * 0.5, h * 0.45, C.dim, 2);
+  if (t < 0.20) drawSynthesis(ctx, w, h, t / 0.20);
+  else if (t < 0.40) drawDecomposition(ctx, w, h, (t - 0.20) / 0.20);
+  else if (t < 0.60) drawCombustion(ctx, w, h, (t - 0.40) / 0.20);
+  else if (t < 0.80) drawAcidBase(ctx, w, h, (t - 0.60) / 0.20);
+  else drawRedox(ctx, w, h, (t - 0.80) / 0.20);
 }
 
 export const Q8_SCENES = { 'furnace-log': furnaceLog };

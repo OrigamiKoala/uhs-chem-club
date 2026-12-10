@@ -229,7 +229,7 @@ function winchChamber(w) {
   k.box(g, [0.08, 0.5, 0.06], M.steel, [wx - 0.3, 1.55, wz - 0.92], [0, 0, -0.5]);
   h.solid(wx, wz, 0.9, 1.25);
   // The beam high across the back on its two corbels, the two sheaves on it; the chain from the drum to the floor slot.
-  const by = 3.15;
+  const by = 3.3;
   k.box(g, [room.x1 - room.x0, 0.36, 0.3], M.timberDark, [(room.x0 + room.x1) / 2, by, -2.35]);
   for (const x of [room.x0 + 0.25, room.x1 - 0.25]) k.box(g, [0.5, 0.4, 0.4], M.coping, [x, by - 0.38, -2.4]);
   for (const x of [-4.4, 4.4]) {

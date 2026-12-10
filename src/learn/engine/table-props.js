@@ -184,13 +184,19 @@ function meshOf(geo, mat, { cast = true, receive = true } = {}) {
  * A tray: pressed-metal walls with a rounded lip, a lining on the floor. `w` x `d` metres in plan, centred on the origin,
  * standing on y = 0. The walls are low (a hand reaches over them) and a piece in the tray stands on the lining.
  */
-export function buildTray(w, d, { wallMat, liningMat, h = 0.016, wall = 0.012 } = {}) {
+export function buildTray(w, d, { wallMat, liningMat, h = 0.011, wall = 0.008 } = {}) {
   const g = new THREE.Group();
-  g.add(meshOf(wallGeometry(w, d, wall, h, 0.022), wallMat));
-  const fw = Math.max(0.01, w - 2 * wall - 0.002);
-  const fd = Math.max(0.01, d - 2 * wall - 0.002);
-  const floor = meshOf(roundedSlab(fw, fd, 0.0024, Math.max(0.002, 0.014 - wall * 0.5), 0.0005), liningMat, { cast: false });
-  floor.position.y = 0.0005;
+  // Wrap the outer rim slightly outside the snap footprint so cards/vessels placed inside never intersect the walls,
+  // and keep the wall height (0.011 m) distinct from CARD_H (0.016 m) and lifted 0.0008 m off the mat to prevent z-fighting.
+  const ow = w + wall;
+  const od = d + wall;
+  const rim = meshOf(wallGeometry(ow, od, wall, h, 0.018, 0.002), wallMat);
+  rim.position.y = 0.0008;
+  g.add(rim);
+  const fw = Math.max(0.01, ow - 2 * wall - 0.003);
+  const fd = Math.max(0.01, od - 2 * wall - 0.003);
+  const floor = meshOf(roundedSlab(fw, fd, 0.0014, Math.max(0.002, 0.012 - wall * 0.5), 0.0004), liningMat, { cast: false });
+  floor.position.y = 0.0004;
   g.add(floor);
   return g;
 }
@@ -198,10 +204,12 @@ export function buildTray(w, d, { wallMat, liningMat, h = 0.016, wall = 0.012 } 
 /** A slot: a shallow socket a card or a piece is set in. Lower and plainer than a tray. */
 export function buildSlot(w, d, { wallMat, liningMat } = {}) {
   const g = new THREE.Group();
-  g.add(meshOf(wallGeometry(w, d, 0.008, 0.009, 0.014, 0.0018), wallMat));
+  const rim = meshOf(wallGeometry(w, d, 0.007, 0.0085, 0.014, 0.0016), wallMat);
+  rim.position.y = 0.0006;
+  g.add(rim);
   if (liningMat) {
-    const floor = meshOf(roundedSlab(Math.max(0.01, w - 0.018), Math.max(0.01, d - 0.018), 0.002, 0.006, 0.0004), liningMat, { cast: false });
-    floor.position.y = 0.0005;
+    const floor = meshOf(roundedSlab(Math.max(0.01, w - 0.017), Math.max(0.01, d - 0.017), 0.0014, 0.006, 0.0004), liningMat, { cast: false });
+    floor.position.y = 0.0004;
     g.add(floor);
   }
   return g;

@@ -464,7 +464,7 @@ addTourText({
   'pot:reactor': { title: 'Reaction vessel', dials: false, text: REACTOR_TEXT },
   'pot:weigh': { title: 'Balance', text: 'Drag a jar onto the balance to weigh its contents.' }
 }, {
-  jar: ['Jars', 'Drag a jar onto a seat to use or weigh it.']
+  'pot:jar': ['Jars', 'Drag a jar onto a seat to use or weigh it.']
 });
 
 export { molarMass };

@@ -396,7 +396,8 @@ export function fixtureSolids(paint, f, state, c, cfg, layOf) {
   const take = () => {
     const lay = layOf(live.f, live.state);
     const X = u => u * SC; const Y = u => u * SC;
-    const b = { x0: X(lay.box.x0), y0: Y(lay.box.y0), x1: X(lay.box.x1), y1: Y(lay.box.y1), sc: SC, X, Y, lay, bodies: true, clock: live.clock, scope: '' };
+    const clk = c.getClock ? c.getClock() : live.clock;
+    const b = { x0: X(lay.box.x0), y0: Y(lay.box.y0), x1: X(lay.box.x1), y1: Y(lay.box.y1), sc: SC, X, Y, lay, bodies: true, clock: clk, scope: '' };
     const W = Math.ceil(X(lay.box.x1) + SC); const H = Math.ceil(Y(lay.box.y1) + SC);
     const ops = record(ctx => paint(ctx, live.f, live.state, b), { width: W, height: H });
     const r = ops ? readOps(ops, SC, cfg) : null;
