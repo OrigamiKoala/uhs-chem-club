@@ -233,7 +233,9 @@ export function mountPixelGame(root, opts) {
     ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down', ShiftLeft: 'run', ShiftRight: 'run'
   };
   function onKeyDown(e) {
-    if (disposed || typingInField(e) || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (disposed) return;
+    if (!canvas.isConnected) { dispose(); return; }
+    if (typingInField(e) || e.metaKey || e.ctrlKey || e.altKey) return;
     if (dialogOpen()) return;
     if (e.code === 'Escape' && isLineCardOpen()) { closeLineCard(); return; }
     if (e.code === 'KeyE' || e.code === 'Enter' || e.code === 'Space') {

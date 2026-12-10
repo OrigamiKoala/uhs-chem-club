@@ -8,8 +8,8 @@ import { api } from '../api.js';
 import { stage } from '../three/stage.js';
 import { tierManager } from '../three/tier.js';
 import { QuestViewer } from '../quest3d/viewer.js';
+import { QuestViewer2D } from '../quest3d/viewer2d.js';
 import { MOLECULE_DATA } from '../quest3d/molecule.js';
-import { renderFallbackInputs } from '../fallback2d/stages.js';
 import { showToast } from '../ui/toast.js';
 import { showModal, closeModal } from '../ui/modal.js';
 import { esc } from '../ui/layout.js';
@@ -104,7 +104,6 @@ export function renderDemo(container) {
             <button type="button" id="demo-clear-btn" class="btn-secondary quest-btn-sm">Clear</button>
           </div>
 
-          <div id="demo-interactive-area"></div>
           <div id="demo-feedback" class="hidden"></div>
 
           <div class="demo-actions" style="display: flex; justify-content: flex-end; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
@@ -118,7 +117,6 @@ export function renderDemo(container) {
   // Show stage info modal before stage begins to explain controls
   showDemoModal(cfg);
 
-  const interactiveArea = container.querySelector('#demo-interactive-area');
   const card = container.querySelector('#demo-card');
   const feedback = container.querySelector('#demo-feedback');
   const flash = container.querySelector('#quest-screen-flash');
@@ -173,12 +171,12 @@ export function renderDemo(container) {
   syncDemoDockGradeBtn();
 
   if (tierManager.currentTier === 'T1' || !viewer) {
-    card?.classList.add('stage-card-fallback');
-    renderFallbackInputs(interactiveArea, cfg, 'arrow', (payload) => { currentPayload = payload; });
-  } else {
-    viewer.setMode('draw');
-    viewer.loadStage(cfg, 'arrow', (payload) => { currentPayload = payload; });
+    viewer = new QuestViewer2D(container);
+    viewer.attachTo(container);
   }
+
+  viewer.setMode('draw');
+  viewer.loadStage(cfg, 'arrow', (payload) => { currentPayload = payload; });
 
   container.querySelector('#demo-clear-btn')?.addEventListener('click', () => {
     if (viewer) viewer.clear();

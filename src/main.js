@@ -99,7 +99,7 @@ async function bootstrapApp() {
   tierManager.subscribe(tier => {
     const hash = window.location.hash;
     if (/^#\/learn\/[^/]+\/[^/]+/.test(hash)) return;
-    if (!/^#\/(bridge|starmap|quest|learn\/[^/]+)\/?$/.test(hash)) return;
+    if (!/^#\/(bridge|starmap|quest|demo|learn\/[^/]+)\/?$/.test(hash)) return;
     if (tier === 'T1') { router.handleRoute(); return; }
     const t0 = performance.now();
     const wait = () => {

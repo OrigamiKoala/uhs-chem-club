@@ -57,6 +57,22 @@
    Fixed to the viewport and offset by the header so nothing hides
    behind the bulkhead.
    =================================================================== */
+.quest-2d-canvas {
+  position: fixed;
+  top: var(--hud-h);
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: calc(100% - var(--hud-h));
+  z-index: 5;
+  display: block;
+  touch-action: none;
+  cursor: crosshair;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
 .quest-hud-overlay {
   position: fixed;
   top: var(--hud-h);

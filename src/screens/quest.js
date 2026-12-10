@@ -8,10 +8,10 @@ import { session, levelTitle } from '../session.js';
 import { stage } from '../three/stage.js';
 import { tierManager } from '../three/tier.js';
 import { QuestViewer } from '../quest3d/viewer.js';
+import { QuestViewer2D } from '../quest3d/viewer2d.js';
 import { mountQuestConsole } from '../quest3d/console.js';
 import { mountStage0Tutorial } from '../quest3d/tutorial.js';
 import { MOLECULE_DATA } from '../quest3d/molecule.js';
-import { renderFallbackInputs } from '../fallback2d/stages.js';
 import { showToast } from '../ui/toast.js';
 import { showModal, closeModal } from '../ui/modal.js';
 import { esc } from '../ui/layout.js';
@@ -231,8 +231,16 @@ export function renderQuest(container) {
   let hintUsed = false;
   let stageStartTime = Date.now();
   let viewer = null;
+  let is2DViewer = false;
   let activeTransmission = null;
   let gradeObserver = null;
+
+  const retire2DViewer = () => {
+    if (!is2DViewer || !viewer) return;
+    try { viewer.dispose(); } catch (err) { console.error('2D viewer teardown failed:', err); }
+    viewer = null;
+    is2DViewer = false;
+  };
 
   // Per-stage, reset by loadStage.
   let misses = 0;
@@ -381,6 +389,7 @@ export function renderQuest(container) {
     }
     retireTutorial();
     retireConsole();
+    retire2DViewer();
     stage.exitQuestScene();
     if (isT4 && stage.worldScene) {
       const targetIdx = (maxStageReached >= TOTAL_STAGES) ? 0 : Math.min(maxStageReached, TOTAL_STAGES - 1);
@@ -410,6 +419,7 @@ export function renderQuest(container) {
     // orphaned panels standing in a scene nobody is rendering.
     retireTutorial();
     retireConsole();
+    retire2DViewer();
   };
   window.addEventListener('hashchange', cleanupPylon);
 
@@ -474,6 +484,7 @@ export function renderQuest(container) {
 
     // Stage 0: looping controls demonstration (left-drag arrow, right-drag rotate)
     if (currentStageIdx === -1) {
+      retire2DViewer();
       container.innerHTML = `
         <div class="quest-hud-overlay">
           <div class="quest-hud-top">
@@ -675,9 +686,6 @@ export function renderQuest(container) {
               </div>
             </div>
 
-            <!-- Interactive Stage Area (Tier 1 fallback inputs live here) -->
-            <div id="stage-interactive-area"></div>
-
             <!-- Hint / feedback banners -->
             <div id="stage-hint" class="hint-stack hidden" role="status"></div>
             <div id="stage-feedback" class="hidden"></div>
@@ -685,6 +693,15 @@ export function renderQuest(container) {
         </div>
       </div>
     `;
+
+    if (tierManager.currentTier === 'T1') {
+      if (!viewer || viewer.disposed) {
+        viewer = new QuestViewer2D(container);
+        is2DViewer = true;
+      } else if (is2DViewer) {
+        viewer.attachTo(container);
+      }
+    }
 
     const stageCard = q('#stage-card');
     const feedback = q('#stage-feedback');
@@ -705,7 +722,7 @@ export function renderQuest(container) {
     }
 
     function setCardClosed(closed, { focus = false } = {}) {
-      if (closed && (tierManager.currentTier === 'T1' || !viewer)) return;
+      if (closed && !viewer) return;
       if (closed) {
         stageCard?.classList.add('hidden');
         dockBar?.classList.remove('hidden');
@@ -853,15 +870,10 @@ export function renderQuest(container) {
       api.getHint(QUEST_ID, currentStageIdx).catch(() => {});
     });
 
-    // 6. Interactive inputs — 3D viewer, or DOM controls on Tier 1
-    const interactiveArea = q('#stage-interactive-area');
+    // 6. Interactive viewer — 3D WebGL or 2D Canvas chamber
     const interactionKind = isMulti ? 'multi_arrow' : 'arrow';
-    const usingFallback = tierManager.currentTier === 'T1' || !viewer;
 
-    if (usingFallback) {
-      stageCard?.classList.add('stage-card-fallback');
-      renderFallbackInputs(interactiveArea, cfg, interactionKind, onPayloadChange);
-    } else {
+    if (viewer) {
       viewer.setMode('draw');
       viewer.loadStage(cfg, interactionKind, onPayloadChange);
       viewer.setArrowLimitHandler((max) => {
@@ -870,12 +882,7 @@ export function renderQuest(container) {
     }
 
     q('#tool-clear-btn')?.addEventListener('click', () => {
-      if (usingFallback) {
-        // Rebuild the dropdowns — there is no canvas to clear on Tier 1.
-        renderFallbackInputs(interactiveArea, cfg, interactionKind, onPayloadChange);
-      } else {
-        viewer.clear();
-      }
+      if (viewer) viewer.clear();
       currentPayload = null;
       if (arrowCountEl) arrowCountEl.textContent = '0';
       clearFeedback();

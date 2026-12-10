@@ -288,7 +288,7 @@ class Stage {
       const showCommsHolo = !this.shipInterior.commsHoloClosed;
       this.shipInterior.setCommsHoloVisible(showCommsHolo, true);
       if (this.fpsControls) {
-        this.fpsControls.enabled = isAuthed;
+        this.fpsControls.enabled = isAuthed && tierManager.is3D();
       }
       // Signing in raises the HUD nav, which is 40px taller on a phone. The
       // board has to be re-fitted under it, not just at boot.
@@ -334,7 +334,7 @@ class Stage {
 
     // 4. First-person WASD controls with collision sliding and interaction
     this.fpsControls = new FpsControls(this.camera, this.canvas);
-    this.fpsControls.enabled = Boolean(session.token && session.player);
+    this.fpsControls.enabled = Boolean(session.token && session.player) && tierManager.is3D();
 
     // On a phone the mouse path stands down and the twin sticks take over.
     this.isTouch = isTouchPrimary();
@@ -361,6 +361,7 @@ class Stage {
     // [E] acts on what the player is LOOKING at, the same thing the prompt
     // names — both read `aimedInteraction`, so they cannot disagree.
     this.fpsControls.onInteract = () => {
+      if (!tierManager.is3D()) return;
       // A crew member's lines are on screen: [E] reads on, and closes after the last.
       if (isLineCardOpen()) { advanceLineCard(); return; }
       this.aimedInteraction()?.act?.();
@@ -387,6 +388,7 @@ class Stage {
     };
 
     window.addEventListener("keydown", (e) => {
+      if (!tierManager.is3D()) return;
       const tag = document.activeElement ? document.activeElement.tagName.toLowerCase() : "";
       if (tag === "input" || tag === "textarea" || tag === "select" || document.activeElement?.isContentEditable) return;
       const modal = document.getElementById("modal-container");
@@ -416,7 +418,7 @@ class Stage {
     };
     if (this.canvas) {
       this.canvas.addEventListener("pointerup", (e) => {
-        if (this.mode !== "ship" || !this.camera) return;
+        if (!tierManager.is3D() || this.mode !== "ship" || !this.camera) return;
         // Measured off the canvas, not the window: on a phone the drawing
         // buffer tracks the visual viewport, which is shorter than the window
         // while the address bar is up, and window-relative NDC would aim the
@@ -616,6 +618,13 @@ class Stage {
       if (this.renderer) {
         this.renderer.setAnimationLoop(null);
       }
+      if (this.fpsControls) {
+        this.fpsControls.enabled = false;
+        this.fpsControls.releaseKeys?.();
+        this.fpsControls.hidePrompt();
+        this.fpsControls.exitPointerLock();
+      }
+      this.touchControls?.setVisible(false);
       return;
     }
     if (!this.renderer) {
@@ -1009,7 +1018,7 @@ class Stage {
     this.camera.position.y = world.getTerrainHeight(pos.x, pos.z) + eyeHeight;
     this.camera.updateMatrixWorld(true);
     if (this.fpsControls) {
-      this.fpsControls.enabled = true;
+      this.fpsControls.enabled = tierManager.is3D();
       this.fpsControls.isGrounded = true;
       this.fpsControls.verticalVelocity = 0;
       this.fpsControls.velocity.set(0, 0, 0);
@@ -1099,7 +1108,7 @@ class Stage {
       this.camera.updateMatrixWorld(true);
 
       if (this.fpsControls) {
-        this.fpsControls.enabled = true;
+        this.fpsControls.enabled = tierManager.is3D();
         this.fpsControls.isGrounded = true;
         this.fpsControls.verticalVelocity = 0;
         this.fpsControls.velocity.set(0, 0, 0);
@@ -1438,7 +1447,7 @@ class Stage {
     this.camera.updateMatrixWorld(true);
 
     if (this.fpsControls) {
-      this.fpsControls.enabled = true;
+      this.fpsControls.enabled = tierManager.is3D();
       this.fpsControls.isGrounded = true;
       this.fpsControls.verticalVelocity = 0;
       this.fpsControls.velocity.set(0, 0, 0);
@@ -1686,7 +1695,7 @@ class Stage {
       this.fpsControls.releaseKeys?.();
       this.fpsControls.enabled = false;
     } else if (this.mode !== "quest") {
-      this.fpsControls.enabled = true;
+      this.fpsControls.enabled = tierManager.is3D();
     }
   }
 
@@ -1713,7 +1722,7 @@ class Stage {
         this.fpsControls.exitPointerLock();
       } else {
         this.fpsControls.releaseKeys?.();
-        this.fpsControls.enabled = true;
+        this.fpsControls.enabled = tierManager.is3D();
       }
     }
   }
@@ -1728,7 +1737,7 @@ class Stage {
     this.mode = "world";
     if (this.fpsControls) {
       this.fpsControls.holdBase = false;
-      this.fpsControls.enabled = true;
+      this.fpsControls.enabled = tierManager.is3D();
       this.fpsControls.mouseLookLocked = false;
       this.fpsControls.walkKeysAtBench = false;
       this.fpsControls.releaseKeys?.();

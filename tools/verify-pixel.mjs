@@ -308,6 +308,14 @@ console.log('\nwiring\n');
   ];
   for (const [file, name] of wired) check(readFileSync(src(file), 'utf8').includes(name), `${file} uses ${name}`);
   check(readFileSync(new URL('../index.html', import.meta.url), 'utf8').includes('pixel.css'), 'index.html links pixel.css');
+  const stageSrc = readFileSync(src('three/stage.js'), 'utf8');
+  const t1Block = stageSrc.match(/applyTierSettings\(tier\)\s*\{\s*if \(tier === "T1"\)\s*\{([\s\S]*?)return;\s*\}/);
+  check(Boolean(t1Block && t1Block[1].includes('this.fpsControls.enabled = false')), 'stage.js disables 3D fpsControls when switching to 3D Off (T1)');
+  const onInteractBlock = stageSrc.match(/this\.fpsControls\.onInteract\s*=\s*\(\)\s*=>\s*\{([\s\S]*?)\};/);
+  check(Boolean(onInteractBlock && onInteractBlock[1].includes('tierManager.is3D()')), 'stage.js guards 3D [E] onInteract when 3D is Off');
+  const gameSrc = readFileSync(src('pixel/game.js'), 'utf8');
+  const onKeyDownBlock = gameSrc.match(/function onKeyDown\(e\)\s*\{([\s\S]*?)if \(dialogOpen\(\)\)/);
+  check(Boolean(onKeyDownBlock && onKeyDownBlock[1].includes('canvas.isConnected')), 'pixel/game.js ignores keys once its canvas is disconnected');
 }
 
 console.log(failed ? `\n${failed} pixel check(s) failed\n` : '\nall pixel checks passed\n');

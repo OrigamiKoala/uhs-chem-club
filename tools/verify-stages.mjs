@@ -6,10 +6,16 @@
  * server disagreeing about the answer. Run with `npm run verify:quest`.
  */
 
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { STAGE_CONFIGS, evaluateStageLocally, diagnoseMiss, TOTAL_STAGES, TOTAL_QUEST_XP } from '../src/quest3d/evaluator.js';
 import { MOLECULE_DATA } from '../src/quest3d/molecule.js';
+import { QuestViewer2D } from '../src/quest3d/viewer2d.js';
 import { CANONICAL_STAGES_20 } from '../api/[...route].js';
 import { QUEST1_STORY } from '../src/story/quest1.js';
+
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 
 /**
  * The vocabulary Quest 1 withholds until the epilogue. It is enforced against
@@ -211,7 +217,96 @@ if (!QUEST1_STORY || !Array.isArray(QUEST1_STORY.pylons) || QUEST1_STORY.pylons.
   });
 }
 
-if (failures === 0) ok(`all ${TOTAL_STAGES} stages solvable, consistent, story-backed and jargon-free`);
+// Verify 3D Off (2D) chamber parity: both quest.js and demo.js use QuestViewer2D
+// (direct arrow drawing on live molecules, never dropdown inputs).
+for (const rel of ['src/screens/quest.js', 'src/screens/demo.js']) {
+  const src = readFileSync(join(ROOT, rel), 'utf8');
+  if (src.includes('renderFallbackInputs')) fail(`${rel}: still references dropdown fallback renderFallbackInputs`);
+  if (!src.includes('QuestViewer2D')) fail(`${rel}: does not wire QuestViewer2D for 2D mode`);
+}
+
+// Smoke-test QuestViewer2D across all 20 stages with a minimal DOM shim.
+{
+  const prevWin = globalThis.window;
+  const prevDoc = globalThis.document;
+  const prevRaf = globalThis.requestAnimationFrame;
+  const prevCaf = globalThis.cancelAnimationFrame;
+
+  const noop = () => {};
+  const fakeCanvas = {
+    className: '',
+    style: {},
+    width: 0,
+    height: 0,
+    isConnected: true,
+    parentElement: null,
+    setAttribute: noop,
+    addEventListener: noop,
+    removeEventListener: noop,
+    getBoundingClientRect: () => ({ left: 0, top: 0, width: 1280, height: 720 }),
+    getContext: () => null,
+    remove() { this.isConnected = false; }
+  };
+  const fakeParent = {
+    appendChild(el) { el.parentElement = this; },
+    prepend(el) { el.parentElement = this; }
+  };
+
+  globalThis.window = {
+    innerWidth: 1280,
+    innerHeight: 720,
+    devicePixelRatio: 1,
+    addEventListener: noop,
+    removeEventListener: noop,
+    matchMedia: () => ({ matches: false })
+  };
+  globalThis.document = {
+    body: fakeParent,
+    createElement: () => fakeCanvas,
+    querySelectorAll: () => []
+  };
+  globalThis.requestAnimationFrame = () => 1;
+  globalThis.cancelAnimationFrame = noop;
+
+  try {
+    const v2d = new QuestViewer2D(fakeParent);
+    STAGE_CONFIGS.forEach((cfg, i) => {
+      const label = `2D stage ${i + 1}`;
+      const mol = MOLECULE_DATA[cfg.moleculeId];
+      const stageCfg = {
+        ...cfg,
+        regions: mol?.regions || [],
+        anchors: (mol?.regions || []).map(r => r.id)
+      };
+      v2d.loadStage(stageCfg, cfg.multiArrow ? 'multi_arrow' : 'arrow', null);
+      if (v2d.atoms.length === 0) fail(`${label}: loaded zero atoms`);
+      const expectedIds = cfg.multiArrow
+        ? (cfg.steps || []).flatMap(s => [s.expectedFrom, s.expectedTo])
+        : [cfg.expectedFrom, cfg.expectedTo];
+      for (const id of expectedIds) {
+        const anchor = v2d.anchors.find(a => a.id === id);
+        if (!anchor) {
+          fail(`${label}: missing anchor "${id}" in QuestViewer2D`);
+          continue;
+        }
+        const p = v2d.project(anchor.position);
+        if (!Number.isFinite(p.x) || !Number.isFinite(p.y) || p.x < 0 || p.x > 1280 || p.y < 0 || p.y > 720) {
+          fail(`${label}: anchor "${id}" projected off-screen (${p.x.toFixed(1)}, ${p.y.toFixed(1)})`);
+        }
+        const picked = v2d._pickAnchorAt(p.x, p.y);
+        if (!picked) fail(`${label}: _pickAnchorAt missed projected anchor "${id}"`);
+      }
+    });
+    v2d.dispose();
+  } finally {
+    globalThis.window = prevWin;
+    globalThis.document = prevDoc;
+    globalThis.requestAnimationFrame = prevRaf;
+    globalThis.cancelAnimationFrame = prevCaf;
+  }
+}
+
+if (failures === 0) ok(`all ${TOTAL_STAGES} stages solvable, consistent, story-backed, jargon-free and 2D-ready`);
 
 console.log(`\n${failures === 0 ? 'QUEST 1 OK' : failures + ' PROBLEM(S) FOUND'}`);
 process.exit(failures === 0 ? 0 : 1);
