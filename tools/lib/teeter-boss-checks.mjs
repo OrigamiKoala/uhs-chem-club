@@ -86,7 +86,7 @@ export async function checkTeeterBoss(ok, bad) {
   yes(run(3, [...squeeze, dial('ans', 'value', 2)]).ok, 'phase 4 accepts "Falls"');
   const f1 = run(3, [...squeeze, dial('ans', 'value', 1)]); const f3 = run(3, [...squeeze, dial('ans', 'value', 3)]);
   yes(!f1.ok && /NO₂ line reads 0\.01/.test(f1.msg) && /stood at 0\.0141/.test(f1.msg), `phase 4 refuses "Rises" with the line's readings: "${f1.msg}"`);
-  yes(!f3.ok, 'phase 4 refuses "Stays the same"');
+  yes(!f3.ok, 'phase 4 refuses "No change"');
   yes(!run(3, [dial('ans', 'value', 1)]).ok && /piston has not moved/.test(run(3, [dial('ans', 'value', 1)]).msg), 'phase 4 says the piston has not moved when it has not');
   yes(run(3, []).notYet, 'phase 4 waits for the dial');
 

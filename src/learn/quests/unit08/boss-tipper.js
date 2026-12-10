@@ -82,7 +82,7 @@ const P3_WAY = 'reverse';
 // Phase 4: N₂O₄ ⇌ 2 NO₂ at 298 K, 0.040 mol in 1 L, settled, then compressed.
 const P4 = { rxn: 'n2o4', mix: { N2O4: 0.04 }, V0: 1, T0: 298, axis: [-3, 4], unit: 0.0025, title: 'Vessel: N₂O₄ ⇌ 2 NO₂' };
 const P4_VOL = { min: 0.5, max: 1, step: 0.25 };
-const P4_OPTIONS = ['Rises', 'Falls', 'Stays the same', ' '];
+const P4_OPTIONS = ['Rises', 'Falls', 'No change', ' '];
 const P4_ANSWER = 2;
 
 // Phase 5: H₂ + I₂ ⇌ 2 HI (K = 54 at 698 K) from equal 0.80 mol/L starts (both sides are squares, no quadratic needed).

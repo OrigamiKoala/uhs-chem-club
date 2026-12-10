@@ -21,7 +21,7 @@
 import { createRunner, stateFromScript, entryNumber } from '../../engine/stagerunner.js';
 import { remember, recall } from '../../engine/predict.js';
 import {
-  phTable, selectorFixture, note, tag, pieceIn, dialValue, concText, buretteFixture, buretteRead, curveFixture
+  phTable, selectorFixture, note, tag, pieceIn, dialValue, concText, buretteFixture, buretteRead, curveFixture, titrFixture, indFixture
 } from '../../table/kits/ph.js';
 import {
   ACIDS, INDICATORS, TITRATION_UNKNOWNS, fmt, sci, pOf, titrationML, equivalenceML, indicatorWindowML, indicatorEndsAtEquivalence
@@ -31,9 +31,7 @@ export const meta = { stageCount: 8 };
 
 export const VOCABULARY = [
   { term: /\btitration curve\b/i, introducedAt: 1 },
-  { term: /\bequivalence point\b/i, introducedAt: 1 },
   { term: /\bhalf-equivalence point\b/i, introducedAt: 4 },
-  { term: /\bindicators?\b/i, introducedAt: 5 },
   { term: /\bpolyprotic\b/i, introducedAt: 6 }
 ];
 
@@ -88,9 +86,11 @@ export const STAGES = [
     table: phTable({
       fixtures: [
         buretteAt({ samples: [sample('Hydrochloric acid', HCL)], cap: 50 }, 24),
-        curveFixture('curve', { x: 100, y: 38 }, { burette: 'bur', series: [{ sample: 0, name: 'Hydrochloric acid' }], xMax: 50, mark: true, w: 100, h: 68 })
+        curveFixture('curve', { x: 100, y: 38 }, { burette: 'bur', series: [{ sample: 0, name: 'Hydrochloric acid' }], xMax: 50, mark: true, w: 100, h: 68 }),
+        // What each pour does inside the flask (`ph-titr.js`).
+        titrFixture('inside', { x: 100, y: 93 }, { of: 'bur', windows: [{ sample: 0, acid: 'hcl' }], w: 100 })
       ]
-    }, { w: 156, h: 96 }),
+    }, { w: 156, h: 114 }),
     hints: [
       'Watch the titration curve as base is poured to see where the pH jumps fastest.',
       'Compare how steeply the curve rises near the middle of the volume axis.',
@@ -154,9 +154,10 @@ export const STAGES = [
       fixtures: [
         buretteAt({ samples: [sample('Hydrochloric acid', HCL), sample('Acetic acid', ACETIC)], cap: 50 }, 40),
         curveFixture('curve', { x: 128, y: 32 }, { burette: 'bur', series: [{ sample: 0, name: 'Hydrochloric' }, { sample: 1, name: 'Acetic' }], xMax: 50, w: 100, h: 58 }),
-        selectorFixture('pick', 'Acetic acid at its equivalence point', { x: 128, y: 80 }, { options: ['Below 7', 'Exactly 7', 'Above 7', ' '], start: 4, w: 64 })
+        selectorFixture('pick', 'Acetic acid at its equivalence point', { x: 128, y: 80 }, { options: ['Below 7', 'Exactly 7', 'Above 7', ' '], start: 4, w: 64 }),
+        titrFixture('inside', { x: 92, y: 118 }, { of: 'bur', windows: [{ sample: 0, acid: 'hcl' }, { sample: 1, acid: 'acetic' }], w: 176 })
       ]
-    }, { w: 184, h: 100 }),
+    }, { w: 184, h: 138 }),
     hints: [
       'Watch both titration curves and pH displays as base is poured.',
       'Compare the two curves and pH readings at the volume where each curve rises steeply.',
@@ -199,9 +200,10 @@ export const STAGES = [
           ], cap: 40
         }, 40),
         curveFixture('curve', { x: 142, y: 36 }, { burette: 'bur', series: [{ sample: 0, name: 'Acetic', short: 'Ac' }, { sample: 1, name: 'Formic', short: 'Fo' }], xMax: 40, log: true, w: 124, h: 64 }),
-        selectorFixture('pick', 'Halfway pH equals', { x: 142, y: 86 }, { options: ['The pKa of the acid', 'The Ka of the acid', 'The pH at equivalence', 'Exactly 7', ' '], start: 5, w: 74 })
+        selectorFixture('pick', 'Halfway pH equals', { x: 142, y: 86 }, { options: ['The pKa of the acid', 'The Ka of the acid', 'The pH at equivalence', 'Exactly 7', ' '], start: 5, w: 74 }),
+        titrFixture('inside', { x: 103, y: 129 }, { of: 'bur', windows: [{ sample: 0, acid: 'acetic' }, { sample: 1, acid: 'formic' }], w: 198 })
       ]
-    }, { w: 206, h: 108 }),
+    }, { w: 206, h: 150 }),
     hints: [
       'Look at each flask’s pH reading at 12.5 mL (acetic) and 10.0 mL (formic) alongside its pKa.',
       'Compare each halfway pH reading with the pKa printed under that flask.',
@@ -232,11 +234,14 @@ export const STAGES = [
     prompt: 'Which indicator changes color at acetic acid’s equivalence point?',
     widget,
     table: phTable({
-      pieces: DYES.map((id, i) => tag(`c-${id}`, INDICATORS[id].name[0].toUpperCase() + INDICATORS[id].name.slice(1), { x: 112, y: 12 + i * 17 })),
+      // The four dye cards in a 2 × 2 block, so the dye close-up fits under them without making the table taller (phones fit it by height).
+      pieces: DYES.map((id, i) => tag(`c-${id}`, INDICATORS[id].name[0].toUpperCase() + INDICATORS[id].name.slice(1), { x: 105 + (i % 2) * 28, y: 11 + Math.floor(i / 2) * 18 })),
       fixtures: [
-        buretteFixture('bur', { x: 48, y: 48 }, { samples: [{ title: 'Acetic acid', sub: sub(ACETIC_DYES), ...ACETIC_DYES, meter: false }], cap: 40, rack: DYES })
+        buretteFixture('bur', { x: 48, y: 48 }, { samples: [{ title: 'Acetic acid', sub: sub(ACETIC_DYES), ...ACETIC_DYES, meter: false }], cap: 40, rack: DYES }),
+        // What a dye's molecules are doing at the flask's pH (`ph-ind.js`).
+        indFixture('dyes', { x: 137, y: 73 }, { of: 'bur', dyes: DYES, w: 82 })
       ],
-      zones: { slots: [{ id: 'dye', label: 'Answer', at: { x: 158, y: 38 }, size: { w: 30, h: 14 } }] }
+      zones: { slots: [{ id: 'dye', label: 'Answer', at: { x: 164, y: 20 }, size: { w: 30, h: 14 } }] }
     }, { w: 180, h: 100 }),
     hints: [
       'Watch the four indicator tubes alongside the flask as base is poured.',
@@ -272,6 +277,8 @@ export const STAGES = [
       fixtures: [
         buretteAt({ samples: [{ title: 'Sulfurous acid', sub: sub(SULFUROUS), ...SULFUROUS, meter: true }], cap: 30, steps: [20, 10, 5], stepLabels: ['2 mL', '1 mL', '0.5 mL'] }, 24),
         curveFixture('curve', { x: 112, y: 34 }, { burette: 'bur', series: [{ sample: 0, name: 'Sulfurous acid', short: 'pH' }], xMax: 30, xTick: 5, log: true, w: 124, h: 58 }),
+        // No flask close-up here: one showing H₂SO₃ give a first and then a second proton would print the answer. Stages 1 and 3 show why
+        // a jump comes when the last proton-giver is used up, which is what this stage reasons from.
         selectorFixture('pick', 'Protons per molecule', { x: 112, y: 84 }, { options: ['One', 'Two', 'Three', ' '], start: 4, w: 56 })
       ]
     }, { w: 178, h: 100 }),

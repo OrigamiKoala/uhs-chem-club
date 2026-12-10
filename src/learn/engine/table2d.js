@@ -35,7 +35,7 @@ import { PlateBench, PLATE_COLORS, plateText, raster, aperture, lampMark } from 
 import { getKit, radiusOf } from '../table/kits/index.js';
 import { SIZES, rectOf, railPositions, zoneAt } from '../table/snap.js';
 import { knobFrac } from '../table/glide.js';
-import { lineOf, readY, plotUnits } from '../table/recorder.js';
+import { lineOf, readY, plotUnits, isParkedRecorder } from '../table/recorder.js';
 import { fixtureLayout, pieceTargets, sitePlate, LABEL, labelLines, captionLine } from '../table/layout.js';
 import { paintMat, paintStencil, roundRectPath, MAT } from './table-surface.js';
 import { TableGestures } from '../table/gestures.js';
@@ -447,7 +447,7 @@ export function drawTable(ctx, w, h, state, view = {}) {
 
 function drawRecorder(ctx, state, X, Y, sc) {
   const rec = state.recorder;
-  if (!rec.rows.length) return;
+  if (!rec.rows.length || isParkedRecorder(rec.box)) return;
   const pu = plotUnits(rec);
   const r = pu.r;
   ctx.strokeStyle = PLATE_COLORS.rim;

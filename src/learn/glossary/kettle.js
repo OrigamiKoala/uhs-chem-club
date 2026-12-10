@@ -6,7 +6,7 @@
  * re-glossed because nothing guarantees that world was played.
  */
 
-export const QUESTS = ['q2-names', 'q3-change', 'q4-balance', 'q5-ionic', 'q6-stoich', 'q7-titrate', 'q8-kinds', 'q9-hsab', 'boss-golem'];
+export const QUESTS = ['q2-names', 'q3-change', 'q4-balance', 'q5-ionic', 'q6-stoich', 'q8-kinds', 'q9-hsab', 'boss-golem'];
 
 export const TERMS = [
   { id: 'ionic-compound', term: 'ionic compound', gloss: 'a compound made of positive and negative ions held together, with no net charge', quest: 'q2-names', stage: 1, re: /\bionic compounds?\b/i },
@@ -38,13 +38,6 @@ export const TERMS = [
   { id: 'excess', term: 'excess', gloss: 'what is left over of a reactant after the limiting reactant runs out', quest: 'q6-stoich', stage: 6, re: /\bexcess\b/i },
   { id: 'theoretical-yield', term: 'theoretical yield', gloss: 'the most product a balanced equation allows from the reactants used', quest: 'q6-stoich', stage: 9, re: /\btheoretical yield\b/i },
   { id: 'percent-yield', term: 'percent yield', gloss: 'the mass actually made divided by the theoretical yield, times 100', quest: 'q6-stoich', stage: 9, re: /\bpercent yield\b/i },
-
-  { id: 'concentration', term: 'concentration (mol/L)', gloss: 'how many moles of solute are dissolved in each liter of solution', quest: 'q7-titrate', stage: 1, recap: 'Mirrowen', re: /\bconcentrations?\b|\bconcentrated\b/i },
-  { id: 'titration', term: 'titration', gloss: 'adding a measured volume of one solution to another until they have completely reacted', quest: 'q7-titrate', stage: 2, re: /\btitrations?\b/i },
-  { id: 'burette', term: 'burette', gloss: 'a tall glass tube marked in milliliters for adding a measured volume of solution', quest: 'q7-titrate', stage: 2, re: /\bburettes?\b/i },
-  { id: 'indicator', term: 'indicator', gloss: 'a dye that changes color when a reaction reaches a certain point', quest: 'q7-titrate', stage: 2, re: /\bindicators?\b/i },
-  { id: 'equivalence-point', term: 'equivalence point', gloss: 'the point in a titration where the moles of base added have completely neutralized the acid', quest: 'q7-titrate', stage: 3, re: /\bequivalence point\b/i },
-  { id: 'endpoint', term: 'endpoint', gloss: 'the point in a titration where the indicator changes color', quest: 'q7-titrate', stage: 6, re: /\bendpoint\b/i },
 
   { id: 'synthesis', term: 'synthesis', gloss: 'a reaction in which two or more substances join into one', quest: 'q8-kinds', stage: 1, re: /\bsynthesis\b/i },
   { id: 'decomposition', term: 'decomposition', gloss: 'a reaction in which one substance breaks into two or more', quest: 'q8-kinds', stage: 1, re: /\bdecomposition\b/i },
@@ -82,8 +75,5 @@ export const NEEDS = {
   'q6-stoich:4': ['mole', 'ratio'],
   'q6-stoich:6': ['mole', 'ratio'],
   'q6-stoich:7': ['mole', 'ratio'],
-  'q6-stoich:8': ['ratio'],
-  'q7-titrate:1': ['amount'],
-  'q7-titrate:4': ['amount', 'ratio'],
-  'q7-titrate:5': ['amount', 'ratio']
+  'q6-stoich:8': ['ratio']
 };

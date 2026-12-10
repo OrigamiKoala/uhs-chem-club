@@ -123,7 +123,7 @@ const chart = readFileSync(join(root, 'src/learn/worlds/unit07-stoichiometry.js'
 const chartQuests = [...chart.matchAll(/id:\s*'((?:q\d+|boss)-[a-z]+)',\s*title:\s*["']([^"']+)["'][\s\S]*?status:\s*'(\w+)'/g)].map(m => ({ id: m[1], title: m[2], status: m[3] }));
 {
   const benches = chartQuests.filter(q => !q.id.startsWith('boss'));
-  check(benches.length === 8, `unit07 charts ${benches.length} benches`, `the unit07 chart lists ${benches.length} benches, not eight`);
+  check(benches.length === 7, `unit07 charts ${benches.length} benches`, `the unit07 chart lists ${benches.length} benches, not seven`);
   const siteQuests = world.sites.map(s => s.questId);
   const missing = benches.filter(q => !siteQuests.includes(q.id));
   check(missing.length === 0, 'every charted bench has a host on the ground, live or not', `charted benches with no site: ${missing.map(q => q.id).join(', ')}`);
@@ -201,7 +201,7 @@ const chartQuests = [...chart.matchAll(/id:\s*'((?:q\d+|boss)-[a-z]+)',\s*title:
   if (built) {
     let meshes = 0;
     built.scene.traverse(o => { if (o.isMesh) meshes++; });
-    check(meshes > 250, `the world builds — ${meshes} meshes`, `only ${meshes} meshes were built: something failed silently`);
+    check(meshes > 220, `the world builds — ${meshes} meshes`, `only ${meshes} meshes were built: something failed silently`);
 
     built.terrainMesh.geometry.computeBoundingBox();
     const tb = built.terrainMesh.geometry.boundingBox;
@@ -496,6 +496,19 @@ const chartQuests = [...chart.matchAll(/id:\s*'((?:q\d+|boss)-[a-z]+)',\s*title:
   void canWalk;
   const { getRoom } = await import('../src/learn/engine/rooms.js');
   check(typeof getRoom('foundry') === 'function', 'the foundry room is still there for a quest played off-world', 'the foundry room is gone');
+}
+
+/* ------------------------------------------------ the particle pictures and their printed lines (their own scripts) */
+
+{
+  const { spawnSync } = await import('node:child_process');
+  for (const [script, okMsg] of [
+    ['verify-kettle-why.mjs', 'the particle pictures hold to the chemistry they show (verify-kettle-why)'],
+    ['check-kettle-text.mjs', 'no printed line on a Kettle bench sits on another or runs out of its instrument (check-kettle-text)']
+  ]) {
+    const run = spawnSync(process.execPath, [join(dirname(fileURLToPath(import.meta.url)), script)], { encoding: 'utf8' });
+    check(run.status === 0, okMsg, `${script} failed:\n${(run.stdout || '').split('\n').filter(l => /FAIL/.test(l)).join('\n')}${run.stderr || ''}`);
+  }
 }
 
 console.log('');

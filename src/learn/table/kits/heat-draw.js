@@ -641,16 +641,21 @@ function paintStack(ctx, f, state, b) {
   const p = f.props;
   const size = F.size(1.8, 5.0);
   const maxW = F.len(f.size.w - 4.5 - (p.ladder ? 14 : 0));
-  // Target equation on one crisp line; rule; stacked sum on one crisp line (no ugly line breaks).
-  const targetLine = `${p.targetText[0]} → ${p.targetText[1]}`;
-  say(ctx, targetLine, F.x(2), F.y(9.6), size, { color: DUST, weight: 600, maxW });
+  // Target equation; rule; stacked sum. Each is one line, or two lines broken at the arrow when one would squeeze the letters.
+  const line = (lhs, rhs, y, o) => {
+    const one = `${lhs} → ${rhs}`;
+    say(ctx, '', 0, 0, size, o);
+    if (ctx.measureText(one).width <= maxW) { say(ctx, one, F.x(2), F.y(y), size, { ...o, maxW }); return; }
+    say(ctx, `${lhs} →`, F.x(2), F.y(y - 1.9), size, { ...o, maxW });
+    say(ctx, rhs, F.x(2), F.y(y + 1.9), size, { ...o, maxW });
+  };
+  line(p.targetText[0], p.targetText[1], 9.6, { color: DUST, weight: 600 });
   ctx.strokeStyle = DIM;
   ctx.beginPath(); ctx.moveTo(F.x(2), F.y(13.6)); ctx.lineTo(F.x(f.size.w - (p.ladder ? 16 : 2)), F.y(13.6)); ctx.stroke();
   if (r.empty) say(ctx, 'nothing stacked', F.x(2), F.y(18.0), size, { color: DIM, maxW });
   else {
     const sumCol = p.neutralSum ? PLATE_COLORS.text : PHOS;
-    const sumLine = `${fmtSide(r.lhs) || '—'} → ${fmtSide(r.rhs) || '—'}`;
-    say(ctx, sumLine, F.x(2), F.y(18.0), size, { color: sumCol, weight: 700, maxW });
+    line(fmtSide(r.lhs) || '—', fmtSide(r.rhs) || '—', 18.0, { color: sumCol, weight: 700 });
   }
   if (!p.hideSum) say(ctx, `${p.symbol || 'ΔH'} ${r.empty ? '—' : signedKJ(r.dH)} kJ`, F.x(f.size.w - 2), F.y(f.size.h - 3.2), F.size(2.9, 6.5), { align: 'right', weight: 700, color: AMBER });
   if (p.ladder) {

@@ -20,7 +20,7 @@ const METHOD = /\b(moles|divide|multiply|coefficients?|limiting|excess|theoretic
 
 export async function check({ near }) {
   const bad = [];
-  const q = await import('../../src/learn/quests/unit07/q7-titrate.js');
+  const q = await import('../../src/learn/quests/unit09/q9-titrate.js');
   const K = await import('../../src/learn/table/kits/pot-titrate.js');
   const T = await import('../../src/learn/engine/reactdata-titrate.js');
   const A = q.CHECKS.answers;
@@ -38,35 +38,35 @@ export async function check({ near }) {
   if (T.flaskAt(S.SYS6, 23.0, 'methyl orange').colour !== 'red' || T.flaskAt(S.SYS6, 23.5, 'methyl orange').colour !== 'orange') bad.push('methyl orange should be red at 23.0 mL and orange at 23.5 mL');
 
   const put = (piece, to) => ({ place: { piece, to } });
-  const dial = (name, value) => ({ setDial: { fixture: 'tit', dial: name, value } });
   const run = () => ({ run: 'tit' });
+  const times = (n, fn) => Array.from({ length: n }, fn);
   const read = (stage, script) => K.titratorRead(q.stateFor(stage, script).table, 'tit');
 
-  // Replays on the real table.
-  const r2 = read(1, [put('ph', 'slot:tit.mouth'), dial('press', 4), run(), run()]);
-  if (!near(r2.vMl, 10.0, 1e-9) || r2.colour !== 'colourless') bad.push(`stage 2: two 5 mL presses read ${r2.vMl} mL, ${r2.colour}; worked by hand 10.0 mL, colourless`);
-  const r2b = read(1, [put('ph', 'slot:tit.mouth'), dial('press', 4), run(), run(), dial('press', 1), run()]);
+  // Replays on the real table (fixed 0.5 mL per tick, no increment dial).
+  const r2 = read(1, [put('ph', 'slot:tit.mouth'), ...times(20, run)]);
+  if (!near(r2.vMl, 10.0, 1e-9) || r2.colour !== 'colourless') bad.push(`stage 2: 20 ticks read ${r2.vMl} mL, ${r2.colour}; worked by hand 10.0 mL, colourless`);
+  const r2b = read(1, [put('ph', 'slot:tit.mouth'), ...times(21, run)]);
   if (r2b.colour !== 'pink' || !near(r2b.vMl, 10.5, 1e-9)) bad.push(`stage 2: 10.5 mL should be pink, got ${r2b.vMl} mL ${r2b.colour}`);
-  const r2n = read(1, [dial('press', 4), run(), run(), dial('press', 1), run(), run(), run()]);
+  const r2n = read(1, [...times(23, run)]);
   if (r2n.colour !== 'colourless') bad.push('stage 2: with no dye in the flask it should stay colourless');
-  const w3 = read(2, [dial('press', 4)]);
+  const w3 = read(2, []);
   if (!near(w3.flask.acidLeft / S.UNIT3, 20, 1e-6)) bad.push(`stage 3: the window should start at 20 discs of H+, has ${w3.flask.acidLeft / S.UNIT3}`);
-  const w3b = read(2, [dial('press', 4), run()]);
+  const w3b = read(2, [...times(10, run)]);
   if (!near(w3b.flask.acidLeft / S.UNIT3, 15, 1e-6)) bad.push(`stage 3: after 5 mL the window should hold 15 discs of H+, has ${w3b.flask.acidLeft / S.UNIT3}`);
-  const w6 = read(5, []);
-  if (!near(w6.flask.acidLeft / S.UNIT6, 25, 1e-6)) bad.push(`stage 6: the window should start at 25 discs of H+, has ${w6.flask.acidLeft / S.UNIT6}`);
-  // The burette only gives out and holds 50 mL: five 10 mL presses and then one more is refused.
-  const over = q.stateFor(4, [dial('press', 5), ...Array.from({ length: 6 }, run)]);
+  const w8 = read(7, []);
+  if (!near(w8.flask.acidLeft / S.UNIT6, 25, 1e-6)) bad.push(`stage 8: the window should start at 25 discs of H+, has ${w8.flask.acidLeft / S.UNIT6}`);
+  // The burette only gives out and holds 50 mL: 101 ticks of 0.5 mL stops at 50 mL.
+  const over = q.stateFor(4, [...times(102, run)]);
   const rr = K.titratorRead(over.table, 'tit');
   if (rr.vMl > 50 + 1e-9) bad.push(`the burette let out ${rr.vMl} mL, more than it holds`);
 
-  // The beginning of a stage: no dial stands at an asked amount, and no single press reaches the equivalence point.
+  // The beginning of a stage: no increment dial exists and one tick (0.5 mL) never reaches equivalence.
   q.STAGES.forEach((st, i) => {
     const f = (st.table.fixtures || []).find(x => x.kind === 'titrator');
     if (!f) return;
-    const list = f.props.presses;
+    if (f.dials?.press) bad.push(`stage ${i + 1}: titrator should not have an increment dial`);
     const eq = T.equivalenceMl(f.props.sys);
-    if (list.some(v => v >= eq)) bad.push(`stage ${i + 1}: a single press can reach the equivalence point (${eq} mL)`);
+    if ((f.props.step || 0.5) >= eq) bad.push(`stage ${i + 1}: a single tick can reach the equivalence point (${eq} mL)`);
   });
 
   // A blank bench never passes, and the predict stage shows no instrument.
@@ -95,7 +95,7 @@ export async function check({ near }) {
   // The acid's strength never prints on a stage that asks for it.
   q.STAGES.forEach((st, i) => {
     const f = (st.table.fixtures || []).find(x => x.kind === 'titrator');
-    if (f && [3, 4].includes(i) && JSON.stringify(f).includes(String(f.props.sys.acid.M)) && f.props.window) bad.push(`stage ${i + 1}: the window of an unknown acid would show its amount`);
+    if (f && [3, 4].includes(i) && JSON.stringify(f).includes(String(f.props.sys.acid.M)) && f.props.window && f.props.amounts !== false) bad.push(`stage ${i + 1}: the window of an unknown acid would show its amount`);
   });
 
   // No refusal gives the method, and none carries an answer.

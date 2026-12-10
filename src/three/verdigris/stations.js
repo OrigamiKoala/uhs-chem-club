@@ -576,12 +576,44 @@ function greatCistern(w) {
   return finish(h, 3.6);
 }
 
+/**
+ * 9 THE TITRATION CISTERN, where unknown marsh acid is measured with a burette and indicator.
+ */
+function titrationCistern(w) {
+  const h = start(w, 'site-9', 'host-titration-cistern');
+  const { k, g, M, room } = h;
+  const line = -0.55 - (-2.4);
+  for (const x of [-4.2, 4.2]) for (const z of [-1.2, 2.2, 5.6]) {
+    if (z > room.z1 - 0.5) continue;
+    k.slab(g, [0.64, room.top - 0.3, 0.64], M.stone, [x, (room.top - 0.3) / 2, z], { tile: 1.2 });
+    k.box(g, [0.72, line, 0.72], M.salt, [x, line / 2, z]);
+    k.box(g, [0.88, 0.24, 0.88], M.coping, [x, room.top - 0.42, z]);
+    h.solid(x, z, 0.4, 0.4);
+  }
+  // Two reagent carboys on a timber stand at the back left, and indicator shelf at the back right.
+  const sx = room.x0 + 1.2, sz = room.z0 + 0.8;
+  k.box(g, [1.5, 0.6, 0.7], M.timber, [sx, 0.3, sz]);
+  for (const dx of [-0.36, 0.36]) {
+    k.cyl(g, [0.22, 0.24, 0.55, 12], M.glass, [sx + dx, 0.88, sz]);
+    k.cyl(g, [0.08, 0.08, 0.14, 10], M.glass, [sx + dx, 1.22, sz]);
+  }
+  h.solid(sx, sz, 0.78, 0.42);
+  const rx = room.x1 - 1.1, rz = room.z0 + 0.75;
+  k.box(g, [1.2, 0.85, 0.55], M.timber, [rx, 0.425, rz]);
+  for (let i = 0; i < 4; i++) {
+    k.cyl(g, [0.06, 0.06, 0.22, 10], i % 2 ? M.paintRed : M.brass, [rx - 0.36 + i * 0.24, 0.96, rz]);
+  }
+  h.solid(rx, rz, 0.65, 0.35);
+  return finish(h, 3.4);
+}
+
 export const HOST_BUILDERS = {
   'site-1': winchChamber,
   'site-2': tideTower,
   'site-3': twinCistern,
   'site-4': acidStore,
   'site-5': saltCistern,
+  'site-9': titrationCistern,
   'site-6': dosingHall,
   'site-7': waterGate,
   'site-8': greatCistern

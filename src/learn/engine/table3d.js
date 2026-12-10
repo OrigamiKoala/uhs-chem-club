@@ -45,7 +45,7 @@ import { plateMap, fixtureLayout, pieceTargets, foePadOf, FOE_HEADROOM_M, cardHa
 import { usedRect } from '../table/audit.js';
 import { TableGestures, pendingFetch } from '../table/gestures.js';
 import { knobFrac } from '../table/glide.js';
-import { lineOf, readY } from '../table/recorder.js';
+import { lineOf, readY, isParkedRecorder } from '../table/recorder.js';
 import { drawTable, faceOf } from './table2d.js';
 import { weatherFace } from './table-surface.js';
 import {
@@ -568,7 +568,7 @@ export class Table3D extends BenchViewer3D {
         this.fixtureRoot.add(knob);
         knobs[d.name] = { knob, a, b, top: DECK_TOP + 0.002 };
       }
-      if (!lay.run) { this.fixtures.set(f.id, { knobs, dress }); continue; }
+      if (!lay.run || f.props?.runOn3d) { this.fixtures.set(f.id, { knobs, dress }); continue; }
       for (const key of [{ ...lay.run, label: f.runLabel || 'Run' }, ...(lay.keys || [])]) {
         const rp = this.map.toPlate({ x: (key.x0 + key.x1) / 2, y: (key.y0 + key.y1) / 2 });
         const kw = (key.x1 - key.x0) * s;
@@ -831,6 +831,7 @@ export class Table3D extends BenchViewer3D {
     const sh = this.sheet;
     if (!sh) return;
     const rec = this.state.recorder;
+    if (isParkedRecorder(rec.box)) { sh.mesh.visible = false; sh.bar.visible = false; sh.rows = []; return; }
     const ax = rec.axes || {};
     const fixed = ax.range || null;
     const showEmpty = Boolean(fixed);

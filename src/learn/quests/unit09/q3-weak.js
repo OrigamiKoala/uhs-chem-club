@@ -26,7 +26,7 @@ import { createRunner, stateFromScript, entryNumber } from '../../engine/stageru
 import { remember, recall } from '../../engine/predict.js';
 import {
   phTable, selectorFixture, plaqueFixture, pourFixture, note, tag, pieceIn, dialValue, flaskFixture, meterPiece, rigParts, tile,
-  rigRead, steady, readingsText, numText, flaskSol, windowOf, concText
+  rigRead, steady, readingsText, numText, flaskSol, windowOf, concText, meetFixture
 } from '../../table/kits/ph.js';
 import { ACIDS, BASES, KW25, fmt, sci, pOf } from '../../engine/phdata.js';
 
@@ -357,14 +357,15 @@ export const STAGES = [
           note('smaller', S6_CARDS.smaller, { x: 168, y: 12 }),
           note('same', S6_CARDS.same, { x: 118, y: 32 })
         ],
-        fixtures: [f.fixture],
+        // Why the share moves: the same molecules splitting and meeting again, spread out by each Dilute (`ph-meet.js`).
+        fixtures: [f.fixture, meetFixture('meet', { x: 148, y: 98 }, { of: 'f1', w: 96 })],
         zones: { slots: [f.slot, { id: 'ans', label: 'Answer', at: { x: 143, y: 58 }, size: { w: 46, h: 18 } }] }
-      }, { w: 198, h: 78 });
+      }, { w: 198, h: 122 });
     })(),
     hints: [
       'Watch the percent ionized and the particle window as the acid is diluted.',
       'Compare the percent ionized on the flask before and after diluting.',
-      'The window always holds 200 molecules, so a rising count means a larger share ionized.'
+      'In the close-up, compare how often molecules split with how often ions meet and rejoin, before and after a Dilute.'
     ],
     check(state) {
       const n = Math.round(dialValue(state.table, 'f1', 'steps'));

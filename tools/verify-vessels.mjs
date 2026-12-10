@@ -43,6 +43,43 @@ const checkShapes = () => {
   return bad;
 };
 
+/* 1b. A reaction is built from the reactants' own atoms: every product place is filled by an atom of the same element, and no atom is
+   used twice, for the balanced reactions the benches play; and a played glass flies exactly that many loose atoms. */
+{
+  const { regroupLinks, createVessel } = await import('../src/learn/engine/vessel3d.js');
+  const cases = [
+    [['H2', 'H2', 'O2'], ['H2O', 'H2O']],
+    [['CH4', 'O2', 'O2'], ['CO2', 'H2O', 'H2O']],
+    [['N2', 'H2', 'H2', 'H2'], ['NH3', 'NH3']],
+    [['H+', 'OH-'], ['H2O']],
+    [['C3H8', 'O2', 'O2', 'O2', 'O2', 'O2'], ['CO2', 'CO2', 'CO2', 'H2O', 'H2O', 'H2O', 'H2O']]
+  ];
+  let bad = 0;
+  for (const [lhs, rhs] of cases) {
+    const used = lhs.map((f, i) => ({ atoms: M.molecule(f).atoms, at: [i, 0, 0] }));
+    const made = rhs.map(f => M.molecule(f));
+    const { links } = regroupLinks(used, made);
+    const seen = new Set();
+    links.forEach((row, i) => row.forEach((l, j) => {
+      if (!l) { bad++; fail(`regroup ${lhs.join(' + ')}: ${rhs[i]} place ${j} has no atom`); return; }
+      const k = l.join('|');
+      if (seen.has(k)) { bad++; fail(`regroup ${lhs.join(' + ')}: atom ${k} used twice`); }
+      seen.add(k);
+      if (used[l[0]].atoms[l[1]].el !== made[i].atoms[j].el) { bad++; fail(`regroup ${lhs.join(' + ')}: element mismatch`); }
+    }));
+  }
+  const v = createVessel(THREE, { shape: 'beaker', w: 0.08, d: 0.08, h: 0.1 });
+  v.set({ before: [{ f: 'H2', phase: 'g', n: 2 }, { f: 'O2', phase: 'g', n: 1 }], contents: [{ f: 'H2O', phase: 'g', n: 2 }], play: true, sig: 'rg' });
+  let peak = 0;
+  for (let k = 0; k < 60 * 8; k++) {
+    v.tick(1 / 60, false);
+    let n = 0; v.group.traverse(o => { if (o.isInstancedMesh && o.geometry.type === 'SphereGeometry' && o.count > n) n = o.count; });
+    peak = Math.max(peak, n);
+  }
+  if (peak > 6 + 1) { bad++; fail(`regroup play: ${peak} balls drawn at once for 6 atoms`); }
+  if (!bad) ok(`${cases.length} reactions regroup atom for atom; a played glass never draws more balls than atoms`);
+}
+
 /* 2. benches */
 const MAT = new THREE.MeshStandardMaterial();
 const mockC = (f, scale = 0.012) => ({

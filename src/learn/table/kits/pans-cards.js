@@ -204,7 +204,8 @@ function paintCheck(ctx, f, state, b) {
   const lx = names.length * colW + 7;
   if (!log.length) say(ctx, 'no reading yet', F.x(lx), F.y(13), sz, { color: DIM, maxW: F.len(f.size.w - lx - 2) });
   log.forEach((e, i) => {
-    say(ctx, e.eq, F.x(lx), F.y(12.2 + i * 6.4), sz, { color: DUST, maxW: F.len(f.size.w - lx - 2) });
+    // A long reaction (four substances) is set a size smaller, so it is not squeezed narrower on a phone.
+    say(ctx, e.eq, F.x(lx), F.y(12.2 + i * 6.4), e.eq.length > 15 ? F.size(1.9, 5.0) : sz, { color: DUST, maxW: F.len(f.size.w - lx - 2) });
     say(ctx, `K ${e.k}`, F.x(lx), F.y(15.5 + i * 6.4), F.size(2.5, 6.2), { color: AMBER, weight: 700, maxW: F.len(f.size.w - lx - 2) });
   });
 }

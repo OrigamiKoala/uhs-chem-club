@@ -163,9 +163,12 @@ export function fixtureLayout(f) {
     };
   });
   const bottom = top + Math.max(0, names.length - 1) * pitch;
-  // A gauge, or a dial that only sets, has no Run key (`fixture.noRun`).
+  // A gauge, or a dial that only sets, has no Run key (`fixture.noRun`). A fixture may place its Run key via `props.runRect`.
   const wide = f.runLabel ? Math.max(9, f.runLabel.length * 1.9 + 3) : 9;
-  const run = f.noRun ? null : { x0: r.x1 - 2 - wide, x1: r.x1 - 2, y0: Math.max(bottom + 2, r.y1 - 6), y1: Math.max(bottom + 2, r.y1 - 6) + 4.5 };
+  const rr = f.props?.runRect;
+  const run = f.noRun ? null : (rr
+    ? { x0: r.x0 + rr.x0, x1: r.x0 + rr.x1, y0: r.y0 + rr.y0, y1: r.y0 + rr.y1 }
+    : { x0: r.x1 - 2 - wide, x1: r.x1 - 2, y0: Math.max(bottom + 2, r.y1 - 6), y1: Math.max(bottom + 2, r.y1 - 6) + 4.5 });
   // Extra keys beside Run (`props.keys`: {label, action}), laid leftward from it, each a key that sends its own action.
   const keys = [];
   if (run && f.props?.keys?.length) {

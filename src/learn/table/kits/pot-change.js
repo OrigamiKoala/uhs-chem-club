@@ -25,6 +25,8 @@ import { pretty } from '../../engine/reactdata.js';
 import { vesselDress } from './vessel-dress.js';
 import { buildLabContainer3d } from './pot-props3d.js';
 import { pourable, pourBusy } from './pour-show.js';
+import { molecule } from '../../engine/molecules3d.js';
+import { regroupScene, paintRegroup, playClock } from './regroup-flat.js';
 
 const AMBER = PLATE_COLORS.amber;
 const DUST = PLATE_COLORS.dust;
@@ -241,7 +243,7 @@ export function changePotFixture(id, at, o = {}) {
     fixture: {
       id, kind: 'changepot', label: title, at: { ...at }, size: { w, h }, dials, runLabel,
       props: {
-        backdrop: true, seat: seatId, caseId, lid, lidDial, hideAir,
+        backdrop: true, live: true, seat: seatId, caseId, lid, lidDial, hideAir,
         amounts: amounts ? { ...amounts } : null, unit,
         ...(nd ? { rowPitch, grab, tickLabels: true, dialIndent: 5.5 } : {}),
         ctop: Math.round(top * 10) / 10,
@@ -303,11 +305,16 @@ function row(ctx, F, item, unit, x0, x1, y, size, dim = false, prefix = '') {
   const n = Math.max(1, Math.round(item.mol / unit));
   const atoms = shapeFor(item.f);
   const maxDraw = atoms.length > 5 ? 2 : atoms.length > 1 ? 3 : 4;
-  const shown = Math.min(n, maxDraw);
-  const molSpan = atoms.length > 5 ? 3.8 : atoms.length > 1 ? 3.2 : 2.3;
+  // Each copy a molecule's own width apart, so the copies stand side by side instead of on each other.
+  const k = atoms.length > 5 ? 0.72 : 1;
+  const width = (Math.max(...atoms.map(a => a.x + (ATOM_RAD[a.el] || 0.75))) - Math.min(...atoms.map(a => a.x - (ATOM_RAD[a.el] || 0.75)))) * k;
+  const molSpan = Math.max(2.3, width + 0.5);
   const startX = x0 + labelW + 1.8;
+  // As many copies as fit before the count at the right-hand end.
+  const fit = Math.max(1, Math.floor((x1 - 4.5 - startX - width) / molSpan) + 1);
+  const shown = Math.min(n, maxDraw, fit);
   for (let i = 0; i < shown; i++) {
-    paintMolecule(ctx, F, item.f, startX + i * molSpan, y, 1.0, dim);
+    paintMolecule(ctx, F, item.f, startX + width / 2 + i * molSpan, y, 1.0, dim);
   }
   if (n > shown) {
     say(ctx, `×${n}`, F.x(x1), F.y(y), F.size(2.4, 7.5), { align: 'right', color: dim ? DUST : AMBER, weight: 700 });
@@ -330,9 +337,7 @@ function paintChangePot(ctx, f, state, b) {
   ctx.fillRect(F.x(cx), F.y(cy), F.len(cw), F.len(ch));
   ctx.strokeStyle = STEEL;
   ctx.strokeRect(Math.round(F.x(cx)) + 0.5, Math.round(F.y(cy)) + 0.5, Math.round(F.len(cw)), Math.round(F.len(ch)));
-  if (!b.bodies) {
-    say(ctx, r.plan ? (r.ran ? 'REACTION COMPLETE' : 'READY IN CHAMBER') : 'CHAMBER', F.x(cx + cw / 2), F.y(cy + ch / 2), F.size(1.85, 5.8), { align: 'center', color: DIM });
-  }
+  if (!b.bodies) paintChamber(ctx, F, f, r, { x0: cx, y0: cy, x1: cx + cw, y1: cy + ch }, b.clock);
   ctx.fillStyle = '#100f0c'; ctx.fillRect(F.x(px), F.y(py), F.len(pw), F.len(ph));
   ctx.strokeStyle = STEEL; ctx.strokeRect(Math.round(F.x(px)) + 0.5, Math.round(F.y(py)) + 0.5, Math.round(F.len(pw)), Math.round(F.len(ph)));
   const size = F.size(2.05, 6.5);
@@ -363,6 +368,80 @@ function paintChangePot(ctx, f, state, b) {
   if (bits.length) say(ctx, bits.join(' · '), F.x(px + 1.5), F.y(foot), F.size(1.9, 6.0), { color: DIM });
 }
 
+/**
+ * Whole-number counts for a change's species, in the ratio of their moles (4 Fe, 3 O₂, 2 Fe₂O₃): the smallest that keep every atom, so a
+ * picture of a few particles can play the change atom for atom. Moles that fit no ratio up to 12 are rounded.
+ */
+export function smallCounts(items) {
+  const ms = items.map(i => i.mol);
+  const lo = Math.min(...ms.filter(m => m > 0));
+  for (let m = 1; m <= 12; m++) {
+    const v = ms.map(x => (x / lo) * m);
+    if (v.every(x => Math.abs(x - Math.round(x)) < 0.03)) return v.map(x => Math.max(1, Math.round(x)));
+  }
+  return ms.map(x => Math.max(1, Math.round(x / lo)));
+}
+
+/**
+ * The chamber at 3D Off: the vessel drawn flat, its mouth a dashed line (a lid: a solid one) with the air above it. Before Run, what is
+ * in the vessel; after Run, the change played as its atoms regrouping (`regroup-flat.js`): oxygen from the air comes in through the
+ * mouth and joins, a gas made in an open vessel ends up above the mouth, and a change that makes no new substance moves whole molecules.
+ */
+function paintChamber(ctx, F, f, r, B, clock) {
+  const plan = r.plan;
+  const mouth = B.y0 + (B.y1 - B.y0) * 0.3;
+  ctx.save();
+  ctx.strokeStyle = STEEL; ctx.lineWidth = r.sealed ? 1.6 : 1;
+  if (!r.sealed) ctx.setLineDash?.([3, 2]);
+  ctx.beginPath(); ctx.moveTo(F.x(B.x0 + 1), F.y(mouth)); ctx.lineTo(F.x(B.x1 - 1), F.y(mouth)); ctx.stroke();
+  ctx.restore();
+  say(ctx, r.sealed ? 'lid' : 'air', F.x(B.x1 - 1.2), F.y(B.y0 + 1.6), F.size(1.6, 5.4), { align: 'right', color: DIM });
+  if (!plan) return;
+  const beforeList = [...plan.before, ...(r.ran && !f.props.hideAir ? plan.air : [])];
+  const afterList = [...plan.after, ...plan.escaped];
+  const all = [...plan.before, ...plan.air, ...plan.after, ...plan.escaped];
+  const counts = smallCounts(all);
+  const nOf = it => counts[all.indexOf(it)];
+  const inner = { x0: B.x0 + 1.2, x1: B.x1 - 1.2, y0: mouth + 0.8, y1: B.y1 - 0.6 };
+  const above = { x0: B.x0 + 1.2, x1: B.x1 - 6, y0: B.y0 + 0.6, y1: mouth - 0.6 };
+  // A bonded molecule's balls are drawn 1.7 times their 3D size (the 3D picture leaves room for sticks); an ion cluster's ions already
+  // touch. Atoms are listed back to front, so the nearer ones are drawn over the farther ones.
+  const fat = f => (molecule(f).bonds.length ? 1.7 : 1);
+  const flat = f => [...molecule(f).atoms].sort((a, b) => a.z - b.z);
+  // Molecules on a grid in their room: solids from the floor up, the rest above them. A gas made in an open vessel forms inside it
+  // and then rises out through the mouth (`leave`). Every room is drawn at one scale, so an atom keeps its size as it moves.
+  const grid = (list, R) => {
+    const items = [];
+    for (const it of list) for (let k = 0; k < nOf(it); k++) items.push(it);
+    const W = R.x1 - R.x0; const H = Math.max(1, R.y1 - R.y0);
+    const cols = Math.max(1, Math.min(items.length, Math.ceil(Math.sqrt((items.length * W) / H))));
+    const rows = Math.max(1, Math.ceil(items.length / cols));
+    const reach = f => Math.max(...molecule(f).atoms.map(a => Math.hypot(a.x, a.y) + a.r * fat(f)));
+    const span = items.length ? Math.max(...items.map(it => reach(it.f))) : 1;
+    return { items, R, cols, cw: W / cols, chh: H / rows, u: Math.min(W / cols, H / rows) / (2 * span + 0.2) };
+  };
+  const place = (g, u, floor, leave = () => 0) => {
+    const items = floor ? [...g.items].sort((a, b) => (a.st === 's' ? 0 : 1) - (b.st === 's' ? 0 : 1)) : g.items;
+    return items.map((it, i) => {
+      const c = i % g.cols; const rr = Math.floor(i / g.cols);
+      const mx = g.R.x0 + (c + 0.5) * g.cw; const my = floor ? g.R.y1 - (rr + 0.5) * g.chh : g.R.y0 + (rr + 0.5) * g.chh;
+      return { f: it.f, leave: leave(it, my), atoms: flat(it.f).map(a => ({ el: a.el, x: mx + a.x * u, y: my + a.y * u, r: a.r * u * fat(it.f) })) };
+    });
+  };
+  const gIn = grid(beforeList.filter(it => it.from !== 'air'), inner);
+  const gAir = grid(beforeList.filter(it => it.from === 'air'), above);
+  const gOut = grid(afterList, inner);
+  const u = Math.min(gIn.u, gAir.items.length ? gAir.u : Infinity, r.ran ? gOut.u : Infinity);
+  const ink = el => ATOM_INK[el] || '#b8afa0';
+  const left = [...place(gIn, u, true), ...place(gAir, u, false)];
+  if (!r.ran) { paintRegroup(ctx, { atoms: left.flatMap(m => m.atoms), hollows: [] }, { X: F.x, Y: F.y, L: F.len, ink, ring: AMBER }); return; }
+  const right = place(gOut, u, true, (it, y) => (plan.escaped.includes(it) ? y - B.y0 + 1 : 0));
+  // Where the bench keeps the air off the picture, the atoms the air brings simply appear in the product: where they came from is the
+  // question.
+  const scene = regroupScene(left, right, playClock(`changepot|${f.id}`, `${r.sig}|ran`, clock), { appear: Boolean(f.props.hideAir) });
+  paintRegroup(ctx, scene, { X: F.x, Y: F.y, L: F.len, ink, ring: AMBER });
+}
+
 function runChangePot(state, fid) {
   const r = changeRead(state, fid);
   if (!r.plan) return { noop: 'Put a sample jar in the vessel first.' };
@@ -388,12 +467,17 @@ function changeVessels(f, state) {
   const glass = { key: 'chamber', shape: 'jar', x: cx + cw / 2, y: cy + ch / 2, w: Math.min(20, cw - 3), d: Math.min(20, ch - 1.4), h: 14, sealed: r.sealed, labels: true };
   const plan = r.plan;
   if (!plan) return [{ ...glass, contents: [], sig: `${r.sig}|empty` }];
-  const count = it => Math.max(1, Math.round(it.mol / r.unit));
   const beforeList = [...plan.before, ...(p.hideAir ? [] : plan.air)];
   const afterList = [...plan.after, ...plan.escaped.filter(e => !plan.after.some(a => a.f === e.f && a.st === e.st))];
-  const most = Math.max(...[...beforeList, ...afterList].map(count));
-  const k = Math.max(1, Math.min(2, Math.floor(6 / most)));
-  const entry = (it, escape = false) => ({ f: it.f, phase: it.st, n: count(it) * k, escape });
+  // Counts in the ratio of the moles, so the glass plays the change atom for atom (`smallCounts`), scaled up so a small sample still
+  // shows several particles and a larger amount shows more.
+  const all = [...plan.before, ...plan.air, ...plan.after, ...plan.escaped];
+  const small = smallCounts(all);
+  const iOf = it => all.indexOf(it);
+  const most = Math.max(...small);
+  const target = Math.max(...all.map(it => Math.round(it.mol / r.unit)));
+  const k = Math.max(1, Math.min(6, Math.round(Math.max(target, 4) / most)));
+  const entry = (it, escape = false) => ({ f: it.f, phase: it.st, n: small[iOf(it)] * k, escape });
   const liquid = plan.solvent ? { level: 0.55 } : null;
   // A sample in a jar is poured in when the key is pressed, and the water for it after; one fixed on the pot is in it already.
   const fromJar = Boolean(p.seat && r.jar);

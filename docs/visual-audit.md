@@ -150,6 +150,51 @@ Each row gives the stage, what the student has to picture, what the bench shows 
 | Thornmere | `q3-isomers` 3: the heat test already shows the two molecules of any loaded card and their contacts before it is heated. That includes 2,2-dimethylpropane, which the bench refuses to heat, so the audit's view-only card was already there and no boiling reading is given. What was missing was 3D: the window was a flat screen. Now the two molecules stand up as balls in each atom's colour, with the contacts as thin rods (amber for a hydrogen bond), laid out by the same function as the flat window (`heatLayout`). They tremble at rest, shake harder as the sample heats, and part when it boils (`thorn-heat-3d.js`). This serves every heat-test bench. |
 | Tallow | `q3-catalogue` 7: Group 1 atoms to one scale (`cards` kit `sizes`); flat circles with shell rings, 3D glass spheres with an electron circling each shell, amber wire guess that follows the dial. `q6-weigh` 5: scale scoops (`mass` kit `scale`, `scoops: true`); 3D steel bowls of trembling atoms. Explainers already in the briefings (`atomic-radius`, `moles-scoops`). |
 
+## Verdigris "why" pass (2026-12-09)
+
+Owner feedback: the Learn worlds introduce phenomena without letting the student see, at the particle scale, why they happen. Text that states the reason is a textbook, not a bench. Verdigris was audited again, stage by stage (boss phases out of scope, as above), with a stricter question than the first pass: not only "can the stage be solved without the picture?", but also "is every phenomenon the stage shows also shown happening, particle by particle?" Predict stages show nothing to explain and are not listed.
+
+| Stage | Phenomenon | Mechanism on the bench | Status |
+| --- | --- | --- | --- |
+| `q1-handover` 1, 3, 5 | HCl gives water a proton; ammonia takes one from water; water does both | Pour window: the white hydrogen is followed onto its new particle | Covered |
+| `q1-handover` 4 | Conjugate pairs differ by one proton | Briefing picture `hydronium` | Covered |
+| `q1-handover` 6 | Kw | Water close-up (`phpairs` swap, 12-08) | Covered |
+| `q1-handover` 7 | Lewis acid and base | Pour window, lone pair marked gold and followed | Covered |
+| `q2-scale` 1 | Tenfold dilution raises the pH by 1 | H₃O⁺ in a fixed sample, 1000 then 100 then 10 | Covered |
+| `q2-scale` 5 | Ba(OH)₂ gives two OH⁻ | Window draws Ba²⁺ with its two OH⁻ | Covered |
+| `q2-scale` 6, 8 | Dilution limit; warm water still neutral | Ions close-up (12-08) | Covered |
+| `q2-scale` 2–4, 9 | Logs and powers of ten | Arithmetic on readings | Not a mechanism |
+| `q3-weak` 2, 4, 7 | Weak acids and bases ionize only in part; the share is steady | Flask windows trade protons all the time at a steady count (`phmotion.js` `windowAt`) | Covered |
+| **`q3-weak` 6** | **Diluting raises the share ionized** | Was: the count rises, with no cause shown | **Built: meeting close-up** |
+| `q3-weak` 3, 5, 8 | Percent, pH from Ka, Ka × Kb | Arithmetic | Not a mechanism |
+| `q4-structure` 2–7 | Structure sets acid strength | Proton race and conjugate-base clouds (12-08) | Covered |
+| **`q5-salts` 1, 3, 4** | **Neutralization** | Was: units turn from grey to green as "used up" | **Built: reaction close-up** |
+| `q5-salts` 3–5 | Salt hydrolysis | Salt-ion close-up (12-08) | Covered |
+| `q5-salts` 6, 7 | Leftover acid; salt pH from Kb | Arithmetic on the flask's own counts | Not a mechanism |
+| **`q6-titrate` 1, 3, 4** | **The steep jump at equivalence; weak acid above 7; pH = pKa half way** | Was: 24 dots in the flask in the ratio the pH gives, with no reaction shown | **Built: flask close-up** |
+| **`q6-titrate` 5** | **An indicator changes colour** | Was: tubes change colour, and the briefing says "a dye whose color depends on the pH" | **Built: dye close-up** |
+| `q6-titrate` 6 | A diprotic acid gives two jumps | None | Dropped: a close-up of H₂SO₃ giving one proton, then a second, would print the answer. Stages 1 and 3 show that a jump comes when the last proton-giver is used up, which is what this stage reasons from |
+| `q6-titrate` 7, 8 | Unknown concentration, unknown Ka | Arithmetic on the curve; the dye's change was shown on stage 5 | Not a mechanism |
+| **`q7-buffer` 2–4, 7; `q8-capacity` 4–6** | **A buffer absorbs added acid or base** | Was: before and after counts, with caught spheres ringed | **Built: each pour plays in the mixing flask** |
+| `q7-buffer` 5, 6, 8 | Henderson–Hasselbalch | Arithmetic on window counts | Not a mechanism |
+| `q8-capacity` 2, 3, 7 | Which form dominates at a pH | The strip's row of 40 molecules trading protons at the dial's share | Covered |
+| **`q8-capacity` 8** | **Acid dissolves Mg(OH)₂, not AgCl** | Was: the added acid was never drawn, so the AgCl beaker looked as if nothing had been poured | **Built: the beaker draws the acid and plays it** |
+
+What was built (all in the ph kit; each flat at 3D Off and standing up as molecules in the kit's glass at 3D On; each an entry in `verify:visuals`):
+
+- **Meeting close-up** (`phmeet`, `ph-meet.js`), `q3-weak` 6, following the flask's Dilute dial. A seeded simulation of fourteen CH₃COOH molecules moving in a box of water. Any molecule, on its own, now and then hands its proton to a water (shown for that moment) and becomes CH₃COO⁻ and H₃O⁺. An H₃O⁺ that bumps into a CH₃COO⁻ hands the proton back. Each Dilute grows the box so the same molecules end up 10^(1/3) ≈ 2.2 times farther apart, the real spacing ratio for a tenfold dilution. Splits keep their pace and meetings become rarer, so more molecules stay split. Nothing is scripted to a count. Run headless, the split share comes out at 2.7, 4.8 and 8.2 of 14 at the three dilutions, with splits and rejoins matching at each. Tallies under the window count both over the last 10 s, so the moment after a Dilute, when splits run ahead of rejoins, can be read off. The bench says the view is sped up and that water is not drawn. Hint 3 points at the tallies.
+- **Reaction close-up** (`phreact`, `ph-react.js`), `q5-salts` 1, 3, 4, following the mixing flask. Ten units of what the flask held, with the ions that never react beside them. Each pour drops in one jug particle for each unit it uses up, and the proton moves: H₃O⁺ + OH⁻ → 2 H₂O, CH₃COOH + OH⁻ → CH₃COO⁻ + H₂O, NH₃ + H₃O⁺ → NH₄⁺ + H₂O. After the last unit has reacted, OH⁻ (or H₃O⁺) falls in and stays. Na⁺ and Cl⁻ arrive or stand by and never change. Counts are rounded down, so a unit is drawn unreacted while any of it is left.
+- **Flask close-up** (`phtitr`, `ph-titr.js`), `q6-titrate` 1, 3, 4, one window for each of the burette's flasks. Ten units of the starting acid. Each pour's OH⁻ falls in and takes a proton from H₃O⁺ (two waters) or from HA (A⁻ and a water). Half way there are five HA and five A⁻. Once nothing holds a proton, OH⁻ stays where it falls, which is where the meter jumps. Counts are rounded down: at 24.9 mL of 25.0 one H₃O⁺ is still drawn.
+- **Dye close-up** (`phind`, `ph-ind.js`), `q6-titrate` 5, with a Dye dial over the rack's four dyes. Twenty molecules of the dye. HIn holds its proton and In⁻ has given it up. The share without the proton is `indicatorShare` at the flask's pH, and molecules keep trading: one gives its proton to an OH⁻, which becomes water, and another takes one from an H₃O⁺. The swatch mixes the two colours in that share. The bench says the dye is drawn far larger and more plentiful than in a real flask.
+- **Mixing flask pours** (`phmix`, `ph-buffer.js`), every buffer stage. After each pour, the poured H₃O⁺ or OH⁻ falls in. Over the buffer, each one reaches an acetate (or an acetic acid), the proton moves, and the poured particle is left as a water. Over plain water it falls and stays free.
+- **Beaker** (`phsolid`, `ph-solid.js`), `q8-capacity` 8. The added acid is drawn. Over Mg(OH)₂, each H₃O⁺ falls onto the solid and hands its proton to an OH⁻ there; water forms and the unit's Mg²⁺ goes into solution. Over AgCl, the H₃O⁺ falls in and stays free, and the solid is untouched.
+
+A defect class found on the way: the legends of seven ph painters (8 swatches) drew round swatches, which stayed flat on the plate at 3D On and failed `verify:visuals` once the buffer flask and the beaker were checked. All are now square label swatches, as the close-ups already used.
+
+## Teeter "why" pass (2026-12-09)
+
+The same stricter audit for Teeter (`unit08`), stage by stage, is in `docs/teaching-pass/teeter-why-audit.md`: 47 stages, 24 gaps, all built. In short: the pans, ratio vessels and stress vessels now draw their forward and reverse rates and ring each particle as it reacts, so the student sees equilibrium as two equal rates, not a stopped reaction. A meeting box shows why HI enters K squared, a close-up plays one H₂ + I₂ → 2 HI, an energy hill shows why heating and a catalyst do what they do (q6 5, 6; q8 2), and a crystal face shows ions leaving and landing until the two balance (q7 1, 6). Each picture is in `verify:visuals`, and its rings stand up as 3D rings at 3D On.
+
 ## Rules every build follows
 
 - Every new view is derived from the stage's own data or its planner; nothing is authored to match an answer, and no view prints the answer.

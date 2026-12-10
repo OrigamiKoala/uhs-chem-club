@@ -38,9 +38,10 @@ const PLAN = {
   'site-3': { questId: 'q3-weak', label: 'Bench 3 - Weak Acids', title: 'Weak Acids and Bases', structure: 'twin-cistern', kind: 'flask', skin: 'shelf', plate: 'VDG-03' },
   'site-4': { questId: 'q4-structure', label: 'Bench 4 - Acid Structure', title: 'Acid Strength and Structure', structure: 'acid-store', kind: 'race', skin: 'desk', plate: 'VDG-04' },
   'site-5': { questId: 'q5-salts', label: 'Bench 5 - Salts', title: 'Neutralization and Salts', structure: 'salt-cistern', kind: 'dish', skin: 'shelf', plate: 'VDG-05' },
-  'site-6': { questId: 'q6-titrate', label: 'Bench 6 - Titration Curves', title: 'Titration Curves', structure: 'dosing-hall', kind: 'burette', skin: 'deck', plate: 'VDG-06' },
-  'site-7': { questId: 'q7-buffer', label: 'Bench 7 - Buffers', title: 'Buffers', structure: 'water-gate', kind: 'flask', skin: 'deck', plate: 'VDG-07' },
-  'site-8': { questId: 'q8-capacity', label: 'Bench 8 - Buffer Capacity', title: 'Buffer Capacity', structure: 'great-cistern', kind: 'plot', skin: 'desk', plate: 'VDG-08' }
+  'site-9': { questId: 'q9-titrate', label: 'Bench 6 - Titration', title: 'Titration', structure: 'titration-cistern', kind: 'burette', skin: 'desk', plate: 'VDG-06' },
+  'site-6': { questId: 'q6-titrate', label: 'Bench 7 - Titration Curves', title: 'Titration Curves', structure: 'dosing-hall', kind: 'burette', skin: 'deck', plate: 'VDG-07' },
+  'site-7': { questId: 'q7-buffer', label: 'Bench 8 - Buffers', title: 'Buffers', structure: 'water-gate', kind: 'flask', skin: 'deck', plate: 'VDG-08' },
+  'site-8': { questId: 'q8-capacity', label: 'Bench 9 - Buffer Capacity', title: 'Buffer Capacity', structure: 'great-cistern', kind: 'plot', skin: 'desk', plate: 'VDG-09' }
 };
 
 /** The way a plate looks, as a unit vector, for each `face`. */

@@ -33,7 +33,7 @@
     "verify:run": "node tools/verify-quest-run.mjs",
     "verify:lanternfall": "node tools/verify-lanternfall.mjs",
     "verify:bellows": "node tools/verify-bellows.mjs",
-    "verify:teeter": "node tools/verify-teeter.mjs",
+    "verify:teeter": "node tools/verify-teeter.mjs && node tools/check-teeter-text.mjs",
     "verify:verdigris": "node tools/verify-verdigris.mjs",
     "verify:brinewire": "node tools/verify-brinewire.mjs",
     "verify:quicklight": "node tools/verify-quicklight.mjs",

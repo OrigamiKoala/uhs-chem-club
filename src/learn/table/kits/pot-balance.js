@@ -18,6 +18,7 @@ import { frameOf, say, slab } from './pot-draw.js';
 import { seatedIn, dialAt } from './pot-read.js';
 import { fixtureLayout } from '../layout.js';
 import { vesselDress } from './vessel-dress.js';
+import { regroupScene, paintRegroup, playClock, SETTLED, CYCLE } from './regroup-flat.js';
 import { parseEquation, pretty, atomLedger } from '../../engine/reactdata.js';
 import { boardPlan, groupLedger, shapeOf, extentOf, RADIUS, INK, STATE_OF, diagramOf } from '../../engine/reactdata-balance.js';
 
@@ -276,7 +277,13 @@ function drawMolecule(ctx, F, formula, cx, cy, u, ring) {
     ctx.fillStyle = INK[a.el] || '#b8afa0'; ctx.fill();
     ctx.strokeStyle = '#0c0b09'; ctx.lineWidth = 0.6; ctx.stroke();
   }
-  if (ring && RINGS[formula]) {
+  if (ring) drawRings(ctx, F, formula, cx, cy, u);
+}
+
+/** The dashed rings round the groups of a molecule that stay whole through the reaction. */
+function drawRings(ctx, F, formula, cx, cy, u) {
+  const atoms = shapeOf(formula);
+  if (RINGS[formula]) {
     ctx.strokeStyle = DUST; ctx.lineWidth = 1; ctx.setLineDash?.([3, 2]);
     for (const idx of RINGS[formula]) {
       const sel = idx.map(i => atoms[i]);
@@ -355,6 +362,8 @@ function paintSide(ctx, F, groups, x0, w, y0, bodyH, o) {
           ctx.fill(); ctx.stroke();
           say(ctx, '?', bx, by + bh * 0.1, F.size(2.6, 7.5), { align: 'center', color: AMBER, weight: 700 });
         }
+      } else if (o.collect) {
+        o.collect.push({ f: g.f, cx, cy, u, atoms: shapeOf(g.f).map(a => ({ el: a.el, x: cx + a.x * u, y: cy + a.y * u, r: RADIUS[a.el] * u })) });
       } else drawMolecule(ctx, F, g.f, cx, cy, u, o.rings);
     };
     if (o.phases) {
@@ -417,16 +426,43 @@ function paintWindow(ctx, f, state, b) {
   const bodyH = h - WINDOW_BODY.top - WINDOW_BODY.bottom;
   const revealedFormula = state.fixtures.fm ? formulaRead(state, 'fm').formula : null;
   const opts = { phases: Boolean(p.phases), rings: Boolean(p.rings), revealedFormula, bodies: Boolean(b.bodies) };
-  if (r.before.length) paintSide(ctx, F, r.before, 3, mid - 4.8, WINDOW_BODY.top, bodyH, opts);
-  if (r.after.length) paintSide(ctx, F, r.after, mid + 1.8, mid - 4.8, WINDOW_BODY.top, bodyH, opts);
+  // The regrouping view: every molecule's atoms laid out where they stand, then played from the left side into the right.
+  const regroup = regroups(r);
+  const left = regroup ? [] : null; const right = regroup ? [] : null;
+  if (r.before.length) paintSide(ctx, F, r.before, 3, mid - 4.8, WINDOW_BODY.top, bodyH, { ...opts, collect: left });
+  if (r.after.length) paintSide(ctx, F, r.after, mid + 1.8, mid - 4.8, WINDOW_BODY.top, bodyH, { ...opts, collect: right });
+  let note = [];
+  if (regroup) {
+    const sig = [...r.before, '>', ...r.after].map(g => (g === '>' ? g : `${g.n} ${g.f}`)).join(' ');
+    const t = playClock(`eqwindow|${f.id}`, sig, b.clock);
+    const scene = regroupScene(left, right, t);
+    paintRegroup(ctx, scene, { X: F.x, Y: F.y, L: F.len, ink: el => INK[el] || '#b8afa0', ring: AMBER });
+    // The groups that stay whole are ringed where they stand: before the bonds break, and once the products are built.
+    const k = ((t % CYCLE) + CYCLE) % CYCLE;
+    if (p.rings && k < 1.2) for (const m of left) drawRings(ctx, F, m.f, m.cx, m.cy, m.u);
+    if (p.rings && k >= SETTLED) for (const m of right) drawRings(ctx, F, m.f, m.cx, m.cy, m.u);
+    note = [scene.spare ? 'Ringed atoms: no place' : '', scene.hollow ? 'Hollow places: no atom' : ''].filter(Boolean);
+  }
   const els = [];
   for (const g of [...r.before, ...r.after]) if (!g.sealed) for (const a of shapeOf(g.f)) if (!els.includes(a.el)) els.push(a.el);
   els.forEach((el, i) => {
-    const x = 4.5 + i * 10;
+    const x = 4.5 + i * 7.5;
     ctx.beginPath(); ctx.arc(F.x(x), F.y(h - 3.4), Math.max(3, F.len(1.1)), 0, Math.PI * 2); ctx.fillStyle = INK[el]; ctx.fill();
     say(ctx, el, F.x(x + 2.0), F.y(h - 3.4), F.size(2.4, 7.2), { color: DUST, weight: 700 });
   });
-  if (p.pot) say(ctx, 'fixed picture', F.x(w - 3), F.y(h - 3.4), F.size(2.1, 6.5), { align: 'right', color: DIM });
+  const legendEnd = 4.5 + els.length * 7.5;
+  if (note.length) {
+    const fs = F.size(1.7, 5.6);
+    // Two notes stand one above the other in the strip under the picture.
+    note.forEach((n, i) => say(ctx, n, F.x(w - 3), F.y(h - 3.4) + (i - (note.length - 1) / 2) * fs * 1.05, fs, { align: 'right', color: AMBER, maxW: F.len(w - 4 - legendEnd) }));
+  }
+  else if (p.pot) say(ctx, 'fixed picture', F.x(w - 3), F.y(h - 3.4), F.size(2.1, 6.5), { align: 'right', color: DIM });
+}
+
+/** Whether a window plays its reaction as atoms regrouping: not a states window, not one with a sealed bag, and only up to the cap. */
+export function regroups(r) {
+  if (r.p.phases || r.p.regroup === false) return false;
+  return ![...r.before, ...r.after].some(g => g.sealed || g.n > CAP);
 }
 
 /* ------------------------------------------------------------------
@@ -465,7 +501,7 @@ const dressWindow = vesselDress(windowVessels);
 
 /** The window. `board` is the board it draws; or `pot` is `{ eq, feed }` for a locked diagram of a pot; `phases` draws each substance's state; `rings` rings the groups that stay whole. */
 export function windowFixture(id, at, { board = null, pot = null, phases = false, rings = false, w = 68, h = 30, title = 'Particle view' } = {}) {
-  return { id, kind: 'eqwindow', label: title, at: { ...at }, size: { w, h }, dials: {}, noRun: true, props: { backdrop: true, hideLabel: true, board, pot, phases, rings } };
+  return { id, kind: 'eqwindow', label: title, at: { ...at }, size: { w, h }, dials: {}, noRun: true, props: { backdrop: true, hideLabel: true, board, pot, phases, rings, live: !phases } };
 }
 
 registerFixture('eqwindow', { paint: paintWindow, dress3d: dressWindow });

@@ -20,7 +20,7 @@
 import { createRunner, stateFromScript, entryNumber } from '../../engine/stagerunner.js';
 import { remember, recall } from '../../engine/predict.js';
 import {
-  phTable, selectorFixture, plaqueFixture, note, tag, pieceIn, dialValue, flaskFixture, meterPiece, neutParts, mixOf, flaskSol, concText, hydroFixture
+  phTable, selectorFixture, plaqueFixture, note, tag, pieceIn, dialValue, flaskFixture, meterPiece, neutParts, mixOf, flaskSol, concText, hydroFixture, reactFixture
 } from '../../table/kits/ph.js';
 import { ACIDS, fmt, sci, titrationPH } from '../../engine/phdata.js';
 
@@ -76,10 +76,15 @@ function pourStage({ id, title, spec, prompt, hints, wantKind, reward, lens = nu
     id, title, prompt, widget,
     table: phTable({
       pieces: [meterPiece('meter', { x: 132, y: 12 })],
-      // Beside the flask, where a stage has one: the salt's ion among water molecules, close up (`ph-hydro.js`).
-      fixtures: [m.fixture, ...(lens ? [hydroFixture('lens', { x: 138, y: 46 }, { of: 'mix', ...lens })] : [])],
+      // Beside the flask: what each pour's particles do (`ph-react.js`) and, where a stage has one, the salt's ion among water molecules
+      // afterwards (`ph-hydro.js`).
+      fixtures: [
+        m.fixture,
+        reactFixture('react', { x: 138, y: 40 }, { of: 'mix', type: spec.mix.type }),
+        ...(lens ? [hydroFixture('lens', { x: 138, y: 80 }, { of: 'mix', ...lens })] : [])
+      ],
       zones: { slots: [m.slot] }
-    }, { w: 184, h: 72 }),
+    }, { w: 184, h: lens ? 100 : 66 }),
     hints,
     // The graded answer is the flask itself: poured to the first pour at which the window shows none of the analyte left.
     check(state) {

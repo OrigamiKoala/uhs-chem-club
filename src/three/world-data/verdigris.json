@@ -543,6 +543,26 @@
         }
       },
       {
+        "id": "w18",
+        "kind": "deck",
+        "rect": {
+          "minX": 15.2,
+          "maxX": 20,
+          "minZ": -6.8,
+          "maxZ": -3.6
+        }
+      },
+      {
+        "id": "stair-9",
+        "kind": "stair",
+        "rect": {
+          "minX": 20,
+          "maxX": 28,
+          "minZ": -6.8,
+          "maxZ": -3.6
+        }
+      },
+      {
         "id": "room-1",
         "kind": "room",
         "rect": {
@@ -590,6 +610,16 @@
           "maxX": -30.8,
           "minZ": -45.6,
           "maxZ": -33.6
+        }
+      },
+      {
+        "id": "room-9",
+        "kind": "room",
+        "rect": {
+          "minX": 28,
+          "maxX": 41.2,
+          "minZ": -11.2,
+          "maxZ": 0.8
         }
       },
       {
@@ -687,6 +717,19 @@
           "maxZ": -33.6
         },
         "floor": -2,
+        "top": 4.4
+      },
+      {
+        "id": "room-9",
+        "site": "site-9",
+        "shell": "coffered",
+        "rect": {
+          "minX": 28,
+          "maxX": 41.2,
+          "minZ": -11.2,
+          "maxZ": 0.8
+        },
+        "floor": -2.4,
         "top": 4.4
       },
       {
@@ -853,9 +896,28 @@
       "room": "room-5"
     },
     {
+      "id": "site-9",
+      "questId": "q9-titrate",
+      "stage": 6,
+      "pos": [
+        38.2,
+        -2.4,
+        -5.2
+      ],
+      "approachPos": [
+        33.6,
+        -0.8,
+        -5.2
+      ],
+      "label": "Bench 6 - Titration",
+      "structure": "titration-cistern",
+      "built": true,
+      "room": "room-9"
+    },
+    {
       "id": "site-6",
       "questId": "q6-titrate",
-      "stage": 6,
+      "stage": 7,
       "pos": [
         16.6,
         4.4,
@@ -866,7 +928,7 @@
         6,
         -28
       ],
-      "label": "Bench 6 - Titration Curves",
+      "label": "Bench 7 - Titration Curves",
       "structure": "dosing-hall",
       "built": true,
       "room": "room-6"
@@ -874,7 +936,7 @@
     {
       "id": "site-7",
       "questId": "q7-buffer",
-      "stage": 7,
+      "stage": 8,
       "pos": [
         -7.4,
         1.2,
@@ -885,7 +947,7 @@
         2.8,
         -62
       ],
-      "label": "Bench 7 - Buffers",
+      "label": "Bench 8 - Buffers",
       "structure": "water-gate",
       "built": true,
       "room": "room-7"
@@ -893,7 +955,7 @@
     {
       "id": "site-8",
       "questId": "q8-capacity",
-      "stage": 8,
+      "stage": 9,
       "pos": [
         -53.2,
         -3.6,
@@ -904,7 +966,7 @@
         -2,
         -56
       ],
-      "label": "Bench 8 - Buffer Capacity",
+      "label": "Bench 9 - Buffer Capacity",
       "structure": "great-cistern",
       "built": true,
       "room": "room-8"
@@ -984,6 +1046,18 @@
           -42.6
         ]
       },
+      "site-9": {
+        "pos": [
+          33.6,
+          -0.8,
+          -5.2
+        ],
+        "lookAt": [
+          38.2,
+          -1.2,
+          -5.2
+        ]
+      },
       "site-6": {
         "pos": [
           12,
@@ -1029,6 +1103,7 @@
       "site-3",
       "site-4",
       "site-5",
+      "site-9",
       "site-6",
       "site-7",
       "site-8"

@@ -19,7 +19,7 @@ import { dressRecorded } from './pans-3d.js';
 import { vesselRead, spheres, GAS_INK } from './pans-stress.js';
 import { beakerRead, beakerLayout } from './pans-beaker.js';
 import { speciesKey, molecule } from '../../engine/molecules3d.js';
-import { A_INK, B_INK } from './pans-pan.js';
+import { A_INK, B_INK, RATE_ROOM } from './pans-pan.js';
 
 const PLOT_Y = 9; // pans-stress: the window's top (its `PLOT_Y`)
 const same = (a, b) => String(a).toLowerCase() === String(b).toLowerCase();
@@ -28,7 +28,7 @@ function panWindows(f) {
   const p = f.props;
   if (p.window === false) return [];
   const top = 9; const h = f.size.h;
-  const ph = p.tracer ? h - top - 30 : h - top - 11;
+  const ph = (p.tracer ? h - top - 30 : h - top - 11) - (p.rates ? RATE_ROOM : 0);
   const wh = p.tracer ? ph : Math.min(ph, 30 * 0.75);
   return [{ key: 'pan', view: 'top', shape: 'tank', x: 3.5, y: top, w: 30, h: wh, height: 5, spin: () => 0.8 }];
 }

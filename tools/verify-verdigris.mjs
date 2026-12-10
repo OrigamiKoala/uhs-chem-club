@@ -132,8 +132,8 @@ const plan = makeFortPlan();
     if (st?.kind === 'cistern' && !(r.level < WATER - 1)) kinds.bad = `${r.id} is a cistern above the water`;
     if ((st?.kind === 'tower' || st?.kind === 'keep') && !(r.level > DECK)) kinds.bad = `${r.id} is a tower chamber not above the deck`;
   }
-  check(!kinds.bad && kinds.tower === 3 && kinds.keep === 1 && kinds.cistern === 3 && kinds.gatehouse === 1,
-    'the rooms are three tower chambers and the keep\'s hall above the decks, three cisterns below the water, and the gatehouse\'s winch chamber',
+  check(!kinds.bad && kinds.tower === 3 && kinds.keep === 1 && kinds.cistern === 4 && kinds.gatehouse === 1,
+    'the rooms are three tower chambers and the keep\'s hall above the decks, four cisterns below the water, and the gatehouse\'s winch chamber',
     `the rooms' housing is off: ${JSON.stringify(kinds)}`);
   const into = plan.volumes.filter(v => {
     const r = v.rect;
@@ -150,10 +150,10 @@ const plan = makeFortPlan();
 
 const chart = readFileSync(join(root, 'src/learn/worlds/unit09-acids-and-bases.js'), 'utf8');
 const chartQuests = [...chart.matchAll(/id:\s*'((?:q\d+|boss)-[a-z]+)',\s*title:\s*["']([^"']+)["'][\s\S]*?status:\s*'(\w+)'/g)].map(m => ({ id: m[1], title: m[2], status: m[3] }));
-const PLAN_QUESTS = ['q1-handover', 'q2-scale', 'q3-weak', 'q4-structure', 'q5-salts', 'q6-titrate', 'q7-buffer', 'q8-capacity'];
+const PLAN_QUESTS = ['q1-handover', 'q2-scale', 'q3-weak', 'q4-structure', 'q5-salts', 'q9-titrate', 'q6-titrate', 'q7-buffer', 'q8-capacity'];
 {
   const siteQuests = world.sites.map(s => s.questId);
-  check(world.sites.length === 8 && PLAN_QUESTS.every((q, i) => siteQuests[i] === q), 'eight sites, one per bench of the plan, in teaching order', `sites name ${siteQuests.join(', ')}`);
+  check(world.sites.length === 9 && PLAN_QUESTS.every((q, i) => siteQuests[i] === q), 'nine sites, one per bench of the plan, in teaching order', `sites name ${siteQuests.join(', ')}`);
   const missing = chartQuests.filter(q => !q.id.startsWith('boss') && !siteQuests.includes(q.id));
   check(missing.length === 0, 'every charted bench has a host on the ground, live or not', `charted benches with no site: ${missing.map(q => q.id).join(', ')}`);
   const invented = siteQuests.filter(q => !PLAN_QUESTS.includes(q));
@@ -177,7 +177,7 @@ const PLAN_QUESTS = ['q1-handover', 'q2-scale', 'q3-weak', 'q4-structure', 'q5-s
   }
   check(off.length === 0, 'every site label names its bench by what it teaches, in six words or fewer', off.join('\n         '));
   const stages = world.sites.map(s => s.stage);
-  check(new Set(stages).size === stages.length && stages.every((v, i) => v === i + 1), 'site stage numbers run 1 to 8', 'site stage numbers are out of order');
+  check(new Set(stages).size === stages.length && stages.every((v, i) => v === i + 1), 'site stage numbers run 1 to 9', 'site stage numbers are out of order');
   const badA = world.sites.filter(s => { const d = dist(s.pos, s.approachPos); return d < 1.5 || d > 8; });
   check(badA.length === 0, 'every site has a usable approach mark', `approach marks out of range: ${badA.map(s => s.id).join(', ')}`);
 }

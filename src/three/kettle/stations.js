@@ -595,7 +595,6 @@ export const HOST_BUILDERS = {
   'site-4': buildControlCabin,
   'site-5': buildSumpCellar,
   'site-6': buildChargeBank,
-  'site-7': buildPicklingBay,
   'site-8': buildTappingPit,
   'site-9': buildRefiningBay
 };

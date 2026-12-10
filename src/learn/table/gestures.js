@@ -30,6 +30,11 @@ import {
 import { snapDial } from './model.js';
 import { setGlide, clearGlide } from './glide.js';
 import { fixtureLayout, sitePlate, joystickGeometry } from './layout.js';
+import { isParkedRecorder } from './recorder.js';
+
+/** Which fixture's hold-to-run control is currently pressed, or null (read by 3D/2D painters to animate an open tap). */
+let _holdingRun = null;
+export const isHoldingRun = fid => _holdingRun === fid;
 
 /** Pixels a press must move before it is a drag and not a tap. */
 export const SLOP_PX = 5;
@@ -117,7 +122,13 @@ export class TableGestures {
   }
 
   /** Let go of whatever the hand was doing (a cancelled press). */
+  stopHold() {
+    if (this._holdTimer) { clearInterval(this._holdTimer); this._holdTimer = null; }
+    if (_holdingRun) { _holdingRun = null; this.view.changed?.(); }
+  }
+
   cancel() {
+    this.stopHold();
     this.gesture = null;
     this.view.setDrag?.(null, null);
   }
@@ -295,6 +306,7 @@ export class TableGestures {
 
   onSheet(u) {
     const rec = this.state.recorder;
+    if (isParkedRecorder(rec.box)) return false;
     return rec.rows.length > 0 && inRect(rectOf(rec.box, { w: 30, h: 18 }), u);
   }
 
@@ -348,7 +360,23 @@ export class TableGestures {
       this.dialTo(fh, u);
       return;
     }
-    if (fh?.kind === 'run') { this.gesture = { kind: 'run', fixture: fh.fixture }; return; }
+    if (fh?.kind === 'run') {
+      const f = this.state.fixtures[fh.fixture];
+      const holdMs = f?.props?.holdRun;
+      if (holdMs) {
+        this.stopHold();
+        _holdingRun = fh.fixture;
+        this.gesture = { kind: 'run', fixture: fh.fixture, heldRan: true };
+        this.view.dispatch({ run: fh.fixture });
+        this._holdTimer = setInterval(() => {
+          if (!this.gesture || this.gesture.kind !== 'run' || this.gesture.fixture !== fh.fixture) { this.stopHold(); return; }
+          this.view.dispatch({ run: fh.fixture });
+        }, Math.max(50, Number(holdMs) || 130));
+        return;
+      }
+      this.gesture = { kind: 'run', fixture: fh.fixture };
+      return;
+    }
     if (fh?.kind === 'key') { this.gesture = { kind: 'key', fixture: fh.fixture, key: fh.key }; return; }
     if (fh?.kind === 'pick') { this.gesture = { ...fh }; return; }
     if (fh?.kind === 'tap') { this.gesture = { ...fh }; if (fh.z.drag) this.tapDrag(fh, u); return; }
@@ -487,6 +515,8 @@ export class TableGestures {
       return;
     }
     if (g.kind === 'run') {
+      this.stopHold();
+      if (g.heldRan) return;
       const hit = this.fixtureHit(u);
       if (hit?.kind === 'run' && hit.fixture === g.fixture) this.view.dispatch({ run: g.fixture });
       return;
@@ -675,7 +705,13 @@ export class TableGestures {
   /** A knob moved with no change to the table: the built table moves only its knobs (`glided`). */
   glided() { if (this.view.glided) this.view.glided(); else this.view.changed?.(); }
 
+  stopHold() {
+    if (this._holdTimer) { clearInterval(this._holdTimer); this._holdTimer = null; }
+    if (_holdingRun) { _holdingRun = null; this.view.changed?.(); }
+  }
+
   cancel() {
+    this.stopHold();
     this.gesture = null;
     if (clearGlide()) this.glided();
     this.view.setDrag?.(null, null);

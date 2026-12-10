@@ -5,7 +5,7 @@
  * `verify:teaching` (Verdigris section) holds it.
  */
 
-export const QUESTS = ['q1-handover', 'q2-scale', 'q3-weak', 'q4-structure', 'q5-salts', 'q6-titrate', 'q7-buffer', 'q8-capacity', 'boss-leach'];
+export const QUESTS = ['q1-handover', 'q2-scale', 'q3-weak', 'q4-structure', 'q5-salts', 'q9-titrate', 'q6-titrate', 'q7-buffer', 'q8-capacity', 'boss-leach'];
 
 export const TERMS = [
   { id: 'proton', term: 'proton', gloss: 'a hydrogen ion, H⁺: a hydrogen atom that has lost its electron', quest: 'q1-handover', stage: 1, recap: 'Tallow', re: /\bprotons?\b/i },
@@ -24,9 +24,11 @@ export const TERMS = [
   { id: 'electronegativity', term: 'electronegativity', gloss: 'how strongly an atom pulls on the electrons it shares', quest: 'q4-structure', stage: 3, recap: 'Ligar', re: /\belectronegativ/i },
   { id: 'salt', term: 'salt', gloss: 'an ionic compound made of the positive ion of a base and the negative ion of an acid', quest: 'q5-salts', stage: 3, re: /\bsalts?\b/i },
   { id: 'neutralization', term: 'neutralization', gloss: 'an acid and a base reacting until neither is left over', quest: 'q5-salts', stage: 1, re: /\bneutrali[sz]/i },
-  { id: 'titration', term: 'titration', gloss: 'adding a solution of known concentration, a little at a time, until a reaction is just complete', quest: 'q6-titrate', stage: 1, re: /\btitrat/i },
-  { id: 'equivalence', term: 'equivalence point', gloss: 'the moment the added base has exactly used up the acid', quest: 'q6-titrate', stage: 1, re: /\bequivalence point\b/i },
-  { id: 'indicator', term: 'indicator', gloss: 'a dye that changes color at a particular pH', quest: 'q6-titrate', stage: 5, re: /\b(indicator|dye)s?\b/i },
+  { id: 'titration', term: 'titration', gloss: 'adding a solution of known concentration, a little at a time, until a reaction is just complete', quest: 'q9-titrate', stage: 2, re: /\btitrat/i },
+  { id: 'burette', term: 'burette', gloss: 'a tall glass tube marked in milliliters for adding a measured volume of solution', quest: 'q9-titrate', stage: 2, re: /\bburettes?\b/i },
+  { id: 'indicator', term: 'indicator', gloss: 'a dye that changes color when its molecules lose or gain a proton (H⁺)', quest: 'q9-titrate', stage: 2, re: /\b(indicator|dye)s?\b/i },
+  { id: 'equivalence', term: 'equivalence point', gloss: 'the moment the added base has exactly used up the acid', quest: 'q9-titrate', stage: 3, re: /\bequivalence point\b/i },
+  { id: 'endpoint', term: 'endpoint', gloss: 'the point in a titration where the indicator changes color', quest: 'q9-titrate', stage: 8, re: /\bendpoint\b/i },
   { id: 'pka', term: 'pKa', gloss: 'the negative logarithm of Ka; the pH where half the acid is ionized', quest: 'q6-titrate', stage: 4, re: /\bpKa\b/ },
   { id: 'buffer', term: 'buffer', gloss: 'a mixture of a weak acid and its conjugate base that keeps the pH almost steady', quest: 'q7-buffer', stage: 1, re: /\bbuffers?\b/i }
 ];
@@ -53,6 +55,9 @@ export const NEEDS = {
   'q3-weak:5': ['log', 'ratio'],
   'q5-salts:6': ['amount'],
   'q5-salts:7': ['log', 'ratio'],
+  'q9-titrate:1': ['amount'],
+  'q9-titrate:4': ['amount', 'ratio'],
+  'q9-titrate:5': ['amount', 'ratio'],
   'q6-titrate:7': ['amount'],
   'q6-titrate:4': ['log'],
   'q6-titrate:8': ['log'],

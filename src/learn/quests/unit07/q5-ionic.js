@@ -106,8 +106,8 @@ const GUESS_RIGHT = 'gspec';
 export const STAGES = [
   /* ---------------------------------------------------------------- 1 */
   (() => {
-    const p = ionPotFixture('pot', { x: 29, y: 26 }, {});
-    const f = filterFixture('filter', { x: 70, y: 17 }, { pot: 'pot' });
+    const p = ionPotFixture('pot', { x: 46, y: 26 }, { window: true });
+    const f = filterFixture('filter', { x: 104, y: 17 }, { pot: 'pot' });
     return {
       id: 's1-cloud',
       title: 'Two Clear Solutions',
@@ -119,8 +119,8 @@ export const STAGES = [
       widget,
       table: potTable({
         pieces: [
-          solutionJar('pb', { x: 100, y: 12 }, { ...LEAD[0] }),
-          solutionJar('ki', { x: 124, y: 12 }, { ...LEAD[1] })
+          solutionJar('pb', { x: 135, y: 12 }, { ...LEAD[0] }),
+          solutionJar('ki', { x: 135, y: 34 }, { ...LEAD[1] })
         ],
         fixtures: [p.fixture, f],
         zones: { slots: p.slots }

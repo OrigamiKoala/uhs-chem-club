@@ -77,6 +77,7 @@ export const ROOMS = [
   { id: 'room-3', site: 'site-3', rect: [-10.4, 3.2, 8.4, 20.4], level: -2.8, top: 4.6, face: '-z', shell: 'vault', wall: 0.8, sky: 0.28 },
   { id: 'room-4', site: 'site-4', rect: [-60.6, -47.4, 19.8, 31.8], level: 2.8, top: 5.0, face: '-z', shell: 'corbel', wall: 1.4, sky: 0.3 },
   { id: 'room-5', site: 'site-5', rect: [-44.4, -30.8, -45.6, -33.6], level: -2.0, top: 4.4, face: '+z', shell: 'pillars', wall: 0.8, sky: 0.28 },
+  { id: 'room-9', site: 'site-9', rect: [28.0, 41.2, -11.2, 0.8], level: -2.4, top: 4.4, face: '-x', shell: 'coffered', wall: 0.8, sky: 0.28 },
   { id: 'room-6', site: 'site-6', rect: [6, 19.6, -34, -22], level: 4.4, top: 6.6, face: '-x', shell: 'hall', wall: 1.6, sky: 0.34 },
   { id: 'room-7', site: 'site-7', rect: [-14, -0.8, -69.6, -56.6], level: 1.2, top: 5.0, face: '+z', shell: 'pointed', wall: 1.4, sky: 0.3 },
   { id: 'room-8', site: 'site-8', rect: [-56.2, -42.2, -62, -50], level: -3.6, top: 4.6, face: '+x', shell: 'arches', wall: 0.8, sky: 0.28 }
@@ -184,6 +185,11 @@ function declare() {
   flat('w17', 'deck', [11.2, 22.4, -43.6, -40.4], DECK);
   flat('pump', 'deck', [22.4, 42, -62, -28], DECK);
   link('j14', 'w16', 'j16', 'w17', 'pump');
+
+  /* ---- east from the main trunk down into the titration cistern (bench 6: q9-titrate). */
+  flat('w18', 'deck', [15.2, 20.0, -6.8, -3.6], DECK);
+  graded('stair-9', 'stair', [20.0, 28.0, -6.8, -3.6], 'x', DECK, -2.4, { roof: 3.0 });
+  link('j5', 'w18', 'stair-9', 'room-9');
 
   /* ---- the rooms. */
   for (const r of ROOMS) V.push({ id: r.id, kind: 'room', rect: R(...r.rect), floor: { y0: r.level }, roof: r.top, room: r });
@@ -356,7 +362,7 @@ export function makeFortPlan() {
       out.push({ id: 'keep-plinth', kind: 'plinth', rect: [2, 22, -37, -19], top: r.level });
     }
     // The cistern heads: the room (and the twin cell, for room 3) and the stair, in one block of masonry.
-    for (const [id, stair, extra] of [['room-3', 'stair-3', [-24.6, -11.2, 8.4, 20.4]], ['room-5', 'stair-5', null], ['room-8', 'stair-8', null]]) {
+    for (const [id, stair, extra] of [['room-3', 'stair-3', [-24.6, -11.2, 8.4, 20.4]], ['room-5', 'stair-5', null], ['room-9', 'stair-9', null], ['room-8', 'stair-8', null]]) {
       const r = room(id), s = v(stair);
       const body = grow(r.rect, r.wall);
       // The stair's walls stand on its sides and its far end; its head opens onto the deck and is not walled.

@@ -25,6 +25,7 @@ import { vesselFixture, rigParts, tile, rigRead, vslRead } from '../../table/kit
 import { K_SYSTEMS, readingsAgree, fmtNum, kSlips } from '../../engine/eqdata.js';
 import { clipFixture } from '../../table/kits/pans-clips.js';
 import { choiceFixture, pickColumns } from '../../table/kits/pans-choice.js';
+import { meetFixture } from '../../table/kits/pans-meet.js';
 
 export const meta = { stageCount: 7 };
 
@@ -73,17 +74,23 @@ const levelPans = Ks => Ks.map(K => ({ start: { R: 1 }, K }));
 const X_TILES = 137;
 const tileAt = i => ({ x: X_TILES, y: 9 + i * 13.5 });
 const TABLE_H = 72;
-const PANS_AT = { x: 62, y: 22 };
-const RIG_AT = { x: 62, y: 57 };
+const PANS_AT = { x: 62, y: 25.5 };
+const RIG_AT = { x: 62, y: 64 };
+/** The ratio-board stages: the vessels carry their two rates, so the board stands lower. */
+const RIG_TABLE_H = 80;
 
 /** The vessels, the ratio board and its particle tiles. */
-function rigTable(system, pans, tiles, { top = 1, bottom = 1 } = {}) {
-  const rig = rigParts('rig', RIG_AT, { vsl: 'pans', top, bottom });
+function rigTable(system, pans, tiles, { top = 1, bottom = 1, more = [], h = RIG_TABLE_H, narrow = false } = {}) {
+  // `narrow`: the vessels and the board give up 22 units of width (the vessels their legend column), so a close-up fits to their right;
+  // the board keeps its left column for the tiles, and the vessels' columns stay over the board's readings.
+  const rig = narrow ? rigParts('rig', { x: 51, y: RIG_AT.y }, { vsl: 'pans', top, bottom, w: 96 }) : rigParts('rig', RIG_AT, { vsl: 'pans', top, bottom });
+  const vessel = narrow ? vesselFixture('pans', { x: 62, y: PANS_AT.y }, { system, pans, rates: true, w: 74, lw: 12, legend: false }) : vesselFixture('pans', PANS_AT, { system, pans, rates: true });
+  const at = narrow ? i => ({ x: 113 + (i % 2) * 17, y: 57 + Math.floor(i / 2) * 14 }) : tileAt;
   return pansTable({
-    pieces: tiles.map(([sp, p], i) => tile(`t-${sp}${p}`, system, sp, p, tileAt(i))),
-    fixtures: [vesselFixture('pans', PANS_AT, { system, pans }), rig.fixture],
+    pieces: tiles.map(([sp, p], i) => tile(`t-${sp}${p}`, system, sp, p, at(i))),
+    fixtures: [vessel, rig.fixture, ...more],
     zones: { slots: rig.slots }
-  }, { h: TABLE_H });
+  }, { h });
 }
 
 /** What the ratio board reads on the three vessels, as a sentence. */
@@ -182,15 +189,18 @@ export const STAGES = [
     title: 'Two of the Same',
     briefing: {
       speaker: 'Vess',
-      body: 'Notice the 2 in front of HI. Try the HI² card (HI multiplied by itself) on the ratio board.'
+      body: 'HI turns back into H₂ and I₂ only when two HI molecules meet. The close-up on the right counts how often molecules meet.'
     },
     prompt: 'Which ratio is the same across all three vessels at equilibrium of H₂ + I₂ ⇌ 2 HI?',
     widget,
-    table: rigTable('hi', HI_PANS, [['H2', 1], ['I2', 1], ['HI', 1], ['HI', 2]], { top: 2, bottom: 2 }),
+    table: rigTable('hi', HI_PANS, [['H2', 1], ['I2', 1], ['HI', 1], ['HI', 2]], {
+      top: 2, bottom: 2, narrow: true,
+      more: [meetFixture('meet', { x: 125, y: 25.5 }, { counts: { H2: 4, I2: 4, HI: 6 }, watch: [['H2', 'I2'], ['HI', 'HI']], more: 'HI', w: 48, h: 47 })]
+    }),
     hints: [
-      'Look at the 2 in front of HI and the three readings along the ratio board.',
-      'Compare the three readings for each layout; HI² means the HI concentration squared.',
-      'Use the 2 in front of HI in the equation as a clue for which HI card to place.'
+      'Look at the two meeting counts in the close-up and the three readings along the ratio board.',
+      'Press "Double HI" and compare how many times larger each meeting count gets.',
+      'A count that grows four times when HI doubles goes as HI × HI (HI², the HI concentration squared); build the ratio to match.'
     ],
     check: rigCheck,
     reward: {
@@ -275,10 +285,10 @@ export const STAGES = [
     widget,
     table: pansTable({
       fixtures: [
-        pickColumns(vesselFixture('pans', PANS_AT, { system: 'rp', pans: levelPans(K_BIG), lw: 12, legend: false })),
-        choiceFixture('pick', 'Nearly all product', { x: 62, y: 55 }, { options: ['Vessel 1', 'Vessel 2', 'Vessel 3', 'Vessel 4', ' '], start: 5, w: 60 })
+        pickColumns(vesselFixture('pans', PANS_AT, { system: 'rp', pans: levelPans(K_BIG), lw: 12, legend: false, rates: true })),
+        choiceFixture('pick', 'Nearly all product', { x: 62, y: 58 }, { options: ['Vessel 1', 'Vessel 2', 'Vessel 3', 'Vessel 4', ' '], start: 5, w: 60 })
       ]
-    }, { h: 66 }),
+    }, { h: 68 }),
     hints: [
       'Look at the Reactant and Product bars in all four vessels at equilibrium.',
       'Compare how much Reactant is left in each vessel at equilibrium.',
@@ -308,10 +318,10 @@ export const STAGES = [
     widget,
     table: pansTable({
       fixtures: [
-        pickColumns(vesselFixture('pans', PANS_AT, { system: 'rp', pans: levelPans(K_SMALL), lw: 12, legend: false, showK: true, noRun: true })),
-        choiceFixture('pick', 'Makes the least Product', { x: 62, y: 55 }, { options: ['Vessel 1', 'Vessel 2', 'Vessel 3', 'Vessel 4', ' '], start: 5, w: 60 })
+        pickColumns(vesselFixture('pans', PANS_AT, { system: 'rp', pans: levelPans(K_SMALL), lw: 12, legend: false, showK: true, noRun: true, rates: true })),
+        choiceFixture('pick', 'Makes the least Product', { x: 62, y: 58 }, { options: ['Vessel 1', 'Vessel 2', 'Vessel 3', 'Vessel 4', ' '], start: 5, w: 60 })
       ]
-    }, { h: 66 }),
+    }, { h: 68 }),
     hints: [
       'Look at the K value printed on each of the four vessels.',
       'Find the K that is smallest compared with 1.',

@@ -207,7 +207,7 @@ function paintScale(ctx, f, state, b) {
       ctx.font = `500 ${size}px "Quantico", "JetBrains Mono", sans-serif`;
       const tu = (ctx.measureText(name).width + sw + F.len(2.4)) / u;
       if (cx + tu > 2 + ww && cx > 2) { cx = 2; cy += 3.3; }
-      ctx.fillStyle = it.ink; ctx.beginPath(); ctx.arc(F.x(cx) + sw / 2, F.y(cy), sw / 2, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = it.ink; ctx.fillRect(F.x(cx), F.y(cy) - sw / 2, sw, sw);
       put(ctx, name, F.x(cx) + sw + F.len(0.6), F.y(cy), size, { align: 'left', color: DUST });
       cx += tu;
     }

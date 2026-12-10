@@ -25,6 +25,7 @@ import './pot-ionic.js';
 import './pot-titrate.js';
 import './pot-indlens.js';
 import './pot-grains.js';
+import './pot-gaslens.js';
 import './pot-kinds.js';
 import './pot-hsab.js';
 
@@ -75,7 +76,7 @@ export const POT_KIT = {
   dress3d,
   settle,
   // While a glass pours and reacts at 3D On, the plate is repainted so its readings appear once the glass has shown the reaction.
-  live: state => Boolean(HEAT_KIT.live?.(state)) || pourLive() || Object.values(state.fixtures || {}).some(f => f.props?.yieldView || f.kind === 'indlens' || f.kind === 'grains'),
+  live: state => Boolean(HEAT_KIT.live?.(state)) || pourLive() || Object.values(state.fixtures || {}).some(f => f.props?.yieldView || f.props?.live || ['indlens', 'grains', 'ionmeet', 'gaslens'].includes(f.kind) || (f.kind === 'titrator' && f.props?.window)),
   printed: p => (pieceDef(p.kind)?.printed ? pieceDef(p.kind).printed(p) : HEAT_KIT.printed(p))
 };
 

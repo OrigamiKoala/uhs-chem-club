@@ -16,7 +16,7 @@ import { PLATE_COLORS } from '../../engine/plates.js';
 import { driftOf } from './pans-pan.js';
 import { registerFixture } from './pans-registry.js';
 import { say, frameOf } from './matter-draw.js';
-import { LEAN_RXNS, leanStress, leanAt, leanSettle, leanSettleTick, leanK, leanYield, fmtK, rng } from '../../engine/eqdata.js';
+import { LEAN_RXNS, LEAN_CAT, R_GAS, leanStress, leanAt, leanSettle, leanSettleTick, leanK, leanYield, leanPressures, fmtK, rng } from '../../engine/eqdata.js';
 import { addTourText } from '../tour.js';
 import { gliding } from '../glide.js';
 
@@ -106,6 +106,83 @@ export function vesselYield(f, V, T, cycles) {
   return leanYield(rxn, f.props.mix, { V, T, cycles });
 }
 
+/* ------------------------------------------------------------------ the two rates (`rates: true`) */
+
+/**
+ * The forward barrier of each reaction in kJ/mol. It is chosen to show how temperature acts on the two directions, not a measured value;
+ * the reverse barrier is this minus ΔH, so the two rate constants always divide to the K (van 't Hoff) the vessel already uses.
+ */
+export const EA_FWD = Object.freeze({ haber: 100, n2o4: 60 });
+
+/**
+ * Forward and reverse rates of a vessel's gases, by mass action on their pressures: forward = kf × (each reactant's pressure to its
+ * coefficient), reverse = kr × (each product's). kf follows the forward barrier with temperature, kr = kf ÷ K, and iron powder multiplies
+ * both by the same factor the vessel's settling already uses. Relative units: only how they compare, and how they change, mean anything.
+ */
+export function leanRates(rxn, n, V, T, catalyst = false) {
+  const kf = Math.exp(-((EA_FWD[rxn.id] ?? 80) * 1000 / R_GAS) * (1 / T - 1 / rxn.Tref)) * (catalyst ? LEAN_CAT : 1);
+  const kr = kf / leanK(rxn, T);
+  const pr = leanPressures(rxn, n, V, T);
+  let fw = kf; let rv = kr;
+  for (const [sp, nu] of Object.entries(rxn.species)) { if (nu < 0) fw *= Math.pow(pr[sp], -nu); else rv *= Math.pow(pr[sp], nu); }
+  return { fw, rv };
+}
+
+const RATE_CACHE = new Map();
+/** The two rates before the change and at every tick after it, the rate both had at the start (the unit of the window's events), and a scale. */
+export function rateRun(r) {
+  const key = keyOf(r.f);
+  let c = RATE_CACHE.get(key);
+  if (c) return c;
+  const { rxn, base, res, st } = r;
+  const settledBase = r.f.props.settled !== false;
+  const before = leanRates(rxn, base.n, base.V, base.T, Boolean(r.f.props.catalyst));
+  const after = [];
+  for (let tt = 0; tt <= VESSEL_TICKS; tt++) after.push(leanRates(rxn, leanAt(rxn, res, tt).n, res.post.V, res.post.T, Boolean(st.catalyst)));
+  const unit = settledBase ? before.fw : leanRates(rxn, res.eq.n, res.post.V, res.post.T, Boolean(st.catalyst)).fw;
+  let top = settledBase ? Math.max(before.fw, before.rv) : 0;
+  for (const q of after) top = Math.max(top, q.fw, q.rv);
+  c = { before: settledBase ? before : null, after, unit, top: top * 1.08 };
+  RATE_CACHE.set(key, c);
+  if (RATE_CACHE.size > 200) RATE_CACHE.delete(RATE_CACHE.keys().next().value);
+  return c;
+}
+
+/** The ink of each direction: the same on the rate graph and on the rings the window draws round a reacting molecule. */
+export const FWD_INK = AMBER;
+export const REV_INK = '#dcd6cc';
+/** The room the rate graph takes under the rest of the vessel. */
+export const RATE_BLOCK = 15;
+
+/** The rate graph: forward and reverse against the same time axis as the amounts, the change at the dotted line. */
+function paintRates(ctx, F, r, x, y, w, h) {
+  frame(ctx, F, x, y, w, h);
+  const LAB = 15.5; const dw = w - LAB;
+  const run = rateRun(r);
+  const X = t => x + ((t + BEFORE) / (VESSEL_TICKS + BEFORE)) * dw;
+  const Y = v => y + h - 1 - (v / run.top) * (h - 2.4);
+  ctx.strokeStyle = DIM; ctx.setLineDash([1, 3]);
+  ctx.beginPath(); ctx.moveTo(F.x(X(0)), F.y(y)); ctx.lineTo(F.x(X(0)), F.y(y + h)); ctx.stroke(); ctx.setLineDash([]);
+  const ends = [];
+  for (const [key, ink, name] of [['fw', FWD_INK, 'forward'], ['rv', REV_INK, 'reverse']]) {
+    ctx.strokeStyle = ink; ctx.lineWidth = Math.max(1.6, F.len(0.3)); ctx.beginPath();
+    let started = false;
+    const to = (t, v) => { const px = F.x(X(t)); const py = F.y(Y(v)); if (!started) { ctx.moveTo(px, py); started = true; } else ctx.lineTo(px, py); };
+    if (run.before) { to(-BEFORE, run.before[key]); to(0, run.before[key]); }
+    for (let tt = 0; tt <= r.t; tt++) to(tt, run.after[tt][key]);
+    ctx.stroke(); ctx.lineWidth = 1;
+    ends.push({ name, ink, y: Y(run.after[r.t][key]) });
+  }
+  // Each line's name at its end, pushed apart where the two meet.
+  ends.sort((a, b) => a.y - b.y);
+  const sz = F.size(2.1, 5.6);
+  const gap = Math.max(3.2, (sz / F.len(1)) * 1.15);
+  ends[0].y = Math.max(y + 1.8, Math.min(ends[0].y, y + h - 1.8 - gap));
+  ends[1].y = Math.min(y + h - 1.8, Math.max(ends[1].y, ends[0].y + gap));
+  for (const e of ends) say(ctx, e.name, F.x(x + dw) + 3, F.y(e.y), sz, { color: e.ink, weight: 700, maxW: F.len(LAB - 2) });
+  say(ctx, 'reactions per second', F.x(x) + 3, F.y(y) + sz * 0.75, sz, { color: DUST, maxW: F.len(dw * 0.6) });
+}
+
 /* ------------------------------------------------------------------ painting */
 
 function frame(ctx, F, x, y, w, h) {
@@ -133,6 +210,7 @@ function paintWindow(ctx, F, r, x, y, w, h, clock = 0) {
   const frac = Math.min(1, (gliding(r.f, 'vol') ?? r.res.post.V) / p.Vmax);
   const gy = y + h * (1 - frac); const gh = y + h - gy;
   const { kinds, total } = spheres(r);
+  const centres = [];
   if (gy > y + 0.2) {
     ctx.strokeStyle = DUST; ctx.lineWidth = Math.max(1.5, F.len(0.5));
     ctx.beginPath(); ctx.moveTo(F.x(x), F.y(gy)); ctx.lineTo(F.x(x + w), F.y(gy)); ctx.stroke();
@@ -154,14 +232,46 @@ function paintWindow(ctx, F, r, x, y, w, h, clock = 0) {
         const cx = x + ((cell0 % cols) + 0.5) * cw + (g() - 0.5) * cw * 0.34 + d.dx * cw * 0.3;
         const cy = gy + (Math.floor(cell0 / cols) + 0.5) * ch + (g() - 0.5) * ch * 0.34 + d.dy * ch * 0.3;
         ctx.beginPath(); ctx.arc(F.x(cx), F.y(cy), Math.max(1.6, F.len(rad)), 0, Math.PI * 2); ctx.fill();
+        centres.push({ sp, cx, cy, rad });
       }
     }
   }
+  if (p.rates && clock) paintEvents(ctx, F, r, centres, clock);
   const sz = F.size(2.2, 5.8);
   say(ctx, `particles ${total}`, F.x(x), F.y(y + h + 2.4), sz, { color: DUST, weight: 700, maxW: F.len(w + 3) });
   if (p.cap2 === 'pressure') say(ctx, `pressure ${Math.round(r.now.P)} atm`, F.x(x), F.y(y + h + 5.3), sz, { color: DUST, maxW: F.len(w + 3) });
   else {
     say(ctx, `before ${spheres(r).before}`, F.x(x), F.y(y + h + 5.3), sz, { color: DUST, maxW: F.len(w + 3) });
+  }
+}
+
+/**
+ * The reactions happening in the window. Every so often a reactant molecule is ringed in the forward ink (it is meeting the others and
+ * joining) or a product molecule in the reverse ink (it is coming apart), as many of each per second as the vessel's two rates give
+ * (1.2 a second each for the vessel as it stood at the start). Which molecule is ringed is chosen by the clock, so a still vessel holds still.
+ */
+function paintEvents(ctx, F, r, centres, clock) {
+  const run = rateRun(r);
+  const now = run.after[r.t];
+  const SLOT = 0.125; const LIFE = 0.5;
+  const reac = centres.filter(c => (r.rxn.species[c.sp] ?? 0) < 0);
+  const prod = centres.filter(c => (r.rxn.species[c.sp] ?? 0) > 0);
+  const h = (a, b) => { let v = Math.imul(a ^ 0x9e3779b9, 2654435761) ^ Math.imul(b + 0x85ebca6b, 2246822519); v ^= v >>> 13; v = Math.imul(v, 3266489917); v ^= v >>> 16; return (v >>> 0) / 4294967296; };
+  const s0 = Math.floor((clock - LIFE) / SLOT); const s1 = Math.floor(clock / SLOT);
+  for (const [k, list, rate, ink] of [[0, reac, now.fw, FWD_INK], [1, prod, now.rv, REV_INK]]) {
+    if (!list.length) continue;
+    const lam = Math.min(8, 1.2 * (rate / run.unit)) * SLOT;
+    for (let sl = s0; sl <= s1; sl++) {
+      const count = Math.floor(lam + h(sl, k * 7 + 1));
+      for (let j = 0; j < count; j++) {
+        const age = clock - (sl + h(sl, k * 7 + 2 + j)) * SLOT;
+        if (age < 0 || age > LIFE) continue;
+        const c = list[Math.floor(h(sl * 13 + j, k + 5) * list.length)];
+        ctx.strokeStyle = ink; ctx.globalAlpha = 1 - age / LIFE; ctx.lineWidth = Math.max(1.2, F.len(0.3));
+        ctx.beginPath(); ctx.arc(F.x(c.cx), F.y(c.cy), Math.max(3, F.len(c.rad * (1.6 + age * 1.6))), 0, Math.PI * 2); ctx.stroke();
+        ctx.globalAlpha = 1; ctx.lineWidth = 1;
+      }
+    }
   }
 }
 
@@ -216,7 +326,8 @@ function paintGraph(ctx, F, r, x, y, w, h) {
   for (const e of ends) {
     say(ctx, `${r.rxn.names[e.s]} ${amt(e.v)}`, F.x(x + dw) + 3, F.y(e.y), F.size(2.3, 5.8), { color: GAS_INK[e.s], weight: 700, maxW: F.len(LAB - 2) });
   }
-  say(ctx, 'time', F.x(x + dw) - 2, F.y(y + h) - sz * 0.8, sz, { color: DIM, align: 'right' });
+  // Left of the middle: the right end of the graph is where a touch vessel prints its answer bands.
+  say(ctx, 'time →', F.x(x + dw * 0.42), F.y(y + h) - sz * 0.8, sz, { color: DIM, align: 'center' });
 }
 
 /** The scale: Q as a needle, K as a line, on a log scale that goes up by tens. */
@@ -249,7 +360,8 @@ function paintScale(ctx, F, r, x0, x1) {
 
 /* ------------------------------------------------------------------ touching the particles (`touch: true`) */
 
-const STRIP_Y = 44.6; const STRIP_H = 9.4; const SLOT_W = 29;
+// The strip stands below the scale's tick labels, so the amounts printed over it never meet them.
+const STRIP_Y = 47.6; const STRIP_H = 9.4; const SLOT_W = 29;
 const WIN = { x: 3.5, y: PLOT_Y, w: 24, h: 17 };
 
 /** The controls a touch vessel offers, in the order they stand along the strip under the graph. */
@@ -388,6 +500,15 @@ function paintVessel(ctx, f, state, b) {
   }
   paintScale(ctx, F, r, 3.5, w - 3.5);
   if (p.touch) paintTouch(ctx, F, f, r, state);
+  if (p.rates) {
+    const y0 = f.size.h - RATE_BLOCK + 1;
+    paintRates(ctx, F, r, px, y0, w - px - 3.5, RATE_BLOCK - 2.5);
+    if (hasWin) {
+      say(ctx, 'ring in the window:', F.x(3.5), F.y(y0 + 2), F.size(1.9, 5.4), { color: DUST, maxW: F.len(25) });
+      say(ctx, 'molecules joining', F.x(3.5), F.y(y0 + 5.4), F.size(1.9, 5.4), { color: FWD_INK, weight: 700, maxW: F.len(25) });
+      say(ctx, 'a molecule splitting', F.x(3.5), F.y(y0 + 8.8), F.size(1.9, 5.4), { color: REV_INK, weight: 700, maxW: F.len(25) });
+    }
+  }
 }
 
 function run(state, fid) {
@@ -428,7 +549,8 @@ const DIAL_SPECS = {
  * `dials` is `{add: {name, max, step}, take: {...}, vol: {min, max, step}, temp: {...}, inert: {...}, cat: {...}, cycles: {...}, pick: {labels}}`
  * (only the dials a stage needs); `addSp`/`takeSp` the gas the add/take dials work on; `picks` the menu a `pick` dial offers, each
  * `{label, st}`. `unit` is the moles one sphere stands for; `axis` the decades the scale spans; `catalyst: true` fits a vessel with iron powder
- * that no dial can take off.
+ * that no dial can take off; `rates: true` adds a graph of the forward and reverse rates under the vessel, and rings the molecules reacting
+ * in the window at those rates.
  */
 export function vesselFixture(id, at, o) {
   const rxn = LEAN_RXNS[o.rxn];
@@ -441,11 +563,11 @@ export function vesselFixture(id, at, o) {
   const w = o.w ?? (window ? 100 : 70);
   const Vs = [o.V0, o.dials?.vol?.max, o.dials?.vol?.min].filter(v => v != null);
   return {
-    id, kind: 'vessel', label: o.title, at: { ...at }, size: { w, h: vesselHeight(nd) }, runLabel: 'Run', dials,
+    id, kind: 'vessel', label: o.title, at: { ...at }, size: { w, h: vesselHeight(nd) + (o.touch ? 3 : 0) + (o.rates ? RATE_BLOCK : 0) }, runLabel: 'Run', dials,
     props: {
       hidden: ['t', ...(o.touch ? ['add', 'take', 'vol', 'temp', 'inert'].filter(k => dials[k]) : [])], touch: Boolean(o.touch), ...(o.answer ? { answer: o.answer } : {}), top: DIALS_TOP, rxn: o.rxn, mix: o.mix, V0: o.V0, T0: o.T0, settled: o.settled !== false, unit: o.unit ?? 0.05, window,
       Vmax: o.Vmax ?? Math.max(...Vs), axis: o.axis, cap2: o.cap2 ?? 'before', addSp: o.addSp, takeSp: o.takeSp,
-      picks: o.picks || [], yield: Boolean(o.yield), catalyst: Boolean(o.catalyst), ...(o.ymax ? { ymax: o.ymax } : {})
+      picks: o.picks || [], yield: Boolean(o.yield), catalyst: Boolean(o.catalyst), rates: Boolean(o.rates), ...(o.ymax ? { ymax: o.ymax } : {})
     }
   };
 }

@@ -26,6 +26,7 @@ import { remember, recall } from '../../engine/predict.js';
 import { KSP, molarSolubility, dissolveState, solubilityWithCommon } from '../../engine/eqdata.js';
 import { pansTable, plaqueFixture, note, pieceIn, dialValue } from '../../table/kits/pans.js';
 import { beakerFixture, kspFormFixture, beakerRead, formExpression, formSpecies, sci, ionText, SCOOP } from '../../table/kits/pans-beaker.js';
+import { surfaceFixture } from '../../table/kits/pans-surface.js';
 
 import { clipFixture } from '../../table/kits/pans-clips.js';
 import { choiceFixture, pickable } from '../../table/kits/pans-choice.js';
@@ -98,10 +99,13 @@ export const STAGES = [
     prompt: 'After how many scoops of CaF₂ is the water saturated?',
     widget,
     table: pansTable({
-      fixtures: [beakerFixture('jar', { x: 75, y: 27 }, { salt: S1_SALT, scoops: true, title: 'CaF₂ in water' })]
+      fixtures: [
+        beakerFixture('jar', { x: 40, y: 27 }, { salt: S1_SALT, scoops: true, title: 'CaF₂ in water' }),
+        surfaceFixture('face', { x: 112, y: 27 }, { of: 'jar', h: 43 })
+      ]
     }),
     hints: [
-      'Look at the two ion meters and the beaker floor after each scoop.',
+      'Look at the two ion meters, the beaker floor and the close-up of the crystal after each scoop.',
       'Watch the two ion meters and the solid collecting on the bottom after each scoop.',
       'Stop once a new scoop leaves both ion meters unchanged.'
     ],
@@ -115,7 +119,7 @@ export const STAGES = [
     reward: {
       log: 'The meters stopped rising once solid stayed on the floor.',
       title: 'Saturated',
-      body: 'Eventually the ion meters stopped rising and extra solid sat on the bottom. Water holding all the dissolved solid it can is saturated—solid and ions are at equilibrium.'
+      body: 'Once solid stayed on the floor, ions landed on the crystal as fast as they left it, so the meters stopped rising. Water holding all the salt it can is saturated: solid and ions are at equilibrium.'
     }
   },
 
@@ -291,12 +295,13 @@ export const STAGES = [
           salt: 'BaSO4', total: S6_TOTAL, showDissolved: true,
           common: { ion: 'anion', list: S6_LIST, label: 'Sulfate added', labels: S6_LABELS },
           title: 'Saturated BaSO₄'
-        })
+        }),
+        surfaceFixture('face', { x: 42, y: 74 }, { of: 'b', h: 40 })
       ],
       zones: { slots: [{ id: 'ans', label: 'What happens', at: { x: 112, y: 66 }, size: { w: 46, h: 14 } }] }
-    }, { h: 78 }),
+    }, { h: 96 }),
     hints: [
-      'Look at the Ba²⁺ meter, "Dissolved salt", and the solid on the bottom as sulfate is added.',
+      'Look at the Ba²⁺ meter, "Dissolved salt", the solid on the bottom and the crystal close-up as sulfate is added.',
       'Watch the Ba²⁺ meter, "Dissolved salt", and the solid on the bottom as you add sulfate.',
       'See whether adding sulfate dissolves more BaSO₄ or forces some out as solid.'
     ],
@@ -312,7 +317,7 @@ export const STAGES = [
     reward: {
       log: 'Added sulfate drove BaSO₄ out of solution as a solid.',
       title: 'Common-Ion Effect',
-      body: 'Extra sulfate raised Q above Ksp, forcing BaSO₄ out as a solid (precipitate) until Q returned to Ksp. This is the common-ion effect.'
+      body: 'Extra sulfate raised Q above Ksp: ions landed on the crystal faster than they left, so BaSO₄ came out as solid (a precipitate) until Q was back at Ksp. This is the common-ion effect.'
     }
   },
 

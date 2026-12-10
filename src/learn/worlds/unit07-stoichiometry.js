@@ -18,7 +18,7 @@ export const UNIT_07 = {
   place: 'Foundry works',
   title: 'Stoichiometry and Reactions',
   line: 'Chemical equations, reaction types, and stoichiometry.',
-  brief: 'Practice balancing chemical equations, identifying reaction types, determining limiting reactants, and calculating reaction stoichiometry across nine benches.',
+  brief: 'Practice balancing chemical equations, identifying reaction types, determining limiting reactants, and calculating reaction stoichiometry across eight benches.',
 
   quests: [
     {
@@ -65,15 +65,6 @@ export const UNIT_07 = {
       stageCount: 13,
       status: 'live',
       module: () => import('../quests/unit07/q6-stoich.js')
-    },
-    {
-      id: 'q7-titrate',
-      title: 'Titration',
-      line: "Count the acid in the pickling tank.",
-      arena: 'bench',
-      stageCount: 6,
-      status: 'live',
-      module: () => import('../quests/unit07/q7-titrate.js')
     },
     {
       id: 'q8-kinds',

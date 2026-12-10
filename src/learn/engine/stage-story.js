@@ -76,7 +76,6 @@ export const STAGE_STORY = {
   'q4-balance': { 1: 'Balance the foundry\'s furnace equation so every atom counts.' },
   'q5-ionic': { 1: 'Find which ions turned the foundry\'s waste pond cloudy.' },
   'q6-stoich': { 1: 'Check if 40 tons of ore can really yield 50 tons of iron.' },
-  'q7-titrate': { 1: 'Measure the acid strength in the foundry\'s metal-cleaning tank.' },
   'q8-kinds': { 1: 'Sort the foundry\'s furnace logs by reaction type.' },
   'q9-hsab': { 1: 'Separate the mixed metals in the foundry\'s waste vat.' },
 
@@ -96,6 +95,7 @@ export const STAGE_STORY = {
   'q3-weak': { 1: 'Find why one acid tank is far harsher than another with the same amount.' },
   'q4-structure': { 1: 'See how a molecule\'s structure makes an acid strong or weak.' },
   'q5-salts': { 1: 'Check if the neutralized waste tank water is actually safe.' },
+  'q9-titrate': { 1: 'Measure the marsh acid concentration with a burette and see how indicators work.' },
   'q6-titrate': { 1: 'Track the pH curve as you neutralize the marsh\'s worst tank.' },
   'q7-buffer': { 1: 'Build a buffer mix that protects the fort\'s intake from acid spikes.' },
   'q8-capacity': { 1: 'First check how pH shifts acetic acid’s two forms, then test how much acid the fort’s buffer can absorb.' },

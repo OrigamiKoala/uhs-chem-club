@@ -33,6 +33,7 @@ import { kFromDeltaG } from '../../engine/eqdata.js';
 
 import { clipFixture } from '../../table/kits/pans-clips.js';
 import { choiceFixture, pickable } from '../../table/kits/pans-choice.js';
+import { hillFixture } from '../../table/kits/pans-hill.js';
 export const meta = { stageCount: 7 };
 
 export const VOCABULARY = [
@@ -57,6 +58,8 @@ const sigK = v => (v >= 100 ? v.toPrecision(3) : v >= 1 ? v.toPrecision(3) : v.t
 // Stages 1 and 2: model reactions A ⇌ B, 1.00 mol/L of A at the start, T = 298 K.
 const DG_PREDICT = 8;
 const PANS2 = [{ id: 'p1', dG: -3 }, { id: 'p2', dG: 8 }, { id: 'p3', dG: 2 }];
+/** The hill under stage 2 is of a reaction none of the cards names, so it shows why without matching a card. */
+const HILL_DG = -6;
 const CARD_OF = { p1: 'tm3', p2: 't8', p3: 't2' };
 const CARD_LABEL = { tm3: 'ΔG° −3 kJ/mol', t8: 'ΔG° +8 kJ/mol', t2: 'ΔG° +2 kJ/mol' };
 const read2 = dG => settledAt(MODEL_PAN, dG, T_BENCH);
@@ -148,15 +151,19 @@ export const STAGES = [
         tag('t8', CARD_LABEL.t8, { x: 75, y: 66.5 }),
         tag('t2', CARD_LABEL.t2, { x: 112, y: 66.5 })
       ],
-      fixtures: PANS2.map((p, i) => kbarsFixture(p.id, { x: 24 + i * 50, y: 23 }, { title: `Vessel ${i + 1}`, sys: MODEL_PAN, cols: [{ dG: p.dG }], w: 44, h: 42 })),
+      fixtures: [
+        ...PANS2.map((p, i) => kbarsFixture(p.id, { x: 24 + i * 50, y: 23 }, { title: `Vessel ${i + 1}`, sys: MODEL_PAN, cols: [{ dG: p.dG }], w: 44, h: 42 })),
+        // Another reaction, not one of the three: why a lower ΔG° leaves more product. Molecules climb out of a deep well less often.
+        hillFixture('hill', { x: 75, y: 90 }, { dG: HILL_DG, w: 96, h: 30, title: 'Energy hill of another reaction' })
+      ],
       zones: {
         slots: PANS2.map((p, i) => ({ id: `s${i + 1}`, label: `Vessel ${i + 1} card`, at: { x: 24 + i * 50, y: 51 }, size: { w: 26, h: 9 } }))
       }
-    }, { h: 74 }),
+    }, { h: 108 }),
     hints: [
-      'Look at the equilibrium product and reactant bars on all three vessels.',
-      'Compare how much product each vessel holds with the ΔG° values on the cards.',
-      'A more negative ΔG° produces more product at equilibrium.'
+      'Look at the equilibrium product and reactant bars on all three vessels, and at the hill below them.',
+      'On the hill, compare how crowded each well is with how deep it sits, and count the climbs each way.',
+      'Climbs out of a deep well are rarer, so the deeper side keeps more molecules; ΔG° is how much deeper the product well is.'
     ],
     check(state) {
       const t = state.table;

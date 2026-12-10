@@ -185,9 +185,9 @@ function paintRace(ctx, f, state, bx) {
     put(ctx, `${ionText(nameAcid(ca))} + ${ionText(baseShort(cb))}`, F.x(98), F.y(17 + i * 4.8), sz(2.7, 7.8), { align: 'left', color: TEXT, maxW: F.len(50) });
     put(ctx, String(l.n), F.x(163), F.y(17 + i * 4.8), sz(2.9, 8.2), { align: 'right', color: AMBER, weight: 700 });
   });
-  ctx.fillStyle = ACID_INK; ctx.beginPath(); ctx.arc(F.x(99.2), F.y(49.5), F.len(1.0), 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = ACID_INK; ctx.fillRect(F.x(99.2) - F.len(1.0), F.y(49.5) - F.len(1.0), F.len(2.0), F.len(2.0));
   put(ctx, 'holds a proton', F.x(102), F.y(49.5), sz(2.3, 6.6), { align: 'left', color: DUST });
-  ctx.fillStyle = BASE_INK; ctx.beginPath(); ctx.arc(F.x(99.2), F.y(54.0), F.len(1.0), 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = BASE_INK; ctx.fillRect(F.x(99.2) - F.len(1.0), F.y(54.0) - F.len(1.0), F.len(2.0), F.len(2.0));
   put(ctx, 'holds none', F.x(102), F.y(54.0), sz(2.3, 6.6), { align: 'left', color: DUST });
 }
 

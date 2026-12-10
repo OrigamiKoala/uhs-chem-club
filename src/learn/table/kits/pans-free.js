@@ -150,7 +150,7 @@ function paintPulls(ctx, f, state, b) {
   row('ΔH', r.dH, 13.6, AMBER);
   row('TΔS', r.TdS, 21.2, PHOS);
   ctx.strokeStyle = DIM; ctx.beginPath(); ctx.moveTo(F.x(X(0)), F.y(11)); ctx.lineTo(F.x(X(0)), F.y(28.5)); ctx.stroke();
-  say(ctx, `bars to one scale, at ${r.T} K`, F.x(2.5), F.y(h - 3.4), F.size(2.0, 5.8), { color: DIM, maxW: F.len(hasWater ? bw : w - 17) });
+  say(ctx, `one scale, ${r.T} K`, F.x(2.5), F.y(h - 3.4), F.size(2.0, 5.8), { color: DIM, maxW: F.len(hasWater ? bw : w - 17) });
   if (hasWater) {
     // The beaker: 500 g of water with a thermometer; the thermometer reads the water's start until Run is pressed.
     const bx = w * 0.5 + 1; const bwid = w * 0.5 - 4;

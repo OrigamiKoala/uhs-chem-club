@@ -72,6 +72,15 @@ export const UNIT_09 = {
       module: () => import('../quests/unit09/q5-salts.js')
     },
     {
+      id: 'q9-titrate',
+      title: 'Titration',
+      line: 'Measure an unknown acid with a burette and see how indicators switch color.',
+      arena: 'bench',
+      stageCount: 8,
+      status: 'live',
+      module: () => import('../quests/unit09/q9-titrate.js')
+    },
+    {
       id: 'q6-titrate',
       title: 'Titration Curves',
       line: 'The Fifth reported the moment a tank was neutral; find what a titration curve shows.',

@@ -982,17 +982,17 @@ export const QUEST_STORY = {
     ],
     pin: 'No, this is not possible. 40 tons of ore make at most 28 tons of iron.'
   },
-  'unit07/q7-titrate': {
+  'unit09/q9-titrate': {
     scene: 'burette-count',
     role: 'Station Fix',
-    mystery: 'The foundry\'s cleaning tank holds an acid of unknown strength. How can we measure its concentration?',
+    mystery: 'A marsh sample holds an acid of unknown concentration. How can we measure it?',
     beats: [
       { to: 0.24, say: 'A burette adds a known base to the acid in measured amounts. Its reading tracks the volume added.' },
       { to: 0.5, say: 'Each mole of OH⁻ neutralizes one mole of H⁺ — so an acid like H₂SO₄ that releases two H⁺ needs twice as much base.' },
-      { to: 0.74, say: 'When all the acid has reacted, that is the equivalence point. Where the indicator changes color is the endpoint; a good indicator changes close to the equivalence point.' },
-      { to: 0.95, say: 'Dividing the moles of acid neutralized by the acid\'s volume in liters gives its concentration: 0.180 mol/L for the tank.' }
+      { to: 0.74, say: 'An indicator changes color when its molecules lose H⁺. Where it changes is the endpoint; a good indicator matches its endpoint to the equivalence point.' },
+      { to: 0.95, say: 'Dividing the moles of acid neutralized by the acid\'s volume in liters gives its concentration: 0.180 mol/L for the sample.' }
     ],
-    pin: 'Titration showed the cleaning tank\'s HCl acid is 0.180 mol/L.'
+    pin: 'Titration showed the marsh HCl sample is 0.180 mol/L.'
   },
   'unit07/q8-kinds': {
     scene: 'furnace-log',

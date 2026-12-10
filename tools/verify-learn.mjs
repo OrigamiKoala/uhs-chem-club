@@ -363,7 +363,7 @@ function checkStageTable(q, mod) {
     'unit09/q3-weak': /\b(weak acids?|strong acids?|ioniz\w*|percent ionization|Ka|pKa|Kb)\b/,
     'unit09/q4-structure': /\b(conjugate bases?|inductive effect)\b/i,
     'unit09/q5-salts': /\b(salt hydrolysis|hydrolys\w*|buffers?|titrat\w*|equivalence)\b/i,
-    'unit09/q6-titrate': /\b(titration curves?|equivalence points?|half-equivalence points?|indicators?|polyprotic)\b/i,
+    'unit09/q6-titrate': /\b(titration curves?|half-equivalence points?|polyprotic)\b/i,
   };
   const withheldRx = WITHHELD_VOCAB[q.key];
 

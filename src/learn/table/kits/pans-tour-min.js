@@ -72,6 +72,10 @@ addTourText({
       ? 'Read the settled bars and use the formula with the calculator.'
       : 'Press "Run" on each vessel to see how much product forms.'
   ),
+  'pans:meet': T('Close-up', f => `Molecules fly and bounce; a ring marks two meeting. Press "${f?.runLabel || 'Double'}" and compare the counts.`),
+  'pans:swap': T('Close-up', 'One reaction, close up: watch which atoms end up together.'),
+  'pans:hill': T('Energy hill', 'A molecule reacts by climbing over the top; a ringed dot is climbing now.'),
+  'pans:surface': T('Crystal close-up', 'Ions break off the crystal (amber ring) and land back on it (pale ring).'),
   'pans:pulls': T('Energy Bars', f =>
     f?.props?.water
       ? 'Press "Run" to dissolve the salt and compare the ΔH and TΔS bars.'
@@ -130,6 +134,10 @@ demo('fx_pulls', 'q8-free', 3, { max: 3 });
 demo('fx_stack', 'q8-free', 5, { max: 4 });
 demo('pc_pans_eqn', 'q8-free', 5, { max: 4 });
 demo('fx_clip', 'q1-both', 1, { max: 1 });
+demo('fx_meet', 'q2-k', 2, { max: 1 });
+demo('fx_swap', 'q5-ice', 0, { max: 1 });
+demo('fx_hill', 'q6-lean', 4, { max: 2 });
+demo('fx_surface', 'q7-dissolve', 0, { max: 2 });
 demo('pc_pans_note', 'q1-both', 1, { max: 2 });
 demo('pc_pans_tag', 'q2-k', 0, { max: 2 });
 demo('pc_pans_arw', 'q1-both', 5, { max: 2 });

@@ -39,6 +39,10 @@ import './ph-solid.js';
 import './ph-transfer.js';
 import './ph-pairs.js';
 import './ph-hydro.js';
+import './ph-meet.js';
+import './ph-react.js';
+import './ph-titr.js';
+import './ph-ind.js';
 
 export const PH_KIT_ID = 'ph';
 export const PH_BOUNDS = HEAT_BOUNDS;
@@ -86,7 +90,7 @@ const piece3d = (p, state, c) => {
  * In a flask the spheres are the molecules and ions its legend names. Left as spheres over the plate: the instruments whose spheres are the
  * atoms of one drawn molecule (pour, transfer) or marks on a strip, burette or rig.
  */
-const GLASS_KINDS = new Set(['phflask', 'phmix', 'phneut', 'phrace', 'phscale', 'phsolid', 'phpairs', 'phhydro']);
+const GLASS_KINDS = new Set(['phflask', 'phmix', 'phneut', 'phrace', 'phscale', 'phsolid', 'phpairs', 'phhydro', 'phmeet', 'phreact', 'phtitr', 'phind']);
 
 /** The species each ink of a flask's window stands for, from its own legend (`windowSpecies`). */
 function inkSpecies(f) {
@@ -174,3 +178,7 @@ export { transferParts, transferRead, takeSlot } from './ph-transfer.js';
 export { solidFixture, solidRead, solidAfter, saturatedSpheres } from './ph-solid.js';
 export { pairsFixture, swapScene, countRead } from './ph-pairs.js';
 export { hydroFixture, hydroScene, hydroRarity } from './ph-hydro.js';
+export { meetFixture, meetStart, meetStep, meetTally, MEET } from './ph-meet.js';
+export { reactFixture, reactCounts } from './ph-react.js';
+export { titrFixture, titrCounts } from './ph-titr.js';
+export { indFixture, indRead } from './ph-ind.js';

@@ -77,7 +77,7 @@ function paintWindow(ctx, F, r, x, y, w, h, tracer, clock, shown) {
     const isB = stateOfParticle(r.hist, i, shown);
     ctx.fillStyle = isB ? B_INK : A_INK;
     ctx.beginPath(); ctx.arc(F.x(cx), F.y(cy), Math.max(2, F.len(rad)), 0, Math.PI * 2); ctx.fill();
-    const flipped = tracer && clock && shown > 0 && [0, 1, 2].some(k => shown - k > 0 && stateOfParticle(r.hist, i, shown - k) !== stateOfParticle(r.hist, i, shown - k - 1));
+    const flipped = clock && shown > 0 && [0, 1, 2].some(k => shown - k > 0 && stateOfParticle(r.hist, i, shown - k) !== stateOfParticle(r.hist, i, shown - k - 1));
     if (flipped) {
       ctx.strokeStyle = AMBER; ctx.lineWidth = Math.max(1, F.len(0.25));
       ctx.beginPath(); ctx.arc(F.x(cx), F.y(cy), Math.max(3, F.len(rad * 1.5)), 0, Math.PI * 2); ctx.stroke(); ctx.lineWidth = 1;
@@ -122,7 +122,7 @@ function paintPlot(ctx, F, f, r, x, y, w, h) {
     }
     ctx.lineWidth = 1;
     ctx.setLineDash([]); ctx.globalAlpha = 1;
-    say(ctx, 'dashed: Stage 1', F.x(x + w) - 3, F.y(y) + sz * 0.7, sz, { color: DUST, align: 'right' });
+    say(ctx, 'dashed: Stage 1', F.x(x + w) - 3, F.y(y + h) - sz * 0.7, sz, { color: DUST, align: 'right' });
   }
   draw(t => n - r.hist.b[t], A_INK);
   draw(t => r.hist.b[t], B_INK);
@@ -133,7 +133,48 @@ function paintPlot(ctx, F, f, r, x, y, w, h) {
   say(ctx, `${bLab}`, F.x(x + w * 0.56), F.y(y) + sz * 0.7, sz, { color: B_INK, weight: 700, maxW: F.len(w * 0.38) });
   // The time reached.
   ctx.strokeStyle = DIM; ctx.beginPath(); ctx.moveTo(F.x(X(r.t)), F.y(y)); ctx.lineTo(F.x(X(r.t)), F.y(y + h)); ctx.stroke();
-  say(ctx, 'time (s)', F.x(x + w) - 3, F.y(y + h) + sz * 1.0, sz, { color: DUST, align: 'right' });
+  // Under the plot, unless the ringed particles' strip stands there; then just inside its top right corner, clear of the curve labels.
+  if (p.tracer) say(ctx, 'time (s) →', F.x(x + w) - 3, F.y(y) + sz * 1.9, sz, { color: DUST, align: 'right' });
+  else say(ctx, 'time (s)', F.x(x + w) - 3, F.y(y + h) + sz * 1.0, sz, { color: DUST, align: 'right' });
+}
+
+/** The height of the rate graph a pan with `rates` draws under its amounts, and the room it takes with its gap. */
+export const RATE_H = 11;
+export const RATE_ROOM = RATE_H + 2.5;
+/** Ticks averaged for one point of the rate graph; the graph prints changes per 10 s. */
+const RATE_SPAN = 20;
+
+/** Changes each way per 10 s at tick t, averaged over the last RATE_SPAN ticks (fewer at the very start). */
+export function ratesAt(hist, t) {
+  let f = 0, v = 0, k = 0;
+  for (let i = Math.max(1, t - RATE_SPAN + 1); i <= t; i++) { f += hist.fwd[i]; v += hist.rev[i]; k++; }
+  return k ? { fwd: (f * 10) / k, rev: (v * 10) / k } : { fwd: 0, rev: 0 };
+}
+
+/**
+ * The rate graph: how many particles change each way per 10 s, against the same time axis as the amounts. The forward line (A turning to B)
+ * is in A's colour, the reverse in B's. It is the reason the amount curves go flat: they stop moving when the two lines meet.
+ */
+function paintRates(ctx, F, f, r, x, y, w, h) {
+  frame(ctx, F, x, y, w, h);
+  const p = f.props;
+  let top = 0;
+  for (let t = 1; t <= PAN_TICKS; t++) { const q = ratesAt(r.hist, t); top = Math.max(top, q.fwd, q.rev); }
+  top = Math.max(4, Math.ceil(top / 4) * 4);
+  const X = t => x + (t / PAN_TICKS) * w;
+  const Y = v => y + h - (v / top) * (h - 1);
+  for (const [key, ink] of [['fwd', A_INK], ['rev', B_INK]]) {
+    ctx.strokeStyle = ink; ctx.lineWidth = Math.max(1.4, F.len(0.3)); ctx.beginPath();
+    for (let t = 1; t <= r.t; t++) { const px = F.x(X(t)); const py = F.y(Y(ratesAt(r.hist, t)[key])); if (t === 1) ctx.moveTo(px, py); else ctx.lineTo(px, py); }
+    ctx.stroke(); ctx.lineWidth = 1;
+  }
+  ctx.strokeStyle = DIM; ctx.beginPath(); ctx.moveTo(F.x(X(r.t)), F.y(y)); ctx.lineTo(F.x(X(r.t)), F.y(y + h)); ctx.stroke();
+  const sz = F.size(2.1, 5.6);
+  const aShort = p.aName ?? 'A'; const bShort = p.bName ?? 'B';
+  const narrow = w < 50;
+  say(ctx, 'changes per 10 s', F.x(x) + 3, F.y(y) + sz * 0.7, sz, { color: DUST, maxW: F.len(w * 0.5) });
+  say(ctx, narrow ? `${aShort[0]}→${bShort[0]}` : `${aShort}→${bShort}`, F.x(x + w) - 3, F.y(y) + sz * 0.7, sz, { color: A_INK, weight: 700, align: 'right', maxW: F.len(w * 0.42) });
+  say(ctx, narrow ? `${bShort[0]}→${aShort[0]}` : `${bShort}→${aShort}`, F.x(x + w) - 3, F.y(y) + sz * 1.9, sz, { color: B_INK, weight: 700, align: 'right', maxW: F.len(w * 0.42) });
 }
 
 /** Eight rows, one per ringed particle; a cell per tick over the last forty, orange for A and blue for B. */
@@ -160,13 +201,15 @@ function paintPan(ctx, f, state, b) {
   const hasWin = p.window !== false;
   const ww = hasWin ? 30 : 0;
   const px = hasWin ? ww + 7 : 3.5;
-  const ph = p.tracer ? h - top - 30 : h - top - 11;
+  const extra = p.rates ? RATE_ROOM : 0;
+  const ph = (p.tracer ? h - top - 30 : h - top - 11) - extra;
   if (hasWin) paintWindow(ctx, F, r, 3.5, top, ww, p.tracer ? ph : Math.min(ph, ww * 0.75), p.tracer, b.clock || 0, shownTick(f, r, b.clock || 0, b.scope || ""));
   paintPlot(ctx, F, f, r, px, top, w - px - 3.5, ph);
   if (p.tracer) {
     paintStrip(ctx, F, r, px, top + ph + 5, w - px - 3.5, 13.5);
-    say(ctx, `8 ringed particles (orange = ${p.aName ?? 'A'}, blue = ${p.bName ?? 'B'})`, F.x(px), F.y(top + ph + 2.6), F.size(2.1, 5.8), { color: DUST, maxW: F.len(w - px - 3.5) });
+    say(ctx, 'the 8 ringed particles, second by second', F.x(px), F.y(top + ph + 2.6), F.size(2.1, 5.8), { color: DUST, maxW: F.len(w - px - 3.5) });
   }
+  if (p.rates) paintRates(ctx, F, f, r, px, top + ph + (p.tracer ? 18.5 : 0) + 2.5, w - px - 3.5, RATE_H);
   const y = h - 3.6;
   const sz = F.size(2.3, 6);
   const aName = p.aName ?? 'A';
@@ -201,14 +244,15 @@ registerFixture('pan', {
 
 /**
  * A pan. `kf` is the chance per tick that a particle of A turns to B and `kr` that a particle of B turns back; `b0` the particles of B at the
- * start; `start` the tick the pan has already been run to. Options: `tracer`, `window: false`, `tallies: false`, `ghost: {b0, seed}`.
+ * start; `start` the tick the pan has already been run to. Options: `tracer`, `window: false`, `tallies: false`, `rates` (a graph of the
+ * changes per 10 s each way, under the amounts), `ghost: {b0, seed}`.
  */
-export function panFixture(id, at, { kf, kr, b0 = 0, n = 48, seed = 1, start = 0, tracer = false, window = true, tallies = true, ghost = null, title = 'Vessel', aName = 'A', bName = 'B', w = null, h = null } = {}) {
-  const size = { w: w ?? (window ? 100 : 50), h: h ?? (tracer ? 60 : window ? 44 : 44) };
+export function panFixture(id, at, { kf, kr, b0 = 0, n = 48, seed = 1, start = 0, tracer = false, window = true, tallies = true, rates = false, ghost = null, title = 'Vessel', aName = 'A', bName = 'B', w = null, h = null } = {}) {
+  const size = { w: w ?? (window ? 100 : 50), h: (h ?? (tracer ? 60 : 44)) + (rates ? RATE_ROOM : 0) };
   return {
     id, kind: 'pan', label: title, at: { ...at }, size, runLabel: 'Run',
     dials: { t: { min: 0, max: PAN_TICKS, step: PAN_STEP, value: start, label: 'Time' } },
-    props: { hidden: ['t'], kf, kr, b0, n, seed, tracer, window, tallies, aName, bName, ...(ghost ? { ghost } : {}) }
+    props: { hidden: ['t'], kf, kr, b0, n, seed, tracer, window, tallies, rates, aName, bName, ...(ghost ? { ghost } : {}) }
   };
 }
 

@@ -10,7 +10,11 @@
  *   g   far apart, flying in straight lines and bouncing off the glass; in an open glass a gas marked `escape` rises out and is gone.
  * A REACTION is played, not cut to: given what the glass held before and what it holds after, particles that are in both stay (a
  * spectator ion stays where it was; a dissolved ion that ends up in a solid travels to its place in the lattice); particles that are used
- * up gather in small groups and meet; the products appear where they met and then take their own phase's motion.
+ * up gather in small groups and meet. Where they meet their bonds break: each used particle comes apart into its atoms, and every atom
+ * flies to its own place in a product particle, matched element by element (`regroupLinks`), so the products are visibly built from the
+ * reactants' own atoms. A product stands complete once its atoms have arrived, then takes its own phase's motion. The drawn counts are
+ * a few particles rounded from the bench's amounts, so they need not conserve atoms: an atom with no place fades where it stood, and a
+ * product with a place no atom fills grows in, as every product did before atoms were regrouped.
  *
  * WHAT IT DOES NOT DO. Nothing here decides a figure. What is in the glass, in what phase and how many, is the bench's planner's answer,
  * passed in by the kit (`table/kits/vessel-dress.js`). Nothing is graded from it, and `3D Off` keeps the flat picture.
@@ -25,6 +29,9 @@
 
 import { molecule, ionsOf, isMetal, speciesKey, splitCharge } from './molecules3d.js';
 import { pourTimeline } from './pour-timeline.js';
+import { regroupLinks } from './regroup.js';
+
+export { regroupLinks };
 
 const TAU = Math.PI * 2;
 // Slow enough to follow by eye: pouring stays brisk (pour-timeline.js), while the reaction itself unfolds clearly.
@@ -32,6 +39,7 @@ const POUR_DUR = 0.7;    // seconds a poured sample takes to drop into the flask
 const FALL = 0.45;       // seconds one particle takes to fall from a container's mouth to its place in the glass
 const MEET = 2.4;        // seconds reactants swim and meet before transforming/precipitating
 const GROW = 0.9;        // seconds a product takes to appear
+const FLY = 1.3;         // seconds the freed atoms take to fly from the broken reactants to their places in the products
 const SETTLE = 1.5;      // seconds a particle takes to reach its place in a solid
 const FADE = 0.75;       // seconds a used-up particle takes to fade
 const ESCAPE_DUR = 3.8;  // seconds a finite gas-evolution cloud rises and finishes
@@ -498,6 +506,8 @@ export function createVessel(THREE, { own = m => m, mats = {}, shape = 'beaker',
     const parts = st.parts;
     for (const p of parts) {
       p.age += dt;
+      if (p.fly) { if (p.fly.to) p.fly.t = Math.min(1, p.fly.t + dt / FLY); continue; }
+      if (p.hold > 0) { p.hold = Math.max(0, p.hold - dt); continue; }
       if (p.dying) continue;
       // A poured particle waits in its container until its turn, then falls from the mouth into the vessel before swimming/meeting.
       if (p.dropT != null && p.dropT < 0) {
@@ -609,7 +619,7 @@ export function createVessel(THREE, { own = m => m, mats = {}, shape = 'beaker',
       }
     }
     // Products grow in where their reactants met.
-    for (const p of parts) if (p.grow < 1) p.grow = Math.min(1, p.grow + dt / GROW);
+    for (const p of parts) if (p.grow < 1 && !(p.hold > 0)) p.grow = Math.min(1, p.grow + dt / GROW);
   }
 
   const tmpQ = new THREE.Quaternion(); const axis = new THREE.Vector3();
@@ -657,6 +667,26 @@ export function createVessel(THREE, { own = m => m, mats = {}, shape = 'beaker',
     };
     for (const p of st.parts) {
       if (p.dropT != null && p.dropT < 0) continue; // still in its container
+      if (p.fly) {
+        if (isCrates || (p.fly.to && !(p.fly.to.hold > 0))) continue;
+        // A loose atom: from where its bond broke to its place in the product, on an arc, taking the size it has there.
+        let pos = p.fly.from; let size = p.fly.size;
+        if (p.fly.to) {
+          const goal = placeOf(p.fly.to, p.fly.j);
+          const k = ease(p.fly.t);
+          const lift = Math.sin(Math.PI * k) * st.u * 0.6;
+          pos = [0, 1, 2].map(i => p.fly.from[i] + (goal.pos[i] - p.fly.from[i]) * k + (i === 1 ? lift : 0));
+          size = p.fly.size + (goal.size - p.fly.size) * k;
+        }
+        const fade = p.dying ? Math.max(0, 1 - p.dying) : 1;
+        if (fade <= 0.01) continue;
+        v.set(pos[0], pos[1], pos[2]); sc.set(size * fade, size * fade, size * fade); m4.compose(v, q0, sc);
+        balls.setMatrixAt(bi, m4);
+        balls.setColorAt(bi, col.copy(colourOfHex(p.mol.atoms[0].colour)));
+        bi++;
+        continue;
+      }
+      if (p.hold > 0) continue; // its atoms are still on their way
       let g = p.grow < 1 ? 0.25 + 0.75 * ease(p.grow) : 1;
       if (p.dying) g *= Math.max(0, 1 - p.dying);
       if (p.leaving && !st.finiteEscape && p.pos[1] > top) g *= clamp(1 - (p.pos[1] - top) / (h * 0.35), 0, 1);
@@ -1051,9 +1081,9 @@ export function createVessel(THREE, { own = m => m, mats = {}, shape = 'beaker',
     }
     st.showClock = 0;
     const hasFiniteEsc = st.finiteEscape && nowDescs.some(d => d.entry?.escape);
-    st.escapeAt = st.pourTotal + MEET;
+    st.escapeAt = st.pourTotal + MEET + FLY;
     st.escapeDur = ESCAPE_DUR;
-    st.showEnd = Math.max(st.tl ? st.tl.doneAt : 0, st.pourTotal + MEET + GROW + SETTLE, hasFiniteEsc ? st.escapeAt + st.escapeDur : 0);
+    st.showEnd = Math.max(st.tl ? st.tl.doneAt : 0, st.pourTotal + MEET + FLY + GROW + SETTLE, hasFiniteEsc ? st.escapeAt + st.escapeDur : 0);
     st.cloudyAt = st.pourTotal + MEET * 0.6;
     if (st.cloudy) setLiquid(st.level, st.liquidTint, false);
     const afterDescs = [...nowDescs, ...solventFor(spec, nowDescs, st.u)];
@@ -1074,17 +1104,42 @@ export function createVessel(THREE, { own = m => m, mats = {}, shape = 'beaker',
       } else made.push(d);
     }
     const used = [...pool.values()].flat();
-    // Products meet where their reactants met: group the used particles, one group per product particle.
-    const groups = made.length ? Array.from({ length: made.length }, () => []) : [];
     used.sort((a, b) => a.pos[0] - b.pos[0] || a.pos[2] - b.pos[2]);
-    used.forEach((p, i) => { if (groups.length) groups[Math.floor((i * groups.length) / used.length)].push(p); });
-    const meets = groups.map(g => {
-      if (!g.length) return pointIn(floor + 0.004, Math.max(floor + 0.004, (st.level > floor + 0.002 ? st.level : top) * 0.8), innerMin * 0.08, rand);
-      const c = [0, 0, 0]; for (const p of g) for (let i = 0; i < 3; i++) c[i] += (p.dropTo || p.pos)[i] / g.length;
-      return c;
-    });
-    for (const [gi, g] of groups.entries()) for (const p of g) { p.from = [...(p.dropTo || p.pos)]; p.meet = meets[gi]; }
-    for (const p of used) if (!p.meet) { p.from = [...(p.dropTo || p.pos)]; p.meet = [...(p.dropTo || p.pos)]; }
+    const startOf = p => p.dropTo || p.pos;
+    let meets; let links = null;
+    if (st.style !== 'crates') {
+      // Products are built from the used particles' own atoms (water and crates are never taken apart).
+      const donors = used.filter(p => !p.solvent);
+      const builds = made.map(d => (d.solvent ? { atoms: [] } : molecule(d.key)));
+      const plan = regroupLinks(donors.map(p => ({ atoms: p.mol.atoms, at: startOf(p) })), builds);
+      links = plan.links.map(row => row.map(l => (l ? [donors[l[0]], l[1]] : null)));
+      meets = plan.centres.map(c => c || pointIn(floor + 0.004, Math.max(floor + 0.004, (st.level > floor + 0.002 ? st.level : top) * 0.8), innerMin * 0.08, rand));
+      // Each used particle swims towards the products it feeds, stopping short so the particles meeting there do not sit inside each other.
+      const goals = new Map();
+      links.forEach((row, i) => { for (const l of row) if (l) { if (!goals.has(l[0])) goals.set(l[0], []); goals.get(l[0]).push(meets[i]); } });
+      for (const p of used) {
+        const from = startOf(p);
+        p.from = [...from];
+        const g = goals.get(p);
+        if (!g) { p.meet = [...from]; continue; }
+        const c = [0, 1, 2].map(i => g.reduce((a, q) => a + q[i], 0) / g.length);
+        const dx = from[0] - c[0]; const dy = from[1] - c[1]; const dz = from[2] - c[2];
+        const dist = Math.hypot(dx, dy, dz) || 1;
+        const stand = Math.min(dist, p.mol.radius * st.u * 1.15);
+        p.meet = [c[0] + (dx / dist) * stand, c[1] + (dy / dist) * stand, c[2] + (dz / dist) * stand];
+      }
+    } else {
+      // Crates stand for moles, not particles: they gather in groups and the products grow where they met.
+      const groups = made.length ? Array.from({ length: made.length }, () => []) : [];
+      used.forEach((p, i) => { if (groups.length) groups[Math.floor((i * groups.length) / used.length)].push(p); });
+      meets = groups.map(g => {
+        if (!g.length) return pointIn(floor + 0.004, Math.max(floor + 0.004, (st.level > floor + 0.002 ? st.level : top) * 0.8), innerMin * 0.08, rand);
+        const c = [0, 0, 0]; for (const p of g) for (let i = 0; i < 3; i++) c[i] += startOf(p)[i] / g.length;
+        return c;
+      });
+      for (const [gi, g] of groups.entries()) for (const p of g) { p.from = [...startOf(p)]; p.meet = meets[gi]; }
+      for (const p of used) if (!p.meet) { p.from = [...startOf(p)]; p.meet = [...startOf(p)]; }
+    }
     // Precipitating ions swim and collide in small clumps during MEET, then settle to the bottom lattice at swap().
     if (precip.length) {
       const nClumps = Math.max(1, Math.ceil(precip.length / 3));
@@ -1097,7 +1152,7 @@ export function createVessel(THREE, { own = m => m, mats = {}, shape = 'beaker',
         for (const p of cl) { p.from = [...(p.dropTo || p.pos)]; p.meet = [...mid]; }
       }
     }
-    st.pending = { made, meets, used, precip };
+    st.pending = { made, meets, used, precip, links };
     st.parts = [...next, ...used];
     // Matched particles that change phase head for their new place after meeting.
     for (const p of next) if (p.phase === 's') { p.home = null; p.homeQ = null; }
@@ -1112,6 +1167,9 @@ export function createVessel(THREE, { own = m => m, mats = {}, shape = 'beaker',
    */
   function reconcile(spec, nowDescs, still) {
     const rand = st.rand;
+    // A regrouping still under way ends where it was going: loose atoms go, the products they were building stand complete.
+    st.parts = st.parts.filter(p => !p.fly);
+    for (const p of st.parts) p.hold = 0;
     const want = [...nowDescs, ...solventFor(spec, nowDescs, st.u)];
     const pool = new Map();
     for (const p of st.parts) { if (p.dying) continue; const k = `${p.solvent ? '~' : ''}${p.key}|${p.phase}`; if (!pool.has(k)) pool.set(k, []); pool.get(k).push(p); }
@@ -1154,18 +1212,65 @@ export function createVessel(THREE, { own = m => m, mats = {}, shape = 'beaker',
   /** The moment reactants meet: they go, the products appear, and every solid particle is given its place. */
   function swap() {
     const rand = st.rand;
-    const { made, meets, used, precip = [] } = st.pending;
+    const { made, meets, used, precip = [], links = null } = st.pending;
     const born = made.map((d, i) => { const p = makeParticle(d, rand, meets[i]); p.grow = 0; return p; });
-    for (const p of used) { p.meet = null; p.dying = 0.0001; }
     for (const p of precip) { p.meet = null; }
+    const flyers = [];
+    if (links) {
+      // The bonds of each used particle break: its atoms become loose balls where they stood, each flying to its place in a product.
+      const at = (p, ai, k) => { v.set(p.mol.atoms[ai].x * k, p.mol.atoms[ai].y * k, p.mol.atoms[ai].z * k).applyQuaternion(p.quat); return [p.pos[0] + v.x, p.pos[1] + v.y, p.pos[2] + v.z]; };
+      const kOf = p => st.u * (p.entry?.scale ?? 1);
+      const sizeOf = (p, ai) => p.mol.atoms[ai].r * (p.mol.single ? 1.15 : 1.05);
+      const taken = new Set();
+      born.forEach((b, i) => {
+        const row = links[i] || [];
+        const full = row.length > 0 && row.every(Boolean);
+        if (full) { b.grow = 1; b.hold = FLY; } else if (row.some(Boolean)) b.hold = FLY;
+        row.forEach((l, j) => {
+          if (!l) return;
+          const [src, ai] = l;
+          taken.add(`${used.indexOf(src)}|${ai}`);
+          flyers.push(loose(src.mol.atoms[ai], at(src, ai, kOf(src)), sizeOf(src, ai) * kOf(src), b, j));
+        });
+      });
+      // An atom with no place in any product fades where it stood.
+      used.forEach((p, ui) => {
+        if (p.solvent) return;
+        p.mol.atoms.forEach((a, ai) => {
+          if (taken.has(`${ui}|${ai}`)) return;
+          const f = loose(a, at(p, ai, kOf(p)), sizeOf(p, ai) * kOf(p), null, -1);
+          f.dying = 0.0001;
+          flyers.push(f);
+        });
+      });
+      for (const p of used) { p.meet = null; p.dying = p.solvent ? 0.0001 : 1; }
+    } else for (const p of used) { p.meet = null; p.dying = 0.0001; }
     const all = [...st.next, ...born];
     const homesBefore = new Map(all.filter(p => p.phase === 's' && p.home).map(p => [p, p.home]));
     prepareHomes(all);
     for (const p of all) if (p.phase === 's') {
       if (!homesBefore.has(p) || homesBefore.get(p) !== p.home) { p.from = [...p.pos]; p.fromQ = p.quat.clone(); p.settle = 0; }
     }
-    st.parts = [...all, ...used];
+    st.parts = [...all, ...used.filter(p => p.dying < 1), ...flyers];
     st.pending = null;
+  }
+
+  /** A loose atom flying from where its bond broke to place `j` of product `to` (null: it has no place and only fades). */
+  function loose(atom, pos, size, to, j) {
+    const p = {
+      key: `atom:${atom.el}`, phase: 'g', entry: null, solvent: false, escape: false, fly: { t: 0, from: [...pos], size, to, j },
+      mol: { atoms: [{ ...atom, x: 0, y: 0, z: 0 }], bonds: [], radius: atom.r, charge: 0, single: false },
+      pos: [...pos], vel: [0, 0, 0], quat: new THREE.Quaternion(), seed: 0, spinAxis: [0, 1, 0],
+      age: 0, grow: 1, settle: 1, home: null, homeQ: null, from: null, fromQ: null, meet: null, dying: 0, leaving: false
+    };
+    return p;
+  }
+
+  /** Where place `j` of product `b` is now, and the size of the ball there. */
+  function placeOf(b, j) {
+    const a = b.mol.atoms[j]; const k = st.u * (b.entry?.scale ?? 1);
+    v.set(a.x * k, a.y * k, a.z * k).applyQuaternion(b.quat);
+    return { pos: [b.pos[0] + v.x, b.pos[1] + v.y, b.pos[2] + v.z], size: a.r * k * (b.mol.single ? 1.15 : 1.05) };
   }
 
   /** Where the lid stands while the glass is open for a pour: lifted, then set aside behind the glass. */
@@ -1188,7 +1293,7 @@ export function createVessel(THREE, { own = m => m, mats = {}, shape = 'beaker',
       st.level = lv;
       st.gasFloor = Math.max(st.gasFloor, lv);
     } else if (st.liquidFromProduct) {
-      const k = ease(clamp((st.showClock - (st.pourTotal + MEET)) / (GROW + 0.35), 0, 1));
+      const k = ease(clamp((st.showClock - (st.pourTotal + MEET + FLY)) / (GROW + 0.35), 0, 1));
       lv = floor + (Math.round(k * 200) / 200) * (st.levelTarget - floor);
       st.level = lv;
       st.gasFloor = Math.max(st.gasFloor, lv);
@@ -1220,7 +1325,7 @@ export function createVessel(THREE, { own = m => m, mats = {}, shape = 'beaker',
       for (const p of st.parts) if (p.escape && !st.sealed) p.dying = Math.max(p.dying, 0.0001);
     }
     for (const p of st.parts) if (p.dying) p.dying += dt / FADE;
-    if (st.parts.some(p => p.dying >= 1)) st.parts = st.parts.filter(p => !(p.dying >= 1));
+    if (st.parts.some(p => p.dying >= 1 || (p.fly && p.fly.to && !(p.fly.to.hold > 0)))) st.parts = st.parts.filter(p => !(p.dying >= 1) && !(p.fly && p.fly.to && !(p.fly.to.hold > 0)));
     step(dt);
     draw();
   }
@@ -1235,7 +1340,8 @@ export function createVessel(THREE, { own = m => m, mats = {}, shape = 'beaker',
     setLiquid(st.level, st.liquidTint, st.cloudy);
     resetLid();
     cloudGroup.visible = false;
-    st.parts = st.parts.filter(p => !p.dying && !(st.finiteEscape && p.escape && !st.sealed));
+    st.parts = st.parts.filter(p => !p.dying && !p.fly && !(st.finiteEscape && p.escape && !st.sealed));
+    for (const p of st.parts) p.hold = 0;
     for (const p of st.parts) { if (p.dropTo && p.dropT != null && p.dropT < 1) p.pos = [...p.dropTo]; p.dropT = 1; p.meet = null; p.grow = 1; if (p.phase === 's' && p.home) { p.settle = 1; p.pos = [...p.home]; p.quat.copy(p.homeQ); } }
   }
 

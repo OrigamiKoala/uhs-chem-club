@@ -18,6 +18,9 @@
 /** Where the strip sits on the table when a stage does not say: the top-right corner. */
 export const RECORDER_BOX = { at: { x: 84, y: 10 }, size: { w: 30, h: 18 } };
 
+/** A parked recorder (tiny placeholder in a corner on benches without a paper strip) is never drawn or clicked. */
+export const isParkedRecorder = box => Boolean(box?.hidden) || (Boolean(box?.size) && box.size.w <= 8 && box.size.h <= 6);
+
 export const emptyRecorder = (box = null) => ({
   rows: [],
   tool: null,

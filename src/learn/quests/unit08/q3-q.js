@@ -75,7 +75,7 @@ const TV_AT = { x: 62, y: 22 };
 const SEAT_AT = { x: 62 - 59 + 14.5, y: 22 - 20 + 22 };
 const cardAt = i => ({ x: 18 + i * 28, y: 58 });
 
-const vessel = (system, q, extra = {}) => testVessel('tv', TV_AT, { system, q, ...extra });
+const vessel = (system, q, extra = {}) => testVessel('tv', TV_AT, { system, q, rates: true, ...extra });
 const cardOf = (system, c, i, extra = {}) => mixCard(c.id, c.label, cardAt(i), system, c.amounts, extra);
 const seated = (system, id, label, amounts, extra = {}) => mixCard(id, label, SEAT_AT, system, amounts, { fixed: true, zone: 'slot:tv.seat', ...extra });
 
@@ -245,7 +245,7 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 5 */
   (() => {
-    const tv = testVessel('tv', { x: 58, y: 22 }, { system: 'n2o4', q: true, w: 112 });
+    const tv = testVessel('tv', { x: 58, y: 22 }, { system: 'n2o4', q: true, rates: true, w: 112 });
     tv.fixture.props.gate = { fixtureDial: 'ans', dial: 'value', start: 4 };
     tv.fixture.props.gateMsg = 'Choose a mixture on "Makes more NO₂" first, then press "Run".';
     return {

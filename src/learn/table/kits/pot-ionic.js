@@ -26,6 +26,7 @@ import { buildLabContainer3d } from './pot-props3d.js';
 import { pourable, pourBusy } from './pour-show.js';
 import { IONS, ionText, pretty } from '../../engine/reactdata.js';
 import { mixOutcome, solution, SOLID_LOOK, SOLUTION_TINT } from '../../engine/reactdata-ionic.js';
+import { playClock } from './regroup-flat.js';
 
 const AMBER = PLATE_COLORS.amber;
 const DUST = PLATE_COLORS.dust;
@@ -208,7 +209,7 @@ export function ionPotFixture(id, at, o = {}) {
     }
   }
   return {
-    fixture: { id, kind: 'ionpot', label: title, at: { ...at }, size: { w, h }, dials, runLabel, props: { backdrop: true, ins, mixes, window, lamp, ctop: top, ...(mixes ? { grab: { mix: 3.4 }, dialIndent: 4.5 } : {}) } },
+    fixture: { id, kind: 'ionpot', label: title, at: { ...at }, size: { w, h }, dials, runLabel, props: { backdrop: true, live: window, ins, mixes, window, lamp, ctop: top, ...(mixes ? { grab: { mix: 3.4 }, dialIndent: 4.5 } : {}) } },
     slots, ins, size: { w, h }
   };
 }
@@ -311,6 +312,160 @@ function paintBulb(ctx, F, cx, cy, count, label) {
   say(ctx, label, x, y + F.len(6.5), F.size(2.1, 6), { align: 'center', color: DIM });
 }
 
+/**
+ * The AFTER panel while the two solutions mix, at `t` seconds after Mix (a loop of `MEET_CYCLE` seconds; reduced motion shows the end).
+ * Every ion starts where it stood in its own solution (the BEFORE panel's places, moved across) and ends where the panel leaves it. On
+ * the way:
+ *   - the ions of each formula unit of the solid swim to one place and meet; they stay together (an amber line joins them while they
+ *     touch) and sink as one into their places in the solid at the bottom;
+ *   - spectator ions meet too, a cation and an anion at a time, touch, and then drift apart again to where they stay dissolved;
+ *   - an H⁺ and an OH⁻ that meet become one water molecule.
+ * Pure: the places are `scatter`'s, as the still picture had them.
+ */
+const MEET_CYCLE = 9;
+const MEET = { stand: 1.2, swim: 2.2, touch: 0.8, go: 2.4 };
+const MEET_END = MEET.stand + MEET.swim + MEET.touch + MEET.go;
+export const MEET_TIMES = Object.freeze({ ...MEET, end: MEET_END });
+export function meetScene(r, { ax, py, half, wx }, t) {
+  const o = r.out;
+  const sa = solution(r.A.cat, r.A.an); const sb = solution(r.B.cat, r.B.an);
+  const ja = [...Array(o.units.a * sa.nCat).fill(r.A.cat), ...Array(o.units.a * sa.nAn).fill(r.A.an)];
+  const jb = [...Array(o.units.b * sb.nCat).fill(r.B.cat), ...Array(o.units.b * sb.nAn).fill(r.B.an)];
+  const dx = ax - wx;
+  const starts = [
+    ...scatter(`${r.sig}|a`, ja.length, wx + 0.6, py + 5, half - 1.2, 13.4, 4.6).map((q, i) => ({ ion: ja[i], x: q.x + dx, y: q.y })),
+    ...scatter(`${r.sig}|b`, jb.length, wx + half + 0.6, py + 5, half - 1.2, 13.4, 4.6).map((q, i) => ({ ion: jb[i], x: q.x + dx, y: q.y }))
+  ];
+  const dis = listOf(o.after);
+  const ends = scatter(`${r.sig}|after`, dis.length + o.water, ax + 0.6, py + 5, PANEL.w - 1.2, 13.4, 4.8);
+  const solid = o.solid && !r.filtered ? o.solid : null;
+  const slotOf = i => ({ x: ax + 3.6 + (i % 3) * 4.5, y: py + 21.4 + Math.floor(i / 3) * 4.2 });
+  // Who goes where: take ions of each kind in order.
+  const pool = new Map();
+  starts.forEach((s, i) => { if (!pool.has(s.ion)) pool.set(s.ion, []); pool.get(s.ion).push(i); });
+  const take = ion => pool.get(ion)?.shift();
+  const plan = starts.map(() => null);
+  const groups = [];
+  if (o.solid) {
+    const seq = packed(o.solid);
+    const slotsOf = { [o.solid.cat]: [], [o.solid.an]: [] };
+    seq.forEach((ion, i) => slotsOf[ion].push(i));
+    for (let u = 0; u < o.solid.units; u++) {
+      const g = [];
+      for (let k = 0; k < o.solid.nCat; k++) { const i = take(o.solid.cat); if (i != null) { g.push(i); plan[i] = { end: solid ? slotOf(slotsOf[o.solid.cat].shift()) : null, stay: true }; } }
+      for (let k = 0; k < o.solid.nAn; k++) { const i = take(o.solid.an); if (i != null) { g.push(i); plan[i] = { end: solid ? slotOf(slotsOf[o.solid.an].shift()) : null, stay: true }; } }
+      groups.push(g);
+    }
+  }
+  let w = 0;
+  for (let k = 0; k < o.water; k++) {
+    const h = take('H'); const oh = take('OH');
+    const end = ends[dis.length + w++];
+    if (h != null) plan[h] = { end, water: true, lead: true };
+    if (oh != null) plan[oh] = { end, water: true };
+    groups.push([h, oh].filter(i => i != null));
+  }
+  dis.forEach((ion, k) => { const i = take(ion); if (i != null) plan[i] = { end: ends[k] }; });
+  // Spectators meet in pairs, a cation with an anion, and part again.
+  const spect = plan.map((p, i) => (p && !p.stay && !p.water ? i : -1)).filter(i => i >= 0);
+  const cats = spect.filter(i => IONS[starts[i].ion].q > 0); const ans = spect.filter(i => IONS[starts[i].ion].q < 0);
+  const pairs = [];
+  for (let k = 0; k < Math.min(cats.length, ans.length); k++) pairs.push([cats[k], ans[k]]);
+  // Each meeting gets its own place: the meetings are laid out as rows of touching discs (a cation between its anions), packed into
+  // the panel's water so no two meetings share space, and each meeting takes the free place nearest its members.
+  const D = 4.6; // centre-to-centre distance of two touching ions
+  // Spectators and water take the upper shelves and the solid's units the lowest, so a unit sinks without passing through anyone.
+  const meetsAll = [...pairs, ...groups.filter(g => g.length && !plan[g[0]].stay), ...groups.filter(g => g.length && plan[g[0]].stay)];
+  const rowOf = g => {
+    const c = g.filter(i => IONS[starts[i].ion].q > 0); const a = g.filter(i => IONS[starts[i].ion].q <= 0);
+    // A unit of the solid lines up as it will sit in the solid, so it sinks without its ions passing through each other.
+    if (plan[g[0]]?.stay && plan[g[0]].end) return g.slice().sort((p, q) => plan[p].end.x - plan[q].end.x);
+    return c.length === 1 && a.length === 2 ? [a[0], c[0], a[1]] : a.length === 1 && c.length === 2 ? [c[0], a[0], c[1]] : [...c, ...a];
+  };
+  const rows = meetsAll.map(rowOf);
+  const widths = rows.map(r => (r.length - 1) * D + 4.6);
+  const shelves = [py + 8, py + 13.2, py + 18.2];
+  const spots = [];
+  { let s = 0; let x = ax + 0.8;
+    rows.forEach((r, k) => {
+      if (x + widths[k] > ax + PANEL.w - 0.8) { s++; x = ax + 0.8; }
+      spots.push({ x: x + widths[k] / 2, y: shelves[Math.min(s, shelves.length - 1)] });
+      x += widths[k] + 0.6;
+    }); }
+  // Spread each shelf's spots across the panel's width.
+  for (const y of new Set(spots.map(q => q.y))) {
+    const ks = spots.map((q, k) => (q.y === y ? k : -1)).filter(k => k >= 0);
+    const used = ks.reduce((a, k) => a + widths[k], 0); const gap = (PANEL.w - 1.6 - used) / (ks.length + 1);
+    let x = ax + 0.8 + gap;
+    ks.forEach(k => { spots[k].x = x + widths[k] / 2; x += widths[k] + gap; });
+  }
+  // Which meeting goes to which spot: the least total swimming (few meetings, so try every order).
+  const cost = (k, q) => meetsAll[k].reduce((a, i) => a + Math.hypot(starts[i].x - q.x, starts[i].y - q.y), 0);
+  const fits = (k, q) => Math.abs(widths[k] - widths[spots.indexOf(q)]) < 0.01;
+  let best = null; let bestCost = Infinity;
+  const perm = (left, got, c) => {
+    if (c >= bestCost) return;
+    if (!left.length) { best = got.slice(); bestCost = c; return; }
+    const k = got.length;
+    left.forEach((q, j) => { if (!fits(k, q)) return; got.push(q); perm(left.filter((_, m) => m !== j), got, c + cost(k, q)); got.pop(); });
+  };
+  if (spots.length <= 7) perm(spots, [], 0); else best = spots;
+  const spotOf = new Map(meetsAll.map((g, k) => [g, best[k]]));
+  const rowFor = new Map(meetsAll.map((g, k) => [g, rows[k]]));
+  const meetAt = g => spotOf.get(g);
+  const touchOf = (g, m) => { const r = rowFor.get(g); return g.map(i => { const k = r.indexOf(i); return { x: m.x + (k - (r.length - 1) / 2) * D, y: m.y }; }); };
+  const k0 = ((t % MEET_CYCLE) + MEET_CYCLE) % MEET_CYCLE;
+  const ease = q => { const c = Math.max(0, Math.min(1, q)); return c * c * (3 - 2 * c); };
+  const kSwim = ease((k0 - MEET.stand) / MEET.swim);
+  const kTouch = k0 - MEET.stand - MEET.swim;
+  const kGo = ease((k0 - MEET.stand - MEET.swim - MEET.touch) / MEET.go);
+  // Ions crossing the panel pass each other in depth: one swimming right goes behind (arcs up, drawn a little smaller and first),
+  // one swimming left comes in front (arcs down, a little larger, drawn last).
+  const lerp = (a, b, q) => {
+    const dx = b.x - a.x; const z = Math.sign(dx) * Math.sin(Math.PI * q) * Math.min(1, Math.abs(dx) / 6);
+    const y = a.y + (b.y - a.y) * q;
+    return { x: a.x + dx * q, y: Math.min(Math.max(y, py + 16.4), Math.max(Math.min(y, py + 6.6), y - 2.6 * z)), z };
+  };
+  const wob = (i, amp) => ({ x: Math.sin(k0 * 1.7 + i * 2.1) * amp, y: Math.cos(k0 * 1.3 + i * 1.7) * amp });
+  const parts = []; const links = [];
+  const placed = new Set();
+  const meetingsOf = [...groups.map(g => ({ g, kind: 'stay' })), ...pairs.map(g => ({ g, kind: 'part' }))];
+  for (const { g, kind } of meetingsOf) {
+    if (!g.length) continue;
+    const m = meetAt(g);
+    const touch = touchOf(g, m);
+    const pos = g.map((i, k) => {
+      placed.add(i);
+      const sw = lerp(starts[i], touch[k], kSwim);
+      const end = plan[i].end;
+      if (kGo <= 0 || !end) return sw;
+      // Locked ions keep touching as they sink; spectators part, each to its own place.
+      if (kind === 'stay' && !plan[i].water) return lerp(touch[k], end, kGo);
+      return lerp(touch[k], end, kGo);
+    });
+    const water = plan[g[0]]?.water;
+    if (water && kTouch > 0) {
+      // H⁺ and OH⁻ have met: from here on they are one water molecule.
+      const end = plan[g[0]].end;
+      const at = kGo > 0 ? lerp(m, end, kGo) : m;
+      parts.push({ water: true, x: at.x, y: at.y, z: at.z });
+      continue;
+    }
+    if (kTouch > 0 && (kind === 'stay' || kGo <= 0)) for (let a = 1; a < pos.length; a++) links.push([pos[0].x, pos[0].y, pos[a].x, pos[a].y]);
+    g.forEach((i, k) => { if (solid || !plan[i].stay || kGo <= 0) parts.push({ ion: starts[i].ion, ...pos[k] }); });
+  }
+  starts.forEach((s, i) => {
+    if (placed.has(i) || !plan[i]) return;
+    const end = plan[i].end || s;
+    const at = lerp(s, end, ease((k0 - MEET.stand) / (MEET.swim + MEET.touch + MEET.go)));
+    const wb = k0 < MEET_END ? wob(i, 0.5) : { x: 0, y: 0 };
+    parts.push({ ion: s.ion, x: at.x + wb.x, y: at.y + wb.y });
+  });
+  parts.sort((p, q) => (q.z ?? 0) - (p.z ?? 0));
+  for (const q of parts) if (q.z) q.r = 2.25 * (1 - 0.14 * q.z);
+  return { parts, links, settled: k0 >= MEET_END };
+}
+
 function paintIonPot(ctx, f, state, b) {
   const F = frameOf(b);
   const read = ionPotRead(state, f.id);
@@ -345,13 +500,14 @@ function paintIonPot(ctx, f, state, b) {
     if (o.water) keyItems.push({ water: true });
     paintKey(ctx, F, keyItems, wx + 1, py + 20.4, PANEL.w - 1.5);
     if (r.ran) {
-      const dis = listOf(o.after);
-      scatter(`${r.sig}|after`, dis.length + o.water, ax + 0.6, py + 5, PANEL.w - 1.2, 13.4, 4.8).forEach((q, i) => {
-        if (i < dis.length) discOf(ctx, F.x(q.x), F.y(q.y), F.len(2.25), dis[i], true); else paintWater(ctx, F.x(q.x), F.y(q.y), F.len(2.1));
-      });
       if (solid && !r.filtered) {
         ctx.strokeStyle = DIM; ctx.beginPath(); ctx.moveTo(F.x(ax + 0.6), F.y(py + 18.7)); ctx.lineTo(F.x(ax + PANEL.w - 0.6), F.y(py + 18.7)); ctx.stroke();
-        packed(solid).forEach((ion, i) => discOf(ctx, F.x(ax + 3.6 + (i % 3) * 4.5), F.y(py + 21.4 + Math.floor(i / 3) * 4.2), F.len(2.15), ion, true));
+      }
+      // The mixing, played: every ion starts where it was in its own solution and ends where it is after (`meetScene`).
+      const S = meetScene(r, { ax, py, half, wx }, playClock(`ionpot|${f.id}`, `${r.sig}|${r.filtered ? 1 : 0}`, b.clock));
+      for (const l of S.links) { ctx.strokeStyle = AMBER; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(F.x(l[0]), F.y(l[1])); ctx.lineTo(F.x(l[2]), F.y(l[3])); ctx.stroke(); ctx.lineWidth = 1; }
+      for (const q of S.parts) {
+        if (q.water) paintWater(ctx, F.x(q.x), F.y(q.y), F.len(2.1)); else discOf(ctx, F.x(q.x), F.y(q.y), F.len(q.r ?? 2.25), q.ion, true);
       }
     } else {
       say(ctx, 'press Mix', F.x(ax + PANEL.w / 2), F.y(py + 12), F.size(2.1, 6), { align: 'center', color: DIM });
@@ -423,7 +579,8 @@ function ionPotVessels(f, state) {
     const ions = counts => Object.entries(counts).map(([id, n]) => ({ f: ionSpecies(id), phase: 'aq', n: n * K, label: ionText(id) }));
     const after = ions(o.after);
     if (o.solid && !r.filtered) for (const x of o.solid.ions) after.push({ f: ionSpecies(x.ion), phase: 's', n: x.n * K, label: ionText(x.ion) });
-    if (o.water) after.push({ f: 'H2O', phase: 'l', n: o.water * K, label: 'H₂O' });
+    // H₃O⁺ + OH⁻ → 2 H₂O: the hydrogen ion is drawn as the H₃O⁺ it is in water, so each meeting makes two water molecules.
+    if (o.water) after.push({ f: 'H2O', phase: 'l', n: o.water * K * 2, label: 'H₂O' });
     // Filtered: the solid has been lifted out, and the glass shows what is left at once.
     if (r.filtered) return [{ ...glass, liquid, solvent: false, sig: `${r.sig}|1|1`, contents: after }];
     return [{ ...glass, liquid, solvent: false, play: true, pours: ionPours(r), sig: `${r.sig}|1|0`, before: ionsPoured(r, K), contents: after }];
@@ -449,7 +606,7 @@ function ionPotVessels(f, state) {
   } else {
     const afterList = Object.entries(o.after).map(([id, n]) => ({ f: ionSpecies(id), phase: 'aq', n, label: ionText(id) }));
     if (o.solid && !r.filtered) for (const x of o.solid.ions) afterList.push({ f: ionSpecies(x.ion), phase: 's', n: x.n, label: ionText(x.ion) });
-    if (o.water) afterList.push({ f: 'H2O', phase: 'l', n: o.water, label: 'H₂O' });
+    if (o.water) afterList.push({ f: 'H2O', phase: 'l', n: o.water * 2, label: 'H₂O' });
     const afterLiq = { level: 0.66, ...(tint ? { tint } : {}), cloudy: Boolean(o.solid && !r.filtered) };
     out.push(r.filtered
       ? { ...afterGlass, liquid: afterLiq, sig: `${r.sig}|a1|1`, contents: afterList }

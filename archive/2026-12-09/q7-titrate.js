@@ -74,6 +74,7 @@ const ANS5 = SYS5.acid.M;
 const EQ6 = equivalenceMl(SYS6);
 const END6 = endpointMl(SYS6, MO, STEP);
 const UNIT6 = 0.00002;
+// Stages 4 and 5 show a close-up of a few ions meeting (`amounts: false`): a count of the acid's circles would give its amount.
 
 /* ------------------------------------------------------------------
    HELPERS
@@ -230,7 +231,7 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 4 */
   (() => {
-    const t = titratorFixture('tit', { x: 47, y: 32 }, { sys: SYS4, acidName: 'HCl' });
+    const t = titratorFixture('tit', { x: 50, y: 32 }, { sys: SYS4, acidName: 'HCl', window: true, amounts: false });
     return {
       id: 's4-unknown',
       title: 'The Acid in the Flask',
@@ -242,7 +243,7 @@ export const STAGES = [
       entry: { id: 'M', label: 'Concentration', unit: 'mol/L' },
       widget,
       table: potTable({
-        pieces: [indicatorCard('ph', PH, { x: 100, y: 24 })],
+        pieces: [indicatorCard('ph', PH, { x: 122, y: 30 })],
         fixtures: [t.fixture],
         zones: { slots: [...t.slots] }
       }),
@@ -269,7 +270,7 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 5 */
   (() => {
-    const t = titratorFixture('tit', { x: 47, y: 32 }, { sys: SYS5, acidName: 'H₂SO₄' });
+    const t = titratorFixture('tit', { x: 50, y: 32 }, { sys: SYS5, acidName: 'H₂SO₄', window: true, amounts: false });
     return {
       id: 's5-sulfuric',
       title: 'Sulfuric Acid',
@@ -277,8 +278,8 @@ export const STAGES = [
       entry: { id: 'M', label: 'Concentration', unit: 'mol/L' },
       widget,
       table: potTable({
-        pieces: [indicatorCard('ph', PH, { x: 100, y: 24 })],
-        fixtures: [t.fixture, plaqueFixture('facts', 'Sulfuric acid', { x: 118, y: 10 }, ['25.0 mL of sulfuric acid (H₂SO₄)', 'Compare its formula with HCl.'], { w: 56 })],
+        pieces: [indicatorCard('ph', PH, { x: 122, y: 30 })],
+        fixtures: [t.fixture, plaqueFixture('facts', 'Sulfuric acid', { x: 123, y: 10 }, ['25.0 mL of sulfuric acid (H₂SO₄)', 'Compare its formula with HCl.'], { w: 50 })],
         zones: { slots: [...t.slots] }
       }),
       hints: [
@@ -304,7 +305,7 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 6 */
   (() => {
-    const t = titratorFixture('tit', { x: 50, y: 32 }, { sys: SYS6, window: true, unit: UNIT6, acidName: 'acid' });
+    const t = titratorFixture('tit', { x: 50, y: 32 }, { sys: SYS6, window: true, unit: UNIT6, acidName: 'acid', dye: true });
     return {
       id: 's6-endpoint',
       title: 'An Early Indicator',

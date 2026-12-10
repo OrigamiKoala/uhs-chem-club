@@ -21,6 +21,9 @@ import { wobble } from '../../engine/phmotion.js';
 import { withDial } from './ph-replay.js';
 import { cellGrid, H_INK, OH_INK, ACID_INK, BASE_INK, ionText } from './ph-read.js';
 import { put, ball } from './ph-flask.js';
+import { WATER_INK } from './ph-pour.js';
+import { PROTON_INK } from './ph-pairs.js';
+import { memo, ease, clamp01 } from './ph-lens.js';
 import './ph-buffer-tour.js';
 
 const DUST = PLATE_COLORS.dust;
@@ -70,13 +73,18 @@ function paintMix(ctx, f, state, b) {
   ctx.strokeStyle = STEEL; ctx.strokeRect(Math.round(F.x(x)) + 0.5, Math.round(F.y(y)) + 0.5, Math.round(F.len(ww)), Math.round(F.len(wh)));
   const cells = cellGrid(p.cols * p.rows, p.cols, x + 0.6, y + 0.6, ww - 1.2, wh - 1.2);
   const g = mulberry32(p.seed);
+  const pour = pourPlay(f, state, b, r);
   const show = [];
   const kinds = [
     ['A', Math.max(0, r.Au - r.caughtA), BASE_INK, null], ['Ac', r.caughtA, BASE_INK, OH_INK],
     ['HA', Math.max(0, r.HAu - r.caughtHA), ACID_INK, null], ['HAc', r.caughtHA, ACID_INK, H_INK],
     ['H', r.H, H_INK, null], ['OH', r.OH, OH_INK, null]
   ];
-  for (const [, n, ink, ring] of kinds) for (let i = 0; i < n && show.length < cells.length; i++) show.push({ ink, ring });
+  // The spheres this pour made are the last of their kind: each is marked with what stood there before the pour reached it.
+  for (const [k, n, ink, ring] of kinds) {
+    const fresh = pour ? pour.fresh[k] || 0 : 0;
+    for (let i = 0; i < n && show.length < cells.length; i++) show.push({ ink, ring, k, fresh: i >= n - fresh ? n - 1 - i : -1 });
+  }
   if (p.sealed) {
     put(ctx, 'sealed', F.x(x + ww / 2), F.y(y + wh / 2), F.size(3, 7), { color: DIM, weight: 700 });
   } else {
@@ -84,8 +92,33 @@ function paintMix(ctx, f, state, b) {
       const c = cells[i];
       const R = Math.min(c.cw, c.ch) * 0.44;
       const wb = wobble(i, b.clock || 0); const jx = (g() - 0.5) * c.cw * 0.12 + wb.wx * c.cw * 0.5; const jy = (g() - 0.5) * c.ch * 0.12 + wb.wy * c.ch * 0.5;
-      ball(ctx, F.x(c.x + jx), F.y(c.y + jy), Math.max(1.4, F.len(R)), s.ink);
-      if (s.ring && !ctx.__ball && !ctx.__skip) { ctx.strokeStyle = s.ring; ctx.lineWidth = Math.max(1.4, F.len(0.32)); ctx.beginPath(); ctx.arc(F.x(c.x + jx), F.y(c.y + jy), Math.max(1.4, F.len(R)) + 0.8, 0, Math.PI * 2); ctx.stroke(); ctx.lineWidth = 1; }
+      const at = { x: c.x + jx, y: c.y + jy };
+      const play = s.fresh >= 0 ? pour.at(s.fresh) : null;
+      if (play) {
+        // Before the poured particle lands: what stood here (the buffer's own particle, or nothing). It falls from the top; on landing a
+        // proton moves, and the poured particle is left as a water for a moment.
+        const old = { Ac: ACID_INK, HAc: BASE_INK }[s.k];
+        const caught = Boolean(old);
+        const land = { x: at.x + (caught ? R * 1.6 : 0), y: at.y - (caught ? R * 0.9 : 0) };
+        if (play.fall < 1) {
+          if (old) ball(ctx, F.x(at.x), F.y(at.y), Math.max(1.4, F.len(R)), old);
+          const from = { x: land.x, y: y + 0.6 };
+          ball(ctx, F.x(from.x), F.y(from.y + (land.y - from.y) * ease(play.fall)), Math.max(1.3, F.len(R * 0.85)), pour.ink);
+          return;
+        }
+        if (caught) {
+          ball(ctx, F.x(at.x), F.y(at.y), Math.max(1.4, F.len(R)), play.hop < 1 ? old : s.ink);
+          ball(ctx, F.x(land.x), F.y(land.y), Math.max(1.2, F.len(R * 0.8)), play.hop < 1 ? pour.ink : WATER_INK);
+          if (play.hop < 1) {
+            // Added acid: the proton goes from H₃O⁺ to the base. Added base: from the acid to OH⁻.
+            const a = pour.acid ? land : at; const z = pour.acid ? at : land;
+            ball(ctx, F.x(a.x + (z.x - a.x) * ease(play.hop)), F.y(a.y + (z.y - a.y) * ease(play.hop)), Math.max(1, F.len(R * 0.4)), PROTON_INK);
+          }
+          if (play.hop < 1) return;
+        }
+      }
+      ball(ctx, F.x(at.x), F.y(at.y), Math.max(1.4, F.len(R)), s.ink);
+      if (s.ring && !ctx.__ball && !ctx.__skip) { ctx.strokeStyle = s.ring; ctx.lineWidth = Math.max(1.4, F.len(0.32)); ctx.beginPath(); ctx.arc(F.x(at.x), F.y(at.y), Math.max(1.4, F.len(R)) + 0.8, 0, Math.PI * 2); ctx.stroke(); ctx.lineWidth = 1; }
     });
     // The legend: a swatch and a name for every species drawn.
     const items = [];
@@ -102,7 +135,7 @@ function paintMix(ctx, f, state, b) {
       ctx.font = `500 ${size}px "Quantico", "JetBrains Mono", sans-serif`;
       const tu = (ctx.measureText(nm).width + sw + F.len(2.4)) / u;
       if (cx + tu > x + ww && cx > x) { cx = x; cy += 3.3; }
-      ctx.fillStyle = ink; ctx.beginPath(); ctx.arc(F.x(cx) + sw / 2, F.y(cy), sw / 2, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = ink; ctx.fillRect(F.x(cx), F.y(cy) - sw / 2, sw, sw);
       put(ctx, nm, F.x(cx) + sw + F.len(0.6), F.y(cy), size, { align: 'left', color: DUST });
       cx += tu;
     }
@@ -128,6 +161,31 @@ function paintMix(ctx, f, state, b) {
   }
 }
 const TEXTC = PLATE_COLORS.text;
+
+const FALL = 0.8; const HOP = 0.4; const STAGGER = 0.05;
+/**
+ * The pour that has just been made, played: how many of each kind of sphere it made (`fresh`), the ink of what was poured, and for the
+ * j-th new sphere of a kind, how far its poured particle has fallen and its proton has moved. Null when no pour is playing.
+ */
+function pourPlay(f, state, b, r) {
+  const m = memo(f, b);
+  const clock = b.clock || 0;
+  const key = `${r.na}|${r.nb}`;
+  if (m.key == null || (r.na < m.na || r.nb < m.nb)) { m.key = key; m.na = r.na; m.nb = r.nb; m.at = -99; m.fresh = null; return null; }
+  if (key !== m.key) {
+    const acid = r.na > m.na;
+    const was = { ...f, dials: { ...f.dials, na: { ...f.dials.na, value: m.na }, nb: { ...f.dials.nb, value: m.nb } } };
+    const p0 = mixRead({ fixtures: { [f.id]: was } }, f.id);
+    m.fresh = { Ac: Math.max(0, r.caughtA - p0.caughtA), HAc: Math.max(0, r.caughtHA - p0.caughtHA), H: Math.max(0, r.H - p0.H), OH: Math.max(0, r.OH - p0.OH) };
+    m.acid = acid; m.at = clock; m.key = key; m.na = r.na; m.nb = r.nb;
+  }
+  const u = clock - m.at;
+  if (!m.fresh || u > FALL + HOP + STAGGER * 12 + 0.2) return null;
+  return {
+    fresh: m.fresh, acid: m.acid, ink: m.acid ? H_INK : OH_INK,
+    at: j => { const t = u - STAGGER * j; return { fall: clamp01(t / FALL), hop: clamp01((t - FALL) / HOP) }; }
+  };
+}
 
 function run(state, fid) {
   const r = mixRead(state, fid);

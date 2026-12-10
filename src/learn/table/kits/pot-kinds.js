@@ -22,6 +22,8 @@ import { frameOf, topOf, say, slab } from './pot-draw.js';
 import { seatedIn, dialAt } from './pot-read.js';
 import { contentTop } from './heat-draw.js';
 import { buildLabContainer3d } from './pot-props3d.js';
+import { regroupScene, paintRegroup, playClock } from './regroup-flat.js';
+import { VALENCE } from '../../engine/lewis.js';
 import { parseEquation, parseFormula, pretty, chargeText, equationText } from '../../engine/reactdata.js';
 import {
   KINDS, KIND_LABEL, GAS_TEST_ORDER, GAS_TESTS, oxNumbers, electronFlow, protonTransfer, kindsFull, oxygenOf, gasTest, burnPlan
@@ -104,7 +106,7 @@ export function windowFixture(id, at, { mode, cases, dialLabel = 'Pot', title = 
   const h = Math.round((top + picture + 7.5) * 10) / 10;
   return {
     id, kind: 'kwindow', label: title, at: { ...at }, size: { w, h }, dials, ...(mode === 'numbers' ? { noRun: true } : { runLabel }),
-    props: { backdrop: true, mode, cases, picture, ctop: top, ...(nd ? { grab: { pot: 3.4 }, dialIndent: 5 } : {}) }
+    props: { backdrop: true, mode, cases, picture, ctop: top, live: mode !== 'electrons', ...(nd ? { grab: { pot: 3.4 }, dialIndent: 5 } : {}) }
   };
 }
 
@@ -123,8 +125,11 @@ export function windowRead(state, fid) {
 
 const runWindow = (state, fid) => { const r = windowRead(state, fid); return { x: r.idx + 1, y: 1, label: r.sig }; };
 
-/** Draw one side of a reaction: each species `n` times side by side, a "+" between species. */
-function drawSide(ctx, F, side, x0, x1, cy, mark) {
+/**
+ * Lay out one side of a reaction: each species `n` times side by side, a "+" between species. Returns the molecules (every atom with its
+ * place and radius in pixels), the name under each species and the "+" signs. `mark` rings one atom of one copy: `{ f, copy, atom }`.
+ */
+function layoutSide(F, side, x0, x1, cy, mark) {
   const hws = side.map(s => halfWidth(s.f));
   let total = 0;
   side.forEach((s, i) => { total += s.n * (2 * hws[i] + 0.5) + 1.1; });
@@ -132,22 +137,37 @@ function drawSide(ctx, F, side, x0, x1, cy, mark) {
   const px = F.len(x1 - x0);
   const u = Math.min(F.len(2.7), px / Math.max(total, 1));
   let x = F.x(x0) + (px - total * u) / 2;
+  const mols = []; const names = []; const pluses = [];
   side.forEach((s, i) => {
     const hw = hws[i];
     const groupW = s.n * (2 * hw + 0.5) * u;
     for (let k = 0; k < s.n; k++) {
+      const cx = x + hw * u; const y = F.y(cy);
       const ring = mark && mark.f === s.f && k === mark.copy ? mark.atom : -1;
-      drawSpecies(ctx, s.f, x + hw * u, F.y(cy), u, ring);
+      mols.push({ f: s.f, atoms: sketchOf(s.f).map(([el, dx, dy], a) => ({ el, x: cx + dx * u, y: y + dy * u, r: ATOM_R[el] ? ATOM_R[el] * u * 0.62 : u * 0.45, mark: a === ring })) });
       x += (2 * hw + 0.5) * u;
     }
-    say(ctx, `${s.n > 1 ? `${s.n} ` : ''}${pretty(s.f)}`, x - groupW / 2 - 0.25 * u, F.y(cy + 7.2), F.size(2.1, 6.2), { align: 'center', color: DUST, weight: 600, maxW: F.len(18) });
-    if (i < side.length - 1) { say(ctx, '+', x + 0.3 * u, F.y(cy), F.size(2.6, 7), { align: 'center', color: DIM }); x += 1.1 * u; }
+    names.push({ text: `${s.n > 1 ? `${s.n} ` : ''}${pretty(s.f)}`, x: x - groupW / 2 - 0.25 * u });
+    if (i < side.length - 1) { pluses.push(x + 0.3 * u); x += 1.1 * u; }
   });
+  return { mols, names, pluses };
 }
 
-/** The hydrogen that moves: the first H of the donor, the last H of the product it joins. */
+/** Draw a side's names and "+" signs (`cy` the row's centre in table units). */
+function labelSide(ctx, F, L, cy) {
+  for (const n of L.names) say(ctx, n.text, n.x, F.y(cy + 7.2), F.size(2.1, 6.2), { align: 'center', color: DUST, weight: 600, maxW: F.len(18) });
+  for (const x of L.pluses) say(ctx, '+', x, F.y(cy), F.size(2.6, 7), { align: 'center', color: DIM });
+}
+
+/** Draw one side of a reaction as it stands. */
+function drawSide(ctx, F, side, x0, x1, cy, mark) {
+  const L = layoutSide(F, side, x0, x1, cy, mark);
+  paintRegroup(ctx, { atoms: L.mols.flatMap(m => m.atoms), hollows: [] }, { X: v => v, Y: v => v, L: v => v, ink: inkOfAtom, ring: AMBER, edge: '#2e2a26' });
+  labelSide(ctx, F, L, cy);
+}
+
+/** The hydrogen that moves: the first H of the donor. */
 const donorAtom = f => sketchOf(f).findIndex(a => a[0] === 'H');
-const arrivedAtom = f => { const a = sketchOf(f); for (let i = a.length - 1; i >= 0; i--) if (a[i][0] === 'H') return i; return -1; };
 
 function paintWindow(ctx, f, state, b) {
   const F = frameOf(b);
@@ -159,14 +179,24 @@ function paintWindow(ctx, f, state, b) {
   ctx.strokeStyle = STEEL; ctx.strokeRect(Math.round(F.x(px)) + 0.5, Math.round(F.y(top)) + 0.5, Math.round(F.len(pw)), Math.round(F.len(ph)));
   const mid = px + pw / 2;
   const cy = top + ph * 0.46;
-  if (p.mode === 'numbers') { paintNumbers(ctx, F, r, px, top, pw, ph); return; }
+  if (p.mode === 'numbers') { paintNumbers(ctx, F, r, px, top, pw, ph, b.clock); return; }
   ctx.strokeStyle = STEEL; ctx.beginPath(); ctx.moveTo(F.x(mid), F.y(top + 1)); ctx.lineTo(F.x(mid), F.y(top + ph - 1)); ctx.stroke();
   say(ctx, 'BEFORE', F.x(px + 1.5), F.y(top + 2.2), F.size(2, 6), { color: DIM });
   say(ctx, 'AFTER', F.x(mid + 1.5), F.y(top + 2.2), F.size(2, 6), { color: DIM });
   if (p.mode === 'electrons') { paintElectrons(ctx, F, r, px, mid, pw, top, ph); return; }
-  drawSide(ctx, F, r.eq.lhs, px + 1, mid - 1, cy, null);
-  if (r.ran) drawSide(ctx, F, r.eq.rhs, mid + 1, px + pw - 1, cy, null);
-  else say(ctx, 'press Run', F.x(mid + pw / 4), F.y(cy), F.size(2.2, 6), { align: 'center', color: DIM });
+  // The hydrogen ion that moves is ringed on the acid, and is the atom to follow across.
+  const mark = r.proton ? { f: r.proton.donor, copy: 0, atom: donorAtom(r.proton.donor) } : null;
+  if (!r.ran) {
+    drawSide(ctx, F, r.eq.lhs, px + 1, mid - 1, cy, mark);
+    say(ctx, 'press Run', F.x(mid + pw / 4), F.y(cy), F.size(2.2, 6), { align: 'center', color: DIM });
+    return;
+  }
+  // Run: the left side's atoms come apart and regroup into the right side's molecules.
+  const left = layoutSide(F, r.eq.lhs, px + 1, mid - 1, cy, mark);
+  const right = layoutSide(F, r.eq.rhs, mid + 1, px + pw - 1, cy, null);
+  const scene = regroupScene(left.mols, right.mols, playClock(`kwindow|${f.id}`, r.sig, b.clock));
+  paintRegroup(ctx, scene, { X: v => v, Y: v => v, L: v => v, ink: inkOfAtom, ring: AMBER, edge: '#2e2a26' });
+  labelSide(ctx, F, left, cy); labelSide(ctx, F, right, cy);
 }
 
 function paintElectrons(ctx, F, r, px, mid, pw, top, ph) {
@@ -206,11 +236,75 @@ export function workedRows(species, charge = 0) {
   return { rows, total: rows.reduce((s, r) => s + r.sum, 0), charge };
 }
 
-function paintNumbers(ctx, F, r, px, top, pw, ph) {
+/**
+ * The worked species drawn with their electrons (a Lewis structure: a centre atom, its oxygens around it, each bond's shared pairs and
+ * each oxygen's lone pairs; the species' extra electrons are among the lone pairs). `bonds` are the shared pairs to each oxygen and
+ * `lone` each oxygen's lone pairs. `pairsCheck` (in `verify-kettle-why`) holds each to the species' valence electrons plus its charge.
+ */
+export const PAIRS = Object.freeze({
+  CO2: { centre: 'C', bonds: [2, 2], lone: [2, 2] },
+  NO3: { centre: 'N', bonds: [2, 1, 1], lone: [2, 3, 3] },
+  SO4: { centre: 'S', bonds: [1, 1, 1, 1], lone: [3, 3, 3, 3] }
+});
+
+/** The electrons each atom holds once every shared pair is given to the atom that attracts electrons more (here always the oxygen). */
+export function pairsHeld(species) {
+  const P = PAIRS[species];
+  if (!P) return null;
+  return { centre: { el: P.centre, valence: VALENCE[P.centre], held: 0 }, ends: P.bonds.map((b, k) => ({ el: 'O', valence: VALENCE.O, held: 2 * (b + P.lone[k]) })) };
+}
+
+/**
+ * The species' electrons at `t` (a loop of eight seconds): the shared pairs stand between the atoms, then each slides onto the oxygen
+ * (it attracts electrons more strongly), and then each atom shows its valence electrons minus the electrons it now holds: its
+ * oxidation number.
+ */
+function paintPairs(ctx, F, species, cx, cy, t) {
+  const P = PAIRS[species];
+  const ease = k => { const c = Math.max(0, Math.min(1, k)); return c * c * (3 - 2 * c); };
+  const u = ((t % 8) + 8) % 8;
+  const slide = ease((u - 2) / 1.6);
+  const shown = ease((u - 3.8) / 0.5);
+  const D = 7.2; const R = 2.1; const e = 0.42;
+  const n = P.bonds.length;
+  const angles = n === 2 ? [Math.PI, 0] : Array.from({ length: n }, (_, k) => -Math.PI / 2 + (k * 2 * Math.PI) / n);
+  const held = pairsHeld(species);
+  const dot = (x, y) => { ctx.beginPath(); ctx.arc(F.x(x), F.y(y), Math.max(1.4, F.len(e)), 0, Math.PI * 2); ctx.fill(); };
+  const ball = (x, y, el, num) => {
+    ctx.fillStyle = inkOfAtom(el); ctx.strokeStyle = '#2e2a26';
+    ctx.beginPath(); ctx.arc(F.x(x), F.y(y), F.len(R), 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    const hex = inkOfAtom(el).replace('#', '');
+    const light = parseInt(hex.slice(0, 2), 16) * 0.3 + parseInt(hex.slice(2, 4), 16) * 0.59 + parseInt(hex.slice(4, 6), 16) * 0.11 > 120;
+    say(ctx, shown > 0.5 ? sgn(num) : el, F.x(x), F.y(y), F.size(1.9, 6), { align: 'center', color: light ? '#100f0c' : '#f2eee6', weight: 700 });
+  };
+  ball(cx, cy, P.centre, held.centre.valence - held.centre.held);
+  angles.forEach((a, k) => {
+    const ux = Math.cos(a); const uy = Math.sin(a); const nx = -uy; const ny = ux;
+    const ox = cx + ux * D; const oy = cy + uy * D;
+    ball(ox, oy, 'O', held.ends[k].valence - held.ends[k].held);
+    ctx.fillStyle = AMBER;
+    // Shared pairs: halfway between the atoms, then beside the oxygen.
+    const along = D * (0.5 + 0.17 * slide);
+    for (let b = 0; b < P.bonds[k]; b++) {
+      const off = (b - (P.bonds[k] - 1) / 2) * 1.9;
+      for (const s2 of [-0.5, 0.5]) dot(cx + ux * along + nx * (off + s2 * 1.0), cy + uy * along + ny * (off + s2 * 1.0));
+    }
+    // Lone pairs, on the oxygen's far side.
+    const L = P.lone[k];
+    for (let l = 0; l < L; l++) {
+      const b = a + (l - (L - 1) / 2) * (L === 3 ? 1.25 : 1.5);
+      const lx = ox + Math.cos(b) * (R + 0.9); const ly = oy + Math.sin(b) * (R + 0.9);
+      for (const s2 of [-0.5, 0.5]) dot(lx - Math.sin(b) * s2 * 1.0, ly + Math.cos(b) * s2 * 1.0);
+    }
+  });
+}
+
+function paintNumbers(ctx, F, r, px, top, pw, ph, clock = 0) {
   const c = r.c;
   const q = c.charge || 0;
   const wr = workedRows(c.species, q);
-  drawSpecies(ctx, c.species, F.x(px + 14), F.y(top + ph * 0.42), F.len(3.2));
+  if (PAIRS[c.species]) paintPairs(ctx, F, c.species, px + 14, top + ph * 0.42, clock > 0 ? clock : 0);
+  else drawSpecies(ctx, c.species, F.x(px + 14), F.y(top + ph * 0.42), F.len(3.2));
   say(ctx, `${pretty(c.species)}${q ? chargeText(q) : ''}`, F.x(px + 14), F.y(top + ph - 3), F.size(2.6, 7), { align: 'center', color: TEXT, weight: 700 });
   let y = top + 5;
   for (const row of wr.rows) {

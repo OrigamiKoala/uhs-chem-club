@@ -51,7 +51,7 @@ const TILE_AT = [{ x: 121, y: 34 }, { x: 139, y: 34 }, { x: 121, y: 48 }, { x: 1
 const tiles = (labels) => labels.map((l, i) => kTile(`t${i + 1}`, l, TILE_AT[i]));
 const CHK_TRAY = { id: 'chk', label: 'On the K reader', at: { x: 82, y: 14 }, size: { w: 58, h: 14 }, cell: 50, cellH: 13 };
 const answerSlot = label => ({ id: 'ans', label, at: { x: 130, y: 14 }, size: { w: 34, h: 11 } });
-const checkAt = (mix, order, y = 44, h = 36) => checkFixture('check', { x: 82, y }, { tray: 'chk', mix, order, w: 58, h, title: 'K reader' });
+const checkAt = (mix, order, y = 44, h = 36) => checkFixture('check', { x: 80.5, y }, { tray: 'chk', mix, order, w: 61, h, title: 'K reader' });
 
 const readOf = (t, eq) => checkLog(t, 'check').find(e => e.eq === eq)?.k ?? null;
 

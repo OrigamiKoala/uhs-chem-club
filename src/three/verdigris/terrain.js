@@ -791,7 +791,7 @@ function buildCistern(plan, put, s, r) {
   put('stone', span(v.minX - (s.twin ? 0 : t), v.maxX + t, L - 0.6, L - 0.2, v.minZ - t, v.maxZ + t));
   roomRoof(put, r);
   // The vault's back filled to the bank: a slab over the room under the earth.
-  const crown = L + r.top + (r.shell === 'pillars' ? 0.35 : r.shell === 'arches' ? 0.5 : 0.1);
+  const crown = L + r.top + (r.shell === 'pillars' || r.shell === 'coffered' ? 0.35 : r.shell === 'arches' ? 0.5 : 0.1);
   put('stone', span(v.minX - 0.01, v.maxX + 0.01, crown + VAULT_T * 0.5, top - 0.5, v.minZ - 0.01, v.maxZ + 0.01));
   // The stair: its two side walls and the far wall, the vaulted roof stepping down with it, its floor in steps.
   const st = plan.byId.get(s.stair), q = st.rect, f = st.floor;
@@ -969,6 +969,16 @@ function roomRoof(put, r) {
     // A flat roof of stone slabs on the pillars (the host's), with a beam over each row of them.
     put('stone', span(v.minX, v.maxX, top + 0.05, top + 0.35, v.minZ, v.maxZ));
     for (const c of [mx - 4.4, mx + 4.4]) put('coping', span(c - 0.3, c + 0.3, top - 0.3, top + 0.05, v.minZ, v.maxZ, 1.2));
+    return;
+  }
+  if (r.shell === 'coffered') {
+    // A coffered stone ceiling over the titration cistern: transverse and longitudinal beams framing recessed bays.
+    put('stone', span(v.minX, v.maxX, top + 0.05, top + 0.35, v.minZ, v.maxZ));
+    for (const c of [mz - 4.2, mz + 4.2]) put('coping', span(v.minX, v.maxX, top - 0.28, top + 0.05, c - 0.26, c + 0.26, 1.2));
+    for (let i = 1; i <= 3; i++) {
+      const bx = v.minX + (v.maxX - v.minX) * (i / 4);
+      put('coping', span(bx - 0.22, bx + 0.22, top - 0.24, top + 0.05, v.minZ, v.maxZ, 1.2));
+    }
     return;
   }
   if (r.shell === 'hall') {

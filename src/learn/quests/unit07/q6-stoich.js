@@ -22,6 +22,7 @@
 import { createRunner, stateFromScript, entryNumber } from '../../engine/stagerunner.js';
 import { remember, recall } from '../../engine/predict.js';
 import { potTable, jar, reactorFixture, weighFixture, plaqueFixture, stmt, reactorRead, weighRead, seatedIn, fixed } from '../../table/kits/pot.js';
+import { gasLensFixture } from '../../table/kits/pot-gaslens.js';
 import { grainsFixture } from '../../table/kits/pot-grains.js';
 import { heapTable, heap, dock, product, limitOf, madeOf } from '../../table/kits/heap.js';
 import { molarMass, reactPlan, parseEquation, gasVolume, percentYield } from '../../engine/reactdata.js';
@@ -456,9 +457,10 @@ export const STAGES = [
       entry: { id: 'L', label: 'Gas volume', unit: 'L' },
       widget,
       table: potTable({
-        pieces: [jar('lime', 'Limestone', { x: 121, y: 40 }, { species: 'CaCO3', grams: LIME_TRIAL, shown: `${LIME_TRIAL.toFixed(1)} g` })],
+        pieces: [jar('lime', 'Limestone', { x: 141, y: 34 }, { species: 'CaCO3', grams: LIME_TRIAL, shown: `${LIME_TRIAL.toFixed(1)} g` })],
         fixtures: [
           r.fixture,
+          gasLensFixture('gases', { x: 112, y: 48 }, { w: 40 }),
           plaqueFixture('eq', 'Equation and molar volume', { x: 121, y: 12 }, ['CaCO₃ → CaO + CO₂', 'CaCO₃: 100.1 g/mol', 'Room temp (25 °C), normal pressure (1.00 atm): 1 mol gas = 24.5 L'], { w: 58 })
         ],
         zones: { slots: [...r.slots] }

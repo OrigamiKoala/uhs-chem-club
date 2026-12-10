@@ -983,28 +983,9 @@
       "room": "charge"
     },
     {
-      "id": "site-7",
-      "questId": "q7-titrate",
-      "stage": 6,
-      "pos": [
-        28.6,
-        0,
-        15
-      ],
-      "approachPos": [
-        24,
-        1.6,
-        15
-      ],
-      "label": "Bench 6 - Titration",
-      "structure": "pickling-line",
-      "built": true,
-      "room": "pickling"
-    },
-    {
       "id": "site-8",
       "questId": "q8-kinds",
-      "stage": 7,
+      "stage": 6,
       "pos": [
         21,
         -2.2,
@@ -1015,7 +996,7 @@
         -0.6,
         -52.8
       ],
-      "label": "Bench 7 - Reaction Types",
+      "label": "Bench 6 - Reaction Types",
       "structure": "tapping-floor",
       "built": true,
       "room": "pit"
@@ -1023,7 +1004,7 @@
     {
       "id": "site-9",
       "questId": "q9-hsab",
-      "stage": 8,
+      "stage": 7,
       "pos": [
         -25,
         0,
@@ -1034,7 +1015,7 @@
         1.6,
         -50.6
       ],
-      "label": "Bench 8 - Hard–Soft Ions",
+      "label": "Bench 7 - Hard–Soft Ions",
       "structure": "refining-vat",
       "built": true,
       "room": "refining"
@@ -1114,18 +1095,6 @@
           -20
         ]
       },
-      "site-7": {
-        "pos": [
-          24,
-          1.6,
-          15
-        ],
-        "lookAt": [
-          28.6,
-          1.2,
-          15
-        ]
-      },
       "site-8": {
         "pos": [
           21,
@@ -1159,7 +1128,6 @@
       "site-4",
       "site-5",
       "site-6",
-      "site-7",
       "site-8",
       "site-9"
     ]

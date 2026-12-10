@@ -17,6 +17,7 @@ import { createRunner, stateFromScript, entryNumber } from '../../engine/stageru
 import { remember, recall } from '../../engine/predict.js';
 import { pansTable, note, plaqueFixture, pieceIn, dialValue } from '../../table/kits/pans.js';
 import { changeChip, boardFixture, boardRead, barsFixture, barsRead } from '../../table/kits/pans-ice.js';
+import { swapFixture } from '../../table/kits/pans-meet.js';
 import { Q5, iceColumns, iceAmounts, approxExtent, reactedPercent, kFromPartial } from '../../engine/eqdata.js';
 import { clipFixture } from '../../table/kits/pans-clips.js';
 import { choiceFixture, pickable } from '../../table/kits/pans-choice.js';
@@ -103,11 +104,11 @@ export const STAGES = [
           changeChip('k1', -1, S1_CHIPS_AT[0]), changeChip('k2', -1, S1_CHIPS_AT[1]), changeChip('k3', 1, S1_CHIPS_AT[2]),
           changeChip('k4', 2, S1_CHIPS_AT[3]), changeChip('k5', -2, S1_CHIPS_AT[4])
         ],
-        fixtures: [b.fixture, barsFixture('bars', BARS_AT, { species: S1_COLS, K: HI.K, max: 2, title: 'Vessel' })],
+        fixtures: [b.fixture, barsFixture('bars', BARS_AT, { species: S1_COLS, K: HI.K, max: 2, title: 'Vessel' }), swapFixture('swap', { x: 126, y: 68 }, { h: 38 })],
         zones: { slots: b.slots }
-      }, TALL),
+      }, { h: 92 }),
       hints: [
-        'Look at how each bar moves from its dashed start once the vessel reaches equilibrium.',
+        'Look at how each bar moves from its dashed start, and at the close-up of one reaction.',
         'Compare how much the HI bar rose with how much the H₂ and I₂ bars fell.',
         'Match each column\'s sign (− for falling, + for rising) and size to its equation coefficient.'
       ],

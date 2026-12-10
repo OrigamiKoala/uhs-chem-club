@@ -40,7 +40,7 @@ function paintMix(ctx, f, state, b) {
   cells.forEach((c, i) => { const m = wobble(i, b.clock || 0); ball(ctx, F.x(c.x + m.wx * c.cw * 0.5), F.y(c.y + m.wy * c.ch * 0.5), Math.max(1.4, F.len(Math.min(c.cw, c.ch) * 0.42)), gone.has(i) ? BASE_INK : ACID_INK); });
   const what = p.kind === 'base' ? 'base' : 'acid';
   [[ACID_INK, `${what} left`, 41], [BASE_INK, `${what} used up`, 45.5]].forEach(([ink, t, yy]) => {
-    ctx.fillStyle = ink; ctx.beginPath(); ctx.arc(F.x(4), F.y(yy), F.len(1.0), 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = ink; ctx.fillRect(F.x(4) - F.len(1.0), F.y(yy) - F.len(1.0), F.len(2.0), F.len(2.0));
     put(ctx, t, F.x(6.4), F.y(yy), F.size(2.3, 6.6), { align: 'left', color: DUST });
   });
   put(ctx, ionText(`Jug: ${concT(m.ct)} ${p.reagent}`), F.x(33), F.y(14), F.size(2.3, 6.4), { align: 'left', color: DUST, maxW: F.len(W - 35) });

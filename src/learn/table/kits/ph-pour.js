@@ -196,7 +196,7 @@ function paintPour(ctx, f, state, b) {
     ctx.font = `500 ${size}px "Quantico", "JetBrains Mono", sans-serif`;
     const tu = (ctx.measureText(name).width + sw + F.len(2.4)) / u;
     if (cx + tu > x + w && cx > x) { cx = x; cy += 3.3; }
-    ctx.fillStyle = ink; ctx.beginPath(); ctx.arc(F.x(cx) + sw / 2, F.y(cy), sw / 2, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = ink; ctx.fillRect(F.x(cx), F.y(cy) - sw / 2, sw, sw);
     put(ctx, name, F.x(cx) + sw + F.len(0.6), F.y(cy), size, { align: 'left', color: DUST });
     cx += tu;
   }

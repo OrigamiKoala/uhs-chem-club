@@ -73,6 +73,8 @@ function column(ctx, F, x, y, w, h) {
 
 /** Rows of the bar picture, in table units from the top of a fixture. */
 const ROW = { title: 8.2, k: 11.0, base: 27.2, hmax: 9.8, names: 31.0 };
+/** The room the two rate bars take under a vessel's names. */
+export const RATE_ROWS = 7;
 
 /**
  * The bars of one vessel: a bar for each substance at `now`, a line across it at `start` once `ticks`, the amount printed over the bar,
@@ -146,6 +148,49 @@ function paintBars(ctx, F, sys, now, start, ticks, x, y0, w, scale, { names = tr
     putNum(ctx, now[s], sf, F.x(cx), F.y(Math.min(top, y0 + ROW.base) - 1.9), vs, { color: DUST });
     if (names) put(ctx, spName(sys, s), F.x(cx), F.y(y0 + ROW.names), vs, { color: TEXT, weight: 700, maxW: F.len(gw - 0.6) });
   }
+  return shown;
+}
+
+
+/* ------------------------------------------------------------------ the two rates */
+
+/**
+ * Forward and reverse rates for amounts `c` of a system with constant K, by mass action: forward = K × (each reactant to its coefficient),
+ * reverse = (each product to its coefficient), solids left out. Only their ratio means anything (forward ÷ reverse = K ÷ Q), so they are
+ * drawn against the rate the system has once settled: both bars stand at the same length there, in every vessel.
+ */
+export function ratesOf(sys, K, c) {
+  let fw = K; let rv = 1;
+  for (const [s, nu] of Object.entries(sys.species)) {
+    if ((sys.skip || []).includes(s)) continue;
+    const v = Math.max(0, c[s] ?? 0);
+    if (nu < 0) fw *= Math.pow(v, -nu); else rv *= Math.pow(v, nu);
+  }
+  return { fw, rv };
+}
+const RATE_AT_EQ = 0.5;
+/** The two bars, "forward" over "reverse", from x to x + w, at rows y and y + gap. A rate past the bar's end is drawn full with an arrowhead. */
+export function paintRatePair(ctx, F, sys, K, shown, eq, x, y, w, { gap = 3, label = true, labelW = 12 } = {}) {
+  const r = ratesOf(sys, K, shown);
+  const ref = ratesOf(sys, K, eq).rv;
+  const sz = F.size(1.9, 5.6);
+  const lw = label ? labelW : 0;
+  const bx = x + lw; const bw = w - lw;
+  [['forward', r.fw, A_INK], ['reverse', r.rv, B_INK]].forEach(([name, v, ink], i) => {
+    const yy = y + i * gap;
+    if (label) put(ctx, name, F.x(x), F.y(yy), sz, { color: ink, align: 'left', weight: 700, maxW: F.len(lw - 0.6) });
+    ctx.fillStyle = '#100f0c'; ctx.fillRect(F.x(bx), F.y(yy - 0.9), F.len(bw), Math.max(2, F.len(1.8)));
+    const frac = ref > 0 ? (v / ref) * RATE_AT_EQ : (v > 0 ? 1 : 0);
+    const len = Math.min(1, frac) * bw;
+    if (len > 0.05) { ctx.fillStyle = ink; ctx.fillRect(F.x(bx), F.y(yy - 0.9), Math.max(1.5, F.len(len)), Math.max(2, F.len(1.8))); }
+    if (frac > 1) {
+      ctx.fillStyle = ink; ctx.beginPath();
+      ctx.moveTo(F.x(bx + bw + 1.6), F.y(yy)); ctx.lineTo(F.x(bx + bw), F.y(yy - 1.4)); ctx.lineTo(F.x(bx + bw), F.y(yy + 1.4)); ctx.closePath(); ctx.fill();
+    }
+  });
+  // Where the two meet once settled.
+  ctx.strokeStyle = DIM; ctx.setLineDash([1.5, 2]);
+  ctx.beginPath(); ctx.moveTo(F.x(bx + bw * RATE_AT_EQ), F.y(y - 1.6)); ctx.lineTo(F.x(bx + bw * RATE_AT_EQ), F.y(y + gap + 1.2)); ctx.stroke(); ctx.setLineDash([]);
 }
 
 /* ------------------------------------------------------------------ reads */
@@ -233,11 +278,16 @@ function paintVessels(ctx, f, state, b) {
   for (let j = 0; j < n; j++) {
     const pan = r.pans[j];
     const x = lw + j * cw;
-    column(ctx, F, x + 0.4, 6.4, cw - 0.8, 30.8);
+    column(ctx, F, x + 0.4, 6.4, cw - 0.8, 30.8 + (p.rates ? RATE_ROWS : 0));
     put(ctx, p.titles?.[j] ?? `Vessel ${j + 1}`, F.x(x + cw / 2), F.y(ROW.title), F.size(2.1, 5.8), { color: DUST, weight: 700 });
     if (p.showK) putNum(ctx, pan.K, 2, F.x(x + cw / 2), F.y(ROW.k), sz, { color: AMBER, weight: 700, prefix: 'K = ' });
     else if (p.showEq) put(ctx, pan.sys.eq, F.x(x + cw / 2), F.y(ROW.k), sz, { color: AMBER, weight: 700, maxW: F.len(cw - 1.6) });
-    paintBars(ctx, F, pan.sys, pan.now, pan.start, r.settled && !p.settledAtStart, x + 0.9, 0, cw - 1.8, scale, { sf: 3, key: `${b.scope || ""}${f.id}:${j}`, clock: b.clock || 0 });
+    const shown = paintBars(ctx, F, pan.sys, pan.now, pan.start, r.settled && !p.settledAtStart, x + 0.9, 0, cw - 1.8, scale, { sf: 3, key: `${b.scope || ""}${f.id}:${j}`, clock: b.clock || 0 });
+    if (p.rates) paintRatePair(ctx, F, pan.sys, pan.K, shown, pan.eq, x + 2, 35, cw - 6, { label: lw < 20, labelW: 9 });
+  }
+  if (p.rates && lw >= 20) {
+    put(ctx, 'forward rate', F.x(2.5), F.y(35), sz, { color: A_INK, align: 'left', weight: 700, maxW: F.len(lw - 4) });
+    put(ctx, 'reverse rate', F.x(2.5), F.y(38), sz, { color: B_INK, align: 'left', weight: 700, maxW: F.len(lw - 4) });
   }
 }
 
@@ -252,13 +302,14 @@ registerFixture('vsl', { paint: paintVessels, run: runVessels, live: () => true 
 /**
  * A row of pans. `pans`: `[{start: {species: amount}, K?, system?}]`; `system` the default reaction (`K_SYSTEMS` id). With `settled` the
  * pans open already settled (no key); otherwise "Settle" lets them settle. Options: `showK` (each pan's K), `showEq` (each pan's reaction),
- * `lw` (the left column the legend and the rig's places stand in), `legend: false`.
+ * `lw` (the left column the legend and the rig's places stand in), `legend: false`, `rates` (forward and reverse rate bars under each vessel,
+ * gliding with its amounts: they meet once it has settled).
  */
-export function vesselFixture(id, at, { system, pans, settled = false, noRun = false, showK = false, showEq = false, lw = 34, legend = true, w = RATIO_W, h = VESSEL_H, title = 'Vessels', key = 'Settle', titles = null } = {}) {
+export function vesselFixture(id, at, { system, pans, settled = false, noRun = false, showK = false, showEq = false, rates = false, lw = 34, legend = true, w = RATIO_W, h = VESSEL_H, title = 'Vessels', key = 'Settle', titles = null } = {}) {
   return {
-    id, kind: 'vsl', label: title, at: { ...at }, size: { w, h }, ...(settled || noRun ? { noRun: true } : { runLabel: key }),
+    id, kind: 'vsl', label: title, at: { ...at }, size: { w, h: h + (rates ? RATE_ROWS : 0) }, ...(settled || noRun ? { noRun: true } : { runLabel: key }),
     dials: { s: { min: 0, max: 1, step: 1, value: settled ? 1 : 0, label: 'Settled' } },
-    props: { hidden: ['s'], system, pans, lw, showK, showEq, legend, settledAtStart: settled, ...(titles ? { titles } : {}) }
+    props: { hidden: ['s'], system, pans, lw, showK, showEq, rates, legend, settledAtStart: settled, ...(titles ? { titles } : {}) }
   };
 }
 
@@ -379,7 +430,8 @@ function paintQK(ctx, f, state, b) {
   if (r.card) {
     let scale = 0;
     for (const s of Object.keys(sys.species)) scale = Math.max(scale, r.start[s], settleCached(sys, r.start, sys.K)[s]);
-    paintBars(ctx, F, sys, r.now, r.start, r.ran, 29.2, 0, 38.6, scale, { sf: 3, key: (b.scope || "") + f.id, clock: b.clock || 0 });
+    const shown = paintBars(ctx, F, sys, r.now, r.start, r.ran, 29.2, 0, 38.6, scale, { sf: 3, key: (b.scope || "") + f.id, clock: b.clock || 0 });
+    if (p.rates) paintRatePair(ctx, F, sys, r.K, shown, settleCached(sys, r.start, sys.K), 73, 31.2, 42, { gap: 3.2 });
   }
   put(ctx, sys.unit, F.x(48.5), F.y(ROW.title), sz, { color: DUST });
   // The gauge: a scale, K at its middle, a tick for every tenfold step, and the marker.
@@ -405,7 +457,7 @@ function paintQK(ctx, f, state, b) {
     ctx.fillStyle = TEXT;
     ctx.beginPath(); ctx.moveTo(F.x(nx), F.y(gy + 0.3)); ctx.lineTo(F.x(nx - 1.7), F.y(gy + 4.6)); ctx.lineTo(F.x(nx + 1.7), F.y(gy + 4.6)); ctx.closePath(); ctx.fill();
     const lx = Math.max(gx0 + 8.5, Math.min(gx1 - 8.5, nx));
-    putNum(ctx, r.Q, 3, F.x(lx), F.y(27.2), sz, { color: TEXT, weight: 700, prefix: p.q ? 'Q = ' : 'ratio now ' });
+    putNum(ctx, r.Q, 3, F.x(lx), F.y(p.rates ? 26.4 : 27.2), sz, { color: TEXT, weight: 700, prefix: p.q ? 'Q = ' : 'ratio now ' });
   }
 }
 
@@ -422,7 +474,7 @@ registerFixture('qk', { paint: paintQK, run: runQK, live: () => true });
  * The test vessel for `system`, with the slot (`<id>.seat`) its mixture card goes in. `q` prints the marker as Q (once the bench has earned
  * it) and not as "ratio now". Returns the fixture and the slot.
  */
-export function testVessel(id, at, { system, q = false, noRun = false, w = RATIO_W, h = VESSEL_H, title = 'Test vessel', key = 'Run' } = {}) {
+export function testVessel(id, at, { system, q = false, noRun = false, rates = false, w = RATIO_W, h = VESSEL_H, title = 'Test vessel', key = 'Run' } = {}) {
   const x0 = at.x - w / 2;
   const y0 = at.y - h / 2;
   const seat = { id: `${id}.seat`, label: ' ', at: { x: x0 + 14.5, y: y0 + 22 }, size: { w: 25, h: 18 } };
@@ -430,7 +482,7 @@ export function testVessel(id, at, { system, q = false, noRun = false, w = RATIO
     fixture: {
       id, kind: 'qk', label: title, at: { ...at }, size: { w, h }, ...(noRun ? { noRun: true } : { runLabel: key }),
       dials: { ran: { min: 0, max: 9, step: 1, value: 0, label: 'Ran' } },
-      props: { hidden: ['ran'], backdrop: true, system, seat: seat.id, q }
+      props: { hidden: ['ran'], backdrop: true, system, seat: seat.id, q, rates }
     },
     seat
   };
