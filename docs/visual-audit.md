@@ -199,6 +199,14 @@ The same stricter audit for Teeter (`unit08`), stage by stage, is in `docs/teach
 
 The same stricter audit for Quicklight (`unit11`), stage by stage, is in `docs/teaching-pass/quicklight-why-audit.md`: 25 gaps, all built. The first pass above had called Quicklight covered because its vessels drew particles; in fact the vessel's dots drifted through each other and were recoloured to the curve, with no collision or reaction anywhere. Now every vessel is a collision simulation following the planner (reactions happen at visible hits, meetings, solid surfaces or catalyst particles), the initial-rates bench shows the mechanism behind its orders, the collision view draws bonds stretching and breaking, the energy-spread box gives each particle its own energy, and every wide energy profile carries a close-up of the molecules at that point on the hill. Each picture is in `verify:visuals`.
 
+## Lodestone "why" pass (2026-12-10)
+
+The same stricter audit for Lodestone (`unit12`), stage by stage, is in `docs/teaching-pass/lodestone-why-audit.md`: 17 gaps, all built. In short: the ladder and the ionization strip now stand beside the atom drawn to scale, with lines for the charge each outer electron feels, so the student sees why 4s leaves first and why 3p costs so much; paired electrons push apart; the spectrometer shows photons taken up by the complex ions, each lifting a d electron across the gap; the magnet's pole gap shows lone electrons as small magnets turning into the field while pairs stay put; six ligands released from a ring push each other into an octahedron; the five d orbitals stand up in 3D with the lone pairs closing in; and Fill Lowest places one electron at a time. The pictures are in `verify:visuals` except the ligand release and the filling (see the audit).
+
+## Lanternfall "why" pass (2026-12-10)
+
+The same stricter audit for Lanternfall (`unit02`), stage by stage, is in `docs/teaching-pass/lanternfall-why-audit.md`: 52 stages, 25 gaps, all built. In short: a close-up of the photocell's plate shows each photon lifting one electron against the climb out of the metal; close-ups of the source show where line colours come from and where the dark lines go; each drop on the ladder sends out a photon; the energy test plays an electron falling to an open orbital and two paired electrons pushing apart; a graph of time spent near the nucleus explains 4s before 3d and 2s before 2p; the PES chamber and the trend benches stand beside the atom, its electrons knocked out, pulled or pushed; and the cuvette shows copper ions taking orange photons and turning them into heat. Each moving picture is in `verify:visuals`.
+
 ## Rules every build follows
 
 - Every new view is derived from the stage's own data or its planner; nothing is authored to match an answer, and no view prints the answer.

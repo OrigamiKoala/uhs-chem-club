@@ -8,6 +8,9 @@
 import { COMPLEXES, pull as spinPull } from '../../engine/lodedata.js';
 import { registerFixture } from './lode-registry.js';
 import { C, frameOf, say, title, glide } from './lode-draw.js';
+import { spinsBox, spinScene, paintSpins, spinsDress } from './lode-spins.js';
+import { liveDress } from './lode-3d.js';
+import * as THREE from 'three';
 
 const seated = (state, slotId) => (slotId ? Object.values(state.pieces).find(p => p.zone === `slot:${slotId}`) || null : null);
 
@@ -51,9 +54,8 @@ function paintMagnet(ctx, f, state, b) {
   const open = gateOpen(state, p.gate);
   title(ctx, f, F, b);
 
-  const cx = f.size.w * 0.36; const cy = f.size.h * 0.54;
-  // Two pole pieces framing the hanging tube.
-  const poleW = Math.min(8, f.size.w * 0.14); const poleH = Math.min(11, f.size.h * 0.32); const poleGap = Math.min(13, f.size.w * 0.24);
+  const { cx, cy, poleW, poleH, poleGap } = magnetGeom(f);
+  // Two pole pieces framing the window on the tube.
   ctx.fillStyle = '#534f49'; ctx.strokeStyle = C.steel; ctx.lineWidth = 1.4;
   ctx.fillRect(F.x(cx - poleGap / 2 - poleW), F.y(cy - poleH / 2), F.len(poleW), F.len(poleH));
   ctx.strokeRect(F.x(cx - poleGap / 2 - poleW), F.y(cy - poleH / 2), F.len(poleW), F.len(poleH));
@@ -71,24 +73,30 @@ function paintMagnet(ctx, f, state, b) {
   const pivotX = cx; const pivotY = 10.5;
   ctx.strokeStyle = C.dust; ctx.lineWidth = 1.5;
   ctx.beginPath(); ctx.moveTo(F.x(pivotX - 9), F.y(pivotY)); ctx.lineTo(F.x(pivotX + 9), F.y(pivotY)); ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(F.x(pivotX), F.y(pivotY)); ctx.lineTo(F.x(pivotX), F.y(cy - 5.5 + drop)); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(F.x(pivotX), F.y(pivotY)); ctx.lineTo(F.x(pivotX), F.y(Math.min(pivotY + 2.4, cy - poleH / 2 + 0.4 - 4) + drop)); ctx.stroke();
   ctx.lineWidth = 1;
 
   if (r.vial) {
+    // The tube hangs from the beam down into the window, which shows its inside; it drops as the field pulls it.
+    const sb = spinsBox(cx, cy, poleGap, poleH);
     const c = COMPLEXES[r.cx];
     const tint = r.vial.props.sealedTint ? '#7a7466' : c.tint;
-    const tw = 4.2; const th = 10; const ty = cy - 5.5 + drop;
+    const tw = 4.2; const ty = Math.min(pivotY + 2.4, sb.y - 4) + drop; const th = Math.max(2, sb.y - 0.4 + drop - ty);
     ctx.fillStyle = tint; ctx.globalAlpha = 0.9;
-    ctx.fillRect(F.x(cx - tw / 2), F.y(ty + th * 0.28), F.len(tw), F.len(th * 0.68));
+    ctx.fillRect(F.x(cx - tw / 2), F.y(ty + th * 0.35), F.len(tw), F.len(th * 0.65));
     ctx.globalAlpha = 1;
     ctx.strokeStyle = measured && r.pull > 0 ? C.amber : '#cfd8de';
     ctx.lineWidth = measured && r.pull > 0 ? 2 : 1.3;
     ctx.strokeRect(F.x(cx - tw / 2), F.y(ty), F.len(tw), F.len(th));
     ctx.lineWidth = 1;
-    say(ctx, r.vial.props.name || c.formula, F.x(cx), F.y(ty + th + 2.8), F.size(1.8, 6.5), { align: 'center', color: C.text, weight: 600, sans: true, maxW: F.len(26) });
   } else {
     say(ctx, 'Load a vial', F.x(cx), F.y(cy + 9), F.size(1.8, 6.5), { align: 'center', color: C.dim });
   }
+  // Between the poles, over the tube's lower end: what is in the tube, magnified (`lode-spins.js`).
+  const win = spinsBox(cx, cy, poleGap, poleH);
+  const on = glide(`${f.id}:on`, b, measured ? 1 : 0, measured ? 1 : 0, 1.0);
+  const sealed = r.vial?.props.name === 'Sealed';
+  paintSpins(ctx, F, b, win, spinScene(win, r.cx, sealed, measured, on, b.clock), on, { x: cx, y: cy + poleH / 2 + 1.7, w: poleGap + poleW * 2 });
 
   // Pull bar on the right, clear of the S pole and the Switch On key.
   const bx = f.size.w - 11; const byTop = 10; const byBot = f.size.h - 10; const bh = byBot - byTop;
@@ -121,4 +129,26 @@ function runMagnet(state, fid) {
   return { stamp: {} };
 }
 
-registerFixture('magnet', { paint: paintMagnet, run: runMagnet, live: () => true });
+/** The balance's geometry, shared by the flat painter and the 3D window. */
+function magnetGeom(f) {
+  const cx = f.size.w * 0.36; const cy = f.size.h * 0.54;
+  const poleW = Math.min(8, f.size.w * 0.14); const poleH = Math.min(11, f.size.h * 0.32); const poleGap = Math.min(13, f.size.w * 0.24);
+  return { cx, cy, poleW, poleH, poleGap };
+}
+
+/** At 3D On: the balance's live screen and, standing over the pole gap, the tube's ions and their magnets. */
+function dressMagnet(f, state, c) {
+  const screen = liveDress({ paint: paintMagnet })(f, state, c);
+  const spins = spinsDress(THREE, f, state, c, (fx, st) => {
+    const r = magnetRead(st, fx.id); const g = magnetGeom(fx);
+    const measured = Boolean(r.vial && r.pull != null);
+    return { box: spinsBox(g.cx, g.cy, g.poleGap, g.poleH), cx: r.cx, sealed: r.vial?.props.name === 'Sealed', measured, on: measured ? 1 : 0 };
+  });
+  const g = new c.THREE.Group(); g.add(screen, spins);
+  g.userData.sync = (fx, st) => { screen.userData.sync?.(fx, st); spins.userData.sync(fx, st); };
+  g.userData.update = (fx, st) => { screen.userData.update?.(fx, st); spins.userData.update(fx, st); };
+  g.userData.tick = (dt, still) => { screen.userData.tick?.(dt, still); spins.userData.tick(dt, still); };
+  return g;
+}
+
+registerFixture('magnet', { paint: paintMagnet, run: runMagnet, live: () => true, dress3d: dressMagnet });

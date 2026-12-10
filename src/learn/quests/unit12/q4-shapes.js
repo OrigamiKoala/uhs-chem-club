@@ -118,7 +118,7 @@ export const STAGES = [
     reward: {
       log: 'Pt²⁺ holds four in a square.',
       title: 'Square Planar',
-      body: 'Four ligands usually spread 109.5° apart in a tetrahedron, like Zn²⁺. Some d⁸ ions such as Pt²⁺ form a flat square (square planar) because of how their d orbitals interact with ligands.'
+      body: 'Four ligands usually spread 109.5° apart in a tetrahedron, like Zn²⁺. The four around Pt²⁺ lie flat in a square (square planar), as with some d⁸ ions.'
     }
   },
 

@@ -36,7 +36,7 @@
 import { createRunner, stateFromScript, entryNumber } from '../../engine/stagerunner.js';
 import { remember, recall } from '../../engine/predict.js';
 import {
-  pesTable, plaqueFixture, ieBarsFixture, peelFixture, specimen, chamber, buildFixture, writerFixture,
+  pesTable, plaqueFixture, ieBarsFixture, peelFixture, specimen, chamber, buildFixture, writerFixture, ionizeView,
   chamberRead, buildRead, writtenRead, writerTarget, freedBy, holdOf, electronsIn, spectrumOf, shellsOf,
   ENERGY_STEPS, TOP_STEP, WRITER_ROWS, BINS, binOf, pilesOf, energyAt, LADDER, groundConfig, zOf
 } from '../../table/kits/pes.js';
@@ -144,7 +144,7 @@ export const STAGES = [
       widget,
       table: pesTable({
         pieces: [specimen('a', 'LITHIUM', 'Li', { x: 0, y: 0 }, { zone: SLOT })],
-        fixtures: [ch.fixture],
+        fixtures: [ch.fixture, ionizeView('atom', { x: 131, y: 25 }, { of: CHAMBER })],
         zones: { slots: ch.slots }
       }),
       hints: [
@@ -224,7 +224,7 @@ export const STAGES = [
       widget,
       table: pesTable({
         pieces: [specimen('o', 'OXYGEN', 'O', { x: 0, y: 0 }, { note: '8 protons' }), specimen('f', 'FLUORINE', 'F', { x: 0, y: 0 }, { note: '9 protons' }), specimen('n', 'NEON', 'Ne', { x: 0, y: 0 }, { note: '10 protons' })],
-        fixtures: [ch.fixture],
+        fixtures: [ch.fixture, ionizeView('atom', { x: 131, y: 40 }, { of: CHAMBER, pull: true })],
         zones: { slots: ch.slots, rail: { id: 'rail', at: { x: 62, y: 54 }, size: { w: 84, h: 12 }, first: 'Lowest binding energy', last: 'Highest binding energy', items: ['o', 'f', 'n'], start: ['n', 'o', 'f'] } }
       }),
       hints: [

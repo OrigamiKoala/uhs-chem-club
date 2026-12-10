@@ -67,6 +67,9 @@ export function orbital(ctx, F, x, y, w, h, n, { lit = false, ghost = 0, colour 
   if (ghost) arrow(x + w * 0.5, true, 0.4);
 }
 
+/** How far a pair in one box trembles apart at the clock (table units), for a box `w` wide holding `n`: none for one electron. */
+export const pairPush = (n, w, clock, i = 0) => (n === 2 ? w * 0.05 * (1 + Math.sin((clock || 0) * 7 + i)) : 0);
+
 /** The value to show for `key` at the clock: `target` once arrived, on the way while a change runs. */
 export const glide = (key, b, from, target, dur = 0.9) => heatGlide(`lode:${b.scope || ''}:${key}`, b.clock, from, target, dur);
 export const since = (key, b) => sinceChange(`lode:${b.scope || ''}:${key}`, b.clock);

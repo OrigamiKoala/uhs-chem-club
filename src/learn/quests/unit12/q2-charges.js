@@ -60,7 +60,7 @@ export const STAGES = [
     briefing: { speaker: SPEAKER, body: 'Whether a metal can form +2 and +3 depends on ionization energy, the energy needed to remove each electron in turn. Each bar on the strip is the cost of one more removal.' },
     prompt: 'How many electrons does calcium lose before its ionization energy jumps?',
     widget,
-    table: lodeTable({ pieces: [], fixtures: [iestripFixture('strip', { x: 75, y: 30 }, { el: 'Ca', n: 4, scale: 7500, w: 112, h: 50 })] }),
+    table: lodeTable({ pieces: [], fixtures: [iestripFixture('strip', { x: 75, y: 30 }, { el: 'Ca', n: 4, scale: 7500, w: 146, h: 50, atom: true })] }),
     hints: [
       'Compare the bar heights for the first three electrons and check which shell each leaves.',
       'Look at how much each bar rises compared with the bar before it.',
@@ -80,7 +80,7 @@ export const STAGES = [
     title: 'Manganese\'s Costs',
     prompt: 'How many electrons does manganese lose before its ionization energy jumps?',
     widget,
-    table: lodeTable({ pieces: [], fixtures: [iestripFixture('strip', { x: 75, y: 30 }, { el: 'Mn', w: 112, h: 50 })] }),
+    table: lodeTable({ pieces: [], fixtures: [iestripFixture('strip', { x: 75, y: 30 }, { el: 'Mn', w: 146, h: 50, atom: true })] }),
     hints: [
       'Watch how steadily the bars rise as 4s and 3d electrons are removed.',
       'Compare the steady steps across the outer shell with the sudden jump at the inner 3p shell.',

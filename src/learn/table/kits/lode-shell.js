@@ -14,14 +14,20 @@
  */
 
 import { registerFixture, registerPiece } from './lode-registry.js';
-import { C, frameOf, say, title, orbital, glide, since, paintPick, fixed, ionName, signed } from './lode-draw.js';
+import { C, frameOf, say, title, orbital, glide, since, paintPick, fixed, ionName, signed, pairPush } from './lode-draw.js';
 import { dressPairs } from './lode-pairs-3d.js';
 import { liveDress } from './lode-3d.js';
+import { atomScene, paintAtom, atomDress } from './lode-atom.js';
+import * as THREE from 'three';
 import { ELEMENTS, IE, COMMON_IONS, ionOf, removalOrder, shellLevels, PAIR_ATOM, testEnergy, fillLevel, unpaired, total } from '../../engine/lodedata.js';
 
 /* ================================================================== dshell */
 
 const BOXES = 6; // b0 = 4s, b1..b5 = 3d
+/** The width (table units) an atom view (`lode-atom.js`) takes on the right of a ladder or a strip. */
+export const ATOM_W = 46;
+/** The atom view's box on a ladder or strip with `atom`: the right of the fixture, clear of the Run key below it. */
+export const atomBox = f => ({ x: f.size.w - ATOM_W, y: 1.2, w: ATOM_W - 1.2, h: f.size.h - (f.noRun ? 2.4 : 8.6) });
 const LEVELS_OF = [0, 1, 1, 1, 1, 1];
 
 /** The occupation of a fourth-row atom as measured (4s, then the 3d boxes filled one each, then pairs). */
@@ -33,8 +39,8 @@ export const atomOcc = el => { const e = ELEMENTS[el]; return [e.s, ...fillLevel
  * "Test Energy" key; `ions` (show mode) lists the element's common ions beside it; `hideCount` hides the count line.
  * Returns `{ fixture, slot }` (`slot` only with `load`: a card laid in it loads that atom).
  */
-export function dshellFixture(id, at, { mode = 'build', el = null, start = null, test = false, load = false, ions = false, title: ttl = 'Energy ladder', w = null, h = 52, hideCount = false, slotAt = null } = {}) {
-  const width = w ?? (100 + (ions ? 40 : 0));
+export function dshellFixture(id, at, { mode = 'build', el = null, start = null, test = false, load = false, ions = false, atom = false, title: ttl = 'Energy ladder', w = null, h = 52, hideCount = false, slotAt = null } = {}) {
+  const width = w ?? (100 + (ions ? 40 : 0) + (atom ? ATOM_W : 0));
   const occ = start || (el && mode !== 'build' ? atomOcc(el) : new Array(BOXES).fill(0));
   const dials = {};
   for (let i = 0; i < BOXES; i++) dials[`b${i}`] = { min: 0, max: 2, step: 1, value: occ[i], label: i ? `3d ${i}` : '4s' };
@@ -43,7 +49,7 @@ export function dshellFixture(id, at, { mode = 'build', el = null, start = null,
   const fixture = {
     id, kind: 'dshell', label: ttl, at: { ...at }, size: { w: width, h }, dials,
     ...(test ? { runLabel: 'Test Energy' } : { noRun: true }),
-    props: { mode, el, hidden: Object.keys(dials), load: load ? slotId : null, ions, hideCount, test: null, loadedFrom: null, startOcc: occ.slice() }
+    props: { mode, el, hidden: Object.keys(dials), load: load ? slotId : null, ions, atom, hideCount, test: null, loadedFrom: null, startOcc: occ.slice() }
   };
   return { fixture, slot: load ? { id: slotId, label: 'Load an atom', at: slotAt ? { ...slotAt } : { x: x0 - 11, y: y0 + h / 2 + 2 }, size: { w: 18, h: 13 } } : null, slotId: load ? slotId : null };
 }
@@ -65,7 +71,7 @@ const levelsAt = (f, charge) => (f.props.mode === 'remove' ? shellLevels(charge)
 
 function geometry(f) {
   const lx = 2;
-  const k = Math.min(1.45, Math.max(1, (f.size.w - (f.props.ions ? 40 : 0)) / 76));
+  const k = Math.min(1.45, Math.max(1, (f.size.w - (f.props.ions ? 40 : 0) - (f.props.atom ? ATOM_W : 0)) / 76));
   const top = 6.5 * k;
   const bottom = f.size.h - (f.props.test || f.props.mode === 'remove' ? 10 : 7);
   const bx = lx + 9 * k; const bw = 8 * k; const gap = 1.6 * k; const bh = 6.5 * k;
@@ -95,7 +101,8 @@ function paintDshell(ctx, f, state, b) {
   for (let i = 0; i < BOXES; i++) {
     const lv = L[LEVELS_OF[i]];
     const y = g.eY(lv.e);
-    orbital(ctx, F, g.boxX(i), y, g.bw, g.bh, r.occ[i], { colour: i ? C.d3 : C.s4, lit: Boolean(test && test.moves.some(m => m.from === i || m.to === i)) });
+    // Two electrons in one orbital share its space and push each other: the pair trembles apart (`pairPush`).
+    orbital(ctx, F, g.boxX(i), y, g.bw, g.bh, r.occ[i], { colour: i ? C.d3 : C.s4, lit: Boolean(test && test.moves.some(m => m.from === i || m.to === i)), spread: pairPush(r.occ[i], g.bw, b.clock, i) });
   }
   // Level names, left of their first box.
   say(ctx, '4s', F.x(g.bx - 1), F.y(g.eY(L[0].e) + g.bh / 2), F.size(2.4 * g.k, 7), { align: 'right', color: C.s4, weight: 700 });
@@ -115,7 +122,7 @@ function paintDshell(ctx, f, state, b) {
     }
   }
   // The count line (top right): what the player has made.
-  const right = F.x(f.size.w - 2.2);
+  const right = F.x(f.size.w - 2.2 - (f.props.atom ? ATOM_W : 0));
   if (!f.props.hideCount) {
     const nm = cap(ELEMENTS[r.el].name);
     const line = f.props.mode === 'remove' ? `${nm}: charge ${signed(charge)}` : f.props.mode === 'build' ? `Electrons: ${r.n} of ${ELEMENTS[r.el].s + ELEMENTS[r.el].d}` : nm;
@@ -125,9 +132,16 @@ function paintDshell(ctx, f, state, b) {
   if (test) {
     const words = test.lowest ? 'Lowest energy' : `${test.moves.length} electron${test.moves.length > 1 ? 's' : ''} can move lower (follow arcs)`;
     const runW = Math.max(9, 'Test Energy'.length * 1.9 + 3);
-    say(ctx, words, F.x(g.lx + 1), F.y(f.size.h - 3.6), F.size(2.0, 6.5), { color: test.lowest ? C.phosphor : C.amber, weight: 600, maxW: F.len(f.size.w - runW - 6 - g.lx) });
+    say(ctx, words, F.x(g.lx + 1), F.y(f.size.h - 3.6), F.size(2.0, 6.5), { color: test.lowest ? C.phosphor : C.amber, weight: 600, maxW: F.len(f.size.w - runW - 6 - g.lx - (f.props.atom ? 4 : 0)) });
   }
   if (f.props.ions && r.el) paintIons(ctx, f, F, r.el);
+  if (f.props.atom && r.el) paintAtom(ctx, F, b, atomBox(f), dshellScene(f, state), `${f.id}:${b.scope || ''}`);
+}
+
+/** The ladder's atom for its atom view: its 4s and 3d boxes as they stand, a full 3p, a pull line set on each outer subshell. */
+function dshellScene(f, state) {
+  const r = dshellRead(state, f.id);
+  return atomScene({ el: r.el, s: r.occ[0], dBoxes: r.occ.slice(1), p: 6, pulled: ['4s', '3d'] });
 }
 
 /** The common ions of the element on the ladder, one row each: its 4s box and five 3d boxes, as measured. */
@@ -185,7 +199,24 @@ function settleDshell(state) {
   }
 }
 
-registerFixture('dshell', { paint: paintDshell, run: runDshell, tapZones: dshellTaps, settle: settleDshell, live: () => true });
+/** At 3D On: the ladder's live screen and, with `atom`, the atom standing up over its view (`lode-atom.js`). */
+function dressDshell(f, state, c) {
+  const screen = liveDress({ paint: paintDshell })(f, state, c);
+  if (!f.props.atom) return screen;
+  return withAtom(c, screen, atomDress(THREE, f, state, c, (fx, st) => dshellScene(fx, st), atomBox));
+}
+
+/** A live screen and an atom dress as one group, each told of every change and tick. */
+function withAtom(c, screen, atom) {
+  const g = new c.THREE.Group();
+  g.add(screen, atom);
+  g.userData.sync = (fx, st) => { screen.userData.sync?.(fx, st); atom.userData.sync(fx, st); };
+  g.userData.update = (fx, st) => { screen.userData.update?.(fx, st); atom.userData.update(fx, st); };
+  g.userData.tick = (dt, still) => { screen.userData.tick?.(dt, still); atom.userData.tick(dt, still); };
+  return g;
+}
+
+registerFixture('dshell', { paint: paintDshell, run: runDshell, tapZones: dshellTaps, settle: settleDshell, live: () => true, dress3d: dressDshell });
 
 /* ================================================================== iestrip */
 
@@ -193,12 +224,12 @@ registerFixture('dshell', { paint: paintDshell, run: runDshell, tapZones: dshell
  * The strip. `el` and `q0` (the charge it starts at); `n` electrons it can remove; `sealed` hides the element's name; `scale` the top of the
  * bars (kJ/mol); `mark` adds the taps between bars that mark where the cost jumps.
  */
-export function iestripFixture(id, at, { el, q0 = 0, n = 8, sealed = false, scale = 20000, mark = true, title: ttl = null, w = 78, h = 40, pairs = false } = {}) {
+export function iestripFixture(id, at, { el, q0 = 0, n = 8, sealed = false, scale = 20000, mark = true, title: ttl = null, w = 78, h = 40, pairs = false, atom = false } = {}) {
   const dials = mark ? { mark: { min: 0, max: n - 1, step: 1, value: 0, label: 'Jump' } } : {};
   return {
     id, kind: 'iestrip', label: ttl || (sealed ? 'Sealed strip' : `${ELEMENTS[el].name[0].toUpperCase()}${ELEMENTS[el].name.slice(1)}${q0 ? `, starting as ${ionName(el, q0)}` : ''}`),
     at: { ...at }, size: { w, h }, dials, runLabel: 'Remove an Electron',
-    props: { el, q0, n, sealed, scale, hidden: Object.keys(dials), removed: 0, pairs }
+    props: { el, q0, n, sealed, scale, hidden: Object.keys(dials), removed: 0, pairs, atom: atom && !sealed }
   };
 }
 
@@ -212,7 +243,7 @@ export function iestripRead(state, id) {
 const stripGeom = f => {
   const lk = Math.min(1.5, Math.max(1, f.size.h / 36));
   const top = 8; const bottom = f.size.h - 9;
-  const bx0 = 6 + 22 * lk; const bx1 = f.size.w - 2.5;
+  const bx0 = 6 + 22 * lk; const bx1 = f.size.w - 2.5 - (f.props.atom ? ATOM_W : 0);
   const bw = (bx1 - bx0) / f.props.n;
   return { lk, top, bottom, bx0, bx1, bw };
 };
@@ -266,7 +297,7 @@ function paintStrip(ctx, f, state, b) {
     // electrons stand up over the ladder (`lode-pairs-3d.js`), and the screen under them keeps only the row's name (`b.skipD`).
     const next = p.pairs ? nextFromD(p.el, p.q0, p.removed) : -1;
     const clk = b.clock || 0;
-    if (!b.skipD) left.d.forEach((v, i) => orbital(ctx, F, lx + 4.2 * lk + i * pitch, yD, bs, bhh, v, { colour: C.d3, lit: i === next, spread: p.pairs && v === 2 ? bs * 0.05 * (1 + Math.sin(clk * 7 + i)) : 0 }));
+    if (!b.skipD) left.d.forEach((v, i) => orbital(ctx, F, lx + 4.2 * lk + i * pitch, yD, bs, bhh, v, { colour: C.d3, lit: i === next, spread: p.pairs ? pairPush(v, bs, clk, i) : 0 }));
     say(ctx, '4s', F.x(lx), F.y(yS + bhh / 2), F.size(2.1 * lk, 6.5), { color: C.s4, weight: 700 });
     orbital(ctx, F, lx + 4.2 * lk, yS, bs, bhh, left.s, { colour: C.s4 });
     say(ctx, '3p', F.x(lx), F.y(yP + bhh / 2), F.size(2.1 * lk, 6.5), { color: C.p3, weight: 700 });
@@ -310,7 +341,16 @@ function paintStrip(ctx, f, state, b) {
     ctx.setLineDash([]); ctx.lineWidth = 1;
     say(ctx, 'jump', F.x(x), F.y(g.top - 1.6), F.size(1.6, 6), { align: 'center', color: C.amber, weight: 700 });
   }
+  if (p.atom) paintAtom(ctx, F, b, atomBox(f), stripScene(f), `${f.id}:${b.scope || ''}`);
   paintPick(ctx, f, state, b);
+}
+
+/** The strip's atom for its atom view: what is left after the removals, with pull lines on the electron that goes next. */
+function stripScene(f) {
+  const p = f.props;
+  const left = ladderLeft(p.el, p.q0, p.removed);
+  const next = p.removed < p.n ? removalOrder(p.el, p.q0, p.n)[p.removed] : null;
+  return atomScene({ el: p.el, s: left.s, dBoxes: left.d, p: left.p.reduce((a, v) => a + v, 0), pulled: next ? [next] : [] });
 }
 
 function stripTaps(f) {
@@ -331,7 +371,13 @@ function runStrip(state, fid) {
   return { stamp: {} };
 }
 
-registerFixture('iestrip', { paint: paintStrip, run: runStrip, tapZones: stripTaps, live: () => true, dress3d: (f, state, c) => (f.props.pairs ? dressPairs(f, state, c, paintStrip) : liveDress({ paint: paintStrip })(f, state, c)) });
+function dressStrip(f, state, c) {
+  if (f.props.pairs) return dressPairs(f, state, c, paintStrip);
+  const screen = liveDress({ paint: paintStrip })(f, state, c);
+  return f.props.atom ? withAtom(c, screen, atomDress(THREE, f, state, c, fx => stripScene(fx), atomBox)) : screen;
+}
+
+registerFixture('iestrip', { paint: paintStrip, run: runStrip, tapZones: stripTaps, live: () => true, dress3d: dressStrip });
 
 /* ================================================================== lchoice */
 

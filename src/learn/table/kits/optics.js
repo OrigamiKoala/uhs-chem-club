@@ -25,6 +25,9 @@ import { wavelengthRgb } from '../../engine/lightdata.js';
 import { buildPhotonRow } from '../../engine/lab-props-lanternfall.js';
 import { paintPiece, faceKey, paintFixture, RECTS, lampLook } from './optics-draw.js';
 import { litSource } from './optics-read.js';
+import { surfaceScene } from './optics-surface.js';
+import { insideScene } from './optics-inside.js';
+import { sceneDress } from './lantern-scene.js';
 import {
   buildElectronBall, buildGlassDome, buildUprights, buildTrack, buildLamp, buildEmitter, buildPlateSample, buildGasTube, buildBulb, buildGasCell, buildSlideStrip, buildDetectorHead
 } from '../../engine/lab-props.js';
@@ -120,6 +123,8 @@ function piece3d(p, state, c) {
  * pulse timer's marks, the uprights a ladder's rungs are fixed in. The picture stays the table's own; these only stand round it.
  */
 function dress3d(f, state, c) {
+  if (f.kind === 'surface') return sceneDress(f, state, c, surfaceScene);
+  if (f.kind === 'inside') return sceneDress(f, state, c, insideScene);
   const { THREE, scale: s, toPlate, box } = c;
   const group = new THREE.Group();
   const put = (obj, ux, uy, y = 0) => { const p = toPlate({ x: ux, y: uy }); obj.position.set(p.x, c.ground + y, p.z); group.add(obj); return obj; };
@@ -150,7 +155,9 @@ function dress3d(f, state, c) {
 
 /** The table moves while a screen is drawing a lamp's wave (the wave crosses the screen) or a photocell is lit (photons arrive, electrons leave). */
 const live = state => state.kit === OPTICS_KIT_ID && Object.values(state.fixtures || {}).some(f =>
-  (f.kind === 'wave' && Boolean(waveRead(state, f.id))) || (f.kind === 'cell' && cellRead(state, f.id).nm != null));
+  (f.kind === 'wave' && Boolean(waveRead(state, f.id))) || (f.kind === 'cell' && cellRead(state, f.id).nm != null) || LIVE_KINDS.has(f.kind));
+/** The close-ups always move: their electrons shake even with the lamp off. */
+const LIVE_KINDS = new Set(['surface', 'inside', 'ladder']);
 
 export const OPTICS_KIT = {
   id: OPTICS_KIT_ID,
@@ -183,6 +190,9 @@ export const OPTICS_KIT = {
 };
 
 registerKit(OPTICS_KIT);
+
+export { surfaceView } from './optics-surface.js';
+export { insideView } from './optics-inside.js';
 
 /** A stage's declaration with the optics kit's defaults: the kit, the bounds, a parked recorder strip. */
 export function opticsTable(spec) {

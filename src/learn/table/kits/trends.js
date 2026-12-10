@@ -13,6 +13,8 @@
 
 import { registerKit } from './registry.js';
 import { paintPiece, paintFixture, faceKey, RECTS, tugLayout } from './trends-draw.js';
+import { sceneDress } from './lantern-scene.js';
+import { swellScene, arriveScene } from './trends-ions.js';
 import { seatedIn, pullOf, costOf, itemOf, shellsNow, radiusOf, gainOf, springRead } from './trends-read.js';
 
 export const TRENDS_KIT_ID = 'trends';
@@ -138,6 +140,8 @@ function tugDress(f, state, c) {
 
 function dress3d(f, state, c) {
   if (f.kind === 'spring' && f.props?.show?.tug) return tugDress(f, state, c);
+  if (f.kind === 'swell') return sceneDress(f, state, c, swellScene);
+  if (f.kind === 'arrive') return sceneDress(f, state, c, arriveScene);
   return null;
 }
 
@@ -149,6 +153,8 @@ export const TRENDS_KIT = {
   },
   // Only an electron is ever laid on an atom; a card set down beside another is just set down.
   pairable: (a, b) => a.kind === 'electron' && b.kind === 'atom',
+  // The ion and arriving-electron close-ups move.
+  live: state => Object.values(state.fixtures || {}).some(f => f.kind === 'swell' || f.kind === 'arrive'),
   planJoin,
   run,
   paintPiece,
@@ -252,3 +258,5 @@ export function gainFixture(id, at, { mode = 'affinity', label = 'Electron Adder
 
 export * from './trends-read.js';
 export { itemOf, radiusOf };
+export { reachView } from './lantern-reach.js';
+export { ionView } from './trends-ions.js';

@@ -22,6 +22,9 @@ const STEEL = PLATE_COLORS.steel;
 const RIM = PLATE_COLORS.rim;
 const INK = '#0a0908';
 
+import { paintWellAtom } from './shells-well.js';
+import { paintReach } from './lantern-reach.js';
+
 function say(ctx, text, x, y, size, o = {}) {
   ctx.font = `${o.weight || 500} ${Math.max(6, size)}px "JetBrains Mono", "Quantico", monospace`;
   ctx.textAlign = o.align || 'left';
@@ -509,41 +512,9 @@ function paintWell(ctx, f, state, b) {
   const read = wellRead(state, f.id);
   const w = f.size.w;
   const cx = F.x(w / 2);
-  const top = F.y(6);
 
-  // Stylized potential energy well (tiered basin)
-  const sc = F.sc;
-  ctx.strokeStyle = STEEL;
-  ctx.lineWidth = Math.max(1.4, sc * 0.8);
-  ctx.beginPath();
-  ctx.moveTo(cx - 10 * sc, top + 2 * sc);
-  ctx.lineTo(cx - 7 * sc, top + 10 * sc);
-  ctx.lineTo(cx - 4 * sc, top + 10 * sc);
-  ctx.lineTo(cx - 3 * sc, top + 14 * sc);
-  ctx.lineTo(cx + 3 * sc, top + 14 * sc);
-  ctx.lineTo(cx + 4 * sc, top + 10 * sc);
-  ctx.lineTo(cx + 7 * sc, top + 10 * sc);
-  ctx.lineTo(cx + 10 * sc, top + 2 * sc);
-  ctx.stroke();
-
-  // Basin bottom rung (ground state well, 1s)
-  ctx.strokeStyle = read?.isGround ? '#78a142' : DUST;
-  ctx.lineWidth = 2;
-  ctx.beginPath();
-  ctx.moveTo(cx - 3 * sc, top + 14 * sc);
-  ctx.lineTo(cx + 3 * sc, top + 14 * sc);
-  ctx.stroke();
-  ctx.lineWidth = 1;
-
-  // Potential gradient arrow pointing down into the well
-  ctx.strokeStyle = read?.isExcited ? AMBER : DIM;
-  ctx.beginPath();
-  ctx.moveTo(cx, top + 3 * sc);
-  ctx.lineTo(cx, top + 8 * sc);
-  ctx.lineTo(cx - 1.5 * sc, top + 6.5 * sc);
-  ctx.moveTo(cx, top + 8 * sc);
-  ctx.lineTo(cx + 1.5 * sc, top + 6.5 * sc);
-  ctx.stroke();
+  // The rack's own electrons in the atom, and what the test found happening to them (`shells-well.js`).
+  paintWellAtom(ctx, f, state, b);
 
   // Readouts
   if (!read || !read.tested) {
@@ -567,6 +538,7 @@ function paintFixture(ctx, f, state, b) {
   else if (f.kind === 'well') paintWell(ctx, f, state, b);
   else if (f.kind === 'magnet') paintMagnet(ctx, f, state, b);
   else if (f.kind === 'pairs') paintPairs(ctx, f, state, b);
+  else if (f.kind === 'reach') paintReach(ctx, f, state, b);
 }
 
 export { paintPiece, paintFixture, faceKey, readOf };

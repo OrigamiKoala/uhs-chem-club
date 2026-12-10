@@ -19,6 +19,9 @@ const DIM = PLATE_COLORS.dim;
 const STEEL = PLATE_COLORS.steel;
 const RIM = PLATE_COLORS.rim;
 
+import { paintReach } from './lantern-reach.js';
+import { paintSwell, paintArrive } from './trends-ions.js';
+
 function say(ctx, text, x, y, size, o = {}) {
   ctx.font = `${o.weight || 500} ${Math.max(6, size)}px "JetBrains Mono", "Quantico", monospace`;
   ctx.textAlign = o.align || 'left';
@@ -146,7 +149,9 @@ export function tugLayout(f, r) {
   const x0 = 24;
   const span = f.size.w - x0 - 4;
   const y = f.size.h - 8.2;
-  const d = Math.min(span, (Math.max(0, r.distPm || 0) * span) / 200);
+  // `show.fixedPm`: a stage that asks which atom is bigger draws every electron at one distance, so the lines show the pull alone.
+  const pm = f.props.show?.fixedPm ?? r.distPm;
+  const d = Math.min(span, (Math.max(0, pm || 0) * span) / 200);
   return { nucleus: { x: x0, y }, electron: { x: x0 + d, y }, lines: Math.max(0, Math.round(r.zeff || 0)), caption: { x: x0 - 2, y: f.size.h - 2.6 } };
 }
 
@@ -175,7 +180,7 @@ function paintTug(ctx, f, r, F, b) {
     ctx.fillStyle = PLATE_COLORS.text;
     ctx.beginPath(); ctx.arc(ex, ey, Math.max(2, F.len(1.1)), 0, Math.PI * 2); ctx.fill();
   }
-  say(ctx, 'ONE LINE PER UNIT OF CHARGE FELT, 200 pm ACROSS', F.x(L.caption.x), F.y(L.caption.y), F.size(1.9, 6), { color: DIM, maxW: F.len(f.size.w - L.caption.x - 2) });
+  say(ctx, f.props.show?.fixedPm ? 'ONE LINE PER UNIT OF CHARGE FELT, ALL DRAWN AT ONE DISTANCE' : 'ONE LINE PER UNIT OF CHARGE FELT, 200 pm ACROSS', F.x(L.caption.x), F.y(L.caption.y), F.size(1.9, 6), { color: DIM, maxW: F.len(f.size.w - L.caption.x - 2) });
 }
 
 /** Subshell rows for each atom, lowest at the bottom, electrons as arrows; the outermost electron (the one a remover takes) is amber. */
@@ -335,4 +340,7 @@ export function paintFixture(ctx, f, state, b) {
   else if (f.kind === 'gain') paintGain(ctx, f, state, b);
   else if (f.kind === 'levels') paintLevels(ctx, f, state, b);
   else if (f.kind === 'shield') paintShield(ctx, f, state, b);
+  else if (f.kind === 'reach') paintReach(ctx, f, state, b);
+  else if (f.kind === 'swell') paintSwell(ctx, f, state, b);
+  else if (f.kind === 'arrive') paintArrive(ctx, f, state, b);
 }

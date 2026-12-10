@@ -25,6 +25,8 @@ const STEEL = PLATE_COLORS.steel;
 const RIM = PLATE_COLORS.rim;
 const WELL = '#16140f';
 
+import { paintIonize } from './pes-ionize.js';
+
 function say(ctx, text, x, y, size, o = {}) {
   ctx.font = `${o.weight || 500} ${Math.max(6, size)}px "JetBrains Mono", "Quantico", monospace`;
   ctx.textAlign = o.align || 'left';
@@ -285,6 +287,7 @@ export function paintFixture(ctx, f, state, b) {
   else if (f.kind === 'iebars') paintIeBars(ctx, f, state, b);
   else if (f.kind === 'peel') paintPeel(ctx, f, state, b);
   else if (f.kind === 'tally') paintMarker(ctx, f, state, b);
+  else if (f.kind === 'ionize') paintIonize(ctx, f, state, b);
 }
 
 export { seatedIn };

@@ -153,7 +153,7 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 4 */
   (() => {
-    const L = dshellFixture('ladder', { x: 75, y: 31 }, { mode: 'remove', el: 'Fe', test: true, title: 'Iron, losing electrons' });
+    const L = dshellFixture('ladder', { x: 75, y: 31 }, { mode: 'remove', el: 'Fe', test: true, title: 'Iron, losing electrons', atom: true, w: 146 });
     const guess = () => GUESS[recall(QUEST_KEY)];
     return {
       id: 's4-fe2',
@@ -186,7 +186,7 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 5 */
   (() => {
-    const L = dshellFixture('ladder', { x: 75, y: 31 }, { mode: 'remove', el: 'Co', title: 'Cobalt, losing electrons' });
+    const L = dshellFixture('ladder', { x: 75, y: 31 }, { mode: 'remove', el: 'Co', title: 'Cobalt, losing electrons', atom: true, w: 146 });
     return {
       id: 's5-co3',
       title: 'Cobalt(III)',

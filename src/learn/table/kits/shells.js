@@ -133,6 +133,8 @@ export const SHELLS_KIT = {
     tag: rect(7, 'tag', { nojoin: true }),
     estrip: rect(8, 'estrip', { nojoin: true })
   },
+  // The energy test's atom moves: its electrons travel on their rings.
+  live: state => Object.values(state.fixtures || {}).some(f => f.kind === 'well'),
   planJoin,
   /** Only a box is ever a target: a piece set down beside another piece is just set down. */
   pairable: (a, b) => b.kind === 'box' && a.kind !== 'box',
@@ -291,3 +293,4 @@ export function coreSwitch(id, at, { size = { w: 40, h: 12 } } = {}) {
 
 export { groundConfig };
 export * from './shells-read.js';
+export { reachView } from './lantern-reach.js';

@@ -36,7 +36,7 @@ import { createRunner, stateFromScript } from '../../engine/stagerunner.js';
 import { remember, recall } from '../../engine/predict.js';
 import { planJump, jumpsForLine, photonJoules, LINES, bohrJoules } from '../../engine/lightdata.js';
 import {
-  opticsTable, spectrograph, energyLadder, linesStrip, filament, gasTube, coolCell, refStrip,
+  opticsTable, spectrograph, energyLadder, linesStrip, filament, gasTube, coolCell, refStrip, insideView,
   bandRead, ladderRead, rungOf, seated, TOP
 } from '../../table/kits/optics.js';
 
@@ -67,6 +67,10 @@ export function toolNoteFor() { return null; }
    ------------------------------------------------------------------ */
 
 const widget = { type: 'table', label: 'The bench' };
+
+/** The close-up under a band, 22 units tall, its top 1.5 below the band's bottom; and a taller table to hold it. */
+const sourceView = sp => insideView('atoms', { x: sp.fixture.at.x, y: sp.fixture.at.y + sp.fixture.size.h / 2 + 12.5 }, { of: 'sp', w: sp.fixture.size.w, h: 22 });
+const tall = h => ({ bounds: { w: 150, h }, recorder: { at: { x: 147.4, y: h - 2.4 }, size: { w: 5, h: 3.4 } } });
 
 const tray = (id, label, x, y = 55, w = 44, cell = 22, h = 18) => ({ id, label, at: { x, y }, size: { w, h }, cell });
 const where = (t, id) => (t.pieces[id].zone || '').replace(/^tray:/, '');
@@ -156,8 +160,9 @@ export const STAGES = [
           gasTube('he', 'Helium tube', { x: 112, y: 29 }, 'He'),
           gasTube('na', 'Sodium tube', { x: 136, y: 29 }, 'Na')
         ],
-        fixtures: [sp.fixture],
-        zones: { slots: sp.slots, trays: [tray('band', 'Continuous spectrum', 23, 54, 42, 25, 16), tray('lines', 'Line spectrum', 85, 54, 78, 25, 16)] }
+        fixtures: [sp.fixture, sourceView(sp)],
+        zones: { slots: sp.slots, trays: [tray('band', 'Continuous spectrum', 23, 72, 42, 25, 16), tray('lines', 'Line spectrum', 85, 72, 78, 25, 16)] },
+        ...tall(82)
       }),
       hints: [
         'Drag each source into the socket and look at the band the prism makes.',
@@ -198,8 +203,9 @@ export const STAGES = [
           ...STRIP_GAS.map(([id, label, gas], i) => refStrip(id, label, { x: i < 3 ? 104 : 130, y: i < 3 ? 11 + i * 21 : 11 }, gas)),
           gasTube('x', 'Sealed tube', { x: 130, y: 33 }, 'He')
         ],
-        fixtures: [sp.fixture],
-        zones: { slots: sp.slots }
+        fixtures: [sp.fixture, sourceView(sp)],
+        zones: { slots: sp.slots },
+        ...tall(78)
       }),
       hints: [
         'Put the sealed tube in the socket and slide an element\'s strip into the alongside slot.',
@@ -279,8 +285,9 @@ export const STAGES = [
           filament('fil', 'Filament', { x: 130, y: 31 }),
           coolCell('cell', 'Cool cell', { x: 130, y: 50 }, 'H')
         ],
-        fixtures: [sp.fixture],
-        zones: { slots: sp.slots }
+        fixtures: [sp.fixture, sourceView(sp)],
+        zones: { slots: sp.slots },
+        ...tall(78)
       }),
       hints: [
         'Put the filament in the socket, the cool cell in the cell holder and a strip in the reference slot.',

@@ -42,6 +42,8 @@ export const PES_KIT = {
   id: PES_KIT_ID,
   kinds: { spec: { r: 9, rect: RECTS.spec, nojoin: true } },
   run,
+  // The atom in the beam moves: its electrons travel on their rings.
+  live: state => Object.values(state.fixtures || {}).some(f => f.kind === 'ionize'),
   pilesOf: chamberPiles,
   paintPiece,
   paintFixture,
@@ -147,3 +149,4 @@ export function ieBarsFixture(id, label, at, values, { w = 56, h = 40 } = {}) {
 
 export * from './pes-read.js';
 export { BINS };
+export { ionizeView } from './pes-ionize.js';

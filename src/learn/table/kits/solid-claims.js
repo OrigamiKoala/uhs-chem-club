@@ -74,7 +74,7 @@ claimSolids('cell', { fixtures: Object.fromEntries(['celldip', 'cellgalv', 'cell
 
 // Lodestone: the complex in its beaker, the complex builder, the ligands closing in on the field, the lead clips.
 claimSolids('lode', {
-  fixtures: { beaker: { live: true }, cplx: { live: true }, cfield: MOVING, lodelead: { live: true } }
+  fixtures: { beaker: { live: true }, cplx: { live: true }, lodelead: { live: true } }
 });
 
 // Thornmere: the builder's molecule, the molecule windows, the mirror pair, the lead clips.

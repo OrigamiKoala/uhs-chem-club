@@ -20,7 +20,7 @@
 
 import { registerFixture } from './lode-registry.js';
 import { C, frameOf, say, title, glide, since, paintPick, signed } from './lode-draw.js';
-import { LIGANDS, OCT_DIRS, SQ_DIRS, complexCharge, fitTurn } from '../../engine/lodedata.js';
+import { LIGANDS, OCT_DIRS, SQ_DIRS, complexCharge, fitTurn, ligandRelax, ligandsAt, RELAX_S } from '../../engine/lodedata.js';
 import { vesselDress } from './vessel-dress.js';
 import { liveDress } from './lode-3d.js';
 
@@ -72,6 +72,16 @@ function drawMetal(ctx, px, py, r, text, size) {
   if (g && g.addColorStop) { g.addColorStop(0, '#f4dcb0'); g.addColorStop(0.4, METAL_INK); g.addColorStop(1, '#2a1c10'); ctx.fillStyle = g; } else ctx.fillStyle = METAL_INK;
   ctx.beginPath(); ctx.arc(px, py, r, 0, Math.PI * 2); ctx.fill();
   say(ctx, text, px, py, size, { align: 'center', color: '#14100c', weight: 800, sans: true });
+}
+
+/** An amber arrow from (x0, y0) to (x1, y1) pixels: a push. */
+function pushArrow(ctx, x0, y0, x1, y1, w) {
+  const L = Math.hypot(x1 - x0, y1 - y0); if (L < 2) return;
+  const ux = (x1 - x0) / L; const uy = (y1 - y0) / L; const hd = Math.min(L * 0.45, w * 3.2);
+  ctx.strokeStyle = C.amber; ctx.fillStyle = C.amber; ctx.lineWidth = w;
+  ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1 - ux * hd, y1 - uy * hd); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x1 - ux * hd - uy * hd * 0.6, y1 - uy * hd + ux * hd * 0.6); ctx.lineTo(x1 - ux * hd + uy * hd * 0.6, y1 - uy * hd - ux * hd * 0.6); ctx.closePath(); ctx.fill();
+  ctx.lineWidth = 1;
 }
 
 const bondLine = (ctx, a, b, w = 3) => { ctx.strokeStyle = C.steel; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); ctx.lineWidth = 1; };
@@ -238,16 +248,21 @@ function placesOf(f, b, state = null) {
   const tTarget = turn == null ? p.tilt : 90 - turn * 15;
   const tilt = b ? glide(`${f.id}:tilt`, b, tTarget, tTarget, 0.7) : tTarget;
   let dirs = dirsOf(p.geom);
+  let push = null;
   if (p.mode === 'ring6') {
-    // Held in a flat ring until released; then each glides to its place on the octahedron.
-    const ring = Array.from({ length: 6 }, (_, i) => [Math.cos((i * Math.PI) / 3), Math.sin((i * Math.PI) / 3), 0]);
-    const g = b ? glide(`${f.id}:rel`, b, p.released ? 1 : 0, p.released ? 1 : 0, 1.6) : (p.released ? 1 : 0);
-    const target = [OCT_DIRS[0], OCT_DIRS[2], OCT_DIRS[4], OCT_DIRS[1], OCT_DIRS[3], OCT_DIRS[5]];
-    dirs = ring.map((r, i) => { const t = target[i]; const v = r.map((x, k) => x + (t[k] - x) * g); const m = Math.hypot(...v) || 1; return v.map(x => x / m); });
+    // Held in a flat ring until released; then the ligands push each other apart (`ligandRelax`, a simulation) until the pushes balance.
+    const relax = ligandRelax();
+    if (!p.released) dirs = relax.held;
+    else {
+      if (b) glide(`${f.id}:rel`, b, 0, 1, 0.01);
+      const t = b && b.clock != null ? since(`${f.id}:rel`, b) : Infinity;
+      const now = ligandsAt(Number.isFinite(t) ? t : RELAX_S);
+      dirs = now.at; push = now.push;
+    }
   }
   const q = playingTurn(f, b, state);
   if (q) dirs = dirs.map(d => rotBy(q, d));
-  return dirs.map(d => project(d, tilt, p.yaw ?? 28));
+  return dirs.map((d, i) => ({ ...project(d, tilt, p.yaw ?? 28), ...(push ? { push: project(push[i], tilt, p.yaw ?? 28), pushLen: Math.hypot(...push[i]) } : {}) }));
 }
 
 function geomOf(f) {
@@ -308,6 +323,20 @@ function paintCplx(ctx, f, state, b) {
   drawMetal(ctx, cx, cy, F.len(Math.max(3.4, G.R * 0.27)), metalText, F.size(2.1, 7));
   for (const d of order) drawAt(d.i, true);
   if (p.mode === 'ring6' && !p.released) say(ctx, 'Held in a flat ring', F.x(2.2), F.y(f.size.h - 3.4), F.size(1.9, 6.2), { color: C.dim });
+  // Each ligand's push from the other five (the part along its sphere), as an arrow from the ligand; it shrinks to nothing as they balance.
+  if (p.mode === 'ring6' && p.released && !b.skipModel) {
+    for (const q of P) {
+      if (!q.push || q.pushLen < 0.02) continue;
+      const len = Math.min(0.75, q.pushLen * 1.6) * R;
+      const m = Math.hypot(q.push.x, q.push.y);
+      if (m < 1e-6) continue;
+      const ux = q.push.x / m; const uy = q.push.y / m;
+      const along = len * (m / q.pushLen);
+      const x0 = cx + q.x * R + ux * lr * 1.15; const y0 = cy + q.y * R + uy * lr * 1.15;
+      pushArrow(ctx, x0, y0, x0 + ux * along, y0 + uy * along, Math.max(1.6, F.len(0.4)));
+    }
+    if (P.some(q => q.pushLen >= 0.02)) say(ctx, 'Arrows: each ligand\'s push from the other five', F.x(2.2), F.y(f.size.h - 3.4), F.size(1.8, 6), { color: C.amber, maxW: F.len(f.size.w * 0.62) });
+  }
   // Molecules that found no space: pushed off, unbonded, on the right.
   if (p.mode === 'supply') {
     for (let k = 0; k < r.extra; k++) {

@@ -18,6 +18,8 @@ import { registerKit } from './registry.js';
 import { BUILTIN_TOOLS } from '../tools.js';
 import { paintPiece, paintFixture, faceKey, RECTS, cuvetteLook, paintLegend } from './cuvette-draw.js';
 import { buildCuvette, buildDropper, buildRinseBottle, CUVETTE_TOP } from '../../engine/lab-props.js';
+import { sceneDress } from './lantern-scene.js';
+import { beamScene } from './cuvette-beam.js';
 import { buildBeamThrough } from '../../engine/lab-props-lanternfall.js';
 import { wavelengthRgb } from '../../engine/lightdata.js';
 import {
@@ -208,6 +210,7 @@ function buildMolecule3d(f, state, c) {
  * crosses into the digital display or control panel.
  */
 function dress3d(f, state, c) {
+  if (f.kind === 'beam') return sceneDress(f, state, c, beamScene);
   if (f.kind !== 'spectro') return null;
   if (f.props.region) return buildMolecule3d(f, state, c);
   if (f.props.strip || !f.props.slot) return null;
@@ -311,6 +314,8 @@ export const CUVETTE_KIT = {
   paintFixture,
   piece3d,
   dress3d,
+  // The close-up inside the cuvette moves on its own clock.
+  live: state => Object.values(state.fixtures).some(f => f.kind === 'beam'),
   restHeight,
   slot3d: (zone, state) => (Object.values(state.fixtures).some(f => f.kind === 'spectro' && f.props.slot === zone.id) ? 'well' : null),
   deckStyle: f => (f?.props?.slot ? null : 'instrument'),
@@ -395,5 +400,6 @@ export function markerFixture(id, label, at, { min = 0, max = 8, step = 0.5, w =
   return { id, kind: 'marker', label, at: { ...at }, size: { w, h: 16 }, noRun: true, dials: { value: { min, max, step, value: min, label: 'Set' } }, props: {} };
 }
 
+export { beamView } from './cuvette-beam.js';
 export * from './cuvette-read.js';
 export { REGIONS };

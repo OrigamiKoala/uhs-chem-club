@@ -21,7 +21,7 @@
 import { createRunner, stateFromScript } from '../../engine/stagerunner.js';
 import { remember, recall } from '../../engine/predict.js';
 import {
-  shellsTable, shelf, hand, configCard, energyWell,
+  shellsTable, shelf, hand, configCard, energyWell, reachView,
   readOf, rackOf, rackPull, rackFor, groundConfig, readRack, isLaddered, boxPieceId, configString, shortString, symbolOf
 } from '../../table/kits/shells.js';
 
@@ -235,7 +235,7 @@ export const STAGES = [
       widget,
       table: shellsTable({
         pieces: [...rack.boxes, ...hands(86, 10, 16)],
-        fixtures: [rack.fixture, energyWell('well', { x: 124, y: 44 }, { rack: 'rack', size: { w: 30, h: 32 } })]
+        fixtures: [rack.fixture, energyWell('well', { x: 124, y: 44 }, { rack: 'rack', size: { w: 30, h: 32 } }), reachView('reach', { x: 90, y: 40.5 }, { pair: ['4s', '3d'], w: 34, h: 44 })]
       }),
       hints: [
         'Drag "Add ↑" onto an orbital for the nineteenth electron, and press "Test Energy".',

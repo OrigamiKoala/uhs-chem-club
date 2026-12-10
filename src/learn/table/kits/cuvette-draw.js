@@ -8,6 +8,7 @@
  * SCOURED PLATE: dust and phosphor on a recessed plate, hairline rims, nothing blooms. A solution's colour is a tint on a tube, never a glow.
  */
 
+import { paintBeam } from './cuvette-beam.js';
 import { PLATE_COLORS } from '../../engine/plates.js';
 import {
   spectroRead, regionRead, wavelengthRgb, concOf, colourOfNm, gotThrough, VISIBLE, fmtWave, markerRead, planAbsorb, SOLUTES, seatedIn
@@ -361,7 +362,8 @@ function paintMarker(ctx, f, state, b) {
 }
 
 export function paintFixture(ctx, f, state, b) {
-  if (f.kind === 'spectro') paintSpectro(ctx, f, state, b);
+  if (f.kind === 'beam') paintBeam(ctx, f, state, b);
+  else if (f.kind === 'spectro') paintSpectro(ctx, f, state, b);
   else if (f.kind === 'plaque') paintPlaque(ctx, f, state, b);
   else if (f.kind === 'marker') paintMarker(ctx, f, state, b);
 }

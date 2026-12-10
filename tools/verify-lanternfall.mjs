@@ -25,6 +25,7 @@
  */
 
 import { readFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { HOST_PLAN, LANE } from '../src/three/lanternfall/host-plan.js';
@@ -414,6 +415,12 @@ const chartQuests = [...chart.matchAll(/id:\s*'(q\d+-[a-z]+)',\s*title:\s*'([^']
       check(thick, 'every room has walls 0.6 m or more thick', 'a room has paper walls');
     }
   }
+}
+
+// The particle close-ups of the why pass, held to the stages and the chemistry they show.
+{
+  const run = spawnSync(process.execPath, [join(root, 'tools', 'verify-lanternfall-why.mjs')], { encoding: 'utf8' });
+  check(run.status === 0, 'the close-ups hold to the stages and the chemistry they show (verify-lanternfall-why)', `verify-lanternfall-why failed:\n${(run.stdout || '').split('\n').filter(l => /FAIL/.test(l)).join('\n')}${run.stderr || ''}`);
 }
 
 console.log('');

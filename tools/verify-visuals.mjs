@@ -139,6 +139,48 @@ const ENTRIES = [
   { unit: 'unit10', quest: 'q6-electrolysis', stage: 5, fixture: 'close', later: 3 },
   { unit: 'unit10', quest: 'q6-electrolysis', stage: 6, fixture: 'close', later: 3 },
   { unit: 'unit10', quest: 'q6-electrolysis', stage: 7, fixture: 'close', later: 3 },
+  // Lanternfall "why" pass (2026-12-10): inside the plate, inside the source, inside the atom, the beam through the cuvette
+  // (`docs/teaching-pass/lanternfall-why-audit.md`).
+  { unit: 'unit02', quest: 'q2-photon', stage: 1, fixture: 'inside', keeps: 0 },
+  { unit: 'unit02', quest: 'q2-photon', stage: 3, fixture: 'inside', script: [{ place: { piece: 'na', to: 'slot:cell.holder' } }], turn: [{ setDial: { fixture: 'cell', dial: 'colour', value: 6 } }] },
+  { unit: 'unit02', quest: 'q2-photon', stage: 4, fixture: 'inside', turn: [{ setDial: { fixture: 'cell', dial: 'brightness', value: 5 } }] },
+  { unit: 'unit02', quest: 'q2-photon', stage: 5, fixture: 'inside', script: [{ place: { piece: 'zn', to: 'slot:cell.holder' } }], turn: [{ setDial: { fixture: 'cell', dial: 'colour', value: 9 } }] },
+  { unit: 'unit02', quest: 'q2-photon', stage: 6, fixture: 'inside' },
+  { unit: 'unit02', quest: 'q3-lines', stage: 2, fixture: 'atoms', script: [{ place: { piece: 'h', to: 'slot:sp.src' } }], turn: [{ place: { piece: 'h', to: 'tray:lines' } }, { place: { piece: 'fil', to: 'slot:sp.src' } }] },
+  { unit: 'unit02', quest: 'q3-lines', stage: 3, fixture: 'atoms', script: [{ place: { piece: 'x', to: 'slot:sp.src' } }] },
+  { unit: 'unit02', quest: 'q3-lines', stage: 5, fixture: 'atoms', script: [{ place: { piece: 'fil', to: 'slot:sp.src' } }, { place: { piece: 'cell', to: 'slot:sp.cell' } }] },
+  // The energy test's three cases: an electron above an open orbital falls (1, 5), a pair crowded into one 2p orbital (2), lowest (6).
+  { unit: 'unit02', quest: 'q6-filling', stage: 1, fixture: 'well', script: [{ place: { piece: 'up', to: 'piece:rack.2s.0' } }, { place: { piece: 'down', to: 'piece:rack.2s.0' } }, { place: { piece: 'up', to: 'piece:rack.2p.0' } }, { run: 'well' }], turn: [{ place: { piece: 'up', to: 'piece:rack.1s.0' } }] },
+  { unit: 'unit02', quest: 'q6-filling', stage: 2, fixture: 'well', script: [{ place: { piece: 'down', to: 'piece:rack.2p.0' } }, { run: 'well' }] },
+  { unit: 'unit02', quest: 'q6-filling', stage: 5, fixture: 'well', script: [{ place: { piece: 'up', to: 'piece:rack.3d.0' } }, { run: 'well' }] },
+  { unit: 'unit02', quest: 'q6-filling', stage: 6, fixture: 'well' },
+  // Lodestone "why" pass (2026-12-10): where the electrons are beside the ladder and strip, the photons in the sample, the spins
+  // between the poles, the ligands pushing apart, the d orbitals standing up, filling one electron at a time
+  // (`docs/teaching-pass/lodestone-why-audit.md`). The complex (q4 1) stands up as the table's own solids and the fill (q6 4, 5, 7) is
+  // notation on a live screen; neither builds a dress of its own to check here.
+  { unit: 'unit12', quest: 'q1-dblock', stage: 4, fixture: 'ladder', script: [], notation: true, turn: [{ setDial: { fixture: 'ladder', dial: 'b0', value: 1 } }] },
+  { unit: 'unit12', quest: 'q1-dblock', stage: 5, fixture: 'ladder', script: [], notation: true, turn: [{ setDial: { fixture: 'ladder', dial: 'b0', value: 1 } }] },
+  { unit: 'unit12', quest: 'q2-charges', stage: 1, fixture: 'strip', script: [], notation: true, turn: [{ run: 'strip' }] },
+  { unit: 'unit12', quest: 'q2-charges', stage: 2, fixture: 'strip', script: [], notation: true, turn: [{ run: 'strip' }] },
+  { unit: 'unit12', quest: 'q5-colour', stage: 1, fixture: 'spec', script: [{ place: { piece: 'v-cu', to: 'slot:spec.holder' } }] },
+  { unit: 'unit12', quest: 'q5-colour', stage: 2, fixture: 'cf', script: [], turn: [{ setDial: { fixture: 'cf', dial: 'near', value: 4 } }] },
+  { unit: 'unit12', quest: 'q5-colour', stage: 5, fixture: 'spec', script: [{ place: { piece: 'v-cu', to: 'slot:spec.holder' } }], turn: [{ run: 'spec' }] },
+  { unit: 'unit12', quest: 'q6-spin', stage: 1, fixture: 'mag', script: [{ place: { piece: 'v-fe2-aq', to: 'slot:mag.holder' } }, { run: 'mag' }], later: 2 },
+  { unit: 'unit12', quest: 'q6-spin', stage: 5, fixture: 'mag', script: [{ place: { piece: 'v-mn-aq', to: 'slot:mag.holder' } }, { run: 'mag' }], later: 2 },
+  { unit: 'unit12', quest: 'q6-spin', stage: 6, fixture: 'spec', script: [{ place: { piece: 'v-co-nh3', to: 'slot:spec.holder' } }] },
+  { unit: 'unit12', quest: 'q6-spin', stage: 6, fixture: 'mag', script: [{ place: { piece: 'v-co-f', to: 'slot:mag.holder' } }, { run: 'mag' }], later: 2 },
+  { unit: 'unit12', quest: 'q6-spin', stage: 7, fixture: 'mag', script: [{ place: { piece: 'v-sealed', to: 'slot:mag.holder' } }, { run: 'mag' }], later: 2 },
+  { unit: 'unit02', quest: 'q7-pes', stage: 2, fixture: 'atom', turn: [{ setDial: { fixture: 'ch', dial: 'energy', value: 15 } }, { run: 'ch' }] },
+  { unit: 'unit02', quest: 'q7-pes', stage: 4, fixture: 'atom', script: [{ place: { piece: 'o', to: 'slot:ch.spec' } }, { run: 'ch' }], turn: [{ place: { piece: 'o', to: 'rail:0' } }, { place: { piece: 'n', to: 'slot:ch.spec' } }, { run: 'ch' }] },
+  { unit: 'unit02', quest: 'q8-trends', stage: 3, fixture: 'sp', script: [{ place: { piece: 'li', to: 'slot:sp.atom' } }], turn: [{ place: { piece: 'li', to: 'rail:0' } }, { place: { piece: 'c', to: 'slot:sp.atom' } }] },
+  // Down a group the outermost electron feels the same charge in each atom, so the picture changes with the Electron dial, not the atom.
+  { unit: 'unit02', quest: 'q8-trends', stage: 4, fixture: 'sp', script: [{ place: { piece: 'li', to: 'slot:sp.atom' } }], turn: [{ setDial: { fixture: 'sp', dial: 'which', value: 2 } }] },
+  { unit: 'unit02', quest: 'q8-trends', stage: 9, fixture: 'sp', script: [{ place: { piece: 'o', to: 'slot:sp.atom' } }], turn: [{ place: { piece: 'o', to: 'rail:0' } }, { place: { piece: 'na', to: 'slot:sp.atom' } }] },
+  { unit: 'unit02', quest: 'q8-trends', stage: 7, fixture: 'ion', script: [{ place: { piece: 'cl', to: 'slot:sz.atom' } }], turn: [{ place: { piece: 'cl', to: 'free:24,11' } }, { join: ['addE', 'cl'] }, { place: { piece: 'cl', to: 'slot:sz.atom' } }] },
+  { unit: 'unit02', quest: 'q8-trends', stage: 8, fixture: 'ion', script: [{ run: 'ga' }] },
+  { unit: 'unit02', quest: 'q9-absorb', stage: 2, fixture: 'inside', turn: [{ place: { piece: 'cu', to: 'free:100,58' } }] },
+  { unit: 'unit02', quest: 'q9-absorb', stage: 3, fixture: 'inside', script: [], turn: [{ setDial: { fixture: 'sp', dial: 'nm', value: 5 } }] },
+  { unit: 'unit02', quest: 'q9-absorb', stage: 4, fixture: 'inside', script: [{ place: { piece: 'a', to: 'slot:sp.cuv' } }], turn: [{ place: { piece: 'a', to: 'free:18,12' } }, { place: { piece: 'b', to: 'slot:sp.cuv' } }] },
 ];
 
 const THREE = await import('three');

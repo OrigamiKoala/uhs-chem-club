@@ -35,7 +35,7 @@ import { createRunner, stateFromScript, entryNumber } from '../../engine/stageru
 import { remember, recall } from '../../engine/predict.js';
 import { planPhotocell, photonJoules, thresholdNm } from '../../engine/lightdata.js';
 import {
-  opticsTable, plaque, photocell, metalPlate, lamp, cellRead, firstFreeing, seated
+  opticsTable, plaque, photocell, metalPlate, lamp, cellRead, firstFreeing, seated, surfaceView
 } from '../../table/kits/optics.js';
 
 export const meta = { stageCount: 6 };
@@ -90,7 +90,12 @@ const seatedPlate = (id, label, cell, metal) => metalPlate(id, label, cell.slots
 
 const SHEET = { at: { x: 128, y: 28 }, size: { w: 36, h: 34 }, xLabel: 'Frequency', xUnit: '× 10¹⁴ /s', yLabel: 'Speed', yUnit: '× 10⁵ m/s' };
 
-const card = (id, label, at) => ({ id, kind: 'card', label, at, r: 7, props: {} });
+/** The close-up of the plate's surface under a photocell, 24 units tall, its top 1.5 below the photocell's bottom. */
+const plateView = (cell, opts = {}) => surfaceView('inside', { x: cell.fixture.at.x, y: cell.fixture.at.y + cell.fixture.size.h / 2 + 13.5 }, { of: 'cell', w: cell.fixture.size.w, h: 24, ...opts });
+/** Tables that carry the close-up stand taller than the kit's 64. */
+const tall = h => ({ bounds: { w: 150, h }, recorder: { at: { x: 147.4, y: h - 2.4 }, size: { w: 5, h: 3.4 } } });
+
+const card = (id, label, at) => ({ id, kind: 'card', label, at, r: 7.4, props: {} });
 const inSlot = (t, slot) => Object.values(t.pieces).find(p => p.zone === `slot:${slot}`) || null;
 
 /* ------------------------------------------------------------------
@@ -113,8 +118,9 @@ export const STAGES = [
           metalPlate('na', 'Sodium', { x: 124, y: 20 }, 'Na'),
           lamp('v', 'Violet lamp', { x: 124, y: 42 }, 400)
         ],
-        fixtures: [cell.fixture],
-        zones: { slots: cell.slots }
+        fixtures: [cell.fixture, plateView(cell)],
+        zones: { slots: cell.slots },
+        ...tall(78)
       }),
       hints: [
         'Drag the sodium plate into the holder and the violet lamp into the lamp slot.',
@@ -195,8 +201,9 @@ export const STAGES = [
       widget,
       table: opticsTable({
         pieces: [metalPlate('na', 'Sodium', { x: 128, y: 22 }, 'Na')],
-        fixtures: [cell.fixture],
-        zones: { slots: cell.slots }
+        fixtures: [cell.fixture, plateView(cell)],
+        zones: { slots: cell.slots },
+        ...tall(86)
       }),
       hints: [
         'Put the sodium plate in the holder, then use the Colour dial and the Brightness dial.',
@@ -240,10 +247,11 @@ export const STAGES = [
         pieces: [
           seatedPlate('na', 'Sodium', cell, 'Na'),
           lamp('v', 'Violet lamp', cell.slots[1].at, 400, { fixed: true, zone: `slot:${cell.slots[1].id}` }),
-          ...BRIGHTER.map(([id, label], k) => card(id, label, { x: 62 + k * 36, y: 57 }))
+          ...BRIGHTER.map(([id, label], k) => card(id, label, { x: 62 + k * 36, y: 80.5 }))
         ],
-        fixtures: [cell.fixture],
-        zones: { slots: [...cell.slots, { id: 'answer', label: 'Answer', at: { x: 22, y: 52 }, size: { w: 38, h: 11 } }] },
+        fixtures: [cell.fixture, plateView(cell)],
+        bounds: { w: 150, h: 86 },
+        zones: { slots: [...cell.slots, { id: 'answer', label: 'Answer', at: { x: 22, y: 80.5 }, size: { w: 38, h: 11 } }] },
         recorder: { at: { x: 128, y: 25 }, size: { w: 38, h: 34 }, xLabel: 'Brightness', xUnit: '', yLabel: 'Electrons per second', yUnit: '' }
       }),
       hints: [
@@ -275,7 +283,7 @@ export const STAGES = [
   /* ---------------------------------------------------------------- 5 */
   (() => {
     const cell = photocell('cell', 'Photocell', { x: 52, y: 23 }, { settings: THREE_PLATES, start: 1, brightness: 3, record: true, compact: true, showHz: true });
-    const rail = { id: 'rail', at: { x: 52, y: 55.5 }, size: { w: 100, h: 14 }, first: 'Lowest work function', last: 'Highest work function', items: ['cs', 'na', 'zn'], start: ['zn', 'cs', 'na'] };
+    const rail = { id: 'rail', at: { x: 52, y: 79 }, size: { w: 100, h: 14 }, first: 'Lowest work function', last: 'Highest work function', items: ['cs', 'na', 'zn'], start: ['zn', 'cs', 'na'] };
     return {
       title: 'Three Plates',
       briefing: {
@@ -286,11 +294,13 @@ export const STAGES = [
       widget,
       table: opticsTable({
         pieces: [
-          metalPlate('cs', 'Cesium', { x: 20, y: 55.5 }, 'Cs'),
-          metalPlate('na', 'Sodium', { x: 52, y: 55.5 }, 'Na'),
-          metalPlate('zn', 'Zinc', { x: 84, y: 55.5 }, 'Zn')
+          metalPlate('cs', 'Cesium', { x: 20, y: 79 }, 'Cs'),
+          metalPlate('na', 'Sodium', { x: 52, y: 79 }, 'Na'),
+          metalPlate('zn', 'Zinc', { x: 84, y: 79 }, 'Zn')
         ],
-        fixtures: [cell.fixture],
+        // The climb out of each metal is left off the gauge: its three heights would print the order.
+        fixtures: [cell.fixture, plateView(cell, { depth: false })],
+        bounds: { w: 150, h: 88 },
         zones: { slots: cell.slots, rail },
         recorder: SHEET
       }),
@@ -349,7 +359,8 @@ export const STAGES = [
           seatedPlate('na', 'Sodium', cell, ASKED.metal),
           lamp('v', 'Violet lamp', cell.slots[1].at, ASKED.nm, { fixed: true, zone: `slot:${cell.slots[1].id}` })
         ],
-        fixtures: [cell.fixture, data],
+        fixtures: [cell.fixture, data, plateView(cell, { split: true })],
+        bounds: { w: 150, h: 74 },
         zones: { slots: cell.slots }
       }),
       hints: [

@@ -18,7 +18,10 @@
  */
 
 import { registerFixture, registerPiece } from './lode-registry.js';
-import { C, frameOf, say, title, orbital, glide, since, paintPick } from './lode-draw.js';
+import { lensBox, lensScene, paintLens, lensDress } from './lode-lens.js';
+import { liveDress } from './lode-3d.js';
+import * as THREE from 'three';
+import { C, frameOf, say, title, orbital, glide, since, paintPick, pairPush } from './lode-draw.js';
 import { COMPLEXES, BANDS, COMPLEMENT, photonKJ, splitLevels, GAPS, PAIR_KJ, fillSplit, testEnergy, unpaired, total, fillLevel } from '../../engine/lodedata.js';
 
 const seated = (state, slot) => (slot ? Object.values(state.pieces).find(p => !p.hidden && p.zone === `slot:${slot}`) || null : null);
@@ -59,14 +62,14 @@ registerPiece('vial', {
  * small ladder; `cursor` prints the wavelength at the middle of the dark band; `sealed` covers the strip. `fixed` a complex held in the
  * holder with no vial piece.
  */
-export function specFixture(id, at, { w = 100, h = 44, taps = false, ammonia = false, gap = false, cursor = false, sealed = false, fixed = null, title: ttl = 'Lamp, sample and prism' } = {}) {
+export function specFixture(id, at, { w = 100, h = 44, taps = false, ammonia = false, gap = false, cursor = false, sealed = false, fixed = null, lens = !fixed && !sealed, title: ttl = 'Lamp, sample and prism' } = {}) {
   const dials = taps ? { band: { min: 0, max: 6, step: 1, value: 0, label: 'Color' } } : {};
   const slotId = `${id}.holder`;
   const x0 = at.x - w / 2; const y0 = at.y - h / 2;
   return {
     fixture: {
       id, kind: 'spec', label: ttl, at: { ...at }, size: { w, h }, dials, ...(ammonia ? { runLabel: 'Add Ammonia' } : { noRun: true }),
-      props: { hidden: Object.keys(dials), slot: fixed ? null : slotId, fixed, gap, cursor, sealed, ammonia: Boolean(ammonia), added: false, tapBands: taps }
+      props: { hidden: Object.keys(dials), slot: fixed ? null : slotId, fixed, gap, cursor, sealed, lens, ammonia: Boolean(ammonia), added: false, tapBands: taps }
     },
     slot: fixed ? null : { id: slotId, label: 'Sample', at: { x: x0 - 8, y: y0 + h / 2 }, size: { w: 13, h: 18 } }
   };
@@ -84,7 +87,13 @@ export function specRead(state, id) {
   return { cx, complex: c, absorb: c ? c.absorb : [], nm: c?.nm ?? null, chosen: chosenBand, added: p.added, vial: v };
 }
 
-const stripGeom = f => ({ x0: f.props.fixed ? 34 : 14, x1: f.size.w - (f.props.gap ? 26 : 4), y0: 14, y1: 24 });
+const stripGeom = f => {
+  const x1 = f.size.w - (f.props.gap ? 26 : 4);
+  // With the lens (the sample magnified, `lode-lens.js`) across the top, the strip sits below it.
+  const lb = lensBox(f, x1);
+  const y0 = lb ? lb.y + lb.h + 4.6 : 14;
+  return { x0: f.props.fixed ? 34 : 14, x1, y0, y1: y0 + 10 };
+};
 
 function paintSpec(ctx, f, state, b) {
   const F = frameOf(b);
@@ -98,12 +107,15 @@ function paintSpec(ctx, f, state, b) {
     say(ctx, 'white lamp', F.x(6), F.y(ly + 5), F.size(1.7, 6), { align: 'center', color: C.dust });
     ctx.strokeStyle = 'rgba(233,225,204,0.7)'; ctx.lineWidth = Math.max(2, F.len(0.9));
     ctx.beginPath(); ctx.moveTo(F.x(9), F.y(ly)); ctx.lineTo(F.x(16), F.y(ly)); ctx.stroke(); ctx.lineWidth = 1;
-  } else say(ctx, 'white light through the sample', F.x(2.2), F.y(f.size.h - 3.4), F.size(1.7, 6), { color: C.dim });
+  } else if (!p.lens) say(ctx, 'white light through the sample', F.x(2.2), F.y(f.size.h - 3.4), F.size(1.7, 6), { color: C.dim });
   if (p.fixed) {
     ctx.fillStyle = r.complex.tint; ctx.globalAlpha = 0.85; ctx.fillRect(F.x(16), F.y(ly - 6), F.len(10), F.len(12)); ctx.globalAlpha = 1;
     say(ctx, r.complex.formula, F.x(21), F.y(ly + 9), F.size(1.7, 6), { align: 'center', color: C.text, sans: true });
   }
   const g = stripGeom(f);
+  // The sample, magnified: photons crossing the complex ions, the matching ones taken up.
+  const lb = lensBox(f, g.x1);
+  if (lb) paintLens(ctx, F, b, lb, lensScene(lb, r.cx, b.clock, glide(`${f.id}:nh3`, b, p.added ? 1 : 0, p.added ? 1 : 0, 1.2)), Boolean(r.complex));
   // What gets through: the beam from the holder to the prism, tinted by the solution.
   if (r.complex) {
     ctx.strokeStyle = r.complex.tint; ctx.lineWidth = Math.max(2, F.len(0.9));
@@ -128,7 +140,7 @@ function paintSpec(ctx, f, state, b) {
     });
     say(ctx, '400 nm', F.x(g.x0), F.y(g.y1 + 5.2), F.size(1.5, 5.5), { color: C.dim });
     say(ctx, '700 nm', F.x(g.x1), F.y(g.y1 + 5.2), F.size(1.5, 5.5), { align: 'right', color: C.dim });
-    if (r.complex && r.nm > 700) say(ctx, 'absorbs orange and red', F.x(g.x1), F.y(g.y1 + 8.2), F.size(1.7, 6), { align: 'right', color: C.dust });
+    if (r.complex && r.nm > 700 && g.y1 + 9.4 < f.size.h) say(ctx, 'absorbs orange and red', F.x(g.x1), F.y(g.y1 + 8.2), F.size(1.7, 6), { align: 'right', color: C.dust });
     if (!r.complex) say(ctx, 'Put a sample in the holder', F.x((g.x0 + g.x1) / 2), F.y((g.y0 + g.y1) / 2), F.size(1.9, 6.2), { align: 'center', color: C.text });
     if (p.cursor && r.complex && r.nm && r.nm <= 700) {
       const x = g.x0 + ((r.nm - 400) / 300) * (g.x1 - g.x0);
@@ -168,7 +180,22 @@ function runSpec(state, fid) {
   return { stamp: {} };
 }
 
-registerFixture('spec', { paint: paintSpec, run: runSpec, tapZones: specTaps, live: () => true });
+/** At 3D On: the instrument's live screen, and with the lens its ions and photons standing up over it. */
+function dressSpec(f, state, c) {
+  const screen = liveDress({ paint: paintSpec })(f, state, c);
+  if (!f.props.lens) return screen;
+  const lens = lensDress(THREE, f, state, c, (fx, st) => {
+    const r = specRead(st, fx.id);
+    return { box: r.complex ? lensBox(fx, stripGeom(fx).x1) : null, cx: r.cx, lig: fx.props.added ? 1 : 0 };
+  });
+  const g = new c.THREE.Group(); g.add(screen, lens);
+  g.userData.sync = (fx, st) => { screen.userData.sync?.(fx, st); lens.userData.sync(fx, st); };
+  g.userData.update = (fx, st) => { screen.userData.update?.(fx, st); lens.userData.update(fx, st); };
+  g.userData.tick = (dt, still) => { screen.userData.tick?.(dt, still); lens.userData.tick(dt, still); };
+  return g;
+}
+
+registerFixture('spec', { paint: paintSpec, run: runSpec, tapZones: specTaps, live: () => true, dress3d: dressSpec });
 
 /* ================================================================== wheel */
 
@@ -234,8 +261,13 @@ function cfGeom(f) {
 }
 
 /** One orbital in its plane: two or four lobes, the axes, and the ligands' lone pairs on the axes at the distance the dial sets. */
-function drawOrbital(ctx, F, o, x0, y0, w, h, near, marked) {
+function drawOrbital(ctx, F, o, x0, y0, w, h, near, marked, flat3d) {
   const cx = F.x(x0 + w / 2); const cy = F.y(y0 + h / 2 - 1); const R = F.len(Math.min(w, h) * 0.3);
+  if (flat3d) {
+    // At 3D On the lobes and lone pairs stand up in the dress; the plate keeps the name.
+    say(ctx, o.name, cx, F.y(y0 + h - 3.2), F.size(2.1, 7), { align: 'center', color: marked ? C.amber : C.text, weight: 700, sans: true });
+    return;
+  }
   ctx.strokeStyle = C.dim; ctx.beginPath(); ctx.moveTo(cx - R * 1.6, cy); ctx.lineTo(cx + R * 1.6, cy); ctx.moveTo(cx, cy - R * 1.6); ctx.lineTo(cx, cy + R * 1.6); ctx.stroke();
   const lobe = (ang, len, wid) => {
     ctx.save(); ctx.translate(cx, cy); ctx.rotate(ang);
@@ -264,7 +296,7 @@ function paintCfield(ctx, f, state, b) {
   ORBITALS.forEach((o, i) => {
     const x0 = 2 + i * G.iw;
     ctx.strokeStyle = r.marked.includes(o.id) ? C.amber : C.rim; ctx.strokeRect(Math.round(F.x(x0 + 0.4)) + 0.5, Math.round(F.y(G.top)) + 0.5, Math.round(F.len(G.iw - 0.8)), Math.round(F.len(G.ih)));
-    drawOrbital(ctx, F, o, x0, G.top, G.iw, G.ih, near, r.marked.includes(o.id));
+    drawOrbital(ctx, F, o, x0, G.top, G.iw, G.ih, near, r.marked.includes(o.id), Boolean(b.bodies || b.scope === '3d-live'));
   });
   // The ladder: the five levels, unlabelled; as the ligands close in, two rise and three fall.
   const lx = G.ladderX; const mid = G.top + G.ih / 2; const spread = near * 2.6;
@@ -285,7 +317,90 @@ function cfieldTaps(f) {
   return ORBITALS.map((_, i) => ({ x0: 2 + i * G.iw, x1: 2 + (i + 1) * G.iw, y0: G.top, y1: G.top + G.ih, dial: `o${i}`, step: 1, wrap: true }));
 }
 
-registerFixture('cfield', { paint: paintCfield, tapZones: cfieldTaps, live: () => true });
+/**
+ * The five d orbitals standing in their real directions at `3D On`: across the table is x, into the table is y, up is z. Each panel
+ * holds one orbital and the six lone pairs on ±x, ±y, ±z at the distance the dial sets, so the student can see which orbitals' lobes
+ * the lone pairs come straight at (dx²−y², dz²) and which they pass between. The lone pairs tremble a little, as bonded atoms do.
+ */
+function dressCfield(f, state, c) {
+  const screen = liveDress({ paint: paintCfield })(f, state, c);
+  const { scale: s, toPlate, box: fbox, own, ground } = c;
+  const orb = new THREE.Group(); orb.name = 'lode-dorbitals';
+  const lobeGeo = own(new THREE.SphereGeometry(1, 20, 14));
+  const lobeMat = own(new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.5, transparent: true, opacity: 0.62, depthWrite: false }));
+  const lobes = new THREE.InstancedMesh(lobeGeo, lobeMat, 24);
+  const ringGeo = own(new THREE.TorusGeometry(1, 0.22, 10, 32));
+  const ring = new THREE.Mesh(ringGeo, own(new THREE.MeshStandardMaterial({ color: C.d3, roughness: 0.5, transparent: true, opacity: 0.62, depthWrite: false })));
+  const lp = new THREE.InstancedMesh(own(new THREE.SphereGeometry(1, 12, 9)), own(new THREE.MeshStandardMaterial({ color: C.nIn, roughness: 0.35, emissive: '#1c2836', emissiveIntensity: 0.4 })), 30);
+  const nuc = new THREE.InstancedMesh(own(new THREE.SphereGeometry(1, 12, 9)), own(new THREE.MeshStandardMaterial({ color: C.metal, roughness: 0.4, metalness: 0.3 })), 5);
+  const axes = new THREE.InstancedMesh(own(new THREE.CylinderGeometry(1, 1, 1, 6)), own(new THREE.MeshStandardMaterial({ color: '#8a8174', roughness: 0.7 })), 15);
+  for (const m of [lobes, lp, nuc, axes]) { m.frustumCulled = false; m.count = 0; orb.add(m); }
+  ring.visible = false; orb.add(ring);
+  const blue = new THREE.Color(C.d3); const amber = new THREE.Color(C.amber);
+  const tmp = new THREE.Object3D(); const Y = new THREE.Vector3(0, 1, 0); const X = new THREE.Vector3(1, 0, 0);
+  // Orbital frame → world: x across, y into the table (world +z), z up (world +y).
+  const W = (x, y, z) => new THREE.Vector3(x, z, y);
+  const lobeDirs = {
+    xy: [45, 135, 225, 315].map(a => W(Math.cos(a * Math.PI / 180), Math.sin(a * Math.PI / 180), 0)),
+    x2y2: [0, 90, 180, 270].map(a => W(Math.cos(a * Math.PI / 180), Math.sin(a * Math.PI / 180), 0)),
+    z2: [W(0, 0, 1), W(0, 0, -1)],
+    xz: [45, 135, 225, 315].map(a => W(Math.cos(a * Math.PI / 180), 0, Math.sin(a * Math.PI / 180))),
+    yz: [45, 135, 225, 315].map(a => W(0, Math.cos(a * Math.PI / 180), Math.sin(a * Math.PI / 180)))
+  };
+  const AX = [W(1, 0, 0), W(-1, 0, 0), W(0, 1, 0), W(0, -1, 0), W(0, 0, 1), W(0, 0, -1)];
+  let fx = f; let st = state; let clock = 0; let nearShown = null; let held = true;
+  const render = () => {
+    const r = cfieldRead(st, fx.id); const G = cfGeom(fx);
+    if (held) nearShown = r.near; // under reduced motion (or before the clock runs) the lone pairs jump to the dial
+    if (nearShown == null) nearShown = r.near;
+    const R = Math.min(G.iw, G.ih) * 0.18; // neighbours' side lone pairs stay apart at "Far"
+    const lift = R * 2.3 + 1.2;
+    const n = { l: 0, p: 0, c: 0, a: 0 };
+    ring.visible = false;
+    ORBITALS.forEach((o, i) => {
+      const p = toPlate({ x: fbox.x0 + 2 + i * G.iw + G.iw / 2, y: fbox.y0 + G.top + G.ih / 2 - 1 });
+      const mid = new THREE.Vector3(p.x, ground + lift * s, p.z);
+      const marked = r.marked.includes(o.id);
+      tmp.quaternion.identity(); tmp.position.copy(mid); tmp.scale.setScalar(0.45 * s); tmp.updateMatrix(); nuc.setMatrixAt(n.c++, tmp.matrix);
+      for (let k = 0; k < 3; k++) {
+        tmp.position.copy(mid); tmp.quaternion.setFromUnitVectors(Y, AX[k * 2]); tmp.scale.set(0.05 * s, R * 4.6 * s, 0.05 * s); tmp.updateMatrix(); axes.setMatrixAt(n.a++, tmp.matrix);
+      }
+      const len = (o.lobes === 'z' ? 1.25 : 1.1) * R; const wid = (o.lobes === 'z' ? 0.3 : 0.28) * R;
+      for (const d of lobeDirs[o.id]) {
+        tmp.position.copy(mid).addScaledVector(d, len * 0.55 * s); tmp.quaternion.setFromUnitVectors(X, d); tmp.scale.set(len * 0.5 * s, wid * s, wid * s); tmp.updateMatrix();
+        lobes.setMatrixAt(n.l, tmp.matrix); lobes.setColorAt(n.l, marked ? amber : blue); n.l++;
+      }
+      if (o.lobes === 'z') {
+        ring.visible = true; ring.position.copy(mid); ring.rotation.set(Math.PI / 2, 0, 0); ring.scale.setScalar(R * 0.55 * s);
+        ring.material.color.copy(marked ? amber : blue);
+      }
+      const dist = R * (2.2 - nearShown * 0.24);
+      AX.forEach((d, k) => {
+        const j = 0.05 * R * Math.sin(clock * 9 + i * 1.7 + k * 2.3);
+        tmp.position.copy(mid).addScaledVector(d, (dist + j) * s); tmp.quaternion.identity(); tmp.scale.setScalar(0.32 * R * s); tmp.updateMatrix(); lp.setMatrixAt(n.p++, tmp.matrix);
+      });
+    });
+    lobes.count = n.l; lp.count = n.p; nuc.count = n.c; axes.count = n.a;
+    for (const m of [lobes, lp, nuc, axes]) m.instanceMatrix.needsUpdate = true;
+    if (lobes.instanceColor) lobes.instanceColor.needsUpdate = true;
+  };
+  render();
+  const g = new THREE.Group(); g.add(screen, orb);
+  g.userData.sync = (nf, ns) => { fx = nf || fx; st = ns || st; screen.userData.sync?.(fx, st); render(); };
+  g.userData.update = g.userData.sync;
+  g.userData.tick = (dt, still) => {
+    screen.userData.tick?.(dt, still);
+    held = still;
+    if (still) return;
+    clock += dt;
+    const target = cfieldRead(st, fx.id).near;
+    nearShown += Math.sign(target - nearShown) * Math.min(Math.abs(target - nearShown), dt / 0.9 * 4);
+    render();
+  };
+  return g;
+}
+
+registerFixture('cfield', { paint: paintCfield, tapZones: cfieldTaps, live: () => true, dress3d: dressCfield });
 
 /* ================================================================== dsplit */
 
@@ -343,6 +458,41 @@ function dsGeom(f) {
   return { top, bottom, bw, gapX, lowerX, upperX, bh };
 }
 
+/**
+ * The order "Fill Lowest" puts `n` electrons in at `gap`: step k is the lowest arrangement of k electrons, which always adds one electron
+ * to step k − 1's. Each step records the box it went into and, when the electron had both a half-filled box below and room above, which
+ * it took: 'pair' (pairing cost below the gap's height) or 'cross'. Once both upper boxes hold one, pairing above would cost the gap and
+ * the pairing cost, so there is no choice to show.
+ */
+export function fillSteps(n, gap) {
+  const out = [];
+  let prev = [0, 0, 0, 0, 0];
+  for (let k = 1; k <= n; k++) {
+    const occ = fillSplit(k, gap);
+    const box = occ.findIndex((v, i) => v !== prev[i]);
+    const couldPair = prev.slice(0, 3).some(v => v === 1);
+    const couldCross = prev.slice(3).some(v => v === 0) && prev.slice(0, 3).every(v => v >= 1);
+    const choice = couldPair && couldCross ? (box < 3 ? 'pair' : 'cross') : null;
+    out.push({ occ, box, choice });
+    prev = occ;
+  }
+  return out;
+}
+
+const FILL_STEP = 0.55; // seconds per electron
+/** What the ladder shows of the last fill at the clock: the boxes so far, the newest electron's box and how far it has dropped (0..1). */
+function fillShown(f, r, b) {
+  const steps = fillSteps(r.count, r.gap);
+  const t = b.clock == null ? Infinity : since(`${f.id}:fill`, b);
+  if (!Number.isFinite(t) || t >= steps.length * FILL_STEP) return { occ: r.filled.occ, box: -1, t: 2, choice: null };
+  const k = Math.min(steps.length - 1, Math.floor(t / FILL_STEP));
+  const s = steps[k];
+  const u = (t - k * FILL_STEP) / FILL_STEP;
+  // While the electron drops, its box still shows the step before.
+  const occ = u < 0.55 ? (k ? steps[k - 1].occ : [0, 0, 0, 0, 0]) : s.occ;
+  return { occ, box: s.box, t: Math.min(1, u / 0.55), choice: s.choice };
+}
+
 function paintDsplit(ctx, f, state, b) {
   const F = frameOf(b);
   const p = f.props;
@@ -359,8 +509,22 @@ function paintDsplit(ctx, f, state, b) {
   ctx.beginPath(); ctx.moveTo(F.x(3), F.y(G.bottom)); ctx.lineTo(F.x(3), F.y(G.top)); ctx.stroke();
   say(ctx, 'Energy', F.x(4), F.y(G.top + 1), F.size(1.7, 6), { color: C.steel });
   const test = p.test && p.test.key === r.occ.join() ? p.test : null;
-  for (let i = 0; i < 3; i++) orbital(ctx, F, G.lowerX + i * (G.bw + G.gapX), yLow, G.bw, G.bh, r.occ[i], { colour: C.d3, lit: Boolean(test && test.moves.some(m => m.from === i || m.to === i)) });
-  for (let i = 0; i < 2; i++) orbital(ctx, F, G.upperX + i * (G.bw + G.gapX), yUp, G.bw, G.bh, r.occ[3 + i], { colour: C.d3, lit: Boolean(test && test.moves.some(m => m.from === 3 + i || m.to === 3 + i)) });
+  // "Fill Lowest" puts the electrons in one at a time (`fillSteps`): each goes where it costs least, so the picture shows the choice.
+  if (p.mode === 'fill') glide(`${f.id}:fill`, b, 0, p.filled?.seq || 0, 0.01);
+  const fill = p.mode === 'fill' && r.filled?.occ ? fillShown(f, r, b) : null;
+  const occ = fill ? fill.occ : r.occ;
+  const boxAt = i => (i < 3 ? { x: G.lowerX + i * (G.bw + G.gapX), y: yLow } : { x: G.upperX + (i - 3) * (G.bw + G.gapX), y: yUp });
+  for (let i = 0; i < 5; i++) {
+    const at = boxAt(i);
+    const lit = Boolean(test && test.moves.some(m => m.from === i || m.to === i)) || Boolean(fill && fill.box === i && fill.t < 1);
+    orbital(ctx, F, at.x, at.y, G.bw, G.bh, occ[i], { colour: C.d3, lit, spread: pairPush(occ[i], G.bw, b.clock, i) });
+  }
+  // The electron going in: it drops into its box, and the two places it could go are priced beside the ladder.
+  if (fill && fill.t < 1 && fill.box >= 0) {
+    const at = boxAt(fill.box);
+    const y = at.y - (1 - fill.t) * 4;
+    ctx.fillStyle = C.amber; ctx.beginPath(); ctx.arc(F.x(at.x + G.bw / 2), F.y(y + G.bh / 2), Math.max(2.2, F.len(0.6)), 0, Math.PI * 2); ctx.fill();
+  }
   // The gap, with its size.
   const gx = G.lowerX + 3 * (G.bw + G.gapX) + 2;
   ctx.strokeStyle = C.amber; ctx.setLineDash([2, 2]);
@@ -372,6 +536,12 @@ function paintDsplit(ctx, f, state, b) {
     const px = gx + 20;
     ctx.fillStyle = C.p3; ctx.fillRect(F.x(px), F.y(yLow - PAIR_KJ * k), F.len(3), F.len(PAIR_KJ * k));
     say(ctx, `pairing cost ${PAIR_KJ} kJ/mol`, F.x(px + 4), F.y(yLow - PAIR_KJ * k / 2), F.size(1.8, 6.2), { color: C.text, maxW: F.len(f.size.w - px - 5) });
+  }
+  if (fill && fill.choice && fill.t < 1.6) {
+    // Right of the ladder, above the gap's own label: the two prices this electron chose between, the one it took in amber.
+    const word = (text, on, y) => say(ctx, text, F.x(gx + 1.5), F.y(y), F.size(1.7, 6), { color: on ? C.amber : C.dim, weight: on ? 700 : 500, maxW: F.len(f.size.w - gx - 3.5) });
+    word(`pair: ${PAIR_KJ} kJ/mol`, fill.choice === 'pair', G.top + 0.6);
+    word(`cross: ${Math.round(r.gap)} kJ/mol`, fill.choice === 'cross', G.top + 3.2);
   }
   // Test Energy's moves.
   if (test && !test.lowest) {
@@ -451,7 +621,7 @@ function runDsplit(state, fid) {
     p.test = { key: r.occ.join(), lowest: t.lowest, moves: t.moves };
     return { stamp: {} };
   }
-  if (p.mode === 'fill') { p.filled = { key: `${r.count}|${r.gap}`, occ: fillSplit(r.count, r.gap) }; return { stamp: {} }; }
+  if (p.mode === 'fill') { p.filled = { key: `${r.count}|${r.gap}`, occ: fillSplit(r.count, r.gap), seq: (p.filled?.seq || 0) + 1 }; return { stamp: {} }; }
   if (p.mode === 'vial') { if (!r.cx) return { noop: 'There is no sample on the ladder.' }; p.shone = { cx: r.cx }; return { stamp: {} }; }
   return null;
 }

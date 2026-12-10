@@ -1827,7 +1827,9 @@ for (const [bossName, bossModule, bossRoom] of [['boss-hopper', 'unit01/boss-hop
     if (!mesh || !mesh.isInstancedMesh) fail('the strip of a chamber stands no instanced body');
     else {
       let bodies = 0;
-      viewer.fixtureRoot.traverse(o => { if (o.isInstancedMesh) bodies++; });
+      // The close-up beside the chamber (`ionize`, a `lantern-scene` dress) draws its own atom; only the strip's bodies are counted.
+      const inScene = o => { for (let p = o; p; p = p.parent) if (String(p.name).startsWith('lantern-scene')) return true; return false; };
+      viewer.fixtureRoot.traverse(o => { if (o.isInstancedMesh && !inScene(o)) bodies++; });
       if (bodies !== 1) fail(`one strip is ${bodies} instanced bodies, not one`);
       const shown = () => { const m = new THREE.Matrix4(); let n = 0; for (let i = 0; i < mesh.count; i++) { mesh.getMatrixAt(i, m); if (m.elements[0] > 1e-6) n++; } return n; };
       if (shown() !== 0) fail(`an unfired strip shows ${shown()} electrons`);

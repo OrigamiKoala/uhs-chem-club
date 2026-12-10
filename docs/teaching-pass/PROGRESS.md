@@ -33,6 +33,7 @@ Status values: not started, planned (plan rows written), in progress, done, play
 - Status: done (2026-11-12; not yet played by the owner)
 - Benches done: all eleven (`q1-wave` 5, `q2-photon` 6, `q3-lines` 5, `q4-cloud` 5, `q5-numbers` 5, `q6-filling` 7, `q7-pes` 6, `q8-trends` 9, `q9-absorb` 5, `q10-wavefunctions` 5, `boss-eater` 5; 63 stages total). Cold-read review run and applied on `q1-wave` and `q2-photon`; `q3–boss` cold-read subagents timed out in `thinking` (listed under "Still weak").
 - Checks at the end (2026-11-12): `verify:lanternfall`, `verify:table`, `verify:teaching`, `verify:drills`, `verify:story`, `verify:bench`, and `npm run build` pass. `verify:learn` and `verify:docs` fail only on unrelated `unit09` / `PRODUCT.md` stage count diffs from other sessions.
+- Why-audit (2026-12-10): `lanternfall-why-audit.md`. 25 stages showed a phenomenon without its particle-scale cause; all 25 now play it (photons freeing electrons from the plate, where line colours come from and where dark lines go, the drop's photon, an electron falling to an open orbital, time near the nucleus, electrons knocked out in the PES chamber, the pull at one distance, ions growing, an electron arriving, copper ions taking orange photons). Held by `tools/verify-lanternfall-why.mjs` and `verify:visuals`.
 - Stopped at:
 
 ### Ligar (`unit03`), exemplar

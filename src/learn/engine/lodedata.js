@@ -324,3 +324,83 @@ export function isomerCount(geom, counts) {
   const arrs = [...all].map(s => s.split('|'));
   return { placements: arrs.length, distinct: distinctCount(geom, arrs) };
 }
+
+/* ------------------------------------------------------------------ six ligands pushing apart (q4-shapes 1) */
+
+/**
+ * Six ligands held in a flat ring round a metal ion, then let go. Each is kept at the bond's length from the ion (on a unit sphere) and
+ * pushed by every other ligand along the line between them, more strongly the closer they are (1/d²). They move through the solvent, so
+ * each moves at a speed in proportion to the part of its push along the sphere (no overshoot). A flat ring is balanced but tips at the
+ * smallest nudge: a small seeded jostle lifts the ligands a little out of the plane, and the ring falls into an octahedron.
+ * The run is turned as a whole (one fixed rotation, the same at every moment) so that the octahedron it ends in has its ligands on the
+ * model's axes: four in a square, one above and one below. So the ring is held in a plane tipped toward the viewer. `frames[k]` is every
+ * ligand's place and push (`push`, the part along the sphere) at `k × dt` seconds; the run has stopped changing by RELAX_S. `held` is the
+ * flat ring before release, turned the same way.
+ */
+export const RELAX_S = 3.2;
+const RELAX_DT = 1 / 60;
+let RELAX = null;
+export function ligandRelax() {
+  if (RELAX) return RELAX;
+  const norm = v => { const m = Math.hypot(...v) || 1; return v.map(x => x / m); };
+  const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+  const jostle = [[0.02, -0.01, 0.12], [0.0, 0.01, -0.16], [-0.01, 0.0, 0.1], [0.01, 0.02, -0.12], [0.0, -0.01, 0.15], [-0.02, 0.0, -0.11]];
+  let p = Array.from({ length: 6 }, (_, i) => norm([Math.cos((i * Math.PI) / 3) + jostle[i][0], Math.sin((i * Math.PI) / 3) + jostle[i][1], jostle[i][2]]));
+  const pushes = q => q.map((a, i) => {
+    const F = [0, 0, 0];
+    q.forEach((c, j) => {
+      if (i === j) return;
+      const d = [a[0] - c[0], a[1] - c[1], a[2] - c[2]]; const r = Math.hypot(...d) || 1e-6;
+      for (let k = 0; k < 3; k++) F[k] += d[k] / (r * r * r);
+    });
+    const radial = dot(F, a);
+    return F.map((x, k) => x - radial * a[k]);
+  });
+  const raw = [];
+  const MOBILITY = 1.0;
+  for (let k = 0; k * RELAX_DT <= RELAX_S + 1e-9; k++) {
+    const push = pushes(p);
+    raw.push({ at: p.map(v => v.slice()), push });
+    p = p.map((v, i) => norm(v.map((x, c) => x + MOBILITY * push[i][c] * RELAX_DT)));
+  }
+  // The one turn: ligand 0's last place onto +x, the ligand most nearly at right angles to it onto +y.
+  const last = raw[raw.length - 1].at;
+  const e1 = norm(last[0]);
+  const j = [1, 2, 3, 4, 5].sort((a, b) => Math.abs(dot(last[a], e1)) - Math.abs(dot(last[b], e1)))[0];
+  const e2 = norm(last[j].map((x, k) => x - dot(last[j], e1) * e1[k]));
+  const e3 = cross(e1, e2);
+  const turn = v => [dot(v, e1), dot(v, e2), dot(v, e3)];
+  const ring = Array.from({ length: 6 }, (_, i) => turn([Math.cos((i * Math.PI) / 3), Math.sin((i * Math.PI) / 3), 0]));
+  RELAX = { dt: RELAX_DT, held: ring, frames: raw.map(fr => ({ at: fr.at.map(turn), push: fr.push.map(turn) })) };
+  return RELAX;
+}
+
+/** The six ligands `t` seconds after release: `{ at, push }` (interpolated between frames; held at the last once it has settled). */
+export function ligandsAt(t) {
+  const { dt, frames } = ligandRelax();
+  const x = Math.max(0, t) / dt; const k = Math.min(frames.length - 1, Math.floor(x)); const u = Math.min(1, x - k);
+  const a = frames[k]; const b = frames[Math.min(frames.length - 1, k + 1)];
+  const mix = (A, B) => A.map((v, i) => v.map((c, j) => c + (B[i][j] - c) * u));
+  return { at: mix(a.at, b.at), push: mix(a.push, b.push) };
+}
+
+/* ------------------------------------------------------------------ where the electrons are (the atom view) */
+
+/**
+ * Slater's rules, the textbook estimate of how much of the nucleus's charge one electron feels once the other electrons have cancelled
+ * part of it ("effective nuclear charge", Z*), and so how far out it is most often found (n*² / Z* Bohr radii). An atom or ion of
+ * the fourth row is given by its counts: `s` electrons in 4s, `d` in 3d, `p` in 3p (3s always holds two, 1s to 2p are full). Groups:
+ * [1s] [2s 2p] [3s 3p] [3d] [4s]. An electron is screened 0.35 by each other electron of its own group; an s or p electron 0.85 by each
+ * in the shell below and 1.00 by each deeper one; a d electron 1.00 by every electron in the groups inside it. Electrons outside an
+ * electron's group do not screen it. Returns, for each subshell that holds electrons, `{ z, r }` (r in Bohr radii), or null.
+ */
+export function slater(el, { s, d, p }) {
+  const Z = ELEMENTS[el].z;
+  const g33 = 2 + p; // 3s and 3p
+  const out = { '4s': null, '3d': null, '3p': null };
+  if (s > 0) { const z = Z - ((s - 1) * 0.35 + (g33 + d) * 0.85 + 10 * 1.0); out['4s'] = { z, r: (3.7 * 3.7) / z }; }
+  if (d > 0) { const z = Z - ((d - 1) * 0.35 + (g33 + 10) * 1.0); out['3d'] = { z, r: 9 / z }; }
+  if (g33 > 0) { const z = Z - ((g33 - 1) * 0.35 + 8 * 0.85 + 2 * 1.0); out['3p'] = { z, r: 9 / z }; }
+  return out;
+}

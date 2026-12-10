@@ -12,12 +12,14 @@
 
 import { PLATE_COLORS, plateText } from '../../engine/plates.js';
 import { fmtLength } from '../../engine/lightbench.js';
-import { wavelengthRgb, PRISM_RANGE, bohrJoules, METALS, fmtSig, TRACE_SPAN_NM, VISIBLE, isVisible } from '../../engine/lightdata.js';
+import { wavelengthRgb, PRISM_RANGE, bohrJoules, METALS, fmtSig, TRACE_SPAN_NM, VISIBLE, isVisible, planJump } from '../../engine/lightdata.js';
 import {
   seated, waveRead, lampNm, rulerRead, pulseRead, timedLast, bandRead, cellRead, ladderRead, probeJumps, litSource, marksOf,
   detectorsOn, TOP, WATER_SPAN_M, LINES
 } from './optics-read.js';
 
+import { paintSurface } from './optics-surface.js';
+import { paintInside } from './optics-inside.js';
 const AMBER = PLATE_COLORS.amber;
 const PHOS = PLATE_COLORS.phosphor;
 const DUST = PLATE_COLORS.dust;
@@ -766,6 +768,32 @@ function paintLadder(ctx, f, state, b) {
   };
   if (last && last.hi && last.lo) arrow(last.hi, last.lo, last.up);
   else if (probeJump) arrow(probeJump.hi, probeJump.lo, false);
+  // A drop gives out one photon carrying the drop's energy: it leaves the arrow between the two rungs, a wave in the line's colour
+  // whose crests stand farther apart the longer its wavelength (grey past the visible band). A climb gives out nothing.
+  if (last && last.hi && last.lo && !last.up && last.hi !== TOP) {
+    const ya = centre(last.hi); const yb = centre(last.lo);
+    if (ya != null && yb != null) {
+      const nm = planJump(last.hi, last.lo).nm;
+      const rgb = isVisible(nm) ? wavelengthRgb(nm) : null;
+      const u = ((b.clock || 0) % 2.4) / 1.4;
+      if (u <= 1) {
+        const x0 = sx + half - 2 + u * (w - sx - half - 2) * 0.75;
+        const len = Math.min(12, w - x0 - 1);
+        const yc = (ya + yb) / 2;
+        const lam = 1.2 + Math.max(0, Math.min(1, (Math.min(nm, 2000) - 90) / 1900)) * 4;
+        ctx.strokeStyle = rgb ? rgbCss(rgb) : STEEL;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        for (let i = 0; i <= 24 && len > 1; i++) {
+          const d = (i / 24) * len;
+          const y = yc + Math.sin((d / lam) * Math.PI * 2) * 1.1 * Math.sin((i / 24) * Math.PI);
+          if (i === 0) ctx.moveTo(F.x(x0 + d), F.y(y)); else ctx.lineTo(F.x(x0 + d), F.y(y));
+        }
+        ctx.stroke();
+        ctx.lineWidth = 1;
+      }
+    }
+  }
 }
 
 /** The lines the ladder has made, laid on the band's scale and written out in nm; and the answer to a line put in the probe. */
@@ -835,6 +863,8 @@ function paintFixture(ctx, f, state, b) {
     case 'ladder': paintLadder(ctx, f, state, b); return true;
     case 'lines': paintLines(ctx, f, state, b); return true;
     case 'plaque': paintPlaque(ctx, f, state, b); return true;
+    case 'surface': paintSurface(ctx, f, state, b); return true;
+    case 'inside': paintInside(ctx, f, state, b); return true;
     default: return false;
   }
 }

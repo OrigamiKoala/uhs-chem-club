@@ -5,6 +5,8 @@
  */
 import * as THREE from 'three';
 import { peelLayout } from './pes-draw.js';
+import { sceneDress } from './lantern-scene.js';
+import { ionizeScene } from './pes-ionize.js';
 
 function dressPeel(f, state, c) {
   const { scale: s, toPlate, ground, box, own } = c;
@@ -82,5 +84,6 @@ function dressPeel(f, state, c) {
 
 export function dress3d(f, state, c) {
   if (f.kind === 'peel') return dressPeel(f, state, c);
+  if (f.kind === 'ionize') return sceneDress(f, state, c, ionizeScene);
   return null;
 }

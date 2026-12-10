@@ -30,7 +30,7 @@
 import { createRunner, stateFromScript } from '../../engine/stagerunner.js';
 import { remember, recall } from '../../engine/predict.js';
 import {
-  trendsTable, gainFixture, gainOf, atomCard, seatedAtom, springFixture, stripFixture, sizerFixture, electronPiece, levelsFixture,
+  trendsTable, gainFixture, gainOf, atomCard, seatedAtom, springFixture, stripFixture, sizerFixture, electronPiece, levelsFixture, reachView, ionView,
   springRead, stripRead, pullOf, feelsOf, costOf, itemOf, sizeNow, planPull, shellsOf, outerShell,
   RADIUS, ION_RADIUS, IONIZATION, zOf, nameOf
 } from '../../table/kits/trends.js';
@@ -200,7 +200,7 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 3 */
   (() => {
-    const sp = springFixture(SPRING, { x: 33, y: 19 }, { show: { feel: true } });
+    const sp = springFixture(SPRING, { x: 33, y: 20.5 }, { show: { feel: true, tug: true, fixedPm: 150 } });
     const ids = ['li', 'be', 'b', 'c'];
     return {
       title: 'Across a Period',
@@ -248,7 +248,7 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 4 */
   (() => {
-    const sp = springFixture(SPRING, { x: 33, y: 19 }, { show: { feel: true } });
+    const sp = springFixture(SPRING, { x: 33, y: 20.5 }, { show: { feel: true, tug: true, fixedPm: 150 } });
     const ids = ['li', 'na', 'k'];
     return {
       title: 'Down a Group',
@@ -323,8 +323,10 @@ export const STAGES = [
       widget,
       table: trendsTable({
         pieces: [...row([['be', 'Be'], ['b', 'B']]), ...answers([['p', '2p lies above 2s'], ['z', 'Fewer protons'], ['r', 'A larger atom']])],
-        fixtures: [st.fixture, levelsFixture('lv', { x: 80, y: 18 }, ['Be', 'B'])],
-        zones: { slots: [...st.slots, answerSlot] }
+        fixtures: [st.fixture, levelsFixture('lv', { x: 80, y: 18 }, ['Be', 'B']), reachView('reach', { x: 56, y: 75 }, { pair: ['2s', '2p'], w: 104, h: 26 })],
+        zones: { slots: [...st.slots, answerSlot] },
+        bounds: { w: 150, h: 90 },
+        recorder: { at: { x: 147.4, y: 87.6 }, size: { w: 5, h: 3.4 } }
       }),
       hints: [
         'Remove an electron from each atom in turn, then drag one of the three answer cards into the slot.',
@@ -365,7 +367,7 @@ export const STAGES = [
           electronPiece('addE', { x: 66, y: 18 }, 'Add Electron'),
           ...answers([['larger', 'Larger'], ['same', 'The same size'], ['smaller', 'Smaller']])
         ],
-        fixtures: [sz.fixture],
+        fixtures: [sz.fixture, ionView('ion', 'swell', { x: 91, y: 18 }, { of: 'sz', w: 32, h: 32 })],
         zones: { slots: [...sz.slots, answerSlot] }
       }),
       hints: [
@@ -402,7 +404,7 @@ export const STAGES = [
       widget,
       table: trendsTable({
         pieces: [seatedAtom('c', NAMES.C, 'C', g), ...row([['o', 'O'], ['f', 'F'], ['n', 'N']])],
-        fixtures: [g.fixture],
+        fixtures: [g.fixture, ionView('ion', 'arrive', { x: 76, y: 18 }, { of: GAIN, w: 46, h: 32 })],
         zones: { slots: [...g.slots, { id: 'most', label: 'Releases the most', at: { x: 112, y: 20 }, size: { w: 22, h: 21 } }] }
       }),
       hints: [
@@ -428,7 +430,7 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 9 */
   (() => {
-    const sp = springFixture(SPRING, { x: 33, y: 19 }, { show: { feel: true, dist: true } });
+    const sp = springFixture(SPRING, { x: 33, y: 20.5 }, { show: { feel: true, dist: true, tug: true } });
     const ids = ['na', 'c', 'o', 'f'];
     return {
       title: 'Pull in a Bond',

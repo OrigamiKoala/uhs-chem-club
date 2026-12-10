@@ -37,7 +37,7 @@
 import { createRunner, stateFromScript } from '../../engine/stagerunner.js';
 import { remember, recall } from '../../engine/predict.js';
 import {
-  cuvetteTable, cuvette, dropper, rinser, chip, motionCard, readingCard, spectro, plaqueFixture, markerFixture,
+  beamView, cuvetteTable, cuvette, dropper, rinser, chip, motionCard, readingCard, spectro, plaqueFixture, markerFixture,
   spectroRead, regionRead, absorbOf, concOf, missingColour, colourOfNm, chipIn, lightOf, fmtWave, markerRead, planAbsorb, planRegion, regionOf,
   COLOURS, COPPER_SWEEP, PATHS, REGIONS, DROP, MAX_DROPS, SOLUTES, gotThrough
 } from '../../table/kits/cuvette.js';
@@ -136,8 +136,8 @@ export const STAGES = [
       widget,
       table: cuvetteTable({
         pieces: [cuvette('cu', 'TANK WATER', { x: 0, y: 0 }, { conc: COPPER, zone: BEAM }), ...chips],
-        fixtures: [sp.fixture],
-        zones: { slots: [...sp.slots, { id: 'taken', label: 'Taken out', accepts: ['chip'], at: { x: 118, y: 24 }, size: { w: 11, h: 11 } }] }
+        fixtures: [sp.fixture, beamView('inside', { x: 104, y: 22 }, { of: SP, w: 48, h: 38 })],
+        zones: { slots: [...sp.slots, { id: 'taken', label: 'Taken out', accepts: ['chip'], at: { x: 139, y: 24 }, size: { w: 11, h: 11 } }] }
       }),
       hints: [
         'Put the cuvette (the clear cell holding the solution) in the holder and read the strip of light that gets through.',
@@ -179,7 +179,7 @@ export const STAGES = [
       widget,
       table: cuvetteTable({
         pieces: [cuvette('cu', 'TANK WATER', { x: 0, y: 0 }, { conc: COPPER, zone: BEAM })],
-        fixtures: [sp.fixture],
+        fixtures: [sp.fixture, beamView('inside', { x: 113.5, y: 44 }, { of: SP, w: 67, h: 36 })],
         zones: { slots: sp.slots }
       }, { recorder: recorder('Wavelength', 'nm') }),
       hints: [
@@ -218,11 +218,13 @@ export const STAGES = [
       widget,
       table: cuvetteTable({
         pieces: [
-          cuvette('a', 'CUVETTE A', { x: 18, y: 53 }, { drops: 2 }), cuvette('b', 'CUVETTE B', { x: 42, y: 53 }, { drops: 0 }),
-          dropper('drop', { x: 70, y: 52 }), rinser('empty', { x: 92, y: 52 })
+          cuvette('a', 'CUVETTE A', { x: 18, y: 66 }, { drops: 2 }), cuvette('b', 'CUVETTE B', { x: 42, y: 66 }, { drops: 0 }),
+          dropper('drop', { x: 70, y: 65 }), rinser('empty', { x: 92, y: 65 })
         ],
-        fixtures: [sp.fixture],
-        zones: { slots: sp.slots }
+        // The close-up stands under the recorder, beside the spectrometer; the pieces are drawn below both.
+        fixtures: [sp.fixture, beamView('inside', { x: 113.5, y: 39 }, { of: SP, w: 67, h: 28 })],
+        zones: { slots: sp.slots },
+        bounds: { w: 150, h: 78 }
       }, { recorder: recorder('Concentration', 'mmol/L') }),
       hints: [
         'Use Cu²⁺ Stock to increase concentration in Cuvette B, then slide it into the beam.',
