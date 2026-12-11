@@ -83,7 +83,7 @@ export const STAGES = [
       speaker: SPEAKER,
       parts: [
         { title: 'Potential Energy', body: 'Potential energy is energy stored in where the atoms sit: the lower the curve, the more tightly the two atoms are held. kJ/mol means kilojoules for a whole mole of bonds, 6.02 × 10²³ of them.' },
-        { title: 'Reading the Curve', body: 'This graph plots potential energy against the distance between two atoms (pm), with zero when they are completely separated. The lowest point is where the bond forms, and its depth below zero is the bond energy.' }
+        { title: 'Reading the Curve', body: 'This graph plots potential energy against the distance between two atoms (pm), with zero when they are completely separated. The lowest point is where the bond forms, and its depth below zero is the bond energy. On the track, the dots are the two electrons of the bond.' }
       ],
       body: 'This graph plots potential energy (kJ/mol) against the distance between two atoms (pm), with zero when they are completely separated. The lowest point is where the bond forms, and its depth below zero is the bond energy needed to break one mole of bonds.'
     },
@@ -137,6 +137,10 @@ export const STAGES = [
   /* ---------------------------------------------------------------- 3 */
   {
     title: 'Three Curves',
+    briefing: {
+      speaker: SPEAKER,
+      body: 'Each track shows the electrons its two carbons share: two in a single bond, four in a double, six in a triple. Green lines show the nuclei pulling on them; grey arrows show the nuclei pushing apart.'
+    },
     get prompt() {
       return testPrompt(QUEST_KEY, GUESSES, 'how do these three carbon–carbon bonds rank from shortest to longest?');
     },
@@ -145,7 +149,7 @@ export const STAGES = [
       pieces: [tagAt('a', 'Pair A', 'C#C', 20), tagAt('b', 'Pair B', 'C-C', 50), tagAt('c', 'Pair C', 'C=C', 80)],
       zones: { rail: RAIL(['a', 'b', 'c'], ['c', 'b', 'a'], 'Shortest bond', 'Longest bond') },
       fixtures: [wells('w', [row('a', 'C#C', 'Pair A', 240), row('b', 'C-C', 'Pair B', 240), row('c', 'C=C', 'Pair C', 240)], {
-        at: { x: 66, y: 28 }, size: { w: 126, h: 50 }, dmax: 260, top: 9, pitch: 7, margin: 6, plot: { y0: 29, foot: 8 }
+        at: { x: 66, y: 28 }, size: { w: 126, h: 50 }, dmax: 260, top: 8, pitch: 8, margin: 6, discs: 'rows', icon: 0.028, plot: { y0: 31, foot: 8 }
       })]
     }),
     hints: [
@@ -177,6 +181,10 @@ export const STAGES = [
     briefing: {
       speaker: SPEAKER,
       see: 'coulomb-pull',
+      parts: [
+        { title: 'Coulomb\'s Law', body: 'The attraction between two ions grows with the product of their charges and shrinks as their centres get farther apart: this is Coulomb\'s law. The energy released when separate ions pack into a solid is its lattice energy, and a stronger attraction gives a larger one.' },
+        { title: 'Heat', body: 'Heat makes ions shake about their places. Watch each card\'s two ions as the plate warms.' }
+      ],
       body: 'The attraction between two ions grows with the product of their charges and shrinks as their centres get farther apart: this is Coulomb\'s law. The energy released when separate ions pack into a solid is its lattice energy, and a stronger attraction gives a larger one.'
     },
     prompt: 'How do these three ionic solids rank from lowest to highest melting point?',

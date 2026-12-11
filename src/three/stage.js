@@ -193,7 +193,7 @@ class Stage {
     // Blurred and dim: the room environment is a clean white studio, and a
     // sharp bright copy of it in every metal edge is what makes a ship
     // interior read as a product render.
-    this.shipScene.environment = pmrem.fromScene(new RoomEnvironment(), 0.3).texture;
+    this.shipScene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
     this.shipScene.environmentIntensity = 0.42;
     pmrem.dispose();
 

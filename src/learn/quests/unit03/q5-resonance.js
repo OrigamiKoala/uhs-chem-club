@@ -132,6 +132,10 @@ export const STAGES = [
     title: 'Same Length',
     briefing: {
       speaker: SPEAKER,
+      parts: [
+        { title: 'Measuring', body: 'Measure both bonds on ozone\'s structure, then set the dial to match what the length meter shows.' },
+        { title: 'The Electrons', body: 'Once every bond is measured, dots show where its bonding electrons are. A faint pair is spread over more than one bond.' }
+      ],
       body: 'Measure both bonds on ozone\'s structure, then set the dial to match what the length meter shows.'
     },
     get prompt() {
@@ -345,7 +349,7 @@ export const STAGES = [
     title: 'A Bond Order Between',
     briefing: {
       speaker: SPEAKER,
-      body: 'In a resonance hybrid, shared electron pairs are spread evenly across the equivalent bonds, so bond order can be a fraction. Here is the example for ozone:',
+      body: 'In a resonance hybrid, shared electron pairs are spread evenly across the equivalent bonds, so bond order can be a fraction. Measure every bond to see the electrons. Here is the example for ozone:',
       worked: [
         'Ozone has 3 shared pairs spread across 2 bonds.',
         'Bond order = 3 ÷ 2 = 1.5.'

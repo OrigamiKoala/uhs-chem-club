@@ -243,7 +243,7 @@ function lampMesh(c, r, on) {
  * A salt specimen: a tag standing on a brass foot, over a small cluster of crystal (cut glass: its edges are sharp, because a
  * crystal's are) on a rubber pad, the two ions painted to scale on the card face, named and measured.
  */
-export function buildSaltSpecimen(c, { text = '', seedId = 'x', molten = false }) {
+export function buildSaltSpecimen(c, { text = '', seedId = 'x', molten = false, ions = null, shake = null, piece: p0 = null, state: s0 = null }) {
   const { hw, hh, mats: m } = c;
   const g = new THREE.Group();
   const w = hw * 1.96;
@@ -265,6 +265,28 @@ export function buildSaltSpecimen(c, { text = '', seedId = 'x', molten = false }
     cr.position.set(w * 0.38 + (rnd() - 0.5) * 0.03, h + L / 2, -d * 0.36 + (rnd() - 0.5) * 0.02);
     cr.rotation.set((rnd() - 0.5) * 0.5, rnd() * 3, (rnd() - 0.5) * 0.5);
     g.add(cr);
+  }
+  // The two ions on the card face stand up as balls, to the face's own scale, and shake as the plate under the card heats them
+  // (`bonds.js` `saltShake`, why-audit fix C). Under reduced motion they keep their places.
+  if (ions) {
+    const L = ions.layout;
+    const fw = w * 0.9; const fd = d * 0.9;
+    const balls = ['cation', 'anion'].map(key => {
+      const r = L[key].r * fw;
+      const b = mesh(new THREE.SphereGeometry(r, 18, 12), c.own(new THREE.MeshStandardMaterial({ color: new THREE.Color(ions[key]), roughness: 0.45, metalness: 0.05 })));
+      const home = { x: (L[key].u - 0.5) * fw, z: (L[key].v - 0.5) * fd };
+      b.position.set(home.x, h + 0.0017 + r, home.z);
+      g.add(b);
+      return { key, b, home };
+    });
+    let clock = 0; let piece = p0; let st = s0;
+    const place = () => {
+      if (!shake || !piece || !st) return;
+      const sh = shake(piece, st, clock);
+      for (const { key, b, home } of balls) b.position.set(home.x + sh[key].du * fw, b.position.y, home.z + sh[key].dv * fw);
+    };
+    g.userData.sync = (p, state) => { piece = p; st = state; place(); };
+    g.userData.tick = (dt, still) => { if (still || !(dt > 0)) return; clock += Math.min(dt, 0.1); place(); };
   }
   void text;
   return done(g, h + 0.03);

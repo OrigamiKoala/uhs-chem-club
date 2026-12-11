@@ -91,11 +91,11 @@ export const STAGES = [
   (() => {
     const a = rig('ra', { x: 45, y: 28 }, {
       cyls: [{ id: 'a', label: 'Cylinder A', gas: 'He', n: 1, hold: 'P', V: 20, T: STP, P0: P_ATM }], vmax: 70, compact: true, w: 40,
-      show: { gauge: false, mass: true, kelvin: true }
+      show: { gauge: false, mass: true, kelvin: true, hits: true, push: true }
     });
     const b = rig('rb', { x: 105, y: 28 }, {
       cyls: [{ id: 'a', label: 'Cylinder B', gas: 'CO2', hold: 'P', V: 20, T: STP, P0: P_ATM }], amounts: CO2_AMOUNTS, amountStart: 1, vmax: 70, compact: true, w: 40,
-      show: { gauge: false, mass: true, kelvin: true }
+      show: { gauge: false, mass: true, kelvin: true, hits: true, push: true }
     });
     return {
       title: 'Equal Moles, Equal Volumes',

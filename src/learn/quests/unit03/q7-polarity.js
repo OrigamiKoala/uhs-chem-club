@@ -138,7 +138,7 @@ export const STAGES = [
     prompt: 'Which way should HCl face so the electric field does not rotate it?',
     widget: { type: 'table', label: 'The bench' },
     table: domainTable({
-      pieces: [molCard('a', 'HCl', { x: 75, y: 53 }, { turn: true, show: ['pulls'], extra: { showDipoles: true } })],
+      pieces: [molCard('a', 'HCl', { x: 75, y: 53 }, { turn: true, show: ['pulls', 'pairs'], extra: { showDipoles: true } })],
       fixtures: [plates('pl', { x: 75, y: 21 }, { size: PLATES_BIG.size, flipPiece: 'a' })]
     }),
     hints: [
@@ -192,11 +192,11 @@ export const STAGES = [
       bounds: { w: 158, h: 88 },
       recorder: { at: { x: 155, y: 85 }, size: { w: 5, h: 3.4 } },
       pieces: [
-        molCard('a', 'CO2', { x: 18, y: 75 }, { field: true, extra: { showDipoles: true } }),
-        molCard('b', 'H2O', { x: 48, y: 75 }, { field: true, extra: { showDipoles: true } }),
-        molCard('c', 'CCl4', { x: 78, y: 75 }, { field: true, extra: { showDipoles: true } }),
-        molCard('d', 'NH3', { x: 108, y: 75 }, { field: true, extra: { showDipoles: true } }),
-        molCard('e', 'CHCl3', { x: 138, y: 75 }, { field: true, extra: { showDipoles: true } })
+        molCard('a', 'CO2', { x: 18, y: 75 }, { field: true, show: ['pairs'], extra: { showDipoles: true } }),
+        molCard('b', 'H2O', { x: 48, y: 75 }, { field: true, show: ['pairs'], extra: { showDipoles: true } }),
+        molCard('c', 'CCl4', { x: 78, y: 75 }, { field: true, show: ['pairs'], extra: { showDipoles: true } }),
+        molCard('d', 'NH3', { x: 108, y: 75 }, { field: true, show: ['pairs'], extra: { showDipoles: true } }),
+        molCard('e', 'CHCl3', { x: 138, y: 75 }, { field: true, show: ['pairs'], extra: { showDipoles: true } })
       ],
       zones: {
         trays: [

@@ -205,7 +205,7 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 5 */
   (() => {
-    const tb = tube('tube', { x: 42, y: 28 }, { ends: ['NH3', 'HCl'], times: TUBE_TIMES, timeStart: 1, length: TUBE_CM });
+    const tb = tube('tube', { x: 42, y: 31 }, { ends: ['NH3', 'HCl'], times: TUBE_TIMES, timeStart: 1, length: TUBE_CM, lens: true });
     return {
       title: 'Racing Down a Tube',
       choice: { slot: 'show', options: ['nh3', 'mid', 'hcl'] },

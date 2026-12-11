@@ -12,4 +12,24 @@ Rewrite the Teeter opening scene (pre-flight briefing) so it actually makes sens
 
 ![alt text](image-13.png) Remove the weird yellow circles around the molecules from every single Teeter stage.
 
+![alt text](image.png) Rewrite this to say "Let's test this out." Instead of using yellow rings, paint star label for the next stage.
+
+![alt text](image-1.png) There is too much going on and the bars make no sense. Remove the bars. Remove the dial input and change it to multiple choice. Remove the entire label that says "time 140 s last 50 s...".
+
+![alt text](image-2.png) Make similar changes to this bench. Also, the answer is wrong - the given answer is "More".
+
+![alt text](image-3.png) Rephrase the option about changes - this is very confusing right now. Use clear language.
+
+![alt text](image-4.png) Use clear language - "Vessel 1 holds twice as much isobutane as butane, while Vessel 2 holds similar amounts of each."
+
+Add a separate stage to the beginning introducing the idea of reverse reactions (before you introduce equilibrium). 
+
+![alt text](image-6.png) Two of these four options are literally the same - please rephrase to "Every vessel reaches equilibrium with the same ratio of butane to isobutane."
+
+![alt text](image-7.png) The ratio board is very confusing - please modify it so it is super intuitive and update the tour with clear language. Also, fix all the overlap issues.
+
+
+
+
+
 

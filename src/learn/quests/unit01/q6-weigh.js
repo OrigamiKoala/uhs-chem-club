@@ -143,7 +143,7 @@ export const STAGES = [
     briefing: {
       speaker: SPEAKER,
       see: 'mole-batch',
-      body: 'Atoms are far too small to count one at a time, so chemists count them in batches: one mole is 6.02 × 10²³ atoms. The counter on each pan shows how many atoms that pan holds.'
+      body: 'Atoms are far too small to count one at a time, so chemists count them in batches: one mole is 6.02 × 10²³ atoms. The counter on each pan shows how many atoms it holds, each block above a pan is a quarter of a mole, and a block\'s height is the mass of one of its atoms.'
     },
     prompt: 'How many grams of oxygen hold as many atoms as the 12 g of carbon?',
     widget: { type: 'table', label: 'The bench' },

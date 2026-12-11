@@ -15,7 +15,7 @@ import { STAGE_CONFIGS } from '../quest3d/evaluator.js';
 import { heldRequisitions, nextLevelRequisition } from '../progression/requisitions.js';
 import { ALL_COMMENDATIONS, COMMENDATIONS_BY_ID } from '../progression/commendations.js';
 import { renderCommendationPlate } from '../ui/commendation-plate.js';
-import { renderFieldManualModal } from '../ui/field-manual.js';
+import { openFieldManualModal } from '../ui/field-manual.js';
 
 export function renderQuarters(container) {
   if (stage.cameraRig && tierManager.currentTier !== 'T4') {
@@ -46,8 +46,12 @@ export function renderQuarters(container) {
     clearedCount = Math.max(clearedCount, prog.stage_reached);
   }
 
-  // Requisitions held at current level
-  const heldReqs = heldRequisitions(lvl);
+  // Commendations grouped by road
+  const roads = ['campaign', 'craft', 'learn', 'crew', 'season'];
+  const earnedCommendations = session.checkCommendations() || session.commendations || [];
+
+  // Requisitions held at current level & earned commendations
+  const heldReqs = heldRequisitions({ level: lvl, commendations: earnedCommendations });
   const nameplateReqs = heldReqs.filter(r => r.kind === 'nameplate');
   const titleReqs = heldReqs.filter(r => r.kind === 'title' || r.kind === 'specialty');
   const nextReq = nextLevelRequisition(lvl);
@@ -71,10 +75,6 @@ export function renderQuarters(container) {
       </div>
     `
   });
-
-  // Commendations grouped by road
-  const roads = ['campaign', 'craft', 'learn', 'crew', 'season'];
-  const earnedCommendations = session.checkCommendations() || session.commendations || [];
 
   container.innerHTML = `
     <div class="${isT4 ? 'in-world-terminal quarters-terminal m-screen m-quarters' : 'screen-container m-screen m-quarters'}" ${isT4 ? '' : 'style="max-width: 900px;"'}>
@@ -137,7 +137,7 @@ export function renderQuarters(container) {
         <div class="glass-panel">
           <div class="m-head" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
             <h2 class="section-title" style="margin: 0;">Locker (Level ${lvl})</h2>
-            ${nextReq ? `<span class="tag" style="font-size: var(--fs-label); color: var(--accent-gold);" title="Next unlock at Level ${nextReq.level}">Next: Lvl ${nextReq.level}</span>` : ''}
+            ${nextReq ? `<span class="tag" style="font-size: var(--fs-label); color: var(--accent-gold);" title="Next unlock at Level ${nextReq.source?.level ?? lvl + 1}: ${esc(nextReq.name)}">Next: Lvl ${nextReq.source?.level ?? lvl + 1}</span>` : ''}
           </div>
 
           <div style="margin-bottom: 1.25rem;">
@@ -145,7 +145,7 @@ export function renderQuarters(container) {
             <select id="select-nameplate" class="form-select" style="margin-bottom: 0.75rem;">
               <option value="default" ${userLoadout.nameplate === 'default' ? 'selected' : ''}>Default</option>
               ${nameplateReqs.map(r => `
-                <option value="${esc(r.id)}" ${userLoadout.nameplate === r.id ? 'selected' : ''}>${esc(r.label)} (Lvl ${r.level})</option>
+                <option value="${esc(r.id)}" ${userLoadout.nameplate === r.id ? 'selected' : ''}>${esc(r.name)}${r.source?.level ? ` (Lvl ${r.source.level})` : ''}</option>
               `).join('')}
             </select>
 
@@ -153,7 +153,7 @@ export function renderQuarters(container) {
             <select id="select-title" class="form-select" style="margin-bottom: 1rem;">
               <option value="" ${!userLoadout.title ? 'selected' : ''}>No Title</option>
               ${titleReqs.map(r => `
-                <option value="${esc(r.label)}" ${userLoadout.title === r.label ? 'selected' : ''}>${esc(r.label)}</option>
+                <option value="${esc(r.name)}" ${userLoadout.title === r.name ? 'selected' : ''}>${esc(r.name)}</option>
               `).join('')}
             </select>
 
@@ -201,7 +201,7 @@ export function renderQuarters(container) {
                     const isPinned = pinnedPlates.includes(comm.id);
                     return `
                       <div style="display: flex; flex-direction: column; justify-content: space-between; background: var(--plate-200); border: 1px solid var(--border-durasteel); border-radius: 0; padding: 0.75rem;">
-                        ${renderCommendationPlate(comm, { earned, showRoad: false })}
+                        ${renderCommendationPlate({ commendation: comm, earned })}
                         ${earned ? `
                           <div style="margin-top: 0.5rem; text-align: right;">
                             <button type="button" class="btn-chip ${isPinned ? 'active' : ''} toggle-pin-btn" data-plate-id="${esc(comm.id)}" style="font-size: var(--fs-label); padding: 3px 8px;">
@@ -269,7 +269,7 @@ export function renderQuarters(container) {
   `;
 
   // Field Manual Modal bindings
-  const openFieldManual = () => renderFieldManualModal(container);
+  const openFieldManual = () => openFieldManualModal(session);
   container.querySelector('#btn-open-field-manual')?.addEventListener('click', openFieldManual);
   container.querySelector('#btn-open-field-manual-t4')?.addEventListener('click', openFieldManual);
   container.querySelector('#btn-open-field-manual-sub')?.addEventListener('click', openFieldManual);

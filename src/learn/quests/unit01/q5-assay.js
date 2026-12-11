@@ -70,7 +70,7 @@ export const STAGES = [
     title: 'Sorted by Mass',
     briefing: {
       speaker: SPEAKER,
-      body: 'A mass spectrometer sorts the atoms of a sample by mass and counts how many land at each mass. The percent of an element\'s atoms that are one isotope is that isotope\'s abundance.'
+      body: 'A mass spectrometer gives each atom a charge and sends it through a magnet, which pushes every atom aside by the same amount, then counts how many land at each mass. The percent of an element\'s atoms that are one isotope is that isotope\'s abundance.'
     },
     prompt: 'What is the abundance of chlorine-35 in each sample?',
     widget: { type: 'table', label: 'The bench' },

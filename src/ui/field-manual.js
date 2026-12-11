@@ -841,3 +841,28 @@ export function renderFieldManualModal(sessionState = {}, activeFilter = 'all') 
     </div>
   `;
 }
+
+/**
+ * Opens the Field Manual inside the shared modal dialog with live filter tabs.
+ */
+export async function openFieldManualModal(sessionState = {}, initialFilter = 'all') {
+  const { showModal, closeModal } = await import('./modal.js');
+  const mount = (filter) => {
+    const html = `
+      <div style="display: flex; justify-content: flex-end; margin-bottom: 0.5rem;">
+        <button type="button" class="btn-secondary fm-close-btn" style="font-size: var(--fs-caption); padding: 4px 10px;">Close</button>
+      </div>
+      ${renderFieldManualModal(sessionState, filter)}
+    `;
+    const modal = showModal(html, { dismissible: true });
+    if (!modal) return;
+    modal.querySelector('.fm-close-btn')?.addEventListener('click', () => closeModal());
+    modal.querySelectorAll('.fm-filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => mount(btn.dataset.filter || 'all'));
+    });
+    modal.querySelectorAll('.fm-revisit-link').forEach(link => {
+      link.addEventListener('click', () => closeModal());
+    });
+  };
+  mount(initialFilter);
+}

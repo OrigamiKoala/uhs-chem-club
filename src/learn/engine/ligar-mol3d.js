@@ -121,7 +121,7 @@ function buildHcnOrbitalModel(c, baseY) {
  *                         `[{ sym, d }]` per bond (positive `d`: the atom pulls harder), `net` the unit net pull or null
  * @param {number} baseY   the height of the tile's face
  */
-export function buildMolModel(c, { hub, vectors, yaw = 0, arrows = null, net = null, orbitals = null, pair = null }, baseY) {
+export function buildMolModel(c, { hub, vectors, yaw = 0, arrows = null, net = null, orbitals = null, pair = null, pairs = null }, baseY) {
   if (orbitals === 'hcn-triple') return buildHcnOrbitalModel(c, baseY);
   const g = new THREE.Group();
   const reach = Math.min(c.hw, c.hh) * 0.62;
@@ -165,14 +165,18 @@ export function buildMolModel(c, { hub, vectors, yaw = 0, arrows = null, net = n
 
   // The shared pair (`pair`, a two-atom card): two electrons on the bond as far toward the stronger-pulling atom as its share, each
   // trembling about that point, so a bond shared evenly, unevenly and all but handed over can be told apart at a glance.
-  if (pair && atomVectors.length === 1) {
-    const v = atomVectors[0];
-    const end = pos(v.v, v.sym === 'H' ? LEN.H : LEN.default);
-    const at = centre.map((x, i) => x + (end[i] - x) * pair.t);
+  // `pairs` (why-audit fix H) does the same for every bond of a larger molecule, one pair to a bond, in atom order.
+  const sharedPairs = pairs ? pairs.map((ps, i) => ({ v: atomVectors[i], t: ps.t })).filter(x => x.v) : (pair && atomVectors.length === 1 ? [{ v: atomVectors[0], t: pair.t }] : []);
+  if (sharedPairs.length) {
     const eMat = mat(0xf2ecdf);
-    const er = k * 0.07;
+    const er = k * (pairs ? 0.055 : 0.07);
     const eGeo = c.own(new THREE.SphereGeometry(er, 12, 8));
-    const homes = [-1, 1].map(d => [at[0], at[1] + k * 0.2, at[2] + d * er * 1.3]);
+    const homes = [];
+    for (const { v, t } of sharedPairs) {
+      const end = pos(v.v, v.sym === 'H' ? LEN.H : LEN.default);
+      const at = centre.map((x, i) => x + (end[i] - x) * t);
+      for (const d of [-1, 1]) homes.push([at[0], at[1] + k * (pairs ? 0.12 : 0.2), at[2] + d * er * 1.3]);
+    }
     const balls = homes.map(h => { const m = new THREE.Mesh(eGeo, eMat); m.position.set(...h); g.add(m); return m; });
     let t = 0;
     g.userData.tick = (dt, still) => {

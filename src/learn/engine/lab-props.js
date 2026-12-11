@@ -731,10 +731,10 @@ export function buildUprights(spanX, spanZ, { mats: m }) {
 /* ------------------------------------------------------------------ the scattering rig (Tallow `q2-core`) */
 
 /**
- * A foil standing edge-on to the beam: a steel frame, a clear pane, and in the pane a lattice of nuclei, each a tiny dense brass bead
- * set far apart from its neighbours. The spacing is the point: the picture the player is weighing a model against is mostly empty
- * space with small hard lumps in it, and a shot that goes through has the whole pane to go through. `span` is the frame's width
- * across the beam (m), `rise` its height. The foil lies in the x = 0 plane, so a beam travelling along x meets it face on.
+ * A foil standing edge-on to the beam: a steel frame holding a thin sheet of gold-coloured metal. Nothing is drawn inside the sheet: the
+ * stage asks which picture of the atom fits where the shots go, so the foil must not show its nuclei (tallow-why-audit, fix A). `span`
+ * is the frame's width across the beam (m), `rise` its height. The foil lies in the x = 0 plane, so a beam travelling along x meets it
+ * face on.
  */
 export function buildScatterFoil(span, rise, { mats: m }) {
   const g = new THREE.Group();
@@ -742,15 +742,8 @@ export function buildScatterFoil(span, rise, { mats: m }) {
   const depth = 0.012;
   for (const sy of [0, rise]) g.add(at(mesh(new THREE.BoxGeometry(depth, bar, span + bar), m.labSteel), 0, sy + bar / 2, 0));
   for (const sz of [-1, 1]) g.add(at(mesh(new THREE.BoxGeometry(depth, rise, bar), m.labSteel), 0, rise / 2 + bar / 2, sz * span / 2));
-  g.add(at(mesh(new THREE.BoxGeometry(depth * 0.25, rise, span), m.labPane, { cast: false, receive: false }), 0, rise / 2 + bar / 2, 0));
-  const cols = 6;
-  const rows = 4;
-  const bead = new THREE.SphereGeometry(Math.min(span, rise) * 0.018, 10, 8);
-  for (let i = 0; i < cols; i++) {
-    for (let j = 0; j < rows; j++) {
-      g.add(at(mesh(bead, m.labBrass, { receive: false }), 0, bar + (j + 0.5) * (rise - bar) / rows, -span / 2 + (i + 0.5) * span / cols));
-    }
-  }
+  // A plain sheet of foil in its frame. Nothing is drawn inside it: what an atom of it holds is what the beam is fired to find out.
+  g.add(at(mesh(new THREE.BoxGeometry(depth * 0.25, rise, span), m.labBrass, { cast: false, receive: true }), 0, rise / 2 + bar / 2, 0));
   return done(g, rise + bar);
 }
 

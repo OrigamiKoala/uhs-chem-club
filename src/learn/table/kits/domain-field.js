@@ -224,6 +224,20 @@ export function pairShare(read) {
   return { t: 0.5 + 0.5 * share * Math.sign(b - a), share };
 }
 
+/**
+ * Where the shared pair of every bond sits (`show: ['pairs']`, why-audit fix H): for each atom round the hub, in order, `t` along the bond
+ * from the hub (0) to that atom (1), by the same share as `pairShare`. A double bond is drawn with one pair: the bond's electrons sit
+ * on the same side either way.
+ */
+export function bondPairs(read) {
+  const hub = EN[read.hub] ?? 0;
+  return read.arms.filter(x => x.kind === 'atom').map(x => {
+    const d = (EN[x.sym] ?? 0) - hub;
+    const share = 1 - Math.exp(-(d ** 2) / 4);
+    return { t: 0.5 + 0.5 * share * Math.sign(d), share };
+  });
+}
+
 /* ------------------------------------------------------------------
    PAINTING
    ------------------------------------------------------------------ */
@@ -293,6 +307,23 @@ function paintCard(ctx, p, state, o) {
       }
       fitted(ctx, 'SHARED PAIR', Math.min(x0 + w * 0.74, Math.max(x0 + w * 0.26, x)), y - r * 4.4, w * 0.5, { size: Math.max(5, Math.round(h * 0.085)), align: 'center', base: 'middle', color: PLATE_COLORS.dim });
     }
+  }
+  if (shows.includes('pairs') && star) {
+    // Every bond's shared pair, as far toward the stronger-pulling atom as its share. At 3D On the solid carries them.
+    const ends = star.points.filter(q => pose.vectors[q.i]?.kind === 'atom');
+    const r = Math.max(1.5, h * 0.03);
+    bondPairs(read).forEach((ps, k) => {
+      const end = ends[k];
+      if (!end) return;
+      const x = star.hx + (end.x - star.hx) * ps.t;
+      const y = star.hy + (end.y - star.hy) * ps.t;
+      const len = Math.hypot(end.x - star.hx, end.y - star.hy) || 1;
+      const nx = -(end.y - star.hy) / len; const ny = (end.x - star.hx) / len;
+      for (const d of [-1, 1]) {
+        ctx.fillStyle = '#f2ecdf'; ctx.strokeStyle = '#16140f'; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.arc(x + nx * r * 1.2 * d, y + ny * r * 1.2 * d, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      }
+    });
   }
   if (shows.includes('angles') && read.angles.length) note(`ATOMS ${read.angles.join(' ')}°`);
   if (arrowsOn(state, p)) {

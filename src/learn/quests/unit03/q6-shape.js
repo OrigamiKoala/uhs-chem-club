@@ -120,6 +120,10 @@ export const STAGES = [
     title: 'Two Domains',
     briefing: {
       speaker: SPEAKER,
+      parts: [
+        { title: 'Electron Domains', body: 'An electron domain is a bond or a lone pair on the central atom, and domains repel each other to spread as far apart as they can. Click an outer atom, the central atom, and a second outer atom to measure the angle.' },
+        { title: 'The Pairs', body: 'Each domain holds a pair of electrons: the white dots on each bond, or the two inside a lone pair. The grey arcs show neighbouring pairs pushing on each other, thicker where they push harder.' }
+      ],
       body: 'An electron domain is a bond or a lone pair on the central atom, and domains repel each other to spread as far apart as they can. Click an outer atom, the central atom, and a second outer atom to measure the angle.'
     },
     prompt: 'What is the angle between two electron domains?',

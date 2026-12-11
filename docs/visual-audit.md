@@ -224,3 +224,7 @@ The same stricter audit for Cinder Halo (`unit14`), stage by stage, is in `docs/
 - Explainers: where a stage's briefing picture (`src/learn/concepts/`) does not already show the mechanism, an animated one is added beside the bench picture.
 - A simplification is stated on the bench under the view (the Lanternfall exchange count, and the stated scale in the Verdigris magnifiers).
 - No new reward card carries the lesson; captions say how to read the view, not what it proves.
+
+## Bellows "why" pass (2026-12-10)
+
+The same stricter audit for Bellows (`unit04`), stage by stage, is in `docs/teaching-pass/bellows-why-audit.md`: 19 gaps, all built. The first pass above had called Bellows almost all covered because its glass holds particles at 3D On; in fact at 3D Off every vessel's dots stood still, and at either setting no strike on a wall was ever drawn. Now the gas moves at both settings, each particle at its own speed, and every strike leaves a mark on the wall sized by its push; cylinders can show strike and push-per-strike bars; a free piston is driven out by the gas; the pinhole chamber has a hole the particles leave through; the vapour over water leaves and returns to it; the diffusion tube shows its molecules and the NH₄Cl specks where they meet; and the real-gas stages draw particles to size, a close-up of the squeezed gas, and the pull of neighbours on a particle about to strike. The moving pictures are in `verify:visuals`.

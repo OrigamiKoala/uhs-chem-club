@@ -215,7 +215,7 @@ export async function renderLeaderboard(container) {
       const pinnedChips = (row.pinned_plates || []).slice(0, 3).map(id => {
         const c = COMMENDATIONS_BY_ID[id];
         const icon = c?.icon || '★';
-        return `<span title="${esc(c?.title || id)}" style="display: inline-block; font-size: var(--fs-caption); color: var(--accent-gold); margin-left: 3px;">${icon}</span>`;
+        return `<span title="${esc(c?.name || id)}" style="display: inline-block; font-size: var(--fs-caption); color: var(--accent-gold); margin-left: 3px;">${icon}</span>`;
       }).join('');
 
       return `

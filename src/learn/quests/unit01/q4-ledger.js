@@ -113,9 +113,13 @@ const BUILD = {
   mass: { id: 'mass', kind: 'mass', label: 'Mass', at: { x: 104, y: 29 }, size: { w: 22, h: 17 }, noRun: true, props: { zones: ['tray:core', 'tray:out'], range: 12 } }
 };
 
+/**
+ * One shell of an atom built round a fixed nucleus. `pull`: a spoke runs from the nucleus to each electron, as thick as the charge it
+ * is pulled by (why-audit fix E, `atoms.js` `orbitPulls`); its number is printed at `labelAt`, an angle where no electron's place falls.
+ */
 const shellOrbit = (id, x, y, radius, cap, ringIndex, label = '') => ({
   ...trayAt(id, label, x, y, radius * 2, radius * 2, cap),
-  orbit: { rings: [cap], radii: [radius], ringIndex }
+  orbit: { rings: [cap], radii: [radius], ringIndex, pull: true, labelAt: ringIndex === 2 ? 0.4 : 0 }
 });
 const massFixture = (zones, nuc, at, range, size = { w: 22, h: 18 }) => ({
   id: 'mass', kind: 'mass', label: 'Mass', at, size, noRun: true, props: { zones, nucleus: nuc, range }
@@ -324,7 +328,7 @@ export const STAGES = [
     briefing: {
       speaker: SPEAKER,
       see: 'ions-form',
-      body: 'An atom that loses electrons becomes a positive ion, a cation; one that gains electrons becomes a negative ion, an anion. The shell lamp on the bench lights when the outermost shell that holds electrons is full.'
+      body: 'An atom that loses electrons becomes a positive ion, a cation; one that gains electrons becomes a negative ion, an anion. The shell lamp lights when the outermost shell that holds electrons is full, and each green line is as thick as the charge pulling its electron in: the nucleus\'s charge less the electrons on the shells inside.'
     },
     prompt: 'What ion does magnesium form when it loses its valence electrons?',
     widget: { type: 'table', label: 'The bench' },
@@ -350,7 +354,7 @@ export const STAGES = [
     }),
     hints: [
       'Drag the valence electrons off magnesium\'s outer shell into the Taken off tray.',
-      'Watch the charge meter and the shell lamp as the outer shell empties.',
+      'Compare how thick the green lines are on the outer shell and on the shell beneath it.',
       'Removing negatively charged electrons leaves the remaining ion positively charged.'
     ],
     check(state) {
@@ -358,12 +362,12 @@ export const STAGES = [
       const off = count(state.table, 'tray:src', 'electron');
       if (off === 0) return { ok: false, notYet: true, msg: 'Nothing has come off yet.' };
       if (s3 > 0) return { ok: false, msg: 'An electron is still on the third shell.' };
-      if (s1 < 2 || s2 < 8) return { ok: false, msg: 'An inner shell has lost electrons, and its lamp is out.' };
+      if (s1 < 2 || s2 < 8) return { ok: false, msg: 'An electron came off an inner shell. Those are pulled in by +10 or +12; the two valence electrons only by +2.' };
       return { ok: true };
     },
     reward: {
       log: 'Magnesium outer shell gone at +2.',
-      model: { type: 'mg-cation', caption: 'Magnesium 2+ has a full outer shell, so it is stable.' },
+      model: { type: 'mg-cation', caption: 'The two outer electrons are pulled in by +2 and leave; the eight beneath them are pulled by +10 and stay.' },
       title: 'Cations and Full Shells',
       body: 'Without its two valence electrons magnesium is Mg²⁺, a cation, with a full shell outermost.'
     }

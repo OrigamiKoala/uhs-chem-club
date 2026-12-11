@@ -28,6 +28,14 @@ import * as THREE from 'three';
 import { speedBins, GASES } from './gasdata.js';
 import { molecule } from './molecules3d.js';
 
+/** The strike marks' life and length: the flat plate's own (`gas-flat.js`, `kits/gas-crowd.js`), so both settings draw one hit alike. */
+const STRIKE_LIFE = 0.5;
+const PUSH_UNIT = 4600;
+const markLength = push => Math.min(4.6, 1.0 + push / PUSH_UNIT);
+const MARK_CAP = 96;
+const PULL_CAP = 48;
+const PULL_ZONE = 2.4;
+
 /** The kit's own shapes for the gases of a mixture, in the order the gases first appear (circle, square, triangle, diamond). */
 const GEOMETRY = {
   circle: () => new THREE.SphereGeometry(1, 10, 8),
@@ -88,11 +96,28 @@ export class ParticleField {
    * @param {{own: (m: THREE.Material) => THREE.Material, kinds?: {shape: string, color: number}[], cap?: number}} o
    *   `kinds` is one entry per gas in the vessel; `cap` the most particles one kind can hold.
    */
-  constructor({ own, kinds = [{ shape: 'circle', color: 0xd6cfb8 }], cap = 72 }) {
+  constructor({ own, kinds = [{ shape: 'circle', color: 0xd6cfb8 }], cap = 72, markUnit = 0 }) {
     this.group = new THREE.Group();
     this.group.name = 'gas-particles';
     this.cap = cap;
     this.own = own;
+    // Strike marks (Bellows why-audit W): each bounce off a wall leaves a short amber bar on that wall, as long as the hit's push
+    // (`markUnit` metres per table unit of `markLength`; 0 turns them off), fading over `STRIKE_LIFE`.
+    this.markUnit = markUnit;
+    this.marks = [];
+    this.pull = 0;
+    this.hole = null;
+    if (markUnit > 0) {
+      this.markMesh = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), own(new THREE.MeshBasicMaterial({ color: 0xe59b24 })), MARK_CAP);
+      this.markMesh.count = 0; this.markMesh.frustumCulled = false; this.markMesh.name = 'gas-strikes';
+      this.group.add(this.markMesh);
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(PULL_CAP * 6), 3));
+      this.pullLines = new THREE.LineSegments(geo, own(new THREE.LineBasicMaterial({ color: 0xe59b24, transparent: true, opacity: 0.7 })));
+      this.pullLines.frustumCulled = false; this.pullLines.name = 'gas-pull';
+      geo.setDrawRange(0, 0);
+      this.group.add(this.pullLines);
+    }
     this.kinds = kinds.map((k, ki) => {
       const mat = own(new THREE.MeshStandardMaterial({ color: k.color, roughness: 0.38, metalness: 0.2 }));
       const mesh = new THREE.InstancedMesh(GEOMETRY[k.shape || 'circle'](), mat, cap);
@@ -102,7 +127,7 @@ export class ParticleField {
       mesh.name = `gas-kind-${ki}`;
       this.group.add(mesh);
       const kind = {
-        mesh, count: 0, species: null, balls: null, sticks: null, ki,
+        mesh, count: 0, shown: 0, gone: new Uint8Array(cap), M: 1, species: null, balls: null, sticks: null, ki,
         pos: new Float32Array(cap * 3), vel: new Float32Array(cap * 3), speed: new Float32Array(cap), dir: new Float32Array(cap * 3)
       };
       if (k.species) this.setSpecies(kind, k.species);
@@ -134,19 +159,37 @@ export class ParticleField {
    * @param {{box: {x0,x1,y0,y1,z0,z1}, radius: number, groups: {count: number, speeds: number[]}[]}} o
    *   `speeds` are the particles' speeds in m/s, one per particle in rank order (`speedQuantiles`); the field shuffles them with `rankOf`.
    */
-  set({ box, radius, groups }) {
+  set({ box, radius, groups, pull = 0, hole = null }) {
     this.box = { ...box };
     this.radius = radius;
+    this.pull = Math.max(0, Math.min(0.95, pull || 0));
+    this.hole = hole;
+    if (this.pullLines) this.pullLines.material.opacity = Math.min(0.9, this.pull * 4);
     groups.forEach((g, ki) => {
       const k = this.kinds[ki];
       if (!k) return;
       if (g.species !== undefined) this.setSpecies(k, g.species);
+      k.M = g.M || (k.species && GASES[k.species]?.M) || 1;
+      k.reenter = Boolean(g.reenter);
       const n = Math.max(0, Math.min(this.cap, Math.round(g.count)));
+      // The ones the planner no longer counts leave through the hole; with no hole they simply go. Ones that come back are whole again.
+      if (hole && n < k.count) {
+        for (let i = n; i < k.count; i++) {
+          const dx = hole.x + 0.02 - k.pos[i * 3]; const dy = hole.y - k.pos[i * 3 + 1]; const dz = hole.z - k.pos[i * 3 + 2];
+          const L = Math.hypot(dx, dy, dz) || 1; const sp = Math.max(k.speed[i], 0.25);
+          k.vel[i * 3] = (dx / L) * sp; k.vel[i * 3 + 1] = (dy / L) * sp; k.vel[i * 3 + 2] = (dz / L) * sp;
+          // It turns for the hole at once: a first short step along its way out.
+          for (let a = 0; a < 3; a++) k.pos[i * 3 + a] += k.vel[i * 3 + a] * 0.02;
+          k.gone[i] = 0;
+        }
+        k.shown = Math.max(k.shown, k.count);
+      } else if (!hole || n > k.count) k.shown = n;
+      for (let i = 0; i < n; i++) k.gone[i] = 0;
       for (let i = 0; i < n; i++) {
         const sp = (g.speeds[rankOf(i, n)] ?? g.speeds[g.speeds.length - 1] ?? 0) * VISUAL_SPEED;
         k.speed[i] = sp;
         // The first time a particle appears it starts at its own place in the box.
-        if (i >= this.seeded[ki]) {
+        if (i >= this.seeded[ki] || k.pos[i * 3] > box.x1) {
           k.pos[i * 3] = box.x0 + radius + hashUnit(i, 1 + ki * 7) * Math.max(1e-6, box.x1 - box.x0 - 2 * radius);
           k.pos[i * 3 + 1] = box.y0 + radius + hashUnit(i, 2 + ki * 7) * Math.max(1e-6, box.y1 - box.y0 - 2 * radius);
           k.pos[i * 3 + 2] = box.z0 + radius + hashUnit(i, 3 + ki * 7) * Math.max(1e-6, box.z1 - box.z0 - 2 * radius);
@@ -155,9 +198,10 @@ export class ParticleField {
       }
       this.seeded[ki] = Math.max(this.seeded[ki], n);
       k.count = n;
-      k.mesh.count = n;
+      k.shown = Math.max(n, k.shown);
+      k.mesh.count = k.shown;
     });
-    this.kinds.forEach((k, ki) => { if (ki >= groups.length) { k.count = 0; k.mesh.count = 0; if (k.balls) { k.balls.count = 0; k.sticks.count = 0; } } });
+    this.kinds.forEach((k, ki) => { if (ki >= groups.length) { k.count = 0; k.shown = 0; k.mesh.count = 0; if (k.balls) { k.balls.count = 0; k.sticks.count = 0; } } });
     this.constrain();
     this.write();
   }
@@ -182,6 +226,12 @@ export class ParticleField {
     for (let i = 0; i < this.cap; i++) mol.atoms.forEach((a, j) => k.balls.setColorAt(i * mol.atoms.length + j, col.set(a.colour)));
   }
 
+  /** Move the box's walls (a piston catching up) without touching the gas. */
+  reshape(box) {
+    this.box = { ...box };
+    this.constrain();
+  }
+
   /** Pull every particle back inside the (possibly smaller) box. */
   constrain() {
     const { x0, x1, y0, y1, z0, z1 } = this.box;
@@ -202,37 +252,110 @@ export class ParticleField {
 
   /** Advance every particle by `dt` seconds; reduced motion holds them still. */
   tick(dt, still = false) {
-    if (still || !(dt > 0)) return;
+    // Reduced motion: the ones on their way out are simply gone.
+    if (still) {
+      let dropped = false;
+      for (const k of this.kinds) if (k.shown > k.count) { k.shown = k.count; dropped = true; }
+      if (dropped) this.write();
+      return;
+    }
+    if (!(dt > 0)) return;
     const step = Math.min(dt, 0.05);
     this.clock += step;
     const { x0, x1, y0, y1, z0, z1 } = this.box;
     const r = this.radius;
     const lo = [x0 + r, y0 + r, z0 + r];
     const hi = [x1 - r, y1 - r, z1 - r];
+    const zone = Math.max(r * PULL_ZONE, (x1 - x0) * 0.06);
+    const marking = this.markUnit > 0;
+    for (const m of this.marks) m.age += step;
+    if (marking) this.marks = this.marks.filter(m => m.age < STRIKE_LIFE).slice(-MARK_CAP);
+    this.pulled = [];
     for (const k of this.kinds) {
       for (let i = 0; i < k.count; i++) {
+        let pulled = -1;
         for (let a = 0; a < 3; a++) {
           const j = i * 3 + a;
           if (hi[a] <= lo[a]) { k.pos[j] = (lo[a] + hi[a]) / 2; continue; }
           let v = k.vel[j];
-          let p = k.pos[j] + v * step;
-          if (p < lo[a]) { p = lo[a] + (lo[a] - p); v = Math.abs(v); }
-          else if (p > hi[a]) { p = hi[a] - (p - hi[a]); v = -Math.abs(v); }
+          // Closing on a wall, the neighbours behind pull the particle back: its speed into that wall is cut by the pull's share.
+          let f = 1;
+          if (this.pull > 0 && ((v > 0 && hi[a] - k.pos[j] < zone) || (v < 0 && k.pos[j] - lo[a] < zone))) { f = 1 - this.pull; pulled = a * 2 + (v > 0 ? 1 : 0); }
+          let p = k.pos[j] + v * f * step;
+          let wall = 0;
+          if (p < lo[a]) { p = lo[a] + (lo[a] - p); v = Math.abs(v); wall = -1; }
+          else if (p > hi[a]) { p = hi[a] - (p - hi[a]); v = -Math.abs(v); wall = 1; }
           k.pos[j] = Math.min(hi[a], Math.max(lo[a], p));
           k.vel[j] = v;
+          if (wall < 0 && a === 1 && k.reenter) {
+            // A water molecule meets the water and goes back in; another leaves the surface somewhere else.
+            const u = Math.floor(this.clock * 97) + i * 31;
+            k.pos[i * 3] = lo[0] + hashUnit(u, 77) * Math.max(0, hi[0] - lo[0]);
+            k.pos[i * 3 + 2] = lo[2] + hashUnit(u, 78) * Math.max(0, hi[2] - lo[2]);
+            continue;
+          }
+          if (wall && marking) {
+            const at = [k.pos[i * 3], k.pos[i * 3 + 1], k.pos[i * 3 + 2]];
+            at[a] = wall < 0 ? (a === 0 ? x0 : a === 1 ? y0 : z0) : (a === 0 ? x1 : a === 1 ? y1 : z1);
+            this.marks.push({ a, at, push: k.M * Math.abs(v * f) / VISUAL_SPEED, age: 0 });
+          }
         }
+        if (pulled >= 0 && this.pull > 0.005) this.pulled.push([k, i, pulled]);
       }
+      // The ones leaving fly straight out through the hole and are gone once past it.
+      for (let i = k.count; i < k.shown; i++) {
+        if (k.gone[i]) continue;
+        for (let a = 0; a < 3; a++) k.pos[i * 3 + a] += k.vel[i * 3 + a] * step;
+        if (!this.hole || k.pos[i * 3] > this.hole.x + 0.02) k.gone[i] = 1;
+      }
+      while (k.shown > k.count && k.gone[k.shown - 1]) k.shown--;
     }
     this.write();
+    if (marking) this.writeMarks();
+  }
+
+  /** The strike marks and the pull lines into their meshes. */
+  writeMarks() {
+    const m = this.m; const p = this.p; const s = this.s; const q = this.q.identity();
+    let n = 0;
+    for (const mk of this.marks) {
+      const fade = 1 - mk.age / STRIKE_LIFE;
+      if (fade <= 0) continue;
+      const len = markLength(mk.push) * this.markUnit * Math.max(0.3, fade);
+      const thin = Math.max(this.radius * 0.35, 0.0009);
+      p.set(mk.at[0], mk.at[1], mk.at[2]);
+      // A bar lying along the wall: thin across the wall, `len` along it.
+      if (mk.a === 0) s.set(thin, len, thin * 1.4); else if (mk.a === 1) s.set(len, thin, thin * 1.4); else s.set(len, thin * 1.4, thin);
+      m.compose(p, q, s);
+      this.markMesh.setMatrixAt(n++, m);
+      if (n >= MARK_CAP) break;
+    }
+    this.markMesh.count = n;
+    this.markMesh.instanceMatrix.needsUpdate = true;
+    const pos = this.pullLines.geometry.attributes.position;
+    let L = 0;
+    const all = [];
+    for (const k of this.kinds) for (let i = 0; i < k.count; i++) all.push([k.pos[i * 3], k.pos[i * 3 + 1], k.pos[i * 3 + 2]]);
+    for (const [k, i, w] of this.pulled || []) {
+      const a = w >> 1; const sgn = w & 1 ? 1 : -1;
+      const me = [k.pos[i * 3], k.pos[i * 3 + 1], k.pos[i * 3 + 2]];
+      const near = all.filter(o => (o[a] - me[a]) * sgn < -1e-6).map(o => [o, Math.hypot(o[0] - me[0], o[1] - me[1], o[2] - me[2])]).sort((u, v) => u[1] - v[1]).slice(0, 2);
+      for (const [o] of near) {
+        if (L >= PULL_CAP) break;
+        pos.setXYZ(L * 2, me[0], me[1], me[2]); pos.setXYZ(L * 2 + 1, o[0], o[1], o[2]); L++;
+      }
+    }
+    this.pullLines.geometry.setDrawRange(0, L * 2);
+    pos.needsUpdate = true;
   }
 
   /** Write the particles' places into their instanced bodies. */
   write() {
     for (const k of this.kinds) {
       if (k.species) { this.writeMolecules(k); continue; }
-      for (let i = 0; i < k.count; i++) {
+      for (let i = 0; i < k.shown; i++) {
         this.p.set(k.pos[i * 3], k.pos[i * 3 + 1], k.pos[i * 3 + 2]);
-        this.s.setScalar(this.radius);
+        this.s.setScalar(k.gone[i] ? 0 : this.radius);
         this.m.compose(this.p, this.q, this.s);
         k.mesh.setMatrixAt(i, this.m);
       }
@@ -249,13 +372,13 @@ export class ParticleField {
     const off = new THREE.Vector3(); const ref = new THREE.Vector3(); const qs = new THREE.Quaternion();
     const world = mol.atoms.map(() => new THREE.Vector3());
     let bi = 0; let si = 0;
-    for (let i = 0; i < k.count; i++) {
+    for (let i = 0; i < k.shown; i++) {
       const spin = (0.6 + 2.2 * hashUnit(i, 41 + k.ki)) * (1 + k.speed[i] * 3);
       q.setFromAxisAngle(ref.set(k.dir[i * 3 + 2], k.dir[i * 3], k.dir[i * 3 + 1]).normalize(), hashUnit(i, 43 + k.ki) * 6.283 + this.clock * spin);
       const cx = k.pos[i * 3]; const cy = k.pos[i * 3 + 1]; const cz = k.pos[i * 3 + 2];
       mol.atoms.forEach((at, j) => {
         world[j].set(at.x * u, at.y * u, at.z * u).applyQuaternion(q).add(p.set(cx, cy, cz));
-        s.setScalar(at.r * u * (mol.single ? 1 : 0.92));
+        s.setScalar(k.gone[i] ? 0 : at.r * u * (mol.single ? 1 : 0.92));
         m.compose(world[j], qs.identity(), s);
         k.balls.setMatrixAt(bi++, m);
       });
@@ -269,7 +392,7 @@ export class ParticleField {
         for (let n = 0; n < order; n++) {
           const sh = order === 1 ? 0 : n - (order - 1) / 2;
           p.addVectors(a, b).multiplyScalar(0.5).addScaledVector(off, sh);
-          s.set(rr, L, rr); m.compose(p, qs, s);
+          s.set(k.gone[i] ? 0 : rr, k.gone[i] ? 0 : L, k.gone[i] ? 0 : rr); m.compose(p, qs, s);
           k.sticks.setMatrixAt(si++, m);
         }
       }
@@ -277,7 +400,7 @@ export class ParticleField {
     k.balls.count = bi; k.sticks.count = si;
     k.balls.instanceMatrix.needsUpdate = true; k.sticks.instanceMatrix.needsUpdate = true;
     if (k.balls.instanceColor) k.balls.instanceColor.needsUpdate = true;
-    k.mesh.count = k.count;
+    k.mesh.count = k.shown;
   }
 
   /** A reading for tests: the number of particles standing, per kind. */

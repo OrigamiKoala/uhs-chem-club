@@ -24,9 +24,15 @@ const fail = m => { failures++; console.log(`  FAIL ${m}`); };
 
 /**
  * The audit's pictures. `stage` counts from 1. `script` is the student's moves that set the picture up (else the stage's scripted
- * solution); `later` looks at the picture that many seconds after the key has played; `keeps` is how many arcs an instrument's own face (a gauge) leaves on the plate at 3D On; `turn` is one more move (a dial, a pan) the dress is asked to follow. Moves are the model's steps (`setDial`, `place`).
+ * solution); `press` is a key whose picture plays when it is pressed (a beam fired): the picture is set up, the key pressed, and the
+ * flat picture is looked at 1.3 s later and the dress must move; `later` looks at the picture that many seconds after the key has played; `keeps` is how many arcs an instrument's own face (a gauge) leaves on the plate at 3D On; `turn` is one more move (a dial, a pan) the dress is asked to follow. Moves are the model's steps (`setDial`, `place`).
  */
 const ENTRIES = [
+  // Ligar why-audit (docs/teaching-pass/ligar-why-audit.md): the close-up of the last two atoms pressed together, and ions shaking with heat.
+  { unit: 'unit03', quest: 'q1-joins', stage: 3, fixture: 'jv', script: [{ join: ['c1', 'c2'] }], turn: [{ join: ['b1', 'b2'] }], skin: 'unit03' },
+  { unit: 'unit03', quest: 'q1-joins', stage: 4, fixture: 'jv', script: [{ join: ['m1', 'm2'] }], turn: [{ join: ['h1', 'h2'] }], skin: 'unit03' },
+  { unit: 'unit03', quest: 'q2-lattice', stage: 3, piece: 's2', script: [{ place: { piece: 's2', to: 'free:39,59' } }, { setDial: { fixture: 'hp', dial: 'heat', value: 600 } }], skin: 'unit03' },
+  { unit: 'unit03', quest: 'q3-distance', stage: 4, piece: 'a', script: [{ place: { piece: 'a', to: 'free:20,26' } }, { setDial: { fixture: 'hp', dial: 'heat', value: 600 } }], skin: 'unit03' },
   { unit: 'unit01', quest: 'q3-catalogue', stage: 7, fixture: 'sizes', script: [{ setDial: { fixture: 'stamp', dial: 'radius', value: 230 } }], turn: [{ setDial: { fixture: 'stamp', dial: 'radius', value: 140 } }] },
   { unit: 'unit01', quest: 'q6-weigh', stage: 5, fixture: 'scale', script: [{ place: { piece: 'd3', to: 'slot:weigh' } }], turn: [{ place: { piece: 'd3', to: 'rail:0' } }, { place: { piece: 'd1', to: 'slot:weigh' } }] },
   { unit: 'unit02', quest: 'q8-trends', stage: 5, fixture: 'sp', script: [{ place: { piece: 'f', to: 'slot:sp.atom' } }], turn: [{ place: { piece: 'f', to: 'rail:0' } }, { place: { piece: 'na', to: 'slot:sp.atom' } }] },
@@ -52,6 +58,12 @@ const ENTRIES = [
   { unit: 'unit09', quest: 'q4-structure', stage: 6, piece: 'h2o' },
   { unit: 'unit09', quest: 'q2-scale', stage: 6, fixture: 'ions', script: [], turn: [{ run: 'f1' }, { run: 'f1' }] },
   { unit: 'unit09', quest: 'q2-scale', stage: 8, fixture: 'ions', script: [], turn: [{ setDial: { fixture: 'f1', dial: 'T', value: 2 } }] },
+  // Tallow why-audit (docs/teaching-pass/tallow-why-audit.md): the beam's shots, the flight between the plates, the test close up.
+  // These play when their key is pressed (`press`), so they are looked at after the press.
+  { unit: 'unit01', quest: 'q2-core', stage: 2, fixture: 'beam', script: [], press: [{ run: 'beam' }] },
+  { unit: 'unit01', quest: 'q2-core', stage: 3, fixture: 'field', script: ['sp1', 'sp2', 'sp3', 'sp4', 'sp5', 'sp6'].map(id => ({ place: { piece: id, to: 'tray:bed' } })), press: [{ run: 'field' }] },
+  { unit: 'unit01', quest: 'q2-core', stage: 6, fixture: 'tester', script: [{ place: { piece: 's1', to: 'slot:tester' } }], press: [{ run: 'tester' }] },
+  { unit: 'unit01', quest: 'q3-catalogue', stage: 4, fixture: 'tester', script: [{ place: { piece: 'c03', to: 'slot:tester' } }], press: [{ run: 'tester' }] },
   // Verdigris "why" pass (2026-12-09): the mechanism behind each phenomenon, played as it happens.
   { unit: 'unit09', quest: 'q3-weak', stage: 6, fixture: 'meet', script: [], turn: [{ run: 'f1' }] },
   { unit: 'unit09', quest: 'q5-salts', stage: 1, fixture: 'react', script: [{ run: 'mix' }], turn: [{ run: 'mix' }] },
@@ -80,6 +92,19 @@ const ENTRIES = [
   { unit: 'unit02', quest: 'q6-filling', stage: 8, fixture: 'pairs', turn: [{ place: { piece: 'down', to: 'piece:rack.3d.0' } }] },
   { unit: 'unit02', quest: 'q6-filling', stage: 9, fixture: 'pairs' },
   { unit: 'unit04', quest: 'q4-mixtures', stage: 5, fixture: 'hits' },
+  // Bellows "why" pass (2026-12-10): every vessel's gas moves and marks each hit on a wall; the free piston is driven out; the pinhole
+  // lets particles out; the tube's molecules; the pull at the wall (`docs/teaching-pass/bellows-why-audit.md`).
+  { unit: 'unit04', quest: 'q1-knocks', stage: 2, fixture: 'box', script: [], turn: [{ setDial: { fixture: 'box', dial: 'temp', value: 5 } }] },
+  { unit: 'unit04', quest: 'q1-knocks', stage: 4, fixture: 'rig', script: [], keeps: 3, turn: [{ setDial: { fixture: 'rig', dial: 'volume', value: 3 } }] },
+  { unit: 'unit04', quest: 'q2-laws', stage: 2, fixture: 'rb', script: [], keeps: 3, turn: [{ setDial: { fixture: 'rb', dial: 'temp', value: 3 } }] },
+  { unit: 'unit04', quest: 'q2-laws', stage: 5, fixture: 'rig', script: [], keeps: 3, turn: [{ setDial: { fixture: 'rig', dial: 'temp', value: 1 } }] },
+  { unit: 'unit04', quest: 'q3-ideal', stage: 2, fixture: 'rb', script: [], keeps: 3, turn: [{ setDial: { fixture: 'rb', dial: 'amount', value: 2 } }] },
+  // The common tank's key names each gas by its molecule (one arc for neon); the tube's key the four kinds it shows (eight arcs).
+  { unit: 'unit04', quest: 'q4-mixtures', stage: 2, fixture: 'ct', keeps: 1, script: [{ place: { piece: 'b', to: 'tray:ct.valves' } }], turn: [{ place: { piece: 'a', to: 'tray:ct.valves' } }] },
+  { unit: 'unit04', quest: 'q5-speed', stage: 2, fixture: 'pin', script: [], turn: [{ setDial: { fixture: 'pin', dial: 'time', value: 3 } }] },
+  { unit: 'unit04', quest: 'q5-speed', stage: 5, fixture: 'tube', keeps: 8, script: [], turn: [{ setDial: { fixture: 'tube', dial: 'time', value: 5 } }] },
+  { unit: 'unit04', quest: 'q6-real', stage: 3, fixture: 'rig', script: [], keeps: 3, turn: [{ setDial: { fixture: 'rig', dial: 'temp', value: 4 } }] },
+  { unit: 'unit04', quest: 'q6-real', stage: 2, fixture: 'rig', script: [], keeps: 3, turn: [{ setDial: { fixture: 'rig', dial: 'volume', value: 6 } }] },
   // The jar's gauge face (three arcs) is an instrument the plate keeps at 3D On; its gas stands up as bodies.
   { unit: 'unit04', quest: 'q4-mixtures', stage: 6, fixture: 'jar', keeps: 3 },
   // Quicklight "why" pass (2026-12-09): the vessel's collision simulation, the collision view's bonds, the energy-spread particles and
@@ -290,6 +315,7 @@ for (const e of ENTRIES) {
   const f = table.fixtures[e.fixture];
   if (!f) { fail(`${name}: no such fixture on the table`); continue; }
   const lay = T2D.fixtureLayout(f);
+  if (e.press) { checkPress(e, name, table, kit, f, lay); continue; }
   // The flat picture, at 3D Off and with the bodies standing up at 3D On.
   for (const bodies of [false, true]) {
     try {
@@ -325,6 +351,40 @@ for (const e of ENTRIES) {
     g3.userData.sync?.(t2.fixtures[e.fixture], t2);
     before !== sig(g3) ? ok(`${name}: follows the student's change`) : fail(`${name}: does not follow the student's change`);
   }
+}
+
+/** A picture that plays when its key is pressed: drawn after the press at both settings, and its dress moves once synced to it. */
+function checkPress(e, name, table, kit, f, lay) {
+  const after = play(table, e.press);
+  const f1 = after.fixtures[e.fixture];
+  for (const bodies of [false, true]) {
+    try {
+      const scope = `press-${name}-${bodies}`;
+      const at = (t, fx, clock) => kit.paintFixture?.(ctx, fx, t, { x0: lay.box.x0 * 6, y0: lay.box.y0 * 6, x1: lay.box.x1 * 6, y1: lay.box.y1 * 6, sc: 6, X: x => x * 6, Y: y => y * 6, lay, bodies, clock, scope });
+      at(table, f, 0.5);
+      shapes = 0;
+      at(after, f1, 0.6);
+      at(after, f1, 1.8);
+      ok(`${name}: paints at 3D ${bodies ? 'On' : 'Off'} once pressed`);
+      if (bodies) shapes <= (e.keeps || 0) ? ok(`${name}: at 3D On the plate keeps only words; the picture is solid`) : fail(`${name}: at 3D On the plate still draws ${shapes} flat shapes`);
+      else shapes > 0 ? ok(`${name}: at 3D Off the press plays (${shapes} shapes)`) : fail(`${name}: at 3D Off nothing plays when the key is pressed`);
+    } catch (err) { fail(`${name}: painting at 3D ${bodies ? 'On' : 'Off'} throws ${err.message}`); }
+  }
+  const c = { THREE, scale: 0.008, mats: anyMats(), toPlate: p => ({ x: p.x * 0.008, z: p.y * 0.008 }), own: m => m, box: lay.box, ground: 0 };
+  const g = kit.dress3d?.(f, table, c);
+  if (!g) { fail(`${name}: no 3D dress at 3D On`); return; }
+  const n = meshes(g);
+  n > 0 ? ok(`${name}: 3D dress of ${n} meshes`) : fail(`${name}: the 3D dress is empty`);
+  n <= 260 ? ok(`${name}: under the 260-mesh cap`) : fail(`${name}: ${n} meshes (cap 260)`);
+  g.userData.sync?.(f1, after);
+  const a = sig(g);
+  for (let k = 0; k < 45; k++) g.userData.tick?.(1 / 30, false);
+  a !== sig(g) ? ok(`${name}: plays in 3D once the key is pressed`) : fail(`${name}: the 3D dress stands still after the key is pressed`);
+  const g2 = kit.dress3d(f, table, c);
+  g2.userData.sync?.(f1, after);
+  const s0 = sig(g2);
+  for (let k = 0; k < 30; k++) g2.userData.tick?.(1 / 30, true);
+  s0 === sig(g2) ? ok(`${name}: holds still under reduced motion`) : fail(`${name}: moves under reduced motion`);
 }
 
 console.log(failures ? `\n${failures} failure(s)` : '\nall pictures stand');

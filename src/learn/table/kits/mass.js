@@ -44,6 +44,7 @@ import { TINTS } from '../../engine/scope.js';
 import { PLATE_COLORS, plateText } from '../../engine/plates.js';
 import { BUILTIN_TOOLS } from '../tools.js';
 import { gliding } from '../glide.js';
+import { since, memOf } from './lantern-scene.js';
 
 export const MASS_KIT_ID = 'mass';
 const AMBER = PLATE_COLORS.amber;
@@ -357,6 +358,57 @@ function rulerOf(f, read) {
   return { min: lo - pad, max: hi + pad };
 }
 
+/*
+ * THE SORTING (tallow-why-audit fix F). Tipping a sample plays its atoms, charged, leaving a slit at the left of the instrument and
+ * curving through the magnet into the bins. Every atom gets the same sideways push, so a heavier one turns less: its curve is wider
+ * and it lands further along. The piles grow as the atoms land. Not to scale: the ruler spreads the masses far apart, and the curves
+ * with it. Painted on the plate at both settings, like the rest of the instrument; while it plays the kit keeps the plate repainting.
+ */
+const SORT = { spread: 1.6, fly: 0.9, per: 14 };
+const SORT_TIME = SORT.spread + SORT.fly;
+let sortingUntil = 0;
+/** Is a sorting playing on some table? (`MASS_KIT.live` at 3D On, so the plate is repainted only while it does.) */
+const sorting = () => Date.now() < sortingUntil;
+
+/** Seconds since the sample in the chute was tipped; a sample already tipped when the bench opened counts as long ago. */
+function sortTime(f, read, b) {
+  // The clock is read before the pour too, so the pour is a change and plays.
+  const u = since(memOf(f, b), 'pour', read.poured && read.sample ? read.sample.id : null, b.clock || 0);
+  return read.poured && read.sample ? u : Infinity;
+}
+
+/** The flying atoms at `u` seconds: each bin sends a share of `SORT.per`, along a half-ellipse from the slit to the bin's mouth. */
+function paintSorting(ctx, read, u, slit, mouths, sc) {
+  const total = Math.max(1, read.total);
+  let launched = 0;
+  const all = read.bins.map((bn, i) => ({ i, k: Math.max(1, Math.round(SORT.per * read.piles[i] / total)) }));
+  const count = all.reduce((n, a) => n + a.k, 0);
+  // Interleave the bins, so the atoms leave the slit mixed, as they are in the sample.
+  const order = [];
+  for (let j = 0; order.length < count; j++) for (const a of all) if (j < a.k) order.push(a.i);
+  for (const i of order) {
+    const t0 = (launched++ / count) * SORT.spread;
+    const v = (u - t0) / SORT.fly;
+    if (v <= 0 || v >= 1) continue;
+    const L = mouths[i];
+    const a = (L.x - slit.x) / 2;
+    const bHeight = Math.min(a, slit.room);
+    const at = q => { const th = Math.PI * (1 - q); return { x: slit.x + a + a * Math.cos(th), y: slit.y - bHeight * Math.sin(th) }; };
+    ctx.strokeStyle = PLATE_COLORS.dust;
+    for (let k = 0; k < 4; k++) {
+      const p = at(Math.max(0, v - 0.09 * (k + 1))); const q = at(Math.max(0, v - 0.09 * k));
+      ctx.globalAlpha = 0.8 * (1 - k / 4);
+      ctx.lineWidth = Math.max(1, 0.3 * sc * (1 - k / 4));
+      ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y); ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
+    const p = at(v);
+    ctx.fillStyle = PLATE_COLORS.text;
+    ctx.beginPath(); ctx.arc(p.x, p.y, Math.max(1.5, 0.55 * sc), 0, Math.PI * 2); ctx.fill();
+  }
+  ctx.lineWidth = 1;
+}
+
 function paintAssay(ctx, f, state, b) {
   const sc = b.sc;
   const w = b.x1 - b.x0;
@@ -396,18 +448,28 @@ function paintAssay(ctx, f, state, b) {
     ctx.fill();
   }
 
-  // The bins and their piles, standing on the beam at their masses, with the weight stencilled under each.
+  // The bins and their piles, standing on the beam at their masses, with the weight stencilled under each. While the sorting plays,
+  // each pile grows as its atoms land, and its count is printed once they all have.
   const gap = read.bins.length > 1 ? Math.min(...read.bins.slice(1).map((bn, i) => xOf(bn.mass) - xOf(read.bins[i].mass))) : w * 0.3;
   const wide = Math.min(gap * 0.88, 13 * sc);
   const tall = h * 0.4;
+  const u = sortTime(f, read, b);
+  const playing = u < SORT_TIME;
+  if (playing) sortingUntil = Date.now() + 400;
+  const landed = playing ? Math.max(0, Math.min(1, (u - SORT.fly * 0.8) / SORT.spread)) : 1;
   read.bins.forEach((bn, i) => {
     const x = xOf(bn.mass);
-    if (read.poured) pile(ctx, x, yAt(x) - 1, wide, tall, read.piles[i], slope);
+    if (read.poured) pile(ctx, x, yAt(x) - 1, wide, tall, Math.round(read.piles[i] * landed), slope);
     ctx.strokeStyle = PLATE_COLORS.rim;
     ctx.strokeRect(Math.round(x - wide / 2) + 0.5, Math.round(yAt(x) - tall) + 0.5, Math.round(wide), Math.round(tall));
     plateText(ctx, String(bn.mass), x, beamY + 8.4 * sc + (i % 2) * 0, { size, align: 'center', weight: 700, color: PLATE_COLORS.dust });
-    if (read.poured) plateText(ctx, String(read.piles[i]), x, yAt(x) - tall - 1.2 * sc, { size, align: 'center', color: PLATE_COLORS.text });
+    if (read.poured && !playing) plateText(ctx, String(read.piles[i]), x, yAt(x) - tall - 1.2 * sc, { size, align: 'center', color: PLATE_COLORS.text });
   });
+  if (playing && read.bins.length) {
+    const top = Math.min(...read.bins.map(bn => yAt(xOf(bn.mass)) - tall));
+    const slit = { x: b.x0 + 1.2 * sc, y: top - 0.6 * sc, room: Math.max(2 * sc, top - 0.6 * sc - (b.y0 + 5.5 * sc)) };
+    paintSorting(ctx, read, u, slit, read.bins.map(bn => ({ x: xOf(bn.mass), y: top })), sc);
+  }
   if (read.bins.length) {
     const rowLabelSize = Math.max(7, size - 1);
     plateText(ctx, 'MASS', b.x0 + 2 * sc, beamY + 8.4 * sc, { size: rowLabelSize, weight: 700, color: PLATE_COLORS.dim });
@@ -473,6 +535,45 @@ function beamPicture(ctx, b, y0, tilt, level, ends) {
   }
 }
 
+/*
+ * ATOMS ON THE PANS (tallow-why-audit fix G). On a balance in grams, a pan with an atom counter shows what it holds as tokens: one per
+ * quarter of a mole, each as tall as the mass of one of its atoms (12 for carbon, 16 for oxygen). Equal counts are the same number of
+ * tokens; oxygen's are taller, so the same count weighs more. A pan with no counter (a sealed drum) keeps its plain load block.
+ */
+export const TOKEN_MOL = 0.25;
+export function panTokens(state, pan) {
+  const moles = {};
+  for (const [what, grams] of Object.entries(contentsOf(state, pan))) moles[what] = (moles[what] || 0) + grams / speciesMass(what);
+  for (const p of piecesAt(state, pan)) {
+    if (p.kind !== 'crate' || p.props.goods || p.props.sealed || !p.props.species) continue;
+    moles[p.props.species] = (moles[p.props.species] || 0) + (p.props.grams ?? 0) / speciesMass(p.props.species);
+  }
+  return Object.entries(moles).filter(([, n]) => n > 1e-9).map(([species, n]) => ({
+    species, mass: speciesMass(species), n: Math.round(n / TOKEN_MOL + 1e-6), sym: Object.keys(formulaOfSpecies(species))[0]
+  }));
+}
+
+function paintTokens(ctx, groups, x, y, sc) {
+  const all = groups.flatMap(g => Array.from({ length: g.n }, () => g));
+  if (!all.length) return;
+  const per = 10; const w = 1.35 * sc; const gap = 0.35 * sc;
+  const rows = Math.ceil(all.length / per);
+  let base = y - 0.6 * sc;
+  for (let r = 0; r < rows; r++) {
+    const row = all.slice(r * per, (r + 1) * per);
+    const x0 = x - (row.length * (w + gap) - gap) / 2;
+    let tallest = 0;
+    row.forEach((g, i) => {
+      const h = g.mass * 0.15 * sc;
+      tallest = Math.max(tallest, h);
+      const tint = TINTS[TINT_OF_SYM[g.sym] || 'pale'];
+      ctx.fillStyle = tint?.fill || PLATE_COLORS.dust;
+      ctx.fillRect(x0 + i * (w + gap), base - h, w, h);
+    });
+    base -= tallest + 0.5 * sc;
+  }
+}
+
 function paintBalance(ctx, f, state, b) {
   const sc = b.sc;
   const w = b.x1 - b.x0;
@@ -484,8 +585,11 @@ function paintBalance(ctx, f, state, b) {
   beamPicture(ctx, b, y0, read.tilt, read.level, ends);
   const heavy = Math.max(read.L.weight, read.R.weight, 1e-9);
   const lift = read.tilt * 3.2 * sc;
-  loadBlock(ctx, ends.l, y0 - lift, read.L.weight / heavy, sc);
-  loadBlock(ctx, ends.r, y0 + lift, read.R.weight / heavy, sc);
+  const grams = (f.props.unit || 'u') === 'g';
+  for (const [side, x, y] of [['L', ends.l, y0 - lift], ['R', ends.r, y0 + lift]]) {
+    if (grams && f.props.counters?.[side] && typeof f.props.pans[side] === 'string') paintTokens(ctx, panTokens(state, f.props.pans[side]), x, y, sc);
+    else loadBlock(ctx, x, y, read[side].weight / heavy, sc);
+  }
   if (read.level && (read.L.weight > 0 || read.R.weight > 0)) plateText(ctx, 'LEVEL', (b.x0 + b.x1) / 2, b.y1 - 1.8 * sc, { size, align: 'center', weight: 700, color: PLATE_COLORS.phosphor });
   // The atom counters, where the stage fits one: a count of atoms, and nothing else.
   for (const side of ['L', 'R']) {
@@ -799,6 +903,9 @@ export const MASS_KIT = {
   faceKey,
   paintFixture,
   dress3d,
+  // The spectrometer's sorting plays on the plate: the flat table's clock runs while an assay stands on it, and at 3D On the plate is
+  // repainted only while a sorting is playing (`sorting`).
+  live: (state, o = {}) => ATOMS_KIT.live(state, o) || (Object.values(state.fixtures || {}).some(f => f.kind === 'assay') && (!o.solid || sorting())),
   /** One pour gesture: the scoop a stage hands out (`table.opts.steps[what]`, else `table.opts.step`, else 1). */
   pourStep(state, from, to, what) {
     return state.opts?.steps?.[what] ?? state.opts?.step ?? 1;

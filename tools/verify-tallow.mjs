@@ -27,6 +27,7 @@
  */
 
 import { readFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
@@ -697,6 +698,12 @@ console.log(`Tallow — ${world.name}, ${world.place}\n`);
       check(span < 0.02, `${site.id}: the floor under the plate and its lane is level (${(span * 100).toFixed(1)} cm)`, `${site.id}: the floor under the plate and its lane varies by ${(span * 100).toFixed(1)} cm`);
     }
   }
+}
+
+// The particle pictures of the why pass (docs/teaching-pass/tallow-why-audit.md).
+{
+  const run = spawnSync(process.execPath, [join(root, 'tools', 'verify-tallow-why.mjs')], { encoding: 'utf8' });
+  check(run.status === 0, 'the particle pictures hold to the stages and the physics they show (verify-tallow-why)', `verify-tallow-why failed:\n${(run.stdout || '').split('\n').filter(l => /FAIL/.test(l)).join('\n')}${run.stderr || ''}`);
 }
 
 console.log('');

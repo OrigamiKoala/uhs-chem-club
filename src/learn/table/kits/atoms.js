@@ -65,7 +65,7 @@ import { planJoin as planPair, shellPlan } from '../../engine/joinbench.js';
 import {
   VALENCE, MOLECULES, planLewis, linkKey as lewisKey, addBond, addLone, addDot, removeOne, gaugeLength, poseDrawing
 } from '../../engine/lewis.js';
-import { clusterOf, linkKey as pairKey } from '../snap.js';
+import { clusterOf, linkKey as pairKey, orbitSlot } from '../snap.js';
 import { buildUnits, drawScopeField, planSettle, planCut, TINTS } from '../../engine/scope.js';
 import { planBeam, packCore, CORE_TINTS } from '../../engine/corebench.js';
 import { zOf, nameOf } from '../../engine/electrons.js';
@@ -73,6 +73,10 @@ import { EN } from '../../engine/vsepr.js';
 import { PLATE_COLORS, plateText, mulberry32, hashId, lampMark } from '../../engine/plates.js';
 import { buildScatterFoil, buildBeamSource, buildChargePlate } from '../../engine/lab-props.js';
 import './atoms-tour-demos.js';
+import { noteJoin, joinScene, paintJoinView } from './atoms-join.js';
+import { sceneDress, paintScene, frame, memOf } from './lantern-scene.js';
+import { beamScene, fieldScene } from './core-scenes.js';
+import { makeTesterScene, paintTesterWindow, testerLayout } from './test-closeup.js';
 
 export const ATOMS_KIT_ID = 'atoms';
 
@@ -1567,7 +1571,11 @@ function paintBeamLayout(ctx, f, state, b) {
 }
 
 function paintBeam(ctx, f, state, b) {
-  if (f.props.detectors) { paintBeamLayout(ctx, f, state, b); return; }
+  if (f.props.detectors) {
+    paintBeamLayout(ctx, f, state, b);
+    paintScene(ctx, frame(b), b, beamScene(f, state, b.clock || 0, memOf(f, b)));
+    return;
+  }
   const w = b.x1 - b.x0;
   const h = b.y1 - b.y0;
   const y = b.y0 + h * 0.56;
@@ -1608,6 +1616,55 @@ function paintReader(ctx, f, state, b) {
  * A slate's board: Lewis bond lines fully connecting atoms (single, double, triple), lone pair electron
  * dots drawn around the central chips, and the tray's count. It reads the pieces and nothing else.
  */
+/**
+ * Where the bonding electrons really are (why-audit fix F), once the gauge has measured every bond of a molecule whose equal bonds the
+ * drawing shows unequal (ozone, nitrate): each bond holds one pair on its line, and the pairs the drawing puts in double bonds are spread
+ * over every equal bond at once, drawn as that share of a pair on each (half a pair on each of ozone's bonds, a third on each of
+ * nitrate's). Not a pair flipping from bond to bond: the same share sits on every bond all the time.
+ */
+export function spreadOf(sl, f, state) {
+  if (f.props.loose) return null;
+  const joints = f.props.joints.map(([jid, i, j]) => ({ jp: state.pieces[jid], i, j })).filter(x => x.jp && (x.jp.props.pairs || 0) > 0);
+  if (joints.length < 2 || joints.some(x => !x.jp.props.measured)) return null;
+  const lens = joints.map(x => gaugeLength(sl.mol, sl.placed, lewisKey(x.i, x.j)));
+  if (lens.some(l => l == null) || new Set(lens).size !== 1) return null;
+  const extra = joints.reduce((n, x) => n + (x.jp.props.pairs - 1), 0);
+  if (extra <= 0) return null;
+  return { joints, share: extra / joints.length };
+}
+
+function paintSpread(ctx, f, state, b, sl) {
+  const sp = spreadOf(sl, f, state);
+  if (!sp) return;
+  const r = Math.max(2.2, b.sc * 0.6);
+  const dot = (x, y, a) => {
+    ctx.globalAlpha = a;
+    ctx.fillStyle = '#f2ecdf';
+    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#16140f'; ctx.lineWidth = 1; ctx.stroke();
+    ctx.globalAlpha = 1;
+  };
+  for (const { i, j } of sp.joints) {
+    const A = state.pieces[f.props.atoms[i]]; const B = state.pieces[f.props.atoms[j]];
+    const ax = b.X(A.at.x); const ay = b.Y(A.at.y); const bx = b.X(B.at.x); const by = b.Y(B.at.y);
+    const len = Math.hypot(bx - ax, by - ay) || 1;
+    const ux = (bx - ax) / len; const uy = (by - ay) / len;
+    const mx = (ax + bx) / 2; const my = (ay + by) / 2;
+    // The pair on the line, full.
+    dot(mx - ux * r * 1.2, my - uy * r * 1.2, 1);
+    dot(mx + ux * r * 1.2, my + uy * r * 1.2, 1);
+    // The spread pair, at its share, beside the line on the side the gauge's reading leaves free (the reading is printed on the other).
+    const ang = Math.atan2(by - ay, bx - ax);
+    const side = ang > -Math.PI / 2 && ang <= Math.PI / 2 ? 1 : -1;
+    const off = Math.max(6, b.sc * 1.9);
+    const cx = mx + (-uy) * off * side; const cy = my + ux * off * side;
+    dot(cx - ux * r * 1.2, cy - uy * r * 1.2, sp.share);
+    dot(cx + ux * r * 1.2, cy + uy * r * 1.2, sp.share);
+  }
+  const size = Math.max(7, Math.round(1.9 * b.sc));
+  plateText(ctx, 'DOTS: BONDING ELECTRONS AS MEASURED', b.x0 + 3 * b.sc, b.y1 - size * 0.9, { size, weight: 700, align: 'left', color: PLATE_COLORS.dust });
+}
+
 function paintSlate(ctx, f, state, b) {
   const sl = slateOf(state, f.id);
 
@@ -1686,6 +1743,8 @@ function paintSlate(ctx, f, state, b) {
       }
     }
   }
+
+  paintSpread(ctx, f, state, b, sl);
 
   // 2. Lone pairs (two dots) and single electrons (one dot) round each atom, clear of its rim. A loose slate puts
   // them where its layout spaced them (`poseDrawing`), between the bonds.
@@ -1794,6 +1853,7 @@ function paintField(ctx, f, state, b) {
   ctx.fillRect(x0, botY, x1 - x0, bar);
   plateText(ctx, '+', b.x1 - 3 * unit, topY + bar / 2, { size: Math.round(size * 1.6), weight: 700, align: 'center', base: 'middle', color: AMBER });
   plateText(ctx, '−', b.x1 - 3 * unit, botY + bar / 2, { size: Math.round(size * 1.6), weight: 700, align: 'center', base: 'middle', color: PLATE_COLORS.dust });
+  paintScene(ctx, frame(b), b, fieldScene(f, state, b.clock || 0, memOf(f, b)));
   const specks = Object.values(state.pieces).filter(p => p.kind === 'speck' && p.props.deflect);
   if (!specks.length) return;
   const bent = specks.filter(p => p.props.deflect === 'bent').length;
@@ -1804,23 +1864,36 @@ function paintField(ctx, f, state, b) {
 /** What the tester says a sample does with its outer electrons, in the words the trays use. */
 export const TRADE_TEXT = { gives: 'Loses an electron', takes: 'Gains an electron', inert: 'No change' };
 
+/** The sample in a tester's slot, as the close-up draws it (`test-closeup.js`): its nucleus's charge, its shells, what the test found. */
+function testerSubject(f, state) {
+  const held = Object.values(state.pieces).find(p => p.kind === 'specimen' && p.zone === `slot:${f.props.slot}` && !p.hidden);
+  if (!held) return null;
+  if (held.props.casing) return { sealed: true };
+  return { id: held.id, z: held.props.p, shells: (held.props.rings || []).slice(), outcome: held.props.tested || null, n: held.props.tests || 0 };
+}
+const testerScene = makeTesterScene(testerSubject);
+
 /**
- * The tester's screen: the reading of the sample in its slot, in words, with the sample's name. It is blank until a sample has been
- * tested, so the player can see the key has done something and what it found.
+ * The tester: in its left column the reading of the sample in its slot, in words, with the sample's name (blank until a sample has
+ * been tested, so the player can see the key has done something and what it found); beside it, the test close up.
  */
 function paintTester(ctx, f, state, b) {
   const unit = Math.max(1, b.sc);
   const held = Object.values(state.pieces).find(p => p.kind === 'specimen' && p.zone === `slot:${f.props.slot}` && !p.hidden);
   const reading = held?.props.tested ? TRADE_TEXT[held.props.tested] : '';
+  const { col } = testerLayout(f);
+  const left = b.x0 + 1.5 * unit;
+  const w = (col - 2) * unit;
   ctx.fillStyle = 'rgba(13, 12, 10, 0.7)';
-  ctx.fillRect(b.x0 + 1.5 * unit, b.y0 + 5 * unit, (b.x1 - b.x0) - 3 * unit, 6 * unit);
+  ctx.fillRect(left, b.y0 + 5 * unit, w, 8 * unit);
   if (reading) {
-    plateText(ctx, `${held.label}`, b.x0 + 2.5 * unit, b.y0 + 6.9 * unit, { size: Math.max(7, Math.round(2.0 * unit)), align: 'left', base: 'middle', color: PLATE_COLORS.dust });
-    plateText(ctx, reading, b.x0 + 2.5 * unit, b.y0 + 9.4 * unit, { size: Math.max(8, Math.round(2.7 * unit)), weight: 700, align: 'left', base: 'middle', color: AMBER });
+    plateText(ctx, `${held.label}`, left + unit, b.y0 + 7 * unit, { size: Math.max(7, Math.round(2.0 * unit)), align: 'left', base: 'middle', color: PLATE_COLORS.dust, maxW: w - 2 * unit });
+    plateText(ctx, reading, left + unit, b.y0 + 10.6 * unit, { size: Math.max(8, Math.round(2.4 * unit)), weight: 700, align: 'left', base: 'middle', color: AMBER, maxW: w - 2 * unit });
   } else {
-    const msg = held ? (held.props.casing ? 'cased — predict' : 'press the key') : 'no sample';
-    plateText(ctx, msg, b.x0 + 2.5 * unit, b.y0 + 8 * unit, { size: Math.max(7, Math.round(2.2 * unit)), align: 'left', base: 'middle', color: PLATE_COLORS.dim });
+    const msg = held ? (held.props.casing ? 'sealed: predict' : 'press the key') : 'no sample';
+    plateText(ctx, msg, left + unit, b.y0 + 9 * unit, { size: Math.max(7, Math.round(2.2 * unit)), align: 'left', base: 'middle', color: PLATE_COLORS.dim, maxW: w - 2 * unit });
   }
+  paintTesterWindow(ctx, f, state, b, testerSubject(f, state), testerScene);
 }
 
 function paintFixture(ctx, f, state, b) {
@@ -1832,6 +1905,67 @@ function paintFixture(ctx, f, state, b) {
   else if (f.kind === 'field') paintField(ctx, f, state, b);
   else if (f.kind === 'tester') paintTester(ctx, f, state, b);
   else if (f.kind === 'reader') paintReader(ctx, f, state, b);
+  else if (f.kind === 'joinview') paintJoinView(ctx, f, state, b);
+}
+
+/* ---- the pull on each shell (tallow-why-audit fix E) ---- */
+
+/**
+ * What holds each ring's electrons, for an atom laid out as orbit trays round a fixed nucleus (`q4-ledger` stages 5 and 6): every
+ * electron is pulled by the nucleus's charge less the electrons on the rings inside it. An electron past a ring's places (an overfull
+ * shell) sits beyond that full ring and feels it too. Returns `[{x, y, q}]` for the electrons of tray `t`, at the places the table
+ * draws them (`orbitSlot`), and the ring's own charge `q` (for its label); null when the tray asks for no spokes.
+ */
+export function orbitPulls(t, state) {
+  if (!t.orbit?.pull) return null;
+  const same = z => z.orbit && z.at.x === t.at.x && z.at.y === t.at.y;
+  const nuc = Object.values(state.pieces).find(p => p.kind === 'nucleus' && !p.hidden && Math.hypot(p.at.x - t.at.x, p.at.y - t.at.y) < 0.5);
+  if (!nuc) return null;
+  const ri = t.orbit.ringIndex ?? 0;
+  const inside = Object.values(state.zones.trays).filter(z => same(z) && (z.orbit.ringIndex ?? 0) < ri)
+    .reduce((n, z) => n + Object.values(state.pieces).filter(p => p.kind === 'electron' && !p.hidden && p.zone === `tray:${z.id}`).length, 0);
+  const n = Object.values(state.pieces).filter(p => p.kind === 'electron' && !p.hidden && p.zone === `tray:${t.id}`).length;
+  const cap = t.cap ?? t.orbit.rings?.[0] ?? 8;
+  const q = (nuc.props.p || 0) - inside;
+  const out = [];
+  for (let k = 0; k < n; k++) out.push({ ...orbitSlot(t, k, n), q: k < cap ? q : q - cap });
+  return { q, list: out, nucleusR: ATOMS_KIT_KINDS_R.nucleus };
+}
+
+/** Spokes from the nucleus to every electron on the ring, as thick as the charge it is pulled by; one past a full ring is pushed out. */
+function paintOrbit(ctx, t, state, v) {
+  const pulls = orbitPulls(t, state);
+  if (!pulls || !pulls.list.length) return;
+  const { X, Y, sc } = v;
+  const cx = t.at.x; const cy = t.at.y;
+  for (const e of pulls.list) {
+    const dx = e.x - cx; const dy = e.y - cy; const d = Math.hypot(dx, dy) || 1;
+    const ux = dx / d; const uy = dy / d;
+    if (e.q > 0) {
+      ctx.strokeStyle = '#9fbf6a';
+      ctx.lineWidth = Math.max(1, (0.08 + 0.032 * e.q) * sc);
+      ctx.beginPath();
+      ctx.moveTo(X(cx + ux * (pulls.nucleusR + 0.3)), Y(cy + uy * (pulls.nucleusR + 0.3)));
+      ctx.lineTo(X(e.x - ux * 1.6), Y(e.y - uy * 1.6));
+      ctx.stroke();
+    } else {
+      // Pushed out: the charge inside it, counted with the full ring it sits beyond, is negative.
+      const x0 = e.x + ux * 1.8; const y0 = e.y + uy * 1.8; const x1 = e.x + ux * 4.6; const y1 = e.y + uy * 4.6;
+      ctx.strokeStyle = AMBER;
+      ctx.lineWidth = Math.max(1.5, 0.22 * sc);
+      ctx.beginPath();
+      ctx.moveTo(X(x0), Y(y0)); ctx.lineTo(X(x1), Y(y1));
+      ctx.moveTo(X(x1), Y(y1)); ctx.lineTo(X(x1 - ux * 1.1 - uy * 0.8), Y(y1 - uy * 1.1 + ux * 0.8));
+      ctx.moveTo(X(x1), Y(y1)); ctx.lineTo(X(x1 - ux * 1.1 + uy * 0.8), Y(y1 - uy * 1.1 - ux * 0.8));
+      ctx.stroke();
+      plateText(ctx, `${e.q}`.replace('-', '−'), X(x1 + ux * 1.6), Y(y1 + uy * 1.6), { size: Math.max(8, Math.round(2.2 * sc)), weight: 700, align: 'center', base: 'middle', color: AMBER });
+    }
+  }
+  ctx.lineWidth = 1;
+  // The ring's charge, printed where no electron's place falls (angle `labelAt`).
+  const r = t.orbit.radii?.[0] ?? 10;
+  const a = t.orbit.labelAt ?? 0;
+  plateText(ctx, `+${pulls.q}`, X(cx + Math.cos(a) * (r + 2.4)), Y(cy + Math.sin(a) * (r + 2.4)), { size: Math.max(8, Math.round(2.1 * sc)), weight: 700, align: 'center', base: 'middle', color: '#9fbf6a' });
 }
 
 /* ---- joins ---- */
@@ -1946,14 +2080,17 @@ function run(state, fixtureId) {
     // the opposite sign and is tagged `bent`; a speck with none goes straight on. The speck only says what charge it carries.
     const bed = Object.values(state.pieces).filter(p => p.kind === 'speck' && !p.hidden && p.zone === f.props.bed);
     if (!bed.length) return { noop: 'Lay some specks in the bed first.' };
+    // Each press is numbered (`flown`), so the picture of the flight plays again for the particles this press sent (`core-scenes.js`).
+    const flown = 1 + Math.max(0, ...Object.values(state.pieces).filter(p => p.kind === 'speck').map(p => p.props.flown || 0));
     const stamp = {};
-    for (const p of bed) stamp[p.id] = { deflect: Number(p.props.charge) ? 'bent' : 'straight' };
+    for (const p of bed) stamp[p.id] = { deflect: Number(p.props.charge) ? 'bent' : 'straight', flown };
     return { stamp };
   }
   if (f.kind === 'tester') {
     const held = Object.values(state.pieces).find(p => p.kind === 'specimen' && p.zone === `slot:${f.props.slot}` && !p.hidden);
     if (!held || held.props.casing) return null;
-    return { stamp: { [held.id]: { tested: behaviourOf(held.props.rings) } } };
+    // `tests` numbers the presses, so the close-up plays again each time the key is pressed (`test-closeup.js`).
+    return { stamp: { [held.id]: { tested: behaviourOf(held.props.rings), tests: (held.props.tests || 0) + 1 } } };
   }
   return null;
 }
@@ -1984,6 +2121,7 @@ function piece3d(p, state, c) {
  * the table's own; this only stands the experiment up in space, where "mostly empty, with a hard lump here and there" can be seen.
  */
 function dress3d(f, state, c) {
+  if (f.kind === 'joinview') return sceneDress(f, state, c, joinScene, { caps: { ball: 60, seg: 40, ring: 4, disc: 4, glass: 4 } });
   if (f.kind === 'field') {
     // Two plates standing along the bed: the + one in brass, the − one in steel, so the pull between them is something you can see.
     const g = new c.THREE.Group();
@@ -1998,17 +2136,23 @@ function dress3d(f, state, c) {
     const minus = buildChargePlate(len, { mats: c.mats, brass: false });
     minus.position.set(bottom.x, ground + 0.001, bottom.z);
     g.add(plus, minus);
-    return g;
+    const flight = sceneDress(f, state, c, fieldScene, { caps: { ball: 12, seg: 120, ring: 1, disc: 1, glass: 1 } });
+    flight.add(g);
+    return flight;
   }
+  if (f.kind === 'tester') return sceneDress(f, state, c, testerScene, { caps: { ball: 40, seg: 60, ring: 16, disc: 8, glass: 4 } });
   if (f.kind !== 'beam' || !f.props.detectors) return null;
   const { scale: s, toPlate, ground } = c;
-  const group = new c.THREE.Group();
+  // The shots fly in a scene; the foil and the source stand in it.
+  const group = sceneDress(f, state, c, beamScene, { caps: { ball: 48, seg: 200, ring: 1, disc: 1, glass: 1 } });
   const place = (obj, ux, uy, y = 0) => { const p = toPlate({ x: ux, y: uy }); obj.position.set(p.x, ground + y, p.z); group.add(obj); return obj; };
   const { foil, source } = f.props;
   place(buildScatterFoil(16 * s, 11 * s, { mats: c.mats }), foil.x, foil.y, 0.001);
   place(buildBeamSource(5 * s, { mats: c.mats }), source.x, source.y, 0.001);
   return group;
 }
+
+const ATOMS_KIT_KINDS_R = { nucleus: 8 };
 
 export const ATOMS_KIT = {
   id: ATOMS_KIT_ID,
@@ -2039,7 +2183,11 @@ export const ATOMS_KIT = {
     shaker: { r: 6.5, tool: true }
   },
   planJoin,
-  settle: settleLooseSlates,
+  settle(state) { settleLooseSlates(state); noteJoin(state); },
+  // A close-up of the last pair pressed keeps the 2D clock running (`table2d.js` `tick`).
+  // So do the beam's shots, the flight between the plates and the test's close-up (why-audits; at 3D On each dress runs its own clock).
+  live: (state, o = {}) => Object.values(state.fixtures || {}).some(f => f.kind === 'joinview'
+    || (!o.solid && (f.kind === 'field' || f.kind === 'tester' || (f.kind === 'beam' && f.props?.detectors)))),
   formulaOf,
   chargeOf,
   readPiece,
@@ -2080,7 +2228,8 @@ export const ATOMS_KIT = {
     });
   },
   paintLink,
-  linkRods
+  linkRods,
+  paintOrbit
 };
 
 registerKit(ATOMS_KIT);

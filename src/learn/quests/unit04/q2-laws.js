@@ -188,7 +188,7 @@ export const STAGES = [
   (() => {
     const r = rig(RIG, { x: 36, y: 27 }, {
       cyls: [{ id: 'a', label: 'Sealed tank', gas: 'N2', n: 1, hold: 'V', V: 10, T: T20 }], temps: COOL_TEMPS, tempList: 'K', tempStart: 4, vmax: 10,
-      show: { amount: false, volume: false, kelvin: true }, label: 'Sealed tank'
+      show: { amount: false, volume: false, kelvin: true, hits: true, push: true }, label: 'Sealed tank'
     });
     return {
       title: 'Pressure in the Cold',

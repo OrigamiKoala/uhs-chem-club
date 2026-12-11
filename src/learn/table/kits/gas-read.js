@@ -83,6 +83,56 @@ export function rigAt(state, id, set = {}) {
   return rigRead({ ...state, fixtures: { ...state.fixtures, [id]: { ...f, dials } } }, id);
 }
 
+/** How hard one wall hit pushes on average: molar mass × mean speed (g/mol × m/s). A heavier particle, or a hotter one, hits harder. */
+export const pushPerHit = (gas, T) => GASES[gas].M * speeds(gas, T).mean;
+
+const SCALES = new Map();
+/**
+ * The one scale the hit bars (`show.hits`, `show.push`) of every cylinder on a table share: the most hits each second and the hardest
+ * push per hit any of them reaches at any setting of its dials. So two cylinders side by side, and one cylinder heated or cooled, are
+ * drawn against the same bar.
+ */
+export function strikeScale(state) {
+  const rigs = Object.values(state.fixtures || {}).filter(f => f.kind === 'rig' && (f.props.show?.hits || f.props.show?.push));
+  const key = rigs.map(f => `${f.id}:${JSON.stringify(f.props.cyls)}:${Object.entries(f.dials).map(([k, d]) => `${k}${d.min}-${d.max}`).join(',')}`).join('|');
+  if (SCALES.has(key)) return SCALES.get(key);
+  let hits = 0; let push = 0;
+  for (const f of rigs) {
+    let combos = [{}];
+    for (const [k, d] of Object.entries(f.dials)) combos = combos.flatMap(c => Array.from({ length: Math.round(d.max - d.min) + 1 }, (_, i) => ({ ...c, [k]: d.min + i })));
+    for (const set of combos.slice(0, 400)) {
+      for (const q of rigAt(state, f.id, set)) { hits = Math.max(hits, q.knocks); push = Math.max(push, pushPerHit(q.gasKey, q.T)); }
+    }
+  }
+  const out = { hits: hits || 1, push: push || 1 };
+  if (SCALES.size > 64) SCALES.clear();
+  SCALES.set(key, out);
+  return out;
+}
+
+const GAUGES = new Map();
+/**
+ * The full-scale pressure of a rig's gauge face: the stage's own (`pmax`) when it gives one, else the next round figure (1, 2 or 5 × a
+ * power of ten) above the highest pressure any cylinder reaches at any setting of the dials, so the needle never sits pinned at the stop.
+ */
+export function gaugeMax(state, f) {
+  if (f.props.pmax) return f.props.pmax;
+  const key = `${f.id}:${JSON.stringify(f.props.cyls)}:${Object.entries(f.dials).map(([k, d]) => `${k}${d.min}-${d.max}`).join(',')}:${JSON.stringify(f.props.volumes || f.props.temps || f.props.amounts || '')}`;
+  if (GAUGES.has(key)) return GAUGES.get(key);
+  let top = 0;
+  let combos = [{}];
+  for (const [k, d] of Object.entries(f.dials)) combos = combos.flatMap(c => Array.from({ length: Math.round(d.max - d.min) + 1 }, (_, i) => ({ ...c, [k]: d.min + i })));
+  for (const set of combos.slice(0, 400)) for (const q of rigAt(state, f.id, set)) if (Number.isFinite(q.P)) top = Math.max(top, q.P);
+  let out = 1000;
+  if (top > 0) {
+    const e = 10 ** Math.floor(Math.log10(top * 1.1));
+    out = [1, 2, 5, 10].map(m => m * e).find(v => v >= top * 1.1);
+  }
+  if (GAUGES.size > 64) GAUGES.clear();
+  GAUGES.set(key, out);
+  return out;
+}
+
 /** The reading of cylinder `which` (an index or an id) of rig `id`. */
 export function cylRead(state, id, which = 0) {
   const all = rigRead(state, id);

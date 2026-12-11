@@ -13,7 +13,8 @@ import { esc } from './layout.js';
  * @param {boolean} [params.canPin]
  * @returns {string}
  */
-export function renderCommendationPlate({ commendation, earned = false, isPinned = false, canPin = false }) {
+export function renderCommendationPlate({ commendation, earned = false, isPinned = false, canPin = false } = {}) {
+  if (!commendation) return '';
   const isHidden = commendation.hidden && !earned;
   const finishClass = `finish-${commendation.tier || 'painted'}`;
   const stateClass = earned ? 'earned' : 'locked';

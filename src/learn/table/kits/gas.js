@@ -25,11 +25,15 @@ import {
   rigRun, boxRead, pinholeRead, tubeRead, secondsOf, seatedIn, GASES, tankRead, commonRead, valueOf, molesIdeal
 } from './gas-read.js';
 import { gasDress } from './gas-3d.js';
+import { LENS_H } from './gas-tube-lens.js';
 import { buildTank, buildPelletDish } from '../../engine/gas-props.js';
 import { registerGasTour } from '../tour-bellows.js';
 import { revealTable, gateRun } from './commit-gate.js';
 
 export const GAS_KIT_ID = 'gas';
+/** The side of a rig's close-up window, in table units. */
+export const CLOSE_UP_SIDE = 17;
+const LIVE_KINDS = new Set(['hits', 'rig', 'box', 'pinhole', 'common', 'tube']);
 export const GAS_BOUNDS = Object.freeze({ w: 150, h: 64 });
 /** Where the paper strip parks on a table that never prints on it. */
 export const GAS_RECORDER = Object.freeze({ at: { x: 147.4, y: 61.6 }, size: { w: 5, h: 3.4 } });
@@ -144,8 +148,9 @@ export const GAS_KIT = {
   paintFixture,
   piece3d,
   dress3d,
-  // The flat wall-hit chambers move with the clock; nothing else on a gas table needs the loop.
-  live: state => Object.values(state.fixtures || {}).some(f => f.kind === 'hits'),
+  // Every vessel's gas moves and strikes its walls with the clock (`gas-crowd.js`), as do the wall-hit chambers and the tube's molecules.
+  // At 3D On the glass and the 3D fields move the gas, so the plate repaints only for the flat wall-hit chambers' bars.
+  live: (state, view) => Object.values(state.fixtures || {}).some(f => (view?.solid ? f.kind === 'hits' : LIVE_KINDS.has(f.kind))),
   slot3d: slotRole,
   deckStyle: () => 'instrument',
   // What a piece's face prints as one line of words: a tank its name, a card its first line (long statements break in two).
@@ -210,7 +215,7 @@ export function rig(id, at, o = {}) {
     gases = null, gasStart = 1, gasWithMass = true,
     show = {}, plot = null, vmax = 40, units = 'kpa', compact = false, w = null, h = null, speedScreen = false, bar = null, target = null,
     words = null, pellet = null, label = 'Cylinder', runLabel = 'Record', rowH = null, screenH = null, speedMax = 2400, screenRef = null, T = null,
-    trueSize = false
+    trueSize = false, closeUp = null
   } = o;
   const dials = {};
   if (volumes) dials.volume = { min: 1, max: volumes.length, step: 1, value: volumeStart, label: 'Piston', labels: volumes.map(v => `${v} L`) };
@@ -219,10 +224,13 @@ export function rig(id, at, o = {}) {
   if (gases) dials.gas = { min: 1, max: gases.length, step: 1, value: gasStart, label: 'Gas', labels: gases.map(g => (gasWithMass ? `${GASES[g].name}, ${Math.round(GASES[g].M)} g/mol` : GASES[g].name)) };
   const nd = Object.keys(dials).length;
   const rowPitch = 7.2;
-  const key = ['gauge', 'ideal', 'off', 'volume', 'temperature', 'amount', 'knocks', 'speed', 'energy', 'kelvin', 'z', 'mass', 'room', 'pull', 'pullShare'];
+  const key = ['gauge', 'ideal', 'off', 'volume', 'temperature', 'amount', 'knocks', 'speed', 'energy', 'kelvin', 'z', 'mass', 'room', 'pull', 'pullShare', 'hits', 'push'];
   const on = k => (['gauge', 'volume', 'temperature', 'amount'].includes(k) ? show[k] !== false : Boolean(show[k]));
   const lines = key.filter(on).length;
-  const cols = o.cols ?? (compact || speedScreen ? 1 : 2);
+  // `closeUp` (litres): beside the barrel, that much of the gas enlarged, its particles drawn to size (a squeezed real gas, whose room
+  // in the barrel is too thin to see). It takes the place a speed screen would.
+  const screen = speedScreen || closeUp != null;
+  const cols = o.cols ?? (compact || screen ? 1 : 2);
   const rows = Math.ceil(lines / cols);
   const titled = cyls.length === 1;
   const topRel = titled ? 8.5 : 10.5;
@@ -232,7 +240,7 @@ export function rig(id, at, o = {}) {
   const n = cyls.length;
   const runKey = Boolean(plot);
   const dialsBlock = nd ? (nd - 1) * rowPitch + (runKey ? 12.0 : 6.8) : (runKey ? 6.4 : 2.6);
-  const bodyH = Math.max((n - 1) * pitch + block, speedScreen ? (screenH ?? 15) + 4 : 0);
+  const bodyH = Math.max((n - 1) * pitch + block, speedScreen ? (screenH ?? 15) + 4 : closeUp != null ? CLOSE_UP_SIDE + 5 : 0);
   const height = h ?? (topRel + bodyH + dialsBlock);
   const width = w ?? (compact ? 36 : 62);
   // A lone full-size cylinder names itself in the panel's title; the glass leans over any name printed above the barrel.
@@ -244,7 +252,7 @@ export function rig(id, at, o = {}) {
     show, vmax, units, compact, speedScreen, speedMax, rowH: pitch, cols, rowPitch, tickLabels: true, grab, dialsBelow: true,
     ...(plot ? { plot } : {}), ...(bar != null ? { bar } : {}), ...(target != null ? { target } : {}), ...(words ? { words } : {}),
     ...(pellet ? { pellet } : {}), ...(screenH ? { screenH } : {}), ...(screenRef != null ? { screenRef } : {}), ...(T != null ? { T } : {}),
-    ...(trueSize ? { trueSize: true } : {}), ...(titled ? { titled: true } : {}),
+    ...(trueSize ? { trueSize: true } : {}), ...(titled ? { titled: true, hideLabel: true } : {}), ...(closeUp != null ? { closeUp, screenW: CLOSE_UP_SIDE } : {}),
     ...(o.overWater ? { overWater: true } : {}), ...(o.attractions ? { attractions: true } : {}),
     ...(o.hideUntilCommit ? { hideUntilCommit: o.hideUntilCommit } : {}),
     ...(o.gate ? { gate: o.gate } : {}),
@@ -345,12 +353,13 @@ export function pinhole(id, at, { chambers, times, timeStart = 1, showHalf = fal
 }
 
 /** A tube of still air with a gas let in at each end and a stopwatch dial; a white ring forms where the two meet. */
-export function tube(id, at, { ends, times, timeStart = 1, length = 100, w = 66, record = true, runLabel = 'Check', hideUntilCommit = null, gate = null, gateMsg = null } = {}) {
+export function tube(id, at, { ends, times, timeStart = 1, length = 100, w = 66, record = true, runLabel = 'Check', hideUntilCommit = null, gate = null, gateMsg = null, lens = false } = {}) {
   const dials = { time: { min: 1, max: times.length, step: 1, value: timeStart, label: 'Stopwatch', labels: times.map(t => `${t} s`) } };
+  // `lens` adds the tube's contents as molecules under it, and their key (`gas-tube-lens.js`).
   return {
-    id, kind: 'tube', label: 'Tube', at: { ...at }, size: { w, h: 9.5 + 5.4 + 6.5 + (record ? 12.0 : 6.8) }, dials,
+    id, kind: 'tube', label: 'Tube', at: { ...at }, size: { w, h: 9.5 + 5.4 + 6.5 + (lens ? LENS_H + 4.6 : 0) + (record ? 12.0 : 6.8) }, dials,
     ...(record ? { runLabel } : { noRun: true }),
-    props: { ends, times, length, rowPitch: 7.2, tickLabels: true, dialsBelow: true, ...(hideUntilCommit ? { hideUntilCommit } : {}), ...(gate ? { gate } : {}), ...(gateMsg ? { gateMsg } : {}) }
+    props: { ends, times, length, rowPitch: 7.2, tickLabels: true, dialsBelow: true, ...(lens ? { lens: true } : {}), ...(hideUntilCommit ? { hideUntilCommit } : {}), ...(gate ? { gate } : {}), ...(gateMsg ? { gateMsg } : {}) }
   };
 }
 

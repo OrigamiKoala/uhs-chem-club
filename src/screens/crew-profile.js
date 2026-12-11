@@ -71,7 +71,7 @@ export async function renderCrewProfile(container, params = {}) {
   const pinnedCards = pinnedList
     .map(id => COMMENDATIONS_BY_ID[id])
     .filter(Boolean)
-    .map(comm => renderCommendationPlate(comm, { earned: true, showRoad: true }))
+    .map(comm => renderCommendationPlate({ commendation: comm, earned: true }))
     .join('');
 
   const counts = profile.commendation_counts || { campaign: 0, craft: 0, learn: 0, crew: 0, season: 0 };
@@ -103,7 +103,7 @@ export async function renderCrewProfile(container, params = {}) {
         </div>
 
         <div style="display: flex; justify-content: center; margin-top: 0.75rem;">
-          ${renderRankPlate(profile.level, profile.xp, { compact: false })}
+          ${renderRankPlate({ level: profile.level || 1, subtext: profile.xp != null ? `${profile.xp} XP` : '' })}
         </div>
       </div>
 

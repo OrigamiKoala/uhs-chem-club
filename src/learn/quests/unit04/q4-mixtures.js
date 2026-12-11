@@ -163,7 +163,7 @@ export const STAGES = [
       reward: {
         log: 'Pressure share equals mole share.',
         title: 'Sharing the Pressure',
-        body: '3.00 mol out of 4.00 mol is 75% of the particles, so nitrogen causes 75% of the wall collisions and 75% of the total pressure.'
+        body: '3.00 of the 4.00 mol are nitrogen. At one temperature each particle gives the same push on the walls on average, so 75% of the particles give 75% of the pressure.'
       }
     };
   })(),

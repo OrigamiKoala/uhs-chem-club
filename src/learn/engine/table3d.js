@@ -1615,7 +1615,7 @@ export class Table3D extends BenchViewer3D {
     this.liveClock = (this.liveClock || 0) + delta;
     if (this.groundStale) {
       this.repaintGround();
-    } else if (!this.reduced && this.state && getKit(this.state.kit)?.live?.(this.state)) {
+    } else if (!this.reduced && this.state && getKit(this.state.kit)?.live?.(this.state, { solid: true })) {
       this.liveAcc = (this.liveAcc || 0) + delta;
       if (this.liveAcc >= 0.05) {
         this.liveAcc = 0;

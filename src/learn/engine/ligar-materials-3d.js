@@ -21,6 +21,7 @@
 import * as THREE from 'three';
 import { roundedSlab, wallGeometry, lathe } from './table-props.js';
 import { mulberry32, hashId } from './plates.js';
+import { shakeShare } from './bonddata.js';
 
 function getHotplateTemp(p, state) {
   if (!p || p.zone || !state?.fixtures) return null;
@@ -733,7 +734,7 @@ export function build3DMaterialBlock(c, opts = {}) {
   // 5. ANIMATION TICK & DYNAMIC STATE SYNC
   // ------------------------------------------------------------------
   let totalTime = 0;
-  let targetTemp = temp ?? 0;
+  let targetTemp = temp ?? 20;
   let activeTemp = targetTemp;
 
   g.userData.height = bodyH + 0.028;
@@ -742,11 +743,8 @@ export function build3DMaterialBlock(c, opts = {}) {
   g.userData.sync = (updatedPiece, state) => {
     if (!state || !updatedPiece) return;
     const hpTemp = getHotplateTemp(updatedPiece, state);
-    if (hpTemp !== null) {
-      targetTemp = hpTemp;
-    } else {
-      targetTemp = 0;
-    }
+    // Off the plate a block sits at room temperature.
+    targetTemp = hpTemp !== null ? hpTemp : 20;
     const isMoltenNow = targetTemp >= meltTemp;
     if (isMoltenNow !== molten) {
       solidGroup.visible = !isMoltenNow;
@@ -772,10 +770,12 @@ export function build3DMaterialBlock(c, opts = {}) {
       // --------------------------------------------------------------
       // THERMAL SHAKING (Solid State)
       // --------------------------------------------------------------
-      const normHeat = Math.min(1.2, Math.max(0, activeTemp / meltTemp));
+      // The same law the flat picture shakes by (`bonddata.js` `shakeShare`): the shaking grows as the square root of the absolute
+      // temperature and reaches its full size at the melting point.
+      const normHeat = Math.min(1.2, shakeShare(activeTemp, meltTemp));
 
       // Shaking parameters scale with temperature
-      const amp = 0.00015 + 0.0028 * Math.pow(normHeat, 1.35);
+      const amp = 0.0026 * normHeat;
       const freq = 14.0 + 36.0 * Math.sqrt(normHeat);
 
       // Displace each atom around equilibrium position

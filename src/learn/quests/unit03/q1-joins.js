@@ -37,6 +37,7 @@
 
 import { createRunner, stateFromScript } from '../../engine/stagerunner.js';
 import { atomTable, pairRead, closureOf } from '../../table/kits/atoms.js';
+import { joinView } from '../../table/kits/atoms-join.js';
 import { bondsTable, wellRead } from '../../table/kits/bonds.js';
 import { PAIRS } from '../../engine/bonddata.js';
 import { clusterOf } from '../../table/snap.js';
@@ -120,6 +121,9 @@ function readPairs(t, list, trays) {
 
 const STRAY = 'An atom is joined to one it did not start beside.';
 
+/** The close-up of the last pair pressed (why-audit fix B), in the table's top right; the atoms stand to its left. */
+const WIDE = { fixtures: [joinView('jv', { x: 98, y: 20 }, { w: 40, h: 34 })] };
+
 /* ------------------------------------------------------------------
    THE SIX STAGES
    ------------------------------------------------------------------ */
@@ -154,7 +158,11 @@ export const STAGES = [
     title: 'What Holds Two Atoms',
     briefing: {
       speaker: SPEAKER,
-      body: 'Each nucleus attracts the other atom\'s electron, while the two nuclei repel each other. The curve tracks the pair\'s energy at each distance, and atoms naturally settle at the lowest energy.'
+      parts: [
+        { title: 'Why Atoms Hold', body: 'Each nucleus attracts the other atom\'s electron, while the two nuclei repel each other. The curve tracks the pair\'s energy at each distance, and atoms settle at the lowest energy.' },
+        { title: 'On the Track', body: 'The dots are the two electrons. Green lines show the nuclei pulling on them, and grey arrows show the nuclei pushing apart.' }
+      ],
+      body: 'Each nucleus attracts the other atom\'s electron, while the two nuclei repel each other. The curve tracks the pair\'s energy at each distance, and atoms settle at the lowest energy.'
     },
     get prompt() {
       return testPrompt(QUEST_KEY, GUESSES, 'at what distance apart do two hydrogen atoms settle?');
@@ -191,13 +199,14 @@ export const STAGES = [
     prompt: 'Which pairs of atoms form a bond?',
     widget: { type: 'table', label: 'The bench' },
     table: atomTable({
+      ...WIDE,
       opts: OPTS_2,
-      pieces: pairsGrid([10, 27], [22, 82], P2),
+      pieces: pairsGrid([10, 27], [12, 50], P2),
       zones: { trays: [trayAt('bonded', TRAY_NAME.bonded, 36, 50, 44, 16), trayAt('apart', TRAY_NAME.apart, 92, 50, 44, 16)] }
     }),
     hints: [
       'Drag one atom onto its partner and let go to see if they stay joined.',
-      'Compare the outer shells of the pairs that stayed joined with those that came apart.',
+      'In the close-up, compare the outer electrons of the pairs that stayed joined with those that came apart.',
       'A lit ring means that atom\'s outer shell already holds all it can, so check which pairs include a lit ring.'
     ],
     check(state) {
@@ -234,12 +243,13 @@ export const STAGES = [
     prompt: 'Which pairs form an ionic bond, and which form a covalent bond?',
     widget: { type: 'table', label: 'The bench' },
     table: atomTable({
+      ...WIDE,
       opts: OPTS_PULL,
-      pieces: pairsGrid([10, 27], [22, 82], P3),
+      pieces: pairsGrid([10, 27], [12, 50], P3),
       zones: { trays: [trayAt('ionic', TRAY_NAME.ionic, 36, 50, 44, 16), trayAt('covalent', TRAY_NAME.covalent, 92, 50, 44, 16)] }
     }),
     hints: [
-      'Press each pair together and watch whether an electron transfers to one atom or a pair is shared between them.',
+      'Press each pair together and watch the close-up: does an electron cross to one atom, or does a pair settle between them?',
       'Compare the electronegativity values in the pairs that transfer an electron with those that share.',
       'When two atoms have a very large electronegativity difference, one atom takes the electron instead of sharing it.'
     ],
@@ -276,8 +286,9 @@ export const STAGES = [
     prompt: 'How many chlorine atoms does one magnesium atom bond with?',
     widget: { type: 'table', label: 'The bench' },
     table: atomTable({
+      ...WIDE,
       opts: OPTS_3,
-      pieces: [atomAt('mg', 'Mg', 26, 26), atomAt('cl1', 'Cl', 60, 16), atomAt('cl2', 'Cl', 80, 16), atomAt('cl3', 'Cl', 100, 16), atomAt('cl4', 'Cl', 80, 34)]
+      pieces: [atomAt('mg', 'Mg', 18, 26), atomAt('cl1', 'Cl', 44, 12), atomAt('cl2', 'Cl', 62, 12), atomAt('cl3', 'Cl', 44, 38), atomAt('cl4', 'Cl', 62, 38)]
     }),
     hints: [
       'Drag chlorine atoms onto the magnesium atom and watch the outer-shell rings on every joined atom.',
@@ -308,12 +319,13 @@ export const STAGES = [
     prompt: 'How many electron pairs does each pair of atoms share?',
     widget: { type: 'table', label: 'The bench' },
     table: atomTable({
+      ...WIDE,
       opts: OPTS_3,
-      pieces: pairsGrid([10, 27], [22, 82], P5),
+      pieces: pairsGrid([10, 27], [12, 50], P5),
       zones: { trays: [trayAt('one', TRAY_NAME.one, 24, 50, 28, 16), trayAt('two', TRAY_NAME.two, 60, 50, 28, 16), trayAt('three', TRAY_NAME.three, 96, 50, 28, 16)] }
     }),
     hints: [
-      'Press each pair together to see how many electron pairs settle between the atoms.',
+      'Press each pair together and count, in the close-up, how many electron pairs settle between the atoms.',
       'Count how many electrons each atom needs to fill its outer shell: 2 for hydrogen, and 8 for the others.',
       'Each shared pair counts toward both atoms, so compare the shared pairs with how many electrons each atom needed.'
     ],

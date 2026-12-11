@@ -40,6 +40,7 @@
  * and nothing else.
  */
 
+import { testerRunRect } from '../../table/kits/test-closeup.js';
 import { createRunner, stateFromScript } from '../../engine/stagerunner.js';
 import {
   cardTable, cardSlot, cardTray, elementCard, tradeOf, piecesIn, slotCard, railOrder
@@ -131,6 +132,9 @@ const X = c => 13.5 + 15 * c;
 const ROW_Y = [8, 21.5, 35];
 const LOOSE_Y = 54;
 
+/** Cards that show every shell as a row of dots (stages 1 and 2: the count starts again where a new row begins; why-audit fix D). */
+const SHELL_ROWS = Object.freeze({ rows: true });
+
 /** A card of the catalogue, with the mass the sampler scope weighed for it. */
 const card = (id, at, props = {}) => elementCard(id, ELEMENT_OF[id], at, { mass: CARDS[id].mass, ...props });
 
@@ -141,10 +145,10 @@ const ELEMENT_OF = {
 };
 
 /** Chart cards standing where the chart puts them; `skip` leaves some out; `fixed` makes them targets, not handles. */
-function chartCards({ skip = [], fixed = true } = {}) {
+function chartCards({ skip = [], fixed = true, props = {} } = {}) {
   const out = [];
   CHART_ROWS.forEach((row, r) => row.forEach((id, c) => {
-    if (id && !skip.includes(id)) out.push({ ...card(id, { x: X(c), y: ROW_Y[r] }), ...(fixed ? { fixed: true } : {}) });
+    if (id && !skip.includes(id)) out.push({ ...card(id, { x: X(c), y: ROW_Y[r] }, props), ...(fixed ? { fixed: true } : {}) });
   }));
   return out;
 }
@@ -168,17 +172,17 @@ export const STAGES = [
     title: 'Find the Repeat',
     briefing: {
       speaker: SPEAKER,
-      body: 'These eighteen elements lie in order of atomic number. The dots on each card are its valence electrons.'
+      body: 'These eighteen elements lie in order of atomic number. Each row of dots on a card is one shell of electrons; the bright row is the outer shell, its valence electrons.'
     },
     prompt: 'At which elements does the count of valence electrons start again at one?',
     widget: { type: 'table', label: 'The desk' },
     table: cardTable({
-      pieces: RUN_18.map((id, i) => card(id, { x: X(i % 9), y: i < 9 ? 14 : 30 })),
+      pieces: RUN_18.map((id, i) => card(id, { x: X(i % 9), y: i < 9 ? 14 : 30 }, SHELL_ROWS)),
       zones: { trays: [cardTray('again', 'Where it starts over', { x: 75, y: 53 }, 4, 1)] }
     }),
     hints: [
-      'Count the outer-shell dots along the top row, then the bottom row.',
-      'Watch where the dot count drops back to one after a full shell.',
+      'Count the bright dots on each card along the top row of cards, then the bottom row.',
+      'Compare the number of dot rows on each card with the card before it.',
       'Hydrogen begins the first row; look for the cards that begin a new cycle at one dot.'
     ],
     check(state) {
@@ -212,8 +216,8 @@ export const STAGES = [
     widget: { type: 'table', label: 'The desk' },
     table: cardTable({
       pieces: [
-        ...chartCards({ skip: CHART_ROWS[2].filter(Boolean) }),
-        ...loose(['c16', 'c11', 'c14', 'c18', 'c12', 'c17', 'c13', 'c15'])
+        ...chartCards({ skip: CHART_ROWS[2].filter(Boolean), props: SHELL_ROWS }),
+        ...loose(['c16', 'c11', 'c14', 'c18', 'c12', 'c17', 'c13', 'c15'], SHELL_ROWS)
       ],
       zones: {
         slots: CHART_ROWS[2].map((id, c) => (id ? cardSlot(`r${CHART_ROWS[2].slice(0, c + 1).filter(Boolean).length}`, { x: X(c), y: ROW_Y[2] }, { label: COLUMN_HEADS[c], row: 'bottom' }) : null)).filter(Boolean)
@@ -303,10 +307,13 @@ export const STAGES = [
     table: cardTable({
       pieces: chartCards({ fixed: false }),
       zones: {
-        trays: [cardTray('inert', 'No change', { x: 36, y: 54 }, 4, 1)],
-        slots: [cardSlot('tester', { x: 92, y: 51 }, { label: 'Card' })]
+        trays: [cardTray('inert', 'No change', { x: 33, y: 55 }, 4, 1)],
+        slots: [cardSlot('tester', { x: 72, y: 52.5 }, { label: 'Card' })]
       },
-      fixtures: [{ id: 'tester', kind: 'tester', label: 'Electron transfer test', runLabel: 'Test Card', at: { x: 126, y: 54 }, size: { w: 36, h: 15 }, props: { slot: 'tester' } }]
+      fixtures: [{
+        id: 'tester', kind: 'tester', label: 'Electron transfer test', runLabel: 'Test Card', at: { x: 112.5, y: 54.5 }, size: { w: 66, h: 19 },
+        props: { slot: 'tester', runRect: testerRunRect(66, 19) }
+      }]
     }),
     hints: [
       'Look at the outer-shell dots on each card, or test a card in the electron transfer test.',

@@ -15,9 +15,13 @@
 import { paintMolGlyph } from '../../engine/molglyph.js';
 import { PLATE_COLORS } from '../../engine/plates.js';
 import { isRevealed, isCommitted } from './commit-gate.js';
+import { paintCrowd, groupsOf, trueRadius2d } from './gas-crowd.js';
+import { crowdAt, easeToward } from '../../engine/gas-flat.js';
+import { paintTubeLens } from './gas-tube-lens.js';
 import {
   rigRead, valueOf, speedScreen, tallestBar, shareAbove, tankRead, commonRead, partialOf, scaleRead, pinholeRead, tubeRead, walkRead,
-  markerRead, seatedIn, GASES, sig, litres, speeds, speedBins, recordCurve, kPaToAtm, kPaToMmHg, ATM_KPA, secondsOf, boxRead, vapourDots
+  markerRead, seatedIn, GASES, sig, litres, speeds, speedBins, recordCurve, kPaToAtm, kPaToMmHg, ATM_KPA, secondsOf, boxRead, vapourDots,
+  strikeScale, pushPerHit, gaugeMax
 } from './gas-read.js';
 
 function hiddenKeys(f, state) {
@@ -265,7 +269,7 @@ export function rigGeometry(f, lay) {
   const top = f.props?.dialsBelow
     ? b.y0 + (f.props.titled ? 8.5 : 10.5)
     : (lay.dials.length ? Math.max(lastDial + 9.5, b.y0 + 16) : b.y0 + 12);
-  const screenW = f.props.speedScreen ? (f.props.screenW ?? Math.min(30, (b.x1 - b.x0) * 0.46)) : 0;
+  const screenW = f.props.speedScreen ? (f.props.screenW ?? Math.min(30, (b.x1 - b.x0) * 0.46)) : f.props.closeUp != null ? f.props.screenW : 0;
   const bl = b.x0 + 2 + 1.4;
   const br = b.x1 - 2 - (screenW ? screenW + 2.5 : 0);
   const BH = compact ? 5.6 : 7;
@@ -276,13 +280,13 @@ export function rigGeometry(f, lay) {
   };
 }
 
-export const KEYS = ['gauge', 'ideal', 'off', 'volume', 'kelvin', 'temperature', 'amount', 'knocks', 'speed', 'energy', 'z', 'mass', 'room', 'pull', 'pullShare'];
+export const KEYS = ['gauge', 'ideal', 'off', 'volume', 'kelvin', 'temperature', 'amount', 'knocks', 'speed', 'energy', 'z', 'mass', 'room', 'pull', 'pullShare', 'hits', 'push'];
 
 /** The readouts a cylinder prints, in order, as `[label, value, tone]`. A stage turns each on with `show` (gauge, volume, temperature, amount are on). */
 export function rigLines(q, f, state = null) {
   const show = f.props.show || {};
   const hide = hiddenKeys(f, state);
-  const w = { gauge: 'PRESSURE', ideal: 'IDEAL LAW', off: 'DIFFERENCE', volume: 'VOLUME', temperature: 'TEMPERATURE', kelvin: 'KELVIN', amount: 'AMOUNT', knocks: 'COLLISIONS', speed: 'SPEED', energy: 'KINETIC ENERGY', z: 'PV / nRT', mass: 'GAS MASS', room: 'PARTICLE VOLUME', pull: 'PULL', pullShare: 'PULL SHARE', ...(f.props.words || {}) };
+  const w = { gauge: 'PRESSURE', ideal: 'IDEAL LAW', off: 'DIFFERENCE', volume: 'VOLUME', temperature: 'TEMPERATURE', kelvin: 'KELVIN', amount: 'AMOUNT', knocks: 'COLLISIONS', speed: 'SPEED', energy: 'KINETIC ENERGY', z: 'PV / nRT', mass: 'GAS MASS', room: 'PARTICLE VOLUME', pull: 'PULL', pullShare: 'PULL SHARE', hits: 'WALL HITS', push: 'PUSH PER HIT', ...(f.props.words || {}) };
   const on = k => (k === 'gauge' || k === 'volume' || k === 'temperature' || k === 'amount' ? show[k] !== false : Boolean(show[k]));
   const units = f.props.units || 'kpa';
   const out = [];
@@ -313,7 +317,11 @@ export function rigLines(q, f, state = null) {
     else if (k === 'energy') v = `${sig(q.energy, 3)} zJ`;
     else if (k === 'z') v = sig(q.Z, 4);
     else if (k === 'mass') v = `${sig(q.mass, 3)} g`;
-    else if (k === 'room') { v = `+${sig(Math.max(0, q.room), 3)} kPa`; tone = DUST; }
+    else if (k === 'hits' || k === 'push') {
+      // A bar, not a figure: how often the gas hits the walls each second, and how hard one hit pushes, against the table's one scale.
+      const sc = state ? strikeScale(state) : null;
+      v = { bar: sc ? Math.min(1, (k === 'hits' ? q.knocks / sc.hits : pushPerHit(q.gasKey, q.T) / sc.push)) : 0 };
+    } else if (k === 'room') { v = `+${sig(Math.max(0, q.room), 3)} kPa`; tone = DUST; }
     else if (k === 'pull') { v = `-${sig(Math.max(0, q.pull), 3)} kPa`; tone = DUST; }
     else v = `${Math.round(q.pullShare * 100)} %`;
     out.push([w[k], v, tone]);
@@ -321,17 +329,44 @@ export function rigLines(q, f, state = null) {
   return out;
 }
 
+/** How much of its barrel a cylinder's gas fills at room `V`. A sealed tank (`hold === 'V'`) has no piston: its gas reaches the end cap,
+ *  whatever its volume. Shared by the flat plate and the 3D dress. */
+export function barrelFill(c, V, vmax) {
+  return c.hold === 'V' ? 1 : Math.max(0.02, Math.min(1, V / vmax));
+}
+
 function paintBarrel(ctx, F, g, cj, q, f, b) {
   const { barrel } = cj;
   const L = barrel.x1 - barrel.x0;
   const vmax = f.props.vmax || 40;
-  const frac = Math.max(0.02, Math.min(1, q.V / vmax));
-  const px = barrel.x0 + frac * L;
-  // The cylinder: a wall at the left, the room the gas has, the piston, and what holds it (a rod, or a fixed wall).
   const bx0 = b.X(barrel.x0); const bx1 = b.X(barrel.x1);
   const by0 = b.Y(barrel.y0); const by1 = b.Y(barrel.y1);
+  const waterU = f.props.overWater ? Math.max(4 / b.sc, (barrel.y1 - barrel.y0) * 0.28) : 0;
+  // The gas, moving (`gas-crowd.js`). A free piston does not jump when the heater turns: the faster crowd strikes it harder and drives
+  // it out, so the room the gas has (and the needle) catch up over a second or so (`shownV`). Every other piston stands where the dial says.
+  const { all, vap } = vapourDots(f, q);
+  const fill = V => barrelFill(cj.c, V, vmax);
+  const room = V => ({ x0: barrel.x0 + 0.15, x1: barrel.x0 + fill(V) * L - 0.35, y0: barrel.y0 + 0.15, y1: barrel.y1 - waterU - 0.15 });
+  const base = Math.max(1.1 / b.sc, 0.55);
+  let shownV = q.V;
+  const rArea = (() => { const r0 = room(q.V); return (r0.x1 - r0.x0) * (r0.y1 - r0.y0); })();
+  const radius = f.props.trueSize ? trueRadius2d(q.crowd, all, rArea, base) : base;
+  const groups = groupsOf([{ gas: q.gasKey, count: all - vap, T: q.T }, ...(vap ? [{ gas: 'H2O', count: vap, T: q.T, reenter: true }] : [])]);
+  const setUp = (e, dt, snap) => {
+    e.extra.V = cj.c.hold === 'P' && !snap ? easeToward(e.extra.V, q.V, dt, 0.45) : q.V;
+    shownV = e.extra.V;
+    return room(shownV);
+  };
   ctx.fillStyle = '#100f0c';
   ctx.fillRect(bx0, by0, bx1 - bx0, by1 - by0);
+  if (!b.bodies) {
+    paintCrowd(ctx, b, `${f.id}|${cj.c.id}`, { room: room(q.V), radius, groups, water: vap ? 1 : -1, pull: f.props.attractions ? q.pullShare : 0, setUp });
+  } else if (cj.c.hold === 'P') {
+    shownV = crowdAt(`${b.scope || ''}|${f.id}|${cj.c.id}|piston`, b.clock || 0, setUp).extra.V;
+  }
+  const frac = fill(shownV);
+  const px = barrel.x0 + frac * L;
+  // The cylinder: a wall at the left, the room the gas has, the piston, and what holds it (a rod, or a fixed wall).
   ctx.strokeStyle = STEEL;
   ctx.lineWidth = 1.5;
   ctx.strokeRect(Math.round(bx0) + 0.5, Math.round(by0) + 0.5, Math.round(bx1 - bx0), Math.round(by1 - by0));
@@ -339,55 +374,9 @@ function paintBarrel(ctx, F, g, cj, q, f, b) {
   ctx.fillStyle = STEEL;
   ctx.fillRect(bx0 - F.len(1.4), by0, F.len(1.4), by1 - by0);
   const pxp = b.X(px);
-  // The gas: dots in the room between the wall and the piston, a streak as long as the mean speed.
-  const rnd = seeded(`${f.id}|${q.id}`);
-  const dr = Math.max(1.1, F.len(0.55));
-  const streak = Math.min(F.len(3.2), F.len(0.5 + (q.mean / 2400) * 5));
-  const room = Math.max(1, pxp - bx0 - 2);
-  ctx.fillStyle = PHOS;
-  ctx.strokeStyle = PHOS;
-  const pts = [];
-  // Over water, the gas fills the room above the water, and some of what flies there is water's own vapour (`vapourDots`).
-  const { all: crowd, vap } = vapourDots(f, q);
-  const waterH = f.props.overWater ? Math.max(4, (by1 - by0) * 0.28) : 0;
-  const gasBottom = by1 - waterH;
-  // The built table stands the particles up as bodies in the glass (`gas-3d.js`); the same count is drawn here when it does not.
-  for (let i = 0; i < (b.bodies ? 0 : crowd); i++) {
-    const x = bx0 + 1.5 + rnd() * room;
-    const y = by0 + 1.2 + rnd() * Math.max(1, gasBottom - by0 - 2.4);
-    if (i < vap) {
-      // A water molecule: an open ring in the water's blue, set apart from the gas's dots.
-      ctx.save(); ctx.strokeStyle = '#8fb3cf'; ctx.lineWidth = 1.4;
-      ctx.beginPath(); ctx.arc(x, y, dr * 1.3, 0, Math.PI * 2); ctx.stroke(); ctx.restore();
-      continue;
-    }
-    pts.push([x, y]);
-    ctx.beginPath(); ctx.arc(x, y, dr, 0, Math.PI * 2); ctx.fill();
-    if (streak > 2) { ctx.globalAlpha = 0.45; ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(Math.max(bx0 + 1, x - streak), y); ctx.stroke(); ctx.globalAlpha = 1; }
-  }
-  // When a real-gas stage shows attractions between particles, draw dashed pull lines between close pairs when cold.
-  if (f.props.attractions && q.T <= 400) {
-    const strength = Math.max(0.2, Math.min(0.85, (450 - q.T) / 250));
-    const pullPts = pts.length ? pts : Array.from({ length: Math.min(18, q.dots) }, () => [bx0 + 1.5 + rnd() * room, by0 + 1.2 + rnd() * Math.max(1, by1 - by0 - 2.4)]);
-    ctx.save();
-    ctx.strokeStyle = AMBER;
-    ctx.globalAlpha = strength;
-    ctx.lineWidth = 1.2;
-    ctx.setLineDash?.([2, 2]);
-    const thresh = Math.max(14, (by1 - by0) * 0.85);
-    for (let i = 0; i < pullPts.length; i++) {
-      for (let j = i + 1; j < pullPts.length; j++) {
-        if (Math.hypot(pullPts[i][0] - pullPts[j][0], pullPts[i][1] - pullPts[j][1]) < thresh) {
-          ctx.beginPath(); ctx.moveTo(pullPts[i][0], pullPts[i][1]); ctx.lineTo(pullPts[j][0], pullPts[j][1]); ctx.stroke();
-        }
-      }
-    }
-    ctx.setLineDash?.([]);
-    ctx.restore();
-  }
   // When a gas is collected over water, draw a visible water band along the bottom of the vessel.
   if (f.props.overWater) {
-    const wh = Math.max(4, (by1 - by0) * 0.28);
+    const wh = F.len(waterU);
     ctx.fillStyle = 'rgba(72, 130, 180, 0.42)';
     ctx.fillRect(bx0 + 1, by1 - wh, Math.max(1, pxp - bx0 - 2), wh - 1);
     ctx.strokeStyle = 'rgba(130, 190, 235, 0.8)';
@@ -409,9 +398,11 @@ function paintBarrel(ctx, F, g, cj, q, f, b) {
     ctx.fillRect(bx1, by0, F.len(1.4), by1 - by0);
   }
   // Analogue round pressure gauge with swinging needle atop the barrel
-  const gr = Math.max(7, F.len(3.8));
+  // Cylinders stacked in one rig have only a narrow gap above each barrel: their faces are small, so none covers the readings above it.
+  const stacked = g.cyls.length > 1;
+  const gr = stacked ? Math.max(5, F.len(1.7)) : Math.max(7, F.len(3.8));
   const gx = bx0 + gr + F.len(0.5);
-  const gy = by0 - gr - F.len(1.2);
+  const gy = by0 - gr - F.len(stacked ? 0.4 : 1.2);
   // Stem connecting to barrel
   ctx.strokeStyle = STEEL;
   ctx.lineWidth = Math.max(1.5, F.len(0.6));
@@ -434,8 +425,10 @@ function paintBarrel(ctx, F, g, cj, q, f, b) {
   ctx.arc(gx, gy, gr * 0.75, Math.PI * 0.75, Math.PI * 2.25);
   ctx.stroke();
   // Needle pointing to current pressure
-  const pMax = f.props.pmax || 1000;
-  const pFrac = Math.max(0, Math.min(1, (q.P || 0) / pMax));
+  const pMax = b.pMax || f.props.pmax || 1000;
+  // While a free piston is still catching up, the gas in the smaller room pushes harder than the weight: the needle shows it.
+  const pNow = (q.P || 0) * (shownV > 0 ? q.V / shownV : 1);
+  const pFrac = Math.max(0, Math.min(1, pNow / pMax));
   const needleAng = Math.PI * 0.75 + pFrac * Math.PI * 1.5;
   const nx = gx + Math.cos(needleAng) * (gr * 0.72);
   const ny = gy + Math.sin(needleAng) * (gr * 0.72);
@@ -451,9 +444,12 @@ function paintBarrel(ctx, F, g, cj, q, f, b) {
   ctx.arc(gx, gy, Math.max(1.5, gr * 0.18), 0, Math.PI * 2);
   ctx.fill();
 
-  // Above the barrel (clear of the glass that leans over it) the cylinder's name, and the gas it holds.
+  // Above the barrel (clear of the glass that leans over it) the cylinder's name, and the gas it holds, beside the gauge face. A lone
+  // cylinder's name is the panel's title (`hideLabel`: the face would stand over it where the table prints titles), printed here instead.
   const sealed = cj.c.sealed;
-  if (!f.props.titled) say(ctx, `${q.label}${sealed ? '' : `  ${q.sym}`}`, gx + gr + F.len(2.5), by0 - F.len(3.5), F.size(2.3, 6), { color: DUST, weight: 700, maxW: bx1 - (gx + gr) });
+  const name = f.props.titled ? f.label : `${q.label}${sealed ? '' : `  ${q.sym}`}`;
+  const nameY = f.props.titled ? Math.min(by0 - F.len(3.5), b.Y(b.lay.box.y0 + 3.6)) : stacked ? gy : by0 - F.len(3.5);
+  if (name && name.trim()) say(ctx, name, gx + gr + F.len(1.6), nameY, F.size(2.5, 6), { color: DUST, weight: 700, maxW: b.X(b.lay.box.x1) - (gx + gr) - F.len(2.6) });
 }
 
 function paintScreen(ctx, F, g, q, f, b) {
@@ -495,6 +491,39 @@ function paintScreen(ctx, F, g, q, f, b) {
   }
 }
 
+/** Where a rig's close-up window stands, in table units: a square right of the barrel, its top level with the barrel's. */
+export function closeUpRect(f, g, lay) {
+  const x1 = lay.box.x1 - 2;
+  return { x0: x1 - g.screenW, x1, y0: g.top, y1: g.top + g.screenW };
+}
+
+/**
+ * The close-up: `closeUp` litres of the gas enlarged, holding the share of the cylinder's particles that are in that much of it, each
+ * drawn at its true size (so the share of the window they fill is the planner's `crowd`). Squeezing the gas puts more of them in it.
+ */
+export function closeUpCrowd(f, q) {
+  const count = Math.min(56, Math.round((q.dots * f.props.closeUp) / Math.max(q.V, 1e-9)));
+  return { count, share: q.crowd };
+}
+
+function paintCloseUp(ctx, F, g, q, f, b) {
+  const R = closeUpRect(f, g, b.lay);
+  ctx.fillStyle = '#100f0c';
+  ctx.fillRect(b.X(R.x0), b.Y(R.y0), F.len(R.x1 - R.x0), F.len(R.y1 - R.y0));
+  ctx.strokeStyle = STEEL;
+  ctx.lineWidth = 1.5;
+  ctx.strokeRect(Math.round(b.X(R.x0)) + 0.5, Math.round(b.Y(R.y0)) + 0.5, Math.round(F.len(R.x1 - R.x0)), Math.round(F.len(R.y1 - R.y0)));
+  ctx.lineWidth = 1;
+  const { count, share } = closeUpCrowd(f, q);
+  const side = R.x1 - R.x0 - 0.6;
+  // Each particle's size is fixed by the gas: the share of the window that `count` of them fill at this volume is the planner's crowd.
+  const radius = Math.sqrt((share * side * side * (q.V / f.props.closeUp)) / (Math.PI * Math.max(1, q.dots)));
+  if (!b.bodies && count > 0) {
+    paintCrowd(ctx, b, `${f.id}|closeup`, { room: { x0: R.x0 + 0.3, x1: R.x1 - 0.3, y0: R.y0 + 0.3, y1: R.y1 - 0.3 }, radius: Math.max(radius, 0.3), groups: groupsOf([{ gas: q.gasKey, count, T: q.T }]) });
+  }
+  say(ctx, `${f.props.closeUp} L OF THE GAS, ENLARGED`, b.X(R.x0), b.Y(R.y1 + 2.4), F.size(2.1, 6), { color: DIM, maxW: F.len(R.x1 - R.x0) });
+}
+
 /**
  * Where a sealed box's picture stands, in table units, from its box and its dials: the vessel (a square), and the words that name each
  * wall's gauge. The painter and the built table's glass cube both read this, so the glass is exactly over the vessel.
@@ -530,14 +559,13 @@ function paintBox(ctx, f, state, b) {
   ctx.beginPath(); ctx.moveTo(vx1, my - F.len(2.4)); ctx.lineTo(vx1, my + F.len(2.4)); ctx.stroke();
   ctx.beginPath(); ctx.moveTo(mx - F.len(2.4), vy1); ctx.lineTo(mx + F.len(2.4), vy1); ctx.stroke();
   ctx.lineWidth = 1;
+  // The gas, moving: it strikes the roof, the side wall and the floor alike (`gas-crowd.js`).
   if (!b.bodies) {
-    const rnd = seeded(`${f.id}|box`);
-    ctx.fillStyle = PHOS;
-    for (let i = 0; i < q.dots; i++) {
-      ctx.beginPath();
-      ctx.arc(vx0 + F.len(1.2) + rnd() * (vx1 - vx0 - F.len(2.4)), vy0 + F.len(1.2) + rnd() * (vy1 - vy0 - F.len(2.4)), Math.max(1.1, F.len(0.55)), 0, Math.PI * 2);
-      ctx.fill();
-    }
+    const inset = 0.3;
+    paintCrowd(ctx, b, `${f.id}|box`, {
+      room: { x0: v.x0 + inset, x1: v.x1 - inset, y0: v.y0 + inset, y1: v.y1 - inset }, radius: Math.max(1.1 / b.sc, 0.55),
+      groups: groupsOf([{ gas: q.gasKey, count: q.dots, T: q.T }])
+    });
   }
   const plain = (f.props.units || 'kpa') === 'plain';
   const val = P => (plain ? `${sig(P, 3)}` : `${sig(P, 3)} kPa`);
@@ -560,7 +588,7 @@ function paintRig(ctx, f, state, b) {
   const g = rigGeometry(f, b.lay);
   reads.forEach((q, j) => {
     const cj = g.cyls[j];
-    paintBarrel(ctx, F, g, cj, q, f, { ...b, X: b.X, Y: b.Y });
+    paintBarrel(ctx, F, g, cj, q, f, { ...b, X: b.X, Y: b.Y, pMax: gaugeMax(state, f) });
     const lines = rigLines(q, f, state);
     const cols = f.props.cols ?? (g.compact || g.screenW ? 1 : 2);
     const colW = (b.lay.box.x1 - b.lay.box.x0 - 4 - (g.screenW ? g.screenW + 2.5 : 0)) / cols;
@@ -572,9 +600,18 @@ function paintRig(ctx, f, state, b) {
       const x = b.lay.box.x0 + 2 + col * colW;
       const y = y0 + row * 3.3;
       say(ctx, label, F.x(x - b.lay.box.x0), F.y(y - b.lay.box.y0), F.size(2.3, 6), { color: DIM, maxW: F.len(colW * 0.56) });
+      if (value && typeof value === 'object') {
+        const x0 = x + colW * 0.5; const x1 = x + colW - 1.2;
+        ctx.strokeStyle = RIM; ctx.lineWidth = 1;
+        ctx.strokeRect(Math.round(b.X(x0)) + 0.5, Math.round(b.Y(y - 0.7)) + 0.5, Math.round(F.len(x1 - x0)), Math.round(F.len(1.4)));
+        ctx.fillStyle = tone;
+        ctx.fillRect(b.X(x0), b.Y(y - 0.7), F.len((x1 - x0) * value.bar), F.len(1.4));
+        return;
+      }
       say(ctx, value, F.x(x - b.lay.box.x0 + colW - 1.2), F.y(y - b.lay.box.y0), F.size(2.5, 6.5), { color: tone, weight: 700, align: 'right', maxW: F.len(colW * 0.46) });
     });
-    if (g.screenW && j === 0) paintScreen(ctx, F, g, q, f, b);
+    if (g.screenW && j === 0 && f.props.speedScreen) paintScreen(ctx, F, g, q, f, b);
+    if (g.screenW && j === 0 && f.props.closeUp != null) paintCloseUp(ctx, F, g, q, f, b);
   });
 }
 
@@ -626,28 +663,32 @@ function paintCommon(ctx, f, state, b) {
     say(ctx, 'DROP TANKS HERE', b.X(x0 + w / 2), b.Y(y0 + h / 2), F.size(2.1, 6), { align: 'center', color: DIM, maxW: F.len(w - 2) });
   }
   const kinds = rd.parts.map((p, i) => ({ gas: p.gas, n: p.n, shape: SHAPES[i % SHAPES.length] }));
-  ctx.fillStyle = PHOS;
-  kinds.forEach(k => {
-    const rnd = seeded(`${f.id}|${k.gas}`);
-    const dots = b.bodies ? 0 : Math.max(1, Math.round(k.n * 12));
-    for (let i = 0; i < dots; i++) shape(ctx, k.shape, b.X(x0 + 1.5 + rnd() * (w - 3)), b.Y(y0 + 1.5 + rnd() * (h - 3)), Math.max(1.4, F.len(0.55)));
-  });
+  // Each gas flies in its own shape and strikes the walls on its own: a gas joining the tank leaves the others' crowds as they were.
+  if (!b.bodies && kinds.length) {
+    paintCrowd(ctx, b, `${f.id}|common`, {
+      room: { x0: x0 + 0.3, x1: x0 + w - 0.3, y0: y0 + 0.3, y1: y0 + h - 0.3 }, radius: Math.max(1.4 / b.sc, 0.55),
+      groups: groupsOf(kinds.slice(0, SHAPES.length).map(k => ({ gas: k.gas, count: Math.max(1, Math.round(k.n * 12)), T: rd.T }))),
+      shapes: kinds.map(k => k.shape)
+    });
+  }
+  // Readings end a little short of the tank's left edge (x0) so the tank never covers them.
+  const vx = f.size.w * 0.47;
   const lines = [['PRESSURE', hide?.has('gauge') ? '—' : fmtP(rd.P)], ['VOLUME', `${litres(rd.V)} L`], ['TEMPERATURE', `${Math.round(rd.T - 273.15)} °C`]];
   lines.forEach(([l, v], i) => {
     say(ctx, l, F.x(2), F.y(top + 2.2 + i * 3.4), F.size(2.3, 6), { color: DIM, maxW: F.len(f.size.w * 0.24) });
-    say(ctx, v, F.x(f.size.w * 0.5), F.y(top + 2.2 + i * 3.4), F.size(2.6, 6.5), { color: hide?.has('gauge') && i === 0 ? DIM : PHOS, weight: 700, align: 'right', maxW: F.len(f.size.w * 0.26) });
+    say(ctx, v, F.x(vx), F.y(top + 2.2 + i * 3.4), F.size(2.6, 6.5), { color: hide?.has('gauge') && i === 0 ? DIM : PHOS, weight: 700, align: 'right', maxW: F.len(f.size.w * 0.22) });
   });
   if (show.partials) {
-    say(ctx, 'PRESSURE OF EACH GAS', F.x(2), F.y(top + 12.6), F.size(2.1, 6), { color: DIM, maxW: F.len(f.size.w * 0.34) });
-    if (show.share) say(ctx, 'SHARE', F.x(f.size.w * 0.5), F.y(top + 12.6), F.size(2.1, 6), { color: DIM, align: 'right', maxW: F.len(f.size.w * 0.12) });
+    say(ctx, 'PRESSURE OF EACH GAS', F.x(2), F.y(top + 12.6), F.size(2.1, 6), { color: DIM, maxW: F.len(f.size.w * 0.30) });
+    if (show.share) say(ctx, 'SHARE', F.x(vx), F.y(top + 12.6), F.size(2.1, 6), { color: DIM, align: 'right', maxW: F.len(f.size.w * 0.09) });
     kinds.forEach((k, i) => {
       const y = top + 15.2 + i * 3.4;
       ctx.fillStyle = DUST;
       // At 3D On the tank holds each gas's molecule, so the key shows that molecule; flat, the key shows the gas's shape.
       if (b.bodies) paintMolGlyph(ctx, k.gas, F.x(3), F.y(y), Math.max(4, F.len(2.6))); else shape(ctx, k.shape, F.x(3), F.y(y), Math.max(1.4, F.len(0.7)));
       say(ctx, GASES[k.gas].sym, F.x(5.2), F.y(y), F.size(2.4, 6), { color: DUST, maxW: F.len(10) });
-      say(ctx, hide?.has('partials') ? '—' : fmtP(partialOf(rd, k.gas)), F.x(f.size.w * (show.share ? 0.38 : 0.5)), F.y(y), F.size(2.6, 6.5), { color: hide?.has('partials') ? DIM : PHOS, weight: 700, align: 'right', maxW: F.len(f.size.w * 0.26) });
-      if (show.share) say(ctx, hide?.has('partials') ? '—' : `${Math.round((rd.rows.find(r => r.gas === k.gas)?.P ?? 0) / (rd.P || 1) * 100)} %`, F.x(f.size.w * 0.5), F.y(y), F.size(2.5, 6.5), { color: hide?.has('partials') ? DIM : AMBER, weight: 700, align: 'right', maxW: F.len(f.size.w * 0.12) });
+      say(ctx, hide?.has('partials') ? '—' : fmtP(partialOf(rd, k.gas)), F.x(show.share ? f.size.w * 0.355 : vx), F.y(y), F.size(2.6, 6.5), { color: hide?.has('partials') ? DIM : PHOS, weight: 700, align: 'right', maxW: F.len(f.size.w * 0.26) });
+      if (show.share) say(ctx, hide?.has('partials') ? '—' : `${Math.round((rd.rows.find(r => r.gas === k.gas)?.P ?? 0) / (rd.P || 1) * 100)} %`, F.x(vx), F.y(y), F.size(2.5, 6.5), { color: hide?.has('partials') ? DIM : AMBER, weight: 700, align: 'right', maxW: F.len(f.size.w * 0.12) });
     });
   } else if (kinds.length) {
     // The legend of shapes without the figures: which shape is which gas.
@@ -691,15 +732,16 @@ function paintPinhole(ctx, f, state, b) {
     ctx.lineWidth = 1.5;
     ctx.strokeRect(Math.round(F.x(x0)) + 0.5, Math.round(F.y(top)) + 0.5, Math.round(F.len(w)), Math.round(F.len(h)));
     ctx.lineWidth = 1;
-    // The hole: a gap in the right-hand wall.
+    // The hole: a gap in the right-hand wall. The particles the stopwatch's seconds have let out leave through it (`gas-crowd.js`).
     ctx.fillStyle = PLATE_COLORS.bg;
     ctx.fillRect(F.x(x0 + w) - 1.5, F.y(top + h * 0.4), 3, F.len(h * 0.2));
-    const rnd = seeded(`${f.id}|${c.id}`);
-    const dots = Math.round(24 * c.left);
-    ctx.fillStyle = PHOS;
-    for (let k = 0; k < 24; k++) {
-      const x = F.x(x0 + 1 + rnd() * (w - 2)); const y = F.y(top + 1 + rnd() * (h - 2));
-      if (k < dots && !b.bodies) { ctx.beginPath(); ctx.arc(x, y, Math.max(1.1, F.len(0.5)), 0, Math.PI * 2); ctx.fill(); }
+    if (!b.bodies) {
+      const bx = b.lay.box.x0; const byy = b.lay.box.y0;
+      paintCrowd(ctx, b, `${f.id}|${c.id}`, {
+        room: { x0: bx + x0 + 0.3, x1: bx + x0 + w - 0.3, y0: byy + top + 0.3, y1: byy + top + h - 0.3 }, radius: Math.max(1.1 / b.sc, 0.5),
+        groups: groupsOf([{ gas: c.gas, count: Math.round(24 * c.left), T: f.props.T ?? 300 }]),
+        hole: { x: bx + x0 + w - 0.3, y0: byy + top + h * 0.4, y1: byy + top + h * 0.6 }
+      });
     }
     say(ctx, `${c.label}${c.sealed ? '' : `  ${c.sym}`}`, F.x(x0), F.y(top - 1.3), F.size(2.3, 6), { color: DUST, weight: 700, maxW: F.len(w) });
     say(ctx, 'LEFT', F.x(x0), F.y(top + h + 2.6), F.size(2.3, 6), { color: DIM });
@@ -714,7 +756,14 @@ function paintPinhole(ctx, f, state, b) {
 /** The tube: air at rest, a gas let in at each end, and a ring of white where the two meet. */
 function paintTube(ctx, f, state, b) {
   const F = frameOf(b);
-  const r = tubeRead(state, f.id);
+  const r0 = tubeRead(state, f.id);
+  // The fronts creep to where the stopwatch says, rather than jumping there.
+  const fr = crowdAt(`${b.scope || ''}|${f.id}|fronts`, b.clock || 0, (e, dt, snap) => {
+    e.extra.fa = snap ? r0.fronts[0] : easeToward(e.extra.fa, r0.fronts[0], dt, 0.6);
+    e.extra.fb = snap ? r0.fronts[1] : easeToward(e.extra.fb, r0.fronts[1], dt, 0.6);
+  }).extra;
+  const shownMet = fr.fa + fr.fb >= r0.length - 1e-9;
+  const r = { ...r0, fronts: [fr.fa, fr.fb], met: r0.met && shownMet };
   const hide = hiddenKeys(f, state);
   const gated = hide?.has('ring') || (f.props.gate && !isRevealed(state, f.id) && !isCommitted(state, f.props.gate, f));
   const lastDial = b.lay.dials.length ? Math.max(...b.lay.dials.map(d => d.y)) : 8;
@@ -748,6 +797,7 @@ function paintTube(ctx, f, state, b) {
   }
   say(ctx, `${GASES[r.ends[0]].sym}  FROM THIS END`, F.x(x0), F.y(top - 1.3), F.size(2.3, 6), { color: DUST, maxW: F.len(w * 0.48) });
   say(ctx, `${GASES[r.ends[1]].sym}  FROM THIS END`, F.x(x0 + w), F.y(top - 1.3), F.size(2.3, 6), { color: DUST, align: 'right', maxW: F.len(w * 0.48) });
+  if (f.props.lens) paintTubeLens(ctx, f, r, b, { fa: fr.fa, fb: fr.fb, gated });
 }
 
 /** One particle's track through a crowd, with how far it ran and how far it has got from where it started. */

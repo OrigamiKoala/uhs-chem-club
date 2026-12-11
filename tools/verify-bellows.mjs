@@ -23,6 +23,7 @@
  */
 
 import { readFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { HOST_PLAN, LANE } from '../src/three/bellows/host-plan.js';
@@ -454,6 +455,12 @@ const chartQuests = [...chart.matchAll(/id:\s*'(q\d+-[a-z]+)',\s*title:\s*'([^']
       check(bad.length === 0, `${points.length} field point(s): each a piece of its host, with a clear, level place to stand in reach and an open way to it`, bad.join('\n         '));
     }
   }
+}
+
+// The particle pictures of the why pass (docs/teaching-pass/bellows-why-audit.md).
+{
+  const run = spawnSync(process.execPath, [join(root, 'tools', 'verify-bellows-why.mjs')], { encoding: 'utf8' });
+  check(run.status === 0, 'the particle pictures hold to the stages and the physics they show (verify-bellows-why)', `verify-bellows-why failed:\n${(run.stdout || '').split('\n').filter(l => /FAIL/.test(l)).join('\n')}${run.stderr || ''}`);
 }
 
 console.log('');

@@ -37,6 +37,8 @@ import { shellPlan } from '../../engine/joinbench.js';
 import { hessStackEnthalpy } from '../../engine/thermodata.js';
 import { PLATE_COLORS, plateText } from '../../engine/plates.js';
 import { shellsFor } from './atoms.js';
+import { makeTesterScene, paintTesterWindow, testerLayout } from './test-closeup.js';
+import { sceneDress } from './lantern-scene.js';
 
 export const CARDS_KIT_ID = 'cards';
 
@@ -239,8 +241,25 @@ function paintElement(ctx, p, state, o) {
     return;
   }
 
-  // The outer-shell electrons, one dot each, along the top edge.
-  if (!v.hide.includes('outer')) {
+  // A card that shows its shells (`props.rows`, tallow-why-audit fix D): a row of dots for every shell, the inner ones dim and the
+  // outer one bright, so the card where the outer count starts again at one is the card where a new row has begun.
+  const rows = Boolean(p.props.rows) && !v.hide.includes('outer');
+  if (rows) {
+    const gap = Math.min(w * 0.095, h * 0.1);
+    v.shells.forEach((n, i) => {
+      const outer = i === v.shells.length - 1;
+      ctx.fillStyle = outer ? PLATE_COLORS.phosphor : PLATE_COLORS.dim;
+      const y = y0 + h * (0.075 + 0.075 * i);
+      const r = Math.max(1, Math.min(gap * (outer ? 0.36 : 0.28), h * 0.032));
+      for (let k = 0; k < n; k++) {
+        ctx.beginPath();
+        ctx.arc(mid + (k - (n - 1) / 2) * gap, y, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    });
+  }
+  // Else the outer-shell electrons, one dot each, along the top edge.
+  if (!rows && !v.hide.includes('outer')) {
     const n = v.outer;
     const gap = Math.min(w * 0.095, h * 0.12);
     ctx.fillStyle = PLATE_COLORS.phosphor;
@@ -250,12 +269,12 @@ function paintElement(ctx, p, state, o) {
       ctx.fill();
     }
   }
-  plateText(ctx, v.sym, mid, y0 + h * 0.36, { size: Math.max(10, Math.round(h * 0.3)), weight: 700, align: 'center', base: 'middle', color: PLATE_COLORS.text, maxW: w * 0.88 });
+  plateText(ctx, v.sym, mid, y0 + h * (rows ? 0.42 : 0.36), { size: Math.max(10, Math.round(h * (rows ? 0.24 : 0.3))), weight: 700, align: 'center', base: 'middle', color: PLATE_COLORS.text, maxW: w * 0.88 });
   const tested = p.props.tested;
   if (tested) {
-    plateText(ctx, TESTED_TEXT[tested] || '', mid, y0 + h * 0.58, { size: Math.max(7, Math.round(h * (roomy ? 0.12 : 0.13))), weight: 700, align: 'center', base: 'middle', color: AMBER, maxW: w * 0.88 });
+    plateText(ctx, TESTED_TEXT[tested] || '', mid, y0 + h * (rows ? 0.62 : 0.58), { size: Math.max(7, Math.round(h * (roomy ? 0.12 : 0.13))), weight: 700, align: 'center', base: 'middle', color: AMBER, maxW: w * 0.88 });
   } else if (roomy) {
-    plateText(ctx, v.name.toUpperCase(), mid, y0 + h * 0.58, { size: Math.max(6, Math.round(h * 0.108)), align: 'center', base: 'middle', color: PLATE_COLORS.dust, maxW: w * 0.88 });
+    plateText(ctx, v.name.toUpperCase(), mid, y0 + h * (rows ? 0.62 : 0.58), { size: Math.max(6, Math.round(h * 0.108)), align: 'center', base: 'middle', color: PLATE_COLORS.dust, maxW: w * 0.88 });
   }
   if (!v.hide.includes('z')) {
     plateText(ctx, roomy ? `${v.z} protons` : `${v.z}p`, mid, y0 + h * 0.76, { size: Math.max(7, Math.round(h * (roomy ? 0.13 : 0.17))), weight: 700, align: 'center', base: 'middle', color: PLATE_COLORS.dust, maxW: w * 0.88 });
@@ -309,7 +328,7 @@ function printed(p, state) {
 }
 
 function faceKey(p) {
-  if (p.kind === 'element') return `${p.props.sym}|${p.props.sealed ? 1 : 0}|${(p.props.hide || []).join()}|${p.props.mass ?? ''}|${p.props.tested || ''}`;
+  if (p.kind === 'element') return `${p.props.sym}|${p.props.sealed ? 1 : 0}|${(p.props.hide || []).join()}|${p.props.mass ?? ''}|${p.props.tested || ''}|${p.props.rows ? 1 : 0}`;
   if (p.kind === 'equation') return `${p.props.eq}|${p.props.dH}|${p.props.flipped ? 1 : 0}|${p.props.scale || 1}`;
   return '';
 }
@@ -462,14 +481,45 @@ function sizesDress(f, state, c) {
   return group;
 }
 
+/** The card in a tester's slot, as the close-up draws it (`test-closeup.js`): its element's charge and shells, what the test found. */
+function testerSubject(f, state) {
+  const held = piecesIn(state, `slot:${f.props.slot}`, 'element')[0];
+  if (!held) return null;
+  if (held.props.sealed) return { sealed: true };
+  const z = zOf(held.props.sym);
+  return { id: held.id, z, shells: shellsFor(z), outcome: held.props.tested || null, n: held.props.tests || 0 };
+}
+const testerScene = makeTesterScene(testerSubject);
+
+/** The tester: the card's name and what it did in the left column, the test close up beside it. */
+function paintTester(ctx, f, state, b) {
+  const sc = Math.max(1, b.sc);
+  const held = piecesIn(state, `slot:${f.props.slot}`, 'element')[0];
+  const { col } = testerLayout(f);
+  const left = b.x0 + 1.5 * sc;
+  const w = (col - 2) * sc;
+  ctx.fillStyle = 'rgba(13, 12, 10, 0.7)';
+  ctx.fillRect(left, b.y0 + 5 * sc, w, 8 * sc);
+  const tested = held?.props.tested;
+  if (tested) {
+    plateText(ctx, nameOf(held.props.sym), left + sc, b.y0 + 7 * sc, { size: Math.max(7, Math.round(2.0 * sc)), align: 'left', base: 'middle', color: PLATE_COLORS.dust, maxW: w - 2 * sc });
+    plateText(ctx, TESTED_TEXT[tested] || '', left + sc, b.y0 + 10.6 * sc, { size: Math.max(8, Math.round(2.4 * sc)), weight: 700, align: 'left', base: 'middle', color: AMBER, maxW: w - 2 * sc });
+  } else {
+    plateText(ctx, held ? 'press the key' : 'no card', left + sc, b.y0 + 9 * sc, { size: Math.max(7, Math.round(2.2 * sc)), align: 'left', base: 'middle', color: PLATE_COLORS.dim, maxW: w - 2 * sc });
+  }
+  paintTesterWindow(ctx, f, state, b, testerSubject(f, state), testerScene);
+}
+
 function dress3d(f, state, c) {
   if (f.kind === 'sizes') return sizesDress(f, state, c);
+  if (f.kind === 'tester') return sceneDress(f, state, c, testerScene, { caps: { ball: 40, seg: 60, ring: 16, disc: 8, glass: 4 } });
   return null;
 }
 
 function paintFixture(ctx, f, state, b) {
   if (f.kind === 'net') paintNet(ctx, f, state, b);
   else if (f.kind === 'sizes') paintSizes(ctx, f, state, b);
+  else if (f.kind === 'tester') paintTester(ctx, f, state, b);
 }
 
 /**
@@ -482,7 +532,8 @@ function run(state, fixtureId) {
   if (f?.kind !== 'tester') return null;
   const held = piecesIn(state, `slot:${f.props.slot}`, 'element')[0];
   if (!held || held.props.sealed) return null;
-  return { stamp: { [held.id]: { tested: tradeOf(held.props.sym) } } };
+  // `tests` numbers the presses, so the close-up plays again each time the key is pressed.
+  return { stamp: { [held.id]: { tested: tradeOf(held.props.sym), tests: (held.props.tests || 0) + 1 } } };
 }
 
 export const CARDS_KIT = {
@@ -494,6 +545,8 @@ export const CARDS_KIT = {
   },
   planJoin: () => ({ holds: false, reason: 'Cards are laid down, not joined.' }),
   run,
+  // The test's close-up plays on the flat table's clock (at 3D On its dress runs its own).
+  live: (state, o = {}) => !o.solid && Object.values(state.fixtures || {}).some(f => f.kind === 'tester'),
   paintPiece,
   printed,
   faceKey,

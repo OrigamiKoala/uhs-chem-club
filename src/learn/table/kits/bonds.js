@@ -44,11 +44,12 @@
 import { registerKit } from './registry.js';
 import { ATOMS_KIT } from './atoms.js';
 import { planSlab, conductionOf, TINTS } from '../../engine/joinbench.js';
-import { PAIRS, IONS, LATTICES, DISC_RADIUS, morse, planCurve, energySpan, centresOf } from '../../engine/bonddata.js';
+import { PAIRS, IONS, LATTICES, DISC_RADIUS, morse, planCurve, energySpan, centresOf, shakeShare } from '../../engine/bonddata.js';
 import { PLATE_COLORS, plateText, lampMark, mulberry32, hashId } from '../../engine/plates.js';
 import { SIZES, rectOf } from '../snap.js';
 import { fixtureLayout } from '../layout.js';
 import { glideValue } from '../glide.js';
+import { paintTrackPair } from './bond-track.js';
 import {
   LIGAR_SKIN, buildOreBlock, buildSaltSpecimen, buildPairTag, buildHammer, buildLeads, buildTongs, buildDomainGuess3D, ligarDeck
 } from '../../engine/ligar-props.js';
@@ -412,7 +413,7 @@ function sign(ctx, x, y, r, s) {
  * The picture of a block, from `planSlab`: its pieces and the joins between them, in a box. The same layout
  * the old bench drew, so what is drawn is what is graded. A case hides what is inside (a hatched mass).
  */
-export function paintSlabPicture(ctx, decl, phase, box, lifted = [], current = false) {
+export function paintSlabPicture(ctx, decl, phase, box, lifted = [], current = false, { clock = 0, temp = null } = {}) {
   const { x0, y0, w, h } = box;
   const lay = planSlab(decl, phase);
   ctx.fillStyle = '#0d0c0a';
@@ -440,8 +441,17 @@ export function paintSlabPicture(ctx, decl, phase, box, lifted = [], current = f
   const cols = decl.cols || (decl.build === 'grid' ? 7 : 6);
   const rows = decl.rows || 5;
   const r = Math.max(1.4, Math.min((w - pad * 2) / (cols * 2.7), (h - pad * 2) / (rows * 2.7)));
-  const px = c => x0 + pad + c.x * (w - pad * 2);
-  const py = c => y0 + pad + c.y * (h - pad * 2);
+  // Heat as motion (why-audit fix C): every particle shakes about its place by `shakeShare` of the plate's temperature against the
+  // block's melting point, so at one temperature the weakly held block shakes hardest. A molecule shakes as one piece (its atoms keep
+  // their joins); a melt's particles wander further. Drawn larger than life (the real shaking is about a tenth of the spacing at melting).
+  const share = Math.min(1.2, shakeShare(temp, decl.melt ?? 800));
+  const amp = phase === 'molten' ? r * 1.4 : r * 0.85 * share;
+  const unit = (c, i) => (decl.build === 'clusters' ? c.group : i);
+  const dxOf = (c, i) => { const k = unit(c, i) * 2.39; return amp * Math.sin(clock * (phase === 'molten' ? 2.1 : 13) + k); };
+  const dyOf = (c, i) => { const k = unit(c, i) * 1.71 + 0.6; return amp * Math.cos(clock * (phase === 'molten' ? 1.7 : 11.5) + k); };
+  const px = c => x0 + pad + c.x * (w - pad * 2) + (c.i == null ? 0 : dxOf(c, c.i));
+  const py = c => y0 + pad + c.y * (h - pad * 2) + (c.i == null ? 0 : dyOf(c, c.i));
+  lay.cells.forEach((c, i) => { c.i = i; });
   const gone = new Set(lifted);
   ctx.strokeStyle = 'rgba(184, 175, 160, 0.3)';
   ctx.lineWidth = Math.max(0.8, r * 0.3);
@@ -511,7 +521,7 @@ function paintSlab(ctx, p, state, o) {
   const h = hh * 2;
   frame(ctx, x0, y0, w, h, '#2a2620', o.lit);
   const picH = h * 0.72;
-  paintSlabPicture(ctx, v.d, v.phase, { x0: x0 + 1.5, y0: y0 + 1.5, w: w - 3, h: picH - 1.5 }, v.lifted, Boolean(v.current));
+  paintSlabPicture(ctx, v.d, v.phase, { x0: x0 + 1.5, y0: y0 + 1.5, w: w - 3, h: picH - 1.5 }, v.lifted, Boolean(v.current), { clock: o.clock || 0, temp: v.temp });
   // The lamp the leads light: a ring in the corner, filled while a current passes. A mark, never a glow.
   if (v.leads) {
     const lr = Math.max(2.5, h * 0.09);
@@ -529,6 +539,34 @@ function paintSlab(ctx, p, state, o) {
   fitted(ctx, status, x0 + w - 3, y0 + h * 0.86, w * 0.5, { size, align: 'right', color: v.molten ? AMBER : PLATE_COLORS.dust });
 }
 
+const SALT_TINT = sym => TINTS[{ Na: 'pale', K: 'pale', Mg: 'bone', F: 'sand', Cl: 'sand', O: 'rust' }[sym] || 'bone'];
+
+/**
+ * Where a salt card's two ions stand, as shares of the card's width (`u`, `r`) and height (`v`): to one scale, touching, so the distance
+ * between their centres is the sum of their radii. The flat face and the solid specimen both read it.
+ */
+export function saltLayout(v) {
+  const W = SALT_RECT.hw * 2; const H = SALT_RECT.hh * 2;
+  const picH = H * 0.62;
+  const k = Math.min((W * 0.86) / (v.cation.radius + v.anion.radius), (picH * 0.92) / (2 * Math.max(v.cation.radius, v.anion.radius)));
+  const cr = v.cation.radius * k; const ar = v.anion.radius * k;
+  const cx = W / 2 - (cr + ar) + cr; const ax = cx + cr + ar;
+  return { cation: { u: cx / W, v: (picH * 0.52) / H, r: cr / W }, anion: { u: ax / W, v: (picH * 0.52) / H, r: ar / W } };
+}
+
+/**
+ * How far a salt's ions stand from their places at `clock` (shares of the card's width), by `shakeShare` of the plate's temperature
+ * against the salt's melting point (why-audit fix C): a salt whose ions are held harder shakes less at the same heat.
+ */
+export function saltShake(v, clock) {
+  const L = saltLayout(v);
+  const amp = ((L.cation.r + L.anion.r) / 2) * 0.32 * Math.min(1.2, shakeShare(v.plate ? v.plate.temp : null, v.lat.melts));
+  return {
+    cation: { du: amp * Math.sin(clock * 12.5), dv: amp * Math.cos(clock * 10.7 + 0.8) },
+    anion: { du: amp * Math.sin(clock * 11.3 + 2.1), dv: amp * Math.cos(clock * 12.9 + 1.4) }
+  };
+}
+
 function paintSalt(ctx, p, state, o) {
   const v = saltView(p, state);
   const hw = SALT_RECT.hw * o.sc;
@@ -539,11 +577,9 @@ function paintSalt(ctx, p, state, o) {
   const h = hh * 2;
   frame(ctx, x0, y0, w, h, '#2a2620', o.lit);
   const picH = h * 0.62;
-  const cy = y0 + picH * 0.52;
-  const tintOf = sym => TINTS[{ Na: 'pale', K: 'pale', Mg: 'bone', F: 'sand', Cl: 'sand', O: 'rust' }[sym] || 'bone'];
-  // Two ions to the same scale, touching: the distance between their centres is the sum of their radii.
-  const k = Math.min((w * 0.86) / (v.cation.radius + v.anion.radius) / 1, (picH * 0.92) / (2 * Math.max(v.cation.radius, v.anion.radius)));
+  const tintOf = SALT_TINT;
   if (v.molten) {
+    const k = Math.min((w * 0.86) / (v.cation.radius + v.anion.radius), (picH * 0.92) / (2 * Math.max(v.cation.radius, v.anion.radius)));
     const rand = mulberry32(hashId(p.id) ^ 0x51);
     for (let i = 0; i < 8; i++) {
       const cat = i % 2 === 0;
@@ -552,15 +588,18 @@ function paintSalt(ctx, p, state, o) {
       disc(ctx, x0 + w * 0.2 + rand() * w * 0.6, y0 + picH * 0.25 + rand() * picH * 0.5, rr, tintOf(ion.sym));
     }
   } else {
-    const cr = v.cation.radius * k;
-    const ar = v.anion.radius * k;
-    const left = o.x - (cr + ar);
-    const cx = left + cr;
-    const ax = cx + cr + ar;
-    disc(ctx, cx, cy, cr, tintOf(v.cation.sym));
-    sign(ctx, cx, cy, Math.max(cr, 3), 1);
-    disc(ctx, ax, cy, ar, tintOf(v.anion.sym));
-    sign(ctx, ax, cy, Math.max(ar, 3), -1);
+    // At 3D On the specimen stands the two ions up as balls (`buildSaltSpecimen`); the face keeps the charges.
+    if (!o.flat) {
+      const L = saltLayout(v);
+      const sh = saltShake(v, o.clock || 0);
+      for (const [key, ion, sg] of [['cation', v.cation, 1], ['anion', v.anion, -1]]) {
+        const x = x0 + (L[key].u + sh[key].du) * w;
+        const y = y0 + (L[key].v + sh[key].dv * (w / h)) * h;
+        const r = L[key].r * w;
+        disc(ctx, x, y, r, tintOf(ion.sym));
+        sign(ctx, x, y, Math.max(r, 3), sg);
+      }
+    }
     // The charges, written in the corners: a 2 where an ion carries two.
     const mark = ion => `${Math.abs(ion.charge)}${ion.charge > 0 ? '+' : '−'}`;
     fitted(ctx, mark(v.cation), x0 + 3, y0 + h * 0.12, w * 0.3, { size: Math.max(6, Math.round(h * 0.13)), weight: 700, align: 'left', color: AMBER });
@@ -1060,8 +1099,10 @@ function paintWells(ctx, f, state, b) {
     }
   }
 
-  // One pair: its atoms drawn to the plot's own scale on the track, the near one under the hand.
-  if (f.props.discs) {
+  // One pair: its atoms drawn to the plot's own scale on the track, the near one under the hand, with the electrons that form the bond
+  // between them as far as the hand has brought them (`bond-track.js`, why-audit fix A).
+  const tint = sym => TINTS[{ H: 'bone', C: 'iron', N: 'pale', O: 'rust', F: 'sand', Cl: 'sand' }[sym] || 'bone'];
+  if (f.props.discs === true) {
     const row = read.rows[0];
     const shownGap = glideValue(f, row.id) ?? row.gap;
     const pair = PAIRS[row.pair];
@@ -1070,24 +1111,28 @@ function paintWells(ctx, f, state, b) {
     // the hand moves the near one along the track, and the track is the plot's own separation axis.
     const k = (f.props.discK ?? 0.085) * b.sc;
     const ay = b.Y(t.y);
-    const ra = DISC_RADIUS[pair.a] * k;
-    const rb = DISC_RADIUS[pair.b] * k;
-    const tint = sym => TINTS[{ H: 'bone', C: 'iron', N: 'pale', O: 'rust', F: 'sand', Cl: 'sand' }[sym] || 'bone'];
     const ax = b.X(t.x0);
     const bx = ax + (shownGap / dmax) * (b.X(t.x1) - b.X(t.x0));
-    ctx.strokeStyle = PLATE_COLORS.steel;
-    ctx.lineWidth = Math.max(1, Math.min(ra, rb) * 0.2);
-    for (let i = 0; i < pair.order; i++) {
-      const off = (i - (pair.order - 1) / 2) * Math.max(2, Math.min(ra, rb) * 0.45);
-      ctx.beginPath();
-      ctx.moveTo(ax, ay + off); ctx.lineTo(bx, ay + off);
-      ctx.stroke();
-    }
-    disc(ctx, ax, ay, ra, tint(pair.a));
-    disc(ctx, bx, ay, rb, tint(pair.b), PLATE_COLORS.dust);
-  }
-  // A row of several pairs shows each pair's atoms beside its track (in the clear right margin, never crossed by the track).
-  if (!f.props.discs) {
+    paintTrackPair(ctx, pair, {
+      ax, bx, y: ay, ra: DISC_RADIUS[pair.a] * k, rb: DISC_RADIUS[pair.b] * k, d: shownGap, sc: b.sc,
+      discA: (x, y, r) => disc(ctx, x, y, r, tint(pair.a)), discB: (x, y, r) => disc(ctx, x, y, r, tint(pair.b), PLATE_COLORS.dust)
+    });
+  } else if (f.props.discs === 'rows') {
+    // Every row's pair on its own track, at the hand's distance, small enough for the rows' pitch.
+    const k = (f.props.icon ?? 0.034) * b.sc;
+    fixtureTrackAll(f).forEach((t, i) => {
+      const row = read.rows[i];
+      const shownGap = glideValue(f, row.id) ?? row.gap;
+      const pair = PAIRS[row.pair];
+      const ax = b.X(t.x0);
+      const bx = ax + (shownGap / dmax) * (b.X(t.x1) - b.X(t.x0));
+      paintTrackPair(ctx, pair, {
+        ax, bx, y: b.Y(t.y), ra: DISC_RADIUS[pair.a] * k, rb: DISC_RADIUS[pair.b] * k, d: shownGap, sc: b.sc,
+        discA: (x, y, r) => disc(ctx, x, y, r, tint(pair.a)), discB: (x, y, r) => disc(ctx, x, y, r, tint(pair.b), CURVE_COLORS[i % CURVE_COLORS.length])
+      });
+    });
+  } else {
+    // A row of several pairs shows each pair's atoms beside its track (in the clear right margin, never crossed by the track).
     const t0 = fixtureTrackAll(f);
     const iconX = b.X(P.x1 - 5.5);
     read.rows.forEach((row, i) => {
@@ -1155,7 +1200,16 @@ function piece3d(p, state, c) {
         ions: v.d.build === 'grid'
       });
     }
-    case 'salt': return buildSaltSpecimen(c, { seedId: p.id, molten: saltView(p, state).molten });
+    case 'salt': {
+      const v = saltView(p, state);
+      // The two ions stand up on the card and shake by the same law as the flat face (`saltShake`), following the plate as it is turned.
+      return buildSaltSpecimen(c, {
+        seedId: p.id, molten: v.molten,
+        ions: v.molten ? null : { layout: saltLayout(v), cation: SALT_TINT(v.cation.sym).fill, anion: SALT_TINT(v.anion.sym).fill },
+        shake: (pc, st, clock) => saltShake(saltView(pc, st), clock),
+        piece: p, state
+      });
+    }
     case 'pairtag': return buildPairTag(c, { seedId: p.id });
     case 'hammer': return buildHammer(c);
     case 'tongs': return buildTongs(c, { text: p.label });
@@ -1202,6 +1256,8 @@ export const BONDS_KIT = {
   pairable,
   run,
   dialed,
+  // Blocks and salts shake with heat (why-audit fix C), so a table that holds one keeps the 2D clock running.
+  live: state => ATOMS_KIT.live(state) || Object.values(state.pieces).some(p => !p.hidden && ((p.kind === 'slab' && !p.props.slab?.sealed) || p.kind === 'salt')),
   piece3d,
   restHeight,
   deck3d: ligarDeck,

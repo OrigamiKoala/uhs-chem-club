@@ -17,8 +17,10 @@
 
 import { ParticleField, speedQuantiles } from '../../engine/gas-particles.js';
 import { buildBarrel, buildLid } from '../../engine/gas-props.js';
-import { rigGeometry, boxGeometry, SHAPES, hitsLayout } from './gas-draw.js';
-import { rigRead, boxRead, pinholeRead, commonRead, vapourDots } from './gas-read.js';
+import { rigGeometry, boxGeometry, SHAPES, hitsLayout, closeUpRect, closeUpCrowd, barrelFill } from './gas-draw.js';
+import { rigRead, boxRead, pinholeRead, commonRead, vapourDots, tubeRead, gaugeMax } from './gas-read.js';
+import { dressTubeLens } from './gas-tube-lens.js';
+import { isRevealed, isCommitted } from './commit-gate.js';
 import { fixtureLayout } from '../layout.js';
 
 const BONE = 0xd6cfb8;
@@ -59,7 +61,7 @@ function dressRig(f, state, c) {
     cyl.position.set(at.x, c.ground + 0.002, at.z);
     cyl.add(buildBarrel(len, dia, { mats: c.mats }));
     const wet = Boolean(f.props.overWater);
-    const field = new ParticleField({ own: c.own, kinds: wet ? [{ shape: 'circle', color: BONE }, { shape: 'circle', color: 0x8fb3cf }] : [{ shape: 'circle', color: BONE }], cap: 72 });
+    const field = new ParticleField({ own: c.own, kinds: wet ? [{ shape: 'circle', color: BONE }, { shape: 'circle', color: 0x8fb3cf }] : [{ shape: 'circle', color: BONE }], cap: 72, markUnit: c.scale });
     cyl.add(field.group);
     // Over water: a layer of water along the barrel's floor, the gas (and the vapour leaving the water) in the room above it.
     let water = null;
@@ -91,34 +93,79 @@ function dressRig(f, state, c) {
     group.add(cyl);
     return { j, cj, len, dia, r, field, plate, rod, weight, gauge, water };
   });
+  // The close-up (`closeUp`): a small glass box right of the barrel holding that many litres of the gas, enlarged, particles to size.
+  let close = null;
+  if (f.props.closeUp != null) {
+    const R = closeUpRect(f, g, lay);
+    const side = (R.x1 - R.x0) * s;
+    const ht = side * 0.5;
+    const at = toPlate({ x: (R.x0 + R.x1) / 2, y: (R.y0 + R.y1) / 2 });
+    const cube = new THREE.Group();
+    cube.position.set(at.x, c.ground + 0.002, at.z);
+    const glass = mesh(c, new THREE.BoxGeometry(side, ht, side), c.mats.labGlass, { cast: false });
+    glass.position.y = ht / 2;
+    glass.receiveShadow = false;
+    cube.add(glass);
+    const field = new ParticleField({ own: c.own, kinds: [{ shape: 'circle', color: BONE }], cap: 72, markUnit: c.scale });
+    cube.add(field.group);
+    group.add(cube);
+    close = { field, side, ht };
+  }
+  const syncClose = (live, q) => {
+    if (!close) return;
+    const { count, share } = closeUpCrowd(live, q);
+    const h = close.side / 2 - 0.004;
+    const box3 = { x0: -h, x1: h, y0: 0.004, y1: close.ht - 0.004, z0: -h, z1: h };
+    const vol = (2 * h) * (2 * h) * (close.ht - 0.008);
+    // The share of the box the particles fill is the planner's crowd at this volume (as on the flat plate).
+    const radius = Math.cbrt((3 * share * vol * (q.V / live.props.closeUp)) / (4 * Math.PI * Math.max(1, q.dots)));
+    close.field.set({ box: box3, radius: Math.max(radius, 0.0015), groups: [{ count, speeds: speedQuantiles(q.gasKey, q.T, Math.max(1, count)), species: q.gasKey }] });
+  };
+  // Where the piston stands for a room `V`, and the room the gas has there.
+  const place = (it, live, V, P) => {
+    const frac = barrelFill(it.cj.c, V, live.props.vmax || vmax);
+    const px = -it.len / 2 + frac * it.len;
+    const inner = it.dia * 0.31;
+    const box3 = { x0: -it.len / 2 + 0.012, x1: Math.max(-it.len / 2 + 0.03, px - 0.007), y0: it.water ? it.r - inner + it.dia * 0.22 : it.r - inner, y1: it.r + inner, z0: -inner, z1: inner };
+    it.plate.position.x = px;
+    const rodLen = Math.max(0.01, it.len / 2 + 0.03 - px);
+    it.rod.scale.set(1, rodLen, 1);
+    it.rod.position.x = px + rodLen / 2;
+    if (it.weight) it.weight.position.x = Math.min(it.len / 2 - 0.02, px + 0.06);
+    if (it.gauge?.userData?.needle) {
+      const pFrac = clamp(P / (it.pmax || live.props.pmax || 1000), 0, 1);
+      it.gauge.userData.needle.rotation.y = -Math.PI * 0.75 + pFrac * Math.PI * 1.5;
+    }
+    return box3;
+  };
   group.userData.sync = (live, st) => {
     const reads = rigRead(st, live.id);
     items.forEach(it => {
       const q = reads[it.j];
       if (!q) return;
-      if (it.gauge?.userData?.needle) {
-        const pFrac = clamp(q.P / (live.props.pmax || 1000), 0, 1);
-        it.gauge.userData.needle.rotation.y = -Math.PI * 0.75 + pFrac * Math.PI * 1.5;
-      }
-      const frac = clamp(q.V / (live.props.vmax || vmax), 0.02, 1);
-      const px = -it.len / 2 + frac * it.len;
-      const inner = it.dia * 0.31;
-      const box3 = { x0: -it.len / 2 + 0.012, x1: Math.max(-it.len / 2 + 0.03, px - 0.007), y0: it.water ? it.r - inner + it.dia * 0.22 : it.r - inner, y1: it.r + inner, z0: -inner, z1: inner };
+      it.live = live; it.q = q; it.pmax = gaugeMax(st, live);
+      // A free piston catches up with the heater (`tick`): until it does, the gas has the room it had, and pushes harder than the weight.
+      const V = it.cj.c.hold === 'P' && Number.isFinite(it.shownV) ? it.shownV : q.V;
+      it.shownV = V;
+      const box3 = place(it, live, V, q.P * (q.V / V));
       const vol = (box3.x1 - box3.x0) * (box3.y1 - box3.y0) * (box3.z1 - box3.z0);
       const base = it.dia * 0.045;
       const radius = live.props.trueSize ? trueRadius(q.crowd, q.dots, vol, base * 0.8) : base;
       const { all, vap } = vapourDots(live, q);
       const groups = [{ count: all - vap, speeds: speedQuantiles(q.gasKey, q.T, all - vap), species: q.gasKey }];
-      if (it.water) groups.push({ count: vap, speeds: speedQuantiles('H2O', q.T, vap), species: 'H2O' });
-      it.field.set({ box: box3, radius, groups });
-      it.plate.position.x = px;
-      const rodLen = Math.max(0.01, it.len / 2 + 0.03 - px);
-      it.rod.scale.set(1, rodLen, 1);
-      it.rod.position.x = px + rodLen / 2;
-      if (it.weight) it.weight.position.x = Math.min(it.len / 2 - 0.02, px + 0.06);
+      if (it.water) groups.push({ count: vap, speeds: speedQuantiles('H2O', q.T, vap), species: 'H2O', reenter: true });
+      it.field.set({ box: box3, radius, groups, pull: live.props.attractions ? q.pullShare : 0 });
+      if (it.j === 0) syncClose(live, q);
     });
   };
-  group.userData.tick = (dt, still) => items.forEach(it => it.field.tick(dt, still));
+  group.userData.tick = (dt, still) => items.forEach(it => {
+    if (it.q && it.cj.c.hold === 'P' && Math.abs(it.shownV - it.q.V) > 1e-4) {
+      it.shownV = still ? it.q.V : it.shownV + (it.q.V - it.shownV) * (1 - Math.exp(-Math.max(0, dt) / 0.45));
+      it.field.reshape(place(it, it.live, it.shownV, it.q.P * (it.q.V / it.shownV)));
+    }
+    it.field.tick(dt, still);
+    if (it.j === 0 && close) close.field.tick(dt, still);
+  });
   group.userData.sync(f, state);
   return group;
 }
@@ -201,7 +248,7 @@ function dressBox(f, state, c) {
   stub.rotation.x = Math.PI / 2;
   stub.position.set(0, 0.02, d / 2 + gr * 0.8);
   body.add(stub);
-  const field = new ParticleField({ own: c.own, kinds: [{ shape: 'circle', color: BONE }], cap: 72 });
+  const field = new ParticleField({ own: c.own, kinds: [{ shape: 'circle', color: BONE }], cap: 72, markUnit: c.scale });
   body.add(field.group);
   const needleAngle = (P, max) => -2.2 + 4.4 * clamp(P / max, 0, 1);
   group.userData.sync = (live, st) => {
@@ -240,16 +287,18 @@ function dressPinhole(f, state, c) {
     const cyl = new THREE.Group();
     cyl.position.set(p.x, c.ground + 0.002, p.z);
     cyl.add(buildLid((cw - 2) * s, hu * s, lidH, { mats: c.mats }));
-    const wet = Boolean(f.props.overWater);
-    const field = new ParticleField({ own: c.own, kinds: wet ? [{ shape: 'circle', color: BONE }, { shape: 'circle', color: 0x8fb3cf }] : [{ shape: 'circle', color: BONE }], cap: 72 });
+    const field = new ParticleField({ own: c.own, kinds: [{ shape: 'circle', color: BONE }], cap: 72, markUnit: c.scale });
     cyl.add(field.group);
-    // Over water: a layer of water along the barrel's floor, the gas (and the vapour leaving the water) in the room above it.
-    let water = null;
-    if (wet) {
-      water = mesh(c, new THREE.BoxGeometry(len * 0.97, dia * 0.22, dia * 0.6), c.own(new THREE.MeshStandardMaterial({ color: 0x4a6f8c, roughness: 0.15, metalness: 0.1, transparent: true, opacity: 0.55, depthWrite: false })), { cast: false });
-      water.position.y = r - dia * 0.31 + dia * 0.11;
-      cyl.add(water);
-    }
+    // The hole: a dark ring in the right-hand wall, half-way along it, where the particles the stopwatch lets out leave.
+    const hw = (cw - 2) * s;
+    const holeRing = mesh(c, new THREE.TorusGeometry(hu * s * 0.07, 0.0012, 6, 18), c.mats.labSteel, { cast: false });
+    holeRing.rotation.y = Math.PI / 2;
+    holeRing.position.set(hw / 2 - 0.012, lidH / 2, 0);
+    cyl.add(holeRing);
+    const holeDisc = mesh(c, new THREE.CircleGeometry(hu * s * 0.07, 18), c.own(new THREE.MeshBasicMaterial({ color: 0x050504 })), { cast: false });
+    holeDisc.rotation.y = Math.PI / 2;
+    holeDisc.position.set(hw / 2 - 0.0125, lidH / 2, 0);
+    cyl.add(holeDisc);
     group.add(cyl);
     items.push({ i, field, w: (cw - 2) * s, d: hu * s });
   }
@@ -260,7 +309,7 @@ function dressPinhole(f, state, c) {
       if (!ch) return;
       const count = Math.round(24 * ch.left);
       const box3 = { x0: -it.w / 2 + 0.014, x1: it.w / 2 - 0.014, y0: 0.006, y1: lidH - 0.006, z0: -it.d / 2 + 0.014, z1: it.d / 2 - 0.014 };
-      it.field.set({ box: box3, radius: 0.0045, groups: [{ count, speeds: speedQuantiles(ch.gas, live.props.T ?? 300, Math.max(count, 1)), species: ch.gas }] });
+      it.field.set({ box: box3, radius: 0.0045, groups: [{ count, speeds: speedQuantiles(ch.gas, live.props.T ?? 300, Math.max(count, 1)), species: ch.gas }], hole: { x: box3.x1, y: (box3.y0 + box3.y1) / 2, z: 0 } });
     });
   };
   group.userData.tick = (dt, still) => items.forEach(it => it.field.tick(dt, still));
@@ -284,7 +333,7 @@ function dressCommon(f, state, c) {
   const cyl = new THREE.Group();
   cyl.position.set(p.x, c.ground + 0.002, p.z);
   cyl.add(buildLid(wu * s, tankH * s, lidH, { mats: c.mats }));
-  const field = new ParticleField({ own: c.own, kinds: SHAPES.map(shape => ({ shape, color: BONE })), cap: 72 });
+  const field = new ParticleField({ own: c.own, kinds: SHAPES.map(shape => ({ shape, color: BONE })), cap: 72, markUnit: c.scale });
   cyl.add(field.group);
   group.add(cyl);
   const W = wu * s;
@@ -325,6 +374,13 @@ export function gasDress(f, state, c) {
     const p = toPlate({ x: box.x0 + f.size.w / 2, y: ty + 2.7 });
     lid.position.set(p.x, c.ground + 0.002, p.z);
     group.add(lid);
+    if (f.props.lens) {
+      const read = st => { const r = tubeRead(st, f.id); const shut = Boolean(f.props.gate) && !isRevealed(st, f.id) && !isCommitted(st, f.props.gate, f); const gated = shut || ((f.props.hideUntilCommit || []).includes('ring') && !isRevealed(st, f.id) && !(f.props.gate && isCommitted(st, f.props.gate, f))); return { ends: r.ends, fa: r.fronts[0], fb: r.fronts[1], L: r.length, ring: r.ringFromLeft, met: r.met, gated }; };
+      const lens = dressTubeLens(f, state, c, read);
+      group.add(lens);
+      group.userData.sync = (live, st) => lens.userData.sync(live, st);
+      group.userData.tick = (dt, still) => lens.userData.tick(dt, still);
+    }
     return group;
   }
   return null;

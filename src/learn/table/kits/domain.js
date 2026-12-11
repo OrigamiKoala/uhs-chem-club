@@ -17,11 +17,11 @@ import * as THREE from 'three';
 import { registerKit } from './registry.js';
 import {
   planHubJoin, hubPairable, paintHubKind, printedHub, faceKeyHub, paintHubLink, hubLinkRods, paintHubFixture, settleHubs,
-  HUB_R, ARM_R, turnOf, tiltOf, flipHubPiece, openingView, hubRead, pickedAngle, pickedSequence
+  HUB_R, ARM_R, turnOf, tiltOf, flipHubPiece, openingView, hubRead, pickedAngle, pickedSequence, domainPushes, PUSH_R, pushWidth
 } from './domain-hub.js';
 import {
   planFieldJoin, fieldPairable, runPlates, paintFieldKind, printedField, faceKeyField, paintFieldFixture, fieldTapZones, MOL_RECT, STREAM_RECT,
-  molRead, dmolPose, restVectors, viewFor, isFieldMol, arrowsOn, pairShare
+  molRead, dmolPose, restVectors, viewFor, isFieldMol, arrowsOn, pairShare, bondPairs
 } from './domain-field.js';
 import { buildMolModel } from '../../engine/ligar-mol3d.js';
 import { YAW0 } from './domain-draw.js';
@@ -117,7 +117,8 @@ function piece3d(p, state, c) {
         arrows: arrowsOn(state, p) ? read.dip.arrows : null,
         net: arrowsOn(state, p) && net ? (pose.turned ? [-1, 0, 0] : (p.props.flipped ? [-net[0], net[1], -net[2]] : net)) : null,
         orbitals: p.props.orbitals || null,
-        pair: (p.props.show || []).includes('pair') ? pairShare(read) : null
+        pair: (p.props.show || []).includes('pair') ? pairShare(read) : null,
+        pairs: (p.props.show || []).includes('pairs') ? bondPairs(read) : null
       }, tile.userData.height);
       tile.add(model);
       if (model.userData.tick) tile.userData.tick = model.userData.tick;
@@ -168,6 +169,9 @@ function buildHubAngle3D(f, state, c) {
   const root = new THREE.Group();
   const arcMat = c.own(new THREE.MeshBasicMaterial({ color: 0xf2a629 }));
   const ringMat = c.own(new THREE.MeshBasicMaterial({ color: 0xf2a629, side: THREE.DoubleSide }));
+  const eMat = c.own(new THREE.MeshStandardMaterial({ color: 0xf2ecdf, roughness: 0.35 }));
+  const pushMat = c.own(new THREE.MeshStandardMaterial({ color: 0xb8afa0, roughness: 0.6 }));
+  let why = null;
 
   let arcMesh = null;
   const selRings = [];
@@ -200,6 +204,7 @@ function buildHubAngle3D(f, state, c) {
     const hubId = _f.props?.hub;
     const hub = st.pieces?.[hubId];
     if (arcMesh) { root.remove(arcMesh); arcMesh.geometry.dispose(); arcMesh = null; }
+    if (why) { root.remove(why); why.traverse(o => o.geometry?.dispose?.()); why = null; }
     for (const r of selRings) r.visible = false;
     if (sprite) sprite.visible = false;
     if (!hub) return;
@@ -213,6 +218,31 @@ function buildHubAngle3D(f, state, c) {
     const plHub = toPlate(hub.at);
     const hubCenter = new THREE.Vector3(plHub.x, ground + HUB_R * s * 2.4, plHub.z);
     const bondDist = 18.0 * s;
+
+    // Fix G: each bond's shared pair as two electrons halfway out along it (one pair per rod), and the pushes between neighbouring
+    // pairs as arcs round the hub, thicker where the pairs are closer (`domainPushes`, the same arcs the flat plate draws).
+    why = new THREE.Group();
+    const eGeo = new THREE.SphereGeometry(0.55 * s, 10, 8);
+    r.plan.vectors.forEach((vec, i) => {
+      if (vec.kind === 'lone') return;
+      const dir = rotatedDir(vec.v, yaw, tilt);
+      const side = new THREE.Vector3().crossVectors(dir, Math.abs(dir.y) < 0.9 ? new THREE.Vector3(0, 1, 0) : new THREE.Vector3(1, 0, 0)).normalize();
+      const mult = r.arms[i]?.props?.mult || 1;
+      for (let k = 0; k < mult; k++) {
+        const mid = hubCenter.clone().addScaledVector(dir, bondDist * 0.55).addScaledVector(side, (k - (mult - 1) / 2) * 1.4 * s);
+        for (const sg of [-1, 1]) {
+          const e = new THREE.Mesh(eGeo, eMat);
+          e.position.copy(mid).addScaledVector(dir, sg * 0.7 * s);
+          why.add(e);
+        }
+      }
+    });
+    for (const push of domainPushes(r.plan)) {
+      const pts = push.dirs.map(d => hubCenter.clone().addScaledVector(rotatedDir(d, yaw, tilt), PUSH_R * s));
+      const tube = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 16, 0.2 * s * pushWidth(push.k), 6, false), pushMat);
+      why.add(tube);
+    }
+    root.add(why);
 
     // Position helper for any piece in the 3-atom sequence
     const posOf = id => {

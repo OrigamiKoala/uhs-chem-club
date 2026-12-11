@@ -1,15 +1,17 @@
 /**
  * tallow-explainers.js — Custom animated explainers for Tallow (Unit 1) reward cards:
- *   - rutherford-beam: closeup particles zooming past/bouncing off the nucleus (no text inside).
+ *   - rutherford-beam: closeup particles passing an atom, turned by the push of its nucleus (no text inside).
  *   - charge-plates: closeup proton deflecting toward − plate while neutron flies straight through.
  *   - shell-fill: electrons added to a nucleus in succession, filling shells 2 -> 8 -> 1.
- *   - mg-cation: two valence electrons leaving Mg, smiley face on stable nucleus + stability text.
+ *   - mg-cation: two valence electrons leaving Mg, with the pull on each shell drawn (no text inside).
  */
 
 const AMBER = '#e59b24';
 const AMBER_SOFT = 'rgba(229, 155, 36, 0.28)';
-const BLUE = '#7dd3fc';
-const STEEL = '#94a3b8';
+/** An electron, and a fired particle: warm pale, never cyan (DESIGN.md bans it). */
+const ELECTRON = '#efe8da';
+const SHOT = '#d9cba8';
+const STEEL = '#8a8178';
 const INK = '#e8e2d5';
 const BG = '#12100d';
 
@@ -43,108 +45,73 @@ function runLoop(cv, still, draw) {
   return () => { dead = true; cancelAnimationFrame(raf); };
 }
 
-/** 1. Rutherford beam closeup — no text inside the canvas. */
+/**
+ * 1. Rutherford beam close-up, no text inside the canvas. Each + particle is traced under the push of the + nucleus, a force that grows
+ * as 1/r² close in and is cancelled by the atom's own electrons further out (screened, so a shot through the outer atom goes nearly
+ * straight). A shot aimed close slows, turns and leaves at a wide angle; the one aimed dead on stops short of the nucleus and comes
+ * back. Nothing touches the nucleus: the turn is the push (tallow-why-audit fix H).
+ */
 export function mountRutherfordBeam(view, still) {
   const { cv, ctx, dpr, getDims } = makeCanvas(view, 200);
-  // Predefined trajectories: { yFrac, offset, mode: 'through' | 'deflect' | 'bounce', sign }
-  const shots = [
-    { yOff: -0.34, phase: 0.00, mode: 'through' },
-    { yOff:  0.28, phase: 0.22, mode: 'through' },
-    { yOff: -0.14, phase: 0.45, mode: 'deflect', sign: -1 },
-    { yOff:  0.00, phase: 0.68, mode: 'bounce' },
-    { yOff:  0.15, phase: 0.90, mode: 'deflect', sign: 1 },
-    { yOff: -0.26, phase: 1.12, mode: 'through' },
-    { yOff:  0.35, phase: 1.35, mode: 'through' }
-  ];
-  const PERIOD = 2.6;
+  // Paths in the atom's own units (nucleus at the origin, the shot coming in along +x at speed 1), integrated once.
+  const K = 0.1; const SCREEN = 0.07;
+  const trace = (b) => {
+    let x = -1.35; let y = b; let vx = 1; let vy = 0;
+    const pts = [[x, y]];
+    const dt = 0.002;
+    for (let i = 0; i < 4000; i++) {
+      const r = Math.hypot(x, y);
+      const f = (K / (r * r)) * Math.exp(-r / SCREEN) * (1 + r / SCREEN);
+      vx += (f * x / r) * dt; vy += (f * y / r) * dt;
+      x += vx * dt; y += vy * dt;
+      if (i % 6 === 0) pts.push([x, y]);
+      if (Math.abs(x) > 1.45 || Math.abs(y) > 1.1) break;
+    }
+    return pts;
+  };
+  const shots = [-0.42, 0.31, -0.19, 0.0, 0.055, -0.3, 0.4, 0.36, -0.07, 0.24].map((b, i) => {
+    const pts = trace(b === 0 ? 0.0004 : b);
+    const last = pts[pts.length - 1];
+    const turned = Math.abs(Math.atan2(last[1] - b, last[0] + 1.35)) > 0.25 || last[0] < 0;
+    return { pts, phase: i * 0.27, turned };
+  });
+  const PERIOD = 3.0;
 
   return runLoop(cv, still, (t) => {
     const { w, h } = getDims();
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.fillStyle = BG;
     ctx.fillRect(0, 0, w, h);
+    const cx = w * 0.5;
+    const cy = h * 0.5;
+    const unit = Math.min(w * 0.34, h * 0.44);
+    const X = x => cx + x * unit;
+    const Y = y => cy + y * unit;
 
-    const cx = w * 0.60;
-    const cy = h * 0.50;
-    const atomR = Math.min(w * 0.28, h * 0.44);
-    const nucR = 9;
-
-    // Outer atom boundary (mostly empty space)
-    ctx.strokeStyle = 'rgba(148, 163, 184, 0.26)';
-    ctx.lineWidth = 1.5;
+    // The atom's edge (its electrons, far out) and its nucleus, small and solid.
+    ctx.strokeStyle = 'rgba(184, 175, 160, 0.22)';
+    ctx.lineWidth = 1.2;
     ctx.setLineDash([5, 5]);
-    ctx.beginPath();
-    ctx.arc(cx, cy, atomR, 0, Math.PI * 2);
-    ctx.stroke();
+    ctx.beginPath(); ctx.arc(cx, cy, unit * 0.55, 0, Math.PI * 2); ctx.stroke();
     ctx.setLineDash([]);
-
-    // Faint inner shell
-    ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
-    ctx.beginPath();
-    ctx.arc(cx, cy, atomR * 0.52, 0, Math.PI * 2);
-    ctx.stroke();
-
-    // Dense central nucleus
-    const grad = ctx.createRadialGradient(cx, cy, 1, cx, cy, nucR * 2.2);
-    grad.addColorStop(0, '#fde68a');
-    grad.addColorStop(0.45, AMBER);
-    grad.addColorStop(1, 'rgba(229, 155, 36, 0)');
-    ctx.fillStyle = grad;
-    ctx.beginPath();
-    ctx.arc(cx, cy, nucR * 2.2, 0, Math.PI * 2);
-    ctx.fill();
-
     ctx.fillStyle = AMBER;
-    ctx.beginPath();
-    ctx.arc(cx, cy, nucR, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.beginPath(); ctx.arc(cx, cy, 3, 0, Math.PI * 2); ctx.fill();
 
-    // Draw zoomed particles & trails
     for (const s of shots) {
-      const u = ((t + s.phase) % PERIOD) / PERIOD; // 0..1
-      const startX = w * 0.05;
-      const endX = w * 0.96;
-      const y0 = cy + s.yOff * h;
-      const hitU = (cx - nucR * 1.4 - startX) / (endX - startX);
-
-      const posAt = (p) => {
-        if (s.mode === 'through') {
-          return { x: startX + (endX - startX) * p, y: y0 };
-        }
-        if (s.mode === 'deflect') {
-          const x = startX + (endX - startX) * p;
-          if (p <= hitU) return { x, y: y0 };
-          const k = (p - hitU) / (1 - hitU);
-          return { x, y: y0 + s.sign * k * k * h * 0.34 };
-        }
-        // Bounce off the nucleus
-        if (p <= hitU) {
-          return { x: startX + (endX - startX) * p, y: y0 };
-        }
-        const k = (p - hitU) / (1 - hitU);
-        const bx = cx - nucR * 1.4 - k * (cx - startX) * 1.05;
-        const by = y0 - k * h * 0.14;
-        return { x: bx, y: by };
-      };
-
-      const cur = posAt(u);
-      // Faint trail
-      ctx.strokeStyle = s.mode === 'bounce' ? 'rgba(251, 191, 36, 0.55)' : 'rgba(125, 211, 252, 0.35)';
-      ctx.lineWidth = s.mode === 'bounce' ? 2.4 : 1.6;
-      ctx.beginPath();
-      const trailSteps = 12;
-      for (let i = 0; i <= trailSteps; i++) {
-        const pu = Math.max(0, u - 0.12 * (1 - i / trailSteps));
-        const pt = posAt(pu);
-        if (i === 0) ctx.moveTo(pt.x, pt.y); else ctx.lineTo(pt.x, pt.y);
+      const n = s.pts.length;
+      const u = still ? 0.62 : ((t / PERIOD + s.phase) % 1);
+      const k = Math.min(n - 1, Math.floor(u * n));
+      // The track so far, fading toward its start.
+      ctx.lineWidth = s.turned ? 2 : 1.4;
+      for (let j = Math.max(1, k - 40); j <= k; j++) {
+        ctx.strokeStyle = s.turned ? `rgba(229, 155, 36, ${0.6 * (1 - (k - j) / 40)})` : `rgba(217, 203, 168, ${0.4 * (1 - (k - j) / 40)})`;
+        ctx.beginPath();
+        ctx.moveTo(X(s.pts[j - 1][0]), Y(s.pts[j - 1][1]));
+        ctx.lineTo(X(s.pts[j][0]), Y(s.pts[j][1]));
+        ctx.stroke();
       }
-      ctx.stroke();
-
-      // Particle dot
-      ctx.fillStyle = s.mode === 'bounce' ? '#fde68a' : BLUE;
-      ctx.beginPath();
-      ctx.arc(cur.x, cur.y, s.mode === 'bounce' ? 5 : 4, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.fillStyle = s.turned ? '#f0c27a' : SHOT;
+      ctx.beginPath(); ctx.arc(X(s.pts[k][0]), Y(s.pts[k][1]), s.turned ? 3 : 2.8, 0, Math.PI * 2); ctx.fill();
     }
   });
 }
@@ -200,7 +167,7 @@ export function mountChargePlates(view, still) {
 
     // Neutron trajectory: straight through
     const nY = midY - 12;
-    ctx.strokeStyle = 'rgba(148, 163, 184, 0.45)';
+    ctx.strokeStyle = 'rgba(184, 175, 160, 0.45)';
     ctx.lineWidth = 2;
     ctx.setLineDash([4, 4]);
     ctx.beginPath();
@@ -269,7 +236,7 @@ export function mountShellFill(view, spec, still) {
 
     // Shell rings
     radii.forEach((rr) => {
-      ctx.strokeStyle = 'rgba(148, 163, 184, 0.38)';
+      ctx.strokeStyle = 'rgba(184, 175, 160, 0.38)';
       ctx.lineWidth = 1.5;
       ctx.beginPath();
       ctx.arc(cx, cy, rr, 0, Math.PI * 2);
@@ -306,7 +273,7 @@ export function mountShellFill(view, spec, still) {
         ctx.arc(ex, ey, 10, 0, Math.PI * 2);
         ctx.fill();
       }
-      ctx.fillStyle = p < 1 ? '#fde68a' : BLUE;
+      ctx.fillStyle = p < 1 ? '#f0c27a' : ELECTRON;
       ctx.beginPath();
       ctx.arc(ex, ey, 5, 0, Math.PI * 2);
       ctx.fill();
@@ -314,10 +281,15 @@ export function mountShellFill(view, spec, still) {
   });
 }
 
-/** 4. Magnesium cation animation: 2 outer electrons leave, smiley face on stable Mg2+ nucleus. */
+/**
+ * 4. Magnesium losing its two outer electrons, no text inside the canvas. A line runs from the nucleus to every electron, as thick as
+ * the charge that pulls it in: +12 less the electrons on the shells inside it, so +12 on the first shell, +10 on the second and only
+ * +2 on the third. The two thin-held outer electrons leave; the thick-held eight stay (tallow-why-audit fix H).
+ */
 export function mountMgCation(view, still) {
   const { cv, ctx, dpr, getDims } = makeCanvas(view, 220);
   const PERIOD = 5.2;
+  const PULL = 'rgba(159, 191, 106, 0.85)';
 
   return runLoop(cv, still, (t) => {
     const { w, h } = getDims();
@@ -326,98 +298,45 @@ export function mountMgCation(view, still) {
     ctx.fillRect(0, 0, w, h);
 
     const cx = w * 0.5;
-    const cy = h * 0.46;
-    const r1 = 30;
-    const r2 = 54;
-    const r3 = 78;
-
-    const u = still ? 0.72 : (t % PERIOD) / PERIOD;
-    // 0..0.22: intact Mg (2,8,2); 0.22..0.55: 2 valence electrons fly away; 0.55..1: stable Mg2+ with smiley
-    const leaveP = Math.max(0, Math.min(1, (u - 0.22) / 0.33));
+    const cy = h * 0.5;
+    const radii = [30, 56, 84];
+    const counts = [2, 8, 2];
+    const felt = [12, 10, 2];
+    const u = still ? 0.8 : (t % PERIOD) / PERIOD;
+    const leaveP = Math.max(0, Math.min(1, (u - 0.25) / 0.35));
     const easeLeave = 1 - Math.pow(1 - leaveP, 2);
-    const stableA = Math.max(0, Math.min(1, (u - 0.52) / 0.14));
+    const spin = t * 0.35;
 
-    // Inner 2 shells
-    [r1, r2].forEach((rr, idx) => {
-      ctx.strokeStyle = idx === 1 && stableA > 0 ? `rgba(229, 155, 36, ${0.42 + 0.45 * stableA})` : 'rgba(148, 163, 184, 0.42)';
-      ctx.lineWidth = idx === 1 && stableA > 0 ? 2.2 : 1.5;
-      ctx.beginPath();
-      ctx.arc(cx, cy, rr, 0, Math.PI * 2);
-      ctx.stroke();
+    radii.forEach((rr, i) => {
+      ctx.strokeStyle = i === 2 ? `rgba(184, 175, 160, ${0.3 * (1 - leaveP)})` : 'rgba(184, 175, 160, 0.3)';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.arc(cx, cy, rr, 0, Math.PI * 2); ctx.stroke();
     });
 
-    // Outer 3rd shell fades out as valence electrons leave
-    if (leaveP < 0.95) {
-      ctx.strokeStyle = `rgba(148, 163, 184, ${0.35 * (1 - leaveP)})`;
-      ctx.lineWidth = 1.3;
-      ctx.setLineDash([4, 4]);
-      ctx.beginPath();
-      ctx.arc(cx, cy, r3, 0, Math.PI * 2);
-      ctx.stroke();
-      ctx.setLineDash([]);
-    }
-
-    // Inner 2 + 8 electrons orbiting gently
-    const spin = t * 0.45;
-    [[r1, 2, 1], [r2, 8, -0.75]].forEach(([rr, n, dir]) => {
-      for (let i = 0; i < n; i++) {
-        const a = (i / n) * Math.PI * 2 + spin * dir;
-        ctx.fillStyle = BLUE;
-        ctx.beginPath();
-        ctx.arc(cx + Math.cos(a) * rr, cy + Math.sin(a) * rr, 4.5, 0, Math.PI * 2);
-        ctx.fill();
+    radii.forEach((rr, si) => {
+      for (let k = 0; k < counts[si]; k++) {
+        let a = (k / counts[si]) * Math.PI * 2 + spin * (si % 2 ? -0.7 : 1) + si * 0.4;
+        let r = rr;
+        if (si === 2) {
+          // The outer two move off outward; their pull lines stretch thinner and are gone once they are clear.
+          a = k === 0 ? Math.PI * 0.15 : Math.PI * 1.15;
+          r = rr + easeLeave * Math.max(w, h) * 0.5;
+        }
+        const ex = cx + Math.cos(a) * r;
+        const ey = cy + Math.sin(a) * r;
+        const held = si < 2 || leaveP < 0.5;
+        if (held) {
+          ctx.strokeStyle = PULL;
+          ctx.lineWidth = 0.5 + felt[si] * 0.42 * (si === 2 ? 1 - leaveP * 2 : 1);
+          ctx.beginPath(); ctx.moveTo(cx + Math.cos(a) * 15, cy + Math.sin(a) * 15); ctx.lineTo(ex - Math.cos(a) * 5, ey - Math.sin(a) * 5); ctx.stroke();
+        }
+        ctx.fillStyle = si === 2 ? '#f0c27a' : ELECTRON;
+        ctx.beginPath(); ctx.arc(ex, ey, si === 2 ? 5.5 : 4.5, 0, Math.PI * 2); ctx.fill();
       }
     });
 
-    // Two outer valence electrons flying away (left and right)
-    if (leaveP < 1) {
-      [-1, 1].forEach((side) => {
-        const ex = cx + side * (r3 + easeLeave * (w * 0.45));
-        const ey = cy - Math.sin(easeLeave * Math.PI) * 18;
-        ctx.fillStyle = AMBER_SOFT;
-        ctx.beginPath();
-        ctx.arc(ex, ey, 11, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = '#fde68a';
-        ctx.beginPath();
-        ctx.arc(ex, ey, 5.5, 0, Math.PI * 2);
-        ctx.fill();
-      });
-    }
-
-    // Nucleus
     ctx.fillStyle = AMBER;
-    ctx.beginPath();
-    ctx.arc(cx, cy, 18, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Smiley face on nucleus when stable
-    if (stableA > 0) {
-      ctx.save();
-      ctx.globalAlpha = stableA;
-      ctx.fillStyle = '#12100d';
-      ctx.beginPath();
-      ctx.arc(cx - 5.5, cy - 4, 2.2, 0, Math.PI * 2);
-      ctx.arc(cx + 5.5, cy - 4, 2.2, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = '#12100d';
-      ctx.lineWidth = 2.2;
-      ctx.lineCap = 'round';
-      ctx.beginPath();
-      ctx.arc(cx, cy + 1, 7.5, 0.2 * Math.PI, 0.8 * Math.PI);
-      ctx.stroke();
-      ctx.restore();
-    }
-
-    // Bottom text
-    ctx.save();
-    ctx.globalAlpha = Math.max(0.25, stableA);
-    ctx.fillStyle = INK;
-    ctx.font = '600 13px "JetBrains Mono", monospace';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText('Magnesium 2+ has a full outer shell, so it is stable', cx, h - 18);
-    ctx.restore();
+    ctx.beginPath(); ctx.arc(cx, cy, 13, 0, Math.PI * 2); ctx.fill();
   });
 }
 
@@ -440,7 +359,7 @@ export function mountAbsorptionLadder(view, still) {
 
     // Draw energy ladder rungs
     rungs.forEach((ry, idx) => {
-      ctx.strokeStyle = 'rgba(148, 163, 184, 0.55)';
+      ctx.strokeStyle = 'rgba(184, 175, 160, 0.55)';
       ctx.lineWidth = 2;
       ctx.beginPath();
       ctx.moveTo(lx0, ry);
@@ -494,7 +413,7 @@ export function mountAbsorptionLadder(view, still) {
     }
 
     // Electron dot
-    ctx.fillStyle = BLUE;
+    ctx.fillStyle = ELECTRON;
     ctx.beginPath();
     ctx.arc(midX, eY, 7, 0, Math.PI * 2);
     ctx.fill();

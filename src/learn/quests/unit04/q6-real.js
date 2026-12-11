@@ -100,7 +100,7 @@ export const STAGES = [
   /* ---------------------------------------------------------------- 2 */
   (() => {
     const r = rig(RIG, { x: 36, y: 30 }, {
-      cyls: [cyl('a', 'Cylinder 13', 'He')], volumes: SQUEEZE, volumeStart: 1, vmax: 24.6, w: 62, trueSize: true,
+      cyls: [cyl('a', 'Cylinder 13', 'He')], volumes: SQUEEZE, volumeStart: 1, vmax: 24.6, w: 62, trueSize: true, closeUp: 0.06,
       show: { temperature: false, amount: false, ideal: true }
     });
     return {
@@ -143,13 +143,13 @@ export const STAGES = [
   /* ---------------------------------------------------------------- 3 */
   (() => {
     const r = rig(RIG, { x: 36, y: 30 }, {
-      cyls: [cyl('a', 'Cylinder A', 'CO2', { V: HOLD_V, hold: 'V' })], temps: HOT, tempList: 'K', tempStart: 1, vmax: 24.6, w: 62, trueSize: true, attractions: true,
+      cyls: [cyl('a', 'Cylinder A', 'CO2', { V: HOLD_V, hold: 'V' })], temps: HOT, tempList: 'K', tempStart: 1, vmax: 0.55, w: 62, trueSize: true, attractions: true,
       title: `Cylinder A  ${GASES.CO2.sym}, ${HOLD_V} L`, show: { temperature: false, amount: false, volume: false, ideal: true }
     });
     return {
       title: 'Deviations from Ideal Behavior',
       choice: { slot: 'answer', options: ['attractions', 'volume', 'none'] },
-      briefing: 'A 0.5 L cylinder holds 1 mol of CO₂ starting at 250 K. Dashed lines show attractions pulling slow, nearby particles together.',
+      briefing: 'A 0.5 L cylinder holds 1 mol of CO₂ starting at 250 K. Dashed lines join a particle about to hit a wall to the neighbours pulling it back.',
       prompt: 'Why does cold CO₂ at 250 K read lower pressure than the ideal gas law predicts?',
       widget,
       table: gasTable({
@@ -183,7 +183,7 @@ export const STAGES = [
   (() => {
     const r = rig(RIG, { x: 31, y: 32 }, {
       cyls: [cyl('a', 'Cylinder A', 'N2', { V: 2, hold: 'V' }), cyl('b', 'Cylinder B', 'NH3', { V: 2, hold: 'V' }), cyl('c', 'Cylinder C', 'He', { V: 2, hold: 'V' })],
-      temps: COLD, tempList: 'K', tempStart: 1, vmax: 2, compact: true, w: 54, rowH: 14.5, trueSize: true,
+      temps: COLD, tempList: 'K', tempStart: 1, vmax: 2, compact: true, w: 54, rowH: 14.5, trueSize: true, attractions: true,
       show: { gauge: false, volume: false, temperature: false, amount: false, off: true }
     });
     const labels = { a: 'CYLINDER A (N₂)', b: 'CYLINDER B (NH₃)', c: 'CYLINDER C (He)' };

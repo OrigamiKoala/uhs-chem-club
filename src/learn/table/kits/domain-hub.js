@@ -188,6 +188,57 @@ export const protractorReadings = state => Object.values(state.pieces)
   .filter(p => p.kind === 'protractor' && live(p)).map(p => protractorRead(state, p.id)).filter(Boolean);
 
 /* ------------------------------------------------------------------
+   THE PUSHES (why-audit fix G): every domain is a pair of electrons, and neighbouring pairs push on each other
+   ------------------------------------------------------------------ */
+
+/** How far out from the hub the push arcs run, in table units (an arm is `POSE` long). */
+export const PUSH_R = 12;
+const unitV = v => { const m = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / m, v[1] / m, v[2] / m]; };
+const dotV = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const crossV = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+
+/**
+ * The pushes between a hub's neighbouring domains: each pair no further apart than the wider of the two domains' nearest angles. A lone
+ * pair is held by the hub's nucleus alone, so it sits nearer the hub than a bond's pair (drawn at 0.85 of its distance); `k` is how hard
+ * two pairs push, as the inverse square of the distance between them, 1 for two bonds' pairs at the tetrahedral angle. `dirs` are the
+ * points of the arc between them (unit vectors from the hub), for the flat and the solid picture alike.
+ */
+export function domainPushes(plan) {
+  const vs = (plan?.vectors || []).map(x => ({ v: unitV(x.v), lone: x.kind === 'lone' }));
+  const n = vs.length;
+  if (n < 2) return [];
+  const ang = (i, j) => Math.acos(Math.max(-1, Math.min(1, dotV(vs[i].v, vs[j].v))));
+  const least = vs.map((_, i) => Math.min(...vs.map((__, j) => (j === i ? Infinity : ang(i, j)))));
+  const ref = 2 * Math.sin((109.47 * RAD) / 2);
+  const out = [];
+  for (let i = 0; i < n; i++) {
+    for (let j = i + 1; j < n; j++) {
+      const a = ang(i, j);
+      if (a > Math.max(least[i], least[j]) + 3 * RAD) continue;
+      const ri = vs[i].lone ? 0.85 : 1; const rj = vs[j].lone ? 0.85 : 1;
+      const d = Math.hypot(vs[i].v[0] * ri - vs[j].v[0] * rj, vs[i].v[1] * ri - vs[j].v[1] * rj, vs[i].v[2] * ri - vs[j].v[2] * rj);
+      const k = (ref / d) ** 2;
+      // The arc between them; two domains straight across from each other bow round one side.
+      const dirs = [];
+      const A = vs[i].v; const B = vs[j].v;
+      if (a > Math.PI - 0.04) {
+        let mid = crossV(A, Math.abs(A[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0]);
+        mid = unitV(mid);
+        for (let t = 0; t <= 12; t++) { const u = (t / 12) * Math.PI; dirs.push([A[0] * Math.cos(u) + mid[0] * Math.sin(u), A[1] * Math.cos(u) + mid[1] * Math.sin(u), A[2] * Math.cos(u) + mid[2] * Math.sin(u)]); }
+      } else {
+        const so = Math.sin(a) || 1;
+        for (let t = 0; t <= 12; t++) { const u = t / 12; const p = Math.sin((1 - u) * a) / so; const q = Math.sin(u * a) / so; dirs.push(unitV([A[0] * p + B[0] * q, A[1] * p + B[1] * q, A[2] * p + B[2] * q])); }
+      }
+      out.push({ i, j, k, dirs, lone: vs[i].lone || vs[j].lone });
+    }
+  }
+  return out;
+}
+
+/** The width of a push arc for push `k`, as a share of the thickest. */
+export const pushWidth = k => Math.max(0.35, Math.min(2.6, k));
+
+/* ------------------------------------------------------------------
    SETTLING (the kit's `settle`: arms pushed apart round their hub)
    ------------------------------------------------------------------ */
 
@@ -395,7 +446,21 @@ export function paintHubLink(ctx, link, o) {
   const hubPt = arm === o.a ? { x: o.bx, y: o.by } : { x: o.ax, y: o.ay };
   const tip = arm === o.a ? { x: o.ax, y: o.ay } : { x: o.bx, y: o.by };
   if (link.lone) balloon(ctx, hubPt.x, hubPt.y, tip.x, tip.y, Math.max(5, o.sc * 2.4), PLATE_COLORS.dust);
-  else rods(ctx, hubPt.x, hubPt.y, tip.x, tip.y, link.mult || 1, PLATE_COLORS.steel, Math.max(3, o.sc * 1.1));
+  else {
+    const n = link.mult || 1;
+    const gap = Math.max(3, o.sc * 1.1);
+    rods(ctx, hubPt.x, hubPt.y, tip.x, tip.y, n, PLATE_COLORS.steel, gap);
+    // Each rod is one shared pair of electrons (fix G): its two electrons drawn on it, halfway out.
+    const len = Math.hypot(tip.x - hubPt.x, tip.y - hubPt.y) || 1;
+    const ux = (tip.x - hubPt.x) / len; const uy = (tip.y - hubPt.y) / len;
+    const er = Math.max(1.5, o.sc * 0.5);
+    ctx.fillStyle = '#f2ecdf'; ctx.strokeStyle = '#16140f'; ctx.lineWidth = 1;
+    for (let i = 0; i < n; i++) {
+      const off = (i - (n - 1) / 2) * gap;
+      const mx = (hubPt.x + tip.x) / 2 - uy * off; const my = (hubPt.y + tip.y) / 2 + ux * off;
+      for (const s2 of [-1, 1]) { ctx.beginPath(); ctx.arc(mx + ux * er * 1.2 * s2, my + uy * er * 1.2 * s2, er, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
+    }
+  }
   return true;
 }
 
@@ -408,6 +473,23 @@ function paintHubPlate(ctx, f, state, b) {
   const size = Math.max(7, Math.round(2.2 * b.sc));
   const x = b.x1 - 1.5 * b.sc;
   let row = b.y0 + 3.6 * b.sc;
+  // The pushes between neighbouring pairs (fix G), as arcs round the hub, under the arms. At 3D On the solid hub carries them.
+  if (hub && r && r.n >= 2 && !b.bodies) {
+    const view = openingView(r.plan.vectors);
+    const yaw = view.yaw + turnOf(state, hub);
+    const pitch = view.pitch + tiltOf(state, hub);
+    ctx.strokeStyle = '#b8afa0';
+    for (const p of domainPushes(r.plan)) {
+      ctx.lineWidth = Math.max(1, 0.24 * b.sc * pushWidth(p.k));
+      ctx.beginPath();
+      p.dirs.forEach((d, k) => {
+        const q = project(d, yaw, pitch);
+        const px = b.X(hub.at.x + q.x * PUSH_R); const py = b.Y(hub.at.y + q.y * PUSH_R);
+        if (k) ctx.lineTo(px, py); else ctx.moveTo(px, py);
+      });
+      ctx.stroke();
+    }
+  }
   const line = (text, color = PLATE_COLORS.dust) => { plateText(ctx, text, x, row, { size, weight: 700, align: 'right', base: 'middle', color }); row += 2.9 * b.sc; };
   line(`DOMAINS ${r ? r.n : 0}`, PLATE_COLORS.phosphor);
   const read = pickedAngle(state, f.props.hub) || protractorReadings(state).find(q => q.hub === f.props.hub);

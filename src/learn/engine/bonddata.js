@@ -120,3 +120,14 @@ export function coulombIndex(lat) {
 export function byLatticeEnergy(ids) {
   return ids.slice().sort((a, b) => LATTICES[b].energy - LATTICES[a].energy);
 }
+
+/**
+ * How hard a solid's particles shake at `tempC` on a block that melts at `meltC` (why-audit fix C): Lindemann's rule, that a crystal melts
+ * when its particles' shaking reaches a fixed share of the distance between them, and that the size of the shaking grows as the square
+ * root of the absolute temperature. 1 at the melting point; a block at room temperature (20 °C) when nothing heats it. Every picture of a
+ * block or a salt shakes its particles by this share (drawn larger than the real tenth of the spacing, so it can be seen).
+ */
+export function shakeShare(tempC, meltC) {
+  const T = (tempC == null ? 20 : tempC) + 273.15;
+  return Math.sqrt(T / (Math.max(-200, meltC) + 273.15));
+}

@@ -40,6 +40,7 @@ Status values: not started, planned (plan rows written), in progress, done, play
 
 - Status: done (not yet played by the owner, 2026-11-12)
 - Benches done: all ten (`q1-joins` 6, `q2-lattice` 8, `q3-distance` 5, `q4-dots` 10 (rebuilt 2026-11-21), `q5-resonance` 8, `q6-shape` 10, `q7-polarity` 5, `q8-hybrid` 9, `q9-orbitals` 7, `boss-warden` 5; 73 stages total). Cold-read review run across `q1-joins` through `boss-warden` and findings applied; `src/learn/glossary/ligar.js` and `tour-ligar.js` updated; Record completed in `worlds/unit03-ligar.md`.
+- Why-audit (2026-12-10, `ligar-why-audit.md`): particle-scale causes now played on 7 groups of stages (electrons on the bond track, a close-up of each join, heat as shaking, spread electrons in resonance, domain pushes, shared pairs on polar bonds).
 
 ### Mirrowen (`unit06`)
 
@@ -70,6 +71,7 @@ Status values: not started, planned (plan rows written), in progress, done, play
 
 - Status: done (2026-11-12; not yet played by the owner)
 - Benches done: all seven (`q1-knocks` 7, `q2-laws` 6, `q3-ideal` 6, `q4-mixtures` 5, `q5-speed` 7, `q6-real` 4, `boss-compressor` 5; 40 stages total). Cold-read review run after `q1-knocks` and on the whole finished world; findings fixed or listed under "Still weak" in `worlds/unit04-bellows.md`.
+- Why-audit (2026-12-10): `bellows-why-audit.md`. 19 stages showed a phenomenon without its particle-scale cause; all 19 now play it (strikes marked on the walls, the gas moving at 3D Off with each particle at its own speed, strike and push-per-strike bars, a free piston driven out, each gas its own crowd, vapour leaving and returning to the water, particles escaping through the pinhole, molecules in the diffusion tube, true-size particles, a close-up of the squeezed gas and the pull at the wall). Held by `tools/verify-bellows-why.mjs` and `verify:visuals`.
 - Stopped at:
 
 ### Tallow (`unit01`)
@@ -77,6 +79,7 @@ Status values: not started, planned (plan rows written), in progress, done, play
 - Status: done (2026-11-12; not yet played by the owner)
 - Benches done: `q1-grain` (8; cold-read review run and applied; `paintReader` updated to print mass only), `q2-core` (7; stage 8 cut and archived; `TRADE_TEXT` updated and cased samples blocked from tester), `q3-catalogue` (6; stage 1 cut and archived; stage 5 uses pre-tested reference cards; stage 6 card fixed in place), `q4-ledger` (8; briefings, labels, and prompts updated), `q5-assay` (5; cut 7 stages and archived, added stage 5 *Name the Element*, updated `mass.js` display rows and `element` card support), `q6-weigh` (8; cut old stage 6 and archived, added stage 3 *The Same Number of Atoms*, added worked cases to typed stages), `boss-hopper` (5; prompts, labels, hints, and rewards updated), `src/learn/glossary/tallow.js` created and registered, `src/learn/table/tour.js` updated. Whole-world cold-read review run and applied.
 - Checks: `verify:tallow` (`TALLOW OK`), `verify:teaching` (`TEACHING (MIRROWEN) OK`), `verify:bench` (`BENCHES OK`), `verify:story` (`STORY INTEGRITY OK`), `verify:learn` (0 `unit01` failures; 4 pre-existing unrelated failures in `unit02/q10-wavefunctions`, `unit09/q2-scale`, `unit09/q3-weak`), `verify:table` (all 47 `unit01` stages `ok`), `verify:docs` (2 expected `PRODUCT.md` count mismatches for close-out), `npm run build` (passed).
+- Why-audit (2026-12-10): `tallow-why-audit.md`. 10 stages showed a phenomenon without its particle-scale cause; all 10 now play it, and so do the boss's phases 4 and 5, which share the instruments (shots flying through the foil, particles bending between the plates, a close-up of the electron test with the pull of each core, shell rows on the element cards, the pull on each shell, atoms sorting in the spectrometer, quarter-mole tokens on the balance), and three reward pictures were corrected. Held by `tools/verify-tallow-why.mjs` and `verify:visuals`.
 - Stopped at:
 
 ### Kettle (`unit07`)

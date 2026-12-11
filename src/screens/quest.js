@@ -21,7 +21,7 @@ import { playCinematic } from '../ui/cinematic.js';
 import { renderGardensMap } from '../ui/gardens-map.js';
 import { createTransmissionElement } from '../ui/transmission.js';
 import { QUEST1_STORY } from '../story/quest1.js';
-import { renderFieldManualModal } from '../ui/field-manual.js';
+import { openFieldManualModal } from '../ui/field-manual.js';
 import { runWithLoading } from '../ui/loading-screen.js';
 import { mountErebusWalk } from '../pixel/world-walk.js';
 
@@ -1279,7 +1279,7 @@ export function renderQuest(container) {
     document.getElementById('modal-bridge-btn')?.addEventListener('click', () => go('#/bridge'));
     document.getElementById('modal-standings-btn')?.addEventListener('click', () => go('#/leaderboard'));
     document.getElementById('debrief-open-manual-btn')?.addEventListener('click', () => {
-      renderFieldManualModal(document.body);
+      openFieldManualModal(session);
     });
 
     // Pull the authoritative XP total once the run is banked.

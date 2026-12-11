@@ -44,6 +44,7 @@
  * through `ctx` and nothing else.
  */
 
+import { testerRunRect } from '../../table/kits/test-closeup.js';
 import { createRunner, stateFromScript } from '../../engine/stagerunner.js';
 import { remember, recall } from '../../engine/predict.js';
 import { atomTable, piecesIn, needleReading, behaviourOf } from '../../table/kits/atoms.js';
@@ -173,7 +174,7 @@ export const STAGES = [
     predict: true,
     briefing: {
       speaker: SPEAKER,
-      body: 'To find out what is inside an atom, fast particles are fired at a very thin metal foil. A particle that meets something heavy bounces off; one that meets nothing goes straight on.'
+      body: 'To find out what is inside an atom, fast particles are fired at a very thin metal foil. A particle that meets something heavy is turned back; one that meets nothing goes straight on.'
     },
     prompt: 'Which picture of the atom do you expect the experiment to support?',
     widget: { type: 'table', label: 'The bench' },
@@ -260,8 +261,8 @@ export const STAGES = [
       return {
         log: 'Per 40 particles: most through, 2 turned aside, 1 straight back.',
         title: 'The Nucleus',
-        body: `${verdict}Nearly every particle went straight through a mostly empty atom, while the few that came back hit a small, heavy center: the nucleus.`,
-        model: { type: 'rutherford-beam', caption: 'Most high-energy particles pass straight through the empty space; the few that hit the tiny dense nucleus bounce back.' }
+        body: `${verdict}Nearly every particle went straight through a mostly empty atom, while the few that came back met a small, heavy center: the nucleus.`,
+        model: { type: 'rutherford-beam', caption: 'Most particles pass straight through the empty space; the few that pass close to the tiny, dense nucleus are turned aside, and one aimed straight at it is sent back.' }
       };
     }
   },
@@ -420,7 +421,7 @@ export const STAGES = [
     briefing: {
       speaker: SPEAKER,
       see: 'electron-transfer',
-      body: 'Electrons in the outermost shell are valence electrons. The electron transfer test brings a partner atom up to a sample and shows whether an outer electron leaves the sample, joins it, or neither.'
+      body: 'Electrons in the outermost shell are valence electrons. The electron transfer test holds a sample between a sodium atom and a chlorine atom and shows whether an outer electron leaves the sample, joins it, or neither.'
     },
     prompt: 'What does each sample do in the electron transfer test?',
     widget: { type: 'table', label: 'The bench' },
@@ -433,14 +434,17 @@ export const STAGES = [
         specimen('s5', 'SAMPLE E', 92, 12, { p: 9, n: 10, rings: [2, 7] })
       ],
       zones: {
-        slots: [{ id: 'tester', label: 'Test slot', at: { x: 66, y: 53 } }],
+        slots: [{ id: 'tester', label: 'Test slot', at: { x: 11, y: 53 } }],
         trays: [
-          specimenTray('gives', 'Loses an electron', 21, 38, 38, 14),
-          specimenTray('takes', 'Gains an electron', 60, 38, 38, 14),
-          specimenTray('inert', 'No change', 99, 38, 38, 14)
+          specimenTray('gives', 'Loses an electron', 21, 34, 38, 14),
+          specimenTray('takes', 'Gains an electron', 60, 34, 38, 14),
+          specimenTray('inert', 'No change', 99, 34, 38, 14)
         ]
       },
-      fixtures: [{ id: 'tester', kind: 'tester', label: 'Electron transfer test', runLabel: 'Run Test', at: { x: 96, y: 54 }, size: { w: 40, h: 16 }, props: { slot: 'tester' } }]
+      fixtures: [{
+        id: 'tester', kind: 'tester', label: 'Electron transfer test', runLabel: 'Run Test', at: { x: 70.5, y: 52.5 }, size: { w: 97, h: 22 },
+        props: { slot: 'tester', runRect: testerRunRect(97, 22) }
+      }]
     }),
     hints: [
       'Drop each sample into the electron transfer test slot and press "Run Test".',
