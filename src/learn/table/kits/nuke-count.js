@@ -16,7 +16,8 @@
 
 import { countsOf, tracksOf, SOURCES, SHIELDS, scatter } from '../../engine/nucdata.js';
 import { registerFixture, registerPiece } from './nuke-registry.js';
-import { C, frameOf, say, title, foot, progress, clamp, lerp, box, key, keyRow, gammaWave, commas, signed } from './nuke-draw.js';
+import { C, frameOf, say, title, foot, progress, clamp, lerp, box, key, keyRow, gammaWave, commas, signed, fadeTo } from './nuke-draw.js';
+import { paintScene, sceneDress, since } from './lantern-scene.js';
 
 const seated = (state, slotId) => (slotId ? Object.values(state.pieces).find(p => p.zone === `slot:${slotId}`) || null : null);
 
@@ -111,84 +112,132 @@ function windowOf(f) {
 }
 const SHIELD_T = { open: 0, paper: 0.35, aluminium: 1.6, lead: 4.2 };
 
-/** Atoms of the sample, drawn as a block of discs moving faster the hotter it is. */
-function drawSample(ctx, F, W, src, grams, temp, clock) {
-  const S = SOURCES[src];
-  const cols = grams >= 3 ? 5 : grams > 1 ? 4 : 3;
-  const rows = grams >= 3 ? 6 : grams > 1 ? 5 : 4;
-  // Clear visual contrast between -40 °C (slow), 20 °C (steady), and 300 °C (vigorous).
+/** Atoms the window draws for a sample: 12 for every gram (a stated drawing scale), so a bigger sample is drawn with more atoms. */
+export const ATOMS_PER_GRAM = 12;
+/** The grid the sample's atoms sit on: columns and rows for `grams`. */
+function sampleGrid(grams) {
+  const n = Math.max(1, Math.round(grams)) * ATOMS_PER_GRAM;
+  const cols = n <= 12 ? 3 : n <= 24 ? 4 : 6;
+  return { n, cols, rows: Math.ceil(n / cols) };
+}
+/** Where atom `k` of the sample is at `clock`: it shakes about its place, faster and wider the hotter it is. */
+function atomAt(W, grams, temp, clock, k) {
+  const { cols, rows } = sampleGrid(grams);
   const tNorm = clamp((temp + 60) / 360, 0.05, 1);
-  const amp = 0.05 + tNorm * 0.34;
+  // At most 0.18 of a place each way, so neighbours (radius 0.3 of a place) never overlap.
+  const amp = 0.04 + tNorm * 0.14;
   const freq = 6 + tNorm * 36;
   const gx = (W.sw - 2) / cols; const gy = (W.wh - 5) / rows;
-  for (let i = 0; i < cols; i++) for (let j = 0; j < rows; j++) {
-    const k = i * rows + j;
-    const x = W.sx + 1 + gx * (i + 0.5) + Math.sin(clock * freq + k * 1.9) * amp * gx;
-    const y = W.wy + 3.2 + gy * (j + 0.5) + Math.cos(clock * (freq * 0.85) + k * 2.7) * amp * gy;
-    ctx.fillStyle = S && Object.keys(S.lines).length ? '#9a8260' : '#736d64';
-    ctx.beginPath(); ctx.arc(F.x(x), F.y(y), Math.max(1.6, F.len(Math.min(gx, gy) * 0.3)), 0, Math.PI * 2); ctx.fill();
+  const i = k % cols; const j = Math.floor(k / cols);
+  return {
+    x: W.sx + 1 + gx * (i + 0.5) + Math.sin(clock * freq + k * 1.9) * amp * gx,
+    y: W.wy + 3.2 + gy * (j + 0.5) + Math.cos(clock * (freq * 0.85) + k * 2.7) * amp * gy,
+    r: Math.min(gx, gy) * 0.3
+  };
+}
+
+/** Atoms of the sample: balls shaking faster the hotter it is; an atom whose nucleus has just fired is ringed, the ring widening as it fades. */
+function sampleShapes(out, W, src, grams, temp, clock, fired) {
+  const S = SOURCES[src];
+  const { n } = sampleGrid(grams);
+  const c = S && Object.keys(S.lines).length ? '#9a8260' : '#736d64';
+  for (let k = 0; k < n; k++) {
+    const a = atomAt(W, grams, temp, clock, k);
+    out.push({ t: 'ball', x: a.x, y: a.y, r: a.r, c, z: 0 });
+    const age = fired.get(k);
+    if (age != null) out.push({ t: 'ring', x: a.x, y: a.y, r: a.r * (1.4 + age * 3), c: fadeTo(C.amber, age / 0.35), w: 0.22, z: a.r });
   }
-  say(ctx, 'Atoms', F.x(W.sx + W.sw / 2), F.y(W.wy + 1.8), F.size(1.5, 6), { align: 'center', color: C.dust });
 }
 
 /**
- * The tracks in the window: a steady stream from the sample's atoms (as many each second as the sample's rate, scaled for the eye), each
- * running right, bent by the plates, stopped by the shield when the planner says so, with a trail of ions.
+ * Tracks a second the window draws for a sample: the same for every atom, so in step with the number of atoms (and so with the grams).
+ * Scaled for the eye from the sample's counts a minute.
  */
-function drawTracks(ctx, F, W, f, src, shield, clock, k) {
-  const lines = tracksOf(src, shield);
+export function tracksPerSecond(src, grams = 1) {
+  const S = SOURCES[src];
+  if (!S) return 0;
+  const total = Object.values(S.lines).reduce((s, r) => s + r, 0);
+  if (!total) return 0;
+  return S.perGram ? clamp(total / 460, 1.5, 4) * Math.max(1, Math.round(grams)) : clamp(total / 220, 1.5, 12);
+}
+
+/** The tracks alive at `clock`: when each was born, which atom fired it, which radiation it is. Pure, from seeded scatter. */
+function liveTracks(f, src, grams, clock) {
+  const lines = tracksOf(src, 'open');
   const total = lines.reduce((s, l) => s + l.rate, 0);
-  if (!total) return;
-  const perSec = clamp(total / 220, 1.5, 12) * (k < 1 ? 0.4 + 0.6 * k : 1);
+  const perSec = tracksPerSecond(src, grams);
+  if (!total || !perSec) return [];
   const life = 0.9;
+  const { n } = sampleGrid(grams);
+  const out = [];
   const i1 = Math.floor(clock * perSec); const i0 = Math.max(0, i1 - Math.ceil(life * perSec) - 1);
-  const sh = SHIELD_T[shield] || 0;
   for (let i = i0; i <= i1; i++) {
     const born = i / perSec + (scatter(`${f.id}:b:${i}`) * 0.5 + 0.5) / perSec;
     const age = clock - born;
     if (age < 0 || age > life) continue;
-    // Which radiation this track is, in proportion to the sample's lines.
     let pick = (scatter(`${f.id}:k:${i}`) * 0.5 + 0.5) * total; let L = lines[0];
     for (const l of lines) { if (pick < l.rate) { L = l; break; } pick -= l.rate; }
+    out.push({ i, born, age, atom: Math.floor((scatter(`${f.id}:a:${i}`) * 0.5 + 0.5) * n) % n, line: L.line, kind: L.kind });
+  }
+  return out;
+}
+/**
+ * The tracks in the window: each leaves the atom that fired it, runs right, bent by the plates, stopped by the shield when the planner
+ * says so, with a trail of ions. A track fades toward the window's black as it ages.
+ */
+function trackShapes(out, W, f, src, shield, k, live, origin) {
+  const lines = tracksOf(src, shield);
+  const life = 0.9;
+  const sh = SHIELD_T[shield] || 0;
+  const inside = q => q.y >= W.wy + 0.5 && q.y <= W.wy + W.wh - 0.5;
+  for (const T of live) {
+    if (k < 1 && (scatter(`${f.id}:q:${T.i}`) * 0.5 + 0.5) > 0.4 + 0.6 * k) continue;
+    const { i, age } = T;
+    const L = lines.find(l => l.line === T.line);
     const passes = (scatter(`${f.id}:p:${i}`) * 0.5 + 0.5) < L.pass;
-    const y0 = W.cy + scatter(`${f.id}:y:${i}`) * (W.wh * 0.28);
+    const o = origin(T);
+    const y0 = o.y; const x0 = o.x; const z = o.r;
     const slope = scatter(`${f.id}:s:${i}`) * 0.05;
     const bend = f.props.plates ? (L.kind === 'alpha' ? 0.0035 : L.kind === 'beta' ? -0.03 : 0) : 0;
-    const x0 = W.sx + W.sw;
     const stopX = shield !== 'open' && !passes ? W.shieldX + (L.kind === 'alpha' ? 0 : sh * (0.3 + 0.5 * (scatter(`${f.id}:d:${i}`) * 0.5 + 0.5))) : W.tubeX + 1;
     const len = stopX - x0;
     const reach = Math.min(len, (age / life) * len * 1.25);
+    if (reach <= 0.05) continue;
     const at = s => ({ x: x0 + s, y: y0 + slope * s + bend * s * s });
-    const fade = clamp(1.4 - age / life, 0, 1);
-    ctx.globalAlpha = fade;
+    const dim = 1 - clamp(1.4 - age / life, 0, 1);
     if (L.kind === 'gamma') {
-      gammaWave(ctx, F, x0, y0, Math.atan(slope), reach, i);
-      if (scatter(`${f.id}:g:${i}`) > 0.6) { const q = at(reach * 0.6); ctx.fillStyle = C.ion; ctx.fillRect(F.x(q.x) - 1, F.y(q.y) - 1, 2.4, 2.4); }
-    } else {
-      ctx.strokeStyle = L.kind === 'alpha' ? C.alpha : C.beta; ctx.lineWidth = L.kind === 'alpha' ? 2 : 1.2;
-      ctx.beginPath();
-      for (let s = 0; s <= reach; s += 0.8) {
-        const q = at(s);
-        if (q.y < W.wy + 0.5 || q.y > W.wy + W.wh - 0.5) break;
-        if (s === 0) ctx.moveTo(F.x(q.x), F.y(q.y)); else ctx.lineTo(F.x(q.x), F.y(q.y));
-      }
-      ctx.stroke(); ctx.lineWidth = 1;
-      // The trail of ions: dense behind an alpha particle, sparse behind a beta particle.
-      const every = L.kind === 'alpha' ? 0.9 : 4.5;
-      ctx.fillStyle = C.ion;
-      for (let s = every * (0.5 + 0.5 * scatter(`${f.id}:o:${i}`)); s <= reach; s += every) {
-        const q = at(s);
-        if (q.y < W.wy + 0.5 || q.y > W.wy + W.wh - 0.5) break;
-        const off = scatter(`${f.id}:i:${i}:${Math.round(s * 10)}`) * 0.7;
-        ctx.fillRect(F.x(q.x) - 1, F.y(q.y + off) - 1, 2, 2);
-      }
+      const ang = Math.atan(slope);
+      out.push({ t: 'wave', x: x0 + Math.cos(ang) * reach / 2, y: y0 + Math.sin(ang) * reach / 2, ang, len: reach, lam: 2.86, amp: 0.55, c: fadeTo(C.gamma, dim), w: 0.2, z });
+      if (scatter(`${f.id}:g:${i}`) > 0.6) { const q = at(reach * 0.6); out.push({ t: 'ball', x: q.x, y: q.y, r: 0.22, c: fadeTo(C.ion, dim), z }); }
+      continue;
     }
-    ctx.globalAlpha = 1;
+    // The track itself: straight in one piece, or (bent by the plates) in short pieces.
+    const c = fadeTo(L.kind === 'alpha' ? C.alpha : C.beta, dim);
+    const w = L.kind === 'alpha' ? 0.32 : 0.18;
+    const piece = bend ? 2.4 : reach;
+    let prev = at(0);
+    for (let s = piece; ; s += piece) {
+      const q = at(Math.min(s, reach));
+      if (!inside(q)) break;
+      out.push({ t: 'seg', x0: prev.x, y0: prev.y, x1: q.x, y1: q.y, c, w, z });
+      prev = q;
+      if (s >= reach) break;
+    }
+    // The trail of ions: dense behind an alpha particle, sparse behind a beta particle (none inside the sample itself).
+    const every = L.kind === 'alpha' ? 1.2 : 4.5;
+    const ion = fadeTo(C.ion, dim);
+    for (let s = every * (0.5 + 0.5 * scatter(`${f.id}:o:${i}`)); s <= reach; s += every) {
+      const q = at(s);
+      if (q.x < W.sx + W.sw) continue;
+      if (!inside(q)) break;
+      const off = scatter(`${f.id}:i:${i}:${Math.round(s * 10)}`) * 0.7;
+      out.push({ t: 'ball', x: q.x, y: q.y + off, r: 0.22, c: ion, z });
+    }
   }
 }
 
-/** A few background tracks from outside: from above and below the window, toward the tube; most stop at a closed housing. */
-function drawBackground(ctx, F, W, f, housed, clock) {
+/** A few background gamma rays from outside: from above and below the window, toward the tube; most stop at a closed housing. */
+function backgroundShapes(out, W, f, housed, clock) {
   const perSec = f.props.housing ? 2.2 : 1.0; const life = 0.9;
   const i1 = Math.floor(clock * perSec);
   for (let i = Math.max(0, i1 - 4); i <= i1; i++) {
@@ -200,20 +249,49 @@ function drawBackground(ctx, F, W, f, housed, clock) {
     const blocked = housed && scatter(`${f.id}:bh:${i}`) > -0.62;
     const stop = blocked ? (fromTop ? W.wy + 3.2 : W.wy + W.wh - 3.2) : y1;
     const k = clamp(age / life * 1.35, 0, 1);
-    ctx.globalAlpha = clamp(1.4 - age / life, 0, 1);
-    gammaWave(ctx, F, tx, y0, fromTop ? Math.PI / 2 : -Math.PI / 2, Math.abs(lerp(y0, stop, k) - y0), i, '#c2ba96');
-    ctx.globalAlpha = 1;
+    const len = Math.abs(lerp(y0, stop, k) - y0);
+    if (len < 0.05) continue;
+    const dir = fromTop ? 1 : -1;
+    out.push({ t: 'wave', x: tx, y: y0 + dir * len / 2, ang: dir * Math.PI / 2, len, lam: 2.86, amp: 0.55, c: fadeTo('#c2ba96', 1 - clamp(1.4 - age / life, 0, 1)), w: 0.2, z: 1 });
   }
+}
+
+/** What the rig shows: its reading, whether the window plays the last run's tracks, and the sample's grams and temperature. */
+function rigView(f, state) {
+  const p = f.props;
+  const r = countRead(state, f.id);
+  const showing = Boolean(r.card && p.last.n && p.last.src === r.card.props.src && (p.last.grams || 1) === (r.card.props.grams || 1) && p.last.shield === r.shield);
+  return { r, showing, grams: r.card ? r.card.props.grams || 1 : 1, temp: r.temp };
+}
+
+/**
+ * The window's particles at `clock`, `k` of the way through the last count (0 to 1): the sample's atoms, every track and its ions, the
+ * background gamma rays, and the tube's counting lamp. A scene (`lantern-scene.js`): flat at 3D Off, standing at 3D On.
+ */
+export function rigShapes(f, state, clock, k) {
+  const p = f.props;
+  const { r, showing, grams, temp } = rigView(f, state);
+  const W = windowOf(f);
+  const out = [];
+  const live = showing ? liveTracks(f, r.card.props.src, grams, clock) : [];
+  const fired = new Map();
+  for (const T of live) if (T.age < 0.35 && !fired.has(T.atom)) fired.set(T.atom, T.age);
+  if (r.card) sampleShapes(out, W, r.card.props.src, grams, temp, clock, fired);
+  if (showing) trackShapes(out, W, f, r.card.props.src, r.shield, k, live, T => atomAt(W, grams, temp, T.born, T.atom));
+  backgroundShapes(out, W, f, housedOf(f), clock);
+  // The tube's lamp, lit while a count runs.
+  if (p.last.n && k < 1) out.push({ t: 'ball', x: W.tubeX + W.tubeW - 1.8, y: W.cy - 2.8, r: 0.8, c: C.amber, z: 0 });
+  return out;
 }
 
 function paintRig(ctx, f, state, b) {
   const F = frameOf(b);
   const p = f.props;
-  const r = countRead(state, f.id);
   title(ctx, f, F, b);
   const keys = rigKeys(f);
   for (const z of keys) key(ctx, F, z, z.text, z.dial === 'temp' ? Math.round(f.dials.temp.value) === z.value : housedOf(f));
   const W = windowOf(f);
+  const { r, showing, temp } = rigView(f, state);
   box(ctx, F, W.wx, W.wy, W.ww, W.wh, C.win, C.steel);
   // The plates, when the rig has them: positive above, negative below.
   if (p.plates) {
@@ -237,22 +315,15 @@ function paintRig(ctx, f, state, b) {
   box(ctx, F, W.tubeX, W.cy - 4.5, W.tubeW, 9, '#2b2925', C.dust);
   box(ctx, F, W.tubeX - 0.6, W.cy - 3.2, 0.6, 6.4, '#5c5446', null);
   say(ctx, 'Tube', F.x(W.tubeX + W.tubeW / 2), F.y(W.cy), F.size(1.7, 6.5), { align: 'center', color: C.dust });
-  // The sample and its tracks, once it has been run.
-  const temp = r.temp;
+  // The sample and its tracks, once it has been run: each track leaves the atom that fired it, which is ringed as it does. At 3D On the
+  // plate keeps the words and the dress stands the particles up.
+  const k = p.last.n ? progress(`${f.id}:count`, b, p.last.n, 3) : 0;
+  paintScene(ctx, F, b, rigShapes(f, state, b.clock || 0, k));
   if (r.card) {
-    drawSample(ctx, F, W, r.card.props.src, r.card.props.grams || 1, temp, b.clock || 0);
+    say(ctx, 'Atoms', F.x(W.sx + W.sw / 2), F.y(W.wy + 1.8), F.size(1.5, 6), { align: 'center', color: C.dust });
     if (p.temps) say(ctx, `${signed(temp)} °C`, F.x(W.sx + W.sw / 2), F.y(W.wy + W.wh + 1.8), F.size(1.8, 7), { align: 'center', color: C.amber, weight: 700 });
   } else {
     say(ctx, 'No sample', F.x(W.sx + W.sw / 2), F.y(W.cy), F.size(1.7, 6.5), { align: 'center', color: C.dim });
-  }
-  const showing = r.card && p.last.n && p.last.src === r.card.props.src && (p.last.grams || 1) === (r.card.props.grams || 1);
-  const k = p.last.n ? progress(`${f.id}:count`, b, p.last.n, 3) : 0;
-  if (showing && p.last.shield === r.shield) drawTracks(ctx, F, W, f, r.card.props.src, r.shield, b.clock || 0, k);
-  drawBackground(ctx, F, W, f, housedOf(f), b.clock || 0);
-  // Active counting pulse on the tube when a count is running.
-  if (p.last.n && k < 1) {
-    ctx.fillStyle = C.amber;
-    ctx.beginPath(); ctx.arc(F.x(W.tubeX + W.tubeW - 1.8), F.y(W.cy - 2.8), Math.max(2, F.len(0.8)), 0, Math.PI * 2); ctx.fill();
   }
   // The foot line: what the last count read.
   const right = Math.max(10, f.runLabel.length * 2.0 + 4) + 3;
@@ -268,10 +339,17 @@ function paintRig(ctx, f, state, b) {
   } else foot(ctx, f, F, `Press "${f.runLabel}" to count for one minute`, C.dust, right);
 }
 
+/** The window stood up at 3D On: the same scene, the count's progress timed from the moment the key was pressed. */
+function rigScene(f, state, t, mem) {
+  const n = f.props.last.n;
+  return rigShapes(f, state, t, n ? clamp(since(mem, 'count', n, t) / 3, 0, 1) : 0);
+}
+
 registerFixture('ncount', {
   paint: paintRig,
   run: runCount,
   live: () => true,
+  dress3d: (f, state, c) => sceneDress(f, state, c, rigScene, { caps: { ball: 600, seg: 600, ring: 16 } }),
   tapZones: f => rigKeys(f).map(z => ({ x0: z.x0, x1: z.x1, y0: z.y0, y1: z.y1, dial: z.dial, ...(z.value != null ? { value: z.value } : { step: z.step, wrap: z.wrap }) }))
 });
 

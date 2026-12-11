@@ -142,6 +142,7 @@ export const STAGES = [
   {
     id: 's4-predict',
     title: 'Same Copper, New Ligand',
+    choice: { slot: 'guess', options: ['g-same', 'g-change'] },
     predict: true,
     prompt: 'When ammonia replaces water around Cu²⁺, does the d-orbital gap stay the same or widen?',
     widget,
@@ -160,7 +161,7 @@ export const STAGES = [
     ],
     check(state) {
       const card = Object.values(state.table.pieces).find(p => p.zone === 'slot:guess');
-      if (!card) return { ok: false, notYet: true, msg: 'Place a prediction card in the slot.' };
+      if (!card) return { ok: false, notYet: true, msg: 'Choose a prediction.' };
       return { ok: true };
     },
     onClear(state) {

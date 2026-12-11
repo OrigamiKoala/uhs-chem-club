@@ -1010,12 +1010,12 @@ export const QUEST_STORY = {
   'unit07/q9-hsab': {
     scene: 'hsab-vat',
     role: 'Station Fix',
-    mystery: 'The foundry\'s waste vat holds several metals mixed together. Metals dissolve as ions — what property lets us pull them apart?',
+    mystery: 'The foundry\'s waste vat holds several metals mixed together as dissolved ions. How do we separate the ions?',
     beats: [
       { to: 0.25, say: 'Hard ions are small and compact with tightly held electron clouds, while soft ions are large with clouds easily pulled out of shape.' },
       { to: 0.5, say: 'In the four test pairs, hard Ca²⁺ paired with hard F⁻ to form a solid, while the mismatched pairs stayed dissolved.' },
       { to: 0.75, say: 'Soft ions like Ag⁺ and Pb²⁺ pair with soft sulfide (S²⁻) — held by attraction plus overlapping clouds — forming dark solids.' },
-      { to: 0.95, say: 'That hard-versus-soft guide lets the foundry drop soft lead out of wastewater as PbS while leaving hard magnesium dissolved.' }
+      { to: 0.95, say: 'This principle allows chemists to remove lead from wastewater while leaving magnesium behind.' }
     ],
     pin: 'Add sulfide: soft lead (Pb²⁺) drops out as a solid, while hard magnesium (Mg²⁺) stays dissolved.'
   },

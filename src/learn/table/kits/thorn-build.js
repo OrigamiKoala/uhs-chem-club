@@ -15,7 +15,7 @@
 
 import { skeleton, usedBonds, freeBonds, hydrogensOf, formulaOf, canonKey, ringsOf, doublesOf, longestChain, componentsOf } from '../../engine/thorndata.js';
 import { registerFixture } from './thorn-registry.js';
-import { C, ATOM_INK, frameOf, say, title, foot, progress, ease } from './thorn-draw.js';
+import { C, ATOM_INK, frameOf, say, title, foot, progress, ease, dotPair } from './thorn-draw.js';
 
 /* ================================================================== tbuild */
 
@@ -321,6 +321,39 @@ function paintBuild(ctx, f, state, b) {
     if (!p.auto && !full) ctx.setLineDash([3.5, 2.5]);
     ctx.beginPath(); ctx.arc(x, y, rad, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]); ctx.lineWidth = 1;
     say(ctx, 'C', x, y + 0.5, Math.max(8.5, u * 0.26), { align: 'center', color: cInk.text, weight: 800, sans: true });
+  }
+  // On a manual board the outer electrons are drawn: each bond is a shared pair of dots (a double bond two pairs), and each bond a carbon
+  // has not yet used is one electron of its own, waiting for a partner. A hydrogen brings the other electron of its bond.
+  if (!p.auto) {
+    const er = Math.max(1.3, u * 0.034);
+    for (const [d, i, j] of edges(p)) {
+      if (!cs.has(i) || !cs.has(j)) continue;
+      const o = Math.round(f.dials[d].value);
+      if (!o) continue;
+      const A = G.at(i); const B = G.at(j);
+      const ax = F.x(A.x); const ay = F.y(A.y); const bx = F.x(B.x); const by = F.y(B.y);
+      const L = Math.hypot(bx - ax, by - ay) || 1; const tx = (bx - ax) / L; const ty = (by - ay) / L;
+      const mx = (ax + bx) / 2; const my = (ay + by) / 2;
+      if (o === 1) dotPair(ctx, mx, my, -ty, tx, er, C.e);
+      else {
+        const off = u * 0.095;
+        dotPair(ctx, mx - ty * off, my + tx * off, tx, ty, er, C.e);
+        dotPair(ctx, mx + ty * off, my - tx * off, tx, ty, er, C.pi);
+      }
+    }
+    for (const i of cs) {
+      const a = G.at(i);
+      const dirs = freeDirs(f, i, cs);
+      const n = r.hOn(i);
+      const free = freeBonds(r.g, i);
+      for (let k = 0; k < dirs.length && k < free; k++) {
+        const [dx, dy] = dirs[k];
+        // A C–H pair sits at the carbon's rim on the hydrogen's side (carbon pulls it a little harder), where it shows against the carbon.
+        if (k < n) dotPair(ctx, F.x(a.x + dx * G.pitch * 0.2), F.y(a.y + dy * G.pitch * 0.2), -dy, dx, er, C.e);
+        else { ctx.fillStyle = C.e; ctx.beginPath(); ctx.arc(F.x(a.x + dx * G.pitch * 0.33), F.y(a.y + dy * G.pitch * 0.33), er * 1.15, 0, Math.PI * 2); ctx.fill(); }
+      }
+    }
+    say(ctx, 'Dots: electrons', F.x(f.size.w - 2.2), F.y(3.2), F.size(1.9, 7), { align: 'right', color: C.dust });
   }
   if (!r.nC) say(ctx, 'Tap a place to set down a carbon', F.x(f.size.w / 2 - G.stripW / 2), F.y(G.top + 2), F.size(2.1, 7.5), { align: 'center', color: C.dim });
 

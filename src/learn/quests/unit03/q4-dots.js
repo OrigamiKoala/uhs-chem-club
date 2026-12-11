@@ -252,9 +252,9 @@ export const STAGES = [
     prompt: 'How many electron pairs does carbon share with each oxygen in carbon dioxide?',
     cards: GUESSES,
     hints: [
-      'Drag one of the three prediction cards into the slot.',
+      'Read all three predictions before you pick one.',
       'Water needed one shared pair per hydrogen; think about how carbon can reach 8 electrons.',
-      'Predictions are never graded, so pick the card you think is most likely.'
+      'Predictions are never graded, so pick the one you think is most likely.'
     ],
     reward: {
       title: 'Prediction Recorded',

@@ -259,6 +259,7 @@ export const STAGES = [
   {
     id: 's3-predict',
     title: 'Which Fuel?',
+    choice: { slot: 'guess', options: ['hydrogen', 'methane', 'methanol', 'carbon'] },
     // A PREDICT STAGE: the tank is not on the table yet. The guess is made first, here, and comes back with the test.
     predict: true,
     prompt: 'Which fuel releases the most heat per gram burned?',
@@ -280,7 +281,7 @@ export const STAGES = [
     ],
     check(state) {
       const card = Object.values(state.table.pieces).find(p => p.zone === 'slot:guess');
-      if (!card) return { ok: false, notYet: true, msg: 'Place a card in the slot.' };
+      if (!card) return { ok: false, notYet: true, msg: 'Choose a prediction.' };
       return { ok: true };
     },
     onClear(state) {

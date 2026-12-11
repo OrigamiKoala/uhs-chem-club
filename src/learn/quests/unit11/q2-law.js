@@ -38,6 +38,7 @@ export const STAGES = [
   {
     id: 's1-double-a',
     title: 'Doubling A',
+    choice: { slot: 'ans', options: ['same', 'double', 'four', 'half'] },
     briefing: {
       speaker: SPEAKER,
       body: 'The three feeds are A, B, and C, and brackets like [A] mean concentration in mol/L. Initial rate is the reaction speed at the very start, before reactant runs low.'
@@ -87,7 +88,7 @@ export const STAGES = [
         return { ok: false, notYet: true, msg: 'Run at least two concentrations of A to compare them in the log.' };
       }
       const card = Object.values(state.table.pieces).find(p => p.zone === 'slot:ans');
-      if (!card) return { ok: false, notYet: true, msg: 'Place a card in "Answer".' };
+      if (!card) return { ok: false, notYet: true, msg: 'Choose an answer.' };
       if (card.id === 'four') return { ok: false, msg: 'Check the two rows in the log: the rate did not jump by 4×.' };
       if (card.id === 'same') return { ok: false, msg: 'Check the two rows in the log: the rate changed when [A] doubled.' };
       if (card.id === 'half') return { ok: false, msg: 'Check the two rows in the log: the rate went up, not down.' };

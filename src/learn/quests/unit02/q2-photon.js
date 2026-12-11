@@ -167,12 +167,12 @@ export const STAGES = [
       }
     }),
     hints: [
-      'Drag one of the three cards into the slot.',
+      'Read all three predictions before you pick one.',
       'Think about what a brighter lamp delivers if light were only a wave, and whether red light should differ.',
       'A prediction is not graded, so choose the one you think is most likely.'
     ],
     check(state) {
-      if (!state.table.prediction?.token) return { ok: false, notYet: true, msg: 'Put a card in the slot.' };
+      if (!state.table.prediction?.token) return { ok: false, notYet: true, msg: 'Choose a prediction.' };
       return { ok: true };
     },
     onClear(state) {
@@ -236,6 +236,7 @@ export const STAGES = [
     const cell = photocell('cell', 'Photocell', { x: 52, y: 25 }, { lamp: true, brightness: { start: 2 }, record: true, plot: 'brightness' });
     return {
       title: 'More Light',
+      choice: { slot: 'answer', options: ['more', 'faster', 'both'] },
       briefing: {
         speaker: SPEAKER,
         see: 'photon-packets',
@@ -265,7 +266,7 @@ export const STAGES = [
         const tried = [...new Set(rows.map(r => r.x))];
         const pick = inSlot(t, 'answer');
         if (tried.length < 2) return { ok: false, notYet: true, msg: 'Record the photocell at two different brightness settings first.' };
-        if (!pick) return { ok: false, notYet: true, msg: 'Put a card in the slot.' };
+        if (!pick) return { ok: false, notYet: true, msg: 'Choose an answer.' };
         if (pick.id === 'more') return { ok: true };
         const lo = rows.reduce((m, r) => (r.x < m.x ? r : m));
         const hi = rows.reduce((m, r) => (r.x > m.x ? r : m));

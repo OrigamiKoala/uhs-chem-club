@@ -95,6 +95,7 @@ export const STAGES = [
   {
     id: 's1-predict',
     title: 'Run Until It Stops',
+    choice: { slot: 'guess', options: ['tin', 'lead', 'empty', 'both'] },
     // A PREDICT STAGE: no cell is on the table. The guess is made here and comes back with the test.
     predict: true,
     prompt: 'When a tin-and-lead battery powers a lamp until it stops, what is left in each beaker?',
@@ -110,13 +111,13 @@ export const STAGES = [
       zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 158, y: 45 }, size: { w: 46, h: 16 } }] }
     }, { w: 186, h: 70 }),
     hints: [
-      'Look at the tin-and-lead cell setup shown above the prediction cards.',
+      'Look at the tin-and-lead cell setup on the bench.',
       'Think about what happens to both ion counts as the battery powers the lamp.',
       'Consider whether a battery stops because one ion hits zero or because the reaction reaches balance.'
     ],
     check(state) {
       const card = pieceIn(state.table, 'guess');
-      if (!card) return { ok: false, notYet: true, msg: 'Drop a prediction card in the slot first.' };
+      if (!card) return { ok: false, notYet: true, msg: 'Choose a prediction first.' };
       return { ok: true };
     },
     onClear(state) {
@@ -208,6 +209,7 @@ export const STAGES = [
   {
     id: 's4-balance',
     title: 'The Balance Point',
+    choice: { slot: 'reason', options: ['out', 'equal', 'eq'] },
     briefing: {
       speaker: SPEAKER,
       body: 'The reaction quotient, Q, is the same ratio as K (here Sn²⁺ ÷ Pb²⁺) taken at any moment, not only at equilibrium. K is that ratio when the cell has stopped.'
@@ -233,7 +235,7 @@ export const STAGES = [
     ],
     check(state) {
       const card = pieceIn(state.table, 'reason');
-      if (!card) return { ok: false, notYet: true, msg: 'Drop a reason card in the slot first.' };
+      if (!card) return { ok: false, notYet: true, msg: 'Choose a reason first.' };
       if (card.id === 'eq') return { ok: true };
       const e = END();
       if (card.id === 'out') return { ok: false, msg: `Both windows still hold ions: ${e.nAnode} tin and ${e.nCathode} lead.` };

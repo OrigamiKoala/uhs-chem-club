@@ -105,6 +105,7 @@ export const STAGES = [
   {
     id: 's1-predict',
     title: 'How Much Base',
+    choice: { slot: 'guess', options: ['v5', 'v10', 'v25', 'v62'] },
     predict: true,
     briefing: {
       title: 'Neutralizing an Acid',
@@ -122,11 +123,11 @@ export const STAGES = [
     hints: [
       'Compare the concentration of NaOH with the HCl in the flask.',
       'The NaOH is 2.5 times as concentrated as the HCl.',
-      'Place your prediction in the slot, then test it next.'
+      'Choose a prediction; the next stage tests it.'
     ],
     check(state) {
       const card = Object.values(state.table.pieces).find(p => p.zone === 'slot:guess');
-      if (!card) return { ok: false, notYet: true, msg: 'Place a card in the prediction slot.' };
+      if (!card) return { ok: false, notYet: true, msg: 'Choose a prediction.' };
       return { ok: true };
     },
     onClear(state) {
@@ -306,6 +307,7 @@ export const STAGES = [
     return {
       id: 's6-ind-micro',
       title: 'How Indicators Change Color',
+      choice: { slot: 'cause', options: ['lose', 'gain', 'base'] },
       briefing: {
         speaker: SPEAKER,
         body: 'An indicator molecule (HIn) is itself a weak acid. With its H⁺ attached (HIn) it has one color; when its H⁺ is pulled off (In⁻), its structure shifts and it shows a different color.'
@@ -328,7 +330,7 @@ export const STAGES = [
       hints: [
         'Add phenolphthalein and dispense NaOH until the flask turns pink while watching the particle view.',
         'Notice what happens to the tiny white H⁺ dot attached to each HIn molecule once all the H₃O⁺ is gone.',
-        'Choose the card that matches what OH⁻ does to HIn in the particle view.'
+        'Choose the answer that matches what OH⁻ does to HIn in the particle view.'
       ],
       check(state) {
         const t2 = state.table;
@@ -354,6 +356,7 @@ export const STAGES = [
     return {
       id: 's7-ind-switch',
       title: 'Tight vs Loose Hold on H⁺',
+      choice: { slot: 'hold', options: ['loosely', 'tightly'] },
       briefing: {
         speaker: SPEAKER,
         body: 'Different indicators hold onto their H⁺ with different tightness. A dye that holds H⁺ tightly waits until H⁺ is gone; a dye that holds H⁺ loosely lets go even while some H⁺ is still left.'
@@ -380,7 +383,7 @@ export const STAGES = [
         if (!r.indicator) return { ok: false, notYet: true, msg: 'Add methyl orange to the flask first.' };
         if (r.vMl < END6) return { ok: false, notYet: true, msg: `Keep dispensing NaOH until methyl orange changes color (still ${r.colour} at ${fixed(r.vMl, 1)} mL).` };
         const card = Object.values(t2.pieces).find(p => p.zone === 'slot:hold');
-        if (!card) return { ok: false, notYet: true, msg: 'Place a card in the slot.' };
+        if (!card) return { ok: false, notYet: true, msg: 'Choose an answer.' };
         if (card.id !== 'loosely') return { ok: false, msg: 'Look at the particle window when methyl orange turned yellow: H⁺ was still present in the flask.' };
         return { ok: true };
       },
@@ -398,6 +401,7 @@ export const STAGES = [
     return {
       id: 's8-endpoint',
       title: 'Endpoint vs Equivalence',
+      choice: { slot: 'when', options: ['before', 'at', 'after'] },
       prompt: 'Does methyl orange change color before, at, or after the equivalence point (no H⁺ left)?',
       widget,
       table: potTable({
@@ -422,7 +426,7 @@ export const STAGES = [
         if (!r.indicator) return { ok: false, msg: 'Put the methyl orange dropper in the Indicator slot.' };
         if (r.vMl < END6) return { ok: false, notYet: true, msg: `Keep adding NaOH until the indicator changes color (at ${fixed(r.vMl, 1)} mL it has not changed yet).` };
         const card = Object.values(t2.pieces).find(p => p.zone === 'slot:when');
-        if (!card) return { ok: false, notYet: true, msg: 'Place a card in the slot.' };
+        if (!card) return { ok: false, notYet: true, msg: 'Choose an answer.' };
         if (card.id !== 'before') return { ok: false, msg: 'Check the H⁺ circles at the volume where methyl orange changed color.' };
         return { ok: true };
       },

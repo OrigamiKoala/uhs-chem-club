@@ -250,6 +250,7 @@ export const STAGES = [
   {
     id: 's4-predict',
     title: 'Which Puts More In?',
+    choice: { slot: 'guess', options: ['same', 'salt', 'cacl2', 'sugar'] },
     // A PREDICT STAGE: the flask is not on the table yet. The guess is made first, here, and comes back with the test.
     predict: true,
     prompt: 'If you dissolve 0.100 mol each of salt, calcium chloride, and sugar, which puts the most particles in water?',
@@ -265,13 +266,13 @@ export const STAGES = [
       zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 124, y: 28 }, size: { w: 40, h: 15 } }] }
     }),
     hints: [
-      'Read the four prediction cards and drag your choice into the slot.',
+      'Read all four predictions before you pick one.',
       'Think about whether each substance stays as whole molecules or splits apart in water.',
       'Pick the solute you expect to produce the most separate particles in water.'
     ],
     check(state) {
       const card = Object.values(state.table.pieces).find(p => p.zone === 'slot:guess');
-      if (!card) return { ok: false, notYet: true, msg: 'Place a prediction card in the slot.' };
+      if (!card) return { ok: false, notYet: true, msg: 'Choose a prediction.' };
       return { ok: true };
     },
     onClear(state) {

@@ -89,6 +89,7 @@ export const STAGES = [
     const strip = waveStrip('strip', '2s WAVEFUNCTION', { x: 42, y: 27 }, '2s');
     return {
       title: 'The Wave Behind the Cloud',
+      choice: { slot: 'answer', options: ['never', 'same', 'more'] },
       briefing: {
         speaker: SPEAKER,
         body: 'The cloud comes from a standing wave called the wavefunction, ψ, whose + and − sides are wave peaks and valleys (not electric charges). Probe both sides to see where the electron is found.',
@@ -128,7 +129,7 @@ export const STAGES = [
         const r = waveStripRead(t, 'strip');
         if (Math.abs(r.probePm) < 120) return { ok: false, notYet: true, msg: 'Move the Probe dial past the crossing into the − part of the wave first.' };
         const pick = answered(t);
-        if (!pick) return { ok: false, notYet: true, msg: 'Put a card in the slot.' };
+        if (!pick) return { ok: false, notYet: true, msg: 'Choose an answer.' };
         if (pick.id === 'same') return { ok: true };
         return { ok: false, msg: 'Look at the dot band below the curve on the − side: the dots are just as dense where ψ is − as where it is +.' };
       },
@@ -148,6 +149,7 @@ export const STAGES = [
     });
     return {
       title: 'Counting Radial Nodes',
+      choice: { slot: 'answer', options: ['n0', 'n1', 'n2', 'n3'] },
       briefing: {
         speaker: SPEAKER,
         body: 'A node shaped like a sphere round the nucleus is a radial node.'
@@ -244,6 +246,7 @@ export const STAGES = [
     const p = cloudPlate('p', '3d ORBITAL', { x: 40, y: 31 }, '3dxy', { ring: 'band', ringMax: 420, ringStep: 20, extent: 12 });
     return {
       title: 'All the Nodes',
+      choice: { slot: 'answer', options: ['n0', 'n1', 'n2', 'n3'] },
       prompt: 'A 3d orbital has two angular nodes: how many radial nodes does it have?',
       widget,
       table: cloudTable({

@@ -93,6 +93,7 @@ export const STAGES = [
   {
     id: 's1-predict',
     title: 'A Wire Between Beakers',
+    choice: { slot: 'guess', options: ['steady', 'brief', 'none', 'thick'] },
     // A PREDICT STAGE: no cell is on the table. The guess is made here and comes back with the test.
     predict: true,
     prompt: 'When zinc and copper strips in their own solutions are joined only by a wire, what happens to the current?',
@@ -116,7 +117,7 @@ export const STAGES = [
     ],
     check(state) {
       const card = pieceIn(state.table, 'guess');
-      if (!card) return { ok: false, notYet: true, msg: 'Drop a prediction card in the slot first.' };
+      if (!card) return { ok: false, notYet: true, msg: 'Choose a prediction first.' };
       return { ok: true };
     },
     onClear(state) {
@@ -389,6 +390,7 @@ export const STAGES = [
   {
     id: 's8-sealed',
     title: 'The Sealed Cell',
+    choice: { slot: 'ans', options: ['ansA', 'ansB'] },
     prompt: 'Which strip in the sealed cell is the anode?',
     widget,
     table: (() => {
@@ -413,7 +415,7 @@ export const STAGES = [
     check(state) {
       const t = state.table;
       const card = pieceIn(t, 'ans');
-      if (!card) return { ok: false, notYet: true, msg: 'Drop an answer card in the slot first.' };
+      if (!card) return { ok: false, notYet: true, msg: 'Choose an answer first.' };
       const anode = cellDirection(S8.left, S8.right).anode === S8.left ? 'ansA' : 'ansB';
       if (card.id === anode) return { ok: true };
       const r = galvRead(t, 'rig');

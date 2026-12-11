@@ -192,6 +192,7 @@ export const STAGES = [
     });
     return {
       title: 'Pressure in the Cold',
+      choice: { slot: 'show', options: ['same', 'sixth', 'half'] },
       prompt: 'By about what fraction does the sealed tank\'s pressure drop when cooled from 293 K to 243 K?',
       widget,
       table: gasTable({
@@ -208,7 +209,7 @@ export const STAGES = [
         const t = state.table;
         const card = cardIn(t, 'show');
         if (Math.round(t.fixtures[RIG].dials.temp.value) !== COOL_AT) return { ok: false, notYet: true, msg: 'Turn the Heater dial to 243 K first.' };
-        if (!card) return { ok: false, notYet: true, msg: 'Place a card in the slot.' };
+        if (!card) return { ok: false, notYet: true, msg: 'Choose an answer.' };
         const p0 = rigAt(t, RIG, { temp: 4 })[0].P;
         const p1 = rigAt(t, RIG, { temp: COOL_AT })[0].P;
         const want = fallCard(p0, p1);

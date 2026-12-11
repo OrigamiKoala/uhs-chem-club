@@ -151,9 +151,9 @@ export const STAGES = [
     prompt: 'If you wire a cold block of salt to a lamp, does the lamp light up?',
     cards: GUESSES,
     hints: [
-      'Drag one of the three prediction cards into the slot.',
+      'Read all three predictions before you pick one.',
       'Salt is made of charged sodium and chloride ions packed tightly together in a solid.',
-      'Predictions are never graded, so pick the card you think is most likely.'
+      'Predictions are never graded, so pick the one you think is most likely.'
     ],
     reward: {
       title: 'Prediction Recorded',
@@ -298,6 +298,7 @@ export const STAGES = [
   /* ---------------------------------------------------------------- 5 */
   {
     title: 'Slide a Layer',
+    choice: { slot: 'guess', options: ['hold', 'bend', 'split'] },
     prompt: 'What happens to a salt crystal when one layer of ions shifts over by one ion?',
     widget: { type: 'table', label: 'The bench' },
     table: bondsTable({
@@ -310,7 +311,7 @@ export const STAGES = [
       opts: { diskAtoms: true }
     }),
     hints: [
-      'Press "Slide a Layer" to shift the top row of ions, then drag an answer card into the slot.',
+      'Press "Slide a Layer" to shift the top row of ions, then choose an answer.',
       'Compare which charges line up next to each other before and after the layer slides.',
       'Opposite charges attract and like charges repel, so think about what the shifted rows now do to each other.'
     ],

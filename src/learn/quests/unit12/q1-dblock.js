@@ -122,6 +122,7 @@ export const STAGES = [
   {
     id: 's3-predict',
     title: 'Which Two Leave',
+    choice: { slot: 'guess', options: ['g-3d', 'g-4s', 'g-one'] },
     predict: true,
     prompt: 'When iron loses two electrons to become Fe²⁺, which two leave?',
     widget,
@@ -141,7 +142,7 @@ export const STAGES = [
     ],
     check(state) {
       const card = Object.values(state.table.pieces).find(p => p.zone === 'slot:guess');
-      if (!card) return { ok: false, notYet: true, msg: 'Place a prediction card in the slot.' };
+      if (!card) return { ok: false, notYet: true, msg: 'Choose a prediction.' };
       return { ok: true };
     },
     onClear(state) {

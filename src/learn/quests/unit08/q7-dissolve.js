@@ -198,6 +198,7 @@ export const STAGES = [
   {
     id: 's4-predict',
     title: 'Which Dissolves More',
+    choice: { slot: 'guess', options: ['agcl', 'ag2', 'same'] },
     // A PREDICT STAGE: no beaker on the table. The guess is made here and comes back with the test.
     predict: true,
     prompt: 'Which salt dissolves more per liter of water: AgCl or Ag₂CrO₄?',
@@ -221,7 +222,7 @@ export const STAGES = [
     ],
     check(state) {
       const card = pieceIn(state.table, 'guess');
-      if (!card) return { ok: false, notYet: true, msg: 'Place a prediction card in the slot.' };
+      if (!card) return { ok: false, notYet: true, msg: 'Choose a prediction.' };
       return { ok: true };
     },
     onClear(state) {
@@ -282,6 +283,7 @@ export const STAGES = [
   {
     id: 's6-common',
     title: 'A Common Ion',
+    choice: { slot: 'ans', options: ['more', 'solid', 'same'] },
     prompt: 'What happens to dissolved BaSO₄ when sodium sulfate is added to its saturated solution?',
     widget,
     table: pansTable({
@@ -307,7 +309,7 @@ export const STAGES = [
     ],
     check(state) {
       const card = pieceIn(state.table, 'ans');
-      if (!card) return { ok: false, notYet: true, msg: 'Place a card in the slot.' };
+      if (!card) return { ok: false, notYet: true, msg: 'Choose an answer.' };
       const cVal = dialValue(state.table, 'b', 'c');
       if (cVal === 1) return { ok: false, msg: 'Turn the "Sulfate added" dial first to add sodium sulfate.' };
       if (card.id === 'solid') return { ok: true };

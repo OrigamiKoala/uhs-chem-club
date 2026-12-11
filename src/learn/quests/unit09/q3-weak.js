@@ -141,6 +141,7 @@ export const STAGES = [
   {
     id: 's1-predict',
     title: 'Same Reading?',
+    choice: { slot: 'guess', options: ['same', 'lower', 'higher', 'seven'] },
     // A PREDICT STAGE: no flask is on the table. The guess is made here and comes back with the test.
     predict: true,
     noTour: true,
@@ -164,7 +165,7 @@ export const STAGES = [
     ],
     check(state) {
       const card = pieceIn(state.table, 'guess');
-      if (!card) return { ok: false, notYet: true, msg: 'Place a card in the slot.' };
+      if (!card) return { ok: false, notYet: true, msg: 'Choose a prediction.' };
       return { ok: true };
     },
     onClear(state) {
@@ -346,6 +347,7 @@ export const STAGES = [
   {
     id: 's6-dilute',
     title: 'Diluting the Acid',
+    choice: { slot: 'ans', options: ['larger', 'smaller', 'same'] },
     prompt: 'What happens to the percent of acetic acid ionized as you dilute it?',
     widget,
     table: (() => {

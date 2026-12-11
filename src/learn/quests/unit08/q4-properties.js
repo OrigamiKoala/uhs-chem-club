@@ -58,7 +58,7 @@ const readOf = (t, eq) => checkLog(t, 'check').find(e => e.eq === eq)?.k ?? null
 function tileCheck(state, want, why) {
   const t = state.table;
   const tile = pieceIn(t, 'ans');
-  if (!tile) return { ok: false, notYet: true, msg: 'Lay a card in the slot.' };
+  if (!tile) return { ok: false, notYet: true, msg: 'Choose an answer.' };
   if (tile.label === want) return { ok: true };
   return { ok: false, msg: why(t, tile) };
 }
@@ -80,6 +80,7 @@ export const STAGES = [
     return {
       id: 's1-reverse',
       title: 'The Same Vessel, Written Backwards',
+      choice: { slot: 'ans', options: ['t1', 't2', 't3', 't4'] },
       briefing: {
         speaker: 'Vess',
         body: 'The vessel shows K = 0.15 for N₂O₄ ⇌ 2 NO₂. Use the ratio board to find K for the same reaction written backwards.'
@@ -124,6 +125,7 @@ export const STAGES = [
   {
     id: 's2-predict',
     title: 'Doubling a Reaction',
+    choice: { slot: 'guess', options: ['doubles', 'same', 'squares', 'halves'] },
     predict: true,
     prompt: 'What happens to K when every coefficient in H₂ + I₂ ⇌ 2 HI is doubled?',
     widget,
@@ -138,7 +140,7 @@ export const STAGES = [
       'Choose the prediction that best matches what happens to K.'
     ],
     check(state) {
-      if (!pieceIn(state.table, 'guess')) return { ok: false, notYet: true, msg: 'Place a prediction card in the slot.' };
+      if (!pieceIn(state.table, 'guess')) return { ok: false, notYet: true, msg: 'Choose a prediction.' };
       return { ok: true };
     },
     onClear(state) {
@@ -156,6 +158,7 @@ export const STAGES = [
   {
     id: 's3-double',
     title: 'Every Coefficient Doubled',
+    choice: { slot: 'ans', options: ['t1', 't2', 't3', 't4'] },
     briefing: {
       speaker: 'Vess',
       body: 'The K reader shows K for any reaction card placed on it, and "Larger" doubles every coefficient on the card. Compare K before and after the doubling.'
@@ -202,6 +205,7 @@ export const STAGES = [
   {
     id: 's5-add',
     title: 'Two Reactions in a Row',
+    choice: { slot: 'ans', options: ['t1', 't2', 't3', 't4'] },
     briefing: {
       speaker: 'Vess',
       body: 'Two reactions run one after the other add up to one combined reaction. Put both nitrogen cards on the K reader and compare their two K values with the combined K.'

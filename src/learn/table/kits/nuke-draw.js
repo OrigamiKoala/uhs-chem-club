@@ -134,3 +134,13 @@ export function nucSym(ctx, F, x, y, A, Z, sym, size = 2.4, o = {}) {
 export const commas = n => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
 /** A minus sign that reads as one. */
 export const signed = n => String(n).replace('-', '−');
+
+/**
+ * A colour faded `k` of the way (0 to 1) toward the window's black: what a scene draws for a track or flash that is fading, since a
+ * scene's shapes carry no transparency.
+ */
+export function fadeTo(c, k, to = C.win) {
+  const h = s => [1, 3, 5].map(i => parseInt(s.slice(i, i + 2), 16));
+  const a = h(c); const b = h(to); const m = Math.min(1, Math.max(0, k));
+  return `#${a.map((v, i) => Math.round(v + (b[i] - v) * m).toString(16).padStart(2, '0')).join('')}`;
+}

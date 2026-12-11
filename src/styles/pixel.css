@@ -256,6 +256,15 @@ body.pixel-mode .btn-secondary:active:not(:disabled) {
   box-shadow: inset 2px 2px 0 rgba(0, 0, 0, 0.35), 1px 1px 0 var(--px-edge);
 }
 body.pixel-mode .tag { border-width: 2px; }
+/* The choice bar's keys are keys like the rest; the pick is marked by its amber edge, as at 3D On. */
+body.pixel-mode .lq-pick {
+  border-width: 2px;
+  box-shadow: inset -2px -2px 0 rgba(0, 0, 0, 0.35), inset 2px 2px 0 var(--seam-light), 3px 3px 0 var(--px-edge);
+}
+body.pixel-mode .lq-pick.picked {
+  border-color: var(--text-amber);
+  box-shadow: inset 2px 2px 0 rgba(0, 0, 0, 0.35), inset 4px 0 0 var(--text-amber), 1px 1px 0 var(--px-edge);
+}
 
 /* The bench's own drawings stay as drawn; only its frame changes. */
 body.pixel-mode .learn-quest-2d .lq-stage,

@@ -132,6 +132,7 @@ export const STAGES = [
     });
     return {
       title: 'The Gas Constant',
+      choice: { slot: 'answer', options: ['n831', 'n0831', 'n83', 'n101'] },
       briefing: {
         speaker: 'Vess',
         body: 'Pressure rises with moles (n) and kelvin temperature (T), and drops as volume (V) grows.'
@@ -152,7 +153,7 @@ export const STAGES = [
         const t = state.table;
         const card = cardIn(t, 'answer');
         if (t.recorder.rows.length < 2) return { ok: false, notYet: true, msg: 'Record at least two different dial settings first so you can verify the ratio stays constant.' };
-        if (!card) return { ok: false, notYet: true, msg: 'Place a card in the slot.' };
+        if (!card) return { ok: false, notYet: true, msg: 'Choose an answer.' };
         if (Math.abs(card.props.value - R) < 0.01) return { ok: true };
         return { ok: false, msg: `Check your division of P × V by n × T using the recorded readings; it does not equal ${card.label}.` };
       },
@@ -210,6 +211,7 @@ export const STAGES = [
     });
     return {
       title: 'Naming a Gas',
+      choice: { slot: 'answer', options: ['n2', 'o2', 'ar', 'co2'] },
       briefing: { speaker: 'Vess', body: 'The molar mass of a substance is the mass of one mole of it, in grams per mole (g/mol). Each gas has its own molar mass, so it can name the gas.' },
       prompt: 'Which gas is inside the sealed tank?',
       widget,
@@ -227,7 +229,7 @@ export const STAGES = [
         const t2 = state.table;
         if (!scaleRead(t2, 'scale').tank) return { ok: false, notYet: true, msg: 'Put the sealed tank on the scale to weigh its gas.' };
         const card = cardIn(t2, 'answer');
-        if (!card) return { ok: false, notYet: true, msg: 'Place a card in the slot.' };
+        if (!card) return { ok: false, notYet: true, msg: 'Choose an answer.' };
         const hit = GAS_CARDS.find(c => c[0] === card.id);
         if (hit && hit[2] === SEALED.gas) return { ok: true };
         return { ok: false, msg: `The gas in the sealed tank does not match ${card.label}.` };

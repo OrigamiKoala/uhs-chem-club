@@ -121,9 +121,9 @@ export const STAGES = [
     prompt: 'How many hydrogen atoms can carbon bond with using its unmixed s and p orbitals?',
     cards: GUESSES,
     hints: [
-      'Drag one of the three prediction cards into the slot.',
+      'Read all three predictions before you pick one.',
       'Count how many of carbon\'s orbitals hold exactly one electron.',
-      'Predictions are never graded, so pick the card you think is most likely.'
+      'Predictions are never graded, so pick the one you think is most likely.'
     ],
     reward: {
       title: 'Prediction Recorded',
@@ -247,9 +247,9 @@ export const STAGES = [
     prompt: 'Which bond lets one end of the molecule rotate freely: ethane\'s single bond, ethene\'s double bond, both, or neither?',
     cards: TWIST_GUESSES,
     hints: [
-      'Drag one of the three prediction cards into the slot.',
+      'Read all three predictions before you pick one.',
       'Picture what twisting does to a head-on overlap versus a side-by-side overlap of two p orbitals.',
-      'Predictions are never graded, so pick the card you think is most likely.'
+      'Predictions are never graded, so pick the one you think is most likely.'
     ],
     reward: {
       title: 'Prediction',

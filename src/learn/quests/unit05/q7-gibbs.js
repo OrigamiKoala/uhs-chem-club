@@ -58,6 +58,7 @@ export const STAGES = [
   {
     id: 's1-predict',
     title: 'A Pack That Chills',
+    choice: { slot: 'guess', options: ['on', 'off', 'warm'] },
     predict: true,
     prompt: 'Like a cold pack, this salt absorbs heat as it dissolves, so will it dissolve on its own at room temperature?',
     widget,
@@ -77,7 +78,7 @@ export const STAGES = [
     ],
     check(state) {
       const card = Object.values(state.table.pieces).find(p => p.zone === 'slot:guess');
-      if (!card) return { ok: false, notYet: true, msg: 'Place a card in the slot.' };
+      if (!card) return { ok: false, notYet: true, msg: 'Choose a prediction.' };
       return { ok: true };
     },
     onClear(state) {
@@ -95,6 +96,7 @@ export const STAGES = [
   {
     id: 's1b-intro-gibbs',
     title: 'Gibbs Free Energy and Spontaneity',
+    choice: { slot: 'answer', options: ['neg', 'pos', 'zero'] },
     briefing: {
       speaker: SPEAKER,
       see: 'spontaneous-bars',
@@ -125,7 +127,7 @@ export const STAGES = [
     ],
     check(state) {
       const card = Object.values(state.table.pieces).find(p => p.zone === 'slot:answer');
-      if (!card) return { ok: false, notYet: true, msg: 'Place a card in the slot.' };
+      if (!card) return { ok: false, notYet: true, msg: 'Choose an answer.' };
       if (card.id === 'neg') return { ok: true };
       return { ok: false, msg: 'Both releasing heat (ΔH < 0) and gaining entropy (ΔS > 0) make ΔG = ΔH − TΔS negative.' };
     },

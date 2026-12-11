@@ -21,9 +21,8 @@ import { createRunner, stateFromScript } from '../../engine/stagerunner.js';
 import { remember, recall } from '../../engine/predict.js';
 import { potTable, plaqueFixture } from '../../table/kits/pot.js';
 import {
-  probeFixture, wellsFixture, bondViewerFixture, hsabCard, hsabChip, wellsRead
+  probeFixture, wellsFixture, bondViewerFixture, hsabIon, hsabCard, hsabChip, wellsRead
 } from '../../table/kits/pot-hsab.js';
-import { ionPuck } from '../../table/kits/pot-ionic.js';
 import { HSAB_DATA } from '../../engine/reactdata-hsab.js';
 
 export const meta = { stageCount: 6 };
@@ -84,10 +83,10 @@ export const STAGES = [
       table: potTable({
         fixtures: [p.fixture],
         pieces: [
-          ionPuck('ca', 'Ca', { x: 50, y: 55 }),
-          ionPuck('ag', 'Ag', { x: 67, y: 55 }),
-          ionPuck('f', 'F', { x: 84, y: 55 }),
-          ionPuck('i', 'I', { x: 101, y: 55 })
+          hsabIon('ca', 'Ca', { x: 50, y: 55 }),
+          hsabIon('ag', 'Ag', { x: 67, y: 55 }),
+          hsabIon('f', 'F', { x: 84, y: 55 }),
+          hsabIon('i', 'I', { x: 101, y: 55 })
         ],
         zones: {
           slots: p.slots,
@@ -183,7 +182,7 @@ export const STAGES = [
 
   /* -------------------------------------------------------------- 3 */
   (() => {
-    const b = bondViewerFixture('bonds', { x: 75, y: 23 });
+    const b = bondViewerFixture('bonds', { x: 75, y: 22 });
     return {
       id: 's3-bonds',
       title: 'What Holds Each Solid',
@@ -200,10 +199,11 @@ export const STAGES = [
         body: 'Hard ions (Ca²⁺ and F⁻) stay as separate charged spheres held by electrical attraction. Soft ions (Ag⁺ and I⁻) are held by attraction plus electron sharing where their soft clouds overlap.'
       },
       table: potTable({
+        layout: 'as-drawn',
         fixtures: [b.fixture],
         pieces: [
-          hsabChip('chip_ionic', 'Attraction between opposite charges', { x: 42, y: 55 }, { type: 'ionic' }),
-          hsabChip('chip_covalent', 'Attraction with shared overlapping clouds', { x: 108, y: 55 }, { type: 'covalent' })
+          hsabChip('chip_ionic', 'Attraction between opposite charges', { x: 42, y: 52 }, { type: 'ionic' }),
+          hsabChip('chip_covalent', 'Attraction with shared overlapping clouds', { x: 108, y: 52 }, { type: 'covalent' })
         ],
         zones: {
           slots: b.slots
@@ -275,7 +275,7 @@ export const STAGES = [
 
   /* -------------------------------------------------------------- 5 */
   (() => {
-    const w = wellsFixture('wells', { x: 75, y: 22 }, {
+    const w = wellsFixture('wells', { x: 52, y: 24 }, {
       w: 58, label: 'Sulfide Reaction Wells',
       cat1: 'Ag', cat2: 'Ca', reagent: 'S'
     });
@@ -306,13 +306,13 @@ export const STAGES = [
       table: potTable({
         fixtures: [w.fixture],
         pieces: [
-          hsabChip('chip_ag2s', 'Ag₂S(s)', { x: 35, y: 52 }, { formula: 'Ag2S' }),
-          hsabChip('chip_cas', 'CaS(s)', { x: 115, y: 52 }, { formula: 'CaS' })
+          hsabChip('chip_ag2s', 'Ag₂S(s)', { x: 35, y: 54 }, { formula: 'Ag2S' }),
+          hsabChip('chip_cas', 'CaS(s)', { x: 95, y: 54 }, { formula: 'CaS' })
         ],
         zones: {
           slots: w.slots,
           trays: [
-            { ...trayAt('collector', 'Precipitated solid', { x: 75, y: 52 }, { w: 36, h: 14 }), single: true }
+            { ...trayAt('collector', 'Precipitated solid', { x: 122, y: 24 }, { w: 40, h: 24 }), single: true }
           ]
         }
       }),
@@ -344,7 +344,7 @@ export const STAGES = [
       title: 'Take Out the Lead',
       briefing: {
         title: 'Separating Two Ions',
-        body: 'Test both reagents on the Pb²⁺ and Mg²⁺ wells to see which removes only the lead as a solid.'
+        body: 'Test both reagents with the Pb²⁺ and Mg²⁺ solutions to see where a precipitate forms.'
       },
       prompt: 'Which reagent removes the lead from the water and leaves the magnesium dissolved?',
       widget,

@@ -86,6 +86,7 @@ export const STAGES = [
     const ct = commonTank(CT, { x: 36, y: 31 }, { V: V0, T: T0, of: VALVES, show: { partials: true }, words: 2 });
     return {
       title: 'Each Gas Alone',
+      choice: { slot: 'show', options: ['same', 'lower', 'higher'] },
       prompt: 'When helium joins neon in the common tank, what happens to neon\'s own pressure?',
       widget,
       table: gasTable({
@@ -99,14 +100,14 @@ export const STAGES = [
       hints: [
         'Drag Tank B (neon), then Tank A (helium), into the glass common tank.',
         'Watch neon\'s pressure reading when it is alone, then again after helium opens beside it.',
-        'Compare neon\'s pressure before and after adding helium, then pick the matching card.'
+        'Compare neon\'s pressure before and after adding helium, then pick the matching answer.'
       ],
       check(state) {
         const t = state.table;
         const open = Object.values(t.pieces).filter(p => p.zone === `tray:${VALVES}`);
         if (open.length < 2) return { ok: false, notYet: true, msg: 'Open both Tank A and Tank B into the common tank first so you can compare neon\'s pressure.' };
         const card = cardIn(t, 'show');
-        if (!card) return { ok: false, notYet: true, msg: 'Place a card in the slot.' };
+        if (!card) return { ok: false, notYet: true, msg: 'Choose an answer.' };
         const alone = planMixture([{ gas: NEON.gas, n: NEON.n }], T0, V0).rows[0].P;
         const mixed = planMixture([{ gas: HELIUM.gas, n: HELIUM.n }, { gas: NEON.gas, n: NEON.n }], T0, V0).rows.find(r => r.gas === NEON.gas).P;
         const want = Math.abs(mixed - alone) < 1e-6 ? 'same' : mixed < alone ? 'lower' : 'higher';
@@ -133,6 +134,7 @@ export const STAGES = [
     ];
     return {
       title: 'Sharing the Pressure',
+      choice: { slot: 'answer', options: ['moles', 'heavy', 'fast', 'equal'] },
       prompt: 'When both tanks are open in the common tank, why does nitrogen provide 75% of the total pressure?',
       widget,
       table: gasTable({
@@ -154,7 +156,7 @@ export const STAGES = [
         const open = Object.values(t.pieces).filter(p => p.zone === `tray:${VALVES}`);
         if (open.length < 2) return { ok: false, notYet: true, msg: 'Open both Tank A and Tank B into the common tank first.' };
         const card = cardIn(t, 'answer');
-        if (!card) return { ok: false, notYet: true, msg: 'Place a card in the slot.' };
+        if (!card) return { ok: false, notYet: true, msg: 'Choose an answer.' };
         if (card.id === 'moles') return { ok: true };
         return { ok: false, msg: 'That card does not match the pressure shares shown on the common tank.' };
       },

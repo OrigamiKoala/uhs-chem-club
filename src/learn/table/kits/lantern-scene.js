@@ -8,6 +8,8 @@
  *   { t: 'wave', x, y, ang, len, lam, amp, c }  a photon: a short wave in its colour whose crest spacing is `lam`
  *   { t: 'ring', x, y, r, c }                   a shell or an energy level round a nucleus
  *   { t: 'disc', x, y, r, c, a }                a see-through region (the inner electrons)
+ *   { t: 'glass', x, y, r, c, a, z? }           a see-through ball (an atom's electron cloud): a flat disc with an edge at 3D Off, a
+ *                                               see-through sphere at 3D On
  * `paintScene` draws the list flat at 3D Off. At 3D On the plate keeps only the words (the painter skips the shapes when `b.bodies`),
  * and `sceneDress` stands the same list up as balls, rods, rings and discs, re-laid every frame from its own clock. Nothing graded is
  * read from a scene. `mem` is the caller's: a scene notes there when a key was pressed (`since`), so a press plays from its moment.
@@ -59,6 +61,16 @@ export function paintScene(ctx, F, b, shapes) {
   if (b.bodies) return;
   const list = flatten(shapes);
   for (const s of list) {
+    if (s.t === 'glass') {
+      ctx.globalAlpha = s.a ?? 0.18;
+      ctx.fillStyle = s.c;
+      ctx.beginPath(); ctx.arc(F.x(s.x), F.y(s.y), Math.max(1, F.len(s.r)), 0, TAU); ctx.fill();
+      ctx.globalAlpha = Math.min(1, (s.a ?? 0.18) * 3);
+      ctx.strokeStyle = s.c; ctx.lineWidth = 1; ctx.stroke();
+      ctx.globalAlpha = 1;
+    }
+  }
+  for (const s of list) {
     if (s.t === 'disc') {
       ctx.globalAlpha = s.a ?? 0.25;
       ctx.fillStyle = s.c;
@@ -98,7 +110,7 @@ export function memOf(f, b) {
  */
 export function sceneDress(f, state, c, scene, { lift = 0.006, caps = {} } = {}) {
   const { THREE, scale: s, toPlate, ground, box, own } = c;
-  const cap = { ball: 160, seg: 420, ring: 24, disc: 12, ...caps };
+  const cap = { ball: 160, seg: 420, ring: 24, disc: 12, glass: 16, ...caps };
   const group = new THREE.Group();
   group.name = `lantern-scene-${f.kind}`;
   const std = o => own(new THREE.MeshStandardMaterial({ roughness: 0.4, metalness: 0.1, ...o }));
@@ -115,6 +127,8 @@ export function sceneDress(f, state, c, scene, { lift = 0.006, caps = {} } = {})
   const ringGeo = new THREE.TorusGeometry(1, 0.025, 6, 48); ringGeo.rotateX(Math.PI / 2);
   const rings = make(ringGeo, std({ color: 0xffffff, roughness: 0.7 }), cap.ring);
   const discs = make(new THREE.CylinderGeometry(1, 1, 1, 32), std({ color: 0xffffff, transparent: true, opacity: 0.22, depthWrite: false }), cap.disc);
+  const glass = make(new THREE.SphereGeometry(1, 20, 14), std({ color: 0xffffff, transparent: true, opacity: 0.16, depthWrite: false, roughness: 0.2 }), cap.glass);
+  glass.renderOrder = 3;
   const M = new THREE.Matrix4(); const Q = new THREE.Quaternion(); const P = new THREE.Vector3(); const S = new THREE.Vector3();
   const A = new THREE.Vector3(); const B = new THREE.Vector3(); const D = new THREE.Vector3(); const UP = new THREE.Vector3(0, 1, 0);
   const col = new THREE.Color();
@@ -123,7 +137,7 @@ export function sceneDress(f, state, c, scene, { lift = 0.006, caps = {} } = {})
   let F = f; let ST = state; let t = 0; const mem = {};
   const lay = () => {
     const list = flatten(scene(F, ST, t, mem) || []);
-    const n = { ball: 0, seg: 0, ring: 0, disc: 0 };
+    const n = { ball: 0, seg: 0, ring: 0, disc: 0, glass: 0 };
     for (const sh of list) {
       if (sh.t === 'ball' && n.ball < cap.ball) {
         const r = Math.max(0.0012, sh.r * s);
@@ -145,6 +159,11 @@ export function sceneDress(f, state, c, scene, { lift = 0.006, caps = {} } = {})
         const r = Math.max(0.002, sh.r * s);
         M.compose(P, Q.identity(), S.set(r, Math.max(0.6, 8 * (sh.w ?? 0.2) / Math.max(1, sh.r)), r));
         rings.setMatrixAt(n.ring, M); rings.setColorAt(n.ring, col.set(sh.c)); n.ring++;
+      } else if (sh.t === 'glass' && n.glass < cap.glass) {
+        const r = Math.max(0.002, sh.r * s);
+        at(sh.x, sh.y, sh.z || 0); P.y += r;
+        M.compose(P, Q.identity(), S.set(r, r, r));
+        glass.setMatrixAt(n.glass, M); glass.setColorAt(n.glass, col.set(sh.c)); n.glass++;
       } else if (sh.t === 'disc' && n.disc < cap.disc) {
         at(sh.x, sh.y, 0); P.y += 0.0006;
         const r = Math.max(0.002, sh.r * s);
@@ -152,7 +171,7 @@ export function sceneDress(f, state, c, scene, { lift = 0.006, caps = {} } = {})
         discs.setMatrixAt(n.disc, M); discs.setColorAt(n.disc, col.set(sh.c)); n.disc++;
       }
     }
-    for (const [mesh, k] of [[balls, 'ball'], [rods, 'seg'], [rings, 'ring'], [discs, 'disc']]) {
+    for (const [mesh, k] of [[balls, 'ball'], [rods, 'seg'], [rings, 'ring'], [discs, 'disc'], [glass, 'glass']]) {
       mesh.count = n[k];
       mesh.instanceMatrix.needsUpdate = true;
       if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;

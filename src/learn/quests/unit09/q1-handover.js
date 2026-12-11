@@ -144,6 +144,7 @@ export const STAGES = [
   {
     id: 's2-predict',
     title: 'Ammonia in Water',
+    choice: { slot: 'guess', options: ['nothing', 'release', 'take', 'give', 'stay'] },
     predict: true,
     noTour: true,
     prompt: 'When ammonia (NH₃, which has no OH⁻) is poured into water, what will it do?',
@@ -168,7 +169,7 @@ export const STAGES = [
     ],
     check(state) {
       const card = pieceIn(state.table, 'guess');
-      if (!card) return { ok: false, notYet: true, msg: 'Place a card in the slot.' };
+      if (!card) return { ok: false, notYet: true, msg: 'Choose a prediction.' };
       return { ok: true };
     },
     onClear(state) {
@@ -269,6 +270,7 @@ export const STAGES = [
   {
     id: 's5-both',
     title: 'Acting Both Ways',
+    choice: { slot: 'both', options: ['c-HNOu8323', 'c-NHu8323', 'c-Hu8322O', 'c-NOu8323u8315', 'c-NHu8324u8314'] },
     prompt: 'Which substance acts as an acid in one window and as a base in the other?',
     widget,
     table: (() => {
@@ -287,7 +289,7 @@ export const STAGES = [
     ],
     check(state) {
       const c = pieceIn(state.table, 'both');
-      if (!c) return { ok: false, notYet: true, msg: 'Place a formula card in the slot.' };
+      if (!c) return { ok: false, notYet: true, msg: 'Choose a formula.' };
       if (c.label === 'H₂O') return { ok: true };
       if (!pourRead(state.table, 'winA').poured || !pourRead(state.table, 'winB').poured) {
         return { ok: false, msg: 'Pour both windows first to see which substance changes role between them.' };

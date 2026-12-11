@@ -97,6 +97,7 @@ export const STAGES = [
   {
     id: 's2-predict',
     title: 'The Heavy End',
+    choice: { slot: 'guess', options: ['g-same', 'g-more', 'g-fewer'] },
     predict: true,
     prompt: 'With 82 protons, do you expect stable lead to have more, fewer, or the same number of neutrons?',
     widget,
@@ -115,7 +116,7 @@ export const STAGES = [
       'Decide whether you expect the equal-number pattern to continue or bend for heavier nuclei.'
     ],
     check(state) {
-      if (!inSlot(state, 'guess')) return { ok: false, notYet: true, msg: 'Drag a prediction card into the slot.' };
+      if (!inSlot(state, 'guess')) return { ok: false, notYet: true, msg: 'Choose a prediction.' };
       return { ok: true };
     },
     onClear(state) {

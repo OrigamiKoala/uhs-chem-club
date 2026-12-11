@@ -108,12 +108,12 @@ export const STAGES = [
       }
     }),
     hints: [
-      'Drag one of the three cards into the slot.',
+      'Read all three predictions before you pick one.',
       'Think where the dots would land if the electron circled on a ring, and where they would land if it did not.',
       'A prediction is not graded, so choose the one you think is most likely.'
     ],
     check(state) {
-      if (!state.table.prediction?.token) return { ok: false, notYet: true, msg: 'Put a card in the slot.' };
+      if (!state.table.prediction?.token) return { ok: false, notYet: true, msg: 'Choose a prediction.' };
       return { ok: true };
     },
     onClear(state) {
@@ -180,6 +180,7 @@ export const STAGES = [
     const b = cloudPlate('b', 'SAMPLE B', { x: 40, y: 31 }, '2s', { extent: 10 });
     return {
       title: 'Particle and Wave',
+      choice: { slot: 'ans', options: ['both', 'part', 'wave'] },
       briefing: {
         speaker: SPEAKER,
         body: 'Fire single shots to watch individual electron hits, then switch the exposure up to 500 to see the overall pattern that builds up.'
@@ -200,7 +201,7 @@ export const STAGES = [
       hints: [
         'Press "Measure" at 1 shot to see a single dot land, then turn Exposure to 500 and press "Measure" again.',
         'Notice that each individual measurement is a single localized point, while hundreds of measurements form concentric wave-like rings.',
-        'Drag the card that captures both single-hit particle behaviour and many-hit wave behaviour into the Answer slot.'
+        'Pick the answer that covers both the single hits, like a particle, and the pattern of many hits, like a wave.'
       ],
       check(state) {
         const t = state.table;

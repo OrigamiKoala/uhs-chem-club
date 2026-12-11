@@ -59,6 +59,7 @@ export const STAGES = [
   {
     id: 's1-predict',
     title: 'Where Will They End Up?',
+    choice: { slot: 'guess', options: ['left', 'spread', 'right'] },
     predict: true,
     prompt: 'When the barrier is removed, where will the four particles end up?',
     widget,
@@ -78,7 +79,7 @@ export const STAGES = [
     ],
     check(state) {
       const card = Object.values(state.table.pieces).find(p => p.zone === 'slot:guess');
-      if (!card) return { ok: false, notYet: true, msg: 'Place a card in the slot.' };
+      if (!card) return { ok: false, notYet: true, msg: 'Choose a prediction.' };
       return { ok: true };
     },
     onClear(state) {
@@ -96,6 +97,7 @@ export const STAGES = [
   {
     id: 's2-shake',
     title: 'Shake and Count',
+    choice: { slot: 'answer', options: ['left', 'spread', 'right'] },
     briefing: {
       speaker: SPEAKER,
       body: 'Each Shake drops every particle at random into the left or the right box. After every shake the chart adds one to the column for how many landed on the left, from 0 to 4.'
@@ -119,7 +121,7 @@ export const STAGES = [
     check(state) {
       const t = state.table;
       const card = Object.values(t.pieces).find(p => p.zone === 'slot:answer');
-      if (!card) return { ok: false, notYet: true, msg: 'Place a card in the slot.' };
+      if (!card) return { ok: false, notYet: true, msg: 'Choose an answer.' };
       const k = shakesOf(t, 'chamber').length;
       if (k < 10) return { ok: false, notYet: true, msg: `You have only shaken ${k} times so far; shake at least 10 times.` };
       if (card.id === 'spread') return { ok: true };
@@ -138,6 +140,7 @@ export const STAGES = [
   {
     id: 's2b-large-numbers',
     title: 'Scaling Up to the Real World',
+    choice: { slot: 'answer', options: ['center', 'flat', 'corner'] },
     briefing: {
       speaker: SPEAKER,
       body: 'With 4 particles, all four land on the left about once in 16 shakes. Change the number of particles and watch the shape of the chart.'
@@ -170,7 +173,7 @@ export const STAGES = [
     ],
     check(state) {
       const card = Object.values(state.table.pieces).find(p => p.zone === 'slot:answer');
-      if (!card) return { ok: false, notYet: true, msg: 'Place a card in the slot.' };
+      if (!card) return { ok: false, notYet: true, msg: 'Choose an answer.' };
       if (card.id === 'center') return { ok: true };
       return { ok: false, msg: 'Look at how tiny the odds of an uneven split become as the particle count grows from 4 to 20 to a real-world sample.' };
     },
@@ -233,6 +236,7 @@ export const STAGES = [
   {
     id: 's3b-energy-levels',
     title: 'Warming and Energy Levels',
+    choice: { slot: 'answer', options: ['levels', 'fewer', 'same'] },
     briefing: {
       speaker: SPEAKER,
       see: 'energy-rungs',
@@ -259,7 +263,7 @@ export const STAGES = [
     check(state) {
       const t = state.table;
       const card = Object.values(t.pieces).find(p => p.zone === 'slot:answer');
-      if (!card) return { ok: false, notYet: true, msg: 'Place a card in the slot.' };
+      if (!card) return { ok: false, notYet: true, msg: 'Choose an answer.' };
       if (Math.round(t.fixtures.warmer.dials.temp.value) === 1) return { ok: false, notYet: true, msg: 'Turn the Heater dial up first to watch the entropy change.' };
       if (card.id === 'levels') return { ok: true };
       return { ok: false, msg: 'Watch the ENTROPY GAINED readout rise as you warm the water: higher energy opens up more ways to distribute energy.' };
@@ -313,6 +317,7 @@ export const STAGES = [
   {
     id: 's5-third-law',
     title: 'Absolute Zero and the Third Law',
+    choice: { slot: 'answer', options: ['zero', 'neg', 'same'] },
     briefing: {
       speaker: SPEAKER,
       body: 'Warming a substance gives its particles more arrangements, and cooling takes them away. Cool a perfect crystal to absolute zero (0 K, or −273 °C) and every particle sits locked in its single lowest-energy position.'
@@ -335,7 +340,7 @@ export const STAGES = [
     ],
     check(state) {
       const card = Object.values(state.table.pieces).find(p => p.zone === 'slot:answer');
-      if (!card) return { ok: false, notYet: true, msg: 'Place a card in the slot.' };
+      if (!card) return { ok: false, notYet: true, msg: 'Choose an answer.' };
       if (card.id === 'zero') return { ok: true };
       return { ok: false, msg: 'At 0 K a perfect crystal has only 1 possible arrangement, which defines the true zero of entropy.' };
     },
@@ -350,6 +355,7 @@ export const STAGES = [
   {
     id: 's6-entropy-path',
     title: 'Down to 0 K and Back Up',
+    choice: { slot: 'answer', options: ['pmr', 'rmp', 'sum'] },
     briefing: {
       speaker: SPEAKER,
       body: 'Entropy is a state function: ΔS° depends only on where a reaction starts and ends. Picture cooling the reactants to 0 K, reacting there where no arrangement can change, and warming the products back to 298 K.'
@@ -378,7 +384,7 @@ export const STAGES = [
     ],
     check(state) {
       const card = Object.values(state.table.pieces).find(p => p.zone === 'slot:answer');
-      if (!card) return { ok: false, notYet: true, msg: 'Place a card in the slot.' };
+      if (!card) return { ok: false, notYet: true, msg: 'Choose an answer.' };
       if (card.id === 'pmr') return { ok: true };
       return { ok: false, msg: 'Check the signs of the three steps on the plaque: cooling reactants is negative and warming products is positive.' };
     },

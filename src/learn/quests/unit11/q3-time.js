@@ -57,6 +57,7 @@ export const STAGES = [
   {
     id: 's1-half-life',
     title: 'Half, Then Half Again',
+    choice: { slot: 'ans', options: ['longer', 'same', 'shorter'] },
     prompt: 'How does the time to lose the second half compare with the time to lose the first half?',
     widget,
     table: rateTable({
@@ -95,7 +96,7 @@ export const STAGES = [
         return { ok: false, notYet: true, msg: 'Press "Run" to trace the curve and its halving markers first.' };
       }
       const card = Object.values(state.table.pieces).find(p => p.zone === 'slot:ans');
-      if (!card) return { ok: false, notYet: true, msg: 'Place a card in "Answer".' };
+      if (!card) return { ok: false, notYet: true, msg: 'Choose an answer.' };
       if (card.id === 'longer' || card.id === 'shorter') {
         return { ok: false, msg: 'Check the two time intervals marked above the curve.' };
       }
@@ -168,6 +169,7 @@ export const STAGES = [
   {
     id: 's3-which-plot',
     title: 'Which Plot Is Straight',
+    choice: { slot: 'ans', options: ['A', 'lnA', 'invA'] },
     briefing: {
       speaker: SPEAKER,
       body: 'ln[A], the natural log of [A], is a logarithm like log but built on the number e ≈ 2.72 instead of 10; the calculator\'s ln key gives it. For a reaction with equal half-lives, one of these three plots turns into a straight line.'
@@ -199,7 +201,7 @@ export const STAGES = [
     ],
     check(state) {
       const card = Object.values(state.table.pieces).find(p => p.zone === 'slot:ans');
-      if (!card) return { ok: false, notYet: true, msg: 'Place a card in "Answer".' };
+      if (!card) return { ok: false, notYet: true, msg: 'Choose an answer.' };
       if (card.id === 'A') return { ok: false, msg: 'Against the straightedge, [A] vs time curves downward.' };
       if (card.id === 'invA') return { ok: false, msg: 'Against the straightedge, 1/[A] vs time curves upward.' };
       return { ok: true };
@@ -393,6 +395,7 @@ export const STAGES = [
   {
     id: 's7-second-order-halves',
     title: 'A Second-Order Reaction',
+    choice: { slot: 'ans', options: ['longer', 'same', 'shorter'] },
     prompt: 'For this second-order reaction (straight 1/[A] plot), how does the second halving time compare with the first?',
     widget,
     table: rateTable({
@@ -430,7 +433,7 @@ export const STAGES = [
         return { ok: false, notYet: true, msg: 'Press "Run" to trace the curve and its halving markers first.' };
       }
       const card = Object.values(state.table.pieces).find(p => p.zone === 'slot:ans');
-      if (!card) return { ok: false, notYet: true, msg: 'Place a card in "Answer".' };
+      if (!card) return { ok: false, notYet: true, msg: 'Choose an answer.' };
       if (card.id === 'same') return { ok: false, msg: 'The markers show 20 s for the first halving and a different time for the second.' };
       if (card.id === 'shorter') return { ok: false, msg: 'The second halving spans more seconds on the axis than the first.' };
       return { ok: true };

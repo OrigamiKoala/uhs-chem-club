@@ -151,6 +151,7 @@ export const STAGES = [
     return {
       id: 's1-equilibrium',
       title: 'Liquid and Vapor',
+      choice: { slot: 'answer', options: ['none', 'more', 'equal'] },
       briefing: {
         speaker: SPEAKER,
         body: 'Each liquid card shows how strong its intermolecular forces are. Put ether in the flask, press "Settle", and watch the molecules at the liquid surface.'
@@ -164,14 +165,14 @@ export const STAGES = [
         zones: { slots: [flask.slot, { id: 'answer', label: 'At steady pressure', at: { x: 122, y: 52 }, size: { w: 42, h: 15 } }] }
       }),
       hints: [
-        'Put ether in the flask and press "Settle", then place one card in the slot.',
+        'Put ether in the flask and press "Settle", then choose an answer.',
         'Watch the molecules inside the flask once the pressure stops climbing.',
         'For the pressure to stay steady while molecules keep moving, escaping and returning must balance.'
       ],
       check(state) {
         const t = state.table;
         const card = Object.values(t.pieces).find(p => p.zone === 'slot:answer');
-        if (!card) return { ok: false, notYet: true, msg: 'Place a card in the slot.' };
+        if (!card) return { ok: false, notYet: true, msg: 'Choose an answer.' };
         if (!flaskRead(t, 'flask').valid) return { ok: false, msg: 'Put ether in the flask and press "Settle" first.' };
         if (card.id === 'equal') return { ok: true };
         if (card.id === 'none') return { ok: false, msg: 'If molecules only went from liquid to vapor, the number of vapor molecules and the pressure would keep climbing forever.' };
@@ -250,6 +251,7 @@ export const STAGES = [
   {
     id: 's4-predict',
     title: 'On the Mountain',
+    choice: { slot: 'guess', options: ['always', 'lower', 'higher'] },
     // A PREDICT STAGE: the flask is not on the table yet. The guess is made first, here, and comes back with the test.
     predict: true,
     prompt: `On a mountain where air pressure is lower (${MOUNTAIN_KPA} kPa instead of 101 kPa), will water boil below, above, or at 100 °C?`,
@@ -264,13 +266,13 @@ export const STAGES = [
       zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 124, y: 26 }, size: { w: 40, h: 15 } }] }
     }),
     hints: [
-      'Read the three prediction cards and drag your choice into the slot.',
+      'Read all three predictions before you pick one.',
       'Think about how vapor pressure changes as a liquid warms.',
       'Pick the boiling behavior you expect at lower outside pressure.'
     ],
     check(state) {
       const card = Object.values(state.table.pieces).find(p => p.zone === 'slot:guess');
-      if (!card) return { ok: false, notYet: true, msg: 'Place a prediction card in the slot.' };
+      if (!card) return { ok: false, notYet: true, msg: 'Choose a prediction.' };
       return { ok: true };
     },
     onClear(state) {
@@ -334,6 +336,7 @@ export const STAGES = [
     return {
       id: 's5b-why-boil',
       title: 'Why Boiling Point Drops',
+      choice: { slot: 'why', options: ['match', 'weaker', 'hotter'] },
       prompt: 'Why did water boil at a lower temperature when the outside air pressure was 65 kPa?',
       widget,
       table: matterTable({
@@ -350,7 +353,7 @@ export const STAGES = [
       check(state) {
         const t = state.table;
         const card = choices.find(c => t.pieces[c.id].zone === 'slot:why');
-        if (!card) return { ok: false, notYet: true, msg: 'Place an explanation card in the slot.' };
+        if (!card) return { ok: false, notYet: true, msg: 'Choose an explanation.' };
         if (card.id === 'match') return { ok: true };
         if (card.id === 'weaker') return { ok: false, msg: 'Water molecules have the exact same hydrogen bonds everywhere; only the outside air pressure changed.' };
         return { ok: false, msg: 'The temperature was measured directly inside the water—it genuinely boiled at 88 °C, not 100 °C.' };

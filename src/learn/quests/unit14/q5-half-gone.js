@@ -44,7 +44,7 @@ const I131 = 8.02;
 export function toolNoteFor() { return null; }
 
 const inSlot = (state, slot) => Object.values(state.table.pieces).find(p => p.zone === `slot:${slot}`) || null;
-const iodine = ({ at = { x: 60, y: 31 }, ...o } = {}) => ndecayFixture('grid', at, { grids: [{ N0: 256, seed: 7 }], half: I131, unit: 'day', max: 24, plot: 'count', title: 'Iodine-131', ...o });
+const iodine = ({ at = { x: 60, y: 31 }, ...o } = {}) => ndecayFixture('grid', at, { grids: [{ N0: 256, seed: 7 }], half: I131, unit: 'day', max: 24, plot: 'count', title: 'Iodine-131', parent: 'iodine-131', daughter: 'xenon-131', emit: 'beta', ...o });
 
 /** Slips a student makes on the typed stages, each refused with a reason. */
 export const SLIPS = { 5: [5.55, 0.125, 11.6, 0.693, 8, 0.0625], 6: [5730, 11460, 45840, 22920, 2865] };
@@ -76,6 +76,7 @@ export const STAGES = [
   {
     id: 's2-predict',
     title: 'Two Half-Lives',
+    choice: { slot: 'guess', options: ['g-none', 'g-quarter', 'g-half'] },
     predict: true,
     prompt: 'If half of the iodine-131 remains after 8 days, how much do you expect remains after 16 days?',
     widget,
@@ -90,7 +91,7 @@ export const STAGES = [
       'Decide whether the next 8 days remove the same number of nuclei or the same fraction.'
     ],
     check(state) {
-      if (!inSlot(state, 'guess')) return { ok: false, notYet: true, msg: 'Drag a prediction card into the slot.' };
+      if (!inSlot(state, 'guess')) return { ok: false, notYet: true, msg: 'Choose a prediction.' };
       return { ok: true };
     },
     onClear(state) {
@@ -142,7 +143,7 @@ export const STAGES = [
     table: nukeTable({
       pieces: [],
       fixtures: [
-        ndecayFixture('grid', { x: 60, y: 31 }, { grids: [{ N0: 256, seed: 7, label: '256' }, { N0: 64, seed: 11, label: '64' }], half: I131, unit: 'day', bigStep: 8, max: 24, plot: 'count', title: 'Iodine-131, two samples' }),
+        ndecayFixture('grid', { x: 60, y: 31 }, { grids: [{ N0: 256, seed: 7, label: '256' }, { N0: 64, seed: 11, label: '64' }], half: I131, unit: 'day', bigStep: 8, max: 24, plot: 'count', title: 'Iodine-131, two samples', parent: 'iodine-131', daughter: 'xenon-131', emit: 'beta' }),
         nchoiceFixture('ans', 'Takes longer', { x: 134, y: 32 }, { options: ['The 256 sample', 'The 64 sample', 'Both take the same time'], w: 28 })
       ]
     }),
@@ -199,6 +200,7 @@ export const STAGES = [
     title: 'The Carbon Clock',
     briefing: {
       speaker: SPEAKER,
+      see: 'carbon-clock',
       body: 'Living wood gives 15.3 carbon-14 counts per minute per gram. Once cut or burned, its carbon-14 halves every 5,730 years.',
       worked: ['Charred wood at 7.7 is half of 15.3', '1 half-life = 5,730 years old']
     },
@@ -208,7 +210,7 @@ export const STAGES = [
     table: nukeTable({
       pieces: [],
       fixtures: [
-        ndecayFixture('grid', { x: 58, y: 31 }, { grids: [{ N0: 256, seed: 5, label: 'Carbon-14 in charred wood' }], half: 5730, unit: 'year', step: 1000, bigStep: 5, max: 24000, plot: 'count', rate: C14_LIVING, rateUnit: 'per minute per gram', rateDp: 1, title: 'Carbon-14 after death', w: 110 }),
+        ndecayFixture('grid', { x: 58, y: 31 }, { grids: [{ N0: 256, seed: 5, label: 'Carbon-14 in charred wood' }], half: 5730, unit: 'year', step: 1000, bigStep: 5, max: 24000, plot: 'count', rate: C14_LIVING, rateUnit: 'per minute per gram', rateDp: 1, title: 'Carbon-14 after death', parent: 'carbon-14', daughter: 'nitrogen-14', emit: 'beta', w: 110 }),
         plaqueFixture('ref', 'Crater wood', { x: 134, y: 24 }, ['Now: 1.9 /min/g', 'Living: 15.3 /min/g', 't½: 5,730 years'], { w: 32 })
       ]
     }),
@@ -237,7 +239,7 @@ export const STAGES = [
     table: nukeTable({
       pieces: [],
       fixtures: [
-        ndecayFixture('grid', { x: 50, y: 31 }, { grids: [{ N0: 256, seed: 13, label: 'The vial' }], half: 6.01, unit: 'hour', step: 1, bigStep: 6, max: 18, plot: 'count', rate: 1600, title: 'The sealed vial', w: 96 }),
+        ndecayFixture('grid', { x: 50, y: 31 }, { grids: [{ N0: 256, seed: 13, label: 'The vial' }], half: 6.01, unit: 'hour', step: 1, bigStep: 6, max: 18, plot: 'count', rate: 1600, title: 'The sealed vial', parent: 'not yet decayed', daughter: 'decayed', emit: null, w: 96 }),
         plaqueFixture('ref', 'Half-lives', { x: 124, y: 15 }, ['Fluorine-18: 1.8 hours', 'Technetium-99m: 6.0 hours', 'Iodine-131: 8.0 days'], { w: 46 }),
         nchoiceFixture('ans', 'The vial holds', { x: 124, y: 46 }, { options: ['Iodine-131', 'Technetium-99m', 'Fluorine-18'], w: 44 })
       ]

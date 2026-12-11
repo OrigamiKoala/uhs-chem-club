@@ -15,6 +15,7 @@
  */
 
 import { readFileSync, existsSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
@@ -302,6 +303,12 @@ console.log('\nCinder Halo — the world built in Node\n');
     check(dark.length === 0 && posts.length >= PLAN.CUTS.length * 2, `${posts.length} lamp posts: one at each end of every cutting and one outside every vestibule`, `no lamp post outside the vestibule of ${dark.join(', ')}`);
   }
   w.dispose();
+}
+
+// The particle close-ups of the why pass, held to the stages and the physics they show.
+{
+  const run = spawnSync(process.execPath, [join(root, 'tools', 'verify-cinderhalo-why.mjs')], { encoding: 'utf8' });
+  check(run.status === 0, 'the close-ups hold to the stages and the physics they show (verify-cinderhalo-why)', `verify-cinderhalo-why failed:\n${(run.stdout || '').split('\n').filter(l => /FAIL/.test(l)).join('\n')}${run.stderr || ''}`);
 }
 
 console.log(failures === 0 ? '\nALL CINDER HALO CHECKS PASSED' : `\n${failures} FAILURE(S)`);

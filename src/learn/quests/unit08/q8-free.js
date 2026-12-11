@@ -97,6 +97,7 @@ export const STAGES = [
   {
     id: 's1-predict',
     title: 'A Positive ΔG°',
+    choice: { slot: 'guess', options: ['none', 'little', 'even', 'most'] },
     // A PREDICT STAGE: the vessels are not on the table. The guess is made here and comes back with the test.
     predict: true,
     briefing: {
@@ -118,11 +119,11 @@ export const STAGES = [
     hints: [
       'Look at the two-well animation and notice what negative vs positive ΔG° means.',
       'Think about what a positive ΔG° means for how much product forms.',
-      'Pick the card that best matches what you expect once the vessel reaches equilibrium.'
+      'Pick the prediction that best matches what you expect once the vessel reaches equilibrium.'
     ],
     check(state) {
       const card = pieceIn(state.table, 'guess');
-      if (!card) return { ok: false, notYet: true, msg: 'Place a prediction card in the slot.' };
+      if (!card) return { ok: false, notYet: true, msg: 'Choose a prediction.' };
       return { ok: true };
     },
     onClear(state) {
@@ -272,6 +273,7 @@ export const STAGES = [
   {
     id: 's5-cold',
     title: 'A Cold Pack',
+    choice: { slot: 'why', options: ['cw2', 'cw1', 'cw3'] },
     prompt: 'Why does this salt dissolve even though it cools the water?',
     widget,
     table: pansTable({
@@ -292,7 +294,7 @@ export const STAGES = [
     ],
     check(state) {
       const c = pieceIn(state.table, 'why');
-      if (!c) return { ok: false, notYet: true, msg: 'Place a card in the slot.' };
+      if (!c) return { ok: false, notYet: true, msg: 'Choose an answer.' };
       if (c.id === 'cw1') return { ok: true };
       const fall = `The water cooled from ${PACK_READ.T0.toFixed(1)} °C to ${PACK_READ.T1.toFixed(1)} °C`;
       if (c.id === 'cw2') return { ok: false, msg: `${fall}, yet all the salt dissolved (${PACK_READ.left.toFixed(2)} mol left).` };

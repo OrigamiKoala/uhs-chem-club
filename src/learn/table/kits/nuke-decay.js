@@ -2,26 +2,31 @@
  * kits/nuke-decay.js — Cinder Halo's decaying sample (`ndecay`).
  *
  * One or two grids of nuclei on one clock. Each nucleus decays at its own moment (`decayTimes` in `nucdata.js`: the moments are spread so
- * a grid keeps to the large-sample law, and the fixture says so); a decayed nucleus is drawn dark. "Wait" moves the clock one step on,
+ * a grid keeps to the large-sample law, and the fixture says so). A decayed nucleus is drawn as the nucleus it became (`daughter`, named
+ * in a key on the plot beside `parent`); as the clock moves, each one that decays flashes and sends out what it gives off (`emit`). "Wait" moves the clock one step on,
  * "Back" one step back. Beside the grid a plot of what is left (or of its natural log, a straight line for first-order decay) fills in
  * point by point as the clock moves; nothing is drawn ahead of the clock. In counter mode the rig prints a count rate (in step with the
  * nuclei left) instead of a count of nuclei.
  */
 
-import { decayTimes, gridLeft } from '../../engine/nucdata.js';
+import { decayTimes, gridLeft, scatter } from '../../engine/nucdata.js';
 import { registerFixture } from './nuke-registry.js';
-import { C, frameOf, say, title, foot, box, key, keyRow, progress, commas, clamp } from './nuke-draw.js';
+import { C, frameOf, say, title, foot, box, key, keyRow, progress, commas, clamp, fadeTo } from './nuke-draw.js';
+import { paintScene, sceneDress, since } from './lantern-scene.js';
+
+/** The colour of a nucleus that has decayed into another (steel grey-blue; the parent is ochre). */
+const DAUGHTER = '#7d8aa0';
 
 /**
  * @param {object} o `grids` [{ N0, seed, label }]; `half` the half-life in clock units; `unit` the clock's unit word (singular);
  *   `step` clock units per tap; `max` the clock's end; `plot` 'count' | 'ln' | null; `rate` a count rate at time 0 (counter mode) with
  *   `rateUnit`, `rateDp` decimals.
  */
-export function ndecayFixture(id, at, { grids = [{ N0: 256, seed: 7 }], half, unit = 'day', step = 1, bigStep = 0, max = 24, plot = 'count', rate = null, rateUnit = 'counts per minute', rateDp = 0, w = 116, h = 58, title: ttl = 'Decaying sample' } = {}) {
+export function ndecayFixture(id, at, { grids = [{ N0: 256, seed: 7 }], half, unit = 'day', step = 1, bigStep = 0, max = 24, plot = 'count', rate = null, rateUnit = 'counts per minute', rateDp = 0, parent = null, daughter = null, emit = 'beta', w = 116, h = 58, title: ttl = 'Decaying sample' } = {}) {
   return {
     id, kind: 'ndecay', label: ttl, at: { ...at }, size: { w, h }, noRun: true,
     dials: { t: { min: 0, max: Math.round(max / step), step: 1, value: 0, label: 'Clock' } },
-    props: { grids, half, unit, step, bigStep, max, plot, rate, rateUnit, rateDp, hidden: ['t'] }
+    props: { grids, half, unit, step, bigStep, max, plot, rate, rateUnit, rateDp, parent, daughter, emit, hidden: ['t'] }
   };
 }
 /** The clock's time, in its units. */
@@ -50,6 +55,58 @@ const keysOf = f => {
 };
 const fmtRate = (f, v) => (f.props.rateDp ? v.toFixed(f.props.rateDp) : commas(v));
 
+/** Where the grids sit, in fixture units: their top and their width (each grid is square). */
+function gridGeom(f) {
+  const gTop = 8; const gH = f.size.h - gTop - 9;
+  return { gTop, gW: Math.min(gH, (f.size.w * 0.42) / f.props.grids.length - 2) };
+}
+
+/**
+ * The grids' nuclei at clock step `steps`, `k` of the way through the last step (0 to 1): each a ball shaking a little in its place (the
+ * atoms of a solid), ochre while it is the parent, steel once it has become the daughter, amber as it decays; what it gives off leaves in a
+ * direction of its own and fades. A scene (`lantern-scene.js`): flat at 3D Off, standing at 3D On.
+ */
+export function gridShapes(f, steps, k, clock) {
+  const p = f.props;
+  const t = steps * p.step;
+  const { gTop, gW } = gridGeom(f);
+  const out = [];
+  p.grids.forEach((G, gi) => {
+    const times = decayTimes(G.N0, p.half, G.seed ?? 7);
+    const side = Math.round(Math.sqrt(G.N0));
+    const gx = 2.5 + gi * (gW + 3); const cell = gW / side;
+    const r = cell * 0.36; const shake = cell * 0.05;
+    for (let i = 0; i < G.N0; i++) {
+      const x = gx + (i % side + 0.5) * cell + Math.sin(clock * 7 + i * 1.9) * shake;
+      const y = gTop + (Math.floor(i / side) + 0.5) * cell + Math.cos(clock * 6 + i * 2.7) * shake;
+      const gone = times[i] <= t + 1e-9;
+      const justNow = gone && times[i] > t - p.step + 1e-9 && k < 1;
+      // A decayed nucleus is the nucleus it became (drawn in the daughter's colour), not a gap.
+      out.push({ t: 'ball', x, y, r, c: gone ? (justNow && k < 0.4 ? C.amber : DAUGHTER) : C.alpha, z: 0 });
+      if (justNow && p.emit) {
+        const a = (scatter(`ndecay:${gi}:${i}`) * 0.5 + 0.5) * Math.PI * 2;
+        const d = cell * (0.5 + k * 2.6);
+        const dim = 1 - clamp(1.3 - k, 0, 1);
+        if (p.emit === 'gamma') {
+          const x0 = x + Math.cos(a) * cell * 0.4; const y0 = y + Math.sin(a) * cell * 0.4;
+          out.push({ t: 'wave', x: x0 + Math.cos(a) * d / 2, y: y0 + Math.sin(a) * d / 2, ang: a, len: d, lam: d, amp: cell * 0.18, c: fadeTo(C.gamma, dim), w: 0.14, z: r });
+        } else {
+          // It flies out across the grid and stops at the grid's edge, so it never crosses the plot or leaves the fixture.
+          const er = cell * 0.14;
+          const ex = clamp(x + Math.cos(a) * d, gx + er, gx + gW - er); const ey = clamp(y + Math.sin(a) * d, gTop + er, gTop + gW - er);
+          out.push({ t: 'ball', x: ex, y: ey, r: er, c: fadeTo(p.emit === 'alpha' ? C.alpha : C.e, dim), z: r });
+        }
+      }
+    }
+  });
+  return out;
+}
+/** The grids stood up at 3D On: the same scene, the step's change timed from the moment the clock moved. */
+function gridScene(f, state, t, mem) {
+  const steps = Math.round(f.dials.t.value);
+  return gridShapes(f, steps, clamp(since(mem, 'clock', steps, t) / 1.2, 0, 1), t);
+}
+
 function paintDecay(ctx, f, state, b) {
   const F = frameOf(b);
   const p = f.props;
@@ -57,22 +114,15 @@ function paintDecay(ctx, f, state, b) {
   for (const z of keysOf(f)) key(ctx, F, z, z.text);
   const steps = Math.round(f.dials.t.value);
   const t = steps * p.step;
-  // The grids, left of the plot. A nucleus that has decayed since the clock last moved fades as the change plays.
+  // The grids, left of the plot. A nucleus that has decayed since the clock last moved fades as the change plays. At 3D On the plate
+  // keeps the words and the dress stands the nuclei up.
   const k = progress(`${f.id}:clock`, b, steps + 1, 1.2);
-  const gTop = 8; const gH = f.size.h - gTop - 9;
-  const gW = Math.min(gH, (f.size.w * 0.42) / p.grids.length - 2);
+  const { gTop, gW } = gridGeom(f);
+  p.grids.forEach((G, gi) => box(ctx, F, 2.5 + gi * (gW + 3) - 0.4, gTop - 0.4, gW + 0.8, gW + 0.8, C.win, C.steel));
+  paintScene(ctx, F, b, gridShapes(f, steps, k, b.clock || 0));
   p.grids.forEach((G, gi) => {
     const times = decayTimes(G.N0, p.half, G.seed ?? 7);
-    const side = Math.round(Math.sqrt(G.N0));
-    const gx = 2.5 + gi * (gW + 3); const cell = gW / side;
-    box(ctx, F, gx - 0.4, gTop - 0.4, gW + 0.8, gW + 0.8, C.win, C.steel);
-    for (let i = 0; i < G.N0; i++) {
-      const x = gx + (i % side + 0.5) * cell; const y = gTop + (Math.floor(i / side) + 0.5) * cell;
-      const gone = times[i] <= t + 1e-9;
-      const justNow = gone && times[i] > t - p.step + 1e-9 && k < 1;
-      ctx.fillStyle = gone ? (justNow ? `rgba(201,147,62,${(1 - k).toFixed(2)})` : '#3a3630') : C.alpha;
-      ctx.beginPath(); ctx.arc(F.x(x), F.y(y), Math.max(1.2, F.len(cell * 0.36)), 0, Math.PI * 2); ctx.fill();
-    }
+    const gx = 2.5 + gi * (gW + 3);
     const left = gridLeft(times, t);
     say(ctx, p.rate != null ? `${G.label || ''}` : `${commas(left)} of ${commas(G.N0)} left`, F.x(gx + gW / 2), F.y(gTop + gW + 2.6), F.size(1.7, 6.2), { align: 'center', color: C.text, weight: 600, maxW: F.len(gW + 2) });
   });
@@ -93,6 +143,18 @@ function paintDecay(ctx, f, state, b) {
   };
   const xOf = tt => px0 + (tt / p.max) * (px1 - px0);
   say(ctx, p.plot === 'ln' ? 'ln(nuclei left)' : fracMode ? 'Fraction left (0 to 1)' : p.rate != null ? 'Count rate' : 'Nuclei left', F.x(px0 + 0.8), F.y(py0 + 1.8), F.size(1.7, 6.5), { color: C.dust });
+  if (p.parent && p.daughter) {
+    // The key: which nuclei are still the parent and which have become the daughter.
+    const ky = py0 + 1.8; const kx = px1 - 1;
+    say(ctx, p.daughter, F.x(kx), F.y(ky + 2.6), F.size(1.6, 6.2), { align: 'right', color: C.text });
+    say(ctx, p.parent, F.x(kx), F.y(ky), F.size(1.6, 6.2), { align: 'right', color: C.text });
+    ctx.font = `500 ${F.size(1.6, 6.2)}px "JetBrains Mono", monospace`;
+    const wD = ctx.measureText(p.daughter).width / (F.len(1) || 1); const wP = ctx.measureText(p.parent).width / (F.len(1) || 1);
+    // Colour swatches, square: a key on the plot, which stays flat at both settings.
+    const sw = Math.max(4, F.len(1.4));
+    ctx.fillStyle = C.alpha; ctx.fillRect(F.x(kx - wP - 1.4) - sw / 2, F.y(ky) - sw / 2, sw, sw);
+    ctx.fillStyle = DAUGHTER; ctx.fillRect(F.x(kx - wD - 1.4) - sw / 2, F.y(ky + 2.6) - sw / 2, sw, sw);
+  }
   say(ctx, `${p.unit[0].toUpperCase()}${p.unit.slice(1)}s →`, F.x(px1), F.y(py1 + 2.2), F.size(1.7, 6.5), { align: 'right', color: C.dust });
   say(ctx, '0', F.x(px0), F.y(py1 + 2.2), F.size(1.6, 6), { color: C.dim });
   say(ctx, commas(p.max), F.x(px1 - 9), F.y(py1 + 2.2), F.size(1.6, 6), { align: 'right', color: C.dim });
@@ -111,5 +173,6 @@ function paintDecay(ctx, f, state, b) {
 registerFixture('ndecay', {
   paint: paintDecay,
   live: () => true,
+  dress3d: (f, state, c) => sceneDress(f, state, c, gridScene, { caps: { ball: 700, seg: 1400, ring: 1, glass: 1, disc: 1 } }),
   tapZones: f => keysOf(f).map(z => ({ x0: z.x0, x1: z.x1, y0: z.y0, y1: z.y1, dial: 't', step: z.step }))
 });

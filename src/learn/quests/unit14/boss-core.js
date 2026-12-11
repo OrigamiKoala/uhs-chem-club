@@ -151,7 +151,7 @@ export const STAGES = [
     table: nukeTable({
       pieces: [],
       fixtures: [
-        ndecayFixture('grid', { x: 60, y: 34 }, { grids: [{ N0: 256, seed: 19, label: 'Cobalt-60' }], half: 5.27, unit: 'year', step: 1, bigStep: 5, max: 20, plot: 'count', rate: 3200, title: 'The source', w: 110, h: 56 }),
+        ndecayFixture('grid', { x: 60, y: 34 }, { grids: [{ N0: 256, seed: 19, label: 'Cobalt-60' }], half: 5.27, unit: 'year', step: 1, bigStep: 5, max: 20, plot: 'count', rate: 3200, title: 'The source', parent: 'cobalt-60', daughter: 'nickel-60', emit: 'beta', w: 110, h: 56 }),
         plaqueFixture('ref', 'Cobalt-60', { x: 136, y: 46 }, ['t½ 5.27 years'], { w: 24 })
       ]
     }),

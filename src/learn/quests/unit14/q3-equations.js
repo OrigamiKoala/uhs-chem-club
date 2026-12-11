@@ -108,6 +108,7 @@ export const STAGES = [
   {
     id: 's2-predict',
     title: 'Beta Decay',
+    choice: { slot: 'guess', options: ['g-down', 'g-same', 'g-up'] },
     predict: true,
     prompt: 'When thorium-234 (90 protons) ejects one electron, how many protons will it have left?',
     widget,
@@ -126,7 +127,7 @@ export const STAGES = [
       'Decide whether ejecting an electron changes the protons inside the nucleus or leaves them unchanged.'
     ],
     check(state) {
-      if (!inSlot(state, 'guess')) return { ok: false, notYet: true, msg: 'Drag a prediction card into the slot.' };
+      if (!inSlot(state, 'guess')) return { ok: false, notYet: true, msg: 'Choose a prediction.' };
       return { ok: true };
     },
     onClear(state) {

@@ -61,6 +61,7 @@ export const STAGES = [
   {
     id: 's1-lead',
     title: 'Every Collision?',
+    choice: { slot: 'ans', options: ['all', 'half', 'few'] },
     predict: true,
     briefing: {
       speaker: SPEAKER,
@@ -93,7 +94,7 @@ export const STAGES = [
     ],
     check(state) {
       const card = Object.values(state.table.pieces).find(p => p.zone === 'slot:ans');
-      if (!card) return { ok: false, notYet: true, msg: 'Place one prediction card in "My prediction".' };
+      if (!card) return { ok: false, notYet: true, msg: 'Choose a prediction.' };
       return { ok: true };
     },
     onClear(state) {
@@ -111,6 +112,7 @@ export const STAGES = [
   {
     id: 's2-energy',
     title: 'Energy Threshold',
+    choice: { slot: 'ans', options: ['below', 'angle', 'count'] },
     briefing: {
       speaker: SPEAKER,
       body: 'To react, colliding particles must break old bonds. The minimum energy needed is the activation energy, Ea (marked by the amber bar on the right).'
@@ -154,7 +156,7 @@ export const STAGES = [
         return { ok: false, notYet: true, msg: 'Press "Play" to watch the collision test first.' };
       }
       const card = Object.values(state.table.pieces).find(p => p.zone === 'slot:ans');
-      if (!card) return { ok: false, notYet: true, msg: 'Place a card in "Answer".' };
+      if (!card) return { ok: false, notYet: true, msg: 'Choose an answer.' };
       if (card.id === 'angle') return { ok: false, msg: 'Both pairs collide head-on along the same line.' };
       if (card.id === 'count') return { ok: false, msg: 'Both pairs use the exact same particles, so only their speed differs.' };
       return { ok: true };
@@ -174,6 +176,7 @@ export const STAGES = [
   {
     id: 's3-orientation',
     title: 'Geometry Matters',
+    choice: { slot: 'ans', options: ['orient', 'lowerEa', 'hotter'] },
     prompt: 'Why does only one of these equal-speed pairs react?',
     widget,
     table: rateTable({
@@ -208,7 +211,7 @@ export const STAGES = [
         return { ok: false, notYet: true, msg: 'Press "Play" to watch the collision test first.' };
       }
       const card = Object.values(state.table.pieces).find(p => p.zone === 'slot:ans');
-      if (!card) return { ok: false, notYet: true, msg: 'Place a card in "Answer".' };
+      if (!card) return { ok: false, notYet: true, msg: 'Choose an answer.' };
       if (card.id === 'lowerEa') return { ok: false, msg: 'Both pairs are the same molecules with the same bonds.' };
       if (card.id === 'hotter') return { ok: false, msg: 'Both pairs have the same molecules and the same speed.' };
       return { ok: true };
@@ -224,6 +227,7 @@ export const STAGES = [
   {
     id: 's4-maxwell-boltzmann',
     title: 'Warming the Spread',
+    choice: { slot: 'ans', options: ['more', 'eaDrops', 'all'] },
     briefing: {
       speaker: SPEAKER,
       body: 'Temperature is in kelvin (K), where 300 K is about 27 °C and 360 K is about 87 °C. The bars show how many particles have each energy, and the amber bars are past Ea.'
@@ -257,7 +261,7 @@ export const STAGES = [
     ],
     check(state) {
       const card = Object.values(state.table.pieces).find(p => p.zone === 'slot:ans');
-      if (!card) return { ok: false, notYet: true, msg: 'Place a card in "Answer".' };
+      if (!card) return { ok: false, notYet: true, msg: 'Choose an answer.' };
       if (card.id === 'eaDrops') return { ok: false, msg: 'The Ea line stays fixed at 12 kJ/mol at every temperature.' };
       if (card.id === 'all') return { ok: false, msg: `At 360 K, most particles are still below Ea (only ${MB_360.percentAbove.toFixed(2)}% are above).` };
       return { ok: true };
@@ -366,6 +370,7 @@ export const STAGES = [
   {
     id: 's7-kinetic-control',
     title: 'Fastest Path vs Lowest Product',
+    choice: { slot: 'ans', options: ['pathA', 'pathB'] },
     briefing: {
       speaker: SPEAKER,
       body: 'Two competing paths start from the same reactant at 40 kJ/mol. Ending lower in energy does not mean a path is faster.'
@@ -408,7 +413,7 @@ export const STAGES = [
     ],
     check(state) {
       const card = Object.values(state.table.pieces).find(p => p.zone === 'slot:ans');
-      if (!card) return { ok: false, notYet: true, msg: 'Place a card in "Answer".' };
+      if (!card) return { ok: false, notYet: true, msg: 'Choose an answer.' };
       if (card.id === 'pathB') return { ok: false, msg: 'Compare the heights of the two hills above the reactant level, not where the products end.' };
       return { ok: true };
     },

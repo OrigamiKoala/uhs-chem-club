@@ -18,6 +18,8 @@ import { C, ATOM_INK, frameOf, say, title, foot, progress, ease, clamp, lerp } f
 import { addTest, testDef } from './thorn-test.js';
 import { addLeadScene } from './thorn-mol.js';
 import { addTourText } from '../tour.js';
+import { modelDress, jig } from './thorn-model-3d.js';
+import { liveDress } from './lode-3d.js';
 
 /* ------------------------------------------------------------------ the samples these instruments hold */
 
@@ -123,7 +125,7 @@ addTest('twist', {
   line: res => (res === 'turned' ? 'The far end twisted freely' : 'The far end sprang back'),
   short: res => res,
   seconds: () => 4.2,
-  paint(ctx, f, F, { sub, k, loaded }) {
+  paint(ctx, f, F, { sub, k, loaded, b }) {
     const wx = 3; const wy = 7; const ww = f.size.w - 6; const wh = f.size.h - 15;
     ctx.fillStyle = C.win; ctx.fillRect(F.x(wx), F.y(wy), F.len(ww), F.len(wh));
     ctx.strokeStyle = C.steel; ctx.strokeRect(Math.round(F.x(wx)) + 0.5, Math.round(F.y(wy)) + 0.5, Math.round(F.len(ww)), Math.round(F.len(wh)));
@@ -132,17 +134,71 @@ addTest('twist', {
     const S = substance(show);
     const a = sub ? twistAngle(S.ends.order, k) : 0;
     const done = sub && k >= 1 && S.ends.order === 2;
-    const u = Math.min(wh * 0.3, ww * 0.16);
-    drawTwist(ctx, F, wx + ww * (done ? 0.27 : 0.5), wy + wh * 0.52, u, S.ends, a);
+    const L = twistLayout(f, done);
+    // At 3D On the model stands up in space (`dressTwist`); the screen keeps the words.
+    const flat = !(b?.bodies || b?.skipMol);
+    if (flat) drawTwist(ctx, F, L.near.x, L.near.y, L.u, S.ends, a);
     if (done) {
       // The form with the far end turned over (by breaking the bond and making it again), for comparison.
-      drawTwist(ctx, F, wx + ww * 0.75, wy + wh * 0.52, u, S.ends, Math.PI, { alpha: 0.9, remade: true });
+      if (flat) drawTwist(ctx, F, L.flip.x, L.flip.y, L.u, S.ends, Math.PI, { alpha: 0.9, remade: true });
       say(ctx, 'As it is', F.x(wx + ww * 0.27), F.y(wy + 2.6), F.size(1.6, 6), { align: 'center', color: C.dust });
       say(ctx, 'Far end flipped', F.x(wx + ww * 0.75), F.y(wy + 2.6), F.size(1.6, 6), { align: 'center', color: C.dust });
     }
     say(ctx, S.ends.order === 2 ? 'Orange: the double bond\'s second electron pair' : 'One shared pair', F.x(wx + 1.5), F.y(wy + wh - 2.4), F.size(1.9, 7.5), { color: C.dust, maxW: F.len(ww - 3) });
   }
 });
+
+/** Where the twist window puts its model (fixture units): the model tested, and the flipped form once a double bond has sprung back. */
+export function twistLayout(f, done) {
+  const wx = 3; const wy = 7; const ww = f.size.w - 6; const wh = f.size.h - 15;
+  return { u: Math.min(wh * 0.3, ww * 0.16), near: { x: wx + ww * (done ? 0.27 : 0.5), y: wy + wh * 0.52 }, flip: { x: wx + ww * 0.75, y: wy + wh * 0.52 } };
+}
+
+/**
+ * One two-carbon model as balls, rods and (for a double bond) the second pair's two halves, in model units, for `modelDress`: the same
+ * places `drawTwist` projects. The halves fade as the far end turns them apart.
+ */
+function twistSolid(ends, a, at, u, t, { remade = false, seed = 0 } = {}) {
+  const M = twistModel(ends, a);
+  const balls = []; const rods = []; const pi = [];
+  const n = jig(M.near.at, seed, t); const fa = jig(M.far.at, seed + 1, t);
+  rods.push({ a: n, b: fa, w: 0.06 });
+  M.nearGroups.forEach((q, i) => { const p = jig(q.at, seed + 2 + i, t); rods.push({ a: n, b: p, w: 0.045 }); balls.push({ p, r: q.g === 'H' ? 0.19 : 0.27, color: groupInk(q.g).fill, label: q.g }); });
+  M.farGroups.forEach((q, i) => { const p = jig(q.at, seed + 6 + i, t); rods.push({ a: fa, b: p, w: 0.045 }); balls.push({ p, r: q.g === 'H' ? 0.19 : 0.27, color: groupInk(q.g).fill, label: q.g }); });
+  balls.push({ p: n, r: 0.27, color: ATOM_INK.C.fill, label: 'C' }, { p: fa, r: 0.27, color: ATOM_INK.C.fill, label: 'C' });
+  let piOpacity;
+  if (M.order === 2) {
+    const off = 0.48; const pa = remade ? 0 : a;
+    pi.push({ a: [-0.3, 0, off], b: rotX([0.3, 0, off], pa), w: 0.035 }, { a: [-0.3, 0, -off], b: rotX([0.3, 0, -off], pa), w: 0.035 });
+    piOpacity = 1 - 0.6 * Math.abs(Math.sin(pa));
+  }
+  return { at, u: u * 0.8, floor: -1.3, balls, rods, pi, piOpacity };
+}
+
+/** The twist rig at `3D On`: the sample's model standing in space, its far end turning about the bond as the flat picture shows. */
+function dressTwist(f, state, c, screen) {
+  const T = testDef('twist');
+  return modelDress(f, state, c, screen, {
+    runs: fx => fx.props.last.n,
+    seconds: T.seconds(),
+    frame(fx, st, k, t) {
+      const slot = Object.values(st.pieces).find(p => p.zone === `slot:${fx.props.slot}`);
+      const p = fx.props;
+      const showing = slot && p.last.sub && slot.props.sub === p.last.sub;
+      const sub = showing ? p.last.sub : slot ? slot.props.sub : null;
+      const S = sub ? substance(sub) : null;
+      if (!S?.ends) return [];
+      const kk = showing ? k : 0;
+      const done = showing && kk >= 1 && S.ends.order === 2;
+      const L = twistLayout(fx, done);
+      const out = [twistSolid(S.ends, showing ? twistAngle(S.ends.order, kk) : 0, L.near, L.u, t)];
+      if (done) out.push(twistSolid(S.ends, Math.PI, L.flip, L.u, t, { remade: true, seed: 20 }));
+      return out;
+    }
+  });
+}
+
+testDef('twist').dress = dressTwist;
 
 /* ------------------------------------------------------------------ the mirror */
 
@@ -294,7 +350,12 @@ function paintMirror(ctx, f, state, b) {
   const right = Math.max(9, f.runLabel.length * 1.9 + 3) + 3;
   if (!r.groups) { say(ctx, 'A molecule and its mirror image', F.x(rect.x + rect.w / 2), F.y(rect.y + rect.h / 2), F.size(2.1, 8), { align: 'center', color: C.dim }); foot(ctx, f, F, 'Place a sample card in the Sample slot', C.dust, right); return; }
   const k = progress(`${f.id}:turn`, b, f.props.last.n, 0.65);
-  drawMirrorPair(ctx, F, rect, r.groups, r.turn, { from: f.props.last.from, k });
+  // At 3D On the two models stand up in space (`dressMirror`); the screen keeps the mirror line and the words.
+  if (!(b?.bodies || b?.skipMol)) drawMirrorPair(ctx, F, rect, r.groups, r.turn, { from: f.props.last.from, k });
+  else {
+    ctx.strokeStyle = C.steel; ctx.setLineDash([3, 3]);
+    ctx.beginPath(); ctx.moveTo(F.x(rect.x + rect.w / 2), F.y(rect.y + 1)); ctx.lineTo(F.x(rect.x + rect.w / 2), F.y(rect.y + rect.h - 1)); ctx.stroke(); ctx.setLineDash([]);
+  }
   say(ctx, 'Molecule', F.x(rect.x + rect.w * 0.25), F.y(rect.y + 2.6), F.size(1.9, 7.5), { align: 'center', color: C.dust });
   say(ctx, 'Mirror image (rotated)', F.x(rect.x + rect.w * 0.75), F.y(rect.y + 2.6), F.size(1.9, 7.5), { align: 'center', color: C.dust });
   const turns = Math.max(1, r.tried);
@@ -308,7 +369,43 @@ function paintMirror(ctx, f, state, b) {
   foot(ctx, f, F, k < 1 ? 'Rotating…' : `${r.inPlace} of 4 matched · ${turns} of 12 rotations`, k < 1 ? C.dust : C.text, right + (showAll ? 22 : 0));
 }
 
-registerFixture('tmirror', { paint: paintMirror, run: runMirror, settle: settleMirror, tapZones: mirrorTaps, live: () => true });
+/**
+ * The mirror rig at `3D On`: the molecule and its mirror image stand up as tetrahedra in space, on the same corners the flat drawing
+ * projects (`VIEW`), the image turning from one of the twelve turns to the next; a group that lands on its match wears an amber ring.
+ */
+function mirrorSolid(groups, posOf, at, u, t, lit, seed) {
+  const centre = jig([0, 0, 0], seed, t);
+  const balls = [{ p: centre, r: 0.22, color: ATOM_INK.C.fill, label: 'C' }];
+  const rods = [];
+  groups.forEach((g, i) => {
+    const p = jig(posOf(i), seed + 1 + i, t);
+    rods.push({ a: centre, b: p, w: 0.05 });
+    balls.push({ p, r: 0.24, color: groupInk(g).fill, label: g, lit: lit.includes(i) });
+  });
+  return { at, u: u * 0.85, floor: -0.84, balls, rods };
+}
+function dressMirror(f, state, c) {
+  const screen = liveDress({ paint: (ctx, ff, st, b) => paintMirror(ctx, ff, st, { ...b, skipMol: true }) })(f, state, c);
+  return modelDress(f, state, c, screen, {
+    runs: fx => fx.props.last.n,
+    seconds: 0.65,
+    frame(fx, st, k, t) {
+      const r = mirrorRead(st, fx.id);
+      if (!r.groups) return [];
+      const rect = { x: 3, y: 7, w: fx.size.w - 6, h: fx.size.h - 15 };
+      const u = Math.min(rect.h * 0.36, rect.w * 0.17); const cy = rect.y + rect.h * 0.52;
+      const img = mirrorOf(r.groups);
+      const from = fx.props.last.from; const to = r.turn;
+      const lit = k >= 1 ? img.map((g, cn) => (g === r.groups[imageCorner(to, cn)] ? cn : -1)).filter(cn => cn >= 0) : [];
+      return [
+        mirrorSolid(r.groups, i => VIEW[i], { x: rect.x + rect.w * 0.25, y: cy }, u, t, [], 0),
+        mirrorSolid(img, cn => (k >= 1 ? VIEW[imageCorner(to, cn)] : slerpish(VIEW[imageCorner(from, cn)], VIEW[imageCorner(to, cn)], ease(k))), { x: rect.x + rect.w * 0.75, y: cy }, u, t, lit, 10)
+      ];
+    }
+  });
+}
+
+registerFixture('tmirror', { paint: paintMirror, run: runMirror, settle: settleMirror, tapZones: mirrorTaps, live: () => true, dress3d: dressMirror });
 
 /** The predict clip: dichloromethane beside its mirror image, turned until every group stands on its match. */
 addLeadScene('mirror-ch2cl2', (ctx, f, F, t) => {

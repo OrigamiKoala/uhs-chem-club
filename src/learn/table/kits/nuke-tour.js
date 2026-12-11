@@ -42,7 +42,7 @@ const FIXTURES = {
   },
   'nuke:nlead': {
     title: 'Comparison clip', dials: false,
-    text: 'Watch the short looping comparison, then drag a card into "My prediction". Predictions are never graded.'
+    text: 'Watch the short looping comparison, then choose your prediction. Predictions are never graded.'
   },
   'nuke:ndrum': {
     title: 'Sealed drums', dials: false,

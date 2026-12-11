@@ -262,6 +262,7 @@ export const STAGES = [
     return {
       id: 'phase4',
       title: 'Phase 4 · The Cold Box',
+      choice: { slot: 'answer', options: ['attractions', 'volume', 'none'] },
       prompt: 'Why does cold NH₃ at 300 K read lower pressure than the ideal gas law predicts?',
       widget,
       table: gasTable({
@@ -285,7 +286,7 @@ export const STAGES = [
         const seen = t.fixtures[RIG].props.seen?.temp || [1];
         if (seen.length < 2) return { ok: false, notYet: true, msg: 'Turn the Heater dial to compare 300 K with a warmer setting.' };
         const card = cardIn(t, 'answer');
-        if (!card) return { ok: false, notYet: true, msg: 'Place a card in the slot.' };
+        if (!card) return { ok: false, notYet: true, msg: 'Choose an answer.' };
         if (card.id === 'attractions') return { ok: true };
         return { ok: false, msg: 'Particle volume raises pressure; cold attractions between particles lower it.' };
       },

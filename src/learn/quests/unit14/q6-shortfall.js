@@ -20,7 +20,7 @@
 
 import { createRunner, stateFromScript, entryNumber } from '../../engine/stagerunner.js';
 import { remember, recall } from '../../engine/predict.js';
-import { nukeTable, nscaleFixture, scaleRead, ncurveFixture, curvePick, nchainFixture, chainRead, nchoiceFixture, chosenIndex, note, plaqueFixture } from '../../table/kits/nuke.js';
+import { nukeTable, nscaleFixture, scaleRead, ncurveFixture, curvePick, nchainFixture, chainRead, nchoiceFixture, chosenIndex, note, plaqueFixture, njoinFixture, nnbrFixture } from '../../table/kits/nuke.js';
 import { BE_PER_NUCLEON, longName } from '../../engine/nucdata.js';
 
 export const meta = { stageCount: 7 };
@@ -55,6 +55,7 @@ export const STAGES = [
   {
     id: 's1-predict',
     title: 'Whole or Parts',
+    choice: { slot: 'guess', options: ['g-more', 'g-same', 'g-less'] },
     predict: true,
     prompt: 'Does a helium-4 nucleus have more, less, or the same mass as its four separate parts?',
     widget,
@@ -69,7 +70,7 @@ export const STAGES = [
       'Decide whether binding protons and neutrons together changes their total mass or leaves it unchanged.'
     ],
     check(state) {
-      if (!inSlot(state, 'guess')) return { ok: false, notYet: true, msg: 'Drag a prediction card into the slot.' };
+      if (!inSlot(state, 'guess')) return { ok: false, notYet: true, msg: 'Choose a prediction.' };
       return { ok: true };
     },
     onClear(state) {
@@ -91,8 +92,9 @@ export const STAGES = [
       table: nukeTable({
         pieces: [],
         fixtures: [
-          nscaleFixture('scale', { x: 56, y: 31 }, { build: true, right: 'He4', rightLabel: 'Helium-4 nucleus', showDiff: true, w: 104, h: 50 }),
-          nchoiceFixture('ans', 'The nucleus has', { x: 130, y: 32 }, { options: ['Same mass', 'More mass', 'Less mass'], w: 34 })
+          nscaleFixture('scale', { x: 44, y: 31 }, { build: true, right: 'He4', rightLabel: 'Helium-4 nucleus', showDiff: true, w: 84, h: 50 }),
+          njoinFixture('join', { x: 117, y: 17 }, { of: 'scale', w: 60, h: 30 }),
+          nchoiceFixture('ans', 'The nucleus has', { x: 117, y: 48 }, { options: ['Same mass', 'More mass', 'Less mass'], w: 46 })
         ]
       }),
       hints: [
@@ -134,8 +136,9 @@ export const STAGES = [
     table: nukeTable({
       pieces: [],
       fixtures: [
-        nscaleFixture('scale', { x: 56, y: 31 }, { left: 'He4-parts', right: 'He4', leftLabel: '2 protons + 2 neutrons', rightLabel: 'Helium-4 nucleus', showDiff: true, w: 104, h: 50 }),
-        plaqueFixture('ref', 'Mass as energy', { x: 132, y: 22 }, ['1 u = 931.5 MeV'], { w: 30 })
+        nscaleFixture('scale', { x: 44, y: 31 }, { left: 'He4-parts', right: 'He4', leftLabel: '2 protons + 2 neutrons', rightLabel: 'Helium-4 nucleus', showDiff: true, w: 84, h: 50 }),
+        njoinFixture('join', { x: 117, y: 17 }, { of: 'scale', w: 60, h: 30 }),
+        plaqueFixture('ref', 'Mass as energy', { x: 117, y: 46 }, ['1 u = 931.5 MeV'], { w: 34 })
       ]
     }),
     hints: [
@@ -163,7 +166,7 @@ export const STAGES = [
     briefing: { speaker: SPEAKER, body: 'Binding energy per nucleon is a nucleus\'s total binding energy divided by its protons and neutrons. Higher on the curve means more tightly held.' },
     prompt: 'Which nucleus holds each of its protons and neutrons most tightly?',
     widget,
-    table: nukeTable({ pieces: [], fixtures: [ncurveFixture('curve', { x: 75, y: 31 }, { w: 140, h: 58 })] }),
+    table: nukeTable({ pieces: [], fixtures: [ncurveFixture('curve', { x: 49, y: 31 }, { w: 92, h: 58 }), nnbrFixture('inside', { x: 123, y: 31 }, { of: 'curve', w: 50, h: 58 })] }),
     hints: [
       'Look along the binding-energy curve for where the points reach their greatest height.',
       'Compare the heights of points across the entire curve.',

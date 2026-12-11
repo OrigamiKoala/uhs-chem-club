@@ -107,6 +107,7 @@ export const STAGES = [
   {
     id: 's2-predict',
     title: 'What Is Happening?',
+    choice: { slot: 'guess', options: ['stopped', 'allB', 'both', 'oneway'] },
     // A PREDICT STAGE: the vessel is not on the table. The guess is made here and comes back with the test.
     predict: true,
     prompt: 'Once the graph is flat, what are the particles in the vessel doing?',
@@ -119,11 +120,11 @@ export const STAGES = [
     hints: [
       'Look at the flat part of the graph after the amounts stop changing.',
       'Compare the steady totals with what individual particles might still be doing.',
-      'Pick the card that best matches what you think is happening inside the vessel.'
+      'Pick the prediction that best matches what you think is happening inside the vessel.'
     ],
     check(state) {
       const card = pieceIn(state.table, 'guess');
-      if (!card) return { ok: false, notYet: true, msg: 'Place a prediction card in the slot.' };
+      if (!card) return { ok: false, notYet: true, msg: 'Choose a prediction.' };
       return { ok: true };
     },
     onClear(state) {
@@ -214,6 +215,7 @@ export const STAGES = [
   {
     id: 's6-not-equal',
     title: 'Two Vessels at Equilibrium',
+    choice: { slot: 'false', options: ['c-equal', 'c-both', 'c-agree'] },
     briefing: {
       speaker: 'Vess',
       see: 'dynamic-eq',
@@ -240,7 +242,7 @@ export const STAGES = [
     ],
     check(state) {
       const c = pieceIn(state.table, 'false');
-      if (!c) return { ok: false, notYet: true, msg: 'Place a card in the slot.' };
+      if (!c) return { ok: false, notYet: true, msg: 'Choose an answer.' };
       if (c.id === 'c-equal') return { ok: true };
       if (c.id === 'c-both') return { ok: false, msg: 'Both vessels still show changes happening in both directions under the graph.' };
       return { ok: false, msg: 'In both vessels, the forward and reverse change counts are nearly equal.' };

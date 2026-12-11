@@ -84,6 +84,7 @@ export const STAGES = [
   {
     id: 's2-predict',
     title: 'Spread or Pair',
+    choice: { slot: 'guess', options: ['g-spread', 'g-pair'] },
     predict: true,
     prompt: 'With a wide energy gap, do six d electrons spread across all five orbitals or pair in the lower three?',
     widget,
@@ -102,7 +103,7 @@ export const STAGES = [
     ],
     check(state) {
       const card = Object.values(state.table.pieces).find(p => p.zone === 'slot:guess');
-      if (!card) return { ok: false, notYet: true, msg: 'Place a prediction card in the slot.' };
+      if (!card) return { ok: false, notYet: true, msg: 'Choose a prediction.' };
       remember(QUEST_KEY, card.id);
       return { ok: true };
     },
@@ -280,6 +281,7 @@ export const STAGES = [
     return {
       id: 's7-sealed',
       title: 'The Sealed Drum',
+      choice: { slot: 'answer', options: ['c-fe2-n', 'c-fe2-w', 'c-fe3-n', 'c-fe3-w'] },
       briefing: { speaker: SPEAKER, body: 'Cu²⁺ (d⁹) has 1 unpaired electron. Compare the sealed drum\'s pull with Cu²⁺, then use the ladder to identify the iron ion and gap.' },
       prompt: 'Which iron complex is inside the sealed drum?',
       widget,
@@ -302,7 +304,7 @@ export const STAGES = [
       ],
       check(state) {
         const card = Object.values(state.table.pieces).find(p => p.zone === 'slot:answer');
-        if (!card) return { ok: false, notYet: true, msg: 'Place a card in the slot.' };
+        if (!card) return { ok: false, notYet: true, msg: 'Choose an answer.' };
         if (card.id === 'c-fe3-w') return { ok: true };
         return { ok: false, msg: 'Check on the ladder how many unpaired electrons that iron ion and gap width leave, and compare with the sealed drum\'s pull.' };
       },

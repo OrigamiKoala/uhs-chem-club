@@ -119,6 +119,7 @@ export const STAGES = [
     });
     return {
       title: 'Pressure on Every Wall',
+      choice: { slot: 'show', options: ['roof', 'side', 'floor', 'same'] },
       briefing: { speaker: 'Vess', body: 'Each meter reads pressure in kilopascals (kPa): one kilopascal is a push of 1000 newtons on every square metre of wall.' },
       prompt: 'Which statement matches the three pressure meters as you heat the box?',
       widget,
@@ -137,7 +138,7 @@ export const STAGES = [
         const seen = t.fixtures[BOX].props.seen?.temp || [1];
         if (seen.length < 2) return { ok: false, notYet: true, msg: 'Turn the Heater dial to a warmer setting first so you can compare all three meters.' };
         const card = cardIn(t, 'show');
-        if (!card) return { ok: false, notYet: true, msg: 'Place a card in the slot.' };
+        if (!card) return { ok: false, notYet: true, msg: 'Choose an answer.' };
         const q = boxRead(t, BOX);
         const want = wallMost(q);
         if (card.id === want) return { ok: true };
@@ -197,6 +198,7 @@ export const STAGES = [
     });
     return {
       title: 'Volume and Pressure',
+      choice: { slot: 'answer', options: ['half', 'same', 'twice', 'four'] },
       prompt: 'When the volume is halved, what happens to the collisions with the walls each second?',
       widget,
       table: gasTable({
@@ -216,7 +218,7 @@ export const STAGES = [
         const hasHalf = vols.some(a => vols.some(b => Math.abs(a - 2 * b) < 0.01));
         if (!hasHalf) return { ok: false, notYet: true, msg: 'Turn the Piston dial to compare a volume with half that volume first.' };
         const card = cardIn(t, 'answer');
-        if (!card) return { ok: false, notYet: true, msg: 'Place a card in the slot.' };
+        if (!card) return { ok: false, notYet: true, msg: 'Choose an answer.' };
         if (card.id === 'twice') return { ok: true };
         return { ok: false, msg: 'Compare the COLLISIONS counter at 24 L and 12 L on the cylinder.' };
       },

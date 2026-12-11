@@ -118,12 +118,12 @@ export const STAGES = [
       }
     }),
     hints: [
-      'Drag one of the three cards into the slot.',
+      'Read all three predictions before you pick one.',
       'Think of the hot filament, which glows with every colour, and ask whether a glowing gas would do the same.',
       'A prediction is not graded, so choose the one you think is most likely.'
     ],
     check(state) {
-      if (!state.table.prediction?.token) return { ok: false, notYet: true, msg: 'Put a card in the slot.' };
+      if (!state.table.prediction?.token) return { ok: false, notYet: true, msg: 'Choose a prediction.' };
       return { ok: true };
     },
     onClear(state) {

@@ -118,6 +118,7 @@ export const STAGES = [
   {
     id: 's2-predict',
     title: 'What Will It Read?',
+    choice: { slot: 'guess', options: ['seven', 'above', 'below', 'fourteen'] },
     predict: true,
     noTour: true,
     prompt: 'What will the pH be when acetic acid and sodium hydroxide are mixed in equal amounts, with none left over?',
@@ -142,7 +143,7 @@ export const STAGES = [
     ],
     check(state) {
       const card = pieceIn(state.table, 'guess');
-      if (!card) return { ok: false, notYet: true, msg: 'Place a card in the slot.' };
+      if (!card) return { ok: false, notYet: true, msg: 'Choose a prediction.' };
       return { ok: true };
     },
     onClear(state) {

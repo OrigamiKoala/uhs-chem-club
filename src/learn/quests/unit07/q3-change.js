@@ -211,6 +211,7 @@ export const STAGES = [
   {
     id: 's3-predict',
     title: 'Steel Wool in an Open Vessel',
+    choice: { slot: 'guess', options: ['more', 'same', 'less'] },
     // A PREDICT STAGE: the vessel is not on the table yet. The guess is made first and comes back with the test.
     predict: true,
     prompt: 'When steel wool burns in an open vessel, will the mass be greater, the same, or less?',
@@ -221,13 +222,13 @@ export const STAGES = [
       zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 62, y: 32 }, size: { w: 42, h: 17 } }] }
     }),
     hints: [
-      'Look at the three cards and the prediction slot.',
+      'Read all three predictions before you pick one.',
       'Think about what burning does to the steel wool and what an open lid lets in or out.',
       'Decide whether burning in open air adds mass, leaves it unchanged or takes mass away.'
     ],
     check(state) {
       const card = cardIn(state.table, 'guess');
-      if (!card) return { ok: false, notYet: true, msg: 'Place a card in the prediction slot.' };
+      if (!card) return { ok: false, notYet: true, msg: 'Choose a prediction.' };
       return { ok: true };
     },
     onClear(state) {
@@ -248,6 +249,7 @@ export const STAGES = [
     return {
       id: 's4-open',
       title: 'Burn It Open',
+      choice: { slot: 'ans', options: ['air', 'heat', 'none'] },
       get prompt() {
         const g = recall(QUEST_KEY);
         const guess = g && GUESS[g] ? `You guessed "${GUESS[g].toLowerCase()}". ` : '';
@@ -271,7 +273,7 @@ export const STAGES = [
       ],
       check(state) {
         const card = cardIn(state.table, 'ans');
-        if (!card) return { ok: false, notYet: true, msg: 'Place a card in the slot.' };
+        if (!card) return { ok: false, notYet: true, msg: 'Choose an answer.' };
         const t = state.table;
         const r = changeRead(t, 'pot');
         if (!r.ran) return { ok: false, notYet: true, msg: 'Run the reaction vessel first so you can compare the balance before and after.' };

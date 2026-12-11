@@ -31,6 +31,8 @@ import { IONS, ionText, pretty } from '../../engine/reactdata.js';
 import { vesselDress } from './vessel-dress.js';
 import { ionsOf } from '../../engine/molecules3d.js';
 import { pourBusy } from './pour-show.js';
+import { inkOfIon } from './pot-ionic.js';
+import { buildHsabIonPiece3d, dressProbe3d, dressBondViewer3d } from './pot-hsab3d.js';
 
 const AMBER = PLATE_COLORS.amber;
 const DUST = PLATE_COLORS.dust;
@@ -80,8 +82,8 @@ export function wellsRead(state, fid) {
    PROBE FIXTURE
    ------------------------------------------------------------------ */
 
-export function probeFixture(id, at, { w = 50, h = 30 } = {}) {
-  const slot = { id: `${id}.in`, label: ' ', at: { x: at.x - 14, y: at.y + 1 }, r: 7.5 };
+export function probeFixture(id, at, { w = 48, h = 29 } = {}) {
+  const slot = { id: `${id}.in`, label: ' ', at: { x: at.x, y: at.y - 1.5 }, r: 8.5 };
   return {
     fixture: {
       id,
@@ -109,88 +111,58 @@ function paintProbe(ctx, f, state, b) {
   const r = probeRead(state, f.id);
   const sc = b.sc;
 
-  // Display area on right (leaves room at bottom for Test key)
-  const dx = F.x(18);
+  // Recessed test chamber floor between the two plates
+  const dx = F.x(3);
   const dy = F.y(5.5);
-  const dw = 30 * sc;
-  const dh = 17.2 * sc;
+  const dw = (f.size.w - 6) * sc;
+  const dh = (f.size.h - 12.2) * sc;
   ctx.fillStyle = '#14120e';
   ctx.fillRect(dx, dy, dw, dh);
   ctx.strokeStyle = '#2d2822';
   ctx.lineWidth = 1;
   ctx.strokeRect(dx + 0.5, dy + 0.5, dw - 1, dh - 1);
 
-  if (!r.ionId) {
-    say(ctx, 'Insert ion in socket', dx + dw / 2, dy + dh / 2, F.size(1.9, 5.8), { align: 'center', color: DIM });
-    return;
-  }
+  // At 3D On the vertical charged plates and 3D core+cloud ion stand directly in the chamber.
+  if (b.bodies) return;
 
-  // Field indicator plates (+ on left, - on right)
+  // 3D Off parity: draw the + and - plates flanking the socket and show the 2D cloud warping when tested.
   const cx = dx + dw / 2;
-  const cy = dy + dh / 2 - 1.4 * sc;
+  const cy = dy + dh / 2;
   ctx.fillStyle = '#4a7fb0';
-  ctx.fillRect(dx + 1.5 * sc, dy + 1.8 * sc, 1.8 * sc, dh - 5.2 * sc);
-  say(ctx, '+', dx + 2.4 * sc, cy, F.size(2.2, 7.0), { align: 'center', color: '#15130f', weight: 700 });
+  ctx.fillRect(dx + 2.2 * sc, dy + 1.8 * sc, 2.2 * sc, dh - 3.6 * sc);
+  say(ctx, '+', dx + 3.3 * sc, cy, F.size(2.2, 7.0), { align: 'center', color: '#15130f', weight: 700 });
 
   ctx.fillStyle = '#b05a4a';
-  ctx.fillRect(dx + dw - 3.3 * sc, dy + 1.8 * sc, 1.8 * sc, dh - 5.2 * sc);
-  say(ctx, '−', dx + dw - 2.4 * sc, cy, F.size(2.2, 7.0), { align: 'center', color: '#15130f', weight: 700 });
+  ctx.fillRect(dx + dw - 4.4 * sc, dy + 1.8 * sc, 2.2 * sc, dh - 3.6 * sc);
+  say(ctx, '−', dx + dw - 3.3 * sc, cy, F.size(2.2, 7.0), { align: 'center', color: '#15130f', weight: 700 });
 
-  const sym = IONS[r.ionId] ? ionText(r.ionId) : r.ionId;
+  if (!r.ionId) return;
+
   const isHardIon = r.data?.hard;
-  const baseR = r.data?.radius ? 3.2 + (r.data.radius - 70) / 55 : 4.8;
-
-  if (!r.ran) {
+  const baseR = (isHardIon ? 4.4 : 6.0) * sc;
+  if (r.ran) {
+    const pullDir = (IONS[r.ionId]?.q ?? 0) < 0 ? -1 : 1;
+    const shiftX = isHardIon ? 0 : pullDir * 3.4 * sc;
+    const rx = isHardIon ? baseR : baseR * 1.55;
+    const ry = isHardIon ? baseR : baseR * 0.78;
     ctx.beginPath();
-    ctx.arc(cx, cy, baseR * sc, 0, Math.PI * 2);
-    ctx.fillStyle = '#6d757a';
-    ctx.globalAlpha = 0.45;
+    ctx.ellipse(cx + shiftX, cy, rx, ry, 0, 0, Math.PI * 2);
+    ctx.fillStyle = inkOfIon(r.ionId);
+    ctx.globalAlpha = 0.28;
     ctx.fill();
     ctx.globalAlpha = 1;
-    ctx.strokeStyle = DUST;
+    ctx.strokeStyle = isHardIon ? '#78a142' : AMBER;
+    ctx.lineWidth = 1.6;
     ctx.stroke();
-
-    say(ctx, sym, cx, cy, F.size(2.2, 6.8), { align: 'center', weight: 700, color: '#f0ece1' });
-    say(ctx, 'Press "Test" to apply field', cx, dy + dh - 1.8 * sc, F.size(1.6, 5.2), { align: 'center', color: AMBER, maxW: dw - 2 * sc });
-    return;
+    ctx.lineWidth = 1;
   }
-
-  // Tested state: hard ion stays compact and round; soft ion visibly stretches toward the + plate
-  const pullDir = (IONS[r.ionId]?.q ?? 0) < 0 ? -1 : 1;
-  const shiftX = isHardIon ? 0 : pullDir * 2.6 * sc;
-  const rx = isHardIon ? baseR * sc : (baseR + 4.4) * sc;
-  const ry = isHardIon ? baseR * sc : Math.max(2.4, baseR - 1.5) * sc;
-
-  // Faint original circle outline for comparison
-  if (!isHardIon) {
-    ctx.save();
-    ctx.setLineDash?.([2, 2]);
-    ctx.strokeStyle = DIM;
-    ctx.beginPath();
-    ctx.arc(cx, cy, baseR * sc, 0, Math.PI * 2);
-    ctx.stroke();
-    ctx.restore();
-  }
-
-  ctx.beginPath();
-  ctx.ellipse(cx + shiftX, cy, rx, ry, 0, 0, Math.PI * 2);
-  ctx.fillStyle = isHardIon ? '#4f8060' : '#a85080';
-  ctx.globalAlpha = 0.6;
-  ctx.fill();
-  ctx.globalAlpha = 1;
-  ctx.strokeStyle = isHardIon ? '#78a142' : AMBER;
-  ctx.lineWidth = 2;
-  ctx.stroke();
-  ctx.lineWidth = 1;
-
-  say(ctx, sym, cx, cy, F.size(2.2, 6.8), { align: 'center', weight: 700, color: '#ffffff' });
-
-  const desc = isHardIon ? 'Keeps round shape · Hard' : 'Stretches out of shape · Soft';
-  const tagColor = isHardIon ? '#78a142' : AMBER;
-  say(ctx, desc, cx, dy + dh - 1.8 * sc, F.size(1.65, 5.4), { align: 'center', weight: 700, color: tagColor, maxW: dw - 2 * sc });
 }
 
-registerFixture('hsabprobe', { paint: paintProbe, run: runProbe });
+registerFixture('hsabprobe', {
+  paint: paintProbe,
+  run: runProbe,
+  dress3d: (f, state, c) => dressProbe3d(f, state, c, probeRead)
+});
 
 /* ------------------------------------------------------------------
    WELLS FIXTURE
@@ -221,55 +193,40 @@ function runWells(state, fid) {
   return { x: 0, y: 0, label: r.sig };
 }
 
-function drawWell(ctx, F, x, y, w, h, title, cat, an, ran, sc, b3d = false) {
+function drawWell(ctx, F, x, y, w, h, cat, an, ran, sc, b3d = false) {
   ctx.fillStyle = '#14120e';
   ctx.fillRect(x, y, w, h);
   ctx.strokeStyle = '#2d2822';
   ctx.lineWidth = 1;
   ctx.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
 
-  say(ctx, title, x + w / 2, y + 2.4 * sc, F.size(1.8, 5.6), { align: 'center', weight: 700, color: DUST });
-
-  if (!cat || !an) {
+  if (!cat) {
     say(ctx, 'Empty well', x + w / 2, y + h / 2, F.size(1.7, 5.2), { align: 'center', color: DIM });
     return;
   }
 
+  // Solution label below the beaker (no text under the beaker, no "Ready to mix", no outcome spoiler).
+  const solLabel = `${ionText(cat)} solution`;
+  say(ctx, solLabel, x + w / 2, y + h - 2.0 * sc, F.size(1.75, 5.4), { align: 'center', weight: 700, color: DUST });
+
+  if (b3d || !an || !ran) return;
+
+  // 3D Off visual outcome: cloudy + settled solid vs clear solution (without giving away text labels)
   const out = pairOutcome(cat, an);
-
-  if (!ran) {
-    say(ctx, `${ionText(cat)} + ${ionText(an)}`, x + w / 2, y + h / 2 - 1.2 * sc, F.size(1.9, 5.8), { align: 'center', color: '#dcd6cc' });
-    say(ctx, 'Ready to mix', x + w / 2, y + h - 2.2 * sc, F.size(1.6, 5.0), { align: 'center', color: AMBER });
-    return;
-  }
-
-  // Outcome
-  const ly = y + 4.4 * sc;
-  const lh = h - 9.2 * sc;
+  const ly = y + 2.0 * sc;
+  const lh = h - 6.6 * sc;
   if (out.precipitates) {
-    // At 3D On a beaker in the well shows the solid forming; the well keeps its bottom line.
-    if (b3d) { say(ctx, `${out.color || 'Solid'} precipitate`, x + w / 2, y + h - 2.0 * sc, F.size(1.6, 5.0), { align: 'center', weight: 700, color: AMBER }); return; }
-    // Cloudy liquid
     ctx.fillStyle = out.ink || '#e6e2da';
     ctx.globalAlpha = 0.35;
     ctx.fillRect(x + 2 * sc, ly, w - 4 * sc, lh);
-    // Settled solid at bottom
     ctx.globalAlpha = 0.9;
-    ctx.fillRect(x + 2 * sc, y + h - 5.4 * sc, w - 4 * sc, 4.0 * sc);
+    ctx.fillRect(x + 2 * sc, ly + lh - 3.6 * sc, w - 4 * sc, 3.6 * sc);
     ctx.globalAlpha = 1;
-
-    say(ctx, `${pretty(out.formula)}(s) solid`, x + w / 2, y + h / 2 - 0.8 * sc, F.size(1.9, 5.8), { align: 'center', weight: 700, color: '#ffffff' });
-    say(ctx, `${out.color || 'Solid'} precipitate`, x + w / 2, y + h - 2.0 * sc, F.size(1.6, 5.0), { align: 'center', weight: 700, color: AMBER });
   } else {
-    if (b3d) { say(ctx, 'Stays in water (aq)', x + w / 2, y + h - 2.0 * sc, F.size(1.6, 5.0), { align: 'center', color: DUST }); return; }
-    // Clear solution
     ctx.fillStyle = '#4a7fb0';
-    ctx.globalAlpha = 0.2;
+    ctx.globalAlpha = 0.22;
     ctx.fillRect(x + 2 * sc, ly, w - 4 * sc, lh);
     ctx.globalAlpha = 1;
-
-    say(ctx, 'No precipitate', x + w / 2, y + h / 2 - 0.8 * sc, F.size(1.9, 5.8), { align: 'center', color: '#9bb8cc' });
-    say(ctx, 'Stays in water (aq)', x + w / 2, y + h - 2.0 * sc, F.size(1.6, 5.0), { align: 'center', color: DUST });
   }
 }
 
@@ -287,8 +244,8 @@ function paintWells(ctx, f, state, b) {
   const wh = Math.max(14, f.size.h - wellTop - 7.5) * sc;
   // While the 3D wells are still pouring and reacting, what they show waits for them.
   const shownRan = r.ran && !pourBusy(f.id);
-  drawWell(ctx, F, F.x(3), F.y(wellTop), ww, wh, cat1 ? `${ionText(cat1)} well` : 'Well 1', cat1, an, shownRan, sc, Boolean(b.bodies));
-  drawWell(ctx, F, F.x(5 + (f.size.w - 8) / 2), F.y(wellTop), ww, wh, cat2 ? `${ionText(cat2)} well` : 'Well 2', cat2, an, shownRan, sc, Boolean(b.bodies));
+  drawWell(ctx, F, F.x(3), F.y(wellTop), ww, wh, cat1, an, shownRan, sc, Boolean(b.bodies));
+  drawWell(ctx, F, F.x(5 + (f.size.w - 8) / 2), F.y(wellTop), ww, wh, cat2, an, shownRan, sc, Boolean(b.bodies));
 }
 
 /** An ion id as the 3D kit names it (`Ag` → `Ag+`, `Pb2` → `Pb 2+`). */
@@ -296,24 +253,27 @@ const ionSpecies = id => `${IONS[id].f} ${Math.abs(IONS[id].q)}${IONS[id].q > 0 
 
 /**
  * A beaker in each well at 3D On (the 3D reaction kit, `vessel-dress.js`): water before Mix; on Mix the reagent's ions join the well's
- * and, where the planner says a solid forms, the pair's ions gather into it on the floor. Three formula units of the pair's formula.
+ * and, where the planner says a solid forms, the pair's ions gather into one unified ionic crystal lattice on the floor.
  */
 function wellsVessels(f, state) {
   const r = wellsRead(state, f.id);
   const wellTop = f.props?.wellTop ?? 6.2;
   const ww = (f.size.w - 8) / 2;
   const wh = Math.max(14, f.size.h - wellTop - 7.5);
-  const dia = Math.min(ww - 4, wh - 7);
+  const dia = Math.min(ww - 4, wh - 6.5);
   // Each well holds its metal ion in water; Mix pours the reagent in from a bottle set down beside it (the first well's on its left,
   // the second's on its right, so the two never cross).
   const one = (key, x, cat, side) => {
-    const glass = { key, shape: 'beaker', x, y: wellTop + 4.4 + dia / 2, w: dia, d: dia, h: Math.min(13, dia * 1.05), liquid: { level: 0.6 } };
+    const glass = { key, shape: 'beaker', x, y: wellTop + 1.6 + dia / 2, w: dia, d: dia, h: Math.min(13, dia * 1.05), liquid: { level: 0.6 } };
     if (!cat) return { ...glass, contents: [], sig: `${r.sig}|0` };
     const out = r.reagent ? pairOutcome(cat, r.reagent) : null;
     const ions = (out && ionsOf(out.formula)) || [{ f: ionSpecies(cat), n: 1 }, ...(r.reagent ? [{ f: ionSpecies(r.reagent), n: 1 }] : [])];
     if (!r.reagent || !r.ran) return { ...glass, contents: [{ f: ions[0].f, phase: 'aq', n: ions[0].n * 3 }], sig: `${r.sig}|0` };
     const before = ions.map((x2, i) => ({ f: x2.f, phase: 'aq', n: x2.n * 3, ...(i > 0 ? { via: 0 } : {}) }));
-    const after = ions.map(x2 => ({ f: x2.f, phase: out.precipitates ? 's' : 'aq', n: x2.n * 3 }));
+    // Pass a single compound entry for precipitates so vessel3d builds one alternating/interleaved crystal lattice, not separate color clumps.
+    const after = out.precipitates
+      ? [{ f: out.formula, phase: 's', n: 3 }]
+      : ions.map(x2 => ({ f: x2.f, phase: 'aq', n: x2.n * 3 }));
     const pours = [{ proxy: { name: `${ionText(r.reagent)} solution`, shape: 'bottle', side }, kind: 'liquid', tint: '#7f98a8', liquidShare: 0.25 }];
     return { ...glass, play: true, pours, sig: `${r.sig}|1`, before, contents: after, liquid: { level: 0.6, ...(out.precipitates ? { tint: out.ink || '#e6e2da' } : {}) } };
   };
@@ -326,9 +286,9 @@ registerFixture('hsabwells', { paint: paintWells, run: runWells, dress3d: vessel
    BOND MECHANISM VIEWER FIXTURE
    ------------------------------------------------------------------ */
 
-export function bondViewerFixture(id, at, { w = 74, h = 36 } = {}) {
-  const s1 = { id: `${id}.1`, label: 'CaF₂', at: { x: at.x - 18.5, y: at.y + 11.5 }, size: { w: 28, h: 8.5 } };
-  const s2 = { id: `${id}.2`, label: 'AgI', at: { x: at.x + 18.5, y: at.y + 11.5 }, size: { w: 28, h: 8.5 } };
+export function bondViewerFixture(id, at, { w = 74, h = 34 } = {}) {
+  const s1 = { id: `${id}.1`, label: ' ', at: { x: at.x - 18.5, y: at.y + 10.2 }, size: { w: 28, h: 8.5 } };
+  const s2 = { id: `${id}.2`, label: ' ', at: { x: at.x + 18.5, y: at.y + 10.2 }, size: { w: 28, h: 8.5 } };
   return {
     fixture: {
       id,
@@ -350,48 +310,104 @@ function paintBondViewer(ctx, f, state, b) {
   const sc = b.sc;
 
   const pw = 33 * sc;
-  const ph = 15.5 * sc;
+  const ph = 14.5 * sc;
   const p1x = F.x(3);
   const p2x = F.x(38);
-  const py = F.y(6.2);
+  const py = F.y(5.5);
 
-  // Panel 1: Hard-Hard (Ca2+ + F-)
-  ctx.fillStyle = '#14120e';
-  ctx.fillRect(p1x, py, pw, ph);
-  ctx.strokeStyle = '#2d2822';
-  ctx.strokeRect(p1x + 0.5, py + 0.5, pw - 1, ph - 1);
-  say(ctx, 'CaF₂ (Ca²⁺ & F⁻)', p1x + pw / 2, py + 2.4 * sc, F.size(1.8, 5.6), { align: 'center', weight: 700, color: '#78a142' });
+  // Two clean recessed dark viewer chambers (no extra header/footer labels; one label per ion on the core).
+  for (const px of [p1x, p2x]) {
+    ctx.fillStyle = '#14120e';
+    ctx.fillRect(px, py, pw, ph);
+    ctx.strokeStyle = '#2d2822';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(px + 0.5, py + 0.5, pw - 1, ph - 1);
+  }
 
-  const c1x = p1x + 10.5 * sc, c2x = p1x + 22.5 * sc, cy1 = py + 8.6 * sc;
-  ctx.beginPath(); ctx.arc(c1x, cy1, 4.0 * sc, 0, Math.PI * 2); ctx.fillStyle = '#c8c0a0'; ctx.fill();
-  ctx.beginPath(); ctx.arc(c2x, cy1, 3.6 * sc, 0, Math.PI * 2); ctx.fillStyle = '#8fc0b0'; ctx.fill();
-  say(ctx, 'Ca²⁺', c1x, cy1, F.size(1.7, 5.2), { align: 'center', weight: 700, color: '#15130f' });
-  say(ctx, 'F⁻', c2x, cy1, F.size(1.7, 5.2), { align: 'center', weight: 700, color: '#15130f' });
-  say(ctx, 'Compact hard ions', p1x + pw / 2, py + 13.8 * sc, F.size(1.5, 4.8), { align: 'center', color: DUST });
+  // At 3D On, `dressBondViewer3d` stands up the same 3D core+cloud spheres as Stage 1.
+  if (b.bodies) return;
 
-  // Panel 2: Soft-Soft (Ag+ + I-)
-  ctx.fillStyle = '#14120e';
-  ctx.fillRect(p2x, py, pw, ph);
-  ctx.strokeStyle = '#2d2822';
-  ctx.strokeRect(p2x + 0.5, py + 0.5, pw - 1, ph - 1);
-  say(ctx, 'AgI (Ag⁺ & I⁻)', p2x + pw / 2, py + 2.4 * sc, F.size(1.8, 5.6), { align: 'center', weight: 700, color: AMBER });
+  // 3D Off parity: core + cloud spheres with exactly one label per ion on each core.
+  const cy = py + ph / 2;
+  const drawIon2d = (x, y, coreR, cloudRx, cloudRy, cloudShiftX, fill, label, lightText) => {
+    ctx.beginPath();
+    ctx.ellipse(x + cloudShiftX, y, cloudRx, cloudRy, 0, 0, Math.PI * 2);
+    ctx.fillStyle = fill;
+    ctx.globalAlpha = 0.28;
+    ctx.fill();
+    ctx.globalAlpha = 1;
+    ctx.beginPath();
+    ctx.arc(x, y, coreR, 0, Math.PI * 2);
+    ctx.fillStyle = fill;
+    ctx.fill();
+    say(ctx, label, x, y, F.size(1.7, 5.2), { align: 'center', weight: 700, color: lightText ? '#f5f0e6' : '#15130f' });
+  };
 
-  const o1x = p2x + 11.5 * sc, o2x = p2x + 21.5 * sc, cy2 = py + 8.6 * sc;
-  ctx.beginPath(); ctx.ellipse(o1x, cy2, 5.4 * sc, 4.0 * sc, 0, 0, Math.PI * 2);
-  ctx.fillStyle = '#aeb4ba'; ctx.globalAlpha = 0.6; ctx.fill();
-  ctx.beginPath(); ctx.ellipse(o2x, cy2, 6.0 * sc, 4.3 * sc, 0, 0, Math.PI * 2);
-  ctx.fillStyle = '#7d6aa8'; ctx.globalAlpha = 0.6; ctx.fill();
-  ctx.globalAlpha = 1;
-  say(ctx, 'Ag⁺', o1x - 1.5 * sc, cy2, F.size(1.7, 5.2), { align: 'center', weight: 700, color: '#ffffff' });
-  say(ctx, 'I⁻', o2x + 1.5 * sc, cy2, F.size(1.7, 5.2), { align: 'center', weight: 700, color: '#ffffff' });
-  say(ctx, 'Large soft clouds', p2x + pw / 2, py + 13.8 * sc, F.size(1.5, 4.8), { align: 'center', color: DUST });
+  drawIon2d(p1x + 10.0 * sc, cy, 2.6 * sc, 3.8 * sc, 3.8 * sc, 0, '#c8c0a0', 'Ca²⁺', false);
+  drawIon2d(p1x + 23.0 * sc, cy, 2.4 * sc, 3.6 * sc, 3.6 * sc, 0, '#8fc0b0', 'F⁻', false);
+
+  drawIon2d(p2x + 10.8 * sc, cy, 2.5 * sc, 6.2 * sc, 4.4 * sc, 1.8 * sc, '#aeb4ba', 'Ag⁺', false);
+  drawIon2d(p2x + 22.2 * sc, cy, 2.5 * sc, 6.4 * sc, 4.5 * sc, -1.8 * sc, '#7d6aa8', 'I⁻', true);
 }
 
-registerFixture('hsabbond', { paint: paintBondViewer });
+registerFixture('hsabbond', { paint: paintBondViewer, dress3d: dressBondViewer3d });
 
 /* ------------------------------------------------------------------
    PIECES
    ------------------------------------------------------------------ */
+
+const DARK_IONS = new Set(['I', 'Cu2', 'O', 'Ba', 'Fe2', 'Fe3', 'NO3']);
+
+/** A 3D core-and-cloud ion sphere for Stage 1 (Cloud probe). */
+export const hsabIon = (id, ionId, at, extra = {}) => ({
+  id,
+  kind: 'hsabion',
+  label: ionText(ionId),
+  at,
+  props: { ion: ionId },
+  ...extra
+});
+
+function paintHsabIon(ctx, p, state, o) {
+  const ionId = p.props.ion;
+  const hard = Boolean(probeIon(ionId).hard);
+  const fill = inkOfIon(ionId);
+  const cloudR = o.r * (hard ? 0.82 : 1.0);
+  const coreR = o.r * (hard ? 0.50 : 0.46);
+
+  ctx.beginPath();
+  ctx.arc(o.x, o.y, cloudR, 0, Math.PI * 2);
+  ctx.fillStyle = fill;
+  ctx.globalAlpha = 0.28;
+  ctx.fill();
+  ctx.globalAlpha = 1;
+  ctx.strokeStyle = o.lit ? AMBER : fill;
+  ctx.lineWidth = o.lit ? 2 : 1;
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.arc(o.x, o.y, coreR, 0, Math.PI * 2);
+  ctx.fillStyle = fill;
+  ctx.fill();
+  ctx.strokeStyle = '#2e2a26';
+  ctx.lineWidth = 1;
+  ctx.stroke();
+
+  say(ctx, p.label, o.x, o.y, Math.max(7.2, coreR * 0.9), {
+    align: 'center',
+    weight: 700,
+    color: DARK_IONS.has(ionId) ? '#f5f0e6' : '#12100c',
+    maxW: coreR * 1.85
+  });
+}
+
+registerPiece('hsabion', {
+  kind: { r: 6.3, nojoin: true },
+  paint: paintHsabIon,
+  piece3d: (p, state, c) => buildHsabIonPiece3d(p, state, c, probeRead),
+  faceKey: p => `hsabion|${p.props.ion}`,
+  printed: p => String(p.label)
+});
 
 export const HSAB_CARD_RECT = Object.freeze({ hw: 9.0, hh: 4.8 });
 
@@ -478,6 +494,7 @@ addTourText(
     }
   },
   {
+    hsabion: null,
     hsabcard: null,
     hsabchip: null
   }

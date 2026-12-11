@@ -117,7 +117,7 @@ export function pairPoints(scene) {
 
 /* ------------------------------------------------------------------ drawing a scene */
 
-const dotPair = (ctx, x, y, ux, uy, r, color, alpha = 1) => {
+export const dotPair = (ctx, x, y, ux, uy, r, color, alpha = 1) => {
   ctx.globalAlpha = alpha; ctx.fillStyle = color;
   for (const s of [-1, 1]) { ctx.beginPath(); ctx.arc(x + s * ux * r * 1.25, y + s * uy * r * 1.25, r, 0, Math.PI * 2); ctx.fill(); }
   ctx.globalAlpha = 1;

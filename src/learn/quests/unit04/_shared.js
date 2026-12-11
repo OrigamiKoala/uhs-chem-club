@@ -47,11 +47,13 @@ export function predictStage({ key, title, prompt, items, hints, reward, slot = 
     title,
     predict: true,
     prompt,
+    // The guesses are given from the choice bar (`table/choice.js`), not dragged.
+    choice: { slot, options: items.map(i => i[0]) },
     widget,
     table: predictTable(items, { slot, label }),
     hints,
     check(state) {
-      if (!cardIn(state.table, slot)) return { ok: false, notYet: true, msg: 'Place a card in the slot.' };
+      if (!cardIn(state.table, slot)) return { ok: false, notYet: true, msg: 'Choose a prediction.' };
       return { ok: true };
     },
     onClear(state) {

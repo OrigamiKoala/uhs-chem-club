@@ -107,6 +107,7 @@ export const STAGES = [
   {
     id: 's2-intermediate',
     title: 'Spotting the Intermediate',
+    choice: { slot: 'ans', options: ['NO3', 'NO2', 'CO'] },
     briefing: {
       speaker: SPEAKER,
       body: 'An intermediate is made in one step and used up in a later step, so it cancels out of the overall reaction.'
@@ -139,7 +140,7 @@ export const STAGES = [
     ],
     check(state) {
       const card = Object.values(state.table.pieces).find(p => p.zone === 'slot:ans');
-      if (!card) return { ok: false, notYet: true, msg: 'Place a card in "Answer".' };
+      if (!card) return { ok: false, notYet: true, msg: 'Choose an answer.' };
       if (card.id === 'NO2') return { ok: false, msg: 'NO₂ is a starting reactant in the overall equation, not something created only in Step 1.' };
       if (card.id === 'CO') return { ok: false, msg: 'CO is a starting reactant in the overall equation.' };
       return { ok: true };
@@ -155,6 +156,7 @@ export const STAGES = [
   {
     id: 's3-rds',
     title: 'The Bottleneck',
+    choice: { slot: 'ans', options: ['slow', 'fast', 'equal'] },
     briefing: {
       speaker: SPEAKER,
       body: 'Here Step 1 makes intermediate I and Step 2 turns I into product P. Like people passing a bucket down a line, one step limits the whole pace.'
@@ -199,7 +201,7 @@ export const STAGES = [
         return { ok: false, notYet: true, msg: 'Press "Run" on the two-step vessel to see how product P forms first.' };
       }
       const card = Object.values(state.table.pieces).find(p => p.zone === 'slot:ans');
-      if (!card) return { ok: false, notYet: true, msg: 'Place a card in "Answer".' };
+      if (!card) return { ok: false, notYet: true, msg: 'Choose an answer.' };
       if (card.id === 'fast') return { ok: false, msg: 'Making one step fast still leaves product P waiting on the slow step.' };
       if (card.id === 'equal') return { ok: false, msg: 'Look at the two runs: changing which step is slow changes how much intermediate builds up, while product P still waits on the slow step.' };
       return { ok: true };
@@ -263,6 +265,7 @@ export const STAGES = [
   {
     id: 's5-match-mechanism',
     title: 'Testing a Mechanism',
+    choice: { slot: 'ans', options: ['m1', 'm2', 'm3'] },
     briefing: {
       speaker: SPEAKER,
       body: 'A valid mechanism must add up to the overall equation, and its slow step\'s colliding particles must match the measured rate law.'
@@ -293,7 +296,7 @@ export const STAGES = [
     ],
     check(state) {
       const card = Object.values(state.table.pieces).find(p => p.zone === 'slot:ans');
-      if (!card) return { ok: false, notYet: true, msg: 'Place a mechanism card in "Answer".' };
+      if (!card) return { ok: false, notYet: true, msg: 'Choose a mechanism.' };
       if (card.id === 'm2' || card.id === 'm3') return { ok: false, msg: 'A slow step with NO₂ + CO would give rate = k[NO₂][CO], which depends on [CO].' };
       return { ok: true };
     },

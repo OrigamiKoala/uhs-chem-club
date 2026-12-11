@@ -30,7 +30,7 @@ Avalon is the UHS Chemistry Club's competition and learning portal for middle- a
 Full rules in `PRODUCT.md`. Non-negotiables:
 - **Question upfront & focused:** Prompt states what to find (≤25 words, no how-to instructions). One decision per stage; solvable from bench evidence alone.
 - **Visible cause & real terms:** Models respond directly to student action (heat via particle motion, never as a particle). Use real terms glossed on first use (`src/learn/glossary/`); no euphemisms or anthropomorphic atom motives ("happy", "wants").
-- **Tabletop as the answer:** Constructed on the table with 2D/3D Off parity, not MCQs (unless reading-only). Every drag has a two-tap twin.
+- **Tabletop as the answer:** Constructed on the table with 2D/3D Off parity, not MCQs (unless reading-only). Every drag has a two-tap twin. A single pick among plain-text cards (a prediction, a reason) is given from the choice bar over Submit (`src/learn/table/choice.js`), never by dragging a card into a slot; `verify:choice` holds it.
 - **Predict first, test second:** Commit hypothesis before revealing instruments (`commit-gate.js`); predictions are never graded.
 - **Hints & rewards:** 3 one-sentence hint rungs (where to look → what to compare → how to reason; never the answer). Reward card (≤40 words) confirms what was seen; never introduces new concepts.
 - **Trials, not combat:** Misses are "missed trials" with reasons. Foes are dispersed, never killed; only bosses fight.

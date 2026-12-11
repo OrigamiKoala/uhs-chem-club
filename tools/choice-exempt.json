@@ -1,0 +1,38 @@
+[
+  {
+    "stage": "unit01/q2-core#1",
+    "why": "the options are 3D atom models"
+  },
+  {
+    "stage": "unit01/q2-core#2",
+    "why": "the options are 3D atom models"
+  },
+  {
+    "stage": "unit01/q5-assay#5",
+    "why": "element cards print the measured readings the answer is read from"
+  },
+  {
+    "stage": "unit03/q6-shape#2",
+    "why": "each guess is shown as a 3D model of the shape"
+  },
+  {
+    "stage": "unit02/q9-absorb#2",
+    "why": "the options are colour chips, not words"
+  },
+  {
+    "stage": "unit03/boss-warden#1",
+    "why": "the options are salt specimens built in 3D"
+  },
+  {
+    "stage": "unit12/q5-colour#8",
+    "why": "the options are vials of solution"
+  },
+  {
+    "stage": "unit07/q5-ionic#5",
+    "why": "the card completes the equation built on the bench"
+  },
+  {
+    "stage": "unit07/q5-ionic#7",
+    "why": "the card completes the equation built on the bench"
+  }
+]

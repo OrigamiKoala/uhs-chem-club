@@ -81,9 +81,9 @@ export const STAGES = [
     prompt: 'Is oxygen gas attracted to a magnet?',
     cards: GUESSES,
     hints: [
-      'Drag one of the three prediction cards into the slot.',
+      'Read all three predictions before you pick one.',
       'The Lewis structure of O₂ shows a double bond and two lone pairs on each atom, with every electron paired.',
-      'Predictions are never graded, so pick the card you think is most likely.'
+      'Predictions are never graded, so pick the one you think is most likely.'
     ],
     reward: {
       title: 'Prediction Recorded',

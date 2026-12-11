@@ -55,6 +55,7 @@ const { getKit: getKitForPick } = await import('../src/learn/table/kits/index.js
 const RAILVIEW = await import('../src/learn/engine/railview.js');
 const CATALOGUE = await import('../src/learn/engine/catalogue.js');
 const FIX = await import('./lib/table-fixture.mjs');
+const CHOICE = await import('../src/learn/table/choice.js');
 
 const LAYOUT_LEGACY = new Set(JSON.parse(readFileSync(new URL('./layout-legacy.json', import.meta.url), 'utf8')));
 const layoutClean = new Set();
@@ -527,7 +528,9 @@ try {
     if (JSON.stringify(MODEL.signature(runner.state.table)) !== JSON.stringify(MODEL.signature(replay(MODEL.createTable(stage.table, stage.title), FIX.TEST_SOLUTION, 'direct')))) fail('the runner reaches a different table than the script');
     if (runner.state.choice !== 't-up') fail('state.choice does not mirror the prediction token');
     if (!stage.check(runner.state).ok) fail('the runner\'s own table fails check after the solution');
-    if (runner.tabletop.state !== runner.state.table) fail('the tabletop is not showing the runner\'s table');
+    // The tabletop draws the runner's table as `choice.js` `viewOf` gives it: a prediction's tokens are answered from the choice bar, not drawn.
+    if (runner.tabletop.state !== CHOICE.viewOf(runner.state.table)) fail('the tabletop is not showing the runner\'s table');
+    if (CHOICE.choiceOf(runner.state.table)?.picked !== 't-up') fail('the choice bar does not show the prediction made');
     runner.dispose();
   } catch (e) {
     fail(`the stage runner and a table stage: ${e.stack?.split('\n').slice(0, 3).join(' ')}`);

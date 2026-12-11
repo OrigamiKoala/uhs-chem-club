@@ -105,6 +105,7 @@ export const STAGES = [
     });
     return {
       title: 'High-Pressure Compression',
+      choice: { slot: 'show', options: ['less', 'exact', 'more'] },
       briefing: 'A sealed cylinder holds 1 mol of helium at 300 K with particles drawn to scale.',
       get prompt() {
         return youPredicted(QUEST_KEY, GUESSES, 'At 0.06 L, how does helium\'s measured pressure compare with the ideal gas law?', 'At 0.06 L, how does helium\'s measured pressure compare with the ideal gas law?');
@@ -124,7 +125,7 @@ export const STAGES = [
         const t = state.table;
         const card = cardIn(t, 'show');
         if (Math.round(t.fixtures[RIG].dials.volume.value) !== SQUEEZE.length) return { ok: false, notYet: true, msg: 'Compress the cylinder to its minimum volume (0.06 L) first.' };
-        if (!card) return { ok: false, notYet: true, msg: 'Place a card in the slot.' };
+        if (!card) return { ok: false, notYet: true, msg: 'Choose an answer.' };
         const q = cylRead(t, RIG, 0);
         if (card.id === sideOf(q)) return { ok: true };
         return { ok: false, msg: 'Compare the measured PRESSURE with the IDEAL LAW reading at 0.06 L.' };
@@ -147,6 +148,7 @@ export const STAGES = [
     });
     return {
       title: 'Deviations from Ideal Behavior',
+      choice: { slot: 'answer', options: ['attractions', 'volume', 'none'] },
       briefing: 'A 0.5 L cylinder holds 1 mol of CO₂ starting at 250 K. Dashed lines show attractions pulling slow, nearby particles together.',
       prompt: 'Why does cold CO₂ at 250 K read lower pressure than the ideal gas law predicts?',
       widget,
@@ -165,7 +167,7 @@ export const STAGES = [
         const seen = t.fixtures[RIG].props.seen?.temp || [1];
         if (seen.length < 2) return { ok: false, notYet: true, msg: 'Turn the Heater dial to compare 250 K with a warmer setting.' };
         const card = cardIn(t, 'answer');
-        if (!card) return { ok: false, notYet: true, msg: 'Place a card in the slot.' };
+        if (!card) return { ok: false, notYet: true, msg: 'Choose an answer.' };
         if (card.id === 'attractions') return { ok: true };
         return { ok: false, msg: 'Particle volume raises pressure; cold attractions between particles lower it.' };
       },

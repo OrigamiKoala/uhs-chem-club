@@ -6,15 +6,16 @@
  *           one list. The card keeps what its test showed.
  *   tcard   a card naming one substance (or, sealed, only its formula).
  *
- * A test: `{ key, result(sub), line(res), short(res), seconds(res, sub), paint(ctx, f, F, { sub, res, k, b }) }`. `result` comes from the
- * planner in `thorndata.js`; `paint` draws the window for the sample last tested, `k` running 0 to 1 after the key is pressed.
+ * A test: `{ key, result(sub), line(res), short(res), seconds(res, sub), paint(ctx, f, F, { sub, res, k, b }), dress? }`. `result` comes from the
+ * planner in `thorndata.js`; `paint` draws the window for the sample last tested, `k` running 0 to 1 after the key is pressed. `dress(f,
+ * state, c, screen)`, optional, stands the window's model up at `3D On` over the live screen, whose painter is then given `b.skipMol`.
  */
 
 import { vesselDress } from './vessel-dress.js';
 import { liveDress } from './lode-3d.js';
 import { substance, bromineFades, phOf, playOf, sceneOf } from '../../engine/thorndata.js';
 import { registerFixture, registerPiece } from './thorn-registry.js';
-import { C, ATOM_INK, frameOf, say, title, foot, progress, fitScenes, lerp, clamp, fixed1 } from './thorn-draw.js';
+import { C, ATOM_INK, frameOf, say, title, foot, progress, fitScenes, lerp, clamp, fixed1, dotPair } from './thorn-draw.js';
 import { drawPlay, addLeadScene } from './thorn-mol.js';
 import { dressHeat } from './thorn-heat-3d.js';
 
@@ -101,6 +102,9 @@ const tubeDress = vesselDress(testVessels);
 
 /** The tube beside the live screen the kit gives every live fixture (`lode-3d.js`). */
 function dressTest(f, state, c) {
+  // A test that stands its own model up (`def.dress`: the twist rig) gets the live screen without the model on it.
+  const own = TESTS[f.props.test]?.dress;
+  if (own) return own(f, state, c, liveDress({ paint: (ctx, ff, st, b) => paintTest(ctx, ff, st, { ...b, skipMol: true }) })(f, state, c));
   if (f.props.test === 'heat') return dressHeat(f, state, c, liveDress({ paint: (ctx, ff, st, b) => paintTest(ctx, ff, st, { ...b, skipMol: true }) })(f, state, c));
   const screen = liveDress({ paint: paintTest })(f, state, c);
   if (f.props.test !== 'bromine') return screen;
@@ -282,6 +286,35 @@ export function heatContacts(sub) {
 }
 export const heatShapes = () => Object.keys(SHAPES);
 
+/**
+ * Where an oxygen's electrons and hydrogen stand in the heat window, for the two molecules `heatContacts` lays out. An oxygen that carries
+ * a hydrogen (`h`) holds it out toward the other molecule's oxygen where the two touch (else away from the other molecule), with the O–H
+ * pair drawn close to the oxygen, which pulls it harder (electronegativity 3.4 against 2.2), so the hydrogen's own side is bare. Every
+ * oxygen that touches an oxygen of the other molecule turns a lone pair toward it. Each item: the molecule (`a` upper, `b` lower), the
+ * atom, a unit direction in the shape's grid (y up), and what stands there: `H` (0.42 of a place out, nearer its own oxygen than the other), `bond` (0.19) or `lone` (0.32).
+ */
+export function heatPolar(S) {
+  const out = [];
+  const unit = (x, y) => { const L = Math.hypot(x, y) || 1; return [x / L, y / L]; };
+  const donated = new Set();
+  for (const [i, j] of S.touching) {
+    const p = S.a[i]; const q = S.b[j];
+    if (p[0] !== 'O' || q[0] !== 'O') continue;
+    const ab = unit(q[1] - p[1], q[2] - p[2]);
+    const ba = [-ab[0], -ab[1]];
+    // The upper molecule's hydrogen reaches across first; one hydrogen reaches one oxygen.
+    if (p[3] && !donated.has(`a${i}`)) { donated.add(`a${i}`); out.push({ mol: 'a', i, d: ab, kind: 'H' }, { mol: 'a', i, d: ab, kind: 'bond' }, { mol: 'b', i: j, d: ba, kind: 'lone' }); }
+    else if (q[3] && !donated.has(`b${j}`)) { donated.add(`b${j}`); out.push({ mol: 'b', i: j, d: ba, kind: 'H' }, { mol: 'b', i: j, d: ba, kind: 'bond' }, { mol: 'a', i, d: ab, kind: 'lone' }); }
+    else out.push({ mol: 'a', i, d: ab, kind: 'lone' }, { mol: 'b', i: j, d: ba, kind: 'lone' });
+  }
+  // A hydrogen not reaching across points away from the other molecule.
+  [['a', S.a, [0, 1]], ['b', S.b, [0, -1]]].forEach(([mol, M, d]) => M.forEach((p, i) => {
+    if (p[3] && !donated.has(`${mol}${i}`)) out.push({ mol, i, d, kind: 'H' }, { mol, i, d, kind: 'bond' });
+  }));
+  return out;
+}
+export const POLAR_AT = Object.freeze({ H: 0.42, bond: 0.19, lone: 0.32 });
+
 addTest('heat', {
   title: 'Heat test',
   key: 'Heat',
@@ -329,16 +362,34 @@ addTest('heat', {
       ctx.setLineDash([]); ctx.lineWidth = 1; ctx.globalAlpha = 1;
     }
     const shake = sub && k < 1 ? heatK * 0.06 * u : 0;
+    const jig = (i, lower) => [Math.sin(k * 40 + i * 2.1 + (lower ? 1 : 0)) * F.len(shake), Math.cos(k * 37 + i * 1.7) * F.len(shake)];
+    const polar = heatPolar(S);
     [[S.a, false], [S.b, true]].forEach(([M2, lower]) => {
       M2.forEach((p, i) => {
         const q = P(p, lower);
-        const jx = Math.sin(k * 40 + i * 2.1 + (lower ? 1 : 0)) * F.len(shake); const jy = Math.cos(k * 37 + i * 1.7) * F.len(shake);
+        const [jx, jy] = jig(i, lower);
         const ink = ATOM_INK[p[0]];
         ctx.fillStyle = ink.fill; ctx.beginPath(); ctx.arc(q.x + jx, q.y + jy, F.len(u * 0.46), 0, Math.PI * 2); ctx.fill();
         ctx.strokeStyle = ink.ring; ctx.beginPath(); ctx.arc(q.x + jx, q.y + jy, F.len(u * 0.46), 0, Math.PI * 2); ctx.stroke();
-        say(ctx, p[3] ? 'OH' : p[0], q.x + jx, q.y + jy + 0.5, Math.max(6.5, F.len(u * (p[3] ? 0.36 : 0.44))), { align: 'center', color: ink.text, weight: 800, sans: true });
+        say(ctx, p[0], q.x + jx, q.y + jy + 0.5, Math.max(6.5, F.len(u * 0.44)), { align: 'center', color: ink.text, weight: 800, sans: true });
       });
     });
+    // Each hydrogen on an oxygen, over the place where the two molecules meet.
+    for (const e of polar) {
+      if (e.kind !== 'H') continue;
+      const lower = e.mol === 'b'; const p = (lower ? S.b : S.a)[e.i]; const q = P(p, lower); const [jx, jy] = jig(e.i, lower);
+      const hx = q.x + jx + F.len(e.d[0] * POLAR_AT.H * u); const hy = q.y + jy - F.len(e.d[1] * POLAR_AT.H * u);
+      ctx.fillStyle = ATOM_INK.H.fill; ctx.beginPath(); ctx.arc(hx, hy, F.len(u * 0.2), 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = C.win; ctx.beginPath(); ctx.arc(hx, hy, F.len(u * 0.2), 0, Math.PI * 2); ctx.stroke();
+      say(ctx, 'H', hx, hy + 0.5, Math.max(6, F.len(u * 0.26)), { align: 'center', color: ATOM_INK.H.text, weight: 800, sans: true });
+    }
+    // The electron pairs on each oxygen: the O–H pair close to the oxygen, a lone pair turned toward the other molecule.
+    for (const e of polar) {
+      if (e.kind === 'H') continue;
+      const lower = e.mol === 'b'; const p = (lower ? S.b : S.a)[e.i]; const q = P(p, lower); const [jx, jy] = jig(e.i, lower);
+      const at = POLAR_AT[e.kind];
+      dotPair(ctx, q.x + jx + F.len(e.d[0] * at * u), q.y + jy - F.len(e.d[1] * at * u), e.d[1], e.d[0], Math.max(1.2, F.len(u * 0.045)), e.kind === 'lone' ? C.lone : C.e);
+    }
     say(ctx, 'Dashes: where the two molecules touch', F.x(wx + 1.5), F.y(wy + wh - 2.4), F.size(1.9, 7.5), { color: C.dust, maxW: F.len(ww - 3) });
   }
 });
@@ -393,7 +444,7 @@ addTest('ph', {
       disc(cx - gap, cy, r, 'Na', 'Na', 1);
       disc(cx + gap, cy, r, 'O', 'O', -1);
       disc(cx + gap + r * 1.5, cy, r * 0.6, 'H', 'H');
-      say(ctx, e > 0.9 ? 'The ions separated in water' : 'Two ions', F.x(wx + 1.5), F.y(wy + wh - 2.4), F.size(1.95, 8), { color: C.dust, maxW: F.len(ww - 3) });
+      say(ctx, e > 0.9 ? 'The ions separated in water' : 'Two ions, no shared pair', F.x(wx + 1.5), F.y(wy + wh - 2.4), F.size(1.95, 8), { color: C.dust, maxW: F.len(ww - 3) });
       return;
     }
     // A molecule: a carbon chain (R) bonded to the group that matters.
@@ -432,7 +483,9 @@ addTest('ph', {
     disc(cx, cy, r, 'C', 'C');
     disc(gx, cy, r, 'O', 'O', moves && e > 0.85 ? -1 : 0);
     disc(hx, cy, r * 0.6, 'H', 'H');
+    // The shared pair that holds the oxygen to carbon (sodium hydroxide's two ions above have none between them).
+    dotPair(ctx, F.x(cx + (gx - cx) * 0.54), F.y(cy), 0, 1, Math.max(1.3, F.len(r * 0.13)), C.e);
     water(moves && e > 0.85, false);
-    say(ctx, moves && e > 0.9 ? 'A proton moved to water' : sub && e > 0.9 ? 'No proton left the molecule' : 'Sample molecule and water', F.x(wx + 1.5), F.y(wy + wh - 2.4), F.size(1.95, 8), { color: C.dust, maxW: F.len(ww - 3) });
+    say(ctx, moves && e > 0.9 ? 'A proton moved to water' : sub && e > 0.9 ? 'No proton left the molecule' : 'Dots: the pair shared by C and O', F.x(wx + 1.5), F.y(wy + wh - 2.4), F.size(1.95, 8), { color: C.dust, maxW: F.len(ww - 3) });
   }
 });

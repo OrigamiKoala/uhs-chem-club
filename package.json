@@ -15,6 +15,7 @@
     "verify:quest": "node tools/verify-stages.mjs",
     "verify:learn": "node tools/verify-learn.mjs",
     "verify:table": "node tools/verify-table.mjs",
+    "verify:choice": "node tools/verify-choice.mjs",
     "verify:flows": "node tools/verify-flows.mjs",
     "verify:geometry": "node tools/verify-geometry.mjs",
     "verify:media": "node tools/verify-media.mjs",

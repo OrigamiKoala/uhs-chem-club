@@ -15,6 +15,7 @@ import './nuke-nuc.js';
 import './nuke-chart.js';
 import './nuke-choice.js';
 import './nuke-families.js';
+import './nuke-why.js';
 
 export const NUKE_KIT_ID = 'nuke';
 export const NUKE_BOUNDS = HEAT_BOUNDS;
@@ -66,7 +67,7 @@ for (const [, h] of allFixtureEntries()) if (h.paint && !h.dress3d) h.dress3d = 
 registerKit(NUKE_KIT);
 
 /** Fixture kinds that print their own title. */
-const OWN_TITLE = new Set(['ncount', 'nnuc', 'nchart', 'nchoice', 'nlead', 'ndrum', 'ntissue', 'ndecay', 'nscale', 'ncurve', 'nchain']);
+const OWN_TITLE = new Set(['ncount', 'nnuc', 'nchart', 'nchoice', 'nlead', 'ndrum', 'ntissue', 'ndecay', 'nscale', 'ncurve', 'nchain', 'nheat', 'nstop', 'njoin', 'nnbr']);
 
 export function nukeTable(spec, { w = NUKE_BOUNDS.w, h = NUKE_BOUNDS.h, recorder = null } = {}) {
   for (const f of spec.fixtures || []) if (f.props && OWN_TITLE.has(f.kind) && f.props.hideLabel == null) f.props.hideLabel = true;
@@ -82,3 +83,4 @@ export { chartPick, chartMove, pickValue, walkAt } from './nuke-chart-read.js';
 export { nchoiceFixture, chosenIndex, nleadFixture, addNukeLead } from './nuke-choice.js';
 export { ndecayFixture, decayRead, clockOf, leftIn, rateAt } from './nuke-decay.js';
 export { nscaleFixture, scaleRead, ncurveFixture, curvePick, nchainFixture, chainRead } from './nuke-scale.js';
+export { nheatFixture, nstopFixture, njoinFixture, nnbrFixture } from './nuke-why.js';

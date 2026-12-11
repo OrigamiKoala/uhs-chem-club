@@ -94,6 +94,7 @@ export const STAGES = [
   {
     id: 's1-predict',
     title: 'What Magnesium and Chlorine Make',
+    choice: { slot: 'guess', options: ['g1', 'g2', 'g3', 'g4', 'g5'] },
     predict: true,
     briefing: {
       speaker: SPEAKER,
@@ -107,13 +108,13 @@ export const STAGES = [
       zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 116, y: 40 }, size: { w: 42, h: 17 } }] }
     }),
     hints: [
-      'Look at the five formula cards and the two ions on the plate.',
+      'Read the five formulas, then look at the two ions on the plate.',
       'Think about how Mg²⁺ and Cl⁻ might combine into one formula.',
-      'Place the formula you expect in the prediction slot, then test it next.'
+      'Choose the formula you expect; the next stage tests it.'
     ],
     check(state) {
       const card = Object.values(state.table.pieces).find(p => p.zone === 'slot:guess');
-      if (!card) return { ok: false, notYet: true, msg: 'Place a card in the prediction slot.' };
+      if (!card) return { ok: false, notYet: true, msg: 'Choose a prediction.' };
       return { ok: true };
     },
     onClear(state) {

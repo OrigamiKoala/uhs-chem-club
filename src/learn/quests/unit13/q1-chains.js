@@ -59,12 +59,12 @@ export const STAGES = [
     return {
       id: 's1-ethane',
       title: 'Four Bonds Each',
-      briefing: { speaker: SPEAKER, body: 'Swamp tar is made of hydrocarbons, which are molecules built from carbon and hydrogen only. Every carbon atom forms four bonds, and every hydrogen atom forms one.' },
+      briefing: { speaker: SPEAKER, body: 'Swamp tar is made of hydrocarbons, which are molecules built from carbon and hydrogen only. A carbon atom has four outer electrons and a hydrogen atom has one, and a bond is a pair of electrons shared by two atoms, one from each.' },
       prompt: 'How many hydrogen atoms can two carbon atoms joined by a single bond hold?',
       widget,
       table: thornTable({ pieces: [], fixtures: [B] }),
       hints: [
-        'Look at the dashed open bonds around each carbon on the board.',
+        'Look at the single dots in the dashed rings around each carbon on the board.',
         'Compare the bond each carbon already uses with the four bonds it can form.',
         'Each carbon uses one bond to connect to the other carbon, so count how many of its four bonds are left.'
       ],
@@ -87,6 +87,7 @@ export const STAGES = [
   {
     id: 's2-predict',
     title: 'One More Carbon',
+    choice: { slot: 'guess', options: ['g-four', 'g-three', 'g-two'] },
     predict: true,
     prompt: 'If a third carbon joins the chain of two, how many more hydrogen atoms can the molecule hold?',
     widget,
@@ -105,7 +106,7 @@ export const STAGES = [
       'Make your best prediction — you will test it directly on the model board next.'
     ],
     check(state) {
-      if (!inSlot(state, 'guess')) return { ok: false, notYet: true, msg: 'Place a prediction card in the slot.' };
+      if (!inSlot(state, 'guess')) return { ok: false, notYet: true, msg: 'Choose a prediction.' };
       return { ok: true };
     },
     onClear(state) {

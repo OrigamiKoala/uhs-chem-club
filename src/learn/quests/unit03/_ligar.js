@@ -35,6 +35,8 @@ export function predictStage({ key, title, prompt, cards, hints, reward, briefin
     ...(briefing ? { briefing } : {}),
     predict: true,
     prompt,
+    // Plain guesses are given from the choice bar (`table/choice.js`), not dragged; guesses shown as 3D models stay cards.
+    ...(cards.some(c => c[3]) ? {} : { choice: { slot: SLOT.id, options: cards.map(c => c[0]) } }),
     widget: { type: 'table', label: 'The bench' },
     table: bondsTable({
       pieces: cards.map(([id, wording, lines, model3d], i) => {
@@ -46,7 +48,7 @@ export function predictStage({ key, title, prompt, cards, hints, reward, briefin
     }),
     hints,
     check(state) {
-      if (!piecesIn(state.table, `slot:${SLOT.id}`)[0]) return { ok: false, notYet: true, msg: 'Lay a card in the slot.' };
+      if (!piecesIn(state.table, `slot:${SLOT.id}`)[0]) return { ok: false, notYet: true, msg: 'Choose a prediction.' };
       return { ok: true };
     },
     onClear(state) {

@@ -82,6 +82,7 @@ export const STAGES = [
   {
     id: 's1-predict',
     title: 'Pulling Atoms Apart',
+    choice: { slot: 'guess', options: ['in', 'out', 'none'] },
     // A PREDICT STAGE: the crank is not on the table yet. The guess is made first, here, and comes back with the test.
     predict: true,
     prompt: 'When two bonded hydrogen atoms are pulled apart, does that absorb energy or release energy?',
@@ -102,7 +103,7 @@ export const STAGES = [
     ],
     check(state) {
       const card = Object.values(state.table.pieces).find(p => p.zone === 'slot:guess');
-      if (!card) return { ok: false, notYet: true, msg: 'Place a card in the slot.' };
+      if (!card) return { ok: false, notYet: true, msg: 'Choose a prediction.' };
       return { ok: true };
     },
     onClear(state) {
@@ -199,6 +200,7 @@ export const STAGES = [
   {
     id: 's4-predict-air',
     title: 'Air Joins Up',
+    choice: { slot: 'guess', options: ['warm', 'cool', 'same'] },
     // A PREDICT STAGE on a new case of the same idea: the ledger is not on the table yet.
     predict: true,
     prompt: 'Nitrogen (N≡N) and oxygen (O=O) have very strong bonds, so will forming nitric oxide (NO) warm or cool the bath?',
@@ -219,7 +221,7 @@ export const STAGES = [
     ],
     check(state) {
       const card = Object.values(state.table.pieces).find(p => p.zone === 'slot:guess');
-      if (!card) return { ok: false, notYet: true, msg: 'Place a card in the slot.' };
+      if (!card) return { ok: false, notYet: true, msg: 'Choose a prediction.' };
       return { ok: true };
     },
     onClear(state) {
@@ -237,7 +239,8 @@ export const STAGES = [
   {
     id: 's5-air',
     title: 'The Bond Table for Air',
-    briefing: { speaker: SPEAKER, body: 'A double line (=) shows a double bond, and a triple line (≡) shows a triple bond. Compare the bonds broken and formed, then place your answer in the slot to unlock the totals.' },
+    choice: { slot: 'answer', options: ['warm', 'cool', 'same'] },
+    briefing: { speaker: SPEAKER, body: 'A double line (=) shows a double bond, and a triple line (≡) shows a triple bond. Compare the bonds broken and formed, then choose your answer to unlock the totals.' },
     prompt: 'In N₂ + O₂ → 2 NO, does breaking the old bonds cost more energy than forming the new ones releases?',
     widget,
     table: heatTable({
@@ -269,7 +272,7 @@ export const STAGES = [
     check(state) {
       const t = state.table;
       const card = Object.values(t.pieces).find(p => p.zone === 'slot:answer');
-      if (!card) return { ok: false, notYet: true, msg: 'Place a card in the slot.' };
+      if (!card) return { ok: false, notYet: true, msg: 'Choose an answer.' };
       if (card.id === 'cool') return { ok: true };
       const r = ledgerRead(t, 'ledger');
       return { ok: false, msg: `The bond table shows ${r.broken} kJ absorbed by broken bonds and ${r.formed} kJ released by formed bonds.` };

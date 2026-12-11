@@ -13,6 +13,7 @@
  */
 
 import { readFileSync, existsSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
@@ -309,6 +310,12 @@ console.log('\nThornmere — the world built in Node\n');
     check(dark.length === 0 && posts.length >= PLAN.RIDGES.length * 2, `${posts.length} lamp posts: one at each end of every ridge and one by every door`, `no lamp post near the door of ${dark.join(', ')}`);
   }
   w.dispose();
+}
+
+{
+  // The particle-scale causes the why-audit built (docs/teaching-pass/thornmere-why-audit.md).
+  const run = spawnSync(process.execPath, [join(root, 'tools', 'verify-thornmere-why.mjs')], { encoding: 'utf8' });
+  check(run.status === 0, 'the particle-scale causes are drawn (verify-thornmere-why)', `verify-thornmere-why failed:\n${(run.stdout || '').split('\n').filter(l => /FAIL/.test(l)).join('\n')}${run.stderr || ''}`);
 }
 
 console.log(failures === 0 ? '\nALL THORNMERE CHECKS PASSED' : `\n${failures} FAILURE(S)`);

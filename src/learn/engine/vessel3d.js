@@ -382,8 +382,21 @@ export function createVessel(THREE, { own = m => m, mats = {}, shape = 'beaker',
     const solids = parts.filter(p => p.phase === 's');
     if (!solids.length) return floor;
     // One block per content entry, side by side along x.
+    // Opposite-charge single-ion solid entries (e.g. cation + anion passed separately for a precipitate)
+    // merge into one ionic crystal lattice block so ions alternate instead of clumping by color.
+    const rawBlocks = [];
+    for (const p of solids) { let b = rawBlocks.find(k => k.entry === p.entry); if (!b) { b = { entry: p.entry, list: [] }; rawBlocks.push(b); } b.list.push(p); }
     const blocks = [];
-    for (const p of solids) { let b = blocks.find(k => k.entry === p.entry); if (!b) { b = { entry: p.entry, list: [] }; blocks.push(b); } b.list.push(p); }
+    let ionBlock = null;
+    for (const b of rawBlocks) {
+      const allCharged = b.list.every(p => p.mol.charge);
+      if (allCharged) {
+        if (!ionBlock) { ionBlock = { entry: b.entry, list: [] }; blocks.push(ionBlock); }
+        ionBlock.list.push(...b.list);
+      } else {
+        blocks.push(b);
+      }
+    }
     const span = box ? 2 * hw : 2 * inner(solidFloor) * 0.72;
     const depth = box ? 2 * hd : span;
     let x0 = -span / 2; let topY = floor;

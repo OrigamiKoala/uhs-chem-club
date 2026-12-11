@@ -36,10 +36,10 @@ const FIXTURES = {
     dials: false,
     text: (f) => {
       const s = f.props?.scene;
-      if (s === 'rates') return 'The vertical axis shows how much product has formed and the horizontal axis shows time. Place your prediction card in "My prediction".';
-      if (s === 'collide') return 'Watch the reactant particles bumping inside the chamber, then place your prediction card in "My prediction".';
-      if (s === 'catalyst') return 'Compare the vessel with no dust to the one with yellow dust rings, then place your prediction.';
-      return 'Watch the preview, then place your prediction card.';
+      if (s === 'rates') return 'The vertical axis shows how much product has formed and the horizontal axis shows time. Then choose your prediction.';
+      if (s === 'collide') return 'Watch the reactant particles bumping inside the chamber, then choose your prediction.';
+      if (s === 'catalyst') return 'Compare the vessel with no dust to the one with yellow dust rings, then choose your prediction.';
+      return 'Watch the preview, then choose your prediction.';
     }
   },
   'rate:rateslog': {

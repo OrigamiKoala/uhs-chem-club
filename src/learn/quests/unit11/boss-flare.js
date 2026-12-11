@@ -255,6 +255,7 @@ export const STAGES = [
   {
     id: 'p5-mechanism',
     title: 'Phase 5 · Additive Chain',
+    choice: { slot: 'ans', options: ['mech1', 'mech2', 'mech3', 'mech4'] },
     prompt: 'Which mechanism matches the flare additive rate law?',
     widget,
     table: rateTable({
@@ -287,7 +288,7 @@ export const STAGES = [
     ],
     check(state) {
       const card = Object.values(state.table.pieces).find(p => p.zone === 'slot:ans');
-      if (!card) return { ok: false, notYet: true, msg: 'Place a mechanism card in "Answer".' };
+      if (!card) return { ok: false, notYet: true, msg: 'Choose a mechanism.' };
       if (card.id === 'mech1') return { ok: false, msg: 'A slow Step 1 of X + Y gives rate = k[X][Y], first order in X.' };
       if (card.id === 'mech3') return { ok: false, msg: 'A slow Step 1 of 2 X gives rate = k[X]², which has no [Y] dependence.' };
       if (card.id === 'mech4') return { ok: false, msg: 'Fast 2 Y ⇌ Y₂ followed by slow X + Y₂ gives rate = k[X][Y]², not k[X]²[Y].' };

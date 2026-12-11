@@ -93,6 +93,7 @@ export const STAGES = [
   {
     id: 's1-predict',
     title: 'Which Moves More?',
+    choice: { slot: 'guess', options: ['water', 'mix', 'same', 'none'] },
     predict: true,
     noTour: true,
     prompt: 'When the same drop of acid is added to water and to acetic acid with sodium acetate, which pH changes more?',
@@ -118,7 +119,7 @@ export const STAGES = [
     ],
     check(state) {
       const card = pieceIn(state.table, 'guess');
-      if (!card) return { ok: false, notYet: true, msg: 'Place a card in the slot.' };
+      if (!card) return { ok: false, notYet: true, msg: 'Choose a prediction.' };
       return { ok: true };
     },
     onClear(state) {

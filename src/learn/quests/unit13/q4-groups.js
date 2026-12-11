@@ -114,6 +114,7 @@ export const STAGES = [
   {
     id: 's2-predict',
     title: 'Is It a Base',
+    choice: { slot: 'guess', options: ['g-up', 'g-seven', 'g-down'] },
     predict: true,
     briefing: { speaker: SPEAKER, body: 'On the pH scale, 7 is neutral, above 7 is basic, and below 7 is acidic. Sodium hydroxide (NaOH) releases OH⁻ ions and raises pH above 7.' },
     prompt: 'Sodium hydroxide makes water basic: what do you expect ethanol, with its –OH group, to do to the pH of water?',
@@ -133,7 +134,7 @@ export const STAGES = [
       'Make your best prediction — you will measure both with the pH meter next.'
     ],
     check(state) {
-      if (!inSlot(state, 'guess')) return { ok: false, notYet: true, msg: 'Place a prediction card in the slot.' };
+      if (!inSlot(state, 'guess')) return { ok: false, notYet: true, msg: 'Choose a prediction.' };
       return { ok: true };
     },
     onClear(state) {

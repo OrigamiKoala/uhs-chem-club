@@ -135,6 +135,7 @@ export const STAGES = [
   {
     id: 's2-predict',
     title: 'A Way to Agree',
+    choice: { slot: 'guess', options: ['chg', 'front', 'add'] },
     predict: true,
     prompt: 'How can you make the oxygen atoms match on both sides of H₂ + O₂ → H₂O?',
     widget,
@@ -150,7 +151,7 @@ export const STAGES = [
     ],
     check(state) {
       const card = Object.values(state.table.pieces).find(p => p.zone === 'slot:guess');
-      if (!card) return { ok: false, notYet: true, msg: 'Place a card in the prediction slot.' };
+      if (!card) return { ok: false, notYet: true, msg: 'Choose a prediction.' };
       return { ok: true };
     },
     onClear(state) {

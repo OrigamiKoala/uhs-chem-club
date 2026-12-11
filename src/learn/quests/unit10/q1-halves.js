@@ -140,6 +140,7 @@ export const STAGES = [
   {
     id: 's2-predict',
     title: 'Where They Go',
+    choice: { slot: 'guess', options: ['free', 'gone', 'same', 'fewer'] },
     // A PREDICT STAGE: no beaker, no probe, no ledger. The guess is made here and comes back with the test.
     predict: true,
     prompt: 'When each zinc atom loses two electrons, where do they go?',
@@ -160,7 +161,7 @@ export const STAGES = [
     ],
     check(state) {
       const card = pieceIn(state.table, 'guess');
-      if (!card) return { ok: false, notYet: true, msg: 'Drop a prediction card in the slot first.' };
+      if (!card) return { ok: false, notYet: true, msg: 'Choose a prediction first.' };
       return { ok: true };
     },
     onClear(state) {

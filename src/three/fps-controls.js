@@ -20,8 +20,12 @@ import * as THREE from "three";
 
 /** Keys that only ever mean "move", so nothing on a panel can want them. */
 const WALK_KEYS = new Set(["KeyW", "KeyA", "KeyS", "KeyD", "ShiftLeft", "ShiftRight", "KeyR", "KeyF", "PageUp", "PageDown"]);
-// Hover limits, metres relative to the standing eye height.
+// Hover limits, metres relative to the standing eye height. Walking, the
+// floor is the lowest the head goes: [F] brings a hovering player back down
+// to standing and no further. Leaned in at a deployed bench the head may
+// still drop below standing to look along a low plate.
 const HOVER_MIN = -1.2;
+const WALK_HOVER_MIN = 0;
 const HOVER_MAX = 14;
 const HOVER_SPEED = 2.6;
 const SHIP_FLOOR_CLEARANCE = 0.35;
@@ -309,6 +313,12 @@ export class FpsControls {
     this.trauma = Math.min(1.0, this.trauma + amount);
   }
 
+  /** The lowest the head may go, relative to standing eye height. */
+  _minHover() {
+    if (!this.walkKeysAtBench) return WALK_HOVER_MIN;
+    return this.mode === "ship" ? Math.max(HOVER_MIN, SHIP_FLOOR_CLEARANCE - this.eyeHeight) : HOVER_MIN;
+  }
+
   _canHover() {
     return this.walkKeysAtBench || this.mode === "ship" || this.mode === "world";
   }
@@ -455,7 +465,7 @@ export class FpsControls {
     this.velocity.set(0, 0, 0);
     if (this._canHover()) {
       const ground = this.groundAt(this.basePosition.x, this.basePosition.z);
-      this.hoverOffset = Math.max(HOVER_MIN, Math.min(HOVER_MAX, this.basePosition.y - ground - this.eyeHeight));
+      this.hoverOffset = Math.max(this._minHover(), Math.min(HOVER_MAX, this.basePosition.y - ground - this.eyeHeight));
     }
   }
 
@@ -660,7 +670,7 @@ export class FpsControls {
     // Hover keys move the head up and down smoothly when hovering is allowed;
     // otherwise the offset eases back to standing height.
     const canHover = this._canHover();
-    let minHover = this.mode === "ship" ? Math.max(HOVER_MIN, SHIP_FLOOR_CLEARANCE - this.eyeHeight) : HOVER_MIN;
+    let minHover = this._minHover();
     let maxHover = HOVER_MAX;
     const ceilY = this.ceilingHeightFn
       ? this.ceilingHeightFn(this.basePosition.x, this.basePosition.z)

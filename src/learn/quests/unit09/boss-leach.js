@@ -258,6 +258,7 @@ export const STAGES = [
   {
     id: 'p4-dye',
     title: 'Phase 4 · The Dosing Run',
+    choice: { slot: 'dye', options: ['c-methylOrange', 'c-methylRed', 'c-bromothymol', 'c-phenolphthalein'] },
     prompt: 'When HCl is poured into the ammonia flask, which indicator changes color at equivalence?',
     widget,
     table: phTable({
@@ -282,7 +283,7 @@ export const STAGES = [
     ],
     check(state) {
       const card = pieceIn(state.table, 'dye');
-      if (!card) return { ok: false, notYet: true, msg: 'Place a card in the slot.' };
+      if (!card) return { ok: false, notYet: true, msg: 'Choose an answer.' };
       const id = card.id.slice(2);
       if (P4_RIGHT.includes(id)) return { ok: true };
       const w = indicatorWindowML(P4_SPEC, INDICATORS[id]);

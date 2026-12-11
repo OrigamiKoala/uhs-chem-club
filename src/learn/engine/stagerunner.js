@@ -40,6 +40,7 @@ import { dialMarkup, bindDial, paintDial } from './dial.js';
 import { railMarkup, bindRail } from './railview.js';
 import { startArrangement } from '../table/rail.js';
 import { createTable, apply as applyTable } from '../table/model.js';
+import { attachChoice, choiceOf, pickAction, viewOf } from '../table/choice.js';
 import { tourSteps } from '../table/tour.js';
 import { getKit } from '../table/kits/index.js';
 import { Tabletop, benchesAre3D } from './instruments.js';
@@ -49,7 +50,7 @@ import { mysteryFor } from '../../story/quest-story.js';
 import { consumeIntro } from '../../story/intro-shown.js';
 
 function initStageTable(stage) {
-  let t = createTable(stage.table, stage.title);
+  let t = attachChoice(createTable(stage.table, stage.title), stage.choice, `stage "${stage.title}"`);
   if (Array.isArray(stage.initActions)) {
     for (const act of stage.initActions) t = applyTable(t, act);
   }
@@ -529,7 +530,8 @@ export function createRunner(container, ctx, cfg) {
     state.table = table;
     state.choice = table.prediction?.token ?? null;
     frame.clearBanner();
-    tabletop?.setState?.(state.table, { undo: history.length });
+    tabletop?.setState?.(viewOf(state.table), { undo: history.length });
+    showChoice();
     const e = STAGES[index]?.entry;
     if (e) frame.setEntry(table.entries?.[e.id] ?? '');
     cfg.onWidgetChange?.(runner);
@@ -587,14 +589,25 @@ export function createRunner(container, ctx, cfg) {
     if (last?.verb && last.joined === false && last.reason && state.table.opts?.explain !== false) frame.note(last.reason);
     else if ((last?.verb === 'run' || last?.verb === 'place') && last.ok === false && last.reason) frame.note(last.reason);
     else if (last?.joined === true || last?.verb === 'split' || (last?.ok === true && (last.verb === 'place' || last.verb === 'run' || last.verb === 'setDial' || last.verb === 'pick' || last.verb === 'predict' || last.verb === 'reorder'))) frame.clearBanner();
-    tabletop?.setState?.(state.table, { undo: history.length });
+    tabletop?.setState?.(viewOf(state.table), { undo: history.length });
+    showChoice();
     cfg.onWidgetChange?.(runner);
     return state.table;
+  }
+
+  /** The choice bar above Submit (`table/choice.js`): the stage's answer cards as buttons, the one in the slot marked. */
+  function showChoice() {
+    const c = STAGES[index]?.widget?.type === 'table' ? choiceOf(state?.table) : null;
+    frame.setChoice?.(c, id => {
+      const action = state?.table && pickAction(state.table, id);
+      if (action) { runner.clack(); act(action); }
+    });
   }
 
   /** Build the tabletop for a table stage, or take it down when the stage is not one. */
   function syncTabletop(stage) {
     if (stage.widget?.type !== 'table') {
+      frame.setChoice?.(null);
       frame.setTourSteps(null);
       tabletop?.dispose();
       tabletop = null;
@@ -625,7 +638,8 @@ export function createRunner(container, ctx, cfg) {
         skin: ctx?.world?.id || cfg.skin || (typeof location !== 'undefined' && location.hash.match(/unit\d+/)?.[0]) || null
       });
     }
-    tabletop.setState(state.table, { stageIndex: index, newStage: true, undo: history.length });
+    tabletop.setState(viewOf(state.table), { stageIndex: index, newStage: true, undo: history.length });
+    showChoice();
     // A built bench takes a while to stand up; say so until its first frames are drawn, so a black pane is not read as a broken one.
     if (benchesAre3D() && typeof document !== 'undefined' && !(tabletop.elapsed > 0.1) && !document.querySelector('.lq-building')) {
       const note = document.createElement('p');
@@ -642,7 +656,7 @@ export function createRunner(container, ctx, cfg) {
     // The Tour explains each instrument and kind of piece on this stage's table.
     // A briefing teaches before the stage that needs it (at most two sentences, with an optional worked case as `worked` lines); it is the Tour's first step on any stage that has one.
     const briefIntro = typeof stage.briefing === 'string' ? stage.briefing : (stage.briefing?.parts || stage.briefing?.body);
-    frame.setTourSteps(stage.noTour ? [] : tourSteps(state.table, briefIntro ? { intro: briefIntro, speaker: stage.briefing?.speaker || 'Vess', worked: stage.briefing?.worked || null, fx: stage.briefing?.fx || null, see: stage.briefing?.see || null } : {}), state.table, tabletop);
+    frame.setTourSteps(stage.noTour ? [] : tourSteps(viewOf(state.table), briefIntro ? { intro: briefIntro, speaker: stage.briefing?.speaker || 'Vess', worked: stage.briefing?.worked || null, fx: stage.briefing?.fx || null, see: stage.briefing?.see || null } : {}), viewOf(state.table), tabletop);
   }
 
   // Ctrl+Z (or Cmd+Z) is Undo on a table, wherever the focus is except a field being typed in.

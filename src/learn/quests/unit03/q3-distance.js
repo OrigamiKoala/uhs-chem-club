@@ -124,9 +124,9 @@ export const STAGES = [
     prompt: 'Would a triple bond between two carbons be shorter or longer than a single bond?',
     cards: GUESSES,
     hints: [
-      'Drag one of the three prediction cards into the slot.',
+      'Read all three predictions before you pick one.',
       'Shared electrons sit between the two nuclei, attracting both nuclei toward the center.',
-      'Predictions are never graded, so pick the card you think is most likely.'
+      'Predictions are never graded, so pick the one you think is most likely.'
     ],
     reward: {
       title: 'Prediction Recorded',

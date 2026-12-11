@@ -167,9 +167,9 @@ export const STAGES = [
     prompt: 'Both bonds in carbon dioxide (O=C=O) are polar: does the whole molecule turn in an electric field?',
     cards: GUESSES,
     hints: [
-      'Drag one of the two prediction cards into the slot.',
+      'Read both predictions before you pick one.',
       'Carbon dioxide is linear, so its two bonds point in opposite directions from carbon.',
-      'Predictions are never graded, so pick the card you think is most likely.'
+      'Predictions are never graded, so pick the one you think is most likely.'
     ],
     reward: {
       title: 'Prediction Recorded',

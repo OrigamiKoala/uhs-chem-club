@@ -151,6 +151,7 @@ export const STAGES = [
   {
     id: 's2-predict',
     title: 'Far More Isobutane',
+    choice: { slot: 'guess', options: ['more', 'stay', 'back', 'all'] },
     predict: true,
     prompt: 'What will this mixture do as it reaches equilibrium?',
     widget,
@@ -173,7 +174,7 @@ export const STAGES = [
     ],
     check(state) {
       const card = pieceIn(state.table, 'guess');
-      if (!card) return { ok: false, notYet: true, msg: 'Place a prediction card in the slot.' };
+      if (!card) return { ok: false, notYet: true, msg: 'Choose a prediction.' };
       return { ok: true };
     },
     onClear(state) {

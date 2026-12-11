@@ -223,6 +223,7 @@ export const STAGES = [
   {
     id: 's4-predict',
     title: 'Twice Over',
+    choice: { slot: 'guess', options: ['same', 'double', 'half', 'zero'] },
     // A PREDICT STAGE: no cell is on the table. The guess is made here and comes back with the test.
     predict: true,
     prompt: 'If a 1.10 V zinc–copper cell reacts twice as much metal, what voltage does it read?',
@@ -239,13 +240,13 @@ export const STAGES = [
       zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 132, y: 44 }, size: { w: 46, h: 16 } }] }
     }, { w: 160, h: 66 }),
     hints: [
-      'Look at the two equations shown above the prediction cards.',
+      'Look at the two equations on the bench.',
       'Think about whether voltage measures energy per electron or total energy.',
       'Compare what changes and what stays the same when twice as much metal reacts.'
     ],
     check(state) {
       const card = pieceIn(state.table, 'guess');
-      if (!card) return { ok: false, notYet: true, msg: 'Drop a prediction card in the slot first.' };
+      if (!card) return { ok: false, notYet: true, msg: 'Choose a prediction first.' };
       return { ok: true };
     },
     onClear(state) {

@@ -179,12 +179,12 @@ export const STAGES = [
       }
     }),
     hints: [
-      'Drag one of the three cards into the slot.',
+      'Read all three predictions before you pick one.',
       'Think what carbon has more of, and what each of those things does to the size of the atom.',
       'A prediction is not graded, so choose the one you think is most likely.'
     ],
     check(state) {
-      if (!state.table.prediction?.token) return { ok: false, notYet: true, msg: 'Put a card in the slot.' };
+      if (!state.table.prediction?.token) return { ok: false, notYet: true, msg: 'Choose a prediction.' };
       return { ok: true };
     },
     onClear(state) {
@@ -319,6 +319,7 @@ export const STAGES = [
     const st = stripFixture(STRIP, { x: 27, y: 18 });
     return {
       title: 'Boron\'s Dip',
+      choice: { slot: 'answer', options: ['p', 'z', 'r'] },
       prompt: 'Why does boron\'s outermost electron take less energy to remove than beryllium\'s?',
       widget,
       table: trendsTable({
@@ -329,7 +330,7 @@ export const STAGES = [
         recorder: { at: { x: 147.4, y: 87.6 }, size: { w: 5, h: 3.4 } }
       }),
       hints: [
-        'Remove an electron from each atom in turn, then drag one of the three answer cards into the slot.',
+        'Remove an electron from each atom in turn, then choose an answer.',
         'Compare the two cards and the subshell diagram: the nucleus, the size, and where each outermost electron is.',
         'Two of the three answers are not true of boron, so check each one against what the cards and the diagram show.'
       ],
@@ -355,6 +356,7 @@ export const STAGES = [
     const sz = sizerFixture('sz', { x: 27, y: 18 }, { label: 'Radius reader' });
     return {
       title: 'Ions',
+      choice: { slot: 'answer', options: ['larger', 'same', 'smaller'] },
       briefing: {
         speaker: SPEAKER,
         body: 'An atom that has lost or gained electrons is an ion. Its size is its ionic radius.'

@@ -69,6 +69,7 @@ export const STAGES = [
     return {
       id: 'p2-charges',
       title: 'Phase 2 · The Charges',
+      choice: { slot: 'answer', options: ['n-3', 'n-4', 'n-5', 'n-6'] },
       prompt: 'What is the highest oxidation state this sealed metal reaches before ionization energy jumps?',
       widget,
       table: lodeTable({
@@ -85,7 +86,7 @@ export const STAGES = [
       ],
       check(state) {
         const card = Object.values(state.table.pieces).find(p => p.zone === 'slot:answer');
-        if (!card) return { ok: false, notYet: true, msg: 'Place a number card in the slot.' };
+        if (!card) return { ok: false, notYet: true, msg: 'Choose a number.' };
         if (card.id === 'n-5') return { ok: true };
         return { ok: false, msg: 'Find the sharp jump between bars on the strip and count how many electrons left before it.' };
       },

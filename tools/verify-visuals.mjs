@@ -181,6 +181,39 @@ const ENTRIES = [
   { unit: 'unit02', quest: 'q9-absorb', stage: 2, fixture: 'inside', turn: [{ place: { piece: 'cu', to: 'free:100,58' } }] },
   { unit: 'unit02', quest: 'q9-absorb', stage: 3, fixture: 'inside', script: [], turn: [{ setDial: { fixture: 'sp', dial: 'nm', value: 5 } }] },
   { unit: 'unit02', quest: 'q9-absorb', stage: 4, fixture: 'inside', script: [{ place: { piece: 'a', to: 'slot:sp.cuv' } }], turn: [{ place: { piece: 'a', to: 'free:18,12' } }, { place: { piece: 'b', to: 'slot:sp.cuv' } }] },
+  // Thornmere "why" pass (2026-12-10): the twist and mirror models standing up in space, the hydrogen bond's bare hydrogen and lone pair
+  // (`docs/teaching-pass/thornmere-why-audit.md`). The board's electrons and the pH window's shared pair are notation on live screens.
+  { unit: 'unit13', quest: 'q3-isomers', stage: 4, fixture: 'rig', script: [{ place: { piece: 'c-12', to: 'slot:rig.holder' } }, { run: 'rig' }], turn: [{ place: { piece: 'c-12', to: 'rail:0' } }, { place: { piece: 'c-ane', to: 'slot:rig.holder' } }, { run: 'rig' }] },
+  { unit: 'unit13', quest: 'q3-isomers', stage: 6, fixture: 'mirror', script: [], turn: [{ run: 'mirror' }] },
+  { unit: 'unit13', quest: 'q3-isomers', stage: 7, fixture: 'mirror', script: [{ place: { piece: 'c-cle', to: 'slot:mirror.holder' } }], turn: [{ run: 'mirror' }] },
+  { unit: 'unit13', quest: 'q4-groups', stage: 1, fixture: 'rig', script: [{ place: { piece: 'c-eth', to: 'slot:rig.holder' } }], turn: [{ place: { piece: 'c-eth', to: 'rail:0' } }, { place: { piece: 'c-mom', to: 'slot:rig.holder' } }] },
+  // Cinder Halo "why" pass (2026-12-10): atoms bumping while nuclei decay, inside the shield, pushes and holds in a nucleus, joining and
+  // pulling apart, neighbours in a nucleus, the split as it happens (`docs/teaching-pass/cinderhalo-why-audit.md`).
+  { unit: 'unit14', quest: 'q1-still-warm', stage: 5, fixture: 'heat', script: [{ place: { piece: 'ore', to: 'slot:rig.sample' } }], turn: [{ place: { piece: 'ore', to: 'free:12,12' } }] },
+  { unit: 'unit14', quest: 'q2-what-comes-off', stage: 4, fixture: 'stop', script: [{ place: { piece: 'src-a', to: 'slot:rig.sample' } }, { place: { piece: 'sh-paper', to: 'slot:rig.shield' } }], turn: [{ place: { piece: 'sh-paper', to: 'free:66,56' } }, { place: { piece: 'sh-pb', to: 'slot:rig.shield' } }] },
+  { unit: 'unit14', quest: 'q2-what-comes-off', stage: 6, fixture: 'stop', script: [{ place: { piece: 'src-m', to: 'slot:rig.sample' } }, { place: { piece: 'sh-al', to: 'slot:rig.shield' } }], turn: [{ place: { piece: 'sh-al', to: 'free:12,40' } }, { place: { piece: 'sh-paper', to: 'slot:rig.shield' } }] },
+  { unit: 'unit14', quest: 'q4-stability', stage: 3, fixture: 'nuc', script: [{ setDial: { fixture: 'chart', dial: 'pick', value: 82 } }], turn: [{ setDial: { fixture: 'chart', dial: 'pick', value: 8 } }] },
+  { unit: 'unit14', quest: 'q6-shortfall', stage: 2, fixture: 'join', script: [{ setDial: { fixture: 'scale', dial: 'np', value: 2 } }, { setDial: { fixture: 'scale', dial: 'nn', value: 2 } }], turn: [{ setDial: { fixture: 'scale', dial: 'nn', value: 1 } }] },
+  { unit: 'unit14', quest: 'q6-shortfall', stage: 3, fixture: 'join', script: [] },
+  { unit: 'unit14', quest: 'q6-shortfall', stage: 4, fixture: 'inside', script: [{ setDial: { fixture: 'curve', dial: 'pick', value: 4 } }], turn: [{ setDial: { fixture: 'curve', dial: 'pick', value: 17 } }] },
+  { unit: 'unit14', quest: 'q6-shortfall', stage: 5, fixture: 'chamber', script: [{ run: 'chamber' }], turn: [{ run: 'chamber' }] },
+  // Cinder Halo's older instruments stood up (2026-12-10): the counter's atoms and tracks, the decay grid's nuclei, the balance's pans and
+  // loads, the decaying nucleus and the chain's fissions are scenes now, flat at 3D Off and solid at 3D On; graphs stay flat.
+  { unit: 'unit14', quest: 'q2-what-comes-off', stage: 1, fixture: 'rig', script: [{ place: { piece: 'src-p', to: 'slot:rig.sample' } }, { run: 'rig' }], turn: [{ place: { piece: 'src-p', to: 'free:12,12' } }, { place: { piece: 'src-q', to: 'slot:rig.sample' } }, { run: 'rig' }] },
+  { unit: 'unit14', quest: 'q1-still-warm', stage: 5, fixture: 'rig', script: [{ place: { piece: 'ore', to: 'slot:rig.sample' } }, { run: 'rig' }], turn: [{ setDial: { fixture: 'rig', dial: 'temp', value: 2 } }] },
+  { unit: 'unit14', quest: 'q2-what-comes-off', stage: 4, fixture: 'rig', script: [{ place: { piece: 'src-a', to: 'slot:rig.sample' } }, { place: { piece: 'sh-paper', to: 'slot:rig.shield' } }, { run: 'rig' }], turn: [{ place: { piece: 'sh-paper', to: 'free:66,56' } }, { place: { piece: 'sh-pb', to: 'slot:rig.shield' } }, { run: 'rig' }] },
+  { unit: 'unit14', quest: 'q5-half-gone', stage: 1, fixture: 'grid', script: [], turn: [{ setDial: { fixture: 'grid', dial: 't', value: 1 } }] },
+  { unit: 'unit14', quest: 'q5-half-gone', stage: 4, fixture: 'grid', script: [], turn: [{ setDial: { fixture: 'grid', dial: 't', value: 8 } }] },
+  { unit: 'unit14', quest: 'q6-shortfall', stage: 2, fixture: 'scale', script: [], turn: [{ setDial: { fixture: 'scale', dial: 'np', value: 1 } }] },
+  { unit: 'unit14', quest: 'q6-shortfall', stage: 3, fixture: 'scale', script: [] },
+  { unit: 'unit14', quest: 'q6-shortfall', stage: 5, fixture: 'scale', script: [], turn: [{ run: 'chamber' }] },
+  { unit: 'unit14', quest: 'q6-shortfall', stage: 7, fixture: 'scale', script: [] },
+  { unit: 'unit14', quest: 'q6-shortfall', stage: 6, fixture: 'chamber', script: [{ run: 'chamber' }], turn: [{ setDial: { fixture: 'chamber', dial: 'rods', value: 1 } }, { run: 'chamber' }] },
+  { unit: 'unit14', quest: 'q1-still-warm', stage: 3, fixture: 'nuc', script: [], turn: [{ run: 'nuc' }] },
+  { unit: 'unit14', quest: 'q3-equations', stage: 3, fixture: 'nuc', script: [], turn: [{ run: 'nuc' }] },
+  { unit: 'unit14', quest: 'q3-equations', stage: 4, fixture: 'nuc', script: [], turn: [{ run: 'nuc' }] },
+  { unit: 'unit14', quest: 'q3-equations', stage: 5, fixture: 'nuc', script: [], turn: [{ run: 'nuc' }] },
+  { unit: 'unit14', quest: 'q3-equations', stage: 6, fixture: 'nuc', script: [], turn: [{ run: 'nuc' }] },
 ];
 
 const THREE = await import('three');

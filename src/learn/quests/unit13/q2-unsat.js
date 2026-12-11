@@ -116,6 +116,7 @@ export const STAGES = [
   {
     id: 's2-predict',
     title: 'Which One Reacts',
+    choice: { slot: 'guess', options: ['g-ane', 'g-ene', 'g-none'] },
     predict: true,
     briefing: { speaker: SPEAKER, body: 'Bromine water is orange because of dissolved bromine (Br₂). When bromine bonds to a molecule, the orange color fades away.' },
     prompt: 'Bromine reacts with only one of these two hydrocarbons: which one do you expect?',
@@ -135,7 +136,7 @@ export const STAGES = [
       'Make your best prediction — you will test both samples with bromine water next.'
     ],
     check(state) {
-      if (!inSlot(state, 'guess')) return { ok: false, notYet: true, msg: 'Place a prediction card in the slot.' };
+      if (!inSlot(state, 'guess')) return { ok: false, notYet: true, msg: 'Choose a prediction.' };
       return { ok: true };
     },
     onClear(state) {

@@ -102,12 +102,12 @@ export const STAGES = [
       }
     }),
     hints: [
-      'Drag one of the three guesses into the slot.',
+      'Read all three predictions before you pick one.',
       'Think about what is left of white light once one colour has been taken out of it, and what colour that leaves.',
       'There is no wrong guess yet; commit to the one you would bet on.'
     ],
     check(state) {
-      if (!state.table.prediction?.token) return { ok: false, notYet: true, msg: 'Put a guess in the slot.' };
+      if (!state.table.prediction?.token) return { ok: false, notYet: true, msg: 'Choose a prediction.' };
       return { ok: true };
     },
     onClear(state) {

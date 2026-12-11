@@ -126,6 +126,7 @@ export const STAGES = [
   {
     id: 's3-predict',
     title: 'How Many Ways',
+    choice: { slot: 'guess', options: ['g-1', 'g-2', 'g-6'] },
     predict: true,
     briefing: { speaker: SPEAKER, body: 'Molecules with the same atoms arranged differently are called isomers. Two models are the same isomer if rotating or flipping one makes it match the other.' },
     prompt: 'How many different ways can two NH₃ and two Cl− be arranged in a flat square around Pt²⁺?',
@@ -146,7 +147,7 @@ export const STAGES = [
     ],
     check(state) {
       const card = Object.values(state.table.pieces).find(p => p.zone === 'slot:guess');
-      if (!card) return { ok: false, notYet: true, msg: 'Place a prediction card in the slot.' };
+      if (!card) return { ok: false, notYet: true, msg: 'Choose a prediction.' };
       return { ok: true };
     },
     onClear(state) {

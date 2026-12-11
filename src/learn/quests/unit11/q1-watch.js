@@ -57,6 +57,7 @@ export const STAGES = [
   {
     id: 's1-predict',
     title: 'Fast and Slow',
+    choice: { slot: 'guess', options: ['steeper', 'higher', 'later'] },
     predict: true,
     briefing: {
       speaker: SPEAKER,
@@ -84,7 +85,7 @@ export const STAGES = [
     ],
     check(state) {
       const card = Object.values(state.table.pieces).find(p => p.zone === 'slot:guess');
-      if (!card) return { ok: false, notYet: true, msg: 'Place one prediction card in "My prediction".' };
+      if (!card) return { ok: false, notYet: true, msg: 'Choose a prediction.' };
       return { ok: true };
     },
     onClear(state) {
@@ -278,6 +279,7 @@ export const STAGES = [
   {
     id: 's5-stoich',
     title: 'Two for One',
+    choice: { slot: 'ans', options: ['same', 'twice', 'half'] },
     briefing: {
       speaker: SPEAKER,
       body: 'In 2 A → B, two particles of A react to make each particle of B.'
@@ -319,7 +321,7 @@ export const STAGES = [
         return { ok: false, notYet: true, msg: 'Press "Run" to watch the particle counts first.' };
       }
       const p = Object.values(state.table.pieces).find(x => x.zone === 'slot:ans');
-      if (!p) return { ok: false, notYet: true, msg: 'Place a card in "Answer".' };
+      if (!p) return { ok: false, notYet: true, msg: 'Choose an answer.' };
       if (p.id === 'same') return { ok: false, msg: 'Compare the two counts: more A is used up than B is formed.' };
       if (p.id === 'half') return { ok: false, msg: 'The counts show more A used than B formed in the same time, so A disappears faster.' };
       return { ok: true };

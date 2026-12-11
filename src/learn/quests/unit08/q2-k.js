@@ -118,6 +118,7 @@ export const STAGES = [
   {
     id: 's1-predict',
     title: 'Where Do They End?',
+    choice: { slot: 'guess', options: ['equal', 'same', 'diff', 'gone'] },
     predict: true,
     prompt: 'Three vessels start with different amounts: what do they have in common at equilibrium?',
     widget,
@@ -141,7 +142,7 @@ export const STAGES = [
     ],
     check(state) {
       const card = pieceIn(state.table, 'guess');
-      if (!card) return { ok: false, notYet: true, msg: 'Place a prediction card in the slot.' };
+      if (!card) return { ok: false, notYet: true, msg: 'Choose a prediction.' };
       return { ok: true };
     },
     onClear(state) {

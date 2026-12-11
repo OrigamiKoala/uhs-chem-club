@@ -137,6 +137,7 @@ export const STAGES = [
   {
     id: 's2-predict',
     title: 'Where Did It Go?',
+    choice: { slot: 'guess', options: ['lost', 'apart', 'other'] },
     // A PREDICT STAGE: the recorder is not on the table. The guess is made first, here, and comes back with the test.
     predict: true,
     prompt: 'Where did the added heat go while the ice stayed at 0 °C?',
@@ -151,13 +152,13 @@ export const STAGES = [
       zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 124, y: 26 }, size: { w: 40, h: 15 } }] }
     }),
     hints: [
-      'Drag your chosen prediction card into the slot.',
+      'Pick the prediction you think is most likely.',
       'Think about what the thermometer showed and what else the heat could be doing to the ice.',
       'Pick the explanation you expect to see when you look inside the ice next.'
     ],
     check(state) {
       const card = Object.values(state.table.pieces).find(p => p.zone === 'slot:guess');
-      if (!card) return { ok: false, notYet: true, msg: 'Place a prediction card in the slot.' };
+      if (!card) return { ok: false, notYet: true, msg: 'Choose a prediction.' };
       return { ok: true };
     },
     onClear(state) {
@@ -300,6 +301,7 @@ export const STAGES = [
     return {
       id: 's6-burn',
       title: 'Cooling Steam and Water',
+      choice: { slot: 'answer', options: ['condense', 'cool', 'hotter'] },
       briefing: 'Cool both 1.00 g samples from 100 °C down to 37 °C in the cooler. Watch the molecules and compare how much heat each sample releases.',
       prompt: 'After cooling both 100 °C samples to 37 °C, what explains the difference in the heat they release?',
       widget,
@@ -310,14 +312,14 @@ export const STAGES = [
         zones: { slots: [cool.slot, { id: 'answer', label: 'Explanation', at: { x: 126, y: 50 }, size: { w: 38, h: 14 } }] }
       }),
       hints: [
-        'Put each sample card in the cooler and press "Cool", then place an explanation card in the slot.',
+        'Put each sample card in the cooler and press "Cool", then choose an explanation.',
         'Compare the total heat released (kJ) and watch what the steam molecules do during the flat line at 100 °C.',
         'Boiling absorbed a large amount of heat to separate water molecules—reversing that process releases the same heat back.'
       ],
       check(state) {
         const t = state.table;
         const card = Object.values(t.pieces).find(p => p.zone === 'slot:answer');
-        if (!card) return { ok: false, notYet: true, msg: 'Place a card in the slot.' };
+        if (!card) return { ok: false, notYet: true, msg: 'Choose an answer.' };
         if (card.id === 'condense') return { ok: true };
         if (t.pieces.w100.props.gave == null || t.pieces.s100.props.gave == null) {
           return { ok: false, msg: 'Cool both samples first to compare how much heat each releases.' };

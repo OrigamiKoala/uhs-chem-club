@@ -81,6 +81,7 @@ export const STAGES = [
   {
     id: 's1-predict',
     title: 'Into a Chain',
+    choice: { slot: 'guess', options: ['g-stays', 'g-single', 'g-splits'] },
     predict: true,
     briefing: { speaker: SPEAKER, body: 'Plastics are long chains built by linking many small molecules end to end. Start with alkenes, which are molecules with a carbon–carbon double bond.' },
     prompt: 'When alkene molecules link end to end into a long chain, what do you expect happens to each double bond?',
@@ -100,7 +101,7 @@ export const STAGES = [
       'Make your best prediction — you will watch these molecules link up in the chain maker next.'
     ],
     check(state) {
-      if (!inSlot(state, 'guess')) return { ok: false, notYet: true, msg: 'Place a prediction card in the slot.' };
+      if (!inSlot(state, 'guess')) return { ok: false, notYet: true, msg: 'Choose a prediction.' };
       return { ok: true };
     },
     onClear(state) {

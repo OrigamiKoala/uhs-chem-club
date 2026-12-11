@@ -5117,3 +5117,53 @@ body.bench-leaning .toast-container {
     gap: 0.2rem;
   }
 }
+
+/* ---- The choice bar (`frame.js` `setChoice`): a stage's answer cards as keys over Submit ----
+   In the deck it sits between the banner and the keys; at a leaned-in table it rides in the foot dock, above its row,
+   and the bench is framed above it (`bench3d.js` `measureLeanReserve`). */
+.lq-pickbar { display: flex; flex-direction: column; gap: 6px; width: 100%; }
+.lq-pickbar[hidden] { display: none; }
+.lq-pickbar-head {
+  font-family: var(--font-mono);
+  font-size: var(--fs-caption);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+.lq-pickbar-keys { display: flex; flex-wrap: wrap; gap: 6px; }
+.lq-pick {
+  flex: 1 1 0;
+  min-width: 7rem;
+  min-height: 40px;
+  padding: 7px 12px;
+  background: var(--plate-300);
+  color: var(--text-primary);
+  border: 1px solid var(--border-durasteel);
+  box-shadow: inset 0 1px 0 var(--seam-light);
+  font-family: var(--font-display);
+  font-size: var(--fs-small);
+  font-weight: 700;
+  line-height: 1.3;
+  text-align: center;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.lq-pick sup, .lq-pick sub { font-size: 0.72em; line-height: 0; }
+.lq-pick:hover { background: var(--plate-400); border-color: var(--border-strong); }
+.lq-pick:focus-visible { outline: 1px solid var(--text-amber); outline-offset: 1px; }
+.lq-pick.picked {
+  background: var(--plate-400);
+  border-color: var(--text-amber);
+  color: var(--text-amber);
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.6), inset 3px 0 0 var(--text-amber);
+}
+/* Sentences read as a list, one per line, left-aligned. */
+.lq-pickbar-long .lq-pickbar-keys { flex-direction: column; flex-wrap: nowrap; }
+.lq-pickbar-long .lq-pick { flex: none; text-align: left; padding-left: 14px; }
+@media (pointer: coarse) { .lq-pick { min-height: 44px; } }
+
+/* At a leaned-in table the bar stacks over the dock's row, inside the dock. */
+.lq-tdock:has(.lq-tchoice .lq-pickbar:not([hidden])) { flex-direction: column; align-items: stretch; padding-top: 8px; }
+.lq-tchoice:not(:has(.lq-pickbar:not([hidden]))) { display: none; }
+.lq-tchoice .lq-pickbar { max-height: 30vh; overflow-y: auto; }
+.lq-tchoice .lq-pickbar-long .lq-pickbar-keys { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }

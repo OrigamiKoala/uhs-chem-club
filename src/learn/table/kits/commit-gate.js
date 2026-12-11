@@ -5,6 +5,8 @@
  * so `verify:table` remains pure and deterministic.
  */
 
+import { sourceOf } from '../choice.js';
+
 const REVEALED = new WeakMap();
 const RUN_REVEALED = new WeakMap();
 
@@ -24,6 +26,8 @@ export function revealFixture(table, fixtureId) {
 /** Whether the table (or a specific fixture on it) has been revealed via onMiss. */
 export function isRevealed(state, fixtureId = null) {
   if (!state || typeof state !== 'object') return false;
+  // A view's copy of the table (`choice.js` `viewOf`) reads the table it was made from.
+  state = sourceOf(state);
   if (REVEALED.get(state)) return true;
   if (fixtureId && RUN_REVEALED.get(state)?.has(fixtureId)) return true;
   return false;
@@ -43,6 +47,7 @@ export function isRevealed(state, fixtureId = null) {
  */
 export function isCommitted(state, gate, f = null) {
   if (!gate) return true;
+  state = sourceOf(state);
   if (typeof gate === 'function') return Boolean(gate(state, f));
   if (gate === 'prediction') return Boolean(state?.prediction?.token);
   if (gate === 'rail') {

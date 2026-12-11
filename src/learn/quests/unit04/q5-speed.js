@@ -208,6 +208,7 @@ export const STAGES = [
     const tb = tube('tube', { x: 42, y: 28 }, { ends: ['NH3', 'HCl'], times: TUBE_TIMES, timeStart: 1, length: TUBE_CM });
     return {
       title: 'Racing Down a Tube',
+      choice: { slot: 'show', options: ['nh3', 'mid', 'hcl'] },
       get prompt() {
         return youPredicted(KEY_TUBE, TUBE_GUESSES, 'Where does the white ring form when ammonia and hydrogen chloride meet in the tube?', 'Where does the white ring form when ammonia and hydrogen chloride meet in the tube?');
       },
@@ -225,7 +226,7 @@ export const STAGES = [
       check(state) {
         const t = state.table;
         const card = cardIn(t, 'show');
-        if (!card) return { ok: false, notYet: true, msg: 'Place a card in the slot.' };
+        if (!card) return { ok: false, notYet: true, msg: 'Choose an answer.' };
         const f = t.fixtures.tube;
         const end = { ...t, fixtures: { ...t.fixtures, tube: { ...f, dials: { ...f.dials, time: { ...f.dials.time, value: f.props.times.length } } } } };
         const ring = Math.round(tubeRead(end, 'tube').ringFromLeft);
@@ -251,6 +252,7 @@ export const STAGES = [
     });
     return {
       title: 'Mass and Escape Time',
+      choice: { slot: 'answer', options: ['2', '4', '0.5'] },
       briefing: 'Compare helium (4 g/mol) with heavier gases on the Gas dial, watching how each gas\'s half-empty time changes.',
       prompt: 'When molar mass is 4 times larger (from 4 g/mol to 16 g/mol), by what factor does the half-empty time multiply?',
       widget,
@@ -268,7 +270,7 @@ export const STAGES = [
         const t = state.table;
         if (Math.round(t.fixtures[PIN].dials.ref.value) === 1) return { ok: false, notYet: true, msg: 'Turn the Gas dial to compare helium (4 g/mol) with methane (16 g/mol).' };
         const card = cardIn(t, 'answer');
-        if (!card) return { ok: false, notYet: true, msg: 'Place a card in the slot.' };
+        if (!card) return { ok: false, notYet: true, msg: 'Choose an answer.' };
         if (card.id === '2') return { ok: true };
         return { ok: false, msg: 'Compare the half-empty times of 16 g/mol (2.82 s) and 4 g/mol (1.41 s) on the pinhole chambers.' };
       },

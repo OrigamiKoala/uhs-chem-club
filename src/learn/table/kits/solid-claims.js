@@ -53,7 +53,6 @@ claimSolids('pot', {
   fixtures: {
     eqwindow: { minR: 0.2, bonds: 'touch', live: true },
     kwindow: { minR: 0.15, bonds: 'touch', live: true },
-    hsabbond: { bonds: 'none' },
     ionpot: { bonds: 'none', build: false },
     changepot: MOVING,
     reactor: { bonds: 'none', build: false },
@@ -77,9 +76,11 @@ claimSolids('lode', {
   fixtures: { beaker: { live: true }, cplx: { live: true }, lodelead: { live: true } }
 });
 
-// Thornmere: the builder's molecule, the molecule windows, the mirror pair, the lead clips.
-// minR: 0.9 keeps electron-pair dots flat on the plate while atoms stand up as 3D spheres.
-claimSolids('thorn', { fixtures: { tbuild: {}, tmol: { live: true, minR: 0.9 }, tmirror: { live: true }, tlead: { live: true, minR: 0.45 } } });
+// Thornmere: the builder's molecule, the molecule windows, the lead clips, and the test rig's molecule windows (the bromine test, the pH
+// test, the approach test, the reaction viewer). minR keeps electron dots flat on the plate while atoms stand up as 3D spheres. The heat
+// test, the twist rig and the mirror rig stand their own models up in space (`thorn-heat-3d.js`, `thorn-model-3d.js`).
+const TEST_WINDOWS = new Set(['bromine', 'ph', 'reach', 'react']);
+claimSolids('thorn', { fixtures: { tbuild: { minR: 1.2 }, tmol: { live: true, minR: 0.9 }, tlead: { live: true, minR: 0.45 }, ttest: { live: true, minR: 0.9, when: f => TEST_WINDOWS.has(f?.props?.test) } } });
 
 // Cinder Halo: the decaying sample's atoms, the chain's nuclei and neutrons, a nucleus's nucleons, the balance's loads, the broken molecules.
 claimSolids('nuke', { fixtures: Object.fromEntries(['ndecay', 'nchain', 'nnuc', 'nscale', 'ntissue'].map(k => [k, { ...MOVING, minR: 0.3 }])) });

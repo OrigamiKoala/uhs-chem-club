@@ -137,6 +137,7 @@ export const STAGES = [
   {
     id: 's1-predict',
     title: 'Water From Hydrogen',
+    choice: { slot: 'guess', options: ['g2', 'g4', 'g18', 'g36', 'g72'] },
     predict: true,
     prompt: 'How many grams of water do you expect from 4.0 g of hydrogen with plenty of oxygen (guess now, test next)?',
     widget,
@@ -149,11 +150,11 @@ export const STAGES = [
     hints: [
       'Look at the equation 2 H₂ + O₂ → 2 H₂O and the five mass cards.',
       'Think about how much water 4.0 g of hydrogen might produce when oxygen is plentiful.',
-      'Place the mass you expect in the prediction slot, then measure it next.'
+      'Choose the mass you expect; the next stage measures it.'
     ],
     check(state) {
       const card = Object.values(state.table.pieces).find(p => p.zone === 'slot:guess');
-      if (!card) return { ok: false, notYet: true, msg: 'Place a card in the prediction slot.' };
+      if (!card) return { ok: false, notYet: true, msg: 'Choose a prediction.' };
       return { ok: true };
     },
     onClear(state) {

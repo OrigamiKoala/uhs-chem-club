@@ -98,6 +98,7 @@ export const STAGES = [
   {
     id: 's3-predict',
     title: 'The Third Electron',
+    choice: { slot: 'guess', options: ['g-fe', 'g-mn', 'g-same'] },
     predict: true,
     prompt: 'Which ion needs more energy to lose its next electron, Mn²⁺ or Fe²⁺?',
     widget,
@@ -117,7 +118,7 @@ export const STAGES = [
     ],
     check(state) {
       const card = Object.values(state.table.pieces).find(p => p.zone === 'slot:guess');
-      if (!card) return { ok: false, notYet: true, msg: 'Place a prediction card in the slot.' };
+      if (!card) return { ok: false, notYet: true, msg: 'Choose a prediction.' };
       return { ok: true };
     },
     onClear(state) {

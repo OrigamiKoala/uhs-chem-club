@@ -310,6 +310,7 @@ export class LearnFrame {
             </div>
             <div class="lq-deck-foot">
               <div class="lq-banner" role="status" aria-live="polite"></div>
+              <div class="lq-pickbar" role="radiogroup" hidden></div>
               <div class="lq-actions">
                 <button type="button" class="btn-secondary lq-hint-key" data-act="hint">Hint</button>
                 <button type="button" class="btn-secondary lq-calc-key" data-act="calc" title="Open scientific calculator" aria-label="Open scientific calculator">${CALC_ICON}</button>
@@ -344,6 +345,7 @@ export class LearnFrame {
       banner: q('.lq-banner'),
       widget: q('.lq-widget'),
       actions: q('.lq-actions'),
+      pickbar: q('.lq-pickbar'),
       hints: q('.lq-hints'),
       commit: q('.lq-commit'),
       hintKey: q('.lq-hint-key')
@@ -711,6 +713,7 @@ export class LearnFrame {
     dock.className = 'lq-tdock';
     dock.innerHTML = `
       <div class="lq-tmsg"></div>
+      <div class="lq-tchoice"></div>
       <div class="lq-tdock-row">
         <div class="lq-tdock-left">
           <span class="lq-carry" hidden></span>
@@ -732,6 +735,7 @@ export class LearnFrame {
     move(this.el.rail, strip);
     move(this.el.stageActions, q('.lq-tdock-left'));
     move(this.el.actions, q('.lq-tdock-right'));
+    move(this.el.pickbar, q('.lq-tchoice'));
     // A fight's plate (Integrity, what the foe says) rides in the strip, one line: the foe's body is on the table itself.
     move(this.el.foe, strip);
     move(this.el.banner, this.el.tableMsg);
@@ -750,6 +754,58 @@ export class LearnFrame {
     if (!b) return;
     b.dataset.act = leaning ? 'stand' : 'lean';
     b.textContent = leaning ? 'Stand' : 'Lean In';
+  }
+
+  /**
+   * The choice bar (`table/choice.js`): a stage's answer cards as one row of buttons over Submit, the one picked marked.
+   * `c` is `choiceOf(table)` or null (no bar); `onPick(id)` is called with the option pressed.
+   */
+  setChoice(c, onPick = null) {
+    const bar = this.el.pickbar;
+    if (!bar) return;
+    this.onPick = onPick;
+    if (!c) {
+      bar.hidden = true;
+      bar.innerHTML = '';
+      bar.dataset.key = '';
+      return;
+    }
+    // Rebuilt only when the question changes; a pick only moves the mark, so focus stays on the key pressed.
+    const key = `${c.slot}|${c.options.map(o => `${o.id}:${o.label}`).join('|')}`;
+    if (bar.dataset.key !== key) {
+      bar.dataset.key = key;
+      const head = c.label && c.label !== ' ' ? c.label : (c.predict ? 'My prediction' : 'Answer');
+      bar.setAttribute('aria-label', head);
+      const long = c.options.some(o => String(o.label).length > 28);
+      bar.classList.toggle('lq-pickbar-long', long);
+      bar.innerHTML = `<span class="lq-pickbar-head">${esc(head)}</span><div class="lq-pickbar-keys">${c.options.map(o =>
+        `<button type="button" class="lq-pick" role="radio" aria-checked="false" data-pick="${esc(o.id)}">${escSuper(o.label)}</button>`).join('')}</div>`;
+      bar.querySelectorAll('.lq-pick').forEach(b => b.addEventListener('click', () => this.onPick?.(b.dataset.pick)));
+      bar.addEventListener('keydown', this.onPickKey ||= ev => this.pickKey(ev));
+    }
+    bar.querySelectorAll('.lq-pick').forEach(b => {
+      const on = b.dataset.pick === c.picked;
+      b.classList.toggle('picked', on);
+      b.setAttribute('aria-checked', on ? 'true' : 'false');
+      // One stop in the tab order: the picked key, or the first.
+      b.tabIndex = on || (!c.picked && b === bar.querySelector('.lq-pick')) ? 0 : -1;
+    });
+    bar.hidden = false;
+  }
+
+  /** Arrow keys move between the choice keys, as in any radio group; Space or Enter presses one. */
+  pickKey(ev) {
+    const keys = [...(this.el.pickbar?.querySelectorAll('.lq-pick') || [])];
+    const at = keys.indexOf(ev.target);
+    if (at < 0) return;
+    const step = ev.key === 'ArrowRight' || ev.key === 'ArrowDown' ? 1 : ev.key === 'ArrowLeft' || ev.key === 'ArrowUp' ? -1 : 0;
+    // The bench's own keys never see a key pressed here.
+    ev.stopPropagation();
+    if (!step) return;
+    ev.preventDefault();
+    const next = keys[(at + step + keys.length) % keys.length];
+    next.focus();
+    this.onPick?.(next.dataset.pick);
   }
 
   /** The carry slot: a field item on the player, not yet on the table. `null` empties it. */

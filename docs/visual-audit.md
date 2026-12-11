@@ -207,6 +207,14 @@ The same stricter audit for Lodestone (`unit12`), stage by stage, is in `docs/te
 
 The same stricter audit for Lanternfall (`unit02`), stage by stage, is in `docs/teaching-pass/lanternfall-why-audit.md`: 52 stages, 25 gaps, all built. In short: a close-up of the photocell's plate shows each photon lifting one electron against the climb out of the metal; close-ups of the source show where line colours come from and where the dark lines go; each drop on the ladder sends out a photon; the energy test plays an electron falling to an open orbital and two paired electrons pushing apart; a graph of time spent near the nucleus explains 4s before 3d and 2s before 2p; the PES chamber and the trend benches stand beside the atom, its electrons knocked out, pulled or pushed; and the cuvette shows copper ions taking orange photons and turning them into heat. Each moving picture is in `verify:visuals`.
 
+## Thornmere "why" pass (2026-12-10)
+
+The same stricter audit for Thornmere (`unit13`), stage by stage, is in `docs/teaching-pass/thornmere-why-audit.md`: 48 stages, 8 gaps, all built. In short: the hand-built board draws every outer electron, single on an unused bond and paired on a bond, so four bonds on carbon is seen rather than told; the heat test shows the bare hydrogen of an O–H reaching toward the other oxygen's lone pair, where methoxymethane has only lone pairs facing; the pH window draws the pair that holds ethanol's oxygen to carbon, with none between Na⁺ and OH⁻; and the twist and mirror rigs stand their models up in space at 3D On, where they had been flat. The test rig's other molecule windows now stand their atoms up like the electron views. The moving pictures are in `verify:visuals`.
+
+## Cinder Halo "why" pass (2026-12-10)
+
+The same stricter audit for Cinder Halo (`unit14`), stage by stage, is in `docs/teaching-pass/cinderhalo-why-audit.md`: 45 stages, 15 gaps, 9 fixes, all built. In short: the counter draws the sample's atoms, more grams more atoms, and each track starts at the atom whose nucleus fired; a close-up of hot ore shows atoms bumping more often while their nuclei decay at the same rate; the shield test shows each particle knocking electrons off atoms until its energy runs out; the chart of nuclides shows a lit proton pushed by every other proton but held only by the few it touches; decay grids draw the daughter and what left; a briefing picture shows carbon-14 coming in while a tree lives and only decaying after it is cut; the balance has a close-up of nucleons joining and a gamma ray leaving; the binding curve shows how many neighbours a nucleon touches; and the fission chamber plays a uranium-236 nucleus splitting and its fragments heating the fuel. The moving pictures are in `verify:visuals`.
+
 ## Rules every build follows
 
 - Every new view is derived from the stage's own data or its planner; nothing is authored to match an answer, and no view prints the answer.

@@ -206,6 +206,7 @@ export const STAGES = [
   {
     id: 's3-predict',
     title: 'Back the Other Way',
+    choice: { slot: 'guess', options: ['coat', 'clean', 'dissolve', 'swap'] },
     // A PREDICT STAGE: no rack is on the table. The guess is made here and comes back with the test.
     predict: true,
     prompt: 'If zinc gets coated with copper in copper solution, what will copper do in zinc solution?',
@@ -222,13 +223,13 @@ export const STAGES = [
       zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 132, y: 44 }, size: { w: 46, h: 16 } }] }
     }, { w: 160, h: 66 }),
     hints: [
-      'Look at the two beaker setups shown above the prediction cards.',
+      'Look at the two beaker setups on the bench.',
       'Think about which metal gave electrons to the other in the first beaker.',
       'Consider whether electron transfer between two metals runs both ways or only one way.'
     ],
     check(state) {
       const card = pieceIn(state.table, 'guess');
-      if (!card) return { ok: false, notYet: true, msg: 'Drop a prediction card in the slot first.' };
+      if (!card) return { ok: false, notYet: true, msg: 'Choose a prediction first.' };
       return { ok: true };
     },
     onClear(state) {

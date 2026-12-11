@@ -86,6 +86,7 @@ export const STAGES = [
   {
     id: 's1-predict',
     title: 'Where It Goes',
+    choice: { slot: 'guess', options: ['g-br', 'g-c', 'g-h'] },
     predict: true,
     briefing: { speaker: SPEAKER, body: 'To see how hydroxide (OH⁻) reacts with carbon links, start with a smaller molecule: bromoethane, a carbon chain carrying a bromine atom.' },
     prompt: 'When hydroxide (OH⁻) meets bromoethane, which atom do you expect its spare electron pair to move to?',
@@ -105,7 +106,7 @@ export const STAGES = [
       'Make your best prediction — you will test where hydroxide\'s pair moves next.'
     ],
     check(state) {
-      if (!inSlot(state, 'guess')) return { ok: false, notYet: true, msg: 'Place a prediction card in the slot.' };
+      if (!inSlot(state, 'guess')) return { ok: false, notYet: true, msg: 'Choose a prediction.' };
       return { ok: true };
     },
     onClear(state) {

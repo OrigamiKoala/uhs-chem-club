@@ -139,9 +139,9 @@ export const STAGES = [
     prompt: 'What happens when two hydrogen atoms are brought together?',
     cards: GUESSES,
     hints: [
-      'Drag one of the three prediction cards into the slot.',
+      'Read all three predictions before you pick one.',
       'Each hydrogen atom has one positive nucleus and one negative electron, so think about how each nucleus attracts the other atom\'s electron.',
-      'Predictions are never graded, so pick the card you think is most likely.'
+      'Predictions are never graded, so pick the one you think is most likely.'
     ],
     reward: {
       title: 'Prediction Recorded',

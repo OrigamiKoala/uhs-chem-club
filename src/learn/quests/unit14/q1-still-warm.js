@@ -22,7 +22,7 @@
 import { createRunner, stateFromScript, entryNumber } from '../../engine/stagerunner.js';
 import { remember, recall } from '../../engine/predict.js';
 import {
-  nukeTable, ncountFixture, keptCount, keptCounts, nsrc, nnucFixture, nchoiceFixture, chosenIndex, nleadFixture, ndrumFixture,
+  nukeTable, ncountFixture, keptCount, keptCounts, nsrc, nnucFixture, nchoiceFixture, chosenIndex, nleadFixture, ndrumFixture, nheatFixture,
   note, plaqueFixture
 } from '../../table/kits/nuke.js';
 import { commas } from '../../table/kits/nuke-draw.js';
@@ -177,6 +177,7 @@ export const STAGES = [
   {
     id: 's4-predict',
     title: 'The Cold Drum',
+    choice: { slot: 'guess', options: ['g-falls', 'g-same', 'g-rises'] },
     predict: true,
     prompt: 'If you chill the ore from 20 °C to −40 °C, what do you expect its one-minute count to do?',
     widget,
@@ -195,7 +196,7 @@ export const STAGES = [
       'Decide whether you expect nuclear decay to behave like a chemical reaction when chilled.'
     ],
     check(state) {
-      if (!inSlot(state, 'guess')) return { ok: false, notYet: true, msg: 'Drag a prediction card into the slot.' };
+      if (!inSlot(state, 'guess')) return { ok: false, notYet: true, msg: 'Choose a prediction.' };
       return { ok: true };
     },
     onClear(state) {
@@ -207,7 +208,7 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 5 */
   (() => {
-    const R = ncountFixture('rig', { x: 104, y: 27 }, { temps: [-40, 20, 300], w: 84, h: 46 });
+    const R = ncountFixture('rig', { x: 104, y: 19 }, { temps: [-40, 20, 300], w: 84, h: 34 });
     const guess = () => GUESS[recall(QUEST_KEY)];
     return {
       id: 's5-cold',
@@ -216,7 +217,7 @@ export const STAGES = [
       widget,
       table: nukeTable({
         pieces: [nsrc('ore', 'oreU', { x: 12, y: 12 }, { text: 'Uranium ore' })],
-        fixtures: [R.fixture, nchoiceFixture('ans', 'Chilled, the count', { x: 21, y: 44 }, { options: ['Drops', 'Stays the same', 'Rises'], w: 36 })],
+        fixtures: [R.fixture, nheatFixture('heat', { x: 104, y: 50 }, { of: 'rig', w: 84, h: 24 }), nchoiceFixture('ans', 'Chilled, the count', { x: 21, y: 44 }, { options: ['Drops', 'Stays the same', 'Rises'], w: 36 })],
         zones: { slots: [R.slot] }
       }),
       hints: [

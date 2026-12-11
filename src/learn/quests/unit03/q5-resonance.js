@@ -117,9 +117,9 @@ export const STAGES = [
     prompt: 'Ozone\'s Lewis structure shows one single bond and one double bond: how will their measured lengths compare?',
     cards: GUESSES,
     hints: [
-      'Drag one of the three prediction cards into the slot.',
+      'Read all three predictions before you pick one.',
       'On the bond-energy bench, carbon atoms sharing more pairs sat closer together.',
-      'Predictions are never graded, so pick the card you think is most likely.'
+      'Predictions are never graded, so pick the one you think is most likely.'
     ],
     reward: {
       title: 'Prediction Recorded',

@@ -13,7 +13,10 @@
 
 import { massOf, LOADS, BE_PER_NUCLEON, longName, generations, MASS } from '../../engine/nucdata.js';
 import { registerFixture } from './nuke-registry.js';
-import { C, frameOf, say, title, foot, box, key, keyRow, progress, clamp, lerp, ease, nucleon, drawNucleus, protonSlots } from './nuke-draw.js';
+import { splitShapes, splitRest, SPLIT_DONE } from './nuke-split.js';
+import { paintScene, sceneDress, memOf, since } from './lantern-scene.js';
+import { C, frameOf, say, title, foot, box, key, keyRow, progress, clamp, lerp, ease, fadeTo } from './nuke-draw.js';
+import { nucleusOf, turned } from './nuke-pack.js';
 
 /* ------------------------------------------------------------------ the balance */
 
@@ -35,54 +38,116 @@ const scaleKeys = f => {
   const zs = keyRow(['Add Proton', 'Add Neutron'], 0, f.size.h - 6.2, { h: 4.6 });
   return zs.map((z, i) => ({ ...z, x0: z.x0 + 2, x1: z.x1 + 2, text: ['Add Proton', 'Add Neutron'][i], i }));
 };
+/** Where a named nucleus on a pan comes from: its protons and neutrons. */
+const PAN_NUCLEI = { He4n: [2, 2], H2n: [1, 1], 'U-235': [92, 143], 'Ba-141': [56, 85], 'Kr-92': [36, 56] };
+/** The radius every proton and neutron on a pan is drawn at, free or in a light nucleus. */
+const PAN_R = 1.6;
+const PACKS = new Map();
+const packOf = (Z, N) => { const k = `${Z}:${N}`; if (!PACKS.has(k)) PACKS.set(k, nucleusOf(Z, N, 'pan')); return PACKS.get(k); };
+/**
+ * How a part of a load is drawn: a free proton or neutron, or a nucleus packed in 3D. A light nucleus (four or fewer) keeps its nucleons at
+ * the free ones' size; a heavy one is drawn shrunk to about the size of a light one, so it fits on the pan (not to scale; its name is on
+ * the pan's label).
+ */
+function partOf(kind) {
+  if (kind === 'p' || kind === 'n') return { kind, ext: PAN_R };
+  const [Z, N] = PAN_NUCLEI[kind] || [1, 0];
+  const nuc = packOf(Z, N);
+  const sc = nuc.A <= 4 ? PAN_R / 0.475 : (1.15 * Math.cbrt(nuc.A / 92)) / nuc.R;
+  const r = nuc.A <= 4 ? PAN_R : Math.max(0.12, 0.475 * sc);
+  return { kind, nuc, sc, r, ext: (nuc.R - 0.5) * sc + r };
+}
+/** The parts of a load laid side by side on a pan whose top is at `top`, centred on `x`; a nucleus turns slowly so its packing shows. */
+function loadShapes(out, load, x, top, t) {
+  if (!load) return;
+  const parts = [];
+  for (const [kname, c] of Object.entries(load)) for (let i = 0; i < c; i++) parts.push(partOf(kname));
+  const gap = 0.4;
+  const span = parts.reduce((q, pt) => q + 2 * pt.ext, 0) + gap * (parts.length - 1);
+  let at = x - span / 2;
+  for (const pt of parts) {
+    const cx = at + pt.ext; const cy = top - pt.ext;
+    at += 2 * pt.ext + gap;
+    if (!pt.nuc) { out.push({ t: 'ball', x: cx, y: cy, r: PAN_R, c: pt.kind === 'p' ? C.proton : C.neutron, z: 0 }); continue; }
+    const R0 = (pt.nuc.R - 0.5) * pt.sc;
+    pt.nuc.pts.forEach((q0, j) => {
+      const q = turned(q0, t * 0.3);
+      out.push({ t: 'ball', x: cx + q.x * pt.sc, y: cy + q.y * pt.sc, r: pt.r, c: pt.nuc.isP[j] ? C.proton : C.neutron, z: R0 + q.z * pt.sc });
+    });
+  }
+}
+/** The balance's geometry with the beam turned by `a` (radians, positive: the left pan low). */
+function scaleGeom(f, a) {
+  const cx = f.size.w / 2; const py = 9; const arm = f.size.w * 0.3;
+  return { cx, py, arm, lx: cx - arm * Math.cos(a), ly: py + 1 + arm * Math.sin(a), rx: cx + arm * Math.cos(a), ry: py + 1 - arm * Math.sin(a) };
+}
+/** How far the beam tips (radians) for the masses on the pans, before the glide. */
+const tiltOf = r => ((r.left == null || r.right == null) ? 0 : clamp((r.left - r.right) * 6, -0.16, 0.16));
+/** The loads on the two pans as drawn: the right only once it is shown. */
+function panLoads(f, r) {
+  const p = f.props;
+  const left = p.build ? r.leftLoad : (p.left ? LOADS[p.left] : null);
+  const right = r.right == null ? null : (p.right ? LOADS[p.right] : null);
+  return { left, right };
+}
+
+/**
+ * The balance at time `t`, its beam turned by `a`: post, beam, hangers and pans as metal rods, and on each pan its protons, neutrons and
+ * nuclei as balls. A scene (`lantern-scene.js`): flat at 3D Off, standing at 3D On.
+ */
+export function scaleShapes(f, state, a, t) {
+  const r = scaleRead(state, f.id);
+  const G = scaleGeom(f, a);
+  const out = [];
+  out.push({ t: 'seg', x0: G.cx, y0: G.py, x1: G.cx, y1: G.py + f.size.h * 0.42, c: '#55534c', w: 1.2, z: 0 });
+  out.push({ t: 'seg', x0: G.lx, y0: G.ly, x1: G.rx, y1: G.ry, c: C.dust, w: 0.4, z: 0.6 });
+  const L = panLoads(f, r);
+  for (const [x, y, load] of [[G.lx, G.ly, L.left], [G.rx, G.ry, L.right]]) {
+    out.push({ t: 'seg', x0: x, y0: y, x1: x, y1: y + 7, c: C.steel, w: 0.18, z: 0.3 });
+    out.push({ t: 'seg', x0: x - 11, y0: y + 7.7, x1: x + 11, y1: y + 7.7, c: '#6b625a', w: 1.4, z: 0 });
+    loadShapes(out, load, x, y + 6.8, t);
+  }
+  const balls = out.filter(q => q.t === 'ball').sort((q, w) => (q.z || 0) - (w.z || 0));
+  return [...out.filter(q => q.t !== 'ball'), ...balls];
+}
+
 function paintScale(ctx, f, state, b) {
   const F = frameOf(b);
   const p = f.props;
   title(ctx, f, F, b);
   const r = scaleRead(state, f.id);
   for (const z of scaleKeys(f)) key(ctx, F, z, z.text);
-  const cx = f.size.w / 2; const py = 9; const arm = f.size.w * 0.3;
-  const tilt = (r.left == null || r.right == null) ? 0 : clamp((r.left - r.right) * 6, -0.16, 0.16);
+  const tilt = tiltOf(r);
   const k = progress(`${f.id}:tilt`, b, Math.round(tilt * 1000) + 1000, 0.8);
   const a = tilt * ease(k);
-  // Post, beam, pans.
-  box(ctx, F, cx - 0.6, py, 1.2, f.size.h * 0.42, '#55534c');
-  say(ctx, 'tilt not to scale', F.x(cx), F.y(py + f.size.h * 0.42 + 2.2), F.size(1.4, 5.8), { align: 'center', color: C.dim });
-  const lx = cx - arm * Math.cos(a); const ly = py + 1 + arm * Math.sin(a);
-  const rx = cx + arm * Math.cos(a); const ry = py + 1 - arm * Math.sin(a);
-  ctx.strokeStyle = C.dust; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(F.x(lx), F.y(ly)); ctx.lineTo(F.x(rx), F.y(ry)); ctx.stroke(); ctx.lineWidth = 1;
-  const pan = (x, y, label, mass, draw, waitLabel = 'empty') => {
-    ctx.strokeStyle = C.steel; ctx.beginPath(); ctx.moveTo(F.x(x), F.y(y)); ctx.lineTo(F.x(x), F.y(y + 7)); ctx.stroke();
-    box(ctx, F, x - 11, y + 7, 22, 1.4, '#6b625a');
-    if (draw) draw(x, y + 5.2);
-    say(ctx, label, F.x(x), F.y(y + 11), F.size(1.7, 6.5), { align: 'center', color: C.dust, maxW: F.len(arm * 1.15) });
+  const G = scaleGeom(f, a);
+  // Post, beam, pans and loads; at 3D On the plate keeps the words and the dress stands them up.
+  paintScene(ctx, F, b, scaleShapes(f, state, a, b.clock || 0));
+  say(ctx, 'tilt not to scale', F.x(G.cx), F.y(G.py + f.size.h * 0.42 + 2.2), F.size(1.4, 5.8), { align: 'center', color: C.dim });
+  const pan = (x, y, label, mass, waitLabel = 'empty') => {
+    say(ctx, label, F.x(x), F.y(y + 11), F.size(1.7, 6.5), { align: 'center', color: C.dust, maxW: F.len(G.arm * 1.15) });
     say(ctx, mass == null ? waitLabel : `${mass.toFixed(6)} u`, F.x(x), F.y(y + 14.5), F.size(2.2, 7.5), { align: 'center', color: mass == null ? C.dim : C.amber, weight: 700, sans: true });
   };
-  const loadDraw = load => (x, y) => {
-    if (!load) return;
-    const parts = [];
-    for (const [kname, c] of Object.entries(load)) for (let i = 0; i < c; i++) parts.push(kname);
-    parts.forEach((kname, i) => {
-      const px = x - (parts.length - 1) * 2.1 + i * 4.2;
-      if (kname === 'p' || kname === 'n') nucleon(ctx, F, px, y - 1.2, 1.85, kname);
-      else { box(ctx, F, px - 1.8, y - 3.2, 3.6, 3.4, '#8b775b', C.dust); }
-    });
-  };
-  const nucDraw = (Z, N) => (x, y) => drawNucleus(ctx, F, x, y - 2.0, 3.3, protonSlots(Z, N, `${f.id}:${Z}`));
-  const leftDraw = p.build ? loadDraw(r.leftLoad) : (p.left ? loadDraw(LOADS[p.left]) : null);
-  const rightLoad = p.right ? LOADS[p.right] : null;
-  const rightDraw = r.right == null ? null : (rightLoad?.He4n ? nucDraw(2, 2) : loadDraw(rightLoad));
-  pan(lx, ly, p.leftLabel || (p.build ? 'Free protons and neutrons' : ''), r.left, leftDraw, 'empty');
-  pan(rx, ry, p.rightLabel, r.right, rightDraw, p.hideRightUntil ? '? (fire neutron)' : 'empty');
+  pan(G.lx, G.ly, p.leftLabel || (p.build ? 'Free protons and neutrons' : ''), r.left, 'empty');
+  pan(G.rx, G.ry, p.rightLabel, r.right, p.hideRightUntil ? '? (fire neutron)' : 'empty');
   if (p.showDiff && r.left != null && r.right != null) {
     const diff = r.left - r.right;
     const msg = diff > 0 ? `Right pan is ${diff.toFixed(4)} u lighter` : `Left pan is ${(-diff).toFixed(4)} u lighter`;
-    say(ctx, msg, F.x(cx), F.y(f.size.h - 2.4), F.size(1.8, 7), { align: 'center', color: C.amber, weight: 700 });
+    // Under the lighter pan, which rides high, so the line never meets the heavier pan's mass label (or, built, the keys on the left).
+    const y = F.y(f.size.h - (p.build ? 3.9 : 2.4));
+    if (diff > 0) say(ctx, msg, F.x(f.size.w - 2.2), y, F.size(1.8, 7), { align: 'right', color: C.amber, weight: 700 });
+    else say(ctx, msg, F.x(2.2), y, F.size(1.8, 7), { align: 'left', color: C.amber, weight: 700 });
   }
+}
+/** The balance stood up at 3D On: the same scene, the beam's glide timed from the moment the masses changed. */
+function scaleScene(f, state, t, mem) {
+  const tilt = tiltOf(scaleRead(state, f.id));
+  return scaleShapes(f, state, tilt * ease(clamp(since(mem, 'tilt', Math.round(tilt * 1000), t) / 0.8, 0, 1)), t);
 }
 registerFixture('nscale', {
   paint: paintScale,
   live: () => true,
+  dress3d: (f, state, c) => sceneDress(f, state, c, scaleScene, { caps: { ball: 520, seg: 12, ring: 1, disc: 1, glass: 1 } }),
   tapZones: f => scaleKeys(f).map(z => ({ x0: z.x0, x1: z.x1, y0: z.y0, y1: z.y1, dial: z.i ? 'nn' : 'np', step: 1 }))
 });
 
@@ -181,62 +246,87 @@ function paintChain(ctx, f, state, b) {
   const wy = 7.5; const wh = f.size.h - 15.5;
   box(ctx, F, 2, wy, f.size.w - 4, wh, C.win, C.steel);
   if (p.mode === 'split') {
-    const cx = f.size.w * 0.42; const cy = wy + wh / 2;
-    const t = ease(clamp((k - 0.25) / 0.55, 0, 1));
-    const nx = lerp(6, cx - 4.5, clamp(k / 0.25, 0, 1));
-    if (!p.last.n || k < 0.25) {
-      nucleon(ctx, F, nx, cy, 1.2, 'n', C.e);
-      drawNucleus(ctx, F, cx, cy, 4.6, protonSlots(92, 143, 'u235'));
-      say(ctx, 'uranium-235', F.x(cx), F.y(cy + 6.6), F.size(1.7, 6.5), { align: 'center', color: C.dust });
-    } else {
-      drawNucleus(ctx, F, cx - t * 15, cy - t * 3, 3.6, protonSlots(56, 85, 'ba'));
-      drawNucleus(ctx, F, cx + t * 15, cy + t * 3, 3.1, protonSlots(36, 56, 'kr'));
-      // Three distinct freed neutrons flying out with trails.
-      [[-0.35, -5.5], [0.05, 0], [0.35, 5.5]].forEach(([vy, yOff]) => {
-        const fx = cx + 4 + t * 24;
-        const fy = cy + yOff * t + vy * t * 4;
-        ctx.strokeStyle = 'rgba(239,230,207,0.45)'; ctx.lineWidth = 1.2;
-        ctx.beginPath(); ctx.moveTo(F.x(cx + 2), F.y(cy)); ctx.lineTo(F.x(fx), F.y(fy)); ctx.stroke(); ctx.lineWidth = 1;
-        nucleon(ctx, F, fx, fy, 1.25, 'n', C.e);
-      });
-      if (k >= 1) {
-        say(ctx, 'barium-141', F.x(cx - 15), F.y(cy + 3.4), F.size(1.7, 6.5), { align: 'center', color: C.text, weight: 600 });
-        say(ctx, 'krypton-92', F.x(cx + 15), F.y(cy + 7.2), F.size(1.7, 6.5), { align: 'center', color: C.text, weight: 600 });
-        say(ctx, '3 neutrons', F.x(cx + 28), F.y(cy - 6.8), F.size(1.6, 6.2), { align: 'center', color: C.e, weight: 600 });
-      }
+    // N9: the split as it happens (`nuke-split.js`); at 3D On the plate keeps the words and the dress stands the nucleus up.
+    const u = p.last.n ? since(memOf(f, b), 'split', p.last.n, b.clock || 0) : -1;
+    paintScene(ctx, F, b, splitShapes(f, u, b.clock || 0));
+    const done = p.last.n && u >= SPLIT_DONE;
+    if (done) {
+      const R = splitRest(f);
+      say(ctx, 'barium-141', F.x(R.ba.x + R.Rb + 1), F.y(R.ba.y - R.Rb - 0.6), F.size(1.6, 6.2), { color: C.text, weight: 600 });
+      say(ctx, 'krypton-92', F.x(R.kr.x - R.Rk - 1), F.y(R.kr.y - R.Rk - 0.6), F.size(1.6, 6.2), { align: 'right', color: C.text, weight: 600 });
     }
-    foot(ctx, f, F, p.last.n && k >= 1 ? 'Split: barium-141, krypton-92 and 3 neutrons' : `Press "${f.runLabel}"`, p.last.n && k >= 1 ? C.text : C.dust, right);
+    say(ctx, 'Fuel atoms', F.x(4), F.y(wy + wh + 1.6), F.size(1.4, 5.6), { color: C.dim });
+    say(ctx, 'Fuel atoms', F.x(f.size.w - 4), F.y(wy + wh + 1.6), F.size(1.4, 5.6), { align: 'right', color: C.dim });
+    foot(ctx, f, F, done ? 'Split: barium-141, krypton-92 and 3 neutrons' : `Press "${f.runLabel}"`, done ? C.text : C.dust, right);
     return;
   }
-  // Chain: four generations as columns; bright amber fissions with neutron paths between generations (or stopped at rods).
+  // Chain: four generations as columns of fissions, with each fission's three neutrons flying to the next (or stopped at the rods). At
+  // 3D On the plate keeps the words and the rods; the dress stands the fissions and neutrons up.
   const gens = generations(p.last.absorbed, 4);
   const shown = p.last.n ? Math.min(4, Math.floor(k * 4.2) + 1) : 0;
   const colW = (f.size.w - 8) / 4;
   for (let g = 0; g < shown; g++) {
-    const x = 4 + colW * (g + 0.5); const n = gens[g];
-    const draw = Math.min(n, 27); const rows = Math.ceil(Math.sqrt(draw)) || 1; const step = Math.min(3.2, (wh - 9) / rows);
-    if (g < 3 && n > 0) {
-      const rodX = x + colW / 2;
-      const nextX = x + colW;
-      const cy = wy + (wh - 6) / 2;
-      ctx.strokeStyle = 'rgba(239,230,207,0.35)'; ctx.lineWidth = 1.2;
-      for (let b = -1; b <= 1; b++) {
-        const soaked = (b + 1) < p.last.absorbed;
-        ctx.beginPath(); ctx.moveTo(F.x(x + 2), F.y(cy)); ctx.lineTo(F.x(soaked ? rodX - 0.8 : nextX - 2), F.y(cy + b * 5)); ctx.stroke();
-      }
-      ctx.lineWidth = 1;
-      if (p.last.absorbed) box(ctx, F, rodX - 0.6, wy + 1, 1.2, wh - 6.5, '#686e78', '#8e95a0');
-    }
-    for (let i = 0; i < draw; i++) nucleon(ctx, F, x - (rows - 1) * step / 2 + (i % rows) * step, wy + 3.5 + Math.floor(i / rows) * step, Math.min(1.25, step * 0.42), 'p', C.alpha);
-    say(ctx, `${n} fission${n === 1 ? '' : 's'}`, F.x(x), F.y(wy + wh - 2.2), F.size(1.8, 6.8), { align: 'center', color: C.amber, weight: 700 });
+    const x = 4 + colW * (g + 0.5);
+    if (g < 3 && gens[g] > 0 && p.last.absorbed) box(ctx, F, x + colW / 2 - 0.6, wy + 1, 1.2, wh - 6.5, '#686e78', '#8e95a0');
+  }
+  paintScene(ctx, F, b, chainShapes(f, k, b.clock || 0));
+  for (let g = 0; g < shown; g++) {
+    const n = gens[g];
+    say(ctx, `${n} fission${n === 1 ? '' : 's'}`, F.x(4 + colW * (g + 0.5)), F.y(wy + wh - 2.2), F.size(1.8, 6.8), { align: 'center', color: C.amber, weight: 700 });
   }
   foot(ctx, f, F, p.last.n ? `Rods absorb ${p.last.absorbed} of each fission's 3 neutrons` : `Set the rods, then press "${f.runLabel}"`, C.dust, right);
 }
-registerFixture('nchain', {
+
+/**
+ * The chain at time `t`, `k` of the way through the last firing (0 to 1): each generation's fissions as uranium nuclei in a column, and
+ * from each column its three neutron paths, a neutron flying along each over and over: on to the next column, or into the rod that
+ * soaks it up. A scene (`lantern-scene.js`): flat at 3D Off, standing at 3D On.
+ */
+export function chainShapes(f, k, t) {
+  const p = f.props;
+  const out = [];
+  if (!p.last.n) return out;
+  const wy = 7.5; const wh = f.size.h - 15.5;
+  const gens = generations(p.last.absorbed, 4);
+  const shown = Math.min(4, Math.floor(k * 4.2) + 1);
+  const colW = (f.size.w - 8) / 4;
+  const path = fadeTo(C.e, 0.65);
+  for (let g = 0; g < shown; g++) {
+    const x = 4 + colW * (g + 0.5); const n = gens[g];
+    const draw = Math.min(n, 27); const rows = Math.ceil(Math.sqrt(draw)) || 1; const step = Math.min(3.2, (wh - 9) / rows);
+    if (g < 3 && n > 0) {
+      const rodX = x + colW / 2; const nextX = x + colW; const cy = wy + (wh - 6) / 2;
+      for (let j = -1; j <= 1; j++) {
+        const soaked = (j + 1) < p.last.absorbed;
+        const x1 = soaked ? rodX - 0.8 : nextX - 2; const y1 = cy + j * 5;
+        out.push({ t: 'seg', x0: x + 2, y0: cy, x1, y1, c: path, w: 0.2, z: 0.5 });
+        const u = (t * 0.7 + (j + 1) * 0.31 + g * 0.17) % 1;
+        out.push({ t: 'ball', x: lerp(x + 2, x1, u), y: lerp(cy, y1, u), r: 0.55, c: C.neutron, z: 0 });
+      }
+    }
+    const r = Math.min(1.25, step * 0.42);
+    for (let i = 0; i < draw; i++) out.push({ t: 'ball', x: x - (rows - 1) * step / 2 + (i % rows) * step, y: wy + 3.5 + Math.floor(i / rows) * step, r, c: C.alpha, z: 0 });
+  }
+  return out;
+}
+
+const chainHandler = {
   paint: paintChain,
   run: runChain,
   live: () => true,
   tapZones: f => rodKeys(f).map(z => ({ x0: z.x0, x1: z.x1, y0: z.y0, y1: z.y1, dial: 'rods', value: z.value }))
-});
+};
+/** The split stood up at 3D On: the scene from the moment "Fire Neutron" is pressed. */
+function splitDress(f, state, c) {
+  const scene = (fx, st, t, mem) => { const n = fx.props.last.n; const u = n ? since(mem, 'split', n, t) : -1; return splitShapes(fx, u, t); };
+  return sceneDress(f, state, c, scene, { caps: { ball: 280 } });
+}
+/** The chain stood up at 3D On: the same scene, timed from the moment "Fire Neutron" is pressed. */
+function chainDress(f, state, c) {
+  const scene = (fx, st, t, mem) => { const n = fx.props.last.n; return chainShapes(fx, n ? clamp(since(mem, 'fire', n, t) / 4, 0, 1) : 0, t); };
+  return sceneDress(f, state, c, scene, { caps: { ball: 140, seg: 12, ring: 1, disc: 1, glass: 1 } });
+}
+chainHandler.dress3d = (f, state, c) => (f.props.mode === 'split' ? splitDress(f, state, c) : chainDress(f, state, c));
+registerFixture('nchain', chainHandler);
 
 export { MASS };

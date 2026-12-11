@@ -5,7 +5,7 @@
 
 import {
   C, W, H, ground, jig, label, atom, electron, nucleon, bond, arrow, attraction, panel, readout, ring, line, disc, text, tag,
-  alpha, ph, lerp, win
+  alpha, ph, lerp, win, ball
 } from './draw.js';
 
 /* ---------- shared bits ---------- */
@@ -672,6 +672,66 @@ const nuclearNotation = {
   }
 };
 
+
+/* ---------- Cinder Halo: the carbon clock ---------- */
+
+/**
+ * A living tree keeps taking in carbon dioxide from the air, some of it made with carbon-14, so the carbon-14 in its wood holds steady
+ * as old ones decay. Once cut, nothing new comes in and the count only falls. The share of carbon-14 is drawn far larger than real.
+ */
+const carbonClock = {
+  dur: 9,
+  alt: 'A living tree takes in carbon dioxide, some with carbon-14, so the carbon-14 in its wood holds steady as old atoms decay to nitrogen-14; after the tree is cut nothing new arrives and the carbon-14 count falls.',
+  paint(ctx, p, clock) {
+    ground(ctx, clock);
+    const cut = p >= 0.5;
+    // The tree, then its stump and the cut log.
+    const tx = 150;
+    if (!cut) {
+      ctx.fillStyle = '#4a3a2c'; ctx.fillRect(tx - 12, 190, 24, 130);
+      disc(ctx, tx, 160, 62, '#3f5a2c');
+    } else {
+      ctx.fillStyle = '#4a3a2c'; ctx.fillRect(tx - 12, 300, 24, 20);
+      ctx.save(); ctx.translate(tx + 70, 308); ctx.rotate(-0.06); ctx.fillStyle = '#4a3a2c'; ctx.fillRect(-60, -10, 120, 20); ctx.restore();
+      tag(ctx, 'cut', tx, 268, { size: 18, color: C.amber, edge: C.amber });
+    }
+    // Carbon dioxide drifting in from the air while it lives: one in three made with carbon-14 (ringed).
+    if (!cut) for (let k = 0; k < 6; k++) {
+      const u = ((p * 9 * 0.35 + k / 6) % 1);
+      const x = lerp(20, tx - 30, u); const y = lerp(40 + (k % 3) * 22, 150, u);
+      ball(ctx, x - 13, y, 7, 'O'); ball(ctx, x + 13, y, 7, 'O'); ball(ctx, x, y, 9, 'C');
+      if (k % 3 === 0) ring(ctx, x, y, 13, C.amber, 2);
+    }
+    if (!cut) label(ctx, 'air: CO₂', 70, 26, { size: 18 });
+    // The wood, close up: carbon atoms; carbon-14 ringed; a decayed one is nitrogen-14.
+    panel(ctx, 340, 60, 270, 250, 'wood, close up');
+    line(ctx, tx + 14, 230, 340, 185, C.dim, 1, [4, 5]);
+    const slots = []; for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) slots.push([380 + c * 62, 120 + r * 50]);
+    // slot -> [arrives at p (0 = there from the start), carbon-14?, decays at p (null = never)]
+    const plan = [[0, 0, null], [0, 1, 0.66], [0, 0, null], [0, 0, null], [0, 0, null], [0, 0, null], [0, 1, 0.16], [0, 0, null],
+      [0, 0, null], [0, 0, null], [0, 1, null], [0, 0, null], [0, 0, null], [0.12, 0, null], [0.3, 1, 0.86], [0.42, 0, null]];
+    let c14 = 0;
+    plan.forEach(([arr, is14, dec], i) => {
+      if (arr && (p < arr || arr >= 0.5)) return;
+      const [sx, sy] = slots[i];
+      const slide = arr ? ph(p, arr, arr + 0.06) : 1;
+      const x = lerp(340, sx, slide);
+      const gone = dec != null && p >= dec;
+      if (gone) {
+        disc(ctx, x, sy, 13, '#5f7fa6');
+        text(ctx, 'N', x, sy, { size: 15, color: C.text, weight: 700 });
+        const k = ph(p, dec, dec + 0.08);
+        if (k < 1) electron(ctx, x + k * 50, sy - k * 40, 5);
+      } else {
+        ball(ctx, x, sy, 13, 'C');
+        if (is14) { ring(ctx, x, sy, 18, C.amber, 2.5); c14++; }
+      }
+    });
+    readout(ctx, 475, 334, `carbon-14: ${c14}`, { size: 18, color: C.amber, edge: C.amber });
+    label(ctx, 'not to scale', 556, 297, { size: 14, color: C.dim });
+  }
+};
+
 export const SCENES_MATTER = {
   'bond-molecule': bondMolecule,
   'same-elements': sameElements,
@@ -701,5 +761,6 @@ export const SCENES_MATTER = {
   'ligand-ring': ligandRing,
   'chiral-mirror': chiralMirror,
   'beta-decay': betaDecay,
-  'nuclear-notation': nuclearNotation
+  'nuclear-notation': nuclearNotation,
+  'carbon-clock': carbonClock
 };

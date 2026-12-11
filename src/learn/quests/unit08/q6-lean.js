@@ -168,6 +168,7 @@ export const STAGES = [
   {
     id: 's3-predict',
     title: 'Argon in the Vessel',
+    choice: { slot: 'guess', options: ['more', 'less', 'same'] },
     // A PREDICT STAGE: the vessel is not on the table. The guess is made here and comes back with the test.
     predict: true,
     prompt: 'If argon (an unreactive gas) is added at fixed volume, what happens to the amount of NH₃?',
@@ -184,7 +185,7 @@ export const STAGES = [
     ],
     check(state) {
       const card = Object.values(state.table.pieces).find(p => p.zone === 'slot:guess' && !p.hidden);
-      if (!card) return { ok: false, notYet: true, msg: 'Place a prediction card in the slot.' };
+      if (!card) return { ok: false, notYet: true, msg: 'Choose a prediction.' };
       return { ok: true };
     },
     onClear(state) {

@@ -188,6 +188,7 @@ export const STAGES = [
   {
     id: 's3-predict',
     title: 'How Much Changes?',
+    choice: { slot: 'guess', options: ['half', 'few', 'most', 'none'] },
     predict: true,
     prompt: 'How much of 1.0 M N₂O₄ turns into NO₂ when K = 0.0059 for N₂O₄ ⇌ 2 NO₂?',
     widget,
@@ -202,7 +203,7 @@ export const STAGES = [
       'Choose the prediction that best matches what you expect once the vessel reaches equilibrium.'
     ],
     check(state) {
-      if (!pieceIn(state.table, 'guess')) return { ok: false, notYet: true, msg: 'Place a prediction card in the slot.' };
+      if (!pieceIn(state.table, 'guess')) return { ok: false, notYet: true, msg: 'Choose a prediction.' };
       return { ok: true };
     },
     onClear(state) {

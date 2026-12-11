@@ -71,6 +71,7 @@ export const STAGES = [
   {
     id: 's1-predict',
     title: 'One Step or Two?',
+    choice: { slot: 'guess', options: ['one', 'two', 'same'] },
     // A PREDICT STAGE: the stacks are not on the table yet. The guess is made first, here, and comes back with the test.
     predict: true,
     prompt: 'Carbon can burn to CO₂ in one step or via CO in two steps: which route releases more total heat?',
@@ -91,7 +92,7 @@ export const STAGES = [
     ],
     check(state) {
       const card = Object.values(state.table.pieces).find(p => p.zone === 'slot:guess');
-      if (!card) return { ok: false, notYet: true, msg: 'Place a card in the slot.' };
+      if (!card) return { ok: false, notYet: true, msg: 'Choose a prediction.' };
       return { ok: true };
     },
     onClear(state) {

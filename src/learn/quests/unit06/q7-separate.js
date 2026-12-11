@@ -76,6 +76,7 @@ export const STAGES = [
   {
     id: 's1-predict',
     title: 'Through the Paper',
+    choice: { slot: 'guess', options: ['clean', 'same', 'less'] },
     // A PREDICT STAGE: the filter is not on the table yet. The guess is made first, here, and comes back with the test.
     predict: true,
     prompt: 'If you pour salty water through filter paper into a clean cup, what ends up in the cup?',
@@ -90,13 +91,13 @@ export const STAGES = [
       zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 124, y: 28 }, size: { w: 40, h: 15 } }] }
     }),
     hints: [
-      'Read the three prediction cards and drag your choice into the slot.',
+      'Read all three predictions before you pick one.',
       'Think about what filter paper can trap and whether dissolved salt is small enough to pass through.',
       'Pick what you expect to find in the cup after filtering.'
     ],
     check(state) {
       const card = Object.values(state.table.pieces).find(p => p.zone === 'slot:guess');
-      if (!card) return { ok: false, notYet: true, msg: 'Place a prediction card in the slot.' };
+      if (!card) return { ok: false, notYet: true, msg: 'Choose a prediction.' };
       return { ok: true };
     },
     onClear(state) {

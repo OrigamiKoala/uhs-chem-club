@@ -115,6 +115,7 @@ export const STAGES = [
   {
     id: 's2-predict',
     title: 'The Next Acid',
+    choice: { slot: 'guess', options: ['seven', 'above', 'below', 'thirteen'] },
     predict: true,
     noTour: true,
     prompt: 'What will the pH be at the equivalence point when 0.100 M acetic acid is titrated with 0.100 M sodium hydroxide?',
@@ -134,7 +135,7 @@ export const STAGES = [
       'Choose the outcome you expect to test on the titration curve next.'
     ],
     check(state) {
-      if (!pieceIn(state.table, 'guess')) return { ok: false, notYet: true, msg: 'Place a card in the slot.' };
+      if (!pieceIn(state.table, 'guess')) return { ok: false, notYet: true, msg: 'Choose a prediction.' };
       return { ok: true };
     },
     onClear(state) {
@@ -230,6 +231,7 @@ export const STAGES = [
   {
     id: 's5-dye',
     title: 'The Right Indicator',
+    choice: { slot: 'dye', options: ['c-methylOrange', 'c-methylRed', 'c-bromothymol', 'c-phenolphthalein'] },
     briefing: 'An indicator is a dye whose color depends on the pH.',
     prompt: 'Which indicator changes color at acetic acid’s equivalence point?',
     widget,
@@ -250,7 +252,7 @@ export const STAGES = [
     ],
     check(state) {
       const card = pieceIn(state.table, 'dye');
-      if (!card) return { ok: false, notYet: true, msg: 'Place a card in the slot.' };
+      if (!card) return { ok: false, notYet: true, msg: 'Choose an answer.' };
       const id = card.id.slice(2);
       if (RIGHT_DYE.includes(id)) return { ok: true };
       const w = indicatorWindowML(ACETIC_DYES, INDICATORS[id]);

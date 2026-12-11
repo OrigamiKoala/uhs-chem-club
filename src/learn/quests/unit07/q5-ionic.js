@@ -149,6 +149,7 @@ export const STAGES = [
   {
     id: 's2-predict',
     title: 'What Is Left in the Water',
+    choice: { slot: 'guess', options: ['gnone', 'gall', 'gleft', 'gspec', 'gmetal'] },
     predict: true,
     prompt: 'Which ions stay dissolved in the water after the precipitate settles?',
     widget,
@@ -164,7 +165,7 @@ export const STAGES = [
     ],
     check(state) {
       const card = Object.values(state.table.pieces).find(p => p.zone === 'slot:guess');
-      if (!card) return { ok: false, notYet: true, msg: 'Place a card in the prediction slot.' };
+      if (!card) return { ok: false, notYet: true, msg: 'Choose a prediction.' };
       return { ok: true };
     },
     onClear(state) {

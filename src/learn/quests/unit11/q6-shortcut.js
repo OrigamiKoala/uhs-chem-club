@@ -57,6 +57,7 @@ export const STAGES = [
   {
     id: 's1-lead',
     title: 'The Shortcut Path',
+    choice: { slot: 'ans', options: ['shortcut', 'usedUp', 'warms'] },
     predict: true,
     briefing: {
       speaker: SPEAKER,
@@ -89,7 +90,7 @@ export const STAGES = [
     ],
     check(state) {
       const card = Object.values(state.table.pieces).find(p => p.zone === 'slot:ans');
-      if (!card) return { ok: false, notYet: true, msg: 'Place one prediction card in "My prediction".' };
+      if (!card) return { ok: false, notYet: true, msg: 'Choose a prediction.' };
       return { ok: true };
     },
     onClear(state) {
@@ -107,6 +108,7 @@ export const STAGES = [
   {
     id: 's2-not-consumed',
     title: 'Still There at the End',
+    choice: { slot: 'ans', options: ['unchanged', 'usedUp', 'doubled'] },
     prompt: 'What happens to the amount of catalyst by the end of the run?',
     widget,
     table: rateTable({
@@ -153,7 +155,7 @@ export const STAGES = [
         return { ok: false, notYet: true, msg: 'Press "Run" on both vessels first to compare them.' };
       }
       const card = Object.values(state.table.pieces).find(p => p.zone === 'slot:ans');
-      if (!card) return { ok: false, notYet: true, msg: 'Place a card in "Answer".' };
+      if (!card) return { ok: false, notYet: true, msg: 'Choose an answer.' };
       if (card.id === 'usedUp') return { ok: false, msg: 'Check the Catalyst counter under Vessel 2 at the start and at the end.' };
       if (card.id === 'doubled') return { ok: false, msg: 'Catalyst particles are given back unchanged, not newly created.' };
       return { ok: true };
@@ -228,6 +230,7 @@ export const STAGES = [
   {
     id: 's4-catalyst-in-steps',
     title: 'Catalyst vs Intermediate',
+    choice: { slot: 'ans', options: ['Cl', 'ClO', 'O3'] },
     briefing: {
       speaker: SPEAKER,
       body: 'A catalyst enters one step and comes back out in a later step. An intermediate is made in one step and used up in a later step.'
@@ -260,7 +263,7 @@ export const STAGES = [
     ],
     check(state) {
       const card = Object.values(state.table.pieces).find(p => p.zone === 'slot:ans');
-      if (!card) return { ok: false, notYet: true, msg: 'Place a card in "Answer".' };
+      if (!card) return { ok: false, notYet: true, msg: 'Choose an answer.' };
       if (card.id === 'ClO') return { ok: false, msg: 'ClO is made in Step 1 and used up in Step 2, which makes it an intermediate, not a catalyst.' };
       if (card.id === 'O3') return { ok: false, msg: 'O₃ is consumed permanently to form O₂.' };
       return { ok: true };

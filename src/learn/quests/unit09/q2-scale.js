@@ -93,6 +93,7 @@ export const STAGES = [
   {
     id: 's1-steps',
     title: 'Reading the Steps',
+    choice: { slot: 'ans', options: ['rises1', 'falls1', 'halves', 'rises10'] },
     briefing: {
       speaker: 'Vess',
       body: 'The pH meter reads how much H₃O⁺ a solution holds. The lower the pH, the more H₃O⁺.'
@@ -309,6 +310,7 @@ export const STAGES = [
   {
     id: 's5-chain',
     title: 'Diluting Again and Again',
+    choice: { slot: 'ans', options: ['past7', 'near7', 'near14'] },
     prompt: 'What happens to the pH of hydrochloric acid as you keep diluting it?',
     widget,
     table: (() => {
@@ -351,6 +353,7 @@ export const STAGES = [
   {
     id: 's6-predict',
     title: 'Warm Water',
+    choice: { slot: 'guess', options: ['seven', 'above', 'below', 'zero'] },
     predict: true,
     noTour: true,
     prompt: 'Which best describes the pH of pure water after it is warmed to 50 °C?',
@@ -374,7 +377,7 @@ export const STAGES = [
     ],
     check(state) {
       const card = pieceIn(state.table, 'guess');
-      if (!card) return { ok: false, notYet: true, msg: 'Place a card in the slot.' };
+      if (!card) return { ok: false, notYet: true, msg: 'Choose a prediction.' };
       return { ok: true };
     },
     onClear(state) {

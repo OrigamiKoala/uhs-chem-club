@@ -105,6 +105,7 @@ export const STAGES = [
   {
     id: 's2-predict',
     title: 'Spark or Tank?',
+    choice: { slot: 'guess', options: ['spark', 'tank', 'same'] },
     // A PREDICT STAGE: the blocks are not on the table yet. The guess is made first, here, and comes back with the test.
     predict: true,
     prompt: 'Which warms a frozen pipe valve more: a welding spark or a warm water tank?',
@@ -125,7 +126,7 @@ export const STAGES = [
     ],
     check(state) {
       const card = Object.values(state.table.pieces).find(p => p.zone === 'slot:guess');
-      if (!card) return { ok: false, notYet: true, msg: 'Place a card in the slot.' };
+      if (!card) return { ok: false, notYet: true, msg: 'Choose a prediction.' };
       return { ok: true };
     },
     onClear(state) {
@@ -143,6 +144,7 @@ export const STAGES = [
   {
     id: 's3-spark-tank',
     title: 'The Spark and the Tank',
+    choice: { slot: 'answer', options: ['pick-spark', 'pick-tank'] },
     prompt: 'Which source warms the frozen valve more: the welding spark or the warm tank?',
     widget,
     table: heatTable({
@@ -163,7 +165,7 @@ export const STAGES = [
     ],
     check(state) {
       const pick = Object.values(state.table.pieces).find(p => p.zone === 'slot:answer');
-      if (!pick) return { ok: false, notYet: true, msg: 'Place your answer in the slot first.' };
+      if (!pick) return { ok: false, notYet: true, msg: 'Choose an answer first.' };
       const r = blockRead(state.table, 'valve');
       if (!r.joined) return { ok: false, notYet: true, msg: 'Now join the frozen valve to a source and read its thermometer.' };
       if (pick.id === 'pick-tank' && r.T >= 30) return { ok: true };

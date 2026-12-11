@@ -20,7 +20,7 @@
 
 import { createRunner, stateFromScript } from '../../engine/stagerunner.js';
 import { remember, recall } from '../../engine/predict.js';
-import { nukeTable, ncountFixture, keptCount, nsrc, nshield, ntissueFixture, nchoiceFixture, chosenIndex, note, plaqueFixture } from '../../table/kits/nuke.js';
+import { nukeTable, ncountFixture, keptCount, nsrc, nshield, ntissueFixture, nchoiceFixture, chosenIndex, note, plaqueFixture, nstopFixture } from '../../table/kits/nuke.js';
 import { commas } from '../../table/kits/nuke-draw.js';
 
 export const meta = { stageCount: 6 };
@@ -146,6 +146,7 @@ export const STAGES = [
   {
     id: 's3-predict',
     title: 'Through or Not',
+    choice: { slot: 'guess', options: ['g-alpha', 'g-beta', 'g-gamma'] },
     predict: true,
     prompt: 'Which radiation do you expect to pass most easily through paper and aluminum?',
     widget,
@@ -166,7 +167,7 @@ export const STAGES = [
       'Decide whether mass or charge makes radiation more likely to be stopped by matter.'
     ],
     check(state) {
-      if (!inSlot(state, 'guess')) return { ok: false, notYet: true, msg: 'Drag a prediction card into the slot.' };
+      if (!inSlot(state, 'guess')) return { ok: false, notYet: true, msg: 'Choose a prediction.' };
       return { ok: true };
     },
     onClear(state) {
@@ -178,7 +179,7 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 4: Test shields (with lead too) */
   (() => {
-    const R = ncountFixture('rig', { x: 100, y: 24 }, { shields: true, h: 42, title: 'Counter, with a shield slot' });
+    const R = ncountFixture('rig', { x: 74, y: 21 }, { shields: true, w: 60, h: 38, title: 'Counter, with a shield slot' });
     const guess = () => GUESS[recall(QUEST_KEY)];
     return {
       id: 's4-shields',
@@ -196,7 +197,7 @@ export const STAGES = [
           nsrc('src-g', 'co60s', { x: 12, y: 38 }, { text: 'Gamma source' }),
           ...SHIELD_ROW()
         ],
-        fixtures: [R.fixture],
+        fixtures: [R.fixture, nstopFixture('stop', { x: 127, y: 21 }, { of: 'rig', w: 42, h: 38 })],
         zones: { slots: [R.slot, R.shieldSlot, { id: 'ans', label: 'Answer: passes aluminum', at: { x: 36, y: 53 }, size: { w: 26, h: 11 } }] }
       }),
       hints: [
@@ -260,7 +261,7 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 6: Mixed source (replaces redundant s8) */
   (() => {
-    const R = ncountFixture('rig', { x: 78, y: 23 }, { shields: true, w: 68, h: 40, title: 'Counter, with a shield slot' });
+    const R = ncountFixture('rig', { x: 72, y: 17 }, { shields: true, w: 56, h: 32, title: 'Counter, with a shield slot' });
     return {
       id: 's6-mixed',
       title: 'The Mixed Source',
@@ -273,6 +274,7 @@ export const STAGES = [
         ],
         fixtures: [
           R.fixture,
+          nstopFixture('stop', { x: 72, y: 49 }, { of: 'rig', w: 56, h: 26 }),
           plaqueFixture('bg', 'Reference', { x: 131, y: 12 }, ['Background: ~25/min'], { w: 30 }),
           nchoiceFixture('ans', 'Source M gives off', { x: 131, y: 44 }, { options: ['Alpha only', 'Beta and gamma', 'Alpha and gamma', 'Alpha and beta'], w: 30 })
         ],

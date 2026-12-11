@@ -186,6 +186,7 @@ export const STAGES = [
   {
     id: 's2-predict',
     title: 'Same Atoms',
+    choice: { slot: 'guess', options: ['alike', 'differ', 'higher'] },
     // A PREDICT STAGE: the tester is not on the table yet. The guess is made first, here, and comes back with the test.
     predict: true,
     prompt: 'Quartz and glass are both made of silicon and oxygen—how will each behave when heated?',
@@ -200,13 +201,13 @@ export const STAGES = [
       zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 124, y: 26 }, size: { w: 40, h: 15 } }] }
     }),
     hints: [
-      'Read the three prediction cards and drag your choice into the slot.',
+      'Read all three predictions before you pick one.',
       'Think about what quartz and glass share (the same atoms) and what could still differ (how those atoms are arranged).',
       'Pick how you expect quartz and glass to melt as they heat up.'
     ],
     check(state) {
       const card = Object.values(state.table.pieces).find(p => p.zone === 'slot:guess');
-      if (!card) return { ok: false, notYet: true, msg: 'Place a prediction card in the slot.' };
+      if (!card) return { ok: false, notYet: true, msg: 'Choose a prediction.' };
       return { ok: true };
     },
     onClear(state) {
@@ -263,6 +264,7 @@ export const STAGES = [
     return {
       id: 's3b-why-amorphous',
       title: 'Why Glass Softens Gradually',
+      choice: { slot: 'why', options: ['same', 'atoms', 'weak'] },
       prompt: 'Why does crystalline quartz melt at one sharp temperature while amorphous glass softens over a range?',
       widget,
       table: matterTable({
@@ -279,7 +281,7 @@ export const STAGES = [
       check(state) {
         const t = state.table;
         const card = choices.find(c => t.pieces[c.id].zone === 'slot:why');
-        if (!card) return { ok: false, notYet: true, msg: 'Place an explanation card in the slot.' };
+        if (!card) return { ok: false, notYet: true, msg: 'Choose an explanation.' };
         if (card.id === 'same') return { ok: true };
         if (card.id === 'atoms') return { ok: false, msg: 'Quartz and fused silica glass are made of the exact same Si and O atoms.' };
         return { ok: false, msg: 'Glass is still a rigid solid up to over 1000 °C—its atoms are strongly bonded, just without a repeating pattern.' };

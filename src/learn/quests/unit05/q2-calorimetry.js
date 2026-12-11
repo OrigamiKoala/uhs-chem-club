@@ -98,6 +98,7 @@ export const STAGES = [
   {
     id: 's1-predict',
     title: 'Water or Iron?',
+    choice: { slot: 'guess', options: ['water', 'iron', 'same'] },
     // A PREDICT STAGE: the cups are not on the table yet. The guess is made first, here, and comes back with the test.
     predict: true,
     prompt: 'With the same heat added to 100 g of water and 100 g of iron, which reaches a higher temperature?',
@@ -118,7 +119,7 @@ export const STAGES = [
     ],
     check(state) {
       const card = Object.values(state.table.pieces).find(p => p.zone === 'slot:guess');
-      if (!card) return { ok: false, notYet: true, msg: 'Place a card in the slot.' };
+      if (!card) return { ok: false, notYet: true, msg: 'Choose a prediction.' };
       return { ok: true };
     },
     onClear(state) {
@@ -271,6 +272,7 @@ export const STAGES = [
     return {
       id: 's4-fitting',
       title: 'Naming a Metal',
+      choice: { slot: 'answer', options: ['al', 'fe', 'cu', 'ag'] },
       briefing: { speaker: SPEAKER, body: 'Every metal has a unique specific heat capacity. Drop the hot fitting into the water bath, calculate its c, and match it to the table.' },
       prompt: 'Which metal is the hot pipe fitting made of?',
       widget,
@@ -300,7 +302,7 @@ export const STAGES = [
       check(state) {
         const t = state.table;
         const p = Object.values(t.pieces).find(q => q.zone === 'slot:answer');
-        if (!p) return { ok: false, notYet: true, msg: 'Place a metal card in the slot.' };
+        if (!p) return { ok: false, notYet: true, msg: 'Choose a metal.' };
         if (p.id === 'cu') return { ok: true };
         const trial = t.pieces.fitting.props.trial;
         if (!trial) return { ok: false, msg: 'Test the fitting in the cup first.' };

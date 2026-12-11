@@ -204,6 +204,7 @@ export const STAGES = [
   {
     id: 's3-predict',
     title: 'Melting and Boiling',
+    choice: { slot: 'guess', options: ['break', 'whole', 'melts'] },
     // A PREDICT STAGE: no instrument. The guess is made first, here, and comes back with the test.
     predict: true,
     prompt: 'What happens to water molecules when ice melts into liquid and boils into steam?',
@@ -218,13 +219,13 @@ export const STAGES = [
       zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 124, y: 24 }, size: { w: 40, h: 15 } }] }
     }),
     hints: [
-      'Read the three prediction cards and drag your choice into the "My prediction" slot.',
+      'Read all three predictions before you pick one.',
       'Think about what stays the same and what changes as water turns from ice to liquid to steam.',
       'Pick what you expect to happen to each individual water molecule.'
     ],
     check(state) {
       const card = Object.values(state.table.pieces).find(p => p.zone === 'slot:guess');
-      if (!card) return { ok: false, notYet: true, msg: 'Place a prediction card in the slot.' };
+      if (!card) return { ok: false, notYet: true, msg: 'Choose a prediction.' };
       return { ok: true };
     },
     onClear(state) {
@@ -296,6 +297,7 @@ export const STAGES = [
     return {
       id: 's5-forces',
       title: 'What Holds the Ice',
+      choice: { slot: 'holds', options: ['inside', 'between', 'slow'] },
       briefing: {
         speaker: SPEAKER,
         see: 'imf-bond',
@@ -315,7 +317,7 @@ export const STAGES = [
       check(state) {
         const t = state.table;
         const card = Object.keys(S5_CARDS).find(id => t.pieces[id].zone === 'slot:holds');
-        if (!card) return { ok: false, notYet: true, msg: 'Place a card in the "Holds the ice" slot.' };
+        if (!card) return { ok: false, notYet: true, msg: 'Choose what holds the ice.' };
         const readCount = Object.keys(t.pieces.ja.props.reads || {}).length;
         if (card === 'between') return { ok: true };
         if (card === 'inside') {

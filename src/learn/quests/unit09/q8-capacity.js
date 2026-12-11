@@ -92,6 +92,7 @@ export const STAGES = [
   {
     id: 's1-predict',
     title: 'Which Form?',
+    choice: { slot: 'guess', options: ['acid', 'right', 'wrong', 'base'] },
     predict: true,
     noTour: true,
     prompt: 'Which form of acetic acid is there more of at pH 3, and which at pH 6?',
@@ -112,7 +113,7 @@ export const STAGES = [
     ],
     check(state) {
       const card = pieceIn(state.table, 'guess');
-      if (!card) return { ok: false, notYet: true, msg: 'Place a card in the slot.' };
+      if (!card) return { ok: false, notYet: true, msg: 'Choose a prediction.' };
       return { ok: true };
     },
     onClear(state) {

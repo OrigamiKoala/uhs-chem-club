@@ -92,6 +92,7 @@ export const STAGES = [
   {
     id: 's2-predict',
     title: 'Whose Electrons',
+    choice: { slot: 'guess', options: ['g-each', 'g-nh3', 'g-cu'] },
     predict: true,
     prompt: 'Which electrons form the bond between ammonia and a copper(II) ion?',
     widget,
@@ -111,7 +112,7 @@ export const STAGES = [
     ],
     check(state) {
       const card = Object.values(state.table.pieces).find(p => p.zone === 'slot:guess');
-      if (!card) return { ok: false, notYet: true, msg: 'Place a prediction card in the slot.' };
+      if (!card) return { ok: false, notYet: true, msg: 'Choose a prediction.' };
       return { ok: true };
     },
     onClear(state) {

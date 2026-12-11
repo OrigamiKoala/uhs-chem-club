@@ -196,6 +196,7 @@ export const STAGES = [
   {
     id: 's5-predict',
     title: 'The Mirror',
+    choice: { slot: 'guess', options: ['g-always', 'g-never', 'g-depends'] },
     predict: true,
     briefing: { speaker: SPEAKER, body: 'Your left hand is the mirror image of your right, yet rotating it never makes it fit a right glove. Test whether molecules can work the same way.' },
     prompt: 'Can a molecule\'s mirror image always be rotated until it matches the original?',
@@ -215,7 +216,7 @@ export const STAGES = [
       'Make your best prediction — you will test a molecule with four different groups on the mirror rig next.'
     ],
     check(state) {
-      if (!inSlot(state, 'guess')) return { ok: false, notYet: true, msg: 'Place a prediction card in the slot.' };
+      if (!inSlot(state, 'guess')) return { ok: false, notYet: true, msg: 'Choose a prediction.' };
       return { ok: true };
     },
     onClear(state) {

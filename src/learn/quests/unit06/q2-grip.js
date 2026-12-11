@@ -175,6 +175,7 @@ export const STAGES = [
     return {
       id: 's2-dipole',
       title: 'A Polar Molecule',
+      choice: { slot: 'why', options: ['polar', 'cloud', 'heavier'] },
       briefing: {
         speaker: SPEAKER,
         see: 'dipole-line',
@@ -188,14 +189,14 @@ export const STAGES = [
         zones: { slots: [probe.slot, { id: 'why', label: 'Reason', at: { x: 125, y: 51 }, size: { w: 42, h: 16 } }] }
       }),
       hints: [
-        'Separate HCl and Kr in the probe, then place one reason card in the slot.',
+        'Separate HCl and Kr in the probe, then choose a reason.',
         'Compare the molar masses on the cards and notice what appears on HCl in the probe window.',
         'Krypton has more mass and a larger cloud, so look at what extra feature HCl has.'
       ],
       check(state) {
         const t = state.table;
         const card = reasons.find(c => t.pieces[c.id].zone === 'slot:why');
-        if (!card) return { ok: false, notYet: true, msg: 'Place a reason card in the slot.' };
+        if (!card) return { ok: false, notYet: true, msg: 'Choose a reason.' };
         if (t.pieces.hcl.props.grip == null || t.pieces.kr.props.grip == null) {
           return { ok: false, msg: 'Separate both HCl and Kr in the probe first.' };
         }
@@ -215,6 +216,7 @@ export const STAGES = [
   {
     id: 's3-predict',
     title: 'Which Attracts More?',
+    choice: { slot: 'guess', options: ['heavier', 'lighter', 'same'] },
     // A PREDICT STAGE: the probe is not on the table yet. The guess is made first, here, and comes back with the test.
     predict: true,
     prompt: 'Which needs more energy to separate a mole: water (18 g/mol) or hydrogen sulfide (34 g/mol)?',
@@ -229,13 +231,13 @@ export const STAGES = [
       zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 124, y: 26 }, size: { w: 40, h: 15 } }] }
     }),
     hints: [
-      'Drag one of the three prediction cards into the slot.',
+      'Read all three predictions before you pick one.',
       'Think about what the last two stages showed about cloud size and permanent dipoles.',
       'Pick which molecule you expect to need more energy to separate.'
     ],
     check(state) {
       const card = Object.values(state.table.pieces).find(p => p.zone === 'slot:guess');
-      if (!card) return { ok: false, notYet: true, msg: 'Place a prediction card in the slot.' };
+      if (!card) return { ok: false, notYet: true, msg: 'Choose a prediction.' };
       return { ok: true };
     },
     onClear(state) {
@@ -392,6 +394,7 @@ export const STAGES = [
     return {
       id: 's7-bond',
       title: 'An Attraction and a Bond',
+      choice: { slot: 'cmp', options: ['same', 'twice', 'twenty'] },
       prompt: 'How does the energy to break both O–H bonds in a mole of water compare with separating water molecules?',
       widget,
       table: matterTable({
@@ -401,14 +404,14 @@ export const STAGES = [
         zones: { slots: [probe.slot, { id: 'cmp', label: 'Comparison', at: { x: 140, y: 34 }, size: { w: 42, h: 15 } }] }
       }),
       hints: [
-        'Pull the O–H bond dial to measure one bond, separate water in the probe, then place a comparison card in the slot.',
+        'Pull the O–H bond dial to measure one bond, separate water in the probe, then choose a comparison.',
         'Compare the energy for a mole of O–H bonds with the probe reading for water, and count the O–H bonds in H₂O.',
         'Each water molecule has two O–H bonds, so account for both before comparing with the probe reading.'
       ],
       check(state) {
         const t = state.table;
         const card = choices.find(c => t.pieces[c.id].zone === 'slot:cmp');
-        if (!card) return { ok: false, notYet: true, msg: 'Place a comparison card in the slot.' };
+        if (!card) return { ok: false, notYet: true, msg: 'Choose a comparison.' };
         const r = probeRead(t, 'probe');
         if (!r.pulled) return { ok: false, msg: 'Separate water in the probe first.' };
         if (card.id === 'twenty') return { ok: true };

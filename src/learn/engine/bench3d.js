@@ -1087,7 +1087,10 @@ export class BenchViewer3D {
     const strip = rect(document.querySelector('.lq-tstrip'));
     if (strip) out.top = Math.max(base.hud, Math.ceil(strip.bottom) + 6);
     const dock = rect(document.querySelector('.lq-tdock-row')) || rect(document.querySelector('.lq-tdock'));
-    if (dock) out.bottom = Math.max(0, Math.ceil(vp.h - dock.top) + 6);
+    // The choice bar (`frame.js` `setChoice`) stands over the dock's keys: the table is framed above it, never under it.
+    const choice = rect(document.querySelector('.lq-tchoice .lq-pickbar:not([hidden])'));
+    const top = Math.min(dock ? dock.top : Infinity, choice ? choice.top : Infinity);
+    if (Number.isFinite(top)) out.bottom = Math.max(0, Math.ceil(vp.h - top) + 6);
     // The briefing docks down one edge on stage 1 (and only there, plan §2): the
     // table belongs in the rest of the width.
     const modal = document.getElementById?.('modal-container');

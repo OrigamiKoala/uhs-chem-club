@@ -147,6 +147,7 @@ export const STAGES = [
     const rack = shelf('rack', ['1s', '2s', '2p', '3s'], SHELF_AT, { pre: rackFor(8), locked: true, readout: false });
     return {
       title: 'Writing Oxygen',
+      choice: { slot: 'reads', options: ['p4', 'p6', 'p5', 's4'] },
       briefing: {
         speaker: SPEAKER,
         body: 'An electron configuration lists each subshell that holds electrons, followed by a small raised number saying how many it holds. 1s² means two electrons in the 1s subshell.'
@@ -162,7 +163,7 @@ export const STAGES = [
         zones: { slots: [{ id: 'reads', label: 'Oxygen', at: { x: 112, y: 24 }, size: { w: 28, h: 13 } }] }
       }),
       hints: [
-        'The diagram shows oxygen\'s eight electrons as arrows; drag one card into the slot.',
+        'The diagram shows oxygen\'s eight electrons as arrows; pick the configuration that matches it.',
         'Count the arrows in each row of the diagram.',
         'Each raised number on a card must equal the number of arrows in the row that card names.'
       ],
@@ -170,7 +171,7 @@ export const STAGES = [
         const t = state.table;
         const r = readOf(t, 'rack');
         const card = Object.values(t.pieces).find(p => p.kind === 'ccard' && p.zone === 'slot:reads');
-        if (!card) return { ok: false, notYet: true, msg: 'Put a card in the slot.' };
+        if (!card) return { ok: false, notYet: true, msg: 'Choose an answer.' };
         if (card.label !== r.config) return { ok: false, msg: 'A raised number on that card is not the number of arrows in the row it names.' };
         return { ok: true };
       },
@@ -202,12 +203,12 @@ export const STAGES = [
       }
     }),
     hints: [
-      'Drag one of the two cards into the slot.',
+      'Read both predictions before you pick one.',
       'The third shell still has its five 3d orbitals empty, and the fourth shell has not been started.',
       'A prediction is not graded, so choose the one you think is most likely.'
     ],
     check(state) {
-      if (!state.table.prediction?.token) return { ok: false, notYet: true, msg: 'Put a card in the slot.' };
+      if (!state.table.prediction?.token) return { ok: false, notYet: true, msg: 'Choose a prediction.' };
       return { ok: true };
     },
     onClear(state) {
