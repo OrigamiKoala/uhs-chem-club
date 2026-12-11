@@ -28,6 +28,24 @@ Add a separate stage to the beginning introducing the idea of reverse reactions 
 
 ![alt text](image-7.png) The ratio board is very confusing - please modify it so it is super intuitive and update the tour with clear language. Also, fix all the overlap issues.
 
+![alt text](image-8.png) Instead of just having spheres for the butane and isobutane amounts, have cards that say ``[butane]`` and   ``[isobutane]``. Also, the graphs are very confusing, and there are tons of overlap - the graphs should be simple. No need for the 3D part - the bars can stay 2D displays.
+
+![alt text](image-14.png) Instead of a ring, when two molecules meet there should be a small visible explosion-like thing. Remove the reference to the ring in the tour. Don't yet introduce the idea that molecules have to collide to react - that is for quicklight. There is too much going on right now - you have to remove that so the stage focuses on only one concept.
+
+![alt text](image-15.png) This coefficient becomes powers idea is very confusing. Add an explainer animation showing the equation H2 + I2 -> 2HI, then the terms rearrange to form the expression for the equilibrium constant one by one. Basically, it starts with the equation on the left side. The HI moves from the equation display to the right side, and the 2 floats upward to become the exponent. Then, the H2 and I2 move underneath a fraction bar. Repeat this animation in the Vess debrief.
+
+![alt text](image-16.png) For this kit, remove the entire text section on the display that says "___ K, mol, or atom for a gas, ... forward rate, reverse rate."
+
+![alt text](image-17.png) This explanation sentence is so confusing. Instead, reword it to "Solids Are Left Out. Only the CO₂ gas pressure matches across vessels. Adding more pure solid does not change its concentration (density), so solids are left out of K." Don't introduce Kp yet, just stay with Kc.
+
+![alt text](image-18.png) Rephrase to "K From a Vessel. Using the equilibrium pressures with 2 as the exponent for [NO2] gives K = 6.7. No matter the initial concentrations, the reaction will always reach the same K at equilibrium."
+
+
+
+
+
+
+
 
 
 
