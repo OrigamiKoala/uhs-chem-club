@@ -6,7 +6,7 @@
  */
 
 import { TAR_LEVEL } from './site-plan.js';
-import { addPatch } from '../gpu/patch.js';
+import { addPatch, sharedUniforms } from '../gpu/patch.js';
 import { noise127 } from '../gpu/tsl-lib.js';
 import { float, vec4, uniform, positionWorld, smoothstep, mix } from 'three/tsl';
 
@@ -18,7 +18,7 @@ import { float, vec4, uniform, positionWorld, smoothstep, mix } from 'three/tsl'
 export function tarLine(material, { reach = 0.45, dark = 0.8, gloss = 0.12 } = {}) {
   if (!material || material.userData.tarLine) return material;
   material.userData.tarLine = true;
-  const U = { level: uniform(TAR_LEVEL), reach: uniform(reach), dark: uniform(dark), gloss: uniform(gloss) };
+  const { U, share } = sharedUniforms('tarline', [reach, dark, gloss], () => ({ level: uniform(TAR_LEVEL), reach: uniform(reach), dark: uniform(dark), gloss: uniform(gloss) }));
   let k = null;
   const tarK = () => k || (k = (() => {
     const w = positionWorld;
@@ -27,6 +27,7 @@ export function tarLine(material, { reach = 0.45, dark = 0.8, gloss = 0.12 } = {
   })());
   addPatch(material, {
     key: 'tarline',
+    share,
     setup() { k = null; },
     color: c => vec4(c.rgb.mul(float(1.0).sub(tarK().mul(U.dark))), c.a),
     roughness: r => mix(r, U.gloss, tarK())

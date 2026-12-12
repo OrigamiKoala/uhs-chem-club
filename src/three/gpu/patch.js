@@ -28,8 +28,17 @@
  * and a `key` naming it. Every hook is called ONCE per material (the graph is memoised), and again only when
  * the material's version or the set of maps it carries changes, so a patch builds its nodes freely.
  *
- * A patched material gets a program key with its own uuid in it: nodes hold per-material uniforms, and two
- * materials whose graphs merely look alike must never share one built program (and so one set of uniforms).
+ * SHARING A BUILD. `WebGPURenderer` turns a material's node graph into shader code in JavaScript, on the main
+ * thread, once per program key (about 10 ms a material). Two materials with the same key share that build, and
+ * so share its uniform NODES: each draw re-reads a node that follows the drawn material (`materialColor`,
+ * `liveTexture`, `slotUv`, `onObjectUpdate`), but a plain `uniform()` or texture node is read as it is. So a
+ * patch says what its nodes depend on in `share`, a string: two patches with the same `key` and `share` must
+ * build the same code from the same plain uniform and texture nodes (given the same stock material settings,
+ * which three keys by itself). A patch whose uniforms are made per call either caches them by its parameters
+ * and names those in `share`, or leaves `share` out. A material with any patch that leaves it out keys on its
+ * own uuid and is built alone, which is always correct and costs a build. Without sharing, Tallow's 150
+ * materials were 150 builds of 25 distinct shaders. `verify:shaders` builds every pair of materials that share
+ * a key and fails unless their code and plain uniforms are the same.
  * Material.clone does not carry patches (it never carried `onBeforeCompile` either): patch the clone too.
  */
 
@@ -37,7 +46,7 @@ import * as THREE from 'three';
 import { TextureNode, NodeUpdateType } from 'three/webgpu';
 import {
   materialColor, materialRoughness, materialMetalness, materialEmissive, materialNormal, materialAO,
-  vec4, vec3, uv, uniform, attribute, positionLocal, nodeObject
+  vec4, vec3, uv, uniform, attribute, positionLocal, nodeObject, normalMap, materialReference
 } from 'three/tsl';
 
 const SLOTS = ['colorNode', 'roughnessNode', 'metalnessNode', 'emissiveNode', 'normalNode', 'positionNode', 'aoNode'];
@@ -109,12 +118,24 @@ function compose(material, st) {
   out.roughnessNode = run('roughness', st.base.roughnessNode);
   out.metalnessNode = run('metalness', st.base.metalnessNode);
   out.emissiveNode = run('emissive', st.base.emissiveNode);
-  out.normalNode = run('normal', st.base.normalNode);
+  // Three's own normal map reads its transform as a uniform set once for the first material (and outside the uv
+  // hook): a shared build reads the drawn material's instead (liveNormal), unless the material sets its own.
+  const shared = st.list.every(p => typeof p.share === 'string');
+  const normalStart = st.base.normalNode ?? (shared ? liveNormal(material) : null);
+  out.normalNode = run('normal', normalStart);
   out.positionNode = run('position', st.base.positionNode);
   out.aoNode = run('ao', st.base.aoNode);
   st.memo = out;
   st.sig = sig;
   return out;
+}
+
+/** The material's normal map as three draws it (MaterialNode.NORMAL), sampled live; null without one. */
+function liveNormal(material) {
+  if (!material.normalMap) return null;
+  const n = normalMap(liveTexture(material, 'normalMap'), materialReference('normalScale', 'vec2'));
+  n.normalMapType = material.normalMapType;
+  return n;
 }
 
 const defaults = {
@@ -141,12 +162,12 @@ function install(material) {
       set(v) { st.base[slot] = v; st.memo = null; }
     });
   }
-  // Program key: this material's own (see the header).
+  // Program key: shared when every patch says what its nodes depend on, else this material's own (see the header).
   Object.defineProperty(material, 'customProgramCacheKey', {
     configurable: true,
     enumerable: true,
     writable: true,
-    value: () => `gpu-patch:${material.uuid}:${st.list.map(p => p.key).join('|')}`
+    value: () => programKey(material, st)
   });
 
   // Lighting and uv hooks go in at build time, on the node material three makes from this one.
@@ -158,20 +179,25 @@ function install(material) {
       for (const p of st.list) p.setup?.(builder, material);
       if (this.fog && builder.fogNode) for (const p of st.list) if (p.fog) builder.fogNode = p.fog(builder, material);
       const uvPatch = [...st.list].reverse().find(p => p.uv);
-      if (uvPatch) {
-        // Texture nodes are set up after this returns (NodeBuilder.build), so the hook stays on this
-        // builder's context, which belongs to this one build.
-        const ctx = builder.context;
-        const prevGetUV = ctx.getUV;
-        const slots = uvPatch.slots || ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap'];
-        ctx.getUV = tex => {
-          const v = tex.value;
-          if (tex.isMaterialTextureNode ? slots.includes(tex.prop) : slots.some(k => material[k] && v === material[k])) {
-            return uvPatch.uv(tex, material);
-          }
-          return prevGetUV ? prevGetUV(tex) : tex.getDefaultUV();
-        };
-      }
+      const uvSlots = uvPatch ? (uvPatch.slots || ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap']) : [];
+      // Texture nodes are set up after this returns (NodeBuilder.build), so the hook stays on this builder's
+      // context, which belongs to this one build. Every map of the material is read through it: at its patched uv
+      // if a patch moves it, through its transform as the drawn material holds it (liveMatrix), so a build shared
+      // by several materials reads each one's own transform.
+      const ctx = builder.context;
+      const prevGetUV = ctx.getUV;
+      ctx.getUV = tex => {
+        const slot = tex.isMaterialTextureNode ? tex.prop : MAP_SLOTS.find(k => material[k] && tex.value === material[k]);
+        if (!slot) return prevGetUV ? prevGetUV(tex) : tex.getDefaultUV();
+        const base = uvSlots.includes(slot) ? uvPatch.uv(tex, material)
+          : prevGetUV ? prevGetUV(tex) : uv(material[slot].channel || 0);
+        // A live sample transforms itself, per draw (MaterialTextureNode.update).
+        if (tex.isMaterialTextureNode) return base;
+        // Three's map node would apply its texture's matrix as a uniform set once: switched off (the node is
+        // this material's own, cached by three, so it stays off), and applied here instead.
+        tex.setUpdateMatrix(false);
+        return liveMatrix(slot).mul(vec3(base, 1.0)).xy;
+      };
       return Object.getPrototypeOf(this).setup.call(this, builder);
     }
   });
@@ -211,6 +237,54 @@ function install(material) {
     }
   });
   return st;
+}
+
+/**
+ * A map's uv transform, read from the material being drawn (and brought up to date, as three's texture node did).
+ * Three's own texture node holds its texture's matrix in a uniform set once, which is right only for the material
+ * the build was made for; a shared build reads this instead.
+ */
+function liveMatrix(slot) {
+  return uniform(new THREE.Matrix3()).onObjectUpdate(({ material: m }) => {
+    const t = m[slot];
+    if (!t) return _I3;
+    if (t.matrixAutoUpdate) t.updateMatrix();
+    return t.matrix;
+  });
+}
+
+function programKey(material, st) {
+  const shared = st.list.every(p => typeof p.share === 'string');
+  const parts = st.list.map(p => (shared ? `${p.key}@${p.share}` : p.key)).join('|');
+  if (!shared) return `gpu-patch:${material.uuid}:${parts}`;
+  // Which slots hold the same texture: a texture node is matched to its slot by the texture it holds at build time.
+  let same = '';
+  for (let i = 0; i < MAP_SLOTS.length; i++) {
+    const t = material[MAP_SLOTS[i]];
+    if (!t) continue;
+    const j = MAP_SLOTS.findIndex(k => material[k] === t);
+    if (j !== i) same += `${i}=${j},`;
+  }
+  return `gpu-patch:${parts}:${same}`;
+}
+
+/**
+ * Per-call uniforms made once per set of parameters, so every material patched with the same ones holds the
+ * same nodes and can share a build: `sharedUniforms('tallow-salt', [ground.uuid, creep], () => ({ ... }))`.
+ * Returns `{ U, share }`; pass `share` as the patch's `share`. Never write a value into these per material.
+ */
+const UNIFORM_SETS = new Map();
+export function sharedUniforms(name, params, make) {
+  const share = params.map(v => (v && v.isTexture ? v.uuid : Array.isArray(v) ? v.join(',') : v && typeof v.toArray === 'function' ? v.toArray().join(',') : String(v))).join(':');
+  const k = `${name}|${share}`;
+  if (!UNIFORM_SETS.has(k)) UNIFORM_SETS.set(k, make());
+  return { U: UNIFORM_SETS.get(k), share };
+}
+
+/** True when `material` would share its build with others (every patch on it names `share`; for checks). */
+export function sharesBuild(material) {
+  const st = STATE.get(material);
+  return !st || st.list.every(p => typeof p.share === 'string');
 }
 
 /**

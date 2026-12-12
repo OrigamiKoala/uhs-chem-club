@@ -142,3 +142,71 @@ export function canRender3D() {
     return false;
   }
 }
+
+const isDrawn = o => o.isMesh || o.isPoints || o.isLine || o.isSprite;
+
+/**
+ * BUILD A WORLD'S SHADERS BEFORE IT IS SEEN, A SLICE AT A TIME.
+ *
+ * `renderer.compileAsync` (r174) builds only what the camera can see from where it stands (it frustum-culls like a
+ * draw), so a world warmed from the ship's camera built almost nothing and compiled itself frame by frame as the
+ * player turned round on it. It also builds every node graph on the main thread in one go. And given anything but
+ * the scene itself, it builds against an empty scene (no fog, no environment), so the build did not match the draw
+ * and was made again on the first frame.
+ *
+ * This builds every visible object under `root` (default: the whole scene) as part of `scene`, whatever the camera
+ * sees, `slice` objects at a time with a frame between, so the main thread is never held for long. Objects hidden
+ * on purpose stay unbuilt, as before. Resolves when every build and pipeline is ready.
+ */
+export async function warmCompile(renderer, scene, camera, root = scene, { slice = 24 } = {}) {
+  if (!renderer?.compileAsync || !scene) return;
+  // Before the backend is up compileAsync awaits it first, and the scene would be put back before it was read.
+  if (renderer._initialized === false) await renderer.init();
+  // Put a root that is not in a scene in this one while it is built (a crew body still loading, a ship shell).
+  let host = root;
+  while (host.parent) host = host.parent;
+  const borrowed = host !== scene && !root.parent ? root : null;
+  if (host !== scene && !borrowed) return renderer.compileAsync(root, camera, scene).catch(() => {});
+
+  // What to build: drawn objects under root whose own chain up to root is visible.
+  const targets = [];
+  const walk = (o) => {
+    if (!o.visible && o !== root) return;
+    if (isDrawn(o)) targets.push(o);
+    for (const c of o.children) walk(c);
+  };
+  if (borrowed) scene.add(borrowed);
+  const rootWasVisible = root.visible;
+  root.visible = true;
+  walk(root);
+  if (borrowed) scene.remove(borrowed);
+  root.visible = rootWasVisible;
+
+  const pending = [];
+  for (let i = 0; i < targets.length; i += slice) {
+    const batch = targets.slice(i, i + slice);
+    const keep = new Set();
+    for (const o of batch) for (let a = o; a; a = a.parent) keep.add(a);
+    if (borrowed) scene.add(borrowed);
+    const hidden = [];
+    const culled = [];
+    root.visible = true;
+    scene.traverse((o) => {
+      if (keep.has(o) || !isDrawn(o) || !o.visible) return;
+      o.visible = false;
+      hidden.push(o);
+    });
+    for (const o of batch) if (o.frustumCulled) { o.frustumCulled = false; culled.push(o); }
+    // compileAsync projects and builds synchronously before its first await, so the scene is put back at once.
+    try {
+      pending.push(renderer.compileAsync(scene, camera).catch(() => {}));
+    } finally {
+      for (const o of hidden) o.visible = true;
+      for (const o of culled) o.frustumCulled = true;
+      root.visible = rootWasVisible;
+      if (borrowed) scene.remove(borrowed);
+    }
+    if (i + slice < targets.length) await new Promise(r => setTimeout(r, 0));
+  }
+  await Promise.all(pending);
+}

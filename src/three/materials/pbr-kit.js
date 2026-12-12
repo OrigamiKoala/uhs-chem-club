@@ -1309,6 +1309,7 @@ export function addWorldVariation(material, { scale = 9, strength = 0.12, roughS
   let m = null;
   return addPatch(material, {
     key: `wvar:${scale}:${strength}:${roughShift}:${antiTile}:${streaks}`,
+    share: '', // constants and live material reads only
     color(c, mat) {
       m = macro();
       let rgb = c.rgb;
@@ -1367,6 +1368,7 @@ export function addWorldBoxUV(material, { metres = 2 } = {}) {
   material.userData.worldBoxUVMetres = metres;
   return addPatch(material, {
     key: `wbuv:${metres}`,
+    share: '',
     uv: () => worldBoxUvNode(metres),
     // The stock normal map reads its tangent frame off the mesh's own uv; derive it from the box uv instead.
     normal(n, mat) {

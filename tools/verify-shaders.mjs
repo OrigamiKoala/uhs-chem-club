@@ -52,6 +52,9 @@ const fail = msg => failures.push(msg);
           if (banned.test(code)) fail(`${path.relative(ROOT, p)}:${i + 1} still uses ${code.match(banned)[1]}`);
           // three's `normalWorld` is a varying of `normalView`, which on a flatShading material is the derivative
           // normal: the vertex stage cannot compile it. Patches use `surfaceNormalWorld()` (gpu/tsl-lib.js).
+          // Shared builds (gpu/patch.js) trust a frame- or render-updated uniform to read only the frame (camera,
+          // time); one in src/ could read a material's own value, which a shared build would get wrong.
+          if (/\bon(Frame|Render)Update\b/.test(code)) fail(`${path.relative(ROOT, p)}:${i + 1} uses ${code.match(/on(Frame|Render)Update/)[0]}: use onObjectUpdate, or a plain uniform written each frame`);
           if (/\bnormalWorld\b/.test(code) && !p.endsWith(path.join('gpu', 'tsl-lib.js'))) {
             fail(`${path.relative(ROOT, p)}:${i + 1} reads normalWorld: use surfaceNormalWorld() from gpu/tsl-lib.js`);
           }
@@ -141,8 +144,67 @@ function kindOf(o) {
   ].join('.');
 }
 
+/*
+ * SHARED BUILDS. The renderer builds one shader per program key (RenderObject.getMaterialCacheKey) and every
+ * material with that key draws with the first one's build, uniform nodes included (gpu/patch.js, "Sharing a
+ * build"). For each pair that would share, both must build the same code, and every uniform that does not follow
+ * the drawn material (a plain `uniform()` or texture node) must be the same node. Otherwise the second material
+ * would draw with the first one's values.
+ */
+const { default: RenderObject } = await import('three/src/renderers/common/RenderObject.js');
+const NodeUpdateType = W.NodeUpdateType;
+function threeKey(object, material) {
+  const fake = { object, material, geometry: object.geometry, clippingContextCacheKey: '' };
+  fake.getGeometryCacheKey = RenderObject.prototype.getGeometryCacheKey;
+  return RenderObject.prototype.getMaterialCacheKey.call(fake) + (object.isInstancedMesh ? 'i' : '') + kindOf(object);
+}
+const nodeIds = new WeakMap();
+let nodeIdNext = 0;
+const nodeId = n => { if (!nodeIds.has(n)) nodeIds.set(n, ++nodeIdNext); return nodeIds.get(n); };
+function buildFingerprint(b) {
+  // By node id: three hands nodes around wrapped in proxies, so the same node is not always the same object.
+  const follows = new Set();
+  // A map transform refreshed once per render (three's own map node) holds the matrix of the texture the drawn
+  // material had first: two materials may share it only when they hold the same texture.
+  const staleMatrix = new Map();
+  const add = n => { if (n && n.isNode) follows.add(n.id); };
+  for (const n of b.updateNodes) {
+    const t = n.getUpdateType ? n.getUpdateType() : n.updateType;
+    // OBJECT: re-read from the drawn object/material. RENDER/FRAME: three's own camera and time uniforms, re-read
+    // from the frame each draw (src/ has none of its own: the check below the builds keeps it so).
+    if (t !== NodeUpdateType.OBJECT && t !== NodeUpdateType.RENDER && t !== NodeUpdateType.FRAME) continue;
+    // A texture node refreshed per render only refreshes its matrix; the texture it holds is checked by identity.
+    if (t !== NodeUpdateType.OBJECT && n.isTextureNode) { if (n._matrixUniform) staleMatrix.set(n._matrixUniform.id, n.value); continue; }
+    add(n);
+    add(n.node);
+    // A texture node re-read per object carries its transform in its own matrix uniform, which it refreshes then.
+    // (One refreshed per render, three's own map node, holds the first material's matrix: not trusted.)
+    if (t === NodeUpdateType.OBJECT) add(n._matrixUniform);
+    else for (const tn of [n, n.node]) if (tn?._matrixUniform) staleMatrix.set(tn._matrixUniform.id, tn.value);
+  }
+  const ids = [];
+  for (const stage of ['vertex', 'fragment']) {
+    for (const u of b.uniforms[stage]) {
+      let n = u.node;
+      if (follows.has(n.id)) { ids.push('obj'); continue; }
+      if (staleMatrix.has(n.id)) { ids.push(`${u.name}:transform of texture #${nodeId(staleMatrix.get(n.id))}`); continue; }
+      while (n.referenceNode) n = n.referenceNode;
+      if (follows.has(n.id)) { ids.push('obj'); continue; }
+      // A uniform holding an object (a vector, a matrix, a texture) reads that object when it is bound: two
+      // nodes holding the same object are the same input.
+      const v = n.value;
+      ids.push(v && typeof v === 'object' ? `${u.name}:${v.constructor?.name}#${nodeId(v)}` : `${u.name}#${nodeId(n)}`);
+    }
+  }
+  return { code: b.vertexShader + '\n' + b.fragmentShader, ids: ids.join(',') };
+}
+let sharedPairs = 0;
+const firstDiff = (a, b) => { const x = a.split(','), y = b.split(','); const i = x.findIndex((v, j) => v !== y[j]); return `${x[i]} vs ${y[i]}`; };
+let buildsTotal = 0;
+
 function checkScene(place, scene, camera) {
   const seen = new Set();
+  const shared = new Map();
   let n = 0;
   scene.updateMatrixWorld(true);
   scene.traverse(o => {
@@ -168,6 +230,17 @@ function checkScene(place, scene, camera) {
           if (verbose) console.error(e.stack);
           continue;
         }
+        if (r === gpu) {
+          const k = threeKey(probe, m);
+          const fp = buildFingerprint(b);
+          const first = shared.get(k);
+          if (!first) shared.set(k, { fp, label });
+          else {
+            sharedPairs++;
+            if (first.fp.code !== fp.code) fail(`${label} shares a build with ${first.label} but builds different code: give its patch a different \`share\` (gpu/patch.js)`);
+            else if (first.fp.ids !== fp.ids) fail(`${label} shares a build with ${first.label} but holds its own uniform or texture nodes (${firstDiff(first.fp.ids, fp.ids)}): make them with sharedUniforms or leave \`share\` out (gpu/patch.js)`);
+          }
+        }
         if (r === gl && glslang) {
           const base = path.join(tmp, `s${built}`);
           fs.writeFileSync(base + '.vert', b.vertexShader);
@@ -184,7 +257,8 @@ function checkScene(place, scene, camera) {
       n++;
     }
   });
-  if (verbose) console.log(`${place}: ${n} material/object kinds`);
+  buildsTotal += shared.size;
+  if (verbose) console.log(`${place}: ${n} material/object kinds, ${shared.size} builds`);
   return n;
 }
 
@@ -206,6 +280,37 @@ const WORLDS = {
   erebus: ['../src/three/world.js', 'WorldScene']
 };
 
+/*
+ * WARM-UP REACHES EVERYTHING. stage.warmWorld builds a world's shaders through warmCompile (gpu/renderer.js), which
+ * must build every visible object whatever the camera faces (three's compileAsync frustum-culls), a slice at a
+ * time, and put the scene back exactly. Checked with a stand-in renderer that records what each call would build.
+ */
+const { warmCompile } = await import('../src/three/gpu/renderer.js');
+let warmChecked = false;
+async function checkWarm(place, scene) {
+  const drawn = o => o.isMesh || o.isPoints || o.isLine || o.isSprite;
+  const snap = () => { const a = []; scene.traverse(o => a.push(`${o.visible}${o.frustumCulled}${o.parent?.id}`)); return a.join(','); };
+  const want = new Set();
+  const walk = o => { if (!o.visible) return; if (drawn(o)) want.add(o); o.children.forEach(walk); };
+  walk(scene);
+  const before = snap();
+  const got = new Set();
+  let culled = 0;
+  const fake = {
+    _initialized: true,
+    compileAsync(s) {
+      const vis = o => { if (!o.visible) return; if (drawn(o)) { if (o.frustumCulled) culled++; got.add(o); } o.children.forEach(vis); };
+      vis(s);
+      return Promise.resolve();
+    }
+  };
+  await warmCompile(fake, scene, camera);
+  const missing = [...want].filter(o => !got.has(o)).length;
+  if (missing) fail(`${place}: warmCompile left ${missing} of ${want.size} objects unbuilt`);
+  if (culled) fail(`${place}: warmCompile handed ${culled} objects to compileAsync with frustum culling on (they would be skipped)`);
+  if (snap() !== before) fail(`${place}: warmCompile did not put the scene back as it was`);
+}
+
 const camera = new THREE.PerspectiveCamera(55, 16 / 9, 0.1, 1000);
 let total = 0;
 const want = name => !pick.length || pick.includes(name);
@@ -218,6 +323,7 @@ for (const [name, [file, cls]] of Object.entries(WORLDS)) {
     // As the stage lights it (stage.warmWorld): baked ground, static sun map read by every lit material.
     installBake(world, gpu, name, { check: true });
     total += checkScene(name, world.scene, camera);
+    if (!warmChecked) { warmChecked = true; await checkWarm(name, world.scene); }
   } catch (e) {
     fail(`${name}: could not build (${String(e.message || e).split('\n')[0]})`);
     if (verbose) console.error(e.stack);
@@ -285,4 +391,4 @@ if (failures.length) {
   if (shown.length > limit) console.error(`  ... and ${shown.length - limit} more (--all lists them)`);
   process.exit(1);
 }
-console.log(`verify:shaders OK: ${total} material/object kinds, ${built} shaders built${glslang ? `, ${compiled} GLSL pairs compiled by glslangValidator` : ' (glslangValidator not installed: GLSL built, not compiled)'}`);
+console.log(`verify:shaders OK: ${total} material/object kinds in ${buildsTotal} renderer builds (${sharedPairs} shared), ${built} shaders built${glslang ? `, ${compiled} GLSL pairs compiled by glslangValidator` : ' (glslangValidator not installed: GLSL built, not compiled)'}`);

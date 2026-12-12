@@ -49,7 +49,9 @@ const AXIS = { x: 0, y: 1, z: 2 };
  *   `sun` points TOWARD the sun. `fall` is the falloff outside a box (m), `push` how far in front of a
  *   surface the test is made (m), `soft` the width of an opening's edge (m).
  */
+let coverCount = 0;
 export function makeCover({ sun, boxes = [], openings = [], fall = 0.5, push = 0.6, soft = 0.35 } = {}) {
+  const coverId = String(++coverCount); // every material masked by this cover holds the same uniform nodes
   const v3 = n => Array.from({ length: n }, () => new THREE.Vector3());
   const v4 = n => Array.from({ length: n }, () => new THREE.Vector4());
   const uniforms = {
@@ -152,6 +154,7 @@ export function makeCover({ sun, boxes = [], openings = [], fall = 0.5, push = 0
     const K = () => cvK || (cvK = worldCover(positionWorld.add(surfaceNormalWorld().mul(faceDirection).mul(U.uCvPush))).toVar('cvK'));
     addPatch(mat, {
       key: 'world-cover',
+      share: coverId,
       setup() { cvK = null; },
       direct: (c, light) => (light && light.isDirectionalLight ? c.mul(float(1.0).sub(K().x)) : c),
       indirect: () => { const k = float(1.0).sub(K().y); return { diffuse: k, specular: k }; }

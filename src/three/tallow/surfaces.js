@@ -18,7 +18,7 @@
  */
 
 import * as THREE from 'three';
-import { addPatch } from '../gpu/patch.js';
+import { addPatch, sharedUniforms } from '../gpu/patch.js';
 import { weatherFbm, surfaceNormalWorld } from '../gpu/tsl-lib.js';
 import {
   float, vec2, vec3, vec4, texture, uniform, positionWorld, normalize, smoothstep, mix, max, abs, sin,
@@ -233,14 +233,14 @@ export function applySaltWeather(mat, { ground, creep = 0.55, top = 0.45, tide =
   if (!mat || !mat.isMeshStandardMaterial || mat.userData.tallowSalt) return;
   if (mat.transparent || mat.userData.noSalt) return;
   mat.userData.tallowSalt = true;
-  // The amounts are uniforms, so every salted material compiles to the same program.
-  const U = {
+  // The amounts are uniforms made once per set of amounts, so every material salted alike shares one build.
+  const { U, share } = sharedUniforms('tallow-salt', [ground || BLANK, creep, top, tide], () => ({
     uSGround: texture(ground || BLANK),
     uSHalf: uniform(GROUND_HALF),
     uSCreep: uniform(creep),
     uSTop: uniform(top),
     uSTide: uniform(tide)
-  };
+  }));
   let salt = null;
   const sSalt = () => salt || (salt = (() => {
     const vSW = positionWorld;
@@ -264,6 +264,7 @@ export function applySaltWeather(mat, { ground, creep = 0.55, top = 0.45, tide =
   })());
   addPatch(mat, {
     key: 'tallow-salt',
+    share,
     setup() { salt = null; },
     color(c) {
       const { k, above, n1 } = sSalt();

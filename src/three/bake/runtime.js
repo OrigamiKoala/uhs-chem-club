@@ -57,6 +57,7 @@ function neutralTexture() {
  * @param {{ mapSize?: number, check?: boolean }} [opts] the static sun map's size; `check` (tools/verify-shaders.mjs)
  *   patches every material as the game would with a static map, without drawing it or fetching the lightmap
  */
+let bakeCount = 0;
 export function installBake(world, renderer, key, { mapSize = 2048, check = false } = {}) {
   const scene = world?.scene;
   if (!scene || !renderer || world.bake) return world?.bake || null;
@@ -70,6 +71,7 @@ export function installBake(world, renderer, key, { mapSize = 2048, check = fals
   // ---------------------------------------------------------------- the static sun map
   const S = BAKE_SQUARE;
   const sq = S.maxX - S.minX;
+  const bakeId = String(++bakeCount); // every material lit by this bake reads these same nodes (gpu/patch.js, share)
   const U = {
     matrix: uniform(new THREE.Matrix4()),
     on: uniform(0),           // 1 once the static map is drawn
@@ -133,6 +135,7 @@ export function installBake(world, renderer, key, { mapSize = 2048, check = fals
     const SV = () => sv || (sv = staticVisibility().toVar());
     addPatch(m, {
       key: ground ? 'bake:ground' : 'bake',
+      share: bakeId,
       setup() { lm = null; sv = null; },
       direct: (c, light) => {
         if (light !== sun) return c;

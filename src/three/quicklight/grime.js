@@ -19,7 +19,7 @@
 
 import { GRADE, PLOT, PIT, CELLAR, CAT } from './refinery-plan.js';
 import * as THREE from 'three';
-import { addPatch } from '../gpu/patch.js';
+import { addPatch, sharedUniforms } from '../gpu/patch.js';
 import { noise127, surfaceNormalWorld } from '../gpu/tsl-lib.js';
 import {
   float, vec2, vec3, vec4, uniform, attribute, positionWorld, max, exp, step, smoothstep, mix, clamp, abs, fract, fwidth
@@ -73,7 +73,7 @@ export function footGrimed(m, opts = {}) {
 export function addFootGrime(material, { damp = 0.4 } = {}) {
   if (!material || material.userData.qlFootGrime) return material;
   material.userData.qlFootGrime = true;
-  const uDamp = uniform(damp);
+  const { U: { uDamp }, share: footShare } = sharedUniforms('qlfoot', [damp], () => ({ uDamp: uniform(damp) }));
   let dv = null;
   const dampV = () => dv || (dv = (() => {
     const w = positionWorld;
@@ -89,6 +89,7 @@ export function addFootGrime(material, { damp = 0.4 } = {}) {
   })());
   addPatch(material, {
     key: 'qlfoot',
+    share: footShare,
     setup() { dv = null; },
     color: c => vec4(c.rgb.mul(float(1.0).sub(dampV().mul(uDamp))).mul(mix(vec3(1.0), vec3(0.97, 0.94, 0.89), dampV())), c.a),
     roughness: r => clamp(r.sub(dampV().mul(uDamp).mul(0.5)), 0.04, 1.0)
@@ -101,9 +102,9 @@ export function addFootGrime(material, { damp = 0.4 } = {}) {
 export function addSawnJoints(material, { pitch = 6, offset = [1.5, 2.5], dark = 0.55 } = {}) {
   if (!material || material.userData.qlJoints) return material;
   material.userData.qlJoints = true;
-  const uPitch = uniform(pitch);
-  const uOff = uniform(new THREE.Vector2(...offset));
-  const uDark = uniform(dark);
+  const { U: { uPitch, uOff, uDark }, share: jointShare } = sharedUniforms('qljoints', [pitch, offset, dark], () => ({
+    uPitch: uniform(pitch), uOff: uniform(new THREE.Vector2(...offset)), uDark: uniform(dark)
+  }));
   let st = null;
   const fields = () => st || (st = (() => {
     const w = positionWorld;
@@ -123,6 +124,7 @@ export function addSawnJoints(material, { pitch = 6, offset = [1.5, 2.5], dark =
   })());
   addPatch(material, {
     key: 'qljoints',
+    share: jointShare,
     setup() { st = null; },
     color(c) {
       const { qjCut, grime } = fields();

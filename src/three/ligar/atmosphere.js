@@ -426,6 +426,7 @@ export function ligarCoverPatch() {
   const K = () => k || (k = ligarCover(positionWorld).toVar('lgCoverK'));
   return {
     key: 'ligar-cover',
+    share: '', // the world's one cover (module uniforms)
     setup(builder) { k = builder.scene?.fog ? null : float(0.0); },
     direct: (c, light) => (light && light.isDirectionalLight ? c.mul(float(1.0).sub(K())) : c),
     indirect: () => { const s = float(1.0).sub(K()); return { diffuse: s, specular: s }; }
@@ -437,7 +438,7 @@ export function applyLigarAir(mat) {
   if (!mat || mat.userData.ligarAir || mat.isNodeMaterial && !mat.isMeshStandardNodeMaterial || mat.fog === false) return;
   mat.userData.ligarAir = true;
   addPatch(mat, ligarCoverPatch());
-  addPatch(mat, { key: 'ligar-air', fog: builder => ligarFogNode(builder) });
+  addPatch(mat, { key: 'ligar-air', share: '', fog: builder => ligarFogNode(builder) });
 }
 
 /**

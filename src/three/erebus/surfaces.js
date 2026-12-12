@@ -27,7 +27,7 @@ import {
   canvas2d, heightField, readHeight, writeField, heightToAO, fbm, worley, makeRng, hashStr,
   buildMaterial, texSize
 } from '../materials/pbr-kit.js';
-import { addPatch } from '../gpu/patch.js';
+import { addPatch, sharedUniforms } from '../gpu/patch.js';
 import { uniform, vec4, mix, max, clamp, smoothstep, transformedNormalWorld } from 'three/tsl';
 
 /**
@@ -189,14 +189,13 @@ export function hullPlate(o = {}) {
  * Stacks with any other patch on the material.
  */
 export function addDustCover(mat, { amount = 0.7, color = new THREE.Color('#c7a67e'), sharp = [0.45, 0.85], film = 0.1 } = {}) {
-  const uAmt = uniform(amount);
-  const uCol = uniform(color);
-  const uFilm = uniform(film);
+  const { U: { uAmt, uCol, uFilm }, share } = sharedUniforms('dust', [amount, color, film], () => ({ uAmt: uniform(amount), uCol: uniform(color), uFilm: uniform(film) }));
   // The world normal after the normal map (GLSL `normal` after normal_fragment_maps), read once per build.
   let d = null;
   const dust = () => d || (d = clamp(max(smoothstep(sharp[0], sharp[1], transformedNormalWorld.y).mul(uAmt), uFilm), 0.0, 1.0).toVar('dustAmt'));
   addPatch(mat, {
     key: `dust${sharp.join(',')}`,
+    share,
     setup() { d = null; },
     color: c => vec4(mix(c.rgb, uCol, dust()), c.a),
     roughness: r => mix(r, 1.0, dust()),

@@ -19,7 +19,7 @@
  * what takes the showroom sheen off the metal.
  */
 
-import { addPatch } from '../gpu/patch.js';
+import { addPatch, sharedUniforms } from '../gpu/patch.js';
 import { surfaceNormalWorld } from '../gpu/tsl-lib.js';
 import {
   Fn, float, vec2, vec3, vec4, uniform, fract, floor, mix, smoothstep, step, abs, max, clamp, dot, normalize, length,
@@ -107,12 +107,12 @@ export function applyShipWear(root, { deckY = 0, ceilY = 3 } = {}) {
 }
 
 function patch(mat, deckY, ceilY) {
-  const uDeck = uniform(deckY);
-  const uCeil = uniform(ceilY);
+  const { U: { uDeck, uCeil }, share } = sharedUniforms('shipwear', [deckY, ceilY], () => ({ uDeck: uniform(deckY), uCeil: uniform(ceilY) }));
   let amt = null;
   const wear = () => amt || (amt = wearAmount(uDeck, uCeil).toVar('wearAmt'));
   addPatch(mat, {
     key: 'shipwear',
+    share,
     setup() { amt = null; },
     color: c => Fn(() => {
       const w = wear();

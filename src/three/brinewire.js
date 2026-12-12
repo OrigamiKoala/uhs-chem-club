@@ -106,6 +106,7 @@ function steepGround(material) {
   Object.defineProperty(material.userData, 'antiTileMask', { value: () => steepK().k, enumerable: false });
   addPatch(material, {
     key: 'bwSteep',
+    share: '',
     setup() { k = null; },
     // Steep, the map is read from the side (z or x against height, in the same metres): the colour so far is scaled
     // by the side sample over the top-down one, which is the side sample with every other patch's tint kept.

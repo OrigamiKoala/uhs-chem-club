@@ -18,7 +18,7 @@
  */
 
 import * as THREE from 'three';
-import { addPatch } from '../gpu/patch.js';
+import { addPatch, sharedUniforms } from '../gpu/patch.js';
 import { texture, uniform, vec4, mix, positionWorld } from 'three/tsl';
 
 const smooth = (a, b, t) => { const x = Math.max(0, Math.min(1, (t - a) / (b - a))); return x * x * (3 - 2 * x); };
@@ -181,11 +181,12 @@ export function buildContactMap(bounds, boxes, discs, { res = 0.25, pad = 6 } = 
 export function addContact(material, contact, { strength = 1 } = {}) {
   if (!material || !contact || material.userData.ktContact) return material;
   material.userData.ktContact = true;
-  const map = texture(contact.texture);
-  const rect = uniform(contact.rect);
-  const k = uniform(strength);
+  const { U: { map, rect, k }, share } = sharedUniforms('ktcontact', [contact.texture, contact.rect, strength], () => ({
+    map: texture(contact.texture), rect: uniform(contact.rect), k: uniform(strength)
+  }));
   addPatch(material, {
     key: 'ktcontact',
+    share,
     color(c) {
       const cuv = positionWorld.xz.sub(rect.xy).mul(rect.zw);
       const occ = map.sample(cuv).r;

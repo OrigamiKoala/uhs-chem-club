@@ -277,6 +277,7 @@ function boneMaterial(ctx) {
   // The map's lightness picks between stained and bleached bone; the map itself is not drawn (GLSL map_fragment).
   addPatch(mat, {
     key: 'erebus-bone',
+    share: '',
     color: (c, m) => {
       if (!m.map) return c;
       const bL = dot(liveTexture(m, 'map').rgb, vec3(0.33));

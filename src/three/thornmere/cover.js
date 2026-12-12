@@ -16,7 +16,9 @@ import {
   Fn, If, Loop, float, vec3, uniform, uniformArray, positionWorld, max, length, smoothstep
 } from 'three/tsl';
 
+let coverCount = 0;
 export function createCover(count = 8, fall = 1.4) {
+  const coverId = String(++coverCount); // every material under this mask reads the same nodes
   const far = v => new THREE.Vector4(v, v, v, 0);
   // Each box as two vec4s: its low corner with its round radius in w (0 for a square room), and its high corner.
   // (vec4 because r174 packs arrays of vec4 and vec3 alike, but not arrays of floats.)
@@ -64,6 +66,7 @@ export function createCover(count = 8, fall = 1.4) {
       const K = () => k || (k = coverAt(positionWorld).toVar('tmCoverK'));
       addPatch(mat, {
         key: `cover${count}`,
+        share: coverId,
         setup() { k = null; },
         // The sun is taken out of a covered fragment; the sky's fill (hemisphere and environment) mostly so.
         direct: (c, light) => (light && light.isDirectionalLight ? c.mul(float(1.0).sub(K())) : c),

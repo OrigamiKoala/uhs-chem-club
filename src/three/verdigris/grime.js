@@ -17,7 +17,7 @@
  */
 
 import { WATER } from './fort-plan.js';
-import { addPatch } from '../gpu/patch.js';
+import { addPatch, sharedUniforms } from '../gpu/patch.js';
 import { noise127 } from '../gpu/tsl-lib.js';
 import {
   Fn, If, float, vec2, vec3, vec4, uniform, attribute, positionWorld, max, exp, smoothstep, mix, clamp
@@ -50,10 +50,11 @@ export function grimed(m, { algae = 0.85, damp = 0.4, line = 0.45 } = {}) {
 export function addWaterline(material, { algae = 0.85, damp = 0.4, line = 0.45 } = {}) {
   if (!material || material.userData.waterline) return material;
   material.userData.waterline = true;
-  const U = { water: uniform(WATER), algae: uniform(algae), damp: uniform(damp), line: uniform(line) };
+  const { U, share } = sharedUniforms('vdwaterline', [algae, damp, line], () => ({ water: uniform(WATER), algae: uniform(algae), damp: uniform(damp), line: uniform(line) }));
   const F = {};
   addPatch(material, {
     key: 'vdwaterline',
+    share,
     setup() { delete F.wet; },
     color: c => Fn(() => {
       const col = c.rgb.toVar();

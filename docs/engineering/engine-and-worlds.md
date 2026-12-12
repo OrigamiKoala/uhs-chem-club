@@ -966,6 +966,14 @@ Every world's fixed scenery is lit partly from a bake, so the sun's live shadow 
 - **Re-bake when** you move, add or reshape static scenery or terrain in any world, or change a sun's direction (the manifest records it). Benches, crew, movers and anything marked `noMerge` never need a re-bake.
 - **Traps**: a new prop that should stay live (it animates, is hidden then shown, or is moved by code) must be under `mover`/`noMerge` or carry `noBake`, or it will be drawn into the static map where it stood at build time.
 
+## Shader builds under WebGPURenderer (2026-12-11)
+
+`WebGPURenderer` turns each material's node graph into shader code in JavaScript, on the main thread (about 10 ms a material), once per program key; WebGL compiled one shared program per set of settings, in parallel in the driver. Two rules keep loading close to what it was:
+
+- **Materials share builds.** A patched material (`gpu/patch.js`) keys its build on its patches' `key` and `share`, not on its own uuid, when every patch names a `share`: a string saying what its nodes depend on. A patch whose uniforms are made per call makes them with `sharedUniforms(name, params, make)` so materials patched with the same parameters hold the same nodes; one whose nodes belong to one world-wide object (a cover mask, a bake) uses that object's id. A patch without `share` makes its material build alone (always correct, costs a build). A shared build reads each map's uv transform and the normal map from the drawn material (`liveMatrix`, `liveNormal`), because three's own map node holds its first material's matrix. `verify:shaders` builds every pair that would share and fails unless they build the same code and hold the same plain uniforms and textures; it reports the builds per world (all places: 1452 material kinds in 524 builds; before: 1452).
+- **Warm-up builds everything.** `warmCompile` (`gpu/renderer.js`) is the one way to pre-build: three's `compileAsync` builds only what the camera sees, and given anything but the scene it builds against an empty scene (no fog, no environment), which the draw does not reuse. It builds every visible object under a root as part of the scene, 24 at a time with a frame between. `stage.warmWorld`, the voyage's ship shell and each crew body use it; `verify:shaders` checks it reaches every object and puts the scene back.
+- **Traps:** never use `onFrameUpdate`/`onRenderUpdate` in src (a shared build would apply one material's value to all; `verify:shaders` fails on them); never write a value into a `sharedUniforms` set for one material.
+
 ## Loading plate (no visible freezes)
 
 Building or entering a 3D scene blocks the main thread. Every such step runs under the loading plate (`src/ui/loading-screen.js`): the plate goes up, the browser paints it, and only then does the work run. It lifts once every hold has ended (shader compiles via `warmWorld`, a bench's module download) and the stage has drawn a few frames of the new scene.

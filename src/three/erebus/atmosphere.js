@@ -193,7 +193,7 @@ export function erebusFogNode(builder) {
 export function applyAerialPerspective(mat) {
   if (!mat || mat.userData.erebusAir || mat.fog === false || mat.isNodeMaterial && !mat.isMeshStandardNodeMaterial) return;
   mat.userData.erebusAir = true;
-  addPatch(mat, { key: 'erebus-air', fog: builder => erebusFogNode(builder) });
+  addPatch(mat, { key: 'erebus-air', share: '', fog: builder => erebusFogNode(builder) });
 }
 
 /** Walk a scene and give every material in it the air. */

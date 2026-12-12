@@ -282,7 +282,7 @@ export function tallowFogNode(builder, before = null) {
 export function applyTallowAir(mat) {
   if (!mat || mat.userData.tallowAir || mat.fog === false || mat.isNodeMaterial && !mat.isMeshStandardNodeMaterial) return;
   mat.userData.tallowAir = true;
-  addPatch(mat, { key: 'tallow-air', fog: builder => tallowFogNode(builder) });
+  addPatch(mat, { key: 'tallow-air', share: '', fog: builder => tallowFogNode(builder) });
 }
 
 /**

@@ -89,7 +89,7 @@ if (!/onLaunch:[\s\S]{0,300}runWithLoading/.test(router)) fail('src/router.js: l
 
 const stage = read('src/three/stage.js');
 if (!/skipRefresh\(now\)\) return;\s*noteStageFrame\(\);/.test(stage)) fail('src/three/stage.js: render() must count frames (noteStageFrame) so the plate lifts after the new scene is drawn.');
-if (!/holdLoading\(r\.compileAsync\(/.test(stage)) fail('src/three/stage.js: warmWorld must hold the plate until shaders are compiled.');
+if (!/holdLoading\(warmCompile\(r, /.test(stage)) fail('src/three/stage.js: warmWorld must hold the plate until shaders are compiled.');
 
 /* ----------------------------------------------------- 3. plate timing */
 

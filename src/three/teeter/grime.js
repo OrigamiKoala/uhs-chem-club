@@ -20,7 +20,7 @@
 /** The `ttFoot` of a block that has no ground in front of it: far enough down that no band reaches it. */
 export const NO_FOOT = -1000;
 
-import { addPatch } from '../gpu/patch.js';
+import { addPatch, sharedUniforms } from '../gpu/patch.js';
 import { noise127 } from '../gpu/tsl-lib.js';
 import { float, vec2, vec3, vec4, uniform, attribute, positionWorld, max, exp, step, smoothstep, mix, clamp } from 'three/tsl';
 
@@ -50,8 +50,7 @@ export function grimed(m, { damp = 0.36, salt = 0.38 } = {}) {
 export function addFootGrime(material, { damp = 0.36, salt = 0.5 } = {}) {
   if (!material || material.userData.footGrime) return material;
   material.userData.footGrime = true;
-  const uDamp = uniform(damp);
-  const uSalt = uniform(salt);
+  const { U: { uDamp, uSalt }, share } = sharedUniforms('ttgrime', [damp, salt], () => ({ uDamp: uniform(damp), uSalt: uniform(salt) }));
   let st = null;
   const fields = () => st || (st = (() => {
     const w = positionWorld;
@@ -69,6 +68,7 @@ export function addFootGrime(material, { damp = 0.36, salt = 0.5 } = {}) {
   })());
   addPatch(material, {
     key: 'ttgrime',
+    share,
     setup() { st = null; },
     color(c) {
       const { dampV, saltV } = fields();

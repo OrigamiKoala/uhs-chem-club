@@ -9,7 +9,7 @@ import { noteStageFrame, holdLoading, runWithLoading } from "../ui/loading-scree
 import { tierManager, tierAtLeast, isTouchPrimary } from "./tier.js";
 import { installBake } from "./bake/runtime.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
-import { createRenderer } from "./gpu/renderer.js";
+import { createRenderer, warmCompile } from "./gpu/renderer.js";
 import { CameraRig, SHIP_ANCHORS } from "./camera-rig.js";
 import { ShipInterior } from "./ship.js";
 import { SHIP_BOUNDS, shipCeilingHeight } from "./ship-rooms.js";
@@ -956,8 +956,9 @@ class Stage {
     }
     if (world?.scene && r?.compileAsync) {
       // When the loading plate is up, it stays up until the programs are linked,
-      // so the first frame on the ground does not stall waiting for them.
-      holdLoading(r.compileAsync(world.scene, this.camera).catch(() => {}));
+      // so the first frame on the ground does not stall waiting for them. Every object, not only what the
+      // ship's camera happens to face, a slice at a time (gpu/renderer.js warmCompile).
+      holdLoading(warmCompile(r, world.scene, this.camera).catch(() => {}));
     }
     // Compiling leaves textures to be sent to the GPU on the first frame they are drawn, which is the
     // first frame on the ground. A world's own textures are small canvases; they go up now, in flight.

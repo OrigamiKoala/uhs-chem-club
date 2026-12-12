@@ -54,6 +54,7 @@ import {
   Fn, Loop, uniform, varying, float, vec2, vec3, vec4, uv, positionLocal, mix, smoothstep, clamp, pow
 } from 'three/tsl';
 import { noise127 } from './gpu/tsl-lib.js';
+import { warmCompile } from "./gpu/renderer.js";
 import { createPlanetMaterial, createAtmosphereShell } from "./materials/celestial.js";
 import { doorways, roomAt, ROOMS, HULL, AIRLOCK_HATCH } from "./ship-rooms.js";
 import { SHIP_GRAPH } from "./ship-graph.js";
@@ -1195,10 +1196,7 @@ export class Voyage {
       // main thread where the driver allows, so its first frame in view — the
       // player turning round at the foot of the ramp — costs nothing.
       const r = this.stage.renderer;
-      if (r?.compileAsync) {
-        model.group.visible = true;
-        r.compileAsync(model.group, this.stage.camera, world.scene).catch(() => {});
-      }
+      if (r?.compileAsync) warmCompile(r, world.scene, this.stage.camera, model.group).catch(() => {});
       // Never drawn while the player is inside it.
       model.group.visible = false;
     }

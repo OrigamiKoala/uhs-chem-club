@@ -32,6 +32,7 @@ import {
 } from '../../npc/lead-state.js';
 import { leadLoreId } from '../../npc/leads.js';
 import { makeFigure, preloadCrew } from './figures.js';
+import { warmCompile } from '../gpu/renderer.js';
 import { openLineCard, closeLineCard, isLineCardOpen, setCrewCarry } from '../../ui/npc-card.js';
 
 const DRAW_FAR = 70;
@@ -196,7 +197,7 @@ export class Crew {
         this.queueTextures(body);
         if (this.renderer?.compileAsync) {
           warmCamera ||= new THREE.PerspectiveCamera();
-          this.renderer.compileAsync(fig.root, warmCamera, this.world.scene)
+          warmCompile(this.renderer, this.world.scene, warmCamera, fig.root)
             .catch(() => {})
             .then(() => { body.compiled = true; });
         } else {

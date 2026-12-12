@@ -21,7 +21,7 @@
  */
 
 import * as THREE from 'three';
-import { addPatch } from '../gpu/patch.js';
+import { addPatch, sharedUniforms } from '../gpu/patch.js';
 import { weatherNoise, weatherFbm, surfaceNormalWorld } from '../gpu/tsl-lib.js';
 import {
   Fn, float, vec2, vec3, vec4, texture, uniform, positionWorld, normalize, smoothstep, mix, abs, dot,
@@ -72,15 +72,15 @@ export function applyLigarWeather(mat, { ground, ash = 0.5, damp = 0.35, lichen 
   if (!mat || !mat.isMeshStandardMaterial || mat.userData.ligarWeather) return;
   if (mat.transparent || mat.userData.noWeather) return;
   mat.userData.ligarWeather = true;
-  // The amounts are uniforms, so every weathered material compiles to the same program.
-  const U = {
+  // The amounts are uniforms made once per set of amounts, so every material weathered alike shares one build.
+  const { U, share } = sharedUniforms('ligar-weather', [ground || BLANK, ash, damp, lichen, weep], () => ({
     uWGround: texture(ground || BLANK),
     uWHalf: uniform(GROUND_HALF),
     uWAsh: uniform(ash),
     uWDamp: uniform(damp),
     uWLichen: uniform(lichen),
     uWWeep: uniform(weep)
-  };
+  }));
   let st = null;
   // Worked out once per fragment and read by the colour, roughness and metalness steps.
   const fields = () => st || (st = (() => {
@@ -102,6 +102,7 @@ export function applyLigarWeather(mat, { ground, ash = 0.5, damp = 0.35, lichen 
   })());
   addPatch(mat, {
     key: 'ligar-weather',
+    share,
     setup() { st = null; },
     color(c) {
       const { vWW, above, N, n1, n2, wAsh, wDampK } = fields();

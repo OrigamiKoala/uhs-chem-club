@@ -239,3 +239,24 @@ timed headlessly.
 - Pixel maps re-baked after the last `src/three` edit (source hashes only; Ligar's map as noted above).
 - The realism plans' "Left out" items (bevels, far detail, planks, wall AO) were reviewed with the owner; none restored.
 - Never seen rendered: no part of the port or the bake has been drawn on a GPU yet (no browser testing by rule).
+
+## Load and smoothness fix (2026-12-11, fourth session)
+
+Owner: the WebGPU branch loads slower than `3d` and feels heavier, with no visible gain. Found and fixed:
+
+1. **Every material was its own shader build.** The patch layer keyed each patched material's program on its uuid,
+   and the bake put a patch on every lit material, so Tallow's 150 materials were 150 main-thread node builds
+   (~1.3 s in Node) of 25 distinct shaders. Now patches name a `share` and build once per key: all places 1452 →
+   524 builds (Tallow 154 → 43, Ligar 210 → 36, ship 138 → 35). Shared builds read map transforms and the normal
+   map per drawn material. `verify:shaders` proves every shared pair builds the same code from the same inputs
+   (a planted per-material uniform fails it with 61 errors; dropping the live map transform fails it with 411).
+2. **Warm-up built almost nothing.** r174's `compileAsync` frustum-culls, and `warmWorld` ran it from the ship's
+   camera; the voyage shell and crew passed a non-scene root, which builds against an empty scene the draw never
+   reuses. `warmCompile` builds every visible object, in slices of 24 with a frame between (checked headlessly).
+3. **Looked at and not done:** compute shaders (particle systems are 12–520 points, updated in microseconds on
+   the CPU; nothing to win). Render bundles (`BundleGroup`): r174 still refreshes every node material per object
+   on replay and a bundle draws its objects without frustum culling, so the gain is unclear and it cannot be
+   checked without a GPU. Three r174 refreshes every uniform of any material carrying a node, every frame
+   (`NodeMaterialObserver.containsNode`), which since the bake is nearly every material: a real per-draw CPU cost,
+   but skipping it means patching renderer internals that must be seen on a GPU first. Newer three releases
+   reworked much of this; an upgrade is the larger lever, with its own migration risk.
