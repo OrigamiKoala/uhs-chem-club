@@ -25,7 +25,7 @@ const TEAM_INFO = {
     accent: 'var(--team-earth)',
     mark: 'MM',
     pitch: '"Tear down the stone, pull the ore. High ground, heavy haul."',
-    video: '/video/guild_mining.webm',
+    scene: 'guild_mining',
     poster: '/art/factions.jpg'
   },
   air: {
@@ -34,7 +34,7 @@ const TEAM_INFO = {
     accent: 'var(--team-air)',
     mark: 'AH',
     pitch: '"Ride the cloud tops. Thin air, light feet, quick moves."',
-    video: '/video/guild_air.webm',
+    scene: 'guild_air',
     poster: '/art/factions_fleet.jpg'
   },
   fire: {
@@ -43,7 +43,7 @@ const TEAM_INFO = {
     accent: 'var(--team-fire)',
     mark: 'TS',
     pitch: '"Tame the crucible. Iron in the blood, fire in the seams."',
-    video: '/video/guild_fire.webm',
+    scene: 'guild_fire',
     poster: '/art/factions.jpg'
   },
   water: {
@@ -52,7 +52,7 @@ const TEAM_INFO = {
     accent: 'var(--team-water)',
     mark: 'ME',
     pitch: '"Desert dawn collector rigs. Every drop counts double."',
-    video: '/video/guild_water.webm',
+    scene: 'guild_water',
     poster: '/art/hero_desert_outpost.jpg'
   }
 };

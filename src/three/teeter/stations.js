@@ -110,7 +110,14 @@ function roofUnder(room, plan, lx, lz) {
     return r.top - (R - Math.sqrt(Math.max(0, R * R - off * off)));
   }
   if (r.shell === 'joists') return Math.abs(z - (midZ - 3.5)) < 0.3 || Math.abs(z - (midZ + 3.5)) < 0.3 ? r.top - 0.42 : r.top;
-  if (r.shell === 'gable' || r.shell === 'mono') return r.top - 0.3;
+  if (r.shell === 'gable') {
+    const halfW = (r.z[1] - r.z[0]) / 2 + 1.0;
+    return r.ridge - (r.ridge - r.top) * Math.abs(z - midZ) / halfW + 0.05;
+  }
+  if (r.shell === 'mono') {
+    const x0 = minX - WALL_T - 0.4, x1 = maxX + 1.0;
+    return r.top + (r.ridge - r.top) * ((x - x0) / (x1 - x0)) + 0.05;
+  }
   if (r.shaft) { const s = shaftOf(r); if (Math.abs(x - s.cx) < s.size / 2 && Math.abs(z - s.cz) < s.size / 2) return Infinity; }
   return r.top;
 }

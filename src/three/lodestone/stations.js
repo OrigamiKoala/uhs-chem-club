@@ -390,8 +390,10 @@ export function buildChimney(w) {
     b.rotation.y = x * 0.7;
     h.round(x, z, s * 0.8);
   }
-  // A lamp high on the stained wall, aimed down at it, and the one over the plate hung from the front of the roof.
-  k.bracketLamp(g, 0.0, 4.6, room.z0 + 0.05, [0, 0.9], { intensity: 9, distance: 12 });
+  // A lamp on a tall standard against the stained back wall, aimed down at it, and the one over the plate hung from the front of the roof.
+  k.box(g, [0.24, 0.08, 0.24], M.darkSteel, [0.0, 0.04, room.z0 + 0.14], null, false);
+  k.box(g, [0.08, 4.86, 0.08], M.darkSteel, [0.0, 0.08 + 2.43, room.z0 + 0.14]);
+  k.bracketLamp(g, 0.0, 4.6, room.z0 + 0.14, [0, 0.81], { intensity: 9, distance: 12 });
   h.hang(room.x0 + 1.8, 3.0, 3.7);
   return finish(h, 3.7);
 }

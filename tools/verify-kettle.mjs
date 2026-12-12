@@ -409,6 +409,8 @@ const chartQuests = [...chart.matchAll(/id:\s*'((?:q\d+|boss)-[a-z]+)',\s*title:
       check(inside.length <= 1, `from just inside the charge door ${inside.length} plate(s) can be seen`, `plates in view from the charge door: ${inside.join(', ')}`);
       const low = SHAPE.lowBodies(built, THREE, walk.cells, { every: 3 });
       check(low.length === 0, 'one floor: no reachable cell has a body less than 2.4 m over it', `bodies low over the walk:\n         ${low.join('\n         ')}`);
+      const unmounted = SHAPE.floatingLamps(built, THREE);
+      check(unmounted.length === 0, 'every bracket and pendant lamp meets its wall, post or roof', `floating lamps:\n         ${unmounted.join('\n         ')}`);
     }
 
     /* INSIDE IS COVERED. */

@@ -431,7 +431,6 @@ export class BellowsWorld {
     if (!marker || !marker.indicator) return;
     marker.indicator.material.emissiveIntensity = complete ? 1.7 : 0;
     marker.indicator.material.color.setHex(complete ? FILAMENT : 0x4a4038);
-    marker.indicator.material.needsUpdate = true;
   }
 
   /** The way on foot to a bench: deck by deck, along the catwalks and ramps, door by door (`lib/workings.js`). */

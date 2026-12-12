@@ -7,6 +7,7 @@
  */
 
 import { soundscape } from '../audio/soundscape.js';
+import { mountPixelCanvas } from '../pixel/player.js';
 
 export function createTransmissionElement(opts = {}) {
   const {
@@ -36,10 +37,7 @@ export function createTransmissionElement(opts = {}) {
 
   container.innerHTML = `
     <div class="transmission-crt">
-      <video class="transmission-video" poster="/video/vess_transmission.jpg" playsinline autoplay loop muted preload="auto">
-        <source src="/video/vess_transmission.webm" type="video/webm">
-        <source src="/video/vess_transmission.mp4" type="video/mp4">
-      </video>
+      <canvas class="transmission-canvas" width="32" height="32" aria-hidden="true"></canvas>
       <div class="transmission-raster" aria-hidden="true"></div>
     </div>
     <div class="transmission-body">
@@ -53,10 +51,8 @@ export function createTransmissionElement(opts = {}) {
     </div>
   `;
 
-  const crtVideo = container.querySelector('video');
-  if (crtVideo) {
-    crtVideo.play().catch(() => {});
-  }
+  const crtCanvas = container.querySelector('.transmission-canvas');
+  let crtPlayer = null;
 
   const textEl = container.querySelector('#typewriter-text');
   const speakerEl = container.querySelector('.transmission-speaker');
@@ -110,6 +106,11 @@ export function createTransmissionElement(opts = {}) {
     }, interval);
   }
 
+  crtPlayer = mountPixelCanvas(crtCanvas, 'vess_transmission', {
+    loop: true,
+    getOpts: () => ({ speaking: !isDone })
+  });
+
   startTyping();
 
   function update(newOpts = {}) {
@@ -139,7 +140,12 @@ export function createTransmissionElement(opts = {}) {
     }
     if (newOpts.text !== undefined && newOpts.text !== currentText) {
       currentText = newOpts.text;
-      startTyping();
+      crtPlayer = mountPixelCanvas(crtCanvas, 'vess_transmission', {
+    loop: true,
+    getOpts: () => ({ speaking: !isDone })
+  });
+
+  startTyping();
     }
   }
 
@@ -151,7 +157,7 @@ export function createTransmissionElement(opts = {}) {
       if (timer) clearInterval(timer);
       timer = null;
       soundscape.stopMurmur();
-      if (crtVideo) crtVideo.pause();
+      crtPlayer?.stop();
     }
   };
 }

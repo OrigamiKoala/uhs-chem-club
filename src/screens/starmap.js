@@ -312,7 +312,7 @@ export function renderStarMap(container) {
       <div class="screen-container m-screen m-starmap">
         ${pageHeader({
           art: "/art/starmap.jpg",
-          video: "/video/starmap_loop.webm",
+          scene: "starmap_loop",
           artAlt: "",
           title: "Star Map",
           actions: canPlay

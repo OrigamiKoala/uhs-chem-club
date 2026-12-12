@@ -332,8 +332,12 @@ export function installSmoothDraws(renderer) {
     }
   };
 
-  // three names the target of every light's live shadow map 'ShadowMap' (ShadowNode.setupRenderTarget).
-  const liveShadow = () => renderer.getRenderTarget()?.texture?.name === 'ShadowMap';
+  // three names the target of every light's live shadow map 'ShadowMap' (ShadowNode.setupRenderTarget)
+  // and point-light shadow maps 'PointShadowMap'.
+  const liveShadow = () => {
+    const name = renderer.getRenderTarget()?.texture?.name;
+    return name === 'ShadowMap' || name === 'PointShadowMap';
+  };
   const held = () => toDisplay(renderer) || liveShadow();
   const smooth = () => st.inFrame && renderer._compilationPromises === null && held();
   // Objects drawn at least once to this display target (screen vs post pass): never held back again for that target.
@@ -373,18 +377,28 @@ export function installSmoothDraws(renderer) {
 
   const direct = renderer._renderObjectDirect;
   renderer._renderObjectDirect = function (object, material, scene, camera, lightsNode, group, clippingContext, passId) {
+    // Save and restore drawingShown across nested renders: PostEffects' output quad (already in shownScreen)
+    // renders the whole scenePass inside its _nodes.updateBefore, and any shown mesh can trigger ShadowNode's
+    // live shadow pass inside its _nodes.updateBefore. Without scoping drawingShown per call, every unshown
+    // mesh and shadow caster inside those nested passes inherited drawingShown = true and built blocking.
+    const prevShown = drawingShown;
     if (held() && shownSet().has(object)) {
       drawingShown = true;
-      try { return direct.call(this, object, material, scene, camera, lightsNode, group, clippingContext, passId); } finally { drawingShown = false; }
+      try { return direct.call(this, object, material, scene, camera, lightsNode, group, clippingContext, passId); } finally { drawingShown = prevShown; }
     }
-    if ((st.buildMs >= BUILD_MS_PER_FRAME || st.inFlight >= MAX_PIPELINES_IN_FLIGHT) && smooth()) {
-      const ro = objects.get(object, material, scene, camera, lightsNode, this._currentRenderContext, clippingContext, passId);
-      if (pipelines.get(ro).pipeline === undefined) {
-        const built = ro._nodeBuilderState !== null || nodes.nodeBuilderCache.has(ro.initialCacheKey);
-        if (st.inFlight >= MAX_PIPELINES_IN_FLIGHT || (!built && st.buildMs >= BUILD_MS_PER_FRAME)) { st.deferred++; return; }
+    drawingShown = false;
+    try {
+      if ((st.buildMs >= BUILD_MS_PER_FRAME || st.inFlight >= MAX_PIPELINES_IN_FLIGHT) && smooth()) {
+        const ro = objects.get(object, material, scene, camera, lightsNode, this._currentRenderContext, clippingContext, passId);
+        if (pipelines.get(ro).pipeline === undefined) {
+          const built = ro._nodeBuilderState !== null || nodes.nodeBuilderCache.has(ro.initialCacheKey);
+          if (st.inFlight >= MAX_PIPELINES_IN_FLIGHT || (!built && st.buildMs >= BUILD_MS_PER_FRAME)) { st.deferred++; return; }
+        }
       }
+      return direct.call(this, object, material, scene, camera, lightsNode, group, clippingContext, passId);
+    } finally {
+      drawingShown = prevShown;
     }
-    return direct.call(this, object, material, scene, camera, lightsNode, group, clippingContext, passId);
   };
   renderer._handleObjectFunction = renderer._renderObjectDirect;
   return st;
@@ -559,7 +573,59 @@ async function warmCompileNow(renderer, scene, camera, root, { slice = 64, scree
  * about four million texels a frame (one 2048 map, or a dozen small ones), in the frames the voyage spends in space.
  * Render targets, depth, video and textures with no image yet are left to be sent when they are drawn.
  */
-const UPLOAD_TEXELS_PER_FRAME = 4.2e6;
+const UPLOAD_TEXELS_PER_FRAME = 2.1e6;
+const uploadQueues = new WeakMap();
+
+function pumpUploadQueue(renderer, q) {
+  if (q.scheduled) return;
+  const next = typeof requestAnimationFrame === 'function' ? requestAnimationFrame : null;
+  if (!next) {
+    q.items.length = 0;
+    for (const r of q.waiters.splice(0)) r();
+    return;
+  }
+  q.scheduled = true;
+  const step = () => {
+    let budget = UPLOAD_TEXELS_PER_FRAME;
+    while (q.items.length && budget > 0) {
+      const t = q.items.shift();
+      const w = t.image?.width || 1, h = t.image?.height || 1;
+      budget -= w * h * (t.generateMipmaps === false ? 1 : 1.34);
+      try { renderer.initTexture(t); } catch (e) { /* drawn later instead */ }
+    }
+    if (q.items.length) {
+      next(step);
+    } else {
+      q.scheduled = false;
+      for (const r of q.waiters.splice(0)) r();
+    }
+  };
+  next(step);
+}
+
+/** Queue textures to be uploaded to `renderer` under the shared per-frame texel budget. */
+export function queueTextureUploads(renderer, textures) {
+  if (!renderer?.initTexture || !textures?.length) return Promise.resolve();
+  let q = uploadQueues.get(renderer);
+  if (!q) {
+    q = { items: [], scheduled: false, waiters: [] };
+    uploadQueues.set(renderer, q);
+  }
+  const seen = new Set(q.items);
+  for (const t of textures) {
+    if (!t || !t.isTexture || seen.has(t)) continue;
+    if (t.isRenderTargetTexture || t.isDepthTexture || t.isFramebufferTexture || t.isVideoTexture) continue;
+    if (!(t.image?.width > 0 || t.image?.data)) continue;
+    seen.add(t);
+    q.items.push(t);
+  }
+  if (!q.items.length && !q.scheduled) return Promise.resolve();
+  return new Promise((resolve) => {
+    q.waiters.push(resolve);
+    pumpUploadQueue(renderer, q);
+  });
+}
+
 export function uploadTextures(renderer, root) {
   if (!renderer?.initTexture || !root) return Promise.resolve();
   const seen = new Set();
@@ -571,21 +637,5 @@ export function uploadTextures(renderer, root) {
       if (m.uniforms) for (const u of Object.values(m.uniforms)) add(u?.value);
     }
   });
-  const queue = [...seen].filter(t => !(t.isRenderTargetTexture || t.isDepthTexture || t.isFramebufferTexture || t.isVideoTexture) &&
-    (t.image?.width > 0 || t.image?.data));
-  const next = typeof requestAnimationFrame === 'function' ? requestAnimationFrame : null;
-  if (!next) return Promise.resolve();
-  return new Promise((resolve) => {
-    const step = () => {
-      let budget = UPLOAD_TEXELS_PER_FRAME;
-      while (queue.length && budget > 0) {
-        const t = queue.shift();
-        const w = t.image?.width || 1, h = t.image?.height || 1;
-        budget -= w * h * (t.generateMipmaps === false ? 1 : 1.34);
-        try { renderer.initTexture(t); } catch (e) { /* drawn later instead */ }
-      }
-      if (queue.length) next(step); else resolve();
-    };
-    next(step);
-  });
+  return queueTextureUploads(renderer, [...seen]);
 }

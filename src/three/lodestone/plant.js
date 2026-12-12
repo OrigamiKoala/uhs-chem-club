@@ -61,10 +61,11 @@ export function buildCanyonLamps(w) {
   }
   // The hollow's way into the cleft: one lamp on its wall at the cleft's mouth.
   {
-    const x = 35.6, z = 79.1;
-    const y = field.height(35.6, 77.5) + 3.2;
+    const x = 33.2, z = 79.65;
+    const y = field.height(33.2, 77.5) + 3.2;
     k.bar(g, [x, y, z], [x, y, z + 1.2], 0.06, M.darkSteel);
-    k.bracketLamp(g, x, y, z, [0, -0.75], CANYON_LAMP);
+    k.box(g, [0.3, 0.42, 0.3], M.darkSteel, [x, y + 0.05, z], null, false);
+    k.bracketLamp(g, x, y, z, [0, -0.9], CANYON_LAMP);
   }
   // The pothole: four masts with floodlamps, at its edge, aimed in.
   for (let i = 0; i < 4; i++) {

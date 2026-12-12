@@ -504,6 +504,8 @@ const PLAN_QUESTS = ['q1-halves', 'q2-activity', 'q3-galvanic', 'q4-potential', 
       check(others.length === 0, 'from each bench no other bench\'s plate can be seen', others.join('; '));
       const low = SHAPE.lowBodies(built, THREE, walk.cells, { every: 3, skip: o => o === built.terrainMesh });
       check(low.length === 0, 'one floor: no reachable cell has a body less than 2.4 m over it', `bodies low over the walk:\n         ${low.join('\n         ')}`);
+      const unmounted = SHAPE.floatingLamps(built, THREE);
+      check(unmounted.length === 0, 'every bracket and pendant lamp meets its wall, post or roof', `floating lamps:\n         ${unmounted.join('\n         ')}`);
     }
 
     /* INSIDE IS COVERED. */

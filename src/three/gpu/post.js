@@ -38,9 +38,10 @@ import * as THREE from 'three';
 import { RenderPipeline, BlendMode } from 'three/webgpu';
 import {
   pass, mrt, output, normalView, velocity, packNormalToRGB, unpackRGBToNormal, sample, float, vec2, vec4, mix, texture, Fn, // mapped normal
-  uniform, screenUV, builtinAOContext
+  uniform, screenUV, builtinAOContext, rtt, textureSize
 } from 'three/tsl';
 import { ao } from 'three/addons/tsl/display/GTAONode.js';
+import { depthAwareBlur } from 'three/addons/tsl/display/depthAwareBlur.js';
 import { traa } from 'three/addons/tsl/display/TRAANode.js';
 import { markDisplayTarget } from './renderer.js';
 
@@ -111,24 +112,39 @@ function makeChain(renderer, scene) {
 
   const aoPass = ao(depth, normal, camera);
   aoPass.resolutionScale = 0.5;
-  aoPass.useTemporalFiltering = true;
+  // Keep GTAO temporally deterministic and denoise it spatially with a separable 5-tap depth-aware blur at half
+  // resolution. Rotating GTAO directions/white noise every frame at half resolution fed 2x2-correlated flicker into
+  // scenePass that TRAA's 3x3 variance clipping could not average out, making every lit surface shimmer.
+  aoPass.useTemporalFiltering = false;
   aoPass.radius.value = AO_RADIUS;
-  // Half of GTAO's 16 samples a pixel: its directions turn every frame and TRAA blends six or more frames, so a
-  // pixel still gathers more than 16 over a few frames, for about half the pass's cost (about 0.5 ms of 1.05).
   aoPass.samples.value = AO_SAMPLES;
 
-  // Last frame's occlusion where this fragment was then (velocity is the NDC step; TRAA reads it the same way).
+  // Plain texture wrappers keep the blur RTT passes from re-triggering scenePass or aoPass under their own frameId.
+  const rawAoTex = texture(aoPass.getTextureNode().value);
+  const rawDepthTex = texture(scenePass.renderTarget.depthTexture);
+  const aoStepH = vec2(float(1).div(float(textureSize(rawAoTex, 0).x)), 0);
+  const blurOpts = { depthBuffer: false, format: THREE.RedFormat, type: THREE.UnsignedByteType, resolutionScale: 0.5 };
+  const aoBlurH = rtt(vec4(depthAwareBlur(rawAoTex, rawDepthTex, aoStepH, camera, 2, AO_RADIUS), 0, 0, 1), null, null, blurOpts);
+  const aoStepV = vec2(0, float(1).div(float(textureSize(aoBlurH, 0).y)));
+  const aoBlurV = rtt(vec4(depthAwareBlur(aoBlurH, rawDepthTex, aoStepV, camera, 2, AO_RADIUS), 0, 0, 1), null, null, blurOpts);
+
+  // Last frame's denoised occlusion where this fragment was then (velocity is the NDC step; TRAA reads it the same way).
   const aoOn = uniform(0);
-  const lastAo = texture(aoPass.getTextureNode().value);
+  const lastAo = texture(aoBlurV.renderTarget.texture);
   const wasAt = screenUV.sub(velocity.mul(vec2(0.5, -0.5)));
   const inView = wasAt.x.greaterThan(0.0).and(wasAt.x.lessThan(1.0)).and(wasAt.y.greaterThan(0.0)).and(wasAt.y.lessThan(1.0));
   const occlusion = mix(float(1.0), lastAo.sample(wasAt).r, aoOn.mul(inView.select(float(1.0), float(0.0))));
   scenePass.contextNode = builtinAOContext(occlusion);
 
   const aa = traa(color, depth, motion, camera);
-  // GTAO's result is read only by the materials (through a plain texture), so nothing in the last draw would ask
-  // for it: one texel of it, times zero, keeps it in the graph, so it is worked out each frame after the scene.
-  const out = aa.add(aoPass.getTextureNode().sample(vec2(0.5)).r.mul(0.0));
+  // Disable subpixel weight spiking (which adds up to +0.25 current-frame weight during slow motion and introduces
+  // shimmer/square patterns) and relax depthThreshold slightly so near/grazing surfaces (benches, ship walls at
+  // 0.8-2 m) do not falsely trigger disocclusion under +-0.5 px Halton jitter.
+  aa.useSubpixelCorrection = false;
+  aa.depthThreshold = 0.002;
+  // GTAO + its blur are read only by the materials (through a plain texture), so nothing in the last draw would ask
+  // for them: one texel of each, times zero, runs GTAO then the separable blur once each frame after the scene pass.
+  const out = aa.add(aoPass.getTextureNode().sample(vec2(0.5)).r.mul(0.0)).add(aoBlurV.sample(vec2(0.5)).r.mul(0.0));
   const pipeline = new RenderPipeline(renderer, out);
   // The pass already holds display colour: no tone map or sRGB on the way out.
   pipeline.outputColorTransform = false;
@@ -136,7 +152,7 @@ function makeChain(renderer, scene) {
   if (!quad) throw new Error('RenderPipeline has no output quad (three changed): post effects left off');
   quad.userData.rawOutput = true;
   return {
-    scene, camera, scenePass, aoPass, aa, aoOn, pipeline,
+    scene, camera, scenePass, aoPass, aoBlurH, aoBlurV, aa, aoOn, pipeline,
     lastFrame: -10, lastW: 0, lastH: 0, lastPos: new THREE.Vector3(), lastQuat: new THREE.Quaternion()
   };
 }
@@ -182,6 +198,25 @@ export class PostEffects {
     const c = this.getChain();
     if (c && c.scene !== scene) { c.scenePass.scene = scene; c.scene = scene; c.lastFrame = -10; }
     return c;
+  }
+
+  /**
+   * Build GTAO, TRAA and the output quad's shaders and pipelines once under the loading plate,
+   * before the animation loop starts, so the first live frame never stalls on offscreen pipelines.
+   */
+  warm(scene, camera) {
+    if (!this.enabled || this.failed || !scene || !camera) return;
+    const c = this.chainFor(scene);
+    if (!c) return;
+    try {
+      camera.updateMatrixWorld();
+      follow(c.camera, camera);
+      c.aoOn.value = 0;
+      c.pipeline.render();
+      c.lastFrame = -10;
+    } catch (e) {
+      console.warn('Post effects warm-up failed:', e?.message || e);
+    }
   }
 
   /** Draws the scene through TRAA and GTAO; false when they are off (the caller draws it plainly). */
@@ -230,6 +265,8 @@ export class PostEffects {
     this.chain = null;
     c.pipeline.dispose();
     c.aa.dispose();
+    c.aoBlurV.dispose();
+    c.aoBlurH.dispose();
     c.aoPass.dispose();
     c.scenePass.dispose();
     c.scenePass.renderTarget.dispose();

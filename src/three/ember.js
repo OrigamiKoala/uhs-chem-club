@@ -585,7 +585,6 @@ export class EmberReachWorld {
     if (!marker || !marker.indicator) return;
     marker.indicator.material.emissiveIntensity = complete ? 1.7 : 0;
     marker.indicator.material.color.setHex(complete ? FILAMENT : 0x4a4038);
-    marker.indicator.material.needsUpdate = true;
   }
 
   /** Door-by-door guide route down the switchback and into any gallery (`lib/workings.js`). */

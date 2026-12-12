@@ -410,7 +410,7 @@ async function checkWarm(place, scene) {
  * Planted faults: the async wrap removed (pipelines created blocking), the budget removed (all five built in one frame).
  */
 {
-  const { installSmoothDraws } = await import('../src/three/gpu/renderer.js');
+  const { installSmoothDraws, markDisplayTarget } = await import('../src/three/gpu/renderer.js');
   const spin = ms => { const t = performance.now(); while (performance.now() - t < ms) { /* a build */ } };
   const made = [], drawn = [];
   let target = null;
@@ -422,6 +422,7 @@ async function checkWarm(place, scene) {
     _objects: { get(object) { return object.ro; } },
     backend: { isWebGPUBackend: true, draw() {}, createRenderPipeline(ro, promises) { made.push(promises); if (promises) promises.push(Promise.resolve()); } },
     _renderObjectDirect(object) {
+      if (object.beforeDraw) object.beforeDraw();
       const ro = object.ro;
       if (!ro._nodeBuilderState) ro._nodeBuilderState = this._nodes.getForRender(ro);
       if (ro.pd.pipeline === undefined) { ro.pd.pipeline = {}; this.backend.createRenderPipeline(ro, null); }
@@ -452,9 +453,27 @@ async function checkWarm(place, scene) {
   frame(kept);
   if (drawn.length !== kept.length) fail('installSmoothDraws skipped an object drawn into a render target (a shadow or sun map is drawn once and kept: it would stay missing)');
   if (made.some(p => p !== null)) fail('installSmoothDraws made a render-target pipeline asynchronously (the one-off draw would miss it)');
+  // Nested render passes (PostEffects output quad -> scenePass, shown world mesh -> ShadowNode live shadow map):
+  // drawingShown from the outer already-shown object must NOT leak into unshown inner objects or shadow casters.
+  target = null;
+  const passRt = {}; markDisplayTarget(passRt);
+  const shadowRt = { texture: { name: 'ShadowMap' } };
+  const innerScreen = obj(), innerShadow = obj();
+  const outer = five[0];
+  for (const [rt, inner, label] of [[passRt, innerScreen, 'scenePass'], [shadowRt, innerShadow, 'ShadowMap']]) {
+    made.length = 0; drawn.length = 0;
+    outer.beforeDraw = () => { const prev = target; target = rt; fake._renderObjectDirect(inner); target = prev; };
+    frame([outer]);
+    delete outer.beforeDraw;
+    await Promise.resolve();
+    if (made.length !== 1 || made.some(p => p === null)) {
+      fail(`installSmoothDraws: drawingShown leaked from an already-shown outer object into a nested ${label} draw, building inner pipelines blocking`);
+    }
+  }
 
   const stage = fs.readFileSync(path.join(ROOT, 'src/three/stage.js'), 'utf8');
   if (!/installSmoothDraws\(this\.renderer\)/.test(stage)) fail('src/three/stage.js no longer installs installSmoothDraws on the stage renderer: first sight of anything new freezes the frame again');
+  if (!/this\.post\?\.warm\(/.test(stage)) fail('src/three/stage.js no longer warms PostEffects under the loading plate before starting the animation loop');
   if (/this\.post\.enabled\s*=\s*false/.test(stage)) fail('src/three/stage.js switches TRAA + GTAO off: they are why the WebGPU port exists. Make what is slow cheaper (gpu/post.js) instead');
   if (!/questViewer\?\.scene && r\?\.compileAsync[\s\S]{0,240}warmCompile\(/.test(stage)) fail('src/three/stage.js setQuestScene no longer warms a bench\'s shaders when it opens');
   // One WebGPU device: only the stage's renderer. A viewer that made its own opened a second device beside it.

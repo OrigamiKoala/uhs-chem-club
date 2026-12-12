@@ -84,7 +84,7 @@ export async function renderLeaderboard(container) {
       </div>
     ` : pageHeader({
       art: '/art/comms.jpg',
-      video: '/video/comms_loop.webm',
+      scene: 'comms_loop',
       artAlt: 'Comms array',
       title: 'Standings',
       actions: `

@@ -79,7 +79,7 @@ body:has(#webgl-canvas.hidden) .m-learn-world[data-world]::before {
 }
 
 .m-learn-world[data-world] .panel-banner img,
-.m-learn-world[data-world] .panel-banner video {
+.m-learn-world[data-world] .panel-banner canvas {
   display: none;
 }
 

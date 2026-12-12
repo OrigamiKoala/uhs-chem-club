@@ -56,7 +56,7 @@ export function renderInventory(container) {
       </div>
     ` : pageHeader({
       art: '/art/cargo.jpg',
-      video: '/video/cargo_loop.webm',
+      scene: 'cargo_loop',
       artAlt: '',
       title: 'Inventory',
       actions: `<span class="tag">${inventory.length} / 8 slots</span>`

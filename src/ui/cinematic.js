@@ -1,13 +1,13 @@
 /**
- * cinematic.js — Full-screen cinematic player for Avalon story beats.
+ * cinematic.js — Full-screen pixel-art cinematic player for Avalon story beats.
  *
- * Click / Esc / Space to skip. Handles T1 / reduced-motion fallback cleanly.
+ * Click / Esc / Space to skip. Handles reduced-motion fallback cleanly.
  */
 
 import { MEDIA_MANIFEST } from '../media/manifest.js';
-import { tierManager } from '../three/tier.js';
 import { session } from '../session.js';
 import { soundscape } from '../audio/soundscape.js';
+import { mountPixelCanvas } from '../pixel/player.js';
 
 let activeCinematicDismiss = null;
 
@@ -18,9 +18,8 @@ let activeCinematicDismiss = null;
  */
 export function playCinematic(id) {
   return new Promise((resolve) => {
-    // If a cinematic is already playing, dismiss it first
     if (activeCinematicDismiss) {
-      activeCinematicDismiss();
+      activeCinematicDismiss(true);
     }
 
     const item = MEDIA_MANIFEST[id];
@@ -31,9 +30,7 @@ export function playCinematic(id) {
     }
 
     const isReducedMotion = session.reduceMotion || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const isTier1 = tierManager.currentTier === 'T1';
 
-    // Duck soundscape bed
     soundscape.duckBed(true);
 
     const overlay = document.createElement('div');
@@ -44,13 +41,7 @@ export function playCinematic(id) {
 
     overlay.innerHTML = `
       <div class="cinematic-frame">
-        ${(isTier1 || isReducedMotion) ? `
-          <img class="cinematic-poster" src="${item.poster}" alt="" />
-        ` : `
-          <video class="cinematic-video" playsinline poster="${item.poster}" preload="auto">
-            ${(item.sources || []).map(s => `<source src="${s.src}" type="${s.type}">`).join('')}
-          </video>
-        `}
+        <canvas class="cinematic-canvas" aria-hidden="true"></canvas>
         <div class="cinematic-scanlines" aria-hidden="true"></div>
         <div class="cinematic-caption-bar" id="cinematic-caption"></div>
         <div class="cinematic-skip-cue">
@@ -63,67 +54,46 @@ export function playCinematic(id) {
 
     const captionEl = overlay.querySelector('#cinematic-caption');
     const skipCue = overlay.querySelector('.cinematic-skip-cue');
-    const video = overlay.querySelector('video');
+    const canvas = overlay.querySelector('.cinematic-canvas');
 
     let cleanedUp = false;
+    let reducedTimers = [];
+    let fadeTimer = null;
+    let playerHandle = null;
+
+    function clearTimers() {
+      for (const tid of reducedTimers) clearTimeout(tid);
+      reducedTimers = [];
+      if (fadeTimer) {
+        clearTimeout(fadeTimer);
+        fadeTimer = null;
+      }
+    }
+
     function cleanup(immediate = false) {
       if (cleanedUp) return;
       cleanedUp = true;
       activeCinematicDismiss = null;
+      clearTimers();
       window.removeEventListener('keydown', onKey);
       overlay.removeEventListener('click', onClick);
 
       if (skipCue) skipCue.style.opacity = '0';
 
       if (immediate) {
-        if (video) {
-          try {
-            video.pause();
-            video.removeAttribute('src');
-            video.load();
-          } catch (e) {}
-        }
+        playerHandle?.stop();
         overlay.remove();
         soundscape.duckBed(false);
         resolve();
         return;
       }
 
-      // Freeze on current / end frame immediately WITHOUT resetting src (eliminates flash)
-      if (video) {
-        video.pause();
-
-        // Smoothly fade audio over 1.0s while visual remains frozen
-        try {
-          const startVol = video.volume;
-          const fadeStart = performance.now();
-          const fadeDuration = 1000;
-          function fadeAudio(now) {
-            const elapsed = now - fadeStart;
-            const progress = Math.min(1, elapsed / fadeDuration);
-            if (video) {
-              video.volume = Math.min(1, Math.max(0, startVol * (1 - progress)));
-            }
-            if (progress < 1) {
-              requestAnimationFrame(fadeAudio);
-            }
-          }
-          if (startVol > 0 && !video.muted) {
-            requestAnimationFrame(fadeAudio);
-          }
-        } catch (e) {}
-      }
-
-      // 1.1s CSS opacity fade-out on overlay (frozen frame stays visible throughout fade)
+      // Freeze on current / end frame immediately while fading out cleanly
+      playerHandle?.freeze();
       overlay.classList.add('cinematic-fade-out');
 
-      setTimeout(() => {
-        if (video) {
-          try {
-            video.removeAttribute('src');
-            video.load();
-          } catch (e) {}
-        }
+      fadeTimer = setTimeout(() => {
+        playerHandle?.stop();
         overlay.remove();
         soundscape.duckBed(false);
         resolve();
@@ -134,20 +104,19 @@ export function playCinematic(id) {
 
     function onClick(e) {
       e.stopPropagation();
-      cleanup();
+      cleanup(false);
     }
 
     function onKey(e) {
       if (e.key === 'Escape' || e.key === ' ' || e.key === 'Enter') {
         e.preventDefault();
-        cleanup();
+        cleanup(false);
       }
     }
 
     overlay.addEventListener('click', onClick);
     window.addEventListener('keydown', onKey);
 
-    // Captions updater
     const captions = item.captions || [];
     function updateCaption(currentTime) {
       if (!captionEl) return;
@@ -160,47 +129,26 @@ export function playCinematic(id) {
       }
     }
 
-    if (isTier1 || isReducedMotion || !video) {
-      // Show poster and sequence through captions over 3 seconds, then resolve
+    const sceneId = item.scene || item.id;
+    if (isReducedMotion) {
+      playerHandle = mountPixelCanvas(canvas, sceneId, { reducedMotion: true, loop: false });
       if (captions.length > 0) {
         captionEl.textContent = captions[0].text;
-        setTimeout(() => {
-          if (captions[1]) captionEl.textContent = captions[1].text;
-        }, 1500);
+        if (captions[1]) {
+          reducedTimers.push(setTimeout(() => {
+            if (!cleanedUp && captionEl) captionEl.textContent = captions[1].text;
+          }, 1500));
+        }
       }
-      setTimeout(cleanup, 3200);
+      reducedTimers.push(setTimeout(() => cleanup(false), 3200));
       return;
     }
 
-    // Video playback
-    video.addEventListener('timeupdate', () => {
-      updateCaption(video.currentTime);
-    });
-
-    video.addEventListener('ended', () => {
-      cleanup(false);
-    });
-
-    video.addEventListener('error', () => {
-      console.warn(`Video playback error for "${id}". Falling back to poster.`);
-      // If video file isn't present or codec unsupported, show poster and captions
-      video.style.display = 'none';
-      if (captions.length > 0) {
-        captionEl.textContent = captions[0].text;
-      }
-      setTimeout(cleanup, 2500);
-    });
-
-    video.play().catch((err) => {
-      console.warn('Cinematic autoplay unmuted blocked, retrying muted:', err);
-      video.muted = true;
-      video.play().catch((e2) => {
-        console.warn('Cinematic playback failed:', e2);
-        if (captions.length > 0) {
-          captionEl.textContent = captions[0].text;
-        }
-        setTimeout(cleanup, 2500);
-      });
+    updateCaption(0);
+    playerHandle = mountPixelCanvas(canvas, sceneId, {
+      loop: false,
+      onFrame: (t) => updateCaption(t),
+      onEnd: () => cleanup(false)
     });
   });
 }

@@ -738,11 +738,16 @@ body:has(#modal-container:not(.hidden)) #fps-interact-prompt {
 }
 
 .panel-banner img,
-.panel-banner video {
+.panel-banner canvas {
   width: 100%;
   height: 100%;
   object-fit: cover;
   display: block;
+}
+
+.panel-banner canvas.banner-pixel-canvas {
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
 }
 
 /* Optical edge reflection with smooth text-contrast gradient */

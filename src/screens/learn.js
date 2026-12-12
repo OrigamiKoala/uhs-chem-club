@@ -36,7 +36,7 @@ export function renderLearn(container) {
     <div class="screen-container m-screen m-learn">
       ${pageHeader({
         art: '/art/starmap.jpg',
-        video: '/video/starmap_loop.webm',
+        scene: 'starmap_loop',
         artAlt: '',
         title: 'Learn',
         actions: `

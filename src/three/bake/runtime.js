@@ -47,8 +47,10 @@ import {
  * frame's step. One node for every bake, so it never splits a shared build.
  */
 const SUN_NOISE = uniform(new THREE.Vector2(0, 0));
-export function setSunNoise(on, frame) {
-  SUN_NOISE.value.set(on ? 1 : 0, frame % 64);
+export function setSunNoise(/* on, frame */) {
+  // Keep the 4-tap 2x2 hardware PCF diamond at a fixed angle (zero per-frame rotation noise):
+  // rotating the shadow taps per frame shimmered along shadow edges during camera motion under TRAA.
+  SUN_NOISE.value.set(0, 0);
 }
 
 const LIT = m => m && !m.isNodeMaterial && (m.isMeshStandardMaterial || m.isMeshLambertMaterial || m.isMeshPhongMaterial) && !m.userData.noBake;
@@ -323,10 +325,16 @@ export function installBake(world, renderer, key, { mapSize = 2048, check = fals
     bake.nearMap = nearRt;
     bake.nearDraws = 0;
     let at = null;
-    bake.follow = pos => {
+    let warmRaf = null;
+    const cancelWarm = () => {
+      if (warmRaf !== null && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(warmRaf);
+      warmRaf = null;
+    };
+    bake.follow = (pos, { quiet = false } = {}) => {
       if (!pos || (at && Math.hypot(pos.x - at.x, pos.z - at.z) < NEAR_STEP)) return;
+      cancelWarm();
       try {
-        noteHitchCause('near sun map redraw');
+        if (!quiet) noteHitchCause('near sun map redraw');
         drawNearMap(renderer, scene, casterSet, nearRt, near, pos, NR);
         at = { x: pos.x, z: pos.z };
         NR.centre.value.set(pos.x, pos.z);
@@ -338,9 +346,18 @@ export function installBake(world, renderer, key, { mapSize = 2048, check = fals
         console.warn('near static sun map not drawn; the whole-square map stays:', e?.message || e);
       }
     };
-    // Warm the near map once at the world's spawn during installBake so the first frame on the planet has no depth-draw spike.
+    // Warm the near map on the next animation frame instead of stacking a second 2048x2048 depth draw
+    // onto world construction + drawStaticMap in the same turn. A voyage retargets this to the landing pad
+    // (`warmNear`) so worlds whose pad is >= NEAR_STEP from spawn.pos do not redraw again on disembark.
+    bake.warmNear = pos => {
+      if (!pos) return;
+      cancelWarm();
+      const run = () => { warmRaf = null; bake.follow?.(pos, { quiet: true }); };
+      if (typeof requestAnimationFrame === 'function') warmRaf = requestAnimationFrame(run);
+      else run();
+    };
     const sp = world.data?.spawn?.pos;
-    bake.follow(sp ? { x: sp[0], z: sp[2] } : { x: 0, z: 0 });
+    bake.warmNear(sp ? { x: sp[0], z: sp[2] } : { x: 0, z: 0 });
     scene.userData.bakeFollow = camera => bake.follow?.(camera.getWorldPosition(_eye));
   }
   const loadData = file => new Promise((resolve, reject) => {

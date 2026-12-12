@@ -134,15 +134,21 @@ function buildSpring(w) {
   return g;
 }
 
-/** The stair's lamps: a bracket lamp on each ramp's side walls, one high on the north wall and one on the south. */
+/** The stair's lamps: a bracket lamp on each ramp's north wall, and a parapet standard on the south coping near the top. */
 function buildStairLamps(w) {
-  const k = kitFor(w);
+  const k = kitFor(w), M = w.M;
   const g = new THREE.Group();
   g.name = 'stair-lamps';
   for (const kk of [1, 2, 3, 4]) {
     const F = FACE[kk];
     const at = x => LEVEL[kk] + (LEVEL[kk - 1] - LEVEL[kk]) * Math.min(1, Math.max(0, (x - F) / RAMP_L));
-    for (const [x, z, arm] of [[F + 6, STAIR.z0, 0.5], [F + 17, STAIR.z1, -0.5]]) k.bracketLamp(g, x, at(x) + 3.0, z, [0, arm], { intensity: 7, distance: 12 });
+    // Lower half: the north wall stands well above the ramp, so the bracket bolts straight to the masonry.
+    k.bracketLamp(g, F + 6, at(F + 6) + 3.0, STAIR.z0, [0, 0.5], { intensity: 7, distance: 12 });
+    // Upper half: the south wall is only a low parapet over the upper terrace, so a steel standard carries the bracket.
+    const x = F + 17, z = STAIR.z1 + 0.3, wallTop = LEVEL[kk - 1] + 0.7, lampY = at(x) + 3.0, postTop = lampY + 0.32;
+    k.box(g, [0.24, 0.08, 0.24], M.darkSteel, [x, wallTop + 0.04, z], null, false);
+    k.box(g, [0.08, postTop - (wallTop + 0.08), 0.08], M.darkSteel, [x, (wallTop + 0.08 + postTop) / 2, z]);
+    k.bracketLamp(g, x, lampY, z, [0, -0.8], { intensity: 7, distance: 12 });
   }
   g.userData.colliders = [];
   return g;

@@ -413,3 +413,51 @@ export function lowBodies(world, THREE, cells, { from = 0.35, clear = 2.4, every
   }
   return bad;
 }
+
+/**
+ * Every bracket lamp and pendant lamp (`kettle/kit.js` marks `userData.lampMount`) must meet a real supporting body:
+ * a bracket's root against a wall or post behind it, and a pendant's rod top against a roof, vault or beam above it.
+ */
+export function floatingLamps(world, THREE, { bracketTol = 0.35, pendantTol = 0.15 } = {}) {
+  world.scene.updateMatrixWorld(true);
+  const bodies = bodiesOf(world);
+  const ray = new THREE.Raycaster();
+  const vA = new THREE.Vector3(), vB = new THREE.Vector3(), dir = new THREE.Vector3();
+  const up = new THREE.Vector3(0, 1, 0);
+  const bad = [];
+  world.scene.traverse(mark => {
+    const m = mark.userData?.lampMount;
+    if (!m) return;
+    vA.set(m.anchor[0], m.anchor[1], m.anchor[2]);
+    if (mark.parent) mark.parent.localToWorld(vA);
+    if (m.kind === 'bracket') {
+      vB.set(m.anchor[0] + m.arm[0], m.anchor[1], m.anchor[2] + m.arm[1]);
+      if (mark.parent) mark.parent.localToWorld(vB);
+      dir.subVectors(vB, vA).normalize();
+      const backDir = dir.clone().negate();
+      let best = Infinity;
+      for (const dy of [0.06, -0.06, 0.12, -0.12]) {
+        const origin = vA.clone().addScaledVector(dir, 0.25);
+        origin.y += dy;
+        ray.set(origin, backDir);
+        ray.near = 0;
+        ray.far = 0.25 + bracketTol;
+        const hits = ray.intersectObjects(bodies, false);
+        if (hits.length) best = Math.min(best, hits[0].distance - 0.25);
+      }
+      if (best > bracketTol) bad.push(`bracket in ${mark.parent?.name || '?'} at (${vA.x.toFixed(1)}, ${vA.y.toFixed(2)}, ${vA.z.toFixed(1)}) has no wall or post behind it`);
+    } else if (m.kind === 'pendant') {
+      let best = Infinity;
+      for (const [dx, dz] of [[0.05, 0], [-0.05, 0], [0, 0.05], [0, -0.05]]) {
+        const origin = new THREE.Vector3(vA.x + dx, vA.y - 1.5, vA.z + dz);
+        ray.set(origin, up);
+        ray.near = 0;
+        ray.far = 1.5 + pendantTol;
+        const hits = ray.intersectObjects(bodies, false);
+        if (hits.length) best = Math.min(best, hits[0].distance - 1.5);
+      }
+      if (best > pendantTol) bad.push(`pendant in ${mark.parent?.name || '?'} at (${vA.x.toFixed(1)}, ${vA.y.toFixed(2)}, ${vA.z.toFixed(1)}) stops short of the roof`);
+    }
+  });
+  return bad;
+}

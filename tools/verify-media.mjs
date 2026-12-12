@@ -1,19 +1,18 @@
 /**
- * verify-media.mjs — Integrity check for video loops and cinematics manifest.
+ * verify-media.mjs — Integrity check for pixel-art loops, cinematics, and video-free codebase.
  *
  * Verifies that:
- * 1. Every entry in MEDIA_MANIFEST has required fields (id, kind, poster).
- * 2. Every cinematic has a non-empty caption track.
- * 3. Fallback poster files exist in public/art/ or public/video/.
- * 4. If baked video files exist in public/video/, they obey size budgets:
- *    - Loop <= 1.5 MB
- *    - Cinematic <= 3.0 MB
+ * 1. Every entry in MEDIA_MANIFEST has required fields (id, kind, scene, poster) and maps to a scene in PIXEL_SCENES.
+ * 2. Every cinematic has a positive duration and a non-empty, well-formed caption track.
+ * 3. Every pixel scene renders cleanly (no throws, no NaN coordinates, draws pixels) across sample timestamps.
+ * 4. No generated .mp4/.webm files remain under public/ or assets-src/, and no <video or /video/ markup exists in src/.
  */
 
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { MEDIA_MANIFEST } from '../src/media/manifest.js';
+import { PIXEL_SCENES } from '../src/pixel/scenes.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -23,15 +22,12 @@ let failures = 0;
 const fail = (msg) => { console.log(`  FAIL ${msg}`); failures++; };
 const ok = (msg) => console.log(`  ok   ${msg}`);
 
-console.log('Media Manifest & Asset Integrity Check\n');
+console.log('Pixel Media & Asset Integrity Check\n');
 
 const entries = Object.values(MEDIA_MANIFEST);
 if (entries.length === 0) {
   fail('MEDIA_MANIFEST is empty');
 }
-
-const LOOP_BUDGET = 1.5 * 1024 * 1024;       // 1.5 MB
-const CINEMATIC_BUDGET = 3.0 * 1024 * 1024;  // 3.0 MB
 
 for (const item of entries) {
   const label = item.id || 'unnamed';
@@ -41,7 +37,11 @@ for (const item of entries) {
     fail(`${label}: kind must be "loop" or "cinematic", found "${item.kind}"`);
   }
 
-  // Check fallback poster exists
+  const sceneId = item.scene || item.id;
+  if (!PIXEL_SCENES[sceneId]) {
+    fail(`${label}: pixel scene "${sceneId}" not found in src/pixel/scenes.js`);
+  }
+
   if (!item.poster) {
     fail(`${label}: missing poster`);
   } else {
@@ -51,8 +51,10 @@ for (const item of entries) {
     }
   }
 
-  // Cinematics require captions
   if (item.kind === 'cinematic') {
+    if (typeof item.duration !== 'number' || item.duration <= 0) {
+      fail(`${label}: cinematic missing positive duration`);
+    }
     if (!Array.isArray(item.captions) || item.captions.length === 0) {
       fail(`${label}: cinematic missing caption track`);
     } else {
@@ -63,24 +65,91 @@ for (const item of entries) {
       }
     }
   }
+}
 
-  // If video files exist, verify size limits
-  if (Array.isArray(item.sources)) {
-    const budget = item.kind === 'loop' ? LOOP_BUDGET : CINEMATIC_BUDGET;
-    for (const src of item.sources) {
-      const vidPath = path.join(ROOT, 'public', src.src.replace(/^\//, ''));
-      if (fs.existsSync(vidPath)) {
-        const stats = fs.statSync(vidPath);
-        if (stats.size > budget) {
-          fail(`${label}: ${src.src} (${(stats.size / 1024 / 1024).toFixed(2)} MB) exceeds budget of ${(budget / 1024 / 1024).toFixed(1)} MB`);
-        }
-      }
+// 3. Dry-run every pixel scene across sample timestamps
+function makeMockCtx() {
+  const stats = { draws: 0, nan: false };
+  const check = (...nums) => {
+    for (const n of nums) {
+      if (typeof n !== 'number' || !Number.isFinite(n)) stats.nan = true;
+    }
+  };
+  return {
+    stats,
+    fillStyle: '#000',
+    imageSmoothingEnabled: false,
+    fillRect(x, y, w, h) { check(x, y, w, h); stats.draws++; },
+    save() {},
+    restore() {},
+    beginPath() {},
+    rect(x, y, w, h) { check(x, y, w, h); },
+    clip() {},
+    translate(x, y) { check(x, y); }
+  };
+}
+
+let framesChecked = 0;
+for (const [id, scene] of Object.entries(PIXEL_SCENES)) {
+  if (typeof scene.paint !== 'function' || !scene.width || !scene.height) {
+    fail(`scene "${id}": invalid width/height/paint`);
+    continue;
+  }
+  const dur = scene.duration || 8;
+  const times = [0, dur * 0.25, dur * 0.5, dur * 0.85, dur];
+  for (const t of times) {
+    const ctx = makeMockCtx();
+    try {
+      scene.paint(ctx, scene.width, scene.height, t, { speaking: t < dur * 0.5 });
+    } catch (err) {
+      fail(`scene "${id}" threw at t=${t.toFixed(2)}: ${err.message}`);
+      break;
+    }
+    if (ctx.stats.draws === 0) {
+      fail(`scene "${id}" drew nothing at t=${t.toFixed(2)}`);
+      break;
+    }
+    if (ctx.stats.nan) {
+      fail(`scene "${id}" produced NaN/Infinity coordinate at t=${t.toFixed(2)}`);
+      break;
+    }
+    framesChecked++;
+  }
+}
+
+// 4. Regression guard: ensure no generated video files or video tags remain
+function walkFiles(dir, out = []) {
+  if (!fs.existsSync(dir)) return out;
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) walkFiles(full, out);
+    else out.push(full);
+  }
+  return out;
+}
+
+for (const dir of ['public', 'assets-src']) {
+  for (const file of walkFiles(path.join(ROOT, dir))) {
+    if (/\.(mp4|webm|mov)$/i.test(file)) {
+      fail(`video/media file still exists: ${path.relative(ROOT, file)}`);
     }
   }
 }
 
+for (const file of walkFiles(path.join(ROOT, 'src'))) {
+  if (!/\.(js|mjs|css|html)$/i.test(file)) continue;
+  const text = fs.readFileSync(file, 'utf8');
+  const codeOnly = text.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1');
+  if (/<video\b/i.test(codeOnly)) {
+    fail(`<video> tag found in ${path.relative(ROOT, file)}`);
+  }
+  if (/\/video\/[a-z0-9_-]+\.(mp4|webm|jpg)/i.test(codeOnly)) {
+    fail(`legacy /video/ path found in ${path.relative(ROOT, file)}`);
+  }
+}
+
 if (failures === 0) {
-  ok(`all ${entries.length} media manifest items valid and captioned`);
+  ok(`all ${entries.length} manifest items valid; ${Object.keys(PIXEL_SCENES).length} pixel scenes (${framesChecked} frames) paint clean; zero video assets`);
 }
 
 console.log(`\n${failures === 0 ? 'MEDIA OK' : failures + ' PROBLEM(S) FOUND'}`);

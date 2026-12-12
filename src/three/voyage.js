@@ -1184,6 +1184,7 @@ export class Voyage {
     const L = dest.landing;
     const world = dest.world;
     this.parked = { key: dest.key, world, landing: L };
+    world.bake?.warmNear?.({ x: L.x, z: L.z });
     if (model) {
       world.scene.add(model.group);
       model.group.position.set(L.x, L.deckY, L.z);

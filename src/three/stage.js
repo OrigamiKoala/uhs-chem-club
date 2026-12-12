@@ -486,8 +486,9 @@ class Stage {
     }
 
     // 6. Build the ship's shaders under the loading plate (a slice at a time, gpu/renderer.js warmCompile), then
-    // start the loop: the first frames draw it whole instead of filling it in over a second.
+    // warm the post-effects passes (GTAO + TRAA) before starting the loop so frame 1 never stalls on offscreen pipelines.
     await warmCompile(this.renderer, this.shipScene, this.camera).catch(() => {});
+    this.post?.warm(this.shipScene, this.camera);
     this.renderer.setAnimationLoop(this.render.bind(this));
   }
 

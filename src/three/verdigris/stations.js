@@ -114,7 +114,7 @@ export function roofUnder(r, x, z) {
       return i >= 6 ? r.top : 3.6 + (r.top - 3.6) / 6 * i;
     }
     case 'pillars': return Math.abs(Math.abs(x - mx) - 4.4) < 0.35 ? r.top - 0.3 : r.top;
-    case 'hall': return r.top;
+    case 'hall': return r.top + 0.25;
     case 'pointed': return 3.0 + pointedArc(across, half, r.top - 3.0);
     case 'arches': return 3.0 + seg(r.top - 3.0, across, half);
     default: return r.top;

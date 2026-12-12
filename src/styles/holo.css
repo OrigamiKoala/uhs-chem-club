@@ -971,12 +971,13 @@
   box-shadow: inset 0 0 6px rgba(0, 0, 0, 0.8);
 }
 
-.transmission-video {
+.transmission-canvas {
   width: 100%;
   height: 100%;
   object-fit: cover;
   display: block;
-  filter: contrast(1.1) brightness(0.85);
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
 }
 
 .transmission-raster {
@@ -1060,12 +1061,14 @@
   overflow: hidden;
 }
 
-.cinematic-video,
+.cinematic-canvas,
 .cinematic-poster {
   width: 100%;
   height: 100%;
   object-fit: cover;
   display: block;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
 }
 
 .cinematic-scanlines {

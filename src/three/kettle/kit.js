@@ -279,13 +279,17 @@ export function kitFor(w) {
   const pendant = (g, x, y, z, from, opts = {}) => {
     box(g, [0.04, from - y - 0.3, 0.04], M.darkSteel, [x, (from + y + 0.3) / 2, z], null, false);
     cyl(g, [0.12, 0.42, 0.22, 14], M.darkSteel, [x, y + 0.28, z], null, false);
-    return lamp(g, x, y, z, opts);
+    const mark = lamp(g, x, y, z, opts);
+    mark.userData.lampMount = { kind: 'pendant', anchor: [x, from, z] };
+    return mark;
   };
   /** A lamp on a bracket off a wall or a post: `arm` is the reach, as [dx, dz]. */
   const bracketLamp = (g, x, y, z, arm, opts = {}) => {
     strut(g, [x, y + 0.18, z], [x + arm[0], y + 0.18, z + arm[1]], 0.03, M.darkSteel, 6);
     cyl(g, [0.1, 0.32, 0.18, 12], M.darkSteel, [x + arm[0], y + 0.26, z + arm[1]], null, false);
-    return lamp(g, x + arm[0], y, z + arm[1], opts);
+    const mark = lamp(g, x + arm[0], y, z + arm[1], opts);
+    mark.userData.lampMount = { kind: 'bracket', anchor: [x, y + 0.18, z], arm };
+    return mark;
   };
   return { box, slab, cyl, tube, cone, strut, bar, pipe, stanchion, beam, footing, post, lamp, pendant, bracketLamp, own };
 }

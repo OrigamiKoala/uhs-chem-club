@@ -442,7 +442,6 @@ export class KettleWorld {
     if (!marker?.indicator) return;
     marker.indicator.material.emissiveIntensity = complete ? 1.7 : 0;
     marker.indicator.material.color.setHex(complete ? FILAMENT : 0x4a4038);
-    marker.indicator.material.needsUpdate = true;
   }
 
   /* ------------------------------------------------------------ lamps, bake, walls */

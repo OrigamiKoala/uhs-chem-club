@@ -11,7 +11,6 @@
     "seed": "node tools/seed.mjs",
     "test:load": "node tools/loadtest.mjs",
     "bake:stills": "node tools/bake-stills.mjs",
-    "bake:video": "bash tools/bake-video.sh",
     "verify:quest": "node tools/verify-stages.mjs",
     "verify:learn": "node tools/verify-learn.mjs",
     "verify:table": "node tools/verify-table.mjs",

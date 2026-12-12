@@ -19,6 +19,7 @@
  */
 
 import * as THREE from 'three';
+import { queueTextureUploads } from '../gpu/renderer.js';
 
 const PACKS = new Map();   // url prefix -> Promise<{ diff, nor, arm }>
 
@@ -101,7 +102,7 @@ export function dressFromPack(mat, pack, { scale = 1, normalScale = null, render
   if (aoIntensity !== null) mat.aoMapIntensity = aoIntensity;
   // The same slots, so the program cache finds the program already compiled for this material.
   mat.needsUpdate = true;
-  if (renderer?.initTexture) for (const t of made) { try { renderer.initTexture(t); } catch (e) { /* drawn later instead */ } }
+  if (renderer?.initTexture && made.length) queueTextureUploads(renderer, made);
   return made;
 }
 

@@ -12,6 +12,7 @@ import { stage } from '../three/stage.js';
 import { gameMode } from '../game-mode.js';
 import { esc } from '../ui/layout.js';
 import { soundscape } from '../audio/soundscape.js';
+import '../pixel/player.js';
 
 export function renderLanding(container) {
   if (stage.cameraRig) {
@@ -28,11 +29,7 @@ export function renderLanding(container) {
       <div class="glass-panel" style="padding: 0;">
 
         <div class="panel-banner tall" style="margin-bottom: 0; border: none; border-bottom: 1px solid var(--border-durasteel);">
-          <video class="banner-video" poster="/art/cockpit.jpg" playsinline autoplay loop muted preload="auto">
-            <source src="/video/cockpit_loop.webm" type="video/webm">
-            <source src="/video/cockpit_loop.mp4" type="video/mp4">
-            <img src="/art/cockpit.jpg" alt="" />
-          </video>
+          <canvas class="banner-pixel-canvas" data-pixel-scene="cockpit_loop" aria-hidden="true"></canvas>
         </div>
 
         <div class="landing-body" style="padding: 1.8rem 1.8rem 2rem; text-align: center;">

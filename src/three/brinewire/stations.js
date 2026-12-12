@@ -108,7 +108,7 @@ function roofUnder(room, plan, lx, lz) {
   if (room.shell === 'gable') return room.top - 0.18;
   if (room.shell === 'mono') {
     const X0 = r.minX - T - 0.35, X1 = r.maxX + T + 0.35;
-    return room.top + (room.ridge - room.top) * ((X1 - x) / (X1 - X0)) - 0.12;
+    return room.top + (room.ridge - room.top) * ((X1 - x) / (X1 - X0)) + 0.07;
   }
   if (room.shell === 'vault') {
     const half = (r.maxZ - r.minZ) / 2, rise = room.top - 3.8, R = (half * half + rise * rise) / (2 * rise);
@@ -117,9 +117,12 @@ function roofUnder(room, plan, lx, lz) {
   }
   if (room.shell === 'cage') {
     const run = r.maxX + T - (r.minX - T);
-    return room.top + (room.ridge - room.top) * ((r.maxX + T - x) / run) - 0.35;
+    return room.top + (room.ridge - room.top) * ((r.maxX + T - x) / run) + 0.04;
   }
-  if (room.shell === 'hall') return room.top - 0.5;
+  if (room.shell === 'hall') {
+    const w = r.maxX - r.minX;
+    return Math.abs(x - (r.minX + w / 3)) < 0.25 || Math.abs(x - (r.minX + 2 * w / 3)) < 0.25 ? room.top - 0.5 : room.top + 0.02;
+  }
   return room.top;
 }
 

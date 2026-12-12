@@ -5,36 +5,25 @@
  * site reads as one continuous machine instead of seven separately-styled pages.
  */
 
+import { resolvePixelSceneId } from '../pixel/scenes.js';
+import '../pixel/player.js';
+
 /**
- * Standard screen header: banner art, kicker, title, one-line subtitle, actions.
- * @param {{art?: string, video?: string, artAlt?: string, eyebrow?: string, title: string, subtitle?: string, actions?: string, tall?: boolean}} opts
+ * Standard screen header: pixel-art or static banner, kicker, title, one-line subtitle, actions.
+ * @param {{art?: string, scene?: string, video?: string, artAlt?: string, eyebrow?: string, title: string, subtitle?: string, actions?: string, tall?: boolean}} opts
  */
 export function pageHeader(opts = {}) {
-  const { art, video, artAlt = '', eyebrow, title, subtitle, actions, tall } = opts;
-  let videoSrcWebm = null;
-  let videoSrcMp4 = null;
-  if (video) {
-    if (video.startsWith('/')) {
-      videoSrcWebm = video.endsWith('.webm') ? video : video.replace(/\.[^.]+$/, '.webm');
-      videoSrcMp4 = video.endsWith('.mp4') ? video : video.replace(/\.[^.]+$/, '.mp4');
-    } else {
-      videoSrcWebm = `/video/${video}.webm`;
-      videoSrcMp4 = `/video/${video}.mp4`;
-    }
-  }
+  const { art, scene, video, artAlt = '', eyebrow, title, subtitle, actions, tall } = opts;
+  const pixelScene = resolvePixelSceneId(scene || video);
 
-  // At 3D Off (the pixel game) the photo and film banners are left out: they cost more to fetch than the game.
+  // At 3D Off (the pixel game) the photo banners are left out; pixel scenes are lightweight canvases.
   const pixel = typeof document !== 'undefined' && document.body?.classList.contains('pixel-mode');
   return `
     <header class="glass-panel page-header">
-      ${(art || video) && !pixel ? `
+      ${(pixelScene || (art && !pixel)) ? `
         <div class="panel-banner ${tall ? 'tall' : ''}">
-          ${video ? `
-            <video class="banner-video" poster="${art || ''}" playsinline autoplay loop muted preload="auto">
-              <source src="${videoSrcWebm}" type="video/webm">
-              <source src="${videoSrcMp4}" type="video/mp4">
-              ${art ? `<img src="${art}" alt="${artAlt}" loading="lazy" />` : ''}
-            </video>
+          ${pixelScene ? `
+            <canvas class="banner-pixel-canvas" data-pixel-scene="${pixelScene}" aria-hidden="true"></canvas>
           ` : `
             <img src="${art}" alt="${artAlt}" loading="lazy" />
           `}

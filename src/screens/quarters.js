@@ -65,7 +65,7 @@ export function renderQuarters(container) {
     </div>
   ` : pageHeader({
     art: '/art/quarters.jpg',
-    video: '/video/airlock_loop.webm',
+    scene: 'airlock_loop',
     artAlt: '',
     title: 'Profile',
     actions: `
