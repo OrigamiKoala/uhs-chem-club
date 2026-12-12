@@ -239,7 +239,7 @@ export class ThornmereWorld {
         [M.timberDark, { scale: sc(2.0, 1 / 2), normalScale: 1.0, aoIntensity: 0.8 }, 0x9c9284]
       ]
     };
-    const aniso = this.renderer.capabilities?.getMaxAnisotropy?.() || 8;
+    const aniso = this.renderer?.getMaxAnisotropy?.() || 8;
     for (const [name, mats] of Object.entries(plan)) {
       loadTexturePack('/textures/thornmere', name).then(pack => {
         if (this._disposed || !pack) return;
@@ -275,7 +275,7 @@ export class ThornmereWorld {
   }
 
   initTerrain() {
-    const aniso = this.renderer?.capabilities?.getMaxAnisotropy?.() || 8;
+    const aniso = this.renderer?.getMaxAnisotropy?.() || 8;
     const pitch = buildMaterial(crackedPitch({ size: texSize(512), seed: 23 }), { repeat: 1, roughness: 1.0 });
     pitch.vertexColors = true;
     pitch.normalScale.set(1.3, 1.3);

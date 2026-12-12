@@ -16,6 +16,10 @@
  */
 
 import * as THREE from 'three';
+import { PointSprites } from '../gpu/points.js';
+import { uniforms } from '../gpu/sky.js';
+import { groundStreamMaterial, smokePuffMaterial, puffColor } from '../gpu/air-fx.js';
+import { float, texture, clamp, pow, smoothstep } from 'three/tsl';
 import { canvas2d } from '../materials/pbr-kit.js';
 import { rng } from '../erebus/noise.js';
 
@@ -39,48 +43,6 @@ function softDot(size = 64, falloff = 0.35) {
   t.colorSpace = THREE.SRGBColorSpace;
   return t;
 }
-
-const STREAM_VERT = /* glsl */ `
-  varying vec3 vW;
-  void main() {
-    vec4 w = modelMatrix * vec4(position, 1.0);
-    vW = w.xyz;
-    gl_Position = projectionMatrix * viewMatrix * w;
-  }
-`;
-const STREAM_FRAG = /* glsl */ `
-  uniform float uTime;
-  uniform vec2 uWind;
-  uniform vec3 uColor;
-  uniform float uStrength;
-  uniform vec4 uPit;
-  varying vec3 vW;
-  float h(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-  float n(vec2 p) {
-    vec2 i = floor(p), f = fract(p);
-    f = f * f * (3.0 - 2.0 * f);
-    return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y);
-  }
-  float fb(vec2 p) { float s = 0.0, a = 0.5; for (int i = 0; i < 4; i++) { s += a * n(p); p = p * 2.03 + 7.1; a *= 0.5; } return s; }
-  void main() {
-    // Cheapest tests first: distance, then the open pit, then one gust fbm.
-    float d = distance(vW, cameraPosition);
-    float reach = smoothstep(1.5, 5.0, d) * (1.0 - smoothstep(28.0, 65.0, d));
-    if (reach <= 0.0) discard;
-    if (vW.x > uPit.x && vW.x < uPit.y && vW.z > uPit.z && vW.z < uPit.w) discard;
-    vec2 perp = vec2(-uWind.y, uWind.x);
-    vec2 q = vec2(dot(vW.xz, uWind), dot(vW.xz, perp));
-    float gust = fb(vec2(q.x * 0.03 - uTime * 0.35, q.y * 0.05 + uTime * 0.025));
-    float gate = smoothstep(0.4, 0.66, gust);
-    if (gate <= 0.0) discard;
-    float snake = fb(vec2(q.x * 0.03 - uTime * 0.2, q.y * 0.045)) * 3.0;
-    float rib = fb(vec2(q.x * 0.08 - uTime * 1.9, q.y * 0.7 + snake));
-    float a = smoothstep(0.5, 0.78, rib) * gate * reach;
-    gl_FragColor = vec4(uColor, a * uStrength);
-    #include <tonemapping_fragment>
-    #include <colorspace_fragment>
-  }
-`;
 
 /**
  * @param {object} o
@@ -121,7 +83,7 @@ export function createLigarEffects({ heightAt, t4, vents = [], hearth = null, fo
     color: 0xd9b48f, size: 0.035, map: dot, transparent: true, opacity: 0.5,
     depthWrite: false, sizeAttenuation: true
   });
-  const ash = new THREE.Points(aGeo, aMat);
+  const ash = new PointSprites(aGeo, aMat);
   ash.frustumCulled = false;
   group.add(ash);
   disposables.push(aGeo, aMat);
@@ -138,17 +100,16 @@ export function createLigarEffects({ heightAt, t4, vents = [], hearth = null, fo
     sp.setY(i, hidden && hidden(x, z) ? -60 : (inPit ? heightAt(x, pit.maxZ + 14) : heightAt(x, z)) + 0.08);
   }
   sGeo.computeBoundingSphere();
-  const streamU = {
-    uTime: { value: 0 },
-    uWind: { value: new THREE.Vector2(LIGAR_WIND.x, LIGAR_WIND.z) },
-    uColor: { value: new THREE.Color('#8a725c') },
-    uStrength: { value: 0.3 },
-    uPit: { value: pit ? new THREE.Vector4(pit.minX - 2, pit.maxX + 2, pit.minZ - 2, pit.maxZ + 12) : new THREE.Vector4(1, -1, 1, -1) }
-  };
-  const sMat = new THREE.ShaderMaterial({
-    uniforms: streamU, vertexShader: STREAM_VERT, fragmentShader: STREAM_FRAG,
-    transparent: true, depthWrite: false, fog: false,
-    polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4
+  const streamU = uniforms({
+    uTime: 0,
+    uWind: new THREE.Vector2(LIGAR_WIND.x, LIGAR_WIND.z),
+    uColor: new THREE.Color('#8a725c'),
+    uStrength: 0.3,
+    uPit: pit ? new THREE.Vector4(pit.minX - 2, pit.maxX + 2, pit.minZ - 2, pit.maxZ + 12) : new THREE.Vector4(1, -1, 1, -1)
+  });
+  const sMat = groundStreamMaterial(streamU, {
+    reach: [1.5, 5.0, 28.0, 65.0], gust: [0.03, 0.05, 0.35, 0.025], gate: [0.4, 0.66],
+    snake: [0.03, 0.045, 0.2], rib: [0.08, 0.7, 1.9], edge: [0.5, 0.78], pit: true
   });
   const streams = new THREE.Mesh(sGeo, sMat);
   streams.renderOrder = 2;
@@ -181,7 +142,7 @@ export function createLigarEffects({ heightAt, t4, vents = [], hearth = null, fo
       color: 0x6e5a4a, size: 2.2, map: dot, transparent: true, opacity: 0.0,
       depthWrite: false, sizeAttenuation: true
     });
-    const pts = new THREE.Points(geo, mat);
+    const pts = new PointSprites(geo, mat);
     pts.frustumCulled = false;
     group.add(pts);
     disposables.push(geo, mat);
@@ -193,50 +154,24 @@ export function createLigarEffects({ heightAt, t4, vents = [], hearth = null, fo
 
   /* ---- smoke ---- */
   const plumeU = {
-    uPuff: { value: puff },
-    uViewH: { value: 900 },
-    uHaze: { value: new THREE.Color('#86695a') },
-    uLit: { value: new THREE.Color('#d8a27a') },
-    uShade: { value: new THREE.Color('#4f4545') }
+    uPuff: texture(puff),
+    ...uniforms({
+      uViewH: 900,
+      uHaze: new THREE.Color('#86695a'),
+      uLit: new THREE.Color('#d8a27a'),
+      uShade: new THREE.Color('#4f4545')
+    })
   };
-  const plumeMat = new THREE.ShaderMaterial({
-    uniforms: plumeU,
-    transparent: true,
-    depthWrite: false,
-    fog: false,
-    vertexShader: /* glsl */ `
-      attribute float aAge;
-      attribute float aSize;
-      uniform float uViewH;
-      varying float vAge;
-      varying float vDist;
-      void main() {
-        vAge = aAge;
-        vec4 mv = modelViewMatrix * vec4(position, 1.0);
-        vDist = -mv.z;
-        gl_PointSize = aSize * (0.25 + 1.9 * aAge) * projectionMatrix[1][1] * uViewH * 0.5 / max(-mv.z, 1.0);
-        gl_Position = projectionMatrix * mv;
-      }
-    `,
-    fragmentShader: /* glsl */ `
-      uniform sampler2D uPuff;
-      uniform vec3 uHaze;
-      uniform vec3 uLit;
-      uniform vec3 uShade;
-      varying float vAge;
-      varying float vDist;
-      void main() {
-        float a = texture2D(uPuff, gl_PointCoord).a;
-        // Lit on the sunset side of each puff (screen left-ish, low), grey in its own shade.
-        float lit = clamp(0.45 + (0.5 - gl_PointCoord.x) * 0.7 + (gl_PointCoord.y - 0.5) * 0.3, 0.0, 1.0);
-        vec3 c = mix(uShade, uLit, lit * (1.0 - vAge * 0.4));
-        c = mix(c, uHaze, 1.0 - exp(-vDist / 500.0));
-        float alpha = a * smoothstep(0.0, 0.06, vAge) * pow(1.0 - vAge, 1.5) * 0.38;
-        gl_FragColor = vec4(c, alpha);
-        #include <tonemapping_fragment>
-        #include <colorspace_fragment>
-      }
-    `
+  const plumeMat = smokePuffMaterial(plumeU, {
+    grow: [0.25, 1.9],
+    shade: ({ pc, age, dist, a }) => {
+      // Lit on the sunset side of each puff (screen left-ish, low), grey in its own shade.
+      const lit = clamp(float(0.45).add(float(0.5).sub(pc.x).mul(0.7)).add(pc.y.sub(0.5).mul(0.3)), 0.0, 1.0);
+      return {
+        color: puffColor(plumeU, lit, age, 0.4, dist, 500.0),
+        alpha: a.mul(smoothstep(0.0, 0.06, age)).mul(pow(float(1.0).sub(age), 1.5)).mul(0.38)
+      };
+    }
   });
   disposables.push(plumeMat);
   const plumeSets = [];
@@ -251,7 +186,7 @@ export function createLigarEffects({ heightAt, t4, vents = [], hearth = null, fo
     geo.setAttribute('position', new THREE.BufferAttribute(arr, 3));
     geo.setAttribute('aAge', new THREE.BufferAttribute(age, 1));
     geo.setAttribute('aSize', new THREE.BufferAttribute(size, 1));
-    const pts = new THREE.Points(geo, plumeMat);
+    const pts = new PointSprites(geo, plumeMat);
     pts.frustumCulled = false;
     pts.renderOrder = 3;
     group.add(pts);
@@ -271,7 +206,7 @@ export function createLigarEffects({ heightAt, t4, vents = [], hearth = null, fo
       color: 0xff8a3a, size: 0.035, map: dot, transparent: true, opacity: 0.9,
       depthWrite: false, sizeAttenuation: true, blending: THREE.AdditiveBlending, fog: false
     });
-    const pts = new THREE.Points(geo, mat);
+    const pts = new PointSprites(geo, mat);
     pts.frustumCulled = false;
     group.add(pts);
     disposables.push(geo, mat);
@@ -311,7 +246,7 @@ export function createLigarEffects({ heightAt, t4, vents = [], hearth = null, fo
       const fade = Math.min(1, life * 5) * Math.min(1, (1 - life) * 4);
       d.mat.opacity = 0.16 * fade;
       const gy = heightAt(d.x, d.z);
-      const p = d.pts.geometry.attributes.position.array;
+      const p = d.pts.points.attributes.position.array;
       for (let i = 0; i < d.seeds.length; i++) {
         const [a, b, c] = d.seeds[i];
         const hh = Math.pow(a, 1.4) * d.height;
@@ -323,7 +258,7 @@ export function createLigarEffects({ heightAt, t4, vents = [], hearth = null, fo
         p[i * 3 + 1] = gy + hh;
         p[i * 3 + 2] = d.z + Math.sin(ang) * rad + LIGAR_WIND.z * lean;
       }
-      d.pts.geometry.attributes.position.needsUpdate = true;
+      d.pts.points.attributes.position.needsUpdate = true;
     }
 
     // A plume is a stream of puffs, each on its own clock: rising, swelling,

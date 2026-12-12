@@ -16,6 +16,10 @@
  */
 
 import * as THREE from 'three';
+import { skyMaterial, uniforms } from '../gpu/sky.js';
+import {
+  Fn, If, Loop, abs, add, dot, exp, float, floor, fract, int, mat2, max, mix, mul, pow, smoothstep, sub, vec2, vec3
+} from 'three/tsl';
 import { SKY_RENDER_ORDER } from '../sky-order.js';
 
 /** Toward the sun: east-south-east, twenty-five degrees up. */
@@ -34,114 +38,123 @@ export const MWSKY = {
 };
 
 /** Shared by the dome and the environment cube: one clock for the weather. */
-export const mwSkyUniforms = {
-  uMwTime: { value: 0 },
-  uMwSun: { value: MIRROWEN_SUN },
-  uMwZenith: { value: MWSKY.zenith },
-  uMwUpper: { value: MWSKY.upper },
-  uMwHorizon: { value: MWSKY.horizon },
-  uMwHaze: { value: MWSKY.haze },
-  uMwGround: { value: MWSKY.ground },
-  uMwSunGlow: { value: MWSKY.sunGlow },
-  uMwSunCol: { value: MWSKY.sun },
-  uMwCloudLit: { value: MWSKY.cloudLit },
-  uMwCloudBody: { value: MWSKY.cloudBody }
-};
+export const mwSkyUniforms = uniforms({
+  uMwTime: 0,
+  uMwSun: MIRROWEN_SUN,
+  uMwZenith: MWSKY.zenith,
+  uMwUpper: MWSKY.upper,
+  uMwHorizon: MWSKY.horizon,
+  uMwHaze: MWSKY.haze,
+  uMwGround: MWSKY.ground,
+  uMwSunGlow: MWSKY.sunGlow,
+  uMwSunCol: MWSKY.sun,
+  uMwCloudLit: MWSKY.cloudLit,
+  uMwCloudBody: MWSKY.cloudBody
+});
 
-export const MW_SKY_GLSL = /* glsl */ `
-  uniform float uMwTime;
-  uniform vec3 uMwSun;
-  uniform vec3 uMwZenith;
-  uniform vec3 uMwUpper;
-  uniform vec3 uMwHorizon;
-  uniform vec3 uMwHaze;
-  uniform vec3 uMwGround;
-  uniform vec3 uMwSunGlow;
-  uniform vec3 uMwSunCol;
-  uniform vec3 uMwCloudLit;
-  uniform vec3 uMwCloudBody;
+// The sky as TSL (transpiled from the GLSL it replaces, archived 2026-12-11; layouts kept only on pure functions).
+const { uMwTime, uMwSun, uMwZenith, uMwUpper, uMwHorizon, uMwHaze, uMwGround, uMwSunGlow, uMwSunCol, uMwCloudLit, uMwCloudBody } = mwSkyUniforms;
+const mwHash = Fn( ( [ p_immutable ] ) => {
 
-  float mwHash(vec2 p) {
-    p = fract(p * vec2(123.34, 456.21));
-    p += dot(p, p + 45.32);
-    return fract(p.x * p.y);
-  }
-  float mwNoise(vec2 p) {
-    vec2 i = floor(p), f = fract(p);
-    vec2 u = f * f * (3.0 - 2.0 * f);
-    return mix(mix(mwHash(i), mwHash(i + vec2(1, 0)), u.x),
-               mix(mwHash(i + vec2(0, 1)), mwHash(i + vec2(1, 1)), u.x), u.y);
-  }
-  float mwFbm(vec2 p) {
-    float s = 0.0, a = 0.5;
-    for (int i = 0; i < 5; i++) { s += a * mwNoise(p); p = mat2(1.6, 1.2, -1.2, 1.6) * p + 7.3; a *= 0.5; }
-    return s;
-  }
+	const p = vec2( p_immutable ).toVar();
+	p.assign( fract( p.mul( vec2( 123.34, 456.21 ) ) ) );
+	p.addAssign( dot( p, p.add( 45.32 ) ) );
 
-  /* The air toward d: the milk-glass haze on the horizon and the glare of the sun in it. No
-     cloud: this is also the fog. */
-  vec3 mwAir(vec3 d) {
-    float h = d.y;
-    float hp = max(h, 0.0);
-    float mu = max(dot(d, uMwSun), 0.0);
-    vec3 col = mix(uMwHorizon, uMwUpper, smoothstep(0.0, 0.38, pow(hp, 0.7)));
-    col = mix(col, uMwZenith, smoothstep(0.32, 0.98, hp));
-    col = mix(col, uMwHaze, exp(-abs(h) * 12.0) * 0.55);
-    col += uMwSunGlow * (pow(mu, 3.0) * 0.26 + pow(mu, 16.0) * 0.4 + pow(mu, 110.0) * 0.7);
-    col += uMwSunCol * pow(mu, 800.0) * 0.5;
-    return col;
-  }
+	return fract( p.x.mul( p.y ) );
 
-  vec3 mwSky(vec3 d) {
-    float h = d.y;
-    vec3 col = mwAir(d);
-    if (h > 0.0) {
-      // A thin broken cirrus: long streaks drawn out along the wind.
-      vec2 p = d.xz / (h + 0.1) * 1.2;
-      p += vec2(uMwTime * 0.007, uMwTime * 0.0035);
-      float base = mwFbm(vec2(p.x * 0.6, p.y * 1.5));
-      float detail = mwFbm(vec2(p.x * 1.8, p.y * 4.2) + 9.1);
-      float cover = smoothstep(0.46, 0.8, base * 0.8 + detail * 0.3);
-      cover *= smoothstep(0.0, 0.07, h) * (0.5 + 0.5 * smoothstep(0.95, 0.25, h));
-      float mu = dot(d, uMwSun);
-      vec3 cloud = mix(uMwCloudBody, uMwCloudLit, smoothstep(-0.3, 0.9, mu) * (0.5 + 0.5 * detail));
-      cloud += uMwSunGlow * pow(max(mu, 0.0), 8.0) * (1.0 - cover) * 0.3;
-      col = mix(col, cloud, cover * 0.6);
-      col = mix(col, mwAir(d), exp(-h * 9.0) * 0.55);
-    }
-    // Below the horizon: the sea's far side, faintly lit.
-    col = mix(col, uMwGround, 1.0 - smoothstep(-0.1, 0.0, h));
-    return col;
-  }
-`;
+} ).setLayout( {
+	name: 'mwHash',
+	type: 'float',
+	inputs: [
+		{ name: 'p', type: 'vec2' }
+	]
+} );
+
+const mwNoise = Fn( ( [ p_immutable ] ) => {
+
+	const p = vec2( p_immutable ).toVar();
+	const i = vec2( floor( p ) ).toVar(), f = vec2( fract( p ) ).toVar();
+	const u = vec2( f.mul( f ).mul( sub( 3.0, mul( 2.0, f ) ) ) ).toVar();
+
+	return mix( mix( mwHash( i ), mwHash( i.add( vec2( int( 1 ), int( 0 ) ) ) ), u.x ), mix( mwHash( i.add( vec2( int( 0 ), int( 1 ) ) ) ), mwHash( i.add( vec2( int( 1 ), int( 1 ) ) ) ), u.x ), u.y );
+
+} ).setLayout( {
+	name: 'mwNoise',
+	type: 'float',
+	inputs: [
+		{ name: 'p', type: 'vec2' }
+	]
+} );
+
+const mwFbm = Fn( ( [ p_immutable ] ) => {
+
+	const p = vec2( p_immutable ).toVar();
+	const s = float( 0.0 ).toVar(), a = float( 0.5 ).toVar();
+
+	Loop( { start: int( 0 ), end: int( 5 ) }, ( { i } ) => {
+
+		s.addAssign( a.mul( mwNoise( p ) ) );
+		p.assign( mat2( 1.6, 1.2, float( - 1.2 ), 1.6 ).mul( p ).add( 7.3 ) );
+		a.mulAssign( 0.5 );
+
+	} );
+
+	return s;
+
+} ).setLayout( {
+	name: 'mwFbm',
+	type: 'float',
+	inputs: [
+		{ name: 'p', type: 'vec2' }
+	]
+} );
+
+const mwAir = Fn( ( [ d_immutable ] ) => {
+
+	const d = vec3( d_immutable ).toVar();
+	const h = float( d.y ).toVar();
+	const hp = float( max( h, 0.0 ) ).toVar();
+	const mu = float( max( dot( d, uMwSun ), 0.0 ) ).toVar();
+	const col = vec3( mix( uMwHorizon, uMwUpper, smoothstep( 0.0, 0.38, pow( hp, 0.7 ) ) ) ).toVar();
+	col.assign( mix( col, uMwZenith, smoothstep( 0.32, 0.98, hp ) ) );
+	col.assign( mix( col, uMwHaze, exp( abs( h ).negate().mul( 12.0 ) ).mul( 0.55 ) ) );
+	col.addAssign( uMwSunGlow.mul( pow( mu, 3.0 ).mul( 0.26 ).add( pow( mu, 16.0 ).mul( 0.4 ) ).add( pow( mu, 110.0 ).mul( 0.7 ) ) ) );
+	col.addAssign( uMwSunCol.mul( pow( mu, 800.0 ) ).mul( 0.5 ) );
+
+	return col;
+
+} );
+
+const mwSky = Fn( ( [ d_immutable ] ) => {
+
+	const d = vec3( d_immutable ).toVar();
+	const h = float( d.y ).toVar();
+	const col = vec3( mwAir( d ) ).toVar();
+
+	If( h.greaterThan( 0.0 ), () => {
+
+		const p = vec2( d.xz.div( h.add( 0.1 ).mul( 1.2 ) ) ).toVar();
+		p.addAssign( vec2( uMwTime.mul( 0.007 ), uMwTime.mul( 0.0035 ) ) );
+		const base = float( mwFbm( vec2( p.x.mul( 0.6 ), p.y.mul( 1.5 ) ) ) ).toVar();
+		const detail = float( mwFbm( vec2( p.x.mul( 1.8 ), p.y.mul( 4.2 ) ).add( 9.1 ) ) ).toVar();
+		const cover = float( smoothstep( 0.46, 0.8, base.mul( 0.8 ).add( detail.mul( 0.3 ) ) ) ).toVar();
+		cover.mulAssign( smoothstep( 0.0, 0.07, h ).mul( add( 0.5, mul( 0.5, smoothstep( 0.95, 0.25, h ) ) ) ) );
+		const mu = float( dot( d, uMwSun ) ).toVar();
+		const cloud = vec3( mix( uMwCloudBody, uMwCloudLit, smoothstep( float( - 0.3 ), 0.9, mu ).mul( add( 0.5, mul( 0.5, detail ) ) ) ) ).toVar();
+		cloud.addAssign( uMwSunGlow.mul( pow( max( mu, 0.0 ), 8.0 ) ).mul( sub( 1.0, cover ) ).mul( 0.3 ) );
+		col.assign( mix( col, cloud, cover.mul( 0.6 ) ) );
+		col.assign( mix( col, mwAir( d ), exp( h.negate().mul( 9.0 ) ).mul( 0.55 ) ) );
+
+	} );
+
+	col.assign( mix( col, uMwGround, sub( 1.0, smoothstep( float( - 0.1 ), 0.0, h ) ) ) );
+
+	return col;
+
+} );
 
 export function createMwSkyDome(radius = 900) {
-  const mat = new THREE.ShaderMaterial({
-    side: THREE.BackSide,
-    depthWrite: false,
-    fog: false,
-    uniforms: mwSkyUniforms,
-    vertexShader: /* glsl */ `
-      varying vec3 vDir;
-      void main() {
-        vDir = position;
-        vec4 p = modelViewMatrix * vec4(position, 1.0);
-        gl_Position = projectionMatrix * p;
-        gl_Position.z = gl_Position.w * 0.999999;
-      }
-    `,
-    fragmentShader: /* glsl */ `
-      varying vec3 vDir;
-      ${MW_SKY_GLSL}
-      void main() {
-        vec3 c = mwSky(normalize(vDir));
-        gl_FragColor = vec4(c, 1.0);
-        #include <tonemapping_fragment>
-        #include <colorspace_fragment>
-      }
-    `
-  });
-  const dome = new THREE.Mesh(new THREE.SphereGeometry(radius, 48, 32), mat);
+  const mat = skyMaterial(d => mwSky(d), { name: 'mirrowen-sky' });  const dome = new THREE.Mesh(new THREE.SphereGeometry(radius, 48, 32), mat);
   dome.name = 'mirrowen-sky';
   dome.frustumCulled = false;
   // Drawn last of the opaques, as every world's sky is (sky-order.js).
@@ -209,7 +222,7 @@ export function followMwShadow(key, focus, step = 0) {
 
 /** The sky rendered into a cube and filtered, for the water, the cladding and the ice to reflect. */
 export function createMwEnvironment(renderer) {
-  if (!renderer || !renderer.isWebGLRenderer) return null;
+  if (!renderer || !renderer.isWebGPURenderer) return null;
   const envScene = new THREE.Scene();
   const dome = createMwSkyDome(100);
   envScene.add(dome);

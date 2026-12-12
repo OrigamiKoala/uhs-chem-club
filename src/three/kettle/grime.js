@@ -18,6 +18,8 @@
  */
 
 import * as THREE from 'three';
+import { addPatch } from '../gpu/patch.js';
+import { texture, uniform, vec4, mix, positionWorld } from 'three/tsl';
 
 const smooth = (a, b, t) => { const x = Math.max(0, Math.min(1, (t - a) / (b - a))); return x * x * (3 - 2 * x); };
 
@@ -174,38 +176,22 @@ export function buildContactMap(bounds, boxes, discs, { res = 0.25, pad = 6 } = 
 
 /**
  * Put the contact map on a material (a floor, the ground): its albedo is multiplied by the map in world x, z, which
- * darkens it at every foot and in every corner, whatever lights it. Chains any earlier patch; opt-in.
+ * darkens it at every foot and in every corner, whatever lights it. Stacks with any other patch; opt-in.
  */
 export function addContact(material, contact, { strength = 1 } = {}) {
   if (!material || !contact || material.userData.ktContact) return material;
   material.userData.ktContact = true;
-  const prev = material.onBeforeCompile;
-  const prevKey = material.customProgramCacheKey ? material.customProgramCacheKey() : '';
-  material.onBeforeCompile = (shader, renderer) => {
-    prev?.call(material, shader, renderer);
-    shader.uniforms.uKtContact = { value: contact.texture };
-    shader.uniforms.uKtContactRect = { value: contact.rect };
-    shader.uniforms.uKtContactK = { value: strength };
-    shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', `#include <common>
-        varying vec3 vKtCPos;`)
-      .replace('#include <project_vertex>', `#include <project_vertex>
-        vKtCPos = (modelMatrix * vec4(transformed, 1.0)).xyz;`);
-    shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', `#include <common>
-        uniform sampler2D uKtContact;
-        uniform vec4 uKtContactRect;
-        uniform float uKtContactK;
-        varying vec3 vKtCPos;`)
-      .replace('#include <map_fragment>', `#include <map_fragment>
-        {
-          vec2 cuv = (vKtCPos.xz - uKtContactRect.xy) * uKtContactRect.zw;
-          float occ = texture2D(uKtContact, cuv).r;
-          diffuseColor.rgb *= mix(1.0, occ, uKtContactK);
-        }`);
-  };
-  const key = `${prevKey}|ktcontact`;
-  material.customProgramCacheKey = () => key;
+  const map = texture(contact.texture);
+  const rect = uniform(contact.rect);
+  const k = uniform(strength);
+  addPatch(material, {
+    key: 'ktcontact',
+    color(c) {
+      const cuv = positionWorld.xz.sub(rect.xy).mul(rect.zw);
+      const occ = map.sample(cuv).r;
+      return vec4(c.rgb.mul(mix(1.0, occ, k)), c.a);
+    }
+  });
   material.needsUpdate = true;
   return material;
 }

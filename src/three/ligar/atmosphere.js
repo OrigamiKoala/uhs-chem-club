@@ -27,9 +27,17 @@
  */
 
 import * as THREE from 'three';
-import { coverLightChunks as sharedCoverLightChunks } from '../lib/cover.js';
-import { createPlanetMaterial } from '../materials/celestial.js';
+import { createPlanetMaterial, veilCelestial } from '../materials/celestial.js';
 import { SKY_RENDER_ORDER } from '../sky-order.js';
+import { skyMaterial, uniforms, fbm } from '../gpu/sky.js';
+import { addPatch } from '../gpu/patch.js';
+import { outputTransform } from '../gpu/renderer.js';
+import {
+  Fn, If, Loop, uniform, uniformArray, reference, output, float, vec2, vec3, vec4, max, dot, mix, smoothstep, pow,
+  exp, abs, sin, cos, atan, fract, floor, normalize, clamp, cross, step, fwidth, length, all, greaterThanEqual,
+  lessThanEqual, positionWorld, positionLocal, cameraPosition, cameraProjectionMatrix, cameraViewMatrix,
+  screenCoordinate
+} from 'three/tsl';
 
 const EL = THREE.MathUtils.degToRad(11);
 const AZ = THREE.MathUtils.degToRad(149);
@@ -38,7 +46,7 @@ export const LIGAR_SUN = new THREE.Vector3(
   Math.cos(EL) * Math.cos(AZ), Math.sin(EL), Math.cos(EL) * Math.sin(AZ)
 ).normalize();
 
-/** Where the volcano stands on the horizon (azimuth, radians, atan2(z, x)). */
+/** Where the volcano stands on the horizon (azimuth, radians, atan(z, x)). */
 const VOLCANO_AZ = THREE.MathUtils.degToRad(-58);
 
 /** Linear colours of the sky model. Smoke and ember, never navy. */
@@ -59,293 +67,244 @@ export const LSKY = {
   plume: new THREE.Color('#6f5f5c')
 };
 
-/** One uniforms object, referenced by every patched material. */
-export const ligarSkyUniforms = {
-  uLSunDir: { value: LIGAR_SUN },
-  uLZenith: { value: LSKY.zenith },
-  uLUpper: { value: LSKY.upper },
-  uLHorizon: { value: LSKY.horizon },
-  uLHaze: { value: LSKY.haze },
-  uLGround: { value: LSKY.ground },
-  uLSunGlow: { value: LSKY.sunGlow },
-  uLSunCol: { value: LSKY.sun },
-  uLBelt: { value: LSKY.belt },
-  uLShadow: { value: LSKY.shadow },
-  uLCloudLit: { value: LSKY.cloudLit },
-  uLCloudBody: { value: LSKY.cloudBody },
-  uLRock: { value: LSKY.rock },
-  uLRockShade: { value: LSKY.rockShade },
-  uLPlume: { value: LSKY.plume },
-  uLVolcAz: { value: VOLCANO_AZ },
-  uLTime: { value: 0 },
-  uLGain: { value: 1.0 }
-};
+/** One uniforms object, referenced by every patched material (TSL uniform nodes: `.value` as before). */
+export const ligarSkyUniforms = uniforms({
+  uLSunDir: LIGAR_SUN,
+  uLZenith: LSKY.zenith,
+  uLUpper: LSKY.upper,
+  uLHorizon: LSKY.horizon,
+  uLHaze: LSKY.haze,
+  uLGround: LSKY.ground,
+  uLSunGlow: LSKY.sunGlow,
+  uLSunCol: LSKY.sun,
+  uLBelt: LSKY.belt,
+  uLShadow: LSKY.shadow,
+  uLCloudLit: LSKY.cloudLit,
+  uLCloudBody: LSKY.cloudBody,
+  uLRock: LSKY.rock,
+  uLRockShade: LSKY.rockShade,
+  uLPlume: LSKY.plume,
+  uLVolcAz: VOLCANO_AZ,
+  uLTime: 0,
+  uLGain: 1.0
+});
+const U = ligarSkyUniforms;
 
-export const LIGAR_SKY_GLSL = /* glsl */ `
-  uniform vec3 uLSunDir;
-  uniform vec3 uLZenith;
-  uniform vec3 uLUpper;
-  uniform vec3 uLHorizon;
-  uniform vec3 uLHaze;
-  uniform vec3 uLGround;
-  uniform vec3 uLSunGlow;
-  uniform vec3 uLSunCol;
-  uniform vec3 uLBelt;
-  uniform vec3 uLShadow;
-  uniform vec3 uLCloudLit;
-  uniform vec3 uLCloudBody;
-  uniform vec3 uLRock;
-  uniform vec3 uLRockShade;
-  uniform vec3 uLPlume;
-  uniform float uLVolcAz;
-  uniform float uLTime;
-  uniform float uLGain;
+export const lHash = Fn(([p]) => fract(sin(dot(p, vec2(127.1, 311.7))).mul(43758.5453)))
+  .setLayout({ name: 'lHash', type: 'float', inputs: [{ name: 'p', type: 'vec2' }] });
+export const lNoise = Fn(([p_immutable]) => {
+  const p = vec2(p_immutable);
+  const i = floor(p);
+  const f0 = fract(p);
+  const f = f0.mul(f0).mul(f0.mul(-2.0).add(3.0));
+  return mix(mix(lHash(i), lHash(i.add(vec2(1.0, 0.0))), f.x), mix(lHash(i.add(vec2(0.0, 1.0))), lHash(i.add(vec2(1.0, 1.0))), f.x), f.y);
+}).setLayout({ name: 'lNoise', type: 'float', inputs: [{ name: 'p', type: 'vec2' }] });
+export const lFbm = Fn(([p]) => fbm(lNoise, p, { octaves: 5, shift: 3.1 }))
+  .setLayout({ name: 'lFbm', type: 'float', inputs: [{ name: 'p', type: 'vec2' }] });
+export const lFbm3 = Fn(([p]) => fbm(lNoise, p, { octaves: 3, shift: 3.1 }))
+  .setLayout({ name: 'lFbm3', type: 'float', inputs: [{ name: 'p', type: 'vec2' }] });
 
-  float lHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-  float lNoise(vec2 p) {
-    vec2 i = floor(p), f = fract(p);
-    f = f * f * (3.0 - 2.0 * f);
-    return mix(mix(lHash(i), lHash(i + vec2(1.0, 0.0)), f.x),
-               mix(lHash(i + vec2(0.0, 1.0)), lHash(i + vec2(1.0, 1.0)), f.x), f.y);
-  }
-  float lFbm(vec2 p) {
-    float s = 0.0, a = 0.5;
-    for (int i = 0; i < 5; i++) { s += a * lNoise(p); p = mat2(1.6, 1.2, -1.2, 1.6) * p + 3.1; a *= 0.5; }
-    return s;
-  }
-  float lFbm3(vec2 p) {
-    float s = 0.0, a = 0.5;
-    for (int i = 0; i < 3; i++) { s += a * lNoise(p); p = mat2(1.6, 1.2, -1.2, 1.6) * p + 3.1; a *= 0.5; }
-    return s;
-  }
+// The air toward d: the dusk gradient, the dust on the horizon, the sun's
+// skirt, and on the far side the earth's shadow under the belt of Venus.
+export const lgAir = Fn(([d]) => {
+  const h = d.y;
+  const hp = max(h, 0.0);
+  const mu = dot(d, U.uLSunDir);
+  const muc = max(mu, 0.0);
+  const hz = normalize(d.xz.add(1e-5));
+  const sunward = dot(hz, normalize(U.uLSunDir.xz)).mul(0.5).add(0.5).toVar();   // 1 toward the sun, 0 away
 
-  // The air toward d: the dusk gradient, the dust on the horizon, the sun's
-  // skirt, and on the far side the earth's shadow under the belt of Venus.
-  vec3 lgAir(vec3 d) {
-    float h = d.y;
-    float hp = max(h, 0.0);
-    float mu = dot(d, uLSunDir);
-    float muc = max(mu, 0.0);
-    vec2 hz = normalize(d.xz + 1e-5);
-    float sunward = dot(hz, normalize(uLSunDir.xz)) * 0.5 + 0.5;   // 1 toward the sun, 0 away
+  const col = mix(U.uLHorizon, U.uLUpper, smoothstep(0.0, 0.3, pow(hp, 0.7))).toVar();
+  col.assign(mix(col, U.uLZenith, smoothstep(0.22, 0.95, hp)));
+  // The sunward horizon burns; the far horizon is cooler and paler.
+  col.assign(mix(col, col.mul(vec3(1.18, 0.98, 0.82)), sunward.mul(float(1.0).sub(smoothstep(0.0, 0.5, hp)))));
+  // Dust lying on the horizon everywhere.
+  col.assign(mix(col, U.uLHaze, exp(abs(h).mul(-18.0)).mul(0.55)));
+  // The sun: a white-gold smoulder with a skirt the width of the sky.
+  col.addAssign(U.uLSunGlow.mul(pow(muc, 3.0).mul(0.55).add(pow(muc, 14.0).mul(0.8)).add(pow(muc, 90.0).mul(1.1))));
+  // The anti-solar side: earth's shadow and the belt of Venus above it.
+  const anti = float(1.0).sub(sunward);
+  const antiK = smoothstep(0.45, 1.0, anti);
+  const beltB = smoothstep(0.02, 0.07, h).mul(float(1.0).sub(smoothstep(0.09, 0.2, h)));
+  const shad = float(1.0).sub(smoothstep(0.012, 0.045, h));
+  col.assign(mix(col, U.uLBelt, beltB.mul(antiK).mul(0.55)));
+  col.assign(mix(col, U.uLShadow, shad.mul(smoothstep(-0.01, 0.01, h)).mul(antiK).mul(0.6)));
+  If(h.lessThan(0.0), () => { col.assign(mix(col, U.uLGround, smoothstep(0.0, 0.2, h.negate()).mul(0.7))); });
+  return col.mul(U.uLGain);
+});
 
-    vec3 col = mix(uLHorizon, uLUpper, smoothstep(0.0, 0.3, pow(hp, 0.7)));
-    col = mix(col, uLZenith, smoothstep(0.22, 0.95, hp));
-    // The sunward horizon burns; the far horizon is cooler and paler.
-    col = mix(col, col * vec3(1.18, 0.98, 0.82), sunward * (1.0 - smoothstep(0.0, 0.5, hp)));
-    // Dust lying on the horizon everywhere.
-    col = mix(col, uLHaze, exp(-abs(h) * 18.0) * 0.55);
+// THE FAR COUNTRY. Two ridgelines as functions of azimuth, stepped into
+// flat-topped trap benches with cliff fronts, the cliffs ribbed with
+// columns; and the volcano. Coverage in .a, lit and hazed rock in .rgb.
+const lgTrap = Fn(([az, scale, seed]) => {
+  // Terraced: a smooth profile quantised into benches with steep risers.
+  const c = vec2(cos(az), sin(az));
+  const n = lFbm(c.mul(scale).add(seed));
+  const steps = 5.0;
+  const q = n.mul(steps);
+  const fq = fract(q);
+  return floor(q).add(smoothstep(0.78, 0.94, fq)).div(steps);
+}).setLayout({ name: 'lgTrap', type: 'float', inputs: [{ name: 'az', type: 'float' }, { name: 'scale', type: 'float' }, { name: 'seed', type: 'float' }] });
 
-    // The sun: a white-gold smoulder with a skirt the width of the sky.
-    col += uLSunGlow * (pow(muc, 3.0) * 0.55 + pow(muc, 14.0) * 0.8 + pow(muc, 90.0) * 1.1);
-
-    // The anti-solar side: earth's shadow and the belt of Venus above it.
-    float anti = 1.0 - sunward;
-    float antiK = smoothstep(0.45, 1.0, anti);
-    float beltB = smoothstep(0.02, 0.07, h) * (1.0 - smoothstep(0.09, 0.2, h));
-    float shad = 1.0 - smoothstep(0.012, 0.045, h);
-    col = mix(col, uLBelt, beltB * antiK * 0.55);
-    col = mix(col, uLShadow, shad * smoothstep(-0.01, 0.01, h) * antiK * 0.6);
-
-    if (h < 0.0) col = mix(col, uLGround, smoothstep(0.0, 0.2, -h) * 0.7);
-    return col * uLGain;
-  }
-
-  // THE FAR COUNTRY. Two ridgelines as functions of azimuth, stepped into
-  // flat-topped trap benches with cliff fronts, the cliffs ribbed with
-  // columns; and the volcano. Coverage in .a, lit and hazed rock in .rgb.
-  float lgTrap(float az, float scale, float seed) {
-    // Terraced: a smooth profile quantised into benches with steep risers.
-    vec2 c = vec2(cos(az), sin(az));
-    float n = lFbm(c * scale + seed);
-    float steps = 5.0;
-    float q = n * steps;
-    float fq = fract(q);
-    float bench = (floor(q) + smoothstep(0.78, 0.94, fq)) / steps;
-    return bench;
-  }
-  vec4 lgRanges(vec3 d) {
-    float e = d.y;
-    if (e > 0.12 || e < -0.03) return vec4(0.0);
-    vec2 hz = normalize(d.xz + 1e-6);
-    float az = atan(hz.y, hz.x);
-    vec2 sunH = normalize(uLSunDir.xz);
-    float lit = clamp(dot(-hz, sunH) * 0.5 + 0.5, 0.0, 1.0);   // a face turned to the sun
-    vec4 outc = vec4(0.0);
-    float aa = fwidth(e) * 1.2 + 1e-5;
+const lgRanges = Fn(([d]) => {
+  const e = d.y.toVar();
+  const outc = vec4(0.0).toVar();
+  If(e.lessThanEqual(0.12).and(e.greaterThanEqual(-0.03)), () => {
+    const hz = normalize(d.xz.add(1e-6)).toVar();
+    const az = atan(hz.y, hz.x).toVar();
+    const sunH = normalize(U.uLSunDir.xz);
+    const lit = clamp(dot(hz.negate(), sunH).mul(0.5).add(0.5), 0.0, 1.0).toVar();   // a face turned to the sun
+    const aa = fwidth(e).mul(1.2).add(1e-5).toVar();
 
     // THE VOLCANO: a broad shield with a steeper summit cone, in the north-east.
-    float dv = atan(sin(az - uLVolcAz), cos(az - uLVolcAz));
-    float shield = 0.042 * pow(max(1.0 - abs(dv) / 0.42, 0.0), 1.6);
-    float cone = 0.03 * pow(max(1.0 - abs(dv) / 0.09, 0.0), 1.2);
-    float crater = 0.005 * pow(max(1.0 - abs(dv) / 0.03, 0.0), 1.5);
-    float vh = 0.004 + shield + cone - crater;
+    const dv = atan(sin(az.sub(U.uLVolcAz)), cos(az.sub(U.uLVolcAz))).toVar();
+    const shield = pow(max(float(1.0).sub(abs(dv).div(0.42)), 0.0), 1.6).mul(0.042);
+    const cone = pow(max(float(1.0).sub(abs(dv).div(0.09)), 0.0), 1.2).mul(0.03);
+    const crater = pow(max(float(1.0).sub(abs(dv).div(0.03)), 0.0), 1.5).mul(0.005);
+    const vh = float(0.004).add(shield).add(cone).sub(crater);
 
     // FAR RANGE: long, high benches, mostly air.
     {
-      float h = 0.008 + 0.03 * lgTrap(az, 2.2, 7.0);
-      h = max(h, vh);
-      float cov = 1.0 - smoothstep(h - aa, h + aa, e);
-      if (cov > 0.0) {
-        float rib = lNoise(vec2(az * 900.0, 0.5)) * 0.5 + lNoise(vec2(az * 2300.0, 1.7)) * 0.5;
-        float band = lNoise(vec2(az * 6.0, e * 700.0));
-        vec3 rock = mix(uLRockShade, uLRock * uLSunCol, lit * (0.7 + 0.5 * rib)) * (0.78 + 0.3 * band);
-        float depth = 1.0 - clamp(e / max(h, 1e-4), 0.0, 1.0);
-        vec3 col = mix(rock * uLGain, lgAir(vec3(d.x, max(e, 0.004), d.z)), 0.72 + 0.2 * depth);
-        outc = vec4(col, cov);
-      }
+      const h = max(float(0.008).add(lgTrap(az, 2.2, 7.0).mul(0.03)), vh).toVar();
+      const cov = float(1.0).sub(smoothstep(h.sub(aa), h.add(aa), e)).toVar();
+      If(cov.greaterThan(0.0), () => {
+        const rib = lNoise(vec2(az.mul(900.0), 0.5)).mul(0.5).add(lNoise(vec2(az.mul(2300.0), 1.7)).mul(0.5));
+        const band = lNoise(vec2(az.mul(6.0), e.mul(700.0)));
+        const rock = mix(U.uLRockShade, U.uLRock.mul(U.uLSunCol), lit.mul(rib.mul(0.5).add(0.7))).mul(band.mul(0.3).add(0.78));
+        const depth = float(1.0).sub(clamp(e.div(max(h, 1e-4)), 0.0, 1.0));
+        const col = mix(rock.mul(U.uLGain), lgAir(vec3(d.x, max(e, 0.004), d.z)), depth.mul(0.2).add(0.72));
+        outc.assign(vec4(col, cov));
+      });
     }
     // NEAR RANGE: lower, broken into separate mesas, darker and closer.
     {
-      float sector = smoothstep(0.4, 0.62, lNoise(vec2(cos(az), sin(az)) * 2.4 - 3.0));
-      float h = -0.006 + (0.01 + 0.028 * lgTrap(az, 4.3, -2.0)) * sector;
-      float cov = (1.0 - smoothstep(h - aa, h + aa, e)) * step(0.0, h);
-      if (cov > 0.0) {
+      const sector = smoothstep(0.4, 0.62, lNoise(vec2(cos(az), sin(az)).mul(2.4).sub(3.0)));
+      const h = float(-0.006).add(float(0.01).add(lgTrap(az, 4.3, -2.0).mul(0.028)).mul(sector)).toVar();
+      const cov = float(1.0).sub(smoothstep(h.sub(aa), h.add(aa), e)).mul(step(0.0, h)).toVar();
+      If(cov.greaterThan(0.0), () => {
         // The cliff band just under each bench top is where the columns show.
-        float rib = lNoise(vec2(az * 1600.0, 0.3));
-        float band = lNoise(vec2(az * 9.0, e * 1400.0));
-        float cliff = smoothstep(h - 0.006, h - 0.0015, e);
-        vec3 rock = mix(uLRockShade * 0.85, uLRock * uLSunCol * 1.1, lit * (0.55 + 0.6 * rib * cliff + 0.2));
-        rock *= 0.75 + 0.3 * band;
-        float depth = 1.0 - clamp(e / max(h, 1e-4), 0.0, 1.0);
-        vec3 col = mix(rock * uLGain, lgAir(vec3(d.x, max(e, 0.003), d.z)), 0.5 + 0.3 * depth);
-        outc = vec4(mix(outc.rgb, col, cov), max(outc.a, cov));
-      }
+        const rib = lNoise(vec2(az.mul(1600.0), 0.3));
+        const band = lNoise(vec2(az.mul(9.0), e.mul(1400.0)));
+        const cliff = smoothstep(h.sub(0.006), h.sub(0.0015), e);
+        const rock = mix(U.uLRockShade.mul(0.85), U.uLRock.mul(U.uLSunCol).mul(1.1), lit.mul(float(0.55).add(rib.mul(0.6).mul(cliff)).add(0.2))).mul(band.mul(0.3).add(0.75));
+        const depth = float(1.0).sub(clamp(e.div(max(h, 1e-4)), 0.0, 1.0));
+        const col = mix(rock.mul(U.uLGain), lgAir(vec3(d.x, max(e, 0.003), d.z)), depth.mul(0.3).add(0.5));
+        outc.assign(vec4(mix(outc.rgb, col, cov), max(outc.a, cov)));
+      });
     }
-    return outc;
-  }
+  });
+  return outc;
+});
 
-  // The plume off the volcano: a column that rises, spreads and leans away
-  // downwind, lit on the side the low sun can see. Coverage in .a.
-  vec4 lgPlume(vec3 d) {
-    float e = d.y;
-    if (e < 0.0 || e > 0.42) return vec4(0.0);
-    vec2 hz = normalize(d.xz + 1e-6);
-    float az = atan(hz.y, hz.x);
-    float dv = atan(sin(az - uLVolcAz), cos(az - uLVolcAz));
-    float top = 0.068;
-    float rise = max(e - top, 0.0);
+// The plume off the volcano: a column that rises, spreads and leans away
+// downwind, lit on the side the low sun can see. Coverage in .a.
+const lgPlume = Fn(([d]) => {
+  const e = d.y.toVar();
+  const res = vec4(0.0).toVar();
+  If(e.greaterThanEqual(0.0).and(e.lessThanEqual(0.42)), () => {
+    const hz = normalize(d.xz.add(1e-6));
+    const az = atan(hz.y, hz.x);
+    const dv = atan(sin(az.sub(U.uLVolcAz)), cos(az.sub(U.uLVolcAz)));
+    const top = 0.068;
+    const rise = max(e.sub(top), 0.0).toVar();
     // The column leans downwind (to larger azimuth) and fans as it climbs.
-    float axis = rise * 0.9 + rise * rise * 2.2;
-    float width = 0.012 + rise * 0.55;
-    float x = (dv - axis) / width;
-    if (abs(x) > 1.6) return vec4(0.0);
-    float billow = lFbm(vec2(x * 1.4 + uLTime * 0.004, rise * 26.0 - uLTime * 0.02));
-    float dens = smoothstep(1.2, 0.2, abs(x) + (billow - 0.5) * 1.1);
-    dens *= smoothstep(top - 0.006, top + 0.006, e) * (1.0 - smoothstep(0.22, 0.42, e));
-    if (dens <= 0.001) return vec4(0.0);
-    float lit = smoothstep(-0.4, 0.8, -x) * 0.6 + 0.4 * billow;
-    vec3 c = mix(uLPlume * 0.55, uLPlume * uLSunCol * 1.35, lit);
-    // Its root glows faintly: the vent under it is open.
-    c += vec3(0.6, 0.16, 0.04) * smoothstep(top + 0.02, top, e) * smoothstep(1.0, 0.0, abs(x)) * 0.25;
-    c = mix(c, lgAir(d), 0.45);
-    return vec4(c * uLGain, dens * 0.85);
-  }
+    const axis = rise.mul(0.9).add(rise.mul(rise).mul(2.2));
+    const width = rise.mul(0.55).add(0.012);
+    const x = dv.sub(axis).div(width).toVar();
+    If(abs(x).lessThanEqual(1.6), () => {
+      const billow = lFbm(vec2(x.mul(1.4).add(U.uLTime.mul(0.004)), rise.mul(26.0).sub(U.uLTime.mul(0.02)))).toVar();
+      const dens = smoothstep(1.2, 0.2, abs(x).add(billow.sub(0.5).mul(1.1))).toVar();
+      dens.mulAssign(smoothstep(top - 0.006, top + 0.006, e).mul(float(1.0).sub(smoothstep(0.22, 0.42, e))));
+      If(dens.greaterThan(0.001), () => {
+        const lit = smoothstep(-0.4, 0.8, x.negate()).mul(0.6).add(billow.mul(0.4));
+        const c = mix(U.uLPlume.mul(0.55), U.uLPlume.mul(U.uLSunCol).mul(1.35), lit).toVar();
+        // Its root glows faintly: the vent under it is open.
+        c.addAssign(vec3(0.6, 0.16, 0.04).mul(smoothstep(top + 0.02, top, e)).mul(smoothstep(1.0, 0.0, abs(x))).mul(0.25));
+        c.assign(mix(c, lgAir(d), 0.45));
+        res.assign(vec4(c.mul(U.uLGain), dens.mul(0.85)));
+      });
+    });
+  });
+  return res;
+});
 
-  vec3 lgSky(vec3 d) {
-    vec3 col = lgAir(d);
-    float mu = dot(d, uLSunDir);
-    vec2 hz = normalize(d.xz + 1e-5);
-    float sunward = dot(hz, normalize(uLSunDir.xz)) * 0.5 + 0.5;
+export const lgSky = Fn(([d]) => {
+  const col = lgAir(d).toVar();
+  const mu = dot(d, U.uLSunDir).toVar();
+  const hz = normalize(d.xz.add(1e-5));
+  const sunward = dot(hz, normalize(U.uLSunDir.xz)).mul(0.5).add(0.5).toVar();
 
-    // Crepuscular rays: the deck's shadows in the dusty low sky, radiating
-    // from the sun (and, far side, converging on the anti-solar point).
-    if (d.y > -0.01 && d.y < 0.45) {
-      vec3 sd = uLSunDir;
-      vec3 ax1 = normalize(cross(sd, vec3(0.0, 1.0, 0.0)));
-      vec3 ax2 = cross(ax1, sd);
-      float ang = atan(dot(d, ax2), dot(d, ax1));
-      float rays = lFbm3(vec2(ang * 7.0, 0.3)) ;
-      float k = (1.0 - smoothstep(0.02, 0.4, d.y)) * (0.35 + 0.65 * pow(max(mu, 0.0), 2.0));
-      col *= 1.0 - k * smoothstep(0.45, 0.75, rays) * 0.28;
-      col += uLSunGlow * k * smoothstep(0.5, 0.2, rays) * 0.06 * sunward;
-    }
+  // Crepuscular rays: the deck's shadows in the dusty low sky, radiating
+  // from the sun (and, far side, converging on the anti-solar point).
+  If(d.y.greaterThan(-0.01).and(d.y.lessThan(0.45)), () => {
+    const sd = U.uLSunDir;
+    const ax1 = normalize(cross(sd, vec3(0.0, 1.0, 0.0)));
+    const ax2 = cross(ax1, sd);
+    const ang = atan(dot(d, ax2), dot(d, ax1));
+    const rays = lFbm3(vec2(ang.mul(7.0), 0.3)).toVar();
+    const k = float(1.0).sub(smoothstep(0.02, 0.4, d.y)).mul(pow(max(mu, 0.0), 2.0).mul(0.65).add(0.35)).toVar();
+    col.mulAssign(float(1.0).sub(k.mul(smoothstep(0.45, 0.75, rays)).mul(0.28)));
+    col.addAssign(U.uLSunGlow.mul(k).mul(smoothstep(0.5, 0.2, rays)).mul(0.06).mul(sunward));
+  });
 
-    // THE DECK: broken altocumulus, lit from beneath by a sun below it.
-    if (d.y > 0.012) {
-      vec2 p = d.xz / (d.y + 0.07) * 0.9;
-      p = mat2(0.9, 0.44, -0.44, 0.9) * p + vec2(uLTime * 0.004, uLTime * 0.0015);
-      float big = lFbm(p * 0.45);
-      float cell = lFbm(p * 1.7 + big * 1.3);
-      float cov = smoothstep(0.5, 0.72, big * 0.55 + cell * 0.6);
-      cov *= smoothstep(0.012, 0.12, d.y) * (1.0 - smoothstep(0.55, 0.95, d.y) * 0.6);
-      if (cov > 0.0) {
-        float thick = smoothstep(0.55, 0.9, cell);
-        float under = pow(max(mu, 0.0), 1.5) * 0.8 + sunward * 0.45;
-        vec3 cc = mix(uLCloudBody, uLCloudLit, clamp(under * (1.1 - thick * 0.7), 0.0, 1.0));
-        // A lining where a cloud's thin edge stands against the sun.
-        cc += uLSunCol * pow(max(mu, 0.0), 12.0) * (1.0 - thick) * 1.4;
-        // High cloud keeps the day longer: pinker overhead, greyer far off.
-        cc = mix(cc, cc * vec3(1.05, 0.88, 0.92), smoothstep(0.3, 0.8, d.y) * 0.5);
-        cc = mix(cc, lgAir(d), (1.0 - smoothstep(0.02, 0.2, d.y)) * 0.7);
-        col = mix(col, cc * uLGain, cov * 0.92);
-      }
-      // A thin high cirrus veil in fibres, the last thing lit.
-      vec2 q = d.xz / (d.y + 0.2) * 0.6;
-      float fib = lFbm3(vec2(q.x * 0.3 + q.y * 0.2, q.y * 3.0 - q.x * 0.9) + uLTime * 0.002);
-      float ci = smoothstep(0.58, 0.8, fib) * smoothstep(0.15, 0.5, d.y);
-      col = mix(col, vec3(0.95, 0.62, 0.52) * uLGain * (0.5 + 0.5 * sunward), ci * 0.25);
-    }
+  // THE DECK: broken altocumulus, lit from beneath by a sun below it.
+  If(d.y.greaterThan(0.012), () => {
+    const p0 = d.xz.div(d.y.add(0.07)).mul(0.9);
+    // mat2(0.9, 0.44, -0.44, 0.9) * p (column-major)
+    const p = vec2(p0.x.mul(0.9).sub(p0.y.mul(0.44)), p0.x.mul(0.44).add(p0.y.mul(0.9))).add(vec2(U.uLTime.mul(0.004), U.uLTime.mul(0.0015))).toVar();
+    const big = lFbm(p.mul(0.45)).toVar();
+    const cell = lFbm(p.mul(1.7).add(big.mul(1.3))).toVar();
+    const cov = smoothstep(0.5, 0.72, big.mul(0.55).add(cell.mul(0.6))).toVar();
+    cov.mulAssign(smoothstep(0.012, 0.12, d.y).mul(float(1.0).sub(smoothstep(0.55, 0.95, d.y).mul(0.6))));
+    If(cov.greaterThan(0.0), () => {
+      const thick = smoothstep(0.55, 0.9, cell).toVar();
+      const under = pow(max(mu, 0.0), 1.5).mul(0.8).add(sunward.mul(0.45));
+      const cc = mix(U.uLCloudBody, U.uLCloudLit, clamp(under.mul(float(1.1).sub(thick.mul(0.7))), 0.0, 1.0)).toVar();
+      // A lining where a cloud's thin edge stands against the sun.
+      cc.addAssign(U.uLSunCol.mul(pow(max(mu, 0.0), 12.0)).mul(float(1.0).sub(thick)).mul(1.4));
+      // High cloud keeps the day longer: pinker overhead, greyer far off.
+      cc.assign(mix(cc, cc.mul(vec3(1.05, 0.88, 0.92)), smoothstep(0.3, 0.8, d.y).mul(0.5)));
+      cc.assign(mix(cc, lgAir(d), float(1.0).sub(smoothstep(0.02, 0.2, d.y)).mul(0.7)));
+      col.assign(mix(col, cc.mul(U.uLGain), cov.mul(0.92)));
+    });
+    // A thin high cirrus veil in fibres, the last thing lit.
+    const q = d.xz.div(d.y.add(0.2)).mul(0.6).toVar();
+    const fib = lFbm3(vec2(q.x.mul(0.3).add(q.y.mul(0.2)), q.y.mul(3.0).sub(q.x.mul(0.9))).add(U.uLTime.mul(0.002)));
+    const ci = smoothstep(0.58, 0.8, fib).mul(smoothstep(0.15, 0.5, d.y));
+    col.assign(mix(col, vec3(0.95, 0.62, 0.52).mul(U.uLGain).mul(sunward.mul(0.5).add(0.5)), ci.mul(0.25)));
+  });
 
-    // The sun itself: no disc, a white-hot smoulder behind the dust.
-    col += uLSunCol * (smoothstep(0.9975, 0.99995, mu) * 2.4 + smoothstep(0.9990, 0.99995, mu) * 3.0) * uLGain;
+  // The sun itself: no disc, a white-hot smoulder behind the dust.
+  col.addAssign(U.uLSunCol.mul(smoothstep(0.9975, 0.99995, mu).mul(2.4).add(smoothstep(0.9990, 0.99995, mu).mul(3.0))).mul(U.uLGain));
 
-    vec4 pl = lgPlume(d);
-    col = mix(col, pl.rgb, pl.a);
-    vec4 r = lgRanges(d);
-    col = mix(col, r.rgb, r.a);
-    return col;
-  }
+  const pl = lgPlume(d).toVar();
+  col.assign(mix(col, pl.rgb, pl.a));
+  const r = lgRanges(d).toVar();
+  col.assign(mix(col, r.rgb, r.a));
+  return col;
+});
 
-  // The haze a surface fades into, seen along d: the air in that azimuth.
-  vec3 lgHaze(vec3 d) {
-    return lgAir(normalize(vec3(d.x, clamp(d.y, -0.03, 0.06), d.z)));
-  }
-
-  vec3 lgOut(vec3 c) {
-    #ifdef TONE_MAPPING
-      c = toneMapping(c);
-    #endif
-    return linearToOutputTexel(vec4(c, 1.0)).rgb;
-  }
-`;
+// The haze a surface fades into, seen along d: the air in that azimuth.
+export const lgHaze = Fn(([d]) => lgAir(normalize(vec3(d.x, clamp(d.y, -0.03, 0.06), d.z))));
 
 /** Haze tuning. Dusty air, thickest in the cut and thinning with height. */
-export const ligarHazeUniforms = {
-  uLHazeBase: { value: -6.0 },
-  uLHazeScale: { value: 70.0 },
-  uLHazeHeightAmt: { value: 0.55 }
-};
+export const ligarHazeUniforms = uniforms({
+  uLHazeBase: -6.0,
+  uLHazeScale: 70.0,
+  uLHazeHeightAmt: 0.55
+});
 
 /** A dome always centred on the camera that draws it. */
 export function createLigarSkyDome(radius = 900) {
-  const mat = new THREE.ShaderMaterial({
-    uniforms: ligarSkyUniforms,
-    side: THREE.BackSide,
-    depthWrite: false,
-    fog: false,
-    vertexShader: /* glsl */ `
-      varying vec3 vDir;
-      void main() {
-        vDir = position;
-        vec4 wp = vec4(cameraPosition + position, 1.0);
-        gl_Position = projectionMatrix * viewMatrix * wp;
-        gl_Position.z = gl_Position.w * 0.999999;
-      }
-    `,
-    fragmentShader: /* glsl */ `
-      ${LIGAR_SKY_GLSL}
-      varying vec3 vDir;
-      void main() {
-        vec3 d = normalize(vDir);
-        vec3 c = lgSky(d);
-        c += (lHash(gl_FragCoord.xy + fract(uLTime)) - 0.5) / 255.0;
-        gl_FragColor = vec4(c, 1.0);
-        #include <tonemapping_fragment>
-        #include <colorspace_fragment>
-      }
-    `
-  });
+  const mat = skyMaterial(d => {
+    const c = lgSky(d).toVar();
+    return c.add(lHash(screenCoordinate.xy.add(fract(U.uLTime))).sub(0.5).div(255.0));
+  }, { name: 'ligar-sky', farPlane: false });
+  // Centred on the camera: the world position is the camera's plus the dome's own, pinned to the far plane.
+  mat.vertexNode = Fn(() => {
+    const p = cameraProjectionMatrix.mul(cameraViewMatrix).mul(vec4(cameraPosition.add(positionLocal), 1.0));
+    return vec4(p.x, p.y, p.w.mul(0.999999), p.w);
+  })();
   const mesh = new THREE.Mesh(new THREE.SphereGeometry(radius, 64, 40), mat);
   mesh.frustumCulled = false;
   // DRAWN LAST OF THE OPAQUES, NOT FIRST. The dome sits at the far plane and
@@ -361,49 +320,28 @@ export function createLigarSkyDome(radius = 900) {
   return mesh;
 }
 
-/** The fog-replacement GLSL, shared by `applyLigarAir` and the hand-written ground. */
-export const LIGAR_FOG_PARS = /* glsl */ `
-  uniform vec3 fogColor;
-  uniform float fogNear;
-  uniform float fogFar;
-  uniform float uLHazeBase;
-  uniform float uLHazeScale;
-  uniform float uLHazeHeightAmt;
-  varying float vFogDepth;
-  varying vec3 vFogWorld;
-  ${LIGAR_SKY_GLSL}
-`;
-export const LIGAR_FOG_APPLY = /* glsl */ `
-  {
-    vec3 lV = vFogWorld - cameraPosition;
-    float lDist = length(lV);
-    vec3 lDir = lV / max(lDist, 1e-4);
-    float lFd = max(lDist - fogNear, 0.0) / max(fogFar - fogNear, 1.0);
-    float lH = 0.5 * (vFogWorld.y + cameraPosition.y);
-    float lThin = exp(-max(lH - uLHazeBase, 0.0) / uLHazeScale);
-    float lAmt = (1.2 * lFd + 1.1 * lFd * lFd) * mix(1.0, lThin, uLHazeHeightAmt);
-    float lFog = 1.0 - exp(-lAmt);
-    if (lFog > 0.002) gl_FragColor.rgb = mix(gl_FragColor.rgb, lgOut(lgHaze(lDir)), lFog);
-  }
-`;
-
-/** Patch the vertex side of a material so the fog knows where the surface is. */
-export function patchFogVertex(vs) {
-  return vs
-    .replace('#include <fog_pars_vertex>', `
-      #ifdef USE_FOG
-        varying float vFogDepth;
-        varying vec3 vFogWorld;
-      #endif`)
-    .replace('#include <fog_vertex>', `
-      #ifdef USE_FOG
-        vFogDepth = - mvPosition.z;
-        vec4 lFogP = vec4(transformed, 1.0);
-        #ifdef USE_INSTANCING
-          lFogP = instanceMatrix * lFogP;
-        #endif
-        vFogWorld = (modelMatrix * lFogP).xyz;
-      #endif`);
+/**
+ * Ligar's air in place of three's fog, for a material drawn in `builder`'s scene: distance and height haze in
+ * the colour of the sky along the view, mixed in after tone mapping as three's fog was.
+ */
+export function ligarFogNode(builder) {
+  const fogObj = builder.scene.fog;
+  const fogNear = reference('near', 'float', fogObj);
+  const fogFar = reference('far', 'float', fogObj);
+  const H = ligarHazeUniforms;
+  return Fn(() => {
+    const lV = positionWorld.sub(cameraPosition).toVar();
+    const lDist = length(lV).toVar();
+    const lDir = lV.div(max(lDist, 1e-4));
+    const lFd = max(lDist.sub(fogNear), 0.0).div(max(fogFar.sub(fogNear), 1.0)).toVar();
+    const lH = positionWorld.y.add(cameraPosition.y).mul(0.5);
+    const lThin = exp(max(lH.sub(H.uLHazeBase), 0.0).negate().div(H.uLHazeScale));
+    const lAmt = lFd.mul(1.2).add(lFd.mul(lFd).mul(1.1)).mul(mix(1.0, lThin, H.uLHazeHeightAmt));
+    const lFog = float(1.0).sub(exp(lAmt.negate())).toVar();
+    const rgb = output.rgb.toVar();
+    If(lFog.greaterThan(0.002), () => { rgb.assign(mix(rgb, outputTransform(lgHaze(lDir)), lFog)); });
+    return vec4(rgb, output.a);
+  })();
 }
 
 /* ======================================================================
@@ -427,7 +365,13 @@ export const ligarCoverUniforms = {
   uCoverHi: { value: Array.from({ length: COVER_N }, () => far(-1e6)) },
   uCoverHillLo: { value: Array.from({ length: COVER_HILLS }, () => far(1e6)) },
   uCoverHillHi: { value: Array.from({ length: COVER_HILLS }, () => far(-1e6)) },
-  uCoverFall: { value: 1.3 }
+  uCoverFall: uniform(1.3)
+};
+const coverArr = {
+  lo: uniformArray(ligarCoverUniforms.uCoverLo.value, 'vec3'),
+  hi: uniformArray(ligarCoverUniforms.uCoverHi.value, 'vec3'),
+  hillLo: uniformArray(ligarCoverUniforms.uCoverHillLo.value, 'vec3'),
+  hillHi: uniformArray(ligarCoverUniforms.uCoverHillHi.value, 'vec3')
 };
 
 /**
@@ -435,93 +379,64 @@ export const ligarCoverUniforms = {
  * A hill's bounds are the union of its boxes, which is what a fragment is tested against first.
  */
 export function setLigarCover(perHill) {
-  const U = ligarCoverUniforms;
-  U.uCoverLo.value.forEach(v => v.setScalar(1e6));
-  U.uCoverHi.value.forEach(v => v.setScalar(-1e6));
-  U.uCoverHillLo.value.forEach(v => v.setScalar(1e6));
-  U.uCoverHillHi.value.forEach(v => v.setScalar(-1e6));
+  const C = ligarCoverUniforms;
+  C.uCoverLo.value.forEach(v => v.setScalar(1e6));
+  C.uCoverHi.value.forEach(v => v.setScalar(-1e6));
+  C.uCoverHillLo.value.forEach(v => v.setScalar(1e6));
+  C.uCoverHillHi.value.forEach(v => v.setScalar(-1e6));
   perHill.slice(0, COVER_HILLS).forEach((boxes, h) => {
     if (boxes.length > COVER_PER_HILL) throw new Error(`a hill has ${boxes.length} roofed workings; the cover mask holds ${COVER_PER_HILL}`);
     boxes.forEach((b, i) => {
-      U.uCoverLo.value[h * COVER_PER_HILL + i].set(...b.min);
-      U.uCoverHi.value[h * COVER_PER_HILL + i].set(...b.max);
-      U.uCoverHillLo.value[h].min(U.uCoverLo.value[h * COVER_PER_HILL + i]);
-      U.uCoverHillHi.value[h].max(U.uCoverHi.value[h * COVER_PER_HILL + i]);
+      C.uCoverLo.value[h * COVER_PER_HILL + i].set(...b.min);
+      C.uCoverHi.value[h * COVER_PER_HILL + i].set(...b.max);
+      C.uCoverHillLo.value[h].min(C.uCoverLo.value[h * COVER_PER_HILL + i]);
+      C.uCoverHillHi.value[h].max(C.uCoverHi.value[h * COVER_PER_HILL + i]);
     });
     if (boxes.length) {
-      U.uCoverHillLo.value[h].subScalar(U.uCoverFall.value);
-      U.uCoverHillHi.value[h].addScalar(U.uCoverFall.value);
+      C.uCoverHillLo.value[h].subScalar(C.uCoverFall.value);
+      C.uCoverHillHi.value[h].addScalar(C.uCoverFall.value);
     }
   });
 }
 
-const LIGAR_COVER_PARS = /* glsl */ `
-  uniform vec3 uCoverLo[${COVER_N}];
-  uniform vec3 uCoverHi[${COVER_N}];
-  uniform vec3 uCoverHillLo[${COVER_HILLS}];
-  uniform vec3 uCoverHillHi[${COVER_HILLS}];
-  uniform float uCoverFall;
-  // 1 under a hill, 0 in the open, with a short falloff outside each working's box.
-  float ligarCover(vec3 p) {
-    float c = 0.0;
-    for (int h = 0; h < ${COVER_HILLS}; h++) {
-      if (any(lessThan(p, uCoverHillLo[h])) || any(greaterThan(p, uCoverHillHi[h]))) continue;
-      for (int i = 0; i < ${COVER_PER_HILL}; i++) {
-        int k = h * ${COVER_PER_HILL} + i;
-        vec3 d = max(max(uCoverLo[k] - p, p - uCoverHi[k]), 0.0);
-        c = max(c, 1.0 - smoothstep(0.0, uCoverFall, length(d)));
-      }
-    }
-    return c;
-  }
-`;
+/** 1 under a hill, 0 in the open, with a short falloff outside each working's box. */
+export const ligarCover = Fn(([p]) => {
+  const c = float(0.0).toVar();
+  Loop(COVER_HILLS, ({ i: h }) => {
+    const inHill = all(greaterThanEqual(p, coverArr.hillLo.element(h))).and(all(lessThanEqual(p, coverArr.hillHi.element(h))));
+    If(inHill, () => {
+      Loop(COVER_PER_HILL, ({ i }) => {
+        const k = h.mul(COVER_PER_HILL).add(i);
+        const dd = max(max(coverArr.lo.element(k).sub(p), p.sub(coverArr.hi.element(k))), 0.0);
+        c.assign(max(c, float(1.0).sub(smoothstep(0.0, ligarCoverUniforms.uCoverFall, length(dd)))));
+      });
+    });
+  });
+  return c;
+});
 
 /**
- * The lighting chunks, with the sun taken out of a covered fragment and the sky's fill (hemisphere and
- * environment) scaled away after them. Lamps are point lights and are left alone. Returned as strings to
- * replace `#include <lights_fragment_begin>` and `#include <lights_fragment_end>`.
+ * The cover as a lighting patch: the sun scaled out of a covered fragment, and the sky's fill (hemisphere and
+ * environment) scaled away after it. Lamps are point lights and are left alone. Only with fog in the scene,
+ * as the GLSL tested under USE_FOG.
  */
-export function coverLightChunks() {
-  // The chunk patch itself is the shared one (`lib/cover.js`, lifted from here); what is Ligar's is the test.
-  return sharedCoverLightChunks({
-    declare: `#ifdef USE_FOG
-        float lgCoverK = ligarCover(vFogWorld);
-      #else
-        float lgCoverK = 0.0;
-      #endif`,
-    sun: 'lgCoverK',
-    sky: 'lgCoverK'
-  });
+export function ligarCoverPatch() {
+  let k = null;
+  const K = () => k || (k = ligarCover(positionWorld).toVar('lgCoverK'));
+  return {
+    key: 'ligar-cover',
+    setup(builder) { k = builder.scene?.fog ? null : float(0.0); },
+    direct: (c, light) => (light && light.isDirectionalLight ? c.mul(float(1.0).sub(K())) : c),
+    indirect: () => { const s = float(1.0).sub(K()); return { diffuse: s, specular: s }; }
+  };
 }
 
-/** Replace a material's fog with Ligar's air. Chains an existing onBeforeCompile. */
+/** Replace a material's fog with Ligar's air, and put the cover on it. */
 export function applyLigarAir(mat) {
-  if (!mat || mat.userData.ligarAir || mat.isShaderMaterial || mat.fog === false) return;
+  if (!mat || mat.userData.ligarAir || mat.isNodeMaterial && !mat.isMeshStandardNodeMaterial || mat.fog === false) return;
   mat.userData.ligarAir = true;
-  const prev = mat.onBeforeCompile;
-  const prevKey = mat.customProgramCacheKey ? mat.customProgramCacheKey() : '';
-  mat.onBeforeCompile = (shader, renderer) => {
-    prev?.call(mat, shader, renderer);
-    Object.assign(shader.uniforms, ligarSkyUniforms, ligarHazeUniforms, ligarCoverUniforms);
-    shader.vertexShader = patchFogVertex(shader.vertexShader);
-    const lit = coverLightChunks();
-    shader.fragmentShader = shader.fragmentShader
-      .replace('#include <lights_pars_begin>', `#include <lights_pars_begin>
-        ${LIGAR_COVER_PARS}`)
-      .replace('#include <lights_fragment_begin>', lit.begin)
-      .replace('#include <lights_fragment_end>', lit.end)
-      .replace('#include <fog_pars_fragment>', `
-        #ifdef USE_FOG
-          ${LIGAR_FOG_PARS}
-        #endif`)
-      .replace('#include <fog_fragment>', `
-        #ifdef USE_FOG
-          ${LIGAR_FOG_APPLY}
-        #endif`);
-  };
-  const key = `${prevKey}|ligar-air`;
-  mat.customProgramCacheKey = () => key;
-  mat.needsUpdate = true;
+  addPatch(mat, ligarCoverPatch());
+  addPatch(mat, { key: 'ligar-air', fog: builder => ligarFogNode(builder) });
 }
 
 /**
@@ -530,25 +445,14 @@ export function applyLigarAir(mat) {
  * sky rather than black.
  */
 function veil(mat) {
-  Object.assign(mat.uniforms, ligarSkyUniforms);
-  mat.uniforms.uSunDir = { value: LIGAR_SUN };
-  mat.uniforms.uSunColor = { value: new THREE.Color('#ffd9b0') };
-  const head = mat.fragmentShader.indexOf('void main()');
-  let fs = mat.fragmentShader.slice(0, head) + `
-    ${LIGAR_SKY_GLSL}
-    ` + mat.fragmentShader.slice(head);
-  fs = fs.replace(/gl_FragColor = vec4\(color, ([^;]+)\);/, (m, alpha) => `
-      {
-        vec3 lD = normalize(vWorldPos - cameraPosition);
-        float lT = exp(-0.3 / max(lD.y + 0.02, 0.02));
-        // Low in the dust, blue goes first.
-        color *= lT * vec3(0.95, 0.72, 0.55);
-        color += lgAir(lD);
-      }
-      gl_FragColor = vec4(color, ${alpha});`);
-  mat.fragmentShader = fs;
-  mat.fog = false;
-  mat.needsUpdate = true;
+  mat.uniforms.uSunDir.value = LIGAR_SUN;
+  mat.uniforms.uSunColor.value = new THREE.Color('#ffd9b0');
+  veilCelestial(mat, (color, worldPos) => Fn(() => {
+    const lD = normalize(worldPos.sub(cameraPosition)).toVar();
+    const lT = exp(float(-0.3).div(max(lD.y.add(0.02), 0.02)));
+    // Low in the dust, blue goes first.
+    return color.mul(lT).mul(vec3(0.95, 0.72, 0.55)).add(lgAir(lD));
+  })());
   return mat;
 }
 
@@ -643,7 +547,7 @@ export function followLigarShadow(sun, focus, step = 0) {
  * reflect the dusk they stand in. Needs a renderer; in Node there is none.
  */
 export function createLigarEnvironment(renderer) {
-  if (!renderer || !renderer.isWebGLRenderer) return null;
+  if (!renderer || !renderer.isWebGPURenderer) return null;
   const envScene = new THREE.Scene();
   const dome = createLigarSkyDome(100);
   envScene.add(dome);

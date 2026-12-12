@@ -1,5 +1,5 @@
 /**
- * stage.js — The master WebGL renderer and animation loop
+ * stage.js — The master renderer (WebGPURenderer, WebGL 2 fallback) and animation loop
  * Manages color management, quality tiers, background pausing, scene swapping ('ship' | 'world' | 'quest'),
  * and unconstrained first-person WASD navigation with physics collisions and diegetic interaction.
  */
@@ -8,6 +8,7 @@ import * as THREE from "three";
 import { noteStageFrame, holdLoading, runWithLoading } from "../ui/loading-screen.js";
 import { tierManager, tierAtLeast, isTouchPrimary } from "./tier.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+import { createRenderer } from "./gpu/renderer.js";
 import { CameraRig, SHIP_ANCHORS } from "./camera-rig.js";
 import { ShipInterior } from "./ship.js";
 import { SHIP_BOUNDS, shipCeilingHeight } from "./ship-rooms.js";
@@ -149,11 +150,36 @@ class Stage {
       return; // Skip WebGL initialization on T1 until enabled
     }
 
-    this._setupWebGL();
+    holdLoading(this._setupWebGL());
   }
 
+  /**
+   * Build the renderer and the ship. Async because `WebGPURenderer` has to
+   * find its device first; resolves when the stage can draw (or has dropped
+   * to 3D Off because neither WebGPU nor WebGL 2 would start). `this.ready`
+   * is the same promise, for a route that must wait for it.
+   */
   _setupWebGL() {
-    if (this.renderer) return;
+    if (this.renderer) return Promise.resolve();
+    if (!this.ready) this.ready = this._buildStage();
+    return this.ready;
+  }
+
+  async _buildStage() {
+    let renderer;
+    try {
+      renderer = await createRenderer({
+        canvas: this.canvas,
+        antialias: tierAtLeast("T3"),
+        powerPreference: "high-performance",
+        toneMapping: THREE.ACESFilmicToneMapping
+      });
+    } catch (e) {
+      console.error("3D could not start; switching to 3D Off.", e);
+      this.ready = null;
+      tierManager.setTier("T1");
+      return;
+    }
 
     // 1. Perspective Camera
     const width = window.innerWidth;
@@ -163,17 +189,10 @@ class Stage {
     this.camera.lookAt(SHIP_ANCHORS.bridge.target);
     this.camera.updateMatrixWorld(true);
 
-    // 2. WebGL Renderer with proper color management
-    this.renderer = new THREE.WebGLRenderer({
-      canvas: this.canvas,
-      antialias: tierAtLeast("T3"),
-      powerPreference: "high-performance"
-    });
-
+    // 2. The renderer (gpu/renderer.js): ACES and sRGB are applied in each material.
+    this.renderer = renderer;
     this.renderer.setSize(width, height);
     this.applyTierSettings(tierManager.currentTier);
-    this.renderer.outputColorSpace = THREE.SRGBColorSpace;
-    this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = SHIP_EXPOSURE;
 
     // Contact shadows are a T4 enhancement. Every world light already asks for

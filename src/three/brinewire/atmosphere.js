@@ -9,6 +9,10 @@
  */
 
 import * as THREE from 'three';
+import { skyMaterial, uniforms } from '../gpu/sky.js';
+import {
+  Fn, If, Loop, abs, dot, exp, float, floor, fract, int, mat2, max, mix, mul, pow, smoothstep, sub, vec2, vec3
+} from 'three/tsl';
 import { SKY_RENDER_ORDER } from '../sky-order.js';
 export { followErShadow as followBwShadow, followCamera } from '../ember/atmosphere.js';
 
@@ -26,75 +30,112 @@ export const BWSKY = {
   veilBody: new THREE.Color('#8d98a0')
 };
 
-export const bwSkyUniforms = {
-  uBwTime: { value: 0 },
-  uBwSun: { value: BRINEWIRE_SUN },
-  uBwZenith: { value: BWSKY.zenith },
-  uBwUpper: { value: BWSKY.upper },
-  uBwHorizon: { value: BWSKY.horizon },
-  uBwHaze: { value: BWSKY.haze },
-  uBwGround: { value: BWSKY.ground },
-  uBwSunGlow: { value: BWSKY.sunGlow },
-  uBwVeilLit: { value: BWSKY.veilLit },
-  uBwVeilBody: { value: BWSKY.veilBody }
-};
+export const bwSkyUniforms = uniforms({
+  uBwTime: 0,
+  uBwSun: BRINEWIRE_SUN,
+  uBwZenith: BWSKY.zenith,
+  uBwUpper: BWSKY.upper,
+  uBwHorizon: BWSKY.horizon,
+  uBwHaze: BWSKY.haze,
+  uBwGround: BWSKY.ground,
+  uBwSunGlow: BWSKY.sunGlow,
+  uBwVeilLit: BWSKY.veilLit,
+  uBwVeilBody: BWSKY.veilBody
+});
 
-const SKY_GLSL = /* glsl */ `
-  uniform float uBwTime;
-  uniform vec3 uBwSun, uBwZenith, uBwUpper, uBwHorizon, uBwHaze, uBwGround, uBwSunGlow, uBwVeilLit, uBwVeilBody;
-  float bwHash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
-  float bwNoise(vec2 p) {
-    vec2 i = floor(p), f = fract(p); vec2 u = f * f * (3.0 - 2.0 * f);
-    return mix(mix(bwHash(i), bwHash(i + vec2(1, 0)), u.x), mix(bwHash(i + vec2(0, 1)), bwHash(i + vec2(1, 1)), u.x), u.y);
-  }
-  float bwFbm(vec2 p) {
-    float s = 0.0, a = 0.5;
-    for (int i = 0; i < 4; i++) { s += a * bwNoise(p); p = mat2(1.6, 1.2, -1.2, 1.6) * p + 7.3; a *= 0.5; }
-    return s;
-  }
-  vec3 bwAir(vec3 d) {
-    float hp = max(d.y, 0.0);
-    float mu = max(dot(d, uBwSun), 0.0);
-    vec3 col = mix(uBwHorizon, uBwUpper, smoothstep(0.0, 0.36, pow(hp, 0.75)));
-    col = mix(col, uBwZenith, smoothstep(0.35, 1.0, hp));
-    col = mix(col, uBwHaze, exp(-abs(d.y) * 12.0) * 0.6);
-    col += uBwSunGlow * (pow(mu, 4.0) * 0.2 + pow(mu, 22.0) * 0.25 + pow(mu, 140.0) * 0.12);
-    return col;
-  }
-  vec3 bwSky(vec3 d) {
-    vec3 col = bwAir(d);
-    if (d.y > 0.0) {
-      vec2 p = d.xz / (d.y + 0.1) * 1.2 + vec2(uBwTime * 0.008, -uBwTime * 0.003);
-      float cover = smoothstep(0.3, 0.62, bwFbm(p) * 0.8 + bwFbm(p * 2.6 + 5.0) * 0.3);
-      cover *= smoothstep(0.0, 0.08, d.y) * 0.8;
-      vec3 veil = mix(uBwVeilBody, uBwVeilLit, smoothstep(-0.2, 0.9, dot(d, uBwSun)));
-      col = mix(col, veil, cover * 0.55);
-      col = mix(col, bwAir(d), exp(-d.y * 10.0) * 0.5);
-    }
-    return mix(col, uBwGround, 1.0 - smoothstep(-0.1, 0.0, d.y));
-  }
-`;
+// The sky as TSL (transpiled from the GLSL it replaces, archived 2026-12-11; layouts kept only on pure functions).
+const { uBwTime, uBwSun, uBwZenith, uBwUpper, uBwHorizon, uBwHaze, uBwGround, uBwSunGlow, uBwVeilLit, uBwVeilBody } = bwSkyUniforms;
+const bwHash = Fn( ( [ p_immutable ] ) => {
+
+	const p = vec2( p_immutable ).toVar();
+	p.assign( fract( p.mul( vec2( 123.34, 456.21 ) ) ) );
+	p.addAssign( dot( p, p.add( 45.32 ) ) );
+
+	return fract( p.x.mul( p.y ) );
+
+} ).setLayout( {
+	name: 'bwHash',
+	type: 'float',
+	inputs: [
+		{ name: 'p', type: 'vec2' }
+	]
+} );
+
+const bwNoise = Fn( ( [ p_immutable ] ) => {
+
+	const p = vec2( p_immutable ).toVar();
+	const i = vec2( floor( p ) ).toVar(), f = vec2( fract( p ) ).toVar();
+	const u = vec2( f.mul( f ).mul( sub( 3.0, mul( 2.0, f ) ) ) ).toVar();
+
+	return mix( mix( bwHash( i ), bwHash( i.add( vec2( int( 1 ), int( 0 ) ) ) ), u.x ), mix( bwHash( i.add( vec2( int( 0 ), int( 1 ) ) ) ), bwHash( i.add( vec2( int( 1 ), int( 1 ) ) ) ), u.x ), u.y );
+
+} ).setLayout( {
+	name: 'bwNoise',
+	type: 'float',
+	inputs: [
+		{ name: 'p', type: 'vec2' }
+	]
+} );
+
+const bwFbm = Fn( ( [ p_immutable ] ) => {
+
+	const p = vec2( p_immutable ).toVar();
+	const s = float( 0.0 ).toVar(), a = float( 0.5 ).toVar();
+
+	Loop( { start: int( 0 ), end: int( 4 ) }, ( { i } ) => {
+
+		s.addAssign( a.mul( bwNoise( p ) ) );
+		p.assign( mat2( 1.6, 1.2, float( - 1.2 ), 1.6 ).mul( p ).add( 7.3 ) );
+		a.mulAssign( 0.5 );
+
+	} );
+
+	return s;
+
+} ).setLayout( {
+	name: 'bwFbm',
+	type: 'float',
+	inputs: [
+		{ name: 'p', type: 'vec2' }
+	]
+} );
+
+const bwAir = Fn( ( [ d_immutable ] ) => {
+
+	const d = vec3( d_immutable ).toVar();
+	const hp = float( max( d.y, 0.0 ) ).toVar();
+	const mu = float( max( dot( d, uBwSun ), 0.0 ) ).toVar();
+	const col = vec3( mix( uBwHorizon, uBwUpper, smoothstep( 0.0, 0.36, pow( hp, 0.75 ) ) ) ).toVar();
+	col.assign( mix( col, uBwZenith, smoothstep( 0.35, 1.0, hp ) ) );
+	col.assign( mix( col, uBwHaze, exp( abs( d.y ).negate().mul( 12.0 ) ).mul( 0.6 ) ) );
+	col.addAssign( uBwSunGlow.mul( pow( mu, 4.0 ).mul( 0.2 ).add( pow( mu, 22.0 ).mul( 0.25 ) ).add( pow( mu, 140.0 ).mul( 0.12 ) ) ) );
+
+	return col;
+
+} );
+
+const bwSky = Fn( ( [ d_immutable ] ) => {
+
+	const d = vec3( d_immutable ).toVar();
+	const col = vec3( bwAir( d ) ).toVar();
+
+	If( d.y.greaterThan( 0.0 ), () => {
+
+		const p = vec2( d.xz.div( d.y.add( 0.1 ).mul( 1.2 ) ).add( vec2( uBwTime.mul( 0.008 ), uBwTime.negate().mul( 0.003 ) ) ) ).toVar();
+		const cover = float( smoothstep( 0.3, 0.62, bwFbm( p ).mul( 0.8 ).add( bwFbm( p.mul( 2.6 ).add( 5.0 ) ).mul( 0.3 ) ) ) ).toVar();
+		cover.mulAssign( smoothstep( 0.0, 0.08, d.y ).mul( 0.8 ) );
+		const veil = vec3( mix( uBwVeilBody, uBwVeilLit, smoothstep( float( - 0.2 ), 0.9, dot( d, uBwSun ) ) ) ).toVar();
+		col.assign( mix( col, veil, cover.mul( 0.55 ) ) );
+		col.assign( mix( col, bwAir( d ), exp( d.y.negate().mul( 10.0 ) ).mul( 0.5 ) ) );
+
+	} );
+
+	return mix( col, uBwGround, sub( 1.0, smoothstep( float( - 0.1 ), 0.0, d.y ) ) );
+
+} );
 
 export function createBwSkyDome(radius = 900) {
-  const mat = new THREE.ShaderMaterial({
-    side: THREE.BackSide, depthWrite: false, fog: false, uniforms: bwSkyUniforms,
-    vertexShader: /* glsl */ `
-      varying vec3 vDir;
-      void main() {
-        vDir = position;
-        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-        gl_Position.z = gl_Position.w * 0.999999;
-      }`,
-    fragmentShader: /* glsl */ `
-      varying vec3 vDir;
-      ${SKY_GLSL}
-      void main() {
-        gl_FragColor = vec4(bwSky(normalize(vDir)), 1.0);
-        #include <tonemapping_fragment>
-        #include <colorspace_fragment>
-      }`
-  });
-  const dome = new THREE.Mesh(new THREE.SphereGeometry(radius, 48, 32), mat);
+  const mat = skyMaterial(d => bwSky(d), { name: 'brinewire-sky' });  const dome = new THREE.Mesh(new THREE.SphereGeometry(radius, 48, 32), mat);
   dome.name = 'brinewire-sky';
   dome.frustumCulled = false;
   dome.renderOrder = SKY_RENDER_ORDER;     // drawn last of the opaques (sky-order.js)
@@ -125,7 +166,7 @@ export function createBwLights({ shadows }) {
 
 /** The sky rendered into a cube and filtered, for the cladding and the water to reflect. */
 export function createBwEnvironment(renderer) {
-  if (!renderer || !renderer.isWebGLRenderer) return null;
+  if (!renderer || !renderer.isWebGPURenderer) return null;
   const envScene = new THREE.Scene();
   const dome = createBwSkyDome(100);
   envScene.add(dome);

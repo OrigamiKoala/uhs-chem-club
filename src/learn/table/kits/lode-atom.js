@@ -16,6 +16,7 @@
 
 import { C, say } from './lode-draw.js';
 import { slater, ELEMENTS } from '../../engine/lodedata.js';
+import { PointSprites } from '../../../three/gpu/points.js';
 
 /** The d orbitals in box order (box 1..5 of a ladder, index 0..4 of a strip's 3d row). */
 const D_ORB = ['xy', 'xz', 'yz', 'x2y2', 'z2'];
@@ -207,7 +208,7 @@ export function atomDress(THREE, f, state, c, read, boxOf) {
     const geo = own(new THREE.BufferGeometry());
     geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(POOL * 5 * 3), 3));
     geo.setDrawRange(0, 0);
-    const pts = new THREE.Points(geo, own(new THREE.PointsMaterial({ color: INK[sub], size: 0.42 * s, sizeAttenuation: true, transparent: true, opacity: 0.85, depthWrite: false })));
+    const pts = new PointSprites(geo, own(new THREE.PointsMaterial({ color: INK[sub], size: 0.42 * s, sizeAttenuation: true, transparent: true, opacity: 0.85, depthWrite: false })));
     pts.frustumCulled = false;
     clouds[sub] = pts; spin.add(pts);
   }
@@ -230,12 +231,12 @@ export function atomDress(THREE, f, state, c, read, boxOf) {
     const c3 = scene.clouds.find(q => q.sub === '3p');
     core.scale.setScalar(Math.max(0.6 * s, (c3 ? c3.r * k * 0.55 : 0.6 * s)));
     for (const sub of ['4s', '3d', '3p']) {
-      const arr = clouds[sub].geometry.attributes.position.array; let n = 0;
+      const arr = clouds[sub].points.attributes.position.array; let n = 0;
       for (const q of scene.clouds.filter(z => z.sub === sub)) {
         for (const [x, y, z] of cloudDots(q, clock)) { arr[n * 3] = x * q.r * k; arr[n * 3 + 1] = z * q.r * k; arr[n * 3 + 2] = -y * q.r * k; n++; }
       }
-      clouds[sub].geometry.setDrawRange(0, n);
-      clouds[sub].geometry.attributes.position.needsUpdate = true;
+      clouds[sub].points.setDrawRange(0, n);
+      clouds[sub].points.attributes.position.needsUpdate = true;
     }
     let ri = 0; let ei = 0;
     for (const pl of scene.pulls) {

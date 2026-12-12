@@ -262,7 +262,7 @@ export class EmberReachWorld {
     const base = '/textures/ember';
     const live = () => !this._disposed;
     const M = this.M;
-    const aniso = this.renderer.capabilities?.getMaxAnisotropy?.() || 8;
+    const aniso = this.renderer?.getMaxAnisotropy?.() || 8;
     const upload = (...ts) => {
       for (const t of ts) {
         if (!t) continue;
@@ -385,7 +385,7 @@ export class EmberReachWorld {
   }
 
   initTerrain() {
-    const aniso = this.renderer?.capabilities?.getMaxAnisotropy?.() || 8;
+    const aniso = this.renderer?.getMaxAnisotropy?.() || 8;
     const crust = buildMaterial(sinterCrust({ size: texSize(512), seed: 7 }), { repeat: 1, roughness: 1.0 });
     crust.vertexColors = true;
     crust.normalScale.set(1.35, 1.35);

@@ -17,6 +17,11 @@
  */
 
 import { WATER } from './fort-plan.js';
+import { addPatch } from '../gpu/patch.js';
+import { noise127 } from '../gpu/tsl-lib.js';
+import {
+  Fn, If, float, vec2, vec3, vec4, uniform, attribute, positionWorld, max, exp, smoothstep, mix, clamp
+} from 'three/tsl';
 
 const GRIMED = new WeakMap();
 
@@ -41,68 +46,49 @@ export function grimed(m, { algae = 0.85, damp = 0.4, line = 0.45 } = {}) {
   return c;
 }
 
-/** The patch itself. Chains any `onBeforeCompile` already on the material and keeps every `#include` it touches. */
+/** The patch itself (stacks with any other patch on the material). */
 export function addWaterline(material, { algae = 0.85, damp = 0.4, line = 0.45 } = {}) {
   if (!material || material.userData.waterline) return material;
   material.userData.waterline = true;
-  const prev = material.onBeforeCompile;
-  const prevKey = material.customProgramCacheKey ? material.customProgramCacheKey() : '';
-  material.onBeforeCompile = (shader, renderer) => {
-    prev?.call(material, shader, renderer);
-    shader.uniforms.uVdWater = { value: WATER };
-    shader.uniforms.uVdAlgae = { value: algae };
-    shader.uniforms.uVdDamp = { value: damp };
-    shader.uniforms.uVdLine = { value: line };
-    shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', `#include <common>
-        attribute float vdOut;
-        varying float vVdOut;
-        varying vec3 vVdWPos;`)
-      .replace('#include <project_vertex>', `#include <project_vertex>
-        vVdOut = vdOut;
-        vVdWPos = (modelMatrix * vec4(transformed, 1.0)).xyz;`);
-    shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', `#include <common>
-        uniform float uVdWater, uVdAlgae, uVdDamp, uVdLine;
-        varying float vVdOut;
-        varying vec3 vVdWPos;
-        float vdWet = 0.0;
-        float vdgH(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-        float vdgN(vec2 p) {
-          vec2 i = floor(p), f = fract(p);
-          f = f * f * (3.0 - 2.0 * f);
-          return mix(mix(vdgH(i), vdgH(i + vec2(1.0, 0.0)), f.x), mix(vdgH(i + vec2(0.0, 1.0)), vdgH(i + vec2(1.0, 1.0)), f.x), f.y);
-        }`)
-      .replace('#include <map_fragment>', `#include <map_fragment>
-        if (vVdOut > 0.5) {
-          // Along a wall: every wall runs north-south or east-west, so x + z is a distance along any of them.
-          float s = vVdWPos.x * 0.91 + vVdWPos.z;
-          float h = vVdWPos.y - uVdWater;
-          // The algae band: its top wanders a few centimetres and drips down in short tongues.
-          float top = 0.4 + (vdgN(vec2(s * 1.7, 2.1)) - 0.5) * 0.16 + vdgN(vec2(s * 9.0, 5.3)) * 0.14;
-          float algae = 1.0 - smoothstep(top - 0.05, top + 0.03, h);
-          float under = 1.0 - smoothstep(-0.05, 0.02, h);
-          float dampV = exp(-max(h - top, 0.0) / 0.7) * (1.0 - algae);
-          // Slime darkens and greens what is under it; the stone's own grain still shows through.
-          vec3 slime = vec3(0.24, 0.31, 0.19) * (0.8 + 0.4 * vdgN(vec2(s * 3.0, h * 12.0)));
-          diffuseColor.rgb *= mix(vec3(1.0), slime, algae * uVdAlgae);
-          diffuseColor.rgb *= 1.0 - under * 0.25;
-          diffuseColor.rgb *= 1.0 - dampV * uVdDamp;
-          diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.9, 1.0, 0.88), dampV * 0.6);
-          // The old high-water line, broken and wandering between 1.0 and 1.3 m.
-          float l0 = 1.15 + (vdgN(vec2(s * 0.23, 7.7)) - 0.5) * 0.3;
-          float band = smoothstep(l0 - 0.03, l0, h) * (1.0 - smoothstep(l0 + 0.02, l0 + 0.09 + 0.06 * vdgN(vec2(s * 2.1, 3.0)), h));
-          band *= smoothstep(0.35, 0.7, vdgN(vec2(s * 1.9, 1.0)) * 0.7 + vdgN(vec2(s * 0.5, 4.0)) * 0.5);
+  const U = { water: uniform(WATER), algae: uniform(algae), damp: uniform(damp), line: uniform(line) };
+  const F = {};
+  addPatch(material, {
+    key: 'vdwaterline',
+    setup() { delete F.wet; },
+    color: c => Fn(() => {
+      const col = c.rgb.toVar();
+      const wet = float(0.0).toVar('vdWet');
+      F.wet = wet;
+      If(attribute('vdOut', 'float').greaterThan(0.5), () => {
+        const w = positionWorld;
+        // Along a wall: every wall runs north-south or east-west, so x + z is a distance along any of them.
+        const s = w.x.mul(0.91).add(w.z).toVar();
+        const h = w.y.sub(U.water).toVar();
+        // The algae band: its top wanders a few centimetres and drips down in short tongues.
+        const top = float(0.4).add(noise127(vec2(s.mul(1.7), 2.1)).sub(0.5).mul(0.16)).add(noise127(vec2(s.mul(9.0), 5.3)).mul(0.14)).toVar();
+        const alg = float(1.0).sub(smoothstep(top.sub(0.05), top.add(0.03), h)).toVar();
+        const under = float(1.0).sub(smoothstep(-0.05, 0.02, h)).toVar();
+        const dampV = exp(max(h.sub(top), 0.0).negate().div(0.7)).mul(float(1.0).sub(alg)).toVar();
+        // Slime darkens and greens what is under it; the stone's own grain still shows through.
+        const slime = vec3(0.24, 0.31, 0.19).mul(noise127(vec2(s.mul(3.0), h.mul(12.0))).mul(0.4).add(0.8));
+        col.mulAssign(mix(vec3(1.0), slime, alg.mul(U.algae)));
+        col.mulAssign(float(1.0).sub(under.mul(0.25)));
+        col.mulAssign(float(1.0).sub(dampV.mul(U.damp)));
+        col.assign(mix(col, col.mul(vec3(0.9, 1.0, 0.88)), dampV.mul(0.6)));
+        // The old high-water line, broken and wandering between 1.0 and 1.3 m.
+        const l0 = float(1.15).add(noise127(vec2(s.mul(0.23), 7.7)).sub(0.5).mul(0.3)).toVar();
+        const band = smoothstep(l0.sub(0.03), l0, h)
+          .mul(float(1.0).sub(smoothstep(l0.add(0.02), l0.add(0.09).add(noise127(vec2(s.mul(2.1), 3.0)).mul(0.06)), h)))
+          .mul(smoothstep(0.35, 0.7, noise127(vec2(s.mul(1.9), 1.0)).mul(0.7).add(noise127(vec2(s.mul(0.5), 4.0)).mul(0.5))))
           // Dried scum is patchy across its own width too, and thins where it ran down the face.
-          band *= 0.55 + 0.45 * vdgN(vec2(s * 11.0, h * 30.0));
-          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.62, 0.64, 0.56), band * uVdLine);
-          vdWet = max(algae, max(under, dampV * 0.5));
-        }`)
-      .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
-        roughnessFactor = clamp(mix(roughnessFactor, 0.32, vdWet * 0.75), 0.04, 1.0);`);
-  };
-  const key = `${prevKey}|vdwaterline:${algae}:${damp}:${line}`;
-  material.customProgramCacheKey = () => key;
+          .mul(noise127(vec2(s.mul(11.0), h.mul(30.0))).mul(0.45).add(0.55));
+        col.assign(mix(col, vec3(0.62, 0.64, 0.56), band.mul(U.line)));
+        wet.assign(max(alg, max(under, dampV.mul(0.5))));
+      });
+      return vec4(col, c.a);
+    })(),
+    roughness: r => Fn(() => (F.wet ? clamp(mix(r, 0.32, F.wet.mul(0.75)), 0.04, 1.0) : r))()
+  });
   material.needsUpdate = true;
   return material;
 }

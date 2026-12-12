@@ -347,7 +347,7 @@ export class LanternfallWorld {
   }
 
   initTerrain() {
-    const aniso = this.renderer?.capabilities?.getMaxAnisotropy?.() || 8;
+    const aniso = this.renderer?.getMaxAnisotropy?.() || 8;
     const crust = buildMaterial(iceCrust({ size: texSize(512), seed: 5 }), { repeat: 1, roughness: 1.0 });
     // The ground is laid with its uvs at 0.09 per metre: one tile is 11.1 m (`initPacks` scales the photo from it).
     crust.vertexColors = true;

@@ -20,6 +20,11 @@
  */
 
 import * as THREE from 'three';
+import { NodeMaterial } from 'three/webgpu';
+import { skyMaterial, uniforms } from '../gpu/sky.js';
+import {
+  Fn, If, Loop, cameraPosition, clamp, dot, float, floor, fract, int, length, max, mix, mul, normalize, positionWorld, pow, smoothstep, sub, vec2, vec3, vec4
+} from 'three/tsl';
 import { SKY_RENDER_ORDER } from '../sky-order.js';
 
 export const BWSKY = {
@@ -38,95 +43,101 @@ export const SUN_DIR = new THREE.Vector3(
 ).normalize();
 
 /** Shared by the dome, the environment cube and the cloud sea: one clock, one sun. */
-export const bwSkyUniforms = {
-  uBwTime: { value: 0 },
-  uBwZenith: { value: BWSKY.zenith },
-  uBwMid: { value: BWSKY.mid },
-  uBwHorizon: { value: BWSKY.horizon },
-  uBwHaze: { value: BWSKY.haze },
-  uBwSea: { value: BWSKY.sea },
-  uBwSun: { value: SUN_DIR }
-};
+export const bwSkyUniforms = uniforms({
+  uBwTime: 0,
+  uBwZenith: BWSKY.zenith,
+  uBwMid: BWSKY.mid,
+  uBwHorizon: BWSKY.horizon,
+  uBwHaze: BWSKY.haze,
+  uBwSea: BWSKY.sea,
+  uBwSun: SUN_DIR
+});
 
-export const BW_NOISE_GLSL = /* glsl */ `
-  float bwHash(vec2 p) {
-    p = fract(p * vec2(123.34, 456.21));
-    p += dot(p, p + 45.32);
-    return fract(p.x * p.y);
-  }
-  float bwNoise(vec2 p) {
-    vec2 i = floor(p), f = fract(p);
-    vec2 u = f * f * (3.0 - 2.0 * f);
-    return mix(mix(bwHash(i), bwHash(i + vec2(1, 0)), u.x),
-               mix(bwHash(i + vec2(0, 1)), bwHash(i + vec2(1, 1)), u.x), u.y);
-  }
-  float bwFbm(vec2 p) {
-    float s = 0.0, a = 0.5;
-    for (int i = 0; i < 5; i++) { s += a * bwNoise(p); p = p * 2.03 + 11.7; a *= 0.5; }
-    return s;
-  }
-`;
+// The sky as TSL (transpiled from the GLSL it replaces, archived 2026-12-11; layouts kept only on pure functions).
+const { uBwTime, uBwZenith, uBwMid, uBwHorizon, uBwHaze, uBwSea, uBwSun } = bwSkyUniforms;
+const bwHash = Fn( ( [ p_immutable ] ) => {
 
-export const BW_SKY_GLSL = /* glsl */ `
-  uniform float uBwTime;
-  uniform vec3 uBwZenith;
-  uniform vec3 uBwMid;
-  uniform vec3 uBwHorizon;
-  uniform vec3 uBwHaze;
-  uniform vec3 uBwSea;
-  uniform vec3 uBwSun;
-  ${BW_NOISE_GLSL}
+	const p = vec2( p_immutable ).toVar();
+	p.assign( fract( p.mul( vec2( 123.34, 456.21 ) ) ) );
+	p.addAssign( dot( p, p.add( 45.32 ) ) );
 
-  vec3 bwSky(vec3 d) {
-    float h = d.y;
-    // Thin air: the sky goes deep blue fast, and a band of haze hangs on the horizon.
-    vec3 col = mix(uBwHorizon, uBwMid, smoothstep(0.0, 0.22, h));
-    col = mix(col, uBwZenith, smoothstep(0.18, 0.85, h));
+	return fract( p.x.mul( p.y ) );
 
-    // The sun: a hot patch and a wide halo, with no disc to it.
-    float s = max(dot(d, normalize(uBwSun)), 0.0);
-    col += uBwHaze * (pow(s, 6.0) * 0.38 + pow(s, 48.0) * 0.55);
-    col += vec3(1.0, 0.97, 0.9) * pow(s, 700.0) * 2.4;
+} ).setLayout( {
+	name: 'bwHash',
+	type: 'float',
+	inputs: [
+		{ name: 'p', type: 'vec2' }
+	]
+} );
 
-    // High cirrus: long streaks combed by the wind, thin enough to see the dark through.
-    if (h > 0.04) {
-      vec2 q = d.xz / (h + 0.18);
-      float c = bwFbm(vec2(q.x * 1.4 + uBwTime * 0.004, q.y * 9.0));
-      col = mix(col, vec3(0.82, 0.88, 0.97), smoothstep(0.58, 0.86, c) * 0.22 * smoothstep(0.04, 0.3, h));
-    }
+const bwNoise = Fn( ( [ p_immutable ] ) => {
 
-    // Below the horizon the sea of cloud: the dome shows its far colour, never a seam.
-    float below = 1.0 - smoothstep(-0.06, 0.0, h);
-    return mix(col, uBwSea, below);
-  }
-`;
+	const p = vec2( p_immutable ).toVar();
+	const i = vec2( floor( p ) ).toVar(), f = vec2( fract( p ) ).toVar();
+	const u = vec2( f.mul( f ).mul( sub( 3.0, mul( 2.0, f ) ) ) ).toVar();
+
+	return mix( mix( bwHash( i ), bwHash( i.add( vec2( int( 1 ), int( 0 ) ) ) ), u.x ), mix( bwHash( i.add( vec2( int( 0 ), int( 1 ) ) ) ), bwHash( i.add( vec2( int( 1 ), int( 1 ) ) ) ), u.x ), u.y );
+
+} ).setLayout( {
+	name: 'bwNoise',
+	type: 'float',
+	inputs: [
+		{ name: 'p', type: 'vec2' }
+	]
+} );
+
+const bwFbm = Fn( ( [ p_immutable ] ) => {
+
+	const p = vec2( p_immutable ).toVar();
+	const s = float( 0.0 ).toVar(), a = float( 0.5 ).toVar();
+
+	Loop( { start: int( 0 ), end: int( 5 ) }, ( { i } ) => {
+
+		s.addAssign( a.mul( bwNoise( p ) ) );
+		p.assign( p.mul( 2.03 ).add( 11.7 ) );
+		a.mulAssign( 0.5 );
+
+	} );
+
+	return s;
+
+} ).setLayout( {
+	name: 'bwFbm',
+	type: 'float',
+	inputs: [
+		{ name: 'p', type: 'vec2' }
+	]
+} );
+
+
+const bwSky = Fn( ( [ d_immutable ] ) => {
+
+	const d = vec3( d_immutable ).toVar();
+	const h = float( d.y ).toVar();
+	const col = vec3( mix( uBwHorizon, uBwMid, smoothstep( 0.0, 0.22, h ) ) ).toVar();
+	col.assign( mix( col, uBwZenith, smoothstep( 0.18, 0.85, h ) ) );
+	const s = float( max( dot( d, normalize( uBwSun ) ), 0.0 ) ).toVar();
+	col.addAssign( uBwHaze.mul( pow( s, 6.0 ).mul( 0.38 ).add( pow( s, 48.0 ).mul( 0.55 ) ) ) );
+	col.addAssign( vec3( 1.0, 0.97, 0.9 ).mul( pow( s, 700.0 ) ).mul( 2.4 ) );
+
+	If( h.greaterThan( 0.04 ), () => {
+
+		const q = vec2( d.xz.div( h.add( 0.18 ) ) ).toVar();
+		const c = float( bwFbm( vec2( q.x.mul( 1.4 ).add( uBwTime.mul( 0.004 ) ), q.y.mul( 9.0 ) ) ) ).toVar();
+		col.assign( mix( col, vec3( 0.82, 0.88, 0.97 ), smoothstep( 0.58, 0.86, c ).mul( 0.22 ).mul( smoothstep( 0.04, 0.3, h ) ) ) );
+
+	} );
+
+	const below = float( sub( 1.0, smoothstep( float( - 0.06 ), 0.0, h ) ) ).toVar();
+
+	return mix( col, uBwSea, below );
+
+} );
+
 
 export function createBwSkyDome(radius = 900) {
-  const mat = new THREE.ShaderMaterial({
-    side: THREE.BackSide,
-    depthWrite: false,
-    fog: false,
-    uniforms: bwSkyUniforms,
-    vertexShader: /* glsl */ `
-      varying vec3 vDir;
-      void main() {
-        vDir = position;
-        vec4 p = modelViewMatrix * vec4(position, 1.0);
-        gl_Position = projectionMatrix * p;
-        gl_Position.z = gl_Position.w * 0.999999;
-      }
-    `,
-    fragmentShader: /* glsl */ `
-      varying vec3 vDir;
-      ${BW_SKY_GLSL}
-      void main() {
-        vec3 c = bwSky(normalize(vDir));
-        gl_FragColor = vec4(c, 1.0);
-        #include <tonemapping_fragment>
-        #include <colorspace_fragment>
-      }
-    `
-  });
+  const mat = skyMaterial(d => bwSky(d), { name: 'bellows-sky' });
   const dome = new THREE.Mesh(new THREE.SphereGeometry(radius, 48, 32), mat);
   dome.name = 'bellows-sky';
   dome.frustumCulled = false;
@@ -155,48 +166,30 @@ export function followCamera(dome, eye) {
  * from the cloud heads standing out of it (`props.js`).
  */
 export function createCloudSea({ radius = 1500, y = -46 } = {}) {
-  const mat = new THREE.ShaderMaterial({
-    fog: false,
-    uniforms: { ...bwSkyUniforms, uBwEye: { value: new THREE.Vector3() } },
-    vertexShader: /* glsl */ `
-      varying vec3 vWorld;
-      void main() {
-        vec4 w = modelMatrix * vec4(position, 1.0);
-        vWorld = w.xyz;
-        gl_Position = projectionMatrix * viewMatrix * w;
-      }
-    `,
-    fragmentShader: /* glsl */ `
-      varying vec3 vWorld;
-      uniform vec3 uBwEye;
-      ${BW_SKY_GLSL}
-      void main() {
-        vec3 to = vWorld - uBwEye;
-        float dist = length(to);
-        vec2 p = vWorld.xz * 0.011 + vec2(uBwTime * 0.006, uBwTime * 0.003);
-        // Billows: a warped fbm, with a second sample displaced toward the sun for the shading.
-        vec2 warp = vec2(bwFbm(p * 0.7 + 3.1), bwFbm(p * 0.7 + 8.7)) - 0.5;
-        float n = bwFbm(p + warp * 1.6);
-        vec2 sunStep = normalize(uBwSun.xz + 1e-4) * 0.045;
-        float nSun = bwFbm(p + warp * 1.6 + sunStep);
-        float body = smoothstep(0.30, 0.74, n);
-        float shade = clamp(0.62 + (n - nSun) * 7.5, 0.0, 1.0);
-        vec3 shadowC = vec3(0.50, 0.60, 0.80);
-        vec3 litC = vec3(0.97, 0.97, 0.99);
-        vec3 deepC = vec3(0.24, 0.36, 0.60);
-        vec3 col = mix(shadowC, litC, shade);
-        col = mix(deepC, col, body);
-        // Fine rime on the tops, so a cloud is not a smooth plastic.
-        col += (bwNoise(vWorld.xz * 0.18) - 0.5) * 0.04 * body;
-        // The haze takes the far sea into the sky's own horizon colour.
-        float far = smoothstep(260.0, 1350.0, dist);
-        col = mix(col, uBwSea, far);
-        gl_FragColor = vec4(col, 1.0);
-        #include <tonemapping_fragment>
-        #include <colorspace_fragment>
-      }
-    `
-  });
+  const { uBwTime, uBwSun, uBwSea } = bwSkyUniforms;
+  const mat = new NodeMaterial();
+  mat.name = 'bellows-cloud-sea';
+  mat.fog = false;
+  mat.lights = false;
+  mat.fragmentNode = Fn(() => {
+    const w = positionWorld;
+    const dist = length(w.sub(cameraPosition));
+    const p = w.xz.mul(0.011).add(vec2(uBwTime.mul(0.006), uBwTime.mul(0.003))).toVar();
+    // Billows: a warped fbm, with a second sample displaced toward the sun for the shading.
+    const warp = vec2(bwFbm(p.mul(0.7).add(3.1)), bwFbm(p.mul(0.7).add(8.7))).sub(0.5).toVar();
+    const n = bwFbm(p.add(warp.mul(1.6))).toVar();
+    const sunStep = normalize(uBwSun.xz.add(1e-4)).mul(0.045);
+    const nSun = bwFbm(p.add(warp.mul(1.6)).add(sunStep));
+    const body = smoothstep(0.30, 0.74, n).toVar();
+    const shade = clamp(n.sub(nSun).mul(7.5).add(0.62), 0.0, 1.0);
+    const col = mix(vec3(0.50, 0.60, 0.80), vec3(0.97, 0.97, 0.99), shade).toVar();
+    col.assign(mix(vec3(0.24, 0.36, 0.60), col, body));
+    // Fine rime on the tops, so a cloud is not a smooth plastic.
+    col.addAssign(bwNoise(w.xz.mul(0.18)).sub(0.5).mul(0.04).mul(body));
+    // The haze takes the far sea into the sky's own horizon colour.
+    col.assign(mix(col, uBwSea, smoothstep(260.0, 1350.0, dist)));
+    return vec4(col, 1.0);
+  })();
   const geo = new THREE.CircleGeometry(radius, 64);
   geo.rotateX(-Math.PI / 2);
   const sea = new THREE.Mesh(geo, mat);
@@ -261,7 +254,7 @@ export function followBwShadow(key, focus, step = 0) {
 
 /** The sky and a floor of bright cloud rendered into a cube and filtered, for the deck's metal to reflect. */
 export function createBwEnvironment(renderer) {
-  if (!renderer || !renderer.isWebGLRenderer) return null;
+  if (!renderer || !renderer.isWebGPURenderer) return null;
   const envScene = new THREE.Scene();
   const dome = createBwSkyDome(100);
   envScene.add(dome);

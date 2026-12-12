@@ -7,6 +7,7 @@
  */
 
 import * as THREE from 'three';
+import { PointSprites } from '../gpu/points.js';
 
 // Temperature classes, weighted roughly by how they appear to the eye.
 const STAR_CLASSES = [
@@ -101,7 +102,7 @@ export function createStarfield(count = 8000, radius = 600) {
     blending: THREE.AdditiveBlending,
     toneMapped: false
   });
-  group.add(new THREE.Points(geometry, starMaterial));
+  group.add(new PointSprites(geometry, starMaterial));
 
   // Unresolved starlight and dust lanes along the galactic plane. Very dim on purpose.
   const bandMaterial = new THREE.ShaderMaterial({

@@ -9,6 +9,10 @@
  */
 
 import * as THREE from 'three';
+import { skyMaterial, uniforms } from '../gpu/sky.js';
+import {
+  Fn, If, Loop, abs, dot, exp, float, floor, fract, int, mat2, max, mix, mul, pow, smoothstep, sub, vec2, vec3
+} from 'three/tsl';
 import { SKY_RENDER_ORDER } from '../sky-order.js';
 export { followErShadow as followVdShadow, followCamera } from '../ember/atmosphere.js';
 
@@ -26,75 +30,112 @@ export const VDSKY = {
   veilBody: new THREE.Color('#78867e')
 };
 
-export const vdSkyUniforms = {
-  uVdTime: { value: 0 },
-  uVdSun: { value: VERDIGRIS_SUN },
-  uVdZenith: { value: VDSKY.zenith },
-  uVdUpper: { value: VDSKY.upper },
-  uVdHorizon: { value: VDSKY.horizon },
-  uVdHaze: { value: VDSKY.haze },
-  uVdGround: { value: VDSKY.ground },
-  uVdSunGlow: { value: VDSKY.sunGlow },
-  uVdVeilLit: { value: VDSKY.veilLit },
-  uVdVeilBody: { value: VDSKY.veilBody }
-};
+export const vdSkyUniforms = uniforms({
+  uVdTime: 0,
+  uVdSun: VERDIGRIS_SUN,
+  uVdZenith: VDSKY.zenith,
+  uVdUpper: VDSKY.upper,
+  uVdHorizon: VDSKY.horizon,
+  uVdHaze: VDSKY.haze,
+  uVdGround: VDSKY.ground,
+  uVdSunGlow: VDSKY.sunGlow,
+  uVdVeilLit: VDSKY.veilLit,
+  uVdVeilBody: VDSKY.veilBody
+});
 
-const SKY_GLSL = /* glsl */ `
-  uniform float uVdTime;
-  uniform vec3 uVdSun, uVdZenith, uVdUpper, uVdHorizon, uVdHaze, uVdGround, uVdSunGlow, uVdVeilLit, uVdVeilBody;
-  float vdHash(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
-  float vdNoise(vec2 p) {
-    vec2 i = floor(p), f = fract(p); vec2 u = f * f * (3.0 - 2.0 * f);
-    return mix(mix(vdHash(i), vdHash(i + vec2(1, 0)), u.x), mix(vdHash(i + vec2(0, 1)), vdHash(i + vec2(1, 1)), u.x), u.y);
-  }
-  float vdFbm(vec2 p) {
-    float s = 0.0, a = 0.5;
-    for (int i = 0; i < 4; i++) { s += a * vdNoise(p); p = mat2(1.6, 1.2, -1.2, 1.6) * p + 7.3; a *= 0.5; }
-    return s;
-  }
-  vec3 vdAir(vec3 d) {
-    float hp = max(d.y, 0.0);
-    float mu = max(dot(d, uVdSun), 0.0);
-    vec3 col = mix(uVdHorizon, uVdUpper, smoothstep(0.0, 0.36, pow(hp, 0.75)));
-    col = mix(col, uVdZenith, smoothstep(0.35, 1.0, hp));
-    col = mix(col, uVdHaze, exp(-abs(d.y) * 12.0) * 0.6);
-    col += uVdSunGlow * (pow(mu, 4.0) * 0.2 + pow(mu, 22.0) * 0.25 + pow(mu, 140.0) * 0.12);
-    return col;
-  }
-  vec3 vdSky(vec3 d) {
-    vec3 col = vdAir(d);
-    if (d.y > 0.0) {
-      vec2 p = d.xz / (d.y + 0.1) * 1.2 + vec2(uVdTime * 0.008, -uVdTime * 0.003);
-      float cover = smoothstep(0.3, 0.62, vdFbm(p) * 0.8 + vdFbm(p * 2.6 + 5.0) * 0.3);
-      cover *= smoothstep(0.0, 0.08, d.y) * 0.8;
-      vec3 veil = mix(uVdVeilBody, uVdVeilLit, smoothstep(-0.2, 0.9, dot(d, uVdSun)));
-      col = mix(col, veil, cover * 0.85);
-      col = mix(col, vdAir(d), exp(-d.y * 10.0) * 0.5);
-    }
-    return mix(col, uVdGround, 1.0 - smoothstep(-0.1, 0.0, d.y));
-  }
-`;
+// The sky as TSL (transpiled from the GLSL it replaces, archived 2026-12-11; layouts kept only on pure functions).
+const { uVdTime, uVdSun, uVdZenith, uVdUpper, uVdHorizon, uVdHaze, uVdGround, uVdSunGlow, uVdVeilLit, uVdVeilBody } = vdSkyUniforms;
+const vdHash = Fn( ( [ p_immutable ] ) => {
+
+	const p = vec2( p_immutable ).toVar();
+	p.assign( fract( p.mul( vec2( 123.34, 456.21 ) ) ) );
+	p.addAssign( dot( p, p.add( 45.32 ) ) );
+
+	return fract( p.x.mul( p.y ) );
+
+} ).setLayout( {
+	name: 'vdHash',
+	type: 'float',
+	inputs: [
+		{ name: 'p', type: 'vec2' }
+	]
+} );
+
+const vdNoise = Fn( ( [ p_immutable ] ) => {
+
+	const p = vec2( p_immutable ).toVar();
+	const i = vec2( floor( p ) ).toVar(), f = vec2( fract( p ) ).toVar();
+	const u = vec2( f.mul( f ).mul( sub( 3.0, mul( 2.0, f ) ) ) ).toVar();
+
+	return mix( mix( vdHash( i ), vdHash( i.add( vec2( int( 1 ), int( 0 ) ) ) ), u.x ), mix( vdHash( i.add( vec2( int( 0 ), int( 1 ) ) ) ), vdHash( i.add( vec2( int( 1 ), int( 1 ) ) ) ), u.x ), u.y );
+
+} ).setLayout( {
+	name: 'vdNoise',
+	type: 'float',
+	inputs: [
+		{ name: 'p', type: 'vec2' }
+	]
+} );
+
+const vdFbm = Fn( ( [ p_immutable ] ) => {
+
+	const p = vec2( p_immutable ).toVar();
+	const s = float( 0.0 ).toVar(), a = float( 0.5 ).toVar();
+
+	Loop( { start: int( 0 ), end: int( 4 ) }, ( { i } ) => {
+
+		s.addAssign( a.mul( vdNoise( p ) ) );
+		p.assign( mat2( 1.6, 1.2, float( - 1.2 ), 1.6 ).mul( p ).add( 7.3 ) );
+		a.mulAssign( 0.5 );
+
+	} );
+
+	return s;
+
+} ).setLayout( {
+	name: 'vdFbm',
+	type: 'float',
+	inputs: [
+		{ name: 'p', type: 'vec2' }
+	]
+} );
+
+const vdAir = Fn( ( [ d_immutable ] ) => {
+
+	const d = vec3( d_immutable ).toVar();
+	const hp = float( max( d.y, 0.0 ) ).toVar();
+	const mu = float( max( dot( d, uVdSun ), 0.0 ) ).toVar();
+	const col = vec3( mix( uVdHorizon, uVdUpper, smoothstep( 0.0, 0.36, pow( hp, 0.75 ) ) ) ).toVar();
+	col.assign( mix( col, uVdZenith, smoothstep( 0.35, 1.0, hp ) ) );
+	col.assign( mix( col, uVdHaze, exp( abs( d.y ).negate().mul( 12.0 ) ).mul( 0.6 ) ) );
+	col.addAssign( uVdSunGlow.mul( pow( mu, 4.0 ).mul( 0.2 ).add( pow( mu, 22.0 ).mul( 0.25 ) ).add( pow( mu, 140.0 ).mul( 0.12 ) ) ) );
+
+	return col;
+
+} );
+
+const vdSky = Fn( ( [ d_immutable ] ) => {
+
+	const d = vec3( d_immutable ).toVar();
+	const col = vec3( vdAir( d ) ).toVar();
+
+	If( d.y.greaterThan( 0.0 ), () => {
+
+		const p = vec2( d.xz.div( d.y.add( 0.1 ).mul( 1.2 ) ).add( vec2( uVdTime.mul( 0.008 ), uVdTime.negate().mul( 0.003 ) ) ) ).toVar();
+		const cover = float( smoothstep( 0.3, 0.62, vdFbm( p ).mul( 0.8 ).add( vdFbm( p.mul( 2.6 ).add( 5.0 ) ).mul( 0.3 ) ) ) ).toVar();
+		cover.mulAssign( smoothstep( 0.0, 0.08, d.y ).mul( 0.8 ) );
+		const veil = vec3( mix( uVdVeilBody, uVdVeilLit, smoothstep( float( - 0.2 ), 0.9, dot( d, uVdSun ) ) ) ).toVar();
+		col.assign( mix( col, veil, cover.mul( 0.85 ) ) );
+		col.assign( mix( col, vdAir( d ), exp( d.y.negate().mul( 10.0 ) ).mul( 0.5 ) ) );
+
+	} );
+
+	return mix( col, uVdGround, sub( 1.0, smoothstep( float( - 0.1 ), 0.0, d.y ) ) );
+
+} );
 
 export function createVdSkyDome(radius = 900) {
-  const mat = new THREE.ShaderMaterial({
-    side: THREE.BackSide, depthWrite: false, fog: false, uniforms: vdSkyUniforms,
-    vertexShader: /* glsl */ `
-      varying vec3 vDir;
-      void main() {
-        vDir = position;
-        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-        gl_Position.z = gl_Position.w * 0.999999;
-      }`,
-    fragmentShader: /* glsl */ `
-      varying vec3 vDir;
-      ${SKY_GLSL}
-      void main() {
-        gl_FragColor = vec4(vdSky(normalize(vDir)), 1.0);
-        #include <tonemapping_fragment>
-        #include <colorspace_fragment>
-      }`
-  });
-  const dome = new THREE.Mesh(new THREE.SphereGeometry(radius, 48, 32), mat);
+  const mat = skyMaterial(d => vdSky(d), { name: 'verdigris-sky' });  const dome = new THREE.Mesh(new THREE.SphereGeometry(radius, 48, 32), mat);
   dome.name = 'verdigris-sky';
   dome.frustumCulled = false;
   dome.renderOrder = SKY_RENDER_ORDER;     // drawn last of the opaques (sky-order.js)
@@ -126,7 +167,7 @@ export function createVdLights({ shadows }) {
 
 /** The sky rendered into a cube and filtered, for the cladding and the water to reflect. */
 export function createVdEnvironment(renderer) {
-  if (!renderer || !renderer.isWebGLRenderer) return null;
+  if (!renderer || !renderer.isWebGPURenderer) return null;
   const envScene = new THREE.Scene();
   const dome = createVdSkyDome(100);
   envScene.add(dome);

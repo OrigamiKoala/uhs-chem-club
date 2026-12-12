@@ -10,6 +10,7 @@
  */
 
 import * as THREE from 'three';
+import { PointSprites } from '../gpu/points.js';
 
 const COUNT = 520;
 const SPAN = 36;     // the box round the eye the dust lives in, metres
@@ -43,7 +44,7 @@ export function createLanternfallEffects({ heightAt, t4 = false } = {}) {
     color: 0xcfe8f2, size: 0.045, sizeAttenuation: true, transparent: true, opacity: 0.55,
     depthWrite: false, fog: false
   });
-  const points = new THREE.Points(geo, mat);
+  const points = new PointSprites(geo, mat);
   points.frustumCulled = false;
   points.userData.phys = 'ambient';
   points.userData.noWeather = true;

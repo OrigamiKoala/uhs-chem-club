@@ -18,6 +18,11 @@
  */
 
 import * as THREE from 'three';
+import { addPatch, liveTexture } from '../gpu/patch.js';
+import {
+  Fn, If, float, vec2, vec4, texture, uniform, attribute, varying, materialReference, normalMap, positionWorld,
+  smoothstep, mix, fract, sin, dot, floor
+} from 'three/tsl';
 import { fbm2, buildRibbon, buildDisc } from '../ember/terrain.js';
 import { hillDepth, hillHeight } from './works-plan.js';
 
@@ -186,59 +191,49 @@ export function buildKettleTerrainGeometry(field, data, plan) {
  *   (`setKettleSlag`) the heap is drawn in that clinker, in world metres, tinted by the vertex paint as before.
  *   Without it (below T4, or before it lands) the heap is the paint over a quiet, crackless crust.
  *
- * Uniform values change when the pack lands; the program does not. Chains any earlier patch.
+ * Uniform values change when the pack lands; the program does not. Stacks with any other patch.
  */
+const SLAG_BLANK = new THREE.DataTexture(new Uint8Array([128, 128, 128, 255]), 1, 1);
+SLAG_BLANK.needsUpdate = true;
+
+/** TSL nodes: `.value` as before. */
 export const ktGroundUniforms = {
-  uKtSlag: { value: null },
-  uKtSlagOn: { value: 0 }
+  uKtSlag: texture(SLAG_BLANK),
+  uKtSlagOn: uniform(0)
 };
 
 export function patchKettleGround(mat) {
   if (!mat || mat.userData.ktGround) return mat;
   mat.userData.ktGround = true;
-  if (!ktGroundUniforms.uKtSlag.value) {
-    const t = new THREE.DataTexture(new Uint8Array([128, 128, 128, 255]), 1, 1);
-    t.needsUpdate = true;
-    ktGroundUniforms.uKtSlag.value = t;
-  }
-  const prev = mat.onBeforeCompile;
-  const prevKey = mat.customProgramCacheKey ? mat.customProgramCacheKey() : '';
-  mat.onBeforeCompile = (shader, renderer) => {
-    prev?.call(mat, shader, renderer);
-    shader.uniforms.uKtSlag = ktGroundUniforms.uKtSlag;
-    shader.uniforms.uKtSlagOn = ktGroundUniforms.uKtSlagOn;
-    shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', `#include <common>
-        attribute float kheap;
-        varying float vKHeap;
-        varying vec3 vKtGPos;`)
-      .replace('#include <project_vertex>', `#include <project_vertex>
-        vKHeap = kheap;
-        vKtGPos = (modelMatrix * vec4(transformed, 1.0)).xyz;`);
-    shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', `#include <common>
-        uniform sampler2D uKtSlag;
-        uniform float uKtSlagOn;
-        varying float vKHeap;
-        varying vec3 vKtGPos;`)
-      .replace('#include <map_fragment>', `#include <map_fragment>
-        if (vKHeap > 0.001) {
-          vec3 heapCol = diffuse * 0.82;
-          if (uKtSlagOn > 0.5) {
-            // Clinker in world metres, a second rotated coarser sample against repeats (the photo's linear mean is 0.23).
-            vec2 q = vKtGPos.xz;
-            vec3 a = texture2D(uKtSlag, q / 2.0).rgb;
-            vec3 b = texture2D(uKtSlag, mat2(0.8, -0.6, 0.6, 0.8) * q / 5.3 + 0.37).rgb;
-            float w = smoothstep(0.3, 0.7, fract(sin(dot(floor(q / 7.0), vec2(12.9898, 78.233))) * 43758.5453));
-            heapCol = diffuse * mix(a, b, 0.35 + 0.3 * w) * 2.6;
-          }
-          diffuseColor.rgb = mix(diffuseColor.rgb, heapCol, vKHeap);
-        }`)
-      .replace('#include <normal_fragment_maps>', THREE.ShaderChunk.normal_fragment_maps
-        .replace('mapN.xy *= normalScale;', 'mapN.xy *= normalScale * (1.0 - 0.85 * vKHeap);'));
-  };
-  const key = `${prevKey}|ktground`;
-  mat.customProgramCacheKey = () => key;
+  const U = ktGroundUniforms;
+  const heap = attribute('kheap', 'float');
+  addPatch(mat, {
+    key: 'ktground',
+    color: c => Fn(() => {
+      const col = c.rgb.toVar();
+      const vKHeap = varying(heap, 'vKHeap');
+      If(vKHeap.greaterThan(0.001), () => {
+        const diffuse = materialReference('color', 'color');
+        const heapCol = diffuse.mul(0.82).toVar();
+        If(U.uKtSlagOn.greaterThan(0.5), () => {
+          // Clinker in world metres, a second rotated coarser sample against repeats (the photo's linear mean is 0.23).
+          const q = positionWorld.xz.toVar();
+          const a = U.uKtSlag.sample(q.div(2.0)).rgb;
+          // mat2(0.8, -0.6, 0.6, 0.8) * q, column-major
+          const rq = vec2(q.x.mul(0.8).add(q.y.mul(0.6)), q.x.mul(-0.6).add(q.y.mul(0.8)));
+          const b = U.uKtSlag.sample(rq.div(5.3).add(0.37)).rgb;
+          const w = smoothstep(0.3, 0.7, fract(sin(dot(floor(q.div(7.0)), vec2(12.9898, 78.233))).mul(43758.5453)));
+          heapCol.assign(diffuse.mul(mix(a, b, w.mul(0.3).add(0.35))).mul(2.6));
+        });
+        col.assign(mix(col, heapCol, vKHeap));
+      });
+      return vec4(col, c.a);
+    })(),
+    // A heap is loose clinker: the crust's crack relief is flattened over it.
+    normal: (n, m) => (m.normalMap
+      ? normalMap(liveTexture(m, 'normalMap'), materialReference('normalScale', 'vec2').mul(float(1.0).sub(heap.mul(0.85))))
+      : n)
+  });
   mat.needsUpdate = true;
   return mat;
 }

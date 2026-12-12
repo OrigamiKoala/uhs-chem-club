@@ -245,7 +245,7 @@ export class MirrowenWorld {
     // The ground, painted per vertex, in three surfaces (`terrain.js` groundSurface): wind-packed snow on the hills
     // and the sea ice, granite setts on the quays and the terrace, the dry dock's concrete floor. The ground's uvs run
     // at 0.12 per metre (8.33 m a unit); `initPacks` scales the photos from these tiles.
-    const aniso = this.renderer?.capabilities?.getMaxAnisotropy?.() || 8;
+    const aniso = this.renderer?.getMaxAnisotropy?.() || 8;
     M.ground = buildMaterial(frostShingle({ size: texSize(256), seed: 7 }), { repeat: 2, roughness: 1.0 });
     M.ground.vertexColors = true;
     M.ground.normalScale.set(0.9, 0.9);

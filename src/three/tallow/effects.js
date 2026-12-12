@@ -15,6 +15,9 @@
  */
 
 import * as THREE from 'three';
+import { PointSprites } from '../gpu/points.js';
+import { groundStreamMaterial, smokePuffMaterial, puffColor } from '../gpu/air-fx.js';
+import { float, vec2, texture, uniform, clamp, pow, smoothstep, dot as tdot, mix } from 'three/tsl';
 import { canvas2d } from '../materials/pbr-kit.js';
 import { rng } from '../erebus/noise.js';
 
@@ -39,51 +42,6 @@ function softDot(size = 64, falloff = 0.35) {
   return t;
 }
 
-const STREAM_VERT = /* glsl */ `
-  varying vec3 vW;
-  void main() {
-    vec4 w = modelMatrix * vec4(position, 1.0);
-    vW = w.xyz;
-    gl_Position = projectionMatrix * viewMatrix * w;
-  }
-`;
-const STREAM_FRAG = /* glsl */ `
-  uniform float uTime;
-  uniform vec2 uWind;
-  uniform vec3 uColor;
-  uniform float uStrength;
-  varying vec3 vW;
-  float h(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-  float n(vec2 p) {
-    vec2 i = floor(p), f = fract(p);
-    f = f * f * (3.0 - 2.0 * f);
-    return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y);
-  }
-  float fb(vec2 p) { float s = 0.0, a = 0.5; for (int i = 0; i < 4; i++) { s += a * n(p); p = p * 2.03 + 7.1; a *= 0.5; } return s; }
-  void main() {
-    // Cheapest test first. The sheet is 180 m across and only its middle
-    // hundred-odd metres ever show, and a gust covers well under half of that:
-    // everything else is discarded before the twelve octaves of noise it
-    // used to pay for and then multiply by zero.
-    float d = distance(vW, cameraPosition);
-    float reach = smoothstep(1.5, 5.0, d) * (1.0 - smoothstep(30.0, 70.0, d));
-    if (reach <= 0.0) discard;
-    vec2 perp = vec2(-uWind.y, uWind.x);
-    vec2 q = vec2(dot(vW.xz, uWind), dot(vW.xz, perp));
-    // Gusts: patches a few tens of metres across where the wind is up,
-    // running downwind through the ribbons.
-    float gust = fb(vec2(q.x * 0.03 - uTime * 0.35, q.y * 0.05 + uTime * 0.025));
-    float gate = smoothstep(0.38, 0.64, gust);
-    if (gate <= 0.0) discard;
-    // Ribbons: long along the wind, thin across it, racing downwind.
-    float snake = fb(vec2(q.x * 0.03 - uTime * 0.2, q.y * 0.045)) * 3.0;
-    float rib = fb(vec2(q.x * 0.08 - uTime * 1.9, q.y * 0.7 + snake));
-    float a = smoothstep(0.5, 0.78, rib) * gate * reach;
-    gl_FragColor = vec4(uColor, a * uStrength);
-    #include <tonemapping_fragment>
-    #include <colorspace_fragment>
-  }
-`;
 
 /**
  * @param {{ heightAt: Function, t4: boolean, plumes?: Array<{x,y,z,rate,size}> }} o
@@ -117,7 +75,7 @@ export function createTallowEffects({ heightAt, t4, plumes = [] }) {
     color: 0xf2ece0, size: 0.04, map: dot, transparent: true, opacity: 0.5,
     depthWrite: false, sizeAttenuation: true
   });
-  const dust = new THREE.Points(dGeo, dMat);
+  const dust = new PointSprites(dGeo, dMat);
   dust.frustumCulled = false;
   group.add(dust);
   disposables.push(dGeo, dMat);
@@ -137,15 +95,14 @@ export function createTallowEffects({ heightAt, t4, plumes = [] }) {
   }
   sGeo.computeBoundingSphere();
   const streamU = {
-    uTime: { value: 0 },
-    uWind: { value: new THREE.Vector2(TALLOW_WIND.x, TALLOW_WIND.z) },
-    uColor: { value: new THREE.Color('#f4efe4') },
-    uStrength: { value: 0.34 }
+    uTime: uniform(0),
+    uWind: uniform(new THREE.Vector2(TALLOW_WIND.x, TALLOW_WIND.z)),
+    uColor: uniform(new THREE.Color('#f4efe4')),
+    uStrength: uniform(0.34)
   };
-  const sMat = new THREE.ShaderMaterial({
-    uniforms: streamU, vertexShader: STREAM_VERT, fragmentShader: STREAM_FRAG,
-    transparent: true, depthWrite: false, fog: false,
-    polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4
+  const sMat = groundStreamMaterial(streamU, {
+    reach: [1.5, 5.0, 30.0, 70.0], gust: [0.03, 0.05, 0.35, 0.025], gate: [0.38, 0.64],
+    snake: [0.03, 0.045, 0.2], rib: [0.08, 0.7, 1.9], edge: [0.5, 0.78]
   });
   const streams = new THREE.Mesh(sGeo, sMat);
   streams.renderOrder = 2;
@@ -178,7 +135,7 @@ export function createTallowEffects({ heightAt, t4, plumes = [] }) {
       color: 0xe7e0d2, size: 2.6, map: dot, transparent: true, opacity: 0.0,
       depthWrite: false, sizeAttenuation: true
     });
-    const pts = new THREE.Points(geo, mat);
+    const pts = new PointSprites(geo, mat);
     pts.frustumCulled = false;
     group.add(pts);
     disposables.push(geo, mat);
@@ -192,53 +149,22 @@ export function createTallowEffects({ heightAt, t4, plumes = [] }) {
   // Each puff carries its own age, so it can swell and thin as it rises. A
   // PointsMaterial draws every puff alike, which reads as a string of beads.
   const plumeU = {
-    uPuff: { value: puff },
-    uViewH: { value: 900 },
-    uHaze: { value: new THREE.Color('#ddd4c3') },
-    uLit: { value: new THREE.Color('#fbf6ee') },
-    uShade: { value: new THREE.Color('#b9b6ae') }
+    uPuff: texture(puff),
+    uViewH: uniform(900),
+    uHaze: uniform(new THREE.Color('#ddd4c3')),
+    uLit: uniform(new THREE.Color('#fbf6ee')),
+    uShade: uniform(new THREE.Color('#b9b6ae'))
   };
-  const plumeMat = new THREE.ShaderMaterial({
-    uniforms: plumeU,
-    transparent: true,
-    depthWrite: false,
-    fog: false,
-    vertexShader: /* glsl */ `
-      attribute float aAge;
-      attribute float aSize;
-      uniform float uViewH;
-      varying float vAge;
-      varying float vDist;
-      varying float vSide;
-      void main() {
-        vAge = aAge;
-        vec4 mv = modelViewMatrix * vec4(position, 1.0);
-        vDist = -mv.z;
-        vSide = fract(sin(dot(position.xz, vec2(12.9, 78.2))) * 437.5);
-        gl_PointSize = aSize * (0.25 + 1.9 * aAge) * projectionMatrix[1][1] * uViewH * 0.5 / max(-mv.z, 1.0);
-        gl_Position = projectionMatrix * mv;
-      }
-    `,
-    fragmentShader: /* glsl */ `
-      uniform sampler2D uPuff;
-      uniform vec3 uHaze;
-      uniform vec3 uLit;
-      uniform vec3 uShade;
-      varying float vAge;
-      varying float vDist;
-      varying float vSide;
-      void main() {
-        float a = texture2D(uPuff, gl_PointCoord).a;
-        // Lit on the sun's side of each puff, grey in its own shadow.
-        float lit = clamp(0.55 + (0.5 - gl_PointCoord.x) * 0.6 + (0.5 - gl_PointCoord.y) * 0.5, 0.0, 1.0);
-        vec3 c = mix(uShade, uLit, lit);
-        c = mix(c, uHaze, 1.0 - exp(-vDist / 700.0));
-        float alpha = a * smoothstep(0.0, 0.06, vAge) * pow(1.0 - vAge, 1.6) * 0.32;
-        gl_FragColor = vec4(c, alpha);
-        #include <tonemapping_fragment>
-        #include <colorspace_fragment>
-      }
-    `
+  const plumeMat = smokePuffMaterial(plumeU, {
+    grow: [0.25, 1.9],
+    shade: ({ pc, age, dist, a }) => {
+      // Lit on the sun's side of each puff, grey in its own shadow.
+      const lit = clamp(float(0.55).add(float(0.5).sub(pc.x).mul(0.6)).add(float(0.5).sub(pc.y).mul(0.5)), 0.0, 1.0);
+      return {
+        color: puffColor(plumeU, lit, age, 0, dist, 700.0),
+        alpha: a.mul(smoothstep(0.0, 0.06, age)).mul(pow(float(1.0).sub(age), 1.6)).mul(0.32)
+      };
+    }
   });
   disposables.push(plumeMat);
   const plumeSets = [];
@@ -251,7 +177,7 @@ export function createTallowEffects({ heightAt, t4, plumes = [] }) {
     geo.setAttribute('position', new THREE.BufferAttribute(arr, 3));
     geo.setAttribute('aAge', new THREE.BufferAttribute(age, 1));
     geo.setAttribute('aSize', new THREE.BufferAttribute(size, 1));
-    const pts = new THREE.Points(geo, plumeMat);
+    const pts = new PointSprites(geo, plumeMat);
     pts.frustumCulled = false;
     pts.renderOrder = 3;
     group.add(pts);
@@ -293,7 +219,7 @@ export function createTallowEffects({ heightAt, t4, plumes = [] }) {
       const fade = Math.min(1, life * 5) * Math.min(1, (1 - life) * 4);
       d.mat.opacity = 0.13 * fade;
       const gy = heightAt(d.x, d.z);
-      const p = d.pts.geometry.attributes.position.array;
+      const p = d.pts.points.attributes.position.array;
       for (let i = 0; i < d.seeds.length; i++) {
         const [a, b, c] = d.seeds[i];
         const hh = Math.pow(a, 1.4) * d.height;
@@ -305,7 +231,7 @@ export function createTallowEffects({ heightAt, t4, plumes = [] }) {
         p[i * 3 + 1] = gy + hh;
         p[i * 3 + 2] = d.z + Math.sin(ang) * rad + TALLOW_WIND.z * lean;
       }
-      d.pts.geometry.attributes.position.needsUpdate = true;
+      d.pts.points.attributes.position.needsUpdate = true;
     }
 
     // A plume is a stream of puffs, each on its own clock: rising, swelling,

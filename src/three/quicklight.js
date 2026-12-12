@@ -171,7 +171,7 @@ export class QuicklightWorld {
       m.aoMapIntensity = 0.85;
       return m;
     };
-    const aniso = this.renderer?.capabilities?.getMaxAnisotropy?.() || 8;
+    const aniso = this.renderer?.getMaxAnisotropy?.() || 8;
     // THE GROUND: young basalt for grain; the vertex colours say what it is (flow top, the front in section, hardstanding, earth).
     M.ground = buildMaterial(stormBasalt({ size: texSize(512), seed: 41 }), { repeat: 1 / 7, roughness: 1.0 });
     M.ground.vertexColors = true;
@@ -303,7 +303,7 @@ export class QuicklightWorld {
         at(M.roof, 2.7, { normalScale: 1.0 }, 0xa8acae)
       ]
     };
-    const aniso = this.renderer.capabilities?.getMaxAnisotropy?.() || 8;
+    const aniso = this.renderer?.getMaxAnisotropy?.() || 8;
     this.packsReady = Promise.all(Object.entries(plan).map(([name, mats]) => loadTexturePack('/textures/quicklight', name).then(pack => {
       if (this._disposed || !pack) return;
       for (const [mat, opts, grey] of mats) {

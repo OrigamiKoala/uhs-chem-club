@@ -299,8 +299,10 @@ export class Router {
   }
 
   init() {
-    this.handleRoute();
-    this.booted = true;
+    // At 3D On the first route waits for the renderer to find its device (stage.ready).
+    const go = () => { this.handleRoute(); this.booted = true; };
+    if (stage.ready && !stage.renderer) stage.ready.then(go, go);
+    else go();
   }
 
   /**

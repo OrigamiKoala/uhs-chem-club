@@ -13,6 +13,10 @@
  */
 
 import * as THREE from 'three';
+import { PointSprites } from '../gpu/points.js';
+import { pointAttribute } from '../gpu/points.js';
+import { smokePuffMaterial, puffColor } from '../gpu/air-fx.js';
+import { float, vec2, texture, uniform, clamp, pow, smoothstep, dot as tdot } from 'three/tsl';
 import { canvas2d } from '../materials/pbr-kit.js';
 import { MIRROWEN_SUN } from './atmosphere.js';
 
@@ -100,62 +104,26 @@ export function createMirrowenEffects({ heightAt, t4 = false, vents = [], mist =
   pgeo.setAttribute('aSize', new THREE.BufferAttribute(size, 1));
   pgeo.setAttribute('aAlpha', new THREE.BufferAttribute(alpha, 1));
   const plumeU = {
-    uPuff: { value: puff },
-    uViewH: { value: 900 },
-    uSun: { value: MIRROWEN_SUN },
-    uHaze: { value: new THREE.Color('#ccd7da') },
-    uLit: { value: new THREE.Color('#f4f8fa') },
-    uShade: { value: new THREE.Color('#a3b0b6') }
+    uPuff: texture(puff),
+    uViewH: uniform(900),
+    uSun: uniform(MIRROWEN_SUN),
+    uHaze: uniform(new THREE.Color('#ccd7da')),
+    uLit: uniform(new THREE.Color('#f4f8fa')),
+    uShade: uniform(new THREE.Color('#a3b0b6'))
   };
-  const pmat = new THREE.ShaderMaterial({
-    uniforms: plumeU,
-    transparent: true,
-    depthWrite: false,
-    fog: false,
-    vertexShader: /* glsl */ `
-      attribute float aAge;
-      attribute float aSize;
-      attribute float aAlpha;
-      uniform float uViewH;
-      uniform vec3 uSun;
-      varying float vAge;
-      varying float vDist;
-      varying float vAlpha;
-      varying vec2 vSunScr;
-      void main() {
-        vAge = aAge;
-        vAlpha = aAlpha;
-        vec4 mv = modelViewMatrix * vec4(position, 1.0);
-        vDist = -mv.z;
-        vec3 s = (viewMatrix * vec4(uSun, 0.0)).xyz;
-        vSunScr = normalize(s.xy + vec2(1e-4));
-        gl_PointSize = aSize * (0.3 + 1.8 * aAge) * projectionMatrix[1][1] * uViewH * 0.5 / max(-mv.z, 1.0);
-        gl_Position = projectionMatrix * mv;
-      }
-    `,
-    fragmentShader: /* glsl */ `
-      uniform sampler2D uPuff;
-      uniform vec3 uHaze;
-      uniform vec3 uLit;
-      uniform vec3 uShade;
-      varying float vAge;
-      varying float vDist;
-      varying float vAlpha;
-      varying vec2 vSunScr;
-      void main() {
-        float a = texture2D(uPuff, gl_PointCoord).a;
-        vec2 off = vec2(gl_PointCoord.x - 0.5, 0.5 - gl_PointCoord.y);
-        float lit = clamp(0.5 + dot(off, vSunScr) * 1.3, 0.0, 1.0);
-        vec3 c = mix(uShade, uLit, lit * (1.0 - vAge * 0.35));
-        c = mix(c, uHaze, 1.0 - exp(-vDist / 650.0));
-        float alpha = a * smoothstep(0.0, 0.06, vAge) * pow(1.0 - vAge, 1.5) * vAlpha;
-        gl_FragColor = vec4(c, alpha);
-        #include <tonemapping_fragment>
-        #include <colorspace_fragment>
-      }
-    `
+  const pmat = smokePuffMaterial(plumeU, {
+    grow: [0.3, 1.8],
+    shade: ({ pc, age, dist, sunScr, a }) => {
+      const off = vec2(pc.x.sub(0.5), float(0.5).sub(pc.y)).toVar();
+      // Lit on the side that faces the sun, grey in its own shade.
+      const lit = clamp(tdot(off, sunScr).mul(1.3).add(0.5), 0.0, 1.0);
+      return {
+        color: puffColor(plumeU, lit, age, 0.35, dist, 650.0),
+        alpha: a.mul(smoothstep(0.0, 0.06, age)).mul(pow(float(1.0).sub(age), 1.5)).mul(pointAttribute('aAlpha', 'float'))
+      };
+    }
   });
-  const pts = new THREE.Points(pgeo, pmat);
+  const pts = new PointSprites(pgeo, pmat);
   pts.frustumCulled = false;
   pts.renderOrder = 3;
   group.add(pts);
@@ -178,7 +146,7 @@ export function createMirrowenEffects({ heightAt, t4 = false, vents = [], mist =
     color: 0xe4f0f6, size: 0.03, map: dot, transparent: true, opacity: 0.42,
     depthWrite: false, sizeAttenuation: true
   });
-  const motes = new THREE.Points(mGeo, mMat);
+  const motes = new PointSprites(mGeo, mMat);
   motes.frustumCulled = false;
   group.add(motes);
   disposables.push(mGeo, mMat);

@@ -268,7 +268,7 @@ export class KettleWorld {
   }
 
   initTerrain() {
-    const aniso = this.renderer?.capabilities?.getMaxAnisotropy?.() || 8;
+    const aniso = this.renderer?.getMaxAnisotropy?.() || 8;
     // The ground's uvs are laid at 9 m (`buildKettleTerrainGeometry`). Built: the crust is drawn at 4 m to the tile (its
     // plates hand-sized, as a soda crust's are), drifts in tone over the flat, and its shader knows the heaps.
     const crust = buildMaterial(sodaCrust({ size: texSize(512), seed: 21 }), { repeat: this.builtKit ? 9 / 4 : 1, roughness: 1.0 });
@@ -583,7 +583,7 @@ export class KettleWorld {
       metal: [M.steel, M.darkSteel, M.rusted, M.clad, W(M.clad), M.hallWall, M.crate, M.crateB, M.deckPlate, M.floorDeck]
         .map(m => [m, { scale: metalScale, normalScale: 1.0, aoIntensity: 0.8 }, metalTint(m.userData.grimeOf || m)])
     };
-    const aniso = this.renderer.capabilities?.getMaxAnisotropy?.() || 8;
+    const aniso = this.renderer?.getMaxAnisotropy?.() || 8;
     for (const [name, mats] of Object.entries(plan)) {
       loadTexturePack(base, name).then(pack => {
         if (this._disposed || !pack) return;

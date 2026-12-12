@@ -22,6 +22,10 @@
  */
 
 import * as THREE from 'three';
+import { skyMaterial, uniforms } from '../gpu/sky.js';
+import {
+  Fn, Loop, add, asin, atan, clamp, cos, dot, exp, float, floor, fract, int, length, max, mix, mul, pow, sin, smoothstep, step, sub, vec2, vec3
+} from 'three/tsl';
 import { SKY_RENDER_ORDER } from '../sky-order.js';
 
 export const LFSKY = {
@@ -36,116 +40,122 @@ export const LFSKY = {
 export const AURORA_AZ = THREE.MathUtils.degToRad(190);
 
 /** Shared by the dome and the environment cube: one clock for the aurora. */
-export const lfSkyUniforms = {
-  uLfTime: { value: 0 },
-  uLfZenith: { value: LFSKY.zenith },
-  uLfMid: { value: LFSKY.mid },
-  uLfHorizon: { value: LFSKY.horizon },
-  uLfGlow: { value: LFSKY.glow },
-  uLfGround: { value: LFSKY.ground },
-  uLfAuroraAz: { value: AURORA_AZ }
-};
+export const lfSkyUniforms = uniforms({
+  uLfTime: 0,
+  uLfZenith: LFSKY.zenith,
+  uLfMid: LFSKY.mid,
+  uLfHorizon: LFSKY.horizon,
+  uLfGlow: LFSKY.glow,
+  uLfGround: LFSKY.ground,
+  uLfAuroraAz: AURORA_AZ
+});
 
-export const LF_SKY_GLSL = /* glsl */ `
-  uniform float uLfTime;
-  uniform vec3 uLfZenith;
-  uniform vec3 uLfMid;
-  uniform vec3 uLfHorizon;
-  uniform vec3 uLfGlow;
-  uniform vec3 uLfGround;
-  uniform float uLfAuroraAz;
+// The sky as TSL (transpiled from the GLSL it replaces, archived 2026-12-11; layouts kept only on pure functions).
+const { uLfTime, uLfZenith, uLfMid, uLfHorizon, uLfGlow, uLfGround, uLfAuroraAz } = lfSkyUniforms;
+const lfHash = Fn( ( [ p_immutable ] ) => {
 
-  float lfHash(vec2 p) {
-    p = fract(p * vec2(123.34, 456.21));
-    p += dot(p, p + 45.32);
-    return fract(p.x * p.y);
-  }
-  float lfNoise(vec2 p) {
-    vec2 i = floor(p), f = fract(p);
-    vec2 u = f * f * (3.0 - 2.0 * f);
-    return mix(mix(lfHash(i), lfHash(i + vec2(1, 0)), u.x),
-               mix(lfHash(i + vec2(0, 1)), lfHash(i + vec2(1, 1)), u.x), u.y);
-  }
-  float lfFbm(vec2 p) {
-    float s = 0.0, a = 0.5;
-    for (int i = 0; i < 4; i++) { s += a * lfNoise(p); p = p * 2.03 + 11.7; a *= 0.5; }
-    return s;
-  }
+	const p = vec2( p_immutable ).toVar();
+	p.assign( fract( p.mul( vec2( 123.34, 456.21 ) ) ) );
+	p.addAssign( dot( p, p.add( 45.32 ) ) );
 
-  /* One curtain: a ribbon that hangs from a ragged lower edge, brightest just
-     above it and fading upward, rippling along its length. */
-  vec3 lfCurtain(float az, float el, float seed, float baseEl, float height, float speed) {
-    float ripple = lfFbm(vec2(az * 2.6 + seed * 7.0 + uLfTime * speed, seed * 3.1));
-    float fold = lfFbm(vec2(az * 6.0 - uLfTime * speed * 1.7, seed + 9.0));
-    float lower = baseEl + (ripple - 0.5) * 0.18;
-    float t = (el - lower) / height;
-    float body = smoothstep(0.0, 0.07, t) * (1.0 - smoothstep(0.35, 1.0, t));
-    float ray = 0.55 + 0.45 * lfNoise(vec2(az * 38.0 + seed * 20.0, uLfTime * 0.4));
-    float vis = smoothstep(0.25, 0.8, fold + (ripple - 0.5) * 0.6);
-    vec3 low = vec3(0.12, 1.0, 0.52);
-    vec3 high = vec3(0.55, 0.22, 0.95);
-    vec3 c = mix(low, high, smoothstep(0.1, 0.95, t));
-    return c * body * ray * vis;
-  }
+	return fract( p.x.mul( p.y ) );
 
-  vec3 lfSky(vec3 d) {
-    float h = d.y;
-    float az = atan(d.x, d.z);
-    float el = asin(clamp(h, -1.0, 1.0));
+} ).setLayout( {
+	name: 'lfHash',
+	type: 'float',
+	inputs: [
+		{ name: 'p', type: 'vec2' }
+	]
+} );
 
-    vec3 col = mix(uLfHorizon, uLfMid, smoothstep(0.0, 0.32, h));
-    col = mix(col, uLfZenith, smoothstep(0.28, 0.92, h));
-    // The polar dusk: a teal band along the horizon, brightest toward the aurora's side.
-    float side = 0.5 + 0.5 * cos(az - uLfAuroraAz);
-    col += uLfGlow * exp(-pow(max(h, 0.0) * 5.5, 1.2)) * (0.35 + 0.65 * side);
+const lfNoise = Fn( ( [ p_immutable ] ) => {
 
-    // Stars: a few exact points, brighter and rarer than a dust of them.
-    vec2 sp = vec2(az * 62.0, el * 62.0);
-    float s = lfHash(floor(sp));
-    float star = step(0.9965, s) * smoothstep(0.1, 0.5, h);
-    star *= 0.55 + 0.45 * sin(uLfTime * (1.0 + s * 3.0) + s * 40.0);
-    col += vec3(0.75, 0.85, 1.0) * star * (1.0 - smoothstep(0.0, 0.9, length(fract(sp) - 0.5) * 2.0));
+	const p = vec2( p_immutable ).toVar();
+	const i = vec2( floor( p ) ).toVar(), f = vec2( fract( p ) ).toVar();
+	const u = vec2( f.mul( f ).mul( sub( 3.0, mul( 2.0, f ) ) ) ).toVar();
 
-    // The aurora: three curtains at different heights, thickest on its own side of the sky.
-    float aur = smoothstep(-0.2, 0.9, cos(az - uLfAuroraAz)) * 0.8 + 0.2;
-    vec3 a = lfCurtain(az, el, 1.0, 0.30, 0.55, 0.05)
-           + lfCurtain(az + 1.7, el, 2.0, 0.40, 0.50, 0.04) * 0.7
-           + lfCurtain(az - 2.3, el, 3.0, 0.22, 0.60, 0.06) * 0.5;
-    col += a * aur * 0.62 * smoothstep(0.02, 0.2, el);
+	return mix( mix( lfHash( i ), lfHash( i.add( vec2( int( 1 ), int( 0 ) ) ) ), u.x ), mix( lfHash( i.add( vec2( int( 0 ), int( 1 ) ) ) ), lfHash( i.add( vec2( int( 1 ), int( 1 ) ) ) ), u.x ), u.y );
 
-    // Below the horizon the ice itself: a dark, faintly lit field.
-    col = mix(col, uLfGround, 1.0 - smoothstep(-0.12, 0.0, h));
-    return col;
-  }
-`;
+} ).setLayout( {
+	name: 'lfNoise',
+	type: 'float',
+	inputs: [
+		{ name: 'p', type: 'vec2' }
+	]
+} );
+
+const lfFbm = Fn( ( [ p_immutable ] ) => {
+
+	const p = vec2( p_immutable ).toVar();
+	const s = float( 0.0 ).toVar(), a = float( 0.5 ).toVar();
+
+	Loop( { start: int( 0 ), end: int( 4 ) }, ( { i } ) => {
+
+		s.addAssign( a.mul( lfNoise( p ) ) );
+		p.assign( p.mul( 2.03 ).add( 11.7 ) );
+		a.mulAssign( 0.5 );
+
+	} );
+
+	return s;
+
+} ).setLayout( {
+	name: 'lfFbm',
+	type: 'float',
+	inputs: [
+		{ name: 'p', type: 'vec2' }
+	]
+} );
+
+const lfCurtain = Fn( ( [ az_immutable, el_immutable, seed_immutable, baseEl_immutable, height_immutable, speed_immutable ] ) => {
+
+	const speed = float( speed_immutable ).toVar();
+	const height = float( height_immutable ).toVar();
+	const baseEl = float( baseEl_immutable ).toVar();
+	const seed = float( seed_immutable ).toVar();
+	const el = float( el_immutable ).toVar();
+	const az = float( az_immutable ).toVar();
+	const ripple = float( lfFbm( vec2( az.mul( 2.6 ).add( seed.mul( 7.0 ) ).add( uLfTime.mul( speed ) ), seed.mul( 3.1 ) ) ) ).toVar();
+	const fold = float( lfFbm( vec2( az.mul( 6.0 ).sub( uLfTime.mul( speed ).mul( 1.7 ) ), seed.add( 9.0 ) ) ) ).toVar();
+	const lower = float( baseEl.add( ripple.sub( 0.5 ).mul( 0.18 ) ) ).toVar();
+	const t = float( el.sub( lower ).div( height ) ).toVar();
+	const body = float( smoothstep( 0.0, 0.07, t ).mul( sub( 1.0, smoothstep( 0.35, 1.0, t ) ) ) ).toVar();
+	const ray = float( add( 0.55, mul( 0.45, lfNoise( vec2( az.mul( 38.0 ).add( seed.mul( 20.0 ) ), uLfTime.mul( 0.4 ) ) ) ) ) ).toVar();
+	const vis = float( smoothstep( 0.25, 0.8, fold.add( ripple.sub( 0.5 ).mul( 0.6 ) ) ) ).toVar();
+	const low = vec3( 0.12, 1.0, 0.52 ).toVar();
+	const high = vec3( 0.55, 0.22, 0.95 ).toVar();
+	const c = vec3( mix( low, high, smoothstep( 0.1, 0.95, t ) ) ).toVar();
+
+	return c.mul( body ).mul( ray ).mul( vis );
+
+} );
+
+const lfSky = Fn( ( [ d_immutable ] ) => {
+
+	const d = vec3( d_immutable ).toVar();
+	const h = float( d.y ).toVar();
+	const az = float( atan( d.x, d.z ) ).toVar();
+	const el = float( asin( clamp( h, float( - 1.0 ), 1.0 ) ) ).toVar();
+	const col = vec3( mix( uLfHorizon, uLfMid, smoothstep( 0.0, 0.32, h ) ) ).toVar();
+	col.assign( mix( col, uLfZenith, smoothstep( 0.28, 0.92, h ) ) );
+	const side = float( add( 0.5, mul( 0.5, cos( az.sub( uLfAuroraAz ) ) ) ) ).toVar();
+	col.addAssign( uLfGlow.mul( exp( pow( max( h, 0.0 ).mul( 5.5 ), 1.2 ).negate() ) ).mul( add( 0.35, mul( 0.65, side ) ) ) );
+	const sp = vec2( az.mul( 62.0 ), el.mul( 62.0 ) ).toVar();
+	const s = float( lfHash( floor( sp ) ) ).toVar();
+	const star = float( step( 0.9965, s ).mul( smoothstep( 0.1, 0.5, h ) ) ).toVar();
+	star.mulAssign( add( 0.55, mul( 0.45, sin( uLfTime.mul( add( 1.0, s.mul( 3.0 ) ) ).add( s.mul( 40.0 ) ) ) ) ) );
+	col.addAssign( vec3( 0.75, 0.85, 1.0 ).mul( star ).mul( sub( 1.0, smoothstep( 0.0, 0.9, length( fract( sp ).sub( 0.5 ) ).mul( 2.0 ) ) ) ) );
+	const aur = float( smoothstep( float( - 0.2 ), 0.9, cos( az.sub( uLfAuroraAz ) ) ).mul( 0.8 ).add( 0.2 ) ).toVar();
+	const a = vec3( lfCurtain( az, el, 1.0, 0.30, 0.55, 0.05 ).add( lfCurtain( az.add( 1.7 ), el, 2.0, 0.40, 0.50, 0.04 ).mul( 0.7 ) ).add( lfCurtain( az.sub( 2.3 ), el, 3.0, 0.22, 0.60, 0.06 ).mul( 0.5 ) ) ).toVar();
+	col.addAssign( a.mul( aur ).mul( 0.62 ).mul( smoothstep( 0.02, 0.2, el ) ) );
+	col.assign( mix( col, uLfGround, sub( 1.0, smoothstep( float( - 0.12 ), 0.0, h ) ) ) );
+
+	return col;
+
+} );
 
 export function createLfSkyDome(radius = 900) {
-  const mat = new THREE.ShaderMaterial({
-    side: THREE.BackSide,
-    depthWrite: false,
-    fog: false,
-    uniforms: lfSkyUniforms,
-    vertexShader: /* glsl */ `
-      varying vec3 vDir;
-      void main() {
-        vDir = position;
-        vec4 p = modelViewMatrix * vec4(position, 1.0);
-        gl_Position = projectionMatrix * p;
-        gl_Position.z = gl_Position.w * 0.999999;
-      }
-    `,
-    fragmentShader: /* glsl */ `
-      varying vec3 vDir;
-      ${LF_SKY_GLSL}
-      void main() {
-        vec3 c = lfSky(normalize(vDir));
-        gl_FragColor = vec4(c, 1.0);
-        #include <tonemapping_fragment>
-        #include <colorspace_fragment>
-      }
-    `
-  });
-  const dome = new THREE.Mesh(new THREE.SphereGeometry(radius, 48, 32), mat);
+  const mat = skyMaterial(d => lfSky(d), { name: 'lanternfall-sky' });  const dome = new THREE.Mesh(new THREE.SphereGeometry(radius, 48, 32), mat);
   dome.name = 'lanternfall-sky';
   dome.frustumCulled = false;
   // DRAWN LAST OF THE OPAQUES, NOT FIRST. The dome sits at the far plane and
@@ -222,7 +232,7 @@ export function followLfShadow(key, focus, step = 0) {
 
 /** The sky rendered into a cube and filtered, for the ice and the metal to reflect. */
 export function createLfEnvironment(renderer) {
-  if (!renderer || !renderer.isWebGLRenderer) return null;
+  if (!renderer || !renderer.isWebGPURenderer) return null;
   const envScene = new THREE.Scene();
   const dome = createLfSkyDome(100);
   envScene.add(dome);

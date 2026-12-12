@@ -14,6 +14,9 @@
 
 import { patchEmberGround, setEmberGroundPacks, setEmberContacts } from '../ember/ground.js';
 import { PARTS } from './site-plan.js';
+import { addPatch } from '../gpu/patch.js';
+import { noise127, surfaceNormalWorld } from '../gpu/tsl-lib.js';
+import { Fn, float, vec2, positionWorld, normalView, normalize, length, mix, step, smoothstep } from 'three/tsl';
 
 export { setEmberContacts as setCinderContacts };
 
@@ -31,22 +34,22 @@ export function patchCinderGround(mat) {
   u.uCinderGain.value = 1 / lum(GROUND_MEAN.cinder);
   u.uBasaltGain.value = 1 / lum(GROUND_MEAN.rock);
   const G = PARTS.G;
-  const prev = mat.onBeforeCompile;
-  const prevKey = mat.customProgramCacheKey();
-  mat.onBeforeCompile = (shader, renderer) => {
-    prev.call(mat, shader, renderer);
-    // After the normal map and before the lights: roughness and normal are final here.
-    shader.fragmentShader = shader.fragmentShader.replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-      if (uEGOn > 0.5) {
-        float chD = length(vEGPos.xz - vec2(${G.x.toFixed(1)}, ${G.z.toFixed(1)}));
-        float chGlass = (1.0 - smoothstep(${(G.r - 3).toFixed(1)}, ${(G.r + 1).toFixed(1)}, chD)) * smoothstep(0.92, 0.98, normalize(vEGN).y);
-        float chMottle = egNoise(vEGPos.xz * 0.45) * 0.6 + egNoise(vEGPos.xz * 2.1) * 0.4;
-        roughnessFactor = mix(roughnessFactor, 0.22 + chMottle * 0.22, chGlass);
-        normal = normalize(mix(normal, nonPerturbedNormal, chGlass * 0.7));
-      }`);
-  };
-  const key = `${prevKey}|cinderGlass:v1`;
-  mat.customProgramCacheKey = () => key;
+  const F = u.fields;
+  // The fused glass: level ground inside the great crater, smooth and glossy, with a slow mottle in the gloss.
+  let gl = null;
+  const glass = () => gl || (gl = (() => {
+    const p = positionWorld;
+    const d = length(p.xz.sub(vec2(G.x, G.z)));
+    const k = float(1.0).sub(smoothstep(G.r - 3, G.r + 1, d)).mul(smoothstep(0.92, 0.98, surfaceNormalWorld().y)).mul(step(0.5, u.uEGOn)).toVar('chGlass');
+    const mottle = noise127(p.xz.mul(0.45)).mul(0.6).add(noise127(p.xz.mul(2.1)).mul(0.4));
+    return { k, mottle };
+  })());
+  addPatch(mat, {
+    key: 'cinderGlass:v1',
+    setup() { gl = null; },
+    roughness: r => Fn(() => (F.contact ? mix(r, glass().mottle.mul(0.22).add(0.22), glass().k) : r))(),
+    normal: n => Fn(() => (F.contact ? normalize(mix(n, normalView, glass().k.mul(0.7))) : n))()
+  });
   mat.needsUpdate = true;
   return u;
 }

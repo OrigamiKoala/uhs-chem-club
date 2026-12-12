@@ -6,6 +6,9 @@
  */
 
 import { TAR_LEVEL } from './site-plan.js';
+import { addPatch } from '../gpu/patch.js';
+import { noise127 } from '../gpu/tsl-lib.js';
+import { float, vec4, uniform, positionWorld, smoothstep, mix } from 'three/tsl';
 
 /**
  * @param {THREE.MeshStandardMaterial} material
@@ -15,35 +18,19 @@ import { TAR_LEVEL } from './site-plan.js';
 export function tarLine(material, { reach = 0.45, dark = 0.8, gloss = 0.12 } = {}) {
   if (!material || material.userData.tarLine) return material;
   material.userData.tarLine = true;
-  const prev = material.onBeforeCompile;
-  const prevKey = material.customProgramCacheKey ? material.customProgramCacheKey.bind(material) : null;
-  material.onBeforeCompile = (shader, renderer) => {
-    prev?.call(material, shader, renderer);
-    shader.uniforms.uTarLevel = { value: TAR_LEVEL };
-    shader.uniforms.uTarReach = { value: reach };
-    shader.uniforms.uTarDark = { value: dark };
-    shader.uniforms.uTarGloss = { value: gloss };
-    shader.vertexShader = shader.vertexShader
-      .replace('void main() {', 'varying vec3 vTarWorld;\nvoid main() {')
-      .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\n  vTarWorld = (modelMatrix * vec4(transformed, 1.0)).xyz;');
-    shader.fragmentShader = shader.fragmentShader
-      .replace('void main() {', `varying vec3 vTarWorld;
-uniform float uTarLevel, uTarReach, uTarDark, uTarGloss;
-float tarHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-float tarNoise(vec2 p) {
-  vec2 i = floor(p), f = fract(p); vec2 u = f * f * (3.0 - 2.0 * f);
-  return mix(mix(tarHash(i), tarHash(i + vec2(1, 0)), u.x), mix(tarHash(i + vec2(0, 1)), tarHash(i + vec2(1, 1)), u.x), u.y);
-}
-float tarCoat() {
-  float edge = uTarReach * (0.65 + 0.7 * tarNoise(vTarWorld.xz * 0.9 + vTarWorld.y * 0.3));
-  float above = vTarWorld.y - uTarLevel;
-  return 1.0 - smoothstep(edge * 0.55, edge, above);
-}
-void main() {`)
-      .replace('#include <map_fragment>', '#include <map_fragment>\n  float tarK = tarCoat();\n  diffuseColor.rgb *= 1.0 - tarK * uTarDark;')
-      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n  roughnessFactor = mix(roughnessFactor, uTarGloss, tarK);');
-  };
-  material.customProgramCacheKey = () => `${prevKey ? prevKey() : ''}|tarline:${reach}:${dark}:${gloss}`;
+  const U = { level: uniform(TAR_LEVEL), reach: uniform(reach), dark: uniform(dark), gloss: uniform(gloss) };
+  let k = null;
+  const tarK = () => k || (k = (() => {
+    const w = positionWorld;
+    const edge = U.reach.mul(noise127(w.xz.mul(0.9).add(w.y.mul(0.3))).mul(0.7).add(0.65)).toVar('tarEdge');
+    return float(1.0).sub(smoothstep(edge.mul(0.55), edge, w.y.sub(U.level))).toVar('tarK');
+  })());
+  addPatch(material, {
+    key: 'tarline',
+    setup() { k = null; },
+    color: c => vec4(c.rgb.mul(float(1.0).sub(tarK().mul(U.dark))), c.a),
+    roughness: r => mix(r, U.gloss, tarK())
+  });
   material.needsUpdate = true;
   return material;
 }

@@ -28,9 +28,15 @@
 
 import * as THREE from 'three';
 import { noise2, fbm2, ridged2, smoothstep, clamp } from '../erebus/noise.js';
+import { tallowSkyUniforms, tallowFogNode, tlSky } from './atmosphere.js';
+import { addPatch, liveTexture, slotUv } from '../gpu/patch.js';
+import { outputTransform } from '../gpu/renderer.js';
+import { perturbNormalFromUv } from '../gpu/tsl-lib.js';
 import {
-  tallowSkyUniforms, tallowHazeUniforms, TALLOW_FOG_PARS, TALLOW_FOG_APPLY, patchFogVertex
-} from './atmosphere.js';
+  Fn, If, Loop, int, float, vec2, vec3, vec4, texture, uniform, uniformArray, varying, attribute,
+  materialReference, modelWorldMatrix, positionLocal, normalLocal, normalView, cameraPosition, distance, normalize,
+  smoothstep as sstep, mix, max, min, abs, dot, floor, fract, sin, length, pow, exp, reflect, clamp as tclamp
+} from 'three/tsl';
 
 export const HORIZON_R = 880;
 /** The brine that stands on the mirror flats sits at exactly this height. */
@@ -224,246 +230,229 @@ export function createTallowTerrainMaterial({ crust, grit, macro, strata, tracks
   // a trodden path within 1.1 m (its half-width and its wobble).
   const ruts = segments(tracks?.ruts, MAX_RUTS, 3.3);
   const paths = segments(tracks?.paths, MAX_PATHS, 1.2);
+  const tex = t => texture(t || BLANK);
+  const vec4s = list => uniformArray(list, 'vec4');
+  const spans4 = list => vec4s(list.map(v => new THREE.Vector4(v.x, v.y, 0, 0)));   // vec2 arrays do not pack (r174)
+  // TSL nodes, `.value` as before (`setTallowGrain` and `setTallowContacts` write them).
   const uniforms = {
-    uGrit: { value: grit },
-    uMacro: { value: macro },
-    uStrata: { value: strata },
-    uRuts: { value: ruts.list },
-    uRutBox: { value: ruts.boxes },
-    uRutSpan: { value: ruts.spans },
-    uRutLines: { value: ruts.lineN },
-    uPaths: { value: paths.list },
-    uPathBox: { value: paths.boxes },
-    uPathSpan: { value: paths.spans },
-    uPathLines: { value: paths.lineN },
+    uGrit: tex(grit),
+    uMacro: tex(macro),
+    uStrata: tex(strata),
+    uRuts: vec4s(ruts.list),
+    uRutBox: vec4s(ruts.boxes),
+    uRutSpan: spans4(ruts.spans),
+    uRutLines: uniform(ruts.lineN, 'int'),
+    uPaths: vec4s(paths.list),
+    uPathBox: vec4s(paths.boxes),
+    uPathSpan: spans4(paths.spans),
+    uPathLines: uniform(paths.lineN, 'int'),
     // The crystal grain at the player's feet: the procedural grit normal and a neutral grey until the
     // photographed pack lands, then the photo's normal and its high-passed luminance (`setTallowGrain`).
-    uGrainAlb: { value: neutralGrey() },
-    uGritTile: { value: GRIT_TILE },
-    uGrainK: { value: 0.0 },
-    uGritK: { value: 0.35 },
+    uGrainAlb: texture(neutralGrey()),
+    uGritTile: uniform(GRIT_TILE),
+    uGrainK: uniform(0.0),
+    uGritK: uniform(0.35),
     // Contact occlusion: the ground darkens toward the foot of every building and round structure.
-    uContactBox: { value: Array.from({ length: MAX_CONTACT_BOXES }, () => new THREE.Vector4()) },
-    uContactN: { value: 0 },
-    uContactCirc: { value: Array.from({ length: MAX_CONTACT_CIRCLES }, () => new THREE.Vector4()) },
-    uContactCN: { value: 0 }
+    uContactBox: vec4s(Array.from({ length: MAX_CONTACT_BOXES }, () => new THREE.Vector4())),
+    uContactN: uniform(0, 'int'),
+    uContactCirc: vec4s(Array.from({ length: MAX_CONTACT_CIRCLES }, () => new THREE.Vector4())),
+    uContactCN: uniform(0, 'int')
   };
   mat.userData.terrainUniforms = uniforms;
   mat.userData.surfaceMaps.push(uniforms.uGrainAlb.value);
 
-  mat.onBeforeCompile = (shader) => {
-    Object.assign(shader.uniforms, uniforms, tallowSkyUniforms, tallowHazeUniforms);
-    shader.vertexShader = patchFogVertex(shader.vertexShader)
-      .replace('#include <common>', `#include <common>
-        attribute vec4 aMask;
-        varying vec4 vMask;
-        varying vec3 vTW;
-        varying vec3 vTN;`)
-      .replace('#include <project_vertex>', `#include <project_vertex>
-        vMask = aMask;
-        vTW = (modelMatrix * vec4(transformed, 1.0)).xyz;
-        vTN = normalize(mat3(modelMatrix) * objectNormal);`);
+  // The fields the ground works out once per fragment and the later steps read (GLSL globals).
+  const F = {};
+  const vTW = varying(modelWorldMatrix.mul(vec4(positionLocal, 1.0)).xyz, 'vTW');
+  const vTN = varying(normalize(modelWorldMatrix.mul(vec4(normalLocal, 0.0)).xyz), 'vTN');
+  const U = uniforms;
+  // mat2(a, b, -b, a) * p, column-major
+  const rot = (p, c, sn) => vec2(p.x.mul(c).sub(p.y.mul(sn)), p.x.mul(sn).add(p.y.mul(c)));
+  const grainUv = () => rot(vTW.xz, 0.96, 0.28).div(U.uGritTile);
 
-    shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', `#include <common>
-        uniform sampler2D uGrit;
-        uniform sampler2D uMacro;
-        uniform sampler2D uStrata;
-        uniform vec4 uRuts[${MAX_RUTS}];
-        uniform vec4 uRutBox[${MAX_TRACK_LINES}];
-        uniform vec2 uRutSpan[${MAX_TRACK_LINES}];
-        uniform int uRutLines;
-        uniform vec4 uPaths[${MAX_PATHS}];
-        uniform vec4 uPathBox[${MAX_TRACK_LINES}];
-        uniform vec2 uPathSpan[${MAX_TRACK_LINES}];
-        uniform int uPathLines;
-        uniform sampler2D uGrainAlb;
-        uniform float uGritTile;
-        uniform float uGrainK;
-        uniform float uGritK;
-        uniform vec4 uContactBox[${MAX_CONTACT_BOXES}];
-        uniform int uContactN;
-        uniform vec4 uContactCirc[${MAX_CONTACT_CIRCLES}];
-        uniform int uContactCN;
-        varying vec4 vMask;
-        varying vec3 vTW;
-        varying vec3 vTN;
-        float gCamD;
-        float gRut;
-        float gRutEdge;
-        float gPath;
-        float gWet;
-        float gDamp;
-        float gRock;
-        float gSeg(vec2 p, vec4 s, out float along, out float side) {
-          vec2 a = s.xy, b = s.zw, ab = b - a;
-          float L = max(length(ab), 1e-3);
-          vec2 t = ab / L;
-          vec2 ap = p - a;
-          along = clamp(dot(ap, t), 0.0, L);
-          side = dot(ap, vec2(-t.y, t.x));
-          return length(ap - t * along);
-        }
-        float gH(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
-        float gN(vec2 p) {
-          vec2 i = floor(p), f = fract(p);
-          f = f * f * (3.0 - 2.0 * f);
-          return mix(mix(gH(i), gH(i + vec2(1.0, 0.0)), f.x), mix(gH(i + vec2(0.0, 1.0)), gH(i + vec2(1.0, 1.0)), f.x), f.y);
-        }`)
-      .replace('#include <fog_pars_fragment>', `
-        #ifdef USE_FOG
-          ${TALLOW_FOG_PARS}
-        #endif`)
-      .replace('#include <map_fragment>', `
-        gCamD = distance(cameraPosition, vTW);
-        gWet = vMask.y;
-        gDamp = vMask.z;
-        gRock = vMask.x;
-        float m1 = texture2D(uMacro, vTW.xz / 310.0).r;
-        float m2 = texture2D(uMacro, vTW.xz / 47.0 + 0.37).r;
-        // Two scales of one crust, rotated against each other.
-        vec2 uvB = mat2(0.8, -0.6, 0.6, 0.8) * vMapUv * 0.37 + vec2(0.31, 0.57);
-        vec3 cA = texture2D(map, vMapUv).rgb;
-        vec3 cB = texture2D(map, uvB).rgb;
-        vec3 ground = mix(cA, cB, 0.25 + 0.35 * smoothstep(0.35, 0.7, m2));
-        // Far off, the crust is its average: the ridges merge into a white field.
-        vec3 avg = vec3(0.60, 0.575, 0.52);   // linear: the crust's mean
-        ground = mix(ground, avg * (0.95 + 0.1 * m2), smoothstep(60.0, 260.0, gCamD) * 0.7);
-        ground *= 0.9 + 0.2 * m1;
-        ground = mix(ground, ground * vec3(1.03, 0.99, 0.93), smoothstep(0.55, 0.8, m2) * 0.5);
+  const ground = m => Fn(() => {
+    const vMask = attribute('aMask', 'vec4');
+    const gCamD = distance(cameraPosition, vTW).toVar('gCamD');
+    const gWet = vMask.y.toVar('gWet');
+    const gDamp = vMask.z.toVar('gDamp');
+    const gRock = vMask.x.toVar('gRock');
+    const m1 = U.uMacro.sample(vTW.xz.div(310.0)).r.toVar('gM1');
+    const m2 = U.uMacro.sample(vTW.xz.div(47.0).add(0.37)).r.toVar('gM2');
+    // Two scales of one crust, rotated against each other.
+    const mapUv = slotUv(m, 'map');
+    const uvB = rot(mapUv, 0.8, 0.6).mul(0.37).add(vec2(0.31, 0.57));
+    const cA = liveTexture(m, 'map', mapUv).rgb;
+    const cB = liveTexture(m, 'map', uvB).rgb;
+    const col = mix(cA, cB, sstep(0.35, 0.7, m2).mul(0.35).add(0.25)).toVar('gGround');
+    // Far off, the crust is its average: the ridges merge into a white field.
+    const avg = vec3(0.60, 0.575, 0.52);   // linear: the crust's mean
+    col.assign(mix(col, avg.mul(m2.mul(0.1).add(0.95)), sstep(60.0, 260.0, gCamD).mul(0.7)));
+    col.mulAssign(m1.mul(0.2).add(0.9));
+    col.assign(mix(col, col.mul(vec3(1.03, 0.99, 0.93)), sstep(0.55, 0.8, m2).mul(0.5)));
 
-        // Crystal grain, photographed: a high-passed detail layer that fades out by 25 m.
-        {
-          vec2 gu = mat2(0.96, -0.28, 0.28, 0.96) * vTW.xz / uGritTile;
-          float gl = texture2D(uGrainAlb, gu).r;
-          ground *= 1.0 + (gl - 0.5) * 0.55 * uGrainK * (1.0 - smoothstep(6.0, 25.0, gCamD));
-        }
-        // Contact occlusion round every footprint: darker at the foot, gone by about two metres.
-        {
-          float occ = 0.0;
-          for (int i = 0; i < ${MAX_CONTACT_BOXES}; i++) {
-            if (i >= uContactN) break;
-            vec4 b = uContactBox[i];
-            vec2 q = abs(vTW.xz - b.xy) - b.zw;
-            float d = length(max(q, 0.0)) + min(max(q.x, q.y), 0.0);
-            d = max(d, 0.0);
-            occ = max(occ, max(exp(-d / 0.3), 0.6 * exp(-d / 1.6)));
-          }
-          for (int i = 0; i < ${MAX_CONTACT_CIRCLES}; i++) {
-            if (i >= uContactCN) break;
-            vec4 c = uContactCirc[i];
-            float d = distance(vTW.xz, c.xy) - c.z;
-            d = max(d, 0.0);
-            occ = max(occ, max(exp(-d / 0.3), 0.6 * exp(-d / (0.6 + 0.15 * c.z))) * c.w);
-          }
-          ground *= 1.0 - 0.45 * occ;
-        }
+    // Crystal grain, photographed: a high-passed detail layer that fades out by 25 m.
+    const gl = U.uGrainAlb.sample(grainUv()).r;
+    col.mulAssign(float(1.0).add(gl.sub(0.5).mul(0.55).mul(U.uGrainK).mul(float(1.0).sub(sstep(6.0, 25.0, gCamD)))));
 
-        // Damp: greyer and darker where brine sits under the skin.
-        ground = mix(ground, ground * vec3(0.78, 0.77, 0.76), gDamp * 0.7);
+    // Contact occlusion round every footprint: darker at the foot, gone by about two metres.
+    const occ = float(0.0).toVar('gOcc');
+    Loop(MAX_CONTACT_BOXES, ({ i }) => {
+      If(i.lessThan(U.uContactN), () => {
+        const bx = U.uContactBox.element(i).toVar();
+        const q = abs(vTW.xz.sub(bx.xy)).sub(bx.zw).toVar();
+        const d = max(length(max(q, 0.0)).add(min(max(q.x, q.y), 0.0)), 0.0).toVar();
+        occ.assign(max(occ, max(exp(d.negate().div(0.3)), exp(d.negate().div(1.6)).mul(0.6))));
+      });
+    });
+    Loop(MAX_CONTACT_CIRCLES, ({ i }) => {
+      If(i.lessThan(U.uContactCN), () => {
+        const c = U.uContactCirc.element(i).toVar();
+        const d = max(distance(vTW.xz, c.xy).sub(c.z), 0.0).toVar();
+        occ.assign(max(occ, max(exp(d.negate().div(0.3)), exp(d.negate().div(c.z.mul(0.15).add(0.6))).mul(0.6)).mul(c.w)));
+      });
+    });
+    col.mulAssign(float(1.0).sub(occ.mul(0.45)));
 
-        // Tracks and paths. Each polyline is tested by its box first, so a
-        // pixel away from every track (nearly all of them) pays for eleven
-        // box tests rather than thirty-five segments and their noise.
-        gRut = 0.0; gRutEdge = 0.0; gPath = 0.0;
-        for (int l = 0; l < ${MAX_TRACK_LINES}; l++) {
-          if (l >= uRutLines) break;
-          vec4 bb = uRutBox[l];
-          if (vTW.x < bb.x || vTW.z < bb.y || vTW.x > bb.z || vTW.z > bb.w) continue;
-          int s1i = int(uRutSpan[l].y);
-          for (int i = int(uRutSpan[l].x); i < s1i; i++) {
-            float along, side;
-            float d = gSeg(vTW.xz, uRuts[i], along, side);
-            if (d > 3.2) continue;
+    // Damp: greyer and darker where brine sits under the skin.
+    col.assign(mix(col, col.mul(vec3(0.78, 0.77, 0.76)), gDamp.mul(0.7)));
+
+    // Tracks and paths. Each polyline is tested by its box first, so a
+    // pixel away from every track (nearly all of them) pays for eleven
+    // box tests rather than thirty-five segments and their noise.
+    const gRut = float(0.0).toVar('gRut');
+    const gRutEdge = float(0.0).toVar('gRutEdge');
+    const gPath = float(0.0).toVar('gPath');
+    const inBox = bb => vTW.x.greaterThanEqual(bb.x).and(vTW.z.greaterThanEqual(bb.y)).and(vTW.x.lessThanEqual(bb.z)).and(vTW.z.lessThanEqual(bb.w));
+    Loop(MAX_TRACK_LINES, ({ i: l }) => {
+      If(l.lessThan(U.uRutLines).and(inBox(U.uRutBox.element(l))), () => {
+        const span = U.uRutSpan.element(l).toVar();
+        const s0 = int(span.x).toVar();
+        const s1 = int(span.y).toVar();
+        Loop({ start: s0, end: s1, type: 'int', name: 'ri' }, ({ ri }) => {
+          const sg = gSeg(vTW.xz, U.uRuts.element(ri));
+          If(sg.d.lessThanEqual(3.2), () => {
             // Wheels wander; so do the ruts they leave.
-            float wob = (gN(vec2(along * 0.07, float(i) * 3.1)) - 0.5) * 0.9;
-            float s1 = abs(abs(side + wob) - 1.2);
-            float s2 = abs(abs(side + wob * 0.6 + 0.45) - 1.25);
-            float rut = max(1.0 - smoothstep(0.12, 0.34, s1), 0.55 * (1.0 - smoothstep(0.1, 0.26, s2)));
-            float brk = smoothstep(0.25, 0.6, gN(vec2(along * 0.6, side * 3.0 + float(i))));
-            gRut = max(gRut, rut * (0.55 + 0.45 * brk));
-            gRutEdge = max(gRutEdge, (1.0 - smoothstep(0.34, 0.6, s1)) * (1.0 - rut));
-          }
-        }
-        for (int l = 0; l < ${MAX_TRACK_LINES}; l++) {
-          if (l >= uPathLines) break;
-          vec4 bb = uPathBox[l];
-          if (vTW.x < bb.x || vTW.z < bb.y || vTW.x > bb.z || vTW.z > bb.w) continue;
-          int s1i = int(uPathSpan[l].y);
-          for (int i = int(uPathSpan[l].x); i < s1i; i++) {
-            float along, side;
-            float d = gSeg(vTW.xz, uPaths[i], along, side);
-            // A path is its segment, not the whole line it lies on: past 1.1 m
-            // (half-width and wobble) nothing is drawn.
-            if (d > 1.1) continue;
-            float wob = (gN(vec2(along * 0.11, float(i) * 1.7)) - 0.5) * 0.5;
-            gPath = max(gPath, 1.0 - smoothstep(0.35, 0.8, abs(side + wob)));
-          }
-        }
-        // The skin broken: rust-red mud under the salt, wet and dark in the rut bottom.
-        vec3 mud = vec3(0.19, 0.082, 0.048) * (0.8 + 0.3 * gN(vTW.xz * 3.0));
-        ground = mix(ground, mud, gRut * 0.85);
-        // Crushed crust thrown up either side of a rut: whiter, chalkier.
-        ground = mix(ground, vec3(0.70, 0.67, 0.61), gRutEdge * 0.35);
-        // Trodden: the ridges flattened into a grey, faintly pink track.
-        ground = mix(ground, ground * vec3(0.84, 0.8, 0.78), gPath * 0.55);
+            const wob = gN(vec2(sg.along.mul(0.07), float(ri).mul(3.1))).sub(0.5).mul(0.9).toVar();
+            const a1 = abs(abs(sg.side.add(wob)).sub(1.2)).toVar();
+            const a2 = abs(abs(sg.side.add(wob.mul(0.6)).add(0.45)).sub(1.25));
+            const rut = max(float(1.0).sub(sstep(0.12, 0.34, a1)), float(1.0).sub(sstep(0.1, 0.26, a2)).mul(0.55)).toVar();
+            const brk = sstep(0.25, 0.6, gN(vec2(sg.along.mul(0.6), sg.side.mul(3.0).add(float(ri)))));
+            gRut.assign(max(gRut, rut.mul(brk.mul(0.45).add(0.55))));
+            gRutEdge.assign(max(gRutEdge, float(1.0).sub(sstep(0.34, 0.6, a1)).mul(float(1.0).sub(rut))));
+          });
+        });
+      });
+    });
+    Loop(MAX_TRACK_LINES, ({ i: l }) => {
+      If(l.lessThan(U.uPathLines).and(inBox(U.uPathBox.element(l))), () => {
+        const span = U.uPathSpan.element(l).toVar();
+        const s0 = int(span.x).toVar();
+        const s1 = int(span.y).toVar();
+        Loop({ start: s0, end: s1, type: 'int', name: 'pi' }, ({ pi }) => {
+          const sg = gSeg(vTW.xz, U.uPaths.element(pi));
+          // A path is its segment, not the whole line it lies on: past 1.1 m
+          // (half-width and wobble) nothing is drawn.
+          If(sg.d.lessThanEqual(1.1), () => {
+            const wob = gN(vec2(sg.along.mul(0.11), float(pi).mul(1.7))).sub(0.5).mul(0.5);
+            gPath.assign(max(gPath, float(1.0).sub(sstep(0.35, 0.8, abs(sg.side.add(wob))))));
+          });
+        });
+      });
+    });
+    // The skin broken: rust-red mud under the salt, wet and dark in the rut bottom.
+    const mud = vec3(0.19, 0.082, 0.048).mul(gN(vTW.xz.mul(3.0)).mul(0.3).add(0.8));
+    col.assign(mix(col, mud, gRut.mul(0.85)));
+    // Crushed crust thrown up either side of a rut: whiter, chalkier.
+    col.assign(mix(col, vec3(0.70, 0.67, 0.61), gRutEdge.mul(0.35)));
+    // Trodden: the ridges flattened into a grey, faintly pink track.
+    col.assign(mix(col, col.mul(vec3(0.84, 0.8, 0.78)), gPath.mul(0.55)));
 
-        // Mirror flats: under the brine the crust is dark and drowned.
-        ground = mix(ground, vec3(0.15, 0.14, 0.125), gWet * 0.8);
+    // Mirror flats: under the brine the crust is dark and drowned.
+    col.assign(mix(col, vec3(0.15, 0.14, 0.125), gWet.mul(0.8)));
 
-        // The shore: bedded rock by altitude, salt drifted over its flats.
-        if (gRock > 0.002) {
-          vec3 bed = texture2D(uStrata, vec2(0.5, (vTW.y + 40.0) / 256.0 + m1 * 0.02)).rgb;
-          bed *= 0.8 + 0.3 * m2;
-          float steep = 1.0 - clamp(normalize(vTN).y, 0.0, 1.0);
-          ground = mix(ground, bed, gRock * smoothstep(0.02, 0.2, steep + gRock * 0.08));
-        }
-        vec4 sampledDiffuseColor = vec4(ground, 1.0);
-        diffuseColor *= sampledDiffuseColor;
-      `)
-      .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
-        roughnessFactor = mix(roughnessFactor, 0.5, gDamp * 0.6);
-        roughnessFactor = mix(roughnessFactor, 0.62, gRut * 0.7);
-        roughnessFactor = mix(roughnessFactor, 0.4, gWet);`)
-      .replace('#include <normal_fragment_maps>', `
-        #ifdef USE_NORMALMAP_TANGENTSPACE
-          vec3 mapN = texture2D(normalMap, vNormalMapUv).xyz * 2.0 - 1.0;
-          vec3 mapN2 = texture2D(normalMap, mat2(0.8, -0.6, 0.6, 0.8) * vNormalMapUv * 0.37 + vec2(0.31, 0.57)).xyz * 2.0 - 1.0;
-          mapN.xy = mix(mapN.xy, mapN2.xy, 0.3);
-          vec3 gritN = texture2D(uGrit, mat2(0.96, -0.28, 0.28, 0.96) * vTW.xz / uGritTile).xyz * 2.0 - 1.0;
-          mapN.xy += gritN.xy * uGritK * (1.0 - smoothstep(3.0, 12.0, gCamD));
-          float flatK = max(gWet, max(gPath * 0.7, gRut * 0.5));
-          mapN.xy *= normalScale * (1.0 - flatK) * (1.0 - 0.8 * smoothstep(30.0, 180.0, gCamD));
-          normal = normalize(tbn * mapN);
-        #endif
-      `)
-      .replace('#include <fog_fragment>', `
-        #ifdef USE_FOG
-          {
-            vec3 gV = normalize(vTW - cameraPosition);
-            // Standing brine is a mirror: the sky and the ranges, given back.
-            if (gWet > 0.01) {
-              vec3 rd = reflect(gV, vec3(0.0, 1.0, 0.0));
-              rd.y = max(rd.y, 0.0005);
-              float fres = 0.05 + 0.95 * pow(1.0 - max(-gV.y, 0.0), 5.0);
-              float shiver = (gN(vTW.xz * 0.8 + uTTime * 0.4) - 0.5) * 0.004;
-              rd.y += shiver;
-              vec3 refl = tlSky(normalize(rd)) * vec3(0.93, 0.92, 0.9);
-              gl_FragColor.rgb = mix(gl_FragColor.rgb, tlOut(refl), gWet * clamp(fres * 1.1 + 0.25, 0.0, 0.92));
-            }
-            // Mirage over the far pan: the low sky, trembling on the ground.
-            float grazing = 1.0 - smoothstep(0.004, 0.035, -gV.y);
-            float mir = smoothstep(240.0, 620.0, gCamD) * grazing * (1.0 - gRock) * 0.75;
-            if (mir > 0.001) {
-              vec3 md = vec3(gV.x, abs(gV.y) + 0.002 + (gN(vec2(vTW.x * 0.05, uTTime * 1.3)) - 0.5) * 0.004, gV.z);
-              gl_FragColor.rgb = mix(gl_FragColor.rgb, tlOut(tlSky(normalize(md))), mir);
-            }
-          }
-          ${TALLOW_FOG_APPLY}
-        #endif`);
-  };
-  mat.customProgramCacheKey = () => 'tallow-terrain-v3';
+    // The shore: bedded rock by altitude, salt drifted over its flats.
+    If(gRock.greaterThan(0.002), () => {
+      const bed = U.uStrata.sample(vec2(0.5, vTW.y.add(40.0).div(256.0).add(m1.mul(0.02)))).rgb.mul(m2.mul(0.3).add(0.8));
+      const steep = float(1.0).sub(tclamp(normalize(vTN).y, 0.0, 1.0));
+      col.assign(mix(col, bed, gRock.mul(sstep(0.02, 0.2, steep.add(gRock.mul(0.08))))));
+    });
+    Object.assign(F, { gCamD, gWet, gDamp, gRock, gRut, gPath });
+    return col;
+  })();
+
+  addPatch(mat, {
+    key: 'tallow-terrain-v3',
+    setup() { for (const k in F) delete F[k]; },
+    color: (c, m) => vec4(materialReference('color', 'color').mul(ground(m)), 1.0),
+    // The steps after the colour read the fields it worked out, so they are built lazily (inside Fn), after it;
+    // a pass that builds them without it gets the material's own value.
+    roughness: r => Fn(() => {
+      if (!F.gCamD) return r;
+      const rr = mix(r, 0.5, F.gDamp.mul(0.6)).toVar();
+      rr.assign(mix(rr, 0.62, F.gRut.mul(0.7)));
+      return mix(rr, 0.4, F.gWet);
+    })(),
+    normal: (n, m) => {
+      if (!m.normalMap) return n;
+      const nu = slotUv(m, 'normalMap');
+      return Fn(() => {
+        if (!F.gCamD) return n;
+        const mapN = liveTexture(m, 'normalMap', nu).xyz.mul(2.0).sub(1.0).toVar();
+        const mapN2 = liveTexture(m, 'normalMap', rot(nu, 0.8, 0.6).mul(0.37).add(vec2(0.31, 0.57))).xyz.mul(2.0).sub(1.0);
+        mapN.xy.assign(mix(mapN.xy, mapN2.xy, 0.3));
+        const gritN = U.uGrit.sample(grainUv()).xyz.mul(2.0).sub(1.0);
+        mapN.xy.addAssign(gritN.xy.mul(U.uGritK).mul(float(1.0).sub(sstep(3.0, 12.0, F.gCamD))));
+        const flatK = max(F.gWet, max(F.gPath.mul(0.7), F.gRut.mul(0.5)));
+        mapN.xy.mulAssign(materialReference('normalScale', 'vec2').mul(float(1.0).sub(flatK)).mul(float(1.0).sub(sstep(30.0, 180.0, F.gCamD).mul(0.8))));
+        return perturbNormalFromUv(mapN, vec2(1.0), nu, normalView);
+      })();
+    },
+    fog: builder => tallowFogNode(builder, rgb => {
+      if (!F.gCamD) return;
+      const gV = normalize(vTW.sub(cameraPosition)).toVar();
+      const T = tallowSkyUniforms.uTTime;
+      // Standing brine is a mirror: the sky and the ranges, given back.
+      If(F.gWet.greaterThan(0.01), () => {
+        const rd = reflect(gV, vec3(0.0, 1.0, 0.0)).toVar();
+        rd.y.assign(max(rd.y, 0.0005));
+        const fres = pow(float(1.0).sub(max(gV.y.negate(), 0.0)), 5.0).mul(0.95).add(0.05);
+        rd.y.addAssign(gN(vTW.xz.mul(0.8).add(T.mul(0.4))).sub(0.5).mul(0.004));
+        const refl = tlSky(normalize(rd)).mul(vec3(0.93, 0.92, 0.9));
+        rgb.assign(mix(rgb, outputTransform(refl), F.gWet.mul(tclamp(fres.mul(1.1).add(0.25), 0.0, 0.92))));
+      });
+      // Mirage over the far pan: the low sky, trembling on the ground.
+      const grazing = float(1.0).sub(sstep(0.004, 0.035, gV.y.negate()));
+      const mir = sstep(240.0, 620.0, F.gCamD).mul(grazing).mul(float(1.0).sub(F.gRock)).mul(0.75).toVar();
+      If(mir.greaterThan(0.001), () => {
+        const md = vec3(gV.x, abs(gV.y).add(0.002).add(gN(vec2(vTW.x.mul(0.05), T.mul(1.3))).sub(0.5).mul(0.004)), gV.z);
+        rgb.assign(mix(rgb, outputTransform(tlSky(normalize(md))), mir));
+      });
+    })
+  });
   return mat;
+}
+
+const BLANK = new THREE.Texture();
+
+const gH = Fn(([p]) => fract(sin(dot(p, vec2(12.9898, 78.233))).mul(43758.5453)))
+  .setLayout({ name: 'tgH', type: 'float', inputs: [{ name: 'p', type: 'vec2' }] });
+const gN = Fn(([p_immutable]) => {
+  const p = vec2(p_immutable);
+  const i = floor(p);
+  const f0 = fract(p);
+  const f = f0.mul(f0).mul(f0.mul(-2.0).add(3.0));
+  return mix(mix(gH(i), gH(i.add(vec2(1.0, 0.0))), f.x), mix(gH(i.add(vec2(0.0, 1.0))), gH(i.add(vec2(1.0, 1.0))), f.x), f.y);
+}).setLayout({ name: 'tgN', type: 'float', inputs: [{ name: 'p', type: 'vec2' }] });
+
+function gSeg(p, s) {
+  const a = s.xy;
+  const ab = s.zw.sub(a).toVar();
+  const L = max(length(ab), 1e-3).toVar();
+  const t = ab.div(L).toVar();
+  const ap = p.sub(a).toVar();
+  const along = tclamp(dot(ap, t), 0.0, L).toVar();
+  const side = dot(ap, vec2(t.y.negate(), t.x)).toVar();
+  return { d: length(ap.sub(t.mul(along))), along, side };
 }
 
 /** A 1x1 mid-grey: the grain layer's neutral value, so the program is the same before and after the photo lands. */
@@ -494,8 +483,8 @@ export function setTallowContacts(mat, { boxes = [], circles = [] }) {
   const u = mat?.userData.terrainUniforms;
   if (!u) return;
   const nb = Math.min(boxes.length, MAX_CONTACT_BOXES), nc = Math.min(circles.length, MAX_CONTACT_CIRCLES);
-  for (let i = 0; i < nb; i++) u.uContactBox.value[i].set(...boxes[i]);
-  for (let i = 0; i < nc; i++) u.uContactCirc.value[i].set(...circles[i]);
+  for (let i = 0; i < nb; i++) u.uContactBox.array[i].set(...boxes[i]);
+  for (let i = 0; i < nc; i++) u.uContactCirc.array[i].set(...circles[i]);
   u.uContactN.value = nb;
   u.uContactCN.value = nc;
 }

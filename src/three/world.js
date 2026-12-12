@@ -100,7 +100,7 @@ export class WorldScene {
    * each map set agrees with itself.
    */
   initSurfaces() {
-    const aniso = this.renderer?.capabilities?.getMaxAnisotropy?.() || 8;
+    const aniso = this.renderer?.getMaxAnisotropy?.() || 8;
     const withAniso = (m) => {
       for (const t of [m.map, m.normalMap, m.roughnessMap, m.aoMap]) if (t) t.anisotropy = aniso;
       return m;

@@ -19,6 +19,10 @@
  */
 
 import * as THREE from 'three';
+import { PointSprites } from '../gpu/points.js';
+import { pointAttribute } from '../gpu/points.js';
+import { smokePuffMaterial } from '../gpu/air-fx.js';
+import { float, vec2, texture, uniform, clamp, pow, smoothstep, dot as tdot, mix, exp } from 'three/tsl';
 import { canvas2d } from '../materials/pbr-kit.js';
 import { EMBER_SUN } from './atmosphere.js';
 
@@ -124,71 +128,31 @@ export function createEmberEffects({ heightAt, t4 = false, vents = [], geyser = 
   pgeo.setAttribute('aTint', new THREE.BufferAttribute(tint, 1));
   pgeo.setAttribute('aAlpha', new THREE.BufferAttribute(alpha, 1));
   const plumeU = {
-    uPuff: { value: puff },
-    uViewH: { value: 900 },
-    uSun: { value: EMBER_SUN },
-    uHaze: { value: new THREE.Color('#a68b69') },
-    uLit: { value: new THREE.Color('#f1dcc0') },
-    uShade: { value: new THREE.Color('#7d7268') },
-    uGlow: { value: new THREE.Color('#d5602a') }
+    uPuff: texture(puff),
+    uViewH: uniform(900),
+    uSun: uniform(EMBER_SUN),
+    uHaze: uniform(new THREE.Color('#a68b69')),
+    uLit: uniform(new THREE.Color('#f1dcc0')),
+    uShade: uniform(new THREE.Color('#7d7268')),
+    uGlow: uniform(new THREE.Color('#d5602a'))
   };
-  const pmat = new THREE.ShaderMaterial({
-    uniforms: plumeU,
-    transparent: true,
-    depthWrite: false,
-    fog: false,
-    vertexShader: /* glsl */ `
-      attribute float aAge;
-      attribute float aSize;
-      attribute float aTint;
-      attribute float aAlpha;
-      uniform float uViewH;
-      uniform vec3 uSun;
-      varying float vAge;
-      varying float vDist;
-      varying float vTint;
-      varying float vAlpha;
-      varying vec2 vSunScr;
-      void main() {
-        vAge = aAge;
-        vTint = aTint;
-        vAlpha = aAlpha;
-        vec4 mv = modelViewMatrix * vec4(position, 1.0);
-        vDist = -mv.z;
-        vec3 s = (viewMatrix * vec4(uSun, 0.0)).xyz;
-        vSunScr = normalize(s.xy + vec2(1e-4));
-        gl_PointSize = aSize * (0.3 + 1.8 * aAge) * projectionMatrix[1][1] * uViewH * 0.5 / max(-mv.z, 1.0);
-        gl_Position = projectionMatrix * mv;
-      }
-    `,
-    fragmentShader: /* glsl */ `
-      uniform sampler2D uPuff;
-      uniform vec3 uHaze;
-      uniform vec3 uLit;
-      uniform vec3 uShade;
-      uniform vec3 uGlow;
-      varying float vAge;
-      varying float vDist;
-      varying float vTint;
-      varying float vAlpha;
-      varying vec2 vSunScr;
-      void main() {
-        float a = texture2D(uPuff, gl_PointCoord).a;
-        vec2 off = vec2(gl_PointCoord.x - 0.5, 0.5 - gl_PointCoord.y);
-        // Lit on the side that faces the sun, grey in its own shade.
-        float lit = clamp(0.5 + dot(off, vSunScr) * 1.3, 0.0, 1.0);
-        vec3 c = mix(uShade, uLit, lit * (1.0 - vAge * 0.35));
-        // Over the melt, the belly of a puff takes its glow.
-        c = mix(c, uGlow, vTint * smoothstep(0.15, -0.45, off.y) * (1.0 - vAge * 0.6));
-        c = mix(c, uHaze, 1.0 - exp(-vDist / 650.0));
-        float alpha = a * smoothstep(0.0, 0.06, vAge) * pow(1.0 - vAge, 1.5) * vAlpha;
-        gl_FragColor = vec4(c, alpha);
-        #include <tonemapping_fragment>
-        #include <colorspace_fragment>
-      }
-    `
+  const pmat = smokePuffMaterial(plumeU, {
+    grow: [0.3, 1.8],
+    shade: ({ pc, age, dist, sunScr, a }) => {
+      const off = vec2(pc.x.sub(0.5), float(0.5).sub(pc.y)).toVar();
+      // Lit on the side that faces the sun, grey in its own shade.
+      const lit = clamp(tdot(off, sunScr).mul(1.3).add(0.5), 0.0, 1.0);
+      const c = mix(plumeU.uShade, plumeU.uLit, lit.mul(float(1.0).sub(age.mul(0.35)))).toVar();
+      // Over the melt, the belly of a puff takes its glow.
+      c.assign(mix(c, plumeU.uGlow, pointAttribute('aTint', 'float').mul(smoothstep(0.15, -0.45, off.y)).mul(float(1.0).sub(age.mul(0.6)))));
+      c.assign(mix(c, plumeU.uHaze, float(1.0).sub(exp(dist.negate().div(650.0)))));
+      return {
+        color: c,
+        alpha: a.mul(smoothstep(0.0, 0.06, age)).mul(pow(float(1.0).sub(age), 1.5)).mul(pointAttribute('aAlpha', 'float'))
+      };
+    }
   });
-  const pts = new THREE.Points(pgeo, pmat);
+  const pts = new PointSprites(pgeo, pmat);
   pts.frustumCulled = false;
   pts.renderOrder = 3;
   group.add(pts);
@@ -204,7 +168,7 @@ export function createEmberEffects({ heightAt, t4 = false, vents = [], geyser = 
       color: 0xf2efe8, size: 0.16, map: dot, transparent: true, opacity: 0.8,
       depthWrite: false, sizeAttenuation: true
     });
-    const w = new THREE.Points(geo, mat);
+    const w = new PointSprites(geo, mat);
     w.frustumCulled = false;
     w.renderOrder = 4;
     group.add(w);
@@ -229,7 +193,7 @@ export function createEmberEffects({ heightAt, t4 = false, vents = [], geyser = 
     color: 0xe6d6a6, size: 0.03, map: dot, transparent: true, opacity: 0.42,
     depthWrite: false, sizeAttenuation: true
   });
-  const motes = new THREE.Points(mGeo, mMat);
+  const motes = new PointSprites(mGeo, mMat);
   motes.frustumCulled = false;
   group.add(motes);
   disposables.push(mGeo, mMat);

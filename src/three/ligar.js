@@ -102,6 +102,8 @@ import { buildMine } from './ligar/mine.js';
 import { LampPool } from './lamp-pool.js';
 import { paceShadow, holdShadowUntilAsked } from './shadow-pace.js';
 import { attachCrew } from './npc/attach.js';
+import { addPatch, instanceColumns, instanceRoot, instanceDir } from './gpu/patch.js';
+import { uniform, sin, vec3, positionGeometry } from 'three/tsl';
 
 /* Deterministic layout noise: the quarry is the same quarry every visit. */
 function mulberry32(seed) {
@@ -220,7 +222,7 @@ export class LigarWorld {
     const stone = new Set([...this.rockMats, this.basaltMat, this.tubeMat]);
     const seen = new Set();
     this.scene.traverse(o => {
-      if (!o.isMesh && !o.isInstancedMesh && !o.isPoints) return;
+      if (!o.isMesh && !o.isInstancedMesh && !o.isPoints && !o.isPointSprites) return;
       const mats = Array.isArray(o.material) ? o.material : [o.material];
       for (const m of mats) {
         if (!m || seen.has(m)) continue;
@@ -496,7 +498,7 @@ export class LigarWorld {
   }
 
   initTerrain() {
-    const aniso = this.renderer?.capabilities?.getMaxAnisotropy?.() || 8;
+    const aniso = this.renderer?.getMaxAnisotropy?.() || 8;
     const stone = this.topSet;
     const grit = this.scoriaSet;
     for (const t of [stone.map, stone.normalMap, stone.roughnessMap, stone.aoMap,
@@ -1812,25 +1814,18 @@ export class LigarWorld {
       const mat = this.own(new THREE.MeshStandardMaterial({
         map: tex, alphaTest: 0.45, side: THREE.DoubleSide, roughness: 0.95, metalness: 0
       }));
-      this.scrubTime = { value: 0 };
+      this.scrubTime = uniform(0);
       const time = this.scrubTime;
-      mat.onBeforeCompile = (sh) => {
-        sh.uniforms.uScrubT = time;
-        sh.vertexShader = sh.vertexShader
-          .replace('#include <common>', '#include <common>\nuniform float uScrubT;')
-          .replace('#include <begin_vertex>', `#include <begin_vertex>
-            {
-              vec3 root = vec3(0.0);
-              #ifdef USE_INSTANCING
-                root = instanceMatrix[3].xyz;
-              #endif
-              float gust = sin(uScrubT * 1.7 + root.x * 0.21 + root.z * 0.17) * 0.5 + 0.5;
-              float sway = (0.06 + 0.1 * gust) * position.y * position.y;
-              transformed.x += sway * 0.906;
-              transformed.z -= sway * 0.408;
-            }`);
-      };
-      mat.customProgramCacheKey = () => 'ligar-scrub';
+      // Each tuft leans with the wind, more at its tip (local y squared), its gust phased by where it stands.
+      addPatch(mat, {
+        key: 'ligar-scrub',
+        position: p => {
+          const root = instanceRoot();
+          const gust = sin(time.mul(1.7).add(root.x.mul(0.21)).add(root.z.mul(0.17))).mul(0.5).add(0.5);
+          const sway = gust.mul(0.1).add(0.06).mul(positionGeometry.y).mul(positionGeometry.y);
+          return p.add(instanceDir(vec3(sway.mul(0.906), 0.0, sway.mul(-0.408))));
+        }
+      });
       const n = this.t4 ? 2600 : 900;
       const mesh = new THREE.InstancedMesh(geo, mat, n);
       const m4 = new THREE.Matrix4();
@@ -1858,6 +1853,7 @@ export class LigarWorld {
       }
       mesh.count = placed;
       mesh.instanceMatrix.needsUpdate = true;
+      instanceColumns(mesh);
       mesh.frustumCulled = false;
       mesh.receiveShadow = this.t4;
       mesh.name = 'plateau-scrub';

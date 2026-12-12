@@ -286,7 +286,7 @@ export class BellowsWorld {
   }
 
   initWorks() {
-    const aniso = this.renderer?.capabilities?.getMaxAnisotropy?.() || 8;
+    const aniso = this.renderer?.getMaxAnisotropy?.() || 8;
     for (const t of this.M.deck.userData.surfaceMaps || []) t.anisotropy = aniso;
 
     this.deckMesh = new THREE.Mesh(this.own(buildDeckPlate(this.plan)), this.M.deck);
@@ -522,7 +522,6 @@ export class BellowsWorld {
     bwSkyUniforms.uBwTime.value = this.elapsed;
     if (cameraPos) {
       followCamera(this.sky, cameraPos);
-      this.sea.material.uniforms.uBwEye.value.copy(cameraPos);
       const moved = followBwShadow(this.keyLight, cameraPos, SHADOW_FOLLOW_STEP);
       // The Compressor moves, so its shadow is re-drawn a little more often than a still world's.
       paceShadow(this.keyLight, moved, { live: this.benchesOpen > 0 && this.benchMoving !== false, every: 6 });

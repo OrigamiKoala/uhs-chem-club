@@ -6,6 +6,7 @@
  */
 
 import { sampleOrbital } from '../learn/engine/orbitals.js';
+import { PointSprites } from '../three/gpu/points.js';
 
 const BG = '#0d0c0a';
 
@@ -264,7 +265,7 @@ export function mountDOrbitals3D(view, wrap, config, still) {
           });
           const geo = new THREE.BufferGeometry();
           geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-          particlesMesh = new THREE.Points(geo, particleMat);
+          particlesMesh = new PointSprites(geo, particleMat);
           root.add(particlesMesh);
         } catch (e) {}
 
@@ -501,7 +502,7 @@ export function mountDebriefOrbitalViewer(host, config, still) {
           pts.forEach((p, i) => { pos[i * 3] = p.x * k; pos[i * 3 + 1] = p.z * k; pos[i * 3 + 2] = p.y * k; });
           const geo = new THREE.BufferGeometry();
           geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-          root.add(new THREE.Points(geo, new THREE.PointsMaterial({ color: 0xffda73, size: 0.045, transparent: true, opacity: 0.8 })));
+          root.add(new PointSprites(geo, new THREE.PointsMaterial({ color: 0xffda73, size: 0.045, transparent: true, opacity: 0.8 })));
         } catch (e) {}
 
       } else if (activeType === 'p') {

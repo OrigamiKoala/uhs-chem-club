@@ -11,41 +11,38 @@
  */
 
 import * as THREE from 'three';
+import { addPatch } from '../gpu/patch.js';
+import {
+  Fn, If, Loop, float, vec3, uniform, uniformArray, positionWorld, max, length, smoothstep
+} from 'three/tsl';
 
 export function createCover(count = 8, fall = 1.4) {
-  const far = v => new THREE.Vector3(v, v, v);
+  const far = v => new THREE.Vector4(v, v, v, 0);
+  // Each box as two vec4s: its low corner with its round radius in w (0 for a square room), and its high corner.
+  // (vec4 because r174 packs arrays of vec4 and vec3 alike, but not arrays of floats.)
   const uniforms = {
     uCoverLo: { value: Array.from({ length: count }, () => far(1e6)) },
     uCoverHi: { value: Array.from({ length: count }, () => far(-1e6)) },
-    uCoverRound: { value: new Array(count).fill(0) },
-    uCoverFall: { value: fall }
+    uCoverFall: uniform(fall)
   };
-  const pars = /* glsl */ `
-    uniform vec3 uCoverLo[${count}];
-    uniform vec3 uCoverHi[${count}];
-    uniform float uCoverRound[${count}];
-    uniform float uCoverFall;
-    varying vec3 vCoverWorld;
-    float coverAt(vec3 p) {
-      float c = 0.0;
-      for (int i = 0; i < ${count}; i++) {
-        vec3 d = max(max(uCoverLo[i] - p, p - uCoverHi[i]), 0.0);
-        // A round room (uCoverRound > 0, its radius): the mask is the upright cylinder of that radius in the box, so the outside of a
-        // round wall, which a square box's corners would reach, keeps the sun and the sky.
-        if (uCoverRound[i] > 0.0) {
-          vec2 mid = (uCoverLo[i].xz + uCoverHi[i].xz) * 0.5;
-          d = vec3(max(length(p.xz - mid) - uCoverRound[i], 0.0), d.y, 0.0);
-        }
-        c = max(c, 1.0 - smoothstep(0.0, uCoverFall, length(d)));
-      }
-      return c;
-    }`;
-  const begin = THREE.ShaderChunk.lights_fragment_begin
-    .replace('IncidentLight directLight;', 'IncidentLight directLight;\n float coverK = coverAt(vCoverWorld);')
-    .replace('getDirectionalLightInfo( directionalLight, directLight );', 'getDirectionalLightInfo( directionalLight, directLight );\n directLight.color *= 1.0 - coverK;');
-  const end = `${THREE.ShaderChunk.lights_fragment_end}
-    reflectedLight.indirectDiffuse *= 1.0 - coverK * 0.94;
-    reflectedLight.indirectSpecular *= 1.0 - coverK * 0.94;`;
+  const lo = uniformArray(uniforms.uCoverLo.value, 'vec4');
+  const hi = uniformArray(uniforms.uCoverHi.value, 'vec4');
+  const coverAt = Fn(([p]) => {
+    const c = float(0.0).toVar();
+    Loop(count, ({ i }) => {
+      const l = lo.element(i).toVar();
+      const h = hi.element(i).toVar();
+      const d = max(max(l.xyz.sub(p), p.sub(h.xyz)), 0.0).toVar();
+      // A round room (w > 0, its radius): the mask is the upright cylinder of that radius in the box, so the outside of a
+      // round wall, which a square box's corners would reach, keeps the sun and the sky.
+      If(l.w.greaterThan(0.0), () => {
+        const mid = l.xz.add(h.xz).mul(0.5);
+        d.assign(vec3(max(length(p.xz.sub(mid)).sub(l.w), 0.0), d.y, 0.0));
+      });
+      c.assign(max(c, float(1.0).sub(smoothstep(0.0, uniforms.uCoverFall, length(d)))));
+    });
+    return c;
+  });
 
   return {
     uniforms,
@@ -55,35 +52,23 @@ export function createCover(count = 8, fall = 1.4) {
      */
     set(boxes) {
       if (boxes.length > count) throw new Error(`cover: ${boxes.length} boxes, the mask holds ${count}`);
-      uniforms.uCoverLo.value.forEach(v => v.setScalar(1e6));
-      uniforms.uCoverHi.value.forEach(v => v.setScalar(-1e6));
-      uniforms.uCoverRound.value.fill(0);
-      boxes.forEach((b, i) => { uniforms.uCoverLo.value[i].set(...b.min); uniforms.uCoverHi.value[i].set(...b.max); uniforms.uCoverRound.value[i] = b.round || 0; });
+      uniforms.uCoverLo.value.forEach(v => v.set(1e6, 1e6, 1e6, 0));
+      uniforms.uCoverHi.value.forEach(v => v.set(-1e6, -1e6, -1e6, 0));
+      boxes.forEach((b, i) => { uniforms.uCoverLo.value[i].set(...b.min, b.round || 0); uniforms.uCoverHi.value[i].set(...b.max, 0); });
     },
-    /** Patch one lit material (MeshStandardMaterial and its kin). Chains an existing onBeforeCompile; safe to call twice. */
+    /** Patch one lit material (MeshStandardMaterial and its kin). Stacks with any other patch; safe to call twice. */
     apply(mat) {
-      if (!mat || mat.userData.covered || mat.isShaderMaterial || mat.isMeshBasicMaterial || !mat.isMaterial) return;
+      if (!mat || mat.userData.covered || mat.isMeshBasicMaterial || !mat.isMaterial || mat.isNodeMaterial && !mat.isMeshStandardNodeMaterial) return;
       mat.userData.covered = true;
-      const prev = mat.onBeforeCompile;
-      const prevKey = mat.customProgramCacheKey ? mat.customProgramCacheKey.bind(mat) : null;
-      mat.onBeforeCompile = (shader, renderer) => {
-        prev?.call(mat, shader, renderer);
-        Object.assign(shader.uniforms, uniforms);
-        shader.vertexShader = shader.vertexShader
-          .replace('#include <common>', '#include <common>\nvarying vec3 vCoverWorld;')
-          .replace('#include <project_vertex>', `#include <project_vertex>
-            vec4 coverPos = vec4( transformed, 1.0 );
-            #ifdef USE_INSTANCING
-              coverPos = instanceMatrix * coverPos;
-            #endif
-            vCoverWorld = ( modelMatrix * coverPos ).xyz;`);
-        shader.fragmentShader = shader.fragmentShader
-          .replace('#include <lights_pars_begin>', `#include <lights_pars_begin>\n${pars}`)
-          .replace('#include <lights_fragment_begin>', begin)
-          .replace('#include <lights_fragment_end>', end);
-      };
-      mat.customProgramCacheKey = () => `${prevKey ? prevKey() : ''}|cover${count}`;
-      mat.needsUpdate = true;
+      let k = null;
+      const K = () => k || (k = coverAt(positionWorld).toVar('tmCoverK'));
+      addPatch(mat, {
+        key: `cover${count}`,
+        setup() { k = null; },
+        // The sun is taken out of a covered fragment; the sky's fill (hemisphere and environment) mostly so.
+        direct: (c, light) => (light && light.isDirectionalLight ? c.mul(float(1.0).sub(K())) : c),
+        indirect: () => { const s = float(1.0).sub(K().mul(0.94)); return { diffuse: s, specular: s }; }
+      });
     }
   };
 }

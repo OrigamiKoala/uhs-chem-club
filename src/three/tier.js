@@ -1,8 +1,8 @@
 /**
  * tier.js — 3D graphics mode probe and runtime management
  * 2 Settings:
- * - 3D On: Full WebGL2/WebGL 3D experience (60fps, continuous walk, dust particles, full-res worlds).
- * - 3D Off: Non-WebGL 2D Fallback (DOM-only, zero GPU load).
+ * - 3D On: Full 3D through WebGPURenderer (WebGPU, or WebGL 2 where WebGPU is missing).
+ * - 3D Off: DOM-only 2D fallback (the pixel game, zero GPU load).
  *
  * For backwards compatibility with shaders, stage lighting, and tests:
  * - 3D On maps internally to T4.
@@ -37,13 +37,17 @@ export function isTouchPrimary() {
 }
 
 /**
- * Device capability probe for 3D support.
+ * Device capability probe for 3D support: can `WebGPURenderer` start on either
+ * of its backends? WebGPU where the browser has it, else WebGL 2 (it has no
+ * WebGL 1 path). If WebGPU is listed but no adapter comes, the renderer falls
+ * back to WebGL 2 by itself; if that fails too, the stage drops to 3D Off.
  */
 export function is3DCapable() {
   if (typeof window === 'undefined') return false;
   try {
+    if (navigator.gpu) return true;
     const c = document.createElement('canvas');
-    if (!c.getContext('webgl2') && !c.getContext('webgl')) return false;
+    if (!c.getContext('webgl2')) return false;
   } catch (e) {
     return false;
   }
@@ -103,7 +107,7 @@ class TierManager {
       return;
     }
 
-    // Default: Check WebGL availability
+    // Default: 3D On where the renderer can start
     if (is3DCapable()) {
       this.setTier('T4');
     } else {

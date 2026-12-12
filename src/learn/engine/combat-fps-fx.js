@@ -17,6 +17,7 @@
  */
 
 import * as THREE from 'three';
+import { PointSprites } from '../../three/gpu/points.js';
 
 let soundscape = null;
 if (typeof window !== 'undefined') {
@@ -533,7 +534,7 @@ class Sparks {
       color, size, map: glowTexture(), transparent: true, opacity: 1,
       blending: THREE.AdditiveBlending, depthWrite: false, fog: false, toneMapped: false
     });
-    this.points = new THREE.Points(this.geo, this.mat);
+    this.points = new PointSprites(this.geo, this.mat);
     this.points.frustumCulled = false;
     this.points.renderOrder = 18;
     fx.group.add(this.points);
@@ -710,7 +711,7 @@ export class DamageEmitter {
       size: 0.28, map: glowTexture(), vertexColors: true, transparent: true,
       blending: THREE.AdditiveBlending, depthWrite: false, fog: false, toneMapped: false
     });
-    this.embers = new THREE.Points(this.emberGeo, this.emberMat);
+    this.embers = new PointSprites(this.emberGeo, this.emberMat);
     this.embers.frustumCulled = false;
     this.group.add(this.embers);
     this.spawnAcc = 0;

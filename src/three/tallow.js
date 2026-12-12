@@ -198,7 +198,7 @@ export class TallowWorld {
       setTallowGrain(this.terrainMesh?.material, { alb: pack.diff, nor: pack.nor, tile: 1.23 });
       for (const t of [pack.diff, pack.nor]) {
         if (!t) continue;
-        t.anisotropy = this.renderer.capabilities?.getMaxAnisotropy?.() || 8;
+        t.anisotropy = this.renderer?.getMaxAnisotropy?.() || 8;
         try { this.renderer.initTexture(t); } catch (e) { /* drawn later instead */ }
       }
     });
@@ -437,7 +437,7 @@ export class TallowWorld {
     this.groundTex = this.own(createGroundHeightTexture((x, z) => this.getTerrainHeight(x, z)));
     const seen = new Set();
     this.scene.traverse(o => {
-      if (!o.isMesh && !o.isInstancedMesh && !o.isPoints) return;
+      if (!o.isMesh && !o.isInstancedMesh && !o.isPoints && !o.isPointSprites) return;
       const mats = Array.isArray(o.material) ? o.material : [o.material];
       for (const m of mats) {
         if (!m || seen.has(m)) continue;
@@ -600,7 +600,7 @@ export class TallowWorld {
   }
 
   initTerrain() {
-    const aniso = this.renderer?.capabilities?.getMaxAnisotropy?.() || 8;
+    const aniso = this.renderer?.getMaxAnisotropy?.() || 8;
     const crust = buildMaterial(saltCrust({ size: texSize(512), seed: 4 }), { repeat: 1 });
     for (const t of [crust.map, crust.normalMap, crust.roughnessMap, crust.aoMap]) {
       if (!t) continue;

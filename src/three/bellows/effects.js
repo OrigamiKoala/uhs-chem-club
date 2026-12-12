@@ -12,6 +12,7 @@
  */
 
 import * as THREE from 'three';
+import { PointSprites } from '../gpu/points.js';
 
 const WISPS = 360;
 const SPAN = 40;        // the box round the eye the spindrift lives in, metres
@@ -49,7 +50,7 @@ export function createBellowsEffects({ heightAt, t4 = false, vents = [] } = {}) 
     color: 0xe9eef7, size: 0.16, sizeAttenuation: true, transparent: true, opacity: 0.28,
     depthWrite: false, fog: false
   });
-  const wisps = new THREE.Points(geo, mat);
+  const wisps = new PointSprites(geo, mat);
   wisps.frustumCulled = false;
   wisps.userData.phys = 'ambient';
   wisps.userData.noWeather = true;
@@ -67,7 +68,7 @@ export function createBellowsEffects({ heightAt, t4 = false, vents = [] } = {}) 
     color: 0xf2f4f8, size: 1.5, sizeAttenuation: true, transparent: true, opacity: 0.2,
     depthWrite: false, fog: false
   });
-  const plumes = new THREE.Points(pgeo, pmat);
+  const plumes = new PointSprites(pgeo, pmat);
   plumes.frustumCulled = false;
   plumes.userData.phys = 'ambient';
   plumes.userData.noWeather = true;

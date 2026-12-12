@@ -24,6 +24,10 @@
  */
 
 import * as THREE from 'three';
+import { skyMaterial, uniforms } from '../gpu/sky.js';
+import {
+  Fn, If, Loop, abs, add, atan, cos, dot, exp, float, floor, fract, int, mat2, max, mix, mul, pow, smoothstep, sub, vec2, vec3
+} from 'three/tsl';
 import { SKY_RENDER_ORDER } from '../sky-order.js';
 
 /** Toward the sun: west-south-west, twenty-one degrees up. */
@@ -47,131 +51,132 @@ export const ERSKY = {
 };
 
 /** Shared by the dome and the environment cube: one clock for the weather. */
-export const erSkyUniforms = {
-  uErTime: { value: 0 },
-  uErSun: { value: EMBER_SUN },
-  uErLakeAz: { value: LAKE_AZ },
-  uErZenith: { value: ERSKY.zenith },
-  uErUpper: { value: ERSKY.upper },
-  uErHorizon: { value: ERSKY.horizon },
-  uErHaze: { value: ERSKY.haze },
-  uErGround: { value: ERSKY.ground },
-  uErSunGlow: { value: ERSKY.sunGlow },
-  uErSunCol: { value: ERSKY.sun },
-  uErLake: { value: ERSKY.lake },
-  uErCloudLit: { value: ERSKY.cloudLit },
-  uErCloudBody: { value: ERSKY.cloudBody },
-  uErCloudBelly: { value: ERSKY.cloudBelly }
-};
+export const erSkyUniforms = uniforms({
+  uErTime: 0,
+  uErSun: EMBER_SUN,
+  uErLakeAz: LAKE_AZ,
+  uErZenith: ERSKY.zenith,
+  uErUpper: ERSKY.upper,
+  uErHorizon: ERSKY.horizon,
+  uErHaze: ERSKY.haze,
+  uErGround: ERSKY.ground,
+  uErSunGlow: ERSKY.sunGlow,
+  uErSunCol: ERSKY.sun,
+  uErLake: ERSKY.lake,
+  uErCloudLit: ERSKY.cloudLit,
+  uErCloudBody: ERSKY.cloudBody,
+  uErCloudBelly: ERSKY.cloudBelly
+});
 
-export const ER_SKY_GLSL = /* glsl */ `
-  uniform float uErTime;
-  uniform vec3 uErSun;
-  uniform float uErLakeAz;
-  uniform vec3 uErZenith;
-  uniform vec3 uErUpper;
-  uniform vec3 uErHorizon;
-  uniform vec3 uErHaze;
-  uniform vec3 uErGround;
-  uniform vec3 uErSunGlow;
-  uniform vec3 uErSunCol;
-  uniform vec3 uErLake;
-  uniform vec3 uErCloudLit;
-  uniform vec3 uErCloudBody;
-  uniform vec3 uErCloudBelly;
+// The sky as TSL (transpiled from the GLSL it replaces, archived 2026-12-11; layouts kept only on pure functions).
+const { uErTime, uErSun, uErLakeAz, uErZenith, uErUpper, uErHorizon, uErHaze, uErGround, uErSunGlow, uErSunCol, uErLake, uErCloudLit, uErCloudBody, uErCloudBelly } = erSkyUniforms;
+const erHash = Fn( ( [ p_immutable ] ) => {
 
-  float erHash(vec2 p) {
-    p = fract(p * vec2(123.34, 456.21));
-    p += dot(p, p + 45.32);
-    return fract(p.x * p.y);
-  }
-  float erNoise(vec2 p) {
-    vec2 i = floor(p), f = fract(p);
-    vec2 u = f * f * (3.0 - 2.0 * f);
-    return mix(mix(erHash(i), erHash(i + vec2(1, 0)), u.x),
-               mix(erHash(i + vec2(0, 1)), erHash(i + vec2(1, 1)), u.x), u.y);
-  }
-  float erFbm(vec2 p) {
-    float s = 0.0, a = 0.5;
-    for (int i = 0; i < 5; i++) { s += a * erNoise(p); p = mat2(1.6, 1.2, -1.2, 1.6) * p + 7.3; a *= 0.5; }
-    return s;
-  }
+	const p = vec2( p_immutable ).toVar();
+	p.assign( fract( p.mul( vec2( 123.34, 456.21 ) ) ) );
+	p.addAssign( dot( p, p.add( 45.32 ) ) );
 
-  /* The air toward d: the haze on the horizon, the smoulder of the sun and, to
-     the north, the lake's glow on the haze. No cloud: this is also the fog. */
-  vec3 erAir(vec3 d) {
-    float h = d.y;
-    float hp = max(h, 0.0);
-    float az = atan(d.x, d.z);
-    float mu = max(dot(d, uErSun), 0.0);
-    vec3 col = mix(uErHorizon, uErUpper, smoothstep(0.0, 0.34, pow(hp, 0.75)));
-    col = mix(col, uErZenith, smoothstep(0.3, 0.98, hp));
-    col = mix(col, uErHaze, exp(-abs(h) * 14.0) * 0.6);
-    // The sun: a copper smoulder with a skirt a third of the sky wide.
-    col += uErSunGlow * (pow(mu, 4.0) * 0.42 + pow(mu, 18.0) * 0.6 + pow(mu, 120.0) * 0.9);
-    col += uErSunCol * pow(mu, 900.0) * 0.6;
-    // The lake under the rim lights the haze over it, broad and low.
-    float lake = pow(max(cos(az - uErLakeAz), 0.0), 3.0);
-    col += uErLake * lake * exp(-hp * 9.0) * 0.32;
-    return col;
-  }
+	return fract( p.x.mul( p.y ) );
 
-  vec3 erSky(vec3 d) {
-    float h = d.y;
-    vec3 col = erAir(d);
-    if (h > 0.0) {
-      // The overcast: steam and ash in a broken deck, drifting from the west.
-      vec2 p = d.xz / (h + 0.08) * 1.35;
-      p += vec2(uErTime * 0.011, -uErTime * 0.004);
-      float base = erFbm(p * 0.9);
-      float detail = erFbm(p * 2.7 + 13.1);
-      float cover = smoothstep(0.42, 0.78, base * 0.75 + detail * 0.35);
-      // Thin at the zenith, thick toward the horizon, where the eye looks through more of it.
-      cover *= smoothstep(0.0, 0.08, h) * (0.55 + 0.45 * smoothstep(0.9, 0.2, h));
-      float mu = dot(d, uErSun);
-      float az = atan(d.x, d.z);
-      float lake = pow(max(cos(az - uErLakeAz), 0.0), 2.0) * (1.0 - smoothstep(0.05, 0.55, h));
-      vec3 cloud = mix(uErCloudBody, uErCloudLit, smoothstep(-0.2, 0.9, mu) * (0.4 + 0.6 * detail));
-      cloud = mix(cloud, uErCloudBelly, lake * (1.0 - detail) * 0.75);
-      // Edges toward the sun burn through.
-      cloud += uErSunGlow * pow(max(mu, 0.0), 10.0) * (1.0 - cover) * 0.5;
-      col = mix(col, cloud, cover * 0.85);
-      // The haze sits in front of the deck at the horizon.
-      col = mix(col, erAir(d), exp(-h * 10.0) * 0.55);
-    }
-    // Below the horizon: the caldera's own floor, faintly lit.
-    col = mix(col, uErGround, 1.0 - smoothstep(-0.1, 0.0, h));
-    return col;
-  }
-`;
+} ).setLayout( {
+	name: 'erHash',
+	type: 'float',
+	inputs: [
+		{ name: 'p', type: 'vec2' }
+	]
+} );
+
+const erNoise = Fn( ( [ p_immutable ] ) => {
+
+	const p = vec2( p_immutable ).toVar();
+	const i = vec2( floor( p ) ).toVar(), f = vec2( fract( p ) ).toVar();
+	const u = vec2( f.mul( f ).mul( sub( 3.0, mul( 2.0, f ) ) ) ).toVar();
+
+	return mix( mix( erHash( i ), erHash( i.add( vec2( int( 1 ), int( 0 ) ) ) ), u.x ), mix( erHash( i.add( vec2( int( 0 ), int( 1 ) ) ) ), erHash( i.add( vec2( int( 1 ), int( 1 ) ) ) ), u.x ), u.y );
+
+} ).setLayout( {
+	name: 'erNoise',
+	type: 'float',
+	inputs: [
+		{ name: 'p', type: 'vec2' }
+	]
+} );
+
+const erFbm = Fn( ( [ p_immutable ] ) => {
+
+	const p = vec2( p_immutable ).toVar();
+	const s = float( 0.0 ).toVar(), a = float( 0.5 ).toVar();
+
+	Loop( { start: int( 0 ), end: int( 5 ) }, ( { i } ) => {
+
+		s.addAssign( a.mul( erNoise( p ) ) );
+		p.assign( mat2( 1.6, 1.2, float( - 1.2 ), 1.6 ).mul( p ).add( 7.3 ) );
+		a.mulAssign( 0.5 );
+
+	} );
+
+	return s;
+
+} ).setLayout( {
+	name: 'erFbm',
+	type: 'float',
+	inputs: [
+		{ name: 'p', type: 'vec2' }
+	]
+} );
+
+const erAir = Fn( ( [ d_immutable ] ) => {
+
+	const d = vec3( d_immutable ).toVar();
+	const h = float( d.y ).toVar();
+	const hp = float( max( h, 0.0 ) ).toVar();
+	const az = float( atan( d.x, d.z ) ).toVar();
+	const mu = float( max( dot( d, uErSun ), 0.0 ) ).toVar();
+	const col = vec3( mix( uErHorizon, uErUpper, smoothstep( 0.0, 0.34, pow( hp, 0.75 ) ) ) ).toVar();
+	col.assign( mix( col, uErZenith, smoothstep( 0.3, 0.98, hp ) ) );
+	col.assign( mix( col, uErHaze, exp( abs( h ).negate().mul( 14.0 ) ).mul( 0.6 ) ) );
+	col.addAssign( uErSunGlow.mul( pow( mu, 4.0 ).mul( 0.42 ).add( pow( mu, 18.0 ).mul( 0.6 ) ).add( pow( mu, 120.0 ).mul( 0.9 ) ) ) );
+	col.addAssign( uErSunCol.mul( pow( mu, 900.0 ) ).mul( 0.6 ) );
+	const lake = float( pow( max( cos( az.sub( uErLakeAz ) ), 0.0 ), 3.0 ) ).toVar();
+	col.addAssign( uErLake.mul( lake ).mul( exp( hp.negate().mul( 9.0 ) ) ).mul( 0.32 ) );
+
+	return col;
+
+} );
+
+const erSky = Fn( ( [ d_immutable ] ) => {
+
+	const d = vec3( d_immutable ).toVar();
+	const h = float( d.y ).toVar();
+	const col = vec3( erAir( d ) ).toVar();
+
+	If( h.greaterThan( 0.0 ), () => {
+
+		const p = vec2( d.xz.div( h.add( 0.08 ).mul( 1.35 ) ) ).toVar();
+		p.addAssign( vec2( uErTime.mul( 0.011 ), uErTime.negate().mul( 0.004 ) ) );
+		const base = float( erFbm( p.mul( 0.9 ) ) ).toVar();
+		const detail = float( erFbm( p.mul( 2.7 ).add( 13.1 ) ) ).toVar();
+		const cover = float( smoothstep( 0.42, 0.78, base.mul( 0.75 ).add( detail.mul( 0.35 ) ) ) ).toVar();
+		cover.mulAssign( smoothstep( 0.0, 0.08, h ).mul( add( 0.55, mul( 0.45, smoothstep( 0.9, 0.2, h ) ) ) ) );
+		const mu = float( dot( d, uErSun ) ).toVar();
+		const az = float( atan( d.x, d.z ) ).toVar();
+		const lake = float( pow( max( cos( az.sub( uErLakeAz ) ), 0.0 ), 2.0 ).mul( sub( 1.0, smoothstep( 0.05, 0.55, h ) ) ) ).toVar();
+		const cloud = vec3( mix( uErCloudBody, uErCloudLit, smoothstep( float( - 0.2 ), 0.9, mu ).mul( add( 0.4, mul( 0.6, detail ) ) ) ) ).toVar();
+		cloud.assign( mix( cloud, uErCloudBelly, lake.mul( sub( 1.0, detail ) ).mul( 0.75 ) ) );
+		cloud.addAssign( uErSunGlow.mul( pow( max( mu, 0.0 ), 10.0 ) ).mul( sub( 1.0, cover ) ).mul( 0.5 ) );
+		col.assign( mix( col, cloud, cover.mul( 0.85 ) ) );
+		col.assign( mix( col, erAir( d ), exp( h.negate().mul( 10.0 ) ).mul( 0.55 ) ) );
+
+	} );
+
+	col.assign( mix( col, uErGround, sub( 1.0, smoothstep( float( - 0.1 ), 0.0, h ) ) ) );
+
+	return col;
+
+} );
 
 export function createErSkyDome(radius = 900) {
-  const mat = new THREE.ShaderMaterial({
-    side: THREE.BackSide,
-    depthWrite: false,
-    fog: false,
-    uniforms: erSkyUniforms,
-    vertexShader: /* glsl */ `
-      varying vec3 vDir;
-      void main() {
-        vDir = position;
-        vec4 p = modelViewMatrix * vec4(position, 1.0);
-        gl_Position = projectionMatrix * p;
-        gl_Position.z = gl_Position.w * 0.999999;
-      }
-    `,
-    fragmentShader: /* glsl */ `
-      varying vec3 vDir;
-      ${ER_SKY_GLSL}
-      void main() {
-        vec3 c = erSky(normalize(vDir));
-        gl_FragColor = vec4(c, 1.0);
-        #include <tonemapping_fragment>
-        #include <colorspace_fragment>
-      }
-    `
-  });
-  const dome = new THREE.Mesh(new THREE.SphereGeometry(radius, 48, 32), mat);
+  const mat = skyMaterial(d => erSky(d), { name: 'ember-sky' });  const dome = new THREE.Mesh(new THREE.SphereGeometry(radius, 48, 32), mat);
   dome.name = 'ember-sky';
   dome.frustumCulled = false;
   // Drawn last of the opaques, as every world's sky is (sky-order.js).
@@ -244,7 +249,7 @@ export function followErShadow(key, focus, step = 0) {
 
 /** The sky rendered into a cube and filtered, for the water, the cladding and the glass to reflect. */
 export function createErEnvironment(renderer) {
-  if (!renderer || !renderer.isWebGLRenderer) return null;
+  if (!renderer || !renderer.isWebGPURenderer) return null;
   const envScene = new THREE.Scene();
   const dome = createErSkyDome(100);
   envScene.add(dome);

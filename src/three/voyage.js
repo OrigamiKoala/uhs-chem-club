@@ -388,7 +388,7 @@ function makeStreaks(count = 1600) {
 /** A starfield whose brightness can be faded (the stock one is always full). */
 function fadingStarfield(count, radius) {
   const group = createStarfield(count, radius);
-  const pts = group.children.find(c => c.isPoints);
+  const pts = group.children.find(c => c.isPointSprites);
   let uniform = null;
   if (pts && pts.material?.isShaderMaterial) {
     const m = pts.material;

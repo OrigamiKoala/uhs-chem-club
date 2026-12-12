@@ -1,6 +1,12 @@
 import { defineConfig } from 'vite';
 
 export default defineConfig({
+  // ONE COPY OF THREE. Every bare `three` import (ours and the addons') resolves to the WebGPU build,
+  // which carries the core classes too, so the bundle never holds two builds side by side
+  // (docs/plans/webgpu-bake.md). Node checks import plain `three`, which shares the same core.
+  resolve: {
+    alias: [{ find: /^three$/, replacement: 'three/webgpu' }]
+  },
   server: {
     port: 3000,
     open: false

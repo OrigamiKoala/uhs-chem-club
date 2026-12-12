@@ -8,9 +8,8 @@
  * lamps (the world's `LampPool`) and nothing else. It is baked once: the boxes are uniforms, never
  * recomputed per frame.
  *
- * WHERE IT CAME FROM. Ligar's workings (`ligar/atmosphere.js`: `ligarCover`, `setLigarCover`). Its
- * lighting chunks are lifted here unchanged (`coverLightChunks`), and Ligar builds its own from them, so
- * its shader is the text it was. `makeCover` is the same test for a world on STOCK materials and
+ * WHERE IT CAME FROM. Ligar's workings (`ligar/atmosphere.js`: `ligarCover`, `setLigarCover`).
+ * `makeCover` is the same test for a world on STOCK materials and
  * `THREE.Fog` (the template worlds), with three things Ligar never needed, each opt-in:
  *
  *   sky        a box may keep a fraction of the sky's fill (`sky: 0.2`): a tall hall is dim, not black
@@ -31,26 +30,12 @@
  */
 
 import * as THREE from 'three';
-
-/**
- * The lighting chunks with the sun scaled out of a covered fragment and the sky's fill (hemisphere and
- * environment) scaled away after them. Lamps are point lights and are left alone. Returned as strings to
- * replace `#include <lights_fragment_begin>` and `#include <lights_fragment_end>`.
- *
- * @param {{ declare: string, sun: string, sky: string }} glsl `declare` is GLSL run once before any light
- *   is summed; `sun` and `sky` are float expressions in 0..1, how much of each to take away.
- */
-export function coverLightChunks({ declare, sun, sky }) {
-  const begin = THREE.ShaderChunk.lights_fragment_begin
-    .replace('IncidentLight directLight;', `IncidentLight directLight;
-      ${declare}`)
-    .replace('getDirectionalLightInfo( directionalLight, directLight );', `getDirectionalLightInfo( directionalLight, directLight );
-        directLight.color *= 1.0 - ${sun};`);
-  const end = THREE.ShaderChunk.lights_fragment_end + `
-    reflectedLight.indirectDiffuse *= 1.0 - ${sky};
-    reflectedLight.indirectSpecular *= 1.0 - ${sky};`;
-  return { begin, end };
-}
+import { surfaceNormalWorld } from '../gpu/tsl-lib.js';
+import { addPatch } from '../gpu/patch.js';
+import {
+  Fn, If, Loop, uniform, uniformArray, float, vec2, max, min, abs, length, smoothstep, select, all,
+  greaterThanEqual, lessThanEqual, positionWorld, faceDirection
+} from 'three/tsl';
 
 /** How many boxes and openings one mask holds. Fixed: they size the shader's arrays. */
 export const COVER_BOXES = 20;
@@ -70,22 +55,29 @@ export function makeCover({ sun, boxes = [], openings = [], fall = 0.5, push = 0
   const uniforms = {
     uCvLo: { value: v4(COVER_BOXES) },           // a box's low corner, and in .w the fraction of the sky it keeps
     uCvHi: { value: v3(COVER_BOXES) },
-    uCvBoundLo: { value: new THREE.Vector3() },
-    uCvBoundHi: { value: new THREE.Vector3() },
-    uCvFall: { value: fall },
-    uCvPush: { value: push },
-    uCvSoft: { value: soft },
-    uCvSun: { value: (sun || new THREE.Vector3(0, 1, 0)).clone().normalize() },
+    uCvBoundLo: uniform(new THREE.Vector3()),
+    uCvBoundHi: uniform(new THREE.Vector3()),
+    uCvFall: uniform(fall),
+    uCvPush: uniform(push),
+    uCvSoft: uniform(soft),
+    uCvSun: uniform((sun || new THREE.Vector3(0, 1, 0)).clone().normalize()),
     uCvOpenA: { value: v4(COVER_OPENINGS) },     // axis, plane, -, on
     uCvOpenR: { value: v4(COVER_OPENINGS) },     // lo.u, lo.v, hi.u, hi.v
     uCvOpenLo: { value: v3(COVER_OPENINGS) },    // where its light may land
     uCvOpenHi: { value: v3(COVER_OPENINGS) }
   };
+  const arr = {
+    lo: uniformArray(uniforms.uCvLo.value, 'vec4'),
+    hi: uniformArray(uniforms.uCvHi.value, 'vec3'),
+    openA: uniformArray(uniforms.uCvOpenA.value, 'vec4'),
+    openR: uniformArray(uniforms.uCvOpenR.value, 'vec4'),
+    openLo: uniformArray(uniforms.uCvOpenLo.value, 'vec3'),
+    openHi: uniformArray(uniforms.uCvOpenHi.value, 'vec3')
+  };
 
   function set(nextBoxes, nextOpenings = []) {
     if (nextBoxes.length > COVER_BOXES) throw new Error(`${nextBoxes.length} roofed spaces; the cover mask holds ${COVER_BOXES}`);
     if (nextOpenings.length > COVER_OPENINGS) throw new Error(`${nextOpenings.length} openings; the cover mask holds ${COVER_OPENINGS}`);
-    const U = uniforms;
     U.uCvBoundLo.value.setScalar(1e6);
     U.uCvBoundHi.value.setScalar(-1e6);
     for (let i = 0; i < COVER_BOXES; i++) {
@@ -109,91 +101,61 @@ export function makeCover({ sun, boxes = [], openings = [], fall = 0.5, push = 0
     state.openings = nextOpenings;
   }
 
-  // Kept small on purpose: a handset's fragment shader has few uniform vectors to spare (this adds about 80).
-  const PARS = /* glsl */ `
-    uniform vec4 uCvLo[${COVER_BOXES}];
-    uniform vec3 uCvHi[${COVER_BOXES}];
-    uniform vec3 uCvBoundLo;
-    uniform vec3 uCvBoundHi;
-    uniform float uCvFall;
-    uniform float uCvPush;
-    uniform float uCvSoft;
-    uniform vec3 uCvSun;
-    uniform vec4 uCvOpenA[${COVER_OPENINGS}];
-    uniform vec4 uCvOpenR[${COVER_OPENINGS}];
-    uniform vec3 uCvOpenLo[${COVER_OPENINGS}];
-    uniform vec3 uCvOpenHi[${COVER_OPENINGS}];
-    varying vec3 vCoverWorld;
-    // x: how much of the sun to take away, y: how much of the sky. 0 in the open.
-    vec2 worldCover(vec3 cvP) {
-      if (any(lessThan(cvP, uCvBoundLo)) || any(greaterThan(cvP, uCvBoundHi))) return vec2(0.0);
-      float cvC = 0.0;
-      float cvKeep = 0.0;
-      for (int i = 0; i < ${COVER_BOXES}; i++) {
-        vec3 cvD = max(max(uCvLo[i].xyz - cvP, cvP - uCvHi[i]), 0.0);
-        float cvIn = 1.0 - smoothstep(0.0, uCvFall, length(cvD));
-        if (cvIn > cvC) { cvC = cvIn; cvKeep = uCvLo[i].w; }
-      }
-      if (cvC <= 0.0) return vec2(0.0);
-      float cvShaft = 0.0;
-      for (int j = 0; j < ${COVER_OPENINGS}; j++) {
-        if (uCvOpenA[j].w < 0.5) continue;
-        if (any(lessThan(cvP, uCvOpenLo[j])) || any(greaterThan(cvP, uCvOpenHi[j]))) continue;
-        int cvAx = int(uCvOpenA[j].x + 0.5);
-        float cvAlong = (cvAx == 0) ? uCvSun.x : ((cvAx == 1) ? uCvSun.y : uCvSun.z);
-        float cvFrom = (cvAx == 0) ? cvP.x : ((cvAx == 1) ? cvP.y : cvP.z);
-        if (abs(cvAlong) < 0.0001) continue;
-        float cvT = (uCvOpenA[j].y - cvFrom) / cvAlong;
-        if (cvT <= 0.0) continue;
-        vec3 cvQ = cvP + uCvSun * cvT;
-        vec2 cvUV = (cvAx == 0) ? cvQ.yz : ((cvAx == 1) ? cvQ.xz : cvQ.xy);
-        vec2 cvE = min(cvUV - uCvOpenR[j].xy, uCvOpenR[j].zw - cvUV);
-        cvShaft = max(cvShaft, smoothstep(0.0, uCvSoft, min(cvE.x, cvE.y)));
-      }
-      return vec2(cvC * (1.0 - cvShaft), cvC * (1.0 - cvKeep));
-    }
-  `;
-
-  const chunks = () => coverLightChunks({
-    declare: 'vec2 cvK = worldCover(vCoverWorld + inverseTransformDirection(geometryNormal, viewMatrix) * uCvPush);',
-    sun: 'cvK.x',
-    sky: 'cvK.y'
+  // x: how much of the sun to take away, y: how much of the sky. 0 in the open.
+  const U = uniforms;
+  const worldCover = Fn(([cvP]) => {
+    const out = vec2(0.0).toVar();
+    const inBound = all(greaterThanEqual(cvP, U.uCvBoundLo)).and(all(lessThanEqual(cvP, U.uCvBoundHi)));
+    If(inBound, () => {
+      const cvC = float(0.0).toVar();
+      const cvKeep = float(0.0).toVar();
+      Loop(COVER_BOXES, ({ i }) => {
+        const lo = arr.lo.element(i);
+        const cvD = max(max(lo.xyz.sub(cvP), cvP.sub(arr.hi.element(i))), 0.0);
+        const cvIn = float(1.0).sub(smoothstep(0.0, U.uCvFall, length(cvD)));
+        If(cvIn.greaterThan(cvC), () => { cvC.assign(cvIn); cvKeep.assign(lo.w); });
+      });
+      If(cvC.greaterThan(0.0), () => {
+        const cvShaft = float(0.0).toVar();
+        Loop(COVER_OPENINGS, ({ i }) => {
+          const A = arr.openA.element(i);
+          const reachIn = all(greaterThanEqual(cvP, arr.openLo.element(i))).and(all(lessThanEqual(cvP, arr.openHi.element(i))));
+          If(A.w.greaterThanEqual(0.5).and(reachIn), () => {
+            const ax = A.x;
+            const cvAlong = select(ax.lessThan(0.5), U.uCvSun.x, select(ax.lessThan(1.5), U.uCvSun.y, U.uCvSun.z));
+            const cvFrom = select(ax.lessThan(0.5), cvP.x, select(ax.lessThan(1.5), cvP.y, cvP.z));
+            If(abs(cvAlong).greaterThanEqual(0.0001), () => {
+              const cvT = A.y.sub(cvFrom).div(cvAlong);
+              If(cvT.greaterThan(0.0), () => {
+                const cvQ = cvP.add(U.uCvSun.mul(cvT));
+                const cvUV = select(ax.lessThan(0.5), cvQ.yz, select(ax.lessThan(1.5), cvQ.xz, cvQ.xy));
+                const R = arr.openR.element(i);
+                const cvE = min(cvUV.sub(R.xy), R.zw.sub(cvUV));
+                cvShaft.assign(max(cvShaft, smoothstep(0.0, U.uCvSoft, min(cvE.x, cvE.y))));
+              });
+            });
+          });
+        });
+        out.assign(vec2(cvC.mul(float(1.0).sub(cvShaft)), cvC.mul(float(1.0).sub(cvKeep))));
+      });
+    });
+    return out;
   });
 
-  /** Put the mask on one material. Chains an existing `onBeforeCompile`; skips what has no lights to take away. */
+  /** Put the mask on one material: a TSL lighting patch (gpu/patch.js). Skips what has no lights to take away. */
   function apply(mat) {
-    if (!mat || mat.userData.worldCover || mat.isShaderMaterial || mat.isMeshBasicMaterial || mat.isSpriteMaterial || mat.isPointsMaterial || mat.isLineBasicMaterial) return false;
+    if (!mat || mat.userData.worldCover || mat.isMeshBasicMaterial || mat.isSpriteMaterial || mat.isPointsMaterial || mat.isLineBasicMaterial) return false;
     if (!(mat.isMeshStandardMaterial || mat.isMeshLambertMaterial || mat.isMeshPhongMaterial)) return false;
     mat.userData.worldCover = true;
-    const prev = mat.onBeforeCompile;
-    const prevKey = mat.customProgramCacheKey ? mat.customProgramCacheKey() : '';
-    mat.onBeforeCompile = (shader, renderer) => {
-      prev?.call(mat, shader, renderer);
-      Object.assign(shader.uniforms, uniforms);
-      shader.vertexShader = shader.vertexShader
-        .replace('#include <common>', `#include <common>
-          varying vec3 vCoverWorld;`)
-        .replace('#include <project_vertex>', `#include <project_vertex>
-          {
-            vec4 cvP = vec4(transformed, 1.0);
-            #ifdef USE_BATCHING
-              cvP = batchingMatrix * cvP;
-            #endif
-            #ifdef USE_INSTANCING
-              cvP = instanceMatrix * cvP;
-            #endif
-            vCoverWorld = (modelMatrix * cvP).xyz;
-          }`);
-      const lit = chunks();
-      shader.fragmentShader = shader.fragmentShader
-        .replace('#include <lights_pars_begin>', `#include <lights_pars_begin>
-          ${PARS}`)
-        .replace('#include <lights_fragment_begin>', lit.begin)
-        .replace('#include <lights_fragment_end>', lit.end);
-    };
-    const key = `${prevKey}|world-cover`;
-    mat.customProgramCacheKey = () => key;
-    mat.needsUpdate = true;
+    let cvK = null;
+    // The test is made a little way in front of the surface, along its geometry normal.
+    const K = () => cvK || (cvK = worldCover(positionWorld.add(surfaceNormalWorld().mul(faceDirection).mul(U.uCvPush))).toVar('cvK'));
+    addPatch(mat, {
+      key: 'world-cover',
+      setup() { cvK = null; },
+      direct: (c, light) => (light && light.isDirectionalLight ? c.mul(float(1.0).sub(K().x)) : c),
+      indirect: () => { const k = float(1.0).sub(K().y); return { diffuse: k, specular: k }; }
+    });
     return true;
   }
 

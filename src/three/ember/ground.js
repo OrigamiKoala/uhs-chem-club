@@ -20,6 +20,12 @@
  */
 
 import * as THREE from 'three';
+import { addPatch } from '../gpu/patch.js';
+import { noise127, surfaceNormalWorld } from '../gpu/tsl-lib.js';
+import {
+  Fn, If, Loop, float, vec2, vec3, vec4, uniform, uniformArray, texture, materialReference, positionWorld, cameraPosition,
+  cameraViewMatrix, normalize, length, abs, max, min, dot, pow, mix, clamp, smoothstep, select
+} from 'three/tsl';
 
 export const MAX_CONTACT_BOXES = 24;
 export const MAX_CONTACT_CIRCLES = 40;
@@ -42,148 +48,119 @@ function standIn(rgb) {
 export function patchEmberGround(mat) {
   const grey = standIn([128, 128, 128]), flat = standIn([128, 128, 255]), arm = standIn([255, 230, 0]);
   const lumOf = c => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+  const boxes = Array.from({ length: MAX_CONTACT_BOXES }, () => new THREE.Vector4());
+  const circs = Array.from({ length: MAX_CONTACT_CIRCLES }, () => new THREE.Vector4());
   const u = {
-    uEGOn: { value: 0 },
-    uCinderAlb: { value: grey }, uCinderNor: { value: flat }, uCinderArm: { value: arm },
-    uBasaltAlb: { value: grey }, uBasaltNor: { value: flat }, uBasaltArm: { value: arm },
-    uCinderTile: { value: GROUND_TILE.cinder },
-    uBasaltTile: { value: GROUND_TILE.basalt },
+    uEGOn: uniform(0),
+    uCinderAlb: texture(grey), uCinderNor: texture(flat), uCinderArm: texture(arm),
+    uBasaltAlb: texture(grey), uBasaltNor: texture(flat), uBasaltArm: texture(arm),
+    uCinderTile: uniform(GROUND_TILE.cinder),
+    uBasaltTile: uniform(GROUND_TILE.basalt),
     // Divide each photograph by its luminance mean, keeping its own hue (red cinder grains stay red).
-    uCinderGain: { value: 1 / lumOf(GROUND_MEAN.cinder) },
-    uBasaltGain: { value: 1 / lumOf(GROUND_MEAN.basalt) },
-    uContactBox: { value: Array.from({ length: MAX_CONTACT_BOXES }, () => new THREE.Vector4()) },
-    uContactCirc: { value: Array.from({ length: MAX_CONTACT_CIRCLES }, () => new THREE.Vector4()) },
-    uContactN: { value: 0 },
-    uContactCN: { value: 0 }
+    uCinderGain: uniform(1 / lumOf(GROUND_MEAN.cinder)),
+    uBasaltGain: uniform(1 / lumOf(GROUND_MEAN.basalt)),
+    uContactBox: uniformArray(boxes, 'vec4'),
+    uContactCirc: uniformArray(circs, 'vec4'),
+    uContactN: uniform(0, 'int'),
+    uContactCN: uniform(0, 'int')
   };
   mat.userData.groundUniforms = u;
   mat.userData.groundStandIns = [grey, flat, arm];
-  const prev = mat.onBeforeCompile;
-  const prevKey = mat.customProgramCacheKey ? mat.customProgramCacheKey() : '';
-  mat.onBeforeCompile = (shader, renderer) => {
-    prev?.call(mat, shader, renderer);
-    Object.assign(shader.uniforms, u);
-    shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', `#include <common>
-        varying vec3 vEGPos;
-        varying vec3 vEGN;`)
-      .replace('#include <project_vertex>', `#include <project_vertex>
-        vEGPos = (modelMatrix * vec4(transformed, 1.0)).xyz;
-        vEGN = normalize(mat3(modelMatrix) * objectNormal);`);
-    shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', `#include <common>
-        uniform float uEGOn;
-        uniform sampler2D uCinderAlb, uCinderNor, uCinderArm, uBasaltAlb, uBasaltNor, uBasaltArm;
-        uniform float uCinderTile, uBasaltTile, uCinderGain, uBasaltGain;
-        uniform vec4 uContactBox[${MAX_CONTACT_BOXES}];
-        uniform vec4 uContactCirc[${MAX_CONTACT_CIRCLES}];
-        uniform int uContactN, uContactCN;
-        varying vec3 vEGPos;
-        varying vec3 vEGN;
-        float egH(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-        float egNoise(vec2 p) {
-          vec2 i = floor(p), f = fract(p);
-          f = f * f * (3.0 - 2.0 * f);
-          return mix(mix(egH(i), egH(i + vec2(1, 0)), f.x), mix(egH(i + vec2(0, 1)), egH(i + vec2(1, 1)), f.x), f.y);
-        }
-        // Per-fragment ground state, filled once in map_fragment and read by the later chunks.
-        float egRockW = 0.0;
-        float egContact = 0.0;
-        vec3 egArm = vec3(1.0, 0.9, 0.0);
-        vec3 egNorW = vec3(0.0, 1.0, 0.0);
-        const mat2 EG_ROT = mat2(0.8, -0.6, 0.6, 0.8);
 
-        // Whiteout-blended triplanar normal (world space) and albedo/arm for the basalt.
-        void egBasalt(vec3 p, vec3 n, vec3 w, out vec3 alb, out vec3 armv, out vec3 nrm) {
-          vec2 ux = p.zy / uBasaltTile, uy = p.xz / uBasaltTile, uz = p.xy / uBasaltTile;
-          alb = texture2D(uBasaltAlb, ux).rgb * w.x + texture2D(uBasaltAlb, uy).rgb * w.y + texture2D(uBasaltAlb, uz).rgb * w.z;
-          armv = texture2D(uBasaltArm, ux).rgb * w.x + texture2D(uBasaltArm, uy).rgb * w.y + texture2D(uBasaltArm, uz).rgb * w.z;
-          vec3 tx = texture2D(uBasaltNor, ux).xyz * 2.0 - 1.0;
-          vec3 ty = texture2D(uBasaltNor, uy).xyz * 2.0 - 1.0;
-          vec3 tz = texture2D(uBasaltNor, uz).xyz * 2.0 - 1.0;
-          tx = vec3(tx.xy + n.zy, abs(tx.z) * n.x);
-          ty = vec3(ty.xy + n.xz, abs(ty.z) * n.y);
-          tz = vec3(tz.xy + n.xy, abs(tz.z) * n.z);
-          nrm = normalize(tx.zyx * w.x + ty.xzy * w.y + tz.xyz * w.z);
-        }
-
-        float egContactAt(vec3 p) {
-          float c = 0.0;
-          for (int i = 0; i < ${MAX_CONTACT_BOXES}; i++) {
-            if (i >= uContactN) break;
-            vec4 b = uContactBox[i];
-            vec2 d = abs(p.xz - b.xy) - b.zw;
-            float out_ = length(max(d, 0.0)) + min(max(d.x, d.y), 0.0);
-            c = max(c, 1.0 - smoothstep(0.0, 1.6, max(out_, 0.0)));
-          }
-          for (int i = 0; i < ${MAX_CONTACT_CIRCLES}; i++) {
-            if (i >= uContactCN) break;
-            vec4 k = uContactCirc[i];
-            float d = length(p.xz - k.xy) - k.z;
-            c = max(c, (1.0 - smoothstep(0.0, 1.2 + k.z * 0.25, max(d, 0.0))) * k.w);
-          }
-          return c;
-        }`)
-      .replace('#include <map_fragment>', `
-        egContact = egContactAt(vEGPos);
-        if (uEGOn < 0.5) {
-          #include <map_fragment>
-          diffuseColor.rgb *= 1.0 - egContact * 0.4;
-        } else {
-          vec3 n = normalize(vEGN);
-          vec3 p = vEGPos;
-          float dist = length(p - cameraPosition);
-          // Cinder from above, two samples blended in patches, a third far away.
-          vec2 uc = p.xz / uCinderTile;
-          vec2 uc2 = EG_ROT * uc * 0.41 + vec2(0.37, 0.11);
-          float mixA = smoothstep(0.3, 0.7, egNoise(p.xz * 0.11 + 3.0));
-          vec3 cAlb = mix(texture2D(uCinderAlb, uc).rgb, texture2D(uCinderAlb, uc2).rgb, mixA);
-          vec3 cArm = mix(texture2D(uCinderArm, uc).rgb, texture2D(uCinderArm, uc2).rgb, mixA);
-          vec3 cNt = mix(texture2D(uCinderNor, uc).xyz, texture2D(uCinderNor, uc2).xyz, mixA) * 2.0 - 1.0;
-          vec3 far = texture2D(uCinderAlb, EG_ROT * p.xz / (uCinderTile * 9.0)).rgb;
-          cAlb = mix(cAlb, far, smoothstep(35.0, 120.0, dist) * 0.6);
-          vec3 cN = normalize(vec3(cNt.x + n.x, abs(cNt.z) * n.y, cNt.y + n.z));
-          cN = normalize(mix(n, cN, 0.85));
-          // Basalt on every axis.
-          vec3 w = pow(abs(n), vec3(4.0));
-          w /= (w.x + w.y + w.z);
-          vec3 bAlb, bArm, bN;
-          egBasalt(p, n, w, bAlb, bArm, bN);
-          vec3 bFar;
-          { vec3 a2, r2, n2; egBasalt(p * 0.13 + 17.0, n, w, a2, r2, n2); bFar = a2; }
-          bAlb = mix(bAlb, mix(bAlb, bFar, 0.5), smoothstep(25.0, 90.0, dist));
-          // Slope decides the blend; noise frays the edge.
-          float slope = 1.0 - n.y;
-          float fray = (egNoise(p.xz * 0.35) - 0.5) * 0.22 + (egNoise(p.xz * 1.7) - 0.5) * 0.08;
-          egRockW = smoothstep(0.2, 0.42, slope + fray);
-          // The cinder keeps 60% of its own colour: red grains among black, under the paint's grey-brown.
-          cAlb = mix(vec3(dot(cAlb, vec3(0.2126, 0.7152, 0.0722))), cAlb, 0.6);
-          vec3 alb = mix(cAlb * uCinderGain, bAlb * uBasaltGain, egRockW);
-          egArm = mix(cArm, bArm, egRockW);
-          egNorW = normalize(mix(cN, bN, egRockW));
-          // Cavity darkening from the photographs' own occlusion (dirt in every joint and between every stone).
-          alb *= mix(1.0, egArm.r, 0.6);
-          // Contact: a dark, slightly damp band at every wall and standing thing.
-          alb *= 1.0 - egContact * 0.45;
-          diffuseColor.rgb *= clamp(alb, 0.0, 2.2);
-        }`)
-      .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
-        if (uEGOn > 0.5) roughnessFactor = clamp(mix(egArm.g, 0.72, 0.25) - egContact * 0.12, 0.3, 1.0);`)
-      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
-        if (uEGOn > 0.5) normal = normalize((viewMatrix * vec4(egNorW, 0.0)).xyz);`)
-      .replace('#include <aomap_fragment>', `
-        if (uEGOn < 0.5) {
-          #include <aomap_fragment>
-          reflectedLight.indirectDiffuse *= 1.0 - egContact * 0.5;
-        } else {
-          float egAo = mix(1.0, egArm.r, 0.7) * (1.0 - egContact * 0.55);
-          reflectedLight.indirectDiffuse *= egAo;
-          reflectedLight.indirectSpecular *= egAo;
-        }`);
+  const contactAt = p => {
+    const c = float(0.0).toVar();
+    Loop(MAX_CONTACT_BOXES, ({ i }) => {
+      If(i.lessThan(u.uContactN), () => {
+        const b = u.uContactBox.element(i).toVar();
+        const d = abs(p.xz.sub(b.xy)).sub(b.zw).toVar();
+        const out = length(max(d, 0.0)).add(min(max(d.x, d.y), 0.0));
+        c.assign(max(c, float(1.0).sub(smoothstep(0.0, 1.6, max(out, 0.0)))));
+      });
+    });
+    Loop(MAX_CONTACT_CIRCLES, ({ i }) => {
+      If(i.lessThan(u.uContactCN), () => {
+        const k = u.uContactCirc.element(i).toVar();
+        const d = length(p.xz.sub(k.xy)).sub(k.z);
+        c.assign(max(c, float(1.0).sub(smoothstep(0.0, k.z.mul(0.25).add(1.2), max(d, 0.0))).mul(k.w)));
+      });
+    });
+    return c;
   };
-  const key = `${prevKey}|emberGround:v1`;
-  mat.customProgramCacheKey = () => key;
-  mat.needsUpdate = true;
+  // Whiteout-blended triplanar normal (world space) and albedo/arm for the basalt.
+  const basalt = (p, n, w) => {
+    const ux = p.zy.div(u.uBasaltTile), uy = p.xz.div(u.uBasaltTile), uz = p.xy.div(u.uBasaltTile);
+    const tri = t => t.sample(ux).rgb.mul(w.x).add(t.sample(uy).rgb.mul(w.y)).add(t.sample(uz).rgb.mul(w.z));
+    const tn = q => u.uBasaltNor.sample(q).xyz.mul(2.0).sub(1.0);
+    const tx = tn(ux).toVar(), ty = tn(uy).toVar(), tz = tn(uz).toVar();
+    const bx = vec3(tx.xy.add(n.zy), abs(tx.z).mul(n.x));
+    const by = vec3(ty.xy.add(n.xz), abs(ty.z).mul(n.y));
+    const bz = vec3(tz.xy.add(n.xy), abs(tz.z).mul(n.z));
+    return { alb: tri(u.uBasaltAlb), arm: tri(u.uBasaltArm), nrm: normalize(bx.zyx.mul(w.x).add(by.xzy.mul(w.y)).add(bz.xyz.mul(w.z))) };
+  };
+  const rot = q => vec2(q.x.mul(0.8).add(q.y.mul(0.6)), q.x.mul(-0.6).add(q.y.mul(0.8)));   // mat2(0.8, -0.6, 0.6, 0.8) * q
+
+  // Per-fragment ground state, filled by the colour step and read by the later ones.
+  const F = {};
+  // A patch added after this one (Cinder Halo's fused floor) reads the same fields.
+  Object.defineProperty(u, 'fields', { value: F, enumerable: false });
+  const on = () => u.uEGOn.greaterThan(0.5);
+  addPatch(mat, {
+    key: 'emberGround:v1',
+    setup() { for (const k of Object.keys(F)) delete F[k]; },
+    color: c => Fn(() => {
+      const p = positionWorld.toVar('egP');
+      const contact = contactAt(p).toVar('egContact');
+      const rockW = float(0.0).toVar('egRockW');
+      const armV = vec3(1.0, 0.9, 0.0).toVar('egArm');
+      const norW = vec3(0.0, 1.0, 0.0).toVar('egNorW');
+      const out = vec4(c.rgb.mul(float(1.0).sub(contact.mul(0.4))), c.a).toVar();
+      Object.assign(F, { contact, rockW, armV, norW, P: p });
+      If(on(), () => {
+        const n = surfaceNormalWorld().toVar();
+        const dist = length(p.sub(cameraPosition));
+        // Cinder from above, two samples blended in patches, a third far away.
+        const uc = p.xz.div(u.uCinderTile).toVar();
+        const uc2 = rot(uc).mul(0.41).add(vec2(0.37, 0.11)).toVar();
+        const mixA = smoothstep(0.3, 0.7, noise127(p.xz.mul(0.11).add(3.0))).toVar();
+        const cAlb = mix(u.uCinderAlb.sample(uc).rgb, u.uCinderAlb.sample(uc2).rgb, mixA).toVar();
+        const cArm = mix(u.uCinderArm.sample(uc).rgb, u.uCinderArm.sample(uc2).rgb, mixA);
+        const cNt = mix(u.uCinderNor.sample(uc).xyz, u.uCinderNor.sample(uc2).xyz, mixA).mul(2.0).sub(1.0).toVar();
+        const far = u.uCinderAlb.sample(rot(p.xz).div(u.uCinderTile.mul(9.0))).rgb;
+        cAlb.assign(mix(cAlb, far, smoothstep(35.0, 120.0, dist).mul(0.6)));
+        const cN = normalize(mix(n, normalize(vec3(cNt.x.add(n.x), abs(cNt.z).mul(n.y), cNt.y.add(n.z))), 0.85));
+        // Basalt on every axis.
+        const w0 = pow(abs(n), vec3(4.0));
+        const w = w0.div(w0.x.add(w0.y).add(w0.z)).toVar();
+        const B = basalt(p, n, w);
+        const bFar = basalt(p.mul(0.13).add(17.0), n, w).alb;
+        const bAlb = mix(B.alb, mix(B.alb, bFar, 0.5), smoothstep(25.0, 90.0, dist));
+        // Slope decides the blend; noise frays the edge.
+        const slope = float(1.0).sub(n.y);
+        const fray = noise127(p.xz.mul(0.35)).sub(0.5).mul(0.22).add(noise127(p.xz.mul(1.7)).sub(0.5).mul(0.08));
+        rockW.assign(smoothstep(0.2, 0.42, slope.add(fray)));
+        // The cinder keeps 60% of its own colour: red grains among black, under the paint's grey-brown.
+        cAlb.assign(mix(vec3(dot(cAlb, vec3(0.2126, 0.7152, 0.0722))), cAlb, 0.6));
+        const alb = mix(cAlb.mul(u.uCinderGain), bAlb.mul(u.uBasaltGain), rockW).toVar();
+        armV.assign(mix(cArm, B.arm, rockW));
+        norW.assign(normalize(mix(cN, B.nrm, rockW)));
+        // Cavity darkening from the photographs' own occlusion (dirt in every joint and between every stone).
+        alb.mulAssign(mix(1.0, armV.r, 0.6));
+        // Contact: a dark, slightly damp band at every wall and standing thing.
+        alb.mulAssign(float(1.0).sub(contact.mul(0.45)));
+        // With the photographs on, the material's own map is not read (it was a stand-in all along).
+        out.assign(vec4(materialReference('color', 'color').mul(clamp(alb, 0.0, 2.2)), 1.0));
+      });
+      return out;
+    })(),
+    roughness: r => Fn(() => (F.contact ? select(on(), clamp(mix(F.armV.g, 0.72, 0.25).sub(F.contact.mul(0.12)), 0.3, 1.0), r) : r))(),
+    normal: n => Fn(() => (F.contact ? select(on(), normalize(cameraViewMatrix.mul(vec4(F.norW, 0.0)).xyz), n) : n))(),
+    ...(mat.aoMap ? { ao: a => select(on(), float(1.0), a) } : {}),
+    indirect: () => {
+      if (!F.contact) return {};
+      const egAo = mix(1.0, F.armV.r, 0.7).mul(float(1.0).sub(F.contact.mul(0.55)));
+      return { diffuse: select(on(), egAo, float(1.0).sub(F.contact.mul(0.5))), specular: select(on(), egAo, float(1.0)) };
+    }
+  });
   return u;
 }
 
@@ -201,8 +178,8 @@ export function setEmberContacts(mat, { boxes = [], circles = [] }) {
   const u = mat?.userData.groundUniforms;
   if (!u) return;
   const nb = Math.min(boxes.length, MAX_CONTACT_BOXES), nc = Math.min(circles.length, MAX_CONTACT_CIRCLES);
-  for (let i = 0; i < nb; i++) u.uContactBox.value[i].set(...boxes[i]);
-  for (let i = 0; i < nc; i++) u.uContactCirc.value[i].set(...circles[i]);
+  for (let i = 0; i < nb; i++) u.uContactBox.array[i].set(...boxes[i]);
+  for (let i = 0; i < nc; i++) u.uContactCirc.array[i].set(...circles[i]);
   u.uContactN.value = nb;
   u.uContactCN.value = nc;
 }

@@ -77,7 +77,7 @@ function inSlot(tex, old, scale) {
  *
  * @param {THREE.MeshStandardMaterial} mat
  * @param {{diff, nor, arm}} pack
- * @param {{ scale?: number|[number, number], normalScale?: number, renderer?: THREE.WebGLRenderer,
+ * @param {{ scale?: number|[number, number], normalScale?: number, renderer?: THREE.WebGPURenderer,
  *           albedo?: boolean, aoIntensity?: number }} opts
  *   albedo false keeps the material's own colour map (a pack used for its relief only).
  */
@@ -110,7 +110,7 @@ export function dressFromPack(mat, pack, { scale = 1, normalScale = null, render
  *
  * @param {Array<{ name: string, arm?: boolean, mats: Array<[THREE.Material, object]> }>} plan
  *   one entry per pack; `mats` pairs each material with its `dressFromPack` options
- * @param {{ base: string, renderer: THREE.WebGLRenderer, own?: (...t) => void, isLive?: () => boolean }} opts
+ * @param {{ base: string, renderer: THREE.WebGPURenderer, own?: (...t) => void, isLive?: () => boolean }} opts
  *   `isLive` false (the world was disposed while the pack was in flight) skips the dressing
  * @returns {Promise<void>} settles when every pack has landed or failed
  */

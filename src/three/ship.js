@@ -48,6 +48,7 @@ import { buildStairwellRoom } from "./ship/rooms/stairwell.js";
 import { buildCommsRoom } from "./ship/rooms/comms.js";
 import { buildAirlockRoom } from "./ship/rooms/airlock.js";
 import { buildFurnaceRoom } from "./ship/rooms/furnace.js";
+import { PointSprites } from "./gpu/points.js";
 
 export { CLUB_BOARD_POS, BRIDGE_STAND };
 
@@ -195,7 +196,7 @@ export class ShipInterior {
       color: 0xc9a46a, size: 0.022, transparent: true,
       opacity: 0.28, blending: THREE.NormalBlending, depthWrite: false
     });
-    this.dustParticles = new THREE.Points(dGeo, dMat);
+    this.dustParticles = new PointSprites(dGeo, dMat);
     this.dustParticles.userData.phys = 'ambient';
     this.group.add(this.dustParticles);
   }
@@ -430,7 +431,7 @@ export class ShipInterior {
     }
 
     if (this.dustParticles) {
-      const pos = this.dustParticles.geometry.attributes.position;
+      const pos = this.dustParticles.points.attributes.position;
       for (let i = 0; i < pos.count; i++) {
         let y = pos.getY(i) - delta * 0.05;
         if (y < 0.2) y = CEIL.room - 0.3;

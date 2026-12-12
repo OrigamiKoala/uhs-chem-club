@@ -25,6 +25,15 @@
  */
 
 import * as THREE from 'three';
+import { veilCelestial } from '../materials/celestial.js';
+import { skyMaterial, uniforms, fbm } from '../gpu/sky.js';
+import { addPatch } from '../gpu/patch.js';
+import { outputTransform } from '../gpu/renderer.js';
+import {
+  Fn, If, Loop, reference, output, float, vec2, vec3, vec4, max, dot, mix, smoothstep, pow, exp, abs, sin, cos,
+  atan, acos, fract, floor, normalize, clamp, step, fwidth, length, positionWorld, positionLocal, cameraPosition,
+  cameraProjectionMatrix, cameraViewMatrix, screenCoordinate
+} from 'three/tsl';
 import { createPlanetMaterial } from '../materials/celestial.js';
 import { SKY_RENDER_ORDER } from '../sky-order.js';
 
@@ -49,225 +58,182 @@ export const TSKY = {
   rockShade: new THREE.Color('#6f7176')
 };
 
-/** One uniforms object, referenced by every patched material. */
-export const tallowSkyUniforms = {
-  uTSunDir: { value: TALLOW_SUN },
-  uTZenith: { value: TSKY.zenith },
-  uTUpper: { value: TSKY.upper },
-  uTHorizon: { value: TSKY.horizon },
-  uTHaze: { value: TSKY.haze },
-  uTGround: { value: TSKY.ground },
-  uTSunGlow: { value: TSKY.sunGlow },
-  uTSunCol: { value: TSKY.sun },
-  uTVeil: { value: TSKY.veil },
-  uTRock: { value: TSKY.rock },
-  uTRockShade: { value: TSKY.rockShade },
-  uTTime: { value: 0 },
-  uTGain: { value: 1.0 }
-};
+/** One uniforms object, referenced by every patched material (TSL uniform nodes: `.value` as before). */
+export const tallowSkyUniforms = uniforms({
+  uTSunDir: TALLOW_SUN,
+  uTZenith: TSKY.zenith,
+  uTUpper: TSKY.upper,
+  uTHorizon: TSKY.horizon,
+  uTHaze: TSKY.haze,
+  uTGround: TSKY.ground,
+  uTSunGlow: TSKY.sunGlow,
+  uTSunCol: TSKY.sun,
+  uTVeil: TSKY.veil,
+  uTRock: TSKY.rock,
+  uTRockShade: TSKY.rockShade,
+  uTTime: 0,
+  uTGain: 1.0
+});
+const U = tallowSkyUniforms;
 
-export const TALLOW_SKY_GLSL = /* glsl */ `
-  uniform vec3 uTSunDir;
-  uniform vec3 uTZenith;
-  uniform vec3 uTUpper;
-  uniform vec3 uTHorizon;
-  uniform vec3 uTHaze;
-  uniform vec3 uTGround;
-  uniform vec3 uTSunGlow;
-  uniform vec3 uTSunCol;
-  uniform vec3 uTVeil;
-  uniform vec3 uTRock;
-  uniform vec3 uTRockShade;
-  uniform float uTTime;
-  uniform float uTGain;
+export const tHash = Fn(([p]) => fract(sin(dot(p, vec2(127.1, 311.7))).mul(43758.5453)))
+  .setLayout({ name: 'tHash', type: 'float', inputs: [{ name: 'p', type: 'vec2' }] });
+export const tNoise = Fn(([p_immutable]) => {
+  const p = vec2(p_immutable);
+  const i = floor(p);
+  const f0 = fract(p);
+  const f = f0.mul(f0).mul(f0.mul(-2.0).add(3.0));
+  return mix(mix(tHash(i), tHash(i.add(vec2(1.0, 0.0))), f.x), mix(tHash(i.add(vec2(0.0, 1.0))), tHash(i.add(vec2(1.0, 1.0))), f.x), f.y);
+}).setLayout({ name: 'tNoise', type: 'float', inputs: [{ name: 'p', type: 'vec2' }] });
+export const tFbm = Fn(([p]) => fbm(tNoise, p, { octaves: 5, shift: 3.1 }))
+  .setLayout({ name: 'tFbm', type: 'float', inputs: [{ name: 'p', type: 'vec2' }] });
+// Ridged fbm: sharp crests, the silhouette of eroded rock.
+const tRidge = Fn(([p_immutable]) => {
+  const p = vec2(p_immutable).toVar();
+  const s = float(0.0).toVar();
+  const a = float(0.55).toVar();
+  const w = float(1.0).toVar();
+  Loop(6, () => {
+    const n = float(1.0).sub(abs(tNoise(p).mul(2.0).sub(1.0))).toVar();
+    n.mulAssign(n);
+    s.addAssign(a.mul(n).mul(w));
+    w.assign(clamp(n.mul(1.6), 0.0, 1.0));
+    // mat2(1.7, 1.1, -1.1, 1.7) * p, column-major
+    p.assign(vec2(p.x.mul(1.7).sub(p.y.mul(1.1)), p.x.mul(1.1).add(p.y.mul(1.7))).add(5.3));
+    a.mulAssign(0.5);
+  });
+  return s;
+}).setLayout({ name: 'tRidge', type: 'float', inputs: [{ name: 'p', type: 'vec2' }] });
 
-  float tHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-  float tNoise(vec2 p) {
-    vec2 i = floor(p), f = fract(p);
-    f = f * f * (3.0 - 2.0 * f);
-    return mix(mix(tHash(i), tHash(i + vec2(1.0, 0.0)), f.x),
-               mix(tHash(i + vec2(0.0, 1.0)), tHash(i + vec2(1.0, 1.0)), f.x), f.y);
-  }
-  float tFbm(vec2 p) {
-    float s = 0.0, a = 0.5;
-    for (int i = 0; i < 5; i++) { s += a * tNoise(p); p = mat2(1.6, 1.2, -1.2, 1.6) * p + 3.1; a *= 0.5; }
-    return s;
-  }
-  // Ridged fbm: sharp crests, the silhouette of eroded rock.
-  float tRidge(vec2 p) {
-    float s = 0.0, a = 0.55, w = 1.0;
-    for (int i = 0; i < 6; i++) {
-      float n = 1.0 - abs(tNoise(p) * 2.0 - 1.0);
-      n *= n;
-      s += a * n * w;
-      w = clamp(n * 1.6, 0.0, 1.0);
-      p = mat2(1.7, 1.1, -1.1, 1.7) * p + 5.3;
-      a *= 0.5;
-    }
-    return s;
-  }
+// Airlight toward d: gradient, horizon haze band, forward scatter through the veil.
+export const tlAir = Fn(([d]) => {
+  const h = d.y.toVar();
+  const hp = max(h, 0.0);
+  const mu = dot(d, U.uTSunDir).toVar();
+  const muc = max(mu, 0.0).toVar();
+  const col = mix(U.uTHorizon, U.uTUpper, smoothstep(0.0, 0.35, pow(hp, 0.75))).toVar();
+  col.assign(mix(col, U.uTZenith, smoothstep(0.3, 1.0, hp)));
+  // The haze that lies on every salt pan's horizon.
+  col.assign(mix(col, U.uTHaze, exp(abs(h).mul(-26.0)).mul(0.6)));
+  // A veiled sun lights a great patch of sky, not a point.
+  col.addAssign(U.uTSunGlow.mul(pow(muc, 4.0).mul(0.42).add(pow(muc, 24.0).mul(0.7)).add(pow(muc, 260.0).mul(1.3))));
+  // The 22-degree halo: ice prisms in the veil. Faintly red on its inner edge.
+  const ang = acos(clamp(mu, -1.0, 1.0)).toVar();
+  const halo = exp(pow(ang.sub(0.3840).div(0.0135), 2.0).negate());
+  const inner = exp(pow(ang.sub(0.3740).div(0.008), 2.0).negate());
+  col.addAssign(U.uTSunGlow.mul(halo).mul(0.22).add(vec3(0.09, 0.03, 0.0).mul(inner)).mul(smoothstep(-0.05, 0.1, h)));
+  // Anti-solar side a shade cooler.
+  const anti = max(dot(normalize(d.xz.add(1e-5)), normalize(U.uTSunDir.xz)).negate(), 0.0);
+  col.mulAssign(float(1.0).sub(anti.mul(0.08).mul(smoothstep(-0.05, 0.5, h))));
+  If(h.lessThan(0.0), () => { col.assign(mix(col, U.uTGround, smoothstep(0.0, 0.18, h.negate()).mul(0.55))); });
+  return col.mul(U.uTGain);
+});
 
-  // Airlight toward d: gradient, horizon haze band, forward scatter through the veil.
-  vec3 tlAir(vec3 d) {
-    float h = d.y;
-    float hp = max(h, 0.0);
-    float mu = dot(d, uTSunDir);
-    float muc = max(mu, 0.0);
-    vec3 col = mix(uTHorizon, uTUpper, smoothstep(0.0, 0.35, pow(hp, 0.75)));
-    col = mix(col, uTZenith, smoothstep(0.3, 1.0, hp));
-    // The haze that lies on every salt pan's horizon.
-    col = mix(col, uTHaze, exp(-abs(h) * 26.0) * 0.6);
-    // A veiled sun lights a great patch of sky, not a point.
-    col += uTSunGlow * (pow(muc, 4.0) * 0.42 + pow(muc, 24.0) * 0.7 + pow(muc, 260.0) * 1.3);
-    // The 22-degree halo: ice prisms in the veil. Faintly red on its inner edge.
-    float ang = acos(clamp(mu, -1.0, 1.0));
-    float halo = exp(-pow((ang - 0.3840) / 0.0135, 2.0));
-    float inner = exp(-pow((ang - 0.3740) / 0.008, 2.0));
-    col += (uTSunGlow * halo * 0.22 + vec3(0.09, 0.03, 0.0) * inner) * smoothstep(-0.05, 0.1, h);
-    // Anti-solar side a shade cooler.
-    float anti = max(-dot(normalize(d.xz + 1e-5), normalize(uTSunDir.xz)), 0.0);
-    col *= 1.0 - anti * 0.08 * smoothstep(-0.05, 0.5, h);
-    if (h < 0.0) col = mix(col, uTGround, smoothstep(0.0, 0.18, -h) * 0.55);
-    return col * uTGain;
-  }
+// One ridgeline of the ranges, as a function of azimuth: its height, and the slope of its crest.
+function ridgeLine(az, scale, shift, base, lo, hi, sector, power, eps) {
+  const c = vec2(cos(az), sin(az));
+  const h = float(base).add(float(lo).add(sector.mul(hi)).mul(pow(tRidge(c.mul(scale).add(shift)), power))).toVar();
+  const hA = float(base).add(float(lo).add(sector.mul(hi)).mul(pow(tRidge(vec2(cos(az.add(eps)), sin(az.add(eps))).mul(scale).add(shift)), power)));
+  return { h, slope: hA.sub(h).div(eps) };
+}
 
-  // The ranges on the horizon: two ridgelines as functions of azimuth. Returns
-  // coverage in .a and lit, hazed rock in .rgb. Only called near the horizon.
-  vec4 tlRanges(vec3 d) {
-    float e = d.y;
-    if (e > 0.075 || e < -0.03) return vec4(0.0);
-    vec2 hz = normalize(d.xz + 1e-6);
-    float az = atan(hz.y, hz.x);
-    vec2 c = vec2(cos(az), sin(az));
-    vec2 sunH = normalize(uTSunDir.xz);
-    vec4 outc = vec4(0.0);
+// The ranges on the horizon: two ridgelines as functions of azimuth. Returns
+// coverage in .a and lit, hazed rock in .rgb. Only called near the horizon.
+const tlRanges = Fn(([d]) => {
+  const e = d.y.toVar();
+  const outc = vec4(0.0).toVar();
+  If(e.lessThanEqual(0.075).and(e.greaterThanEqual(-0.03)), () => {
+    const hz = normalize(d.xz.add(1e-6)).toVar();
+    const az = atan(hz.y, hz.x).toVar();
+    const c = vec2(cos(az), sin(az)).toVar();
+    const sunH = normalize(U.uTSunDir.xz).toVar();
+    const tang = vec2(hz.y.negate(), hz.x);
+    const aa = fwidth(e).mul(1.2).add(1e-5).toVar();
 
     // FAR RANGE: long, high, sharp, and almost all air.
     {
-      float sector = smoothstep(0.25, 0.7, tNoise(c * 1.7 + 11.0));
-      float r0 = tRidge(c * 3.2 + 4.0);
-      float h = 0.006 + (0.012 + 0.036 * sector) * pow(r0, 1.35);
-      float eps = 0.004;
-      float ra = tRidge(vec2(cos(az + eps), sin(az + eps)) * 3.2 + 4.0);
-      float hA = 0.006 + (0.012 + 0.036 * sector) * pow(ra, 1.35);
-      float slope = (hA - h) / eps;
-      float aa = fwidth(e) * 1.2 + 1e-5;
-      float cov = (1.0 - smoothstep(h - aa, h + aa, e));
-      if (cov > 0.0) {
+      const sector = smoothstep(0.25, 0.7, tNoise(c.mul(1.7).add(11.0)));
+      const { h, slope } = ridgeLine(az, 3.2, 4.0, 0.006, 0.012, 0.036, sector, 1.35, 0.004);
+      const cov = float(1.0).sub(smoothstep(h.sub(aa), h.add(aa), e)).toVar();
+      If(cov.greaterThan(0.0), () => {
         // The face we see points back at us, turned by the ridge's lean.
-        vec2 tang = vec2(-hz.y, hz.x);
-        float gully = tFbm(vec2(az * 140.0, e * 420.0)) - 0.5;
-        vec2 fn = normalize(-hz + tang * clamp(-slope * 0.9 + gully * 1.4, -2.0, 2.0));
-        float lit = clamp(dot(fn, sunH) * 0.8 + 0.35, 0.0, 1.0);
-        vec3 rock = mix(uTRockShade, uTRock * uTSunCol, lit) * (0.82 + 0.3 * tFbm(vec2(az * 40.0, e * 90.0)));
-        float depth = 1.0 - clamp(e / max(h, 1e-4), 0.0, 1.0);
-        float haze = 0.74 + 0.2 * depth;
-        vec3 col = mix(rock * uTGain, tlAir(vec3(d.x, max(e, 0.004), d.z)), haze);
-        outc = vec4(col, cov);
-      }
+        const gully = tFbm(vec2(az.mul(140.0), e.mul(420.0))).sub(0.5);
+        const fn = normalize(hz.negate().add(tang.mul(clamp(slope.mul(-0.9).add(gully.mul(1.4)), -2.0, 2.0))));
+        const lit = clamp(dot(fn, sunH).mul(0.8).add(0.35), 0.0, 1.0);
+        const rock = mix(U.uTRockShade, U.uTRock.mul(U.uTSunCol), lit).mul(tFbm(vec2(az.mul(40.0), e.mul(90.0))).mul(0.3).add(0.82));
+        const depth = float(1.0).sub(clamp(e.div(max(h, 1e-4)), 0.0, 1.0));
+        const col = mix(rock.mul(U.uTGain), tlAir(vec3(d.x, max(e, 0.004), d.z)), depth.mul(0.2).add(0.74));
+        outc.assign(vec4(col, cov));
+      });
     }
     // NEAR RANGE: lower, broken into separate massifs, a little less air.
     {
-      float sector = smoothstep(0.45, 0.72, tNoise(c * 2.6 - 7.0));
-      float r0 = tRidge(c * 6.0 - 2.0);
-      float h = -0.004 + (0.006 + 0.024 * sector) * pow(r0, 1.6);
-      float eps = 0.003;
-      float ra = tRidge(vec2(cos(az + eps), sin(az + eps)) * 6.0 - 2.0);
-      float hA = -0.004 + (0.006 + 0.024 * sector) * pow(ra, 1.6);
-      float slope = (hA - h) / eps;
-      float aa = fwidth(e) * 1.2 + 1e-5;
-      float cov = (1.0 - smoothstep(h - aa, h + aa, e)) * step(0.0, h);
-      if (cov > 0.0) {
-        vec2 tang = vec2(-hz.y, hz.x);
-        float gully = tFbm(vec2(az * 260.0, e * 700.0)) - 0.5;
-        vec2 fn = normalize(-hz + tang * clamp(-slope * 1.2 + gully * 1.8, -2.5, 2.5));
-        float lit = clamp(dot(fn, sunH) * 0.85 + 0.3, 0.0, 1.0);
+      const sector = smoothstep(0.45, 0.72, tNoise(c.mul(2.6).sub(7.0)));
+      const { h, slope } = ridgeLine(az, 6.0, -2.0, -0.004, 0.006, 0.024, sector, 1.6, 0.003);
+      const cov = float(1.0).sub(smoothstep(h.sub(aa), h.add(aa), e)).mul(step(0.0, h)).toVar();
+      If(cov.greaterThan(0.0), () => {
+        const gully = tFbm(vec2(az.mul(260.0), e.mul(700.0))).sub(0.5);
+        const fn = normalize(hz.negate().add(tang.mul(clamp(slope.mul(-1.2).add(gully.mul(1.8)), -2.5, 2.5))));
+        const lit = clamp(dot(fn, sunH).mul(0.85).add(0.3), 0.0, 1.0);
         // Strata: bands of paler and darker rock at fixed elevations.
-        float band = tNoise(vec2(az * 3.0, e * 900.0));
-        vec3 rock = mix(uTRockShade * 0.9, uTRock * uTSunCol * 1.05, lit) * (0.78 + 0.28 * band);
-        float depth = 1.0 - clamp(e / max(h, 1e-4), 0.0, 1.0);
-        float haze = 0.56 + 0.3 * depth;
-        vec3 col = mix(rock * uTGain, tlAir(vec3(d.x, max(e, 0.003), d.z)), haze);
-        outc = vec4(mix(outc.rgb, col, cov), max(outc.a, cov));
-      }
+        const band = tNoise(vec2(az.mul(3.0), e.mul(900.0)));
+        const rock = mix(U.uTRockShade.mul(0.9), U.uTRock.mul(U.uTSunCol).mul(1.05), lit).mul(band.mul(0.28).add(0.78));
+        const depth = float(1.0).sub(clamp(e.div(max(h, 1e-4)), 0.0, 1.0));
+        const col = mix(rock.mul(U.uTGain), tlAir(vec3(d.x, max(e, 0.003), d.z)), depth.mul(0.3).add(0.56));
+        outc.assign(vec4(mix(outc.rgb, col, cov), max(outc.a, cov)));
+      });
     }
-    return outc;
-  }
+  });
+  return outc;
+});
 
-  vec3 tlSky(vec3 d) {
-    vec3 col = tlAir(d);
-    float mu = dot(d, uTSunDir);
-    // Within a third of a degree of the horizon the veil's coverage is under a
-    // thousandth: the mirror flats and the mirage look there, so skip its noise.
-    if (d.y > 0.006) {
-      // The veil: a milky sheet with slow structure, brighter toward the sun.
-      vec2 p = d.xz / (d.y + 0.12) * 1.1;
-      p = mat2(0.87, 0.49, -0.49, 0.87) * p;
-      float sheet = tFbm(p * 0.7 + vec2(uTTime * 0.003, 0.0));
-      float fibre = tFbm(vec2(p.x * 0.35, p.y * 3.2) + vec2(uTTime * 0.006, 1.7));
-      float cov = (0.22 + 0.3 * smoothstep(0.35, 0.8, sheet) + 0.18 * smoothstep(0.55, 0.85, fibre))
-                  * smoothstep(0.0, 0.18, d.y);
-      float lit = 0.75 + 0.6 * pow(max(mu, 0.0), 5.0);
-      col = mix(col, uTVeil * lit * uTGain, cov * 0.5);
-    }
-    // The sun through the veil: a white-hot core and a wide soft skirt.
-    float core = smoothstep(0.99985, 0.99993, mu);
-    float skirt = smoothstep(0.9990, 0.99993, mu);
-    col += uTSunCol * (core * 7.0 + skirt * 1.4) * uTGain;
-    vec4 r = tlRanges(d);
-    col = mix(col, r.rgb, r.a);
-    return col;
-  }
+export const tlSky = Fn(([d]) => {
+  const col = tlAir(d).toVar();
+  const mu = dot(d, U.uTSunDir).toVar();
+  // Within a third of a degree of the horizon the veil's coverage is under a
+  // thousandth: the mirror flats and the mirage look there, so skip its noise.
+  If(d.y.greaterThan(0.006), () => {
+    // The veil: a milky sheet with slow structure, brighter toward the sun.
+    const p0 = d.xz.div(d.y.add(0.12)).mul(1.1);
+    // mat2(0.87, 0.49, -0.49, 0.87) * p, column-major
+    const p = vec2(p0.x.mul(0.87).sub(p0.y.mul(0.49)), p0.x.mul(0.49).add(p0.y.mul(0.87))).toVar();
+    const sheet = tFbm(p.mul(0.7).add(vec2(U.uTTime.mul(0.003), 0.0)));
+    const fibre = tFbm(vec2(p.x.mul(0.35), p.y.mul(3.2)).add(vec2(U.uTTime.mul(0.006), 1.7)));
+    const cov = float(0.22).add(smoothstep(0.35, 0.8, sheet).mul(0.3)).add(smoothstep(0.55, 0.85, fibre).mul(0.18))
+      .mul(smoothstep(0.0, 0.18, d.y));
+    const lit = pow(max(mu, 0.0), 5.0).mul(0.6).add(0.75);
+    col.assign(mix(col, U.uTVeil.mul(lit).mul(U.uTGain), cov.mul(0.5)));
+  });
+  // The sun through the veil: a white-hot core and a wide soft skirt.
+  const core = smoothstep(0.99985, 0.99993, mu);
+  const skirt = smoothstep(0.9990, 0.99993, mu);
+  col.addAssign(U.uTSunCol.mul(core.mul(7.0).add(skirt.mul(1.4))).mul(U.uTGain));
+  const r = tlRanges(d).toVar();
+  col.assign(mix(col, r.rgb, r.a));
+  return col;
+});
 
-  // The haze a surface fades into, seen along d: the air in that azimuth.
-  vec3 tlHaze(vec3 d) {
-    return tlAir(normalize(vec3(d.x, clamp(d.y, -0.03, 0.05), d.z)));
-  }
-
-  vec3 tlOut(vec3 c) {
-    #ifdef TONE_MAPPING
-      c = toneMapping(c);
-    #endif
-    return linearToOutputTexel(vec4(c, 1.0)).rgb;
-  }
-`;
+// The haze a surface fades into, seen along d: the air in that azimuth.
+export const tlHaze = Fn(([d]) => tlAir(normalize(vec3(d.x, clamp(d.y, -0.03, 0.05), d.z))));
 
 /** Haze tuning. Salt-pan air is clear; the distance does the work. */
-export const tallowHazeUniforms = {
-  uTHazeBase: { value: -4.0 },
-  uTHazeScale: { value: 90.0 },
-  uTHazeHeightAmt: { value: 0.6 }
-};
+export const tallowHazeUniforms = uniforms({
+  uTHazeBase: -4.0,
+  uTHazeScale: 90.0,
+  uTHazeHeightAmt: 0.6
+});
 
 /** A dome always centred on the camera that draws it. */
 export function createTallowSkyDome(radius = 900) {
-  const mat = new THREE.ShaderMaterial({
-    uniforms: tallowSkyUniforms,
-    side: THREE.BackSide,
-    depthWrite: false,
-    fog: false,
-    vertexShader: /* glsl */ `
-      varying vec3 vDir;
-      void main() {
-        vDir = position;
-        vec4 wp = vec4(cameraPosition + position, 1.0);
-        gl_Position = projectionMatrix * viewMatrix * wp;
-        gl_Position.z = gl_Position.w * 0.999999;
-      }
-    `,
-    fragmentShader: /* glsl */ `
-      ${TALLOW_SKY_GLSL}
-      varying vec3 vDir;
-      void main() {
-        vec3 d = normalize(vDir);
-        vec3 c = tlSky(d);
-        c += (tHash(gl_FragCoord.xy + fract(uTTime)) - 0.5) / 255.0;
-        gl_FragColor = vec4(c, 1.0);
-        #include <tonemapping_fragment>
-        #include <colorspace_fragment>
-      }
-    `
-  });
+  const mat = skyMaterial(d => {
+    const c = tlSky(d).toVar();
+    return c.add(tHash(screenCoordinate.xy.add(fract(U.uTTime))).sub(0.5).div(255.0));
+  }, { name: 'tallow-sky', farPlane: false });
+  // Centred on the camera: the world position is the camera's plus the dome's own, pinned to the far plane.
+  mat.vertexNode = Fn(() => {
+    const p = cameraProjectionMatrix.mul(cameraViewMatrix).mul(vec4(cameraPosition.add(positionLocal), 1.0));
+    return vec4(p.x, p.y, p.w.mul(0.999999), p.w);
+  })();
   const mesh = new THREE.Mesh(new THREE.SphereGeometry(radius, 64, 40), mat);
   mesh.frustumCulled = false;
   // DRAWN LAST OF THE OPAQUES, NOT FIRST. The dome sits at the far plane and
@@ -284,78 +250,38 @@ export function createTallowSkyDome(radius = 900) {
 }
 
 /**
- * The fog-replacement GLSL, shared by `applyTallowAir` and by any hand-written
- * material (the terrain) that wants to finish itself the same way.
+ * Tallow's air in place of three's fog, for a material drawn in `builder`'s scene: distance and height haze in
+ * the colour of the sky along the view, mixed in after tone mapping as three's fog was. `before(rgb)` may change
+ * the colour first (the terrain's mirror flats).
  */
-export const TALLOW_FOG_PARS = /* glsl */ `
-  uniform vec3 fogColor;
-  uniform float fogNear;
-  uniform float fogFar;
-  uniform float uTHazeBase;
-  uniform float uTHazeScale;
-  uniform float uTHazeHeightAmt;
-  varying float vFogDepth;
-  varying vec3 vFogWorld;
-  ${TALLOW_SKY_GLSL}
-`;
-export const TALLOW_FOG_APPLY = /* glsl */ `
-  {
-    vec3 tV = vFogWorld - cameraPosition;
-    float tDist = length(tV);
-    vec3 tDir = tV / max(tDist, 1e-4);
-    float tFd = max(tDist - fogNear, 0.0) / max(fogFar - fogNear, 1.0);
-    float tH = 0.5 * (vFogWorld.y + cameraPosition.y);
-    float tThin = exp(-max(tH - uTHazeBase, 0.0) / uTHazeScale);
-    float tAmt = (1.15 * tFd + 1.25 * tFd * tFd) * mix(1.0, tThin, uTHazeHeightAmt);
-    float tFog = 1.0 - exp(-tAmt);
+export function tallowFogNode(builder, before = null) {
+  const fogObj = builder.scene.fog;
+  const fogNear = reference('near', 'float', fogObj);
+  const fogFar = reference('far', 'float', fogObj);
+  const H = tallowHazeUniforms;
+  return Fn(() => {
+    const rgb = output.rgb.toVar();
+    if (before) before(rgb);
+    const tV = positionWorld.sub(cameraPosition).toVar();
+    const tDist = length(tV).toVar();
+    const tDir = tV.div(max(tDist, 1e-4));
+    const tFd = max(tDist.sub(fogNear), 0.0).div(max(fogFar.sub(fogNear), 1.0)).toVar();
+    const tH = positionWorld.y.add(cameraPosition.y).mul(0.5);
+    const tThin = exp(max(tH.sub(H.uTHazeBase), 0.0).negate().div(H.uTHazeScale));
+    const tAmt = tFd.mul(1.15).add(tFd.mul(tFd).mul(1.25)).mul(mix(1.0, tThin, H.uTHazeHeightAmt));
+    const tFog = float(1.0).sub(exp(tAmt.negate())).toVar();
     // The first dozen metres carry under half a code value of air: skip the
     // sky evaluation for them, which is most of the ground at the feet.
-    if (tFog > 0.002) gl_FragColor.rgb = mix(gl_FragColor.rgb, tlOut(tlHaze(tDir)), tFog);
-  }
-`;
-
-/** Patch the vertex side of a material so the fog knows where the surface is. */
-export function patchFogVertex(vs) {
-  return vs
-    .replace('#include <fog_pars_vertex>', `
-      #ifdef USE_FOG
-        varying float vFogDepth;
-        varying vec3 vFogWorld;
-      #endif`)
-    .replace('#include <fog_vertex>', `
-      #ifdef USE_FOG
-        vFogDepth = - mvPosition.z;
-        vec4 tFogP = vec4(transformed, 1.0);
-        #ifdef USE_INSTANCING
-          tFogP = instanceMatrix * tFogP;
-        #endif
-        vFogWorld = (modelMatrix * tFogP).xyz;
-      #endif`);
+    If(tFog.greaterThan(0.002), () => { rgb.assign(mix(rgb, outputTransform(tlHaze(tDir)), tFog)); });
+    return vec4(rgb, output.a);
+  })();
 }
 
-/** Replace a material's fog with Tallow's air. Chains an existing onBeforeCompile. */
+/** Replace a material's fog with Tallow's air. Stacks with any other patch. */
 export function applyTallowAir(mat) {
-  if (!mat || mat.userData.tallowAir || mat.isShaderMaterial || mat.fog === false) return;
+  if (!mat || mat.userData.tallowAir || mat.fog === false || mat.isNodeMaterial && !mat.isMeshStandardNodeMaterial) return;
   mat.userData.tallowAir = true;
-  const prev = mat.onBeforeCompile;
-  const prevKey = mat.customProgramCacheKey ? mat.customProgramCacheKey() : '';
-  mat.onBeforeCompile = (shader, renderer) => {
-    prev?.call(mat, shader, renderer);
-    Object.assign(shader.uniforms, tallowSkyUniforms, tallowHazeUniforms);
-    shader.vertexShader = patchFogVertex(shader.vertexShader);
-    shader.fragmentShader = shader.fragmentShader
-      .replace('#include <fog_pars_fragment>', `
-        #ifdef USE_FOG
-          ${TALLOW_FOG_PARS}
-        #endif`)
-      .replace('#include <fog_fragment>', `
-        #ifdef USE_FOG
-          ${TALLOW_FOG_APPLY}
-        #endif`);
-  };
-  const key = `${prevKey}|tallow-air`;
-  mat.customProgramCacheKey = () => key;
-  mat.needsUpdate = true;
+  addPatch(mat, { key: 'tallow-air', fog: builder => tallowFogNode(builder) });
 }
 
 /**
@@ -363,24 +289,14 @@ export function applyTallowAir(mat) {
  * add the sky over it, so its night side is sky rather than black.
  */
 function veil(mat) {
-  Object.assign(mat.uniforms, tallowSkyUniforms);
-  mat.uniforms.uSunDir = tallowSkyUniforms.uTSunDir;
-  mat.uniforms.uSunColor = { value: new THREE.Color('#fff4e2') };
-  const head = mat.fragmentShader.indexOf('void main()');
-  let fs = mat.fragmentShader.slice(0, head) + `
-    ${TALLOW_SKY_GLSL}
-    ` + mat.fragmentShader.slice(head);
-  fs = fs.replace(/gl_FragColor = vec4\(color, ([^;]+)\);/, (m, alpha) => `
-      {
-        vec3 tD = normalize(vWorldPos - cameraPosition);
-        float tT = exp(-0.22 / max(tD.y + 0.02, 0.02));
-        color *= tT * 0.62;
-        color += tlAir(tD);
-      }
-      gl_FragColor = vec4(color, ${alpha});`);
-  mat.fragmentShader = fs;
+  mat.uniforms.uSunDir.value = TALLOW_SUN;
+  mat.uniforms.uSunColor.value = new THREE.Color('#fff4e2');
+  veilCelestial(mat, (color, worldPos) => Fn(() => {
+    const tD = normalize(worldPos.sub(cameraPosition)).toVar();
+    const tT = exp(float(-0.22).div(max(tD.y.add(0.02), 0.02)));
+    return color.mul(tT).mul(0.62).add(tlAir(tD));
+  })());
   mat.fog = false;
-  mat.needsUpdate = true;
   return mat;
 }
 
@@ -489,7 +405,7 @@ export function followTallowShadow(sun, focus, step = 0) {
  * renderer; in Node there is none.
  */
 export function createTallowEnvironment(renderer) {
-  if (!renderer || !renderer.isWebGLRenderer) return null;
+  if (!renderer || !renderer.isWebGPURenderer) return null;
   const envScene = new THREE.Scene();
   const dome = createTallowSkyDome(100);
   envScene.add(dome);

@@ -18,6 +18,9 @@
  */
 
 import * as THREE from 'three';
+import { PointSprites } from '../gpu/points.js';
+import { groundStreamMaterial } from '../gpu/air-fx.js';
+import { uniform } from 'three/tsl';
 import { canvas2d } from '../materials/pbr-kit.js';
 import { WIND } from './terrain.js';
 import { rng } from './noise.js';
@@ -40,51 +43,6 @@ function softDot(size = 64) {
   return t;
 }
 
-const STREAM_VERT = /* glsl */ `
-  varying vec3 vW;
-  void main() {
-    vec4 w = modelMatrix * vec4(position, 1.0);
-    vW = w.xyz;
-    gl_Position = projectionMatrix * viewMatrix * w;
-  }
-`;
-const STREAM_FRAG = /* glsl */ `
-  uniform float uTime;
-  uniform vec2 uWind;
-  uniform vec3 uColor;
-  uniform float uStrength;
-  varying vec3 vW;
-  float h(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-  float n(vec2 p) {
-    vec2 i = floor(p), f = fract(p);
-    f = f * f * (3.0 - 2.0 * f);
-    return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y);
-  }
-  float fb(vec2 p) { float s = 0.0, a = 0.5; for (int i = 0; i < 4; i++) { s += a * n(p); p = p * 2.03 + 7.1; a *= 0.5; } return s; }
-  void main() {
-    // Cheapest test first. The sheet is 180 m across and only its middle
-    // hundred-odd metres ever show, and a gust covers well under half of that:
-    // everything else is discarded before the twelve octaves of noise it
-    // used to pay for and then multiply by zero.
-    float d = distance(vW, cameraPosition);
-    float reach = smoothstep(1.5, 5.0, d) * (1.0 - smoothstep(35.0, 75.0, d));
-    if (reach <= 0.0) discard;
-    vec2 perp = vec2(-uWind.y, uWind.x);
-    vec2 q = vec2(dot(vW.xz, uWind), dot(vW.xz, perp));
-    // Gusts: patches a few tens of metres across where the wind is up,
-    // running downwind through the ribbons.
-    float gust = fb(vec2(q.x * 0.035 - uTime * 0.45, q.y * 0.05 + uTime * 0.03));
-    float gate = smoothstep(0.33, 0.6, gust);
-    if (gate <= 0.0) discard;
-    // Ribbons: long along the wind, thin across it, racing downwind.
-    float snake = fb(vec2(q.x * 0.035 - uTime * 0.25, q.y * 0.05)) * 3.0;
-    float rib = fb(vec2(q.x * 0.09 - uTime * 2.2, q.y * 0.75 + snake));
-    float a = smoothstep(0.47, 0.76, rib) * gate * reach;
-    gl_FragColor = vec4(uColor, a * uStrength);
-    #include <tonemapping_fragment>
-    #include <colorspace_fragment>
-  }
-`;
 
 export function createEffects({ heightAt, t4 }) {
   const group = new THREE.Group();
@@ -110,7 +68,7 @@ export function createEffects({ heightAt, t4 }) {
     color: 0xdcb88c, size: 0.045, map: dot, transparent: true, opacity: 0.55,
     depthWrite: false, sizeAttenuation: true
   });
-  const dust = new THREE.Points(dGeo, dMat);
+  const dust = new PointSprites(dGeo, dMat);
   dust.frustumCulled = false;
   group.add(dust);
 
@@ -122,15 +80,14 @@ export function createEffects({ heightAt, t4 }) {
   for (let i = 0; i < sp.count; i++) sp.setY(i, heightAt(sp.getX(i), sp.getZ(i)) + 0.09);
   sGeo.computeBoundingSphere();
   const streamU = {
-    uTime: { value: 0 },
-    uWind: { value: new THREE.Vector2(WIND.x, WIND.z) },
-    uColor: { value: new THREE.Color('#e2c095') },
-    uStrength: { value: 0.42 }
+    uTime: uniform(0),
+    uWind: uniform(new THREE.Vector2(WIND.x, WIND.z)),
+    uColor: uniform(new THREE.Color('#e2c095')),
+    uStrength: uniform(0.42)
   };
-  const sMat = new THREE.ShaderMaterial({
-    uniforms: streamU, vertexShader: STREAM_VERT, fragmentShader: STREAM_FRAG,
-    transparent: true, depthWrite: false, fog: false,
-    polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -4
+  const sMat = groundStreamMaterial(streamU, {
+    reach: [1.5, 5.0, 35.0, 75.0], gust: [0.035, 0.05, 0.45, 0.03], gate: [0.33, 0.6],
+    snake: [0.035, 0.05, 0.25], rib: [0.09, 0.75, 2.2], edge: [0.47, 0.76]
   });
   const streams = new THREE.Mesh(sGeo, sMat);
   streams.renderOrder = 2;
@@ -162,7 +119,7 @@ export function createEffects({ heightAt, t4 }) {
       color: 0xc9a176, size: 2.4, map: dot, transparent: true, opacity: 0.0,
       depthWrite: false, sizeAttenuation: true
     });
-    const pts = new THREE.Points(geo, mat);
+    const pts = new PointSprites(geo, mat);
     pts.frustumCulled = false;
     group.add(pts);
     const d = { pts, mat, seeds: Array.from({ length: PER }, () => [r(), r(), r()]) };
@@ -208,7 +165,7 @@ export function createEffects({ heightAt, t4 }) {
       const fade = Math.min(1, life * 5) * Math.min(1, (1 - life) * 4);
       d.mat.opacity = 0.16 * fade;
       const gy = heightAt(d.x, d.z);
-      const p = d.pts.geometry.attributes.position.array;
+      const p = d.pts.points.attributes.position.array;
       for (let i = 0; i < d.seeds.length; i++) {
         const [a, b, c] = d.seeds[i];
         const hh = Math.pow(a, 1.4) * d.height;
@@ -221,7 +178,7 @@ export function createEffects({ heightAt, t4 }) {
         p[i * 3 + 1] = gy + hh;
         p[i * 3 + 2] = d.z + Math.sin(ang) * rad + WIND.z * lean;
       }
-      d.pts.geometry.attributes.position.needsUpdate = true;
+      d.pts.points.attributes.position.needsUpdate = true;
     }
   }
 

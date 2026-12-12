@@ -14,6 +14,7 @@
  * drives), `at` names one of its anchor points (an Object3D where particles start).
  */
 import * as THREE from 'three';
+import { PointSprites } from '../gpu/points.js';
 
 export const EFFECT_KINDS = Object.freeze(['flicker', 'dark', 'glow', 'blink', 'plume', 'drip', 'sparks', 'bubbles', 'needle', 'rock']);
 
@@ -50,7 +51,7 @@ function particles(kit, prop, def, { n, color, size, opacity, blending = THREE.N
   const mat = kit.own(new THREE.PointsMaterial({
     color, size, map: kit.puffTexture(), transparent: true, opacity, depthWrite: false, sizeAttenuation: true, blending
   }));
-  const pts = new THREE.Points(geo, mat);
+  const pts = new PointSprites(geo, mat);
   pts.frustumCulled = false;
   pts.userData.noMerge = true;
   pts.castShadow = false;

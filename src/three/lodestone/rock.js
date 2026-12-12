@@ -11,12 +11,17 @@
  * WHAT THE FLOOR IS. Where a surface faces up it is the dry wash's floor: the canyon's own gravel (the texture map), with
  * black iron sand gathered along the runnel down the middle of a run, where water last ran.
  *
- * `bandRock(material)` adds this to a MeshStandardMaterial (its map supplies grain); it chains any `onBeforeCompile`, and
+ * `bandRock(material)` adds this to a MeshStandardMaterial (its map supplies grain); it stacks with any other patch, and
  * the cover mask (`lib/cover.js`) chains after it. `bandAt(y)` is the same banding in plain JS, for the hosts to colour
  * a seam or a core box the colour of the band it was cut from.
  */
 
 import * as THREE from 'three';
+import { addPatch } from '../gpu/patch.js';
+import { surfaceNormalWorld } from '../gpu/tsl-lib.js';
+import {
+  Fn, float, vec2, vec3, vec4, uniform, attribute, positionWorld, fract, floor, mix, dot, max, min, clamp, step, smoothstep, fwidth, select
+} from 'three/tsl';
 
 /**
  * What stains or crosses a face, by index (the second number of a geometry's `lsStain` attribute; the first is how
@@ -33,36 +38,50 @@ export const ROCK = {
   magnetite: [0.055, 0.053, 0.058]
 };
 
-const GLSL = /* glsl */ `
-  varying vec3 vLsWorld;
-  varying vec3 vLsNormal;
-  // A hash with no sin(): the same on every GPU and in plain JS (\`h1\` below), so the ledges the faces are built with
-  // (\`terrain.js\`) stand exactly at the iron-rich beds drawn here.
-  float lsH1(float n) { n = fract(n * 0.1031); n *= n + 33.33; n *= n + n; return fract(n); }
-  float lsN1(float x) { float i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f); return mix(lsH1(i), lsH1(i + 1.0), f); }
-  float lsH2(vec2 p) { p = fract(p * vec2(233.34, 851.73)); p += dot(p, p + 23.45); return fract(p.x * p.y); }
-  float lsN2(vec2 p) {
-    vec2 i = floor(p), f = fract(p); vec2 u = f * f * (3.0 - 2.0 * f);
-    return mix(mix(lsH2(i), lsH2(i + vec2(1, 0)), u.x), mix(lsH2(i + vec2(0, 1)), lsH2(i + vec2(1, 1)), u.x), u.y);
-  }
-  // The beds: x is how much iron oxide (0 jasper or chert, 1 iron), y is 1 for magnetite and 0 for hematite, z is chert.
-  vec3 lsBeds(vec3 p) {
-    float y = p.y + (lsN2(p.xz * 0.035) - 0.5) * 1.1 + (lsN2(p.xz * 0.19) - 0.5) * 0.08;
-    float meso = lsN1(y * 1.25 + 3.0);
-    // The thin beds (about 11 cm): a pulse train, box-filtered over the pixel's footprint so that, far off, they
-    // blend to their mix instead of aliasing into hairlines.
-    // Each thin bed pinches and swells a few centimetres along the wall, as real ones do: never a ruled line.
-    float t = (y + (lsN2(p.xz * 0.7 + p.y * 0.3) - 0.5) * 0.06) * 9.0 + lsN1(y * 2.7) * 1.7;
-    float thr = mix(0.18, 0.62, smoothstep(0.35, 0.8, meso));
-    float fw = max(fwidth(t), 1e-3);
-    float i1 = floor(t + fw * 0.5) * thr + min(fract(t + fw * 0.5), thr);
-    float i0 = floor(t - fw * 0.5) * thr + min(fract(t - fw * 0.5), thr);
-    float iron = clamp((i1 - i0) / fw, 0.0, 1.0);
-    float mag = step(0.58, lsN1(y * 0.9 + 11.0));
-    float chert = smoothstep(0.45, 0.75, lsN1(y * 3.1 + 7.0));
-    return vec3(iron, mag, chert);
-  }
-`;
+// A hash with no sin(): the same on every GPU and in plain JS (`h1` below), so the ledges the faces are built with
+// (`terrain.js`) stand exactly at the iron-rich beds drawn here.
+const lsH1 = Fn(([n0]) => {
+  const n = fract(float(n0).mul(0.1031)).toVar();
+  n.mulAssign(n.add(33.33));
+  n.mulAssign(n.add(n));
+  return fract(n);
+}).setLayout({ name: 'lsH1', type: 'float', inputs: [{ name: 'n', type: 'float' }] });
+const lsN1 = Fn(([x]) => {
+  const i = floor(x);
+  const f0 = fract(x);
+  const f = f0.mul(f0).mul(f0.mul(-2.0).add(3.0));
+  return mix(lsH1(i), lsH1(i.add(1.0)), f);
+}).setLayout({ name: 'lsN1', type: 'float', inputs: [{ name: 'x', type: 'float' }] });
+const lsH2 = Fn(([p0]) => {
+  const p = fract(vec2(p0).mul(vec2(233.34, 851.73))).toVar();
+  p.addAssign(dot(p, p.add(23.45)));
+  return fract(p.x.mul(p.y));
+}).setLayout({ name: 'lsH2', type: 'float', inputs: [{ name: 'p', type: 'vec2' }] });
+const lsN2 = Fn(([p]) => {
+  const i = floor(p);
+  const f = fract(p);
+  const u = f.mul(f).mul(f.mul(-2.0).add(3.0));
+  return mix(mix(lsH2(i), lsH2(i.add(vec2(1, 0))), u.x), mix(lsH2(i.add(vec2(0, 1))), lsH2(i.add(vec2(1, 1))), u.x), u.y);
+}).setLayout({ name: 'lsN2', type: 'float', inputs: [{ name: 'p', type: 'vec2' }] });
+// The beds: x is how much iron oxide (0 jasper or chert, 1 iron), y is 1 for magnetite and 0 for hematite, z is chert.
+const lsBeds = Fn(([p]) => {
+  const y = p.y.add(lsN2(p.xz.mul(0.035)).sub(0.5).mul(1.1)).add(lsN2(p.xz.mul(0.19)).sub(0.5).mul(0.08)).toVar();
+  const meso = lsN1(y.mul(1.25).add(3.0));
+  // The thin beds (about 11 cm): a pulse train, box-filtered over the pixel's footprint so that, far off, they
+  // blend to their mix instead of aliasing into hairlines.
+  // Each thin bed pinches and swells a few centimetres along the wall, as real ones do: never a ruled line.
+  const t = y.add(lsN2(p.xz.mul(0.7).add(p.y.mul(0.3))).sub(0.5).mul(0.06)).mul(9.0).add(lsN1(y.mul(2.7)).mul(1.7)).toVar();
+  const thr = mix(0.18, 0.62, smoothstep(0.35, 0.8, meso)).toVar();
+  const fw = max(fwidth(t), 1e-3).toVar();
+  const ta = t.add(fw.mul(0.5));
+  const tb = t.sub(fw.mul(0.5));
+  const i1 = floor(ta).mul(thr).add(min(fract(ta), thr));
+  const i0 = floor(tb).mul(thr).add(min(fract(tb), thr));
+  const iron = clamp(i1.sub(i0).div(fw), 0.0, 1.0);
+  const mag = step(0.58, lsN1(y.mul(0.9).add(11.0)));
+  const chert = smoothstep(0.45, 0.75, lsN1(y.mul(3.1).add(7.0)));
+  return vec3(iron, mag, chert);
+}).setLayout({ name: 'lsBeds', type: 'vec3', inputs: [{ name: 'p', type: 'vec3' }] });
 
 /**
  * Put the banded rock on a material. `floorTint` colours the map where a surface faces up; `faceGrain` how much of the
@@ -78,84 +97,64 @@ const GLSL = /* glsl */ `
  */
 export function bandRock(material, { floorTint = [0.86, 0.72, 0.66], faceGrain = 0.55, grainMean = 1 / 2.6 } = {}) {
   const U = {
-    uLsGrainMean: { value: grainMean },
-    uLsFaceGrain: { value: faceGrain },
-    uLsFloorTint: { value: new THREE.Vector3(...floorTint) }
+    uLsGrainMean: uniform(grainMean),
+    uLsFaceGrain: uniform(faceGrain),
+    uLsFloorTint: uniform(new THREE.Vector3(...floorTint))
   };
   material.userData.lsRock = U;
-  const prev = material.onBeforeCompile;
-  material.onBeforeCompile = (shader, renderer) => {
-    prev?.call(material, shader, renderer);
-    Object.assign(shader.uniforms, U);
-    shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', `#include <common>
-        attribute vec2 lsStain;
-        attribute float lsFoot;
-        varying vec3 vLsWorld;
-        varying vec3 vLsNormal;
-        varying vec2 vLsStain;
-        varying float vLsFoot;`)
-      .replace('#include <project_vertex>', `#include <project_vertex>
-        vLsStain = lsStain;
-        vLsFoot = lsFoot;
-        {
-          vec4 lsP = vec4(transformed, 1.0);
-          #ifdef USE_INSTANCING
-            lsP = instanceMatrix * lsP;
-          #endif
-          vLsWorld = (modelMatrix * lsP).xyz;
-          vLsNormal = normalize(mat3(modelMatrix) * objectNormal);
-        }`);
-    const J = ROCK.jasper, C = ROCK.chert, H = ROCK.hematite, M = ROCK.magnetite;
-    const v3 = a => `vec3(${a.map(n => n.toFixed(4)).join(', ')})`;
-    shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', `#include <common>
-        ${GLSL}
-        uniform float uLsGrainMean, uLsFaceGrain;
-        uniform vec3 uLsFloorTint;
-        varying vec2 vLsStain;
-        varying float vLsFoot;`)
-      .replace('#include <color_fragment>', `#include <color_fragment>
-        float lsFace = 1.0 - smoothstep(0.55, 0.82, normalize(vLsNormal).y);
-        // An overhang's underside is a bedding plane, one bed: drawn without the warp, so a flat roof is one band and
-        // only its scars, where a slab fell out, show the bed above.
-        float lsDown = smoothstep(-0.45, -0.7, normalize(vLsNormal).y);
-        vec3 lsB = lsBeds(vec3(vLsWorld.xz * (1.0 - lsDown), vLsWorld.y).xzy);
-        float lsGrain = dot(diffuseColor.rgb, vec3(0.3, 0.5, 0.2));
-        vec3 lsStone = mix(${v3(J)}, ${v3(C)}, lsB.z * 0.8);
-        vec3 lsIron = mix(${v3(H)}, ${v3(M)}, lsB.y);
-        vec3 lsRock = mix(lsStone, lsIron, lsB.x) * max(0.0, 1.0 - uLsFaceGrain + uLsFaceGrain * lsGrain / uLsGrainMean);
-        // What has seeped down or crosses a face: a stain or a seam (\`lsStain\`: how much, and which).
-        float lsStainW = vLsStain.y > 2.5 ? 0.0 : vLsStain.x;
-        vec3 lsStainC = vLsStain.y < 0.5 ? ${v3(STAIN[0])} : (vLsStain.y < 1.5 ? ${v3(STAIN[1])} : ${v3(STAIN[2])});
-        lsRock = mix(lsRock, lsStainC * (0.75 + lsGrain / uLsGrainMean * 0.35), clamp(lsStainW, 0.0, 1.0));
-        // The flood line: below it the rock is darker and polished, at it a thin line of pale silt.
-        float lsFootH = vLsFoot > 0.5 ? vLsFoot - 1.0 : 99.0;
-        float lsFl = 0.85 + (lsN2(vLsWorld.xz * 0.9 + vLsWorld.y * 0.1) - 0.5) * 0.35;
-        float lsBelow = 1.0 - smoothstep(lsFl - 0.08, lsFl + 0.04, lsFootH);
-        float lsSilt = smoothstep(lsFl - 0.02, lsFl + 0.03, lsFootH) * (1.0 - smoothstep(lsFl + 0.05, lsFl + 0.14, lsFootH));
-        lsRock *= 1.0 - 0.3 * lsBelow;
-        lsRock = mix(lsRock, vec3(0.30, 0.17, 0.11), lsSilt * 0.45);
-        // The dry wash's floor: its gravel, darker with iron sand where a surface lies lowest in its run.
-        vec3 lsFloor = diffuseColor.rgb * uLsFloorTint;
-        float lsSand = smoothstep(0.55, 0.85, lsN2(vLsWorld.xz * 0.45)) * 0.35;
-        lsFloor = mix(lsFloor, ${v3(M)} * 2.2, lsSand * (1.0 - lsFace));
-        // Where people walk (a ground vertex's \`lsStain\` with 3 for its second number): the gravel trodden flat and paler.
-        float lsWorn = vLsStain.y > 2.5 ? clamp(vLsStain.x, 0.0, 1.0) : 0.0;
-        lsFloor = mix(lsFloor, mix(lsFloor, ${v3(C)} * 1.25, 0.45), lsWorn * (1.0 - lsFace));
-        // The crease at a wall's foot: in its shade, and dark with the iron sand the last flood left there.
-        float lsCrease = 1.0 - smoothstep(0.0, 1.2, lsFootH);
-        lsFloor = mix(lsFloor, lsFloor * 0.5 + ${v3(M)} * 0.8, lsCrease * 0.75 * (1.0 - lsFace));
-        diffuseColor.rgb = mix(lsFloor, lsRock, lsFace);`)
-      .replace('#include <metalnessmap_fragment>', `#include <metalnessmap_fragment>
-        metalnessFactor = mix(metalnessFactor, 0.55, lsFace * lsB.x * (1.0 - lsB.y));`)
-      .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
-        roughnessFactor = mix(roughnessFactor, 0.48, lsFace * lsB.x * (1.0 - lsB.y));
-        roughnessFactor *= 1.0 - 0.22 * lsBelow * lsFace;
-        roughnessFactor = mix(roughnessFactor, roughnessFactor * 0.82, (vLsStain.y > 2.5 ? clamp(vLsStain.x, 0.0, 1.0) : 0.0) * (1.0 - lsFace));`);
-  };
-  const prevKey = material.customProgramCacheKey ? material.customProgramCacheKey() : '';
-  material.customProgramCacheKey = () => `${prevKey}|lodestone-rock`;
+  const J = vec3(...ROCK.jasper), C = vec3(...ROCK.chert), H = vec3(...ROCK.hematite), M = vec3(...ROCK.magnetite);
+  const F = {};
+  addPatch(material, {
+    key: 'lodestone-rock',
+    setup() { for (const k of Object.keys(F)) delete F[k]; },
+    color: c => Fn(() => {
+      const w = positionWorld;
+      const n = surfaceNormalWorld();
+      const stain = attribute('lsStain', 'vec2');
+      const foot = attribute('lsFoot', 'float');
+      const face = float(1.0).sub(smoothstep(0.55, 0.82, n.y)).toVar('lsFace');
+      // An overhang's underside is a bedding plane, one bed: drawn without the warp, so a flat roof is one band and
+      // only its scars, where a slab fell out, show the bed above.
+      const down = smoothstep(-0.45, -0.7, n.y);
+      const B = lsBeds(vec3(w.xz.mul(float(1.0).sub(down)), w.y).xzy).toVar('lsB');
+      const grain = dot(c.rgb, vec3(0.3, 0.5, 0.2)).toVar();
+      const stone = mix(J, C, B.z.mul(0.8));
+      const iron = mix(H, M, B.y);
+      const rock = mix(stone, iron, B.x).mul(max(0.0, float(1.0).sub(U.uLsFaceGrain).add(U.uLsFaceGrain.mul(grain).div(U.uLsGrainMean)))).toVar();
+      // What has seeped down or crosses a face: a stain or a seam (`lsStain`: how much, and which).
+      const stainW = select(stain.y.greaterThan(2.5), float(0.0), stain.x);
+      const stainC = select(stain.y.lessThan(0.5), vec3(...STAIN[0]), select(stain.y.lessThan(1.5), vec3(...STAIN[1]), vec3(...STAIN[2])));
+      rock.assign(mix(rock, stainC.mul(grain.div(U.uLsGrainMean).mul(0.35).add(0.75)), clamp(stainW, 0.0, 1.0)));
+      // The flood line: below it the rock is darker and polished, at it a thin line of pale silt.
+      const footH = select(foot.greaterThan(0.5), foot.sub(1.0), float(99.0)).toVar();
+      const fl = float(0.85).add(lsN2(w.xz.mul(0.9).add(w.y.mul(0.1))).sub(0.5).mul(0.35)).toVar();
+      const below = float(1.0).sub(smoothstep(fl.sub(0.08), fl.add(0.04), footH)).toVar('lsBelow');
+      const silt = smoothstep(fl.sub(0.02), fl.add(0.03), footH).mul(float(1.0).sub(smoothstep(fl.add(0.05), fl.add(0.14), footH)));
+      rock.mulAssign(float(1.0).sub(below.mul(0.3)));
+      rock.assign(mix(rock, vec3(0.30, 0.17, 0.11), silt.mul(0.45)));
+      // The dry wash's floor: its gravel, darker with iron sand where a surface lies lowest in its run.
+      const flo = c.rgb.mul(U.uLsFloorTint).toVar();
+      const sand = smoothstep(0.55, 0.85, lsN2(w.xz.mul(0.45))).mul(0.35);
+      const open = float(1.0).sub(face);
+      flo.assign(mix(flo, M.mul(2.2), sand.mul(open)));
+      // Where people walk (a ground vertex's `lsStain` with 3 for its second number): the gravel trodden flat and paler.
+      const worn = select(stain.y.greaterThan(2.5), clamp(stain.x, 0.0, 1.0), float(0.0)).toVar('lsWorn');
+      flo.assign(mix(flo, mix(flo, C.mul(1.25), 0.45), worn.mul(open)));
+      // The crease at a wall's foot: in its shade, and dark with the iron sand the last flood left there.
+      const crease = float(1.0).sub(smoothstep(0.0, 1.2, footH));
+      flo.assign(mix(flo, flo.mul(0.5).add(M.mul(0.8)), crease.mul(0.75).mul(open)));
+      Object.assign(F, { face, B, below, worn });
+      return vec4(mix(flo, rock, face), c.a);
+    })(),
+    // Read at build time, after the colour has filled F.
+    metalness: m => Fn(() => (F.face ? mix(m, 0.55, F.face.mul(F.B.x).mul(float(1.0).sub(F.B.y))) : m))(),
+    roughness: r => Fn(() => {
+      if (!F.face) return r;
+      const a = mix(r, 0.48, F.face.mul(F.B.x).mul(float(1.0).sub(F.B.y)));
+      const b = a.mul(float(1.0).sub(F.below.mul(0.22).mul(F.face)));
+      return mix(b, b.mul(0.82), F.worn.mul(float(1.0).sub(F.face)));
+    })()
+  });
   material.userData.bandedRock = true;
   material.needsUpdate = true;
   return material;

@@ -144,7 +144,7 @@ export class TeeterWorld {
       m.aoMapIntensity = 0.85;
       return m;
     };
-    const aniso = this.renderer?.capabilities?.getMaxAnisotropy?.() || 8;
+    const aniso = this.renderer?.getMaxAnisotropy?.() || 8;
     // THE GROUND: the pans' crust for grain (a 3 m tile); the vertex colours say what it is (clay dike, crust, hill rock).
     M.ground = buildMaterial(panCrust({ size: texSize(512), seed: 31 }), { repeat: 1 / 3, roughness: 1.0 });
     M.ground.vertexColors = true;
@@ -285,7 +285,7 @@ export class TeeterWorld {
       ],
       brick: [[M.brick, { scale: sc(2, 1 / 1.8), normalScale: 1.0 }, 0xd8d0c8]]
     };
-    const aniso = this.renderer.capabilities?.getMaxAnisotropy?.() || 8;
+    const aniso = this.renderer?.getMaxAnisotropy?.() || 8;
     for (const [name, mats] of Object.entries(plan)) {
       loadTexturePack('/textures/teeter', name).then(pack => {
         if (this._disposed || !pack) return;

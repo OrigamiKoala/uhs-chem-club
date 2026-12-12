@@ -201,7 +201,7 @@ export class CinderHaloWorld {
     const base = '/textures/cinderhalo';
     const live = () => !this._disposed;
     const M = this.M;
-    const aniso = this.renderer.capabilities?.getMaxAnisotropy?.() || 8;
+    const aniso = this.renderer?.getMaxAnisotropy?.() || 8;
     const upload = (...ts) => {
       for (const t of ts) {
         if (!t) continue;
@@ -284,7 +284,7 @@ export class CinderHaloWorld {
   }
 
   initTerrain() {
-    const aniso = this.renderer?.capabilities?.getMaxAnisotropy?.() || 8;
+    const aniso = this.renderer?.getMaxAnisotropy?.() || 8;
     const cinder = buildMaterial(cinderRoad({ size: texSize(512), seed: 61 }), { repeat: 1, roughness: 1.0 });
     cinder.vertexColors = true;
     cinder.color = new THREE.Color(0xffffff);

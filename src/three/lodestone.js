@@ -136,7 +136,7 @@ export class LodestoneWorld {
       m.aoMapIntensity = 0.85;
       return m;
     };
-    const aniso = this.renderer?.capabilities?.getMaxAnisotropy?.() || 8;
+    const aniso = this.renderer?.getMaxAnisotropy?.() || 8;
     // THE ROCK: the canyon's gravel for grain, the beds drawn over it by height (rock.js). Two materials, one for the
     // ground and one for the faces, roofs and blocks, so each can take its own photograph (`initPacks`); until then,
     // and below T4, both are the same procedural gravel.
@@ -217,7 +217,7 @@ export class LodestoneWorld {
   initPacks() {
     if (!this.t4 || !packsAvailable(this.renderer)) return;
     const M = this.M;
-    const aniso = this.renderer.capabilities?.getMaxAnisotropy?.() || 8;
+    const aniso = this.renderer?.getMaxAnisotropy?.() || 8;
     const plan = {
       // [material, dressFromPack options, uniforms for the beds (rock.js), colour multiplied over the photo]
       face: [[M.rock, { scale: 3 / 1.83, normalScale: 1.0, aoIntensity: 0.8 }, { grainMean: 0.24, faceGrain: 0.7, floorTint: [0.6, 0.36, 0.27] }]],

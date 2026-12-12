@@ -140,7 +140,7 @@ export class VerdigrisWorld {
       m.aoMapIntensity = 0.85;
       return m;
     };
-    const aniso = this.renderer?.capabilities?.getMaxAnisotropy?.() || 8;
+    const aniso = this.renderer?.getMaxAnisotropy?.() || 8;
     // THE SWAMP'S BED: wet peat for grain; the vertex colours say what it is (silt, reed mud, drowned flags, far rises).
     M.ground = buildMaterial(peatMud({ size: texSize(512), seed: 31 }), { repeat: 1, roughness: 1.0 });
     M.ground.vertexColors = true;
@@ -281,7 +281,7 @@ export class VerdigrisWorld {
       ],
       brick: [[M.brick, { scale: sc(1.5, 1 / 1.5), normalScale: 1.0 }, 0xd2cac0]]
     };
-    const aniso = this.renderer.capabilities?.getMaxAnisotropy?.() || 8;
+    const aniso = this.renderer?.getMaxAnisotropy?.() || 8;
     for (const [name, mats] of Object.entries(plan)) {
       loadTexturePack('/textures/verdigris', name).then(pack => {
         if (this._disposed || !pack) return;

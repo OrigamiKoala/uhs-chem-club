@@ -14,13 +14,19 @@
  *  - IRON WEEPS: water running down a face from every joint and bolt leaves a
  *    rust streak, narrow at the top and fanning below.
  *
- * `applyLigarWeather` patches a MeshStandardMaterial in place (chaining any
- * existing onBeforeCompile). It reads the walking surface under every pixel
+ * `applyLigarWeather` patches a MeshStandardMaterial in place (stacked with
+ * any other patch through `gpu/patch.js`). It reads the walking surface under every pixel
  * from a baked height texture, so the damp line follows the ground — the
  * plateau, the ramp and the quarry floor alike.
  */
 
 import * as THREE from 'three';
+import { addPatch } from '../gpu/patch.js';
+import { weatherNoise, weatherFbm, surfaceNormalWorld } from '../gpu/tsl-lib.js';
+import {
+  Fn, float, vec2, vec3, vec4, texture, uniform, positionWorld, normalize, smoothstep, mix, abs, dot,
+  floor, fract, sin, step
+} from 'three/tsl';
 
 /** The extent of the ground-height texture the weather shader reads. */
 export const GROUND_HALF = 140;
@@ -48,15 +54,8 @@ export function createGroundHeightTexture(heightAt, { n = 320, half = GROUND_HAL
   return tex;
 }
 
-const WEATHER_NOISE = /* glsl */ `
-  float wH(vec2 p) { return fract(sin(dot(p, vec2(41.3, 289.1))) * 17853.231); }
-  float wN(vec2 p) {
-    vec2 i = floor(p), f = fract(p);
-    f = f * f * (3.0 - 2.0 * f);
-    return mix(mix(wH(i), wH(i + vec2(1.0, 0.0)), f.x), mix(wH(i + vec2(0.0, 1.0)), wH(i + vec2(1.0, 1.0)), f.x), f.y);
-  }
-  float wF(vec2 p) { return 0.55 * wN(p) + 0.3 * wN(p * 2.3 + 7.1) + 0.15 * wN(p * 5.1 - 3.7); }
-`;
+const wN = weatherNoise;
+const wF = weatherFbm;
 
 /**
  * Weather a material.
@@ -73,92 +72,65 @@ export function applyLigarWeather(mat, { ground, ash = 0.5, damp = 0.35, lichen 
   if (!mat || !mat.isMeshStandardMaterial || mat.userData.ligarWeather) return;
   if (mat.transparent || mat.userData.noWeather) return;
   mat.userData.ligarWeather = true;
-  const uniforms = {
-    uWGround: { value: ground },
-    uWHalf: { value: GROUND_HALF },
-    uWAsh: { value: ash },
-    uWDamp: { value: damp },
-    uWLichen: { value: lichen },
-    uWWeep: { value: weep }
+  // The amounts are uniforms, so every weathered material compiles to the same program.
+  const U = {
+    uWGround: texture(ground || BLANK),
+    uWHalf: uniform(GROUND_HALF),
+    uWAsh: uniform(ash),
+    uWDamp: uniform(damp),
+    uWLichen: uniform(lichen),
+    uWWeep: uniform(weep)
   };
-  const prev = mat.onBeforeCompile;
-  const prevKey = mat.customProgramCacheKey ? mat.customProgramCacheKey() : '';
-  mat.onBeforeCompile = (shader, renderer) => {
-    prev?.call(mat, shader, renderer);
-    Object.assign(shader.uniforms, uniforms);
-    shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', `#include <common>
-        varying vec3 vWW;
-        varying vec3 vWN;`)
-      .replace('#include <project_vertex>', `#include <project_vertex>
-        {
-          vec4 wp = vec4(transformed, 1.0);
-          vec3 wn = objectNormal;
-          #ifdef USE_INSTANCING
-            wp = instanceMatrix * wp;
-            wn = mat3(instanceMatrix) * wn;
-          #endif
-          vWW = (modelMatrix * wp).xyz;
-          vWN = normalize(mat3(modelMatrix) * wn);
-        }`);
-    shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', `#include <common>
-        uniform sampler2D uWGround;
-        uniform float uWHalf;
-        uniform float uWAsh;
-        uniform float uWDamp;
-        uniform float uWLichen;
-        uniform float uWWeep;
-        varying vec3 vWW;
-        varying vec3 vWN;
-        float wAsh = 0.0;
-        float wDampK = 0.0;
-        ${WEATHER_NOISE}`)
-      .replace('#include <map_fragment>', `#include <map_fragment>
-        {
-          vec2 gUv = (vWW.xz + uWHalf) / (2.0 * uWHalf);
-          float g = texture2D(uWGround, gUv).r;
-          float above = vWW.y - g;
-          vec3 N = normalize(vWN);
-          float n1 = wF(vWW.xz * 1.9 + vWW.y * 1.3);
-          float n2 = wF(vec2(vWW.x + vWW.z, vWW.y) * 0.6);
-
-          // Iron weep: streaks down steep faces, narrow above, fanning below.
-          float steep = 1.0 - abs(N.y);
-          float along = dot(vWW.xz, normalize(vec2(-N.z, N.x) + 1e-4));
-          float streak = wN(vec2(along * 5.0, vWW.y * 0.25 + n2)) * wN(vec2(along * 1.7, vWW.y * 0.1));
-          float weep = smoothstep(0.42, 0.62, streak) * steep * uWWeep;
-          diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.35, 0.8, 0.55) + vec3(0.03, 0.01, 0.0), weep * 0.6);
-
-          // Lichen: stone only, up-facing and shaded faces, never at the foot.
-          float lich = smoothstep(0.64, 0.8, wF(vWW.xz * 0.8 + vWW.y * 0.9 + 3.3)) * uWLichen;
-          lich *= smoothstep(-0.3, 0.3, N.y + 0.2) * smoothstep(0.3, 0.9, above);
-          vec3 lichC = mix(vec3(0.36, 0.14, 0.04), vec3(0.2, 0.21, 0.15), step(0.55, wN(vWW.xz * 0.3 + vWW.y)));
-          diffuseColor.rgb = mix(diffuseColor.rgb, lichC, lich * 0.7);
-
-          // Ash on what faces up.
-          float up = smoothstep(0.55, 0.92, N.y);
-          wAsh = up * uWAsh * smoothstep(0.3, 0.7, n1 + (n2 - 0.5) * 0.5);
-          vec3 ashC = vec3(0.14, 0.118, 0.095) * (0.85 + 0.3 * n1);
-          diffuseColor.rgb = mix(diffuseColor.rgb, ashC, wAsh * 0.85);
-
-          // The dark foot: the splash line of every rain, with grit caked in.
-          float line = uWDamp * (0.55 + 0.8 * n2);
-          wDampK = 1.0 - smoothstep(line * 0.4, line, above + (n1 - 0.5) * 0.1);
-          wDampK *= smoothstep(-1.5, -0.1, above + 1.2);
-          diffuseColor.rgb *= 1.0 - wDampK * 0.45;
-          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.05, 0.042, 0.035), wDampK * smoothstep(0.08, 0.0, above) * 0.6);
-        }`)
-      .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>
-        roughnessFactor = mix(roughnessFactor, 0.97, wAsh);
-        roughnessFactor = mix(roughnessFactor, roughnessFactor * 0.7, wDampK * 0.6);`)
-      .replace('#include <metalnessmap_fragment>', `#include <metalnessmap_fragment>
-        metalnessFactor = mix(metalnessFactor, 0.0, wAsh);`);
-  };
-  // The amounts are uniforms, so every weathered material compiles to the SAME
-  // program. Keyed on the numbers, each combination compiled its own copy —
-  // more compile stalls and more program switches for identical GLSL.
-  const key = `${prevKey}|ligar-weather`;
-  mat.customProgramCacheKey = () => key;
+  let st = null;
+  // Worked out once per fragment and read by the colour, roughness and metalness steps.
+  const fields = () => st || (st = (() => {
+    const vWW = positionWorld;
+    const gUv = vWW.xz.add(U.uWHalf).div(U.uWHalf.mul(2.0));
+    const g = U.uWGround.sample(gUv).r;
+    const above = vWW.y.sub(g).toVar('wAbove');
+    const N = normalize(surfaceNormalWorld()).toVar('wNrm');
+    const n1 = wF(vWW.xz.mul(1.9).add(vWW.y.mul(1.3))).toVar('wN1');
+    const n2 = wF(vec2(vWW.x.add(vWW.z), vWW.y).mul(0.6)).toVar('wN2');
+    // Ash on what faces up.
+    const up = smoothstep(0.55, 0.92, N.y);
+    const wAsh = up.mul(U.uWAsh).mul(smoothstep(0.3, 0.7, n1.add(n2.sub(0.5).mul(0.5)))).toVar('wAsh');
+    // The dark foot: the splash line of every rain, with grit caked in.
+    const line = U.uWDamp.mul(n2.mul(0.8).add(0.55)).toVar();
+    const wDampK = float(1.0).sub(smoothstep(line.mul(0.4), line, above.add(n1.sub(0.5).mul(0.1))))
+      .mul(smoothstep(-1.5, -0.1, above.add(1.2))).toVar('wDampK');
+    return { vWW, above, N, n1, n2, wAsh, wDampK };
+  })());
+  addPatch(mat, {
+    key: 'ligar-weather',
+    setup() { st = null; },
+    color(c) {
+      const { vWW, above, N, n1, n2, wAsh, wDampK } = fields();
+      const d = c.rgb.toVar('wCol');
+      // Iron weep: streaks down steep faces, narrow above, fanning below.
+      const steep = float(1.0).sub(abs(N.y));
+      const along = dot(vWW.xz, normalize(vec2(N.z.negate(), N.x).add(1e-4)));
+      const streak = wN(vec2(along.mul(5.0), vWW.y.mul(0.25).add(n2))).mul(wN(vec2(along.mul(1.7), vWW.y.mul(0.1))));
+      const wp = smoothstep(0.42, 0.62, streak).mul(steep).mul(U.uWWeep);
+      d.assign(mix(d, d.mul(vec3(1.35, 0.8, 0.55)).add(vec3(0.03, 0.01, 0.0)), wp.mul(0.6)));
+      // Lichen: stone only, up-facing and shaded faces, never at the foot.
+      const lich = smoothstep(0.64, 0.8, wF(vWW.xz.mul(0.8).add(vWW.y.mul(0.9)).add(3.3))).mul(U.uWLichen)
+        .mul(smoothstep(-0.3, 0.3, N.y.add(0.2))).mul(smoothstep(0.3, 0.9, above));
+      const lichC = mix(vec3(0.36, 0.14, 0.04), vec3(0.2, 0.21, 0.15), step(0.55, wN(vWW.xz.mul(0.3).add(vWW.y))));
+      d.assign(mix(d, lichC, lich.mul(0.7)));
+      const ashC = vec3(0.14, 0.118, 0.095).mul(n1.mul(0.3).add(0.85));
+      d.assign(mix(d, ashC, wAsh.mul(0.85)));
+      d.mulAssign(float(1.0).sub(wDampK.mul(0.45)));
+      d.assign(mix(d, vec3(0.05, 0.042, 0.035), wDampK.mul(smoothstep(0.08, 0.0, above)).mul(0.6)));
+      return vec4(d, c.a);
+    },
+    roughness(r) {
+      const { wAsh, wDampK } = fields();
+      const rr = mix(r, 0.97, wAsh);
+      return mix(rr, rr.mul(0.7), wDampK.mul(0.6));
+    },
+    metalness: m => mix(m, 0.0, fields().wAsh)
+  });
   mat.needsUpdate = true;
 }
+
+const BLANK = new THREE.Texture();

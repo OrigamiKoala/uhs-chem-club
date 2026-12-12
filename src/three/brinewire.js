@@ -35,6 +35,10 @@ import * as THREE from 'three';
 import brinewireData from './world-data/brinewire.json' with { type: 'json' };
 import { tierAtLeast } from './tier.js';
 import { platedMetal, buildMaterial, enableAO, texSize, mergeStatic, consolidateStatic, canvas2d, addWorldVariation } from './materials/pbr-kit.js';
+import { addPatch, liveTexture, slotUv } from './gpu/patch.js';
+import {
+  float, vec3, vec4, uniform, positionWorld, normalView, normalize, cross, dFdx, dFdy, abs, smoothstep, mix, max, select
+} from 'three/tsl';
 import { loadTexturePack, dressFromPack, packsAvailable } from './materials/texture-pack.js';
 import { saltMud, brineWater, pourConcrete } from './materials/brinewire-textures.js';
 import {
@@ -92,48 +96,36 @@ function expandedMetal(S = 128) {
 function steepGround(material) {
   if (material.userData.bwSteep) return material;
   material.userData.bwSteep = true;
-  const prev = material.onBeforeCompile;
-  const prevKey = material.customProgramCacheKey ? material.customProgramCacheKey() : '';
-  material.onBeforeCompile = (shader, renderer) => {
-    prev?.call(material, shader, renderer);
-    shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', `#include <common>
-        varying vec3 vBwSteepP;`)
-      .replace('#include <project_vertex>', `#include <project_vertex>
-        vBwSteepP = (modelMatrix * vec4(transformed, 1.0)).xyz;`);
-    shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', `#include <common>
-        varying vec3 vBwSteepP;
-        float bwSteepK = 0.0;
-        #ifdef USE_MAP
-          uniform mat3 mapTransform;
-        #endif`)
-      .replace('#include <map_fragment>', `
-        #ifdef USE_MAP
-        {
-          vec3 gn = normalize(cross(dFdx(vBwSteepP), dFdy(vBwSteepP)));
-          float steep = smoothstep(0.45, 0.8, 1.0 - abs(gn.y));
-          bwSteepK = steep;
-          vec2 side = (abs(gn.x) > abs(gn.z) ? vBwSteepP.zy : vBwSteepP.xy) / 7.0;
-          vec2 sideUv = (mapTransform * vec3(side, 1.0)).xy;
-          vec4 top = texture2D(map, vMapUv);
-          vec4 cliff = steep > 0.001 ? texture2D(map, sideUv) : top;
-          diffuseColor *= mix(top, cliff, steep);
-        }
-        #endif`)
-      // On a cliff the photo's relief and the anti-tile sample would still read the smeared top-down uv: drop both there.
-      .replace('float w = smoothstep(0.35, 0.65, wvN(vWVPos * 0.31 + 5.0)) * uWVTile;',
-        'float w = smoothstep(0.35, 0.65, wvN(vWVPos * 0.31 + 5.0)) * uWVTile * (1.0 - bwSteepK);')
-      .replace('#include <normal_fragment_begin>', `#include <normal_fragment_begin>
-        vec3 bwFlatN = normal;`)
-      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
-        normal = normalize(mix(normal, bwFlatN, bwSteepK));`);
-  };
-  const key = `${prevKey}|bwSteep`;
-  material.customProgramCacheKey = () => key;
+  let k = null;
+  // The face's true slope, from the screen-space derivatives of the world position.
+  const steepK = () => k || (k = (() => {
+    const gn = normalize(cross(dFdx(positionWorld), dFdy(positionWorld))).toVar('bwGn');
+    return { gn, k: smoothstep(0.45, 0.8, float(1.0).sub(abs(gn.y))).toVar('bwSteepK') };
+  })());
+  // On a cliff the anti-tile sample would still read the smeared top-down uv: it is dropped there.
+  Object.defineProperty(material.userData, 'antiTileMask', { value: () => steepK().k, enumerable: false });
+  addPatch(material, {
+    key: 'bwSteep',
+    setup() { k = null; },
+    // Steep, the map is read from the side (z or x against height, in the same metres): the colour so far is scaled
+    // by the side sample over the top-down one, which is the side sample with every other patch's tint kept.
+    color(c, m) {
+      if (!m.map) return c;
+      const { gn, k: sk } = steepK();
+      const side = select(abs(gn.x).greaterThan(abs(gn.z)), positionWorld.zy, positionWorld.xy).div(7.0);
+      const top = liveTexture(m, 'map', slotUv(m, 'map'));
+      const cliff = liveTexture(m, 'map', mapMatrix(m).mul(vec3(side, 1.0)).xy);
+      return c.mul(mix(vec4(1.0), cliff.div(max(top, vec4(0.02))), sk));
+    },
+    // ...and the photo's relief, which also reads the top-down uv, is flattened there.
+    normal: n => normalize(mix(n, normalView, steepK().k))
+  });
   material.needsUpdate = true;
   return material;
 }
+
+const _I3 = new THREE.Matrix3();
+const mapMatrix = () => uniform(new THREE.Matrix3()).onObjectUpdate(({ material }) => (material.map ? material.map.matrix : _I3));
 
 export class BrinewireWorld {
   constructor(renderer = null) {
@@ -217,7 +209,7 @@ export class BrinewireWorld {
       m.aoMapIntensity = 0.85;
       return m;
     };
-    const aniso = this.renderer?.capabilities?.getMaxAnisotropy?.() || 8;
+    const aniso = this.renderer?.getMaxAnisotropy?.() || 8;
     // THE GROUND round the barrage: mud and silt for grain; the vertex colours say what it is (bed, flats, sandstone, shore).
     M.ground = buildMaterial(saltMud({ size: texSize(512), seed: 31 }), { repeat: 1, roughness: 1.0 });
     M.ground.vertexColors = true;
@@ -640,7 +632,7 @@ export class BrinewireWorld {
       patina: [M.patina, M.patinaDark].map(m => [m, { scale: 1 / ST, normalScale: 0.8, aoIntensity: 0.8 }, m.userData.paint]),
       roof: [[M.roofSheet, { scale: (1 / 1.8) / ST, normalScale: 1.2, aoIntensity: 0.8 }, '#7e8482']]
     };
-    const aniso = this.renderer.capabilities?.getMaxAnisotropy?.() || 8;
+    const aniso = this.renderer?.getMaxAnisotropy?.() || 8;
     for (const [name, mats] of Object.entries(plan)) {
       loadTexturePack(base, name).then(pack => {
         if (this._disposed || !pack) return;

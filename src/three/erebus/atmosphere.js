@@ -414,7 +414,7 @@ export function followShadow(sun, focus, step = 0) {
  * and the world simply has no reflections to check.
  */
 export function createSkyEnvironment(renderer) {
-  if (!renderer || !renderer.isWebGLRenderer) return null;
+  if (!renderer || !renderer.isWebGPURenderer) return null;
   const envScene = new THREE.Scene();
   const dome = createSkyDome(100);
   envScene.add(dome);
