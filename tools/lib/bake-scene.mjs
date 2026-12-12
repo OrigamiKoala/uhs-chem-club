@@ -34,6 +34,33 @@ export const OCCLUDER_MARGIN = 150;
 
 const lum = c => 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b;
 
+/**
+ * A static mesh's diffuse colour for the probes' bounce (linear RGB): the material's colour, times the mean of its
+ * vertex colours, darker under a map (a painted texture's mean is well under its colour's; textures are drawn on a
+ * canvas and cannot be read headlessly), each channel held to what real surfaces reflect. Ground (`ground`) is held
+ * to a luminance of at least GROUND_FLOOR: terrain is coloured by its shader, and a near-black material colour there
+ * would make every bounce off anything paler look several times too bright against the open plain's.
+ */
+export const GROUND_FLOOR = 0.12;
+export function albedoRGB(mesh, ground = false) {
+  const mat = Array.isArray(mesh.material) ? mesh.material[0] : mesh.material;
+  const c = mat?.color ? [mat.color.r, mat.color.g, mat.color.b] : [0.5, 0.5, 0.5];
+  const vc = mat?.vertexColors && mesh.geometry.attributes.color;
+  if (vc) {
+    const s = [0, 0, 0];
+    const step = Math.max(1, Math.floor(vc.count / 4096));
+    let k = 0;
+    for (let i = 0; i < vc.count; i += step, k++) { s[0] += vc.getX(i); s[1] += vc.getY(i); s[2] += vc.getZ(i); }
+    for (let j = 0; j < 3; j++) c[j] *= s[j] / Math.max(1, k);
+  }
+  const m = mat?.map ? 0.6 : 1;
+  let out = c.map(v => Math.min(0.85, Math.max(0.03, v * m)));
+  const l = lum({ r: out[0], g: out[1], b: out[2] });
+  if (ground && l < GROUND_FLOOR) out = out.map(v => Math.min(0.85, v * GROUND_FLOOR / Math.max(1e-4, l)));
+  return out;
+}
+const fillRGB = (n, [r, g, b]) => { const a = new Float32Array(n * 3); for (let i = 0; i < n; i++) { a[i * 3] = r; a[i * 3 + 1] = g; a[i * 3 + 2] = b; } return a; };
+
 /** The world's sun (its shadow-casting directional light, else its brightest one) and its sky (hemisphere). */
 export function lightsOf(scene) {
   let sun = null, hemi = null;
@@ -55,7 +82,7 @@ export async function bakeScene(name) {
   const ground = meshes.filter(isGround);
   // Occluders, mesh by mesh, with an albedo per triangle for the bounce: the material's colour, darker under a map
   // (a painted texture's mean is well under its colour's), held to what real surfaces reflect.
-  const parts = [], albedos = [];
+  const parts = [], albedos = [], colours = [];
   for (const m of meshes) {
     const t = worldTriangles([m], { square: BAKE_SQUARE, margin: OCCLUDER_MARGIN });
     if (!t.length) continue;
@@ -63,15 +90,24 @@ export async function bakeScene(name) {
     const a = Math.min(0.85, Math.max(0.05, (mat.color ? lum(mat.color) : 0.5) * (mat.map ? 0.6 : 1)));
     parts.push(t);
     albedos.push(new Float32Array(t.length / 9).fill(a));
+    colours.push(fillRGB(t.length / 9, albedoRGB(m, isGround(m))));
   }
   const occ = new Float32Array(parts.reduce((n, p) => n + p.length, 0));
   const albedo = new Float32Array(occ.length / 9);
+  const albedoRgb = new Float32Array(occ.length / 3);
   let o = 0, q = 0;
-  parts.forEach((p, i) => { occ.set(p, o); o += p.length; albedo.set(albedos[i], q); q += albedos[i].length; });
+  parts.forEach((p, i) => {
+    occ.set(p, o); albedoRgb.set(colours[i], o / 3); o += p.length;
+    albedo.set(albedos[i], q); q += albedos[i].length;
+  });
   const groundTris = worldTriangles(ground, { square: BAKE_SQUARE, margin: 2 });
+  // The ground's colour per triangle, for the probes' open-plain reference (what a lone wall on this ground gets).
+  const groundParts = ground.map(m => fillRGB(worldTriangles([m], { square: BAKE_SQUARE, margin: 2 }).length / 9, albedoRGB(m, true)));
+  const groundAlbedo = new Float32Array(groundTris.length / 3);
+  groundParts.reduce((at, c) => (groundAlbedo.set(c, at), at + c.length), 0);
   const { sun, hemi } = lightsOf(scene);
   return {
-    world, scene, meshes, ground, occ, albedo, groundTris, sun, hemi, cover: coverBoxesOf(world),
+    world, scene, meshes, ground, occ, albedo, albedoRgb, groundTris, groundAlbedo, sun, hemi, cover: coverBoxesOf(world),
     hash: triangleHash(occ),
     groundHash: triangleHash(groundTris)
   };

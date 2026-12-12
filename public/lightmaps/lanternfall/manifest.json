@@ -32,5 +32,40 @@
     "bounce": 0.251
   },
   "bytes": 1598507,
-  "command": "node tools/bake-lightmaps.mjs lanternfall"
+  "command": "node tools/bake-lightmaps.mjs lanternfall",
+  "probes": {
+    "version": 7,
+    "file": "probes.png",
+    "n": 147,
+    "layers": 9,
+    "cell": 1.4965986394557824,
+    "bias": 0.8,
+    "layerHeights": [
+      0.4,
+      1.12,
+      2.08,
+      3.28,
+      4.72,
+      6.4,
+      8.32,
+      10.48,
+      12.88
+    ],
+    "hMin": -0.6,
+    "hMax": 72.025,
+    "rays": 192,
+    "hash": "141402:b37a512d:39b8d2d5",
+    "probes": {
+      "traced": 191578,
+      "solid": 42,
+      "cover": 2858,
+      "shutIn": 3,
+      "shutInRind": 3,
+      "neutral": 0,
+      "facesBeyondSheets": 9865
+    },
+    "mean": 0.862,
+    "min": 0.2,
+    "bytes": 572034
+  }
 }

@@ -9,7 +9,8 @@ session): bake **every** world, not only Tallow; commit on `archive/webgpu-port`
 - [x] Phase 1: WebGPURenderer for the whole app
 - [x] Phase 2: bake every world's static scenery (Tallow first): see "Phase 2: the bake"
 - [ ] Measure after, hand back
-- [x] three r187 + TRAA/GTAO (fifth session): see the last section
+- [x] three r187 + TRAA/GTAO (fifth session): see "three r187 + TRAA/GTAO"
+- [x] Scenery probe grid, all fourteen Learn worlds (sixth session): see "Scenery bake: the probe grid"
 
 ## Decisions
 
@@ -286,3 +287,125 @@ prompts for 3 and 4, commit when green.
   `docs/plans/prompt-lights-particles.md` (4: clustered lights, compute particles).
 - **Never seen:** none of this has been drawn on a GPU (no browser testing by rule). The effects' look (AO strength,
   TRAA ghosting on fast turns) and their frame cost need the owner's eye on a desktop.
+
+## Scenery bake: the probe grid (2026-12-12, sixth session)
+
+Prompt: `docs/plans/prompt-scenery-bake.md` (realism change 3). Owner, mid-session: do it for every Learn world, not
+Tallow alone. Erebus is not a Learn world and keeps its lighting as it was (no grid; its shader is unchanged).
+
+### What was built
+
+- **Bake** (`tools/bake-lightmaps.mjs`, `--only probes` keeps ground.png): probes every 1.5 m over the 220 m square
+  (147 x 147 columns), 9 layers a column at 0.4, 1.12, 2.08, 3.28, 4.72, 6.4, 8.32, 10.48, 12.88 m over the column's
+  top ground surface. 192 rays a probe (one fixed Fibonacci sphere, the same for every probe, so neighbours share
+  their noise and the field comes out smooth), traced on worker threads with three-mesh-bvh against the same static
+  set as the ground (`tools/lib/probe-trace.mjs`, `probe-worker.mjs`). For each axis direction: the light a surface
+  facing it gets there (sky, plus one bounce: hit surface's colour x its sun and sky light), over what it gets alone
+  on an open sunlit plain of the column's ground, as a luminance ratio held to 0.2–1.6 (floor: only one bounce is
+  traced; cap: surface colours are guessed from materials, so nothing may glow), plus a hue relative to the plain's
+  own. So 1 is today's look, and the sun, sky and environment stay live. One tint a probe (the colour from the sides
+  and below). Ground colours are held to a luminance of at least 0.12 (Thornmere's ground material is near black).
+- **Faces beyond a surface:** where a probe's ray along an axis meets a surface up to 2 m thick before the next probe
+  that way, that facing is traced again from 0.8 m beyond it, the side whose faces read it (a roof's top reads the sky,
+  not the dark under the roof). 650–23,500 facings a world.
+- **Fill:** probes in a cover box (the mask already takes sun and sky away inside), inside solid geometry (over 60%
+  of rays hit a face's back) and the outer rind of shut-in air (no ray reaches the sky: a tank's inside, a wall's
+  cavity) are filled from their open neighbours, pass by pass; then each one's ratio for facing d is replaced by the
+  nearest open probe's in direction d (up to 8 cells), the side a surface facing d stands on. So no outside face
+  reads a building's dark inside, and no slab's underside reads its own sunlit top.
+- **Storage:** `public/lightmaps/<world>/probes.png`, one RGB atlas 441 x 1470 (tiles: +X -X +Y | -Y +Z -Z | tint;
+  one row of tiles a layer; a ground-height tile). Byte/128 = ratio. RGB only, so the browser's decoder cannot
+  premultiply a value. 358–852 KB a world (7.5 MB over 14), fetched with the ground map at landing.
+- **Runtime** (`bake/runtime.js`, `probeRatio`): every lit material but the ground's multiplies its indirect diffuse
+  by the grid's RGB ratio and its indirect specular by the ratio's luminance (never above 1). Read 0.8 m off the
+  surface along its geometric normal; bilinear over columns, linear between layers; the six ratios blended by the
+  normal's squared components. 7 texture reads a fragment. 1 until the grid loads, near the square's edge and above
+  the top layer (fading over 6 m). Same patch key and `share` as before: no new shader builds (all places: 510).
+- **Checks:** `verify:bake` (grid version, layout, fingerprint = the static scenery's, so benches never change it;
+  size ≤ 2 MB; no ratio under the floor; reads exactly 1 outside the square and above its top; no stray grid on a
+  world outside `PROBE_WORLDS`). `verify:shaders` fails when a lit material in a Learn world does not read the grid.
+  Planted faults (a black probe; the patch switched off) fail them.
+- **Looking at it:** `node tools/inspect-probes.mjs [world]`: slices, vertical cuts (grid beside directly traced
+  light), spot values, and the grid's error against light traced at 1200 random points on the scenery.
+
+### Departures
+
+1. **Baked offline in Node, not with `LightProbeGrid`.** r187's addon captures cube maps on the GPU at warm-up. It
+   could not be looked at or checked here (no GPU in Node, no browser testing), it would add warm-up GPU time, and
+   its capture would include benches and crew (they are in the scene). The offline bake reuses the ground bake's
+   static set and tracer, is deterministic, and can be checked against traced truth. Its cost: one bounce only.
+2. **Ambient cube + one tint instead of L2 spherical harmonics:** 8 numbers a probe instead of 27, three RGB texels.
+3. **The ground does not read the grid.** It has its own 21 cm lightmap; reading both would darken it twice.
+4. **Nothing in `LightMapper`/`uv1`.** The grid's error against traced light (below) did not show a large surface
+   the grid cannot hold, beyond sub-metre nooks that GTAO (0.45 m) and the props' own AO cover.
+
+### Scenery bake catalogue (patterns and pitfalls, for anyone touching it next)
+
+- **Ratios, not light.** Store "this surface gets x of what the open plain gives it" and multiply the live indirect
+  light. A neutral grid is today's look; a failed fetch is today's look; the live sun and sky still decide colour.
+- **Reference per column.** The open-plain reference uses the column's own ground colour, so a pink brine pan or a
+  dark slag field is not itself read as "bounce": only what differs from open ground shows.
+- **Fill what nobody sees from what they do.** Untraced and shut-in probes take their open neighbours' values. The
+  first try marked only solid probes; hollow tanks then printed dark halos on their own outside faces (side-facing
+  95th-percentile error 0.30 → 0.20 once shut-in rinds were filled).
+- **Fill by direction.** An averaged fill let a solid box's buried probes take their -Y value from the probe above
+  its sunlit top, so the box's underside read 1.28 against a traced 0.43 (Teeter). Filling facing d from the open
+  probe in direction d fixed it: the surfaces that read a face live on that side.
+- **Measure leaks, don't assume them.** Sample real surface points, trace the truth at the point the grid is read
+  (0.8 m off), compare. Area-weighted samples hit hidden faces (insides of tanks and wall cavities); skip points that
+  see no sky at all, or the "worst spots" are all invisible.
+- **The tint belongs to the sides and below.** Applied to an up-facing face, a coloured pan tinted the air above it.
+- **Floor it.** One bounce leaves shaded undersides near black (0.1–0.15 of today's fill on Tallow's flat, where 84%
+  of the ground's light is sun). 0.2 stands for the later bounces.
+- **Don't trust a material colour to be the surface's.** Thornmere's ground material is #5c4a34 (its look is drawn
+  by its shader): against that reference, anything paler bounced 4–7 times "open plain" light onto undersides. A
+  luminance ratio, a hue taken separately, the ground floored at 0.12 on BOTH sides of the ratio (flooring only the
+  reference darkened all open ground) and a cap of 1.6 fixed it: down-facing error 0.65 → 0.06.
+- **Probes under a roof are read by the roof's top.** Interpolation between the layer under a roof and the one over
+  it made roof tops 0.55–0.69 where the light is 1. Retracing that facing from beyond the surface fixed it; the
+  retraced facings must then survive the fills (a probe under a wide slab is shut in and would be overwritten).
+- **Judge against doing nothing.** The inspection prints |1 − truth| beside |grid − truth|: a grid that is merely
+  close is not enough if today's flat light is closer. Count leaks separately (grid brighter than the light where 1
+  would have been nearer): a glow is worse than a missed shadow.
+- **Skip faces nobody sees in the numbers**: the bottoms of slabs lying on the ground (their air is underground) and
+  points that see no sky; otherwise the "worst" list is all hidden faces.
+- **Spacing.** On Tallow, 2 m spacing (267 KB) gave a down-facing 95th-percentile error of 0.39 and 1.5 m (445 KB)
+  gave 0.26 (same method, measured before the later fixes).
+- **Interiors are the cover mask's.** Inside a cover box the grid holds the outside's values (filled), and the mask
+  removes sky and environment there anyway, so benches in their rooms are lit as before.
+- **Re-bake** with the ground (`node tools/bake-lightmaps.mjs <world>`) when static scenery moves; `verify:bake`
+  names it.
+
+### After (2026-12-12)
+
+Error of the grid against light traced at 1200 random visible points of each world's static scenery (outside cover
+boxes), at the point the grid is read, as the mean |grid − truth| of the luminance ratio; "today" is the mean
+|1 − truth| (today's uniform light); "leaks" counts points the grid lights 0.15 or more too bright where 1 was nearer.
+`node tools/inspect-probes.mjs --numbers`:
+
+| world | up: grid / today / leaks | down | side | probes KB |
+|---|---|---|---|---|
+| tallow | 0.03 / 0.06 / 2 | 0.12 / 0.46 / 0 | 0.05 / 0.27 / 5 | 442 |
+| lanternfall | 0.02 / 0.06 / 0 | 0.08 / 0.44 / 0 | 0.05 / 0.20 / 0 | 559 |
+| ligar | 0.09 / 0.17 / 18 | 0.13 / 0.46 / 2 | 0.08 / 0.30 / 7 | 598 |
+| bellows | 0.06 / 0.27 / 1 | 0.06 / 0.35 / 0 | 0.06 / 0.22 / 1 | 700 |
+| ember | 0.06 / 0.10 / 4 | 0.13 / 0.30 / 1 | 0.06 / 0.16 / 9 | 664 |
+| mirrowen | 0.02 / 0.02 / 5 | 0.09 / 0.31 / 0 | 0.04 / 0.22 / 2 | 569 |
+| kettle | 0.03 / 0.11 / 0 | 0.05 / 0.26 / 0 | 0.04 / 0.26 / 0 | 457 |
+| teeter | 0.05 / 0.08 / 22 | 0.08 / 0.27 / 2 | 0.03 / 0.10 / 4 | 390 |
+| verdigris | 0.01 / 0.00 / 1 | 0.04 / 0.10 / 2 | 0.03 / 0.04 / 11 | 503 |
+| brinewire* | 0.01 / 0.47 / 0 | 0.01 / 0.67 / 0 | 0.05 / 0.35 / 0 | 479 |
+| quicklight | 0.10 / 0.34 / 1 | 0.10 / 0.41 / 1 | 0.07 / 0.35 / 3 | 852 |
+| lodestone* | 0.03 / 0.09 / 0 | 0.03 / 0.27 / 0 | 0.03 / 0.27 / 0 | 358 |
+| thornmere | 0.05 / 0.04 / 3 | 0.06 / 0.40 / 3 | 0.04 / 0.10 / 11 | 463 |
+| cinderhalo | 0.02 / 0.06 / 0 | 0.14 / 0.34 / 1 | 0.03 / 0.35 / 1 | 592 |
+
+\* Brinewire (23 points) and Lodestone (77) have little static scenery outside their cover boxes and live props.
+
+Where the grid does not beat today it ties it within 0.01 (up-facing in Mirrowen, Verdigris, Thornmere: open tops
+that today already lights right). The remaining leaks were looked at: a deck sealed under a lid 0.1 m above it
+(Teeter), floor-level plates under low machines (Ligar): faces finer than 1.5 m, or not visible.
+
+Unchanged: draws and triangles (the grid adds no geometry), headless build and update time (within noise of the
+"Before" run), shader builds (all places 510, as before). Added: 7 texture reads per lit fragment, and one 358–852 KB
+fetch per landing. Frame time on a GPU: not measured (no browser testing; nothing here has been drawn on a GPU).

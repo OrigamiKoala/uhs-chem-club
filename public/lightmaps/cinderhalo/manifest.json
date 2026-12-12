@@ -32,5 +32,40 @@
     "bounce": 0.084
   },
   "bytes": 1220670,
-  "command": "node tools/bake-lightmaps.mjs cinderhalo"
+  "command": "node tools/bake-lightmaps.mjs cinderhalo",
+  "probes": {
+    "version": 7,
+    "file": "probes.png",
+    "n": 147,
+    "layers": 9,
+    "cell": 1.4965986394557824,
+    "bias": 0.8,
+    "layerHeights": [
+      0.4,
+      1.12,
+      2.08,
+      3.28,
+      4.72,
+      6.4,
+      8.32,
+      10.48,
+      12.88
+    ],
+    "hMin": -15,
+    "hMax": 5.813,
+    "rays": 192,
+    "hash": "215416:91db1896:bcb3e208",
+    "probes": {
+      "traced": 190925,
+      "solid": 582,
+      "cover": 2750,
+      "shutIn": 224,
+      "shutInRind": 208,
+      "neutral": 0,
+      "facesBeyondSheets": 7002
+    },
+    "mean": 0.94,
+    "min": 0.2,
+    "bytes": 605789
+  }
 }

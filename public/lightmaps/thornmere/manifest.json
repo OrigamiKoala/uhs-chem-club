@@ -32,5 +32,40 @@
     "bounce": 0.051
   },
   "bytes": 1060163,
-  "command": "node tools/bake-lightmaps.mjs thornmere"
+  "command": "node tools/bake-lightmaps.mjs thornmere",
+  "probes": {
+    "version": 7,
+    "file": "probes.png",
+    "n": 147,
+    "layers": 9,
+    "cell": 1.4965986394557824,
+    "bias": 0.8,
+    "layerHeights": [
+      0.4,
+      1.12,
+      2.08,
+      3.28,
+      4.72,
+      6.4,
+      8.32,
+      10.48,
+      12.88
+    ],
+    "hMin": -1.6,
+    "hMax": 5.6,
+    "rays": 192,
+    "hash": "207720:287068c9:870e1c88",
+    "probes": {
+      "traced": 188234,
+      "solid": 511,
+      "cover": 5635,
+      "shutIn": 101,
+      "shutInRind": 78,
+      "neutral": 0,
+      "facesBeyondSheets": 3250
+    },
+    "mean": 0.979,
+    "min": 0.2,
+    "bytes": 473668
+  }
 }

@@ -32,5 +32,40 @@
     "bounce": 0.186
   },
   "bytes": 1714667,
-  "command": "node tools/bake-lightmaps.mjs ember"
+  "command": "node tools/bake-lightmaps.mjs ember",
+  "probes": {
+    "version": 7,
+    "file": "probes.png",
+    "n": 147,
+    "layers": 9,
+    "cell": 1.4965986394557824,
+    "bias": 0.8,
+    "layerHeights": [
+      0.4,
+      1.12,
+      2.08,
+      3.28,
+      4.72,
+      6.4,
+      8.32,
+      10.48,
+      12.88
+    ],
+    "hMin": -20.727,
+    "hMax": 25.3,
+    "rays": 192,
+    "hash": "193586:ff65fd35:434d81b4",
+    "probes": {
+      "traced": 194007,
+      "solid": 249,
+      "cover": 67,
+      "shutIn": 158,
+      "shutInRind": 124,
+      "neutral": 0,
+      "facesBeyondSheets": 7843
+    },
+    "mean": 0.865,
+    "min": 0.2,
+    "bytes": 679524
+  }
 }

@@ -15,20 +15,30 @@
  *      light on the ground by how much sky each patch sees, and adds what nearby surfaces bounce onto it. Where
  *      there are no shadow maps (below desktop T4) its ray-traced soft shadow shades the ground as well. The sun's direction, colour and strength
  *      and the sky's colour stay live, so the ground and a bench standing on it are lit by the same light.
+ *   4. THE PROBE GRID (`public/lightmaps/<world>/probes.png`, Learn worlds; `probes.js`) does for everything else
+ *      what the lightmap does for the ground: every lit material but the ground's scales its indirect light (sky,
+ *      environment) by the grid's ratio where it stands, for the way it faces. An alcove, an overhang's underside
+ *      and the foot of a wall come out darker than an open face; a wall over sunlit ground takes some of its colour.
+ *      It is data, read at every tier (no shadow map needed). Benches and crew read it too, so they sit in the same
+ *      light as the scenery round them; they are never baked INTO it.
  *
  * Nothing here runs without a renderer (the Node checks), and nothing fails dark: until the lightmap has loaded,
  * or if it never does, the ground reads a neutral texel (fully lit, full sky, no bounce), which is the live
- * lighting it had before; if the static map cannot be drawn, the scenery keeps casting live.
+ * lighting it had before; the probe grid reads 1 (the live light unchanged) until it has loaded, and outside its
+ * square; if the static map cannot be drawn, the scenery keeps casting live.
  */
 
 import * as THREE from 'three';
 import { RenderTarget, MeshBasicNodeMaterial } from 'three/webgpu';
 import {
-  Fn, float, vec2, vec3, vec4, uniform, texture, positionWorld, select, clamp, max
+  Fn, float, vec2, vec3, vec4, uniform, texture, positionWorld, select, clamp, max, min, floor, sqrt, mix, dot, faceDirection
 } from 'three/tsl';
 import { addPatch, hasPatch } from '../gpu/patch.js';
 import { surfaceNormalWorld } from '../gpu/tsl-lib.js';
 import { staticMeshes, isGround, BAKE_SQUARE } from './static-set.js';
+import {
+  PROBE_WORLDS, PROBE_N, PROBE_LAYERS, PROBE_BIAS, PROBE_EDGE_FADE, PROBE_TOP, PROBE_TOP_FADE, PROBE_VERSION, LUM
+} from './probes.js';
 
 const LIT = m => m && !m.isNodeMaterial && (m.isMeshStandardMaterial || m.isMeshLambertMaterial || m.isMeshPhongMaterial) && !m.userData.noBake;
 
@@ -42,8 +52,8 @@ function findSun(scene) {
 }
 
 /** A neutral lightmap texel: sun 1, sky 1, bounce 0 (what the ground reads until the real map arrives). */
-function neutralTexture() {
-  const t = new THREE.DataTexture(new Uint8Array([255, 255, 0, 255]), 1, 1, THREE.RGBAFormat);
+function neutralTexture(rgba = [255, 255, 0, 255]) {
+  const t = new THREE.DataTexture(new Uint8Array(rgba), 1, 1, THREE.RGBAFormat);
   t.colorSpace = THREE.NoColorSpace;
   t.needsUpdate = true;
   return t;
@@ -85,6 +95,16 @@ export function installBake(world, renderer, key, { mapSize = 2048, check = fals
   rt.depthTexture.compareFunction = THREE.LessCompare;
   const depthNode = texture(rt.depthTexture);
   const lmTexture = texture(neutralTexture());
+  // The probe grid: until it loads (`P.on` 0) every material reads 1.
+  const hasProbes = PROBE_WORLDS.includes(key);
+  const P = {
+    on: uniform(0),
+    origin: uniform(new THREE.Vector2(S.minX, S.minZ)),
+    size: uniform(new THREE.Vector2(sq, S.maxZ - S.minZ)),
+    hMin: uniform(0),
+    hRange: uniform(1)
+  };
+  const probeTexture = texture(neutralTexture([128, 128, 128, 255]));
 
   // Shadow maps run only where the renderer has them on (desktop T4); elsewhere only the ground lightmap applies.
   const casters = sun.castShadow && renderer.shadowMap?.enabled ? statics.filter(o => o.castShadow) : [];
@@ -125,31 +145,79 @@ export function installBake(world, renderer, key, { mapSize = 2048, check = fals
     return select(inside, vec4(t.rgb, 1.0), vec4(1.0, 1.0, 0.0, 0.0));
   })();
 
+  // The probe grid's RGB ratio for this fragment (`probes.js`; `sampleProbes` there is the same reading on the CPU):
+  // read PROBE_BIAS off the surface along its normal, bilinear over the columns, linear between the two layers round
+  // its height above the column's ground, the six axis ratios blended by the normal's squared components, times the
+  // probe's tint. 1 until the grid loads, and fading to 1 at the square's edge and above the top layer.
+  const N = PROBE_N, K = PROBE_LAYERS, COLS = 3, ROWS = K + 1;
+  const probeRatio = () => Fn(() => {
+    // The side being drawn: a two-sided sheet's back face reads the air on its own side, as the cover mask does.
+    const n = surfaceNormalWorld().mul(faceDirection).toVar();
+    const q = positionWorld.add(n.mul(PROBE_BIAS)).toVar();
+    const t = q.xz.sub(P.origin).div(P.size).toVar();
+    // Texel coordinates in a tile, held to its texel centres so a sample never reads the next tile.
+    const cu = clamp(t.mul(N), 0.5, N - 0.5).toVar();
+    const at = (col, row) => probeTexture.sample(vec2(cu.x.add(col * N).div(COLS * N), cu.y.add(row.mul(N)).div(ROWS * N)));
+    const ground = at(0, float(K)).r.mul(P.hRange).add(P.hMin);
+    const h = q.y.sub(ground).toVar();
+    const k = clamp(sqrt(max(h.sub(0.4).mul(0.48).add(0.36), 0.0)).sub(0.6).div(0.24), 0.0, K - 1).toVar();
+    const k0 = min(floor(k), K - 2).toVar();
+    const fk = k.sub(k0).toVar();
+    const lay = col => mix(at(col, k0), at(col, k0.add(1.0)), fk).mul(255 / 128);
+    const a = lay(0).toVar(), b = lay(1).toVar(), tint = lay(2).toVar();
+    const f = vec3(
+      select(n.x.greaterThan(0.0), a.r, a.g),
+      select(n.y.greaterThan(0.0), a.b, b.r),
+      select(n.z.greaterThan(0.0), b.g, b.b)
+    );
+    const L = dot(n.mul(n), f);
+    // The tint is the colour of what comes from the sides and below: none on a face looking straight up.
+    const tw = clamp(n.y.oneMinus(), 0.0, 1.0);
+    const tr = mix(float(1.0), tint.r, tw), tb = mix(float(1.0), tint.g, tw);
+    const tg = float(1.0).sub(tr.mul(LUM[0])).sub(tb.mul(LUM[2])).div(LUM[1]);
+    const W = P.size;
+    const edge = min(min(t.x, t.x.oneMinus()).mul(W.x), min(t.y, t.y.oneMinus()).mul(W.y)).div(PROBE_EDGE_FADE);
+    const top = float(1.0).sub(h.sub(PROBE_TOP).div(PROBE_TOP_FADE));
+    const fade = clamp(min(edge, top), 0.0, 1.0).mul(P.on);
+    return mix(vec3(1.0), vec3(tr, tg, tb).mul(L), fade);
+  })();
+
   function patch(m) {
     if (!LIT(m) || hasPatch(m, 'bake') || hasPatch(m, 'bake:ground')) return;
     const ground = groundMats.has(m);
-    // Without a static map only the ground has anything to read.
-    if (!ground && !drawn) return;
-    let lm = null, sv = null;
+    // Without a static map or a probe grid only the ground has anything to read.
+    if (!ground && !drawn && !hasProbes) return;
+    let lm = null, sv = null, pr = null;
     const LM = () => lm || (lm = lightmap().toVar());
     const SV = () => sv || (sv = staticVisibility().toVar());
+    const PR = () => pr || (pr = probeRatio().toVar());
     addPatch(m, {
       key: ground ? 'bake:ground' : 'bake',
       share: bakeId,
-      setup() { lm = null; sv = null; },
-      direct: (c, light) => {
-        if (light !== sun) return c;
-        // The static map's shadow where it was drawn (its texels are half the lightmap's); without one (tiers with
-        // no shadow maps) the ground takes the lightmap's soft shadow, and nothing else is shadowed, as before.
-        const vis = drawn ? SV() : select(LM().a.greaterThan(0.5), LM().r, float(1.0));
-        return c.mul(vis);
-      },
+      setup() { lm = null; sv = null; pr = null; },
+      ...(ground || drawn ? {
+        direct: (c, light) => {
+          if (light !== sun) return c;
+          // The static map's shadow where it was drawn (its texels are half the lightmap's); without one (tiers with
+          // no shadow maps) the ground takes the lightmap's soft shadow, and nothing else is shadowed, as before.
+          const vis = drawn ? SV() : select(LM().a.greaterThan(0.5), LM().r, float(1.0));
+          return c.mul(vis);
+        }
+      } : {}),
       ...(ground ? {
         indirect: () => ({
           // Capped at open ground's own level: the live sky light already carries some bounce from the ground, so
           // bounce only fills in where nearby walls and hills hide the sky.
           diffuse: clamp(LM().g.add(LM().b), 0.0, 1.0),
           specular: max(LM().g, 0.0)
+        })
+      } : hasProbes ? {
+        // The scenery's own share of the sky and its bounce, from the probe grid. The ground keeps its lightmap
+        // (above) and never reads the grid, so no surface is darkened by both. Reflections dim with the light's
+        // luminance, never above the live level.
+        indirect: () => ({
+          diffuse: PR(),
+          specular: clamp(dot(PR(), vec3(LUM[0], LUM[1], LUM[2])), 0.0, 1.0)
         })
       } : {})
     });
@@ -178,31 +246,55 @@ export function installBake(world, renderer, key, { mapSize = 2048, check = fals
     return prev.apply(this, a);
   };
 
-  // The ground lightmap, when it comes.
+  // The ground lightmap and the probe grid, when they come.
   const base = `${import.meta.env?.BASE_URL || '/'}lightmaps/${key}/`;
-  const bake = { key, sun, statics, casters: drawn ? casters : [], lightmap: null, staticMap: drawn ? rt : null, applyTo };
-  if (groundMeshes.length) {
-    fetch(base + 'manifest.json')
-      .then(r => (r.ok ? r.json() : Promise.reject(new Error(`no bake for ${key}`))))
-      .then(man => new Promise((resolve, reject) => {
-        new THREE.TextureLoader().load(base + 'ground.png', t => resolve({ t, man }), undefined, reject);
-      }))
-      .then(({ t, man }) => {
-        t.colorSpace = THREE.NoColorSpace;
-        t.flipY = false;
-        t.generateMipmaps = false;
-        t.minFilter = THREE.LinearFilter;
-        t.magFilter = THREE.LinearFilter;
-        t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;
-        t.needsUpdate = true;
-        const sqm = man.square || S;
-        U.lmOrigin.value.set(sqm.minX, sqm.minZ);
-        U.lmScale.value.set(1 / (sqm.maxX - sqm.minX), 1 / (sqm.maxZ - sqm.minZ));
-        lmTexture.value = t;
-        bake.lightmap = t;
-        bake.manifest = man;
-      })
-      .catch(e => console.warn(`ground lightmap for ${key} not loaded; the ground keeps live lighting:`, e?.message || e));
+  const bake = { key, sun, statics, casters: drawn ? casters : [], lightmap: null, probes: null, staticMap: drawn ? rt : null, applyTo };
+  const loadData = file => new Promise((resolve, reject) => {
+    new THREE.TextureLoader().load(base + file, t => {
+      t.colorSpace = THREE.NoColorSpace;
+      t.flipY = false;
+      t.generateMipmaps = false;
+      t.minFilter = THREE.LinearFilter;
+      t.magFilter = THREE.LinearFilter;
+      t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;
+      t.needsUpdate = true;
+      resolve(t);
+    }, undefined, reject);
+  });
+  if (groundMeshes.length || hasProbes) {
+    const manifest = fetch(base + 'manifest.json').then(r => (r.ok ? r.json() : Promise.reject(new Error(`no bake for ${key}`))));
+    if (groundMeshes.length) {
+      manifest
+        .then(man => loadData('ground.png').then(t => ({ t, man })))
+        .then(({ t, man }) => {
+          const sqm = man.square || S;
+          U.lmOrigin.value.set(sqm.minX, sqm.minZ);
+          U.lmScale.value.set(1 / (sqm.maxX - sqm.minX), 1 / (sqm.maxZ - sqm.minZ));
+          lmTexture.value = t;
+          bake.lightmap = t;
+          bake.manifest = man;
+        })
+        .catch(e => console.warn(`ground lightmap for ${key} not loaded; the ground keeps live lighting:`, e?.message || e));
+    }
+    if (hasProbes) {
+      manifest
+        .then(man => {
+          const pm = man.probes;
+          if (!pm || pm.version !== PROBE_VERSION || pm.n !== PROBE_N || pm.layers !== PROBE_LAYERS) throw new Error('no probe grid of this layout');
+          return loadData(pm.file || 'probes.png').then(t => ({ t, man, pm }));
+        })
+        .then(({ t, man, pm }) => {
+          const sqm = man.square || S;
+          P.origin.value.set(sqm.minX, sqm.minZ);
+          P.size.value.set(sqm.maxX - sqm.minX, sqm.maxZ - sqm.minZ);
+          P.hMin.value = pm.hMin;
+          P.hRange.value = pm.hMax - pm.hMin;
+          probeTexture.value = t;
+          P.on.value = 1;
+          bake.probes = t;
+        })
+        .catch(e => console.warn(`probe grid for ${key} not loaded; the scenery keeps live lighting:`, e?.message || e));
+    }
   }
   world.bake = bake;
   return bake;

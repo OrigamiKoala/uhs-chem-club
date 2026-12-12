@@ -2,6 +2,9 @@
 
 Send with: `Run docs/plans/prompt-scenery-bake.md for {world}` (one world a session; `tallow` first, as the exemplar).
 
+**Done 2026-12-12 for all fourteen Learn worlds in one session** (owner's call). What was built, the numbers and the
+catalogue: `docs/plans/webgpu-bake.md`, "Scenery bake: the probe grid".
+
 ---
 
 You are extending the baked lighting of one Avalon world, **{world}**, from the ground to the scenery: buildings,

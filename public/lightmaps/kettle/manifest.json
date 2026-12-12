@@ -32,5 +32,40 @@
     "bounce": 0.035
   },
   "bytes": 1055705,
-  "command": "node tools/bake-lightmaps.mjs kettle"
+  "command": "node tools/bake-lightmaps.mjs kettle",
+  "probes": {
+    "version": 7,
+    "file": "probes.png",
+    "n": 147,
+    "layers": 9,
+    "cell": 1.4965986394557824,
+    "bias": 0.8,
+    "layerHeights": [
+      0.4,
+      1.12,
+      2.08,
+      3.28,
+      4.72,
+      6.4,
+      8.32,
+      10.48,
+      12.88
+    ],
+    "hMin": -0.228,
+    "hMax": 14.25,
+    "rays": 192,
+    "hash": "208614:df3975bb:7d78c5d",
+    "probes": {
+      "traced": 190112,
+      "solid": 708,
+      "cover": 3421,
+      "shutIn": 240,
+      "shutInRind": 87,
+      "neutral": 0,
+      "facesBeyondSheets": 3963
+    },
+    "mean": 0.935,
+    "min": 0.2,
+    "bytes": 467826
+  }
 }

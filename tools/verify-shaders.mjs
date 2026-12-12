@@ -28,6 +28,8 @@ const THREE = await import('three');
 const W = await import('three/webgpu');
 const { consolidateStatic } = await import('../src/three/materials/pbr-kit.js');
 const { installBake } = await import('../src/three/bake/runtime.js');
+const { PROBE_WORLDS } = await import('../src/three/bake/probes.js');
+const { patchHooks } = await import('../src/three/gpu/patch.js');
 await import('../src/three/gpu/renderer.js');
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -394,6 +396,26 @@ function checkPost(place, scene, camera) {
   }
 }
 
+/**
+ * In a world with a probe grid (`bake/probes.js`), every lit stock material except the ground's reads it: its bake
+ * patch has an `indirect` hook (benches and crew included: they sit in the same light as the scenery round them).
+ */
+function checkProbePatch(name, scene) {
+  if (!PROBE_WORLDS.includes(name)) return;
+  const groundMats = new Set();
+  scene.traverse(o => { if (o.isMesh && o.userData.phys === 'ground') for (const m of [].concat(o.material)) groundMats.add(m); });
+  const missing = new Set();
+  scene.traverse(o => {
+    if (!o.isMesh) return;
+    for (const m of [].concat(o.material)) {
+      if (!m || m.isNodeMaterial || m.userData.noBake || groundMats.has(m)) continue;
+      if (!(m.isMeshStandardMaterial || m.isMeshLambertMaterial || m.isMeshPhongMaterial)) continue;
+      if (!(patchHooks(m).bake || []).includes('indirect')) missing.add(m.name || o.name || m.type);
+    }
+  });
+  if (missing.size) fail(`${name}: ${missing.size} lit materials do not read the probe grid (bake/runtime.js): ${[...missing].slice(0, 5).join(', ')}`);
+}
+
 const camera = new THREE.PerspectiveCamera(55, 16 / 9, 0.1, 1000);
 let total = 0;
 const want = name => !pick.length || pick.includes(name);
@@ -405,6 +427,7 @@ for (const [name, [file, cls]] of Object.entries(WORLDS)) {
     consolidateStatic(world.scene);
     // As the stage lights it (stage.warmWorld): baked ground, static sun map read by every lit material.
     installBake(world, gpu, name, { check: true });
+    checkProbePatch(name, world.scene);
     total += checkScene(name, world.scene, camera);
     if (!warmChecked) { warmChecked = true; await checkWarm(name, world.scene); }
     if (!postChecked.size || args.includes('--post-all')) { postChecked.add(name); checkPost(name, world.scene, camera); }

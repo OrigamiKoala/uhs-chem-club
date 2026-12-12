@@ -32,5 +32,40 @@
     "bounce": 0.025
   },
   "bytes": 764987,
-  "command": "node tools/bake-lightmaps.mjs tallow"
+  "command": "node tools/bake-lightmaps.mjs tallow",
+  "probes": {
+    "version": 7,
+    "file": "probes.png",
+    "n": 147,
+    "layers": 9,
+    "cell": 1.4965986394557824,
+    "bias": 0.8,
+    "layerHeights": [
+      0.4,
+      1.12,
+      2.08,
+      3.28,
+      4.72,
+      6.4,
+      8.32,
+      10.48,
+      12.88
+    ],
+    "hMin": -0.22,
+    "hMax": 0.165,
+    "rays": 192,
+    "hash": "636375:e679ade9:be6669a0",
+    "probes": {
+      "traced": 191014,
+      "solid": 483,
+      "cover": 2807,
+      "shutIn": 177,
+      "shutInRind": 163,
+      "neutral": 0,
+      "facesBeyondSheets": 2669
+    },
+    "mean": 0.956,
+    "min": 0.2,
+    "bytes": 453078
+  }
 }

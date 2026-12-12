@@ -32,5 +32,40 @@
     "bounce": 0.032
   },
   "bytes": 991888,
-  "command": "node tools/bake-lightmaps.mjs lodestone"
+  "command": "node tools/bake-lightmaps.mjs lodestone",
+  "probes": {
+    "version": 7,
+    "file": "probes.png",
+    "n": 147,
+    "layers": 9,
+    "cell": 1.4965986394557824,
+    "bias": 0.8,
+    "layerHeights": [
+      0.4,
+      1.12,
+      2.08,
+      3.28,
+      4.72,
+      6.4,
+      8.32,
+      10.48,
+      12.88
+    ],
+    "hMin": -15.5,
+    "hMax": 21.528,
+    "rays": 192,
+    "hash": "265980:64126000:2e0c6471",
+    "probes": {
+      "traced": 172961,
+      "solid": 0,
+      "cover": 21520,
+      "shutIn": 0,
+      "shutInRind": 0,
+      "neutral": 0,
+      "facesBeyondSheets": 780
+    },
+    "mean": 0.885,
+    "min": 0.2,
+    "bytes": 367044
+  }
 }
