@@ -1,0 +1,36 @@
+{
+  "version": 2,
+  "world": "bellows",
+  "square": {
+    "minX": -110,
+    "maxX": 110,
+    "minZ": -110,
+    "maxZ": 110
+  },
+  "size": 1024,
+  "channels": {
+    "r": "sun visibility",
+    "g": "sky visibility",
+    "b": "bounce, share of open sky"
+  },
+  "sun": {
+    "direction": [
+      -0.77904,
+      0.55919,
+      -0.28355
+    ],
+    "softDeg": 0.85,
+    "sunToSky": 6.226
+  },
+  "hash": "306705:eff4a442:918a07ba",
+  "groundHash": "233396:77f06312:45d9da3a",
+  "occluderTriangles": 306705,
+  "coverBoxes": 9,
+  "mean": {
+    "sun": 0.716,
+    "sky": 0.712,
+    "bounce": 0.211
+  },
+  "bytes": 2017167,
+  "command": "node tools/bake-lightmaps.mjs bellows"
+}

@@ -10,6 +10,7 @@
  */
 
 import * as THREE from 'three';
+import { createRendererNow } from '../three/gpu/renderer.js';
 import { planDomains, RIG_MOLECULES, angleBetween } from '../learn/engine/vsepr.js';
 import { COLOR } from '../learn/engine/model-parts-ligar.js';
 import { session } from '../session.js';
@@ -211,7 +212,7 @@ export function mountShapeExplainer(host, spec) {
 
   let disposed = false;
   let raf = 0;
-  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'low-power' });
+  const renderer = createRendererNow({ antialias: true, alpha: false, powerPreference: 'low-power' });
   renderer.setClearColor(0x0d0c0a, 1);
   renderer.setPixelRatio(Math.min(1.5, window.devicePixelRatio || 1));
   const rect = stage.getBoundingClientRect();

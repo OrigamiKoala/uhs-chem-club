@@ -1,12 +1,13 @@
 # WebGPU switch + baked lighting — plan and progress
 
-Prompt: `docs/webgpu-bake-prompt.md`. First run: `<WORLD>` = `tallow` (started 2026-12-11).
+Prompt: `docs/webgpu-bake-prompt.md`. First run: `<WORLD>` = `tallow` (started 2026-12-11). Owner, 2026-12-11 (third
+session): bake **every** world, not only Tallow; commit on `archive/webgpu-port` (overrides the prompt's "don't commit").
 
 ## Status
 
 - [x] Phase 0: measured "before", inventoried files
-- [ ] Phase 1: WebGPURenderer for the whole app
-- [ ] Phase 2: bake Tallow's static scenery
+- [x] Phase 1: WebGPURenderer for the whole app
+- [x] Phase 2: bake every world's static scenery (Tallow first): see "Phase 2: the bake"
 - [ ] Measure after, hand back
 
 ## Decisions
@@ -128,3 +129,113 @@ Still to do, in order:
 6. Phase 2 (Tallow bake), the after measurements, and the hand-back.
 
 Not yet run this session: npm run verify, npm run build, verify:pixel, gen-pixel-maps.
+
+## Progress, 2026-12-11 (third session)
+
+Done (steps 1-4 of the list above), each clean under `verify:shaders` (now 1452 material kinds, WGSL + GLSL):
+- erebus/atmosphere.js: sky dome, `erebusFogNode` (aerial perspective as a fog patch), celestials through the shared
+  `veilCelestial` (sun direction is the same Vector3 as the sky's), `skyUniforms`/`hazeUniforms` as TSL uniforms.
+- erebus/surfaces (`addDustCover`, reads `transformedNormalWorld`, the normal after the normal map, as GLSL `normal`
+  did), erebus/terrain (sand/clay/bedrock colour and the distance-faded ripple normal), erebus/landmarks (bone).
+- ship/wear.js: the grime pass; the relief bump is worked out with no branch (derivatives need uniform control
+  flow) and passed through past 7 m by a `select`, as the GLSL branch did.
+- materials/holo, materials/starfield (the star material carries its own `uFade`; voyage reads it), voyage veil and
+  jump tunnel, ui/bond-overlap-animator's density raymarch (Loop/Continue/Break).
+- All 10 src/ui viewers make their renderer with `createRendererNow` (new in gpu/renderer.js): returned at once, its
+  backend starting in the background; a render asked for before it is up is drawn when it is, so a still view still
+  shows. The lazily loaded viewers import the renderer lazily too.
+- Tallow and Ligar skies: `fwidth` moved out of the horizon branch (Chrome turns the uniformity check off, Firefox
+  does not).
+- `optionalAttribute` (tsl-lib): Lodestone's rock reads `lsStain`/`lsFoot` without three's warning on geometry that
+  has none. The "uv not found" warnings from the second session no longer appear.
+- verify:shaders also builds the voyage's veil and tunnel and the bond volume (`voyage`, `ui` places).
+- Archive: `archive/2026-12-11/README.md`; the transpile scratch moved to `archive/2026-12-11/tools/`.
+- Phase 1 gate met: `verify:shaders` clean across 1452 material kinds, `npm run build` clean, one three (r174) and
+  one `WebGPURenderer` in the bundle, no `WebGLRenderer`. The Ligar pixel map was already stale at the port commit
+  (the HEAD code bakes the same map in a clean worktree), so its re-bake is a real catch-up, not a change.
+
+## Phase 2: the bake (2026-12-11, third session)
+
+### What was measured first, and why the prompt's method was not used
+
+The prompt asks for lightmap UVs on merged static meshes, unwrapped and baked. Surveyed after `consolidateStatic`:
+Tallow's static scenery is 508k vertices (64 merged meshes) plus 273k with vertex colour; Teeter keeps 522k
+vertices of masonry `noMerge` (`ttFoot`); Ligar 1.3M `noMerge` vertices. A second UV set for every static vertex is
+8 bytes a vertex before the texture (4–10 MB of attribute data a world, against a 2 MB budget), and a texel density
+good enough for a building's corner over 220 m of world needs several 2048² atlases. That is a departure:
+
+**Departure 1: no per-vertex lightmap UVs.** The bake is split into the part a texture does well and the part a
+shadow map does well:
+
+1. **Ground lightmap, ray traced offline.** One 1024² map a world over the walked square (x, z in [-110, 110] m),
+   addressed by world x/z in the shader, so it needs no UVs at all. R sun visibility (soft, rays over the sun's
+   disc), G sky visibility (cosine-weighted, the terrain included), B bounce off nearby static surfaces (their albedo
+   times their own sun and sky light, as a share of the open sky). 8-bit PNG.
+2. **Static sun map, drawn once at warm-up.** At desktop T4 the static casters are drawn from the sun into a 2048²
+   depth map over the same square, once, and stop casting into the live map. Every lit material reads it through a
+   `direct` patch on the sun (5 compares), so live benches and crew are still shaded by scenery exactly as before,
+   and the live map, which follows the player and is re-drawn when anything moves, holds only live casters.
+
+**Departure 2: props' own ambient occlusion stays as it is** (the per-world `aoMap`s, vertex AO and the cover
+masks). Only the ground gets baked sky occlusion; a per-vertex AO bake would need the same per-vertex storage
+ruled out above.
+
+**Departure 3: ray tracing in Node with three-mesh-bvh 0.10.1** (pinned dev dependency, owner allowed it), on
+worker threads, about 40 s a world on 8 cores. No GPU bake, no Blender.
+
+### Rules kept
+
+- Benches never baked: `buildBayBench` sets `userData.bench`, `static-set.js` keeps anything under it live,
+  `consolidateStatic` merges a bench's parts only with that bench's and marks the merged mesh a bench's. `verify:bake` proves on every run that adding or moving a bench leaves
+  the bake fingerprint unchanged (and that moving scenery 10 cm changes it).
+- Live, never baked: movers, `noMerge`, hidden, instanced, skinned (crew), sprites, transparent, the sky.
+- Same light on bench and ground: the sun's direction, colour and strength stay live; the bake stores only
+  visibility and ratios, not light.
+- Fallback: until the lightmap loads, or if it fails, the ground reads a neutral texel (= its live lighting before);
+  if the static map cannot be drawn, nothing stops casting live.
+- Cover masks: ground inside a cover box is left neutral by the bake (the mask already takes sun and sky away;
+  both would darken it twice). Where two ground surfaces are stacked, also neutral.
+- No new lights, no layout, collider or bay-box change; DPR cap untouched.
+
+### After (2026-12-11, `node tools/perf-worlds.mjs` vs `--no-bake`, headless)
+
+Taken while the owner's machine ran a heavy render: the counts are exact, the build and update times are slow and
+noisy and are not a fair comparison with the "Before" table above. Draws and triangles are the main pass's, which
+the bake does not change. The shadow columns are what the live sun map re-draws (desktop T4: every time its box
+moves with the player, and one frame in three when idle); "static casters" were drawn once, at warm-up.
+
+| world | draws | k tris | live shadow casters before → after | their k tris before → after | static casters (once) | lightmap KB | build ms* | update ms* |
+|---|---|---|---|---|---|---|---|---|
+| tallow | 330 | 810 | 149 → 10 | 444 → 0 | 139 | 747 | 1609 | 0.447 |
+| lanternfall | 238 | 352 | 84 → 41 | 215 → 183 | 43 | 1561 | 1385 | 0.122 |
+| ligar | 566 | 872 | 198 → 87 | 462 → 310 | 111 | 1344 | 2385 | 1.171 |
+| bellows | 259 | 402 | 43 → 8 | 248 → 1 | 35 | 1970 | 892 | 0.07 |
+| ember | 371 | 230 | 100 → 7 | 100 → 0 | 93 | 1674 | 688 | 0.448 |
+| mirrowen | 299 | 443 | 96 → 7 | 187 → 0 | 89 | 813 | 1373 | 0.121 |
+| kettle | 212 | 237 | 101 → 7 | 152 → 0 | 94 | 1031 | 250 | 0.077 |
+| teeter | 423 | 471 | 240 → 185 | 156 → 109 | 55 | 1466 | 1371 | 0.02 |
+| verdigris | 355 | 427 | 172 → 98 | 180 → 115 | 74 | 646 | 1189 | 0.018 |
+| brinewire | 284 | 360 | 125 → 72 | 131 → 89 | 53 | 1149 | 1423 | 0.02 |
+| quicklight | 278 | 840 | 135 → 73 | 447 → 51 | 62 | 1389 | 3170 | 0.051 |
+| lodestone | 171 | 627 | 67 → 15 | 421 → 299 | 52 | 969 | 1090 | 0.015 |
+| thornmere | 186 | 267 | 73 → 8 | 104 → 8 | 65 | 1035 | 717 | 0.013 |
+| cinderhalo | 158 | 254 | 71 → 6 | 97 → 0 | 65 | 1192 | 863 | 0.009 |
+| erebus | 178 | 500 | 139 → 93 | 228 → 80 | 46 | 1609 | 583 | 0.367 |
+
+\* under load. Lightmaps total 18.6 MB across 15 worlds, one world's (≤ 2 MB) fetched per landing.
+
+What improved: the live shadow map's triangles fall to near zero in nine worlds (Tallow 444k → 0). What did not:
+main-pass draws and triangles (the bake does not merge or remove anything), and six worlds keep 90–310k live
+caster triangles, all of it `noMerge` (Ligar and Lodestone rock, Teeter masonry, Lanternfall, Verdigris and
+Brinewire props kept unmerged for a per-vertex shader attribute or a name the code looks up). The prompt lists
+`noMerge` as never baked, so they stay live; marking the ones that never move as bakeable would take them out too.
+Warm-up adds one static-map draw (the static casters once, 2048² depth, ~16 MB of GPU memory); it could not be
+timed headlessly.
+
+### Hand-back state (2026-12-11)
+
+- `npm run verify`: every check passes (verify:bake, verify:shaders, verify:pixel included) after one docs fix
+  (two live mentions of the archived GLSL checker). `npm run build`: built in 18.7 s, `dist/art` kept.
+- Pixel maps re-baked after the last `src/three` edit (source hashes only; Ligar's map as noted above).
+- The realism plans' "Left out" items (bevels, far detail, planks, wall AO) were reviewed with the owner; none restored.
+- Never seen rendered: no part of the port or the bake has been drawn on a GPU yet (no browser testing by rule).

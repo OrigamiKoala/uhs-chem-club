@@ -1,0 +1,36 @@
+{
+  "version": 2,
+  "world": "verdigris",
+  "square": {
+    "minX": -110,
+    "maxX": 110,
+    "minZ": -110,
+    "maxZ": 110
+  },
+  "size": 1024,
+  "channels": {
+    "r": "sun visibility",
+    "g": "sky visibility",
+    "b": "bounce, share of open sky"
+  },
+  "sun": {
+    "direction": [
+      -0.80812,
+      0.30305,
+      0.50508
+    ],
+    "softDeg": 0.85,
+    "sunToSky": 3.988
+  },
+  "hash": "156814:a681e885:53ee24ba",
+  "groundHash": "40460:564d7f97:5c7eb27b",
+  "occluderTriangles": 156814,
+  "coverBoxes": 20,
+  "mean": {
+    "sun": 0.974,
+    "sky": 0.985,
+    "bounce": 0.011
+  },
+  "bytes": 661561,
+  "command": "node tools/bake-lightmaps.mjs verdigris"
+}

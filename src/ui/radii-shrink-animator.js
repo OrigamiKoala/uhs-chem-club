@@ -11,6 +11,7 @@
  */
 
 import * as THREE from 'three';
+import { createRendererNow } from '../three/gpu/renderer.js';
 
 const C_PROTON = 0xd99423;
 const C_NEUTRON = 0x8c8376;
@@ -117,7 +118,7 @@ export function mountRadiiShrink(view, wrap, spec, still) {
   const init = async () => {
     if (disposed) return;
 
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    const renderer = createRendererNow({ antialias: true, alpha: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 
     const getW = () => Math.max(240, view.clientWidth || 320);

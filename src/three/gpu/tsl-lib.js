@@ -7,7 +7,7 @@
 
 import {
   Fn, float, vec2, vec3, fract, sin, dot, floor, mix, cross, normalize, max, inverseSqrt,
-  dFdx, dFdy, positionView, select, abs, modelWorldMatrix, vec4, normalView, cameraViewMatrix
+  dFdx, dFdy, positionView, select, abs, modelWorldMatrix, vec4, normalView, cameraViewMatrix, attribute
 } from 'three/tsl';
 
 /** fract(sin(dot(p, (17.13, 61.7, 31.9))) * 24634.6345): pbr-kit's world-variation hash. */
@@ -93,3 +93,10 @@ export const noise127 = Fn(([p_immutable]) => {
 export const surfaceNormalWorld = () => normalize(vec4(normalView, 0.0).mul(cameraViewMatrix).xyz);
 
 export { abs };
+
+/**
+ * A geometry attribute that may be missing: zero (or `fallback`) where the drawn geometry has none, as a GLSL
+ * attribute with no buffer read (0, 0, 0, 1), without three's "attribute not found" warning for each one.
+ */
+export const optionalAttribute = (name, type, fallback = null) =>
+  Fn(builder => (builder.hasGeometryAttribute(name) ? attribute(name, type) : (fallback ?? (type === 'float' ? float(0.0) : type === 'vec2' ? vec2(0.0) : vec3(0.0)))))();

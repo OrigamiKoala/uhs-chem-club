@@ -18,6 +18,8 @@
  */
 
 import * as THREE from 'three';
+import { addPatch, liveTexture } from '../gpu/patch.js';
+import { vec3, vec4, dot, mix, smoothstep, materialReference } from 'three/tsl';
 import * as BufferGeometryUtils from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { cableRun, mergeStatic } from '../materials/pbr-kit.js';
 import { hullMaterial } from './surfaces.js';
@@ -272,15 +274,15 @@ function boneMaterial(ctx) {
     map: ctx.rockDetail.map,
     normalMap: ctx.rockDetail.normalMap, normalScale: new THREE.Vector2(0.6, 0.6)
   });
-  mat.onBeforeCompile = (shader) => {
-    shader.fragmentShader = shader.fragmentShader.replace('#include <map_fragment>', `
-      #ifdef USE_MAP
-        vec3 bTex = texture2D(map, vMapUv).rgb;
-        float bL = dot(bTex, vec3(0.33));
-        diffuseColor.rgb *= mix(vec3(0.62, 0.55, 0.45), vec3(1.0, 0.96, 0.88), smoothstep(0.15, 0.55, bL));
-      #endif`);
-  };
-  mat.customProgramCacheKey = () => 'erebus-bone';
+  // The map's lightness picks between stained and bleached bone; the map itself is not drawn (GLSL map_fragment).
+  addPatch(mat, {
+    key: 'erebus-bone',
+    color: (c, m) => {
+      if (!m.map) return c;
+      const bL = dot(liveTexture(m, 'map').rgb, vec3(0.33));
+      return vec4(materialReference('color', 'color').mul(mix(vec3(0.62, 0.55, 0.45), vec3(1.0, 0.96, 0.88), smoothstep(0.15, 0.55, bL))), c.a);
+    }
+  });
   return mat;
 }
 

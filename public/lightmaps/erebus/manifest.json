@@ -1,0 +1,36 @@
+{
+  "version": 2,
+  "world": "erebus",
+  "square": {
+    "minX": -110,
+    "maxX": 110,
+    "minZ": -110,
+    "maxZ": 110
+  },
+  "size": 1024,
+  "channels": {
+    "r": "sun visibility",
+    "g": "sky visibility",
+    "b": "bounce, share of open sky"
+  },
+  "sun": {
+    "direction": [
+      0.8364,
+      0.29237,
+      0.46363
+    ],
+    "softDeg": 0.5,
+    "sunToSky": 5.491
+  },
+  "hash": "250245:ccd121bc:17560115",
+  "groundHash": "60552:cf9fff77:7b4464a0",
+  "occluderTriangles": 250245,
+  "coverBoxes": 0,
+  "mean": {
+    "sun": 0.843,
+    "sky": 0.893,
+    "bounce": 0.096
+  },
+  "bytes": 1647616,
+  "command": "node tools/bake-lightmaps.mjs erebus"
+}

@@ -1,0 +1,36 @@
+{
+  "version": 2,
+  "world": "ligar",
+  "square": {
+    "minX": -110,
+    "maxX": 110,
+    "minZ": -110,
+    "maxZ": 110
+  },
+  "size": 1024,
+  "channels": {
+    "r": "sun visibility",
+    "g": "sky visibility",
+    "b": "bounce, share of open sky"
+  },
+  "sun": {
+    "direction": [
+      -0.84142,
+      0.19081,
+      0.50558
+    ],
+    "softDeg": 0.85,
+    "sunToSky": 9.397
+  },
+  "hash": "307814:cc06f025:230cca68",
+  "groundHash": "69744:5b1093be:cb469714",
+  "occluderTriangles": 307814,
+  "coverBoxes": 11,
+  "mean": {
+    "sun": 0.738,
+    "sky": 0.927,
+    "bounce": 0.073
+  },
+  "bytes": 1376728,
+  "command": "node tools/bake-lightmaps.mjs ligar"
+}

@@ -248,6 +248,8 @@ export function buildBayBench(ctx, opts) {
   const { width, depth, height } = BENCH_BAY;
   const k = { own: ctx.own, t4: ctx.t4, mats };
   const g = new THREE.Group();
+  // Benches stay live: never merged into the scenery, never baked (bake/static-set.js).
+  g.userData.bench = true;
   const bay = { ...BENCH_BAY, topY: PLATE_TOP, own: ctx.own, t4: ctx.t4, mats };
 
   SKINS[skin](g, k);

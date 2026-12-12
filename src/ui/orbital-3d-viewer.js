@@ -194,10 +194,10 @@ export function mountDOrbitals3D(view, wrap, config, still) {
   view.addEventListener('pointercancel', onUp);
 
   const init3D = async () => {
-    const THREE = await import('three');
+    const [THREE, { createRendererNow }] = await Promise.all([import('three'), import('../three/gpu/renderer.js')]);
     if (disposed) return;
 
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    const renderer = createRendererNow({ antialias: true, alpha: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     const w = Math.max(260, view.clientWidth || 340);
     const h = 230;
@@ -440,10 +440,10 @@ export function mountDebriefOrbitalViewer(host, config, still) {
   view3D.addEventListener('pointercancel', onUp);
 
   const init3D = async () => {
-    const THREE = await import('three');
+    const [THREE, { createRendererNow }] = await Promise.all([import('three'), import('../three/gpu/renderer.js')]);
     if (disposed) return;
 
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    const renderer = createRendererNow({ antialias: true, alpha: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     const w = Math.max(260, view3D.clientWidth || 340);
     const h = 210;

@@ -1,0 +1,36 @@
+{
+  "version": 2,
+  "world": "lanternfall",
+  "square": {
+    "minX": -110,
+    "maxX": 110,
+    "minZ": -110,
+    "maxZ": 110
+  },
+  "size": 1024,
+  "channels": {
+    "r": "sun visibility",
+    "g": "sky visibility",
+    "b": "bounce, share of open sky"
+  },
+  "sun": {
+    "direction": [
+      -0.25766,
+      0.77299,
+      -0.57974
+    ],
+    "softDeg": 0.85,
+    "sunToSky": 3.054
+  },
+  "hash": "141402:b37a512d:39b8d2d5",
+  "groundHash": "42278:91df689c:7e8e6950",
+  "occluderTriangles": 141402,
+  "coverBoxes": 10,
+  "mean": {
+    "sun": 0.921,
+    "sky": 0.763,
+    "bounce": 0.251
+  },
+  "bytes": 1598507,
+  "command": "node tools/bake-lightmaps.mjs lanternfall"
+}

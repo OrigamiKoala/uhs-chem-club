@@ -49,6 +49,11 @@
 import * as THREE from "three";
 import { runWithLoading } from '../ui/loading-screen.js';
 import { createStarfield } from "./materials/starfield.js";
+import { NodeMaterial } from 'three/webgpu';
+import {
+  Fn, Loop, uniform, varying, float, vec2, vec3, vec4, uv, positionLocal, mix, smoothstep, clamp, pow
+} from 'three/tsl';
+import { noise127 } from './gpu/tsl-lib.js';
 import { createPlanetMaterial, createAtmosphereShell } from "./materials/celestial.js";
 import { doorways, roomAt, ROOMS, HULL, AIRLOCK_HATCH } from "./ship-rooms.js";
 import { SHIP_GRAPH } from "./ship-graph.js";
@@ -239,59 +244,44 @@ const _Y = new THREE.Vector3(0, 1, 0);
 
 /* ------------------------------------------------------------------ shaders */
 
-const NOISE = /* glsl */ `
-  float vh(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-  float vn(vec2 p) {
-    vec2 i = floor(p), f = fract(p);
-    f = f * f * (3.0 - 2.0 * f);
-    return mix(mix(vh(i), vh(i + vec2(1.0, 0.0)), f.x), mix(vh(i + vec2(0.0, 1.0)), vh(i + vec2(1.0, 1.0)), f.x), f.y);
-  }
-  float fbm(vec2 p) {
-    float s = 0.0, a = 0.5;
-    for (int i = 0; i < 5; i++) { s += a * vn(p); p = p * 2.03 + vec2(1.7, 9.2); a *= 0.5; }
-    return s;
-  }
-`;
+// The cloud deck's and the tunnel's noise: the grime hash's value noise, five octaves, no rotation.
+const vFbm = Fn(([p_immutable]) => {
+  const p = vec2(p_immutable).toVar();
+  const s = float(0.0).toVar();
+  const a = float(0.5).toVar();
+  Loop(5, () => { s.addAssign(a.mul(noise127(p))); p.assign(p.mul(2.03).add(vec2(1.7, 9.2))); a.mulAssign(0.5); });
+  return s;
+}).setLayout({ name: 'vFbm', type: 'float', inputs: [{ name: 'p', type: 'vec2' }] });
 
-function makeVeil() {
-  const mat = new THREE.ShaderMaterial({
-    uniforms: {
-      uColor: { value: new THREE.Color(0xffffff) },
-      uAlpha: { value: 0 },
-      uCloud: { value: 1 },
-      uTime: { value: 0 },
-      uScroll: { value: 0 }
-    },
-    vertexShader: /* glsl */ `
-      varying vec2 vUv;
-      void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }
-    `,
-    fragmentShader: /* glsl */ `
-      uniform vec3 uColor;
-      uniform float uAlpha, uCloud, uTime, uScroll;
-      varying vec2 vUv;
-      ${NOISE}
-      void main() {
-        vec2 p = vUv * vec2(3.4, 2.1);
-        // Scrolled by the distance flown through it, not time x rate, so a
-        // change of rate never jumps the whole deck sideways.
-        p.y += uScroll;
-        float c = fbm(p + vec2(fbm(p * 0.6 + uTime * 0.05), 0.0) * 0.8);
-        // Coverage: at full alpha every pixel is cloud; as it falls the deck
-        // breaks into holes rather than fading like a dissolve.
-        float t = uAlpha * 1.45 - 0.22;
-        float a = smoothstep(1.0 - t - 0.22, 1.0 - t + 0.1, c);
-        a = mix(uAlpha, a, uCloud);
-        vec3 col = uColor * mix(1.0, 0.8 + 0.34 * c, uCloud);
-        gl_FragColor = vec4(col, clamp(a, 0.0, 1.0));
-        #include <tonemapping_fragment>
-        #include <colorspace_fragment>
-      }
-    `,
-    transparent: true,
-    depthTest: false,
-    depthWrite: false
-  });
+/** Exported for verify:shaders. */
+export function makeVeil() {
+  const U = {
+    uColor: uniform(new THREE.Color(0xffffff)),
+    uAlpha: uniform(0),
+    uCloud: uniform(1),
+    uTime: uniform(0),
+    uScroll: uniform(0)
+  };
+  const mat = new NodeMaterial();
+  Object.assign(mat, { name: 'voyage-veil', transparent: true, depthTest: false, depthWrite: false, fog: false, lights: false });
+  mat.uniforms = U;
+  // A full-screen quad: its corners are already in clip space. (Held in a var: three r174's WGSL builder fails on a
+  // vertex stage that declares none.)
+  mat.vertexNode = Fn(() => vec4(positionLocal.xy, 0.0, 1.0).toVar('veilClip'))();
+  const vUv = varying(uv(), 'vVeilUv');
+  mat.fragmentNode = Fn(() => {
+    const p = vUv.mul(vec2(3.4, 2.1)).toVar();
+    // Scrolled by the distance flown through it, not time x rate, so a
+    // change of rate never jumps the whole deck sideways.
+    p.y.addAssign(U.uScroll);
+    const c = vFbm(p.add(vec2(vFbm(p.mul(0.6).add(U.uTime.mul(0.05))), 0.0).mul(0.8))).toVar();
+    // Coverage: at full alpha every pixel is cloud; as it falls the deck
+    // breaks into holes rather than fading like a dissolve.
+    const t = U.uAlpha.mul(1.45).sub(0.22);
+    const a = mix(U.uAlpha, smoothstep(float(1.0).sub(t).sub(0.22), float(1.0).sub(t).add(0.1), c), U.uCloud);
+    const col = U.uColor.mul(mix(1.0, c.mul(0.34).add(0.8), U.uCloud));
+    return vec4(col, clamp(a, 0.0, 1.0));
+  })();
   const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), mat);
   quad.frustumCulled = false;
   const scene = new THREE.Scene();
@@ -299,35 +289,29 @@ function makeVeil() {
   return { scene, mat, camera: new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1) };
 }
 
-function makeTunnel() {
+/** Exported for verify:shaders. */
+export function makeTunnel() {
   const geo = new THREE.CylinderGeometry(160, 160, 14000, 48, 1, true);
   geo.rotateX(Math.PI / 2);
-  const mat = new THREE.ShaderMaterial({
-    uniforms: { uTime: { value: 0 }, uWarp: { value: 0 } },
-    vertexShader: /* glsl */ `
-      varying vec2 vUv; varying float vZ;
-      void main() { vUv = uv; vZ = position.z; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }
-    `,
-    fragmentShader: /* glsl */ `
-      uniform float uTime, uWarp;
-      varying vec2 vUv; varying float vZ;
-      ${NOISE}
-      void main() {
-        float along = vZ * 0.0011 + uTime * 5.5;
-        float lines = pow(vn(vec2(vUv.x * 190.0, along)), 6.0) * 1.6;
-        float haze = fbm(vec2(vUv.x * 9.0, along * 0.18));
-        vec3 cold = vec3(0.42, 0.5, 0.62), warm = vec3(0.86, 0.6, 0.28);
-        vec3 col = mix(cold, warm, smoothstep(0.35, 0.75, haze));
-        float fade = smoothstep(-7000.0, -2500.0, vZ) * (1.0 - smoothstep(3000.0, 7000.0, vZ));
-        gl_FragColor = vec4(col * (lines + haze * 0.16) * uWarp * fade, 1.0);
-      }
-    `,
-    side: THREE.BackSide,
-    transparent: true,
-    depthWrite: false,
-    blending: THREE.AdditiveBlending,
-    toneMapped: false
+  const U = { uTime: uniform(0), uWarp: uniform(0) };
+  const mat = new NodeMaterial();
+  Object.assign(mat, {
+    name: 'voyage-tunnel', side: THREE.BackSide, transparent: true, depthWrite: false,
+    blending: THREE.AdditiveBlending, toneMapped: false, fog: false, lights: false
   });
+  // The old shader wrote its colour straight out: no tone mapping, no sRGB.
+  mat.userData.rawOutput = true;
+  mat.uniforms = U;
+  const vUv = varying(uv(), 'vTunUv');
+  const vZ = varying(positionLocal.z, 'vTunZ');
+  mat.fragmentNode = Fn(() => {
+    const along = vZ.mul(0.0011).add(U.uTime.mul(5.5)).toVar();
+    const lines = pow(noise127(vec2(vUv.x.mul(190.0), along)), 6.0).mul(1.6);
+    const haze = vFbm(vec2(vUv.x.mul(9.0), along.mul(0.18))).toVar();
+    const col = mix(vec3(0.42, 0.5, 0.62), vec3(0.86, 0.6, 0.28), smoothstep(0.35, 0.75, haze));
+    const fade = smoothstep(-7000.0, -2500.0, vZ).mul(float(1.0).sub(smoothstep(3000.0, 7000.0, vZ)));
+    return vec4(col.mul(lines.add(haze.mul(0.16))).mul(U.uWarp).mul(fade), 1.0);
+  })();
   const mesh = new THREE.Mesh(geo, mat);
   mesh.frustumCulled = false;
   return { mesh, mat };
@@ -389,17 +373,10 @@ function makeStreaks(count = 1600) {
 function fadingStarfield(count, radius) {
   const group = createStarfield(count, radius);
   const pts = group.children.find(c => c.isPointSprites);
-  let uniform = null;
-  if (pts && pts.material?.isShaderMaterial) {
-    const m = pts.material;
-    m.uniforms.uFade = { value: 1 };
-    m.fragmentShader = m.fragmentShader
-      .replace('varying vec3 vColor;', 'varying vec3 vColor;\n      uniform float uFade;')
-      .replace('gl_FragColor = vec4(vColor * a, 1.0);', 'gl_FragColor = vec4(vColor * a * uFade, 1.0);');
-    uniform = m.uniforms.uFade;
-  }
+  // The star material carries its own fade (starfield.js), 1 everywhere else.
+  const fade = pts?.material?.uniforms?.uFade || null;
   // The galactic band carries on regardless; it is a whisper.
-  return { group, setFade(v) { if (uniform) uniform.value = v; } };
+  return { group, setFade(v) { if (fade) fade.value = v; } };
 }
 
 /**

@@ -472,44 +472,43 @@ console.log(`Tallow — ${world.name}, ${world.place}\n`);
  *
  * Tallow's look is mostly shader patches on three's own materials: the ground
  * finishes itself (ruts, mirror flats, mirage, air), and every prop is crusted
- * with salt and faded into the sky. A patch is a string replace on a chunk
- * include; if three renames the chunk, the replace silently does nothing and
- * the world renders clean and unhazed with no error anywhere. So each patch is
- * run against three's real shader source and must land every injection.
+ * with salt and faded into the sky. A missing
+ * patch renders the world clean and unhazed with no error anywhere, so each
+ * one must be on its material with all its hooks.
  */
 {
   const THREE = await import('three');
-  const { ShaderLib } = THREE;
   const { createTallowTerrainMaterial } = await import('../src/three/tallow/terrain.js');
   const { applySaltWeather } = await import('../src/three/tallow/surfaces.js');
   const { applyTallowAir } = await import('../src/three/tallow/atmosphere.js');
-  const patched = mat => {
-    const shader = {
-      vertexShader: ShaderLib.physical.vertexShader,
-      fragmentShader: ShaderLib.physical.fragmentShader,
-      uniforms: {}
-    };
-    mat.onBeforeCompile(shader, null);
-    return shader.vertexShader + '\n' + shader.fragmentShader;
+  // Since the WebGPU switch (2026-12-11) a patch is a set of TSL hooks (src/three/gpu/patch.js), not a string
+  // replace, so nothing can silently fail to land; what can go wrong is a patch or one of its hooks going missing.
+  // Each must be on the material with every hook it is meant to carry. (verify:shaders builds them all in WGSL and
+  // GLSL.)
+  const { patchHooks } = await import('../src/three/gpu/patch.js');
+  const missing = (mat, want) => {
+    const have = patchHooks(mat);
+    const lost = [];
+    for (const [key, hooks] of Object.entries(want)) {
+      if (!have[key]) { lost.push(key); continue; }
+      for (const h of hooks) if (!have[key].includes(h)) lost.push(`${key}.${h}`);
+    }
+    return lost;
   };
   const t = new THREE.Texture();
-  const ground = patched(createTallowTerrainMaterial({
+  const groundMat = createTallowTerrainMaterial({
     crust: { map: t, normalMap: t, roughnessMap: t, aoMap: t }, grit: t, macro: t, strata: t,
     tracks: world.tracks
-  }));
-  const groundMarks = ['vTN = normalize', 'gRut = 0.0', 'roughnessFactor = mix(roughnessFactor, 0.5',
-    'float flatK', 'vFogWorld = (modelMatrix', 'tlSky(normalize(rd))', 'tlOut(tlHaze(tDir))'];
-  const lostG = groundMarks.filter(m => !ground.includes(m));
-  check(lostG.length === 0, 'the ground shader lands all its patches',
+  });
+  // Ruts, mirror flats and mirage (colour, roughness, normal), and the air with the flats' sky reflection (fog).
+  const lostG = missing(groundMat, { 'tallow-terrain-v3': ['color', 'roughness', 'normal', 'fog'] });
+  check(lostG.length === 0, 'the ground shader carries all its patches',
     `the ground shader lost patches: ${lostG.join(', ')}`);
 
   const prop = new THREE.MeshStandardMaterial({ map: t });
   applySaltWeather(prop, { ground: t });
   applyTallowAir(prop);
-  const src = patched(prop);
-  const propMarks = ['vSW = (modelMatrix', 'sSalt = clamp', 'roughnessFactor = mix(roughnessFactor, 0.96',
-    'metalnessFactor = mix', 'vFogWorld = (modelMatrix', 'tlOut(tlHaze(tDir))'];
-  const lostP = propMarks.filter(m => !src.includes(m));
+  const lostP = missing(prop, { 'tallow-salt': ['color', 'roughness', 'metalness'], 'tallow-air': ['fog'] });
   check(lostP.length === 0, 'the salt and air patches land on a standard material',
     `the prop patches lost: ${lostP.join(', ')}`);
 
@@ -646,7 +645,8 @@ console.log(`Tallow — ${world.name}, ${world.place}\n`);
         if (!m || seen.has(m)) continue;
         seen.add(m);
         if ((m.isMeshStandardMaterial || m.isMeshLambertMaterial || m.isMeshPhongMaterial) && !m.userData.worldCover) unpatched++;
-        if (!m.transparent && m.depthWrite === false && !m.isShaderMaterial) noDepth++;
+        // Custom shaders (a sky dome at the far plane) choose their own depth; stock materials must write it.
+        if (!m.transparent && m.depthWrite === false && !m.isShaderMaterial && m.type !== 'NodeMaterial') noDepth++;
       }
     });
     check(unpatched === 0, `every lit material carries the cover mask (${boxes.length} boxes)`, `${unpatched} lit materials have no cover mask`);

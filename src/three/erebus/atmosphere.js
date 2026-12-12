@@ -4,7 +4,7 @@
  * ONE SKY FUNCTION. What makes a rendered desert read as a toy is almost always
  * the air: a sky painted one colour and a fog painted another, meeting in a
  * visible line at the horizon, with distant hills greyed toward something that
- * is not the sky behind them. Here there is one GLSL function, `erebusSky(dir)`,
+ * is not the sky behind them. Here there is one sky function, `erebusSky(dir)` (TSL),
  * and everything that shows air uses it:
  *
  *   - the sky dome draws it directly;
@@ -24,7 +24,16 @@
  */
 
 import * as THREE from 'three';
-import { createPlanetMaterial, createRingMaterial } from '../materials/celestial.js';
+import { createPlanetMaterial, createRingMaterial, veilCelestial } from '../materials/celestial.js';
+import { skyMaterial, uniforms, fbm } from '../gpu/sky.js';
+import { addPatch } from '../gpu/patch.js';
+import { outputTransform } from '../gpu/renderer.js';
+import { hash127, noise127 } from '../gpu/tsl-lib.js';
+import {
+  Fn, If, reference, output, float, vec2, vec3, vec4, max, dot, mix, smoothstep, pow, exp, abs, fract, normalize,
+  clamp, length, positionWorld, positionLocal, cameraPosition, cameraProjectionMatrix, cameraViewMatrix,
+  screenCoordinate
+} from 'three/tsl';
 import { SKY_RENDER_ORDER } from '../sky-order.js';
 
 const EL = THREE.MathUtils.degToRad(17);
@@ -46,107 +55,77 @@ export const SKY = {
   cloud: new THREE.Color('#f2d2aa')
 };
 
-/** The shared uniforms: one object, referenced by every patched material. */
-export const skyUniforms = {
-  uSunDir: { value: EREBUS_SUN },
-  uZenith: { value: SKY.zenith },
-  uUpper: { value: SKY.upper },
-  uHorizon: { value: SKY.horizon },
-  uHaze: { value: SKY.haze },
-  uGround: { value: SKY.ground },
-  uSunGlow: { value: SKY.sunGlow },
-  uSunCol: { value: SKY.sun },
-  uCloudCol: { value: SKY.cloud },
-  uTime: { value: 0 },
-  uSkyGain: { value: 1.0 }
-};
+/** The shared uniforms: one object, referenced by every patched material (TSL uniform nodes: `.value` as before). */
+export const skyUniforms = uniforms({
+  uSunDir: EREBUS_SUN,
+  uZenith: SKY.zenith,
+  uUpper: SKY.upper,
+  uHorizon: SKY.horizon,
+  uHaze: SKY.haze,
+  uGround: SKY.ground,
+  uSunGlow: SKY.sunGlow,
+  uSunCol: SKY.sun,
+  uCloudCol: SKY.cloud,
+  uTime: 0,
+  uSkyGain: 1.0
+});
+const U = skyUniforms;
+
+/** Five octaves of the grime noise, rotated and shifted per octave: the cirrus streaks. */
+const eFbm = Fn(([p]) => fbm(noise127, p, { octaves: 5, shift: 3.1 }))
+  .setLayout({ name: 'eFbm', type: 'float', inputs: [{ name: 'p', type: 'vec2' }] });
+
+/** Airlight toward direction d, without the sun's disc or the clouds. Linear HDR out. */
+export const erebusAir = Fn(([d]) => {
+  const h = d.y.toVar();
+  const mu = max(dot(d, U.uSunDir), 0.0).toVar();
+  const hp = max(h, 0.0).toVar();
+  const col = mix(U.uHorizon, U.uUpper, smoothstep(0.0, 0.32, pow(hp, 0.8))).toVar();
+  col.assign(mix(col, U.uZenith, smoothstep(0.25, 1.0, hp)));
+  // The dust band that sits on every desert horizon.
+  col.assign(mix(col, U.uHaze, exp(abs(h).mul(-22.0)).mul(0.55)));
+  // Forward scattering off dust: a broad warm glow round the sun, and a tighter aureole.
+  col.addAssign(U.uSunGlow.mul(pow(mu, 5.0).mul(0.55).add(pow(mu, 28.0).mul(0.9)).add(pow(mu, 400.0).mul(1.6))));
+  // Opposite the sun the air is a shade cooler and darker.
+  const anti = max(dot(d.xz, normalize(U.uSunDir.xz)).negate(), 0.0);
+  col.mulAssign(float(1.0).sub(anti.mul(0.12).mul(smoothstep(-0.05, 0.4, h))));
+  // Below the horizon: the lit dust over ground too far off to resolve.
+  If(h.lessThan(0.0), () => { col.assign(mix(col, U.uGround, smoothstep(0.0, 0.2, h.negate()).mul(0.6))); });
+  return col.mul(U.uSkyGain);
+});
 
 /** The sky, as a function of direction. Linear HDR out. */
-export const SKY_GLSL = /* glsl */ `
-  uniform vec3 uSunDir;
-  uniform vec3 uZenith;
-  uniform vec3 uUpper;
-  uniform vec3 uHorizon;
-  uniform vec3 uHaze;
-  uniform vec3 uGround;
-  uniform vec3 uSunGlow;
-  uniform vec3 uSunCol;
-  uniform vec3 uCloudCol;
-  uniform float uTime;
-  uniform float uSkyGain;
+export const erebusSky = Fn(([d]) => {
+  const col = erebusAir(d).toVar();
+  const mu = dot(d, U.uSunDir).toVar();
+  // High cirrus, combed out by the upper wind, lit through from the sun's side.
+  // Below 0.02 its coverage is exactly zero, so the noise is not evaluated.
+  If(d.y.greaterThan(0.02), () => {
+    const p0 = d.xz.div(d.y.add(0.08)).mul(1.4);
+    // mat2(0.91, 0.41, -0.41, 0.91) * p, column-major
+    const p = vec2(p0.x.mul(0.91).sub(p0.y.mul(0.41)), p0.x.mul(0.41).add(p0.y.mul(0.91))).toVar();
+    const streak = eFbm(vec2(p.x.mul(0.45), p.y.mul(2.6)).add(vec2(U.uTime.mul(0.004), 0.0)));
+    const cov = smoothstep(0.52, 0.82, streak).mul(smoothstep(0.02, 0.2, d.y)).mul(float(1.0).sub(smoothstep(0.55, 0.9, d.y)));
+    const lit = pow(max(mu, 0.0), 6.0).mul(0.8).add(0.6);
+    col.assign(mix(col, U.uCloudCol.mul(lit).mul(U.uSkyGain), cov.mul(0.45)));
+  });
+  // The disc: soft-limbed, and reddened toward the horizon.
+  const disc = smoothstep(0.99988, 0.99994, mu);
+  const limb = smoothstep(0.99975, 0.99994, mu);
+  const sunC = U.uSunCol.mul(mix(vec3(1.0, 0.72, 0.45), vec3(1.0), smoothstep(0.05, 0.4, U.uSunDir.y)));
+  col.addAssign(sunC.mul(disc.mul(14.0).add(limb.mul(2.0))).mul(U.uSkyGain));
+  return col;
+});
 
-  float eHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-  float eNoise(vec2 p) {
-    vec2 i = floor(p), f = fract(p);
-    f = f * f * (3.0 - 2.0 * f);
-    return mix(mix(eHash(i), eHash(i + vec2(1.0, 0.0)), f.x),
-               mix(eHash(i + vec2(0.0, 1.0)), eHash(i + vec2(1.0, 1.0)), f.x), f.y);
-  }
-  float eFbm(vec2 p) {
-    float s = 0.0, a = 0.5;
-    for (int i = 0; i < 5; i++) { s += a * eNoise(p); p = mat2(1.6, 1.2, -1.2, 1.6) * p + 3.1; a *= 0.5; }
-    return s;
-  }
-
-  // Airlight toward direction d, without the sun's disc or the clouds.
-  vec3 erebusAir(vec3 d) {
-    float h = d.y;
-    float mu = max(dot(d, uSunDir), 0.0);
-    float hp = max(h, 0.0);
-    vec3 col = mix(uHorizon, uUpper, smoothstep(0.0, 0.32, pow(hp, 0.8)));
-    col = mix(col, uZenith, smoothstep(0.25, 1.0, hp));
-    // The dust band that sits on every desert horizon.
-    col = mix(col, uHaze, exp(-abs(h) * 22.0) * 0.55);
-    // Forward scattering off dust: a broad warm glow round the sun, and a tighter aureole.
-    col += uSunGlow * (pow(mu, 5.0) * 0.55 + pow(mu, 28.0) * 0.9 + pow(mu, 400.0) * 1.6);
-    // Opposite the sun the air is a shade cooler and darker.
-    float anti = max(-dot(d.xz, normalize(uSunDir.xz)), 0.0);
-    col *= 1.0 - anti * 0.12 * smoothstep(-0.05, 0.4, h);
-    // Below the horizon: the lit dust over ground too far off to resolve.
-    if (h < 0.0) col = mix(col, uGround, smoothstep(0.0, 0.2, -h) * 0.6);
-    return col * uSkyGain;
-  }
-
-  vec3 erebusSky(vec3 d) {
-    vec3 col = erebusAir(d);
-    float mu = dot(d, uSunDir);
-    // High cirrus, combed out by the upper wind, lit through from the sun's side.
-    // Below 0.02 its coverage is exactly zero, so the noise is not evaluated.
-    if (d.y > 0.02) {
-      vec2 p = d.xz / (d.y + 0.08) * 1.4;
-      p = mat2(0.91, 0.41, -0.41, 0.91) * p;
-      float streak = eFbm(vec2(p.x * 0.45, p.y * 2.6) + vec2(uTime * 0.004, 0.0));
-      float cov = smoothstep(0.52, 0.82, streak) * smoothstep(0.02, 0.2, d.y) * (1.0 - smoothstep(0.55, 0.9, d.y));
-      float lit = 0.6 + 0.8 * pow(max(mu, 0.0), 6.0);
-      col = mix(col, uCloudCol * lit * uSkyGain, cov * 0.45);
-    }
-    // The disc: soft-limbed, and reddened toward the horizon.
-    float disc = smoothstep(0.99988, 0.99994, mu);
-    float limb = smoothstep(0.99975, 0.99994, mu);
-    vec3 sunC = uSunCol * mix(vec3(1.0, 0.72, 0.45), vec3(1.0), smoothstep(0.05, 0.4, uSunDir.y));
-    col += sunC * (disc * 14.0 + limb * 2.0) * uSkyGain;
-    return col;
-  }
-
-  // What haze a surface fades into, seen along d: the air at the horizon in that azimuth.
-  vec3 erebusHaze(vec3 d) {
-    return erebusAir(normalize(vec3(d.x, clamp(d.y, -0.03, 0.05), d.z)));
-  }
-
-  vec3 erebusOut(vec3 c) {
-    #ifdef TONE_MAPPING
-      c = toneMapping(c);
-    #endif
-    return linearToOutputTexel(vec4(c, 1.0)).rgb;
-  }
-`;
+/** What haze a surface fades into, seen along d: the air at the horizon in that azimuth. */
+export const erebusHaze = Fn(([d]) => erebusAir(normalize(vec3(d.x, clamp(d.y, -0.03, 0.05), d.z))));
 
 /** Haze tuning, shared by every patched material. */
-export const hazeUniforms = {
-  uHazeBase: { value: -2.0 },       // air thins upward from here
-  uHazeScale: { value: 70.0 },       // metres per e-fold
-  uHazeHeightAmt: { value: 0.7 }
-};
+export const hazeUniforms = uniforms({
+  uHazeBase: -2.0,       // air thins upward from here
+  uHazeScale: 70.0,      // metres per e-fold
+  uHazeHeightAmt: 0.7
+});
 
 /**
  * A sky dome that is always centred on whatever camera draws it, so its
@@ -154,34 +133,16 @@ export const hazeUniforms = {
  * voyage coming down through the cloud.
  */
 export function createSkyDome(radius = 900) {
-  const mat = new THREE.ShaderMaterial({
-    uniforms: skyUniforms,
-    side: THREE.BackSide,
-    depthWrite: false,
-    fog: false,
-    vertexShader: /* glsl */ `
-      varying vec3 vDir;
-      void main() {
-        vDir = position;
-        vec4 wp = vec4(cameraPosition + position, 1.0);
-        gl_Position = projectionMatrix * viewMatrix * wp;
-        gl_Position.z = gl_Position.w * 0.999999;
-      }
-    `,
-    fragmentShader: /* glsl */ `
-      ${SKY_GLSL}
-      varying vec3 vDir;
-      void main() {
-        vec3 d = normalize(vDir);
-        vec3 c = erebusSky(d);
-        // Dither: a sky gradient in eight bits bands without it.
-        c += (eHash(gl_FragCoord.xy + fract(uTime)) - 0.5) / 255.0;
-        gl_FragColor = vec4(c, 1.0);
-        #include <tonemapping_fragment>
-        #include <colorspace_fragment>
-      }
-    `
-  });
+  const mat = skyMaterial(d => {
+    const c = erebusSky(d).toVar();
+    // Dither: a sky gradient in eight bits bands without it.
+    return c.add(hash127(screenCoordinate.xy.add(fract(U.uTime))).sub(0.5).div(255.0));
+  }, { name: 'erebus-sky', farPlane: false });
+  // Centred on the camera: the world position is the camera's plus the dome's own, pinned to the far plane.
+  mat.vertexNode = Fn(() => {
+    const p = cameraProjectionMatrix.mul(cameraViewMatrix).mul(vec4(cameraPosition.add(positionLocal), 1.0));
+    return vec4(p.x, p.y, p.w.mul(0.999999), p.w);
+  })();
   const mesh = new THREE.Mesh(new THREE.SphereGeometry(radius, 48, 32), mat);
   mesh.frustumCulled = false;
   // DRAWN LAST OF THE OPAQUES, NOT FIRST. The dome sits at the far plane and
@@ -199,65 +160,40 @@ export function createSkyDome(radius = 900) {
 }
 
 /**
+ * Erebus's air in place of three's fog, for a material drawn in `builder`'s scene: distance and height haze in
+ * the colour of the sky along the view, mixed in after tone mapping as three's fog was.
+ */
+export function erebusFogNode(builder) {
+  const fogObj = builder.scene.fog;
+  const fogNear = reference('near', 'float', fogObj);
+  const fogFar = reference('far', 'float', fogObj);
+  const H = hazeUniforms;
+  return Fn(() => {
+    const rgb = output.rgb.toVar();
+    const eV = positionWorld.sub(cameraPosition).toVar();
+    const eDist = length(eV).toVar();
+    const eDir = eV.div(max(eDist, 1e-4));
+    const eFd = max(eDist.sub(fogNear), 0.0).div(max(fogFar.sub(fogNear), 1.0)).toVar();
+    const eH = positionWorld.y.add(cameraPosition.y).mul(0.5);
+    const eThin = exp(max(eH.sub(H.uHazeBase), 0.0).negate().div(H.uHazeScale));
+    const eAmt = eFd.mul(1.3).add(eFd.mul(eFd).mul(1.1)).mul(mix(1.0, eThin, H.uHazeHeightAmt));
+    const eFog = float(1.0).sub(exp(eAmt.negate())).toVar();
+    // The first few metres carry no air worth a sky evaluation (under half a
+    // code value): skip it for them, which is most of the ground at the feet.
+    If(eFog.greaterThan(0.002), () => { rgb.assign(mix(rgb, outputTransform(erebusHaze(eDir)), eFog)); });
+    return vec4(rgb, output.a);
+  })();
+}
+
+/**
  * Replace a material's fog with Erebus's aerial perspective. Safe to call on
- * any built-in material (standard, basic, lambert, points); chains with an
- * existing `onBeforeCompile`.
+ * any built-in material (standard, basic, lambert, points); stacks with any
+ * other patch.
  */
 export function applyAerialPerspective(mat) {
-  if (!mat || mat.userData.erebusAir || mat.isShaderMaterial || mat.fog === false) return;
+  if (!mat || mat.userData.erebusAir || mat.fog === false || mat.isNodeMaterial && !mat.isMeshStandardNodeMaterial) return;
   mat.userData.erebusAir = true;
-  const prev = mat.onBeforeCompile;
-  const prevKey = mat.customProgramCacheKey ? mat.customProgramCacheKey() : '';
-  mat.onBeforeCompile = (shader, renderer) => {
-    prev?.call(mat, shader, renderer);
-    Object.assign(shader.uniforms, skyUniforms, hazeUniforms);
-    shader.vertexShader = shader.vertexShader
-      .replace('#include <fog_pars_vertex>', `
-        #ifdef USE_FOG
-          varying float vFogDepth;
-          varying vec3 vFogWorld;
-        #endif`)
-      .replace('#include <fog_vertex>', `
-        #ifdef USE_FOG
-          vFogDepth = - mvPosition.z;
-          vec4 eFogP = vec4(transformed, 1.0);
-          #ifdef USE_INSTANCING
-            eFogP = instanceMatrix * eFogP;
-          #endif
-          vFogWorld = (modelMatrix * eFogP).xyz;
-        #endif`);
-    shader.fragmentShader = shader.fragmentShader
-      .replace('#include <fog_pars_fragment>', `
-        #ifdef USE_FOG
-          uniform vec3 fogColor;
-          uniform float fogNear;
-          uniform float fogFar;
-          uniform float uHazeBase;
-          uniform float uHazeScale;
-          uniform float uHazeHeightAmt;
-          varying float vFogDepth;
-          varying vec3 vFogWorld;
-          ${SKY_GLSL}
-        #endif`)
-      .replace('#include <fog_fragment>', `
-        #ifdef USE_FOG
-          vec3 eV = vFogWorld - cameraPosition;
-          float eDist = length(eV);
-          vec3 eDir = eV / max(eDist, 1e-4);
-          float eFd = max(eDist - fogNear, 0.0) / max(fogFar - fogNear, 1.0);
-          float eH = 0.5 * (vFogWorld.y + cameraPosition.y);
-          float eThin = exp(-max(eH - uHazeBase, 0.0) / uHazeScale);
-          float eAmt = (1.3 * eFd + 1.1 * eFd * eFd) * mix(1.0, eThin, uHazeHeightAmt);
-          float eFog = 1.0 - exp(-eAmt);
-          // The first few metres carry no air worth a sky evaluation (under
-          // half a code value): skip it for them, which is most of the ground
-          // at the player's feet.
-          if (eFog > 0.002) gl_FragColor.rgb = mix(gl_FragColor.rgb, erebusOut(erebusHaze(eDir)), eFog);
-        #endif`);
-  };
-  const key = `${prevKey}|erebus-air`;
-  mat.customProgramCacheKey = () => key;
-  mat.needsUpdate = true;
+  addPatch(mat, { key: 'erebus-air', fog: builder => erebusFogNode(builder) });
 }
 
 /** Walk a scene and give every material in it the air. */
@@ -273,26 +209,17 @@ export function applyAtmosphereToScene(root) {
  * front of it. The body is drawn over the dome, so this is what makes it sit
  * BEHIND the atmosphere rather than on top of it.
  */
-function veilCelestial(mat, { additive = true } = {}) {
-  Object.assign(mat.uniforms, skyUniforms);
-  mat.uniforms.uSunDir = skyUniforms.uSunDir;
-  mat.uniforms.uSunColor = { value: new THREE.Color('#ffe2bd') };
-  const head = mat.fragmentShader.indexOf('void main()');
-  let fs = mat.fragmentShader.slice(0, head)
-    .replace(/uniform vec3 uSunDir;\s*/g, '') + `
-    ${SKY_GLSL}
-    ` + mat.fragmentShader.slice(head);
-  fs = fs.replace(/gl_FragColor = vec4\(color, ([^;]+)\);/, (m, alpha) => `
-      {
-        vec3 eD = normalize(vWorldPos - cameraPosition);
-        float eT = exp(-0.13 / max(eD.y + 0.02, 0.02));
-        color *= eT * vec3(1.0, 0.86, 0.7);
-        ${additive ? 'color += erebusAir(eD);' : ''}
-      }
-      gl_FragColor = vec4(color, ${alpha});`);
-  mat.fragmentShader = fs;
+function veil(mat, { additive = true } = {}) {
+  // The same Vector3 the sky's uSunDir holds, so the two never disagree.
+  mat.uniforms.uSunDir.value = EREBUS_SUN;
+  if (mat.uniforms.uSunColor) mat.uniforms.uSunColor.value = new THREE.Color('#ffe2bd');
+  veilCelestial(mat, (color, worldPos) => Fn(() => {
+    const eD = normalize(worldPos.sub(cameraPosition)).toVar();
+    const eT = exp(float(-0.13).div(max(eD.y.add(0.02), 0.02)));
+    const c = color.mul(eT).mul(vec3(1.0, 0.86, 0.7));
+    return additive ? c.add(erebusAir(eD)) : c;
+  })());
   mat.fog = false;
-  mat.needsUpdate = true;
   return mat;
 }
 
@@ -318,7 +245,7 @@ export function createCelestials() {
   giant.rotation.set(0.25, 0.4, 0.42);
   group.add(giant);
 
-  const bodyMat = veilCelestial(createPlanetMaterial('gas', {
+  const bodyMat = veil(createPlanetMaterial('gas', {
     colors: ['#c79a66', '#8b5e3b', '#e4c79a', '#a0492c'],
     seed: [3.1, 1.7, 5.9], octaves: 6
   }));
@@ -329,7 +256,7 @@ export function createCelestials() {
 
   // The planet's own centre in world space is where `center` is; the ring
   // shader needs it to cast the planet's shadow across the ring plane.
-  const ringMat = veilCelestial(createRingMaterial({
+  const ringMat = veil(createRingMaterial({
     inner: R * 1.32, outer: R * 2.25, planetCenter: center, planetRadius: R,
     colors: ['#b89872', '#6f5a45']
   }), { additive: false });
@@ -343,7 +270,7 @@ export function createCelestials() {
 
   // A small pale moon, lower and further round toward the sun.
   const mDir = new THREE.Vector3(0.1, 0.22, -0.97).normalize();
-  const moonMat = veilCelestial(createPlanetMaterial('ice', {
+  const moonMat = veil(createPlanetMaterial('ice', {
     colors: ['#b7ab98', '#8e8272', '#6a6056', '#d8cdb9'],
     seed: [7.3, 0.4, 2.8], octaves: 5
   }));

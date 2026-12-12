@@ -13,6 +13,12 @@
  */
 
 import * as THREE from 'three';
+import { createRendererNow } from '../three/gpu/renderer.js';
+import { NodeMaterial } from 'three/webgpu';
+import {
+  Fn, If, Loop, Continue, Break, uniform, varying, float, vec3, vec4, positionLocal, normalize, min, max, abs, exp,
+  length, pow, mix, smoothstep, select
+} from 'three/tsl';
 
 const BG = '#0d0c0a';
 const SEP_FAR = 3.8;
@@ -28,83 +34,78 @@ const MODES = [
 
 const smooth = u => { const c = Math.max(0, Math.min(1, u)); return c * c * (3 - 2 * c); };
 
-const VERT = `
-varying vec3 vPos;
-void main() {
-  vPos = position;
-  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-}`;
+const K = 0.85;
+const S_MIX = 0.35;
+const STEPS = 84;
 
-/** Bond axis is x; the p orbitals stand along y (up). */
-const FRAG = `
-precision highp float;
-varying vec3 vPos;
-uniform vec3 uCam;
-uniform vec3 uBox;
-uniform float uH;
-uniform float uMode;
-uniform float uSoft;
-const float K = 0.85;
-const float S_MIX = 0.35;
-const int STEPS = 84;
-
-vec3 AMBER = vec3(0.90, 0.61, 0.14);
-vec3 CYAN = vec3(0.10, 0.60, 0.88);
-vec3 GREEN = vec3(0.52, 0.76, 0.24);
-
-void main() {
-  vec3 rd = normalize(vPos - uCam);
-  vec3 inv = 1.0 / rd;
-  vec3 t0 = (-uBox - uCam) * inv;
-  vec3 t1 = (uBox - uCam) * inv;
-  vec3 tmin = min(t0, t1);
-  vec3 tmax = max(t0, t1);
-  float tn = max(max(tmin.x, tmin.y), max(tmin.z, 0.0));
-  float tf = min(min(tmax.x, tmax.y), tmax.z);
-  if (tf <= tn) discard;
-  float dt = (tf - tn) / float(STEPS);
-  vec3 col = vec3(0.0);
-  float acc = 0.0;
-  for (int i = 0; i < STEPS; i++) {
-    vec3 p = uCam + rd * (tn + (float(i) + 0.5) * dt);
-    vec3 a = p - vec3(-uH, 0.0, 0.0);
-    vec3 b = p - vec3(uH, 0.0, 0.0);
-    float ea = exp(-K * length(a));
-    float eb = exp(-K * length(b));
-    // sigma: a lobe on each atom pointing at the other (an s-p mix, so a small back lobe of opposite sign)
-    float sa = (S_MIX + a.x) * ea;
-    float sb = (S_MIX - b.x) * eb;
-    // pi: a p orbital on each atom, standing up, in the same phase
-    float pa = a.y * ea;
-    float pb = b.y * eb;
-    float ds = 0.0;
-    float dp = 0.0;
-    vec3 cs = vec3(0.0);
-    vec3 cp = vec3(0.0);
-    if (uMode != 1.0) {
-      float psi = sa + sb;
-      ds = psi * psi;
-      float mixed = (sa * sb > 0.0) ? 2.0 * min(abs(sa), abs(sb)) / max(abs(sa) + abs(sb), 1e-4) : 0.0;
-      cs = mix(psi > 0.0 ? AMBER : CYAN, GREEN, smoothstep(0.15, 0.9, mixed));
-    }
-    if (uMode != 0.0) {
-      float psi = pa + pb;
-      dp = psi * psi;
-      float mixed = (pa * pb > 0.0) ? 2.0 * min(abs(pa), abs(pb)) / max(abs(pa) + abs(pb), 1e-4) : 0.0;
-      cp = mix(psi > 0.0 ? AMBER : CYAN, GREEN, smoothstep(0.15, 0.9, mixed));
-    }
-    float d = ds + dp;
-    if (d < 1e-4) continue;
-    vec3 c = (cs * ds + cp * dp) / d;
-    float alpha = 1.0 - exp(-pow(d, uSoft) * 4.2 * dt);
-    float lit = 0.75 + 0.5 * smoothstep(0.0, 0.5, d);
-    col += (1.0 - acc) * alpha * c * lit;
-    acc += (1.0 - acc) * alpha;
-    if (acc > 0.97) break;
-  }
-  if (acc < 0.01) discard;
-  gl_FragColor = vec4(col / acc, acc * 0.92);
-}`;
+/**
+ * The density volume: a ray marched through the box from the eye (in the volume's own frame), summing the two
+ * orbitals' |psi|^2 front to back. Bond axis is x; the p orbitals stand along y (up). The colour is written
+ * straight out (no tone mapping, no sRGB), as the GLSL it replaced did.
+ */
+export function volumeMaterial(U) {
+  const mat = new NodeMaterial();
+  Object.assign(mat, { name: 'bond-volume', transparent: true, depthWrite: false, side: THREE.FrontSide, fog: false, lights: false });
+  mat.userData.rawOutput = true;
+  const AMBER = vec3(0.90, 0.61, 0.14);
+  const CYAN = vec3(0.10, 0.60, 0.88);
+  const GREEN = vec3(0.52, 0.76, 0.24);
+  const vPos = varying(positionLocal, 'vPos');
+  // How much of a point's density comes from both atoms at once: 1 where the two lobes are equal and in phase.
+  const shared = (x, y) => select(x.mul(y).greaterThan(0.0), min(abs(x), abs(y)).mul(2.0).div(max(abs(x).add(abs(y)), 1e-4)), float(0.0));
+  mat.fragmentNode = Fn(() => {
+    const rd = normalize(vPos.sub(U.uCam)).toVar();
+    const inv = vec3(1.0).div(rd);
+    const t0 = U.uBox.negate().sub(U.uCam).mul(inv);
+    const t1 = U.uBox.sub(U.uCam).mul(inv);
+    const tmin = min(t0, t1).toVar();
+    const tmax = max(t0, t1).toVar();
+    const tn = max(max(tmin.x, tmin.y), max(tmin.z, 0.0)).toVar();
+    const tf = min(min(tmax.x, tmax.y), tmax.z).toVar();
+    tf.lessThanEqual(tn).discard();
+    const dt = tf.sub(tn).div(float(STEPS)).toVar();
+    const col = vec3(0.0).toVar();
+    const acc = float(0.0).toVar();
+    Loop({ start: 0, end: STEPS, type: 'int' }, ({ i }) => {
+      const p = U.uCam.add(rd.mul(tn.add(float(i).add(0.5).mul(dt)))).toVar();
+      const a = p.sub(vec3(U.uH.negate(), 0.0, 0.0)).toVar();
+      const b = p.sub(vec3(U.uH, 0.0, 0.0)).toVar();
+      const ea = exp(length(a).mul(-K)).toVar();
+      const eb = exp(length(b).mul(-K)).toVar();
+      // sigma: a lobe on each atom pointing at the other (an s-p mix, so a small back lobe of opposite sign)
+      const sa = a.x.add(S_MIX).mul(ea).toVar();
+      const sb = float(S_MIX).sub(b.x).mul(eb).toVar();
+      // pi: a p orbital on each atom, standing up, in the same phase
+      const pa = a.y.mul(ea).toVar();
+      const pb = b.y.mul(eb).toVar();
+      const ds = float(0.0).toVar();
+      const dp = float(0.0).toVar();
+      const cs = vec3(0.0).toVar();
+      const cp = vec3(0.0).toVar();
+      If(U.uMode.notEqual(1.0), () => {
+        const psi = sa.add(sb).toVar();
+        ds.assign(psi.mul(psi));
+        cs.assign(mix(select(psi.greaterThan(0.0), AMBER, CYAN), GREEN, smoothstep(0.15, 0.9, shared(sa, sb))));
+      });
+      If(U.uMode.notEqual(0.0), () => {
+        const psi = pa.add(pb).toVar();
+        dp.assign(psi.mul(psi));
+        cp.assign(mix(select(psi.greaterThan(0.0), AMBER, CYAN), GREEN, smoothstep(0.15, 0.9, shared(pa, pb))));
+      });
+      const d = ds.add(dp).toVar();
+      If(d.lessThan(1e-4), () => { Continue(); });
+      const c = cs.mul(ds).add(cp.mul(dp)).div(d);
+      const alpha = float(1.0).sub(exp(pow(d, U.uSoft).mul(-4.2).mul(dt))).toVar();
+      const lit = smoothstep(0.0, 0.5, d).mul(0.5).add(0.75);
+      col.addAssign(float(1.0).sub(acc).mul(alpha).mul(c).mul(lit));
+      acc.addAssign(float(1.0).sub(acc).mul(alpha));
+      If(acc.greaterThan(0.97), () => { Break(); });
+    });
+    acc.lessThan(0.01).discard();
+    return vec4(col.div(acc), acc.mul(0.92));
+  })();
+  return mat;
+}
 
 function labelSprite(text, color) {
   const cv = document.createElement('canvas');
@@ -278,7 +279,7 @@ export function mountBondOverlap(view, wrap, spec = {}, still = false) {
 
   const init3D = () => {
     if (disposed) return;
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    const renderer = createRendererNow({ antialias: true, alpha: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     const getW = () => Math.max(240, view.clientWidth || 320);
     const getH = () => Math.max(200, view.clientHeight || 220);
@@ -315,20 +316,13 @@ export function mountBondOverlap(view, wrap, spec = {}, still = false) {
     root.add(axisLine);
 
     const uniforms = {
-      uCam: { value: new THREE.Vector3() },
-      uBox: { value: new THREE.Vector3(...BOX) },
-      uH: { value: SEP_FAR / 2 },
-      uMode: { value: mode.mode },
-      uSoft: { value: 1.0 }
+      uCam: uniform(new THREE.Vector3()),
+      uBox: uniform(new THREE.Vector3(...BOX)),
+      uH: uniform(SEP_FAR / 2),
+      uMode: uniform(mode.mode),
+      uSoft: uniform(1.0)
     };
-    const volMat = new THREE.ShaderMaterial({
-      vertexShader: VERT,
-      fragmentShader: FRAG,
-      uniforms,
-      transparent: true,
-      depthWrite: false,
-      side: THREE.FrontSide
-    });
+    const volMat = volumeMaterial(uniforms);
     const volGeo = new THREE.BoxGeometry(BOX[0] * 2, BOX[1] * 2, BOX[2] * 2);
     const volume = new THREE.Mesh(volGeo, volMat);
     volume.renderOrder = 2;

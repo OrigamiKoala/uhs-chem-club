@@ -214,10 +214,10 @@ export function mountShieldingExplainer(view, wrap, spec, still = false) {
   let rebuildScene = () => {};
 
   // Three.js 3D Setup
-  import('three').then(THREE => {
+  Promise.all([import('three'), import('../three/gpu/renderer.js')]).then(([THREE, { createRendererNow }]) => {
     if (disposed) return;
 
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    const renderer = createRendererNow({ antialias: true, alpha: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     const width = Math.max(260, view.clientWidth || 340);
     const height = 230;

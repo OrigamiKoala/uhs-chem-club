@@ -16,6 +16,7 @@
  */
 
 import * as THREE from 'three';
+import { createRendererNow } from '../three/gpu/renderer.js';
 
 const BG = '#0d0c0a';
 const C_PROTON = 0xd99423;
@@ -285,7 +286,7 @@ export function mountIonicRadius(view, wrap, spec, still) {
 
   const init3D = async () => {
     if (disposed) return;
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    const renderer = createRendererNow({ antialias: true, alpha: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     const getW = () => Math.max(240, view.clientWidth || 320);
     const getH = () => Math.max(200, view.clientHeight || 220);

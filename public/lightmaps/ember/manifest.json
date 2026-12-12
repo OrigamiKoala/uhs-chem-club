@@ -1,0 +1,36 @@
+{
+  "version": 2,
+  "world": "ember",
+  "square": {
+    "minX": -110,
+    "maxX": 110,
+    "minZ": -110,
+    "maxZ": 110
+  },
+  "size": 1024,
+  "channels": {
+    "r": "sun visibility",
+    "g": "sky visibility",
+    "b": "bounce, share of open sky"
+  },
+  "sun": {
+    "direction": [
+      -0.81268,
+      0.38652,
+      0.43607
+    ],
+    "softDeg": 0.85,
+    "sunToSky": 4.575
+  },
+  "hash": "193586:ff65fd35:434d81b4",
+  "groundHash": "87082:e14d553c:505b452a",
+  "occluderTriangles": 193586,
+  "coverBoxes": 14,
+  "mean": {
+    "sun": 0.747,
+    "sky": 0.821,
+    "bounce": 0.186
+  },
+  "bytes": 1714667,
+  "command": "node tools/bake-lightmaps.mjs ember"
+}

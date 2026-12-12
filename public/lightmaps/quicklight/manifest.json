@@ -1,0 +1,36 @@
+{
+  "version": 2,
+  "world": "quicklight",
+  "square": {
+    "minX": -110,
+    "maxX": 110,
+    "minZ": -110,
+    "maxZ": 110
+  },
+  "size": 1024,
+  "channels": {
+    "r": "sun visibility",
+    "g": "sky visibility",
+    "b": "bounce, share of open sky"
+  },
+  "sun": {
+    "direction": [
+      -0.75313,
+      0.34142,
+      0.56234
+    ],
+    "softDeg": 0.85,
+    "sunToSky": 4.973
+  },
+  "hash": "648430:7e696fc7:78b7dde4",
+  "groundHash": "125436:a88b2069:22b6ce10",
+  "occluderTriangles": 648430,
+  "coverBoxes": 12,
+  "mean": {
+    "sun": 0.547,
+    "sky": 0.675,
+    "bounce": 0.084
+  },
+  "bytes": 1421912,
+  "command": "node tools/bake-lightmaps.mjs quicklight"
+}

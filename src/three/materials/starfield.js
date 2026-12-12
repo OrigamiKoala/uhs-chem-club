@@ -7,7 +7,35 @@
  */
 
 import * as THREE from 'three';
-import { PointSprites } from '../gpu/points.js';
+import { NodeMaterial } from 'three/webgpu';
+import {
+  Fn, Loop, uniform, varying, float, vec3, vec4, dot, exp, fract, floor, mix, smoothstep, normalize, positionLocal
+} from 'three/tsl';
+import { PointSprites, pointAttribute, pointClip, pointCoord } from '../gpu/points.js';
+
+const bandHash = Fn(([p_immutable]) => {
+  const p = vec3(fract(vec3(p_immutable).mul(0.3183099).add(0.1))).mul(17.0).toVar();
+  return fract(p.x.mul(p.y).mul(p.z).mul(p.x.add(p.y).add(p.z)));
+}).setLayout({ name: 'bandHash', type: 'float', inputs: [{ name: 'p', type: 'vec3' }] });
+
+const bandNoise = Fn(([x_immutable]) => {
+  const x = vec3(x_immutable);
+  const i = floor(x);
+  const f0 = fract(x);
+  const f = f0.mul(f0).mul(f0.mul(-2.0).add(3.0));
+  return mix(
+    mix(mix(bandHash(i), bandHash(i.add(vec3(1, 0, 0))), f.x), mix(bandHash(i.add(vec3(0, 1, 0))), bandHash(i.add(vec3(1, 1, 0))), f.x), f.y),
+    mix(mix(bandHash(i.add(vec3(0, 0, 1))), bandHash(i.add(vec3(1, 0, 1))), f.x), mix(bandHash(i.add(vec3(0, 1, 1))), bandHash(i.add(vec3(1, 1, 1))), f.x), f.y),
+    f.z);
+}).setLayout({ name: 'bandNoise', type: 'float', inputs: [{ name: 'x', type: 'vec3' }] });
+
+const bandFbm = Fn(([p_immutable]) => {
+  const p = vec3(p_immutable).toVar();
+  const s = float(0.0).toVar();
+  const a = float(0.5).toVar();
+  Loop(5, () => { s.addAssign(a.mul(bandNoise(p))); p.mulAssign(2.1); a.mulAssign(0.5); });
+  return s;
+}).setLayout({ name: 'bandFbm', type: 'float', inputs: [{ name: 'p', type: 'vec3' }] });
 
 // Temperature classes, weighted roughly by how they appear to the eye.
 const STAR_CLASSES = [
@@ -70,97 +98,49 @@ export function createStarfield(count = 8000, radius = 600) {
   geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
   geometry.setAttribute('size', new THREE.BufferAttribute(sizes, 1));
 
-  const starMaterial = new THREE.ShaderMaterial({
-    uniforms: {
-      uPixelRatio: { value: Math.min(window.devicePixelRatio || 1, 2) }
-    },
-    vertexShader: /* glsl */ `
-      attribute float size;
-      attribute vec3 color;
-      uniform float uPixelRatio;
-      varying vec3 vColor;
-      void main() {
-        vColor = color;
-        vec4 mv = modelViewMatrix * vec4(position, 1.0);
-        gl_PointSize = size * uPixelRatio;
-        gl_Position = projectionMatrix * mv;
-      }
-    `,
-    fragmentShader: /* glsl */ `
-      varying vec3 vColor;
-      void main() {
-        vec2 d = gl_PointCoord - 0.5;
-        float r2 = dot(d, d) * 4.0;
-        float a = exp(-r2 * 3.5);
-        if (a < 0.02) discard;
-        gl_FragColor = vec4(vColor * a, 1.0);
-        #include <colorspace_fragment>
-      }
-    `,
-    transparent: true,
-    depthWrite: false,
-    blending: THREE.AdditiveBlending,
-    toneMapped: false
+  // Sizes in framebuffer pixels (no perspective), as gl_PointSize drew them. Colour-space converted, never tone mapped.
+  const starMaterial = new NodeMaterial();
+  Object.assign(starMaterial, {
+    name: 'stars', transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, toneMapped: false,
+    fog: false, lights: false
   });
+  const uPixelRatio = uniform(Math.min(window.devicePixelRatio || 1, 2));
+  // uFade: the voyage dims the stars as the ship drops into a sky (1 everywhere else).
+  const uFade = uniform(1);
+  starMaterial.uniforms = { uPixelRatio, uFade };
+  starMaterial.vertexNode = pointClip(pointAttribute('position', 'vec3'), pointAttribute('size', 'float').mul(uPixelRatio));
+  const vColor = varying(pointAttribute('color', 'vec3'), 'vStarColor');
+  starMaterial.fragmentNode = Fn(() => {
+    const d = pointCoord().sub(0.5);
+    const r2 = dot(d, d).mul(4.0);
+    const a = exp(r2.mul(-3.5)).toVar();
+    a.lessThan(0.02).discard();
+    return vec4(vColor.mul(a).mul(uFade), 1.0);
+  })();
   group.add(new PointSprites(geometry, starMaterial));
 
   // Unresolved starlight and dust lanes along the galactic plane. Very dim on purpose.
-  const bandMaterial = new THREE.ShaderMaterial({
-    uniforms: {
-      uNormal: { value: GALAXY_NORMAL }
-    },
-    vertexShader: /* glsl */ `
-      varying vec3 vDir;
-      void main() {
-        vDir = normalize(position);
-        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-      }
-    `,
-    fragmentShader: /* glsl */ `
-      uniform vec3 uNormal;
-      varying vec3 vDir;
-
-      float hash(vec3 p) {
-        p = fract(p * 0.3183099 + 0.1);
-        p *= 17.0;
-        return fract(p.x * p.y * p.z * (p.x + p.y + p.z));
-      }
-      float vnoise(vec3 x) {
-        vec3 i = floor(x);
-        vec3 f = fract(x);
-        f = f * f * (3.0 - 2.0 * f);
-        return mix(mix(mix(hash(i), hash(i + vec3(1, 0, 0)), f.x),
-                       mix(hash(i + vec3(0, 1, 0)), hash(i + vec3(1, 1, 0)), f.x), f.y),
-                   mix(mix(hash(i + vec3(0, 0, 1)), hash(i + vec3(1, 0, 1)), f.x),
-                       mix(hash(i + vec3(0, 1, 1)), hash(i + vec3(1, 1, 1)), f.x), f.y), f.z);
-      }
-      float fbm(vec3 p) {
-        float s = 0.0, a = 0.5;
-        for (int i = 0; i < 5; i++) { s += a * vnoise(p); p *= 2.1; a *= 0.5; }
-        return s;
-      }
-
-      void main() {
-        vec3 d = normalize(vDir);
-        float lat = dot(d, uNormal);
-        float cloud = fbm(d * 6.0);
-        float bw = lat / (0.13 + cloud * 0.06);
-        float cw = lat / 0.05;
-        float band = exp(-bw * bw);
-        float core = exp(-cw * cw);
-        float lanes = smoothstep(0.42, 0.62, fbm(d * 11.0 + 4.0)) * core;
-        float glow = band * (0.35 + 0.65 * cloud) * (1.0 - lanes * 0.85);
-        vec3 col = mix(vec3(0.55, 0.58, 0.66), vec3(0.78, 0.7, 0.58), cloud);
-        gl_FragColor = vec4(col * glow * 0.045, 1.0);
-        #include <colorspace_fragment>
-      }
-    `,
-    side: THREE.BackSide,
-    transparent: true,
-    depthWrite: false,
-    blending: THREE.AdditiveBlending,
-    toneMapped: false
+  const bandMaterial = new NodeMaterial();
+  Object.assign(bandMaterial, {
+    name: 'galactic-band', side: THREE.BackSide, transparent: true, depthWrite: false,
+    blending: THREE.AdditiveBlending, toneMapped: false, fog: false, lights: false
   });
+  const uNormal = uniform(GALAXY_NORMAL);
+  bandMaterial.uniforms = { uNormal };
+  const vDir = varying(normalize(positionLocal), 'vBandDir');
+  bandMaterial.fragmentNode = Fn(() => {
+    const d = normalize(vDir).toVar();
+    const lat = dot(d, uNormal).toVar();
+    const cloud = bandFbm(d.mul(6.0)).toVar();
+    const bw = lat.div(cloud.mul(0.06).add(0.13));
+    const cw = lat.div(0.05);
+    const band = exp(bw.mul(bw).negate());
+    const core = exp(cw.mul(cw).negate());
+    const lanes = smoothstep(0.42, 0.62, bandFbm(d.mul(11.0).add(4.0))).mul(core);
+    const glow = band.mul(cloud.mul(0.65).add(0.35)).mul(float(1.0).sub(lanes.mul(0.85)));
+    const col = mix(vec3(0.55, 0.58, 0.66), vec3(0.78, 0.7, 0.58), cloud);
+    return vec4(col.mul(glow).mul(0.045), 1.0);
+  })();
   const band = new THREE.Mesh(new THREE.SphereGeometry(radius * 1.4, 48, 24), bandMaterial);
   band.renderOrder = -1;
   group.add(band);

@@ -1,0 +1,36 @@
+{
+  "version": 2,
+  "world": "cinderhalo",
+  "square": {
+    "minX": -110,
+    "maxX": 110,
+    "minZ": -110,
+    "maxZ": 110
+  },
+  "size": 1024,
+  "channels": {
+    "r": "sun visibility",
+    "g": "sky visibility",
+    "b": "bounce, share of open sky"
+  },
+  "sun": {
+    "direction": [
+      -0.85452,
+      0.46012,
+      0.24102
+    ],
+    "softDeg": 0.85,
+    "sunToSky": 2.787
+  },
+  "hash": "215432:24ed1f0e:84ab3504",
+  "groundHash": "91672:f4b8b261:676d2d33",
+  "occluderTriangles": 215432,
+  "coverBoxes": 12,
+  "mean": {
+    "sun": 0.812,
+    "sky": 0.878,
+    "bounce": 0.084
+  },
+  "bytes": 1220665,
+  "command": "node tools/bake-lightmaps.mjs cinderhalo"
+}

@@ -1,0 +1,36 @@
+{
+  "version": 2,
+  "world": "tallow",
+  "square": {
+    "minX": -110,
+    "maxX": 110,
+    "minZ": -110,
+    "maxZ": 110
+  },
+  "size": 1024,
+  "channels": {
+    "r": "sun visibility",
+    "g": "sky visibility",
+    "b": "bounce, share of open sky"
+  },
+  "sun": {
+    "direction": [
+      -0.72327,
+      0.57358,
+      0.38457
+    ],
+    "softDeg": 1.2,
+    "sunToSky": 5.332
+  },
+  "hash": "636375:c0e225a1:2ffbffc3",
+  "groundHash": "66458:ac567437:9d6af87f",
+  "occluderTriangles": 636375,
+  "coverBoxes": 10,
+  "mean": {
+    "sun": 0.924,
+    "sky": 0.924,
+    "bounce": 0.025
+  },
+  "bytes": 765029,
+  "command": "node tools/bake-lightmaps.mjs tallow"
+}

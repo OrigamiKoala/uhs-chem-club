@@ -1,0 +1,36 @@
+{
+  "version": 2,
+  "world": "mirrowen",
+  "square": {
+    "minX": -110,
+    "maxX": 110,
+    "minZ": -110,
+    "maxZ": 110
+  },
+  "size": 1024,
+  "channels": {
+    "r": "sun visibility",
+    "g": "sky visibility",
+    "b": "bounce, share of open sky"
+  },
+  "sun": {
+    "direction": [
+      0.78903,
+      0.45369,
+      0.41424
+    ],
+    "softDeg": 0.85,
+    "sunToSky": 4.371
+  },
+  "hash": "399530:a37870f2:bed32755",
+  "groundHash": "339990:6929543a:b79c8a82",
+  "occluderTriangles": 399530,
+  "coverBoxes": 10,
+  "mean": {
+    "sun": 0.886,
+    "sky": 0.924,
+    "bounce": 0.036
+  },
+  "bytes": 832158,
+  "command": "node tools/bake-lightmaps.mjs mirrowen"
+}

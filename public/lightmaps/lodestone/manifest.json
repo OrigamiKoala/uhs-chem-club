@@ -1,0 +1,36 @@
+{
+  "version": 2,
+  "world": "lodestone",
+  "square": {
+    "minX": -110,
+    "maxX": 110,
+    "minZ": -110,
+    "maxZ": 110
+  },
+  "size": 1024,
+  "channels": {
+    "r": "sun visibility",
+    "g": "sky visibility",
+    "b": "bounce, share of open sky"
+  },
+  "sun": {
+    "direction": [
+      -0.86381,
+      0.20089,
+      -0.46204
+    ],
+    "softDeg": 0.85,
+    "sunToSky": 2.468
+  },
+  "hash": "265980:64126000:2e0c6471",
+  "groundHash": "89504:3628fca7:c25e8e5c",
+  "occluderTriangles": 265980,
+  "coverBoxes": 16,
+  "mean": {
+    "sun": 0.916,
+    "sky": 0.943,
+    "bounce": 0.032
+  },
+  "bytes": 991888,
+  "command": "node tools/bake-lightmaps.mjs lodestone"
+}

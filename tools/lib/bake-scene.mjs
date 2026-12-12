@@ -1,0 +1,104 @@
+/**
+ * bake-scene.mjs — a world as the lightmap bake sees it: built headlessly, split into static and live
+ * (`src/three/bake/static-set.js`), with its static triangles, the ground's, and the sun and sky it is lit by.
+ * Shared by `tools/bake-lightmaps.mjs` and `tools/verify-bake.mjs`, so the fingerprint each computes is the same.
+ */
+import { installDomShim } from './dom-shim.mjs';
+installDomShim({ tier: 'T4' });
+const THREE = await import('three');
+const { staticMeshes, isGround, worldTriangles, triangleHash, BAKE_SQUARE } = await import('../../src/three/bake/static-set.js');
+
+export const BAKE_WORLDS = {
+  erebus: ['../../src/three/world.js', 'WorldScene'],
+  tallow: ['../../src/three/tallow.js', 'TallowWorld'],
+  lanternfall: ['../../src/three/lanternfall.js', 'LanternfallWorld'],
+  ligar: ['../../src/three/ligar.js', 'LigarWorld'],
+  bellows: ['../../src/three/bellows.js', 'BellowsWorld'],
+  ember: ['../../src/three/ember.js', 'EmberReachWorld'],
+  mirrowen: ['../../src/three/mirrowen.js', 'MirrowenWorld'],
+  kettle: ['../../src/three/kettle.js', 'KettleWorld'],
+  teeter: ['../../src/three/teeter.js', 'TeeterWorld'],
+  verdigris: ['../../src/three/verdigris.js', 'VerdigrisWorld'],
+  brinewire: ['../../src/three/brinewire.js', 'BrinewireWorld'],
+  quicklight: ['../../src/three/quicklight.js', 'QuicklightWorld'],
+  lodestone: ['../../src/three/lodestone.js', 'LodestoneWorld'],
+  thornmere: ['../../src/three/thornmere.js', 'ThornmereWorld'],
+  cinderhalo: ['../../src/three/cinderhalo.js', 'CinderHaloWorld']
+};
+
+/** Bump when the bake's method or the manifest's meaning changes, so old bakes are reported stale. */
+export const BAKE_VERSION = 2;
+
+/** Occluders reach this far outside the square: a hill that far off still shades the ground at a low sun. */
+export const OCCLUDER_MARGIN = 150;
+
+const lum = c => 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b;
+
+/** The world's sun (its shadow-casting directional light, else its brightest one) and its sky (hemisphere). */
+export function lightsOf(scene) {
+  let sun = null, hemi = null;
+  scene.traverse(o => {
+    if (o.isDirectionalLight && (!sun || (o.castShadow && !sun.castShadow) || (o.castShadow === sun.castShadow && o.intensity > sun.intensity))) sun = o;
+    if (o.isHemisphereLight && (!hemi || o.intensity > hemi.intensity)) hemi = o;
+  });
+  return { sun, hemi };
+}
+
+/** Build `name` headlessly and take what the bake needs. */
+export async function bakeScene(name) {
+  const [file, cls] = BAKE_WORLDS[name];
+  const mod = await import(file);
+  const world = new mod[cls](null);
+  const scene = world.scene;
+  scene.updateMatrixWorld(true);
+  const meshes = staticMeshes(scene);
+  const ground = meshes.filter(isGround);
+  // Occluders, mesh by mesh, with an albedo per triangle for the bounce: the material's colour, darker under a map
+  // (a painted texture's mean is well under its colour's), held to what real surfaces reflect.
+  const parts = [], albedos = [];
+  for (const m of meshes) {
+    const t = worldTriangles([m], { square: BAKE_SQUARE, margin: OCCLUDER_MARGIN });
+    if (!t.length) continue;
+    const mat = Array.isArray(m.material) ? m.material[0] : m.material;
+    const a = Math.min(0.85, Math.max(0.05, (mat.color ? lum(mat.color) : 0.5) * (mat.map ? 0.6 : 1)));
+    parts.push(t);
+    albedos.push(new Float32Array(t.length / 9).fill(a));
+  }
+  const occ = new Float32Array(parts.reduce((n, p) => n + p.length, 0));
+  const albedo = new Float32Array(occ.length / 9);
+  let o = 0, q = 0;
+  parts.forEach((p, i) => { occ.set(p, o); o += p.length; albedo.set(albedos[i], q); q += albedos[i].length; });
+  const groundTris = worldTriangles(ground, { square: BAKE_SQUARE, margin: 2 });
+  const { sun, hemi } = lightsOf(scene);
+  return {
+    world, scene, meshes, ground, occ, albedo, groundTris, sun, hemi, cover: coverBoxesOf(world),
+    hash: triangleHash(occ),
+    groundHash: triangleHash(groundTris)
+  };
+}
+
+/**
+ * The world's cover boxes (`lib/cover.js`, `thornmere/cover.js`, Ligar's workings): inside one, the cover mask
+ * already takes the sun and the sky away, so the bake leaves those texels neutral rather than darken them twice.
+ */
+export function coverBoxesOf(world) {
+  const raw = world.cover?.boxes ?? world.coverBoxes ?? world.mine?.coverBoxes?.() ?? [];
+  return raw.filter(b => b?.min && b?.max).map(b => ({ min: [...b.min], max: [...b.max] }));
+}
+
+/** Toward the sun, unit. */
+export function sunDirection(sun) {
+  sun.updateMatrixWorld(true);
+  sun.target.updateMatrixWorld(true);
+  const a = new THREE.Vector3().setFromMatrixPosition(sun.matrixWorld);
+  const b = new THREE.Vector3().setFromMatrixPosition(sun.target.matrixWorld);
+  return a.sub(b).normalize();
+}
+
+/** The sun's irradiance over the sky's, as the shaders add them (both are `intensity * color`). */
+export function sunToSky(sun, hemi) {
+  if (!hemi) return 3;
+  return (sun.intensity * lum(sun.color)) / Math.max(1e-3, hemi.intensity * lum(hemi.color));
+}
+
+export { BAKE_SQUARE };

@@ -19,120 +19,74 @@
  * what takes the showroom sheen off the metal.
  */
 
-const VERT_DECL = /* glsl */`
-varying vec3 vWearPos;
-varying vec3 vWearNrm;
-`;
+import { addPatch } from '../gpu/patch.js';
+import { surfaceNormalWorld } from '../gpu/tsl-lib.js';
+import {
+  Fn, float, vec2, vec3, vec4, uniform, fract, floor, mix, smoothstep, step, abs, max, clamp, dot, normalize, length,
+  cross, sign, select, dFdx, dFdy, positionWorld, positionView, faceDirection
+} from 'three/tsl';
 
-const VERT_BODY = /* glsl */`
-{
-  vec4 wearLocal = vec4(transformed, 1.0);
-  vec3 wearN = objectNormal;
-  #ifdef USE_INSTANCING
-    wearLocal = instanceMatrix * wearLocal;
-    wearN = mat3(instanceMatrix) * wearN;
-  #endif
-  vWearPos = (modelMatrix * wearLocal).xyz;
-  vWearNrm = normalize(mat3(modelMatrix) * wearN);
-}
-`;
+const wearHash = Fn(([p_immutable]) => {
+  const p = vec3(fract(vec3(p_immutable).mul(0.3183099).add(0.1))).mul(17.0).toVar();
+  return fract(p.x.mul(p.y).mul(p.z).mul(p.x.add(p.y).add(p.z)));
+}).setLayout({ name: 'wearHash', type: 'float', inputs: [{ name: 'p', type: 'vec3' }] });
 
-const FRAG_DECL = /* glsl */`
-varying vec3 vWearPos;
-varying vec3 vWearNrm;
-uniform float uWearDeck;
-uniform float uWearCeil;
+const wearNoise = Fn(([x_immutable]) => {
+  const x = vec3(x_immutable);
+  const i = floor(x);
+  const f0 = fract(x);
+  const f = f0.mul(f0).mul(f0.mul(-2.0).add(3.0));
+  return mix(
+    mix(mix(wearHash(i), wearHash(i.add(vec3(1, 0, 0))), f.x), mix(wearHash(i.add(vec3(0, 1, 0))), wearHash(i.add(vec3(1, 1, 0))), f.x), f.y),
+    mix(mix(wearHash(i.add(vec3(0, 0, 1))), wearHash(i.add(vec3(1, 0, 1))), f.x), mix(wearHash(i.add(vec3(0, 1, 1))), wearHash(i.add(vec3(1, 1, 1))), f.x), f.y),
+    f.z);
+}).setLayout({ name: 'wearNoise', type: 'float', inputs: [{ name: 'x', type: 'vec3' }] });
 
-float wearHash(vec3 p) {
-  p = fract(p * 0.3183099 + 0.1);
-  p *= 17.0;
-  return fract(p.x * p.y * p.z * (p.x + p.y + p.z));
-}
-float wearNoise(vec3 x) {
-  vec3 i = floor(x);
-  vec3 f = fract(x);
-  f = f * f * (3.0 - 2.0 * f);
-  return mix(mix(mix(wearHash(i), wearHash(i + vec3(1, 0, 0)), f.x),
-                 mix(wearHash(i + vec3(0, 1, 0)), wearHash(i + vec3(1, 1, 0)), f.x), f.y),
-             mix(mix(wearHash(i + vec3(0, 0, 1)), wearHash(i + vec3(1, 0, 1)), f.x),
-                 mix(wearHash(i + vec3(0, 1, 1)), wearHash(i + vec3(1, 1, 1)), f.x), f.y), f.z);
-}
-float wearFbm(vec3 p) {
-  return wearNoise(p) * 0.55 + wearNoise(p * 2.03 + 7.1) * 0.3 + wearNoise(p * 4.11 + 3.7) * 0.15;
-}
+const wearFbm = Fn(([p]) => wearNoise(p).mul(0.55).add(wearNoise(p.mul(2.03).add(7.1)).mul(0.3)).add(wearNoise(p.mul(4.11).add(3.7)).mul(0.15)))
+  .setLayout({ name: 'wearFbm', type: 'float', inputs: [{ name: 'p', type: 'vec3' }] });
 
 /*
  * Surface relief too fine to model: pitting, hairline scratches and the
  * orange-peel of old paint, as a height in world space. It fades out with
  * distance, where it could only shimmer.
  */
-float wearRelief(vec3 p) {
-  float peel = wearNoise(p * 55.0) * 0.35;
-  float pits = smoothstep(0.78, 0.95, wearNoise(p * 22.0 + 3.0)) * -1.0;
-  vec3 q = p * vec3(4.0, 90.0, 4.0) + vec3(p.y * 3.0, 0.0, p.x * 2.0);
-  float scratch = smoothstep(0.86, 1.0, wearNoise(q)) * -0.6;
-  return peel + pits + scratch;
+const wearRelief = Fn(([p]) => {
+  const peel = wearNoise(p.mul(55.0)).mul(0.35);
+  const pits = smoothstep(0.78, 0.95, wearNoise(p.mul(22.0).add(3.0))).negate();
+  const q = p.mul(vec3(4.0, 90.0, 4.0)).add(vec3(p.y.mul(3.0), 0.0, p.x.mul(2.0)));
+  const scratch = smoothstep(0.86, 1.0, wearNoise(q)).mul(-0.6);
+  return peel.add(pits).add(scratch);
+}).setLayout({ name: 'wearRelief', type: 'float', inputs: [{ name: 'p', type: 'vec3' }] });
+
+/* How dirty this point is, 0..1 (x), and how much dust lies on it (y). Reads the material's own deck and deckhead. */
+function wearAmount(uDeck, uCeil) {
+  return Fn(() => {
+    const p = positionWorld.toVar();
+    const n = surfaceNormalWorld();
+    const up = n.y.toVar();
+    const side = float(1.0).sub(abs(up));
+    const h = p.y.sub(uDeck).toVar();
+
+    const mottle = smoothstep(0.35, 0.85, wearFbm(p.mul(0.9)));
+
+    // The low band: dirt kicked and mopped up the bottom 0.6 m of everything.
+    const low = float(1.0).sub(smoothstep(0.0, 0.6, h)).mul(wearNoise(p.mul(vec3(6.0, 2.0, 6.0))).mul(0.45).add(0.55));
+
+    // Drip streaks: fine across, long down, only on faces that stand upright.
+    const streak0 = wearNoise(vec3(p.x.mul(14.0).add(p.z.mul(14.0)), p.y.mul(0.7), p.z.mul(3.0).sub(p.x.mul(3.0))));
+    const streak = smoothstep(0.62, 0.95, streak0).mul(side).mul(smoothstep(0.3, 0.9, wearNoise(p.mul(0.6).add(11.0))));
+
+    // Soot under the deckhead and on the underside of everything.
+    const soot = smoothstep(uCeil.sub(0.9), uCeil, p.y).mul(0.6).add(max(0.0, up.negate()).mul(0.35));
+
+    // The deck itself: traffic-dark in patches.
+    const deck = step(0.7, up).mul(float(1.0).sub(smoothstep(0.02, 0.12, h))).mul(wearFbm(p.mul(1.7)));
+
+    const dirt = clamp(mottle.mul(0.35).add(low.mul(0.55)).add(streak.mul(0.5)).add(soot.mul(0.5)).add(deck.mul(0.45)), 0.0, 1.0);
+    const dust = step(0.6, up).mul(smoothstep(0.15, 0.4, h)).mul(wearFbm(p.mul(3.0).add(5.0)).mul(0.6).add(0.4));
+    return vec2(dirt, dust);
+  })();
 }
-
-/* How dirty this point is, 0..1, and how much dust lies on it. */
-vec2 wearAmount() {
-  vec3 p = vWearPos;
-  vec3 n = normalize(vWearNrm);
-  float up = n.y;
-  float side = 1.0 - abs(up);
-  float h = p.y - uWearDeck;
-
-  float mottle = smoothstep(0.35, 0.85, wearFbm(p * 0.9));
-
-  // The low band: dirt kicked and mopped up the bottom 0.6 m of everything.
-  float low = (1.0 - smoothstep(0.0, 0.6, h)) * (0.55 + 0.45 * wearNoise(p * vec3(6.0, 2.0, 6.0)));
-
-  // Drip streaks: fine across, long down, only on faces that stand upright.
-  float streak = wearNoise(vec3(p.x * 14.0 + p.z * 14.0, p.y * 0.7, p.z * 3.0 - p.x * 3.0));
-  streak = smoothstep(0.62, 0.95, streak) * side * smoothstep(0.3, 0.9, wearNoise(p * 0.6 + 11.0));
-
-  // Soot under the deckhead and on the underside of everything.
-  float soot = smoothstep(uWearCeil - 0.9, uWearCeil, p.y) * 0.6 + max(0.0, -up) * 0.35;
-
-  // The deck itself: traffic-dark in patches.
-  float deck = step(0.7, up) * (1.0 - smoothstep(0.02, 0.12, h)) * wearFbm(p * 1.7);
-
-  float dirt = clamp(mottle * 0.35 + low * 0.55 + streak * 0.5 + soot * 0.5 + deck * 0.45, 0.0, 1.0);
-  float dust = step(0.6, up) * smoothstep(0.15, 0.4, h) * (0.4 + 0.6 * wearFbm(p * 3.0 + 5.0));
-  return vec2(dirt, dust);
-}
-`;
-
-const FRAG_COLOR = /* glsl */`
-vec2 wearAmt = wearAmount();
-{
-  vec3 grime = vec3(0.16, 0.14, 0.12);
-  float lum = dot(diffuseColor.rgb, vec3(0.299, 0.587, 0.114));
-  // Dirt pulls the colour down toward brown-grey; dust pulls it toward a pale
-  // flat grey and takes the saturation with it.
-  diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * grime * 4.0, wearAmt.x * 0.55);
-  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(lum) * 0.9 + vec3(0.05, 0.045, 0.04), wearAmt.y * 0.3);
-}
-`;
-
-const FRAG_NORMAL = /* glsl */`
-{
-  float wearFade = 1.0 - smoothstep(2.5, 7.0, length(vViewPosition));
-  if (wearFade > 0.0) {
-    float hgt = wearRelief(vWearPos) * 0.0016 * wearFade;
-    float dHdx = dFdx(hgt), dHdy = dFdy(hgt);
-    vec3 sx = dFdx(-vViewPosition), sy = dFdy(-vViewPosition);
-    vec3 r1 = cross(sy, normal), r2 = cross(normal, sx);
-    float det = dot(sx, r1) * faceDirection;
-    vec3 grad = sign(det) * (dHdx * r1 + dHdy * r2);
-    normal = normalize(abs(det) * normal - grad);
-  }
-}
-`;
-
-const FRAG_ROUGH = /* glsl */`
-roughnessFactor = clamp(roughnessFactor + wearAmt.x * 0.22 + wearAmt.y * 0.3, 0.0, 1.0);
-`;
 
 /**
  * Patch every lit material under `root` with the grime pass. `deckY` and
@@ -153,24 +107,41 @@ export function applyShipWear(root, { deckY = 0, ceilY = 3 } = {}) {
 }
 
 function patch(mat, deckY, ceilY) {
-  // Taken before the patch replaces onBeforeCompile: three's default key is
-  // that function's source, so afterwards every patched material would claim
-  // one program whatever other patch it already carried.
-  const prevKey = mat.customProgramCacheKey();
-  const prev = mat.onBeforeCompile;
-  mat.onBeforeCompile = (shader, renderer) => {
-    prev?.call(mat, shader, renderer);
-    shader.uniforms.uWearDeck = { value: deckY };
-    shader.uniforms.uWearCeil = { value: ceilY };
-    shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', `#include <common>\n${VERT_DECL}`)
-      .replace('#include <project_vertex>', `#include <project_vertex>\n${VERT_BODY}`);
-    shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', `#include <common>\n${FRAG_DECL}`)
-      .replace('#include <map_fragment>', `#include <map_fragment>\n${FRAG_COLOR}`)
-      .replace('#include <roughnessmap_fragment>', `#include <roughnessmap_fragment>\n${FRAG_ROUGH}`)
-      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>\n${FRAG_NORMAL}`);
-  };
-  mat.customProgramCacheKey = () => `${prevKey}|shipwear`;
+  const uDeck = uniform(deckY);
+  const uCeil = uniform(ceilY);
+  let amt = null;
+  const wear = () => amt || (amt = wearAmount(uDeck, uCeil).toVar('wearAmt'));
+  addPatch(mat, {
+    key: 'shipwear',
+    setup() { amt = null; },
+    color: c => Fn(() => {
+      const w = wear();
+      const grime = vec3(0.16, 0.14, 0.12);
+      const col = c.rgb.toVar();
+      const lum = dot(col, vec3(0.299, 0.587, 0.114));
+      // Dirt pulls the colour down toward brown-grey; dust pulls it toward a pale
+      // flat grey and takes the saturation with it.
+      col.assign(mix(col, col.mul(grime).mul(4.0), w.x.mul(0.55)));
+      col.assign(mix(col, vec3(lum).mul(0.9).add(vec3(0.05, 0.045, 0.04)), w.y.mul(0.3)));
+      return vec4(col, c.a);
+    })(),
+    roughness: r => clamp(r.add(wear().x.mul(0.22)).add(wear().y.mul(0.3)), 0.0, 1.0),
+    // Bump from the relief height. Worked out everywhere (no branch): derivatives must run in uniform control
+    // flow, and past the fade the normal is passed through untouched, as the GLSL's branch did.
+    normal: n => Fn(() => {
+      const nn = vec3(n).toVar();
+      const fade = float(1.0).sub(smoothstep(2.5, 7.0, length(positionView))).toVar();
+      const hgt = wearRelief(positionWorld).mul(0.0016).mul(fade).toVar();
+      const dHdx = dFdx(hgt);
+      const dHdy = dFdy(hgt);
+      const sx = dFdx(positionView);
+      const sy = dFdy(positionView);
+      const r1 = cross(sy, nn).toVar();
+      const r2 = cross(nn, sx).toVar();
+      const det = dot(sx, r1).mul(faceDirection).toVar();
+      const grad = sign(det).mul(r1.mul(dHdx).add(r2.mul(dHdy)));
+      return select(fade.greaterThan(0.0), normalize(abs(det).mul(nn).sub(grad)), nn);
+    })()
+  });
   mat.needsUpdate = true;
 }

@@ -31,6 +31,12 @@
 
 import * as THREE from 'three';
 import { noise2, fbm2, ridged2, smoothstep, lerp } from './noise.js';
+import { addPatch, liveTexture, slotUv } from '../gpu/patch.js';
+import { perturbNormalFromUv, transformNormalToWorld } from '../gpu/tsl-lib.js';
+import {
+  Fn, If, float, vec2, vec3, vec4, texture, attribute, varying, materialReference, positionWorld, normalLocal,
+  normalView, faceDirection, cameraPosition, distance, normalize, dot, mix, clamp, smoothstep as tSmooth
+} from 'three/tsl';
 
 /** The prevailing wind, as a unit vector on the ground (x, z). */
 // It matches the ripples drawn in the sand texture (desertSand combs them at
@@ -242,88 +248,65 @@ export function createTerrainMaterial({ sand, playa, macro, strata }) {
   });
   mat.userData.surfaceMaps = [sand.map, sand.normalMap, sand.roughnessMap, sand.aoMap, playa.map, playa.normalMap, macro, strata].filter(Boolean);
 
-  const uniforms = {
-    uPlaya: { value: playa.map },
-    uPlayaN: { value: playa.normalMap },
-    uMacro: { value: macro },
-    uStrata: { value: strata }
-  };
-  const prev = mat.onBeforeCompile;
-  mat.onBeforeCompile = (shader, renderer) => {
-    prev?.call(mat, shader, renderer);
-    Object.assign(shader.uniforms, uniforms);
-    shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', `#include <common>
-        attribute vec3 aMask;
-        varying vec3 vMask;
-        varying vec3 vTW;
-        varying vec3 vTN;`)
-      .replace('#include <project_vertex>', `#include <project_vertex>
-        vMask = aMask;
-        vTW = (modelMatrix * vec4(transformed, 1.0)).xyz;
-        vTN = normalize(mat3(modelMatrix) * objectNormal);`);
-
-    shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', `#include <common>
-        uniform sampler2D uPlaya;
-        uniform sampler2D uPlayaN;
-        uniform sampler2D uMacro;
-        uniform sampler2D uStrata;
-        varying vec3 vMask;
-        varying vec3 vTW;
-        varying vec3 vTN;
-        float eMacro;
-        float eCamD;`)
-      .replace('#include <map_fragment>', `
-        eCamD = distance(cameraPosition, vTW);
-        eMacro = texture2D(uMacro, vTW.xz / 380.0).r;
-        float eMacro2 = texture2D(uMacro, vTW.xz / 57.0 + 0.37).r;
-        // Two scales of the same sand, so the tile is never the thing the eye finds.
-        vec3 sandA = texture2D(map, vMapUv).rgb;
-        vec3 sandB = texture2D(map, vMapUv * 0.43 + vec2(0.37, 0.61)).rgb;
-        // The ripples are drawn by the normal map; the albedo keeps only a
-        // trace of them, as real grain sorting does.
-        vec3 sandAvg = vec3(dot(sandA + sandB, vec3(0.5 / 3.0)));
-        vec3 sand = mix(sandA, sandB, 0.35 * eMacro2);
-        sand = mix(sand, sandAvg * vec3(1.18, 0.98, 0.78), 0.45);
-        // Grain sorting across a dune, and the long drift of colour across the sea.
-        sand *= mix(0.8, 1.12, clamp(vMask.y, 0.0, 1.0));
-        sand *= 0.86 + 0.28 * eMacro;
-        sand = mix(sand, sand * vec3(1.06, 0.94, 0.84), smoothstep(0.55, 0.8, eMacro2) * 0.6);
-        vec3 ground = sand;
-        // Clay: the lakebed, bleached where the last water stood. Only
-        // sampled where there is lakebed.
-        if (vMask.z > 0.002) {
-          vec3 clay = texture2D(uPlaya, vTW.xz / 9.0).rgb;
-          clay *= 0.9 + 0.2 * eMacro2;
-          ground = mix(sand, clay, vMask.z);
-        }
-        // Bedrock where the sand is thin and the slope is steep: the same beds,
-        // at the same altitudes, as every rock (rocks.js STRATA).
-        if (vMask.x > 0.002) {
-          float slope = 1.0 - clamp(normalize(vTN).y, 0.0, 1.0);
-          float rockAmt = clamp(vMask.x * smoothstep(0.08, 0.3, slope + vMask.x * 0.12), 0.0, 1.0);
-          vec3 bed = texture2D(uStrata, vec2(0.5, (vTW.y + 40.0) / 256.0 + eMacro * 0.02)).rgb;
-          bed *= 0.75 + 0.35 * eMacro2;
-          ground = mix(ground, bed, rockAmt);
-        }
-        vec4 sampledDiffuseColor = vec4(ground, 1.0);
-        diffuseColor *= sampledDiffuseColor;
-      `)
-      .replace('#include <normal_fragment_maps>', `
-        #ifdef USE_NORMALMAP_TANGENTSPACE
-          vec3 mapN = texture2D(normalMap, vNormalMapUv).xyz * 2.0 - 1.0;
-          if (vMask.z > 0.002) {
-            vec3 nClay = texture2D(uPlayaN, vTW.xz / 9.0).xyz * 2.0 - 1.0;
-            mapN = normalize(mix(mapN, nClay, vMask.z));
-          }
-          // Ripples fade with distance: past a hundred metres they are grain, not shape.
-          mapN.xy *= normalScale * (1.0 - 0.85 * smoothstep(40.0, 220.0, eCamD));
-          normal = normalize(tbn * mapN);
-        #endif
-      `);
-  };
-  mat.customProgramCacheKey = () => 'erebus-terrain-v1';
+  const aMask = varying(attribute('aMask', 'vec3'), 'vMask');
+  const vTN = varying(normalize(transformNormalToWorld(normalLocal)), 'vTN');
+  let st = null;
+  // Shared by the colour and the normal: distance to the eye and the broad colour drift, once per build.
+  const fields = () => st || (st = {
+    camD: distance(cameraPosition, positionWorld).toVar('eCamD'),
+    macro: texture(macro, positionWorld.xz.div(380.0)).r.toVar('eMacro'),
+    macro2: texture(macro, positionWorld.xz.div(57.0).add(0.37)).r.toVar('eMacro2')
+  });
+  addPatch(mat, {
+    key: 'erebus-terrain-v1',
+    setup() { st = null; },
+    // The colour replaces the map's sample (GLSL map_fragment); the material colour still multiplies it.
+    color: (c, m) => Fn(() => {
+      const { macro: eMacro, macro2: eMacro2 } = fields();
+      const vTW = positionWorld;
+      // Two scales of the same sand, so the tile is never the thing the eye finds.
+      const sandA = liveTexture(m, 'map').rgb.toVar();
+      const sandB = liveTexture(m, 'map', slotUv(m, 'map').mul(0.43).add(vec2(0.37, 0.61))).rgb.toVar();
+      // The ripples are drawn by the normal map; the albedo keeps only a
+      // trace of them, as real grain sorting does.
+      const sandAvg = vec3(dot(sandA.add(sandB), vec3(0.5 / 3.0)));
+      const sand = mix(sandA, sandB, eMacro2.mul(0.35)).toVar();
+      sand.assign(mix(sand, sandAvg.mul(vec3(1.18, 0.98, 0.78)), 0.45));
+      // Grain sorting across a dune, and the long drift of colour across the sea.
+      sand.mulAssign(mix(0.8, 1.12, clamp(aMask.y, 0.0, 1.0)));
+      sand.mulAssign(eMacro.mul(0.28).add(0.86));
+      sand.assign(mix(sand, sand.mul(vec3(1.06, 0.94, 0.84)), tSmooth(0.55, 0.8, eMacro2).mul(0.6)));
+      const ground = sand.toVar();
+      // Clay: the lakebed, bleached where the last water stood. Only
+      // sampled where there is lakebed.
+      If(aMask.z.greaterThan(0.002), () => {
+        const clay = texture(playa.map, vTW.xz.div(9.0)).rgb.mul(eMacro2.mul(0.2).add(0.9));
+        ground.assign(mix(sand, clay, aMask.z));
+      });
+      // Bedrock where the sand is thin and the slope is steep: the same beds,
+      // at the same altitudes, as every rock (rocks.js STRATA).
+      If(aMask.x.greaterThan(0.002), () => {
+        const slope = float(1.0).sub(clamp(normalize(vTN).y, 0.0, 1.0));
+        const rockAmt = clamp(aMask.x.mul(tSmooth(0.08, 0.3, slope.add(aMask.x.mul(0.12)))), 0.0, 1.0);
+        const bed = texture(strata, vec2(0.5, vTW.y.add(40.0).div(256.0).add(eMacro.mul(0.02)))).rgb.mul(eMacro2.mul(0.35).add(0.75));
+        ground.assign(mix(ground, bed, rockAmt));
+      });
+      return vec4(materialReference('color', 'color').mul(ground), materialReference('opacity', 'float'));
+    })(),
+    normal: (n, m) => {
+      if (!m.normalMap) return n;
+      return Fn(() => {
+        const mapN = liveTexture(m, 'normalMap').xyz.mul(2.0).sub(1.0).toVar();
+        If(aMask.z.greaterThan(0.002), () => {
+          const nClay = texture(playa.normalMap, positionWorld.xz.div(9.0)).xyz.mul(2.0).sub(1.0);
+          mapN.assign(normalize(mix(mapN, nClay, aMask.z)));
+        });
+        // Ripples fade with distance: past a hundred metres they are grain, not shape.
+        const scale = materialReference('normalScale', 'vec2').mul(float(1.0).sub(tSmooth(40.0, 220.0, fields().camD).mul(0.85)));
+        return perturbNormalFromUv(mapN, scale, slotUv(m, 'normalMap'), normalView, faceDirection);
+      })();
+    }
+  });
   return mat;
 }
 

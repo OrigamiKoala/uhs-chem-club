@@ -263,3 +263,12 @@ export const instanceRoot = () => attribute('iCol3', 'vec3');
 
 /** `mat3(instanceMatrix) * v`; needs `instanceColumns`. */
 export const instanceDir = v => attribute('iCol0', 'vec3').mul(v.x).add(attribute('iCol1', 'vec3').mul(v.y)).add(attribute('iCol2', 'vec3').mul(v.z));
+
+/** `{ key: [hook names] }` for every patch on `material`, in order (for checks: which parts of a patch landed). */
+export function patchHooks(material) {
+  const out = {};
+  for (const p of STATE.get(material)?.list || []) {
+    out[p.key] = Object.keys(p).filter(k => typeof p[k] === 'function' && k !== 'setup');
+  }
+  return out;
+}

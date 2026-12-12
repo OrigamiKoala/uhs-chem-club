@@ -1,0 +1,36 @@
+{
+  "version": 2,
+  "world": "thornmere",
+  "square": {
+    "minX": -110,
+    "maxX": 110,
+    "minZ": -110,
+    "maxZ": 110
+  },
+  "size": 1024,
+  "channels": {
+    "r": "sun visibility",
+    "g": "sky visibility",
+    "b": "bounce, share of open sky"
+  },
+  "sun": {
+    "direction": [
+      -0.30109,
+      0.62224,
+      0.72261
+    ],
+    "softDeg": 0.85,
+    "sunToSky": 3.547
+  },
+  "hash": "207720:287068c9:870e1c88",
+  "groundHash": "91672:7fc7fcd4:6f26fa95",
+  "occluderTriangles": 207720,
+  "coverBoxes": 6,
+  "mean": {
+    "sun": 0.939,
+    "sky": 0.94,
+    "bounce": 0.051
+  },
+  "bytes": 1060163,
+  "command": "node tools/bake-lightmaps.mjs thornmere"
+}

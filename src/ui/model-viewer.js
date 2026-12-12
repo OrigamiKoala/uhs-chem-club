@@ -578,10 +578,10 @@ function mountStandingWave3D(view, wrap, config, still) {
   view.addEventListener('pointercancel', onUp);
 
   const initSolid = async () => {
-    const THREE = await import('three');
+    const [THREE, { createRendererNow }] = await Promise.all([import('three'), import('../three/gpu/renderer.js')]);
     if (disposed) return;
 
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    const renderer = createRendererNow({ antialias: true, alpha: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     const getW = () => Math.max(240, view.clientWidth || 320);
     const getH = () => Math.max(200, view.clientHeight || 220);
@@ -1339,9 +1339,9 @@ export function mountModel(host, spec) {
   };
 
   const solid = async () => {
-    const THREE = await import('three');
+    const [THREE, { createRendererNow }] = await Promise.all([import('three'), import('../three/gpu/renderer.js')]);
     if (disposed) return;
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    const renderer = createRendererNow({ antialias: true, alpha: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     const w = Math.max(240, view.clientWidth || 320);
     const h = 220;

@@ -1,0 +1,36 @@
+{
+  "version": 2,
+  "world": "teeter",
+  "square": {
+    "minX": -110,
+    "maxX": 110,
+    "minZ": -110,
+    "maxZ": 110
+  },
+  "size": 1024,
+  "channels": {
+    "r": "sun visibility",
+    "g": "sky visibility",
+    "b": "bounce, share of open sky"
+  },
+  "sun": {
+    "direction": [
+      -0.86185,
+      0.25054,
+      0.44095
+    ],
+    "softDeg": 0.85,
+    "sunToSky": 3.959
+  },
+  "hash": "247088:dff086b6:4947d4f1",
+  "groundHash": "111020:314ec0f2:15ce6d75",
+  "occluderTriangles": 247088,
+  "coverBoxes": 16,
+  "mean": {
+    "sun": 0.989,
+    "sky": 0.866,
+    "bounce": 0.216
+  },
+  "bytes": 1501327,
+  "command": "node tools/bake-lightmaps.mjs teeter"
+}

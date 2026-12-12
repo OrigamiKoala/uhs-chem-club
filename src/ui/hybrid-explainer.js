@@ -6,6 +6,7 @@
  */
 
 import * as THREE from 'three';
+import { createRendererNow } from '../three/gpu/renderer.js';
 import { session } from '../session.js';
 import { tierManager } from '../three/tier.js';
 
@@ -150,7 +151,7 @@ export function mountHybridExplainer(view, spec, still = false) {
   }
 
   // Three.js 3D renderer + 2D label canvas overlay
-  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false });
+  const renderer = createRendererNow({ antialias: true, alpha: false });
   renderer.setPixelRatio(dpr);
   renderer.setSize(w, h);
   renderer.setClearColor(BG, 1);

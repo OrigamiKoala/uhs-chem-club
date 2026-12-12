@@ -27,6 +27,8 @@ import {
   canvas2d, heightField, readHeight, writeField, heightToAO, fbm, worley, makeRng, hashStr,
   buildMaterial, texSize
 } from '../materials/pbr-kit.js';
+import { addPatch } from '../gpu/patch.js';
+import { uniform, vec4, mix, max, clamp, smoothstep, transformedNormalWorld } from 'three/tsl';
 
 /**
  * A smooth periodic field sampled on an n x n grid and read back bilinearly.
@@ -184,34 +186,22 @@ export function hullPlate(o = {}) {
 
 /**
  * Lay sand over whatever faces up. `amount` 0…1; `color` linear.
- * Chains any existing onBeforeCompile.
+ * Stacks with any other patch on the material.
  */
 export function addDustCover(mat, { amount = 0.7, color = new THREE.Color('#c7a67e'), sharp = [0.45, 0.85], film = 0.1 } = {}) {
-  const prev = mat.onBeforeCompile;
-  // Read the key NOW: three's default key is the source of onBeforeCompile,
-  // which is about to be replaced.
-  const prevKey = mat.customProgramCacheKey ? mat.customProgramCacheKey() : '';
-  const uniforms = { uDustAmt: { value: amount }, uDustCol: { value: color }, uDustFilm: { value: film } };
-  mat.onBeforeCompile = (shader, renderer) => {
-    prev?.call(mat, shader, renderer);
-    Object.assign(shader.uniforms, uniforms);
-    shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', `#include <common>
-        uniform float uDustAmt;
-        uniform float uDustFilm;
-        uniform vec3 uDustCol;`)
-      .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
-        {
-          vec3 dWN = (vec4(normal, 0.0) * viewMatrix).xyz;
-          float dUp = smoothstep(${sharp[0].toFixed(2)}, ${sharp[1].toFixed(2)}, dWN.y);
-          float d = clamp(max(dUp * uDustAmt, uDustFilm), 0.0, 1.0);
-          diffuseColor.rgb = mix(diffuseColor.rgb, uDustCol, d);
-          roughnessFactor = mix(roughnessFactor, 1.0, d);
-          metalnessFactor = mix(metalnessFactor, 0.0, d);
-        }`);
-  };
-  const key = `${prevKey}|dust${sharp.join(',')}`;
-  mat.customProgramCacheKey = () => key;
+  const uAmt = uniform(amount);
+  const uCol = uniform(color);
+  const uFilm = uniform(film);
+  // The world normal after the normal map (GLSL `normal` after normal_fragment_maps), read once per build.
+  let d = null;
+  const dust = () => d || (d = clamp(max(smoothstep(sharp[0], sharp[1], transformedNormalWorld.y).mul(uAmt), uFilm), 0.0, 1.0).toVar('dustAmt'));
+  addPatch(mat, {
+    key: `dust${sharp.join(',')}`,
+    setup() { d = null; },
+    color: c => vec4(mix(c.rgb, uCol, dust()), c.a),
+    roughness: r => mix(r, 1.0, dust()),
+    metalness: m => mix(m, 0.0, dust())
+  });
   return mat;
 }
 

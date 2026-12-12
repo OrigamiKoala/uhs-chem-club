@@ -27,6 +27,7 @@ import { fileURLToPath } from 'node:url';
 const THREE = await import('three');
 const W = await import('three/webgpu');
 const { consolidateStatic } = await import('../src/three/materials/pbr-kit.js');
+const { installBake } = await import('../src/three/bake/runtime.js');
 await import('../src/three/gpu/renderer.js');
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -214,6 +215,8 @@ for (const [name, [file, cls]] of Object.entries(WORLDS)) {
     const mod = await import(file);
     const world = new mod[cls](null);
     consolidateStatic(world.scene);
+    // As the stage lights it (stage.warmWorld): baked ground, static sun map read by every lit material.
+    installBake(world, gpu, name, { check: true });
     total += checkScene(name, world.scene, camera);
   } catch (e) {
     fail(`${name}: could not build (${String(e.message || e).split('\n')[0]})`);
@@ -231,6 +234,35 @@ if (want('ship')) {
     total += checkScene('ship', scene, camera);
   } catch (e) {
     fail(`ship: could not build (${String(e.message || e).split('\n')[0]})`);
+    if (verbose) console.error(e.stack);
+  }
+}
+
+if (want('voyage')) {
+  try {
+    const { makeVeil, makeTunnel } = await import('../src/three/voyage.js');
+    const veil = makeVeil();
+    total += checkScene('voyage-veil', veil.scene, veil.camera);
+    const scene = new THREE.Scene();
+    scene.add(makeTunnel().mesh);
+    total += checkScene('voyage', scene, camera);
+  } catch (e) {
+    fail(`voyage: could not build (${String(e.message || e).split('\n')[0]})`);
+    if (verbose) console.error(e.stack);
+  }
+}
+
+if (want('ui')) {
+  // The explainer viewers' one custom shader (the bond-overlap density volume); their other materials are stock.
+  try {
+    const { volumeMaterial } = await import('../src/ui/bond-overlap-animator.js');
+    const { uniform } = TSL;
+    const U = { uCam: uniform(new THREE.Vector3()), uBox: uniform(new THREE.Vector3(1, 1, 1)), uH: uniform(1), uMode: uniform(2), uSoft: uniform(1) };
+    const scene = new THREE.Scene();
+    scene.add(new THREE.Mesh(new THREE.BoxGeometry(2, 2, 2), volumeMaterial(U)));
+    total += checkScene('ui', scene, camera);
+  } catch (e) {
+    fail(`ui: could not build (${String(e.message || e).split('\n')[0]})`);
     if (verbose) console.error(e.stack);
   }
 }

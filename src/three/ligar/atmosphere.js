@@ -149,12 +149,13 @@ const lgTrap = Fn(([az, scale, seed]) => {
 const lgRanges = Fn(([d]) => {
   const e = d.y.toVar();
   const outc = vec4(0.0).toVar();
+  // Outside the branch: a derivative must be taken in uniform control flow (WGSL; Firefox enforces it).
+  const aa = fwidth(e).mul(1.2).add(1e-5).toVar();
   If(e.lessThanEqual(0.12).and(e.greaterThanEqual(-0.03)), () => {
     const hz = normalize(d.xz.add(1e-6)).toVar();
     const az = atan(hz.y, hz.x).toVar();
     const sunH = normalize(U.uLSunDir.xz);
     const lit = clamp(dot(hz.negate(), sunH).mul(0.5).add(0.5), 0.0, 1.0).toVar();   // a face turned to the sun
-    const aa = fwidth(e).mul(1.2).add(1e-5).toVar();
 
     // THE VOLCANO: a broad shield with a steeper summit cone, in the north-east.
     const dv = atan(sin(az.sub(U.uLVolcAz)), cos(az.sub(U.uLVolcAz))).toVar();

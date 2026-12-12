@@ -1,0 +1,36 @@
+{
+  "version": 2,
+  "world": "kettle",
+  "square": {
+    "minX": -110,
+    "maxX": 110,
+    "minZ": -110,
+    "maxZ": 110
+  },
+  "size": 1024,
+  "channels": {
+    "r": "sun visibility",
+    "g": "sky visibility",
+    "b": "bounce, share of open sky"
+  },
+  "sun": {
+    "direction": [
+      -0.8029,
+      0.42152,
+      0.42152
+    ],
+    "softDeg": 0.85,
+    "sunToSky": 2.145
+  },
+  "hash": "208614:df3975bb:7d78c5d",
+  "groundHash": "76756:897e728b:6d3076aa",
+  "occluderTriangles": 208614,
+  "coverBoxes": 17,
+  "mean": {
+    "sun": 0.877,
+    "sky": 0.927,
+    "bounce": 0.035
+  },
+  "bytes": 1055705,
+  "command": "node tools/bake-lightmaps.mjs kettle"
+}

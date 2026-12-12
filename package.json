@@ -61,7 +61,9 @@
     "verify:visuals": "node tools/verify-visuals.mjs",
     "verify:themes": "node tools/verify-world-themes.mjs",
     "verify:pixel": "node tools/verify-pixel.mjs",
-    "verify:shaders": "node tools/verify-shaders.mjs"
+    "verify:shaders": "node tools/verify-shaders.mjs",
+    "verify:bake": "node tools/verify-bake.mjs",
+    "bake": "node tools/bake-lightmaps.mjs"
   },
   "dependencies": {
     "@vercel/analytics": "^2.0.1",
@@ -70,6 +72,7 @@
   "devDependencies": {
     "@google/clasp": "^2.4.2",
     "playwright": "^1.64.1",
+    "three-mesh-bvh": "0.10.1",
     "vite": "^6.2.0"
   }
 }

@@ -1525,7 +1525,8 @@ export function mergeStatic(group, { keep = [] } = {}) {
  * (a cased instrument is hidden when its bench opens); transparent, instanced
  * and multi-material meshes; a geometry carrying more than position, normal
  * and uv (a shader reads the rest); a mirrored prop (its faces would turn
- * inside out). The props' groups stay where they are, with their `partBoxes`,
+ * inside out). A bench's parts (`userData.bench`) merge only with the same bench's and the merged mesh is marked
+ * a bench's too, so the bake leaves it live. The props' groups stay where they are, with their `partBoxes`,
  * colliders and names: only their baked meshes are lifted out.
  *
  * @param {THREE.Scene} scene the built, baked world
@@ -1549,9 +1550,11 @@ export function consolidateStatic(scene, { cell = 40, keep = [] } = {}) {
     if (Object.keys(g.attributes).some(name => !KEPT.has(name))) return;
     if (g.morphAttributes && Object.keys(g.morphAttributes).length) return;
     if (o.children.length || o.frustumCulled === false || o.onBeforeRender !== THREE.Object3D.prototype.onBeforeRender) return;
+    let bench = null;
     for (let n = o; n && n !== scene; n = n.parent) {
       if (!n.visible || n.userData.noMerge || n.userData.mover) return;
       if (n !== o && n.matrixAutoUpdate === false) return;
+      if (n.userData.bench && !bench) bench = n;
     }
     if (o.matrixWorld.determinant() <= 0) return;
 
@@ -1561,7 +1564,8 @@ export function consolidateStatic(scene, { cell = 40, keep = [] } = {}) {
       mat.uuid, Math.floor(centre.x / cell), Math.floor(centre.z / cell),
       o.castShadow ? 1 : 0, o.receiveShadow ? 1 : 0, o.renderOrder, o.layers.mask,
       o.userData.phys || '', o.customDepthMaterial?.uuid || '', o.customDistanceMaterial?.uuid || '',
-      keep.filter(name => g.attributes[name]).join(',')
+      keep.filter(name => g.attributes[name]).join(','),
+      bench ? bench.uuid : ''
     ].join('|');
     let b = buckets.get(key);
     if (!b) buckets.set(key, b = []);
@@ -1601,6 +1605,8 @@ export function consolidateStatic(scene, { cell = 40, keep = [] } = {}) {
     if (first.customDepthMaterial) mesh.customDepthMaterial = first.customDepthMaterial;
     if (first.customDistanceMaterial) mesh.customDistanceMaterial = first.customDistanceMaterial;
     if (first.userData.phys) mesh.userData.phys = first.userData.phys;
+    // A bench's parts merge only with the same bench's, and stay a bench's: never baked (bake/static-set.js).
+    for (let n = first; n && n !== scene; n = n.parent) if (n.userData.bench) { mesh.userData.bench = true; break; }
     mesh.userData.ownGeometry = merged;
     mesh.userData.consolidated = meshes.length;
     for (const o of meshes) {

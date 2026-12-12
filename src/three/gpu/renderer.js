@@ -68,7 +68,19 @@ const _bg = new THREE.Color();
  * plain `WebGLRenderer`s). Resolves to the renderer, or rejects when neither
  * WebGPU nor WebGL 2 can start.
  */
-export async function createRenderer({
+export async function createRenderer(opts = {}) {
+  const renderer = createRendererNow(opts);
+  await renderer.init();
+  return renderer;
+}
+
+/**
+ * The same renderer, returned at once for code that builds its view synchronously (the explainer viewers). Its
+ * backend starts in the background: a `render()` before it is ready is drawn as soon as it is (so a still view
+ * that renders once still shows), and `renderer.ready` is that start-up's promise. If neither backend can start,
+ * nothing is drawn and the view's canvas stays as it is.
+ */
+export function createRendererNow({
   canvas,
   antialias = true,
   alpha = false,
@@ -80,19 +92,31 @@ export async function createRenderer({
   renderer.userData = { inlineOutput: { toneMapping: mapping } };
   renderer.toneMapping = THREE.NoToneMapping;
   renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
-  await renderer.init();
+  let failed = false;
+  renderer.ready = renderer.init().catch(e => { failed = true; console.warn('3D view could not start:', e?.message || e); });
+
+  // Until the backend is up, draw the latest requested frame once it is (not one queued draw per frame asked for).
+  const base = renderer.render.bind(renderer);
+  let pending = null;
+  const draw = (scene, camera) => {
+    if (failed) return undefined;
+    if (renderer._initialized) return base(scene, camera);
+    const first = !pending;
+    pending = { scene, camera };
+    if (first) renderer.ready.then(() => { const p = pending; pending = null; if (p && !failed) renderer.render(p.scene, p.camera); });
+    return undefined;
+  };
 
   // A colour background and the clear colour are written to the screen as they
   // are, so they are sRGB-encoded first, as WebGLRenderer did.
-  const render = renderer.render.bind(renderer);
   renderer.render = (scene, camera) => {
     const bg = scene?.background;
-    if (bg && bg.isColor && renderer.getRenderTarget() === null) {
+    if (bg && bg.isColor && renderer.getRenderTarget() === null && renderer._initialized) {
       _bg.copy(bg).convertLinearToSRGB();
       scene.background = _bg;
-      try { return render(scene, camera); } finally { scene.background = bg; }
+      try { return draw(scene, camera); } finally { scene.background = bg; }
     }
-    return render(scene, camera);
+    return draw(scene, camera);
   };
   const setClear = renderer.setClearColor.bind(renderer);
   renderer.setClearColor = (color, a = 1) => setClear(new THREE.Color(color).convertLinearToSRGB(), a);

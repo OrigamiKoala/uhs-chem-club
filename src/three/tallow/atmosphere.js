@@ -142,13 +142,14 @@ function ridgeLine(az, scale, shift, base, lo, hi, sector, power, eps) {
 const tlRanges = Fn(([d]) => {
   const e = d.y.toVar();
   const outc = vec4(0.0).toVar();
+  // Outside the branch: a derivative must be taken in uniform control flow (WGSL; Firefox enforces it).
+  const aa = fwidth(e).mul(1.2).add(1e-5).toVar();
   If(e.lessThanEqual(0.075).and(e.greaterThanEqual(-0.03)), () => {
     const hz = normalize(d.xz.add(1e-6)).toVar();
     const az = atan(hz.y, hz.x).toVar();
     const c = vec2(cos(az), sin(az)).toVar();
     const sunH = normalize(U.uTSunDir.xz).toVar();
     const tang = vec2(hz.y.negate(), hz.x);
-    const aa = fwidth(e).mul(1.2).add(1e-5).toVar();
 
     // FAR RANGE: long, high, sharp, and almost all air.
     {

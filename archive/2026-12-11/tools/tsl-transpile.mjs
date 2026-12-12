@@ -1,4 +1,4 @@
-// Scratch for the WebGPU port: GLSL on stdin -> TSL on stdout, with three's own transpiler. Deleted after the port.
+// Scratch for the WebGPU port: GLSL on stdin -> TSL on stdout, with three's own transpiler. Retired after the port (2026-12-11).
 import fs from 'node:fs';
 const { default: Transpiler } = await import('three/examples/jsm/transpiler/Transpiler.js');
 const { default: GLSLDecoder } = await import('three/examples/jsm/transpiler/GLSLDecoder.js');

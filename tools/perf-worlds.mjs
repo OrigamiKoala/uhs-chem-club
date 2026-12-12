@@ -7,12 +7,19 @@
  * objects whose matrices are recomputed each frame, and the CPU time of one
  * `update()`. A reading aid, not a check.
  *
+ * With the bake (`src/three/bake/`), at desktop T4 the static casters are drawn into the static sun map once and
+ * leave the live one: `live casters` / `live k tris` are what the live shadow map still re-draws, `static casters`
+ * what was drawn once. `lightmap KB` is the world's ground.png. `--no-bake` reports every caster as live.
+ *
  *   node tools/perf-worlds.mjs [world ...] [-v] [--props]
  */
 import { installDomShim } from './lib/dom-shim.mjs';
 installDomShim({ tier: 'T4' });
 const THREE = await import('three');
 const { consolidateStatic } = await import('../src/three/materials/pbr-kit.js');
+const { isLive } = await import('../src/three/bake/static-set.js');
+const fs = await import('node:fs');
+const noBake = process.argv.includes('--no-bake');
 
 const WORLDS = {
   tallow: ['../src/three/tallow.js', 'TallowWorld'],
@@ -28,9 +35,11 @@ const WORLDS = {
   quicklight: ['../src/three/quicklight.js', 'QuicklightWorld'],
   lodestone: ['../src/three/lodestone.js', 'LodestoneWorld'],
   thornmere: ['../src/three/thornmere.js', 'ThornmereWorld'],
-  cinderhalo: ['../src/three/cinderhalo.js', 'CinderHaloWorld']
+  cinderhalo: ['../src/three/cinderhalo.js', 'CinderHaloWorld'],
+  erebus: ['../src/three/world.js', 'WorldScene']
 };
 
+const lightmapKB = name => { try { return Math.round(fs.statSync(new URL(`../public/lightmaps/${name}/ground.png`, import.meta.url)).size / 1024); } catch (e) { return 0; } };
 const pick = process.argv.slice(2).filter(a => !a.startsWith('-'));
 const verbose = process.argv.includes('-v');
 const rows = [];
@@ -51,6 +60,7 @@ for (const [name, [path, cls]] of Object.entries(WORLDS)) {
   }
   scene.updateMatrixWorld(true);
 
+  let liveCasters = 0, liveTris = 0, staticCasters = 0;
   let objects = 0, draws = 0, tris = 0, casters = 0, casterTris = 0, auto = 0, transparent = 0, noCull = 0, sprites = 0;
   const mats = new Set(), geos = new Set(), lights = {}, byName = new Map();
   scene.traverse(o => {
@@ -72,7 +82,10 @@ for (const [name, [path, cls]] of Object.entries(WORLDS)) {
       const n = g.index ? g.index.count : (g.attributes.position?.count || 0);
       const t = (n / 3) * (o.isInstancedMesh ? o.count : 1);
       tris += t;
-      if (o.castShadow) { casters++; casterTris += t; }
+      if (o.castShadow) {
+        casters++; casterTris += t;
+        if (noBake || isLive(o)) { liveCasters++; liveTris += t; } else staticCasters++;
+      }
     }
     if (o.frustumCulled === false) noCull++;
     if (verbose) {
@@ -92,7 +105,7 @@ for (const [name, [path, cls]] of Object.entries(WORLDS)) {
     ms = (performance.now() - t1) / N;
   } catch (e) { ms = `threw: ${e.message}`; }
 
-  rows.push({ world: name, 'build ms': Math.round(build), objects, 'auto-matrix': auto, draws, 'k tris': Math.round(tris / 1000), materials: mats.size, geometries: geos.size, casters, 'caster k tris': Math.round(casterTris / 1000), transparent, 'no-cull': noCull, 'update ms': typeof ms === 'number' ? +ms.toFixed(3) : ms, lights: Object.entries(lights).map(([k, v]) => `${k.replace('Light', '')}:${v}`).join(' ') });
+  rows.push({ world: name, 'build ms': Math.round(build), objects, 'auto-matrix': auto, draws, 'k tris': Math.round(tris / 1000), materials: mats.size, geometries: geos.size, casters, 'caster k tris': Math.round(casterTris / 1000), 'live casters': liveCasters, 'live k tris': Math.round(liveTris / 1000), 'static casters': staticCasters, 'lightmap KB': lightmapKB(name), transparent, 'no-cull': noCull, 'update ms': typeof ms === 'number' ? +ms.toFixed(3) : ms, lights: Object.entries(lights).map(([k, v]) => `${k.replace('Light', '')}:${v}`).join(' ') });
   if (verbose) console.log(name, [...byName.entries()].sort((a, b) => b[1] - a[1]).slice(0, 25));
 }
 console.table(rows);

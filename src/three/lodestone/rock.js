@@ -18,7 +18,7 @@
 
 import * as THREE from 'three';
 import { addPatch } from '../gpu/patch.js';
-import { surfaceNormalWorld } from '../gpu/tsl-lib.js';
+import { surfaceNormalWorld, optionalAttribute } from '../gpu/tsl-lib.js';
 import {
   Fn, float, vec2, vec3, vec4, uniform, attribute, positionWorld, fract, floor, mix, dot, max, min, clamp, step, smoothstep, fwidth, select
 } from 'three/tsl';
@@ -110,8 +110,8 @@ export function bandRock(material, { floorTint = [0.86, 0.72, 0.66], faceGrain =
     color: c => Fn(() => {
       const w = positionWorld;
       const n = surfaceNormalWorld();
-      const stain = attribute('lsStain', 'vec2');
-      const foot = attribute('lsFoot', 'float');
+      const stain = optionalAttribute('lsStain', 'vec2');
+      const foot = optionalAttribute('lsFoot', 'float');
       const face = float(1.0).sub(smoothstep(0.55, 0.82, n.y)).toVar('lsFace');
       // An overhang's underside is a bedding plane, one bed: drawn without the warp, so a flat roof is one band and
       // only its scars, where a slab fell out, show the bed above.

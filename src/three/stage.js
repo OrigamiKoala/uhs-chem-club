@@ -7,6 +7,7 @@
 import * as THREE from "three";
 import { noteStageFrame, holdLoading, runWithLoading } from "../ui/loading-screen.js";
 import { tierManager, tierAtLeast, isTouchPrimary } from "./tier.js";
+import { installBake } from "./bake/runtime.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { createRenderer } from "./gpu/renderer.js";
 import { CameraRig, SHIP_ANCHORS } from "./camera-rig.js";
@@ -949,6 +950,10 @@ class Stage {
     const r = this.renderer;
     // What is in the scene now is the world's; a bench's own bodies come later (shadow-pace.js).
     if (world?.scene) markWorldOwn(world.scene);
+    // Light the fixed scenery from its bake before compiling, so the compiled programs are the ones drawn (bake/runtime.js).
+    if (world?.scene && key && r) {
+      try { installBake(world, r, key); } catch (e) { console.warn(`bake not applied to ${key}; lighting stays live:`, e?.message || e); }
+    }
     if (world?.scene && r?.compileAsync) {
       // When the loading plate is up, it stays up until the programs are linked,
       // so the first frame on the ground does not stall waiting for them.

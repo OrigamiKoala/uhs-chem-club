@@ -1,0 +1,36 @@
+{
+  "version": 2,
+  "world": "brinewire",
+  "square": {
+    "minX": -110,
+    "maxX": 110,
+    "minZ": -110,
+    "maxZ": 110
+  },
+  "size": 1024,
+  "channels": {
+    "r": "sun visibility",
+    "g": "sky visibility",
+    "b": "bounce, share of open sky"
+  },
+  "sun": {
+    "direction": [
+      -0.80812,
+      0.30305,
+      0.50508
+    ],
+    "softDeg": 0.85,
+    "sunToSky": 2.919
+  },
+  "hash": "166586:4253aaa5:8c9ba3e6",
+  "groundHash": "57188:f37193f1:b3498e34",
+  "occluderTriangles": 166586,
+  "coverBoxes": 14,
+  "mean": {
+    "sun": 0.747,
+    "sky": 0.902,
+    "bounce": 0.064
+  },
+  "bytes": 1176518,
+  "command": "node tools/bake-lightmaps.mjs brinewire"
+}

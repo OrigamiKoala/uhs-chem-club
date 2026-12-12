@@ -10,6 +10,7 @@
  */
 
 import * as THREE from 'three';
+import { createRendererNow } from '../three/gpu/renderer.js';
 
 const SPECTRUM = [
   { hex: 0xef4444, absorb: false, dy: -0.18, dz: -0.10 }, // red
@@ -30,7 +31,7 @@ export function mountCuvetteExplainer(view, wrap, spec = {}, still = false) {
   canvas.style.cssText = 'display:block;width:100%;height:190px;background:#0b0a08;';
   view.appendChild(canvas);
 
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  const renderer = createRendererNow({ canvas, antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
 
   const scene = new THREE.Scene();

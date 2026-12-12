@@ -862,50 +862,46 @@ const chartQuests = [...chart.matchAll(/id:\s*'(q\d+-[a-z]+)',\s*title:\s*'([^']
  * Ligar's look is mostly shader patches on three's own materials: the ground
  * finishes itself (column tops, rain in the joints, the scoria yard, ruts,
  * the cliffs, the air), and every prop and rock is weathered (ash, a damp
- * foot, lichen, rust) and faded into the sky. A patch is a string replace on a
- * chunk include; if three renames the chunk, the replace silently does
- * nothing and the quarry renders clean and unhazed with no error anywhere. So
- * each patch is run against three's real shader source and must land.
+ * foot, lichen, rust) and faded into the sky. A missing
+ * patch renders the world clean and unhazed with no error anywhere, so each
+ * one must be on its material with all its hooks.
  */
 {
   const THREE = await import('three');
-  const { ShaderLib } = THREE;
   const { createLigarTerrainMaterial, MAX_TRACK_LINES } = await import('../src/three/ligar/terrain.js');
   const { applyLigarWeather } = await import('../src/three/ligar/surfaces.js');
   const { applyLigarAir } = await import('../src/three/ligar/atmosphere.js');
-  const patched = mat => {
-    const shader = {
-      vertexShader: ShaderLib.physical.vertexShader,
-      fragmentShader: ShaderLib.physical.fragmentShader,
-      uniforms: {}
-    };
-    mat.onBeforeCompile(shader, null);
-    return shader.vertexShader + '\n' + shader.fragmentShader;
+  // Since the WebGPU switch (2026-12-11) a patch is a set of TSL hooks (src/three/gpu/patch.js), not a string
+  // replace, so nothing can silently fail to land; what can go wrong is a patch or one of its hooks going missing.
+  // Each must be on the material with every hook it is meant to carry. (verify:shaders builds them all in WGSL and
+  // GLSL.)
+  const { patchHooks } = await import('../src/three/gpu/patch.js');
+  const missing = (mat, want) => {
+    const have = patchHooks(mat);
+    const lost = [];
+    for (const [key, hooks] of Object.entries(want)) {
+      if (!have[key]) { lost.push(key); continue; }
+      for (const h of hooks) if (!have[key].includes(h)) lost.push(`${key}.${h}`);
+    }
+    return lost;
   };
   const t = new THREE.Texture();
   const set = { map: t, normalMap: t, roughnessMap: t, aoMap: t };
-  const ground = patched(createLigarTerrainMaterial({
+  const groundMat = createLigarTerrainMaterial({
     stone: set, grit: set, detail: t, macro: t, tracks: world.tracks
-  }));
-  const groundMarks = ['vGN = normalize', 'vec3 cc = gCells(', 'gRut = 0.0', 'float gCliff;',
-    'roughnessFactor = mix(roughnessFactor, 0.04, gWet)', 'mapN.xy += gRimDir',
-    'reflectedLight.indirectDiffuse *= 1.0 - gJoint', 'vFogWorld = (modelMatrix',
-    'lgSky(normalize(rd))', 'lgOut(lgHaze(lDir))'];
-  const lostG = groundMarks.filter(m => !ground.includes(m));
-  check(lostG.length === 0, 'the ground shader lands all its patches',
+  });
+  // Column tops, the scoria yard, ruts and cliffs (colour, roughness, normal), rain in the joints (indirect), the air.
+  const lostG = missing(groundMat, { 'ligar-terrain-v1': ['color', 'roughness', 'normal', 'indirect', 'fog'] });
+  check(lostG.length === 0, 'the ground shader carries all its patches',
     `the ground shader lost patches: ${lostG.join(', ')}`);
 
   const prop = new THREE.MeshStandardMaterial({ map: t });
   applyLigarWeather(prop, { ground: t, lichen: 0.5 });
   applyLigarAir(prop);
-  const src = patched(prop);
-  const propMarks = ['vWW = (modelMatrix', 'wAsh = up', 'wDampK = 1.0', 'float lich =',
-    'roughnessFactor = mix(roughnessFactor, 0.97, wAsh)', 'metalnessFactor = mix',
-    'vFogWorld = (modelMatrix', 'lgOut(lgHaze(lDir))'];
-  // The cover mask: the sun and the sky's fill come out of a covered fragment, the lamps' light does not.
-  propMarks.push('float ligarCover(vec3 p)', 'float lgCoverK = ligarCover(vFogWorld)', 'directLight.color *= 1.0 - lgCoverK',
-    'reflectedLight.indirectDiffuse *= 1.0 - lgCoverK', 'reflectedLight.indirectSpecular *= 1.0 - lgCoverK');
-  const lostP = propMarks.filter(m => !src.includes(m));
+  // The cover mask: the sun and the sky's fill come out of a covered fragment (direct, indirect), the lamps' light does not.
+  const lostP = missing(prop, {
+    'ligar-weather': ['color', 'roughness', 'metalness'], 'ligar-cover': ['direct', 'indirect'], 'ligar-air': ['fog']
+  });
   check(lostP.length === 0, 'the weather and air patches land on a standard material',
     `the prop patches lost: ${lostP.join(', ')}`);
 

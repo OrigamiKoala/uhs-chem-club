@@ -72,10 +72,10 @@ export function mountSliceExplainer(mountEl) {
   // Three.js renderer
   let cleanupThree = () => {};
   const init3D = async () => {
-    const THREE = await import('three');
+    const [THREE, { createRendererNow }] = await Promise.all([import('three'), import('../three/gpu/renderer.js')]);
     if (disposed) return;
 
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    const renderer = createRendererNow({ antialias: true, alpha: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     const w = canvasWrap.clientWidth || 320;
     const h = canvasWrap.clientHeight || 220;
