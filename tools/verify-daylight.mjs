@@ -76,24 +76,30 @@ for (const [key, [path, cls]] of Object.entries(WORLDS)) {
       if (o.isHemisphereLight && !hemi) hemi = o;
     });
     if (!sun) { fail(`${key}: no sun found`); break; }
-    const ground = hemi?.groundColor.getHex();
+    const envI0 = envI;
+    const hemiI0 = hemi ? hemi.intensity : 0;
     const d = plant ? null : await balanceDaylight(world, fakeRenderer(sky), key);
     checked++;
     const D = sun.intensity * LUM(sun.color) / Math.PI;
-    const S = sky * envI + (hemi ? hemi.intensity * LUM(hemi.color) / Math.PI : 0);
+    const S = sky * scene.environmentIntensity + (hemi ? hemi.intensity * LUM(hemi.color) / Math.PI : 0);
     const ratio = D / S;
     const target = RATIO[key];
-    const atCap = d && d.sunScale > 1.599 && (!hemi || d.hemiSky < 0.121);
+    const atCap = d && d.sunScale > 1.249 && (!hemi || d.hemiScale < 0.221);
     if (ratio < target * 0.995 && !atCap) {
       fail(`${key} (sky map ${sky}): sun-to-sky ratio ${ratio.toFixed(2)}, target ${target}: the sky is still counted twice (daylight.js not applied?)`);
     }
-    if (hemi && hemi.groundColor.getHex() !== ground) fail(`${key}: the balance changed the hemisphere's ground colour (the bounce)`);
-    if (d && !(d.gain >= 0.75 && d.gain <= 1.3)) fail(`${key}: exposure gain ${d.gain} outside [0.75, 1.3]`);
-    // A face square to the sun, as the screen shows it, never more than 10% brighter than before the balance.
+    if (hemi && LUM(hemi.groundColor) > LUM(hemi.color) * 0.725 + 1e-4) {
+      fail(`${key}: hemisphere groundColor is brighter than 0.72x sky color (inverted uplighting)`);
+    }
+    if (scene.environmentIntensity < Math.min(envI0, 0.3) - 1e-4) {
+      fail(`${key}: environmentIntensity dropped below floor (${scene.environmentIntensity.toFixed(2)})`);
+    }
+    if (d && !(d.gain >= 0.85 && d.gain <= 1.18)) fail(`${key}: exposure gain ${d.gain} outside [0.85, 1.18]`);
+    // A face square to the sun, as the screen shows it, never more than 5% brighter than before the balance.
     if (d) {
-      const before = (D / d.sunScale) + (sky * envI + (hemi ? hemi.intensity * LUM(hemi.color) / d.hemiSky / Math.PI : 0));
+      const before = (D / d.sunScale) + (sky * envI0 + (hemi ? hemiI0 * LUM(hemi.color) / Math.PI : 0));
       const after = (D + S) * d.gain;
-      if (after > before * 1.1 + 1e-6 && d.gain > 0.75) fail(`${key} (sky map ${sky}): a sunlit face comes out ${((after / before - 1) * 100).toFixed(0)}% brighter than before`);
+      if (after > before * 1.05 + 1e-6 && d.gain > 0.85) fail(`${key} (sky map ${sky}): a sunlit face comes out ${((after / before - 1) * 100).toFixed(0)}% brighter than before`);
     }
     if (process.argv.includes('-v')) console.log(key, sky, d && Object.fromEntries(Object.entries(d).map(([k, v]) => [k, +v.toFixed(2)])));
     world.dispose?.();

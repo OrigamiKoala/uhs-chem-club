@@ -2,8 +2,13 @@
  * gpu/renderer.js — the one way this app makes a renderer.
  *
  * Every 3D view (the stage and each explainer viewer) draws through three.js's
- * `WebGPURenderer`. Where the browser has no WebGPU it runs on WebGL 2 by
- * itself, so an older Chromebook draws the same picture on the older API.
+ * `WebGPURenderer` in one codebase, choosing between its two backends per device:
+ * - WebGPU tier: capable non-touch desktops/laptops where WebGPU is faster and
+ *   supports WebGPU-only extras (clustered lights, compute particles).
+ * - WebGL 2 tier (`forceWebGL: true` or automatic fallback): Chromebooks (CrOS),
+ *   low-memory (<= 4 GB) or weak/legacy iGPU machines, software adapters, phones/
+ *   tablets, and browsers without WebGPU. Desktop WebGL 2 machines still keep
+ *   dynamic shadows, matching the `3d`/`main` look, while skipping WebGPU extras.
  *
  * TONE MAPPING AND sRGB ARE DONE IN EACH MATERIAL, NOT IN A PASS AFTER.
  * Left to itself, r174's `WebGPURenderer` draws every frame into a full-screen
@@ -24,6 +29,7 @@
 import * as THREE from 'three';
 import { WebGPURenderer, NodeMaterial } from 'three/webgpu';
 import { Fn, vec4, toneMapping, toneMappingExposure, output } from 'three/tsl';
+import { isTouchPrimary } from '../tier.js';
 
 /**
  * Render targets drawn as the screen is (tone mapped and sRGB-encoded by each material): the scene pass of the
@@ -85,6 +91,76 @@ export const outputTransform = Fn(([c], builder) => {
 
 const _bg = new THREE.Color();
 
+const SOFTWARE_ADAPTER_RE = /swiftshader|llvmpipe|lavapipe|softpipe|basic render|warp|\bcpu\b/i;
+const WEAK_INTEL_RE = /\b(hd graphics|uhd graphics|celeron|pentium|gen-?9|gen-?11)\b/i;
+const STRONG_INTEL_RE = /\b(arc|iris|xe)\b/i;
+const WEAK_MOBILE_GPU_RE = /\b(mali|powervr|vivante|adreno\s*[3456]\d\d)\b/i;
+
+const webgpuProbeCache = new Map();
+
+/**
+ * Synchronous check for machines that should stay on WebGPURenderer's WebGL 2
+ * backend instead of WebGPU: browsers without `navigator.gpu`, touch-primary
+ * devices (phones/tablets), ChromeOS (Chromebooks), and <= 4 GB RAM machines.
+ */
+export function shouldForceWebGLSync(env = null) {
+  const nav = env ? null : (typeof navigator !== 'undefined' ? navigator : null);
+  const hasGpu = env ? Boolean(env.gpu) : Boolean(nav?.gpu);
+  if (!hasGpu) return true;
+  const touch = env ? Boolean(env.touchPrimary) : isTouchPrimary();
+  if (touch) return true;
+  const ua = env ? (env.userAgent || '') : (nav?.userAgent || '');
+  if (/\bCrOS\b/i.test(ua)) return true;
+  const mem = env ? env.deviceMemory : nav?.deviceMemory;
+  if (typeof mem === 'number' && mem > 0 && mem <= 4) return true;
+  return false;
+}
+
+/**
+ * True when a WebGPU adapter is a software fallback, a weak/legacy integrated
+ * GPU where WebGL 2 is safer and faster, or below the limits this engine needs.
+ */
+export function isWeakWebGPUAdapter(adapter) {
+  if (!adapter) return true;
+  if (adapter.isFallbackAdapter || adapter.info?.isFallbackAdapter) return true;
+  const info = adapter.info || {};
+  const label = `${info.vendor || ''} ${info.architecture || ''} ${info.device || ''} ${info.description || ''}`.trim();
+  if (label) {
+    if (SOFTWARE_ADAPTER_RE.test(label)) return true;
+    if (/\bintel\b/i.test(label) && WEAK_INTEL_RE.test(label) && !STRONG_INTEL_RE.test(label)) return true;
+    if (WEAK_MOBILE_GPU_RE.test(label)) return true;
+  }
+  const lim = adapter.limits;
+  if (lim) {
+    if (typeof lim.maxVertexBuffers === 'number' && lim.maxVertexBuffers < 8) return true;
+    if (typeof lim.maxStorageBuffersPerShaderStage === 'number' && lim.maxStorageBuffersPerShaderStage < 4) return true;
+    if (typeof lim.maxComputeWorkgroupStorageSize === 'number' && lim.maxComputeWorkgroupStorageSize < 16384) return true;
+    if (typeof lim.maxTextureDimension2D === 'number' && lim.maxTextureDimension2D < 4096) return true;
+  }
+  return false;
+}
+
+/**
+ * Probe whether this device should use the native WebGPU backend or the WebGL 2
+ * tier (`forceWebGL: true`). Cached per powerPreference for the session.
+ */
+export async function probePreferWebGPU({ powerPreference = 'high-performance' } = {}) {
+  if (webgpuProbeCache.has(powerPreference)) return webgpuProbeCache.get(powerPreference);
+  if (shouldForceWebGLSync()) {
+    webgpuProbeCache.set(powerPreference, false);
+    return false;
+  }
+  let ok = false;
+  try {
+    const adapter = await navigator.gpu.requestAdapter({ powerPreference });
+    ok = !isWeakWebGPUAdapter(adapter);
+  } catch (e) {
+    ok = false;
+  }
+  webgpuProbeCache.set(powerPreference, ok);
+  return ok;
+}
+
 /**
  * Make a renderer and wait for it to be ready. `toneMapping` is what the
  * materials apply (ACES for the stage, none for the explainers, which were
@@ -92,7 +168,12 @@ const _bg = new THREE.Color();
  * WebGPU nor WebGL 2 can start.
  */
 export async function createRenderer(opts = {}) {
-  const renderer = createRendererNow(opts);
+  let forceWebGL = opts.forceWebGL;
+  if (typeof forceWebGL !== 'boolean') {
+    const preferWebGPU = await probePreferWebGPU({ powerPreference: opts.powerPreference || 'high-performance' });
+    forceWebGL = !preferWebGPU;
+  }
+  const renderer = createRendererNow({ ...opts, forceWebGL });
   await renderer.init();
   return renderer;
 }
@@ -108,11 +189,15 @@ export function createRendererNow({
   antialias = true,
   alpha = false,
   powerPreference = 'high-performance',
-  toneMapping: mapping = THREE.NoToneMapping
+  toneMapping: mapping = THREE.NoToneMapping,
+  forceWebGL
 } = {}) {
   installMaterialOutput();
-  const renderer = new WebGPURenderer({ canvas, antialias, alpha, powerPreference });
-  renderer.userData = { inlineOutput: { toneMapping: mapping } };
+  const useWebGL = typeof forceWebGL === 'boolean'
+    ? forceWebGL
+    : (webgpuProbeCache.has(powerPreference) ? !webgpuProbeCache.get(powerPreference) : shouldForceWebGLSync());
+  const renderer = new WebGPURenderer({ canvas, antialias, alpha, powerPreference, forceWebGL: useWebGL });
+  renderer.userData = { inlineOutput: { toneMapping: mapping }, defaultContextNode: renderer.contextNode };
   renderer.toneMapping = THREE.NoToneMapping;
   renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
   const setLoop = renderer.setAnimationLoop.bind(renderer);
@@ -165,11 +250,23 @@ export function releaseLeftoverTarget(renderer) {
   if (renderer._precompilationState) return;
   if (renderer.getRenderTarget() !== null) renderer.setRenderTarget(null);
   if (renderer.getMRT() !== null) renderer.setMRT(null);
+  const defCtx = renderer.userData?.defaultContextNode;
+  if (defCtx && renderer.contextNode !== defCtx) renderer.contextNode = defCtx;
 }
 
 /** Which backend a ready renderer runs on: 'webgpu' or 'webgl2'. */
 export function backendOf(renderer) {
   return renderer?.backend?.isWebGPUBackend ? 'webgpu' : 'webgl2';
+}
+
+/**
+ * True when the renderer is on the desktop WebGPU tier (native WebGPU backend,
+ * non-touch). Machines routed to WebGL 2 (Chromebooks, low-RAM/weak-iGPU
+ * laptops, software adapters, phones) return false and stay on pooled lights
+ * and standard particles; desktop WebGL 2 machines still keep dynamic shadows.
+ */
+export function isWebGPUTier(renderer) {
+  return backendOf(renderer) === 'webgpu' && !isTouchPrimary();
 }
 
 /**
@@ -223,7 +320,7 @@ export function warmCompile(renderer, scene, camera, root = scene, opts = {}) {
   return run;
 }
 
-async function warmCompileNow(renderer, scene, camera, root, { slice = 32, screen = false } = {}) {
+async function warmCompileNow(renderer, scene, camera, root, { slice = 64, screen = false } = {}) {
   if (!renderer?.compileAsync || !scene) return;
   // Before the backend is up compileAsync awaits it first, and the scene would be put back before it was read.
   if (renderer._initialized === false) await renderer.init();
@@ -249,36 +346,45 @@ async function warmCompileNow(renderer, scene, camera, root, { slice = 32, scree
 
   // With the post effects on, the scene is drawn into their pass (several targets, the occlusion context), whose
   // builds differ from the screen's: build those (gpu/post.js enterScenePass), unless asked for the screen's.
+  // Transparent objects draw in a separate pass with transparentMRT (preserving opaque normal/velocity), so warm
+  // opaque and transparent targets with their matching pass state.
   renderer.getDrawingBufferSize?.(_warmSize);
-  const enterPass = () => (screen ? null : renderer.userData?.enterPostPass?.(scene, _warmSize)) || (() => {});
+  const usePost = !screen && Boolean(renderer.userData?.enterPostPass);
+  const hasOpaque = o => { const m = o.material; return Array.isArray(m) ? m.some(x => x && !x.transparent) : Boolean(m && !m.transparent); };
+  const hasTrans = o => { const m = o.material; return Array.isArray(m) ? m.some(x => x?.transparent) : Boolean(m?.transparent); };
+  const groups = usePost
+    ? [[targets.filter(hasOpaque), false], [targets.filter(hasTrans), true]]
+    : [[targets, false]];
 
-  for (let i = 0; i < targets.length; i += slice) {
-    const batch = targets.slice(i, i + slice);
-    const keep = new Set();
-    for (const o of batch) for (let a = o; a; a = a.parent) keep.add(a);
-    if (borrowed) scene.add(borrowed);
-    const hidden = [];
-    const culled = [];
-    root.visible = true;
-    scene.traverse((o) => {
-      if (keep.has(o) || !isDrawn(o) || !o.visible) return;
-      o.visible = false;
-      hidden.push(o);
-    });
-    for (const o of batch) if (o.frustumCulled) { o.frustumCulled = false; culled.push(o); }
-    // compileAsync projects and builds synchronously before its first await, so the scene is put back at once.
-    const leavePass = enterPass();
-    let done;
-    try {
-      done = renderer.compileAsync(scene, camera).catch(() => {});
-    } finally {
-      leavePass();
-      for (const o of hidden) o.visible = true;
-      for (const o of culled) o.frustumCulled = true;
-      root.visible = rootWasVisible;
-      if (borrowed) scene.remove(borrowed);
+  for (const [group, transparent] of groups) {
+    for (let i = 0; i < group.length; i += slice) {
+      const batch = group.slice(i, i + slice);
+      const keep = new Set();
+      for (const o of batch) for (let a = o; a; a = a.parent) keep.add(a);
+      if (borrowed) scene.add(borrowed);
+      const hidden = [];
+      const culled = [];
+      root.visible = true;
+      scene.traverse((o) => {
+        if (keep.has(o) || !isDrawn(o) || !o.visible) return;
+        o.visible = false;
+        hidden.push(o);
+      });
+      for (const o of batch) if (o.frustumCulled) { o.frustumCulled = false; culled.push(o); }
+      // compileAsync projects and builds synchronously before its first await, so the scene is put back at once.
+      const leavePass = (usePost ? renderer.userData.enterPostPass(scene, _warmSize, { transparent }) : null) || (() => {});
+      let done;
+      try {
+        done = renderer.compileAsync(scene, camera).catch(() => {});
+      } finally {
+        leavePass();
+        for (const o of hidden) o.visible = true;
+        for (const o of culled) o.frustumCulled = true;
+        root.visible = rootWasVisible;
+        if (borrowed) scene.remove(borrowed);
+      }
+      await done;
     }
-    await done;
   }
 }
 

@@ -32,18 +32,20 @@ export function paceShadow(sun, moved, { live = false, every = 3 } = {}) {
  * on any frame where a live caster moved, appeared or went, and every other frame while an animated body (a skinned
  * mesh) casts; the list of live casters is re-read every LIST_EVERY frames.
  */
-const LIST_EVERY = 60;
+const LIST_EVERY = 180;
 function sceneOf(o) { while (o.parent) o = o.parent; return o; }
 function shown(o) { for (let n = o; n; n = n.parent) if (!n.visible) return false; return true; }
 export function castersMoved(sun) {
   const scene = sceneOf(sun);
   if (!scene.isScene) return false;
-  const st = sun.userData.casterPace || (sun.userData.casterPace = { list: [], age: LIST_EVERY, h: NaN });
-  if (++st.age >= LIST_EVERY) {
+  const st = sun.userData.casterPace || (sun.userData.casterPace = { list: [], age: LIST_EVERY, nKids: -1, h: NaN });
+  if (++st.age >= LIST_EVERY || scene.children.length !== st.nKids) {
     st.age = 0;
+    st.nKids = scene.children.length;
     st.list = [];
     scene.traverse(o => { if (o.castShadow && (o.isMesh || o.isLine || o.isPoints)) st.list.push(o); });
   }
+  if (!st.list.length) return false;
   let h = 0, animated = false;
   for (let i = 0; i < st.list.length; i++) {
     const o = st.list[i];

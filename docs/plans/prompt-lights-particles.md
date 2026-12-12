@@ -28,17 +28,19 @@ do cheaply:
    thins, dust that piles in the lee of a wall, sparks that bounce. At today's counts compute gains nothing
    (measured in an earlier session); it pays only when the effect needs the larger count or the behaviour.
 
-**Done, from the owner's seat:** in {world} at 3D On on a desktop, every lamp lights its surroundings (ground,
+**Done, from the owner's seat:** in {world} at 3D On on a desktop WebGPU machine, every lamp lights its surroundings (ground,
 walls, the player's view of a bench) at any distance it is visible from. Nothing pops as you walk. The world's
-smoke, dust or spray moves like the real thing and reacts to wind and to the player. Frame time at desktop T4 is no
-worse than before, measured. On a phone (T4 touch, T3) the world looks as it does today: the pool and the current
-particles stay as the fallback. 3D Off is unchanged.
+smoke, dust or spray moves like the real thing and reacts to wind and to the player. Frame time at desktop WebGPU is no
+worse than before, measured. On the WebGL 2 tier (Chromebooks, low-RAM or weak-iGPU laptops, software adapters,
+browsers without WebGPU) and on phones (T4 touch, T3), the world looks as it does today: the pool and the current
+particles stay as the fallback (desktop WebGL 2 machines still keep dynamic shadows). 3D Off is unchanged.
 
 ## Read first, in this order
 
 1. `CLAUDE.md`, especially "Fixed pooled `PointLight`s only (`src/three/lamp-pool.js`)". This prompt is the
-   owner's permission to replace that rule **at desktop T4 only**, through clustered lighting. Update the rule's
-   wording in `CLAUDE.md` and the engine doc to say exactly that. Elsewhere it holds.
+   owner's permission to replace that rule **on the desktop WebGPU tier only** (`tierAtLeast("T4") && isWebGPUTier(renderer)`),
+   through clustered lighting. Update the rule's wording in `CLAUDE.md` and the engine doc to say exactly that.
+   Elsewhere (WebGL 2 tier and phones) it holds.
 2. `src/three/lamp-pool.js` (why the pool exists: a changing light count recompiles every material; nothing pops).
 3. `docs/engineering/engine-and-worlds.md`: "Shader builds under WebGPURenderer" and "Post effects". Shared builds,
    warm-up of every build before the first frame, and TRAA's motion vectors (particles must write a sensible
@@ -75,10 +77,11 @@ Do not read `docs/archive/` or old feedback whole.
 ## Method
 
 1. **Measure.** Count the world's lamps, pooled lights and particles, and take `node tools/perf-worlds.mjs {world}`.
-2. **Lights.** Behind the existing desktop gate (`tierAtLeast("T4") && !isTouchPrimary()`, the gate the shadows and
-   post effects use), give every lamp source a real light through `ClusteredLighting`; keep the pool below the
-   gate. Make a lamp's light follow its on/off state without recompiling. Check the cost of light overlap in the
-   densest spot.
+2. **Lights.** Behind the desktop WebGPU tier gate (`tierAtLeast("T4") && isWebGPUTier(renderer)` from `gpu/renderer.js`,
+   also cached as `stage.isWebGPUTier`), give every lamp source a real light through `ClusteredLighting`; keep the pool
+   below the gate (all WebGL 2 tier machines — Chromebooks, <= 4 GB / weak-iGPU laptops, software adapters, browsers
+   without WebGPU — and phones). Make a lamp's light follow its on/off state without recompiling. Check the cost of
+   light overlap in the densest spot.
 3. **Particles.** For each scenery effect in {world}, decide whether real behaviour would make it read as the real
    thing. If yes, move it to compute behind the same gate, with the current effect as the fallback. Write velocity
    for TRAA. If no, leave it and say why.

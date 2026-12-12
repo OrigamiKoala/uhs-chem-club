@@ -79,10 +79,12 @@ function makeRenderer(forceWebGL) {
   r.toneMapping = THREE.NoToneMapping;
   r.outputColorSpace = THREE.LinearSRGBColorSpace;
   r.shadowMap.enabled = true;
-  r.shadowMap.type = THREE.PCFSoftShadowMap;
+  r.shadowMap.type = THREE.PCFShadowMap;
   // No GPU in Node, so the renderer never starts. Since r18x its builders ask a started renderer for optional device
-  // features (none assumed here) and for its shared bind groups (undefined: each build keeps its own).
+  // features (none assumed here), compatibility flags (shadow compare), and its shared bind groups (undefined: each
+  // build keeps its own).
   r.hasFeature = () => false;
+  r.hasCompatibility = () => true;
   r._bindings = undefined;
   // An instanced mesh's matrices go in a uniform buffer when they fit and in vertex buffers when not (Instance.js),
   // decided by the device's limit: WebGPU's default (and what this Mac reports), WebGL 2's guaranteed minimum.
@@ -130,6 +132,12 @@ function fogNodeOf(f) {
   }
   return fogNodes.get(f);
 }
+const envNodes = new WeakMap();
+function envNodeOf(e) {
+  if (!e) return null;
+  if (!envNodes.has(e)) envNodes.set(e, TSL.pmremTexture(e));
+  return envNodes.get(e);
+}
 
 let built = 0;
 let compiled = 0;
@@ -141,6 +149,26 @@ let compiled = 0;
  * mesh, so Ligar's scrub (8 buffers) vanished only with the effects on.
  */
 const MAX_VERTEX_BUFFERS = 8;
+/**
+ * WebGPU's guaranteed per-stage defaults (maxSampledTexturesPerShaderStage / maxSamplersPerShaderStage). Exceeding
+ * either fails CreateBindGroupLayout on every device unless a higher limit is requested, and 16 is also WebGL 2's
+ * guaranteed minimum. Ligar's ground hit 17 with shadow maps, bake maps, environment and GTAO all bound together.
+ */
+const MAX_SAMPLED_TEXTURES = 16;
+const MAX_SAMPLERS = 16;
+function wgslBindingCounts(code) {
+  return {
+    textures: (code.match(/:\s*texture_/g) || []).length,
+    samplers: (code.match(/:\s*sampler\b|:\s*sampler_comparison\b/g) || []).length
+  };
+}
+function checkWgslLimits(b, label) {
+  for (const [stage, code] of [['vertex', b.vertexShader], ['fragment', b.fragmentShader]]) {
+    const { textures, samplers } = wgslBindingCounts(code);
+    if (textures > MAX_SAMPLED_TEXTURES) fail(`${label} binds ${textures} sampled textures in ${stage} (WebGPU default limit is ${MAX_SAMPLED_TEXTURES}): pack scalar/normal maps together`);
+    if (samplers > MAX_SAMPLERS) fail(`${label} binds ${samplers} samplers in ${stage} (WebGPU default limit is ${MAX_SAMPLERS}): pack scalar/normal maps together`);
+  }
+}
 function vertexBuffers(b, object) {
   const bufs = new Set();
   for (const na of b.getAttributesArray()) {
@@ -152,13 +180,27 @@ function vertexBuffers(b, object) {
   }
   return bufs.size;
 }
-function buildOne(renderer, object, scene, camera, label) {
+const sceneLightsCache = new WeakMap();
+function lightsFor(renderer, scene, camera) {
+  let byScene = sceneLightsCache.get(renderer);
+  if (!byScene) { byScene = new WeakMap(); sceneLightsCache.set(renderer, byScene); }
+  let node = byScene.get(scene);
+  if (!node) {
+    const lights = [];
+    scene.traverse(o => { if (o.isLight) lights.push(o); });
+    node = renderer.lighting.getNode(scene, camera);
+    node.setLights(lights);
+    byScene.set(scene, node);
+  }
+  return node;
+}
+function buildOne(renderer, object, scene, camera, label, { withLights = false, env = null } = {}) {
   const b = renderer.backend.createNodeBuilder(object, renderer);
   b.scene = scene;
   b.camera = camera;
-  b.lightsNode = renderer.lighting.getNode(scene, camera);
+  b.lightsNode = withLights ? lightsFor(renderer, scene, camera) : renderer.lighting.getNode(scene, camera);
   // As the renderer feeds its builder (renderers/common/nodes/Nodes.js), so fog and the environment are compiled too.
-  b.environmentNode = scene.environmentNode || (scene.environment ? TSL.pmremTexture(scene.environment) : null);
+  b.environmentNode = scene.environmentNode || envNodeOf(scene.environment || env);
   b.fogNode = scene.fogNode || fogNodeOf(scene.fog);
   b.build();
   built++;
@@ -272,6 +314,7 @@ function checkScene(place, scene, camera) {
           continue;
         }
         if (r === gpu) {
+          checkWgslLimits(b, label);
           const k = threeKey(probe, m);
           const fp = buildFingerprint(b);
           const first = shared.get(k);
@@ -327,7 +370,7 @@ const WORLDS = {
  * It must also never run two compiles at once (each keeps up to 16 GPU pipelines compiling: 18 side by side held 40
  * in flight and froze the whole computer while a world loaded), even when two warm-ups are asked for together.
  */
-const { warmCompile, releaseLeftoverTarget } = await import('../src/three/gpu/renderer.js');
+const { warmCompile, releaseLeftoverTarget, shouldForceWebGLSync, isWeakWebGPUAdapter, isWebGPUTier } = await import('../src/three/gpu/renderer.js');
 let warmChecked = false;
 async function checkWarm(place, scene) {
   const drawn = o => o.isMesh || o.isPoints || o.isLine || o.isSprite;
@@ -382,6 +425,76 @@ async function checkWarm(place, scene) {
   }
   const R = fs.readFileSync(path.join(ROOT, 'node_modules/three/src/renderers/common/Renderer.js'), 'utf8');
   if (!/_precompilationState/.test(R)) fail('three no longer has _precompilationState: re-check releaseLeftoverTarget (gpu/renderer.js)');
+  // Regression check: releaseLeftoverTarget must restore defaultContextNode and NEVER null renderer.contextNode
+  // (r187 RenderObject.getDynamicCacheKey reads renderer.contextNode.id unconditionally).
+  const defCtx = { id: 1, version: 0 };
+  const fakeRenderer = {
+    _precompilationState: null,
+    _rt: {}, _mrt: {},
+    contextNode: { id: 2, version: 0 },
+    userData: { defaultContextNode: defCtx },
+    getRenderTarget() { return this._rt; },
+    setRenderTarget(v) { this._rt = v; },
+    getMRT() { return this._mrt; },
+    setMRT(v) { this._mrt = v; }
+  };
+  releaseLeftoverTarget(fakeRenderer);
+  if (fakeRenderer.contextNode !== defCtx || !fakeRenderer.contextNode?.id) {
+    fail('releaseLeftoverTarget nulled or failed to restore renderer.contextNode (causes RenderObject.getDynamicCacheKey crash)');
+  }
+}
+
+/*
+ * WEBGPU VS WEBGL 2 TIER ROUTING (gpu/renderer.js). Chromebooks, <= 4 GB laptops,
+ * touch devices, software fallbacks and weak/legacy iGPUs stay on WebGL 2; capable
+ * desktops/laptops take native WebGPU.
+ */
+{
+  const goodLimits = {
+    maxVertexBuffers: 8,
+    maxStorageBuffersPerShaderStage: 8,
+    maxComputeWorkgroupStorageSize: 16384,
+    maxTextureDimension2D: 8192
+  };
+  if (shouldForceWebGLSync({ gpu: {}, touchPrimary: false, userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)', deviceMemory: 8 })) {
+    fail('shouldForceWebGLSync forced WebGL 2 on a capable desktop Mac');
+  }
+  if (!shouldForceWebGLSync({ gpu: {}, touchPrimary: false, userAgent: 'Mozilla/5.0 (X11; CrOS x86_64 14541.0.0) AppleWebKit/537.36', deviceMemory: 8 })) {
+    fail('shouldForceWebGLSync did not route a Chromebook (CrOS) to the WebGL 2 tier');
+  }
+  if (!shouldForceWebGLSync({ gpu: {}, touchPrimary: false, userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)', deviceMemory: 4 })) {
+    fail('shouldForceWebGLSync did not route a 4 GB laptop to the WebGL 2 tier');
+  }
+  if (!shouldForceWebGLSync({ gpu: {}, touchPrimary: true, userAgent: 'Mozilla/5.0 (iPhone)', deviceMemory: 8 })) {
+    fail('shouldForceWebGLSync did not route a touch-primary device to the WebGL 2 tier');
+  }
+  if (!shouldForceWebGLSync({ gpu: null, touchPrimary: false, userAgent: 'Mozilla/5.0 (Windows NT 10.0)', deviceMemory: 16 })) {
+    fail('shouldForceWebGLSync did not route a browser without navigator.gpu to WebGL 2');
+  }
+  if (isWeakWebGPUAdapter({ isFallbackAdapter: false, info: { vendor: 'apple', architecture: 'metal-3', description: 'Apple M3' }, limits: goodLimits })) {
+    fail('isWeakWebGPUAdapter rejected Apple M3');
+  }
+  if (isWeakWebGPUAdapter({ isFallbackAdapter: false, info: { vendor: 'intel', description: 'Intel(R) Iris(R) Xe Graphics' }, limits: goodLimits })) {
+    fail('isWeakWebGPUAdapter rejected Intel Iris Xe');
+  }
+  if (isWeakWebGPUAdapter({ isFallbackAdapter: false, info: { vendor: 'nvidia', description: 'NVIDIA GeForce RTX 4060' }, limits: goodLimits })) {
+    fail('isWeakWebGPUAdapter rejected NVIDIA RTX');
+  }
+  if (!isWeakWebGPUAdapter({ isFallbackAdapter: true, info: { vendor: 'google', description: 'SwiftShader' }, limits: goodLimits })) {
+    fail('isWeakWebGPUAdapter did not reject a fallback/software adapter');
+  }
+  if (!isWeakWebGPUAdapter({ isFallbackAdapter: false, info: { vendor: 'intel', description: 'Intel(R) UHD Graphics 620' }, limits: goodLimits })) {
+    fail('isWeakWebGPUAdapter did not reject Intel UHD Graphics 620');
+  }
+  if (!isWeakWebGPUAdapter({ isFallbackAdapter: false, info: { vendor: 'arm', description: 'Mali-G57' }, limits: goodLimits })) {
+    fail('isWeakWebGPUAdapter did not reject Mali-G57');
+  }
+  if (!isWeakWebGPUAdapter({ isFallbackAdapter: false, info: { vendor: 'amd', description: 'Radeon' }, limits: { ...goodLimits, maxVertexBuffers: 4 } })) {
+    fail('isWeakWebGPUAdapter did not reject an adapter with maxVertexBuffers < 8');
+  }
+  if (!isWebGPUTier({ backend: { isWebGPUBackend: true } }) || isWebGPUTier({ backend: { isWebGPUBackend: false } })) {
+    fail('isWebGPUTier did not reflect backendOf(renderer)');
+  }
 }
 
 /*
@@ -391,6 +504,36 @@ async function checkWarm(place, scene) {
  * must copy the finished picture without tone mapping it a second time.
  */
 const { PostEffects, enterScenePass } = await import('../src/three/gpu/post.js');
+// Regression check: keepHistoryHonest must follow drawn-frame cadence (not renderer.info.frame, which skips on 120 Hz
+// skipRefresh and increments inside compileAsync), must reset on real cuts, and must disable AO on a buffer resize.
+{
+  let w = 1280, h = 720, resets = 0;
+  const fakeR = {
+    info: { frame: 1 }, userData: {},
+    getDrawingBufferSize(out) { out.set(w, h); return out; }
+  };
+  const post = new PostEffects(fakeR);
+  const c = {
+    camera: new THREE.PerspectiveCamera(),
+    aoOn: { value: 0 },
+    aa: { _historyRenderTarget: { setSize() { resets++; } } },
+    lastFrame: -10, lastW: 0, lastH: 0, lastPos: new THREE.Vector3(), lastQuat: new THREE.Quaternion()
+  };
+  c.camera.updateMatrixWorld(true);
+  post.keepHistoryHonest(c, 1); // first frame: cut
+  if (c.aoOn.value !== 0 || resets !== 1) fail('keepHistoryHonest did not treat first frame as a cut');
+  fakeR.info.frame = 3; // 120 Hz skipRefresh jumped info.frame by 2, but drawFrame advanced by 1
+  c.camera.position.set(0.1, 0, 0); c.camera.updateMatrixWorld(true);
+  post.keepHistoryHonest(c, 2);
+  if (c.aoOn.value !== 1 || resets !== 1) fail('keepHistoryHonest falsely cut TRAA/GTAO when renderer.info.frame jumped (120 Hz skipRefresh)');
+  w = 1024; h = 576; // paceResolution / resize
+  post.keepHistoryHonest(c, 3);
+  if (c.aoOn.value !== 0 || resets !== 1) fail('keepHistoryHonest did not disable AO on buffer resize');
+  post.keepHistoryHonest(c, 4);
+  if (c.aoOn.value !== 1) fail('keepHistoryHonest did not re-enable AO after resize');
+  post.keepHistoryHonest(c, 6); // skipped drawFrame (voyage plain draw)
+  if (c.aoOn.value !== 0 || resets !== 2) fail('keepHistoryHonest did not cut after a plain-draw interruption');
+}
 let postBuilt = 0;
 /** How many colour targets a WGSL fragment shader writes: the @location fields of the struct its main returns. */
 function wgslOutputs(code) {
@@ -408,38 +551,51 @@ function checkPost(place, scene, camera) {
     const chain = post.chainFor(scene, camera);
     if (!chain) { fail(`${place}: post effects could not be made (${api})`); continue; }
     // Bound as a draw of the pass binds it (target, MRT, the occlusion context): gpu/post.js enterScenePass.
-    const leave = enterScenePass(r, chain.scenePass, null);
-    if (!r.contextNode?.value?.getAO) fail(`${place}: the post pass does not give its materials the occlusion context (getAO, gpu/post.js)`);
+    const tMrt = chain.scenePass.userData?.transparentMRT;
+    if (!tMrt) fail(`${place}: post scenePass missing transparentMRT (gpu/post.js)`);
+    else {
+      for (const ch of ['normal', 'velocity']) {
+        const bm = tMrt.getBlendMode(ch);
+        if (bm.blending !== THREE.CustomBlending || bm.blendSrc !== THREE.ZeroFactor || bm.blendDst !== THREE.OneFactor) {
+          fail(`${place}: transparentMRT "${ch}" does not preserve destination (gpu/post.js)`);
+        }
+      }
+    }
     const seen = new Set();
-    try {
-      scene.traverse(o => {
-        if (!(o.isMesh || o.isPoints || o.isLine || o.isSprite) || !o.material) return;
-        for (const m of Array.isArray(o.material) ? o.material : [o.material]) {
-          if (!m || seen.has(m.uuid + kindOf(o))) continue;
-          seen.add(m.uuid + kindOf(o));
-          const probe = Array.isArray(o.material) ? Object.assign(Object.create(Object.getPrototypeOf(o)), o, { material: m }) : o;
-          const label = `${place} (post pass, ${api}): ${m.type} "${m.name || ''}" on ${o.name || o.type}`;
-          let b;
-          try { b = buildOne(r, probe, scene, camera, label); } catch (e) { fail(`${label}: ${String(e.message || e).split('\n')[0]}`); continue; }
-          postBuilt++;
-          const nBuf = vertexBuffers(b, probe);
-          if (nBuf > MAX_VERTEX_BUFFERS) fail(`${label} binds ${nBuf} vertex buffers (WebGPU allows ${MAX_VERTEX_BUFFERS}): the object is never drawn with the effects on. Interleave per-instance data (instanceColumns, gpu/patch.js)`);
-          const writesAll = r === gpu ? wgslOutputs(b.fragmentShader) >= 3 : /location\s*=\s*2\s*\)\s*out/.test(b.fragmentShader);
-          if (!writesAll && verbose) console.log(label, b.fragmentShader);
-          if (!writesAll) fail(`${label} writes fewer than the pass's three targets (colour, normal, motion): see the MRT step in gpu/renderer.js setupOutput`);
-          if (r === gl && glslang) {
-            const base = path.join(tmp, `p${postBuilt}`);
-            fs.writeFileSync(base + '.vert', b.vertexShader);
-            fs.writeFileSync(base + '.frag', b.fragmentShader);
-            try { execFileSync('glslangValidator', [base + '.vert', base + '.frag'], { stdio: 'pipe' }); compiled++; } catch (e) {
-              const out = (e.stdout?.toString() || '') + (e.stderr?.toString() || '');
-              fail(`${label} (GLSL compile): ${out.split('\n').filter(l => /ERROR/.test(l)).slice(0, 3).join(' | ')} [${base}]`);
+    for (const transparent of [false, true]) {
+      const leave = enterScenePass(r, chain.scenePass, null, { transparent });
+      if (!transparent && !r.contextNode?.value?.getAO) fail(`${place}: the post pass does not give its materials the occlusion context (getAO, gpu/post.js)`);
+      try {
+        scene.traverse(o => {
+          if (!(o.isMesh || o.isPoints || o.isLine || o.isSprite) || !o.material) return;
+          for (const m of Array.isArray(o.material) ? o.material : [o.material]) {
+            if (!m || Boolean(m.transparent) !== transparent || seen.has(m.uuid + kindOf(o))) continue;
+            seen.add(m.uuid + kindOf(o));
+            const probe = Array.isArray(o.material) ? Object.assign(Object.create(Object.getPrototypeOf(o)), o, { material: m }) : o;
+            const label = `${place} (post pass, ${api}): ${m.type} "${m.name || ''}" on ${o.name || o.type}`;
+            let b;
+            try { b = buildOne(r, probe, scene, camera, label, { withLights: r === gpu, env: r === gpu ? dummyEnv : null }); } catch (e) { fail(`${label}: ${String(e.message || e).split('\n')[0]}`); continue; }
+            postBuilt++;
+            const nBuf = vertexBuffers(b, probe);
+            if (nBuf > MAX_VERTEX_BUFFERS) fail(`${label} binds ${nBuf} vertex buffers (WebGPU allows ${MAX_VERTEX_BUFFERS}): the object is never drawn with the effects on. Interleave per-instance data (instanceColumns, gpu/patch.js)`);
+            if (r === gpu) checkWgslLimits(b, label);
+            const writesAll = r === gpu ? wgslOutputs(b.fragmentShader) >= 3 : /location\s*=\s*2\s*\)\s*out/.test(b.fragmentShader);
+            if (!writesAll && verbose) console.log(label, b.fragmentShader);
+            if (!writesAll) fail(`${label} writes fewer than the pass's three targets (colour, normal, motion): see the MRT step in gpu/renderer.js setupOutput`);
+            if (r === gl && glslang) {
+              const base = path.join(tmp, `p${postBuilt}`);
+              fs.writeFileSync(base + '.vert', b.vertexShader);
+              fs.writeFileSync(base + '.frag', b.fragmentShader);
+              try { execFileSync('glslangValidator', [base + '.vert', base + '.frag'], { stdio: 'pipe' }); compiled++; } catch (e) {
+                const out = (e.stdout?.toString() || '') + (e.stderr?.toString() || '');
+                fail(`${label} (GLSL compile): ${out.split('\n').filter(l => /ERROR/.test(l)).slice(0, 3).join(' | ')} [${base}]`);
+              }
             }
           }
-        }
-      });
-    } finally {
-      leave();
+        });
+      } finally {
+        leave();
+      }
     }
     // The occlusion reaches a lit material's ambient light: its pass build samples one texture more than the same
     // build without the pass's context (the GTAO result). Planted fault: `scenePass.contextNode` left null.
@@ -493,6 +649,12 @@ function checkProbePatch(name, scene) {
 }
 
 const camera = new THREE.PerspectiveCamera(55, 16 / 9, 0.1, 1000);
+// Headless worlds constructed with `renderer = null` skip PMREM environment creation; give them a stand-in PMREM
+// texture so every lit shader compiles with its environment binding, matching the browser's texture budget.
+const dummyEnv = new THREE.DataTexture(new Uint8Array(4), 1, 1);
+dummyEnv.mapping = THREE.CubeUVReflectionMapping;
+dummyEnv.isPMREMTexture = true;
+dummyEnv.mipmaps = [{ width: 256, height: 256 }];
 let total = 0;
 const want = name => !pick.length || pick.includes(name);
 for (const [name, [file, cls]] of Object.entries(WORLDS)) {

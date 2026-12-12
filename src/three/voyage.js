@@ -1576,6 +1576,7 @@ export class Voyage {
 
   /** Draw the outside, the cloud over it, then the ship over both. */
   render(renderer) {
+    if (!this.aboard) return;
     const st = this.stage;
     const cam = st.camera;
     cam.updateMatrixWorld(true);

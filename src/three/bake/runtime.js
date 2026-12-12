@@ -31,7 +31,7 @@
 import * as THREE from 'three';
 import { RenderTarget, MeshBasicNodeMaterial } from 'three/webgpu';
 import {
-  Fn, float, vec2, vec3, vec4, uniform, texture, positionWorld, select, clamp, max, min, floor, sqrt, mix, dot, faceDirection,
+  Fn, If, float, vec2, vec3, vec4, uniform, texture, positionWorld, select, clamp, max, min, floor, sqrt, mix, dot, faceDirection,
   screenCoordinate, fract, cos, sin
 } from 'three/tsl';
 import { addPatch, hasPatch } from '../gpu/patch.js';
@@ -110,8 +110,8 @@ export function installBake(world, renderer, key, { mapSize = 2048, check = fals
     centre: uniform(new THREE.Vector2()),
     radius: uniform(0)
   };
-  const nearRt = check ? null : depthTarget(renderer, mapSize);
-  const nearDepthNode = texture(nearRt ? nearRt.depthTexture : rt.depthTexture);
+  const nearRt = depthTarget(renderer, mapSize);
+  const nearDepthNode = texture(nearRt.depthTexture);
   const lmTexture = texture(neutralTexture());
   // The probe grid: until it loads (`P.on` 0) every material reads 1.
   const hasProbes = PROBE_WORLDS.includes(key);
@@ -155,27 +155,31 @@ export function installBake(world, renderer, key, { mapSize = 2048, check = fals
   // TRAA's sub-pixel jitter made crawl (the flicker along every shadow edge). Without TRAA the pattern is not
   // turned (`SUN_NOISE.x` 0), so no noise is left on screen.
   const mapVisibility = (map, matrix, texel, spread, taps) => {
-    const p = positionWorld.add(surfaceNormalWorld().mul(texel.mul(2.0)));
+    const p = positionWorld.add(surfaceNormalWorld().mul(texel.mul(1.4)));
     const c = matrix.mul(vec4(p, 1.0)).toVar();
-    const z = select(U.zFlip.greaterThan(0.5), c.z.mul(2.0).sub(1.0), c.z).sub(0.0004).toVar();
+    const z = select(U.zFlip.greaterThan(0.5), c.z.mul(2.0).sub(1.0), c.z).sub(0.00035).toVar();
     const uv = vec2(c.x, c.y.oneMinus()).toVar();
-    const px = screenCoordinate.xy.add(SUN_NOISE.y.mul(5.588238));
-    const a = fract(fract(dot(px, vec2(0.06711056, 0.00583715))).mul(52.9829189)).mul(SUN_NOISE.x).mul(Math.PI / 2);
-    const r = spread / mapSize;
-    const d1 = vec2(cos(a), sin(a)).mul(r).toVar();
-    const d2 = vec2(d1.y.negate(), d1.x);
     const at = (o) => map.sample(o ? uv.add(o) : uv).compare(z);
-    const v = taps === 5
-      ? at(null).add(at(d1)).add(at(d1.negate())).add(at(d2)).add(at(d2.negate())).mul(0.2)
-      // A line of three, turned through a half circle (twice the angle) so the frames still cover every direction.
-      : (() => { const e = vec2(cos(a.mul(2.0)), sin(a.mul(2.0))).mul(r).toVar(); return at(null).add(at(e)).add(at(e.negate())).div(3.0); })();
+    let v;
+    if (taps === 1) {
+      // Far map (>30-70m): single hardware 2x2 PCF compare is smooth and saves 2 texture fetches per pixel.
+      v = at(null);
+    } else {
+      const px = screenCoordinate.xy.add(SUN_NOISE.y.mul(5.588238));
+      const a = fract(fract(dot(px, vec2(0.06711056, 0.00583715))).mul(52.9829189)).mul(SUN_NOISE.x).mul(Math.PI / 2).add(Math.PI / 4);
+      const r = spread / mapSize;
+      const d1 = vec2(cos(a), sin(a)).mul(r).toVar();
+      const d2 = vec2(d1.y.negate(), d1.x);
+      // 4-tap rotated diamond of hardware 2x2 PCF compares: smooth 16-sample effective penumbra, zero noise when static.
+      v = at(d1).add(at(d1.negate())).add(at(d2)).add(at(d2.negate())).mul(0.25);
+    }
     const inside = uv.x.greaterThan(0.0).and(uv.x.lessThan(1.0)).and(uv.y.greaterThan(0.0)).and(uv.y.lessThan(1.0)).and(z.lessThan(1.0));
     return { v, inside };
   };
   const staticVisibility = () => Fn(() => {
-    // The far map is read only where the near one fades out (30 m and more away): three taps are enough there.
-    const far = mapVisibility(depthNode, U.matrix, U.texel, 1.0, 3);
-    const near = mapVisibility(nearDepthNode, NR.matrix, NR.texel, 1.5, 5);
+    // Both maps stay in uniform control flow (WGSL requires it for textureSampleCompare): 4 near + 1 far = 5 taps.
+    const far = mapVisibility(depthNode, U.matrix, U.texel, 1.0, 1);
+    const near = mapVisibility(nearDepthNode, NR.matrix, NR.texel, 1.25, 4);
     const farV = select(U.on.greaterThan(0.5).and(far.inside), far.v, float(1.0));
     const dist = positionWorld.xz.sub(NR.centre).length();
     const w = clamp(NR.radius.sub(dist).div(NEAR_FADE), 0.0, 1.0).mul(NR.on).mul(select(near.inside, float(1.0), float(0.0)));
@@ -197,36 +201,41 @@ export function installBake(world, renderer, key, { mapSize = 2048, check = fals
   // probe's tint. 1 until the grid loads, and fading to 1 at the square's edge and above the top layer.
   const N = PROBE_N, K = PROBE_LAYERS, COLS = 3, ROWS = K + 1;
   const probeRatio = () => Fn(() => {
+    const out = vec3(1.0).toVar();
     // The side being drawn: a two-sided sheet's back face reads the air on its own side, as the cover mask does.
     const n = surfaceNormalWorld().mul(faceDirection).toVar();
     const q = positionWorld.add(n.mul(PROBE_BIAS)).toVar();
     const t = q.xz.sub(P.origin).div(P.size).toVar();
-    // Texel coordinates in a tile, held to its texel centres so a sample never reads the next tile.
-    const cu = clamp(t.mul(N), 0.5, N - 0.5).toVar();
-    const at = (col, row) => probeTexture.sample(vec2(cu.x.add(col * N).div(COLS * N), cu.y.add(row.mul(N)).div(ROWS * N)));
-    const ground = at(0, float(K)).r.mul(P.hRange).add(P.hMin);
-    const h = q.y.sub(ground).toVar();
-    const k = clamp(sqrt(max(h.sub(0.4).mul(0.48).add(0.36), 0.0)).sub(0.6).div(0.24), 0.0, K - 1).toVar();
-    const k0 = min(floor(k), K - 2).toVar();
-    const fk = k.sub(k0).toVar();
-    const lay = col => mix(at(col, k0), at(col, k0.add(1.0)), fk).mul(255 / 128);
-    const a = lay(0).toVar(), b = lay(1).toVar(), tint = lay(2).toVar();
-    const f = vec3(
-      select(n.x.greaterThan(0.0), a.r, a.g),
-      select(n.y.greaterThan(0.0), a.b, b.r),
-      select(n.z.greaterThan(0.0), b.g, b.b)
-    );
-    const L0 = dot(n.mul(n), f);
-    const L = select(P.tiltCap.lessThan(0.0), L0, min(L0, P.tiltCap.mul(max(n.y.oneMinus(), 0.0)).add(1.0)));
-    // The tint is the colour of what comes from the sides and below: none on a face looking straight up.
-    const tw = clamp(n.y.oneMinus(), 0.0, 1.0);
-    const tr = mix(float(1.0), tint.r, tw), tb = mix(float(1.0), tint.g, tw);
-    const tg = float(1.0).sub(tr.mul(LUM[0])).sub(tb.mul(LUM[2])).div(LUM[1]);
     const W = P.size;
-    const edge = min(min(t.x, t.x.oneMinus()).mul(W.x), min(t.y, t.y.oneMinus()).mul(W.y)).div(PROBE_EDGE_FADE);
-    const top = float(1.0).sub(h.sub(PROBE_TOP).div(PROBE_TOP_FADE));
-    const fade = clamp(min(edge, top), 0.0, 1.0).mul(P.on);
-    return mix(vec3(1.0), vec3(tr, tg, tb).mul(L), fade);
+    const edge = min(min(t.x, t.x.oneMinus()).mul(W.x), min(t.y, t.y.oneMinus()).mul(W.y)).div(PROBE_EDGE_FADE).toVar();
+    // Skip all 7 probe atlas reads when the grid is not loaded or the fragment is outside the walked square.
+    If(P.on.greaterThan(0.5).and(edge.greaterThan(0.0)), () => {
+      // Texel coordinates in a tile, held to its texel centres so a sample never reads the next tile.
+      const cu = clamp(t.mul(N), 0.5, N - 0.5).toVar();
+      const at = (col, row) => probeTexture.sample(vec2(cu.x.add(col * N).div(COLS * N), cu.y.add(row.mul(N)).div(ROWS * N))).level(0);
+      const ground = at(0, float(K)).r.mul(P.hRange).add(P.hMin);
+      const h = q.y.sub(ground).toVar();
+      const top = float(1.0).sub(h.sub(PROBE_TOP).div(PROBE_TOP_FADE));
+      const fade = clamp(min(edge, top), 0.0, 1.0);
+      const k = clamp(sqrt(max(h.sub(0.4).mul(0.48).add(0.36), 0.0)).sub(0.6).div(0.24), 0.0, K - 1).toVar();
+      const k0 = min(floor(k), K - 2).toVar();
+      const fk = k.sub(k0).toVar();
+      const lay = col => mix(at(col, k0), at(col, k0.add(1.0)), fk).mul(255 / 128);
+      const a = lay(0).toVar(), b = lay(1).toVar(), tint = lay(2).toVar();
+      const f = vec3(
+        select(n.x.greaterThan(0.0), a.r, a.g),
+        select(n.y.greaterThan(0.0), a.b, b.r),
+        select(n.z.greaterThan(0.0), b.g, b.b)
+      );
+      const L0 = dot(n.mul(n), f);
+      const L = select(P.tiltCap.lessThan(0.0), L0, min(L0, P.tiltCap.mul(max(n.y.oneMinus(), 0.0)).add(1.0)));
+      // The tint is the colour of what comes from the sides and below: none on a face looking straight up.
+      const tw = clamp(n.y.oneMinus(), 0.0, 1.0);
+      const tr = mix(float(1.0), tint.r, tw), tb = mix(float(1.0), tint.g, tw);
+      const tg = float(1.0).sub(tr.mul(LUM[0])).sub(tb.mul(LUM[2])).div(LUM[1]);
+      out.assign(mix(vec3(1.0), vec3(tr, tg, tb).mul(L), fade));
+    });
+    return out;
   })();
 
   function patch(m) {
@@ -285,11 +294,14 @@ export function installBake(world, renderer, key, { mapSize = 2048, check = fals
 
   if (check) return (world.bake = { key, sun, statics, applyTo });
 
-  // A material that arrives later (a deployed instrument, a boss) gets the patch too, checked every second or so.
-  let frame = 0;
+  // A material that arrives later (a deployed instrument, a boss) gets the patch too, only when children change.
+  let lastChildren = scene.children.length;
   const prev = scene.onBeforeRender;
   scene.onBeforeRender = function (...a) {
-    if (++frame % 60 === 0) applyTo(scene);
+    if (scene.children.length !== lastChildren) {
+      lastChildren = scene.children.length;
+      applyTo(scene);
+    }
     return prev.apply(this, a);
   };
 
@@ -303,7 +315,8 @@ export function installBake(world, renderer, key, { mapSize = 2048, check = fals
   if (drawn && nearRt && frame0) {
     const shadowCam = sun.shadow?.camera;
     const liveHalf = shadowCam ? Math.max(shadowCam.right - shadowCam.left, shadowCam.top - shadowCam.bottom) / 2 : 50;
-    const near = nearFrame(frame0, Math.min(90, Math.max(40, liveHalf + NEAR_STEP)), mapSize);
+    const near = nearFrame(frame0, Math.min(90, Math.max(48, liveHalf + NEAR_STEP)), mapSize);
+    const casterSet = new Set(casters);
     NR.radius.value = near.radius;
     NR.texel.value = near.texel;
     bake.nearMap = nearRt;
@@ -312,7 +325,7 @@ export function installBake(world, renderer, key, { mapSize = 2048, check = fals
     bake.follow = pos => {
       if (!pos || (at && Math.hypot(pos.x - at.x, pos.z - at.z) < NEAR_STEP)) return;
       try {
-        drawNearMap(renderer, scene, casters, nearRt, near, pos, NR);
+        drawNearMap(renderer, scene, casterSet, nearRt, near, pos, NR);
         at = { x: pos.x, z: pos.z };
         NR.centre.value.set(pos.x, pos.z);
         NR.on.value = 1;
@@ -323,6 +336,8 @@ export function installBake(world, renderer, key, { mapSize = 2048, check = fals
         console.warn('near static sun map not drawn; the whole-square map stays:', e?.message || e);
       }
     };
+    // Warm the near map once during installBake so the first frame on the planet has no depth-draw spike.
+    bake.follow({ x: 0, z: 0 });
     scene.userData.bakeFollow = camera => bake.follow?.(camera.getWorldPosition(_eye));
   }
   const loadData = file => new Promise((resolve, reject) => {
@@ -378,7 +393,7 @@ export function installBake(world, renderer, key, { mapSize = 2048, check = fals
 }
 
 /** How far the player walks before the near map is redrawn, and how wide its edge blends into the far map (m). */
-const NEAR_STEP = 20;
+const NEAR_STEP = 28;
 const NEAR_FADE = 10;
 const _eye = new THREE.Vector3();
 
@@ -412,28 +427,41 @@ function depthMaterial(renderer) {
   return m;
 }
 
+const _noop = () => {};
+
 /** Draw only `casters`' depth from `cam` into `rt`; everything else is hidden for the one draw. */
 function drawDepth(renderer, scene, casters, rt, cam) {
-  const keep = new Set(casters);
+  const keep = casters instanceof Set ? casters : new Set(casters);
   const hidden = [];
   scene.traverse(o => {
     if ((o.isMesh || o.isLine || o.isPoints || o.isSprite) && o.visible && !keep.has(o)) { o.visible = false; hidden.push(o); }
   });
   const override = depthMaterial(renderer);
   const prevOverride = scene.overrideMaterial, prevBg = scene.background, prevTarget = renderer.getRenderTarget();
-  const prevAuto = renderer.autoClear;
+  const prevMrt = renderer.getMRT?.() ?? null, prevCtx = renderer.contextNode;
+  const prevAuto = renderer.autoClear, prevShadows = renderer.shadowMap.enabled;
+  const prevBefore = scene.onBeforeRender, prevAfter = scene.onAfterRender;
   scene.overrideMaterial = override;
   scene.background = null;
+  scene.onBeforeRender = _noop;
+  scene.onAfterRender = _noop;
   try {
     renderer.autoClear = true;
+    renderer.shadowMap.enabled = false;
+    renderer.setMRT?.(null);
+    if (renderer.userData?.defaultContextNode) renderer.contextNode = renderer.userData.defaultContextNode;
     renderer.setRenderTarget(rt);
-    renderer.clear();
     renderer.render(scene, cam);
   } finally {
     renderer.setRenderTarget(prevTarget);
+    renderer.setMRT?.(prevMrt);
+    renderer.contextNode = prevCtx;
     renderer.autoClear = prevAuto;
+    renderer.shadowMap.enabled = prevShadows;
     scene.overrideMaterial = prevOverride;
     scene.background = prevBg;
+    scene.onBeforeRender = prevBefore;
+    scene.onAfterRender = prevAfter;
     for (const o of hidden) o.visible = true;
   }
 }

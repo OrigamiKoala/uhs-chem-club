@@ -10,7 +10,7 @@ import { tierManager, tierAtLeast, isTouchPrimary } from "./tier.js";
 import { installBake, setSunNoise } from "./bake/runtime.js";
 import { balanceDaylight } from "./daylight.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
-import { createRenderer, warmCompile, uploadTextures } from "./gpu/renderer.js";
+import { createRenderer, warmCompile, uploadTextures, isWebGPUTier } from "./gpu/renderer.js";
 import { PostEffects } from "./gpu/post.js";
 import { CameraRig, SHIP_ANCHORS } from "./camera-rig.js";
 import { ShipInterior } from "./ship.js";
@@ -141,6 +141,7 @@ class Stage {
     this.isPaused = false;
     // THREE.Timer (THREE.Clock is deprecated since r18x): stepped once a frame in render(), in seconds.
     this.clock = new THREE.Timer();
+    this._drawFrame = 0;
     this.mode = "ship"; // 'ship' | 'world' | 'quest'
   }
 
@@ -195,9 +196,10 @@ class Stage {
 
     // 2. The renderer (gpu/renderer.js): ACES and sRGB are applied in each material.
     this.renderer = renderer;
+    this.isWebGPUTier = isWebGPUTier(this.renderer);
     this.renderer.setSize(width, height);
-    // TRAA + GTAO (gpu/post.js): switched with the tier in applyTierSettings.
-    this.post = new PostEffects(this.renderer);
+    // TRAA + GTAO (gpu/post.js): WebGPU desktop tier only (kept off by default in applyTierSettings).
+    this.post = this.isWebGPUTier ? new PostEffects(this.renderer) : null;
     this.applyTierSettings(tierManager.currentTier);
     this.renderer.toneMappingExposure = SHIP_EXPOSURE;
 
@@ -673,9 +675,11 @@ class Stage {
     this.worldDprCeil = maxDpr;
     this.resWindow = null;
     this.renderer.setPixelRatio(maxDpr);
-    // The same group as the soft shadows: 3D On on a desktop. A phone's GPU cannot hold 60fps through the extra
-    // full-screen passes.
-    if (this.post) this.post.enabled = tierAtLeast("T4", tier) && !isTouchPrimary();
+    // Direct hardware MSAA forward rendering by default: 1 GPU pass directly to the swapchain (matching the
+    // original 3d branch's render cost while keeping baked shadows, ground lightmaps, and probe-grid GI).
+    // The 7-pass offscreen MRT + sRGB TRAA + lagged GTAO chain in gpu/post.js caused ghosting, double scene
+    // traversals, and heavy frame-time regressions; keep it opt-in / off by default.
+    if (this.post) this.post.enabled = false;
   }
 
   /**
@@ -961,10 +965,10 @@ class Stage {
     if (world?.scene && key && r) {
       try { installBake(world, r, key); } catch (e) { console.warn(`bake not applied to ${key}; lighting stays live:`, e?.message || e); }
       // The sun and sky set to the world's real balance, measured from its own sky (daylight.js). Lights are
-      // uniforms, so nothing built above is built again; the exposure follows if the player is already there.
-      balanceDaylight(world, r, key).then((d) => {
+      // uniforms, so nothing built above is built again; hold the loading plate so lighting never pops after landing.
+      holdLoading(balanceDaylight(world, r, key).then((d) => {
         if (d && this.renderer && this.activeWorld === world) this.renderer.toneMappingExposure = this.exposureFor(key);
-      }).catch(() => {});
+      }).catch(() => {}));
     }
     if (world?.scene && r?.compileAsync) {
       // When the loading plate is up, it stays up until the programs are linked,
@@ -1816,8 +1820,8 @@ class Stage {
     scene.userData.bakeFollow?.(camera);
     // The sun maps' taps turn each frame only when TRAA is there to average them (bake/runtime.js).
     const post = Boolean(this.post?.enabled && !this.post.failed);
-    setSunNoise(post, this.renderer.info.frame);
-    if (!post || !this.post.render(scene, camera)) {
+    setSunNoise(post, this._drawFrame);
+    if (!post || !this.post.render(scene, camera, this._drawFrame)) {
       setSunNoise(false, 0);
       this.renderer.render(scene, camera);
     }
@@ -1827,6 +1831,7 @@ class Stage {
     if (this.isPaused || !this.renderer) return;
     if (this.skipRefresh(now)) return;
     noteStageFrame();
+    this._drawFrame++;
 
     tierManager.recordFrame(now);
     // The chest lamp is the ship's. Carried into a world with the camera it
@@ -1836,7 +1841,7 @@ class Stage {
     const inShip = this.camera.parent === this.shipScene;
     if (this.cameraLight) this.cameraLight.visible = inShip;
     this.clock.update(now);
-    const delta = this.clock.getDelta();
+    const delta = Math.min(this.clock.getDelta(), 0.1);
     const time = this.clock.getElapsed();
     this.syncTouchControls(now);
     this.syncCrew();
@@ -1914,6 +1919,20 @@ class Stage {
         this.fpsControls.enabled = canMove && !scripted;
       }
       if (voyage) voyage.update(delta, time);
+      // Disembarking finishes inside voyage.update(), switching mode to "world" and restoring the ship's
+      // canopy vista (the ringed gas giant) to shipScene. Hand straight off to the world on this frame
+      // instead of calling voyage.render() one more time, or the ship and its rings flash over the world.
+      if (voyage && !voyage.aboard) {
+        const w = this.activeWorld;
+        if (w?.scene) {
+          w.update?.(delta, this.camera.position);
+          this.voyage?.updateGround(time);
+          this.camera.updateMatrixWorld(true);
+          this.draw(w.scene, this.camera);
+          worldUI.render(w.scene, this.camera);
+        }
+        return;
+      }
       // The destination's crew lays its walk grid and sends its bodies to the GPU while the ship flies down,
       // not on the first frames after the ramp.
       if (voyage?.dest?.world?.crew) voyage.dest.world.crew.warm();

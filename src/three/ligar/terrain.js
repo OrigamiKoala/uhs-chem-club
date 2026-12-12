@@ -286,14 +286,14 @@ function segments(lines, max, reach) {
  * The ground's surface.
  *
  * @param {object} o
- *   stone  — { map, normalMap, roughnessMap, aoMap }: the weathered top of a
- *            column, the micro-detail inside every polygon
- *   grit   — { map, normalMap, roughnessMap }: scoria, for the yard
- *   detail — a fine detail normal map
- *   macro  — a non-repeating variation map
- *   tracks — { ruts: [[[x,z],...],...] }
+ *   stone       — { map, normalMap, roughnessMap, aoMap }: the weathered top of a
+ *                 column, the micro-detail inside every polygon
+ *   grit        — { map }: scoria albedo, for the yard (normal + roughness packed in gritNR)
+ *   gritNR      — scoria normal XY (RG) + roughness (B) packed into one map
+ *   detailMacro — fine detail normal XY (RG) + non-repeating macro variation (B) packed into one map
+ *   tracks      — { ruts: [[[x,z],...],...] }
  */
-export function createLigarTerrainMaterial({ stone, grit, detail, macro, tracks }) {
+export function createLigarTerrainMaterial({ stone, grit, gritNR, detailMacro, detail, macro, tracks }) {
   const mat = new THREE.MeshStandardMaterial({
     map: stone.map,
     normalMap: stone.normalMap,
@@ -305,17 +305,20 @@ export function createLigarTerrainMaterial({ stone, grit, detail, macro, tracks 
     normalScale: new THREE.Vector2(1.0, 1.0)
   });
   mat.userData.ligarAir = true;
+  const nrTex = gritNR || grit.normalMap;
+  const dmTex = detailMacro || detail || macro;
   mat.userData.surfaceMaps = [stone.map, stone.normalMap, stone.roughnessMap, stone.aoMap,
-    grit.map, grit.normalMap, grit.roughnessMap, detail, macro].filter(Boolean);
+    grit.map, nrTex, dmTex].filter(Boolean);
 
+  // Two pairs (grit normal XY + roughness, detail normal XY + macro) are packed into one map each so the
+  // fragment shader stays within WebGPU's guaranteed 16 sampled textures per stage (with shadow maps, bake
+  // maps, environment and GTAO all bound alongside the terrain).
   const ruts = segments(tracks?.ruts, MAX_RUTS, 3.3);
   const tex = t => texture(t || BLANK);
   const uniforms = {
     uGritMap: tex(grit.map),
-    uGritNormal: tex(grit.normalMap),
-    uGritRough: tex(grit.roughnessMap),
-    uDetail: tex(detail),
-    uMacro: tex(macro),
+    uGritNR: tex(nrTex),
+    uDetailMacro: tex(dmTex),
     uRuts: uniformArray(ruts.list, 'vec4'),
     uRutBox: uniformArray(ruts.boxes, 'vec4'),
     uRutSpan: uniformArray(ruts.spans.map(v => new THREE.Vector4(v.x, v.y, 0, 0)), 'vec4'),   // vec2 arrays do not pack (r174)
@@ -338,8 +341,8 @@ export function createLigarTerrainMaterial({ stone, grit, detail, macro, tracks 
     const gWet = vMask.z.toVar('gWet');
     const Ng = normalize(gVaryN).toVar('gNg');
     const gCliff = float(1.0).sub(sstep(0.55, 0.8, Ng.y)).toVar('gCliff');
-    const m1 = uniforms.uMacro.sample(vGW.xz.div(280.0)).r.toVar('gM1');
-    const m2 = uniforms.uMacro.sample(vGW.xz.div(41.0).add(0.37)).r.toVar('gM2');
+    const m1 = uniforms.uDetailMacro.sample(vGW.xz.div(280.0)).b.toVar('gM1');
+    const m2 = uniforms.uDetailMacro.sample(vGW.xz.div(41.0).add(0.37)).b.toVar('gM2');
     const near = float(1.0).sub(sstep(55.0, 140.0, gCamD)).toVar('gNear');
 
     // THE COLUMN TOPS.
@@ -458,7 +461,7 @@ export function createLigarTerrainMaterial({ stone, grit, detail, macro, tracks 
     roughness: (r, m) => Fn(() => {
       if (!F.gYard) return r;
       const ru = slotUv(m, 'roughnessMap');
-      const rr = mix(r, uniforms.uGritRough.sample(ru.mul(1.3)).g, sstep(0.3, 0.7, F.gYard)).toVar();
+      const rr = mix(r, uniforms.uGritNR.sample(ru.mul(1.3)).b, sstep(0.3, 0.7, F.gYard)).toVar();
       rr.assign(mix(rr, 0.97, F.gJoint.mul(float(1.0).sub(F.gWet))));
       return mix(rr, 0.04, F.gWet);
     })(),
@@ -468,10 +471,10 @@ export function createLigarTerrainMaterial({ stone, grit, detail, macro, tracks 
       return Fn(() => {
         if (!F.gYard) return n;
         const mapN = liveTexture(m, 'normalMap', nu).xyz.mul(2.0).sub(1.0).toVar();
-        const gN2 = uniforms.uGritNormal.sample(nu.mul(1.3)).xyz.mul(2.0).sub(1.0);
-        mapN.xy.assign(mix(mapN.xy, gN2.xy.mul(1.2), sstep(0.3, 0.7, F.gYard)));
-        const detN = uniforms.uDetail.sample(nu.mul(3.1)).xyz.mul(2.0).sub(1.0);
-        mapN.xy.addAssign(detN.xy.mul(0.3).mul(float(1.0).sub(sstep(4.0, 18.0, F.gCamD))));
+        const gN2 = uniforms.uGritNR.sample(nu.mul(1.3)).xy.mul(2.0).sub(1.0);
+        mapN.xy.assign(mix(mapN.xy, gN2.mul(1.2), sstep(0.3, 0.7, F.gYard)));
+        const detN = uniforms.uDetailMacro.sample(nu.mul(3.1)).xy.mul(2.0).sub(1.0);
+        mapN.xy.addAssign(detN.mul(0.3).mul(float(1.0).sub(sstep(4.0, 18.0, F.gCamD))));
         // Each column top at its own slight tilt, and the rim rolling off
         // toward the joint: the bevel is what catches a sun this low.
         const stoneK = float(1.0).sub(sstep(0.3, 0.7, F.gYard)).mul(float(1.0).sub(F.gCliff));

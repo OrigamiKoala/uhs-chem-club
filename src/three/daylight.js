@@ -53,14 +53,22 @@ export const RATIO = Object.freeze({
   // lanternfall: no sun, an aurora sky; left as built.
 });
 
-/** How far the sun may be raised (step 3), and the least of the hemisphere's sky colour that is kept (step 2). */
-const SUN_MAX = 1.6;
-const HEMI_SKY_MIN = 0.12;
+/**
+ * How far the sun may be raised (step 3), the least of the hemisphere's intensity that is kept (step 2),
+ * the lowest fraction of the built environmentIntensity kept (so metals still reflect the sky cleanly),
+ * and the maximum ground-to-sky luminance ratio on the hemisphere light (so undersides are never brighter
+ * from below than from the sky above).
+ */
+const SUN_MAX = 1.25;
+const HEMI_MIN = 0.22;
+const ENV_MIN_SCALE = 0.6;
+const ENV_FLOOR = 0.3;
+const GROUND_SKY_MAX = 0.72;
 /** Share of the sky lost on a face in shade that the exposure gives back (step 4), and its bounds. */
-const GIVE_BACK = 0.4;
-const SUNLIT_MAX = 1.1;
-const GAIN_MIN = 0.75;
-const GAIN_MAX = 1.3;
+const GIVE_BACK = 0.28;
+const SUNLIT_MAX = 1.05;
+const GAIN_MIN = 0.85;
+const GAIN_MAX = 1.18;
 
 const LUM = c => 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b;
 
@@ -101,13 +109,20 @@ async function measureSky(renderer, envTexture) {
   scene.environment = envTexture;
   scene.environmentIntensity = 1;
   const prevTarget = renderer.getRenderTarget(), prevMrt = renderer.getMRT();
+  const prevCtx = renderer.contextNode, prevAuto = renderer.autoClear, prevShadows = renderer.shadowMap?.enabled;
   try {
     renderer.setMRT(null);
+    if (renderer.userData?.defaultContextNode) renderer.contextNode = renderer.userData.defaultContextNode;
+    renderer.autoClear = true;
+    if (renderer.shadowMap) renderer.shadowMap.enabled = false;
     renderer.setRenderTarget(rt);
     renderer.render(scene, cam);
   } finally {
     renderer.setRenderTarget(prevTarget);
     renderer.setMRT(prevMrt);
+    if (prevCtx !== undefined) renderer.contextNode = prevCtx;
+    if (prevAuto !== undefined) renderer.autoClear = prevAuto;
+    if (renderer.shadowMap && prevShadows !== undefined) renderer.shadowMap.enabled = prevShadows;
   }
   const px = await renderer.readRenderTargetPixelsAsync(rt, 0, 0, 4, 4);
   scene.environment = null;
@@ -140,28 +155,50 @@ export async function balanceDaylight(world, renderer, key) {
   // All in the units of I / pi on a white face.
   const PI = Math.PI;
   const D = sun.intensity * LUM(sun.color) / PI;
-  const envPart = skyMap * (scene.environmentIntensity ?? 1);
-  const hemiPart = hemi ? hemi.intensity * LUM(hemi.color) / PI : 0;
-  const S = envPart + hemiPart;
+  const envI0 = scene.environmentIntensity ?? 1;
+  const envPart0 = skyMap * envI0;
+  const hemiPart0 = hemi ? hemi.intensity * LUM(hemi.color) / PI : 0;
+  const S = envPart0 + hemiPart0;
   const ratioWas = D / S;
+  // Never let a hemisphere light be brighter from below than from above: the probe grid and ground lightmap
+  // already carry physically ray-traced ground bounce, so an inverted groundColor turns undersides into uplights.
+  if (hemi) {
+    const skyL = LUM(hemi.color), gndL = LUM(hemi.groundColor);
+    if (skyL > 1e-4 && gndL > skyL * GROUND_SKY_MAX) {
+      hemi.groundColor.multiplyScalar((skyL * GROUND_SKY_MAX) / gndL);
+    }
+  }
   if (ratioWas >= target) {
-    world.daylight = { ratioWas, ratio: ratioWas, sunScale: 1, hemiSky: 1, gain: 1 };
+    world.daylight = { ratioWas, ratio: ratioWas, sunScale: 1, hemiScale: 1, envScale: 1, gain: 1 };
     return world.daylight;
   }
 
-  // Step 2: the hemisphere's sky down to what the ratio leaves it (the map's share stays).
-  let hemiSky = 1;
+  // Step 2a: scale the hemisphere's INTENSITY down (sky and ground together, never crushing only sky) so the
+  // hemisphere acts as gentle secondary fill rather than doubling the sky dome's PMREM.
+  let hemiScale = 1;
   const want = D / target;
-  if (hemiPart > 0) hemiSky = THREE.MathUtils.clamp((want - envPart) / hemiPart, HEMI_SKY_MIN, 1);
-  const S2 = envPart + hemiPart * hemiSky;
-  // Step 3: what is left over is closed by the sun.
+  if (hemiPart0 > 0) hemiScale = THREE.MathUtils.clamp((want - envPart0) / hemiPart0, HEMI_MIN, 1);
+  const hemiPart = hemiPart0 * hemiScale;
+
+  // Step 2b: if the environment map alone still overwhelms shadows (the sky dome's bright sun disc is blurred into
+  // the PMREM diffuse irradiance), gently trim environmentIntensity before boosting the sun, keeping metals crisp.
+  let envScale = 1;
+  if (envPart0 + hemiPart > want && envPart0 > 0) {
+    const minScale = Math.max(ENV_MIN_SCALE, Math.min(1, ENV_FLOOR / Math.max(envI0, 1e-4)));
+    envScale = THREE.MathUtils.clamp((want - hemiPart) / envPart0, minScale, 1);
+  }
+  const envPart = envPart0 * envScale;
+  const S2 = envPart + hemiPart;
+
+  // Step 3: close any remaining gap with a modest sun boost (capped at SUN_MAX so ACES highlights never bleach).
   const sunScale = THREE.MathUtils.clamp((target * S2) / D, 1, SUN_MAX);
-  if (hemi) hemi.color.multiplyScalar(hemiSky);
+  if (hemi) hemi.intensity *= hemiScale;
+  scene.environmentIntensity = envI0 * envScale;
   sun.intensity *= sunScale;
-  // Step 4: a face in shade lost S - S2 of S; give part of it back through the exposure, but never so much that a
-  // face in sun comes out more than SUNLIT_MAX brighter than it was (a raised sun already brightens it).
+
+  // Step 4: a face in shade lost S - S2 of S; give a small part back through exposure without bleaching sunlit faces.
   const sunlitCap = SUNLIT_MAX * (D + S) / (D * sunScale + S2);
   const gain = THREE.MathUtils.clamp(Math.min(Math.pow(S / S2, GIVE_BACK), sunlitCap), GAIN_MIN, GAIN_MAX);
-  world.daylight = { ratioWas, ratio: (D * sunScale) / S2, sunScale, hemiSky, gain };
+  world.daylight = { ratioWas, ratio: (D * sunScale) / S2, sunScale, hemiScale, envScale, gain };
   return world.daylight;
 }

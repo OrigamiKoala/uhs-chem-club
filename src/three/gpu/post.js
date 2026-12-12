@@ -35,9 +35,9 @@
  */
 
 import * as THREE from 'three';
-import { RenderPipeline } from 'three/webgpu';
+import { RenderPipeline, BlendMode } from 'three/webgpu';
 import {
-  pass, mrt, output, normalView, velocity, packNormalToRGB, unpackRGBToNormal, sample, float, vec2, mix, texture, // mapped normal
+  pass, mrt, output, normalView, velocity, packNormalToRGB, unpackRGBToNormal, sample, float, vec2, vec3, mix, texture, // mapped normal
   uniform, screenUV, builtinAOContext
 } from 'three/tsl';
 import { ao } from 'three/addons/tsl/display/GTAONode.js';
@@ -54,6 +54,8 @@ const MAX_TURN_RAD = 0.6;
 const _pos = new THREE.Vector3();
 const _quat = new THREE.Quaternion();
 const _scl = new THREE.Vector3();
+const _size = new THREE.Vector2();
+const _noop = () => {};
 
 /** The chain's own camera takes the drawing camera's pose and lens (never its children or userData). */
 // It has no parent, so its local matrix is the drawing camera's world matrix (what three re-derives it from).
@@ -80,9 +82,68 @@ function makeChain(renderer, scene) {
   const camera = new THREE.PerspectiveCamera();
   camera.matrixAutoUpdate = false;
   const scenePass = pass(scene, camera, { samples: 0 });
-  scenePass.setMRT(mrt({ output, normal: packNormalToRGB(normalView), velocity })); // mapped normal: AO follows bumps
+  const opaqueMRT = mrt({ output, normal: packNormalToRGB(normalView), velocity }); // mapped normal: AO follows bumps
+  scenePass.setMRT(opaqueMRT);
   scenePass.getTexture('normal').type = THREE.UnsignedByteType;
   markDisplayTarget(scenePass.renderTarget);
+
+  // Transparent meshes (dust motes, smoke puffs, ground streams, glass, halos) must never overwrite the opaque
+  // scene's normal or velocity buffers: MRTNode defaults non-output attachments to NoBlending (overwrite), so even
+  // an opacity-0 particle quad overwrote velocity with bogus quad-origin motion and tore TRAA behind it.
+  // Draw opaque first with normal/velocity writes, then transparent into the same target with Zero/One blending
+  // on normal and velocity so the opaque surface's normal and velocity are preserved untouched.
+  const preserveDst = new BlendMode(THREE.CustomBlending);
+  preserveDst.blendSrc = THREE.ZeroFactor;
+  preserveDst.blendDst = THREE.OneFactor;
+  preserveDst.blendEquation = THREE.AddEquation;
+  preserveDst.blendSrcAlpha = THREE.ZeroFactor;
+  preserveDst.blendDstAlpha = THREE.OneFactor;
+  preserveDst.blendEquationAlpha = THREE.AddEquation;
+  const transparentMRT = mrt({ output, normal: vec3(0), velocity: vec2(0) });
+  transparentMRT.setBlendMode('normal', preserveDst);
+  transparentMRT.setBlendMode('velocity', preserveDst);
+  scenePass.userData = { transparentMRT };
+  scenePass.transparent = false;
+  const baseUpdate = scenePass.updateBefore.bind(scenePass);
+  scenePass.updateBefore = function (frame) {
+    const s = this.scene;
+    const savedBefore = s.onBeforeRender;
+    const savedAfter = s.onAfterRender;
+    const savedBg = s.background;
+    s.onAfterRender = _noop;
+    try {
+      baseUpdate(frame);
+    } finally {
+      s.onAfterRender = savedAfter;
+    }
+    const { renderer } = frame;
+    const prevRT = renderer.getRenderTarget();
+    const prevMRT = renderer.getMRT();
+    const prevAuto = renderer.autoClear;
+    const prevOpaque = renderer.opaque;
+    const prevTrans = renderer.transparent;
+    const prevCtx = renderer.contextNode;
+    s.onBeforeRender = _noop;
+    s.background = null;
+    try {
+      renderer.setRenderTarget(this.renderTarget);
+      renderer.setMRT(transparentMRT);
+      renderer.autoClear = false;
+      renderer.opaque = false;
+      renderer.transparent = true;
+      if (this.contextNode !== null) renderer.contextNode = this._getContextNode(renderer);
+      renderer.render(s, this.camera);
+    } finally {
+      s.onBeforeRender = savedBefore;
+      s.background = savedBg;
+      renderer.setRenderTarget(prevRT);
+      renderer.setMRT(prevMRT);
+      renderer.autoClear = prevAuto;
+      renderer.opaque = prevOpaque;
+      renderer.transparent = prevTrans;
+      renderer.contextNode = prevCtx;
+    }
+  };
 
   const color = scenePass.getTextureNode('output');
   const depth = scenePass.getTextureNode('depth');
@@ -118,7 +179,7 @@ function makeChain(renderer, scene) {
   quad.userData.rawOutput = true;
   return {
     scene, camera, scenePass, aoPass, aa, aoOn, pipeline,
-    lastFrame: -10, lastPos: new THREE.Vector3(), lastQuat: new THREE.Quaternion()
+    lastFrame: -10, lastW: 0, lastH: 0, lastPos: new THREE.Vector3(), lastQuat: new THREE.Quaternion()
   };
 }
 
@@ -131,9 +192,9 @@ export class PostEffects {
     // warmCompile (gpu/renderer.js) builds a scene's materials for the pass they will be drawn in. The pass's
     // targets and context are the same for every scene, so the build does not depend on which scene it is drawing.
     renderer.userData.postPass = () => (this.enabled ? this.getChain()?.scenePass ?? null : null);
-    renderer.userData.enterPostPass = (scene, size) => {
+    renderer.userData.enterPostPass = (scene, size, opts) => {
       const p = renderer.userData.postPass(scene);
-      return p ? enterScenePass(renderer, p, size) : null;
+      return p ? enterScenePass(renderer, p, size, opts) : null;
     };
   }
 
@@ -166,13 +227,13 @@ export class PostEffects {
   }
 
   /** Draws the scene through TRAA and GTAO; false when they are off (the caller draws it plainly). */
-  render(scene, camera) {
+  render(scene, camera, drawFrame) {
     if (!this.enabled) return false;
     const c = this.chainFor(scene);
     if (!c) return false;
     camera.updateMatrixWorld();
     follow(c.camera, camera);
-    this.keepHistoryHonest(c);
+    this.keepHistoryHonest(c, drawFrame);
     c.pipeline.render();
     return true;
   }
@@ -184,16 +245,23 @@ export class PostEffects {
    * it in was the smear on entering and landing. Then the history is dropped: TRAA restarts from the current frame
    * when its history target's size does not match. Last frame's occlusion is of the old view too, so that frame
    * reads none.
+   *
+   * `drawFrame` is the stage's count of drawn frames (not `renderer.info.frame`, which increments on every rAF
+   * callback including refreshes skipped by `skipRefresh` on 90/120/144 Hz displays and on every `compileAsync`
+   * slice — comparing against `renderer.info.frame` falsely treated every skipped refresh as a camera cut).
    */
-  keepHistoryHonest(c) {
-    const frame = this.renderer.info.frame;
+  keepHistoryHonest(c, drawFrame = this.renderer.info.frame) {
     c.camera.matrixWorld.decompose(_pos, _quat, _scl);
-    const cut = c.lastFrame !== frame - 1 ||
+    this.renderer.getDrawingBufferSize?.(_size);
+    const resized = _size.width !== c.lastW || _size.height !== c.lastH;
+    const cut = c.lastFrame !== drawFrame - 1 ||
       _pos.distanceTo(c.lastPos) > MAX_STEP_M ||
       _quat.angleTo(c.lastQuat) > MAX_TURN_RAD;
-    if (cut && c.lastFrame !== frame) c.aa._historyRenderTarget?.setSize(1, 1);
-    c.aoOn.value = cut ? 0 : 1;
-    c.lastFrame = frame;
+    if (cut && c.lastFrame !== drawFrame) c.aa._historyRenderTarget?.setSize(1, 1);
+    c.aoOn.value = cut || resized ? 0 : 1;
+    c.lastFrame = drawFrame;
+    c.lastW = _size.width;
+    c.lastH = _size.height;
     c.lastPos.copy(_pos);
     c.lastQuat.copy(_quat);
   }
@@ -220,13 +288,22 @@ export class PostEffects {
  * build made now is the one the pass will draw with. Returns the function that puts the renderer back.
  * Used by warmCompile (gpu/renderer.js) and verify:shaders.
  */
-export function enterScenePass(renderer, scenePass, size) {
+export function enterScenePass(renderer, scenePass, size, { transparent = false } = {}) {
   const rt = renderer.getRenderTarget(), m = renderer.getMRT(), ctx = renderer.contextNode;
+  const op = renderer.opaque, tr = renderer.transparent;
   scenePass.renderTarget.samples = scenePass.options.samples === undefined ? renderer.samples : scenePass.options.samples;
   scenePass.renderTarget.texture.type = renderer.getOutputBufferType();
   if (size) scenePass.setSize(size.width, size.height);
   renderer.setRenderTarget(scenePass.renderTarget);
-  renderer.setMRT(scenePass.getMRT());
+  renderer.setMRT(transparent && scenePass.userData?.transparentMRT ? scenePass.userData.transparentMRT : scenePass.getMRT());
+  renderer.opaque = !transparent;
+  renderer.transparent = transparent;
   if (scenePass.contextNode !== null) renderer.contextNode = scenePass._getContextNode(renderer);
-  return () => { renderer.setRenderTarget(rt); renderer.setMRT(m); renderer.contextNode = ctx; };
+  return () => {
+    renderer.setRenderTarget(rt);
+    renderer.setMRT(m);
+    renderer.contextNode = ctx;
+    renderer.opaque = op;
+    renderer.transparent = tr;
+  };
 }

@@ -6,8 +6,7 @@
 import * as THREE from 'three';
 import { NodeMaterial } from 'three/webgpu';
 import {
-  Fn, uniform, varying, vec4, float, uv, normalize, abs, dot, sin, pow, normalLocal, modelNormalMatrix,
-  positionView
+  Fn, uniform, varying, vec4, float, uv, normalize, abs, dot, sin, pow, normalViewGeometry, positionView
 } from 'three/tsl';
 import { hash12 } from '../gpu/tsl-lib.js';
 
@@ -26,10 +25,10 @@ export function createHoloMaterial(colorHex = '#ff9f1c', scanDensity = 45.0) {
   mat.userData.rawOutput = true;
   mat.uniforms = U;
   const vUv = varying(uv(), 'vHoloUv');
-  const vNormal = varying(normalize(modelNormalMatrix.mul(normalLocal)), 'vHoloNormal');
   mat.fragmentNode = Fn(() => {
     const viewDir = normalize(positionView.negate());
-    const rim = float(1.0).sub(abs(dot(vNormal, viewDir)));
+    // Both normal and viewDir must be in view space (as GLSL `normalMatrix * normal` and `-mvPosition.xyz` were).
+    const rim = float(1.0).sub(abs(dot(normalViewGeometry, viewDir))).max(0.0);
     const scanline = sin(vUv.y.mul(U.uDensity).sub(U.uTime.mul(2.5))).mul(0.5).add(0.5);
     const grain = hash12(vUv.mul(120.0).add(U.uTime.mul(0.1))).mul(0.35);
     // Warm particulate shimmer.

@@ -70,7 +70,7 @@ import { buildBayBench } from './bench-bay.js';
 import {
   platedMetal, treadPlate,
   buildMaterial, enableAO,
-  texSize, heightField, heightToNormal, asDataTexture, fbm,
+  texSize, canvas2d, heightField, heightToNormal, asDataTexture, fbm,
   boltRing, boltLine, weldBead, cableRun,
   hazardStripe, mergeStatic, consolidateStatic
 } from './materials/pbr-kit.js';
@@ -506,14 +506,36 @@ export class LigarWorld {
       if (t) t.anisotropy = aniso;
     }
     // The ground samples in world metres (uv = xz / 2.5), so its maps repeat.
+    // Pack each (normal XY + scalar) pair into one RGBA map (RG = normal XY, B = scalar) so the ground
+    // shader stays within WebGPU's guaranteed 16 sampled textures per stage.
+    const packRGAndChannel = (rgCanvas, bCanvas, bChannel = 0) => {
+      const w = rgCanvas.width, h = rgCanvas.height;
+      const rg = rgCanvas.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, w, h).data;
+      const b = bCanvas.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, w, h).data;
+      const out = canvas2d(w, h);
+      const octx = out.getContext('2d', { willReadFrequently: true });
+      const img = octx.createImageData(w, h);
+      const d = img.data;
+      for (let i = 0; i < d.length; i += 4) {
+        d[i] = rg[i];
+        d[i + 1] = rg[i + 1];
+        d[i + 2] = b[i + bChannel];
+        d[i + 3] = 255;
+      }
+      octx.putImageData(img, 0, 0);
+      return out;
+    };
     const detailH = heightField(texSize(256), (u, v) =>
       0.5 + (fbm(u * 34, v * 34, { octaves: 4, period: 34, seed: 0xb17 }) - 0.5) * 0.9
     );
-    const detail = this.own(asDataTexture(heightToNormal(detailH, 1.6), 1));
-    detail.anisotropy = aniso;
-    const macro = this.own(asDataTexture(heightField(texSize(256), (u, v) =>
+    const detailN = heightToNormal(detailH, 1.6);
+    const macroC = heightField(texSize(256), (u, v) =>
       fbm(u * 4, v * 4, { octaves: 5, period: 4, seed: 0x5ac })
-    ), 1));
+    );
+    const detailMacro = this.own(asDataTexture(packRGAndChannel(detailN, macroC, 0), 1));
+    detailMacro.anisotropy = aniso;
+    const gritNR = this.own(asDataTexture(packRGAndChannel(grit.normalMap.image, grit.roughnessMap.image, 1), 1));
+    gritNR.anisotropy = aniso;
 
     const geo = this.own(buildLigarTerrainGeometry(this.field, {
       step: this.t4 ? 1.25 : 2.0,
@@ -521,7 +543,7 @@ export class LigarWorld {
       holes: this.cutHoles()
     }));
     const mat = this.own(createLigarTerrainMaterial({
-      stone, grit, detail, macro, tracks: this.data.tracks
+      stone, grit, gritNR, detailMacro, tracks: this.data.tracks
     }));
     this.terrainMesh = new THREE.Mesh(geo, mat);
     this.terrainMesh.name = 'ligar-ground';
