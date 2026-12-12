@@ -32,5 +32,41 @@
     "bounce": 0.096
   },
   "bytes": 1647616,
-  "command": "node tools/bake-lightmaps.mjs erebus"
+  "command": "node tools/bake-lightmaps.mjs erebus",
+  "probes": {
+    "version": 7,
+    "file": "probes.png",
+    "n": 147,
+    "layers": 9,
+    "cell": 1.4965986394557824,
+    "bias": 0.8,
+    "layerHeights": [
+      0.4,
+      1.12,
+      2.08,
+      3.28,
+      4.72,
+      6.4,
+      8.32,
+      10.48,
+      12.88
+    ],
+    "hMin": -2.121,
+    "hMax": 15.686,
+    "tiltCap": 0.3,
+    "rays": 192,
+    "hash": "250245:ccd121bc:17560115",
+    "probes": {
+      "traced": 191196,
+      "solid": 2459,
+      "cover": 0,
+      "shutIn": 826,
+      "shutInRind": 153,
+      "neutral": 0,
+      "facesBeyondSheets": 4403
+    },
+    "mean": 0.963,
+    "min": 0.2,
+    "bytes": 685405
+  }
 }

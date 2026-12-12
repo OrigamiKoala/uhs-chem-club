@@ -309,19 +309,24 @@ export function patchKeys(material) {
  * instance matrices are copied once into per-instance attributes (`iCol0..3`, the matrix's columns), and the
  * patch adds `mat3(instanceMatrix) * offset` to the instanced position itself: the same point. Call after the
  * instances are placed (and again if they move).
+ *
+ * The four columns are ONE interleaved buffer: WebGPU allows 8 vertex buffers, and as four buffers a lit, textured
+ * instanced mesh used all 8, so the post effects' motion output (the previous instance matrices, one more) made its
+ * pipeline invalid and it was never drawn with them on (Ligar's scrub).
  */
 export function instanceColumns(mesh) {
   const n = mesh.count;
-  const cols = [0, 1, 2, 3].map(() => new Float32Array(Math.max(n, 1) * 3));
+  const data = new Float32Array(Math.max(n, 1) * 12);
   const e = mesh.instanceMatrix.array;
   for (let i = 0; i < n; i++) {
     for (let c = 0; c < 4; c++) {
-      cols[c][i * 3] = e[i * 16 + c * 4];
-      cols[c][i * 3 + 1] = e[i * 16 + c * 4 + 1];
-      cols[c][i * 3 + 2] = e[i * 16 + c * 4 + 2];
+      data[i * 12 + c * 3] = e[i * 16 + c * 4];
+      data[i * 12 + c * 3 + 1] = e[i * 16 + c * 4 + 1];
+      data[i * 12 + c * 3 + 2] = e[i * 16 + c * 4 + 2];
     }
   }
-  cols.forEach((a, c) => mesh.geometry.setAttribute(`iCol${c}`, new THREE.InstancedBufferAttribute(a, 3)));
+  const buf = new THREE.InstancedInterleavedBuffer(data, 12, 1);
+  for (let c = 0; c < 4; c++) mesh.geometry.setAttribute(`iCol${c}`, new THREE.InterleavedBufferAttribute(buf, 3, c * 3));
 }
 
 /** An instance's root (`instanceMatrix[3].xyz`); needs `instanceColumns`. */

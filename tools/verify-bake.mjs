@@ -26,7 +26,7 @@ import { decodePNG } from './lib/png.mjs';
 const THREE = await import('three');
 const { staticMeshes, worldTriangles, triangleHash } = await import('../src/three/bake/static-set.js');
 const {
-  PROBE_WORLDS, PROBE_VERSION, PROBE_N, PROBE_LAYERS, PROBE_TOP, PROBE_TOP_FADE, ATLAS_W, ATLAS_H, atlasIndex, encodeRatio, sampleProbes
+  PROBE_WORLDS, PROBE_TILT_CAP, PROBE_VERSION, PROBE_N, PROBE_LAYERS, PROBE_TOP, PROBE_TOP_FADE, ATLAS_W, ATLAS_H, atlasIndex, encodeRatio, sampleProbes
 } = await import('../src/three/bake/probes.js');
 const { RATIO_FLOOR } = await import('./lib/probe-trace.mjs');
 
@@ -119,6 +119,7 @@ function checkProbes(name, dir, man, s, redo) {
     for (const col of [0, 1]) for (let c = 0; c < 3; c++) if (img.rgb[atlasIndex(col, k, i, j) + c] < floor) low++;
   }
   if (low) fail(`${name}: ${low} probe ratios under the floor ${RATIO_FLOOR}: a black patch (run ${redo})`);
+  if ((P.tiltCap ?? null) !== (PROBE_TILT_CAP[name] ?? null)) fail(`${name}: the manifest's tilt cap (${P.tiltCap}) is not PROBE_TILT_CAP's (${PROBE_TILT_CAP[name]}): run ${redo}`);
   if (!(P.hMax > P.hMin)) fail(`${name}: probe ground heights ${P.hMin}..${P.hMax} are not a range`);
   // Neutral where the grid does not reach: outside the square, and above its top (`probeFade`).
   const one = v => v.every(x => Math.abs(x - 1) < 1e-9);

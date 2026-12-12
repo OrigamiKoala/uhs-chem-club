@@ -84,6 +84,10 @@ function makeRenderer(forceWebGL) {
   // features (none assumed here) and for its shared bind groups (undefined: each build keeps its own).
   r.hasFeature = () => false;
   r._bindings = undefined;
+  // An instanced mesh's matrices go in a uniform buffer when they fit and in vertex buffers when not (Instance.js),
+  // decided by the device's limit: WebGPU's default (and what this Mac reports), WebGL 2's guaranteed minimum.
+  r.backend.capabilities ??= {};
+  r.backend.capabilities.getUniformBufferLimit = () => (forceWebGL ? 16384 : 65536);
   return r;
 }
 /*
@@ -129,6 +133,25 @@ function fogNodeOf(f) {
 
 let built = 0;
 let compiled = 0;
+
+/**
+ * How many vertex buffers a built object binds, counted as RenderObject.getAttributes does (an interleaved buffer
+ * once). WebGPU allows 8 (maxVertexBuffers on every adapter seen); past that the pipeline is rejected and three skips
+ * the object silently every frame. The post pass's motion output adds the previous instance matrices to an instanced
+ * mesh, so Ligar's scrub (8 buffers) vanished only with the effects on.
+ */
+const MAX_VERTEX_BUFFERS = 8;
+function vertexBuffers(b, object) {
+  const bufs = new Set();
+  for (const na of b.getAttributesArray()) {
+    let a;
+    if (na.node && na.node.attribute) a = na.node.getObjectAttribute ? na.node.getObjectAttribute(object) : na.node.attribute;
+    else a = object.geometry?.getAttribute(na.name);
+    if (!a) continue;
+    bufs.add(a.isInterleavedBufferAttribute ? a.data : a);
+  }
+  return bufs.size;
+}
 function buildOne(renderer, object, scene, camera, label) {
   const b = renderer.backend.createNodeBuilder(object, renderer);
   b.scene = scene;
@@ -300,8 +323,11 @@ const WORLDS = {
  * WARM-UP REACHES EVERYTHING. stage.warmWorld builds a world's shaders through warmCompile (gpu/renderer.js), which
  * must build every visible object whatever the camera faces (three's compileAsync frustum-culls), a slice at a
  * time, and put the scene back exactly. Checked with a stand-in renderer that records what each call would build.
+ *
+ * It must also never run two compiles at once (each keeps up to 16 GPU pipelines compiling: 18 side by side held 40
+ * in flight and froze the whole computer while a world loaded), even when two warm-ups are asked for together.
  */
-const { warmCompile } = await import('../src/three/gpu/renderer.js');
+const { warmCompile, releaseLeftoverTarget } = await import('../src/three/gpu/renderer.js');
 let warmChecked = false;
 async function checkWarm(place, scene) {
   const drawn = o => o.isMesh || o.isPoints || o.isLine || o.isSprite;
@@ -312,19 +338,50 @@ async function checkWarm(place, scene) {
   const before = snap();
   const got = new Set();
   let culled = 0;
+  let active = 0, maxActive = 0;
   const fake = {
     _initialized: true,
     compileAsync(s) {
       const vis = o => { if (!o.visible) return; if (drawn(o)) { if (o.frustumCulled) culled++; got.add(o); } o.children.forEach(vis); };
       vis(s);
-      return Promise.resolve();
+      active++;
+      maxActive = Math.max(maxActive, active);
+      return new Promise(r => setTimeout(r, 1)).then(() => { active--; });
     }
   };
-  await warmCompile(fake, scene, camera);
+  // Two warm-ups asked for together (a world and the ship's shell on it, say).
+  await Promise.all([warmCompile(fake, scene, camera), warmCompile(fake, scene, camera)]);
+  if (maxActive > 1) fail(`${place}: warmCompile ran ${maxActive} compileAsync calls at once (one at a time, or the GPU process floods)`);
   const missing = [...want].filter(o => !got.has(o)).length;
   if (missing) fail(`${place}: warmCompile left ${missing} of ${want.size} objects unbuilt`);
   if (culled) fail(`${place}: warmCompile handed ${culled} objects to compileAsync with frustum culling on (they would be skipped)`);
   if (snap() !== before) fail(`${place}: warmCompile did not put the scene back as it was`);
+}
+
+/*
+ * NO TARGET LEFT BOUND AT THE START OF A FRAME. r187's compileAsync, given a compile started with a render target bound
+ * (warmCompile binds the post pass's), re-binds it after each later slice. Left bound, every draw went offscreen and the
+ * screen froze on its last frame (the voyage stuck on the helm). createRendererNow wraps the animation loop with
+ * releaseLeftoverTarget; this checks that function and that the wrap is there.
+ */
+{
+  const calls = [];
+  const fakeR = {
+    _precompilationState: null, rt: { leaked: true }, mrt: { leaked: true },
+    getRenderTarget() { return this.rt; }, getMRT() { return this.mrt; },
+    setRenderTarget(t) { calls.push('rt'); this.rt = t; }, setMRT(m) { calls.push('mrt'); this.mrt = m; }
+  };
+  releaseLeftoverTarget(fakeR);
+  if (fakeR.rt !== null || fakeR.mrt !== null) fail('releaseLeftoverTarget did not unbind a leftover render target and MRT');
+  fakeR.rt = { slice: true }; fakeR._precompilationState = {};
+  releaseLeftoverTarget(fakeR);
+  if (fakeR.rt === null) fail('releaseLeftoverTarget unbound the target of a compile slice that is still open');
+  const src = fs.readFileSync(path.join(ROOT, 'src/three/gpu/renderer.js'), 'utf8');
+  if (!/renderer\.setAnimationLoop = [^\n]*releaseLeftoverTarget\(renderer\)/.test(src)) {
+    fail('createRendererNow no longer releases a leftover render target at the start of each frame (gpu/renderer.js)');
+  }
+  const R = fs.readFileSync(path.join(ROOT, 'node_modules/three/src/renderers/common/Renderer.js'), 'utf8');
+  if (!/_precompilationState/.test(R)) fail('three no longer has _precompilationState: re-check releaseLeftoverTarget (gpu/renderer.js)');
 }
 
 /*
@@ -333,7 +390,7 @@ async function checkWarm(place, scene) {
  * targets than the pass has is a WebGPU validation error: the object would not draw), and the last full-screen draw
  * must copy the finished picture without tone mapping it a second time.
  */
-const { PostEffects } = await import('../src/three/gpu/post.js');
+const { PostEffects, enterScenePass } = await import('../src/three/gpu/post.js');
 let postBuilt = 0;
 /** How many colour targets a WGSL fragment shader writes: the @location fields of the struct its main returns. */
 function wgslOutputs(code) {
@@ -350,9 +407,9 @@ function checkPost(place, scene, camera) {
     post.enabled = true;
     const chain = post.chainFor(scene, camera);
     if (!chain) { fail(`${place}: post effects could not be made (${api})`); continue; }
-    const rt = r.getRenderTarget(), mrtWas = r.getMRT();
-    r.setRenderTarget(chain.scenePass.renderTarget);
-    r.setMRT(chain.scenePass.getMRT());
+    // Bound as a draw of the pass binds it (target, MRT, the occlusion context): gpu/post.js enterScenePass.
+    const leave = enterScenePass(r, chain.scenePass, null);
+    if (!r.contextNode?.value?.getAO) fail(`${place}: the post pass does not give its materials the occlusion context (getAO, gpu/post.js)`);
     const seen = new Set();
     try {
       scene.traverse(o => {
@@ -365,6 +422,8 @@ function checkPost(place, scene, camera) {
           let b;
           try { b = buildOne(r, probe, scene, camera, label); } catch (e) { fail(`${label}: ${String(e.message || e).split('\n')[0]}`); continue; }
           postBuilt++;
+          const nBuf = vertexBuffers(b, probe);
+          if (nBuf > MAX_VERTEX_BUFFERS) fail(`${label} binds ${nBuf} vertex buffers (WebGPU allows ${MAX_VERTEX_BUFFERS}): the object is never drawn with the effects on. Interleave per-instance data (instanceColumns, gpu/patch.js)`);
           const writesAll = r === gpu ? wgslOutputs(b.fragmentShader) >= 3 : /location\s*=\s*2\s*\)\s*out/.test(b.fragmentShader);
           if (!writesAll && verbose) console.log(label, b.fragmentShader);
           if (!writesAll) fail(`${label} writes fewer than the pass's three targets (colour, normal, motion): see the MRT step in gpu/renderer.js setupOutput`);
@@ -380,8 +439,25 @@ function checkPost(place, scene, camera) {
         }
       });
     } finally {
-      r.setRenderTarget(rt);
-      r.setMRT(mrtWas);
+      leave();
+    }
+    // The occlusion reaches a lit material's ambient light: its pass build samples one texture more than the same
+    // build without the pass's context (the GTAO result). Planted fault: `scenePass.contextNode` left null.
+    if (r === gpu) {
+      let lit = null;
+      scene.traverse(o => { if (!lit && o.isMesh && !o.isInstancedMesh && o.material?.isMeshStandardMaterial && !o.material.transparent) lit = o; });
+      if (lit) {
+        const count = code => (code.match(/textureSample/g) || []).length;
+        const leave2 = enterScenePass(r, chain.scenePass, null);
+        let withAo, without;
+        try {
+          withAo = count(buildOne(r, lit, scene, camera, 'ao probe').fragmentShader);
+          const ctx = r.contextNode;
+          r.contextNode = W.context ? W.context() : TSL.context();
+          try { without = count(buildOne(r, lit, scene, camera, 'ao probe (no context)').fragmentShader); } finally { r.contextNode = ctx; }
+        } finally { leave2(); }
+        if (!(withAo > without)) fail(`${place}: a lit material in the post pass does not read the occlusion (${withAo} samples with the pass's context, ${without} without): gpu/post.js builtinAOContext`);
+      }
     }
     if (r === gpu) {
       try {
@@ -430,7 +506,8 @@ for (const [name, [file, cls]] of Object.entries(WORLDS)) {
     checkProbePatch(name, world.scene);
     total += checkScene(name, world.scene, camera);
     if (!warmChecked) { warmChecked = true; await checkWarm(name, world.scene); }
-    if (!postChecked.size || args.includes('--post-all')) { postChecked.add(name); checkPost(name, world.scene, camera); }
+    // Every world: a pipeline that builds for the screen can still be rejected in the pass (vertex buffers).
+    postChecked.add(name); checkPost(name, world.scene, camera);
   } catch (e) {
     fail(`${name}: could not build (${String(e.message || e).split('\n')[0]})`);
     if (verbose) console.error(e.stack);

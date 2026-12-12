@@ -20,7 +20,44 @@
 export function paceShadow(sun, moved, { live = false, every = 3 } = {}) {
   if (!sun.castShadow) return;
   sun.userData.shadowTick = ((sun.userData.shadowTick || 0) + 1) % every;
-  sun.shadow.autoUpdate = moved || live || !sun.shadow.map || sun.userData.shadowTick === 0;
+  sun.shadow.autoUpdate = moved || live || !sun.shadow.map || sun.userData.shadowTick === 0 || castersMoved(sun);
+}
+
+/*
+ * A CREW MEMBER'S SHADOW MOVES WITH THEM, NOT TWICE A SECOND.
+ * Most worlds re-draw the map one frame in 30 while the player stands still, because it once held every caster in
+ * the world. Since the bake (bake/runtime.js) the fixed scenery casts from its own map and the live one holds only
+ * what can move: crew, movers, doors, bench parts. So a crew member walking past a standing player had a shadow that
+ * jumped every half second (the flicker), while re-drawing the few live casters costs little. Now the map is re-drawn
+ * on any frame where a live caster moved, appeared or went, and every other frame while an animated body (a skinned
+ * mesh) casts; the list of live casters is re-read every LIST_EVERY frames.
+ */
+const LIST_EVERY = 60;
+function sceneOf(o) { while (o.parent) o = o.parent; return o; }
+function shown(o) { for (let n = o; n; n = n.parent) if (!n.visible) return false; return true; }
+export function castersMoved(sun) {
+  const scene = sceneOf(sun);
+  if (!scene.isScene) return false;
+  const st = sun.userData.casterPace || (sun.userData.casterPace = { list: [], age: LIST_EVERY, h: NaN });
+  if (++st.age >= LIST_EVERY) {
+    st.age = 0;
+    st.list = [];
+    scene.traverse(o => { if (o.castShadow && (o.isMesh || o.isLine || o.isPoints)) st.list.push(o); });
+  }
+  let h = 0, animated = false;
+  for (let i = 0; i < st.list.length; i++) {
+    const o = st.list[i];
+    if (!o.castShadow || !o.parent || !shown(o)) continue;
+    if (o.isSkinnedMesh) animated = true;
+    const e = o.matrixWorld.elements;
+    h += (i + 1.5) * (e[0] * 1.3 + e[2] * 2.1 + e[5] * 2.9 + e[8] * 3.7 + e[12] * 5.3 + e[13] * 7.1 + e[14] * 9.7);
+    if (o.isInstancedMesh) h += (i + 1) * (o.count * 1.37 + o.instanceMatrix.version * 0.71);
+  }
+  const changed = h !== st.h;
+  st.h = h;
+  // A body standing still and only breathing or gesturing: every other frame is enough to follow it.
+  st.tick = (st.tick || 0) + 1;
+  return changed || (animated && st.tick % 2 === 0);
 }
 
 /** Re-arm the shadow after each render of `scene`, so pacing only lasts one frame. */

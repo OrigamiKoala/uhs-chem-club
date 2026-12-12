@@ -7,9 +7,10 @@
 import * as THREE from "three";
 import { noteStageFrame, holdLoading, runWithLoading } from "../ui/loading-screen.js";
 import { tierManager, tierAtLeast, isTouchPrimary } from "./tier.js";
-import { installBake } from "./bake/runtime.js";
+import { installBake, setSunNoise } from "./bake/runtime.js";
+import { balanceDaylight } from "./daylight.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
-import { createRenderer, warmCompile } from "./gpu/renderer.js";
+import { createRenderer, warmCompile, uploadTextures } from "./gpu/renderer.js";
 import { PostEffects } from "./gpu/post.js";
 import { CameraRig, SHIP_ANCHORS } from "./camera-rig.js";
 import { ShipInterior } from "./ship.js";
@@ -959,37 +960,31 @@ class Stage {
     // Light the fixed scenery from its bake before compiling, so the compiled programs are the ones drawn (bake/runtime.js).
     if (world?.scene && key && r) {
       try { installBake(world, r, key); } catch (e) { console.warn(`bake not applied to ${key}; lighting stays live:`, e?.message || e); }
+      // The sun and sky set to the world's real balance, measured from its own sky (daylight.js). Lights are
+      // uniforms, so nothing built above is built again; the exposure follows if the player is already there.
+      balanceDaylight(world, r, key).then((d) => {
+        if (d && this.renderer && this.activeWorld === world) this.renderer.toneMappingExposure = this.exposureFor(key);
+      }).catch(() => {});
     }
     if (world?.scene && r?.compileAsync) {
       // When the loading plate is up, it stays up until the programs are linked,
       // so the first frame on the ground does not stall waiting for them. Every object, not only what the
       // ship's camera happens to face, a slice at a time (gpu/renderer.js warmCompile).
       holdLoading(warmCompile(r, world.scene, this.camera).catch(() => {}));
+      // The voyage draws the world plainly on the way down and the post effects draw it once the player is on
+      // the ground, and the two are different builds. Before 2026-12-12 only the pass's was made, so every material
+      // in the world was built on the frames of the descent, all at once, and the whole computer stalled while the
+      // ship landed. The plain build is queued after the pass's (a world entered without a flight never draws it,
+      // so the plate does not wait for it); both finish in the flight's first seconds in space.
+      if (this.post?.enabled && !this.post.failed) warmCompile(r, world.scene, this.camera, world.scene, { screen: true }).catch(() => {});
     }
     // Compiling leaves textures to be sent to the GPU on the first frame they are drawn, which is the
-    // first frame on the ground. A world's own textures are small canvases; they go up now, in flight.
-    if (world?.scene && r?.initTexture) {
-      const seen = new Set();
-      world.scene.traverse((o) => {
-        const mats = o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : [];
-        for (const m of mats) {
-          for (const key in m) {
-            const t = m[key];
-            if (t && t.isTexture && !seen.has(t)) seen.add(t);
-          }
-          if (m.uniforms) for (const u of Object.values(m.uniforms)) if (u?.value?.isTexture) seen.add(u.value);
-        }
-      });
-      for (const t of seen) {
-        if (t.isRenderTargetTexture || t.isDepthTexture || t.isFramebufferTexture || t.isVideoTexture) continue;
-        if (!(t.image?.width > 0 || t.image?.data)) continue;
-        try { r.initTexture(t); } catch (e) { /* drawn later instead */ }
-      }
-    }
+    // first frame on the ground. A world's own textures go up now, in flight, a few a frame (gpu/renderer.js).
+    if (world?.scene && r?.initTexture) uploadTextures(r, world.scene);
     return world;
   }
 
-  exposureFor(key) {
+  baseExposureFor(key) {
     if (key === "tallow") return TALLOW_EXPOSURE;
     if (key === "ligar") return LIGAR_EXPOSURE;
     if (key === "lanternfall") return LANTERNFALL_EXPOSURE;
@@ -1006,6 +1001,11 @@ class Stage {
     if (key === "cinderhalo") return CINDERHALO_EXPOSURE;
     if (key === "erebus") return EREBUS_EXPOSURE;
     return SHIP_EXPOSURE;
+  }
+
+  /** The world's exposure, raised by what its daylight balance took from the shade (daylight.js). */
+  exposureFor(key) {
+    return this.baseExposureFor(key) * (this.builtWorld(key)?.daylight?.gain ?? 1);
   }
 
   /**
@@ -1110,7 +1110,7 @@ class Stage {
     this.worldFor("erebus");
     this.mode = "world";
     this.activeWorld = this.worldScene;
-    if (this.renderer) this.renderer.toneMappingExposure = EREBUS_EXPOSURE;
+    if (this.renderer) this.renderer.toneMappingExposure = this.exposureFor("erebus");
 
     if (this.worldScene && this._arrivalHold === this.worldScene) {
       // Walked here down the Avalon's ramp: they are already standing on it.
@@ -1413,7 +1413,7 @@ class Stage {
     this.activeWorld = world;
 
     if (!world) return;
-    if (this.renderer) this.renderer.toneMappingExposure = exposure;
+    if (this.renderer) this.renderer.toneMappingExposure = exposure * (world.daylight?.gain ?? 1);
 
     // Keep the Avalon parked on the world's pad even on a direct URL load / page reload.
     if (world.scene?.name) this.voyage?.ensureParkedOnWorld(world.scene.name, world);
@@ -1812,7 +1812,15 @@ class Stage {
 
   /** One scene to the screen: through the post effects when they are on, else plainly. */
   draw(scene, camera) {
-    if (!this.post?.render(scene, camera)) this.renderer.render(scene, camera);
+    // The static sun map near the player is redrawn when they have walked far enough (bake/runtime.js).
+    scene.userData.bakeFollow?.(camera);
+    // The sun maps' taps turn each frame only when TRAA is there to average them (bake/runtime.js).
+    const post = Boolean(this.post?.enabled && !this.post.failed);
+    setSunNoise(post, this.renderer.info.frame);
+    if (!post || !this.post.render(scene, camera)) {
+      setSunNoise(false, 0);
+      this.renderer.render(scene, camera);
+    }
   }
 
   render(now) {

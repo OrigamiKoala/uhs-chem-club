@@ -31,7 +31,7 @@ import { fileURLToPath } from 'node:url';
 import { bakeScene, BAKE_WORLDS, BAKE_SQUARE, BAKE_VERSION, sunDirection, sunToSky } from './lib/bake-scene.mjs';
 import { encodePNG } from './lib/png.mjs';
 import {
-  PROBE_WORLDS, PROBE_N, PROBE_LAYERS, PROBE_CELL, PROBE_BIAS, ATLAS_W, ATLAS_H, LUM, encodeRatio, atlasIndex, layerHeight, PROBE_VERSION
+  PROBE_WORLDS, PROBE_TILT_CAP, PROBE_N, PROBE_LAYERS, PROBE_CELL, PROBE_BIAS, ATLAS_W, ATLAS_H, LUM, encodeRatio, atlasIndex, layerHeight, PROBE_VERSION
 } from '../src/three/bake/probes.js';
 
 const THREE = await import('three');
@@ -245,6 +245,7 @@ async function bakeProbes(name, s, dir) {
     n: N, layers: K, cell: PROBE_CELL, bias: PROBE_BIAS,
     layerHeights: Array.from({ length: K }, (_, k) => +layerHeight(k).toFixed(3)),
     hMin: +hMin.toFixed(3), hMax: +hMax.toFixed(3),
+    ...(PROBE_TILT_CAP[name] != null ? { tiltCap: PROBE_TILT_CAP[name] } : {}),
     rays: PROBE_RAYS,
     hash: s.hash,
     probes: counts,

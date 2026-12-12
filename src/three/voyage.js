@@ -55,6 +55,7 @@ import {
 } from 'three/tsl';
 import { noise127 } from './gpu/tsl-lib.js';
 import { warmCompile } from "./gpu/renderer.js";
+import { setSunNoise } from "./bake/runtime.js";
 import { createPlanetMaterial, createAtmosphereShell } from "./materials/celestial.js";
 import { doorways, roomAt, ROOMS, HULL, AIRLOCK_HATCH } from "./ship-rooms.js";
 import { SHIP_GRAPH } from "./ship-graph.js";
@@ -546,6 +547,24 @@ export class Voyage {
     this.veil = makeVeil();
   }
 
+  /**
+   * The voyage draws space, the ship's interior and the world outside plainly to the screen, but with the post
+   * effects on, the ship is otherwise drawn through their pass, a different build. Unbuilt, the interior's every
+   * material was built on the first frames of the first flight. Built here, before the destination world (whose own
+   * plain build `stage.warmWorld` asks for), queued on the renderer one at a time (gpu/renderer.js warmCompile).
+   */
+  _warmPlainDraws() {
+    const st = this.stage;
+    const r = st.renderer;
+    if (!r?.compileAsync) return;
+    this._ensureSpace();
+    warmCompile(r, this.space.scene, st.camera, this.space.scene, { screen: true }).catch(() => {});
+    if (!this._shipPlainWarm && st.shipScene && st.post?.enabled) {
+      this._shipPlainWarm = true;
+      warmCompile(r, st.shipScene, st.camera, st.shipScene, { screen: true }).catch(() => {});
+    }
+  }
+
   _planetFor(key) {
     if (this._planets[key]) return this._planets[key];
     const def = DESTINATIONS[key].planet;
@@ -589,10 +608,13 @@ export class Voyage {
   /** Everything a destination needs before the ship can fly to it. */
   _prepare(target) {
     const def = DESTINATIONS[target.key];
-    const world = this.stage.worldFor(target.key);
-    if (!def || !world) return null;
-    const landing = solveLanding(world, landingPrefsFor(world));
+    if (!def) return null;
+    // The planet, space and the ship's own interior are on screen before the world is: built first.
     this._planetFor(target.key);
+    this._warmPlainDraws();
+    const world = this.stage.worldFor(target.key);
+    if (!world) return null;
+    const landing = solveLanding(world, landingPrefsFor(world));
     return {
       key: target.key, def, world, landing,
       hash: target.hash || def.hash,
@@ -1577,6 +1599,7 @@ export class Voyage {
     }
 
     const scene = this.exterior === 'world' && this.extWorld ? this.extWorld.scene : this.space?.scene;
+    setSunNoise(false, 0); // drawn plainly: no TRAA to average the sun maps' turned taps
     const baseExposure = renderer.toneMappingExposure;
     const autoClear = renderer.autoClear;
     renderer.autoClear = false;

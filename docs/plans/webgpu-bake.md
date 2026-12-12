@@ -291,7 +291,7 @@ prompts for 3 and 4, commit when green.
 ## Scenery bake: the probe grid (2026-12-12, sixth session)
 
 Prompt: `docs/plans/prompt-scenery-bake.md` (realism change 3). Owner, mid-session: do it for every Learn world, not
-Tallow alone. Erebus is not a Learn world and keeps its lighting as it was (no grid; its shader is unchanged).
+Tallow alone. Erebus was left out here and got its grid in the seventh session (below).
 
 ### What was built
 
@@ -409,3 +409,70 @@ that today already lights right). The remaining leaks were looked at: a deck sea
 Unchanged: draws and triangles (the grid adds no geometry), headless build and update time (within noise of the
 "Before" run), shader builds (all places 510, as before). Added: 7 texture reads per lit fragment, and one 358–852 KB
 fetch per landing. Frame time on a GPU: not measured (no browser testing; nothing here has been drawn on a GPU).
+
+## Erebus probe grid and sharp static shadows (2026-12-12, seventh session)
+
+Prompt: `docs/plans/prompt-scenery-bake.md` for Erebus. The owner also reported blocky scenery shadows on Erebus
+(a screenshot of the skeleton's ribs: stair-stepped shadow stripes on the sand).
+
+### The blocky shadows (every world, not only Erebus)
+
+Cause, measured: the static sun map (`bake/runtime.js`) is one 2048² depth map over the whole 220 m square, read
+with **nearest** filtering. Erebus's sun is 17° up, so its texels land on the sand as 15 x 20 cm cells (Tallow's
+15 x 17 cm). The skeleton's ribs are 10-20 cm thick, so their shadows came out as staircases of whole texels. Three's
+own live shadow map uses linear (hardware PCF) filtering; ours did not.
+
+Fix, in `bake/runtime.js`:
+
+- **Filtered compares.** Both static maps' depth textures use `LessEqualCompare` with linear filtering where the
+  device has compare filtering (`Compatibility.TEXTURE_COMPARE`, as three's PCF shadow map does): each of the five
+  taps is a 2x2 PCF. The surface is lifted two texels along its normal (was 1.5), because the filter reaches further.
+- **A near map.** A second 2048² static map over a disc round the player (radius: the live shadow box's half-size
+  plus 20 m, held to 40-90 m; Erebus 75 m, so 7 x 4 cm texels). Redrawn, static casters only, when the player has
+  walked 20 m from where it was last drawn (`bake.follow`, called from `Stage.draw` through `scene.userData.bakeFollow`).
+  Its sides keep one size and its centre moves in whole texels, so a redraw never shifts an edge. The far map is
+  read outside it; the two blend over the disc's outer 10 m. Cost: one more 2048² depth target (~16 MB GPU memory,
+  desktop T4 only) and one static-caster depth draw per 20 m walked. Without shadow maps (phones, low tiers) nothing
+  changes.
+
+### The probe grid on Erebus
+
+Erebus joins `PROBE_WORLDS`. Baked like the others (147 x 147 x 9, 192 rays, 24 s): 669 KB.
+
+First result (`node tools/inspect-probes.mjs erebus`): down and side faces far better than today, but up-facing
+faces slightly worse (0.11 against today's 0.09) with 63 up faces lit brighter than doing nothing. They cluster on
+rock shelves beside the tall sunlit cliff at about (-55, -35). Cause: under a 17° sun a sunlit cliff is two to three
+times brighter than the sky, so a level face at its foot truly gets about 1.5x (the probes read the 1.6 cap facing
+up, and the traced light agrees); but the ambient cube blends facings by the normal's squared components, so a top
+tilted away from the cliff still took half the level value (read 1.3-1.5, traced 1.05).
+
+**Departure: a per-world tilt cap** (`PROBE_TILT_CAP` in `bake/probes.js`, written into the manifest as
+`probes.tiltCap`, read by the shader and by `sampleProbes`): a face reads at most 1 + cap x (1 - its normal's up
+component). Erebus 0.3; absent for the other fourteen, whose data and shading are unchanged. A cap for every world
+was measured and rejected: 0.6 everywhere took Ligar's up-facing error from 0.09 to 0.11 (Ligar's bright up faces are
+real). `verify:bake` fails when a manifest's cap is not the table's (planted fault: caught).
+
+| Erebus, `inspect-probes` | up: grid / today / leaks | down | side |
+|---|---|---|---|
+| no cap | 0.11 / 0.09 / 63 | 0.07 / 0.33 / 0 | 0.10 / 0.18 / 181 |
+| cap 0.3 (shipped) | 0.08 / 0.09 / 0 | 0.07 / 0.33 / 0 | 0.10 / 0.18 / 112 |
+
+Spots (grid / traced at the grid point): alcove (-72.5, 4.9, 9.1) 0.21 / 0.20; overhang (43.7, 5.8, 6.4) 0.28 / 0.21;
+wall by bright ground (-30.8, 3.3, -31.6) 1.13 / 1.44 (held under by the cap; darker than the truth, never brighter);
+open face 1.14 / 1.00. The worst single misses are details under 1.5 m (a post's top under its cap, a small fitting
+at 0.9 m), which GTAO and the props' own AO cover. The slices show no seam or blotch; the dark corner in the side and
+down slices is a real cliff shadow on the sand (the ground bake has it too).
+
+Unchanged: draws 178, triangles 500k, build and update time (headless), the ground lightmap. Added: one 669 KB fetch
+on landing. Pictures: `tools/bake-previews/erebus/` (not committed).
+
+### State at hand-back
+
+- Passing: `verify:bake` (15 worlds, 15 with a grid), `verify:shaders erebus` (run before the concurrent session's
+  changes below).
+- Another session ("3D worlds photorealistic lighting") was editing the same checkout at the same time: `gpu/post.js`,
+  `gpu/renderer.js`, `stage.js`, `shadow-pace.js`, `voyage.js`, `daylight.js`, and `bake/runtime.js` on top of the
+  near map (rotating the PCF taps under TRAA). With its edits in progress, `npm run verify` failed in its files
+  (warm-up compile, `post.js` normals, the loading plate) and the pixel maps kept going stale. Not committed, not built:
+  the two sessions' changes share files and land together.
+- Never drawn on a GPU (no browser testing by rule).

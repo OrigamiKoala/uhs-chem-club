@@ -32,7 +32,7 @@
  * it), the column is interpolated bilinearly, the two layers round its height linearly, and the six ratios are
  * blended by the normal's squared components (an "ambient cube").
  *
- * Which worlds have probes: `PROBE_WORLDS` (the fourteen Learn worlds). `verify:bake` holds the list to the files.
+ * Which worlds have probes: `PROBE_WORLDS` (the fourteen Learn worlds and Erebus). `verify:bake` holds the list to the files.
  */
 
 import { BAKE_SQUARE } from './static-set.js';
@@ -40,11 +40,24 @@ import { BAKE_SQUARE } from './static-set.js';
 /** Worlds baked with a probe grid. */
 export const PROBE_WORLDS = Object.freeze([
   'tallow', 'lanternfall', 'ligar', 'bellows', 'ember', 'mirrowen', 'kettle',
-  'teeter', 'verdigris', 'brinewire', 'quicklight', 'lodestone', 'thornmere', 'cinderhalo'
+  'teeter', 'verdigris', 'brinewire', 'quicklight', 'lodestone', 'thornmere', 'cinderhalo',
+  'erebus'
 ]);
 
 /** Bump when the probes' method or encoding changes (`verify:bake` then reports every probe bake stale). */
 export const PROBE_VERSION = 7;
+
+/**
+ * The most a face tilted up may read over 1, per unit of (1 - its normal's up component): a face looking straight
+ * up reads at most 1, a wall at most 1 + the cap. Per world, absent = no cap. The six facings are blended by the
+ * normal's squared components (an ambient cube), which cannot tell where in a hemisphere the light comes from. Under
+ * Erebus's 17-degree sun a sunlit cliff is two to three times brighter than its sky, so a level face at its foot
+ * truly gets about 1.5x, and the blend handed half of that to rock tops tilted away from the cliff (traced 1.05,
+ * read 1.3-1.5). With 0.3, Erebus's up-facing error against traced light is 0.08 (0.11 without; 0.09 doing nothing)
+ * and no up face is lit brighter than doing nothing would. The bake writes the value into the manifest
+ * (`probes.tiltCap`), which the shader and `sampleProbes` read.
+ */
+export const PROBE_TILT_CAP = Object.freeze({ erebus: 0.3 });
 
 /** Probe columns per side of the square, and the spacing that gives. */
 export const PROBE_N = 147;
@@ -85,9 +98,9 @@ export const atlasIndex = (col, row, i, j) => (((row * PROBE_N + j) * ATLAS_W) +
 
 /**
  * Read the grid on the CPU exactly as the shader does: `rgb` the decoded atlas, `hMin`/`hMax` from the manifest,
- * `p` a world point on a surface, `n` its unit normal. Returns [r, g, b] ratios (1 = the live light unchanged).
+ * `tiltCap` from the manifest too (`PROBE_TILT_CAP`), `p` a world point on a surface, `n` its unit normal. Returns [r, g, b] ratios (1 = the live light unchanged).
  */
-export function sampleProbes(rgb, { hMin, hMax }, p, n, square = BAKE_SQUARE) {
+export function sampleProbes(rgb, { hMin, hMax, tiltCap }, p, n, square = BAKE_SQUARE) {
   const N = PROBE_N;
   const qx = p[0] + n[0] * PROBE_BIAS, qy = p[1] + n[1] * PROBE_BIAS, qz = p[2] + n[2] * PROBE_BIAS;
   const W = square.maxX - square.minX, D = square.maxZ - square.minZ;
@@ -110,7 +123,8 @@ export function sampleProbes(rgb, { hMin, hMax }, p, n, square = BAKE_SQUARE) {
   const fx = n[0] > 0 ? lay(0, 0) : lay(0, 1);
   const fy = n[1] > 0 ? lay(0, 2) : lay(1, 0);
   const fz = n[2] > 0 ? lay(1, 1) : lay(1, 2);
-  const L = n[0] * n[0] * fx + n[1] * n[1] * fy + n[2] * n[2] * fz;
+  let L = n[0] * n[0] * fx + n[1] * n[1] * fy + n[2] * n[2] * fz;
+  if (tiltCap != null) L = Math.min(L, 1 + tiltCap * Math.max(0, 1 - n[1]));
   // The tint is the colour of what comes from the sides and below: none on a face looking straight up.
   const tw = Math.min(1, Math.max(0, 1 - n[1]));
   const tr = 1 + (lay(2, 0) - 1) * tw, tb = 1 + (lay(2, 1) - 1) * tw, tg = tintGreen(tr, tb);

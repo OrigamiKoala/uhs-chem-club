@@ -115,6 +115,8 @@ export function createRendererNow({
   renderer.userData = { inlineOutput: { toneMapping: mapping } };
   renderer.toneMapping = THREE.NoToneMapping;
   renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
+  const setLoop = renderer.setAnimationLoop.bind(renderer);
+  renderer.setAnimationLoop = (cb) => setLoop(cb ? (...a) => { releaseLeftoverTarget(renderer); return cb(...a); } : null);
   let failed = false;
   renderer.ready = renderer.init().catch(e => { failed = true; console.warn('3D view could not start:', e?.message || e); });
 
@@ -144,6 +146,25 @@ export function createRendererNow({
   const setClear = renderer.setClearColor.bind(renderer);
   renderer.setClearColor = (color, a = 1) => setClear(new THREE.Color(color).convertLinearToSRGB(), a);
   return renderer;
+}
+
+/**
+ * KEEP A BACKGROUND COMPILE FROM STEALING THE SCREEN.
+ *
+ * Since r18x, `compileAsync` builds in slices spread over later frames. Around each slice it binds the target the
+ * work was queued for, and afterwards puts back the target that was bound when the WHOLE compile STARTED. warmCompile
+ * starts its compiles with the post effects' scene-pass target bound (so the world is built for the pass it will be
+ * drawn in), and several compiles run at once, so after their slices that pass target (and its MRT) was left bound.
+ * Every draw after it, the voyage's included, then went into that offscreen target and the screen kept its last
+ * frame: the trip looked frozen on the helm, the stars stayed up after landing, and the ground never appeared.
+ *
+ * Nothing in this app leaves a target bound between frames on purpose, and three ends every slice before it yields to
+ * the main thread, so no slice is open when a frame starts. So each frame starts with the screen bound.
+ */
+export function releaseLeftoverTarget(renderer) {
+  if (renderer._precompilationState) return;
+  if (renderer.getRenderTarget() !== null) renderer.setRenderTarget(null);
+  if (renderer.getMRT() !== null) renderer.setMRT(null);
 }
 
 /** Which backend a ready renderer runs on: 'webgpu' or 'webgl2'. */
@@ -178,12 +199,31 @@ const isDrawn = o => o.isMesh || o.isPoints || o.isLine || o.isSprite;
  * and was made again on the first frame.
  *
  * This builds every visible object under `root` (default: the whole scene) as part of `scene`, whatever the camera
- * sees, `slice` objects at a time with a frame between, so the main thread is never held for long. Objects hidden
- * on purpose stay unbuilt, as before. Resolves when every build and pipeline is ready.
+ * sees, `slice` objects at a time, so the main thread is never held for long. Objects hidden on purpose stay unbuilt,
+ * as before. Resolves when every build and pipeline is ready.
+ *
+ * WHICH BUILD. With the post effects on, a scene is drawn into their pass, and a build for the pass is not a build
+ * for the screen (other targets, the occlusion context). Built for the pass by default; `{ screen: true }` builds
+ * what a plain draw to the screen uses (the voyage draws the world and the ship that way on the way down).
+ *
+ * ONE SLICE AT A TIME, ONE WARM-UP AT A TIME. Each `compileAsync` keeps up to 16 GPU pipelines compiling at once.
+ * Started side by side (every slice of a world at once, plus the ship's shell and each crew body), a world had 18
+ * compiles and 40 pipelines in flight together: the browser's GPU process took every core and the whole computer
+ * stalled while a world loaded. Now each slice waits for the one before it, and warm-ups queue behind each other on
+ * their renderer, so no more than one slice's pipelines (at most 16, usually far fewer) compile at a time.
  */
 const _warmSize = new THREE.Vector2();
+const warmQueues = new WeakMap();
 
-export async function warmCompile(renderer, scene, camera, root = scene, { slice = 24 } = {}) {
+export function warmCompile(renderer, scene, camera, root = scene, opts = {}) {
+  if (!renderer?.compileAsync || !scene) return Promise.resolve();
+  const prev = warmQueues.get(renderer) || Promise.resolve();
+  const run = prev.then(() => warmCompileNow(renderer, scene, camera, root, opts)).catch(() => {});
+  warmQueues.set(renderer, run);
+  return run;
+}
+
+async function warmCompileNow(renderer, scene, camera, root, { slice = 32, screen = false } = {}) {
   if (!renderer?.compileAsync || !scene) return;
   // Before the backend is up compileAsync awaits it first, and the scene would be put back before it was read.
   if (renderer._initialized === false) await renderer.init();
@@ -207,22 +247,11 @@ export async function warmCompile(renderer, scene, camera, root = scene, { slice
   if (borrowed) scene.remove(borrowed);
   root.visible = rootWasVisible;
 
-  // With the post effects on, the scene is drawn into their pass (several targets), whose builds differ from the
-  // screen's: build those, set up as PassNode.compileAsync does.
-  const pass = renderer.userData?.postPass?.(scene, camera) ?? null;
-  const enterPass = () => {
-    if (!pass) return () => {};
-    const rt = renderer.getRenderTarget(), m = renderer.getMRT();
-    pass.renderTarget.samples = pass.options.samples === undefined ? renderer.samples : pass.options.samples;
-    pass.renderTarget.texture.type = renderer.getOutputBufferType();
-    renderer.getDrawingBufferSize(_warmSize);
-    pass.setSize(_warmSize.width, _warmSize.height);
-    renderer.setRenderTarget(pass.renderTarget);
-    renderer.setMRT(pass.getMRT());
-    return () => { renderer.setRenderTarget(rt); renderer.setMRT(m); };
-  };
+  // With the post effects on, the scene is drawn into their pass (several targets, the occlusion context), whose
+  // builds differ from the screen's: build those (gpu/post.js enterScenePass), unless asked for the screen's.
+  renderer.getDrawingBufferSize?.(_warmSize);
+  const enterPass = () => (screen ? null : renderer.userData?.enterPostPass?.(scene, _warmSize)) || (() => {});
 
-  const pending = [];
   for (let i = 0; i < targets.length; i += slice) {
     const batch = targets.slice(i, i + slice);
     const keep = new Set();
@@ -239,8 +268,9 @@ export async function warmCompile(renderer, scene, camera, root = scene, { slice
     for (const o of batch) if (o.frustumCulled) { o.frustumCulled = false; culled.push(o); }
     // compileAsync projects and builds synchronously before its first await, so the scene is put back at once.
     const leavePass = enterPass();
+    let done;
     try {
-      pending.push(renderer.compileAsync(scene, camera).catch(() => {}));
+      done = renderer.compileAsync(scene, camera).catch(() => {});
     } finally {
       leavePass();
       for (const o of hidden) o.visible = true;
@@ -248,7 +278,46 @@ export async function warmCompile(renderer, scene, camera, root = scene, { slice
       root.visible = rootWasVisible;
       if (borrowed) scene.remove(borrowed);
     }
-    if (i + slice < targets.length) await new Promise(r => setTimeout(r, 0));
+    await done;
   }
-  await Promise.all(pending);
+}
+
+/**
+ * SEND A WORLD'S TEXTURES TO THE GPU A FEW AT A TIME.
+ *
+ * A texture is uploaded (and its mipmaps made, by GPU draws) the first time it is drawn. warmWorld used to send a
+ * whole world's up in one go, a hundred or more maps of up to 2048x2048 in a single task: the GPU queue filled at
+ * once and the screen (the whole machine's, on a Mac) stopped for it while the ship was in flight. Now they go up
+ * about four million texels a frame (one 2048 map, or a dozen small ones), in the frames the voyage spends in space.
+ * Render targets, depth, video and textures with no image yet are left to be sent when they are drawn.
+ */
+const UPLOAD_TEXELS_PER_FRAME = 4.2e6;
+export function uploadTextures(renderer, root) {
+  if (!renderer?.initTexture || !root) return Promise.resolve();
+  const seen = new Set();
+  const add = t => { if (t && t.isTexture) seen.add(t); };
+  root.traverse((o) => {
+    const mats = o.material ? (Array.isArray(o.material) ? o.material : [o.material]) : [];
+    for (const m of mats) {
+      for (const k in m) add(m[k]);
+      if (m.uniforms) for (const u of Object.values(m.uniforms)) add(u?.value);
+    }
+  });
+  const queue = [...seen].filter(t => !(t.isRenderTargetTexture || t.isDepthTexture || t.isFramebufferTexture || t.isVideoTexture) &&
+    (t.image?.width > 0 || t.image?.data));
+  const next = typeof requestAnimationFrame === 'function' ? requestAnimationFrame : null;
+  if (!next) return Promise.resolve();
+  return new Promise((resolve) => {
+    const step = () => {
+      let budget = UPLOAD_TEXELS_PER_FRAME;
+      while (queue.length && budget > 0) {
+        const t = queue.shift();
+        const w = t.image?.width || 1, h = t.image?.height || 1;
+        budget -= w * h * (t.generateMipmaps === false ? 1 : 1.34);
+        try { renderer.initTexture(t); } catch (e) { /* drawn later instead */ }
+      }
+      if (queue.length) next(step); else resolve();
+    };
+    next(step);
+  });
 }

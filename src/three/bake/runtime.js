@@ -31,7 +31,8 @@
 import * as THREE from 'three';
 import { RenderTarget, MeshBasicNodeMaterial } from 'three/webgpu';
 import {
-  Fn, float, vec2, vec3, vec4, uniform, texture, positionWorld, select, clamp, max, min, floor, sqrt, mix, dot, faceDirection
+  Fn, float, vec2, vec3, vec4, uniform, texture, positionWorld, select, clamp, max, min, floor, sqrt, mix, dot, faceDirection,
+  screenCoordinate, fract, cos, sin
 } from 'three/tsl';
 import { addPatch, hasPatch } from '../gpu/patch.js';
 import { surfaceNormalWorld } from '../gpu/tsl-lib.js';
@@ -39,6 +40,15 @@ import { staticMeshes, isGround, BAKE_SQUARE } from './static-set.js';
 import {
   PROBE_WORLDS, PROBE_N, PROBE_LAYERS, PROBE_BIAS, PROBE_EDGE_FADE, PROBE_TOP, PROBE_TOP_FADE, PROBE_VERSION, LUM
 } from './probes.js';
+
+/**
+ * The turn of the sun maps' taps: x is 1 while TRAA is drawing (the stage sets it each frame, `setSunNoise`), y the
+ * frame's step. One node for every bake, so it never splits a shared build.
+ */
+const SUN_NOISE = uniform(new THREE.Vector2(0, 0));
+export function setSunNoise(on, frame) {
+  SUN_NOISE.value.set(on ? 1 : 0, frame % 64);
+}
 
 const LIT = m => m && !m.isNodeMaterial && (m.isMeshStandardMaterial || m.isMeshLambertMaterial || m.isMeshPhongMaterial) && !m.userData.noBake;
 
@@ -90,10 +100,18 @@ export function installBake(world, renderer, key, { mapSize = 2048, check = fals
     lmScale: uniform(new THREE.Vector2(1 / sq, 1 / (S.maxZ - S.minZ))),
     lmOrigin: uniform(new THREE.Vector2(S.minX, S.minZ))
   };
-  const rt = new RenderTarget(mapSize, mapSize, { depthBuffer: true });
-  rt.depthTexture = new THREE.DepthTexture(mapSize, mapSize);
-  rt.depthTexture.compareFunction = THREE.LessCompare;
+  const rt = depthTarget(renderer, mapSize);
   const depthNode = texture(rt.depthTexture);
+  // The near map: the same static casters, sharp, in a disc round the player (see `followNear`).
+  const NR = {
+    matrix: uniform(new THREE.Matrix4()),
+    on: uniform(0),
+    texel: uniform(0.1),
+    centre: uniform(new THREE.Vector2()),
+    radius: uniform(0)
+  };
+  const nearRt = check ? null : depthTarget(renderer, mapSize);
+  const nearDepthNode = texture(nearRt ? nearRt.depthTexture : rt.depthTexture);
   const lmTexture = texture(neutralTexture());
   // The probe grid: until it loads (`P.on` 0) every material reads 1.
   const hasProbes = PROBE_WORLDS.includes(key);
@@ -102,16 +120,19 @@ export function installBake(world, renderer, key, { mapSize = 2048, check = fals
     origin: uniform(new THREE.Vector2(S.minX, S.minZ)),
     size: uniform(new THREE.Vector2(sq, S.maxZ - S.minZ)),
     hMin: uniform(0),
-    hRange: uniform(1)
+    hRange: uniform(1),
+    tiltCap: uniform(-1) // under 0: no cap, unless the manifest names one (probes.js, PROBE_TILT_CAP)
   };
   const probeTexture = texture(neutralTexture([128, 128, 128, 255]));
 
   // Shadow maps run only where the renderer has them on (desktop T4); elsewhere only the ground lightmap applies.
   const casters = sun.castShadow && renderer.shadowMap?.enabled ? statics.filter(o => o.castShadow) : [];
   let drawn = check;
+  let frame0 = null;
   if (casters.length && !check) {
     try {
-      drawn = drawStaticMap(renderer, scene, sun, casters, rt, U);
+      frame0 = drawStaticMap(renderer, scene, sun, casters, rt, U);
+      drawn = Boolean(frame0);
     } catch (e) {
       console.warn('static sun map not drawn; the scenery keeps casting live:', e?.message || e);
     }
@@ -122,18 +143,43 @@ export function installBake(world, renderer, key, { mapSize = 2048, check = fals
   }
 
   // ---------------------------------------------------------------- the lighting patch
-  // Visibility of the sun through the static scenery, from the static map: five compares round the point, lifted
-  // off its surface by a texel and a half so a face never shadows itself.
-  const staticVisibility = () => Fn(() => {
-    const p = positionWorld.add(surfaceNormalWorld().mul(U.texel.mul(1.5)));
-    const c = U.matrix.mul(vec4(p, 1.0)).toVar();
-    const z = select(U.zFlip.greaterThan(0.5), c.z.mul(2.0).sub(1.0), c.z).sub(0.0004);
+  // Visibility of the sun through the static scenery: five filtered compares (three in the far map) round the point (each one a 2x2
+  // hardware PCF where the device has compare filtering, so an edge is a ramp, not a staircase of texels), lifted
+  // off its surface by two texels so a face never shadows itself (the taps and the filter reach 2 texels out).
+  // Near the player the near map is read (texels of 4-8 cm); further out, the whole-square map (15-20 cm); the two
+  // blend over the near disc's outer 10 m so there is no seam.
+  //
+  // SOFT, AND STILL UNDER TRAA. The four outer taps sit on a circle (`spread` texels) turned by a different angle
+  // at every pixel and every frame (interleaved gradient noise). With TRAA on, the frames average to a smooth
+  // penumbra about as wide as the sun's own over a metre or two of shade; a fixed pattern left a stepped edge that
+  // TRAA's sub-pixel jitter made crawl (the flicker along every shadow edge). Without TRAA the pattern is not
+  // turned (`SUN_NOISE.x` 0), so no noise is left on screen.
+  const mapVisibility = (map, matrix, texel, spread, taps) => {
+    const p = positionWorld.add(surfaceNormalWorld().mul(texel.mul(2.0)));
+    const c = matrix.mul(vec4(p, 1.0)).toVar();
+    const z = select(U.zFlip.greaterThan(0.5), c.z.mul(2.0).sub(1.0), c.z).sub(0.0004).toVar();
     const uv = vec2(c.x, c.y.oneMinus()).toVar();
-    const d = U.texel.div(sq).mul(0.75);
-    const at = (dx, dy) => depthNode.sample(uv.add(vec2(dx, dy))).compare(z);
-    const v = at(0, 0).add(at(d, d)).add(at(d.negate(), d)).add(at(d, d.negate())).add(at(d.negate(), d.negate())).mul(0.2);
+    const px = screenCoordinate.xy.add(SUN_NOISE.y.mul(5.588238));
+    const a = fract(fract(dot(px, vec2(0.06711056, 0.00583715))).mul(52.9829189)).mul(SUN_NOISE.x).mul(Math.PI / 2);
+    const r = spread / mapSize;
+    const d1 = vec2(cos(a), sin(a)).mul(r).toVar();
+    const d2 = vec2(d1.y.negate(), d1.x);
+    const at = (o) => map.sample(o ? uv.add(o) : uv).compare(z);
+    const v = taps === 5
+      ? at(null).add(at(d1)).add(at(d1.negate())).add(at(d2)).add(at(d2.negate())).mul(0.2)
+      // A line of three, turned through a half circle (twice the angle) so the frames still cover every direction.
+      : (() => { const e = vec2(cos(a.mul(2.0)), sin(a.mul(2.0))).mul(r).toVar(); return at(null).add(at(e)).add(at(e.negate())).div(3.0); })();
     const inside = uv.x.greaterThan(0.0).and(uv.x.lessThan(1.0)).and(uv.y.greaterThan(0.0)).and(uv.y.lessThan(1.0)).and(z.lessThan(1.0));
-    return select(U.on.greaterThan(0.5).and(inside), v, float(1.0));
+    return { v, inside };
+  };
+  const staticVisibility = () => Fn(() => {
+    // The far map is read only where the near one fades out (30 m and more away): three taps are enough there.
+    const far = mapVisibility(depthNode, U.matrix, U.texel, 1.0, 3);
+    const near = mapVisibility(nearDepthNode, NR.matrix, NR.texel, 1.5, 5);
+    const farV = select(U.on.greaterThan(0.5).and(far.inside), far.v, float(1.0));
+    const dist = positionWorld.xz.sub(NR.centre).length();
+    const w = clamp(NR.radius.sub(dist).div(NEAR_FADE), 0.0, 1.0).mul(NR.on).mul(select(near.inside, float(1.0), float(0.0)));
+    return mix(farV, near.v, w);
   })();
 
   // The ground's baked texel where the fragment is ground facing up inside the square, else null.
@@ -170,7 +216,8 @@ export function installBake(world, renderer, key, { mapSize = 2048, check = fals
       select(n.y.greaterThan(0.0), a.b, b.r),
       select(n.z.greaterThan(0.0), b.g, b.b)
     );
-    const L = dot(n.mul(n), f);
+    const L0 = dot(n.mul(n), f);
+    const L = select(P.tiltCap.lessThan(0.0), L0, min(L0, P.tiltCap.mul(max(n.y.oneMinus(), 0.0)).add(1.0)));
     // The tint is the colour of what comes from the sides and below: none on a face looking straight up.
     const tw = clamp(n.y.oneMinus(), 0.0, 1.0);
     const tr = mix(float(1.0), tint.r, tw), tb = mix(float(1.0), tint.g, tw);
@@ -249,6 +296,35 @@ export function installBake(world, renderer, key, { mapSize = 2048, check = fals
   // The ground lightmap and the probe grid, when they come.
   const base = `${import.meta.env?.BASE_URL || '/'}lightmaps/${key}/`;
   const bake = { key, sun, statics, casters: drawn ? casters : [], lightmap: null, probes: null, staticMap: drawn ? rt : null, applyTo };
+
+  // The near map follows the player: redrawn (the static casters only, from the sun, once) when they have walked
+  // NEAR_STEP from where it was last drawn, so it always reaches at least the live map's box round them. A redraw
+  // is the far map's one draw cut down to the disc; between redraws nothing is drawn.
+  if (drawn && nearRt && frame0) {
+    const shadowCam = sun.shadow?.camera;
+    const liveHalf = shadowCam ? Math.max(shadowCam.right - shadowCam.left, shadowCam.top - shadowCam.bottom) / 2 : 50;
+    const near = nearFrame(frame0, Math.min(90, Math.max(40, liveHalf + NEAR_STEP)), mapSize);
+    NR.radius.value = near.radius;
+    NR.texel.value = near.texel;
+    bake.nearMap = nearRt;
+    bake.nearDraws = 0;
+    let at = null;
+    bake.follow = pos => {
+      if (!pos || (at && Math.hypot(pos.x - at.x, pos.z - at.z) < NEAR_STEP)) return;
+      try {
+        drawNearMap(renderer, scene, casters, nearRt, near, pos, NR);
+        at = { x: pos.x, z: pos.z };
+        NR.centre.value.set(pos.x, pos.z);
+        NR.on.value = 1;
+        bake.nearDraws++;
+      } catch (e) {
+        bake.follow = null;
+        NR.on.value = 0;
+        console.warn('near static sun map not drawn; the whole-square map stays:', e?.message || e);
+      }
+    };
+    scene.userData.bakeFollow = camera => bake.follow?.(camera.getWorldPosition(_eye));
+  }
   const loadData = file => new Promise((resolve, reject) => {
     new THREE.TextureLoader().load(base + file, t => {
       t.colorSpace = THREE.NoColorSpace;
@@ -289,6 +365,7 @@ export function installBake(world, renderer, key, { mapSize = 2048, check = fals
           P.size.value.set(sqm.maxX - sqm.minX, sqm.maxZ - sqm.minZ);
           P.hMin.value = pm.hMin;
           P.hRange.value = pm.hMax - pm.hMin;
+          P.tiltCap.value = pm.tiltCap ?? -1;
           probeTexture.value = t;
           P.on.value = 1;
           bake.probes = t;
@@ -300,9 +377,74 @@ export function installBake(world, renderer, key, { mapSize = 2048, check = fals
   return bake;
 }
 
+/** How far the player walks before the near map is redrawn, and how wide its edge blends into the far map (m). */
+const NEAR_STEP = 20;
+const NEAR_FADE = 10;
+const _eye = new THREE.Vector3();
+
 /**
- * Draw the static casters' depth from the sun into `rt`, once. Everything else is hidden for the one draw.
- * Returns true when drawn.
+ * A depth target the sun maps are drawn into. Filtered compares (hardware 2x2 PCF, as three's own PCF shadow map)
+ * where the device has them, so a shadow edge is a ramp rather than a texel staircase; nearest otherwise.
+ */
+function depthTarget(renderer, size) {
+  const rt = new RenderTarget(size, size, { depthBuffer: true });
+  rt.depthTexture = new THREE.DepthTexture(size, size);
+  rt.depthTexture.compareFunction = THREE.LessEqualCompare;
+  let pcf = true;
+  try { pcf = renderer.hasCompatibility ? renderer.hasCompatibility(THREE.Compatibility.TEXTURE_COMPARE) !== false : true; } catch (e) { pcf = true; }
+  rt.depthTexture.minFilter = rt.depthTexture.magFilter = pcf ? THREE.LinearFilter : THREE.NearestFilter;
+  return rt;
+}
+
+/**
+ * The one material the sun maps are drawn with. It was made new (and disposed) for every draw, so each near-map
+ * redraw, every 20 m of walking, built its shader and a pipeline per kind of mesh again on the main thread: the
+ * hitch every few seconds of a walk. One per renderer, kept, builds once.
+ */
+const depthMaterials = new WeakMap();
+function depthMaterial(renderer) {
+  let m = depthMaterials.get(renderer);
+  if (!m) {
+    m = new MeshBasicNodeMaterial({ side: THREE.DoubleSide, colorWrite: false });
+    m.name = 'bake-sun-depth';
+    depthMaterials.set(renderer, m);
+  }
+  return m;
+}
+
+/** Draw only `casters`' depth from `cam` into `rt`; everything else is hidden for the one draw. */
+function drawDepth(renderer, scene, casters, rt, cam) {
+  const keep = new Set(casters);
+  const hidden = [];
+  scene.traverse(o => {
+    if ((o.isMesh || o.isLine || o.isPoints || o.isSprite) && o.visible && !keep.has(o)) { o.visible = false; hidden.push(o); }
+  });
+  const override = depthMaterial(renderer);
+  const prevOverride = scene.overrideMaterial, prevBg = scene.background, prevTarget = renderer.getRenderTarget();
+  const prevAuto = renderer.autoClear;
+  scene.overrideMaterial = override;
+  scene.background = null;
+  try {
+    renderer.autoClear = true;
+    renderer.setRenderTarget(rt);
+    renderer.clear();
+    renderer.render(scene, cam);
+  } finally {
+    renderer.setRenderTarget(prevTarget);
+    renderer.autoClear = prevAuto;
+    scene.overrideMaterial = prevOverride;
+    scene.background = prevBg;
+    for (const o of hidden) o.visible = true;
+  }
+}
+
+/** The same matrix three's shadow node uses: bias (to 0..1) x projection x view, in the renderer's own convention. */
+const SHADOW_BIAS = new THREE.Matrix4().set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1);
+const shadowMatrix = (cam, out) => out.copy(SHADOW_BIAS).multiply(cam.projectionMatrix).multiply(cam.matrixWorldInverse);
+
+/**
+ * Draw the static casters' depth from the sun into `rt`, once, over the whole square. Returns the frame it was drawn
+ * in (the sun's camera, the casters' height range), which the near map reuses, or null when there was nothing.
  */
 function drawStaticMap(renderer, scene, sun, casters, rt, U) {
   const S = BAKE_SQUARE;
@@ -318,7 +460,7 @@ function drawStaticMap(renderer, scene, sun, casters, rt, U) {
     yMin = Math.min(yMin, box.min.y);
     yMax = Math.max(yMax, box.max.y);
   }
-  if (!isFinite(yMin)) return false;
+  if (!isFinite(yMin)) return null;
   yMin = Math.max(yMin, -60);
   yMax = Math.min(yMax, 200);
   const centre = new THREE.Vector3((S.minX + S.maxX) / 2, (yMin + yMax) / 2, (S.minZ + S.maxZ) / 2);
@@ -340,34 +482,43 @@ function drawStaticMap(renderer, scene, sun, casters, rt, U) {
   }
   Object.assign(cam, { left: l, right: r, bottom: b, top: t, near: Math.max(0.1, n - 200), far: f + 10 });
   cam.updateProjectionMatrix();
+  drawDepth(renderer, scene, casters, rt, cam);
+  // Its render just set the camera's coordinate system, so the matrix is in the renderer's own convention.
+  shadowMatrix(cam, U.matrix.value);
+  U.texel.value = Math.max(r - l, t - b) / rt.width;
+  return { cam, yMin, yMax };
+}
 
-  const keep = new Set(casters);
-  const hidden = [];
-  scene.traverse(o => {
-    if ((o.isMesh || o.isLine || o.isPoints || o.isSprite) && o.visible && !keep.has(o)) { o.visible = false; hidden.push(o); }
-  });
-  const override = new MeshBasicNodeMaterial({ side: THREE.DoubleSide, colorWrite: false });
-  const prevOverride = scene.overrideMaterial, prevBg = scene.background, prevTarget = renderer.getRenderTarget();
-  const prevAuto = renderer.autoClear;
-  scene.overrideMaterial = override;
-  scene.background = null;
-  try {
-    renderer.autoClear = true;
-    renderer.setRenderTarget(rt);
-    renderer.clear();
-    renderer.render(scene, cam);
-  } finally {
-    renderer.setRenderTarget(prevTarget);
-    renderer.autoClear = prevAuto;
-    scene.overrideMaterial = prevOverride;
-    scene.background = prevBg;
-    for (const o of hidden) o.visible = true;
-    override.dispose();
+/**
+ * The near map's frame: the far map's camera pose and depth range, its sides cut to a disc of `radius` metres round
+ * a point (at every height the casters reach). The sides keep one size; only their centre moves, in whole texels,
+ * so a redraw never shifts a shadow edge.
+ */
+function nearFrame(frame0, radius, size) {
+  const cam = frame0.cam.clone();
+  const inv = frame0.cam.matrixWorldInverse;
+  const p = new THREE.Vector3();
+  let hw = 0, hh = 0;
+  const o = new THREE.Vector3(0, (frame0.yMin + frame0.yMax) / 2, 0).applyMatrix4(inv);
+  for (let i = 0; i < 32; i++) {
+    const a = (i / 32) * Math.PI * 2;
+    for (const y of [frame0.yMin, frame0.yMax]) {
+      p.set(Math.cos(a) * radius, y, Math.sin(a) * radius).applyMatrix4(inv);
+      hw = Math.max(hw, Math.abs(p.x - o.x));
+      hh = Math.max(hh, Math.abs(p.y - o.y));
+    }
   }
-  // The same matrix three's shadow node uses: bias (to 0..1) x projection x view, in the renderer's own convention
-  // (its render just set the camera's coordinate system).
-  const bias = new THREE.Matrix4().set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1);
-  U.matrix.value.copy(bias).multiply(cam.projectionMatrix).multiply(cam.matrixWorldInverse);
-  U.texel.value = (r - l) / rt.width;
-  return true;
+  const tx = (2 * hw) / size, ty = (2 * hh) / size;
+  return { cam, radius, hw, hh, tx, ty, texel: Math.max(tx, ty), yMid: (frame0.yMin + frame0.yMax) / 2 };
+}
+
+/** Redraw the near map round `pos`. */
+function drawNearMap(renderer, scene, casters, rt, near, pos, NR) {
+  const { cam, hw, hh, tx, ty } = near;
+  const c = new THREE.Vector3(pos.x, near.yMid, pos.z).applyMatrix4(cam.matrixWorldInverse);
+  const cx = Math.round(c.x / tx) * tx, cy = Math.round(c.y / ty) * ty;
+  Object.assign(cam, { left: cx - hw, right: cx + hw, bottom: cy - hh, top: cy + hh });
+  cam.updateProjectionMatrix();
+  drawDepth(renderer, scene, casters, rt, cam);
+  shadowMatrix(cam, NR.matrix.value);
 }
