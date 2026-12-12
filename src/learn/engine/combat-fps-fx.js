@@ -138,9 +138,14 @@ export class CombatFpsFx {
     this.effects = [];          // anything with update(dt) -> alive, dispose()
     this.trauma = 0;
 
-    // The ONE light the effects use. It is created here and never added later.
-    this.light = new THREE.PointLight(AMBER, 0, 16, 2);
-    this.group.add(this.light);
+    // In a built world, never add a raw PointLight to world.scene (a changed light count recompiles every shader
+    // in the world on WebGPU). Borrow from the world's fixed lampPool when present; standalone scenes keep one light.
+    this.lampPool = opts.lampPool || null;
+    this.lampSrc = this.lampPool
+      ? this.lampPool.add({ position: new THREE.Vector3(), color: AMBER, intensity: 0, distance: 16, decay: 2, on: false })
+      : null;
+    this.light = (!this.lampPool && !opts.inWorld) ? new THREE.PointLight(AMBER, 0, 16, 2) : null;
+    if (this.light) this.group.add(this.light);
     this.lightT = 0;
     this.lightDur = 0.2;
     this.lightPeak = 0;
@@ -156,8 +161,14 @@ export class CombatFpsFx {
   /* ------------------------------ light ------------------------------ */
 
   pulseLight(pos, color, intensity, dur = 0.22) {
-    this.light.position.copy(pos);
-    this.light.color.set(color);
+    if (this.lampSrc) {
+      this.lampSrc.position.copy(pos);
+      this.lampSrc.color.set(color);
+      this.lampSrc.on = true;
+    } else if (this.light) {
+      this.light.position.copy(pos);
+      this.light.color.set(color);
+    }
     this.lightPeak = intensity;
     this.lightDur = dur;
     this.lightT = dur;
@@ -301,9 +312,12 @@ export class CombatFpsFx {
     if (this.lightT > 0) {
       this.lightT = Math.max(0, this.lightT - dt);
       const f = this.lightT / this.lightDur;
-      this.light.intensity = this.lightPeak * f * f;
-    } else if (this.light.intensity !== 0) {
-      this.light.intensity = 0;
+      const val = this.lightPeak * f * f;
+      if (this.lampSrc) { this.lampSrc.intensity = val; this.lampSrc.on = val > 0.001; }
+      else if (this.light) this.light.intensity = val;
+    } else {
+      if (this.lampSrc && this.lampSrc.on) { this.lampSrc.intensity = 0; this.lampSrc.on = false; }
+      else if (this.light && this.light.intensity !== 0) this.light.intensity = 0;
     }
 
     for (let i = this.effects.length - 1; i >= 0; i--) {
@@ -320,7 +334,11 @@ export class CombatFpsFx {
     for (const e of this.effects) e.dispose?.();
     this.effects = [];
     this.group.parent?.remove(this.group);
-    this.light.dispose?.();
+    if (this.lampPool && this.lampSrc) {
+      this.lampPool.remove(this.lampSrc);
+      this.lampSrc = null;
+    }
+    this.light?.dispose?.();
     this.trailGeo.dispose();
     this.ringGeo.dispose();
   }

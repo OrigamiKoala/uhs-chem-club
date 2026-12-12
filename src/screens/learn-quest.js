@@ -266,6 +266,8 @@ export function renderLearnQuest(container, params = {}) {
     }
     try {
       active.mounted = mod.mount(mountPoint, ctx) || null;
+      const extra = bossArena?.monster?.group ? [bossArena.monster.group] : [];
+      return stage.warmActiveQuest?.(extra);
     } catch (err) {
       console.error(`Learn quest "${quest.key}" failed to mount:`, err);
       mountPoint.innerHTML = failed();

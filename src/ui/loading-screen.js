@@ -36,6 +36,8 @@ let el = null;
 let holds = 0;
 let shownAt = 0;
 let stageFrames = 0;
+/** Frames drawn whole: nothing in them was still waiting for its shader (gpu/renderer.js installSmoothDraws). */
+let wholeFrames = 0;
 let settleRun = 0;
 let capTimer = null;
 
@@ -91,12 +93,13 @@ function forceHide() {
 function settle() {
   const run = ++settleRun;
   const startFrames = stageFrames;
+  const startWhole = wholeFrames;
   let ticks = 0;
   const tick = () => {
     if (run !== settleRun || holds > 0) return;
     ticks++;
     const drawn = stageFrames - startFrames;
-    const ready = drawn >= SETTLE_FRAMES || (drawn === 0 && ticks >= NO_FRAME_TICKS);
+    const ready = wholeFrames - startWhole >= SETTLE_FRAMES || (drawn === 0 && ticks >= NO_FRAME_TICKS);
     if (!ready) { requestAnimationFrame(tick); return; }
     const wait = MIN_VISIBLE_MS - (now() - shownAt);
     if (wait > 0) {
@@ -162,7 +165,11 @@ export function runWithLoading(work) {
     );
 }
 
-/** Called by the stage at the end of every frame it draws. */
-export function noteStageFrame() {
+/**
+ * Called by the stage for every frame it draws. `whole` is false while something in the scene is still waiting for
+ * its shader (it is drawn a few frames late rather than stopping the frame): the plate waits for whole frames.
+ */
+export function noteStageFrame(whole = true) {
   stageFrames++;
+  if (whole) wholeFrames++;
 }

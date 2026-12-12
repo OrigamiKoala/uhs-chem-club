@@ -402,6 +402,80 @@ async function checkWarm(place, scene) {
 }
 
 /*
+ * NO FRAME WAITS FOR A SHADER (gpu/renderer.js installSmoothDraws). Something new on screen used to build its shaders
+ * and create its GPU pipelines inside the frame, blocking, and on WebGPU the GPU process (which on a Mac draws every
+ * window) stopped until they compiled: the whole computer froze. Checked on a stand-in renderer: draws to the screen
+ * create pipelines asynchronously, a frame's shader builds stop at the budget and the rest wait a frame, and draws
+ * into a render target (a shadow map, a sun map: drawn once and kept) are never skipped.
+ * Planted faults: the async wrap removed (pipelines created blocking), the budget removed (all five built in one frame).
+ */
+{
+  const { installSmoothDraws } = await import('../src/three/gpu/renderer.js');
+  const spin = ms => { const t = performance.now(); while (performance.now() - t < ms) { /* a build */ } };
+  const made = [], drawn = [];
+  let target = null;
+  const fake = {
+    userData: {}, _compilationPromises: null, _currentRenderContext: {},
+    getRenderTarget() { return target; },
+    _nodes: { nodeBuilderCache: new Map(), getForRender() { spin(2.2); return {}; } },
+    _pipelines: { get(ro) { return ro.pd; } },
+    _objects: { get(object) { return object.ro; } },
+    backend: { isWebGPUBackend: true, draw() {}, createRenderPipeline(ro, promises) { made.push(promises); if (promises) promises.push(Promise.resolve()); } },
+    _renderObjectDirect(object) {
+      const ro = object.ro;
+      if (!ro._nodeBuilderState) ro._nodeBuilderState = this._nodes.getForRender(ro);
+      if (ro.pd.pipeline === undefined) { ro.pd.pipeline = {}; this.backend.createRenderPipeline(ro, null); }
+      ro.object = object;
+      this.backend.draw(ro);
+      drawn.push(object);
+    }
+  };
+  const st = installSmoothDraws(fake);
+  const obj = () => ({ ro: { _nodeBuilderState: null, initialCacheKey: Math.random(), pd: {} } });
+  const frame = (objs) => { st.buildMs = 0; st.inFrame = true; try { for (const o of objs) fake._renderObjectDirect(o); } finally { st.inFrame = false; } };
+  const five = [obj(), obj(), obj(), obj(), obj()];
+  frame(five);
+  if (made.some(p => p === null)) fail('installSmoothDraws: a pipeline for a draw to the screen was created blocking (createRenderPipeline without promises): the GPU process stalls the whole machine');
+  if (drawn.length >= five.length) fail(`installSmoothDraws: ${drawn.length} new shaders were built in one frame (over the per-frame budget): a bench or a crowd appearing freezes the frame`);
+  if (drawn.length === 0) fail('installSmoothDraws: nothing new was drawn in a frame (the budget skipped everything)');
+  for (let i = 0; i < 6 && drawn.length < five.length; i++) { await Promise.resolve(); frame(five.filter(o => !drawn.includes(o))); }
+  if (drawn.length !== five.length) fail('installSmoothDraws: objects that waited for a later frame were never drawn');
+  // Something already on screen whose material changed (a rebuild) is drawn in the frame, never held back: it would
+  // blink out. Planted fault: the shown-before guard removed.
+  for (const o of five) { o.ro._nodeBuilderState = null; o.ro.pd = {}; }
+  made.length = 0; drawn.length = 0;
+  frame(five);
+  if (drawn.length !== five.length) fail('installSmoothDraws held back an object that was already on screen (its rebuild would make it blink out)');
+  if (made.some(p => p !== null)) fail('installSmoothDraws rebuilt an on-screen object\'s pipeline asynchronously (it would blink out until compiled)');
+  made.length = 0; drawn.length = 0; target = { shadowMap: true };
+  const kept = [obj(), obj(), obj(), obj()];
+  frame(kept);
+  if (drawn.length !== kept.length) fail('installSmoothDraws skipped an object drawn into a render target (a shadow or sun map is drawn once and kept: it would stay missing)');
+  if (made.some(p => p !== null)) fail('installSmoothDraws made a render-target pipeline asynchronously (the one-off draw would miss it)');
+
+  const stage = fs.readFileSync(path.join(ROOT, 'src/three/stage.js'), 'utf8');
+  if (!/installSmoothDraws\(this\.renderer\)/.test(stage)) fail('src/three/stage.js no longer installs installSmoothDraws on the stage renderer: first sight of anything new freezes the frame again');
+  if (/this\.post\.enabled\s*=\s*false/.test(stage)) fail('src/three/stage.js switches TRAA + GTAO off: they are why the WebGPU port exists. Make what is slow cheaper (gpu/post.js) instead');
+  if (!/questViewer\?\.scene && r\?\.compileAsync[\s\S]{0,240}warmCompile\(/.test(stage)) fail('src/three/stage.js setQuestScene no longer warms a bench\'s shaders when it opens');
+  // One WebGPU device: only the stage's renderer. A viewer that made its own opened a second device beside it.
+  const rsrc = fs.readFileSync(path.join(ROOT, 'src/three/gpu/renderer.js'), 'utf8');
+  if (!/typeof forceWebGL === 'boolean' \? forceWebGL : hasWebGL2\(\)/.test(rsrc)) fail('gpu/renderer.js createRendererNow: explainer viewers must default to the WebGL 2 backend (a second WebGPU device per viewer)');
+  const { blendsInto } = await import('../src/three/gpu/post.js');
+  if (blendsInto({ blending: THREE.NormalBlending, transparent: false }) || !blendsInto({ blending: THREE.NormalBlending, transparent: true }) ||
+      !blendsInto({ blending: THREE.AdditiveBlending, transparent: false }) || blendsInto({ blending: THREE.NoBlending, transparent: true })) {
+    fail('gpu/post.js blendsInto no longer matches three\'s test for a blended pipeline: smoke or glass would overwrite the normal and motion behind it, or a solid would not write them');
+  }
+  const walkSrc = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walkSrc(path.join(d, e.name)) : /\.js$/.test(e.name) ? [path.join(d, e.name)] : []);
+  for (const f of walkSrc(path.join(ROOT, 'src'))) {
+    if (f.endsWith(path.join('gpu', 'renderer.js'))) continue;
+    const code = fs.readFileSync(f, 'utf8');
+    // The post pass keeps the normal and motion behind a blended material only for blends that add to what is there.
+    if (/\b(MultiplyBlending|SubtractiveBlending|CustomBlending)\b/.test(code)) fail(`${path.relative(ROOT, f)} uses multiply, subtractive or custom blending: the post pass would zero the normal and motion behind it (gpu/post.js blendsInto). Use normal or additive blending`);
+    if (/new\s+WebGPURenderer\s*\(/.test(code)) fail(`${path.relative(ROOT, f)} makes its own WebGPURenderer: use createRendererNow / createRenderer (gpu/renderer.js)`);
+  }
+}
+
+/*
  * NO TARGET LEFT BOUND AT THE START OF A FRAME. r187's compileAsync, given a compile started with a render target bound
  * (warmCompile binds the post pass's), re-binds it after each later slice. Left bound, every draw went offscreen and the
  * screen froze on its last frame (the voyage stuck on the helm). createRendererNow wraps the animation loop with
@@ -420,7 +494,7 @@ async function checkWarm(place, scene) {
   releaseLeftoverTarget(fakeR);
   if (fakeR.rt === null) fail('releaseLeftoverTarget unbound the target of a compile slice that is still open');
   const src = fs.readFileSync(path.join(ROOT, 'src/three/gpu/renderer.js'), 'utf8');
-  if (!/renderer\.setAnimationLoop = [^\n]*releaseLeftoverTarget\(renderer\)/.test(src)) {
+  if (!/renderer\.setAnimationLoop = [\s\S]{0,80}releaseLeftoverTarget\(renderer\)/.test(src)) {
     fail('createRendererNow no longer releases a leftover render target at the start of each frame (gpu/renderer.js)');
   }
   const R = fs.readFileSync(path.join(ROOT, 'node_modules/three/src/renderers/common/Renderer.js'), 'utf8');
@@ -551,25 +625,22 @@ function checkPost(place, scene, camera) {
     const chain = post.chainFor(scene, camera);
     if (!chain) { fail(`${place}: post effects could not be made (${api})`); continue; }
     // Bound as a draw of the pass binds it (target, MRT, the occlusion context): gpu/post.js enterScenePass.
-    const tMrt = chain.scenePass.userData?.transparentMRT;
-    if (!tMrt) fail(`${place}: post scenePass missing transparentMRT (gpu/post.js)`);
-    else {
-      for (const ch of ['normal', 'velocity']) {
-        const bm = tMrt.getBlendMode(ch);
-        if (bm.blending !== THREE.CustomBlending || bm.blendSrc !== THREE.ZeroFactor || bm.blendDst !== THREE.OneFactor) {
-          fail(`${place}: transparentMRT "${ch}" does not preserve destination (gpu/post.js)`);
-        }
-      }
+    // One draw of the scene a frame: the normal and motion targets follow each material's blending, and a material
+    // that blends writes zero to them (keeps what is behind). Planted faults: a second draw of the scene put back
+    // (an own updateBefore on the pass), or the targets overwritten by blended things (NoBlending).
+    if (Object.prototype.hasOwnProperty.call(chain.scenePass, 'updateBefore')) fail(`${place}: the post scene pass draws the scene more than once a frame (gpu/post.js)`);
+    for (const ch of ['normal', 'velocity']) {
+      if (chain.scenePass.getMRT().getBlendMode(ch).blending !== THREE.MaterialBlending) fail(`${place}: post pass target "${ch}" does not follow the material's blending, so smoke and glass overwrite the surface behind them (gpu/post.js)`);
     }
     const seen = new Set();
-    for (const transparent of [false, true]) {
-      const leave = enterScenePass(r, chain.scenePass, null, { transparent });
-      if (!transparent && !r.contextNode?.value?.getAO) fail(`${place}: the post pass does not give its materials the occlusion context (getAO, gpu/post.js)`);
+    {
+      const leave = enterScenePass(r, chain.scenePass, null);
+      if (!r.contextNode?.value?.getAO) fail(`${place}: the post pass does not give its materials the occlusion context (getAO, gpu/post.js)`);
       try {
         scene.traverse(o => {
           if (!(o.isMesh || o.isPoints || o.isLine || o.isSprite) || !o.material) return;
           for (const m of Array.isArray(o.material) ? o.material : [o.material]) {
-            if (!m || Boolean(m.transparent) !== transparent || seen.has(m.uuid + kindOf(o))) continue;
+            if (!m || seen.has(m.uuid + kindOf(o))) continue;
             seen.add(m.uuid + kindOf(o));
             const probe = Array.isArray(o.material) ? Object.assign(Object.create(Object.getPrototypeOf(o)), o, { material: m }) : o;
             const label = `${place} (post pass, ${api}): ${m.type} "${m.name || ''}" on ${o.name || o.type}`;
@@ -596,6 +667,21 @@ function checkPost(place, scene, camera) {
       } finally {
         leave();
       }
+    }
+    // A blended material writes zero (alpha zero) to normal and motion; a solid one writes the real values. Two
+    // otherwise equal materials: the blended one's shader must not compute the packed normal (n * 0.5 + 0.5).
+    // Planted fault: unlessBlended returning v for both.
+    if (r === gpu) {
+      const leave3 = enterScenePass(r, chain.scenePass, null);
+      try {
+        const geo = new THREE.PlaneGeometry(1, 1);
+        const solid = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: 0x808080 }));
+        const glass = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: 0x808080, transparent: true, opacity: 0.5 }));
+        const packs = code => (code.match(/\*\s*(vec3<f32>\(\s*)?0\.5\s*\)?\s*\)?\s*\+\s*(vec3<f32>\(\s*)?0\.5/g) || []).length;
+        const a = buildOne(r, solid, scene, camera, 'solid probe').fragmentShader;
+        const b = buildOne(r, glass, scene, camera, 'blended probe').fragmentShader;
+        if (a === b || packs(b) >= packs(a)) fail(`${place}: a blended material writes the same normal and motion as a solid one in the post pass, so it overwrites the surface behind it (gpu/post.js unlessBlended)`);
+      } catch (e) { fail(`${place}: blended/solid probe could not build (${String(e.message || e).split('\n')[0]})`); } finally { leave3(); }
     }
     // The occlusion reaches a lit material's ambient light: its pass build samples one texture more than the same
     // build without the pass's context (the GTAO result). Planted fault: `scenePass.contextNode` left null.

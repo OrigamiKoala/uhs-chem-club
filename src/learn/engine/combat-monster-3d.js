@@ -227,11 +227,13 @@ export class CombatMonster3D {
     torso.add(heart);
     this.coreMesh = heart;
 
-    // Glowing core light
-    const light = this.own(new THREE.PointLight(AMBER, 1.8, 3.5));
-    light.position.set(0, 0.1, 0.3);
-    torso.add(light);
-    this.coreLight = light;
+    // Glowing core light (standalone only: adding a raw PointLight to a world scene recompiles every shader on WebGPU)
+    if (!this.opts.inWorld) {
+      const light = this.own(new THREE.PointLight(AMBER, 1.8, 3.5));
+      light.position.set(0, 0.1, 0.3);
+      torso.add(light);
+      this.coreLight = light;
+    }
 
     // Head — jagged crystal crown
     const head = new THREE.Mesh(
@@ -345,10 +347,12 @@ export class CombatMonster3D {
     core.position.set(0, 0, 0.18);
     body.add(core);
 
-    const light = this.own(new THREE.PointLight(PHOSPHOR, 2.2, 4.0));
-    light.position.set(0, 0, 0.28);
-    body.add(light);
-    this.coreLight = light;
+    if (!this.opts.inWorld) {
+      const light = this.own(new THREE.PointLight(PHOSPHOR, 2.2, 4.0));
+      light.position.set(0, 0, 0.28);
+      body.add(light);
+      this.coreLight = light;
+    }
 
     // Glowing Feathered Antennae
     for (const side of [-1, 1]) {

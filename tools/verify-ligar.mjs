@@ -295,6 +295,10 @@ const chartQuests = [...chart.matchAll(/id:\s*'(q\d+-[a-z]+)',\s*title:\s*'([^']
  */
 
 {
+  // terrain.js reaches gpu/renderer.js, and through it the tier module and the session, which need a DOM at load
+  // (and read the tier there): the shim goes in first, at the tier the world section below builds at.
+  const { installDomShim } = await import('./lib/dom-shim.mjs');
+  installDomShim({ tier: 'T4' });
   const { makeLigarField } = await import('../src/three/ligar/terrain.js');
   const field = makeLigarField(world.terrain.maxHeight, world.hills);
   const plain = makeLigarField(world.terrain.maxHeight, []);

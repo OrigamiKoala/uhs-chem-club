@@ -88,8 +88,15 @@ if (!/routeNeedsLoading\(raw\)[\s\S]{0,600}beginLoading\(\)[\s\S]{0,200}afterPai
 if (!/onLaunch:[\s\S]{0,300}runWithLoading/.test(router)) fail('src/router.js: launching a voyage to an unbuilt world must run under the plate.');
 
 const stage = read('src/three/stage.js');
-if (!/skipRefresh\(now\)\) return;\s*noteStageFrame\(\);/.test(stage)) fail('src/three/stage.js: render() must count frames (noteStageFrame) so the plate lifts after the new scene is drawn.');
+if (!/skipRefresh\(now\)\) return;[\s\S]{0,80}noteStageFrame\(drawsSettled\(this\.renderer\)\);/.test(stage)) fail('src/three/stage.js: render() must count frames (noteStageFrame) so the plate lifts after the new scene is drawn.');
 if (!/holdLoading\(warmCompile\(r, /.test(stage)) fail('src/three/stage.js: warmWorld must hold the plate until shaders are compiled.');
+if (/this\.camera\.add\(\s*this\.cameraLight\s*\)/.test(stage)) fail('src/three/stage.js: cameraLight must live on shipScene, never on this.camera, or disembarking carries a PointLight into world.scene and recompiles every shader.');
+
+const learnQuest = read('src/screens/learn-quest.js');
+if (!/holdLoading\(loadQuestModule\(quest\)[\s\S]{0,1400}warmActiveQuest/.test(learnQuest)) fail('src/screens/learn-quest.js: mounted bench must warm its shaders via stage.warmActiveQuest() inside holdLoading().');
+
+const voyage = read('src/three/voyage.js');
+if (!/this\.state === 'flight'[\s\S]{0,60}!isLoading\(\)/.test(voyage)) fail('src/three/voyage.js: update() must hold the flight timeline while the loading plate is up so takeoff never plays behind it.');
 
 /* ----------------------------------------------------- 3. plate timing */
 
@@ -151,6 +158,14 @@ const end3 = L.beginLoading();
 end3();
 for (let i = 0; i < 40; i++) tick(16, false);
 if (up()) fail('plate: never lifted when the stage draws no frames.');
+
+// Frames still filling in (something waiting for its shader, gpu/renderer.js installSmoothDraws) do not lift it.
+const end4 = L.beginLoading();
+end4();
+for (let i = 0; i < 40; i++) { clock += 16; L.noteStageFrame(false); const q = rafQ; rafQ = []; q.forEach(f => f()); for (const t of timers.splice(0)) { if (t.at <= clock) t.fn(); else timers.push(t); } }
+if (!up()) fail('plate: lifted while the scene was still filling in (frames not drawn whole).');
+for (let i = 0; i < 30; i++) tick(16);
+if (up()) fail('plate: did not lift once frames were drawn whole.');
 
 // A hold with no plate up does not put one up (a world built during a flight).
 L.holdLoading(new Promise(() => {}));

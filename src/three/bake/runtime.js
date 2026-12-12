@@ -36,6 +36,7 @@ import {
 } from 'three/tsl';
 import { addPatch, hasPatch } from '../gpu/patch.js';
 import { surfaceNormalWorld } from '../gpu/tsl-lib.js';
+import { noteHitchCause } from '../hitch-log.js';
 import { staticMeshes, isGround, BAKE_SQUARE } from './static-set.js';
 import {
   PROBE_WORLDS, PROBE_N, PROBE_LAYERS, PROBE_BIAS, PROBE_EDGE_FADE, PROBE_TOP, PROBE_TOP_FADE, PROBE_VERSION, LUM
@@ -325,6 +326,7 @@ export function installBake(world, renderer, key, { mapSize = 2048, check = fals
     bake.follow = pos => {
       if (!pos || (at && Math.hypot(pos.x - at.x, pos.z - at.z) < NEAR_STEP)) return;
       try {
+        noteHitchCause('near sun map redraw');
         drawNearMap(renderer, scene, casterSet, nearRt, near, pos, NR);
         at = { x: pos.x, z: pos.z };
         NR.centre.value.set(pos.x, pos.z);
@@ -336,8 +338,9 @@ export function installBake(world, renderer, key, { mapSize = 2048, check = fals
         console.warn('near static sun map not drawn; the whole-square map stays:', e?.message || e);
       }
     };
-    // Warm the near map once during installBake so the first frame on the planet has no depth-draw spike.
-    bake.follow({ x: 0, z: 0 });
+    // Warm the near map once at the world's spawn during installBake so the first frame on the planet has no depth-draw spike.
+    const sp = world.data?.spawn?.pos;
+    bake.follow(sp ? { x: sp[0], z: sp[2] } : { x: 0, z: 0 });
     scene.userData.bakeFollow = camera => bake.follow?.(camera.getWorldPosition(_eye));
   }
   const loadData = file => new Promise((resolve, reject) => {

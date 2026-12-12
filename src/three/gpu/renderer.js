@@ -30,6 +30,7 @@ import * as THREE from 'three';
 import { WebGPURenderer, NodeMaterial } from 'three/webgpu';
 import { Fn, vec4, toneMapping, toneMappingExposure, output } from 'three/tsl';
 import { isTouchPrimary } from '../tier.js';
+import { noteHitchCause } from '../hitch-log.js';
 
 /**
  * Render targets drawn as the screen is (tone mapped and sRGB-encoded by each material): the scene pass of the
@@ -97,6 +98,21 @@ const STRONG_INTEL_RE = /\b(arc|iris|xe)\b/i;
 const WEAK_MOBILE_GPU_RE = /\b(mali|powervr|vivante|adreno\s*[3456]\d\d)\b/i;
 
 const webgpuProbeCache = new Map();
+
+let webgl2 = null;
+/** Can this browser make a WebGL 2 context? (Asked once.) */
+function hasWebGL2() {
+  if (webgl2 === null) {
+    try {
+      const gl = document.createElement('canvas').getContext('webgl2');
+      webgl2 = Boolean(gl);
+      gl?.getExtension('WEBGL_lose_context')?.loseContext();
+    } catch (e) {
+      webgl2 = false;
+    }
+  }
+  return webgl2;
+}
 
 /**
  * Synchronous check for machines that should stay on WebGPURenderer's WebGL 2
@@ -193,15 +209,27 @@ export function createRendererNow({
   forceWebGL
 } = {}) {
   installMaterialOutput();
-  const useWebGL = typeof forceWebGL === 'boolean'
-    ? forceWebGL
-    : (webgpuProbeCache.has(powerPreference) ? !webgpuProbeCache.get(powerPreference) : shouldForceWebGLSync());
+  // The explainer viewers (everything that does not pass `forceWebGL`) draw on the WebGL 2 backend. On WebGPU each
+  // one opened a second GPU device beside the stage's: a device start-up, every pipeline compiled from nothing with
+  // no warm-up, and two devices fighting over one GPU process while a modal was open over a world. They are small
+  // still-or-spinning scenes that use nothing WebGPU-only, and they were plain WebGL viewers before the port.
+  const useWebGL = typeof forceWebGL === 'boolean' ? forceWebGL : hasWebGL2();
   const renderer = new WebGPURenderer({ canvas, antialias, alpha, powerPreference, forceWebGL: useWebGL });
   renderer.userData = { inlineOutput: { toneMapping: mapping }, defaultContextNode: renderer.contextNode };
   renderer.toneMapping = THREE.NoToneMapping;
   renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
   const setLoop = renderer.setAnimationLoop.bind(renderer);
-  renderer.setAnimationLoop = (cb) => setLoop(cb ? (...a) => { releaseLeftoverTarget(renderer); return cb(...a); } : null);
+  // Each frame of the loop is one frame of draw smoothing (installSmoothDraws): its build budget starts afresh.
+  renderer.setAnimationLoop = (cb) => setLoop(cb ? (...a) => {
+    releaseLeftoverTarget(renderer);
+    const st = renderer.userData.smooth;
+    if (!st) return cb(...a);
+    st.buildMs = 0;
+    st.lastDeferred = st.deferred;
+    st.deferred = 0;
+    st.inFrame = true;
+    try { return cb(...a); } finally { st.inFrame = false; }
+  } : null);
   let failed = false;
   renderer.ready = renderer.init().catch(e => { failed = true; console.warn('3D view could not start:', e?.message || e); });
 
@@ -252,6 +280,120 @@ export function releaseLeftoverTarget(renderer) {
   if (renderer.getMRT() !== null) renderer.setMRT(null);
   const defCtx = renderer.userData?.defaultContextNode;
   if (defCtx && renderer.contextNode !== defCtx) renderer.contextNode = defCtx;
+}
+
+/**
+ * NO FRAME WAITS FOR A SHADER.
+ *
+ * Left to itself, three builds a material's shader (node graph to WGSL, on the main thread) and creates its GPU
+ * pipeline the first frame the material is drawn, and it creates that pipeline with the blocking
+ * `createRenderPipeline`. The draw is then submitted with a pipeline the GPU process has not compiled yet, so the
+ * GPU process stops until it has. On a Mac that process also draws every other window, so anything new on screen
+ * (a bench being laid out, a crew member walking into view, a world's first look round, a boss) froze the whole
+ * computer for as long as its shaders took, tens of pipelines at a time. WebGL 2 had the same build on first draw,
+ * but its driver links programs off the main thread and keeps them in a disk cache, so the old builds hid it.
+ *
+ * On the stage's renderer, for draws to the screen (or to the post effects' scene pass, which is the screen's
+ * picture), now:
+ * - Pipelines are created with `createRenderPipelineAsync`, at most MAX_PIPELINES_IN_FLIGHT at a time. Until its
+ *   pipeline is ready an object is not drawn (three's own `isReady` check). It appears a few frames later instead
+ *   of the screen stopping. When that many are already compiling, a new object waits for a later frame.
+ * - Shader builds share a budget of BUILD_MS_PER_FRAME a frame. Once a frame has spent it, an object whose build
+ *   is not done (and not cached from another object) waits for the next frame.
+ * Only something never drawn before waits. An object already on screen whose material changes is rebuilt in the
+ * frame, blocking as before: holding it back would make scenery the player is looking at blink out.
+ * The sun's live shadow map is treated the same way. It is redrawn within half a second at most (shadow-pace.js),
+ * so a caster that waits a frame for its pipeline is in the next redraw; until 2026-12-12 it was left out, and the
+ * first crew body, door or mover to step into the shadow box built its shadow pipeline blocking, mid-walk.
+ * Draws into any other target (the bake's sun maps, an environment map, a measurement) are drawn once and kept, so
+ * they are left as three makes them: a skipped object there would stay missing.
+ *
+ * Everything already warmed (warmCompile, under the loading plate) is unaffected: its builds and pipelines exist.
+ */
+const BUILD_MS_PER_FRAME = 4;
+const MAX_PIPELINES_IN_FLIGHT = 4;
+const _now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
+
+export function installSmoothDraws(renderer) {
+  const nodes = renderer?._nodes, pipelines = renderer?._pipelines, objects = renderer?._objects, backend = renderer?.backend;
+  if (!nodes || !pipelines || !objects || !backend || renderer.userData.smooth) return renderer?.userData?.smooth || null;
+  const st = { inFrame: false, buildMs: 0, inFlight: 0, deferred: 0, lastDeferred: 0 };
+  renderer.userData.smooth = st;
+
+  // Every build is timed (a cache hit costs nothing measurable).
+  const build = nodes.getForRender.bind(nodes);
+  nodes.getForRender = (renderObject, yieldFn = null) => {
+    if (!st.inFrame || yieldFn !== null) return build(renderObject, yieldFn);
+    const t0 = _now();
+    try { return build(renderObject, yieldFn); } finally {
+      const ms = _now() - t0;
+      st.buildMs += ms;
+      if (ms > 4) noteHitchCause(`shader build ${Math.round(ms)} ms`);
+    }
+  };
+
+  // three names the target of every light's live shadow map 'ShadowMap' (ShadowNode.setupRenderTarget).
+  const liveShadow = () => renderer.getRenderTarget()?.texture?.name === 'ShadowMap';
+  const held = () => toDisplay(renderer) || liveShadow();
+  const smooth = () => st.inFrame && renderer._compilationPromises === null && held();
+  // Objects drawn at least once to this display target (screen vs post pass): never held back again for that target.
+  // Keyed per render target so an object drawn plainly during voyage.render() is not treated as already compiled
+  // for the post pass on disembark (which uses different pipelines).
+  const shownScreen = new WeakSet();
+  const shownByTarget = new WeakMap();
+  const shownSet = () => {
+    const rt = renderer.getRenderTarget();
+    if (rt === null) return shownScreen;
+    let set = shownByTarget.get(rt);
+    if (!set) { set = new WeakSet(); shownByTarget.set(rt, set); }
+    return set;
+  };
+  let drawingShown = false;
+  const draw = backend.draw.bind(backend);
+  backend.draw = (renderObject, info) => {
+    if (held()) shownSet().add(renderObject.object);
+    return draw(renderObject, info);
+  };
+
+  if (backend.isWebGPUBackend) {
+    const create = backend.createRenderPipeline.bind(backend);
+    backend.createRenderPipeline = (renderObject, promises) => {
+      if (promises !== null || drawingShown || !smooth()) {
+        if (promises === null && st.inFrame) noteHitchCause(`pipeline built blocking (${liveShadow() ? 'shadow' : toDisplay(renderer) ? 'screen' : 'offscreen'})`);
+        return create(renderObject, promises);
+      }
+      const list = [];
+      create(renderObject, list);
+      if (!list.length) return undefined;
+      st.inFlight++;
+      Promise.all(list).finally(() => { st.inFlight--; });
+      return undefined;
+    };
+  }
+
+  const direct = renderer._renderObjectDirect;
+  renderer._renderObjectDirect = function (object, material, scene, camera, lightsNode, group, clippingContext, passId) {
+    if (held() && shownSet().has(object)) {
+      drawingShown = true;
+      try { return direct.call(this, object, material, scene, camera, lightsNode, group, clippingContext, passId); } finally { drawingShown = false; }
+    }
+    if ((st.buildMs >= BUILD_MS_PER_FRAME || st.inFlight >= MAX_PIPELINES_IN_FLIGHT) && smooth()) {
+      const ro = objects.get(object, material, scene, camera, lightsNode, this._currentRenderContext, clippingContext, passId);
+      if (pipelines.get(ro).pipeline === undefined) {
+        const built = ro._nodeBuilderState !== null || nodes.nodeBuilderCache.has(ro.initialCacheKey);
+        if (st.inFlight >= MAX_PIPELINES_IN_FLIGHT || (!built && st.buildMs >= BUILD_MS_PER_FRAME)) { st.deferred++; return; }
+      }
+    }
+    return direct.call(this, object, material, scene, camera, lightsNode, group, clippingContext, passId);
+  };
+  renderer._handleObjectFunction = renderer._renderObjectDirect;
+  return st;
+}
+
+/** Did the last frame draw everything it was asked to (nothing waiting for a shader build or a pipeline)? */
+export function drawsSettled(renderer) {
+  const st = renderer?.userData?.smooth;
+  return !st || (st.lastDeferred === 0 && st.inFlight === 0);
 }
 
 /** Which backend a ready renderer runs on: 'webgpu' or 'webgl2'. */
@@ -312,12 +454,38 @@ const isDrawn = o => o.isMesh || o.isPoints || o.isLine || o.isSprite;
 const _warmSize = new THREE.Vector2();
 const warmQueues = new WeakMap();
 
+function getWarmQueue(renderer) {
+  let q = warmQueues.get(renderer);
+  if (!q) {
+    q = { running: false, items: [] };
+    warmQueues.set(renderer, q);
+  }
+  return q;
+}
+
+function pumpWarmQueue(q) {
+  if (q.running) return;
+  const next = q.items.shift();
+  if (!next) return;
+  q.running = true;
+  warmCompileNow(next.renderer, next.scene, next.camera, next.root, next.opts)
+    .catch(() => {})
+    .finally(() => {
+      q.running = false;
+      next.resolve();
+      pumpWarmQueue(q);
+    });
+}
+
 export function warmCompile(renderer, scene, camera, root = scene, opts = {}) {
   if (!renderer?.compileAsync || !scene) return Promise.resolve();
-  const prev = warmQueues.get(renderer) || Promise.resolve();
-  const run = prev.then(() => warmCompileNow(renderer, scene, camera, root, opts)).catch(() => {});
-  warmQueues.set(renderer, run);
-  return run;
+  const q = getWarmQueue(renderer);
+  return new Promise((resolve) => {
+    const item = { renderer, scene, camera, root, opts, resolve };
+    if (opts.priority) q.items.unshift(item);
+    else q.items.push(item);
+    pumpWarmQueue(q);
+  });
 }
 
 async function warmCompileNow(renderer, scene, camera, root, { slice = 64, screen = false } = {}) {
@@ -346,17 +514,11 @@ async function warmCompileNow(renderer, scene, camera, root, { slice = 64, scree
 
   // With the post effects on, the scene is drawn into their pass (several targets, the occlusion context), whose
   // builds differ from the screen's: build those (gpu/post.js enterScenePass), unless asked for the screen's.
-  // Transparent objects draw in a separate pass with transparentMRT (preserving opaque normal/velocity), so warm
-  // opaque and transparent targets with their matching pass state.
   renderer.getDrawingBufferSize?.(_warmSize);
   const usePost = !screen && Boolean(renderer.userData?.enterPostPass);
-  const hasOpaque = o => { const m = o.material; return Array.isArray(m) ? m.some(x => x && !x.transparent) : Boolean(m && !m.transparent); };
-  const hasTrans = o => { const m = o.material; return Array.isArray(m) ? m.some(x => x?.transparent) : Boolean(m?.transparent); };
-  const groups = usePost
-    ? [[targets.filter(hasOpaque), false], [targets.filter(hasTrans), true]]
-    : [[targets, false]];
+  const groups = [targets];
 
-  for (const [group, transparent] of groups) {
+  for (const group of groups) {
     for (let i = 0; i < group.length; i += slice) {
       const batch = group.slice(i, i + slice);
       const keep = new Set();
@@ -372,7 +534,7 @@ async function warmCompileNow(renderer, scene, camera, root, { slice = 64, scree
       });
       for (const o of batch) if (o.frustumCulled) { o.frustumCulled = false; culled.push(o); }
       // compileAsync projects and builds synchronously before its first await, so the scene is put back at once.
-      const leavePass = (usePost ? renderer.userData.enterPostPass(scene, _warmSize, { transparent }) : null) || (() => {});
+      const leavePass = (usePost ? renderer.userData.enterPostPass(scene, _warmSize) : null) || (() => {});
       let done;
       try {
         done = renderer.compileAsync(scene, camera).catch(() => {});

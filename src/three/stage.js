@@ -10,8 +10,10 @@ import { tierManager, tierAtLeast, isTouchPrimary } from "./tier.js";
 import { installBake, setSunNoise } from "./bake/runtime.js";
 import { balanceDaylight } from "./daylight.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
-import { createRenderer, warmCompile, uploadTextures, isWebGPUTier } from "./gpu/renderer.js";
+import { createRenderer, warmCompile, uploadTextures, isWebGPUTier, installSmoothDraws, drawsSettled } from "./gpu/renderer.js";
 import { PostEffects } from "./gpu/post.js";
+import { noteHitchCause, hitchFrame } from "./hitch-log.js";
+import { newResWindow, paceStep } from "./res-pace.js";
 import { CameraRig, SHIP_ANCHORS } from "./camera-rig.js";
 import { ShipInterior } from "./ship.js";
 import { SHIP_BOUNDS, shipCeilingHeight } from "./ship-rooms.js";
@@ -196,9 +198,11 @@ class Stage {
 
     // 2. The renderer (gpu/renderer.js): ACES and sRGB are applied in each material.
     this.renderer = renderer;
+    // Nothing new on screen stops a frame for its shaders (gpu/renderer.js installSmoothDraws).
+    installSmoothDraws(this.renderer);
     this.isWebGPUTier = isWebGPUTier(this.renderer);
     this.renderer.setSize(width, height);
-    // TRAA + GTAO (gpu/post.js): WebGPU desktop tier only (kept off by default in applyTierSettings).
+    // TRAA + GTAO (gpu/post.js): WebGPU desktop tier only, at 3D On (applyTierSettings).
     this.post = this.isWebGPUTier ? new PostEffects(this.renderer) : null;
     this.applyTierSettings(tierManager.currentTier);
     this.renderer.toneMappingExposure = SHIP_EXPOSURE;
@@ -233,9 +237,13 @@ class Stage {
     starlight.position.set(-8, 16, 26);
     starlight.target.position.set(0, 1.5, 0);
 
-    // Personal camera inspection light (cadet suit chest luminaire)
+    // Personal inspection light (cadet suit chest luminaire).
+    // Lives on shipScene directly (never a child of this.camera), so moving
+    // this.camera into a world on disembark can never carry a PointLight into
+    // world.scene and force a full-world shader recompile.
     this.cameraLight = new THREE.PointLight(0xffedd2, 1.1, 12, 1.3);
-    this.camera.add(this.cameraLight);
+    this.cameraLight.position.copy(this.camera.position);
+    this.shipScene.add(this.cameraLight);
 
     this.shipScene.add(this.camera);
 
@@ -477,7 +485,9 @@ class Stage {
       });
     }
 
-    // 6. Start Animation Loop
+    // 6. Build the ship's shaders under the loading plate (a slice at a time, gpu/renderer.js warmCompile), then
+    // start the loop: the first frames draw it whole instead of filling it in over a second.
+    await warmCompile(this.renderer, this.shipScene, this.camera).catch(() => {});
     this.renderer.setAnimationLoop(this.render.bind(this));
   }
 
@@ -672,87 +682,52 @@ class Stage {
     if (tierAtLeast("T3", tier)) maxDpr = Math.min(dpr, 1.5);
     this.baseDpr = maxDpr;
     this.worldDpr = maxDpr;
-    this.worldDprCeil = maxDpr;
     this.resWindow = null;
     this.renderer.setPixelRatio(maxDpr);
-    // Direct hardware MSAA forward rendering by default: 1 GPU pass directly to the swapchain (matching the
-    // original 3d branch's render cost while keeping baked shadows, ground lightmaps, and probe-grid GI).
-    // The 7-pass offscreen MRT + sRGB TRAA + lagged GTAO chain in gpu/post.js caused ghosting, double scene
-    // traversals, and heavy frame-time regressions; keep it opt-in / off by default.
-    if (this.post) this.post.enabled = false;
+    // TRAA + GTAO are what the WebGPU port is for: on at 3D On on a desktop WebGPU machine (this.post exists only
+    // there). A phone's GPU cannot hold 60fps through the extra full-screen passes. Their cost is kept down in
+    // gpu/post.js, not by switching them off.
+    if (this.post) this.post.enabled = tierAtLeast("T4", tier) && !isTouchPrimary();
   }
 
   /**
    * RESOLUTION IS THE ONE THING A WORLD MAY GIVE BACK WHEN A MACHINE CANNOT
-   * HOLD ITS FRAME RATE. Walking a world is the heaviest thing this app draws —
-   * Ligar's basalt, its ground shader and its sun shadow above all — and a
-   * frame that misses its vsync by a millisecond is a frame shown twice, which
-   * is what makes a walk judder. So on a planet the pixel ratio is paced:
-   * a window of frames averaging slower than 53fps steps it down by a quarter
-   * (a walk at 50fps judders as surely as one at 40), never below 1 on a
-   * high-density screen (0.8 on a 1x one), and a few windows of frames with
-   * headroom step it back up — but not to a ratio found too slow until twenty
-   * seconds have passed without a slow window, and each time that ratio proves
-   * too slow again the wait doubles (to 160 s), because every change of ratio
-   * reallocates the canvas and is itself a hitch. The first
-   * three seconds on a planet are not judged: that is textures uploading, not
-   * the machine. One that holds 60fps never leaves full resolution; nothing
-   * else about the world is reduced. Aboard ship it is always full resolution.
+   * HOLD ITS FRAME RATE. Walking a world is the heaviest thing this app draws,
+   * and a frame that misses its vsync is a frame shown twice, which is what
+   * makes a walk judder. So on a planet the pixel ratio may step down by a
+   * quarter (never below 1 on a high-density screen, 0.8 on a 1x one) when the
+   * machine keeps missing frames.
+   *
+   * IT ONLY STEPS DOWN, AND ONLY FOR A STEADY SHORTFALL. Changing the ratio
+   * reallocates the canvas and, at 3D On, every post-effect buffer (about
+   * 70 MB): that is itself a freeze. It used to judge the mean frame time of
+   * 45 frames, so two one-off slow frames (a shader, a texture) tipped it, and
+   * it stepped back up after 20 s to see if the machine had recovered. On a
+   * laptop that runs hot (a fanless MacBook Air throttles a few minutes in)
+   * that was a freeze down, twenty seconds, a freeze up, slow again, a freeze
+   * down: the "freezes every so often" while walking. Now a window of 60 frames
+   * is slow only when more than a fifth of its frames were late (a frame rate
+   * under about 50), which one-off spikes never reach, and a step down stays
+   * for the rest of the visit. Back aboard ship it is full resolution again.
+   * The first five seconds on a planet are not judged: that is textures
+   * uploading, not the machine.
    */
   paceResolution(delta, onPlanet) {
     if (!this.renderer || !this.baseDpr) return;
     const base = this.baseDpr;
     if (!onPlanet) {
       if (this.worldDpr !== base) this.setWorldDpr(base);
-      this.worldDprCeil = base;
       this.resWindow = null;
       return;
     }
-    // A stall (a tab coming back, a shader compiling) is not a frame rate.
-    if (!(delta > 0) || delta > 0.25) return;
-    const w = this.resWindow ||
-      (this.resWindow = { t: 0, n: 0, cool: 0, good: 0, age: 0, sinceSlow: 0, retry: 20, regained: false });
-    w.age += delta;
-    if (w.age < 3) return;
-    w.t += delta;
-    w.n++;
-    w.cool = Math.max(0, w.cool - delta);
-    if (w.n < 45) return;
-    const mean = w.t / w.n;
-    w.sinceSlow += w.t;
-    w.t = 0;
-    w.n = 0;
-    if (w.cool > 0) return;
-
-    const STEP = 0.25;
-    const floor = base >= 1.5 ? 1 : Math.min(base, 0.8);
-    const cur = this.worldDpr;
-    if (w.sinceSlow > w.retry && this.worldDprCeil < base) {
-      this.worldDprCeil = Math.min(base, this.worldDprCeil + STEP);
-      w.sinceSlow = 0;
-      w.regained = true;
-    }
-    if (mean > 1 / 53 && cur > floor) {
-      // A regained ratio that is slow again waits twice as long next time.
-      if (w.regained) w.retry = Math.min(160, w.retry * 2);
-      w.regained = false;
-      this.worldDprCeil = Math.max(floor, cur - STEP);
-      this.setWorldDpr(Math.max(floor, cur - STEP));
-      w.good = 0;
-      w.cool = 1.5;
-      w.sinceSlow = 0;
-    } else if (mean < 1 / 58 && cur < this.worldDprCeil) {
-      if (++w.good >= 4) {
-        this.setWorldDpr(Math.min(this.worldDprCeil, cur + STEP));
-        w.good = 0;
-        w.cool = 1.5;
-      }
-    } else {
-      w.good = 0;
-    }
+    const w = this.resWindow || (this.resWindow = newResWindow());
+    const next = paceStep(w, delta, this.worldDpr, base);
+    if (next !== null) this.setWorldDpr(next);
   }
 
   setWorldDpr(v) {
+    if (v === this.worldDpr) return;
+    noteHitchCause(`resolution ${this.worldDpr} -> ${v}`);
     this.worldDpr = v;
     this.renderer.setPixelRatio(v);
   }
@@ -1740,6 +1715,14 @@ class Stage {
       this.activeQuestViewer.dispose();
     }
     this.activeQuestViewer = questViewer;
+    // Standalone chambers (Charge Gardens, demo) build their scene before setQuestScene; warm them now under the
+    // loading plate. Deployed Learn benches (Table3D) call setQuestScene from their constructor before setState()
+    // populates their board/fixtures/pieces, so learn-quest.js calls warmActiveQuest() right after mod.mount().
+    const r = this.renderer;
+    if (questViewer?.scene && r?.compileAsync && !questViewer.inWorld) {
+      const cam = questViewer.camera || this.camera;
+      holdLoading(warmCompile(r, questViewer.scene, cam, questViewer.scene, { priority: true }).catch(() => {}));
+    }
     if (this.fpsControls) this.fpsControls.holdBase = false;
     this.activeQuestScene = questViewer ? questViewer.scene : null;
     this.mode = questViewer ? "quest" : "world";
@@ -1761,6 +1744,21 @@ class Stage {
         this.fpsControls.enabled = tierManager.is3D();
       }
     }
+  }
+
+  /**
+   * Patch and precompile the active bench (and any extra roots such as a boss) once its geometry and materials
+   * have been built, so the first frames on the bench draw whole instead of trickle-compiling under the plate.
+   */
+  warmActiveQuest(extraRoots = []) {
+    const r = this.renderer;
+    const v = this.activeQuestViewer;
+    if (!r?.compileAsync || !v?.scene) return Promise.resolve();
+    const cam = v.camera || this.camera;
+    const roots = [v.inWorld && v.root ? v.root : v.scene, ...extraRoots].filter(Boolean);
+    const bake = v.inWorld ? this.activeWorld?.bake : null;
+    if (bake?.applyTo) for (const root of roots) bake.applyTo(root);
+    return Promise.all(roots.map(root => warmCompile(r, v.scene, cam, root, { priority: true }).catch(() => {})));
   }
 
   /** A chamber with its own room drops its post-effect targets with it (a bench in a world shares the world's). */
@@ -1830,16 +1828,16 @@ class Stage {
   render(now) {
     if (this.isPaused || !this.renderer) return;
     if (this.skipRefresh(now)) return;
-    noteStageFrame();
+    hitchFrame(now);
+    noteStageFrame(drawsSettled(this.renderer));
     this._drawFrame++;
 
     tierManager.recordFrame(now);
-    // The chest lamp is the ship's. Carried into a world with the camera it
-    // added a light to that world's scene, and a changed light count
-    // recompiles every material in it: a freeze of seconds at the foot of the
-    // Avalon's ramp. An invisible light is not counted.
-    const inShip = this.camera.parent === this.shipScene;
-    if (this.cameraLight) this.cameraLight.visible = inShip;
+    // Keep the ship's chest lamp on the player while aboard ship. Because it is
+    // a child of shipScene (not this.camera), it can never enter a world scene.
+    if (this.cameraLight && this.camera.parent === this.shipScene) {
+      this.cameraLight.position.copy(this.camera.position);
+    }
     this.clock.update(now);
     const delta = Math.min(this.clock.getDelta(), 0.1);
     const time = this.clock.getElapsed();

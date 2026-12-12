@@ -47,7 +47,7 @@
  */
 
 import * as THREE from "three";
-import { runWithLoading } from '../ui/loading-screen.js';
+import { isLoading, runWithLoading } from '../ui/loading-screen.js';
 import { createStarfield } from "./materials/starfield.js";
 import { NodeMaterial } from 'three/webgpu';
 import {
@@ -466,7 +466,6 @@ export class Voyage {
     this.camPos = new THREE.Vector3();
     this.camQuat = new THREE.Quaternion();
     this.scripted = false;
-    this.shake = 0;
     this.fov = BASE_FOV;
 
     this.dest = null;               // { key, def, world, landing, hash, waypoint }
@@ -480,6 +479,7 @@ export class Voyage {
     this._farGround = new Map();
     this._fogSaved = new Map();
     this.exteriorModel = null;
+    this._enginePending = false;
   }
 
   /* --------------------------------------------------------------- queries */
@@ -740,7 +740,9 @@ export class Voyage {
     st.shipInterior?.setAirlockOpen(0);
     this.camPos.copy(st.camera.position);
     this.camQuat.copy(st.camera.quaternion);
-    soundscape.startEngine?.();
+    // Hold the engine sound until the loading plate lifts, so audio and takeoff begin together.
+    this._enginePending = isLoading();
+    if (!this._enginePending) soundscape.startEngine?.();
   }
 
   /* ---------------------------------------------------------------- phases */
@@ -822,7 +824,6 @@ export class Voyage {
       enter() { soundscape.setEngine?.(0.45, 1.1); },
       tick(u) {
         self.warp = 0.22 * easeIn(u);
-        self.shake = 0.002 + 0.008 * u;
         self.fov = BASE_FOV + 4 * ease(u);
         self.space.stars.setFade(1 - 0.3 * u);
         // The ship eases forward as the drive takes up.
@@ -842,7 +843,6 @@ export class Voyage {
       },
       tick(u) {
         self.warp = 0.22 + 0.78 * easeOut(clamp01(u / 0.18));
-        self.shake = 0.012 * (1 - u * 0.3);
         self.fov = BASE_FOV + 4 + 17 * easeOut(clamp01(u / 0.2));
         // The jump flash: under it the sky the player left is taken away.
         const f = clamp01(u / 0.12);
@@ -876,7 +876,6 @@ export class Voyage {
         self.space.tunnel.mat.uniforms.uWarp.value = 0.6 * (1 - clamp01(u / 0.25));
         self.flash = Math.max(0, 0.6 * (1 - u / 0.3));
         self.fov = THREE.MathUtils.lerp(BASE_FOV + 21, BASE_FOV, easeOut(clamp01(u / 0.6)));
-        self.shake = 0.012 * (1 - u) + 0.002;
         self.space.stars.setFade(smooth(0.1, 0.8, u));
         self.shipPos.addScaledVector(_fwd(self.shipQuat), 60 * self._dt);
       }
@@ -929,7 +928,6 @@ export class Voyage {
         self.shipQuat.multiply(_q.setFromEuler(_e.set(HOLD_PITCH * smooth(0.55, 1, u), 0, 0)));
         self.warp = 0;
         self.flash = 0;
-        self.shake = 0.002 + 0.002 * smooth(0.7, 1, u);
         self.fov = BASE_FOV;
       }
     };
@@ -956,13 +954,11 @@ export class Voyage {
         const alt = THREE.MathUtils.lerp(HOLD_ALT, ENTRY_ALT, u * u * (1.6 - 0.6 * u));
         self.shipPos.copy(PLANET_C).addScaledVector(upE, PLANET_R + alt);
         const pitch = THREE.MathUtils.lerp(HOLD_PITCH, ENTRY_PITCH, smooth(0, 0.8, u));
-        const roll = Math.sin(self.clock * 1.9) * 0.01 * Math.sin(u * Math.PI);
-        self.shipQuat.copy(base).multiply(_q.setFromEuler(_e.set(pitch, 0, roll)));
+        self.shipQuat.copy(base).multiply(_q.setFromEuler(_e.set(pitch, 0, 0)));
         // No plasma shell on the glass. It was a sphere of streaks scrolling
         // past the canopy, and inside an atmosphere it read as a SECOND jump —
         // the player felt teleported away from the planet they had just
-        // reached. The entry is a fall, a buffet and the cloud closing in.
-        self.shake = 0.004 + 0.009 * Math.sin(u * Math.PI);
+        // reached. The entry is a smooth descent as the cloud closes in.
         self.cloud = smooth(0.5, 0.97, u);
         // Falling through it, the cloud streams UP past the glass.
         self.cloudFlow = -1.1;
@@ -1019,9 +1015,8 @@ export class Voyage {
         );
         const yaw = THREE.MathUtils.lerp(yaw0, yaw1, ease(smooth(0.05, 0.85, u)));
         const pitch = 0.32 * (1 - smooth(0.1, 0.85, u));
-        const roll = Math.sin(self.clock * 0.7) * 0.012 * (1 - u);
         _q2.setFromAxisAngle(_Y, yaw);
-        self.shipQuat.copy(_q2).multiply(_q.setFromEuler(_e.set(pitch, 0, roll)));
+        self.shipQuat.copy(_q2).multiply(_q.setFromEuler(_e.set(pitch, 0, 0)));
         // The deck breaks up and the haze draws back as the ship comes out under it.
         self.cloud = 1 - smooth(0.02, 0.26, u);
         const fs = self._fogSaved.get(self.dest.world);
@@ -1031,7 +1026,6 @@ export class Voyage {
           fog.near = THREE.MathUtils.lerp(0, fs.near, f);
           fog.far = THREE.MathUtils.lerp(22, fs.far, f);
         }
-        self.shake = 0.004 * (1 - u) + 0.0015;
       },
       exit() { self._restoreFog(self.dest.world); self.cloud = 0; }
     };
@@ -1052,17 +1046,15 @@ export class Voyage {
         self._park(self.dest);
       },
       tick(u) {
-        const bob = Math.sin(self.clock * 2.1) * 0.08 * (1 - smooth(0.2, 0.5, u));
         const drop = ease(smooth(0.14, 0.86, u));
-        let y = THREE.MathUtils.lerp(from.y, landedY, drop) + bob;
-        if (u > 0.86) {
-          const b = (u - 0.86) / 0.14;
-          y = landedY - 0.1 * Math.sin(b * Math.PI) * (1 - b);
-          if (!thud) { thud = true; soundscape.playTouchdown?.(); soundscape.setEngine?.(0.15, 0.5); }
+        const y = u > 0.86 ? landedY : THREE.MathUtils.lerp(from.y, landedY, drop);
+        if (u > 0.86 && !thud) {
+          thud = true;
+          soundscape.playTouchdown?.();
+          soundscape.setEngine?.(0.15, 0.5);
         }
         self.shipPos.set(from.x, y, from.z);
         self.shipQuat.copy(yawQ);
-        self.shake = u > 0.86 ? 0.02 * (1 - (u - 0.86) / 0.14) : 0.0015 * (1 - u);
       },
       exit() { self.shipPos.y = landedY; self._landed(); }
     };
@@ -1084,9 +1076,7 @@ export class Voyage {
       tick(u) {
         const h = 22 * ease(u);
         self.shipPos.copy(base).add(new THREE.Vector3(0, h, 0));
-        const roll = Math.sin(self.clock * 1.3) * 0.01 * u;
-        self.shipQuat.copy(yawQ).multiply(_q.setFromEuler(_e.set(-0.03 * u, 0, roll)));
-        self.shake = 0.004 + 0.006 * Math.sin(u * Math.PI);
+        self.shipQuat.copy(yawQ).multiply(_q.setFromEuler(_e.set(-0.03 * u, 0, 0)));
       }
     };
   }
@@ -1125,7 +1115,6 @@ export class Voyage {
           fog.near = THREE.MathUtils.lerp(fs.near, 0, f);
           fog.far = THREE.MathUtils.lerp(fs.far, 22, f);
         }
-        self.shake = 0.006;
       },
       exit() {
         // Out of the top of the cloud, into space above the world just left.
@@ -1165,7 +1154,6 @@ export class Voyage {
         const tan = curve.getTangentAt(Math.min(0.999, u));
         lookQuat(tan, _Y, self.shipQuat);
         self.cloud = 1 - smooth(0.0, 0.3, u);
-        self.shake = 0.005 * (1 - u) + 0.002;
       },
       exit() { self.cloud = 0; }
     };
@@ -1244,12 +1232,12 @@ export class Voyage {
     const st = this.stage;
     this.state = 'landed';
     this.scripted = false;
+    this._enginePending = false;
     this.timeScale = 1;
     this.leaving = null;
-    this.shake = 0;
     this.warp = 0;
     this.fov = BASE_FOV;
-    this._applyCamera(0);
+    this._applyCamera();
     st.camera.fov = BASE_FOV;
     st.camera.updateProjectionMatrix();
     if (st.fpsControls) {
@@ -1337,7 +1325,6 @@ export class Voyage {
           self.interiorVisible = false;
           if (self.exteriorModel) self.exteriorModel.group.visible = true;
         }
-        self.shake = 0;
       },
       exit() { self._finishDisembark(); }
     }];
@@ -1348,7 +1335,7 @@ export class Voyage {
   _finishDisembark() {
     const st = this.stage;
     const p = this.parked;
-    this._applyCamera(0);
+    this._applyCamera();
     st.camera.updateMatrixWorld(true);
     this.shipMatrix.compose(this.shipPos, this.shipQuat, _one);
     const m = new THREE.Matrix4().multiplyMatrices(this.shipMatrix, st.camera.matrixWorld);
@@ -1448,13 +1435,14 @@ export class Voyage {
     this.state = 'idle';
     this.phases = [];
     this.scripted = false;
+    this._enginePending = false;
     this.dest = null;
     this.queued = null;
     this.leaving = null;
     this.interiorVisible = true;
     this.exterior = 'space';
     this.extWorld = null;
-    this.cloud = 0; this.flash = 0; this.warp = 0; this.shake = 0;
+    this.cloud = 0; this.flash = 0; this.warp = 0;
     st.shipInterior?.setAirlockOpen(0);
     if (st.camera) { st.camera.fov = BASE_FOV; st.camera.updateProjectionMatrix(); }
     soundscape.stopEngine?.();
@@ -1518,18 +1506,10 @@ export class Voyage {
 
   /* ----------------------------------------------------------- per frame */
 
-  _applyCamera(time) {
+  _applyCamera() {
     const cam = this.stage.camera;
     cam.position.copy(this.camPos);
     cam.quaternion.copy(this.camQuat);
-    if (this.shake > 0) {
-      const s = this.shake;
-      cam.position.x += (Math.sin(time * 47.3) + Math.sin(time * 91.7) * 0.5) * s;
-      cam.position.y += (Math.sin(time * 53.1 + 1.3) + Math.sin(time * 77.9) * 0.5) * s;
-      _e.set((Math.sin(time * 61.7) * s) * 0.6, (Math.sin(time * 43.9 + 2.1) * s) * 0.6, 0, 'YXZ');
-      cam.quaternion.multiply(_q.setFromEuler(_e));
-      _e.order = 'XYZ';
-    }
     if (Math.abs(cam.fov - this.fov) > 0.01) {
       cam.fov = this.fov;
       cam.updateProjectionMatrix();
@@ -1543,7 +1523,13 @@ export class Voyage {
     this._dt = dt;
     this.cloudScroll = (this.cloudScroll + dt * (this.cloudFlow ?? 0.4)) % 1000;
 
-    if (this.phases.length && (this.state === 'flight' || this.state === 'disembark')) {
+    // Hold the flight timeline while the loading plate covers the screen so
+    // taking the helm, liftoff and climb never play unseen behind it.
+    if (this.phases.length && (this.state === 'flight' || this.state === 'disembark') && !isLoading()) {
+      if (this._enginePending) {
+        this._enginePending = false;
+        soundscape.startEngine?.();
+      }
       const p = this.phases[this.phaseIdx];
       this.phaseT += dt;
       const u = clamp01(this.phaseT / p.dur);
@@ -1558,7 +1544,7 @@ export class Voyage {
       }
     }
 
-    if (this.scripted) this._applyCamera(time);
+    if (this.scripted) this._applyCamera();
 
     if (this.state === 'landed' && this.guide.active) this.guide.update(this.stage.camera, time);
 
@@ -1632,6 +1618,7 @@ export class Voyage {
     if (this.interiorVisible) {
       const bg = st.shipScene.background;
       st.shipScene.background = null;
+      if (st.cameraLight) st.cameraLight.position.copy(cam.position);
       renderer.toneMappingExposure = baseExposure;
       renderer.render(st.shipScene, cam);
       st.shipScene.background = bg;

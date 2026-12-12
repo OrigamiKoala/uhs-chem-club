@@ -40,6 +40,16 @@ Add a separate stage to the beginning introducing the idea of reverse reactions 
 
 ![alt text](image-18.png) Rephrase to "K From a Vessel. Using the equilibrium pressures with 2 as the exponent for [NO2] gives K = 6.7. No matter the initial concentrations, the reaction will always reach the same K at equilibrium."
 
+![](image-19.png) The vessel I select should be boxed, not just have two yellow lines - there should be four yellow lines around it. Also, on the bottom card fix the overlap issues.
+
+![alt text](image-20.png) Rephrase to say "A K far below 1 means at equilibrium, the vessel is mostly reactants."
+
+![alt text](image-21.png) I don't know what's going on with the red and green squares - remove them. Instead, as the reaction proceeds, the Q slider should slide smoothly to K. Also, the moment I place a mixture on the slot, animations start playing and things start moving - nothing should happen until I press "Run".
+
+![alt text](image-22.png) This bench makes no sense - Q can't be "isobutane". The graph on the right appears pointless. The layout is all wacky. Please redo this bench.
+
+
+
 
 
 

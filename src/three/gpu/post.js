@@ -29,15 +29,15 @@
  * chain made per scene, and thrown away for another camera, held a set of full-screen targets per world visited
  * and made the world's materials build again for each new set.
  *
- * One scene pass writes colour, the view-space normal (8 bits a channel) and the motion of each pixel (velocity,
- * which TRAA uses to follow moving things). GTAO runs at half resolution, its noise turned each frame for TRAA to
+ * One scene pass, one draw of the scene, writes colour, the view-space normal (8 bits a channel) and the motion of
+ * each pixel (velocity, which TRAA uses to follow moving things). GTAO runs at half resolution, its noise turned each frame for TRAA to
  * average out.
  */
 
 import * as THREE from 'three';
 import { RenderPipeline, BlendMode } from 'three/webgpu';
 import {
-  pass, mrt, output, normalView, velocity, packNormalToRGB, unpackRGBToNormal, sample, float, vec2, vec3, mix, texture, // mapped normal
+  pass, mrt, output, normalView, velocity, packNormalToRGB, unpackRGBToNormal, sample, float, vec2, vec4, mix, texture, Fn, // mapped normal
   uniform, screenUV, builtinAOContext
 } from 'three/tsl';
 import { ao } from 'three/addons/tsl/display/GTAONode.js';
@@ -55,7 +55,13 @@ const _pos = new THREE.Vector3();
 const _quat = new THREE.Quaternion();
 const _scl = new THREE.Vector3();
 const _size = new THREE.Vector2();
-const _noop = () => {};
+
+/** Does this material blend into what is behind it? The same test three makes for a pipeline's blend state. */
+export function blendsInto(m) {
+  return Boolean(m) && m.blending !== THREE.NoBlending && (m.blending !== THREE.NormalBlending || m.transparent === true);
+}
+/** `v` for a material that overwrites, zero for one that blends (it then leaves the target as it was). */
+const unlessBlended = Fn(([v], builder) => (blendsInto(builder.material) ? vec4(0) : v));
 
 /** The chain's own camera takes the drawing camera's pose and lens (never its children or userData). */
 // It has no parent, so its local matrix is the drawing camera's world matrix (what three re-derives it from).
@@ -82,68 +88,20 @@ function makeChain(renderer, scene) {
   const camera = new THREE.PerspectiveCamera();
   camera.matrixAutoUpdate = false;
   const scenePass = pass(scene, camera, { samples: 0 });
-  const opaqueMRT = mrt({ output, normal: packNormalToRGB(normalView), velocity }); // mapped normal: AO follows bumps
-  scenePass.setMRT(opaqueMRT);
+  // ONE DRAW OF THE SCENE A FRAME. Transparent things (dust, smoke, glass, halos) must not overwrite the solid
+  // surface's normal or motion behind them: a smoke puff's quad would tear TRAA and GTAO. Until 2026-12-12 they were
+  // kept out by drawing the whole scene a second time, transparent things only, with blending that kept those two
+  // targets: a second walk of every object in the world and a second load and store of all four full-screen targets,
+  // every frame. Now the normal and motion targets blend as each material does (MaterialBlending), and a material
+  // that blends writes zero, alpha zero, to them, which every blend this app uses (normal, additive, premultiplied)
+  // turns into "keep what is there". A material that does not blend overwrites them as before.
+  const passMRT = mrt({ output, normal: unlessBlended(vec4(packNormalToRGB(normalView), 1)), velocity: unlessBlended(vec4(velocity, 0, 1)) }); // mapped normal: AO follows bumps
+  const followMaterial = new BlendMode(THREE.MaterialBlending);
+  passMRT.setBlendMode('normal', followMaterial);
+  passMRT.setBlendMode('velocity', followMaterial);
+  scenePass.setMRT(passMRT);
   scenePass.getTexture('normal').type = THREE.UnsignedByteType;
   markDisplayTarget(scenePass.renderTarget);
-
-  // Transparent meshes (dust motes, smoke puffs, ground streams, glass, halos) must never overwrite the opaque
-  // scene's normal or velocity buffers: MRTNode defaults non-output attachments to NoBlending (overwrite), so even
-  // an opacity-0 particle quad overwrote velocity with bogus quad-origin motion and tore TRAA behind it.
-  // Draw opaque first with normal/velocity writes, then transparent into the same target with Zero/One blending
-  // on normal and velocity so the opaque surface's normal and velocity are preserved untouched.
-  const preserveDst = new BlendMode(THREE.CustomBlending);
-  preserveDst.blendSrc = THREE.ZeroFactor;
-  preserveDst.blendDst = THREE.OneFactor;
-  preserveDst.blendEquation = THREE.AddEquation;
-  preserveDst.blendSrcAlpha = THREE.ZeroFactor;
-  preserveDst.blendDstAlpha = THREE.OneFactor;
-  preserveDst.blendEquationAlpha = THREE.AddEquation;
-  const transparentMRT = mrt({ output, normal: vec3(0), velocity: vec2(0) });
-  transparentMRT.setBlendMode('normal', preserveDst);
-  transparentMRT.setBlendMode('velocity', preserveDst);
-  scenePass.userData = { transparentMRT };
-  scenePass.transparent = false;
-  const baseUpdate = scenePass.updateBefore.bind(scenePass);
-  scenePass.updateBefore = function (frame) {
-    const s = this.scene;
-    const savedBefore = s.onBeforeRender;
-    const savedAfter = s.onAfterRender;
-    const savedBg = s.background;
-    s.onAfterRender = _noop;
-    try {
-      baseUpdate(frame);
-    } finally {
-      s.onAfterRender = savedAfter;
-    }
-    const { renderer } = frame;
-    const prevRT = renderer.getRenderTarget();
-    const prevMRT = renderer.getMRT();
-    const prevAuto = renderer.autoClear;
-    const prevOpaque = renderer.opaque;
-    const prevTrans = renderer.transparent;
-    const prevCtx = renderer.contextNode;
-    s.onBeforeRender = _noop;
-    s.background = null;
-    try {
-      renderer.setRenderTarget(this.renderTarget);
-      renderer.setMRT(transparentMRT);
-      renderer.autoClear = false;
-      renderer.opaque = false;
-      renderer.transparent = true;
-      if (this.contextNode !== null) renderer.contextNode = this._getContextNode(renderer);
-      renderer.render(s, this.camera);
-    } finally {
-      s.onBeforeRender = savedBefore;
-      s.background = savedBg;
-      renderer.setRenderTarget(prevRT);
-      renderer.setMRT(prevMRT);
-      renderer.autoClear = prevAuto;
-      renderer.opaque = prevOpaque;
-      renderer.transparent = prevTrans;
-      renderer.contextNode = prevCtx;
-    }
-  };
 
   const color = scenePass.getTextureNode('output');
   const depth = scenePass.getTextureNode('depth');
@@ -288,22 +246,17 @@ export class PostEffects {
  * build made now is the one the pass will draw with. Returns the function that puts the renderer back.
  * Used by warmCompile (gpu/renderer.js) and verify:shaders.
  */
-export function enterScenePass(renderer, scenePass, size, { transparent = false } = {}) {
+export function enterScenePass(renderer, scenePass, size) {
   const rt = renderer.getRenderTarget(), m = renderer.getMRT(), ctx = renderer.contextNode;
-  const op = renderer.opaque, tr = renderer.transparent;
   scenePass.renderTarget.samples = scenePass.options.samples === undefined ? renderer.samples : scenePass.options.samples;
   scenePass.renderTarget.texture.type = renderer.getOutputBufferType();
   if (size) scenePass.setSize(size.width, size.height);
   renderer.setRenderTarget(scenePass.renderTarget);
-  renderer.setMRT(transparent && scenePass.userData?.transparentMRT ? scenePass.userData.transparentMRT : scenePass.getMRT());
-  renderer.opaque = !transparent;
-  renderer.transparent = transparent;
+  renderer.setMRT(scenePass.getMRT());
   if (scenePass.contextNode !== null) renderer.contextNode = scenePass._getContextNode(renderer);
   return () => {
     renderer.setRenderTarget(rt);
     renderer.setMRT(m);
     renderer.contextNode = ctx;
-    renderer.opaque = op;
-    renderer.transparent = tr;
   };
 }

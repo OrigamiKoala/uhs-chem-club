@@ -41,6 +41,7 @@ Full rules in `PRODUCT.md`. Non-negotiables:
 - **Persistence & guest mode:** Google Sheets is master; `localStorage` is cache (`src/shared/statemerge.js`). Sync failures throw `BACKEND_BUSY` without logging out. Use `session.startGuest()` for local/automated checks.
 - **Physical honesty & 2D/3D parity:** Flat things (spectra, graphs, Lewis/skeletal notation) stay flat; spatial concepts (orbitals, lattices, molecules) use 3D at 3D On and fall back cleanly in `.learn-quest-2d` at 3D Off. What is drawn is what is graded.
 - **3D & performance:** No physical overlaps (`tools/lib/overlap.mjs`, 0.06 m tolerance). Never lock pointer. Fixed pooled `PointLight`s only (`src/three/lamp-pool.js`). Merge static props; keep shadows resting when idle (`shadow-pace.js`); no `backdrop-filter` over live canvas; DPR capped 1.5; warm worlds/crews before first frame.
+- **WebGPU smoothness:** No frame waits for a shader: the stage renderer goes through `installSmoothDraws` (`gpu/renderer.js`) and new scenes are pre-built with `warmCompile`. TRAA + GTAO stay on at desktop WebGPU; make them cheaper, never switch them off. Only the stage owns a WebGPU device (viewers use `createRendererNow`). `verify:shaders` holds all three.
 - **UI lifecycle:** `mountConsole` must be the final statement in Charge Gardens stage render.
 
 ## Keeping the 3D Off pixel game in step

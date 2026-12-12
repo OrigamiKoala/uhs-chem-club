@@ -244,7 +244,7 @@ export class BossArena {
       y = Math.max(y, terrainH);
     }
 
-    this.monster = new CombatMonster3D(this.species, { id: 'boss' }, { x, y, z, scale });
+    this.monster = new CombatMonster3D(this.species, { id: 'boss' }, { x, y, z, scale, inWorld: Boolean(world) });
     this.monster.setGround(ground);
     // A boss that walks stands ON the ground; one that flies hovers where it was put.
     if (!flies) this.monster.heightOffset = 0;
@@ -271,7 +271,11 @@ export class BossArena {
     }
 
     if (this.scene && this.camera) {
-      this.fx = new CombatFpsFx(this.scene, this.camera, { reduced: this.reduced });
+      this.fx = new CombatFpsFx(this.scene, this.camera, {
+        reduced: this.reduced,
+        inWorld: Boolean(world),
+        lampPool: world?.lampPool || null
+      });
       // The table's view owns the camera while the player is leaned in, so the shake is handed to it.
       setShakeSource(() => this.fx?.getShakeOffsets() || null);
     }
