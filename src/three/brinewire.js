@@ -37,7 +37,7 @@ import { tierAtLeast } from './tier.js';
 import { platedMetal, buildMaterial, enableAO, texSize, mergeStatic, consolidateStatic, canvas2d, addWorldVariation } from './materials/pbr-kit.js';
 import { addPatch, liveTexture, slotUv } from './gpu/patch.js';
 import {
-  float, vec3, vec4, uniform, positionWorld, normalView, normalize, cross, dFdx, dFdy, abs, smoothstep, mix, max, select
+  float, vec3, vec4, uniform, positionWorld, normalViewGeometry, normalize, cross, dFdx, dFdy, abs, smoothstep, mix, max, select
 } from 'three/tsl';
 import { loadTexturePack, dressFromPack, packsAvailable } from './materials/texture-pack.js';
 import { saltMud, brineWater, pourConcrete } from './materials/brinewire-textures.js';
@@ -119,7 +119,7 @@ function steepGround(material) {
       return c.mul(mix(vec4(1.0), cliff.div(max(top, vec4(0.02))), sk));
     },
     // ...and the photo's relief, which also reads the top-down uv, is flattened there.
-    normal: n => normalize(mix(n, normalView, steepK().k))
+    normal: n => normalize(mix(n, normalViewGeometry, steepK().k))
   });
   material.needsUpdate = true;
   return material;

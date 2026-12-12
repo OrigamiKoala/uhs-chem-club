@@ -35,7 +35,7 @@ import { addPatch, liveTexture, slotUv } from '../gpu/patch.js';
 import { perturbNormalFromUv, transformNormalToWorld } from '../gpu/tsl-lib.js';
 import {
   Fn, If, float, vec2, vec3, vec4, texture, attribute, varying, materialReference, positionWorld, normalLocal,
-  normalView, faceDirection, cameraPosition, distance, normalize, dot, mix, clamp, smoothstep as tSmooth
+  normalViewGeometry, faceDirection, cameraPosition, distance, normalize, dot, mix, clamp, smoothstep as tSmooth
 } from 'three/tsl';
 
 /** The prevailing wind, as a unit vector on the ground (x, z). */
@@ -303,7 +303,7 @@ export function createTerrainMaterial({ sand, playa, macro, strata }) {
         });
         // Ripples fade with distance: past a hundred metres they are grain, not shape.
         const scale = materialReference('normalScale', 'vec2').mul(float(1.0).sub(tSmooth(40.0, 220.0, fields().camD).mul(0.85)));
-        return perturbNormalFromUv(mapN, scale, slotUv(m, 'normalMap'), normalView, faceDirection);
+        return perturbNormalFromUv(mapN, scale, slotUv(m, 'normalMap'), normalViewGeometry, faceDirection);
       })();
     }
   });

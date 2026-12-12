@@ -28,7 +28,7 @@ import {
   buildMaterial, texSize
 } from '../materials/pbr-kit.js';
 import { addPatch, sharedUniforms } from '../gpu/patch.js';
-import { uniform, vec4, mix, max, clamp, smoothstep, transformedNormalWorld } from 'three/tsl';
+import { uniform, vec4, mix, max, clamp, smoothstep, normalWorld } from 'three/tsl';
 
 /**
  * A smooth periodic field sampled on an n x n grid and read back bilinearly.
@@ -192,7 +192,7 @@ export function addDustCover(mat, { amount = 0.7, color = new THREE.Color('#c7a6
   const { U: { uAmt, uCol, uFilm }, share } = sharedUniforms('dust', [amount, color, film], () => ({ uAmt: uniform(amount), uCol: uniform(color), uFilm: uniform(film) }));
   // The world normal after the normal map (GLSL `normal` after normal_fragment_maps), read once per build.
   let d = null;
-  const dust = () => d || (d = clamp(max(smoothstep(sharp[0], sharp[1], transformedNormalWorld.y).mul(uAmt), uFilm), 0.0, 1.0).toVar('dustAmt'));
+  const dust = () => d || (d = clamp(max(smoothstep(sharp[0], sharp[1], normalWorld.y).mul(uAmt), uFilm), 0.0, 1.0).toVar('dustAmt'));
   addPatch(mat, {
     key: `dust${sharp.join(',')}`,
     share,

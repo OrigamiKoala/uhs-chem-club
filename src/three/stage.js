@@ -10,6 +10,7 @@ import { tierManager, tierAtLeast, isTouchPrimary } from "./tier.js";
 import { installBake } from "./bake/runtime.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { createRenderer, warmCompile } from "./gpu/renderer.js";
+import { PostEffects } from "./gpu/post.js";
 import { CameraRig, SHIP_ANCHORS } from "./camera-rig.js";
 import { ShipInterior } from "./ship.js";
 import { SHIP_BOUNDS, shipCeilingHeight } from "./ship-rooms.js";
@@ -137,7 +138,8 @@ class Stage {
 
     this.starfield = null;
     this.isPaused = false;
-    this.clock = new THREE.Clock();
+    // THREE.Timer (THREE.Clock is deprecated since r18x): stepped once a frame in render(), in seconds.
+    this.clock = new THREE.Timer();
     this.mode = "ship"; // 'ship' | 'world' | 'quest'
   }
 
@@ -193,6 +195,8 @@ class Stage {
     // 2. The renderer (gpu/renderer.js): ACES and sRGB are applied in each material.
     this.renderer = renderer;
     this.renderer.setSize(width, height);
+    // TRAA + GTAO (gpu/post.js): switched with the tier in applyTierSettings.
+    this.post = new PostEffects(this.renderer);
     this.applyTierSettings(tierManager.currentTier);
     this.renderer.toneMappingExposure = SHIP_EXPOSURE;
 
@@ -202,7 +206,9 @@ class Stage {
     // 60fps through, and losing them costs far less than losing the tier.
     if (tierAtLeast("T4") && !isTouchPrimary()) {
       this.renderer.shadowMap.enabled = true;
-      this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      // r18x removed PCFSoftShadowMap from WebGPURenderer (it fell back to PCF with a warning); PCF there is
+      // already filtered, and each light's shadow.radius softens it.
+      this.renderer.shadowMap.type = THREE.PCFShadowMap;
     }
 
     // 3. Persistent Ship Scene
@@ -666,6 +672,9 @@ class Stage {
     this.worldDprCeil = maxDpr;
     this.resWindow = null;
     this.renderer.setPixelRatio(maxDpr);
+    // The same group as the soft shadows: 3D On on a desktop. A phone's GPU cannot hold 60fps through the extra
+    // full-screen passes.
+    if (this.post) this.post.enabled = tierAtLeast("T4", tier) && !isTouchPrimary();
   }
 
   /**
@@ -840,11 +849,8 @@ class Stage {
 
   onVisibilityChange() {
     this.isPaused = document.hidden;
-    if (this.isPaused) {
-      this.clock.stop();
-    } else {
-      this.clock.start();
-    }
+    // Coming back to the tab, the time away is not one long frame.
+    if (!this.isPaused) this.clock.reset();
   }
 
   /** True once the world for `key` has been built (building one is the slow part of going there). */
@@ -1726,6 +1732,7 @@ class Stage {
 
   setQuestScene(questViewer) {
     if (this.activeQuestViewer && this.activeQuestViewer !== questViewer) {
+      this.forgetQuestPost();
       this.activeQuestViewer.dispose();
     }
     this.activeQuestViewer = questViewer;
@@ -1752,8 +1759,15 @@ class Stage {
     }
   }
 
+  /** A chamber with its own room drops its post-effect targets with it (a bench in a world shares the world's). */
+  forgetQuestPost() {
+    const v = this.activeQuestViewer;
+    if (v && !v.inWorld && v.scene) this.post?.forget(v.scene);
+  }
+
   exitQuestScene() {
     if (this.activeQuestViewer) {
+      this.forgetQuestPost();
       this.activeQuestViewer.dispose();
       this.activeQuestViewer = null;
     }
@@ -1796,6 +1810,11 @@ class Stage {
     return false;
   }
 
+  /** One scene to the screen: through the post effects when they are on, else plainly. */
+  draw(scene, camera) {
+    if (!this.post?.render(scene, camera)) this.renderer.render(scene, camera);
+  }
+
   render(now) {
     if (this.isPaused || !this.renderer) return;
     if (this.skipRefresh(now)) return;
@@ -1808,8 +1827,9 @@ class Stage {
     // Avalon's ramp. An invisible light is not counted.
     const inShip = this.camera.parent === this.shipScene;
     if (this.cameraLight) this.cameraLight.visible = inShip;
+    this.clock.update(now);
     const delta = this.clock.getDelta();
-    const time = this.clock.getElapsedTime();
+    const time = this.clock.getElapsed();
     this.syncTouchControls(now);
     this.syncCrew();
     this.paceResolution(delta, Boolean(
@@ -1845,7 +1865,7 @@ class Stage {
       // deployed in a world takes that world's.
       const worldExposure = this.renderer.toneMappingExposure;
       if (!this.activeQuestViewer.inWorld) this.renderer.toneMappingExposure = SHIP_EXPOSURE;
-      this.renderer.render(this.activeQuestScene, this.activeQuestViewer.camera);
+      this.draw(this.activeQuestScene, this.activeQuestViewer.camera);
       this.renderer.toneMappingExposure = worldExposure;
       worldUI.render(this.activeQuestScene, this.activeQuestViewer.camera);
       return;
@@ -1864,7 +1884,7 @@ class Stage {
       learnWorld.mystery?.update(delta);
       this.voyage?.updateGround(time);
       this.camera.updateMatrixWorld(true);
-      this.renderer.render(learnWorld.scene, this.camera);
+      this.draw(learnWorld.scene, this.camera);
       worldUI.render(learnWorld.scene, this.camera);
     } else if (this.mode === "world" && this.worldScene) {
       if (this.fpsControls) {
@@ -1875,7 +1895,7 @@ class Stage {
       this.worldScene.update(delta, this.camera.position);
       this.voyage?.updateGround(time);
       this.camera.updateMatrixWorld(true);
-      this.renderer.render(this.worldScene.scene, this.camera);
+      this.draw(this.worldScene.scene, this.camera);
       worldUI.render(this.worldScene.scene, this.camera);
     } else {
       // Ship Mode
@@ -1915,7 +1935,7 @@ class Stage {
         // The outside of the ship, then the ship: see voyage.js.
         voyage.render(this.renderer);
       } else {
-        this.renderer.render(this.shipScene, this.camera);
+        this.draw(this.shipScene, this.camera);
       }
       worldUI.render(this.shipScene, this.camera);
     }

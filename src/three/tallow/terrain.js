@@ -34,7 +34,7 @@ import { outputTransform } from '../gpu/renderer.js';
 import { perturbNormalFromUv } from '../gpu/tsl-lib.js';
 import {
   Fn, If, Loop, int, float, vec2, vec3, vec4, texture, uniform, uniformArray, varying, attribute,
-  materialReference, modelWorldMatrix, positionLocal, normalLocal, normalView, cameraPosition, distance, normalize,
+  materialReference, modelWorldMatrix, positionLocal, normalLocal, normalViewGeometry, cameraPosition, distance, normalize,
   smoothstep as sstep, mix, max, min, abs, dot, floor, fract, sin, length, pow, exp, reflect, clamp as tclamp
 } from 'three/tsl';
 
@@ -404,7 +404,7 @@ export function createTallowTerrainMaterial({ crust, grit, macro, strata, tracks
         mapN.xy.addAssign(gritN.xy.mul(U.uGritK).mul(float(1.0).sub(sstep(3.0, 12.0, F.gCamD))));
         const flatK = max(F.gWet, max(F.gPath.mul(0.7), F.gRut.mul(0.5)));
         mapN.xy.mulAssign(materialReference('normalScale', 'vec2').mul(float(1.0).sub(flatK)).mul(float(1.0).sub(sstep(30.0, 180.0, F.gCamD).mul(0.8))));
-        return perturbNormalFromUv(mapN, vec2(1.0), nu, normalView);
+        return perturbNormalFromUv(mapN, vec2(1.0), nu, normalViewGeometry);
       })();
     },
     fog: builder => tallowFogNode(builder, rgb => {

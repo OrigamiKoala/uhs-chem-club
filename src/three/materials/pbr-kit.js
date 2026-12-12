@@ -39,7 +39,7 @@ import { tierAtLeast } from '../tier.js';
 import { addPatch, liveTexture } from '../gpu/patch.js';
 import { wvN, perturbNormalFromUv, transformNormalToWorld } from '../gpu/tsl-lib.js';
 import {
-  positionWorld, positionLocal, normalLocal, normalView, faceDirection, modelWorldMatrix, materialReference,
+  positionWorld, positionLocal, normalLocal, normalViewGeometry, faceDirection, modelWorldMatrix, materialReference,
   uniform, varying, uv, vec2, vec3, vec4, float, select, abs, normalize, clamp, max, mix, smoothstep
 } from 'three/tsl';
 
@@ -1376,7 +1376,7 @@ export function addWorldBoxUV(material, { metres = 2 } = {}) {
       const tn = liveTexture(mat, 'normalMap');
       const two = mat.side === THREE.DoubleSide;
       return perturbNormalFromUv(tn.rgb.mul(2.0).sub(1.0), materialReference('normalScale', 'vec2'), worldBoxUvNode(metres),
-        two ? normalView.mul(faceDirection) : normalView, two ? faceDirection : float(1.0));
+        two ? normalViewGeometry.mul(faceDirection) : normalViewGeometry, two ? faceDirection : float(1.0));
     }
   });
 }

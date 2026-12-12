@@ -16,7 +16,7 @@ import { patchEmberGround, setEmberGroundPacks, setEmberContacts } from '../embe
 import { PARTS } from './site-plan.js';
 import { addPatch } from '../gpu/patch.js';
 import { noise127, surfaceNormalWorld } from '../gpu/tsl-lib.js';
-import { Fn, float, vec2, positionWorld, normalView, normalize, length, mix, step, smoothstep } from 'three/tsl';
+import { Fn, float, vec2, positionWorld, normalViewGeometry, normalize, length, mix, step, smoothstep } from 'three/tsl';
 
 export { setEmberContacts as setCinderContacts };
 
@@ -48,7 +48,7 @@ export function patchCinderGround(mat) {
     key: 'cinderGlass:v1',
     setup() { gl = null; },
     roughness: r => Fn(() => (F.contact ? mix(r, glass().mottle.mul(0.22).add(0.22), glass().k) : r))(),
-    normal: n => Fn(() => (F.contact ? normalize(mix(n, normalView, glass().k.mul(0.7))) : n))()
+    normal: n => Fn(() => (F.contact ? normalize(mix(n, normalViewGeometry, glass().k.mul(0.7))) : n))()
   });
   mat.needsUpdate = true;
   return u;

@@ -7,7 +7,7 @@
 
 import {
   Fn, float, vec2, vec3, fract, sin, dot, floor, mix, cross, normalize, max, inverseSqrt,
-  dFdx, dFdy, positionView, select, abs, modelWorldMatrix, vec4, normalView, cameraViewMatrix, attribute
+  dFdx, dFdy, positionView, select, abs, modelWorldMatrix, vec4, normalViewGeometry, cameraViewMatrix, attribute
 } from 'three/tsl';
 
 /** fract(sin(dot(p, (17.13, 61.7, 31.9))) * 24634.6345): pbr-kit's world-variation hash. */
@@ -86,11 +86,11 @@ export const noise127 = Fn(([p_immutable]) => {
 }).setLayout({ name: 'noise127', type: 'float', inputs: [{ name: 'p', type: 'vec2' }] });
 
 /**
- * The surface's world normal (before normal maps), worked out in the fragment stage. Use it in patches in place
- * of `normalWorld`: three r174 makes `normalWorld` a varying of `normalView`, and on a `flatShading` material
- * `normalView` is the screen-derivative normal, which the vertex stage cannot take (the shader fails to compile).
+ * The surface's world normal (before normal maps), worked out in the fragment stage, as the patches have always
+ * read it. (Under r174 `normalWorld` was a varying that broke flat-shaded materials; since r187 `normalWorld` is the
+ * normal AFTER the normal map, and the geometry's is `normalViewGeometry`/`normalWorldGeometry`.)
  */
-export const surfaceNormalWorld = () => normalize(vec4(normalView, 0.0).mul(cameraViewMatrix).xyz);
+export const surfaceNormalWorld = () => normalize(vec4(normalViewGeometry, 0.0).mul(cameraViewMatrix).xyz);
 
 export { abs };
 

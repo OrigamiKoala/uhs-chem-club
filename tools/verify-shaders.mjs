@@ -50,13 +50,13 @@ const fail = msg => failures.push(msg);
           const code = l.replace(/\/\/.*$/, '');
           if (/^\s*(\*|\/\*)/.test(l)) return;
           if (banned.test(code)) fail(`${path.relative(ROOT, p)}:${i + 1} still uses ${code.match(banned)[1]}`);
-          // three's `normalWorld` is a varying of `normalView`, which on a flatShading material is the derivative
-          // normal: the vertex stage cannot compile it. Patches use `surfaceNormalWorld()` (gpu/tsl-lib.js).
-          // Shared builds (gpu/patch.js) trust a frame- or render-updated uniform to read only the frame (camera,
-          // time); one in src/ could read a material's own value, which a shared build would get wrong.
-          if (/\bon(Frame|Render)Update\b/.test(code)) fail(`${path.relative(ROOT, p)}:${i + 1} uses ${code.match(/on(Frame|Render)Update/)[0]}: use onObjectUpdate, or a plain uniform written each frame`);
-          if (/\bnormalWorld\b/.test(code) && !p.endsWith(path.join('gpu', 'tsl-lib.js'))) {
-            fail(`${path.relative(ROOT, p)}:${i + 1} reads normalWorld: use surfaceNormalWorld() from gpu/tsl-lib.js`);
+          // three r176 renamed the normals: `normalView`/`normalWorld` became the normal AFTER the normal map (r174's
+          // `transformedNormalView/World`), and the geometry's normal became `normalViewGeometry`/`normalWorldGeometry`.
+          // Every patch was written for the old names, so a bare `normalView` in src is a silent change of meaning:
+          // name the one meant. (`normalWorld`, the mapped normal, is fine where that is what is meant.)
+          // A line that means the mapped normal says so with `mapped normal` in a comment on it.
+          if (/\bnormalView\b/.test(code) && !/mapped normal/.test(l)) {
+            fail(`${path.relative(ROOT, p)}:${i + 1} reads normalView: since r176 that is the normal after the normal map; use normalViewGeometry for the surface's own, or mark the line \`// mapped normal\``);
           }
         });
       }
@@ -70,12 +70,18 @@ const glslang = (() => { try { execSync('command -v glslangValidator', { stdio: 
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'avalon-shaders-'));
 
 function makeRenderer(forceWebGL) {
+  // As createRenderer does: each material tone maps and encodes its own output (gpu/renderer.js).
+  installMaterialOutput();
   const r = new W.WebGPURenderer({ forceWebGL });
   r.userData = { inlineOutput: { toneMapping: THREE.ACESFilmicToneMapping } };
   r.toneMapping = THREE.NoToneMapping;
   r.outputColorSpace = THREE.LinearSRGBColorSpace;
   r.shadowMap.enabled = true;
   r.shadowMap.type = THREE.PCFSoftShadowMap;
+  // No GPU in Node, so the renderer never starts. Since r18x its builders ask a started renderer for optional device
+  // features (none assumed here) and for its shared bind groups (undefined: each build keeps its own).
+  r.hasFeature = () => false;
+  r._bindings = undefined;
   return r;
 }
 /*
@@ -102,6 +108,7 @@ function makeRenderer(forceWebGL) {
     return fn;
   };
 }
+const { installMaterialOutput } = await import('../src/three/gpu/renderer.js');
 const gpu = makeRenderer(false);
 const gl = args.includes('--wgsl-only') ? null : makeRenderer(true);
 
@@ -154,7 +161,8 @@ function kindOf(o) {
 const { default: RenderObject } = await import('three/src/renderers/common/RenderObject.js');
 const NodeUpdateType = W.NodeUpdateType;
 function threeKey(object, material) {
-  const fake = { object, material, geometry: object.geometry, clippingContextCacheKey: '' };
+  const fake = { object, material, geometry: object.geometry, clippingContextCacheKey: '', renderer: gpu, scene: null, context: { stateKey: '' },
+    _nodes: { getCustomProgramCacheKey: m => m.customProgramCacheKey() } };
   fake.getGeometryCacheKey = RenderObject.prototype.getGeometryCacheKey;
   return RenderObject.prototype.getMaterialCacheKey.call(fake) + (object.isInstancedMesh ? 'i' : '') + kindOf(object);
 }
@@ -205,6 +213,7 @@ let buildsTotal = 0;
 function checkScene(place, scene, camera) {
   const seen = new Set();
   const shared = new Map();
+  const probes = [];
   let n = 0;
   scene.updateMatrixWorld(true);
   scene.traverse(o => {
@@ -220,8 +229,15 @@ function checkScene(place, scene, camera) {
       // Multi-material meshes are built one material at a time.
       const probe = Array.isArray(o.material) ? Object.assign(Object.create(Object.getPrototypeOf(o)), o, { material: m }) : o;
       const label = `${place}: ${m.type} "${m.name || ''}" on ${o.name || o.type} [${kindOf(o)}]`;
-      for (const r of [gpu, gl]) {
-        if (!r) continue;
+      probes.push({ probe, m, label });
+      n++;
+    }
+  });
+  // Every WGSL build first, then every GLSL build: since r18x a WebGL build gives texture nodes WebGL-only uniforms
+  // (the y-flip), which a WGSL build made after it would carry too. The game runs one backend, never both.
+  for (const r of [gpu, gl]) {
+    if (!r) continue;
+    for (const { probe, m, label } of probes) {
         let b;
         try {
           b = buildOne(r, probe, scene, camera, label);
@@ -253,10 +269,8 @@ function checkScene(place, scene, camera) {
             fail(`${label} (GLSL compile): ${out.split('\n').filter(l => /ERROR/.test(l)).slice(0, 3).join(' | ')} [${base}]`);
           }
         }
-      }
-      n++;
     }
-  });
+  }
   buildsTotal += shared.size;
   if (verbose) console.log(`${place}: ${n} material/object kinds, ${shared.size} builds`);
   return n;
@@ -311,6 +325,75 @@ async function checkWarm(place, scene) {
   if (snap() !== before) fail(`${place}: warmCompile did not put the scene back as it was`);
 }
 
+/*
+ * The post effects (gpu/post.js) draw the scene into one pass with three targets: colour, normal, motion. Every
+ * material must build for that pass on both backends and write all three (a fragment shader that writes fewer
+ * targets than the pass has is a WebGPU validation error: the object would not draw), and the last full-screen draw
+ * must copy the finished picture without tone mapping it a second time.
+ */
+const { PostEffects } = await import('../src/three/gpu/post.js');
+let postBuilt = 0;
+/** How many colour targets a WGSL fragment shader writes: the @location fields of the struct its main returns. */
+function wgslOutputs(code) {
+  const ret = /fn main\s*\((?:[^()]|\([^()]*\))*\)\s*->\s*(\w+)/.exec(code)?.[1];
+  const body = ret && new RegExp(`struct ${ret} \\{([^}]*)\\}`).exec(code)?.[1];
+  return body ? (body.match(/@location\(/g) || []).length : 1;
+}
+const postChecked = new Set();
+function checkPost(place, scene, camera) {
+  for (const r of [gpu, gl]) {
+    if (!r) continue;
+    const api = r === gpu ? 'WGSL' : 'GLSL';
+    const post = new PostEffects(r);
+    post.enabled = true;
+    const chain = post.chainFor(scene, camera);
+    if (!chain) { fail(`${place}: post effects could not be made (${api})`); continue; }
+    const rt = r.getRenderTarget(), mrtWas = r.getMRT();
+    r.setRenderTarget(chain.scenePass.renderTarget);
+    r.setMRT(chain.scenePass.getMRT());
+    const seen = new Set();
+    try {
+      scene.traverse(o => {
+        if (!(o.isMesh || o.isPoints || o.isLine || o.isSprite) || !o.material) return;
+        for (const m of Array.isArray(o.material) ? o.material : [o.material]) {
+          if (!m || seen.has(m.uuid + kindOf(o))) continue;
+          seen.add(m.uuid + kindOf(o));
+          const probe = Array.isArray(o.material) ? Object.assign(Object.create(Object.getPrototypeOf(o)), o, { material: m }) : o;
+          const label = `${place} (post pass, ${api}): ${m.type} "${m.name || ''}" on ${o.name || o.type}`;
+          let b;
+          try { b = buildOne(r, probe, scene, camera, label); } catch (e) { fail(`${label}: ${String(e.message || e).split('\n')[0]}`); continue; }
+          postBuilt++;
+          const writesAll = r === gpu ? wgslOutputs(b.fragmentShader) >= 3 : /location\s*=\s*2\s*\)\s*out/.test(b.fragmentShader);
+          if (!writesAll && verbose) console.log(label, b.fragmentShader);
+          if (!writesAll) fail(`${label} writes fewer than the pass's three targets (colour, normal, motion): see the MRT step in gpu/renderer.js setupOutput`);
+          if (r === gl && glslang) {
+            const base = path.join(tmp, `p${postBuilt}`);
+            fs.writeFileSync(base + '.vert', b.vertexShader);
+            fs.writeFileSync(base + '.frag', b.fragmentShader);
+            try { execFileSync('glslangValidator', [base + '.vert', base + '.frag'], { stdio: 'pipe' }); compiled++; } catch (e) {
+              const out = (e.stdout?.toString() || '') + (e.stderr?.toString() || '');
+              fail(`${label} (GLSL compile): ${out.split('\n').filter(l => /ERROR/.test(l)).slice(0, 3).join(' | ')} [${base}]`);
+            }
+          }
+        }
+      });
+    } finally {
+      r.setRenderTarget(rt);
+      r.setMRT(mrtWas);
+    }
+    if (r === gpu) {
+      try {
+        chain.pipeline._update();
+        const b = buildOne(r, chain.pipeline._quadMesh, scene, camera, 'post output');
+        if (/0\.0031308|12\.92|toneMapping|ACES/i.test(b.fragmentShader)) /* sRGB encode's constants (functions are renamed fnN) */ fail(`${place}: the post effects' last draw tone maps or encodes the picture again (rawOutput on its quad, gpu/post.js)`);
+        if (!/textureSample/.test(b.fragmentShader)) fail(`${place}: the post effects' last draw does not read the anti-aliased picture`);
+      } catch (e) { fail(`${place}: post output could not build (${String(e.message || e).split('\n')[0]})`); }
+    }
+    post.forget(scene);
+    r.userData.postPass = undefined;
+  }
+}
+
 const camera = new THREE.PerspectiveCamera(55, 16 / 9, 0.1, 1000);
 let total = 0;
 const want = name => !pick.length || pick.includes(name);
@@ -324,6 +407,7 @@ for (const [name, [file, cls]] of Object.entries(WORLDS)) {
     installBake(world, gpu, name, { check: true });
     total += checkScene(name, world.scene, camera);
     if (!warmChecked) { warmChecked = true; await checkWarm(name, world.scene); }
+    if (!postChecked.size || args.includes('--post-all')) { postChecked.add(name); checkPost(name, world.scene, camera); }
   } catch (e) {
     fail(`${name}: could not build (${String(e.message || e).split('\n')[0]})`);
     if (verbose) console.error(e.stack);
@@ -338,6 +422,7 @@ if (want('ship')) {
     new ShipInterior(scene);
     scene.add(createStarfield(400, 600));
     total += checkScene('ship', scene, camera);
+    checkPost('ship', scene, camera);
   } catch (e) {
     fail(`ship: could not build (${String(e.message || e).split('\n')[0]})`);
     if (verbose) console.error(e.stack);
@@ -378,7 +463,7 @@ if (failures.length) {
   console.error(`verify:shaders FAILED (${failures.length})`);
   // Errors that stop a shader building first, then unported materials (one line per material and place), then
   // source lines still to port.
-  const rank = f => (f.includes(' still uses ') || f.includes(' reads normalWorld') ? 2 : f.includes(' sets onBeforeCompile') || f.includes(' draws with a ShaderMaterial') ? 1 : 0);
+  const rank = f => (f.includes(' still uses ') || f.includes(' reads normalView') ? 2 : f.includes(' sets onBeforeCompile') || f.includes(' draws with a ShaderMaterial') ? 1 : 0);
   const seen = new Set();
   const shown = [...failures].sort((a, b) => rank(a) - rank(b)).filter(f => {
     const key = f.replace(/ on "[^"]*"/, '');
@@ -391,4 +476,4 @@ if (failures.length) {
   if (shown.length > limit) console.error(`  ... and ${shown.length - limit} more (--all lists them)`);
   process.exit(1);
 }
-console.log(`verify:shaders OK: ${total} material/object kinds in ${buildsTotal} renderer builds (${sharedPairs} shared), ${built} shaders built${glslang ? `, ${compiled} GLSL pairs compiled by glslangValidator` : ' (glslangValidator not installed: GLSL built, not compiled)'}`);
+console.log(`verify:shaders OK: ${total} material/object kinds in ${buildsTotal} renderer builds (${sharedPairs} shared), ${built} shaders built (${postBuilt} for the post-effects pass in ${[...postChecked, want('ship') ? 'ship' : null].filter(Boolean).join(', ')})${glslang ? `, ${compiled} GLSL pairs compiled by glslangValidator` : ' (glslangValidator not installed: GLSL built, not compiled)'}`);

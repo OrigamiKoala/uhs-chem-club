@@ -67,7 +67,7 @@
   },
   "dependencies": {
     "@vercel/analytics": "^2.0.1",
-    "three": "0.174.0"
+    "three": "0.187.0"
   },
   "devDependencies": {
     "@google/clasp": "^2.4.2",

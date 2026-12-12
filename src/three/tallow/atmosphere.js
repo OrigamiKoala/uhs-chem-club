@@ -357,7 +357,7 @@ export function createTallowLights({ shadows }) {
     sun.shadow.camera.updateProjectionMatrix();
     sun.shadow.bias = -0.0004;
     sun.shadow.normalBias = 0.04;
-    // A veiled sun casts a soft-edged shadow; PCFSoft takes the hint.
+    // A veiled sun casts a soft-edged shadow: PCF filtering widens with radius.
     sun.shadow.radius = 3;
   }
   // Sky above, lit salt below. The bounce off the crust is warm and strong enough to lift every underside, but it

@@ -9,6 +9,7 @@ session): bake **every** world, not only Tallow; commit on `archive/webgpu-port`
 - [x] Phase 1: WebGPURenderer for the whole app
 - [x] Phase 2: bake every world's static scenery (Tallow first): see "Phase 2: the bake"
 - [ ] Measure after, hand back
+- [x] three r187 + TRAA/GTAO (fifth session): see the last section
 
 ## Decisions
 
@@ -247,9 +248,13 @@ Owner: the WebGPU branch loads slower than `3d` and feels heavier, with no visib
 1. **Every material was its own shader build.** The patch layer keyed each patched material's program on its uuid,
    and the bake put a patch on every lit material, so Tallow's 150 materials were 150 main-thread node builds
    (~1.3 s in Node) of 25 distinct shaders. Now patches name a `share` and build once per key: all places 1452 →
-   524 builds (Tallow 154 → 43, Ligar 210 → 36, ship 138 → 35). Shared builds read map transforms and the normal
-   map per drawn material. `verify:shaders` proves every shared pair builds the same code from the same inputs
-   (a planted per-material uniform fails it with 61 errors; dropping the live map transform fails it with 411).
+   524 builds (Tallow 154 → 43, Ligar 210 → 36, ship 138 → 35). `verify:shaders` proves every shared pair builds the same code
+   from the same inputs (a planted per-material uniform fails it with 61 errors). **Correction (fifth session):**
+   this commit also made shared builds read each map's transform live by switching off the transform of three's
+   map node (`setUpdateMatrix(false)`). three keeps ONE such node per map property for every material, so that
+   switched the transform off for every material built later, patched or not: a texture's repeat/offset was lost
+   wherever it was not the identity. Fixed in the r187 upgrade (below), where three reads the transform per object
+   itself and the patch no longer touches the node.
 2. **Warm-up built almost nothing.** r174's `compileAsync` frustum-culls, and `warmWorld` ran it from the ship's
    camera; the voyage shell and crew passed a non-scene root, which builds against an empty scene the draw never
    reuses. `warmCompile` builds every visible object, in slices of 24 with a frame between (checked headlessly).
@@ -260,3 +265,24 @@ Owner: the WebGPU branch loads slower than `3d` and feels heavier, with no visib
    (`NodeMaterialObserver.containsNode`), which since the bake is nearly every material: a real per-draw CPU cost,
    but skipping it means patching renderer internals that must be seen on a GPU first. Newer three releases
    reworked much of this; an upgrade is the larger lever, with its own migration risk.
+
+## three r187 + TRAA/GTAO (2026-12-12, fifth session)
+
+Owner: make realism changes 1 (upgrade three) and 2 (TRAA + GTAO at 3D On, desktop only, the shadows' gate), write
+prompts for 3 and 4, commit when green.
+
+- **three 0.174.0 → 0.187.0** (exact pin). Migration: normal names (r174 `normalView` → `normalViewGeometry` in 7
+  files, `transformedNormalWorld` → `normalWorld`), patch hooks wrapped in `Fn` (r187 drops assigns made outside a
+  function), `THREE.Clock` → `THREE.Timer`, `PCFSoftShadowMap` → `PCFShadowMap`, premultiplied alpha kept in the
+  output patch. All places: 1452 material kinds in **510** builds (was 524 on r174).
+- **Map-transform bug of the fourth session fixed** (see the correction above): the live-matrix code is gone; r187's
+  map nodes read the drawn object's texture transform themselves, and `MaterialTextureNode` does the same for its own.
+- **`verify:shaders` gaps closed:** it now installs the per-material output patch (before, it never compiled the
+  tone mapping and sRGB code every material ends with); WGSL builds all run before GLSL ones (since r18x a WebGL
+  build leaves WebGL-only uniforms on shared texture nodes); a bare `normalView` fails unless marked.
+- **TRAA + GTAO:** `gpu/post.js`, see the engine doc's "Post effects". Checked headlessly: 584 pass builds (Tallow,
+  ship) on both backends, each writing colour, normal and motion; planted faults fail.
+- **Prompts:** `docs/plans/prompt-scenery-bake.md` (3: probe-grid indirect light on the scenery) and
+  `docs/plans/prompt-lights-particles.md` (4: clustered lights, compute particles).
+- **Never seen:** none of this has been drawn on a GPU (no browser testing by rule). The effects' look (AO strength,
+  TRAA ghosting on fast turns) and their frame cost need the owner's eye on a desktop.

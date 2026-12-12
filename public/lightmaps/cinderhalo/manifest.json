@@ -22,15 +22,15 @@
     "softDeg": 0.85,
     "sunToSky": 2.787
   },
-  "hash": "215432:24ed1f0e:84ab3504",
+  "hash": "215416:91db1896:bcb3e208",
   "groundHash": "91672:f4b8b261:676d2d33",
-  "occluderTriangles": 215432,
+  "occluderTriangles": 215416,
   "coverBoxes": 12,
   "mean": {
     "sun": 0.812,
     "sky": 0.878,
     "bounce": 0.084
   },
-  "bytes": 1220665,
+  "bytes": 1220670,
   "command": "node tools/bake-lightmaps.mjs cinderhalo"
 }

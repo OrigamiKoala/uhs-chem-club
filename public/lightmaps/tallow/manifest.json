@@ -22,7 +22,7 @@
     "softDeg": 1.2,
     "sunToSky": 5.332
   },
-  "hash": "636375:c0e225a1:2ffbffc3",
+  "hash": "636375:e679ade9:be6669a0",
   "groundHash": "66458:ac567437:9d6af87f",
   "occluderTriangles": 636375,
   "coverBoxes": 10,
@@ -31,6 +31,6 @@
     "sky": 0.924,
     "bounce": 0.025
   },
-  "bytes": 765029,
+  "bytes": 764987,
   "command": "node tools/bake-lightmaps.mjs tallow"
 }

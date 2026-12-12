@@ -23,11 +23,24 @@
 
 import * as THREE from 'three';
 import { WebGPURenderer, NodeMaterial } from 'three/webgpu';
-import { Fn, vec4, toneMapping, toneMappingExposure } from 'three/tsl';
+import { Fn, vec4, toneMapping, toneMappingExposure, output } from 'three/tsl';
+
+/**
+ * Render targets drawn as the screen is (tone mapped and sRGB-encoded by each material): the scene pass of the
+ * post effects (gpu/post.js), whose picture is copied to the screen unchanged. Every other target stays linear.
+ */
+const displayTargets = new WeakSet();
+export function markDisplayTarget(rt) { displayTargets.add(rt); }
+/** Is the renderer drawing what the screen will show (the screen itself, or a display target)? */
+function toDisplay(r) {
+  const rt = r.getRenderTarget();
+  return rt === null || displayTargets.has(rt);
+}
 
 let outputPatched = false;
 
-function patchMaterialOutput() {
+/** Installs the per-material output below (createRenderer does; exported for the shader check). */
+export function installMaterialOutput() {
   if (outputPatched) return;
   outputPatched = true;
   // WebGLRenderer's programs ended: tone mapping, colour space, THEN fog (three's fog_fragment comes after
@@ -35,6 +48,16 @@ function patchMaterialOutput() {
   NodeMaterial.prototype.setupOutput = function (builder, outputNode) {
     let out = toOutput(builder, outputNode, this);
     if (this.fog === true) out = this.setupFog(builder, out);
+    // As three's own setupOutput (r187) does last.
+    if (this.premultipliedAlpha === true) out = this.setupPremultipliedAlpha(builder, out);
+    // A material with its own fragmentNode skips three's MRT step (NodeMaterial.setup), so in a pass that writes
+    // several targets (the post effects' colour, normal and motion) it would write only the first. Done here as
+    // three does it for a custom output.
+    const r = builder.renderer;
+    if (this.fragmentNode !== null && r.getRenderTarget() !== null && r.getMRT() !== null && !out.isOutputStructNode) {
+      output.assign(out);
+      return this.mrtNode !== null ? r.getMRT().merge(this.mrtNode) : r.getMRT();
+    }
     return out;
   };
 }
@@ -42,7 +65,7 @@ function patchMaterialOutput() {
 function toOutput(builder, c, material = null) {
   const r = builder.renderer;
   const inline = r?.userData?.inlineOutput;
-  if (!inline || r.getRenderTarget() !== null || material?.userData?.rawOutput) return c;
+  if (!inline || !toDisplay(r) || material?.userData?.rawOutput) return c;
   let out = c;
   if ((!material || material.toneMapped) && inline.toneMapping !== THREE.NoToneMapping) {
     out = toneMapping(inline.toneMapping, toneMappingExposure, out);
@@ -87,7 +110,7 @@ export function createRendererNow({
   powerPreference = 'high-performance',
   toneMapping: mapping = THREE.NoToneMapping
 } = {}) {
-  patchMaterialOutput();
+  installMaterialOutput();
   const renderer = new WebGPURenderer({ canvas, antialias, alpha, powerPreference });
   renderer.userData = { inlineOutput: { toneMapping: mapping } };
   renderer.toneMapping = THREE.NoToneMapping;
@@ -111,7 +134,7 @@ export function createRendererNow({
   // are, so they are sRGB-encoded first, as WebGLRenderer did.
   renderer.render = (scene, camera) => {
     const bg = scene?.background;
-    if (bg && bg.isColor && renderer.getRenderTarget() === null && renderer._initialized) {
+    if (bg && bg.isColor && toDisplay(renderer) && renderer._initialized) {
       _bg.copy(bg).convertLinearToSRGB();
       scene.background = _bg;
       try { return draw(scene, camera); } finally { scene.background = bg; }
@@ -158,6 +181,8 @@ const isDrawn = o => o.isMesh || o.isPoints || o.isLine || o.isSprite;
  * sees, `slice` objects at a time with a frame between, so the main thread is never held for long. Objects hidden
  * on purpose stay unbuilt, as before. Resolves when every build and pipeline is ready.
  */
+const _warmSize = new THREE.Vector2();
+
 export async function warmCompile(renderer, scene, camera, root = scene, { slice = 24 } = {}) {
   if (!renderer?.compileAsync || !scene) return;
   // Before the backend is up compileAsync awaits it first, and the scene would be put back before it was read.
@@ -182,6 +207,21 @@ export async function warmCompile(renderer, scene, camera, root = scene, { slice
   if (borrowed) scene.remove(borrowed);
   root.visible = rootWasVisible;
 
+  // With the post effects on, the scene is drawn into their pass (several targets), whose builds differ from the
+  // screen's: build those, set up as PassNode.compileAsync does.
+  const pass = renderer.userData?.postPass?.(scene, camera) ?? null;
+  const enterPass = () => {
+    if (!pass) return () => {};
+    const rt = renderer.getRenderTarget(), m = renderer.getMRT();
+    pass.renderTarget.samples = pass.options.samples === undefined ? renderer.samples : pass.options.samples;
+    pass.renderTarget.texture.type = renderer.getOutputBufferType();
+    renderer.getDrawingBufferSize(_warmSize);
+    pass.setSize(_warmSize.width, _warmSize.height);
+    renderer.setRenderTarget(pass.renderTarget);
+    renderer.setMRT(pass.getMRT());
+    return () => { renderer.setRenderTarget(rt); renderer.setMRT(m); };
+  };
+
   const pending = [];
   for (let i = 0; i < targets.length; i += slice) {
     const batch = targets.slice(i, i + slice);
@@ -198,9 +238,11 @@ export async function warmCompile(renderer, scene, camera, root = scene, { slice
     });
     for (const o of batch) if (o.frustumCulled) { o.frustumCulled = false; culled.push(o); }
     // compileAsync projects and builds synchronously before its first await, so the scene is put back at once.
+    const leavePass = enterPass();
     try {
       pending.push(renderer.compileAsync(scene, camera).catch(() => {}));
     } finally {
+      leavePass();
       for (const o of hidden) o.visible = true;
       for (const o of culled) o.frustumCulled = true;
       root.visible = rootWasVisible;

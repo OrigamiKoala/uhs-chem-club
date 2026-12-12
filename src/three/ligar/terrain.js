@@ -38,7 +38,7 @@ import { outputTransform } from '../gpu/renderer.js';
 import { perturbNormalFromUv } from '../gpu/tsl-lib.js';
 import {
   Fn, If, Loop, int, float, vec2, vec3, vec4, texture, uniform, uniformArray, varying, attribute, output,
-  materialReference, modelWorldMatrix, positionLocal, normalLocal, normalView, cameraPosition, distance, normalize,
+  materialReference, modelWorldMatrix, positionLocal, normalLocal, normalViewGeometry, cameraPosition, distance, normalize,
   smoothstep as sstep, step, mix, max, abs, dot, floor, fract, sin, length, pow, reflect, clamp as tclamp
 } from 'three/tsl';
 import { hillsHeight } from './mine-plan.js';
@@ -478,7 +478,7 @@ export function createLigarTerrainMaterial({ stone, grit, detail, macro, tracks 
         mapN.xy.addAssign(F.gTilt.mul(stoneK));
         mapN.xy.addAssign(F.gRimDir.mul(F.gRim).mul(0.9).mul(stoneK));
         mapN.xy.mulAssign(materialReference('normalScale', 'vec2').mul(float(1.0).sub(F.gWet)).mul(float(1.0).sub(sstep(30.0, 160.0, F.gCamD).mul(0.75))));
-        return perturbNormalFromUv(mapN, vec2(1.0), nu, normalView);
+        return perturbNormalFromUv(mapN, vec2(1.0), nu, normalViewGeometry);
       })();
     },
     // The joint is a crack: light does not get to the bottom of it.
