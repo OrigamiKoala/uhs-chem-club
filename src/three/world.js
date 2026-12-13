@@ -73,7 +73,7 @@ export class WorldScene {
     // Twenty pylon lamps and the lander's bay, lit through three real lights:
     // at 13.8 m between pylons that is the pylon underfoot and both of its
     // neighbours, and nothing further off shows a four-metre lamp anyway.
-    this.lampPool = new LampPool(this.scene, 3);
+    this.lampPool = new LampPool(this.scene, 3, { renderer: this.renderer });
 
     this.initSurfaces();
     this.initLighting();
@@ -456,7 +456,8 @@ export class WorldScene {
   initAtmosphericDust() {
     this.effects = createEffects({
       heightAt: (x, z) => this.getTerrainHeight(x, z),
-      t4: this.t4
+      t4: this.t4,
+      renderer: this.renderer
     });
     this.scene.add(this.effects.group);
   }

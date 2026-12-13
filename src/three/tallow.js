@@ -1122,7 +1122,7 @@ export class TallowWorld {
    * always the ones that show (lamp-pool.js).
    */
   initLampPool() {
-    this.lampPool = new LampPool(this.scene, 2);
+    this.lampPool = new LampPool(this.scene, 2, { renderer: this.renderer });
     this.scene.updateMatrixWorld(true);
     for (const mark of this.lamps) {
       this.lampPool.add({ ...mark.userData.lamp, position: mark.getWorldPosition(new THREE.Vector3()) });
@@ -2164,7 +2164,8 @@ export class TallowWorld {
     this.effects = createTallowEffects({
       heightAt: (x, z) => this.getTerrainHeight(x, z),
       t4: this.t4,
-      plumes: this.vista?.plumes || []
+      plumes: this.vista?.plumes || [],
+      renderer: this.renderer
     });
     this.scene.add(this.effects.group);
   }

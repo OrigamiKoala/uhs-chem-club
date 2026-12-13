@@ -30,6 +30,9 @@ const { consolidateStatic } = await import('../src/three/materials/pbr-kit.js');
 const { installBake } = await import('../src/three/bake/runtime.js');
 const { PROBE_WORLDS } = await import('../src/three/bake/probes.js');
 const { patchHooks } = await import('../src/three/gpu/patch.js');
+const { ClusteredLighting } = await import('three/addons/lighting/ClusteredLighting.js');
+const { LampPool, CLUSTERED_LIMITS } = await import('../src/three/lamp-pool.js');
+const { stepAirFieldCPU, stepPlumesCPU, stepVortexCPU, stepBallisticCPU } = await import('../src/three/gpu/compute-particles.js');
 await import('../src/three/gpu/renderer.js');
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -90,6 +93,15 @@ function makeRenderer(forceWebGL) {
   // decided by the device's limit: WebGPU's default (and what this Mac reports), WebGL 2's guaranteed minimum.
   r.backend.capabilities ??= {};
   r.backend.capabilities.getUniformBufferLimit = () => (forceWebGL ? 16384 : 65536);
+  if (!forceWebGL) {
+    r.setSize(1280, 720, false);
+    r.lighting = new ClusteredLighting(
+      CLUSTERED_LIMITS.maxLights,
+      CLUSTERED_LIMITS.tileSize,
+      CLUSTERED_LIMITS.zSlices,
+      CLUSTERED_LIMITS.maxLightsPerCluster
+    );
+  }
   return r;
 }
 /*
@@ -199,6 +211,9 @@ function buildOne(renderer, object, scene, camera, label, { withLights = false, 
   b.scene = scene;
   b.camera = camera;
   b.lightsNode = withLights ? lightsFor(renderer, scene, camera) : renderer.lighting.getNode(scene, camera);
+  // Pre-initialize ClusteredLightsNode's grid before the first material build so function-cache emission order
+  // stays deterministic across the first and subsequent builds of shared materials.
+  if (b.lightsNode?.isClusteredLightsNode && b.lightsNode._compute === null) b.lightsNode._initGrid(renderer);
   // As the renderer feeds its builder (renderers/common/nodes/Nodes.js), so fog and the environment are compiled too.
   b.environmentNode = scene.environmentNode || envNodeOf(scene.environment || env);
   b.fogNode = scene.fogNode || fogNodeOf(scene.fog);
@@ -473,6 +488,7 @@ async function checkWarm(place, scene) {
 
   const stage = fs.readFileSync(path.join(ROOT, 'src/three/stage.js'), 'utf8');
   if (!/installSmoothDraws\(this\.renderer\)/.test(stage)) fail('src/three/stage.js no longer installs installSmoothDraws on the stage renderer: first sight of anything new freezes the frame again');
+  if (!/new ClusteredLighting\(/.test(stage)) fail('src/three/stage.js no longer installs ClusteredLighting on the desktop WebGPU tier');
   if (!/this\.post\?\.warm\(/.test(stage)) fail('src/three/stage.js no longer warms PostEffects under the loading plate before starting the animation loop');
   if (/this\.post\.enabled\s*=\s*false/.test(stage)) fail('src/three/stage.js switches TRAA + GTAO off: they are why the WebGPU port exists. Make what is slow cheaper (gpu/post.js) instead');
   if (!/questViewer\?\.scene && r\?\.compileAsync[\s\S]{0,240}warmCompile\(/.test(stage)) fail('src/three/stage.js setQuestScene no longer warms a bench\'s shaders when it opens');
@@ -761,7 +777,189 @@ dummyEnv.mapping = THREE.CubeUVReflectionMapping;
 dummyEnv.isPMREMTexture = true;
 dummyEnv.mipmaps = [{ width: 256, height: 256 }];
 let total = 0;
+let computeBuilt = 0;
 const want = name => !pick.length || pick.includes(name);
+const gpuStub = { backend: { isWebGPUBackend: true }, _initialized: false };
+
+/** Verify clustered lighting limits + zero-rebuild lamp toggling for a world. */
+function checkClusteredLights(name, world) {
+  const sources = world.lampPool?.sources || [];
+  if (sources.length > CLUSTERED_LIMITS.maxLights) {
+    fail(`${name}: ${sources.length} lamps exceed CLUSTERED_LIMITS.maxLights (${CLUSTERED_LIMITS.maxLights})`);
+  }
+  // Densest-spot overlap check
+  let maxOverlap = 0;
+  for (const a of sources) {
+    let c = 0;
+    for (const b of sources) if (a.position.distanceTo(b.position) <= b.distance) c++;
+    if (c > maxOverlap) maxOverlap = c;
+  }
+  if (maxOverlap > CLUSTERED_LIMITS.maxLightsPerCluster) {
+    fail(`${name}: ${maxOverlap} overlapping lamps at densest spot exceed maxLightsPerCluster (${CLUSTERED_LIMITS.maxLightsPerCluster})`);
+  }
+  // WebGL 2 fallback stays pooled
+  const glPool = new LampPool(new THREE.Scene(), 3, { renderer: gl || { backend: { isWebGPUBackend: false } } });
+  if (glPool.clustered || glPool.lights.length !== 3) fail(`${name}: WebGL 2 fallback LampPool did not stay pooled`);
+
+  // Desktop WebGPU tier gives every lamp a real unshadowed PointLight and toggling rebuilds nothing
+  const probeScene = new THREE.Scene();
+  probeScene.add(new THREE.HemisphereLight(), new THREE.DirectionalLight());
+  const cPool = new LampPool(probeScene, 3, { renderer: gpuStub });
+  if (!cPool.clustered) { fail(`${name}: desktop WebGPU LampPool did not enable clustered mode`); return; }
+  const added = sources.map(s => cPool.add({ position: s.position, color: s.color, intensity: s.intensity, distance: s.distance, decay: s.decay, on: s.on }));
+  for (const l of cPool.lights) {
+    if (l.castShadow) fail(`${name}: clustered lamp "${l.name}" casts shadows (shadow-pace rule)`);
+    if (!(l.distance > 0)) fail(`${name}: clustered lamp "${l.name}" has distance <= 0 (unbounded in ClusteredLightsNode)`);
+  }
+  const collectVisibleLights = () => {
+    const out = [];
+    probeScene.traverse(o => { if (o.isLight && o.visible) out.push(o); });
+    return out;
+  };
+  const lnode = gpu.lighting.getNode(probeScene, camera);
+  lnode.setLights(collectVisibleLights());
+  const keyBefore = lnode.customCacheKey();
+  // Toggle half the lamps off and check cache key is unchanged (zero shader rebuilds)
+  for (let i = 0; i < added.length; i += 2) added[i].on = !added[i].on;
+  cPool.update(new THREE.Vector3());
+  lnode.setLights(collectVisibleLights());
+  const keyAfterToggle = lnode.customCacheKey();
+  if (keyAfterToggle !== keyBefore) {
+    fail(`${name}: toggling clustered lamps changed LightsNode.customCacheKey (${keyBefore} -> ${keyAfterToggle}), which recompiles every material`);
+  }
+  // Toggle back and verify again
+  for (let i = 0; i < added.length; i += 2) added[i].on = !added[i].on;
+  cPool.update(new THREE.Vector3());
+  lnode.setLights(collectVisibleLights());
+  if (lnode.customCacheKey() !== keyBefore) {
+    fail(`${name}: restoring clustered lamps changed LightsNode.customCacheKey`);
+  }
+}
+
+/** Compile every GPU compute particle shader & MRT render material for the 7 particle worlds. */
+const PARTICLE_WORLDS = {
+  erebus: async () => (await import('../src/three/erebus/effects.js')).createEffects({ heightAt: () => 0, t4: true, renderer: gpuStub }),
+  lanternfall: async () => (await import('../src/three/lanternfall/effects.js')).createLanternfallEffects({ heightAt: () => 0, t4: true, renderer: gpuStub }),
+  tallow: async () => (await import('../src/three/tallow/effects.js')).createTallowEffects({ heightAt: () => 0, t4: true, plumes: [{ x: 0, y: 12, z: 0, rate: 1, size: 1 }], renderer: gpuStub }),
+  ligar: async () => (await import('../src/three/ligar/effects.js')).createLigarEffects({ heightAt: () => 0, t4: true, vents: [{ x: 0, y: 12, z: 0, rate: 1, size: 1 }], hearth: new THREE.Vector3(0, 1, 0), forge: { x: 0, y: 6, z: 0 }, renderer: gpuStub }),
+  bellows: async () => (await import('../src/three/bellows/effects.js')).createBellowsEffects({ heightAt: () => 0, t4: true, vents: [[0, 10, 0]], renderer: gpuStub }),
+  ember: async () => (await import('../src/three/ember/effects.js')).createEmberEffects({ heightAt: () => 0, t4: true, vents: [{ x: 0, y: 5, z: 0, size: 1, rate: 1, tint: 0.4 }], geyser: { x: 8, y: 0, z: 0 }, spring: { x: -8, y: 0, z: 0, radius: 4 }, renderer: gpuStub }),
+  mirrowen: async () => (await import('../src/three/mirrowen/effects.js')).createMirrowenEffects({ heightAt: () => 0, t4: true, vents: [{ x: 0, y: 8, z: 0, size: 1, rate: 1 }], mist: [{ x: 4, y: 0, z: 4, r: 5 }], renderer: gpuStub })
+};
+
+async function checkComputeEffects(name) {
+  if (!PARTICLE_WORLDS[name]) return;
+  const fx = await PARTICLE_WORLDS[name]();
+  const scene = new THREE.Scene();
+  scene.add(fx.group);
+  fx.update(1 / 60, 15.0, new THREE.Vector3(0, 1.7, 0));
+  fx.setViewportHeight?.(720);
+  let foundCompute = 0;
+  const post = new PostEffects(gpu);
+  post.enabled = true;
+  const chain = post.chainFor(scene, camera);
+  const leave = enterScenePass(gpu, chain.scenePass, null);
+  try {
+    scene.traverse(o => {
+      const cNodes = o.userData?.computeNodes;
+      if (!cNodes?.length) return;
+      for (const cn of cNodes) {
+        const cb = gpu.backend.createNodeBuilder(null, gpu);
+        cb.compute = cn;
+        cb.build();
+        if (!cb.computeShader || !/@compute/.test(cb.computeShader)) {
+          fail(`${name}: compute node "${cn.name}" produced no @compute WGSL`);
+        }
+        computeBuilt++;
+        foundCompute++;
+      }
+      const label = `${name} (compute particle, WGSL): ${o.name}`;
+      const rb = buildOne(gpu, o, scene, camera, label);
+      const nBuf = vertexBuffers(rb, o);
+      if (nBuf > MAX_VERTEX_BUFFERS) fail(`${label} binds ${nBuf} vertex buffers (limit ${MAX_VERTEX_BUFFERS})`);
+      checkWgslLimits(rb, label);
+      if (wgslOutputs(rb.fragmentShader) < 3) fail(`${label} writes fewer than 3 MRT outputs`);
+    });
+  } finally {
+    leave();
+    post.forget(scene);
+    gpu.userData.postPass = undefined;
+  }
+  if (foundCompute === 0) fail(`${name}: desktop WebGPU effects created no compute shaders`);
+  fx.dispose?.();
+}
+
+// 300-frame CPU reference simulations of all 4 GPU compute particle kernels (bounds, drift, wake parting, bounce/settle)
+{
+  // 1. Air field: stays in box around moving camera, drifts downwind, parts around player
+  const n = 64;
+  const air = { pos: new Float32Array(n * 4), vel: new Float32Array(n * 4), count: n };
+  for (let i = 0; i < n; i++) {
+    air.pos[i * 4] = (i % 8 - 3.5) * 4;
+    air.pos[i * 4 + 1] = (i / n) * 10;
+    air.pos[i * 4 + 2] = (Math.floor(i / 8) - 3.5) * 4;
+    air.pos[i * 4 + 3] = i * 1.3;
+    air.vel[i * 4 + 3] = 1.0;
+  }
+  // Place particle 0 right beside the player to verify outward wake impulse
+  air.pos[0] = 0.5; air.pos[1] = 1.2; air.pos[2] = 0.0; air.vel[0] = 0; air.vel[1] = 0; air.vel[2] = 0;
+  stepAirFieldCPU(air, { dt: 1 / 60, time: 0.1, camX: 0, camY: 1.7, camZ: 0, groundY: 0, boxX: 40, boxY: 12, boxZ: 40, windX: 0, windZ: 0, windSpeed: 0, swirl: 0, fallSpeed: 0 });
+  if (!(air.vel[0] > 0.01)) fail('compute-particles air field: player wake did not push nearby particle outward');
+  for (let f = 0; f < 300; f++) {
+    const camX = f * 0.05, camZ = f * 0.02;
+    stepAirFieldCPU(air, { dt: 1 / 60, time: f / 60, camX, camY: 1.7, camZ, groundY: 0, boxX: 40, boxY: 12, boxZ: 40, windX: 0.8, windZ: 0.6, windSpeed: 1.6, swirl: 0.25, fallSpeed: 0.15 });
+    for (let i = 0; i < n; i++) {
+      const px = air.pos[i * 4], py = air.pos[i * 4 + 1], pz = air.pos[i * 4 + 2];
+      if (!Number.isFinite(px) || !Number.isFinite(py) || !Number.isFinite(pz)) { fail('compute-particles air field produced NaN/Inf'); break; }
+      if (Math.abs(px - camX) > 20.01 || Math.abs(pz - camZ) > 20.01 || py < -0.01 || py > 12.01) { fail('compute-particles air field escaped wrap box'); break; }
+    }
+  }
+
+  // 2. Plumes: rise, drift downwind, stay finite and recycle age in [0, 1)
+  const pl = { pos: new Float32Array(n * 4), vel: new Float32Array(n * 4), origin: new Float32Array(n * 4), meta: new Float32Array(n * 4), count: n };
+  for (let i = 0; i < n; i++) {
+    pl.pos[i * 4 + 1] = 10;
+    pl.pos[i * 4 + 3] = i / n;
+    pl.vel[i * 4 + 3] = (i + 0.5) / n;
+    pl.origin[i * 4 + 1] = 10; pl.origin[i * 4 + 3] = 8;
+    pl.meta[i * 4] = 5; pl.meta[i * 4 + 1] = 2.5; pl.meta[i * 4 + 2] = 1.2; pl.meta[i * 4 + 3] = 0.3;
+  }
+  for (let f = 0; f < 300; f++) {
+    stepPlumesCPU(pl, { dt: 1 / 60, time: f / 60, windX: 1, windZ: 0, windSpeed: 3.0, turb: 0.6 });
+  }
+  for (let i = 0; i < n; i++) {
+    const px = pl.pos[i * 4], py = pl.pos[i * 4 + 1], age = pl.pos[i * 4 + 3];
+    if (!Number.isFinite(px) || !Number.isFinite(py) || age < 0 || age >= 1.001) { fail('compute-particles plumes produced invalid state'); break; }
+    if (py < 8 || py > 80) { fail(`compute-particles plumes height out of envelope (${py.toFixed(1)})`); break; }
+  }
+
+  // 3. Vortex: stays within [gy, gy + height] and finite radius
+  const vx = { pos: new Float32Array(n * 4), seed: new Float32Array(n * 4), count: n };
+  for (let i = 0; i < n; i++) { vx.pos[i * 4 + 3] = i / n; vx.seed[i * 4 + 1] = i / n; vx.seed[i * 4 + 2] = 0.5; vx.seed[i * 4 + 3] = 0.12; }
+  for (let f = 0; f < 300; f++) {
+    stepVortexCPU(vx, { dt: 1 / 60, time: f / 60, cx: 50, gy: 2, cz: -30, height: 30, spin: 1.5, windX: 0.8, windZ: 0.6 });
+  }
+  for (let i = 0; i < n; i++) {
+    const py = vx.pos[i * 4 + 1];
+    if (!Number.isFinite(py) || py < 1.99 || py > 32.01) { fail(`compute-particles vortex height out of bounds (${py})`); break; }
+  }
+
+  // 4. Ballistic spray: bounces off floorY, never falls below floorY while active, hides when inactive
+  const ba = { pos: new Float32Array(n * 4), vel: new Float32Array(n * 4), seed: new Float32Array(n * 4), count: n };
+  for (let i = 0; i < n; i++) {
+    ba.pos[i * 4 + 1] = 0.05; ba.pos[i * 4 + 3] = i / n;
+    ba.vel[i * 4 + 1] = 10; ba.vel[i * 4 + 3] = 1.6;
+    ba.seed[i * 4] = i / n; ba.seed[i * 4 + 1] = (i % 7) / 7; ba.seed[i * 4 + 2] = (i % 5) / 5;
+  }
+  for (let f = 0; f < 300; f++) {
+    stepBallisticCPU(ba, { dt: 1 / 60, time: f / 60, originX: 0, originY: 0, originZ: 0, floorY: 0, windX: 0.9, windZ: -0.4, gravity: -9.8, active: 1.0 });
+    for (let i = 0; i < n; i++) {
+      const py = ba.pos[i * 4 + 1];
+      if (!Number.isFinite(py) || py < -0.001 || py > 40) { fail(`compute-particles ballistic height out of bounds (${py})`); break; }
+    }
+  }
+}
+
 for (const [name, [file, cls]] of Object.entries(WORLDS)) {
   if (!want(name)) continue;
   try {
@@ -771,6 +969,8 @@ for (const [name, [file, cls]] of Object.entries(WORLDS)) {
     // As the stage lights it (stage.warmWorld): baked ground, static sun map read by every lit material.
     installBake(world, gpu, name, { check: true });
     checkProbePatch(name, world.scene);
+    checkClusteredLights(name, world);
+    await checkComputeEffects(name);
     total += checkScene(name, world.scene, camera);
     if (!warmChecked) { warmChecked = true; await checkWarm(name, world.scene); }
     // Every world: a pipeline that builds for the screen can still be rejected in the pass (vertex buffers).
@@ -843,4 +1043,4 @@ if (failures.length) {
   if (shown.length > limit) console.error(`  ... and ${shown.length - limit} more (--all lists them)`);
   process.exit(1);
 }
-console.log(`verify:shaders OK: ${total} material/object kinds in ${buildsTotal} renderer builds (${sharedPairs} shared), ${built} shaders built (${postBuilt} for the post-effects pass in ${[...postChecked, want('ship') ? 'ship' : null].filter(Boolean).join(', ')})${glslang ? `, ${compiled} GLSL pairs compiled by glslangValidator` : ' (glslangValidator not installed: GLSL built, not compiled)'}`);
+console.log(`verify:shaders OK: ${total} material/object kinds in ${buildsTotal} renderer builds (${sharedPairs} shared), ${built} shaders built (${computeBuilt} compute WGSL, ${postBuilt} for the post-effects pass in ${[...postChecked, want('ship') ? 'ship' : null].filter(Boolean).join(', ')})${glslang ? `, ${compiled} GLSL pairs compiled by glslangValidator` : ' (glslangValidator not installed: GLSL built, not compiled)'}`);

@@ -16,6 +16,7 @@ import * as THREE from 'three';
 import { PointSprites } from '../gpu/points.js';
 import { pointAttribute } from '../gpu/points.js';
 import { smokePuffMaterial, puffColor } from '../gpu/air-fx.js';
+import { useComputeParticles, createComputeAirField, createComputePlumes } from '../gpu/compute-particles.js';
 import { float, vec2, texture, uniform, clamp, pow, smoothstep, dot as tdot } from 'three/tsl';
 import { canvas2d } from '../materials/pbr-kit.js';
 import { MIRROWEN_SUN } from './atmosphere.js';
@@ -58,7 +59,7 @@ function softDot(size = 64, falloff = 0.35) {
  *   vents           [{ x, y, z, size, rate, rise, life, alpha, lean }] mouths in world space
  *   mist            [{ x, z, y, r }] discs of open water the sea smoke lifts off
  */
-export function createMirrowenEffects({ heightAt, t4 = false, vents = [], mist = [] } = {}) {
+export function createMirrowenEffects({ heightAt, t4 = false, vents = [], mist = [], renderer = null } = {}) {
   const group = new THREE.Group();
   group.name = 'mirrowen-air';
   group.userData.phys = 'ambient';
@@ -68,6 +69,103 @@ export function createMirrowenEffects({ heightAt, t4 = false, vents = [], mist =
   const puff = softDot(128, 0.55);
   const r = rng(0x31770);
   const disposables = [dot, puff];
+  const W = MIRROWEN_WIND;
+
+  if (useComputeParticles(renderer)) {
+    const emitters = [];
+    for (const p of vents) {
+      const N = Math.max(20, Math.round(200 * (p.rate ?? 1)));
+      const life = p.life ?? 12;
+      const k = p.size ?? 1;
+      const rise = p.rise ?? 16;
+      const lean = p.lean ?? 1;
+      for (let i = 0; i < N; i++) {
+        emitters.push({
+          ox: p.x, oy: p.y, oz: p.z,
+          life,
+          size: (3.8 + r() * 3.2) * k,
+          riseSpeed: (rise / life) * 1.8,
+          spread: 1.2 * k,
+          alpha: (p.alpha ?? 0.34) * 0.72,
+          lean
+        });
+      }
+    }
+    for (const m of mist) {
+      const N = 48;
+      for (let i = 0; i < N; i++) {
+        const rr = Math.sqrt(r()) * m.r * 0.9;
+        const ang = r() * 6.283;
+        emitters.push({
+          ox: m.x + Math.sin(ang) * rr,
+          oy: m.y + 0.2,
+          oz: m.z + Math.cos(ang) * rr,
+          life: 16 + r() * 8,
+          size: 4.5 + r() * 4.0,
+          riseSpeed: 0.24,
+          spread: 1.4,
+          alpha: 0.14,
+          lean: 0.55
+        });
+      }
+    }
+
+    let plumeSys = null;
+    if (emitters.length) {
+      plumeSys = createComputePlumes({
+        renderer,
+        name: 'mirrowen-plumes-gpu',
+        emitters,
+        wind: W,
+        windSpeed: 2.2,
+        turb: 0.48,
+        puffTexture: puff,
+        grow: [0.3, 1.8],
+        hazeColor: '#ccd7da',
+        litColor: '#f4f8fa',
+        shadeColor: '#a3b0b6',
+        sunDir: MIRROWEN_SUN,
+        hazeDist: 650.0,
+        ageDim: 0.35,
+        rng: r
+      });
+      group.add(plumeSys.mesh);
+      disposables.push(plumeSys);
+    }
+
+    const moteSys = createComputeAirField({
+      renderer,
+      name: 'mirrowen-diamond-dust-gpu',
+      count: 6000,
+      box: { x: 44, y: 12, z: 44 },
+      wind: W,
+      windSpeed: 0.55,
+      swirl: 0.14,
+      fallSpeed: 0.06,
+      yMode: 'ground',
+      yOffset: 0.2,
+      color: 0xe4f0f6,
+      size: 0.03,
+      opacity: 0.42,
+      map: dot,
+      rng: r
+    });
+    group.add(moteSys.mesh);
+    disposables.push(moteSys);
+
+    return {
+      group,
+      setViewportHeight(h) { plumeSys?.setViewportHeight(h); },
+      update(delta, time, camPos) {
+        plumeSys?.update(delta, time, camPos);
+        if (camPos) {
+          const ground = heightAt ? heightAt(camPos.x, camPos.z) : 0;
+          moteSys.update(delta, time, camPos, ground);
+        }
+      },
+      dispose() { for (const d of disposables) d.dispose?.(); }
+    };
+  }
 
   const sets = [];
   let total = 0;
@@ -151,7 +249,6 @@ export function createMirrowenEffects({ heightAt, t4 = false, vents = [], mist =
   group.add(motes);
   disposables.push(mGeo, mMat);
 
-  const W = MIRROWEN_WIND;
   function update(delta, time, camPos) {
     for (const s of sets) {
       const { p, start, N, seeds } = s;

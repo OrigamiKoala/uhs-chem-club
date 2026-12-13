@@ -10,7 +10,9 @@ import { tierManager, tierAtLeast, isTouchPrimary } from "./tier.js";
 import { installBake, setSunNoise } from "./bake/runtime.js";
 import { balanceDaylight } from "./daylight.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+import { ClusteredLighting } from "three/addons/lighting/ClusteredLighting.js";
 import { createRenderer, warmCompile, uploadTextures, isWebGPUTier, installSmoothDraws, drawsSettled } from "./gpu/renderer.js";
+import { CLUSTERED_LIMITS } from "./lamp-pool.js";
 import { PostEffects } from "./gpu/post.js";
 import { noteHitchCause, hitchFrame } from "./hitch-log.js";
 import { newResWindow, paceStep } from "./res-pace.js";
@@ -201,6 +203,16 @@ class Stage {
     // Nothing new on screen stops a frame for its shaders (gpu/renderer.js installSmoothDraws).
     installSmoothDraws(this.renderer);
     this.isWebGPUTier = isWebGPUTier(this.renderer);
+    // Clustered Forward+ lighting on desktop WebGPU: every lamp in a world can hold its own real PointLight
+    // without recompiling materials when lamps toggle. WebGL 2 and touch devices keep the fixed LampPool.
+    if (this.isWebGPUTier) {
+      this.renderer.lighting = new ClusteredLighting(
+        CLUSTERED_LIMITS.maxLights,
+        CLUSTERED_LIMITS.tileSize,
+        CLUSTERED_LIMITS.zSlices,
+        CLUSTERED_LIMITS.maxLightsPerCluster
+      );
+    }
     this.renderer.setSize(width, height);
     // TRAA + GTAO (gpu/post.js): WebGPU desktop tier only, at 3D On (applyTierSettings).
     this.post = this.isWebGPUTier ? new PostEffects(this.renderer) : null;

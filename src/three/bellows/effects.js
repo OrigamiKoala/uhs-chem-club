@@ -13,6 +13,8 @@
 
 import * as THREE from 'three';
 import { PointSprites } from '../gpu/points.js';
+import { useComputeParticles, createComputeAirField, createComputePlumes } from '../gpu/compute-particles.js';
+import { canvas2d } from '../materials/pbr-kit.js';
 
 const WISPS = 360;
 const SPAN = 40;        // the box round the eye the spindrift lives in, metres
@@ -28,10 +30,105 @@ function rng(seed) {
   };
 }
 
-/** @param {{ heightAt?: Function, t4?: boolean, vents?: number[][] }} opts vents are world-space mouths */
-export function createBellowsEffects({ heightAt, t4 = false, vents = [] } = {}) {
+function softPuff(size = 128) {
+  const c = canvas2d(size, size);
+  const ctx = c.getContext('2d');
+  const g = ctx.createRadialGradient?.(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+  if (g) {
+    g.addColorStop(0, 'rgba(255,255,255,1)');
+    g.addColorStop(0.5, 'rgba(255,255,255,0.45)');
+    g.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = g;
+  } else {
+    ctx.fillStyle = '#fff';
+  }
+  ctx.fillRect(0, 0, size, size);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
+/** @param {{ heightAt?: Function, t4?: boolean, vents?: number[][], renderer?: any }} opts vents are world-space mouths */
+export function createBellowsEffects({ heightAt, t4 = false, vents = [], renderer = null } = {}) {
   const group = new THREE.Group();
   group.name = 'bellows-effects';
+  const wind = new THREE.Vector2(0.9, 0.35);
+
+  if (useComputeParticles(renderer)) {
+    const r = rng(0xb3110);
+    const pr = rng(0x57ea3);
+    const puffTex = softPuff(128);
+    const windLen = Math.hypot(wind.x, wind.y);
+    const windDir = { x: wind.x / windLen, z: wind.y / windLen };
+
+    const wisps = createComputeAirField({
+      renderer,
+      name: 'bellows-spindrift-gpu',
+      count: 4000,
+      box: { x: SPAN, y: 9, z: SPAN },
+      wind: windDir,
+      windSpeed: 2.3,
+      swirl: 0.22,
+      fallSpeed: 0.0,
+      yMode: 'ground',
+      yOffset: 0.4,
+      color: 0xe9eef7,
+      size: 0.16,
+      opacity: 0.26,
+      map: puffTex,
+      rng: r
+    });
+    group.add(wisps.mesh);
+
+    let plumes = null;
+    if (vents.length) {
+      const perVent = 160;
+      const emitters = [];
+      for (const [vx, vy, vz] of vents) {
+        for (let k = 0; k < perVent; k++) {
+          emitters.push({
+            ox: vx, oy: vy, oz: vz,
+            life: 9.0,
+            size: 1.6 + pr() * 1.4,
+            riseSpeed: 2.2,
+            spread: 0.9,
+            alpha: 0.22
+          });
+        }
+      }
+      plumes = createComputePlumes({
+        renderer,
+        name: 'bellows-plumes-gpu',
+        emitters,
+        wind: windDir,
+        windSpeed: 2.4,
+        turb: 0.45,
+        puffTexture: puffTex,
+        grow: [0.35, 1.8],
+        hazeColor: '#d7e0ec',
+        litColor: '#f4f7fb',
+        shadeColor: '#bac4d2',
+        hazeDist: 550.0,
+        ageDim: 0.25,
+        rng: pr
+      });
+      group.add(plumes.mesh);
+    }
+
+    return {
+      group,
+      setViewportHeight(h) { plumes?.setViewportHeight(h); },
+      update(delta, time, cameraPos) {
+        if (cameraPos) {
+          const ground = heightAt ? heightAt(cameraPos.x, cameraPos.z) : 0;
+          wisps.uOpacity.value = 0.24 + 0.05 * Math.sin(time * 0.7);
+          wisps.update(delta, time, cameraPos, ground);
+        }
+        plumes?.update(delta, time, cameraPos);
+      },
+      dispose() { wisps.dispose(); plumes?.dispose(); puffTex.dispose(); }
+    };
+  }
 
   /* ---- spindrift ---- */
   const n = t4 ? WISPS : 90;
@@ -76,7 +173,6 @@ export function createBellowsEffects({ heightAt, t4 = false, vents = [] } = {}) 
 
   const live = geo.attributes.position;
   const plive = pgeo.attributes.position;
-  const wind = new THREE.Vector2(0.9, 0.35);
 
   return {
     group,

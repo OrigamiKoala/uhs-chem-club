@@ -507,13 +507,13 @@ export class LanternfallWorld {
      ====================================================================== */
 
   initEffects() {
-    this.effects = createLanternfallEffects({ heightAt: (x, z) => this.getTerrainHeight(x, z), t4: this.t4 });
+    this.effects = createLanternfallEffects({ heightAt: (x, z) => this.getTerrainHeight(x, z), t4: this.t4, renderer: this.renderer });
     this.scene.add(this.effects.group);
   }
 
   /** THE LANTERNS SHARE THREE LIGHTS: only the lamps round the player need a real light (`lamp-pool.js`). */
   initLampPool() {
-    this.lampPool = new LampPool(this.scene, 3);
+    this.lampPool = new LampPool(this.scene, 3, { renderer: this.renderer });
     this.scene.updateMatrixWorld(true);
     for (const mark of this.lamps) {
       this.lampPool.add({ ...mark.userData.lamp, position: mark.getWorldPosition(new THREE.Vector3()) });

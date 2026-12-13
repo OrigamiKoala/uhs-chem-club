@@ -432,7 +432,7 @@ export class LodestoneWorld {
 
   /** THE WORK LAMPS SHARE THREE LIGHTS: only the lamps round the player need a real light at all (lamp-pool.js). */
   initLampPool() {
-    this.lampPool = new LampPool(this.scene, 3);
+    this.lampPool = new LampPool(this.scene, 3, { renderer: this.renderer });
     this.scene.updateMatrixWorld(true);
     for (const mark of this.lamps) this.lampPool.add({ ...mark.userData.lamp, position: mark.getWorldPosition(new THREE.Vector3()) });
   }

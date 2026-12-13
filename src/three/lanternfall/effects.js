@@ -11,6 +11,7 @@
 
 import * as THREE from 'three';
 import { PointSprites } from '../gpu/points.js';
+import { useComputeParticles, createComputeAirField } from '../gpu/compute-particles.js';
 
 const COUNT = 520;
 const SPAN = 36;     // the box round the eye the dust lives in, metres
@@ -25,11 +26,44 @@ function rng(seed) {
   };
 }
 
-export function createLanternfallEffects({ heightAt, t4 = false } = {}) {
+export function createLanternfallEffects({ heightAt, t4 = false, renderer = null } = {}) {
   const group = new THREE.Group();
   group.name = 'lanternfall-effects';
-  const n = t4 ? COUNT : 120;
   const r = rng(0x1ce);
+
+  if (useComputeParticles(renderer)) {
+    const air = createComputeAirField({
+      renderer,
+      name: 'lanternfall-diamond-dust-gpu',
+      count: 6000,
+      box: { x: SPAN, y: 12, z: SPAN },
+      wind: { x: 0.94, z: 0.34 },
+      windSpeed: 0.45,
+      swirl: 0.14,
+      fallSpeed: 0.26,
+      fallRange: [0.65, 1.45],
+      yMode: 'ground',
+      yOffset: 0.2,
+      color: 0xcfe8f2,
+      size: 0.045,
+      opacity: 0.5,
+      rng: r
+    });
+    group.add(air.mesh);
+    return {
+      group,
+      setViewportHeight() {},
+      update(delta, time, cameraPos) {
+        if (!cameraPos) return;
+        const ground = heightAt ? heightAt(cameraPos.x, cameraPos.z) : 0;
+        air.uOpacity.value = 0.42 + 0.14 * Math.sin(time * 0.9);
+        air.update(delta, time, cameraPos, ground);
+      },
+      dispose() { air.dispose(); }
+    };
+  }
+
+  const n = t4 ? COUNT : 120;
   const pos = new Float32Array(n * 3);
   const seed = new Float32Array(n);
   for (let i = 0; i < n; i++) {

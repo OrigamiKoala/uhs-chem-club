@@ -1914,7 +1914,8 @@ export class LigarWorld {
       vents: [...(this.vents || []), ...(this.vista?.vents || [])],
       hearth, forge,
       pit: r,
-      hidden: (x, z) => this.data.hills.some(h => hillDistance(h, x, z) < 6)
+      hidden: (x, z) => this.data.hills.some(h => hillDistance(h, x, z) < 6),
+      renderer: this.renderer
     });
     this.scene.add(this.effects.group);
   }
@@ -1927,7 +1928,7 @@ export class LigarWorld {
    * the one red source in the world, and it throws shadows.
    */
   initLampPool() {
-    this.lampPool = new LampPool(this.scene, 3);
+    this.lampPool = new LampPool(this.scene, 3, { renderer: this.renderer });
     this.scene.updateMatrixWorld(true);
     for (const mark of this.lampMarks) {
       this.lampPool.add({ ...mark.userData.lamp, position: mark.getWorldPosition(new THREE.Vector3()) });

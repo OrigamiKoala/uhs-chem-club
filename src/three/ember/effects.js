@@ -22,6 +22,7 @@ import * as THREE from 'three';
 import { PointSprites } from '../gpu/points.js';
 import { pointAttribute } from '../gpu/points.js';
 import { smokePuffMaterial } from '../gpu/air-fx.js';
+import { useComputeParticles, createComputeAirField, createComputePlumes, createComputeBallistic } from '../gpu/compute-particles.js';
 import { float, vec2, texture, uniform, clamp, pow, smoothstep, dot as tdot, mix, exp } from 'three/tsl';
 import { canvas2d } from '../materials/pbr-kit.js';
 import { EMBER_SUN } from './atmosphere.js';
@@ -76,7 +77,7 @@ export function geyserPhase(time) {
  *   geyser          { x, y, z } the geyser's vent, or null
  *   spring          { x, y, z, radius } the hot spring's water, or null
  */
-export function createEmberEffects({ heightAt, t4 = false, vents = [], geyser = null, spring = null } = {}) {
+export function createEmberEffects({ heightAt, t4 = false, vents = [], geyser = null, spring = null, renderer = null } = {}) {
   const group = new THREE.Group();
   group.name = 'ember-air';
   group.userData.phys = 'ambient';
@@ -86,6 +87,151 @@ export function createEmberEffects({ heightAt, t4 = false, vents = [], geyser = 
   const puff = softDot(128, 0.55);
   const r = rng(0xe5ea);
   const disposables = [dot, puff];
+  const W = EMBER_WIND;
+
+  if (useComputeParticles(renderer)) {
+    const plumes = [...vents];
+    if (geyser) plumes.push({ ...geyser, size: 0.9, rate: 0.9, rise: 22, life: 14, alpha: 0.35, isGeyser: true });
+    const emitters = [];
+    for (const p of plumes) {
+      const N = Math.max(20, Math.round(200 * (p.rate ?? 1)));
+      const life = p.life ?? 12;
+      const k = p.size ?? 1;
+      const rise = p.rise ?? 16;
+      const lean = p.lean ?? 1;
+      for (let i = 0; i < N; i++) {
+        emitters.push({
+          ox: p.x, oy: p.y, oz: p.z,
+          life,
+          size: (3.8 + r() * 3.2) * k,
+          riseSpeed: (rise / life) * 1.8,
+          spread: 1.2 * k,
+          alpha: (p.alpha ?? 0.34) * 0.72,
+          tint: p.tint ?? 0,
+          isGeyser: Boolean(p.isGeyser),
+          lean
+        });
+      }
+    }
+    if (spring) {
+      for (let i = 0; i < 240; i++) {
+        const rr = Math.sqrt(r()) * spring.radius * 0.9;
+        const ang = r() * 6.283;
+        emitters.push({
+          ox: spring.x + Math.sin(ang) * rr,
+          oy: spring.y + 0.3,
+          oz: spring.z + Math.cos(ang) * rr,
+          life: 14 + r() * 6,
+          size: 4.5 + r() * 4.0,
+          riseSpeed: 0.35,
+          spread: 1.5,
+          alpha: 0.16,
+          tint: 0,
+          isGeyser: false,
+          lean: 0.65
+        });
+      }
+    }
+
+    let plumeSys = null;
+    if (emitters.length) {
+      plumeSys = createComputePlumes({
+        renderer,
+        name: 'ember-plumes-gpu',
+        emitters,
+        wind: W,
+        windSpeed: 2.8,
+        turb: 0.55,
+        puffTexture: puff,
+        grow: [0.3, 1.8],
+        hazeColor: '#a68b69',
+        litColor: '#f1dcc0',
+        shadeColor: '#7d7268',
+        glowColor: '#d5602a',
+        sunDir: EMBER_SUN,
+        hazeDist: 650.0,
+        ageDim: 0.35,
+        rng: r
+      });
+      group.add(plumeSys.mesh);
+      disposables.push(plumeSys);
+    }
+
+    let waterSys = null;
+    if (geyser) {
+      waterSys = createComputeBallistic({
+        renderer,
+        name: 'ember-geyser-water-gpu',
+        count: 3200,
+        origin: geyser,
+        floorY: geyser.y,
+        wind: W,
+        windAccel: 2.4,
+        gravity: -9.8,
+        turb: 0.5,
+        spreadXZ: 0.35,
+        speedRange: [9.0, 18.0],
+        lateralMax: 1.15,
+        lifeRange: [1.3, 2.4],
+        restitution: 0.28,
+        color: 0xf2efe8,
+        size: 0.14,
+        opacity: 0.78,
+        map: dot,
+        startActive: false,
+        rng: r
+      });
+      group.add(waterSys.mesh);
+      disposables.push(waterSys);
+    }
+
+    const moteSys = createComputeAirField({
+      renderer,
+      name: 'ember-sulphur-motes-gpu',
+      count: 8000,
+      box: { x: 44, y: 12, z: 44 },
+      wind: W,
+      windSpeed: 0.75,
+      swirl: 0.18,
+      fallSpeed: 0.03,
+      yMode: 'ground',
+      yOffset: 0.2,
+      color: 0xe6d6a6,
+      size: 0.03,
+      opacity: 0.42,
+      map: dot,
+      rng: r
+    });
+    group.add(moteSys.mesh);
+    disposables.push(moteSys);
+
+    return {
+      group,
+      setViewportHeight(h) { plumeSys?.setViewportHeight(h); },
+      update(delta, time, camPos) {
+        const phase = geyserPhase(time);
+        const sinceBurst = (() => {
+          const t = time - GEYSER.first;
+          if (t < 0) return 99;
+          const k = t % GEYSER.period;
+          return k < GEYSER.burst ? 0 : k - GEYSER.burst;
+        })();
+        if (plumeSys) {
+          plumeSys.uGeyserAlpha.value = phase >= 0 ? 0.56 : (0.14 + 0.42 * Math.exp(-sinceBurst / 6));
+          plumeSys.update(delta, time, camPos);
+        }
+        if (waterSys) {
+          const strength = phase >= 0 ? Math.sin(Math.min(1, phase * 1.15) * Math.PI) : 0;
+          waterSys.update(delta, time, strength);
+        }
+        if (camPos) {
+          const ground = heightAt ? heightAt(camPos.x, camPos.z) : 0;
+          moteSys.update(delta, time, camPos, ground);
+        }
+      },
+      dispose() { for (const d of disposables) d.dispose?.(); }
+    };
+  }
 
   /* ---- the puffs: every plume, the fume and the mist, in ONE draw ---- */
   const sets = [];
@@ -198,7 +344,6 @@ export function createEmberEffects({ heightAt, t4 = false, vents = [], geyser = 
   group.add(motes);
   disposables.push(mGeo, mMat);
 
-  const W = EMBER_WIND;
   function update(delta, time, camPos) {
     const phase = geyserPhase(time);
     // After a burst the vent keeps steaming hard for a while, then settles.

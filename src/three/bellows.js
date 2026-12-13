@@ -451,13 +451,14 @@ export class BellowsWorld {
     this.effects = createBellowsEffects({
       heightAt: (x, z) => this.getTerrainHeight(x, z),
       t4: this.t4,
-      vents
+      vents,
+      renderer: this.renderer
     });
     this.scene.add(this.effects.group);
   }
 
   initLampPool() {
-    this.lampPool = new LampPool(this.scene, 3);
+    this.lampPool = new LampPool(this.scene, 3, { renderer: this.renderer });
     this.scene.updateMatrixWorld(true);
     for (const mark of this.lamps) {
       this.lampPool.add({ ...mark.userData.lamp, position: mark.getWorldPosition(new THREE.Vector3()) });

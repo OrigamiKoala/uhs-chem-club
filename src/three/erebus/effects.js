@@ -20,6 +20,7 @@
 import * as THREE from 'three';
 import { PointSprites } from '../gpu/points.js';
 import { groundStreamMaterial } from '../gpu/air-fx.js';
+import { useComputeParticles, createComputeAirField, createComputeVortex } from '../gpu/compute-particles.js';
 import { uniform } from 'three/tsl';
 import { canvas2d } from '../materials/pbr-kit.js';
 import { WIND } from './terrain.js';
@@ -44,33 +45,58 @@ function softDot(size = 64) {
 }
 
 
-export function createEffects({ heightAt, t4 }) {
+export function createEffects({ heightAt, t4, renderer = null }) {
   const group = new THREE.Group();
   group.name = 'erebus-air';
   group.userData.phys = 'ambient';
   const dot = softDot();
   const r = rng(0xd057);
+  const useGPU = useComputeParticles(renderer);
 
   /* ---- dust at the eye ---- */
   const BOX = { x: 70, y: 18, z: 70 };
   const nDust = t4 ? 2200 : 900;
-  const dPos = new Float32Array(nDust * 3);
-  const dPhase = new Float32Array(nDust);
-  for (let i = 0; i < nDust; i++) {
-    dPos[i * 3] = (r() - 0.5) * BOX.x;
-    dPos[i * 3 + 1] = Math.pow(r(), 2.2) * BOX.y;
-    dPos[i * 3 + 2] = (r() - 0.5) * BOX.z;
-    dPhase[i] = r() * 100;
+  let dustSys = null;
+  let dPos = null, dPhase = null, dGeo = null;
+  if (useGPU) {
+    dustSys = createComputeAirField({
+      renderer,
+      name: 'erebus-dust-gpu',
+      count: 12000,
+      box: BOX,
+      wind: WIND,
+      windSpeed: 1.6,
+      swirl: 0.28,
+      fallSpeed: 0.02,
+      yBiasPow: 2.2,
+      yMode: 'eye',
+      yOffset: 1.55,
+      color: 0xdcb88c,
+      size: 0.045,
+      opacity: 0.55,
+      map: dot,
+      rng: r
+    });
+    group.add(dustSys.mesh);
+  } else {
+    dPos = new Float32Array(nDust * 3);
+    dPhase = new Float32Array(nDust);
+    for (let i = 0; i < nDust; i++) {
+      dPos[i * 3] = (r() - 0.5) * BOX.x;
+      dPos[i * 3 + 1] = Math.pow(r(), 2.2) * BOX.y;
+      dPos[i * 3 + 2] = (r() - 0.5) * BOX.z;
+      dPhase[i] = r() * 100;
+    }
+    dGeo = new THREE.BufferGeometry();
+    dGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(nDust * 3), 3));
+    const dMat = new THREE.PointsMaterial({
+      color: 0xdcb88c, size: 0.045, map: dot, transparent: true, opacity: 0.55,
+      depthWrite: false, sizeAttenuation: true
+    });
+    const dust = new PointSprites(dGeo, dMat);
+    dust.frustumCulled = false;
+    group.add(dust);
   }
-  const dGeo = new THREE.BufferGeometry();
-  dGeo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(nDust * 3), 3));
-  const dMat = new THREE.PointsMaterial({
-    color: 0xdcb88c, size: 0.045, map: dot, transparent: true, opacity: 0.55,
-    depthWrite: false, sizeAttenuation: true
-  });
-  const dust = new PointSprites(dGeo, dMat);
-  dust.frustumCulled = false;
-  group.add(dust);
 
   /* ---- sand streaming over the ground ---- */
   const HALF = 92, STEP = t4 ? 1.5 : 3;
@@ -113,19 +139,39 @@ export function createEffects({ heightAt, t4 }) {
     d.spin = 1.2 + r() * 1.2;
   };
   for (let k = 0; k < nDev; k++) {
-    const geo = new THREE.BufferGeometry();
-    geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(PER * 3), 3));
-    const mat = new THREE.PointsMaterial({
-      color: 0xc9a176, size: 2.4, map: dot, transparent: true, opacity: 0.0,
-      depthWrite: false, sizeAttenuation: true
-    });
-    const pts = new PointSprites(geo, mat);
-    pts.frustumCulled = false;
-    group.add(pts);
-    const d = { pts, mat, seeds: Array.from({ length: PER }, () => [r(), r(), r()]) };
-    spawnDevil(d, true);
-    d.life = r() * d.span;
-    devils.push(d);
+    if (useGPU) {
+      const vortex = createComputeVortex({
+        renderer,
+        name: `erebus-devil-gpu-${k}`,
+        count: 1500,
+        wind: WIND,
+        flare: 9.0,
+        lean: 8.0,
+        color: 0xc9a176,
+        size: 2.4,
+        map: dot,
+        rng: r
+      });
+      group.add(vortex.mesh);
+      const d = { vortex };
+      spawnDevil(d, true);
+      d.life = r() * d.span;
+      devils.push(d);
+    } else {
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.BufferAttribute(new Float32Array(PER * 3), 3));
+      const mat = new THREE.PointsMaterial({
+        color: 0xc9a176, size: 2.4, map: dot, transparent: true, opacity: 0.0,
+        depthWrite: false, sizeAttenuation: true
+      });
+      const pts = new PointSprites(geo, mat);
+      pts.frustumCulled = false;
+      group.add(pts);
+      const d = { pts, mat, seeds: Array.from({ length: PER }, () => [r(), r(), r()]) };
+      spawnDevil(d, true);
+      d.life = r() * d.span;
+      devils.push(d);
+    }
   }
 
   const cam = new THREE.Vector3();
@@ -134,26 +180,30 @@ export function createEffects({ heightAt, t4 }) {
     streamU.uTime.value = time;
 
     // Dust: drift downwind with a slow swirl, wrapped into a box round the eye.
-    const out = dGeo.attributes.position.array;
-    const wx = WIND.x * 1.6 * delta, wz = WIND.z * 1.6 * delta;
-    for (let i = 0; i < nDust; i++) {
-      const ph = dPhase[i] + time * 0.4;
-      dPos[i * 3] += wx + Math.sin(ph) * 0.15 * delta;
-      dPos[i * 3 + 1] += Math.sin(ph * 1.3) * 0.08 * delta;
-      dPos[i * 3 + 2] += wz + Math.cos(ph * 0.9) * 0.15 * delta;
-      let x = dPos[i * 3] - cam.x, z = dPos[i * 3 + 2] - cam.z;
-      x = ((x + BOX.x / 2) % BOX.x + BOX.x) % BOX.x - BOX.x / 2;
-      z = ((z + BOX.z / 2) % BOX.z + BOX.z) % BOX.z - BOX.z / 2;
-      dPos[i * 3] = x + cam.x;
-      dPos[i * 3 + 2] = z + cam.z;
-      // Heights ride with the eye rather than the ground: a mote that ends up
-      // under a dune is simply hidden by it, and the ground is not sampled
-      // two thousand times a frame.
-      out[i * 3] = x + cam.x;
-      out[i * 3 + 1] = cam.y - 1.55 + dPos[i * 3 + 1];
-      out[i * 3 + 2] = z + cam.z;
+    if (dustSys) {
+      dustSys.update(delta, time, cam);
+    } else {
+      const out = dGeo.attributes.position.array;
+      const wx = WIND.x * 1.6 * delta, wz = WIND.z * 1.6 * delta;
+      for (let i = 0; i < nDust; i++) {
+        const ph = dPhase[i] + time * 0.4;
+        dPos[i * 3] += wx + Math.sin(ph) * 0.15 * delta;
+        dPos[i * 3 + 1] += Math.sin(ph * 1.3) * 0.08 * delta;
+        dPos[i * 3 + 2] += wz + Math.cos(ph * 0.9) * 0.15 * delta;
+        let x = dPos[i * 3] - cam.x, z = dPos[i * 3 + 2] - cam.z;
+        x = ((x + BOX.x / 2) % BOX.x + BOX.x) % BOX.x - BOX.x / 2;
+        z = ((z + BOX.z / 2) % BOX.z + BOX.z) % BOX.z - BOX.z / 2;
+        dPos[i * 3] = x + cam.x;
+        dPos[i * 3 + 2] = z + cam.z;
+        // Heights ride with the eye rather than the ground: a mote that ends up
+        // under a dune is simply hidden by it, and the ground is not sampled
+        // two thousand times a frame.
+        out[i * 3] = x + cam.x;
+        out[i * 3 + 1] = cam.y - 1.55 + dPos[i * 3 + 1];
+        out[i * 3 + 2] = z + cam.z;
+      }
+      dGeo.attributes.position.needsUpdate = true;
     }
-    dGeo.attributes.position.needsUpdate = true;
 
     // Devils: walk downwind, turn, rise, and fade in and out over a life.
     for (const d of devils) {
@@ -163,22 +213,26 @@ export function createEffects({ heightAt, t4 }) {
       d.z += WIND.z * d.speed * delta;
       const life = d.life / d.span;
       const fade = Math.min(1, life * 5) * Math.min(1, (1 - life) * 4);
-      d.mat.opacity = 0.16 * fade;
       const gy = heightAt(d.x, d.z);
-      const p = d.pts.points.attributes.position.array;
-      for (let i = 0; i < d.seeds.length; i++) {
-        const [a, b, c] = d.seeds[i];
-        const hh = Math.pow(a, 1.4) * d.height;
-        const t = hh / d.height;
-        // A funnel: tight at the ground, flaring and leaning downwind with height.
-        const rad = 0.8 + t * t * 9 + (c - 0.5) * 1.2 * (0.3 + t);
-        const ang = b * Math.PI * 2 + time * d.spin * (1.6 - t);
-        const lean = t * t * 8;
-        p[i * 3] = d.x + Math.cos(ang) * rad + WIND.x * lean;
-        p[i * 3 + 1] = gy + hh;
-        p[i * 3 + 2] = d.z + Math.sin(ang) * rad + WIND.z * lean;
+      if (d.vortex) {
+        d.vortex.update(delta, time, { x: d.x, gy, z: d.z, height: d.height, spin: d.spin, opacity: 0.16 * fade });
+      } else {
+        d.mat.opacity = 0.16 * fade;
+        const p = d.pts.points.attributes.position.array;
+        for (let i = 0; i < d.seeds.length; i++) {
+          const [a, b, c] = d.seeds[i];
+          const hh = Math.pow(a, 1.4) * d.height;
+          const t = hh / d.height;
+          // A funnel: tight at the ground, flaring and leaning downwind with height.
+          const rad = 0.8 + t * t * 9 + (c - 0.5) * 1.2 * (0.3 + t);
+          const ang = b * Math.PI * 2 + time * d.spin * (1.6 - t);
+          const lean = t * t * 8;
+          p[i * 3] = d.x + Math.cos(ang) * rad + WIND.x * lean;
+          p[i * 3 + 1] = gy + hh;
+          p[i * 3 + 2] = d.z + Math.sin(ang) * rad + WIND.z * lean;
+        }
+        d.pts.points.attributes.position.needsUpdate = true;
       }
-      d.pts.points.attributes.position.needsUpdate = true;
     }
   }
 
