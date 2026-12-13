@@ -236,6 +236,7 @@ export function mountPixelGame(root, opts) {
     if (disposed) return;
     if (!canvas.isConnected) { dispose(); return; }
     if (typingInField(e) || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (document.getElementById('site-tour-overlay')) return;
     if (dialogOpen()) return;
     if (e.code === 'Escape' && isLineCardOpen()) { closeLineCard(); return; }
     if (e.code === 'KeyE' || e.code === 'Enter' || e.code === 'Space') {

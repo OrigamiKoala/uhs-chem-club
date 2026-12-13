@@ -374,9 +374,10 @@ export class FpsControls {
     // moment they touched a control and only came back if they thought to click
     // the ground. It is not on for an overlay that owns the whole glass — a
     // terminal the player is reading is not a place to be walking behind.
+    if (document.getElementById("site-tour-overlay")) return;
     if (!(this.walkKeysAtBench && WALK_KEYS.has(e.code)) &&
         active && active !== document.body && active.closest && active.closest(
-      ".screen-container, .lq, .lq-world-panel, .modal-container, .in-world-terminal, [contenteditable]"
+      ".screen-container, .lq, .lq-world-panel, .modal-container, .in-world-terminal, .site-tour-overlay, [contenteditable]"
     )) return;
 
     switch (e.code) {

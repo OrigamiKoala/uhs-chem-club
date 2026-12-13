@@ -6,6 +6,7 @@ import { showToast } from '../ui/toast.js';
 import { pageHeader } from '../ui/layout.js';
 import { bindPasswordReveal } from './register.js';
 import { soundscape } from '../audio/soundscape.js';
+import { startSiteTour } from '../ui/site-tour.js';
 
 export function renderSettings(container) {
   const sound = session.sound || { master: 60, ambience: 60, effects: 60, muted: false };
@@ -80,6 +81,17 @@ export function renderSettings(container) {
           ${slider('slider-master', 'val-master', 'Volume', pct(sound.master))}
           ${slider('slider-ambience', 'val-ambience', 'Ambience', pct(sound.ambience))}
           ${slider('slider-effects', 'val-effects', 'Sound Effects', pct(sound.effects))}
+        </div>
+      </section>
+
+      <section class="glass-panel settings-section" aria-labelledby="settings-tour">
+        <h2 id="settings-tour" class="section-title">Guided Tour</h2>
+        <div class="settings-row settings-row-first">
+          <span>
+            <span class="settings-row-label">Ship Walkthrough</span>
+            <span class="settings-choice-help">Tour the Bridge, Star Map, Learn, Practice, and Briefing with Vess.</span>
+          </span>
+          <button type="button" id="replay-site-tour-btn" class="btn-secondary">Replay Tour</button>
         </div>
       </section>
 
@@ -207,6 +219,11 @@ export function renderSettings(container) {
       pwBtn.disabled = false;
       pwBtn.textContent = 'Change Password';
     }
+  });
+
+  container.querySelector('#replay-site-tour-btn')?.addEventListener('click', () => {
+    soundscape.playToggleClack?.();
+    startSiteTour({ force: true, returnTo: '#/bridge' });
   });
 
   container.querySelector('#close-settings-terminal-btn')?.addEventListener('click', () => {

@@ -1,0 +1,180 @@
+/* ===================================================================
+   SITE TOUR — Guided multi-screen walkthrough (SCOURED PLATE)
+   Mirrors the tabletop bench tour (.lq-tour-*) with amber spotlight
+   framing, animated cursor + click pulse, and a sectioned Vess card.
+   =================================================================== */
+
+.site-tour-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 960;
+  pointer-events: auto;
+}
+
+.site-tour-spotlight {
+  position: fixed;
+  z-index: 961;
+  border: 2px solid var(--accent-amber, #e59b24);
+  box-shadow: 0 0 0 9999px rgba(8, 7, 8, 0.34);
+  pointer-events: none;
+  transition: left 180ms ease, top 180ms ease, width 180ms ease, height 180ms ease;
+}
+
+.site-tour-pointer {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 962;
+  pointer-events: none;
+  opacity: 0;
+  will-change: transform;
+  transition: opacity 140ms ease;
+}
+
+.site-tour-card {
+  position: fixed;
+  z-index: 963;
+  width: min(352px, calc(100vw - 24px));
+  padding: 0.85rem 1rem;
+  background: var(--plate-000, #080708);
+  border: 1px solid var(--accent-amber, #e59b24);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.65);
+  color: var(--text-bright);
+  pointer-events: auto;
+}
+
+.site-tour-sections {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px;
+  margin-bottom: 0.65rem;
+}
+
+.site-tour-sec {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.site-tour-sec-bar {
+  height: 3px;
+  background: var(--plate-400, #29282f);
+}
+
+.site-tour-sec.is-done .site-tour-sec-bar {
+  background: var(--accent-gold, #cca56e);
+}
+
+.site-tour-sec.is-active .site-tour-sec-bar {
+  background: var(--accent-amber, #e59b24);
+}
+
+.site-tour-sec-label {
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  line-height: 1.1;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.site-tour-sec.is-active .site-tour-sec-label {
+  color: var(--accent-amber, #e59b24);
+}
+
+.site-tour-sec.is-done .site-tour-sec-label {
+  color: var(--text-primary);
+}
+
+.site-tour-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding-bottom: 0.45rem;
+  border-bottom: 1px solid var(--border-durasteel);
+}
+
+.site-tour-speaker {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-width: 0;
+}
+
+.site-tour-dot {
+  width: 6px;
+  height: 6px;
+  flex-shrink: 0;
+  background: var(--accent-amber, #e59b24);
+  border-radius: 50%;
+}
+
+.site-tour-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--fs-detail);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-bright);
+}
+
+.site-tour-byline {
+  font-family: var(--font-mono);
+  font-size: var(--fs-label);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent-gold, #cca56e);
+  margin-top: 0.5rem;
+}
+
+.site-tour-text {
+  margin: 0.25rem 0 0.85rem;
+  font-size: var(--fs-detail);
+  line-height: 1.48;
+  color: var(--text-bright);
+}
+
+.site-tour-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.site-tour-actions-right {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-left: auto;
+}
+
+.site-tour-actions .btn-primary,
+.site-tour-actions .btn-secondary {
+  padding: 6px 12px;
+  font-size: var(--fs-caption);
+  min-height: 32px;
+}
+
+@media (max-width: 600px) {
+  .site-tour-card {
+    width: calc(100vw - 16px);
+    padding: 0.75rem 0.85rem;
+  }
+
+  .site-tour-sec-label {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-tour-spotlight,
+  .site-tour-pointer {
+    transition: none;
+  }
+}

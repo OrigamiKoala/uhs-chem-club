@@ -277,6 +277,9 @@ export async function renderOnboarding(container) {
       session.setUserData(res, { trustXp: false });
       session.setFlag('sessionZeroDone', true);
       session.setFlag('story_onboarding_completed', true);
+      if (!session.hasFlag('siteTourDone')) {
+        session.setFlag('siteTourPending', true);
+      }
 
       // Play launch cinematic
       await playCinematic('launch');

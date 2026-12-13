@@ -254,6 +254,9 @@ export class TouchControls {
     const userDropdown = document.getElementById('user-dropdown');
     if (userDropdown && !userDropdown.classList.contains('hidden')) return true;
 
+    const siteTour = document.getElementById('site-tour-overlay');
+    if (siteTour) return true;
+
     // At a built bench the quest frame is a card over the live world, not a
     // page that replaces it: the player keeps their feet and the sticks stay up
     // (the card lifts clear of them, see "Mobile stick clearance" in learn.css).

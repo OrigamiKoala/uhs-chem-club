@@ -11,6 +11,7 @@ import { playCinematic } from "../ui/cinematic.js";
 import { openCampaignStoryModal, openWorldStoryModal } from "../story/story-modal.js";
 import { currentWorld, worldProgress, nextQuest, isQuestComplete } from "../learn/progress.js";
 import { mountShipDeck } from "../pixel/ship-deck.js";
+import { startSiteTour } from "../ui/site-tour.js";
 
 let unsubscribeBridge = null;
 
@@ -218,6 +219,14 @@ export function renderBridge(container) {
   }
 
   render();
+
+  if (session.hasFlag("siteTourPending") && !session.hasFlag("siteTourDone")) {
+    requestAnimationFrame(() => {
+      if (window.location.hash === "#/bridge" && session.hasFlag("siteTourPending") && !session.hasFlag("siteTourDone")) {
+        startSiteTour();
+      }
+    });
+  }
 
   unsubscribeBridge = session.subscribe(() => {
     if (!window.location.hash.includes("bridge")) {
