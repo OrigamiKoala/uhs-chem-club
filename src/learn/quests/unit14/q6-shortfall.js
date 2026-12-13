@@ -127,8 +127,8 @@ export const STAGES = [
     title: 'Mass Into Energy',
     briefing: {
       speaker: SPEAKER,
-      body: 'Mass and energy are equivalent (E = mc²): 1 u of mass equals 931.5 MeV (million electronvolts, an energy unit sized for single nuclei).',
-      worked: ['Deuterium: 2.016 u apart vs. 2.014 u together (0.002388 u missing)', '0.002388 u × 931.5 MeV/u = 2.22 MeV']
+      body: 'Mass and energy are equivalent ($E = mc^2$): $1\\text{ u}$ of mass equals $931.5\\text{ MeV}$ (million electronvolts, an energy unit sized for single nuclei).',
+      worked: ['Deuterium: $2.016\\text{ u}$ apart vs. $2.014\\text{ u}$ together ($0.002388\\text{ u}$ missing)', '$0.002388\\text{ u} \\times 931.5\\text{ MeV/u} = 2.22\\text{ MeV}$']
     },
     prompt: 'How much energy, in MeV, holds a helium-4 nucleus together?',
     widget,
@@ -138,13 +138,13 @@ export const STAGES = [
       fixtures: [
         nscaleFixture('scale', { x: 44, y: 31 }, { left: 'He4-parts', right: 'He4', leftLabel: '2 protons + 2 neutrons', rightLabel: 'Helium-4 nucleus', showDiff: true, w: 84, h: 50 }),
         njoinFixture('join', { x: 117, y: 17 }, { of: 'scale', w: 60, h: 30 }),
-        plaqueFixture('ref', 'Mass as energy', { x: 117, y: 46 }, ['1 u = 931.5 MeV'], { w: 34 })
+        plaqueFixture('ref', 'Mass as energy', { x: 117, y: 46 }, ['$1\\text{ u} = 931.5\\text{ MeV}$'], { w: 34 })
       ]
     }),
     hints: [
       'Look at the two pan masses and their difference on the balance.',
       'Find how much mass is missing when the parts combine into helium-4.',
-      'Multiply that missing mass by 931.5 MeV/u, just like the deuterium example.'
+      'Multiply that missing mass by $931.5\\text{ MeV/u}$, just like the deuterium example.'
     ],
     check(state) {
       const v = entryNumber(state.table, 'mev');

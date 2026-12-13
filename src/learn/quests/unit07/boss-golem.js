@@ -153,7 +153,7 @@ export const STAGES = [
           crate('crx', 'Drum', { x: 10, y: 49 }, { content: { type: 'salt', ...GOLEM_DRUM, hide: [GOLEM_DRUM.cat] } }),
           ...DRUM_TOKS.map((n, i) => inTray(chip(`k_${i}`, n, { x: 0, y: 0 }), 'cards'))
         ],
-        fixtures: [win.fixture, lab.fixture, plaqueFixture('names', 'Ion names', { x: 133, y: 44 }, ['NO₃⁻ nitrate', 'SO₄²⁻ sulfate', '(II)/(III) = metal charge'], { w: 32 })],
+        fixtures: [win.fixture, lab.fixture, plaqueFixture('names', 'Ion names', { x: 133, y: 44 }, ['$\\ce{NO3-}$ nitrate', '$\\ce{SO4^{2-}}$ sulfate', '(II)/(III) = metal charge'], { w: 32 })],
         zones: { trays: [cardsTray()], slots: [win.slot, ...lab.slots] }
       }),
       foes: GOLEM_FOE,
@@ -175,7 +175,7 @@ export const STAGES = [
       },
       reward: {
         title: "The Golem's Label",
-        body: 'Two NO₃⁻ carry −2, so the single copper ion is 2+: copper(II) nitrate, Cu(NO₃)₂.',
+        body: 'Two $\\ce{NO3-}$ carry $-2$, so the single copper ion is $2+$: copper(II) nitrate, $\\ce{Cu(NO3)2}$.',
         log: 'The golem\'s drum is copper(II) nitrate.'
       }
     };
@@ -206,8 +206,8 @@ export const STAGES = [
       },
       reward: {
         title: 'Balanced Equation',
-        body: '2 C₂H₆ + 7 O₂ → 4 CO₂ + 6 H₂O. Balancing carbon and hydrogen first lets you set oxygen last.',
-        log: '2 C₂H₆ + 7 O₂ → 4 CO₂ + 6 H₂O.'
+        body: '$\\ce{2 C2H6 + 7 O2 -> 4 CO2 + 6 H2O}$. Balancing carbon and hydrogen first lets you set oxygen last.',
+        log: '$\\ce{2 C2H6 + 7 O2 -> 4 CO2 + 6 H2O}$.'
       }
     };
   })(),
@@ -230,14 +230,14 @@ export const STAGES = [
         ],
         fixtures: [
           r.fixture, b.fixture,
-          plaqueFixture('eq', 'Equation and listed masses', { x: 44, y: 56 }, ['Fe₂O₃ + 2 Al → Al₂O₃ + 2 Fe', 'Fe₂O₃ 159.6 · Al 27.0 · Fe 55.8 g/mol'], { w: 76 })
+          plaqueFixture('eq', 'Equation and listed masses', { x: 44, y: 56 }, ['$\\ce{Fe2O3 + 2 Al -> Al2O3 + 2 Fe}$', '$\\ce{Fe2O3}$ 159.6 · $\\ce{Al}$ 27.0 · $\\ce{Fe}$ 55.8 g/mol'], { w: 76 })
         ],
         zones: { slots: [...r.slots, b.slot] }
       }),
       foes: GOLEM_FOE,
       encounter: { species: 'recipe golem', act: 'Charge Furnace', intent: 'The golem feeds its furnace from two supply trays.' },
       hints: [
-        'Compare the moles of Fe₂O₃ (79.8 g) and Al (10.8 g) to find which reactant runs out first.',
+        'Compare the moles of $\\ce{Fe2O3}$ (79.8 g) and $\\ce{Al}$ (10.8 g) to find which reactant runs out first.',
         'Compare the iron on the balance with the iron the equation allows from the reactant that runs out first.',
         'Find which reactant runs out first, calculate the theoretical yield of iron, then divide the actual iron mass by it.'
       ],
@@ -275,7 +275,7 @@ export const STAGES = [
         ],
         fixtures: [
           r.fixture, b.fixture,
-          plaqueFixture('led', 'The golem\'s ledger', { x: 44, y: 55 }, [`Ore in: ${LEDGER.oreTons.toFixed(1)} t · Claimed out: ${LEDGER.claimTons.toFixed(1)} t`, 'Fe₂O₃ + 3 CO → 2 Fe + 3 CO₂ · 1 g bench = 1 t foundry'], { w: 80 })
+          plaqueFixture('led', 'The golem\'s ledger', { x: 44, y: 55 }, [`Ore in: ${LEDGER.oreTons.toFixed(1)} t · Claimed out: ${LEDGER.claimTons.toFixed(1)} t`, '$\\ce{Fe2O3 + 3 CO -> 2 Fe + 3 CO2}$ · 1 g bench = 1 t foundry'], { w: 80 })
         ],
         zones: { slots: [...r.slots, b.slot] }
       }),

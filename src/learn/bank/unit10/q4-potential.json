@@ -28,7 +28,7 @@
     {
       "id": "q4-potential#b2",
       "quest": "q4-potential",
-      "question": "Zn²⁺ + 2 e⁻ → Zn has E° = −0.76 V and Ag⁺ + e⁻ → Ag has E° = +0.80 V. What is E°cell for a cell made from zinc and silver?",
+      "question": "$\\ce{Zn^{2+} + 2 e- -> Zn}$ has $E^\\circ$ = −0.76 V and $\\ce{Ag+ + e- -> Ag}$ has $E^\\circ$ = +0.80 V. What is $E^\\circ_{\\text{cell}}$ for a cell made from zinc and silver?",
       "options": [
         {
           "id": "a",
@@ -48,17 +48,17 @@
         }
       ],
       "answer": "a",
-      "explanation": "E°cell is the higher reading minus the lower one: 0.80 − (−0.76) = 1.56 V. Doubling the silver half-reaction to balance the electrons does not change its E°."
+      "explanation": "$E^\\circ_{\\text{cell}}$ is the higher reading minus the lower one: 0.80 − (−0.76) = 1.56 V. Doubling the silver half-reaction to balance the electrons does not change its $E^\\circ$."
     }
   ],
   "worked": {
     "id": "q4-potential#w",
     "quest": "q4-potential",
     "title": "Energy and K from a Voltage",
-    "setup": "Iron reacts with copper(II) ions: Fe + Cu²⁺ → Fe²⁺ + Cu. E° is −0.44 V for Fe²⁺/Fe and +0.34 V for Cu²⁺/Cu. F = 96,485 C/mol.",
+    "setup": "Iron reacts with copper(II) ions: $\\ce{Fe + Cu^{2+} -> Fe^{2+} + Cu}$. $E^\\circ$ is −0.44 V for $\\ce{Fe^{2+}}$/Fe and +0.34 V for $\\ce{Cu^{2+}}$/Cu. F = 96,485 C/mol.",
     "steps": [
       {
-        "say": "What is E°cell, in volts?",
+        "say": "What is $E^\\circ_{\\text{cell}}$, in volts?",
         "kind": "number",
         "answer": 0.78,
         "calc": "0.34-(-0.44)",
@@ -86,29 +86,29 @@
         ],
         "answer": "b",
         "hint": "Look at the charge on the iron ion that forms.",
-        "explain": "Each Fe atom loses 2 electrons and each Cu²⁺ gains 2."
+        "explain": "Each Fe atom loses 2 electrons and each $\\ce{Cu^{2+}}$ gains 2."
       },
       {
-        "say": "What is ΔG°, in kJ? Use ΔG° = −nFE°.",
+        "say": "What is $\\Delta G^\\circ$, in kJ? Use $\\Delta G^\\circ$ = −nFE°.",
         "kind": "number",
         "answer": -150.5,
         "calc": "-2*96485*0.78/1000",
         "unit": "kJ",
         "tol": 0.01,
         "hint": "Multiply 2, 96,485 and 0.78, make it negative, then divide by 1000.",
-        "explain": "−2 × 96,485 × 0.78 = −150,500 J, which is −150.5 kJ."
+        "explain": "$- 2 \\times 96,485 \\times 0.78$ = −150,500 J, which is −150.5 kJ."
       },
       {
-        "say": "What is log K, using log K = nE° ÷ 0.0592?",
+        "say": "What is log K, using log K = $\\frac{nE^\\circ}{0.0592}$?",
         "kind": "number",
         "answer": 26.35,
         "calc": "2*0.78/0.0592",
         "unit": "",
         "tol": 0.02,
         "hint": "Multiply 2 by 0.78 and divide by 0.0592.",
-        "explain": "2 × 0.78 ÷ 0.0592 = 26.4, so K is near 10²⁶."
+        "explain": "$\\frac{2 \\times 0.78}{0.0592}$ = 26.4, so K is near $10^{26}$."
       }
     ],
-    "finish": "Take the lower reading from the higher one for E°cell, count the electrons the balanced equation moves, then use that voltage for both the energy and K."
+    "finish": "Take the lower reading from the higher one for $E^\\circ_{\\text{cell}}$, count the electrons the balanced equation moves, then use that voltage for both the energy and K."
   }
 }

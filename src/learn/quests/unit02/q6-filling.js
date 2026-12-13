@@ -77,7 +77,7 @@ export const STAGES = [
       title: 'Five for Boron',
       briefing: {
         speaker: SPEAKER,
-        body: 'A subshell is a set of orbitals with the same energy, such as 2s or the three 2p orbitals. The diagram draws each subshell as a row, with higher energy higher up.'
+        body: 'A subshell is a set of orbitals with the same energy, such as $2s$ or the three $2p$ orbitals. The diagram draws each subshell as a row, with higher energy higher up.'
       },
       prompt: 'How are boron\'s five electrons arranged when the atom has its lowest energy?',
       widget,
@@ -86,7 +86,7 @@ export const STAGES = [
         fixtures: [rack.fixture, energyWell('well', { x: 124, y: 44 }, { rack: 'rack', size: { w: 30, h: 32 } })]
       }),
       hints: [
-        'Drag "Add ↑" or "Add ↓" onto an orbital to place an electron; "Test Energy" tests the arrangement you have built.',
+        'Drag "Add $\\uparrow$" or "Add $\\downarrow$" onto an orbital to place an electron; "Test Energy" tests the arrangement you have built.',
         'After a test, notice whether any electron sits above an orbital that still has room.',
         'Ask of each electron in turn whether any orbital lower down could still take it.'
       ],
@@ -99,9 +99,9 @@ export const STAGES = [
         return { ok: true };
       },
       reward: {
-        log: 'Boron: two in 1s, two in 2s, one in 2p.',
+        log: 'Boron: two in $1s$, two in $2s$, one in $2p$.',
         title: 'The Aufbau Principle',
-        body: 'Two electrons in 1s, two in 2s and one in 2p. Filling the subshells from the lowest energy up is called the aufbau principle.'
+        body: 'Two electrons in $1s$, two in $2s$ and one in $2p$. Filling the subshells from the lowest energy up is called the aufbau principle.'
       }
     };
   })(),
@@ -118,25 +118,25 @@ export const STAGES = [
         fixtures: [rack.fixture, energyWell('well', { x: 124, y: 44 }, { rack: 'rack', size: { w: 30, h: 32 } })]
       }),
       hints: [
-        'Five electrons are already placed; add the sixth to a 2p orbital and press "Test Energy".',
+        'Five electrons are already placed; add the sixth to a $2p$ orbital and press "Test Energy".',
         'Compare what the energy test says for each place and each spin you try for the sixth electron.',
-        'Electrons repel one another, so think which arrangement keeps the two 2p electrons further apart.'
+        'Electrons repel one another, so think which arrangement keeps the two $2p$ electrons further apart.'
       ],
       check(state) {
         const t = state.table;
         const r = readOf(t, 'rack');
         if (r.total <= 5) return { ok: false, notYet: true, msg: 'Place carbon\'s sixth electron.' };
         if (r.total !== 6) return { ok: false, msg: `Carbon has six electrons, and the diagram holds ${r.total}.` };
-        if (!isLaddered(r.counts)) return { ok: false, msg: 'The sixth electron sits in a higher subshell while 2p still has room.' };
-        if (r.doubledWhileEmpty) return { ok: false, msg: 'The two 2p electrons share one orbital while two 2p orbitals stand empty, and the energy test reads higher for that.' };
-        if (r.mixedSingles) return { ok: false, msg: 'The two 2p electrons are in separate orbitals with opposite spins, and the energy test reads higher for that.' };
+        if (!isLaddered(r.counts)) return { ok: false, msg: 'The sixth electron sits in a higher subshell while $2p$ still has room.' };
+        if (r.doubledWhileEmpty) return { ok: false, msg: 'The two $2p$ electrons share one orbital while two $2p$ orbitals stand empty, and the energy test reads higher for that.' };
+        if (r.mixedSingles) return { ok: false, msg: 'The two $2p$ electrons are in separate orbitals with opposite spins, and the energy test reads higher for that.' };
         return { ok: true };
       },
       reward: {
-        log: 'Carbon: the two 2p electrons in separate orbitals, same spin.',
+        log: 'Carbon: the two $2p$ electrons in separate orbitals, same spin.',
         title: 'Hund\'s Rule',
-        body: 'The sixth electron takes a 2p orbital of its own, with the same spin as the fifth: that is lower in energy than pairing. This is Hund\'s rule.',
-        model: { type: 'rack', z: 6, stage: 1, caption: 'Carbon (Z = 6): the two 2p electrons sit in separate orbitals with the same spin.' }
+        body: 'The sixth electron takes a $2p$ orbital of its own, with the same spin as the fifth: that is lower in energy than pairing. This is Hund\'s rule.',
+        model: { type: 'rack', z: 6, stage: 1, caption: 'Carbon ($Z = 6$): the two $2p$ electrons sit in separate orbitals with the same spin.' }
       }
     };
   })(),
@@ -150,7 +150,7 @@ export const STAGES = [
       choice: { slot: 'reads', options: ['p4', 'p6', 'p5', 's4'] },
       briefing: {
         speaker: SPEAKER,
-        body: 'An electron configuration lists each subshell that holds electrons, followed by a small raised number saying how many it holds. 1s² means two electrons in the 1s subshell.'
+        body: 'An electron configuration lists each subshell that holds electrons, followed by a small raised number saying how many it holds. $1s^2$ means two electrons in the $1s$ subshell.'
       },
       prompt: 'Which electron configuration describes the oxygen atom on the diagram?',
       widget,
@@ -176,10 +176,10 @@ export const STAGES = [
         return { ok: true };
       },
       reward: {
-        log: 'Oxygen: 1s² 2s² 2p⁴.',
+        log: 'Oxygen: $1s^2\\,2s^2\\,2p^4$.',
         title: 'Electron Configuration',
-        body: 'Two arrows in 1s, two in 2s and four in 2p: oxygen\'s electron configuration is 1s² 2s² 2p⁴.',
-        model: { type: 'rack', z: 8, stage: 2, caption: 'Oxygen (Z = 8): 1s² 2s² 2p⁴. Three 2p electrons take separate orbitals, and the fourth pairs with one of them.' }
+        body: 'Two arrows in $1s$, two in $2s$ and four in $2p$: oxygen\'s electron configuration is $1s^2\\,2s^2\\,2p^4$.',
+        model: { type: 'rack', z: 8, stage: 2, caption: 'Oxygen ($Z = 8$): $1s^2\\,2s^2\\,2p^4$. Three $2p$ electrons take separate orbitals, and the fourth pairs with one of them.' }
       }
     };
   })(),
@@ -188,7 +188,7 @@ export const STAGES = [
   {
     title: 'Potassium\'s Last',
     predict: true,
-    prompt: 'Argon\'s eighteen electrons fill 1s to 3p: which subshell does potassium\'s nineteenth electron go into?',
+    prompt: 'Argon\'s eighteen electrons fill $1s$ to $3p$: which subshell does potassium\'s nineteenth electron go into?',
     widget,
     table: shellsTable({
       pieces: [],
@@ -204,7 +204,7 @@ export const STAGES = [
     }),
     hints: [
       'Read both predictions before you pick one.',
-      'The third shell still has its five 3d orbitals empty, and the fourth shell has not been started.',
+      'The third shell still has its five $3d$ orbitals empty, and the fourth shell has not been started.',
       'A prediction is not graded, so choose the one you think is most likely.'
     ],
     check(state) {
@@ -218,7 +218,7 @@ export const STAGES = [
     reward: {
       log: 'Prediction made.',
       title: 'Prediction',
-      body: 'Next, the diagram draws the 3d and 4s subshells at their energies.'
+      body: 'Next, the diagram draws the $3d$ and $4s$ subshells at their energies.'
     }
   },
 
@@ -239,8 +239,8 @@ export const STAGES = [
         fixtures: [rack.fixture, energyWell('well', { x: 124, y: 44 }, { rack: 'rack', size: { w: 30, h: 32 } }), reachView('reach', { x: 90, y: 40.5 }, { pair: ['4s', '3d'], w: 34, h: 44 })]
       }),
       hints: [
-        'Drag "Add ↑" onto an orbital for the nineteenth electron, and press "Test Energy".',
-        'Compare the heights of the 3d row and the 4s row on the diagram.',
+        'Drag "Add $\\uparrow$" onto an orbital for the nineteenth electron, and press "Test Energy".',
+        'Compare the heights of the $3d$ row and the $4s$ row on the diagram.',
         'The aufbau principle goes by energy, so the row drawn lower fills first whatever its shell number.'
       ],
       check(state) {
@@ -254,9 +254,9 @@ export const STAGES = [
         const guess = recall(QUEST_KEY);
         const verdict = !guess || !GUESS_LABEL[guess] ? '' : guess === 's4' ? 'Your prediction held. ' : 'The diagram did not agree with your prediction. ';
         return {
-          log: '4s lies below 3d.',
+          log: '$4s$ lies below $3d$.',
           title: 'Energy Order, Not Shell Order',
-          body: `${verdict}In potassium, 4s fills before 3d. Subshells fill in order of energy, not of shell number.`
+          body: `${verdict}In potassium, $4s$ fills before $3d$. Subshells fill in order of energy, not of shell number.`
         };
       }
     };
@@ -275,7 +275,7 @@ export const STAGES = [
       }),
       hints: [
         'Argon\'s eighteen electrons are placed; add three more and press "Test Energy".',
-        'Notice how many electrons the 4s subshell can take, and which row is drawn next above it.',
+        'Notice how many electrons the $4s$ subshell can take, and which row is drawn next above it.',
         'Fill from the lowest row up, and move to the next row only when the one below has no room left.'
       ],
       check(state) {
@@ -287,10 +287,10 @@ export const STAGES = [
         return { ok: true };
       },
       reward: {
-        log: 'Scandium: 4s² 3d¹ after argon.',
-        title: 'After 4s, 3d',
-        body: 'Two electrons fill 4s and the third goes into 3d, the next subshell up: 1s² 2s² 2p⁶ 3s² 3p⁶ 4s² 3d¹.',
-        model: { type: 'rack', z: 21, stage: 5, caption: 'Scandium (Z = 21): with 4s full, the twenty-first electron goes into 3d: [Ar] 4s² 3d¹.' }
+        log: 'Scandium: $4s^2\\,3d^1$ after argon.',
+        title: 'After $4s$, $3d$',
+        body: 'Two electrons fill $4s$ and the third goes into $3d$, the next subshell up: $1s^2\\,2s^2\\,2p^6\\,3s^2\\,3p^6\\,4s^2\\,3d^1$.',
+        model: { type: 'rack', z: 21, stage: 5, caption: 'Scandium ($Z = 21$): with $4s$ full, the twenty-first electron goes into $3d$: $[\\text{Ar}]\\,4s^2\\,3d^1$.' }
       }
     };
   })(),
@@ -303,17 +303,17 @@ export const STAGES = [
       title: 'A Chloride Ion',
       briefing: {
         speaker: SPEAKER,
-        body: 'An ion is an atom that has gained or lost electrons. A chlorine atom has 17 electrons; the chloride ion, Cl⁻, has a charge of −1.'
+        body: 'An ion is an atom that has gained or lost electrons. A chlorine atom has 17 electrons; the chloride ion, $\\ce{Cl-}$, has a charge of $-1$.'
       },
-      prompt: 'What is the electron configuration of the chloride ion, Cl⁻?',
+      prompt: 'What is the electron configuration of the chloride ion, $\\ce{Cl-}$?',
       widget,
       table: shellsTable({
         pieces: [...rack.boxes, ...hands(86, 10, 16)],
         fixtures: [rack.fixture, energyWell('well', { x: 124, y: 44 }, { rack: 'rack', size: { w: 30, h: 32 } })]
       }),
       hints: [
-        'The first ten electrons are placed; add the rest with "Add ↑" and "Add ↓".',
-        'Decide whether a charge of −1 means one electron more or one fewer than the atom has.',
+        'The first ten electrons are placed; add the rest with "Add $\\uparrow$" and "Add $\\downarrow$".',
+        'Decide whether a charge of $-1$ means one electron more or one fewer than the atom has.',
         'Electrons are negative, so work out how the count must change to leave the ion negative overall.'
       ],
       check(state) {
@@ -327,7 +327,7 @@ export const STAGES = [
       reward: {
         log: 'Chloride has the same configuration as argon.',
         title: 'Configurations of Ions',
-        body: 'Chloride has 18 electrons: 1s² 2s² 2p⁶ 3s² 3p⁶, the same configuration as argon. For main-group ions, the configuration follows from the number of electrons.'
+        body: 'Chloride has 18 electrons: $1s^2\\,2s^2\\,2p^6\\,3s^2\\,3p^6$, the same configuration as argon. For main-group ions, the configuration follows from the number of electrons.'
       }
     };
   })(),
@@ -339,7 +339,7 @@ export const STAGES = [
       title: 'Chromium\'s Exception',
       briefing: {
         speaker: SPEAKER,
-        body: '4s and 3d lie so close in energy that the plain filling order does not always give the lowest energy. A d subshell that is exactly half full, or completely full, has less repulsion between its electrons than one electron short of it.'
+        body: '$4s$ and $3d$ lie so close in energy that the plain filling order does not always give the lowest energy. A $d$ subshell that is exactly half full, or completely full, has less repulsion between its electrons than one electron short of it.'
       },
       prompt: 'Which arrangement of chromium\'s six electrons after argon gives the atom its lowest energy?',
       widget,
@@ -348,23 +348,23 @@ export const STAGES = [
         fixtures: [rack.fixture, PAIRS]
       }),
       hints: [
-        'Argon\'s 18 electrons are already placed; chromium needs 6 more electrons across 4s and 3d.',
-        'Compare the plain filling order, 4s first, with arrangements that put more of the six electrons in 3d.',
-        'Ask how many 3d electrons would leave that subshell exactly half full, and where the rest must then sit.'
+        'Argon\'s 18 electrons are already placed; chromium needs 6 more electrons across $4s$ and $3d$.',
+        'Compare the plain filling order, $4s$ first, with arrangements that put more of the six electrons in $3d$.',
+        'Ask how many $3d$ electrons would leave that subshell exactly half full, and where the rest must then sit.'
       ],
       check(state) {
         const t = state.table;
         const r = readOf(t, 'rack');
         if (r.total <= 18) return { ok: false, notYet: true, msg: 'Place chromium\'s six remaining electrons.' };
         if (r.total !== 24) return { ok: false, msg: `Chromium has 24 electrons total, and the diagram holds ${r.total}.` };
-        if (r.counts['4s'] === 2 && r.counts['3d'] === 4) return { ok: false, msg: '4s² 3d⁴ follows the plain filling order, but it leaves 3d one electron short of half full.' };
+        if (r.counts['4s'] === 2 && r.counts['3d'] === 4) return { ok: false, msg: '$4s^2\\,3d^4$ follows the plain filling order, but it leaves $3d$ one electron short of half full.' };
         if (r.counts['4s'] === 1 && r.counts['3d'] === 5 && r.ruleHolds) return { ok: true };
-        return { ok: false, msg: 'That arrangement does not give chromium its lowest energy: count the electrons in 3d and check their spins.' };
+        return { ok: false, msg: 'That arrangement does not give chromium its lowest energy: count the electrons in $3d$ and check their spins.' };
       },
       reward: {
-        log: 'Chromium: [Ar] 4s¹ 3d⁵ (half-filled d subshell).',
+        log: 'Chromium: $[\\text{Ar}]\\,4s^1\\,3d^5$ (half-filled $d$ subshell).',
         title: 'Half-Filled Subshell Exception',
-        body: 'Chromium is [Ar] 4s¹ 3d⁵ rather than 4s² 3d⁴. A half-filled d subshell lowers electron-electron repulsion and is more stable.'
+        body: 'Chromium is $[\\text{Ar}]\\,4s^1\\,3d^5$ rather than $4s^2\\,3d^4$. A half-filled $d$ subshell lowers electron-electron repulsion and is more stable.'
       }
     };
   })(),
@@ -376,7 +376,7 @@ export const STAGES = [
       title: 'Copper\'s Exception',
       briefing: {
         speaker: SPEAKER,
-        body: 'Copper (Z = 29) has eleven electrons after argon. Its 4s and 3d lie as close in energy as chromium\'s.'
+        body: 'Copper ($Z = 29$) has eleven electrons after argon. Its $4s$ and $3d$ lie as close in energy as chromium\'s.'
       },
       prompt: 'Which arrangement of copper\'s eleven electrons after argon gives the atom its lowest energy?',
       widget,
@@ -385,23 +385,23 @@ export const STAGES = [
         fixtures: [rack.fixture, PAIRS]
       }),
       hints: [
-        'Argon\'s 18 electrons are placed; copper needs 11 more electrons across 4s and 3d.',
-        'Compare the plain filling order with an arrangement that moves one electron between 4s and 3d.',
-        'Ask which count of 3d electrons, nine or ten, leaves that subshell completely full.'
+        'Argon\'s 18 electrons are placed; copper needs 11 more electrons across $4s$ and $3d$.',
+        'Compare the plain filling order with an arrangement that moves one electron between $4s$ and $3d$.',
+        'Ask which count of $3d$ electrons, nine or ten, leaves that subshell completely full.'
       ],
       check(state) {
         const t = state.table;
         const r = readOf(t, 'rack');
         if (r.total <= 18) return { ok: false, notYet: true, msg: 'Place copper\'s eleven remaining electrons.' };
         if (r.total !== 29) return { ok: false, msg: `Copper has 29 electrons total, and the diagram holds ${r.total}.` };
-        if (r.counts['4s'] === 2 && r.counts['3d'] === 9) return { ok: false, msg: '4s² 3d⁹ follows the plain filling order, but it leaves 3d one electron short of full.' };
+        if (r.counts['4s'] === 2 && r.counts['3d'] === 9) return { ok: false, msg: '$4s^2\\,3d^9$ follows the plain filling order, but it leaves $3d$ one electron short of full.' };
         if (r.counts['4s'] === 1 && r.counts['3d'] === 10) return { ok: true };
-        return { ok: false, msg: 'That arrangement does not give copper its lowest energy: count the electrons in 4s and in 3d.' };
+        return { ok: false, msg: 'That arrangement does not give copper its lowest energy: count the electrons in $4s$ and in $3d$.' };
       },
       reward: {
-        log: 'Copper: [Ar] 4s¹ 3d¹⁰ (full d subshell).',
+        log: 'Copper: $[\\text{Ar}]\\,4s^1\\,3d^{10}$ (full $d$ subshell).',
         title: 'Full Subshell Exception',
-        body: 'Copper is [Ar] 4s¹ 3d¹⁰ rather than 4s² 3d⁹. Chromium and copper are the two classic exceptions to the simple aufbau order.',
+        body: 'Copper is $[\\text{Ar}]\\,4s^1\\,3d^{10}$ rather than $4s^2\\,3d^9$. Chromium and copper are the two classic exceptions to the simple aufbau order.',
         last: true
       }
     };
@@ -417,7 +417,7 @@ export const DEBRIEF = {
   sections: [
     {
       heading: 'What You Found',
-      body: 'Electrons fill the subshells from the lowest energy up (the aufbau principle), and within a subshell they take separate orbitals with the same spin before any pair (Hund\'s rule). 4s lies below 3d, so it fills first.'
+      body: 'Electrons fill the subshells from the lowest energy up (the aufbau principle), and within a subshell they take separate orbitals with the same spin before any pair (Hund\'s rule). $4s$ lies below $3d$, so it fills first.'
     },
     {
       heading: 'Why It Is Worth It',

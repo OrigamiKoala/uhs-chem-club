@@ -60,7 +60,7 @@ export const STAGES = [
         speaker: SPEAKER,
         body: 'The dots show where the electron was found in many measurements, and a place where the electron is never found is called a node. Sweep the counting ring outward to locate the empty ring.'
       },
-      prompt: 'At what distance from the nucleus is the 2s electron never found?',
+      prompt: 'At what distance from the nucleus is the $2s$ electron never found?',
       widget,
       table: cloudTable({ pieces: [], fixtures: [p.fixture] }),
       hints: [
@@ -77,7 +77,7 @@ export const STAGES = [
         return { ok: false, msg: `At ${r.rpm} pm the ring still catches ${r.count} of the ${r.total} dots.` };
       },
       reward: {
-        log: '2s has an empty shell near 106 pm.',
+        log: '$2s$ has an empty shell near 106 pm.',
         title: 'Node',
         body: 'The cloud has an inner part and an outer part with an empty shell between. A place where the electron is never found is a node.'
       }
@@ -92,19 +92,19 @@ export const STAGES = [
       choice: { slot: 'answer', options: ['never', 'same', 'more'] },
       briefing: {
         speaker: SPEAKER,
-        body: 'The cloud comes from a standing wave called the wavefunction, ψ, whose + and − sides are wave peaks and valleys (not electric charges). Probe both sides to see where the electron is found.',
+        body: 'The cloud comes from a standing wave called the wavefunction, $\\psi$, whose $+$ and $-$ sides are wave peaks and valleys (not electric charges). Probe both sides to see where the electron is found.',
         parts: [
           {
             title: 'What a Wave Is',
-            body: 'Picture a jump rope shaken up and down: it rises into high crests (marked +) and dips into low troughs (marked −), with still points in between where it crosses zero.'
+            body: 'Picture a jump rope shaken up and down: it rises into high crests (marked $+$) and dips into low troughs (marked $-$), with still points in between where it crosses zero.'
           },
           {
             title: 'Electrons as Standing Waves',
-            body: 'An electron around a nucleus behaves like a standing wave called a wavefunction (ψ). Its + and − labels only mean the up and down sides of the wave — they are NOT positive or negative electric charge.'
+            body: 'An electron around a nucleus behaves like a standing wave called a wavefunction ($\\psi$). Its $+$ and $-$ labels only mean the up and down sides of the wave — they are NOT positive or negative electric charge.'
           },
           {
             title: 'From Wave to Cloud',
-            body: 'Where the wave reaches far from zero — whether on the + side or the − side — the electron is found often. Where the wave crosses zero, the electron is never found: that is the node.'
+            body: 'Where the wave reaches far from zero — whether on the $+$ side or the $-$ side — the electron is found often. Where the wave crosses zero, the electron is never found: that is the node.'
           }
         ]
       },
@@ -121,22 +121,22 @@ export const STAGES = [
       }),
       hints: [
         'Drag the Probe dial along the wavefunction strip and watch both the curve above and the dot band below.',
-        'Compare the dot band where ψ is + with where ψ is − by the same amount.',
-        'The dot band shows how often the electron is found at each point, whether ψ is + or −.'
+        'Compare the dot band where $\\psi$ is $+$ with where $\\psi$ is $-$ by the same amount.',
+        'The dot band shows how often the electron is found at each point, whether $\\psi$ is $+$ or $-$.'
       ],
       check(state) {
         const t = state.table;
         const r = waveStripRead(t, 'strip');
-        if (Math.abs(r.probePm) < 120) return { ok: false, notYet: true, msg: 'Move the Probe dial past the crossing into the − part of the wave first.' };
+        if (Math.abs(r.probePm) < 120) return { ok: false, notYet: true, msg: 'Move the Probe dial past the crossing into the $-$ part of the wave first.' };
         const pick = answered(t);
         if (!pick) return { ok: false, notYet: true, msg: 'Choose an answer.' };
         if (pick.id === 'same') return { ok: true };
-        return { ok: false, msg: 'Look at the dot band below the curve on the − side: the dots are just as dense where ψ is − as where it is +.' };
+        return { ok: false, msg: 'Look at the dot band below the curve on the $-$ side: the dots are just as dense where $\\psi$ is $-$ as where it is $+$.' };
       },
       reward: {
-        log: 'The chance of finding the electron is the same for + and −.',
+        log: 'The chance of finding the electron is the same for $+$ and $-$.',
         title: 'Wavefunction Sign',
-        body: 'The chance of finding the electron depends on the square of ψ (its probability density), which is positive for both + and −. Where ψ passes through zero, the chance is zero: the node.'
+        body: 'The chance of finding the electron depends on the square of $\\psi$ (its probability density), which is positive for both $+$ and $-$. Where $\\psi$ passes through zero, the chance is zero: the node.'
       }
     };
   })(),
@@ -154,7 +154,7 @@ export const STAGES = [
         speaker: SPEAKER,
         body: 'A node shaped like a sphere round the nucleus is a radial node.'
       },
-      prompt: 'How many radial nodes does the 3s orbital have?',
+      prompt: 'How many radial nodes does the $3s$ orbital have?',
       widget,
       table: cloudTable({
         pieces: ['0', '1', '2', '3'].map((n, i) => card(`n${n}`, n, { x: 88 + i * 16, y: 48 })),
@@ -162,9 +162,9 @@ export const STAGES = [
         zones: { slots: [{ id: 'answer', label: 'Radial nodes in 3s', at: { x: 112, y: 20 }, size: { w: 40, h: 14 } }] }
       }),
       hints: [
-        'Turn the Orbital dial to 3s, set Measurements to 500, and press Measure.',
+        'Turn the Orbital dial to $3s$, set Measurements to 500, and press Measure.',
         'Sweep the Ring dial outward from 0 to 420 pm and count the empty shells where the ring count drops.',
-        'Compare 1s, 2s and 3s to see how many empty shells each higher s orbital has.'
+        'Compare $1s$, $2s$ and $3s$ to see how many empty shells each higher $s$ orbital has.'
       ],
       check(state) {
         const t = state.table;
@@ -173,12 +173,12 @@ export const STAGES = [
         const pick = answered(t);
         if (!pick) return { ok: false, notYet: true, msg: 'Put a number card in the slot.' };
         if (pick.id === 'n2') return { ok: true };
-        return { ok: false, msg: 'Sweep the Ring dial on 3s from 0 to 420 pm and count how many times the dot count drops to near zero.' };
+        return { ok: false, msg: 'Sweep the Ring dial on $3s$ from 0 to 420 pm and count how many times the dot count drops to near zero.' };
       },
       reward: {
-        log: '1s has 0 radial nodes, 2s has 1, 3s has 2.',
+        log: '$1s$ has 0 radial nodes, $2s$ has 1, $3s$ has 2.',
         title: 'Radial Nodes',
-        body: '1s has none, 2s one and 3s two. Each step up in n adds a radial node.'
+        body: '$1s$ has none, $2s$ one and $3s$ two. Each step up in $n$ adds a radial node.'
       }
     };
   })(),
@@ -190,7 +190,7 @@ export const STAGES = [
       title: 'Nodes That Are Planes',
       briefing: {
         speaker: SPEAKER,
-        body: 'A node that is a flat plane through the nucleus is an angular node. Switch on Slice and step through 2s, 2px and 3dxy (where x and xy mark how the lobes point) to see the empty planes cut through the nucleus.'
+        body: 'A node that is a flat plane through the nucleus is an angular node. Switch on Slice and step through $2s$, $2p_x$ and $3d_{xy}$ (where $x$ and $xy$ mark how the lobes point) to see the empty planes cut through the nucleus.'
       },
       prompt: 'How many angular nodes does each orbital have?',
       widget,
@@ -211,9 +211,9 @@ export const STAGES = [
         }
       }),
       hints: [
-        'Press Measure, turn Slice on, and step the Orbital dial through 2s, 2px and 3dxy.',
+        'Press Measure, turn Slice on, and step the Orbital dial through $2s$, $2p_x$ and $3d_{xy}$.',
         'Count how many flat empty planes cut through the nucleus of each sliced orbital.',
-        'Compare the number of empty planes through the nucleus for s, p and d.'
+        'Compare the number of empty planes through the nucleus for $s$, $p$ and $d$.'
       ],
       check(state) {
         const t = state.table;
@@ -230,12 +230,12 @@ export const STAGES = [
         return { ok: false, msg: `Slice ${label} on the plate and count the empty planes through its nucleus; its tray does not match.` };
       },
       reward: {
-        log: 's has 0 angular nodes, p has 1, d has 2.',
+        log: '$s$ has 0 angular nodes, $p$ has 1, $d$ has 2.',
         title: 'Angular Nodes',
-        body: 's orbitals have none, p orbitals one and d orbitals two. The number of angular nodes is the quantum number l.',
+        body: '$s$ orbitals have none, $p$ orbitals one and $d$ orbitals two. The number of angular nodes is the quantum number $\\ell$.',
         model: {
           type: 'd-orbitals',
-          caption: 'Common 3D orbital surfaces: s (sphere, 0 angular nodes), p (two lobes, 1 nodal plane), and d (four lobes, 2 nodal planes).'
+          caption: 'Common 3D orbital surfaces: $s$ (sphere, 0 angular nodes), $p$ (two lobes, 1 nodal plane), and $d$ (four lobes, 2 nodal planes).'
         }
       }
     };
@@ -247,7 +247,7 @@ export const STAGES = [
     return {
       title: 'All the Nodes',
       choice: { slot: 'answer', options: ['n0', 'n1', 'n2', 'n3'] },
-      prompt: 'A 3d orbital has two angular nodes: how many radial nodes does it have?',
+      prompt: 'A $3d$ orbital has two angular nodes: how many radial nodes does it have?',
       widget,
       table: cloudTable({
         pieces: ['0', '1', '2', '3'].map((n, i) => card(`n${n}`, n, { x: 88 + i * 16, y: 48 })),
@@ -255,23 +255,23 @@ export const STAGES = [
         zones: { slots: [{ id: 'answer', label: 'Radial nodes in 3d', at: { x: 112, y: 20 }, size: { w: 40, h: 14 } }] }
       }),
       hints: [
-        'Set Measurements to 500 and press Measure on the 3d plate, then sweep the Ring dial outward.',
-        'Check whether the ring finds any empty spherical shell in the 3d cloud.',
-        'Compare the total nodes of 3s (2) and 2p (1) with their shell number n.'
+        'Set Measurements to 500 and press Measure on the $3d$ plate, then sweep the Ring dial outward.',
+        'Check whether the ring finds any empty spherical shell in the $3d$ cloud.',
+        'Compare the total nodes of $3s$ (2) and $2p$ (1) with their shell number $n$.'
       ],
       check(state) {
         const t = state.table;
         const r = plateRead(t, 'p');
-        if (r.fired < ENOUGH_SHOTS) return { ok: false, notYet: true, msg: 'Take 500 measurements on the 3d plate first.' };
+        if (r.fired < ENOUGH_SHOTS) return { ok: false, notYet: true, msg: 'Take 500 measurements on the $3d$ plate first.' };
         const pick = answered(t);
         if (!pick) return { ok: false, notYet: true, msg: 'Put a number card in the slot.' };
         if (pick.id === 'n0') return { ok: true };
-        return { ok: false, msg: 'The 3d plate shows no empty spherical shell; its two nodes are both angular.' };
+        return { ok: false, msg: 'The $3d$ plate shows no empty spherical shell; its two nodes are both angular.' };
       },
       reward: {
-        log: 'Total nodes = n − 1.',
+        log: 'Total nodes $= n - 1$.',
         title: 'Total Nodes',
-        body: 'None: every orbital in shell n has n − 1 nodes in all, so 3d\'s two angular nodes leave no radial ones.',
+        body: 'None: every orbital in shell $n$ has $n - 1$ nodes in all, so $3d$\'s two angular nodes leave no radial ones.',
         last: true
       }
     };
@@ -287,11 +287,11 @@ export const DEBRIEF = {
   sections: [
     {
       heading: 'What You Found',
-      body: 'An orbital comes from a wavefunction ψ with + and − parts, and the chance of finding the electron goes as ψ². Where ψ crosses zero is a node: radial nodes are spheres, angular nodes are planes, and an orbital in shell n has n − 1 nodes in all.'
+      body: 'An orbital comes from a wavefunction $\\psi$ with $+$ and $-$ parts, and the chance of finding the electron goes as $\\psi^2$. Where $\\psi$ crosses zero is a node: radial nodes are spheres, angular nodes are planes, and an orbital in shell $n$ has $n - 1$ nodes in all.'
     },
     {
       heading: 'Why It Is Worth It',
-      body: 'The + and − signs of an orbital\'s lobes decide whether two orbitals add or cancel when atoms come together to bond.'
+      body: 'The $+$ and $-$ signs of an orbital\'s lobes decide whether two orbitals add or cancel when atoms come together to bond.'
     }
   ]
 };

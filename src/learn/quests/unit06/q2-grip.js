@@ -168,9 +168,9 @@ export const STAGES = [
       molCard('hcl', 'HCl', 'HCl', at[1], { dipoles: true, shown: mass('HCl') })
     ];
     const reasons = [
-      stmt('polar', 'HCl has permanent + and − ends', { x: 85, y: 11 }),
-      stmt('cloud', 'HCl has a larger electron cloud', { x: 85, y: 31 }),
-      stmt('heavier', 'HCl has a greater molar mass', { x: 128, y: 21 })
+      stmt('polar', '$\\ce{HCl}$ has permanent + and − ends', { x: 85, y: 11 }),
+      stmt('cloud', '$\\ce{HCl}$ has a larger electron cloud', { x: 85, y: 31 }),
+      stmt('heavier', '$\\ce{HCl}$ has a greater molar mass', { x: 128, y: 21 })
     ];
     return {
       id: 's2-dipole',
@@ -179,9 +179,9 @@ export const STAGES = [
       briefing: {
         speaker: SPEAKER,
         see: 'dipole-line',
-        body: 'A polar molecule has a permanent + end and − end, a dipole, because one atom attracts the shared electrons more strongly than the other. Separate HCl and Kr in the probe and watch what appears between their molecules.'
+        body: 'A polar molecule has a permanent + end and − end, a dipole, because one atom attracts the shared electrons more strongly than the other. Separate $\\ce{HCl}$ and $\\ce{Kr}$ in the probe and watch what appears between their molecules.'
       },
-      prompt: 'Which attracts its neighbors more strongly, HCl or Kr, and why?',
+      prompt: 'Which attracts its neighbors more strongly, $\\ce{HCl}$ or $\\ce{Kr}$, and why?',
       widget,
       table: matterTable({
         pieces: [...cards, ...reasons],
@@ -189,23 +189,23 @@ export const STAGES = [
         zones: { slots: [probe.slot, { id: 'why', label: 'Reason', at: { x: 125, y: 51 }, size: { w: 42, h: 16 } }] }
       }),
       hints: [
-        'Separate HCl and Kr in the probe, then choose a reason.',
-        'Compare the molar masses on the cards and notice what appears on HCl in the probe window.',
-        'Krypton has more mass and a larger cloud, so look at what extra feature HCl has.'
+        'Separate $\\ce{HCl}$ and $\\ce{Kr}$ in the probe, then choose a reason.',
+        'Compare the molar masses on the cards and notice what appears on $\\ce{HCl}$ in the probe window.',
+        'Krypton has more mass and a larger cloud, so look at what extra feature $\\ce{HCl}$ has.'
       ],
       check(state) {
         const t = state.table;
         const card = reasons.find(c => t.pieces[c.id].zone === 'slot:why');
         if (!card) return { ok: false, notYet: true, msg: 'Choose a reason.' };
         if (t.pieces.hcl.props.grip == null || t.pieces.kr.props.grip == null) {
-          return { ok: false, msg: 'Separate both HCl and Kr in the probe first.' };
+          return { ok: false, msg: 'Separate both $\\ce{HCl}$ and $\\ce{Kr}$ in the probe first.' };
         }
         if (card.id === 'polar') return { ok: true };
-        if (card.id === 'heavier') return { ok: false, msg: 'Krypton (83.8 g/mol) is heavier than HCl (36.5 g/mol), yet HCl needed more energy to separate.' };
-        return { ok: false, msg: 'Krypton has the larger electron cloud, yet HCl needed more energy to separate.' };
+        if (card.id === 'heavier') return { ok: false, msg: 'Krypton (83.8 g/mol) is heavier than $\\ce{HCl}$ (36.5 g/mol), yet $\\ce{HCl}$ needed more energy to separate.' };
+        return { ok: false, msg: 'Krypton has the larger electron cloud, yet $\\ce{HCl}$ needed more energy to separate.' };
       },
       reward: {
-        log: 'HCl needed more energy to separate than Kr.',
+        log: '$\\ce{HCl}$ needed more energy to separate than $\\ce{Kr}$.',
         title: 'Dipole–Dipole Forces',
         body: 'A polar molecule has permanent + and − ends (a dipole) that attract opposite ends on neighboring molecules. These dipole–dipole forces are stronger than the London dispersion forces in noble gases.'
       }
@@ -286,7 +286,7 @@ export const STAGES = [
         if (ids.some(id => t.pieces[id].props.grip == null)) return { ok: false, msg: 'Separate all four molecules in the probe first.' };
         const bad = ids.find(id => whereIs(t, id) !== want[id]);
         if (!bad) return { ok: true };
-        return { ok: false, msg: `${t.pieces[bad].label} is in "${t.zones.trays[whereIs(t, bad)].label}". Compare the probe readings: H₂O (40.7 kJ) and NH₃ (23.4 kJ) need far more energy than H₂S (18.7 kJ) and PH₃ (14.6 kJ).` };
+        return { ok: false, msg: `${t.pieces[bad].label} is in "${t.zones.trays[whereIs(t, bad)].label}". Compare the probe readings: $\\ce{H2O}$ (40.7 kJ) and $\\ce{NH3}$ (23.4 kJ) need far more energy than $\\ce{H2S}$ (18.7 kJ) and $\\ce{PH3}$ (14.6 kJ).` };
       },
       get reward() {
         const guess = recall(QUEST_KEY);
@@ -349,9 +349,9 @@ export const STAGES = [
       title: 'Same Formula',
       briefing: {
         speaker: SPEAKER,
-        body: 'Neopentane and n-pentane have the same C₅H₁₂ formula, but neopentane is compact while n-pentane is a long chain.'
+        body: 'Neopentane and n-pentane have the same $\\ce{C5H12}$ formula, but neopentane is compact while n-pentane is a long chain.'
       },
-      prompt: 'Both n-pentane and neopentane are C₅H₁₂—which needs more energy to separate a mole?',
+      prompt: 'Both n-pentane and neopentane are $\\ce{C5H12}$—which needs more energy to separate a mole?',
       widget,
       table: matterTable({
         pieces: [...cards, sameCard],
@@ -395,18 +395,18 @@ export const STAGES = [
       id: 's7-bond',
       title: 'An Attraction and a Bond',
       choice: { slot: 'cmp', options: ['same', 'twice', 'twenty'] },
-      prompt: 'How does the energy to break both O–H bonds in a mole of water compare with separating water molecules?',
+      prompt: 'How does the energy to break both $\\ce{O-H}$ bonds in a mole of water compare with separating water molecules?',
       widget,
       table: matterTable({
         bounds: { w: 164, h: 72 },
-        pieces: [molCard('h2o', 'H2O', 'H₂O', { x: 140, y: 12 }, { dipoles: true }), ...choices],
+        pieces: [molCard('h2o', 'H2O', '$\\ce{H2O}$', { x: 140, y: 12 }, { dipoles: true }), ...choices],
         fixtures: [crank, probe.fixture],
         zones: { slots: [probe.slot, { id: 'cmp', label: 'Comparison', at: { x: 140, y: 34 }, size: { w: 42, h: 15 } }] }
       }),
       hints: [
-        'Pull the O–H bond dial to measure one bond, separate water in the probe, then choose a comparison.',
-        'Compare the energy for a mole of O–H bonds with the probe reading for water, and count the O–H bonds in H₂O.',
-        'Each water molecule has two O–H bonds, so account for both before comparing with the probe reading.'
+        'Pull the $\\ce{O-H}$ bond dial to measure one bond, separate water in the probe, then choose a comparison.',
+        'Compare the energy for a mole of $\\ce{O-H}$ bonds with the probe reading for water, and count the $\\ce{O-H}$ bonds in $\\ce{H2O}$.',
+        'Each water molecule has two $\\ce{O-H}$ bonds, so account for both before comparing with the probe reading.'
       ],
       check(state) {
         const t = state.table;
@@ -415,12 +415,12 @@ export const STAGES = [
         const r = probeRead(t, 'probe');
         if (!r.pulled) return { ok: false, msg: 'Separate water in the probe first.' };
         if (card.id === 'twenty') return { ok: true };
-        return { ok: false, msg: `Breaking one mole of O–H bonds takes ${Math.round(OH)} kJ (so two per molecule is ${Math.round(2 * OH)} kJ), while separating a mole of water takes only ${kj(r.value)} kJ.` };
+        return { ok: false, msg: `Breaking one mole of $\\ce{O-H}$ bonds takes ${Math.round(OH)} kJ (so two per molecule is ${Math.round(2 * OH)} kJ), while separating a mole of water takes only ${kj(r.value)} kJ.` };
       },
       reward: {
         log: 'Breaking the bonds in water takes over twenty times more energy than separating the molecules.',
         title: 'An Attraction Is Not a Bond',
-        body: 'Breaking the O–H bonds inside water takes over twenty times more energy than separating the molecules. That is why boiling separates molecules without breaking them apart.'
+        body: 'Breaking the $\\ce{O-H}$ bonds inside water takes over twenty times more energy than separating the molecules. That is why boiling separates molecules without breaking them apart.'
       }
     };
   })(),
@@ -468,9 +468,9 @@ export const STAGES = [
   /* ---------------------------------------------------------------- 9 */
   (() => {
     const DOMAINS = [
-      { id: 'dna', label: 'DNA base pairs (N–H···O, N–H···N)', tray: 'hbond' },
-      { id: 'shell', label: 'Polar protein surface (–OH, –NH₂)', tray: 'hbond' },
-      { id: 'core', label: 'Nonpolar protein core (–CH₃, –CH₂–)', tray: 'hydrophobic' }
+      { id: 'dna', label: 'DNA base pairs ($\\ce{N-H}\\cdots\\ce{O}$, $\\ce{N-H}\\cdots\\ce{N}$)', tray: 'hbond' },
+      { id: 'shell', label: 'Polar protein surface ($\\ce{-OH}$, $\\ce{-NH2}$)', tray: 'hbond' },
+      { id: 'core', label: 'Nonpolar protein core ($\\ce{-CH3}$, $\\ce{-CH2-}$)', tray: 'hydrophobic' }
     ];
     const tray = (id, label, x) => ({ id, label, at: { x, y: 27 }, size: { w: 50, h: 42 }, cell: 46, cellH: 18 });
     return {
@@ -499,7 +499,7 @@ export const STAGES = [
       }),
       hints: [
         'Sort the three biological molecule region cards into the two trays.',
-        'Check the atoms in each card: N–H and O–H groups form hydrogen bonds, while –CH₃ and –CH₂– chains are nonpolar.',
+        'Check the atoms in each card: $\\ce{N-H}$ and $\\ce{O-H}$ groups form hydrogen bonds, while $\\ce{-CH3}$ and $\\ce{-CH2-}$ chains are nonpolar.',
         'Nonpolar hydrocarbon chains avoid water and cluster inside a protein core by dispersion.'
       ],
       check(state) {
@@ -514,7 +514,7 @@ export const STAGES = [
       reward: {
         log: 'Polar groups and DNA base pairs form hydrogen bonds; nonpolar chains cluster by dispersion.',
         title: 'Biomolecule Interactions',
-        body: 'DNA base pairs and polar protein surfaces use hydrogen bonds (N–H···O, N–H···N, O–H), while nonpolar –CH₂– and –CH₃ groups fold inward by dispersion forces.'
+        body: 'DNA base pairs and polar protein surfaces use hydrogen bonds ($\\ce{N-H}\\cdots\\ce{O}$, $\\ce{N-H}\\cdots\\ce{N}$, $\\ce{O-H}$), while nonpolar $\\ce{-CH2-}$ and $\\ce{-CH3}$ groups fold inward by dispersion forces.'
       }
     };
   })()

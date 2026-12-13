@@ -4,7 +4,7 @@
     {
       "id": "q1-halves#e1",
       "quest": "q1-halves",
-      "question": "In Zn + Cu²⁺ → Zn²⁺ + Cu, what happens to the electrons zinc gives up?",
+      "question": "In $\\ce{Zn + Cu^{2+} -> Zn^{2+} + Cu}$, what happens to the electrons zinc gives up?",
       "options": [
         {
           "id": "a",
@@ -29,7 +29,7 @@
     {
       "id": "q2-activity#e1",
       "quest": "q2-activity",
-      "question": "Metal X is coated when dipped in a solution of Y²⁺ ions, but metal Y stays clean in a solution of X²⁺ ions. Which statement is correct?",
+      "question": "Metal X is coated when dipped in a solution of $\\ce{Y^{2+}}$ ions, but metal Y stays clean in a solution of $\\ce{X^{2+}}$ ions. Which statement is correct?",
       "options": [
         {
           "id": "a",
@@ -49,7 +49,7 @@
         }
       ],
       "answer": "b",
-      "explanation": "X transferred electrons to Y²⁺ while Y could not do the same to X²⁺, so X sits above Y in the activity series. Displacement runs one way only."
+      "explanation": "X transferred electrons to $\\ce{Y^{2+}}$ while Y could not do the same to $\\ce{X^{2+}}$, so X sits above Y in the activity series. Displacement runs one way only."
     },
     {
       "id": "q3-galvanic#e1",
@@ -79,7 +79,7 @@
     {
       "id": "q4-potential#e1",
       "quest": "q4-potential",
-      "question": "Reaction 1, X → Y, has ΔG° = +20 kJ/mol. Reaction 2, Y → Z, has ΔG° = −50 kJ/mol. Y is made by the first reaction and used by the second. What can be said about X → Z?",
+      "question": "Reaction 1, $\\ce{X -> Y}$, has $\\Delta G^\\circ$ = +20 kJ/mol. Reaction 2, $\\ce{Y -> Z}$, has $\\Delta G^\\circ$ = −50 kJ/mol. Y is made by the first reaction and used by the second. What can be said about $\\ce{X -> Z}$?",
       "options": [
         {
           "id": "a",
@@ -87,11 +87,11 @@
         },
         {
           "id": "b",
-          "label": "It is favoured, with ΔG° = −30 kJ/mol"
+          "label": "It is favoured, with $\\Delta G^\\circ$ = −30 kJ/mol"
         },
         {
           "id": "c",
-          "label": "It is favoured, with ΔG° = +70 kJ/mol"
+          "label": "It is favoured, with $\\Delta G^\\circ$ = +70 kJ/mol"
         },
         {
           "id": "d",
@@ -104,32 +104,32 @@
     {
       "id": "q4-potential#e2",
       "quest": "q4-potential",
-      "question": "A cell has a positive E°cell. What does that say about ΔG° and K for its reaction?",
+      "question": "A cell has a positive $E^\\circ_{\\text{cell}}$. What does that say about $\\Delta G^\\circ$ and K for its reaction?",
       "options": [
         {
           "id": "a",
-          "label": "ΔG° is negative and K is greater than 1"
+          "label": "$\\Delta G^\\circ$ is negative and K is greater than 1"
         },
         {
           "id": "b",
-          "label": "ΔG° is positive and K is greater than 1"
+          "label": "$\\Delta G^\\circ$ is positive and K is greater than 1"
         },
         {
           "id": "c",
-          "label": "ΔG° is negative and K is less than 1"
+          "label": "$\\Delta G^\\circ$ is negative and K is less than 1"
         },
         {
           "id": "d",
-          "label": "ΔG° is zero and K is 1"
+          "label": "$\\Delta G^\\circ$ is zero and K is 1"
         }
       ],
       "answer": "a",
-      "explanation": "ΔG° = −nFE°, so a positive E°cell gives a negative ΔG°. A negative ΔG° means the products are favoured at equilibrium, so K is greater than 1."
+      "explanation": "$\\Delta G^\\circ$ = −nFE°, so a positive $E^\\circ_{\\text{cell}}$ gives a negative $\\Delta G^\\circ$. A negative $\\Delta G^\\circ$ means the products are favoured at equilibrium, so K is greater than 1."
     },
     {
       "id": "q5-load#e1",
       "quest": "q5-load",
-      "question": "Raising the Cu²⁺ concentration in a zinc–copper cell raises its voltage. What explains the change?",
+      "question": "Raising the $\\ce{Cu^{2+}}$ concentration in a zinc–copper cell raises its voltage. What explains the change?",
       "options": [
         {
           "id": "a",
@@ -141,7 +141,7 @@
         },
         {
           "id": "c",
-          "label": "E° of the cell rises"
+          "label": "$E^\\circ$ of the cell rises"
         },
         {
           "id": "d",
@@ -149,7 +149,7 @@
         }
       ],
       "answer": "a",
-      "explanation": "A running cell is not at equilibrium, so Le Châtelier's principle does not apply to it. More Cu²⁺ makes Q smaller, and E = E° − (0.0592/n) log Q rises. E° does not change."
+      "explanation": "A running cell is not at equilibrium, so Le Châtelier's principle does not apply to it. More $\\ce{Cu^{2+}}$ makes Q smaller, and E = $E^\\circ$ − (0.0592/n) log Q rises. $E^\\circ$ does not change."
     },
     {
       "id": "q6-electrolysis#e1",
@@ -174,7 +174,7 @@
         }
       ],
       "answer": "b",
-      "explanation": "The charge is 0.500 A × 965 s = 482.5 C, which is 0.00500 mol of electrons. One electron plates each silver ion, so 0.00500 mol × 107.9 g/mol = 0.540 g."
+      "explanation": "The charge is 0.500 A × 965 s = 482.5 C, which is 0.00500 mol of electrons. One electron plates each silver ion, so $0.00500\\,\\text{mol} \\times 107.9\\,\\text{g/\\text{mol}}$ = 0.540 g."
     }
   ],
   "bench": {
@@ -183,7 +183,7 @@
         {
           "id": "boss-clamp#b1",
           "quest": "boss-clamp",
-          "question": "A cell is built from iron (−0.44 V) and silver (+0.80 V). Which metal is the anode, and what is E°cell?",
+          "question": "A cell is built from iron (−0.44 V) and silver (+0.80 V). Which metal is the anode, and what is $E^\\circ_{\\text{cell}}$?",
           "options": [
             {
               "id": "a",
@@ -203,7 +203,7 @@
             }
           ],
           "answer": "b",
-          "explanation": "The metal with the lower reading gives up electrons, so iron is the anode. E°cell is the higher reading minus the lower one: 0.80 − (−0.44) = 1.24 V."
+          "explanation": "The metal with the lower reading gives up electrons, so iron is the anode. $E^\\circ_{\\text{cell}}$ is the higher reading minus the lower one: 0.80 − (−0.44) = 1.24 V."
         },
         {
           "id": "boss-clamp#b2",
@@ -235,25 +235,25 @@
         "id": "boss-clamp#w",
         "quest": "boss-clamp",
         "title": "From Cell Potential to Electrolysis Mass",
-        "setup": "A galvanic cell runs on Zn(s) + Cu²⁺(aq) → Zn²⁺(aq) + Cu(s) with E°(Zn²⁺/Zn) = −0.76 V and E°(Cu²⁺/Cu) = +0.34 V. A steady current of 2.50 A from the battery runs for 16.0 minutes to plate copper onto a cathode. (Cu 63.55 g/mol, F = 96,485 C/mol)",
+        "setup": "A galvanic cell runs on $\\ce{Zn(s) + Cu^{2+}(aq) -> Zn^{2+}(aq) + Cu(s)}$ with $E^\\circ$($\\ce{Zn^{2+}}$/Zn) = −0.76 V and $E^\\circ$($\\ce{Cu^{2+}}$/Cu) = +0.34 V. A steady current of 2.50 A from the battery runs for 16.0 minutes to plate copper onto a cathode. (Cu 63.55 g/mol, F = 96,485 C/mol)",
         "steps": [
           {
-            "say": "What is the standard cell potential E°cell of the zinc–copper cell?",
+            "say": "What is the standard cell potential $E^\\circ_{\\text{cell}}$ of the zinc–copper cell?",
             "kind": "number",
             "answer": 1.1,
             "calc": "0.34 - (-0.76)",
             "unit": "V",
-            "hint": "E°cell = E°(cathode) − E°(anode).",
-            "explain": "Copper is reduced (+0.34 V) and zinc is oxidized (−0.76 V), so E°cell = 0.34 − (−0.76) = 1.10 V."
+            "hint": "$E^\\circ_{\\text{cell}}$ = $E^\\circ$(cathode) − $E^\\circ$(anode).",
+            "explain": "Copper is reduced (+0.34 V) and zinc is oxidized (−0.76 V), so $E^\\circ_{\\text{cell}}$ = 0.34 − (−0.76) = 1.10 V."
           },
           {
-            "say": "With n = 2 mol of electrons, what is ΔG° for the cell reaction in kJ/mol?",
+            "say": "With n = 2 mol of electrons, what is $\\Delta G^\\circ$ for the cell reaction in kJ/mol?",
             "kind": "number",
             "answer": -212.3,
             "calc": "-2 * 96485 * 1.10 / 1000",
             "unit": "kJ/mol",
-            "hint": "Use ΔG° = −nFE°cell and divide by 1000 to convert J to kJ.",
-            "explain": "ΔG° = −2 × 96,485 × 1.10 / 1000 = −212.3 kJ/mol."
+            "hint": "Use $\\Delta G^\\circ$ = −nFE°cell and divide by 1000 to convert J to kJ.",
+            "explain": "$\\Delta G^\\circ$ = $- 2 \\times 96,485$ × $\\frac{1.10}{1000}$ = −212.3 kJ/mol."
           },
           {
             "say": "How much total charge passes when 2.50 A runs for 16.0 minutes?",
@@ -262,28 +262,28 @@
             "calc": "2.50 * 16.0 * 60",
             "unit": "C",
             "hint": "Convert 16.0 minutes to seconds, then multiply by 2.50 A (q = I t).",
-            "explain": "q = 2.50 A × (16.0 × 60 s) = 2400 C."
+            "explain": "q = 2.50 A × ($16.0 \\times 60\\,\\text{s}$) = 2400 C."
           },
           {
             "say": "How many moles of electrons is 2400 C?",
             "kind": "number",
             "answer": 0.02487,
             "calc": "2400 / 96485",
-            "unit": "mol e⁻",
+            "unit": "$\\text{mol }\\ce{e-}$",
             "hint": "Divide charge in coulombs by Faraday’s constant, 96,485 C/mol.",
-            "explain": "2400 / 96,485 = 0.02487 mol e⁻."
+            "explain": "$\\frac{2400}{96,485}$ = 0.02487 mol $\\ce{e-}$."
           },
           {
-            "say": "Since Cu²⁺ + 2 e⁻ → Cu, what mass of copper is plated?",
+            "say": "Since $\\ce{Cu^{2+} + 2 e- -> Cu}$, what mass of copper is plated?",
             "kind": "number",
             "answer": 0.7904,
             "calc": "(2400 / 96485) / 2 * 63.55",
             "unit": "g",
             "hint": "Divide moles of electrons by 2 to get moles of Cu, then multiply by 63.55 g/mol.",
-            "explain": "(0.02487 / 2) mol × 63.55 g/mol = 0.790 g Cu."
+            "explain": "$\\left(\\frac{0.02487}{2}\\right)$ mol × 63.55 g/mol = 0.790 g Cu."
           }
         ],
-        "finish": "Cell potential links directly to ΔG° through nF, and current × time links to mass plated through Faraday’s constant."
+        "finish": "Cell potential links directly to $\\Delta G^\\circ$ through nF, and current × time links to mass plated through Faraday’s constant."
       }
     }
   }

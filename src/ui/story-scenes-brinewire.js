@@ -101,8 +101,8 @@ function cellGap(ctx, w, h, t) {
   for (let i = 0; i < n; i++) disc(ctx, 290 + i * 60, 405, 15, C.pale);
   text(ctx, `${n} electrons moved`, 320, 445, { size: 20, color: C.dust });
   if (p > 0.9) {
-    if (!showK) text(ctx, `ΔG° = −nFE° = ${fmt(deltaG0(E0, n), 0)} kJ`, 640, 415, { size: 28, color: C.green, weight: 700 });
-    else text(ctx, `log K = nE° ÷ 0.0592 = ${fmt(logK(E0, n), 1)}`, 640, 415, { size: 28, color: C.amber, weight: 700 });
+    if (!showK) text(ctx, `$\\Delta G^\\circ = -nFE^\\circ = ${fmt(deltaG0(E0, n), 0)}\\text{ kJ}$`, 640, 415, { size: 28, color: C.green, weight: 700 });
+    else text(ctx, `$\\log K = \\frac{nE^\\circ}{0.0592} = ${fmt(logK(E0, n), 1)}$`, 640, 415, { size: 28, color: C.amber, weight: 700 });
   }
 }
 

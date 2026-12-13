@@ -105,7 +105,7 @@ const STAGE_REWARDS = [
     reward: {
       log: 'Tank weighed.',
       title: 'Mass From the Gas Law',
-      body: 'Using 300 K (not 27 °C), n = (2.0 × 10) ÷ (0.0821 × 300) = 0.81 mol. Multiplying by 4.0 g/mol gives about 3.2 g.'
+      body: 'Using 300 K (not 27 °C), $n = \\frac{2.0 \\times 10}{0.0821 \\times 300} = 0.81\\text{ mol}$. Multiplying by 4.0 g/mol gives about 3.2 g.'
     }
   },
   {
@@ -235,7 +235,7 @@ export const STAGES = [
       },
       hints: [
         'Read the pressure (2.00 atm), volume (10 L), and temperature (27 °C = 300 K) on the tank.',
-        'Use n = PV ÷ (RT) with R = 0.0821 L·atm/(mol·K) to find the moles of helium.',
+        'Use $n = \\frac{PV}{RT}$ with $R = 0.0821\\,\\frac{\\text{L}\\cdot\\text{atm}}{\\text{mol}\\cdot\\text{K}}$ to find the moles of helium.',
         'Multiply the moles by helium\'s molar mass (4.0 g/mol) to get grams.'
       ],
       check(state) {
@@ -263,7 +263,7 @@ export const STAGES = [
       id: 'phase4',
       title: 'Phase 4 · The Cold Box',
       choice: { slot: 'answer', options: ['attractions', 'volume', 'none'] },
-      prompt: 'Why does cold NH₃ at 300 K read lower pressure than the ideal gas law predicts?',
+      prompt: 'Why does cold $\\ce{NH3}$ at 300 K read lower pressure than the ideal gas law predicts?',
       widget,
       table: gasTable({
         pieces: answerCards(COLD_CARDS, { x: 84, y: 44 }),
@@ -333,7 +333,7 @@ export const STAGES = [
 
 /** Reference constant printed on the plate (`table/notes.js` places each block clear of everything else on the table). */
 const NOTES = {
-  3: ['R = 0.0821 L·atm per mol·K.']
+  3: ['$R = 0.0821\\,\\frac{\\text{L}\\cdot\\text{atm}}{\\text{mol}\\cdot\\text{K}}$.']
 };
 applyNotes(STAGES, NOTES);
 

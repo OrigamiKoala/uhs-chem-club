@@ -11,6 +11,7 @@
 
 import { stage } from '../three/stage.js';
 import { pageHeader, esc } from '../ui/layout.js';
+import { renderMath } from '../ui/math.js';
 import { WORLDS } from '../learn/curriculum.js';
 import { worldStatus, worldProgress, isQuestComplete, nextQuest, currentWorld, trackProgress } from '../learn/progress.js';
 import { practiceKey, bindPracticeKeys } from './learn-world.js';
@@ -65,14 +66,14 @@ export function renderLearn(container) {
               <div class="learn-world-body">
                 <div class="learn-world-head">
                   <h2 class="learn-world-name">${esc(w.world)}</h2>
-                  <span class="learn-world-topic">${esc(w.title)}</span>
+                  <span class="learn-world-topic">${renderMath(w.title)}</span>
                   ${w.beyondAp || st === 'complete' ? `
                     <div class="learn-world-tags">
                       ${w.beyondAp ? '<span class="tag tag-dim">Beyond AP</span>' : ''}
                       ${st === 'complete' ? `<span class="tag ${tag.cls}">${tag.label}</span>` : ''}
                     </div>` : ''}
                 </div>
-                <p class="learn-world-line">${esc(w.line)}</p>
+                <p class="learn-world-line">${renderMath(w.line)}</p>
               </div>
 
               <div class="learn-world-meta">

@@ -1,3 +1,5 @@
+import { stripMath } from '../../src/ui/math.js';
+
 /**
  * brinewire-boss-checks.mjs — hand-worked checks for boss-clamp (The Clamp). Every expected value was worked on paper, never produced by
  * the code under test.
@@ -99,8 +101,8 @@ export async function checkBrinewireBoss({ ok, fail }) {
   holds(r5('0.59').ok && r5('0.585').ok && r5('0.60').ok && !r5('0.62').ok && !r5('0.56').ok, 'phase 5 accepts 0.59 g within 0.012 g and refuses zinc\'s molar mass');
   const s5 = { min: r5('0.0099'), one: r5('1.186'), zn: r5('0.610'), ag: r5('1.006'), ni: r5('0.548'), coul: r5('1800'), mg: r5('593'), odd: r5('3.5') };
   holds(!s5.min.ok && /20\.0 minutes as 20\.0 s/.test(s5.min.msg), `phase 5 names minutes read as seconds: "${s5.min.msg}"`);
-  holds(!s5.one.ok && /Cu²⁺ \+ 2 e⁻ → Cu/.test(s5.one.msg), 'phase 5 names one electron per atom');
-  holds(!s5.zn.ok && /65\.4 g\/mol/.test(s5.zn.msg) && !s5.ag.ok && /107\.9 g\/mol/.test(s5.ag.msg) && !s5.ni.ok && /58\.7 g\/mol/.test(s5.ni.msg), 'phase 5 names the wrong molar mass');
+  holds(!s5.one.ok && /Cu(?:²⁺|2\+) \+ 2 e(?:⁻|-) → Cu/.test(stripMath(s5.one.msg)), 'phase 5 names one electron per atom');
+  holds(!s5.zn.ok && /65\.4\s*g\/mol/.test(stripMath(s5.zn.msg)) && !s5.ag.ok && /107\.9\s*g\/mol/.test(stripMath(s5.ag.msg)) && !s5.ni.ok && /58\.7\s*g\/mol/.test(stripMath(s5.ni.msg)), 'phase 5 names the wrong molar mass');
   holds(!s5.coul.ok && /coulombs/.test(s5.coul.msg) && !s5.mg.ok && /milligrams/.test(s5.mg.msg), 'phase 5 names a charge and a milligram figure');
   holds(!s5.odd.ok && /Run the bench at 2\.00 A/.test(s5.odd.msg), 'phase 5 asks for a run before it quotes one');
   const m5 = run(4, [{ setDial: { fixture: 'sup', dial: 'cur', value: 2 } }, { setDial: { fixture: 'sup', dial: 'time', value: 2 } }, { run: 'sup' }, typed('g', '3.5')]);

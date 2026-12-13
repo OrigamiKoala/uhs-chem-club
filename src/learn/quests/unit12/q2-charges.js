@@ -33,10 +33,10 @@ export const BUILDS_ON = ['unit12/q1-dblock'];
 
 const SPEAKER = 'Vess';
 const QUEST_KEY = 'unit12/q2-charges';
-const GUESS = { 'g-fe': 'Fe²⁺', 'g-mn': 'Mn²⁺', 'g-same': 'the same' };
+const GUESS = { 'g-fe': '$\\ce{Fe^{2+}}$', 'g-mn': '$\\ce{Mn^{2+}}$', 'g-same': 'the same' };
 const widget = { type: 'table', label: 'The bench' };
 const cap = t => `${t[0].toUpperCase()}${t.slice(1)}`;
-const kj = v => `${Math.round(v).toLocaleString('en-US')} kJ/mol`;
+const kj = v => `$${Math.round(v).toLocaleString('en-US')}\\text{ kJ/mol}$`;
 
 export function toolNoteFor() { return null; }
 
@@ -70,7 +70,7 @@ export const STAGES = [
     reward: {
       log: 'Calcium: two, then the jump.',
       title: 'Ionization Energy',
-      body: 'Calcium loses two outer electrons at low energy. The third comes from the full inner 3p shell and takes four times as much ionization energy, so calcium only forms Ca²⁺.'
+      body: 'Calcium loses two outer electrons at low energy. The third comes from the full inner $3p$ shell and takes four times as much ionization energy, so calcium only forms $\\ce{Ca^{2+}}$.'
     }
   },
 
@@ -100,13 +100,13 @@ export const STAGES = [
     title: 'The Third Electron',
     choice: { slot: 'guess', options: ['g-fe', 'g-mn', 'g-same'] },
     predict: true,
-    prompt: 'Which ion needs more energy to lose its next electron, Mn²⁺ or Fe²⁺?',
+    prompt: 'Which ion needs more energy to lose its next electron, $\\ce{Mn^{2+}}$ or $\\ce{Fe^{2+}}$?',
     widget,
     table: lodeTable({
       pieces: [
-        note('g-fe', 'Fe²⁺ (one more proton pulls harder)', { x: 32, y: 14 }),
-        note('g-mn', 'Mn²⁺ (all five 3d electrons are unpaired)', { x: 32, y: 33 }),
-        note('g-same', 'About the same (both lose a 3d electron)', { x: 32, y: 52 })
+        note('g-fe', '$\\ce{Fe^{2+}}$ (one more proton pulls harder)', { x: 32, y: 14 }),
+        note('g-mn', '$\\ce{Mn^{2+}}$ (all five $3d$ electrons are unpaired)', { x: 32, y: 33 }),
+        note('g-same', 'About the same (both lose a $3d$ electron)', { x: 32, y: 52 })
       ],
       fixtures: [lodeLeadFixture('lead', { x: 112, y: 44 }, { scene: 'ie-ti-v', title: 'Neighboring ions', w: 62, h: 30 })],
       zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 112, y: 14 }, size: { w: 54, h: 18 } }] }
@@ -133,8 +133,8 @@ export const STAGES = [
     const guess = () => GUESS[recall(QUEST_KEY)];
     return {
       id: 's4-third',
-      title: 'Mn²⁺ and Fe²⁺',
-      get prompt() { const g = guess(); return `Which ion needs more energy to lose its next electron, Mn²⁺ or Fe²⁺${g ? ` (you predicted ${g})` : ''}?`; },
+      title: '$\\ce{Mn^{2+}}$ and $\\ce{Fe^{2+}}$',
+      get prompt() { const g = guess(); return `Which ion needs more energy to lose its next electron, $\\ce{Mn^{2+}}$ or $\\ce{Fe^{2+}}$${g ? ` (you predicted ${g})` : ''}?`; },
       widget,
       table: lodeTable({
         pieces: [],
@@ -146,7 +146,7 @@ export const STAGES = [
       }),
       hints: [
         'Remove one electron from each strip and compare the bar heights.',
-        'Watch which 3d orbital Fe²⁺\'s electron leaves from.',
+        'Watch which $3d$ orbital $\\ce{Fe^{2+}}$\'s electron leaves from.',
         'Two electrons sharing one orbital repel each other, making one of them easier to remove.'
       ],
       check(state) {
@@ -155,17 +155,17 @@ export const STAGES = [
         if (!c) return { ok: false, notYet: true, msg: 'Tap the ion that needs more energy.' };
         if (c === 'Mn²⁺') return { ok: true };
         const mn = iestripRead(t, 'mn'); const fe = iestripRead(t, 'fe');
-        if (!mn.removed) return { ok: false, msg: 'Remove an electron from Mn²⁺ first.' };
-        if (!fe.removed) return { ok: false, msg: 'Remove an electron from Fe²⁺ first.' };
-        return { ok: false, msg: `Fe²⁺ took ${kj(fe.costs[0])} while Mn²⁺ took ${kj(mn.costs[0])}.` };
+        if (!mn.removed) return { ok: false, msg: 'Remove an electron from $\\ce{Mn^{2+}}$ first.' };
+        if (!fe.removed) return { ok: false, msg: 'Remove an electron from $\\ce{Fe^{2+}}$ first.' };
+        return { ok: false, msg: `$\\ce{Fe^{2+}}$ took ${kj(fe.costs[0])} while $\\ce{Mn^{2+}}$ took ${kj(mn.costs[0])}.` };
       },
       get reward() {
         const g = guess();
         const right = recall(QUEST_KEY) === 'g-mn';
         return {
-          log: 'Mn²⁺ 3,248 kJ/mol, Fe²⁺ 2,957 kJ/mol.',
+          log: '$\\ce{Mn^{2+}}$ $3{,}248\\text{ kJ/mol}$, $\\ce{Fe^{2+}}$ $2{,}957\\text{ kJ/mol}$.',
           title: 'The Paired Electron',
-          body: `Mn²⁺ needs more energy${g ? (right ? ', matching your prediction' : `, not ${g}`) : ''}. Fe²⁺'s sixth 3d electron shares an orbital and is pushed away by its partner, so it takes less energy to remove despite iron's extra proton.`
+          body: `$\\ce{Mn^{2+}}$ needs more energy${g ? (right ? ', matching your prediction' : `, not ${g}`) : ''}. $\\ce{Fe^{2+}}$'s sixth $3d$ electron shares an orbital and is pushed away by its partner, so it takes less energy to remove despite iron's extra proton.`
         };
       }
     };
@@ -211,9 +211,9 @@ export const STAGES = [
         return { ok: true };
       },
       reward: {
-        log: 'Ti and Cu are transition metals.',
+        log: '$\\ce{Ti}$ and $\\ce{Cu}$ are transition metals.',
         title: 'Transition Metals',
-        body: 'Ti³⁺ and Cu²⁺ each have a partly filled 3d subshell, so titanium and copper are transition metals. Calcium has no 3d electrons and Zn²⁺ has all ten, so neither qualifies.'
+        body: '$\\ce{Ti^{3+}}$ and $\\ce{Cu^{2+}}$ each have a partly filled 3d subshell, so titanium and copper are transition metals. Calcium has no $3d$ electrons and $\\ce{Zn^{2+}}$ has all ten, so neither qualifies.'
       }
     };
   })(),
@@ -248,7 +248,7 @@ export const STAGES = [
       reward: {
         log: 'The sealed strip is titanium.',
         title: 'Titanium',
-        body: 'Titanium has four outer electrons (4s² 3d²), followed by the inner shell jump. That means its highest oxidation state is +4.'
+        body: 'Titanium has four outer electrons ($4s^2\\,3d^2$), followed by the inner shell jump. That means its highest oxidation state is $+4$.'
       }
     };
   })()

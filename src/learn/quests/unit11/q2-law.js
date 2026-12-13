@@ -41,7 +41,7 @@ export const STAGES = [
     choice: { slot: 'ans', options: ['same', 'double', 'four', 'half'] },
     briefing: {
       speaker: SPEAKER,
-      body: 'The three feeds are A, B, and C, and brackets like [A] mean concentration in mol/L. Initial rate is the reaction speed at the very start, before reactant runs low.'
+      body: 'The three feeds are A, B, and C, and brackets like $[\\ce{A}]$ mean concentration in $\\text{mol}/\\text{L}$. Initial rate is the reaction speed at the very start, before reactant runs low.'
     },
     prompt: 'When the concentration of feed A doubles, what happens to the initial rate?',
     widget,
@@ -78,8 +78,8 @@ export const STAGES = [
       }
     }),
     hints: [
-      'Look at the Rate column in the Initial-rates log for two different [A] rows.',
-      'Compare the two initial rates in the log when [A] doubles.',
+      'Look at the Rate column in the Initial-rates log for two different $[\\ce{A}]$ rows.',
+      'Compare the two initial rates in the log when $[\\ce{A}]$ doubles.',
       'Check how many times larger the second rate is than the first.'
     ],
     check(state) {
@@ -90,14 +90,14 @@ export const STAGES = [
       const card = Object.values(state.table.pieces).find(p => p.zone === 'slot:ans');
       if (!card) return { ok: false, notYet: true, msg: 'Choose an answer.' };
       if (card.id === 'four') return { ok: false, msg: 'Check the two rows in the log: the rate did not jump by 4×.' };
-      if (card.id === 'same') return { ok: false, msg: 'Check the two rows in the log: the rate changed when [A] doubled.' };
+      if (card.id === 'same') return { ok: false, msg: 'Check the two rows in the log: the rate changed when $[\\ce{A}]$ doubled.' };
       if (card.id === 'half') return { ok: false, msg: 'Check the two rows in the log: the rate went up, not down.' };
       return { ok: true };
     },
     reward: {
-      log: 'Doubling [A] doubled the initial rate.',
-      title: 'Doubling [A]',
-      body: 'Doubling [A] doubled the initial rate, so rate rises in step with [A].'
+      log: 'Doubling $[\\ce{A}]$ doubled the initial rate.',
+      title: 'Doubling $[\\ce{A}]$',
+      body: 'Doubling $[\\ce{A}]$ doubled the initial rate, so rate rises in step with $[\\ce{A}]$.'
     }
   },
 
@@ -150,7 +150,7 @@ export const STAGES = [
     hints: [
       'Look at two rows in the log where only one feed concentration changed.',
       'Compare each new row in the log with the baseline row.',
-      'See how many times larger the rate gets when [B] doubles, and whether doubling [C] changes it at all.'
+      'See how many times larger the rate gets when $[\\ce{B}]$ doubles, and whether doubling $[\\ce{C}]$ changes it at all.'
     ],
     check(state) {
       const rows = state.table.fixtures.log.props.rows || [];
@@ -164,17 +164,17 @@ export const STAGES = [
       }
       const zoneOf = id => pieces.find(p => p.id === id)?.zone;
       if (zoneOf('B') !== 'tray:four') {
-        return { ok: false, msg: 'Compare two rows in the log where only [B] doubles and [C] stays the same.' };
+        return { ok: false, msg: 'Compare two rows in the log where only $[\\ce{B}]$ doubles and $[\\ce{C}]$ stays the same.' };
       }
       if (zoneOf('C') !== 'tray:same') {
-        return { ok: false, msg: 'Compare two rows in the log where only [C] doubles and [B] stays the same.' };
+        return { ok: false, msg: 'Compare two rows in the log where only $[\\ce{C}]$ doubles and $[\\ce{B}]$ stays the same.' };
       }
       return { ok: true };
     },
     reward: {
       log: 'Doubling B quadrupled the rate; doubling C had no effect.',
       title: 'Measured Effects',
-      body: 'Doubling B made the rate four times as fast (2² = 4), while doubling C changed nothing. Only testing the feeds reveals this.'
+      body: 'Doubling B made the rate four times as fast ($2^2 = 4$), while doubling C changed nothing. Only testing the feeds reveals this.'
     }
   },
 
@@ -184,8 +184,8 @@ export const STAGES = [
     title: 'Writing the Law',
     briefing: {
       speaker: SPEAKER,
-      parts: [{ title: 'The Rate Law', body: 'A rate law has the form rate = k[A]ᵃ[B]ᵇ[C]ᶜ, where k is the rate constant, a number fixed for the reaction at one temperature. Each exponent is that feed\'s order.' }, { title: 'Reading an Order', body: 'Doubling a feed multiplies the rate by 2 raised to its order: 1× for order 0, 2× for order 1 and 4× for order 2.' }],
-      body: 'A rate law has the form rate = k[A]ᵃ[B]ᵇ[C]ᶜ, where k is the rate constant and each exponent is that feed\'s order.'
+      parts: [{ title: 'The Rate Law', body: 'A rate law has the form $\\text{rate} = k[\\ce{A}]^a[\\ce{B}]^b[\\ce{C}]^c$, where $k$ is the rate constant, a number fixed for the reaction at one temperature. Each exponent is that feed\'s order.' }, { title: 'Reading an Order', body: 'Doubling a feed multiplies the rate by 2 raised to its order: 1× for order 0, 2× for order 1 and 4× for order 2.' }],
+      body: 'A rate law has the form $\\text{rate} = k[\\ce{A}]^a[\\ce{B}]^b[\\ce{C}]^c$, where $k$ is the rate constant and each exponent is that feed\'s order.'
     },
     prompt: 'What is the rate law for this reaction?',
     widget,
@@ -233,27 +233,27 @@ export const STAGES = [
       return { ok: true };
     },
     reward: {
-      log: 'Rate law = k[A][B]²; orders 1, 2, 0.',
+      log: 'Rate law $= k[\\ce{A}][\\ce{B}]^2$; orders 1, 2, 0.',
       title: 'Rate Law & Orders',
-      body: 'The rate law is rate = k[A][B]²: first order in A, second order in B, zero order in C, with rate constant k.'
+      body: 'The rate law is $\\text{rate} = k[\\ce{A}][\\ce{B}]^2$: first order in A, second order in B, zero order in C, with rate constant $k$.'
     }
   },
 
   /* ---------------------------------------------------------------- 4 */
   {
     id: 's4-find-k',
-    title: 'Finding k',
+    title: 'Finding $k$',
     briefing: {
       speaker: SPEAKER,
-      body: 'Plug any row from the log into the rate law to solve for k (use the calculator if helpful). Its units, L²/(mol²·s), make the rate come out in mol/(L·s).',
+      body: 'Plug any row from the log into the rate law to solve for $k$ (use the calculator if helpful). Its units, $\\text{L}^2/(\\text{mol}^2\\cdot\\text{s})$, make the rate come out in $\\text{mol}/(\\text{L}\\cdot\\text{s})$.',
       worked: [
-        'Example: rate = 0.020 = k × 0.10 × 0.20²',
-        '0.10 × 0.04 = 0.0040',
-        'k = 0.020 ÷ 0.0040 = 5.0'
+        'Example: $\\text{rate} = 0.020 = k \\times 0.10 \\times 0.20^2$',
+        '$0.10 \\times 0.04 = 0.0040$',
+        '$k = \\frac{0.020}{0.0040} = 5.0$'
       ]
     },
-    prompt: 'What is the rate constant k for this reaction?',
-    entry: { id: 'k', label: 'Rate constant k', unit: 'L²/(mol²·s)' },
+    prompt: 'What is the rate constant $k$ for this reaction?',
+    entry: { id: 'k', label: 'Rate constant $k$', unit: '$\\text{L}^2/(\\text{mol}^2\\cdot\\text{s})$' },
     widget,
     table: rateTable({
       pieces: [],
@@ -274,20 +274,20 @@ export const STAGES = [
     }),
     hints: [
       'Read row 1\'s concentrations and initial rate from the log.',
-      'Square [NO] first, then multiply by [O₂].',
-      'Since rate = k[NO]²[O₂], one row gives you every number except k.'
+      'Square $[\\ce{NO}]$ first, then multiply by $[\\ce{O2}]$.',
+      'Since $\\text{rate} = k[\\ce{NO}]^2[\\ce{O2}]$, one row gives you every number except $k$.'
     ],
     check(state) {
       const val = entryNumber(state.table, 'k');
-      if (Number.isNaN(val)) return { ok: false, notYet: true, msg: 'Type the value of k.' };
+      if (Number.isNaN(val)) return { ok: false, notYet: true, msg: 'Type the value of $k$.' };
       if (Math.abs(val - K_NO) <= 0.05) return { ok: true };
       const r1 = val * 0.10 * 0.10 * 0.10;
-      return { ok: false, msg: `With k = ${val}, row 1 gives ${r1.toFixed(5)} mol/(L·s), not 0.0020.` };
+      return { ok: false, msg: `With $k = ${val}$, row 1 gives ${r1.toFixed(5)} $\\text{mol}/(\\text{L}\\cdot\\text{s})$, not 0.0020.` };
     },
     reward: {
-      log: 'Rate constant k = 2.0 L²/(mol²·s).',
-      title: 'Rate Constant k',
-      body: 'Row 1 gives k = 0.0020 ÷ (0.10² × 0.10) = 2.0 L²/(mol²·s). Row 2 gives the exact same k.'
+      log: 'Rate constant $k = 2.0\\text{ L}^2/(\\text{mol}^2\\cdot\\text{s})$.',
+      title: 'Rate Constant $k$',
+      body: 'Row 1 gives $k = \\frac{0.0020}{0.10^2 \\times 0.10} = 2.0\\text{ L}^2/(\\text{mol}^2\\cdot\\text{s})$. Row 2 gives the exact same $k$.'
     }
   },
 
@@ -300,7 +300,7 @@ export const STAGES = [
       body: 'Use the rate law at the top of the log with run 3\'s concentrations to predict its rate.'
     },
     prompt: 'What will the rate be in run 3?',
-    entry: { id: 'rate', label: 'Run 3 rate', unit: 'mol/(L·s)' },
+    entry: { id: 'rate', label: 'Run 3 rate', unit: '$\\text{mol}/(\\text{L}\\cdot\\text{s})$' },
     widget,
     table: rateTable({
       pieces: [],
@@ -322,25 +322,25 @@ export const STAGES = [
     }),
     hints: [
       'Read the rate law at the top of the log and run 3\'s concentrations.',
-      'Remember that [NO] is squared while [O₂] is to the first power.',
-      'The same rate law and k = 2.0 apply to run 3\'s concentrations.'
+      'Remember that $[\\ce{NO}]$ is squared while $[\\ce{O2}]$ is to the first power.',
+      'The same rate law and $k = 2.0$ apply to run 3\'s concentrations.'
     ],
     check(state) {
       const val = entryNumber(state.table, 'rate');
       if (Number.isNaN(val)) return { ok: false, notYet: true, msg: 'Type the predicted rate for run 3.' };
       if (Math.abs(val - RUN3_RATE) <= 0.002) return { ok: true };
       if (Math.abs(val - 0.12) <= 0.01) {
-        return { ok: false, msg: '0.12 treats [NO] as first order instead of squared.' };
+        return { ok: false, msg: '0.12 treats $[\\ce{NO}]$ as first order instead of squared.' };
       }
       if (Math.abs(val - 0.018) <= 0.002) {
-        return { ok: false, msg: '0.018 uses [O₂] = 0.10 instead of 0.20.' };
+        return { ok: false, msg: '0.018 uses $[\\ce{O2}] = 0.10$ instead of 0.20.' };
       }
-      return { ok: false, msg: `${val} mol/(L·s) does not match 2.0 × 0.30² × 0.20.` };
+      return { ok: false, msg: `${val} $\\text{mol}/(\\text{L}\\cdot\\text{s})$ does not match $2.0 \\times 0.30^2 \\times 0.20$.` };
     },
     reward: {
-      log: 'Predicted run 3 rate = 0.036 mol/(L·s).',
+      log: 'Predicted run 3 rate $= 0.036\\text{ mol}/(\\text{L}\\cdot\\text{s})$.',
       title: 'Predicting a Rate',
-      body: 'With k = 2.0, run 3 gives 0.036 mol/(L·s). A rate law lets you predict rates for runs you have not measured yet.'
+      body: 'With $k = 2.0$, run 3 gives $0.036\\text{ mol}/(\\text{L}\\cdot\\text{s})$. A rate law lets you predict rates for runs you have not measured yet.'
     }
   }
 ];
@@ -348,7 +348,7 @@ export const STAGES = [
 
 export const DEBRIEF = {
   title: 'Rate Law Complete',
-  body: 'Initial-rate runs reveal each reactant\'s order and the rate constant k, letting you predict rates for new mixtures.'
+  body: 'Initial-rate runs reveal each reactant\'s order and the rate constant $k$, letting you predict rates for new mixtures.'
 };
 
 const put = (piece, to) => ({ place: { piece, to } });

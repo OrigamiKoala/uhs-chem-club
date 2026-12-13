@@ -48,12 +48,12 @@ function ratioHolds(ctx, w, h, t) {
       : [{ A: 1.2 }, { B: 1.8 }, { A: 0.3, B: 0.3 }];
     const p = ease(win(t, hi ? 0.37 : 0.02, hi ? 0.55 : 0.2));
     const scale = hi ? 1.6 : 1.8;
-    text(ctx, hi ? 'H₂ + I₂ ⇌ 2 HI' : 'butane ⇌ isobutane', w / 2, h * 0.07, { size: 26, color: C.dust });
+    text(ctx, hi ? '$\\ce{H2 + I2 <=> 2 HI}$' : 'butane ⇌ isobutane', w / 2, h * 0.07, { size: 26, color: C.dust });
     starts.forEach((s, i) => {
       const now = pan(ctx, sys, fill(sys, s), sys.K, p, x(i), py, pw, ph, scale, `Vessel ${i + 1}`);
       const r = systemRatio(sys, now);
-      const label = hi ? 'HI² ÷ (H₂ × I₂)' : 'isobutane ÷ butane';
-      text(ctx, `${label} = ${fmtNum(r, 3)}`, x(i) + pw / 2, h * 0.76, { size: 19, color: C.amber, weight: 700 });
+      const label = hi ? `$\\frac{[\\ce{HI}]^2}{[\\ce{H2}][\\ce{I2}]} = ${fmtNum(r, 3)}$` : `$\\frac{\\text{isobutane}}{\\text{butane}} = ${fmtNum(r, 3)}$`;
+      text(ctx, label, x(i) + pw / 2, h * 0.76, { size: 19, color: C.amber, weight: 700 });
     });
   } else {
     const p = ease(win(t, 0.70, 0.76));

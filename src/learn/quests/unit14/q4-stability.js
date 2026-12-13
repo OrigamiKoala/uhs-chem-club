@@ -217,7 +217,7 @@ export const STAGES = [
     briefing: {
       speaker: SPEAKER,
       body: 'A nucleus\'s neutron-to-proton ratio is its number of neutrons divided by its number of protons.',
-      worked: ['Iron-56: 26 protons, 56 − 26 = 30 neutrons', '30 ÷ 26 = 1.15 neutrons per proton']
+      worked: ['Iron-56: $26$ protons, $56 - 26 = 30$ neutrons', '$\\frac{30}{26} = 1.15$ neutrons per proton']
     },
     prompt: 'What is the neutron-to-proton ratio of stable gold-197?',
     widget,
@@ -233,13 +233,13 @@ export const STAGES = [
       if (v == null) return { ok: false, notYet: true, msg: 'Type the ratio in the box.' };
       if (!chartPick(state.table, 'chart')) return { ok: false, notYet: true, msg: 'Inspect the gold-197 square on the chart first.' };
       if (v >= 1.48 && v <= 1.5 + 1e-9) return { ok: true };
-      if (Math.abs(v - 2.49) < 0.02) return { ok: false, msg: 'That is 197 ÷ 79, which uses the mass number (protons plus neutrons) instead of neutrons alone.' };
-      if (Math.abs(v - 0.67) < 0.02) return { ok: false, msg: 'That is 79 ÷ 118, protons per neutron instead of neutrons per proton.' };
+      if (Math.abs(v - 2.49) < 0.02) return { ok: false, msg: 'That is $\\frac{197}{79}$, which uses the mass number (protons plus neutrons) instead of neutrons alone.' };
+      if (Math.abs(v - 0.67) < 0.02) return { ok: false, msg: 'That is $\\frac{79}{118}$, protons per neutron instead of neutrons per proton.' };
       if (Math.abs(v - 1) < 0.01) return { ok: false, msg: 'Gold-197 has more neutrons than protons, so its ratio is greater than 1.' };
       if (v > 50) return { ok: false, msg: `${v} is the number of neutrons, not the ratio.` };
       return { ok: false, msg: `A ratio of ${v} with 79 protons would mean ${Math.round(v * 79)} neutrons.` };
     },
-    reward: { log: 'Gold-197: 118 neutrons for 79 protons, 1.49.', title: 'Neutron-to-Proton Ratio', body: '1.49 (118 neutrons ÷ 79 protons). Heavy stable nuclei hold roughly one and a half neutrons for every proton.' }
+    reward: { log: 'Gold-197: 118 neutrons for 79 protons, 1.49.', title: 'Neutron-to-Proton Ratio', body: '$1.49$ ($\\frac{118\\text{ neutrons}}{79\\text{ protons}}$). Heavy stable nuclei hold roughly one and a half neutrons for every proton.' }
   }
 ];
 

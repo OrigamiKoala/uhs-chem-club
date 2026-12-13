@@ -9,6 +9,7 @@
  * by colour; a lit box is an amber rim, never a glow.
  */
 
+import { hasCanvasMath, drawMathText } from '../../../ui/math-canvas.js';
 import { PLATE_COLORS } from '../../engine/plates.js';
 import {
   arrowsOf, readOf, finderLight, addressOfFinder, magnetRead, wellRead, reachPm, rowOf, mlOf, fmtMl, groundConfig, LADDER, capacityOf, fmtMs, zOf, symbolOf, findRoom, addressOfToken, pairsLayout
@@ -26,6 +27,10 @@ import { paintWellAtom } from './shells-well.js';
 import { paintReach } from './lantern-reach.js';
 
 function say(ctx, text, x, y, size, o = {}) {
+  if (hasCanvasMath(text)) {
+    drawMathText(ctx, text, x, y, { size: Math.max(6, size), weight: o.weight || 500, color: o.color || PLATE_COLORS.text, align: o.align || 'left', base: o.base || 'middle', maxW: o.maxW || 0 });
+    return;
+  }
   ctx.font = `${o.weight || 500} ${Math.max(6, size)}px "JetBrains Mono", "Quantico", monospace`;
   ctx.textAlign = o.align || 'left';
   ctx.textBaseline = o.base || 'middle';

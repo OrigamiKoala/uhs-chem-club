@@ -1,1072 +1,1072 @@
 {
- "world": "unit08",
- "end": [],
- "bench": {
-  "q1-both": {
-   "problems": [
-    {
-     "id": "q1-both#b1",
-     "quest": "q1-both",
-     "question": "A sealed flask holding A and B has stopped changing colour. Which statement is correct?",
-     "options": [
-      {
-       "id": "a",
-       "label": "The reaction has stopped"
-      },
-      {
-       "id": "b",
-       "label": "A and B are still reacting, in both directions, at about the same rate"
-      },
-      {
-       "id": "c",
-       "label": "All of the A has been used up"
-      },
-      {
-       "id": "d",
-       "label": "Only the forward reaction is still going"
-      }
-     ],
-     "answer": "b",
-     "explanation": "A flask that looks unchanged is at dynamic equilibrium: forward and reverse reactions continue at the same rate, so totals stay constant."
+  "world": "unit08",
+  "end": [],
+  "bench": {
+    "q1-both": {
+      "problems": [
+        {
+          "id": "q1-both#b1",
+          "quest": "q1-both",
+          "question": "A sealed flask holding A and B has stopped changing colour. Which statement is correct?",
+          "options": [
+            {
+              "id": "a",
+              "label": "The reaction has stopped"
+            },
+            {
+              "id": "b",
+              "label": "A and B are still reacting, in both directions, at about the same rate"
+            },
+            {
+              "id": "c",
+              "label": "All of the A has been used up"
+            },
+            {
+              "id": "d",
+              "label": "Only the forward reaction is still going"
+            }
+          ],
+          "answer": "b",
+          "explanation": "A flask that looks unchanged is at dynamic equilibrium: forward and reverse reactions continue at the same rate, so totals stay constant."
+        },
+        {
+          "id": "q1-both#b2",
+          "quest": "q1-both",
+          "question": "One flask starts with only reactant and an identical flask starts with only product (same total atoms and temperature). Once both settle, what do they hold?",
+          "options": [
+            {
+              "id": "a",
+              "label": "The same amounts of reactant and product in both"
+            },
+            {
+              "id": "b",
+              "label": "Only product in both"
+            },
+            {
+              "id": "c",
+              "label": "Equal amounts of reactant and product in each"
+            },
+            {
+              "id": "d",
+              "label": "The first flask ends with more product than the second"
+            }
+          ],
+          "answer": "a",
+          "explanation": "A reversible reaction reaches the same equilibrium amounts from either end; the amounts belong to the reaction and the conditions, not to the start."
+        }
+      ]
     },
-    {
-     "id": "q1-both#b2",
-     "quest": "q1-both",
-     "question": "One flask starts with only reactant and an identical flask starts with only product (same total atoms and temperature). Once both settle, what do they hold?",
-     "options": [
-      {
-       "id": "a",
-       "label": "The same amounts of reactant and product in both"
-      },
-      {
-       "id": "b",
-       "label": "Only product in both"
-      },
-      {
-       "id": "c",
-       "label": "Equal amounts of reactant and product in each"
-      },
-      {
-       "id": "d",
-       "label": "The first flask ends with more product than the second"
+    "q7-dissolve": {
+      "problems": [
+        {
+          "id": "q7-dissolve#b1",
+          "quest": "q7-dissolve",
+          "question": "At $25^\\circ\\text{C}$, $\\ce{BaSO4}$ has Ksp = 1.1e−10 and $\\ce{CaF2}$ has Ksp = 3.9e−11. Which statement about their molar solubilities is correct?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$\\ce{BaSO4}$ is more soluble, because its Ksp is larger"
+            },
+            {
+              "id": "b",
+              "label": "$\\ce{CaF2}$ is more soluble, even though its Ksp is smaller"
+            },
+            {
+              "id": "c",
+              "label": "They are equally soluble, because both Ksp values are near 1e−10"
+            },
+            {
+              "id": "d",
+              "label": "The Ksp values cannot be used to find a molar solubility"
+            }
+          ],
+          "answer": "b",
+          "explanation": "For $\\ce{BaSO4}$, s = $\\sqrt{1.1e - 10}$ = 1.0e−5 mol/L. For $\\ce{CaF2}$, Ksp = $4\\text{s}^{3}$, so s = 2.1e−4 mol/L. A smaller Ksp does not mean a lower solubility when the salts give different numbers of ions."
+        },
+        {
+          "id": "q7-dissolve#b2",
+          "quest": "q7-dissolve",
+          "question": "Solid $\\ce{AgCl}$ sits in water at equilibrium. A solution of $\\ce{NaCl}$ is stirred in. What happens to the concentration of dissolved $\\ce{Ag+}$?",
+          "options": [
+            {
+              "id": "a",
+              "label": "It rises, because there is more chloride to hold the silver"
+            },
+            {
+              "id": "b",
+              "label": "It falls, because extra $\\ce{Cl-}$ drives more $\\ce{AgCl}$ out as solid until $[\\ce{Ag+}]$$[\\ce{Cl-}]$ is back at Ksp"
+            },
+            {
+              "id": "c",
+              "label": "It stays the same, because Ksp does not change"
+            },
+            {
+              "id": "d",
+              "label": "It falls to zero, because no silver can stay dissolved with chloride present"
+            }
+          ],
+          "answer": "b",
+          "explanation": "Adding $\\ce{Cl-}$ makes Q greater than Ksp, so $\\ce{AgCl}$ precipitates until the ion product is back at Ksp. Ksp is unchanged, but $[\\ce{Ag+}]$ is lower than in pure water: the common-ion effect."
+        }
+      ],
+      "worked": {
+        "id": "q7-dissolve#w",
+        "quest": "q7-dissolve",
+        "title": "Solubility of Lead(II) Iodide",
+        "setup": "$\\ce{PbI2}$ has Ksp = 9.8e−9 at $25^\\circ\\text{C}$. Find its molar solubility in pure water, then in 0.10 mol/L $\\ce{NaI}$, treating both solutions as ideal.",
+        "steps": [
+          {
+            "say": "Which expression is Ksp for $\\ce{PbI2(s) <=> Pb^{2+} + 2 I-}$?",
+            "kind": "choice",
+            "options": [
+              {
+                "id": "a",
+                "label": "$[\\ce{Pb^{2+}}]$$[\\ce{I-}]$"
+              },
+              {
+                "id": "b",
+                "label": "$[\\ce{Pb^{2+}}]$$[\\ce{I-}]^{2}$"
+              },
+              {
+                "id": "c",
+                "label": "$[\\ce{Pb^{2+}}]^{2}$$[\\ce{I-}]$"
+              },
+              {
+                "id": "d",
+                "label": "$[\\ce{PbI2}]$$[\\ce{Pb^{2+}}]$$[\\ce{I-}]^{2}$"
+              }
+            ],
+            "answer": "b",
+            "hint": "Each ion is raised to its coefficient, and the solid is left out.",
+            "explain": "Ksp = $[\\ce{Pb^{2+}}]$$[\\ce{I-}]^{2}$. The solid has no concentration term."
+          },
+          {
+            "say": "If s mol/L of $\\ce{PbI2}$ dissolves, what are $[\\ce{Pb^{2+}}]$ and $[\\ce{I-}]$?",
+            "kind": "choice",
+            "options": [
+              {
+                "id": "a",
+                "label": "s and s"
+              },
+              {
+                "id": "b",
+                "label": "s and 2s"
+              },
+              {
+                "id": "c",
+                "label": "2s and s"
+              },
+              {
+                "id": "d",
+                "label": "s and $s^{2}$"
+              }
+            ],
+            "answer": "b",
+            "hint": "Count the ions one formula unit gives.",
+            "explain": "Each $\\ce{PbI2}$ gives one $\\ce{Pb^{2+}}$ and two $\\ce{I-}$, so $[\\ce{Pb^{2+}}]$ = s and $[\\ce{I-}]$ = 2s."
+          },
+          {
+            "say": "Put these in Ksp = s$\\left(2s\\right)^{2}$ = $4\\text{s}^{3}$. What is $s^{3}$?",
+            "kind": "number",
+            "answer": 2.45e-9,
+            "calc": "9.8e-9/4",
+            "unit": "$\\text{mol}^3/\\text{L}^3$",
+            "tol": 0.01,
+            "hint": "Divide Ksp by 4.",
+            "explain": "$s^{3}$ = 9.8e−$\\frac{9}{4}$ = 2.45e−9."
+          },
+          {
+            "say": "What is s, the molar solubility in pure water?",
+            "kind": "number",
+            "answer": 0.001348,
+            "calc": "Math.pow(9.8e-9/4, 1/3)",
+            "unit": "mol/L",
+            "tol": 0.01,
+            "hint": "Take the cube root of $s^{3}$.",
+            "explain": "s = ∛(2.45e−9) = 1.35e−3 mol/L."
+          },
+          {
+            "say": "In 0.10 mol/L $\\ce{NaI}$, $[\\ce{I-}]$ is about 0.10, so Ksp = s × $\\left(0.10\\right)^{2}$. What is s?",
+            "kind": "number",
+            "answer": 9.8e-7,
+            "calc": "9.8e-9/(0.10*0.10)",
+            "unit": "mol/L",
+            "tol": 0.01,
+            "hint": "Divide Ksp by 0.10 squared.",
+            "explain": "s = 9.8e−$\\frac{9}{0.010}$ = 9.8e−7 mol/L; the iodide from the dissolved $\\ce{PbI2}$ is tiny beside 0.10."
+          },
+          {
+            "say": "How many times less soluble is $\\ce{PbI2}$ in the $\\ce{NaI}$ solution than in pure water?",
+            "kind": "number",
+            "answer": 1375,
+            "calc": "Math.pow(9.8e-9/4, 1/3)/(9.8e-9/(0.10*0.10))",
+            "unit": "times",
+            "tol": 0.02,
+            "hint": "Divide the pure-water figure by the $\\ce{NaI}$ figure.",
+            "explain": "1.35e−3 / 9.8e−7 is about 1400: the common ion cuts the solubility by that factor."
+          }
+        ],
+        "finish": "Write Ksp from the equation, put the ions in terms of s, and solve; a common ion changes only the starting concentration of one ion."
       }
-     ],
-     "answer": "a",
-     "explanation": "A reversible reaction reaches the same equilibrium amounts from either end; the amounts belong to the reaction and the conditions, not to the start."
-    }
-   ]
-  },
-  "q7-dissolve": {
-   "problems": [
-    {
-     "id": "q7-dissolve#b1",
-     "quest": "q7-dissolve",
-     "question": "At 25 °C, BaSO₄ has Ksp = 1.1e−10 and CaF₂ has Ksp = 3.9e−11. Which statement about their molar solubilities is correct?",
-     "options": [
-      {
-       "id": "a",
-       "label": "BaSO₄ is more soluble, because its Ksp is larger"
-      },
-      {
-       "id": "b",
-       "label": "CaF₂ is more soluble, even though its Ksp is smaller"
-      },
-      {
-       "id": "c",
-       "label": "They are equally soluble, because both Ksp values are near 1e−10"
-      },
-      {
-       "id": "d",
-       "label": "The Ksp values cannot be used to find a molar solubility"
-      }
-     ],
-     "answer": "b",
-     "explanation": "For BaSO₄, s = √(1.1e−10) = 1.0e−5 mol/L. For CaF₂, Ksp = 4s³, so s = 2.1e−4 mol/L. A smaller Ksp does not mean a lower solubility when the salts give different numbers of ions."
     },
-    {
-     "id": "q7-dissolve#b2",
-     "quest": "q7-dissolve",
-     "question": "Solid AgCl sits in water at equilibrium. A solution of NaCl is stirred in. What happens to the concentration of dissolved Ag⁺?",
-     "options": [
-      {
-       "id": "a",
-       "label": "It rises, because there is more chloride to hold the silver"
-      },
-      {
-       "id": "b",
-       "label": "It falls, because extra Cl⁻ drives more AgCl out as solid until [Ag⁺][Cl⁻] is back at Ksp"
-      },
-      {
-       "id": "c",
-       "label": "It stays the same, because Ksp does not change"
-      },
-      {
-       "id": "d",
-       "label": "It falls to zero, because no silver can stay dissolved with chloride present"
-      }
-     ],
-     "answer": "b",
-     "explanation": "Adding Cl⁻ makes Q greater than Ksp, so AgCl precipitates until the ion product is back at Ksp. Ksp is unchanged, but [Ag⁺] is lower than in pure water: the common-ion effect."
-    }
-   ],
-   "worked": {
-    "id": "q7-dissolve#w",
-    "quest": "q7-dissolve",
-    "title": "Solubility of Lead(II) Iodide",
-    "setup": "PbI₂ has Ksp = 9.8e−9 at 25 °C. Find its molar solubility in pure water, then in 0.10 mol/L NaI, treating both solutions as ideal.",
-    "steps": [
-     {
-      "say": "Which expression is Ksp for PbI₂(s) ⇌ Pb²⁺ + 2 I⁻?",
-      "kind": "choice",
-      "options": [
-       {
-        "id": "a",
-        "label": "[Pb²⁺][I⁻]"
-       },
-       {
-        "id": "b",
-        "label": "[Pb²⁺][I⁻]²"
-       },
-       {
-        "id": "c",
-        "label": "[Pb²⁺]²[I⁻]"
-       },
-       {
-        "id": "d",
-        "label": "[PbI₂][Pb²⁺][I⁻]²"
-       }
+    "q8-free": {
+      "problems": [
+        {
+          "id": "q8-free#b1",
+          "quest": "q8-free",
+          "question": "A reaction has $\\Delta G^\\circ$ = +20 kJ/mol at 298 K. Which value is closest to its K?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$3.1 \\times 10^{-4}$"
+            },
+            {
+              "id": "b",
+              "label": "$3.1 \\times 10^4$"
+            },
+            {
+              "id": "c",
+              "label": "0.99"
+            },
+            {
+              "id": "d",
+              "label": "0, because the reaction cannot happen"
+            }
+          ],
+          "answer": "a",
+          "explanation": "K = e^(−$\\frac{\\Delta G^\\circ}{RT}$) with $\\Delta G^\\circ$ in joules: e^(−20000/($8.314 \\times 298$)) = $3.1 \\times 10^{-4}$. A positive $\\Delta G^\\circ$ gives a K below 1 that is small but not zero, so a little product still forms."
+        },
+        {
+          "id": "q8-free#b2",
+          "quest": "q8-free",
+          "question": "A reaction with $\\Delta G^\\circ$ = +22.0 kJ/mol is paired with a second reaction, $\\Delta G^\\circ$ = −30.5 kJ/mol, that shares an intermediate with it. What is true of the pair?",
+          "options": [
+            {
+              "id": "a",
+              "label": "The two $\\Delta G^\\circ$ values add to −8.5 kJ/mol, so the pair can run"
+            },
+            {
+              "id": "b",
+              "label": "The two $\\Delta G^\\circ$ values add to +8.5 kJ/mol, so the pair cannot run"
+            },
+            {
+              "id": "c",
+              "label": "The two $\\Delta G^\\circ$ values add to −52.5 kJ/mol, so the pair can run"
+            },
+            {
+              "id": "d",
+              "label": "The first reaction still cannot run, so the pair cannot either"
+            }
+          ],
+          "answer": "a",
+          "explanation": "For coupled reactions the $\\Delta G^\\circ$ values add: +22.0 + (−30.5) = −8.5 kJ/mol. The net is negative, so the pair runs even though the first reaction would not alone."
+        }
       ],
-      "answer": "b",
-      "hint": "Each ion is raised to its coefficient, and the solid is left out.",
-      "explain": "Ksp = [Pb²⁺][I⁻]². The solid has no concentration term."
-     },
-     {
-      "say": "If s mol/L of PbI₂ dissolves, what are [Pb²⁺] and [I⁻]?",
-      "kind": "choice",
-      "options": [
-       {
-        "id": "a",
-        "label": "s and s"
-       },
-       {
-        "id": "b",
-        "label": "s and 2s"
-       },
-       {
-        "id": "c",
-        "label": "2s and s"
-       },
-       {
-        "id": "d",
-        "label": "s and s²"
-       }
-      ],
-      "answer": "b",
-      "hint": "Count the ions one formula unit gives.",
-      "explain": "Each PbI₂ gives one Pb²⁺ and two I⁻, so [Pb²⁺] = s and [I⁻] = 2s."
-     },
-     {
-      "say": "Put these in Ksp = s(2s)² = 4s³. What is s³?",
-      "kind": "number",
-      "answer": 2.45e-09,
-      "calc": "9.8e-9/4",
-      "unit": "mol³/L³",
-      "tol": 0.01,
-      "hint": "Divide Ksp by 4.",
-      "explain": "s³ = 9.8e−9 / 4 = 2.45e−9."
-     },
-     {
-      "say": "What is s, the molar solubility in pure water?",
-      "kind": "number",
-      "answer": 0.001348,
-      "calc": "Math.pow(9.8e-9/4, 1/3)",
-      "unit": "mol/L",
-      "tol": 0.01,
-      "hint": "Take the cube root of s³.",
-      "explain": "s = ∛(2.45e−9) = 1.35e−3 mol/L."
-     },
-     {
-      "say": "In 0.10 mol/L NaI, [I⁻] is about 0.10, so Ksp = s × (0.10)². What is s?",
-      "kind": "number",
-      "answer": 9.8e-07,
-      "calc": "9.8e-9/(0.10*0.10)",
-      "unit": "mol/L",
-      "tol": 0.01,
-      "hint": "Divide Ksp by 0.10 squared.",
-      "explain": "s = 9.8e−9 / 0.010 = 9.8e−7 mol/L; the iodide from the dissolved PbI₂ is tiny beside 0.10."
-     },
-     {
-      "say": "How many times less soluble is PbI₂ in the NaI solution than in pure water?",
-      "kind": "number",
-      "answer": 1375,
-      "calc": "Math.pow(9.8e-9/4, 1/3)/(9.8e-9/(0.10*0.10))",
-      "unit": "times",
-      "tol": 0.02,
-      "hint": "Divide the pure-water figure by the NaI figure.",
-      "explain": "1.35e−3 / 9.8e−7 is about 1400: the common ion cuts the solubility by that factor."
-     }
-    ],
-    "finish": "Write Ksp from the equation, put the ions in terms of s, and solve; a common ion changes only the starting concentration of one ion."
-   }
-  },
-  "q8-free": {
-   "problems": [
-    {
-     "id": "q8-free#b1",
-     "quest": "q8-free",
-     "question": "A reaction has ΔG° = +20 kJ/mol at 298 K. Which value is closest to its K?",
-     "options": [
-      {
-       "id": "a",
-       "label": "3.1 × 10⁻⁴"
-      },
-      {
-       "id": "b",
-       "label": "3.1 × 10⁴"
-      },
-      {
-       "id": "c",
-       "label": "0.99"
-      },
-      {
-       "id": "d",
-       "label": "0, because the reaction cannot happen"
+      "worked": {
+        "id": "q8-free#w",
+        "quest": "q8-free",
+        "title": "K for $\\ce{N2O4 <=> 2 NO2}$ at 350 K",
+        "setup": "For $\\ce{N2O4(g) <=> 2 NO2(g)}$, $\\Delta H^\\circ$ = +57.2 kJ/mol and $\\Delta S^\\circ$ = +175.8 $\\text{J}/(\\text{mol}\\cdot\\text{K})$. Take both as constant and use R = 8.314 $\\text{J}/(\\text{mol}\\cdot\\text{K})$. Find K at 350 K.",
+        "steps": [
+          {
+            "say": "What is T$\\Delta S^\\circ$ at 350 K, in kJ/mol?",
+            "kind": "number",
+            "answer": 61.53,
+            "calc": "350*175.8/1000",
+            "unit": "kJ/mol",
+            "tol": 0.005,
+            "hint": "Multiply T by $\\Delta S^\\circ$ in $\\text{J}/(\\text{mol}\\cdot\\text{K})$, then divide by 1000 to get kJ.",
+            "explain": "$350 \\times 175.8$ = 61 530 J/mol = 61.53 kJ/mol."
+          },
+          {
+            "say": "What is $\\Delta G^\\circ$ at 350 K, in kJ/mol?",
+            "kind": "number",
+            "answer": -4.33,
+            "calc": "57.2-350*175.8/1000",
+            "unit": "kJ/mol",
+            "tol": 0.005,
+            "hint": "$\\Delta G^\\circ$ = $\\Delta H^\\circ$ − T$\\Delta S^\\circ$.",
+            "explain": "57.2 − 61.53 = −4.33 kJ/mol."
+          },
+          {
+            "say": "Write that $\\Delta G^\\circ$ in joules per mole.",
+            "kind": "number",
+            "answer": -4330,
+            "calc": "(57.2-350*175.8/1000)*1000",
+            "unit": "J/mol",
+            "tol": 0.005,
+            "hint": "R is in joules, so the $\\Delta G^\\circ$ must be too.",
+            "explain": "−4.33 kJ/mol = −4330 J/mol."
+          },
+          {
+            "say": "What is −$\\frac{\\Delta G^\\circ}{RT}$?",
+            "kind": "number",
+            "answer": 1.488,
+            "calc": "4330/(8.314*350)",
+            "unit": "",
+            "tol": 0.005,
+            "hint": "Divide by R × T, with T in kelvin, and the sign flips because of the minus in front.",
+            "explain": "$\\frac{4330}{8.314 \\times 350}$ = 1.488."
+          },
+          {
+            "say": "What is K?",
+            "kind": "number",
+            "answer": 4.43,
+            "calc": "Math.exp(4330/(8.314*350))",
+            "unit": "",
+            "tol": 0.01,
+            "hint": "K = e raised to the number you just found.",
+            "explain": "e^1.488 = 4.43."
+          },
+          {
+            "say": "At 298 K the $\\Delta G^\\circ$ of this reaction is +4.8 kJ/mol. What did warming to 350 K do?",
+            "kind": "choice",
+            "options": [
+              {
+                "id": "a",
+                "label": "Raised K above 1, so more product is favoured"
+              },
+              {
+                "id": "b",
+                "label": "Lowered K, so more reactant is favoured"
+              },
+              {
+                "id": "c",
+                "label": "Left K unchanged, because $\\Delta H^\\circ$ and $\\Delta S^\\circ$ have the same signs"
+              },
+              {
+                "id": "d",
+                "label": "Raised $\\Delta G^\\circ$, so less product is favoured"
+              }
+            ],
+            "answer": "a",
+            "hint": "Compare the sign of $\\Delta G^\\circ$ at the two temperatures.",
+            "explain": "$\\Delta G^\\circ$ fell from +4.8 to −4.33 kJ/mol, so K went from below 1 to above 1 and the vessel holds more product."
+          }
+        ],
+        "finish": "Use $\\Delta G^\\circ$ = $\\Delta H^\\circ$ − T$\\Delta S^\\circ$ (converted to J/mol), then compute K = e^(−$\\frac{\\Delta G^\\circ}{RT}$)."
       }
-     ],
-     "answer": "a",
-     "explanation": "K = e^(−ΔG°/RT) with ΔG° in joules: e^(−20000/(8.314 × 298)) = 3.1 × 10⁻⁴. A positive ΔG° gives a K below 1 that is small but not zero, so a little product still forms."
     },
-    {
-     "id": "q8-free#b2",
-     "quest": "q8-free",
-     "question": "A reaction with ΔG° = +22.0 kJ/mol is paired with a second reaction, ΔG° = −30.5 kJ/mol, that shares an intermediate with it. What is true of the pair?",
-     "options": [
-      {
-       "id": "a",
-       "label": "The two ΔG° values add to −8.5 kJ/mol, so the pair can run"
-      },
-      {
-       "id": "b",
-       "label": "The two ΔG° values add to +8.5 kJ/mol, so the pair cannot run"
-      },
-      {
-       "id": "c",
-       "label": "The two ΔG° values add to −52.5 kJ/mol, so the pair can run"
-      },
-      {
-       "id": "d",
-       "label": "The first reaction still cannot run, so the pair cannot either"
-      }
-     ],
-     "answer": "a",
-     "explanation": "For coupled reactions the ΔG° values add: +22.0 + (−30.5) = −8.5 kJ/mol. The net is negative, so the pair runs even though the first reaction would not alone."
-    }
-   ],
-   "worked": {
-    "id": "q8-free#w",
-    "quest": "q8-free",
-    "title": "K for N₂O₄ ⇌ 2 NO₂ at 350 K",
-    "setup": "For N₂O₄(g) ⇌ 2 NO₂(g), ΔH° = +57.2 kJ/mol and ΔS° = +175.8 J/(mol·K). Take both as constant and use R = 8.314 J/(mol·K). Find K at 350 K.",
-    "steps": [
-     {
-      "say": "What is TΔS° at 350 K, in kJ/mol?",
-      "kind": "number",
-      "answer": 61.53,
-      "calc": "350*175.8/1000",
-      "unit": "kJ/mol",
-      "tol": 0.005,
-      "hint": "Multiply T by ΔS° in J/(mol·K), then divide by 1000 to get kJ.",
-      "explain": "350 × 175.8 = 61 530 J/mol = 61.53 kJ/mol."
-     },
-     {
-      "say": "What is ΔG° at 350 K, in kJ/mol?",
-      "kind": "number",
-      "answer": -4.33,
-      "calc": "57.2-350*175.8/1000",
-      "unit": "kJ/mol",
-      "tol": 0.005,
-      "hint": "ΔG° = ΔH° − TΔS°.",
-      "explain": "57.2 − 61.53 = −4.33 kJ/mol."
-     },
-     {
-      "say": "Write that ΔG° in joules per mole.",
-      "kind": "number",
-      "answer": -4330,
-      "calc": "(57.2-350*175.8/1000)*1000",
-      "unit": "J/mol",
-      "tol": 0.005,
-      "hint": "R is in joules, so the ΔG° must be too.",
-      "explain": "−4.33 kJ/mol = −4330 J/mol."
-     },
-     {
-      "say": "What is −ΔG°/RT?",
-      "kind": "number",
-      "answer": 1.488,
-      "calc": "4330/(8.314*350)",
-      "unit": "",
-      "tol": 0.005,
-      "hint": "Divide by R × T, with T in kelvin, and the sign flips because of the minus in front.",
-      "explain": "4330 / (8.314 × 350) = 1.488."
-     },
-     {
-      "say": "What is K?",
-      "kind": "number",
-      "answer": 4.43,
-      "calc": "Math.exp(4330/(8.314*350))",
-      "unit": "",
-      "tol": 0.01,
-      "hint": "K = e raised to the number you just found.",
-      "explain": "e^1.488 = 4.43."
-     },
-     {
-      "say": "At 298 K the ΔG° of this reaction is +4.8 kJ/mol. What did warming to 350 K do?",
-      "kind": "choice",
-      "options": [
-       {
-        "id": "a",
-        "label": "Raised K above 1, so more product is favoured"
-       },
-       {
-        "id": "b",
-        "label": "Lowered K, so more reactant is favoured"
-       },
-       {
-        "id": "c",
-        "label": "Left K unchanged, because ΔH° and ΔS° have the same signs"
-       },
-       {
-        "id": "d",
-        "label": "Raised ΔG°, so less product is favoured"
-       }
+    "q4-properties": {
+      "problems": [
+        {
+          "id": "q4-properties#b1",
+          "quest": "q4-properties",
+          "question": "For $\\ce{N2O4 <=> 2 NO2}$, K = 0.50 at 335 K. What is K for $\\ce{4 NO2 <=> 2 N2O4}$ at the same temperature?",
+          "options": [
+            {
+              "id": "a",
+              "label": "4.0"
+            },
+            {
+              "id": "b",
+              "label": "2.0"
+            },
+            {
+              "id": "c",
+              "label": "1.0"
+            },
+            {
+              "id": "d",
+              "label": "0.25"
+            }
+          ],
+          "answer": "a",
+          "explanation": "Flipping gives 1/0.50 = 2.0, and doubling every coefficient squares that: 4.0."
+        },
+        {
+          "id": "q4-properties#b2",
+          "quest": "q4-properties",
+          "question": "$\\ce{C(s) + H2O(g) <=> CO(g) + H2(g)}$ has K = 2.0, and $\\ce{CO(g) + H2O(g) <=> CO2(g) + H2(g)}$ has K = 1.5. What is K for $\\ce{C(s) + 2 H2O(g) <=> CO2(g) + 2 H2(g)}$?",
+          "options": [
+            {
+              "id": "a",
+              "label": "3.0"
+            },
+            {
+              "id": "b",
+              "label": "3.5"
+            },
+            {
+              "id": "c",
+              "label": "1.3"
+            },
+            {
+              "id": "d",
+              "label": "0.75"
+            }
+          ],
+          "answer": "a",
+          "explanation": "The two reactions add up to $\\ce{C(s) + 2 H2O(g) <=> CO2(g) + 2 H2(g)}$, so their K values multiply: $2.0 \\times 1.5$ = 3.0."
+        }
       ],
-      "answer": "a",
-      "hint": "Compare the sign of ΔG° at the two temperatures.",
-      "explain": "ΔG° fell from +4.8 to −4.33 kJ/mol, so K went from below 1 to above 1 and the vessel holds more product."
-     }
-    ],
-    "finish": "Use ΔG° = ΔH° − TΔS° (converted to J/mol), then compute K = e^(−ΔG°/RT)."
-   }
-  },
-  "q4-properties": {
-   "problems": [
-    {
-     "id": "q4-properties#b1",
-     "quest": "q4-properties",
-     "question": "For N₂O₄ ⇌ 2 NO₂, K = 0.50 at 335 K. What is K for 4 NO₂ ⇌ 2 N₂O₄ at the same temperature?",
-     "options": [
-      {
-       "id": "a",
-       "label": "4.0"
-      },
-      {
-       "id": "b",
-       "label": "2.0"
-      },
-      {
-       "id": "c",
-       "label": "1.0"
-      },
-      {
-       "id": "d",
-       "label": "0.25"
+      "worked": {
+        "id": "q4-properties#w",
+        "quest": "q4-properties",
+        "title": "A Reaction Made From Two Others",
+        "setup": "$\\ce{1/2 N2 + 1/2 O2 <=> NO}$ has K = 0.10, and $\\ce{2 NO + O2 <=> 2 NO2}$ has K = 50. Find K for $\\ce{N2 + 2 O2 <=> 2 NO2}$, and then for the reaction written the other way round.",
+        "steps": [
+          {
+            "say": "What is K for $\\ce{N2 + O2 <=> 2 NO}$, the first reaction with every coefficient doubled?",
+            "kind": "number",
+            "answer": 0.01,
+            "calc": "0.10**2",
+            "unit": "",
+            "tol": 0.01,
+            "hint": "Multiplying every coefficient by c raises K to the power c.",
+            "explain": "0.10 squared is 0.010."
+          },
+          {
+            "say": "To make $\\ce{N2 + 2 O2 <=> 2 NO2}$ from $\\ce{N2 + O2 <=> 2 NO}$, how must $\\ce{2 NO + O2 <=> 2 NO2}$ be used?",
+            "kind": "choice",
+            "options": [
+              {
+                "id": "a",
+                "label": "As written, so the 2 NO cancels"
+              },
+              {
+                "id": "b",
+                "label": "Flipped"
+              },
+              {
+                "id": "c",
+                "label": "Every coefficient doubled"
+              },
+              {
+                "id": "d",
+                "label": "Not used"
+              }
+            ],
+            "answer": "a",
+            "hint": "The 2 NO made by the first reaction must be used up by the second.",
+            "explain": "2 NO is made on the right of the first and used on the left of the second, so the second stays as written."
+          },
+          {
+            "say": "What is K for $\\ce{N2 + 2 O2 <=> 2 NO2}$?",
+            "kind": "number",
+            "answer": 0.5,
+            "calc": "0.010*50",
+            "unit": "",
+            "tol": 0.01,
+            "hint": "When two reactions add up to a third, multiply their K values.",
+            "explain": "0.010 times 50 is 0.50."
+          },
+          {
+            "say": "What is K for $\\ce{2 NO2 <=> N2 + 2 O2}$?",
+            "kind": "number",
+            "answer": 2,
+            "calc": "1/0.50",
+            "unit": "",
+            "tol": 0.01,
+            "hint": "The reverse reaction has 1 divided by K.",
+            "explain": "1 divided by 0.50 is 2.0."
+          }
+        ],
+        "finish": "Flipping a reaction inverts K (1/K), multiplying coefficients raises K to that power, and adding reactions multiplies their K values."
       }
-     ],
-     "answer": "a",
-     "explanation": "Flipping gives 1/0.50 = 2.0, and doubling every coefficient squares that: 4.0."
     },
-    {
-     "id": "q4-properties#b2",
-     "quest": "q4-properties",
-     "question": "C(s) + H₂O(g) ⇌ CO(g) + H₂(g) has K = 2.0, and CO(g) + H₂O(g) ⇌ CO₂(g) + H₂(g) has K = 1.5. What is K for C(s) + 2 H₂O(g) ⇌ CO₂(g) + 2 H₂(g)?",
-     "options": [
-      {
-       "id": "a",
-       "label": "3.0"
-      },
-      {
-       "id": "b",
-       "label": "3.5"
-      },
-      {
-       "id": "c",
-       "label": "1.3"
-      },
-      {
-       "id": "d",
-       "label": "0.75"
-      }
-     ],
-     "answer": "a",
-     "explanation": "The two reactions add up to C(s) + 2 H₂O(g) ⇌ CO₂(g) + 2 H₂(g), so their K values multiply: 2.0 × 1.5 = 3.0."
-    }
-   ],
-   "worked": {
-    "id": "q4-properties#w",
-    "quest": "q4-properties",
-    "title": "A Reaction Made From Two Others",
-    "setup": "½ N₂ + ½ O₂ ⇌ NO has K = 0.10, and 2 NO + O₂ ⇌ 2 NO₂ has K = 50. Find K for N₂ + 2 O₂ ⇌ 2 NO₂, and then for the reaction written the other way round.",
-    "steps": [
-     {
-      "say": "What is K for N₂ + O₂ ⇌ 2 NO, the first reaction with every coefficient doubled?",
-      "kind": "number",
-      "answer": 0.01,
-      "calc": "0.10**2",
-      "unit": "",
-      "tol": 0.01,
-      "hint": "Multiplying every coefficient by c raises K to the power c.",
-      "explain": "0.10 squared is 0.010."
-     },
-     {
-      "say": "To make N₂ + 2 O₂ ⇌ 2 NO₂ from N₂ + O₂ ⇌ 2 NO, how must 2 NO + O₂ ⇌ 2 NO₂ be used?",
-      "kind": "choice",
-      "options": [
-       {
-        "id": "a",
-        "label": "As written, so the 2 NO cancels"
-       },
-       {
-        "id": "b",
-        "label": "Flipped"
-       },
-       {
-        "id": "c",
-        "label": "Every coefficient doubled"
-       },
-       {
-        "id": "d",
-        "label": "Not used"
-       }
+    "q5-ice": {
+      "problems": [
+        {
+          "id": "q5-ice#b1",
+          "quest": "q5-ice",
+          "question": "For $\\ce{N2O4 <=> 2 NO2}$ starting with 1.0 M $\\ce{N2O4}$, x mol/L of $\\ce{N2O4}$ reacts. What is $[\\ce{NO2}]$ at equilibrium?",
+          "options": [
+            {
+              "id": "a",
+              "label": "2x"
+            },
+            {
+              "id": "b",
+              "label": "x"
+            },
+            {
+              "id": "c",
+              "label": "1.0 + x"
+            },
+            {
+              "id": "d",
+              "label": "1.0 − x"
+            }
+          ],
+          "answer": "a",
+          "explanation": "Each $\\ce{N2O4}$ that reacts makes two $\\ce{NO2}$, so $\\ce{NO2}$ is 2x."
+        },
+        {
+          "id": "q5-ice#b2",
+          "quest": "q5-ice",
+          "question": "$\\ce{N2O4 <=> 2 NO2}$ has K = $1.0 \\times 10^{-8}$ at low temperature and starts with 1.0 M $\\ce{N2O4}$. How does $[\\ce{N2O4}]$ at equilibrium compare with 1.0 M?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Almost the same"
+            },
+            {
+              "id": "b",
+              "label": "About half"
+            },
+            {
+              "id": "c",
+              "label": "Nearly zero"
+            },
+            {
+              "id": "d",
+              "label": "Greater"
+            }
+          ],
+          "answer": "a",
+          "explanation": "A tiny K means almost none reacts, so 1.0 − x is almost 1.0 and the approximation is fair."
+        }
       ],
-      "answer": "a",
-      "hint": "The 2 NO made by the first reaction must be used up by the second.",
-      "explain": "2 NO is made on the right of the first and used on the left of the second, so the second stays as written."
-     },
-     {
-      "say": "What is K for N₂ + 2 O₂ ⇌ 2 NO₂?",
-      "kind": "number",
-      "answer": 0.5,
-      "calc": "0.010*50",
-      "unit": "",
-      "tol": 0.01,
-      "hint": "When two reactions add up to a third, multiply their K values.",
-      "explain": "0.010 times 50 is 0.50."
-     },
-     {
-      "say": "What is K for 2 NO₂ ⇌ N₂ + 2 O₂?",
-      "kind": "number",
-      "answer": 2.0,
-      "calc": "1/0.50",
-      "unit": "",
-      "tol": 0.01,
-      "hint": "The reverse reaction has 1 divided by K.",
-      "explain": "1 divided by 0.50 is 2.0."
-     }
-    ],
-    "finish": "Flipping a reaction inverts K (1/K), multiplying coefficients raises K to that power, and adding reactions multiplies their K values."
-   }
-  },
-  "q5-ice": {
-   "problems": [
-    {
-     "id": "q5-ice#b1",
-     "quest": "q5-ice",
-     "question": "For N₂O₄ ⇌ 2 NO₂ starting with 1.0 M N₂O₄, x mol/L of N₂O₄ reacts. What is [NO₂] at equilibrium?",
-     "options": [
-      {
-       "id": "a",
-       "label": "2x"
-      },
-      {
-       "id": "b",
-       "label": "x"
-      },
-      {
-       "id": "c",
-       "label": "1.0 + x"
-      },
-      {
-       "id": "d",
-       "label": "1.0 − x"
+      "worked": {
+        "id": "q5-ice#w",
+        "quest": "q5-ice",
+        "title": "$\\ce{N2O4}$ With a Small K",
+        "setup": "$\\ce{N2O4 <=> 2 NO2}$ has K = 0.0059. A vessel starts with 1.0 M $\\ce{N2O4}$ and no $\\ce{NO2}$. Find $[\\ce{NO2}]$ when it settles.",
+        "steps": [
+          {
+            "say": "What change goes in the $\\ce{NO2}$ column of the ICE table?",
+            "kind": "choice",
+            "options": [
+              {
+                "id": "a",
+                "label": "+2x"
+              },
+              {
+                "id": "b",
+                "label": "+x"
+              },
+              {
+                "id": "c",
+                "label": "−2x"
+              },
+              {
+                "id": "d",
+                "label": "−x"
+              }
+            ],
+            "answer": "a",
+            "hint": "The change is x times the coefficient, and $\\ce{NO2}$ is made.",
+            "explain": "$\\ce{NO2}$ has coefficient 2 and is made, so its change is +2x."
+          },
+          {
+            "say": "Treat 1.0 − x as 1.0. What is x?",
+            "kind": "number",
+            "answer": 0.0384,
+            "calc": "Math.sqrt(0.0059/4)",
+            "unit": "M",
+            "tol": 0.02,
+            "hint": "K = $\\left(2x\\right)^{2}$ / 1.0, so $x^{2}$ = K / 4.",
+            "explain": "x = $\\sqrt{\\frac{0.0059}{4}}$ = 0.0384 M."
+          },
+          {
+            "say": "What percent of the 1.0 M $\\ce{N2O4}$ is that x?",
+            "kind": "number",
+            "answer": 3.84,
+            "calc": "0.0384/1.0*100",
+            "unit": "%",
+            "tol": 0.02,
+            "hint": "Divide x by the start and multiply by 100.",
+            "explain": "$\\frac{0.0384}{1.0}$ is 3.8 %."
+          },
+          {
+            "say": "Is the approximation fair?",
+            "kind": "choice",
+            "options": [
+              {
+                "id": "a",
+                "label": "Yes, less than 5 % reacted"
+              },
+              {
+                "id": "b",
+                "label": "No, more than 5 % reacted"
+              },
+              {
+                "id": "c",
+                "label": "No, K is too large"
+              },
+              {
+                "id": "d",
+                "label": "Yes, because $[\\ce{NO2}]$ is zero"
+              }
+            ],
+            "answer": "a",
+            "hint": "Compare the percent with 5 %.",
+            "explain": "3.8 % is under 5 %, so treating 1.0 − x as 1.0 is fair."
+          },
+          {
+            "say": "What is $[\\ce{NO2}]$ when the vessel settles?",
+            "kind": "number",
+            "answer": 0.0768,
+            "calc": "2*Math.sqrt(0.0059/4)",
+            "unit": "M",
+            "tol": 0.02,
+            "hint": "$\\ce{NO2}$ is 2x.",
+            "explain": "$2 \\times 0.0384$ = 0.077 M."
+          }
+        ],
+        "finish": "Check the small-x approximation against 5 % of the starting amount."
       }
-     ],
-     "answer": "a",
-     "explanation": "Each N₂O₄ that reacts makes two NO₂, so NO₂ is 2x."
     },
-    {
-     "id": "q5-ice#b2",
-     "quest": "q5-ice",
-     "question": "N₂O₄ ⇌ 2 NO₂ has K = 1.0 × 10⁻⁸ at low temperature and starts with 1.0 M N₂O₄. How does [N₂O₄] at equilibrium compare with 1.0 M?",
-     "options": [
-      {
-       "id": "a",
-       "label": "Almost the same"
-      },
-      {
-       "id": "b",
-       "label": "About half"
-      },
-      {
-       "id": "c",
-       "label": "Nearly zero"
-      },
-      {
-       "id": "d",
-       "label": "Greater"
-      }
-     ],
-     "answer": "a",
-     "explanation": "A tiny K means almost none reacts, so 1.0 − x is almost 1.0 and the approximation is fair."
-    }
-   ],
-   "worked": {
-    "id": "q5-ice#w",
-    "quest": "q5-ice",
-    "title": "N₂O₄ With a Small K",
-    "setup": "N₂O₄ ⇌ 2 NO₂ has K = 0.0059. A vessel starts with 1.0 M N₂O₄ and no NO₂. Find [NO₂] when it settles.",
-    "steps": [
-     {
-      "say": "What change goes in the NO₂ column of the ICE table?",
-      "kind": "choice",
-      "options": [
-       {
-        "id": "a",
-        "label": "+2x"
-       },
-       {
-        "id": "b",
-        "label": "+x"
-       },
-       {
-        "id": "c",
-        "label": "−2x"
-       },
-       {
-        "id": "d",
-        "label": "−x"
-       }
-      ],
-      "answer": "a",
-      "hint": "The change is x times the coefficient, and NO₂ is made.",
-      "explain": "NO₂ has coefficient 2 and is made, so its change is +2x."
-     },
-     {
-      "say": "Treat 1.0 − x as 1.0. What is x?",
-      "kind": "number",
-      "answer": 0.0384,
-      "calc": "Math.sqrt(0.0059/4)",
-      "unit": "M",
-      "tol": 0.02,
-      "hint": "K = (2x)² / 1.0, so x² = K / 4.",
-      "explain": "x = √(0.0059 / 4) = 0.0384 M."
-     },
-     {
-      "say": "What percent of the 1.0 M N₂O₄ is that x?",
-      "kind": "number",
-      "answer": 3.84,
-      "calc": "0.0384/1.0*100",
-      "unit": "%",
-      "tol": 0.02,
-      "hint": "Divide x by the start and multiply by 100.",
-      "explain": "0.0384 / 1.0 is 3.8 %."
-     },
-     {
-      "say": "Is the approximation fair?",
-      "kind": "choice",
-      "options": [
-       {
-        "id": "a",
-        "label": "Yes, less than 5 % reacted"
-       },
-       {
-        "id": "b",
-        "label": "No, more than 5 % reacted"
-       },
-       {
-        "id": "c",
-        "label": "No, K is too large"
-       },
-       {
-        "id": "d",
-        "label": "Yes, because [NO₂] is zero"
-       }
-      ],
-      "answer": "a",
-      "hint": "Compare the percent with 5 %.",
-      "explain": "3.8 % is under 5 %, so treating 1.0 − x as 1.0 is fair."
-     },
-     {
-      "say": "What is [NO₂] when the vessel settles?",
-      "kind": "number",
-      "answer": 0.0768,
-      "calc": "2*Math.sqrt(0.0059/4)",
-      "unit": "M",
-      "tol": 0.02,
-      "hint": "NO₂ is 2x.",
-      "explain": "2 × 0.0384 = 0.077 M."
-     }
-    ],
-    "finish": "Check the small-x approximation against 5 % of the starting amount."
-   }
-  },
-  "q6-lean": {
-   "problems": [
-    {
-     "id": "q6-lean#b1",
-     "quest": "q6-lean",
-     "question": "N₂ + 3 H₂ ⇌ 2 NH₃ is settled in a sealed vessel. More N₂ is added at the same volume and temperature. What happens to the amount of NH₃ and to K?",
-     "options": [
-      {
-       "id": "a",
-       "label": "NH₃ rises and K is unchanged"
-      },
-      {
-       "id": "b",
-       "label": "NH₃ falls and K is unchanged"
-      },
-      {
-       "id": "c",
-       "label": "NH₃ rises and K rises"
-      },
-      {
-       "id": "d",
-       "label": "NH₃ is unchanged and K falls"
-      }
-     ],
-     "answer": "a",
-     "explanation": "Adding N₂ lowers Q below K, so the vessel makes more NH₃ until Q is back on the same K. Only a change of temperature changes K."
+    "q6-lean": {
+      "problems": [
+        {
+          "id": "q6-lean#b1",
+          "quest": "q6-lean",
+          "question": "$\\ce{N2 + 3 H2 <=> 2 NH3}$ is settled in a sealed vessel. More $\\ce{N2}$ is added at the same volume and temperature. What happens to the amount of $\\ce{NH3}$ and to K?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$\\ce{NH3}$ rises and K is unchanged"
+            },
+            {
+              "id": "b",
+              "label": "$\\ce{NH3}$ falls and K is unchanged"
+            },
+            {
+              "id": "c",
+              "label": "$\\ce{NH3}$ rises and K rises"
+            },
+            {
+              "id": "d",
+              "label": "$\\ce{NH3}$ is unchanged and K falls"
+            }
+          ],
+          "answer": "a",
+          "explanation": "Adding $\\ce{N2}$ lowers Q below K, so the vessel makes more $\\ce{NH3}$ until Q is back on the same K. Only a change of temperature changes K."
+        },
+        {
+          "id": "q6-lean#b2",
+          "quest": "q6-lean",
+          "question": "Argon is added to the settled vessel of $\\ce{N2 + 3 H2 <=> 2 NH3}$ without changing its volume. Which statement is correct?",
+          "options": [
+            {
+              "id": "a",
+              "label": "The total pressure rises and the $\\ce{NH3}$ amount does not change"
+            },
+            {
+              "id": "b",
+              "label": "The total pressure rises and the $\\ce{NH3}$ amount rises"
+            },
+            {
+              "id": "c",
+              "label": "The total pressure stays the same"
+            },
+            {
+              "id": "d",
+              "label": "The $\\ce{NH3}$ amount falls because the argon crowds the gases"
+            }
+          ],
+          "answer": "a",
+          "explanation": "The argon adds to the total pressure but leaves the pressure of $\\ce{N2}$, $\\ce{H2}$ and $\\ce{NH3}$ unchanged, so Q stays on K and nothing shifts."
+        }
+      ]
     },
-    {
-     "id": "q6-lean#b2",
-     "quest": "q6-lean",
-     "question": "Argon is added to the settled vessel of N₂ + 3 H₂ ⇌ 2 NH₃ without changing its volume. Which statement is correct?",
-     "options": [
-      {
-       "id": "a",
-       "label": "The total pressure rises and the NH₃ amount does not change"
-      },
-      {
-       "id": "b",
-       "label": "The total pressure rises and the NH₃ amount rises"
-      },
-      {
-       "id": "c",
-       "label": "The total pressure stays the same"
-      },
-      {
-       "id": "d",
-       "label": "The NH₃ amount falls because the argon crowds the gases"
+    "q2-k": {
+      "problems": [
+        {
+          "id": "q2-k#b1",
+          "quest": "q2-k",
+          "question": "Two flasks of the same reaction at the same temperature start with different amounts and both reach equilibrium. What do they share?",
+          "options": [
+            {
+              "id": "a",
+              "label": "The same amount of each substance"
+            },
+            {
+              "id": "b",
+              "label": "The same K"
+            },
+            {
+              "id": "c",
+              "label": "The same amount of product"
+            },
+            {
+              "id": "d",
+              "label": "Equal amounts of reactant and product"
+            }
+          ],
+          "answer": "b",
+          "explanation": "The amounts depend on the start; the ratio of products over reactants, K, depends only on the reaction and the temperature."
+        },
+        {
+          "id": "q2-k#b2",
+          "quest": "q2-k",
+          "question": "For $\\ce{2 NO2 <=> N2O4}$, which expression gives Kp?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$\\ce{P(N2O4)}$ / $\\ce{P(NO2)}$"
+            },
+            {
+              "id": "b",
+              "label": "P$\\left(NO_2\\right)^{2}$ / $\\ce{P(N2O4)}$"
+            },
+            {
+              "id": "c",
+              "label": "$\\ce{P(N2O4)}$ / P$\\left(NO_2\\right)^{2}$"
+            },
+            {
+              "id": "d",
+              "label": "$\\ce{P(N2O4)}$ × P$\\left(NO_2\\right)^{2}$"
+            }
+          ],
+          "answer": "c",
+          "explanation": "Products over reactants, with each pressure raised to its coefficient: the 2 in front of $\\ce{NO2}$ becomes a square."
+        }
+      ],
+      "worked": {
+        "id": "q2-k#w",
+        "quest": "q2-k",
+        "title": "K for Hydrogen Iodide",
+        "setup": "At 698 K, $\\ce{H2 + I2 <=> 2 HI}$ is at equilibrium with 0.200 mol/L $\\ce{H2}$, 0.200 mol/L $\\ce{I2}$ and 1.47 mol/L HI. Find Kc.",
+        "steps": [
+          {
+            "say": "What is the square of the HI concentration?",
+            "kind": "number",
+            "answer": 2.1609,
+            "calc": "1.47*1.47",
+            "unit": "",
+            "tol": 0.01,
+            "hint": "The 2 in front of HI makes it a power.",
+            "explain": "$1.47 \\times 1.47$ = 2.16."
+          },
+          {
+            "say": "What is the product of the $\\ce{H2}$ and $\\ce{I2}$ concentrations?",
+            "kind": "number",
+            "answer": 0.04,
+            "calc": "0.200*0.200",
+            "unit": "",
+            "tol": 0.01,
+            "hint": "Both reactants have a coefficient of 1.",
+            "explain": "$0.200 \\times 0.200$ = 0.0400."
+          },
+          {
+            "say": "What is Kc?",
+            "kind": "number",
+            "answer": 54.02,
+            "calc": "1.47*1.47/(0.200*0.200)",
+            "unit": "",
+            "tol": 0.02,
+            "hint": "Products over reactants.",
+            "explain": "$\\frac{2.16}{0.0400}$ = 54."
+          },
+          {
+            "say": "A vessel of this reaction has a Kc far above 1. What does that say about it at equilibrium?",
+            "kind": "choice",
+            "options": [
+              {
+                "id": "a",
+                "label": "Almost no product forms"
+              },
+              {
+                "id": "b",
+                "label": "Almost no reactant is left"
+              },
+              {
+                "id": "c",
+                "label": "Equal amounts are present"
+              },
+              {
+                "id": "d",
+                "label": "The reaction has stopped"
+              }
+            ],
+            "answer": "b",
+            "hint": "A large K means products strongly outnumber reactants.",
+            "explain": "A large K means products are strongly favoured, so very little reactant remains."
+          }
+        ],
+        "finish": "Write products over reactants, raise each amount to its coefficient, and put in the equilibrium amounts."
       }
-     ],
-     "answer": "a",
-     "explanation": "The argon adds to the total pressure but leaves the pressure of N₂, H₂ and NH₃ unchanged, so Q stays on K and nothing shifts."
-    }
-   ]
-  },
-  "q2-k": {
-   "problems": [
-    {
-     "id": "q2-k#b1",
-     "quest": "q2-k",
-     "question": "Two flasks of the same reaction at the same temperature start with different amounts and both reach equilibrium. What do they share?",
-     "options": [
-      {
-       "id": "a",
-       "label": "The same amount of each substance"
-      },
-      {
-       "id": "b",
-       "label": "The same K"
-      },
-      {
-       "id": "c",
-       "label": "The same amount of product"
-      },
-      {
-       "id": "d",
-       "label": "Equal amounts of reactant and product"
-      }
-     ],
-     "answer": "b",
-     "explanation": "The amounts depend on the start; the ratio of products over reactants, K, depends only on the reaction and the temperature."
     },
-    {
-     "id": "q2-k#b2",
-     "quest": "q2-k",
-     "question": "For 2 NO₂ ⇌ N₂O₄, which expression gives Kp?",
-     "options": [
-      {
-       "id": "a",
-       "label": "P(N₂O₄) / P(NO₂)"
-      },
-      {
-       "id": "b",
-       "label": "P(NO₂)² / P(N₂O₄)"
-      },
-      {
-       "id": "c",
-       "label": "P(N₂O₄) / P(NO₂)²"
-      },
-      {
-       "id": "d",
-       "label": "P(N₂O₄) × P(NO₂)²"
-      }
-     ],
-     "answer": "c",
-     "explanation": "Products over reactants, with each pressure raised to its coefficient: the 2 in front of NO₂ becomes a square."
-    }
-   ],
-   "worked": {
-    "id": "q2-k#w",
-    "quest": "q2-k",
-    "title": "K for Hydrogen Iodide",
-    "setup": "At 698 K, H₂ + I₂ ⇌ 2 HI is at equilibrium with 0.200 mol/L H₂, 0.200 mol/L I₂ and 1.47 mol/L HI. Find Kc.",
-    "steps": [
-     {
-      "say": "What is the square of the HI concentration?",
-      "kind": "number",
-      "answer": 2.1609,
-      "calc": "1.47*1.47",
-      "unit": "",
-      "tol": 0.01,
-      "hint": "The 2 in front of HI makes it a power.",
-      "explain": "1.47 × 1.47 = 2.16."
-     },
-     {
-      "say": "What is the product of the H₂ and I₂ concentrations?",
-      "kind": "number",
-      "answer": 0.04,
-      "calc": "0.200*0.200",
-      "unit": "",
-      "tol": 0.01,
-      "hint": "Both reactants have a coefficient of 1.",
-      "explain": "0.200 × 0.200 = 0.0400."
-     },
-     {
-      "say": "What is Kc?",
-      "kind": "number",
-      "answer": 54.02,
-      "calc": "1.47*1.47/(0.200*0.200)",
-      "unit": "",
-      "tol": 0.02,
-      "hint": "Products over reactants.",
-      "explain": "2.16 / 0.0400 = 54."
-     },
-     {
-      "say": "A vessel of this reaction has a Kc far above 1. What does that say about it at equilibrium?",
-      "kind": "choice",
-      "options": [
-       {
-        "id": "a",
-        "label": "Almost no product forms"
-       },
-       {
-        "id": "b",
-        "label": "Almost no reactant is left"
-       },
-       {
-        "id": "c",
-        "label": "Equal amounts are present"
-       },
-       {
-        "id": "d",
-        "label": "The reaction has stopped"
-       }
+    "q3-q": {
+      "problems": [
+        {
+          "id": "q3-q#b1",
+          "quest": "q3-q",
+          "question": "A mixture has Q below K. What happens when it is left alone?",
+          "options": [
+            {
+              "id": "a",
+              "label": "It makes more reactant until Q equals K"
+            },
+            {
+              "id": "b",
+              "label": "It makes more product until Q equals K"
+            },
+            {
+              "id": "c",
+              "label": "Nothing; it is at equilibrium"
+            },
+            {
+              "id": "d",
+              "label": "It makes more product until Q is far above K"
+            }
+          ],
+          "answer": "b",
+          "explanation": "When Q < K, the mixture has less product than equilibrium requires, so it shifts forward to make more product until Q = K."
+        },
+        {
+          "id": "q3-q#b2",
+          "quest": "q3-q",
+          "question": "For $\\text{butane} \\rightleftharpoons \\text{isobutane}$ with K = 2.0 at $47^\\circ\\text{C}$, a mixture holds 0.60 mol/L of butane and 0.60 mol/L of isobutane. Which way does it go?",
+          "options": [
+            {
+              "id": "a",
+              "label": "It stays as it is, because the amounts are equal"
+            },
+            {
+              "id": "b",
+              "label": "It makes more butane"
+            },
+            {
+              "id": "c",
+              "label": "It makes more isobutane"
+            },
+            {
+              "id": "d",
+              "label": "It cannot be told without more data"
+            }
+          ],
+          "answer": "c",
+          "explanation": "Q = $\\frac{0.60}{0.60}$ = 1.0, which is below K, so the mixture makes more isobutane."
+        }
       ],
-      "answer": "b",
-      "hint": "A large K means products strongly outnumber reactants.",
-      "explain": "A large K means products are strongly favoured, so very little reactant remains."
-     }
-    ],
-    "finish": "Write products over reactants, raise each amount to its coefficient, and put in the equilibrium amounts."
-   }
-  },
-  "q3-q": {
-   "problems": [
-    {
-     "id": "q3-q#b1",
-     "quest": "q3-q",
-     "question": "A mixture has Q below K. What happens when it is left alone?",
-     "options": [
-      {
-       "id": "a",
-       "label": "It makes more reactant until Q equals K"
-      },
-      {
-       "id": "b",
-       "label": "It makes more product until Q equals K"
-      },
-      {
-       "id": "c",
-       "label": "Nothing; it is at equilibrium"
-      },
-      {
-       "id": "d",
-       "label": "It makes more product until Q is far above K"
+      "worked": {
+        "id": "q3-q#w",
+        "quest": "q3-q",
+        "title": "Predicting Precipitation with Qsp",
+        "setup": "A chemist mixes 50.0 mL of 0.0200 M lead(II) nitrate, $\\ce{Pb(NO3)2}$, with 50.0 mL of 0.0100 M sodium iodide, $\\ce{NaI}$, at $25^\\circ\\text{C}$. The solubility product constant Ksp for $\\ce{PbI2}$ is $9.80 \\times 10^{-9}$. Determine the ion quotient Qsp and predict whether a precipitate of $\\ce{PbI2(s)}$ forms.",
+        "steps": [
+          {
+            "say": "What is the total volume of the mixture in litres?",
+            "kind": "number",
+            "answer": 0.1,
+            "calc": "(50.0 + 50.0) / 1000",
+            "unit": "L",
+            "tol": 0.01,
+            "hint": "Add the two solution volumes in mL and convert to litres.",
+            "explain": "50.0 mL + 50.0 mL = 100.0 mL = 0.100 L."
+          },
+          {
+            "say": "What is the diluted concentration of $\\ce{Pb^{2+}}$ ions immediately upon mixing, in mol/L?",
+            "kind": "number",
+            "answer": 0.01,
+            "calc": "0.0200 * 50.0 / 100.0",
+            "unit": "M",
+            "tol": 0.01,
+            "hint": "Use $\\ce{M1V1}$ = $\\ce{M2V2}$, where the volume doubles.",
+            "explain": "$[\\ce{Pb^{2+}}]$ = $\\frac{0.0200\\,\\text{M} \\times 50.0\\,\\text{mL}}{100.0\\,\\text{mL}}$ = 0.0100 M."
+          },
+          {
+            "say": "What is the diluted concentration of $\\ce{I-}$ ions immediately upon mixing, in mol/L?",
+            "kind": "number",
+            "answer": 0.005,
+            "calc": "0.0100 * 50.0 / 100.0",
+            "unit": "M",
+            "tol": 0.01,
+            "hint": "Use $\\ce{M1V1}$ = $\\ce{M2V2}$, where the volume doubles.",
+            "explain": "$[\\ce{I-}]$ = $\\frac{0.0100\\,\\text{M} \\times 50.0\\,\\text{mL}}{100.0\\,\\text{mL}}$ = 0.00500 M."
+          },
+          {
+            "say": "Which expression gives the ion product quotient, Qsp, for $\\ce{PbI2(s) <=> Pb^{2+}(aq) + 2 I-(aq)}$?",
+            "kind": "choice",
+            "options": [
+              {
+                "id": "a",
+                "label": "$[\\ce{Pb^{2+}}]$$[\\ce{I-}]^{2}$"
+              },
+              {
+                "id": "b",
+                "label": "$[\\ce{Pb^{2+}}]$$[\\ce{I-}]$"
+              },
+              {
+                "id": "c",
+                "label": "$[\\ce{Pb^{2+}}]^{2}$$[\\ce{I-}]$"
+              }
+            ],
+            "answer": "a",
+            "hint": "Each ion concentration is raised to its stoichiometric coefficient in the dissolution equation.",
+            "explain": "Qsp = $[\\ce{Pb^{2+}}]$$[\\ce{I-}]^{2}$, because dissolving one formula unit of $\\ce{PbI2}$ releases two iodide ions."
+          },
+          {
+            "say": "What is the numerical value of Qsp for this mixture?",
+            "kind": "number",
+            "answer": 2.5e-7,
+            "calc": "0.0100 * (0.00500 ** 2)",
+            "unit": "",
+            "tol": 0.01,
+            "hint": "Multiply $[\\ce{Pb^{2+}}]$ by $[\\ce{I-}]$ squared: 0.0100 × $\\left(0.00500\\right)^{2}$.",
+            "explain": "Qsp = (0.0100)$\\left(0.00500\\right)^{2}$ = (0.0100)($2.50 \\times 10^{-5}$) = $2.50 \\times 10^{-7}$."
+          },
+          {
+            "say": "Comparing Qsp ($2.50 \\times 10^{-7}$) with Ksp ($9.80 \\times 10^{-9}$), what happens?",
+            "kind": "choice",
+            "options": [
+              {
+                "id": "a",
+                "label": "A precipitate forms because Qsp > Ksp"
+              },
+              {
+                "id": "b",
+                "label": "No precipitate forms because Qsp < Ksp"
+              },
+              {
+                "id": "c",
+                "label": "No precipitate forms because Qsp = Ksp"
+              }
+            ],
+            "answer": "a",
+            "hint": "When the ion product exceeds Ksp, the solution is supersaturated.",
+            "explain": "Because Qsp ($2.50 \\times 10^{-7}$) is greater than Ksp ($9.80 \\times 10^{-9}$), the solution cannot hold all the dissolved ions, so $\\ce{PbI2(s)}$ precipitates until Qsp equals Ksp."
+          }
+        ],
+        "finish": "When mixing solutions, calculate the diluted concentrations first, evaluate Qsp, and compare to Ksp: if Qsp exceeds Ksp, a precipitate will form."
       }
-     ],
-     "answer": "b",
-     "explanation": "When Q < K, the mixture has less product than equilibrium requires, so it shifts forward to make more product until Q = K."
     },
-    {
-     "id": "q3-q#b2",
-     "quest": "q3-q",
-     "question": "For butane ⇌ isobutane with K = 2.0 at 47 °C, a mixture holds 0.60 mol/L of butane and 0.60 mol/L of isobutane. Which way does it go?",
-     "options": [
-      {
-       "id": "a",
-       "label": "It stays as it is, because the amounts are equal"
-      },
-      {
-       "id": "b",
-       "label": "It makes more butane"
-      },
-      {
-       "id": "c",
-       "label": "It makes more isobutane"
-      },
-      {
-       "id": "d",
-       "label": "It cannot be told without more data"
+    "boss-tipper": {
+      "problems": [
+        {
+          "id": "boss-tipper#b1",
+          "quest": "boss-tipper",
+          "question": "$\\text{Butane} \\rightleftharpoons \\text{isobutane}$ has K = 2.0 at $47^\\circ\\text{C}$. A mixture holds 0.40 mol/L of butane and 1.20 mol/L of isobutane. Which way does it go?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Toward isobutane, because K is above 1"
+            },
+            {
+              "id": "b",
+              "label": "Toward butane, because Q is 3.0 and K is 2.0"
+            },
+            {
+              "id": "c",
+              "label": "It does not change, because there is already more isobutane"
+            },
+            {
+              "id": "d",
+              "label": "Toward isobutane, because Q is 0.33"
+            }
+          ],
+          "answer": "b",
+          "explanation": "Q = [isobutane] / [butane] = $\\frac{1.20}{0.40}$ = 3.0, which is above K = 2.0, so the mixture makes more butane until Q falls to K."
+        },
+        {
+          "id": "boss-tipper#b2",
+          "quest": "boss-tipper",
+          "question": "$\\ce{N2O4 <=> 2 NO2}$ is at equilibrium in a sealed vessel. The vessel is compressed to half its volume at the same temperature. What happens to K and to the amount of $\\ce{NO2}$?",
+          "options": [
+            {
+              "id": "a",
+              "label": "K stays the same and the $\\ce{NO2}$ amount falls"
+            },
+            {
+              "id": "b",
+              "label": "K doubles and the $\\ce{NO2}$ amount rises"
+            },
+            {
+              "id": "c",
+              "label": "K halves and the $\\ce{NO2}$ amount falls"
+            },
+            {
+              "id": "d",
+              "label": "K stays the same and the $\\ce{NO2}$ amount rises"
+            }
+          ],
+          "answer": "a",
+          "explanation": "Compressing doubles the pressure of both gases, which puts Q at twice K. The vessel moves toward $\\ce{N2O4}$, the side with fewer molecules, so $\\ce{NO2}$ falls. Only a change of temperature changes K."
+        }
+      ],
+      "worked": {
+        "id": "boss-tipper#w",
+        "quest": "boss-tipper",
+        "title": "Which Way a Mixture Goes",
+        "setup": "$\\ce{2 SO2 + O2 <=> 2 SO3}$ has K = 280 at 1000 K. A vessel holds 0.20 mol/L $\\ce{SO2}$, 0.10 mol/L $\\ce{O2}$ and 0.50 mol/L $\\ce{SO3}$. Find Q and say which way the mixture goes.",
+        "steps": [
+          {
+            "say": "Which expression is Q for this reaction?",
+            "kind": "choice",
+            "options": [
+              {
+                "id": "a",
+                "label": "$[\\ce{SO3}]^{2}$ / ($[\\ce{SO2}]^{2}$ $[\\ce{O2}]$)"
+              },
+              {
+                "id": "b",
+                "label": "$[\\ce{SO3}]$ / ($[\\ce{SO2}]$ $[\\ce{O2}]$)"
+              },
+              {
+                "id": "c",
+                "label": "($[\\ce{SO2}]^{2}$ $[\\ce{O2}]$) / $[\\ce{SO3}]^{2}$"
+              },
+              {
+                "id": "d",
+                "label": "2$[\\ce{SO3}]$ / (2$[\\ce{SO2}]$ $[\\ce{O2}]$)"
+              }
+            ],
+            "answer": "a",
+            "hint": "Products go on top and reactants below, each raised to its coefficient.",
+            "explain": "The 2 in front of $\\ce{SO2}$ and $\\ce{SO3}$ becomes a power, so Q = $[\\ce{SO3}]^{2}$ / ($[\\ce{SO2}]^{2}$ $[\\ce{O2}]$)."
+          },
+          {
+            "say": "What is $[\\ce{SO3}]^{2}$ for 0.50 mol/L of $\\ce{SO3}$?",
+            "kind": "number",
+            "answer": 0.25,
+            "calc": "0.50**2",
+            "unit": "$(\\text{mol}/\\text{L})^2$",
+            "tol": 0.01,
+            "hint": "Multiply 0.50 by itself.",
+            "explain": "$0.50^{2}$ = 0.25."
+          },
+          {
+            "say": "What is $[\\ce{SO2}]^{2}$ $[\\ce{O2}]$ for 0.20 mol/L $\\ce{SO2}$ and 0.10 mol/L $\\ce{O2}$?",
+            "kind": "number",
+            "answer": 0.004,
+            "calc": "0.20**2*0.10",
+            "unit": "$(\\text{mol}/\\text{L})^3$",
+            "tol": 0.01,
+            "hint": "Square the $\\ce{SO2}$ amount, then multiply by the $\\ce{O2}$ amount.",
+            "explain": "$0.20^{2}$ × 0.10 = $0.040 \\times 0.10$ = 0.0040."
+          },
+          {
+            "say": "What is Q?",
+            "kind": "number",
+            "answer": 62.5,
+            "calc": "0.50**2/(0.20**2*0.10)",
+            "unit": "",
+            "tol": 0.01,
+            "hint": "Divide the first result by the second.",
+            "explain": "Q = $\\frac{0.25}{0.0040}$ = 62.5."
+          },
+          {
+            "say": "Compare Q with K = 280. Which way does the mixture go?",
+            "kind": "choice",
+            "options": [
+              {
+                "id": "a",
+                "label": "Toward $\\ce{SO3}$, because Q is below K"
+              },
+              {
+                "id": "b",
+                "label": "Toward $\\ce{SO2}$ and $\\ce{O2}$, because Q is below K"
+              },
+              {
+                "id": "c",
+                "label": "Toward $\\ce{SO3}$, because Q is above K"
+              },
+              {
+                "id": "d",
+                "label": "It does not change"
+              }
+            ],
+            "answer": "a",
+            "hint": "A mixture moves until Q reaches K.",
+            "explain": "Q = 62.5 is below K = 280, so the mixture makes more $\\ce{SO3}$ until Q rises to K."
+          }
+        ],
+        "finish": "Calculate Q using the same expression as K, then compare Q to K: Q < K shifts forward, Q > K shifts backward."
       }
-     ],
-     "answer": "c",
-     "explanation": "Q = 0.60 / 0.60 = 1.0, which is below K, so the mixture makes more isobutane."
     }
-   ],
-   "worked": {
-    "id": "q3-q#w",
-    "quest": "q3-q",
-    "title": "Predicting Precipitation with Qsp",
-    "setup": "A chemist mixes 50.0 mL of 0.0200 M lead(II) nitrate, Pb(NO₃)₂, with 50.0 mL of 0.0100 M sodium iodide, NaI, at 25 °C. The solubility product constant Ksp for PbI₂ is 9.80 × 10⁻⁹. Determine the ion quotient Qsp and predict whether a precipitate of PbI₂(s) forms.",
-    "steps": [
-     {
-      "say": "What is the total volume of the mixture in litres?",
-      "kind": "number",
-      "answer": 0.1,
-      "calc": "(50.0 + 50.0) / 1000",
-      "unit": "L",
-      "tol": 0.01,
-      "hint": "Add the two solution volumes in mL and convert to litres.",
-      "explain": "50.0 mL + 50.0 mL = 100.0 mL = 0.100 L."
-     },
-     {
-      "say": "What is the diluted concentration of Pb²⁺ ions immediately upon mixing, in mol/L?",
-      "kind": "number",
-      "answer": 0.01,
-      "calc": "0.0200 * 50.0 / 100.0",
-      "unit": "M",
-      "tol": 0.01,
-      "hint": "Use M₁V₁ = M₂V₂, where the volume doubles.",
-      "explain": "[Pb²⁺] = (0.0200 M × 50.0 mL) ÷ 100.0 mL = 0.0100 M."
-     },
-     {
-      "say": "What is the diluted concentration of I⁻ ions immediately upon mixing, in mol/L?",
-      "kind": "number",
-      "answer": 0.005,
-      "calc": "0.0100 * 50.0 / 100.0",
-      "unit": "M",
-      "tol": 0.01,
-      "hint": "Use M₁V₁ = M₂V₂, where the volume doubles.",
-      "explain": "[I⁻] = (0.0100 M × 50.0 mL) ÷ 100.0 mL = 0.00500 M."
-     },
-     {
-      "say": "Which expression gives the ion product quotient, Qsp, for PbI₂(s) ⇌ Pb²⁺(aq) + 2 I⁻(aq)?",
-      "kind": "choice",
-      "options": [
-       {
-        "id": "a",
-        "label": "[Pb²⁺][I⁻]²"
-       },
-       {
-        "id": "b",
-        "label": "[Pb²⁺][I⁻]"
-       },
-       {
-        "id": "c",
-        "label": "[Pb²⁺]²[I⁻]"
-       }
-      ],
-      "answer": "a",
-      "hint": "Each ion concentration is raised to its stoichiometric coefficient in the dissolution equation.",
-      "explain": "Qsp = [Pb²⁺][I⁻]², because dissolving one formula unit of PbI₂ releases two iodide ions."
-     },
-     {
-      "say": "What is the numerical value of Qsp for this mixture?",
-      "kind": "number",
-      "answer": 2.5e-7,
-      "calc": "0.0100 * (0.00500 ** 2)",
-      "unit": "",
-      "tol": 0.01,
-      "hint": "Multiply [Pb²⁺] by [I⁻] squared: 0.0100 × (0.00500)².",
-      "explain": "Qsp = (0.0100)(0.00500)² = (0.0100)(2.50 × 10⁻⁵) = 2.50 × 10⁻⁷."
-     },
-     {
-      "say": "Comparing Qsp (2.50 × 10⁻⁷) with Ksp (9.80 × 10⁻⁹), what happens?",
-      "kind": "choice",
-      "options": [
-       {
-        "id": "a",
-        "label": "A precipitate forms because Qsp > Ksp"
-       },
-       {
-        "id": "b",
-        "label": "No precipitate forms because Qsp < Ksp"
-       },
-       {
-        "id": "c",
-        "label": "No precipitate forms because Qsp = Ksp"
-       }
-      ],
-      "answer": "a",
-      "hint": "When the ion product exceeds Ksp, the solution is supersaturated.",
-      "explain": "Because Qsp (2.50 × 10⁻⁷) is greater than Ksp (9.80 × 10⁻⁹), the solution cannot hold all the dissolved ions, so PbI₂(s) precipitates until Qsp equals Ksp."
-     }
-    ],
-    "finish": "When mixing solutions, calculate the diluted concentrations first, evaluate Qsp, and compare to Ksp: if Qsp exceeds Ksp, a precipitate will form."
-   }
-  },
-  "boss-tipper": {
-   "problems": [
-    {
-     "id": "boss-tipper#b1",
-     "quest": "boss-tipper",
-     "question": "Butane ⇌ isobutane has K = 2.0 at 47 °C. A mixture holds 0.40 mol/L of butane and 1.20 mol/L of isobutane. Which way does it go?",
-     "options": [
-      {
-       "id": "a",
-       "label": "Toward isobutane, because K is above 1"
-      },
-      {
-       "id": "b",
-       "label": "Toward butane, because Q is 3.0 and K is 2.0"
-      },
-      {
-       "id": "c",
-       "label": "It does not change, because there is already more isobutane"
-      },
-      {
-       "id": "d",
-       "label": "Toward isobutane, because Q is 0.33"
-      }
-     ],
-     "answer": "b",
-     "explanation": "Q = [isobutane] / [butane] = 1.20 / 0.40 = 3.0, which is above K = 2.0, so the mixture makes more butane until Q falls to K."
-    },
-    {
-     "id": "boss-tipper#b2",
-     "quest": "boss-tipper",
-     "question": "N₂O₄ ⇌ 2 NO₂ is at equilibrium in a sealed vessel. The vessel is compressed to half its volume at the same temperature. What happens to K and to the amount of NO₂?",
-     "options": [
-      {
-       "id": "a",
-       "label": "K stays the same and the NO₂ amount falls"
-      },
-      {
-       "id": "b",
-       "label": "K doubles and the NO₂ amount rises"
-      },
-      {
-       "id": "c",
-       "label": "K halves and the NO₂ amount falls"
-      },
-      {
-       "id": "d",
-       "label": "K stays the same and the NO₂ amount rises"
-      }
-     ],
-     "answer": "a",
-     "explanation": "Compressing doubles the pressure of both gases, which puts Q at twice K. The vessel moves toward N₂O₄, the side with fewer molecules, so NO₂ falls. Only a change of temperature changes K."
-    }
-   ],
-   "worked": {
-    "id": "boss-tipper#w",
-    "quest": "boss-tipper",
-    "title": "Which Way a Mixture Goes",
-    "setup": "2 SO₂ + O₂ ⇌ 2 SO₃ has K = 280 at 1000 K. A vessel holds 0.20 mol/L SO₂, 0.10 mol/L O₂ and 0.50 mol/L SO₃. Find Q and say which way the mixture goes.",
-    "steps": [
-     {
-      "say": "Which expression is Q for this reaction?",
-      "kind": "choice",
-      "options": [
-       {
-        "id": "a",
-        "label": "[SO₃]² / ([SO₂]² [O₂])"
-       },
-       {
-        "id": "b",
-        "label": "[SO₃] / ([SO₂] [O₂])"
-       },
-       {
-        "id": "c",
-        "label": "([SO₂]² [O₂]) / [SO₃]²"
-       },
-       {
-        "id": "d",
-        "label": "2[SO₃] / (2[SO₂] [O₂])"
-       }
-      ],
-      "answer": "a",
-      "hint": "Products go on top and reactants below, each raised to its coefficient.",
-      "explain": "The 2 in front of SO₂ and SO₃ becomes a power, so Q = [SO₃]² / ([SO₂]² [O₂])."
-     },
-     {
-      "say": "What is [SO₃]² for 0.50 mol/L of SO₃?",
-      "kind": "number",
-      "answer": 0.25,
-      "calc": "0.50**2",
-      "unit": "(mol/L)²",
-      "tol": 0.01,
-      "hint": "Multiply 0.50 by itself.",
-      "explain": "0.50² = 0.25."
-     },
-     {
-      "say": "What is [SO₂]² [O₂] for 0.20 mol/L SO₂ and 0.10 mol/L O₂?",
-      "kind": "number",
-      "answer": 0.004,
-      "calc": "0.20**2*0.10",
-      "unit": "(mol/L)³",
-      "tol": 0.01,
-      "hint": "Square the SO₂ amount, then multiply by the O₂ amount.",
-      "explain": "0.20² × 0.10 = 0.040 × 0.10 = 0.0040."
-     },
-     {
-      "say": "What is Q?",
-      "kind": "number",
-      "answer": 62.5,
-      "calc": "0.50**2/(0.20**2*0.10)",
-      "unit": "",
-      "tol": 0.01,
-      "hint": "Divide the first result by the second.",
-      "explain": "Q = 0.25 / 0.0040 = 62.5."
-     },
-     {
-      "say": "Compare Q with K = 280. Which way does the mixture go?",
-      "kind": "choice",
-      "options": [
-       {
-        "id": "a",
-        "label": "Toward SO₃, because Q is below K"
-       },
-       {
-        "id": "b",
-        "label": "Toward SO₂ and O₂, because Q is below K"
-       },
-       {
-        "id": "c",
-        "label": "Toward SO₃, because Q is above K"
-       },
-       {
-        "id": "d",
-        "label": "It does not change"
-       }
-      ],
-      "answer": "a",
-      "hint": "A mixture moves until Q reaches K.",
-      "explain": "Q = 62.5 is below K = 280, so the mixture makes more SO₃ until Q rises to K."
-     }
-    ],
-    "finish": "Calculate Q using the same expression as K, then compare Q to K: Q < K shifts forward, Q > K shifts backward."
-   }
   }
- }
 }

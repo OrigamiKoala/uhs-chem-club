@@ -17,6 +17,7 @@
  */
 
 import { esc } from './layout.js';
+import { renderMath, hasMath, stripMath } from './math.js';
 import { checkStep, answerText } from '../learn/worked.js';
 import { toggleCalculator, CALC_ICON } from './calculator.js';
 
@@ -32,6 +33,7 @@ const NUM = String.raw`[−-]?\d+(?:[.,]\d+)*(?:\s?×\s?10[⁻⁺]?[⁰¹²³⁴
 const UNIT = String.raw`(?:°C|%|mmHg|kJ\/mol|J\/s|J\/\(g·°C\)|J\/°C|g\/mol|g\/mL|M⁻¹·cm⁻¹|mol⁻¹|s⁻¹|mL|nm|pm|cm|atm|kJ|mol|J|g|L|M|K|W|V|s)(?![A-Za-z])`;
 const FIGURE = new RegExp(String.raw`(${NUM}\s?${UNIT}|(?<==\s)${NUM})`, 'g');
 function figures(text) {
+  if (hasMath(text)) return renderMath(text);
   return esc(text).replace(FIGURE, '<span class="bp-fig">$1</span>');
 }
 
@@ -76,11 +78,11 @@ export function mountWorked(host, problem, { onDone, onLeave } = {}) {
       <li class="bp-step is-done${d.revealed ? ' is-revealed' : ''}">
         <span class="bp-node" aria-hidden="true">${k + 1}</span>
         <div class="bp-step-body">
-          ${d.step.beat ? `<span class="bp-beat">${esc(d.step.beat)}</span>` : ''}
-          <p class="bp-q">${esc(d.step.say)}</p>
+          ${d.step.beat ? `<span class="bp-beat">${renderMath(d.step.beat)}</span>` : ''}
+          <p class="bp-q">${renderMath(d.step.say)}</p>
           <div class="bp-result">
-            <span class="bp-val">${esc(answerText(d.step))}</span>
-            <p class="bp-how">${esc(d.step.explain)}</p>
+            <span class="bp-val">${renderMath(answerText(d.step))}</span>
+            <p class="bp-how">${renderMath(d.step.explain)}</p>
           </div>
         </div>
       </li>`;
@@ -96,33 +98,33 @@ export function mountWorked(host, problem, { onDone, onLeave } = {}) {
           const right = shown && o.id === step.answer;
           const wrong = wrongPicks.includes(o.id);
           return `<button type="button" class="bp-opt${right ? ' is-right' : ''}${wrong ? ' is-wrong' : ''}" data-pick="${esc(o.id)}"${shown || wrong ? ' disabled' : ''}>
-            <span class="bp-opt-key" aria-hidden="true">${esc(o.id.toUpperCase())}</span><span>${esc(o.label)}</span>
+            <span class="bp-opt-key" aria-hidden="true">${esc(o.id.toUpperCase())}</span><span>${renderMath(o.label)}</span>
           </button>`;
         }).join('')}
       </div>`;
     } else {
       input = `<div class="bp-entry">
         <label class="bp-field${shown ? ' is-right' : ''}">
-          <span class="sr-only">Your answer${step.unit ? ` in ${esc(step.unit)}` : ''}</span>
-          <input type="text" inputmode="decimal" autocomplete="off" spellcheck="false" class="bp-input" id="bp-num" value="${esc(shown ? answerText({ ...step, unit: '' }) : typed)}"${shown ? ' disabled' : ''}>
-          ${step.unit ? `<span class="bp-unit" aria-hidden="true">${esc(step.unit)}</span>` : ''}
+          <span class="sr-only">Your answer${step.unit ? ` in ${esc(stripMath(step.unit))}` : ''}</span>
+          <input type="text" inputmode="decimal" autocomplete="off" spellcheck="false" class="bp-input" id="bp-num" value="${esc(shown ? stripMath(answerText({ ...step, unit: '' })) : typed)}"${shown ? ' disabled' : ''}>
+          ${step.unit ? `<span class="bp-unit" aria-hidden="true">${renderMath(step.unit)}</span>` : ''}
         </label>
         ${shown ? '' : '<button type="button" class="btn-primary bp-check" id="bp-check">Check</button>'}
       </div>`;
     }
 
     const feedback = shown
-      ? `<div class="bp-verdict is-right">${ICON.check}<p><strong>${esc(answerText(step))}.</strong> ${esc(step.explain)}</p></div>`
+      ? `<div class="bp-verdict is-right">${ICON.check}<p><strong>${renderMath(answerText(step))}.</strong> ${renderMath(step.explain)}</p></div>`
       : note
-        ? `<div class="bp-verdict${misses ? ' is-miss' : ''}">${misses ? ICON.cross : ''}<p>${misses ? '<strong>Hint.</strong> ' : ''}${esc(note)}</p></div>`
+        ? `<div class="bp-verdict${misses ? ' is-miss' : ''}">${misses ? ICON.cross : ''}<p>${misses ? '<strong>Hint.</strong> ' : ''}${renderMath(note)}</p></div>`
         : '';
 
     return `
       <li class="bp-step is-current" aria-current="step">
         <span class="bp-node" aria-hidden="true">${i + 1}</span>
         <div class="bp-step-body">
-          ${step.beat ? `<span class="bp-beat">${esc(step.beat)}</span>` : ''}
-          <h3 class="bp-q bp-q-now" id="bp-q-now">${esc(step.say)}</h3>
+          ${step.beat ? `<span class="bp-beat">${renderMath(step.beat)}</span>` : ''}
+          <h3 class="bp-q bp-q-now" id="bp-q-now">${renderMath(step.say)}</h3>
           ${input}
           <div class="bp-feedback" role="status" aria-live="polite">${feedback}</div>
           <div class="bp-keys">
@@ -137,7 +139,7 @@ export function mountWorked(host, problem, { onDone, onLeave } = {}) {
     return `
       <li class="bp-step is-ahead">
         <span class="bp-node" aria-hidden="true">${k + 1}</span>
-        <div class="bp-step-body">${step.beat ? `<span class="bp-beat">${esc(step.beat)}</span>` : '<span class="bp-ahead-bar"></span>'}</div>
+        <div class="bp-step-body">${step.beat ? `<span class="bp-beat">${renderMath(step.beat)}</span>` : '<span class="bp-ahead-bar"></span>'}</div>
       </li>`;
   }
 
@@ -147,8 +149,8 @@ export function mountWorked(host, problem, { onDone, onLeave } = {}) {
         <span class="bp-node" aria-hidden="true">${ICON.check}</span>
         <div class="bp-step-body">
           <h3 class="bp-q bp-q-now" id="bp-q-now">Result</h3>
-          <p class="bp-finish">${esc(problem.finish)}</p>
-          ${problem.takeaway ? `<div class="bp-note"><span class="bp-label">Pattern</span><p>${esc(problem.takeaway)}</p></div>` : ''}
+          <p class="bp-finish">${renderMath(problem.finish)}</p>
+          ${problem.takeaway ? `<div class="bp-note"><span class="bp-label">Pattern</span><p>${renderMath(problem.takeaway)}</p></div>` : ''}
           <div class="bp-keys"><button type="button" class="btn-primary" data-done>Done</button></div>
         </div>
       </li>`;
@@ -165,7 +167,7 @@ export function mountWorked(host, problem, { onDone, onLeave } = {}) {
       <div class="bp-worked${retry ? ' is-retry' : ''}" data-tier="${tier}">
         <header class="bp-bar">
           <div class="bp-id">
-            <h2 class="bp-title" id="bp-title">${esc(problem.title)}</h2>
+            <h2 class="bp-title" id="bp-title">${renderMath(problem.title)}</h2>
             <p class="bp-where">${esc(tierLine(problem))}</p>
           </div>
           <div class="bp-tools">
@@ -179,7 +181,7 @@ export function mountWorked(host, problem, { onDone, onLeave } = {}) {
             <summary class="bp-brief-tab"><span class="bp-label">Problem</span></summary>
             <div class="bp-brief-inner">
               <p class="bp-setup">${figures(problem.setup)}</p>
-              ${problem.strategy ? `<div class="bp-note"><span class="bp-label">Approach</span><p>${esc(problem.strategy)}</p></div>` : ''}
+              ${problem.strategy ? `<div class="bp-note"><span class="bp-label">Approach</span><p>${renderMath(problem.strategy)}</p></div>` : ''}
             </div>
           </details>
           <div class="bp-work">

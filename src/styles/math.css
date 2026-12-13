@@ -1,0 +1,98 @@
+/* ===================================================================
+   AVALON — Seamless LaTeX & Chemistry Typography (KaTeX)
+   ===================================================================
+   Makes KaTeX output indistinguishable from surrounding Avalon text:
+   same Quantico font, exact 1em sizing, inherited color, transparent
+   background, and case-preserved chemical symbols.
+   =================================================================== */
+
+@import "katex/dist/katex.min.css";
+
+.katex {
+  font-family: var(--font-main), sans-serif;
+  font-size: 1em;
+  font-weight: inherit;
+  line-height: inherit;
+  color: inherit;
+  background: transparent;
+  text-transform: none;
+  letter-spacing: normal;
+  white-space: nowrap;
+}
+
+.katex .katex-html {
+  color: inherit;
+  background: transparent;
+}
+
+/* Keep Latin letters, numerals, operators, and chemical formulas in Avalon's UI font,
+   while leaving KaTeX's stretched delimiters, radicals, and AMS glyphs intact. */
+.katex .mord:not(.amsrm):not(.mathbb):not(.mathcal):not(.mathfrak):not(.delimsizing),
+.katex .mbin,
+.katex .mrel,
+.katex .mop:not(.op-symbol),
+.katex .mpunct,
+.katex .mopen:not(.delimsizing),
+.katex .mclose:not(.delimsizing),
+.katex .minner:not(.delimsizing),
+.katex .mathrm,
+.katex .text,
+.katex .textrm,
+.katex .textsf,
+.katex .mathsf {
+  font-family: var(--font-main), sans-serif;
+}
+
+/* Italic math variables use Quantico Italic so they match Avalon's typography. */
+.katex .mathnormal,
+.katex .mathit,
+.katex .textit {
+  font-family: var(--font-main), sans-serif;
+  font-style: italic;
+}
+
+.katex .mathbf,
+.katex .textbf {
+  font-family: var(--font-main), sans-serif;
+  font-weight: 700;
+}
+
+.katex .mathtt,
+.katex .texttt {
+  font-family: var(--font-mono), monospace;
+}
+
+/* Fraction bars inherit the exact surrounding ink color and crisp hairline weight. */
+.katex .mfrac .frac-line {
+  border-bottom-color: currentColor;
+  min-height: 1px;
+}
+
+/* Keep display equations flush and unboxed — part of the plate, never a separate card. */
+.katex-display {
+  display: block;
+  margin: 0.4em 0;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  text-align: left;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.katex-display > .katex {
+  text-align: left;
+  white-space: nowrap;
+}
+
+/* Ensure inline stacked fractions inside prompts/buttons never clip vertically. */
+.lq-prompt-body .katex,
+.lq-prompt-strip .katex,
+.lq-hint-text .katex,
+.lq-reward-body .katex,
+.lq-brief-text .katex,
+.lq-brief-worked .katex,
+.lq-tour-text .katex,
+.lq-pick .katex {
+  vertical-align: baseline;
+}

@@ -137,23 +137,23 @@ export const STAGES = [
       intent: 'The Leach holds three flasks up to its meter, each at a temperature of its own.'
     },
     hints: [
-      'Look at each flask’s pH and ion counter (H₃O⁺ vs OH⁻).',
-      'Compare each flask’s H₃O⁺ and OH⁻ concentrations on the ion counter.',
-      'Neutral means [H₃O⁺] equals [OH⁻], even when temperature shifts pH away from 7.'
+      'Look at each flask’s pH and ion counter ($\\ce{H3O+}$ vs $\\ce{OH-}$).',
+      'Compare each flask’s $\\ce{H3O+}$ and $\\ce{OH-}$ concentrations on the ion counter.',
+      'Neutral means $[\\ce{H3O+}]$ equals $[\\ce{OH-}]$, even when temperature shifts pH away from 7.'
     ],
     check(state) {
       const v = dialValue(state.table, 'pick');
       if (v === 4) return { ok: false, notYet: true, msg: 'Pick an option on the list.' };
       if (v === P1_PICK) return { ok: true };
       const f = P1_FLASKS[v - 1]; const s = p1Sol(f);
-      return { ok: false, msg: `The ${f.name} flask reads ${fmt(s.pH, 2)}, with ${sci(s.h, 2)} M H₃O⁺ and ${sci(s.oh, 2)} M OH⁻.` };
+      return { ok: false, msg: `The ${f.name} flask reads ${fmt(s.pH, 2)}, with ${sci(s.h, 2)} M $\\ce{H3O+}$ and ${sci(s.oh, 2)} M $\\ce{OH-}$.` };
     },
     get reward() {
       const w = p1Sol(P1_FLASKS[1]); const b = p1Sol(P1_FLASKS[2]);
       return {
-        log: 'Only the warm water held equal H₃O⁺ and OH⁻.',
+        log: 'Only the warm water held equal $\\ce{H3O+}$ and $\\ce{OH-}$.',
         title: 'Neutral Is Equal Amounts',
-        body: `Both warm water and the dilute acid read pH ${fmt(w.pH, 2)}, while the warm base read ${fmt(b.pH, 2)}, yet only warm water held equal H₃O⁺ and OH⁻. Neutral means equal ions, not pH 7.`
+        body: `Both warm water and the dilute acid read pH ${fmt(w.pH, 2)}, while the warm base read ${fmt(b.pH, 2)}, yet only warm water held equal $\\ce{H3O+}$ and $\\ce{OH-}$. Neutral means equal ions, not pH 7.`
       };
     }
   },
@@ -184,7 +184,7 @@ export const STAGES = [
     hints: [
       'Look at each flask’s concentration and ionized count in its window.',
       'Compare both the concentration and the fraction ionized in each flask.',
-      'Lower pH means higher [H₃O⁺], which depends on concentration times fraction ionized.'
+      'Lower pH means higher $[\\ce{H3O+}]$, which depends on concentration times fraction ionized.'
     ],
     check(state) {
       const order = state.table.zones.rail.order.map(id => id.slice(2));
@@ -201,7 +201,7 @@ export const STAGES = [
       return {
         log: 'The most dilute acid had the largest share of ions, not the lowest pH.',
         title: 'Concentration vs. Share Ionized',
-        body: `Formic acid is pH ${p.formic}, acetic acid ${p.acetic}, and hydrofluoric acid ${p.hf}. HF had the largest share of molecules split into ions, but it was the most dilute, so it made the least H₃O⁺ overall.`
+        body: `Formic acid is pH ${p.formic}, acetic acid ${p.acetic}, and hydrofluoric acid ${p.hf}. $\\ce{HF}$ had the largest share of molecules split into ions, but it was the most dilute, so it made the least $\\ce{H3O+}$ overall.`
       };
     }
   },
@@ -218,7 +218,7 @@ export const STAGES = [
       const trays = [['acidic', 'Acidic', 24], ['neutral', 'Neutral', 72], ['basic', 'Basic', 120]].map(([id, label, x]) => ({ id, label, at: { x, y: 80 }, size: { w: 44, h: 30 }, cell: 42, cellH: 10 }));
       return phTable({
         pieces: [meterPiece('meter', { x: 162, y: 40 }), ...P3_SALTS.map((s, i) => tag(`c-${s.key}`, s.name, { x: 24 + i * 46, y: 50 }))],
-        fixtures: [...fl.map(f => f.fixture), plaqueFixture('parents', 'Strong acids and bases', { x: 166, y: 80 }, ['Acids: HCl, HNO₃', 'Bases: NaOH, KOH'], { w: 44 })],
+        fixtures: [...fl.map(f => f.fixture), plaqueFixture('parents', 'Strong acids and bases', { x: 166, y: 80 }, ['Acids: $\\ce{HCl}$, $\\ce{HNO3}$', 'Bases: $\\ce{NaOH}$, $\\ce{KOH}$'], { w: 44 })],
         zones: { trays, slots: fl.filter(f => f.slot).map(f => f.slot) }
       }, { w: 192, h: 104 });
     })(),
@@ -259,7 +259,7 @@ export const STAGES = [
     id: 'p4-dye',
     title: 'Phase 4 · The Dosing Run',
     choice: { slot: 'dye', options: ['c-methylOrange', 'c-methylRed', 'c-bromothymol', 'c-phenolphthalein'] },
-    prompt: 'When HCl is poured into the ammonia flask, which indicator changes color at equivalence?',
+    prompt: 'When $\\ce{HCl}$ is poured into the ammonia flask, which indicator changes color at equivalence?',
     widget,
     table: phTable({
       pieces: DYES.map((id, i) => tag(`c-${id}`, INDICATORS[id].name[0].toUpperCase() + INDICATORS[id].name.slice(1), { x: 112, y: 12 + i * 17 })),
@@ -277,7 +277,7 @@ export const STAGES = [
       intent: 'The Leach doses a vat of ammonia from a tube of acid.'
     },
     hints: [
-      'Watch the pH readout and the four indicator tubes as HCl is poured.',
+      'Watch the pH readout and the four indicator tubes as $\\ce{HCl}$ is poured.',
       'Compare the volume where each indicator changes color with the equivalence volume.',
       'Look for the indicator that changes color right across the steep pH drop at equivalence.'
     ],
@@ -311,7 +311,7 @@ export const STAGES = [
       const a = flaskAt(mixFixture, 'f1', 24, 1, { title: '100 acetic acid, 100 acetate', ...P5_REF[0], pour: false });
       const b = flaskAt(mixFixture, 'f2', 70, 1, { title: '10 acetic acid, 100 acetate', ...P5_REF[1], pour: false });
       return phTable({
-        fixtures: [a.fixture, b.fixture, plaqueFixture('plate', 'Acetic acid', { x: 120, y: 16 }, [`pKa ${fmt(P5_PKA, 2)}`, `Target pH ${fmt(P5_TARGET, 2)}`, 'pH = pKa + log(ratio)'], { w: 46 })]
+        fixtures: [a.fixture, b.fixture, plaqueFixture('plate', 'Acetic acid', { x: 120, y: 16 }, [`$\\text{p}K_a = ${fmt(P5_PKA, 2)}$`, `Target pH ${fmt(P5_TARGET, 2)}`, '$\\text{pH} = \\text{p}K_a + \\log(\\text{ratio})$'], { w: 46 })]
       }, { w: 184, h: 52 });
     })(),
     foes: LEACH_FOE,
@@ -321,9 +321,9 @@ export const STAGES = [
       intent: 'The Leach mixes acid and salt in a flask and wants it held at one pH.'
     },
     hints: [
-      'Look at the pKa and target pH on the plate alongside the two reference flasks.',
-      'Compare the target pH with the pKa to see whether you need more acetate or more acetic acid.',
-      'Subtract pKa from the target pH, then raise 10 to that power to get the ratio.'
+      'Look at the $\\text{p}K_a$ and target pH on the plate alongside the two reference flasks.',
+      'Compare the target pH with the $\\text{p}K_a$ to see whether you need more acetate or more acetic acid.',
+      'Subtract $\\text{p}K_a$ from the target pH, then raise 10 to that power to get the ratio.'
     ],
     check(state) {
       const v = entryNumber(state.table, 'ratio');
@@ -331,14 +331,14 @@ export const STAGES = [
       if (!(v > 0)) return { ok: false, msg: 'A ratio of concentrations must be greater than zero.' };
       const got = p5PH(100, 100 * v);
       if (within(got, P5_TARGET, P5_TOL + 1e-9)) return { ok: true };
-      return { ok: false, msg: `A flask with ratio ${v} (acetate ÷ acetic acid) reads ${fmt(got, 2)}, and the target is ${fmt(P5_TARGET, 2)}.` };
+      return { ok: false, msg: `A flask with ratio ${v} ($\\frac{\\text{acetate}}{\\text{acetic acid}}$) reads ${fmt(got, 2)}, and the target is ${fmt(P5_TARGET, 2)}.` };
     },
     get reward() {
       const r = ratioForPH(P5_PKA, P5_TARGET);
       return {
-        log: 'The ratio came from the distance above the pKa.',
+        log: 'The ratio came from the distance above the $\\text{p}K_a$.',
         title: 'A Buffer to Order',
-        body: `pH ${fmt(P5_TARGET, 2)} is ${fmt(P5_TARGET - P5_PKA, 2)} above the pKa, so the acetate-to-acetic-acid ratio is 10^${fmt(P5_TARGET - P5_PKA, 2)} = ${fmt(r, 2)}.`
+        body: `pH ${fmt(P5_TARGET, 2)} is ${fmt(P5_TARGET - P5_PKA, 2)} above the $\\text{p}K_a$, so the acetate-to-acetic-acid ratio is $10^{${fmt(P5_TARGET - P5_PKA, 2)}} = ${fmt(r, 2)}$.`
       };
     }
   }

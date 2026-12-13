@@ -138,14 +138,14 @@ export const STAGES = [
       title: 'Using Charles\'s Law',
       briefing: {
         speaker: 'Vess',
-        body: 'At constant pressure, volume divided by kelvin temperature stays constant (V₁ ÷ T₁ = V₂ ÷ T₂). Always use kelvin, never Celsius—Celsius can be 0 or negative, which would give zero or negative values.'
+        body: 'At constant pressure, volume divided by kelvin temperature stays constant ($\\frac{V_1}{T_1} = \\frac{V_2}{T_2}$). Always use kelvin, never Celsius—Celsius can be 0 or negative, which would give zero or negative values.'
       },
       prompt: 'What volume would this gas fill at 327 °C?',
       entry: { id: 'ans', label: 'Volume at 327 °C', unit: 'L' },
       widget,
       table: gasTable({ fixtures: [r] }),
       hints: [
-        'Convert 327 °C to kelvin first using K = °C + 273.',
+        'Convert 327 °C to kelvin first using $\\text{K} = {}^\\circ\\text{C} + 273$.',
         'Check that volume divided by kelvin temperature stays constant at every Heater setting.',
         'Compare 300 K with 600 K and scale the cylinder\'s 300 K volume by that same factor.'
       ],
@@ -161,7 +161,7 @@ export const STAGES = [
       reward: {
         log: 'Volume divided by kelvin stayed constant.',
         title: 'Using Charles\'s Law',
-        body: '327 °C is 600 K (twice 300 K), and volume ÷ kelvin stays about 0.082 L per K, so at 600 K the gas fills about 49 L.'
+        body: '327 °C is 600 K (twice 300 K), and $\\frac{\\text{volume}}{\\text{kelvin}}$ stays about 0.082 L per K, so at 600 K the gas fills about 49 L.'
       }
     };
   })(),
@@ -259,7 +259,7 @@ export const STAGES = [
       reward: {
         log: 'Volume and temperature changes multiply pressure by 9.',
         title: 'Two Changes at Once',
-        body: 'Cutting volume to a third multiplies pressure by 3, and tripling kelvin temperature (300 K to 900 K) multiplies it by 3 again: 3 × 3 = 9.',
+        body: 'Cutting volume to a third multiplies pressure by 3, and tripling kelvin temperature (300 K to 900 K) multiplies it by 3 again: $3 \\times 3 = 9$.',
         last: true
       }
     };

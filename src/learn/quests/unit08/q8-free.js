@@ -61,7 +61,7 @@ const PANS2 = [{ id: 'p1', dG: -3 }, { id: 'p2', dG: 8 }, { id: 'p3', dG: 2 }];
 /** The hill under stage 2 is of a reaction none of the cards names, so it shows why without matching a card. */
 const HILL_DG = -6;
 const CARD_OF = { p1: 'tm3', p2: 't8', p3: 't2' };
-const CARD_LABEL = { tm3: 'ΔG° −3 kJ/mol', t8: 'ΔG° +8 kJ/mol', t2: 'ΔG° +2 kJ/mol' };
+const CARD_LABEL = { tm3: '$\\Delta G^\\circ = -3\\text{ kJ/mol}$', t8: '$\\Delta G^\\circ = +8\\text{ kJ/mol}$', t2: '$\\Delta G^\\circ = +2\\text{ kJ/mol}$' };
 const read2 = dG => settledAt(MODEL_PAN, dG, T_BENCH);
 
 // Stage 3: two vessels to read K from, then the figure past them.
@@ -96,15 +96,15 @@ export const STAGES = [
   /* ---------------------------------------------------------------- 1 */
   {
     id: 's1-predict',
-    title: 'A Positive ΔG°',
+    title: 'A Positive $\\Delta G^\\circ$',
     choice: { slot: 'guess', options: ['none', 'little', 'even', 'most'] },
     // A PREDICT STAGE: the vessels are not on the table. The guess is made here and comes back with the test.
     predict: true,
     briefing: {
       speaker: 'Vess',
-      body: 'Free energy change (ΔG° = ΔH − TΔS) balances heat change (ΔH) against how much particles spread out (entropy, TΔS). Negative ΔG° favors products.'
+      body: 'Free energy change ($\\Delta G^\\circ = \\Delta H - T\\Delta S$) balances heat change ($\\Delta H$) against how much particles spread out (entropy, $T\\Delta S$). Negative $\\Delta G^\\circ$ favors products.'
     },
-    prompt: `Starting with only reactant and ΔG° = +${DG_PREDICT} kJ/mol, what does the vessel at equilibrium hold?`,
+    prompt: `Starting with only reactant and $\\Delta G^\\circ = +${DG_PREDICT}\\text{ kJ/mol}$, what does the vessel at equilibrium hold?`,
     widget,
     table: pansTable({
       pieces: [
@@ -113,12 +113,12 @@ export const STAGES = [
         note('even', GUESS.even, { x: 30, y: 36 }),
         note('most', GUESS.most, { x: 78, y: 36 })
       ],
-      fixtures: [clipFixture('clip', { x: 124, y: 55 }, 'hill', { title: 'ΔG° and the wells', dG: -4, h: 32 })],
+      fixtures: [clipFixture('clip', { x: 124, y: 55 }, 'hill', { title: '$\\Delta G^\\circ$ and the wells', dG: -4, h: 32 })],
       zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 124, y: 24 }, size: { w: 46, h: 16 } }] }
     }, { h: 78 }),
     hints: [
-      'Look at the two-well animation and notice what negative vs positive ΔG° means.',
-      'Think about what a positive ΔG° means for how much product forms.',
+      'Look at the two-well animation and notice what negative vs positive $\\Delta G^\\circ$ means.',
+      'Think about what a positive $\\Delta G^\\circ$ means for how much product forms.',
       'Pick the prediction that best matches what you expect once the vessel reaches equilibrium.'
     ],
     check(state) {
@@ -133,17 +133,17 @@ export const STAGES = [
     reward: {
       log: 'Prediction locked in.',
       title: 'Prediction',
-      body: 'Next, we bring three vessels to equilibrium and match each one to its ΔG° card.'
+      body: 'Next, we bring three vessels to equilibrium and match each one to its $\\Delta G^\\circ$ card.'
     }
   },
 
   /* ---------------------------------------------------------------- 2 */
   {
     id: 's2-sign',
-    title: 'ΔG° and Where Equilibrium Lies',
+    title: '$\\Delta G^\\circ$ and Where Equilibrium Lies',
     get prompt() {
       const g = recall(QUEST_KEY);
-      return g && GUESS[g] ? `You predicted "${GUESS[g]}". Which ΔG° belongs to which vessel?` : 'Which ΔG° belongs to which vessel?';
+      return g && GUESS[g] ? `You predicted "${GUESS[g]}". Which $\\Delta G^\\circ$ belongs to which vessel?` : 'Which $\\Delta G^\\circ$ belongs to which vessel?';
     },
     widget,
     table: pansTable({
@@ -164,12 +164,12 @@ export const STAGES = [
     hints: [
       'Look at the equilibrium product and reactant bars on all three vessels, and at the hill below them.',
       'On the hill, compare how crowded each well is with how deep it sits, and count the climbs each way.',
-      'Climbs out of a deep well are rarer, so the deeper side keeps more molecules; ΔG° is how much deeper the product well is.'
+      'Climbs out of a deep well are rarer, so the deeper side keeps more molecules; $\\Delta G^\\circ$ is how much deeper the product well is.'
     ],
     check(state) {
       const t = state.table;
       const laid = PANS2.map((p, i) => pieceIn(t, `s${i + 1}`));
-      if (laid.some(c => !c)) return { ok: false, notYet: true, msg: 'Place a ΔG° card under each vessel.' };
+      if (laid.some(c => !c)) return { ok: false, notYet: true, msg: 'Place a $\\Delta G^\\circ$ card under each vessel.' };
       const bad = PANS2.findIndex((p, i) => laid[i].id !== CARD_OF[p.id]);
       if (bad < 0) return { ok: true };
       const r = read2(PANS2[bad].dG);
@@ -180,9 +180,9 @@ export const STAGES = [
       const r8 = read2(DG_PREDICT);
       const verdict = !g || !GUESS[g] ? '' : g === 'little' ? `Your prediction matched: the +${DG_PREDICT} vessel held ${amt(r8.amounts.B)} mol/L product. ` : g === 'none' ? `You predicted no product, yet the +${DG_PREDICT} vessel still made ${amt(r8.amounts.B)} mol/L. ` : `The +${DG_PREDICT} vessel made ${amt(r8.amounts.B)} mol/L product, unlike your prediction. `;
       return {
-        log: 'The lower the ΔG°, the more product the vessel held.',
-        title: 'ΔG° Sets K',
-        body: `${verdict}More negative ΔG° means more product. Positive ΔG° favors reactant, but still makes some product.`
+        log: 'The lower the $\\Delta G^\\circ$, the more product the vessel held.',
+        title: '$\\Delta G^\\circ$ Sets $K$',
+        body: `${verdict}More negative $\\Delta G^\\circ$ means more product. Positive $\\Delta G^\\circ$ favors reactant, but still makes some product.`
       };
     }
   },
@@ -190,48 +190,48 @@ export const STAGES = [
   /* ---------------------------------------------------------------- 3 */
   {
     id: 's3-typed-k',
-    title: 'K From ΔG°',
+    title: '$K$ From $\\Delta G^\\circ$',
     briefing: {
       speaker: 'Vess',
-      body: 'ΔG° and K are linked by K = exp(−ΔG° ÷ RT), where R = 8.314 J/(mol·K), T is in kelvin, and ΔG° is in J/mol. Use exp(x) on the calculator.',
+      body: '$\\Delta G^\\circ$ and $K$ are linked by $K = \\exp\\!\\left(-\\frac{\\Delta G^\\circ}{RT}\\right)$, where $R = 8.314\\text{ J/(mol}\\cdot\\text{K)}$, $T$ is in kelvin, and $\\Delta G^\\circ$ is in J/mol. Use exp(x) on the calculator.',
       worked: [
-        'For ΔG° = −5.0 kJ/mol at 298 K:',
-        '−ΔG° = 5000 J/mol',
-        'RT = 8.314 × 298 = 2478 J/mol',
-        '5000 ÷ 2478 = 2.02',
-        'K = exp(2.02) = 7.5'
+        'For $\\Delta G^\\circ = -5.0\\text{ kJ/mol}$ at 298 K:',
+        '$-\\Delta G^\\circ = 5000\\text{ J/mol}$',
+        '$RT = 8.314 \\times 298 = 2478\\text{ J/mol}$',
+        '$\\frac{5000}{2478} = 2.02$',
+        '$K = \\exp(2.02) = 7.5$'
       ]
     },
-    prompt: `What is K when ΔG° = ${fmt1(DG_TYPED).replace('+', '')} kJ/mol at ${T_BENCH} K?`,
-    entry: { id: 'k', label: 'K', unit: '' },
+    prompt: `What is $K$ when $\\Delta G^\\circ = ${DG_TYPED}.0\\text{ kJ/mol}$ at ${T_BENCH} K?`,
+    entry: { id: 'k', label: '$K$', unit: '' },
     widget,
     table: pansTable({
       fixtures: [
         kbarsFixture('a', { x: 26, y: 25 }, { title: 'Vessel A', sys: MODEL_PAN, cols: [{ dG: K_PANS[0] }], showDG: true }),
         kbarsFixture('b', { x: 76, y: 25 }, { title: 'Vessel B', sys: MODEL_PAN, cols: [{ dG: K_PANS[1] }], showDG: true }),
-        plaqueFixture('given', 'Given', { x: 126, y: 18 }, ['K = exp(−ΔG° ÷ RT)', 'R = 8.314 J/(mol·K)', `T = ${T_BENCH} K`], { w: 46 })
+        plaqueFixture('given', 'Given', { x: 126, y: 18 }, ['$K = \\exp\\!\\left(-\\frac{\\Delta G^\\circ}{RT}\\right)$', '$R = 8.314\\text{ J/(mol}\\cdot\\text{K)}$', `$T = ${T_BENCH}\\text{ K}$`], { w: 46 })
       ]
     }),
     hints: [
-      'Look at the Given plate (K = exp(−ΔG° ÷ RT)) and check the units of ΔG° and R.',
-      'Convert −10.0 kJ/mol to −10,000 J/mol first so the units match R = 8.314 J/(mol·K).',
-      'Divide −ΔG° (in J/mol) by RT, then apply exp() to that result.'
+      'Look at the Given plate ($K = \\exp\\!\\left(-\\frac{\\Delta G^\\circ}{RT}\\right)$) and check the units of $\\Delta G^\\circ$ and $R$.',
+      'Convert $-10.0\\text{ kJ/mol}$ to $-10{,}000\\text{ J/mol}$ first so the units match $R = 8.314\\text{ J/(mol}\\cdot\\text{K)}$.',
+      'Divide $-\\Delta G^\\circ$ (in J/mol) by $RT$, then apply $\\exp()$ to that result.'
     ],
     check(state) {
       const v = entryNumber(state.table, 'k');
-      if (!(v > 0)) return { ok: false, notYet: true, msg: 'Type a positive number for K.' };
+      if (!(v > 0)) return { ok: false, notYet: true, msg: 'Type a positive number for $K$.' };
       if (Math.abs(v - K_TYPED) / K_TYPED <= 0.02) return { ok: true };
-      if (Math.abs(v - 7.5) <= 0.4) return { ok: false, msg: '7.5 is K for the −5.0 kJ/mol example; this reaction has ΔG° = −10.0 kJ/mol.' };
+      if (Math.abs(v - 7.5) <= 0.4) return { ok: false, msg: '7.5 is $K$ for the $-5.0\\text{ kJ/mol}$ example; this reaction has $\\Delta G^\\circ = -10.0\\text{ kJ/mol}$.' };
       const ks = K_PANS.map(d => settledAt(MODEL_PAN, d, T_BENCH).K);
-      const reads = `Vessel A (${fmt1(K_PANS[0])} kJ/mol) gives K = ${sigK(ks[0])} and Vessel B (${fmt1(K_PANS[1])} kJ/mol) gives K = ${sigK(ks[1])}.`;
-      if (Math.abs(Math.log(v)) < 0.05) return { ok: false, msg: `K ≈ 1 means roughly equal reactant and product, whereas both vessels on the bench hold far more product than reactant.` };
-      if (v < 1) return { ok: false, msg: `K < 1 means mostly reactant, whereas both vessels on the bench hold more product than reactant.` };
+      const reads = `Vessel A (${fmt1(K_PANS[0])} kJ/mol) gives $K = ${sigK(ks[0])}$ and Vessel B (${fmt1(K_PANS[1])} kJ/mol) gives $K = ${sigK(ks[1])}$.`;
+      if (Math.abs(Math.log(v)) < 0.05) return { ok: false, msg: `$K \\approx 1$ means roughly equal reactant and product, whereas both vessels on the bench hold far more product than reactant.` };
+      if (v < 1) return { ok: false, msg: `$K < 1$ means mostly reactant, whereas both vessels on the bench hold more product than reactant.` };
       return { ok: false, msg: `${reads} Check your sign and kJ-to-J conversion for ${fmt1(DG_TYPED)} kJ/mol.` };
     },
     reward: {
-      log: 'K came from ΔG° with K = exp(−ΔG° ÷ RT).',
-      title: 'ΔG° and K',
-      body: 'K is 57. ΔG° = 0 gives K = 1, and every −5.7 kJ/mol makes K ten times larger.'
+      log: '$K$ came from $\\Delta G^\\circ$ with $K = \\exp\\!\\left(-\\frac{\\Delta G^\\circ}{RT}\\right)$.',
+      title: '$\\Delta G^\\circ$ and $K$',
+      body: '$K$ is 57. $\\Delta G^\\circ = 0$ gives $K = 1$, and every $-5.7\\text{ kJ/mol}$ makes $K$ ten times larger.'
     }
   },
 
@@ -239,32 +239,32 @@ export const STAGES = [
   {
     id: 's4-salts',
     title: 'Salts in Water',
-    prompt: `Which salt has a negative ΔG (ΔH − TΔS) when dissolving at ${T_BENCH} K?`,
+    prompt: `Which salt has a negative $\\Delta G$ ($\\Delta H - T\\Delta S$) when dissolving at ${T_BENCH} K?`,
     widget,
     table: pansTable({
       fixtures: [
         ...SALT_ORDER.map((id, i) => pickable(pullsFixture(`s${i + 1}`, { x: 24 + i * 50, y: 21 }, { title: `Salt ${i + 1}: ${DISSOLVE[id].name}`, change: { dH: DISSOLVE[id].dH, dS: DISSOLVE[id].dS }, range: SALT_RANGE }), i + 1)),
-        choiceFixture('pick', 'Negative ΔG (ΔH − TΔS)', { x: 75, y: 52 }, { options: ['Salt 1', 'Salt 2', 'Salt 3', ' '], start: 4, w: 56, placeholder: 'tap a salt' })
+        choiceFixture('pick', 'Negative $\\Delta G$ ($\\Delta H - T\\Delta S$)', { x: 75, y: 52 }, { options: ['Salt 1', 'Salt 2', 'Salt 3', ' '], start: 4, w: 56, placeholder: 'tap a salt' })
       ]
     }),
     hints: [
-      'Look at the ΔH and TΔS bars on each of the three salt panels.',
-      'Use ΔG = ΔH − TΔS to check which salt gives a negative result.',
-      'Find the salt whose TΔS bar is larger than its ΔH bar.'
+      'Look at the $\\Delta H$ and $T\\Delta S$ bars on each of the three salt panels.',
+      'Use $\\Delta G = \\Delta H - T\\Delta S$ to check which salt gives a negative result.',
+      'Find the salt whose $T\\Delta S$ bar is larger than its $\\Delta H$ bar.'
     ],
     check(state) {
       const v = dialValue(state.table, 'pick');
       if (v === 4) return { ok: false, notYet: true, msg: 'Tap a salt to choose it.' };
       if (v === SALT_ANSWER) return { ok: true };
       const s = pulls({ ...DISSOLVE[SALT_ORDER[v - 1]], T: T_BENCH });
-      return { ok: false, msg: `Salt ${v} has ΔH = ${fmt1(s.dH)} kJ/mol and TΔS = ${fmt1(s.TdS)} kJ/mol, so ΔH − TΔS is positive.` };
+      return { ok: false, msg: `Salt ${v} has $\\Delta H = ${fmt1(s.dH)}\\text{ kJ/mol}$ and $T\\Delta S = ${fmt1(s.TdS)}\\text{ kJ/mol}$, so $\\Delta H - T\\Delta S$ is positive.` };
     },
     get reward() {
       const g = id => pulls({ ...DISSOLVE[id], T: T_BENCH });
       return {
-        log: 'Salt 2 had a negative ΔG because TΔS outweighed ΔH.',
-        title: 'Dissolving Is a ΔG Question',
-        body: `Sodium chloride (Salt 2) absorbs heat, but its TΔS is larger, giving ΔG = ${fmt1(g('nacl').dG)} kJ/mol so it dissolves. The other two have large positive ΔG and barely dissolve.`
+        log: 'Salt 2 had a negative $\\Delta G$ because $T\\Delta S$ outweighed $\\Delta H$.',
+        title: 'Dissolving Is a $\\Delta G$ Question',
+        body: `Sodium chloride (Salt 2) absorbs heat, but its $T\\Delta S$ is larger, giving $\\Delta G = ${fmt1(g('nacl').dG)}\\text{ kJ/mol}$ so it dissolves. The other two have large positive $\\Delta G$ and barely dissolve.`
       };
     }
   },
@@ -279,7 +279,7 @@ export const STAGES = [
     table: pansTable({
       pieces: [
         note('cw2', 'Dissolving only happens when it releases heat', { x: 26, y: 60 }),
-        note('cw1', 'TΔS is larger than the heat absorbed (ΔH)', { x: 76, y: 60 }),
+        note('cw1', '$T\\Delta S$ is larger than the heat absorbed ($\\Delta H$)', { x: 76, y: 60 }),
         note('cw3', 'The salt dissolved without absorbing any heat', { x: 126, y: 60 })
       ],
       fixtures: [
@@ -288,9 +288,9 @@ export const STAGES = [
       zones: { slots: [{ id: 'why', label: 'What the beaker shows', at: { x: 122, y: 22 }, size: { w: 46, h: 16 } }] }
     }, { h: 72 }),
     hints: [
-      'Look at the thermometer, the salt on the bottom, and the ΔH and TΔS bars after running.',
-      'Compare the ΔH and TΔS bars with the thermometer drop and the remaining salt.',
-      'A salt dissolves when ΔG = ΔH − TΔS is negative, even if ΔH is positive.'
+      'Look at the thermometer, the salt on the bottom, and the $\\Delta H$ and $T\\Delta S$ bars after running.',
+      'Compare the $\\Delta H$ and $T\\Delta S$ bars with the thermometer drop and the remaining salt.',
+      'A salt dissolves when $\\Delta G = \\Delta H - T\\Delta S$ is negative, even if $\\Delta H$ is positive.'
     ],
     check(state) {
       const c = pieceIn(state.table, 'why');
@@ -298,13 +298,13 @@ export const STAGES = [
       if (c.id === 'cw1') return { ok: true };
       const fall = `The water cooled from ${PACK_READ.T0.toFixed(1)} °C to ${PACK_READ.T1.toFixed(1)} °C`;
       if (c.id === 'cw2') return { ok: false, msg: `${fall}, yet all the salt dissolved (${PACK_READ.left.toFixed(2)} mol left).` };
-      return { ok: false, msg: `The ΔH bar is ${fmt1(NH4.dH)} kJ/mol and ${fall.charAt(0).toLowerCase()}${fall.slice(1)}, so it did absorb heat.` };
+      return { ok: false, msg: `The $\\Delta H$ bar is ${fmt1(NH4.dH)} kJ/mol and ${fall.charAt(0).toLowerCase()}${fall.slice(1)}, so it did absorb heat.` };
     },
     get reward() {
       return {
         log: 'The salt dissolved while its water cooled.',
         title: 'Entropy Can Win',
-        body: `The salt absorbed ${NH4.dH.toFixed(1)} kJ/mol (cooling the water), but the entropy gain (TΔS = ${NH4.TdS.toFixed(1)} kJ/mol) was larger, making ΔG negative.`
+        body: `The salt absorbed ${NH4.dH.toFixed(1)} kJ/mol (cooling the water), but the entropy gain ($T\\Delta S = ${NH4.TdS.toFixed(1)}\\text{ kJ/mol}$) was larger, making $\\Delta G$ negative.`
       };
     }
   },
@@ -313,8 +313,8 @@ export const STAGES = [
   {
     id: 's6-couple',
     title: 'Two Reactions Together',
-    briefing: 'Cells pair uphill reactions with ATP splitting (ATP and ADP are cell energy carriers; Pi is phosphate; ΔG° = −30.5 kJ/mol).',
-    prompt: 'Which two reactions add up to glucose + ATP → glucose-6-phosphate + ADP?',
+    briefing: 'Cells pair uphill reactions with ATP splitting (ATP and ADP are cell energy carriers; $\\text{P}_i$ is phosphate; $\\Delta G^\\circ = -30.5\\text{ kJ/mol}$).',
+    prompt: 'Which two reactions add up to $\\text{glucose} + \\text{ATP} \\to \\text{glucose-6-phosphate} + \\text{ADP}$?',
     widget,
     table: pansTable({
       pieces: [
@@ -324,26 +324,26 @@ export const STAGES = [
       ],
       fixtures: [
         stackFixture('wanted', { x: 126, y: 32 }, { tray: 'stack', target: { lhs: [[1, 'glucose'], [1, 'ATP']], rhs: [[1, 'glucose-6-phosphate'], [1, 'ADP']] }, w: 48, h: 48, symbol: 'ΔG°', ladder: { lo: -35, hi: 20 } }),
-        plaqueFixture('ph', 'Given', { x: 26, y: 58 }, ['ΔG° at pH 7 and 298 K', 'Pi is phosphate'], { w: 44 })
+        plaqueFixture('ph', 'Given', { x: 26, y: 58 }, ['$\\Delta G^\\circ$ at pH 7 and 298 K', '$\\text{P}_i$ is phosphate'], { w: 44 })
       ],
       zones: { trays: [{ id: 'stack', label: 'The stack', at: { x: 76, y: 33 }, size: { w: 50, h: 52 }, cell: 48, cellH: 13 }] }
     }, { h: 78 }),
     hints: [
       'Look at the substances on each reaction card and the target equation on the right.',
-      'Pick two cards whose shared substances (like Pi and H₂O) sit on opposite sides so they cancel.',
-      'Check that the leftover substances match glucose + ATP → glucose-6-phosphate + ADP.'
+      'Pick two cards whose shared substances (like $\\text{P}_i$ and $\\ce{H2O}$) sit on opposite sides so they cancel.',
+      'Check that the leftover substances match $\\text{glucose} + \\text{ATP} \\to \\text{glucose-6-phosphate} + \\text{ADP}$.'
     ],
     check(state) {
       const t = state.table;
       const r = stackRead(t, 'wanted');
       if (r.empty) return { ok: false, notYet: true, msg: 'Place two cards in the stack tray first.' };
-      if (!r.matches) return { ok: false, msg: 'Those cards do not sum to the target reaction—pick two cards whose shared substances (Pi, H₂O) sit on opposite sides to cancel.' };
+      if (!r.matches) return { ok: false, msg: 'Those cards do not sum to the target reaction—pick two cards whose shared substances ($\\text{P}_i$, $\\ce{H2O}$) sit on opposite sides to cancel.' };
       return { ok: true };
     },
     get reward() {
       const pair = coupledPair(COUPLE.atp.dG, COUPLE.g6p.dG);
       return {
-        log: 'Pairing the two reactions made a net ΔG° below zero.',
+        log: 'Pairing the two reactions made a net $\\Delta G^\\circ$ below zero.',
         title: 'Coupled Reactions',
         body: `Making glucose-6-phosphate is uphill (${fmt1(COUPLE.g6p.dG)} kJ/mol), but pairing it with ATP (${fmt1(COUPLE.atp.dG)}) nets ${fmt1(pair.dG)} kJ/mol so it runs. That is a coupled reaction.`
       };
@@ -363,29 +363,29 @@ export const STAGES = [
       ]
     }),
     hints: [
-      'Look at both the ΔH and TΔS bars on each of the three reactions.',
-      'Compare both bars together (ΔH − TΔS), not ΔH alone.',
-      'The reaction with the most negative ΔG° = ΔH − TΔS makes the most product.'
+      'Look at both the $\\Delta H$ and $T\\Delta S$ bars on each of the three reactions.',
+      'Compare both bars together ($\\Delta H - T\\Delta S$), not $\\Delta H$ alone.',
+      'The reaction with the most negative $\\Delta G^\\circ = \\Delta H - T\\Delta S$ makes the most product.'
     ],
     check(state) {
       const v = dialValue(state.table, 'pick');
       if (v === 4) return { ok: false, notYet: true, msg: 'Tap a reaction to choose it.' };
       if (v === ANSWER8) return { ok: true };
       const a = pulls({ ...REACTIONS8[v - 1], T: T_BENCH });
-      return { ok: false, msg: `Reaction ${v} has ΔG = ΔH − TΔS = ${fmt1(a.dG)} kJ/mol; find the reaction with an even more negative ΔG.` };
+      return { ok: false, msg: `Reaction ${v} has $\\Delta G = \\Delta H - T\\Delta S = ${fmt1(a.dG)}\\text{ kJ/mol}$; find the reaction with an even more negative $\\Delta G$.` };
     },
     reward: {
-      log: 'The lowest ΔG reached equilibrium with the most product.',
+      log: 'The lowest $\\Delta G$ reached equilibrium with the most product.',
       title: 'Free Energy Decides',
-      body: 'The reaction with the most negative ΔH − TΔS has the largest K, even though it absorbs heat. ΔG° sets where equilibrium lands, not how fast.'
+      body: 'The reaction with the most negative $\\Delta H - T\\Delta S$ has the largest $K$, even though it absorbs heat. $\\Delta G^\\circ$ sets where equilibrium lands, not how fast.'
     }
   }
 ];
 
 /** The quest's closing card, shown only where a quest has no story animation yet. */
 export const DEBRIEF = {
-  title: 'Free Energy and K',
-  body: 'ΔG° sets K: the lower it is, the more product a vessel holds when it reaches equilibrium.'
+  title: 'Free Energy and $K$',
+  body: '$\\Delta G^\\circ$ sets $K$: the lower it is, the more product a vessel holds when it reaches equilibrium.'
 };
 
 /* ------------------------------------------------------------------

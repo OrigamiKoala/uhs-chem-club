@@ -100,41 +100,41 @@ export const STAGES = [
     briefing: {
       speaker: SPEAKER,
       see: 'spontaneous-bars',
-      body: 'A spontaneous change happens on its own, without being driven from outside, and two things favour it: releasing heat (ΔH < 0) and gaining entropy (ΔS > 0). Gibbs free energy combines both as ΔG = ΔH − TΔS, where TΔS is the entropy gain in energy units.'
+      body: 'A spontaneous change happens on its own, without being driven from outside, and two things favour it: releasing heat ($\\Delta H < 0$) and gaining entropy ($\\Delta S > 0$). Gibbs free energy combines both as $\\Delta G = \\Delta H - T\\Delta S$, where $T\\Delta S$ is the entropy gain in energy units.'
     },
-    prompt: 'When ΔG = ΔH − TΔS is calculated for a process, which sign of ΔG means the process is spontaneous?',
+    prompt: 'When $\\Delta G = \\Delta H - T\\Delta S$ is calculated for a process, which sign of $\\Delta G$ means the process is spontaneous?',
     widget,
     table: heatTable({
       pieces: [
-        note('neg', 'Negative (ΔG < 0)', { x: 112, y: 14 }),
-        note('pos', 'Positive (ΔG > 0)', { x: 112, y: 31 }),
-        note('zero', 'Always zero (ΔG = 0)', { x: 112, y: 48 })
+        note('neg', 'Negative ($\\Delta G < 0$)', { x: 112, y: 14 }),
+        note('pos', 'Positive ($\\Delta G > 0$)', { x: 112, y: 31 }),
+        note('zero', 'Always zero ($\\Delta G = 0$)', { x: 112, y: 48 })
       ],
       fixtures: [
-        plaqueFixture('gdef', 'Gibbs Free Energy (G)', { x: 38, y: 10.4 }, [
-          'ΔG = ΔH − TΔS',
-          'Releasing heat (−ΔH) and gaining entropy (+ΔS)',
-          'both push ΔG below zero.'
+        plaqueFixture('gdef', 'Gibbs Free Energy ($G$)', { x: 38, y: 10.4 }, [
+          '$\\Delta G = \\Delta H - T\\Delta S$',
+          'Releasing heat ($-\\Delta H$) and gaining entropy ($+\\Delta S$)',
+          'both push $\\Delta G$ below zero.'
         ], { w: 68 }),
         waysFixture('ways', { x: 38, y: 33.5 }, { dH: SALT.dH, dS: SALT.dS, system: 'salt', T: 298, w: 68, h: 25, title: 'Cold-pack salt dissolving at 298 K' })
       ],
       zones: { slots: [{ id: 'answer', label: 'Spontaneous when', at: { x: 38, y: 53 }, size: { w: 48, h: 12 } }] }
     }),
     hints: [
-      'Read ΔG = ΔH − TΔS on the plaque on the left.',
-      'Releasing heat makes ΔH negative, and gaining entropy makes −TΔS negative.',
-      'Work out what sign each favourable effect gives ΔH and −TΔS, then what that does to their sum.'
+      'Read $\\Delta G = \\Delta H - T\\Delta S$ on the plaque on the left.',
+      'Releasing heat makes $\\Delta H$ negative, and gaining entropy makes $-T\\Delta S$ negative.',
+      'Work out what sign each favourable effect gives $\\Delta H$ and $-T\\Delta S$, then what that does to their sum.'
     ],
     check(state) {
       const card = Object.values(state.table.pieces).find(p => p.zone === 'slot:answer');
       if (!card) return { ok: false, notYet: true, msg: 'Choose an answer.' };
       if (card.id === 'neg') return { ok: true };
-      return { ok: false, msg: 'Both releasing heat (ΔH < 0) and gaining entropy (ΔS > 0) make ΔG = ΔH − TΔS negative.' };
+      return { ok: false, msg: 'Both releasing heat ($\\Delta H < 0$) and gaining entropy ($\\Delta S > 0$) make $\\Delta G = \\Delta H - T\\Delta S$ negative.' };
     },
     reward: {
-      log: 'Processes with ΔG < 0 are spontaneous.',
-      title: 'Gibbs Free Energy (G)',
-      body: 'ΔG = ΔH − TΔS balances heat (ΔH) against the entropy drive (TΔS). When ΔG < 0, the process is spontaneous; when ΔG > 0, it is not; at ΔG = 0, the two balance.'
+      log: 'Processes with $\\Delta G < 0$ are spontaneous.',
+      title: 'Gibbs Free Energy ($G$)',
+      body: '$\\Delta{G}=\\Delta{H}-T\\Delta{S}$ balances heat ($\\Delta{H}$) against the entropy drive ($T\\Delta{S}$). When $\\Delta{G}<0$, the process is spontaneous; when $\\Delta{G}>0$, it is not; at $\\Delta{G}=0$, the two balance.'
     }
   },
 
@@ -144,7 +144,7 @@ export const STAGES = [
     title: 'Heat Against Entropy',
     briefing: {
       speaker: SPEAKER,
-      body: 'TΔS grows with temperature, so the hotter it is, the more weight the entropy gain carries. The two bars show the heat to absorb (ΔH) and the entropy drive (TΔS) at the dial\'s temperature.'
+      body: '$T\\Delta S$ grows with temperature, so the hotter it is, the more weight the entropy gain carries. The two bars show the heat to absorb ($\\Delta H$) and the entropy drive ($T\\Delta S$) at the dial\'s temperature.'
     },
     prompt: 'At what temperature does the salt switch from staying solid to dissolving on its own?',
     widget,
@@ -152,10 +152,10 @@ export const STAGES = [
       fixtures: [
         plotFixture('plot', { x: 44, y: 30 }, { dH: SALT.dH, dS: SALT.dS, Ts: SALT.Ts, tempStart: 1, hideCrossing: true, hideDG: true, bars: true, words: true, title: 'Cold-pack salt in water', w: 68 }),
         plaqueFixture('key', 'Free energy balance', { x: 118, y: 15 }, [
-          'HEAT (ΔH): heat absorbed',
-          'ENTROPY (TΔS): T × entropy gained',
-          'NET (ΔG = ΔH − TΔS)',
-          'Kelvin: K = °C + 273',
+          'HEAT ($\\Delta H$): heat absorbed',
+          'ENTROPY ($T\\Delta S$): $T \\times$ entropy gained',
+          'NET ($\\Delta G = \\Delta H - T\\Delta S$)',
+          'Kelvin: $\\text{K} = {}^\\circ\\text{C} + 273$',
           'Below zero: spontaneous'
         ], { w: 58 }),
         waysFixture('ways', { x: 116.5, y: 47 }, { dH: SALT.dH, dS: SALT.dS, system: 'salt', follows: 'plot', Ts: SALT.Ts, w: 55, h: 32, title: 'Arrangements on both sides' })
@@ -164,19 +164,19 @@ export const STAGES = [
     hints: [
       'Slide the Temperature dial and watch the HEAT and ENTROPY bars.',
       'Notice which bar grows as temperature rises, and find where HEAT and ENTROPY are equal.',
-      'The salt switches over at the temperature where the ENTROPY (TΔS) bar matches the HEAT (ΔH) bar.'
+      'The salt switches over at the temperature where the ENTROPY ($T\\Delta S$) bar matches the HEAT ($\\Delta H$) bar.'
     ],
     check(state) {
       const t = state.table;
       const r = plotRead(t, 'plot');
       if (Math.round(t.fixtures.plot.dials.temp.value) === 1) return { ok: false, notYet: true, msg: 'Slide the Temperature dial to change the temperature.' };
       if (Math.abs(r.dG) < 0.05) return { ok: true };
-      return { ok: false, msg: `At ${r.T} K, HEAT (ΔH) is ${fixed(r.dH, 1, true)} kJ and ENTROPY (TΔS) is ${fixed(r.TdS, 1, true)} kJ, giving ΔG = ${fixed(r.dG, 1, true)} kJ, so the salt ${r.dG > 0 ? 'stays solid' : 'already dissolves on its own'}.` };
+      return { ok: false, msg: `At ${r.T} K, HEAT ($\\Delta H$) is ${fixed(r.dH, 1, true)} kJ and ENTROPY ($T\\Delta S$) is ${fixed(r.TdS, 1, true)} kJ, giving $\\Delta G = ${fixed(r.dG, 1, true)}\\text{ kJ}$, so the salt ${r.dG > 0 ? 'stays solid' : 'already dissolves on its own'}.` };
     },
     reward: {
-      log: 'ΔG reached zero at 238 K.',
+      log: '$\\Delta G$ reached zero at 238 K.',
       title: 'When Entropy Wins',
-      body: 'Below 238 K, ΔH outweighs TΔS, so ΔG is positive and the salt stays solid. Above 238 K — including room temperature (298 K) — TΔS outweighs ΔH, making ΔG negative so dissolving is spontaneous.'
+      body: 'Below 238 K, $\\Delta{H}$ outweighs $T\\Delta{S}$, so $\\Delta{G}$ is positive and the salt stays solid. Above 238 K — including room temperature (298 K) — $T\\Delta{S}$ outweighs $\\Delta{H}$, making $\\Delta{G}$ negative so dissolving is spontaneous.'
     }
   },
 
@@ -186,7 +186,7 @@ export const STAGES = [
     title: 'The Four Cases',
     briefing: {
       speaker: SPEAKER,
-      body: 'Each card plots ΔG against temperature, with the shaded region showing where ΔG < 0 (spontaneous). Sort the four combinations of heat and entropy by when they are spontaneous.'
+      body: 'Each card plots $\\Delta G$ against temperature, with the shaded region showing where $\\Delta G < 0$ (spontaneous). Sort the four combinations of heat and entropy by when they are spontaneous.'
     },
     prompt: 'At which temperatures is each kind of change spontaneous?',
     widget,
@@ -207,9 +207,9 @@ export const STAGES = [
       }
     }),
     hints: [
-      'Look at the shaded green region under zero on each card: that shows the temperatures where ΔG < 0.',
-      'When heat is released (ΔH < 0) and entropy increases (ΔS > 0), ΔG stays below zero at every temperature.',
-      'When ΔH and ΔS have the same sign, the line crosses zero: TΔS dominates at high temperatures, while ΔH dominates at low temperatures.'
+      'Look at the shaded green region under zero on each card: that shows the temperatures where $\\Delta G < 0$.',
+      'When heat is released ($\\Delta H < 0$) and entropy increases ($\\Delta S > 0$), $\\Delta G$ stays below zero at every temperature.',
+      'When $\\Delta H$ and $\\Delta S$ have the same sign, the line crosses zero: $T\\Delta S$ dominates at high temperatures, while $\\Delta H$ dominates at low temperatures.'
     ],
     check(state) {
       const t = state.table;
@@ -218,12 +218,12 @@ export const STAGES = [
       const wrong = Object.entries(want).find(([k, v]) => whereIs(t, k) !== v);
       if (!wrong) return { ok: true };
       const { dH, dS } = t.pieces[wrong[0]].props;
-      return { ok: false, msg: `"${t.pieces[wrong[0]].label}" is in "${t.zones.trays[whereIs(t, wrong[0])].label}", yet its ΔG is ${fixed(gibbsFreeEnergy(dH, dS, 100), 0, true)} kJ at 100 K and ${fixed(gibbsFreeEnergy(dH, dS, 600), 0, true)} kJ at 600 K.` };
+      return { ok: false, msg: `"${t.pieces[wrong[0]].label}" is in "${t.zones.trays[whereIs(t, wrong[0])].label}", yet its $\\Delta G$ is ${fixed(gibbsFreeEnergy(dH, dS, 100), 0, true)} kJ at 100 K and ${fixed(gibbsFreeEnergy(dH, dS, 600), 0, true)} kJ at 600 K.` };
     },
     reward: {
-      log: 'All four ΔH and ΔS combinations sorted.',
+      log: 'All four $\\Delta H$ and $\\Delta S$ combinations sorted.',
       title: 'When Temperature Decides',
-      body: 'If both heat and entropy favor the change (ΔH < 0, ΔS > 0), it is always spontaneous; if both oppose it, it never is. When they compete, high T favors entropy while low T favors heat.'
+      body: 'If both heat and entropy favor the change ($\\Delta H < 0$, $\\Delta S > 0$), it is always spontaneous; if both oppose it, it never is. When they compete, high $T$ favors entropy while low $T$ favors heat.'
     }
   },
 
@@ -233,45 +233,45 @@ export const STAGES = [
     title: 'Free Energy at 298 K',
     briefing: {
       speaker: SPEAKER,
-      body: 'Before subtracting TΔS from ΔH, make sure both terms are in the same units — ΔH is in kJ while ΔS is in J/(mol·K), so express TΔS in kJ. Here is an example; your bench has a different reaction.',
+      body: 'Before subtracting $T\\Delta S$ from $\\Delta H$, make sure both terms are in the same units — $\\Delta H$ is in kJ while $\\Delta S$ is in $\\text{J/(mol}\\cdot\\text{K)}$, so express $T\\Delta S$ in kJ. Here is an example; your bench has a different reaction.',
       worked: [
-        'A reaction with ΔH = +50 kJ and ΔS = +100 J/K at 400 K.',
-        'TΔS = 400 K × 100 J/K = 40,000 J = 40 kJ',
-        'ΔG = ΔH − TΔS = 50 kJ − 40 kJ = +10 kJ',
-        'ΔG is positive, so the reaction is not spontaneous at 400 K.'
+        'A reaction with $\\Delta H = +50\\text{ kJ}$ and $\\Delta S = +100\\text{ J/K}$ at 400 K.',
+        '$T\\Delta S = 400\\text{ K} \\times 100\\text{ J/K} = 40{,}000\\text{ J} = 40\\text{ kJ}$',
+        '$\\Delta G = \\Delta H - T\\Delta S = 50\\text{ kJ} - 40\\text{ kJ} = +10\\text{ kJ}$',
+        '$\\Delta G$ is positive, so the reaction is not spontaneous at 400 K.'
       ]
     },
-    prompt: 'What is the free energy change (ΔG) of this reaction at 298 K?',
-    entry: { id: 'dg', label: 'ΔG at 298 K', unit: 'kJ' },
+    prompt: 'What is the free energy change ($\\Delta G$) of this reaction at 298 K?',
+    entry: { id: 'dg', label: '$\\Delta G$ at 298 K', unit: 'kJ' },
     widget,
     table: heatTable({
       fixtures: [
-        plaqueFixture('facts', 'N₂ + 3 H₂ → 2 NH₃', { x: 48, y: 27 }, [
-          'ΔH = −92 kJ',
-          'ΔS = −199 J/(mol·K)',
-          'T = 298 K'
+        plaqueFixture('facts', '$\\ce{N2 + 3 H2 -> 2 NH3}$', { x: 48, y: 27 }, [
+          '$\\Delta H = -92\\text{ kJ}$',
+          '$\\Delta S = -199\\text{ J/(mol}\\cdot\\text{K)}$',
+          '$T = 298\\text{ K}$'
         ], { w: 72 }),
         rxnFixture('atoms', { x: 121, y: 28 }, { lhs: [[1, 'N₂'], [3, 'H₂']], rhs: [[2, 'NH₃']], dH: -92, w: 50, h: 34 })
       ]
     }),
     hints: [
-      'Read ΔH, ΔS, and temperature on the reference plate, and make sure TΔS is in kJ to match ΔH.',
-      'Because ΔS is negative here, TΔS is also negative.',
-      'Subtracting a negative TΔS from ΔH makes ΔG less negative than ΔH.'
+      'Read $\\Delta H$, $\\Delta S$, and temperature on the reference plate, and make sure $T\\Delta S$ is in kJ to match $\\Delta H$.',
+      'Because $\\Delta S$ is negative here, $T\\Delta S$ is also negative.',
+      'Subtracting a negative $T\\Delta S$ from $\\Delta H$ makes $\\Delta G$ less negative than $\\Delta H$.'
     ],
     check(state) {
       const v = entryNumber(state.table, 'dg');
-      if (Number.isNaN(v)) return { ok: false, notYet: true, msg: 'Enter your calculated ΔG in kJ.' };
+      if (Number.isNaN(v)) return { ok: false, notYet: true, msg: 'Enter your calculated $\\Delta G$ in kJ.' };
       if (Math.abs(v - HABER_DG) <= 0.6) return { ok: true };
-      if (Math.abs(v - (HABER.dH + (HABER.T * HABER.dS) / 1000)) <= 2) return { ok: false, msg: 'That value is lower than ΔH, but ΔS is negative, so losing entropy cannot make ΔG more negative.' };
-      if (Math.abs(v - HABER.dH) <= 2) return { ok: false, msg: 'That is ΔH alone; include the TΔS term as well.' };
-      if (Math.abs(v) > 5000) return { ok: false, msg: `That value is about ${Math.round(Math.abs(v / HABER.dH))} times larger than ΔH: remember kJ and J are different units.` };
-      return { ok: false, msg: `Getting ${fixed(v, 1)} kJ would require TΔS to be ${fixed(HABER.dH - v, 1)} kJ, which does not match 298 K times ΔS.` };
+      if (Math.abs(v - (HABER.dH + (HABER.T * HABER.dS) / 1000)) <= 2) return { ok: false, msg: 'That value is lower than $\\Delta H$, but $\\Delta S$ is negative, so losing entropy cannot make $\\Delta G$ more negative.' };
+      if (Math.abs(v - HABER.dH) <= 2) return { ok: false, msg: 'That is $\\Delta H$ alone; include the $T\\Delta S$ term as well.' };
+      if (Math.abs(v) > 5000) return { ok: false, msg: `That value is about ${Math.round(Math.abs(v / HABER.dH))} times larger than $\\Delta H$: remember kJ and J are different units.` };
+      return { ok: false, msg: `Getting ${fixed(v, 1)} kJ would require $T\\Delta S$ to be ${fixed(HABER.dH - v, 1)} kJ, which does not match 298 K times $\\Delta S$.` };
     },
     reward: {
-      log: 'ΔG at 298 K is −32.7 kJ.',
-      title: 'ΔG From ΔH and ΔS',
-      body: 'TΔS = 298 × (−199) J = −59.3 kJ, so ΔG = −92 − (−59.3) = −32.7 kJ. Because ΔG is negative, the reaction is spontaneous at 298 K.'
+      log: '$\\Delta G$ at 298 K is $-32.7\\text{ kJ}$.',
+      title: '$\\Delta G$ From $\\Delta H$ and $\\Delta S$',
+      body: '$T\\Delta S = 298 \\times (-199)\\text{ J} = -59.3\\text{ kJ}$, so $\\Delta G = -92 - (-59.3) = -32.7\\text{ kJ}$. Because $\\Delta G$ is negative, the reaction is spontaneous at 298 K.'
     }
   },
 
@@ -279,33 +279,33 @@ export const STAGES = [
   {
     id: 's5-ice',
     title: 'Where Ice Starts to Melt',
-    prompt: 'Using its ΔH and ΔS, at what temperature in kelvin does ice start to melt?',
+    prompt: 'Using its $\\Delta H$ and $\\Delta S$, at what temperature in kelvin does ice start to melt?',
     entry: { id: 'T', label: 'Ice starts to melt at', unit: 'K' },
     widget,
     table: heatTable({
       fixtures: [
         plotFixture('plot', { x: 44, y: 30 }, { dH: ICE.dH, dS: ICE.dS, Ts: ICE.Ts, tempStart: 1, hideCrossing: true, title: 'Melting ice', w: 64 }),
-        plaqueFixture('facts', 'Melting ice', { x: 118, y: 18 }, ['ΔH = +6.01 kJ', 'ΔS = +22.0 J/(mol·K)', 'At ΔG = 0: T = ΔH ÷ ΔS'], { w: 54 }),
+        plaqueFixture('facts', 'Melting ice', { x: 118, y: 18 }, ['$\\Delta H = +6.01\\text{ kJ}$', '$\\Delta S = +22.0\\text{ J/(mol}\\cdot\\text{K)}$', 'At $\\Delta G = 0$: $T = \\frac{\\Delta H}{\\Delta S}$'], { w: 54 }),
         waysFixture('ways', { x: 116.5, y: 46.5 }, { dH: ICE.dH, dS: ICE.dS, system: 'ice', follows: 'plot', Ts: ICE.Ts, w: 55, h: 32, title: 'Arrangements on both sides' })
       ]
     }),
     hints: [
-      'Slide the Temperature dial to find the two temperatures where ΔG switches from positive to negative.',
-      'Ice starts to melt at the exact temperature between them where ΔG equals zero.',
-      'At that crossing temperature, ΔH and TΔS are equal once both are in the same units.'
+      'Slide the Temperature dial to find the two temperatures where $\\Delta G$ switches from positive to negative.',
+      'Ice starts to melt at the exact temperature between them where $\\Delta G$ equals zero.',
+      'At that crossing temperature, $\\Delta H$ and $T\\Delta S$ are equal once both are in the same units.'
     ],
     check(state) {
       const t = state.table;
-      if (Math.round(t.fixtures.plot.dials.temp.value) === 1) return { ok: false, notYet: true, msg: 'Slide the Temperature dial first to inspect the ΔG plot.' };
+      if (Math.round(t.fixtures.plot.dials.temp.value) === 1) return { ok: false, notYet: true, msg: 'Slide the Temperature dial first to inspect the $\\Delta G$ plot.' };
       const v = entryNumber(t, 'T');
       if (!(v > 0)) return { ok: false, notYet: true, msg: 'Enter the temperature in kelvin.' };
       if (Math.abs(v - T_ICE) <= 2) return { ok: true };
-      return { ok: false, msg: `At ${v} K, TΔS is ${fixed((v * ICE.dS) / 1000, 2, true)} kJ and ΔH is +6.01 kJ, giving ΔG = ${fixed(gibbsFreeEnergy(ICE.dH, ICE.dS, v), 2, true)} kJ.` };
+      return { ok: false, msg: `At ${v} K, $T\\Delta S$ is ${fixed((v * ICE.dS) / 1000, 2, true)} kJ and $\\Delta H$ is $+6.01\\text{ kJ}$, giving $\\Delta G = ${fixed(gibbsFreeEnergy(ICE.dH, ICE.dS, v), 2, true)}\\text{ kJ}$.` };
     },
     reward: {
-      log: 'ΔG crossed zero at 273 K, the melting point of ice.',
+      log: '$\\Delta G$ crossed zero at 273 K, the melting point of ice.',
       title: 'The Melting Point',
-      body: 'ΔG equals zero where ΔH = TΔS, so T = 6,010 ÷ 22.0 = 273 K (0 °C). Below 273 K ice stays solid; above 273 K melting is spontaneous.'
+      body: '$\\Delta G$ equals zero where $\\Delta H = T\\Delta S$, so $T = \\frac{6{,}010}{22.0} = 273\\text{ K}$ (0 °C). Below 273 K ice stays solid; above 273 K melting is spontaneous.'
     }
   },
 
@@ -315,47 +315,47 @@ export const STAGES = [
     title: 'Free Energy From Formation',
     briefing: {
       speaker: SPEAKER,
-      body: 'Because Gibbs free energy (G) is a state function — just like enthalpy (H) — ΔG° depends only on reactants and products, never the path between them. So ΔG°rxn = Σ ΔGf°(products) − Σ ΔGf°(reactants), with ΔGf° = 0 for elements in their standard states.',
+      body: 'Because Gibbs free energy ($G$) is a state function — just like enthalpy ($H$) — $\\Delta G^\\circ$ depends only on reactants and products, never the path between them. So $\\Delta G^\\circ_{\\text{rxn}} = \\sum \\Delta G^\\circ_f(\\text{products}) - \\sum \\Delta G^\\circ_f(\\text{reactants})$, with $\\Delta G^\\circ_f = 0$ for elements in their standard states.',
       worked: [
-        '2 CO(g) + O₂(g) → 2 CO₂(g) at 298 K',
-        `ΔGf° in kJ/mol: CO(g) ${DGF('CO(g)')}, O₂(g) ${DGF('O2(g)')}, CO₂(g) ${DGF('CO2(g)')}`,
-        `Products: 2 × (${DGF('CO2(g)')}) = ${fixed(2 * DGF('CO2(g)'), 1)} kJ`,
-        `Reactants: 2 × (${DGF('CO(g)')}) + 0 = ${fixed(2 * DGF('CO(g)'), 1)} kJ`,
-        `ΔG° = ${fixed(2 * DGF('CO2(g)'), 1)} − (${fixed(2 * DGF('CO(g)'), 1)}) = ${fixed(2 * DGF('CO2(g)') - 2 * DGF('CO(g)'), 1)} kJ`
+        '$\\ce{2 CO(g) + O2(g) -> 2 CO2(g)}$ at 298 K',
+        `$\\Delta G^\\circ_f$ in kJ/mol: $\\ce{CO(g)}$ ${DGF('CO(g)')}, $\\ce{O2(g)}$ ${DGF('O2(g)')}, $\\ce{CO2(g)}$ ${DGF('CO2(g)')}`,
+        `Products: $2 \\times (${DGF('CO2(g)')}) = ${fixed(2 * DGF('CO2(g)'), 1)}\\text{ kJ}$`,
+        `Reactants: $2 \\times (${DGF('CO(g)')}) + 0 = ${fixed(2 * DGF('CO(g)'), 1)}\\text{ kJ}$`,
+        `$\\Delta G^\\circ = ${fixed(2 * DGF('CO2(g)'), 1)} - (${fixed(2 * DGF('CO(g)'), 1)}) = ${fixed(2 * DGF('CO2(g)') - 2 * DGF('CO(g)'), 1)}\\text{ kJ}$`
       ]
     },
-    prompt: 'What is ΔG° at 298 K for CH₄(g) + 2 O₂(g) → CO₂(g) + 2 H₂O(l)?',
-    entry: { id: 'dgf', label: 'ΔG° at 298 K', unit: 'kJ' },
+    prompt: 'What is $\\Delta G^\\circ$ at 298 K for $\\ce{CH4(g) + 2 O2(g) -> CO2(g) + 2 H2O(l)}$?',
+    entry: { id: 'dgf', label: '$\\Delta G^\\circ$ at 298 K', unit: 'kJ' },
     widget,
     table: heatTable({
       fixtures: [
-        plaqueFixture('facts', 'Standard free energy of formation, ΔGf° (298 K)', { x: 48, y: 27 }, [
-          `CH₄(g): ${DGF('CH4(g)')} kJ/mol`,
-          `O₂(g): ${DGF('O2(g)')} kJ/mol (standard state)`,
-          `CO₂(g): ${DGF('CO2(g)')} kJ/mol`,
-          `H₂O(l): ${DGF('H2O(l)')} kJ/mol`,
-          'ΔG°rxn = ΣΔGf°(products) − ΣΔGf°(reactants)'
+        plaqueFixture('facts', 'Standard free energy of formation, $\\Delta G^\\circ_f$ (298 K)', { x: 48, y: 27 }, [
+          `$\\ce{CH4(g)}$: ${DGF('CH4(g)')} kJ/mol`,
+          `$\\ce{O2(g)}$: ${DGF('O2(g)')} kJ/mol (standard state)`,
+          `$\\ce{CO2(g)}$: ${DGF('CO2(g)')} kJ/mol`,
+          `$\\ce{H2O(l)}$: ${DGF('H2O(l)')} kJ/mol`,
+          '$\\Delta G^\\circ_{\\text{rxn}} = \\sum \\Delta G^\\circ_f(\\text{products}) - \\sum \\Delta G^\\circ_f(\\text{reactants})$'
         ], { w: 86 }),
         rxnFixture('atoms', { x: 121, y: 28 }, { lhs: [[1, 'CH₄'], [2, 'O₂']], rhs: [[1, 'CO₂'], [2, 'H₂O']], dH: -890, w: 50, h: 34 })
       ]
     }),
     hints: [
-      'Read the ΔGf° value for each substance on the reference plate.',
-      'Multiply each ΔGf° by its coefficient in the equation, noting that O₂(g) is 0.',
+      'Read the $\\Delta G^\\circ_f$ value for each substance on the reference plate.',
+      'Multiply each $\\Delta G^\\circ_f$ by its coefficient in the equation, noting that $\\ce{O2(g)}$ is 0.',
       'Subtract the reactant total from the product total, keeping track of negative signs.'
     ],
     check(state) {
       const v = entryNumber(state.table, 'dgf');
-      if (Number.isNaN(v)) return { ok: false, notYet: true, msg: 'Enter ΔG° at 298 K in kJ.' };
+      if (Number.isNaN(v)) return { ok: false, notYet: true, msg: 'Enter $\\Delta G^\\circ$ at 298 K in kJ.' };
       if (Math.abs(v - GF_DG) <= 1.0) return { ok: true };
       if (Math.abs(v + GF_DG) <= 1.0) return { ok: false, msg: 'The sign is reversed: check that you subtracted reactants from products.' };
-      if (Math.abs(v - (DGF('CO2(g)') + DGF('H2O(l)') - DGF('CH4(g)'))) <= 1.0) return { ok: false, msg: 'That uses only 1 mol of H₂O(l), but the equation produces 2 mol.' };
-      return { ok: false, msg: `${fixed(v, 1)} kJ does not match ΣΔGf°(products) − ΣΔGf°(reactants) for this equation.` };
+      if (Math.abs(v - (DGF('CO2(g)') + DGF('H2O(l)') - DGF('CH4(g)'))) <= 1.0) return { ok: false, msg: 'That uses only 1 mol of $\\ce{H2O(l)}$, but the equation produces 2 mol.' };
+      return { ok: false, msg: `${fixed(v, 1)} kJ does not match $\\sum \\Delta G^\\circ_f(\\text{products}) - \\sum \\Delta G^\\circ_f(\\text{reactants})$ for this equation.` };
     },
     reward: {
-      log: 'ΔG° is −818.1 kJ.',
-      title: 'ΔG° From Formation Values',
-      body: 'ΔG° = (−394.4 + 2 × (−237.1)) − (−50.5 + 0) = −818.1 kJ. Because G is a state function, formation tables give ΔG° directly.'
+      log: '$\\Delta G^\\circ$ is $-818.1\\text{ kJ}$.',
+      title: '$\\Delta G^\\circ$ From Formation Values',
+      body: '$\\Delta G^\\circ = (-394.4 + 2 \\times (-237.1)) - (-50.5 + 0) = -818.1\\text{ kJ}$. Because $G$ is a state function, formation tables give $\\Delta G^\\circ$ directly.'
     }
   }
 ];
@@ -369,7 +369,7 @@ export const DEBRIEF = {
   sections: [
     {
       heading: 'What You Found',
-      body: 'A change is spontaneous when its Gibbs free energy change (ΔG = ΔH − TΔS) is negative. Releasing heat and gaining entropy both lower ΔG; when they oppose each other, temperature decides because TΔS grows as temperature rises.'
+      body: 'A change is spontaneous when its Gibbs free energy change ($\\Delta G = \\Delta H - T\\Delta S$) is negative. Releasing heat and gaining entropy both lower $\\Delta G$; when they oppose each other, temperature decides because $T\\Delta S$ grows as temperature rises.'
     }
   ]
 };

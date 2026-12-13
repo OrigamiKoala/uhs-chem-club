@@ -23,6 +23,7 @@
  */
 
 import { esc } from '../../ui/layout.js';
+import { renderMath, stripMath } from '../../ui/math.js';
 import { RailController, insertionIndex, gapsFor } from '../table/rail.js';
 
 /** Pixels the pointer must move before a press becomes a drag. */
@@ -33,17 +34,17 @@ export function railMarkup(w, order) {
   const rail = w.rail || {};
   return `
     <div class="lq-answer lq-rail-answer">
-      <span class="form-label">${esc(w.label)}</span>
-      <div class="lq-rail" role="group" aria-label="${esc(w.label)}">
+      <span class="form-label">${renderMath(w.label)}</span>
+      <div class="lq-rail" role="group" aria-label="${esc(stripMath(w.label))}">
         <div class="lq-rail-ends">
-          <span class="lq-rail-end lq-rail-end-first">${esc(rail.first || '')}</span>
+          <span class="lq-rail-end lq-rail-end-first">${renderMath(rail.first || '')}</span>
           <span class="lq-rail-line" aria-hidden="true"></span>
-          <span class="lq-rail-end lq-rail-end-last">${esc(rail.last || '')}</span>
+          <span class="lq-rail-end lq-rail-end-last">${renderMath(rail.last || '')}</span>
         </div>
         <div class="lq-rail-track" data-rail-track>
           ${order.map(id => `
             <button type="button" class="lq-rail-piece" data-rail-piece="${esc(id)}" aria-pressed="false">
-              <span class="lq-rail-label">${esc(byId.get(id)?.label ?? id)}</span>
+              <span class="lq-rail-label">${renderMath(byId.get(id)?.label ?? id)}</span>
             </button>
           `).join('')}
         </div>
@@ -89,7 +90,7 @@ export function bindRail(root, opts) {
       if (!isHeld && gaps.has(j)) html += gapMarkup(j);
       html += `
         <button type="button" class="lq-rail-piece${isHeld ? ' held' : ''}" data-rail-piece="${esc(id)}" aria-pressed="${isHeld}">
-          <span class="lq-rail-label">${esc(labelOf.get(id) ?? id)}</span>
+          <span class="lq-rail-label">${renderMath(labelOf.get(id) ?? id)}</span>
         </button>`;
       if (!isHeld) j++;
     }

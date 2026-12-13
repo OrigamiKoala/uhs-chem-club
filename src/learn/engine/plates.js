@@ -23,6 +23,8 @@
  * blooms. Hues never carry the answer on their own.
  */
 
+import { hasCanvasMath, drawMathText } from '../../ui/math-canvas.js';
+
 export const PLATE_COLORS = {
   bg: '#0d0c0a',
   rim: '#2e2a26',
@@ -63,6 +65,17 @@ export function hashId(str) {
 
 /** Text in the instrument's mono face, sized to the plate. */
 export function plateText(ctx, text, x, y, o = {}) {
+  if (hasCanvasMath(text)) {
+    drawMathText(ctx, text, x, y, {
+      size: o.size || 12,
+      weight: o.weight || 500,
+      color: o.color || PLATE_COLORS.dust,
+      align: o.align || 'left',
+      base: o.base || 'alphabetic',
+      maxW: o.maxW || 0
+    });
+    return;
+  }
   let size = o.size || 12;
   const face = o.face || '"JetBrains Mono", "Quantico", monospace';
   ctx.font = `${o.weight || 500} ${size}px ${face}`;

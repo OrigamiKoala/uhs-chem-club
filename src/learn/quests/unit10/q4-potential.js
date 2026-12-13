@@ -103,9 +103,9 @@ export const STAGES = [
     title: 'Against a Reference',
     briefing: {
       speaker: SPEAKER,
-      body: 'Each metal\'s half-cell is measured against a hydrogen half-cell set at 0 V. The reading is its standard reduction potential, E°: the higher it is, the more readily its ions gain electrons.'
+      body: 'Each metal\'s half-cell is measured against a hydrogen half-cell set at 0 V. The reading is its standard reduction potential, $E^\\circ$: the higher it is, the more readily its ions gain electrons.'
     },
-    prompt: 'What is the order of the four metals from lowest E° to highest?',
+    prompt: 'What is the order of the four metals from lowest $E^\\circ$ to highest?',
     widget,
     table: boardTable(
       S1_METALS.map((m, i) => electrodePiece(`e-${m}`, m, { x: 112 + (i % 2) * 34, y: 10 + Math.floor(i / 2) * 20 })),
@@ -136,7 +136,7 @@ export const STAGES = [
       return {
         log: 'Each metal read its own voltage against the hydrogen reference.',
         title: 'Standard Reduction Potential',
-        body: `${r.join(', ')}. Lower E° means the metal gives up electrons more easily—the same order as the activity series.`
+        body: `${r.join(', ')}. Lower $E^\\circ$ means the metal gives up electrons more easily—the same order as the activity series.`
       };
     }
   },
@@ -174,7 +174,7 @@ export const STAGES = [
       return {
         log: 'The cell voltage came from the gap between two readings.',
         title: 'Cell Voltage',
-        body: `E°cell = ${fmt(E('ag'), 2)} − (${fmt(E('mg'), 2)}) = ${fmt(want, 2)} V. The higher reading is the cathode and the lower one is the anode.`
+        body: `$E^\\circ_{\\text{cell}} = ${fmt(E('ag'), 2)} - (${fmt(E('mg'), 2)}) = ${fmt(want, 2)}\\text{ V}$. The higher reading is the cathode and the lower one is the anode.`
       };
     }
   },
@@ -230,8 +230,8 @@ export const STAGES = [
     widget,
     table: cellTable({
       pieces: [
-        tag('st1', 'Zn + Cu²⁺ → Zn²⁺ + Cu reads 1.10 V', { x: 40, y: 14 }),
-        tag('st2', '2 Zn + 2 Cu²⁺ → 2 Zn²⁺ + 2 Cu reads ?', { x: 112, y: 14 }),
+        tag('st1', '$\\ce{Zn + Cu^{2+} -> Zn^{2+} + Cu}$ reads 1.10 V', { x: 40, y: 14 }),
+        tag('st2', '$\\ce{2 Zn + 2 Cu^{2+} -> 2 Zn^{2+} + 2 Cu}$ reads ?', { x: 112, y: 14 }),
         note('same', GUESS.same, { x: 30, y: 34 }),
         note('double', GUESS.double, { x: 80, y: 34 }),
         note('half', GUESS.half, { x: 30, y: 54 }),
@@ -309,21 +309,21 @@ export const STAGES = [
     title: 'The Energy Released',
     briefing: {
       speaker: SPEAKER,
-      body: 'The energy a cell releases per mole is ΔG° = −nFE°: n moles of electrons, F = 96,485 coulombs in a mole of electrons, and E° in volts, where 1 V = 1 J for each coulomb.',
-      worked: ['1) Charge: 1 mol e⁻ × 96,485 C/mol = 96,485 C', '2) Energy: 96,485 C × 0.80 V = 77,188 J', '3) In kJ: 77,188 ÷ 1000 ≈ 77 kJ']
+      body: 'The energy a cell releases per mole is $\\Delta G^\\circ = -nFE^\\circ$: $n$ moles of electrons, $F = 96{,}485$ coulombs in a mole of electrons, and $E^\\circ$ in volts, where $1\\text{ V} = 1\\text{ J}$ for each coulomb.',
+      worked: ['1) Charge: $1\\text{ mol }\\ce{e-} \\times 96{,}485\\text{ C}/\\text{mol} = 96{,}485\\text{ C}$', '2) Energy: $96{,}485\\text{ C} \\times 0.80\\text{ V} = 77{,}188\\text{ J}$', '3) In kJ: $\\frac{77{,}188}{1000} \\approx 77\\text{ kJ}$']
     },
-    prompt: 'How much energy, in kJ per mole, does this cell release (n = 2 electrons per Mg)?',
+    prompt: 'How much energy, in kJ per mole, does this cell release ($n = 2$ electrons per $\\ce{Mg}$)?',
     widget,
     entry: { id: 'kj', label: 'Energy released', unit: 'kJ' },
     table: cellTable({
       fixtures: [
         rigFixture('rig', { x: 48, y: 42 }, { left: S6.anode, right: S6.cathode, equation: true, w: 70, title: 'Magnesium with copper' }),
-        plaqueFixture('plate', 'Helpful Information', { x: 126, y: 42 }, ['1 mol e⁻ carries 96,485 C', '1 V = 1 J per coulomb'], { w: 52 })
+        plaqueFixture('plate', 'Helpful Information', { x: 126, y: 42 }, ['1 mol $\\ce{e-}$ carries 96,485 C', '1 V = 1 J per coulomb'], { w: 52 })
       ]
     }, { w: 164, h: 84 }),
     hints: [
       'Look at the cell\'s voltage after pressing Run, the balanced equation, and the Helpful Information plate.',
-      'Read the voltage on the meter and note n = 2 from the equation.',
+      'Read the voltage on the meter and note $n = 2$ from the equation.',
       'Use the same steps as the worked case in the briefing, with this cell\'s electrons and voltage.'
     ],
     check(state) {
@@ -333,7 +333,7 @@ export const STAGES = [
       const want = -deltaG0(E0, n);
       if (Math.abs(v - want) <= 0.01 * want + 1e-9) return { ok: true };
       const near = x => Math.abs(v - x) <= 0.02 * Math.abs(x);
-      if (near(want / n)) return { ok: false, msg: 'That is the energy for one mole of electrons, but each magnesium atom loses 2 electrons (n = 2).' };
+      if (near(want / n)) return { ok: false, msg: 'That is the energy for one mole of electrons, but each magnesium atom loses 2 electrons ($n = 2$).' };
       if (near(want * 1000)) return { ok: false, msg: 'That number is in joules—divide by 1000 to convert to kJ.' };
       if (near(-want)) return { ok: false, msg: 'The cell releases energy, so enter its size as a positive number.' };
       const znCu = -deltaG0(cellE0('cu', 'zn'), 2);
@@ -346,7 +346,7 @@ export const STAGES = [
       return {
         log: 'The energy released followed the electrons moved and the voltage.',
         title: 'Free Energy from a Voltage',
-        body: `${n} × ${FARADAY_ROUND.toLocaleString('en-US')} × ${fmt(E0, 2)} ÷ 1000 = ${fmt(-deltaG0(E0, n), 0)} kJ released. Using the Faraday constant F, ΔG° = −nFE° = ${fmt(deltaG0(E0, n), 0)} kJ.`
+        body: `$\\frac{${n} \\times ${FARADAY_ROUND.toLocaleString('en-US').replace(/,/g, '{,}')} \\times ${fmt(E0, 2)}}{1000} = ${fmt(-deltaG0(E0, n), 0)}\\text{ kJ}$ released. Using the Faraday constant $F$, $\\Delta G^\\circ = -nFE^\\circ = ${fmt(deltaG0(E0, n), 0)}\\text{ kJ}$.`
       };
     }
   },
@@ -357,22 +357,22 @@ export const STAGES = [
     title: 'How Far It Goes',
     briefing: {
       speaker: SPEAKER,
-      body: 'A cell runs until it reaches equilibrium, where the equilibrium constant K compares products to reactants. A larger E° means a much larger K.',
-      worked: ['Zn + Cu²⁺ → Zn²⁺ + Cu (n = 2 e⁻, E° = 1.10 V)', '2 × 1.10 ÷ 0.0592 = 37.2', 'K is about 10³⁷']
+      body: 'A cell runs until it reaches equilibrium, where the equilibrium constant $K$ compares products to reactants. A larger $E^\\circ$ means a much larger $K$.',
+      worked: ['$\\ce{Zn + Cu^{2+} -> Zn^{2+} + Cu}$ ($n = 2\\text{ }\\ce{e-}$, $E^\\circ = 1.10\\text{ V}$)', '$\\frac{2 \\times 1.10}{0.0592} = 37.2$', '$K$ is about $10^{37}$']
     },
-    prompt: 'What is log K, to the nearest whole number, for zinc reacting with silver ions?',
+    prompt: 'What is $\\log K$, to the nearest whole number, for zinc reacting with silver ions?',
     widget,
-    entry: { id: 'logk', label: 'log K', unit: '' },
+    entry: { id: 'logk', label: '$\\log K$', unit: '' },
     table: cellTable({
       fixtures: [
         rigFixture('rig', { x: 48, y: 42 }, { left: S7.anode, right: S7.cathode, equation: true, w: 70, title: 'Zinc with silver' }),
-        plaqueFixture('plate', 'Helpful Information', { x: 126, y: 42 }, ['log K = n × E° ÷ 0.0592'], { w: 52 })
+        plaqueFixture('plate', 'Helpful Information', { x: 126, y: 42 }, ['$\\log K = \\frac{n E^\\circ}{0.0592}$'], { w: 52 })
       ]
     }, { w: 164, h: 84 }),
     hints: [
       'Look at the cell\'s voltage after pressing Run, the balanced equation, and the Helpful Information plate.',
       'Compare the charges on the ions in the printed equation to see how many electrons it moves.',
-      'Follow the worked case in the briefing using this cell\'s n and E°.'
+      'Follow the worked case in the briefing using this cell\'s $n$ and $E^\\circ$.'
     ],
     check(state) {
       const v = entryNumber(state.table, 'logk');
@@ -381,17 +381,17 @@ export const STAGES = [
       const want = logK(E0, n);
       if (Math.abs(v - want) <= 0.8 + 1e-9) return { ok: true };
       const near = x => Math.abs(v - x) <= 0.03 * Math.abs(x);
-      if (near(logK(E0, 1))) return { ok: false, msg: 'That counts one electron, but each zinc atom loses 2 electrons (n = 2).' };
-      if (near(lnKof(E0, n))) return { ok: false, msg: 'That is the natural log (ln K); dividing by 0.0592 gives base-10 log K.' };
+      if (near(logK(E0, 1))) return { ok: false, msg: 'That counts one electron, but each zinc atom loses 2 electrons ($n = 2$).' };
+      if (near(lnKof(E0, n))) return { ok: false, msg: 'That is the natural log ($\\ln K$); dividing by 0.0592 gives base-10 $\\log K$.' };
       if (!rigRead({ fixtures: state.table.fixtures }, 'rig').now) return { ok: false, msg: 'Press Run on the cell first to read its voltage.' };
-      return { ok: false, msg: `This cell reads ${voltText(cellE0(S7.cathode, S7.anode))} V with n = ${electronsMoved(S7.cathode, S7.anode)}, which does not give log K = ${fmt(v, 0)}.` };
+      return { ok: false, msg: `This cell reads ${voltText(cellE0(S7.cathode, S7.anode))} V with $n = ${electronsMoved(S7.cathode, S7.anode)}$, which does not give $\\log K = ${fmt(v, 0)}$.` };
     },
     get reward() {
       const E0 = cellE0(S7.cathode, S7.anode); const n = electronsMoved(S7.cathode, S7.anode);
       return {
         log: 'A large cell voltage means the reaction goes almost to completion.',
-        title: 'Voltage and K',
-        body: `With n = ${n} electrons and E° = ${fmt(E0, 2)} V, log K = ${fmt(logK(E0, n), 1)} (K ≈ 10⁵³). A large voltage means the reaction runs nearly to completion.`
+        title: 'Voltage and $K$',
+        body: `With $n = ${n}$ electrons and $E^\\circ = ${fmt(E0, 2)}\\text{ V}$, $\\log K = ${fmt(logK(E0, n), 1)}$ ($K \\approx 10^{53}$). A large voltage means the reaction runs nearly to completion.`
       };
     }
   }
@@ -409,7 +409,7 @@ const lnKof = (E0, n) => logK(E0, n) * Math.LN10;
 
 export const DEBRIEF = {
   title: 'Cell Potential',
-  body: 'Voltage is energy per electron, so it depends on the two metals, not how much metal reacts. A cell\'s voltage sets both the energy released (ΔG°) and how far the reaction goes (K).'
+  body: 'Voltage is energy per electron, so it depends on the two metals, not how much metal reacts. A cell\'s voltage sets both the energy released ($\\Delta G^\\circ$) and how far the reaction goes ($K$).'
 };
 
 export const SOLUTIONS = [

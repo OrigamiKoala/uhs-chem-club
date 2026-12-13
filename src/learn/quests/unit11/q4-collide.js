@@ -52,7 +52,7 @@ function toolNoteFor() {
 
 const DEBRIEF = {
   title: 'Bench 4 cleared',
-  body: 'Collisions react only when they bring at least the activation energy Ea and meet at the right angle. Warming moves more particles past the fixed Ea barrier.',
+  body: 'Collisions react only when they bring at least the activation energy $E_a$ and meet at the right angle. Warming moves more particles past the fixed $E_a$ barrier.',
   filed: 'Filed: cold fuel sits safely because few collisions clear the activation energy hill until warming raises the spread.'
 };
 
@@ -115,7 +115,7 @@ export const STAGES = [
     choice: { slot: 'ans', options: ['below', 'angle', 'count'] },
     briefing: {
       speaker: SPEAKER,
-      body: 'To react, colliding particles must break old bonds. The minimum energy needed is the activation energy, Ea (marked by the amber bar on the right).'
+      body: 'To react, colliding particles must break old bonds. The minimum energy needed is the activation energy, $E_a$ (marked by the amber bar on the right).'
     },
     get prompt() {
       const g = recall(QUEST_KEY);
@@ -147,8 +147,8 @@ export const STAGES = [
       }
     }),
     hints: [
-      'Compare each pair\'s energy bar on the right against the amber Ea line.',
-      'Watch which pair reaches the Ea line and which stays below it.',
+      'Compare each pair\'s energy bar on the right against the amber $E_a$ line.',
+      'Watch which pair reaches the $E_a$ line and which stays below it.',
       'Breaking old bonds takes a minimum amount of collision energy.'
     ],
     check(state) {
@@ -162,12 +162,12 @@ export const STAGES = [
       return { ok: true };
     },
     reward: {
-      log: 'Collisions below Ea bounce back unchanged.',
+      log: 'Collisions below $E_a$ bounce back unchanged.',
       title: 'Activation Energy',
       get body() {
         const g = recall(QUEST_KEY);
         const tail = g === 'all' ? ' Not every collision reacts — slow ones bounce off.' : '';
-        return `A collision must reach the activation energy (Ea) before old bonds can stretch and break.${tail}`;
+        return `A collision must reach the activation energy ($E_a$) before old bonds can stretch and break.${tail}`;
       }
     }
   },
@@ -230,15 +230,15 @@ export const STAGES = [
     choice: { slot: 'ans', options: ['more', 'eaDrops', 'all'] },
     briefing: {
       speaker: SPEAKER,
-      body: 'Temperature is in kelvin (K), where 300 K is about 27 °C and 360 K is about 87 °C. The bars show how many particles have each energy, and the amber bars are past Ea.'
+      body: 'Temperature is in kelvin (K), where 300 K is about 27 °C and 360 K is about 87 °C. The bars show how many particles have each energy, and the amber bars are past $E_a$.'
     },
     prompt: 'Why does warming from 300 K to 360 K speed up the reaction?',
     widget,
     table: rateTable({
       pieces: [
-        stmt('more', 'More particles clear Ea', { x: 118, y: 10 }),
-        stmt('eaDrops', 'Ea itself drops with T', { x: 118, y: 24 }),
-        stmt('all', 'Every particle clears Ea', { x: 118, y: 38 })
+        stmt('more', 'More particles clear $E_a$', { x: 118, y: 10 }),
+        stmt('eaDrops', '$E_a$ itself drops with $T$', { x: 118, y: 24 }),
+        stmt('all', 'Every particle clears $E_a$', { x: 118, y: 38 })
       ],
       fixtures: [
         mbhistFixture('mb', { x: 48, y: 28 }, {
@@ -255,21 +255,21 @@ export const STAGES = [
       }
     }),
     hints: [
-      'Watch the Ea = 12 kJ/mol line and the amber bars to its right as temperature rises.',
-      'Compare the percentage past Ea at 300 K, 330 K, and 360 K.',
-      'Check how the amber share changes with temperature, and whether the Ea line moves.'
+      'Watch the $E_a = 12\\text{ kJ}/\\text{mol}$ line and the amber bars to its right as temperature rises.',
+      'Compare the percentage past $E_a$ at 300 K, 330 K, and 360 K.',
+      'Check how the amber share changes with temperature, and whether the $E_a$ line moves.'
     ],
     check(state) {
       const card = Object.values(state.table.pieces).find(p => p.zone === 'slot:ans');
       if (!card) return { ok: false, notYet: true, msg: 'Choose an answer.' };
-      if (card.id === 'eaDrops') return { ok: false, msg: 'The Ea line stays fixed at 12 kJ/mol at every temperature.' };
-      if (card.id === 'all') return { ok: false, msg: `At 360 K, most particles are still below Ea (only ${MB_360.percentAbove.toFixed(2)}% are above).` };
+      if (card.id === 'eaDrops') return { ok: false, msg: 'The $E_a$ line stays fixed at $12\\text{ kJ}/\\text{mol}$ at every temperature.' };
+      if (card.id === 'all') return { ok: false, msg: `At 360 K, most particles are still below $E_a$ (only ${MB_360.percentAbove.toFixed(2)}% are above).` };
       return { ok: true };
     },
     reward: {
-      log: 'Higher T shifts more particles past the fixed Ea threshold.',
-      title: 'More Particles Past Ea',
-      body: 'Raising temperature leaves the Ea line fixed at 12 kJ/mol, while shifting a larger share of particles past it.'
+      log: 'Higher $T$ shifts more particles past the fixed $E_a$ threshold.',
+      title: 'More Particles Past $E_a$',
+      body: 'Raising temperature leaves the $E_a$ line fixed at $12\\text{ kJ}/\\text{mol}$, while shifting a larger share of particles past it.'
     }
   },
 
@@ -279,10 +279,10 @@ export const STAGES = [
     title: 'Top of the Hill',
     briefing: {
       speaker: SPEAKER,
-      body: 'This curve is an energy profile, a hill whose height is the Ea barrier from before. The peak at the top is the transition state.'
+      body: 'This curve is an energy profile, a hill whose height is the $E_a$ barrier from before. The peak at the top is the transition state.'
     },
     prompt: 'How much energy must the reactants gain to reach the top of the hill?',
-    entry: { id: 'ea_fwd', label: 'Forward Ea', unit: 'kJ/mol' },
+    entry: { id: 'ea_fwd', label: 'Forward $E_a$', unit: '$\\text{kJ}/\\text{mol}$' },
     widget,
     table: rateTable({
       fixtures: [
@@ -304,16 +304,16 @@ export const STAGES = [
     ],
     check(state) {
       const val = entryNumber(state.table, 'ea_fwd');
-      if (Number.isNaN(val)) return { ok: false, notYet: true, msg: 'Type the activation energy in kJ/mol.' };
+      if (Number.isNaN(val)) return { ok: false, notYet: true, msg: 'Type the activation energy in $\\text{kJ}/\\text{mol}$.' };
       if (Math.abs(val - 70) <= 0.5) return { ok: true };
-      if (Math.abs(val - 110) <= 0.5) return { ok: false, msg: 'The top is at 110 kJ/mol, but the reactants start above zero.' };
-      if (Math.abs(val - 40) <= 0.5) return { ok: false, msg: '40 kJ/mol is where the reactants start, not how far they must climb.' };
+      if (Math.abs(val - 110) <= 0.5) return { ok: false, msg: 'The top is at $110\\text{ kJ}/\\text{mol}$, but the reactants start above zero.' };
+      if (Math.abs(val - 40) <= 0.5) return { ok: false, msg: '$40\\text{ kJ}/\\text{mol}$ is where the reactants start, not how far they must climb.' };
       return { ok: false, msg: 'Compare the start level and the top of the hill.' };
     },
     reward: {
-      log: 'Forward Ea = 110 - 40 = 70 kJ/mol.',
+      log: 'Forward $E_a = 110 - 40 = 70\\text{ kJ}/\\text{mol}$.',
       title: 'Activation Energy',
-      body: 'The transition state peak is at 110 kJ/mol and the reactants start at 40 kJ/mol, so they must climb 70 kJ/mol.'
+      body: 'The transition state peak is at $110\\text{ kJ}/\\text{mol}$ and the reactants start at $40\\text{ kJ}/\\text{mol}$, so they must climb $70\\text{ kJ}/\\text{mol}$.'
     }
   },
 
@@ -325,12 +325,12 @@ export const STAGES = [
       speaker: SPEAKER,
       body: 'The reverse reaction starts from the products and climbs back up to the same peak.',
       worked: [
-        'Another reaction: reactants 20, top 70, products 5 (kJ/mol)',
-        'Forward climb: 70 − 20 = 50 kJ/mol'
+        'Another reaction: reactants 20, top 70, products 5 ($\\text{kJ}/\\text{mol}$)',
+        'Forward climb: $70 - 20 = 50\\text{ kJ}/\\text{mol}$'
       ]
     },
     prompt: 'What is the activation energy for the reverse reaction?',
-    entry: { id: 'ea_rev', label: 'Reverse Ea', unit: 'kJ/mol' },
+    entry: { id: 'ea_rev', label: 'Reverse $E_a$', unit: '$\\text{kJ}/\\text{mol}$' },
     widget,
     table: rateTable({
       fixtures: [
@@ -352,17 +352,17 @@ export const STAGES = [
     ],
     check(state) {
       const val = entryNumber(state.table, 'ea_rev');
-      if (Number.isNaN(val)) return { ok: false, notYet: true, msg: 'Enter the reverse activation energy in kJ/mol.' };
-      if (Math.abs(val - 65) < 0.5) return { ok: false, msg: '65 kJ/mol is the forward climb from the reactants. The reverse reaction starts from the products.' };
-      if (Math.abs(val - 15) < 0.5) return { ok: false, msg: '15 kJ/mol is where the products sit, not the climb up to the peak.' };
-      if (Math.abs(val - 95) < 0.5) return { ok: false, msg: '95 kJ/mol is the peak height from zero, not the climb from products.' };
+      if (Number.isNaN(val)) return { ok: false, notYet: true, msg: 'Enter the reverse activation energy in $\\text{kJ}/\\text{mol}$.' };
+      if (Math.abs(val - 65) < 0.5) return { ok: false, msg: '$65\\text{ kJ}/\\text{mol}$ is the forward climb from the reactants. The reverse reaction starts from the products.' };
+      if (Math.abs(val - 15) < 0.5) return { ok: false, msg: '$15\\text{ kJ}/\\text{mol}$ is where the products sit, not the climb up to the peak.' };
+      if (Math.abs(val - 95) < 0.5) return { ok: false, msg: '$95\\text{ kJ}/\\text{mol}$ is the peak height from zero, not the climb from products.' };
       if (Math.abs(val - 80) > 0.5) return { ok: false, msg: 'The reverse climb starts at the products level and ends at the top; check both on the profile.' };
       return { ok: true };
     },
     reward: {
-      log: 'Reverse Ea = 95 - 15 = 80 kJ/mol.',
+      log: 'Reverse $E_a = 95 - 15 = 80\\text{ kJ}/\\text{mol}$.',
       title: 'Reverse Barrier',
-      body: 'Products sit at 15 kJ/mol and the peak is at 95 kJ/mol, so the reverse climb is 80 kJ/mol. Even reactions that release energy still have a barrier in reverse.'
+      body: 'Products sit at $15\\text{ kJ}/\\text{mol}$ and the peak is at $95\\text{ kJ}/\\text{mol}$, so the reverse climb is $80\\text{ kJ}/\\text{mol}$. Even reactions that release energy still have a barrier in reverse.'
     }
   },
 
@@ -373,7 +373,7 @@ export const STAGES = [
     choice: { slot: 'ans', options: ['pathA', 'pathB'] },
     briefing: {
       speaker: SPEAKER,
-      body: 'Two competing paths start from the same reactant at 40 kJ/mol. Ending lower in energy does not mean a path is faster.'
+      body: 'Two competing paths start from the same reactant at $40\\text{ kJ}/\\text{mol}$. Ending lower in energy does not mean a path is faster.'
     },
     prompt: 'Which path forms product faster?',
     widget,
@@ -407,7 +407,7 @@ export const STAGES = [
       }
     }),
     hints: [
-      'Compare how high each path climbs above the 40 kJ/mol starting level.',
+      'Compare how high each path climbs above the $40\\text{ kJ}/\\text{mol}$ starting level.',
       'Speed depends on the height of the hill to climb, not on how low the product ends.',
       'A lower activation hill lets more collisions cross each second.'
     ],
@@ -418,9 +418,9 @@ export const STAGES = [
       return { ok: true };
     },
     reward: {
-      log: 'Path A is faster because its Ea (35 kJ/mol) is lower.',
+      log: 'Path A is faster because its $E_a$ ($35\\text{ kJ}/\\text{mol}$) is lower.',
       title: 'Lower Hill Wins',
-      body: 'Path A has a lower activation hill (35 vs 65 kJ/mol), so it forms product faster even though Path B ends lower in energy.'
+      body: 'Path A has a lower activation hill (35 vs $65\\text{ kJ}/\\text{mol}$), so it forms product faster even though Path B ends lower in energy.'
     }
   },
 
@@ -430,10 +430,10 @@ export const STAGES = [
     title: 'How Much Faster When Warmer',
     briefing: {
       speaker: SPEAKER,
-      body: 'Reaction rate scales with the share of collisions that have at least Ea. Doubling that share doubles the rate.',
+      body: 'Reaction rate scales with the share of collisions that have at least $E_a$. Doubling that share doubles the rate.',
       worked: [
         'Another reaction: 1.5% of collisions at 300 K, 3.0% at 330 K',
-        'The share doubled, so the rate doubled: a factor of 3.0 ÷ 1.5 = 2'
+        'The share doubled, so the rate doubled: a factor of $\\frac{3.0}{1.5} = 2$'
       ]
     },
     prompt: 'By what factor does the rate rise when the reactor warms from 300 K to 360 K?',
@@ -453,8 +453,8 @@ export const STAGES = [
       ]
     }),
     hints: [
-      'Look at the percentage past Ea at 300 K and at 360 K.',
-      'The rate scales directly with the share of collisions past Ea.',
+      'Look at the percentage past $E_a$ at 300 K and at 360 K.',
+      'The rate scales directly with the share of collisions past $E_a$.',
       'Compare how many times larger the 360 K share is than the 300 K share.'
     ],
     check(state) {
@@ -463,13 +463,13 @@ export const STAGES = [
       if (Math.abs(val - MB_FACTOR) <= 0.12) return { ok: true };
       const diff = MB_360.percentAbove - MB_300.percentAbove;
       if (Math.abs(val - diff) <= 0.08) return { ok: false, msg: `${diff.toFixed(2)} is the difference between the two percentages, not how many times larger the hotter share is.` };
-      if (val < 1) return { ok: false, msg: 'Warming raises the share of collisions past Ea, so the factor must be greater than 1.' };
+      if (val < 1) return { ok: false, msg: 'Warming raises the share of collisions past $E_a$, so the factor must be greater than 1.' };
       return { ok: false, msg: 'Divide the 360 K share by the 300 K share.' };
     },
     reward: {
-      log: `Rate factor ${MB_360.percentAbove.toFixed(2)} ÷ ${MB_300.percentAbove.toFixed(2)} ≈ ${MB_FACTOR.toFixed(1)}.`,
+      log: `Rate factor $\\frac{${MB_360.percentAbove.toFixed(2)}}{${MB_300.percentAbove.toFixed(2)}} \\approx ${MB_FACTOR.toFixed(1)}$.`,
       title: 'Temperature and Rate',
-      body: `Warming from 300 K to 360 K raised the share past Ea from ${MB_300.percentAbove.toFixed(2)}% to ${MB_360.percentAbove.toFixed(2)}%, about ${MB_FACTOR.toFixed(1)} times as fast.`
+      body: `Warming from 300 K to 360 K raised the share past $E_a$ from ${MB_300.percentAbove.toFixed(2)}% to ${MB_360.percentAbove.toFixed(2)}%, about ${MB_FACTOR.toFixed(1)} times as fast.`
     }
   },
 
@@ -480,14 +480,14 @@ export const STAGES = [
     beyondAp: true,
     briefing: {
       speaker: SPEAKER,
-      body: 'Plotting ln k against 1/T gives a straight line with slope −Ea ÷ R, where R = 8.314 J/(mol·K). Divide J/mol by 1000 to get kJ/mol.',
+      body: 'Plotting $\\ln k$ against $\\frac{1}{T}$ gives a straight line with slope $-\\frac{E_a}{R}$, where $R = 8.314\\text{ J}/(\\text{mol}\\cdot\\text{K})$. Divide $\\text{J}/\\text{mol}$ by 1000 to get $\\text{kJ}/\\text{mol}$.',
       worked: [
-        'Another reaction: slope = −6000 K',
-        'Ea = 6000 × 8.314 = 49 900 J/mol = 49.9 kJ/mol'
+        'Another reaction: slope $= -6000\\text{ K}$',
+        '$E_a = 6000 \\times 8.314 = 49{,}900\\text{ J}/\\text{mol} = 49.9\\text{ kJ}/\\text{mol}$'
       ]
     },
-    prompt: 'What is the activation energy of this reaction, in kJ/mol?',
-    entry: { id: 'ea_arr', label: 'Activation energy', unit: 'kJ/mol' },
+    prompt: 'What is the activation energy of this reaction, in $\\text{kJ}/\\text{mol}$?',
+    entry: { id: 'ea_arr', label: 'Activation energy', unit: '$\\text{kJ}/\\text{mol}$' },
     widget,
     table: rateTable({
       fixtures: [
@@ -502,23 +502,23 @@ export const STAGES = [
       ]
     }),
     hints: [
-      'Read the two points on the graph; the 1/T axis is in units of 10⁻³ per K.',
-      'Slope is the change in ln k divided by the change in 1/T.',
-      'Because slope = −Ea / R, multiplying the positive slope by R gives Ea in J/mol.'
+      'Read the two points on the graph; the $\\frac{1}{T}$ axis is in units of $10^{-3}$ per K.',
+      'Slope is the change in $\\ln k$ divided by the change in $\\frac{1}{T}$.',
+      'Because $\\text{slope} = -\\frac{E_a}{R}$, multiplying the positive slope by $R$ gives $E_a$ in $\\text{J}/\\text{mol}$.'
     ],
     check(state) {
       const val = entryNumber(state.table, 'ea_arr');
-      if (Number.isNaN(val)) return { ok: false, notYet: true, msg: 'Type the activation energy in kJ/mol.' };
+      if (Number.isNaN(val)) return { ok: false, notYet: true, msg: 'Type the activation energy in $\\text{kJ}/\\text{mol}$.' };
       if (Math.abs(val - 74.8) <= 3) return { ok: true };
-      if (Math.abs(val - 74800) <= 3000) return { ok: false, msg: 'That is in J/mol; the field is in kJ/mol.' };
-      if (Math.abs(val - 9) <= 0.5) return { ok: false, msg: 'That is the change in ln k; the slope divides it by the change in 1/T, then R converts it to energy.' };
+      if (Math.abs(val - 74800) <= 3000) return { ok: false, msg: 'That is in $\\text{J}/\\text{mol}$; the field is in $\\text{kJ}/\\text{mol}$.' };
+      if (Math.abs(val - 9) <= 0.5) return { ok: false, msg: 'That is the change in $\\ln k$; the slope divides it by the change in $\\frac{1}{T}$, then $R$ converts it to energy.' };
       if (val < 0) return { ok: false, msg: 'An activation energy is a climb, so it is positive.' };
-      return { ok: false, msg: 'Check the slope: the change in ln k over the change in 1/T, then multiply by R.' };
+      return { ok: false, msg: 'Check the slope: the change in $\\ln k$ over the change in $\\frac{1}{T}$, then multiply by $R$.' };
     },
     reward: {
-      log: 'Ea = 9000 K × 8.314 = 75 kJ/mol.',
+      log: '$E_a = 9000\\text{ K} \\times 8.314 = 75\\text{ kJ}/\\text{mol}$.',
       title: 'Arrhenius Slope',
-      body: 'ln k rose 0.9 while 1/T fell 0.10 × 10⁻³, giving a slope of −9000 K. Multiplying by R gives Ea ≈ 75 kJ/mol.'
+      body: '$\\ln k$ rose 0.9 while $\\frac{1}{T}$ fell $0.10 \\times 10^{-3}$, giving a slope of $-9000\\text{ K}$. Multiplying by $R$ gives $E_a \\approx 75\\text{ kJ}/\\text{mol}$.'
     }
   }
 ];

@@ -31,7 +31,7 @@ export const TERMS = [
   { id: 'weighted-average', term: 'weighted average', gloss: 'an average where each value counts in proportion to its fraction of the whole', quest: 'q5-assay', stage: 3, re: /\bweighted average\b/i },
   { id: 'mass-spectrum', term: 'mass spectrum', gloss: 'a bar graph of each isotope\'s mass against its percent abundance', quest: 'q5-assay', stage: 4, re: /\bmass spectrum\b/i },
   { id: 'formula-mass', term: 'formula mass', gloss: 'the sum of the atomic masses of all atoms in a formula', quest: 'q6-weigh', stage: 1, re: /\bformula mass\b/i },
-  { id: 'mole', term: 'mole (mol)', gloss: '6.02 × 10²³ particles of a substance', quest: 'q6-weigh', stage: 3, re: /\bmoles?\b|\bmol\b/i },
+  { id: 'mole', term: 'mole (mol)', gloss: '$6.02 \\times 10^{23}$ particles of a substance', quest: 'q6-weigh', stage: 3, re: /\bmoles?\b|\bmol\b/i },
   { id: 'molar-mass', term: 'molar mass', gloss: 'the mass of one mole of a substance in grams, equal to its formula mass in u', quest: 'q6-weigh', stage: 3, re: /\bmolar mass\b/i },
   { id: 'percent-by-mass', term: 'percent by mass', gloss: 'one element\'s mass in a formula divided by the formula mass, times 100', quest: 'q6-weigh', stage: 6, re: /\bpercent by mass\b/i },
   { id: 'empirical-formula', term: 'empirical formula', gloss: 'the simplest whole-number ratio of atoms in a compound', quest: 'q6-weigh', stage: 7, re: /\bempirical formula\b/i },

@@ -289,8 +289,8 @@ export const STAGES = [
   {
     id: 's5-hydrogen',
     title: 'Hydrogen in the List',
-    briefing: { speaker: 'Vess', body: 'Acid contains H⁺ ions. Any metal that loses electrons more easily than hydrogen turns H⁺ into H₂ gas bubbles, so place H₂ between the metals that bubble and those that stay clean.' },
-    prompt: 'Where does hydrogen (H₂) fall among these five metals, from the one that loses electrons most easily to least?',
+    briefing: { speaker: 'Vess', body: 'Acid contains $\\ce{H+}$ ions. Any metal that loses electrons more easily than hydrogen turns $\\ce{H+}$ into $\\ce{H2}$ gas bubbles, so place $\\ce{H2}$ between the metals that bubble and those that stay clean.' },
+    prompt: 'Where does hydrogen ($\\ce{H2}$) fall among these five metals, from the one that loses electrons most easily to least?',
     widget,
     table: (() => {
       const d = rack(['acid', 'zn', 'fe', 'cu', 'ag'], { x: 79, y: 33 });
@@ -335,7 +335,7 @@ export const STAGES = [
       return {
         log: 'Some strips bubbled in acid and some did not.',
         title: 'Hydrogen in the List',
-        body: `${Nm(up[0])}, ${list(up.slice(1).map(nm))} made hydrogen bubbles in acid, while ${list(down.map(nm))} did not. Metals above hydrogen in the activity series release H₂ from acid; those below do not.`
+        body: `${Nm(up[0])}, ${list(up.slice(1).map(nm))} made hydrogen bubbles in acid, while ${list(down.map(nm))} did not. Metals above hydrogen in the activity series release $\\ce{H2}$ from acid; those below do not.`
       };
     }
   },

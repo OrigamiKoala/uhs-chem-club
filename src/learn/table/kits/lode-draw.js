@@ -3,6 +3,7 @@
  * Pure functions of what they are given; memory for glides lives in `heat-motion.js`'s map under `lode:` keys.
  */
 
+import { hasCanvasMath, drawMathText } from '../../../ui/math-canvas.js';
 import { PLATE_COLORS } from '../../engine/plates.js';
 import { glide as heatGlide, sinceChange } from './heat-motion.js';
 
@@ -30,6 +31,10 @@ export const frameOf = b => ({
 
 /** Words, in the plate's face. `o`: align, base, color, weight, maxW, sans (element symbols read best in the sans face). */
 export function say(ctx, text, x, y, size, o = {}) {
+  if (hasCanvasMath(text)) {
+    drawMathText(ctx, text, x, y, { size: Math.max(6, size), weight: o.weight || 500, color: o.color || PLATE_COLORS.text, align: o.align || 'left', base: o.base || 'middle', maxW: o.maxW || 0 });
+    return;
+  }
   const face = o.sans ? '"Quantico", "Helvetica Neue", Arial, sans-serif' : '"JetBrains Mono", "Quantico", monospace';
   ctx.font = `${o.weight || 500} ${Math.max(6, size)}px ${face}`;
   ctx.textAlign = o.align || 'left';

@@ -48,7 +48,7 @@ function toolNoteFor() {
 
 const DEBRIEF = {
   title: 'Bench 6 cleared',
-  body: 'A catalyst opens a new pathway with a lower activation energy. It comes out unchanged and does not change ΔH.',
+  body: 'A catalyst opens a new pathway with a lower activation energy. It comes out unchanged and does not change $\\Delta H$.',
   filed: 'Filed: the vent powder is a catalyst that lowers the activation barrier and comes back unchanged after every cycle.'
 };
 
@@ -210,7 +210,7 @@ export const STAGES = [
       return { ok: true };
     },
     reward: {
-      log: 'A catalyst lowers Ea without changing R, P, or ΔH.',
+      log: 'A catalyst lowers $E_a$ without changing R, P, or $\\Delta H$.',
       title: 'Lower Barrier, Same Energy Released',
       get body() {
         const g = recall(QUEST_KEY);
@@ -221,7 +221,7 @@ export const STAGES = [
             : g === 'warms'
               ? ' Product energy stayed at 15 — only the peak dropped.'
               : '';
-        return `The catalyst lowers the peak from 110 to 70 kJ/mol while leaving reactants and products unchanged.${tail}`;
+        return `The catalyst lowers the peak from 110 to $70\\text{ kJ}/\\text{mol}$ while leaving reactants and products unchanged.${tail}`;
       }
     }
   },
@@ -239,15 +239,15 @@ export const STAGES = [
     widget,
     table: rateTable({
       pieces: [
-        stmt('Cl', 'Cl', { x: 118, y: 14 }),
-        stmt('ClO', 'ClO', { x: 118, y: 28 }),
-        stmt('O3', 'O₃', { x: 118, y: 42 })
+        stmt('Cl', '$\\ce{Cl}$', { x: 118, y: 14 }),
+        stmt('ClO', '$\\ce{ClO}$', { x: 118, y: 28 }),
+        stmt('O3', '$\\ce{O3}$', { x: 118, y: 42 })
       ],
       fixtures: [
         plaqueFixture('mech', 'Catalyzed breakdown', { x: 48, y: 15 }, [
-          'Step 1: Cl + O₃ → ClO + O₂',
-          'Step 2: ClO + O → Cl + O₂',
-          'Overall: O₃ + O → 2 O₂'
+          'Step 1: $\\ce{Cl + O3 -> ClO + O2}$',
+          'Step 2: $\\ce{ClO + O -> Cl + O2}$',
+          'Overall: $\\ce{O3 + O -> 2 O2}$'
         ], { w: 78 }),
         // The two steps played as collisions, atom by atom (`rate-steps.js`): which species exist, and when.
         stepsFixture('viewer', { x: 48, y: 54 }, { mech: 'clo3', w: 88, h: 42 })
@@ -264,14 +264,14 @@ export const STAGES = [
     check(state) {
       const card = Object.values(state.table.pieces).find(p => p.zone === 'slot:ans');
       if (!card) return { ok: false, notYet: true, msg: 'Choose an answer.' };
-      if (card.id === 'ClO') return { ok: false, msg: 'ClO is made in Step 1 and used up in Step 2, which makes it an intermediate, not a catalyst.' };
-      if (card.id === 'O3') return { ok: false, msg: 'O₃ is consumed permanently to form O₂.' };
+      if (card.id === 'ClO') return { ok: false, msg: '$\\ce{ClO}$ is made in Step 1 and used up in Step 2, which makes it an intermediate, not a catalyst.' };
+      if (card.id === 'O3') return { ok: false, msg: '$\\ce{O3}$ is consumed permanently to form $\\ce{O2}$.' };
       return { ok: true };
     },
     reward: {
-      log: 'Cl is the catalyst; ClO is the intermediate.',
+      log: '$\\ce{Cl}$ is the catalyst; $\\ce{ClO}$ is the intermediate.',
       title: 'Spotting the Catalyst',
-      body: 'Cl enters Step 1 and is regenerated in Step 2, so Cl is the catalyst. ClO is made in Step 1 and used in Step 2, so it is the intermediate.'
+      body: '$\\ce{Cl}$ enters Step 1 and is regenerated in Step 2, so $\\ce{Cl}$ is the catalyst. $\\ce{ClO}$ is made in Step 1 and used in Step 2, so it is the intermediate.'
     }
   },
 

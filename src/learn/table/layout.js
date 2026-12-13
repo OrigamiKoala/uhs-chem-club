@@ -13,6 +13,7 @@
 
 import { SIZES, rectOf, railPositions } from './snap.js';
 import { radiusOf, getKit } from './kits/registry.js';
+import { stripMath } from '../../ui/math.js';
 
 /**
  * WORDS ON THE PLATE. A zone's label, a stage's note and a tool's caption are printed on the
@@ -27,11 +28,11 @@ import { radiusOf, getKit } from './kits/registry.js';
 export const LABEL = Object.freeze({ size: 3, min: 2.1, adv: 0.62, above: 1.1, slotBelow: 3.9, note: 2.6, caption: 2.3 });
 
 /** The width in table units of `text` printed at `size`. */
-export const textUnits = (text, size = LABEL.size) => String(text).length * size * LABEL.adv;
+export const textUnits = (text, size = LABEL.size) => stripMath(String(text)).length * size * LABEL.adv;
 
 /** A card's half width, in table units: wide enough for its words, never under its radius, never over four radii. */
 export function cardHalf(text, r) {
-  return Math.min(r * 4, Math.max(r, 0.5 * (String(text).length * 1.15 + 3.5)));
+  return Math.min(r * 4, Math.max(r, 0.5 * (stripMath(String(text)).length * 1.15 + 3.5)));
 }
 
 /** The box a line of `text` fills, `align`ed about x, with its baseline at y. */

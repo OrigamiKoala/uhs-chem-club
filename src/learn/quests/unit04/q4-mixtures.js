@@ -147,7 +147,7 @@ export const STAGES = [
         zones: { trays: [ct.tray], slots: [answerSlot('Why N₂ is 75%')] }
       }),
       hints: [
-        'Drag both Tank A (1.00 mol He) and Tank B (3.00 mol N₂) into the glass common tank.',
+        'Drag both Tank A ($1.00\\text{ mol }\\ce{He}$) and Tank B ($3.00\\text{ mol }\\ce{N2}$) into the glass common tank.',
         'Compare each gas\'s share of the total pressure with its share of the total moles (1.00 + 3.00 = 4.00 mol).',
         'Remember that at the same temperature and volume, every mole of gas contributes the same pressure regardless of mass.'
       ],
@@ -214,10 +214,10 @@ export const STAGES = [
   /* ---------------------------------------------------------------- 4 */
   (() => {
     const plate = plaqueFixture('plate', 'Molar masses', { x: 24, y: 26 }, [
-      'He: 4 g/mol',
-      'N₂: 28 g/mol',
-      'CO₂: 44 g/mol',
-      'Xe: 131 g/mol'
+      '$\\ce{He}$: 4 g/mol',
+      '$\\ce{N2}$: 28 g/mol',
+      '$\\ce{CO2}$: 44 g/mol',
+      '$\\ce{Xe}$: 131 g/mol'
     ], { w: 42 });
     const tanks = RANK.map(([id, gas, n]) => tank(id, `TANK ${id.toUpperCase()}`, { x: 0, y: 0 }, { gas, n, V: RANK_V, T: T0, noGauge: true, printMass: true, plate: false }));
     return {
@@ -269,7 +269,7 @@ export const STAGES = [
       title: 'Gas Over Water',
       briefing: {
         speaker: 'Vess',
-        body: `Pressure can also be measured in mmHg (760 mmHg = 1 atm). Water evaporates into a jar collected over water, and its vapor adds its own partial pressure (${OVER_WATER.vapor} mmHg at 25 °C) to the total.`
+        body: `Pressure can also be measured in mmHg ($760\\text{ mmHg} = 1\\text{ atm}$). Water evaporates into a jar collected over water, and its vapor adds its own partial pressure (${OVER_WATER.vapor} mmHg at 25 °C) to the total.`
       },
       prompt: 'If a jar over water reads 752 mmHg total (including 24 mmHg of water vapor), what is the partial pressure of the gas alone?',
       entry: { id: 'ans', label: 'Gas alone', unit: 'mmHg' },

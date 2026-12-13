@@ -12,7 +12,7 @@ export const QUESTS = [
 export const TERMS = [
   { id: 'wavelength', term: 'wavelength', gloss: 'the distance from one crest of a wave to the next', quest: 'q1-wave', stage: 1, re: /\bwavelengths?\b/i },
   { id: 'frequency', term: 'frequency', gloss: 'the number of crests that pass each second', quest: 'q1-wave', stage: 1, re: /\bfrequenc(?:y|ies)\b/i },
-  { id: 'speed-of-light', term: 'speed of light', gloss: '3.00 × 10⁸ m/s, the one speed all light travels at in a vacuum', quest: 'q1-wave', stage: 3, re: /\bspeed of light\b/i },
+  { id: 'speed-of-light', term: 'speed of light', gloss: '$3.00 \\times 10^8\\text{ m/s}$, the one speed all light travels at in a vacuum', quest: 'q1-wave', stage: 3, re: /\bspeed of light\b/i },
   { id: 'em-spectrum', term: 'electromagnetic spectrum', gloss: 'the whole range of light, from radio waves to X-rays', quest: 'q1-wave', stage: 4, re: /\belectromagnetic spectrum\b/i },
   { id: 'photon', term: 'photon', gloss: 'one packet of light energy, set by its frequency', quest: 'q2-photon', stage: 2, re: /\bphotons?\b/i },
   { id: 'threshold-frequency', term: 'threshold frequency', gloss: 'the lowest frequency of light that removes an electron from a metal', quest: 'q2-photon', stage: 3, re: /\bthreshold frequenc(?:y|ies)\b/i },
@@ -25,11 +25,11 @@ export const TERMS = [
   { id: 'excited-state', term: 'excited state', gloss: 'any energy level above the ground state', quest: 'q3-lines', stage: 4, re: /\bexcited states?\b/i },
   { id: 'absorption-spectrum', term: 'absorption spectrum', gloss: 'the dark lines where a cool gas takes light out of a continuous spectrum', quest: 'q3-lines', stage: 5, re: /\babsorption spectrum\b/i },
   { id: 'orbital', term: 'orbital', gloss: 'the region where an electron is likely to be found', quest: 'q4-cloud', stage: 2, re: /\borbitals?\b/i },
-  { id: 'node', term: 'node', gloss: 'a place where the electron is never found and ψ crosses zero', quest: 'q4-cloud', stage: 4, re: /\bnodes?\b/i },
-  { id: 'quantum-numbers', term: 'quantum numbers', gloss: 'the address (n, l, ml) that picks out each orbital', quest: 'q5-numbers', stage: 1, re: /\bquantum numbers?\b/i },
-  { id: 'spin', term: 'spin', gloss: 'an electron\'s two-way property, drawn ↑ or ↓', quest: 'q5-numbers', stage: 3, re: /\bspins?\b/i },
+  { id: 'node', term: 'node', gloss: 'a place where the electron is never found and $\\psi$ crosses zero', quest: 'q4-cloud', stage: 4, re: /\bnodes?\b/i },
+  { id: 'quantum-numbers', term: 'quantum numbers', gloss: 'the address $(n, \\ell, m_\\ell)$ that picks out each orbital', quest: 'q5-numbers', stage: 1, re: /\bquantum numbers?\b/i },
+  { id: 'spin', term: 'spin', gloss: 'an electron\'s two-way property, drawn $\\uparrow$ or $\\downarrow$', quest: 'q5-numbers', stage: 3, re: /\bspins?\b/i },
   { id: 'pauli', term: 'Pauli exclusion principle', gloss: 'no two electrons in an atom share all four quantum numbers', quest: 'q5-numbers', stage: 4, re: /\bpauli exclusion principle\b/i },
-  { id: 'subshell', term: 'subshell', gloss: 'a set of orbitals of one energy, such as 2s or 2p', quest: 'q6-filling', stage: 1, re: /\bsubshells?\b/i },
+  { id: 'subshell', term: 'subshell', gloss: 'a set of orbitals of one energy, such as $2s$ or $2p$', quest: 'q6-filling', stage: 1, re: /\bsubshells?\b/i },
   { id: 'aufbau', term: 'aufbau principle', gloss: 'electrons fill the lowest-energy subshells first', quest: 'q6-filling', stage: 1, re: /\baufbau principle\b/i },
   { id: 'hund', term: 'Hund\'s rule', gloss: 'electrons take separate orbitals of the same energy with parallel spins before pairing', quest: 'q6-filling', stage: 2, re: /\bhund.?s rule\b/i },
   { id: 'configuration', term: 'electron configuration', gloss: 'a list of each subshell and how many electrons it holds', quest: 'q6-filling', stage: 3, re: /\belectron configurations?\b/i },
@@ -45,10 +45,10 @@ export const TERMS = [
   { id: 'complementary', term: 'complementary colour', gloss: 'the colour seen when the opposite colour is absorbed from white light', quest: 'q9-absorb', stage: 2, re: /\bcomplementary colou?rs?\b/i },
   { id: 'absorbance', term: 'absorbance', gloss: 'how much of the light at one wavelength a solution absorbs', quest: 'q9-absorb', stage: 3, re: /\babsorbance\b/i },
   { id: 'calibration-line', term: 'calibration line', gloss: 'a line of absorbance against concentration through known standards', quest: 'q9-absorb', stage: 5, re: /\bcalibration (?:lines?|curves?)\b/i },
-  { id: 'wavefunction', term: 'wavefunction (ψ)', gloss: 'the wave behind an orbital, with + crests and − troughs', quest: 'q10-wavefunctions', stage: 2, re: /\bwavefunctions?\b/i },
-  { id: 'probability-density', term: 'probability density', gloss: 'the chance of finding the electron at each point, going as ψ × ψ', quest: 'q10-wavefunctions', stage: 2, re: /\bprobability densit(?:y|ies)\b/i },
-  { id: 'radial-node', term: 'radial node', gloss: 'a spherical shell around the nucleus where ψ crosses zero', quest: 'q10-wavefunctions', stage: 3, re: /\bradial nodes?\b/i },
-  { id: 'angular-node', term: 'angular node', gloss: 'a flat plane through the nucleus where ψ crosses zero', quest: 'q10-wavefunctions', stage: 4, re: /\bangular nodes?\b/i }
+  { id: 'wavefunction', term: 'wavefunction ($\\psi$)', gloss: 'the wave behind an orbital, with $+$ crests and $-$ troughs', quest: 'q10-wavefunctions', stage: 2, re: /\bwavefunctions?\b/i },
+  { id: 'probability-density', term: 'probability density', gloss: 'the chance of finding the electron at each point, going as $\\psi \\times \\psi$', quest: 'q10-wavefunctions', stage: 2, re: /\bprobability densit(?:y|ies)\b/i },
+  { id: 'radial-node', term: 'radial node', gloss: 'a spherical shell around the nucleus where $\\psi$ crosses zero', quest: 'q10-wavefunctions', stage: 3, re: /\bradial nodes?\b/i },
+  { id: 'angular-node', term: 'angular node', gloss: 'a flat plane through the nucleus where $\\psi$ crosses zero', quest: 'q10-wavefunctions', stage: 4, re: /\bangular nodes?\b/i }
 ];
 
 /** Stand-in words that must not replace real terms in Lanternfall's play text. */

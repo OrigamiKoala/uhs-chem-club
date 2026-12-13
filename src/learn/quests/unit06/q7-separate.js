@@ -170,9 +170,9 @@ export const STAGES = [
     return {
       id: 's3-rf',
       title: 'Black Ink',
-      briefing: 'In chromatography, a liquid climbs paper and carries each dye a different distance. The retention factor, Rf, is the distance the dye band climbed divided by the distance the solvent front (the wet edge of the liquid) climbed.',
-      prompt: 'What is the red dye\'s retention factor, Rf?',
-      entry: { id: 'rf', label: 'Rf (0 to 1)', unit: '' },
+      briefing: 'In chromatography, a liquid climbs paper and carries each dye a different distance. The retention factor, $R_f$, is the distance the dye band climbed divided by the distance the solvent front (the wet edge of the liquid) climbed.',
+      prompt: 'What is the red dye\'s retention factor, $R_f$?',
+      entry: { id: 'rf', label: '$R_f$ (0 to 1)', unit: '' },
       widget,
       table: matterTable({
         pieces: [inkCard('ink', { x: 102, y: 30 })],
@@ -197,7 +197,7 @@ export const STAGES = [
       reward: {
         log: 'Black ink split into three dyes, and the red dye climbed about half as far as the water.',
         title: 'Chromatography',
-        body: 'Chromatography separates a mixture as a liquid climbs paper that holds each dye differently. A dye\'s retention factor (Rf) is its distance divided by the solvent front distance; black ink contains three dyes.'
+        body: 'Chromatography separates a mixture as a liquid climbs paper that holds each dye differently. A dye\'s retention factor ($R_f$) is its distance divided by the solvent front distance; black ink contains three dyes.'
       }
     };
   })(),
@@ -331,16 +331,16 @@ export const STAGES = [
       title: 'A Salted Flask',
       briefing: {
         speaker: 'Vess',
-        body: 'Dissolved particles crowd the water\'s surface and make it harder for water molecules to escape as vapor. Test sugar, NaCl, and CaCl₂ in 1.00 kg of water to see how much each raises the boiling point.'
+        body: 'Dissolved particles crowd the water\'s surface and make it harder for water molecules to escape as vapor. Test sugar, $\\ce{NaCl}$, and $\\ce{CaCl2}$ in 1.00 kg of water to see how much each raises the boiling point.'
       },
-      prompt: 'How many degrees above 100 °C does 1.00 kg of water boil when 2.00 mol of CaCl₂ is dissolved in it?',
+      prompt: 'How many degrees above 100 °C does 1.00 kg of water boil when 2.00 mol of $\\ce{CaCl2}$ is dissolved in it?',
       entry: { id: 'rise', label: 'Rise in boiling point', unit: '°C' },
       widget,
       table: matterTable({ pieces: cards, fixtures: [boil.fixture], zones: { slots: [boil.slot] } }),
       hints: [
         'Drag a solute card into the boiling flask, set the "Dissolved" dial to 0.50 mol and 1.00 mol, and press "Boil".',
         'Notice how doubling the dissolved moles from 0.50 mol to 1.00 mol doubles the boiling-point rise above 100 °C.',
-        'Use the boiling-point rise you measured for 1.00 mol of CaCl₂ in 1.00 kg of water to predict 2.00 mol.'
+        'Use the boiling-point rise you measured for 1.00 mol of $\\ce{CaCl2}$ in 1.00 kg of water to predict 2.00 mol.'
       ],
       check(state) {
         const t = state.table;
@@ -349,14 +349,14 @@ export const STAGES = [
         if (Math.abs(v - RISE_ANSWER) <= RISE_TOL) return { ok: true };
         if (v >= 99) return { ok: false, msg: `${fixed(v, 2)} °C is the boiling temperature, not how many degrees above 100 °C it rose.` };
         const near = x => Math.abs(v - x) <= RISE_TOL;
-        if (near(boilingRise('NaCl', 2, 1)) || near(boilingRise('sugar', 2, 1))) return { ok: false, msg: `${fixed(v, 2)} °C matches a different solute at 2.00 mol, not CaCl₂.` };
-        if (near(boilingRise('CaCl2', 1, 1))) return { ok: false, msg: `${fixed(v, 2)} °C is the rise for 1.00 mol of CaCl₂ in 1.00 kg of water, not 2.00 mol.` };
-        return { ok: false, msg: `${fixed(v, 2)} °C does not match the boiling-point rises shown for CaCl₂ in 1.00 kg of water.` };
+        if (near(boilingRise('NaCl', 2, 1)) || near(boilingRise('sugar', 2, 1))) return { ok: false, msg: `${fixed(v, 2)} °C matches a different solute at 2.00 mol, not $\\ce{CaCl2}$.` };
+        if (near(boilingRise('CaCl2', 1, 1))) return { ok: false, msg: `${fixed(v, 2)} °C is the rise for 1.00 mol of $\\ce{CaCl2}$ in 1.00 kg of water, not 2.00 mol.` };
+        return { ok: false, msg: `${fixed(v, 2)} °C does not match the boiling-point rises shown for $\\ce{CaCl2}$ in 1.00 kg of water.` };
       },
       reward: {
         log: 'Dissolved solute raised the boiling point in proportion to the number of dissolved particles.',
         title: 'Boiling Point Elevation',
-        body: 'Dissolved particles crowd the water\'s surface, so more heat is needed to boil. Because each CaCl₂ unit splits into 3 ions, 2.00 mol raises 1.00 kg of water by 3.07 °C — a colligative property.'
+        body: 'Dissolved particles crowd the water\'s surface, so more heat is needed to boil. Because each $\\ce{CaCl2}$ unit splits into 3 ions, 2.00 mol raises 1.00 kg of water by 3.07 °C — a colligative property.'
       }
     };
   })(),

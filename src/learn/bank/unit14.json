@@ -32,7 +32,7 @@
         {
           "id": "q1-still-warm#b2",
           "quest": "q1-still-warm",
-          "question": "A radioactive sample counts 3,000 per minute at 20 °C. If it is heated to 500 °C, about what will it count?",
+          "question": "A radioactive sample counts 3,000 per minute at $20^\\circ\\text{C}$. If it is heated to $500^\\circ\\text{C}$, about what will it count?",
           "options": [
             {
               "id": "a",
@@ -185,7 +185,7 @@
             "unit": "",
             "calc": "(237 - 209) / 4",
             "hint": "Only alpha decay changes the mass number, by 4 each time.",
-            "explain": "28 ÷ 4 = 7 alpha decays."
+            "explain": "$\\frac{28}{4}$ = 7 alpha decays."
           },
           {
             "say": "What atomic number would 7 alpha decays alone leave?",
@@ -329,7 +329,7 @@
             "unit": "",
             "calc": "3.8 / 15.3",
             "hint": "Divide the beam's count by the living count.",
-            "explain": "3.8 ÷ 15.3 = 0.248, about a quarter."
+            "explain": "$\\frac{3.8}{15.3}$ = 0.248, about a quarter."
           },
           {
             "say": "How many halvings leave about a quarter?",
@@ -347,7 +347,7 @@
             "unit": "years",
             "calc": "2 * 5730",
             "hint": "Each halving is one half-life.",
-            "explain": "2 × 5,730 = 11,460 years."
+            "explain": "$2 \\times 5,730$ = 11,460 years."
           },
           {
             "say": "What is carbon-14's rate constant, per year? (three significant figures, in scientific form like 1.21e-4)",
@@ -355,8 +355,8 @@
             "answer": 0.000121,
             "unit": "per year",
             "calc": "0.693 / 5730",
-            "hint": "Use t½ = 0.693 / k.",
-            "explain": "k = 0.693 ÷ 5,730 = 1.21 × 10⁻⁴ per year."
+            "hint": "Use $t_{1/2}$ = $\\frac{0.693}{k}$.",
+            "explain": "k = $\\frac{0.693}{5,730}$ = $1.21 \\times 10^{-4}$ per year."
           }
         ],
         "finish": "Each half-life cuts the count in half: count the halvings, then multiply by the half-life."
@@ -387,7 +387,7 @@
             }
           ],
           "answer": "a",
-          "explanation": "Multiply the missing mass by 931.5 MeV/u: 0.0100 × 931.5 = 9.3 MeV of binding energy."
+          "explanation": "Multiply the missing mass by 931.5 MeV/u: $0.0100 \\times 931.5$ = 9.3 MeV of binding energy."
         },
         {
           "id": "q6-shortfall#b2",
@@ -455,7 +455,7 @@
             "unit": "MeV",
             "calc": "(235.043930 + 1.008665 - (140.914403 + 91.926173 + 3 * 1.008665)) * 931.5",
             "hint": "1 u is 931.5 MeV.",
-            "explain": "0.186024 × 931.5 = 173.3 MeV."
+            "explain": "$0.186024 \\times 931.5$ = 173.3 MeV."
           }
         ],
         "finish": "The missing mass converts directly into energy at 931.5 MeV per u."

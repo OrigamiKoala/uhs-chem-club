@@ -119,30 +119,30 @@ export const STAGES = [
       briefing: {
         speaker: SPEAKER,
         parts: [
-          { title: 'Shell and Shape', see: 'orbital-boxes', body: 'Every orbital is picked out by three quantum numbers. The first, n, is its shell (its main energy layer), and the second, l, is its shape: 0 for s and 1 for p.' },
-          { title: 'Direction', body: 'The third, ml, tells apart orbitals of the same shape that point in different directions. The diagram draws each orbital as one square.' }
+          { title: 'Shell and Shape', see: 'orbital-boxes', body: 'Every orbital is picked out by three quantum numbers. The first, $n$, is its shell (its main energy layer), and the second, $\\ell$, is its shape: $0$ for $s$ and $1$ for $p$.' },
+          { title: 'Direction', body: 'The third, $m_\\ell$, tells apart orbitals of the same shape that point in different directions. The diagram draws each orbital as one square.' }
         ],
-        body: 'Every orbital is picked out by three quantum numbers. The diagram draws each orbital as a square: n is its shell (its main energy layer), l is its shape (0 for s, 1 for p), and ml tells apart orbitals of the same shape that point in different directions.'
+        body: 'Every orbital is picked out by three quantum numbers. The diagram draws each orbital as a square: $n$ is its shell (its main energy layer), $\\ell$ is its shape ($0$ for $s$, $1$ for $p$), and $m_\\ell$ tells apart orbitals of the same shape that point in different directions.'
       },
       prompt: 'What are the three quantum numbers of the orbital marked TARGET?',
       widget,
       table: shellsTable({ pieces: rack.boxes, fixtures: [rack.fixture, strip] }),
       hints: [
-        'Turn the n, l and ml dials and watch which orbital lights.',
+        'Turn the $n$, $\\ell$ and $m_\\ell$ dials and watch which orbital lights.',
         'Notice which dial moves the light to another row, and which moves it along a row.',
         'Change one dial at a time and see what kind of step the light takes toward the target.'
       ],
       check(state) {
         const a = addressOfFinder(state.table, 'addr');
         const room = findRoom(a);
-        if (!room.exists) return { ok: false, msg: 'No orbital has these three numbers: l is never larger than n − 1, and ml lies between −l and +l.' };
+        if (!room.exists) return { ok: false, msg: 'No orbital has these three numbers: $\\ell$ is never larger than $n - 1$, and $m_\\ell$ lies between $-\\ell$ and $+\\ell$.' };
         if (room.row === TARGET.row && room.idx === TARGET.idx) return { ok: true };
         return { ok: false, msg: `These numbers light an orbital in the ${room.row} row, and it is not the one marked TARGET.` };
       },
       reward: {
         log: 'Three quantum numbers name one orbital.',
         title: 'Three Quantum Numbers',
-        body: 'The target is n = 2, l = 1, ml = +1: one of the three 2p orbitals. Their full names are the principal (n), angular momentum (l) and magnetic (ml) quantum numbers.'
+        body: 'The target is $n = 2$, $\\ell = 1$, $m_\\ell = +1$: one of the three $2p$ orbitals. Their full names are the principal ($n$), angular momentum ($\\ell$) and magnetic ($m_\\ell$) quantum numbers.'
       }
     };
   })(),
@@ -154,7 +154,7 @@ export const STAGES = [
       title: 'The Pauli Principle',
       briefing: {
         speaker: SPEAKER,
-        body: 'Each electron also has a spin quantum number, ms (+½ ↑ or −½ ↓). Every orbital holds at most two electrons of opposite spin, and no two electrons in an atom can share all four quantum numbers.'
+        body: 'Each electron also has a spin quantum number, $m_s$ ($+\\frac{1}{2}$ $\\uparrow$ or $-\\frac{1}{2}$ $\\downarrow$). Every orbital holds at most two electrons of opposite spin, and no two electrons in an atom can share all four quantum numbers.'
       },
       prompt: 'Place each electron card into its matching orbital on the diagram, and put the duplicate card into Refused.',
       widget,
@@ -166,7 +166,7 @@ export const STAGES = [
       hints: [
         'Drag each electron card onto the diagram; once placed, it turns into an arrow and label inside its orbital.',
         'Compare the four numbers on a refused card with those of the electrons already placed.',
-        'Two electrons may share an orbital only with opposite spins (+½ and −½); put the duplicate card in Refused.'
+        'Two electrons may share an orbital only with opposite spins ($+\\frac{1}{2}$ and $-\\frac{1}{2}$); put the duplicate card in Refused.'
       ],
       check(state) {
         const t = state.table;
@@ -197,9 +197,9 @@ export const STAGES = [
       widget,
       table: shellsTable({ pieces: [...rack.boxes, ...hands(90, 20)], fixtures: [rack.fixture, count] }),
       hints: [
-        'The diagram shows every orbital of the third shell, and "Add ↑" and "Add ↓" fill them if you want to count.',
-        'Count the orbitals across the 3s, 3p and 3d rows.',
-        'Each orbital holds up to 2 electrons (one ↑ and one ↓).'
+        'The diagram shows every orbital of the third shell, and "Add $\\uparrow$" and "Add $\\downarrow$" fill them if you want to count.',
+        'Count the orbitals across the $3s$, $3p$ and $3d$ rows.',
+        'Each orbital holds up to 2 electrons (one $\\uparrow$ and one $\\downarrow$).'
       ],
       check(state) {
         const t = state.table;
@@ -230,7 +230,7 @@ export const STAGES = [
         fixtures: [rack.fixture]
       }),
       hints: [
-        'Use n for the shell (1 or 2), l for the subshell (0 = s, 1 = p), and ml (−1, 0, +1) for the box across the row.',
+        'Use $n$ for the shell ($1$ or $2$), $\\ell$ for the subshell ($0 = s$, $1 = p$), and $m_\\ell$ ($-1, 0, +1$) for the box across the row.',
         'Drop each card directly onto its matching orbital box.',
         'Every card disappears into its box with its quantum numbers labeled beside the arrow once placed.'
       ],
@@ -244,7 +244,7 @@ export const STAGES = [
       reward: {
         log: 'All four electrons sorted into shells 1 and 2.',
         title: 'Reading Quantum Addresses',
-        body: 'Each (n, l, ml, ms) address maps directly to one specific orbital box and spin direction.'
+        body: 'Each $(n, \\ell, m_\\ell, m_s)$ address maps directly to one specific orbital box and spin direction.'
       }
     };
   })(),
@@ -255,28 +255,28 @@ export const STAGES = [
     const ids = Object.keys(SORT_SHELL3).map(k => `s${k}`);
     return {
       title: 'Sort Into Shell 3',
-      prompt: 'Sort all five electrons into their exact 3s, 3p, and 3d orbital boxes.',
+      prompt: 'Sort all five electrons into their exact $3s$, $3p$, and $3d$ orbital boxes.',
       widget,
       table: shellsTable({
         pieces: [...rack.boxes, ...strictTokensOf(SORT_SHELL3, i => ({ x: i < 3 ? 98 : 132, y: 12 + (i % 3) * 15 }))],
         fixtures: [rack.fixture]
       }),
       hints: [
-        'In shell 3, l = 0 is 3s (1 box), l = 1 is 3p (3 boxes: ml = −1, 0, +1), and l = 2 is 3d (5 boxes: ml = −2 to +2).',
-        'Check ml from left (−l) to right (+l) along the row.',
-        'Drop each card directly onto the orbital box its n, l, and ml name.'
+        'In shell 3, $\\ell = 0$ is $3s$ (1 box), $\\ell = 1$ is $3p$ (3 boxes: $m_\\ell = -1, 0, +1$), and $\\ell = 2$ is $3d$ (5 boxes: $m_\\ell = -2$ to $+2$).',
+        'Check $m_\\ell$ from left ($-\\ell$) to right ($+\\ell$) along the row.',
+        'Drop each card directly onto the orbital box its $n$, $\\ell$, and $m_\\ell$ name.'
       ],
       check(state) {
         const t = state.table;
         const placed = ids.filter(id => t.pieces[id].props.placed);
-        if (placed.length === 0) return { ok: false, notYet: true, msg: 'Drag each electron card onto its matching 3s, 3p, or 3d orbital box.' };
+        if (placed.length === 0) return { ok: false, notYet: true, msg: 'Drag each electron card onto its matching $3s$, $3p$, or $3d$ orbital box.' };
         if (placed.length < ids.length) return { ok: false, msg: `${ids.length - placed.length} electron card${ids.length - placed.length === 1 ? ' is' : 's are'} still waiting to be placed.` };
         return { ok: true };
       },
       reward: {
         log: 'All five shell-3 electrons sorted by quantum numbers.',
         title: 'Quantum Addresses Mastered',
-        body: 'You can now place any electron directly into its s, p, or d orbital from its four quantum numbers.',
+        body: 'You can now place any electron directly into its $s$, $p$, or $d$ orbital from its four quantum numbers.',
         last: true
       }
     };
@@ -292,7 +292,7 @@ export const DEBRIEF = {
   sections: [
     {
       heading: 'What You Found',
-      body: 'Three quantum numbers pick out an orbital: n for the shell, l for the shape and ml for the direction. A fourth, the spin, picks out the electron. An orbital holds two electrons of opposite spin, and no two electrons in an atom share all four numbers.'
+      body: 'Three quantum numbers pick out an orbital: $n$ for the shell, $\\ell$ for the shape and $m_\\ell$ for the direction. A fourth, the spin, picks out the electron. An orbital holds two electrons of opposite spin, and no two electrons in an atom share all four numbers.'
     },
     {
       heading: 'Why It Is Worth It',

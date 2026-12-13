@@ -109,7 +109,7 @@ export const STAGES = [
       }, { h: 92 }),
       hints: [
         'Look at how each bar moves from its dashed start, and at the close-up of one reaction.',
-        'Compare how much the HI bar rose with how much the H₂ and I₂ bars fell.',
+        'Compare how much the $\\ce{HI}$ bar rose with how much the $\\ce{H2}$ and $\\ce{I2}$ bars fell.',
         'Match each column\'s sign (− for falling, + for rising) and size to its equation coefficient.'
       ],
       check(state) {
@@ -129,9 +129,9 @@ export const STAGES = [
         return { ok: false, msg: `The ${name} bar moved ${rel} the ${other.name} bar—adjust the change cards to match.` };
       },
       reward: {
-        log: 'Each substance changed by x times its coefficient.',
+        log: 'Each substance changed by $x$ times its coefficient.',
         title: 'The ICE Table',
-        body: 'H₂ and I₂ each fell by x while HI rose by 2x, matching the coefficients in the equation.'
+        body: '$\\ce{H2}$ and $\\ce{I2}$ each fell by $x$ while $\\ce{HI}$ rose by $2x$, matching the coefficients in the equation.'
       }
     };
   })(),
@@ -141,45 +141,45 @@ export const STAGES = [
     const b = boardWith(S1_COLS, { lay: true });
     return {
       id: 's2-square',
-      title: 'Solving for x',
+      title: 'Solving for $x$',
       briefing: {
         speaker: 'Vess',
-        body: 'K turns the bottom row of the ICE table into an equation for x. When both sides are perfect squares, take the square root of both sides.',
+        body: '$K$ turns the bottom row of the ICE table into an equation for $x$. When both sides are perfect squares, take the square root of both sides.',
         worked: [
-          'For 2.0 M H₂ and 2.0 M I₂ with K = 64:',
-          '(2x)² ÷ (2.0 − x)² = 64  →  2x ÷ (2.0 − x) = 8  →  x = 1.6, HI = 3.2 M'
+          'For 2.0 M $\\ce{H2}$ and 2.0 M $\\ce{I2}$ with $K = 64$:',
+          '$\\frac{(2x)^2}{(2.0 - x)^2} = 64 \\to \\frac{2x}{2.0 - x} = 8 \\to x = 1.6,\\; [\\ce{HI}] = 3.2\\text{ M}$'
         ]
       },
-      prompt: 'What is the equilibrium concentration of HI, in mol/L?',
-      entry: { id: 'hi', label: 'HI at equilibrium', unit: 'M' },
+      prompt: 'What is the equilibrium concentration of $\\ce{HI}$, in mol/L?',
+      entry: { id: 'hi', label: '$\\ce{HI}$ at equilibrium', unit: 'M' },
       widget,
       table: pansTable({
         pieces: b.chips,
-        fixtures: [b.fixture, barsFixture('bars', BARS_AT, { species: S1_COLS, K: HI.K, max: 2, title: 'Vessel' }), plaque([`${HI.eq} · K=[HI]²÷([H₂][I₂])`, `K = ${HI.K} at ${HI.T} K`, startLine(HI_1)])],
+        fixtures: [b.fixture, barsFixture('bars', BARS_AT, { species: S1_COLS, K: HI.K, max: 2, title: 'Vessel' }), plaque([`$\\ce{H2 + I2 <=> 2 HI} \\cdot K = \\frac{[\\ce{HI}]^2}{[\\ce{H2}][\\ce{I2}]}$`, `$K = ${HI.K}$ at ${HI.T} K`, startLine(HI_1)])],
         zones: { slots: b.slots }
       }, TALL),
       hints: [
-        'Look at the Equilibrium row of the ICE table and the K equation on the plate.',
-        'Set up K = (2x)² ÷ (1.0 − x)² = 54, then take the square root of both sides.',
-        'Follow the briefing example to solve for x, then multiply x by 2 for HI.'
+        'Look at the Equilibrium row of the ICE table and the $K$ equation on the plate.',
+        'Set up $K = \\frac{(2x)^2}{(1.0 - x)^2} = 54$, then take the square root of both sides.',
+        'Follow the briefing example to solve for $x$, then multiply $x$ by 2 for $\\ce{HI}$.'
       ],
       check(state) {
         const v = gradedTyped(state.table, 'hi');
         if (!(v > 0)) return { ok: false, notYet: true, msg: 'Type the concentration in the box.' };
         const want = HI_ICE.amounts.HI;
         if (within(v, want, 0.02)) return { ok: true };
-        if (within(v, HI_ICE.x, 0.03)) return { ok: false, msg: `${sig3(v)} M is x, not [HI]—the HI column is 2x.` };
+        if (within(v, HI_ICE.x, 0.03)) return { ok: false, msg: `${sig3(v)} M is $x$, not $[\\ce{HI}]$—the $\\ce{HI}$ column is $2x$.` };
         if (v < 2) {
           const x = v / 2;
           const q = (v * v) / Math.pow(1 - x, 2);
-          return { ok: false, msg: `If [HI] = ${sig3(v)} M, then Q = ${sig3(q)} instead of K = 54.` };
+          return { ok: false, msg: `If $[\\ce{HI}] = ${sig3(v)}\\text{ M}$, then $Q = ${sig3(q)}$ instead of $K = 54$.` };
         }
         return { ok: false, msg: aboveBelow(v, want, 'HI') };
       },
       reward: {
-        log: 'Taking the square root of both sides solved for x.',
+        log: 'Taking the square root of both sides solved for $x$.',
         title: 'Square-Root Case',
-        body: 'Since both reactants started equal, both sides are squares: taking the square root gives x = 0.786 M, so [HI] = 1.57 M.'
+        body: 'Since both reactants started equal, both sides are squares: taking the square root gives $x = 0.786\\text{ M}$, so $[\\ce{HI}] = 1.57\\text{ M}$.'
       }
     };
   })(),
@@ -190,7 +190,7 @@ export const STAGES = [
     title: 'How Much Changes?',
     choice: { slot: 'guess', options: ['half', 'few', 'most', 'none'] },
     predict: true,
-    prompt: 'How much of 1.0 M N₂O₄ turns into NO₂ when K = 0.0059 for N₂O₄ ⇌ 2 NO₂?',
+    prompt: 'How much of 1.0 M $\\ce{N2O4}$ turns into $\\ce{NO2}$ when $K = 0.0059$ for $\\ce{N2O4 <=> 2 NO2}$?',
     widget,
     table: pansTable({
       pieces: [note('half', GUESS.half, { x: 30, y: 14 }), note('few', GUESS.few, { x: 78, y: 14 }), note('most', GUESS.most, { x: 30, y: 36 }), note('none', GUESS.none, { x: 78, y: 36 })],
@@ -198,8 +198,8 @@ export const STAGES = [
       zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 124, y: 24 }, size: { w: 46, h: 16 } }] }
     }, { h: 78 }),
     hints: [
-      'Look at the equation N₂O₄ ⇌ 2 NO₂ and its K value of 0.0059.',
-      'Compare K = 0.0059 with 1 to picture how much product might form.',
+      'Look at the equation $\\ce{N2O4 <=> 2 NO2}$ and its $K$ value of 0.0059.',
+      'Compare $K = 0.0059$ with 1 to picture how much product might form.',
       'Choose the prediction that best matches what you expect once the vessel reaches equilibrium.'
     ],
     check(state) {
@@ -213,7 +213,7 @@ export const STAGES = [
     reward: {
       log: 'Prediction locked in.',
       title: 'Prediction',
-      body: 'Next, we bring the vessel to equilibrium to see how much N₂O₄ actually reacts.'
+      body: 'Next, we bring the vessel to equilibrium to see how much $\\ce{N2O4}$ actually reacts.'
     }
   },
 
@@ -223,42 +223,42 @@ export const STAGES = [
     const b = boardWith(cols, { lay: true });
     return {
       id: 's4-small',
-      title: 'A Small K',
+      title: 'A Small $K$',
       briefing: {
         speaker: 'Vess',
-        body: 'When K is very small, x is tiny compared with the starting amount, so 1.0 − x ≈ 1.0. This small-x approximation is fair when under 5% reacts.'
+        body: 'When $K$ is very small, $x$ is tiny compared with the starting amount, so $1.0 - x \\approx 1.0$. This small-x approximation is fair when under 5% reacts.'
       },
       get prompt() {
         const g = guessKey();
-        return g ? `You predicted "${GUESS[g]}". What is the equilibrium concentration of NO₂, in mol/L?` : 'What is the equilibrium concentration of NO₂, in mol/L?';
+        return g ? `You predicted "${GUESS[g]}". What is the equilibrium concentration of $\\ce{NO2}$, in mol/L?` : 'What is the equilibrium concentration of $\\ce{NO2}$, in mol/L?';
       },
-      entry: { id: 'no2', label: 'NO₂ at equilibrium', unit: 'M' },
+      entry: { id: 'no2', label: '$\\ce{NO2}$ at equilibrium', unit: 'M' },
       widget,
       table: pansTable({
         pieces: b.chips,
-        fixtures: [b.fixture, barsFixture('bars', BARS_AT, { species: cols, K: N2.K, max: 1, title: 'Vessel' }), plaque([`${N2.eq} · K=[NO₂]²÷[N₂O₄]`, `K = ${N2.K.toFixed(4)} at ${N2.T} K`, startLine(N2_START)])],
+        fixtures: [b.fixture, barsFixture('bars', BARS_AT, { species: cols, K: N2.K, max: 1, title: 'Vessel' }), plaque([`$\\ce{N2O4 <=> 2 NO2} \\cdot K = \\frac{[\\ce{NO2}]^2}{[\\ce{N2O4}]}$`, `$K = ${N2.K.toFixed(4)}$ at ${N2.T} K`, startLine(N2_START)])],
         zones: { slots: b.slots }
       }, TALL),
       hints: [
-        'Look at the Equilibrium row of the ICE table and how close the N₂O₄ bar stays to its start.',
-        'Notice how close the equilibrium N₂O₄ bar stays to its dashed starting line.',
-        'Approximate 1.0 − x as 1.0, solve (2x)² ÷ 1.0 = 0.0059 for x, then double x for NO₂.'
+        'Look at the Equilibrium row of the ICE table and how close the $\\ce{N2O4}$ bar stays to its start.',
+        'Notice how close the equilibrium $\\ce{N2O4}$ bar stays to its dashed starting line.',
+        'Approximate $1.0 - x$ as $1.0$, solve $\\frac{(2x)^2}{1.0} = 0.0059$ for $x$, then double $x$ for $\\ce{NO2}$.'
       ],
       check(state) {
         const v = gradedTyped(state.table, 'no2');
         if (!(v > 0)) return { ok: false, notYet: true, msg: 'Type the concentration in the box.' };
         const want = N2_ICE.amounts['NO₂'];
         if (within(v, want, 0.05)) return { ok: true };
-        if (within(v, N2_ICE.x, 0.05)) return { ok: false, msg: `${sig3(v)} M is x, not [NO₂]—the NO₂ column is 2x.` };
+        if (within(v, N2_ICE.x, 0.05)) return { ok: false, msg: `${sig3(v)} M is $x$, not $[\\ce{NO2}]$—the $\\ce{NO2}$ column is $2x$.` };
         return { ok: false, msg: aboveBelow(v, want, 'NO₂') };
       },
       get reward() {
         const g = guessKey();
         const said = !g ? '' : g === 'few' ? `Your prediction matched—about ${N2_PCT}% reacted. ` : `You predicted "${GUESS[g].toLowerCase()}", and about ${N2_PCT}% reacted. `;
         return {
-          log: 'A small K left the reactant almost as it began.',
+          log: 'A small $K$ left the reactant almost as it began.',
           title: 'The Small-x Approximation',
-          body: `${said}Approximating 1.0 − x as 1.0 gives (2x)² = 0.0059, so [NO₂] = 0.077 M.`
+          body: `${said}Approximating $1.0 - x$ as $1.0$ gives $(2x)^2 = 0.0059$, so $[\\ce{NO2}] = 0.077\\text{ M}$.`
         };
       }
     };
@@ -304,33 +304,33 @@ export const STAGES = [
     const b = boardWith(cols, { lay: true });
     return {
       id: 's6-partial',
-      title: 'K From One Reading',
-      prompt: 'Using the equilibrium HI concentration, what is K for this reaction?',
-      entry: { id: 'k', label: 'K', unit: '' },
+      title: '$K$ From One Reading',
+      prompt: 'Using the equilibrium $\\ce{HI}$ concentration, what is $K$ for this reaction?',
+      entry: { id: 'k', label: '$K$', unit: '' },
       widget,
       table: pansTable({
         pieces: b.chips,
-        fixtures: [b.fixture, barsFixture('bars', BARS_AT, { species: cols, K: HI.K, max: 1, reads: ['HI'], title: 'Vessel' }), plaque([HI.eq, `at ${HI.T} K`, startLine(HI_PARTIAL)])],
+        fixtures: [b.fixture, barsFixture('bars', BARS_AT, { species: cols, K: HI.K, max: 1, reads: ['HI'], title: 'Vessel' }), plaque(['$\\ce{H2 + I2 <=> 2 HI}$', `at ${HI.T} K`, startLine(HI_PARTIAL)])],
         zones: { slots: b.slots }
       }, TALL),
       hints: [
-        'Look at the equilibrium HI concentration on the vessel and the HI column on the ICE table.',
-        'Set the equilibrium [HI] equal to 2x on the ICE table to find x.',
-        'Use x to find equilibrium [H₂] and [I₂], then plug all three into K = [HI]² ÷ ([H₂][I₂]).'
+        'Look at the equilibrium $\\ce{HI}$ concentration on the vessel and the $\\ce{HI}$ column on the ICE table.',
+        'Set the equilibrium $[\\ce{HI}]$ equal to $2x$ on the ICE table to find $x$.',
+        'Use $x$ to find equilibrium $[\\ce{H2}]$ and $[\\ce{I2}]$, then plug all three into $K = \\frac{[\\ce{HI}]^2}{[\\ce{H2}][\\ce{I2}]}$.'
       ],
       check(state) {
         const v = gradedTyped(state.table, 'k');
-        if (!(v > 0)) return { ok: false, notYet: true, msg: 'Type K in the box.' };
+        if (!(v > 0)) return { ok: false, notYet: true, msg: 'Type $K$ in the box.' };
         if (within(v, K_PARTIAL.K, 0.03)) return { ok: true };
         const a = K_PARTIAL.amounts;
-        if (within(v, a.HI / (a['H₂'] * a['I₂']), 0.03)) return { ok: false, msg: `${sig3(v)} divides [HI] by [H₂][I₂] without squaring [HI].` };
-        if (within(v, a.HI / a['H₂'], 0.03)) return { ok: false, msg: `${sig3(v)} only divides [HI] by [H₂]; include [I₂] and square [HI].` };
-        return { ok: false, msg: `${sig3(v)} does not match [HI]² ÷ ([H₂][I₂]) for this vessel at equilibrium.` };
+        if (within(v, a.HI / (a['H₂'] * a['I₂']), 0.03)) return { ok: false, msg: `${sig3(v)} divides $[\\ce{HI}]$ by $[\\ce{H2}][\\ce{I2}]$ without squaring $[\\ce{HI}]$.` };
+        if (within(v, a.HI / a['H₂'], 0.03)) return { ok: false, msg: `${sig3(v)} only divides $[\\ce{HI}]$ by $[\\ce{H2}]$; include $[\\ce{I2}]$ and square $[\\ce{HI}]$.` };
+        return { ok: false, msg: `${sig3(v)} does not match $\\frac{[\\ce{HI}]^2}{[\\ce{H2}][\\ce{I2}]}$ for this vessel at equilibrium.` };
       },
       reward: {
-        log: 'One equilibrium amount gave x, then every amount, then K.',
-        title: 'K From a Vessel at Equilibrium',
-        body: 'One measured amount gives x, x gives every other equilibrium concentration, and those give K = 54.'
+        log: 'One equilibrium amount gave $x$, then every amount, then $K$.',
+        title: '$K$ From a Vessel at Equilibrium',
+        body: 'One measured amount gives $x$, $x$ gives every other equilibrium concentration, and those give $K = 54$.'
       }
     };
   })()
@@ -339,7 +339,7 @@ export const STAGES = [
 /** The quest's closing card, shown only where a quest has no story animation yet. */
 export const DEBRIEF = {
   title: 'Equilibrium Concentrations',
-  body: 'A start and a K fix what a vessel holds when it reaches equilibrium: an ICE table sets the unknown x, and K solves for it.'
+  body: 'A start and a $K$ fix what a vessel holds when it reaches equilibrium: an ICE table sets the unknown $x$, and $K$ solves for it.'
 };
 
 const put = (piece, to) => ({ place: { piece, to } });

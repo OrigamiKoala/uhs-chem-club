@@ -17,6 +17,7 @@
  * Every position is a pure function of the table state and the clock.
  */
 
+import { hasCanvasMath, drawMathText } from '../../../ui/math-canvas.js';
 import { PLATE_COLORS } from '../../engine/plates.js';
 import { plotRead } from './heat-read.js';
 
@@ -71,6 +72,10 @@ export function waysBars(f, T) {
 
 const frameOf = b => ({ x: d => b.X(b.lay.box.x0 + d), y: d => b.Y(b.lay.box.y0 + d), len: d => d * b.sc, size: (k, min = 6.5) => Math.max(min, k * b.sc) });
 function say(ctx, text, x, y, size, o = {}) {
+  if (hasCanvasMath(text)) {
+    drawMathText(ctx, text, x, y, { size: Math.max(6, size), weight: o.weight || 500, color: o.color || PLATE_COLORS.text, align: o.align || 'left', base: o.base || 'middle', maxW: o.maxW || 0 });
+    return;
+  }
   const font = px => `${o.weight || 600} ${Math.max(6, px)}px "JetBrains Mono", "Quantico", monospace`;
   ctx.font = font(size);
   // Shrink a label that would overrun its column, rather than squeezing its letters.

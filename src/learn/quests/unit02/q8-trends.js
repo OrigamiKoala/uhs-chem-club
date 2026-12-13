@@ -323,7 +323,7 @@ export const STAGES = [
       prompt: 'Why does boron\'s outermost electron take less energy to remove than beryllium\'s?',
       widget,
       table: trendsTable({
-        pieces: [...row([['be', 'Be'], ['b', 'B']]), ...answers([['p', '2p lies above 2s'], ['z', 'Fewer protons'], ['r', 'A larger atom']])],
+        pieces: [...row([['be', 'Be'], ['b', 'B']]), ...answers([['p', '$2p$ lies above $2s$'], ['z', 'Fewer protons'], ['r', 'A larger atom']])],
         fixtures: [st.fixture, levelsFixture('lv', { x: 80, y: 18 }, ['Be', 'B']), reachView('reach', { x: 56, y: 75 }, { pair: ['2s', '2p'], w: 104, h: 26 })],
         zones: { slots: [...st.slots, answerSlot] },
         bounds: { w: 150, h: 90 },
@@ -344,9 +344,9 @@ export const STAGES = [
         return { ok: false, msg: `Boron's radius is ${RADIUS.B} pm and beryllium's is ${RADIUS.Be} pm.` };
       },
       reward: {
-        log: 'Boron: outer electron in 2p, above 2s.',
+        log: 'Boron: outer electron in $2p$, above $2s$.',
         title: 'A Dip in the Trend',
-        body: 'Boron\'s outermost electron is in a 2p orbital, which lies above 2s in energy, so it is easier to remove. The rise across a period has small dips like this one.'
+        body: 'Boron\'s outermost electron is in a $2p$ orbital, which lies above $2s$ in energy, so it is easier to remove. The rise across a period has small dips like this one.'
       }
     };
   })(),

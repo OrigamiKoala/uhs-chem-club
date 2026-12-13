@@ -60,13 +60,13 @@ export const STAGES = [
   {
     id: 's1-six',
     title: 'Six Around One',
-    briefing: { speaker: SPEAKER, body: 'Ligands repel each other because of their electron clouds. Here, six ammonia ligands start in a flat ring around Co³⁺ until you release them.' },
+    briefing: { speaker: SPEAKER, body: 'Ligands repel each other because of their electron clouds. Here, six ammonia ligands start in a flat ring around $\\ce{Co^{3+}}$ until you release them.' },
     prompt: 'What shape do six ligands form around a metal ion once released?',
     widget,
     table: lodeTable({
       pieces: [],
       fixtures: [
-        cplxFixture('cx', { x: 50, y: 31 }, { metal: 'Co', q: 3, geom: 'oct', mode: 'ring6', turn: true, turnStart: 3, title: 'Co³⁺ and six NH₃', w: 92, h: 56 }),
+        cplxFixture('cx', { x: 50, y: 31 }, { metal: 'Co', q: 3, geom: 'oct', mode: 'ring6', turn: true, turnStart: 3, title: '$\\ce{Co^{3+}}$ and six $\\ce{NH3}$', w: 92, h: 56 }),
         lchoiceFixture('pick', 'The shape', { x: 124, y: 30 }, { list: true, w: 46, options: ['A flat hexagon', 'Four in a square, one above & below', 'Five in a ring, one on top'] })
       ]
     }),
@@ -99,8 +99,8 @@ export const STAGES = [
     table: lodeTable({
       pieces: [],
       fixtures: [
-        pickOf(cplxFixture('zn', { x: 38, y: 26 }, { metal: 'Zn', q: 2, geom: 'tet', mode: 'show', start: ['nh3', 'nh3', 'nh3', 'nh3'], turn: true, title: 'Zn²⁺ with four NH₃', w: 66, h: 48 }), 1),
-        pickOf(cplxFixture('pt', { x: 112, y: 26 }, { metal: 'Pt', q: 2, geom: 'sq', mode: 'show', start: ['nh3', 'nh3', 'nh3', 'nh3'], turn: true, title: 'Pt²⁺ with four NH₃', w: 66, h: 48 }), 2),
+        pickOf(cplxFixture('zn', { x: 38, y: 26 }, { metal: 'Zn', q: 2, geom: 'tet', mode: 'show', start: ['nh3', 'nh3', 'nh3', 'nh3'], turn: true, title: '$\\ce{Zn^{2+}}$ with four $\\ce{NH3}$', w: 66, h: 48 }), 1),
+        pickOf(cplxFixture('pt', { x: 112, y: 26 }, { metal: 'Pt', q: 2, geom: 'sq', mode: 'show', start: ['nh3', 'nh3', 'nh3', 'nh3'], turn: true, title: '$\\ce{Pt^{2+}}$ with four $\\ce{NH3}$', w: 66, h: 48 }), 2),
         lchoiceFixture('pick', 'All four in one plane', { x: 75, y: 57 }, { options: ['Zn²⁺', 'Pt²⁺'], w: 50 })
       ]
     }),
@@ -113,12 +113,12 @@ export const STAGES = [
       const c = chosen(state.table, 'pick');
       if (!c) return { ok: false, notYet: true, msg: 'Tap the complex that is flat.' };
       if (c === 'Pt²⁺') return { ok: true };
-      return { ok: false, msg: 'Viewed edge-on, two of Zn²⁺\'s ligands stick out above the ion and two below it.' };
+      return { ok: false, msg: 'Viewed edge-on, two of $\\ce{Zn^{2+}}$\'s ligands stick out above the ion and two below it.' };
     },
     reward: {
-      log: 'Pt²⁺ holds four in a square.',
+      log: '$\\ce{Pt^{2+}}$ holds four in a square.',
       title: 'Square Planar',
-      body: 'Four ligands usually spread 109.5° apart in a tetrahedron, like Zn²⁺. The four around Pt²⁺ lie flat in a square (square planar), as with some d⁸ ions.'
+      body: 'Four ligands usually spread $109.5^\\circ$ apart in a tetrahedron, like $\\ce{Zn^{2+}}$. The four around $\\ce{Pt^{2+}}$ lie flat in a square (square planar), as with some $d^8$ ions.'
     }
   },
 
@@ -129,12 +129,12 @@ export const STAGES = [
     choice: { slot: 'guess', options: ['g-1', 'g-2', 'g-6'] },
     predict: true,
     briefing: { speaker: SPEAKER, body: 'Molecules with the same atoms arranged differently are called isomers. Two models are the same isomer if rotating or flipping one makes it match the other.' },
-    prompt: 'How many different ways can two NH₃ and two Cl− be arranged in a flat square around Pt²⁺?',
+    prompt: 'How many different ways can two $\\ce{NH3}$ and two $\\ce{Cl-}$ be arranged in a flat square around $\\ce{Pt^{2+}}$?',
     widget,
     table: lodeTable({
       pieces: [
         note('g-1', 'One: every arrangement is just a rotated copy', { x: 32, y: 14 }),
-        note('g-2', 'Two: the Cl− ions are side by side or across from each other', { x: 32, y: 33 }),
+        note('g-2', 'Two: the $\\ce{Cl-}$ ions are side by side or across from each other', { x: 32, y: 33 }),
         note('g-6', 'Six: one for every way to pick two corners', { x: 32, y: 52 })
       ],
       fixtures: [lodeLeadFixture('lead', { x: 112, y: 44 }, { scene: 'sq-turn', title: 'Rotating a square', w: 62, h: 30 })],
@@ -143,7 +143,7 @@ export const STAGES = [
     hints: [
       'Watch the clip rotate a square with four identical ligands.',
       'There are six ways to pick two of four corners, but rotating the square turns some into others.',
-      'Ask what is actually different about how the two Cl− ions sit relative to each other.'
+      'Ask what is actually different about how the two $\\ce{Cl-}$ ions sit relative to each other.'
     ],
     check(state) {
       const card = Object.values(state.table.pieces).find(p => p.zone === 'slot:guess');
@@ -163,7 +163,7 @@ export const STAGES = [
     return {
       id: 's4-turn',
       title: 'Turn to Fit',
-      get prompt() { const g = guess(); return `How many different arrangements of two NH₃ and two Cl− exist around Pt²⁺${g ? ` (you predicted ${g})` : ''}?`; },
+      get prompt() { const g = guess(); return `How many different arrangements of two $\\ce{NH3}$ and two $\\ce{Cl-}$ exist around $\\ce{Pt^{2+}}$${g ? ` (you predicted ${g})` : ''}?`; },
       widget,
       table: lodeTable({
         pieces: [],
@@ -175,9 +175,9 @@ export const STAGES = [
         ]
       }),
       hints: [
-        'Build two NH₃ and two Cl− on the models and test whether rotation can match them.',
+        'Build two $\\ce{NH3}$ and two $\\ce{Cl-}$ on the models and test whether rotation can match them.',
         'Check which arrangements cannot be rotated or flipped to match each other.',
-        'Compare whether the two Cl− ligands sit side by side or across from each other.'
+        'Compare whether the two $\\ce{Cl-}$ ligands sit side by side or across from each other.'
       ],
       check(state) {
         const t = state.table;
@@ -193,7 +193,7 @@ export const STAGES = [
         return {
           log: 'Two isomers: cis and trans.',
           title: 'Cis and Trans',
-          body: `There are two isomers${g ? (right ? ', matching your prediction' : `, not ${g}`) : ''}: the two Cl− ions sit side by side (cis) or across from each other (trans). Any other placement rotates into one of those two.`
+          body: `There are two isomers${g ? (right ? ', matching your prediction' : `, not ${g}`) : ''}: the two $\\ce{Cl-}$ ions sit side by side (cis) or across from each other (trans). Any other placement rotates into one of those two.`
         };
       }
     };
@@ -203,7 +203,7 @@ export const STAGES = [
   {
     id: 's5-octahedron',
     title: 'Around an Octahedron',
-    prompt: 'How many different arrangements of four NH₃ and two Cl− exist around Co³⁺?',
+    prompt: 'How many different arrangements of four $\\ce{NH3}$ and two $\\ce{Cl-}$ exist around $\\ce{Co^{3+}}$?',
     widget,
     table: lodeTable({
       pieces: [],
@@ -215,9 +215,9 @@ export const STAGES = [
       ]
     }),
     hints: [
-      'Build four NH₃ and two Cl− on both models and check whether rotation can match them.',
-      'Try placing the two Cl− ligands at different angles around the center and compare.',
-      'Any two spots on an octahedron are either side by side (90°) or directly opposite (180°).'
+      'Build four $\\ce{NH3}$ and two $\\ce{Cl-}$ on both models and check whether rotation can match them.',
+      'Try placing the two $\\ce{Cl-}$ ligands at different angles around the center and compare.',
+      'Any two spots on an octahedron are either side by side ($90^\\circ$) or directly opposite ($180^\\circ$).'
     ],
     check(state) {
       const t = state.table;
@@ -229,7 +229,7 @@ export const STAGES = [
     reward: {
       log: 'Two isomers around the octahedron.',
       title: 'Octahedral Isomers',
-      body: 'There are two isomers: cis (Cl− ions 90° apart) and trans (Cl− ions 180° apart). Every other placement rotates into one of these two.'
+      body: 'There are two isomers: cis ($\\ce{Cl-}$ ions $90^\\circ$ apart) and trans ($\\ce{Cl-}$ ions $180^\\circ$ apart). Every other placement rotates into one of these two.'
     }
   },
 
@@ -238,15 +238,15 @@ export const STAGES = [
     id: 's6-sealed',
     title: 'Which Are Trans',
     briefing: { speaker: SPEAKER, body: 'Two matching ligands on a square sit either side by side, called cis, or directly opposite, called trans. A model can look different from the side, so view each one from above.' },
-    prompt: 'Which of these four sealed Pt(NH₃)₂Cl₂ models are the trans isomer?',
+    prompt: 'Which of these four sealed $\\ce{Pt(NH3)2Cl2}$ models are the trans isomer?',
     widget,
     table: lodeTable({
       pieces: [],
       fixtures: SEALED.map((m, i) => cplxFixture(`m${m.id}`, { x: 20 + i * 37, y: 31 }, { metal: 'Pt', q: 2, geom: 'sq', mode: 'show', start: m.arr, turn: true, turnStart: 2, mark: true, title: `Model ${m.id}`, w: 35, h: 52, yaw: m.yaw, tilt: m.tilt }))
     }),
     hints: [
-      'View each model from above to see whether its two Cl− ligands sit side by side or opposite.',
-      'Check where the two Cl− ligands sit once you look straight down from above.',
+      'View each model from above to see whether its two $\\ce{Cl-}$ ligands sit side by side or opposite.',
+      'Check where the two $\\ce{Cl-}$ ligands sit once you look straight down from above.',
       'In the trans isomer, the two matching ligands sit directly across from each other.'
     ],
     check(state) {
@@ -256,12 +256,12 @@ export const STAGES = [
       const wrong = SEALED.find(m => (cisTrans('sq', m.arr, 'cl') === 'trans') !== marked.includes(m));
       if (!wrong) return { ok: true };
       const on = marked.includes(wrong);
-      return { ok: false, msg: on ? `Viewed from above, Model ${wrong.id} has its two Cl− ions side by side.` : `Viewed from above, Model ${wrong.id} has its two Cl− ions across from each other.` };
+      return { ok: false, msg: on ? `Viewed from above, Model ${wrong.id} has its two $\\ce{Cl-}$ ions side by side.` : `Viewed from above, Model ${wrong.id} has its two $\\ce{Cl-}$ ions across from each other.` };
     },
     reward: {
       log: 'B and D are trans.',
       title: 'Trans',
-      body: 'Models B and D are trans: their two Cl− ions sit across from each other no matter how you rotate them. Models A and C are cis.'
+      body: 'Models B and D are trans: their two $\\ce{Cl-}$ ions sit across from each other no matter how you rotate them. Models A and C are cis.'
     }
   }
 ];

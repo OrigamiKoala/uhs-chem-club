@@ -27,7 +27,7 @@
             }
           ],
           "answer": "a",
-          "explanation": "Two hydrogens for each of the eight carbons is 16, plus one extra at each end: 16 + 2 = 18, giving C₈H₁₈."
+          "explanation": "Two hydrogens for each of the eight carbons is 16, plus one extra at each end: 16 + 2 = 18, giving $\\ce{C8H18}$."
         },
         {
           "id": "q1-chains#b2",
@@ -68,7 +68,7 @@
             "unit": "",
             "calc": "2 * 25",
             "hint": "Every carbon in the chain holds at least two hydrogens.",
-            "explain": "2 × 25 = 50."
+            "explain": "$2 \\times 25$ = 50."
           },
           {
             "say": "How many extra hydrogens do the two end carbons hold combined?",
@@ -86,7 +86,7 @@
             "unit": "",
             "calc": "2 * 25 + 2",
             "hint": "Add the two counts together.",
-            "explain": "50 + 2 = 52, so the wax is C₂₅H₅₂."
+            "explain": "50 + 2 = 52, so the wax is $\\ce{C25H52}$."
           },
           {
             "say": "If those same 25 carbons close into a single ring, how many hydrogens do they hold?",
@@ -126,7 +126,7 @@
             }
           ],
           "answer": "a",
-          "explanation": "A four-carbon alkane holds 2 × 4 + 2 = 10 hydrogens. Adding one double bond uses an extra bond on each of two carbons, removing two hydrogens: 8."
+          "explanation": "A four-carbon alkane holds $2 \\times 4$ + 2 = 10 hydrogens. Adding one double bond uses an extra bond on each of two carbons, removing two hydrogens: 8."
         },
         {
           "id": "q2-unsat#b2",
@@ -160,7 +160,7 @@
         {
           "id": "q3-isomers#b1",
           "quest": "q3-isomers",
-          "question": "Hexane (C₆H₁₄) and 2-methylpentane (C₆H₁₄) are structural isomers. Which one boils at a higher temperature?",
+          "question": "Hexane ($\\ce{C6H14}$) and 2-methylpentane ($\\ce{C6H14}$) are structural isomers. Which one boils at a higher temperature?",
           "options": [
             {
               "id": "a",
@@ -176,7 +176,7 @@
             }
           ],
           "answer": "a",
-          "explanation": "Unbranched hexane chains touch neighbors over more surface area, creating stronger attractions that take more heat to break. Hexane boils at 68.7 °C, while 2-methylpentane boils at 60.3 °C."
+          "explanation": "Unbranched hexane chains touch neighbors over more surface area, creating stronger attractions that take more heat to break. Hexane boils at $68.7^\\circ\\text{C}$, while 2-methylpentane boils at $60.3^\\circ\\text{C}$."
         },
         {
           "id": "q3-isomers#b2",
@@ -185,23 +185,23 @@
           "options": [
             {
               "id": "a",
-              "label": "2-Bromobutane, CH₃–CHBr–CH₂–CH₃"
+              "label": "2-Bromobutane, $\\ce{CH3}$–CHBr–$\\ce{CH2}$–$\\ce{CH3}$"
             },
             {
               "id": "b",
-              "label": "2-Bromopropane, CH₃–CHBr–CH₃"
+              "label": "2-Bromopropane, $\\ce{CH3}$–CHBr–$\\ce{CH3}$"
             },
             {
               "id": "c",
-              "label": "Bromomethane, CH₃Br"
+              "label": "Bromomethane, $\\ce{CH3Br}$"
             },
             {
               "id": "d",
-              "label": "1,1-Dibromoethane, CH₃–CHBr₂"
+              "label": "1,1-Dibromoethane, $\\ce{CH3}$–$\\ce{CHBr2}$"
             }
           ],
           "answer": "a",
-          "explanation": "Carbon 2 of 2-bromobutane holds four different groups (H, Br, CH₃, and CH₂CH₃), so its mirror image cannot be rotated to match it. Every other choice has at least two identical groups on that carbon."
+          "explanation": "Carbon 2 of 2-bromobutane holds four different groups (H, Br, $\\ce{CH3}$, and $\\ce{CH2CH3}$), so its mirror image cannot be rotated to match it. Every other choice has at least two identical groups on that carbon."
         }
       ]
     },
@@ -210,7 +210,7 @@
         {
           "id": "q4-groups#b1",
           "quest": "q4-groups",
-          "question": "Propan-1-ol (CH₃CH₂CH₂OH) and methoxyethane (CH₃OCH₂CH₃) share the same formula. Which boils higher, and why?",
+          "question": "Propan-1-ol ($\\ce{CH3CH2CH2OH}$) and methoxyethane ($\\ce{CH3OCH2CH3}$) share the same formula. Which boils higher, and why?",
           "options": [
             {
               "id": "a",
@@ -230,7 +230,7 @@
             }
           ],
           "answer": "a",
-          "explanation": "Only propan-1-ol has a hydrogen bonded to oxygen, allowing strong hydrogen bonds between molecules. It boils at 97 °C compared with 7 °C for methoxyethane, even though both have the same mass."
+          "explanation": "Only propan-1-ol has a hydrogen bonded to oxygen, allowing strong hydrogen bonds between molecules. It boils at $97^\\circ\\text{C}$ compared with $7^\\circ\\text{C}$ for methoxyethane, even though both have the same mass."
         },
         {
           "id": "q4-groups#b2",
@@ -251,7 +251,7 @@
             }
           ],
           "answer": "a",
-          "explanation": "Oxygen pulls the O–H electrons tightly, and the negative charge left on –COO⁻ is shared evenly across both oxygens, so that proton leaves easily. The C–H bond is shared nearly evenly and stays intact."
+          "explanation": "Oxygen pulls the O–H electrons tightly, and the negative charge left on –$\\ce{COO-}$ is shared evenly across both oxygens, so that proton leaves easily. The C–H bond is shared nearly evenly and stays intact."
         }
       ]
     },
@@ -260,7 +260,7 @@
         {
           "id": "q5-reactions#b1",
           "quest": "q5-reactions",
-          "question": "A hydroxide ion meets chloromethane (CH₃Cl). Which atom does hydroxide's spare electron pair move to?",
+          "question": "A hydroxide ion meets chloromethane ($\\ce{CH3Cl}$). Which atom does hydroxide's spare electron pair move to?",
           "options": [
             {
               "id": "a",
@@ -276,7 +276,7 @@
             }
           ],
           "answer": "a",
-          "explanation": "Chlorine pulls the C–Cl electrons away from carbon, leaving carbon electron-poor. Hydroxide's pair moves to carbon while chlorine leaves with the C–Cl pair as Cl⁻, completing a substitution."
+          "explanation": "Chlorine pulls the C–Cl electrons away from carbon, leaving carbon electron-poor. Hydroxide's pair moves to carbon while chlorine leaves with the C–Cl pair as $\\ce{Cl-}$, completing a substitution."
         },
         {
           "id": "q5-reactions#b2",
@@ -310,23 +310,23 @@
         {
           "id": "q6-polymers#b1",
           "quest": "q6-polymers",
-          "question": "Poly(propene) is made from propene (CH₂=CH–CH₃). What does each repeating unit in the polymer chain look like?",
+          "question": "Poly(propene) is made from propene ($\\ce{CH2}$=CH–$\\ce{CH3}$). What does each repeating unit in the polymer chain look like?",
           "options": [
             {
               "id": "a",
-              "label": "–CH₂–CH(CH₃)–, connected by single bonds"
+              "label": "–$\\ce{CH2}$–$\\ce{CH(CH3)}$–, connected by single bonds"
             },
             {
               "id": "b",
-              "label": "–CH=C(CH₃)–, keeping its double bond"
+              "label": "–CH=$\\ce{C(CH3)}$–, keeping its double bond"
             },
             {
               "id": "c",
-              "label": "–CH₂–CH₂–CH₂–"
+              "label": "–$\\ce{CH2}$–$\\ce{CH2}$–$\\ce{CH2}$–"
             }
           ],
           "answer": "a",
-          "explanation": "Each double bond's second pair opens to bond with the next monomer, turning every double bond into single bonds: –CH₂–CH(CH₃)–, with nothing left over."
+          "explanation": "Each double bond's second pair opens to bond with the next monomer, turning every double bond into single bonds: –$\\ce{CH2}$–$\\ce{CH(CH3)}$–, with nothing left over."
         },
         {
           "id": "q6-polymers#b2",
@@ -426,7 +426,7 @@
         {
           "id": "boss-carapace#b2",
           "quest": "boss-carapace",
-          "question": "A hydrocarbon has the formula C₆H₁₂ and leaves bromine water orange. What is it?",
+          "question": "A hydrocarbon has the formula $\\ce{C6H12}$ and leaves bromine water orange. What is it?",
           "options": [
             {
               "id": "a",
@@ -442,7 +442,7 @@
             }
           ],
           "answer": "a",
-          "explanation": "C₆H₁₂ has two fewer hydrogens than hexane (C₆H₁₄), so it must have either a ring or a double bond. Because it left bromine water orange, it has no double bond, so it must be a ring."
+          "explanation": "$\\ce{C6H12}$ has two fewer hydrogens than hexane ($\\ce{C6H14}$), so it must have either a ring or a double bond. Because it left bromine water orange, it has no double bond, so it must be a ring."
         }
       ]
     }

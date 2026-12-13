@@ -108,12 +108,12 @@ export const STAGES = [
         const badHard = hard.find(id => id === 'Ag' || id === 'I');
         if (badHard) {
           if (!tested(badHard)) return { ok: false, msg: 'Test each ion in the cloud probe before sorting it.' };
-          return { ok: false, msg: `In the probe, ${badHard === 'Ag' ? 'Ag⁺' : 'I⁻'} stretched out of shape under the electric field.` };
+          return { ok: false, msg: `In the probe, ${badHard === 'Ag' ? '$\\ce{Ag+}$' : '$\\ce{I-}$'} stretched out of shape under the electric field.` };
         }
         const badSoft = soft.find(id => id === 'Ca' || id === 'F');
         if (badSoft) {
           if (!tested(badSoft)) return { ok: false, msg: 'Test each ion in the cloud probe before sorting it.' };
-          return { ok: false, msg: `In the probe, ${badSoft === 'Ca' ? 'Ca²⁺' : 'F⁻'} kept its round shape under the electric field.` };
+          return { ok: false, msg: `In the probe, ${badSoft === 'Ca' ? '$\\ce{Ca^{2+}}$' : '$\\ce{F-}$'} kept its round shape under the electric field.` };
         }
         const untested = ['Ca', 'Ag', 'F', 'I'].find(id => !tested(id));
         if (untested) return { ok: false, notYet: true, msg: 'Test every ion in the cloud probe before submitting.' };
@@ -142,15 +142,15 @@ export const STAGES = [
       reward: {
         log: 'Hard paired with hard and soft with soft formed solids.',
         title: 'Hard-Hard and Soft-Soft Pairs',
-        body: 'Hard Ca²⁺ paired with hard F⁻ to form a solid, and soft Ag⁺ paired with soft I⁻ to form a solid. The mismatched pairs stayed dissolved.'
+        body: 'Hard $\\ce{Ca^{2+}}$ paired with hard $\\ce{F-}$ to form a solid, and soft $\\ce{Ag+}$ paired with soft $\\ce{I-}$ to form a solid. The mismatched pairs stayed dissolved.'
       },
       table: potTable({
         fixtures: [w.fixture],
         pieces: [
-          hsabCard('pair_caf', 'Ca²⁺ with F⁻', { x: 30, y: 55 }, { cat: 'Ca', an: 'F' }),
-          hsabCard('pair_cai', 'Ca²⁺ with I⁻', { x: 60, y: 55 }, { cat: 'Ca', an: 'I' }),
-          hsabCard('pair_agf', 'Ag⁺ with F⁻', { x: 90, y: 55 }, { cat: 'Ag', an: 'F' }),
-          hsabCard('pair_agi', 'Ag⁺ with I⁻', { x: 120, y: 55 }, { cat: 'Ag', an: 'I' })
+          hsabCard('pair_caf', '$\\ce{Ca^{2+}}$ with $\\ce{F-}$', { x: 30, y: 55 }, { cat: 'Ca', an: 'F' }),
+          hsabCard('pair_cai', '$\\ce{Ca^{2+}}$ with $\\ce{I-}$', { x: 60, y: 55 }, { cat: 'Ca', an: 'I' }),
+          hsabCard('pair_agf', '$\\ce{Ag+}$ with $\\ce{F-}$', { x: 90, y: 55 }, { cat: 'Ag', an: 'F' }),
+          hsabCard('pair_agi', '$\\ce{Ag+}$ with $\\ce{I-}$', { x: 120, y: 55 }, { cat: 'Ag', an: 'I' })
         ],
         zones: {
           slots: w.slots,
@@ -169,10 +169,10 @@ export const STAGES = [
         if (total < 4) return { ok: false, notYet: true, msg: 'Four pair cards need to be sorted into the trays.' };
         const mixed = r => t.recorder.rows.some(row => row.label === `wells|Ca|Ag|${r}`);
 
-        if (solid.includes('pair_cai')) return { ok: false, msg: mixed('I') ? 'In the iodide well, Ca²⁺ stayed clear and dissolved.' : 'Mix iodide (I⁻) in the wells first to check Ca²⁺ with I⁻.' };
-        if (solid.includes('pair_agf')) return { ok: false, msg: mixed('F') ? 'In the fluoride well, Ag⁺ stayed clear and dissolved.' : 'Mix fluoride (F⁻) in the wells first to check Ag⁺ with F⁻.' };
-        if (dissolved.includes('pair_caf')) return { ok: false, msg: mixed('F') ? 'In the fluoride well, Ca²⁺ formed a solid precipitate.' : 'Mix fluoride (F⁻) in the wells first to check Ca²⁺ with F⁻.' };
-        if (dissolved.includes('pair_agi')) return { ok: false, msg: mixed('I') ? 'In the iodide well, Ag⁺ formed a solid precipitate.' : 'Mix iodide (I⁻) in the wells first to check Ag⁺ with I⁻.' };
+        if (solid.includes('pair_cai')) return { ok: false, msg: mixed('I') ? 'In the iodide well, $\\ce{Ca^{2+}}$ stayed clear and dissolved.' : 'Mix iodide ($\\ce{I-}$) in the wells first to check $\\ce{Ca^{2+}}$ with $\\ce{I-}$.' };
+        if (solid.includes('pair_agf')) return { ok: false, msg: mixed('F') ? 'In the fluoride well, $\\ce{Ag+}$ stayed clear and dissolved.' : 'Mix fluoride ($\\ce{F-}$) in the wells first to check $\\ce{Ag+}$ with $\\ce{F-}$.' };
+        if (dissolved.includes('pair_caf')) return { ok: false, msg: mixed('F') ? 'In the fluoride well, $\\ce{Ca^{2+}}$ formed a solid precipitate.' : 'Mix fluoride ($\\ce{F-}$) in the wells first to check $\\ce{Ca^{2+}}$ with $\\ce{F-}$.' };
+        if (dissolved.includes('pair_agi')) return { ok: false, msg: mixed('I') ? 'In the iodide well, $\\ce{Ag+}$ formed a solid precipitate.' : 'Mix iodide ($\\ce{I-}$) in the wells first to check $\\ce{Ag+}$ with $\\ce{I-}$.' };
         if (!mixed('F') || !mixed('I')) return { ok: false, notYet: true, msg: 'Mix both fluoride and iodide in the wells before submitting.' };
 
         return { ok: true };
@@ -186,17 +186,17 @@ export const STAGES = [
     return {
       id: 's3-bonds',
       title: 'What Holds Each Solid',
-      prompt: 'What holds the ions together in solid calcium fluoride (CaF₂) and solid silver iodide (AgI)?',
+      prompt: 'What holds the ions together in solid calcium fluoride ($\\ce{CaF2}$) and solid silver iodide ($\\ce{AgI}$)?',
       widget,
       hints: [
-        'Compare the electron clouds of Ca²⁺/F⁻ with those of Ag⁺/I⁻.',
+        'Compare the electron clouds of $\\ce{Ca^{2+}}$/$\\ce{F-}$ with those of $\\ce{Ag+}$/$\\ce{I-}$.',
         'Check whether the clouds stay as separate spheres or overlap between the nuclei.',
         'Match each solid to electrical attraction alone versus attraction with shared overlapping clouds.'
       ],
       reward: {
         log: 'Hard ions attract as separate charges; soft ions also share overlapping clouds.',
         title: 'What Holds Each Solid',
-        body: 'Hard ions (Ca²⁺ and F⁻) stay as separate charged spheres held by electrical attraction. Soft ions (Ag⁺ and I⁻) are held by attraction plus electron sharing where their soft clouds overlap.'
+        body: 'Hard ions ($\\ce{Ca^{2+}}$ and $\\ce{F-}$) stay as separate charged spheres held by electrical attraction. Soft ions ($\\ce{Ag+}$ and $\\ce{I-}$) are held by attraction plus electron sharing where their soft clouds overlap.'
       },
       table: potTable({
         layout: 'as-drawn',
@@ -217,10 +217,10 @@ export const STAGES = [
         if (!s1 || !s2) return { ok: false, notYet: true, msg: 'Both sockets need a card.' };
 
         if (s1.props.type !== 'ionic') {
-          return { ok: false, msg: 'Ca²⁺ and F⁻ stay as separate charged spheres that attract.' };
+          return { ok: false, msg: '$\\ce{Ca^{2+}}$ and $\\ce{F-}$ stay as separate charged spheres that attract.' };
         }
         if (s2.props.type !== 'covalent') {
-          return { ok: false, msg: 'Ag⁺ and I⁻ clouds stretch toward each other and share electrons.' };
+          return { ok: false, msg: '$\\ce{Ag+}$ and $\\ce{I-}$ clouds stretch toward each other and share electrons.' };
         }
         return { ok: true };
       }
@@ -232,27 +232,27 @@ export const STAGES = [
     id: 's4-predict',
     title: 'Sulfide',
     predict: true,
-    prompt: 'Which ions do you expect sulfide to form a solid with: Ag⁺, Ca²⁺, both or neither?',
+    prompt: 'Which ions do you expect sulfide to form a solid with: $\\ce{Ag+}$, $\\ce{Ca^{2+}}$, both or neither?',
     widget,
     hints: [
       'Compare sulfide\'s large size with the ions you tested in Stages 1 and 2.',
-      'Think about how sulfide might behave with Ag⁺ and with Ca²⁺.',
+      'Think about how sulfide might behave with $\\ce{Ag+}$ and with $\\ce{Ca^{2+}}$.',
       'Place the prediction you expect in the tray, then test it in the wells next.'
     ],
     reward: {
       log: 'Prediction locked in.',
       title: 'Now Test It',
-      body: 'Next, mix Ag⁺ and Ca²⁺ with sulfide in the wells to test your prediction.'
+      body: 'Next, mix $\\ce{Ag+}$ and $\\ce{Ca^{2+}}$ with sulfide in the wells to test your prediction.'
     },
     table: potTable({
       fixtures: [
         plaqueFixture('plk', 'Sulfide', { x: 75, y: 11 }, [
-          'Sulfide (S²⁻) is a large ion.'
+          'Sulfide ($\\ce{S^{2-}}$) is a large ion.'
         ])
       ],
       pieces: [
-        hsabCard('g_ag', 'Only Ag⁺', { x: 21, y: 53 }, { guess: 'ag' }),
-        hsabCard('g_ca', 'Only Ca²⁺', { x: 57, y: 53 }, { guess: 'ca' }),
+        hsabCard('g_ag', 'Only $\\ce{Ag+}$', { x: 21, y: 53 }, { guess: 'ag' }),
+        hsabCard('g_ca', 'Only $\\ce{Ca^{2+}}$', { x: 57, y: 53 }, { guess: 'ca' }),
         hsabCard('g_both', 'Both', { x: 93, y: 53 }, { guess: 'both' }),
         hsabCard('g_neither', 'Neither', { x: 129, y: 53 }, { guess: 'neither' })
       ],
@@ -284,13 +284,13 @@ export const STAGES = [
       title: 'Test With Sulfide',
       get prompt() {
         const g = recall(QUEST_KEY);
-        const labels = { ag: 'only Ag⁺', ca: 'only Ca²⁺', both: 'both Ag⁺ and Ca²⁺', neither: 'neither ion' };
+        const labels = { ag: 'only $\\ce{Ag+}$', ca: 'only $\\ce{Ca^{2+}}$', both: 'both $\\ce{Ag+}$ and $\\ce{Ca^{2+}}$', neither: 'neither ion' };
         const pre = g && labels[g] ? `You predicted ${labels[g]}. ` : '';
         return `${pre}Which solid forms when sulfide meets these ions?`;
       },
       widget,
       hints: [
-        'Compare what happens in the Ag⁺ well and the Ca²⁺ well after mixing with sulfide.',
+        'Compare what happens in the $\\ce{Ag+}$ well and the $\\ce{Ca^{2+}}$ well after mixing with sulfide.',
         'Compare what settles in the silver well with what stays clear in the calcium well.',
         'Use what Stage 1 showed about each ion\'s cloud to explain which well turned cloudy.'
       ],
@@ -298,16 +298,16 @@ export const STAGES = [
         const g = recall(QUEST_KEY);
         const verdict = g ? (g === 'ag' ? 'The wells matched your prediction. ' : 'The wells disagreed with your prediction. ') : '';
         return {
-          log: 'Soft Ag⁺ formed black Ag₂S with soft S²⁻.',
+          log: 'Soft $\\ce{Ag+}$ formed black $\\ce{Ag2S}$ with soft $\\ce{S^{2-}}$.',
           title: 'Sulfide Test Result',
-          body: `${verdict}Soft Ag⁺ formed black Ag₂S with soft S²⁻, while hard Ca²⁺ stayed dissolved.`
+          body: `${verdict}Soft $\\ce{Ag+}$ formed black $\\ce{Ag2S}$ with soft $\\ce{S^{2-}}$, while hard $\\ce{Ca^{2+}}$ stayed dissolved.`
         };
       },
       table: potTable({
         fixtures: [w.fixture],
         pieces: [
-          hsabChip('chip_ag2s', 'Ag₂S(s)', { x: 35, y: 54 }, { formula: 'Ag2S' }),
-          hsabChip('chip_cas', 'CaS(s)', { x: 95, y: 54 }, { formula: 'CaS' })
+          hsabChip('chip_ag2s', '$\\ce{Ag2S(s)}$', { x: 35, y: 54 }, { formula: 'Ag2S' }),
+          hsabChip('chip_cas', '$\\ce{CaS(s)}$', { x: 95, y: 54 }, { formula: 'CaS' })
         ],
         zones: {
           slots: w.slots,
@@ -344,25 +344,25 @@ export const STAGES = [
       title: 'Take Out the Lead',
       briefing: {
         title: 'Separating Two Ions',
-        body: 'Test both reagents with the Pb²⁺ and Mg²⁺ solutions to see where a precipitate forms.'
+        body: 'Test both reagents with the $\\ce{Pb^{2+}}$ and $\\ce{Mg^{2+}}$ solutions to see where a precipitate forms.'
       },
       prompt: 'Which reagent removes the lead from the water and leaves the magnesium dissolved?',
       widget,
       hints: [
         'Compare what happens in both wells with fluoride versus sulfide.',
-        'Look for the reagent that forms a solid in the Pb²⁺ well while keeping the Mg²⁺ well clear.',
-        'Pick the reagent that precipitates only Pb²⁺ and leaves Mg²⁺ dissolved.'
+        'Look for the reagent that forms a solid in the $\\ce{Pb^{2+}}$ well while keeping the $\\ce{Mg^{2+}}$ well clear.',
+        'Pick the reagent that precipitates only $\\ce{Pb^{2+}}$ and leaves $\\ce{Mg^{2+}}$ dissolved.'
       ],
       reward: {
-        log: 'Soft sulfide removed Pb²⁺ and left hard Mg²⁺ dissolved.',
+        log: 'Soft sulfide removed $\\ce{Pb^{2+}}$ and left hard $\\ce{Mg^{2+}}$ dissolved.',
         title: 'Separating Metals',
-        body: 'Soft sulfide precipitated soft Pb²⁺ while leaving hard Mg²⁺ dissolved. Hard-soft pairing is a useful guide, though it has exceptions.'
+        body: 'Soft sulfide precipitated soft $\\ce{Pb^{2+}}$ while leaving hard $\\ce{Mg^{2+}}$ dissolved. Hard-soft pairing is a useful guide, though it has exceptions.'
       },
       table: potTable({
         fixtures: [w.fixture],
         pieces: [
-          hsabCard('card_fluoride', 'Sodium fluoride (F⁻)', { x: 35, y: 54 }, { reagent: 'F' }),
-          hsabCard('card_sulfide', 'Sodium sulfide (S²⁻)', { x: 95, y: 54 }, { reagent: 'S' })
+          hsabCard('card_fluoride', 'Sodium fluoride ($\\ce{F-}$)', { x: 35, y: 54 }, { reagent: 'F' }),
+          hsabCard('card_sulfide', 'Sodium sulfide ($\\ce{S^{2-}}$)', { x: 95, y: 54 }, { reagent: 'S' })
         ],
         zones: {
           slots: w.slots,
@@ -380,7 +380,7 @@ export const STAGES = [
 
         const choice = picked[0].props.reagent;
         if (choice === 'F') {
-          return { ok: false, msg: 'In the wells, fluoride forms a solid with both Pb²⁺ and Mg²⁺, so it does not separate the lead from the magnesium.' };
+          return { ok: false, msg: 'In the wells, fluoride forms a solid with both $\\ce{Pb^{2+}}$ and $\\ce{Mg^{2+}}$, so it does not separate the lead from the magnesium.' };
         }
         return { ok: true };
       }
@@ -414,7 +414,7 @@ export const DEBRIEF = {
   lines: [
     'Small ions hold tight electron clouds and are hard; large ions whose clouds pull out of shape are soft.',
     'Hard ions pair with hard ions and soft with soft, which helps predict which solids form.',
-    'Soft sulfide precipitates soft Pb²⁺ from water while leaving hard Mg²⁺ dissolved.'
+    'Soft sulfide precipitates soft $\\ce{Pb^{2+}}$ from water while leaving hard $\\ce{Mg^{2+}}$ dissolved.'
   ]
 };
 

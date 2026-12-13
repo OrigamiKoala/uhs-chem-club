@@ -51,7 +51,7 @@ const QUEST_KEY = 'unit07/q2-names';
    THE CASES
    ------------------------------------------------------------------ */
 
-const GUESS = { g1: 'MgCl', g2: 'MgCl₂', g3: 'Mg₂Cl', g4: 'Mg₂Cl₂', g5: 'Mg₃Cl₂' };
+const GUESS = { g1: '$\\ce{MgCl}$', g2: '$\\ce{MgCl2}$', g3: '$\\ce{Mg2Cl}$', g4: '$\\ce{Mg2Cl2}$', g5: '$\\ce{Mg3Cl2}$' };
 const GUESS_RIGHT = 'g2'; // the formula `ionicFormula('Mg', 'Cl')` writes, as the card spells it
 
 const MG_CL = ionicFormula('Mg', 'Cl');          // { nCat: 1, nAn: 2 }
@@ -100,16 +100,16 @@ export const STAGES = [
       speaker: SPEAKER,
       body: 'An ionic compound is made of positive and negative ions held together. A small number in a formula counts how many of that ion are in one unit.'
     },
-    prompt: 'Which formula do you expect for an ionic compound of Mg²⁺ and Cl⁻?',
+    prompt: 'Which formula do you expect for an ionic compound of $\\ce{Mg^{2+}}$ and $\\ce{Cl-}$?',
     widget,
     table: potTable({
       pieces: Object.entries(GUESS).map(([id, label], i) => tagAt(id, label, 20 + (i % 3) * 30, 14 + Math.floor(i / 3) * 16)),
-      fixtures: [plaqueFixture('ions', 'The two ions', { x: 116, y: 12 }, ['Mg²⁺ and Cl⁻'], { w: 40 })],
+      fixtures: [plaqueFixture('ions', 'The two ions', { x: 116, y: 12 }, ['$\\ce{Mg^{2+}}$ and $\\ce{Cl-}$'], { w: 40 })],
       zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 116, y: 40 }, size: { w: 42, h: 17 } }] }
     }),
     hints: [
       'Read the five formulas, then look at the two ions on the plate.',
-      'Think about how Mg²⁺ and Cl⁻ might combine into one formula.',
+      'Think about how $\\ce{Mg^{2+}}$ and $\\ce{Cl-}$ might combine into one formula.',
       'Choose the formula you expect; the next stage tests it.'
     ],
     check(state) {
@@ -136,7 +136,7 @@ export const STAGES = [
       get prompt() {
         const g = recall(QUEST_KEY);
         const guess = g && GUESS[g] ? `You guessed ${GUESS[g]}. ` : '';
-        return `${guess}What is the smallest group of Mg²⁺ and Cl⁻ ions with zero total charge?`;
+        return `${guess}What is the smallest group of $\\ce{Mg^{2+}}$ and $\\ce{Cl-}$ ions with zero total charge?`;
       },
       widget,
       table: potTable({
@@ -146,7 +146,7 @@ export const STAGES = [
       }),
       hints: [
         'Watch what the charge meter does each time you add an ion to the tray.',
-        'Compare the total positive charge from Mg²⁺ with the total negative charge from Cl⁻.',
+        'Compare the total positive charge from $\\ce{Mg^{2+}}$ with the total negative charge from $\\ce{Cl-}$.',
         'The charges must add to zero, with no extra copy of the whole group.'
       ],
       check(state) {
@@ -164,9 +164,9 @@ export const STAGES = [
         const g = recall(QUEST_KEY);
         const verdict = g && GUESS[g] ? (g === GUESS_RIGHT ? 'The charge meter agreed with your guess. ' : 'The charge meter disagreed with your guess. ') : '';
         return {
-          log: 'The charge meter rests on 0 for 1 Mg and 2 Cl.',
+          log: 'The charge meter rests on 0 for 1 $\\ce{Mg}$ and 2 $\\ce{Cl}$.',
           title: 'The Ionic Formula',
-          body: `${verdict}One Mg²⁺ and two Cl⁻ add up to zero, so the ionic formula is MgCl₂.`
+          body: `${verdict}One $\\ce{Mg^{2+}}$ and two $\\ce{Cl-}$ add up to zero, so the ionic formula is $\\ce{MgCl2}$.`
         };
       }
     };
@@ -181,9 +181,9 @@ export const STAGES = [
       title: 'Name the Compound',
       briefing: {
         speaker: SPEAKER,
-        body: 'To name a two-element ionic compound, write the metal ion first and change the ending of the nonmetal ion to -ide. For example, Na⁺ and Cl⁻ make sodium chloride.'
+        body: 'To name a two-element ionic compound, write the metal ion first and change the ending of the nonmetal ion to -ide. For example, $\\ce{Na+}$ and $\\ce{Cl-}$ make sodium chloride.'
       },
-      prompt: 'What is the compound of Mg²⁺ and O²⁻ called?',
+      prompt: 'What is the compound of $\\ce{Mg^{2+}}$ and $\\ce{O^{2-}}$ called?',
       widget,
       table: potTable({
         pieces: [
@@ -191,7 +191,7 @@ export const STAGES = [
           { ...ionChip('ox', 'O', { x: 0, y: 0 }), zone: 'tray:cell', fixed: true },
           ...names.map((n, i) => tagAt(`w_${n}`, n, 14 + (i % 3) * 26, 40 + Math.floor(i / 3) * 14))
         ],
-        fixtures: [lab.fixture, plaqueFixture('example', 'Example', { x: 114, y: 13 }, ['K⁺ with Br⁻ is called', 'potassium bromide'], { w: 52 })],
+        fixtures: [lab.fixture, plaqueFixture('example', 'Example', { x: 114, y: 13 }, ['$\\ce{K+}$ with $\\ce{Br-}$ is called', 'potassium bromide'], { w: 52 })],
         zones: { trays: [trayOf('cell', 'Tray', 28, 18, 2, 1)], slots: lab.slots }
       }),
       hints: [
@@ -203,10 +203,10 @@ export const STAGES = [
         const w = labelWords(state.table, 'lab');
         if (!w[0] || !w[1]) return { ok: false, notYet: true, msg: 'Place a name card in each label slot.' };
         if (wordsText(w) === NAME_MGO) return { ok: true };
-        return { ok: false, msg: `The label reads "${wordsText(w)}". The tray holds Mg²⁺ and O²⁻, and the second name should end in -ide.` };
+        return { ok: false, msg: `The label reads "${wordsText(w)}". The tray holds $\\ce{Mg^{2+}}$ and $\\ce{O^{2-}}$, and the second name should end in -ide.` };
       },
       reward: {
-        log: 'Mg²⁺ with O²⁻ is magnesium oxide.',
+        log: '$\\ce{Mg^{2+}}$ with $\\ce{O^{2-}}$ is magnesium oxide.',
         title: 'Naming Ionic Compounds',
         body: 'The metal keeps its name and the nonmetal ion ends in -ide: magnesium oxide.'
       }
@@ -242,8 +242,8 @@ export const STAGES = [
       }),
       hints: [
         'Look at the numeral cards, the oxide ions in each tray, and the charge meters.',
-        'Each charge meter reads 0, so the iron ions balance the total charge of the O²⁻ ions in that tray.',
-        'Find the total negative charge from the O²⁻ ions, then share the matching positive charge evenly across the iron ions.'
+        'Each charge meter reads 0, so the iron ions balance the total charge of the $\\ce{O^{2-}}$ ions in that tray.',
+        'Find the total negative charge from the $\\ce{O^{2-}}$ ions, then share the matching positive charge evenly across the iron ions.'
       ],
       check(state) {
         const t = state.table;
@@ -262,12 +262,12 @@ export const STAGES = [
         const nFe = chips.filter(p => p.props.hide).length;
         const nO = chips.length - nFe;
         const qOx = visibleCharge(chips);
-        return { ok: false, msg: `Tray ${bad} has ${nFe} Fe and ${nO} O²⁻ (${signed(qOx)}) with a net charge of 0, while its label says ${bad === 'A' ? wa : wb}.` };
+        return { ok: false, msg: `Tray ${bad} has ${nFe} $\\ce{Fe}$ and ${nO} $\\ce{O^{2-}}$ (${signed(qOx)}) with a net charge of 0, while its label says ${bad === 'A' ? wa : wb}.` };
       },
       reward: {
-        log: 'FeO is iron(II) oxide; Fe₂O₃ is iron(III) oxide.',
+        log: '$\\ce{FeO}$ is iron(II) oxide; $\\ce{Fe2O3}$ is iron(III) oxide.',
         title: 'The Roman Numeral',
-        body: 'One iron cancels −2 in FeO and two irons cancel −6 in Fe₂O₃: iron(II) oxide and iron(III) oxide. The ore crates are iron(III) oxide.'
+        body: 'One iron cancels −2 in $\\ce{FeO}$ and two irons cancel −6 in $\\ce{Fe2O3}$: iron(II) oxide and iron(III) oxide. The ore crates are iron(III) oxide.'
       }
     };
   })(),
@@ -298,7 +298,7 @@ export const STAGES = [
       hints: [
         'Look at Sample A and Sample B in the particle view.',
         'Compare the ions in Sample A with Sample B, and notice which atoms stay joined together.',
-        'Count the Ca and NO₃ units in Sample B, then write the formula using parentheses if there is more than one NO₃.'
+        'Count the $\\ce{Ca}$ and $\\ce{NO3}$ units in Sample B, then write the formula using parentheses if there is more than one $\\ce{NO3}$.'
       ],
       check(state) {
         const t = state.table;
@@ -310,12 +310,12 @@ export const STAGES = [
         const atoms = atomsOfSpelled(text);
         const want = saltInWater(SALT_B.cat, SALT_B.an).atoms;
         if (!atoms) return { ok: false, msg: `"${row.join('')}" is not a valid formula.` };
-        return { ok: false, msg: `Your formula has ${atomsText(atoms)}, while Sample B shows ${atomsText(want)}. Check how many NO₃ groups appear in Sample B.` };
+        return { ok: false, msg: `Your formula has ${atomsText(atoms)}, while Sample B shows ${atomsText(want)}. Check how many $\\ce{NO3}$ groups appear in Sample B.` };
       },
       reward: {
-        log: 'Sample B is calcium nitrate, Ca(NO₃)₂.',
+        log: 'Sample B is calcium nitrate, $\\ce{Ca(NO3)2}$.',
         title: 'Polyatomic Ions',
-        body: 'Each NO₃⁻ ion stays whole, and one Ca²⁺ needs two of them: Ca(NO₃)₂.'
+        body: 'Each $\\ce{NO3-}$ ion stays whole, and one $\\ce{Ca^{2+}}$ needs two of them: $\\ce{Ca(NO3)2}$.'
       }
     };
   })(),
@@ -360,7 +360,7 @@ export const STAGES = [
         return { ok: false, msg: `Your label says "${text}", but Sample B has ${atomsText(drawn)}.` };
       },
       reward: {
-        log: 'N₂O₄ is dinitrogen tetroxide.',
+        log: '$\\ce{N2O4}$ is dinitrogen tetroxide.',
         title: 'Molecular Prefixes',
         body: 'Two nitrogens and four oxygens: dinitrogen tetroxide (tetra + oxide is written tetroxide).'
       }
@@ -377,7 +377,7 @@ export const STAGES = [
       title: 'Name the Acids',
       briefing: {
         speaker: SPEAKER,
-        body: 'An acid is a compound that releases hydrogen ions, H⁺, in water. If its negative ion ends in -ide the acid is named hydro-…-ic acid (Br⁻ gives hydrobromic acid); if it ends in -ate, drop hydro- and end in -ic.'
+        body: 'An acid is a compound that releases hydrogen ions, $\\ce{H+}$, in water. If its negative ion ends in -ide the acid is named hydro-…-ic acid ($\\ce{Br-}$ gives hydrobromic acid); if it ends in -ate, drop hydro- and end in -ic.'
       },
       prompt: 'What is the acid made of the ions in each tray called?',
       widget,
@@ -387,7 +387,7 @@ export const STAGES = [
           { ...ionChip('hb', 'H', { x: 0, y: 0 }), zone: 'tray:cb', fixed: true }, { ...ionChip('no', 'NO3', { x: 0, y: 0 }), zone: 'tray:cb', fixed: true },
           ...names.map((n, i) => tagAt(`a_${n}`, n, 18 + i * 31, 51))
         ],
-        fixtures: [la.fixture, lb.fixture, plaqueFixture('ex', 'Ion names & examples', { x: 124, y: 20 }, ['Cl⁻ chloride · NO₃⁻ nitrate', 'HBr: hydrobromic acid', 'H₂SO₄: sulfuric acid'], { w: 48 })],
+        fixtures: [la.fixture, lb.fixture, plaqueFixture('ex', 'Ion names & examples', { x: 124, y: 20 }, ['$\\ce{Cl-}$ chloride · $\\ce{NO3-}$ nitrate', '$\\ce{HBr}$: hydrobromic acid', '$\\ce{H2SO4}$: sulfuric acid'], { w: 48 })],
         zones: { trays: [trayOf('ca', 'Tray A', 26, 12, 2, 1), trayOf('cb', 'Tray B', 76, 12, 2, 1)], slots: [...la.slots, ...lb.slots] }
       }),
       hints: [
@@ -402,12 +402,12 @@ export const STAGES = [
         const want = [acidWord('HCl'), acidWord('HNO3')];
         if (wa === want[0] && wb === want[1]) return { ok: true };
         const bad = wa !== want[0] ? 'A' : 'B';
-        return { ok: false, msg: `Tray ${bad} holds H⁺ and ${bad === 'A' ? 'Cl⁻' : 'NO₃⁻'}, so "${bad === 'A' ? wa : wb}" does not match the naming pattern on the examples plate.` };
+        return { ok: false, msg: `Tray ${bad} holds $\\ce{H+}$ and ${bad === 'A' ? '$\\ce{Cl-}$' : '$\\ce{NO3-}$'}, so "${bad === 'A' ? wa : wb}" does not match the naming pattern on the examples plate.` };
       },
       reward: {
-        log: 'HCl is hydrochloric acid; HNO₃ is nitric acid.',
+        log: '$\\ce{HCl}$ is hydrochloric acid; $\\ce{HNO3}$ is nitric acid.',
         title: 'Acid Names',
-        body: 'H⁺ with Cl⁻ is hydrochloric acid, and H⁺ with nitrate, NO₃⁻, is nitric acid.'
+        body: '$\\ce{H+}$ with $\\ce{Cl-}$ is hydrochloric acid, and $\\ce{H+}$ with nitrate, $\\ce{NO3-}$, is nitric acid.'
       }
     };
   })(),
@@ -427,7 +427,7 @@ export const STAGES = [
           crate('crx', 'Drum', { x: 14, y: 46 }, { content: { type: 'salt', ...SEALED, hide: [SEALED.cat] } }),
           ...toks.map((n, i) => inTray(chipAt(`k_${i}`, n, 0, 0), 'cards'))
         ],
-        fixtures: [win.fixture, lab.fixture, plaqueFixture('names', 'Ion names', { x: 135, y: 47 }, ['NO₃⁻ nitrate', 'SO₄²⁻ sulfate'], { w: 28 })],
+        fixtures: [win.fixture, lab.fixture, plaqueFixture('names', 'Ion names', { x: 135, y: 47 }, ['$\\ce{NO3-}$ nitrate', '$\\ce{SO4^{2-}}$ sulfate'], { w: 28 })],
         zones: { trays: [cardsTray()], slots: [win.slot, ...lab.slots] }
       }),
       hints: [
@@ -450,7 +450,7 @@ export const STAGES = [
       reward: {
         log: 'The unmarked drum is iron(III) sulfate.',
         title: 'The Unmarked Drum',
-        body: 'Three SO₄²⁻ carry −6, so each of the two irons is 3+: iron(III) sulfate, Fe₂(SO₄)₃.'
+        body: 'Three $\\ce{SO4^{2-}}$ carry −6, so each of the two irons is $3+$: iron(III) sulfate, $\\ce{Fe2(SO4)3}$.'
       }
     };
   })()
@@ -462,7 +462,7 @@ export const DEBRIEF = {
   sections: [
     {
       heading: 'What You Found',
-      body: 'An ionic formula shows the smallest neutral group of ions, and a Roman numeral gives the charge of one metal ion. The foundry ore is iron(III) oxide, Fe₂O₃.'
+      body: 'An ionic formula shows the smallest neutral group of ions, and a Roman numeral gives the charge of one metal ion. The foundry ore is iron(III) oxide, $\\ce{Fe2O3}$.'
     }
   ]
 };

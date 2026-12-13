@@ -144,11 +144,11 @@ export const STAGES = [
     table: potTable({
       layout: 'as-drawn',
       pieces: Object.entries(GUESS).map(([id, label], i) => stmt(id, label, GUESS_POS[i])),
-      fixtures: [plaqueFixture('eq', 'Equation', { x: 116, y: 12 }, ['2 H₂ + O₂ → 2 H₂O'], { w: 50 })],
+      fixtures: [plaqueFixture('eq', 'Equation', { x: 116, y: 12 }, ['$\\ce{2 H2 + O2 -> 2 H2O}$'], { w: 50 })],
       zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 116, y: 38 }, size: { w: 36, h: 14 } }] }
     }),
     hints: [
-      'Look at the equation 2 H₂ + O₂ → 2 H₂O and the five mass cards.',
+      'Look at the equation $\\ce{2 H2 + O2 -> 2 H2O}$ and the five mass cards.',
       'Think about how much water 4.0 g of hydrogen might produce when oxygen is plentiful.',
       'Choose the mass you expect; the next stage measures it.'
     ],
@@ -186,7 +186,7 @@ export const STAGES = [
       widget,
       table: potTable({
         pieces: [jar('catch', 'Jar', { x: 0, y: 0 }, { catchFor: 'H2O', rxnJar: true }, { zone: 'slot:pot.out' })],
-        fixtures: [r.fixture, b.fixture, plaqueFixture('eq', 'Equation', { x: 121, y: 10 }, ['2 H₂ + O₂ → 2 H₂O'], { w: 52 })],
+        fixtures: [r.fixture, b.fixture, plaqueFixture('eq', 'Equation', { x: 121, y: 10 }, ['$\\ce{2 H2 + O2 -> 2 H2O}$'], { w: 52 })],
         zones: { slots: [...r.slots, b.slot] }
       }),
       hints: [
@@ -226,19 +226,19 @@ export const STAGES = [
       title: 'A Chemical Recipe',
       briefing: {
         title: 'Equations Are Recipes',
-        body: 'Read N₂ + 3 H₂ → 2 NH₃ like a recipe: 1 molecule of N₂ + 3 molecules of H₂ react to form 2 molecules of NH₃. Double the recipe (2 N₂ + 6 H₂ → 4 NH₃) and the 1 : 3 : 2 ratio stays the same.'
+        body: 'Read $\\ce{N2 + 3 H2 -> 2 NH3}$ like a recipe: 1 molecule of $\\ce{N2}$ + 3 molecules of $\\ce{H2}$ react to form 2 molecules of $\\ce{NH3}$. Double the recipe ($\\ce{2 N2 + 6 H2 -> 4 NH3}$) and the $1 : 3 : 2$ ratio stays the same.'
       },
-      prompt: `How many NH₃ molecules does ${H2_ASKED_MOL} molecules of H₂ make with plenty of N₂?`,
-      entry: { id: 'n', label: 'NH₃ molecules', unit: '' },
+      prompt: `How many $\\ce{NH3}$ molecules does ${H2_ASKED_MOL} molecules of $\\ce{H2}$ make with plenty of $\\ce{N2}$?`,
+      entry: { id: 'n', label: '$\\ce{NH3}$ molecules', unit: '' },
       widget,
       table: potTable({
-        fixtures: [r.fixture, plaqueFixture('eq', 'Recipe (molecules)', { x: 121, y: 12 }, ['N₂ + 3 H₂ → 2 NH₃', '1 N₂ + 3 H₂ → 2 NH₃', '2 N₂ + 6 H₂ → 4 NH₃'], { w: 54 })],
+        fixtures: [r.fixture, plaqueFixture('eq', 'Recipe (molecules)', { x: 121, y: 12 }, ['$\\ce{N2 + 3 H2 -> 2 NH3}$', '$\\ce{1 N2 + 3 H2 -> 2 NH3}$', '$\\ce{2 N2 + 6 H2 -> 4 NH3}$'], { w: 54 })],
         zones: { slots: [] }
       }),
       hints: [
-        'Compare the H₂ molecules in the Before flask with the NH₃ molecules in the After flask.',
-        'Try 3, 6, and 9 molecules of H₂ and notice how the number of NH₃ molecules scales up.',
-        'Every 3 molecules of H₂ make 2 molecules of NH₃ — scale that recipe up to 12 molecules of H₂.'
+        'Compare the $\\ce{H2}$ molecules in the Before flask with the $\\ce{NH3}$ molecules in the After flask.',
+        'Try 3, 6, and 9 molecules of $\\ce{H2}$ and notice how the number of $\\ce{NH3}$ molecules scales up.',
+        'Every 3 molecules of $\\ce{H2}$ make 2 molecules of $\\ce{NH3}$ — scale that recipe up to 12 molecules of $\\ce{H2}$.'
       ],
       check(state) {
         const t = state.table;
@@ -247,13 +247,13 @@ export const STAGES = [
         const runs = runsOf(t, 'pot');
         if (!runs.length) return { ok: false, notYet: true, msg: 'Run the vessel first to watch the molecules react.' };
         if (within(v, NH3_ASKED, 0.05)) return { ok: true };
-        const rows = runs.map(x => `${fixed(x.fed, 0)} H₂ made ${fixed(x.out, 0)} NH₃`).join(', ');
-        return { ok: false, msg: `${fixed(v, 0)} NH₃ molecules does not match your trials: ${rows}.` };
+        const rows = runs.map(x => `${fixed(x.fed, 0)} $\\ce{H2}$ made ${fixed(x.out, 0)} $\\ce{NH3}$`).join(', ');
+        return { ok: false, msg: `${fixed(v, 0)} $\\ce{NH3}$ molecules does not match your trials: ${rows}.` };
       },
       reward: {
-        log: '12 molecules of H₂ make 8 molecules of NH₃.',
+        log: '12 molecules of $\\ce{H2}$ make 8 molecules of $\\ce{NH3}$.',
         title: 'Ratios Scale to Any Count',
-        body: '3 H₂ → 2 NH₃, 6 H₂ → 4 NH₃, 9 H₂ → 6 NH₃, so 12 H₂ → 8 NH₃. Because the equation gives a fixed ratio, you can scale it up by dozens, thousands, or moles.'
+        body: '$\\ce{3 H2 -> 2 NH3}$, $\\ce{6 H2 -> 4 NH3}$, $\\ce{9 H2 -> 6 NH3}$, so $\\ce{12 H2 -> 8 NH3}$. Because the equation gives a fixed ratio, you can scale it up by dozens, thousands, or moles.'
       }
     };
   })(),
@@ -268,18 +268,18 @@ export const STAGES = [
       title: 'Scaling Up to Moles',
       briefing: {
         title: 'Counting in Moles',
-        body: 'A mole is 6.022 × 10²³ of something — for example, a mole of eggs is 6.022 × 10²³ eggs, and a mole of atoms is 6.022 × 10²³ atoms. Because N₂ + 3 H₂ → 2 NH₃ is a ratio, scaling it up keeps the same numbers (1 mol N₂ + 3 mol H₂ → 2 mol NH₃), with each crate holding 1 mole.'
+        body: 'A mole is $6.022 \\times 10^{23}$ of something — for example, a mole of eggs is $6.022 \\times 10^{23}$ eggs, and a mole of atoms is $6.022 \\times 10^{23}$ atoms. Because $\\ce{N2 + 3 H2 -> 2 NH3}$ is a ratio, scaling it up keeps the same numbers ($1\\text{ mol }\\ce{N2} + 3\\text{ mol }\\ce{H2} \\to 2\\text{ mol }\\ce{NH3}$), with each crate holding 1 mole.'
       },
-      prompt: `With each crate holding 1 mole (6.022 × 10²³ molecules), how many moles of ammonia does ${H2_ASKED_MOL} mol of hydrogen make?`,
+      prompt: `With each crate holding 1 mole ($6.022 \\times 10^{23}$ molecules), how many moles of ammonia does ${H2_ASKED_MOL} mol of hydrogen make?`,
       entry: { id: 'mol', label: 'Ammonia made', unit: 'mol' },
       widget,
       table: potTable({
-        fixtures: [r.fixture, plaqueFixture('eq', 'Scaling the same ratio', { x: 121, y: 14 }, ['N₂ + 3 H₂ → 2 NH₃', '1 + 3 → 2 molecules', '2 + 6 → 4 molecules', '1 + 3 → 2 moles (crates)'], { w: 54 })],
+        fixtures: [r.fixture, plaqueFixture('eq', 'Scaling the same ratio', { x: 121, y: 14 }, ['$\\ce{N2 + 3 H2 -> 2 NH3}$', '1 + 3 → 2 molecules', '2 + 6 → 4 molecules', '1 + 3 → 2 moles (crates)'], { w: 54 })],
         zones: { slots: [] }
       }),
       hints: [
-        'Compare the H₂ crates before the reaction with the NH₃ crates after it.',
-        'Notice that the number of crates scales in the exact same 3 : 2 pattern as individual molecules did.',
+        'Compare the $\\ce{H2}$ crates before the reaction with the $\\ce{NH3}$ crates after it.',
+        'Notice that the number of crates scales in the exact same $3 : 2$ pattern as individual molecules did.',
         'Compare the moles of hydrogen fed with the moles of ammonia made, then scale up to 12 mol.'
       ],
       check(state) {
@@ -295,7 +295,7 @@ export const STAGES = [
       reward: {
         log: '12 mol of hydrogen makes 8 mol of ammonia.',
         title: 'The Mole Ratio',
-        body: 'Just like 3 molecules of H₂ make 2 molecules of NH₃, 3 crates (3 mol) of H₂ make 2 crates (2 mol) of NH₃. Scaling a recipe by 6.022 × 10²³ keeps the exact same ratio — that is the mole ratio.'
+        body: 'Just like 3 molecules of $\\ce{H2}$ make 2 molecules of $\\ce{NH3}$, 3 crates (3 mol) of $\\ce{H2}$ make 2 crates (2 mol) of $\\ce{NH3}$. Scaling a recipe by $6.022 \\times 10^{23}$ keeps the exact same ratio — that is the mole ratio.'
       }
     };
   })(),
@@ -321,14 +321,14 @@ export const STAGES = [
         ],
         fixtures: [
           r.fixture, b.fixture,
-          plaqueFixture('eq', 'Equation and listed masses', { x: 121, y: 12 }, ['2 Na + Cl₂ → 2 NaCl', 'Na: 23.0 g/mol', 'Cl₂: 71.0 g/mol', 'NaCl: 58.5 g/mol'], { w: 56 })
+          plaqueFixture('eq', 'Equation and listed masses', { x: 121, y: 12 }, ['$\\ce{2 Na + Cl2 -> 2 NaCl}$', '$\\ce{Na}$: $23.0\\text{ g/mol}$', '$\\ce{Cl2}$: $71.0\\text{ g/mol}$', '$\\ce{NaCl}$: $58.5\\text{ g/mol}$'], { w: 56 })
         ],
         zones: { slots: [...r.slots, b.slot] }
       }),
       hints: [
         'Look at the molar masses on the plaque and compare them with the 21.3 g of chlorine asked.',
-        'Find the moles of Cl₂ first, using its molar mass on the plaque.',
-        'The equation\'s ratio turns moles of Cl₂ into moles of NaCl, and NaCl\'s molar mass turns those into grams.'
+        'Find the moles of $\\ce{Cl2}$ first, using its molar mass on the plaque.',
+        'The equation\'s ratio turns moles of $\\ce{Cl2}$ into moles of $\\ce{NaCl}$, and $\\ce{NaCl}$\'s molar mass turns those into grams.'
       ],
       check(state) {
         const t = state.table;
@@ -337,13 +337,13 @@ export const STAGES = [
         if (!runsOf(t, 'pot').length) return { ok: false, notYet: true, msg: 'Run the vessel and weigh the reaction jar first.' };
         if (within(v, NACL_ASKED, 0.6)) return { ok: true };
         const w = weighed(t, 'bal');
-        const trial = w != null && w > 0 ? ` Compare the ${fixed(w, 1)} g weighed from ${CL2_TRIAL.toFixed(1)} g Cl₂ with ${CL2_ASKED.toFixed(1)} g Cl₂.` : ' Weigh the reaction jar on the balance.';
+        const trial = w != null && w > 0 ? ` Compare the ${fixed(w, 1)} g weighed from ${CL2_TRIAL.toFixed(1)} g $\\ce{Cl2}$ with ${CL2_ASKED.toFixed(1)} g $\\ce{Cl2}$.` : ' Weigh the reaction jar on the balance.';
         return { ok: false, msg: `${fixed(v, 1)} g does not match.${trial}` };
       },
       reward: {
         log: '21.3 g of chlorine makes 35.1 g of salt.',
         title: 'Grams Through Moles',
-        body: '21.3 g Cl₂ ÷ 71.0 g/mol = 0.30 mol Cl₂ → 0.60 mol NaCl × 58.5 g/mol = 35.1 g.'
+        body: '$\\frac{21.3\\text{ g }\\ce{Cl2}}{71.0\\text{ g/mol}} = 0.30\\text{ mol }\\ce{Cl2} \\to 0.60\\text{ mol }\\ce{NaCl} \\times 58.5\\text{ g/mol} = 35.1\\text{ g}$.'
       }
     };
   })(),
@@ -420,13 +420,13 @@ export const STAGES = [
         ],
         fixtures: [
           r.fixture, b.fixture,
-          plaqueFixture('eq', 'Equation and listed masses', { x: 121, y: 11 }, ['2 H₂ + O₂ → 2 H₂O', 'H₂: 2.0 g/mol', 'O₂: 32.0 g/mol'], { w: 52 })
+          plaqueFixture('eq', 'Equation and listed masses', { x: 121, y: 11 }, ['$\\ce{2 H2 + O2 -> 2 H2O}$', '$\\ce{H2}$: $2.0\\text{ g/mol}$', '$\\ce{O2}$: $32.0\\text{ g/mol}$'], { w: 52 })
         ],
         zones: { slots: [...r.slots, b.slot] }
       }),
       hints: [
-        'Compare the starting masses of H₂ and O₂ using their molar masses on the plaque.',
-        'Convert both 12.0 g H₂ and 64.0 g O₂ to moles, then check which one runs out first.',
+        'Compare the starting masses of $\\ce{H2}$ and $\\ce{O2}$ using their molar masses on the plaque.',
+        'Convert both 12.0 g $\\ce{H2}$ and 64.0 g $\\ce{O2}$ to moles, then check which one runs out first.',
         'Only the hydrogen the limiting oxygen can use reacts; the rest is left over.'
       ],
       check(state) {
@@ -435,7 +435,7 @@ export const STAGES = [
         if (Number.isNaN(v)) return { ok: false, notYet: true, msg: 'Type the mass of hydrogen in grams.' };
         if (!runsOf(t, 'pot').length) return { ok: false, notYet: true, msg: 'Run the reaction vessel first.' };
         if (within(v, H2_LEFT, 0.06)) return { ok: true };
-        return { ok: false, msg: `${fixed(v, 1)} g does not match what is left over from 12.0 g H₂ and 64.0 g O₂.` };
+        return { ok: false, msg: `${fixed(v, 1)} g does not match what is left over from 12.0 g $\\ce{H2}$ and 64.0 g $\\ce{O2}$.` };
       },
       reward: {
         log: 'Oxygen ran out; 4.0 g of hydrogen was left.',
@@ -462,13 +462,13 @@ export const STAGES = [
         fixtures: [
           r.fixture,
           gasLensFixture('gases', { x: 112, y: 48 }, { w: 40 }),
-          plaqueFixture('eq', 'Equation and molar volume', { x: 121, y: 12 }, ['CaCO₃ → CaO + CO₂', 'CaCO₃: 100.1 g/mol', 'Room temp (25 °C), normal pressure (1.00 atm): 1 mol gas = 24.5 L'], { w: 58 })
+          plaqueFixture('eq', 'Equation and molar volume', { x: 121, y: 12 }, ['$\\ce{CaCO3 -> CaO + CO2}$', '$\\ce{CaCO3}$: $100.1\\text{ g/mol}$', 'Room temp (25 °C), normal pressure (1.00 atm): 1 mol gas = 24.5 L'], { w: 58 })
         ],
         zones: { slots: [...r.slots] }
       }),
       hints: [
-        'Look at the molar mass of CaCO₃ and the volume of 1 mol of gas on the plaque.',
-        'Compare the moles in 50.0 g of CaCO₃ with the 1:1 ratio to CO₂ in the equation.',
+        'Look at the molar mass of $\\ce{CaCO3}$ and the volume of 1 mol of gas on the plaque.',
+        'Compare the moles in 50.0 g of $\\ce{CaCO3}$ with the $1:1$ ratio to $\\ce{CO2}$ in the equation.',
         'The moles of gas and the molar volume together give the volume it fills.'
       ],
       check(state) {
@@ -493,31 +493,31 @@ export const STAGES = [
     return {
       id: 's9-yield-predict',
       title: 'Predict the Iron',
-      prompt: `How many grams of iron should ${ORE_G.toFixed(1)} g of iron ore (Fe₂O₃) make according to the balanced equation?`,
+      prompt: `How many grams of iron should ${ORE_G.toFixed(1)} g of iron ore ($\\ce{Fe2O3}$) make according to the balanced equation?`,
       entry: { id: 'g', label: 'Expected iron', unit: 'g' },
       widget,
       table: potTable({
         pieces: [],
         fixtures: [
           plaqueFixture('eq', 'Equation and listed masses', { x: 88, y: 18 }, [
-            'Fe₂O₃ + 3 CO → 2 Fe + 3 CO₂',
-            `Ore fed: ${ORE_G.toFixed(1)} g Fe₂O₃ (plenty of CO)`,
-            'Fe₂O₃: 159.6 g/mol',
-            'Fe: 55.8 g/mol'
+            '$\\ce{Fe2O3 + 3 CO -> 2 Fe + 3 CO2}$',
+            `Ore fed: ${ORE_G.toFixed(1)} g $\\ce{Fe2O3}$ (plenty of $\\ce{CO}$)`,
+            '$\\ce{Fe2O3}$: $159.6\\text{ g/mol}$',
+            '$\\ce{Fe}$: $55.8\\text{ g/mol}$'
           ], { w: 68 })
         ],
         zones: { slots: [] }
       }),
       hints: [
-        'Look at the starting mass of Fe₂O₃ and the molar masses on the plaque.',
-        'Find how many moles of Fe₂O₃ are in 79.8 g, then use the 1 Fe₂O₃ : 2 Fe ratio.',
+        'Look at the starting mass of $\\ce{Fe2O3}$ and the molar masses on the plaque.',
+        'Find how many moles of $\\ce{Fe2O3}$ are in 79.8 g, then use the $1\\,\\ce{Fe2O3} : 2\\,\\ce{Fe}$ ratio.',
         'Go from mass to moles, across the equation\'s ratio, and back to mass.'
       ],
       check(state) {
         const v = typedValue(state.table, 'g');
         if (!(v > 0)) return { ok: false, notYet: true, msg: 'Type the expected mass of iron in grams.' };
         if (within(v, FE_POSSIBLE, 0.6)) return { ok: true };
-        return { ok: false, msg: `${fixed(v, 1)} g does not match what the equation predicts from ${ORE_G.toFixed(1)} g of Fe₂O₃.` };
+        return { ok: false, msg: `${fixed(v, 1)} g does not match what the equation predicts from ${ORE_G.toFixed(1)} g of $\\ce{Fe2O3}$.` };
       },
       reward: {
         log: 'The equation predicts 55.8 g of iron from 79.8 g of ore.',
@@ -544,7 +544,7 @@ export const STAGES = [
         ],
         fixtures: [
           r.fixture, b.fixture,
-          plaqueFixture('eq', 'Predicted iron', { x: 121, y: 11 }, ['Fe₂O₃ + 3 CO → 2 Fe + 3 CO₂', 'Equation predicted: 55.8 g Fe'], { w: 56 })
+          plaqueFixture('eq', 'Predicted iron', { x: 121, y: 11 }, ['$\\ce{Fe2O3 + 3 CO -> 2 Fe + 3 CO2}$', 'Equation predicted: 55.8 g $\\ce{Fe}$'], { w: 56 })
         ],
         zones: { slots: [...r.slots, b.slot] }
       }),
@@ -578,7 +578,7 @@ export const STAGES = [
       title: 'Percent Yield',
       briefing: {
         title: 'Why Real Reactions Make Less',
-        body: 'Theoretical yield is the maximum product the equation predicts with no losses, whereas real furnaces lose material or leave some ore unreacted so the actual yield is lower. Percent yield compares the two: (actual yield ÷ theoretical yield) × 100%.'
+        body: 'Theoretical yield is the maximum product the equation predicts with no losses, whereas real furnaces lose material or leave some ore unreacted so the actual yield is lower. Percent yield compares the two: $\\frac{\\text{actual yield}}{\\text{theoretical yield}} \\times 100\\%$.'
       },
       prompt: 'What is the percent yield when the furnace actually makes 34.6 g of iron out of the 55.8 g predicted?',
       entry: { id: 'pct', label: 'Percent yield', unit: '%' },
@@ -587,9 +587,9 @@ export const STAGES = [
         pieces: [],
         fixtures: [
           plaqueFixture('eq', 'Furnace results', { x: 88, y: 18 }, [
-            `Ore fed: ${ORE_G.toFixed(1)} g Fe₂O₃`,
-            `Theoretical yield (equation): ${FE_POSSIBLE.toFixed(1)} g Fe`,
-            `Actual yield (furnace): ${FE_MADE.toFixed(1)} g Fe`
+            `Ore fed: ${ORE_G.toFixed(1)} g $\\ce{Fe2O3}$`,
+            `Theoretical yield (equation): ${FE_POSSIBLE.toFixed(1)} g $\\ce{Fe}$`,
+            `Actual yield (furnace): ${FE_MADE.toFixed(1)} g $\\ce{Fe}$`
           ], { w: 68 })
         ],
         zones: { slots: [] }
@@ -608,7 +608,7 @@ export const STAGES = [
       reward: {
         log: '34.6 g of the 55.8 g possible: 62% yield.',
         title: 'Percent Yield',
-        body: '34.6 g ÷ 55.8 g × 100% = 62%. Percent yield measures how close a real reaction came to the equation\'s maximum.'
+        body: '$\\frac{34.6\\text{ g}}{55.8\\text{ g}} \\times 100\\% = 62\\%$. Percent yield measures how close a real reaction came to the equation\'s maximum.'
       }
     };
   })(),
@@ -620,19 +620,19 @@ export const STAGES = [
       title: 'Pretend You Have 100 g',
       briefing: {
         title: 'Using a 100 g Sample',
-        body: 'When a lab report only gives a percentage of an element, pretend you have 100.0 g of the impure rock so 24.0% calcium becomes 24.0 g of Ca. Convert grams of Ca → moles of Ca → moles of CaCO₃ → grams of pure CaCO₃.'
+        body: 'When a lab report only gives a percentage of an element, pretend you have 100.0 g of the impure rock so 24.0% calcium becomes 24.0 g of $\\ce{Ca}$. Convert grams of $\\ce{Ca} \\to$ moles of $\\ce{Ca} \\to$ moles of $\\ce{CaCO3} \\to$ grams of pure $\\ce{CaCO3}$.'
       },
-      prompt: 'How many grams of pure CaCO₃ are in a 100.0 g sample of impure limestone that contains 24.0% calcium (24.0 g Ca)?',
-      entry: { id: 'g', label: 'Pure CaCO₃', unit: 'g' },
+      prompt: 'How many grams of pure $\\ce{CaCO3}$ are in a 100.0 g sample of impure limestone that contains 24.0% calcium (24.0 g $\\ce{Ca}$)?',
+      entry: { id: 'g', label: 'Pure $\\ce{CaCO3}$', unit: 'g' },
       widget,
       table: potTable({
         pieces: [],
         fixtures: [
           plaqueFixture('eq', '100.0 g limestone sample', { x: 88, y: 18 }, [
             'Pretend sample: 100.0 g impure limestone',
-            'Calcium measured: 24.0% → 24.0 g Ca (impurities have no Ca)',
-            'Ca: 40.08 g/mol   ·   CaCO₃: 100.09 g/mol',
-            '1 mol CaCO₃ contains 1 mol Ca'
+            'Calcium measured: 24.0% → 24.0 g $\\ce{Ca}$ (impurities have no $\\ce{Ca}$)',
+            '$\\ce{Ca}$: $40.08\\text{ g/mol}$   ·   $\\ce{CaCO3}$: $100.09\\text{ g/mol}$',
+            '1 mol $\\ce{CaCO3}$ contains 1 mol $\\ce{Ca}$'
           ], { w: 76 }),
           grainsFixture('grains', { x: 88, y: 47 })
         ],
@@ -640,19 +640,19 @@ export const STAGES = [
       }),
       hints: [
         'Start with the 24.0 g of calcium inside the 100.0 g sample.',
-        'Divide 24.0 g of Ca by Ca\'s molar mass (40.08 g/mol) to find moles of Ca — which equals moles of CaCO₃.',
-        'Each mole of calcium came from one mole of CaCO₃, so the moles carry straight over before you turn them into grams.'
+        'Divide 24.0 g of $\\ce{Ca}$ by $\\ce{Ca}$\'s molar mass (40.08 g/mol) to find moles of $\\ce{Ca}$ — which equals moles of $\\ce{CaCO3}$.',
+        'Each mole of calcium came from one mole of $\\ce{CaCO3}$, so the moles carry straight over before you turn them into grams.'
       ],
       check(state) {
         const v = typedValue(state.table, 'g');
-        if (!(v > 0)) return { ok: false, notYet: true, msg: 'Type the grams of pure CaCO₃.' };
+        if (!(v > 0)) return { ok: false, notYet: true, msg: 'Type the grams of pure $\\ce{CaCO3}$.' };
         if (within(v, TRIAL_CACO3_G, 0.8)) return { ok: true };
-        return { ok: false, msg: `${fixed(v, 1)} g does not match the mass of CaCO₃ that holds 24.0 g of Ca.` };
+        return { ok: false, msg: `${fixed(v, 1)} g does not match the mass of $\\ce{CaCO3}$ that holds 24.0 g of $\\ce{Ca}$.` };
       },
       reward: {
-        log: '24.0 g Ca in 100.0 g rock comes from 59.9 g of pure CaCO₃ (59.9% pure).',
+        log: '24.0 g $\\ce{Ca}$ in 100.0 g rock comes from 59.9 g of pure $\\ce{CaCO3}$ (59.9% pure).',
         title: 'From Grams in 100 g to Percent',
-        body: '24.0 g Ca is 0.599 mol Ca, which comes from 59.9 g of pure CaCO₃. Out of 100.0 g total, 59.9 g is simply 59.9% pure.'
+        body: '24.0 g $\\ce{Ca}$ is 0.599 mol $\\ce{Ca}$, which comes from 59.9 g of pure $\\ce{CaCO3}$. Out of 100.0 g total, 59.9 g is simply 59.9% pure.'
       }
     };
   })(),
@@ -662,25 +662,25 @@ export const STAGES = [
     return {
       id: 's13-purity',
       title: 'Purity From Elemental Mass',
-      prompt: 'If a new limestone sample measures 32.0% calcium (impurities have no Ca), pretend you have 100.0 g — what percent is pure CaCO₃?',
+      prompt: 'If a new limestone sample measures 32.0% calcium (impurities have no $\\ce{Ca}$), pretend you have 100.0 g — what percent is pure $\\ce{CaCO3}$?',
       entry: { id: 'pct', label: 'Sample purity', unit: '%' },
       widget,
       table: potTable({
         pieces: [],
         fixtures: [
           plaqueFixture('eq', 'Elemental analysis and molar masses', { x: 88, y: 18 }, [
-            'Sample: 32.0% Ca (impurities have no Ca)',
-            'Ca: 40.08 g/mol   ·   CaCO₃: 100.09 g/mol',
-            '1 mol CaCO₃ contains 1 mol Ca'
+            'Sample: 32.0% $\\ce{Ca}$ (impurities have no $\\ce{Ca}$)',
+            '$\\ce{Ca}$: $40.08\\text{ g/mol}$   ·   $\\ce{CaCO3}$: $100.09\\text{ g/mol}$',
+            '1 mol $\\ce{CaCO3}$ contains 1 mol $\\ce{Ca}$'
           ], { w: 72 }),
           grainsFixture('grains', { x: 88, y: 46 })
         ],
         zones: { slots: [] }
       }),
       hints: [
-        'Pretend you have 100.0 g of the limestone sample, so 32.0% calcium means 32.0 g of Ca.',
-        'Convert 32.0 g of Ca to moles using 40.08 g/mol — that equals the moles of pure CaCO₃.',
-        'In a 100.0 g sample, the grams of pure CaCO₃ and the percent purity are the same number.'
+        'Pretend you have 100.0 g of the limestone sample, so 32.0% calcium means 32.0 g of $\\ce{Ca}$.',
+        'Convert 32.0 g of $\\ce{Ca}$ to moles using 40.08 g/mol — that equals the moles of pure $\\ce{CaCO3}$.',
+        'In a 100.0 g sample, the grams of pure $\\ce{CaCO3}$ and the percent purity are the same number.'
       ],
       check(state) {
         const v = typedValue(state.table, 'pct');
@@ -689,9 +689,9 @@ export const STAGES = [
         return { ok: false, msg: `${fixed(v, 1)}% is not the purity of a sample measuring 32.0% calcium.` };
       },
       reward: {
-        log: '32.0 g Ca in 100.0 g rock gives 79.9 g pure CaCO₃ (79.9% purity).',
+        log: '32.0 g $\\ce{Ca}$ in 100.0 g rock gives 79.9 g pure $\\ce{CaCO3}$ (79.9% purity).',
         title: 'Elemental Purity',
-        body: 'In 100.0 g of limestone, 32.0 g of Ca comes from 79.9 g of pure CaCO₃ — so the sample is 79.9% pure.'
+        body: 'In 100.0 g of limestone, 32.0 g of $\\ce{Ca}$ comes from 79.9 g of pure $\\ce{CaCO3}$ — so the sample is 79.9% pure.'
       }
     };
   })()

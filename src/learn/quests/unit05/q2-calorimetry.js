@@ -47,7 +47,7 @@ const SPEAKER = 'Vess';
 export function toolNoteFor() { return null; }
 
 const widget = { type: 'table', label: 'The bench' };
-const FORMULA = 'q = C × ΔT   (C = m × c)';
+const FORMULA = '$q = C \\Delta T \\quad (C = m c)$';
 const MOUTH = 'slot:cup.mouth';
 
 const QUEST_KEY = 'unit05/q2-calorimetry';
@@ -143,7 +143,7 @@ export const STAGES = [
       briefing: {
         speaker: SPEAKER,
         see: 'heat-capacity',
-        body: 'Heat is measured in joules (J). An object\'s heat capacity (C) is the heat needed to raise its temperature by 1 °C: q = C × ΔT.'
+        body: 'Heat is measured in joules (J). An object\'s heat capacity ($C$) is the heat needed to raise its temperature by 1 °C: $q = C \\Delta T$.'
       },
       prompt: 'The water rose 5.0 °C using 2,092 J, so how much heat does the iron need for the same rise?',
       widget,
@@ -151,7 +151,7 @@ export const STAGES = [
       hints: [
         'Compare RISE and HEAT on both panels, then adjust the "Heater" dial on the iron panel to match the water\'s RISE.',
         'At 449 J the iron rises twice as much as the water, so compare how much heat gives half that rise.',
-        'An object with a lower heat capacity (C) needs less heat for the same temperature rise.'
+        'An object with a lower heat capacity ($C$) needs less heat for the same temperature rise.'
       ],
       check(state) {
         const t = state.table;
@@ -162,7 +162,7 @@ export const STAGES = [
       reward: {
         log: 'Iron needed about a ninth of the water\'s heat.',
         title: 'Heat Capacity',
-        body: 'The 100 g iron sample rose 5.0 °C on 225 J (C = 44.9 J/°C), while 100 g of water needed 2,092 J (C = 418.4 J/°C). Water has a much higher heat capacity.'
+        body: 'The 100 g iron sample rose 5.0 °C on 225 J ($C = 44.9\\text{ J/}^\\circ\\text{C}$), while 100 g of water needed 2,092 J ($C = 418.4\\text{ J/}^\\circ\\text{C}$). Water has a much higher heat capacity.'
       }
     };
   })(),
@@ -175,12 +175,12 @@ export const STAGES = [
       title: 'The Heat Equation',
       briefing: {
         speaker: SPEAKER,
-        body: 'Heat absorbed is q = C × ΔT, where heat capacity C = m × c uses specific heat capacity (c). Here is a worked example for a different bath.',
+        body: 'Heat absorbed is $q = C \\Delta T$, where heat capacity $C = m c$ uses specific heat capacity ($c$). Here is a worked example for a different bath.',
         worked: [
           '50 g of water warms from 20 °C to 24 °C.',
-          'C = m × c = 50 g × 4.184 J/(g·°C) = 209.2 J/°C',
-          'ΔT = 24 − 20 = 4 °C',
-          'q = C × ΔT = 209.2 J/°C × 4 °C = 837 J'
+          '$C = m c = 50\\text{ g} \\times 4.184\\text{ J/(g}\\cdot{}^\\circ\\text{C)} = 209.2\\text{ J/}^\\circ\\text{C}$',
+          '$\\Delta T = 24 - 20 = 4\\,{}^\\circ\\text{C}$',
+          '$q = C \\Delta T = 209.2\\text{ J/}^\\circ\\text{C} \\times 4\\,{}^\\circ\\text{C} = 837\\text{ J}$'
         ]
       },
       prompt: 'How much heat did the water bath absorb?',
@@ -190,19 +190,19 @@ export const STAGES = [
         fixtures: [
           w.fixture,
           plaqueFixture('ref', 'Reference', { x: 106, y: 19 }, [
-            'q = C × ΔT',
-            'C = m × c',
-            'q: heat (J)   C: heat capacity (J/°C)',
-            'm: mass (g)   ΔT: temp change (°C)',
-            'c of water = 4.184 J/(g·°C)'
+            '$q = C \\Delta T$',
+            '$C = m c$',
+            '$q$: heat (J)   $C$: heat capacity ($\\text{J/}^\\circ\\text{C}$)',
+            '$m$: mass (g)   $\\Delta T$: temp change (°C)',
+            '$c$ of water $= 4.184\\text{ J/(g}\\cdot{}^\\circ\\text{C)}$'
           ], { w: 68 }),
         ],
         zones: { slots: [w.slot] }
       }),
       hints: [
         'Read the bath\'s mass on the cup and its RISE beside the thermometer.',
-        'Find the bath\'s heat capacity first using C = m × c, then pair it with ΔT.',
-        'Multiply C by ΔT (q = C × ΔT), just like the worked example.'
+        'Find the bath\'s heat capacity first using $C = m c$, then pair it with $\\Delta T$.',
+        'Multiply $C$ by $\\Delta T$ ($q = C \\Delta T$), just like the worked example.'
       ],
       check(state) {
         const t = state.table;
@@ -213,9 +213,9 @@ export const STAGES = [
         return { ok: false, msg: `${v.toLocaleString('en-US')} J would warm the ${BATH_3} g bath by ${fixed(v / (BATH_3 * SPECIFIC_HEAT_WATER), 1)} °C, but the bath rose ${fixed(r.dT, 1)} °C.` };
       },
       reward: {
-        log: 'q = C × ΔT (with C = m × c) gave the bath\'s heat.',
-        title: 'Specific Heat Capacity and q = C × ΔT',
-        body: 'Using water\'s specific heat capacity (4.184 J/(g·°C)), the 150 g bath has C = 627.6 J/°C and rose 8.0 °C, absorbing 5,021 J (within 50 J is accepted).'
+        log: '$q = C \\Delta T$ (with $C = m c$) gave the bath\'s heat.',
+        title: 'Specific Heat Capacity and $q = C \\Delta T$',
+        body: 'Using water\'s specific heat capacity ($4.184\\text{ J/(g}\\cdot{}^\\circ\\text{C)}$), the 150 g bath has $C = 627.6\\text{ J/}^\\circ\\text{C}$ and rose 8.0 °C, absorbing 5,021 J (within 50 J is accepted).'
       }
     };
   })(),
@@ -238,7 +238,7 @@ export const STAGES = [
             FORMULA,
             'Heat released by reaction',
             '= heat absorbed by bath',
-            'c of water = 4.184 J/(g·°C)'
+            '$c$ of water $= 4.184\\text{ J/(g}\\cdot{}^\\circ\\text{C)}$'
           ], { w: 52 }),
         ],
         zones: { slots: [a.slot] }
@@ -246,7 +246,7 @@ export const STAGES = [
       hints: [
         'Drop the mix into the cup, then read the bath\'s mass on the cup and the RISE beside the thermometer.',
         'Because the thermometer sits in the water, the mass and RISE belong to the water bath.',
-        'Calculate the heat the water absorbed with q = m × c × ΔT; that equals the heat the reaction released.'
+        'Calculate the heat the water absorbed with $q = m c \\Delta T$; that equals the heat the reaction released.'
       ],
       check(state) {
         const t = state.table;
@@ -273,7 +273,7 @@ export const STAGES = [
       id: 's4-fitting',
       title: 'Naming a Metal',
       choice: { slot: 'answer', options: ['al', 'fe', 'cu', 'ag'] },
-      briefing: { speaker: SPEAKER, body: 'Every metal has a unique specific heat capacity. Drop the hot fitting into the water bath, calculate its c, and match it to the table.' },
+      briefing: { speaker: SPEAKER, body: 'Every metal has a unique specific heat capacity. Drop the hot fitting into the water bath, calculate its $c$, and match it to the table.' },
       prompt: 'Which metal is the hot pipe fitting made of?',
       widget,
       table: heatTable({
@@ -285,9 +285,9 @@ export const STAGES = [
           a.fixture,
           plaqueFixture('ref', 'Reference', { x: 122, y: 20 }, [
             FORMULA,
-            'so c = q ÷ (m × ΔT)',
+            'so $c = \\frac{q}{m \\Delta T}$',
             'Heat into water = heat out of metal',
-            'c of water = 4.184 J/(g·°C)',
+            '$c$ of water $= 4.184\\text{ J/(g}\\cdot{}^\\circ\\text{C)}$',
             'Aluminium: 0.897   Iron: 0.449',
             'Copper: 0.385   Silver: 0.235'
           ], { w: 52 })
@@ -297,7 +297,7 @@ export const STAGES = [
       hints: [
         'Drop the fitting into the cup, then read how much the bath warmed and how much the fitting cooled.',
         'First find the heat the water absorbed, then compare it with the fitting\'s mass and temperature drop.',
-        'Use c = q ÷ (m × ΔT) for the fitting and match your result to the metals on the reference plate.'
+        'Use $c = \\frac{q}{m \\Delta T}$ for the fitting and match your result to the metals on the reference plate.'
       ],
       check(state) {
         const t = state.table;
@@ -309,9 +309,9 @@ export const STAGES = [
         return { ok: false, msg: `The 100 g bath rose ${fixed(trial.rise, 1)} °C while the 50.0 g fitting fell ${fixed(trial.fall, 1)} °C, which does not match ${p.label.toLowerCase()}.` };
       },
       reward: {
-        log: 'The measured c matched copper.',
+        log: 'The measured $c$ matched copper.',
         title: 'A Thermal Fingerprint',
-        body: 'The fitting transferred 837 J to the water while cooling 43.4 °C, giving a specific heat capacity of 0.385 J/(g·°C). That matches copper.'
+        body: 'The fitting transferred 837 J to the water while cooling 43.4 °C, giving a specific heat capacity of $0.385\\text{ J/(g}\\cdot{}^\\circ\\text{C)}$. That matches copper.'
       }
     };
   })(),
@@ -363,7 +363,7 @@ export const STAGES = [
           FORMULA,
           'Heat of fusion of ice: 334 J/g',
           'Heat of vaporization: 2,260 J/g',
-          'c of water = 4.184 J/(g·°C)',
+          '$c$ of water $= 4.184\\text{ J/(g}\\cdot{}^\\circ\\text{C)}$',
           '1 kJ = 1,000 J'
         ], { w: 62 }),
         curveFixture('heating', { x: 109, y: 30 }, { m: 10, from: 0, to: 100, w: 76, h: 42, readout: 'temp', title: 'Heating 10.0 g of ice' })
@@ -372,7 +372,7 @@ export const STAGES = [
     hints: [
       'Drag the burner along the graph and notice its three sections: flat, rising, and flat.',
       'Find the heat for each section: melting at 0 °C, warming water from 0 °C to 100 °C, and boiling at 100 °C.',
-      'Use the per-gram values for the two flat sections, q = m × c × ΔT for the rising section, and combine all three in kJ.'
+      'Use the per-gram values for the two flat sections, $q = m c \\Delta T$ for the rising section, and combine all three in kJ.'
     ],
     check(state) {
       const v = entryNumber(state.table, 'kj');
@@ -397,7 +397,7 @@ export const DEBRIEF = {
   sections: [
     {
       heading: 'What You Found',
-      body: 'Specific heat capacity (c) is the heat needed to warm 1 g of a substance by 1 °C. Using q = m × c × ΔT, a calorimeter measures reaction heat from a water bath\'s temperature change, while melting and boiling absorb heat at constant temperature.'
+      body: 'Specific heat capacity ($c$) is the heat needed to warm 1 g of a substance by 1 °C. Using $q = m c \\Delta T$, a calorimeter measures reaction heat from a water bath\'s temperature change, while melting and boiling absorb heat at constant temperature.'
     }
   ]
 };

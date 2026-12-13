@@ -4,27 +4,27 @@
     {
       "id": "q2-grip#0",
       "quest": "q2-grip",
-      "question": "Hydrogen fluoride (HF) boils at 19.5 °C and hydrogen chloride (HCl) at −85 °C, although HCl is the heavier molecule. What is the main reason?",
+      "question": "Hydrogen fluoride ($\\ce{HF}$) boils at $19.5^\\circ\\text{C}$ and hydrogen chloride ($\\ce{HCl}$) at −$85^\\circ\\text{C}$, although $\\ce{HCl}$ is the heavier molecule. What is the main reason?",
       "options": [
         {
           "id": "a",
-          "label": "HF molecules form hydrogen bonds with one another"
+          "label": "$\\ce{HF}$ molecules form hydrogen bonds with one another"
         },
         {
           "id": "b",
-          "label": "HF molecules are larger than HCl molecules"
+          "label": "$\\ce{HF}$ molecules are larger than $\\ce{HCl}$ molecules"
         },
         {
           "id": "c",
-          "label": "HF has a stronger covalent bond inside the molecule"
+          "label": "$\\ce{HF}$ has a stronger covalent bond inside the molecule"
         },
         {
           "id": "d",
-          "label": "HCl is not polar"
+          "label": "$\\ce{HCl}$ is not polar"
         }
       ],
       "answer": "a",
-      "explanation": "Hydrogen on a highly electronegative atom like fluorine is drawn to a lone pair on the next molecule, a hydrogen bond, which beats the extra dispersion force of the heavier HCl."
+      "explanation": "Hydrogen on a highly electronegative atom like fluorine is drawn to a lone pair on the next molecule, a hydrogen bond, which beats the extra dispersion force of the heavier $\\ce{HCl}$."
     },
     {
       "id": "q2-grip#1",
@@ -79,7 +79,7 @@
     {
       "id": "q3-boil#0",
       "quest": "q3-boil",
-      "question": "Acetone's vapor pressure at 25 °C is about 31 kPa and water's is about 3 kPa. Which statement about their boiling points at sea level is most likely true?",
+      "question": "Acetone's vapor pressure at $25^\\circ\\text{C}$ is about 31 kPa and water's is about 3 kPa. Which statement about their boiling points at sea level is most likely true?",
       "options": [
         {
           "id": "a",
@@ -154,7 +154,7 @@
     {
       "id": "q5-crossing#0",
       "quest": "q5-crossing",
-      "question": "How much heat vaporizes 90.0 g of water at 100 °C? The heat of vaporization is 40.65 kJ/mol and the molar mass of water is 18.0 g/mol.",
+      "question": "How much heat vaporizes 90.0 g of water at $100^\\circ\\text{C}$? The heat of vaporization is 40.65 kJ/mol and the molar mass of water is 18.0 g/mol.",
       "options": [
         {
           "id": "a",
@@ -174,12 +174,12 @@
         }
       ],
       "answer": "a",
-      "explanation": "90.0 g is 5.00 mol, and 5.00 mol × 40.65 kJ/mol = 203 kJ, with no change of temperature."
+      "explanation": "90.0 g is 5.00 mol, and $5.00\\,\\text{mol} \\times 40.65\\,\\text{kJ/\\text{mol}}$ = 203 kJ, with no change of temperature."
     },
     {
       "id": "q5-crossing#1",
       "quest": "q5-crossing",
-      "question": "What is the enthalpy change for 1 mol of steam condensing to water at 100 °C?",
+      "question": "What is the enthalpy change for 1 mol of steam condensing to water at $100^\\circ\\text{C}$?",
       "options": [
         {
           "id": "a",
@@ -212,7 +212,7 @@
         },
         {
           "id": "b",
-          "label": "It melts at 0 °C, then boils"
+          "label": "It melts at $0^\\circ\\text{C}$, then boils"
         },
         {
           "id": "c",
@@ -229,15 +229,15 @@
     {
       "id": "q6-solution#0",
       "quest": "q6-solution",
-      "question": "1.0 L of 0.10 M CaCl₂ and 1.0 L of 0.10 M sugar solution are compared. Which has more dissolved particles, and by how much?",
+      "question": "1.0 L of 0.10 M $\\ce{CaCl2}$ and 1.0 L of 0.10 M sugar solution are compared. Which has more dissolved particles, and by how much?",
       "options": [
         {
           "id": "a",
-          "label": "CaCl₂, three times as many"
+          "label": "$\\ce{CaCl2}$, three times as many"
         },
         {
           "id": "b",
-          "label": "CaCl₂, twice as many"
+          "label": "$\\ce{CaCl2}$, twice as many"
         },
         {
           "id": "c",
@@ -249,7 +249,7 @@
         }
       ],
       "answer": "a",
-      "explanation": "Each CaCl₂ separates into Ca²⁺ and two Cl⁻, so 0.10 mol gives 0.30 mol of particles, while 0.10 mol of sugar stays as 0.10 mol of molecules."
+      "explanation": "Each $\\ce{CaCl2}$ separates into $\\ce{Ca^{2+}}$ and two $\\ce{Cl-}$, so 0.10 mol gives 0.30 mol of particles, while 0.10 mol of sugar stays as 0.10 mol of molecules."
     },
     {
       "id": "q6-solution#1",
@@ -279,7 +279,7 @@
     {
       "id": "q6-solution#2",
       "quest": "q6-solution",
-      "question": "What mass of NaCl (58.44 g/mol) is needed to make 500.0 mL of 0.200 M solution?",
+      "question": "What mass of $\\ce{NaCl}$ (58.44 g/mol) is needed to make 500.0 mL of 0.200 M solution?",
       "options": [
         {
           "id": "a",
@@ -299,7 +299,7 @@
         }
       ],
       "answer": "a",
-      "explanation": "0.200 mol/L × 0.5000 L = 0.100 mol, and 0.100 mol × 58.44 g/mol = 5.84 g."
+      "explanation": "$0.200\\,\\text{mol/L} \\times 0.5000\\,\\text{L}$ = 0.100 mol, and $0.100\\,\\text{mol} \\times 58.44\\,\\text{g/\\text{mol}}$ = 5.84 g."
     },
     {
       "id": "q1-states#0",
@@ -379,7 +379,7 @@
     {
       "id": "q7-separate#1",
       "quest": "q7-separate",
-      "question": "A mixture of acetone (boils at 56 °C) and water (boils at 100 °C) is slowly distilled. What does the first vial of liquid collected hold most of?",
+      "question": "A mixture of acetone (boils at $56^\\circ\\text{C}$) and water (boils at $100^\\circ\\text{C}$) is slowly distilled. What does the first vial of liquid collected hold most of?",
       "options": [
         {
           "id": "a",
@@ -395,7 +395,7 @@
         },
         {
           "id": "d",
-          "label": "Neither: nothing can be collected below 100 °C"
+          "label": "Neither: nothing can be collected below $100^\\circ\\text{C}$"
         }
       ],
       "answer": "a",
@@ -404,7 +404,7 @@
     {
       "id": "q7-separate#2",
       "quest": "q7-separate",
-      "question": "1.0 mol of each of sugar, NaCl and CaCl₂ is dissolved in its own 1.0 kg of water. Treating each as ideal, which boils at the highest temperature?",
+      "question": "1.0 mol of each of sugar, $\\ce{NaCl}$ and $\\ce{CaCl2}$ is dissolved in its own 1.0 kg of water. Treating each as ideal, which boils at the highest temperature?",
       "options": [
         {
           "id": "a",
@@ -412,11 +412,11 @@
         },
         {
           "id": "b",
-          "label": "NaCl"
+          "label": "$\\ce{NaCl}$"
         },
         {
           "id": "c",
-          "label": "CaCl₂"
+          "label": "$\\ce{CaCl2}$"
         },
         {
           "id": "d",
@@ -424,7 +424,7 @@
         }
       ],
       "answer": "c",
-      "explanation": "The rise is i x K_b x m, and CaCl₂ makes three particles per formula unit against two for NaCl and one for sugar."
+      "explanation": "The rise is i x $K_{\\text{b}}$ x m, and $\\ce{CaCl2}$ makes three particles per formula unit against two for $\\ce{NaCl}$ and one for sugar."
     },
     {
       "id": "q6-solution#3",
@@ -449,12 +449,12 @@
         }
       ],
       "answer": "a",
-      "explanation": "Mass percent is the mass of solute over the mass of the whole solution: 12.0 g / (12.0 g + 188 g) = 0.060, or 6.0 %."
+      "explanation": "Mass percent is the mass of solute over the mass of the whole solution: $\\frac{12.0\\,\\text{g}}{12.0\\,\\text{g} + 188\\,\\text{g}}$ = 0.060, or 6.0 %."
     },
     {
       "id": "q2-grip#e1",
       "quest": "q2-grip",
-      "question": "In a folded protein in water, nonpolar hydrocarbon side chains pack into the interior while –OH and –NH₂ groups face the water. Why?",
+      "question": "In a folded protein in water, nonpolar hydrocarbon side chains pack into the interior while –OH and –$\\ce{NH2}$ groups face the water. Why?",
       "options": [
         {
           "id": "a",
@@ -474,7 +474,7 @@
         }
       ],
       "answer": "a",
-      "explanation": "Polar –OH and –NH₂ groups hydrogen-bond with surrounding water molecules, whereas nonpolar hydrocarbon regions cannot hydrogen-bond with water and cluster together through dispersion forces."
+      "explanation": "Polar –OH and –$\\ce{NH2}$ groups hydrogen-bond with surrounding water molecules, whereas nonpolar hydrocarbon regions cannot hydrogen-bond with water and cluster together through dispersion forces."
     },
     {
       "id": "q4-solids#e1",
@@ -560,7 +560,7 @@
         "id": "q1-states#w",
         "quest": "q1-states",
         "title": "Space Per Molecule in Liquid Water vs Steam",
-        "setup": "Compare 18.0 g (1.00 mol) of liquid water at 100 °C (density 0.958 g/mL) with 18.0 g (1.00 mol) of steam at 100 °C (373 K) and 101.3 kPa. (R = 8.314 kPa·L/(mol·K))",
+        "setup": "Compare 18.0 g (1.00 mol) of liquid water at $100^\\circ\\text{C}$ (density 0.958 g/mL) with 18.0 g (1.00 mol) of steam at $100^\\circ\\text{C}$ (373 K) and 101.3 kPa. (R = 8.314 $\\text{kPa}\\cdot\\text{L}/(\\text{mol}\\cdot\\text{K})$)",
         "steps": [
           {
             "say": "What volume does 18.0 g of liquid water occupy, in mL?",
@@ -569,7 +569,7 @@
             "calc": "18.0 / 0.958",
             "unit": "mL",
             "hint": "Volume = mass / density.",
-            "explain": "18.0 g / 0.958 g/mL = 18.79 mL (0.01879 L)."
+            "explain": "$\\frac{18.0\\,\\text{g}}{0.958}$ g/mL = 18.79 mL (0.01879 L)."
           },
           {
             "say": "Using PV = nRT, what volume does 1.00 mol of steam occupy at 373 K and 101.3 kPa, in litres?",
@@ -577,8 +577,8 @@
             "answer": 30.61,
             "calc": "1.00 * 8.314 * 373 / 101.3",
             "unit": "L",
-            "hint": "Calculate V = nRT / P.",
-            "explain": "V = (1.00 × 8.314 × 373) / 101.3 = 30.61 L."
+            "hint": "Calculate V = $\\frac{nRT}{P}$.",
+            "explain": "V = $\\frac{1.00 \\times 8.314 \\times 373}{101.3}$ = 30.61 L."
           },
           {
             "say": "How many times larger is the volume of steam (30.61 L) than the volume of the same 1.00 mol of liquid water (0.01879 L)?",
@@ -586,7 +586,7 @@
             "answer": 1629,
             "calc": "30.61 / 0.01879",
             "hint": "Divide 30.61 L by 0.01879 L.",
-            "explain": "30.61 / 0.01879 ≈ 1630 times larger volume for the exact same number of molecules."
+            "explain": "$\\frac{30.61}{0.01879}$ ≈ 1630 times larger volume for the exact same number of molecules."
           },
           {
             "say": "What does that factor of ~1600 tell you about the molecules in steam?",
@@ -626,19 +626,19 @@
           "options": [
             {
               "id": "a",
-              "label": "CH₄"
+              "label": "$\\ce{CH4}$"
             },
             {
               "id": "b",
-              "label": "CH₃OH"
+              "label": "$\\ce{CH3OH}$"
             },
             {
               "id": "c",
-              "label": "CO₂"
+              "label": "$\\ce{CO2}$"
             },
             {
               "id": "d",
-              "label": "PH₃"
+              "label": "$\\ce{PH3}$"
             }
           ],
           "answer": "b",
@@ -647,7 +647,7 @@
         {
           "id": "q2-grip#b2",
           "quest": "q2-grip",
-          "question": "Fluorine (F₂) is a gas at room temperature and iodine (I₂) is a solid. Both are nonpolar. What explains the difference?",
+          "question": "Fluorine ($\\ce{F2}$) is a gas at room temperature and iodine ($\\ce{I2}$) is a solid. Both are nonpolar. What explains the difference?",
           "options": [
             {
               "id": "a",
@@ -676,7 +676,7 @@
         {
           "id": "q4-solids#b1",
           "quest": "q4-solids",
-          "question": "Quartz and fused silica glass are both SiO₂. Quartz melts at 1713 °C, but the glass goes from rigid to runny over about 1040 to 1585 °C. What explains the difference?",
+          "question": "Quartz and fused silica glass are both $\\ce{SiO2}$. Quartz melts at $1713^\\circ\\text{C}$, but the glass goes from rigid to runny over about 1040 to $1585^\\circ\\text{C}$. What explains the difference?",
           "options": [
             {
               "id": "a",
@@ -701,15 +701,15 @@
         {
           "id": "q4-solids#b2",
           "quest": "q4-solids",
-          "question": "Iodine (I₂) melts at 114 °C and sodium chloride at 801 °C. What does melting iodine have to overcome?",
+          "question": "Iodine ($\\ce{I2}$) melts at $114^\\circ\\text{C}$ and sodium chloride at $801^\\circ\\text{C}$. What does melting iodine have to overcome?",
           "options": [
             {
               "id": "a",
-              "label": "Only the weak forces between the I₂ molecules"
+              "label": "Only the weak forces between the $\\ce{I2}$ molecules"
             },
             {
               "id": "b",
-              "label": "The bond inside every I₂ molecule"
+              "label": "The bond inside every $\\ce{I2}$ molecule"
             },
             {
               "id": "c",
@@ -730,7 +730,7 @@
         {
           "id": "q3-boil#b1",
           "quest": "q3-boil",
-          "question": "Ethanol and water are each sealed in a flask at 25 °C. Ethanol's pressure gauge settles at 7.9 kPa and water's at 3.2 kPa. What does this say about the forces between their molecules?",
+          "question": "Ethanol and water are each sealed in a flask at $25^\\circ\\text{C}$. Ethanol's pressure gauge settles at 7.9 kPa and water's at 3.2 kPa. What does this say about the forces between their molecules?",
           "options": [
             {
               "id": "a",
@@ -755,7 +755,7 @@
         {
           "id": "q3-boil#b2",
           "quest": "q3-boil",
-          "question": "Water boils at 100 °C at sea level. At the top of a high mountain the outside pressure is lower. What happens to the temperature at which water boils there?",
+          "question": "Water boils at $100^\\circ\\text{C}$ at sea level. At the top of a high mountain the outside pressure is lower. What happens to the temperature at which water boils there?",
           "options": [
             {
               "id": "a",
@@ -763,7 +763,7 @@
             },
             {
               "id": "b",
-              "label": "It stays at 100 °C, because that is a fixed property of water"
+              "label": "It stays at $100^\\circ\\text{C}$, because that is a fixed property of water"
             },
             {
               "id": "c",
@@ -781,8 +781,8 @@
       "worked": {
         "id": "q3-boil#w",
         "quest": "q3-boil",
-        "title": "Gas Over Water at 40 °C",
-        "setup": "A gas is collected over water at 40 °C. The jar's pressure gauge reads 98.0 kPa, and the vapor pressure of water at 40 °C is 7.4 kPa.",
+        "title": "Gas Over Water at $40^\\circ\\text{C}$",
+        "setup": "A gas is collected over water at $40^\\circ\\text{C}$. The jar's pressure gauge reads 98.0 kPa, and the vapor pressure of water at $40^\\circ\\text{C}$ is 7.4 kPa.",
         "steps": [
           {
             "say": "What does the jar's pressure gauge add up?",
@@ -813,7 +813,7 @@
             "unit": "kPa",
             "tol": 0.01,
             "hint": "Water's own pressure at the jar's temperature is given.",
-            "explain": "The water vapor exerts its own vapor pressure at 40 °C, 7.4 kPa."
+            "explain": "The water vapor exerts its own vapor pressure at $40^\\circ\\text{C}$, 7.4 kPa."
           },
           {
             "say": "What is the pressure of the gas alone?",
@@ -833,10 +833,10 @@
             "unit": "%",
             "tol": 0.01,
             "hint": "Divide the vapor's pressure by the total pressure and multiply by 100.",
-            "explain": "7.4 / 98.0 x 100 = 7.6 %."
+            "explain": "$\\frac{7.4}{98.0}$ x 100 = 7.6 %."
           },
           {
-            "say": "The water is warmed to 60 °C, where its vapor pressure is 19.9 kPa, and the total stays at 98.0 kPa. What happens to the gas alone?",
+            "say": "The water is warmed to $60^\\circ\\text{C}$, where its vapor pressure is 19.9 kPa, and the total stays at 98.0 kPa. What happens to the gas alone?",
             "kind": "choice",
             "options": [
               {
@@ -890,7 +890,7 @@
         {
           "id": "q5-crossing#b2",
           "quest": "q5-crossing",
-          "question": "1.00 g of steam at 100 °C and 1.00 g of water at 100 °C each cool to 37 °C on a hand. Which gives the hand more heat, and why?",
+          "question": "1.00 g of steam at $100^\\circ\\text{C}$ and 1.00 g of water at $100^\\circ\\text{C}$ each cool to $37^\\circ\\text{C}$ on a hand. Which gives the hand more heat, and why?",
           "options": [
             {
               "id": "a",
@@ -902,7 +902,7 @@
             },
             {
               "id": "c",
-              "label": "They give the same, because both start at 100 °C"
+              "label": "They give the same, because both start at $100^\\circ\\text{C}$"
             },
             {
               "id": "d",
@@ -910,14 +910,14 @@
             }
           ],
           "answer": "a",
-          "explanation": "Steam gives out about 2.26 kJ as it condenses, on top of the 0.26 kJ both give as the liquid cools from 100 °C to 37 °C."
+          "explanation": "Steam gives out about 2.26 kJ as it condenses, on top of the 0.26 kJ both give as the liquid cools from $100^\\circ\\text{C}$ to $37^\\circ\\text{C}$."
         }
       ],
       "worked": {
         "id": "q5-crossing#w",
         "quest": "q5-crossing",
         "title": "Ice to Warm Water",
-        "setup": "How much heat takes 36.0 g of ice at 0 °C to water at 25.0 °C? The heat of fusion of ice is 6.01 kJ/mol, the specific heat capacity of water is 4.184 J/(g·K) and the molar mass of water is 18.0 g/mol.",
+        "setup": "How much heat takes 36.0 g of ice at $0^\\circ\\text{C}$ to water at $25.0^\\circ\\text{C}$? The heat of fusion of ice is 6.01 kJ/mol, the specific heat capacity of water is 4.184 $\\text{J}/(\\text{g}\\cdot\\text{K})$ and the molar mass of water is 18.0 g/mol.",
         "steps": [
           {
             "say": "How many moles of water are in 36.0 g?",
@@ -927,27 +927,27 @@
             "unit": "mol",
             "tol": 0.01,
             "hint": "Divide the mass by the molar mass.",
-            "explain": "36.0 g / 18.0 g/mol = 2.00 mol."
+            "explain": "$\\frac{36.0\\,\\text{g}}{18.0\\,\\text{g/\\text{mol}}}$ = 2.00 mol."
           },
           {
-            "say": "How much heat melts the ice at 0 °C?",
+            "say": "How much heat melts the ice at $0^\\circ\\text{C}$?",
             "kind": "number",
             "answer": 12.02,
             "calc": "2*6.01",
             "unit": "kJ",
             "tol": 0.01,
             "hint": "Heat for a change of state is moles times the heat per mole.",
-            "explain": "2.00 mol × 6.01 kJ/mol = 12.02 kJ. The temperature stays at 0 °C."
+            "explain": "$2.00\\,\\text{mol} \\times 6.01\\,\\text{kJ/\\text{mol}}$ = 12.02 kJ. The temperature stays at $0^\\circ\\text{C}$."
           },
           {
-            "say": "How much heat then warms the 36.0 g of water from 0 °C to 25.0 °C?",
+            "say": "How much heat then warms the 36.0 g of water from $0^\\circ\\text{C}$ to $25.0^\\circ\\text{C}$?",
             "kind": "number",
             "answer": 3.77,
             "calc": "36.0*4.184*25/1000",
             "unit": "kJ",
             "tol": 0.01,
-            "hint": "q = m × c × ΔT, then change joules to kilojoules.",
-            "explain": "36.0 × 4.184 × 25.0 = 3766 J = 3.77 kJ."
+            "hint": "q = m × c × $\\Delta T$, then change joules to kilojoules.",
+            "explain": "$36.0 \\times 4.184 \\times 25.0$ = 3766 J = 3.77 kJ."
           },
           {
             "say": "What is the total heat added?",
@@ -960,7 +960,7 @@
             "explain": "12.02 + 3.77 = 15.79 kJ."
           },
           {
-            "say": "The same water is cooled back to ice at 0 °C. What is the heat change?",
+            "say": "The same water is cooled back to ice at $0^\\circ\\text{C}$. What is the heat change?",
             "kind": "choice",
             "options": [
               {
@@ -981,7 +981,7 @@
             "explain": "Heat leaves the sample on the way down, so the heat change is -15.79 kJ."
           }
         ],
-        "finish": "Each level stretch of a heating curve costs moles times a heat per mole, each slope costs m × c × ΔT, and the way back gives out the same heat."
+        "finish": "Each level stretch of a heating curve costs moles times a heat per mole, each slope costs m × c × $\\Delta T$, and the way back gives out the same heat."
       }
     },
     "q6-solution": {
@@ -1009,7 +1009,7 @@
             }
           ],
           "answer": "a",
-          "explanation": "The moles of solute do not change when water is added: 0.800 M × 50.0 mL = M × 200.0 mL, so M = 0.200 M."
+          "explanation": "The moles of solute do not change when water is added: $0.800\\,\\text{M} \\times 50.0\\,\\text{mL}$ = M × 200.0 mL, so M = 0.200 M."
         },
         {
           "id": "q6-solution#b2",
@@ -1041,17 +1041,17 @@
         "id": "q6-solution#w",
         "quest": "q6-solution",
         "title": "Make a Solution, Then Dilute It",
-        "setup": "14.9 g of KCl (molar mass 74.55 g/mol) is dissolved in water and made up to 500 mL. Then 20.0 mL of that solution is made up to 100 mL with water.",
+        "setup": "14.9 g of $\\ce{KCl}$ (molar mass 74.55 g/mol) is dissolved in water and made up to 500 mL. Then 20.0 mL of that solution is made up to 100 mL with water.",
         "steps": [
           {
-            "say": "How many moles of KCl are in 14.9 g?",
+            "say": "How many moles of $\\ce{KCl}$ are in 14.9 g?",
             "kind": "number",
             "answer": 0.2,
             "calc": "14.9/74.55",
             "unit": "mol",
             "tol": 0.01,
             "hint": "Divide the grams by the molar mass.",
-            "explain": "14.9 g ÷ 74.55 g/mol = 0.200 mol."
+            "explain": "$\\frac{14.9\\,\\text{g}}{74.55\\,\\text{g/\\text{mol}}}$ = 0.200 mol."
           },
           {
             "say": "What is the molarity of the 500 mL solution?",
@@ -1061,17 +1061,17 @@
             "unit": "mol/L",
             "tol": 0.01,
             "hint": "Molarity is moles per litre of solution, so change 500 mL to litres.",
-            "explain": "0.200 mol ÷ 0.500 L = 0.400 M."
+            "explain": "$\\frac{0.200\\,\\text{mol}}{0.500\\,\\text{L}}$ = 0.400 M."
           },
           {
-            "say": "How many moles of KCl are in the 20.0 mL taken out?",
+            "say": "How many moles of $\\ce{KCl}$ are in the 20.0 mL taken out?",
             "kind": "number",
             "answer": 0.008,
             "calc": "0.4*0.02",
             "unit": "mol",
             "tol": 0.01,
             "hint": "Moles = molarity × litres.",
-            "explain": "0.400 mol/L × 0.0200 L = 0.00800 mol."
+            "explain": "$0.400\\,\\text{mol/L} \\times 0.0200\\,\\text{L}$ = 0.00800 mol."
           },
           {
             "say": "What is the molarity once that 20.0 mL is made up to 100 mL?",
@@ -1081,17 +1081,17 @@
             "unit": "mol/L",
             "tol": 0.01,
             "hint": "The moles are the same; the litres are now 0.100.",
-            "explain": "0.00800 mol ÷ 0.100 L = 0.0800 M, which is M₁V₁ = M₂V₂ (0.400 × 20.0 = 0.0800 × 100)."
+            "explain": "$\\frac{0.00800\\,\\text{mol}}{0.100\\,\\text{L}}$ = 0.0800 M, which is $\\ce{M1V1}$ = $\\ce{M2V2}$ ($0.400 \\times 20.0$ = $0.0800 \\times 100$)."
           },
           {
-            "say": "How many moles of ions (K⁺ and Cl⁻ together) are in the 100 mL?",
+            "say": "How many moles of ions ($\\ce{K+}$ and $\\ce{Cl-}$ together) are in the 100 mL?",
             "kind": "number",
             "answer": 0.016,
             "calc": "0.008*2",
             "unit": "mol",
             "tol": 0.01,
-            "hint": "Each KCl gives two ions in water.",
-            "explain": "0.00800 mol of KCl × 2 ions each = 0.0160 mol of ions."
+            "hint": "Each $\\ce{KCl}$ gives two ions in water.",
+            "explain": "0.00800 mol of $\\ce{KCl}$ × 2 ions each = 0.0160 mol of ions."
           }
         ],
         "finish": "Molarity counts the dissolved formula units in each litre. Adding water keeps the moles and lowers the molarity, and a salt that dissolves into ions puts more particles in the water than its moles of formula units."
@@ -1164,7 +1164,7 @@
             "unit": "",
             "tol": 0.01,
             "hint": "Rf is the spot's distance divided by the front's distance, both from the start line.",
-            "explain": "8.0 / 12.5 = 0.64."
+            "explain": "$\\frac{8.0}{12.5}$ = 0.64."
           },
           {
             "say": "Which dye does the paper hold more strongly?",
@@ -1216,7 +1216,7 @@
         {
           "id": "boss-undertow#b1",
           "quest": "boss-undertow",
-          "question": "Ethanol boils at 78 °C at sea level. Why does it boil at a lower temperature on a mountain?",
+          "question": "Ethanol boils at $78^\\circ\\text{C}$ at sea level. Why does it boil at a lower temperature on a mountain?",
           "options": [
             {
               "id": "a",
@@ -1268,16 +1268,16 @@
         "id": "boss-undertow#w",
         "quest": "boss-undertow",
         "title": "Preparing a Solution and Boiling Off the Solvent",
-        "setup": "A student dilutes 25.0 mL of 0.800 M NaCl(aq) with water to a total volume of 100.0 mL, then boils away 54.0 g of water at 100 °C. (H₂O 18.0 g/mol, ΔHvap = 40.65 kJ/mol)",
+        "setup": "A student dilutes 25.0 mL of 0.800 M $\\ce{NaCl(aq)}$ with water to a total volume of 100.0 mL, then boils away 54.0 g of water at $100^\\circ\\text{C}$. ($\\ce{H2O}$ 18.0 g/mol, $\\Delta H_{\\text{vap}}$ = 40.65 kJ/mol)",
         "steps": [
           {
-            "say": "How many moles of NaCl are in the 25.0 mL of 0.800 M stock solution?",
+            "say": "How many moles of $\\ce{NaCl}$ are in the 25.0 mL of 0.800 M stock solution?",
             "kind": "number",
             "answer": 0.02,
             "calc": "0.800 * 0.0250",
             "unit": "mol",
             "hint": "Convert 25.0 mL to litres (0.0250 L) and multiply by molarity.",
-            "explain": "0.800 mol/L × 0.0250 L = 0.0200 mol NaCl."
+            "explain": "$0.800\\,\\text{mol/L} \\times 0.0250\\,\\text{L}$ = 0.0200 mol $\\ce{NaCl}$."
           },
           {
             "say": "What is the molarity of the 100.0 mL diluted solution?",
@@ -1285,8 +1285,8 @@
             "answer": 0.2,
             "calc": "0.0200 / 0.1000",
             "unit": "M",
-            "hint": "Divide the moles of NaCl by 0.1000 L.",
-            "explain": "0.0200 mol / 0.1000 L = 0.200 M."
+            "hint": "Divide the moles of $\\ce{NaCl}$ by 0.1000 L.",
+            "explain": "$\\frac{0.0200\\,\\text{mol}}{0.1000\\,\\text{L}}$ = 0.200 M."
           },
           {
             "say": "How many moles of water are in 54.0 g of water?",
@@ -1295,32 +1295,32 @@
             "calc": "54.0 / 18.0",
             "unit": "mol",
             "hint": "Divide 54.0 g by 18.0 g/mol.",
-            "explain": "54.0 / 18.0 = 3.00 mol H₂O."
+            "explain": "$\\frac{54.0}{18.0}$ = 3.00 mol $\\ce{H2O}$."
           },
           {
-            "say": "How much heat is absorbed to vaporize that 3.00 mol of water at 100 °C?",
+            "say": "How much heat is absorbed to vaporize that 3.00 mol of water at $100^\\circ\\text{C}$?",
             "kind": "number",
             "answer": 121.95,
             "calc": "3.00 * 40.65",
             "unit": "kJ",
-            "hint": "Multiply moles of water by ΔHvap = 40.65 kJ/mol.",
-            "explain": "3.00 mol × 40.65 kJ/mol = 122.0 kJ."
+            "hint": "Multiply moles of water by $\\Delta H_{\\text{vap}}$ = 40.65 kJ/mol.",
+            "explain": "$3.00\\,\\text{mol} \\times 40.65\\,\\text{kJ/\\text{mol}}$ = 122.0 kJ."
           },
           {
-            "say": "If the remaining solution now has a volume of 40.0 mL, what happens to the moles of dissolved NaCl?",
+            "say": "If the remaining solution now has a volume of 40.0 mL, what happens to the moles of dissolved $\\ce{NaCl}$?",
             "kind": "choice",
             "options": [
               {
                 "id": "a",
-                "label": "The moles of NaCl stay 0.0200 mol, so the molarity rises to 0.500 M"
+                "label": "The moles of $\\ce{NaCl}$ stay 0.0200 mol, so the molarity rises to 0.500 M"
               },
               {
                 "id": "b",
-                "label": "NaCl evaporates with the steam, keeping molarity at 0.200 M"
+                "label": "$\\ce{NaCl}$ evaporates with the steam, keeping molarity at 0.200 M"
               },
               {
                 "id": "c",
-                "label": "The moles of NaCl drop by half"
+                "label": "The moles of $\\ce{NaCl}$ drop by half"
               },
               {
                 "id": "d",
@@ -1328,11 +1328,11 @@
               }
             ],
             "answer": "a",
-            "hint": "Water evaporates, but ionic NaCl stays behind in the flask.",
-            "explain": "Only water vaporizes; 0.0200 mol NaCl remains in 0.0400 L, raising molarity to 0.500 M."
+            "hint": "Water evaporates, but ionic $\\ce{NaCl}$ stays behind in the flask.",
+            "explain": "Only water vaporizes; 0.0200 mol $\\ce{NaCl}$ remains in 0.0400 L, raising molarity to 0.500 M."
           }
         ],
-        "finish": "Solute moles stay conserved during both dilution and solvent evaporation, while ΔHvap scales with moles of solvent boiled."
+        "finish": "Solute moles stay conserved during both dilution and solvent evaporation, while $\\Delta H_{\\text{vap}}$ scales with moles of solvent boiled."
       }
     }
   }

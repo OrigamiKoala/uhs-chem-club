@@ -306,7 +306,7 @@ export const STAGES = [
     return {
       id: 's3c-ice-density',
       title: 'Why Ice Floats',
-      briefing: 'Water is unusual: solid ice is less dense than liquid water at 0 °C. Weigh equal 1 cm³ cubes of each and compare the 3D molecular arrangements.',
+      briefing: 'Water is unusual: solid ice is less dense than liquid water at 0 °C. Weigh equal $1\\text{ cm}^3$ cubes of each and compare the 3D molecular arrangements.',
       prompt: 'Which 3D molecular arrangement is crystalline ice, and which is liquid water at 0 °C?',
       widget,
       table: matterTable({

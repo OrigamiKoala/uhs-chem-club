@@ -7,6 +7,7 @@
  * electrons is two pale dots; the second pair of a double bond is drawn in rust, beside the line between the atoms.
  */
 
+import { hasCanvasMath, drawMathText } from '../../../ui/math-canvas.js';
 import { PLATE_COLORS } from '../../engine/plates.js';
 import { glide as heatGlide, progressOf } from './heat-motion.js';
 import { EL, pairPlace, pairsOf } from '../../engine/thorndata.js';
@@ -44,6 +45,10 @@ export const frameOf = b => ({
 
 /** Words, in the plate's face. `o`: align, base, color, weight, maxW, sans (element symbols read best in the sans face). */
 export function say(ctx, text, x, y, size, o = {}) {
+  if (hasCanvasMath(text)) {
+    drawMathText(ctx, text, x, y, { size: Math.max(6, size), weight: o.weight || 500, color: o.color || PLATE_COLORS.text, align: o.align || 'left', base: o.base || 'middle', maxW: o.maxW || 0 });
+    return;
+  }
   const face = o.sans ? '"Quantico", "Helvetica Neue", Arial, sans-serif' : '"JetBrains Mono", "Quantico", monospace';
   ctx.font = `${o.weight || 500} ${Math.max(6, size)}px ${face}`;
   ctx.textAlign = o.align || 'left';

@@ -161,7 +161,7 @@ export const STAGES = [
       reward: {
         log: 'Ice and dissolved sugar stayed the same substance; heated sugar and burned steel wool did not.',
         title: 'Physical or Chemical Change',
-        body: 'Melted ice is still water and dissolved sugar is still sugar (physical changes). Heated sugar and burned steel wool form new substances, including iron ore, Fe₂O₃ (chemical changes).'
+        body: 'Melted ice is still water and dissolved sugar is still sugar (physical changes). Heated sugar and burned steel wool form new substances, including iron ore, $\\ce{Fe2O3}$ (chemical changes).'
       }
     };
   })(),
@@ -259,7 +259,7 @@ export const STAGES = [
       table: potTable({
         pieces: [
           JARS.wool({ x: 128, y: 13 }),
-          chip('air', 'O₂ from air', { x: 84, y: 48 }),
+          chip('air', '$\\ce{O2}$ from air', { x: 84, y: 48 }),
           chip('heat', 'Heat added', { x: 106, y: 48 }),
           chip('none', 'Nothing added', { x: 128, y: 48 })
         ],

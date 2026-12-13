@@ -9,6 +9,7 @@
  * scale, never a colour.
  */
 
+import { hasCanvasMath, drawMathText } from '../../../ui/math-canvas.js';
 import { PLATE_COLORS } from '../../engine/plates.js';
 import { strokeRingWave, turnPoint } from '../../engine/cloudplate.js';
 import {
@@ -25,6 +26,10 @@ const INK = '#0a0908';
 const WELL = '#16140f';
 
 function say(ctx, text, x, y, size, o = {}) {
+  if (hasCanvasMath(text)) {
+    drawMathText(ctx, text, x, y, { size: Math.max(6, size), weight: o.weight || 500, color: o.color || PLATE_COLORS.text, align: o.align || 'left', base: o.base || 'middle', maxW: o.maxW || 0 });
+    return;
+  }
   ctx.font = `${o.weight || 500} ${Math.max(6, size)}px "JetBrains Mono", "Quantico", monospace`;
   ctx.textAlign = o.align || 'left';
   ctx.textBaseline = o.base || 'middle';

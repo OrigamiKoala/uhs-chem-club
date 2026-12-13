@@ -83,7 +83,7 @@ export const STAGES = [
     }),
     briefing: {
       speaker: 'Vess',
-      body: 'A mole is a counting unit, like a dozen, but for particles: 1 mole = 6.02 × 10²³ particles.'
+      body: 'A mole is a counting unit, like a dozen, but for particles: $1\\text{ mole} = 6.02 \\times 10^{23}$ particles.'
     }
   },
 
@@ -137,7 +137,7 @@ export const STAGES = [
         speaker: 'Vess',
         body: 'Pressure rises with moles (n) and kelvin temperature (T), and drops as volume (V) grows.'
       },
-      prompt: 'What constant value does PV/nT equal across different dial settings?',
+      prompt: 'What constant value does $\\frac{PV}{nT}$ equal across different dial settings?',
       widget,
       table: gasTable({
         pieces: R_CARDS.map(([id, label, v], i) => numCard(id, label, { x: 82 + i * 20, y: 39 }, v)),
@@ -146,8 +146,8 @@ export const STAGES = [
       }, { recorder: { at: { x: 112, y: 17 }, size: { w: 46, h: 24 }, xLabel: 'n × K', xUnit: 'mol K', yLabel: 'P × V', yUnit: 'kPa L' } }),
       hints: [
         'Press Record at two different dial settings so you have two sets of P, V, n, and T readings.',
-        'Use the Calc button to divide P × V by n × T at each setting.',
-        'Check the size of P × V divided by n × T to see where the decimal point belongs.'
+        'Use the Calc button to divide $P \\times V$ by $n \\times T$ at each setting.',
+        'Check the size of $P \\times V$ divided by $n \\times T$ to see where the decimal point belongs.'
       ],
       check(state) {
         const t = state.table;
@@ -155,12 +155,12 @@ export const STAGES = [
         if (t.recorder.rows.length < 2) return { ok: false, notYet: true, msg: 'Record at least two different dial settings first so you can verify the ratio stays constant.' };
         if (!card) return { ok: false, notYet: true, msg: 'Choose an answer.' };
         if (Math.abs(card.props.value - R) < 0.01) return { ok: true };
-        return { ok: false, msg: `Check your division of P × V by n × T using the recorded readings; it does not equal ${card.label}.` };
+        return { ok: false, msg: `Check your division of $P \\times V$ by $n \\times T$ using the recorded readings; it does not equal ${card.label}.` };
       },
       reward: {
         log: 'One number ties every reading together.',
         title: 'The Ideal Gas Law',
-        body: 'It equals 8.31 at every setting. That constant is R (the gas constant), and PV = nRT is the ideal gas law.'
+        body: 'It equals 8.31 at every setting. That constant is $R$ (the gas constant), and $PV = nRT$ is the ideal gas law.'
       }
     };
   })(),
@@ -177,7 +177,7 @@ export const STAGES = [
       title: 'Moles in a Tank',
       briefing: {
         speaker: 'Vess',
-        body: 'Rearranging PV = nRT gives n = PV ÷ (RT), with R = 8.31 L·kPa/(mol·K). The units of R are those of P × V divided by those of n × T, so P goes in kPa, V in litres and T in kelvin.'
+        body: 'Rearranging $PV = nRT$ gives $n = \\frac{PV}{RT}$, with $R = 8.31\\,\\frac{\\text{L}\\cdot\\text{kPa}}{\\text{mol}\\cdot\\text{K}}$. The units of $R$ are those of $P \\times V$ divided by those of $n \\times T$, so $P$ goes in kPa, $V$ in litres and $T$ in kelvin.'
       },
       prompt: 'How many moles of gas are in Tank X?',
       entry: { id: 'ans', label: 'Moles in Tank X', unit: 'mol' },
@@ -185,8 +185,8 @@ export const STAGES = [
       table: gasTable({ fixtures: [rx] }),
       hints: [
         'Read Tank X\'s pressure (kPa), volume (L), and temperature (K) directly from the tank.',
-        'Rearrange PV = nRT to solve for moles: n = PV ÷ (RT).',
-        'Check that every reading is in the units R expects (kPa, litres and kelvin) before you use it.'
+        'Rearrange $PV = nRT$ to solve for moles: $n = \\frac{PV}{RT}$.',
+        'Check that every reading is in the units $R$ expects (kPa, litres and kelvin) before you use it.'
       ],
       check(state) {
         const v = entryNumber(state.table, 'ans');
@@ -196,9 +196,9 @@ export const STAGES = [
         return { ok: false, msg: v > want ? 'That is more gas than Tank X holds.' : 'That is less gas than Tank X holds.' };
       },
       reward: {
-        log: 'PV ÷ RT gives the moles in Tank X.',
+        log: '$\\frac{PV}{RT}$ gives the moles in Tank X.',
         title: 'Moles in a Tank',
-        body: 'For Tank X, n = (400 × 10) ÷ (8.31 × 300) ≈ 1.60 mol. You found the amount of gas from outside without opening the tank.'
+        body: 'For Tank X, $n = \\frac{400 \\times 10}{8.31 \\times 300} \\approx 1.60\\text{ mol}$. You found the amount of gas from outside without opening the tank.'
       }
     };
   })(),
@@ -222,7 +222,7 @@ export const STAGES = [
       }),
       hints: [
         'Drag the sealed tank onto the scale to measure the mass of the gas inside.',
-        'Use n = PV ÷ (RT) with the tank\'s pressure, volume, and temperature to find how many moles it holds.',
+        'Use $n = \\frac{PV}{RT}$ with the tank\'s pressure, volume, and temperature to find how many moles it holds.',
         'The tank\'s mass and its moles together say how much one mole of this gas weighs.'
       ],
       check(state) {
@@ -251,15 +251,15 @@ export const STAGES = [
       title: 'Tank Y · Ar', show: { amount: false, temperature: true, gauge: true, volume: true }
     });
     const refPlaque = plaqueFixture('ref', 'Constants', { x: 112, y: 31 }, [
-      '1 atm = 101.3 kPa',
-      'R = 0.0821 L·atm/(mol·K)',
-      'K = °C + 273'
+      '$1\\text{ atm} = 101.3\\text{ kPa}$',
+      '$R = 0.0821\\,\\frac{\\text{L}\\cdot\\text{atm}}{\\text{mol}\\cdot\\text{K}}$',
+      '$\\text{K} = {}^\\circ\\text{C} + 273$'
     ], { w: 50 });
     return {
       title: 'Atmospheres and Celsius',
       briefing: {
         speaker: 'Vess',
-        body: '1 atm (atmosphere) is the air pressure at sea level (101.3 kPa). With atm and liters, use R = 0.0821 L·atm/(mol·K), and always convert temperature to kelvin so you never use zero or negative Celsius values.'
+        body: '1 atm (atmosphere) is the air pressure at sea level (101.3 kPa). With atm and liters, use $R = 0.0821\\,\\frac{\\text{L}\\cdot\\text{atm}}{\\text{mol}\\cdot\\text{K}}$, and always convert temperature to kelvin so you never use zero or negative Celsius values.'
       },
       prompt: 'How many moles of gas are in Tank Y?',
       entry: { id: 'ans', label: 'Moles in Tank Y', unit: 'mol' },
@@ -267,8 +267,8 @@ export const STAGES = [
       table: gasTable({ fixtures: [ry, refPlaque] }),
       hints: [
         'Read Tank Y\'s pressure (atm), volume (L), and temperature (°C) along with the Constants plaque.',
-        'Convert the Celsius temperature to kelvin before using PV = nRT.',
-        'Pressure here is in atm, so use the R whose units match atm, litres and kelvin.'
+        'Convert the Celsius temperature to kelvin before using $PV = nRT$.',
+        'Pressure here is in atm, so use the $R$ whose units match atm, litres and kelvin.'
       ],
       check(state) {
         const v = entryNumber(state.table, 'ans');
@@ -300,7 +300,7 @@ export const DEBRIEF = {
   sections: [
     {
       heading: 'Summary',
-      body: 'Equal moles of any gas fill equal volumes at the same temperature and pressure (Avogadro\'s law). Combining all gas relations gives the ideal gas law, PV = nRT, with R = 8.31 L·kPa/(mol·K) or 0.0821 L·atm/(mol·K) and temperature always in kelvin.'
+      body: 'Equal moles of any gas fill equal volumes at the same temperature and pressure (Avogadro\'s law). Combining all gas relations gives the ideal gas law, $PV = nRT$, with $R = 8.31\\,\\frac{\\text{L}\\cdot\\text{kPa}}{\\text{mol}\\cdot\\text{K}}$ or $0.0821\\,\\frac{\\text{L}\\cdot\\text{atm}}{\\text{mol}\\cdot\\text{K}}$ and temperature always in kelvin.'
     }
   ]
 };

@@ -129,7 +129,7 @@
     {
       "id": "q2-laws#0",
       "quest": "q2-laws",
-      "question": "A gas under a light piston is warmed from 20 °C to 40 °C. Roughly how does its volume change?",
+      "question": "A gas under a light piston is warmed from $20^\\circ\\text{C}$ to $40^\\circ\\text{C}$. Roughly how does its volume change?",
       "options": [
         {
           "id": "a",
@@ -149,7 +149,7 @@
         }
       ],
       "answer": "a",
-      "explanation": "Volume follows the kelvin temperature: 20 °C is 293 K and 40 °C is 313 K, a rise of about 7 percent."
+      "explanation": "Volume follows the kelvin temperature: $20^\\circ\\text{C}$ is 293 K and $40^\\circ\\text{C}$ is 313 K, a rise of about 7 percent."
     },
     {
       "id": "q2-laws#1",
@@ -158,19 +158,19 @@
       "options": [
         {
           "id": "a",
-          "label": "−273 °C"
+          "label": "−$273^\\circ\\text{C}$"
         },
         {
           "id": "b",
-          "label": "0 °C"
+          "label": "$0^\\circ\\text{C}$"
         },
         {
           "id": "c",
-          "label": "−100 °C"
+          "label": "−$100^\\circ\\text{C}$"
         },
         {
           "id": "d",
-          "label": "+273 °C"
+          "label": "+$273^\\circ\\text{C}$"
         }
       ],
       "answer": "a",
@@ -249,7 +249,7 @@
         }
       ],
       "answer": "a",
-      "explanation": "0 K is absolute zero, about −273 °C. Water freezes at 273 K."
+      "explanation": "0 K is absolute zero, about −$273^\\circ\\text{C}$. Water freezes at 273 K."
     },
     {
       "id": "q3-ideal#0",
@@ -279,7 +279,7 @@
     {
       "id": "q3-ideal#1",
       "quest": "q3-ideal",
-      "question": "About how much volume does one mole of any gas fill at 0 °C and ordinary air pressure?",
+      "question": "About how much volume does one mole of any gas fill at $0^\\circ\\text{C}$ and ordinary air pressure?",
       "options": [
         {
           "id": "a",
@@ -329,7 +329,7 @@
     {
       "id": "q3-ideal#3",
       "quest": "q3-ideal",
-      "question": "How many moles of gas are in a rigid 8.31 L tank at 300 K and 300 kPa? (R = 8.31 kPa·L/mol·K)",
+      "question": "How many moles of gas are in a rigid 8.31 L tank at 300 K and 300 kPa? (R = 8.31 $\\text{kPa}\\cdot\\text{L}/(\\text{mol}\\cdot\\text{K})$)",
       "options": [
         {
           "id": "a",
@@ -349,7 +349,7 @@
         }
       ],
       "answer": "a",
-      "explanation": "n = PV/RT = (300 × 8.31) / (8.31 × 300) = 1.00 mol."
+      "explanation": "n = $\\frac{PV}{RT}$ = $\\frac{300 \\times 8.31}{8.31 \\times 300}$ = 1.00 mol."
     },
     {
       "id": "q3-ideal#4",
@@ -424,7 +424,7 @@
         }
       ],
       "answer": "a",
-      "explanation": "Oxygen is 0.1 of 0.5 mol, a mole fraction of 0.2, and 0.2 × 250 = 50 kPa."
+      "explanation": "Oxygen is 0.1 of 0.5 mol, a mole fraction of 0.2, and $0.2 \\times 250$ = 50 kPa."
     },
     {
       "id": "q4-mixtures#2",
@@ -599,7 +599,7 @@
         }
       ],
       "answer": "a",
-      "explanation": "Lighter ammonia spreads farther before they meet, so the ring forms closer to the heavier HCl end."
+      "explanation": "Lighter ammonia spreads farther before they meet, so the ring forms closer to the heavier $\\ce{HCl}$ end."
     },
     {
       "id": "q5-speed#4",
@@ -779,27 +779,27 @@
     {
       "id": "boss-compressor#1",
       "quest": "boss-compressor",
-      "question": "A gas under a light piston starts at 27 °C. Roughly what temperature doubles its volume?",
+      "question": "A gas under a light piston starts at $27^\\circ\\text{C}$. Roughly what temperature doubles its volume?",
       "options": [
         {
           "id": "a",
-          "label": "327 °C"
+          "label": "$327^\\circ\\text{C}$"
         },
         {
           "id": "b",
-          "label": "54 °C"
+          "label": "$54^\\circ\\text{C}$"
         },
         {
           "id": "c",
-          "label": "127 °C"
+          "label": "$127^\\circ\\text{C}$"
         },
         {
           "id": "d",
-          "label": "600 °C"
+          "label": "$600^\\circ\\text{C}$"
         }
       ],
       "answer": "a",
-      "explanation": "The volume follows the kelvin temperature: 27 °C is 300 K, twice that is 600 K, which is 327 °C."
+      "explanation": "The volume follows the kelvin temperature: $27^\\circ\\text{C}$ is 300 K, twice that is 600 K, which is $327^\\circ\\text{C}$."
     },
     {
       "id": "boss-compressor#2",
@@ -824,12 +824,12 @@
         }
       ],
       "answer": "a",
-      "explanation": "The mole fraction of oxygen is 1.0 / 4.0 = 0.25, and its partial pressure is 0.25 × 200 = 50 kPa."
+      "explanation": "The mole fraction of oxygen is $\\frac{1.0}{4.0}$ = 0.25, and its partial pressure is $0.25 \\times 200$ = 50 kPa."
     },
     {
       "id": "q3-ideal#5",
       "quest": "q3-ideal",
-      "question": "12.25 g of KClO₃ decomposes: 2 KClO₃ → 2 KCl + 3 O₂ (KClO₃ 122.5 g/mol). What volume of O₂ is collected at 25 °C and 1.00 atm? (R = 0.0821 L·atm/(mol·K))",
+      "question": "12.25 g of $\\ce{KClO3}$ decomposes: $\\ce{2 KClO3 -> 2 KCl + 3 O2}$ ($\\ce{KClO3}$ 122.5 g/mol). What volume of $\\ce{O2}$ is collected at $25^\\circ\\text{C}$ and 1.00 atm? (R = 0.0821 $\\text{L}\\cdot\\text{atm}/(\\text{mol}\\cdot\\text{K})$)",
       "options": [
         {
           "id": "a",
@@ -849,7 +849,7 @@
         }
       ],
       "answer": "a",
-      "explanation": "12.25 g is 0.100 mol KClO₃, which gives 0.150 mol O₂. V = nRT/P = 0.150 × 0.0821 × 298 / 1.00 = 3.67 L."
+      "explanation": "12.25 g is 0.100 mol $\\ce{KClO3}$, which gives 0.150 mol $\\ce{O2}$. V = $\\frac{nRT}{P}$ = $0.150 \\times 0.0821$ × $\\frac{298}{1.00}$ = 3.67 L."
     }
   ],
   "bench": {
@@ -913,22 +913,22 @@
         "setup": "A cylinder holds 6.00 L of helium (4.00 g/mol) at 120 kPa and 300 K. A piston compresses it to 2.00 L while the temperature stays at 300 K.",
         "steps": [
           {
-            "say": "What is the product P₁V₁ before compression?",
+            "say": "What is the product $\\ce{P1V1}$ before compression?",
             "kind": "number",
             "answer": 720,
             "calc": "120 * 6.00",
-            "unit": "kPa·L",
+            "unit": "$\\text{kPa}\\cdot\\text{L}$",
             "hint": "Multiply the starting pressure by the starting volume.",
-            "explain": "120 kPa × 6.00 L = 720 kPa·L."
+            "explain": "$120\\,\\text{kPa} \\times 6.00\\,\\text{L}$ = 720 $\\text{kPa}\\cdot\\text{L}$."
           },
           {
-            "say": "What is the new pressure P₂ at 2.00 L and 300 K?",
+            "say": "What is the new pressure $\\ce{P2}$ at 2.00 L and 300 K?",
             "kind": "number",
             "answer": 360,
             "calc": "120 * 6.00 / 2.00",
             "unit": "kPa",
-            "hint": "At constant T and n, P₁V₁ = P₂V₂.",
-            "explain": "P₂ = 720 / 2.00 = 360 kPa (three times the pressure for one-third the volume)."
+            "hint": "At constant T and n, $\\ce{P1V1}$ = $\\ce{P2V2}$.",
+            "explain": "$\\ce{P2}$ = $\\frac{720}{2.00}$ = 360 kPa (three times the pressure for one-third the volume)."
           },
           {
             "say": "Why did the pressure triple when the temperature stayed at 300 K?",
@@ -1009,12 +1009,12 @@
             }
           ],
           "answer": "b",
-          "explanation": "At constant pressure, volume is proportional to kelvin temperature: 3.0 x (200 / 300) = 2.0 L."
+          "explanation": "At constant pressure, volume is proportional to kelvin temperature: 3.0 x $\\left(\\frac{200}{300}\\right)$ = 2.0 L."
         },
         {
           "id": "q2-laws#b2",
           "quest": "q2-laws",
-          "question": "A sealed rigid tank holds gas at 150 kPa and 27 °C. It is heated to 127 °C. What is the new pressure?",
+          "question": "A sealed rigid tank holds gas at 150 kPa and $27^\\circ\\text{C}$. It is heated to $127^\\circ\\text{C}$. What is the new pressure?",
           "options": [
             {
               "id": "a",
@@ -1034,14 +1034,14 @@
             }
           ],
           "answer": "d",
-          "explanation": "Convert to kelvin: 300 K to 400 K. At constant volume, pressure is proportional to temperature: 150 x (400 / 300) = 200 kPa."
+          "explanation": "Convert to kelvin: 300 K to 400 K. At constant volume, pressure is proportional to temperature: 150 x $\\left(\\frac{400}{300}\\right)$ = 200 kPa."
         }
       ],
       "worked": {
         "id": "q2-laws#w",
         "quest": "q2-laws",
         "title": "A Weather Balloon Rises",
-        "setup": "A balloon holds 2.0 L of air at 101 kPa and 27 °C at ground level. It rises to a height where the pressure is 50.5 kPa and the temperature is -23 °C. What is its volume there?",
+        "setup": "A balloon holds 2.0 L of air at 101 kPa and $27^\\circ\\text{C}$ at ground level. It rises to a height where the pressure is 50.5 kPa and the temperature is $-23^\\circ\\text{C}$. What is its volume there?",
         "steps": [
           {
             "say": "Write the starting temperature in kelvin.",
@@ -1066,8 +1066,8 @@
             "kind": "number",
             "answer": 2,
             "calc": "101/50.5",
-            "hint": "Less pressure on the gas lets it expand: volume goes as 1 / pressure.",
-            "explain": "101 / 50.5 = 2.00, so the pressure drop alone doubles the volume."
+            "hint": "Less pressure on the gas lets it expand: volume goes as $\\frac{1}{p}$ressure.",
+            "explain": "$\\frac{101}{50.5}$ = 2.00, so the pressure drop alone doubles the volume."
           },
           {
             "say": "By what factor does the lower temperature change the volume? (final / initial temperature)",
@@ -1076,7 +1076,7 @@
             "calc": "250/300",
             "tol": 0.005,
             "hint": "Volume goes as the kelvin temperature.",
-            "explain": "250 / 300 = 0.833, so the cooling alone shrinks the volume to 83% of its size."
+            "explain": "$\\frac{250}{300}$ = 0.833, so the cooling alone shrinks the volume to 83% of its size."
           },
           {
             "say": "What is the final volume?",
@@ -1117,7 +1117,7 @@
             }
           ],
           "answer": "c",
-          "explanation": "n = PV / RT = (1.00 x 2.46) / (0.0821 x 300) = 0.100 mol."
+          "explanation": "n = $\\frac{PV}{RT}$ = $\\frac{1.00 \\times 2.46}{0.0821 \\times 300}$ = 0.100 mol."
         },
         {
           "id": "q3-ideal#b2",
@@ -1142,14 +1142,14 @@
             }
           ],
           "answer": "a",
-          "explanation": "Equal volumes at the same T and P hold equal moles. A mole of CO₂ has the greater mass, so a given volume of CO₂ weighs more."
+          "explanation": "Equal volumes at the same T and P hold equal moles. A mole of $\\ce{CO2}$ has the greater mass, so a given volume of $\\ce{CO2}$ weighs more."
         }
       ],
       "worked": {
         "id": "q3-ideal#w",
         "quest": "q3-ideal",
         "title": "Identifying a Gas from a Sealed Sample",
-        "setup": "A flask of 0.250 L holds 0.440 g of a gas at 100 kPa and 27 °C. The gas is one of CH₄ (16.0 g/mol), N₂ (28.0 g/mol), CO₂ (44.0 g/mol) or Cl₂ (71.0 g/mol). Which is it? (R = 8.314 kPa L/mol K)",
+        "setup": "A flask of 0.250 L holds 0.440 g of a gas at 100 kPa and $27^\\circ\\text{C}$. The gas is one of $\\ce{CH4}$ (16.0 g/mol), $\\ce{N2}$ (28.0 g/mol), $\\ce{CO2}$ (44.0 g/mol) or $\\ce{Cl2}$ (71.0 g/mol). Which is it? (R = 8.314 kPa L/mol K)",
         "steps": [
           {
             "say": "Write the temperature in kelvin, using 273 as the offset.",
@@ -1167,8 +1167,8 @@
             "calc": "100*0.250/(8.314*300)",
             "unit": "mol",
             "tol": 0.005,
-            "hint": "n = PV / RT with P in kPa, V in L.",
-            "explain": "n = (100 x 0.250) / (8.314 x 300) = 0.0100 mol."
+            "hint": "n = $\\frac{PV}{RT}$ with P in kPa, V in L.",
+            "explain": "n = $\\frac{100 \\times 0.250}{8.314 \\times 300}$ = 0.0100 mol."
           },
           {
             "say": "What is the molar mass of the gas?",
@@ -1178,7 +1178,7 @@
             "unit": "g/mol",
             "tol": 0.005,
             "hint": "Molar mass is mass divided by moles.",
-            "explain": "0.440 / 0.01002 = 43.9 g/mol."
+            "explain": "$\\frac{0.440}{0.01002}$ = 43.9 g/mol."
           },
           {
             "say": "Which gas is it?",
@@ -1186,24 +1186,24 @@
             "options": [
               {
                 "id": "a",
-                "label": "CH₄"
+                "label": "$\\ce{CH4}$"
               },
               {
                 "id": "b",
-                "label": "N₂"
+                "label": "$\\ce{N2}$"
               },
               {
                 "id": "c",
-                "label": "CO₂"
+                "label": "$\\ce{CO2}$"
               },
               {
                 "id": "d",
-                "label": "Cl₂"
+                "label": "$\\ce{Cl2}$"
               }
             ],
             "answer": "c",
             "hint": "Compare with the four molar masses.",
-            "explain": "43.9 g/mol matches CO₂ at 44.0."
+            "explain": "43.9 g/mol matches $\\ce{CO2}$ at 44.0."
           },
           {
             "say": "What is the density of the gas in the flask?",
@@ -1212,7 +1212,7 @@
             "calc": "0.440/0.250",
             "unit": "g/L",
             "hint": "Mass divided by volume.",
-            "explain": "0.440 g / 0.250 L = 1.76 g/L."
+            "explain": "$\\frac{0.440\\,\\text{g}}{0.250\\,\\text{L}}$ = 1.76 g/L."
           }
         ],
         "finish": "The gas law turns pressure, volume and temperature into moles. Dividing the mass by the moles gives the molar mass, which identifies the gas."
@@ -1275,7 +1275,7 @@
         "id": "q4-mixtures#w",
         "quest": "q4-mixtures",
         "title": "Hydrogen Collected Over Water",
-        "setup": "A student reacts 0.654 g of zinc (65.4 g/mol) with acid, giving one mole of hydrogen gas for each mole of zinc. The hydrogen is collected over water at 25 °C (298 K) with a total pressure of 101.3 kPa. The water vapor pressure at 25 °C is 3.2 kPa. What volume of gas is collected? (R = 8.314 kPa L/mol K)",
+        "setup": "A student reacts 0.654 g of zinc (65.4 g/mol) with acid, giving one mole of hydrogen gas for each mole of zinc. The hydrogen is collected over water at $25^\\circ\\text{C}$ (298 K) with a total pressure of 101.3 kPa. The water vapor pressure at $25^\\circ\\text{C}$ is 3.2 kPa. What volume of gas is collected? (R = 8.314 kPa L/mol K)",
         "steps": [
           {
             "say": "How many moles of zinc react?",
@@ -1284,7 +1284,7 @@
             "calc": "0.654/65.4",
             "unit": "mol",
             "hint": "Moles = mass / molar mass.",
-            "explain": "0.654 / 65.4 = 0.0100 mol."
+            "explain": "$\\frac{0.654}{65.4}$ = 0.0100 mol."
           },
           {
             "say": "How many moles of hydrogen form?",
@@ -1311,8 +1311,8 @@
             "calc": "0.0100*8.314*298/98.1",
             "unit": "L",
             "tol": 0.005,
-            "hint": "V = nRT / P using the hydrogen's own pressure.",
-            "explain": "V = (0.0100 x 8.314 x 298) / 98.1 = 0.253 L."
+            "hint": "V = $\\frac{nRT}{P}$ using the hydrogen's own pressure.",
+            "explain": "V = $\\frac{0.0100 \\times 8.314 \\times 298}{98.1}$ = 0.253 L."
           },
           {
             "say": "A student wrongly used 101.3 kPa in that step. How would the volume change?",
@@ -1337,7 +1337,7 @@
             ],
             "answer": "a",
             "hint": "A higher pressure compresses the same moles into less volume.",
-            "explain": "V = nRT / P, so a larger P gives a smaller V. The hydrogen's partial pressure is only 98.1 kPa."
+            "explain": "V = $\\frac{nRT}{P}$, so a larger P gives a smaller V. The hydrogen's partial pressure is only 98.1 kPa."
           }
         ],
         "finish": "A gas over water is a mixture, so subtract the vapor pressure before using the gas law for the dry gas."
@@ -1393,7 +1393,7 @@
             }
           ],
           "answer": "a",
-          "explanation": "Rate goes as 1 / √(molar mass). Methane is 4 times heavier, so helium effuses √4 = 2 times faster."
+          "explanation": "Rate goes as 1 / $\\sqrt{\\text{molar mass}}$. Methane is 4 times heavier, so helium effuses $\\sqrt{4}$ = 2 times faster."
         }
       ],
       "worked": {
@@ -1403,23 +1403,23 @@
         "setup": "An unknown gas effuses at 0.707 times the rate of oxygen (32.0 g/mol) at the same temperature. Oxygen takes 60.0 s to effuse out of a chamber. Identify the gas and find its time. (R = 8.314 J/mol K)",
         "steps": [
           {
-            "say": "What is the root-mean-square speed of oxygen at 300 K? Use u = √(3RT / M) with M in kg/mol.",
+            "say": "What is the root-mean-square speed of oxygen at 300 K? Use u = $\\sqrt{\\frac{3RT}{M}}$ with M in kg/mol.",
             "kind": "number",
             "answer": 483.6,
             "calc": "Math.sqrt(3*8.314*300/0.0320)",
             "unit": "m/s",
             "tol": 0.005,
             "hint": "Molar mass of oxygen is 0.0320 kg/mol.",
-            "explain": "u = √(3 x 8.314 x 300 / 0.0320) = 484 m/s."
+            "explain": "u = $\\sqrt{\\frac{3 \\times 8.314 \\times 300}{0.0320}}$ = 484 m/s."
           },
           {
-            "say": "Graham's law: M(unknown) / M(O₂) = (rate of O₂ / rate of unknown)². What is the right-hand side?",
+            "say": "Graham's law: M(unknown) / $M(\\ce{O2})$ = (rate of $\\ce{O2}$ / rate of unknown)². What is the right-hand side?",
             "kind": "number",
             "answer": 2,
             "calc": "(1/0.707)^2",
             "tol": 0.01,
-            "hint": "The rate of O₂ divided by the rate of the unknown is 1 / 0.707.",
-            "explain": "(1 / 0.707)² = 2.00."
+            "hint": "The rate of $\\ce{O2}$ divided by the rate of the unknown is 1 / 0.707.",
+            "explain": "$\\left(\\frac{1}{0.707}\\right)^{2}$ = 2.00."
           },
           {
             "say": "What is the molar mass of the unknown gas?",
@@ -1437,24 +1437,24 @@
             "options": [
               {
                 "id": "a",
-                "label": "SO₂"
+                "label": "$\\ce{SO2}$"
               },
               {
                 "id": "b",
-                "label": "CO₂"
+                "label": "$\\ce{CO2}$"
               },
               {
                 "id": "c",
-                "label": "Cl₂"
+                "label": "$\\ce{Cl2}$"
               },
               {
                 "id": "d",
-                "label": "NO₂"
+                "label": "$\\ce{NO2}$"
               }
             ],
             "answer": "a",
             "hint": "Add atomic masses: S is 32.1, O is 16.0.",
-            "explain": "SO₂ has a molar mass of 32.1 + 2(16.0) = 64.1 g/mol."
+            "explain": "$\\ce{SO2}$ has a molar mass of 32.1 + 2(16.0) = 64.1 g/mol."
           },
           {
             "say": "How long does the unknown take to effuse out of the same chamber?",
@@ -1464,7 +1464,7 @@
             "unit": "s",
             "tol": 0.005,
             "hint": "It is slower, so its time is the oxygen time divided by 0.707.",
-            "explain": "60.0 / 0.707 = 84.9 s."
+            "explain": "$\\frac{60.0}{0.707}$ = 84.9 s."
           }
         ],
         "finish": "Heavier molecules move more slowly, so Graham's law turns a measured rate into a molar mass."
@@ -1504,23 +1504,23 @@
           "options": [
             {
               "id": "a",
-              "label": "NH₃"
+              "label": "$\\ce{NH3}$"
             },
             {
               "id": "b",
-              "label": "CO₂"
+              "label": "$\\ce{CO2}$"
             },
             {
               "id": "c",
-              "label": "H₂O vapor"
+              "label": "$\\ce{H2O}$ vapor"
             },
             {
               "id": "d",
-              "label": "H₂"
+              "label": "$\\ce{H2}$"
             }
           ],
           "answer": "d",
-          "explanation": "Hydrogen has small particles that pull on each other very weakly. NH₃ and H₂O attract each other strongly, and CO₂ is larger and more attractive."
+          "explanation": "Hydrogen has small particles that pull on each other very weakly. $\\ce{NH3}$ and $\\ce{H2O}$ attract each other strongly, and $\\ce{CO2}$ is larger and more attractive."
         }
       ]
     },
@@ -1549,7 +1549,7 @@
             }
           ],
           "answer": "b",
-          "explanation": "P = nRT / V = (2.0 x 8.314 x 300) / 10 = 499 kPa."
+          "explanation": "P = $\\frac{nRT}{V}$ = $\\frac{2.0 \\times 8.314 \\times 300}{10}$ = 499 kPa."
         },
         {
           "id": "boss-compressor#b2",
@@ -1574,7 +1574,7 @@
             }
           ],
           "answer": "d",
-          "explanation": "d = PM / RT = (100 x 28.0) / (8.314 x 300) = 1.12 g/L."
+          "explanation": "d = $\\frac{PM}{RT}$ = $\\frac{100 \\times 28.0}{8.314 \\times 300}$ = 1.12 g/L."
         }
       ],
       "worked": {
@@ -1599,8 +1599,8 @@
             "calc": "0.5*8.314*300/10.0",
             "unit": "kPa",
             "tol": 0.005,
-            "hint": "P = nRT / V with all the moles.",
-            "explain": "P = (0.50 x 8.314 x 300) / 10.0 = 125 kPa."
+            "hint": "P = $\\frac{nRT}{V}$ with all the moles.",
+            "explain": "P = $\\frac{0.50 \\times 8.314 \\times 300}{10.0}$ = 125 kPa."
           },
           {
             "say": "What is the partial pressure of the oxygen?",
@@ -1610,7 +1610,7 @@
             "unit": "kPa",
             "tol": 0.005,
             "hint": "Mole fraction of oxygen times total pressure.",
-            "explain": "(0.10 / 0.50) x 124.7 = 24.9 kPa."
+            "explain": "$\\left(\\frac{0.10}{0.50}\\right)$ x 124.7 = 24.9 kPa."
           },
           {
             "say": "What is the mass of gas in the cylinder?",
@@ -1628,7 +1628,7 @@
             "calc": "14.4/10.0",
             "unit": "g/L",
             "hint": "Mass / volume.",
-            "explain": "14.4 / 10.0 = 1.44 g/L."
+            "explain": "$\\frac{14.4}{10.0}$ = 1.44 g/L."
           },
           {
             "say": "The cylinder is heated to 600 K. What is the new total pressure?",
@@ -1638,7 +1638,7 @@
             "unit": "kPa",
             "tol": 0.005,
             "hint": "Volume and moles are fixed, so pressure doubles with kelvin temperature.",
-            "explain": "P = (0.50 x 8.314 x 600) / 10.0 = 249 kPa, twice the value at 300 K."
+            "explain": "P = $\\frac{0.50 \\times 8.314 \\times 600}{10.0}$ = 249 kPa, twice the value at 300 K."
           },
           {
             "say": "At 600 K, which gas has the faster average particles?",

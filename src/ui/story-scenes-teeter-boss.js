@@ -74,7 +74,7 @@ function tipperOpen(ctx, w, h, t) {
       text(ctx, title, cx, h * 0.14 + 22, { size: 19, color: C.dust, weight: 700 });
       bar(ctx, cx - 50, base, 'butane', now.A, 1, A_INK);
       bar(ctx, cx + 50, base, 'isobutane', now.B, 1, B_INK);
-      text(ctx, `isobutane ÷ butane = ${fmtNum(systemRatio(AB, now), 3)}`, cx, h * 0.84, { size: 20, color: C.amber, weight: 700 });
+      text(ctx, `$\\frac{\\text{isobutane}}{\\text{butane}} = ${fmtNum(systemRatio(AB, now), 3)}$`, cx, h * 0.84, { size: 20, color: C.amber, weight: 700 });
     });
     return;
   }

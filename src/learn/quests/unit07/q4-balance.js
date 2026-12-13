@@ -75,7 +75,7 @@ const PROPANE_COEFS = smallestCoefs(EQ_PROPANE);
 const WATER_COEFS = smallestCoefs(EQ_WATER);
 const O_ROW = atomLedger(parseEquation(EQ_WATER)).rows.find(r => r.el === 'O');
 
-const GUESS = { chg: 'Change the small number in H₂O', front: 'Put a number in front of a formula', add: 'Add a separate O atom on the right' };
+const GUESS = { chg: 'Change the small number in $\\ce{H2O}$', front: 'Put a number in front of a formula', add: 'Add a separate O atom on the right' };
 
 /* ------------------------------------------------------------------
    HELPERS
@@ -108,7 +108,7 @@ export const STAGES = [
         fx: 'bd',
         body: 'A chemical equation records a reaction: reactants go before the arrow, and products go after it. The particle view draws the exact molecules in the equation.'
       },
-      prompt: 'In H₂ + O₂ → H₂O, how many oxygen atoms appear before and after the arrow?',
+      prompt: 'In $\\ce{H2 + O2 -> H2O}$, how many oxygen atoms appear before and after the arrow?',
       widget,
       table: potTable({ fixtures: [...b.fixtures, tallyFixture('tally', { x: 39, y: 40 })], zones: { slots: [] } }),
       hints: [
@@ -124,7 +124,7 @@ export const STAGES = [
         return { ok: true };
       },
       reward: {
-        log: 'H₂ + O₂ → H₂O shows 2 oxygen atoms before and 1 after.',
+        log: '$\\ce{H2 + O2 -> H2O}$ shows 2 oxygen atoms before and 1 after.',
         title: 'Reactants and Products',
         body: 'There are 2 oxygen atoms in the reactants and 1 in the product. Atoms cannot disappear, so this chemical equation does not match yet.'
       }
@@ -137,11 +137,11 @@ export const STAGES = [
     title: 'A Way to Agree',
     choice: { slot: 'guess', options: ['chg', 'front', 'add'] },
     predict: true,
-    prompt: 'How can you make the oxygen atoms match on both sides of H₂ + O₂ → H₂O?',
+    prompt: 'How can you make the oxygen atoms match on both sides of $\\ce{H2 + O2 -> H2O}$?',
     widget,
     table: potTable({
       pieces: Object.entries(GUESS).map(([id, label], i) => stmt(id, label, { x: 24 + (i % 2) * 44, y: 12 + Math.floor(i / 2) * 18 })),
-      fixtures: [plaqueFixture('eq', 'Equation', { x: 116, y: 12 }, ['H₂ + O₂ → H₂O'], { w: 50 })],
+      fixtures: [plaqueFixture('eq', 'Equation', { x: 116, y: 12 }, ['$\\ce{H2 + O2 -> H2O}$'], { w: 50 })],
       zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 116, y: 38 }, size: { w: 42, h: 16 } }] }
     }),
     hints: [
@@ -208,9 +208,9 @@ export const STAGES = [
               ? 'Adding a loose oxygen atom would change what the reaction produces. '
               : '';
         return {
-          log: '2 H₂ + O₂ → 2 H₂O agrees; H₂ + O₂ → H₂O₂ is a different molecule.',
+          log: '$\\ce{2 H2 + O2 -> 2 H2O}$ agrees; $\\ce{H2 + O2 -> H2O2}$ is a different molecule.',
           title: 'The Coefficient',
-          body: `${verdict}2 H₂ + O₂ → 2 H₂O. Coefficients change how many molecules you have without changing the substance; changing a subscript makes a different compound.`
+          body: `${verdict}$\\ce{2 H2 + O2 -> 2 H2O}$. Coefficients change how many molecules you have without changing the substance; changing a subscript makes a different compound.`
         };
       }
     };
@@ -224,28 +224,28 @@ export const STAGES = [
       title: 'Worked Example: First Atom',
       briefing: {
         speaker: SPEAKER,
-        body: 'Start with the largest molecule at coefficient 1, and balance first any atom that appears in only one substance on each side. Here 1 CH₄ already matches 1 CO₂ for carbon, and hydrogen appears only in CH₄ and H₂O.'
+        body: 'Start with the largest molecule at coefficient 1, and balance first any atom that appears in only one substance on each side. Here $1\\,\\ce{CH4}$ already matches $1\\,\\ce{CO2}$ for carbon, and hydrogen appears only in $\\ce{CH4}$ and $\\ce{H2O}$.'
       },
-      prompt: 'In CH₄ + O₂ → CO₂ + H₂O, what coefficient of H₂O makes hydrogen match on both sides?',
+      prompt: 'In $\\ce{CH4 + O2 -> CO2 + H2O}$, what coefficient of $\\ce{H2O}$ makes hydrogen match on both sides?',
       widget,
       table: potTable({ fixtures: b.fixtures, zones: { slots: [] } }),
       hints: [
-        'Look at the H row in the atom ledger and the + / − buttons on H₂O.',
-        'Count the hydrogen atoms in 1 CH₄ on the left, then raise H₂O until the right side has the same number.',
-        'Count the hydrogen atoms one CH₄ brings, and how many each H₂O can carry away.'
+        'Look at the H row in the atom ledger and the + / − buttons on $\\ce{H2O}$.',
+        'Count the hydrogen atoms in $1\\,\\ce{CH4}$ on the left, then raise $\\ce{H2O}$ until the right side has the same number.',
+        'Count the hydrogen atoms one $\\ce{CH4}$ brings, and how many each $\\ce{H2O}$ can carry away.'
       ],
       check(state) {
         const t = state.table;
         const r = board(t);
-        if (untouched(r)) return { ok: false, notYet: true, msg: 'Click + on H₂O to raise its count.' };
+        if (untouched(r)) return { ok: false, notYet: true, msg: 'Click + on $\\ce{H2O}$ to raise its count.' };
         const hRow = ledgerRead(t, 'led').rows.find(row => row.el === 'H');
         if (hRow.left !== hRow.right) return { ok: false, msg: countsMsg(hRow) };
         return { ok: true };
       },
       reward: {
-        log: '2 H₂O gives 4 hydrogen atoms on each side, matching 1 CH₄.',
+        log: '$\\ce{2 H2O}$ gives 4 hydrogen atoms on each side, matching $1\\,\\ce{CH4}$.',
         title: 'Single-Molecule Atoms First',
-        body: 'Setting H₂O to 2 balances hydrogen (4 = 4) without changing carbon (1 = 1). Next, balance oxygen last since it appears in both products.'
+        body: 'Setting $\\ce{H2O}$ to 2 balances hydrogen (4 = 4) without changing carbon (1 = 1). Next, balance oxygen last since it appears in both products.'
       }
     };
   })(),
@@ -259,27 +259,27 @@ export const STAGES = [
       briefing: {
         speaker: SPEAKER,
         fx: 'bd',
-        body: 'Carbon (1 = 1) and hydrogen (4 = 4) are now balanced. Oxygen appears in both CO₂ and H₂O on the right, so adjusting O₂ last balances oxygen without changing C or H.'
+        body: 'Carbon (1 = 1) and hydrogen (4 = 4) are now balanced. Oxygen appears in both $\\ce{CO2}$ and $\\ce{H2O}$ on the right, so adjusting $\\ce{O2}$ last balances oxygen without changing C or H.'
       },
-      prompt: 'In CH₄ + O₂ → CO₂ + 2 H₂O, what coefficient of O₂ makes oxygen match on both sides?',
+      prompt: 'In $\\ce{CH4 + O2 -> CO2 + 2 H2O}$, what coefficient of $\\ce{O2}$ makes oxygen match on both sides?',
       widget,
       table: potTable({ fixtures: b.fixtures, zones: { slots: [] } }),
       hints: [
-        'Look at the O row in the atom ledger and the + / − buttons on O₂.',
-        'Count the total oxygen atoms on the right across CO₂ and 2 H₂O, then raise O₂ to match.',
-        'Count every oxygen atom on the right, across both products, and how many each O₂ supplies.'
+        'Look at the O row in the atom ledger and the + / − buttons on $\\ce{O2}$.',
+        'Count the total oxygen atoms on the right across $\\ce{CO2}$ and $\\ce{2 H2O}$, then raise $\\ce{O2}$ to match.',
+        'Count every oxygen atom on the right, across both products, and how many each $\\ce{O2}$ supplies.'
       ],
       check(state) {
         const t = state.table;
         const r = board(t);
-        if (untouched(r)) return { ok: false, notYet: true, msg: 'Click + on O₂ to raise its count.' };
+        if (untouched(r)) return { ok: false, notYet: true, msg: 'Click + on $\\ce{O2}$ to raise its count.' };
         const miss = ledgerMiss(t);
         return miss ? { ok: false, msg: miss } : { ok: true };
       },
       reward: {
-        log: 'CH₄ + 2 O₂ → CO₂ + 2 H₂O is balanced.',
+        log: '$\\ce{CH4 + 2 O2 -> CO2 + 2 H2O}$ is balanced.',
         title: 'Balancing Strategy',
-        body: 'CH₄ + 2 O₂ → CO₂ + 2 H₂O. Always start with the largest species at 1, balance atoms found in only one molecule per side first, and save multi-molecule atoms like O₂ for last.'
+        body: '$\\ce{CH4 + 2 O2 -> CO2 + 2 H2O}$. Always start with the largest species at 1, balance atoms found in only one molecule per side first, and save multi-molecule atoms like $\\ce{O2}$ for last.'
       }
     };
   })(),
@@ -313,9 +313,9 @@ export const STAGES = [
         return { ok: true };
       },
       reward: {
-        log: 'The furnace equation: Fe₂O₃ + 3 CO → 2 Fe + 3 CO₂.',
+        log: 'The furnace equation: $\\ce{Fe2O3 + 3 CO -> 2 Fe + 3 CO2}$.',
         title: 'The Furnace Equation',
-        body: 'Fe₂O₃ + 3 CO → 2 Fe + 3 CO₂. The leftover carbon monoxide (CO) did not react, so it is left out of the equation.'
+        body: '$\\ce{Fe2O3 + 3 CO -> 2 Fe + 3 CO2}$. The leftover carbon monoxide ($\\ce{CO}$) did not react, so it is left out of the equation.'
       }
     };
   })(),
@@ -327,7 +327,7 @@ export const STAGES = [
     return {
       id: 's5-states',
       title: 'Which State',
-      prompt: 'In 2 Na + 2 H₂O → 2 NaOH + H₂, what physical state is each substance in?',
+      prompt: 'In $\\ce{2 Na + 2 H2O -> 2 NaOH + H2}$, what physical state is each substance in?',
       widget,
       table: potTable({
         pieces: order.map((s, i) => stateTile(`t_${s}`, s, { x: 11 + i * 19.5, y: 54 })),
@@ -353,7 +353,7 @@ export const STAGES = [
         return { ok: true };
       },
       reward: {
-        log: '2 Na(s) + 2 H₂O(l) → 2 NaOH(aq) + H₂(g).',
+        log: '$\\ce{2 Na(s) + 2 H2O(l) -> 2 NaOH(aq) + H2(g)}$.',
         title: 'State Symbols',
         body: 'A state symbol in parentheses shows each state: (s) solid, (l) liquid, (g) gas, and (aq) dissolved in water.'
       }
@@ -366,13 +366,13 @@ export const STAGES = [
     return {
       id: 's6-propane',
       title: 'Propane',
-      prompt: 'Which coefficients balance propane burning in oxygen (C₃H₈ + O₂ → CO₂ + H₂O)?',
+      prompt: 'Which coefficients balance propane burning in oxygen ($\\ce{C3H8 + O2 -> CO2 + H2O}$)?',
       widget,
       table: potTable({ fixtures: b.fixtures, zones: { slots: [] } }),
       hints: [
         'Look at the carbon, hydrogen, and oxygen atoms on each side of the particle view.',
-        'Start with the largest species (C₃H₈) at 1, then balance carbon and hydrogen before setting O₂ last.',
-        'Balance carbon first, then hydrogen, and count total oxygen on the right to set O₂ last.'
+        'Start with the largest species ($\\ce{C3H8}$) at 1, then balance carbon and hydrogen before setting $\\ce{O2}$ last.',
+        'Balance carbon first, then hydrogen, and count total oxygen on the right to set $\\ce{O2}$ last.'
       ],
       check(state) {
         const t = state.table;
@@ -382,9 +382,9 @@ export const STAGES = [
         return miss ? { ok: false, msg: miss } : { ok: true };
       },
       reward: {
-        log: 'C₃H₈ + 5 O₂ → 3 CO₂ + 4 H₂O.',
+        log: '$\\ce{C3H8 + 5 O2 -> 3 CO2 + 4 H2O}$.',
         title: 'Burning Propane',
-        body: 'C₃H₈ + 5 O₂ → 3 CO₂ + 4 H₂O. Because oxygen appears in both products, balancing it last keeps the other counts unchanged.'
+        body: '$\\ce{C3H8 + 5 O2 -> 3 CO2 + 4 H2O}$. Because oxygen appears in both products, balancing it last keeps the other counts unchanged.'
       }
     };
   })(),
@@ -397,15 +397,15 @@ export const STAGES = [
       title: 'Polyatomic Ions',
       briefing: {
         speaker: SPEAKER,
-        body: 'OH⁻ and PO₄³⁻ are polyatomic ions: groups of bonded atoms that stay together as one unit through this reaction. Count each as one unit, and count water as H joined to OH.'
+        body: '$\\ce{OH-}$ and $\\ce{PO4^{3-}}$ are polyatomic ions: groups of bonded atoms that stay together as one unit through this reaction. Count each as one unit, and count water as H joined to $\\ce{OH}$.'
       },
-      prompt: 'Counting each polyatomic ion (OH, PO₄) as one unit that does not split apart, which coefficients balance this equation?',
+      prompt: 'Counting each polyatomic ion ($\\ce{OH}$, $\\ce{PO4}$) as one unit that does not split apart, which coefficients balance this equation?',
       widget,
       table: potTable({ fixtures: b.fixtures, zones: { slots: [] } }),
       hints: [
         'Compare the Reactants and Products columns of the ledger for each atom and polyatomic ion.',
-        'Look at Ca and the intact PO₄ polyatomic ion first, since each appears in only one substance on each side.',
-        'Because neither OH nor PO₄ splits apart in this reaction, match Ca and PO₄ first, then set H₂O to match the remaining H and OH ions.'
+        'Look at $\\ce{Ca}$ and the intact $\\ce{PO4}$ polyatomic ion first, since each appears in only one substance on each side.',
+        'Because neither $\\ce{OH}$ nor $\\ce{PO4}$ splits apart in this reaction, match $\\ce{Ca}$ and $\\ce{PO4}$ first, then set $\\ce{H2O}$ to match the remaining H and $\\ce{OH}$ ions.'
       ],
       check(state) {
         const t = state.table;
@@ -415,9 +415,9 @@ export const STAGES = [
         return miss ? { ok: false, msg: miss } : { ok: true };
       },
       reward: {
-        log: '3 Ca(OH)₂ + 2 H₃PO₄ → Ca₃(PO₄)₂ + 6 H₂O.',
+        log: '$\\ce{3 Ca(OH)2 + 2 H3PO4 -> Ca3(PO4)2 + 6 H2O}$.',
         title: 'Polyatomic Ions',
-        body: 'Because OH and PO₄ are polyatomic ions that do not split apart in this reaction, you can balance each as a single unit: 3 Ca(OH)₂ + 2 H₃PO₄ → Ca₃(PO₄)₂ + 6 H₂O.'
+        body: 'Because $\\ce{OH}$ and $\\ce{PO4}$ are polyatomic ions that do not split apart in this reaction, you can balance each as a single unit: $\\ce{3 Ca(OH)2 + 2 H3PO4 -> Ca3(PO4)2 + 6 H2O}$.'
       }
     };
   })(),
@@ -445,9 +445,9 @@ export const STAGES = [
         return { ok: false, msg: `${r.text} has ${r.counts.P || 0} P and ${r.counts.O || 0} O, and the particle view shows 2 sealed bags after the change. Atoms cannot disappear: 4 P and 10 O went in.` };
       },
       reward: {
-        log: 'P₄ + 5 O₂ → 2 P₂O₅.',
+        log: '$\\ce{P4 + 5 O2 -> 2 P2O5}$.',
         title: 'An Unknown Formula',
-        body: 'Four phosphorus and ten oxygen atoms go in, and two identical bags come out, so each bag holds P₂O₅.'
+        body: 'Four phosphorus and ten oxygen atoms go in, and two identical bags come out, so each bag holds $\\ce{P2O5}$.'
       }
     };
   })()
@@ -462,7 +462,7 @@ export const DEBRIEF = {
   sections: [
     {
       heading: 'What You Found',
-      body: 'A balanced equation has the same number of each atom on both sides, achieved only by adjusting coefficients. Polyatomic ions that do not split apart can be balanced as single units. The furnace reaction is Fe₂O₃ + 3 CO → 2 Fe + 3 CO₂.'
+      body: 'A balanced equation has the same number of each atom on both sides, achieved only by adjusting coefficients. Polyatomic ions that do not split apart can be balanced as single units. The furnace reaction is $\\ce{Fe2O3 + 3 CO -> 2 Fe + 3 CO2}$.'
     }
   ]
 };

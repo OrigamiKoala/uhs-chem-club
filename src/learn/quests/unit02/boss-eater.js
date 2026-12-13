@@ -191,7 +191,7 @@ export const STAGES = [
         hit: 'The shell opens and the eater is left bare in the dark.'
       },
       hints: [
-        'Use ↑ and ↓ to place oxygen\'s remaining four electrons in the 2p orbitals.',
+        'Use $\\uparrow$ and $\\downarrow$ to place oxygen\'s remaining four electrons in the $2p$ orbitals.',
         'Remember how electrons fill orbitals of the same energy before pairing.',
         'Count the electrons that sit alone in their orbital.'
       ],
@@ -201,12 +201,12 @@ export const STAGES = [
         const v = state.table.fixtures.alone.dials.n.value;
         if (!v) return { ok: false, notYet: true, msg: 'Set the marker to the number you found.' };
         if (v === MEASURED.O) return { ok: true };
-        return { ok: false, msg: 'Check how many electrons sit alone in 2p when orbitals fill singly before pairing.' };
+        return { ok: false, msg: 'Check how many electrons sit alone in $2p$ when orbitals fill singly before pairing.' };
       },
       reward: {
-        title: 'Unpaired Electrons in 2p',
-        body: 'In 2p, three electrons sit singly with parallel spins before the fourth pairs up, leaving two unpaired electrons.',
-        log: 'Oxygen has two unpaired electrons in 2p.'
+        title: 'Unpaired Electrons in $2p$',
+        body: 'In $2p$, three electrons sit singly with parallel spins before the fourth pairs up, leaving two unpaired electrons.',
+        log: 'Oxygen has two unpaired electrons in $2p$.'
       }
     };
   })(),

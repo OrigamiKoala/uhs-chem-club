@@ -45,16 +45,16 @@ const widget = { type: 'table', label: 'The bench' };
 const QUEST_KEY = 'unit08/q6-lean';
 
 const GUESS = {
-  more: 'More NH₃: the extra gas raises the pressure',
-  less: 'Less NH₃: the extra gas takes up volume',
-  same: 'The same NH₃: the extra gas changes nothing'
+  more: 'More $\\ce{NH3}$: the extra gas raises the pressure',
+  less: 'Less $\\ce{NH3}$: the extra gas takes up volume',
+  same: 'The same $\\ce{NH3}$: the extra gas changes nothing'
 };
-const SHORT = { more: 'more NH₃', less: 'less NH₃', same: 'the same NH₃' };
+const SHORT = { more: 'more $\\ce{NH3}$', less: 'less $\\ce{NH3}$', same: 'the same $\\ce{NH3}$' };
 
 /** N2 + 3 H2 <-> 2 NH3 at 673 K in a litre, from one mole of N2 and three of H2. */
 const MIX = { N2: 1, H2: 3 };
-const HABER = { rxn: 'haber', mix: MIX, V0: 1, T0: 673, axis: [-7, -1], addSp: 'H2', takeSp: 'NH3', title: 'Vessel: N₂ + 3 H₂ ⇌ 2 NH₃' };
-const NO2 = { rxn: 'n2o4', mix: { N2O4: 0.04 }, V0: 1, T0: 298, axis: [-3, 4], unit: 0.0025, title: 'Vessel 2: N₂O₄ ⇌ 2 NO₂' };
+const HABER = { rxn: 'haber', mix: MIX, V0: 1, T0: 673, axis: [-7, -1], addSp: 'H2', takeSp: 'NH3', title: 'Vessel: $\\ce{N2 + 3 H2 <=> 2 NH3}$' };
+const NO2 = { rxn: 'n2o4', mix: { N2O4: 0.04 }, V0: 1, T0: 298, axis: [-3, 4], unit: 0.0025, title: 'Vessel 2: $\\ce{N2O4 <=> 2 NO2}$' };
 
 const UP = ['Rises', 'Falls', 'No change', ' '];
 const SAME3 = ['Same', 'Less', 'More', ' '];
@@ -94,38 +94,38 @@ export const STAGES = [
   /* ---------------------------------------------------------------- 1 */
   {
     id: 's1-add',
-    title: 'Adding H₂',
+    title: 'Adding $\\ce{H2}$',
     briefing: {
       speaker: 'Vess',
-      body: 'The lower graph counts reactions per second each way, and a ring in the window marks a molecule reacting. Tap the H₂ supply, mark your prediction on the graph or the answer box, then press "Run".'
+      body: 'The lower graph counts reactions per second each way, and a ring in the window marks a molecule reacting. Tap the $\\ce{H2}$ supply, mark your prediction on the graph or the answer box, then press "Run".'
     },
-    prompt: 'After H₂ is added to the vessel at equilibrium, what happens to the amount of N₂?',
+    prompt: 'After $\\ce{H2}$ is added to the vessel at equilibrium, what happens to the amount of $\\ce{N2}$?',
     widget,
     table: pansTable({
       fixtures: [
         { ...vesselFixture('v', { x: 52, y: 39 }, { ...HABER, rates: true, touch: true, answer: { target: 'ans', watch: 'N2', higher: 1, same: 3, lower: 2 }, dials: { add: { name: 'H₂', max: 2, step: 0.5 } } }), props: { ...vesselFixture('v', { x: 52, y: 39 }, { ...HABER, rates: true, touch: true, answer: { target: 'ans', watch: 'N2', higher: 1, same: 3, lower: 2 }, dials: { add: { name: 'H₂', max: 2, step: 0.5 } } }).props, gate: { fixtureDial: 'ans', dial: 'value', start: 4 }, gateMsg: 'Tap the graph or answer box to commit your prediction first, then press "Run".' } },
-        choiceFixture('ans', 'N₂ amount', { x: 127, y: 24 }, { options: UP, start: 4, w: 44, plates: [1, 2, 3] })
+        choiceFixture('ans', '$\\ce{N2}$ amount', { x: 127, y: 24 }, { options: UP, start: 4, w: 44, plates: [1, 2, 3] })
       ]
     }, { h: 78 }),
     hints: [
-      'Look at the Q marker and the N₂ line on the graph after adding H₂ and running the vessel.',
-      'Watch where Q jumps relative to K after H₂ goes in, then press "Run" to follow the N₂ line.',
-      'Compare the N₂ line after it flattens again with its dashed starting level.'
+      'Look at the $Q$ marker and the $\\ce{N2}$ line on the graph after adding $\\ce{H2}$ and running the vessel.',
+      'Watch where $Q$ jumps relative to $K$ after $\\ce{H2}$ goes in, then press "Run" to follow the $\\ce{N2}$ line.',
+      'Compare the $\\ce{N2}$ line after it flattens again with its dashed starting level.'
     ],
     check(state) {
       const t = state.table;
       const v = dialNo(t, 'ans');
-      if (v === 4) return { ok: false, notYet: true, msg: 'Predict on the graph or answer box where N₂ will be at equilibrium.' };
+      if (v === 4) return { ok: false, notYet: true, msg: 'Predict on the graph or answer box where $\\ce{N2}$ will be at equilibrium.' };
       const r = vesselRead(t, 'v');
-      if (!r.changed) return { ok: false, notYet: true, msg: 'Tap the H₂ supply to add H₂ first.' };
-      if (r.t === 0) return { ok: false, notYet: true, msg: 'Press "Run" to let the vessel react after adding H₂.' };
+      if (!r.changed) return { ok: false, notYet: true, msg: 'Tap the $\\ce{H2}$ supply to add $\\ce{H2}$ first.' };
+      if (r.t === 0) return { ok: false, notYet: true, msg: 'Press "Run" to let the vessel react after adding $\\ce{H2}$.' };
       if (v === 2) return { ok: true };
-      return { ok: false, msg: `With ${t.fixtures.v.dials.add.value} mol of H₂ added, N₂ reached equilibrium at ${amt(r.now.n.N2)} mol, down from ${amt(r.base.n.N2)} mol.` };
+      return { ok: false, msg: `With ${t.fixtures.v.dials.add.value} mol of $\\ce{H2}$ added, $\\ce{N2}$ reached equilibrium at ${amt(r.now.n.N2)} mol, down from ${amt(r.base.n.N2)} mol.` };
     },
     reward: {
-      log: 'Adding H₂ made the N₂ amount fall.',
+      log: 'Adding $\\ce{H2}$ made the $\\ce{N2}$ amount fall.',
       title: 'More of One Reactant',
-      body: 'Adding H₂ dropped Q below K, so the vessel made more NH₃—using up N₂—until Q returned to K.'
+      body: 'Adding $\\ce{H2}$ dropped $Q$ below $K$, so the vessel made more $\\ce{NH3}$—using up $\\ce{N2}$—until $Q$ returned to $K$.'
     }
   },
 
@@ -144,7 +144,7 @@ export const STAGES = [
     hints: [
       'Look at the total molecule count in the vessel window before and after compressing.',
       'Compare the total particle count at equilibrium with the count before compression.',
-      'Watch Q against K after compressing, and check which side of N₂ + 3 H₂ ⇌ 2 NH₃ has fewer gas molecules.'
+      'Watch $Q$ against $K$ after compressing, and check which side of $\\ce{N2 + 3 H2 <=> 2 NH3}$ has fewer gas molecules.'
     ],
     check(state) {
       const t = state.table;
@@ -160,7 +160,7 @@ export const STAGES = [
     reward: {
       log: 'Compressing the vessel left fewer gas molecules.',
       title: 'Less Volume',
-      body: 'Halving the volume dropped Q below K, so the vessel made more NH₃: four gas molecules became two, lowering the total count.'
+      body: 'Halving the volume dropped $Q$ below $K$, so the vessel made more $\\ce{NH3}$: four gas molecules became two, lowering the total count.'
     }
   },
 
@@ -171,7 +171,7 @@ export const STAGES = [
     choice: { slot: 'guess', options: ['more', 'less', 'same'] },
     // A PREDICT STAGE: the vessel is not on the table. The guess is made here and comes back with the test.
     predict: true,
-    prompt: 'If argon (an unreactive gas) is added at fixed volume, what happens to the amount of NH₃?',
+    prompt: 'If argon (an unreactive gas) is added at fixed volume, what happens to the amount of $\\ce{NH3}$?',
     widget,
     table: pansTable({
       pieces: [note('more', GUESS.more, { x: 26, y: 16 }), note('less', GUESS.less, { x: 76, y: 16 }), note('same', GUESS.same, { x: 126, y: 16 })],
@@ -180,7 +180,7 @@ export const STAGES = [
     }, { h: 78 }),
     hints: [
       'Look at the argon gas animation and the fixed volume of the vessel.',
-      'Think about whether adding argon changes the individual pressures of N₂, H₂, or NH₃.',
+      'Think about whether adding argon changes the individual pressures of $\\ce{N2}$, $\\ce{H2}$, or $\\ce{NH3}$.',
       'Decide if an unreactive gas at fixed volume changes the concentrations of the reacting gases.'
     ],
     check(state) {
@@ -205,37 +205,37 @@ export const STAGES = [
     title: 'Argon Added',
     get prompt() {
       const g = recall(QUEST_KEY);
-      return g && SHORT[g] ? `You predicted ${SHORT[g]}. After argon is added, what happens to the amount of NH₃?` : 'After argon is added, what happens to the amount of NH₃?';
+      return g && SHORT[g] ? `You predicted ${SHORT[g]}. After argon is added, what happens to the amount of $\\ce{NH3}$?` : 'After argon is added, what happens to the amount of $\\ce{NH3}$?';
     },
     widget,
     table: pansTable({
       fixtures: [
         vesselFixture('v', { x: 52, y: 39 }, { ...HABER, rates: true, cap2: 'pressure', touch: true, answer: { target: 'ans', watch: 'NH3', higher: 1, same: 3, lower: 2 }, dials: { inert: { max: 2, step: 0.5 } } }),
-        choiceFixture('ans', 'NH₃ amount', { x: 127, y: 24 }, { options: UP, start: 4, w: 44, plates: [1, 2, 3] })
+        choiceFixture('ans', '$\\ce{NH3}$ amount', { x: 127, y: 24 }, { options: UP, start: 4, w: 44, plates: [1, 2, 3] })
       ]
     }, { h: 78 }),
     hints: [
-      'Look at the Q marker, total pressure, and NH₃ line after adding argon and running.',
-      'Compare total pressure, the Q marker, and the NH₃ line before and after adding argon.',
-      'Check whether adding argon moved the Q marker off the K line.'
+      'Look at the $Q$ marker, total pressure, and $\\ce{NH3}$ line after adding argon and running.',
+      'Compare total pressure, the $Q$ marker, and the $\\ce{NH3}$ line before and after adding argon.',
+      'Check whether adding argon moved the $Q$ marker off the $K$ line.'
     ],
     check(state) {
       const t = state.table;
       const v = dialNo(t, 'ans');
-      if (v === 4) return { ok: false, notYet: true, msg: 'Predict on the graph or answer box where NH₃ will be at equilibrium.' };
+      if (v === 4) return { ok: false, notYet: true, msg: 'Predict on the graph or answer box where $\\ce{NH3}$ will be at equilibrium.' };
       const r = vesselRead(t, 'v');
       if (!r.changed) return { ok: false, notYet: true, msg: 'Tap the argon supply to add argon first.' };
       if (r.t === 0) return { ok: false, notYet: true, msg: 'Press "Run" after adding argon.' };
       if (v === 3) return { ok: true };
-      return { ok: false, msg: `Total pressure rose from ${Math.round(leanTotalP(r.rxn, r.base.n, r.base.V, r.base.T))} to ${Math.round(r.now.P)} atm, yet NH₃ stayed at ${amt(r.now.n.NH3)} mol (same as ${amt(r.base.n.NH3)} mol before).` };
+      return { ok: false, msg: `Total pressure rose from ${Math.round(leanTotalP(r.rxn, r.base.n, r.base.V, r.base.T))} to ${Math.round(r.now.P)} atm, yet $\\ce{NH3}$ stayed at ${amt(r.now.n.NH3)} mol (same as ${amt(r.base.n.NH3)} mol before).` };
     },
     get reward() {
       const g = recall(QUEST_KEY);
       const verdict = !g || !SHORT[g] ? '' : g === 'same' ? 'Your prediction matched. ' : 'Your prediction did not match. ';
       return {
-        log: 'Argon left the NH₃ amount where it was.',
+        log: 'Argon left the $\\ce{NH3}$ amount where it was.',
         title: 'A Gas That Does Not React',
-        body: `${verdict}Argon raised total pressure, but the partial pressures of N₂, H₂, and NH₃ did not change—so Q stayed on K and nothing shifted.`
+        body: `${verdict}Argon raised total pressure, but the partial pressures of $\\ce{N2}$, $\\ce{H2}$, and $\\ce{NH3}$ did not change—so $Q$ stayed on $K$ and nothing shifted.`
       };
     }
   },
@@ -249,7 +249,7 @@ export const STAGES = [
     widget,
     table: pansTable({
       fixtures: [
-        pickable(vesselFixture('v1', { x: 38, y: 39 }, { ...HABER, rates: true, window: false, w: 70, title: 'Vessel 1: N₂ + 3 H₂ ⇌ 2 NH₃', touch: true, dials: { temp: { min: 673, max: 773, step: 25 } } }), 1, 'ans'),
+        pickable(vesselFixture('v1', { x: 38, y: 39 }, { ...HABER, rates: true, window: false, w: 70, title: 'Vessel 1: $\\ce{N2 + 3 H2 <=> 2 NH3}$', touch: true, dials: { temp: { min: 673, max: 773, step: 25 } } }), 1, 'ans'),
         pickable(vesselFixture('v2', { x: 112, y: 39 }, { ...NO2, rates: true, window: false, w: 70, touch: true, dials: { temp: { min: 298, max: 398, step: 25 } } }), 2, 'ans'),
         hillFixture('h1', { x: 38, y: 93 }, { of: 'v1', h: 30, title: 'Energy hill: Vessel 1' }),
         hillFixture('h2', { x: 112, y: 93 }, { of: 'v2', h: 30, title: 'Energy hill: Vessel 2' }),
@@ -268,13 +268,13 @@ export const STAGES = [
       const a = vesselRead(t, 'v1'); const b = vesselRead(t, 'v2');
       if (!a.changed && !b.changed) return { ok: false, notYet: true, msg: 'Heat both vessels first.' };
       if (v === 2) return { ok: true };
-      const one = (name, r) => (r.changed ? `${name}\'s K changed from ${fmtQ(r.K0)} (${r.base.T} K) to ${fmtQ(r.res.post.K)} (${r.res.post.T} K).` : `${name} has not been heated yet (K = ${fmtQ(r.K0)}).`);
+      const one = (name, r) => (r.changed ? `${name}\'s $K$ changed from ${fmtQ(r.K0)} (${r.base.T} K) to ${fmtQ(r.res.post.K)} (${r.res.post.T} K).` : `${name} has not been heated yet ($K = ${fmtQ(r.K0)}$).`);
       return { ok: false, msg: `${one('Vessel 1', a)} ${one('Vessel 2', b)}` };
     },
     reward: {
-      log: 'Heating lowered K in one vessel and raised it in the other.',
-      title: 'Only Temperature Changes K',
-      body: 'Heating speeds up the taller climb most. For N₂O₄ ⇌ 2 NO₂ that climb is forward and uphill (it absorbs heat), so heating makes more NO₂ and raises K; for NH₃ it is backward.'
+      log: 'Heating lowered $K$ in one vessel and raised it in the other.',
+      title: 'Only Temperature Changes $K$',
+      body: 'Heating speeds up the taller climb most. For $\\ce{N2O4 <=> 2 NO2}$ that climb is forward and uphill (it absorbs heat), so heating makes more $\\ce{NO2}$ and raises $K$; for $\\ce{NH3}$ it is backward.'
     }
   },
 
@@ -293,8 +293,8 @@ export const STAGES = [
       ]
     }, { h: 112 }),
     hints: [
-      'Look at both the final NH₃ levels and the times to equilibrium on Vessel 1 and Vessel 2.',
-      'Compare the final NH₃ amounts and how many seconds each vessel took to reach equilibrium.',
+      'Look at both the final $\\ce{NH3}$ levels and the times to equilibrium on Vessel 1 and Vessel 2.',
+      'Compare the final $\\ce{NH3}$ amounts and how many seconds each vessel took to reach equilibrium.',
       'See whether the iron powder changed where the lines ended or only how fast they got there.'
     ],
     check(state) {
@@ -306,7 +306,7 @@ export const STAGES = [
       if (a.t === 0 || b.t === 0) return { ok: false, notYet: true, msg: `Run Vessel ${a.t === 0 ? 1 : 2} as well.` };
       if (!a.settled || !b.settled) return { ok: false, notYet: true, msg: 'Keep pressing "Run" until both vessels reach equilibrium so you can compare their final amounts.' };
       if (v === 2) return { ok: true };
-      const one = (name, r) => `${name} reached equilibrium at ${amt(r.now.n.NH3)} mol NH₃ in ${r.tick} s.`;
+      const one = (name, r) => `${name} reached equilibrium at ${amt(r.now.n.NH3)} mol $\\ce{NH3}$ in ${r.tick} s.`;
       return { ok: false, msg: `${one('Vessel 1', a)} ${one('Vessel 2', b)}` };
     },
     reward: {
@@ -319,34 +319,34 @@ export const STAGES = [
   /* ---------------------------------------------------------------- 7 */
   {
     id: 's7-take',
-    title: 'Taking NH₃ Out',
-    prompt: 'After removing some NH₃, how does the new equilibrium amount of NH₃ compare with before?',
+    title: 'Taking $\\ce{NH3}$ Out',
+    prompt: 'After removing some $\\ce{NH3}$, how does the new equilibrium amount of $\\ce{NH3}$ compare with before?',
     widget,
     table: pansTable({
       fixtures: [
         vesselFixture('v', { x: 52, y: 39 }, { ...HABER, rates: true, touch: true, answer: { target: 'ans', watch: 'NH3', higher: 3, same: 1, lower: 2 }, dials: { take: { name: 'NH₃', max: 0.5, step: 0.25 } } }),
-        choiceFixture('ans', 'NH₃ amount', { x: 127, y: 24 }, { options: SAME3, start: 4, w: 44, plates: [1, 2, 3] })
+        choiceFixture('ans', '$\\ce{NH3}$ amount', { x: 127, y: 24 }, { options: SAME3, start: 4, w: 44, plates: [1, 2, 3] })
       ]
     }, { h: 78 }),
     hints: [
-      'Look at the NH₃ line relative to its dashed level after removing NH₃ and running.',
-      'Compare the equilibrium NH₃ line against its dashed level from before, and watch Q against K.',
-      'Notice whether the vessel replaces all the removed NH₃ or only part of it.'
+      'Look at the $\\ce{NH3}$ line relative to its dashed level after removing $\\ce{NH3}$ and running.',
+      'Compare the equilibrium $\\ce{NH3}$ line against its dashed level from before, and watch $Q$ against $K$.',
+      'Notice whether the vessel replaces all the removed $\\ce{NH3}$ or only part of it.'
     ],
     check(state) {
       const t = state.table;
       const v = dialNo(t, 'ans');
-      if (v === 4) return { ok: false, notYet: true, msg: 'Choose on the graph or answer box where NH₃ will be at equilibrium.' };
+      if (v === 4) return { ok: false, notYet: true, msg: 'Choose on the graph or answer box where $\\ce{NH3}$ will be at equilibrium.' };
       const r = vesselRead(t, 'v');
-      if (!r.changed) return { ok: false, notYet: true, msg: 'Tap "take out NH₃" first.' };
-      if (r.t === 0) return { ok: false, notYet: true, msg: 'Press "Run" after removing NH₃.' };
+      if (!r.changed) return { ok: false, notYet: true, msg: 'Tap "take out $\\ce{NH3}$" first.' };
+      if (r.t === 0) return { ok: false, notYet: true, msg: 'Press "Run" after removing $\\ce{NH3}$.' };
       if (v === 2) return { ok: true };
-      return { ok: false, msg: `After removing ${t.fixtures.v.dials.take.value} mol of NH₃, compare the final NH₃ line with its dashed starting level.` };
+      return { ok: false, msg: `After removing ${t.fixtures.v.dials.take.value} mol of $\\ce{NH3}$, compare the final $\\ce{NH3}$ line with its dashed starting level.` };
     },
     reward: {
-      log: 'Taking NH₃ out left the vessel at equilibrium with less NH₃ than before.',
+      log: 'Taking $\\ce{NH3}$ out left the vessel at equilibrium with less $\\ce{NH3}$ than before.',
       title: 'Taking a Product Out',
-      body: 'Removing NH₃ dropped Q below K, so the vessel made more NH₃—though less than was removed. Continuously draining product keeps a reaction making more.'
+      body: 'Removing $\\ce{NH3}$ dropped $Q$ below $K$, so the vessel made more $\\ce{NH3}$—though less than was removed. Continuously draining product keeps a reaction making more.'
     }
   },
 
@@ -358,26 +358,26 @@ export const STAGES = [
     widget,
     table: pansTable({
       pieces: [
-        chip('c-addN2', 'Add N₂', { x: 96, y: 9 }),
-        chip('c-addNH3', 'Add NH₃', { x: 128, y: 9 }),
+        chip('c-addN2', 'Add $\\ce{N2}$', { x: 96, y: 9 }),
+        chip('c-addNH3', 'Add $\\ce{NH3}$', { x: 128, y: 9 }),
         chip('c-expand', 'Expand', { x: 96, y: 26 }),
         chip('c-helium', 'Add helium', { x: 128, y: 26 })
       ],
       fixtures: [
-        vesselFixture('q', { x: 36, y: 30 }, { ...HABER, window: false, w: 66, dials: {}, title: 'Vessel: N₂ + 3 H₂ ⇌ 2 NH₃' })
+        vesselFixture('q', { x: 36, y: 30 }, { ...HABER, window: false, w: 66, dials: {}, title: 'Vessel: $\\ce{N2 + 3 H2 <=> 2 NH3}$' })
       ],
       zones: {
         trays: [
-          { id: 'more', label: 'Makes more NH₃', at: { x: 84, y: 49 }, size: { w: 25, h: 21 }, cell: 24, cellH: 10 },
+          { id: 'more', label: 'Makes more $\\ce{NH3}$', at: { x: 84, y: 49 }, size: { w: 25, h: 21 }, cell: 24, cellH: 10 },
           { id: 'same', label: 'No shift', at: { x: 110, y: 49 }, size: { w: 25, h: 21 }, cell: 24, cellH: 10 },
-          { id: 'less', label: 'Makes less NH₃', at: { x: 136, y: 49 }, size: { w: 25, h: 21 }, cell: 24, cellH: 10 }
+          { id: 'less', label: 'Makes less $\\ce{NH3}$', at: { x: 136, y: 49 }, size: { w: 25, h: 21 }, cell: 24, cellH: 10 }
         ]
       }
     }),
     hints: [
-      'Look at the reaction N₂ + 3 H₂ ⇌ 2 NH₃ and the Q/K scale on the vessel.',
-      'For each change, check whether Q drops below K, rises above K, or stays equal to K.',
-      'Use N₂ + 3 H₂ ⇌ 2 NH₃ (4 gas molecules → 2) to see which way each change shifts Q.'
+      'Look at the reaction $\\ce{N2 + 3 H2 <=> 2 NH3}$ and the $Q/K$ scale on the vessel.',
+      'For each change, check whether $Q$ drops below $K$, rises above $K$, or stays equal to $K$.',
+      'Use $\\ce{N2 + 3 H2 <=> 2 NH3}$ (4 gas molecules $\\to$ 2) to see which way each change shifts $Q$.'
     ],
     check(state) {
       const t = state.table;
@@ -387,12 +387,12 @@ export const STAGES = [
       if (!wrong) return { ok: true };
       const idx = PICKS.indexOf(wrong);
       const { res } = pickKind(f, idx);
-      return { ok: false, msg: `After "${wrong.label}", Q is ${fmtQ(res.post.Q)} vs K = ${fmtQ(res.post.K)}—check which direction brings Q back to K.` };
+      return { ok: false, msg: `After "${wrong.label}", $Q = ${fmtQ(res.post.Q)}$ vs $K = ${fmtQ(res.post.K)}$—check which direction brings $Q$ back to $K$.` };
     },
     reward: {
       log: 'The four changes were sorted by which way the vessel shifts.',
       title: "Le Chatelier's Principle",
-      body: 'Whenever a disturbance moves Q off K, the reaction shifts to bring Q back. That is Le Chatelier\'s principle: a system at equilibrium shifts to counter a disturbance.'
+      body: 'Whenever a disturbance moves $Q$ off $K$, the reaction shifts to bring $Q$ back. That is Le Chatelier\'s principle: a system at equilibrium shifts to counter a disturbance.'
     }
   }
 ];
@@ -400,7 +400,7 @@ export const STAGES = [
 /** The quest's closing card, shown only where a quest has no story animation yet. */
 export const DEBRIEF = {
   title: "Le Chatelier's Principle",
-  body: 'A change that moves Q off K makes a vessel at equilibrium shift until Q is back on K; only a change of temperature moves K.'
+  body: 'A change that moves $Q$ off $K$ makes a vessel at equilibrium shift until $Q$ is back on $K$; only a change of temperature moves $K$.'
 };
 
 const put = (piece, to) => ({ place: { piece, to } });

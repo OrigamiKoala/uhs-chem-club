@@ -6,6 +6,7 @@
  * draw is the heat kit's (`heat-draw.js`), which the pot kit extends.
  */
 
+import { hasCanvasMath, drawMathText } from '../../../ui/math-canvas.js';
 import { PLATE_COLORS } from '../../engine/plates.js';
 import { paintPiece as heatPiece, paintFixture as heatFixture, faceKey as heatFaceKey, RECTS as HEAT_RECTS, contentTop } from './heat-draw.js';
 import { fixtureHandler, pieceDef } from './pot-registry.js';
@@ -14,6 +15,10 @@ const AMBER = PLATE_COLORS.amber;
 const DUST = PLATE_COLORS.dust;
 
 export function say(ctx, text, x, y, size, o = {}) {
+  if (hasCanvasMath(text)) {
+    drawMathText(ctx, text, x, y, { size: Math.max(6, size), weight: o.weight || 500, color: o.color || PLATE_COLORS.text, align: o.align || 'left', base: o.base || 'middle', maxW: o.maxW || 0 });
+    return;
+  }
   ctx.font = `${o.weight || 500} ${Math.max(6, size)}px "JetBrains Mono", "Quantico", monospace`;
   ctx.textAlign = o.align || 'left';
   ctx.textBaseline = o.base || 'middle';

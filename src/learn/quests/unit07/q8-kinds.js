@@ -93,9 +93,9 @@ const S3_TRAYS = [
 // Stage 4: zinc in copper sulfate.
 const S4_EQ = 'Zn + CuSO4 -> ZnSO4 + Cu';
 const S4_PARTS = [
-  { id: 'zn', label: 'Zn', el: 'Zn' },
-  { id: 'cu', label: `Cu${chargeText(2)}`, el: 'Cu' },
-  { id: 'so4', label: `SO₄${chargeText(-2)}`, el: 'SO4' }
+  { id: 'zn', label: '$\\ce{Zn}$', el: 'Zn' },
+  { id: 'cu', label: '$\\ce{Cu^{2+}}$', el: 'Cu' },
+  { id: 'so4', label: '$\\ce{SO4^{2-}}$', el: 'SO4' }
 ];
 
 // Stages 5 & 6: oxidation numbers (neutral molecule SO3, then charged ion MnO4-).
@@ -255,9 +255,9 @@ export const STAGES = [
       title: 'A Proton Moves',
       briefing: {
         title: 'Acid-Base Reactions',
-        body: 'A hydrogen ion (H⁺) is a single proton. In an acid-base reaction, a proton transfers from an acid to a base.'
+        body: 'A hydrogen ion ($\\ce{H+}$) is a single proton. In an acid-base reaction, a proton transfers from an acid to a base.'
       },
-      prompt: 'In which reactions does a proton (H⁺) move from one molecule to another (acid-base)?',
+      prompt: 'In which reactions does a proton ($\\ce{H+}$) move from one molecule to another (acid-base)?',
       widget,
       table: potTable({
         pieces: S3_POTS.map((p, i) => kvessel(p.id, p.name, { x: 12 + i * 19.5, y: 54.5 }, { eq: p.eq })),
@@ -269,16 +269,16 @@ export const STAGES = [
       }),
       hints: [
         'Place each vessel on the test plate and press Run to see where hydrogen (H) moves.',
-        'Check whether an H⁺ leaves one molecule and joins a different molecule after the reaction.',
-        'Having HCl present is not enough: check whether H⁺ actually moves to another molecule rather than forming H₂ gas.'
+        'Check whether an $\\ce{H+}$ leaves one molecule and joins a different molecule after the reaction.',
+        'Having $\\ce{HCl}$ present is not enough: check whether $\\ce{H+}$ actually moves to another molecule rather than forming $\\ce{H2}$ gas.'
       ],
       check(state) {
         const res = sortCheck(state, S3_POTS, S3_TRAYS, p => (protonTransfer(eqOf(p.eq)) ? 'ring' : 'none'), (p, tray, t) => {
           if (!ranVessel(t, 'win', p.id)) return `${p.name} has not been tested on the plate yet.`;
           const tr = protonTransfer(eqOf(p.eq));
           return tr
-            ? `${p.name} transfers H⁺ from ${pretty(tr.donor)} to ${pretty(tr.acceptor)}.`
-            : `${p.name} does not transfer H⁺ to another molecule.`;
+            ? `${p.name} transfers $\\ce{H+}$ from ${pretty(tr.donor)} to ${pretty(tr.acceptor)}.`
+            : `${p.name} does not transfer $\\ce{H+}$ to another molecule.`;
         });
         if (res.ok) {
           const unrun = S3_POTS.find(p => !ranVessel(state.table, 'win', p.id));
@@ -289,7 +289,7 @@ export const STAGES = [
       reward: {
         log: 'A hydrogen ion passes from an acid to a base.',
         title: 'Acid-Base Reaction',
-        body: 'When an H⁺ moves from one molecule (the acid) to another (the base), the reaction is acid-base. Mg + 2 HCl makes H₂ gas instead, so it is not acid-base.'
+        body: 'When an $\\ce{H+}$ moves from one molecule (the acid) to another (the base), the reaction is acid-base. $\\ce{Mg + 2 HCl}$ makes $\\ce{H2}$ gas instead, so it is not acid-base.'
       }
     };
   })(),
@@ -336,87 +336,87 @@ export const STAGES = [
       reward: {
         log: 'Zinc lost 2 electrons; copper gained them.',
         title: 'Oxidation and Reduction',
-        body: 'Zinc lost two electrons and was oxidized; Cu²⁺ gained them and was reduced. A reaction where electrons move is a redox reaction (reduction + oxidation).'
+        body: 'Zinc lost two electrons and was oxidized; $\\ce{Cu^{2+}}$ gained them and was reduced. A reaction where electrons move is a redox reaction (reduction + oxidation).'
       }
     };
   })(),
 
   /* ---------------------------------------------------------------- 5 */
   (() => {
-    const walk = oxwalkFixture('walk', { x: 46, y: 29 }, { species: 'CO2', charge: 0, unknown: 'C', title: 'Step-by-step example: CO₂' });
+    const walk = oxwalkFixture('walk', { x: 46, y: 29 }, { species: 'CO2', charge: 0, unknown: 'C', title: 'Step-by-step example: $\\ce{CO2}$' });
     return {
       id: 's5-ox-neutral',
       title: 'Oxidation Numbers: Molecules',
       briefing: {
         title: 'Oxidation Numbers',
-        body: 'An oxidation number tracks how electrons are counted on each atom: oxygen is almost always −2, and a neutral molecule adds up to 0. Walk through CO₂ step by step.'
+        body: 'An oxidation number tracks how electrons are counted on each atom: oxygen is almost always $-2$, and a neutral molecule adds up to 0. Walk through $\\ce{CO2}$ step by step.'
       },
-      prompt: 'What is the oxidation number of sulfur in SO₃?',
-      entry: { id: 'on', label: 'Oxidation number of S', unit: '' },
+      prompt: 'What is the oxidation number of sulfur in $\\ce{SO3}$?',
+      entry: { id: 'on', label: 'Oxidation number of $\\ce{S}$', unit: '' },
       widget,
       table: potTable({
         fixtures: [
           walk,
-          plaqueFixture('rules', 'Oxidation number rules', { x: 122, y: 22 }, ['A lone atom: 0', 'Oxygen: −2', 'Hydrogen: +1', 'Sum = overall charge'], { w: 48 })
+          plaqueFixture('rules', 'Oxidation number rules', { x: 122, y: 22 }, ['A lone atom: 0', 'Oxygen: $-2$', 'Hydrogen: $+1$', 'Sum = overall charge'], { w: 48 })
         ],
         zones: { slots: [] }
       }),
       hints: [
-        'Click "Next step" on the CO₂ example to see how each oxygen is set to −2 and the unknown atom is solved.',
-        'SO₃ is a neutral molecule, so sulfur plus three oxygens must add up to 0.',
-        'Each of the three oxygens counts as −2, so find the number on sulfur that balances them to 0.'
+        'Click "Next step" on the $\\ce{CO2}$ example to see how each oxygen is set to $-2$ and the unknown atom is solved.',
+        '$\\ce{SO3}$ is a neutral molecule, so sulfur plus three oxygens must add up to 0.',
+        'Each of the three oxygens counts as $-2$, so find the number on sulfur that balances them to 0.'
       ],
       check(state) {
         const v = entryNumber(state.table, 'on');
         if (!(Number.isFinite(v)) || state.table.entries.on === undefined || state.table.entries.on === '') return { ok: false, notYet: true, msg: 'Type the oxidation number of sulfur.' };
         if (v === S_NUMBER) return { ok: true };
         const total = v + 3 * -2;
-        return { ok: false, msg: `With ${sgn(v)} on sulfur and −2 on each of three oxygens, the total is ${sgn(total)}, not 0.` };
+        return { ok: false, msg: `With ${sgn(v)} on sulfur and $-2$ on each of three oxygens, the total is ${sgn(total)}, not 0.` };
       },
       reward: {
-        log: 'Sulfur has oxidation number +6 in SO₃.',
+        log: 'Sulfur has oxidation number $+6$ in $\\ce{SO3}$.',
         title: 'Oxidation Numbers in Neutral Molecules',
-        body: 'Three oxygens at −2 make −6, and SO₃ is neutral (total 0), so sulfur has oxidation number +6.'
+        body: 'Three oxygens at $-2$ make $-6$, and $\\ce{SO3}$ is neutral (total 0), so sulfur has oxidation number $+6$.'
       }
     };
   })(),
 
   /* ---------------------------------------------------------------- 6 */
   (() => {
-    const walk = oxwalkFixture('walk', { x: 46, y: 29 }, { species: 'NO3', charge: -1, unknown: 'N', title: 'Step-by-step example: NO₃⁻' });
+    const walk = oxwalkFixture('walk', { x: 46, y: 29 }, { species: 'NO3', charge: -1, unknown: 'N', title: 'Step-by-step example: $\\ce{NO3-}$' });
     return {
       id: 's6-ox-ion',
       title: 'Oxidation Numbers: Ions',
       briefing: {
         title: 'Charged Ions',
-        body: 'For a charged ion, the oxidation numbers add up to the ion\'s overall charge instead of 0. Step through NO₃⁻, then find manganese in MnO₄⁻.'
+        body: 'For a charged ion, the oxidation numbers add up to the ion\'s overall charge instead of 0. Step through $\\ce{NO3-}$, then find manganese in $\\ce{MnO4-}$.'
       },
-      prompt: `What is the oxidation number of manganese in MnO₄${chargeText(-1)}?`,
-      entry: { id: 'on', label: 'Oxidation number of Mn', unit: '' },
+      prompt: 'What is the oxidation number of manganese in $\\ce{MnO4-}$?',
+      entry: { id: 'on', label: 'Oxidation number of $\\ce{Mn}$', unit: '' },
       widget,
       table: potTable({
         fixtures: [
           walk,
-          plaqueFixture('rules', 'Oxidation number rules', { x: 122, y: 22 }, ['A lone atom: 0', 'Oxygen: −2', 'Hydrogen: +1', 'Sum = overall charge'], { w: 48 })
+          plaqueFixture('rules', 'Oxidation number rules', { x: 122, y: 22 }, ['A lone atom: 0', 'Oxygen: $-2$', 'Hydrogen: $+1$', 'Sum = overall charge'], { w: 48 })
         ],
         zones: { slots: [] }
       }),
       hints: [
-        'Walk through steps 1–4 on NO₃⁻ to see how the −1 charge changes the total.',
-        'MnO₄⁻ has four oxygens (each −2) and an overall charge of −1.',
-        'Find the oxidation number on Mn so that Mn plus four oxygens equals −1.'
+        'Walk through steps 1–4 on $\\ce{NO3-}$ to see how the $-1$ charge changes the total.',
+        '$\\ce{MnO4-}$ has four oxygens (each $-2$) and an overall charge of $-1$.',
+        'Find the oxidation number on $\\ce{Mn}$ so that $\\ce{Mn}$ plus four oxygens equals $-1$.'
       ],
       check(state) {
         const v = entryNumber(state.table, 'on');
         if (!(Number.isFinite(v)) || state.table.entries.on === undefined || state.table.entries.on === '') return { ok: false, notYet: true, msg: 'Type the oxidation number of manganese.' };
         if (v === MN_NUMBER) return { ok: true };
         const total = v + 4 * -2;
-        return { ok: false, msg: `With ${sgn(v)} on manganese and −2 on each of four oxygens, the total is ${sgn(total)}, not the ion's charge of ${sgn(S6_ASKED.charge)}.` };
+        return { ok: false, msg: `With ${sgn(v)} on manganese and $-2$ on each of four oxygens, the total is ${sgn(total)}, not the ion's charge of ${sgn(S6_ASKED.charge)}.` };
       },
       reward: {
-        log: 'Manganese has oxidation number +7 in MnO₄⁻.',
+        log: 'Manganese has oxidation number $+7$ in $\\ce{MnO4-}$.',
         title: 'Oxidation Number',
-        body: 'Four oxygens at −2 make −8, and the ion\'s charge is −1, so manganese has oxidation number +7. A rising oxidation number means oxidation; a falling one means reduction.'
+        body: 'Four oxygens at $-2$ make $-8$, and the ion\'s charge is $-1$, so manganese has oxidation number $+7$. A rising oxidation number means oxidation; a falling one means reduction.'
       }
     };
   })(),
@@ -484,8 +484,8 @@ export const STAGES = [
         fixtures: [
           g.fixture,
           plaqueFixture('guide', 'Gas test guide', { x: 36, y: 41.5 }, [
-            'O₂: relights glowing · H₂: pops lit',
-            'CO₂: clouds limewater · N₂: no change'
+            '$\\ce{O2}$: relights glowing · $\\ce{H2}$: pops lit',
+            '$\\ce{CO2}$: clouds limewater · $\\ce{N2}$: no change'
           ], { w: 68 })
         ],
         zones: {

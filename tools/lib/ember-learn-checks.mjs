@@ -9,6 +9,8 @@
  *   { TABLE, getQuest, fail, ok, sentenceLiterals }
  */
 
+import { stripMath } from '../../src/ui/math.js';
+
 /** Words a refusal may not carry on a stage: the rule or the answer the stage is asking the player to find. Per quest, per stage (1-based). */
 const LEAKS = {
   'boss-crucible': {
@@ -411,7 +413,7 @@ export async function checkEmber({ TABLE, getQuest, fail, ok, sentenceLiterals }
       holds(dGs.filter(r => Math.abs(r.dG) < 0.05).length === 1, `${q} stage 3: not exactly one setting reads zero`);
       near(HK.plotRead(done(e7, 2), 'plot').T, TD.crossingTemperature(SALT.dH, SALT.dS), 0.5, `${q} stage 3 (the setting placed)`);
       const brief2 = Array.isArray(e7.STAGES[1].briefing?.body) ? e7.STAGES[1].briefing.body.join(' ') : String(e7.STAGES[1].briefing?.body || '');
-      holds(Boolean(brief2) && /ΔG = ΔH − TΔS/.test(brief2), `${q} stage 2: the equation is not taught before the stage`);
+      holds(Boolean(brief2) && /ΔG = ΔH [−-] TΔS/.test(stripMath(brief2)), `${q} stage 2: the equation is not taught before the stage`);
       same(e7.STAGES[2].check(e7.stateFor(2, e7.MISSES[2])).ok, false, `${q} stage 3 (the miss)`);
     }
     {

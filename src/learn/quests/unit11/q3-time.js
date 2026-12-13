@@ -115,7 +115,7 @@ export const STAGES = [
     title: 'After Three Half-Lives',
     briefing: {
       speaker: SPEAKER,
-      body: 'Each half-life cuts the remaining reactant in half: ½ (0.50) after one, ¼ (0.25) after two. You can type a decimal or a fraction (like 1/4).'
+      body: 'Each half-life cuts the remaining reactant in half: $\\frac{1}{2}$ (0.50) after one, $\\frac{1}{4}$ (0.25) after two. You can type a decimal or a fraction (like 1/4).'
     },
     prompt: 'What fraction of the reactant is left after three half-lives?',
     entry: { id: 'frac', label: 'Fraction left', unit: '' },
@@ -144,7 +144,7 @@ export const STAGES = [
     hints: [
       'Look at the three dotted half-life markers on the curve.',
       'Each half-life cuts what is left in half again.',
-      'After two half-lives ¼ (0.25) remains, and the third half-life halves that again.'
+      'After two half-lives $\\frac{1}{4}$ (0.25) remains, and the third half-life halves that again.'
     ],
     check(state) {
       const val = entryNumber(state.table, 'frac');
@@ -154,14 +154,14 @@ export const STAGES = [
         return { ok: false, msg: '0.25 is the fraction left after 2 half-lives (40 s), not 3.' };
       }
       if (Math.abs(val - 0.333) <= 0.02) {
-        return { ok: false, msg: 'Each half-life multiplies the remaining amount by ½, not 1/3.' };
+        return { ok: false, msg: 'Each half-life multiplies the remaining amount by $\\frac{1}{2}$, not $\\frac{1}{3}$.' };
       }
-      return { ok: false, msg: 'Count three halvings from 1: ½ after one, ¼ after two, then halve once more.' };
+      return { ok: false, msg: 'Count three halvings from 1: $\\frac{1}{2}$ after one, $\\frac{1}{4}$ after two, then halve once more.' };
     },
     reward: {
-      log: 'Fraction left after 3 half-lives = 0.125 (1/8).',
+      log: 'Fraction left after 3 half-lives $= 0.125$ ($\\frac{1}{8}$).',
       title: 'Repeated Halving',
-      body: 'After three half-lives, ½ × ½ × ½ = 0.125 (⅛) remains. Each half-life cuts what is left in half.'
+      body: 'After three half-lives, $\\frac{1}{2} \\times \\frac{1}{2} \\times \\frac{1}{2} = 0.125$ ($\\frac{1}{8}$) remains. Each half-life cuts what is left in half.'
     }
   },
 
@@ -172,15 +172,15 @@ export const STAGES = [
     choice: { slot: 'ans', options: ['A', 'lnA', 'invA'] },
     briefing: {
       speaker: SPEAKER,
-      body: 'ln[A], the natural log of [A], is a logarithm like log but built on the number e ≈ 2.72 instead of 10; the calculator\'s ln key gives it. For a reaction with equal half-lives, one of these three plots turns into a straight line.'
+      body: '$\\ln[\\ce{A}]$, the natural log of $[\\ce{A}]$, is a logarithm like $\\log$ but built on the number $e \\approx 2.72$ instead of 10; the calculator\'s ln key gives it. For a reaction with equal half-lives, one of these three plots turns into a straight line.'
     },
     prompt: 'Which plot of this reaction\'s data forms a straight line?',
     widget,
     table: rateTable({
       pieces: [
-        stmt('A', '[A] vs t', { x: 22, y: 53 }),
-        stmt('lnA', 'ln[A] vs t', { x: 56, y: 53 }),
-        stmt('invA', '1/[A] vs t', { x: 90, y: 53 })
+        stmt('A', '$[\\ce{A}]$ vs $t$', { x: 22, y: 53 }),
+        stmt('lnA', '$\\ln[\\ce{A}]$ vs $t$', { x: 56, y: 53 }),
+        stmt('invA', '$\\frac{1}{[\\ce{A}]}$ vs $t$', { x: 90, y: 53 })
       ],
       fixtures: [
         plotterFixture('plot', { x: 50, y: 23 }, {
@@ -202,14 +202,14 @@ export const STAGES = [
     check(state) {
       const card = Object.values(state.table.pieces).find(p => p.zone === 'slot:ans');
       if (!card) return { ok: false, notYet: true, msg: 'Choose an answer.' };
-      if (card.id === 'A') return { ok: false, msg: 'Against the straightedge, [A] vs time curves downward.' };
-      if (card.id === 'invA') return { ok: false, msg: 'Against the straightedge, 1/[A] vs time curves upward.' };
+      if (card.id === 'A') return { ok: false, msg: 'Against the straightedge, $[\\ce{A}]$ vs time curves downward.' };
+      if (card.id === 'invA') return { ok: false, msg: 'Against the straightedge, $\\frac{1}{[\\ce{A}]}$ vs time curves upward.' };
       return { ok: true };
     },
     reward: {
-      log: 'ln[A] vs time is straight for N₂O₅.',
+      log: '$\\ln[\\ce{A}]$ vs time is straight for $\\ce{N2O5}$.',
       title: 'First-Order Plot',
-      body: 'ln[A] versus time is a straight line. That is the signature of a first-order reaction.'
+      body: '$\\ln[\\ce{A}]$ versus time is a straight line. That is the signature of a first-order reaction.'
     }
   },
 
@@ -219,7 +219,7 @@ export const STAGES = [
     title: 'Three Reactions',
     briefing: {
       speaker: SPEAKER,
-      body: 'A straight [A] plot means zero order, a straight ln[A] plot means first order, and a straight 1/[A] plot means second order.'
+      body: 'A straight $[\\ce{A}]$ plot means zero order, a straight $\\ln[\\ce{A}]$ plot means first order, and a straight $\\frac{1}{[\\ce{A}]}$ plot means second order.'
     },
     prompt: 'What is the order of each reaction?',
     widget,
@@ -250,8 +250,8 @@ export const STAGES = [
       }
     }),
     hints: [
-      'Look at which plot ([A], ln[A], or 1/[A]) sits straight on the dashed line for each reaction.',
-      'Match each reaction\'s straight plot to its order: [A] is zero, ln[A] is first, 1/[A] is second.',
+      'Look at which plot ($[\\ce{A}]$, $\\ln[\\ce{A}]$, or $\\frac{1}{[\\ce{A}]}$) sits straight on the dashed line for each reaction.',
+      'Match each reaction\'s straight plot to its order: $[\\ce{A}]$ is zero, $\\ln[\\ce{A}]$ is first, $\\frac{1}{[\\ce{A}]}$ is second.',
       'Check R1, R2, and R3 individually, since their labels are shuffled.'
     ],
     check(state) {
@@ -267,25 +267,25 @@ export const STAGES = [
     reward: {
       log: 'R1 is second order, R2 is zero order, R3 is first order.',
       title: 'Integrated Rate Laws',
-      body: 'R2 had a straight [A] plot (zero order), R3 had a straight ln[A] plot (first order), and R1 had a straight 1/[A] plot (second order).'
+      body: 'R2 had a straight $[\\ce{A}]$ plot (zero order), R3 had a straight $\\ln[\\ce{A}]$ plot (first order), and R1 had a straight $\\frac{1}{[\\ce{A}]}$ plot (second order).'
     }
   },
 
   /* ---------------------------------------------------------------- 5 */
   {
     id: 's5-k-halflife',
-    title: 'k From the Half-Life',
+    title: '$k$ From the Half-Life',
     briefing: {
       speaker: SPEAKER,
       see: 'ln-halving',
-      body: 'For a first-order reaction, k = 0.693 ÷ half-life, where 0.693 is ln 2: halving any amount always lowers its ln by the same 0.693. The unit 1/s means "per second".',
+      body: 'For a first-order reaction, $k = \\frac{0.693}{t_{1/2}}$, where $0.693$ is $\\ln 2$: halving any amount always lowers its $\\ln$ by the same $0.693$. The unit $1/\\text{s}$ means "per second".',
       worked: [
-        'Example: half-life = 10 s',
-        'k = 0.693 ÷ 10 = 0.0693 1/s'
+        'Example: half-life $= 10\\text{ s}$',
+        '$k = \\frac{0.693}{10} = 0.0693\\text{ }1/\\text{s}$'
       ]
     },
-    prompt: 'What is k for this first-order reaction, in 1/s?',
-    entry: { id: 'k', label: 'Rate constant k', unit: '1/s' },
+    prompt: 'What is $k$ for this first-order reaction, in $1/\\text{s}$?',
+    entry: { id: 'k', label: 'Rate constant $k$', unit: '$1/\\text{s}$' },
     widget,
     table: rateTable({
       pieces: [],
@@ -305,31 +305,31 @@ export const STAGES = [
           w: 80,
           h: 40
         }),
-        plaqueFixture('eq', 'First-order half-life', { x: 118, y: 28 }, ['t½ = 0.693 / k'], { w: 46 })
+        plaqueFixture('eq', 'First-order half-life', { x: 118, y: 28 }, ['$t_{1/2} = \\frac{0.693}{k}$'], { w: 46 })
       ],
       zones: {}
     }),
     hints: [
       'Read the half-life from the curve markers.',
-      'Rearrange t½ = 0.693 / k on the plate to solve for k.',
-      'A shorter half-life means a faster reaction and a larger k.'
+      'Rearrange $t_{1/2} = \\frac{0.693}{k}$ on the plate to solve for $k$.',
+      'A shorter half-life means a faster reaction and a larger $k$.'
     ],
     check(state) {
       const val = entryNumber(state.table, 'k');
-      if (Number.isNaN(val)) return { ok: false, notYet: true, msg: 'Type the rate constant k in 1/s.' };
+      if (Number.isNaN(val)) return { ok: false, notYet: true, msg: 'Type the rate constant $k$ in $1/\\text{s}$.' };
       if (Math.abs(val - K_5) <= 0.002) return { ok: true };
       if (Math.abs(val - 0.693 * T_HALF_5) <= 0.5) {
-        return { ok: false, msg: 'A longer half-life means a smaller k. Check which way to rearrange t½ = 0.693 / k.' };
+        return { ok: false, msg: 'A longer half-life means a smaller $k$. Check which way to rearrange $t_{1/2} = \\frac{0.693}{k}$.' };
       }
       if (Math.abs(val - T_HALF_5 / 0.693) <= 1.0) {
-        return { ok: false, msg: 'That flips the ratio upside down; check how t½ = 0.693 / k rearranges for k.' };
+        return { ok: false, msg: 'That flips the ratio upside down; check how $t_{1/2} = \\frac{0.693}{k}$ rearranges for $k$.' };
       }
-      return { ok: false, msg: `${val} 1/s gives a half-life of ${(0.693 / val).toFixed(1)} s, not 15 s.` };
+      return { ok: false, msg: `${val} $1/\\text{s}$ gives a half-life of ${(0.693 / val).toFixed(1)} s, not 15 s.` };
     },
     reward: {
-      log: 'k = 0.693 / 15 = 0.0462 1/s.',
-      title: 'Half-Life and k',
-      body: 'A 15 s half-life gives k = 0.693 ÷ 15 = 0.0462 1/s. Shorter half-lives always mean larger k.'
+      log: '$k = \\frac{0.693}{15} = 0.0462\\text{ }1/\\text{s}$.',
+      title: 'Half-Life and $k$',
+      body: 'A 15 s half-life gives $k = \\frac{0.693}{15} = 0.0462\\text{ }1/\\text{s}$. Shorter half-lives always mean larger $k$.'
     }
   },
 
@@ -340,15 +340,15 @@ export const STAGES = [
     beyondAp: true,
     briefing: {
       speaker: SPEAKER,
-      body: 'The straight ln[A] line has slope −k, which gives ln[A] = ln[A]₀ − kt, where [A]₀ is the starting concentration.',
+      body: 'The straight $\\ln[\\ce{A}]$ line has slope $-k$, which gives $\\ln[\\ce{A}] = \\ln[\\ce{A}]_0 - kt$, where $[\\ce{A}]_0$ is the starting concentration.',
       worked: [
-        'Another run: [A]₀ = 0.50 mol/L, k = 0.10 1/s, t = 10 s',
-        'ln[A] = ln 0.50 − 0.10 × 10 = −0.693 − 1.0 = −1.693',
-        '[A] = e⁻¹·⁶⁹³ = 0.18 mol/L'
+        'Another run: $[\\ce{A}]_0 = 0.50\\text{ mol}/\\text{L}$, $k = 0.10\\text{ }1/\\text{s}$, $t = 10\\text{ s}$',
+        '$\\ln[\\ce{A}] = \\ln 0.50 - 0.10 \\times 10 = -0.693 - 1.0 = -1.693$',
+        '$[\\ce{A}] = e^{-1.693} = 0.18\\text{ mol}/\\text{L}$'
       ]
     },
-    prompt: 'How much reactant is left after 40 s, in mol/L?',
-    entry: { id: 'left', label: 'Reactant left', unit: 'mol/L' },
+    prompt: 'How much reactant is left after 40 s, in $\\text{mol}/\\text{L}$?',
+    entry: { id: 'left', label: 'Reactant left', unit: '$\\text{mol}/\\text{L}$' },
     widget,
     table: rateTable({
       pieces: [],
@@ -367,27 +367,27 @@ export const STAGES = [
           w: 80,
           h: 40
         }),
-        plaqueFixture('eq', 'The run', { x: 118, y: 28 }, ['[A]₀ = 0.80 mol/L', 'k = 0.0462 1/s'], { w: 46 })
+        plaqueFixture('eq', 'The run', { x: 118, y: 28 }, ['$[\\ce{A}]_0 = 0.80\\text{ mol}/\\text{L}$', '$k = 0.0462\\text{ }1/\\text{s}$'], { w: 46 })
       ],
       zones: {}
     }),
     hints: [
       'The solid curve stops at 30 s, so 40 s lies on the dashed extension.',
       'Estimate first: 40 s is between two half-lives (30 s) and three half-lives (45 s).',
-      'Because 40 s lies between 30 s and 45 s, [A] must fall between 0.20 and 0.10 mol/L.'
+      'Because 40 s lies between 30 s and 45 s, $[\\ce{A}]$ must fall between 0.20 and $0.10\\text{ mol}/\\text{L}$.'
     ],
     check(state) {
       const val = entryNumber(state.table, 'left');
-      if (Number.isNaN(val)) return { ok: false, notYet: true, msg: 'Type the concentration left in mol/L.' };
+      if (Number.isNaN(val)) return { ok: false, notYet: true, msg: 'Type the concentration left in $\\text{mol}/\\text{L}$.' };
       if (Math.abs(val - A_40) <= 0.006) return { ok: true };
-      if (val >= 0.2) return { ok: false, msg: 'At 30 s (two half-lives), 0.20 mol/L is left. At 40 s, less must remain.' };
-      if (val < 0.1) return { ok: false, msg: 'At 45 s (three half-lives), 0.10 mol/L is left. At 40 s, more must remain.' };
-      return { ok: false, msg: 'That is in the right range (between 0.10 and 0.20 mol/L), so double-check your ln[A] = ln[A]₀ − kt math.' };
+      if (val >= 0.2) return { ok: false, msg: 'At 30 s (two half-lives), $0.20\\text{ mol}/\\text{L}$ is left. At 40 s, less must remain.' };
+      if (val < 0.1) return { ok: false, msg: 'At 45 s (three half-lives), $0.10\\text{ mol}/\\text{L}$ is left. At 40 s, more must remain.' };
+      return { ok: false, msg: 'That is in the right range (between 0.10 and $0.20\\text{ mol}/\\text{L}$), so double-check your $\\ln[\\ce{A}] = \\ln[\\ce{A}]_0 - kt$ math.' };
     },
     reward: {
-      log: '[A] after 40 s = 0.80 × exp(−0.0462 × 40) = 0.126 mol/L.',
+      log: '$[\\ce{A}]$ after 40 s $= 0.80 \\times e^{-0.0462 \\times 40} = 0.126\\text{ mol}/\\text{L}$.',
       title: 'Integrated Rate Law',
-      body: 'About 0.126 mol/L remains, right between 0.20 at two half-lives and 0.10 at three. The integrated rate law works for any time.'
+      body: 'About $0.126\\text{ mol}/\\text{L}$ remains, right between 0.20 at two half-lives and 0.10 at three. The integrated rate law works for any time.'
     }
   },
 
@@ -396,7 +396,7 @@ export const STAGES = [
     id: 's7-second-order-halves',
     title: 'A Second-Order Reaction',
     choice: { slot: 'ans', options: ['longer', 'same', 'shorter'] },
-    prompt: 'For this second-order reaction (straight 1/[A] plot), how does the second halving time compare with the first?',
+    prompt: 'For this second-order reaction (straight $\\frac{1}{[\\ce{A}]}$ plot), how does the second halving time compare with the first?',
     widget,
     table: rateTable({
       pieces: [
@@ -426,7 +426,7 @@ export const STAGES = [
     hints: [
       'Look at the two amber halving-time intervals marked above the curve.',
       'Compare this with the first-order reaction, where both halvings took the same time.',
-      'Because rate depends on [A]², losing half the reactant slows the reaction down sharply.'
+      'Because rate depends on $[\\ce{A}]^2$, losing half the reactant slows the reaction down sharply.'
     ],
     check(state) {
       if (!state.table.fixtures.v1.props.ran) {
@@ -449,7 +449,7 @@ export const STAGES = [
 
 export const DEBRIEF = {
   title: 'Decay Plots Complete',
-  body: 'First-order reactions have a constant half-life (t½ = 0.693/k). Checking whether [A], ln[A], or 1/[A] plots straight tells you if a reaction is zero, first, or second order.'
+  body: 'First-order reactions have a constant half-life ($t_{1/2} = \\frac{0.693}{k}$). Checking whether $[\\ce{A}]$, $\\ln[\\ce{A}]$, or $\\frac{1}{[\\ce{A}]}$ plots straight tells you if a reaction is zero, first, or second order.'
 };
 
 const put = (piece, to) => ({ place: { piece, to } });

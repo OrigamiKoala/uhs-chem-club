@@ -4,27 +4,27 @@
     {
       "id": "q1-handover#e1",
       "quest": "q1-handover",
-      "question": "In NH₃ + H₂O ⇌ NH₄⁺ + OH⁻, which species is the conjugate acid?",
+      "question": "In $\\ce{NH3 + H2O <=> NH4+ + OH-}$, which species is the conjugate acid?",
       "options": [
         {
           "id": "a",
-          "label": "OH⁻"
+          "label": "$\\ce{OH-}$"
         },
         {
           "id": "b",
-          "label": "NH₄⁺"
+          "label": "$\\ce{NH4+}$"
         },
         {
           "id": "c",
-          "label": "H₂O"
+          "label": "$\\ce{H2O}$"
         },
         {
           "id": "d",
-          "label": "NH₃"
+          "label": "$\\ce{NH3}$"
         }
       ],
       "answer": "b",
-      "explanation": "NH₃ accepts a proton from water and becomes NH₄⁺. The conjugate acid of a base is the base plus one proton."
+      "explanation": "$\\ce{NH3}$ accepts a proton from water and becomes $\\ce{NH4+}$. The conjugate acid of a base is the base plus one proton."
     },
     {
       "id": "q2-scale#e1",
@@ -49,16 +49,16 @@
         }
       ],
       "answer": "d",
-      "explanation": "Hydrochloric acid is strong, so [H₃O⁺] is 0.0020 M and pH = −log 0.0020 = 2.70."
+      "explanation": "Hydrochloric acid is strong, so $[\\ce{H3O+}]$ is 0.0020 M and pH = −log 0.0020 = 2.70."
     },
     {
       "id": "q2-scale#e2",
       "quest": "q2-scale",
-      "question": "Pure water at 50 °C reads pH 6.63. What is the best description?",
+      "question": "Pure water at $50^\\circ\\text{C}$ reads pH 6.63. What is the best description?",
       "options": [
         {
           "id": "a",
-          "label": "Neutral, with equal H₃O⁺ and OH⁻"
+          "label": "Neutral, with equal $\\ce{H3O+}$ and $\\ce{OH-}$"
         },
         {
           "id": "b",
@@ -74,12 +74,12 @@
         }
       ],
       "answer": "a",
-      "explanation": "Kw is larger at 50 °C, so neutral water holds more of each ion and its pH is below 7. Equal amounts of the two ions is what makes it neutral."
+      "explanation": "Kw is larger at $50^\\circ\\text{C}$, so neutral water holds more of each ion and its pH is below 7. Equal amounts of the two ions is what makes it neutral."
     },
     {
       "id": "q3-weak#e1",
       "quest": "q3-weak",
-      "question": "A 0.10 M weak acid has Ka = 1.0 × 10⁻⁵. What is its pH? (Assume x ≪ 0.10.)",
+      "question": "A 0.10 M weak acid has Ka = $1.0 \\times 10^{-5}$. What is its pH? (Assume x ≪ 0.10.)",
       "options": [
         {
           "id": "a",
@@ -99,24 +99,24 @@
         }
       ],
       "answer": "c",
-      "explanation": "Ka = x² / 0.10, so x² = 1.0 × 10⁻⁶ and x = 1.0 × 10⁻³ mol/L of H₃O⁺. The pH is 3.00."
+      "explanation": "Ka = $x^{2}$ / 0.10, so $x^{2}$ = $1.0 \\times 10^{-6}$ and x = $1.0 \\times 10^{-3}\\,\\text{mol/L}$ of $\\ce{H3O+}$. The pH is 3.00."
     },
     {
       "id": "q4-structure#e1",
       "quest": "q4-structure",
-      "question": "Which is the stronger acid, HCl or HBr, and why?",
+      "question": "Which is the stronger acid, $\\ce{HCl}$ or $\\ce{HBr}$, and why?",
       "options": [
         {
           "id": "a",
-          "label": "HCl, because chlorine is more electronegative"
+          "label": "$\\ce{HCl}$, because chlorine is more electronegative"
         },
         {
           "id": "b",
-          "label": "HBr, because its longer bond is easier to break"
+          "label": "$\\ce{HBr}$, because its longer bond is easier to break"
         },
         {
           "id": "c",
-          "label": "HCl, because its bond is longer"
+          "label": "$\\ce{HCl}$, because its bond is longer"
         },
         {
           "id": "d",
@@ -124,7 +124,7 @@
         }
       ],
       "answer": "b",
-      "explanation": "Going down the group the H–X bond lengthens and weakens, and the larger halide holds the charge over more space. HBr gives up its proton more readily than HCl."
+      "explanation": "Going down the group the H–X bond lengthens and weakens, and the larger halide holds the charge over more space. $\\ce{HBr}$ gives up its proton more readily than $\\ce{HCl}$."
     },
     {
       "id": "q5-salts#e1",
@@ -141,7 +141,7 @@
         },
         {
           "id": "c",
-          "label": "Acidic, because NH₄⁺ is a weak acid and Cl⁻ does nothing"
+          "label": "Acidic, because $\\ce{NH4+}$ is a weak acid and $\\ce{Cl-}$ does nothing"
         },
         {
           "id": "d",
@@ -199,7 +199,7 @@
         }
       ],
       "answer": "a",
-      "explanation": "pH = pKa + log(10 / 1) = 4.74 + 1 = 5.74."
+      "explanation": "pH = pKa + log$\\left(\\frac{10}{1}\\right)$ = 4.74 + 1 = 5.74."
     },
     {
       "id": "q8-capacity#e1",
@@ -212,11 +212,11 @@
         },
         {
           "id": "b",
-          "label": "Acetate, CH₃COO⁻"
+          "label": "Acetate, $\\ce{CH3COO-}$"
         },
         {
           "id": "c",
-          "label": "Acetic acid, CH₃COOH"
+          "label": "Acetic acid, $\\ce{CH3COOH}$"
         },
         {
           "id": "d",
@@ -224,24 +224,24 @@
         }
       ],
       "answer": "c",
-      "explanation": "Below the pKa the acid is mostly protonated. At pH 2 the ratio of acetate to acetic acid is about 10⁻²·⁷⁴, so acetic acid dominates."
+      "explanation": "Below the pKa the acid is mostly protonated. At pH 2 the ratio of acetate to acetic acid is about $10^{-2.74}$, so acetic acid dominates."
     },
     {
       "id": "q7-buffer#e2",
       "quest": "q7-buffer",
-      "question": "50.0 mL of 0.20 M CH₃COOH (pKa = 4.74) is mixed with 25.0 mL of 0.20 M NaOH. What are the major species and pH?",
+      "question": "50.0 mL of 0.20 M $\\ce{CH3COOH}$ (pKa = 4.74) is mixed with 25.0 mL of 0.20 M $\\ce{NaOH}$. What are the major species and pH?",
       "options": [
         {
           "id": "a",
-          "label": "CH₃COOH and CH₃COO⁻ in equal moles; pH = 4.74"
+          "label": "$\\ce{CH3COOH}$ and $\\ce{CH3COO-}$ in equal moles; pH = 4.74"
         },
         {
           "id": "b",
-          "label": "Only CH₃COO⁻ remains; pH > 7"
+          "label": "Only $\\ce{CH3COO-}$ remains; pH > 7"
         },
         {
           "id": "c",
-          "label": "Excess OH⁻ remains; pH > 12"
+          "label": "Excess $\\ce{OH-}$ remains; pH > 12"
         },
         {
           "id": "d",
@@ -249,7 +249,7 @@
         }
       ],
       "answer": "a",
-      "explanation": "10.0 mmol CH₃COOH reacts with 5.0 mmol OH⁻ to form 5.0 mmol CH₃COO⁻ with 5.0 mmol CH₃COOH left over. Equal moles of weak acid and conjugate base form a buffer at pH = pKa = 4.74."
+      "explanation": "10.0 mmol $\\ce{CH3COOH}$ reacts with 5.0 mmol $\\ce{OH-}$ to form 5.0 mmol $\\ce{CH3COO-}$ with 5.0 mmol $\\ce{CH3COOH}$ left over. Equal moles of weak acid and conjugate base form a buffer at pH = pKa = 4.74."
     }
   ],
   "bench": {
@@ -283,7 +283,7 @@
         {
           "id": "q2-scale#b2",
           "quest": "q2-scale",
-          "question": "Pure water at 50 °C reads pH 6.63. Which statement is true?",
+          "question": "Pure water at $50^\\circ\\text{C}$ reads pH 6.63. Which statement is true?",
           "options": [
             {
               "id": "a",
@@ -291,7 +291,7 @@
             },
             {
               "id": "b",
-              "label": "It is neutral, because H₃O⁺ and OH⁻ are present in equal amounts"
+              "label": "It is neutral, because $\\ce{H3O+}$ and $\\ce{OH-}$ are present in equal amounts"
             },
             {
               "id": "c",
@@ -303,17 +303,17 @@
             }
           ],
           "answer": "b",
-          "explanation": "Water still makes equal amounts of H₃O⁺ and OH⁻ when warmed, so it is neutral. Kw is larger at 50 °C, so neutral sits below pH 7."
+          "explanation": "Water still makes equal amounts of $\\ce{H3O+}$ and $\\ce{OH-}$ when warmed, so it is neutral. Kw is larger at $50^\\circ\\text{C}$, so neutral sits below pH 7."
         }
       ],
       "worked": {
         "id": "q2-scale#w",
         "quest": "q2-scale",
         "title": "pH of a Strong Base",
-        "setup": "What is the pH of 0.0050 M barium hydroxide, Ba(OH)₂, at 25 °C? It is a strong base, so it comes apart completely.",
+        "setup": "What is the pH of 0.0050 M barium hydroxide, $\\ce{Ba(OH)2}$, at $25^\\circ\\text{C}$? It is a strong base, so it comes apart completely.",
         "steps": [
           {
-            "say": "How many hydroxide ions does each Ba(OH)₂ unit give?",
+            "say": "How many hydroxide ions does each $\\ce{Ba(OH)2}$ unit give?",
             "kind": "choice",
             "options": [
               {
@@ -331,7 +331,7 @@
             ],
             "answer": "b",
             "hint": "Count the OH groups in the formula.",
-            "explain": "Ba(OH)₂ has two OH groups, so each unit gives two OH⁻."
+            "explain": "$\\ce{Ba(OH)2}$ has two OH groups, so each unit gives two $\\ce{OH-}$."
           },
           {
             "say": "What is the hydroxide concentration in mol/L?",
@@ -341,7 +341,7 @@
             "unit": "M",
             "tol": 0.01,
             "hint": "Multiply 0.0050 by the number of hydroxides per unit.",
-            "explain": "2 × 0.0050 = 0.010 mol/L."
+            "explain": "$2 \\times 0.0050$ = 0.010 mol/L."
           },
           {
             "say": "What is the pOH?",
@@ -360,7 +360,7 @@
             "calc": "14+Math.log10(2*0.0050)",
             "unit": "",
             "tol": 0.01,
-            "hint": "At 25 °C the pH and pOH add to 14.",
+            "hint": "At $25^\\circ\\text{C}$ the pH and pOH add to 14.",
             "explain": "14.00 − 2.00 = 12.00."
           }
         ],
@@ -372,7 +372,7 @@
         {
           "id": "q1-handover#b1",
           "quest": "q1-handover",
-          "question": "Ammonia, NH₃, is poured into water and forms NH₄⁺ and OH⁻. What did the ammonia do?",
+          "question": "Ammonia, $\\ce{NH3}$, is poured into water and forms $\\ce{NH4+}$ and $\\ce{OH-}$. What did the ammonia do?",
           "options": [
             {
               "id": "a",
@@ -384,7 +384,7 @@
             },
             {
               "id": "c",
-              "label": "Released the OH⁻ from its own formula"
+              "label": "Released the $\\ce{OH-}$ from its own formula"
             },
             {
               "id": "d",
@@ -392,92 +392,92 @@
             }
           ],
           "answer": "a",
-          "explanation": "The NH₃ accepted a proton from a water molecule, which left the OH⁻ behind. A base is a proton acceptor; it does not need OH in its formula."
+          "explanation": "The $\\ce{NH3}$ accepted a proton from a water molecule, which left the $\\ce{OH-}$ behind. A base is a proton acceptor; it does not need OH in its formula."
         },
         {
           "id": "q1-handover#b2",
           "quest": "q1-handover",
-          "question": "HCO₃⁻ donates a proton to OH⁻. Which substance is left as its conjugate base?",
+          "question": "$\\ce{HCO3-}$ donates a proton to $\\ce{OH-}$. Which substance is left as its conjugate base?",
           "options": [
             {
               "id": "a",
-              "label": "H₂CO₃"
+              "label": "$\\ce{H2CO3}$"
             },
             {
               "id": "b",
-              "label": "CO₃²⁻"
+              "label": "$\\ce{CO3^{2-}}$"
             },
             {
               "id": "c",
-              "label": "H₂O"
+              "label": "$\\ce{H2O}$"
             },
             {
               "id": "d",
-              "label": "HCO₃²⁻"
+              "label": "$\\ce{HCO3^{2-}}$"
             }
           ],
           "answer": "b",
-          "explanation": "A conjugate base is the acid less one proton: HCO₃⁻ loses an H⁺ and becomes CO₃²⁻, with one more negative charge than before."
+          "explanation": "A conjugate base is the acid less one proton: $\\ce{HCO3-}$ loses an $\\ce{H+}$ and becomes $\\ce{CO3^{2-}}$, with one more negative charge than before."
         }
       ],
       "worked": {
         "id": "q1-handover#w",
         "quest": "q1-handover",
         "title": "Autoionization of Water and Conjugate Pairs",
-        "setup": "At 25 °C, Kw = [H₃O⁺][OH⁻] = 1.0 × 10⁻¹⁴. An aqueous solution of ammonium chloride has [H₃O⁺] = 2.5 × 10⁻⁵ M.",
+        "setup": "At $25^\\circ\\text{C}$, Kw = $[\\ce{H3O+}]$$[\\ce{OH-}]$ = $1.0 \\times 10^{-14}$. An aqueous solution of ammonium chloride has $[\\ce{H3O+}]$ = $2.5 \\times 10^{-5}\\,\\text{M}$.",
         "steps": [
           {
-            "say": "Which equation shows the ammonium ion, NH₄⁺, acting as a Brønsted–Lowry acid in water?",
+            "say": "Which equation shows the ammonium ion, $\\ce{NH4+}$, acting as a Brønsted–Lowry acid in water?",
             "kind": "choice",
             "options": [
               {
                 "id": "a",
-                "label": "NH₄⁺ + H₂O ⇌ NH₃ + H₃O⁺"
+                "label": "$\\ce{NH4+ + H2O <=> NH3 + H3O+}$"
               },
               {
                 "id": "b",
-                "label": "NH₄⁺ + H₂O ⇌ NH₅²⁺ + OH⁻"
+                "label": "$\\ce{NH4+ + H2O <=> NH5^{2+} + OH-}$"
               },
               {
                 "id": "c",
-                "label": "NH₃ + H₂O ⇌ NH₄⁺ + OH⁻"
+                "label": "$\\ce{NH3 + H2O <=> NH4+ + OH-}$"
               },
               {
                 "id": "d",
-                "label": "2 H₂O ⇌ H₃O⁺ + OH⁻"
+                "label": "$\\ce{2 H2O <=> H3O+ + OH-}$"
               }
             ],
             "answer": "a",
-            "hint": "A Brønsted–Lowry acid donates a proton (H⁺) to water.",
-            "explain": "NH₄⁺ donates a proton to H₂O, forming its conjugate base NH₃ and H₃O⁺."
+            "hint": "A Brønsted–Lowry acid donates a proton ($\\ce{H+}$) to water.",
+            "explain": "$\\ce{NH4+}$ donates a proton to $\\ce{H2O}$, forming its conjugate base $\\ce{NH3}$ and $\\ce{H3O+}$."
           },
           {
-            "say": "Using Kw = 1.0 × 10⁻¹⁴, what is [OH⁻] in this solution when [H₃O⁺] = 2.5 × 10⁻⁵ M?",
+            "say": "Using Kw = $1.0 \\times 10^{-14}$, what is $[\\ce{OH-}]$ in this solution when $[\\ce{H3O+}]$ = $2.5 \\times 10^{-5}\\,\\text{M}$?",
             "kind": "number",
             "answer": 4e-10,
             "calc": "1.0e-14 / 2.5e-5",
             "unit": "M",
-            "hint": "Divide Kw by [H₃O⁺].",
-            "explain": "[OH⁻] = (1.0 × 10⁻¹⁴) / (2.5 × 10⁻⁵) = 4.0 × 10⁻¹⁰ M."
+            "hint": "Divide Kw by $[\\ce{H3O+}]$.",
+            "explain": "$[\\ce{OH-}]$ = $\\frac{1.0 \\times 10^{-14}}{2.5 \\times 10^{-5}}$ = $4.0 \\times 10^{-10}\\,\\text{M}$."
           },
           {
             "say": "What is the pH of this solution?",
             "kind": "number",
             "answer": 4.602,
             "calc": "-Math.log10(2.5e-5)",
-            "hint": "Calculate pH = −log₁₀[H₃O⁺].",
-            "explain": "pH = −log₁₀(2.5 × 10⁻⁵) = 4.60."
+            "hint": "Calculate pH = −$\\log_{10}$$[\\ce{H3O+}]$.",
+            "explain": "pH = −$\\log_{10}$($2.5 \\times 10^{-5}$) = 4.60."
           },
           {
-            "say": "What is the pOH of this solution at 25 °C?",
+            "say": "What is the pOH of this solution at $25^\\circ\\text{C}$?",
             "kind": "number",
             "answer": 9.398,
             "calc": "14 - (-Math.log10(2.5e-5))",
-            "hint": "At 25 °C, pH + pOH = 14.00.",
-            "explain": "pOH = 14.00 − 4.60 = 9.40 (which also equals −log₁₀(4.0 × 10⁻¹⁰))."
+            "hint": "At $25^\\circ\\text{C}$, pH + pOH = 14.00.",
+            "explain": "pOH = 14.00 − 4.60 = 9.40 (which also equals −$\\log_{10}$($4.0 \\times 10^{-10}$))."
           }
         ],
-        "finish": "In any aqueous solution at 25 °C, [H₃O⁺] and [OH⁻] are locked together by Kw = 1.0 × 10⁻¹⁴."
+        "finish": "In any aqueous solution at $25^\\circ\\text{C}$, $[\\ce{H3O+}]$ and $[\\ce{OH-}]$ are locked together by Kw = $1.0 \\times 10^{-14}$."
       }
     },
     "q3-weak": {
@@ -505,7 +505,7 @@
             }
           ],
           "answer": "b",
-          "explanation": "Both flasks have the same starting concentration, so the lower pH means more H₃O⁺ and a higher percent ionized."
+          "explanation": "Both flasks have the same starting concentration, so the lower pH means more $\\ce{H3O+}$ and a higher percent ionized."
         },
         {
           "id": "q3-weak#b2",
@@ -537,15 +537,15 @@
         "id": "q3-weak#w",
         "quest": "q3-weak",
         "title": "pH of a Weak Acid",
-        "setup": "What is the pH of 0.20 M hypochlorous acid, HClO? Its Ka is 3.0 × 10⁻⁸, so only a tiny fraction ionizes.",
+        "setup": "What is the pH of 0.20 M hypochlorous acid, $\\ce{HClO}$? Its Ka is $3.0 \\times 10^{-8}$, so only a tiny fraction ionizes.",
         "steps": [
           {
-            "say": "Let x be the hydronium concentration. The ClO⁻ it comes with is also x. Which ratio equals Ka?",
+            "say": "Let x be the hydronium concentration. The $\\ce{ClO-}$ it comes with is also x. Which ratio equals Ka?",
             "kind": "choice",
             "options": [
               {
                 "id": "a",
-                "label": "x² / (0.20 − x)"
+                "label": "$x^{2}$ / (0.20 − x)"
               },
               {
                 "id": "b",
@@ -553,22 +553,22 @@
               },
               {
                 "id": "c",
-                "label": "x² × (0.20 − x)"
+                "label": "$x^{2}$ × (0.20 − x)"
               }
             ],
             "answer": "a",
             "hint": "Ka equals the product of the two ion concentrations divided by the un-ionized acid.",
-            "explain": "[H₃O⁺][ClO⁻] is x², and the remaining un-ionized acid is 0.20 − x."
+            "explain": "$[\\ce{H3O+}]$$[\\ce{ClO-}]$ is $x^{2}$, and the remaining un-ionized acid is 0.20 − x."
           },
           {
-            "say": "Ka is tiny, so 0.20 − x is about 0.20. What is Ka × 0.20, the value of x²?",
+            "say": "Ka is tiny, so 0.20 − x is about 0.20. What is Ka × 0.20, the value of $x^{2}$?",
             "kind": "number",
             "answer": 6e-9,
             "calc": "3.0e-8*0.20",
-            "unit": "M²",
+            "unit": "$\\text{M}^2$",
             "tol": 0.01,
-            "hint": "Multiply 3.0 × 10⁻⁸ by 0.20.",
-            "explain": "3.0 × 10⁻⁸ × 0.20 = 6.0 × 10⁻⁹."
+            "hint": "Multiply $3.0 \\times 10^{-8}$ by 0.20.",
+            "explain": "$3.0 \\times 10^{-8}$ × 0.20 = $6.0 \\times 10^{-9}$."
           },
           {
             "say": "What is x, the hydronium concentration in mol/L?",
@@ -578,7 +578,7 @@
             "unit": "M",
             "tol": 0.01,
             "hint": "Take the square root of the last answer.",
-            "explain": "The square root of 6.0 × 10⁻⁹ is 7.7 × 10⁻⁵."
+            "explain": "The square root of $6.0 \\times 10^{-9}$ is $7.7 \\times 10^{-5}$."
           },
           {
             "say": "What is the pH?",
@@ -588,7 +588,7 @@
             "unit": "",
             "tol": 0.01,
             "hint": "The pH is the negative log of the hydronium concentration.",
-            "explain": "−log(7.7 × 10⁻⁵) = 4.11."
+            "explain": "−log($7.7 \\times 10^{-5}$) = 4.11."
           },
           {
             "say": "What percent of the acid has ionized?",
@@ -598,10 +598,10 @@
             "unit": "%",
             "tol": 0.02,
             "hint": "Divide x by the 0.20 M put in and multiply by 100.",
-            "explain": "7.7 × 10⁻⁵ / 0.20 × 100 = 0.039 percent."
+            "explain": "$\\frac{7.7 \\times 10^{-5}}{0.20}$ × 100 = 0.039 percent."
           }
         ],
-        "finish": "Set Ka = x² / [HA]₀ (valid when x is small), solve for x = [H₃O⁺], and take −log(x) for pH."
+        "finish": "Set Ka = $x^{2}$ / $[\\ce{HA}]_0$ (valid when x is small), solve for x = $[\\ce{H3O+}]$, and take −log(x) for pH."
       }
     },
     "q4-structure": {
@@ -609,19 +609,19 @@
         {
           "id": "q4-structure#b1",
           "quest": "q4-structure",
-          "question": "Which lists HF, HCl, and HBr from strongest acid to weakest?",
+          "question": "Which lists $\\ce{HF}$, $\\ce{HCl}$, and $\\ce{HBr}$ from strongest acid to weakest?",
           "options": [
             {
               "id": "a",
-              "label": "HF, HCl, HBr"
+              "label": "$\\ce{HF}$, $\\ce{HCl}$, $\\ce{HBr}$"
             },
             {
               "id": "b",
-              "label": "HBr, HCl, HF"
+              "label": "$\\ce{HBr}$, $\\ce{HCl}$, $\\ce{HF}$"
             },
             {
               "id": "c",
-              "label": "HCl, HF, HBr"
+              "label": "$\\ce{HCl}$, $\\ce{HF}$, $\\ce{HBr}$"
             },
             {
               "id": "d",
@@ -629,7 +629,7 @@
             }
           ],
           "answer": "b",
-          "explanation": "Going down the group the H–X bond gets longer and weaker and the halide is larger, so the acid gives up its proton more easily. HF is the weakest of the three."
+          "explanation": "Going down the group the H–X bond gets longer and weaker and the halide is larger, so the acid gives up its proton more easily. $\\ce{HF}$ is the weakest of the three."
         },
         {
           "id": "q4-structure#b2",
@@ -638,19 +638,19 @@
           "options": [
             {
               "id": "a",
-              "label": "HClO"
+              "label": "$\\ce{HClO}$"
             },
             {
               "id": "b",
-              "label": "HClO₂"
+              "label": "$\\ce{HClO2}$"
             },
             {
               "id": "c",
-              "label": "HClO₃"
+              "label": "$\\ce{HClO3}$"
             },
             {
               "id": "d",
-              "label": "HClO₄"
+              "label": "$\\ce{HClO4}$"
             }
           ],
           "answer": "d",
@@ -822,7 +822,7 @@
             }
           ],
           "answer": "a",
-          "explanation": "In pH = pKa + log([A⁻]/[HA]) the log is zero only when the ratio is 1, so the two amounts are equal."
+          "explanation": "In pH = pKa + log($[\\ce{A-}]$/$[\\ce{HA}]$) the log is zero only when the ratio is 1, so the two amounts are equal."
         }
       ],
       "worked": {
@@ -837,11 +837,11 @@
             "options": [
               {
                 "id": "a",
-                "label": "[acetate] / [acetic acid] = 0.20 / 0.40"
+                "label": "[acetate] / [acetic acid] = $\\frac{0.20}{0.40}$"
               },
               {
                 "id": "b",
-                "label": "[acetic acid] / [acetate] = 0.40 / 0.20"
+                "label": "[acetic acid] / [acetate] = $\\frac{0.40}{0.20}$"
               },
               {
                 "id": "c",
@@ -850,7 +850,7 @@
             ],
             "answer": "a",
             "hint": "The base form goes on top and the acid form underneath.",
-            "explain": "The equation is pH = pKa + log([A⁻]/[HA]), with acetate on top."
+            "explain": "The equation is pH = pKa + log($[\\ce{A-}]$/$[\\ce{HA}]$), with acetate on top."
           },
           {
             "say": "What is the ratio of acetate to acetic acid?",
@@ -860,7 +860,7 @@
             "unit": "",
             "tol": 0.01,
             "hint": "Divide 0.20 by 0.40.",
-            "explain": "0.20 / 0.40 = 0.50."
+            "explain": "$\\frac{0.20}{0.40}$ = 0.50."
           },
           {
             "say": "What is the log of that ratio?",
@@ -953,7 +953,7 @@
             "unit": "mol",
             "tol": 0.01,
             "hint": "Multiply the concentration by the volume in litres.",
-            "explain": "0.10 mol/L × 0.0400 L = 4.0 × 10⁻³ mol."
+            "explain": "$0.10\\,\\text{mol/L} \\times 0.0400\\,\\text{L}$ = $4.0 \\times 10^{-3}$ mol."
           },
           {
             "say": "How many moles of acid are left after the base has reacted with it? The base is 0.10 M and 25.0 mL.",
@@ -963,7 +963,7 @@
             "unit": "mol",
             "tol": 0.01,
             "hint": "Subtract the moles of base from the moles of acid.",
-            "explain": "4.0 × 10⁻³ − 2.5 × 10⁻³ = 1.5 × 10⁻³ mol."
+            "explain": "$4.0 \\times 10^{-3}$ − $2.5 \\times 10^{-3}$ = $1.5 \\times 10^{-3}$ mol."
           },
           {
             "say": "What is the total volume of the mixture in litres?",
@@ -976,14 +976,14 @@
             "explain": "40.0 mL + 25.0 mL = 65.0 mL = 0.0650 L."
           },
           {
-            "say": "What is the concentration of H₃O⁺ in mol/L?",
+            "say": "What is the concentration of $\\ce{H3O+}$ in mol/L?",
             "kind": "number",
             "answer": 0.023076923076923078,
             "calc": "(0.10*0.0400-0.10*0.0250)/0.0650",
             "unit": "M",
             "tol": 0.01,
             "hint": "Divide the moles of acid left by the total volume.",
-            "explain": "1.5 × 10⁻³ mol / 0.0650 L = 0.023 M."
+            "explain": "$\\frac{1.5 \\times 10^{-3}\\,\\text{mol}}{0.0650\\,\\text{L}}$ = 0.023 M."
           },
           {
             "say": "What is the pH?",
@@ -1097,7 +1097,7 @@
             "unit": "pours",
             "tol": 0.01,
             "hint": "Divide the acetate by the acid in one pour.",
-            "explain": "0.0060 / 0.00050 = 12 pours."
+            "explain": "$\\frac{0.0060}{0.00050}$ = 12 pours."
           },
           {
             "say": "How many moles of acetic acid are there after those pours?",
@@ -1107,7 +1107,7 @@
             "unit": "mol",
             "tol": 0.01,
             "hint": "Add the acid from the pours to the acetic acid already there.",
-            "explain": "0.0060 + 12 × 0.00050 = 0.012 mol."
+            "explain": "0.0060 + $12 \\times 0.00050$ = 0.012 mol."
           }
         ],
         "finish": "The acetate sets the limit: divide it by the acid in one pour."
@@ -1118,7 +1118,7 @@
         {
           "id": "boss-leach#b1",
           "quest": "boss-leach",
-          "question": "A flask of pure water at 60 °C reads pH 6.51. Which describes it?",
+          "question": "A flask of pure water at $60^\\circ\\text{C}$ reads pH 6.51. Which describes it?",
           "options": [
             {
               "id": "a",
@@ -1126,7 +1126,7 @@
             },
             {
               "id": "b",
-              "label": "Neutral, because H₃O⁺ and OH⁻ are equal"
+              "label": "Neutral, because $\\ce{H3O+}$ and $\\ce{OH-}$ are equal"
             },
             {
               "id": "c",
@@ -1138,7 +1138,7 @@
             }
           ],
           "answer": "b",
-          "explanation": "Pure water always holds equal H₃O⁺ and OH⁻, which is what neutral means. Kw grows with temperature, so the neutral pH falls to 6.51 at 60 °C."
+          "explanation": "Pure water always holds equal $\\ce{H3O+}$ and $\\ce{OH-}$, which is what neutral means. Kw grows with temperature, so the neutral pH falls to 6.51 at $60^\\circ\\text{C}$."
         },
         {
           "id": "boss-leach#b2",
@@ -1163,14 +1163,14 @@
             }
           ],
           "answer": "d",
-          "explanation": "The equivalence point of a weak base with a strong acid is acidic (pH 5.28) because NH₄⁺ is a weak acid. Methyl red changes colour across pH 4.4–6.2, matching that equivalence point."
+          "explanation": "The equivalence point of a weak base with a strong acid is acidic (pH 5.28) because $\\ce{NH4+}$ is a weak acid. Methyl red changes colour across pH 4.4–6.2, matching that equivalence point."
         }
       ],
       "worked": {
         "id": "boss-leach#w",
         "quest": "boss-leach",
         "title": "pH of a Weak Base Solution",
-        "setup": "A bottle holds a 0.150 M aqueous solution of ammonia, NH₃, at 25 °C. Ammonia is a weak base with Kb = 1.80 × 10⁻⁵. Find the hydroxide concentration [OH⁻], pOH, pH, and percent ionization. (Kw = 1.00 × 10⁻¹⁴)",
+        "setup": "A bottle holds a 0.150 M aqueous solution of ammonia, $\\ce{NH3}$, at $25^\\circ\\text{C}$. Ammonia is a weak base with Kb = $1.80 \\times 10^{-5}$. Find the hydroxide concentration $[\\ce{OH-}]$, pOH, pH, and percent ionization. (Kw = $1.00 \\times 10^{-14}$)",
         "steps": [
           {
             "say": "Which equilibrium reaction and expression represent the base dissociation of ammonia in water?",
@@ -1178,40 +1178,40 @@
             "options": [
               {
                 "id": "a",
-                "label": "NH₃ + H₂O ⇌ NH₄⁺ + OH⁻, with Kb = [NH₄⁺][OH⁻] / [NH₃]"
+                "label": "$\\ce{NH3 + H2O <=> NH4+ + OH-}$, with Kb = $[\\ce{NH4+}]$$[\\ce{OH-}]$ / $[\\ce{NH3}]$"
               },
               {
                 "id": "b",
-                "label": "NH₃ + H₃O⁺ ⇌ NH₄⁺ + H₂O, with Kb = [NH₄⁺] / ([NH₃][H₃O⁺])"
+                "label": "$\\ce{NH3 + H3O+ <=> NH4+ + H2O}$, with Kb = $[\\ce{NH4+}]$ / ($[\\ce{NH3}]$$[\\ce{H3O+}]$)"
               },
               {
                 "id": "c",
-                "label": "NH₄⁺ + H₂O ⇌ NH₃ + H₃O⁺, with Kb = [NH₃][H₃O⁺] / [NH₄⁺]"
+                "label": "$\\ce{NH4+ + H2O <=> NH3 + H3O+}$, with Kb = $[\\ce{NH3}]$$[\\ce{H3O+}]$ / $[\\ce{NH4+}]$"
               }
             ],
             "answer": "a",
             "hint": "A weak base accepts a proton from water, leaving hydroxide ions.",
-            "explain": "NH₃ acts as a Brønsted–Lowry base by accepting H⁺ from water, producing NH₄⁺ and OH⁻. Pure liquid water is omitted from the equilibrium expression."
+            "explain": "$\\ce{NH3}$ acts as a Brønsted–Lowry base by accepting $\\ce{H+}$ from water, producing $\\ce{NH4+}$ and $\\ce{OH-}$. Pure liquid water is omitted from the equilibrium expression."
           },
           {
-            "say": "Letting x = [OH⁻] = [NH₄⁺], and using the small-x approximation (0.150 − x ≈ 0.150), what is x² = Kb × [NH₃]₀?",
+            "say": "Letting x = $[\\ce{OH-}]$ = $[\\ce{NH4+}]$, and using the small-x approximation (0.150 − x ≈ 0.150), what is $x^{2}$ = Kb × $[\\ce{NH3}]_0$?",
             "kind": "number",
             "answer": 0.0000027,
             "calc": "1.80e-5 * 0.150",
-            "unit": "M²",
+            "unit": "$\\text{M}^2$",
             "tol": 0.01,
-            "hint": "Multiply Kb (1.80 × 10⁻⁵) by the initial concentration 0.150 M.",
-            "explain": "x² = (1.80 × 10⁻⁵)(0.150) = 2.70 × 10⁻⁶ M²."
+            "hint": "Multiply Kb ($1.80 \\times 10^{-5}$) by the initial concentration 0.150 M.",
+            "explain": "$x^{2}$ = ($1.80 \\times 10^{-5}$)(0.150) = $2.70 \\times 10^{-6}$ $M^{2}$."
           },
           {
-            "say": "What is x, the hydroxide ion concentration [OH⁻] in mol/L?",
+            "say": "What is x, the hydroxide ion concentration $[\\ce{OH-}]$ in mol/L?",
             "kind": "number",
             "answer": 0.001643,
             "calc": "Math.sqrt(1.80e-5 * 0.150)",
             "unit": "M",
             "tol": 0.01,
-            "hint": "Take the square root of 2.70 × 10⁻⁶.",
-            "explain": "[OH⁻] = √(2.70 × 10⁻⁶) = 1.64 × 10⁻³ M."
+            "hint": "Take the square root of $2.70 \\times 10^{-6}$.",
+            "explain": "$[\\ce{OH-}]$ = $\\sqrt{2.70 \\times 10^{-6}}$ = $1.64 \\times 10^{-3}\\,\\text{M}$."
           },
           {
             "say": "What is the pOH of the solution?",
@@ -1220,8 +1220,8 @@
             "calc": "-Math.log10(Math.sqrt(1.80e-5 * 0.150))",
             "unit": "",
             "tol": 0.01,
-            "hint": "pOH = −log₁₀[OH⁻].",
-            "explain": "pOH = −log(1.643 × 10⁻³) = 2.78."
+            "hint": "pOH = −$\\log_{10}$$[\\ce{OH-}]$.",
+            "explain": "pOH = −log($1.643 \\times 10^{-3}$) = 2.78."
           },
           {
             "say": "Using pH + pOH = 14.00, what is the pH of the ammonia solution?",
@@ -1240,11 +1240,11 @@
             "calc": "(Math.sqrt(1.80e-5 * 0.150) / 0.150) * 100",
             "unit": "%",
             "tol": 0.01,
-            "hint": "Divide [OH⁻] by the initial base concentration (0.150 M) and multiply by 100.",
-            "explain": "(1.643 × 10⁻³ ÷ 0.150) × 100 = 1.10%. Because this is well below 5%, the small-x approximation was valid."
+            "hint": "Divide $[\\ce{OH-}]$ by the initial base concentration (0.150 M) and multiply by 100.",
+            "explain": "($\\frac{1.643 \\times 10^{-3}}{0.150}$) × 100 = 1.10%. Because this is well below 5%, the small-x approximation was valid."
           }
         ],
-        "finish": "For a weak base, use Kb to find [OH⁻] = √(Kb × Cb), take the negative log for pOH, subtract from 14.00 for pH, and check the 5% rule with percent ionization."
+        "finish": "For a weak base, use Kb to find $[\\ce{OH-}]$ = $\\sqrt{Kb \\times Cb}$, take the negative log for pOH, subtract from 14.00 for pH, and check the 5% rule with percent ionization."
       }
     },
     "q9-titrate": {
@@ -1272,12 +1272,12 @@
             }
           ],
           "answer": "b",
-          "explanation": "20.0 mL of 0.100 mol/L base holds 0.00200 mol of OH⁻, which meets 0.00200 mol of H⁺. In 0.0250 L that is 0.0800 mol/L."
+          "explanation": "20.0 mL of 0.100 mol/L base holds 0.00200 mol of $\\ce{OH-}$, which meets 0.00200 mol of $\\ce{H+}$. In 0.0250 L that is 0.0800 mol/L."
         },
         {
           "id": "q9-titrate#b2",
           "quest": "q9-titrate",
-          "question": "25.0 mL of 0.100 mol/L sulfuric acid, H₂SO₄, is titrated with 0.100 mol/L sodium hydroxide. How much base reaches the equivalence point?",
+          "question": "25.0 mL of 0.100 mol/L sulfuric acid, $\\ce{H2SO4}$, is titrated with 0.100 mol/L sodium hydroxide. How much base reaches the equivalence point?",
           "options": [
             {
               "id": "a",
@@ -1297,44 +1297,44 @@
             }
           ],
           "answer": "c",
-          "explanation": "The acid holds 0.00250 mol of H₂SO₄, which is 0.00500 mol of H⁺. 0.100 mol/L base holds 0.00500 mol in 0.0500 L, which is 50.0 mL."
+          "explanation": "The acid holds 0.00250 mol of $\\ce{H2SO4}$, which is 0.00500 mol of $\\ce{H+}$. 0.100 mol/L base holds 0.00500 mol in 0.0500 L, which is 50.0 mL."
         }
       ],
       "worked": {
         "id": "q9-titrate#w",
         "quest": "q9-titrate",
         "title": "Sulfuric Acid Against Sodium Hydroxide",
-        "setup": "A flask holds 20.0 mL of 0.150 mol/L sulfuric acid, H₂SO₄, and it is titrated with 0.200 mol/L sodium hydroxide, NaOH. Find the volume of base at the equivalence point.",
+        "setup": "A flask holds 20.0 mL of 0.150 mol/L sulfuric acid, $\\ce{H2SO4}$, and it is titrated with 0.200 mol/L sodium hydroxide, $\\ce{NaOH}$. Find the volume of base at the equivalence point.",
         "steps": [
           {
-            "say": "How many moles of H₂SO₄ are in the flask?",
+            "say": "How many moles of $\\ce{H2SO4}$ are in the flask?",
             "kind": "number",
             "answer": 0.003,
             "calc": "0.150*0.0200",
             "unit": "mol",
             "tol": 0.00005,
             "hint": "Moles = concentration × volume in litres.",
-            "explain": "0.150 mol/L × 0.0200 L = 0.00300 mol."
+            "explain": "$0.150\\,\\text{mol/L} \\times 0.0200\\,\\text{L}$ = 0.00300 mol."
           },
           {
-            "say": "How many moles of H⁺ does that give?",
+            "say": "How many moles of $\\ce{H+}$ does that give?",
             "kind": "number",
             "answer": 0.006,
             "calc": "2*0.150*0.0200",
             "unit": "mol",
             "tol": 0.00005,
-            "hint": "Each H₂SO₄ particle gives two H⁺.",
-            "explain": "2 × 0.00300 mol = 0.00600 mol of H⁺."
+            "hint": "Each $\\ce{H2SO4}$ particle gives two $\\ce{H+}$.",
+            "explain": "$2 \\times 0.00300\\,\\text{mol}$ = 0.00600 mol of $\\ce{H+}$."
           },
           {
-            "say": "How many moles of OH⁻ must the base supply at the equivalence point?",
+            "say": "How many moles of $\\ce{OH-}$ must the base supply at the equivalence point?",
             "kind": "number",
             "answer": 0.006,
             "calc": "2*0.150*0.0200",
             "unit": "mol",
             "tol": 0.00005,
-            "hint": "One OH⁻ uses up one H⁺.",
-            "explain": "The moles of OH⁻ equal the moles of H⁺: 0.00600 mol."
+            "hint": "One $\\ce{OH-}$ uses up one $\\ce{H+}$.",
+            "explain": "The moles of $\\ce{OH-}$ equal the moles of $\\ce{H+}$: 0.00600 mol."
           },
           {
             "say": "What volume of 0.200 mol/L base holds that many moles, in litres?",
@@ -1344,7 +1344,7 @@
             "unit": "L",
             "tol": 0.0002,
             "hint": "Volume = moles / concentration.",
-            "explain": "0.00600 mol / 0.200 mol/L = 0.0300 L."
+            "explain": "$\\frac{0.00600\\,\\text{mol}}{0.200\\,\\text{mol/L}}$ = 0.0300 L."
           },
           {
             "say": "How many mL is that?",
@@ -1357,7 +1357,7 @@
             "explain": "0.0300 L = 30.0 mL."
           }
         ],
-        "finish": "The sulfuric acid takes 30.0 mL of the base, which is more base than the 20.0 mL of acid because each acid particle gives two H⁺."
+        "finish": "The sulfuric acid takes 30.0 mL of the base, which is more base than the 20.0 mL of acid because each acid particle gives two $\\ce{H+}$."
       }
     }
   }

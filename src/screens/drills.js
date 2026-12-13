@@ -10,6 +10,7 @@
 import { stage } from '../three/stage.js';
 import { session } from '../session.js';
 import { pageHeader, statRow, esc } from '../ui/layout.js';
+import { renderMath } from '../ui/math.js';
 import { getWorld, getQuest } from '../learn/curriculum.js';
 import { isQuestComplete, isWorldComplete } from '../learn/progress.js';
 import { worldWorked, deepWorked } from '../learn/bank.js';
@@ -247,7 +248,7 @@ export function renderDrills(container, params = {}) {
             <div class="drill-world-row drill-worked-row">
               <div class="drill-world-name">
                 <span class="eyebrow">${esc(wk.worldName)} · ${esc(wk.questTitle)}${wk.beyondAp ? ' · Beyond AP' : ''}</span>
-                <strong>${esc(wk.title)}</strong>
+                <strong>${renderMath(wk.title)}</strong>
               </div>
               <span class="tag ${p.q[wk.id]?.c ? 'live' : ''}">${p.q[wk.id]?.c ? '100%' : '0%'}</span>
               <button type="button" class="btn-secondary quest-btn-sm m-tap" data-worked="${esc(wk.id)}">Open</button>
@@ -356,12 +357,12 @@ export function renderDrills(container, params = {}) {
           `}
 
           <div class="drill-stage-body">
-            <h2 id="drill-q" class="drill-question">${esc(q.question)}</h2>
+            <h2 id="drill-q" class="drill-question">${renderMath(q.question)}</h2>
 
             <div class="drill-options" role="group" aria-label="Answers">
               ${q.options.map((o, n) => `
                 <button type="button" class="choice-option drill-opt" data-opt="${esc(o.id)}">
-                  <span class="drill-opt-key" aria-hidden="true">${n + 1}</span>${esc(o.label)}
+                  <span class="drill-opt-key" aria-hidden="true">${n + 1}</span>${renderMath(o.label)}
                 </button>`).join('')}
             </div>
 
@@ -438,7 +439,7 @@ export function renderDrills(container, params = {}) {
       fb.innerHTML = `
         <div class="lq-practice-verdict ${correct ? 'correct' : 'incorrect'}">
           <span class="lq-practice-mark" aria-hidden="true">${correct ? '✓' : '✗'}</span>
-          <span class="lq-practice-verdict-body"><strong>${correct ? 'Correct.' : 'Not this one.'}</strong> ${esc(q.explanation)}</span>
+          <span class="lq-practice-verdict-body"><strong>${correct ? 'Correct.' : 'Not this one.'}</strong> ${renderMath(q.explanation)}</span>
         </div>`;
     }
     const nextBtn = container.querySelector('#drill-next');

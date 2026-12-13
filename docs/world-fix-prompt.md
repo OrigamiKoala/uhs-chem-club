@@ -41,7 +41,7 @@ Fix every stage in `src/learn/quests/<UNIT>/`:
 - **Fix scientific inaccuracies (#2):** Verify every chemical claim, model, equation, and debrief against real chemistry. Nothing taught on a bench may have to be un-taught later.
 - **Vocabulary, notation, primers & math (#3):**
   - Use real chemistry/lab terms glossed once in plain words on first contact; never dump 4–7 new terms in one briefing.
-  - Fix plain-text exponents/subscripts (`10−34` → `10⁻³⁴`, `Pb2+` → `Pb²⁺`, `N2O2` → `N₂O₂`), raw underscores in constants, and awkward slash fractions.
+  - Format all equations, fractions/ratios (using `\\frac{a}{b}`, never `÷` or awkward inline slashes like `PV/nT`), scientific notation (`$10^{-34}$`), compound units, chemical formulas, ions (`$\\ce{Pb^{2+}}$`, `$\\ce{N2O2}$`), isotopes, and reactions in LaTeX (`$...$` / `$\\ce{...}$`), which renders seamlessly in Quantico on both DOM and 2D/3D canvas benches (`src/ui/math.js`, `src/ui/math-canvas.js`). Never put `$...$` in IDs, keys, or `check()` comparisons.
   - Verify every attached Primer actually matches the stage's math/topic.
   - Use clean numbers (`300 K`, `600 K`, `900 K`) for proportional discovery. Attach the calculator (`src/ui/calculator.js`) to every multi-step numeric stage and ensure its paste logic matches input format.
 - **Cut repetition, busywork & out-of-scope stages (#4):**

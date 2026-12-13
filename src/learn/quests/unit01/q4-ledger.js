@@ -369,7 +369,7 @@ export const STAGES = [
       log: 'Magnesium outer shell gone at +2.',
       model: { type: 'mg-cation', caption: 'The two outer electrons are pulled in by +2 and leave; the eight beneath them are pulled by +10 and stay.' },
       title: 'Cations and Full Shells',
-      body: 'Without its two valence electrons magnesium is Mg²⁺, a cation, with a full shell outermost.'
+      body: 'Without its two valence electrons magnesium is $\\ce{Mg^{2+}}$, a cation, with a full shell outermost.'
     }
   },
 
@@ -415,7 +415,7 @@ export const STAGES = [
     reward: {
       log: 'Chlorine loaded 2 / 8 / 8. Charge -1.',
       title: 'Anions',
-      body: 'One more electron fills chlorine\'s outer shell and leaves Cl⁻, with a charge of −1: an anion.'
+      body: 'One more electron fills chlorine\'s outer shell and leaves $\\ce{Cl-}$, with a charge of $-1$: an anion.'
     }
   },
 
@@ -424,7 +424,7 @@ export const STAGES = [
     title: 'Cancel The Charges',
     briefing: {
       speaker: SPEAKER,
-      body: 'Chlorine\'s −1 ion is called chloride, Cl⁻. The pad\'s charge meter adds up the charges of every ion tile on the pad.'
+      body: 'Chlorine\'s $-1$ ion is called chloride, $\\ce{Cl-}$. The pad\'s charge meter adds up the charges of every ion tile on the pad.'
     },
     prompt: 'How many magnesium ions and chloride ions make a group with no charge?',
     widget: { type: 'table', label: 'The bench' },
@@ -438,8 +438,8 @@ export const STAGES = [
       opts: { atom3d: false }
     }),
     hints: [
-      'Drag Mg²⁺ and Cl⁻ ions onto the pad and watch the Pad charge meter.',
-      'Each Mg²⁺ adds +2 and each Cl⁻ adds −1 to the pad\'s total charge.',
+      'Drag $\\ce{Mg^{2+}}$ and $\\ce{Cl-}$ ions onto the pad and watch the Pad charge meter.',
+      'Each $\\ce{Mg^{2+}}$ adds $+2$ and each $\\ce{Cl-}$ adds $-1$ to the pad\'s total charge.',
       'Use the smallest whole-number combination whose charges add up to zero.'
     ],
     check(state) {
@@ -454,9 +454,9 @@ export const STAGES = [
       return { ok: true };
     },
     reward: {
-      log: 'One Mg²⁺ to two Cl⁻. Charge zero.',
+      log: 'One $\\ce{Mg^{2+}}$ to two $\\ce{Cl-}$. Charge zero.',
       title: 'Charges Cancel In Whole Numbers',
-      body: 'One Mg²⁺ needs two Cl⁻ to reach zero, so the compound is MgCl₂.'
+      body: 'One $\\ce{Mg^{2+}}$ needs two $\\ce{Cl-}$ to reach zero, so the compound is $\\ce{MgCl2}$.'
     }
   },
 

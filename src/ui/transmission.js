@@ -8,6 +8,7 @@
 
 import { soundscape } from '../audio/soundscape.js';
 import { mountPixelCanvas } from '../pixel/player.js';
+import { hasMath, renderMath, stripMath } from './math.js';
 
 export function createTransmissionElement(opts = {}) {
   const {
@@ -69,7 +70,8 @@ export function createTransmissionElement(opts = {}) {
     if (timer) clearInterval(timer);
     timer = null;
     soundscape.stopMurmur();
-    textEl.textContent = currentText;
+    if (hasMath(currentText)) textEl.innerHTML = renderMath(currentText);
+    else textEl.textContent = currentText;
     container.classList.add('finished');
     if (currentOnComplete) currentOnComplete();
   }
@@ -92,13 +94,14 @@ export function createTransmissionElement(opts = {}) {
     const interval = isSlow ? 38 : 28;
     const tickMod = isSlow ? 3 : 6;
 
+    const plainPreview = hasMath(currentText) ? stripMath(currentText) : currentText;
     timer = setInterval(() => {
       charIndex += step;
-      if (charIndex >= currentText.length) {
-        charIndex = currentText.length;
+      if (charIndex >= plainPreview.length) {
+        charIndex = plainPreview.length;
         finish();
       } else {
-        textEl.textContent = currentText.slice(0, charIndex);
+        textEl.textContent = plainPreview.slice(0, charIndex);
         if (charIndex % tickMod === 0) {
           soundscape.playCrtTick();
         }

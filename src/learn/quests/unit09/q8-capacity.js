@@ -138,7 +138,7 @@ export const STAGES = [
     hints: [
       'Watch the two curves and percentages on the strip at pH 3 and pH 6.',
       'Compare the two percentages at the amber line at each pH.',
-      'Compare the pH to acetic acid’s pKa, and see which form dominates on each side.'
+      'Compare the pH to acetic acid’s $\\text{p}K_a$, and see which form dominates on each side.'
     ],
     check(state) {
       const v = dialValue(state.table, 'pick');
@@ -152,9 +152,9 @@ export const STAGES = [
       const [a3] = pct(ACETIC, 3); const [, b6] = pct(ACETIC, 6);
       const verdict = g === 'right' ? 'Your prediction held. ' : g ? 'Different from your prediction. ' : '';
       return {
-        log: 'Acetic acid was the main form below its pKa and acetate above it.',
+        log: 'Acetic acid was the main form below its $\\text{p}K_a$ and acetate above it.',
         title: 'Acid and Base Forms',
-        body: `${verdict}At pH 3 it is ${a3} percent acetic acid; at pH 6 it is ${b6} percent acetate. Below pKa (${fmt(PKA, 2)}) the acid form dominates; above pKa the base form dominates.`
+        body: `${verdict}At pH 3 it is ${a3} percent acetic acid; at pH 6 it is ${b6} percent acetate. Below $\\text{p}K_a$ (${fmt(PKA, 2)}) the acid form dominates; above $\\text{p}K_a$ the base form dominates.`
       };
     }
   },
@@ -186,9 +186,9 @@ export const STAGES = [
     },
     get reward() {
       return {
-        log: 'The two forms were equal at the indicator\'s pKa.',
+        log: 'The two forms were equal at the indicator\'s $\\text{p}K_a$.',
         title: 'An Indicator',
-        body: `The two forms are equal (50% each) at pH ${fmt(RED.pKa, 1)}. That crossing pH is methyl red’s pKa—red below, yellow above.`
+        body: `The two forms are equal (50% each) at pH ${fmt(RED.pKa, 1)}. That crossing pH is methyl red’s $\\text{p}K_a$—red below, yellow above.`
       };
     }
   },
@@ -290,7 +290,7 @@ export const STAGES = [
       return {
         log: 'The flask with equal amounts of both components held best.',
         title: 'The Best Ratio',
-        body: `The 1 : 1 buffer shifted least (${fmt(mv(RATIOS[0]), 2)} vs ${fmt(mv(RATIOS[1]), 2)} and ${fmt(mv(RATIOS[2]), 2)}). Buffers hold best closest to a 1 : 1 ratio, and each tenfold ratio shift moves pH by 1 (pH = pKa + log(base / acid)).`
+        body: `The 1 : 1 buffer shifted least (${fmt(mv(RATIOS[0]), 2)} vs ${fmt(mv(RATIOS[1]), 2)} and ${fmt(mv(RATIOS[2]), 2)}). Buffers hold best closest to a 1 : 1 ratio, and each tenfold ratio shift moves pH by 1 ($\\text{pH} = \\text{p}K_a + \\log\\frac{\\text{base}}{\\text{acid}}$).`
       };
     }
   },
@@ -299,7 +299,7 @@ export const STAGES = [
   {
     id: 's7-choose',
     title: 'Choosing an Acid',
-    prompt: `With each acid’s pKa hidden, which acid makes the best buffer at pH ${fmt(WANTED_PH, 1)}?`,
+    prompt: `With each acid’s $\\text{p}K_a$ hidden, which acid makes the best buffer at pH ${fmt(WANTED_PH, 1)}?`,
     widget,
     table: (() => {
       const s = flaskAt('st', 46, 1, { acids: SEALED, start: 5, w: 84, title: 'Hidden-pKa acids' }, stripFixture);
@@ -323,9 +323,9 @@ export const STAGES = [
     get reward() {
       const [y1, y2] = pct(SEALED[1], WANTED_PH);
       return {
-        log: 'The best buffer came from the acid whose pKa was nearest the target pH.',
+        log: 'The best buffer came from the acid whose $\\text{p}K_a$ was nearest the target pH.',
         title: 'Choosing an Acid',
-        body: `Acid Y: at pH ${fmt(WANTED_PH, 1)} it is ${y1} percent acid form and ${y2} percent base form. Pick an acid whose pKa is closest to your target pH.`
+        body: `Acid Y: at pH ${fmt(WANTED_PH, 1)} it is ${y1} percent acid form and ${y2} percent base form. Pick an acid whose $\\text{p}K_a$ is closest to your target pH.`
       };
     }
   },
@@ -337,20 +337,20 @@ export const STAGES = [
     prompt: 'When acid runoff hits these two minerals from the fort’s walls, which solid dissolves more?',
     widget,
     table: (() => {
-      const b1 = solidFixture('mg', { x: 28, y: 23 }, { salt: 'Mg_OH_2', basic: true, w: 44, title: 'Mg(OH)₂' });
-      const b2 = solidFixture('ag', { x: 78, y: 23 }, { salt: 'AgCl', basic: false, w: 44, title: 'AgCl' });
+      const b1 = solidFixture('mg', { x: 28, y: 23 }, { salt: 'Mg_OH_2', basic: true, w: 44, title: '$\\ce{Mg(OH)2}$' });
+      const b2 = solidFixture('ag', { x: 78, y: 23 }, { salt: 'AgCl', basic: false, w: 44, title: '$\\ce{AgCl}$' });
       return phTable({
         fixtures: [
           b1.fixture,
           b2.fixture,
-          selectorFixture('pick', 'Dissolves more', { x: 128, y: 23 }, { options: ['Mg(OH)₂', 'AgCl', 'Both equally', ' '], start: 4, w: 46 })
+          selectorFixture('pick', 'Dissolves more', { x: 128, y: 23 }, { options: ['$\\ce{Mg(OH)2}$', '$\\ce{AgCl}$', 'Both equally', ' '], start: 4, w: 46 })
         ]
       }, { w: 156, h: 46 });
     })(),
     hints: [
       'Watch the solid counts and dissolved ions in both beakers after pouring acid.',
-      'Compare how much solid remains in Mg(OH)₂ and in AgCl after adding acid.',
-      'Acid reacts with the basic OH⁻ ions from Mg(OH)₂, pulling more solid into solution; Cl⁻ does not react with acid.'
+      'Compare how much solid remains in $\\ce{Mg(OH)2}$ and in $\\ce{AgCl}$ after adding acid.',
+      'Acid reacts with the basic $\\ce{OH-}$ ions from $\\ce{Mg(OH)2}$, pulling more solid into solution; $\\ce{Cl-}$ does not react with acid.'
     ],
     check(state) {
       const m = solidRead(state.table, 'mg');
@@ -359,20 +359,20 @@ export const STAGES = [
       const v = dialValue(state.table, 'pick');
       if (v === 4) return { ok: false, notYet: true, msg: 'Pick an option on the list.' };
       if (v === 1) return { ok: true };
-      return { ok: false, msg: `After pouring acid, Mg(OH)₂ has ${m.left} units of solid left and AgCl has ${a.left} units left.` };
+      return { ok: false, msg: `After pouring acid, $\\ce{Mg(OH)2}$ has ${m.left} units of solid left and $\\ce{AgCl}$ has ${a.left} units left.` };
     },
     reward: {
-      log: 'Acid dissolves Mg(OH)₂ more, while AgCl stays unchanged.',
+      log: 'Acid dissolves $\\ce{Mg(OH)2}$ more, while $\\ce{AgCl}$ stays unchanged.',
       title: 'pH and Solubility',
-      body: 'OH⁻ reacts with the added acid and makes water, pulling more Mg(OH)₂ into solution. Cl⁻ does not react with acid, so AgCl stays solid.',
+      body: '$\\ce{OH-}$ reacts with the added acid and makes water, pulling more $\\ce{Mg(OH)2}$ into solution. $\\ce{Cl-}$ does not react with acid, so $\\ce{AgCl}$ stays solid.',
       last: true
     }
   }
 ];
 
 export const DEBRIEF = {
-  title: 'pKa, Protonation and Capacity',
-  body: 'An acid keeps its H⁺ below its pKa and loses its H⁺ above it. A buffer holds best near its pKa, and its capacity grows with concentration.'
+  title: '$\\text{p}K_a$, Protonation and Capacity',
+  body: 'An acid keeps its $\\ce{H+}$ below its $\\text{p}K_a$ and loses its $\\ce{H+}$ above it. A buffer holds best near its $\\text{p}K_a$, and its capacity grows with concentration.'
 };
 
 export const SOLUTIONS = [

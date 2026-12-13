@@ -189,26 +189,26 @@ export const STAGES = [
   {
     id: 's4-half',
     title: 'Halfway to Equivalence',
-    briefing: 'The negative log of Ka is written pKa (pKa = −log Ka).',
+    briefing: 'The negative log of $K_a$ is written $\\text{p}K_a$ ($\\text{p}K_a = -\\log K_a$).',
     prompt: 'Halfway to the equivalence point, what does the pH equal?',
     widget,
     table: phTable({
       fixtures: [
         buretteAt({
           samples: [
-            sample('Acetic acid', ACETIC, { sub: [sub(ACETIC), `pKa = −log Ka = ${fmt(pOf(ACIDS.acetic.Ka), 2)}`] }),
-            sample('Formic acid', FORMIC, { sub: [sub(FORMIC), `pKa = −log Ka = ${fmt(pOf(ACIDS.formic.Ka), 2)}`] })
+            sample('Acetic acid', ACETIC, { sub: [sub(ACETIC), `$\\text{p}K_a = -\\log K_a = ${fmt(pOf(ACIDS.acetic.Ka), 2)}$`] }),
+            sample('Formic acid', FORMIC, { sub: [sub(FORMIC), `$\\text{p}K_a = -\\log K_a = ${fmt(pOf(ACIDS.formic.Ka), 2)}$`] })
           ], cap: 40
         }, 40),
         curveFixture('curve', { x: 142, y: 36 }, { burette: 'bur', series: [{ sample: 0, name: 'Acetic', short: 'Ac' }, { sample: 1, name: 'Formic', short: 'Fo' }], xMax: 40, log: true, w: 124, h: 64 }),
-        selectorFixture('pick', 'Halfway pH equals', { x: 142, y: 86 }, { options: ['The pKa of the acid', 'The Ka of the acid', 'The pH at equivalence', 'Exactly 7', ' '], start: 5, w: 74 }),
+        selectorFixture('pick', 'Halfway pH equals', { x: 142, y: 86 }, { options: ['The $\\text{p}K_a$ of the acid', 'The $K_a$ of the acid', 'The pH at equivalence', 'Exactly 7', ' '], start: 5, w: 74 }),
         titrFixture('inside', { x: 103, y: 129 }, { of: 'bur', windows: [{ sample: 0, acid: 'acetic' }, { sample: 1, acid: 'formic' }], w: 198 })
       ]
     }, { w: 206, h: 150 }),
     hints: [
-      'Look at each flask’s pH reading at 12.5 mL (acetic) and 10.0 mL (formic) alongside its pKa.',
-      'Compare each halfway pH reading with the pKa printed under that flask.',
-      'Halve each flask’s equivalence volume, then compare the pH there with each acid’s pKa.'
+      'Look at each flask’s pH reading at 12.5 mL (acetic) and 10.0 mL (formic) alongside its $\\text{p}K_a$.',
+      'Compare each halfway pH reading with the $\\text{p}K_a$ printed under that flask.',
+      'Halve each flask’s equivalence volume, then compare the pH there with each acid’s $\\text{p}K_a$.'
     ],
     check(state) {
       const v = dialValue(state.table, 'pick');
@@ -220,9 +220,9 @@ export const STAGES = [
     get reward() {
       const h1 = eq(ACETIC) / 2; const h2 = eq(FORMIC) / 2;
       return {
-        log: 'Halfway to equivalence the pH matched the pKa.',
+        log: 'Halfway to equivalence the pH matched the $\\text{p}K_a$.',
         title: 'The Half-Equivalence Point',
-        body: `Halfway, acetic acid read ${fmt(titrationML(ACETIC, h1), 2)} and formic acid read ${fmt(titrationML(FORMIC, h2), 2)}, matching their pKa values (${fmt(pOf(ACIDS.acetic.Ka), 2)} and ${fmt(pOf(ACIDS.formic.Ka), 2)}). At the half-equivalence point, pH = pKa.`
+        body: `Halfway, acetic acid read ${fmt(titrationML(ACETIC, h1), 2)} and formic acid read ${fmt(titrationML(FORMIC, h2), 2)}, matching their $\\text{p}K_a$ values (${fmt(pOf(ACIDS.acetic.Ka), 2)} and ${fmt(pOf(ACIDS.formic.Ka), 2)}). At the half-equivalence point, $\\text{pH} = \\text{p}K_a$.`
       };
     }
   },
@@ -309,7 +309,7 @@ export const STAGES = [
   {
     id: 's7-strength',
     title: 'Finding Unknown Concentration',
-    prompt: 'What is the concentration of the hydrochloric acid in the flask, in mol/L?',
+    prompt: 'What is the concentration of the hydrochloric acid in the flask, in $\\text{mol}/\\text{L}$?',
     widget,
     entry: { id: 'c', label: 'Concentration', unit: 'M' },
     table: phTable({
@@ -331,7 +331,7 @@ export const STAGES = [
       const near = x => Math.abs(v / x - 1) <= 0.03;
       if (near(CT * e)) return { ok: false, msg: `${fmt(v, 2)} is 0.100 times the volume where the color changed; the flask holds 25.00 mL.` };
       if (near(e / 25)) return { ok: false, msg: `${fmt(v, 3)} uses only the volume where the color changed and the 25.00 mL flask; the base in the burette is 0.100 M.` };
-      if (near(CT)) return { ok: false, msg: 'That is the concentration of the NaOH in the burette, not the acid in the flask.' };
+      if (near(CT)) return { ok: false, msg: 'That is the concentration of the $\\ce{NaOH}$ in the burette, not the acid in the flask.' };
       return { ok: false, msg: `${fmt(v, 3)} M does not match the volume where the color changed.` };
     },
     get reward() {
@@ -347,10 +347,10 @@ export const STAGES = [
   /* ---------------------------------------------------------------- 8 */
   {
     id: 's8-unknown',
-    title: 'Finding an Unknown Ka',
-    prompt: 'What is the Ka of the weak acid in the flask?',
+    title: 'Finding an Unknown $K_a$',
+    prompt: 'What is the $K_a$ of the weak acid in the flask?',
     widget,
-    entry: { id: 'ka', label: 'Ka (write 0.0005 as 5e-4)', unit: '' },
+    entry: { id: 'ka', label: '$K_a$ (write 0.0005 as 5e-4)', unit: '' },
     table: phTable({
       fixtures: [
         buretteAt({ samples: [{ title: 'Unknown acid', sub: ['25.0 mL', 'concentration unknown'], ...UNKNOWN_WEAK, meter: true }], cap: 40, steps: [20, 10, 5], stepLabels: ['2 mL', '1 mL', '0.5 mL'] }, 24),
@@ -360,7 +360,7 @@ export const STAGES = [
     hints: [
       'Look at the titration curve and readings table to locate the equivalence volume.',
       'Find the equivalence volume at the steep jump, then read the pH at half that volume.',
-      'Halfway to equivalence, pH = pKa, and Ka = 10^(−pKa).'
+      'Halfway to equivalence, $\\text{pH} = \\text{p}K_a$, and $K_a = 10^{-\\text{p}K_a}$.'
     ],
     check(state) {
       const v = entryNumber(state.table, 'ka');
@@ -368,17 +368,17 @@ export const STAGES = [
       const Ka = TITRATION_UNKNOWNS.weak.Ka;
       if (Math.abs(v / Ka - 1) <= TOL_KA) return { ok: true };
       const start = titrationML(UNKNOWN_WEAK, 0);
-      if (v >= 1 && v <= 14) return { ok: false, msg: `${fmt(v, 2)} looks like a pH reading; the question asks for Ka.` };
+      if (v >= 1 && v <= 14) return { ok: false, msg: `${fmt(v, 2)} looks like a pH reading; the question asks for $K_a$.` };
       if (Math.abs(Math.log10(v) + start) <= 0.1) return { ok: false, msg: `The display reads ${fmt(start, 2)} with no base poured; that is the acid alone before titration.` };
-      return { ok: false, msg: `Ka = ${sci(v, 2)} does not match the titration curve.` };
+      return { ok: false, msg: `$K_a =$ ${sci(v, 2)} does not match the titration curve.` };
     },
     get reward() {
       const half = eq(UNKNOWN_WEAK) / 2;
       const r = titrationML(UNKNOWN_WEAK, half);
       return {
-        log: 'The pH halfway gave the pKa.',
-        title: 'Reading Ka',
-        body: `The steep rise was at ${mL1(eq(UNKNOWN_WEAK))} mL, so halfway (${mL1(half)} mL) gave pH = pKa = ${fmt(r, 2)}, and Ka = 10^(−${fmt(r, 2)}) = ${sci(10 ** -r, 2)}.`
+        log: 'The pH halfway gave the $\\text{p}K_a$.',
+        title: 'Reading $K_a$',
+        body: `The steep rise was at ${mL1(eq(UNKNOWN_WEAK))} mL, so halfway (${mL1(half)} mL) gave $\\text{pH} = \\text{p}K_a = ${fmt(r, 2)}$, and $K_a = 10^{-${fmt(r, 2)}} =$ ${sci(10 ** -r, 2)}.`
       };
     }
   }
@@ -389,7 +389,7 @@ const TITRATION_UNKNOWN_C = TITRATION_UNKNOWNS.strong.c;
 /** The quest's closing card, shown only where a quest has no story animation yet. */
 export const DEBRIEF = {
   title: 'Titration Curves',
-  body: 'A titration’s equivalence point is not always pH 7—it depends on the salt formed. Halfway to equivalence, pH equals pKa.'
+  body: 'A titration’s equivalence point is not always pH 7—it depends on the salt formed. Halfway to equivalence, pH equals $\\text{p}K_a$.'
 };
 
 /* ---------------------------------------------------------------- scripts through the real action path */

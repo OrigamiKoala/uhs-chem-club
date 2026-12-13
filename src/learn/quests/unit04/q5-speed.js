@@ -189,10 +189,10 @@ export const STAGES = [
   predictStage({
     key: KEY_TUBE,
     title: 'Gas Meeting Point',
-    prompt: 'When ammonia (NH₃, 17 g/mol) and hydrogen chloride (HCl, 36.5 g/mol) enter opposite ends of a tube, where do they meet?',
+    prompt: 'When ammonia ($\\ce{NH3}$, 17 g/mol) and hydrogen chloride ($\\ce{HCl}$, 36.5 g/mol) enter opposite ends of a tube, where do they meet?',
     items: TUBE_GUESSES,
     hints: [
-      'Compare the molar masses of NH₃ (17 g/mol) and HCl (36.5 g/mol) to see which particles move faster.',
+      'Compare the molar masses of $\\ce{NH3}$ (17 g/mol) and $\\ce{HCl}$ (36.5 g/mol) to see which particles move faster.',
       'Both gases start at the same time, so the faster gas travels farther along the tube.',
       'If one gas travels more than halfway down the tube, think about which end their meeting point is closer to.'
     ],
@@ -221,7 +221,7 @@ export const STAGES = [
       hints: [
         'Turn the Stopwatch dial to 60 s or 75 s to see where the white ring forms.',
         'Compare the ring\'s position with the 50 cm midpoint of the 100 cm tube.',
-        'Check which end (NH₃ at 0 cm or HCl at 100 cm) the ring is closer to.'
+        'Check which end ($\\ce{NH3}$ at 0 cm or $\\ce{HCl}$ at 100 cm) the ring is closer to.'
       ],
       check(state) {
         const t = state.table;
@@ -312,7 +312,7 @@ export const STAGES = [
       reward: {
         log: 'Time grew as the square root of molar mass.',
         title: 'Unknown Molar Mass',
-        body: 'By Graham\'s law, twice the half-empty time means 2² = 4 times the molar mass: 4 × 4 = 16 g/mol (methane).',
+        body: 'By Graham\'s law, twice the half-empty time means $2^2 = 4$ times the molar mass: $4 \\times 4 = 16\\text{ g/mol}$ (methane).',
         model: { type: 'bellows-scene', scene: 'leak-race' }
       }
     };

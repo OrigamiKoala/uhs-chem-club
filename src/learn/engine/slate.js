@@ -7,6 +7,7 @@
  */
 
 import { esc } from '../../ui/layout.js';
+import { renderMath } from '../../ui/math.js';
 
 export class FormulaSlate {
   /**
@@ -166,7 +167,7 @@ export class FormulaSlate {
       <div class="lq-slate">
         <div class="lq-slate-head">
           <span class="lq-slate-title">FORMULA SLATE</span>
-          <span class="lq-slate-target">${esc(this.config.target || '')} ${this.resultUnit ? `[${esc(this.resultUnit)}]` : ''}</span>
+          <span class="lq-slate-target">${renderMath(this.config.target || '')} ${this.resultUnit ? `[${renderMath(this.resultUnit)}]` : ''}</span>
         </div>
         <div class="lq-slate-body">
           <div class="lq-slate-slots">
@@ -176,9 +177,9 @@ export class FormulaSlate {
               return `
                 <div class="lq-slate-slot ${filled ? 'filled' : 'empty'} ${isActive ? 'active' : ''} ${s.constant ? 'constant' : ''}"
                      data-slot-id="${esc(s.id)}" role="button" tabindex="0" title="${s.constant ? 'Constant' : 'Tap to select slot'}">
-                  <span class="lq-slot-label">${esc(s.label || s.id)}</span>
-                  <span class="lq-slot-val">${filled ? esc(String(filled.value)) : '—'}</span>
-                  <span class="lq-slot-unit">${esc(filled?.unit || s.unit || '')}</span>
+                  <span class="lq-slot-label">${renderMath(s.label || s.id)}</span>
+                  <span class="lq-slot-val">${filled ? renderMath(String(filled.value)) : '—'}</span>
+                  <span class="lq-slot-unit">${renderMath(filled?.unit || s.unit || '')}</span>
                 </div>
               `;
             }).join('')}
@@ -189,21 +190,21 @@ export class FormulaSlate {
               ${constants.map(c => `
                 <button type="button" class="btn-secondary quest-btn-sm lq-slate-const-btn"
                         data-constant-val="${c.value}" data-constant-unit="${esc(c.unit || '')}" data-constant-label="${esc(c.label || '')}">
-                  ${esc(c.label || c.id)} = ${c.value} ${esc(c.unit || '')}
+                  ${renderMath(c.label || c.id)} = ${c.value} ${renderMath(c.unit || '')}
                 </button>
               `).join('')}
             </div>
           ` : ''}
           <div class="lq-slate-calc">
-            <span class="lq-slate-formula">${esc(template)}</span>
+            <span class="lq-slate-formula">${renderMath(template)}</span>
             ${this.result !== null ? `
               <div class="lq-slate-result-box">
-                <span class="lq-slate-res">= <strong>${esc(String(this.result))}</strong> ${esc(this.resultUnit)}</span>
+                <span class="lq-slate-res">= <strong>${esc(String(this.result))}</strong> ${renderMath(this.resultUnit)}</span>
                 <button type="button" class="btn-primary quest-btn-sm lq-slate-apply" data-act="slate-apply">Use Value</button>
               </div>
             ` : ''}
           </div>
-          ${hasSci ? `<div class="lq-slate-gloss">10^n denotes scientific powers of 10.</div>` : ''}
+          ${hasSci ? `<div class="lq-slate-gloss">${renderMath('$10^n$')} denotes scientific powers of 10.</div>` : ''}
         </div>
       </div>
     `;

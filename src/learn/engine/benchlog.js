@@ -9,6 +9,7 @@
  */
 
 import { esc } from '../../ui/layout.js';
+import { renderMath } from '../../ui/math.js';
 
 export class BenchLog {
   /**
@@ -201,11 +202,11 @@ export class BenchLog {
         <div class="lq-benchlog-pinned">
           <div class="lq-pinned-row">
             <span class="lq-pinned-tag">PIN 1</span>
-            ${cols.map(c => `<span class="lq-pinned-val"><strong>${esc(c.label)}:</strong> ${esc(String(pinned[0].data[c.key] ?? ''))}</span>`).join('')}
+            ${cols.map(c => `<span class="lq-pinned-val"><strong>${renderMath(c.label)}:</strong> ${renderMath(String(pinned[0].data[c.key] ?? ''))}</span>`).join('')}
           </div>
           <div class="lq-pinned-row">
             <span class="lq-pinned-tag">PIN 2</span>
-            ${cols.map(c => `<span class="lq-pinned-val"><strong>${esc(c.label)}:</strong> ${esc(String(pinned[1].data[c.key] ?? ''))}</span>`).join('')}
+            ${cols.map(c => `<span class="lq-pinned-val"><strong>${renderMath(c.label)}:</strong> ${renderMath(String(pinned[1].data[c.key] ?? ''))}</span>`).join('')}
           </div>
           ${computeHtml}
         </div>
@@ -226,7 +227,7 @@ export class BenchLog {
             <thead>
               <tr>
                 <th class="col-pin" aria-label="Pin"></th>
-                ${cols.map(c => `<th>${esc(c.label)}</th>`).join('')}
+                ${cols.map(c => `<th>${renderMath(c.label)}</th>`).join('')}
               </tr>
             </thead>
             <tbody>
@@ -235,7 +236,7 @@ export class BenchLog {
                 return `
                   <tr data-log-id="${esc(e.id)}" class="${isPinned ? 'pinned' : ''}" role="button" tabindex="0" title="Tap to pin comparison">
                     <td class="col-pin">${isPinned ? '[PIN]' : '·'}</td>
-                    ${cols.map(c => `<td>${esc(String(e.data[c.key] ?? ''))}</td>`).join('')}
+                    ${cols.map(c => `<td>${renderMath(String(e.data[c.key] ?? ''))}</td>`).join('')}
                   </tr>
                 `;
               }).join('')}

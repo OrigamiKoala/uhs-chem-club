@@ -76,9 +76,9 @@ export const STAGES = [
         return { ok: false, msg: `Each carbon needs four bonds; the ${whereOn(state.table, 'board', s)} carbon only has ${r.hOn(s) + 1}.` };
       },
       reward: {
-        log: 'Ethane, C₂H₆: six hydrogens.',
+        log: 'Ethane, $\\ce{C2H6}$: six hydrogens.',
         title: 'Ethane',
-        body: 'Six hydrogens: each carbon uses one bond on the other carbon and three on hydrogens. This molecule is ethane, C₂H₆, a hydrocarbon.'
+        body: 'Six hydrogens: each carbon uses one bond on the other carbon and three on hydrogens. This molecule is ethane, $\\ce{C2H6}$, a hydrocarbon.'
       }
     };
   })(),
@@ -141,7 +141,7 @@ export const STAGES = [
       get reward() {
         const g = guess();
         return {
-          log: 'Propane, C₃H₈: eight hydrogens.',
+          log: 'Propane, $\\ce{C3H8}$: eight hydrogens.',
           title: 'Two More, Not Four',
           body: `Two more than ethane, for 8 total${g ? ` (you predicted ${g})` : ''}: one hydrogen left the middle carbon to make room, and the new carbon brought three. Single-bond chains like this are alkanes.`
         };
@@ -181,9 +181,9 @@ export const STAGES = [
         return { ok: false, msg: `Your board shows ${r.formula}, so check how many hydrogens each added carbon brings and try again.` };
       },
       reward: {
-        log: 'C₂₀H₄₂: 42 hydrogens.',
-        title: 'CₙH₂ₙ₊₂',
-        body: '42 hydrogens: two for each of the twenty carbons, plus one extra at each end. Any alkane chain of n carbons has the formula CₙH₂ₙ₊₂.'
+        log: '$\\ce{C20H42}$: 42 hydrogens.',
+        title: '$\\ce{C_nH_{2n+2}}$',
+        body: '42 hydrogens: two for each of the twenty carbons, plus one extra at each end. Any alkane chain of $n$ carbons has the formula $\\ce{C_nH_{2n+2}}$.'
       }
     };
   })(),
@@ -215,7 +215,7 @@ export const STAGES = [
       reward: {
         log: 'The skeletal formula is pentane.',
         title: 'Pentane',
-        body: 'This skeletal formula has five corners and ends, meaning five carbons in one chain: pentane, C₅H₁₂ (pent- means five, like a pentagon).'
+        body: 'This skeletal formula has five corners and ends, meaning five carbons in one chain: pentane, $\\ce{C5H12}$ (pent- means five, like a pentagon).'
       }
     };
   })(),
@@ -287,9 +287,9 @@ export const STAGES = [
         return { ok: false, msg: `Hexane starts with 14 hydrogens before closing the ring, so ${v} does not match what is left after bonding the ends.` };
       },
       reward: {
-        log: 'Cyclohexane, C₆H₁₂: twelve hydrogens.',
+        log: 'Cyclohexane, $\\ce{C6H12}$: twelve hydrogens.',
         title: 'A Ring',
-        body: 'Twelve hydrogens: each end carbon gave up one hydrogen to bond to the other. An alkane closed into a ring is a cycloalkane (cyclo- means ring), so this is cyclohexane, C₆H₁₂.'
+        body: 'Twelve hydrogens: each end carbon gave up one hydrogen to bond to the other. An alkane closed into a ring is a cycloalkane (cyclo- means ring), so this is cyclohexane, $\\ce{C6H12}$.'
       }
     };
   })(),
@@ -300,12 +300,12 @@ export const STAGES = [
     return {
       id: 's8-drum',
       title: 'The Sealed Drum',
-      prompt: 'A sealed drum from the swamp holds an unbranched C₄H₈ hydrocarbon with single bonds only: which molecule is it?',
+      prompt: 'A sealed drum from the swamp holds an unbranched $\\ce{C4H8}$ hydrocarbon with single bonds only: which molecule is it?',
       widget,
       table: thornTable({ pieces: [], fixtures: [B] }),
       hints: [
         'Watch the formula under the board as you add carbons and connect bonds.',
-        'Compare the number of hydrogens on your board with the eight in C₄H₈.',
+        'Compare the number of hydrogens on your board with the eight in $\\ce{C4H8}$.',
         'Remember hexane: closing a chain into a ring removes two hydrogens while keeping all single bonds.'
       ],
       check(state) {
@@ -318,9 +318,9 @@ export const STAGES = [
         return { ok: false, msg: `Your molecule is ${r.formula}, but the drum's molecule holds eight hydrogens.` };
       },
       reward: {
-        log: 'The drum holds cyclobutane, C₄H₈.',
+        log: 'The drum holds cyclobutane, $\\ce{C4H8}$.',
         title: 'Cyclobutane',
-        body: 'A four-carbon ring: cyclobutane, C₄H₈. Having two fewer hydrogens than a four-carbon chain, with single bonds only, means the carbons form a ring.'
+        body: 'A four-carbon ring: cyclobutane, $\\ce{C4H8}$. Having two fewer hydrogens than a four-carbon chain, with single bonds only, means the carbons form a ring.'
       }
     };
   })()

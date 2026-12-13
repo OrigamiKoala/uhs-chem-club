@@ -9,6 +9,7 @@
  * SCOURED PLATE: dust and phosphor on a recessed plate, hairline rims, nothing blooms.
  */
 
+import { hasCanvasMath, drawMathText } from '../../../ui/math-canvas.js';
 import { PLATE_COLORS } from '../../engine/plates.js';
 import { itemOf, springRead, sizeRead, stripRead, gainRead, zOf, nameOf } from './trends-read.js';
 
@@ -23,6 +24,10 @@ import { paintReach } from './lantern-reach.js';
 import { paintSwell, paintArrive } from './trends-ions.js';
 
 function say(ctx, text, x, y, size, o = {}) {
+  if (hasCanvasMath(text)) {
+    drawMathText(ctx, text, x, y, { size: Math.max(6, size), weight: o.weight || 500, color: o.color || PLATE_COLORS.text, align: o.align || 'left', base: o.base || 'middle', maxW: o.maxW || 0 });
+    return;
+  }
   ctx.font = `${o.weight || 500} ${Math.max(6, size)}px "JetBrains Mono", "Quantico", monospace`;
   ctx.textAlign = o.align || 'left';
   ctx.textBaseline = o.base || 'middle';

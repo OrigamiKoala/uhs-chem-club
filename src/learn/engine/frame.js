@@ -19,6 +19,7 @@
 
 import { showModal, closeModal } from '../../ui/modal.js';
 import { esc } from '../../ui/layout.js';
+import { renderMath, stripMath } from '../../ui/math.js';
 import { soundscape } from '../../audio/soundscape.js';
 import { session } from '../../session.js';
 import { createTransmissionElement } from '../../ui/transmission.js';
@@ -45,12 +46,8 @@ const RUNG2_AFTER_MS = 45000;
 
 const CALC_ICON = '<svg class="lq-calc-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="16" y1="14" x2="16" y2="18"/><path d="M16 10h.01"/><path d="M12 10h.01"/><path d="M8 10h.01"/><path d="M12 14h.01"/><path d="M8 14h.01"/><path d="M12 18h.01"/><path d="M8 18h.01"/></svg>';
 
-const SUP_MAP = { '⁰': '0', '¹': '1', '²': '2', '³': '3', '⁴': '4', '⁵': '5', '⁶': '6', '⁷': '7', '⁸': '8', '⁹': '9', '⁺': '+', '⁻': '−' };
-const SUB_MAP = { '₀': '0', '₁': '1', '₂': '2', '₃': '3', '₄': '4', '₅': '5', '₆': '6', '₇': '7', '₈': '8', '₉': '9' };
 function escSuper(s) {
-  return esc(s)
-    .replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻]+/g, m => `<sup>${m.replace(/./g, c => SUP_MAP[c] || c)}</sup>`)
-    .replace(/[₀₁₂₃₄₅₆₇₈₉]+/g, m => `<sub>${m.replace(/./g, c => SUB_MAP[c] || c)}</sub>`);
+  return renderMath(s);
 }
 
 /**
@@ -90,8 +87,8 @@ export function toolNotes(items) {
       <dl>
         ${list.map(it => `
           <div class="lq-tool-note">
-            <dt>${esc(it.key)}</dt>
-            <dd>${esc(it.what)}</dd>
+            <dt>${renderMath(it.key)}</dt>
+            <dd>${renderMath(it.what)}</dd>
           </div>
         `).join('')}
       </dl>
@@ -775,11 +772,11 @@ export class LearnFrame {
     if (bar.dataset.key !== key) {
       bar.dataset.key = key;
       const head = c.label && c.label !== ' ' ? c.label : (c.predict ? 'My prediction' : 'Answer');
-      bar.setAttribute('aria-label', head);
-      const long = c.options.some(o => String(o.label).length > 28);
+      bar.setAttribute('aria-label', stripMath(head));
+      const long = c.options.some(o => stripMath(o.label).length > 28);
       bar.classList.toggle('lq-pickbar-long', long);
-      bar.innerHTML = `<span class="lq-pickbar-head">${esc(head)}</span><div class="lq-pickbar-keys">${c.options.map(o =>
-        `<button type="button" class="lq-pick" role="radio" aria-checked="false" data-pick="${esc(o.id)}">${escSuper(o.label)}</button>`).join('')}</div>`;
+      bar.innerHTML = `<span class="lq-pickbar-head">${renderMath(head)}</span><div class="lq-pickbar-keys">${c.options.map(o =>
+        `<button type="button" class="lq-pick" role="radio" aria-checked="false" data-pick="${esc(o.id)}">${renderMath(o.label)}</button>`).join('')}</div>`;
       bar.querySelectorAll('.lq-pick').forEach(b => b.addEventListener('click', () => this.onPick?.(b.dataset.pick)));
       bar.addEventListener('keydown', this.onPickKey ||= ev => this.pickKey(ev));
     }
@@ -858,13 +855,12 @@ export class LearnFrame {
 
     // The rail shows where the player is; this is the one line that says it.
     this.el.count.textContent = `Stage ${stage.index + 1} of ${this.stageCount}`;
-    this.el.title.textContent = stage.title;
+    this.el.title.innerHTML = renderMath(stage.title);
     // Stage 1 leads with the question the quest answers (`quest-story.js` `mystery`); a quest without one keeps its lead line.
     const caseKey = this.opts.world?.id && this.opts.quest?.id ? `${this.opts.world.id}/${this.opts.quest.id}` : '';
     const story = (stage.index === 0 && caseKey && mysteryFor(caseKey)) || storyFor(this.currentQuestId(), stage.index);
-    const fmtPrompt = s => esc(s || '').replace(/PV\s*\/\s*nT|P\s*×\s*V\s*÷\s*\(n\s*×\s*T\)/g,
-      '<span class="lq-frac"><span class="lq-frac-num">PV</span><span class="lq-frac-den">nT</span></span>');
-    this.el.prompt.innerHTML = `${story ? `<p class="lq-story">${esc(story)}</p>` : ''}<p class="lq-prompt-body">${fmtPrompt(stage.prompt)}</p>`;
+    const fmtPrompt = s => renderMath(s || '');
+    this.el.prompt.innerHTML = `${story ? `<p class="lq-story">${renderMath(story)}</p>` : ''}<p class="lq-prompt-body">${fmtPrompt(stage.prompt)}</p>`;
     // The objective again, over the bench, for a layout that stacks the deck
     // underneath it. Hidden from a screen reader: the deck's copy is the real one.
     if (this.el.promptStrip) this.el.promptStrip.innerHTML = fmtPrompt(stage.prompt || '');
@@ -885,7 +881,7 @@ export class LearnFrame {
     // A stage that asks for a number (`stage.entry`) gets a field to type it in, ahead of the keys.
     const e = stage.entry;
     const entryHtml = e
-      ? `<label class="lq-entry"><span class="lq-entry-label">${esc(e.label)}</span><input class="form-input lq-entry-input" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" maxlength="12" data-entry="${esc(e.id)}" data-unit="${esc(e.unit || '')}" aria-label="${esc(e.label)}"><span class="lq-entry-unit">${escSuper(e.unit || '')}</span></label>`
+      ? `<label class="lq-entry"><span class="lq-entry-label">${renderMath(e.label)}</span><input class="form-input lq-entry-input" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" maxlength="12" data-entry="${esc(e.id)}" data-unit="${esc(e.unit || '')}" aria-label="${esc(stripMath(e.label))}"><span class="lq-entry-unit">${renderMath(e.unit || '')}</span></label>`
       : '';
     const hintHtml = this.isPredictStage() ? '' : '<button type="button" class="btn-secondary lq-hint-key" data-act="hint">Hint</button>';
     this.el.actions.innerHTML = `
@@ -1076,7 +1072,7 @@ export class LearnFrame {
     this.announce(`
       <div class="stage-error-banner">
         <span class="banner-mark" aria-hidden="true">!!</span>
-        <span class="banner-body">${esc(message)}</span>
+        <span class="banner-body">${renderMath(message)}</span>
       </div>
     `);
     // The reason is on its way to the banner; the foe answers after it.
@@ -1115,7 +1111,7 @@ export class LearnFrame {
   note(message) {
     this.announce(`
       <div class="stage-error-banner soft">
-        <span class="banner-body">${esc(message)}</span>
+        <span class="banner-body">${renderMath(message)}</span>
       </div>
     `);
   }
@@ -1135,13 +1131,13 @@ export class LearnFrame {
     this.bannerSeq = (this.bannerSeq || 0) + 1;
     this.el.banner.innerHTML = `
       <div class="stage-error-banner stage-success-banner">
-        <span class="banner-body">${esc(reward.log || 'Logged.')}</span>
+        <span class="banner-body">${renderMath(reward.log || 'Logged.')}</span>
       </div>
     `;
     const hideTitle = this.isPredictStage() || reward.title === 'Prediction';
     this.el.widget.innerHTML = `
       <div class="lq-reward">
-        <p class="lq-reward-body">${hideTitle ? '' : `<strong>${esc(reward.title)}.</strong> `}${esc(clampSentences(reward.body, 2))}</p>
+        <p class="lq-reward-body">${hideTitle ? '' : `<strong>${renderMath(reward.title)}.</strong> `}${renderMath(clampSentences(reward.body, 2))}</p>
       </div>
     `;
     this.el.actions.innerHTML = `
@@ -1187,7 +1183,7 @@ export class LearnFrame {
     const commitLabel = this.stage.commitLabel || 'Submit';
     const e = this.stage.entry;
     const entryHtml = e
-      ? `<label class="lq-entry"><span class="lq-entry-label">${esc(e.label)}</span><input class="form-input lq-entry-input" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" maxlength="12" data-entry="${esc(e.id)}" data-unit="${esc(e.unit || '')}" aria-label="${esc(e.label)}"><span class="lq-entry-unit">${escSuper(e.unit || '')}</span></label>`
+      ? `<label class="lq-entry"><span class="lq-entry-label">${renderMath(e.label)}</span><input class="form-input lq-entry-input" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" maxlength="12" data-entry="${esc(e.id)}" data-unit="${esc(e.unit || '')}" aria-label="${esc(stripMath(e.label))}"><span class="lq-entry-unit">${renderMath(e.unit || '')}</span></label>`
       : '';
     const hintHtml = this.isPredictStage() ? '' : '<button type="button" class="btn-secondary lq-hint-key" data-act="hint">Hint</button>';
     this.el.actions.innerHTML = `
@@ -1246,7 +1242,7 @@ export class LearnFrame {
     this.rung++;
     soundscape.playCrtTick?.();
     this.el.hints.insertAdjacentHTML('beforeend',
-      `<p class="lq-hint"><span class="lq-hint-rung">${this.rung}</span><span class="lq-hint-text">${esc(hints[this.rung - 1])}</span>${this.hintTermButton(hints[this.rung - 1])}</p>`);
+      `<p class="lq-hint"><span class="lq-hint-rung">${this.rung}</span><span class="lq-hint-text">${renderMath(hints[this.rung - 1])}</span>${this.hintTermButton(hints[this.rung - 1])}</p>`);
     this.reveal(this.el.hints.lastElementChild);
   }
 
@@ -1458,7 +1454,7 @@ export class LearnFrame {
       showModal(`
         <div class="lq-brief-card">
           <div class="lq-brief-head">
-            <span class="eyebrow lit" id="lq-briefing-title">${esc(st.name)}</span>
+            <span class="eyebrow lit" id="lq-briefing-title">${renderMath(st.name)}</span>
             ${steps.length > 1 ? `<span class="tag live">${i + 1} / ${steps.length}</span>` : ''}
           </div>
           ${this.conceptMarkup(st)}
@@ -1648,7 +1644,7 @@ export class LearnFrame {
       const last = i === steps.length - 1;
       card.innerHTML = `
         <div class="lq-brief-head">
-          <span class="eyebrow lit" id="lq-tour-title">${esc(st.name)}</span>
+          <span class="eyebrow lit" id="lq-tour-title">${renderMath(st.name)}</span>
           ${steps.length > 1 ? `<span class="tag live">${i + 1} / ${steps.length}</span>` : ''}
         </div>
         ${this.conceptMarkup(st)}
@@ -1718,9 +1714,9 @@ export class LearnFrame {
       </div>
       <dl class="lq-glossary" id="lq-glossary-list">
         ${terms.map(t => `
-          <div class="lq-glossary-entry${focusId && t.id === focusId ? ' is-focus' : ''}" data-term-text="${esc((t.term + ' ' + t.gloss).toLowerCase())}">
-            <dt class="lq-glossary-term">${esc(t.term)}</dt>
-            <dd class="lq-glossary-def">${esc(t.gloss)}</dd>
+          <div class="lq-glossary-entry${focusId && t.id === focusId ? ' is-focus' : ''}" data-term-text="${esc(stripMath(t.term + ' ' + t.gloss).toLowerCase())}">
+            <dt class="lq-glossary-term">${renderMath(t.term)}</dt>
+            <dd class="lq-glossary-def">${renderMath(t.gloss)}</dd>
           </div>`).join('')}
       </dl>`;
   }
@@ -1761,8 +1757,8 @@ export class LearnFrame {
       ? `<ol class="lq-findings">
         ${list.map(({ index, reward }) => `
           <li class="lq-finding">
-            <h3 class="lq-finding-head">Stage ${index + 1}. ${esc(reward.title)}</h3>
-            <p class="lq-finding-body">${esc(reward.body)}</p>
+            <h3 class="lq-finding-head">Stage ${index + 1}. ${renderMath(reward.title)}</h3>
+            <p class="lq-finding-body">${renderMath(reward.body)}</p>
           </li>
         `).join('')}
       </ol>`
@@ -1839,7 +1835,7 @@ export class LearnFrame {
         <div class="quest-modal-head lq-modal-head">
           <div>
             <div class="eyebrow lit">${esc(speaker)}</div>
-            <h2 id="lq-debrief-title" class="section-title">${esc(s.heading)}</h2>
+            <h2 id="lq-debrief-title" class="section-title">${renderMath(s.heading)}</h2>
           </div>
           <span class="tag live">${i + 1} / ${total}</span>
         </div>

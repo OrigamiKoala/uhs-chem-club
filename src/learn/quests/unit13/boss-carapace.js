@@ -61,7 +61,7 @@ export const STAGES = [
         if (v === 90) return { ok: false, msg: 'Look at the board: each carbon inside a chain holds two hydrogens, not three.' };
         return { ok: false, msg: `Your board shows ${r.formula}, so check how many hydrogens each added carbon brings for thirty carbons.` };
       },
-      reward: { log: 'Phase 1: the wax is C₃₀H₆₂.', title: 'Wax Stripped', body: '62 hydrogens: two for each of the thirty carbons plus one extra at each end, C₃₀H₆₂.' }
+      reward: { log: 'Phase 1: the wax is $\\ce{C30H62}$.', title: 'Wax Stripped', body: '62 hydrogens: two for each of the thirty carbons plus one extra at each end, $\\ce{C30H62}$.' }
     };
   })(),
 
@@ -75,21 +75,21 @@ export const STAGES = [
       prompt: 'Which seam sample still has a carbon–carbon double bond?',
       widget,
       table: thornTable({
-        pieces: Object.entries(JARS).map(([id, sub], i) => tcard(id, sub, { x: 14, y: 10 + i * 14.5 }, { text: `${'ABC'[i]}: ${['C₅H₁₂', 'C₅H₁₀', 'C₅H₁₀'][i]}` })),
+        pieces: Object.entries(JARS).map(([id, sub], i) => tcard(id, sub, { x: 14, y: 10 + i * 14.5 }, { text: `${'ABC'[i]}: ${['$\\ce{C5H12}$', '$\\ce{C5H10}$', '$\\ce{C5H10}$'][i]}` })),
         fixtures: [T.fixture],
         zones: { slots: [T.slot, { id: 'ene', label: 'Answer: Double bond', at: { x: 22, y: 52 }, size: { w: 42, h: 14 } }] }
       }),
       foes: FOE,
       encounter: { species: 'the carapace', act: 'Open Seam', intent: 'The Carapace\'s seams are sealed with three hydrocarbon samples.' },
       hints: [
-        'Watch the bromine jar and the enlarged window for the two C₅H₁₀ samples.',
-        'Two samples share the formula C₅H₁₀, so compare what each does to the orange bromine water.',
+        'Watch the bromine jar and the enlarged window for the two $\\ce{C5H10}$ samples.',
+        'Two samples share the formula $\\ce{C5H10}$, so compare what each does to the orange bromine water.',
         'Having two fewer hydrogens than a full chain means either a ring or a double bond, and only a double bond reacts with bromine.'
       ],
       check(state) {
         const card = inSlot(state, 'ene');
         if (!card) return { ok: false, notYet: true, msg: 'Place a sample card in the Answer slot.' };
-        if (card.props.sub === 'pentane') return { ok: false, msg: 'C₅H₁₂ is a full five-carbon alkane chain with no room for a double bond.' };
+        if (card.props.sub === 'pentane') return { ok: false, msg: '$\\ce{C5H12}$ is a full five-carbon alkane chain with no room for a double bond.' };
         const seen = resultOf(state.table, card.id, 'bromine');
         if (!seen) return { ok: false, msg: 'Test that sample with bromine water first.' };
         if (card.props.sub === 'pentene') return { ok: true };
@@ -101,7 +101,7 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 3: The Chiral Sample */
   (() => {
-    const V = tmolFixture('mol', { x: 62, y: 33 }, { scene: 'bromobutane', mode: 'pick', pick: { kind: 'atom', among: ['m1', 'c2', 'c3', 'm4'] }, title: 'Sample: C₄H₉Br', w: 108, h: 50 });
+    const V = tmolFixture('mol', { x: 62, y: 33 }, { scene: 'bromobutane', mode: 'pick', pick: { kind: 'atom', among: ['m1', 'c2', 'c3', 'm4'] }, title: 'Sample: $\\ce{C4H9Br}$', w: 108, h: 50 });
     return {
       id: 'p3-filler',
       title: 'Phase 3 · The Chiral Sample',
@@ -122,7 +122,7 @@ export const STAGES = [
         if (p === 'c3') return { ok: false, msg: 'That carbon is bonded to two identical hydrogens.' };
         return { ok: false, msg: 'That carbon is bonded to three identical hydrogens.' };
       },
-      reward: { log: 'Phase 3: carbon 2 is the stereocenter.', title: 'Stereocenter Found', body: 'Carbon 2 holds four different groups (H, Br, CH₃, and C₂H₅), making it the stereocenter that makes 2-bromobutane chiral.' }
+      reward: { log: 'Phase 3: carbon 2 is the stereocenter.', title: 'Stereocenter Found', body: 'Carbon 2 holds four different groups ($\\ce{H}$, $\\ce{Br}$, $\\ce{CH3}$, and $\\ce{C2H5}$), making it the stereocenter that makes 2-bromobutane chiral.' }
     };
   })(),
 
@@ -138,7 +138,7 @@ export const STAGES = [
       foes: FOE,
       encounter: { species: 'the carapace', act: 'Find Weakness', intent: 'The Carapace\'s plates are held together by amide links.' },
       hints: [
-        'Look at where the shared electron pairs sit along the C=O and C–N bonds.',
+        'Look at where the shared electron pairs sit along the $\\ce{C=O}$ and $\\ce{C-N}$ bonds.',
         'Check which atom has its shared electron pairs pulled away from it.',
         'The electron-poor atom is the one whose shared pairs sit farthest away.'
       ],
@@ -146,11 +146,11 @@ export const STAGES = [
         const p = pickOf(state, 'mol');
         if (!p) return { ok: false, notYet: true, msg: 'Tap an atom.' };
         if (p === 'c') return { ok: true };
-        if (p === 'o') return { ok: false, msg: 'Both C=O pairs sit close to oxygen, making it electron-rich.' };
+        if (p === 'o') return { ok: false, msg: 'Both $\\ce{C=O}$ pairs sit close to oxygen, making it electron-rich.' };
         if (p === 'n') return { ok: false, msg: 'Nitrogen pulls shared electrons toward itself and carries a lone pair.' };
         return { ok: false, msg: 'Carbon and carbon share electrons evenly between them.' };
       },
-      reward: { log: 'Phase 4: the C=O carbon is electron-poor.', title: 'Weak Point Found', body: 'The C=O carbon: both oxygen and nitrogen pull shared electrons away from it, making it the target for hydroxide.' }
+      reward: { log: 'Phase 4: the $\\ce{C=O}$ carbon is electron-poor.', title: 'Weak Point Found', body: 'The $\\ce{C=O}$ carbon: both oxygen and nitrogen pull shared electrons away from it, making it the target for hydroxide.' }
     };
   })(),
 
@@ -166,7 +166,7 @@ export const STAGES = [
       foes: FOE,
       encounter: { species: 'the carapace', act: 'Cut Links', intent: 'The Carapace\'s armor is one long chain joined where water once left.' },
       hints: [
-        'Look along the chain for the C=O groups and the C–N bonds right beside them.',
+        'Look along the chain for the $\\ce{C=O}$ groups and the $\\ce{C-N}$ bonds right beside them.',
         'Find the amide links where monomers joined by releasing water.',
         'Hydrolysis breaks the same bond that condensation formed when the chain was built.'
       ],
@@ -179,7 +179,7 @@ export const STAGES = [
         if (a === 'n1') return { ok: false, msg: 'Nitrogen is not electron-poor, so hydroxide does not move there.' };
         return { ok: false, msg: 'That bond sits inside a monomer, not at the link between two monomers.' };
       },
-      reward: { log: 'Phase 5: the amide links are cut.', title: 'Armor Unlinked', body: 'The C–N bond of each amide link, next to C=O. Hydrolysis broke the armor where condensation built it, revealing heavy lead plates underneath.' }
+      reward: { log: 'Phase 5: the amide links are cut.', title: 'Armor Unlinked', body: 'The $\\ce{C-N}$ bond of each amide link, next to $\\ce{C=O}$. Hydrolysis broke the armor where condensation built it, revealing heavy lead plates underneath.' }
     };
   })()
 ];

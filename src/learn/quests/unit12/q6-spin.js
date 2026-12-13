@@ -54,8 +54,8 @@ export const STAGES = [
       widget,
       table: lodeTable({
         pieces: [
-          vial('v-fe2-aq', 'fe2-aq', { x: 20, y: 49 }, { name: 'Fe²⁺ + H₂O' }),
-          vial('v-fe2-cn', 'fe2-cn', { x: 44, y: 49 }, { name: 'Fe²⁺ + CN−' })
+          vial('v-fe2-aq', 'fe2-aq', { x: 20, y: 49 }, { name: '$\\ce{Fe^{2+}}$ + $\\ce{H2O}$' }),
+          vial('v-fe2-cn', 'fe2-cn', { x: 44, y: 49 }, { name: '$\\ce{Fe^{2+}}$ + $\\ce{CN-}$' })
         ],
         fixtures: [M.fixture],
         zones: { slots: [M.slot, { id: 'answer', label: 'Answer: pulled', at: { x: 128, y: 46 }, size: { w: 28, h: 16 } }] }
@@ -75,7 +75,7 @@ export const STAGES = [
       reward: {
         log: 'The water complex is paramagnetic.',
         title: 'The Ligand Decides',
-        body: 'The water complex is paramagnetic and pulled by the magnet, while the cyanide complex is not. Both contain Fe²⁺ with six d electrons, so the ligand determines the magnetism.'
+        body: 'The water complex is paramagnetic and pulled by the magnet, while the cyanide complex is not. Both contain $\\ce{Fe^{2+}}$ with six $d$ electrons, so the ligand determines the magnetism.'
       }
     };
   })(),
@@ -157,9 +157,9 @@ export const STAGES = [
       widget,
       table: lodeTable({
         pieces: [
-          numCard('c-d3', 'd³', { x: 12, y: 52 }, 3),
-          numCard('c-d5', 'd⁵', { x: 28, y: 52 }, 5),
-          numCard('c-d8', 'd⁸', { x: 44, y: 52 }, 8)
+          numCard('c-d3', '$d^3$', { x: 12, y: 52 }, 3),
+          numCard('c-d5', '$d^5$', { x: 28, y: 52 }, 5),
+          numCard('c-d8', '$d^8$', { x: 44, y: 52 }, 8)
         ],
         fixtures: [D.fixture],
         zones: {
@@ -180,13 +180,13 @@ export const STAGES = [
         if (off.length) return { ok: false, notYet: true, msg: `${off.length} card${off.length > 1 ? 's still need' : ' still needs'} to be placed in a tray.` };
         const wrong = ids.find(id => (t.pieces[`c-${id}`].zone === 'tray:changes') !== CHANGES.has(id));
         if (!wrong) return { ok: true };
-        const sym = { d3: 'd³', d5: 'd⁵', d8: 'd⁸' }[wrong];
+        const sym = { d3: '$d^3$', d5: '$d^5$', d8: '$d^8$' }[wrong];
         return { ok: false, msg: `Check ${sym} on the ladder at both Narrow and Wide gaps to see whether its unpaired electron count changes.` };
       },
       reward: {
-        log: 'Only d⁵ changes here (d⁴ to d⁷ have two arrangements).',
+        log: 'Only $d^5$ changes here ($d^4$ to $d^7$ have two arrangements).',
         title: 'Four to Seven',
-        body: 'Only d⁵ changes here (from five unpaired down to one). Both d³ and d⁸ keep the same unpaired count either way; only d⁴ through d⁷ have both high-spin and low-spin forms.'
+        body: 'Only $d^5$ changes here (from five unpaired down to one). Both $d^3$ and $d^8$ keep the same unpaired count either way; only $d^4$ through $d^7$ have both high-spin and low-spin forms.'
       }
     };
   })(),
@@ -203,9 +203,9 @@ export const STAGES = [
       widget,
       table: lodeTable({
         pieces: [
-          vial('v-mn-aq', 'mn-aq', { x: 40, y: 52 }, { name: 'Mn²⁺' }),
-          vial('v-cr-aq', 'cr-aq', { x: 75, y: 52 }, { name: 'Cr³⁺' }),
-          vial('v-ni-aq', 'ni-aq', { x: 110, y: 52 }, { name: 'Ni²⁺' })
+          vial('v-mn-aq', 'mn-aq', { x: 40, y: 52 }, { name: '$\\ce{Mn^{2+}}$' }),
+          vial('v-cr-aq', 'cr-aq', { x: 75, y: 52 }, { name: '$\\ce{Cr^{3+}}$' }),
+          vial('v-ni-aq', 'ni-aq', { x: 110, y: 52 }, { name: '$\\ce{Ni^{2+}}$' })
         ],
         fixtures: [D.fixture, M.fixture],
         zones: {
@@ -225,13 +225,13 @@ export const STAGES = [
         const a = COMPLEXES[state.table.pieces[order[0]].props.cx];
         const b = COMPLEXES[state.table.pieces[order[1]].props.cx];
         const c = COMPLEXES[state.table.pieces[order[2]].props.cx];
-        if (a.unpaired > b.unpaired) return { ok: false, msg: `${a.metal}${a.q === 2 ? '²⁺' : '³⁺'} (${a.unpaired} unpaired) is to the left of ${b.metal}${b.q === 2 ? '²⁺' : '³⁺'} (${b.unpaired} unpaired).` };
-        return { ok: false, msg: `${b.metal}${b.q === 2 ? '²⁺' : '³⁺'} (${b.unpaired} unpaired) is to the left of ${c.metal}${c.q === 2 ? '²⁺' : '³⁺'} (${c.unpaired} unpaired).` };
+        if (a.unpaired > b.unpaired) return { ok: false, msg: `$\\ce{${a.metal}^{${a.q}+}}$ (${a.unpaired} unpaired) is to the left of $\\ce{${b.metal}^{${b.q}+}}$ (${b.unpaired} unpaired).` };
+        return { ok: false, msg: `$\\ce{${b.metal}^{${b.q}+}}$ (${b.unpaired} unpaired) is to the left of $\\ce{${c.metal}^{${c.q}+}}$ (${c.unpaired} unpaired).` };
       },
       reward: {
-        log: 'Ni²⁺ (2) < Cr³⁺ (3) < Mn²⁺ (5).',
+        log: '$\\ce{Ni^{2+}}$ (2) $<$ $\\ce{Cr^{3+}}$ (3) $<$ $\\ce{Mn^{2+}}$ (5).',
         title: 'More Unpaired, Stronger Pull',
-        body: 'Ni²⁺ has 2 unpaired electrons, Cr³⁺ has 3, and Mn²⁺ has 5. Magnetic pull grows stronger as the number of unpaired electrons increases.'
+        body: '$\\ce{Ni^{2+}}$ has 2 unpaired electrons, $\\ce{Cr^{3+}}$ has 3, and $\\ce{Mn^{2+}}$ has 5. Magnetic pull grows stronger as the number of unpaired electrons increases.'
       }
     };
   })(),
@@ -248,8 +248,8 @@ export const STAGES = [
       widget,
       table: lodeTable({
         pieces: [
-          vial('v-co-nh3', 'co-nh3', { x: 20, y: 50 }, { name: 'Co(NH₃)₆³⁺' }),
-          vial('v-co-f', 'co-f', { x: 44, y: 50 }, { name: 'CoF₆³−' })
+          vial('v-co-nh3', 'co-nh3', { x: 20, y: 50 }, { name: '$\\ce{[Co(NH3)6]^{3+}}$' }),
+          vial('v-co-f', 'co-f', { x: 44, y: 50 }, { name: '$\\ce{[CoF6]^{3-}}$' })
         ],
         fixtures: [S.fixture, M.fixture],
         zones: { slots: [S.slot, M.slot, { id: 'answer', label: 'Answer: pulled', at: { x: 86, y: 50 }, size: { w: 28, h: 16 } }] }
@@ -282,23 +282,23 @@ export const STAGES = [
       id: 's7-sealed',
       title: 'The Sealed Drum',
       choice: { slot: 'answer', options: ['c-fe2-n', 'c-fe2-w', 'c-fe3-n', 'c-fe3-w'] },
-      briefing: { speaker: SPEAKER, body: 'Cu²⁺ (d⁹) has 1 unpaired electron. Compare the sealed drum\'s pull with Cu²⁺, then use the ladder to identify the iron ion and gap.' },
+      briefing: { speaker: SPEAKER, body: '$\\ce{Cu^{2+}}$ ($d^9$) has 1 unpaired electron. Compare the sealed drum\'s pull with $\\ce{Cu^{2+}}$, then use the ladder to identify the iron ion and gap.' },
       prompt: 'Which iron complex is inside the sealed drum?',
       widget,
       table: lodeTable({
         pieces: [
-          vial('v-cu', 'cu-aq', { x: 9, y: 52 }, { name: 'Cu²⁺' }),
+          vial('v-cu', 'cu-aq', { x: 9, y: 52 }, { name: '$\\ce{Cu^{2+}}$' }),
           vial('v-sealed', 'fe3-cn', { x: 22, y: 52 }, { name: 'Sealed', sealedTint: true }),
-          numCard('c-fe2-n', 'Fe²⁺, narrow gap', { x: 41, y: 52 }, 1),
-          numCard('c-fe2-w', 'Fe²⁺, wide gap', { x: 61, y: 52 }, 2),
-          numCard('c-fe3-n', 'Fe³⁺, narrow gap', { x: 81, y: 52 }, 3),
-          numCard('c-fe3-w', 'Fe³⁺, wide gap', { x: 101, y: 52 }, 4)
+          numCard('c-fe2-n', '$\\ce{Fe^{2+}}$, narrow gap', { x: 41, y: 52 }, 1),
+          numCard('c-fe2-w', '$\\ce{Fe^{2+}}$, wide gap', { x: 61, y: 52 }, 2),
+          numCard('c-fe3-n', '$\\ce{Fe^{3+}}$, narrow gap', { x: 81, y: 52 }, 3),
+          numCard('c-fe3-w', '$\\ce{Fe^{3+}}$, wide gap', { x: 101, y: 52 }, 4)
         ],
         fixtures: [M.fixture, D.fixture],
         zones: { slots: [M.slot, { id: 'answer', label: 'Answer: sealed drum', at: { x: 130, y: 52 }, size: { w: 32, h: 15 } }] }
       }),
       hints: [
-        'Compare the sealed drum\'s pull with Cu²⁺\'s pull on the magnet balance.',
+        'Compare the sealed drum\'s pull with $\\ce{Cu^{2+}}$\'s pull on the magnet balance.',
         'Use that pull to find how many unpaired electrons the sealed drum holds.',
         'Check on the ladder which iron ion and gap width leave that many unpaired electrons.'
       ],
@@ -309,9 +309,9 @@ export const STAGES = [
         return { ok: false, msg: 'Check on the ladder how many unpaired electrons that iron ion and gap width leave, and compare with the sealed drum\'s pull.' };
       },
       reward: {
-        log: 'Fe³⁺ with a wide gap.',
+        log: '$\\ce{Fe^{3+}}$ with a wide gap.',
         title: 'One Unpaired Electron',
-        body: 'The drum holds Fe³⁺ with a wide gap. Four of its five d electrons pair in the lower level, leaving one unpaired electron and the same pull as Cu²⁺.'
+        body: 'The drum holds $\\ce{Fe^{3+}}$ with a wide gap. Four of its five $d$ electrons pair in the lower level, leaving one unpaired electron and the same pull as $\\ce{Cu^{2+}}$.'
       }
     };
   })()

@@ -3,32 +3,32 @@
     {
       "id": "q1-halves#b1",
       "quest": "q1-halves",
-      "question": "Magnesium reacts with iron(II) ions: Mg + Fe²⁺ → Mg²⁺ + Fe. Which statement about the two halves is correct?",
+      "question": "Magnesium reacts with iron(II) ions: $\\ce{Mg + Fe^{2+} -> Mg^{2+} + Fe}$. Which statement about the two halves is correct?",
       "options": [
         {
           "id": "a",
-          "label": "Mg loses 2 electrons (oxidation) and Fe²⁺ gains 2 electrons (reduction)"
+          "label": "Mg loses 2 electrons (oxidation) and $\\ce{Fe^{2+}}$ gains 2 electrons (reduction)"
         },
         {
           "id": "b",
-          "label": "Mg gains 2 electrons (reduction) and Fe²⁺ loses 2 electrons (oxidation)"
+          "label": "Mg gains 2 electrons (reduction) and $\\ce{Fe^{2+}}$ loses 2 electrons (oxidation)"
         },
         {
           "id": "c",
-          "label": "Mg loses 2 electrons and they disappear; Fe²⁺ is unchanged"
+          "label": "Mg loses 2 electrons and they disappear; $\\ce{Fe^{2+}}$ is unchanged"
         },
         {
           "id": "d",
-          "label": "Mg loses 2 electrons and Fe²⁺ gains 1, with 1 electron left over"
+          "label": "Mg loses 2 electrons and $\\ce{Fe^{2+}}$ gains 1, with 1 electron left over"
         }
       ],
       "answer": "a",
-      "explanation": "Mg goes from 0 to +2, so it loses 2 electrons. Fe²⁺ goes from +2 to 0, so it gains 2. The electrons lost equal the electrons gained."
+      "explanation": "Mg goes from 0 to +2, so it loses 2 electrons. $\\ce{Fe^{2+}}$ goes from +2 to 0, so it gains 2. The electrons lost equal the electrons gained."
     },
     {
       "id": "q1-halves#b2",
       "quest": "q1-halves",
-      "question": "What is the oxidation number of manganese in MnO₄⁻?",
+      "question": "What is the oxidation number of manganese in $\\ce{MnO4-}$?",
       "options": [
         {
           "id": "a",
@@ -55,30 +55,30 @@
     "id": "q1-halves#w",
     "quest": "q1-halves",
     "title": "Balancing Dichromate in Acid",
-    "setup": "In acid, dichromate is reduced to chromium(III): Cr₂O₇²⁻ → 2 Cr³⁺. Balance oxygen with H₂O, hydrogen with H⁺, then charge with electrons.",
+    "setup": "In acid, dichromate is reduced to chromium(III): $\\ce{Cr2O7^{2-} -> 2 Cr^{3+}}$. Balance oxygen with $\\ce{H2O}$, hydrogen with $\\ce{H+}$, then charge with electrons.",
     "steps": [
       {
-        "say": "How many H₂O are needed on the right to balance the 7 oxygen atoms on the left?",
+        "say": "How many $\\ce{H2O}$ are needed on the right to balance the 7 oxygen atoms on the left?",
         "kind": "number",
         "answer": 7,
         "calc": "7-0",
         "unit": "",
         "tol": 0.01,
         "hint": "Each water holds one oxygen.",
-        "explain": "7 oxygen atoms on the left need 7 H₂O on the right."
+        "explain": "7 oxygen atoms on the left need 7 $\\ce{H2O}$ on the right."
       },
       {
-        "say": "How many H⁺ are needed on the left to balance the hydrogen in that water?",
+        "say": "How many $\\ce{H+}$ are needed on the left to balance the hydrogen in that water?",
         "kind": "number",
         "answer": 14,
         "calc": "7*2",
         "unit": "",
         "tol": 0.01,
         "hint": "Each water holds two hydrogen atoms.",
-        "explain": "7 H₂O hold 14 hydrogen atoms, so 14 H⁺ go on the left."
+        "explain": "7 $\\ce{H2O}$ hold 14 hydrogen atoms, so 14 $\\ce{H+}$ go on the left."
       },
       {
-        "say": "What is the total charge on the left, with Cr₂O₇²⁻ and 14 H⁺?",
+        "say": "What is the total charge on the left, with $\\ce{Cr2O7^{2-}}$ and 14 $\\ce{H+}$?",
         "kind": "number",
         "answer": 12,
         "calc": "-2+14",
@@ -88,7 +88,7 @@
         "explain": "−2 + 14 = +12."
       },
       {
-        "say": "What is the total charge on the right, with 2 Cr³⁺ and 7 H₂O?",
+        "say": "What is the total charge on the right, with 2 $\\ce{Cr^{3+}}$ and 7 $\\ce{H2O}$?",
         "kind": "number",
         "answer": 6,
         "calc": "2*3",
@@ -129,6 +129,6 @@
         "explain": "Dichromate is reduced, so it gains electrons, which stand on the left."
       }
     ],
-    "finish": "Balance oxygen with water, hydrogen with hydrogen ions, then add electrons to the side with too much positive charge: Cr₂O₇²⁻ + 14 H⁺ + 6 e⁻ → 2 Cr³⁺ + 7 H₂O."
+    "finish": "Balance oxygen with water, hydrogen with hydrogen ions, then add electrons to the side with too much positive charge: $\\ce{Cr2O7^{2-} + 14 H+ + 6 e- -> 2 Cr^{3+} + 7 H2O}$."
   }
 }

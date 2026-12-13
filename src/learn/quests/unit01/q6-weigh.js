@@ -55,8 +55,8 @@ export const STAGES = [
       speaker: SPEAKER,
       body: 'The mass of one atom is measured in atomic mass units, u. The plate lists the mass of each kind of atom.'
     },
-    prompt: 'What is the mass of one molecule of methane, CH₄, in u?',
-    entry: { id: 'ans', label: 'Mass of CH₄', unit: 'u' },
+    prompt: 'What is the mass of one molecule of methane, $\\ce{CH4}$, in u?',
+    entry: { id: 'ans', label: 'Mass of $\\ce{CH4}$', unit: 'u' },
     widget: { type: 'table', label: 'The bench' },
     table: massTable({
       bounds: { ...TABLE_BOUNDS },
@@ -73,7 +73,7 @@ export const STAGES = [
       ]
     }),
     hints: [
-      'Use the formula CH₄ and the "Atomic masses" plate.',
+      'Use the formula $\\ce{CH4}$ and the "Atomic masses" plate.',
       'Count each kind of atom the formula gives.',
       'Every atom in the molecule adds its own mass.'
     ],
@@ -131,7 +131,7 @@ export const STAGES = [
     },
     reward: {
       log: 'Methane on the scale: confirmed 16.0 u.',
-      model: { type: 'molecule', name: 'methane', caption: 'CH₄: one carbon atom (dark) and four hydrogen atoms (pale).' },
+      model: { type: 'molecule', name: 'methane', caption: '$\\ce{CH4}$: one carbon atom (dark) and four hydrogen atoms (pale).' },
       title: 'Mass Confirmed',
       body: 'The scale reads 16.0 u, the sum of the five atomic masses.'
     }
@@ -143,7 +143,7 @@ export const STAGES = [
     briefing: {
       speaker: SPEAKER,
       see: 'mole-batch',
-      body: 'Atoms are far too small to count one at a time, so chemists count them in batches: one mole is 6.02 × 10²³ atoms. The counter on each pan shows how many atoms it holds, each block above a pan is a quarter of a mole, and a block\'s height is the mass of one of its atoms.'
+      body: 'Atoms are far too small to count one at a time, so chemists count them in batches: one mole is $6.02 \\times 10^{23}$ atoms. The counter on each pan shows how many atoms it holds, each block above a pan is a quarter of a mole, and a block\'s height is the mass of one of its atoms.'
     },
     prompt: 'How many grams of oxygen hold as many atoms as the 12 g of carbon?',
     widget: { type: 'table', label: 'The bench' },
@@ -168,9 +168,9 @@ export const STAGES = [
       return { ok: true };
     },
     reward: {
-      log: '12 g of carbon and 16 g of oxygen each hold 6.02 × 10²³ atoms.',
+      log: '12 g of carbon and 16 g of oxygen each hold $6.02 \\times 10^{23}$ atoms.',
       title: 'The Mole',
-      body: '12 g of carbon and 16 g of oxygen each hold 6.02 × 10²³ atoms: one mole of each. An oxygen atom has more mass than a carbon atom, so a mole of oxygen weighs more.'
+      body: '12 g of carbon and 16 g of oxygen each hold $6.02 \\times 10^{23}$ atoms: one mole of each. An oxygen atom has more mass than a carbon atom, so a mole of oxygen weighs more.'
     }
   },
 
@@ -181,17 +181,17 @@ export const STAGES = [
       speaker: SPEAKER,
       see: 'moles-scoops',
       body: 'The mass of one mole in grams is the molar mass, and it matches the atomic mass in u. The number of moles is the mass divided by the molar mass.',
-      worked: ['molar mass of O = 16 g', '48 g ÷ 16 g = 3 mol']
+      worked: ['molar mass of $\\ce{O} = 16\\text{ g/mol}$', '$\\frac{48\\text{ g}}{16\\text{ g/mol}} = 3\\text{ mol}$']
     },
     prompt: 'How many moles of water are in the 72-gram drum?',
-    entry: { id: 'ans', label: 'Moles of H₂O', unit: 'mol' },
+    entry: { id: 'ans', label: 'Moles of $\\ce{H2O}$', unit: 'mol' },
     widget: { type: 'table', label: 'The bench' },
     table: massTable({
       pieces: [
         { ...crate('w', 'WATER DRUM', { x: 38, y: 38 }, { species: 'water', grams: 72, sealed: true, note: '72.0 g' }) }
       ],
       fixtures: [
-        { id: 'plate', kind: 'plate', label: 'Water (H₂O)', at: { x: 96, y: 28 }, size: { w: 60, h: 22 }, noRun: true, props: { lines: ['molar mass of H₂O = 18.0 g/mol', 'drum mass = 72.0 g'] } }
+        { id: 'plate', kind: 'plate', label: 'Water ($\\ce{H2O}$)', at: { x: 96, y: 28 }, size: { w: 60, h: 22 }, noRun: true, props: { lines: ['molar mass of $\\ce{H2O} = 18.0\\text{ g/mol}$', 'drum mass $= 72.0\\text{ g}$'] } }
       ]
     }),
     hints: [
@@ -231,7 +231,7 @@ export const STAGES = [
       },
       fixtures: [
         { id: 'scale', kind: 'scale', label: 'Scale', at: { x: 118, y: 22 }, size: { w: 56, h: 34 }, noRun: true, props: { pan: 'slot:weigh', unit: 'g', scoops: true } },
-        { id: 'plate', kind: 'plate', label: 'Molar masses', at: { x: 40, y: 22 }, size: { w: 52, h: 24 }, noRun: true, props: { lines: ['H 1.0 g/mol', 'C 12.0 g/mol', 'O 16.0 g/mol'] } }
+        { id: 'plate', kind: 'plate', label: 'Molar masses', at: { x: 40, y: 22 }, size: { w: 52, h: 24 }, noRun: true, props: { lines: ['$\\ce{H}$ $1.0\\text{ g/mol}$', '$\\ce{C}$ $12.0\\text{ g/mol}$', '$\\ce{O}$ $16.0\\text{ g/mol}$'] } }
       ]
     }),
     hints: [
@@ -263,7 +263,7 @@ export const STAGES = [
     briefing: {
       speaker: SPEAKER,
       body: 'Percent by mass is the mass of one element divided by the formula mass.',
-      worked: ['C: 12.0 u of 16.0 u', '12.0 ÷ 16.0 = 0.75 = 75%']
+      worked: ['$\\ce{C}$: $12.0\\text{ u}$ of $16.0\\text{ u}$', '$\\frac{12.0}{16.0} = 0.75 = 75\\%$']
     },
     prompt: 'What percent of the mass of water is oxygen?',
     entry: { id: 'ans', label: 'Oxygen', unit: '%' },
@@ -315,7 +315,7 @@ export const STAGES = [
       speaker: SPEAKER,
       see: 'empirical-ratio',
       body: 'The empirical formula is the simplest whole-number ratio of atoms in a compound, found by comparing moles.',
-      worked: ['4.0 ÷ 1.0 = 4 mol H', '32.0 ÷ 16.0 = 2 mol O', '4 : 2 = 2 H for each O']
+      worked: ['$\\frac{4.0}{1.0} = 4\\text{ mol }\\ce{H}$', '$\\frac{32.0}{16.0} = 2\\text{ mol }\\ce{O}$', '$4 : 2 = 2\\text{ }\\ce{H}$ for each $\\ce{O}$']
     },
     prompt: 'How many hydrogen atoms are there for each carbon atom in this compound?',
     entry: { id: 'ans', label: 'Hydrogen atoms per carbon atom', unit: '' },
@@ -326,7 +326,7 @@ export const STAGES = [
         { ...crate('h', 'HYDROGEN', { x: 68, y: 38 }, { species: 'hydrogen', grams: 6, fixed: true, note: '6.0 g in compound' }) }
       ],
       fixtures: [
-        { id: 'plate', kind: 'plate', label: 'Molar masses', at: { x: 114, y: 28 }, size: { w: 46, h: 22 }, noRun: true, props: { lines: ['carbon 12.0 g/mol', 'hydrogen 1.0 g/mol'] } }
+        { id: 'plate', kind: 'plate', label: 'Molar masses', at: { x: 114, y: 28 }, size: { w: 46, h: 22 }, noRun: true, props: { lines: ['carbon $12.0\\text{ g/mol}$', 'hydrogen $1.0\\text{ g/mol}$'] } }
       ]
     }),
     hints: [
@@ -345,7 +345,7 @@ export const STAGES = [
     reward: {
       log: '2.0 mol carbon, 6.0 mol hydrogen: 3 hydrogen for each carbon.',
       title: 'Empirical Formula',
-      body: '2 mol of carbon to 6 mol of hydrogen is 1 to 3, so the empirical formula is CH₃.'
+      body: '2 mol of carbon to 6 mol of hydrogen is 1 to 3, so the empirical formula is $\\ce{CH3}$.'
     }
   },
 
@@ -369,13 +369,13 @@ export const STAGES = [
       zones: { containers: [{ id: 'pan', label: 'Pan', at: { x: 98, y: 44 }, size: { w: 36, h: 22 }, cell: 12 }] },
       fixtures: [
         { id: 'scale', kind: 'scale', label: 'Scale', at: { x: 98, y: 14 }, size: { w: 44, h: 22 }, noRun: true, props: { pan: 'container:pan', unit: 'u' } },
-        { id: 'plate', kind: 'plate', label: 'Compound', at: { x: 36, y: 54 }, size: { w: 58, h: 16 }, noRun: true, props: { lines: ['3 H for each C', 'one molecule: 30.0 u', 'C = 12.0 u, H = 1.0 u'] } }
+        { id: 'plate', kind: 'plate', label: 'Compound', at: { x: 36, y: 54 }, size: { w: 58, h: 16 }, noRun: true, props: { lines: ['3 $\\ce{H}$ for each $\\ce{C}$', 'one molecule: $30.0\\text{ u}$', '$\\ce{C} = 12.0\\text{ u}$, $\\ce{H} = 1.0\\text{ u}$'] } }
       ]
     }),
     hints: [
       'Use the atoms and the scale\'s pan to build trial molecules.',
       'Keep the 3-to-1 ratio of hydrogen to carbon as you test sizes on the pan.',
-      'Compare the mass of one CH₃ unit with the mass of the molecule.'
+      'Compare the mass of one $\\ce{CH3}$ unit with the mass of the molecule.'
     ],
     check(state) {
       const v = entryNumber(state.table, 'ans');
@@ -385,9 +385,9 @@ export const STAGES = [
       return { ok: false, msg: 'That many carbon atoms, with three hydrogens each, would not have a mass of 30.0 u.' };
     },
     reward: {
-      log: 'CH₃ is 15.0 u; the molecule is 30.0 u: C₂H₆.',
+      log: '$\\ce{CH3}$ is $15.0\\text{ u}$; the molecule is $30.0\\text{ u}$: $\\ce{C2H6}$.',
       title: 'Molecular Formula',
-      body: 'CH₃ is 15.0 u and the molecule is 30.0 u, so the molecular formula holds two units: C₂H₆.',
+      body: '$\\ce{CH3}$ is $15.0\\text{ u}$ and the molecule is $30.0\\text{ u}$, so the molecular formula holds two units: $\\ce{C2H6}$.',
       last: true
     }
   }
@@ -398,7 +398,7 @@ export const DEBRIEF = {
   sections: [
     {
       heading: 'What You Found',
-      body: 'Nobody can count atoms, so everybody weighs them instead. One mole of a substance is its formula mass in grams, and it always holds the same number of atoms or molecules, whichever the substance is made of — 6.02 x 10^23 of them.'
+      body: 'Nobody can count atoms, so everybody weighs them instead. One mole of a substance is its formula mass in grams, and it always holds the same number of atoms or molecules, whichever the substance is made of — $6.02 \\times 10^{23}$ of them.'
     },
     {
       heading: 'Why It Is Worth It',

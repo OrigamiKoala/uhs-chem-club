@@ -110,7 +110,7 @@ export const STAGES = [
     reward: {
       log: 'The flask read 7.00 with the acid used up.',
       title: 'Strong Acid, Strong Base',
-      get body() { return `pH ${fmt(mixAfter(S1, EQUAL_K).pH, 2)} — Na⁺ and Cl⁻ do not react with water, so the solution is neutral. When acid and base use each other up, that is neutralization.`; }
+      get body() { return `pH ${fmt(mixAfter(S1, EQUAL_K).pH, 2)} — $\\ce{Na+}$ and $\\ce{Cl-}$ do not react with water, so the solution is neutral. When acid and base use each other up, that is neutralization.`; }
     }
   }),
 
@@ -184,7 +184,7 @@ export const STAGES = [
     reward: {
       log: 'The flask read 5.28 with the base used up.',
       title: 'Acidic Salt',
-      get body() { return `Ammonium (NH₄⁺) donates a proton back to water, making the solution acidic at pH ${fmt(mixAfter(S4, EQUAL_K).pH, 2)}.`; }
+      get body() { return `Ammonium ($\\ce{NH4+}$) donates a proton back to water, making the solution acidic at pH ${fmt(mixAfter(S4, EQUAL_K).pH, 2)}.`; }
     }
   }),
 
@@ -202,7 +202,7 @@ export const STAGES = [
       table: phTable({
         pieces: [meterPiece('meter', { x: 172, y: 10 }), ...SALTS.map((s, i) => tag(`c-${s.key}`, s.name, { x: 172, y: 34 + i * 20 }))],
         fixtures: [
-          ...fl.map(f => f.fixture), plaqueFixture('parents', 'Strong acids and bases', { x: 50, y: 58 }, ['HCl, HNO₃ · NaOH, KOH', 'A salt is made of the ions of an acid and a base'], { w: 92 }),
+          ...fl.map(f => f.fixture), plaqueFixture('parents', 'Strong acids and bases', { x: 50, y: 58 }, ['$\\ce{HCl}$, $\\ce{HNO3}$ · $\\ce{NaOH}$, $\\ce{KOH}$', 'A salt is made of the ions of an acid and a base'], { w: 92 }),
           // A metered salt close up (sodium fluoride): F⁻ now and then takes a proton from water; Na⁺ never does. The unmetered two get none.
           hydroFixture('lens', { x: 128, y: 53 }, { ion: 'fluoride', c: 0.10, spectator: 'Na⁺', w: 60, wh: 12, label: 'Sodium fluoride close-up' })
         ],
@@ -230,7 +230,7 @@ export const STAGES = [
         return {
           log: 'Sodium fluoride read basic and ammonium chloride read acidic.',
           title: 'Which Ions React',
-          body: `NaCl and KNO₃ are neutral (${p.nacl}); NaF is basic (${p.naf}) and NH₄Cl is acidic (${p.nh4cl}). Ions from weak acids or bases react with water.`
+          body: `$\\ce{NaCl}$ and $\\ce{KNO3}$ are neutral (${p.nacl}); $\\ce{NaF}$ is basic (${p.naf}) and $\\ce{NH4Cl}$ is acidic (${p.nh4cl}). Ions from weak acids or bases react with water.`
         };
       }
     };
@@ -242,14 +242,14 @@ export const STAGES = [
     return {
       id: 's6-excess',
       title: 'Acid Left Over',
-      prompt: 'After 20 mL of 0.10 M NaOH is added to 30 mL of 0.10 M HCl, what is the pH?',
+      prompt: 'After 20 mL of 0.10 M $\\ce{NaOH}$ is added to 30 mL of 0.10 M $\\ce{HCl}$, what is the pH?',
       widget,
       entry: { id: 'ph', label: 'pH', unit: '' },
       table: phTable({ fixtures: [m.fixture] }, { w: 130, h: 68 }),
       hints: [
         'Look at the grey acid units remaining in the window and the total volume.',
         'Compare the acid units still grey in the window with the ones that were used up.',
-        'Find the moles of acid left over, divide by the total volume (50 mL), and take −log[H₃O⁺].'
+        'Find the moles of acid left over, divide by the total volume (50 mL), and take $-\\log[\\ce{H3O+}]$.'
       ],
       check(state) {
         const v = entryNumber(state.table, 'ph');
@@ -258,7 +258,7 @@ export const STAGES = [
         if (Math.abs(v - r.pH) <= TOL_PH) return { ok: true };
         const win = `The window shows ${r.left} of 100 acid units left`;
         if (Math.abs(v - 7) <= 0.1) return { ok: false, msg: `${win}; a pH of 7.00 would mean none was left.` };
-        if (Math.abs(v - 1) <= 0.05) return { ok: false, msg: `${win}; pH 1.00 is for undiluted 0.10 M HCl before neutralization.` };
+        if (Math.abs(v - 1) <= 0.05) return { ok: false, msg: `${win}; pH 1.00 is for undiluted 0.10 M $\\ce{HCl}$ before neutralization.` };
         return { ok: false, msg: `${win}, which does not give pH ${fmt(v, 2)}.` };
       },
       get reward() {
@@ -266,7 +266,7 @@ export const STAGES = [
         return {
           log: 'The acid left over decided the pH.',
           title: 'Excess Decides',
-          body: `10 mL of 0.10 M HCl is left over in 50.0 mL total (0.020 M H₃O⁺), giving pH ${fmt(r.pH, 2)}. Excess acid or base sets the pH.`
+          body: `10 mL of 0.10 M $\\ce{HCl}$ is left over in 50.0 mL total (0.020 M $\\ce{H3O+}$), giving pH ${fmt(r.pH, 2)}. Excess acid or base sets the pH.`
         };
       }
     };
@@ -281,15 +281,15 @@ export const STAGES = [
       title: 'Finding a Salt’s pH',
       briefing: {
         speaker: 'Vess',
-        body: 'Acetate is a weak base: use its Kb on the plate to find [OH⁻] = √(Kb × concentration), then pOH, then pH = 14 − pOH.'
+        body: 'Acetate is a weak base: use its $K_b$ on the plate to find $[\\ce{OH-}] = \\sqrt{K_b \\times \\text{concentration}}$, then pOH, then $\\text{pH} = 14 - \\text{pOH}$.'
       },
       prompt: 'What is the pH of 0.10 M sodium acetate (to two decimal places)?',
       widget,
       entry: { id: 'ph', label: 'pH', unit: '' },
-      table: phTable({ fixtures: [f2.fixture, plaqueFixture('plate', 'Acetate (CH₃COO⁻)', { x: 110, y: 18 }, [`Acetic acid Ka = ${sci(ACIDS.acetic.Ka, 2)}`, `Acetate Kb = Kw ÷ Ka = 5.6 × 10⁻¹⁰`], { w: 56 })] }, { w: 146, h: 52 }),
+      table: phTable({ fixtures: [f2.fixture, plaqueFixture('plate', 'Acetate ($\\ce{CH3COO-}$)', { x: 110, y: 18 }, [`Acetic acid $K_a =$ ${sci(ACIDS.acetic.Ka, 2)}`, `Acetate $K_b = \\frac{K_w}{K_a} = 5.6 \\times 10^{-10}$`], { w: 56 })] }, { w: 146, h: 52 }),
       hints: [
-        'Look at the acetate concentration on the flask and the Kb value on the plate.',
-        'With [OH⁻] = √(Kb × 0.10), take −log to get pOH.',
+        'Look at the acetate concentration on the flask and the $K_b$ value on the plate.',
+        'With $[\\ce{OH-}] = \\sqrt{K_b \\times 0.10}$, take $-\\log$ to get pOH.',
         'Subtract pOH from 14 to get pH.'
       ],
       check(state) {
@@ -306,7 +306,7 @@ export const STAGES = [
         return {
           log: 'The constant for acetate gave the pH of the salt.',
           title: 'pH of a Salt',
-          body: `Using [OH⁻] = √(Kb × 0.10) gives ${sci(s.oh, 2)} M OH⁻, pOH ${fmt(s.pOH, 2)}, and pH ${fmt(s.pH, 2)}.`
+          body: `Using $[\\ce{OH-}] = \\sqrt{K_b \\times 0.10}$ gives ${sci(s.oh, 2)} M $\\ce{OH-}$, pOH ${fmt(s.pOH, 2)}, and pH ${fmt(s.pH, 2)}.`
         };
       }
     };

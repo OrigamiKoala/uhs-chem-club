@@ -1,5 +1,7 @@
 # Feedback from third user audit, 2026 December 10
 
+In general, there are a lot of bars with 3D projections. Please remove the 3D projections.
+
 Rewrite the Teeter opening scene (pre-flight briefing) so it actually makes sense - especially the final stage. Right now, the grammar sucks, words are used confusingly (placed awkwardly, and take on non-standard alternate definitions).
 
 ![alt text](image-9.png) This third part is unnecessary - cut it out.
@@ -47,6 +49,36 @@ Add a separate stage to the beginning introducing the idea of reverse reactions 
 ![alt text](image-21.png) I don't know what's going on with the red and green squares - remove them. Instead, as the reaction proceeds, the Q slider should slide smoothly to K. Also, the moment I place a mixture on the slot, animations start playing and things start moving - nothing should happen until I press "Run".
 
 ![alt text](image-22.png) This bench makes no sense - Q can't be "isobutane". The graph on the right appears pointless. The layout is all wacky. Please redo this bench.
+
+![alt text](image-24.png) For this bench, whenever I put a mixture on the slot I see the bars move - to show the initial conditions - the bars should not have an animation adjusting; the bars should have an animation adjusting to the equilibrium conditions instead, but the numbers atop the bars should change.
+
+![alt text](image-25.png) Format the tour so the fraction actually shows.
+
+![alt text](image-26.png) This stage doesn't make any sense - remove the dial altogether. My answer is the card I put on the vessel slot. I shouldn't have to move a dial and place the card on the slot to test - I should just put the card on the slot to test.
+
+![alt text](image-27.png) This explanation is too confusing - say "The magnitude of the pressure matters too."
+
+![alt text](image-28.png) Remove the formula for Q. 
+
+![alt text](image-29.png) There should be an animation that shows the expression for K, the value of K, and then both are inverted.
+
+![alt text](image-30.png) "Larger" should not be called "larger" - it should be called "Double reaction". Also, it should be visible on the bottom without me having to click on a reaction (but grayed out if I haven't selected a reaction). Remove the card with the so2/o2 reaction; it is useless. Pick a different reaction instead - when I add the reaction card to the K reader slot, I should see the K for that reaction. Make the numbers obvious - one of the Ks should be 4 and the other K should be 10, so I can easily see that when it doubles, K is squared. Instead, give me K for the So2/o2 reaction in the prompt text. Also, there should be an explainer animation showing when I double all the coefficients, each element in the K expression is squared, so the whole K is squared (use an example A + B -> C + D).
+
+![alt text](image-31.png) Again, this bench is terrible. There should be a much better way to introduce the idea that the Ks multiply - use the ratio board. The K for the overall reaction can be split into two separate parts which corresponds to K1 and K2. Please rework this whole bench.
+
+Earlier, I mentioned a bunch of different animations to help the user see mathematically what goes on with K when you adjust the reaction. Please make sure the Vess debrief animations show these animations again.
+
+![alt text](image-32.png) instead of "settle", this should be "run". remove the closeup part (and the corresponding tour stage) For this kit, instead of two separate bars for each, just have one bar for each - when I click "run", there is an animation where the bars move to equilibrium (the original bars stay as dotted outlines).
+
+![alt text](image-33.png) The labels are way too small - there shouldn't be spheres. Instead, it should be cards that say "+x", "-2x", etc. Also, I have no idea what x stands for. You should have a stage before this that should introduce "let's say x amount reacts" and ask what is the change for each reactant/product separately (instead of all at once), then ask what the equilibrium amounts are. This stage should come afterwards.
+
+![alt text](image-34.png) Don't jump directly to problem-solving techniques; instead, talk about the high-level details in the tour. Just say "solve for x". The example should set up the K expression in one step (show the K expression, then plug in values ), and then the second step should be solving for x. Make sure you format everything correctly (use latex).
+
+
+
+
+
+
 
 
 

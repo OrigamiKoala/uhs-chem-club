@@ -227,7 +227,7 @@ export const STAGES = [
         bounds: { w: 150, h: 78 }
       }, { recorder: recorder('Concentration', 'mmol/L') }),
       hints: [
-        'Use Cu²⁺ Stock to increase concentration in Cuvette B, then slide it into the beam.',
+        'Use $\\ce{Cu^{2+}}$ Stock to increase concentration in Cuvette B, then slide it into the beam.',
         'Compare the absorbance of Cuvette A with Cuvette B as you add stock solute.',
         'See what each drop does to the absorbance, and what that says about doubling it.'
       ],
@@ -266,7 +266,7 @@ export const STAGES = [
           },
           {
             title: 'Finding the Unknown',
-            body: 'Measure the sealed sample to get its absorbance (A). Because the line goes through zero (A = slope × concentration), you can find the unknown concentration by dividing its absorbance by the slope — or by tracing across from its absorbance to the line and straight down to the concentration axis.'
+            body: 'Measure the sealed sample to get its absorbance ($A$). Because the line goes through zero ($A = \\text{slope} \\times \\text{concentration}$), you can find the unknown concentration by dividing its absorbance by the slope — or by tracing across from its absorbance to the line and straight down to the concentration axis.'
           }
         ]
       },
@@ -394,7 +394,7 @@ export const DEBRIEF = {
   sections: [
     {
       heading: 'What You Found',
-      body: 'Absorbance depends on solute concentration, not liquid volume. In a standard 1.0 cm cell, doubling concentration doubles the absorbing particles encountered by the light beam, doubling absorbance (A = ε·b·c).'
+      body: 'Absorbance depends on solute concentration, not liquid volume. In a standard 1.0 cm cell, doubling concentration doubles the absorbing particles encountered by the light beam, doubling absorbance ($A = \\varepsilon b c$).'
     },
     {
       heading: 'Why It Matters',

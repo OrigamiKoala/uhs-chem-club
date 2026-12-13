@@ -23,7 +23,7 @@ export const UNIT_08 = {
   place: 'Salt pans',
   title: 'Equilibrium',
   line: 'Dynamic equilibrium, equilibrium constants, Le Chatelier’s principle, solubility and free energy.',
-  brief: 'Reversible reactions settle at a fixed ratio set by the reaction and temperature. On Teeter, test reactions from both sides, find K, predict which way a mixture shifts, and disturb settled vessels to see how they respond.',
+  brief: 'Reversible reactions settle at a fixed ratio set by the reaction and temperature. On Teeter, test reactions from both sides, find $K$, predict which way a mixture shifts, and disturb settled vessels to see how they respond.',
 
   quests: [
     {
@@ -55,8 +55,8 @@ export const UNIT_08 = {
     },
     {
       id: 'q4-properties',
-      title: 'Manipulating K',
-      line: 'Rewrite a reaction and K changes by a clear rule—find how.',
+      title: 'Manipulating $K$',
+      line: 'Rewrite a reaction and $K$ changes by a clear rule—find how.',
       arena: 'bench',
       stageCount: 4,
       status: 'live',
@@ -65,7 +65,7 @@ export const UNIT_08 = {
     {
       id: 'q5-ice',
       title: 'Equilibrium Concentrations',
-      line: 'Given starting amounts and K, calculate what is left at equilibrium.',
+      line: 'Given starting amounts and $K$, calculate what is left at equilibrium.',
       arena: 'bench',
       stageCount: 6,
       status: 'live',
@@ -91,8 +91,8 @@ export const UNIT_08 = {
     },
     {
       id: 'q8-free',
-      title: 'Free Energy and K',
-      line: 'More negative free energy (ΔG°) means more product at equilibrium.',
+      title: 'Free Energy and $K$',
+      line: 'More negative free energy ($\\Delta G^\\circ$) means more product at equilibrium.',
       arena: 'bench',
       stageCount: 7,
       status: 'live',

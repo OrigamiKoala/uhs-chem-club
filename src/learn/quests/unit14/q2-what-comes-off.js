@@ -152,8 +152,8 @@ export const STAGES = [
     widget,
     table: nukeTable({
       pieces: [
-        note('g-alpha', 'Alpha: heavy, charge +2', { x: 34, y: 12 }),
-        note('g-beta', 'Beta: light electron, charge −1', { x: 34, y: 31 }),
+        note('g-alpha', 'Alpha: heavy, charge $+2$', { x: 34, y: 12 }),
+        note('g-beta', 'Beta: light electron, charge $-1$', { x: 34, y: 31 }),
         note('g-gamma', 'Gamma: no mass, no charge', { x: 34, y: 50 }),
         { ...nshield('ref-p', 'paper', { x: 96, y: 52 }), fixed: true },
         { ...nshield('ref-a', 'aluminium', { x: 122, y: 52 }), fixed: true }

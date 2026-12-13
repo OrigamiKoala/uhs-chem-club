@@ -163,7 +163,7 @@ export const STAGES = [
       return {
         log: 'The orbitals as they stand fall short.',
         title: 'The Puzzle of Methane',
-        body: `${verdictLine(QUEST_KEY, 'two')}Only two, 90° apart. Yet methane has four identical bonds 109.5° apart, so bonded carbon cannot be using its unmixed s and p orbitals.`
+        body: `${verdictLine(QUEST_KEY, 'two')}Only two, $90^\\circ$ apart. Yet methane has four identical bonds $109.5^\\circ$ apart, so bonded carbon cannot be using its unmixed $s$ and $p$ orbitals.`
       };
     }
   },
@@ -174,7 +174,7 @@ export const STAGES = [
     return {
       title: 'Four Hybrids',
       briefing: { speaker: SPEAKER, body: 'An atom\'s orbitals can mix into the same number of identical new orbitals, called hybrid orbitals. The mixer tray mixes whatever orbitals you put in it.' },
-      prompt: 'How many of carbon\'s orbitals must mix to make four identical orbitals for CH₄?',
+      prompt: 'How many of carbon\'s orbitals must mix to make four identical orbitals for $\\ce{CH4}$?',
       widget: { type: 'table', label: 'The bench' },
       table: domainTable({
         pieces: [
@@ -200,9 +200,9 @@ export const STAGES = [
       },
       reward: {
         log: 'An s orbital and three p orbitals make four.',
-        title: 'Hybrid Orbitals: sp³',
-        body: 'One s and three p orbitals mix into four identical sp³ hybrid orbitals, 109.5° apart. Carbon\'s four valence electrons go one into each, ready for four equal bonds.',
-        model: { type: 'lobes', n: 4, caption: 'sp³ Hybrid Orbitals' }
+        title: 'Hybrid Orbitals: $sp^3$',
+        body: 'One $s$ and three $p$ orbitals mix into four identical $sp^3$ hybrid orbitals, $109.5^\\circ$ apart. Carbon\'s four valence electrons go one into each, ready for four equal bonds.',
+        model: { type: 'lobes', n: 4, caption: '$sp^3$ Hybrid Orbitals' }
       }
     };
   })(),
@@ -211,7 +211,7 @@ export const STAGES = [
   {
     title: 'The Second Bond',
     briefing: { speaker: SPEAKER, body: 'Two orbitals overlapping head-on along the line between the nuclei form a sigma bond. Two p orbitals overlapping side-by-side above and below that line form a pi bond.' },
-    prompt: 'Ethene (C₂H₄) has a C=C double bond: which orbitals overlap to form each of its two bonds?',
+    prompt: 'Ethene ($\\ce{C2H4}$) has a $\\ce{C=C}$ double bond: which orbitals overlap to form each of its two bonds?',
     widget: { type: 'table', label: 'The bench' },
     table: domainTable({
       pieces: ethene(),
@@ -329,7 +329,7 @@ export const STAGES = [
     const mx = mixbowl('mx', { x: 50, y: 22 }, { hub: 'B' });
     return {
       title: 'Three Hybrids',
-      prompt: 'How many of boron\'s orbitals must mix to give one hybrid orbital for each bond in BF₃?',
+      prompt: 'How many of boron\'s orbitals must mix to give one hybrid orbital for each bond in $\\ce{BF3}$?',
       widget: { type: 'table', label: 'The bench' },
       table: domainTable({
         pieces: [
@@ -341,7 +341,7 @@ export const STAGES = [
         fixtures: [mx.fixture]
       }),
       hints: [
-        'Drag orbitals into the mixer tray and press "Mix" to form the hybrid orbitals; the card shows BF₃.',
+        'Drag orbitals into the mixer tray and press "Mix" to form the hybrid orbitals; the card shows $\\ce{BF3}$.',
         'Compare the number of hybrid orbitals the mixer draws with the number of electron domains on the card.',
         'The mixer outputs as many hybrid orbitals as you put in, while any unmixed orbital stays unchanged.'
       ],
@@ -355,9 +355,9 @@ export const STAGES = [
       },
       reward: {
         log: 'An s orbital and two p orbitals make three.',
-        title: 'Hybrid Orbitals: sp²',
-        body: 'One s and two p orbitals mix into three sp² hybrid orbitals, 120° apart in a flat plane. The leftover p orbital stands perpendicular to that plane.',
-        model: { type: 'lobes', n: 3, kind: 'sp2', caption: 'sp² Hybrid Orbitals' }
+        title: 'Hybrid Orbitals: $sp^2$',
+        body: 'One $s$ and two $p$ orbitals mix into three $sp^2$ hybrid orbitals, $120^\\circ$ apart in a flat plane. The leftover $p$ orbital stands perpendicular to that plane.',
+        model: { type: 'lobes', n: 3, kind: 'sp2', caption: '$sp^2$ Hybrid Orbitals' }
       }
     };
   })(),
@@ -367,7 +367,7 @@ export const STAGES = [
     const mx = mixbowl('mx', { x: 50, y: 22 }, { hub: 'C' });
     return {
       title: 'Two Hybrids',
-      prompt: 'How many of carbon\'s orbitals must mix to give one hybrid orbital for each oxygen in CO₂?',
+      prompt: 'How many of carbon\'s orbitals must mix to give one hybrid orbital for each oxygen in $\\ce{CO2}$?',
       widget: { type: 'table', label: 'The bench' },
       table: domainTable({
         pieces: [
@@ -378,7 +378,7 @@ export const STAGES = [
         fixtures: [mx.fixture]
       }),
       hints: [
-        'Drag orbitals into the mixer tray and press "Mix" to form the hybrid orbitals; the card shows O=C=O.',
+        'Drag orbitals into the mixer tray and press "Mix" to form the hybrid orbitals; the card shows $\\ce{O=C=O}$.',
         'Compare the number of electron domains on carbon with the number of bonds to each oxygen.',
         'A double bond counts as one electron domain and uses one hybrid orbital for its sigma bond, leaving unmixed p orbitals for its pi bonds.'
       ],
@@ -392,9 +392,9 @@ export const STAGES = [
       },
       reward: {
         log: 'An s orbital and one p orbital make two.',
-        title: 'Hybrid Orbitals: sp',
-        body: 'One s and one p orbital mix into two sp hybrid orbitals, 180° apart. The two leftover p orbitals each form a pi bond with one oxygen.',
-        model: { type: 'lobes', n: 2, kind: 'co2', caption: 'CO₂ Orbitals' },
+        title: 'Hybrid Orbitals: $sp$',
+        body: 'One $s$ and one $p$ orbital mix into two $sp$ hybrid orbitals, $180^\\circ$ apart. The two leftover $p$ orbitals each form a pi bond with one oxygen.',
+        model: { type: 'lobes', n: 2, kind: 'co2', caption: '$\\ce{CO2}$ Orbitals' },
         last: true
       }
     };
@@ -410,7 +410,7 @@ export const DEBRIEF = {
   sections: [
     {
       heading: 'What You Found',
-      body: 'Carbon\'s unmixed s and p orbitals cannot form four equal bonds. An atom\'s orbitals mix into hybrid orbitals, one per electron domain: sp³ for four, sp² for three, and sp for two.'
+      body: 'Carbon\'s unmixed $s$ and $p$ orbitals cannot form four equal bonds. An atom\'s orbitals mix into hybrid orbitals, one per electron domain: $sp^3$ for four, $sp^2$ for three, and $sp$ for two.'
     },
     {
       heading: 'Sigma and Pi',

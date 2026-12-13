@@ -135,7 +135,7 @@ export const STAGES = [
   {
     id: 's2-run',
     title: 'The Cell Runs Down',
-    get prompt() { return guessLine('Which ions (Sn²⁺, Pb²⁺) are still in the beakers when the voltage reaches zero?', recall(QUEST_KEY)); },
+    get prompt() { return guessLine('Which ions ($\\ce{Sn^{2+}}$, $\\ce{Pb^{2+}}$) are still in the beakers when the voltage reaches zero?', recall(QUEST_KEY)); },
     widget,
     table: cellTable({
       fixtures: [
@@ -212,26 +212,26 @@ export const STAGES = [
     choice: { slot: 'reason', options: ['out', 'equal', 'eq'] },
     briefing: {
       speaker: SPEAKER,
-      body: 'The reaction quotient, Q, is the same ratio as K (here Sn²⁺ ÷ Pb²⁺) taken at any moment, not only at equilibrium. K is that ratio when the cell has stopped.'
+      body: 'The reaction quotient, $Q$, is the same ratio as $K$ (here $\\frac{\\ce{Sn^{2+}}}{\\ce{Pb^{2+}}}$) taken at any moment, not only at equilibrium. $K$ is that ratio when the cell has stopped.'
     },
     prompt: 'Why does the cell\'s voltage reach zero?',
     widget,
     table: cellTable({
       fixtures: [
         loadFixture('load', { x: 76, y: 38 }, { ...TL, counts: true, tick: LOAD.maxTick }),
-        plaqueFixture('plate', 'Ion ratio limit', { x: 174, y: 18 }, ['Q = Sn²⁺ ÷ Pb²⁺', `Balance ratio K = ${fmt(balanceOf(TL.cathode, TL.anode, START).K, 1)}`], { w: 42 })
+        plaqueFixture('plate', 'Ion ratio limit', { x: 174, y: 18 }, ['$Q = \\frac{\\ce{Sn^{2+}}}{\\ce{Pb^{2+}}}$', `Balance ratio $K = ${fmt(balanceOf(TL.cathode, TL.anode, START).K, 1)}$`], { w: 42 })
       ],
       pieces: [
         note('out', 'The reactant ions ran out', { x: 33, y: 85 }),
         note('equal', 'The two kinds of ion became equal', { x: 98, y: 85 }),
-        note('eq', 'The cell reached balance (Q matched K)', { x: 163, y: 85 })
+        note('eq', 'The cell reached balance ($Q$ matched $K$)', { x: 163, y: 85 })
       ],
       zones: { slots: [{ id: 'reason', label: 'Why it stopped', at: { x: 174, y: 50 }, size: { w: 42, h: 15 }, single: true }] }
     }, { w: 196, h: 96 }),
     hints: [
-      'Look at the tin and lead ion counts under the beakers and the K value on the plate.',
-      'Compare the ratio of tin ions to lead ions under the windows with the K value on the plate.',
-      'Divide the tin ion count by the lead ion count (Q = Sn²⁺ ÷ Pb²⁺) and see how it compares to K.'
+      'Look at the tin and lead ion counts under the beakers and the $K$ value on the plate.',
+      'Compare the ratio of tin ions to lead ions under the windows with the $K$ value on the plate.',
+      'Divide the tin ion count by the lead ion count ($Q = \\frac{\\ce{Sn^{2+}}}{\\ce{Pb^{2+}}}$) and see how it compares to $K$.'
     ],
     check(state) {
       const card = pieceIn(state.table, 'reason');
@@ -244,9 +244,9 @@ export const STAGES = [
     get reward() {
       const e = END(); const b = balanceOf(TL.cathode, TL.anode, START);
       return {
-        log: 'The ratio of ions matched K when the cell reached zero.',
+        log: 'The ratio of ions matched $K$ when the cell reached zero.',
         title: 'Reaction Quotient',
-        body: `${e.nAnode} ÷ ${e.nCathode} = ${fmt(e.nAnode / e.nCathode, 1)}, matching K = ${fmt(b.K, 1)}. A cell reaches equilibrium (0 V) when Q catches up to K.`
+        body: `$\\frac{${e.nAnode}}{${e.nCathode}} = ${fmt(e.nAnode / e.nCathode, 1)}$, matching $K = ${fmt(b.K, 1)}$. A cell reaches equilibrium (0 V) when $Q$ catches up to $K$.`
       };
     }
   },
@@ -293,22 +293,22 @@ export const STAGES = [
     title: 'A Cell Nobody Wired',
     briefing: {
       speaker: SPEAKER,
-      body: 'More product ions lower the voltage and more reactant ions raise it. The Nernst equation gives the exact value: E = E° − (0.0592 ÷ n) × log Q.',
-      worked: ['0.010 M Zn²⁺, 1.0 M Cu²⁺ (E° = 1.10 V, n = 2):', 'Q = 0.010 ÷ 1.0 = 0.010, log Q = −2', 'E = 1.10 − (0.0592 ÷ 2) × (−2) = 1.16 V']
+      body: 'More product ions lower the voltage and more reactant ions raise it. The Nernst equation gives the exact value: $E = E^\\circ - \\frac{0.0592}{n}\\log Q$.',
+      worked: ['$0.010\\text{ M }\\ce{Zn^{2+}}$, $1.0\\text{ M }\\ce{Cu^{2+}}$ ($E^\\circ = 1.10\\text{ V}$, $n = 2$):', '$Q = \\frac{0.010}{1.0} = 0.010$, $\\log Q = -2$', '$E = 1.10 - \\frac{0.0592}{2} \\times (-2) = 1.16\\text{ V}$']
     },
-    prompt: 'Find the voltage (in V) of this zinc–copper cell with 1.0 M Zn²⁺ and 0.0010 M Cu²⁺.',
+    prompt: 'Find the voltage (in V) of this zinc–copper cell with 1.0 M $\\ce{Zn^{2+}}$ and 0.0010 M $\\ce{Cu^{2+}}$.',
     widget,
     entry: { id: 'v', label: 'Cell voltage', unit: 'V' },
     table: cellTable({
       fixtures: [
         readFixture('rig', { x: 40, y: 32 }, { left: 'zn', right: 'cu', aC: S6.aC, cC: S6.cC, wired: false }),
-        plaqueFixture('plate', 'Helpful Information', { x: 116, y: 32 }, ['E° of this cell: 1.10 V', 'E = E° − (0.0592 ÷ n) log Q', 'Q = products ÷ reactants, ions only'], { w: 66 })
+        plaqueFixture('plate', 'Helpful Information', { x: 116, y: 32 }, ['$E^\\circ$ of this cell: 1.10 V', '$E = E^\\circ - \\frac{0.0592}{n}\\log Q$', '$Q = \\frac{\\text{products}}{\\text{reactants}}$, ions only'], { w: 66 })
       ]
     }, { w: 156, h: 66 }),
     hints: [
       'Look at the concentrations under the two beakers and the Helpful Information plate (open the calculator if needed).',
       'Compare the charges on the two ions and the two concentrations with the equation on the plate.',
-      'Follow the worked case in the briefing using this cell\'s concentrations and n = 2.'
+      'Follow the worked case in the briefing using this cell\'s concentrations and $n = 2$.'
     ],
     check(state) {
       const v = entryNumber(state.table, 'v');
@@ -321,19 +321,19 @@ export const STAGES = [
       const inverted = nernst(E0, 2, 1 / Q);
       const noN = nernst(E0, 1, Q);
       const lnForm = E0 - (0.0592 / 2) * Math.log(Q);
-      if (near(inverted)) return { ok: false, msg: `${fmt(v, 2)} V is above the 1.10 V on the plate, while this cell holds ${concLabel(S6.aC)} Zn²⁺ and ${concLabel(S6.cC)} Cu²⁺.` };
-      if (near(noN)) return { ok: false, msg: `The ions are Zn²⁺ and Cu²⁺; ${fmt(v, 2)} V counts one electron.` };
+      if (near(inverted)) return { ok: false, msg: `${fmt(v, 2)} V is above the 1.10 V on the plate, while this cell holds ${concLabel(S6.aC)} $\\ce{Zn^{2+}}$ and ${concLabel(S6.cC)} $\\ce{Cu^{2+}}$.` };
+      if (near(noN)) return { ok: false, msg: `The ions are $\\ce{Zn^{2+}}$ and $\\ce{Cu^{2+}}$; ${fmt(v, 2)} V counts one electron.` };
       if (near(lnForm)) return { ok: false, msg: 'The 0.0592 on the plate goes with the base-ten log, not the natural log.' };
-      if (near(E0)) return { ok: false, msg: `1.10 V is for equal concentrations; this cell holds ${concLabel(S6.aC)} Zn²⁺ and ${concLabel(S6.cC)} Cu²⁺.` };
+      if (near(E0)) return { ok: false, msg: `1.10 V is for equal concentrations; this cell holds ${concLabel(S6.aC)} $\\ce{Zn^{2+}}$ and ${concLabel(S6.cC)} $\\ce{Cu^{2+}}$.` };
       if (Math.abs(v - E0) > 0.5) return { ok: false, msg: `The plate gives 1.10 V and concentration shifts it by hundredths of a volt, so ${fmt(v, 2)} V is far from it.` };
-      return { ok: false, msg: `With E° = 1.10 V, ${concLabel(S6.aC)} Zn²⁺, and ${concLabel(S6.cC)} Cu²⁺, the Nernst equation does not give ${fmt(v, 2)} V.` };
+      return { ok: false, msg: `With $E^\\circ = 1.10\\text{ V}$, ${concLabel(S6.aC)} $\\ce{Zn^{2+}}$, and ${concLabel(S6.cC)} $\\ce{Cu^{2+}}$, the Nernst equation does not give ${fmt(v, 2)} V.` };
     },
     get reward() {
       const E0 = cellE0('cu', 'zn'); const Q = S6.aC / S6.cC;
       return {
-        log: 'The voltage followed E° and the log of Q.',
+        log: 'The voltage followed $E^\\circ$ and the log of $Q$.',
         title: 'The Nernst Equation',
-        body: `E = E° − (0.0592 ÷ 2) log Q = ${fmt(nernst(E0, 2, Q), 2)} V. By the Nernst equation, voltage is above E° when Q < 1 and below E° when Q > 1.`
+        body: `$E = E^\\circ - \\frac{0.0592}{2}\\log Q = ${fmt(nernst(E0, 2, Q), 2)}\\text{ V}$. By the Nernst equation, voltage is above $E^\\circ$ when $Q < 1$ and below $E^\\circ$ when $Q > 1$.`
       };
     }
   },
@@ -354,9 +354,9 @@ export const STAGES = [
       }, { w: 176, h: 106 });
     })(),
     hints: [
-      'Look at the Zn²⁺ and Cu²⁺ concentrations under each of the three cells.',
+      'Look at the $\\ce{Zn^{2+}}$ and $\\ce{Cu^{2+}}$ concentrations under each of the three cells.',
       'Compare the voltages the three voltmeters read, and the concentrations printed under the beakers.',
-      'More reactant (Cu²⁺) raises voltage above E°; more product (Zn²⁺) lowers it.'
+      'More reactant ($\\ce{Cu^{2+}}$) raises voltage above $E^\\circ$; more product ($\\ce{Zn^{2+}}$) lowers it.'
     ],
     check(state) {
       const t = state.table;
@@ -376,7 +376,7 @@ export const STAGES = [
       return {
         log: 'The cell farthest from balance read the highest.',
         title: 'Distance from Balance',
-        body: `${rows.join(', ')}. More reactant ions than product ions gives a voltage above E°; more product ions gives a voltage below E°.`
+        body: `${rows.join(', ')}. More reactant ions than product ions gives a voltage above $E^\\circ$; more product ions gives a voltage below $E^\\circ$.`
       };
     }
   }
@@ -391,7 +391,7 @@ attachScenes(STAGES, {
 
 export const DEBRIEF = {
   title: 'Under Load',
-  body: 'A cell does not run out of ions—it runs down to equilibrium. Voltage hits zero when Q reaches K with both ions still present, and stays higher the farther Q is from K.'
+  body: 'A cell does not run out of ions—it runs down to equilibrium. Voltage hits zero when $Q$ reaches $K$ with both ions still present, and stays higher the farther $Q$ is from $K$.'
 };
 
 export const SOLUTIONS = [

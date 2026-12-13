@@ -39,26 +39,26 @@ export const STAGES = [
     return {
       id: 'p1-ion',
       title: 'Phase 1 · The Ion',
-      prompt: 'Which two electrons leave manganese when it becomes Mn²⁺?',
+      prompt: 'Which two electrons leave manganese when it becomes $\\ce{Mn^{2+}}$?',
       widget,
       table: lodeTable({ pieces: [], fixtures: [L.fixture] }),
       foes: COIL_FOE,
-      encounter: { species: 'the coil', act: 'Weaken', intent: 'The Coil pulls on unpaired electrons, so strip Mn down to Mn²⁺ to match its field.' },
+      encounter: { species: 'the coil', act: 'Weaken', intent: 'The Coil pulls on unpaired electrons, so strip $\\ce{Mn}$ down to $\\ce{Mn^{2+}}$ to match its field.' },
       hints: [
         'Watch which level sits highest once manganese takes a positive charge.',
-        'At +1 and above, the 4s orbital sits higher in energy than 3d.',
-        'Remove electrons from the highest level first until the charge is +2.'
+        'At $+1$ and above, the $4s$ orbital sits higher in energy than $3d$.',
+        'Remove electrons from the highest level first until the charge is $+2$.'
       ],
       check(state) {
         const r = dshellRead(state.table, 'ladder');
-        if (r.charge !== 2) return { ok: false, notYet: true, msg: `The charge is ${r.charge > 0 ? `+${r.charge}` : r.charge}. Remove electrons until it reaches +2.` };
+        if (r.charge !== 2) return { ok: false, notYet: true, msg: `The charge is ${r.charge > 0 ? `+${r.charge}` : r.charge}. Remove electrons until it reaches $+2$.` };
         if (r.occ[0] === 0 && r.occ.slice(1).every(x => x === 1)) return { ok: true };
-        return { ok: false, msg: 'An electron is still in 4s while a 3d orbital is empty. In an ion, 4s is higher in energy than 3d.' };
+        return { ok: false, msg: 'An electron is still in $4s$ while a $3d$ orbital is empty. In an ion, $4s$ is higher in energy than $3d$.' };
       },
       reward: {
-        log: 'Phase 1: Mn²⁺ is 3d⁵.',
-        title: 'Phase 1 Cleared: Mn²⁺',
-        body: 'Both 4s electrons leave first, leaving Mn²⁺ with five unpaired 3d electrons.'
+        log: 'Phase 1: $\\ce{Mn^{2+}}$ is $3d^5$.',
+        title: 'Phase 1 Cleared: $\\ce{Mn^{2+}}$',
+        body: 'Both $4s$ electrons leave first, leaving $\\ce{Mn^{2+}}$ with five unpaired $3d$ electrons.'
       }
     };
   })(),
@@ -91,9 +91,9 @@ export const STAGES = [
         return { ok: false, msg: 'Find the sharp jump between bars on the strip and count how many electrons left before it.' };
       },
       reward: {
-        log: 'Phase 2: vanadium reaches +5.',
+        log: 'Phase 2: vanadium reaches $+5$.',
         title: 'Core Jump Read',
-        body: 'Five outer electrons leave in steady steps before the jump into the inner 3p shell, so vanadium reaches +5.'
+        body: 'Five outer electrons leave in steady steps before the jump into the inner $3p$ shell, so vanadium reaches $+5$.'
       }
     };
   })(),
@@ -102,15 +102,15 @@ export const STAGES = [
   {
     id: 'p3-whole',
     title: 'Phase 3 · The Whole',
-    prompt: 'What is the overall charge of a complex made of Co³⁺, five NH₃, and one Cl−?',
+    prompt: 'What is the overall charge of a complex made of $\\ce{Co^{3+}}$, five $\\ce{NH3}$, and one $\\ce{Cl-}$?',
     entry: { id: 'charge', label: 'Complex charge', unit: '' },
     widget,
     table: lodeTable({
       pieces: [],
       fixtures: [
         plaqueFixture('spec', 'Complex ion', { x: 64, y: 26 }, [
-          'Metal ion: Co³⁺ (+3)',
-          'Ligands: 5 × NH₃ (0 each), 1 × Cl− (−1)',
+          'Metal ion: $\\ce{Co^{3+}}$ ($+3$)',
+          'Ligands: $5 \\times \\ce{NH3}$ ($0$ each), $1 \\times \\ce{Cl-}$ ($-1$)',
           'Type the overall charge below'
         ], { w: 88 })
       ]
@@ -119,19 +119,19 @@ export const STAGES = [
     encounter: { species: 'the coil', act: 'Bind', intent: 'The Coil binds six ligands around cobalt(III).' },
     hints: [
       'Add the metal ion\'s charge and the charges of all six ligands.',
-      'NH₃ is neutral (0); Cl− carries a charge of −1.',
-      'Combine +3 from Co³⁺ with −1 from the single Cl−.'
+      '$\\ce{NH3}$ is neutral ($0$); $\\ce{Cl-}$ carries a charge of $-1$.',
+      'Combine $+3$ from $\\ce{Co^{3+}}$ with $-1$ from the single $\\ce{Cl-}$.'
     ],
     check(state) {
       const val = entryNumber(state.table, 'charge');
       if (Number.isNaN(val)) return { ok: false, notYet: true, msg: 'Enter the overall charge of the complex ion.' };
       if (Math.abs(val - 2) < 0.05) return { ok: true };
-      return { ok: false, msg: 'Add +3 for Co³⁺ and −1 for Cl−; the five NH₃ ligands are neutral.' };
+      return { ok: false, msg: 'Add $+3$ for $\\ce{Co^{3+}}$ and $-1$ for $\\ce{Cl-}$; the five $\\ce{NH3}$ ligands are neutral.' };
     },
     reward: {
-      log: 'Phase 3: [Co(NH₃)₅Cl]²⁺ has charge +2.',
+      log: 'Phase 3: $\\ce{[Co(NH3)5Cl]^{2+}}$ has charge $+2$.',
       title: 'Charge Balanced',
-      body: 'Five neutral NH₃ molecules and one Cl− ion around Co³⁺ give [Co(NH₃)₅Cl]²⁺, with an overall charge of +2.'
+      body: 'Five neutral $\\ce{NH3}$ molecules and one $\\ce{Cl-}$ ion around $\\ce{Co^{3+}}$ give $\\ce{[Co(NH3)5Cl]^{2+}}$, with an overall charge of $+2$.'
     }
   },
 
@@ -142,7 +142,7 @@ export const STAGES = [
     return {
       id: 'p4-colour',
       title: 'Phase 4 · The Color',
-      prompt: 'Which color does [Co(NH₃)₆]³⁺ look when it absorbs the dark color on the strip?',
+      prompt: 'Which color does $\\ce{[Co(NH3)6]^{3+}}$ look when it absorbs the dark color on the strip?',
       widget,
       table: lodeTable({ pieces: [], fixtures: [S.fixture, W] }),
       foes: COIL_FOE,
@@ -176,8 +176,8 @@ export const STAGES = [
       widget,
       table: lodeTable({
         pieces: [
-          vial('v-fe3-aq', 'fe3-aq', { x: 20, y: 49 }, { name: 'Fe(H₂O)₆³⁺' }),
-          vial('v-fe3-cn', 'fe3-cn', { x: 44, y: 49 }, { name: 'Fe(CN)₆³−' })
+          vial('v-fe3-aq', 'fe3-aq', { x: 20, y: 49 }, { name: '$\\ce{[Fe(H2O)6]^{3+}}$' }),
+          vial('v-fe3-cn', 'fe3-cn', { x: 44, y: 49 }, { name: '$\\ce{[Fe(CN)6]^{3-}}$' })
         ],
         fixtures: [M.fixture],
         zones: { slots: [M.slot, { id: 'answer', label: 'Answer: pulled harder', at: { x: 124, y: 46 }, size: { w: 28, h: 16 } }] }
@@ -186,8 +186,8 @@ export const STAGES = [
       encounter: { species: 'the coil', act: 'Shut Down', intent: 'The Coil swings toward whichever complex has more unpaired electrons.' },
       hints: [
         'Compare the pull bars of both iron(III) complexes on the magnet balance.',
-        'Both hold Fe³⁺ (d⁵), but water makes a narrow gap while cyanide makes a wide gap.',
-        'High-spin Fe³⁺ has five unpaired electrons, while low-spin Fe³⁺ has only one.'
+        'Both hold $\\ce{Fe^{3+}}$ ($d^5$), but water makes a narrow gap while cyanide makes a wide gap.',
+        'High-spin $\\ce{Fe^{3+}}$ has five unpaired electrons, while low-spin $\\ce{Fe^{3+}}$ has only one.'
       ],
       check(state) {
         const card = Object.values(state.table.pieces).find(p => p.zone === 'slot:answer');
@@ -196,9 +196,9 @@ export const STAGES = [
         return { ok: false, msg: 'Test both vials on the Magnet balance and compare their pull bars.' };
       },
       reward: {
-        log: 'Phase 5: [Fe(H₂O)₆]³⁺ pulls harder; the Coil is shut down.',
+        log: 'Phase 5: $\\ce{[Fe(H2O)6]^{3+}}$ pulls harder; the Coil is shut down.',
         title: 'The Coil Silenced',
-        body: 'Water\'s narrow gap leaves all five d electrons of Fe³⁺ unpaired, pulling far harder than cyanide\'s low-spin complex. The Coil powers down.'
+        body: 'Water\'s narrow gap leaves all five $d$ electrons of $\\ce{Fe^{3+}}$ unpaired, pulling far harder than cyanide\'s low-spin complex. The Coil powers down.'
       }
     };
   })()
@@ -210,7 +210,7 @@ export const DEBRIEF = {
   clue: CLUE_ID,
   sections: [{
     heading: 'The Coil Shut Down',
-    body: 'Every drum in the canyon is accounted for: 4s electrons leave before 3d, ionization jumps reveal oxidation states, and ligands control coordination number, color, and magnetic pull. With the Coil shut down, the canyon line is safe.'
+    body: 'Every drum in the canyon is accounted for: $4s$ electrons leave before $3d$, ionization jumps reveal oxidation states, and ligands control coordination number, color, and magnetic pull. With the Coil shut down, the canyon line is safe.'
   }]
 };
 

@@ -251,12 +251,12 @@ export const STAGES = [
       id: 's5-whole',
       title: 'Water to Steam',
       briefing: {
-        body: 'Split a multi-step heating process into separate steps and add them together: warming a single state uses mass × specific heat × temperature change (q = m c ΔT), while melting or boiling at a constant temperature uses moles × heat of fusion (or vaporization).',
+        body: 'Split a multi-step heating process into separate steps and add them together: warming a single state uses mass × specific heat × temperature change ($q = m c \\Delta T$), while melting or boiling at a constant temperature uses moles × heat of fusion (or vaporization).',
         worked: [
           'Example: 9.0 g (0.50 mol) of ice at 0 °C to water at 50 °C:',
-          'Step 1 (melt ice): 0.50 mol × 6.01 kJ/mol = 3.01 kJ',
-          'Step 2 (warm water): 9.0 g × 4.184 J/(g·°C) × 50 °C = 1.88 kJ',
-          'Total: 3.01 + 1.88 = 4.89 kJ'
+          'Step 1 (melt ice): $0.50\\text{ mol} \\times 6.01\\text{ kJ/mol} = 3.01\\text{ kJ}$',
+          'Step 2 (warm water): $9.0\\text{ g} \\times 4.184\\text{ J/(g}\\cdot{}^\\circ\\text{C)} \\times 50\\,{}^\\circ\\text{C} = 1.88\\text{ kJ}$',
+          'Total: $3.01 + 1.88 = 4.89\\text{ kJ}$'
         ]
       },
       prompt: 'How many kilojoules of heat turn 18.0 g of liquid water at 0 °C into steam at 100 °C?',
@@ -264,7 +264,7 @@ export const STAGES = [
       widget,
       table: matterTable({
         fixtures: [rec, plaqueFixture('ref', 'Helpful Information', { x: 126, y: 18 }, [
-          'Water: 4.184 J/(g·°C)', 'Boiling: 40.65 kJ/mol', '1 mol of water is 18.0 g'
+          'Water: $4.184\\text{ J/(g}\\cdot{}^\\circ\\text{C)}$', 'Boiling: $40.65\\text{ kJ/mol}$', '1 mol of water is 18.0 g'
         ], { w: 44 })]
       }),
       hints: [

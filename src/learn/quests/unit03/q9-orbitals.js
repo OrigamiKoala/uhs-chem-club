@@ -82,7 +82,7 @@ export const STAGES = [
     cards: GUESSES,
     hints: [
       'Read all three predictions before you pick one.',
-      'The Lewis structure of O₂ shows a double bond and two lone pairs on each atom, with every electron paired.',
+      'The Lewis structure of $\\ce{O2}$ shows a double bond and two lone pairs on each atom, with every electron paired.',
       'Predictions are never graded, so pick the one you think is most likely.'
     ],
     reward: {
@@ -118,7 +118,7 @@ export const STAGES = [
     hints: [
       'Drag a gas card into the "Gas to test" slot and press "Test Sample"; the card records how the magnet reacted.',
       'Compare the gases attracted to the magnet with what the briefing says about unpaired electrons.',
-      'Picture the Lewis structure of O₂ and ask whether it shows any unpaired electrons.'
+      'Picture the Lewis structure of $\\ce{O2}$ and ask whether it shows any unpaired electrons.'
     ],
     check(state) {
       const t = state.table;
@@ -133,7 +133,7 @@ export const STAGES = [
       return {
         log: 'Oxygen and diboron were attracted. Nitrogen and fluorine were not.',
         title: 'Paramagnetic Gases',
-        body: `${verdictLine(QUEST_KEY, 'pulled')}O₂ and B₂ are attracted, so they are paramagnetic and must have unpaired electrons. Their Lewis structures show every electron paired, so we need a deeper model of bonding.`
+        body: `${verdictLine(QUEST_KEY, 'pulled')}$\\ce{O2}$ and $\\ce{B2}$ are attracted, so they are paramagnetic and must have unpaired electrons. Their Lewis structures show every electron paired, so we need a deeper model of bonding.`
       };
     }
   },
@@ -215,7 +215,7 @@ export const STAGES = [
     reward: {
       log: 'Side by side: above and below the line.',
       title: 'Sigma and Pi Orbitals',
-      body: 'Above and below the line between the nuclei, with none on the line itself: a pi orbital (π). Orbitals overlapping along the line, like 1s orbitals, form sigma orbitals (σ).'
+      body: 'Above and below the line between the nuclei, with none on the line itself: a pi orbital ($\\pi$). Orbitals overlapping along the line, like $1s$ orbitals, form sigma orbitals ($\\sigma$).'
     }
   },
 
@@ -226,13 +226,13 @@ export const STAGES = [
       title: 'Filling the Levels',
       briefing: {
         speaker: SPEAKER,
-        body: 'Electrons fill molecular orbitals from lowest energy to highest, two per orbital. Bond order equals (bonding electrons − antibonding electrons) ÷ 2, matching the number of shared pairs:',
+        body: 'Electrons fill molecular orbitals from lowest energy to highest, two per orbital. Bond order equals $\\frac{\\text{bonding electrons} - \\text{antibonding electrons}}{2}$, matching the number of shared pairs:',
         worked: [
-          'H₂ has 2 electrons: both go into the bonding orbital (σ).',
-          'Bond order = (2 − 0) ÷ 2 = 1 (a single bond).'
+          '$\\ce{H2}$ has 2 electrons: both go into the bonding orbital ($\\sigma$).',
+          'Bond order $= \\frac{2 - 0}{2} = 1$ (a single bond).'
         ]
       },
-      prompt: 'What is the bond order of He₂, which has four electrons?',
+      prompt: 'What is the bond order of $\\ce{He2}$, which has four electrons?',
       widget: { type: 'table', label: 'The bench' },
       table: moTable({
         zones: { containers: [moSupply('supply', 'Electrons', JAR_AT, DIATOMICS.He2.e), ...rack.containers] },
@@ -240,8 +240,8 @@ export const STAGES = [
       }),
       hints: [
         'Drag the four electrons from the jar into the two molecular orbitals in the middle, then set the "Bond order" dial.',
-        'Compare the number of electrons in the bonding orbital (σ) with the number in the antibonding orbital (σ*).',
-        'Use the same formula as the H₂ example: (bonding electrons − antibonding electrons) ÷ 2.'
+        'Compare the number of electrons in the bonding orbital ($\\sigma$) with the number in the antibonding orbital ($\\sigma^*$).',
+        'Use the same formula as the $\\ce{H2}$ example: $\\frac{\\text{bonding electrons} - \\text{antibonding electrons}}{2}$.'
       ],
       check(state) {
         const t = state.table;
@@ -255,7 +255,7 @@ export const STAGES = [
       reward: {
         log: 'Two bonding, two antibonding.',
         title: 'Bond Order From Orbitals',
-        body: '0: two electrons fill σ and two fill σ*, so the antibonding pair cancels the bonding pair. With a bond order of 0, He₂ does not form.'
+        body: '0: two electrons fill $\\sigma$ and two fill $\\sigma^*$, so the antibonding pair cancels the bonding pair. With a bond order of 0, $\\ce{He2}$ does not form.'
       }
     };
   })(),
@@ -269,7 +269,7 @@ export const STAGES = [
       title: 'Oxygen\'s Last Two',
       briefing: {
         speaker: SPEAKER,
-        body: 'Two oxygen atoms combine their 2s and 2p orbitals into a set of σ and π molecular orbitals (with * for antibonding). Ten of O₂\'s twelve valence electrons are already placed in the lowest orbitals.'
+        body: 'Two oxygen atoms combine their $2s$ and $2p$ orbitals into a set of $\\sigma$ and $\\pi$ molecular orbitals (with $*$ for antibonding). Ten of $\\ce{O2}$\'s twelve valence electrons are already placed in the lowest orbitals.'
       },
       prompt: 'Where do oxygen\'s last two electrons go?',
       widget: { type: 'table', label: 'The bench' },
@@ -293,7 +293,7 @@ export const STAGES = [
       reward: {
         log: 'Two electrons stand unpaired.',
         title: 'Why Oxygen Is Paramagnetic',
-        body: 'One in each of the two equal-energy π* orbitals. Those two unpaired electrons explain why oxygen is attracted to a magnet, which its Lewis structure could not show.',
+        body: 'One in each of the two equal-energy $\\pi^*$ orbitals. Those two unpaired electrons explain why oxygen is attracted to a magnet, which its Lewis structure could not show.',
         last: true
       }
     };
@@ -313,7 +313,7 @@ export const DEBRIEF = {
     },
     {
       heading: 'Filling Them',
-      body: 'Electrons fill molecular orbitals from lowest energy up. Bond order is (bonding − antibonding) ÷ 2, and unpaired electrons make a molecule paramagnetic, like O₂.'
+      body: 'Electrons fill molecular orbitals from lowest energy up. Bond order is $\\frac{\\text{bonding} - \\text{antibonding}}{2}$, and unpaired electrons make a molecule paramagnetic, like $\\ce{O2}$.'
     },
     {
       heading: 'Next',

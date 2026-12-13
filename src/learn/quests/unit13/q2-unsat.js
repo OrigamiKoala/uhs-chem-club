@@ -55,7 +55,7 @@ const inSlot = (state, slot) => Object.values(state.table.pieces).find(p => p.zo
 const ARROW1 = {
   right: { src: 'p:c1-c2', dst: 'hb' },
   wrongs: [
-    { src: 'p:c1-c2', dst: 'br', msg: 'Bromine already pulls the H–Br electrons tightly toward itself, so the pair bounced back.' },
+    { src: 'p:c1-c2', dst: 'br', msg: 'Bromine already pulls the $\\ce{H-Br}$ electrons tightly toward itself, so the pair bounced back.' },
     { src: 'l:br:0', dst: 'c1', msg: 'That carbon already has four full bonds and none broke, so the pair bounced back.' },
     { src: 'l:br:1', dst: 'c1', msg: 'That carbon already has four full bonds and none broke, so the pair bounced back.' },
     { src: 'l:br:2', dst: 'c1', msg: 'That carbon already has four full bonds and none broke, so the pair bounced back.' },
@@ -105,9 +105,9 @@ export const STAGES = [
         return { ok: false, msg: `Each carbon forms four bonds; the ${whereOn(state.table, 'board', r.open[0])} carbon still has an open bond.` };
       },
       reward: {
-        log: 'Ethene, C₂H₄: four hydrogens.',
+        log: 'Ethene, $\\ce{C2H4}$: four hydrogens.',
         title: 'Ethene',
-        body: 'Four hydrogens: the double bond uses two of each carbon\'s four bonds, leaving two for hydrogens. This is ethene, C₂H₄, an alkene (a hydrocarbon with a carbon–carbon double bond).'
+        body: 'Four hydrogens: the double bond uses two of each carbon\'s four bonds, leaving two for hydrogens. This is ethene, $\\ce{C2H4}$, an alkene (a hydrocarbon with a carbon–carbon double bond).'
       }
     };
   })(),
@@ -118,7 +118,7 @@ export const STAGES = [
     title: 'Which One Reacts',
     choice: { slot: 'guess', options: ['g-ane', 'g-ene', 'g-none'] },
     predict: true,
-    briefing: { speaker: SPEAKER, body: 'Bromine water is orange because of dissolved bromine (Br₂). When bromine bonds to a molecule, the orange color fades away.' },
+    briefing: { speaker: SPEAKER, body: 'Bromine water is orange because of dissolved bromine ($\\ce{Br2}$). When bromine bonds to a molecule, the orange color fades away.' },
     prompt: 'Bromine reacts with only one of these two hydrocarbons: which one do you expect?',
     widget,
     table: thornTable({
@@ -189,19 +189,19 @@ export const STAGES = [
     id: 's4-arrow',
     title: 'The First Arrow',
     briefing: { speaker: SPEAKER, body: 'A curved arrow shows one pair of electrons moving from an electron-rich site (an exposed pair) to an electron-poor site (an atom short of electrons).' },
-    prompt: 'Which electron pair starts the reaction between ethene and H–Br, and where does it go?',
+    prompt: 'Which electron pair starts the reaction between ethene and $\\ce{H-Br}$, and where does it go?',
     widget,
     table: thornTable({ pieces: [], fixtures: [V4] }),
     hints: [
-      'Look at the orange second pair on ethene\'s double bond and the two atoms of H–Br.',
-      'Look at where the shared electron pair sits along the H–Br bond.',
+      'Look at the orange second pair on ethene\'s double bond and the two atoms of $\\ce{H-Br}$.',
+      'Look at where the shared electron pair sits along the $\\ce{H-Br}$ bond.',
       'Move the exposed pair from the double bond to the atom whose shared electrons have been pulled away.'
     ],
     check: arrowCheck,
     reward: {
       log: 'The second pair moved to hydrogen; bromide left.',
       title: 'Rich to Poor',
-      body: 'The curved arrow goes from the double bond\'s second pair to hydrogen, the electron-poor end of H–Br. Because hydrogen only forms one bond, bromine leaves with the H–Br pair as Br⁻.'
+      body: 'The curved arrow goes from the double bond\'s second pair to hydrogen, the electron-poor end of $\\ce{H-Br}$. Because hydrogen only forms one bond, bromine leaves with the $\\ce{H-Br}$ pair as $\\ce{Br-}$.'
     }
   },
 
@@ -231,12 +231,12 @@ export const STAGES = [
     return {
       id: 's6-propene',
       title: 'Three Carbons, Six Hydrogens',
-      prompt: 'Which C₃H₆ molecule turns bromine water clear?',
+      prompt: 'Which $\\ce{C3H6}$ molecule turns bromine water clear?',
       widget,
       table: thornTable({ pieces: [], fixtures: [B] }),
       hints: [
         'Watch the formula under the board as you add carbons and change the bond between them.',
-        'Compare the formula under the board with C₃H₆ as you build.',
+        'Compare the formula under the board with $\\ce{C3H6}$ as you build.',
         'Remember ethene: turning bromine water clear requires a carbon–carbon double bond.'
       ],
       check(state) {
@@ -245,11 +245,11 @@ export const STAGES = [
         if (!r.joined) return { ok: false, msg: 'Connect all the carbons on the board into one molecule.' };
         if (r.key === keyOf('propene')) return { ok: true };
         if (r.nC !== 3) return { ok: false, msg: `Your board has ${r.nC} carbon${r.nC === 1 ? '' : 's'}, not three.` };
-        if (r.formula === 'C₃H₈') return { ok: false, msg: 'C₃H₈ has no double bond, so it has two too many hydrogens.' };
-        return { ok: false, msg: `Your board holds ${r.formula}, not C₃H₆.` };
+        if (r.formula === 'C₃H₈') return { ok: false, msg: '$\\ce{C3H8}$ has no double bond, so it has two too many hydrogens.' };
+        return { ok: false, msg: `Your board holds ${r.formula}, not $\\ce{C3H6}$.` };
       },
       reward: {
-        log: 'Propene, C₃H₆.',
+        log: 'Propene, $\\ce{C3H6}$.',
         title: 'Unsaturated',
         body: 'Propene, an alkene. Its double bond leaves it two hydrogens short of the eight a three-carbon alkane holds, so it is unsaturated.'
       }
@@ -258,7 +258,7 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 7 */
   (() => {
-    const V = tmolFixture('ring', { x: 48, y: 31 }, { play: 'benzene-shift', mode: 'steps', loop: true, meter: true, pairs: true, title: 'Benzene, C₆H₆', w: 88, h: 56 });
+    const V = tmolFixture('ring', { x: 48, y: 31 }, { play: 'benzene-shift', mode: 'steps', loop: true, meter: true, pairs: true, title: 'Benzene, $\\ce{C6H6}$', w: 88, h: 56 });
     return {
       id: 's7-benzene',
       title: 'Benzene',
@@ -269,7 +269,7 @@ export const STAGES = [
         pieces: [],
         fixtures: [
           V,
-          plaqueFixture('ref', 'Bond lengths', { x: 122, y: 13 }, ['C–C single: 154 pm', 'C=C double: 134 pm'], { w: 46 }),
+          plaqueFixture('ref', 'Bond lengths', { x: 122, y: 13 }, ['$\\ce{C-C}$ single: $154\\text{ pm}$', '$\\ce{C=C}$ double: $134\\text{ pm}$'], { w: 46 }),
           tchoiceFixture('ans', 'The six bonds are', { x: 122, y: 43 }, { options: ['Three short, three long', 'All the same length', 'All 154 pm (single)'], w: 50 })
         ]
       }),
@@ -310,14 +310,14 @@ export const STAGES = [
         zones: { slots: [T.slot, { id: 'alkene', label: 'Answer: The alkene', at: { x: 22, y: 52 }, size: { w: 42, h: 14 } }] }
       }),
       hints: [
-        'Look at the formulas on the three cards: two jars share C₆H₁₂.',
-        'Compare what the two C₆H₁₂ samples do to the orange bromine water.',
+        'Look at the formulas on the three cards: two jars share $\\ce{C6H12}$.',
+        'Compare what the two $\\ce{C6H12}$ samples do to the orange bromine water.',
         'Losing two hydrogens from a chain makes either a ring or a double bond, and only a double bond reacts with bromine.'
       ],
       check(state) {
         const card = inSlot(state, 'alkene');
         if (!card) return { ok: false, notYet: true, msg: 'Place a jar card in the Answer slot.' };
-        if (card.props.sub === 'hexane') return { ok: false, msg: 'C₆H₁₄ is a full six-carbon alkane chain with no room for a double bond.' };
+        if (card.props.sub === 'hexane') return { ok: false, msg: '$\\ce{C6H14}$ is a full six-carbon alkane chain with no room for a double bond.' };
         const seen = resultOf(state.table, card.id, 'bromine');
         if (!seen) return { ok: false, msg: 'Test that jar with bromine water first.' };
         if (card.props.sub === 'hexene') return { ok: true };

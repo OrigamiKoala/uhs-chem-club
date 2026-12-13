@@ -74,7 +74,7 @@
         }
       ],
       "answer": "b",
-      "explanation": "Magnesium loses two electrons and each chlorine gains one, so two chloride ions balance one magnesium ion: MgCl₂, with no charge overall."
+      "explanation": "Magnesium loses two electrons and each chlorine gains one, so two chloride ions balance one magnesium ion: $\\ce{MgCl2}$, with no charge overall."
     },
     {
       "id": "q1-joins#3",
@@ -124,7 +124,7 @@
         }
       ],
       "answer": "c",
-      "explanation": "Aluminium forms an Al3+ cation and each chlorine forms a Cl- anion. Three chloride ions balance one aluminium ion, yielding AlCl3."
+      "explanation": "Aluminium forms an Al3+ cation and each chlorine forms a Cl- anion. Three chloride ions balance one aluminium ion, yielding $\\ce{AlCl3}$."
     },
     {
       "id": "q2-lattice#0",
@@ -224,7 +224,7 @@
         }
       ],
       "answer": "c",
-      "explanation": "Both are covalent, but they are built differently. Every carbon in diamond is bonded on to its neighbours right through the crystal, so melting it means breaking those bonds; melting iodine only separates I₂ molecules that were weakly attracted to each other."
+      "explanation": "Both are covalent, but they are built differently. Every carbon in diamond is bonded on to its neighbours right through the crystal, so melting it means breaking those bonds; melting iodine only separates $\\ce{I2}$ molecules that were weakly attracted to each other."
     },
     {
       "id": "q2-lattice#4",
@@ -333,23 +333,23 @@
       "options": [
         {
           "id": "a",
-          "label": "MgO"
+          "label": "$\\ce{MgO}$"
         },
         {
           "id": "b",
-          "label": "NaCl"
+          "label": "$\\ce{NaCl}$"
         },
         {
           "id": "c",
-          "label": "KCl"
+          "label": "$\\ce{KCl}$"
         },
         {
           "id": "d",
-          "label": "NaF"
+          "label": "$\\ce{NaF}$"
         }
       ],
       "answer": "a",
-      "explanation": "Lattice energy grows with the product of the ion charges and shrinks with the distance between them. MgO has 2+ and 2− ions that are also small."
+      "explanation": "Lattice energy grows with the product of the ion charges and shrinks with the distance between them. $\\ce{MgO}$ has 2+ and 2− ions that are also small."
     },
     {
       "id": "q3-distance#4",
@@ -379,7 +379,7 @@
     {
       "id": "q4-dots#0",
       "quest": "q4-dots",
-      "question": "How many lone pairs are on the oxygen atom in a Lewis structure of H₂O?",
+      "question": "How many lone pairs are on the oxygen atom in a Lewis structure of $\\ce{H2O}$?",
       "options": [
         {
           "id": "a",
@@ -404,7 +404,7 @@
     {
       "id": "q4-dots#1",
       "quest": "q4-dots",
-      "question": "What is the best Lewis structure for CO₂?",
+      "question": "What is the best Lewis structure for $\\ce{CO2}$?",
       "options": [
         {
           "id": "a",
@@ -429,7 +429,7 @@
     {
       "id": "q4-dots#2",
       "quest": "q4-dots",
-      "question": "How many electrons does the Lewis structure of the NH₄⁺ ion contain?",
+      "question": "How many electrons does the Lewis structure of the $\\ce{NH4+}$ ion contain?",
       "options": [
         {
           "id": "a",
@@ -454,7 +454,7 @@
     {
       "id": "q4-dots#3",
       "quest": "q4-dots",
-      "question": "Why does boron in BF₃ have only six electrons round it?",
+      "question": "Why does boron in $\\ce{BF3}$ have only six electrons round it?",
       "options": [
         {
           "id": "a",
@@ -483,23 +483,23 @@
       "options": [
         {
           "id": "a",
-          "label": "Sulfur in SF₆"
+          "label": "Sulfur in $\\ce{SF6}$"
         },
         {
           "id": "b",
-          "label": "Nitrogen in NH₃"
+          "label": "Nitrogen in $\\ce{NH3}$"
         },
         {
           "id": "c",
-          "label": "Oxygen in H₂O"
+          "label": "Oxygen in $\\ce{H2O}$"
         },
         {
           "id": "d",
-          "label": "Carbon in CH₄"
+          "label": "Carbon in $\\ce{CH4}$"
         }
       ],
       "answer": "a",
-      "explanation": "Only atoms on the third period or below have room for more than eight electrons, so sulfur holds twelve in SF₆."
+      "explanation": "Only atoms on the third period or below have room for more than eight electrons, so sulfur holds twelve in $\\ce{SF6}$."
     },
     {
       "id": "q5-resonance#0",
@@ -579,7 +579,7 @@
     {
       "id": "q5-resonance#3",
       "quest": "q5-resonance",
-      "question": "What is the bond order of each N–O bond in the nitrate ion, NO₃⁻?",
+      "question": "What is the bond order of each N–O bond in the nitrate ion, $\\ce{NO3-}$?",
       "options": [
         {
           "id": "a",
@@ -654,7 +654,7 @@
     {
       "id": "q6-shape#1",
       "quest": "q6-shape",
-      "question": "What is the molecular geometry of NH₃?",
+      "question": "What is the molecular geometry of $\\ce{NH3}$?",
       "options": [
         {
           "id": "a",
@@ -679,7 +679,7 @@
     {
       "id": "q6-shape#2",
       "quest": "q6-shape",
-      "question": "Why is the H–O–H angle in water (104.5°) smaller than the tetrahedral angle?",
+      "question": "Why is the H–O–H angle in water ($104.5^\\circ$) smaller than the tetrahedral angle?",
       "options": [
         {
           "id": "a",
@@ -699,12 +699,12 @@
         }
       ],
       "answer": "a",
-      "explanation": "The two lone pairs on oxygen repel more strongly than the bonds do, closing the bond angle below 109.5°."
+      "explanation": "The two lone pairs on oxygen repel more strongly than the bonds do, closing the bond angle below $109.5^\\circ$."
     },
     {
       "id": "q6-shape#3",
       "quest": "q6-shape",
-      "question": "How many electron domains does the carbon atom in CO₂ have?",
+      "question": "How many electron domains does the carbon atom in $\\ce{CO2}$ have?",
       "options": [
         {
           "id": "a",
@@ -724,12 +724,12 @@
         }
       ],
       "answer": "a",
-      "explanation": "Each double bond is one region of electron density, so carbon has two domains and CO₂ is linear."
+      "explanation": "Each double bond is one region of electron density, so carbon has two domains and $\\ce{CO2}$ is linear."
     },
     {
       "id": "q6-shape#4",
       "quest": "q6-shape",
-      "question": "What is the molecular geometry of XeF₄?",
+      "question": "What is the molecular geometry of $\\ce{XeF4}$?",
       "options": [
         {
           "id": "a",
@@ -779,7 +779,7 @@
     {
       "id": "q7-polarity#1",
       "quest": "q7-polarity",
-      "question": "Why is CO₂ nonpolar although each C=O bond is polar?",
+      "question": "Why is $\\ce{CO2}$ nonpolar although each C=O bond is polar?",
       "options": [
         {
           "id": "a",
@@ -808,19 +808,19 @@
       "options": [
         {
           "id": "a",
-          "label": "H₂O"
+          "label": "$\\ce{H2O}$"
         },
         {
           "id": "b",
-          "label": "CCl₄"
+          "label": "$\\ce{CCl4}$"
         },
         {
           "id": "c",
-          "label": "BF₃"
+          "label": "$\\ce{BF3}$"
         },
         {
           "id": "d",
-          "label": "CO₂"
+          "label": "$\\ce{CO2}$"
         }
       ],
       "answer": "a",
@@ -829,7 +829,7 @@
     {
       "id": "q7-polarity#3",
       "quest": "q7-polarity",
-      "question": "BF₃ has three very polar B–F bonds. Why is the molecule nonpolar?",
+      "question": "$\\ce{BF3}$ has three very polar B–F bonds. Why is the molecule nonpolar?",
       "options": [
         {
           "id": "a",
@@ -879,7 +879,7 @@
     {
       "id": "q8-hybrid#0",
       "quest": "q8-hybrid",
-      "question": "What is the hybridization of carbon in CH₄?",
+      "question": "What is the hybridization of carbon in $\\ce{CH4}$?",
       "options": [
         {
           "id": "a",
@@ -904,7 +904,7 @@
     {
       "id": "q8-hybrid#1",
       "quest": "q8-hybrid",
-      "question": "What is the hybridization of the carbon atoms in ethene, C₂H₄?",
+      "question": "What is the hybridization of the carbon atoms in ethene, $\\ce{C2H4}$?",
       "options": [
         {
           "id": "a",
@@ -929,7 +929,7 @@
     {
       "id": "q8-hybrid#2",
       "quest": "q8-hybrid",
-      "question": "How many sigma bonds and pi bonds are in a molecule of HCN?",
+      "question": "How many sigma bonds and pi bonds are in a molecule of $\\ce{HCN}$?",
       "options": [
         {
           "id": "a",
@@ -1004,7 +1004,7 @@
     {
       "id": "q9-orbitals#0",
       "quest": "q9-orbitals",
-      "question": "What is the bond order of N₂?",
+      "question": "What is the bond order of $\\ce{N2}$?",
       "options": [
         {
           "id": "a",
@@ -1024,12 +1024,12 @@
         }
       ],
       "answer": "a",
-      "explanation": "N₂ has 8 electrons in bonding orbitals and 2 in antibonding orbitals: (8 − 2)/2 = 3."
+      "explanation": "$\\ce{N2}$ has 8 electrons in bonding orbitals and 2 in antibonding orbitals: $\\frac{8 - 2}{2}$ = 3."
     },
     {
       "id": "q9-orbitals#1",
       "quest": "q9-orbitals",
-      "question": "Why does He₂ not exist as a stable molecule?",
+      "question": "Why does $\\ce{He2}$ not exist as a stable molecule?",
       "options": [
         {
           "id": "a",
@@ -1049,12 +1049,12 @@
         }
       ],
       "answer": "a",
-      "explanation": "Two electrons in the bonding orbital and two in the antibonding orbital cancel: (2 − 2)/2 = 0."
+      "explanation": "Two electrons in the bonding orbital and two in the antibonding orbital cancel: $\\frac{2 - 2}{2}$ = 0."
     },
     {
       "id": "q9-orbitals#2",
       "quest": "q9-orbitals",
-      "question": "Which statement about O₂ does a molecular orbital diagram explain, but a Lewis structure does not?",
+      "question": "Which statement about $\\ce{O2}$ does a molecular orbital diagram explain, but a Lewis structure does not?",
       "options": [
         {
           "id": "a",
@@ -1074,24 +1074,24 @@
         }
       ],
       "answer": "a",
-      "explanation": "The last two electrons go one each into two π* orbitals of equal energy, so O₂ is paramagnetic."
+      "explanation": "The last two electrons go one each into two π* orbitals of equal energy, so $\\ce{O2}$ is paramagnetic."
     },
     {
       "id": "q9-orbitals#3",
       "quest": "q9-orbitals",
-      "question": "Put O₂⁺, O₂ and O₂⁻ in order of increasing bond length.",
+      "question": "Put $\\ce{O2+}$, $\\ce{O2}$ and $\\ce{O2-}$ in order of increasing bond length.",
       "options": [
         {
           "id": "a",
-          "label": "O₂⁺ < O₂ < O₂⁻"
+          "label": "$\\ce{O2+}$ < $\\ce{O2}$ < $\\ce{O2-}$"
         },
         {
           "id": "b",
-          "label": "O₂⁻ < O₂ < O₂⁺"
+          "label": "$\\ce{O2-}$ < $\\ce{O2}$ < $\\ce{O2+}$"
         },
         {
           "id": "c",
-          "label": "O₂ < O₂⁺ < O₂⁻"
+          "label": "$\\ce{O2}$ < $\\ce{O2+}$ < $\\ce{O2-}$"
         },
         {
           "id": "d",
@@ -1104,11 +1104,11 @@
     {
       "id": "q9-orbitals#4",
       "quest": "q9-orbitals",
-      "question": "Why is B₂ paramagnetic?",
+      "question": "Why is $\\ce{B2}$ paramagnetic?",
       "options": [
         {
           "id": "a",
-          "label": "Its last two electrons occupy separate π orbitals, since π lies below σ in B₂"
+          "label": "Its last two electrons occupy separate π orbitals, since π lies below σ in $\\ce{B2}$"
         },
         {
           "id": "b",
@@ -1124,7 +1124,7 @@
         }
       ],
       "answer": "a",
-      "explanation": "For B₂ the two π2p orbitals are filled before σ2p, so the last two electrons enter them singly."
+      "explanation": "For $\\ce{B2}$ the two π2p orbitals are filled before σ2p, so the last two electrons enter them singly."
     },
     {
       "id": "boss-warden#0",
@@ -1133,28 +1133,28 @@
       "options": [
         {
           "id": "a",
-          "label": "MgO"
+          "label": "$\\ce{MgO}$"
         },
         {
           "id": "b",
-          "label": "NaCl"
+          "label": "$\\ce{NaCl}$"
         },
         {
           "id": "c",
-          "label": "KCl"
+          "label": "$\\ce{KCl}$"
         },
         {
           "id": "d",
-          "label": "NaI"
+          "label": "$\\ce{NaI}$"
         }
       ],
       "answer": "a",
-      "explanation": "Lattice energy rises with ion charge and falls with ion size. MgO has 2+ and 2− ions that are small, so its ions attract most strongly and it melts highest."
+      "explanation": "Lattice energy rises with ion charge and falls with ion size. $\\ce{MgO}$ has 2+ and 2− ions that are small, so its ions attract most strongly and it melts highest."
     },
     {
       "id": "boss-warden#2",
       "quest": "boss-warden",
-      "question": "Why is the angle between the hydrogen atoms in ammonia a little less than 109.5°?",
+      "question": "Why is the angle between the hydrogen atoms in ammonia a little less than $109.5^\\circ$?",
       "options": [
         {
           "id": "a",
@@ -1174,7 +1174,7 @@
         }
       ],
       "answer": "a",
-      "explanation": "The lone pair on nitrogen repels more strongly than a bond does, closing the angle between the hydrogen atoms to about 107°."
+      "explanation": "The lone pair on nitrogen repels more strongly than a bond does, closing the angle between the hydrogen atoms to about $107^\\circ$."
     },
     {
       "id": "boss-warden#3",
@@ -1183,19 +1183,19 @@
       "options": [
         {
           "id": "a",
-          "label": "NH₃"
+          "label": "$\\ce{NH3}$"
         },
         {
           "id": "b",
-          "label": "CO₂"
+          "label": "$\\ce{CO2}$"
         },
         {
           "id": "c",
-          "label": "BF₃"
+          "label": "$\\ce{BF3}$"
         },
         {
           "id": "d",
-          "label": "CCl₄"
+          "label": "$\\ce{CCl4}$"
         }
       ],
       "answer": "a",
@@ -1237,19 +1237,19 @@
           "options": [
             {
               "id": "a",
-              "label": "Sodium chloride, NaCl"
+              "label": "Sodium chloride, $\\ce{NaCl}$"
             },
             {
               "id": "b",
-              "label": "Magnesium oxide, MgO"
+              "label": "Magnesium oxide, $\\ce{MgO}$"
             },
             {
               "id": "c",
-              "label": "Carbon dioxide, CO₂"
+              "label": "Carbon dioxide, $\\ce{CO2}$"
             },
             {
               "id": "d",
-              "label": "Potassium bromide, KBr"
+              "label": "Potassium bromide, $\\ce{KBr}$"
             }
           ],
           "answer": "c",
@@ -1262,19 +1262,19 @@
           "options": [
             {
               "id": "a",
-              "label": "CaO"
+              "label": "$\\ce{CaO}$"
             },
             {
               "id": "b",
-              "label": "Ca₂O"
+              "label": "$\\ce{Ca2O}$"
             },
             {
               "id": "c",
-              "label": "Ca₂O₃"
+              "label": "$\\ce{Ca2O3}$"
             },
             {
               "id": "d",
-              "label": "Ca₃O"
+              "label": "$\\ce{Ca3O}$"
             }
           ],
           "answer": "a",
@@ -1386,17 +1386,17 @@
             }
           ],
           "answer": "d",
-          "explanation": "By Coulomb's law the force goes with the product of the charges. (2 x 2) / (1 x 1) = 4."
+          "explanation": "By Coulomb's law the force goes with the product of the charges. $\\frac{2 \\times 2}{1 \\times 1}$ = 4."
         }
       ],
       "worked": {
         "id": "q3-distance#w",
         "quest": "q3-distance",
         "title": "Why Magnesium Oxide Outlasts Sodium Fluoride",
-        "setup": "Sodium fluoride (Na⁺, F⁻) and magnesium oxide (Mg²⁺, O²⁻) are both lattices of alternating ions. The ion radii are Na⁺ 102 pm, F⁻ 133 pm, Mg²⁺ 72 pm and O²⁻ 140 pm. Compare the attraction between neighbouring ions in the two crystals.",
+        "setup": "Sodium fluoride ($\\ce{Na+}$, $\\ce{F-}$) and magnesium oxide ($\\ce{Mg^{2+}}$, $\\ce{O^{2-}}$) are both lattices of alternating ions. The ion radii are $\\ce{Na+}$ 102 pm, $\\ce{F-}$ 133 pm, $\\ce{Mg^{2+}}$ 72 pm and $\\ce{O^{2-}}$ 140 pm. Compare the attraction between neighbouring ions in the two crystals.",
         "steps": [
           {
-            "say": "What is the distance between the centres of a Na⁺ and an F⁻ that touch?",
+            "say": "What is the distance between the centres of a $\\ce{Na+}$ and an $\\ce{F-}$ that touch?",
             "kind": "number",
             "answer": 235,
             "calc": "102+133",
@@ -1405,7 +1405,7 @@
             "explain": "Distance = sum of the radii = 102 + 133 = 235 pm."
           },
           {
-            "say": "What is the distance between the centres of an Mg²⁺ and an O²⁻ that touch?",
+            "say": "What is the distance between the centres of an $\\ce{Mg^{2+}}$ and an $\\ce{O^{2-}}$ that touch?",
             "kind": "number",
             "answer": 212,
             "calc": "72+140",
@@ -1414,22 +1414,22 @@
             "explain": "Distance = 72 + 140 = 212 pm."
           },
           {
-            "say": "What is the product of the charges, ignoring signs, in MgO?",
+            "say": "What is the product of the charges, ignoring signs, in $\\ce{MgO}$?",
             "kind": "number",
             "answer": 4,
             "calc": "2*2",
-            "hint": "Multiply the size of the two charges. In NaF it is 1 x 1 = 1.",
-            "explain": "MgO is 2 x 2 = 4, compared with 1 for NaF."
+            "hint": "Multiply the size of the two charges. In $\\ce{NaF}$ it is 1 x 1 = 1.",
+            "explain": "$\\ce{MgO}$ is 2 x 2 = 4, compared with 1 for $\\ce{NaF}$."
           },
           {
-            "say": "Attraction goes as (charge product) / distance. How many times larger is it in MgO than in NaF?",
+            "say": "Attraction goes as (charge product) / distance. How many times larger is it in $\\ce{MgO}$ than in $\\ce{NaF}$?",
             "kind": "number",
             "answer": 4.435,
             "calc": "(4/212)/(1/235)",
             "unit": "times",
             "tol": 0.01,
-            "hint": "Work out charge product / distance for each, then divide MgO by NaF.",
-            "explain": "NaF: 1/235 = 0.00426. MgO: 4/212 = 0.0189. The ratio is 4.4."
+            "hint": "Work out charge product / distance for each, then divide $\\ce{MgO}$ by $\\ce{NaF}$.",
+            "explain": "$\\ce{NaF}$: 1/235 = 0.00426. $\\ce{MgO}$: 4/212 = 0.0189. The ratio is 4.4."
           },
           {
             "say": "What does this say about their melting points?",
@@ -1437,11 +1437,11 @@
             "options": [
               {
                 "id": "a",
-                "label": "MgO melts at a much higher temperature"
+                "label": "$\\ce{MgO}$ melts at a much higher temperature"
               },
               {
                 "id": "b",
-                "label": "NaF melts at a much higher temperature"
+                "label": "$\\ce{NaF}$ melts at a much higher temperature"
               },
               {
                 "id": "c",
@@ -1454,7 +1454,7 @@
             ],
             "answer": "a",
             "hint": "Melting means pulling the ions out of their positions.",
-            "explain": "Stronger attraction takes more energy to overcome. MgO melts near 2850 °C, NaF near 993 °C."
+            "explain": "Stronger attraction takes more energy to overcome. $\\ce{MgO}$ melts near $2850^\\circ\\text{C}$, $\\ce{NaF}$ near $993^\\circ\\text{C}$."
           }
         ],
         "finish": "Larger charges and shorter distances both raise the attraction. Here the charge product alone gives a factor of four, and the smaller spacing adds more."
@@ -1465,7 +1465,7 @@
         {
           "id": "q4-dots#b1",
           "quest": "q4-dots",
-          "question": "How many valence electrons must the Lewis structure of the sulfate ion, SO₄²⁻, show?",
+          "question": "How many valence electrons must the Lewis structure of the sulfate ion, $\\ce{SO4^{2-}}$, show?",
           "options": [
             {
               "id": "a",
@@ -1494,37 +1494,37 @@
           "options": [
             {
               "id": "a",
-              "label": "CH₄"
+              "label": "$\\ce{CH4}$"
             },
             {
               "id": "b",
-              "label": "BF₃"
+              "label": "$\\ce{BF3}$"
             },
             {
               "id": "c",
-              "label": "CO₂"
+              "label": "$\\ce{CO2}$"
             },
             {
               "id": "d",
-              "label": "NH₃"
+              "label": "$\\ce{NH3}$"
             }
           ],
           "answer": "d",
-          "explanation": "Nitrogen has 5 valence electrons: three form bonds and two are left as a lone pair. Carbon in CH₄ and CO₂ and boron in BF₃ use all their electrons in bonds."
+          "explanation": "Nitrogen has 5 valence electrons: three form bonds and two are left as a lone pair. Carbon in $\\ce{CH4}$ and $\\ce{CO2}$ and boron in $\\ce{BF3}$ use all their electrons in bonds."
         }
       ],
       "worked": {
         "id": "q4-dots#w",
         "quest": "q4-dots",
         "title": "Valence Electron Budget of the Sulfate Ion",
-        "setup": "Draw a single-bonded Lewis structure of the sulfate ion, SO₄²⁻, with sulfur in the centre and four single S–O bonds.",
+        "setup": "Draw a single-bonded Lewis structure of the sulfate ion, $\\ce{SO4^{2-}}$, with sulfur in the centre and four single S–O bonds.",
         "steps": [
           {
             "say": "How many valence electrons do one sulfur atom (6) and four oxygen atoms (6 each) bring, plus the 2− charge?",
             "kind": "number",
             "answer": 32,
             "calc": "6 + 4 * 6 + 2",
-            "hint": "Add 6 for S, 4 × 6 for the four O atoms, and 2 for the 2− charge.",
+            "hint": "Add 6 for S, $4 \\times 6$ for the four O atoms, and 2 for the 2− charge.",
             "explain": "6 + 24 + 2 = 32 valence electrons in total."
           },
           {
@@ -1533,7 +1533,7 @@
             "answer": 8,
             "calc": "4 * 2",
             "hint": "Each single bond uses 2 electrons.",
-            "explain": "Four single bonds use 4 × 2 = 8 electrons."
+            "explain": "Four single bonds use $4 \\times 2$ = 8 electrons."
           },
           {
             "say": "How many electrons remain to be placed as lone pairs?",
@@ -1549,7 +1549,7 @@
             "answer": 3,
             "calc": "(8 - 2) / 2",
             "hint": "Each oxygen already has 2 electrons from its single bond.",
-            "explain": "Each oxygen needs 6 more electrons (3 lone pairs), using 4 × 6 = 24 electrons and leaving 0 for sulfur."
+            "explain": "Each oxygen needs 6 more electrons (3 lone pairs), using $4 \\times 6$ = 24 electrons and leaving 0 for sulfur."
           },
           {
             "say": "In this all-single-bond structure, what is the formal charge on sulfur?",
@@ -1568,7 +1568,7 @@
         {
           "id": "q5-resonance#b1",
           "quest": "q5-resonance",
-          "question": "What is the formal charge on nitrogen in the ammonium ion, NH₄⁺, which has four N–H bonds and no lone pairs?",
+          "question": "What is the formal charge on nitrogen in the ammonium ion, $\\ce{NH4+}$, which has four N–H bonds and no lone pairs?",
           "options": [
             {
               "id": "a",
@@ -1593,15 +1593,15 @@
         {
           "id": "q5-resonance#b2",
           "quest": "q5-resonance",
-          "question": "Which has the longest carbon–oxygen bond: CO, CO₂ or the carbonate ion, CO₃²⁻?",
+          "question": "Which has the longest carbon–oxygen bond: CO, $\\ce{CO2}$ or the carbonate ion, $\\ce{CO3^{2-}}$?",
           "options": [
             {
               "id": "a",
-              "label": "CO₃²⁻"
+              "label": "$\\ce{CO3^{2-}}$"
             },
             {
               "id": "b",
-              "label": "CO₂"
+              "label": "$\\ce{CO2}$"
             },
             {
               "id": "c",
@@ -1613,14 +1613,14 @@
             }
           ],
           "answer": "a",
-          "explanation": "Bond order falls from 3 in CO to 2 in CO₂ to 1⅓ in carbonate. A lower bond order means a longer, weaker bond."
+          "explanation": "Bond order falls from 3 in CO to 2 in $\\ce{CO2}$ to 1⅓ in carbonate. A lower bond order means a longer, weaker bond."
         }
       ],
       "worked": {
         "id": "q5-resonance#w",
         "quest": "q5-resonance",
         "title": "Drawing the Nitrate Ion",
-        "setup": "Build a Lewis structure of the nitrate ion, NO₃⁻, with nitrogen in the centre, and work out its formal charges and bond order.",
+        "setup": "Build a Lewis structure of the nitrate ion, $\\ce{NO3-}$, with nitrogen in the centre, and work out its formal charges and bond order.",
         "steps": [
           {
             "say": "How many valence electrons must be placed?",
@@ -1686,7 +1686,7 @@
             "calc": "(2+1+1)/3",
             "tol": 0.01,
             "hint": "Four bonding pairs shared among three positions.",
-            "explain": "(2 + 1 + 1) / 3 = 1.33. All three bonds are the same length, between single and double."
+            "explain": "$\\frac{2 + 1 + 1}{3}$ = 1.33. All three bonds are the same length, between single and double."
           }
         ],
         "finish": "Counting electrons, completing octets and checking formal charges gives the structure. Resonance spreads the double bond evenly, so all three N–O bonds match."
@@ -1697,7 +1697,7 @@
         {
           "id": "q6-shape#b1",
           "quest": "q6-shape",
-          "question": "What is the molecular geometry of SF₆?",
+          "question": "What is the molecular geometry of $\\ce{SF6}$?",
           "options": [
             {
               "id": "a",
@@ -1717,12 +1717,12 @@
             }
           ],
           "answer": "c",
-          "explanation": "Sulfur has six bonding pairs and no lone pairs. Six domains spread to the corners of an octahedron, 90° apart."
+          "explanation": "Sulfur has six bonding pairs and no lone pairs. Six domains spread to the corners of an octahedron, $90^\\circ$ apart."
         },
         {
           "id": "q6-shape#b2",
           "quest": "q6-shape",
-          "question": "ClF₃ has five electron domains on chlorine, two of them lone pairs. What is its molecular geometry?",
+          "question": "$\\ce{ClF3}$ has five electron domains on chlorine, two of them lone pairs. What is its molecular geometry?",
           "options": [
             {
               "id": "a",
@@ -1749,14 +1749,14 @@
         "id": "q6-shape#w",
         "quest": "q6-shape",
         "title": "Molecular Geometry of Bromine Pentafluoride",
-        "setup": "Determine the electron geometry, molecular geometry, and bond angles of bromine pentafluoride, BrF₅. Both Br and F are halogens with 7 valence electrons.",
+        "setup": "Determine the electron geometry, molecular geometry, and bond angles of bromine pentafluoride, $\\ce{BrF5}$. Both Br and F are halogens with 7 valence electrons.",
         "steps": [
           {
-            "say": "How many total valence electrons are in BrF₅?",
+            "say": "How many total valence electrons are in $\\ce{BrF5}$?",
             "kind": "number",
             "answer": 42,
             "calc": "7 + 5 * 7",
-            "hint": "Add 7 valence electrons for Br and 5 × 7 for the five F atoms.",
+            "hint": "Add 7 valence electrons for Br and $5 \\times 7$ for the five F atoms.",
             "explain": "7 + 35 = 42 valence electrons."
           },
           {
@@ -1776,7 +1776,7 @@
             "explain": "5 bonding pairs + 1 lone pair = 6 electron domains (octahedral electron geometry)."
           },
           {
-            "say": "With 5 bonds and 1 lone pair around the central atom, what is the molecular geometry of BrF₅?",
+            "say": "With 5 bonds and 1 lone pair around the central atom, what is the molecular geometry of $\\ce{BrF5}$?",
             "kind": "choice",
             "options": [
               {
@@ -1801,29 +1801,29 @@
             "explain": "Six domains with one lone pair leave five bonded atoms in a square pyramidal arrangement."
           },
           {
-            "say": "How does the axial-to-basal F–Br–F bond angle compare with 90°?",
+            "say": "How does the axial-to-basal F–Br–F bond angle compare with $90^\\circ$?",
             "kind": "choice",
             "options": [
               {
                 "id": "a",
-                "label": "Slightly less than 90°, because the lone pair repels bonding pairs more strongly"
+                "label": "Slightly less than $90^\\circ$, because the lone pair repels bonding pairs more strongly"
               },
               {
                 "id": "b",
-                "label": "Exactly 90°, by symmetry"
+                "label": "Exactly $90^\\circ$, by symmetry"
               },
               {
                 "id": "c",
-                "label": "Slightly greater than 90°"
+                "label": "Slightly greater than $90^\\circ$"
               },
               {
                 "id": "d",
-                "label": "109.5°"
+                "label": "$109.5^\\circ$"
               }
             ],
             "answer": "a",
             "hint": "A lone pair takes up more angular space than a bonding pair.",
-            "explain": "Lone-pair–bonding-pair repulsion is stronger than bonding-pair–bonding-pair repulsion, pushing the four basal fluorines slightly away from the lone pair (< 90°)."
+            "explain": "Lone-pair–bonding-pair repulsion is stronger than bonding-pair–bonding-pair repulsion, pushing the four basal fluorines slightly away from the lone pair (< $90^\\circ$)."
           }
         ],
         "finish": "Lewis electron counting gives the domains on the central atom, and VSEPR turns those domains into geometry and bond angles."
@@ -1834,7 +1834,7 @@
         {
           "id": "q7-polarity#b1",
           "quest": "q7-polarity",
-          "question": "Electronegativities: H 2.1, C 2.5, O 3.5. Which bond in methanol, CH₃OH, is the most polar?",
+          "question": "Electronegativities: H 2.1, C 2.5, O 3.5. Which bond in methanol, $\\ce{CH3OH}$, is the most polar?",
           "options": [
             {
               "id": "a",
@@ -1859,7 +1859,7 @@
         {
           "id": "q7-polarity#b2",
           "quest": "q7-polarity",
-          "question": "CCl₄ is nonpolar but CHCl₃ is polar. Why?",
+          "question": "$\\ce{CCl4}$ is nonpolar but $\\ce{CHCl3}$ is polar. Why?",
           "options": [
             {
               "id": "a",
@@ -1867,7 +1867,7 @@
             },
             {
               "id": "b",
-              "label": "CHCl₃ has a lone pair on carbon"
+              "label": "$\\ce{CHCl3}$ has a lone pair on carbon"
             },
             {
               "id": "c",
@@ -1879,14 +1879,14 @@
             }
           ],
           "answer": "d",
-          "explanation": "In CCl₄ the four equal dipoles cancel by symmetry. Swapping one Cl for H breaks that symmetry, so a net dipole remains."
+          "explanation": "In $\\ce{CCl4}$ the four equal dipoles cancel by symmetry. Swapping one Cl for H breaks that symmetry, so a net dipole remains."
         }
       ],
       "worked": {
         "id": "q7-polarity#w",
         "quest": "q7-polarity",
         "title": "How Ionic Is the H–Cl Bond?",
-        "setup": "Hydrogen chloride has a measured dipole moment of 1.08 D and a bond length of 127.4 pm. Estimate its percent ionic character by comparing with a full charge of one electron separated by that distance. (e = 1.602 x 10⁻¹⁹ C, 1 D = 3.336 x 10⁻³⁰ C m)",
+        "setup": "Hydrogen chloride has a measured dipole moment of 1.08 D and a bond length of 127.4 pm. Estimate its percent ionic character by comparing with a full charge of one electron separated by that distance. (e = $1.602 \\times 10^{-19}\\,\\text{C}$, 1 D = $3.336 \\times 10^{-30}\\,\\text{C}$ m)",
         "steps": [
           {
             "say": "Write the bond length in metres.",
@@ -1894,17 +1894,17 @@
             "answer": 1.274e-10,
             "calc": "127.4e-12",
             "unit": "m",
-            "hint": "One picometre is 10⁻¹² m.",
-            "explain": "127.4 pm = 1.274 x 10⁻¹⁰ m."
+            "hint": "One picometre is $10^{-12}$ m.",
+            "explain": "127.4 pm = $1.274 \\times 10^{-10}\\,\\text{m}$."
           },
           {
             "say": "If H and Cl were fully charged ions, the dipole would be e x d. What is that in C m?",
             "kind": "number",
             "answer": 2.041e-29,
             "calc": "1.602e-19*1.274e-10",
-            "unit": "C m",
+            "unit": "$\\text{C}\\cdot\\text{m}$",
             "hint": "Multiply the charge of one electron by the bond length.",
-            "explain": "(1.602 x 10⁻¹⁹)(1.274 x 10⁻¹⁰) = 2.04 x 10⁻²⁹ C m."
+            "explain": "($1.602 \\times 10^{-19}$)($1.274 \\times 10^{-10}$) = $2.04 \\times 10^{-29}\\,\\text{C}$ m."
           },
           {
             "say": "Convert that to debye.",
@@ -1912,18 +1912,18 @@
             "answer": 6.118,
             "calc": "2.041e-29/3.336e-30",
             "unit": "D",
-            "hint": "Divide by 3.336 x 10⁻³⁰ C m per debye.",
-            "explain": "2.041 x 10⁻²⁹ / 3.336 x 10⁻³⁰ = 6.12 D."
+            "hint": "Divide by $3.336 \\times 10^{-30}\\,\\text{C}$ m per debye.",
+            "explain": "$\\frac{2.041 \\times 10^{-29}}{3.336 \\times 10^{-30}}$ = 6.12 D."
           },
           {
-            "say": "What percent of that full-charge dipole does HCl actually show?",
+            "say": "What percent of that full-charge dipole does $\\ce{HCl}$ actually show?",
             "kind": "number",
             "answer": 17.65,
             "calc": "1.08/6.118*100",
             "unit": "%",
             "tol": 0.01,
             "hint": "Measured dipole / full-charge dipole x 100.",
-            "explain": "1.08 / 6.12 x 100 = 17.6%."
+            "explain": "$\\frac{1.08}{6.12}$ x 100 = 17.6%."
           },
           {
             "say": "Which description fits H–Cl best?",
@@ -1959,7 +1959,7 @@
         {
           "id": "q8-hybrid#b1",
           "quest": "q8-hybrid",
-          "question": "What is the hybridization of boron in BF₃?",
+          "question": "What is the hybridization of boron in $\\ce{BF3}$?",
           "options": [
             {
               "id": "a",
@@ -1984,7 +1984,7 @@
         {
           "id": "q8-hybrid#b2",
           "quest": "q8-hybrid",
-          "question": "What is the hybridization of nitrogen in NH₃?",
+          "question": "What is the hybridization of nitrogen in $\\ce{NH3}$?",
           "options": [
             {
               "id": "a",
@@ -2000,7 +2000,7 @@
             },
             {
               "id": "d",
-              "label": "None, since NH₃ has only three bonds"
+              "label": "None, since $\\ce{NH3}$ has only three bonds"
             }
           ],
           "answer": "b",
@@ -2013,7 +2013,7 @@
         {
           "id": "q9-orbitals#b1",
           "quest": "q9-orbitals",
-          "question": "The superoxide ion O₂⁻ has 13 valence electrons. Its molecular orbitals hold 8 bonding electrons and 5 antibonding electrons. What is its bond order?",
+          "question": "The superoxide ion $\\ce{O2-}$ has 13 valence electrons. Its molecular orbitals hold 8 bonding electrons and 5 antibonding electrons. What is its bond order?",
           "options": [
             {
               "id": "a",
@@ -2033,7 +2033,7 @@
             }
           ],
           "answer": "b",
-          "explanation": "Bond order = (bonding - antibonding) / 2 = (8 - 5) / 2 = 1.5."
+          "explanation": "Bond order = (bonding - antibonding) / 2 = $\\frac{8 - 5}{2}$ = 1.5."
         },
         {
           "id": "q9-orbitals#b2",
@@ -2042,23 +2042,23 @@
           "options": [
             {
               "id": "a",
-              "label": "O₂"
+              "label": "$\\ce{O2}$"
             },
             {
               "id": "b",
-              "label": "B₂"
+              "label": "$\\ce{B2}$"
             },
             {
               "id": "c",
-              "label": "O₂⁻"
+              "label": "$\\ce{O2-}$"
             },
             {
               "id": "d",
-              "label": "N₂"
+              "label": "$\\ce{N2}$"
             }
           ],
           "answer": "d",
-          "explanation": "N₂ fills every molecular orbital with pairs. O₂ and B₂ each have two unpaired electrons, and O₂⁻ has one."
+          "explanation": "$\\ce{N2}$ fills every molecular orbital with pairs. $\\ce{O2}$ and $\\ce{B2}$ each have two unpaired electrons, and $\\ce{O2-}$ has one."
         }
       ]
     },
@@ -2071,23 +2071,23 @@
           "options": [
             {
               "id": "a",
-              "label": "NH₃"
+              "label": "$\\ce{NH3}$"
             },
             {
               "id": "b",
-              "label": "NH₄⁺"
+              "label": "$\\ce{NH4+}$"
             },
             {
               "id": "c",
-              "label": "H₂O"
+              "label": "$\\ce{H2O}$"
             },
             {
               "id": "d",
-              "label": "XeF₄"
+              "label": "$\\ce{XeF4}$"
             }
           ],
           "answer": "b",
-          "explanation": "Ammonium has four bonding pairs and no lone pairs. NH₃ and H₂O have the same four domains, but their lone pairs make them pyramidal and bent."
+          "explanation": "Ammonium has four bonding pairs and no lone pairs. $\\ce{NH3}$ and $\\ce{H2O}$ have the same four domains, but their lone pairs make them pyramidal and bent."
         },
         {
           "id": "boss-warden#b2",
@@ -2119,10 +2119,10 @@
         "id": "boss-warden#w",
         "quest": "boss-warden",
         "title": "Everything About Sulfur Dioxide",
-        "setup": "Work out the Lewis structure, formal charges, bond order, shape, polarity and hybridization of SO₂, with sulfur in the centre.",
+        "setup": "Work out the Lewis structure, formal charges, bond order, shape, polarity and hybridization of $\\ce{SO2}$, with sulfur in the centre.",
         "steps": [
           {
-            "say": "How many valence electrons does SO₂ have?",
+            "say": "How many valence electrons does $\\ce{SO2}$ have?",
             "kind": "number",
             "answer": 18,
             "calc": "6+2*6",
@@ -2159,7 +2159,7 @@
             "answer": 1.5,
             "calc": "(2+1)/2",
             "hint": "Three bonding pairs shared over two positions.",
-            "explain": "(2 + 1) / 2 = 1.5."
+            "explain": "$\\frac{2 + 1}{2}$ = 1.5."
           },
           {
             "say": "Sulfur has three domains (two bonds and a lone pair). What is the molecular geometry?",
@@ -2184,10 +2184,10 @@
             ],
             "answer": "a",
             "hint": "The lone pair is a domain but is not an atom.",
-            "explain": "Three domains point toward the corners of a triangle. Only two have atoms, so the shape is bent at about 119°."
+            "explain": "Three domains point toward the corners of a triangle. Only two have atoms, so the shape is bent at about $119^\\circ$."
           },
           {
-            "say": "Is SO₂ polar?",
+            "say": "Is $\\ce{SO2}$ polar?",
             "kind": "choice",
             "options": [
               {

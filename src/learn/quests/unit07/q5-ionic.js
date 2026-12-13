@@ -94,9 +94,9 @@ const jarsSeated = (pair, ids, o = {}) => pair.map((s, i) => solutionJar(ids[i],
 const GUESS = {
   gnone: 'No ions are left in the water',
   gall: 'All four ions are still in the water',
-  gleft: 'Only Pb²⁺ and I⁻ are left',
-  gspec: 'Only K⁺ and NO₃⁻ are left',
-  gmetal: 'Only Pb²⁺ and K⁺ are left'
+  gleft: 'Only $\\ce{Pb^{2+}}$ and $\\ce{I-}$ are left',
+  gspec: 'Only $\\ce{K+}$ and $\\ce{NO3-}$ are left',
+  gmetal: 'Only $\\ce{Pb^{2+}}$ and $\\ce{K+}$ are left'
 };
 const GUESS_RIGHT = 'gspec';
 
@@ -155,11 +155,11 @@ export const STAGES = [
     widget,
     table: potTable({
       pieces: Object.entries(GUESS).map(([id, label], i) => stmt(id, label, { x: 24 + (i % 2) * 38, y: 10 + Math.floor(i / 2) * 16 })),
-      fixtures: [plaqueFixture('ions', 'Ions in the two bottles', { x: 118, y: 12 }, ['Lead(II) nitrate: Pb²⁺, NO₃⁻', 'Potassium iodide: K⁺, I⁻'], { w: 46 })],
+      fixtures: [plaqueFixture('ions', 'Ions in the two bottles', { x: 118, y: 12 }, ['Lead(II) nitrate: $\\ce{Pb^{2+}}$, $\\ce{NO3-}$', 'Potassium iodide: $\\ce{K+}$, $\\ce{I-}$'], { w: 46 })],
       zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 118, y: 36 }, size: { w: 42, h: 16 } }] }
     }),
     hints: [
-      'Think about which ions from Pb²⁺, NO₃⁻, K⁺, and I⁻ joined to make the yellow solid.',
+      'Think about which ions from $\\ce{Pb^{2+}}$, $\\ce{NO3-}$, $\\ce{K+}$, and $\\ce{I-}$ joined to make the yellow solid.',
       'Think about which of the four ions formed the yellow precipitate, and which could stay dissolved.',
       'Choose which ions you expect to stay dissolved in the water, then test it next.'
     ],
@@ -220,9 +220,9 @@ export const STAGES = [
         const g = recall(QUEST_KEY);
         const verdict = g && GUESS[g] ? (g === GUESS_RIGHT ? 'The flask agreed with your guess. ' : 'The flask disagreed with your guess. ') : '';
         return {
-          log: 'K⁺ and NO₃⁻ stayed dissolved in the water before and after.',
+          log: '$\\ce{K+}$ and $\\ce{NO3-}$ stayed dissolved in the water before and after.',
           title: 'Spectator Ions',
-          body: `${verdict}Pb²⁺ and I⁻ clumped into a solid on the bottom, while K⁺ and NO₃⁻ stayed dissolved, unchanged. Ions that stay dissolved and do not react are called spectator ions.`
+          body: `${verdict}$\\ce{Pb^{2+}}$ and $\\ce{I-}$ clumped into a solid on the bottom, while $\\ce{K+}$ and $\\ce{NO3-}$ stayed dissolved, unchanged. Ions that stay dissolved and do not react are called spectator ions.`
         };
       }
     };
@@ -263,9 +263,9 @@ export const STAGES = [
         return { ok: true };
       },
       reward: {
-        log: 'Na⁺, K⁺, NH₄⁺, and NO₃⁻ stayed dissolved in every mixture.',
+        log: '$\\ce{Na+}$, $\\ce{K+}$, $\\ce{NH4+}$, and $\\ce{NO3-}$ stayed dissolved in every mixture.',
         title: 'Solubility Rules',
-        body: 'Na⁺, K⁺, NH₄⁺, and NO₃⁻ stayed dissolved in all four mixtures, while Ag⁺, Pb²⁺, Cl⁻, and SO₄²⁻ formed solids in some pairs. Solubility rules summarize which ions stay dissolved and which form solids.'
+        body: '$\\ce{Na+}$, $\\ce{K+}$, $\\ce{NH4+}$, and $\\ce{NO3-}$ stayed dissolved in all four mixtures, while $\\ce{Ag+}$, $\\ce{Pb^{2+}}$, $\\ce{Cl-}$, and $\\ce{SO4^{2-}}$ formed solids in some pairs. Solubility rules summarize which ions stay dissolved and which form solids.'
       }
     };
   })(),
@@ -276,7 +276,7 @@ export const STAGES = [
     return {
       id: 's5-clear',
       title: 'Clear and Still Reacting',
-      prompt: 'Nothing turns cloudy when HCl and NaOH mix — which ions reacted and what new molecule formed?',
+      prompt: 'Nothing turns cloudy when $\\ce{HCl}$ and $\\ce{NaOH}$ mix — which ions reacted and what new molecule formed?',
       widget,
       table: potTable({
         pieces: [
@@ -311,9 +311,9 @@ export const STAGES = [
         return { ok: true };
       },
       reward: {
-        log: 'H⁺ and OH⁻ combined to form H₂O while Na⁺ and Cl⁻ stayed dissolved.',
+        log: '$\\ce{H+}$ and $\\ce{OH-}$ combined to form $\\ce{H2O}$ while $\\ce{Na+}$ and $\\ce{Cl-}$ stayed dissolved.',
         title: 'Clear Does Not Mean Nothing Happened',
-        body: 'Even though no solid formed, H⁺ and OH⁻ reacted to make liquid water (H₂O), while Na⁺ and Cl⁻ stayed dissolved as spectator ions.'
+        body: 'Even though no solid formed, $\\ce{H+}$ and $\\ce{OH-}$ reacted to make liquid water ($\\ce{H2O}$), while $\\ce{Na+}$ and $\\ce{Cl-}$ stayed dissolved as spectator ions.'
       }
     };
   })(),
@@ -369,9 +369,9 @@ export const STAGES = [
         return { ok: true };
       },
       reward: {
-        log: 'Ag⁺ + NO₃⁻ + K⁺ + Br⁻ → AgBr(s) + K⁺ + NO₃⁻',
+        log: '$\\ce{Ag+ + NO3- + K+ + Br- -> AgBr(s) + K+ + NO3-}$',
         title: 'Complete Ionic Equation',
-        body: 'Ag⁺(aq) + NO₃⁻(aq) + K⁺(aq) + Br⁻(aq) → AgBr(s) + K⁺(aq) + NO₃⁻(aq). This complete ionic equation shows every dissolved ion on both sides plus the solid formed.'
+        body: '$\\ce{Ag+(aq) + NO3-(aq) + K+(aq) + Br-(aq) -> AgBr(s) + K+(aq) + NO3-(aq)}$. This complete ionic equation shows every dissolved ion on both sides plus the solid formed.'
       }
     };
   })(),
@@ -422,9 +422,9 @@ export const STAGES = [
         return { ok: true };
       },
       reward: {
-        log: 'Pb²⁺(aq) + 2 I⁻(aq) → PbI₂(s)',
+        log: '$\\ce{Pb^{2+}(aq) + 2 I-(aq) -> PbI2(s)}$',
         title: 'Net Ionic Equation',
-        body: 'Pb²⁺(aq) + 2 I⁻(aq) → PbI₂(s). Here (aq) means dissolved in water and (s) means solid. K⁺ and NO₃⁻ are spectator ions — ions that stay dissolved without reacting — so the net ionic equation leaves them out.'
+        body: '$\\ce{Pb^{2+}(aq) + 2 I-(aq) -> PbI2(s)}$. Here (aq) means dissolved in water and (s) means solid. $\\ce{K+}$ and $\\ce{NO3-}$ are spectator ions — ions that stay dissolved without reacting — so the net ionic equation leaves them out.'
       }
     };
   })()

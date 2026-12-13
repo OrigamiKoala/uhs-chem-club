@@ -19,16 +19,16 @@
         },
         {
           "id": "d",
-          "label": "E° has fallen to 0 V"
+          "label": "$E^\\circ$ has fallen to 0 V"
         }
       ],
       "answer": "b",
-      "explanation": "The cell stops driving the load when Q has risen to K. Reactant ions are still in the solution then, so a dead cell is not an empty one. E° belongs to the cell's two metals and does not change as it runs."
+      "explanation": "The cell stops driving the load when Q has risen to K. Reactant ions are still in the solution then, so a dead cell is not an empty one. $E^\\circ$ belongs to the cell's two metals and does not change as it runs."
     },
     {
       "id": "q5-load#b2",
       "quest": "q5-load",
-      "question": "A copper electrode stands in 0.10 M Cu²⁺ in one beaker and a copper electrode stands in 2.0 M Cu²⁺ in another, joined by a salt bridge and a wire. Which electrode do the electrons leave?",
+      "question": "A copper electrode stands in 0.10 M $\\ce{Cu^{2+}}$ in one beaker and a copper electrode stands in 2.0 M $\\ce{Cu^{2+}}$ in another, joined by a salt bridge and a wire. Which electrode do the electrons leave?",
       "options": [
         {
           "id": "a",
@@ -40,7 +40,7 @@
         },
         {
           "id": "c",
-          "label": "Neither, because both bars are copper and E° is 0 V"
+          "label": "Neither, because both bars are copper and $E^\\circ$ is 0 V"
         },
         {
           "id": "d",
@@ -48,14 +48,14 @@
         }
       ],
       "answer": "a",
-      "explanation": "E° is 0 V for a concentration cell, but Q is not 1, so the cell reads a voltage. Copper dissolves from the dilute side, which is the anode, and the electrons leave its electrode."
+      "explanation": "$E^\\circ$ is 0 V for a concentration cell, but Q is not 1, so the cell reads a voltage. Copper dissolves from the dilute side, which is the anode, and the electrons leave its electrode."
     }
   ],
   "worked": {
     "id": "q5-load#w",
     "quest": "q5-load",
     "title": "Voltage Away from Standard",
-    "setup": "Iron reacts with copper(II) ions: Fe + Cu²⁺ → Fe²⁺ + Cu. E° of the cell is 0.78 V. The beakers hold 0.010 M Fe²⁺ and 0.50 M Cu²⁺. Use E = E° − (0.0592 ÷ n) log Q.",
+    "setup": "Iron reacts with copper(II) ions: $\\ce{Fe + Cu^{2+} -> Fe^{2+} + Cu}$. $E^\\circ$ of the cell is 0.78 V. The beakers hold 0.010 M $\\ce{Fe^{2+}}$ and 0.50 M $\\ce{Cu^{2+}}$. Use E = $E^\\circ$ − ($\\frac{0.0592}{n}$) log Q.",
     "steps": [
       {
         "say": "How many moles of electrons does the equation move?",
@@ -76,17 +76,17 @@
         ],
         "answer": "b",
         "hint": "Look at the charge on the iron ion that forms.",
-        "explain": "Each Fe atom loses 2 electrons and each Cu²⁺ gains 2, so n = 2."
+        "explain": "Each Fe atom loses 2 electrons and each $\\ce{Cu^{2+}}$ gains 2, so n = 2."
       },
       {
-        "say": "What is Q, the Fe²⁺ strength divided by the Cu²⁺ strength?",
+        "say": "What is Q, the $\\ce{Fe^{2+}}$ strength divided by the $\\ce{Cu^{2+}}$ strength?",
         "kind": "number",
         "answer": 0.02,
         "calc": "0.010/0.50",
         "unit": "",
         "tol": 0.001,
         "hint": "Divide 0.010 by 0.50; the metals are left out of Q.",
-        "explain": "Q = 0.010 ÷ 0.50 = 0.020."
+        "explain": "Q = $\\frac{0.010}{0.50}$ = 0.020."
       },
       {
         "say": "What is log Q, to two decimal places?",
@@ -105,8 +105,8 @@
         "calc": "0.78-(0.0592/2)*Math.log10(0.02)",
         "unit": "V",
         "tol": 0.005,
-        "hint": "Subtract (0.0592 ÷ 2) × log Q from 0.78; log Q is negative.",
-        "explain": "0.78 − 0.0296 × (−1.70) = 0.83 V."
+        "hint": "Subtract ($\\frac{0.0592}{2}$) × log Q from 0.78; log Q is negative.",
+        "explain": "0.78 − $0.0296 \\times ( - 1.70)$ = 0.83 V."
       },
       {
         "say": "Compared with 0.78 V, does the cell read higher, lower or the same?",
@@ -127,9 +127,9 @@
         ],
         "answer": "a",
         "hint": "Compare Q with 1.",
-        "explain": "Q is below 1, so the cell is farther from balance than at standard conditions and reads above E°."
+        "explain": "Q is below 1, so the cell is farther from balance than at standard conditions and reads above $E^\\circ$."
       }
     ],
-    "finish": "Count the electrons moved, write Q from the ion strengths, take its base-ten log, and subtract (0.0592 ÷ n) log Q from E°."
+    "finish": "Count the electrons moved, write Q from the ion strengths, take its base-ten log, and subtract ($\\frac{0.0592}{n}$) log Q from $E^\\circ$."
   }
 }

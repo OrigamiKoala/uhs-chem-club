@@ -10,6 +10,7 @@
  * convenience on a wave or a band (the wavelength's own colour, `wavelengthRgb`), and every reading is also a number.
  */
 
+import { hasCanvasMath, drawMathText } from '../../../ui/math-canvas.js';
 import { PLATE_COLORS, plateText } from '../../engine/plates.js';
 import { fmtLength } from '../../engine/lightbench.js';
 import { wavelengthRgb, PRISM_RANGE, bohrJoules, METALS, fmtSig, TRACE_SPAN_NM, VISIBLE, isVisible, planJump } from '../../engine/lightdata.js';
@@ -37,6 +38,10 @@ const HAS_SUP = /[⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻]/;
 
 /** Text that fits a width, rendering Unicode superscripts cleanly in a smaller raised font. */
 function say(ctx, text, x, y, size, o = {}) {
+  if (hasCanvasMath(text)) {
+    drawMathText(ctx, text, x, y, { size: Math.max(6, size), weight: o.weight || 500, color: o.color || PLATE_COLORS.text, align: o.align || 'left', base: o.base || 'middle', maxW: o.maxW || 0 });
+    return;
+  }
   const px = Math.max(6, size);
   const wt = o.weight || 500;
   const align = o.align || 'left';

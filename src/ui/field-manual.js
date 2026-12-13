@@ -4,6 +4,7 @@
  */
 
 import { esc } from './layout.js';
+import { renderMath } from './math.js';
 
 export const FIELD_MANUAL_TERMS = [
   // --- Campaign (Charge Gardens of Erebus) ---
@@ -264,7 +265,7 @@ export const FIELD_MANUAL_TERMS = [
     stageIndex: 2,
     route: '#/learn/unit02/q1-wave',
     title: 'One Fixed Product',
-    body: 'Wavelength times frequency equals 3.00 × 10⁸ m/s for every colour of light in a vacuum.'
+    body: 'Wavelength times frequency equals $3.00 \\times 10^8\\text{ m/s}$ for every colour of light in a vacuum.'
   },
   {
     id: 'u2l_em',
@@ -530,7 +531,7 @@ export const FIELD_MANUAL_TERMS = [
     stageIndex: 2,
     route: '#/learn/unit01/q6-weigh',
     title: 'Counting by Mass',
-    body: 'The SI unit of amount of substance containing exactly 6.02214076 × 10²³ elementary entities.'
+    body: 'The SI unit of amount of substance containing exactly $6.02214076 \\times 10^{23}$ elementary entities.'
   }
 ];
 
@@ -613,7 +614,7 @@ const BELLOWS = [
   ['q2-laws', 2, 6, "Avogadro's Law", 'Volume Against Amount', 'At a fixed temperature and pressure, the volume of a gas is proportional to the amount of gas: equal amounts fill equal volumes.'],
   ['q2-laws', 2, 7, 'Combined Gas Law', 'Three Quantities at Once', 'For a fixed amount of gas, pressure times volume over kelvin temperature is constant, so P₁V₁/T₁ = P₂V₂/T₂.'],
   ['q3-ideal', 3, 1, 'Molar Volume', 'What a Mole Fills', 'The volume of one mole of a gas: about 22.4 litres at 0 °C and 1 atm, whichever gas it is.'],
-  ['q3-ideal', 3, 2, 'Gas Constant and the Ideal Gas Law', 'One Number for Every Gas', 'PV = nRT. The gas constant R is 8.314 J/(mol·K), or 0.0821 L·atm/(mol·K), and its value depends on the units of pressure and volume.'],
+  ['q3-ideal', 3, 2, 'Gas Constant and the Ideal Gas Law', 'One Number for Every Gas', '$PV = nRT$. The gas constant $R$ is $8.314\\text{ J}/(\\text{mol}\\cdot\\text{K})$, or $0.0821\\text{ L}\\cdot\\text{atm}/(\\text{mol}\\cdot\\text{K})$, and its value depends on the units of pressure and volume.'],
   ['q4-mixtures', 4, 1, 'Partial Pressure', 'A Gas\'s Share of the Push', 'The pressure a gas in a mixture would exert if it were alone in the container.'],
   ['q4-mixtures', 4, 1, "Dalton's Law", 'Partial Pressures Add', 'The total pressure of a mixture of gases is the sum of the partial pressures of its gases.'],
   ['q4-mixtures', 4, 3, 'Mole Fraction', 'A Share of the Moles', 'The moles of one substance in a mixture divided by the total moles. A partial pressure is the mole fraction times the total pressure.'],
@@ -648,24 +649,24 @@ const EMBER_REACH = [
   ['q2-calorimetry', 2, 3, 'The Heat Equation', 'q = mcΔT', 'The heat gained or lost by a sample is its mass (m) times its specific heat capacity (c) times its temperature change (ΔT).'],
   ['q2-calorimetry', 2, 5, 'Heat Conservation', 'Gain Equals Loss', 'In an insulated cup, the heat the water gains equals the heat the hotter sample loses.'],
   ['q2-calorimetry', 2, 4, 'Calorimeter', 'Measuring Heat in Water', 'An insulated cup of water with a thermometer that measures how much heat a change gives out or takes in.'],
-  ['q3-enthalpy', 3, 1, 'Exothermic', 'Heat Leaves the System', 'A change that gives heat out to the surroundings, warming them up, with a negative ΔH.'],
-  ['q3-enthalpy', 3, 1, 'Endothermic', 'Heat Enters the System', 'A change that takes heat in from the surroundings, cooling them down, with a positive ΔH.'],
-  ['q3-enthalpy', 3, 1, 'Enthalpy Change (ΔH)', 'Heat of a Reaction', 'The heat a reaction gives out or takes in for each mole of reaction at constant pressure.'],
+  ['q3-enthalpy', 3, 1, 'Exothermic', 'Heat Leaves the System', 'A change that gives heat out to the surroundings, warming them up, with a negative $\\Delta H$.'],
+  ['q3-enthalpy', 3, 1, 'Endothermic', 'Heat Enters the System', 'A change that takes heat in from the surroundings, cooling them down, with a positive $\\Delta H$.'],
+  ['q3-enthalpy', 3, 1, 'Enthalpy Change ($\\Delta H$)', 'Heat of a Reaction', 'The heat a reaction gives out or takes in for each mole of reaction at constant pressure.'],
   ['q3-enthalpy', 3, 1, 'Enthalpy Diagram', 'Energy Levels', 'A chart comparing the energy of reactants and products: stepping down gives heat out and stepping up takes heat in.'],
-  ['q3-enthalpy', 3, 4, 'Reaction Heat Scaling', 'Flipping and Scaling ΔH', 'Reversing a reaction flips the sign of ΔH, and multiplying the reaction multiplies ΔH by the same number.'],
+  ['q3-enthalpy', 3, 4, 'Reaction Heat Scaling', 'Flipping and Scaling $\\Delta H$', 'Reversing a reaction flips the sign of $\\Delta H$, and multiplying the reaction multiplies $\\Delta H$ by the same number.'],
   ['q4-bonds', 4, 2, 'Bond Enthalpy', 'Pulling Two Atoms Apart', 'The energy needed to pull apart one mole of a covalent bond in gas molecules, always positive.'],
-  ['q4-bonds', 4, 6, 'Average Bond Enthalpy', 'Comparing Bonds Broken and Formed', 'Estimate a reaction\'s ΔH by subtracting the energy given out when new bonds form from the energy taken in to break old bonds.'],
-  ['q5-hess', 5, 2, 'Path Independence', 'Same Start and Finish', 'The total ΔH of a reaction depends only on the starting reactants and final products, not on which steps it takes.'],
-  ['q5-hess', 5, 2, "Hess's Law", 'Steps Add to the Same Total', 'If a reaction is the sum of several steps, its overall ΔH is the sum of those steps\' ΔH values.'],
+  ['q4-bonds', 4, 6, 'Average Bond Enthalpy', 'Comparing Bonds Broken and Formed', 'Estimate a reaction\'s $\\Delta H$ by subtracting the energy given out when new bonds form from the energy taken in to break old bonds.'],
+  ['q5-hess', 5, 2, 'Path Independence', 'Same Start and Finish', 'The total $\\Delta H$ of a reaction depends only on the starting reactants and final products, not on which steps it takes.'],
+  ['q5-hess', 5, 2, "Hess's Law", 'Steps Add to the Same Total', 'If a reaction is the sum of several steps, its overall $\\Delta H$ is the sum of those steps\' $\\Delta H$ values.'],
   ['q5-hess', 5, 4, 'Enthalpy of Formation', 'Making a Compound from Elements', 'The heat change when one mole of a compound is made from its elements; pure elements start at 0 kJ/mol.'],
   ['q7-gibbs', 7, 2, 'Spontaneous Change', 'Runs on Its Own', 'A change that happens by itself without anything keeping it going.'],
   ['q6-entropy', 6, 2, 'Arrangement', 'One Way to Place Particles', 'One way of arranging the particles and their energy in a sample.'],
   ['q6-entropy', 6, 3, 'Entropy (S)', 'Counting the Arrangements', 'A measure of how many ways a sample\'s particles and energy can be arranged.'],
   ['q6-entropy', 6, 4, 'Phase and Entropy', 'Solid to Liquid to Gas', 'Entropy rises from solid to liquid to gas, and when a gas expands or a reaction makes more gas molecules.'],
   ['q7-gibbs', 7, 3, 'Total Entropy', 'Why Spontaneous Changes Happen', 'A change is spontaneous when the combined entropy of the system and its surroundings rises.'],
-  ['q7-gibbs', 7, 2, 'Free Energy Change (ΔG)', 'ΔH − TΔS', 'ΔG = ΔH − TΔS combines heat taken in (ΔH) and temperature times entropy gained (TΔS); when ΔG is negative, the change is spontaneous.'],
-  ['q7-gibbs', 7, 5, 'Crossover Temperature', 'Where ΔH and TΔS Balance', 'The temperature T = ΔH / ΔS where ΔH equals TΔS and ΔG switches sign.'],
-  ['q7-gibbs', 7, 5, 'Coupled Reactions', 'Pairing Changes', 'Driving a non-spontaneous change (ΔG > 0) by pairing it with a spontaneous one so the combined ΔG is negative.']
+  ['q7-gibbs', 7, 2, 'Free Energy Change ($\\Delta G$)', '$\\Delta H - T\\Delta S$', '$\\Delta G = \\Delta H - T\\Delta S$ combines heat taken in ($\\Delta H$) and temperature times entropy gained ($T\\Delta S$); when $\\Delta G$ is negative, the change is spontaneous.'],
+  ['q7-gibbs', 7, 5, 'Crossover Temperature', 'Where $\\Delta H$ and $T\\Delta S$ Balance', 'The temperature $T = \\frac{\\Delta H}{\\Delta S}$ where $\\Delta H$ equals $T\\Delta S$ and $\\Delta G$ switches sign.'],
+  ['q7-gibbs', 7, 5, 'Coupled Reactions', 'Pairing Changes', 'Driving a non-spontaneous change ($\\Delta G > 0$) by pairing it with a spontaneous one so the combined $\\Delta G$ is negative.']
 ];
 
 for (const [questId, bench, stage, term, title, body] of EMBER_REACH) {
@@ -819,15 +820,15 @@ export function renderFieldManualModal(sessionState = {}, activeFilter = 'all') 
             <div class="field-manual-term-card">
               <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.35rem;">
                 <span style="font-family: var(--font-display); font-size: var(--fs-body-sm); font-weight: 700; color: var(--accent-amber); letter-spacing: 0.08em; text-transform: uppercase;">
-                  ${esc(t.term)}
+                  ${renderMath(t.term)}
                 </span>
                 <span class="tag live" style="font-size: var(--fs-label);">${esc(t.stageLabel)}</span>
               </div>
               <div style="font-family: var(--font-mono); font-size: var(--fs-caption); font-weight: 600; color: var(--text-bright); margin-bottom: 0.3rem;">
-                ${esc(t.title)}
+                ${renderMath(t.title)}
               </div>
               <div style="font-family: var(--font-mono); font-size: var(--fs-caption); color: var(--text-secondary); line-height: 1.45; margin-bottom: 0.75rem;">
-                ${esc(t.body)}
+                ${renderMath(t.body)}
               </div>
               <div style="text-align: right;">
                 <a href="${t.route}" class="btn-secondary fm-revisit-link" style="font-size: var(--fs-label); padding: 4px 10px; text-decoration: none;">

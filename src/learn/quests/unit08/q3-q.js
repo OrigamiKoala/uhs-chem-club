@@ -123,7 +123,7 @@ export const STAGES = [
     title: 'Already at Equilibrium',
     briefing: {
       speaker: 'Vess',
-      body: 'Q (the reaction quotient) uses the same products-over-reactants formula as K, but for any mixture right now. The marker shows Q; the line shows K.'
+      body: '$Q$ (the reaction quotient) uses the same products-over-reactants formula as $K$, but for any mixture right now. The marker shows $Q$; the line shows $K$.'
     },
     prompt: 'Which mixture is already at equilibrium?',
     widget,
@@ -133,17 +133,17 @@ export const STAGES = [
       zones: { slots: [vessel('butane', true).seat] }
     }, { h: TABLE_H }),
     hints: [
-      'Look at where the Q marker lands relative to the K line for each mixture.',
-      'Compare the Q marker against the K line for each mixture.',
-      'A mixture already at equilibrium has Q equal to K and stays unchanged when run.'
+      'Look at where the $Q$ marker lands relative to the $K$ line for each mixture.',
+      'Compare the $Q$ marker against the $K$ line for each mixture.',
+      'A mixture already at equilibrium has $Q$ equal to $K$ and stays unchanged when run.'
     ],
     check: seatCheck('butane', S1, 'none', (c, r) => (r.ran
-      ? `${c.label} moved when it was run: its Q marker went from ${fmtNum(r.Q0, 3)} to the K line.`
-      : `The Q marker stands at ${fmtNum(r.Q0, 3)}, which does not match K = ${fmtNum(BUT.K, 3)}.`)),
+      ? `${c.label} moved when it was run: its $Q$ marker went from ${fmtNum(r.Q0, 3)} to the $K$ line.`
+      : `The $Q$ marker stands at ${fmtNum(r.Q0, 3)}, which does not match $K = ${fmtNum(BUT.K, 3)}$.`)),
     reward: {
-      log: 'The mixture with Q on K did not change.',
-      title: 'Q, the Ratio Now',
-      body: 'Mixture 1 has Q, the reaction quotient, equal to K (2.00), so it did not change when run. At equilibrium, Q equals K.'
+      log: 'The mixture with $Q$ on $K$ did not change.',
+      title: '$Q$, the Ratio Now',
+      body: 'Mixture 1 has $Q$, the reaction quotient, equal to $K$ (2.00), so it did not change when run. At equilibrium, $Q = K$.'
     }
   },
 
@@ -158,7 +158,7 @@ export const STAGES = [
     table: pansTable({
       pieces: [
         mixCard('m-click', 'Mixture', { x: 28, y: 14 }, 'butane', CLICK_MIX, { fixed: true }),
-        tag('k-note', `K = ${fmtNum(BUT.K, 2)} · Q = isobutane ÷ butane`, { x: 74, y: 14 }),
+        tag('k-note', `$K = ${fmtNum(BUT.K, 2)}$ · $Q = \\frac{\\text{isobutane}}{\\text{butane}}$`, { x: 74, y: 14 }),
         note('more', GUESS_CLICK.more, { x: 30, y: 38 }),
         note('stay', GUESS_CLICK.stay, { x: 78, y: 38 }),
         note('back', GUESS_CLICK.back, { x: 30, y: 58 }),
@@ -168,9 +168,9 @@ export const STAGES = [
       zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 126, y: 48 }, size: { w: 46, h: 16 } }] }
     }, { h: TABLE_H }),
     hints: [
-      'Look at the butane and isobutane amounts on the Mixture card and the K = 2.0 card.',
-      'Compare isobutane ÷ butane on the mixture card against K = 2.0.',
-      'Decide whether this mixture has too much isobutane or too little compared with K = 2.0.'
+      'Look at the butane and isobutane amounts on the Mixture card and the $K = 2.0$ card.',
+      'Compare $\\frac{\\text{isobutane}}{\\text{butane}}$ on the mixture card against $K = 2.0$.',
+      'Decide whether this mixture has too much isobutane or too little compared with $K = 2.0$.'
     ],
     check(state) {
       const card = pieceIn(state.table, 'guess');
@@ -192,7 +192,7 @@ export const STAGES = [
   {
     id: 's3-runs-back',
     title: 'Run It',
-    get prompt() { return guessLine('Which way does a mixture react when Q is above K?', GUESS_CLICK, KEY_CLICK); },
+    get prompt() { return guessLine('Which way does a mixture react when $Q$ is above $K$?', GUESS_CLICK, KEY_CLICK); },
     widget,
     table: pansTable({
       pieces: [seated('butane', 'c-click', 'Mixture', CLICK_MIX)],
@@ -200,9 +200,9 @@ export const STAGES = [
       zones: { slots: [vessel('butane', true).seat] }
     }, { h: 78 }),
     hints: [
-      'Look at the Q marker relative to K and watch the butane and isobutane bars as the vessel runs.',
-      'Watch which bar rises, which falls, and which way the Q marker moves.',
-      'See which substance increases as Q drops back down to K.'
+      'Look at the $Q$ marker relative to $K$ and watch the butane and isobutane bars as the vessel runs.',
+      'Watch which bar rises, which falls, and which way the $Q$ marker moves.',
+      'See which substance increases as $Q$ drops back down to $K$.'
     ],
     check(state) {
       const r = qkRead(state.table, 'tv');
@@ -217,9 +217,9 @@ export const STAGES = [
       const verdict = g === 'more' ? 'You predicted more isobutane, but it went the other way. ' : g === 'back' || g === 'all' ? 'Your prediction matched. ' : g === 'stay' ? 'You predicted no change, but it shifted. ' : '';
       const Q = CLICK_MIX.isobutane / CLICK_MIX.butane;
       return {
-        log: 'The mixture with Q above K made more butane.',
-        title: 'Above K Runs Toward Reactants',
-        body: `${verdict}Since Q (${fmtNum(Q, 2)}) was above K (${fmtNum(BUT.K, 2)}), isobutane turned back into butane until Q = K. Above K, reactions make reactants; below K, products.`
+        log: 'The mixture with $Q$ above $K$ made more butane.',
+        title: 'Above $K$ Runs Toward Reactants',
+        body: `${verdict}Since $Q$ (${fmtNum(Q, 2)}) was above $K$ (${fmtNum(BUT.K, 2)}), isobutane turned back into butane until $Q = K$. Above $K$, reactions make reactants; below $K$, products.`
       };
     }
   },
@@ -232,15 +232,15 @@ export const STAGES = [
     widget,
     table: pansTable(stageCards('butane', S4, { noRun: true }), { h: TABLE_H }),
     hints: [
-      'Look at where the Q marker lands against K for each of the three mixtures.',
-      'Compare Q and K for all three mixtures.',
-      'To make more product (isobutane), Q must start below K.'
+      'Look at where the $Q$ marker lands against $K$ for each of the three mixtures.',
+      'Compare $Q$ and $K$ for all three mixtures.',
+      'To make more product (isobutane), $Q$ must start below $K$.'
     ],
-    check: seatCheck('butane', S4, 'forward', (c, r) => `${c.label} has Q = ${fmtNum(r.Q0, 3)} against K = ${fmtNum(BUT.K, 3)}, so it does not make more isobutane.`),
+    check: seatCheck('butane', S4, 'forward', (c, r) => `${c.label} has $Q = ${fmtNum(r.Q0, 3)}$ against $K = ${fmtNum(BUT.K, 3)}$, so it does not make more isobutane.`),
     reward: {
-      log: 'The mixture with equal amounts had Q below K and made more isobutane.',
+      log: 'The mixture with equal amounts had $Q$ below $K$ and made more isobutane.',
       title: 'Equal Amounts Move Too',
-      body: `Mixture 1 had equal amounts, giving Q = ${fmtNum(S4[0].amounts.isobutane / S4[0].amounts.butane, 2)}, which is below K (${fmtNum(BUT.K, 2)}), so it makes more isobutane. Equal amounts do not mean equilibrium.`
+      body: `Mixture 1 had equal amounts, giving $Q = ${fmtNum(S4[0].amounts.isobutane / S4[0].amounts.butane, 2)}$, which is below $K$ (${fmtNum(BUT.K, 2)}), so it makes more isobutane. Equal amounts do not mean equilibrium.`
     }
   },
 
@@ -248,42 +248,42 @@ export const STAGES = [
   (() => {
     const tv = testVessel('tv', { x: 58, y: 22 }, { system: 'n2o4', q: true, rates: true, w: 112 });
     tv.fixture.props.gate = { fixtureDial: 'ans', dial: 'value', start: 4 };
-    tv.fixture.props.gateMsg = 'Choose a mixture on "Makes more NO₂" first, then press "Run".';
+    tv.fixture.props.gateMsg = 'Choose a mixture on "Makes more $\\ce{NO2}$" first, then press "Run".';
     return {
       id: 's7-equal-pressures',
-      title: 'Which Makes More NO₂',
+      title: 'Which Makes More $\\ce{NO2}$',
       briefing: {
         speaker: 'Vess',
-        body: 'In 2 NO₂ ⇌ N₂O₄, the 2 means NO₂ is squared in Q: Q = N₂O₄ ÷ NO₂².'
+        body: 'In $\\ce{2 NO2 <=> N2O4}$, the 2 means $\\ce{NO2}$ is squared in $Q$: $Q = \\frac{\\ce{N2O4}}{\\ce{NO2}^2}$.'
       },
-      prompt: 'Which mixture will make more NO₂?',
+      prompt: 'Which mixture will make more $\\ce{NO2}$?',
       widget,
       table: pansTable({
         pieces: S5.map((c, i) => cardOf('n2o4', c, i)),
         fixtures: [
           tv.fixture,
-          selectorFixture('ans', 'Makes more NO₂', { x: 134, y: 22 }, { options: ['Mixture 1', 'Mixture 2', 'Mixture 3', ' '], start: 4, w: 30, list: true })
+          selectorFixture('ans', 'Makes more $\\ce{NO2}$', { x: 134, y: 22 }, { options: ['Mixture 1', 'Mixture 2', 'Mixture 3', ' '], start: 4, w: 30, list: true })
         ],
         zones: { slots: [tv.seat] }
       }, { h: TABLE_H }),
       hints: [
-        'Look at the Q marker against K for the mixtures with equal pressures.',
-        'Compare the Q marker against the K line for the two mixtures that have equal pressures.',
-        'Look for the mixture where Q starts above K, so it reacts back toward NO₂.'
+        'Look at the $Q$ marker against $K$ for the mixtures with equal pressures.',
+        'Compare the $Q$ marker against the $K$ line for the two mixtures that have equal pressures.',
+        'Look for the mixture where $Q$ starts above $K$, so it reacts back toward $\\ce{NO2}$.'
       ],
       check(state) {
         const v = Math.round(dialValue(state.table, 'ans', 'value'));
-        if (v === 4) return { ok: false, notYet: true, msg: 'Choose a mixture on "Makes more NO₂".' };
+        if (v === 4) return { ok: false, notYet: true, msg: 'Choose a mixture on "Makes more $\\ce{NO2}$".' };
         const c = S5[v - 1];
         if (wayOf('n2o4', c) === 'reverse') return { ok: true };
         const tvRead = qkRead(state.table, 'tv');
         if (tvRead.ran && tvRead.card?.id === c.id) return { ok: false, msg: ranText('n2o4', c) };
-        return { ok: false, msg: `Test ${c.label} in the vessel first to see whether its Q stands above or below K.` };
+        return { ok: false, msg: `Test ${c.label} in the vessel first to see whether its $Q$ stands above or below $K$.` };
       },
       reward: {
         log: 'Two mixtures with equal pressures moved in opposite directions.',
         title: 'Same Pressures, Opposite Ways',
-        body: 'Mixtures 1 and 2 both had equal pressures of NO₂ and N₂O₄, yet reacted in opposite ways. Because NO₂ is squared in Q, the pressure size matters, not just the ratio.'
+        body: 'Mixtures 1 and 2 both had equal pressures of $\\ce{NO2}$ and $\\ce{N2O4}$, yet reacted in opposite ways. Because $\\ce{NO2}$ is squared in $Q$, the pressure size matters, not just the ratio.'
       }
     };
   })(),
@@ -299,22 +299,22 @@ export const STAGES = [
     return {
       id: 's8-sealed',
       title: 'Three Sealed Mixtures',
-      prompt: 'Which way will each sealed mixture react (find Q with the calculator)?',
+      prompt: 'Which way will each sealed mixture react (find $Q$ with the calculator)?',
       widget,
       table: pansTable({
         pieces: S6.map((c, i) => mixCard(c.id, c.label, { x: 20 + i * 28, y: 52 }, 'so3', c.amounts)),
         fixtures: [
           plaqueFixture('eq', SO.eq, { x: 48, y: 18 }, [
-            `K = ${fmtNum(SO.K, 3)} (at ${SO.T} K)`,
-            'Q = SO₃² ÷ (SO₂² × O₂)'
+            `$K = ${fmtNum(SO.K, 3)}$ (at ${SO.T} K)`,
+            '$Q = \\frac{\\ce{SO3}^2}{\\ce{SO2}^2 \\cdot \\ce{O2}}$'
           ], { w: 76 })
         ],
         zones: { slots }
       }, { h: 82 }),
       hints: [
-        'Look at the amounts on each mixture card and the Q formula on the plate.',
-        'Square both SO₃ and SO₂ in Q = SO₃² ÷ (SO₂² × O₂).',
-        'Compare each mixture\'s Q with K = 280: below K makes product, above K makes reactant, equal does not change.'
+        'Look at the amounts on each mixture card and the $Q$ formula on the plate.',
+        'Square both $\\ce{SO3}$ and $\\ce{SO2}$ in $Q = \\frac{\\ce{SO3}^2}{\\ce{SO2}^2 \\cdot \\ce{O2}}$.',
+        'Compare each mixture\'s $Q$ with $K = 280$: below $K$ makes product, above $K$ makes reactant, equal does not change.'
       ],
       check(state) {
         const t = state.table;
@@ -323,15 +323,15 @@ export const STAGES = [
         for (const [s, p] of placed) {
           const c = S6.find(x => x.id === p.id);
           if (wayOf('so3', c) !== WAY[s.id]) {
-            return { ok: false, msg: `${c.label} does not belong in "${s.label}"—recheck its Q against K = ${fmtNum(SO.K, 3)}.` };
+            return { ok: false, msg: `${c.label} does not belong in "${s.label}"—recheck its $Q$ against $K = ${fmtNum(SO.K, 3)}$.` };
           }
         }
         return { ok: true };
       },
       reward: {
-        log: 'Each mixture went the way its Q against K said.',
-        title: 'Reading Q Anywhere',
-        body: 'When Q is below K, a mixture makes products; above K, it makes reactants; equal to K, it stays unchanged.'
+        log: 'Each mixture went the way its $Q$ against $K$ said.',
+        title: 'Reading $Q$ Anywhere',
+        body: 'When $Q$ is below $K$, a mixture makes products; above $K$, it makes reactants; equal to $K$, it stays unchanged.'
       }
     };
   })()
@@ -340,7 +340,7 @@ export const STAGES = [
 /** The quest's closing card, shown only where a quest has no story animation yet. */
 export const DEBRIEF = {
   title: 'Which Way It Goes',
-  body: 'A mixture moves until its Q reaches K: toward the products when Q is below K, toward the reactants when it is above.'
+  body: 'A mixture moves until its $Q$ reaches $K$: toward the products when $Q$ is below $K$, toward the reactants when it is above.'
 };
 
 export const SOLUTIONS = [

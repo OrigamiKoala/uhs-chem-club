@@ -93,10 +93,10 @@ export const STAGES = [
     briefing: {
       speaker: SPEAKER,
       see: 'redox-transfer',
-      parts: [{ title: 'Electrons Move', see: 'redox-transfer', body: 'When zinc meets copper ions, electrons move from the zinc atoms to the copper ions.' }, { title: 'Oxidation Number', body: 'An oxidation number tracks the electrons an atom has lost (+) or gained (−): a neutral atom is 0, and a one-atom ion equals its charge. Copper(II) is Cu²⁺, so +2.' }],
+      parts: [{ title: 'Electrons Move', see: 'redox-transfer', body: 'When zinc meets copper ions, electrons move from the zinc atoms to the copper ions.' }, { title: 'Oxidation Number', body: 'An oxidation number tracks the electrons an atom has lost (+) or gained (−): a neutral atom is 0, and a one-atom ion equals its charge. Copper(II) is $\\ce{Cu^{2+}}$, so +2.' }],
       body: 'An oxidation number tracks the electrons an atom has lost (+) or gained (−): a neutral atom is 0, and a one-atom ion equals its charge.'
     },
-    prompt: 'Which particles (Zn, Cu²⁺, S, O) change oxidation number in this reaction?',
+    prompt: 'Which particles ($\\ce{Zn}$, $\\ce{Cu^{2+}}$, $\\ce{S}$, $\\ce{O}$) change oxidation number in this reaction?',
     widget,
     // The answer is given to the particles: each of the four kinds in the beaker is tapped to read its oxidation number before and after
     // (a grey sphere), and tapped again to mark a change (amber). The marks are hidden dials of the model (`own`, below).
@@ -131,7 +131,7 @@ export const STAGES = [
       return {
         log: 'Zinc and copper changed their numbers; sulfate (S and O) did not.',
         title: 'Oxidation Number',
-        body: `Zinc went from ${oxText(z.before)} to ${oxText(z.after)} and copper from ${oxText(c.before)} to ${oxText(c.after)}; in sulfate (SO₄²⁻), sulfur stayed ${oxText(s.before)} and oxygen ${oxText(o.before)}. Oxidation numbers count electrons lost (+) or gained (−).`
+        body: `Zinc went from ${oxText(z.before)} to ${oxText(z.after)} and copper from ${oxText(c.before)} to ${oxText(c.after)}; in sulfate ($\\ce{SO4^{2-}}$), sulfur stayed ${oxText(s.before)} and oxygen ${oxText(o.before)}. Oxidation numbers count electrons lost (+) or gained (−).`
       };
     }
   },
@@ -239,7 +239,7 @@ export const STAGES = [
     }, { w: 162, h: 72 }),
     hints: [
       'Look at the Electron tally and the multiplier circles over each strip on the Model.',
-      'Compare the electrons given (3 per Al) with the electrons taken (2 per Cu²⁺).',
+      'Compare the electrons given (3 per $\\ce{Al}$) with the electrons taken (2 per $\\ce{Cu^{2+}}$).',
       'Scale both halves until the Electron tally shows the same number given and taken.'
     ],
     check(state) {
@@ -309,8 +309,8 @@ export const STAGES = [
   {
     id: 's6-permanganate',
     title: 'Permanganate in Acid',
-    briefing: { speaker: SPEAKER, body: 'In acid, plenty of H⁺ and H₂O are available. Use the dials to add H⁺, H₂O, and electrons to either side until every row balances.' },
-    prompt: 'How many H⁺, H₂O and electrons balance the permanganate half-reaction in acid?',
+    briefing: { speaker: SPEAKER, body: 'In acid, plenty of $\\ce{H+}$ and $\\ce{H2O}$ are available. Use the dials to add $\\ce{H+}$, $\\ce{H2O}$, and electrons to either side until every row balances.' },
+    prompt: 'How many $\\ce{H+}$, $\\ce{H2O}$ and electrons balance the permanganate half-reaction in acid?',
     widget,
     table: cellTable({
       fixtures: [
@@ -325,13 +325,13 @@ export const STAGES = [
             { dial: 'eR', kind: 'e', side: 'right', max: 6 }
           ]
         }),
-        plaqueFixture('plate', 'The solution', { x: 118, y: 20 }, ['Acidic solution.', 'H⁺ ions and H₂O are available.'], { w: 52 })
+        plaqueFixture('plate', 'The solution', { x: 118, y: 20 }, ['Acidic solution.', '$\\ce{H+}$ ions and $\\ce{H2O}$ are available.'], { w: 52 })
       ]
     }, { w: 150, h: 84 }),
     hints: [
       'Look at the four count rows (Mn, O, H, charge) on the permanganate card.',
       'Compare the left count with the right count in each row of the card, one row at a time.',
-      'Balance oxygen with H₂O first, then hydrogen with H⁺, then charge with electrons.'
+      'Balance oxygen with $\\ce{H2O}$ first, then hydrogen with $\\ce{H+}$, then charge with electrons.'
     ],
     check(state) {
       const h = halfOf(state.table.fixtures.hm);
@@ -345,7 +345,7 @@ export const STAGES = [
       return {
         log: 'Water, hydrogen ions and electrons balanced the permanganate half-reaction.',
         title: 'Balancing in Acid',
-        body: `${equationText(h.left, h.right, h.eLeft, h.eRight)}. In acid, balance oxygen with H₂O, hydrogen with H⁺, and charge with electrons.`
+        body: `${equationText(h.left, h.right, h.eLeft, h.eRight)}. In acid, balance oxygen with $\\ce{H2O}$, hydrogen with $\\ce{H+}$, and charge with electrons.`
       };
     }
   },
@@ -381,7 +381,7 @@ export const STAGES = [
       return {
         log: 'Five iron(II) ions matched one permanganate ion.',
         title: 'The Overall Equation',
-        body: `${m.electrons} e⁻ on each side cancel out: ${equationText(o.left, o.right)}. Both sides have total charge +${o.charge.left}.`
+        body: `${m.electrons} $\\ce{e-}$ on each side cancel out: ${equationText(o.left, o.right)}. Both sides have total charge +${o.charge.left}.`
       };
     }
   },
@@ -396,10 +396,10 @@ export const STAGES = [
     table: cellTable({
       fixtures: [
         plaqueFixture('eqs', 'The four reactions', { x: 75, y: 15 }, [
-          'A: Zn + CuSO₄ → ZnSO₄ + Cu',
-          'B: AgNO₃ + NaCl → AgCl + NaNO₃',
-          'C: Mg + 2 HCl → MgCl₂ + H₂',
-          'D: NaOH + HCl → NaCl + H₂O'
+          'A: $\\ce{Zn + CuSO4 -> ZnSO4 + Cu}$',
+          'B: $\\ce{AgNO3 + NaCl -> AgCl + NaNO3}$',
+          'C: $\\ce{Mg + 2 HCl -> MgCl2 + H2}$',
+          'D: $\\ce{NaOH + HCl -> NaCl + H2O}$'
         ], { w: 144 })
       ]
     }, { w: 150, h: 38 }),

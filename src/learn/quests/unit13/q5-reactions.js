@@ -61,7 +61,7 @@ const ARROW4 = {
 };
 const ARROW6 = {
   right: { src: 'l:ox:0', dst: 'c' }, srcFixed: 'l:ox:0', dstAmong: ['m', 'c', 'o1', 'oe', 'e'],
-  wrongs: [{ dst: 'e', msg: 'That carbon only shares one bond with oxygen, while the C=O carbon shares three bonds with oxygens, so the pair bounced back.' }, { dst: 'm', msg: FOUR }]
+  wrongs: [{ dst: 'e', msg: 'That carbon only shares one bond with oxygen, while the $\\ce{C=O}$ carbon shares three bonds with oxygens, so the pair bounced back.' }, { dst: 'm', msg: FOUR }]
 };
 
 const V2 = tmolFixture('view', { x: 75, y: 31 }, { play: 'sub-oh', mode: 'arrow', arrow: ARROW2, pairs: true, title: 'Bromoethane and a hydroxide ion', w: 124, h: 56 });
@@ -88,8 +88,8 @@ export const STAGES = [
     title: 'Where It Goes',
     choice: { slot: 'guess', options: ['g-br', 'g-c', 'g-h'] },
     predict: true,
-    briefing: { speaker: SPEAKER, body: 'To see how hydroxide (OH⁻) reacts with carbon links, start with a smaller molecule: bromoethane, a carbon chain carrying a bromine atom.' },
-    prompt: 'When hydroxide (OH⁻) meets bromoethane, which atom do you expect its spare electron pair to move to?',
+    briefing: { speaker: SPEAKER, body: 'To see how hydroxide ($\\ce{OH-}$) reacts with carbon links, start with a smaller molecule: bromoethane, a carbon chain carrying a bromine atom.' },
+    prompt: 'When hydroxide ($\\ce{OH-}$) meets bromoethane, which atom do you expect its spare electron pair to move to?',
     widget,
     table: thornTable({
       pieces: [
@@ -97,11 +97,11 @@ export const STAGES = [
         note('g-c', 'The carbon bonded to bromine', { x: 30, y: 33 }),
         note('g-h', 'A hydrogen', { x: 30, y: 52 })
       ],
-      fixtures: [tmolFixture('ref', { x: 112, y: 44 }, { scene: 'sub-0', mode: 'show', pairs: true, title: 'Bromoethane and OH⁻', w: 62, h: 30 })],
+      fixtures: [tmolFixture('ref', { x: 112, y: 44 }, { scene: 'sub-0', mode: 'show', pairs: true, title: 'Bromoethane and $\\ce{OH-}$', w: 62, h: 30 })],
       zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 112, y: 14 }, size: { w: 54, h: 18 } }] }
     }),
     hints: [
-      'Look at where the shared electron pair sits along the C–Br bond in bromoethane.',
+      'Look at where the shared electron pair sits along the $\\ce{C-Br}$ bond in bromoethane.',
       'Compare which atoms in bromoethane have electron pairs pulled toward them or away from them.',
       'Make your best prediction — you will test where hydroxide\'s pair moves next.'
     ],
@@ -127,7 +127,7 @@ export const STAGES = [
       table: thornTable({ pieces: [], fixtures: [V2] }),
       hints: [
         'Look at the highlighted spare pair on hydroxide and the shared pair between carbon and bromine.',
-        'Check which way the shared electron pair sits along the C–Br bond.',
+        'Check which way the shared electron pair sits along the $\\ce{C-Br}$ bond.',
         'The pair moves to the electron-poor atom, and a carbon that gains a bond must release one of its four.'
       ],
       check: arrowCheck,
@@ -136,7 +136,7 @@ export const STAGES = [
         return {
           log: 'Hydroxide bonded to carbon; bromide left.',
           title: 'Substitution',
-          body: `The carbon bonded to bromine: bromine pulls their electrons away, leaving carbon electron-poor, so the C–Br pair leaves as Br⁻. Swapping one group for another is a substitution reaction${g ? ` (you predicted ${g})` : ''}.`
+          body: `The carbon bonded to bromine: bromine pulls their electrons away, leaving carbon electron-poor, so the $\\ce{C-Br}$ pair leaves as $\\ce{Br-}$. Swapping one group for another is a substitution reaction${g ? ` (you predicted ${g})` : ''}.`
         };
       }
     };
@@ -153,7 +153,7 @@ export const STAGES = [
       prompt: 'Rank these four molecules from easiest to hardest for hydroxide to reach the carbon bonded to bromine.',
       widget,
       table: thornTable({
-        pieces: [card('c-m', 'bromomethane', 'CH₃Br'), card('c-e', 'bromoethane', 'CH₃CH₂Br'), card('c-p', 'bromopropane2', '(CH₃)₂CHBr'), card('c-t', 'tbutylbromide', '(CH₃)₃CBr')],
+        pieces: [card('c-m', 'bromomethane', '$\\ce{CH3Br}$'), card('c-e', 'bromoethane', '$\\ce{CH3CH2Br}$'), card('c-p', 'bromopropane2', '$\\ce{(CH3)2CHBr}$'), card('c-t', 'tbutylbromide', '$\\ce{(CH3)3CBr}$')],
         fixtures: [T.fixture],
         zones: {
           slots: [T.slot],
@@ -163,7 +163,7 @@ export const STAGES = [
       hints: [
         'Watch the dashed approach path in the window for the two available samples.',
         'Compare the size of the groups around the carbon in the two samples you can test.',
-        'A CH₃ group is much bulkier than a single hydrogen, so more CH₃ groups block more of the path.'
+        'A $\\ce{CH3}$ group is much bulkier than a single hydrogen, so more $\\ce{CH3}$ groups block more of the path.'
       ],
       check(state) {
         const order = state.table.zones.rail.order;
@@ -173,12 +173,12 @@ export const STAGES = [
         if (order.join() === RANK.join()) return { ok: true };
         const k = order.findIndex((id, i) => i > 0 && CROWD[order[i - 1]] > CROWD[id]);
         const a = state.table.pieces[order[k - 1]]; const b = state.table.pieces[order[k]];
-        return { ok: false, msg: `${a.props.text} is placed before ${b.props.text}, even though its carbon has more bulky CH₃ groups.` };
+        return { ok: false, msg: `${a.props.text} is placed before ${b.props.text}, even though its carbon has more bulky $\\ce{CH3}$ groups.` };
       },
       reward: {
-        log: 'Each CH₃ group blocks more of the way in.',
+        log: 'Each $\\ce{CH3}$ group blocks more of the way in.',
         title: 'Crowding Blocks the Way',
-        body: 'From CH₃Br to (CH₃)₃CBr: small hydrogens leave the path open, while each bulky CH₃ group blocks more of it, slowing or stopping substitution.'
+        body: 'From $\\ce{CH3Br}$ to $\\ce{(CH3)3CBr}$: small hydrogens leave the path open, while each bulky $\\ce{CH3}$ group blocks more of it, slowing or stopping substitution.'
       }
     };
   })(),
@@ -192,7 +192,7 @@ export const STAGES = [
     widget,
     table: thornTable({ pieces: [], fixtures: [V4] }),
     hints: [
-      'Look at the gold lone pairs on ethanol\'s oxygen and the C=O carbon of ethanoic acid.',
+      'Look at the gold lone pairs on ethanol\'s oxygen and the $\\ce{C=O}$ carbon of ethanoic acid.',
       'Check which molecule has an exposed lone pair and which carbon has its electrons pulled away by oxygens.',
       'Match the alcohol\'s unshared pair with the acid\'s most electron-poor atom, as hydroxide did with bromoethane.'
     ],
@@ -200,7 +200,7 @@ export const STAGES = [
     reward: {
       log: 'Ethanol\'s oxygen bonded to the acid\'s carbon; water left.',
       title: 'Joined, Water Out',
-      body: 'Ethanol\'s oxygen pair bonded to the acid\'s electron-poor C=O carbon, and the acid\'s –OH left with a hydrogen as water.'
+      body: 'Ethanol\'s oxygen pair bonded to the acid\'s electron-poor $\\ce{C=O}$ carbon, and the acid\'s $\\ce{-OH}$ left with a hydrogen as water.'
     }
   },
 
@@ -229,7 +229,7 @@ export const STAGES = [
       reward: {
         log: 'The ester link: acid carbon to alcohol oxygen.',
         title: 'Ester and Condensation',
-        body: 'The C–O bond from the acid\'s carbon to the alcohol\'s oxygen forms an ester. Joining two molecules while releasing a small one like water is a condensation reaction.'
+        body: 'The $\\ce{C-O}$ bond from the acid\'s carbon to the alcohol\'s oxygen forms an ester. Joining two molecules while releasing a small one like water is a condensation reaction.'
       }
     };
   })(),
@@ -238,20 +238,20 @@ export const STAGES = [
   {
     id: 's6-break',
     title: 'Water Breaks It',
-    briefing: { speaker: SPEAKER, body: 'The ester formed when water left. Here hydroxide (OH⁻, water minus one proton) meets the ester to reverse that link.' },
+    briefing: { speaker: SPEAKER, body: 'The ester formed when water left. Here hydroxide ($\\ce{OH-}$, water minus one proton) meets the ester to reverse that link.' },
     prompt: 'Which atom of the ester does hydroxide\'s spare electron pair move to?',
     widget,
     table: thornTable({ pieces: [], fixtures: [V6] }),
     hints: [
       'Look at the highlighted pair on hydroxide and the two carbons next to the ester\'s oxygen.',
       'Compare how many bonds to oxygen each of those two carbons has.',
-      'The pair moves to the most electron-poor carbon, letting the ester\'s C–O bond break.'
+      'The pair moves to the most electron-poor carbon, letting the ester\'s $\\ce{C-O}$ bond break.'
     ],
     check: arrowCheck,
     reward: {
       log: 'Hydroxide broke the ester link.',
       title: 'Hydrolysis',
-      body: 'To the C=O carbon, breaking the C–O link so the alcohol\'s oxygen leaves. Breaking a link by adding water back across it is called hydrolysis.'
+      body: 'To the $\\ce{C=O}$ carbon, breaking the $\\ce{C-O}$ link so the alcohol\'s oxygen leaves. Breaking a link by adding water back across it is called hydrolysis.'
     }
   },
 
@@ -264,7 +264,7 @@ export const STAGES = [
       title: 'Three Kinds',
       briefing: {
         speaker: SPEAKER,
-        parts: [{ title: 'Addition', see: 'rx-addition', body: 'An addition reaction joins atoms across a double bond, leaving nothing over: ethene and H–Br became bromoethane alone.' }, { title: 'Substitution', see: 'rx-substitution', body: 'A substitution reaction swaps one group for another: hydroxide took bromine\'s place on bromoethane, and Br⁻ left.' }, { title: 'Condensation', see: 'rx-condensation', body: 'A condensation reaction joins two molecules while releasing a small one such as water, as when an acid and an alcohol made an ester.' }],
+        parts: [{ title: 'Addition', see: 'rx-addition', body: 'An addition reaction joins atoms across a double bond, leaving nothing over: ethene and $\\ce{H-Br}$ became bromoethane alone.' }, { title: 'Substitution', see: 'rx-substitution', body: 'A substitution reaction swaps one group for another: hydroxide took bromine\'s place on bromoethane, and $\\ce{Br-}$ left.' }, { title: 'Condensation', see: 'rx-condensation', body: 'A condensation reaction joins two molecules while releasing a small one such as water, as when an acid and an alcohol made an ester.' }],
         body: 'Condensation joins two molecules while releasing a small one such as water.'
       },
       prompt: 'Sort these three reactions into addition, substitution, and condensation.',
@@ -316,11 +316,11 @@ export const STAGES = [
         const r = molRead(state.table, 'mol');
         if (!r.picked) return { ok: false, notYet: true, msg: 'Tap a carbon.' };
         if (r.picked === 'c1') return { ok: true };
-        if (r.picked === 'c2') return { ok: false, msg: 'Two bulky CH₃ groups and another carbon crowd that carbon and block hydroxide.' };
+        if (r.picked === 'c2') return { ok: false, msg: 'Two bulky $\\ce{CH3}$ groups and another carbon crowd that carbon and block hydroxide.' };
         return { ok: false, msg: 'That carbon has no bromine pulling its electrons away.' };
       },
       reward: {
-        log: 'The CH₂ carbon is the one hydroxide reaches.',
+        log: 'The $\\ce{CH2}$ carbon is the one hydroxide reaches.',
         title: 'Rich to Poor, Unblocked',
         body: 'The carbon with two hydrogens: bromine makes it electron-poor, and its small hydrogens leave the path open. The other carbon is just as electron-poor, but too crowded.'
       }

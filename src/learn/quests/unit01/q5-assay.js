@@ -155,7 +155,7 @@ export const STAGES = [
     briefing: {
       speaker: SPEAKER,
       body: 'The average is each mass times its fraction of the atoms, added together.',
-      worked: ['35 × 0.75 = 26.25', '37 × 0.25 = 9.25', '26.25 + 9.25 = 35.5']
+      worked: ['$35 \\times 0.75 = 26.25$', '$37 \\times 0.25 = 9.25$', '$26.25 + 9.25 = 35.5$']
     },
     prompt: 'What is the average atomic mass of this boron sample?',
     entry: { id: 'ans', label: 'Average atomic mass', unit: 'u' },

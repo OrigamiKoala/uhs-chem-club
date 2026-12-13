@@ -216,7 +216,7 @@ export const STAGES = [
       worked: [
         'Oxygen normally has 6 valence electrons.',
         'In water, it has 2 lone pairs (4) and 2 bonds (2): 4 + 2 = 6.',
-        'Formal charge = 6 − 6 = 0.'
+        'Formal charge $= 6 - 6 = 0$.'
       ]
     },
     prompt: 'Which atom in this structure of carbon monoxide has a formal charge of +1?',
@@ -316,9 +316,9 @@ export const STAGES = [
     title: 'Where the Minus Goes',
     briefing: {
       speaker: SPEAKER,
-      body: 'An ion\'s formal charges add up to its overall charge, so thiocyanate (SCN⁻) must have a −1 somewhere. When structures have equally small formal charges, the more stable one puts the negative charge on the more electronegative atom.'
+      body: 'An ion\'s formal charges add up to its overall charge, so thiocyanate ($\\ce{SCN-}$) must have a $-1$ somewhere. When structures have equally small formal charges, the more stable one puts the negative charge on the more electronegative atom.'
     },
-    prompt: 'Which Lewis structure of SCN⁻ is most stable?',
+    prompt: 'Which Lewis structure of $\\ce{SCN-}$ is most stable?',
     widget: { type: 'table', label: 'The bench' },
     table: slateTable([['a', 'SCN', 60, 44, 62]], { pieces: [PAIR([30, 11]), LIFT([60, 11]), STAMP([90, 11])], layout: 'as-drawn' }),
     hints: [
@@ -334,7 +334,7 @@ export const STAGES = [
       const minus = d.fcs.map((q, i) => [q, i]).filter(([q]) => q < 0).map(([, i]) => i);
       const pullers = Math.max(...syms.map(x => EN[x]));
       if (minus.length === 1 && d.fcs.every(q => Math.abs(q) <= 1) && EN[syms[minus[0]]] === pullers) return { ok: true };
-      if (d.fcs.some(q => Math.abs(q) > 1)) return { ok: false, msg: 'This structure is valid, but one atom has a formal charge of 2; another valid structure keeps every charge within ±1.' };
+      if (d.fcs.some(q => Math.abs(q) > 1)) return { ok: false, msg: 'This structure is valid, but one atom has a formal charge of 2; another valid structure keeps every charge within $\\pm 1$.' };
       return { ok: false, msg: `This structure is valid, but it puts the −1 on ${ELEMENT[syms[minus[0]]].toLowerCase()}, which is not the most electronegative atom here.` };
     },
     reward: {
@@ -352,7 +352,7 @@ export const STAGES = [
       body: 'In a resonance hybrid, shared electron pairs are spread evenly across the equivalent bonds, so bond order can be a fraction. Measure every bond to see the electrons. Here is the example for ozone:',
       worked: [
         'Ozone has 3 shared pairs spread across 2 bonds.',
-        'Bond order = 3 ÷ 2 = 1.5.'
+        'Bond order $= \\frac{3}{2} = 1.5$.'
       ]
     },
     prompt: 'What is the bond order of each N–O bond in the nitrate ion?',
@@ -382,7 +382,7 @@ export const STAGES = [
     reward: {
       log: 'Four pairs over three bonds.',
       title: 'Bond Order in a Hybrid',
-      body: 'Four shared pairs are spread evenly across three equal N–O bonds, giving each bond a bond order of 4/3 (about 1.33).',
+      body: 'Four shared pairs are spread evenly across three equal N–O bonds, giving each bond a bond order of $\\frac{4}{3}$ (about 1.33).',
       last: true
     }
   }

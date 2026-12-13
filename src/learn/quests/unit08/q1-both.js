@@ -260,12 +260,12 @@ export const STAGES = [
     title: 'Writing the Vessels',
     briefing: {
       speaker: 'Vess',
-      body: 'A reversible reaction runs both ways and uses a double arrow (⇌). A one-way reaction uses a single arrow (→).'
+      body: 'A reversible reaction runs both ways and uses a double arrow ($\\rightleftharpoons$). A one-way reaction uses a single arrow ($\\to$).'
     },
     prompt: 'Which arrow describes how each vessel reacts?',
     widget,
     table: pansTable({
-      pieces: [arrowCard('one', 'Reactant → Product', { x: 124, y: 16 }), arrowCard('two', 'Reactant ⇌ Product', { x: 124, y: 36 })],
+      pieces: [arrowCard('one', 'Reactant $\\to$ Product', { x: 124, y: 16 }), arrowCard('two', 'Reactant $\\rightleftharpoons$ Product', { x: 124, y: 36 })],
       fixtures: [
         panFixture('p1', { x: 28, y: 31 }, { kf: 0.1, kr: 0, b0: 0, seed: 52, start: 30, title: 'Vessel 1', aName: 'R', bName: 'P', ...compact }),
         panFixture('p2', { x: 78, y: 31 }, { ...P_LEVEL, b0: 0, seed: 51, start: 30, title: 'Vessel 2', aName: 'R', bName: 'P', ...compact })
@@ -278,9 +278,9 @@ export const STAGES = [
       }
     }, { h: 82 }),
     hints: [
-      'Check the P→R count under each graph to see whether product turns back into reactant.',
+      'Check the $\\text{P} \\to \\text{R}$ count under each graph to see whether product turns back into reactant.',
       'See which vessel uses up all its reactant and which keeps both reactant and product.',
-      'Use → for a one-way reaction and ⇌ for a reversible reaction.'
+      'Use $\\to$ for a one-way reaction and $\\rightleftharpoons$ for a reversible reaction.'
     ],
     check(state) {
       const t = state.table;
@@ -288,13 +288,13 @@ export const STAGES = [
       if (!a || !b) return { ok: false, notYet: true, msg: 'Place an arrow card under each vessel.' };
       if (a.id === 'one' && b.id === 'two') return { ok: true };
       return a.id !== 'one'
-        ? { ok: false, msg: 'In Vessel 1, nothing turns back into reactant (P→R is 0) and all the reactant is used up.' }
-        : { ok: false, msg: 'In Vessel 2, product keeps turning back into reactant (P→R is above 0).' };
+        ? { ok: false, msg: 'In Vessel 1, nothing turns back into reactant ($\\text{P} \\to \\text{R}$ is 0) and all the reactant is used up.' }
+        : { ok: false, msg: 'In Vessel 2, product keeps turning back into reactant ($\\text{P} \\to \\text{R}$ is above 0).' };
     },
     reward: {
       log: 'The vessel with changes both ways takes the double arrow.',
       title: 'Reversible Reaction',
-      body: 'Vessel 2 runs both ways, so it takes a double arrow (⇌). Vessel 1 never turns back, so all the reactant is used up (→).'
+      body: 'Vessel 2 runs both ways, so it takes a double arrow ($\\rightleftharpoons$). Vessel 1 never turns back, so all the reactant is used up ($\\to$).'
     }
   }
 ];

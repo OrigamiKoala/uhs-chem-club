@@ -118,7 +118,7 @@ export const STAGES = [
     return {
       id: 's2-join',
       title: 'Joining Up',
-      briefing: { speaker: SPEAKER, body: 'A small molecule that links up repeatedly is a monomer, and the long chain it builds is a polymer. Here R⁺ is an electron-poor starter that begins the chain.' },
+      briefing: { speaker: SPEAKER, body: 'A small molecule that links up repeatedly is a monomer, and the long chain it builds is a polymer. Here $\\ce{R+}$ is an electron-poor starter that begins the chain.' },
       get prompt() { const g = guess(); return `What happens to each double bond as the monomers join?${g ? ` You predicted ${g}.` : ''}`; },
       widget,
       table: thornTable({ pieces: [], fixtures: [M, tchoiceFixture('ans', 'Each double bond', { x: 133, y: 31 }, { options: ['Stays double', 'Becomes single', 'Splits apart'], w: 30 })] }),
@@ -176,7 +176,7 @@ export const STAGES = [
       briefing: { speaker: SPEAKER, body: 'To find the monomer that built a chain, split the chain into identical repeating units: each unit came from one monomer.' },
       prompt: 'Which monomer was this chain made from?',
       widget,
-      table: thornTable({ pieces: [], fixtures: [V, tchoiceFixture('ans', 'The monomer', { x: 128, y: 31 }, { options: ['CH₂=CHCl', 'CHCl=CHCl', 'CH₃CH₂Cl'], w: 38 })] }),
+      table: thornTable({ pieces: [], fixtures: [V, tchoiceFixture('ans', 'The monomer', { x: 128, y: 31 }, { options: ['$\\ce{CH2=CHCl}$', '$\\ce{CHCl=CHCl}$', '$\\ce{CH3CH2Cl}$'], w: 38 })] }),
       hints: [
         'Scan along the chain for the smallest pattern of carbons and chlorines that repeats.',
         'Count how many carbons and chlorines appear in one repeating unit.',
@@ -187,12 +187,12 @@ export const STAGES = [
         if (!pick) return { ok: false, notYet: true, msg: 'Tap one of the formulas.' };
         if (pick === 1) return { ok: true };
         if (pick === 2) return { ok: false, msg: 'Look closely: the chain has only one chlorine for every two carbons.' };
-        return { ok: false, msg: 'CH₃CH₂Cl has no double bond, so it cannot link into an addition polymer.' };
+        return { ok: false, msg: '$\\ce{CH3CH2Cl}$ has no double bond, so it cannot link into an addition polymer.' };
       },
       reward: {
         log: 'The chain is poly(chloroethene), PVC.',
         title: 'PVC',
-        body: 'Chloroethene, CH₂=CHCl: every repeating unit has two carbons and one chlorine. This plastic is PVC, used in pipes and siding.'
+        body: 'Chloroethene, $\\ce{CH2=CHCl}$: every repeating unit has two carbons and one chlorine. This plastic is PVC, used in pipes and siding.'
       }
     };
   })(),
@@ -207,7 +207,7 @@ export const STAGES = [
     widget,
     table: thornTable({ pieces: [], fixtures: [condMaker(75, 120)] }),
     hints: [
-      'Watch the H₂O molecules drop beneath each link as you join the four monomers.',
+      'Watch the $\\ce{H2O}$ molecules drop beneath each link as you join the four monomers.',
       'Compare the number of monomers in the chain with the number of water molecules released.',
       'One water molecule is released at every link between two neighboring monomers.'
     ],
@@ -254,8 +254,8 @@ export const STAGES = [
     },
     reward: {
       log: '500 monomers, 499 water molecules.',
-      title: 'n − 1',
-      body: '499 waters: a chain of n monomers has n − 1 links, and each link releases one water molecule.'
+      title: '$n - 1$',
+      body: '499 waters: a chain of $n$ monomers has $n - 1$ links, and each link releases one water molecule.'
     }
   },
 
@@ -268,7 +268,7 @@ export const STAGES = [
     widget,
     table: thornTable({ pieces: [], fixtures: [V7] }),
     hints: [
-      'Look at the gold lone pair on the right glycine\'s nitrogen and the C=O carbon on the left glycine.',
+      'Look at the gold lone pair on the right glycine\'s nitrogen and the $\\ce{C=O}$ carbon on the left glycine.',
       'Compare the lone pairs on nitrogen and oxygen, and check which carbon has its electrons pulled away by oxygens.',
       'Compare with making an ester: which atom of glycine carries an unshared pair, as the alcohol\'s oxygen did?'
     ],
@@ -276,7 +276,7 @@ export const STAGES = [
     reward: {
       log: 'Two glycines joined by an amide link.',
       title: 'Amide Link',
-      body: 'Nitrogen\'s lone pair bonded to the other glycine\'s C=O carbon while water left. That C–N bond is an amide link, and a long chain of amino acids is a protein.'
+      body: 'Nitrogen\'s lone pair bonded to the other glycine\'s $\\ce{C=O}$ carbon while water left. That $\\ce{C-N}$ bond is an amide link, and a long chain of amino acids is a protein.'
     }
   },
 
@@ -286,12 +286,12 @@ export const STAGES = [
     return {
       id: 's8-cut',
       title: 'Where to Cut',
-      briefing: { speaker: SPEAKER, body: 'This polyester chain links rigid six-carbon ring blocks (C₆H₄) with two-carbon spacers through ester links.' },
+      briefing: { speaker: SPEAKER, body: 'This polyester chain links rigid six-carbon ring blocks ($\\ce{C6H4}$) with two-carbon spacers through ester links.' },
       prompt: 'Which bond in this polyester chain does a hydroxide ion break?',
       widget,
       table: thornTable({ pieces: [], fixtures: [V] }),
       hints: [
-        'Look along the polyester chain for the C=O groups and the C–O bonds right beside them.',
+        'Look along the polyester chain for the $\\ce{C=O}$ groups and the $\\ce{C-O}$ bonds right beside them.',
         'Find the ester links where two monomers were joined when water left.',
         'Remember the ester bench: hydrolysis breaks the same bond that condensation formed.'
       ],
@@ -301,14 +301,14 @@ export const STAGES = [
         const [a, b] = r.picked;
         if (a === 'c1' && b === 'x1') return { ok: true };
         if (b === 'o1') return { ok: false, msg: 'That double-bond pair only shifts onto oxygen, leaving the chain intact.' };
-        if (a === 'x1') return { ok: false, msg: 'That carbon only shares one bond with oxygen, while the C=O carbon beside it shares three.' };
+        if (a === 'x1') return { ok: false, msg: 'That carbon only shares one bond with oxygen, while the $\\ce{C=O}$ carbon beside it shares three.' };
         if (a === 'p1') return { ok: false, msg: 'Two carbons share electrons evenly, so hydroxide does not target that bond.' };
         return { ok: false, msg: 'That bond sits inside a monomer, not at the link between two monomers.' };
       },
       reward: {
-        log: 'Hydroxide cuts the ester link\'s C–O bond.',
+        log: 'Hydroxide cuts the ester link\'s $\\ce{C-O}$ bond.',
         title: 'Cut at the Link',
-        body: 'The C–O bond of each ester link, right next to C=O: hydrolysis breaks the exact link condensation made. Those links are the weak point in the plastic armor.'
+        body: 'The $\\ce{C-O}$ bond of each ester link, right next to $\\ce{C=O}$: hydrolysis breaks the exact link condensation made. Those links are the weak point in the plastic armor.'
       }
     };
   })()

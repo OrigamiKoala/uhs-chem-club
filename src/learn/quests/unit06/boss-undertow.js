@@ -148,7 +148,7 @@ export const STAGES = [
   (() => {
     const probe = probeFixture('probe', { x: 34, y: 23 }, { accepts: ['ether'] });
     const names = { ether: 'diethyl ether', acetone: 'acetone', ethanol: 'ethanol', H2O: 'water' };
-    const struct = { ether: 'C₂H₅OC₂H₅', acetone: 'CH₃COCH₃', ethanol: 'C₂H₅OH', H2O: 'H₂O' };
+    const struct = { ether: '$\\ce{C2H5OC2H5}$', acetone: '$\\ce{CH3COCH3}$', ethanol: '$\\ce{C2H5OH}$', H2O: '$\\ce{H2O}$' };
     const mass = id => `${SUBSTANCES[id].M.toFixed(1)} g/mol`;
     const subOf = id => (id === 'h2o' ? 'H2O' : id);
     const at = P2.map((_, i) => ({ x: 70 + i * 22, y: 54 }));
@@ -171,7 +171,7 @@ export const STAGES = [
       },
       hints: [
         'Drag diethyl ether into the probe, press "Separate", then put all four cards on the rail.',
-        'Look at the structure on each card: which molecules have an O–H bond, and which do not?',
+        'Look at the structure on each card: which molecules have an $\\ce{O-H}$ bond, and which do not?',
         'Rank the liquids from the weakest intermolecular forces on the left to the strongest on the right.'
       ],
       check(state) {
@@ -242,7 +242,7 @@ export const STAGES = [
       widget,
       table: matterTable({
         fixtures: [rec, plaqueFixture('ref', 'Helpful Information', { x: 126, y: 40 }, [
-          'Water: 4.184 J/(g·°C)', 'Melting: 6.01 kJ/mol', '1 mol of water is 18.0 g'
+          'Water: $4.184\\text{ J/(g}\\cdot{}^\\circ\\text{C)}$', 'Melting: $6.01\\text{ kJ/mol}$', '1 mol of water is 18.0 g'
         ], { w: 44 })]
       }),
       foes: UNDERTOW_FOE,
@@ -265,7 +265,7 @@ export const STAGES = [
       reward: {
         log: 'The ice armour took about 40.6 kJ to melt and warm.',
         title: 'The Armour Melts',
-        body: 'Melting 3.00 mol of ice takes 18.0 kJ and warming 54.0 g of water by 100 °C takes 22.6 kJ more: a level stretch of n × ΔH and a slope of m × c × ΔT, 40.6 kJ together.'
+        body: 'Melting 3.00 mol of ice takes 18.0 kJ and warming 54.0 g of water by 100 °C takes 22.6 kJ more: a level stretch of $n \\Delta H$ and a slope of $m c \\Delta T$, 40.6 kJ together.'
       }
     };
   })(),

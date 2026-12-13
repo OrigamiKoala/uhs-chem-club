@@ -83,9 +83,9 @@ export const STAGES = [
         return result(buildMiss(r, 'V'));
       },
       reward: {
-        log: 'Vanadium is 4s² 3d³, with three unpaired electrons.',
+        log: 'Vanadium is $4s^2\\,3d^3$, with three unpaired electrons.',
         title: 'One Per Orbital',
-        body: 'Two electrons fill 4s, and three go into separate 3d orbitals. Because electrons in the same orbital repel each other, 3d orbitals fill singly before pairing.'
+        body: 'Two electrons fill $4s$, and three go into separate $3d$ orbitals. Because electrons in the same orbital repel each other, $3d$ orbitals fill singly before pairing.'
       }
     };
   })(),
@@ -111,9 +111,9 @@ export const STAGES = [
         return result(buildMiss(r, 'Fe'));
       },
       reward: {
-        log: 'Iron is 4s² 3d⁶, with one paired 3d orbital.',
+        log: 'Iron is $4s^2\\,3d^6$, with one paired $3d$ orbital.',
         title: 'The Sixth Electron Pairs',
-        body: 'Iron has two electrons in 4s and six in 3d. Five fill the 3d orbitals singly, and the sixth forms a pair, giving 4s² 3d⁶.'
+        body: 'Iron has two electrons in $4s$ and six in $3d$. Five fill the $3d$ orbitals singly, and the sixth forms a pair, giving $4s^2\\,3d^6$.'
       }
     };
   })(),
@@ -124,7 +124,7 @@ export const STAGES = [
     title: 'Which Two Leave',
     choice: { slot: 'guess', options: ['g-3d', 'g-4s', 'g-one'] },
     predict: true,
-    prompt: 'When iron loses two electrons to become Fe²⁺, which two leave?',
+    prompt: 'When iron loses two electrons to become $\\ce{Fe^{2+}}$, which two leave?',
     widget,
     table: lodeTable({
       pieces: [
@@ -158,8 +158,8 @@ export const STAGES = [
     const guess = () => GUESS[recall(QUEST_KEY)];
     return {
       id: 's4-fe2',
-      title: 'Making Fe²⁺',
-      get prompt() { const g = guess(); return `Which two electrons leave iron to form Fe²⁺${g ? ` (you predicted ${g})` : ''}?`; },
+      title: 'Making $\\ce{Fe^{2+}}$',
+      get prompt() { const g = guess(); return `Which two electrons leave iron to form $\\ce{Fe^{2+}}$${g ? ` (you predicted ${g})` : ''}?`; },
       widget,
       table: lodeTable({ pieces: [], fixtures: [L.fixture] }),
       hints: [
@@ -177,9 +177,9 @@ export const STAGES = [
         const g = guess();
         const right = recall(QUEST_KEY) === 'g-4s';
         return {
-          log: 'Fe²⁺ is 3d⁶ because the two 4s electrons leave first.',
+          log: '$\\ce{Fe^{2+}}$ is $3d^6$ because the two $4s$ electrons leave first.',
           title: '4s Leaves First',
-          body: `Both 4s electrons leave first because 3d drops below 4s once iron becomes an ion. Fe²⁺ is 3d⁶${g ? (right ? ', matching your prediction' : `, not ${g}`) : ''}.`
+          body: `Both $4s$ electrons leave first because $3d$ drops below $4s$ once iron becomes an ion. $\\ce{Fe^{2+}}$ is $3d^6$${g ? (right ? ', matching your prediction' : `, not ${g}`) : ''}.`
         };
       }
     };
@@ -191,7 +191,7 @@ export const STAGES = [
     return {
       id: 's5-co3',
       title: 'Cobalt(III)',
-      prompt: 'Which three electrons leave cobalt to form cobalt(III), Co³⁺ (the Roman numeral III means +3)?',
+      prompt: 'Which three electrons leave cobalt to form cobalt(III), $\\ce{Co^{3+}}$ (the Roman numeral III means $+3$)?',
       widget,
       table: lodeTable({ pieces: [], fixtures: [L.fixture] }),
       hints: [
@@ -207,9 +207,9 @@ export const STAGES = [
         return result(ionMiss(r, 3));
       },
       reward: {
-        log: 'Co³⁺ is 3d⁶.',
+        log: '$\\ce{Co^{3+}}$ is $3d^6$.',
         title: 'Then From 3d',
-        body: 'Both 4s electrons leave first, followed by one electron from 3d. That leaves Co³⁺ with six 3d electrons (3d⁶), the same as Fe²⁺.'
+        body: 'Both $4s$ electrons leave first, followed by one electron from $3d$. That leaves $\\ce{Co^{3+}}$ with six $3d$ electrons ($3d^6$), the same as $\\ce{Fe^{2+}}$.'
       }
     };
   })(),
@@ -226,7 +226,7 @@ export const STAGES = [
         pieces: ['Mn', 'Fe', 'Co', 'Ni'].map((el, i) => elemCard(`el-${el}`, el, { x: 10 + i * 14, y: 56 })),
         fixtures: [
           L.fixture,
-          plaqueFixture('drum', 'The sealed drum', { x: 22, y: 14 }, ['A 3+ ion', 'Five 3d electrons'], { w: 38 })
+          plaqueFixture('drum', 'The sealed drum', { x: 22, y: 14 }, ['A $3+$ ion', 'Five $3d$ electrons'], { w: 38 })
         ],
         zones: { slots: [L.slot, { id: 'answer', label: 'Answer: drum metal', at: { x: 22, y: 36 }, size: { w: 26, h: 14 } }] }
       }),
@@ -242,9 +242,9 @@ export const STAGES = [
         return { ok: false, msg: `Test ${ELEMENTS[card.props.el].name} on "Load an atom" by removing three electrons and counting how many remain in 3d.` };
       },
       reward: {
-        log: 'The drum holds Fe³⁺.',
-        title: 'Iron(III), Fe³⁺',
-        body: 'Iron (4s² 3d⁶) loses both 4s electrons and one 3d electron, leaving Fe³⁺ (iron(III)) with five unpaired 3d electrons.'
+        log: 'The drum holds $\\ce{Fe^{3+}}$.',
+        title: 'Iron(III), $\\ce{Fe^{3+}}$',
+        body: 'Iron ($4s^2\\,3d^6$) loses both $4s$ electrons and one $3d$ electron, leaving $\\ce{Fe^{3+}}$ (iron(III)) with five unpaired $3d$ electrons.'
       }
     };
   })()

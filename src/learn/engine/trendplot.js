@@ -7,6 +7,7 @@
  */
 
 import { esc } from '../../ui/layout.js';
+import { renderMath } from '../../ui/math.js';
 
 export class TrendPlot {
   /**
@@ -174,13 +175,13 @@ export function pairedReadoutMarkup(left, right) {
   return `
     <div class="lq-paired-readouts">
       <div class="lq-paired-item">
-        <span class="lq-paired-label">${esc(left.label)}</span>
-        <span class="lq-paired-val">${esc(String(left.value))} ${left.unit ? `<small>${esc(left.unit)}</small>` : ''}</span>
+        <span class="lq-paired-label">${renderMath(left.label)}</span>
+        <span class="lq-paired-val">${renderMath(String(left.value))} ${left.unit ? `<small>${renderMath(left.unit)}</small>` : ''}</span>
       </div>
       <div class="lq-paired-sep" aria-hidden="true">&harr;</div>
       <div class="lq-paired-item">
-        <span class="lq-paired-label">${esc(right.label)}</span>
-        <span class="lq-paired-val">${esc(String(right.value))} ${right.unit ? `<small>${esc(right.unit)}</small>` : ''}</span>
+        <span class="lq-paired-label">${renderMath(right.label)}</span>
+        <span class="lq-paired-val">${renderMath(String(right.value))} ${right.unit ? `<small>${renderMath(right.unit)}</small>` : ''}</span>
       </div>
     </div>
   `;

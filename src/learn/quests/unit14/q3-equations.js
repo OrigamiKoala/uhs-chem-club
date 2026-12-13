@@ -64,7 +64,7 @@ function balanceMiss(pk, { Z, A, pA, pZ, capture = false }) {
   const right = pk.Z + pk.N + pA;
   if (right !== A) return `The mass numbers do not balance: left is ${A}, right adds to ${right}.`;
   const rightZ = pk.Z + pZ; const leftZ = capture ? Z - 1 : Z;
-  if (capture) return `The atomic numbers do not balance: left is ${Z} + (−1) = ${leftZ}, right is ${rightZ}.`;
+  if (capture) return `The atomic numbers do not balance: left is $${Z} + (-1) = ${leftZ}$, right is $${rightZ}$.`;
   return `The atomic numbers do not balance: left is ${leftZ}, right adds to ${rightZ}.`;
 }
 function decayCheck({ Z, N, toZ, toN, pA, pZ, capture = false }) {
@@ -85,7 +85,7 @@ export const STAGES = [
     briefing: {
       speaker: SPEAKER,
       see: 'nuclear-notation',
-      parts: [{ title: 'Notation', see: 'nuclear-notation', body: 'In a nuclear equation each nucleus carries its mass number (protons plus neutrons) on top and its atomic number (protons) below, so an alpha particle is ⁴₂He.' }, { title: 'Chart', body: 'On the chart, protons increase to the right and neutrons increase upward.' }],
+      parts: [{ title: 'Notation', see: 'nuclear-notation', body: 'In a nuclear equation each nucleus carries its mass number (protons plus neutrons) on top and its atomic number (protons) below, so an alpha particle is $\\ce{^{4}_{2}He}$.' }, { title: 'Chart', body: 'On the chart, protons increase to the right and neutrons increase upward.' }],
       body: 'On the chart, protons increase to the right and neutrons increase upward.'
     },
     prompt: 'Which nucleus is left when uranium-238 gives off an alpha particle?',
@@ -100,7 +100,7 @@ export const STAGES = [
     reward: {
       log: 'Uranium-238 to thorium-234 and an alpha particle.',
       title: 'Nuclear Equation',
-      body: 'Thorium-234: 238 = 234 + 4 and 92 = 90 + 2. An equation where both mass numbers and atomic numbers balance on each side is a nuclear equation.'
+      body: 'Thorium-234: $238 = 234 + 4$ and $92 = 90 + 2$. An equation where both mass numbers and atomic numbers balance on each side is a nuclear equation.'
     }
   },
 
@@ -143,14 +143,14 @@ export const STAGES = [
     return {
       id: 's3-beta',
       title: 'Inside Beta Decay',
-      briefing: { speaker: SPEAKER, see: 'beta-decay', body: 'A beta particle is a fast electron thrown out of a nucleus, written ⁰₋₁e: mass number 0, charge −1.' },
+      briefing: { speaker: SPEAKER, see: 'beta-decay', body: 'A beta particle is a fast electron thrown out of a nucleus, written $\\ce{^{0}_{-1}e}$: mass number $0$, charge $-1$.' },
       get prompt() { const g = guess(); return `Which nucleus is left when thorium-234 gives off a beta particle?${g ? ` You predicted ${g}.` : ''}`; },
       widget,
       table: decayTable({ Z: 90, N: 144, mode: 'beta', z: [88, 93], n: [140, 145], particle: BETA, nucTitle: 'Thorium-234' }),
       hints: [
         'Watch the ringed particle inside the thorium-234 nucleus as the electron leaves.',
         'Compare the proton and neutron counts before and after decay.',
-        'A beta particle has charge −1 and zero mass number, so balance both numbers accordingly.'
+        'A beta particle has charge $-1$ and zero mass number, so balance both numbers accordingly.'
       ],
       check(state) {
         const pk = chartPick(state.table, 'chart');
@@ -175,14 +175,14 @@ export const STAGES = [
   {
     id: 's4-positron',
     title: 'A Positive Electron',
-    briefing: { speaker: SPEAKER, body: 'A positron is like an electron with a positive charge, written ⁰₊₁e. Nuclei with too many protons can eject one.' },
+    briefing: { speaker: SPEAKER, body: 'A positron is like an electron with a positive charge, written $\\ce{^{0}_{+1}e}$. Nuclei with too many protons can eject one.' },
     prompt: 'Which nucleus is left when fluorine-18 gives off a positron?',
     widget,
     table: decayTable({ Z: 9, N: 9, mode: 'positron', z: [6, 10], n: [7, 11], particle: POSITRON, nucTitle: 'Fluorine-18' }),
     hints: [
       'Watch the ringed particle inside fluorine-18 as the positron leaves.',
       'Compare the proton and neutron counts before and after the positron leaves.',
-      'A positron has charge +1 and zero mass number, so balance both numbers accordingly.'
+      'A positron has charge $+1$ and zero mass number, so balance both numbers accordingly.'
     ],
     check: decayCheck({ Z: 9, N: 9, toZ: 8, toN: 10, pA: 0, pZ: 1 }),
     reward: {
@@ -203,7 +203,7 @@ export const STAGES = [
     hints: [
       'Watch the ringed particle inside beryllium-7 when the inner electron enters.',
       'Compare the proton and neutron counts before and after the electron is captured.',
-      'An electron on the left side adds −1 to the left-side atomic number total.'
+      'An electron on the left side adds $-1$ to the left-side atomic number total.'
     ],
     check: decayCheck({ Z: 4, N: 3, toZ: 3, toN: 4, pA: 0, pZ: 0, capture: true }),
     reward: {
@@ -243,7 +243,7 @@ export const STAGES = [
     briefing: {
       speaker: SPEAKER,
       body: 'Each alpha decay lowers the mass number by 4, while each beta decay raises the atomic number by 1. Step uranium-238 down to lead-206.',
-      worked: ['Uranium-235 to lead-207: mass drops by 235 − 207 = 28', '28 ÷ 4 = 7 alpha decays (protons drop: 92 − 14 = 78)', '82 − 78 = 4 beta decays']
+      worked: ['Uranium-235 to lead-207: mass drops by $235 - 207 = 28$', '$\\frac{28}{4} = 7$ alpha decays (protons drop: $92 - 14 = 78$)', '$82 - 78 = 4$ beta decays']
     },
     prompt: 'Which alpha and beta steps turn uranium-238 into lead-206?',
     widget,

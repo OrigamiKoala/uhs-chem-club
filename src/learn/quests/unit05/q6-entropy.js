@@ -160,7 +160,7 @@ export const STAGES = [
           '4 particles:   1 in 16',
           '10 particles:  1 in 1,024',
           '20 particles:  1 in 1,048,576',
-          '1 mole of gas: 1 in 2^(6×10²³)',
+          '1 mole of gas: 1 in $2^{6 \\times 10^{23}}$',
           '(never happens in the age of the universe)'
         ], { w: 68 })
       ],
@@ -188,14 +188,14 @@ export const STAGES = [
   {
     id: 's3-room',
     title: 'More Ways or Fewer?',
-    briefing: { speaker: SPEAKER, body: 'Entropy (S) tracks how many ways particles can be arranged: more ways means higher entropy, and statistically a system moves toward states with more ways. An entropy change is written ΔS, which is positive when entropy increases.' },
+    briefing: { speaker: SPEAKER, body: 'Entropy ($S$) tracks how many ways particles can be arranged: more ways means higher entropy, and statistically a system moves toward states with more ways. An entropy change is written $\\Delta S$, which is positive when entropy increases.' },
     prompt: 'Which changes increase entropy, and which decrease it?',
     widget,
     table: heatTable({
       pieces: [
         shiftCard('melt', 'Ice melting', { x: 22, y: 13 }, { before: [['solid', 4]], after: [['liquid', 4]] }),
-        shiftCard('lime', 'CaCO₃ → CaO + CO₂', { x: 58, y: 13 }, { before: [['solid', 2]], after: [['solid', 2], ['gas', 2]] }),
-        shiftCard('haber', 'N₂ + 3 H₂ → 2 NH₃', { x: 94, y: 13 }, { before: [['gas', 4]], after: [['gas', 2]] }),
+        shiftCard('lime', '$\\ce{CaCO3 -> CaO + CO2}$', { x: 58, y: 13 }, { before: [['solid', 2]], after: [['solid', 2], ['gas', 2]] }),
+        shiftCard('haber', '$\\ce{N2 + 3 H2 -> 2 NH3}$', { x: 94, y: 13 }, { before: [['gas', 4]], after: [['gas', 2]] }),
         shiftCard('dew', 'Steam condensing', { x: 130, y: 13 }, { before: [['gas', 4]], after: [['liquid', 4]] })
       ],
       zones: {
@@ -227,8 +227,8 @@ export const STAGES = [
     },
     reward: {
       log: 'Freeing particles into liquid or gas increased entropy.',
-      title: 'Entropy and the Sign of ΔS',
-      body: 'Melting and producing gas give particles more possible arrangements, so entropy increases (ΔS > 0). Condensing and consuming gas leave fewer arrangements, so entropy decreases (ΔS < 0).'
+      title: 'Entropy and the Sign of $\\Delta S$',
+      body: 'Melting and producing gas give particles more possible arrangements, so entropy increases ($\\Delta S > 0$). Condensing and consuming gas leave fewer arrangements, so entropy decreases ($\\Delta S < 0$).'
     }
   },
 
@@ -253,7 +253,7 @@ export const STAGES = [
       fixtures: [
         warmFixture('warmer', { x: 38, y: 20 }, { Ts: [10, 30, 50, 70, 90], title: 'Warming liquid water', w: 62, record: false })
       ],
-      zones: { slots: [{ id: 'answer', label: 'Why warming increases S', at: { x: 38, y: 46 }, size: { w: 48, h: 14 } }] }
+      zones: { slots: [{ id: 'answer', label: 'Why warming increases $S$', at: { x: 38, y: 46 }, size: { w: 48, h: 14 } }] }
     }),
     hints: [
       'Turn the Heater dial up and watch both the particle speed and the entropy gained readout.',
@@ -326,7 +326,7 @@ export const STAGES = [
     widget,
     table: heatTable({
       pieces: [
-        note('zero', 'Exactly 0 J/(mol·K)', { x: 28, y: 10 }),
+        note('zero', 'Exactly $0\\text{ J/(mol}\\cdot\\text{K)}$', { x: 28, y: 10 }),
         note('neg', 'A negative number', { x: 75, y: 10 }),
         note('same', 'Different for every element', { x: 122, y: 10 })
       ],
@@ -345,9 +345,9 @@ export const STAGES = [
       return { ok: false, msg: 'At 0 K a perfect crystal has only 1 possible arrangement, which defines the true zero of entropy.' };
     },
     reward: {
-      log: 'A perfect crystal at 0 K has S = 0.',
+      log: 'A perfect crystal at 0 K has $S = 0$.',
       title: 'The Third Law of Thermodynamics',
-      body: 'With one arrangement left, a perfect crystal at 0 K has S = 0: the third law of thermodynamics. Unlike enthalpy, entropy has a true zero.'
+      body: 'With one arrangement left, a perfect crystal at 0 K has $S = 0$: the third law of thermodynamics. Unlike enthalpy, entropy has a true zero.'
     }
   },
 
@@ -358,29 +358,29 @@ export const STAGES = [
     choice: { slot: 'answer', options: ['pmr', 'rmp', 'sum'] },
     briefing: {
       speaker: SPEAKER,
-      body: 'Entropy is a state function: ΔS° depends only on where a reaction starts and ends. Picture cooling the reactants to 0 K, reacting there where no arrangement can change, and warming the products back to 298 K.'
+      body: 'Entropy is a state function: $\\Delta S^\\circ$ depends only on where a reaction starts and ends. Picture cooling the reactants to 0 K, reacting there where no arrangement can change, and warming the products back to 298 K.'
     },
-    prompt: 'Following the path from reactants down to 0 K and back up to products, what is ΔS° for a reaction?',
+    prompt: 'Following the path from reactants down to 0 K and back up to products, what is $\\Delta S^\\circ$ for a reaction?',
     widget,
     table: heatTable({
       pieces: [
-        note('pmr', 'Σ S°(products) − Σ S°(reactants)', { x: 112, y: 14 }),
-        note('rmp', 'Σ S°(reactants) − Σ S°(products)', { x: 112, y: 31 }),
-        note('sum', 'Σ S°(products) + Σ S°(reactants)', { x: 112, y: 48 })
+        note('pmr', '$\\sum S^\\circ(\\text{products}) - \\sum S^\\circ(\\text{reactants})$', { x: 112, y: 14 }),
+        note('rmp', '$\\sum S^\\circ(\\text{reactants}) - \\sum S^\\circ(\\text{products})$', { x: 112, y: 31 }),
+        note('sum', '$\\sum S^\\circ(\\text{products}) + \\sum S^\\circ(\\text{reactants})$', { x: 112, y: 48 })
       ],
       fixtures: [
         plaqueFixture('path', 'The 0 K Detour (State Function)', { x: 38, y: 24 }, [
-          '1. Cool reactants to 0 K:  − Σ S°(reactants)',
-          '2. Rearrange at 0 K:       0  (Nernst theorem)',
-          '3. Warm products to 298 K: + Σ S°(products)'
+          '1. Cool reactants to 0 K:  $-\\sum S^\\circ(\\text{reactants})$',
+          '2. Rearrange at 0 K:       $0$  (Nernst theorem)',
+          '3. Warm products to 298 K: $+\\sum S^\\circ(\\text{products})$'
         ], { w: 68 })
       ],
-      zones: { slots: [{ id: 'answer', label: 'Total ΔS°rxn', at: { x: 38, y: 51 }, size: { w: 50, h: 16 } }] }
+      zones: { slots: [{ id: 'answer', label: 'Total $\\Delta S^\\circ_{\\text{rxn}}$', at: { x: 38, y: 51 }, size: { w: 50, h: 16 } }] }
     }),
     hints: [
       'Read the three steps on the plaque: cooling reactants removes their entropy, reacting at 0 K adds 0, and warming products adds their entropy.',
-      'Add the three steps together: (− Σ S°(reactants)) + 0 + (+ Σ S°(products)).',
-      'On the way down the reactants lose all of their S°, and on the way up the products gain all of theirs.'
+      'Add the three steps together: $(-\\sum S^\\circ(\\text{reactants})) + 0 + (+\\sum S^\\circ(\\text{products}))$.',
+      'On the way down the reactants lose all of their $S^\\circ$, and on the way up the products gain all of theirs.'
     ],
     check(state) {
       const card = Object.values(state.table.pieces).find(p => p.zone === 'slot:answer');
@@ -389,9 +389,9 @@ export const STAGES = [
       return { ok: false, msg: 'Check the signs of the three steps on the plaque: cooling reactants is negative and warming products is positive.' };
     },
     reward: {
-      log: 'The 0 K path gives ΔS° = Σ S°(products) − Σ S°(reactants).',
+      log: 'The 0 K path gives $\\Delta S^\\circ = \\sum S^\\circ(\\text{products}) - \\sum S^\\circ(\\text{reactants})$.',
       title: 'Where the Entropy Formula Comes From',
-      body: 'Cooling the reactants loses their S°, reacting at 0 K changes nothing, and warming the products gains theirs, so ΔS° = S°(products) − S°(reactants).'
+      body: 'Cooling the reactants loses their $S^\\circ$, reacting at 0 K changes nothing, and warming the products gains theirs, so $\\Delta S^\\circ = S^\\circ(\\text{products}) - S^\\circ(\\text{reactants})$.'
     }
   },
 
@@ -401,24 +401,24 @@ export const STAGES = [
     title: 'Entropy From a Table',
     briefing: {
       speaker: SPEAKER,
-      body: 'Now use standard third-law entropies (S° at 298 K) to compute ΔS° = Σ S°(products) − Σ S°(reactants). Remember to multiply each S° by its coefficient in the equation.',
+      body: 'Now use standard third-law entropies ($S^\\circ$ at 298 K) to compute $\\Delta S^\\circ = \\sum S^\\circ(\\text{products}) - \\sum S^\\circ(\\text{reactants})$. Remember to multiply each $S^\\circ$ by its coefficient in the equation.',
       worked: [
-        'N₂(g) + 3 H₂(g) → 2 NH₃(g)',
-        `S° in J/(mol·K): N₂ ${S0('N2(g)')}, H₂ ${S0('H2(g)')}, NH₃ ${S0('NH3(g)')}`,
-        `Products: 2 × ${S0('NH3(g)')} = ${fixed(2 * S0('NH3(g)'), 1)}`,
-        `Reactants: ${S0('N2(g)')} + 3 × ${S0('H2(g)')} = ${fixed(S0('N2(g)') + 3 * S0('H2(g)'), 1)}`,
-        `ΔS° = ${fixed(2 * S0('NH3(g)'), 1)} − ${fixed(S0('N2(g)') + 3 * S0('H2(g)'), 1)} = ${fixed(2 * S0('NH3(g)') - S0('N2(g)') - 3 * S0('H2(g)'), 1)} J/(mol·K)`
+        '$\\ce{N2(g) + 3 H2(g) -> 2 NH3(g)}$',
+        `$S^\\circ$ in $\\text{J/(mol}\\cdot\\text{K)}$: $\\ce{N2}$ ${S0('N2(g)')}, $\\ce{H2}$ ${S0('H2(g)')}, $\\ce{NH3}$ ${S0('NH3(g)')}`,
+        `Products: $2 \\times ${S0('NH3(g)')} = ${fixed(2 * S0('NH3(g)'), 1)}$`,
+        `Reactants: $${S0('N2(g)')} + 3 \\times ${S0('H2(g)')} = ${fixed(S0('N2(g)') + 3 * S0('H2(g)'), 1)}$`,
+        `$\\Delta S^\\circ = ${fixed(2 * S0('NH3(g)'), 1)} - ${fixed(S0('N2(g)') + 3 * S0('H2(g)'), 1)} = ${fixed(2 * S0('NH3(g)') - S0('N2(g)') - 3 * S0('H2(g)'), 1)}\\text{ J/(mol}\\cdot\\text{K)}$`
       ]
     },
-    prompt: 'What is the entropy change (ΔS°) for CaCO₃(s) → CaO(s) + CO₂(g)?',
-    entry: { id: 'dS', label: 'Entropy change ΔS°', unit: 'J/(mol·K)' },
+    prompt: 'What is the entropy change ($\\Delta S^\\circ$) for $\\ce{CaCO3(s) -> CaO(s) + CO2(g)}$?',
+    entry: { id: 'dS', label: 'Entropy change $\\Delta S^\\circ$', unit: '$\\text{J/(mol}\\cdot\\text{K)}$' },
     widget,
     table: heatTable({
       fixtures: [
-        plaqueFixture('s0', 'Standard entropy S°, J/(mol·K)', { x: 46, y: 30 }, [
-          `CaCO₃(s)    ${S0('CaCO3(s)')}`,
-          `CaO(s)    ${S0('CaO(s)')}`,
-          `CO₂(g)    ${S0('CO2(g)')}`
+        plaqueFixture('s0', 'Standard entropy $S^\\circ$, $\\text{J/(mol}\\cdot\\text{K)}$', { x: 46, y: 30 }, [
+          `$\\ce{CaCO3(s)}$    ${S0('CaCO3(s)')}`,
+          `$\\ce{CaO(s)}$    ${S0('CaO(s)')}`,
+          `$\\ce{CO2(g)}$    ${S0('CO2(g)')}`
         ], { w: 72 }),
         rxnFixture('atoms', { x: 116, y: 30 }, { lhs: [[1, 'CaCO₃']], rhs: [[1, 'CaO'], [1, 'CO₂']], w: 52, h: 34 })
       ]
@@ -430,15 +430,15 @@ export const STAGES = [
     ],
     check(state) {
       const v = entryNumber(state.table, 'dS');
-      if (v == null || Number.isNaN(v)) return { ok: false, notYet: true, msg: 'Enter the entropy change in J/(mol·K).' };
+      if (v == null || Number.isNaN(v)) return { ok: false, notYet: true, msg: 'Enter the entropy change in $\\text{J/(mol}\\cdot\\text{K)}$.' };
       if (Math.abs(v - DS_LIME) <= 2) return { ok: true };
-      if (Math.abs(v - (S0('CaO(s)') + S0('CO2(g)'))) <= 3) return { ok: false, msg: `${v} J/(mol·K) is the entropy of the right side alone, leaving CaCO₃ out.` };
-      return { ok: false, msg: `${v} J/(mol·K) is too ${v > DS_LIME ? 'high' : 'low'}; compare the right side of the arrow with the left side.` };
+      if (Math.abs(v - (S0('CaO(s)') + S0('CO2(g)'))) <= 3) return { ok: false, msg: `${v} $\\text{J/(mol}\\cdot\\text{K)}$ is the entropy of the right side alone, leaving $\\ce{CaCO3}$ out.` };
+      return { ok: false, msg: `${v} $\\text{J/(mol}\\cdot\\text{K)}$ is too ${v > DS_LIME ? 'high' : 'low'}; compare the right side of the arrow with the left side.` };
     },
     reward: {
-      log: 'ΔS° for breaking down limestone is +160.2 J/(mol·K).',
-      title: 'ΔS° From the Table',
-      body: 'ΔS° = (38.1 + 213.8) − 91.7 = +160.2 J/(mol·K). Note that ΔS° is measured in joules per kelvin (J/K), not kilojoules.'
+      log: '$\\Delta S^\\circ$ for breaking down limestone is $+160.2\\text{ J/(mol}\\cdot\\text{K)}$.',
+      title: '$\\Delta S^\\circ$ From the Table',
+      body: '$\\Delta S^\\circ = (38.1 + 213.8) - 91.7 = +160.2\\text{ J/(mol}\\cdot\\text{K)}$. Note that $\\Delta S^\\circ$ is measured in joules per kelvin ($\\text{J/K}$), not kilojoules.'
     }
   }
 ];
@@ -452,7 +452,7 @@ export const DEBRIEF = {
   sections: [
     {
       heading: 'What You Found',
-      body: 'Particles spread out because spread-out arrangements vastly outnumber crowded ones, making spreading out statistically overwhelming at real-world scales. Entropy increases from solid to liquid to gas and as warming opens more energy levels. By the Third Law, S = 0 at 0 K, giving ΔS°rxn = Σ S°(products) − Σ S°(reactants).'
+      body: 'Particles spread out because spread-out arrangements vastly outnumber crowded ones, making spreading out statistically overwhelming at real-world scales. Entropy increases from solid to liquid to gas and as warming opens more energy levels. By the Third Law, $S = 0$ at 0 K, giving $\\Delta S^\\circ_{\\text{rxn}} = \\sum S^\\circ(\\text{products}) - \\sum S^\\circ(\\text{reactants})$.'
     }
   ]
 };

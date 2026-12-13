@@ -42,6 +42,7 @@ import { makeCtx } from './lib/ctx-stub.mjs';
 installUiStub();
 
 const { allQuests } = await import('../src/learn/curriculum.js');
+const { stripMath } = await import('../src/ui/math.js');
 const MODEL = await import('../src/learn/table/model.js');
 const SNAP = await import('../src/learn/table/snap.js');
 const RAIL = await import('../src/learn/table/rail.js');
@@ -376,7 +377,12 @@ function checkTableStage(label, stage, solution, misses) {
       for (const p of Object.values(st.pieces).filter(q => !q.hidden)) {
         // A kit that paints its own faces says what each prints (an atom with its symbol withheld prints none).
         const printed = kit.printed ? kit.printed(p, st) : String(p.label);
-        if (printed && !ctx.stats.text.includes(printed)) fail(`${label}: piece "${p.label}" is not drawn at ${w2}x${h2}`);
+        if (!printed) continue;
+        const drawnDirect = ctx.stats.text.includes(printed);
+        const norm = s => s.replace(/[−-]/g, '-').replace(/[()/]/g, '').replace(/\s+/g, '');
+        const drawnMath = !drawnDirect && printed.includes('$')
+          && norm(ctx.stats.text.join('')).includes(norm(stripMath(printed)));
+        if (!drawnDirect && !drawnMath) fail(`${label}: piece "${p.label}" is not drawn at ${w2}x${h2}`);
       }
     }
   }

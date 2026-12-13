@@ -183,9 +183,9 @@ export const STAGES = [
         return { ok: false, msg: t.recorder.tool ? `At ${v} °C the line is not at 0 kPa; check where the extended line crosses zero on the graph.` : 'Record at least two temperatures and press Straightedge to extend the line to 0 kPa.' };
       },
       reward: {
-        log: 'Pressure reaches zero at −273 °C.',
+        log: 'Pressure reaches zero at $-273\\,^\\circ\\text{C}$.',
         title: 'Absolute Zero and Kelvin',
-        body: 'The line hits zero at −273 °C, called absolute zero. The kelvin scale starts there (K = °C + 273), so 27 °C is 300 K.'
+        body: 'The line hits zero at $-273\\,^\\circ\\text{C}$, called absolute zero. The kelvin scale starts there ($\\text{K} = {}^\\circ\\text{C} + 273$), so $27\\,^\\circ\\text{C}$ is $300\\text{ K}$.'
       }
     };
   })(),
@@ -241,7 +241,7 @@ export const STAGES = [
       title: 'Using Boyle\'s Law',
       briefing: {
         speaker: 'Vess',
-        body: 'When a quantity doubles, it is multiplied by a factor of 2; when it halves, it is multiplied by 0.5. At a fixed temperature, pressure × volume stays constant: P₁V₁ = P₂V₂, where ₁ marks the values before the change and ₂ after.'
+        body: 'When a quantity doubles, it is multiplied by a factor of 2; when it halves, it is multiplied by 0.5. At a fixed temperature, $\\text{pressure} \\times \\text{volume}$ stays constant: $P_1 V_1 = P_2 V_2$, where subscript $1$ marks the values before the change and $2$ after.'
       },
       prompt: `If this gas starts at 24 L and is compressed to ${BEYOND} L, by what factor is its pressure multiplied?`,
       entry: { id: 'ans', label: 'Pressure factor', unit: '×' },
@@ -332,9 +332,9 @@ export const STAGES = [
       title: 'Mass and Kinetic Energy',
       briefing: {
         speaker: 'Vess',
-        body: 'Kinetic energy is energy of motion, measured here in zeptojoules (zJ): 10⁻²¹ J, a unit sized for one particle. A particle has more kinetic energy if it is heavier or moving faster.'
+        body: 'Kinetic energy is energy of motion, measured here in zeptojoules (zJ): $10^{-21}\\text{ J}$, a unit sized for one particle. A particle has more kinetic energy if it is heavier or moving faster.'
       },
-      prompt: 'At what temperature do carbon dioxide (CO₂) particles have the same average kinetic energy as helium (He) particles at 300 K?',
+      prompt: 'At what temperature do carbon dioxide ($\\ce{CO2}$) particles have the same average kinetic energy as helium ($\\ce{He}$) particles at 300 K?',
       widget,
       table: gasTable({
         fixtures: [
@@ -381,7 +381,7 @@ export const DEBRIEF = {
   sections: [
     {
       heading: 'Summary',
-      body: 'Gas pressure comes from particles colliding equally with every wall. Compressing a gas increases collisions, cooling slows particles toward absolute zero (−273 °C, or 0 K), and temperature measures average kinetic energy.'
+      body: 'Gas pressure comes from particles colliding equally with every wall. Compressing a gas increases collisions, cooling slows particles toward absolute zero ($-273\\,^\\circ\\text{C}$, or $0\\text{ K}$), and temperature measures average kinetic energy.'
     }
   ]
 };

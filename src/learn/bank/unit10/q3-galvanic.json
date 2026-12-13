@@ -23,7 +23,7 @@
         }
       ],
       "answer": "a",
-      "explanation": "Zinc is the anode: its atoms give up electrons, which travel through the wire to the copper cathode. The zinc beaker gains positive Zn²⁺ ions, so negative ions in the bridge move toward it to keep it balanced."
+      "explanation": "Zinc is the anode: its atoms give up electrons, which travel through the wire to the copper cathode. The zinc beaker gains positive $\\ce{Zn^{2+}}$ ions, so negative ions in the bridge move toward it to keep it balanced."
     },
     {
       "id": "q3-galvanic#b2",
@@ -55,30 +55,30 @@
     "id": "q3-galvanic#w",
     "quest": "q3-galvanic",
     "title": "Balancing Charge in a Running Cell",
-    "setup": "A zinc strip in Zn²⁺ and a nickel strip in Ni²⁺ are joined by a wire and a salt bridge filled with K₂SO₄. Zinc is the anode. While the cell runs, 12 electrons move through the wire.",
+    "setup": "A zinc strip in $\\ce{Zn^{2+}}$ and a nickel strip in $\\ce{Ni^{2+}}$ are joined by a wire and a salt bridge filled with $\\ce{K2SO4}$. Zinc is the anode. While the cell runs, 12 electrons move through the wire.",
     "steps": [
       {
-        "say": "Each zinc atom gives up 2 electrons. How many Zn²⁺ ions form at the anode?",
+        "say": "Each zinc atom gives up 2 electrons. How many $\\ce{Zn^{2+}}$ ions form at the anode?",
         "kind": "number",
         "answer": 6,
         "calc": "12/2",
         "unit": "ions",
         "tol": 0.01,
         "hint": "Divide the electrons that left by the electrons each atom loses.",
-        "explain": "12 electrons ÷ 2 electrons for each atom = 6 Zn²⁺ ions."
+        "explain": "$\\frac{12\\,\\text{electrons}}{2\\,\\text{electrons}}$ for each atom = 6 $\\ce{Zn^{2+}}$ ions."
       },
       {
-        "say": "Each Ni²⁺ ion gains 2 electrons at the cathode. How many Ni²⁺ ions are used up?",
+        "say": "Each $\\ce{Ni^{2+}}$ ion gains 2 electrons at the cathode. How many $\\ce{Ni^{2+}}$ ions are used up?",
         "kind": "number",
         "answer": 6,
         "calc": "12/2",
         "unit": "ions",
         "tol": 0.01,
         "hint": "The same 12 electrons arrive at the cathode.",
-        "explain": "12 electrons ÷ 2 electrons for each ion = 6 Ni²⁺ ions."
+        "explain": "$\\frac{12\\,\\text{electrons}}{2\\,\\text{electrons}}$ for each ion = 6 $\\ce{Ni^{2+}}$ ions."
       },
       {
-        "say": "Each Zn²⁺ carries 2 units of positive charge. How many units of positive charge does the zinc beaker gain?",
+        "say": "Each $\\ce{Zn^{2+}}$ carries 2 units of positive charge. How many units of positive charge does the zinc beaker gain?",
         "kind": "number",
         "answer": 12,
         "calc": "6*2",
@@ -88,7 +88,7 @@
         "explain": "6 ions × 2 units = 12 units of positive charge."
       },
       {
-        "say": "Which way do the SO₄²⁻ ions in the bridge move?",
+        "say": "Which way do the $\\ce{SO4^{2-}}$ ions in the bridge move?",
         "kind": "choice",
         "options": [
           {
@@ -109,24 +109,24 @@
         "explain": "The zinc beaker gains positive charge, so negative ions move toward it."
       },
       {
-        "say": "Each SO₄²⁻ carries 2 units of negative charge. How many SO₄²⁻ ions reach the zinc beaker?",
+        "say": "Each $\\ce{SO4^{2-}}$ carries 2 units of negative charge. How many $\\ce{SO4^{2-}}$ ions reach the zinc beaker?",
         "kind": "number",
         "answer": 6,
         "calc": "12/2",
         "unit": "ions",
         "tol": 0.01,
         "hint": "Divide the positive charge to cancel by the charge on each ion.",
-        "explain": "12 units ÷ 2 units for each ion = 6 SO₄²⁻ ions."
+        "explain": "$\\frac{12\\,\\text{units}}{2\\,\\text{units}}$ for each ion = 6 $\\ce{SO4^{2-}}$ ions."
       },
       {
-        "say": "The nickel beaker lost 6 Ni²⁺ ions. Each K⁺ carries 1 unit. How many K⁺ ions reach the nickel beaker?",
+        "say": "The nickel beaker lost 6 $\\ce{Ni^{2+}}$ ions. Each $\\ce{K+}$ carries 1 unit. How many $\\ce{K+}$ ions reach the nickel beaker?",
         "kind": "number",
         "answer": 12,
         "calc": "6*2/1",
         "unit": "ions",
         "tol": 0.01,
-        "hint": "Find the positive charge that left, then divide by the charge on each K⁺.",
-        "explain": "6 ions × 2 units = 12 units lost, so 12 K⁺ ions arrive."
+        "hint": "Find the positive charge that left, then divide by the charge on each $\\ce{K+}$.",
+        "explain": "6 ions × 2 units = 12 units lost, so 12 $\\ce{K+}$ ions arrive."
       }
     ],
     "finish": "Every electron that leaves through the wire is matched by one unit of charge moving through the bridge: negative ions toward the anode beaker, positive ions toward the cathode beaker."

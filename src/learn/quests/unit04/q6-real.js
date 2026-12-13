@@ -149,8 +149,8 @@ export const STAGES = [
     return {
       title: 'Deviations from Ideal Behavior',
       choice: { slot: 'answer', options: ['attractions', 'volume', 'none'] },
-      briefing: 'A 0.5 L cylinder holds 1 mol of CO₂ starting at 250 K. Dashed lines join a particle about to hit a wall to the neighbours pulling it back.',
-      prompt: 'Why does cold CO₂ at 250 K read lower pressure than the ideal gas law predicts?',
+      briefing: 'A 0.5 L cylinder holds 1 mol of $\\ce{CO2}$ starting at 250 K. Dashed lines join a particle about to hit a wall to the neighbours pulling it back.',
+      prompt: 'Why does cold $\\ce{CO2}$ at 250 K read lower pressure than the ideal gas law predicts?',
       widget,
       table: gasTable({
         pieces: answerCards(COLD_CARDS),
@@ -174,7 +174,7 @@ export const STAGES = [
       reward: {
         log: 'Cold, pressure reads below the law; hot and cramped, above.',
         title: 'Ideal Gas and Real Gas',
-        body: 'An ideal gas follows PV = nRT; a real gas deviates. At 250 K, attractions between CO₂ particles lower pressure, while at 900 K size and attractions nearly cancel.'
+        body: 'An ideal gas follows $PV = nRT$; a real gas deviates. At 250 K, attractions between $\\ce{CO2}$ particles lower pressure, while at 900 K size and attractions nearly cancel.'
       }
     };
   })(),

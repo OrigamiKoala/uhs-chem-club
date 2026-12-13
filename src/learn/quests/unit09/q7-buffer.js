@@ -238,7 +238,7 @@ export const STAGES = [
   {
     id: 's5-hh',
     title: 'The pH of a Mixture',
-    briefing: 'When a buffer has equal amounts of weak acid and conjugate base, pH = pKa. More generally, pH = pKa + log(base ÷ acid)—the Henderson–Hasselbalch equation.',
+    briefing: 'When a buffer has equal amounts of weak acid and conjugate base, $\\text{pH} = \\text{p}K_a$. More generally, $\\text{pH} = \\text{p}K_a + \\log\\frac{\\text{base}}{\\text{acid}}$—the Henderson–Hasselbalch equation.',
     prompt: 'What is the pH of the unmetered flask (to one decimal place)?',
     widget,
     entry: { id: 'ph', label: 'pH', unit: '' },
@@ -247,13 +247,13 @@ export const STAGES = [
       const b = flaskAt('f2', 70, 1, { title: '10 acetic acid, 100 acetate', ...REF2, pour: false, showCounts: true });
       const c = flaskAt('f3', 116, 1, { title: 'No meter', ...TYPED, pour: false, meter: false, showCounts: true });
       return phTable({
-        fixtures: [a.fixture, b.fixture, c.fixture, plaqueFixture('plate', 'Acetic acid', { x: 164, y: 14 }, [`pKa ${fmt(PLATE_PKA, 2)}`], { w: 36 })]
+        fixtures: [a.fixture, b.fixture, c.fixture, plaqueFixture('plate', 'Acetic acid', { x: 164, y: 14 }, [`$\\text{p}K_a = ${fmt(PLATE_PKA, 2)}$`], { w: 36 })]
       }, { w: 186, h: 52 });
     })(),
     hints: [
       'Look at the particle counts and pH readings on the two metered flasks.',
-      'Look at the ratio of acetate to acetic acid in each flask and how it shifts the pH from pKa.',
-      'Use pH = pKa + log(acetate ÷ acetic acid) in Calc.'
+      'Look at the ratio of acetate to acetic acid in each flask and how it shifts the pH from $\\text{p}K_a$.',
+      'Use $\\text{pH} = \\text{p}K_a + \\log\\frac{\\text{acetate}}{\\text{acetic acid}}$ in Calc.'
     ],
     check(state) {
       const v = entryNumber(state.table, 'ph');
@@ -268,9 +268,9 @@ export const STAGES = [
     get reward() {
       const lg = Math.log10(TYPED.a / TYPED.ha);
       return {
-        log: 'The pH is the pKa plus the log of acetate over acetic acid.',
+        log: 'The pH is the $\\text{p}K_a$ plus the log of acetate over acetic acid.',
         title: 'Henderson–Hasselbalch',
-        body: `With 3 times as much acetate as acetic acid, the pH sits ${fmt(lg, 2)} above pKa (${fmt(PLATE_PKA, 2)}) at ${fmt(ph(TYPED.ha, TYPED.a), 2)}. This rule, pH = pKa + log(base ÷ acid), is the Henderson–Hasselbalch equation.`
+        body: `With 3 times as much acetate as acetic acid, the pH sits ${fmt(lg, 2)} above $\\text{p}K_a$ (${fmt(PLATE_PKA, 2)}) at ${fmt(ph(TYPED.ha, TYPED.a), 2)}. This rule, $\\text{pH} = \\text{p}K_a + \\log\\frac{\\text{base}}{\\text{acid}}$, is the Henderson–Hasselbalch equation.`
       };
     }
   },
@@ -281,22 +281,22 @@ export const STAGES = [
     title: 'Making a Target pH',
     briefing: {
       speaker: 'Vess',
-      body: 'To solve pH = pKa + log(base ÷ acid) backwards, find how far the target pH sits from pKa, then raise 10 to that power.'
+      body: 'To solve $\\text{pH} = \\text{p}K_a + \\log\\frac{\\text{base}}{\\text{acid}}$ backwards, find how far the target pH sits from $\\text{p}K_a$, then raise 10 to that power.'
     },
     prompt: `What decimal ratio of acetate to acetic acid gives a pH of ${fmt(TARGET, 2)}?`,
     widget,
-    entry: { id: 'ratio', label: 'Acetate ÷ acetic acid (decimal)', unit: '' },
+    entry: { id: 'ratio', label: '$\\frac{\\text{acetate}}{\\text{acetic acid}}$ (decimal)', unit: '' },
     table: (() => {
       const a = flaskAt('f1', 24, 1, { title: '100 acetic acid, 100 acetate', ...REF1, pour: false, showCounts: true });
       const b = flaskAt('f2', 70, 1, { title: '10 acetic acid, 100 acetate', ...REF2, pour: false, showCounts: true });
       return phTable({
-        fixtures: [a.fixture, b.fixture, plaqueFixture('plate', 'Acetic acid', { x: 120, y: 14 }, [`pKa ${fmt(PLATE_PKA, 2)}`, `Target pH ${fmt(TARGET, 2)}`], { w: 40 })]
+        fixtures: [a.fixture, b.fixture, plaqueFixture('plate', 'Acetic acid', { x: 120, y: 14 }, [`$\\text{p}K_a = ${fmt(PLATE_PKA, 2)}$`, `Target pH ${fmt(TARGET, 2)}`], { w: 40 })]
       }, { w: 150, h: 52 });
     })(),
     hints: [
-      'Look at the pKa and target pH on the plate alongside the two reference flasks.',
-      'Since the target pH is below pKa, you need less acetate than acetic acid (a ratio below 1).',
-      'Subtract pKa from the target pH, then raise 10 to that power to get the ratio.'
+      'Look at the $\\text{p}K_a$ and target pH on the plate alongside the two reference flasks.',
+      'Since the target pH is below $\\text{p}K_a$, you need less acetate than acetic acid (a ratio below 1).',
+      'Subtract $\\text{p}K_a$ from the target pH, then raise 10 to that power to get the ratio.'
     ],
     check(state) {
       const v = entryNumber(state.table, 'ratio');
@@ -309,9 +309,9 @@ export const STAGES = [
     get reward() {
       const r = Math.pow(10, TARGET - PLATE_PKA);
       return {
-        log: 'The ratio comes from the distance below the pKa.',
+        log: 'The ratio comes from the distance below the $\\text{p}K_a$.',
         title: 'Working Backwards',
-        body: `pH ${fmt(TARGET, 2)} is ${fmt(PLATE_PKA - TARGET, 2)} below pKa, so acetate ÷ acetic acid = 10^(−${fmt(PLATE_PKA - TARGET, 2)}) ≈ ${fmt(r, 2)}.`
+        body: `pH ${fmt(TARGET, 2)} is ${fmt(PLATE_PKA - TARGET, 2)} below $\\text{p}K_a$, so $\\frac{\\text{acetate}}{\\text{acetic acid}} = 10^{-${fmt(PLATE_PKA - TARGET, 2)}} \\approx ${fmt(r, 2)}$.`
       };
     }
   },
@@ -354,42 +354,42 @@ export const STAGES = [
   {
     id: 's8-half-equiv',
     title: 'Halfway to Equivalence',
-    briefing: 'When a weak acid (HA) meets half as many moles of strong base (OH⁻), half the HA becomes its conjugate base A⁻, forming a buffer with [HA] = [A⁻] and pH = pKa.',
-    prompt: 'What is the pH when 50 particles of NaOH (5 pours) are added to 100 particles of CH₃COOH?',
+    briefing: 'When a weak acid ($\\ce{HA}$) meets half as many moles of strong base ($\\ce{OH-}$), half the $\\ce{HA}$ becomes its conjugate base $\\ce{A-}$, forming a buffer with $[\\ce{HA}] = [\\ce{A-}]$ and $\\text{pH} = \\text{p}K_a$.',
+    prompt: 'What is the pH when 50 particles of $\\ce{NaOH}$ (5 pours) are added to 100 particles of $\\ce{CH3COOH}$?',
     widget,
     entry: { id: 'ph', label: 'pH at 2:1 ratio', unit: '' },
     table: (() => {
-      const f = flaskAt('fm', 26, 1, { title: 'CH₃COOH (100 particles)', ha: 100, a: 0, reagent: 'base', meter: false, showCounts: true });
+      const f = flaskAt('fm', 26, 1, { title: '$\\ce{CH3COOH}$ (100 particles)', ha: 100, a: 0, reagent: 'base', meter: false, showCounts: true });
       return phTable({
         fixtures: [
           f.fixture,
-          plaqueFixture('plate', 'Acetic acid', { x: 86, y: 14 }, [`pKa ${fmt(PLATE_PKA, 2)}`, '1 pour = 10 particles NaOH'], { w: 54 })
+          plaqueFixture('plate', 'Acetic acid', { x: 86, y: 14 }, [`$\\text{p}K_a = ${fmt(PLATE_PKA, 2)}$`, '1 pour = 10 particles $\\ce{NaOH}$'], { w: 54 })
         ]
       }, { w: 124, h: 52 });
     })(),
     hints: [
-      'Watch the CH₃COOH and CH₃COO⁻ counts in the window after 5 pours of NaOH.',
-      'Compare the acetic acid and acetate counts in the window with the pKa on the plate.',
-      'When [HA] = [A⁻], log([A⁻]/[HA]) = 0, so Henderson–Hasselbalch gives pH = pKa.'
+      'Watch the $\\ce{CH3COOH}$ and $\\ce{CH3COO-}$ counts in the window after 5 pours of $\\ce{NaOH}$.',
+      'Compare the acetic acid and acetate counts in the window with the $\\text{p}K_a$ on the plate.',
+      'When $[\\ce{HA}] = [\\ce{A-}]$, $\\log\\frac{[\\ce{A-}]}{[\\ce{HA}]} = 0$, so Henderson–Hasselbalch gives $\\text{pH} = \\text{p}K_a$.'
     ],
     check(state) {
       const r = mixRead(state.table, 'fm');
-      if (r.nb === 0) return { ok: false, notYet: true, msg: 'Pour 50 particles of NaOH (5 pours) first.' };
-      if (r.nb === 10) return { ok: false, msg: '10 pours is a 1:1 ratio (equivalence), where all CH₃COOH becomes CH₃COO⁻ (pH 8.72); the prompt asks for 2:1.' };
-      if (r.nb !== 5) return { ok: false, msg: `You poured ${r.nb * PER} particles of NaOH (${r.nb} pours); 50 particles (5 pours) gives a 2:1 ratio with 100 particles of CH₃COOH.` };
+      if (r.nb === 0) return { ok: false, notYet: true, msg: 'Pour 50 particles of $\\ce{NaOH}$ (5 pours) first.' };
+      if (r.nb === 10) return { ok: false, msg: '10 pours is a 1:1 ratio (equivalence), where all $\\ce{CH3COOH}$ becomes $\\ce{CH3COO-}$ (pH 8.72); the prompt asks for 2:1.' };
+      if (r.nb !== 5) return { ok: false, msg: `You poured ${r.nb * PER} particles of $\\ce{NaOH}$ (${r.nb} pours); 50 particles (5 pours) gives a 2:1 ratio with 100 particles of $\\ce{CH3COOH}$.` };
       const v = entryNumber(state.table, 'ph');
       if (!Number.isFinite(v)) return { ok: false, notYet: true, msg: 'Type the pH in the field.' };
       const want = ph(50, 50);
       if (Math.abs(v - want) <= TOL_PH) return { ok: true };
-      if (Math.abs(v - 7) <= 0.1) return { ok: false, msg: 'At 2:1, equal amounts of CH₃COOH and CH₃COO⁻ form a buffer; the pH equals pKa, not 7.00.' };
-      if (Math.abs(v - 8.72) <= 0.1) return { ok: false, msg: '8.72 is the pH at equivalence (1:1, all CH₃COO⁻), not at the 2:1 buffer.' };
-      return { ok: false, msg: `${fmt(v, 2)} does not match a 50:50 buffer of CH₃COOH and CH₃COO⁻ with pKa ${fmt(PLATE_PKA, 2)}.` };
+      if (Math.abs(v - 7) <= 0.1) return { ok: false, msg: 'At 2:1, equal amounts of $\\ce{CH3COOH}$ and $\\ce{CH3COO-}$ form a buffer; the pH equals $\\text{p}K_a$, not 7.00.' };
+      if (Math.abs(v - 8.72) <= 0.1) return { ok: false, msg: '8.72 is the pH at equivalence (1:1, all $\\ce{CH3COO-}$), not at the 2:1 buffer.' };
+      return { ok: false, msg: `${fmt(v, 2)} does not match a 50:50 buffer of $\\ce{CH3COOH}$ and $\\ce{CH3COO-}$ with $\\text{p}K_a$ ${fmt(PLATE_PKA, 2)}.` };
     },
     get reward() {
       return {
-        log: `A 2:1 weak-acid to strong-base mixture formed a buffer at pH = pKa (${fmt(PLATE_PKA, 2)}).`,
+        log: `A 2:1 weak-acid to strong-base mixture formed a buffer at $\\text{pH} = \\text{p}K_a$ (${fmt(PLATE_PKA, 2)}).`,
         title: 'Halfway to Equivalence',
-        body: `With 2:1 CH₃COOH to NaOH, half the acid became CH₃COO⁻, giving [HA] = [A⁻] and pH = pKa = ${fmt(PLATE_PKA, 2)}.`
+        body: `With 2:1 $\\ce{CH3COOH}$ to $\\ce{NaOH}$, half the acid became $\\ce{CH3COO-}$, giving $[\\ce{HA}] = [\\ce{A-}]$ and $\\text{pH} = \\text{p}K_a = ${fmt(PLATE_PKA, 2)}$.`
       };
     }
   }

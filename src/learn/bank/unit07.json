@@ -46,7 +46,7 @@
     {
       "id": "boss-golem#4",
       "quest": "boss-golem",
-      "question": "In the combustion 2 H₂ + O₂ → 2 H₂O, how many grams of water form from 4.0 g H₂ and 32.0 g O₂?",
+      "question": "In the combustion $\\ce{2 H2 + O2 -> 2 H2O}$, how many grams of water form from 4.0 g $\\ce{H2}$ and 32.0 g $\\ce{O2}$?",
       "options": [
         {
           "id": "a",
@@ -67,7 +67,7 @@
     {
       "id": "q6-stoich#e1",
       "quest": "q6-stoich",
-      "question": "Pure CaCO₃ is 40.0% calcium by mass. An impure limestone sample with inert impurities measures 32.0% calcium by mass. What is the percent purity of CaCO₃ in the sample?",
+      "question": "Pure $\\ce{CaCO3}$ is 40.0% calcium by mass. An impure limestone sample with inert impurities measures 32.0% calcium by mass. What is the percent purity of $\\ce{CaCO3}$ in the sample?",
       "options": [
         {
           "id": "a",
@@ -83,7 +83,7 @@
         }
       ],
       "answer": "a",
-      "explanation": "Because the impurities contain no calcium, purity equals (32.0% / 40.0%) × 100% = 80.0%."
+      "explanation": "Because the impurities contain no calcium, purity equals $\\left(\\frac{32.0\\%}{40.0\\%}\\right)$ × 100% = 80.0%."
     }
   ],
   "bench": {
@@ -92,7 +92,7 @@
         {
           "id": "boss-golem#b1",
           "quest": "boss-golem",
-          "question": "N₂ + 3 H₂ → 2 NH₃. What mass of ammonia (17.0 g/mol) forms from 6.0 g of hydrogen (2.0 g/mol) with plenty of nitrogen?",
+          "question": "$\\ce{N2 + 3 H2 -> 2 NH3}$. What mass of ammonia (17.0 g/mol) forms from 6.0 g of hydrogen (2.0 g/mol) with plenty of nitrogen?",
           "options": [
             {
               "id": "a",
@@ -112,7 +112,7 @@
             }
           ],
           "answer": "a",
-          "explanation": "6.0 g of H₂ is 3.0 mol. The ratio is 3 H₂ to 2 NH₃, so 3.0 mol gives 2.0 mol of NH₃, which is 2.0 x 17.0 = 34 g."
+          "explanation": "6.0 g of $\\ce{H2}$ is 3.0 mol. The ratio is 3 $\\ce{H2}$ to 2 $\\ce{NH3}$, so 3.0 mol gives 2.0 mol of $\\ce{NH3}$, which is 2.0 x 17.0 = 34 g."
         },
         {
           "id": "boss-golem#b2",
@@ -137,14 +137,14 @@
             }
           ],
           "answer": "c",
-          "explanation": "Percent yield = actual / theoretical x 100 = 15.0 / 20.0 x 100 = 75.0%."
+          "explanation": "Percent yield = actual / theoretical x 100 = $\\frac{15.0}{20.0}$ x 100 = 75.0%."
         }
       ],
       "worked": {
         "id": "boss-golem#w",
         "quest": "boss-golem",
         "title": "Burning Hydrogen with Oxygen to Spare, or Not",
-        "setup": "A reaction vessel holds 6.0 g of hydrogen (2.0 g/mol) and 32.0 g of oxygen (32.0 g/mol). They react by 2 H₂ + O₂ → 2 H₂O (18.0 g/mol). Only 30.6 g of water is collected. Find the limiting reactant, the amount left over and the percent yield.",
+        "setup": "A reaction vessel holds 6.0 g of hydrogen (2.0 g/mol) and 32.0 g of oxygen (32.0 g/mol). They react by $\\ce{2 H2 + O2 -> 2 H2O}$ (18.0 g/mol). Only 30.6 g of water is collected. Find the limiting reactant, the amount left over and the percent yield.",
         "steps": [
           {
             "say": "How many moles of hydrogen are there?",
@@ -153,7 +153,7 @@
             "calc": "6.0/2.0",
             "unit": "mol",
             "hint": "Mass / molar mass.",
-            "explain": "6.0 / 2.0 = 3.0 mol."
+            "explain": "$\\frac{6.0}{2.0}$ = 3.0 mol."
           },
           {
             "say": "How many moles of oxygen are there?",
@@ -162,7 +162,7 @@
             "calc": "32.0/32.0",
             "unit": "mol",
             "hint": "Mass / molar mass.",
-            "explain": "32.0 / 32.0 = 1.0 mol."
+            "explain": "$\\frac{32.0}{32.0}$ = 1.0 mol."
           },
           {
             "say": "Which reactant runs out first?",
@@ -195,7 +195,7 @@
             "answer": 2,
             "calc": "1.0*2",
             "unit": "mol",
-            "hint": "The ratio is 1 O₂ to 2 H₂O.",
+            "hint": "The ratio is 1 $\\ce{O2}$ to 2 $\\ce{H2O}$.",
             "explain": "1.0 mol of oxygen gives 2.0 mol of water."
           },
           {
@@ -223,7 +223,7 @@
             "calc": "30.6/36.0*100",
             "unit": "%",
             "hint": "Actual divided by theoretical, times 100.",
-            "explain": "30.6 / 36.0 x 100 = 85.0%."
+            "explain": "$\\frac{30.6}{36.0}$ x 100 = 85.0%."
           }
         ],
         "finish": "Convert to moles, find which reactant runs out, and that sets the theoretical yield. Actual divided by theoretical is the percent yield."
@@ -234,7 +234,7 @@
         {
           "id": "q6-stoich#b1",
           "quest": "q6-stoich",
-          "question": "N₂ + 3 H₂ → 2 NH₃. How many grams of ammonia can 14.0 g of nitrogen make with plenty of hydrogen? (N 14.0, H 1.0)",
+          "question": "$\\ce{N2 + 3 H2 -> 2 NH3}$. How many grams of ammonia can 14.0 g of nitrogen make with plenty of hydrogen? (N 14.0, H 1.0)",
           "options": [
             {
               "id": "a",
@@ -254,7 +254,7 @@
             }
           ],
           "answer": "b",
-          "explanation": "14.0 g of N₂ (28.0 g/mol) is 0.500 mol. The equation makes 2 mol of NH₃ for each mol of N₂, so 1.00 mol, and 1.00 mol of NH₃ (17.0 g/mol) weighs 17.0 g."
+          "explanation": "14.0 g of $\\ce{N2}$ (28.0 g/mol) is 0.500 mol. The equation makes 2 mol of $\\ce{NH3}$ for each mol of $\\ce{N2}$, so 1.00 mol, and 1.00 mol of $\\ce{NH3}$ (17.0 g/mol) weighs 17.0 g."
         },
         {
           "id": "q6-stoich#b2",
@@ -279,14 +279,14 @@
             }
           ],
           "answer": "c",
-          "explanation": "Percent yield = actual / theoretical × 100 = 3.6 / 4.5 × 100 = 80.0%."
+          "explanation": "Percent yield = actual / theoretical × 100 = $\\frac{3.6}{4.5}$ × 100 = 80.0%."
         }
       ],
       "worked": {
         "id": "q6-stoich#w",
         "quest": "q6-stoich",
         "title": "Aluminium Burning in Oxygen",
-        "setup": "4 Al + 3 O₂ → 2 Al₂O₃. A reaction vessel is fed 5.4 g of aluminium and 9.6 g of oxygen. Find the mass of Al₂O₃ made and the oxygen left over. (Al 27.0, O 16.0)",
+        "setup": "$\\ce{4 Al + 3 O2 -> 2 Al2O3}$. A reaction vessel is fed 5.4 g of aluminium and 9.6 g of oxygen. Find the mass of $\\ce{Al2O3}$ made and the oxygen left over. (Al 27.0, O 16.0)",
         "steps": [
           {
             "say": "How many moles of aluminium are fed?",
@@ -295,16 +295,16 @@
             "calc": "5.4/27.0",
             "unit": "mol",
             "hint": "Moles = mass / molar mass.",
-            "explain": "5.4 g / 27.0 g/mol = 0.200 mol."
+            "explain": "$\\frac{5.4\\,\\text{g}}{27.0\\,\\text{g/\\text{mol}}}$ = 0.200 mol."
           },
           {
-            "say": "How many moles of oxygen, O₂, are fed?",
+            "say": "How many moles of oxygen, $\\ce{O2}$, are fed?",
             "kind": "number",
             "answer": 0.3,
             "calc": "9.6/32.0",
             "unit": "mol",
-            "hint": "O₂ is two oxygen atoms, 32.0 g/mol.",
-            "explain": "9.6 g / 32.0 g/mol = 0.300 mol."
+            "hint": "$\\ce{O2}$ is two oxygen atoms, 32.0 g/mol.",
+            "explain": "$\\frac{9.6\\,\\text{g}}{32.0\\,\\text{g/\\text{mol}}}$ = 0.300 mol."
           },
           {
             "say": "Which reactant runs out first?",
@@ -325,26 +325,26 @@
             ],
             "answer": "a",
             "hint": "Divide each amount in moles by its coefficient and compare.",
-            "explain": "Aluminium gives 0.200 / 4 = 0.050 and oxygen 0.300 / 3 = 0.100, so aluminium is used up first."
+            "explain": "Aluminium gives $\\frac{0.200}{4}$ = 0.050 and oxygen $\\frac{0.300}{3}$ = 0.100, so aluminium is used up first."
           },
           {
-            "say": "How many moles of Al₂O₃ form?",
+            "say": "How many moles of $\\ce{Al2O3}$ form?",
             "kind": "number",
             "answer": 0.1,
             "calc": "0.200*2/4",
             "unit": "mol",
-            "hint": "Use the 4 : 2 ratio of aluminium to Al₂O₃.",
-            "explain": "0.200 mol Al × 2/4 = 0.100 mol Al₂O₃."
+            "hint": "Use the 4 : 2 ratio of aluminium to $\\ce{Al2O3}$.",
+            "explain": "0.200 mol Al × 2/4 = 0.100 mol $\\ce{Al2O3}$."
           },
           {
-            "say": "What mass of Al₂O₃ (102.0 g/mol) is that?",
+            "say": "What mass of $\\ce{Al2O3}$ (102.0 g/mol) is that?",
             "kind": "number",
             "answer": 10.2,
             "calc": "0.100*102.0",
             "unit": "g",
             "tol": 0.005,
             "hint": "Mass = moles × molar mass.",
-            "explain": "0.100 mol × 102.0 g/mol = 10.2 g."
+            "explain": "$0.100\\,\\text{mol} \\times 102.0\\,\\text{g/\\text{mol}}$ = 10.2 g."
           },
           {
             "say": "How many grams of oxygen are left over?",
@@ -353,8 +353,8 @@
             "calc": "(0.300-0.200*3/4)*32.0",
             "unit": "g",
             "tol": 0.01,
-            "hint": "Oxygen used = 0.200 × 3/4 mol; subtract it from what was fed.",
-            "explain": "Used 0.150 mol, left 0.150 mol × 32.0 g/mol = 4.8 g."
+            "hint": "Oxygen used = $0.200 \\times 3$/4 mol; subtract it from what was fed.",
+            "explain": "Used 0.150 mol, left $0.150\\,\\text{mol} \\times 32.0\\,\\text{g/\\text{mol}}$ = 4.8 g."
           }
         ],
         "finish": "Change grams to moles, find which reactant runs out, use the mole ratio from that one, and change back to grams."
@@ -365,32 +365,32 @@
         {
           "id": "q4-balance#b1",
           "quest": "q4-balance",
-          "question": "Which equation balances H₂ + O₂ → H₂O without changing any substance?",
+          "question": "Which equation balances $\\ce{H2 + O2 -> H2O}$ without changing any substance?",
           "options": [
             {
               "id": "a",
-              "label": "H₂ + O₂ → H₂O₂"
+              "label": "$\\ce{H2 + O2 -> H2O2}$"
             },
             {
               "id": "b",
-              "label": "2 H₂ + O₂ → 2 H₂O"
+              "label": "$\\ce{2 H2 + O2 -> 2 H2O}$"
             },
             {
               "id": "c",
-              "label": "H₂ + O → H₂O"
+              "label": "$\\ce{H2 + O -> H2O}$"
             },
             {
               "id": "d",
-              "label": "H₂ + 2 O₂ → H₂O"
+              "label": "$\\ce{H2 + 2 O2 -> H2O}$"
             }
           ],
           "answer": "b",
-          "explanation": "2 H₂ + O₂ → 2 H₂O has 4 H and 2 O on each side. The other three change a formula (H₂O₂ or O) or leave the atoms unequal, and a small number inside a formula is part of what the substance is."
+          "explanation": "$\\ce{2 H2 + O2 -> 2 H2O}$ has 4 H and 2 O on each side. The other three change a formula ($\\ce{H2O2}$ or O) or leave the atoms unequal, and a small number inside a formula is part of what the substance is."
         },
         {
           "id": "q4-balance#b2",
           "quest": "q4-balance",
-          "question": "In 4 Fe + 3 O₂ → 2 Fe₂O₃, how many oxygen atoms are on each side of the arrow?",
+          "question": "In $\\ce{4 Fe + 3 O2 -> 2 Fe2O3}$, how many oxygen atoms are on each side of the arrow?",
           "options": [
             {
               "id": "a",
@@ -410,51 +410,51 @@
             }
           ],
           "answer": "b",
-          "explanation": "3 O₂ is 3 × 2 = 6 oxygen atoms on the left, and 2 Fe₂O₃ is 2 × 3 = 6 on the right. The iron agrees too: 4 on each side."
+          "explanation": "3 $\\ce{O2}$ is $3 \\times 2$ = 6 oxygen atoms on the left, and 2 $\\ce{Fe2O3}$ is $2 \\times 3$ = 6 on the right. The iron agrees too: 4 on each side."
         }
       ],
       "worked": {
         "id": "q4-balance#w",
         "quest": "q4-balance",
         "title": "Ethane Burning in Oxygen",
-        "setup": "Balance C₂H₆ + O₂ → CO₂ + H₂O. Start with the atoms that appear in only one substance on each side, and keep oxygen for last.",
+        "setup": "Balance $\\ce{C2H6 + O2 -> CO2 + H2O}$. Start with the atoms that appear in only one substance on each side, and keep oxygen for last.",
         "steps": [
           {
-            "say": "One C₂H₆ holds 2 carbon atoms. How many CO₂ molecules carry them?",
+            "say": "One $\\ce{C2H6}$ holds 2 carbon atoms. How many $\\ce{CO2}$ molecules carry them?",
             "kind": "number",
             "answer": 2,
             "calc": "2/1",
             "unit": "",
-            "hint": "Each CO₂ holds 1 carbon atom.",
-            "explain": "2 carbon atoms ÷ 1 per CO₂ = 2 CO₂."
+            "hint": "Each $\\ce{CO2}$ holds 1 carbon atom.",
+            "explain": "2 $\\frac{carbon \\text{atoms}}{1}$ per $\\ce{CO2}$ = 2 $\\ce{CO2}$."
           },
           {
-            "say": "One C₂H₆ holds 6 hydrogen atoms. How many H₂O molecules carry them?",
+            "say": "One $\\ce{C2H6}$ holds 6 hydrogen atoms. How many $\\ce{H2O}$ molecules carry them?",
             "kind": "number",
             "answer": 3,
             "calc": "6/2",
             "unit": "",
-            "hint": "Each H₂O holds 2 hydrogen atoms.",
-            "explain": "6 hydrogen atoms ÷ 2 per H₂O = 3 H₂O."
+            "hint": "Each $\\ce{H2O}$ holds 2 hydrogen atoms.",
+            "explain": "6 $\\frac{hydrogen \\text{atoms}}{2}$ per $\\ce{H2O}$ = 3 $\\ce{H2O}$."
           },
           {
-            "say": "With 2 CO₂ and 3 H₂O, how many oxygen atoms are on the right?",
+            "say": "With 2 $\\ce{CO2}$ and 3 $\\ce{H2O}$, how many oxygen atoms are on the right?",
             "kind": "number",
             "answer": 7,
             "calc": "2*2+3*1",
             "unit": "",
-            "hint": "Each CO₂ holds 2 oxygen atoms and each H₂O holds 1.",
-            "explain": "2 × 2 + 3 × 1 = 7 oxygen atoms."
+            "hint": "Each $\\ce{CO2}$ holds 2 oxygen atoms and each $\\ce{H2O}$ holds 1.",
+            "explain": "$2 \\times 2$ + $3 \\times 1$ = 7 oxygen atoms."
           },
           {
-            "say": "How many O₂ molecules hold 7 oxygen atoms?",
+            "say": "How many $\\ce{O2}$ molecules hold 7 oxygen atoms?",
             "kind": "number",
             "answer": 3.5,
             "calc": "7/2",
             "unit": "",
             "tol": 0.01,
-            "hint": "Each O₂ holds 2 oxygen atoms.",
-            "explain": "7 ÷ 2 = 3.5 O₂."
+            "hint": "Each $\\ce{O2}$ holds 2 oxygen atoms.",
+            "explain": "$\\frac{7}{2}$ = 3.5 $\\ce{O2}$."
           },
           {
             "say": "Can a coefficient be 3.5 molecules?",
@@ -478,22 +478,22 @@
             "explain": "Doubling every coefficient keeps the atoms equal on both sides and makes them whole numbers. Rounding would put the oxygen out of step."
           },
           {
-            "say": "After doubling, how many O₂ are in the equation?",
+            "say": "After doubling, how many $\\ce{O2}$ are in the equation?",
             "kind": "number",
             "answer": 7,
             "calc": "3.5*2",
             "unit": "",
             "hint": "Double 3.5.",
-            "explain": "3.5 × 2 = 7 O₂."
+            "explain": "$3.5 \\times 2$ = 7 $\\ce{O2}$."
           },
           {
-            "say": "After doubling, how many H₂O are in the equation?",
+            "say": "After doubling, how many $\\ce{H2O}$ are in the equation?",
             "kind": "number",
             "answer": 6,
             "calc": "3*2",
             "unit": "",
             "hint": "Double 3.",
-            "explain": "3 × 2 = 6 H₂O, and the equation is 2 C₂H₆ + 7 O₂ → 4 CO₂ + 6 H₂O."
+            "explain": "$3 \\times 2$ = 6 $\\ce{H2O}$, and the equation is $\\ce{2 C2H6 + 7 O2 -> 4 CO2 + 6 H2O}$."
           }
         ],
         "finish": "Balance one kind of atom at a time with the coefficients, start with the atoms found in only one substance on each side, and double everything if a half appears."
@@ -504,7 +504,7 @@
         {
           "id": "q2-names#b1",
           "quest": "q2-names",
-          "question": "Aluminium ions are Al³⁺ and oxide ions are O²⁻. What is the formula of the smallest group of them that has no charge?",
+          "question": "Aluminium ions are $\\ce{Al^{3+}}$ and oxide ions are $\\ce{O^{2-}}$. What is the formula of the smallest group of them that has no charge?",
           "options": [
             {
               "id": "a",
@@ -512,24 +512,24 @@
             },
             {
               "id": "b",
-              "label": "Al₂O₃"
+              "label": "$\\ce{Al2O3}$"
             },
             {
               "id": "c",
-              "label": "Al₃O₂"
+              "label": "$\\ce{Al3O2}$"
             },
             {
               "id": "d",
-              "label": "Al₂O₂"
+              "label": "$\\ce{Al2O2}$"
             }
           ],
           "answer": "b",
-          "explanation": "Two Al³⁺ give 6+ and three O²⁻ give 6−, so the charges cancel with 2 Al and 3 O: Al₂O₃."
+          "explanation": "Two $\\ce{Al^{3+}}$ give 6+ and three $\\ce{O^{2-}}$ give 6−, so the charges cancel with 2 Al and 3 O: $\\ce{Al2O3}$."
         },
         {
           "id": "q2-names#b2",
           "quest": "q2-names",
-          "question": "The formula CuO holds one Cu ion and one O²⁻ ion with no charge overall. What is its name?",
+          "question": "The formula $\\ce{CuO}$ holds one Cu ion and one $\\ce{O^{2-}}$ ion with no charge overall. What is its name?",
           "options": [
             {
               "id": "a",
@@ -549,50 +549,50 @@
             }
           ],
           "answer": "c",
-          "explanation": "The single O²⁻ is 2−, so the copper ion is 2+. The Roman numeral is that charge, and the second ion takes -ide: copper(II) oxide."
+          "explanation": "The single $\\ce{O^{2-}}$ is 2−, so the copper ion is 2+. The Roman numeral is that charge, and the second ion takes -ide: copper(II) oxide."
         }
       ],
       "worked": {
         "id": "q2-names#w",
         "quest": "q2-names",
         "title": "Formula and Mass of Aluminium Sulfate",
-        "setup": "Build the neutral ionic compound formed by aluminium ions (Al³⁺) and sulfate ions (SO₄²⁻), and find the moles of oxygen atoms in 34.2 g of it. (Al 27.0, S 32.1, O 16.0 g/mol)",
+        "setup": "Build the neutral ionic compound formed by aluminium ions ($\\ce{Al^{3+}}$) and sulfate ions ($\\ce{SO4^{2-}}$), and find the moles of oxygen atoms in 34.2 g of it. (Al 27.0, S 32.1, O 16.0 g/mol)",
         "steps": [
           {
-            "say": "What is the smallest neutral ratio of Al³⁺ and SO₄²⁻ ions?",
+            "say": "What is the smallest neutral ratio of $\\ce{Al^{3+}}$ and $\\ce{SO4^{2-}}$ ions?",
             "kind": "choice",
             "options": [
               {
                 "id": "a",
-                "label": "Al₂(SO₄)₃"
+                "label": "$\\ce{Al2(SO4)3}$"
               },
               {
                 "id": "b",
-                "label": "Al₃(SO₄)₂"
+                "label": "$\\ce{Al3(SO4)2}$"
               },
               {
                 "id": "c",
-                "label": "AlSO₄"
+                "label": "$\\ce{AlSO4}$"
               },
               {
                 "id": "d",
-                "label": "Al₂SO₄"
+                "label": "$\\ce{Al2SO4}$"
               }
             ],
             "answer": "a",
             "hint": "Balance +3 and −2 charges so the total positive and negative charges are +6 and −6.",
-            "explain": "Two Al³⁺ (+6) balance three SO₄²⁻ (−6), giving Al₂(SO₄)₃."
+            "explain": "Two $\\ce{Al^{3+}}$ (+6) balance three $\\ce{SO4^{2-}}$ (−6), giving $\\ce{Al2(SO4)3}$."
           },
           {
-            "say": "How many oxygen atoms are in one formula unit of Al₂(SO₄)₃?",
+            "say": "How many oxygen atoms are in one formula unit of $\\ce{Al2(SO4)3}$?",
             "kind": "number",
             "answer": 12,
             "calc": "3 * 4",
             "hint": "Each sulfate ion holds 4 oxygen atoms, and there are 3 sulfate ions.",
-            "explain": "3 × 4 = 12 oxygen atoms per formula unit."
+            "explain": "$3 \\times 4$ = 12 oxygen atoms per formula unit."
           },
           {
-            "say": "What is the molar mass of Al₂(SO₄)₃?",
+            "say": "What is the molar mass of $\\ce{Al2(SO4)3}$?",
             "kind": "number",
             "answer": 342.3,
             "calc": "2 * 27.0 + 3 * 32.1 + 12 * 16.0",
@@ -601,13 +601,13 @@
             "explain": "2(27.0) + 3(32.1) + 12(16.0) = 54.0 + 96.3 + 192.0 = 342.3 g/mol."
           },
           {
-            "say": "How many moles of Al₂(SO₄)₃ are in 34.2 g?",
+            "say": "How many moles of $\\ce{Al2(SO4)3}$ are in 34.2 g?",
             "kind": "number",
             "answer": 0.1,
             "calc": "34.2 / 342.3",
             "unit": "mol",
             "hint": "Divide 34.2 g by the molar mass.",
-            "explain": "34.2 / 342.3 = 0.100 mol Al₂(SO₄)₃."
+            "explain": "$\\frac{34.2}{342.3}$ = 0.100 mol $\\ce{Al2(SO4)3}$."
           },
           {
             "say": "How many moles of oxygen atoms are in that 0.100 mol sample?",
@@ -615,8 +615,8 @@
             "answer": 1.2,
             "calc": "0.100 * 12",
             "unit": "mol",
-            "hint": "Multiply moles of Al₂(SO₄)₃ by 12.",
-            "explain": "0.100 mol × 12 = 1.20 mol O atoms."
+            "hint": "Multiply moles of $\\ce{Al2(SO4)3}$ by 12.",
+            "explain": "$0.100\\,\\text{mol} \\times 12$ = 1.20 mol O atoms."
           }
         ],
         "finish": "Charge balance fixes the ionic formula, and subscripts inside and outside parentheses multiply to give atom counts."
@@ -647,7 +647,7 @@
             }
           ],
           "answer": "a",
-          "explanation": "Magnesium burns by joining oxygen from the air, 2 Mg + O₂ → 2 MgO. The oxide holds the magnesium's atoms plus the oxygen's, so it weighs more."
+          "explanation": "Magnesium burns by joining oxygen from the air, $\\ce{2 Mg + O2 -> 2 MgO}$. The oxide holds the magnesium's atoms plus the oxygen's, so it weighs more."
         },
         {
           "id": "q3-change#b2",
@@ -679,7 +679,7 @@
         "id": "q3-change#w",
         "quest": "q3-change",
         "title": "Steel Wool in a Sealed Vessel",
-        "setup": "4 Fe + 3 O₂ → 2 Fe₂O₃. A sealed vessel holds 22.3 g of steel wool, Fe, and enough oxygen. The wool burns completely. (Fe 55.8, O 16.0)",
+        "setup": "$\\ce{4 Fe + 3 O2 -> 2 Fe2O3}$. A sealed vessel holds 22.3 g of steel wool, Fe, and enough oxygen. The wool burns completely. (Fe 55.8, O 16.0)",
         "steps": [
           {
             "say": "How many moles of iron are in the vessel?",
@@ -689,27 +689,27 @@
             "unit": "mol",
             "tol": 0.005,
             "hint": "Moles = mass / molar mass.",
-            "explain": "22.3 g / 55.8 g/mol = 0.400 mol."
+            "explain": "$\\frac{22.3\\,\\text{g}}{55.8\\,\\text{g/\\text{mol}}}$ = 0.400 mol."
           },
           {
-            "say": "How many moles of Fe₂O₃ form?",
+            "say": "How many moles of $\\ce{Fe2O3}$ form?",
             "kind": "number",
             "answer": 0.2,
             "calc": "0.400*2/4",
             "unit": "mol",
             "tol": 0.005,
-            "hint": "The equation makes 2 mol of Fe₂O₃ for each 4 mol of Fe.",
-            "explain": "0.400 mol × 2/4 = 0.200 mol."
+            "hint": "The equation makes 2 mol of $\\ce{Fe2O3}$ for each 4 mol of Fe.",
+            "explain": "$0.400\\,\\text{mol} \\times 2$/4 = 0.200 mol."
           },
           {
-            "say": "What is the mass of that Fe₂O₃? (159.6 g/mol)",
+            "say": "What is the mass of that $\\ce{Fe2O3}$? (159.6 g/mol)",
             "kind": "number",
             "answer": 31.9,
             "calc": "0.200*159.6",
             "unit": "g",
             "tol": 0.1,
             "hint": "Mass = moles × molar mass.",
-            "explain": "0.200 mol × 159.6 g/mol = 31.9 g."
+            "explain": "$0.200\\,\\text{mol} \\times 159.6\\,\\text{g/\\text{mol}}$ = 31.9 g."
           },
           {
             "say": "How many grams of oxygen joined the iron?",
@@ -744,23 +744,23 @@
           "options": [
             {
               "id": "a",
-              "label": "Ba²⁺(aq) + SO₄²⁻(aq) → BaSO₄(s)"
+              "label": "$\\ce{Ba^{2+}(aq) + SO4^{2-}(aq) -> BaSO4(s)}$"
             },
             {
               "id": "b",
-              "label": "Ba²⁺(aq) + 2 Cl⁻(aq) + 2 Na⁺(aq) + SO₄²⁻(aq) → BaSO₄(s) + 2 Na⁺(aq) + 2 Cl⁻(aq)"
+              "label": "$\\ce{Ba^{2+}(aq) + 2 Cl-(aq) + 2 Na+(aq) + SO4^{2-}(aq) -> BaSO4(s) + 2 Na+(aq) + 2 Cl-(aq)}$"
             },
             {
               "id": "c",
-              "label": "Na⁺(aq) + Cl⁻(aq) → NaCl(s)"
+              "label": "$\\ce{Na+(aq) + Cl-(aq) -> NaCl(s)}$"
             },
             {
               "id": "d",
-              "label": "BaCl₂(aq) + Na₂SO₄(aq) → BaSO₄(s) + 2 NaCl(aq)"
+              "label": "$\\ce{BaCl2(aq) + Na2SO4(aq) -> BaSO4(s) + 2 NaCl(aq)}$"
             }
           ],
           "answer": "a",
-          "explanation": "The solid is barium sulfate, so only Ba²⁺ and SO₄²⁻ leave the water. Na⁺ and Cl⁻ stay dissolved on both sides and are left out of the net ionic equation. Choice b is the complete ionic equation."
+          "explanation": "The solid is barium sulfate, so only $\\ce{Ba^{2+}}$ and $\\ce{SO4^{2-}}$ leave the water. $\\ce{Na+}$ and $\\ce{Cl-}$ stay dissolved on both sides and are left out of the net ionic equation. Choice b is the complete ionic equation."
         },
         {
           "id": "q5-ionic#b2",
@@ -785,14 +785,14 @@
             }
           ],
           "answer": "c",
-          "explanation": "Sodium, potassium and nitrate ions never leave the water, and chloride ions only do so with a few partners such as Ag⁺ and Pb²⁺. Swapping partners gives NaCl and KNO₃, which both stay dissolved."
+          "explanation": "Sodium, potassium and nitrate ions never leave the water, and chloride ions only do so with a few partners such as $\\ce{Ag+}$ and $\\ce{Pb^{2+}}$. Swapping partners gives $\\ce{NaCl}$ and $\\ce{KNO3}$, which both stay dissolved."
         }
       ],
       "worked": {
         "id": "q5-ionic#w",
         "quest": "q5-ionic",
         "title": "Purity of an Impure Salt by Gravimetric Analysis",
-        "setup": "A 1.500 g sample of impure sodium chloride containing inert water-soluble binder is dissolved in distilled water. Excess silver nitrate solution, AgNO₃(aq), is added to precipitate all chloride as silver chloride, AgCl(s). The precipitate is filtered, washed, dried, and weighs 2.866 g. Find the percent purity of NaCl in the sample. (Molar masses: AgCl 143.32 g/mol, NaCl 58.44 g/mol)",
+        "setup": "A 1.500 g sample of impure sodium chloride containing inert water-soluble binder is dissolved in distilled water. Excess silver nitrate solution, $\\ce{AgNO3(aq)}$, is added to precipitate all chloride as silver chloride, $\\ce{AgCl(s)}$. The precipitate is filtered, washed, dried, and weighs 2.866 g. Find the percent purity of $\\ce{NaCl}$ in the sample. (Molar masses: $\\ce{AgCl}$ 143.32 g/mol, $\\ce{NaCl}$ 58.44 g/mol)",
         "steps": [
           {
             "say": "Which net ionic equation describes the precipitate forming?",
@@ -800,60 +800,60 @@
             "options": [
               {
                 "id": "a",
-                "label": "Ag⁺(aq) + Cl⁻(aq) → AgCl(s)"
+                "label": "$\\ce{Ag+(aq) + Cl-(aq) -> AgCl(s)}$"
               },
               {
                 "id": "b",
-                "label": "Na⁺(aq) + NO₃⁻(aq) → NaNO₃(s)"
+                "label": "$\\ce{Na+(aq) + NO3-(aq) -> NaNO3(s)}$"
               },
               {
                 "id": "c",
-                "label": "AgNO₃(aq) + NaCl(aq) → AgCl(s) + NaNO₃(aq)"
+                "label": "$\\ce{AgNO3(aq) + NaCl(aq) -> AgCl(s) + NaNO3(aq)}$"
               }
             ],
             "answer": "a",
             "hint": "Spectator ions that remain dissolved in solution are omitted.",
-            "explain": "Silver ions and chloride ions join to form insoluble AgCl. Sodium and nitrate ions remain dissolved in the filtrate as spectator ions."
+            "explain": "Silver ions and chloride ions join to form insoluble $\\ce{AgCl}$. Sodium and nitrate ions remain dissolved in the filtrate as spectator ions."
           },
           {
-            "say": "How many moles of dry AgCl precipitate were collected?",
+            "say": "How many moles of dry $\\ce{AgCl}$ precipitate were collected?",
             "kind": "number",
             "answer": 0.02,
             "calc": "2.866 / 143.32",
             "unit": "mol",
             "tol": 0.005,
-            "hint": "Divide the mass of the precipitate by the molar mass of AgCl (143.32 g/mol).",
-            "explain": "2.866 g ÷ 143.32 g/mol = 0.02000 mol of AgCl."
+            "hint": "Divide the mass of the precipitate by the molar mass of $\\ce{AgCl}$ (143.32 g/mol).",
+            "explain": "$\\frac{2.866\\,\\text{g}}{143.32\\,\\text{g/\\text{mol}}}$ = 0.02000 mol of $\\ce{AgCl}$."
           },
           {
-            "say": "How many moles of chloride ions, Cl⁻, were in the original sample?",
+            "say": "How many moles of chloride ions, $\\ce{Cl-}$, were in the original sample?",
             "kind": "number",
             "answer": 0.02,
             "calc": "2.866 / 143.32",
             "unit": "mol",
             "tol": 0.005,
-            "hint": "Each mole of AgCl contains exactly one mole of chloride ions.",
-            "explain": "Because the mole ratio of Cl⁻ to AgCl is 1 : 1, the sample contained 0.02000 mol of Cl⁻."
+            "hint": "Each mole of $\\ce{AgCl}$ contains exactly one mole of chloride ions.",
+            "explain": "Because the mole ratio of $\\ce{Cl-}$ to $\\ce{AgCl}$ is 1 : 1, the sample contained 0.02000 mol of $\\ce{Cl-}$."
           },
           {
-            "say": "Assuming all chloride came from sodium chloride, what mass of pure NaCl was in the original sample?",
+            "say": "Assuming all chloride came from sodium chloride, what mass of pure $\\ce{NaCl}$ was in the original sample?",
             "kind": "number",
             "answer": 1.1688,
             "calc": "(2.866 / 143.32) * 58.44",
             "unit": "g",
             "tol": 0.005,
-            "hint": "Multiply the moles of NaCl by its molar mass, 58.44 g/mol.",
-            "explain": "0.02000 mol × 58.44 g/mol = 1.169 g of pure NaCl."
+            "hint": "Multiply the moles of $\\ce{NaCl}$ by its molar mass, 58.44 g/mol.",
+            "explain": "$0.02000\\,\\text{mol} \\times 58.44\\,\\text{g/\\text{mol}}$ = 1.169 g of pure $\\ce{NaCl}$."
           },
           {
-            "say": "What is the percent by mass of pure NaCl in the 1.500 g sample?",
+            "say": "What is the percent by mass of pure $\\ce{NaCl}$ in the 1.500 g sample?",
             "kind": "number",
             "answer": 77.92,
             "calc": "((2.866 / 143.32) * 58.44) / 1.500 * 100",
             "unit": "%",
             "tol": 0.005,
-            "hint": "Divide the mass of pure NaCl by the total sample mass and multiply by 100.",
-            "explain": "(1.1688 g ÷ 1.500 g) × 100 = 77.9% pure NaCl."
+            "hint": "Divide the mass of pure $\\ce{NaCl}$ by the total sample mass and multiply by 100.",
+            "explain": "($\\frac{1.1688\\,\\text{g}}{1.500\\,\\text{g}}$) × 100 = 77.9% pure $\\ce{NaCl}$."
           },
           {
             "say": "If the student did not dry the precipitate completely before weighing, how would the calculated percent purity be affected?",
@@ -874,7 +874,7 @@
             ],
             "answer": "a",
             "hint": "Trapped water adds extra mass to the measured precipitate.",
-            "explain": "Trapped water makes the measured mass of AgCl too large, leading to an overestimation of moles of Cl⁻ and an erroneously high calculated percent purity."
+            "explain": "Trapped water makes the measured mass of $\\ce{AgCl}$ too large, leading to an overestimation of moles of $\\ce{Cl-}$ and an erroneously high calculated percent purity."
           }
         ],
         "finish": "In gravimetric analysis, convert the pure precipitate mass to moles, use the 1 : 1 ion ratio to find the analyte, convert to mass, and divide by the total sample mass."
@@ -885,7 +885,7 @@
         {
           "id": "q8-kinds#b1",
           "quest": "q8-kinds",
-          "question": "CaCO₃ → CaO + CO₂. Calcium is +2, carbon +4 and oxygen −2 on both sides. Which kinds does this reaction belong to?",
+          "question": "$\\ce{CaCO3 -> CaO + CO2}$. Calcium is +2, carbon +4 and oxygen −2 on both sides. Which kinds does this reaction belong to?",
           "options": [
             {
               "id": "a",
@@ -914,30 +914,30 @@
           "options": [
             {
               "id": "a",
-              "label": "NH₃ + HCl → NH₄Cl"
+              "label": "$\\ce{NH3 + HCl -> NH4Cl}$"
             },
             {
               "id": "b",
-              "label": "2 Mg + O₂ → 2 MgO"
+              "label": "$\\ce{2 Mg + O2 -> 2 MgO}$"
             },
             {
               "id": "c",
-              "label": "Zn + CuSO₄ → ZnSO₄ + Cu"
+              "label": "$\\ce{Zn + CuSO4 -> ZnSO4 + Cu}$"
             },
             {
               "id": "d",
-              "label": "2 H₂O → 2 H₂ + O₂"
+              "label": "$\\ce{2 H2O -> 2 H2 + O2}$"
             }
           ],
           "answer": "a",
-          "explanation": "Two reactants make one product, which is a synthesis, and HCl gives a hydrogen ion to NH₃, which is an acid-base reaction. The magnesium reaction is synthesis and redox, with no proton moving."
+          "explanation": "Two reactants make one product, which is a synthesis, and $\\ce{HCl}$ gives a hydrogen ion to $\\ce{NH3}$, which is an acid-base reaction. The magnesium reaction is synthesis and redox, with no proton moving."
         }
       ],
       "worked": {
         "id": "q8-kinds#w",
         "quest": "q8-kinds",
         "title": "Chromium in Dichromate",
-        "setup": "The dichromate ion Cr₂O₇²⁻ is turned into Cr³⁺ ions. Find the oxidation number of chromium in dichromate and the electrons each ion gains. Oxygen is −2.",
+        "setup": "The dichromate ion $\\ce{Cr2O7^{2-}}$ is turned into $\\ce{Cr^{3+}}$ ions. Find the oxidation number of chromium in dichromate and the electrons each ion gains. Oxygen is −2.",
         "steps": [
           {
             "say": "What do the seven oxygen atoms add up to?",
@@ -946,7 +946,7 @@
             "calc": "7*(-2)",
             "unit": "",
             "hint": "Seven atoms, each −2.",
-            "explain": "7 × (−2) = −14."
+            "explain": "$7 \\times ( - 2)$ = −14."
           },
           {
             "say": "The whole ion is −2. What must the two chromium atoms add up to?",
@@ -967,7 +967,7 @@
             "explain": "+12 shared by two atoms is +6 each."
           },
           {
-            "say": "In Cr³⁺ each chromium is +3. By how much does each chromium's number change?",
+            "say": "In $\\ce{Cr^{3+}}$ each chromium is +3. By how much does each chromium's number change?",
             "kind": "number",
             "answer": 3,
             "calc": "6-3",
@@ -976,7 +976,7 @@
             "explain": "+6 to +3 is a fall of 3."
           },
           {
-            "say": "How many electrons do the two chromium atoms of one Cr₂O₇²⁻ gain?",
+            "say": "How many electrons do the two chromium atoms of one $\\ce{Cr2O7^{2-}}$ gain?",
             "kind": "number",
             "answer": 6,
             "calc": "2*(6-3)",
@@ -1014,15 +1014,15 @@
         {
           "id": "q9-hsab#b1",
           "quest": "q9-hsab",
-          "question": "Under Hard Soft Acid Base (HSAB) theory, why does silver fluoride (AgF) dissolve in water while silver iodide (AgI) precipitates?",
+          "question": "Under Hard Soft Acid Base (HSAB) theory, why does silver fluoride ($\\ce{AgF}$) dissolve in water while silver iodide ($\\ce{AgI}$) precipitates?",
           "options": [
             {
               "id": "a",
-              "label": "Ag⁺ and I⁻ are both soft, forming strong covalent overlap that water cannot break"
+              "label": "$\\ce{Ag+}$ and $\\ce{I-}$ are both soft, forming strong covalent overlap that water cannot break"
             },
             {
               "id": "b",
-              "label": "Ag⁺ and F⁻ are both hard, forming a weak ionic bond"
+              "label": "$\\ce{Ag+}$ and $\\ce{F-}$ are both hard, forming a weak ionic bond"
             },
             {
               "id": "c",
@@ -1034,32 +1034,32 @@
             }
           ],
           "answer": "a",
-          "explanation": "Silver (Ag⁺) is a soft cation and iodide (I⁻) is a soft anion. Their soft-soft pairing forms strong covalent orbital overlap that drives precipitation, while mismatched AgF remains dissolved in water."
+          "explanation": "Silver ($\\ce{Ag+}$) is a soft cation and iodide ($\\ce{I-}$) is a soft anion. Their soft-soft pairing forms strong covalent orbital overlap that drives precipitation, while mismatched $\\ce{AgF}$ remains dissolved in water."
         },
         {
           "id": "q9-hsab#b2",
           "quest": "q9-hsab",
-          "question": "Which reagent selectively precipitates soft cadmium ions (Cd²⁺) from an industrial solution containing hard calcium ions (Ca²⁺)?",
+          "question": "Which reagent selectively precipitates soft cadmium ions ($\\ce{Cd^{2+}}$) from an industrial solution containing hard calcium ions ($\\ce{Ca^{2+}}$)?",
           "options": [
             {
               "id": "a",
-              "label": "Sodium sulfide (Na₂S), because soft sulfide binds soft cadmium into insoluble CdS"
+              "label": "Sodium sulfide ($\\ce{Na2S}$), because soft sulfide binds soft cadmium into insoluble CdS"
             },
             {
               "id": "b",
-              "label": "Sodium fluoride (NaF), because hard fluoride binds soft cadmium"
+              "label": "Sodium fluoride ($\\ce{NaF}$), because hard fluoride binds soft cadmium"
             },
             {
               "id": "c",
-              "label": "Sodium chloride (NaCl), because all chloride salts precipitate"
+              "label": "Sodium chloride ($\\ce{NaCl}$), because all chloride salts precipitate"
             },
             {
               "id": "d",
-              "label": "Sodium nitrate (NaNO₃), because all nitrates precipitate"
+              "label": "Sodium nitrate ($\\ce{NaNO3}$), because all nitrates precipitate"
             }
           ],
           "answer": "a",
-          "explanation": "Sulfide (S²⁻) is a soft base that forms a matched, insoluble precipitate with soft metal cations like Cd²⁺, while hard calcium sulfide remains dissolved in water."
+          "explanation": "Sulfide ($\\ce{S^{2-}}$) is a soft base that forms a matched, insoluble precipitate with soft metal cations like $\\ce{Cd^{2+}}$, while hard calcium sulfide remains dissolved in water."
         }
       ]
     }

@@ -260,7 +260,7 @@ export const STAGES = [
       hints: [
         'Put a jar in the analyzer, turn the "Heater" dial, and press "Read Molecule" at each temperature.',
         'Compare what the analyzer reads for the heated ice jar with what it reads for the split water jar.',
-        'If the molecules stayed intact during a change, the analyzer still reads H₂O.'
+        'If the molecules stayed intact during a change, the analyzer still reads $\\ce{H2O}$.'
       ],
       check(state) {
         const t = state.table;
@@ -281,7 +281,7 @@ export const STAGES = [
         const g = recall(QUEST_KEY);
         const verdict = g === 'whole' ? 'The analyzer matched your prediction. ' : g && GUESS_LABEL[g] ? 'The analyzer disagreed with your prediction. ' : '';
         return {
-          log: 'The analyzer read H₂O at every temperature of the ice jar.',
+          log: 'The analyzer read $\\ce{H2O}$ at every temperature of the ice jar.',
           title: 'Phase Change',
           body: `${verdict}Melting and boiling are phase changes: the molecules stay whole and only rearrange. Splitting water breaks bonds to form new hydrogen and oxygen molecules.`
         };
@@ -311,7 +311,7 @@ export const STAGES = [
       }),
       hints: [
         'Heat the ice jar in the analyzer and press "Read Molecule" at −10 °C and 5 °C.',
-        'Notice that the analyzer still reads H₂O after melting, and the molecules move at nearly the same speed at −10 °C and 5 °C.',
+        'Notice that the analyzer still reads $\\ce{H2O}$ after melting, and the molecules move at nearly the same speed at −10 °C and 5 °C.',
         'Rule out any card that contradicts what the analyzer showed.'
       ],
       check(state) {

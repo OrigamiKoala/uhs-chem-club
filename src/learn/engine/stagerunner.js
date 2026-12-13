@@ -45,6 +45,7 @@ import { tourSteps } from '../table/tour.js';
 import { getKit } from '../table/kits/index.js';
 import { Tabletop, benchesAre3D } from './instruments.js';
 import { esc } from '../../ui/layout.js';
+import { renderMath } from '../../ui/math.js';
 import { soundscape } from '../../audio/soundscape.js';
 import { mysteryFor } from '../../story/quest-story.js';
 import { consumeIntro } from '../../story/intro-shown.js';
@@ -340,17 +341,17 @@ export function createRunner(container, ctx, cfg) {
     if (head == null) {
       frame.setReadout(`
         <div class="lq-readout-card lq-readout-idle">
-          <div class="lq-readout-head">${esc(opts.idleHead || 'Bench // standby')}</div>
-          <p class="lq-readout-line">${esc(opts.idle || '')}</p>
+          <div class="lq-readout-head">${renderMath(opts.idleHead || 'Bench // standby')}</div>
+          <p class="lq-readout-line">${renderMath(opts.idle || '')}</p>
         </div>
       `);
       return;
     }
     frame.setReadout(`
       <div class="lq-readout-card">
-        <div class="lq-readout-head">${esc(head)}</div>
-        ${opts.code ? `<div class="lq-readout-code">${esc(opts.code)}</div>` : ''}
-        <p class="lq-readout-line">${esc(body)}</p>
+        <div class="lq-readout-head">${renderMath(head)}</div>
+        ${opts.code ? `<div class="lq-readout-code">${renderMath(opts.code)}</div>` : ''}
+        <p class="lq-readout-line">${renderMath(body)}</p>
       </div>
     `);
   }
@@ -397,12 +398,12 @@ export function createRunner(container, ctx, cfg) {
     if (w.type === 'choice') {
       frame.setWidget(`
         <div class="lq-answer">
-          <span class="form-label">${esc(w.label)}</span>
+          <span class="form-label">${renderMath(w.label)}</span>
           <div class="lq-bin-keys">
             ${w.options.map(o => `
               <button type="button" class="choice-option lq-bin-key" data-choice="${esc(o.id)}">
-                <span class="lq-bin-label">${esc(o.label)}</span>
-                ${o.note ? `<span class="lq-bin-note">${esc(o.note)}</span>` : ''}
+                <span class="lq-bin-label">${renderMath(o.label)}</span>
+                ${o.note ? `<span class="lq-bin-note">${renderMath(o.note)}</span>` : ''}
               </button>
             `).join('')}
           </div>
@@ -424,16 +425,16 @@ export function createRunner(container, ctx, cfg) {
       const rows = w.rows || w.items || stage.samples || [];
       frame.setWidget(`
         <div class="lq-answer">
-          <span class="form-label">${esc(w.label || 'Your answer')}</span>
+          <span class="form-label">${renderMath(w.label || 'Your answer')}</span>
           <div class="lq-bins">
             ${rows.map(r => `
               <div class="lq-bin-row" data-row="${esc(r.id)}">
-                <span class="lq-bin-sample">${esc(r.label)}</span>
+                <span class="lq-bin-sample">${renderMath(r.label)}</span>
                 <div class="lq-bin-keys">
                   ${(w.bins || []).map(b => `
                     <button type="button" class="choice-option lq-bin-key" data-bin="${esc(b.id)}">
-                      <span class="lq-bin-label">${esc(b.label)}</span>
-                      ${b.note ? `<span class="lq-bin-note">${esc(b.note)}</span>` : ''}
+                      <span class="lq-bin-label">${renderMath(b.label)}</span>
+                      ${b.note ? `<span class="lq-bin-note">${renderMath(b.note)}</span>` : ''}
                     </button>
                   `).join('')}
                 </div>
@@ -471,12 +472,12 @@ export function createRunner(container, ctx, cfg) {
     if (w.type === 'multi') {
       frame.setWidget(`
         <div class="lq-answer">
-          <span class="form-label">${esc(w.label)}</span>
+          <span class="form-label">${renderMath(w.label)}</span>
           <div class="lq-bin-keys">
             ${w.options.map(o => `
               <button type="button" class="choice-option lq-bin-key" data-multi="${esc(o.id)}" aria-pressed="false">
-                <span class="lq-bin-label">${esc(o.label)}</span>
-                ${o.note ? `<span class="lq-bin-note">${esc(o.note)}</span>` : ''}
+                <span class="lq-bin-label">${renderMath(o.label)}</span>
+                ${o.note ? `<span class="lq-bin-note">${renderMath(o.note)}</span>` : ''}
               </button>
             `).join('')}
           </div>

@@ -70,7 +70,7 @@ function pullApart(ctx, w, h, t) {
         if (frontPx > 8) text(ctx, (sp / frontPx).toFixed(2), xc + 90, base - sp, { size: 22, color: DYE_COLOUR[d], align: 'left', weight: 700 });
       });
     });
-    text(ctx, 'distance of the spot ÷ distance of the front', w / 2, 510, { size: 22, color: C.dust });
+    text(ctx, '$\\frac{\\text{distance of the spot}}{\\text{distance of the front}}$', w / 2, 510, { size: 22, color: C.dust });
     ctx.globalAlpha = 1;
   }
   /* ---- 3: the still ---- */

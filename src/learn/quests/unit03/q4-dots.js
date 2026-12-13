@@ -319,7 +319,7 @@ export const STAGES = [
       speaker: SPEAKER,
       body: 'Boron is in column 13 (3 valence electrons) and each fluorine brings 7. Fluorine pulls strongly on electrons and only ever forms single bonds.'
     },
-    prompt: 'How are the 24 valence electrons of BF₃ arranged?',
+    prompt: 'How are the 24 valence electrons of $\\ce{BF3}$ arranged?',
     widget: { type: 'table', label: 'The bench' },
     table: boardTable('BF3'),
     hints: [
@@ -351,7 +351,7 @@ export const STAGES = [
       speaker: SPEAKER,
       body: 'Sulfur is in row 3 of the periodic table, while fluorine is in row 2. Atoms from row 3 and below can hold more than 8 electrons in their outer shell.'
     },
-    prompt: 'Where do the leftover electrons go once every fluorine in SF₄ has a full shell?',
+    prompt: 'Where do the leftover electrons go once every fluorine in $\\ce{SF4}$ has a full shell?',
     widget: { type: 'table', label: 'The bench' },
     table: boardTable('SF4', { r: 5 }),
     hints: [
@@ -418,7 +418,7 @@ export const DEBRIEF = {
     { heading: 'Count', body: 'Valence electrons are the outer-shell electrons. Add up every atom\'s count to get the molecule\'s.' },
     { heading: 'Place', body: 'Each pair is a bond between two atoms or a lone pair on one. Most atoms end with 8, hydrogen with 2.' },
     { heading: 'Share More', body: 'When single bonds leave an atom short, neighbors share a second or third pair.' },
-    { heading: 'The Gas', body: 'Carbon dioxide is O=C=O: two double bonds, and every atom has 8.' },
+    { heading: 'The Gas', body: 'Carbon dioxide is $\\ce{O=C=O}$: two double bonds, and every atom has 8.' },
     { heading: 'Exceptions', body: 'Boron can stop at 6, sulfur can hold more than 8, and an odd count leaves one electron alone.' }
   ]
 };

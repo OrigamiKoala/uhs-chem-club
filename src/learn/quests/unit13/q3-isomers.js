@@ -54,13 +54,13 @@ const CHFCLBR = substance('bromochlorofluoromethane').groups;
 export const STAGES = [
   /* ---------------------------------------------------------------- 1 */
   (() => {
-    const V = tmolFixture('plate', { x: 28, y: 22 }, { scene: 'skel-butane', mode: 'show', skeletal: true, title: 'Butane, C₄H₁₀', w: 48, h: 30 });
+    const V = tmolFixture('plate', { x: 28, y: 22 }, { scene: 'skel-butane', mode: 'show', skeletal: true, title: 'Butane, $\\ce{C4H10}$', w: 48, h: 30 });
     const B = tbuildFixture('board', { x: 100, y: 31 }, { cols: 4, rows: 3, auto: true, formula: true, maxOrder: 1, title: 'Model board', w: 84, h: 56 });
     return {
       id: 's1-another',
       title: 'One Formula, Two Molecules',
       briefing: { speaker: SPEAKER, body: 'Molecules with the same formula whose atoms are connected in a different order are called structural isomers. Butane connects its four carbons in one continuous line.' },
-      prompt: 'Which other C₄H₁₀ molecule has carbons that are not all in one line?',
+      prompt: 'Which other $\\ce{C4H10}$ molecule has carbons that are not all in one line?',
       widget,
       table: thornTable({ pieces: [], fixtures: [V, B] }),
       hints: [
@@ -74,7 +74,7 @@ export const STAGES = [
         if (!r.joined) return { ok: false, msg: 'Connect all the carbons on the board into one molecule.' };
         if (r.key === keyOf('methylpropane')) return { ok: true };
         if (r.key === keyOf('butane')) return { ok: false, msg: 'Your four carbons are still connected in one continuous line, just like butane, even if the line bends.' };
-        return { ok: false, msg: `Your board holds ${r.formula}, not C₄H₁₀.` };
+        return { ok: false, msg: `Your board holds ${r.formula}, not $\\ce{C4H10}$.` };
       },
       reward: {
         log: '2-Methylpropane, an isomer of butane.',
@@ -90,7 +90,7 @@ export const STAGES = [
     return {
       id: 's2-count',
       title: 'Counting Isomers',
-      prompt: 'How many different molecules have the formula C₅H₁₂?',
+      prompt: 'How many different molecules have the formula $\\ce{C5H12}$?',
       entry: { id: 'n', label: 'Different molecules', unit: '' },
       widget,
       table: thornTable({ pieces: [], fixtures: [B] }),
@@ -104,16 +104,16 @@ export const STAGES = [
         if (!(v > 0)) return { ok: false, notYet: true, msg: 'Type the number of different molecules.' };
         const got = buildRead(state.table, 'board').recorded.length;
         if (v === ISOMER_COUNT[5] && got >= ISOMER_COUNT[5]) return { ok: true };
-        if (v === ISOMER_COUNT[5]) return { ok: false, msg: `Record all ${ISOMER_COUNT[5]} different C₅H₁₂ molecules on the strip first (${got} recorded so far).` };
-        if (v > ISOMER_COUNT[5]) return { ok: false, msg: `Try building ${v} different C₅H₁₂ molecules on the board; you have found ${got} so far and the strip rejects repeats.` };
-        if (v < got) return { ok: false, msg: `You already have ${got} different C₅H₁₂ molecules recorded on the strip.` };
-        if (v > got) return { ok: false, msg: `Your strip only has ${got} different C₅H₁₂ molecule${got === 1 ? '' : 's'} so far, fewer than ${v}.` };
-        return { ok: false, msg: 'There is still another C₅H₁₂ isomer you have not recorded yet.' };
+        if (v === ISOMER_COUNT[5]) return { ok: false, msg: `Record all ${ISOMER_COUNT[5]} different $\\ce{C5H12}$ molecules on the strip first (${got} recorded so far).` };
+        if (v > ISOMER_COUNT[5]) return { ok: false, msg: `Try building ${v} different $\\ce{C5H12}$ molecules on the board; you have found ${got} so far and the strip rejects repeats.` };
+        if (v < got) return { ok: false, msg: `You already have ${got} different $\\ce{C5H12}$ molecules recorded on the strip.` };
+        if (v > got) return { ok: false, msg: `Your strip only has ${got} different $\\ce{C5H12}$ molecule${got === 1 ? '' : 's'} so far, fewer than ${v}.` };
+        return { ok: false, msg: 'There is still another $\\ce{C5H12}$ isomer you have not recorded yet.' };
       },
       reward: {
-        log: 'C₅H₁₂ has three structural isomers.',
+        log: '$\\ce{C5H12}$ has three structural isomers.',
         title: 'Three Isomers',
-        body: 'Pentane, 2-methylbutane, and 2,2-dimethylpropane are the three structural isomers of C₅H₁₂. Any other build is just one of these bent differently.'
+        body: 'Pentane, 2-methylbutane, and 2,2-dimethylpropane are the three structural isomers of $\\ce{C5H12}$. Any other build is just one of these bent differently.'
       }
     };
   })(),
@@ -207,11 +207,11 @@ export const STAGES = [
         note('g-never', 'Never', { x: 30, y: 33 }),
         note('g-depends', 'It depends on the atoms', { x: 30, y: 52 })
       ],
-      fixtures: [tleadFixture('lead', { x: 108, y: 44 }, { scene: 'mirror-ch2cl2', title: 'Reference', caption: 'CH₂Cl₂ and its mirror image, rotated until they match.', w: 70, h: 30 })],
+      fixtures: [tleadFixture('lead', { x: 108, y: 44 }, { scene: 'mirror-ch2cl2', title: 'Reference', caption: '$\\ce{CH2Cl2}$ and its mirror image, rotated until they match.', w: 70, h: 30 })],
       zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 108, y: 14 }, size: { w: 54, h: 18 } }] }
     }),
     hints: [
-      'Watch how the picture rotates the mirror image of CH₂Cl₂ until every group lines up with the original.',
+      'Watch how the picture rotates the mirror image of $\\ce{CH2Cl2}$ until every group lines up with the original.',
       'Think of your left and right hands: compare how they line up when you rotate one.',
       'Make your best prediction — you will test a molecule with four different groups on the mirror rig next.'
     ],
@@ -223,17 +223,17 @@ export const STAGES = [
       const card = inSlot(state, 'guess');
       if (card) remember(QUEST_KEY, card.id);
     },
-    reward: { log: 'Prediction recorded.', title: 'Prediction Recorded', body: 'Next, rotate CHFClBr\'s mirror image on the mirror rig to see if it ever matches.' }
+    reward: { log: 'Prediction recorded.', title: 'Prediction Recorded', body: 'Next, rotate $\\ce{CHFClBr}$\'s mirror image on the mirror rig to see if it ever matches.' }
   },
 
   /* ---------------------------------------------------------------- 6 */
   (() => {
-    const M = tmirrorFixture('mirror', { x: 56, y: 31 }, { groups: CHFCLBR, sub: 'bromochlorofluoromethane', title: 'CHFClBr and its mirror image', w: 96, h: 54 });
+    const M = tmirrorFixture('mirror', { x: 56, y: 31 }, { groups: CHFCLBR, sub: 'bromochlorofluoromethane', title: '$\\ce{CHFClBr}$ and its mirror image', w: 96, h: 54 });
     const guess = () => GUESS[recall(QUEST_KEY)];
     return {
       id: 's6-four',
       title: 'Four Different Groups',
-      get prompt() { const g = guess(); return `Can the mirror image of CHFClBr be rotated to match it?${g ? ` You predicted ${g}.` : ''}`; },
+      get prompt() { const g = guess(); return `Can the mirror image of $\\ce{CHFClBr}$ be rotated to match it?${g ? ` You predicted ${g}.` : ''}`; },
       widget,
       table: thornTable({ pieces: [], fixtures: [M, tchoiceFixture('ans', 'Can it match?', { x: 127, y: 31 }, { options: ['Yes', 'No'], w: 40 })] }),
       hints: [
@@ -252,7 +252,7 @@ export const STAGES = [
       get reward() {
         const g = guess();
         return {
-          log: 'CHFClBr is chiral.',
+          log: '$\\ce{CHFClBr}$ is chiral.',
           title: 'Chiral',
           body: `No${g ? ` (you predicted ${g})` : ''}: every rotation left groups swapped, just like a left hand and a right hand. Such a molecule is chiral, and the mirror pair are enantiomers.`
         };
@@ -291,7 +291,7 @@ export const STAGES = [
       reward: {
         log: '1-Chloroethanol is chiral.',
         title: 'Four Different',
-        body: '1-Chloroethanol: its central carbon holds four different groups (H, CH₃, OH, and Cl). The other two each have two identical groups, so rotating them matches their mirror image.'
+        body: '1-Chloroethanol: its central carbon holds four different groups ($\\ce{H}$, $\\ce{CH3}$, $\\ce{OH}$, and $\\ce{Cl}$). The other two each have two identical groups, so rotating them matches their mirror image.'
       }
     };
   })(),
@@ -321,7 +321,7 @@ export const STAGES = [
       reward: {
         log: 'Lactic acid\'s middle carbon is a stereocenter.',
         title: 'Stereocenter',
-        body: 'The middle carbon holds four different groups: H, CH₃, OH, and –COOH. A carbon bonded to four different groups is called a stereocenter.'
+        body: 'The middle carbon holds four different groups: $\\ce{H}$, $\\ce{CH3}$, $\\ce{OH}$, and $\\ce{-COOH}$. A carbon bonded to four different groups is called a stereocenter.'
       }
     };
   })()

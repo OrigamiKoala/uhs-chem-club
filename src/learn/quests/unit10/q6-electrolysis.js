@@ -75,7 +75,7 @@ const name = id => METALS[id].name;
 const bench = t => supplyRead(t, 'sup');
 const ref = lines => plaqueFixture('plate', 'Helpful Information', { x: 140, y: 24 }, lines, { w: 58 });
 const FARADAY_LINE = '1 mol of electrons carries 96,485 C';
-const MOLAR_LINES = ['Molar masses in g/mol:', 'Ni 58.7 · Cu 63.5 · Zn 65.4 · Ag 107.9'];
+const MOLAR_LINES = ['Molar masses in $\\text{g}/\\text{mol}$:', 'Ni 58.7 · Cu 63.5 · Zn 65.4 · Ag 107.9'];
 
 /** A refusal for a typed plating figure that names a reading the table shows (the half-reaction line, a unit, the run's units), never the rule. */
 function slipOf(v, { want, cases, unitNote }) {
@@ -123,7 +123,7 @@ export const STAGES = [
   {
     id: 's2-melt',
     title: 'Molten Salt',
-    briefing: { speaker: SPEAKER, body: 'Molten means melted: liquid sodium chloride has free Na⁺ and Cl⁻ ions that can move to the electrodes.' },
+    briefing: { speaker: SPEAKER, body: 'Molten means melted: liquid sodium chloride has free $\\ce{Na+}$ and $\\ce{Cl-}$ ions that can move to the electrodes.' },
     prompt: 'At which electrode does sodium metal form?',
     widget,
     table: cellTable({
@@ -135,7 +135,7 @@ export const STAGES = [
     hints: [
       'Look at where silvery sodium forms and where pale green gas collects after pressing Run.',
       'Compare where the silvery liquid forms with the electrode the electrons were sent into.',
-      'Na⁺ ions gain electrons to form sodium metal, so look where electrons are sent.'
+      '$\\ce{Na+}$ ions gain electrons to form sodium metal, so look where electrons are sent.'
     ],
     check(state) {
       const v = dialValue(state.table, 'pick');
@@ -159,7 +159,7 @@ export const STAGES = [
   {
     id: 's3-charge',
     title: 'How Much Passed',
-    briefing: { speaker: SPEAKER, body: 'Electric charge is measured in coulombs (C). A current of 1 ampere (A) carries 1 coulomb each second (C = A × s).' },
+    briefing: { speaker: SPEAKER, body: 'Electric charge is measured in coulombs (C). A current of 1 ampere (A) carries 1 coulomb each second ($\\text{C} = \\text{A} \\times \\text{s}$).' },
     prompt: 'Which trial passes the least charge, and which the most?',
     widget,
     table: cellTable({
@@ -202,12 +202,12 @@ export const STAGES = [
     title: 'Plating Copper',
     briefing: {
       speaker: SPEAKER,
-      body: 'Current × time gives the charge in coulombs, and 96,485 coulombs is one mole of electrons. Each Cu²⁺ takes two electrons to become one copper atom.',
+      body: 'Current $\\times$ time gives the charge in coulombs, and 96,485 coulombs is one mole of electrons. Each $\\ce{Cu^{2+}}$ takes two electrons to become one copper atom.',
       worked: [
-        'Example (Al³⁺ + 3 e⁻ → Al): 1.00 A for 965 s',
-        '1) Charge: 1.00 A × 965 s = 965 C',
-        '2) Moles e⁻: 965 ÷ 96,485 = 0.0100 mol e⁻',
-        '3) Mass: (0.0100 ÷ 3) × 27.0 = 0.090 g Al'
+        'Example ($\\ce{Al^{3+} + 3 e- -> Al}$): 1.00 A for 965 s',
+        '1) Charge: $1.00\\text{ A} \\times 965\\text{ s} = 965\\text{ C}$',
+        '2) Moles $\\ce{e-}$: $\\frac{965}{96{,}485} = 0.0100\\text{ mol }\\ce{e-}$',
+        '3) Mass: $\\frac{0.0100}{3} \\times 27.0 = 0.090\\text{ g }\\ce{Al}$'
       ]
     },
     prompt: 'How many grams of copper are plated by 2.00 A running for 30.0 minutes (convert minutes to seconds)?',
@@ -222,7 +222,7 @@ export const STAGES = [
     hints: [
       'Look at the half-reaction line on the cell, the Helpful Information plate, and the prompt\'s current and time.',
       'Compare how the plated mass changes with the current and with the time across the runs.',
-      'Convert charge to moles of electrons using 96,485 C/mol, then use Cu²⁺ + 2 e⁻ → Cu and molar mass for grams.'
+      'Convert charge to moles of electrons using $96{,}485\\text{ C}/\\text{mol}$, then use $\\ce{Cu^{2+} + 2 e- -> Cu}$ and molar mass for grams.'
     ],
     check(state) {
       const v = entryNumber(state.table, 'g');
@@ -235,9 +235,9 @@ export const STAGES = [
         unitNote: true,
         cases: [
           [faradayMass(S4.I, S4.minutes, S4.metal), 'You used 30.0 instead of converting 30.0 minutes to 1800 seconds.'],
-          [want * 2, 'You used 1 electron per copper atom, but the half-reaction Cu²⁺ + 2 e⁻ → Cu takes 2 electrons.'],
-          [wrongM('ag'), 'That uses silver\'s molar mass (107.9 g/mol); use copper (63.5 g/mol).'],
-          [wrongM('zn'), 'That uses zinc\'s molar mass (65.4 g/mol); use copper (63.5 g/mol).'],
+          [want * 2, 'You used 1 electron per copper atom, but the half-reaction $\\ce{Cu^{2+} + 2 e- -> Cu}$ takes 2 electrons.'],
+          [wrongM('ag'), 'That uses silver\'s molar mass ($107.9\\text{ g}/\\text{mol}$); use copper ($63.5\\text{ g}/\\text{mol}$).'],
+          [wrongM('zn'), 'That uses zinc\'s molar mass ($65.4\\text{ g}/\\text{mol}$); use copper ($63.5\\text{ g}/\\text{mol}$).'],
           [charge(S4.I, S4.minutes * 60), 'That is the charge in coulombs; convert it to grams of copper.']
         ]
       });
@@ -260,7 +260,7 @@ export const STAGES = [
   {
     id: 's6-chain',
     title: 'Cells Driving Cells',
-    briefing: { speaker: SPEAKER, body: 'Electricity can split water into hydrogen (H₂) and oxygen (O₂) gas once the voltage is high enough. Stack zinc–copper cells in the chain until gas collects in the tubes.' },
+    briefing: { speaker: SPEAKER, body: 'Electricity can split water into hydrogen ($\\ce{H2}$) and oxygen ($\\ce{O2}$) gas once the voltage is high enough. Stack zinc–copper cells in the chain until gas collects in the tubes.' },
     prompt: 'How many zinc–copper cells in a chain does it take to split water?',
     widget,
     table: (() => {
@@ -301,7 +301,7 @@ export const STAGES = [
       speaker: SPEAKER,
       body: 'Water and salty brine are both powered at 3.0 V. Use each tube\'s gas volume and test result to identify what formed.'
     },
-    prompt: 'Which gas (H₂, O₂ or Cl₂) collects in each of the four tubes?',
+    prompt: 'Which gas ($\\ce{H2}$, $\\ce{O2}$ or $\\ce{Cl2}$) collects in each of the four tubes?',
     widget,
     table: (() => {
       const s = supplyFixture('sup', { x: 68, y: 40 }, 'compare', S7);
@@ -315,7 +315,7 @@ export const STAGES = [
     hints: [
       'Look at the gas volume and test description under each of the four tubes after pressing Run.',
       'Compare each tube\'s volume and what its gas does with the other three tubes.',
-      'H₂ pops, O₂ relights a glowing splint, and Cl₂ is pale green.'
+      '$\\ce{H2}$ pops, $\\ce{O2}$ relights a glowing splint, and $\\ce{Cl2}$ is pale green.'
     ],
     check(state) {
       const t = state.table;
@@ -336,7 +336,7 @@ export const STAGES = [
       return {
         log: 'The gas at the anode depended on what was in the cell.',
         title: 'What Forms',
-        body: `Water gave ${fmt(c.water.cathode.mL, 1)} mL H₂ and ${fmt(c.water.anode.mL, 1)} mL O₂; brine gave ${fmt(c.brine.cathode.mL, 1)} mL each of H₂ and Cl₂. Oxygen forms slowly (overpotential), so chloride ions react instead.`
+        body: `Water gave ${fmt(c.water.cathode.mL, 1)} mL $\\ce{H2}$ and ${fmt(c.water.anode.mL, 1)} mL $\\ce{O2}$; brine gave ${fmt(c.brine.cathode.mL, 1)} mL each of $\\ce{H2}$ and $\\ce{Cl2}$. Oxygen forms slowly (overpotential), so chloride ions react instead.`
       };
     }
   },
@@ -373,9 +373,9 @@ export const STAGES = [
       const plate = supplyRead(state.table, 'sup').plate;
       if (!plate) return { ok: false, msg: 'Drag Plate X onto the balance to read its mass first.' };
       if (near(I(S8.metal, 2, S8.t / 60))) return { ok: false, msg: 'You used 25.0 instead of converting 25.0 minutes to 1500 seconds.' };
-      if (near(I(S8.metal, 1))) return { ok: false, msg: 'You used 1 electron per nickel atom, but the half-reaction Ni²⁺ + 2 e⁻ → Ni takes 2 electrons.' };
-      if (near(I('cu'))) return { ok: false, msg: 'That uses copper\'s molar mass (63.5 g/mol); this cell plated nickel (58.7 g/mol).' };
-      if (near(I('zn'))) return { ok: false, msg: 'That uses zinc\'s molar mass (65.4 g/mol); this cell plated nickel (58.7 g/mol).' };
+      if (near(I(S8.metal, 1))) return { ok: false, msg: 'You used 1 electron per nickel atom, but the half-reaction $\\ce{Ni^{2+} + 2 e- -> Ni}$ takes 2 electrons.' };
+      if (near(I('cu'))) return { ok: false, msg: 'That uses copper\'s molar mass ($63.5\\text{ g}/\\text{mol}$); this cell plated nickel ($58.7\\text{ g}/\\text{mol}$).' };
+      if (near(I('zn'))) return { ok: false, msg: 'That uses zinc\'s molar mass ($65.4\\text{ g}/\\text{mol}$); this cell plated nickel ($58.7\\text{ g}/\\text{mol}$).' };
       return { ok: false, msg: `The balance reads ${fmt(weighGrams(f), 3)} g after 25.0 minutes, which does not match ${fmt(v, 2)} A.` };
     },
     get reward() {

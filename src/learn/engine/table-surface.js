@@ -17,6 +17,7 @@
  */
 
 import { mulberry32 } from './plates.js';
+import { hasCanvasMath, drawMathText } from '../../ui/math-canvas.js';
 
 /** The tones of a mat: a base, the paint printed on it, and the dust that settles in it. */
 export const MAT = Object.freeze({
@@ -164,6 +165,11 @@ export function paintMat(ctx, w, h, seed = 1) {
  * right, then the paint. `maxW` shrinks the type to fit rather than cutting the word.
  */
 export function paintStencil(ctx, text, x, y, { size = 12, align = 'left', base = 'alphabetic', color = MAT.paint, weight = 700, maxW = 0 } = {}) {
+  if (hasCanvasMath(text)) {
+    drawMathText(ctx, text, x + 1, y + 1, { size, align, base, color: MAT.shadow, weight, maxW });
+    drawMathText(ctx, text, x, y, { size, align, base, color, weight, maxW });
+    return size;
+  }
   let px = size;
   ctx.font = `${weight} ${px}px "Quantico", "JetBrains Mono", monospace`;
   if (maxW && ctx.measureText) {

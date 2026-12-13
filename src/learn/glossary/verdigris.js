@@ -8,28 +8,28 @@
 export const QUESTS = ['q1-handover', 'q2-scale', 'q3-weak', 'q4-structure', 'q5-salts', 'q9-titrate', 'q6-titrate', 'q7-buffer', 'q8-capacity', 'boss-leach'];
 
 export const TERMS = [
-  { id: 'proton', term: 'proton', gloss: 'a hydrogen ion, H⁺: a hydrogen atom that has lost its electron', quest: 'q1-handover', stage: 1, recap: 'Tallow', re: /\bprotons?\b/i },
-  { id: 'acid', term: 'acid', gloss: 'a substance that donates a proton (H⁺) to another particle', quest: 'q1-handover', stage: 1, re: /\bacids?\b/i },
+  { id: 'proton', term: 'proton', gloss: 'a hydrogen ion, $\\ce{H+}$: a hydrogen atom that has lost its electron', quest: 'q1-handover', stage: 1, recap: 'Tallow', re: /\bprotons?\b/i },
+  { id: 'acid', term: 'acid', gloss: 'a substance that donates a proton ($\\ce{H+}$) to another particle', quest: 'q1-handover', stage: 1, re: /\bacids?\b/i },
   { id: 'base', term: 'base', gloss: 'a substance that accepts a proton from another substance', quest: 'q1-handover', stage: 1, re: /\bbases?\b/i },
-  { id: 'hydronium', term: 'hydronium', gloss: 'H₃O⁺: a water molecule that has taken a proton', quest: 'q1-handover', stage: 1, re: /\bhydronium\b|H₃O⁺/i },
-  { id: 'hydroxide', term: 'hydroxide', gloss: 'OH⁻: what is left of a water molecule that has given a proton away', quest: 'q1-handover', stage: 2, re: /\bhydroxide\b|OH⁻/i },
+  { id: 'hydronium', term: 'hydronium', gloss: '$\\ce{H3O+}$: a water molecule that has taken a proton', quest: 'q1-handover', stage: 1, re: /\bhydronium\b|H₃O⁺/i },
+  { id: 'hydroxide', term: 'hydroxide', gloss: '$\\ce{OH-}$: what is left of a water molecule that has given a proton away', quest: 'q1-handover', stage: 2, re: /\bhydroxide\b|OH⁻/i },
   { id: 'conjugate', term: 'conjugate pair', gloss: 'an acid and the base it becomes after donating a proton', quest: 'q1-handover', stage: 4, re: /\bconjugate\b/i },
-  { id: 'concentration', term: 'concentration', gloss: 'how many moles of a substance are in each liter of solution, in mol/L (M)', quest: 'q1-handover', stage: 6, recap: 'Tallow', re: /\bconcentrations?\b/i },
+  { id: 'concentration', term: 'concentration', gloss: 'how many moles of a substance are in each liter of solution, in $\\text{mol}/\\text{L}$ (M)', quest: 'q1-handover', stage: 6, recap: 'Tallow', re: /\bconcentrations?\b/i },
   { id: 'dilution', term: 'dilution', gloss: 'adding water, which lowers the concentration', quest: 'q2-scale', stage: 1, re: /\bdilut(ion|ed|e)\b/i },
   { id: 'ph', term: 'pH', gloss: 'a number for how acidic a solution is: the negative logarithm of the hydronium concentration', quest: 'q2-scale', stage: 1, re: /\bpH\b/ },
   { id: 'poh', term: 'pOH', gloss: 'the same scale for hydroxide: the negative logarithm of the hydroxide concentration', quest: 'q2-scale', stage: 4, re: /\bpOH\b/ },
   { id: 'ionize', term: 'ionize', gloss: 'donate a proton to water (an acid) or accept one from water (a base), forming ions', quest: 'q3-weak', stage: 2, re: /\bioniz(e|es|ed|ation)\b/i },
   { id: 'strong-weak', term: 'strong and weak', gloss: 'a strong acid donates nearly all its protons; a weak acid donates only a small fraction', quest: 'q3-weak', stage: 2, re: /\b(weak|strong|strongest|weakest)\b/i },
-  { id: 'ka', term: 'Ka', gloss: 'the acid dissociation constant: how far an acid ionizes, as a fixed ratio of products to reactant', quest: 'q3-weak', stage: 5, re: /\bK[ab]\b/ },
+  { id: 'ka', term: '$K_a$', gloss: 'the acid dissociation constant: how far an acid ionizes, as a fixed ratio of products to reactant', quest: 'q3-weak', stage: 5, re: /\bK[ab]\b/ },
   { id: 'electronegativity', term: 'electronegativity', gloss: 'how strongly an atom pulls on the electrons it shares', quest: 'q4-structure', stage: 3, recap: 'Ligar', re: /\belectronegativ/i },
   { id: 'salt', term: 'salt', gloss: 'an ionic compound made of the positive ion of a base and the negative ion of an acid', quest: 'q5-salts', stage: 3, re: /\bsalts?\b/i },
   { id: 'neutralization', term: 'neutralization', gloss: 'an acid and a base reacting until neither is left over', quest: 'q5-salts', stage: 1, re: /\bneutrali[sz]/i },
   { id: 'titration', term: 'titration', gloss: 'adding a solution of known concentration, a little at a time, until a reaction is just complete', quest: 'q9-titrate', stage: 2, re: /\btitrat/i },
   { id: 'burette', term: 'burette', gloss: 'a tall glass tube marked in milliliters for adding a measured volume of solution', quest: 'q9-titrate', stage: 2, re: /\bburettes?\b/i },
-  { id: 'indicator', term: 'indicator', gloss: 'a dye that changes color when its molecules lose or gain a proton (H⁺)', quest: 'q9-titrate', stage: 2, re: /\b(indicator|dye)s?\b/i },
+  { id: 'indicator', term: 'indicator', gloss: 'a dye that changes color when its molecules lose or gain a proton ($\\ce{H+}$)', quest: 'q9-titrate', stage: 2, re: /\b(indicator|dye)s?\b/i },
   { id: 'equivalence', term: 'equivalence point', gloss: 'the moment the added base has exactly used up the acid', quest: 'q9-titrate', stage: 3, re: /\bequivalence point\b/i },
   { id: 'endpoint', term: 'endpoint', gloss: 'the point in a titration where the indicator changes color', quest: 'q9-titrate', stage: 8, re: /\bendpoint\b/i },
-  { id: 'pka', term: 'pKa', gloss: 'the negative logarithm of Ka; the pH where half the acid is ionized', quest: 'q6-titrate', stage: 4, re: /\bpKa\b/ },
+  { id: 'pka', term: '$\\text{p}K_a$', gloss: 'the negative logarithm of $K_a$; the pH where half the acid is ionized', quest: 'q6-titrate', stage: 4, re: /\bpKa\b/ },
   { id: 'buffer', term: 'buffer', gloss: 'a mixture of a weak acid and its conjugate base that keeps the pH almost steady', quest: 'q7-buffer', stage: 1, re: /\bbuffers?\b/i }
 ];
 

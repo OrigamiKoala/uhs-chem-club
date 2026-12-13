@@ -123,7 +123,7 @@ export const STAGES = [
     reward: {
       log: 'The bigger the difference, the less evenly the pair is shared.',
       title: 'Electronegativity Difference',
-      body: 'H₂ shares equally, HBr and HCl share unequally, and in KF fluorine takes the electron. The larger the electronegativity difference, the more unequal the sharing.',
+      body: '$\\ce{H2}$ shares equally, $\\ce{HBr}$ and $\\ce{HCl}$ share unequally, and in $\\ce{KF}$ fluorine takes the electron. The larger the electronegativity difference, the more unequal the sharing.',
       model: { type: 'electronegativity-pull', left: 'H', right: 'Cl', enLeft: 2.2, enRight: 3.2, caption: 'More electronegative chlorine pulls the shared electrons closer.' }
     }
   },
@@ -133,9 +133,9 @@ export const STAGES = [
     title: 'Which End',
     briefing: {
       speaker: SPEAKER,
-      body: 'When electrons are shared unequally, the atom they sit closer to is slightly negative (δ−) and the other is slightly positive (δ+): these are partial charges. A bond with partial charges is a polar covalent bond, and its two charged ends form a dipole.'
+      body: 'When electrons are shared unequally, the atom they sit closer to is slightly negative ($\\delta^-$) and the other is slightly positive ($\\delta^+$): these are partial charges. A bond with partial charges is a polar covalent bond, and its two charged ends form a dipole.'
     },
-    prompt: 'Which way should HCl face so the electric field does not rotate it?',
+    prompt: 'Which way should $\\ce{HCl}$ face so the electric field does not rotate it?',
     widget: { type: 'table', label: 'The bench' },
     table: domainTable({
       pieces: [molCard('a', 'HCl', { x: 75, y: 53 }, { turn: true, show: ['pulls', 'pairs'], extra: { showDipoles: true } })],
@@ -144,7 +144,7 @@ export const STAGES = [
     hints: [
       'Drag the molecule between the plates, press "Rotate Molecule" to flip it end for end, and press "Switch Field" to test if it turns.',
       'Compare the electronegativities of hydrogen and chlorine on the card, and check which way the bond dipole arrow points.',
-      'Opposite charges attract, so point the slightly negative end (δ−) toward the positive (+) plate.'
+      'Opposite charges attract, so point the slightly negative end ($\\delta^-$) toward the positive ($+$) plate.'
     ],
     check(state) {
       const b = dmolBehaviour(state.table.pieces.a, state.table);
@@ -155,8 +155,8 @@ export const STAGES = [
     reward: {
       log: 'The chlorine end faces the positive plate.',
       title: 'Polar Covalent Bond',
-      body: 'The chlorine end faces the positive plate. Chlorine is more electronegative, so the shared electrons sit closer to it, giving partial charges δ− on chlorine and δ+ on hydrogen: a polar covalent bond.',
-      model: { type: 'shape', mol: 'HCl', caption: 'HCl · Polar' }
+      body: 'The chlorine end faces the positive plate. Chlorine is more electronegative, so the shared electrons sit closer to it, giving partial charges $\\delta^-$ on chlorine and $\\delta^+$ on hydrogen: a polar covalent bond.',
+      model: { type: 'shape', mol: 'HCl', caption: '$\\ce{HCl}$ · Polar' }
     }
   },
 
@@ -164,7 +164,7 @@ export const STAGES = [
   predictStage({
     key: QUEST_KEY,
     title: 'Two Bond Dipoles',
-    prompt: 'Both bonds in carbon dioxide (O=C=O) are polar: does the whole molecule turn in an electric field?',
+    prompt: 'Both bonds in carbon dioxide ($\\ce{O=C=O}$) are polar: does the whole molecule turn in an electric field?',
     cards: GUESSES,
     hints: [
       'Read both predictions before you pick one.',
@@ -182,7 +182,7 @@ export const STAGES = [
     title: 'Five Molecules',
     briefing: {
       speaker: SPEAKER,
-      body: 'A molecule with a δ− side and a δ+ side turns in an electric field and is polar. One whose bond dipoles cancel out symmetrically around the center has no charged sides and is nonpolar.'
+      body: 'A molecule with a $\\delta^-$ side and a $\\delta^+$ side turns in an electric field and is polar. One whose bond dipoles cancel out symmetrically around the center has no charged sides and is nonpolar.'
     },
     get prompt() {
       return testPrompt(QUEST_KEY, GUESSES, 'which of these five molecules are polar?');
@@ -224,8 +224,8 @@ export const STAGES = [
       return {
         log: 'Water, ammonia and chloroform turned. Carbon dioxide and carbon tetrachloride did not.',
         title: 'Polar and Nonpolar Molecules',
-        body: `${verdictLine(QUEST_KEY, 'stays')}In CO₂ and CCl₄, equal bond dipoles are arranged symmetrically around the central atom and cancel, so they are nonpolar. In H₂O, NH₃, and CHCl₃ they do not cancel, so those molecules are polar.`,
-        model: { type: 'shape', mol: 'H2O', caption: 'H₂O · Polar' }
+        body: `${verdictLine(QUEST_KEY, 'stays')}In $\\ce{CO2}$ and $\\ce{CCl4}$, equal bond dipoles are arranged symmetrically around the central atom and cancel, so they are nonpolar. In $\\ce{H2O}$, $\\ce{NH3}$, and $\\ce{CHCl3}$ they do not cancel, so those molecules are polar.`,
+        model: { type: 'shape', mol: 'H2O', caption: '$\\ce{H2O}$ · Polar' }
       };
     }
   },
@@ -237,9 +237,9 @@ export const STAGES = [
       speaker: SPEAKER,
       body: 'Dipole strength is measured in debye (D). Full electron transfer would produce the maximum possible dipole, and percent ionic character is the measured dipole as a percentage of that maximum:',
       worked: [
-        'Hydrogen fluoride: measured dipole = 1.82 D.',
-        `Full electron transfer would give ${fullDipole('HF').toFixed(2)} D.`,
-        `1.82 ÷ ${fullDipole('HF').toFixed(2)} = 0.41, or 41%.`
+        'Hydrogen fluoride: measured dipole $= 1.82\\text{ D}$.',
+        `Full electron transfer would give $${fullDipole('HF').toFixed(2)}\\text{ D}$.`,
+        `$\\frac{1.82}{${fullDipole('HF').toFixed(2)}} = 0.41$, or $41\\%$.`
       ]
     },
     prompt: 'What is the percent ionic character of the H–Cl bond?',
@@ -251,7 +251,7 @@ export const STAGES = [
     hints: [
       'The card prints the measured dipole of H–Cl and the dipole a full transfer would give; set your answer on the dial.',
       'Compare the measured dipole with the full-transfer dipole; the bar on the card shows how far the shared electrons have shifted.',
-      'Divide the measured dipole by the full-transfer dipole and convert to a percent, just like in the HF example.'
+      'Divide the measured dipole by the full-transfer dipole and convert to a percent, just like in the $\\ce{HF}$ example.'
     ],
     check(state) {
       const v = markerValue(state.table, 'ionic');
@@ -278,11 +278,11 @@ export const DEBRIEF = {
   sections: [
     {
       heading: 'What You Found',
-      body: 'The larger the electronegativity difference between two atoms, the less equally they share electrons. Unequal sharing gives a bond a δ− end and a δ+ end: a polar covalent bond.'
+      body: 'The larger the electronegativity difference between two atoms, the less equally they share electrons. Unequal sharing gives a bond a $\\delta^-$ end and a $\\delta^+$ end: a polar covalent bond.'
     },
     {
       heading: 'Whole Molecules',
-      body: 'A molecule is polar only if its bond dipoles do not cancel. Shape decides: linear CO₂ is nonpolar even though its bonds are polar, while bent H₂O is polar.'
+      body: 'A molecule is polar only if its bond dipoles do not cancel. Shape decides: linear $\\ce{CO2}$ is nonpolar even though its bonds are polar, while bent $\\ce{H2O}$ is polar.'
     },
     {
       heading: 'Next',

@@ -58,11 +58,11 @@ const STACK_TRAY = { id: 'stack', label: '', at: { x: 76, y: 25 }, size: { w: 52
 /** The reward card of each stage: the idea just worked out, named. No new word is introduced here. */
 const S0 = id => FORMATION_TABLE[id].S0;
 const STAGE_REWARDS = [
-  { reward: { log: 'The jacket\'s temperature rise gave the heat.', title: 'Jacket Vented', body: 'The 500 g jacket rose 20.0 °C, absorbing 500 × 4.184 × 20.0 = 41,840 J, or about 41.8 kJ.' } },
-  { reward: { log: 'New bonds released more energy than old bonds cost.', title: 'Coil Cooled', body: `Breaking the bonds absorbed ${NH3.broken.toLocaleString('en-US')} kJ and forming six N–H bonds released ${NH3.formed.toLocaleString('en-US')} kJ, giving ΔH ≈ −93 kJ.` } },
-  { reward: { log: 'Two steps combined to split the slag.', title: 'Slag Cracked', body: 'Flipping the second step changed its ΔH to +849.0 kJ so CO and CO₂ canceled. By Hess\'s law, splitting iron oxide has ΔH = +824.2 kJ.' } },
-  { reward: { log: 'Two moles of gas became three.', title: 'Vent Sealed', body: `ΔS = (2 × ${S0('H2(g)')} + ${S0('O2(g)')}) − 2 × ${S0('H2O(g)')} = +${DS_STEAM.toFixed(1)} J/(mol·K). Two moles of gas became three, raising entropy.` } },
-  { reward: { log: 'The seal broke down where ΔG reached zero.', title: 'Seal Broken', body: 'ΔG equals zero where ΔH = TΔS, so T = 176,000 ÷ 160 = 1,100 K. Above 1,100 K, ΔG is negative and the limestone breaks down spontaneously.', last: true } }
+  { reward: { log: 'The jacket\'s temperature rise gave the heat.', title: 'Jacket Vented', body: 'The 500 g jacket rose 20.0 °C, absorbing $500 \\times 4.184 \\times 20.0 = 41{,}840\\text{ J}$, or about 41.8 kJ.' } },
+  { reward: { log: 'New bonds released more energy than old bonds cost.', title: 'Coil Cooled', body: `Breaking the bonds absorbed ${NH3.broken.toLocaleString('en-US')} kJ and forming six $\\ce{N-H}$ bonds released ${NH3.formed.toLocaleString('en-US')} kJ, giving $\\Delta H \\approx -93\\text{ kJ}$.` } },
+  { reward: { log: 'Two steps combined to split the slag.', title: 'Slag Cracked', body: 'Flipping the second step changed its $\\Delta H$ to $+849.0\\text{ kJ}$ so $\\ce{CO}$ and $\\ce{CO2}$ canceled. By Hess\'s law, splitting iron oxide has $\\Delta H = +824.2\\text{ kJ}$.' } },
+  { reward: { log: 'Two moles of gas became three.', title: 'Vent Sealed', body: `$\\Delta S = (2 \\times ${S0('H2(g)')} + ${S0('O2(g)')}) - 2 \\times ${S0('H2O(g)')} = +${DS_STEAM.toFixed(1)}\\text{ J/(mol}\\cdot\\text{K)}$. Two moles of gas became three, raising entropy.` } },
+  { reward: { log: 'The seal broke down where $\\Delta G$ reached zero.', title: 'Seal Broken', body: '$\\Delta G$ equals zero where $\\Delta H = T\\Delta S$, so $T = \\frac{176{,}000}{160} = 1{,}100\\text{ K}$. Above 1,100 K, $\\Delta G$ is negative and the limestone breaks down spontaneously.', last: true } }
 ];
 
 /* ------------------------------------------------------------------
@@ -82,7 +82,7 @@ export const STAGES = [
       table: heatTable({
         fixtures: [
           c.fixture,
-          plaqueFixture('ref', 'Reference', { x: 88, y: 24 }, ['q = C × ΔT   (C = m × c)', 'c of water = 4.184 J/(g·°C)', '1 kJ = 1,000 J'], { w: 54 })
+          plaqueFixture('ref', 'Reference', { x: 88, y: 24 }, ['$q = C \\Delta T \\quad (C = m c)$', '$c$ of water $= 4.184\\text{ J/(g}\\cdot{}^\\circ\\text{C)}$', '1 kJ = 1,000 J'], { w: 54 })
         ],
         zones: { slots: [c.slot] }
       }),
@@ -91,12 +91,12 @@ export const STAGES = [
         species: 'the crucible',
         act: 'Meter Heat',
         intent: 'The Crucible dumps excess heat into its water jacket.',
-        counter: 'The water jacket does not match that heat reading; check m, c, ΔT, and your kJ conversion.',
+        counter: 'The water jacket does not match that heat reading; check $m$, $c$, $\\Delta T$, and your kJ conversion.',
         hit: 'A hairline crack opens across the Crucible\'s cooling jacket.'
       },
       hints: [
         'Read the jacket\'s mass on the cup and the RISE beside its thermometer.',
-        'Substitute the mass, c of water, and RISE into q = m × c × ΔT.',
+        'Substitute the mass, $c$ of water, and RISE into $q = m c \\Delta T$.',
         'The formula gives joules, so divide by 1,000 to convert to kilojoules.'
       ],
       check(state) {
@@ -115,8 +115,8 @@ export const STAGES = [
     return {
       id: 'p2-bonds',
       title: 'Phase 2 · The Coil',
-      prompt: 'What is the estimated ΔH for N₂ + 3 H₂ → 2 NH₃?',
-      entry: { id: 'dH', label: 'Estimated ΔH', unit: 'kJ' },
+      prompt: 'What is the estimated $\\Delta H$ for $\\ce{N2 + 3 H2 -> 2 NH3}$?',
+      entry: { id: 'dH', label: 'Estimated $\\Delta H$', unit: 'kJ' },
       widget,
       table: heatTable({
         pieces: [
@@ -125,7 +125,7 @@ export const STAGES = [
           { ...bondChip('nh', 'N-H', { x: 17, y: 44 }, { count: 6, note: 'ammonia' }), zone: 'tray:formed' }
         ],
         fixtures: [
-          ledgerFixture('ledger', { x: 102, y: 32 }, { broken: 'broken', formed: 'formed', hideNet: true, w: 48, title: 'N₂ + 3 H₂ → 2 NH₃' })
+          ledgerFixture('ledger', { x: 102, y: 32 }, { broken: 'broken', formed: 'formed', hideNet: true, w: 48, title: '$\\ce{N2 + 3 H2 -> 2 NH3}$' })
         ],
         zones: {
           trays: [
@@ -139,18 +139,18 @@ export const STAGES = [
         species: 'the crucible',
         act: 'Balance Bonds',
         intent: 'Nitrogen and hydrogen charge the Crucible\'s synthesis coil.',
-        counter: 'The synthesis coil\'s bond balance does not match that ΔH; check broken versus formed.',
+        counter: 'The synthesis coil\'s bond balance does not match that $\\Delta H$; check broken versus formed.',
         hit: 'The Crucible\'s synthesis coil shudders and dims.'
       },
       hints: [
         'Read the Broken and Formed totals on the bond table.',
         'Compare the energy absorbed by broken bonds with the energy released by formed bonds.',
-        'When bond formation releases more energy than breaking absorbs, ΔH is negative.'
+        'When bond formation releases more energy than breaking absorbs, $\\Delta H$ is negative.'
       ],
       check(state) {
         const t = state.table;
         const v = entryNumber(t, 'dH');
-        if (v == null || Number.isNaN(v)) return { ok: false, notYet: true, msg: 'Enter the estimated ΔH in kJ, including its sign.' };
+        if (v == null || Number.isNaN(v)) return { ok: false, notYet: true, msg: 'Enter the estimated $\\Delta H$ in kJ, including its sign.' };
         if (Math.abs(v - NH3.net) <= 2) return { ok: true };
         const r = ledgerRead(t, 'ledger');
         return { ok: false, msg: `The bond table shows ${r.broken} kJ absorbed (broken) and ${r.formed} kJ released (formed); check the difference and sign of ${v} kJ.` };
@@ -165,7 +165,7 @@ export const STAGES = [
     return {
       id: 'p3-hess',
       title: 'Phase 3 · The Slag',
-      prompt: 'Which steps, flipped as needed, add up to Fe₂O₃(s) → 2 Fe(s) + 1.5 O₂(g)?',
+      prompt: 'Which steps, flipped as needed, add up to $\\ce{Fe2O3(s) -> 2 Fe(s) + 1.5 O2(g)}$?',
       widget,
       table: heatTable({
         pieces: [
@@ -208,12 +208,12 @@ export const STAGES = [
     return {
       id: 'p4-entropy',
       title: 'Phase 4 · The Vent',
-      prompt: 'What is the entropy change (ΔS) for 2 H₂O(g) → 2 H₂(g) + O₂(g)?',
-      entry: { id: 'dS', label: 'Entropy change ΔS', unit: 'J/(mol·K)' },
+      prompt: 'What is the entropy change ($\\Delta S$) for $\\ce{2 H2O(g) -> 2 H2(g) + O2(g)}$?',
+      entry: { id: 'dS', label: 'Entropy change $\\Delta S$', unit: '$\\text{J/(mol}\\cdot\\text{K)}$' },
       widget,
       table: heatTable({
         fixtures: [
-          plaqueFixture('s0', 'Standard entropy at 298 K, J/(mol·K)', { x: 46, y: 34 }, [`H₂O(g)    ${s0('H2O(g)')}`, `H₂(g)    ${s0('H2(g)')}`, `O₂(g)    ${s0('O2(g)')}`], { w: 70 }),
+          plaqueFixture('s0', 'Standard entropy at 298 K, $\\text{J/(mol}\\cdot\\text{K)}$', { x: 46, y: 34 }, [`$\\ce{H2O(g)}$    ${s0('H2O(g)')}`, `$\\ce{H2(g)}$    ${s0('H2(g)')}`, `$\\ce{O2(g)}$    ${s0('O2(g)')}`], { w: 70 }),
           rxnFixture('atoms', { x: 103, y: 38 }, { lhs: [[2, 'H₂O']], rhs: [[2, 'H₂'], [1, 'O₂']], w: 42, h: 28 })
         ]
       }),
@@ -222,7 +222,7 @@ export const STAGES = [
         species: 'the crucible',
         act: 'Count Gas',
         intent: 'The Crucible\'s top vent splits steam into hydrogen and oxygen, turning two moles of gas into three.',
-        counter: 'The top vent\'s entropy does not match that ΔS; check the equation coefficients.',
+        counter: 'The top vent\'s entropy does not match that $\\Delta S$; check the equation coefficients.',
         hit: 'The Crucible\'s top vent seals shut with a hiss.'
       },
       hints: [
@@ -232,12 +232,12 @@ export const STAGES = [
       ],
       check(state) {
         const v = entryNumber(state.table, 'dS');
-        if (v == null || Number.isNaN(v)) return { ok: false, notYet: true, msg: 'Enter the entropy change in J/(mol·K).' };
+        if (v == null || Number.isNaN(v)) return { ok: false, notYet: true, msg: 'Enter the entropy change in $\\text{J/(mol}\\cdot\\text{K)}$.' };
         if (Math.abs(v - DS_STEAM) <= 1.2) return { ok: true };
         if (Math.abs(v + DS_STEAM) <= 2) return { ok: false, msg: 'That negative sign means entropy decreases, but the reaction turns 2 mol of gas into 3 mol.' };
         if (Math.abs(v - (2 * s0('H2(g)') + s0('O2(g)'))) <= 2) return { ok: false, msg: `That is the products' entropy alone (${(2 * s0('H2(g)') + s0('O2(g)')).toFixed(1)}), without subtracting the reactant.` };
-        if (Math.abs(v - (2 * s0('H2(g)') + s0('O2(g)') - s0('H2O(g)'))) <= 2) return { ok: false, msg: `That subtracts H₂O(g) (${s0('H2O(g)')}) only once, but the equation uses 2 mol.` };
-        return { ok: false, msg: `${v} J/(mol·K) is too ${v > DS_STEAM ? 'high' : 'low'}; subtract 2 × H₂O(g) from 2 × H₂(g) + O₂(g).` };
+        if (Math.abs(v - (2 * s0('H2(g)') + s0('O2(g)') - s0('H2O(g)'))) <= 2) return { ok: false, msg: `That subtracts $\\ce{H2O(g)}$ (${s0('H2O(g)')}) only once, but the equation uses 2 mol.` };
+        return { ok: false, msg: `${v} $\\text{J/(mol}\\cdot\\text{K)}$ is too ${v > DS_STEAM ? 'high' : 'low'}; subtract $2 \\times \\ce{H2O(g)}$ from $2 \\times \\ce{H2(g)} + \\ce{O2(g)}$.` };
       },
       ...STAGE_REWARDS[3]
     };
@@ -254,7 +254,7 @@ export const STAGES = [
       table: heatTable({
         fixtures: [
           plotFixture('plot', { x: 38, y: 30 }, { dH: 176, dS: 160, Ts: [600, 800, 1000, 1200, 1400], tempStart: 2, hideCrossing: true, bars: true, title: 'Limestone seal' }),
-          plaqueFixture('ref', 'The reaction', { x: 98, y: 28 }, ['CaCO₃(s) → CaO(s) + CO₂(g)', 'ΔH ≈ +176 kJ', 'ΔS ≈ +160 J/(mol·K)', 'ΔG = ΔH − TΔS', '1 kJ = 1,000 J'], { w: 52 })
+          plaqueFixture('ref', 'The reaction', { x: 98, y: 28 }, ['$\\ce{CaCO3(s) -> CaO(s) + CO2(g)}$', '$\\Delta H \\approx +176\\text{ kJ}$', '$\\Delta S \\approx +160\\text{ J/(mol}\\cdot\\text{K)}$', '$\\Delta G = \\Delta H - T\\Delta S$', '1 kJ = 1,000 J'], { w: 52 })
         ]
       }),
       foes: CRUCIBLE_FOE,
@@ -262,20 +262,20 @@ export const STAGES = [
         species: 'the crucible',
         act: 'Find Crossing',
         intent: 'The Crucible heats its core toward the temperature where its limestone seal breaks down.',
-        counter: 'At that temperature the limestone seal has not crossed ΔG = 0 yet.',
+        counter: 'At that temperature the limestone seal has not crossed $\\Delta G = 0$ yet.',
         hit: 'The Crucible splits along its firebrick seams and cools into dark slag.'
       },
       hints: [
-        'Slide the Temperature dial to find the two temperatures where ΔG switches from positive to negative.',
-        'The seal starts to break down at the exact temperature between them where ΔG equals zero.',
-        'At that crossing temperature, ΔH and TΔS are equal once both are in the same units.'
+        'Slide the Temperature dial to find the two temperatures where $\\Delta G$ switches from positive to negative.',
+        'The seal starts to break down at the exact temperature between them where $\\Delta G$ equals zero.',
+        'At that crossing temperature, $\\Delta H$ and $T\\Delta S$ are equal once both are in the same units.'
       ],
       check(state) {
         const t = state.table;
         const v = entryNumber(t, 'T');
         if (!(v > 0)) return { ok: false, notYet: true, msg: 'Enter the temperature in kelvin.' };
         if (Math.abs(v - T_SEAL) <= 15) return { ok: true };
-        return { ok: false, msg: `At ${v} K, TΔS is ${fixed((v * 160) / 1000, 1, true)} kJ and ΔH is +176 kJ, giving ΔG = ${fixed(gibbsFreeEnergy(176, 160, v), 1, true)} kJ.` };
+        return { ok: false, msg: `At ${v} K, $T\\Delta S$ is ${fixed((v * 160) / 1000, 1, true)} kJ and $\\Delta H$ is $+176\\text{ kJ}$, giving $\\Delta G = ${fixed(gibbsFreeEnergy(176, 160, v), 1, true)}\\text{ kJ}$.` };
       },
       ...STAGE_REWARDS[4]
     };
@@ -292,7 +292,7 @@ export const DEBRIEF = {
   sections: [
     {
       heading: 'The Siphon Manifold',
-      body: 'You shut down the Crucible using all five tools from Ember Reach: calorimetry, bond energies, Hess\'s law, gas entropy, and the temperature where ΔG crosses zero.'
+      body: 'You shut down the Crucible using all five tools from Ember Reach: calorimetry, bond energies, Hess\'s law, gas entropy, and the temperature where $\\Delta G$ crosses zero.'
     }
   ]
 };

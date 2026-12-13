@@ -1,3 +1,5 @@
+import { stripMath } from '../../src/ui/math.js';
+
 /**
  * verdigris-q3-checks.mjs — hand-worked checks for q3-weak (Weak Acids and Bases). Each expected value below was worked on paper from
  * the quadratic x² + K x − K c = 0 (a weak acid or base at strength c) or from a closed form, never produced by the code under test:
@@ -106,7 +108,7 @@ export async function checkVerdigrisQ3({ ok, fail }) {
   for (const v of ['1.3', '1.33', '1.5', '1.1']) holds(run(2, [typed('pct', v)]).ok, `stage 3 refused ${v} %`);
   for (const v of ['2.88', '0.0013', '0.013', '13', '0.13']) { const r = run(2, [typed('pct', v)]); holds(!r.ok && r.msg, `stage 3 accepted or gave no reason for ${v}`); }
   holds(/pH this flask reads/.test(run(2, [typed('pct', '2.88')]).msg), 'stage 3: the pH slip has no reason of its own');
-  holds(/hydronium in mol\/L/.test(run(2, [typed('pct', '0.0013')]).msg), 'stage 3: the mol/L slip has no reason of its own');
+  holds(/hydronium in mol\/L/.test(stripMath(run(2, [typed('pct', '0.0013')]).msg)), 'stage 3: the mol/L slip has no reason of its own');
   holds(/fraction of 1/.test(run(2, [typed('pct', '0.013')]).msg), 'stage 3: the fraction slip has no reason of its own');
   holds(run(2, [typed('pct', '')]).notYet, 'stage 3 does not wait for a figure');
   for (const v of ['2.79', '2.78', '2.8']) holds(run(4, [typed('ph', v)]).ok, `stage 5 refused ${v}`);

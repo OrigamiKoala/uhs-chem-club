@@ -82,7 +82,7 @@ export const STAGES = [
     briefing: {
       speaker: SPEAKER,
       parts: [
-        { title: 'Potential Energy', body: 'Potential energy is energy stored in where the atoms sit: the lower the curve, the more tightly the two atoms are held. kJ/mol means kilojoules for a whole mole of bonds, 6.02 × 10²³ of them.' },
+        { title: 'Potential Energy', body: 'Potential energy is energy stored in where the atoms sit: the lower the curve, the more tightly the two atoms are held. kJ/mol means kilojoules for a whole mole of bonds, $6.02 \\times 10^{23}$ of them.' },
         { title: 'Reading the Curve', body: 'This graph plots potential energy against the distance between two atoms (pm), with zero when they are completely separated. The lowest point is where the bond forms, and its depth below zero is the bond energy. On the track, the dots are the two electrons of the bond.' }
       ],
       body: 'This graph plots potential energy (kJ/mol) against the distance between two atoms (pm), with zero when they are completely separated. The lowest point is where the bond forms, and its depth below zero is the bond energy needed to break one mole of bonds.'
@@ -215,7 +215,7 @@ export const STAGES = [
     reward: {
       log: 'Magnesium oxide took the most heat. Potassium chloride took the least.',
       title: 'Lattice Energy',
-      body: 'MgO has 2+ and 2− ions close together, so strong attraction gives it a much higher lattice energy and melting point than the 1+ and 1− salts.'
+      body: '$\\ce{MgO}$ has $2+$ and $2-$ ions close together, so strong attraction gives it a much higher lattice energy and melting point than the $1+$ and $1-$ salts.'
     }
   },
 
@@ -239,7 +239,7 @@ export const STAGES = [
     }),
     hints: [
       'Each card prints its ion charges and the distance between ion centers; arrange the cards on the rail.',
-      'First compare the three 1+/1− salts by distance, then compare them with the 2+/2− salt.',
+      'First compare the three $1+/1-$ salts by distance, then compare them with the $2+/2-$ salt.',
       'By Coulomb\'s law, larger ion charges and shorter distances both produce stronger attraction.'
     ],
     check(state) {
@@ -254,7 +254,7 @@ export const STAGES = [
     reward: {
       log: 'Charges and distance ranked all four salts.',
       title: 'Coulomb\'s Law',
-      body: 'Among the 1+/1− salts, KCl\'s ions are farthest apart and NaF\'s are closest; MgO has double the charge on each ion. Coulomb\'s law gives KCl, NaCl, NaF, MgO.',
+      body: 'Among the $1+/1-$ salts, $\\ce{KCl}$\'s ions are farthest apart and $\\ce{NaF}$\'s are closest; $\\ce{MgO}$ has double the charge on each ion. Coulomb\'s law gives $\\ce{KCl}$, $\\ce{NaCl}$, $\\ce{NaF}$, $\\ce{MgO}$.',
       last: true
     }
   }

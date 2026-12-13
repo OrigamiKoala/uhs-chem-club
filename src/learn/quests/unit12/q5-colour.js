@@ -98,19 +98,19 @@ export const STAGES = [
       if (r.marked.length < 2) return { ok: false, notYet: true, msg: `You marked ${r.marked.length} orbital${r.marked.length === 1 ? '' : 's'}; mark two.` };
       if (r.marked.length === 2 && r.marked.includes('x2y2') && r.marked.includes('z2')) return { ok: true };
       const wrong = r.marked.find(id => id !== 'x2y2' && id !== 'z2');
-      const nm = { xy: 'dxy', xz: 'dxz', yz: 'dyz' }[wrong];
+      const nm = { xy: '$d_{xy}$', xz: '$d_{xz}$', yz: '$d_{yz}$' }[wrong];
       return { ok: false, msg: wrong ? `The lobes of ${nm} point between the ligands rather than directly at them.` : 'Mark only two orbitals.' };
     },
     reward: {
-      log: 'dz² and dx²−y² rise.',
+      log: '$d_{z^2}$ and $d_{x^2-y^2}$ rise.',
       title: 'Crystal Field Splitting',
-      body: 'dz² and dx²−y² point straight at the ligands and rise in energy, while the other three drop. This energy gap between the two sets is called crystal field splitting.'
+      body: '$d_{z^2}$ and $d_{x^2-y^2}$ point straight at the ligands and rise in energy, while the other three drop. This energy gap between the two sets is called crystal field splitting.'
     }
   },
 
   /* ---------------------------------------------------------------- 3 */
   (() => {
-    const D = dsplitFixture('ds', { x: 75, y: 31 }, { mode: 'ruler', cx: 'ti-aq', w: 122, h: 56, title: 'Ti³⁺ in water: its one d electron and the gap' });
+    const D = dsplitFixture('ds', { x: 75, y: 31 }, { mode: 'ruler', cx: 'ti-aq', w: 122, h: 56, title: '$\\ce{Ti^{3+}}$ in water: its one $d$ electron and the gap' });
     return {
       id: 's3-photon',
       title: 'Gap Meets Light',
@@ -144,7 +144,7 @@ export const STAGES = [
     title: 'Same Copper, New Ligand',
     choice: { slot: 'guess', options: ['g-same', 'g-change'] },
     predict: true,
-    prompt: 'When ammonia replaces water around Cu²⁺, does the d-orbital gap stay the same or widen?',
+    prompt: 'When ammonia replaces water around $\\ce{Cu^{2+}}$, does the $d$-orbital gap stay the same or widen?',
     widget,
     table: lodeTable({
       pieces: [
@@ -217,40 +217,40 @@ export const STAGES = [
       title: 'The Gap in Kilojoules',
       briefing: {
         speaker: SPEAKER,
-        body: 'One photon\'s energy is E = hc ÷ λ, where h is Planck\'s constant (6.63 × 10⁻³⁴ J·s), c is the speed of light (3.00 × 10⁸ m/s) and λ is the wavelength in meters. A mole of photons is Avogadro\'s number of them (6.02 × 10²³), so for titanium absorbing 500 nm light:',
+        body: 'One photon\'s energy is $E = \\frac{hc}{\\lambda}$, where $h$ is Planck\'s constant ($6.63 \\times 10^{-34}\\text{ J}\\cdot\\text{s}$), $c$ is the speed of light ($3.00 \\times 10^8\\text{ m/s}$) and $\\lambda$ is the wavelength in meters. A mole of photons is Avogadro\'s number of them ($6.02 \\times 10^{23}$), so for titanium absorbing $500\\text{ nm}$ light:',
         worked: [
-          `E = (6.63 × 10⁻³⁴ × 3.00 × 10⁸) ÷ (500 × 10⁻⁹) = ${(wJ * 1e19).toFixed(2)} × 10⁻¹⁹ J per photon`,
-          `× 6.02 × 10²³ = ${Math.round(wKJ * 1000).toLocaleString('en-US')} J/mol, or ${Math.round(wKJ)} kJ/mol`
+          `$E = \\frac{6.63 \\times 10^{-34} \\times 3.00 \\times 10^8}{500 \\times 10^{-9}} = ${(wJ * 1e19).toFixed(2)} \\times 10^{-19}\\text{ J}$ per photon`,
+          `$\\times 6.02 \\times 10^{23} = ${Math.round(wKJ * 1000).toLocaleString('en-US')}\\text{ J/mol}$, or $${Math.round(wKJ)}\\text{ kJ/mol}$`
         ]
       },
-      prompt: 'What is the d-orbital gap of the copper-ammonia complex in kJ/mol (to the nearest integer)?',
+      prompt: 'What is the $d$-orbital gap of the copper-ammonia complex in $\\text{kJ/mol}$ (to the nearest integer)?',
       entry: { id: 'kj', label: 'Gap', unit: 'kJ/mol' },
       widget,
       table: lodeTable({
         pieces: [],
         fixtures: [
           S.fixture,
-          plaqueFixture('k', 'Constants', { x: 126, y: 24 }, ['h = 6.63 × 10⁻³⁴ J s', 'c = 3.00 × 10⁸ m/s', 'Nₐ = 6.02 × 10²³ /mol', '1 nm = 10⁻⁹ m'], { w: 42 })
+          plaqueFixture('k', 'Constants', { x: 126, y: 24 }, ['$h = 6.63 \\times 10^{-34}\\text{ J}\\cdot\\text{s}$', '$c = 3.00 \\times 10^8\\text{ m/s}$', '$N_A = 6.02 \\times 10^{23}\\text{ mol}^{-1}$', '$1\\text{ nm} = 10^{-9}\\text{ m}$'], { w: 42 })
         ]
       }),
       hints: [
         'Read the wavelength at the center of the dark band, then enter your calculated gap.',
-        'Follow the same steps as the worked 500 nm titanium example above.',
-        'Compute E = hc ÷ λ with λ in meters, multiply by Avogadro\'s number, and divide by 1000 to convert J to kJ.'
+        'Follow the same steps as the worked $500\\text{ nm}$ titanium example above.',
+        'Compute $E = \\frac{hc}{\\lambda}$ with $\\lambda$ in meters, multiply by Avogadro\'s number, and divide by $1000$ to convert $\\text{J}$ to $\\text{kJ}$.'
       ],
       check(state) {
         const v = entryNumber(state.table, 'kj');
-        if (!(v > 0)) return { ok: false, notYet: true, msg: 'Enter the gap in kJ/mol.' };
+        if (!(v > 0)) return { ok: false, notYet: true, msg: 'Enter the gap in $\\text{kJ/mol}$.' };
         if (Math.abs(v - GAP_KJ) <= 3) return { ok: true };
-        if (Math.abs(v - GAP_KJ * 1000) <= 3000) return { ok: false, msg: `${v} is in J/mol, not kJ/mol. Divide by 1000.` };
+        if (Math.abs(v - GAP_KJ * 1000) <= 3000) return { ok: false, msg: `${v} is in $\\text{J/mol}$, not $\\text{kJ/mol}$. Divide by $1000$.` };
         if (v < 1e-10) return { ok: false, msg: `${v} is the energy of a single photon. Multiply by Avogadro's number to get a mole.` };
-        if (Math.abs(v - wKJ) <= 3) return { ok: false, msg: `${v} kJ/mol is titanium's 500 nm gap. Read the copper-ammonia band at ${GAP_NM} nm.` };
-        return { ok: false, msg: `A gap of ${v} kJ/mol corresponds to ${Math.round(119627 / v)} nm, but this dark band is at ${GAP_NM} nm.` };
+        if (Math.abs(v - wKJ) <= 3) return { ok: false, msg: `$${v}\\text{ kJ/mol}$ is titanium's $500\\text{ nm}$ gap. Read the copper-ammonia band at $${GAP_NM}\\text{ nm}$.` };
+        return { ok: false, msg: `A gap of $${v}\\text{ kJ/mol}$ corresponds to $${Math.round(119627 / v)}\\text{ nm}$, but this dark band is at $${GAP_NM}\\text{ nm}$.` };
       },
       reward: {
-        log: 'Copper-ammonia gap: 199 kJ/mol.',
+        log: 'Copper-ammonia gap: $199\\text{ kJ/mol}$.',
         title: 'Gap From Wavelength',
-        body: `One ${GAP_NM} nm photon carries ${(photonJ(GAP_NM) * 1e19).toFixed(2)} × 10⁻¹⁹ J, or ${Math.round(GAP_KJ)} kJ/mol. That is wider than copper in water, though narrower than titanium's 500 nm gap.`
+        body: `One $${GAP_NM}\\text{ nm}$ photon carries $${(photonJ(GAP_NM) * 1e19).toFixed(2)} \\times 10^{-19}\\text{ J}$, or $${Math.round(GAP_KJ)}\\text{ kJ/mol}$. That is wider than copper in water, though narrower than titanium's $500\\text{ nm}$ gap.`
       }
     };
   })(),
@@ -292,9 +292,9 @@ export const STAGES = [
         return { ok: false, msg: `Test ${c.formula} in Sample with "Shine Light" to see whether an electron can jump the gap.` };
       },
       reward: {
-        log: 'Sc³⁺ and Zn²⁺ are colorless.',
+        log: '$\\ce{Sc^{3+}}$ and $\\ce{Zn^{2+}}$ are colorless.',
         title: 'Nothing to Lift',
-        body: 'Sc³⁺ has no d electrons to lift and Zn²⁺ has no empty upper spots to lift into, so neither absorbs visible light. Ti³⁺ and Cu²⁺ are colored.'
+        body: '$\\ce{Sc^{3+}}$ has no $d$ electrons to lift and $\\ce{Zn^{2+}}$ has no empty upper spots to lift into, so neither absorbs visible light. $\\ce{Ti^{3+}}$ and $\\ce{Cu^{2+}}$ are colored.'
       }
     };
   })(),

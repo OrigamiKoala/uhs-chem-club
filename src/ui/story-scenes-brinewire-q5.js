@@ -95,7 +95,7 @@ function loadDown(ctx, w, h, t) {
     text(ctx, `Tin ${a}`, 100, 127, { size: 22, color: C.text, align: 'right', weight: 700 });
     text(ctx, `Lead ${b}`, 100, 185, { size: 22, color: C.text, align: 'right', weight: 700 });
     const ratio = la / lb;
-    text(ctx, `tin ÷ lead = ${fmt(ratio, 1)}`, 640, 150, { size: 30, color: C.amber, weight: 700 });
+    text(ctx, `$\\frac{\\text{tin}}{\\text{lead}} = ${fmt(ratio, 1)}$`, 640, 150, { size: 30, color: C.amber, weight: 700 });
     // Q axis from 1 to 3.
     const ax0 = 140; const ax1 = 820; const qMax = 3;
     const qx = q => ax0 + ((q - 1) / (qMax - 1)) * (ax1 - ax0);

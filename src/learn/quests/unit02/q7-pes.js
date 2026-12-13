@@ -282,7 +282,7 @@ export const STAGES = [
       reward: {
         log: 'Peak by peak, the spectrum is the configuration.',
         title: 'The Spectrum Is the Configuration',
-        body: 'Read from the highest binding energy to the lowest, the peak heights give the configuration subshell by subshell: 1s² 2s² 2p³, which is nitrogen.'
+        body: 'Read from the highest binding energy to the lowest, the peak heights give the configuration subshell by subshell: $1s^2\\,2s^2\\,2p^3$, which is nitrogen.'
       }
     };
   })(),
@@ -334,10 +334,10 @@ export const STAGES = [
   /* ---------------------------------------------------------------- 7 */
   (() => {
     const plate = plaqueFixture('plate', 'Element X: successive ionization energies', { x: 42, y: 26 }, [
-      'IE₁: 578 kJ/mol',
-      'IE₂: 1817 kJ/mol',
-      'IE₃: 2745 kJ/mol',
-      'IE₄: 11,577 kJ/mol'
+      '$\\text{IE}_1$: 578 kJ/mol',
+      '$\\text{IE}_2$: 1817 kJ/mol',
+      '$\\text{IE}_3$: 2745 kJ/mol',
+      '$\\text{IE}_4$: 11,577 kJ/mol'
     ], { w: 66 });
     const chart = ieBarsFixture('bars', 'Energy per Electron', { x: 112, y: 26 }, [
       { label: '1st', value: 578 },
@@ -361,12 +361,12 @@ export const STAGES = [
         const v = entryNumber(state.table, 'grp');
         if (!Number.isFinite(v)) return { ok: false, notYet: true, msg: 'Type a group number (1, 2, 13, or 14).' };
         if (v === 13) return { ok: true };
-        return { ok: false, msg: `Group ${v} does not match the jump between IE₃ (2745 kJ/mol) and IE₄ (11,577 kJ/mol).` };
+        return { ok: false, msg: `Group ${v} does not match the jump between $\\text{IE}_3$ (2745 kJ/mol) and $\\text{IE}_4$ (11,577 kJ/mol).` };
       },
       reward: {
-        log: 'Jump after IE₃: 3 valence electrons, Group 13.',
+        log: 'Jump after $\\text{IE}_3$: 3 valence electrons, Group 13.',
         title: 'Valence Count and Group',
-        body: 'The huge jump from IE₃ to IE₄ shows 3 valence electrons before the core shell, placing element X in Group 13 (like aluminium).',
+        body: 'The huge jump from $\\text{IE}_3$ to $\\text{IE}_4$ shows 3 valence electrons before the core shell, placing element X in Group 13 (like aluminium).',
         last: true
       }
     };

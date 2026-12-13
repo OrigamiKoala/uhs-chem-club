@@ -106,7 +106,7 @@ export const STAGES = [
     briefing: {
       speaker: SPEAKER,
       see: 'rate-count',
-      body: 'Reaction rate is how much product appears each second, measured in moles per liter per second (mol/(L·s)).'
+      body: 'Reaction rate is how much product appears each second, measured in moles per liter per second ($\\text{mol}/(\\text{L}\\cdot\\text{s})$).'
     },
     get prompt() {
       const g = recall(QUEST_KEY);
@@ -137,12 +137,12 @@ export const STAGES = [
       const pick = Math.round(t.fixtures.pick.dials.value.value);
       if (pick === 3) return { ok: false, notYet: true, msg: 'Tap the vessel with the higher reaction rate.' };
       if (pick === 1) {
-        return { ok: false, msg: 'Compare the two curves: one vessel reaches 0.40 mol/L much earlier with a steeper climb.' };
+        return { ok: false, msg: 'Compare the two curves: one vessel reaches $0.40\\text{ mol}/\\text{L}$ much earlier with a steeper climb.' };
       }
       return { ok: true };
     },
     reward: {
-      log: 'Vessel 2 climbed more steeply to 0.40 mol/L.',
+      log: 'Vessel 2 climbed more steeply to $0.40\\text{ mol}/\\text{L}$.',
       title: 'Reaction Rate',
       get body() {
         const g = recall(QUEST_KEY);
@@ -164,15 +164,15 @@ export const STAGES = [
     title: 'Putting a Number on It',
     briefing: {
       speaker: SPEAKER,
-      body: 'Average reaction rate is the change in concentration divided by time. The unit mol/(L·s) means moles per liter, per second.',
+      body: 'Average reaction rate is the change in concentration divided by time. The unit $\\text{mol}/(\\text{L}\\cdot\\text{s})$ means moles per liter, per second.',
       worked: [
-        'Other run: 0.40 mol/L at 0 s, 0.10 mol/L at 20 s',
-        'Change = 0.40 − 0.10 = 0.30 mol/L in 20 s',
-        'Average rate = 0.30 ÷ 20 = 0.015 mol/(L·s)'
+        'Other run: $0.40\\text{ mol}/\\text{L}$ at 0 s, $0.10\\text{ mol}/\\text{L}$ at 20 s',
+        'Change $= 0.40 - 0.10 = 0.30\\text{ mol}/\\text{L}$ in 20 s',
+        'Average rate $= \\frac{0.30}{20} = 0.015\\text{ mol}/(\\text{L}\\cdot\\text{s})$'
       ]
     },
-    prompt: 'What is the average rate of this reaction over the first 10 seconds, in mol/(L·s)?',
-    entry: { id: 'rate', label: 'Average rate', unit: 'mol/(L·s)' },
+    prompt: 'What is the average rate of this reaction over the first 10 seconds, in $\\text{mol}/(\\text{L}\\cdot\\text{s})$?',
+    entry: { id: 'rate', label: 'Average rate', unit: '$\\text{mol}/(\\text{L}\\cdot\\text{s})$' },
     widget,
     table: rateTable({
       pieces: [],
@@ -205,20 +205,20 @@ export const STAGES = [
         return { ok: false, notYet: true, msg: 'Press "Run" on the vessel to trace the curve first.' };
       }
       const val = entryNumber(state.table, 'rate');
-      if (Number.isNaN(val)) return { ok: false, notYet: true, msg: 'Type the average rate in mol/(L·s).' };
+      if (Number.isNaN(val)) return { ok: false, notYet: true, msg: 'Type the average rate in $\\text{mol}/(\\text{L}\\cdot\\text{s})$.' };
       if (Math.abs(val - AVG_RATE) <= 0.002) return { ok: true };
       if (Math.abs(val - 0.40) <= 0.02) {
-        return { ok: false, msg: '0.40 mol/L is the total drop over 10 s. Divide by 10 s to get the rate per second.' };
+        return { ok: false, msg: '$0.40\\text{ mol}/\\text{L}$ is the total drop over 10 s. Divide by 10 s to get the rate per second.' };
       }
       if (Math.abs(val - 0.02) <= 0.002) {
-        return { ok: false, msg: '0.020 mol/(L·s) over 10 s would only drop the concentration by 0.20 mol/L, not 0.40 mol/L.' };
+        return { ok: false, msg: '$0.020\\text{ mol}/(\\text{L}\\cdot\\text{s})$ over 10 s would only drop the concentration by $0.20\\text{ mol}/\\text{L}$, not $0.40\\text{ mol}/\\text{L}$.' };
       }
-      return { ok: false, msg: `At ${val} mol/(L·s) over 10 s, concentration would fall by ${(val * 10).toFixed(2)} mol/L instead of 0.40 mol/L.` };
+      return { ok: false, msg: `At ${val} $\\text{mol}/(\\text{L}\\cdot\\text{s})$ over 10 s, concentration would fall by ${(val * 10).toFixed(2)} $\\text{mol}/\\text{L}$ instead of $0.40\\text{ mol}/\\text{L}$.` };
     },
     reward: {
-      log: 'Measured average rate = 0.04 mol/(L·s) over 10 s.',
+      log: 'Measured average rate $= 0.04\\text{ mol}/(\\text{L}\\cdot\\text{s})$ over 10 s.',
       title: 'Average Rate',
-      body: 'Concentration dropped by 0.40 mol/L over 10 s, giving an average rate of 0.04 mol/(L·s).'
+      body: 'Concentration dropped by $0.40\\text{ mol}/\\text{L}$ over 10 s, giving an average rate of $0.04\\text{ mol}/(\\text{L}\\cdot\\text{s})$.'
     }
   },
 
@@ -282,9 +282,9 @@ export const STAGES = [
     choice: { slot: 'ans', options: ['same', 'twice', 'half'] },
     briefing: {
       speaker: SPEAKER,
-      body: 'In 2 A → B, two particles of A react to make each particle of B.'
+      body: 'In $\\ce{2 A -> B}$, two particles of A react to make each particle of B.'
     },
-    prompt: 'For 2 A → B, how fast is A used up compared to how fast B forms?',
+    prompt: 'For $\\ce{2 A -> B}$, how fast is A used up compared to how fast B forms?',
     widget,
     table: rateTable({
       pieces: [
@@ -314,7 +314,7 @@ export const STAGES = [
     hints: [
       'Look at the counts of A used and B formed underneath the vessel.',
       'Compare how many A particles disappear for each B particle that appears.',
-      'The numbers in 2 A → B tell you how many A are consumed for every B made.'
+      'The numbers in $\\ce{2 A -> B}$ tell you how many A are consumed for every B made.'
     ],
     check(state) {
       if (!state.table.fixtures.v1.props.ran) {
@@ -327,7 +327,7 @@ export const STAGES = [
       return { ok: true };
     },
     reward: {
-      log: 'For 2 A → B, A is consumed twice as fast as B forms.',
+      log: 'For $\\ce{2 A -> B}$, A is consumed twice as fast as B forms.',
       title: 'Stoichiometry and Rate',
       body: 'Two A particles are used for every B formed, so A disappears twice as fast as B appears.'
     }
@@ -411,14 +411,14 @@ export const STAGES = [
     title: 'Rate of Each Substance',
     briefing: {
       speaker: SPEAKER,
-      body: 'Each substance changes at a speed set by its number in the equation. N₂ is not tracked here, so watch the counts of H₂ used and NH₃ formed.',
+      body: 'Each substance changes at a speed set by its number in the equation. $\\ce{N2}$ is not tracked here, so watch the counts of $\\ce{H2}$ used and $\\ce{NH3}$ formed.',
       worked: [
-        'Example: in 2 A → B, A is used at 0.040 mol/(L·s)',
-        'Two A make one B, so B forms at half that rate: 0.020 mol/(L·s)'
+        'Example: in $\\ce{2 A -> B}$, A is used at $0.040\\text{ mol}/(\\text{L}\\cdot\\text{s})$',
+        'Two A make one B, so B forms at half that rate: $0.020\\text{ mol}/(\\text{L}\\cdot\\text{s})$'
       ]
     },
-    prompt: 'In N₂ + 3 H₂ → 2 NH₃, how fast does NH₃ form while H₂ is used at 0.060 mol/(L·s)?',
-    entry: { id: 'rate_b', label: 'Rate NH₃ forms', unit: 'mol/(L·s)' },
+    prompt: 'In $\\ce{N2 + 3 H2 -> 2 NH3}$, how fast does $\\ce{NH3}$ form while $\\ce{H2}$ is used at $0.060\\text{ mol}/(\\text{L}\\cdot\\text{s})$?',
+    entry: { id: 'rate_b', label: 'Rate $\\ce{NH3}$ forms', unit: '$\\text{mol}/(\\text{L}\\cdot\\text{s})$' },
     widget,
     table: rateTable({
       pieces: [],
@@ -441,25 +441,25 @@ export const STAGES = [
       zones: {}
     }),
     hints: [
-      'Look at the counts of H₂ used and NH₃ formed underneath the vessel.',
-      'For every 3 H₂ used, only 2 NH₃ form.',
-      'Compare the numbers in front of H₂ and NH₃ in the equation: they set how the two speeds compare.'
+      'Look at the counts of $\\ce{H2}$ used and $\\ce{NH3}$ formed underneath the vessel.',
+      'For every 3 $\\ce{H2}$ used, only 2 $\\ce{NH3}$ form.',
+      'Compare the numbers in front of $\\ce{H2}$ and $\\ce{NH3}$ in the equation: they set how the two speeds compare.'
     ],
     check(state) {
       if (!state.table.fixtures.v1.props.ran) {
         return { ok: false, notYet: true, msg: 'Press "Run" to see the counts first.' };
       }
       const val = entryNumber(state.table, 'rate_b');
-      if (Number.isNaN(val)) return { ok: false, notYet: true, msg: 'Type the rate in mol/(L·s).' };
+      if (Number.isNaN(val)) return { ok: false, notYet: true, msg: 'Type the rate in $\\text{mol}/(\\text{L}\\cdot\\text{s})$.' };
       if (Math.abs(val - 0.04) <= 0.0015) return { ok: true };
-      if (Math.abs(val - 0.06) <= 0.0015) return { ok: false, msg: 'Fewer NH₃ form than H₂ are used, so their rates cannot be equal.' };
-      if (val > 0.06) return { ok: false, msg: 'NH₃ forms more slowly than H₂ is used, so the rate must be below 0.060 mol/(L·s).' };
-      return { ok: false, msg: 'Use the equation ratio: 2 NH₃ form for every 3 H₂ used.' };
+      if (Math.abs(val - 0.06) <= 0.0015) return { ok: false, msg: 'Fewer $\\ce{NH3}$ form than $\\ce{H2}$ are used, so their rates cannot be equal.' };
+      if (val > 0.06) return { ok: false, msg: '$\\ce{NH3}$ forms more slowly than $\\ce{H2}$ is used, so the rate must be below $0.060\\text{ mol}/(\\text{L}\\cdot\\text{s})$.' };
+      return { ok: false, msg: 'Use the equation ratio: 2 $\\ce{NH3}$ form for every 3 $\\ce{H2}$ used.' };
     },
     reward: {
-      log: 'NH₃ forms at 0.060 × 2/3 = 0.040 mol/(L·s).',
+      log: '$\\ce{NH3}$ forms at $0.060 \\times \\frac{2}{3} = 0.040\\text{ mol}/(\\text{L}\\cdot\\text{s})$.',
       title: 'Rates and Coefficients',
-      body: 'For every 3 H₂ used, 2 NH₃ form, so NH₃ forms at two thirds the rate of H₂: 0.040 mol/(L·s).'
+      body: 'For every 3 $\\ce{H2}$ used, 2 $\\ce{NH3}$ form, so $\\ce{NH3}$ forms at two thirds the rate of $\\ce{H2}$: $0.040\\text{ mol}/(\\text{L}\\cdot\\text{s})$.'
     }
   }
 ];

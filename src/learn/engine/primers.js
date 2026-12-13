@@ -4,6 +4,8 @@
  * a ratio, the unit ladder from amperes to grams, and what it is for an atom to become an ion.
  */
 
+import { renderMath } from '../../ui/math.js';
+
 const fmt = (x, d = 2) => (Math.abs(x) >= 1e5 || (Math.abs(x) < 1e-3 && x !== 0) ? x.toExponential(2) : x.toFixed(d));
 const slider = (id, label, min, max, step, value) => `<label class="lq-primer-row">${label} <input type="range" id="${id}" min="${min}" max="${max}" step="${step}" value="${value}"><output id="${id}-o"></output></label>`;
 const bind = (root, ids, update) => {
@@ -15,13 +17,13 @@ const bind = (root, ids, update) => {
 export const PRIMERS = {
   tens: {
     title: 'Powers of ten',
-    html: `<p>Very large and very small numbers are written as a number times a power of ten. 10<sup>3</sup> is 1000; 10<sup>−3</sup> is one thousandth. Slide the power and the first digit.</p>
+    html: `<p>Very large and very small numbers are written as a number times a power of ten. ${renderMath('$10^3$')} is 1000; ${renderMath('$10^{-3}$')} is one thousandth. Slide the power and the first digit.</p>
       ${slider('tn-p', 'Power of ten', -9, 9, 1, 3)}${slider('tn-m', 'First digit', 1, 9, 1, 3)}
       <p id="tn-n"></p><p id="tn-r"></p>`,
     wire(root) {
       bind(root, ['tn-p', 'tn-m'], (v, set) => {
         const p = v('tn-p'); const m = v('tn-m'); const x = m * 10 ** p;
-        set('tn-n', `${m} × 10<sup>${p}</sup> = <strong>${p >= 0 ? x.toLocaleString('en-US') : x.toFixed(-p)}</strong>`);
+        set('tn-n', `${renderMath(`$${m} \\times 10^{${p}} =$`)} <strong>${p >= 0 ? x.toLocaleString('en-US') : x.toFixed(-p)}</strong>`);
         set('tn-r', 'To multiply two such numbers, multiply the first digits and add the powers; to divide, divide the digits and subtract the powers.');
       });
     }
@@ -35,8 +37,8 @@ export const PRIMERS = {
       bind(root, ['lg-p', 'lg-m'], (v, set) => {
         const p = v('lg-p'); const m = v('lg-m'); const x = m * 10 ** p;
         const mStr = Number.isInteger(m) ? String(m) : m.toFixed(1);
-        set('lg-n', `Number: ${mStr} × 10<sup>${p}</sup> = ${x.toFixed(Math.max(0, -p + 1))}`);
-        set('lg-l', `log of it = ${p} + log ${mStr} = ${p} + ${Math.log10(m).toFixed(2)} = <strong>${(p + Math.log10(m)).toFixed(2)}</strong>`);
+        set('lg-n', `Number: ${renderMath(`$${mStr} \\times 10^{${p}} = ${x.toFixed(Math.max(0, -p + 1))}$`)}`);
+        set('lg-l', `${renderMath(`$\\log$ of it $= ${p} + \\log ${mStr} = ${p} + ${Math.log10(m).toFixed(2)} =$`)} <strong>${(p + Math.log10(m)).toFixed(2)}</strong>`);
       });
     }
   },
@@ -50,19 +52,19 @@ export const PRIMERS = {
         const a = v('rt-a'); const b = v('rt-b');
         const bar = (n, c) => `<div style="height:10px;margin:3px 0;width:${n * 5}%;background:${c}"></div>`;
         set('rt-bars', bar(a, '#78a142') + bar(b, '#8fb0c8'));
-        set('rt-r', `${a} ÷ ${b} = <strong>${(a / b).toFixed(2)}</strong>. Twice as many of each gives ${(2 * a / (2 * b)).toFixed(2)}: the ratio does not change.`);
+        set('rt-r', `${renderMath(`$\\frac{${a}}{${b}} =$`)} <strong>${(a / b).toFixed(2)}</strong>. Twice as many of each gives ${(2 * a / (2 * b)).toFixed(2)}: the ratio does not change.`);
       });
     }
   },
   mole: {
     title: 'The mole and molar mass',
-    html: `<p>A mole (mol) is a fixed count of particles: 6.02 × 10<sup>23</sup> of them. Molar mass (g/mol) is the mass of one mole. Multiply moles by molar mass to get grams; divide grams by molar mass to get moles.</p>
+    html: `<p>A mole (mol) is a fixed count of particles: ${renderMath('$6.02 \\times 10^{23}$')} of them. Molar mass (${renderMath('$\\text{g/mol}$')}) is the mass of one mole. Multiply moles by molar mass to get grams; divide grams by molar mass to get moles.</p>
       ${slider('ml-n', 'Amount (mol)', 0.5, 5, 0.5, 2)}${slider('ml-m', 'Molar mass (g/mol)', 2, 100, 2, 18)}
       <p id="ml-r"></p>`,
     wire(root) {
       bind(root, ['ml-n', 'ml-m'], (v, set) => {
         const n = v('ml-n'); const M = v('ml-m');
-        set('ml-r', `${n.toFixed(1)} mol × ${M.toFixed(0)} g/mol = <strong>${(n * M).toFixed(1)} g</strong> &nbsp; (${(n * M).toFixed(1)} g ÷ ${M.toFixed(0)} g/mol = ${n.toFixed(1)} mol)`);
+        set('ml-r', `${renderMath(`$${n.toFixed(1)}\\text{ mol} \\times ${M.toFixed(0)}\\text{ g/mol} =$`)} <strong>${(n * M).toFixed(1)} g</strong> &nbsp; (${renderMath(`$\\frac{${(n * M).toFixed(1)}\\text{ g}}{${M.toFixed(0)}\\text{ g/mol}} = ${n.toFixed(1)}\\text{ mol}$`)})`);
       });
     }
   },
@@ -86,8 +88,8 @@ export const PRIMERS = {
     wire(root) {
       bind(root, ['ld-i', 'ld-t'], (v, set) => {
         const I = v('ld-i'); const t = v('ld-t'); const q = I * t; const mol = q / 96485;
-        set('ld-1', `Charge (C) = current × time = ${I} × ${t} = <strong>${q}</strong> C`);
-        set('ld-2', `Moles of electrons = charge ÷ 96 485 = <strong>${fmt(mol, 4)}</strong> mol`);
+        set('ld-1', `Charge (C) ${renderMath(`$= I \\times t = ${I} \\times ${t} =$`)} <strong>${q}</strong> C`);
+        set('ld-2', `Moles of electrons ${renderMath(`$= \\frac{\\text{charge}}{96{,}485} =$`)} <strong>${fmt(mol, 4)}</strong> mol`);
         set('ld-3', `Moles of silver (1 electron each) = <strong>${fmt(mol, 4)}</strong> mol; copper (2 each) = <strong>${fmt(mol / 2, 4)}</strong> mol`);
         set('ld-4', `Grams = moles × molar mass: silver ${fmt(mol * 107.87, 3)} g, copper ${fmt(mol / 2 * 63.55, 3)} g`);
       });
@@ -120,7 +122,7 @@ export const PRIMERS = {
   },
   firstorder: {
     title: 'First order and half-life',
-    html: `<p>A process is first order when its rate is proportional to how much remains: twice as much sample decays twice as fast. That makes its half-life constant for any sample size, linked to the rate constant k by t½ = 0.693 / k. Slide the number of half-lives.</p>
+    html: `<p>A process is first order when its rate is proportional to how much remains: twice as much sample decays twice as fast. That makes its half-life constant for any sample size, linked to the rate constant ${renderMath('$k$')} by ${renderMath('$t_{1/2} = \\frac{0.693}{k}$')}. Slide the number of half-lives.</p>
       ${slider('fo-n', 'Half-lives passed', 0, 5, 1, 1)}<p id="fo-v"></p>`,
     wire(root) {
       bind(root, ['fo-n'], (v, set) => {
@@ -154,7 +156,7 @@ export const PRIMERS = {
   },
   acidbase: {
     title: 'Acids, bases, and pH',
-    html: `<p>A proton is a hydrogen atom without its electron (H⁺). An acid gives a proton to water, making H₃O⁺ and lowering the pH below 7; a base pulls a proton off water, leaving OH⁻ and raising the pH above 7. Pure water sits at pH 7. Slide which way the proton moves.</p>
+    html: `<p>A proton is a hydrogen atom without its electron (${renderMath('$\\ce{H+}$')}). An acid gives a proton to water, making ${renderMath('$\\ce{H3O+}$')} and lowering the pH below 7; a base pulls a proton off water, leaving ${renderMath('$\\ce{OH-}$')} and raising the pH above 7. Pure water sits at pH 7. Slide which way the proton moves.</p>
       ${slider('ab-n', 'Proton moves (−1 to water, +1 from water)', -1, 1, 1, 0)}<p id="ab-v"></p>`,
     wire(root) {
       bind(root, ['ab-n'], (v, set) => {

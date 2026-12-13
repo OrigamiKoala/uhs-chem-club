@@ -59,6 +59,7 @@ const VSEPR = await import('../src/learn/engine/vsepr.js');
 const MOD = await import('../src/learn/engine/mo.js');
 const GAS = await import('../src/learn/engine/gasdata.js');
 const TABLE = await import('../src/learn/table/model.js');
+const { stripMath } = await import('../src/ui/math.js');
 
 /**
  * Sentence count, done in a way that survives chemistry.
@@ -395,7 +396,7 @@ function checkStageTable(q, mod) {
   // A schedule that promises a word and never delivers it is worse than no
   // schedule: the player is taught nothing and the gate silently opens.
   if (schedule.length) {
-    const rewards = stages.map(st => `${st.reward?.title || ''} ${st.reward?.body || ''}`);
+    const rewards = stages.map(st => stripMath(`${st.reward?.title || ''} ${st.reward?.body || ''}`));
     for (const entry of schedule) {
       const at = entry.introducedAt;
       const card = rewards[at - 1];

@@ -161,7 +161,7 @@ export const STAGES = [
     table: heatTable({
       pieces: CH4_CHIPS.map(([id, bond, count, noteText], i) => bondChip(id, bond, { x: 17, y: 14 + i * 13 }, { note: noteText })),
       fixtures: [
-        ledgerFixture('ledger', { x: 124, y: 13 }, { broken: 'broken', formed: 'formed', hideNet: true, w: 48, title: 'CH₄ + 2O₂ → CO₂ + 2H₂O' }),
+        ledgerFixture('ledger', { x: 124, y: 13 }, { broken: 'broken', formed: 'formed', hideNet: true, w: 48, title: '$\\ce{CH4 + 2 O2 -> CO2 + 2 H2O}$' }),
         rxnFixture('atoms', { x: 122, y: 44 }, { lhs: [[1, 'CH₄'], [2, 'O₂']], rhs: [[1, 'CO₂'], [2, 'H₂O']], dH: -802, bath: true, w: 44, h: 38, title: 'The reaction in water' })
       ],
       zones: { trays: trays(68) }
@@ -192,7 +192,7 @@ export const STAGES = [
     reward: {
       log: 'Burning methane released more energy than breaking its bonds cost.',
       title: 'Broken and Formed',
-      body: 'Breaking the reactant bonds absorbed 2,648 kJ, while forming the product bonds released 3,450 kJ. More energy came out than went in, giving ΔH ≈ −802 kJ.'
+      body: 'Breaking the reactant bonds absorbed 2,648 kJ, while forming the product bonds released 3,450 kJ. More energy came out than went in, giving $\\Delta H \\approx -802\\text{ kJ}$.'
     }
   },
 
@@ -203,7 +203,7 @@ export const STAGES = [
     choice: { slot: 'guess', options: ['warm', 'cool', 'same'] },
     // A PREDICT STAGE on a new case of the same idea: the ledger is not on the table yet.
     predict: true,
-    prompt: 'Nitrogen (N≡N) and oxygen (O=O) have very strong bonds, so will forming nitric oxide (NO) warm or cool the bath?',
+    prompt: 'Nitrogen ($\\ce{N#N}$) and oxygen ($\\ce{O=O}$) have very strong bonds, so will forming nitric oxide ($\\ce{NO}$) warm or cool the bath?',
     widget,
     table: heatTable({
       pieces: [
@@ -216,7 +216,7 @@ export const STAGES = [
     }),
     hints: [
       'Watch the clip showing nitrogen and oxygen molecules held together by strong bonds.',
-      'To form nitric oxide, the strong bonds in N₂ and O₂ must break before new N–O bonds form.',
+      'To form nitric oxide, the strong bonds in $\\ce{N2}$ and $\\ce{O2}$ must break before new $\\ce{N-O}$ bonds form.',
       'Consider whether forming the new bonds will release more or less energy than breaking the old ones absorbs.'
     ],
     check(state) {
@@ -241,7 +241,7 @@ export const STAGES = [
     title: 'The Bond Table for Air',
     choice: { slot: 'answer', options: ['warm', 'cool', 'same'] },
     briefing: { speaker: SPEAKER, body: 'A double line (=) shows a double bond, and a triple line (≡) shows a triple bond. Compare the bonds broken and formed, then choose your answer to unlock the totals.' },
-    prompt: 'In N₂ + O₂ → 2 NO, does breaking the old bonds cost more energy than forming the new ones releases?',
+    prompt: 'In $\\ce{N2 + O2 -> 2 NO}$, does breaking the old bonds cost more energy than forming the new ones releases?',
     widget,
     table: heatTable({
       pieces: [
@@ -253,7 +253,7 @@ export const STAGES = [
         tag('same', 'No temperature change', { x: 134, y: 56 })
       ],
       fixtures: [
-        ledgerFixture('ledger', { x: 91, y: 13 }, { broken: 'broken', formed: 'formed', hideNet: true, hideTotalsUntilCommit: true, gate: { slot: 'answer' }, w: 44, title: 'N₂ + O₂ → 2 NO' }),
+        ledgerFixture('ledger', { x: 91, y: 13 }, { broken: 'broken', formed: 'formed', hideNet: true, hideTotalsUntilCommit: true, gate: { slot: 'answer' }, w: 44, title: '$\\ce{N2 + O2 -> 2 NO}$' }),
         rxnFixture('atoms', { x: 131, y: 26 }, { lhs: [[1, 'N₂'], [1, 'O₂']], rhs: [[2, 'NO']], dH: 181, bath: true, gate: { slot: 'answer' }, w: 34, h: 44, title: 'The reaction in water' })
       ],
       zones: {
@@ -280,17 +280,17 @@ export const STAGES = [
     reward: {
       log: 'Formed bonds released less energy than broken bonds cost.',
       title: 'An Endothermic Reaction',
-      body: 'Breaking the bonds absorbed 1,443 kJ, while forming the new ones released only 1,262 kJ. The remaining 181 kJ came from the bath, cooling it: ΔH ≈ +181 kJ.'
+      body: 'Breaking the bonds absorbed 1,443 kJ, while forming the new ones released only 1,262 kJ. The remaining 181 kJ came from the bath, cooling it: $\\Delta H \\approx +181\\text{ kJ}$.'
     }
   },
 
   /* ---------------------------------------------------------------- 6 */
   {
     id: 's6-estimate',
-    title: 'Estimating ΔH',
-    briefing: { speaker: SPEAKER, body: 'Sort the bonds into Broken and Formed, set the right count for each bond, and calculate ΔH from the two totals.' },
-    prompt: 'Using the bond energies on the bench, what is ΔH for H₂ + Cl₂ → 2 HCl?',
-    entry: { id: 'dH', label: 'Estimated ΔH', unit: 'kJ' },
+    title: 'Estimating $\\Delta H$',
+    briefing: { speaker: SPEAKER, body: 'Sort the bonds into Broken and Formed, set the right count for each bond, and calculate $\\Delta H$ from the two totals.' },
+    prompt: 'Using the bond energies on the bench, what is $\\Delta H$ for $\\ce{H2 + Cl2 -> 2 HCl}$?',
+    entry: { id: 'dH', label: 'Estimated $\\Delta H$', unit: 'kJ' },
     widget,
     table: heatTable({
       pieces: [
@@ -299,7 +299,7 @@ export const STAGES = [
         bondChip('hc', 'H-Cl', { x: 17, y: 44 }, { note: 'hydrogen chloride' })
       ],
       fixtures: [
-        ledgerFixture('ledger', { x: 124, y: 13 }, { broken: 'broken', formed: 'formed', hideNet: true, w: 48, title: 'H₂ + Cl₂ → 2 HCl' }),
+        ledgerFixture('ledger', { x: 124, y: 13 }, { broken: 'broken', formed: 'formed', hideNet: true, w: 48, title: '$\\ce{H2 + Cl2 -> 2 HCl}$' }),
         rxnFixture('atoms', { x: 122, y: 44 }, { lhs: [[1, 'H₂'], [1, 'Cl₂']], rhs: [[2, 'HCl']], dH: -184, bath: true, w: 44, h: 38, title: 'The reaction in water' })
       ],
       zones: {
@@ -307,23 +307,23 @@ export const STAGES = [
       }
     }),
     hints: [
-      'Sort the three bond cards into Broken and Formed, tap the H–Cl card and press Duplicate so there are 2 H–Cl bonds, and read both totals.',
+      'Sort the three bond cards into Broken and Formed, tap the $\\ce{H-Cl}$ card and press Duplicate so there are 2 $\\ce{H-Cl}$ bonds, and read both totals.',
       'Compare the energy absorbed by broken bonds with the energy released by formed bonds.',
-      'Calculate bonds broken minus bonds formed; when more energy is released than absorbed, ΔH is negative.'
+      'Calculate bonds broken minus bonds formed; when more energy is released than absorbed, $\\Delta H$ is negative.'
     ],
     check(state) {
       const t = state.table;
       const v = entryNumber(t, 'dH');
-      if (v == null || Number.isNaN(v)) return { ok: false, notYet: true, msg: 'Enter your calculated ΔH, including its sign.' };
+      if (v == null || Number.isNaN(v)) return { ok: false, notYet: true, msg: 'Enter your calculated $\\Delta H$, including its sign.' };
       const r = ledgerRead(t, 'ledger');
       if (r.nBroken + r.nFormed < 4) return { ok: false, notYet: true, msg: 'Sort all bond cards into trays and duplicate H–Cl so there are 2 first.' };
       if (Math.abs(v - HCL_SUMS.net) <= 2 && r.net === HCL_SUMS.net) return { ok: true };
       return { ok: false, msg: `The bond table shows ${r.broken} kJ absorbed (broken) and ${r.formed} kJ released (formed); check the difference and sign.` };
     },
     reward: {
-      log: 'Bond enthalpies gave ΔH = −184 kJ for 2 mol of HCl.',
-      title: 'Estimating ΔH',
-      body: 'Breaking the bonds absorbed 678 kJ and forming two H–Cl bonds released 862 kJ, giving ΔH ≈ −184 kJ. This is an estimate because tabulated bond enthalpies are averages.'
+      log: 'Bond enthalpies gave $\\Delta H = -184\\text{ kJ}$ for 2 mol of $\\ce{HCl}$.',
+      title: 'Estimating $\\Delta H$',
+      body: 'Breaking the bonds absorbed 678 kJ and forming two $\\ce{H-Cl}$ bonds released 862 kJ, giving $\\Delta H \\approx -184\\text{ kJ}$. This is an estimate because tabulated bond enthalpies are averages.'
     }
   }
 ];

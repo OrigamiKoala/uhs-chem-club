@@ -7,6 +7,7 @@
  */
 
 import { mulberry32 } from '../learn/engine/plates.js';
+import { hasCanvasMath, drawMathText } from './math-canvas.js';
 
 export const C = {
   bg: '#0d0c0a', bg0: '#0c0b09', bg1: '#15130f', rim: '#2e2a26', steel: '#6b625a', dust: '#b8afa0', dim: '#544e46', faint: '#2a2622',
@@ -229,6 +230,10 @@ export function rod(ctx, x0, y0, x1, y1, width, color = '#8a8274') {
 
 export function text(ctx, str, x, y, { size = 26, color = C.dust, align = 'center', weight = 400, track = 0, baseline = 'middle', scale = false } = {}) {
   if (scale) size *= labelScale;
+  if (hasCanvasMath(str)) {
+    drawMathText(ctx, str, x, y, { size: Math.round(size), color, align, weight, base: baseline });
+    return;
+  }
   ctx.font = `${weight} ${Math.round(size)}px Quantico, "JetBrains Mono", monospace`;
   if ('letterSpacing' in ctx) ctx.letterSpacing = `${track}px`;
   ctx.fillStyle = color;

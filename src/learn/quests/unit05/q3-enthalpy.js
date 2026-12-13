@@ -71,7 +71,7 @@ const riseOf = id => (molesOf(id) * -FUELS[id].dHc * 1000) / (TANK * SPECIFIC_HE
 const BY_GRAM = [...FUEL_IDS].sort((a, b) => riseOf(a) - riseOf(b));
 
 /** A fuel's card in the prediction: name and formula only, so the bench settles the ranking. */
-const FUEL_FORMULA = { hydrogen: 'H₂', methane: 'CH₄', methanol: 'CH₃OH', carbon: 'C' };
+const FUEL_FORMULA = { hydrogen: '$\\ce{H2}$', methane: '$\\ce{CH4}$', methanol: '$\\ce{CH3OH}$', carbon: '$\\ce{C}$' };
 const perMole = id => `${FUELS[id].name[0].toUpperCase()}${FUELS[id].name.slice(1)} (${FUEL_FORMULA[id]})`;
 
 /* ------------------------------------------------------------------
@@ -87,9 +87,9 @@ export const STAGES = [
       briefing: {
         speaker: SPEAKER,
         see: 'exo-endo',
-        body: 'The enthalpy change of a reaction, ΔH, is the heat it releases or absorbs for each mole (6.02 × 10²³ particles) that reacts. ΔH is negative when the reaction releases heat to the bath and positive when it absorbs heat.'
+        body: 'The enthalpy change of a reaction, $\\Delta H$, is the heat it releases or absorbs for each mole ($6.02 \\times 10^{23}$ particles) that reacts. $\\Delta H$ is negative when the reaction releases heat to the bath and positive when it absorbs heat.'
       },
-      prompt: 'What is the enthalpy change (ΔH) for one mole of this hot-pack powder?',
+      prompt: 'What is the enthalpy change ($\\Delta H$) for one mole of this hot-pack powder?',
       widget,
       table: heatTable({
         pieces: [charge('powder', 'Hot-pack powder', { x: 74, y: 20 }, POWDER)],
@@ -121,7 +121,7 @@ export const STAGES = [
       reward: {
         log: 'The energy level dropped 160 kJ per mole.',
         title: 'Enthalpy Change',
-        body: 'The bath absorbed 8,000 J from 0.05 mol of powder, which equals 160 kJ per mole. Because heat flowed out to the bath, ΔH = −160 kJ/mol.'
+        body: 'The bath absorbed 8,000 J from 0.05 mol of powder, which equals 160 kJ per mole. Because heat flowed out to the bath, $\\Delta H = -160\\text{ kJ/mol}$.'
       }
     };
   })(),
@@ -132,12 +132,12 @@ export const STAGES = [
     return {
       id: 's2-scale',
       title: 'More Powder, More Heat',
-      briefing: { speaker: SPEAKER, body: 'The total heat a reaction releases scales directly with the moles that react: q = n × ΔH.' },
+      briefing: { speaker: SPEAKER, body: 'The total heat a reaction releases scales directly with the moles that react: $q = n \\Delta H$.' },
       prompt: 'How much heat does 0.30 mol of the powder release?',
       entry: { id: 'kj', label: 'Heat released', unit: 'kJ' },
       widget,
       table: heatTable({
-        pieces: [charge('powder', 'Hot-pack powder', { x: 74, y: 20 }, { ...POWDER, shown: 'ΔH = −160 kJ/mol' })],
+        pieces: [charge('powder', 'Hot-pack powder', { x: 74, y: 20 }, { ...POWDER, shown: '$\\Delta H = -160\\text{ kJ/mol}$' })],
         fixtures: [
           c.fixture,
         ],
@@ -160,7 +160,7 @@ export const STAGES = [
       reward: {
         log: '0.30 mol of the powder released 48 kJ.',
         title: 'Heat Scales With Moles',
-        body: 'Doubling the moles doubles the heat, so 0.30 mol × 160 kJ/mol = 48 kJ. Total heat scales with moles while ΔH stays −160 kJ/mol.'
+        body: 'Doubling the moles doubles the heat, so $0.30\\text{ mol} \\times 160\\text{ kJ/mol} = 48\\text{ kJ}$. Total heat scales with moles while $\\Delta H$ stays $-160\\text{ kJ/mol}$.'
       }
     };
   })(),
@@ -171,20 +171,20 @@ export const STAGES = [
     return {
       id: 's6-final',
       title: 'Predicting a Temperature',
-      briefing: { speaker: SPEAKER, body: 'Combine q = n × ΔH with q = m × c × ΔT to predict the final temperature of a larger bath.' },
+      briefing: { speaker: SPEAKER, body: 'Combine $q = n \\Delta H$ with $q = m c \\Delta T$ to predict the final temperature of a larger bath.' },
       prompt: 'Starting at 20.0 °C, what final temperature does the 400 g bath reach with 0.25 mol?',
       entry: { id: 't', label: 'Final temperature', unit: '°C' },
       widget,
       table: heatTable({
-        pieces: [charge('powder', 'Hot-pack powder', { x: 74, y: 20 }, { ...POWDER, shown: 'ΔH = −160 kJ/mol' })],
+        pieces: [charge('powder', 'Hot-pack powder', { x: 74, y: 20 }, { ...POWDER, shown: '$\\Delta H = -160\\text{ kJ/mol}$' })],
         fixtures: [
           c.fixture,
           plaqueFixture('ref', 'Reference', { x: 118, y: 24 }, [
             'Bath starts at 20.0 °C',
-            'ΔH = −160 kJ/mol',
-            'q = n × ΔH',
-            'q = m × c × ΔT',
-            'c of water = 4.184 J/(g·°C)'
+            '$\\Delta H = -160\\text{ kJ/mol}$',
+            '$q = n \\Delta H$',
+            '$q = m c \\Delta T$',
+            '$c$ of water $= 4.184\\text{ J/(g}\\cdot{}^\\circ\\text{C)}$'
           ], { w: 54 })
         ],
         zones: { slots: [c.slot] }
@@ -213,12 +213,12 @@ export const STAGES = [
   /* ---------------------------------------------------------------- 4 */
   {
     id: 's5-equation',
-    title: 'ΔH and Its Equation',
+    title: '$\\Delta H$ and Its Equation',
     briefing: {
       speaker: SPEAKER,
       body: [
         'In a chemical equation, (g) marks a gas and (l) a liquid. Coefficients tell how many moles react.',
-        'The ΔH beside an equation matches those exact coefficients: twice the moles releases twice the heat.'
+        'The $\\Delta H$ beside an equation matches those exact coefficients: twice the moles releases twice the heat.'
       ]
     },
     prompt: 'How much heat is released when 6.0 g of hydrogen burns?',
@@ -228,30 +228,30 @@ export const STAGES = [
       pieces: [],
       fixtures: [
         plaqueFixture('eq', 'Burning hydrogen', { x: 48, y: 28 }, [
-          '2 H₂(g) + O₂(g) → 2 H₂O(l)',
-          `ΔH = ${EQN_DH} kJ`,
-          'Sample to burn: 6.0 g of H₂',
-          'Molar mass of H₂ = 2.0 g/mol'
+          '$\\ce{2 H2(g) + O2(g) -> 2 H2O(l)}$',
+          `$\\Delta H = ${EQN_DH}\\text{ kJ}$`,
+          'Sample to burn: 6.0 g of $\\ce{H2}$',
+          'Molar mass of $\\ce{H2} = 2.0\\text{ g/mol}$'
         ], { w: 78 }),
         rxnFixture('atoms', { x: 120, y: 28 }, { lhs: [[2, 'H₂'], [1, 'O₂']], rhs: [[2, 'H₂O']], dH: EQN_DH, w: 54, h: 34 })
       ]
     }),
     hints: [
-      'Check the equation, its ΔH, and the molar mass of H₂ on the reference plate.',
-      'Find how many moles are in 6.0 g of H₂ and compare that with the 2 mol in the equation.',
-      'Since 572 kJ is released per 2 mol of H₂, scale that heat to your number of moles.'
+      'Check the equation, its $\\Delta H$, and the molar mass of $\\ce{H2}$ on the reference plate.',
+      'Find how many moles are in 6.0 g of $\\ce{H2}$ and compare that with the 2 mol in the equation.',
+      'Since 572 kJ is released per 2 mol of $\\ce{H2}$, scale that heat to your number of moles.'
     ],
     check(state) {
       const v = entryNumber(state.table, 'kj');
       if (!(v > 0)) return { ok: false, notYet: true, msg: 'Enter the heat in kilojoules.' };
       if (Math.abs(v - Q_EQN) <= 10) return { ok: true };
       const mol = (v / -EQN_DH) * 2;
-      return { ok: false, msg: `By this equation, ${v} kJ corresponds to burning ${fixed(mol, 1)} mol (${fixed(mol * 2, 1)} g) of H₂.` };
+      return { ok: false, msg: `By this equation, ${v} kJ corresponds to burning ${fixed(mol, 1)} mol (${fixed(mol * 2, 1)} g) of $\\ce{H2}$.` };
     },
     reward: {
       log: '6.0 g of hydrogen released 858 kJ.',
-      title: 'ΔH Matches the Equation',
-      body: '6.0 g of H₂ is 3.0 mol, which is 1.5 times the 2 mol in the equation, so it releases 1.5 × 572 = 858 kJ.'
+      title: '$\\Delta H$ Matches the Equation',
+      body: '6.0 g of $\\ce{H2}$ is 3.0 mol, which is 1.5 times the 2 mol in the equation, so it releases $1.5 \\times 572 = 858\\text{ kJ}$.'
     }
   },
 
@@ -314,7 +314,7 @@ export const STAGES = [
       table: heatTable({
         // A tin bumped out of the cup's mouth comes to rest on the strip below the rail.
         pieces: FUEL_IDS.map((id, i) => tin(id, { x: 66 + i * 24, y: 54 })),
-        fixtures: [c.fixture, plaqueFixture('key', 'Dots on each sample', { x: 104, y: 13 }, ['One dot: ¼ mol of molecules', '(about 1.5 × 10²³ of them)'], { w: 60 })],
+        fixtures: [c.fixture, plaqueFixture('key', 'Dots on each sample', { x: 104, y: 13 }, ['One dot: $\\frac{1}{4}$ mol of molecules', '(about $1.5 \\times 10^{23}$ of them)'], { w: 60 })],
         zones: {
           slots: [c.slot],
           rail: { at: { x: 104, y: 34 }, size: { w: 88, h: 16 }, first: 'Least heat', last: 'Most heat', items: FUEL_IDS, start: ['methane', 'hydrogen', 'methanol', 'carbon'] }
@@ -323,7 +323,7 @@ export const STAGES = [
       hints: [
         'Drop each fuel into the tank and read how much the water warms on the thermometer.',
         'Compare the moles in 10 g of each fuel with how much each warmed the tank.',
-        'Total heat equals moles burned times ΔH, and 10 g of a light molecule contains many moles.'
+        'Total heat equals moles burned times $\\Delta H$, and 10 g of a light molecule contains many moles.'
       ],
       check(state) {
         const t = state.table;
@@ -338,7 +338,7 @@ export const STAGES = [
       reward: {
         log: 'Hydrogen released the most heat per gram.',
         title: 'Energy per Gram',
-        body: '10 g of hydrogen is 5 mol, so it released the most heat even though one mole of H₂ releases less than methane. Each mole of H₂ weighs only 2 g.'
+        body: '10 g of hydrogen is 5 mol, so it released the most heat even though one mole of $\\ce{H2}$ releases less than methane. Each mole of $\\ce{H2}$ weighs only 2 g.'
       }
     };
   })()
@@ -353,7 +353,7 @@ export const DEBRIEF = {
   sections: [
     {
       heading: 'What You Found',
-      body: 'Enthalpy change (ΔH) is the heat a reaction releases or absorbs per mole, and it is negative when heat is released. Total heat scales with moles reacted, so lightweight fuels like hydrogen pack the most energy per gram.'
+      body: 'Enthalpy change ($\\Delta H$) is the heat a reaction releases or absorbs per mole, and it is negative when heat is released. Total heat scales with moles reacted, so lightweight fuels like hydrogen pack the most energy per gram.'
     }
   ]
 };

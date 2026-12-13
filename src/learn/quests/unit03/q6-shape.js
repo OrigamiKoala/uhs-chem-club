@@ -149,7 +149,7 @@ export const STAGES = [
       log: 'Two domains settle opposite.',
       title: 'Linear',
       body: '180°: the two domains point in opposite directions, as far apart as they can be. This shape is linear.',
-      model: { type: 'shape', mol: 'CO2', angleLabel: '180°', caption: 'CO₂ · Linear (180°)' }
+      model: { type: 'shape', mol: 'CO2', angleLabel: '180°', caption: '$\\ce{CO2}$ · Linear ($180^\\circ$)' }
     }
   },
 
@@ -208,8 +208,8 @@ export const STAGES = [
   /* ---------------------------------------------------------------- 4 */
   {
     title: 'Methane',
-    briefing: { speaker: SPEAKER, body: 'Methane, CH₄, has four single bonds and no lone pairs on carbon. Build methane and measure the angle between any two hydrogen atoms.' },
-    prompt: 'What is the H–C–H bond angle in methane, CH₄?',
+    briefing: { speaker: SPEAKER, body: 'Methane, $\\ce{CH4}$, has four single bonds and no lone pairs on carbon. Build methane and measure the angle between any two hydrogen atoms.' },
+    prompt: 'What is the H–C–H bond angle in methane, $\\ce{CH4}$?',
     widget: { type: 'table', label: 'The bench' },
     entry: ANGLE_ENTRY,
     table: hubTable({ sym: 'C', label: 'Carbon', arms: [A('h1', 'H'), A('h2', 'H'), A('h3', 'H'), A('h4', 'H')], roomy: true }),
@@ -232,7 +232,7 @@ export const STAGES = [
       log: 'Methane: four bonds, 109.5°.',
       title: 'Methane (109.5°)',
       body: '109.5°: with four identical C–H bonds and zero lone pairs, methane is a symmetric tetrahedron. Watch how this angle changes as bonds are replaced by lone pairs.',
-      model: { type: 'shape', mol: 'CH4', angleLabel: '109.5°', caption: 'CH₄ · Tetrahedral (109.5°)' }
+      model: { type: 'shape', mol: 'CH4', angleLabel: '109.5°', caption: '$\\ce{CH4}$ · Tetrahedral ($109.5^\\circ$)' }
     }
   },
 
@@ -258,7 +258,7 @@ export const STAGES = [
       log: 'Three bonds and a lone pair.',
       title: 'Trigonal Pyramidal',
       body: '107°: the lone pair is one of four domains and repels the three bonds more strongly, forming a pyramid with nitrogen at the top. This shape is trigonal pyramidal.',
-      model: { type: 'shape', mol: 'NH3', angleLabel: '107°', caption: 'NH₃ · Trigonal pyramidal (107°)' }
+      model: { type: 'shape', mol: 'NH3', angleLabel: '107°', caption: '$\\ce{NH3}$ · Trigonal pyramidal ($107^\\circ$)' }
     }
   },
 
@@ -289,7 +289,7 @@ export const STAGES = [
       log: 'Lone pairs repel more strongly.',
       title: 'Bent',
       body: '104.5°: lone pairs repel more strongly than bonds, narrowing the bond angle from 109.5° to 104.5°. With two bonds and two lone pairs, the molecule\'s shape is bent.',
-      model: { type: 'shape', mol: 'H2O', morphFrom: 'CH4', angleLabel: '104.5°', caption: 'H₂O · Bent (104.5°)' }
+      model: { type: 'shape', mol: 'H2O', morphFrom: 'CH4', angleLabel: '104.5°', caption: '$\\ce{H2O}$ · Bent ($104.5^\\circ$)' }
     }
   },
 
@@ -318,8 +318,8 @@ export const STAGES = [
     reward: {
       log: 'Six domains settle on the corners of an octahedron.',
       title: 'Octahedral',
-      body: '90°: each domain has four neighbors at 90° and one directly opposite at 180°. This shape is octahedral, as in sulfur hexafluoride (SF₆).',
-      model: { type: 'shape', mol: 'SF6', angleLabel: '90°', caption: 'SF₆ · Octahedral (90°)' }
+      body: '$90^\\circ$: each domain has four neighbors at $90^\\circ$ and one directly opposite at $180^\\circ$. This shape is octahedral, as in sulfur hexafluoride ($\\ce{SF6}$).',
+      model: { type: 'shape', mol: 'SF6', angleLabel: '90°', caption: '$\\ce{SF6}$ · Octahedral ($90^\\circ$)' }
     }
   },
 
@@ -348,8 +348,8 @@ export const STAGES = [
     reward: {
       log: 'Two lone pairs sit opposite, and the four atoms lie flat.',
       title: 'Square Planar',
-      body: '90°: the two lone pairs sit opposite each other, leaving the four bonds in a flat square around the central atom. This shape is square planar, as in xenon tetrafluoride (XeF₄).',
-      model: { type: 'shape', mol: 'XeF4', angleLabel: '90°', caption: 'XeF₄ · Square planar (90°)' }
+      body: '$90^\\circ$: the two lone pairs sit opposite each other, leaving the four bonds in a flat square around the central atom. This shape is square planar, as in xenon tetrafluoride ($\\ce{XeF4}$).',
+      model: { type: 'shape', mol: 'XeF4', angleLabel: '90°', caption: '$\\ce{XeF4}$ · Square planar ($90^\\circ$)' }
     }
   },
 
@@ -380,8 +380,8 @@ export const STAGES = [
     reward: {
       log: 'Five domains make two kinds of position.',
       title: 'Trigonal Bipyramidal',
-      body: '120° between domains in the flat ring, and 90° to the two domains above and below it. This shape is trigonal bipyramidal, as in phosphorus pentachloride (PCl₅).',
-      model: { type: 'shape', mol: 'PCl5', angleLabel: '120° / 90°', caption: 'PCl₅ · Trigonal bipyramidal (90°, 120°, 180°)' }
+      body: '$120^\\circ$ between domains in the flat ring, and $90^\\circ$ to the two domains above and below it. This shape is trigonal bipyramidal, as in phosphorus pentachloride ($\\ce{PCl5}$).',
+      model: { type: 'shape', mol: 'PCl5', angleLabel: '120° / 90°', caption: '$\\ce{PCl5}$ · Trigonal bipyramidal ($90^\\circ$, $120^\\circ$, $180^\\circ$)' }
     }
   },
 
@@ -411,15 +411,15 @@ export const STAGES = [
     reward: {
       log: 'Three lone pairs leave the two atoms opposite.',
       title: 'Linear, From Five Domains',
-      body: '180°: the three lone pairs take the flat ring where they are farthest apart, leaving the two bonds pointing opposite ways in a straight line (linear), as in XeF₂.',
-      model: { type: 'shape', mol: 'XeF2', angleLabel: '180°', caption: 'XeF₂ · Linear (180°)' }
+      body: '$180^\\circ$: the three lone pairs take the flat ring where they are farthest apart, leaving the two bonds pointing opposite ways in a straight line (linear), as in $\\ce{XeF2}$.',
+      model: { type: 'shape', mol: 'XeF2', angleLabel: '180°', caption: '$\\ce{XeF2}$ · Linear ($180^\\circ$)' }
     }
   },
 
   /* ---------------------------------------------------------------- 11 */
   {
     title: 'Count the Domains',
-    prompt: 'How many electron domains surround the sulfur atom in SF₄?',
+    prompt: 'How many electron domains surround the sulfur atom in $\\ce{SF4}$?',
     widget: { type: 'table', label: 'The bench' },
     entry: DOMAIN_ENTRY,
     table: domainTable({
@@ -444,7 +444,7 @@ export const STAGES = [
       log: 'Four bonds and one lone pair make five domains.',
       title: 'Counting Domains',
       body: 'Four bonds use four of sulfur\'s six valence electrons, and the remaining two form a lone pair: five electron domains.',
-      model: { type: 'shape', mol: 'SF4', angleLabel: '90° / 120°', caption: 'SF₄ · 5 domains (Seesaw)' },
+      model: { type: 'shape', mol: 'SF4', angleLabel: '90° / 120°', caption: '$\\ce{SF4}$ · 5 domains (Seesaw)' },
       last: true
     }
   }

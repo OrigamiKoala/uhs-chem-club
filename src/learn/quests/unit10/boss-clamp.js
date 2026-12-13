@@ -93,7 +93,7 @@ const P4 = { metal: 'zn', cLeft: 0.010, cRight: 1.0 };
 const P5 = { metal: 'cu', I: 1.50, minutes: 20.0 };
 const TOL_G = 0.012 + 1e-9;
 const FARADAY_LINE = '1 mol of electrons carries 96,485 C';
-const MOLAR_LINES = ['Molar masses in g/mol:', 'Ni 58.7 · Cu 63.5 · Zn 65.4 · Ag 107.9'];
+const MOLAR_LINES = ['Molar masses in $\\text{g}/\\text{mol}$:', 'Ni 58.7 · Cu 63.5 · Zn 65.4 · Ag 107.9'];
 
 /** The dips a strip has been given in a rack of `metals`: the dip rack's beaker id for a solution. */
 const bid = (metals, id) => `b${metals.indexOf(id)}`;
@@ -264,7 +264,7 @@ export const STAGES = [
       return {
         log: 'The cell voltage came from the gap between two readings.',
         title: 'A Gap Again',
-        body: `Silver read ${voltText(METALS.ag.E0)} V and iron ${voltText(METALS.fe.E0)} V, so E°cell = ${voltText(METALS.ag.E0)} − (${voltText(METALS.fe.E0)}) = ${fmt(P3_WANT, 2)} V. Silver took the electrons and iron gave them.`
+        body: `Silver read ${voltText(METALS.ag.E0)} V and iron ${voltText(METALS.fe.E0)} V, so $E^\\circ_{\\text{cell}} = ${voltText(METALS.ag.E0)} - (${voltText(METALS.fe.E0)}) = ${fmt(P3_WANT, 2)}\\text{ V}$. Silver took the electrons and iron gave them.`
       };
     }
   },
@@ -344,10 +344,10 @@ export const STAGES = [
       const wrongM = id => want * METALS[id].M / METALS[P5.metal].M;
       const hit = slipOf(v, [
         [faradayMass(P5.I, P5.minutes, P5.metal), 'That treats 20.0 minutes as 20.0 s; convert 20.0 minutes to 1200 seconds.'],
-        [want * 2, 'You used 1 electron per copper atom, but Cu²⁺ + 2 e⁻ → Cu takes 2 electrons.'],
-        [wrongM('zn'), 'That uses zinc\'s molar mass (65.4 g/mol); this pool holds copper (63.5 g/mol).'],
-        [wrongM('ag'), 'That uses silver\'s molar mass (107.9 g/mol); this pool holds copper (63.5 g/mol).'],
-        [wrongM('ni'), 'That uses nickel\'s molar mass (58.7 g/mol); this pool holds copper (63.5 g/mol).'],
+        [want * 2, 'You used 1 electron per copper atom, but $\\ce{Cu^{2+} + 2 e- -> Cu}$ takes 2 electrons.'],
+        [wrongM('zn'), 'That uses zinc\'s molar mass ($65.4\\text{ g}/\\text{mol}$); this pool holds copper ($63.5\\text{ g}/\\text{mol}$).'],
+        [wrongM('ag'), 'That uses silver\'s molar mass ($107.9\\text{ g}/\\text{mol}$); this pool holds copper ($63.5\\text{ g}/\\text{mol}$).'],
+        [wrongM('ni'), 'That uses nickel\'s molar mass ($58.7\\text{ g}/\\text{mol}$); this pool holds copper ($63.5\\text{ g}/\\text{mol}$).'],
         [charge(P5.I, t), 'That is the charge in coulombs; convert it to grams of copper.']
       ], want);
       if (hit) return hit;
@@ -360,7 +360,7 @@ export const STAGES = [
       return {
         log: 'The plated copper mass followed the charge, the electrons per atom, and copper\'s molar mass.',
         title: 'The Mass Follows the Charge',
-        body: `${fmt(P5.I, 2)} A × ${t} s = ${fmt(q, 0)} C (${fmt(mol, 4)} mol e⁻). At 2 e⁻ per copper atom, that plates ${fmt(mol / 2, 4)} mol × 63.5 g/mol = ${fmt(faradayMass(P5.I, t, 'cu'), 2)} g of pure copper.`
+        body: `$${fmt(P5.I, 2)}\\text{ A} \\times ${t}\\text{ s} = ${fmt(q, 0)}\\text{ C}$ ($${fmt(mol, 4)}\\text{ mol }\\ce{e-}$). At $2\\text{ }\\ce{e-}$ per copper atom, that plates $${fmt(mol / 2, 4)}\\text{ mol} \\times 63.5\\text{ g}/\\text{mol} = ${fmt(faradayMass(P5.I, t, 'cu'), 2)}\\text{ g}$ of pure copper.`
       };
     }
   }

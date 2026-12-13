@@ -8,6 +8,7 @@
  * SCOURED PLATE: dust and phosphor on a recessed plate, hairline rims, nothing blooms. A solution's colour is a tint on a tube, never a glow.
  */
 
+import { hasCanvasMath, drawMathText } from '../../../ui/math-canvas.js';
 import { paintBeam } from './cuvette-beam.js';
 import { PLATE_COLORS } from '../../engine/plates.js';
 import {
@@ -22,6 +23,10 @@ const STEEL = PLATE_COLORS.steel;
 const RIM = PLATE_COLORS.rim;
 
 function say(ctx, text, x, y, size, o = {}) {
+  if (hasCanvasMath(text)) {
+    drawMathText(ctx, text, x, y, { size: Math.max(6, size), weight: o.weight || 500, color: o.color || PLATE_COLORS.text, align: o.align || 'left', base: o.base || 'middle', maxW: o.maxW || 0 });
+    return;
+  }
   ctx.font = `${o.weight || 500} ${Math.max(6, size)}px "JetBrains Mono", "Quantico", monospace`;
   ctx.textAlign = o.align || 'left';
   ctx.textBaseline = o.base || 'middle';

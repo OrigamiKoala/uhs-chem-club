@@ -27,13 +27,13 @@ export const TERMS = [
   { id: 'stereocenter', term: 'stereocenter', gloss: 'a carbon bonded to four different groups', quest: 'q3-isomers', stage: 8, re: /\bstereocenters?\b/i },
   // q4-groups
   { id: 'functional-group', term: 'functional group', gloss: 'a small reactive group of atoms on a carbon chain that controls how the molecule behaves', quest: 'q4-groups', stage: 1, re: /\bfunctional groups?\b/i },
-  { id: 'alcohol', term: 'alcohol', gloss: 'a carbon chain carrying an –OH group', quest: 'q4-groups', stage: 1, re: /\balcohols?\b/i },
-  { id: 'carbonyl', term: 'carbonyl group', gloss: 'a carbon double-bonded to oxygen, C=O', quest: 'q4-groups', stage: 4, re: /\bcarbonyl\b/i },
-  { id: 'carboxylic-acid', term: 'carboxylic acid', gloss: 'a molecule with a –COOH group, which releases a proton (H⁺) to water', quest: 'q4-groups', stage: 5, re: /\bcarboxylic acids?\b/i },
+  { id: 'alcohol', term: 'alcohol', gloss: 'a carbon chain carrying an $\\ce{-OH}$ group', quest: 'q4-groups', stage: 1, re: /\balcohols?\b/i },
+  { id: 'carbonyl', term: 'carbonyl group', gloss: 'a carbon double-bonded to oxygen, $\\ce{C=O}$', quest: 'q4-groups', stage: 4, re: /\bcarbonyl\b/i },
+  { id: 'carboxylic-acid', term: 'carboxylic acid', gloss: 'a molecule with a $\\ce{-COOH}$ group, which releases a proton ($\\ce{H+}$) to water', quest: 'q4-groups', stage: 5, re: /\bcarboxylic acids?\b/i },
   { id: 'amine', term: 'amine', gloss: 'a carbon chain bonded to a nitrogen whose lone pair pulls a proton from water', quest: 'q4-groups', stage: 7, re: /\bamines?\b/i },
   // q5-reactions
   { id: 'substitution', term: 'substitution reaction', gloss: 'a reaction where one group bonds to a carbon and pushes another group out', quest: 'q5-reactions', stage: 2, re: /\bsubstitution\b/i },
-  { id: 'ester', term: 'ester', gloss: 'the molecule formed when a carboxylic acid and an alcohol join through a C–O link', quest: 'q5-reactions', stage: 5, re: /\besters?\b/i },
+  { id: 'ester', term: 'ester', gloss: 'the molecule formed when a carboxylic acid and an alcohol join through a $\\ce{C-O}$ link', quest: 'q5-reactions', stage: 5, re: /\besters?\b/i },
   { id: 'condensation', term: 'condensation reaction', gloss: 'a reaction that joins two molecules while releasing a small molecule, usually water', quest: 'q5-reactions', stage: 5, re: /\bcondensation\b/i },
   { id: 'hydrolysis', term: 'hydrolysis', gloss: 'breaking a chemical link by adding water (or hydroxide) back across it', quest: 'q5-reactions', stage: 6, re: /\bhydrolysis\b/i },
   // q6-polymers
@@ -42,7 +42,7 @@ export const TERMS = [
   { id: 'addition-polymer', term: 'addition polymer', gloss: 'a polymer built by opening monomers\' double bonds so they link with nothing left over', quest: 'q6-polymers', stage: 2, re: /\baddition polymers?\b/i },
   { id: 'condensation-polymer', term: 'condensation polymer', gloss: 'a polymer built by linking monomers while releasing a small molecule, usually water, at each link', quest: 'q6-polymers', stage: 5, re: /\bcondensation polymers?\b/i },
   { id: 'amino-acid', term: 'amino acid', gloss: 'a molecule with an amine group at one end and a carboxylic acid group at the other', quest: 'q6-polymers', stage: 7, re: /\bamino acids?\b/i },
-  { id: 'amide-link', term: 'amide link', gloss: 'the C–N bond formed when an amine group joins a carboxylic acid group and releases water', quest: 'q6-polymers', stage: 7, re: /\bamide links?\b/i },
+  { id: 'amide-link', term: 'amide link', gloss: 'the $\\ce{C-N}$ bond formed when an amine group joins a carboxylic acid group and releases water', quest: 'q6-polymers', stage: 7, re: /\bamide links?\b/i },
   { id: 'protein', term: 'protein', gloss: 'a long chain of amino acids joined by amide links', quest: 'q6-polymers', stage: 7, re: /\bproteins?\b/i }
 ];
 

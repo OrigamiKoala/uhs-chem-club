@@ -218,6 +218,7 @@ export function createRendererNow({
   renderer.userData = { inlineOutput: { toneMapping: mapping }, defaultContextNode: renderer.contextNode };
   renderer.toneMapping = THREE.NoToneMapping;
   renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
+  installPreCompileContext(renderer);
   const setLoop = renderer.setAnimationLoop.bind(renderer);
   // Each frame of the loop is one frame of draw smoothing (installSmoothDraws): its build budget starts afresh.
   renderer.setAnimationLoop = (cb) => setLoop(cb ? (...a) => {
@@ -259,6 +260,54 @@ export function createRendererNow({
   const setClear = renderer.setClearColor.bind(renderer);
   renderer.setClearColor = (color, a = 1) => setClear(new THREE.Color(color).convertLinearToSRGB(), a);
   return renderer;
+}
+
+/**
+ * KEEP `compileAsync` SLICES ON THE PASS'S `contextNode` AND RESTORE THE SCREEN BETWEEN THEM.
+ *
+ * Three's r18x `compileAsync` builds work items across microtasks/frames via `_beginPreCompile` / `_finishPreCompile`.
+ * Its `precompilationState` snapshots `mrt` and `renderTarget`, but NOT `renderer.contextNode` (where PostEffects'
+ * `scenePass` puts its GTAO occlusion context). `warmCompileNow` leaves the pass in `finally` as soon as Item 0 hits
+ * its first `await`, resetting `renderer.contextNode` to the default; Items 1..N then built without GTAO, so their
+ * `initialCacheKey` missed `PostEffects.render()` on landing and almost the whole world had to rebuild on screen.
+ * Wrapping `_beginPreCompile` / `_finishPreCompile` snapshots `contextNode` when the compile starts, rebinds it and
+ * the pass's target for every item, and restores whatever was bound right before each slice instead of leaking the pass.
+ */
+export function installPreCompileContext(renderer) {
+  if (!renderer?._beginPreCompile || !renderer?._finishPreCompile || renderer.userData?.preCompileContext) return;
+  const origBegin = renderer._beginPreCompile.bind(renderer);
+  const origFinish = renderer._finishPreCompile.bind(renderer);
+  renderer._beginPreCompile = (state) => {
+    if (state && !('contextNode' in state)) {
+      state.contextNode = renderer.contextNode;
+    }
+    if (state) {
+      state._prev = {
+        contextNode: renderer.contextNode,
+        mrt: renderer.getMRT(),
+        rt: renderer.getRenderTarget(),
+        face: renderer.getActiveCubeFace?.() ?? 0,
+        mip: renderer.getActiveMipmapLevel?.() ?? 0
+      };
+    }
+    origBegin(state);
+    if (state) {
+      if (state.contextNode !== undefined) renderer.contextNode = state.contextNode;
+      if (!state.useFrameBufferTarget) renderer.setRenderTarget(state.renderTarget, state.activeCubeFace, state.activeMipmapLevel);
+    }
+  };
+  renderer._finishPreCompile = () => {
+    const state = renderer._precompilationState;
+    origFinish();
+    const prev = state?._prev;
+    if (prev) {
+      renderer.contextNode = prev.contextNode;
+      renderer.setMRT(prev.mrt);
+      renderer.setRenderTarget(prev.rt, prev.face, prev.mip);
+    }
+  };
+  renderer.userData ??= {};
+  renderer.userData.preCompileContext = true;
 }
 
 /**
@@ -375,6 +424,14 @@ export function installSmoothDraws(renderer) {
     };
   }
 
+  const hasCachedPipeline = (ro) => {
+    if (!pipelines.programs || !pipelines.caches || !pipelines._getRenderCacheKey) return false;
+    const nbs = ro.getNodeBuilderState();
+    const sv = nbs && pipelines.programs.vertex.get(nbs.vertexShader);
+    const sf = nbs && pipelines.programs.fragment.get(nbs.fragmentShader);
+    return Boolean(sv && sf && pipelines.caches.has(pipelines._getRenderCacheKey(ro, sv, sf)));
+  };
+
   const direct = renderer._renderObjectDirect;
   renderer._renderObjectDirect = function (object, material, scene, camera, lightsNode, group, clippingContext, passId) {
     // Save and restore drawingShown across nested renders: PostEffects' output quad (already in shownScreen)
@@ -392,7 +449,12 @@ export function installSmoothDraws(renderer) {
         const ro = objects.get(object, material, scene, camera, lightsNode, this._currentRenderContext, clippingContext, passId);
         if (pipelines.get(ro).pipeline === undefined) {
           const built = ro._nodeBuilderState !== null || nodes.nodeBuilderCache.has(ro.initialCacheKey);
-          if (st.inFlight >= MAX_PIPELINES_IN_FLIGHT || (!built && st.buildMs >= BUILD_MS_PER_FRAME)) { st.deferred++; return; }
+          if (!built) {
+            if (st.buildMs >= BUILD_MS_PER_FRAME || st.inFlight >= MAX_PIPELINES_IN_FLIGHT) { st.deferred++; return; }
+          } else if (st.inFlight >= MAX_PIPELINES_IN_FLIGHT && !hasCachedPipeline(ro)) {
+            st.deferred++;
+            return;
+          }
         }
       }
       return direct.call(this, object, material, scene, camera, lightsNode, group, clippingContext, passId);
@@ -553,7 +615,19 @@ async function warmCompileNow(renderer, scene, camera, root, { slice = 64, scree
       try {
         done = renderer.compileAsync(scene, camera).catch(() => {});
       } finally {
+        // Item 0 suspends inside getForRenderAsync while _precompilationState is still open; update its saved
+        // restore target after leavePass() so _finishPreCompile restores the screen instead of the pass.
+        const open = renderer._precompilationState;
         leavePass();
+        if (open?._prev) {
+          open._prev = {
+            contextNode: renderer.contextNode,
+            mrt: renderer.getMRT(),
+            rt: renderer.getRenderTarget(),
+            face: renderer.getActiveCubeFace?.() ?? 0,
+            mip: renderer.getActiveMipmapLevel?.() ?? 0
+          };
+        }
         for (const o of hidden) o.visible = true;
         for (const o of culled) o.frustumCulled = true;
         root.visible = rootWasVisible;

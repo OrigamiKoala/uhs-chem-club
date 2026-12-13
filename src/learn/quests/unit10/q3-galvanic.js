@@ -100,9 +100,9 @@ export const STAGES = [
     widget,
     table: cellTable({
       pieces: [
-        tag('st1', 'Zn in ZnSO₄', { x: 26, y: 14 }),
+        tag('st1', '$\\ce{Zn}$ in $\\ce{ZnSO4}$', { x: 26, y: 14 }),
         tag('st2', 'joined by a wire', { x: 78, y: 14 }),
-        tag('st3', 'Cu in CuSO₄', { x: 130, y: 14 }),
+        tag('st3', '$\\ce{Cu}$ in $\\ce{CuSO4}$', { x: 130, y: 14 }),
         note('steady', GUESS.steady, { x: 30, y: 34 }),
         note('brief', GUESS.brief, { x: 80, y: 34 }),
         note('none', GUESS.none, { x: 30, y: 54 }),
@@ -358,7 +358,7 @@ export const STAGES = [
       const at = [[24, 33], [50, 33], [76, 33], [102, 33], [37, 45], [63, 45], [89, 45]];
       return cellTable({
         pieces: order.map((k, i) => chip(`k${k}`, chips[k], { x: at[i][0], y: at[i][1] })),
-        fixtures: [plaqueFixture('plate', 'The zinc–copper cell', { x: 74, y: 14 }, ['Zinc strip in Zn²⁺ solution, copper strip in Cu²⁺ solution.', 'Use one bar | between a solid and its ions; two bars || for the salt bridge.'], { w: 138 })],
+        fixtures: [plaqueFixture('plate', 'The zinc–copper cell', { x: 74, y: 14 }, ['Zinc strip in $\\ce{Zn^{2+}}$ solution, copper strip in $\\ce{Cu^{2+}}$ solution.', 'Use one bar | between a solid and its ions; two bars || for the salt bridge.'], { w: 138 })],
         zones: { rail: { at: { x: 74, y: 78 }, size: { w: 138, h: 12 }, first: 'Left end', last: 'Right end', items: [], start: [], slots: 7 } }
       }, { w: 148, h: 92 });
     })(),

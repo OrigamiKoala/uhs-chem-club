@@ -4,27 +4,27 @@
     {
       "id": "q1-wave#0",
       "quest": "q1-wave",
-      "question": "Light has a wavelength of 600 nm. What is its frequency? (c = 3.00 x 10^8 m/s)",
+      "question": "Light has a wavelength of 600 nm. What is its frequency? (c = $3.00 \\times 10^8\\,\\text{m/s}$)",
       "options": [
         {
           "id": "a",
-          "label": "5.00 x 10^14 Hz"
+          "label": "$5.00 \\times 10^{14}\\,\\text{Hz}$"
         },
         {
           "id": "b",
-          "label": "2.00 x 10^-6 Hz"
+          "label": "$2.00 \\times 10^{-6}\\,\\text{Hz}$"
         },
         {
           "id": "c",
-          "label": "1.80 x 10^17 Hz"
+          "label": "$1.80 \\times 10^{17}\\,\\text{Hz}$"
         },
         {
           "id": "d",
-          "label": "5.00 x 10^5 Hz"
+          "label": "$5.00 \\times 10^5\\,\\text{Hz}$"
         }
       ],
       "answer": "a",
-      "explanation": "Frequency is c divided by wavelength: (3.00 x 10^8 m/s) / (600 x 10^-9 m) = 5.00 x 10^14 Hz. Forgetting to convert nanometres to metres is what gives the other figures."
+      "explanation": "Frequency is c divided by wavelength: $\\frac{3.00 \\times 10^8\\,\\text{m}/s}{600 \\times 10^{-9}\\,\\text{m}}$ = $5.00 \\times 10^{14}\\,\\text{Hz}$. Forgetting to convert nanometres to metres is what gives the other figures."
     },
     {
       "id": "q1-wave#1",
@@ -91,7 +91,7 @@
         },
         {
           "id": "c",
-          "label": "They are the same: all light travels at 3.00 x 10^8 m/s"
+          "label": "They are the same: all light travels at $3.00 \\times 10^8\\,\\text{m/s}$"
         },
         {
           "id": "d",
@@ -99,32 +99,32 @@
         }
       ],
       "answer": "c",
-      "explanation": "All electromagnetic waves travel at the same speed in a vacuum. Red and violet differ in wavelength and frequency, but their product is always 3.00 x 10^8 m/s."
+      "explanation": "All electromagnetic waves travel at the same speed in a vacuum. Red and violet differ in wavelength and frequency, but their product is always $3.00 \\times 10^8\\,\\text{m/s}$."
     },
     {
       "id": "q2-photon#0",
       "quest": "q2-photon",
-      "question": "What is the energy of one photon of light with a frequency of 6.0 x 10^14 Hz? (h = 6.626 x 10^-34 J s)",
+      "question": "What is the energy of one photon of light with a frequency of $6.0 \\times 10^{14}\\,\\text{Hz}$? (h = $6.626 \\times 10^{-34}\\,\\text{J}\\cdot\\text{s}$)",
       "options": [
         {
           "id": "a",
-          "label": "4.0 x 10^-19 J"
+          "label": "$4.0 \\times 10^{-19}\\,\\text{J}$"
         },
         {
           "id": "b",
-          "label": "1.1 x 10^-48 J"
+          "label": "$1.1 \\times 10^{-48}\\,\\text{J}$"
         },
         {
           "id": "c",
-          "label": "9.1 x 10^47 J"
+          "label": "$9.1 \\times 10^{47}\\,\\text{J}$"
         },
         {
           "id": "d",
-          "label": "6.6 x 10^-34 J"
+          "label": "$6.6 \\times 10^{-34}\\,\\text{J}$"
         }
       ],
       "answer": "a",
-      "explanation": "A photon's energy is Planck's constant times its frequency: (6.626 x 10^-34 J s)(6.0 x 10^14 s^-1) = 4.0 x 10^-19 J. Dividing instead of multiplying gives the other figures."
+      "explanation": "A photon's energy is Planck's constant times its frequency: ($6.626 \\times 10^{-34}\\,\\text{J}\\cdot\\text{s}$)($6.0 \\times 10^{14}\\,\\text{s}$^-1) = $4.0 \\times 10^{-19}\\,\\text{J}$. Dividing instead of multiplying gives the other figures."
     },
     {
       "id": "q2-photon#1",
@@ -212,7 +212,7 @@
         },
         {
           "id": "b",
-          "label": "Light travels at 3.00 x 10^8 m/s in a vacuum"
+          "label": "Light travels at $3.00 \\times 10^8\\,\\text{m/s}$ in a vacuum"
         },
         {
           "id": "c",
@@ -608,19 +608,19 @@
       "options": [
         {
           "id": "a",
-          "label": "1s² 2s² 2p⁴"
+          "label": "$1\\text{s}^{2}\\,2\\text{s}^{2}\\,2\\text{p}^{4}$"
         },
         {
           "id": "b",
-          "label": "1s² 2s² 2p⁶"
+          "label": "$1\\text{s}^{2}\\,2\\text{s}^{2}\\,2\\text{p}^{6}$"
         },
         {
           "id": "c",
-          "label": "1s² 2s⁴ 2p²"
+          "label": "$1\\text{s}^{2}\\,2\\text{s}^{4}\\,2\\text{p}^{2}$"
         },
         {
           "id": "d",
-          "label": "1s² 2s² 2p⁵"
+          "label": "$1\\text{s}^{2}\\,2\\text{s}^{2}\\,2\\text{p}^{5}$"
         }
       ],
       "answer": "a",
@@ -649,7 +649,7 @@
         }
       ],
       "answer": "d",
-      "explanation": "Nitrogen is 1s² 2s² 2p³. By Hund's rule the three 2p electrons occupy three separate boxes, all pointing the same way, so all three are unpaired."
+      "explanation": "Nitrogen is $1\\text{s}^{2}\\,2\\text{s}^{2}\\,2\\text{p}^{3}$. By Hund's rule the three 2p electrons occupy three separate boxes, all pointing the same way, so all three are unpaired."
     },
     {
       "id": "q6-filling#2",
@@ -708,19 +708,19 @@
       "options": [
         {
           "id": "a",
-          "label": "[Ar] 4s² 3d¹"
+          "label": "$[\\text{Ar}]\\,4\\text{s}^{2}\\,3\\text{d}^{1}$"
         },
         {
           "id": "b",
-          "label": "[Ar] 3d³"
+          "label": "$[\\text{Ar}]\\,3\\text{d}^{3}$"
         },
         {
           "id": "c",
-          "label": "[Ar] 4s³"
+          "label": "$[\\text{Ar}]\\,4\\text{s}^{3}$"
         },
         {
           "id": "d",
-          "label": "[Ar] 4s¹ 3d²"
+          "label": "$[\\text{Ar}]\\,4\\text{s}^{1}\\,3\\text{d}^{2}$"
         }
       ],
       "answer": "a",
@@ -774,7 +774,7 @@
         }
       ],
       "answer": "a",
-      "explanation": "The configuration 1s² 2s² 2p³ has 7 electrons, which is nitrogen."
+      "explanation": "The configuration $1\\text{s}^{2}\\,2\\text{s}^{2}\\,2\\text{p}^{3}$ has 7 electrons, which is nitrogen."
     },
     {
       "id": "q7-pes#2",
@@ -1146,36 +1146,36 @@
     {
       "id": "q6-filling#5",
       "quest": "q6-filling",
-      "question": "What is the electron configuration of Fe³⁺?",
+      "question": "What is the electron configuration of $\\ce{Fe^{3+}}$?",
       "options": [
         {
           "id": "a",
-          "label": "[Ar] 3d⁵"
+          "label": "$[\\text{Ar}]\\,3\\text{d}^{5}$"
         },
         {
           "id": "b",
-          "label": "[Ar] 4s² 3d³"
+          "label": "$[\\text{Ar}]\\,4\\text{s}^{2}\\,3\\text{d}^{3}$"
         },
         {
           "id": "c",
-          "label": "[Ar] 4s¹ 3d⁴"
+          "label": "$[\\text{Ar}]\\,4\\text{s}^{1}\\,3\\text{d}^{4}$"
         },
         {
           "id": "d",
-          "label": "[Ar] 3d⁶"
+          "label": "$[\\text{Ar}]\\,3\\text{d}^{6}$"
         }
       ],
       "answer": "a",
-      "explanation": "Iron is [Ar] 4s² 3d⁶. A cation loses its outermost electrons first, which are the 4s electrons, and then one 3d electron: Fe³⁺ is [Ar] 3d⁵."
+      "explanation": "Iron is $[\\text{Ar}]\\,4\\text{s}^{2}\\,3\\text{d}^{6}$. A cation loses its outermost electrons first, which are the 4s electrons, and then one 3d electron: $\\ce{Fe^{3+}}$ is $[\\text{Ar}]\\,3\\text{d}^{5}$."
     },
     {
       "id": "q6-filling#6",
       "quest": "q6-filling",
-      "question": "Which species has the configuration 1s² 2s² 2p⁶?",
+      "question": "Which species has the configuration $1\\text{s}^{2}\\,2\\text{s}^{2}\\,2\\text{p}^{6}$?",
       "options": [
         {
           "id": "a",
-          "label": "O²⁻"
+          "label": "$\\ce{O^{2-}}$"
         },
         {
           "id": "b",
@@ -1183,15 +1183,15 @@
         },
         {
           "id": "c",
-          "label": "O²⁺"
+          "label": "$\\ce{O^{2+}}$"
         },
         {
           "id": "d",
-          "label": "S²⁻"
+          "label": "$\\ce{S^{2-}}$"
         }
       ],
       "answer": "a",
-      "explanation": "Oxygen has 8 electrons. O²⁻ has 10, which fills the 2p subshell to give the neon configuration."
+      "explanation": "Oxygen has 8 electrons. $\\ce{O^{2-}}$ has 10, which fills the 2p subshell to give the neon configuration."
     },
     {
       "id": "q8-trends#5",
@@ -1275,7 +1275,7 @@
         {
           "id": "q1-wave#b1",
           "quest": "q1-wave",
-          "question": "An FM radio station broadcasts at 9.0 x 10⁷ Hz. What is the wavelength? (c = 3.00 x 10⁸ m/s)",
+          "question": "An FM radio station broadcasts at $9.0 \\times 10^7\\,\\text{Hz}$. What is the wavelength? (c = $3.00 \\times 10^8\\,\\text{m/s}$)",
           "options": [
             {
               "id": "a",
@@ -1295,7 +1295,7 @@
             }
           ],
           "answer": "b",
-          "explanation": "wavelength = speed / frequency = (3.00 x 10⁸) / (9.0 x 10⁷) = 3.3 m."
+          "explanation": "wavelength = speed / frequency = $\\frac{3.00 \\times 10^8}{9.0 \\times 10^7}$ = 3.3 m."
         },
         {
           "id": "q1-wave#b2",
@@ -1327,7 +1327,7 @@
         "id": "q1-wave#w",
         "quest": "q1-wave",
         "title": "Waves in a Microwave Oven",
-        "setup": "A microwave oven produces waves of frequency 2.45 GHz (2.45 x 10⁹ Hz). Its cavity is 0.306 m wide. Find the wavelength and how many wavelengths fit across the cavity. (c = 3.00 x 10⁸ m/s)",
+        "setup": "A microwave oven produces waves of frequency 2.45 GHz ($2.45 \\times 10^9\\,\\text{Hz}$). Its cavity is 0.306 m wide. Find the wavelength and how many wavelengths fit across the cavity. (c = $3.00 \\times 10^8\\,\\text{m/s}$)",
         "steps": [
           {
             "say": "Which equation links speed, frequency and wavelength?",
@@ -1352,7 +1352,7 @@
             ],
             "answer": "a",
             "hint": "Think about crests passing each second: the length of each, times how many.",
-            "explain": "In one second, ν crests pass, each λ long, so the wave travels λν each second: c = λν."
+            "explain": "In one second, $\\nu$ crests pass, each $\\lambda$ long, so the wave travels $\\lambda$$\\nu$ each second: c = $\\lambda$$\\nu$."
           },
           {
             "say": "What is the wavelength?",
@@ -1360,8 +1360,8 @@
             "answer": 0.1224,
             "calc": "3.00e8/2.45e9",
             "unit": "m",
-            "hint": "Divide the speed by the frequency. Use 2.45 x 10⁹ Hz, typed as 2.45e9.",
-            "explain": "λ = c / ν = (3.00 x 10⁸) / (2.45 x 10⁹) = 0.122 m, about 12 cm."
+            "hint": "Divide the speed by the frequency. Use $2.45 \\times 10^9\\,\\text{Hz}$, typed as 2.45e9.",
+            "explain": "$\\lambda$ = $\\frac{c}{\\nu}$ = $\\frac{3.00 \\times 10^8}{2.45 \\times 10^9}$ = 0.122 m, about 12 cm."
           },
           {
             "say": "How long does one full wave cycle take (the period)?",
@@ -1370,7 +1370,7 @@
             "calc": "1/2.45e9",
             "unit": "s",
             "hint": "The period is 1 divided by the frequency.",
-            "explain": "T = 1 / ν = 1 / (2.45 x 10⁹) = 4.08 x 10⁻¹⁰ s."
+            "explain": "T = $\\frac{1}{\\nu}$ = $\\frac{1}{2.45 \\times 10^9}$ = $4.08 \\times 10^{-10}\\,\\text{s}$."
           },
           {
             "say": "How many wavelengths fit across the 0.306 m cavity?",
@@ -1378,7 +1378,7 @@
             "answer": 2.5,
             "calc": "0.306/(3.00e8/2.45e9)",
             "hint": "Divide the cavity width by the wavelength.",
-            "explain": "0.306 / 0.1224 = 2.50 wavelengths. A whole number plus a half sets up a standing pattern with hot and cold spots."
+            "explain": "$\\frac{0.306}{0.1224}$ = 2.50 wavelengths. A whole number plus a half sets up a standing pattern with hot and cold spots."
           },
           {
             "say": "The frequency is doubled and the cavity is unchanged. What happens to the wavelength?",
@@ -1402,11 +1402,11 @@
               }
             ],
             "answer": "b",
-            "hint": "The speed stays at 3.00 x 10⁸ m/s.",
-            "explain": "With the speed fixed, wavelength is inversely proportional to frequency, so doubling ν halves λ."
+            "hint": "The speed stays at $3.00 \\times 10^8\\,\\text{m/s}$.",
+            "explain": "With the speed fixed, wavelength is inversely proportional to frequency, so doubling $\\nu$ halves $\\lambda$."
           }
         ],
-        "finish": "Frequency fixes wavelength through c = λν. Dividing a length by a wavelength counts how many waves fit in it."
+        "finish": "Frequency fixes wavelength through c = $\\lambda$$\\nu$. Dividing a length by a wavelength counts how many waves fit in it."
       }
     },
     "q2-photon": {
@@ -1414,32 +1414,32 @@
         {
           "id": "q2-photon#b1",
           "quest": "q2-photon",
-          "question": "What is the energy of one photon of 500 nm light? (h = 6.626 x 10⁻³⁴ J s, c = 3.00 x 10⁸ m/s)",
+          "question": "What is the energy of one photon of 500 nm light? (h = $6.626 \\times 10^{-34}\\,\\text{J}\\cdot\\text{s}$, c = $3.00 \\times 10^8\\,\\text{m/s}$)",
           "options": [
             {
               "id": "a",
-              "label": "4.0 x 10⁻²⁸ J"
+              "label": "$4.0 \\times 10^{-28}\\,\\text{J}$"
             },
             {
               "id": "b",
-              "label": "2.0 x 10⁻¹⁹ J"
+              "label": "$2.0 \\times 10^{-19}\\,\\text{J}$"
             },
             {
               "id": "c",
-              "label": "4.0 x 10⁻¹⁶ J"
+              "label": "$4.0 \\times 10^{-16}\\,\\text{J}$"
             },
             {
               "id": "d",
-              "label": "4.0 x 10⁻¹⁹ J"
+              "label": "$4.0 \\times 10^{-19}\\,\\text{J}$"
             }
           ],
           "answer": "d",
-          "explanation": "E = hc / λ = (6.626 x 10⁻³⁴)(3.00 x 10⁸) / (500 x 10⁻⁹ m) = 4.0 x 10⁻¹⁹ J. Convert nanometres to metres first."
+          "explanation": "E = $\\frac{hc}{\\lambda}$ = ($6.626 \\times 10^{-34}$)$\\frac{3.00 \\times 10^8}{500 \\times 10^{-9}\\,\\text{m}}$ = $4.0 \\times 10^{-19}\\,\\text{J}$. Convert nanometres to metres first."
         },
         {
           "id": "q2-photon#b2",
           "quest": "q2-photon",
-          "question": "A metal's threshold frequency is 4.0 x 10¹⁴ Hz. Light of 3.0 x 10¹⁴ Hz shines on it and the lamp is made twice as bright. What happens?",
+          "question": "A metal's threshold frequency is $4.0 \\times 10^{14}\\,\\text{Hz}$. Light of $3.0 \\times 10^{14}\\,\\text{Hz}$ shines on it and the lamp is made twice as bright. What happens?",
           "options": [
             {
               "id": "a",
@@ -1466,7 +1466,7 @@
         "id": "q2-photon#w",
         "quest": "q2-photon",
         "title": "Freeing Electrons with Ultraviolet Light",
-        "setup": "Light of wavelength 250 nm shines on a metal with a work function of 3.20 x 10⁻¹⁹ J. Find the fastest speed of the freed electrons. (h = 6.626 x 10⁻³⁴ J s, c = 3.00 x 10⁸ m/s, electron mass 9.109 x 10⁻³¹ kg)",
+        "setup": "Light of wavelength 250 nm shines on a metal with a work function of $3.20 \\times 10^{-19}\\,\\text{J}$. Find the fastest speed of the freed electrons. (h = $6.626 \\times 10^{-34}\\,\\text{J}\\cdot\\text{s}$, c = $3.00 \\times 10^8\\,\\text{m/s}$, electron mass $9.109 \\times 10^{-31}\\,\\text{kg}$)",
         "steps": [
           {
             "say": "What is the frequency of the light?",
@@ -1475,7 +1475,7 @@
             "calc": "3.00e8/250e-9",
             "unit": "Hz",
             "hint": "Frequency = c / wavelength. Write 250 nm as 250e-9 m.",
-            "explain": "ν = (3.00 x 10⁸) / (250 x 10⁻⁹) = 1.20 x 10¹⁵ Hz."
+            "explain": "$\\nu$ = $\\frac{3.00 \\times 10^8}{250 \\times 10^{-9}}$ = $1.20 \\times 10^{15}\\,\\text{Hz}$."
           },
           {
             "say": "What is the energy of one photon?",
@@ -1483,11 +1483,11 @@
             "answer": 7.951e-19,
             "calc": "6.626e-34*1.2e15",
             "unit": "J",
-            "hint": "E = hν.",
-            "explain": "E = (6.626 x 10⁻³⁴)(1.20 x 10¹⁵) = 7.95 x 10⁻¹⁹ J."
+            "hint": "E = $h\\nu$.",
+            "explain": "E = ($6.626 \\times 10^{-34}$)($1.20 \\times 10^{15}$) = $7.95 \\times 10^{-19}\\,\\text{J}$."
           },
           {
-            "say": "Is a photon energy of 7.95 x 10⁻¹⁹ J enough to free an electron from this metal?",
+            "say": "Is a photon energy of $7.95 \\times 10^{-19}\\,\\text{J}$ enough to free an electron from this metal?",
             "kind": "choice",
             "options": [
               {
@@ -1508,8 +1508,8 @@
               }
             ],
             "answer": "a",
-            "hint": "Compare the photon energy with 3.20 x 10⁻¹⁹ J.",
-            "explain": "The photon carries 7.95 x 10⁻¹⁹ J, which is more than the 3.20 x 10⁻¹⁹ J needed."
+            "hint": "Compare the photon energy with $3.20 \\times 10^{-19}\\,\\text{J}$.",
+            "explain": "The photon carries $7.95 \\times 10^{-19}\\,\\text{J}$, which is more than the $3.20 \\times 10^{-19}\\,\\text{J}$ needed."
           },
           {
             "say": "How much kinetic energy does a freed electron keep?",
@@ -1518,7 +1518,7 @@
             "calc": "7.951e-19-3.20e-19",
             "unit": "J",
             "hint": "Photon energy minus work function.",
-            "explain": "KE = 7.95 x 10⁻¹⁹ - 3.20 x 10⁻¹⁹ = 4.75 x 10⁻¹⁹ J."
+            "explain": "KE = $7.95 \\times 10^{-19}$ - $3.20 \\times 10^{-19}$ = $4.75 \\times 10^{-19}\\,\\text{J}$."
           },
           {
             "say": "What is the electron's speed? Use KE = ½mv².",
@@ -1527,8 +1527,8 @@
             "calc": "Math.sqrt(2*4.751e-19/9.109e-31)",
             "unit": "m/s",
             "tol": 0.015,
-            "hint": "Rearrange to v = √(2 KE / m).",
-            "explain": "v = √(2 x 4.75 x 10⁻¹⁹ / 9.109 x 10⁻³¹) = 1.02 x 10⁶ m/s."
+            "hint": "Rearrange to v = $\\sqrt{\\frac{2 KE}{m}}$.",
+            "explain": "v = $\\sqrt{\\frac{2 \\times 4.75 \\times 10^{-19}}{9.109 \\times 10^{-31}}}$ = $1.02 \\times 10^6\\,\\text{m/s}$."
           },
           {
             "say": "The lamp is made twice as bright. What happens to each electron's speed?",
@@ -1616,7 +1616,7 @@
         "id": "q3-lines#w",
         "quest": "q3-lines",
         "title": "The Hydrogen Line from Level 4 to Level 2",
-        "setup": "An electron in a hydrogen atom drops from level n = 4 to n = 2. The energy of level n is -2.178 x 10⁻¹⁸ / n² joules. Find the wavelength of the light given out. (h = 6.626 x 10⁻³⁴ J s, c = 3.00 x 10⁸ m/s)",
+        "setup": "An electron in a hydrogen atom drops from level n = 4 to n = 2. The energy of level n is $\\frac{-2.178 \\times 10^{-18}}{n^2}$ joules. Find the wavelength of the light given out. (h = $6.626 \\times 10^{-34}\\,\\text{J}\\cdot\\text{s}$, c = $3.00 \\times 10^8\\,\\text{m/s}$)",
         "steps": [
           {
             "say": "What is the energy of level 4?",
@@ -1624,8 +1624,8 @@
             "answer": -1.361e-19,
             "calc": "-2.178e-18/16",
             "unit": "J",
-            "hint": "Put n = 4 into -2.178 x 10⁻¹⁸ / n².",
-            "explain": "E₄ = -2.178 x 10⁻¹⁸ / 16 = -1.361 x 10⁻¹⁹ J."
+            "hint": "Put n = 4 into $\\frac{-2.178 \\times 10^{-18}}{n^2}$.",
+            "explain": "$E_{4}$ = $\\frac{-2.178 \\times 10^{-18}}{16}$ = $-1.361 \\times 10^{-19}\\,\\text{J}$."
           },
           {
             "say": "What is the energy of level 2?",
@@ -1634,7 +1634,7 @@
             "calc": "-2.178e-18/4",
             "unit": "J",
             "hint": "Put n = 2 into the same equation.",
-            "explain": "E₂ = -2.178 x 10⁻¹⁸ / 4 = -5.445 x 10⁻¹⁹ J."
+            "explain": "$E_{2}$ = $\\frac{-2.178 \\times 10^{-18}}{4}$ = $-5.445 \\times 10^{-19}\\,\\text{J}$."
           },
           {
             "say": "What is the energy of the photon given out? Give it as a positive number.",
@@ -1643,7 +1643,7 @@
             "calc": "-1.361e-19-(-5.445e-19)",
             "unit": "J",
             "hint": "The photon carries the difference between the two levels.",
-            "explain": "The electron falls to the lower level, so the photon carries E₄ - E₂ = 4.084 x 10⁻¹⁹ J."
+            "explain": "The electron falls to the lower level, so the photon carries $E_{4}$ - $E_{2}$ = $4.084 \\times 10^{-19}\\,\\text{J}$."
           },
           {
             "say": "What is the photon's frequency?",
@@ -1652,7 +1652,7 @@
             "calc": "4.084e-19/6.626e-34",
             "unit": "Hz",
             "hint": "Frequency = energy / h.",
-            "explain": "ν = E / h = (4.084 x 10⁻¹⁹) / (6.626 x 10⁻³⁴) = 6.16 x 10¹⁴ Hz."
+            "explain": "$\\nu$ = $\\frac{E}{h}$ = $\\frac{4.084 \\times 10^{-19}}{6.626 \\times 10^{-34}}$ = $6.16 \\times 10^{14}\\,\\text{Hz}$."
           },
           {
             "say": "What is its wavelength in nanometres?",
@@ -1660,8 +1660,8 @@
             "answer": 486.7,
             "calc": "3.00e8/6.164e14*1e9",
             "unit": "nm",
-            "hint": "Wavelength = c / frequency, then multiply by 10⁹ to convert metres to nanometres.",
-            "explain": "λ = (3.00 x 10⁸) / (6.164 x 10¹⁴) = 4.87 x 10⁻⁷ m = 487 nm."
+            "hint": "Wavelength = c / frequency, then multiply by $10^{9}$ to convert metres to nanometres.",
+            "explain": "$\\lambda$ = $\\frac{3.00 \\times 10^8}{6.164 \\times 10^{14}}$ = $4.87 \\times 10^{-7}\\,\\text{m}$ = 487 nm."
           },
           {
             "say": "In what part of the spectrum is 487 nm?",
@@ -1742,7 +1742,7 @@
             }
           ],
           "answer": "a",
-          "explanation": "The third shell holds one 3s, three 3p and five 3d orbitals: 1 + 3 + 5 = 9. In general a shell has n² orbitals."
+          "explanation": "The third shell holds one 3s, three 3p and five 3d orbitals: 1 + 3 + 5 = 9. In general a shell has $n^{2}$ orbitals."
         }
       ]
     },
@@ -1809,19 +1809,19 @@
           "options": [
             {
               "id": "a",
-              "label": "1s² 2s² 2p⁶ 3s² 3p⁵"
+              "label": "$1\\text{s}^{2}\\,2\\text{s}^{2}\\,2\\text{p}^{6}\\,3\\text{s}^{2}\\,3\\text{p}^{5}$"
             },
             {
               "id": "b",
-              "label": "1s² 2s² 2p⁶ 3s² 3p⁶"
+              "label": "$1\\text{s}^{2}\\,2\\text{s}^{2}\\,2\\text{p}^{6}\\,3\\text{s}^{2}\\,3\\text{p}^{6}$"
             },
             {
               "id": "c",
-              "label": "1s² 2s² 2p⁶ 3s² 3p³"
+              "label": "$1\\text{s}^{2}\\,2\\text{s}^{2}\\,2\\text{p}^{6}\\,3\\text{s}^{2}\\,3\\text{p}^{3}$"
             },
             {
               "id": "d",
-              "label": "1s² 2s² 2p⁶ 3s¹ 3p⁶"
+              "label": "$1\\text{s}^{2}\\,2\\text{s}^{2}\\,2\\text{p}^{6}\\,3\\text{s}^{1}\\,3\\text{p}^{6}$"
             }
           ],
           "answer": "a",
@@ -1830,7 +1830,7 @@
         {
           "id": "q6-filling#b2",
           "quest": "q6-filling",
-          "question": "Which neutral atom has the same electron configuration as the magnesium ion, Mg²⁺?",
+          "question": "Which neutral atom has the same electron configuration as the magnesium ion, $\\ce{Mg^{2+}}$?",
           "options": [
             {
               "id": "a",
@@ -1850,14 +1850,14 @@
             }
           ],
           "answer": "c",
-          "explanation": "Mg²⁺ has 12 - 2 = 10 electrons: 1s² 2s² 2p⁶, which is neon's configuration."
+          "explanation": "$\\ce{Mg^{2+}}$ has 12 - 2 = 10 electrons: $1\\text{s}^{2}\\,2\\text{s}^{2}\\,2\\text{p}^{6}$, which is neon's configuration."
         }
       ],
       "worked": {
         "id": "q6-filling#w",
         "quest": "q6-filling",
         "title": "Electrons in the Iron(III) Ion",
-        "setup": "Iron has atomic number 26. Find the configuration of Fe³⁺ and how many unpaired electrons it has.",
+        "setup": "Iron has atomic number 26. Find the configuration of $\\ce{Fe^{3+}}$ and how many unpaired electrons it has.",
         "steps": [
           {
             "say": "How many electrons does a neutral iron atom have?",
@@ -1868,7 +1868,7 @@
             "explain": "Fe has 26 protons, so 26 electrons."
           },
           {
-            "say": "How many electrons does Fe³⁺ have?",
+            "say": "How many electrons does $\\ce{Fe^{3+}}$ have?",
             "kind": "number",
             "answer": 23,
             "calc": "26-3",
@@ -1897,7 +1897,7 @@
             "explain": "The 4s electrons are in the outermost shell, so they leave before the 3d electrons."
           },
           {
-            "say": "How many 3d electrons does Fe³⁺ keep? Neutral iron has six.",
+            "say": "How many 3d electrons does $\\ce{Fe^{3+}}$ keep? Neutral iron has six.",
             "kind": "number",
             "answer": 5,
             "calc": "6-1",
@@ -1905,7 +1905,7 @@
             "explain": "Two leave from 4s and one from 3d, so 6 − 1 = 5."
           },
           {
-            "say": "Each of five 3d orbitals takes one electron before any pairs. How many unpaired electrons does Fe³⁺ have?",
+            "say": "Each of five 3d orbitals takes one electron before any pairs. How many unpaired electrons does $\\ce{Fe^{3+}}$ have?",
             "kind": "number",
             "answer": 5,
             "calc": "5",
@@ -1913,7 +1913,7 @@
             "explain": "With five electrons and five orbitals, each holds one: 5 unpaired."
           }
         ],
-        "finish": "Fe³⁺ is [Ar] 3d⁵. A cation loses its 4s electrons before its 3d electrons."
+        "finish": "$\\ce{Fe^{3+}}$ is $[\\text{Ar}]\\,3\\text{d}^{5}$. A cation loses its 4s electrons before its 3d electrons."
       }
     },
     "q7-pes": {
@@ -1941,7 +1941,7 @@
             }
           ],
           "answer": "a",
-          "explanation": "The peaks read as 1s² 2s² 2p⁶ 3s² 3p¹. That is 13 electrons, so 13 protons: aluminium."
+          "explanation": "The peaks read as $1\\text{s}^{2}\\,2\\text{s}^{2}\\,2\\text{p}^{6}\\,3\\text{s}^{2}\\,3\\text{p}^{1}$. That is 13 electrons, so 13 protons: aluminium."
         },
         {
           "id": "q7-pes#b2",
@@ -2002,20 +2002,20 @@
             "options": [
               {
                 "id": "a",
-                "label": "1s² 2s² 2p⁶ 3s² 3p³"
+                "label": "$1\\text{s}^{2}\\,2\\text{s}^{2}\\,2\\text{p}^{6}\\,3\\text{s}^{2}\\,3\\text{p}^{3}$"
               },
               {
                 "id": "b",
-                "label": "1s² 2s² 2p³ 3s² 3p⁶"
+                "label": "$1\\text{s}^{2}\\,2\\text{s}^{2}\\,2\\text{p}^{3}\\,3\\text{s}^{2}\\,3\\text{p}^{6}$"
               },
               {
                 "id": "c",
-                "label": "1s² 2s² 2p⁶ 3s² 3d³"
+                "label": "$1\\text{s}^{2}\\,2\\text{s}^{2}\\,2\\text{p}^{6}\\,3\\text{s}^{2}\\,3\\text{d}^{3}$"
               }
             ],
             "answer": "a",
             "hint": "Follow the subshell capacities matching the peak heights: 2, 2, 6, 2, 3.",
-            "explain": "The heights give the electron counts directly: 1s² (208 MJ/mol), 2s² (18.7 MJ/mol), 2p⁶ (13.5 MJ/mol), 3s² (1.95 MJ/mol), and 3p³ (1.01 MJ/mol)."
+            "explain": "The heights give the electron counts directly: $1\\text{s}^{2}$ (208 MJ/mol), $2\\text{s}^{2}$ (18.7 MJ/mol), $2\\text{p}^{6}$ (13.5 MJ/mol), $3\\text{s}^{2}$ (1.95 MJ/mol), and $3\\text{p}^{3}$ (1.01 MJ/mol)."
           },
           {
             "say": "How many valence electrons does phosphorus have, according to the two lowest-energy peaks?",
@@ -2038,14 +2038,14 @@
             "explain": "The 3p electrons are farthest from the nucleus and heavily shielded by 10 core electrons, requiring only 1.01 MJ/mol to remove."
           },
           {
-            "say": "What is the ionization energy in joules to eject a single 3p electron from one phosphorus atom? (Avogadro's number = 6.022 × 10²³ mol⁻¹)",
+            "say": "What is the ionization energy in joules to eject a single 3p electron from one phosphorus atom? (Avogadro's number = $6.022 \\times 10^{23}\\,\\text{mol}^{-1}$)",
             "kind": "number",
             "answer": 1.677e-18,
             "calc": "1.01e6 / 6.022e23",
             "unit": "J",
             "tol": 0.02,
-            "hint": "Convert 1.01 MJ to joules (1 MJ = 10⁶ J), then divide by Avogadro's number.",
-            "explain": "1.01 × 10⁶ J/mol ÷ 6.022 × 10²³ atoms/mol = 1.68 × 10⁻¹⁸ J per atom."
+            "hint": "Convert 1.01 MJ to joules (1 MJ = $10^{6}$ J), then divide by Avogadro's number.",
+            "explain": "$\\frac{1.01 \\times 10^6\\,\\text{J/\\text{mol}}}{6.022 \\times 10^{23}\\,\\text{atoms/\\text{mol}}}$ = $1.68 \\times 10^{-18}\\,\\text{J}$ per atom."
           },
           {
             "say": "In the spectrum of sulfur (Z = 16), where would the 1s peak appear compared to phosphorus (Z = 15)?",
@@ -2102,15 +2102,15 @@
         {
           "id": "q8-trends#b2",
           "quest": "q8-trends",
-          "question": "The ions O²⁻ and F⁻ have the same number of electrons. Which is larger?",
+          "question": "The ions $\\ce{O^{2-}}$ and $\\ce{F-}$ have the same number of electrons. Which is larger?",
           "options": [
             {
               "id": "a",
-              "label": "F⁻"
+              "label": "$\\ce{F-}$"
             },
             {
               "id": "b",
-              "label": "O²⁻"
+              "label": "$\\ce{O^{2-}}$"
             },
             {
               "id": "c",
@@ -2122,7 +2122,7 @@
             }
           ],
           "answer": "b",
-          "explanation": "Both have 10 electrons, but F has 9 protons and O has 8. Fewer protons pull the same electrons less tightly, so O²⁻ is larger."
+          "explanation": "Both have 10 electrons, but F has 9 protons and O has 8. Fewer protons pull the same electrons less tightly, so $\\ce{O^{2-}}$ is larger."
         }
       ],
       "worked": {
@@ -2240,13 +2240,13 @@
         "setup": "A standard solution of 0.0040 M has an absorbance of 0.320 in a 1.00 cm cuvette. An unknown sample reads 0.480 in a 2.00 cm cuvette after 10.0 mL of it was diluted to 50.0 mL. Find the concentration of the original sample.",
         "steps": [
           {
-            "say": "Beer-Lambert says A = ε b c. Find ε from the standard.",
+            "say": "Beer-Lambert says A = $\\varepsilon$ b c. Find $\\varepsilon$ from the standard.",
             "kind": "number",
             "answer": 80,
             "calc": "0.320/(1.00*0.0040)",
-            "unit": "L/(mol cm)",
-            "hint": "Rearrange to ε = A / (b c).",
-            "explain": "ε = 0.320 / (1.00 x 0.0040) = 80 L/(mol cm)."
+            "unit": "$\\text{L}/(\\text{mol}\\cdot\\text{cm})$",
+            "hint": "Rearrange to $\\varepsilon$ = $\\frac{A}{b c}$.",
+            "explain": "$\\varepsilon$ = $\\frac{0.320}{1.00 \\times 0.0040}$ = 80 $\\text{L}/(\\text{mol}\\cdot\\text{cm})$."
           },
           {
             "say": "What would the unknown's absorbance be in a 1.00 cm cuvette?",
@@ -2254,7 +2254,7 @@
             "answer": 0.24,
             "calc": "0.480/2.00",
             "hint": "Absorbance is proportional to path length, so divide by 2.",
-            "explain": "0.480 / 2.00 = 0.240 per centimetre of path."
+            "explain": "$\\frac{0.480}{2.00}$ = 0.240 per centimetre of path."
           },
           {
             "say": "What is the concentration of the diluted sample?",
@@ -2262,8 +2262,8 @@
             "answer": 0.003,
             "calc": "0.240/80",
             "unit": "M",
-            "hint": "c = A / (ε b), with b = 1.00 cm.",
-            "explain": "c = 0.240 / (80 x 1.00) = 0.0030 M."
+            "hint": "c = $\\frac{A}{\\varepsilon b}$, with b = 1.00 cm.",
+            "explain": "c = $\\frac{0.240}{80 \\times 1.00}$ = 0.0030 M."
           },
           {
             "say": "By what factor was the sample diluted (10.0 mL to 50.0 mL)?",
@@ -2271,7 +2271,7 @@
             "answer": 5,
             "calc": "50.0/10.0",
             "hint": "Final volume divided by starting volume.",
-            "explain": "50.0 / 10.0 = 5, so the sample was five times more dilute when measured."
+            "explain": "$\\frac{50.0}{10.0}$ = 5, so the sample was five times more dilute when measured."
           },
           {
             "say": "What was the concentration of the original sample?",
@@ -2290,10 +2290,10 @@
             "unit": "mol",
             "tol": 0.01,
             "hint": "Moles = concentration x volume in litres.",
-            "explain": "0.015 mol/L x 0.0100 L = 1.5 x 10⁻⁴ mol. Diluting does not change the moles."
+            "explain": "0.015 mol/L x 0.0100 L = $1.5 \\times 10^{-4}$ mol. Diluting does not change the moles."
           }
         ],
-        "finish": "A standard gives ε, ε gives the concentration from an absorbance, and the dilution factor carries it back to the original sample."
+        "finish": "A standard gives $\\varepsilon$, $\\varepsilon$ gives the concentration from an absorbance, and the dilution factor carries it back to the original sample."
       }
     },
     "q10-wavefunctions": {
@@ -2400,22 +2400,22 @@
             }
           ],
           "answer": "c",
-          "explanation": "Sulfur is 1s² 2s² 2p⁶ 3s² 3p⁴. The six outer electrons are 3s² 3p⁴. In 3p, three orbitals take one electron each first, and the fourth pairs up, leaving two unpaired."
+          "explanation": "Sulfur is $1\\text{s}^{2}\\,2\\text{s}^{2}\\,2\\text{p}^{6}\\,3\\text{s}^{2}\\,3\\text{p}^{4}$. The six outer electrons are $3\\text{s}^{2}\\,3\\text{p}^{4}$. In 3p, three orbitals take one electron each first, and the fourth pairs up, leaving two unpaired."
         }
       ],
       "worked": {
         "id": "boss-eater#w",
         "quest": "boss-eater",
         "title": "Identifying an Element from Successive Ionization Energies",
-        "setup": "A Period 3 element has successive ionization energies (in kJ/mol): IE₁ = 578, IE₂ = 1817, IE₃ = 2745, IE₄ = 11577, IE₅ = 14842. Identify the element and its electron configuration.",
+        "setup": "A Period 3 element has successive ionization energies (in kJ/mol): $\\text{IE}_{1}$ = 578, $\\text{IE}_{2}$ = 1817, $\\text{IE}_{3}$ = 2745, $\\text{IE}_{4}$ = 11577, $\\text{IE}_{5}$ = 14842. Identify the element and its electron configuration.",
         "steps": [
           {
-            "say": "What is the ratio IE₄ / IE₃ across the largest jump in the table?",
+            "say": "What is the ratio $\\text{IE}_{4}$ / $\\text{IE}_{3}$ across the largest jump in the table?",
             "kind": "number",
             "answer": 4.217,
             "calc": "11577 / 2745",
             "hint": "Divide the fourth ionization energy by the third.",
-            "explain": "11577 / 2745 = 4.22, a huge jump compared with IE₃ / IE₂ = 1.51."
+            "explain": "$\\frac{11577}{2745}$ = 4.22, a huge jump compared with $\\text{IE}_{3}$ / $\\text{IE}_{2}$ = 1.51."
           },
           {
             "say": "Why does the energy jump so sharply when removing the fourth electron?",
@@ -2456,14 +2456,14 @@
             "answer": 13,
             "calc": "2 + 8 + 3",
             "hint": "Period 3 has 2 electrons in n = 1, 8 in n = 2, plus its valence electrons in n = 3.",
-            "explain": "2 + 8 + 3 = 13 electrons (1s² 2s² 2p⁶ 3s² 3p¹), which is aluminium."
+            "explain": "2 + 8 + 3 = 13 electrons ($1\\text{s}^{2}\\,2\\text{s}^{2}\\,2\\text{p}^{6}\\,3\\text{s}^{2}\\,3\\text{p}^{1}$), which is aluminium."
           },
           {
             "say": "How many peaks appear in the complete photoelectron spectrum (PES) of this atom?",
             "kind": "number",
             "answer": 5,
             "calc": "5",
-            "hint": "Count the occupied subshells in 1s² 2s² 2p⁶ 3s² 3p¹.",
+            "hint": "Count the occupied subshells in $1\\text{s}^{2}\\,2\\text{s}^{2}\\,2\\text{p}^{6}\\,3\\text{s}^{2}\\,3\\text{p}^{1}$.",
             "explain": "Five occupied subshells (1s, 2s, 2p, 3s, 3p) produce 5 PES peaks, with relative heights 2, 2, 6, 2, 1."
           }
         ],

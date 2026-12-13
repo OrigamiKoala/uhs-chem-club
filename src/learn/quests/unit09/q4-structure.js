@@ -36,7 +36,7 @@ export function toolNoteFor() { return null; }
 
 const widget = { type: 'table', label: 'The bench' };
 const QUEST_KEY = 'unit09/q4-structure';
-const GUESS = { hf: 'HF strongest', hcl: 'HCl strongest', hbr: 'HBr strongest' };
+const GUESS = { hf: '$\\ce{HF}$ strongest', hcl: '$\\ce{HCl}$ strongest', hbr: '$\\ce{HBr}$ strongest' };
 const guessLine = (sentence, g) => (g && GUESS[g] ? `You predicted "${GUESS[g]}". ${sentence}` : sentence);
 
 const RF = 'race';
@@ -129,7 +129,7 @@ export const STAGES = [
     title: 'Which Is Strongest?',
     predict: true,
     noTour: true,
-    prompt: 'Order the three hydrogen halides HF, HCl and HBr from weakest acid to strongest.',
+    prompt: 'Order the three hydrogen halides $\\ce{HF}$, $\\ce{HCl}$ and $\\ce{HBr}$ from weakest acid to strongest.',
     widget,
     table: phTable({
       pieces: [['hf', 'HF'], ['hcl', 'HCl'], ['hbr', 'HBr']].map(([id], i) => acidCard(id, id, { x: 40 + i * 45, y: 14 }, { conj: true })),
@@ -137,7 +137,7 @@ export const STAGES = [
     }, { w: 170, h: 68 }),
     hints: [
       'Arrange all three cards on the rail—predictions are ungraded.',
-      'Compare the three halogens F, Cl, and Br.',
+      'Compare the three halogens $\\ce{F}$, $\\ce{Cl}$, and $\\ce{Br}$.',
       'Choose the order you expect to test in the proton race next.'
     ],
     check(state) {
@@ -160,7 +160,7 @@ export const STAGES = [
     id: 's2-halides',
     title: 'Racing the Halides',
     briefing: 'In a race, two acids compete to donate protons; the stronger acid gives up more protons. Each card also shows the conjugate base left behind.',
-    get prompt() { return guessLine('Order HF, HCl and HBr from weakest acid to strongest.', recall(QUEST_KEY)); },
+    get prompt() { return guessLine('Order $\\ce{HF}$, $\\ce{HCl}$ and $\\ce{HBr}$ from weakest acid to strongest.', recall(QUEST_KEY)); },
     widget,
     table: raceTable(cardsOf(S2), ['hcl', 'hf', 'hbr']),
     hints: [
@@ -171,11 +171,11 @@ export const STAGES = [
     check: rankCheck(2),
     get reward() {
       const g = recall(QUEST_KEY);
-      const verdict = g === 'hf' ? 'You put HF strongest; it came last. ' : g === 'hbr' ? 'You put HBr strongest, and it was. ' : g === 'hcl' ? 'You put HCl strongest; HBr beat it. ' : '';
+      const verdict = g === 'hf' ? 'You put $\\ce{HF}$ strongest; it came last. ' : g === 'hbr' ? 'You put $\\ce{HBr}$ strongest, and it was. ' : g === 'hcl' ? 'You put $\\ce{HCl}$ strongest; $\\ce{HBr}$ beat it. ' : '';
       return {
-        log: 'HBr gave up protons most readily, then HCl, then HF.',
+        log: '$\\ce{HBr}$ gave up protons most readily, then $\\ce{HCl}$, then $\\ce{HF}$.',
         title: 'Halogen Size',
-        body: `${verdict}HBr gave up protons most easily (96 of 100), then HCl, then HF (0 of 100). The bigger the halogen, the better its conjugate base spreads charge and the stronger the acid.`
+        body: `${verdict}$\\ce{HBr}$ gave up protons most easily (96 of 100), then $\\ce{HCl}$, then $\\ce{HF}$ (0 of 100). The bigger the halogen, the better its conjugate base spreads charge and the stronger the acid.`
       };
     }
   },
@@ -185,7 +185,7 @@ export const STAGES = [
     id: 's3-period',
     title: 'Across a Row',
     briefing: 'Electronegativity measures how strongly an atom pulls on the electrons it shares.',
-    prompt: 'Order CH₄, NH₃, H₂O and HF from weakest acid to strongest.',
+    prompt: 'Order $\\ce{CH4}$, $\\ce{NH3}$, $\\ce{H2O}$ and $\\ce{HF}$ from weakest acid to strongest.',
     widget,
     table: raceTable(cardsOf(S3, 20), ['nh3', 'hf', 'ch4', 'h2o']),
     hints: [
@@ -197,7 +197,7 @@ export const STAGES = [
     reward: {
       log: 'Across a row, the more electronegative atom made the stronger acid.',
       title: 'Electronegativity',
-      body: 'From CH₄ to HF, the atom holding hydrogen is more electronegative, so its conjugate base holds negative charge better and the acid is stronger.'
+      body: 'From $\\ce{CH4}$ to $\\ce{HF}$, the atom holding hydrogen is more electronegative, so its conjugate base holds negative charge better and the acid is stronger.'
     }
   },
 
@@ -211,7 +211,7 @@ export const STAGES = [
     hints: [
       RACE_HINT1,
       'Compare the races with the number of extra oxygen atoms printed on each card.',
-      'Each extra oxygen pulls electron density away from the O–H bond, so ask what that does to the proton.'
+      'Each extra oxygen pulls electron density away from the $\\ce{O-H}$ bond, so ask what that does to the proton.'
     ],
     check: rankCheck(4),
     reward: {
@@ -264,7 +264,7 @@ export const STAGES = [
         return {
           log: 'The stronger the acid, the weaker the base it leaves.',
           title: 'Strong Acid, Weak Base',
-          body: `Cl⁻, left by the strongest acid, took ${lo} of 100 protons from acetic acid, and OH⁻, left by the weakest, took ${hi}. The stronger an acid, the weaker its conjugate base.`
+          body: `$\\ce{Cl-}$, left by the strongest acid, took ${lo} of 100 protons from acetic acid, and $\\ce{OH-}$, left by the weakest, took ${hi}. The stronger an acid, the weaker its conjugate base.`
         };
       }
     };

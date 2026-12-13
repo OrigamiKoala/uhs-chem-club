@@ -177,7 +177,7 @@ export const STAGES = [
   {
     id: 'phase3',
     title: 'Phase 3 · The Joints',
-    prompt: 'What is the H–N–H bond angle in ammonia, NH₃?',
+    prompt: 'What is the H–N–H bond angle in ammonia, $\\ce{NH3}$?',
     widget: { type: 'table', label: 'The bench' },
     table: hubTable(),
     foes: WARDEN_FOE,
@@ -204,8 +204,8 @@ export const STAGES = [
     },
     reward: {
       title: 'Ammonia\'s Angle',
-      body: '107°: nitrogen has four electron domains, and the lone pair repels the three bonds more strongly, narrowing the angle below 109.5°.',
-      log: 'NH3 built as a pyramid.'
+      body: '$107^\\circ$: nitrogen has four electron domains, and the lone pair repels the three bonds more strongly, narrowing the angle below $109.5^\\circ$.',
+      log: '$\\ce{NH3}$ built as a pyramid.'
     }
   },
 
@@ -248,7 +248,7 @@ export const STAGES = [
     },
     reward: {
       title: 'Polar and Nonpolar',
-      body: 'Only ammonia. Its three bond dipoles point toward one side of the pyramid, while the symmetric dipoles of linear CO₂ and flat, triangular BF₃ cancel out.',
+      body: 'Only ammonia. Its three bond dipoles point toward one side of the pyramid, while the symmetric dipoles of linear $\\ce{CO2}$ and flat, triangular $\\ce{BF3}$ cancel out.',
       log: 'One polar molecule and two nonpolar ones found.'
     }
   },

@@ -4,23 +4,23 @@
     {
       "id": "q1-flow#0",
       "quest": "q1-flow",
-      "question": "Two identical copper blocks at 90 °C and 30 °C are placed in contact inside an insulated box. At what temperature do both blocks finish?",
+      "question": "Two identical copper blocks at $90^\\circ\\text{C}$ and $30^\\circ\\text{C}$ are placed in contact inside an insulated box. At what temperature do both blocks finish?",
       "options": [
         {
           "id": "a",
-          "label": "60 °C"
+          "label": "$60^\\circ\\text{C}$"
         },
         {
           "id": "b",
-          "label": "45 °C"
+          "label": "$45^\\circ\\text{C}$"
         },
         {
           "id": "c",
-          "label": "75 °C"
+          "label": "$75^\\circ\\text{C}$"
         },
         {
           "id": "d",
-          "label": "120 °C"
+          "label": "$120^\\circ\\text{C}$"
         }
       ],
       "answer": "a",
@@ -29,7 +29,7 @@
     {
       "id": "q1-flow#1",
       "quest": "q1-flow",
-      "question": "Citric acid and baking soda react in water and the solution cools from 24 °C to 15 °C. Which statement is correct?",
+      "question": "Citric acid and baking soda react in water and the solution cools from $24^\\circ\\text{C}$ to $15^\\circ\\text{C}$. Which statement is correct?",
       "options": [
         {
           "id": "a",
@@ -71,7 +71,7 @@
     {
       "id": "q1-flow#3",
       "quest": "q1-flow",
-      "question": "Why can a 1000 g pot of water at 50 °C melt more ice than a 10 g iron nail at 200 °C?",
+      "question": "Why can a 1000 g pot of water at $50^\\circ\\text{C}$ melt more ice than a 10 g iron nail at $200^\\circ\\text{C}$?",
       "options": [
         {
           "id": "a",
@@ -79,7 +79,7 @@
         },
         {
           "id": "b",
-          "label": "Water molecules at 50 °C move faster on average than iron atoms at 200 °C"
+          "label": "Water molecules at $50^\\circ\\text{C}$ move faster on average than iron atoms at $200^\\circ\\text{C}$"
         },
         {
           "id": "c",
@@ -113,7 +113,7 @@
     {
       "id": "q2-calorimetry#0",
       "quest": "q2-calorimetry",
-      "question": "How much heat does 50.0 g of water absorb when it warms from 20.0 °C to 30.0 °C? (c = 4.184 J/(g·°C))",
+      "question": "How much heat does 50.0 g of water absorb when it warms from $20.0^\\circ\\text{C}$ to $30.0^\\circ\\text{C}$? (c = 4.184 $\\text{J}/(\\text{g}\\cdot^\\circ\\text{C})$)",
       "options": [
         {
           "id": "a",
@@ -133,12 +133,12 @@
         }
       ],
       "answer": "a",
-      "explanation": "The heat is mass times c times the rise: 50.0 g × 4.184 J/(g·°C) × 10.0 °C, which is about 2090 J."
+      "explanation": "The heat is mass times c times the rise: $50.0\\,\\text{g} \\times 4.184$ $\\text{J}/(\\text{g}\\cdot^\\circ\\text{C})$ × $10.0^\\circ\\text{C}$, which is about 2090 J."
     },
     {
       "id": "q2-calorimetry#1",
       "quest": "q2-calorimetry",
-      "question": "Two 100 g blocks, one aluminium (c = 0.90 J/(g·°C)) and one silver (c = 0.24 J/(g·°C)), each absorb 900 J. Which warms more?",
+      "question": "Two 100 g blocks, one aluminium (c = 0.90 $\\text{J}/(\\text{g}\\cdot^\\circ\\text{C})$) and one silver (c = 0.24 $\\text{J}/(\\text{g}\\cdot^\\circ\\text{C})$), each absorb 900 J. Which warms more?",
       "options": [
         {
           "id": "a",
@@ -159,27 +159,27 @@
     {
       "id": "q2-calorimetry#2",
       "quest": "q2-calorimetry",
-      "question": "A 100 g metal sample cools by 50.0 °C while a water bath absorbs 4500 J from it. What is the metal’s specific heat capacity?",
+      "question": "A 100 g metal sample cools by $50.0^\\circ\\text{C}$ while a water bath absorbs 4500 J from it. What is the metal’s specific heat capacity?",
       "options": [
         {
           "id": "a",
-          "label": "0.90 J/(g·°C)"
+          "label": "0.90 $\\text{J}/(\\text{g}\\cdot^\\circ\\text{C})$"
         },
         {
           "id": "b",
-          "label": "0.45 J/(g·°C)"
+          "label": "0.45 $\\text{J}/(\\text{g}\\cdot^\\circ\\text{C})$"
         },
         {
           "id": "c",
-          "label": "1.80 J/(g·°C)"
+          "label": "1.80 $\\text{J}/(\\text{g}\\cdot^\\circ\\text{C})$"
         },
         {
           "id": "d",
-          "label": "90 J/(g·°C)"
+          "label": "90 $\\text{J}/(\\text{g}\\cdot^\\circ\\text{C})$"
         }
       ],
       "answer": "a",
-      "explanation": "Divide the heat by the mass times the temperature drop: 4500 J divided by 100 g times 50.0 °C gives 0.90 J/(g·°C)."
+      "explanation": "Divide the heat by the mass times the temperature drop: 4500 J divided by 100 g times $50.0^\\circ\\text{C}$ gives 0.90 $\\text{J}/(\\text{g}\\cdot^\\circ\\text{C})$."
     },
     {
       "id": "q2-calorimetry#3",
@@ -230,7 +230,7 @@
     {
       "id": "q3-enthalpy#0",
       "quest": "q3-enthalpy",
-      "question": "For N₂(g) + 3 H₂(g) → 2 NH₃(g), ΔH = −92 kJ. What is ΔH for 2 NH₃(g) → N₂(g) + 3 H₂(g)?",
+      "question": "For $\\ce{N2(g) + 3 H2(g) -> 2 NH3(g)}$, $\\Delta H$ = −92 kJ. What is $\\Delta H$ for $\\ce{2 NH3(g) -> N2(g) + 3 H2(g)}$?",
       "options": [
         {
           "id": "a",
@@ -250,12 +250,12 @@
         }
       ],
       "answer": "a",
-      "explanation": "Reversing a reaction swaps the reactants and products, so ΔH keeps its size and changes its sign."
+      "explanation": "Reversing a reaction swaps the reactants and products, so $\\Delta H$ keeps its size and changes its sign."
     },
     {
       "id": "q3-enthalpy#1",
       "quest": "q3-enthalpy",
-      "question": "C(s) + O₂(g) → CO₂(g) has ΔH = −393.5 kJ/mol. How much heat is released when 2.00 mol of carbon burns completely?",
+      "question": "$\\ce{C(s) + O2(g) -> CO2(g)}$ has $\\Delta H$ = −393.5 kJ/mol. How much heat is released when 2.00 mol of carbon burns completely?",
       "options": [
         {
           "id": "a",
@@ -275,12 +275,12 @@
         }
       ],
       "answer": "a",
-      "explanation": "Two moles release twice the heat of one mole: 2.00 mol × 393.5 kJ/mol is about 787 kJ."
+      "explanation": "Two moles release twice the heat of one mole: $2.00\\,\\text{mol} \\times 393.5\\,\\text{kJ/\\text{mol}}$ is about 787 kJ."
     },
     {
       "id": "q3-enthalpy#2",
       "quest": "q3-enthalpy",
-      "question": "Why is a fuel’s ΔH more negative when it burns to liquid water than to water vapour?",
+      "question": "Why is a fuel’s $\\Delta H$ more negative when it burns to liquid water than to water vapour?",
       "options": [
         {
           "id": "a",
@@ -301,7 +301,7 @@
     {
       "id": "q3-enthalpy#3",
       "quest": "q3-enthalpy",
-      "question": "When 0.10 mol of a salt dissolves in a calorimeter, the water bath loses 1.5 kJ. What is ΔH for dissolving one mole of the salt?",
+      "question": "When 0.10 mol of a salt dissolves in a calorimeter, the water bath loses 1.5 kJ. What is $\\Delta H$ for dissolving one mole of the salt?",
       "options": [
         {
           "id": "a",
@@ -321,7 +321,7 @@
         }
       ],
       "answer": "a",
-      "explanation": "The bath lost the energy the salt gained, so ΔH is positive, and 1.5 kJ divided by 0.10 mol is 15 kJ/mol."
+      "explanation": "The bath lost the energy the salt gained, so $\\Delta H$ is positive, and 1.5 kJ divided by 0.10 mol is 15 kJ/mol."
     },
     {
       "id": "q3-enthalpy#4",
@@ -372,7 +372,7 @@
     {
       "id": "q4-bonds#1",
       "quest": "q4-bonds",
-      "question": "Breaking H–H (436 kJ/mol) and Cl–Cl (242 kJ/mol) and forming two H–Cl bonds (431 kJ/mol each) gives what ΔH for H₂ + Cl₂ → 2 HCl?",
+      "question": "Breaking H–H (436 kJ/mol) and Cl–Cl (242 kJ/mol) and forming two H–Cl bonds (431 kJ/mol each) gives what $\\Delta H$ for $\\ce{H2 + Cl2 -> 2 HCl}$?",
       "options": [
         {
           "id": "a",
@@ -392,7 +392,7 @@
         }
       ],
       "answer": "a",
-      "explanation": "Breaking costs 436 + 242 = 678 kJ and forming gives back 2 × 431 = 862 kJ, so ΔH is 678 − 862 = −184 kJ."
+      "explanation": "Breaking costs 436 + 242 = 678 kJ and forming gives back $2 \\times 431$ = 862 kJ, so $\\Delta H$ is 678 − 862 = −184 kJ."
     },
     {
       "id": "q4-bonds#2",
@@ -418,7 +418,7 @@
     {
       "id": "q4-bonds#3",
       "quest": "q4-bonds",
-      "question": "For 2 H₂ + O₂ → 2 H₂O (gas), use H–H = 436, O=O = 498 and O–H = 463 kJ/mol. What is the estimated ΔH?",
+      "question": "For $\\ce{2 H2 + O2 -> 2 H2O}$ (gas), use H–H = 436, O=O = 498 and O–H = 463 kJ/mol. What is the estimated $\\Delta H$?",
       "options": [
         {
           "id": "a",
@@ -438,7 +438,7 @@
         }
       ],
       "answer": "a",
-      "explanation": "Breaking 2 H–H and 1 O=O costs 1370 kJ, and forming 4 O–H gives back 1852 kJ, so ΔH is 1370 − 1852 = −482 kJ."
+      "explanation": "Breaking 2 H–H and 1 O=O costs 1370 kJ, and forming 4 O–H gives back 1852 kJ, so $\\Delta H$ is 1370 − 1852 = −482 kJ."
     },
     {
       "id": "q4-bonds#4",
@@ -464,7 +464,7 @@
     {
       "id": "q5-hess#0",
       "quest": "q5-hess",
-      "question": "A → B has ΔH = −50 kJ and B → C has ΔH = +120 kJ. What is ΔH for A → C?",
+      "question": "$\\ce{A -> B}$ has $\\Delta H$ = −50 kJ and $\\ce{B -> C}$ has $\\Delta H$ = +120 kJ. What is $\\Delta H$ for $\\ce{A -> C}$?",
       "options": [
         {
           "id": "a",
@@ -489,7 +489,7 @@
     {
       "id": "q5-hess#1",
       "quest": "q5-hess",
-      "question": "N₂ + 2 O₂ → 2 NO₂ has ΔH = +66.4 kJ. What is ΔH for ½N₂ + O₂ → NO₂?",
+      "question": "$\\ce{N2 + 2 O2 -> 2 NO2}$ has $\\Delta H$ = +66.4 kJ. What is $\\Delta H$ for $\\ce{1/2N2 + O2 -> NO2}$?",
       "options": [
         {
           "id": "a",
@@ -509,7 +509,7 @@
         }
       ],
       "answer": "a",
-      "explanation": "Halving the equation halves its ΔH, so the reaction that makes one NO₂ has half the value."
+      "explanation": "Halving the equation halves its $\\Delta H$, so the reaction that makes one $\\ce{NO2}$ has half the value."
     },
     {
       "id": "q5-hess#2",
@@ -518,7 +518,7 @@
       "options": [
         {
           "id": "a",
-          "label": "O₂(g)"
+          "label": "$\\ce{O2(g)}$"
         },
         {
           "id": "b",
@@ -530,7 +530,7 @@
         },
         {
           "id": "d",
-          "label": "H₂O(g)"
+          "label": "$\\ce{H2O(g)}$"
         }
       ],
       "answer": "a",
@@ -539,7 +539,7 @@
     {
       "id": "q5-hess#3",
       "quest": "q5-hess",
-      "question": "Using ΔH°f(H₂O(l)) = −285.8 kJ/mol, what is ΔH for 2 H₂(g) + O₂(g) → 2 H₂O(l)?",
+      "question": "Using $\\Delta H^\\circ_{\\text{f}}$($\\ce{H2O(l)}$) = −285.8 kJ/mol, what is $\\Delta H$ for $\\ce{2 H2(g) + O2(g) -> 2 H2O(l)}$?",
       "options": [
         {
           "id": "a",
@@ -559,7 +559,7 @@
         }
       ],
       "answer": "a",
-      "explanation": "The elements sit at zero, and two moles of liquid water are formed from them, so ΔH is 2 × (−285.8) = −571.6 kJ."
+      "explanation": "The elements sit at zero, and two moles of liquid water are formed from them, so $\\Delta H$ is $2 \\times ( - 285.8)$ = −571.6 kJ."
     },
     {
       "id": "q5-hess#4",
@@ -572,7 +572,7 @@
         },
         {
           "id": "b",
-          "label": "Every step of a reaction has the same ΔH"
+          "label": "Every step of a reaction has the same $\\Delta H$"
         },
         {
           "id": "c",
@@ -589,15 +589,15 @@
       "options": [
         {
           "id": "a",
-          "label": "H₂O(g)"
+          "label": "$\\ce{H2O(g)}$"
         },
         {
           "id": "b",
-          "label": "H₂O(l)"
+          "label": "$\\ce{H2O(l)}$"
         },
         {
           "id": "c",
-          "label": "H₂O(s)"
+          "label": "$\\ce{H2O(s)}$"
         }
       ],
       "answer": "a",
@@ -606,7 +606,7 @@
     {
       "id": "q6-entropy#1",
       "quest": "q6-entropy",
-      "question": "What is the sign of ΔS° for 2 SO₂(g) + O₂(g) → 2 SO₃(g)?",
+      "question": "What is the sign of $\\Delta S^\\circ$ for $\\ce{2 SO2(g) + O2(g) -> 2 SO3(g)}$?",
       "options": [
         {
           "id": "a",
@@ -627,27 +627,27 @@
     {
       "id": "q6-entropy#2",
       "quest": "q6-entropy",
-      "question": "N₂(g) + 3 H₂(g) → 2 NH₃(g). With S° of 191.6, 130.7 and 192.8 J/(mol·K), what is ΔS°?",
+      "question": "$\\ce{N2(g) + 3 H2(g) -> 2 NH3(g)}$. With $S^\\circ$ of 191.6, 130.7 and 192.8 $\\text{J}/(\\text{mol}\\cdot\\text{K})$, what is $\\Delta S^\\circ$?",
       "options": [
         {
           "id": "a",
-          "label": "−198.1 J/(mol·K)"
+          "label": "−198.1 $\\text{J}/(\\text{mol}\\cdot\\text{K})$"
         },
         {
           "id": "b",
-          "label": "+198.1 J/(mol·K)"
+          "label": "+198.1 $\\text{J}/(\\text{mol}\\cdot\\text{K})$"
         },
         {
           "id": "c",
-          "label": "−390.9 J/(mol·K)"
+          "label": "−390.9 $\\text{J}/(\\text{mol}\\cdot\\text{K})$"
         },
         {
           "id": "d",
-          "label": "+583.7 J/(mol·K)"
+          "label": "+583.7 $\\text{J}/(\\text{mol}\\cdot\\text{K})$"
         }
       ],
       "answer": "a",
-      "explanation": "Products are 2 × 192.8 = 385.6 and reactants are 191.6 + 3 × 130.7 = 583.7, so ΔS° is 385.6 − 583.7 = −198.1."
+      "explanation": "Products are $2 \\times 192.8$ = 385.6 and reactants are 191.6 + $3 \\times 130.7$ = 583.7, so $\\Delta S^\\circ$ is 385.6 − 583.7 = −198.1."
     },
     {
       "id": "q6-entropy#3",
@@ -673,7 +673,7 @@
     {
       "id": "q6-entropy#4",
       "quest": "q6-entropy",
-      "question": "Which change has a negative ΔS?",
+      "question": "Which change has a negative $\\Delta S$?",
       "options": [
         {
           "id": "a",
@@ -698,7 +698,7 @@
     {
       "id": "q7-gibbs#0",
       "quest": "q7-gibbs",
-      "question": "A reaction has ΔH = −50 kJ/mol and ΔS = −100 J/(mol·K). What is ΔG at 300 K?",
+      "question": "A reaction has $\\Delta H$ = −50 kJ/mol and $\\Delta S$ = −100 $\\text{J}/(\\text{mol}\\cdot\\text{K})$. What is $\\Delta G$ at 300 K?",
       "options": [
         {
           "id": "a",
@@ -718,12 +718,12 @@
         }
       ],
       "answer": "a",
-      "explanation": "TΔS is 300 K × (−0.100 kJ/(mol·K)) = −30 kJ, so ΔG = −50 − (−30) = −20 kJ/mol."
+      "explanation": "T$\\Delta S$ is 300 K × (−0.100 $\\text{kJ}/(\\text{mol}\\cdot\\text{K})$) = −30 kJ, so $\\Delta G$ = −50 − (−30) = −20 kJ/mol."
     },
     {
       "id": "q7-gibbs#1",
       "quest": "q7-gibbs",
-      "question": "A change has ΔH > 0 and ΔS > 0. When is it spontaneous?",
+      "question": "A change has $\\Delta H$ > 0 and $\\Delta S$ > 0. When is it spontaneous?",
       "options": [
         {
           "id": "a",
@@ -743,12 +743,12 @@
         }
       ],
       "answer": "a",
-      "explanation": "Entropy gain only outweighs the heat cost once T is large enough, so ΔG turns negative at high temperature."
+      "explanation": "Entropy gain only outweighs the heat cost once T is large enough, so $\\Delta G$ turns negative at high temperature."
     },
     {
       "id": "q7-gibbs#2",
       "quest": "q7-gibbs",
-      "question": "Melting has ΔH = +6.01 kJ/mol and ΔS = +22.0 J/(mol·K). At what temperature is ΔG zero?",
+      "question": "Melting has $\\Delta H$ = +6.01 kJ/mol and $\\Delta S$ = +22.0 $\\text{J}/(\\text{mol}\\cdot\\text{K})$. At what temperature is $\\Delta G$ zero?",
       "options": [
         {
           "id": "a",
@@ -768,12 +768,12 @@
         }
       ],
       "answer": "a",
-      "explanation": "Set ΔH = TΔS and solve: T = 6010 J/mol divided by 22.0 J/(mol·K), which is 273 K."
+      "explanation": "Set $\\Delta H$ = T$\\Delta S$ and solve: T = 6010 J/mol divided by 22.0 $\\text{J}/(\\text{mol}\\cdot\\text{K})$, which is 273 K."
     },
     {
       "id": "q7-gibbs#3",
       "quest": "q7-gibbs",
-      "question": "An uphill reaction has ΔG = +60 kJ and is coupled to a reaction with ΔG = −90 kJ. What is the combined ΔG?",
+      "question": "An uphill reaction has $\\Delta G$ = +60 kJ and is coupled to a reaction with $\\Delta G$ = −90 kJ. What is the combined $\\Delta G$?",
       "options": [
         {
           "id": "a",
@@ -798,7 +798,7 @@
     {
       "id": "q7-gibbs#4",
       "quest": "q7-gibbs",
-      "question": "Why does graphite not appear from a diamond at room temperature when ΔG is negative?",
+      "question": "Why does graphite not appear from a diamond at room temperature when $\\Delta G$ is negative?",
       "options": [
         {
           "id": "a",
@@ -806,7 +806,7 @@
         },
         {
           "id": "b",
-          "label": "A negative ΔG means the change is forbidden"
+          "label": "A negative $\\Delta G$ means the change is forbidden"
         },
         {
           "id": "c",
@@ -814,24 +814,24 @@
         }
       ],
       "answer": "a",
-      "explanation": "ΔG tells you whether a change can happen by itself, not how fast. A change that needs a great deal of energy to get started can be too slow to see."
+      "explanation": "$\\Delta G$ tells you whether a change can happen by itself, not how fast. A change that needs a great deal of energy to get started can be too slow to see."
     },
     {
       "id": "boss-crucible#3",
       "quest": "boss-crucible",
-      "question": "Which reaction has a positive ΔS°?",
+      "question": "Which reaction has a positive $\\Delta S^\\circ$?",
       "options": [
         {
           "id": "a",
-          "label": "2 N₂O(g) → 2 N₂(g) + O₂(g)"
+          "label": "$\\ce{2 N2O(g) -> 2 N2(g) + O2(g)}$"
         },
         {
           "id": "b",
-          "label": "2 NO₂(g) → N₂O₄(g)"
+          "label": "$\\ce{2 NO2(g) -> N2O4(g)}$"
         },
         {
           "id": "c",
-          "label": "Ag⁺(aq) + Cl⁻(aq) → AgCl(s)"
+          "label": "$\\ce{Ag+(aq) + Cl-(aq) -> AgCl(s)}$"
         }
       ],
       "answer": "a",
@@ -840,7 +840,7 @@
     {
       "id": "q7-gibbs#5",
       "quest": "q7-gibbs",
-      "question": "Formation free energies are −50 kJ/mol for A and −120 kJ/mol for B. What is ΔG° for A → B?",
+      "question": "Formation free energies are −50 kJ/mol for A and −120 kJ/mol for B. What is $\\Delta G^\\circ$ for $\\ce{A -> B}$?",
       "options": [
         {
           "id": "a",
@@ -860,12 +860,12 @@
         }
       ],
       "answer": "a",
-      "explanation": "ΔG° = ΣΔGf°(products) − ΣΔGf°(reactants) = −120 − (−50) = −70 kJ."
+      "explanation": "$\\Delta G^\\circ$ = Σ$\\Delta G_{\\text{f}}$°(products) − Σ$\\Delta G_{\\text{f}}$°(reactants) = −120 − (−50) = −70 kJ."
     },
     {
       "id": "q7-gibbs#6",
       "quest": "q7-gibbs",
-      "question": "Diamond turning into graphite has a negative ΔG° at 298 K, yet diamonds last for ages. What explains this?",
+      "question": "Diamond turning into graphite has a negative $\\Delta G^\\circ$ at 298 K, yet diamonds last for ages. What explains this?",
       "options": [
         {
           "id": "a",
@@ -873,7 +873,7 @@
         },
         {
           "id": "b",
-          "label": "A negative ΔG° means the reaction cannot occur"
+          "label": "A negative $\\Delta G^\\circ$ means the reaction cannot occur"
         },
         {
           "id": "c",
@@ -885,12 +885,12 @@
         }
       ],
       "answer": "a",
-      "explanation": "ΔG° says whether a change can happen by itself, not how fast. This one needs so much energy to get started that it is too slow to see."
+      "explanation": "$\\Delta G^\\circ$ says whether a change can happen by itself, not how fast. This one needs so much energy to get started that it is too slow to see."
     },
     {
       "id": "q7-gibbs#7",
       "quest": "q7-gibbs",
-      "question": "Reaction 1 has ΔG° = +31 kJ and reaction 2 has ΔG° = −50 kJ. If they are coupled through a shared intermediate, what is the net ΔG°?",
+      "question": "Reaction 1 has $\\Delta G^\\circ$ = +31 kJ and reaction 2 has $\\Delta G^\\circ$ = −50 kJ. If they are coupled through a shared intermediate, what is the net $\\Delta G^\\circ$?",
       "options": [
         {
           "id": "a",
@@ -915,7 +915,7 @@
     {
       "id": "q2-calorimetry#5",
       "quest": "q2-calorimetry",
-      "question": "How much heat is released when 18.0 g of steam condenses to liquid water at 100 °C? (ΔHvap = 40.7 kJ/mol, H₂O 18.0 g/mol)",
+      "question": "How much heat is released when 18.0 g of steam condenses to liquid water at $100^\\circ\\text{C}$? ($\\Delta H_{\\text{vap}}$ = 40.7 kJ/mol, $\\ce{H2O}$ 18.0 g/mol)",
       "options": [
         {
           "id": "a",
@@ -940,7 +940,7 @@
     {
       "id": "q2-calorimetry#6",
       "quest": "q2-calorimetry",
-      "question": "A 2.00 mol sample of a metal has a molar heat capacity of 24.0 J/(mol·K). How much heat raises it by 10.0 K?",
+      "question": "A 2.00 mol sample of a metal has a molar heat capacity of 24.0 $\\text{J}/(\\text{mol}\\cdot\\text{K})$. How much heat raises it by 10.0 K?",
       "options": [
         {
           "id": "a",
@@ -960,12 +960,12 @@
         }
       ],
       "answer": "a",
-      "explanation": "q = n × C × ΔT = 2.00 × 24.0 × 10.0 = 480 J."
+      "explanation": "q = n × C × $\\Delta T$ = $2.00 \\times 24.0 \\times 10.0$ = 480 J."
     },
     {
       "id": "q3-enthalpy#5",
       "quest": "q3-enthalpy",
-      "question": "On an energy diagram the reactants sit at 80 kJ and the products at 30 kJ. What is ΔH?",
+      "question": "On an energy diagram the reactants sit at 80 kJ and the products at 30 kJ. What is $\\Delta H$?",
       "options": [
         {
           "id": "a",
@@ -985,7 +985,7 @@
         }
       ],
       "answer": "a",
-      "explanation": "ΔH is products minus reactants: 30 − 80 = −50 kJ. The products are lower, so the reaction gives out heat."
+      "explanation": "$\\Delta H$ is products minus reactants: 30 − 80 = −50 kJ. The products are lower, so the reaction gives out heat."
     },
     {
       "id": "q7-gibbs#8",
@@ -1010,7 +1010,7 @@
         }
       ],
       "answer": "a",
-      "explanation": "Pulling the lattice apart costs more energy than the ion-water attractions return, so heat is absorbed. The gain in entropy makes ΔG negative anyway."
+      "explanation": "Pulling the lattice apart costs more energy than the ion-water attractions return, so heat is absorbed. The gain in entropy makes $\\Delta G$ negative anyway."
     }
   ],
   "bench": {
@@ -1044,7 +1044,7 @@
         {
           "id": "q1-flow#b2",
           "quest": "q1-flow",
-          "question": "A 5 g iron nail at 300 °C and a 2,000 g tank of water at 40 °C are each pressed against a large block of ice. Which melts more ice?",
+          "question": "A 5 g iron nail at $300^\\circ\\text{C}$ and a 2,000 g tank of water at $40^\\circ\\text{C}$ are each pressed against a large block of ice. Which melts more ice?",
           "options": [
             {
               "id": "a",
@@ -1064,23 +1064,23 @@
             }
           ],
           "answer": "b",
-          "explanation": "Temperature tells how fast the particles move, not how much energy there is. The tank is cooler but holds far more material, so it passes on far more energy as heat before it has cooled to 0 °C."
+          "explanation": "Temperature tells how fast the particles move, not how much energy there is. The tank is cooler but holds far more material, so it passes on far more energy as heat before it has cooled to $0^\\circ\\text{C}$."
         }
       ],
       "worked": {
         "id": "q1-flow#w",
         "quest": "q1-flow",
         "title": "A Hot Block Meets a Cold One",
-        "setup": "100 g of water at 80 °C is poured into 100 g of water at 20 °C in an insulated cup. (c = 4.18 J/(g·K).) Find the final temperature.",
+        "setup": "100 g of water at $80^\\circ\\text{C}$ is poured into 100 g of water at $20^\\circ\\text{C}$ in an insulated cup. (c = 4.18 $\\text{J}/(\\text{g}\\cdot\\text{K})$.) Find the final temperature.",
         "steps": [
           {
             "say": "By symmetry, what final temperature do equal masses of the same liquid reach?",
             "kind": "number",
             "answer": 50,
             "calc": "(80+20)/2",
-            "unit": "°C",
+            "unit": "$^\\circ\\text{C}$",
             "hint": "Equal masses change by equal amounts.",
-            "explain": "Equal masses meet halfway: (80 + 20) / 2 = 50 °C."
+            "explain": "Equal masses meet halfway: $\\frac{80 + 20}{2}$ = $50^\\circ\\text{C}$."
           },
           {
             "say": "How much heat does the hot water give out cooling to that temperature?",
@@ -1089,8 +1089,8 @@
             "calc": "100*4.18*30",
             "unit": "J",
             "tol": 0.01,
-            "hint": "q = m × c × ΔT, with ΔT the fall in temperature.",
-            "explain": "q = 100 × 4.18 × 30 = 12 540 J."
+            "hint": "q = m × c × $\\Delta T$, with $\\Delta T$ the fall in temperature.",
+            "explain": "q = $100 \\times 4.18 \\times 30$ = 12 540 J."
           },
           {
             "say": "How much heat does the cold water take in?",
@@ -1100,17 +1100,17 @@
             "unit": "J",
             "tol": 0.01,
             "hint": "Heat lost by one equals heat gained by the other.",
-            "explain": "q = 100 × 4.18 × 30 = 12 540 J. The two agree, so no heat was lost to the surroundings."
+            "explain": "q = $100 \\times 4.18 \\times 30$ = 12 540 J. The two agree, so no heat was lost to the surroundings."
           },
           {
-            "say": "Now the cold cup holds 200 g at 20 °C. Heat lost by the 100 g hot water equals heat gained by the cold water, so 100(80 − T) = 200(T − 20). What is T?",
+            "say": "Now the cold cup holds 200 g at $20^\\circ\\text{C}$. Heat lost by the 100 g hot water equals heat gained by the cold water, so 100(80 − T) = 200(T − 20). What is T?",
             "kind": "number",
             "answer": 40,
             "calc": "(100*80+200*20)/300",
-            "unit": "°C",
+            "unit": "$^\\circ\\text{C}$",
             "tol": 0.01,
             "hint": "Collect T on one side: 8000 + 4000 = 300 T.",
-            "explain": "8000 + 4000 = 300 T, so T = 40 °C. The larger mass moves less."
+            "explain": "8000 + 4000 = 300 T, so T = $40^\\circ\\text{C}$. The larger mass moves less."
           },
           {
             "say": "Why does the larger mass change temperature by less?",
@@ -1122,7 +1122,7 @@
               },
               {
                 "id": "b",
-                "label": "Water at 20 °C holds less heat"
+                "label": "Water at $20^\\circ\\text{C}$ holds less heat"
               },
               {
                 "id": "c",
@@ -1130,8 +1130,8 @@
               }
             ],
             "answer": "a",
-            "hint": "q = m × c × ΔT, with q fixed.",
-            "explain": "For the same q, a larger m means a smaller ΔT."
+            "hint": "q = m × c × $\\Delta T$, with q fixed.",
+            "explain": "For the same q, a larger m means a smaller $\\Delta T$."
           }
         ],
         "finish": "Heat left the hot water and entered the cold water in equal amounts, so the final temperature lies halfway for equal masses."
@@ -1142,7 +1142,7 @@
         {
           "id": "q2-calorimetry#b1",
           "quest": "q2-calorimetry",
-          "question": "A 100 g aluminium block (c = 0.90 J/(g·°C)) cools from 80 °C to 30 °C. How much heat does it give out?",
+          "question": "A 100 g aluminium block (c = 0.90 $\\text{J}/(\\text{g}\\cdot^\\circ\\text{C})$) cools from $80^\\circ\\text{C}$ to $30^\\circ\\text{C}$. How much heat does it give out?",
           "options": [
             {
               "id": "a",
@@ -1162,7 +1162,7 @@
             }
           ],
           "answer": "a",
-          "explanation": "q = mcΔT = 100 x 0.90 x 50 = 4500 J."
+          "explanation": "q = mc$\\Delta T$ = 100 x 0.90 x 50 = 4500 J."
         },
         {
           "id": "q2-calorimetry#b2",
@@ -1194,16 +1194,16 @@
         "id": "q2-calorimetry#w",
         "quest": "q2-calorimetry",
         "title": "Which Metal Is It?",
-        "setup": "A 50.0 g piece of metal at 100.0 °C is dropped into 100.0 g of water at 20.0 °C in an insulated cup. The temperature settles at 23.5 °C. Find the specific heat capacity of the metal and identify it. (c of water = 4.184 J/(g·°C))",
+        "setup": "A 50.0 g piece of metal at $100.0^\\circ\\text{C}$ is dropped into 100.0 g of water at $20.0^\\circ\\text{C}$ in an insulated cup. The temperature settles at $23.5^\\circ\\text{C}$. Find the specific heat capacity of the metal and identify it. (c of water = 4.184 $\\text{J}/(\\text{g}\\cdot^\\circ\\text{C})$)",
         "steps": [
           {
             "say": "By how much does the water warm?",
             "kind": "number",
             "answer": 3.5,
             "calc": "23.5-20.0",
-            "unit": "°C",
+            "unit": "$^\\circ\\text{C}$",
             "hint": "Final temperature minus starting temperature.",
-            "explain": "23.5 - 20.0 = 3.5 °C."
+            "explain": "23.5 - 20.0 = $3.5^\\circ\\text{C}$."
           },
           {
             "say": "How much heat does the water absorb?",
@@ -1212,7 +1212,7 @@
             "calc": "100.0*4.184*3.5",
             "unit": "J",
             "tol": 0.005,
-            "hint": "q = mcΔT for the water.",
+            "hint": "q = mc$\\Delta T$ for the water.",
             "explain": "q = 100.0 x 4.184 x 3.5 = 1464 J."
           },
           {
@@ -1220,9 +1220,9 @@
             "kind": "number",
             "answer": 76.5,
             "calc": "100.0-23.5",
-            "unit": "°C",
+            "unit": "$^\\circ\\text{C}$",
             "hint": "Starting temperature minus final temperature.",
-            "explain": "100.0 - 23.5 = 76.5 °C."
+            "explain": "100.0 - 23.5 = $76.5^\\circ\\text{C}$."
           },
           {
             "say": "How much heat did the metal lose?",
@@ -1254,10 +1254,10 @@
             "kind": "number",
             "answer": 0.3828,
             "calc": "1464.4/(50.0*76.5)",
-            "unit": "J/(g·°C)",
+            "unit": "$\\text{J}/(\\text{g}\\cdot^\\circ\\text{C})$",
             "tol": 0.005,
-            "hint": "c = q / (m ΔT) for the metal.",
-            "explain": "c = 1464 / (50.0 x 76.5) = 0.383 J/(g·°C)."
+            "hint": "c = $\\frac{q}{m \\Delta T}$ for the metal.",
+            "explain": "c = $\\frac{1464}{50.0 \\times 76.5}$ = 0.383 $\\text{J}/(\\text{g}\\cdot^\\circ\\text{C})$."
           },
           {
             "say": "Which metal fits?",
@@ -1265,19 +1265,19 @@
             "options": [
               {
                 "id": "a",
-                "label": "Copper, 0.385 J/(g·°C)"
+                "label": "Copper, 0.385 $\\text{J}/(\\text{g}\\cdot^\\circ\\text{C})$"
               },
               {
                 "id": "b",
-                "label": "Aluminium, 0.90 J/(g·°C)"
+                "label": "Aluminium, 0.90 $\\text{J}/(\\text{g}\\cdot^\\circ\\text{C})$"
               },
               {
                 "id": "c",
-                "label": "Iron, 0.449 J/(g·°C)"
+                "label": "Iron, 0.449 $\\text{J}/(\\text{g}\\cdot^\\circ\\text{C})$"
               },
               {
                 "id": "d",
-                "label": "Lead, 0.129 J/(g·°C)"
+                "label": "Lead, 0.129 $\\text{J}/(\\text{g}\\cdot^\\circ\\text{C})$"
               }
             ],
             "answer": "a",
@@ -1293,7 +1293,7 @@
         {
           "id": "q3-enthalpy#b1",
           "quest": "q3-enthalpy",
-          "question": "Burning methane has ΔH = -890 kJ/mol. How much heat is released by burning 0.50 mol?",
+          "question": "Burning methane has $\\Delta H$ = -890 kJ/mol. How much heat is released by burning 0.50 mol?",
           "options": [
             {
               "id": "a",
@@ -1318,7 +1318,7 @@
         {
           "id": "q3-enthalpy#b2",
           "quest": "q3-enthalpy",
-          "question": "2 H₂ + O₂ → 2 H₂O has ΔH = -572 kJ. What is ΔH for H₂ + ½ O₂ → H₂O?",
+          "question": "$\\ce{2 H2 + O2 -> 2 H2O}$ has $\\Delta H$ = -572 kJ. What is $\\Delta H$ for $\\ce{H2 + 1/2 O2 -> H2O}$?",
           "options": [
             {
               "id": "a",
@@ -1338,23 +1338,23 @@
             }
           ],
           "answer": "d",
-          "explanation": "The equation is halved, so ΔH is halved."
+          "explanation": "The equation is halved, so $\\Delta H$ is halved."
         }
       ],
       "worked": {
         "id": "q3-enthalpy#w",
         "quest": "q3-enthalpy",
         "title": "Enthalpy of Dissolving Sodium Hydroxide",
-        "setup": "Dissolving 2.00 g of NaOH (40.0 g/mol) in 98.0 g of water raises the temperature of the 100.0 g solution by 5.3 °C. Treat the solution as water (4.184 J/(g·°C)). Find ΔH for dissolving one mole of NaOH.",
+        "setup": "Dissolving 2.00 g of $\\ce{NaOH}$ (40.0 g/mol) in 98.0 g of water raises the temperature of the 100.0 g solution by $5.3^\\circ\\text{C}$. Treat the solution as water (4.184 $\\text{J}/(\\text{g}\\cdot^\\circ\\text{C})$). Find $\\Delta H$ for dissolving one mole of $\\ce{NaOH}$.",
         "steps": [
           {
-            "say": "How many moles of NaOH dissolve?",
+            "say": "How many moles of $\\ce{NaOH}$ dissolve?",
             "kind": "number",
             "answer": 0.05,
             "calc": "2.00/40.0",
             "unit": "mol",
             "hint": "Moles = mass / molar mass.",
-            "explain": "2.00 / 40.0 = 0.0500 mol."
+            "explain": "$\\frac{2.00}{40.0}$ = 0.0500 mol."
           },
           {
             "say": "How much heat does the solution absorb?",
@@ -1363,7 +1363,7 @@
             "calc": "100.0*4.184*5.3",
             "unit": "J",
             "tol": 0.005,
-            "hint": "q = mcΔT for the solution.",
+            "hint": "q = mc$\\Delta T$ for the solution.",
             "explain": "q = 100.0 x 4.184 x 5.3 = 2218 J."
           },
           {
@@ -1372,34 +1372,34 @@
             "options": [
               {
                 "id": "a",
-                "label": "The process is exothermic, so ΔH is negative"
+                "label": "The process is exothermic, so $\\Delta H$ is negative"
               },
               {
                 "id": "b",
-                "label": "The process is endothermic, so ΔH is negative"
+                "label": "The process is endothermic, so $\\Delta H$ is negative"
               },
               {
                 "id": "c",
-                "label": "The process is exothermic, so ΔH is positive"
+                "label": "The process is exothermic, so $\\Delta H$ is positive"
               },
               {
                 "id": "d",
-                "label": "The process is endothermic, so ΔH is positive"
+                "label": "The process is endothermic, so $\\Delta H$ is positive"
               }
             ],
             "answer": "a",
             "hint": "Whose heat warmed the solution?",
-            "explain": "The dissolving gave out the heat that warmed the water, so the system lost energy: exothermic, negative ΔH."
+            "explain": "The dissolving gave out the heat that warmed the water, so the system lost energy: exothermic, negative $\\Delta H$."
           },
           {
-            "say": "What is ΔH per mole in kJ/mol?",
+            "say": "What is $\\Delta H$ per mole in kJ/mol?",
             "kind": "number",
             "answer": -44.35,
             "calc": "-2217.5/0.0500/1000",
             "unit": "kJ/mol",
             "tol": 0.005,
             "hint": "Divide the heat by the moles, convert J to kJ, and give it the sign you found.",
-            "explain": "-2218 J / 0.0500 mol = -44 350 J/mol = -44.4 kJ/mol."
+            "explain": "$\\frac{-2218\\,\\text{J}}{0.0500\\,\\text{mol}}$ = -44 350 J/mol = -44.4 kJ/mol."
           },
           {
             "say": "How much heat is released by dissolving 0.200 mol? Give the heat as a positive number.",
@@ -1412,7 +1412,7 @@
             "explain": "44.35 x 0.200 = 8.87 kJ."
           }
         ],
-        "finish": "Temperature change gives heat, heat divided by moles gives ΔH per mole, and the direction of the change gives its sign."
+        "finish": "Temperature change gives heat, heat divided by moles gives $\\Delta H$ per mole, and the direction of the change gives its sign."
       }
     },
     "q4-bonds": {
@@ -1420,7 +1420,7 @@
         {
           "id": "q4-bonds#b1",
           "quest": "q4-bonds",
-          "question": "Estimate ΔH for CH₄ + 2 O₂ → CO₂ + 2 H₂O. Bond enthalpies in kJ/mol: C–H 413, O=O 498, C=O 799, O–H 463.",
+          "question": "Estimate $\\Delta H$ for $\\ce{CH4 + 2 O2 -> CO2 + 2 H2O}$. Bond enthalpies in kJ/mol: C–H 413, O=O 498, C=O 799, O–H 463.",
           "options": [
             {
               "id": "a",
@@ -1440,12 +1440,12 @@
             }
           ],
           "answer": "c",
-          "explanation": "Breaking: 4(413) + 2(498) = 2648 kJ. Forming: 2(799) + 4(463) = 3450 kJ. ΔH = 2648 - 3450 = -802 kJ."
+          "explanation": "Breaking: 4(413) + 2(498) = 2648 kJ. Forming: 2(799) + 4(463) = 3450 kJ. $\\Delta H$ = 2648 - 3450 = -802 kJ."
         },
         {
           "id": "q4-bonds#b2",
           "quest": "q4-bonds",
-          "question": "Why is an estimate of ΔH from bond enthalpies only approximate?",
+          "question": "Why is an estimate of $\\Delta H$ from bond enthalpies only approximate?",
           "options": [
             {
               "id": "a",
@@ -1472,7 +1472,7 @@
         "id": "q4-bonds#w",
         "quest": "q4-bonds",
         "title": "Adding Hydrogen to Ethene",
-        "setup": "Estimate ΔH for C₂H₄ + H₂ → C₂H₆ from bond enthalpies (kJ/mol): C=C 614, C–C 348, C–H 413, H–H 436. The four C–H bonds already in ethene are unchanged.",
+        "setup": "Estimate $\\Delta H$ for $\\ce{C2H4 + H2 -> C2H6}$ from bond enthalpies (kJ/mol): C=C 614, C–C 348, C–H 413, H–H 436. The four C–H bonds already in ethene are unchanged.",
         "steps": [
           {
             "say": "Which bonds must be broken?",
@@ -1518,12 +1518,12 @@
             "explain": "348 + 2(413) = 1174 kJ."
           },
           {
-            "say": "What is the estimated ΔH?",
+            "say": "What is the estimated $\\Delta H$?",
             "kind": "number",
             "answer": -124,
             "calc": "1050-1174",
             "unit": "kJ",
-            "hint": "ΔH = energy to break - energy released forming.",
+            "hint": "$\\Delta H$ = energy to break - energy released forming.",
             "explain": "1050 - 1174 = -124 kJ."
           },
           {
@@ -1544,7 +1544,7 @@
         {
           "id": "q5-hess#b1",
           "quest": "q5-hess",
-          "question": "A reaction has ΔH = -100 kJ. What is ΔH for three times the reverse reaction?",
+          "question": "A reaction has $\\Delta H$ = -100 kJ. What is $\\Delta H$ for three times the reverse reaction?",
           "options": [
             {
               "id": "a",
@@ -1569,7 +1569,7 @@
         {
           "id": "q5-hess#b2",
           "quest": "q5-hess",
-          "question": "ΔH°f values in kJ/mol: CH₄(g) -74.8, CO₂(g) -393.5, H₂O(l) -285.8. What is ΔH for CH₄ + 2 O₂ → CO₂ + 2 H₂O(l)?",
+          "question": "$\\Delta H^\\circ_{\\text{f}}$ values in kJ/mol: $\\ce{CH4(g)}$ -74.8, $\\ce{CO2(g)}$ -393.5, $\\ce{H2O(l)}$ -285.8. What is $\\Delta H$ for $\\ce{CH4 + 2 O2 -> CO2 + 2 H2O(l)}$?",
           "options": [
             {
               "id": "a",
@@ -1589,17 +1589,17 @@
             }
           ],
           "answer": "d",
-          "explanation": "ΔH = Σ products - Σ reactants = (-393.5 + 2(-285.8)) - (-74.8) = -965.1 + 74.8 = -890.3 kJ."
+          "explanation": "$\\Delta H$ = Σ products - Σ reactants = (-393.5 + 2(-285.8)) - (-74.8) = -965.1 + 74.8 = -890.3 kJ."
         }
       ],
       "worked": {
         "id": "q5-hess#w",
         "quest": "q5-hess",
         "title": "The Enthalpy of Forming Ethane",
-        "setup": "Ethane cannot be made directly from carbon and hydrogen in a calorimeter. Use these combustion enthalpies (kJ/mol): C(s) -393.5, H₂(g) -285.8, C₂H₆(g) -1560.0 to find ΔH for 2 C(s) + 3 H₂(g) → C₂H₆(g).",
+        "setup": "Ethane cannot be made directly from carbon and hydrogen in a calorimeter. Use these combustion enthalpies (kJ/mol): C(s) -393.5, $\\ce{H2(g)}$ -285.8, $\\ce{C2H6(g)}$ -1560.0 to find $\\Delta H$ for $\\ce{2 C(s) + 3 H2(g) -> C2H6(g)}$.",
         "steps": [
           {
-            "say": "Burning 2 mol of carbon is needed. What is its ΔH?",
+            "say": "Burning 2 mol of carbon is needed. What is its $\\Delta H$?",
             "kind": "number",
             "answer": -787,
             "calc": "2*-393.5",
@@ -1608,7 +1608,7 @@
             "explain": "2(-393.5) = -787.0 kJ."
           },
           {
-            "say": "Burning 3 mol of hydrogen is needed. What is its ΔH?",
+            "say": "Burning 3 mol of hydrogen is needed. What is its $\\Delta H$?",
             "kind": "number",
             "answer": -857.4,
             "calc": "3*-285.8",
@@ -1617,7 +1617,7 @@
             "explain": "3(-285.8) = -857.4 kJ."
           },
           {
-            "say": "The product ethane is burned in reverse (C₂H₆ goes to CO₂ and H₂O). What is that ΔH?",
+            "say": "The product ethane is burned in reverse ($\\ce{C2H6}$ goes to $\\ce{CO2}$ and $\\ce{H2O}$). What is that $\\Delta H$?",
             "kind": "number",
             "answer": 1560,
             "calc": "1560.0",
@@ -1626,7 +1626,7 @@
             "explain": "Combustion of ethane is -1560.0 kJ, so the reverse is +1560.0 kJ."
           },
           {
-            "say": "Add the three steps. What is ΔH for forming ethane?",
+            "say": "Add the three steps. What is $\\Delta H$ for forming ethane?",
             "kind": "number",
             "answer": -84.4,
             "calc": "-787.0-857.4+1560.0",
@@ -1645,7 +1645,7 @@
               },
               {
                 "id": "b",
-                "label": "Each step has the same ΔH"
+                "label": "Each step has the same $\\Delta H$"
               },
               {
                 "id": "c",
@@ -1657,8 +1657,8 @@
               }
             ],
             "answer": "a",
-            "hint": "Think about what ΔH depends on.",
-            "explain": "ΔH depends only on the starting and finishing states, so any route that links them gives the same total."
+            "hint": "Think about what $\\Delta H$ depends on.",
+            "explain": "$\\Delta H$ depends only on the starting and finishing states, so any route that links them gives the same total."
           }
         ],
         "finish": "Scale and reverse known reactions until they add up to the target, then add the enthalpies."
@@ -1669,7 +1669,7 @@
         {
           "id": "q6-entropy#b1",
           "quest": "q6-entropy",
-          "question": "What is the sign of ΔS for CaCO₃(s) → CaO(s) + CO₂(g)?",
+          "question": "What is the sign of $\\Delta S$ for $\\ce{CaCO3(s) -> CaO(s) + CO2(g)}$?",
           "options": [
             {
               "id": "a",
@@ -1694,11 +1694,11 @@
         {
           "id": "q6-entropy#b2",
           "quest": "q6-entropy",
-          "question": "Which has the larger standard entropy per mole at 298 K: CO₂(g) or CH₄(g)?",
+          "question": "Which has the larger standard entropy per mole at 298 K: $\\ce{CO2(g)}$ or $\\ce{CH4(g)}$?",
           "options": [
             {
               "id": "a",
-              "label": "CH₄(g)"
+              "label": "$\\ce{CH4(g)}$"
             },
             {
               "id": "b",
@@ -1706,7 +1706,7 @@
             },
             {
               "id": "c",
-              "label": "CO₂(g)"
+              "label": "$\\ce{CO2(g)}$"
             },
             {
               "id": "d",
@@ -1714,23 +1714,23 @@
             }
           ],
           "answer": "c",
-          "explanation": "CO₂ has three atoms and more ways to vibrate and rotate, so it has more arrangements. Its S° is 213.8 against 186.3 J/(mol·K)."
+          "explanation": "$\\ce{CO2}$ has three atoms and more ways to vibrate and rotate, so it has more arrangements. Its $S^\\circ$ is 213.8 against 186.3 $\\text{J}/(\\text{mol}\\cdot\\text{K})$."
         }
       ],
       "worked": {
         "id": "q6-entropy#w",
         "quest": "q6-entropy",
         "title": "Is Burning Hydrogen Allowed by Entropy?",
-        "setup": "For 2 H₂(g) + O₂(g) → 2 H₂O(g), ΔH = -483.6 kJ. Standard entropies in J/(mol·K): H₂ 130.7, O₂ 205.2, H₂O(g) 188.8. Show that the total entropy rises at 298 K.",
+        "setup": "For $\\ce{2 H2(g) + O2(g) -> 2 H2O(g)}$, $\\Delta H$ = -483.6 kJ. Standard entropies in $\\text{J}/(\\text{mol}\\cdot\\text{K})$: $\\ce{H2}$ 130.7, $\\ce{O2}$ 205.2, $\\ce{H2O(g)}$ 188.8. Show that the total entropy rises at 298 K.",
         "steps": [
           {
-            "say": "What is ΔS of the reaction system?",
+            "say": "What is $\\Delta S$ of the reaction system?",
             "kind": "number",
             "answer": -89,
             "calc": "2*188.8-(2*130.7+205.2)",
             "unit": "J/K",
             "hint": "Entropy of products minus entropy of reactants, using the coefficients.",
-            "explain": "ΔS = 2(188.8) - [2(130.7) + 205.2] = 377.6 - 466.6 = -89.0 J/K."
+            "explain": "$\\Delta S$ = 2(188.8) - [2(130.7) + 205.2] = 377.6 - 466.6 = -89.0 J/K."
           },
           {
             "say": "Why is that sign expected?",
@@ -1758,14 +1758,14 @@
             "explain": "Fewer gas particles mean fewer arrangements, so the system entropy falls."
           },
           {
-            "say": "What is the entropy change of the surroundings, ΔS = -ΔH / T, in J/K?",
+            "say": "What is the entropy change of the surroundings, $\\Delta S$ = -$\\frac{\\Delta H}{T}$, in J/K?",
             "kind": "number",
             "answer": 1623,
             "calc": "483600/298",
             "unit": "J/K",
             "tol": 0.005,
-            "hint": "Convert ΔH to joules first: -483.6 kJ is -483 600 J.",
-            "explain": "Heat released raises the entropy of the surroundings: 483 600 / 298 = 1623 J/K."
+            "hint": "Convert $\\Delta H$ to joules first: -483.6 kJ is -483 600 J.",
+            "explain": "Heat released raises the entropy of the surroundings: 483 $\\frac{600}{298}$ = 1623 J/K."
           },
           {
             "say": "What is the total entropy change of system plus surroundings?",
@@ -1811,7 +1811,7 @@
         {
           "id": "q7-gibbs#b1",
           "quest": "q7-gibbs",
-          "question": "A reaction has ΔH = +30 kJ and ΔS = +100 J/K. At what temperature does it become spontaneous?",
+          "question": "A reaction has $\\Delta H$ = +30 kJ and $\\Delta S$ = +100 J/K. At what temperature does it become spontaneous?",
           "options": [
             {
               "id": "a",
@@ -1831,12 +1831,12 @@
             }
           ],
           "answer": "c",
-          "explanation": "ΔG = ΔH - TΔS is zero when T = 30 000 / 100 = 300 K. Above that the -TΔS term wins and ΔG is negative."
+          "explanation": "$\\Delta G$ = $\\Delta H$ - T$\\Delta S$ is zero when T = 30 $\\frac{000}{100}$ = 300 K. Above that the -T$\\Delta S$ term wins and $\\Delta G$ is negative."
         },
         {
           "id": "q7-gibbs#b2",
           "quest": "q7-gibbs",
-          "question": "A reaction has ΔH = -100 kJ and ΔS = +50 J/K. When is it spontaneous?",
+          "question": "A reaction has $\\Delta H$ = -100 kJ and $\\Delta S$ = +50 J/K. When is it spontaneous?",
           "options": [
             {
               "id": "a",
@@ -1856,54 +1856,54 @@
             }
           ],
           "answer": "a",
-          "explanation": "Both terms favour it: ΔH is negative and -TΔS is negative, so ΔG is negative at any temperature."
+          "explanation": "Both terms favour it: $\\Delta H$ is negative and -T$\\Delta S$ is negative, so $\\Delta G$ is negative at any temperature."
         }
       ],
       "worked": {
         "id": "q7-gibbs#w",
         "quest": "q7-gibbs",
         "title": "The Haber Reaction and Temperature",
-        "setup": "For N₂ + 3 H₂ → 2 NH₃, ΔH = -92.2 kJ and ΔS = -198.1 J/K. Find ΔG at 298 K and the temperature at which the reaction stops being spontaneous.",
+        "setup": "For $\\ce{N2 + 3 H2 -> 2 NH3}$, $\\Delta H$ = -92.2 kJ and $\\Delta S$ = -198.1 J/K. Find $\\Delta G$ at 298 K and the temperature at which the reaction stops being spontaneous.",
         "steps": [
           {
-            "say": "Write ΔS in kJ/K.",
+            "say": "Write $\\Delta S$ in kJ/K.",
             "kind": "number",
             "answer": -0.1981,
             "calc": "-198.1/1000",
             "unit": "kJ/K",
             "tol": 0.001,
-            "hint": "Divide by 1000 so the units match ΔH.",
+            "hint": "Divide by 1000 so the units match $\\Delta H$.",
             "explain": "-198.1 J/K = -0.1981 kJ/K."
           },
           {
-            "say": "What is TΔS at 298 K?",
+            "say": "What is T$\\Delta S$ at 298 K?",
             "kind": "number",
             "answer": -59.03,
             "calc": "298*-0.1981",
             "unit": "kJ",
             "tol": 0.005,
-            "hint": "Multiply T by ΔS.",
+            "hint": "Multiply T by $\\Delta S$.",
             "explain": "298 x (-0.1981) = -59.03 kJ."
           },
           {
-            "say": "What is ΔG at 298 K?",
+            "say": "What is $\\Delta G$ at 298 K?",
             "kind": "number",
             "answer": -33.17,
             "calc": "-92.2-(-59.03)",
             "unit": "kJ",
             "tol": 0.005,
-            "hint": "ΔG = ΔH - TΔS.",
+            "hint": "$\\Delta G$ = $\\Delta H$ - T$\\Delta S$.",
             "explain": "-92.2 - (-59.03) = -33.2 kJ. It is negative, so the reaction is spontaneous at 298 K."
           },
           {
-            "say": "At what temperature is ΔG = 0?",
+            "say": "At what temperature is $\\Delta G$ = 0?",
             "kind": "number",
             "answer": 465.4,
             "calc": "-92.2/-0.1981",
             "unit": "K",
             "tol": 0.005,
-            "hint": "Set ΔH = TΔS and solve for T.",
-            "explain": "T = ΔH / ΔS = -92.2 / -0.1981 = 465 K."
+            "hint": "Set $\\Delta H$ = T$\\Delta S$ and solve for T.",
+            "explain": "T = $\\frac{\\Delta H}{\\Delta S}$ = $\\frac{-92.2}{-0.1981}$ = 465 K."
           },
           {
             "say": "Is the reaction spontaneous above or below 465 K?",
@@ -1919,7 +1919,7 @@
               },
               {
                 "id": "c",
-                "label": "Both, because ΔH is negative"
+                "label": "Both, because $\\Delta H$ is negative"
               },
               {
                 "id": "d",
@@ -1927,8 +1927,8 @@
               }
             ],
             "answer": "a",
-            "hint": "Look at the sign of -TΔS as T increases.",
-            "explain": "ΔS is negative, so -TΔS is positive and grows with T. Above 465 K it outweighs ΔH and ΔG turns positive."
+            "hint": "Look at the sign of -T$\\Delta S$ as T increases.",
+            "explain": "$\\Delta S$ is negative, so -T$\\Delta S$ is positive and grows with T. Above 465 K it outweighs $\\Delta H$ and $\\Delta G$ turns positive."
           },
           {
             "say": "Industry runs the reaction near 700 K even so. Why?",
@@ -1940,7 +1940,7 @@
               },
               {
                 "id": "b",
-                "label": "ΔG is more negative at 700 K"
+                "label": "$\\Delta G$ is more negative at 700 K"
               },
               {
                 "id": "c",
@@ -1953,10 +1953,10 @@
             ],
             "answer": "a",
             "hint": "Spontaneous does not mean fast.",
-            "explain": "ΔG says whether a reaction can go, not how quickly. A higher temperature gives a usable rate, and a catalyst and high pressure recover the yield."
+            "explain": "$\\Delta G$ says whether a reaction can go, not how quickly. A higher temperature gives a usable rate, and a catalyst and high pressure recover the yield."
           }
         ],
-        "finish": "ΔG combines the heat and the entropy terms, and temperature sets which one wins."
+        "finish": "$\\Delta G$ combines the heat and the entropy terms, and temperature sets which one wins."
       }
     },
     "boss-crucible": {
@@ -1964,7 +1964,7 @@
         {
           "id": "boss-crucible#b1",
           "quest": "boss-crucible",
-          "question": "A reaction has ΔH = -100 kJ and ΔS = -200 J/K. What is ΔG at 400 K?",
+          "question": "A reaction has $\\Delta H$ = -100 kJ and $\\Delta S$ = -200 J/K. What is $\\Delta G$ at 400 K?",
           "options": [
             {
               "id": "a",
@@ -1984,7 +1984,7 @@
             }
           ],
           "answer": "d",
-          "explanation": "ΔG = ΔH - TΔS = -100 - (400)(-0.200) = -100 + 80 = -20 kJ."
+          "explanation": "$\\Delta G$ = $\\Delta H$ - T$\\Delta S$ = -100 - (400)(-0.200) = -100 + 80 = -20 kJ."
         },
         {
           "id": "boss-crucible#b2",
@@ -1997,11 +1997,11 @@
             },
             {
               "id": "b",
-              "label": "The entropy gain outweighs the heat term, so ΔG is negative"
+              "label": "The entropy gain outweighs the heat term, so $\\Delta G$ is negative"
             },
             {
               "id": "c",
-              "label": "ΔH is negative"
+              "label": "$\\Delta H$ is negative"
             },
             {
               "id": "d",
@@ -2009,34 +2009,34 @@
             }
           ],
           "answer": "b",
-          "explanation": "ΔH is positive, but the ions spread through the water and entropy rises a lot. The TΔS term is larger than ΔH, so ΔG = ΔH - TΔS is negative."
+          "explanation": "$\\Delta H$ is positive, but the ions spread through the water and entropy rises a lot. The T$\\Delta S$ term is larger than $\\Delta H$, so $\\Delta G$ = $\\Delta H$ - T$\\Delta S$ is negative."
         }
       ],
       "worked": {
         "id": "boss-crucible#w",
         "quest": "boss-crucible",
         "title": "A Cold Pack Dissolving",
-        "setup": "Dissolving 1.00 mol of ammonium nitrate in 1000 g of water has ΔH = +25.7 kJ and ΔS = +108.7 J/K. Find how far the water cools, whether the process is spontaneous at 298 K, and the temperature at which ΔG would be zero. (c of water = 4.184 J/(g·°C))",
+        "setup": "Dissolving 1.00 mol of ammonium nitrate in 1000 g of water has $\\Delta H$ = +25.7 kJ and $\\Delta S$ = +108.7 J/K. Find how far the water cools, whether the process is spontaneous at 298 K, and the temperature at which $\\Delta G$ would be zero. (c of water = 4.184 $\\text{J}/(\\text{g}\\cdot^\\circ\\text{C})$)",
         "steps": [
           {
             "say": "How many degrees does the water cool? The water supplies the 25.7 kJ.",
             "kind": "number",
             "answer": 6.143,
             "calc": "25700/(1000*4.184)",
-            "unit": "°C",
+            "unit": "$^\\circ\\text{C}$",
             "tol": 0.005,
-            "hint": "q = mcΔT, solved for ΔT, with q in joules.",
-            "explain": "ΔT = 25 700 / (1000 x 4.184) = 6.1 °C."
+            "hint": "q = mc$\\Delta T$, solved for $\\Delta T$, with q in joules.",
+            "explain": "$\\Delta T$ = 25 $\\frac{700}{1000 \\times 4.184}$ = $6.1^\\circ\\text{C}$."
           },
           {
-            "say": "What is ΔG at 298 K?",
+            "say": "What is $\\Delta G$ at 298 K?",
             "kind": "number",
             "answer": -6.69,
             "calc": "25.7-298*0.1087",
             "unit": "kJ",
             "tol": 0.01,
-            "hint": "ΔG = ΔH - TΔS with ΔS in kJ/K.",
-            "explain": "ΔG = 25.7 - (298)(0.1087) = 25.7 - 32.4 = -6.7 kJ."
+            "hint": "$\\Delta G$ = $\\Delta H$ - T$\\Delta S$ with $\\Delta S$ in kJ/K.",
+            "explain": "$\\Delta G$ = 25.7 - (298)(0.1087) = 25.7 - 32.4 = -6.7 kJ."
           },
           {
             "say": "Is dissolving spontaneous at 298 K?",
@@ -2060,18 +2060,18 @@
               }
             ],
             "answer": "a",
-            "hint": "Look at the sign of ΔG.",
-            "explain": "ΔG is negative, so it is spontaneous."
+            "hint": "Look at the sign of $\\Delta G$.",
+            "explain": "$\\Delta G$ is negative, so it is spontaneous."
           },
           {
-            "say": "At what temperature would ΔG be zero?",
+            "say": "At what temperature would $\\Delta G$ be zero?",
             "kind": "number",
             "answer": 236.4,
             "calc": "25.7/0.1087",
             "unit": "K",
             "tol": 0.005,
-            "hint": "T = ΔH / ΔS.",
-            "explain": "T = 25.7 / 0.1087 = 236 K."
+            "hint": "T = $\\frac{\\Delta H}{\\Delta S}$.",
+            "explain": "T = $\\frac{25.7}{0.1087}$ = 236 K."
           },
           {
             "say": "What does that temperature mean for a cold pack?",
@@ -2096,10 +2096,10 @@
             ],
             "answer": "a",
             "hint": "Which term wins above that temperature?",
-            "explain": "Above 236 K, TΔS outweighs ΔH and ΔG is negative. Ordinary room temperature is well above it."
+            "explain": "Above 236 K, T$\\Delta S$ outweighs $\\Delta H$ and $\\Delta G$ is negative. Ordinary room temperature is well above it."
           }
         ],
-        "finish": "Calorimetry gave the temperature drop, and ΔH and ΔS together gave the spontaneity and the crossover temperature."
+        "finish": "Calorimetry gave the temperature drop, and $\\Delta H$ and $\\Delta S$ together gave the spontaneity and the crossover temperature."
       }
     }
   }

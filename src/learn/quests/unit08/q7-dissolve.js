@@ -55,8 +55,8 @@ const s0 = key => molarSolubility(ksp(key), ions(key));
 const name = key => KSP[key].formula;
 
 const GUESS = {
-  agcl: 'AgCl dissolves more',
-  ag2: 'Ag₂CrO₄ dissolves more',
+  agcl: '$\\ce{AgCl}$ dissolves more',
+  ag2: '$\\ce{Ag2CrO4}$ dissolves more',
   same: 'They dissolve the same amount'
 };
 
@@ -96,11 +96,11 @@ export const STAGES = [
     id: 's1-limit',
     title: 'Adding Solid',
     briefing: { speaker: 'Vess', body: 'A solution that holds as much dissolved salt as it can at that temperature is saturated: any more solid stays undissolved.' },
-    prompt: 'After how many scoops of CaF₂ is the water saturated?',
+    prompt: 'After how many scoops of $\\ce{CaF2}$ is the water saturated?',
     widget,
     table: pansTable({
       fixtures: [
-        beakerFixture('jar', { x: 40, y: 27 }, { salt: S1_SALT, scoops: true, title: 'CaF₂ in water' }),
+        beakerFixture('jar', { x: 40, y: 27 }, { salt: S1_SALT, scoops: true, title: '$\\ce{CaF2}$ in water' }),
         surfaceFixture('face', { x: 112, y: 27 }, { of: 'jar', h: 43 })
       ]
     }),
@@ -127,12 +127,12 @@ export const STAGES = [
   {
     id: 's2-expression',
     title: 'Writing the Expression',
-    briefing: 'A solid at equilibrium with its dissolved ions has an equilibrium constant called the solubility product, Ksp.',
-    prompt: 'Build the Ksp expression for dissolving Ag₂CrO₄(s).',
+    briefing: 'A solid at equilibrium with its dissolved ions has an equilibrium constant called the solubility product, $K_{sp}$.',
+    prompt: 'Build the $K_{sp}$ expression for dissolving $\\ce{Ag2CrO4(s)}$.',
     widget,
     table: pansTable({
       fixtures: [
-        beakerFixture('jar', { x: 40, y: 27 }, { salt: S2_SALT, total: 2.5 * s0(S2_SALT), title: 'Ag₂CrO₄ in water' }),
+        beakerFixture('jar', { x: 40, y: 27 }, { salt: S2_SALT, total: 2.5 * s0(S2_SALT), title: '$\\ce{Ag2CrO4}$ in water' }),
         kspFormFixture('form', { x: 112, y: 27 }, { salt: S2_SALT })
       ]
     }),
@@ -144,7 +144,7 @@ export const STAGES = [
     check(state) {
       const e = formExpression(state.table, 'form');
       const [cat, an, solid] = e.parts;
-      if (solid.set > 0) return { ok: false, msg: `Pure solids like ${solid.text} are left out of Ksp—check which substances have meters.` };
+      if (solid.set > 0) return { ok: false, msg: `Pure solids like ${solid.text} are left out of $K_{sp}$—check which substances have meters.` };
       for (const p of [cat, an]) {
         if (p.set !== p.power) return { ok: false, msg: `Check the coefficient in front of ${p.text} in the dissolving equation; the exponent currently reads ${p.set}.` };
       }
@@ -153,7 +153,7 @@ export const STAGES = [
     reward: {
       log: 'Each ion took the power of its coefficient; the solid was left out.',
       title: 'The Solubility Product',
-      body: 'Ksp = [Ag⁺]²[CrO₄²⁻]: each dissolved ion is raised to its coefficient, and the pure solid is left out just like in any K.'
+      body: '$K_{sp} = [\\ce{Ag+}]^2[\\ce{CrO4^{2-}}]$: each dissolved ion is raised to its coefficient, and the pure solid is left out just like in any $K$.'
     }
   },
 
@@ -163,34 +163,34 @@ export const STAGES = [
     title: 'How Much Dissolves',
     briefing: {
       speaker: 'Vess',
-      body: 'Molar solubility (s) is the moles of salt that dissolve in 1 L; for a 1:1 salt, Ksp = s². Use the Ksp plate and calculator to find s for AgCl.'
+      body: 'Molar solubility ($s$) is the moles of salt that dissolve in 1 L; for a $1:1$ salt, $K_{sp} = s^2$. Use the $K_{sp}$ plate and calculator to find $s$ for $\\ce{AgCl}$.'
     },
-    prompt: 'What is the molar solubility of AgCl, in mol/L?',
-    entry: { id: 's', label: 'AgCl dissolved', unit: 'mol/L' },
+    prompt: 'What is the molar solubility of $\\ce{AgCl}$, in mol/L?',
+    entry: { id: 's', label: '$\\ce{AgCl}$ dissolved', unit: 'mol/L' },
     widget,
     table: pansTable({
       fixtures: [
-        beakerFixture('jar', { x: 40, y: 27 }, { salt: S3_PICTURE, total: 2.5 * s0(S3_PICTURE), title: 'BaSO₄ in water' }),
-        plaqueFixture('ksp', 'Ksp at 25 °C', { x: 112, y: 24 }, [`${name(S3_PICTURE)}   ${sci(ksp(S3_PICTURE))}`, `${name(S3_ASK)}   ${sci(ksp(S3_ASK))}`], { w: 56 })
+        beakerFixture('jar', { x: 40, y: 27 }, { salt: S3_PICTURE, total: 2.5 * s0(S3_PICTURE), title: '$\\ce{BaSO4}$ in water' }),
+        plaqueFixture('ksp', '$K_{sp}$ at 25 °C', { x: 112, y: 24 }, [`$\\ce{BaSO4}$   ${sci(ksp(S3_PICTURE))}`, `$\\ce{AgCl}$   ${sci(ksp(S3_ASK))}`], { w: 56 })
       ]
     }),
     hints: [
-      'Look at the BaSO₄ beaker alongside the Ksp values on the plate.',
-      'Check how the BaSO₄ beaker\'s ion concentration relates to its Ksp on the plate.',
-      'Each mole of AgCl that dissolves gives one mole of each ion, so both ion concentrations equal s.'
+      'Look at the $\\ce{BaSO4}$ beaker alongside the $K_{sp}$ values on the plate.',
+      'Check how the $\\ce{BaSO4}$ beaker\'s ion concentration relates to its $K_{sp}$ on the plate.',
+      'Each mole of $\\ce{AgCl}$ that dissolves gives one mole of each ion, so both ion concentrations equal $s$.'
     ],
     check(state) {
       const { raw, v } = typed(state.table, 's');
       if (!(v > 0)) return { ok: false, notYet: true, msg: 'Type the molar solubility in mol/L.' };
       const want = s0(S3_ASK);
       if (Math.abs(v - want) <= S3_TOL * want) return { ok: true };
-      if (Math.abs(v - ksp(S3_ASK)) <= 0.15 * ksp(S3_ASK)) return { ok: false, msg: `${raw} is Ksp itself, not the molar solubility s—remember Ksp = s².` };
-      return { ok: false, msg: `${raw} mol/L is too ${v > want ? 'high' : 'low'} for Ksp = ${sci(ksp(S3_ASK))}; remember Ksp = s².` };
+      if (Math.abs(v - ksp(S3_ASK)) <= 0.15 * ksp(S3_ASK)) return { ok: false, msg: `${raw} is $K_{sp}$ itself, not the molar solubility $s$—remember $K_{sp} = s^2$.` };
+      return { ok: false, msg: `${raw} mol/L is too ${v > want ? 'high' : 'low'} for $K_{sp} = ${sci(ksp(S3_ASK))}$; remember $K_{sp} = s^2$.` };
     },
     reward: {
-      log: 'About 1.3 × 10⁻⁵ mol/L of AgCl dissolves.',
+      log: 'About $1.3 \\times 10^{-5}\\text{ mol/L}$ of $\\ce{AgCl}$ dissolves.',
       title: 'Molar Solubility',
-      body: 'Each AgCl splits into one Ag⁺ and one Cl⁻, so Ksp = s² and s = 1.3 × 10⁻⁵ mol/L.'
+      body: 'Each $\\ce{AgCl}$ splits into one $\\ce{Ag+}$ and one $\\ce{Cl-}$, so $K_{sp} = s^2$ and $s = 1.3 \\times 10^{-5}\\text{ mol/L}$.'
     }
   },
 
@@ -201,7 +201,7 @@ export const STAGES = [
     choice: { slot: 'guess', options: ['agcl', 'ag2', 'same'] },
     // A PREDICT STAGE: no beaker on the table. The guess is made here and comes back with the test.
     predict: true,
-    prompt: 'Which salt dissolves more per liter of water: AgCl or Ag₂CrO₄?',
+    prompt: 'Which salt dissolves more per liter of water: $\\ce{AgCl}$ or $\\ce{Ag2CrO4}$?',
     widget,
     table: pansTable({
       pieces: [
@@ -211,14 +211,14 @@ export const STAGES = [
       ],
       fixtures: [
         clipFixture('clip', { x: 78, y: 45 }, 'dissolve', { title: 'A solid in water', w: 34 }),
-        plaqueFixture('ksp', 'Ksp at 25 °C', { x: 32, y: 42 }, [`${name('AgCl')}   ${sci(ksp('AgCl'))}`, `${name('Ag2CrO4')}   ${sci(ksp('Ag2CrO4'))}`], { w: 54 })
+        plaqueFixture('ksp', '$K_{sp}$ at 25 °C', { x: 32, y: 42 }, [`$\\ce{AgCl}$   ${sci(ksp('AgCl'))}`, `$\\ce{Ag2CrO4}$   ${sci(ksp('Ag2CrO4'))}`], { w: 54 })
       ],
       zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 122, y: 42 }, size: { w: 42, h: 14 } }] }
     }),
     hints: [
-      'Look at both Ksp values on the plate and notice their chemical formulas.',
+      'Look at both $K_{sp}$ values on the plate and notice their chemical formulas.',
       'Compare the number of ions each formula splits into.',
-      'Decide whether a larger Ksp always means more salt dissolves.'
+      'Decide whether a larger $K_{sp}$ always means more salt dissolves.'
     ],
     check(state) {
       const card = pieceIn(state.table, 'guess');
@@ -250,8 +250,8 @@ export const STAGES = [
       widget,
       table: pansTable({
         fixtures: [
-          pickable(beakerFixture('agcl', { x: 40, y: 25 }, { salt: 'AgCl', total: t, ref, showDissolved: true, title: 'AgCl in water' }), 1),
-          pickable(beakerFixture('ag2', { x: 112, y: 25 }, { salt: 'Ag2CrO4', total: t, ref, showDissolved: true, title: 'Ag₂CrO₄ in water' }), 2),
+          pickable(beakerFixture('agcl', { x: 40, y: 25 }, { salt: 'AgCl', total: t, ref, showDissolved: true, title: '$\\ce{AgCl}$ in water' }), 1),
+          pickable(beakerFixture('ag2', { x: 112, y: 25 }, { salt: 'Ag2CrO4', total: t, ref, showDissolved: true, title: '$\\ce{Ag2CrO4}$ in water' }), 2),
           choiceFixture('pick', 'Holds more dissolved', { x: 75, y: 60 }, { same: 3, options: ['AgCl', 'Ag₂CrO₄', 'The same', ' '], start: 4, placeholder: 'tap a beaker' })
         ]
       }, { h: 70 }),
@@ -265,15 +265,15 @@ export const STAGES = [
         if (v === 4) return { ok: false, notYet: true, msg: 'Tap a beaker to choose it.' };
         if (v === 2) return { ok: true };
         const a = read('AgCl', t); const b = read('Ag2CrO4', t);
-        return { ok: false, msg: `The beakers show ${sci(b.dissolved)} mol/L of Ag₂CrO₄ dissolved versus ${sci(a.dissolved)} mol/L of AgCl.` };
+        return { ok: false, msg: `The beakers show ${sci(b.dissolved)} mol/L of $\\ce{Ag2CrO4}$ dissolved versus ${sci(a.dissolved)} mol/L of $\\ce{AgCl}$.` };
       },
       get reward() {
         const g = recall(QUEST_KEY);
         const verdict = !g || !GUESS[g] ? '' : g === 'ag2' ? 'Your prediction matched. ' : 'Your prediction did not match. ';
         return {
-          log: 'Ag₂CrO₄ held more dissolved than AgCl.',
-          title: 'Ksp Does Not Rank Alone',
-          body: `${verdict}Ag₂CrO₄ has a smaller Ksp yet dissolves more, because its Ksp squares [Ag⁺]. Ksp compares solubility directly only when salts have the same ion ratio.`
+          log: '$\\ce{Ag2CrO4}$ held more dissolved than $\\ce{AgCl}$.',
+          title: '$K_{sp}$ Does Not Rank Alone',
+          body: `${verdict}$\\ce{Ag2CrO4}$ has a smaller $K_{sp}$ yet dissolves more, because its $K_{sp}$ squares $[\\ce{Ag+}]$. $K_{sp}$ compares solubility directly only when salts have the same ion ratio.`
         };
       }
     };
@@ -284,28 +284,28 @@ export const STAGES = [
     id: 's6-common',
     title: 'A Common Ion',
     choice: { slot: 'ans', options: ['more', 'solid', 'same'] },
-    prompt: 'What happens to dissolved BaSO₄ when sodium sulfate is added to its saturated solution?',
+    prompt: 'What happens to dissolved $\\ce{BaSO4}$ when sodium sulfate is added to its saturated solution?',
     widget,
     table: pansTable({
       pieces: [
-        note('more', 'More BaSO₄ dissolves', { x: 112, y: 11 }),
-        note('solid', 'Some BaSO₄ comes out as solid', { x: 112, y: 29 }),
+        note('more', 'More $\\ce{BaSO4}$ dissolves', { x: 112, y: 11 }),
+        note('solid', 'Some $\\ce{BaSO4}$ comes out as solid', { x: 112, y: 29 }),
         note('same', 'Nothing changes', { x: 112, y: 47 })
       ],
       fixtures: [
         beakerFixture('b', { x: 42, y: 28 }, {
           salt: 'BaSO4', total: S6_TOTAL, showDissolved: true,
           common: { ion: 'anion', list: S6_LIST, label: 'Sulfate added', labels: S6_LABELS },
-          title: 'Saturated BaSO₄'
+          title: 'Saturated $\\ce{BaSO4}$'
         }),
         surfaceFixture('face', { x: 42, y: 74 }, { of: 'b', h: 40 })
       ],
       zones: { slots: [{ id: 'ans', label: 'What happens', at: { x: 112, y: 66 }, size: { w: 46, h: 14 } }] }
     }, { h: 96 }),
     hints: [
-      'Look at the Ba²⁺ meter, "Dissolved salt", the solid on the bottom and the crystal close-up as sulfate is added.',
-      'Watch the Ba²⁺ meter, "Dissolved salt", and the solid on the bottom as you add sulfate.',
-      'See whether adding sulfate dissolves more BaSO₄ or forces some out as solid.'
+      'Look at the $\\ce{Ba^{2+}}$ meter, "Dissolved salt", the solid on the bottom and the crystal close-up as sulfate is added.',
+      'Watch the $\\ce{Ba^{2+}}$ meter, "Dissolved salt", and the solid on the bottom as you add sulfate.',
+      'See whether adding sulfate dissolves more $\\ce{BaSO4}$ or forces some out as solid.'
     ],
     check(state) {
       const card = pieceIn(state.table, 'ans');
@@ -314,12 +314,12 @@ export const STAGES = [
       if (cVal === 1) return { ok: false, msg: 'Turn the "Sulfate added" dial first to add sodium sulfate.' };
       if (card.id === 'solid') return { ok: true };
       const r = beakerRead(state.table, 'b');
-      return { ok: false, msg: `With ${S6_LABELS[cVal - 1]} sulfate added, dissolved BaSO₄ dropped to ${sci(r.dissolved)} mol/L and more solid settled on the bottom.` };
+      return { ok: false, msg: `With ${S6_LABELS[cVal - 1]} sulfate added, dissolved $\\ce{BaSO4}$ dropped to ${sci(r.dissolved)} mol/L and more solid settled on the bottom.` };
     },
     reward: {
-      log: 'Added sulfate drove BaSO₄ out of solution as a solid.',
+      log: 'Added sulfate drove $\\ce{BaSO4}$ out of solution as a solid.',
       title: 'Common-Ion Effect',
-      body: 'Extra sulfate raised Q above Ksp: ions landed on the crystal faster than they left, so BaSO₄ came out as solid (a precipitate) until Q was back at Ksp. This is the common-ion effect.'
+      body: 'Extra sulfate raised $Q$ above $K_{sp}$: ions landed on the crystal faster than they left, so $\\ce{BaSO4}$ came out as solid (a precipitate) until $Q$ was back at $K_{sp}$. This is the common-ion effect.'
     }
   },
 
@@ -337,25 +337,25 @@ export const STAGES = [
       table: pansTable({
         fixtures: [
           pickable(jar(0, 26), 1), pickable(jar(1, 75), 2), pickable(jar(2, 124), 3),
-          plaqueFixture('ksp', 'Ksp at 25 °C', { x: 75, y: 49 }, [`${name('PbI2')}   ${sci(ksp('PbI2'))}`, 'Q = [Pb²⁺] × [I⁻]²'], { w: 54 }),
+          plaqueFixture('ksp', '$K_{sp}$ at 25 °C', { x: 75, y: 49 }, [`$\\ce{PbI2}$   ${sci(ksp('PbI2'))}`, '$Q = [\\ce{Pb^{2+}}][\\ce{I-}]^2$'], { w: 54 }),
           choiceFixture('pick', 'Forms a precipitate', { x: 75, y: 68 }, { options: ['Mix 1', 'Mix 2', 'Mix 3', ' '], start: 4, placeholder: 'tap a beaker' })
         ]
       }, { h: 80 }),
       hints: [
-        'Look at the [Pb²⁺] and [I⁻] readings on each beaker alongside Ksp on the plate.',
-        'Use Q = [Pb²⁺] × [I⁻]² with the two ion concentrations on each beaker.',
-        'A precipitate forms only when Q is greater than Ksp.'
+        'Look at the $[\\ce{Pb^{2+}}]$ and $[\\ce{I-}]$ readings on each beaker alongside $K_{sp}$ on the plate.',
+        'Use $Q = [\\ce{Pb^{2+}}][\\ce{I-}]^2$ with the two ion concentrations on each beaker.',
+        'A precipitate forms only when $Q$ is greater than $K_{sp}$.'
       ],
       check(state) {
         const v = dialValue(state.table, 'pick');
         if (v === 4) return { ok: false, notYet: true, msg: 'Tap a beaker to choose it.' };
         if (v === 2) return { ok: true };
-        return { ok: false, msg: `Mix ${v} has Q = ${sci(Q(v - 1))}, which is below Ksp = ${sci(ksp('PbI2'))}, so no solid forms.` };
+        return { ok: false, msg: `Mix ${v} has $Q = ${sci(Q(v - 1))}$, which is below $K_{sp} = ${sci(ksp('PbI2'))}$, so no solid forms.` };
       },
       reward: {
-        log: 'Only the mixture with Q past Ksp formed a precipitate.',
-        title: 'Q Against Ksp',
-        body: 'Only Mix 2 has Q above Ksp, so only Mix 2 forms a precipitate.'
+        log: 'Only the mixture with $Q$ past $K_{sp}$ formed a precipitate.',
+        title: '$Q$ Against $K_{sp}$',
+        body: 'Only Mix 2 has $Q$ above $K_{sp}$, so only Mix 2 forms a precipitate.'
       }
     };
   })()
@@ -364,7 +364,7 @@ export const STAGES = [
 /** The quest's closing card, shown only where a quest has no story animation yet. */
 export const DEBRIEF = {
   title: 'Solubility Equilibria',
-  body: 'A saturated solution is an equilibrium between a solid and its ions, so the solid has a Ksp; what the water holds depends on the salt\'s ion ratio and on ions already in it.'
+  body: 'A saturated solution is an equilibrium between a solid and its ions, so the solid has a $K_{sp}$; what the water holds depends on the salt\'s ion ratio and on ions already in it.'
 };
 
 const put = (piece, to) => ({ place: { piece, to } });

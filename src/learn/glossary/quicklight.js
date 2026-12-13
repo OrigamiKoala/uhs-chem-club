@@ -7,16 +7,16 @@
 export const QUESTS = ['q1-watch', 'q2-law', 'q3-time', 'q4-collide', 'q5-steps', 'q6-shortcut', 'boss-flare'];
 
 export const TERMS = [
-  { id: 'concentration', term: 'concentration', gloss: 'how much of a substance is packed into each liter, written [A] in mol/L', quest: 'q1-watch', stage: 2, re: /\bconcentrations?\b/i },
+  { id: 'concentration', term: 'concentration', gloss: 'how much of a substance is packed into each liter, written $[\\ce{A}]$ in $\\text{mol}/\\text{L}$', quest: 'q1-watch', stage: 2, re: /\bconcentrations?\b/i },
   { id: 'reaction-rate', term: 'reaction rate', gloss: 'how fast the concentration of a reactant or product changes each second', quest: 'q1-watch', stage: 2, re: /\breaction rates?\b/i },
   { id: 'initial-rate', term: 'initial rate', gloss: 'the reaction speed at the very start, before any reactant is used up', quest: 'q2-law', stage: 1, re: /\binitial rates?\b/i },
-  { id: 'rate-law', term: 'rate law', gloss: 'an equation linking reaction rate to each reactant\'s concentration raised to its order, times a constant k', quest: 'q2-law', stage: 3, re: /\brate laws?\b/i },
+  { id: 'rate-law', term: 'rate law', gloss: 'an equation linking reaction rate to each reactant\'s concentration raised to its order, times a constant $k$', quest: 'q2-law', stage: 3, re: /\brate laws?\b/i },
   { id: 'order', term: 'order', gloss: 'the exponent on a reactant\'s concentration in the rate law, found by experiment', quest: 'q2-law', stage: 3, re: /\borders?\b/i },
-  { id: 'rate-constant', term: 'rate constant', gloss: 'the constant k in a rate law at a fixed temperature', quest: 'q2-law', stage: 3, re: /\brate constants?\b/i },
+  { id: 'rate-constant', term: 'rate constant', gloss: 'the constant $k$ in a rate law at a fixed temperature', quest: 'q2-law', stage: 3, re: /\brate constants?\b/i },
   { id: 'half-life', term: 'half-life', gloss: 'the time it takes for half of the remaining reactant to be used up', quest: 'q3-time', stage: 1, re: /\bhalf-li(fe|ves)\b/i },
-  { id: 'first-order', term: 'first order', gloss: 'a reaction whose rate scales directly with [A] and whose ln[A] vs time plot is straight', quest: 'q3-time', stage: 3, re: /\bfirst[- ]order\b/i },
-  { id: 'zero-order', term: 'zero order', gloss: 'a reaction whose rate stays constant as reactant is used up and whose [A] vs time plot is straight', quest: 'q3-time', stage: 4, re: /\bzero[- ]order\b/i },
-  { id: 'second-order', term: 'second order', gloss: 'a reaction whose rate scales with [A]² and whose 1/[A] vs time plot is straight', quest: 'q3-time', stage: 4, re: /\bsecond[- ]order\b/i },
+  { id: 'first-order', term: 'first order', gloss: 'a reaction whose rate scales directly with $[\\ce{A}]$ and whose $\\ln[\\ce{A}]$ vs time plot is straight', quest: 'q3-time', stage: 3, re: /\bfirst[- ]order\b/i },
+  { id: 'zero-order', term: 'zero order', gloss: 'a reaction whose rate stays constant as reactant is used up and whose $[\\ce{A}]$ vs time plot is straight', quest: 'q3-time', stage: 4, re: /\bzero[- ]order\b/i },
+  { id: 'second-order', term: 'second order', gloss: 'a reaction whose rate scales with $[\\ce{A}]^2$ and whose $\\frac{1}{[\\ce{A}]}$ vs time plot is straight', quest: 'q3-time', stage: 4, re: /\bsecond[- ]order\b/i },
   { id: 'collision-model', term: 'collision model', gloss: 'the rule that particles react only when they collide with enough energy and the right alignment', quest: 'q4-collide', stage: 3, re: /\bcollision model\b/i },
   { id: 'kelvin', term: 'kelvin', gloss: 'the absolute temperature scale (K), where 300 K is about 27 °C', quest: 'q4-collide', stage: 4, re: /\bkelvins?\b/i },
   { id: 'activation-energy', term: 'activation energy', gloss: 'the minimum energy colliding particles need to break old bonds and react', quest: 'q4-collide', stage: 2, re: /\bactivation energ(y|ies)\b/i },

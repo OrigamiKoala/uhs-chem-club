@@ -1,3 +1,5 @@
+import { stripMath } from '../../src/ui/math.js';
+
 /**
  * verdigris-q2-checks.mjs — hand-worked checks for q2-scale (Reading the Scale). Each expected value was worked on paper:
  *
@@ -77,7 +79,7 @@ export async function checkVerdigrisQ2({ ok, fail }) {
   for (const v of ['7', '13', '1', '10']) { const r = run(3, [typed('sum', v)]); holds(!r.ok && r.msg && !/14/.test(r.msg), `stage 4 accepted, gave no reason, or leaked for ${v}`); }
   for (const v of ['12.70', '12.7', '12.68']) holds(run(4, [typed('ph', v)]).ok, `stage 5 refused ${v}`);
   for (const v of ['1.30', '12.40', '13', '12']) holds(!run(4, [typed('ph', v)]).ok, `stage 5 accepted ${v}`);
-  holds(/two OH/.test(run(4, [typed('ph', '12.40')]).msg) && /acid/.test(run(4, [typed('ph', '1.30')]).msg), 'stage 5 slips have no reason of their own');
+  holds(/two OH/.test(stripMath(run(4, [typed('ph', '12.40')]).msg)) && /acid/.test(stripMath(run(4, [typed('ph', '1.30')]).msg)), 'stage 5 slips have no reason of their own');
   for (const v of ['2.4e-3', '0.0024', '2.3e-3', '2.5e-3']) holds(run(8, [typed('h', v)]).ok, `stage 9 refused ${v}`);
   for (const v of ['2.62', '416.9', '2.4e-2', '0', '-0.002']) { const r = run(8, [typed('h', v)]); holds(!r.ok && r.msg, `stage 9 accepted or gave no reason for ${v}`); }
   holds(/the number the meter shows/.test(run(8, [typed('h', '2.62')]).msg), 'stage 9: the pH slip has no reason of its own');

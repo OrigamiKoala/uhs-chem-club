@@ -5,6 +5,7 @@
 
 import { stage } from '../three/stage.js';
 import { pageHeader, esc } from '../ui/layout.js';
+import { renderMath } from '../ui/math.js';
 import { getWorld, getQuest, WORLDS } from '../learn/curriculum.js';
 import { benchWorked, worldDeepWorked, deepRefs } from '../learn/bank.js';
 import { openWorkedProblem, isWorkedDone } from '../ui/worked-open.js';
@@ -146,7 +147,7 @@ function renderWorkedListHtml(items, { compact = false } = {}) {
           <li class="${rowCls} learn-worked-item learn-worked-${tier}${open ? '' : ' learn-locked'}">
             <span class="learn-worked-badge">${mark}</span>
             <span class="${compact ? 'learn-site-body' : 'learn-quest-body'}">
-              <span class="${compact ? 'learn-site-title' : 'learn-quest-title'}">${esc(wk.title)}</span>
+              <span class="${compact ? 'learn-site-title' : 'learn-quest-title'}">${renderMath(wk.title)}</span>
               <span class="${compact ? 'learn-site-line' : 'learn-quest-line'}">
                 ${esc(meta)}<span class="learn-worked-done" data-worked-done="${esc(wk.id)}"${done ? '' : ' hidden'}> · Done</span>
               </span>
@@ -231,9 +232,9 @@ function renderQuestRowHtml(world, q, nextId, { compact = false } = {}) {
       <span class="${compact ? 'learn-site-index' : 'learn-quest-index'}">${String(q.index + 1).padStart(2, '0')}</span>
       <span class="${compact ? 'learn-site-body' : 'learn-quest-body'}">
         <span class="${compact ? 'learn-site-title' : 'learn-quest-title'}">
-          ${esc(q.title)}${q.beyondAp ? ' <span class="tag tag-dim learn-tag-xs">Beyond AP</span>' : ''}
+          ${renderMath(q.title)}${q.beyondAp ? ' <span class="tag tag-dim learn-tag-xs">Beyond AP</span>' : ''}
         </span>
-        <span class="${compact ? 'learn-site-line' : 'learn-quest-line'}">${esc(q.line)}${progNote ? `<span class="learn-quest-prog">${progNote}</span>` : ''}</span>
+        <span class="${compact ? 'learn-site-line' : 'learn-quest-line'}">${renderMath(q.line)}${progNote ? `<span class="learn-quest-prog">${progNote}</span>` : ''}</span>
       </span>
       <span class="learn-row-action">
         ${enterable

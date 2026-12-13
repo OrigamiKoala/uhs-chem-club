@@ -224,7 +224,7 @@ export const STAGES = [
       return {
         log: 'Hydrochloric acid ionized nearly fully; acetic and hydrofluoric acids only in part.',
         title: 'Weak and Strong Acids',
-        body: `${verdict}HCl is a strong acid (all ionized); acetic and hydrofluoric are each a weak acid (only a few ionized).`
+        body: `${verdict}$\\ce{HCl}$ is a strong acid (all ionized); acetic and hydrofluoric are each a weak acid (only a few ionized).`
       };
     }
   },
@@ -250,8 +250,8 @@ export const STAGES = [
     })(),
     hints: [
       'Look at the flask’s starting concentration and its pH reading.',
-      'Find [H₃O⁺] from the pH reading, then compare it to the starting acid concentration.',
-      'Percent ionization is [H₃O⁺] formed divided by starting acid concentration, written as a percent.'
+      'Find $[\\ce{H3O+}]$ from the pH reading, then compare it to the starting acid concentration.',
+      'Percent ionization is $[\\ce{H3O+}]$ formed divided by starting acid concentration, written as a percent.'
     ],
     check(state) {
       const v = entryNumber(state.table, 'pct');
@@ -260,7 +260,7 @@ export const STAGES = [
       if (pctOK(v, s.percent)) return { ok: true };
       const near = (x, tol = 0.04) => Math.abs(v - x) <= tol * Math.abs(x);
       if (near(s.pH)) return { ok: false, msg: `${fmt(s.pH, 2)} is the pH this flask reads; find the percent of acid ionized.` };
-      if (near(s.h)) return { ok: false, msg: 'That is the hydronium in mol/L; convert it to a percent of the starting acid.' };
+      if (near(s.h)) return { ok: false, msg: 'That is the hydronium in $\\text{mol}/\\text{L}$; convert it to a percent of the starting acid.' };
       if (near(s.ionized)) return { ok: false, msg: 'That is the ionized share as a fraction of 1; write it as a percent.' };
       return { ok: false, msg: `The flask holds ${concText(ACETIC.c)} acid at pH ${fmt(s.pH, 2)}; check your percent calculation.` };
     },
@@ -269,7 +269,7 @@ export const STAGES = [
       return {
         log: 'About 1.3 percent of the acetic acid had ionized.',
         title: 'Percent Ionization',
-        body: `A pH of ${fmt(s.pH, 2)} gives ${sci(s.h, 2)} M H₃O⁺ out of ${concText(ACETIC.c)} acid, so ${fmt(s.percent, 1)} percent is ionized.`
+        body: `A pH of ${fmt(s.pH, 2)} gives ${sci(s.h, 2)} M $\\ce{H3O+}$ out of ${concText(ACETIC.c)} acid, so ${fmt(s.percent, 1)} percent is ionized.`
       };
     }
   },
@@ -290,9 +290,9 @@ export const STAGES = [
     get reward() {
       const Ka = ACIDS.acetic.Ka;
       return {
-        log: 'H₃O⁺ times CH₃COO⁻ over CH₃COOH held at one number.',
+        log: '$\\ce{H3O+}$ times $\\ce{CH3COO-}$ over $\\ce{CH3COOH}$ held at one number.',
         title: 'The Acid Constant',
-        body: `[H₃O⁺][CH₃COO⁻] / [CH₃COOH] stayed at ${sci(Ka, 2)} in all three flasks, even though the percent ionized changed. That constant is the acid dissociation constant, Ka.`
+        body: `$\\frac{[\\ce{H3O+}][\\ce{CH3COO-}]}{[\\ce{CH3COOH}]}$ stayed at ${sci(Ka, 2)} in all three flasks, even though the percent ionized changed. That constant is the acid dissociation constant, $K_a$.`
       };
     }
   },
@@ -300,10 +300,10 @@ export const STAGES = [
   /* ---------------------------------------------------------------- 5 */
   {
     id: 's5-hard',
-    title: 'Finding pH from Ka',
+    title: 'Finding pH from $K_a$',
     briefing: {
       speaker: 'Vess',
-      body: 'Ka, the acid ionization constant, is the steady ratio [H₃O⁺][CH₃COO⁻] ÷ [CH₃COOH] from the last stage. Each ionized acetic acid molecule makes one H₃O⁺ and one CH₃COO⁻, so [H₃O⁺] = √(Ka × concentration).'
+      body: '$K_a$, the acid ionization constant, is the steady ratio $\\frac{[\\ce{H3O+}][\\ce{CH3COO-}]}{[\\ce{CH3COOH}]}$ from the last stage. Each ionized acetic acid molecule makes one $\\ce{H3O+}$ and one $\\ce{CH3COO-}$, so $[\\ce{H3O+}] = \\sqrt{K_a \\times \\text{concentration}}$.'
     },
     prompt: 'What is the pH of 0.15 M acetic acid, to two decimal places?',
     widget,
@@ -311,13 +311,13 @@ export const STAGES = [
     table: (() => {
       const f = flaskAt('f1', 40, 1, { solute: HARD, label: NAMES.acetic, w: 64, window: 24, meter: false, showCount: true });
       return phTable({
-        fixtures: [f.fixture, plaqueFixture('plate', 'Acetic acid', { x: 108, y: 16 }, ['Ka', sci(ACIDS.acetic.Ka, 2)], { w: 44 })]
+        fixtures: [f.fixture, plaqueFixture('plate', 'Acetic acid', { x: 108, y: 16 }, ['$K_a$', sci(ACIDS.acetic.Ka, 2)], { w: 44 })]
       }, { w: 140, h: 52 });
     })(),
     hints: [
-      'Look at the acid concentration on the flask and the Ka value on the plate.',
-      'Multiply Ka by 0.15 and take the square root to get [H₃O⁺].',
-      'Find [H₃O⁺] first, then turn it into a pH the way you did on the pH bench.'
+      'Look at the acid concentration on the flask and the $K_a$ value on the plate.',
+      'Multiply $K_a$ by 0.15 and take the square root to get $[\\ce{H3O+}]$.',
+      'Find $[\\ce{H3O+}]$ first, then turn it into a pH the way you did on the pH bench.'
     ],
     check(state) {
       const v = entryNumber(state.table, 'ph');
@@ -338,7 +338,7 @@ export const STAGES = [
       return {
         log: 'The constant gave the pH of a concentration no flask showed.',
         title: 'A New Concentration',
-        body: `With [H₃O⁺] = √(Ka × 0.15), [H₃O⁺] is ${sci(s.h, 2)} M and the pH is ${fmt(s.pH, 2)}.`
+        body: `With $[\\ce{H3O+}] = \\sqrt{K_a \\times 0.15}$, $[\\ce{H3O+}]$ is ${sci(s.h, 2)} M and the pH is ${fmt(s.pH, 2)}.`
       };
     }
   },
@@ -398,14 +398,14 @@ export const STAGES = [
     hints: [
       'Look at the three column readings on the expression board for the ammonia flasks.',
       'Compare the three numbers the expression board prints for each arrangement.',
-      'Look for the products over the reactant, just like Ka for an acid.'
+      'Look for the products over the reactant, just like $K_a$ for an acid.'
     ],
     check: rigCheck,
     get reward() {
       return {
-        log: 'NH₄⁺ times OH⁻ over NH₃ held at one number.',
+        log: '$\\ce{NH4+}$ times $\\ce{OH-}$ over $\\ce{NH3}$ held at one number.',
         title: 'The Base Constant',
-        body: `[NH₄⁺][OH⁻] / [NH₃] stayed at ${sci(BASES.nh3.Kb, 2)} in all three flasks. That constant is the base dissociation constant, Kb.`
+        body: `$\\frac{[\\ce{NH4+}][\\ce{OH-}]}{[\\ce{NH3}]}$ stayed at ${sci(BASES.nh3.Kb, 2)} in all three flasks. That constant is the base dissociation constant, $K_b$.`
       };
     }
   },
@@ -414,7 +414,7 @@ export const STAGES = [
   {
     id: 's8-pairs',
     title: 'Acid and Base Together',
-    prompt: 'Which combination of Ka and Kb is the same for every acid and its conjugate base?',
+    prompt: 'Which combination of $K_a$ and $K_b$ is the same for every acid and its conjugate base?',
     widget,
     table: (() => {
       const rig = rigParts('rig', { x: 75, y: 24 }, {
@@ -427,15 +427,15 @@ export const STAGES = [
       }, { w: 176, h: 46 });
     })(),
     hints: [
-      'Look at the Ka and Kb values printed in each column on the expression board.',
+      'Look at the $K_a$ and $K_b$ values printed in each column on the expression board.',
       'Compare the three numbers the expression board prints for each pair.',
-      'Look for an arrangement where a larger Ka pairs with a smaller Kb to give one constant.'
+      'Look for an arrangement where a larger $K_a$ pairs with a smaller $K_b$ to give one constant.'
     ],
     check: rigCheck,
     reward: {
-      log: 'Ka times Kb came to one number for every pair.',
-      title: 'Ka Times Kb',
-      body: `Ka × Kb equals ${sci(KW25, 2)}—the same Kw as for water. For any conjugate acid–base pair, Ka × Kb = Kw.`
+      log: '$K_a$ times $K_b$ came to one number for every pair.',
+      title: '$K_a$ Times $K_b$',
+      body: `$K_a \\times K_b$ equals ${sci(KW25, 2)}—the same $K_w$ as for water. For any conjugate acid–base pair, $K_a \\times K_b = K_w$.`
     }
   }
 ];
@@ -443,7 +443,7 @@ export const STAGES = [
 /** The quest's closing card, shown only where a quest has no story animation yet. */
 export const DEBRIEF = {
   title: 'Weak Acids and Bases',
-  body: 'Weak acids ionize only partly, so they have a higher pH than strong acids at the same concentration. Ka and Kb measure how far each one ionizes.'
+  body: 'Weak acids ionize only partly, so they have a higher pH than strong acids at the same concentration. $K_a$ and $K_b$ measure how far each one ionizes.'
 };
 
 const slotT = i => `slot:rig.t${i}`;

@@ -128,7 +128,7 @@ export const STAGES = [
     hints: [
       'Look at the ringed particle inside sodium-24 and the equation beneath the chart.',
       'Watch which particle changes and count the protons before and after.',
-      'A beta particle carries −1 charge and zero mass number, so balance both numbers.'
+      'A beta particle carries $-1$ charge and zero mass number, so balance both numbers.'
     ],
     check(state) {
       const pk = chartPick(state.table, 'chart');
@@ -152,7 +152,7 @@ export const STAGES = [
       pieces: [],
       fixtures: [
         ndecayFixture('grid', { x: 60, y: 34 }, { grids: [{ N0: 256, seed: 19, label: 'Cobalt-60' }], half: 5.27, unit: 'year', step: 1, bigStep: 5, max: 20, plot: 'count', rate: 3200, title: 'The source', parent: 'cobalt-60', daughter: 'nickel-60', emit: 'beta', w: 110, h: 56 }),
-        plaqueFixture('ref', 'Cobalt-60', { x: 136, y: 46 }, ['t½ 5.27 years'], { w: 24 })
+        plaqueFixture('ref', 'Cobalt-60', { x: 136, y: 46 }, ['$t_{1/2} = 5.27\\text{ years}$'], { w: 24 })
       ]
     }),
     foes: FOE,
@@ -182,7 +182,7 @@ export const STAGES = [
       pieces: [],
       fixtures: [
         nscaleFixture('scale', { x: 60, y: 31 }, { left: 'U235-fuel', right: 'U235-split', leftLabel: 'Uranium-235 + a neutron', rightLabel: 'Barium + krypton + 3 neutrons', showDiff: true, w: 108, h: 46 }),
-        plaqueFixture('ref', 'Mass as energy', { x: 135, y: 42 }, ['1 u = 931.5 MeV'], { w: 26 })
+        plaqueFixture('ref', 'Mass as energy', { x: 135, y: 42 }, ['$1\\text{ u} = 931.5\\text{ MeV}$'], { w: 26 })
       ]
     }),
     foes: FOE,
@@ -190,7 +190,7 @@ export const STAGES = [
     hints: [
       'Look at both pans and the mass difference on the balance.',
       'Find how much mass disappears when the nucleus splits.',
-      'Multiply the missing mass by 931.5 MeV/u, just as you did for helium-4.'
+      'Multiply the missing mass by $931.5\\text{ MeV/u}$, just as you did for helium-4.'
     ],
     check(state) {
       const v = entryNumber(state.table, 'mev');

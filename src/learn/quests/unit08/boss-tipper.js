@@ -80,7 +80,7 @@ const P3_MIX = [
 const P3_WAY = 'reverse';
 
 // Phase 4: N₂O₄ ⇌ 2 NO₂ at 298 K, 0.040 mol in 1 L, settled, then compressed.
-const P4 = { rxn: 'n2o4', mix: { N2O4: 0.04 }, V0: 1, T0: 298, axis: [-3, 4], unit: 0.0025, title: 'Vessel: N₂O₄ ⇌ 2 NO₂' };
+const P4 = { rxn: 'n2o4', mix: { N2O4: 0.04 }, V0: 1, T0: 298, axis: [-3, 4], unit: 0.0025, title: 'Vessel: $\\ce{N2O4 <=> 2 NO2}$' };
 const P4_VOL = { min: 0.5, max: 1, step: 0.25 };
 const P4_OPTIONS = ['Rises', 'Falls', 'No change', ' '];
 const P4_ANSWER = 2;
@@ -155,9 +155,9 @@ export const STAGES = [
   {
     id: 'p2-burner',
     title: 'Phase 2 · The Burner',
-    prompt: 'What is K for this vessel, rounded to two significant figures?',
+    prompt: 'What is $K$ for this vessel, rounded to two significant figures?',
     widget,
-    entry: { id: 'k', label: 'K', unit: '' },
+    entry: { id: 'k', label: '$K$', unit: '' },
     table: pansTable({
       fixtures: [ratioVessel('pans', { x: 38, y: 22 }, { system: 'so3', pans: P2_PAN, settled: true, w: 70, titles: ['The vessel at equilibrium'] })]
     }, { h: 46 }),
@@ -169,24 +169,24 @@ export const STAGES = [
     },
     hints: [
       'Look at the equilibrium bar heights and the balanced equation on the vessel.',
-      'Put product (SO₃) on top and reactants (SO₂, O₂) on the bottom.',
-      'Raise each substance to its equation coefficient: K = [SO₃]² ÷ ([SO₂]² × [O₂]).'
+      'Put product ($\\ce{SO3}$) on top and reactants ($\\ce{SO2}$, $\\ce{O2}$) on the bottom.',
+      'Raise each substance to its equation coefficient: $K = \\frac{[\\ce{SO3}]^2}{[\\ce{SO2}]^2[\\ce{O2}]}$.'
     ],
     check(state) {
       const v = entryNumber(state.table, 'k');
-      if (!Number.isFinite(v)) return { ok: false, notYet: true, msg: 'Type a number for K.' };
+      if (!Number.isFinite(v)) return { ok: false, notYet: true, msg: 'Type a number for $K$.' };
       const pan = vslRead(state.table, 'pans').pans[0];
       if (within(v, pan.K, P2_TOL)) return { ok: true };
       const sl = kSlips(SO, pan.eq);
-      const bars = `SO₂ at ${fmtNum(pan.eq.SO2, 3)}, O₂ at ${fmtNum(pan.eq.O2, 3)} and SO₃ at ${fmtNum(pan.eq.SO3, 3)} mol/L`;
-      if (within(v, sl.inverted, 0.05)) return { ok: false, msg: `That figure is below 1, yet the SO₃ bar is tallest (${bars})—put product SO₃ on top and reactants below.` };
-      if (within(v, sl.noPower, 0.05)) return { ok: false, msg: 'That counts each substance once—the 2 in front of SO₂ and SO₃ squares both.' };
-      return { ok: false, msg: `Check your math with ${bars}, using [SO₃]² ÷ ([SO₂]² × [O₂]).` };
+      const bars = `$\\ce{SO2}$ at ${fmtNum(pan.eq.SO2, 3)}, $\\ce{O2}$ at ${fmtNum(pan.eq.O2, 3)} and $\\ce{SO3}$ at ${fmtNum(pan.eq.SO3, 3)} mol/L`;
+      if (within(v, sl.inverted, 0.05)) return { ok: false, msg: `That figure is below 1, yet the SO₃ bar is tallest (${bars})—put product $\\ce{SO3}$ on top and reactants below.` };
+      if (within(v, sl.noPower, 0.05)) return { ok: false, msg: 'That counts each substance once—the 2 in front of $\\ce{SO2}$ and $\\ce{SO3}$ squares both.' };
+      return { ok: false, msg: `Check your math with ${bars}, using $\\frac{[\\ce{SO3}]^2}{[\\ce{SO2}]^2[\\ce{O2}]}$.` };
     },
     reward: {
-      log: 'K for 2 SO₂ + O₂ ⇌ 2 SO₃ came from the bars.',
-      title: 'K From a Vessel',
-      body: `Squaring SO₃ and SO₂ gave K = ${fmtNum(SO.K, 2)} at 1000 K. Every vessel of this reaction at this temperature reaches the same K at equilibrium.`
+      log: '$K$ for $\\ce{2 SO2 + O2 <=> 2 SO3}$ came from the bars.',
+      title: '$K$ From a Vessel',
+      body: `Squaring $\\ce{SO3}$ and $\\ce{SO2}$ gave $K = ${fmtNum(SO.K, 2)}$ at 1000 K. Every vessel of this reaction at this temperature reaches the same $K$ at equilibrium.`
     }
   },
 
@@ -208,9 +208,9 @@ export const STAGES = [
       intent: 'The Tipper draws a mixture from each of three vessels into its test vessel.'
     },
     hints: [
-      'Look at where the Q marker lands relative to the K line for each mixture.',
-      'Compare where the Q marker sits relative to the K line for each mixture.',
-      'To make more reactant (butane), Q must start above K.'
+      'Look at where the $Q$ marker lands relative to the $K$ line for each mixture.',
+      'Compare where the $Q$ marker sits relative to the $K$ line for each mixture.',
+      'To make more reactant (butane), $Q$ must start above $K$.'
     ],
     check(state) {
       const seat = pieceIn(state.table, 'tv.seat');
@@ -218,12 +218,12 @@ export const STAGES = [
       const c = P3_MIX.find(x => x.id === seat.id);
       if (wayOf(c) === P3_WAY) return { ok: true };
       const q = systemRatio(BUTANE, c.amounts);
-      return { ok: false, msg: `${c.label} has Q = ${fmtNum(q, 2)} against K = ${fmtNum(BUTANE.K, 2)}, so it ${q < BUTANE.K ? 'makes more isobutane' : 'does not change'}.` };
+      return { ok: false, msg: `${c.label} has $Q = ${fmtNum(q, 2)}$ against $K = ${fmtNum(BUTANE.K, 2)}$, so it ${q < BUTANE.K ? 'makes more isobutane' : 'does not change'}.` };
     },
     reward: {
-      log: 'The mixture with Q above K made more butane.',
-      title: 'Q Above K Moves Back',
-      body: `Mixture 1 had Q = ${fmtNum(systemRatio(BUTANE, P3_MIX[0].amounts), 2)} above K = ${fmtNum(BUTANE.K, 2)}, so it made more butane. Mixture 2 had Q = 1.0 (below K), making isobutane instead.`
+      log: 'The mixture with $Q$ above $K$ made more butane.',
+      title: '$Q$ Above $K$ Moves Back',
+      body: `Mixture 1 had $Q = ${fmtNum(systemRatio(BUTANE, P3_MIX[0].amounts), 2)}$ above $K = ${fmtNum(BUTANE.K, 2)}$, so it made more butane. Mixture 2 had $Q = 1.0$ (below $K$), making isobutane instead.`
     }
   },
 
@@ -231,12 +231,12 @@ export const STAGES = [
   {
     id: 'p4-squeeze',
     title: 'Phase 4 · The Squeeze',
-    prompt: 'After compressing the vessel, what happens to the amount of NO₂?',
+    prompt: 'After compressing the vessel, what happens to the amount of $\\ce{NO2}$?',
     widget,
     table: pansTable({
       fixtures: [
         stressVessel('v', { x: 52, y: 30 }, { ...P4, touch: true, answer: { target: 'ans', watch: 'NO2', higher: 1, same: 3, lower: 2 }, dials: { vol: { ...P4_VOL, value: P4_VOL.max } } }),
-        choiceFixture('ans', 'NO₂ amount', { x: 127, y: 40 }, { options: P4_OPTIONS, start: 4, w: 44, plates: [1, 2, 3] })
+        choiceFixture('ans', '$\\ce{NO2}$ amount', { x: 127, y: 40 }, { options: P4_OPTIONS, start: 4, w: 44, plates: [1, 2, 3] })
       ]
     }),
     foes: TIPPER_FOE,
@@ -246,14 +246,14 @@ export const STAGES = [
       intent: 'The Tipper presses on a sealed vessel of brown gas.'
     },
     hints: [
-      'Look at the NO₂ line and the Q/K scale after compressing the vessel.',
-      'Compare the NO₂ line with its dashed level from before, and watch Q against K.',
-      'Compressing shifts the gas toward the side with fewer molecules (N₂O₄).'
+      'Look at the $\\ce{NO2}$ line and the $Q/K$ scale after compressing the vessel.',
+      'Compare the $\\ce{NO2}$ line with its dashed level from before, and watch $Q$ against $K$.',
+      'Compressing shifts the gas toward the side with fewer molecules ($\\ce{N2O4}$).'
     ],
     check(state) {
       const t = state.table;
       const v = Math.round(dialValue(t, 'ans'));
-      if (v === 4) return { ok: false, notYet: true, msg: 'Choose on the graph or answer box where NO₂ will be at equilibrium.' };
+      if (v === 4) return { ok: false, notYet: true, msg: 'Choose on the graph or answer box where $\\ce{NO2}$ will be at equilibrium.' };
       const r = vesselRead(t, 'v');
       if (!r.changed) return { ok: false, msg: 'The piston has not moved yet: drag the amber piston down to compress the vessel first.' };
       if (v === P4_ANSWER) return { ok: true };
@@ -261,9 +261,9 @@ export const STAGES = [
       return { ok: false, msg: `At ${r.res.post.V} L, the NO₂ line reads ${r.now.n.NO2.toFixed(4)} mol now and stood at ${r.base.n.NO2.toFixed(4)} mol before.` };
     },
     reward: {
-      log: 'Compressing the vessel left less NO₂.',
+      log: 'Compressing the vessel left less $\\ce{NO2}$.',
       title: 'Which Side Has Fewer Molecules',
-      body: 'Compressing raised both pressures and put Q above K, so the vessel shifted toward N₂O₄ (fewer gas molecules) and NO₂ fell.'
+      body: 'Compressing raised both pressures and put $Q$ above $K$, so the vessel shifted toward $\\ce{N2O4}$ (fewer gas molecules) and $\\ce{NO2}$ fell.'
     }
   },
 
@@ -271,40 +271,40 @@ export const STAGES = [
   {
     id: 'p5-feed',
     title: 'Phase 5 · The Feed',
-    prompt: 'What is the equilibrium concentration of HI, in mol/L?',
+    prompt: 'What is the equilibrium concentration of $\\ce{HI}$, in mol/L?',
     widget,
-    entry: { id: 'hi', label: 'HI at equilibrium', unit: 'M' },
+    entry: { id: 'hi', label: '$\\ce{HI}$ at equilibrium', unit: 'M' },
     table: pansTable({
       fixtures: [
         barsFixture('bars', { x: 42, y: 28 }, { species: iceColumns(HI.species, P5_START), K: HI.K, max: 1.5, title: 'Vessel', w: 62, h: 42 }),
-        plaqueFixture('plate', 'Vessel', { x: 116, y: 40 }, [HI.eq, `K = ${HI.K} at ${HI.T} K`, `start: ${conc(P5_START['H₂'])} M H₂, ${conc(P5_START['I₂'])} M I₂`], { w: 62 })
+        plaqueFixture('plate', 'Vessel', { x: 116, y: 40 }, ['$\\ce{H2 + I2 <=> 2 HI}$', `$K = ${HI.K}$ at ${HI.T} K`, `start: ${conc(P5_START['H₂'])} M $\\ce{H2}$, ${conc(P5_START['I₂'])} M $\\ce{I2}$`], { w: 62 })
       ]
     }),
     foes: TIPPER_FOE,
     encounter: {
       species: 'the tipper',
       act: 'Commit Amount',
-      intent: 'The Tipper feeds a vessel with equal amounts of H₂ and I₂.'
+      intent: 'The Tipper feeds a vessel with equal amounts of $\\ce{H2}$ and $\\ce{I2}$.'
     },
     hints: [
-      'Look at the starting amounts and K = 54 on the plate alongside the equilibrium bars.',
-      'Compare the equilibrium bars with the dashed start marks, and read K = 54 on the plate.',
-      'Use K = (2x)² ÷ (0.80 − x)² = 54, take the square root of both sides, then double x for [HI].'
+      'Look at the starting amounts and $K = 54$ on the plate alongside the equilibrium bars.',
+      'Compare the equilibrium bars with the dashed start marks, and read $K = 54$ on the plate.',
+      'Use $K = \\frac{(2x)^2}{(0.80 - x)^2} = 54$, take the square root of both sides, then double $x$ for $[\\ce{HI}]$.'
     ],
     check(state) {
       const v = entryNumber(state.table, 'hi');
       if (!(v > 0)) return { ok: false, notYet: true, msg: 'Type the concentration in the box.' };
       const want = P5_ICE.amounts.HI;
       if (within(v, want, P5_TOL)) return { ok: true };
-      if (within(v, P5_ICE.x, 0.03)) return { ok: false, msg: `${sig3(v)} M is x, and the equilibrium HI bar stands at twice ${sig3(v)} (2x).` };
-      if (within(v, 2 * Math.min(...Object.values(P5_START)), 0.02)) return { ok: false, msg: `${sig3(v)} M counts all the H₂ as used up, yet the equilibrium H₂ bar stays above zero.` };
-      return { ok: false, msg: v > want ? `The HI bar ends lower than ${sig3(v)}.` : `The HI bar ends higher than ${sig3(v)}.` };
+      if (within(v, P5_ICE.x, 0.03)) return { ok: false, msg: `${sig3(v)} M is $x$, and the equilibrium $\\ce{HI}$ bar stands at twice ${sig3(v)} ($2x$).` };
+      if (within(v, 2 * Math.min(...Object.values(P5_START)), 0.02)) return { ok: false, msg: `${sig3(v)} M counts all the H₂ as used up, yet the equilibrium $\\ce{H2}$ bar stays above zero.` };
+      return { ok: false, msg: v > want ? `The $\\ce{HI}$ bar ends lower than ${sig3(v)}.` : `The $\\ce{HI}$ bar ends higher than ${sig3(v)}.` };
     },
     get reward() {
       return {
         log: 'Equal starts gave a square-root equation that matched the bars.',
         title: 'Equal Starts',
-        body: `With equal 0.80 M starts, taking the square root gives 2x ÷ (0.80 − x) = √54, so x = ${sig3(P5_ICE.x)} M and [HI] = ${sig3(P5_ICE.amounts.HI)} M.`
+        body: `With equal 0.80 M starts, taking the square root gives $\\frac{2x}{0.80 - x} = \\sqrt{54}$, so $x = ${sig3(P5_ICE.x)}\\text{ M}$ and $[\\ce{HI}] = ${sig3(P5_ICE.amounts.HI)}\\text{ M}$.`
       };
     }
   }
@@ -331,7 +331,7 @@ export const DEBRIEF = {
     },
     {
       heading: 'Why It Is Worth It',
-      body: 'Every phase asked a vessel the same kind of question: is it at equilibrium, what is its K, which way will it go, how does it answer a change, how much is left. That was enough to read the machine.'
+      body: 'Every phase asked a vessel the same kind of question: is it at equilibrium, what is its $K$, which way will it go, how does it answer a change, how much is left. That was enough to read the machine.'
     },
     {
       heading: 'Next',

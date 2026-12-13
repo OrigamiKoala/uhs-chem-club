@@ -60,7 +60,7 @@ export const STAGES = [
     id: 'p1-rate',
     title: 'Phase 1 · Tower Surge',
     prompt: 'What is the average rate of consumption between 5 s and 15 s?',
-    entry: { id: 'rate', label: 'Average rate (5–15 s)', unit: 'mol/(L·s)' },
+    entry: { id: 'rate', label: 'Average rate (5–15 s)', unit: '$\\text{mol}/(\\text{L}\\cdot\\text{s})$' },
     widget,
     table: rateTable({
       fixtures: [
@@ -87,7 +87,7 @@ export const STAGES = [
     encounter: {
       species: 'the flare',
       act: 'Measure Surge',
-      intent: 'The Flare vents fuel from 0.50 mol/L at 5 s to 0.20 mol/L at 15 s.'
+      intent: 'The Flare vents fuel from $0.50\\text{ mol}/\\text{L}$ at 5 s to $0.20\\text{ mol}/\\text{L}$ at 15 s.'
     },
     hints: [
       'Find the two marked points on the curve.',
@@ -96,16 +96,16 @@ export const STAGES = [
     ],
     check(state) {
       const val = entryNumber(state.table, 'rate');
-      if (Number.isNaN(val)) return { ok: false, notYet: true, msg: 'Enter the average rate in mol/(L·s).' };
-      if (Math.abs(val - 0.30) < 0.01) return { ok: false, msg: '0.30 mol/L is the total drop, not divided by the 10 s interval.' };
+      if (Number.isNaN(val)) return { ok: false, notYet: true, msg: 'Enter the average rate in $\\text{mol}/(\\text{L}\\cdot\\text{s})$.' };
+      if (Math.abs(val - 0.30) < 0.01) return { ok: false, msg: '$0.30\\text{ mol}/\\text{L}$ is the total drop, not divided by the 10 s interval.' };
       if (Math.abs(val - 0.02) < 0.002) return { ok: false, msg: 'Dividing by 15 s uses the clock reading instead of the 10 s span from 5 s to 15 s.' };
       if (Math.abs(val - p1.answer) > 0.002) return { ok: false, msg: 'Divide the concentration drop between 5 s and 15 s by the time elapsed.' };
       return { ok: true };
     },
     reward: {
-      log: 'Phase 1 surge rate = 0.030 mol/(L·s).',
+      log: 'Phase 1 surge rate $= 0.030\\text{ mol}/(\\text{L}\\cdot\\text{s})$.',
       title: 'Surge Measured',
-      body: 'From 5 s to 15 s, concentration fell by 0.30 mol/L in 10 s, giving 0.030 mol/(L·s).'
+      body: 'From 5 s to 15 s, concentration fell by $0.30\\text{ mol}/\\text{L}$ in 10 s, giving $0.030\\text{ mol}/(\\text{L}\\cdot\\text{s})$.'
     }
   },
 
@@ -148,14 +148,14 @@ export const STAGES = [
       const oA = Math.round(state.table.fixtures.board?.dials?.o0?.value ?? 0);
       const oB = Math.round(state.table.fixtures.board?.dials?.o1?.value ?? 0);
       if (oA === 0 && oB === 0) return { ok: false, notYet: true, msg: 'Set the orders of A and B on the Rate law board.' };
-      if (oA !== p2.orders.A) return { ok: false, msg: 'Check the run pair in the log where only [A] changes.' };
-      if (oB !== p2.orders.B) return { ok: false, msg: 'Check the run pair in the log where only [B] changes.' };
+      if (oA !== p2.orders.A) return { ok: false, msg: 'Check the run pair in the log where only $[\\ce{A}]$ changes.' };
+      if (oB !== p2.orders.B) return { ok: false, msg: 'Check the run pair in the log where only $[\\ce{B}]$ changes.' };
       return { ok: true };
     },
     reward: {
-      log: 'Phase 2 rate law is rate = k[A]²[B].',
+      log: 'Phase 2 rate law is $\\text{rate} = k[\\ce{A}]^2[\\ce{B}]$.',
       title: 'Manifold Orders Locked',
-      body: 'Doubling [A] quadrupled the rate (order 2) and doubling [B] doubled it (order 1).'
+      body: 'Doubling $[\\ce{A}]$ quadrupled the rate (order 2) and doubling $[\\ce{B}]$ doubled it (order 1).'
     }
   },
 
@@ -201,7 +201,7 @@ export const STAGES = [
     reward: {
       log: 'Phase 3 remaining fraction after 4 half-lives = 0.0625.',
       title: 'Core Timed',
-      body: 'Four 12 s half-lives leave (½)⁴ = 1/16 = 0.0625 of the starting fuel.'
+      body: 'Four 12 s half-lives leave $(\\frac{1}{2})^4 = \\frac{1}{16} = 0.0625$ of the starting fuel.'
     }
   },
 
@@ -210,7 +210,7 @@ export const STAGES = [
     id: 'p4-barrier',
     title: 'Phase 4 · Ignition Barrier',
     prompt: 'What is the forward activation energy of the flare ignition?',
-    entry: { id: 'ea', label: 'Forward Ea', unit: 'kJ/mol' },
+    entry: { id: 'ea', label: 'Forward $E_a$', unit: '$\\text{kJ}/\\text{mol}$' },
     widget,
     table: rateTable({
       fixtures: [
@@ -229,7 +229,7 @@ export const STAGES = [
     encounter: {
       species: 'the flare',
       act: 'Measure Barrier',
-      intent: 'The Flare holds reactants at 35 kJ/mol behind a 115 kJ/mol peak.'
+      intent: 'The Flare holds reactants at $35\\text{ kJ}/\\text{mol}$ behind a $115\\text{ kJ}/\\text{mol}$ peak.'
     },
     hints: [
       'Read the reactants level and the peak level from the dashed lines.',
@@ -238,16 +238,16 @@ export const STAGES = [
     ],
     check(state) {
       const val = entryNumber(state.table, 'ea');
-      if (Number.isNaN(val)) return { ok: false, notYet: true, msg: 'Enter the forward activation energy in kJ/mol.' };
-      if (Math.abs(val - 100) < 0.5) return { ok: false, msg: '100 kJ/mol is the reverse climb from the products level up to the peak.' };
-      if (Math.abs(val - 115) < 0.5) return { ok: false, msg: '115 kJ/mol is the peak height from zero; start from the reactants level instead.' };
+      if (Number.isNaN(val)) return { ok: false, notYet: true, msg: 'Enter the forward activation energy in $\\text{kJ}/\\text{mol}$.' };
+      if (Math.abs(val - 100) < 0.5) return { ok: false, msg: '$100\\text{ kJ}/\\text{mol}$ is the reverse climb from the products level up to the peak.' };
+      if (Math.abs(val - 115) < 0.5) return { ok: false, msg: '$115\\text{ kJ}/\\text{mol}$ is the peak height from zero; start from the reactants level instead.' };
       if (Math.abs(val - p4.answer) > 0.5) return { ok: false, msg: 'Compare the reactants level and the transition state peak on the profile.' };
       return { ok: true };
     },
     reward: {
-      log: 'Phase 4 forward Ea = 80 kJ/mol.',
+      log: 'Phase 4 forward $E_a = 80\\text{ kJ}/\\text{mol}$.',
       title: 'Barrier Measured',
-      body: 'Climbing from reactants at 35 kJ/mol to the peak at 115 kJ/mol requires 80 kJ/mol.'
+      body: 'Climbing from reactants at $35\\text{ kJ}/\\text{mol}$ to the peak at $115\\text{ kJ}/\\text{mol}$ requires $80\\text{ kJ}/\\text{mol}$.'
     }
   },
 
@@ -260,15 +260,15 @@ export const STAGES = [
     widget,
     table: rateTable({
       pieces: [
-        stmt('mech1', '1 (slow): X + Y → XY; 2 (fast): XY + X → Z', { x: 96, y: 8 }),
-        stmt('mech2', '1 (fast): 2 X ⇌ X₂; 2 (slow): X₂ + Y → Z', { x: 96, y: 23 }),
-        stmt('mech3', '1 (slow): X + X → X₂; 2 (fast): X₂ + Y → Z', { x: 96, y: 38 }),
-        stmt('mech4', '1 (fast): 2 Y ⇌ Y₂; 2 (slow): X + Y₂ → Z', { x: 96, y: 53 })
+        stmt('mech1', '1 (slow): $\\ce{X + Y -> XY}$; 2 (fast): $\\ce{XY + X -> Z}$', { x: 96, y: 8 }),
+        stmt('mech2', '1 (fast): $\\ce{2 X <=> X2}$; 2 (slow): $\\ce{X2 + Y -> Z}$', { x: 96, y: 23 }),
+        stmt('mech3', '1 (slow): $\\ce{X + X -> X2}$; 2 (fast): $\\ce{X2 + Y -> Z}$', { x: 96, y: 38 }),
+        stmt('mech4', '1 (fast): $\\ce{2 Y <=> Y2}$; 2 (slow): $\\ce{X + Y2 -> Z}$', { x: 96, y: 53 })
       ],
       fixtures: [
         plaqueFixture('obs', p5.species, { x: 34, y: 20 }, [
           `Measured: ${p5.measuredLaw}`,
-          'Overall: 2 X + Y → Z'
+          'Overall: $\\ce{2 X + Y -> Z}$'
         ], { w: 56 })
       ],
       zones: {
@@ -279,7 +279,7 @@ export const STAGES = [
     encounter: {
       species: 'the flare',
       act: 'Shut Down',
-      intent: 'The Flare additive follows rate = k[X]²[Y].'
+      intent: 'The Flare additive follows $\\text{rate} = k[\\ce{X}]^2[\\ce{Y}]$.'
     },
     hints: [
       'Read the measured rate law on the plate.',
@@ -289,15 +289,15 @@ export const STAGES = [
     check(state) {
       const card = Object.values(state.table.pieces).find(p => p.zone === 'slot:ans');
       if (!card) return { ok: false, notYet: true, msg: 'Choose a mechanism.' };
-      if (card.id === 'mech1') return { ok: false, msg: 'A slow Step 1 of X + Y gives rate = k[X][Y], first order in X.' };
-      if (card.id === 'mech3') return { ok: false, msg: 'A slow Step 1 of 2 X gives rate = k[X]², which has no [Y] dependence.' };
-      if (card.id === 'mech4') return { ok: false, msg: 'Fast 2 Y ⇌ Y₂ followed by slow X + Y₂ gives rate = k[X][Y]², not k[X]²[Y].' };
+      if (card.id === 'mech1') return { ok: false, msg: 'A slow Step 1 of $\\ce{X + Y}$ gives $\\text{rate} = k[\\ce{X}][\\ce{Y}]$, first order in X.' };
+      if (card.id === 'mech3') return { ok: false, msg: 'A slow Step 1 of $2\\text{ }\\ce{X}$ gives $\\text{rate} = k[\\ce{X}]^2$, which has no $[\\ce{Y}]$ dependence.' };
+      if (card.id === 'mech4') return { ok: false, msg: 'Fast $\\ce{2 Y <=> Y2}$ followed by slow $\\ce{X + Y2}$ gives $\\text{rate} = k[\\ce{X}][\\ce{Y}]^2$, not $k[\\ce{X}]^2[\\ce{Y}]$.' };
       return { ok: true };
     },
     reward: {
-      log: 'Phase 5 pre-equilibrium mechanism matches rate = k[X]²[Y].',
+      log: 'Phase 5 pre-equilibrium mechanism matches $\\text{rate} = k[\\ce{X}]^2[\\ce{Y}]$.',
       title: 'The Flare Halted',
-      body: 'Pre-equilibrium 2 X ⇌ X₂ followed by slow X₂ + Y → Z matches rate = k[X]²[Y] and shuts down the flare.'
+      body: 'Pre-equilibrium $\\ce{2 X <=> X2}$ followed by slow $\\ce{X2 + Y -> Z}$ matches $\\text{rate} = k[\\ce{X}]^2[\\ce{Y}]$ and shuts down the flare.'
     }
   }
 ];

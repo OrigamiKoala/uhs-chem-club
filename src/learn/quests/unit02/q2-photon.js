@@ -337,23 +337,23 @@ export const STAGES = [
     const want = photon - ASKED.work;
     const workedPhoton = H * WORKED.hz14 * 1e14 / 1e-19;
     const data = plaque('data', 'Violet light on sodium', { x: 119, y: 22 }, [
-      `Frequency: ${ASKED.hz14.toFixed(1)} × 10¹⁴ each second`,
-      'Planck\'s constant: h = 6.6 × 10⁻³⁴ J s',
-      `Sodium's work function: ${ASKED.work.toFixed(1)} × 10⁻¹⁹ J`
+      `Frequency: $${ASKED.hz14.toFixed(1)} \\times 10^{14}$ each second`,
+      'Planck\'s constant: $h = 6.6 \\times 10^{-34}\\text{ J}\\cdot\\text{s}$',
+      `Sodium's work function: $${ASKED.work.toFixed(1)} \\times 10^{-19}\\text{ J}$`
     ], { w: 60, h: 30 });
     return {
       title: 'Energy of the Electron',
       briefing: {
         speaker: SPEAKER,
-        body: 'A photon\'s energy is E_photon = h × frequency, in joules (J), where h is Planck\'s constant, 6.6 × 10⁻³⁴ J·s. The freed electron keeps what is left after the work function W as kinetic energy (energy of motion): KE_electron = E_photon − W.',
+        body: 'A photon\'s energy is $E_{\\text{photon}} = h \\times \\text{frequency}$, in joules (J), where $h$ is Planck\'s constant, $6.6 \\times 10^{-34}\\text{ J}\\cdot\\text{s}$. The freed electron keeps what is left after the work function $W$ as kinetic energy (energy of motion): $KE_{\\text{electron}} = E_{\\text{photon}} - W$.',
         worked: [
-          `Light of ${WORKED.hz14.toFixed(1)} × 10¹⁴ /s on ${WORKED.metal} (W = ${WORKED.work.toFixed(1)} × 10⁻¹⁹ J)`,
-          `E_photon = 6.6 × 10⁻³⁴ × ${WORKED.hz14.toFixed(1)} × 10¹⁴ = ${workedPhoton.toFixed(1)} × 10⁻¹⁹ J`,
-          `KE_electron = ${workedPhoton.toFixed(1)} − ${WORKED.work.toFixed(1)} = ${(Number(workedPhoton.toFixed(1)) - WORKED.work).toFixed(1)} × 10⁻¹⁹ J`
+          `Light of $${WORKED.hz14.toFixed(1)} \\times 10^{14}\\text{ s}^{-1}$ on ${WORKED.metal} ($W = ${WORKED.work.toFixed(1)} \\times 10^{-19}\\text{ J}$)`,
+          `$E_{\\text{photon}} = 6.6 \\times 10^{-34} \\times ${WORKED.hz14.toFixed(1)} \\times 10^{14} = ${workedPhoton.toFixed(1)} \\times 10^{-19}\\text{ J}$`,
+          `$KE_{\\text{electron}} = ${workedPhoton.toFixed(1)} - ${WORKED.work.toFixed(1)} = ${(Number(workedPhoton.toFixed(1)) - WORKED.work).toFixed(1)} \\times 10^{-19}\\text{ J}$`
         ]
       },
       prompt: 'How much kinetic energy does the fastest electron leave the sodium plate with?',
-      entry: { id: 'ans', label: 'Kinetic energy', unit: '× 10⁻¹⁹ J' },
+      entry: { id: 'ans', label: 'Kinetic energy', unit: '$\\times 10^{-19}\\text{ J}$' },
       widget,
       table: opticsTable({
         pieces: [
@@ -371,15 +371,15 @@ export const STAGES = [
       ],
       check(state) {
         const v = entryNumber(state.table, 'ans');
-        if (!(v > 0)) return { ok: false, notYet: true, msg: 'Type the kinetic energy in units of 10⁻¹⁹ J.' };
+        if (!(v > 0)) return { ok: false, notYet: true, msg: 'Type the kinetic energy in units of $10^{-19}\\text{ J}$.' };
         if (Math.abs(v - want) <= 0.15) return { ok: true };
         if (v >= photon - 0.15) return { ok: false, msg: 'That is at least the whole energy of one violet photon, with nothing taken off for the work function.' };
-        return { ok: false, msg: `One violet photon's energy less ${ASKED.work.toFixed(1)} × 10⁻¹⁹ J does not come to that.` };
+        return { ok: false, msg: `One violet photon's energy less $${ASKED.work.toFixed(1)} \\times 10^{-19}\\text{ J}$ does not come to that.` };
       },
       reward: {
         log: 'Photon energy minus work function is the electron\'s kinetic energy.',
         title: 'Photon Energy',
-        body: `One violet photon carries ${photon.toFixed(1)} × 10⁻¹⁹ J. Sodium's work function takes ${ASKED.work.toFixed(1)} × 10⁻¹⁹ J of it, and the electron keeps ${want.toFixed(1)} × 10⁻¹⁹ J as kinetic energy.`,
+        body: `One violet photon carries $${photon.toFixed(1)} \\times 10^{-19}\\text{ J}$. Sodium's work function takes $${ASKED.work.toFixed(1)} \\times 10^{-19}\\text{ J}$ of it, and the electron keeps $${want.toFixed(1)} \\times 10^{-19}\\text{ J}$ as kinetic energy.`,
         last: true
       }
     };

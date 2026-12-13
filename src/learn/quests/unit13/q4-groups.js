@@ -81,7 +81,7 @@ export const STAGES = [
     return {
       id: 's1-oh',
       title: 'One Atom Changed',
-      briefing: { speaker: SPEAKER, body: 'Both drums hold carbon chains with small reactive parts called functional groups. First compare two isomers of C₂H₆O: ethanol and methoxymethane.' },
+      briefing: { speaker: SPEAKER, body: 'Both drums hold carbon chains with small reactive parts called functional groups. First compare two isomers of $\\ce{C2H6O}$: ethanol and methoxymethane.' },
       prompt: 'Which part of ethanol pulls nearby molecules together much more strongly than methoxymethane does?',
       widget,
       table: thornTable({
@@ -92,7 +92,7 @@ export const STAGES = [
       hints: [
         'Compare the boiling points and dashed attraction lines in the window for ethanol and methoxymethane.',
         'Look at which atoms in ethanol connect with dashed lines to the neighboring molecule.',
-        'A strong hydrogen bond forms between an –OH hydrogen on one molecule and an oxygen on the next.'
+        'A strong hydrogen bond forms between an $\\ce{-OH}$ hydrogen on one molecule and an oxygen on the next.'
       ],
       check(state) {
         const r = molRead(state.table, 'mol');
@@ -100,12 +100,12 @@ export const STAGES = [
         const testedBoth = resultOf(state.table, 'c-eth', 'heat') !== undefined && resultOf(state.table, 'c-mom', 'heat') !== undefined;
         if (!testedBoth) return { ok: false, msg: 'Heat both ethanol and methoxymethane first so you can compare them.' };
         if (r.picked === 'ho' || r.picked === 'o') return { ok: true };
-        return { ok: false, msg: 'Methoxymethane has CH₃ groups too, yet it boiled at −24.8 °C.' };
+        return { ok: false, msg: 'Methoxymethane has $\\ce{CH3}$ groups too, yet it boiled at $-24.8\\,^\\circ\\text{C}$.' };
       },
       reward: {
-        log: 'The –OH group: ethanol is an alcohol.',
+        log: 'The $\\ce{-OH}$ group: ethanol is an alcohol.',
         title: 'Alcohol',
-        body: 'The –OH group: its hydrogen attracts the next molecule\'s oxygen in a hydrogen bond. A carbon chain with an –OH group is an alcohol, and –OH is its functional group.'
+        body: 'The $\\ce{-OH}$ group: its hydrogen attracts the next molecule\'s oxygen in a hydrogen bond. A carbon chain with an $\\ce{-OH}$ group is an alcohol, and $\\ce{-OH}$ is its functional group.'
       }
     };
   })(),
@@ -116,8 +116,8 @@ export const STAGES = [
     title: 'Is It a Base',
     choice: { slot: 'guess', options: ['g-up', 'g-seven', 'g-down'] },
     predict: true,
-    briefing: { speaker: SPEAKER, body: 'On the pH scale, 7 is neutral, above 7 is basic, and below 7 is acidic. Sodium hydroxide (NaOH) releases OH⁻ ions and raises pH above 7.' },
-    prompt: 'Sodium hydroxide makes water basic: what do you expect ethanol, with its –OH group, to do to the pH of water?',
+    briefing: { speaker: SPEAKER, body: 'On the pH scale, 7 is neutral, above 7 is basic, and below 7 is acidic. Sodium hydroxide ($\\ce{NaOH}$) releases $\\ce{OH-}$ ions and raises pH above 7.' },
+    prompt: 'Sodium hydroxide makes water basic: what do you expect ethanol, with its $\\ce{-OH}$ group, to do to the pH of water?',
     widget,
     table: thornTable({
       pieces: [
@@ -125,12 +125,12 @@ export const STAGES = [
         note('g-seven', 'Leaves it at 7', { x: 30, y: 33 }),
         note('g-down', 'Lowers it below 7', { x: 30, y: 52 })
       ],
-      fixtures: [tleadFixture('lead', { x: 112, y: 44 }, { scene: 'naoh-dissolves', title: 'Reference', caption: 'Sodium hydroxide in water: Na⁺ and OH⁻ separate.', w: 62, h: 30 })],
+      fixtures: [tleadFixture('lead', { x: 112, y: 44 }, { scene: 'naoh-dissolves', title: 'Reference', caption: 'Sodium hydroxide in water: $\\ce{Na+}$ and $\\ce{OH-}$ separate.', w: 62, h: 30 })],
       zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 112, y: 14 }, size: { w: 54, h: 18 } }] }
     }),
     hints: [
-      'The picture shows sodium hydroxide splitting into free Na⁺ and OH⁻ ions in water.',
-      'Compare how OH⁻ is held in ionic NaOH with how ethanol\'s –OH is bonded to carbon.',
+      'The picture shows sodium hydroxide splitting into free $\\ce{Na+}$ and $\\ce{OH-}$ ions in water.',
+      'Compare how $\\ce{OH-}$ is held in ionic $\\ce{NaOH}$ with how ethanol\'s $\\ce{-OH}$ is bonded to carbon.',
       'Make your best prediction — you will measure both with the pH meter next.'
     ],
     check(state) {
@@ -160,8 +160,8 @@ export const STAGES = [
       }),
       hints: [
         'Watch the pH meter and the water window for both sodium hydroxide and ethanol.',
-        'Compare what happens to NaOH in water with what happens to ethanol.',
-        'A base raises pH by releasing free OH⁻ ions, so check whether ethanol releases any.'
+        'Compare what happens to $\\ce{NaOH}$ in water with what happens to ethanol.',
+        'A base raises pH by releasing free $\\ce{OH-}$ ions, so check whether ethanol releases any.'
       ],
       check(state) {
         const pick = chosenIndex(state.table, 'ans');
@@ -176,7 +176,7 @@ export const STAGES = [
         return {
           log: 'Ethanol left the pH at 7.',
           title: 'Not Hydroxide',
-          body: `It leaves the pH at 7${g ? ` (you predicted ${g})` : ''}. Ethanol's –OH is held to carbon by a covalent bond, so it stays attached instead of breaking off as OH⁻.`
+          body: `It leaves the pH at 7${g ? ` (you predicted ${g})` : ''}. Ethanol's $\\ce{-OH}$ is held to carbon by a covalent bond, so it stays attached instead of breaking off as $\\ce{OH-}$.`
         };
       }
     };
@@ -188,7 +188,7 @@ export const STAGES = [
     return {
       id: 's4-poor',
       title: 'Short of Electrons',
-      briefing: { speaker: SPEAKER, body: 'Oxygen pulls shared electrons much more strongly than carbon does (higher electronegativity), so C=O electrons sit closer to oxygen. Propanone (acetone) has a C=O bond.' },
+      briefing: { speaker: SPEAKER, body: 'Oxygen pulls shared electrons much more strongly than carbon does (higher electronegativity), so $\\ce{C=O}$ electrons sit closer to oxygen. Propanone (acetone) has a $\\ce{C=O}$ bond.' },
       prompt: 'Which atom of propanone is the electron-poor site?',
       widget,
       table: thornTable({
@@ -204,13 +204,13 @@ export const STAGES = [
         const r = molRead(state.table, 'mol');
         if (!r.picked) return { ok: false, notYet: true, msg: 'Tap an atom.' };
         if (r.picked === 'c') return { ok: true };
-        if (r.picked === 'o') return { ok: false, msg: 'Both C=O electron pairs sit close to oxygen, making oxygen electron-rich.' };
+        if (r.picked === 'o') return { ok: false, msg: 'Both $\\ce{C=O}$ electron pairs sit close to oxygen, making oxygen electron-rich.' };
         return { ok: false, msg: 'Two carbons pull electrons equally, so the pair between them sits right in the middle.' };
       },
       reward: {
-        log: 'The carbon of C=O is electron-poor.',
+        log: 'The carbon of $\\ce{C=O}$ is electron-poor.',
         title: 'The Carbonyl Group',
-        body: 'The carbon bonded to oxygen: both C=O electron pairs sit closer to oxygen, leaving that carbon short of electrons. A carbon double-bonded to oxygen is called a carbonyl group.'
+        body: 'The carbon bonded to oxygen: both $\\ce{C=O}$ electron pairs sit closer to oxygen, leaving that carbon short of electrons. A carbon double-bonded to oxygen is called a carbonyl group.'
       }
     };
   })(),
@@ -225,9 +225,9 @@ export const STAGES = [
       widget,
       table: thornTable({
         pieces: [
-          tcard('c-eth', 'ethanol', { x: 14, y: 8 }, { text: 'A: CH₃CH₂OH' }),
-          tcard('c-prop', 'propanone', { x: 14, y: 22.5 }, { text: 'B: CH₃COCH₃' }),
-          tcard('c-acid', 'ethanoic', { x: 14, y: 37 }, { text: 'C: CH₃COOH' })
+          tcard('c-eth', 'ethanol', { x: 14, y: 8 }, { text: 'A: $\\ce{CH3CH2OH}$' }),
+          tcard('c-prop', 'propanone', { x: 14, y: 22.5 }, { text: 'B: $\\ce{CH3COCH3}$' }),
+          tcard('c-acid', 'ethanoic', { x: 14, y: 37 }, { text: 'C: $\\ce{CH3COOH}$' })
         ],
         fixtures: [T.fixture],
         zones: { slots: [T.slot, { id: 'acid', label: 'Answer: The acid', at: { x: 22, y: 52 }, size: { w: 42, h: 14 } }] }
@@ -235,7 +235,7 @@ export const STAGES = [
       hints: [
         'Watch the pH meter and the water window for each of the three clear liquids.',
         'Compare the three pH readings and see which molecule hands off a proton in the window.',
-        'An acid gives a proton (H⁺) to water and lowers the pH below 7.'
+        'An acid gives a proton ($\\ce{H+}$) to water and lowers the pH below 7.'
       ],
       check(state) {
         const card = inSlot(state, 'acid');
@@ -246,9 +246,9 @@ export const STAGES = [
         return { ok: false, msg: `That liquid read pH ${seen.toFixed(1)}, not acidic.` };
       },
       reward: {
-        log: 'Ethanoic acid: –COOH gave a proton to water.',
+        log: 'Ethanoic acid: $\\ce{-COOH}$ gave a proton to water.',
         title: 'Carboxylic Acid',
-        body: `Sample C (ethanoic acid), pH ${phOf('ethanoic').toFixed(1)}: its –COOH group gave a proton (H⁺) to water. A molecule with a –COOH group is a carboxylic acid.`
+        body: `Sample C (ethanoic acid), pH ${phOf('ethanoic').toFixed(1)}: its $\\ce{-COOH}$ group gave a proton ($\\ce{H+}$) to water. A molecule with a $\\ce{-COOH}$ group is a carboxylic acid.`
       }
     };
   })(),
@@ -263,13 +263,13 @@ export const STAGES = [
     hints: [
       'Look at the highlighted spare pair on the lower oxygen and the bonds around the middle carbon.',
       'Check which atom has its shared electron pairs pulled away toward oxygen.',
-      'Carbon can only hold four bonds, so it can accept a new pair only if its C=O pair shifts onto the other oxygen.'
+      'Carbon can only hold four bonds, so it can accept a new pair only if its $\\ce{C=O}$ pair shifts onto the other oxygen.'
     ],
     check: arrowCheck,
     reward: {
       log: 'The charge is shared by two oxygens.',
       title: 'Shared Charge',
-      body: 'To the electron-poor carbon, while the C=O pair moves onto the other oxygen. Sharing the negative charge across two oxygens stabilizes the ion, so –COOH releases its proton easily.'
+      body: 'To the electron-poor carbon, while the $\\ce{C=O}$ pair moves onto the other oxygen. Sharing the negative charge across two oxygens stabilizes the ion, so $\\ce{-COOH}$ releases its proton easily.'
     }
   },
 
@@ -282,7 +282,7 @@ export const STAGES = [
     widget,
     table: thornTable({ pieces: [], fixtures: [V7] }),
     hints: [
-      'Look at the gold lone pair on nitrogen and the O–H bonds of water.',
+      'Look at the gold lone pair on nitrogen and the $\\ce{O-H}$ bonds of water.',
       'Compare the lone pair on nitrogen with the electron-poor hydrogens on water.',
       'Find the only unshared pair on methylamine, then the most electron-poor atoms on water.'
     ],
@@ -290,7 +290,7 @@ export const STAGES = [
     reward: {
       log: 'Methylamine took a proton from water.',
       title: 'Amine',
-      body: 'Nitrogen\'s lone pair pulled a proton off water, leaving the O–H pair on oxygen as OH⁻. That makes an amine a base, raising the pH of water.'
+      body: 'Nitrogen\'s lone pair pulled a proton off water, leaving the $\\ce{O-H}$ pair on oxygen as $\\ce{OH-}$. That makes an amine a base, raising the pH of water.'
     }
   },
 
@@ -299,27 +299,27 @@ export const STAGES = [
     const V = tmolFixture('mol', { x: 75, y: 31 }, { scene: 'lactic', mode: 'pick', pick: { kind: 'atom', among: ['h4', 'h5', 'h6'] }, pairs: true, title: 'Lactic acid', w: 120, h: 56 });
     return {
       id: 's8-which-h',
-      title: 'Two O–H Groups',
-      briefing: { speaker: SPEAKER, body: 'Lactic acid has two different O–H groups. Look at the carbon attached to each one.' },
-      prompt: 'Lactic acid has two O–H groups: which hydrogen leaves as a proton in water?',
+      title: 'Two $\\ce{O-H}$ Groups',
+      briefing: { speaker: SPEAKER, body: 'Lactic acid has two different $\\ce{O-H}$ groups. Look at the carbon attached to each one.' },
+      prompt: 'Lactic acid has two $\\ce{O-H}$ groups: which hydrogen leaves as a proton in water?',
       widget,
       table: thornTable({ pieces: [], fixtures: [V] }),
       hints: [
-        'Look at the two O–H hydrogens at opposite ends of lactic acid.',
-        'Compare what else is bonded to the carbon next to each O–H group.',
-        'Remember ethanoic acid: the leftover negative charge can only be shared when a second oxygen (C=O) sits on the same carbon.'
+        'Look at the two $\\ce{O-H}$ hydrogens at opposite ends of lactic acid.',
+        'Compare what else is bonded to the carbon next to each $\\ce{O-H}$ group.',
+        'Remember ethanoic acid: the leftover negative charge can only be shared when a second oxygen ($\\ce{C=O}$) sits on the same carbon.'
       ],
       check(state) {
         const r = molRead(state.table, 'mol');
         if (!r.picked) return { ok: false, notYet: true, msg: 'Tap a hydrogen atom.' };
         if (r.picked === 'h6') return { ok: true };
-        if (r.picked === 'h5') return { ok: false, msg: 'That carbon has no second oxygen to share the charge; compare it with the C=O carbon.' };
+        if (r.picked === 'h5') return { ok: false, msg: 'That carbon has no second oxygen to share the charge; compare it with the $\\ce{C=O}$ carbon.' };
         return { ok: false, msg: 'That hydrogen is bonded to carbon, where the electron pair sits evenly in the middle.' };
       },
       reward: {
-        log: 'The –COOH hydrogen leaves.',
+        log: 'The $\\ce{-COOH}$ hydrogen leaves.',
         title: 'The Acid Group',
-        body: 'The –COOH hydrogen leaves because two oxygens can share the negative charge left behind. The other –OH belongs to an alcohol group and stays put.'
+        body: 'The $\\ce{-COOH}$ hydrogen leaves because two oxygens can share the negative charge left behind. The other $\\ce{-OH}$ belongs to an alcohol group and stays put.'
       }
     };
   })()
@@ -328,7 +328,7 @@ export const STAGES = [
 
 export const DEBRIEF = {
   speaker: SPEAKER,
-  sections: [{ heading: 'What You Found', body: 'Functional groups control how a molecule behaves by shifting where electrons sit: –OH forms hydrogen bonds, C=O makes carbon electron-poor, –COOH shares a negative charge, and an amine\'s lone pair pulls a proton from water.' }]
+  sections: [{ heading: 'What You Found', body: 'Functional groups control how a molecule behaves by shifting where electrons sit: $\\ce{-OH}$ forms hydrogen bonds, $\\ce{C=O}$ makes carbon electron-poor, $\\ce{-COOH}$ shares a negative charge, and an amine\'s lone pair pulls a proton from water.' }]
 };
 
 /* ---- scripts of the player's own actions ---- */

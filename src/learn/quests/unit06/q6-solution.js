@@ -167,8 +167,8 @@ export const STAGES = [
       id: 's2-molarity',
       title: 'Salt in a Flask',
       briefing: {
-        body: 'Molarity (M) is the moles of solute per liter of solution.',
-        worked: ['Example (KCl, 74.55 g/mol): 14.91 g ÷ 74.55 = 0.200 mol', 'in 0.500 L: 0.200 ÷ 0.500 = 0.400 M']
+        body: 'Molarity ($M$) is the moles of solute per liter of solution.',
+        worked: ['Example ($\\ce{KCl}$, $74.55\\text{ g/mol}$): $\\frac{14.91\\text{ g}}{74.55\\text{ g/mol}} = 0.200\\text{ mol}$', 'in $0.500\\text{ L}$: $\\frac{0.200\\text{ mol}}{0.500\\text{ L}} = 0.400\\text{ M}$']
       },
       prompt: 'What is the molarity of this salt sample when dissolved to make 400 mL of solution?',
       entry: { id: 'm', label: 'Moles per liter', unit: 'mol/L' },
@@ -197,7 +197,7 @@ export const STAGES = [
       reward: {
         log: '5.85 g of salt dissolved to 400 mL is 0.250 mol/L.',
         title: 'Molarity',
-        body: 'Molarity (M) is moles of solute per liter of solution. Here 5.85 g is 0.100 mol, so dissolving it in 0.400 L (400 mL) gives 0.250 M.'
+        body: 'Molarity ($M$) is moles of solute per liter of solution. Here 5.85 g is 0.100 mol, so dissolving it in 0.400 L (400 mL) gives 0.250 M.'
       }
     };
   })(),
@@ -241,7 +241,7 @@ export const STAGES = [
       reward: {
         log: 'Adding 75 mL of water to 25 mL of 2.00 M solution makes 100 mL of 0.500 M.',
         title: 'Dilution',
-        body: 'Adding water spreads the same moles of solute over a larger volume (dilution). By M₁V₁ = M₂V₂, 25 mL of 2.00 M reaches 0.500 M at 100 mL total, which requires adding 75 mL of water.'
+        body: 'Adding water spreads the same moles of solute over a larger volume (dilution). By $M_1 V_1 = M_2 V_2$, 25 mL of 2.00 M reaches 0.500 M at 100 mL total, which requires adding 75 mL of water.'
       }
     };
   })(),
@@ -258,9 +258,9 @@ export const STAGES = [
     table: matterTable({
       pieces: [
         note('same', 'All three put the same number in', { x: 30, y: 18 }),
-        note('salt', 'Table salt (NaCl)', { x: 74, y: 18 }),
-        note('cacl2', 'Calcium chloride (CaCl₂)', { x: 30, y: 38 }),
-        note('sugar', 'Sugar (C₁₂H₂₂O₁₁)', { x: 74, y: 38 })
+        note('salt', 'Table salt ($\\ce{NaCl}$)', { x: 74, y: 18 }),
+        note('cacl2', 'Calcium chloride ($\\ce{CaCl2}$)', { x: 30, y: 38 }),
+        note('sugar', 'Sugar ($\\ce{C12H22O11}$)', { x: 74, y: 38 })
       ],
       fixtures: [],
       zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 124, y: 28 }, size: { w: 40, h: 15 } }] }
@@ -293,7 +293,7 @@ export const STAGES = [
     return {
       id: 's5-ions',
       title: 'Particles in the Water',
-      prompt: 'How many moles of separate particles does 0.100 mol of calcium chloride (CaCl₂) put in water?',
+      prompt: 'How many moles of separate particles does 0.100 mol of calcium chloride ($\\ce{CaCl2}$) put in water?',
       entry: { id: 'n', label: 'Moles of particles', unit: 'mol' },
       widget,
       table: matterTable({
@@ -305,24 +305,24 @@ export const STAGES = [
       hints: [
         'Drag each sample into the flask and inspect the particle window.',
         'Count how many separate particles each formula unit breaks into in the window.',
-        'Scale 0.100 mol by the number of separate ions each unit of CaCl₂ produces.'
+        'Scale 0.100 mol by the number of separate ions each unit of $\\ce{CaCl2}$ produces.'
       ],
       check(state) {
         const t = state.table;
         const v = entryNumber(t, 'n');
         if (!(v > 0)) return { ok: false, notYet: true, msg: 'Enter your answer in the field at the bottom.' };
         if (Math.abs(v - N_ASKED) <= 0.01) return { ok: true };
-        if (Math.abs(v - MOLES) <= 0.01) return { ok: false, msg: `${v} mol assumes one particle per CaCl₂ unit, but the window shows each unit splitting into more than one particle.` };
-        return { ok: false, msg: `${v} mol does not match 0.100 mol of CaCl₂ based on the particles shown in the window.` };
+        if (Math.abs(v - MOLES) <= 0.01) return { ok: false, msg: `${v} mol assumes one particle per $\\ce{CaCl2}$ unit, but the window shows each unit splitting into more than one particle.` };
+        return { ok: false, msg: `${v} mol does not match 0.100 mol of $\\ce{CaCl2}$ based on the particles shown in the window.` };
       },
       get reward() {
         const guess = recall(QUEST_KEY);
         const verdict = guess === 'cacl2' ? 'The window matched your prediction. '
           : guess && GUESS_LABEL[guess] ? 'The window disagreed with your prediction. ' : '';
         return {
-          log: '0.100 mol of CaCl₂ put 0.300 mol of particles in water.',
+          log: '0.100 mol of $\\ce{CaCl2}$ put 0.300 mol of particles in water.',
           title: 'Dissolving Into Ions',
-          body: `${verdict}Ionic salts split into separate ions when they dissolve: 1 mol of CaCl₂ gives 3 mol of ions, NaCl gives 2 mol, and sugar stays 1 mol of whole molecules.`
+          body: `${verdict}Ionic salts split into separate ions when they dissolve: 1 mol of $\\ce{CaCl2}$ gives 3 mol of ions, $\\ce{NaCl}$ gives 2 mol, and sugar stays 1 mol of whole molecules.`
         };
       }
     };
@@ -379,7 +379,7 @@ export const STAGES = [
   /* ---------------------------------------------------------------- 7 */
   (() => {
     const fl = flaskFixture('flask', 2, 2, { volume: 250, count: true });
-    const subNames = { NaCl: 'table salt (NaCl)', sugar: 'sugar', CaCl2: 'CaCl₂' };
+    const subNames = { NaCl: 'table salt ($\\ce{NaCl}$)', sugar: 'sugar', CaCl2: '$\\ce{CaCl2}$' };
     const cards = SEALED.map((s, i) => sample(s.id, s.sub, s.label, cardAt(i), { made: true, grams: s.grams, mL: s.mL, units: unitsFor(s.M), shown: subNames[s.sub] }));
     return {
       id: 's8-sealed',
@@ -413,9 +413,9 @@ export const STAGES = [
       get reward() {
         const same = countsOf(dropOf({ sub: SEALED[0].sub, units: unitsFor(SEALED[0].M), spreads: true })).total;
         return {
-          log: `Every drop held ${same} particles, from 0.200 M CaCl₂, 0.300 M NaCl, and 0.600 M sugar.`,
+          log: `Every drop held ${same} particles, from 0.200 M $\\ce{CaCl2}$, 0.300 M $\\ce{NaCl}$, and 0.600 M sugar.`,
           title: 'Same Particle Count, Fewer Solute Units',
-          body: `All three drops have the same total particle concentration (${same} particles), because fewer units of CaCl₂ (3 ions each) or NaCl (2 ions each) are needed than whole sugar molecules to put the same number of particles in water.`
+          body: `All three drops have the same total particle concentration (${same} particles), because fewer units of $\\ce{CaCl2}$ (3 ions each) or $\\ce{NaCl}$ (2 ions each) are needed than whole sugar molecules to put the same number of particles in water.`
         };
       }
     };
@@ -431,7 +431,7 @@ export const DEBRIEF = {
   sections: [
     {
       heading: 'What You Found',
-      body: 'A solute dissolves by spreading as separate particles through a solvent, and ionic salts split into ions. Molarity is moles per liter of solution, dilution keeps solute moles constant (M₁V₁ = M₂V₂), and like dissolves like.'
+      body: 'A solute dissolves by spreading as separate particles through a solvent, and ionic salts split into ions. Molarity is moles per liter of solution, dilution keeps solute moles constant ($M_1 V_1 = M_2 V_2$), and like dissolves like.'
     }
   ]
 };

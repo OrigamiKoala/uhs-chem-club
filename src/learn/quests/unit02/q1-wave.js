@@ -246,7 +246,7 @@ export const STAGES = [
         return {
           log: 'Red and violet crossed the same gap in the same time.',
           title: 'The Speed of Light',
-          body: `${verdict}Red and violet light cross the gap in the same time. In air or empty space all light travels at 3.00 × 10⁸ metres per second, the speed of light.`
+          body: `${verdict}Red and violet light cross the gap in the same time. In air or empty space all light travels at $3.00 \\times 10^8$ metres per second, the speed of light.`
         };
       }
     };
@@ -301,8 +301,8 @@ export const STAGES = [
     const screen = waveScreen('s', 'Orange lamp', { x: 40, y: 22 }, { rate: false });
     const plate = plaque('plate', 'For this lamp', { x: 112, y: 20 }, [
       `Wavelength: ${ASKED_NM} nm`,
-      `= ${(ASKED_NM / 100).toFixed(2)} × 10⁻⁷ m`,
-      'Speed of light: 3.00 × 10⁸ m/s'
+      `$= ${(ASKED_NM / 100).toFixed(2)} \\times 10^{-7}\\text{ m}$`,
+      'Speed of light: $3.00 \\times 10^8\\text{ m/s}$'
     ], { w: 66, h: 28 });
     const want = 3e8 / (ASKED_NM * 1e-9) / 1e14;
     const worked = 3e8 / (WORKED_NM * 1e-9) / 1e14;
@@ -311,18 +311,18 @@ export const STAGES = [
       briefing: {
         speaker: SPEAKER,
         parts: [
-          { title: 'Powers of Ten', see: 'sci-notation', body: '3.00 × 10⁸ means 3.00 with the decimal point moved 8 places to the right: 300,000,000. A negative power moves it left, so 1 nm (one nanometre) is 10⁻⁹ m.' },
-          { title: 'Frequency From Wavelength', body: 'Each second, light travels 3.00 × 10⁸ metres. Divide that distance by the length of one wave, in metres, to find how many waves passed: frequency = speed of light ÷ wavelength.' }
+          { title: 'Powers of Ten', see: 'sci-notation', body: '$3.00 \\times 10^8$ means $3.00$ with the decimal point moved 8 places to the right: 300,000,000. A negative power moves it left, so $1\\text{ nm}$ (one nanometre) is $10^{-9}\\text{ m}$.' },
+          { title: 'Frequency From Wavelength', body: 'Each second, light travels $3.00 \\times 10^8$ metres. Divide that distance by the length of one wave, in metres, to find how many waves passed: $\\text{frequency} = \\frac{\\text{speed of light}}{\\text{wavelength}}$.' }
         ],
-        body: 'Each second, light travels 3.00 × 10⁸ metres. Divide that distance by the length of one wave, in metres, to find how many waves passed: frequency = speed of light ÷ wavelength.',
+        body: 'Each second, light travels $3.00 \\times 10^8$ metres. Divide that distance by the length of one wave, in metres, to find how many waves passed: $\\text{frequency} = \\frac{\\text{speed of light}}{\\text{wavelength}}$.',
         worked: [
-          `A blue lamp: wavelength ${WORKED_NM} nm = ${(WORKED_NM / 100).toFixed(2)} × 10⁻⁷ m`,
-          `3.00 × 10⁸ m/s ÷ ${(WORKED_NM / 100).toFixed(2)} × 10⁻⁷ m`,
-          `= ${worked.toFixed(2)} × 10¹⁴ crests each second`
+          `A blue lamp: wavelength $${WORKED_NM}\\text{ nm} = ${(WORKED_NM / 100).toFixed(2)} \\times 10^{-7}\\text{ m}$`,
+          `$\\frac{3.00 \\times 10^8\\text{ m/s}}{${(WORKED_NM / 100).toFixed(2)} \\times 10^{-7}\\text{ m}}$`,
+          `$= ${worked.toFixed(2)} \\times 10^{14}$ crests each second`
         ]
       },
       prompt: 'What is the frequency of the orange lamp\'s light?',
-      entry: { id: 'ans', label: 'Frequency', unit: '× 10¹⁴ each second' },
+      entry: { id: 'ans', label: 'Frequency', unit: '$\\times 10^{14}$ each second' },
       widget,
       table: opticsTable({
         pieces: [seatedLamp('orange', 'Orange lamp', screen, ASKED_NM)],
@@ -336,15 +336,15 @@ export const STAGES = [
       ],
       check(state) {
         const v = entryNumber(state.table, 'ans');
-        if (!(v > 0)) return { ok: false, notYet: true, msg: 'Type the frequency, counted in units of 10¹⁴ crests each second.' };
+        if (!(v > 0)) return { ok: false, notYet: true, msg: 'Type the frequency, counted in units of $10^{14}$ crests each second.' };
         if (Math.abs(v - want) / want < 0.03) return { ok: true };
-        if (v >= worked) return { ok: false, msg: `The orange lamp's wavelength is longer than the blue lamp's, and the blue lamp's frequency is ${worked.toFixed(2)} × 10¹⁴ each second.` };
-        return { ok: false, msg: `That frequency times ${(ASKED_NM / 100).toFixed(2)} × 10⁻⁷ m does not give 3.00 × 10⁸ m/s.` };
+        if (v >= worked) return { ok: false, msg: `The orange lamp's wavelength is longer than the blue lamp's, and the blue lamp's frequency is $${worked.toFixed(2)} \\times 10^{14}$ each second.` };
+        return { ok: false, msg: `That frequency times $${(ASKED_NM / 100).toFixed(2)} \\times 10^{-7}\\text{ m}$ does not give $3.00 \\times 10^8\\text{ m/s}$.` };
       },
       reward: {
         log: 'Speed of light divided by wavelength gives frequency.',
         title: 'Speed, Wavelength and Frequency',
-        body: `The orange lamp's frequency is ${want.toFixed(2)} × 10¹⁴ each second, lower than the blue lamp's. Wavelength × frequency is the speed of light for every colour.`,
+        body: `The orange lamp's frequency is $${want.toFixed(2)} \\times 10^{14}$ each second, lower than the blue lamp's. $\\text{wavelength} \\times \\text{frequency}$ is the speed of light for every colour.`,
         last: true
       }
     };
@@ -365,7 +365,7 @@ export const DEBRIEF = {
   sections: [
     {
       heading: 'What You Found',
-      body: 'Light is a wave with a wavelength and a frequency. All light travels at one speed, 3.00 × 10⁸ metres per second, so a shorter wavelength always means a higher frequency.'
+      body: 'Light is a wave with a wavelength and a frequency. All light travels at one speed, $3.00 \\times 10^8$ metres per second, so a shorter wavelength always means a higher frequency.'
     },
     {
       heading: 'Why It Is Worth It',

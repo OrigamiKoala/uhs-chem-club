@@ -57,7 +57,7 @@ export const STAGES = [
   {
     id: 's1-ammonia',
     title: 'Ammonia on Copper',
-    briefing: { speaker: SPEAKER, see: 'ligand-ring', body: 'A molecule or ion bonded to a metal ion is a ligand; in water, each copper(II) ion (Cu²⁺) carries six water ligands. The magnified window shows one ion while ammonia is added.' },
+    briefing: { speaker: SPEAKER, see: 'ligand-ring', body: 'A molecule or ion bonded to a metal ion is a ligand; in water, each copper(II) ion ($\\ce{Cu^{2+}}$) carries six water ligands. The magnified window shows one ion while ammonia is added.' },
     prompt: 'What happens to the copper(II) ions when ammonia is added?',
     widget,
     table: lodeTable({
@@ -79,12 +79,12 @@ export const STAGES = [
       if (c === 'Ammonia replaces water on each ion') return { ok: true };
       const r = beakerRead(t, 'flask');
       if (!r.added) return { ok: false, msg: 'Press "Add Ammonia" first to see what changes.' };
-      return { ok: false, msg: `The window shows ${r.added} NH₃ molecule${r.added > 1 ? 's' : ''} bonded to the copper ion where water molecules used to be.` };
+      return { ok: false, msg: `The window shows ${r.added} $\\ce{NH3}$ molecule${r.added > 1 ? 's' : ''} bonded to the copper ion where water molecules used to be.` };
     },
     reward: {
-      log: 'Ammonia bonded to each Cu²⁺.',
+      log: 'Ammonia bonded to each $\\ce{Cu^{2+}}$.',
       title: 'Ligands and Complex Ions',
-      body: 'Ammonia replaced water on each Cu²⁺ ion. A molecule or ion bonded to a metal ion is a ligand, and the metal ion with its ligands is a complex ion.'
+      body: 'Ammonia replaced water on each $\\ce{Cu^{2+}}$ ion. A molecule or ion bonded to a metal ion is a ligand, and the metal ion with its ligands is a complex ion.'
     }
   },
 
@@ -107,7 +107,7 @@ export const STAGES = [
     }),
     hints: [
       'Watch the clip showing a normal covalent bond forming between two atoms.',
-      'Cu²⁺ has already lost electrons, while ammonia\'s nitrogen has a lone pair of unshared electrons.',
+      '$\\ce{Cu^{2+}}$ has already lost electrons, while ammonia\'s nitrogen has a lone pair of unshared electrons.',
       'Think about which particle already has a free pair of electrons to share.'
     ],
     check(state) {
@@ -133,7 +133,7 @@ export const STAGES = [
       table: lodeTable({
         pieces: [],
         fixtures: [
-          cplxFixture('cx', { x: 52, y: 29 }, { metal: 'Cu', q: 2, mode: 'bond', title: 'Ammonia meets Cu²⁺', w: 100, h: 50 }),
+          cplxFixture('cx', { x: 52, y: 29 }, { metal: 'Cu', q: 2, mode: 'bond', title: 'Ammonia meets $\\ce{Cu^{2+}}$', w: 100, h: 50 }),
           lchoiceFixture('pick', 'The two bond electrons', { x: 126, y: 22 }, { list: true, w: 44, options: ['Ammonia\'s lone pair', 'One from each', 'Copper\'s electrons'] })
         ]
       }),
@@ -166,20 +166,20 @@ export const STAGES = [
   {
     id: 's4-water',
     title: 'Water Around Iron',
-    briefing: { speaker: SPEAKER, body: 'Ligands bond in the space around a metal ion, and only so many fit before they crowd each other out. Here Fe³⁺ starts bare, with water molecules ready to bond.' },
-    prompt: 'How many water molecules can bond to one Fe³⁺ ion?',
+    briefing: { speaker: SPEAKER, body: 'Ligands bond in the space around a metal ion, and only so many fit before they crowd each other out. Here $\\ce{Fe^{3+}}$ starts bare, with water molecules ready to bond.' },
+    prompt: 'How many water molecules can bond to one $\\ce{Fe^{3+}}$ ion?',
     widget,
-    table: lodeTable({ pieces: [], fixtures: [cplxFixture('cx', { x: 75, y: 31 }, { metal: 'Fe', q: 3, mode: 'supply', lig: 'h2o', geom: 'oct', title: 'Fe³⁺ in water', w: 92, h: 54 })] }),
+    table: lodeTable({ pieces: [], fixtures: [cplxFixture('cx', { x: 75, y: 31 }, { metal: 'Fe', q: 3, mode: 'supply', lig: 'h2o', geom: 'oct', title: '$\\ce{Fe^{3+}}$ in water', w: 92, h: 54 })] }),
     hints: [
-      'Watch the dashed space around Fe³⁺ fill up as each water molecule bonds.',
+      'Watch the dashed space around $\\ce{Fe^{3+}}$ fill up as each water molecule bonds.',
       'Notice how much room remains around the ion after each water molecule settles.',
       'Ligands keep bonding until there is no space left around the metal ion.'
     ],
     check(state) { return supplyCheck(state.table, 'cx', 'h2o'); },
     reward: {
-      log: 'Six water molecules bond to Fe³⁺.',
+      log: 'Six water molecules bond to $\\ce{Fe^{3+}}$.',
       title: 'Coordination Number',
-      body: 'Six water molecules bond to Fe³⁺, forming [Fe(H₂O)₆]³⁺. The number of atoms bonded directly to the metal ion is its coordination number (here 6).'
+      body: 'Six water molecules bond to $\\ce{Fe^{3+}}$, forming $\\ce{[Fe(H2O)6]^{3+}}$. The number of atoms bonded directly to the metal ion is its coordination number (here 6).'
     }
   },
 
@@ -187,19 +187,19 @@ export const STAGES = [
   {
     id: 's5-chloride',
     title: 'Chloride Around Copper',
-    prompt: 'How many chloride ions can bond to one Cu²⁺ ion?',
+    prompt: 'How many chloride ions can bond to one $\\ce{Cu^{2+}}$ ion?',
     widget,
-    table: lodeTable({ pieces: [], fixtures: [cplxFixture('cx', { x: 75, y: 31 }, { metal: 'Cu', q: 2, mode: 'supply', lig: 'cl', geom: 'tet', title: 'Cu²⁺ in strong salt solution', w: 92, h: 54 })] }),
+    table: lodeTable({ pieces: [], fixtures: [cplxFixture('cx', { x: 75, y: 31 }, { metal: 'Cu', q: 2, mode: 'supply', lig: 'cl', geom: 'tet', title: '$\\ce{Cu^{2+}}$ in strong salt solution', w: 92, h: 54 })] }),
     hints: [
-      'Watch how much space around Cu²⁺ each larger chloride ion takes up.',
+      'Watch how much space around $\\ce{Cu^{2+}}$ each larger chloride ion takes up.',
       'Compare the size of a chloride ion with the smaller water molecules from the last stage.',
       'Larger ligands fill up the space around a metal ion sooner.'
     ],
     check(state) { return supplyCheck(state.table, 'cx', 'cl'); },
     reward: {
-      log: 'Four chloride ions bond to Cu²⁺.',
+      log: 'Four chloride ions bond to $\\ce{Cu^{2+}}$.',
       title: 'Size Sets the Count',
-      body: 'Only four chloride ions fit around Cu²⁺, forming [CuCl₄]²−. Because chloride ions are larger than water molecules, fewer can bond, so coordination number depends on ligand size too.'
+      body: 'Only four chloride ions fit around $\\ce{Cu^{2+}}$, forming $\\ce{[CuCl4]^{2-}}$. Because chloride ions are larger than water molecules, fewer can bond, so coordination number depends on ligand size too.'
     }
   },
 
@@ -207,14 +207,14 @@ export const STAGES = [
   {
     id: 's6-charge',
     title: 'Overall Charge',
-    briefing: { speaker: SPEAKER, body: 'A complex ion\'s overall charge is the metal ion\'s charge plus the charge of every ligand. Water (H₂O) is neutral, while each chloride ion (Cl−) carries −1.' },
-    prompt: 'Which mix of six H₂O and Cl− ligands gives an Fe³⁺ complex an overall charge of 0?',
+    briefing: { speaker: SPEAKER, body: 'A complex ion\'s overall charge is the metal ion\'s charge plus the charge of every ligand. Water ($\\ce{H2O}$) is neutral, while each chloride ion ($\\ce{Cl-}$) carries $-1$.' },
+    prompt: 'Which mix of six $\\ce{H2O}$ and $\\ce{Cl-}$ ligands gives an $\\ce{Fe^{3+}}$ complex an overall charge of $0$?',
     widget,
-    table: lodeTable({ pieces: [], fixtures: [cplxFixture('cx', { x: 75, y: 31 }, { metal: 'Fe', q: 3, mode: 'cycle', palette: ['h2o', 'cl'], meter: true, title: 'Fe³⁺ with water and chloride', w: 92, h: 54 })] }),
+    table: lodeTable({ pieces: [], fixtures: [cplxFixture('cx', { x: 75, y: 31 }, { metal: 'Fe', q: 3, mode: 'cycle', palette: ['h2o', 'cl'], meter: true, title: '$\\ce{Fe^{3+}}$ with water and chloride', w: 92, h: 54 })] }),
     hints: [
-      'Watch the charge meter as you switch each ring between H₂O and Cl−.',
-      'Compare how one H₂O and one Cl− affect the total charge.',
-      'Each Cl− lowers the total by one, so count how many it takes to bring +3 down to 0.'
+      'Watch the charge meter as you switch each ring between $\\ce{H2O}$ and $\\ce{Cl-}$.',
+      'Compare how one $\\ce{H2O}$ and one $\\ce{Cl-}$ affect the total charge.',
+      'Each $\\ce{Cl-}$ lowers the total by one, so count how many it takes to bring $+3$ down to $0$.'
     ],
     check(state) {
       const r = cplxRead(state.table, 'cx');
@@ -223,9 +223,9 @@ export const STAGES = [
       return { ok: false, msg: `The charge meter reads ${signed(r.charge)}, not 0.` };
     },
     reward: {
-      log: 'Three Cl− cancel Fe³⁺: no charge.',
+      log: 'Three $\\ce{Cl-}$ cancel $\\ce{Fe^{3+}}$: no charge.',
       title: 'Adding Charges',
-      body: 'Three Cl− ions (−1 each) cancel Fe³⁺ (+3), giving [Fe(H₂O)₃Cl₃] with an overall charge of 0. Neutral water ligands do not change the charge.'
+      body: 'Three $\\ce{Cl-}$ ions ($-1$ each) cancel $\\ce{Fe^{3+}}$ ($+3$), giving $\\ce{[Fe(H2O)3Cl3]}$ with an overall charge of $0$. Neutral water ligands do not change the charge.'
     }
   },
 
@@ -233,10 +233,10 @@ export const STAGES = [
   {
     id: 's7-chelate',
     title: 'Two Attachment Points',
-    briefing: { speaker: SPEAKER, body: 'Ethylenediamine (en) is a chain with a nitrogen atom at each end, and both nitrogens have a lone pair: H₂N-CH₂-CH₂-NH₂.' },
-    prompt: 'How many ethylenediamine (en) molecules can bond to one Ni²⁺ ion?',
+    briefing: { speaker: SPEAKER, body: 'Ethylenediamine (en) is a chain with a nitrogen atom at each end, and both nitrogens have a lone pair: $\\ce{H2N-CH2-CH2-NH2}$.' },
+    prompt: 'How many ethylenediamine (en) molecules can bond to one $\\ce{Ni^{2+}}$ ion?',
     widget,
-    table: lodeTable({ pieces: [], fixtures: [cplxFixture('cx', { x: 75, y: 31 }, { metal: 'Ni', q: 2, mode: 'supply', lig: 'en', geom: 'oct', title: 'Ni²⁺ with en', w: 92, h: 54 })] }),
+    table: lodeTable({ pieces: [], fixtures: [cplxFixture('cx', { x: 75, y: 31 }, { metal: 'Ni', q: 2, mode: 'supply', lig: 'en', geom: 'oct', title: '$\\ce{Ni^{2+}}$ with en', w: 92, h: 54 })] }),
     hints: [
       'Watch how many nitrogen atoms each en molecule bonds to the nickel ion.',
       'Count both the total nitrogen atoms bonded to nickel and the number of en molecules added.',
@@ -244,9 +244,9 @@ export const STAGES = [
     ],
     check(state) { return supplyCheck(state.table, 'cx', 'en'); },
     reward: {
-      log: 'Three en bond to Ni²⁺.',
+      log: 'Three en bond to $\\ce{Ni^{2+}}$.',
       title: 'Chelate',
-      body: 'Three en molecules form six nitrogen bonds to Ni²⁺, so the coordination number is still 6. A ligand that bonds through two or more atoms at once is a chelate.'
+      body: 'Three en molecules form six nitrogen bonds to $\\ce{Ni^{2+}}$, so the coordination number is still 6. A ligand that bonds through two or more atoms at once is a chelate.'
     }
   },
 
@@ -254,30 +254,30 @@ export const STAGES = [
   {
     id: 's8-drum',
     title: 'The Sealed Drum',
-    prompt: 'Which mix of H₂O and Cl− ligands around Cr³⁺ matches the sealed drum?',
+    prompt: 'Which mix of $\\ce{H2O}$ and $\\ce{Cl-}$ ligands around $\\ce{Cr^{3+}}$ matches the sealed drum?',
     widget,
     table: lodeTable({
       pieces: [],
       fixtures: [
-        cplxFixture('cx', { x: 60, y: 31 }, { metal: 'Cr', q: 3, mode: 'cycle', palette: ['h2o', 'cl'], title: 'Cr³⁺ with water and chloride', w: 88, h: 54 }),
-        plaqueFixture('drum', 'The sealed drum', { x: 126, y: 22 }, ['Cr³⁺ with six ligands', 'only H₂O (0) and Cl− (−1)', 'overall charge: +1'], { w: 42 })
+        cplxFixture('cx', { x: 60, y: 31 }, { metal: 'Cr', q: 3, mode: 'cycle', palette: ['h2o', 'cl'], title: '$\\ce{Cr^{3+}}$ with water and chloride', w: 88, h: 54 }),
+        plaqueFixture('drum', 'The sealed drum', { x: 126, y: 22 }, ['$\\ce{Cr^{3+}}$ with six ligands', 'only $\\ce{H2O}$ ($0$) and $\\ce{Cl-}$ ($-1$)', 'overall charge: $+1$'], { w: 42 })
       ]
     }),
     hints: [
-      'Count how many Cl− ions (−1 each) bring Cr³⁺ (+3) down to +1.',
-      'Compare the charge of each ligand with the drum\'s overall +1 charge.',
-      'Start at +3 for Cr³⁺ and find how many −1 ligands leave a total charge of +1.'
+      'Count how many $\\ce{Cl-}$ ions ($-1$ each) bring $\\ce{Cr^{3+}}$ ($+3$) down to $+1$.',
+      'Compare the charge of each ligand with the drum\'s overall $+1$ charge.',
+      'Start at $+3$ for $\\ce{Cr^{3+}}$ and find how many $-1$ ligands leave a total charge of $+1$.'
     ],
     check(state) {
       const r = cplxRead(state.table, 'cx');
       if (r.atoms < 6) return { ok: false, notYet: true, msg: `${6 - r.atoms} ligand spot${6 - r.atoms > 1 ? 's are' : ' is'} still empty.` };
       if (r.charge === 1) return { ok: true };
-      return { ok: false, msg: 'Add +3 for Cr³⁺ and −1 for each Cl− (H₂O adds 0). Your build does not add up to +1.' };
+      return { ok: false, msg: 'Add $+3$ for $\\ce{Cr^{3+}}$ and $-1$ for each $\\ce{Cl-}$ ($\\ce{H2O}$ adds $0$). Your build does not add up to $+1$.' };
     },
     reward: {
-      log: 'The drum holds [Cr(H₂O)₄Cl₂]⁺.',
+      log: 'The drum holds $\\ce{[Cr(H2O)4Cl2]+}$.',
       title: 'Reading the Charge',
-      body: 'Two Cl− and four H₂O give +3 − 2 = +1, so the drum holds [Cr(H₂O)₄Cl₂]⁺. The overall charge reveals how many chloride ions are attached.'
+      body: 'Two $\\ce{Cl-}$ and four $\\ce{H2O}$ give $+3 - 2 = +1$, so the drum holds $\\ce{[Cr(H2O)4Cl2]+}$. The overall charge reveals how many chloride ions are attached.'
     }
   }
 ];

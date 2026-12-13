@@ -26,6 +26,7 @@ const { blankAnswer } = await import('../src/learn/engine/stagerunner.js');
 const { apply } = await import('../src/learn/table/model.js');
 const { choiceOf, pickAction, viewOf } = await import('../src/learn/table/choice.js');
 const { tourSteps } = await import('../src/learn/table/tour.js');
+const { stripMath } = await import('../src/ui/math.js');
 
 const EXEMPT = new Map(JSON.parse(readFileSync(new URL('./choice-exempt.json', import.meta.url), 'utf8')).map(e => [e.stage, e.why]));
 let failures = 0;
@@ -128,7 +129,7 @@ for (const q of allQuests()) {
     }
     const seen = new Set();
     for (const [where, s] of texts) {
-      if (seen.has(s) || OTHER_PIECES.has(s) || !dragTalk(s, c.label)) continue;
+      if (seen.has(s) || OTHER_PIECES.has(s) || OTHER_PIECES.has(stripMath(s)) || !dragTalk(s, c.label)) continue;
       seen.add(s);
       fail(`${id} ${where} still speaks of cards or slots: "${s}"`);
     }

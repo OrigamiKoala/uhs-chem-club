@@ -47,9 +47,9 @@ export function toolNoteFor() { return null; }
 const widget = { type: 'table', label: 'The bench' };
 const QUEST_KEY = 'unit09/q1-handover';
 const GUESS = {
-  nothing: 'Nothing: it has no OH to give',
-  release: 'Break apart and release OH⁻',
-  take: 'Accept a proton from water, leaving OH⁻',
+  nothing: 'Nothing: it has no $\\ce{OH}$ to give',
+  release: 'Break apart and release $\\ce{OH-}$',
+  take: 'Accept a proton from water, leaving $\\ce{OH-}$',
   give: 'Donate a proton to water',
   stay: 'Dissolve and stay as it is'
 };
@@ -104,9 +104,9 @@ export const STAGES = [
     title: 'Where the Hydrogen Goes',
     briefing: {
       speaker: 'Vess',
-      body: 'A hydrogen atom without its electron is a single proton, written H⁺. Watch where the white hydrogen goes when HCl is poured.'
+      body: 'A hydrogen atom without its electron is a single proton, written $\\ce{H+}$. Watch where the white hydrogen goes when $\\ce{HCl}$ is poured.'
     },
-    prompt: 'When HCl is poured into water, which particle holds the proton (H⁺) afterwards?',
+    prompt: 'When $\\ce{HCl}$ is poured into water, which particle holds the proton ($\\ce{H+}$) afterwards?',
     widget,
     // The graded answer is where the proton is carried on the bench, not a card: the window shows the pour, the bench is the answer.
     table: (() => {
@@ -119,7 +119,7 @@ export const STAGES = [
       }, { w: 184, h: 76 });
     })(),
     hints: [
-      'Watch the white hydrogens in the particle window after HCl enters water.',
+      'Watch the white hydrogens in the particle window after $\\ce{HCl}$ enters water.',
       'Compare which particle holds the white hydrogen before and after the pour.',
       'Match the proton transfer on the bench to the particle that gained the white hydrogen.'
     ],
@@ -129,14 +129,14 @@ export const STAGES = [
       if (m.many) return { ok: false, msg: 'Only one proton moves in this reaction; put the other back.' };
       if (m.right) return { ok: true };
       const pr = pourRead(state.table, 'win');
-      if (!pr.poured) return { ok: false, msg: 'Pour HCl into water first to see where the white hydrogens go.' };
-      if (m.from === m.to) return { ok: false, msg: 'That proton starts on HCl. Move it to the particle that ends up holding it.' };
+      if (!pr.poured) return { ok: false, msg: 'Pour $\\ce{HCl}$ into water first to see where the white hydrogens go.' };
+      if (m.from === m.to) return { ok: false, msg: 'That proton starts on $\\ce{HCl}$. Move it to the particle that ends up holding it.' };
       return { ok: false, msg: `In the window, the white hydrogens leave chlorine in ${pr.moved} of 8 pairs. Move a proton onto the particle that gained it.` };
     },
     reward: {
-      log: 'Each HCl donated a proton to a water molecule.',
+      log: 'Each $\\ce{HCl}$ donated a proton to a water molecule.',
       title: 'Handing Over a Proton',
-      body: 'Each HCl passed a proton to water, making hydronium (H₃O⁺) and leaving Cl⁻. A proton donor is a Brønsted–Lowry acid.'
+      body: 'Each $\\ce{HCl}$ passed a proton to water, making hydronium ($\\ce{H3O+}$) and leaving $\\ce{Cl-}$. A proton donor is a Brønsted–Lowry acid.'
     }
   },
 
@@ -147,7 +147,7 @@ export const STAGES = [
     choice: { slot: 'guess', options: ['nothing', 'release', 'take', 'give', 'stay'] },
     predict: true,
     noTour: true,
-    prompt: 'When ammonia (NH₃, which has no OH⁻) is poured into water, what will it do?',
+    prompt: 'When ammonia ($\\ce{NH3}$, which has no $\\ce{OH-}$) is poured into water, what will it do?',
     widget,
     table: phTable({
       pieces: [
@@ -164,7 +164,7 @@ export const STAGES = [
     leadIn: true,
     hints: [
       'Read all five options carefully—predictions are ungraded.',
-      'Compare how ammonia’s formula (NH₃) differs from a substance with an OH group.',
+      'Compare how ammonia’s formula ($\\ce{NH3}$) differs from a substance with an $\\ce{OH}$ group.',
       'Choose the outcome you expect to test in the next stage.'
     ],
     check(state) {
@@ -215,7 +215,7 @@ export const STAGES = [
       return {
         log: 'Ammonia accepted a proton from water.',
         title: 'A Base Accepts a Proton',
-        body: `${verdict}${verdict ? 'water' : 'Water'} donated a proton to ammonia, making NH₄⁺ and leaving OH⁻. A substance that accepts a proton is a Brønsted–Lowry base.`
+        body: `${verdict}${verdict ? 'water' : 'Water'} donated a proton to ammonia, making $\\ce{NH4+}$ and leaving $\\ce{OH-}$. A substance that accepts a proton is a Brønsted–Lowry base.`
       };
     }
   },
@@ -227,7 +227,7 @@ export const STAGES = [
     briefing: {
       speaker: 'Vess',
       see: 'hydronium',
-      body: 'What is left of an acid after it donates a proton is its conjugate base. The two differ by one proton (H⁺).'
+      body: 'What is left of an acid after it donates a proton is its conjugate base. The two differ by one proton ($\\ce{H+}$).'
     },
     prompt: 'When ammonia meets water, which way does a proton move?',
     widget,
@@ -295,10 +295,10 @@ export const STAGES = [
         return { ok: false, msg: 'Pour both windows first to see which substance changes role between them.' };
       }
       const msg = {
-        'HNO₃': 'HNO₃ is in the first window only, and there it lost its hydrogen.',
-        'NH₃': 'NH₃ is in the second window only, and there it gained a hydrogen.',
-        'NO₃⁻': 'NO₃⁻ appears in the first window only, after the pour.',
-        'NH₄⁺': 'NH₄⁺ appears in the second window only, after the pour.'
+        'HNO₃': '$\\ce{HNO3}$ is in the first window only, and there it lost its hydrogen.',
+        'NH₃': '$\\ce{NH3}$ is in the second window only, and there it gained a hydrogen.',
+        'NO₃⁻': '$\\ce{NO3-}$ appears in the first window only, after the pour.',
+        'NH₄⁺': '$\\ce{NH4+}$ appears in the second window only, after the pour.'
       }[c.label];
       return { ok: false, msg };
     },
@@ -315,7 +315,7 @@ export const STAGES = [
     title: 'Ions in Pure Water',
     briefing: {
       speaker: 'Vess',
-      body: 'Pure water holds small amounts of H₃O⁺ and OH⁻ from autoionization, when one water molecule donates a proton to another. The board compares pure water with acidic and basic solutions.'
+      body: 'Pure water holds small amounts of $\\ce{H3O+}$ and $\\ce{OH-}$ from autoionization, when one water molecule donates a proton to another. The board compares pure water with acidic and basic solutions.'
     },
     prompt: 'Arrange the two cards on the board to get the same number for all three solutions.',
     widget,
@@ -333,7 +333,7 @@ export const STAGES = [
     })(),
     hints: [
       'Look at the three column readings on the expression board as you test arrangements.',
-      'Compare how [H₃O⁺] and [OH⁻] move in opposite directions across pure, acidic, and basic water.',
+      'Compare how $[\\ce{H3O+}]$ and $[\\ce{OH-}]$ move in opposite directions across pure, acidic, and basic water.',
       'Look for an arrangement where the rise in one concentration cancels the fall in the other.'
     ],
     check(state) {
@@ -345,9 +345,9 @@ export const STAGES = [
     get reward() {
       const v = waterIons({});
       return {
-        log: 'H₃O⁺ times OH⁻ came to one number in every water.',
-        title: 'Autoionization and Kw',
-        body: `[H₃O⁺] × [OH⁻] equals ${sci(KW25, 2)} in every solution at 25 °C. That constant is Kw, and in pure water each ion is ${sci(v.h, 2)} mol/L.`
+        log: '$\\ce{H3O+}$ times $\\ce{OH-}$ came to one number in every water.',
+        title: 'Autoionization and $K_w$',
+        body: `$[\\ce{H3O+}] \\times [\\ce{OH-}]$ equals ${sci(KW25, 2)} in every solution at 25 °C. That constant is $K_w$, and in pure water each ion is ${sci(v.h, 2)} $\\text{mol}/\\text{L}$.`
       };
     }
   },
@@ -360,7 +360,7 @@ export const STAGES = [
       speaker: 'Vess',
       body: 'Not every acid–base reaction moves a proton. The Mark dial lets you follow either the hydrogens or the lone pairs (unshared electron pairs).'
     },
-    prompt: 'When BF₃ gas is mixed with ammonia (NH₃), what moves between the two particles?',
+    prompt: 'When $\\ce{BF3}$ gas is mixed with ammonia ($\\ce{NH3}$), what moves between the two particles?',
     widget,
     table: (() => {
       const w = pourFixture('win', { x: 54, y: 38 }, { scene: 'lewis', label: 'Particle window' });
@@ -369,7 +369,7 @@ export const STAGES = [
       }, { w: 182, h: 76 });
     })(),
     hints: [
-      'Watch the particle window after pouring, comparing NH₃ hydrogens against lone pairs.',
+      'Watch the particle window after pouring, comparing $\\ce{NH3}$ hydrogens against lone pairs.',
       'Compare where the marked hydrogens stay versus where the gold lone pairs end up.',
       'Look for which marked feature moves between nitrogen and boron to join the two molecules.'
     ],
@@ -378,12 +378,12 @@ export const STAGES = [
       if (v === 4) return { ok: false, notYet: true, msg: 'Pick an option on the list.' };
       if (v === 2) return { ok: true };
       const pr = pourRead(state.table, 'win');
-      if (!pr.poured) return { ok: false, msg: 'Pour the mixture first to see what moves between BF₃ and NH₃.' };
-      if (v === 1) return { ok: false, msg: 'In the window every hydrogen of NH₃ is still on the nitrogen after the pour.' };
-      return { ok: false, msg: `In the window all ${pr.moved} of 8 pairs changed: each BF₃ is now joined to an NH₃.` };
+      if (!pr.poured) return { ok: false, msg: 'Pour the mixture first to see what moves between $\\ce{BF3}$ and $\\ce{NH3}$.' };
+      if (v === 1) return { ok: false, msg: 'In the window every hydrogen of $\\ce{NH3}$ is still on the nitrogen after the pour.' };
+      return { ok: false, msg: `In the window all ${pr.moved} of 8 pairs changed: each $\\ce{BF3}$ is now joined to an $\\ce{NH3}$.` };
     },
     reward: {
-      log: 'BF₃ accepted a lone pair from NH₃; no proton moved.',
+      log: '$\\ce{BF3}$ accepted a lone pair from $\\ce{NH3}$; no proton moved.',
       title: 'Lewis Acid and Base',
       body: 'Nitrogen shared its lone pair with boron. A substance that accepts an electron pair is a Lewis acid; one that donates it is a Lewis base.'
     }

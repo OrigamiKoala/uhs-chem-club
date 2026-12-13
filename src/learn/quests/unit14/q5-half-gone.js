@@ -169,29 +169,29 @@ export const STAGES = [
     title: 'The Rate Constant',
     briefing: {
       speaker: SPEAKER,
-      body: 'The rate constant k measures how fast an isotope decays: a larger k means a shorter half-life, linked by t½ = 0.693 / k.',
-      worked: ['Cobalt-60: t½ = 5.27 years', 'k = 0.693 ÷ 5.27 = 0.132 per year']
+      body: 'The rate constant $k$ measures how fast an isotope decays: a larger $k$ means a shorter half-life, linked by $t_{1/2} = \\frac{0.693}{k}$.',
+      worked: ['Cobalt-60: $t_{1/2} = 5.27\\text{ years}$', '$k = \\frac{0.693}{5.27} = 0.132$ per year']
     },
-    prompt: 'What is the rate constant k of iodine-131, in per day?',
+    prompt: 'What is the rate constant $k$ of iodine-131, in per day?',
     widget,
-    entry: { id: 'k', label: 'k, per day', unit: '' },
-    table: nukeTable({ pieces: [], fixtures: [iodine({ bigStep: 8, plot: 'count', w: 112 }), plaqueFixture('ref', 'Rate constant', { x: 134, y: 20 }, ['t½ = 0.693 / k'], { w: 28 })] }),
+    entry: { id: 'k', label: '$k$, per day', unit: '' },
+    table: nukeTable({ pieces: [], fixtures: [iodine({ bigStep: 8, plot: 'count', w: 112 }), plaqueFixture('ref', 'Rate constant', { x: 134, y: 20 }, ['$t_{1/2} = \\frac{0.693}{k}$'], { w: 28 })] }),
     hints: [
       'Look at iodine-131\'s half-life on the grid and the formula on the plate.',
-      'Use the formula on the plate to solve for k.',
-      'Rearrange t½ = 0.693 / k the same way as the cobalt-60 example.'
+      'Use the formula on the plate to solve for $k$.',
+      'Rearrange $t_{1/2} = \\frac{0.693}{k}$ the same way as the cobalt-60 example.'
     ],
     check(state) {
       const v = entryNumber(state.table, 'k');
       if (v == null) return { ok: false, notYet: true, msg: 'Type the rate constant in the box.' };
       if (v >= 0.085 && v <= 0.0875 + 1e-9) return { ok: true };
-      if (Math.abs(v - 5.55) < 0.05) return { ok: false, msg: 'A longer half-life means a smaller k, so divide 0.693 by the half-life instead of multiplying.' };
-      if (Math.abs(v - 0.125) < 0.002) return { ok: false, msg: 'That is 1 ÷ 8; use 0.693 on top.' };
-      if (Math.abs(v - 11.6) < 0.1) return { ok: false, msg: 'That is 8 ÷ 0.693, which is flipped upside down.' };
-      if (Math.abs(v - 0.693) < 0.001) return { ok: false, msg: '0.693 is the constant in the formula, not k.' };
-      return { ok: false, msg: `With k = ${v}, the half-life would be ${(0.693 / v).toFixed(1)} days, but this grid halves in 8 days.` };
+      if (Math.abs(v - 5.55) < 0.05) return { ok: false, msg: 'A longer half-life means a smaller $k$, so divide $0.693$ by the half-life instead of multiplying.' };
+      if (Math.abs(v - 0.125) < 0.002) return { ok: false, msg: 'That is $\\frac{1}{8}$; use $0.693$ on top.' };
+      if (Math.abs(v - 11.6) < 0.1) return { ok: false, msg: 'That is $\\frac{8}{0.693}$, which is flipped upside down.' };
+      if (Math.abs(v - 0.693) < 0.001) return { ok: false, msg: '$0.693$ is the constant in the formula, not $k$.' };
+      return { ok: false, msg: `With $k = ${v}$, the half-life would be ${(0.693 / v).toFixed(1)} days, but this grid halves in 8 days.` };
     },
-    reward: { log: 'Iodine-131: k = 0.0866 per day.', title: 'Rate Constant', body: '0.0866 per day (0.693 ÷ 8). A larger rate constant always means a shorter half-life.' }
+    reward: { log: 'Iodine-131: $k = 0.0866$ per day.', title: 'Rate Constant', body: '$0.0866$ per day ($\\frac{0.693}{8}$). A larger rate constant always means a shorter half-life.' }
   },
 
   /* ---------------------------------------------------------------- 6 */
@@ -211,7 +211,7 @@ export const STAGES = [
       pieces: [],
       fixtures: [
         ndecayFixture('grid', { x: 58, y: 31 }, { grids: [{ N0: 256, seed: 5, label: 'Carbon-14 in charred wood' }], half: 5730, unit: 'year', step: 1000, bigStep: 5, max: 24000, plot: 'count', rate: C14_LIVING, rateUnit: 'per minute per gram', rateDp: 1, title: 'Carbon-14 after death', parent: 'carbon-14', daughter: 'nitrogen-14', emit: 'beta', w: 110 }),
-        plaqueFixture('ref', 'Crater wood', { x: 134, y: 24 }, ['Now: 1.9 /min/g', 'Living: 15.3 /min/g', 't½: 5,730 years'], { w: 32 })
+        plaqueFixture('ref', 'Crater wood', { x: 134, y: 24 }, ['Now: $1.9\\text{ /min/g}$', 'Living: $15.3\\text{ /min/g}$', '$t_{1/2}: 5{,}730\\text{ years}$'], { w: 32 })
       ]
     }),
     hints: [

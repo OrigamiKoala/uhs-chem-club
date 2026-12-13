@@ -368,8 +368,8 @@ export const STAGES = [
     },
     reward: {
       log: 'Copy built: 1 x oxygen, 2 x hydrogen.',
-      title: 'Water, H2O',
-      body: 'Each molecule here is one oxygen atom bonded to two hydrogen atoms: water, H₂O.',
+      title: 'Water, $\\ce{H2O}$',
+      body: 'Each molecule here is one oxygen atom bonded to two hydrogen atoms: water, $\\ce{H2O}$.',
       model: { type: 'molecule', name: 'water' }
     }
   },
@@ -380,7 +380,7 @@ export const STAGES = [
     briefing: {
       speaker: SPEAKER,
       see: 'same-elements',
-      body: 'A compound is a substance made of two or more elements bonded together. Its formula counts the atoms of each element in one molecule: water is H₂O.'
+      body: 'A compound is a substance made of two or more elements bonded together. Its formula counts the atoms of each element in one molecule: water is $\\ce{H2O}$.'
     },
     prompt: 'Build one molecule of Sample A and one of Sample B.',
     widget: { type: 'table', label: 'The bench' },
@@ -408,10 +408,10 @@ export const STAGES = [
       return { ok: false, msg: 'No molecule on the table matches one molecule of Sample B in the lens.' };
     },
     reward: {
-      log: 'Sample A: H2O. Sample B: H2O2.',
+      log: 'Sample A: $\\ce{H2O}$. Sample B: $\\ce{H2O2}$.',
       title: 'Compounds',
-      body: 'H₂O and H₂O₂ are made of the same two elements in different counts, so they are different compounds.',
-      model: { type: 'molecule-pair', items: ['water', 'peroxide'], caption: 'Left: water (H₂O). Right: hydrogen peroxide (H₂O₂) — the same two elements in a different formula.' }
+      body: '$\\ce{H2O}$ and $\\ce{H2O2}$ are made of the same two elements in different counts, so they are different compounds.',
+      model: { type: 'molecule-pair', items: ['water', 'peroxide'], caption: 'Left: water ($\\ce{H2O}$). Right: hydrogen peroxide ($\\ce{H2O2}$) — the same two elements in a different formula.' }
     }
   },
 

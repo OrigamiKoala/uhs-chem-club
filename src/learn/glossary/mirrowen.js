@@ -18,7 +18,7 @@ export const TERMS = [
   { id: 'phase-change', term: 'phase change', gloss: 'melting, boiling or the reverse: the molecules stay whole and only change their arrangement', quest: 'q1-states', stage: 4, re: /\bphase changes?\b/i },
   { id: 'intermolecular', term: 'intermolecular force', gloss: 'an attraction between one molecule and the next, separate from the bonds inside a molecule', quest: 'q1-states', stage: 5, re: /\bintermolecular forces?\b/i },
   { id: 'density', term: 'density', gloss: 'the mass in a given volume', quest: 'q1-states', stage: 6, re: /\bdensity\b|\bdense\b/i },
-  { id: 'mole', term: 'mole (mol)', gloss: 'a fixed number of particles, 6.02 × 10²³ of them', quest: 'q2-grip', stage: 1, recap: 'Tallow', re: /\bmoles?\b|\bmol\b/i },
+  { id: 'mole', term: 'mole (mol)', gloss: 'a fixed number of particles, $6.02 \\times 10^{23}$ of them', quest: 'q2-grip', stage: 1, recap: 'Tallow', re: /\bmoles?\b|\bmol\b/i },
   { id: 'kilojoule', term: 'kilojoule (kJ)', gloss: 'a unit of energy: 1000 joules', quest: 'q2-grip', stage: 1, re: /\bkJ\b|\bkilojoules?\b/ },
   { id: 'dispersion', term: 'London dispersion force', gloss: 'the attraction between brief, shifting uneven charges in neighbouring electron clouds', quest: 'q2-grip', stage: 1, re: /\bdispersion\b/i },
   { id: 'polar', term: 'polar', gloss: 'having a positive end and a negative end', quest: 'q2-grip', stage: 2, recap: 'Ligar', re: /\bpolar\b|\bpolarizable\b|\bdipole\b/i },
@@ -36,12 +36,12 @@ export const TERMS = [
   { id: 'solution', term: 'solution', gloss: 'a mixture that is the same all the way through', quest: 'q6-solution', stage: 1, re: /\bsolutions?\b/i },
   { id: 'solute', term: 'solute', gloss: 'the part of a solution that dissolves', quest: 'q6-solution', stage: 1, re: /\bsolutes?\b/i },
   { id: 'solvent', term: 'solvent', gloss: 'the liquid a solute dissolves in', quest: 'q6-solution', stage: 1, re: /\bsolvents?\b/i },
-  { id: 'molarity', term: 'molarity (M)', gloss: 'the moles of solute in each litre of solution', quest: 'q6-solution', stage: 2, re: /\bmolarity\b/i },
+  { id: 'molarity', term: 'molarity ($M$)', gloss: 'the moles of solute in each litre of solution', quest: 'q6-solution', stage: 2, re: /\bmolarity\b/i },
   { id: 'dilution', term: 'dilution', gloss: 'adding solvent so the same moles share more litres', quest: 'q6-solution', stage: 3, re: /\bdilution\b/i },
   { id: 'ion', term: 'ion', gloss: 'an atom or group of atoms with an electric charge', quest: 'q2-grip', stage: 5, recap: 'Tallow', re: /\bions?\b/i },
   { id: 'filtrate', term: 'filtrate', gloss: 'the liquid that passes through filter paper', quest: 'q7-separate', stage: 2, re: /\bfiltrate\b/i },
   { id: 'chromatography', term: 'chromatography', gloss: 'separating a mixture as a liquid climbs paper that holds each part differently', quest: 'q7-separate', stage: 3, re: /\bchromatography\b/i },
-  { id: 'rf', term: 'retention factor (Rf)', gloss: 'how far a dye travelled divided by how far the liquid travelled', quest: 'q7-separate', stage: 3, re: /\bretention factor\b|\bRf\b/ },
+  { id: 'rf', term: 'retention factor ($R_f$)', gloss: 'how far a dye travelled divided by how far the liquid travelled', quest: 'q7-separate', stage: 3, re: /\bretention factor\b|\bRf\b/ },
   { id: 'distillation', term: 'distillation', gloss: 'separating liquids by boiling them off one after another and cooling the vapor', quest: 'q7-separate', stage: 6, re: /\bdistillation\b/i }
 ];
 

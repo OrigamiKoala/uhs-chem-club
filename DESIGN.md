@@ -134,6 +134,10 @@ typography:
     fontWeight: 400
     lineHeight: 1.1
     letterSpacing: "0.04em"
+  math:
+    renderer: "KaTeX + mhchem (src/ui/math.js, src/styles/math.css) for DOM; src/ui/math-canvas.js for 2D/3D bench canvases"
+    fontFamily: "var(--font-main) (Quantico) at 1em, currentColor, transparent background, text-transform: none — indistinguishable from surrounding text; never boxed or styled as an inserted image"
+    rule: "Use $...$ / $$...$$ and \\ce{...} for all equations, fractions (\\frac{a}{b}, never ÷), scientific notation, compound units, chemical formulas, ions, isotopes, and reactions"
 rounded:
   sm: "0px"
   md: "0px"

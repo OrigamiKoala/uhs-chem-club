@@ -10,6 +10,7 @@
 
 import { showModal, closeModal } from './modal.js';
 import { esc } from './layout.js';
+import { renderMath } from './math.js';
 import { session } from '../session.js';
 import { getWorld } from '../learn/curriculum.js';
 import { benchProblems, benchWorked } from '../learn/bank.js';
@@ -71,9 +72,9 @@ export function runBenchPractice(worldId, questId) {
             <span class="tag live">${n + 1} / ${problems.length}</span>
           </div>
         </div>
-        <p class="lq-practice-question">${esc(q.question)}</p>
+        <p class="lq-practice-question">${renderMath(q.question)}</p>
         <div class="lq-practice-options" role="group" aria-label="Answers">
-          ${q.options.map(o => `<button type="button" class="choice-option lq-practice-opt" data-opt="${esc(o.id)}">${esc(o.label)}</button>`).join('')}
+          ${q.options.map(o => `<button type="button" class="choice-option lq-practice-opt" data-opt="${esc(o.id)}">${renderMath(o.label)}</button>`).join('')}
         </div>
         <div class="lq-practice-feedback" role="status" aria-live="polite"></div>
         <div class="lq-practice-keys">
@@ -98,7 +99,7 @@ export function runBenchPractice(worldId, questId) {
         modal.querySelector('.lq-practice-feedback').innerHTML = `
           <div class="lq-practice-verdict ${ok ? 'correct' : 'incorrect'}">
             <span class="lq-practice-mark" aria-hidden="true">${ok ? '✓' : '✗'}</span>
-            <span class="lq-practice-verdict-body"><strong>${ok ? 'Correct.' : 'Not this one.'}</strong> ${esc(q.explanation)}</span>
+            <span class="lq-practice-verdict-body"><strong>${ok ? 'Correct.' : 'Not this one.'}</strong> ${renderMath(q.explanation)}</span>
           </div>`;
         const next = modal.querySelector('[data-next]');
         next.hidden = false;

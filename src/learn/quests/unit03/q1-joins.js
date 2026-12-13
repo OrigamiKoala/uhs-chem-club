@@ -305,7 +305,7 @@ export const STAGES = [
     reward: {
       log: 'Magnesium bonded with two chlorines.',
       title: 'Formula Ratios',
-      body: 'Magnesium gives up two electrons and each chlorine takes one, so one magnesium bonds with two chlorines to give every atom a full outer shell (MgCl₂).'
+      body: 'Magnesium gives up two electrons and each chlorine takes one, so one magnesium bonds with two chlorines to give every atom a full outer shell ($\\ce{MgCl2}$).'
     }
   },
 
@@ -343,7 +343,7 @@ export const STAGES = [
     reward: {
       log: 'One pair, two pairs, three pairs.',
       title: 'Double and Triple Bonds',
-      body: 'H₂ and F₂ share one pair (single bond), O₂ shares two (double bond), and N₂ shares three (triple bond). Each atom shares as many pairs as it needs to fill its outer shell.',
+      body: '$\\ce{H2}$ and $\\ce{F2}$ share one pair (single bond), $\\ce{O2}$ shares two (double bond), and $\\ce{N2}$ shares three (triple bond). Each atom shares as many pairs as it needs to fill its outer shell.',
       last: true
     }
   }
@@ -351,7 +351,7 @@ export const STAGES = [
 
 /** Legend lines printed on the plate (`table/notes.js` places each block clear of everything else on the table). */
 const NOTES = {
-  3: ['A ring lights on an atom when its outer shell is full (full s + p = 8 for most atoms).'],
+  3: ['A ring lights on an atom when its outer shell is full (full $s + p = 8$ for most atoms).'],
   4: ['The number on each atom is its electronegativity.'],
   5: ['Atoms keep bonding until every outer shell is full.']
 };
