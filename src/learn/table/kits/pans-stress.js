@@ -236,13 +236,8 @@ function paintWindow(ctx, F, r, x, y, w, h, clock = 0) {
       }
     }
   }
-  if (p.rates && clock) paintEvents(ctx, F, r, centres, clock);
   const sz = F.size(2.2, 5.8);
-  say(ctx, `particles ${total}`, F.x(x), F.y(y + h + 2.4), sz, { color: DUST, weight: 700, maxW: F.len(w + 3) });
-  if (p.cap2 === 'pressure') say(ctx, `pressure ${Math.round(r.now.P)} atm`, F.x(x), F.y(y + h + 5.3), sz, { color: DUST, maxW: F.len(w + 3) });
-  else {
-    say(ctx, `before ${spheres(r).before}`, F.x(x), F.y(y + h + 5.3), sz, { color: DUST, maxW: F.len(w + 3) });
-  }
+  if (p.cap2 === 'pressure') say(ctx, `${Math.round(r.now.P)} atm`, F.x(x), F.y(y + h + 2.6), sz, { color: DUST, weight: 700, maxW: F.len(w + 3) });
 }
 
 /**
@@ -500,15 +495,6 @@ function paintVessel(ctx, f, state, b) {
   }
   paintScale(ctx, F, r, 3.5, w - 3.5);
   if (p.touch) paintTouch(ctx, F, f, r, state);
-  if (p.rates) {
-    const y0 = f.size.h - RATE_BLOCK + 1;
-    paintRates(ctx, F, r, px, y0, w - px - 3.5, RATE_BLOCK - 2.5);
-    if (hasWin) {
-      say(ctx, 'ring in the window:', F.x(3.5), F.y(y0 + 2), F.size(1.9, 5.4), { color: DUST, maxW: F.len(25) });
-      say(ctx, 'molecules joining', F.x(3.5), F.y(y0 + 5.4), F.size(1.9, 5.4), { color: FWD_INK, weight: 700, maxW: F.len(25) });
-      say(ctx, 'a molecule splitting', F.x(3.5), F.y(y0 + 8.8), F.size(1.9, 5.4), { color: REV_INK, weight: 700, maxW: F.len(25) });
-    }
-  }
 }
 
 function run(state, fid) {

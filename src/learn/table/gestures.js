@@ -79,8 +79,10 @@ export function contextKeys(state, kit) {
     keys.push({ id: 'remove', label: 'Remove', action: { remove: held.id }, enabled: copies > 1 });
   } else if (held && canScale(kit, held)) {
     const cur = held.props.scale || 1;
-    keys.push({ id: 'smaller', label: 'Smaller', action: { scale: { piece: held.id, factor: cur - 1 } }, enabled: cur > 1 });
-    keys.push({ id: 'larger', label: 'Larger', action: { scale: { piece: held.id, factor: cur + 1 } }, enabled: cur < (kit.maxScale || 1) });
+    keys.push({ id: 'smaller', label: kit.smallerLabel || 'Smaller', action: { scale: { piece: held.id, factor: cur - 1 } }, enabled: cur > 1 });
+    keys.push({ id: 'larger', label: kit.largerLabel || 'Larger', action: { scale: { piece: held.id, factor: cur + 1 } }, enabled: cur < (kit.maxScale || 1) });
+  } else if (!held && kit.largerLabel && Object.values(state.pieces).some(p => !p.hidden && canScale(kit, p))) {
+    keys.push({ id: 'larger', label: kit.largerLabel, action: null, enabled: false });
   }
   // A held piece that is joined to others can be pulled out of its group (`kinds.x.split`).
   if (held && kit.kinds?.[held.kind]?.split && held.joinedTo.length) {

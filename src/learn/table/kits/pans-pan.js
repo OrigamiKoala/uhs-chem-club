@@ -64,6 +64,20 @@ export function driftOf(i, c, speed = 1) {
   return { dx: Math.sin(c * speed * w1 + g * 6.28), dy: Math.sin(c * speed * w2 + g2 * 6.28 + 1.3) };
 }
 
+function drawStar(ctx, cx, cy, r, fill = '#f2e8cf') {
+  ctx.fillStyle = fill;
+  ctx.beginPath();
+  for (let i = 0; i < 10; i++) {
+    const a = -Math.PI / 2 + (i * Math.PI) / 5;
+    const rr = i % 2 === 0 ? r : r * 0.45;
+    const x = cx + Math.cos(a) * rr;
+    const y = cy + Math.sin(a) * rr;
+    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  }
+  ctx.closePath();
+  ctx.fill();
+}
+
 function paintWindow(ctx, F, r, x, y, w, h, tracer, clock, shown) {
   frame(ctx, F, x, y, w, h);
   const n = r.n;
@@ -77,14 +91,8 @@ function paintWindow(ctx, F, r, x, y, w, h, tracer, clock, shown) {
     const isB = stateOfParticle(r.hist, i, shown);
     ctx.fillStyle = isB ? B_INK : A_INK;
     ctx.beginPath(); ctx.arc(F.x(cx), F.y(cy), Math.max(2, F.len(rad)), 0, Math.PI * 2); ctx.fill();
-    const flipped = clock && shown > 0 && [0, 1, 2].some(k => shown - k > 0 && stateOfParticle(r.hist, i, shown - k) !== stateOfParticle(r.hist, i, shown - k - 1));
-    if (flipped) {
-      ctx.strokeStyle = AMBER; ctx.lineWidth = Math.max(1, F.len(0.25));
-      ctx.beginPath(); ctx.arc(F.x(cx), F.y(cy), Math.max(3, F.len(rad * 1.5)), 0, Math.PI * 2); ctx.stroke(); ctx.lineWidth = 1;
-    }
     if (tracer && TRACERS.includes(i)) {
-      ctx.strokeStyle = '#dcd6cc'; ctx.lineWidth = Math.max(1.2, F.len(0.35));
-      ctx.beginPath(); ctx.arc(F.x(cx), F.y(cy), Math.max(3, F.len(rad * 1.6)), 0, Math.PI * 2); ctx.stroke(); ctx.lineWidth = 1;
+      drawStar(ctx, F.x(cx), F.y(cy), Math.max(3, F.len(rad * 1.15)));
     }
   }
 }
@@ -133,9 +141,7 @@ function paintPlot(ctx, F, f, r, x, y, w, h) {
   say(ctx, `${bLab}`, F.x(x + w * 0.56), F.y(y) + sz * 0.7, sz, { color: B_INK, weight: 700, maxW: F.len(w * 0.38) });
   // The time reached.
   ctx.strokeStyle = DIM; ctx.beginPath(); ctx.moveTo(F.x(X(r.t)), F.y(y)); ctx.lineTo(F.x(X(r.t)), F.y(y + h)); ctx.stroke();
-  // Under the plot, unless the ringed particles' strip stands there; then just inside its top right corner, clear of the curve labels.
-  if (p.tracer) say(ctx, 'time (s) →', F.x(x + w) - 3, F.y(y) + sz * 1.9, sz, { color: DUST, align: 'right' });
-  else say(ctx, 'time (s)', F.x(x + w) - 3, F.y(y + h) + sz * 1.0, sz, { color: DUST, align: 'right' });
+  say(ctx, 'time (s)', F.x(x + w) - 3, F.y(y + h) + sz * 1.0, sz, { color: DUST, align: 'right' });
 }
 
 /** The height of the rate graph a pan with `rates` draws under its amounts, and the room it takes with its gap. */
@@ -202,22 +208,17 @@ function paintPan(ctx, f, state, b) {
   const ww = hasWin ? 30 : 0;
   const px = hasWin ? ww + 7 : 3.5;
   const extra = p.rates ? RATE_ROOM : 0;
-  const ph = (p.tracer ? h - top - 30 : h - top - 11) - extra;
-  if (hasWin) paintWindow(ctx, F, r, 3.5, top, ww, p.tracer ? ph : Math.min(ph, ww * 0.75), p.tracer, b.clock || 0, shownTick(f, r, b.clock || 0, b.scope || ""));
+  const ph = (h - top - 11) - extra;
+  if (hasWin) paintWindow(ctx, F, r, 3.5, top, ww, Math.min(ph, ww * 0.78), p.tracer, b.clock || 0, shownTick(f, r, b.clock || 0, b.scope || ""));
   paintPlot(ctx, F, f, r, px, top, w - px - 3.5, ph);
-  if (p.tracer) {
-    paintStrip(ctx, F, r, px, top + ph + 5, w - px - 3.5, 13.5);
-    say(ctx, 'the 8 ringed particles, second by second', F.x(px), F.y(top + ph + 2.6), F.size(2.1, 5.8), { color: DUST, maxW: F.len(w - px - 3.5) });
-  }
-  if (p.rates) paintRates(ctx, F, f, r, px, top + ph + (p.tracer ? 18.5 : 0) + 2.5, w - px - 3.5, RATE_H);
+  if (p.rates) paintRates(ctx, F, f, r, px, top + ph + 2.5, w - px - 3.5, RATE_H);
   const y = h - 3.6;
   const sz = F.size(2.3, 6);
   const aName = p.aName ?? 'A';
   const bName = p.bName ?? 'B';
-  say(ctx, `time ${r.t} s`, F.x(2.5), F.y(y - (hasWin ? 0 : 4.3)), sz, { color: DUST, weight: 700 });
   if (p.tallies !== false) {
-    if (hasWin) say(ctx, `last 50 s: ${aName}→${bName} ${r.fwd}, ${bName}→${aName} ${r.rev}`, F.x(18), F.y(y), sz, { color: AMBER, weight: 700, maxW: F.len(w - 18 - 14) });
-    else {
+    if (!hasWin) {
+      say(ctx, `time ${r.t} s`, F.x(2.5), F.y(y - 4.3), sz, { color: DUST, weight: 700 });
       const aShort = aName.length > 4 ? 'R' : aName;
       const bShort = bName.length > 4 ? 'P' : bName;
       const half = (w - 16) / 2;
@@ -248,7 +249,7 @@ registerFixture('pan', {
  * changes per 10 s each way, under the amounts), `ghost: {b0, seed}`.
  */
 export function panFixture(id, at, { kf, kr, b0 = 0, n = 48, seed = 1, start = 0, tracer = false, window = true, tallies = true, rates = false, ghost = null, title = 'Vessel', aName = 'A', bName = 'B', w = null, h = null } = {}) {
-  const size = { w: w ?? (window ? 100 : 50), h: (h ?? (tracer ? 60 : 44)) + (rates ? RATE_ROOM : 0) };
+  const size = { w: w ?? (window ? 100 : 50), h: (h ?? 44) + (rates ? RATE_ROOM : 0) };
   return {
     id, kind: 'pan', label: title, at: { ...at }, size, runLabel: 'Run',
     dials: { t: { min: 0, max: PAN_TICKS, step: PAN_STEP, value: start, label: 'Time' } },

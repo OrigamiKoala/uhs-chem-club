@@ -35,7 +35,7 @@ export const cloaked = (seen, after, { start = false } = {}) => [
   { do: 'vanish', who: 'cloak' },
   ...(start ? [{ do: 'start' }, { do: 'wait', s: 0.8 }] : []),
   { do: 'look', at: 'spot', dur: 1.2 },
-  { do: 'say', who: 'vess', lines: [after], ask: true }
+  { do: 'say', who: 'vess', lines: after ? [after] : [], ask: true }
 ];
 
 /** Something goes wrong in view; a voice from out of sight calls it. */

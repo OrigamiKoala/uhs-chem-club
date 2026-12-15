@@ -72,7 +72,7 @@ function column(ctx, F, x, y, w, h) {
 }
 
 /** Rows of the bar picture, in table units from the top of a fixture. */
-const ROW = { title: 8.2, k: 11.0, base: 27.2, hmax: 9.8, names: 31.0 };
+const ROW = { title: 8.2, k: 11.4, base: 29.8, hmax: 11.4, names: 33.8 };
 /** The room the two rate bars take under a vessel's names. */
 export const RATE_ROWS = 7;
 
@@ -261,19 +261,17 @@ function paintVessels(ctx, f, state, b) {
   let scale = 0;
   for (const pan of r.pans) for (const s of Object.keys(pan.sys.species)) scale = Math.max(scale, pan.start[s], pan.eq[s]);
   const sz = F.size(2.0, 5.8);
-  // The legend: the reaction, its unit, and what a bar and a line across it stand for.
+  // Clean minimal left label: reaction equation only (max 6 words).
   if (p.legend !== false) {
     const sys = r.pans[0].sys;
     const parts = sys.eq.split(' ⇌ ');
-    let y = 9.8;
-    if (sys.eq.length * 2.0 * 0.62 > lw - 3 && parts.length === 2) {
-      put(ctx, `${parts[0]} ⇌`, F.x(2.5), F.y(y), sz, { color: TEXT, align: 'left', weight: 700 }); y += 3.4;
-      put(ctx, parts[1], F.x(2.5), F.y(y), sz, { color: TEXT, align: 'left', weight: 700 }); y += 3.4;
-    } else { put(ctx, sys.eq, F.x(2.5), F.y(y), sz, { color: TEXT, align: 'left', weight: 700 }); y += 3.6; }
-    if (sys.T) { put(ctx, `${sys.T} K`, F.x(2.5), F.y(y), sz, { color: DUST, align: 'left' }); y += 3.6; }
-    put(ctx, sys.units ? 'mol, or atm for a gas' : sys.unit, F.x(2.5), F.y(y + 1), sz, { color: DUST, align: 'left', maxW: F.len(lw - 4) }); y += 3.6;
-    put(ctx, 'bar: amount now', F.x(2.5), F.y(y + 1), sz, { color: DUST, align: 'left', maxW: F.len(lw - 4) }); y += 3.4;
-    if (!p.settledAtStart) put(ctx, 'line: where it began', F.x(2.5), F.y(y + 1), sz, { color: DUST, align: 'left', maxW: F.len(lw - 4) });
+    let y = 14;
+    if (sys.eq.length * 2.1 * 0.62 > lw - 3 && parts.length === 2) {
+      put(ctx, `${parts[0]} ⇌`, F.x(2.5), F.y(y), sz, { color: TEXT, align: 'left', weight: 700, maxW: F.len(lw - 4) }); y += 4.0;
+      put(ctx, parts[1], F.x(2.5), F.y(y), sz, { color: TEXT, align: 'left', weight: 700, maxW: F.len(lw - 4) });
+    } else {
+      put(ctx, sys.eq, F.x(2.5), F.y(y), sz, { color: TEXT, align: 'left', weight: 700, maxW: F.len(lw - 4) });
+    }
   }
   for (let j = 0; j < n; j++) {
     const pan = r.pans[j];
@@ -283,11 +281,7 @@ function paintVessels(ctx, f, state, b) {
     if (p.showK) putNum(ctx, pan.K, 2, F.x(x + cw / 2), F.y(ROW.k), sz, { color: AMBER, weight: 700, prefix: 'K = ' });
     else if (p.showEq) put(ctx, pan.sys.eq, F.x(x + cw / 2), F.y(ROW.k), sz, { color: AMBER, weight: 700, maxW: F.len(cw - 1.6) });
     const shown = paintBars(ctx, F, pan.sys, pan.now, pan.start, r.settled && !p.settledAtStart, x + 0.9, 0, cw - 1.8, scale, { sf: 3, key: `${b.scope || ""}${f.id}:${j}`, clock: b.clock || 0 });
-    if (p.rates) paintRatePair(ctx, F, pan.sys, pan.K, shown, pan.eq, x + 2, 35, cw - 6, { label: lw < 20, labelW: 9 });
-  }
-  if (p.rates && lw >= 20) {
-    put(ctx, 'forward rate', F.x(2.5), F.y(35), sz, { color: A_INK, align: 'left', weight: 700, maxW: F.len(lw - 4) });
-    put(ctx, 'reverse rate', F.x(2.5), F.y(38), sz, { color: B_INK, align: 'left', weight: 700, maxW: F.len(lw - 4) });
+    if (p.rates) paintRatePair(ctx, F, pan.sys, pan.K, shown, pan.eq, x + 2, 37, cw - 6, { label: lw < 20, labelW: 9 });
   }
 }
 
@@ -323,21 +317,19 @@ function paintRig(ctx, f, state, b) {
   const n = r.v.pans.length;
   const cw = (f.size.w - lw - 1.5) / n;
   const rowN = Math.max(p.top.length, p.bottom.length);
-  // The line between the rows, as long as the places are wide.
-  ctx.strokeStyle = DUST; ctx.lineWidth = Math.max(1.4, F.len(0.3));
-  ctx.beginPath(); ctx.moveTo(F.x(2), F.y(16.5)); ctx.lineTo(F.x(2 + rowN * 16.5 + 0.5), F.y(16.5)); ctx.stroke(); ctx.lineWidth = 1;
-  const sz = F.size(2.0, 5.8);
-  put(ctx, 'top', F.x(2.2), F.y(6.2), F.size(1.8, 5.2), { color: DUST, align: 'left' });
-  put(ctx, 'bottom', F.x(2.2), F.y(27.0), F.size(1.8, 5.2), { color: DUST, align: 'left' });
+  const barEnd = Math.min(lw - 4.5, 2 + rowN * 16.5 + 0.5);
+  // Crisp fraction bar between numerator (top) and denominator (bottom).
+  ctx.strokeStyle = AMBER; ctx.lineWidth = Math.max(1.8, F.len(0.4));
+  ctx.beginPath(); ctx.moveTo(F.x(2), F.y(16.5)); ctx.lineTo(F.x(barEnd), F.y(16.5)); ctx.stroke(); ctx.lineWidth = 1;
+  put(ctx, '=', F.x(lw - 2.2), F.y(16.5), F.size(3.2, 8), { color: AMBER, weight: 700, align: 'center' });
   for (let j = 0; j < n; j++) {
     const cx = lw + (j + 0.5) * cw;
     column(ctx, F, lw + j * cw + 0.4, 6.4, cw - 0.8, 20.6);
     put(ctx, p.titles?.[j] ?? `Vessel ${j + 1}`, F.x(cx), F.y(9.4), F.size(2.1, 5.8), { color: DUST, weight: 700 });
     const ok = r.settled && r.laid;
-    if (ok) putNum(ctx, r.readings[j], 3, F.x(cx), F.y(18), F.size(4.4, 10), { color: AMBER, weight: 700 });
-    else put(ctx, '—', F.x(cx), F.y(18), F.size(4.4, 10), { color: DIM, weight: 700 });
+    if (ok) putNum(ctx, r.readings[j], 3, F.x(cx), F.y(18.5), F.size(4.4, 10), { color: AMBER, weight: 700 });
+    else put(ctx, '—', F.x(cx), F.y(18.5), F.size(4.4, 10), { color: DIM, weight: 700 });
   }
-  put(ctx, 'reads', F.x(lw - 1.2), F.y(18), sz, { color: DUST, align: 'right' });
 }
 
 registerFixture('rig', { paint: paintRig });
@@ -372,20 +364,25 @@ function tileInk(p) {
   return inkOfIndex(Math.max(0, sp.indexOf(p.props.sp)));
 }
 function paintTile(ctx, p, state, o) {
-  paintPuck(ctx, o, RECT_TILE, String(p.label), tileInk(p), p.props.p || 1);
+  const box = slab(ctx, o, RECT_TILE, '#1d1a16');
+  const ink = tileInk(p);
+  ctx.strokeStyle = o.lit ? AMBER : ink;
+  ctx.lineWidth = o.lit ? 2 : 1.5;
+  ctx.strokeRect(box.x0 + 0.5, box.y0 + 0.5, box.w - 1, box.h - 1);
+  ctx.lineWidth = 1;
+  put(ctx, String(p.label), o.x, o.y, Math.max(8, 2.9 * o.sc), { color: TEXT, weight: 700, maxW: box.w - 1.6 * o.sc });
 }
 
 registerPiece('rtile', {
   kind: { r: 6.4, rect: RECT_TILE, nojoin: true },
   paint: paintTile,
-  piece3d: (p, state, c) => buildPuck(c, tileInk(p), p.props.p || 1, String(p.label)),
   faceKey: p => `rtile|${p.label}`,
   printed: p => String(p.label)
 });
 
-/** A tile for a substance of `system`, counted `power` times over (1, 2 or 3). */
+/** A tile card for a substance of `system`, counted `power` times over (1, 2 or 3). */
 export const tile = (id, system, sp, power, at, extra = {}) => ({
-  id, kind: 'rtile', label: `${spName(K_SYSTEMS[system], sp)}${SUP[power] ?? ''}`, at, props: { sys: system, sp, p: power }, ...extra
+  id, kind: 'rtile', label: `[${spName(K_SYSTEMS[system], sp)}]${SUP[power] ?? ''}`, at, props: { sys: system, sp, p: power }, ...extra
 });
 
 /* ------------------------------------------------------------------ the mixture card */
@@ -425,16 +422,17 @@ function paintQK(ctx, f, state, b) {
   const p = f.props;
   const sys = r.sys;
   const sz = F.size(2.0, 5.8);
-  // The bars of the mixture in the slot.
+  // The bars of the mixture in the slot. Keyed per card so placing a card snaps to initial values with zero animation;
+  // only pressing "Run" glides smoothly to equilibrium.
   column(ctx, F, 28.4, 6.4, 40.2, 30.8);
+  let shown = null;
   if (r.card) {
     let scale = 0;
     for (const s of Object.keys(sys.species)) scale = Math.max(scale, r.start[s], settleCached(sys, r.start, sys.K)[s]);
-    const shown = paintBars(ctx, F, sys, r.now, r.start, r.ran, 29.2, 0, 38.6, scale, { sf: 3, key: (b.scope || "") + f.id, clock: b.clock || 0 });
-    if (p.rates) paintRatePair(ctx, F, sys, r.K, shown, settleCached(sys, r.start, sys.K), 73, 31.2, 42, { gap: 3.2 });
+    shown = paintBars(ctx, F, sys, r.now, r.start, r.ran, 29.2, 0, 38.6, scale, { sf: 3, key: `${b.scope || ''}${f.id}:${r.card.id}`, clock: b.clock || 0 });
   }
   put(ctx, sys.unit, F.x(48.5), F.y(ROW.title), sz, { color: DUST });
-  // The gauge: a scale, K at its middle, a tick for every tenfold step, and the marker.
+  // The gauge: a scale, K at its middle, a tick for every tenfold step, and the Q slider gliding smoothly to K.
   const gx0 = 73; const gx1 = 115; const gc = (gx0 + gx1) / 2; const half = (gx1 - gx0) / 2;
   const gy = 19;
   column(ctx, F, 71.4, 6.4, 45.2, 30.8);
@@ -446,18 +444,18 @@ function paintQK(ctx, f, state, b) {
     ctx.beginPath(); ctx.moveTo(F.x(tx), F.y(gy - (d === 0 ? 7 : 2.4))); ctx.lineTo(F.x(tx), F.y(gy + (d === 0 ? 4 : 2.4))); ctx.stroke(); ctx.lineWidth = 1;
   }
   putNum(ctx, r.K, 2, F.x(gc), F.y(11), sz, { color: AMBER, weight: 700, prefix: 'K = ' });
-  if (r.card) {
+  if (r.card && shown) {
     const pos = x => gc + gaugePos(x, r.K, GAUGE_DECADES) * half;
-    // Where the ratio stood when the mixture was laid in, once it has settled.
+    const qLive = r.ran ? systemRatio(sys, shown) : r.Q0;
     if (r.ran) {
       ctx.strokeStyle = DUST; ctx.lineWidth = 1; ctx.setLineDash([2, 2]);
       ctx.beginPath(); ctx.moveTo(F.x(pos(r.Q0)), F.y(gy - 4.5)); ctx.lineTo(F.x(pos(r.Q0)), F.y(gy + 4.5)); ctx.stroke(); ctx.setLineDash([]);
     }
-    const nx = pos(r.Q);
+    const nx = pos(qLive);
     ctx.fillStyle = TEXT;
     ctx.beginPath(); ctx.moveTo(F.x(nx), F.y(gy + 0.3)); ctx.lineTo(F.x(nx - 1.7), F.y(gy + 4.6)); ctx.lineTo(F.x(nx + 1.7), F.y(gy + 4.6)); ctx.closePath(); ctx.fill();
     const lx = Math.max(gx0 + 8.5, Math.min(gx1 - 8.5, nx));
-    putNum(ctx, r.Q, 3, F.x(lx), F.y(p.rates ? 26.4 : 27.2), sz, { color: TEXT, weight: 700, prefix: p.q ? 'Q = ' : 'ratio now ' });
+    putNum(ctx, qLive, 3, F.x(lx), F.y(27.2), sz, { color: TEXT, weight: 700, prefix: p.q ? 'Q = ' : 'ratio now ' });
   }
 }
 

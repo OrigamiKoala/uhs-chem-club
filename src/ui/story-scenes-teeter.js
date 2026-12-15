@@ -34,8 +34,22 @@ function box(ctx, x, y, w, h) {
   ctx.strokeStyle = C.steel; ctx.lineWidth = 1; ctx.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
 }
 
+function drawStar(ctx, cx, cy, r) {
+  ctx.fillStyle = C.text;
+  ctx.beginPath();
+  for (let i = 0; i < 10; i++) {
+    const a = -Math.PI / 2 + (i * Math.PI) / 5;
+    const rr = i % 2 === 0 ? r : r * 0.45;
+    const x = cx + Math.cos(a) * rr;
+    const y = cy + Math.sin(a) * rr;
+    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  }
+  ctx.closePath();
+  ctx.fill();
+}
+
 /** The dish: 48 particles in a jittered grid, coloured by the state the simulation gives them at tick `k`. */
-function dish(ctx, hist, k, x, y, w, h, ringed) {
+function dish(ctx, hist, k, x, y, w, h, starred) {
   box(ctx, x, y, w, h);
   const cols = 8; const rows = 6;
   const cw = w / cols; const ch = h / rows; const r = Math.min(cw, ch) * 0.3;
@@ -45,7 +59,7 @@ function dish(ctx, hist, k, x, y, w, h, ringed) {
     const cy = y + (Math.floor(i / cols) + 0.5) * ch + (g() - 0.5) * ch * 0.34;
     ctx.fillStyle = hist.states[k * N + i] ? B_INK : A_INK;
     ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
-    if (ringed && RINGED.includes(i)) { ctx.strokeStyle = C.text; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(cx, cy, r * 1.6, 0, Math.PI * 2); ctx.stroke(); ctx.lineWidth = 1; }
+    if (starred && RINGED.includes(i)) drawStar(ctx, cx, cy, r * 1.15);
   }
 }
 
@@ -78,7 +92,7 @@ function panBothWays(ctx, w, h, t) {
     const k = t <= 0.3 ? Math.round(ease(win(t, 0, 0.3)) * 60) : 60 + Math.round(ease(win(t, 0.3, 0.66)) * 70);
     dish(ctx, FROM_A, k, dx, dy, dw, dh, t > 0.3);
     graph(ctx, FROM_A, k, gx, gy, gw, gh);
-    text(ctx, t <= 0.3 ? 'Butane alone, settling' : 'Settled vessel, eight particles ringed', w * 0.5, h * 0.08, { size: fs(h), color: C.dust });
+    text(ctx, t <= 0.3 ? 'Butane alone, settling' : 'Settled vessel, eight particles starred', w * 0.5, h * 0.08, { size: fs(h), color: C.dust });
     if (t > 0.3) {
       // The counts: every change drawn between tick 60 and now.
       let f = 0; let v = 0;
@@ -89,7 +103,7 @@ function panBothWays(ctx, w, h, t) {
       // Ringed particles that have changed colour since tick 60.
       let changed = 0;
       for (const i of RINGED) for (let s = 61; s <= k; s++) if (FROM_A.states[s * N + i] !== FROM_A.states[(s - 1) * N + i]) changed++;
-      text(ctx, `ringed particles switched color ${changed} times`, w * 0.5, h * 0.9, { size: fs(h), color: C.amber, weight: 700 });
+      text(ctx, `starred particles switched color ${changed} times`, w * 0.5, h * 0.9, { size: fs(h), color: C.amber, weight: 700 });
     } else {
       text(ctx, `butane left: ${N - FROM_A.b[k]}`, w * 0.5, h * 0.74, { size: fs(h) * 1.15, color: A_INK, weight: 700 });
     }

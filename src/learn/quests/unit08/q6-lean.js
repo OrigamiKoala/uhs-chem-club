@@ -97,16 +97,17 @@ export const STAGES = [
     title: 'Adding $\\ce{H2}$',
     briefing: {
       speaker: 'Vess',
-      body: 'The lower graph counts reactions per second each way, and a ring in the window marks a molecule reacting. Tap the $\\ce{H2}$ supply, mark your prediction on the graph or the answer box, then press "Run".'
+      see: 'le-chatelier-bounce',
+      body: 'When a system at equilibrium is disturbed, nature tries to bounce back and undo the change. Add $\\ce{H2}$, pick your prediction, and press "Run".'
     },
     prompt: 'After $\\ce{H2}$ is added to the vessel at equilibrium, what happens to the amount of $\\ce{N2}$?',
     widget,
     table: pansTable({
       fixtures: [
-        { ...vesselFixture('v', { x: 52, y: 39 }, { ...HABER, rates: true, touch: true, answer: { target: 'ans', watch: 'N2', higher: 1, same: 3, lower: 2 }, dials: { add: { name: 'H₂', max: 2, step: 0.5 } } }), props: { ...vesselFixture('v', { x: 52, y: 39 }, { ...HABER, rates: true, touch: true, answer: { target: 'ans', watch: 'N2', higher: 1, same: 3, lower: 2 }, dials: { add: { name: 'H₂', max: 2, step: 0.5 } } }).props, gate: { fixtureDial: 'ans', dial: 'value', start: 4 }, gateMsg: 'Tap the graph or answer box to commit your prediction first, then press "Run".' } },
+        { ...vesselFixture('v', { x: 52, y: 34 }, { ...HABER, rates: false, touch: true, answer: { target: 'ans', watch: 'N2', higher: 1, same: 3, lower: 2 }, dials: { add: { name: 'H₂', max: 2, step: 0.5 } } }), props: { ...vesselFixture('v', { x: 52, y: 34 }, { ...HABER, rates: false, touch: true, answer: { target: 'ans', watch: 'N2', higher: 1, same: 3, lower: 2 }, dials: { add: { name: 'H₂', max: 2, step: 0.5 } } }).props, gate: { fixtureDial: 'ans', dial: 'value', start: 4 }, gateMsg: 'Tap the graph or answer box to commit your prediction first, then press "Run".' } },
         choiceFixture('ans', '$\\ce{N2}$ amount', { x: 127, y: 24 }, { options: UP, start: 4, w: 44, plates: [1, 2, 3] })
       ]
-    }, { h: 78 }),
+    }, { h: 68 }),
     hints: [
       'Look at the $Q$ marker and the $\\ce{N2}$ line on the graph after adding $\\ce{H2}$ and running the vessel.',
       'Watch where $Q$ jumps relative to $K$ after $\\ce{H2}$ goes in, then press "Run" to follow the $\\ce{N2}$ line.',
@@ -137,10 +138,10 @@ export const STAGES = [
     widget,
     table: pansTable({
       fixtures: [
-        { ...vesselFixture('v', { x: 52, y: 39 }, { ...HABER, rates: true, touch: true, dials: { vol: { min: 0.5, max: 1, step: 0.25, value: 1 } } }), props: { ...vesselFixture('v', { x: 52, y: 39 }, { ...HABER, rates: true, touch: true, dials: { vol: { min: 0.5, max: 1, step: 0.25, value: 1 } } }).props, gate: { fixtureDial: 'ans', dial: 'value', start: 4 }, gateMsg: 'Set Gas molecules to commit your prediction first, then press "Run".' } },
+        { ...vesselFixture('v', { x: 52, y: 34 }, { ...HABER, rates: false, touch: true, dials: { vol: { min: 0.5, max: 1, step: 0.25, value: 1 } } }), props: { ...vesselFixture('v', { x: 52, y: 34 }, { ...HABER, rates: false, touch: true, dials: { vol: { min: 0.5, max: 1, step: 0.25, value: 1 } } }).props, gate: { fixtureDial: 'ans', dial: 'value', start: 4 }, gateMsg: 'Set Gas molecules to commit your prediction first, then press "Run".' } },
         selectorFixture('ans', 'Gas molecules', { x: 127, y: 24 }, { options: COUNT, start: 4, list: true })
       ]
-    }, { h: 78 }),
+    }, { h: 68 }),
     hints: [
       'Look at the total molecule count in the vessel window before and after compressing.',
       'Compare the total particle count at equilibrium with the count before compression.',
@@ -210,10 +211,10 @@ export const STAGES = [
     widget,
     table: pansTable({
       fixtures: [
-        vesselFixture('v', { x: 52, y: 39 }, { ...HABER, rates: true, cap2: 'pressure', touch: true, answer: { target: 'ans', watch: 'NH3', higher: 1, same: 3, lower: 2 }, dials: { inert: { max: 2, step: 0.5 } } }),
+        vesselFixture('v', { x: 52, y: 34 }, { ...HABER, rates: false, cap2: 'pressure', touch: true, answer: { target: 'ans', watch: 'NH3', higher: 1, same: 3, lower: 2 }, dials: { inert: { max: 2, step: 0.5 } } }),
         choiceFixture('ans', '$\\ce{NH3}$ amount', { x: 127, y: 24 }, { options: UP, start: 4, w: 44, plates: [1, 2, 3] })
       ]
-    }, { h: 78 }),
+    }, { h: 68 }),
     hints: [
       'Look at the $Q$ marker, total pressure, and $\\ce{NH3}$ line after adding argon and running.',
       'Compare total pressure, the $Q$ marker, and the $\\ce{NH3}$ line before and after adding argon.',
@@ -244,18 +245,16 @@ export const STAGES = [
   {
     id: 's5-heat',
     title: 'Heating Two Vessels',
-    briefing: 'Under each vessel is its energy hill. A molecule reacts by climbing over the top, from either side.',
+    briefing: 'Heating a vessel changes $K$ itself. Heat both vessels and watch which one makes more product.',
     prompt: 'Which reaction makes more product when it is heated?',
     widget,
     table: pansTable({
       fixtures: [
-        pickable(vesselFixture('v1', { x: 38, y: 39 }, { ...HABER, rates: true, window: false, w: 70, title: 'Vessel 1: $\\ce{N2 + 3 H2 <=> 2 NH3}$', touch: true, dials: { temp: { min: 673, max: 773, step: 25 } } }), 1, 'ans'),
-        pickable(vesselFixture('v2', { x: 112, y: 39 }, { ...NO2, rates: true, window: false, w: 70, touch: true, dials: { temp: { min: 298, max: 398, step: 25 } } }), 2, 'ans'),
-        hillFixture('h1', { x: 38, y: 93 }, { of: 'v1', h: 30, title: 'Energy hill: Vessel 1' }),
-        hillFixture('h2', { x: 112, y: 93 }, { of: 'v2', h: 30, title: 'Energy hill: Vessel 2' }),
-        choiceFixture('ans', 'Makes more product when heated', { x: 75, y: 115 }, { options: ['Vessel 1', 'Vessel 2', 'Both vessels', 'Neither vessel', ' '], start: 5, w: 86, plates: [1, 2, 3, 4] })
+        pickable(vesselFixture('v1', { x: 38, y: 31 }, { ...HABER, rates: false, window: false, w: 70, title: 'Vessel 1: $\\ce{N2 + 3 H2 <=> 2 NH3}$', touch: true, dials: { temp: { min: 673, max: 773, step: 25 } } }), 1, 'ans'),
+        pickable(vesselFixture('v2', { x: 112, y: 31 }, { ...NO2, rates: false, window: false, w: 70, touch: true, dials: { temp: { min: 298, max: 398, step: 25 } } }), 2, 'ans'),
+        choiceFixture('ans', 'Makes more product when heated', { x: 75, y: 69 }, { options: ['Vessel 1', 'Vessel 2', 'Both vessels', 'Neither vessel', ' '], start: 5, w: 86, plates: [1, 2, 3, 4] })
       ]
-    }, { h: 122 }),
+    }, { h: 78 }),
     hints: [
       'Look at the two rate lines under each vessel just after you heat it, and at the two climbs on its hill.',
       'Compare how much each direction speeds up with how tall its climb is.',
@@ -286,12 +285,11 @@ export const STAGES = [
     widget,
     table: pansTable({
       fixtures: [
-        vesselFixture('v1', { x: 38, y: 37.5 }, { ...HABER, rates: true, settled: false, window: false, w: 70, dials: {}, title: 'Vessel 1: without iron powder' }),
-        vesselFixture('v2', { x: 112, y: 37.5 }, { ...HABER, rates: true, settled: false, window: false, w: 70, dials: {}, catalyst: true, title: 'Vessel 2: with iron powder' }),
-        hillFixture('h2', { x: 112, y: 92 }, { of: 'v2', h: 30, title: 'Energy hill: Vessel 2' }),
-        selectorFixture('ans', 'The iron powder changes', { x: 38, y: 94 }, { options: ['The final NH₃ amount', 'Time to equilibrium', 'Both of those', 'Neither of those', ' '], start: 5, w: 56, list: true })
+        vesselFixture('v1', { x: 38, y: 31 }, { ...HABER, rates: false, settled: false, window: false, w: 70, dials: {}, title: 'Vessel 1: without iron powder' }),
+        vesselFixture('v2', { x: 112, y: 31 }, { ...HABER, rates: false, settled: false, window: false, w: 70, dials: {}, catalyst: true, title: 'Vessel 2: with iron powder' }),
+        selectorFixture('ans', 'The iron powder changes', { x: 75, y: 78 }, { options: ['The final NH₃ amount', 'Time to equilibrium', 'Both of those', 'Neither of those', ' '], start: 5, w: 66, list: true })
       ]
-    }, { h: 112 }),
+    }, { h: 96 }),
     hints: [
       'Look at both the final $\\ce{NH3}$ levels and the times to equilibrium on Vessel 1 and Vessel 2.',
       'Compare the final $\\ce{NH3}$ amounts and how many seconds each vessel took to reach equilibrium.',
@@ -324,10 +322,10 @@ export const STAGES = [
     widget,
     table: pansTable({
       fixtures: [
-        vesselFixture('v', { x: 52, y: 39 }, { ...HABER, rates: true, touch: true, answer: { target: 'ans', watch: 'NH3', higher: 3, same: 1, lower: 2 }, dials: { take: { name: 'NH₃', max: 0.5, step: 0.25 } } }),
+        vesselFixture('v', { x: 52, y: 34 }, { ...HABER, rates: false, touch: true, answer: { target: 'ans', watch: 'NH3', higher: 3, same: 1, lower: 2 }, dials: { take: { name: 'NH₃', max: 0.5, step: 0.25 } } }),
         choiceFixture('ans', '$\\ce{NH3}$ amount', { x: 127, y: 24 }, { options: SAME3, start: 4, w: 44, plates: [1, 2, 3] })
       ]
-    }, { h: 78 }),
+    }, { h: 68 }),
     hints: [
       'Look at the $\\ce{NH3}$ line relative to its dashed level after removing $\\ce{NH3}$ and running.',
       'Compare the equilibrium $\\ce{NH3}$ line against its dashed level from before, and watch $Q$ against $K$.',

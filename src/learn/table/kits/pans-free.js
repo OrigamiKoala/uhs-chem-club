@@ -93,7 +93,6 @@ function paintKbars(ctx, f, state, b) {
     ctx.strokeStyle = DIM; ctx.beginPath(); ctx.moveTo(F.x(x0 + 1), F.y(yBase)); ctx.lineTo(F.x(x0 + colW - 1), F.y(yBase)); ctx.stroke();
   }
   if (p.sub) say(ctx, p.sub, F.x(w - 13.5), F.y(h - 3.4), F.size(2.0, 5.8), { color: DIM, align: 'right', maxW: F.len(w - 38) });
-  say(ctx, `${r.shown ? 'settled' : 'at the start'}, ${p.sys.unit}`, F.x(2.5), F.y(h - 3.4), F.size(2.2, 5.8), { color: r.shown ? AMBER : DIM, weight: 700, maxW: F.len(p.sub ? 22 : w - 17) });
 }
 
 function runKbars(state, fid) {
@@ -150,16 +149,12 @@ function paintPulls(ctx, f, state, b) {
   row('ΔH', r.dH, 13.6, AMBER);
   row('TΔS', r.TdS, 21.2, PHOS);
   ctx.strokeStyle = DIM; ctx.beginPath(); ctx.moveTo(F.x(X(0)), F.y(11)); ctx.lineTo(F.x(X(0)), F.y(28.5)); ctx.stroke();
-  say(ctx, `one scale, ${r.T} K`, F.x(2.5), F.y(h - 3.4), F.size(2.0, 5.8), { color: DIM, maxW: F.len(hasWater ? bw : w - 17) });
   if (hasWater) {
-    // The beaker: 500 g of water with a thermometer; the thermometer reads the water's start until Run is pressed.
+    // The beaker: 500 g of water; temperature reads start until Run is pressed.
     const bx = w * 0.5 + 1; const bwid = w * 0.5 - 4;
     frame(ctx, F, bx, 10, bwid, 19);
     const T = r.pack.T0 + (r.shown ? (r.pack.T1 - r.pack.T0) * settleProgress(`${b.scope || ""}${f.id}:T`, true, b.clock || 0) : 0);
-    say(ctx, `water ${T.toFixed(1)} °C`, F.x(bx + 2), F.y(13.6), sz, { color: r.shown ? AMBER : DUST, weight: 700, maxW: F.len(bwid - 9) });
-    say(ctx, r.shown ? `salt left ${r.pack.left.toFixed(2)} mol` : `salt ${r.pack.mol.toFixed(2)} mol, ${p.water.waterG} g water`, F.x(bx + 2), F.y(h - 2.6), sz, { color: DUST, maxW: F.len(bwid - 4) });
-    // The salt dissolving: crystals at the foot go into the water as ions, and the ions slow as the water cools (the speed follows the reading).
-    // At 3D On the glass beaker (`pans-pack-3d.js`) stands the same crystals and ions up from `packScene`.
+    say(ctx, `water ${T.toFixed(1)} °C`, F.x(bx + bwid / 2), F.y(13.2), sz, { align: 'center', color: r.shown ? AMBER : DUST, weight: 700, maxW: F.len(bwid - 4) });
     if (b.clock && !b.bodies) {
       const prog = r.shown ? settleProgress(`${b.scope || ""}${f.id}:T`, true, b.clock || 0) : 0;
       for (const q of packScene(f, prog, b.clock, T)) {
@@ -167,11 +162,6 @@ function paintPulls(ctx, f, state, b) {
         else { ctx.fillStyle = q.kind === 'cat' ? B_INK : A_INK; ctx.beginPath(); ctx.arc(F.x(q.x), F.y(q.y), Math.max(1.6, F.len(0.6)), 0, Math.PI * 2); ctx.fill(); }
       }
     }
-    // The thermometer tube: 0 to 40 °C, the mercury as high as the reading.
-    const tx = bx + bwid - 4.5; const ty0 = 15.5; const ty1 = 27.5;
-    ctx.strokeStyle = STEEL; ctx.strokeRect(Math.round(F.x(tx)) + 0.5, F.y(ty0), F.len(1.6), F.len(ty1 - ty0));
-    const hg = Math.max(0, Math.min(1, T / 40)) * (ty1 - ty0);
-    ctx.fillStyle = AMBER; ctx.fillRect(F.x(tx) + 1, F.y(ty1) - F.len(hg), Math.max(1.5, F.len(1.6)) - 1, F.len(hg));
   }
 }
 
@@ -184,13 +174,19 @@ export const packBox = f => { const w = f.size.w; return { x0: w * 0.5 + 1, y0: 
  */
 export function packScene(f, prog, clock, T) {
   const B = packBox(f);
-  const wx = B.x0 + 1.6; const ww2 = B.w - 9; const wy = 24;
+  const wx = B.x0 + 2.0; const ww2 = B.w - 4.0; const floorY = B.y0 + B.h - 0.6;
   const nIon = Math.round(prog * 14); const nSolid = 14 - nIon;
   const out = [];
   for (let k = 0; k < 14; k++) {
     const d = driftOf(300 + k, clock, 0.6 + Math.max(0, T) / 25);
-    if (k < nSolid) out.push({ kind: 'crystal', x: wx + (k % 7) * (ww2 / 7) + d.dx * 0.25, y: wy + 1.6 + Math.floor(k / 7) * 1.4 + d.dy * 0.15, w: ww2 / 7 - 0.4, h: 1.1 });
-    else out.push({ kind: k % 2 ? 'cat' : 'an', x: Math.max(B.x0 + 1.2, Math.min(B.x0 + B.w - 6, wx + ww2 * ((k * 0.137) % 1) + d.dx * 1.3)), y: Math.max(16, wy - 4.6 + d.dy * 3.6) });
+    if (k < nSolid) {
+      // Solid salt crystals sit firmly on the beaker floor (never floating).
+      const col = k % 7; const row = Math.floor(k / 7);
+      const cw = ww2 / 7 - 0.6; const ch = 1.0;
+      out.push({ kind: 'crystal', x: wx + col * (ww2 / 7), y: floorY - (row + 1) * (ch + 0.15), w: cw, h: ch });
+    } else {
+      out.push({ kind: k % 2 ? 'cat' : 'an', x: Math.max(B.x0 + 1.4, Math.min(B.x0 + B.w - 1.4, wx + ww2 * ((k * 0.137) % 1) + d.dx * 1.4)), y: Math.max(B.y0 + 5.5, floorY - 6.5 + d.dy * 3.4) });
+    }
   }
   return out;
 }

@@ -31,7 +31,7 @@ export const UNIT_08 = {
       title: 'Dynamic Equilibrium',
       line: 'A vessel stops changing; find out whether its particles do.',
       arena: 'bench',
-      stageCount: 6,
+      stageCount: 7,
       status: 'live',
       module: () => import('../quests/unit08/q1-both.js')
     },
@@ -67,7 +67,7 @@ export const UNIT_08 = {
       title: 'Equilibrium Concentrations',
       line: 'Given starting amounts and $K$, calculate what is left at equilibrium.',
       arena: 'bench',
-      stageCount: 6,
+      stageCount: 7,
       status: 'live',
       module: () => import('../quests/unit08/q5-ice.js')
     },

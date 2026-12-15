@@ -7,7 +7,6 @@ import { stage } from "../three/stage.js";
 import { esc } from "../ui/layout.js";
 import { TOTAL_STAGES, TOTAL_QUEST_XP } from "../quest3d/evaluator.js";
 import { tierManager } from "../three/tier.js";
-import { playCinematic } from "../ui/cinematic.js";
 import { openCampaignStoryModal, openWorldStoryModal } from "../story/story-modal.js";
 import { currentWorld, worldProgress, nextQuest, isQuestComplete } from "../learn/progress.js";
 import { mountShipDeck } from "../pixel/ship-deck.js";
@@ -200,10 +199,7 @@ export function renderBridge(container) {
       if (!stage.canVoyage?.("erebus")) {
         openWorldStoryModal("erebus", {
           isPreLaunch: true,
-          onLaunch: async () => {
-            try {
-              await playCinematic("launch");
-            } catch (err) {}
+          onLaunch: () => {
             window.location.hash = "#/quest";
           }
         });

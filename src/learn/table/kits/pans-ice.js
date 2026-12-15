@@ -32,13 +32,18 @@ const RECT_CHIP = { hw: 7.5, hh: 4.4 };
 
 const chipInk = p => (p.props.nu < 0 ? '#c0652b' : '#4c9be8');
 function paintChip(ctx, p, state, o) {
-  paintPuck(ctx, o, RECT_CHIP, String(p.label), chipInk(p), 1);
+  const box = slab(ctx, o, RECT_CHIP, '#1d1a16');
+  const ink = chipInk(p);
+  ctx.strokeStyle = o.lit ? AMBER : ink;
+  ctx.lineWidth = o.lit ? 2 : 1.6;
+  ctx.strokeRect(box.x0 + 0.5, box.y0 + 0.5, box.w - 1, box.h - 1);
+  ctx.lineWidth = 1;
+  say(ctx, String(p.label), o.x, o.y, Math.max(10, 3.6 * o.sc), { align: 'center', color: '#f2ece0', weight: 700, maxW: box.w - 1.6 * o.sc });
 }
 
 registerPiece('ichip', {
   kind: { r: 6.3, rect: RECT_CHIP, nojoin: true },
   paint: paintChip,
-  piece3d: (p, state, c) => buildPuck(c, chipInk(p), 1, String(p.label)),
   faceKey: p => `ichip|${p.label}`,
   printed: p => String(p.label)
 });
@@ -131,40 +136,38 @@ function paintBars(ctx, f, state, b) {
   const cw = pw / n;
   p.species.forEach((s, i) => {
     const cx = px + i * cw;
-    const bw = Math.min(5.2, cw * 0.32);
-    const sx = cx + cw / 2 - bw - 0.5; const ex = cx + cw / 2 + 0.5;
-    ctx.strokeStyle = DUST; ctx.setLineDash([2, 2]);
-    ctx.strokeRect(Math.round(F.x(sx)) + 0.5, Math.round(F.y(Y(s.init))) + 0.5, Math.round(F.len(bw)), Math.max(1, Math.round(F.len(base - Y(s.init)))));
-    ctx.setLineDash([]);
-    say(ctx, fmtM(s.init), F.x(sx + bw / 2), F.y(Y(s.init) - 1.9), sz, { align: 'center', color: DUST });
-    if (r.settled) {
-      const v = r.amounts[s.name];
-      const e = settleProgress((b.scope || "") + f.id, true, clock);
-      const vd = s.init + (v - s.init) * e;
-      ctx.fillStyle = INKS[i % 3];
-      ctx.fillRect(F.x(ex), F.y(Y(vd)), F.len(bw), F.len(base - Y(vd)));
-      if (clock) {
-        ctx.fillStyle = 'rgba(16,15,12,0.78)';
-        const nDots = Math.max(0, Math.round((vd / p.max) * 16)); const hh = base - Y(vd);
-        for (let k = 0; k < nDots; k++) {
-          const d = driftOf(i * 17 + k, clock, 2.2);
-          const dx = ex + bw * ((k % 2 + 0.5) / 2) + d.dx * bw * 0.14;
-          const dy = base - hh * ((Math.floor(k / 2) + 0.5) / Math.ceil(nDots / 2)) + d.dy * 0.8;
-          ctx.beginPath(); ctx.arc(F.x(dx), F.y(dy), Math.max(1.2, F.len(0.55)), 0, Math.PI * 2); ctx.fill();
-        }
+    const bw = Math.min(7.5, cw * 0.44);
+    const bx = cx + (cw - bw) / 2;
+    const v = r.amounts[s.name];
+    const e = r.settled ? settleProgress((b.scope || '') + f.id, true, clock) : 0;
+    const vd = s.init + (v - s.init) * e;
+    // Filled bar (glides smoothly from initial to equilibrium when Run is pressed).
+    ctx.fillStyle = INKS[i % 3];
+    ctx.fillRect(F.x(bx), F.y(Y(vd)), F.len(bw), Math.max(0, F.len(base - Y(vd))));
+    if (clock) {
+      ctx.fillStyle = 'rgba(16,15,12,0.78)';
+      const nDots = Math.max(0, Math.round((vd / p.max) * 16)); const hh = base - Y(vd);
+      for (let k = 0; k < nDots; k++) {
+        const d = driftOf(i * 17 + k, clock, 2.2);
+        const dx = bx + bw * ((k % 2 + 0.5) / 2) + d.dx * bw * 0.14;
+        const dy = base - hh * ((Math.floor(k / 2) + 0.5) / Math.ceil(nDots / 2)) + d.dy * 0.8;
+        ctx.beginPath(); ctx.arc(F.x(dx), F.y(dy), Math.max(1.2, F.len(0.55)), 0, Math.PI * 2); ctx.fill();
       }
-      if (p.reads?.includes(s.name)) say(ctx, fmtM(v), F.x(ex + bw / 2), F.y(Y(v) - 1.9), sz, { align: 'center', color: AMBER, weight: 700 });
     }
-    if (p.mark95 === s.name) {
-      ctx.strokeStyle = AMBER; ctx.setLineDash([3, 2]); ctx.beginPath();
-      ctx.moveTo(F.x(cx + cw / 2 - bw - 1.5), F.y(Y(s.init * 0.95))); ctx.lineTo(F.x(cx + cw / 2 + bw + 1.5), F.y(Y(s.init * 0.95))); ctx.stroke(); ctx.setLineDash([]);
+    // Original bar stays as a dotted outline once Run is pressed.
+    if (r.settled && s.init > 0) {
+      ctx.strokeStyle = DUST; ctx.setLineDash([2, 2]);
+      ctx.strokeRect(Math.round(F.x(bx)) + 0.5, Math.round(F.y(Y(s.init))) + 0.5, Math.round(F.len(bw)), Math.max(1, Math.round(F.len(base - Y(s.init)))));
+      ctx.setLineDash([]);
+    }
+    // Number rides atop the moving bar: live equilibrium readout if in `reads`, otherwise initial value before Run.
+    if (r.settled && p.reads?.includes(s.name)) {
+      say(ctx, fmtM(vd), F.x(bx + bw / 2), F.y(Y(vd) - 2.0), sz, { align: 'center', color: AMBER, weight: 700 });
+    } else if (!r.settled) {
+      say(ctx, fmtM(s.init), F.x(bx + bw / 2), F.y(Y(s.init) - 2.0), sz, { align: 'center', color: DUST });
     }
     say(ctx, s.name, F.x(cx + cw / 2), F.y(base + 3.6), F.size(2.6, 6.4), { align: 'center', weight: 700 });
   });
-  if (p.mark95) {
-    ctx.strokeStyle = AMBER; ctx.setLineDash([3, 2]); ctx.beginPath(); ctx.moveTo(F.x(1.8), F.y(f.size.h - 3.4)); ctx.lineTo(F.x(5.6), F.y(f.size.h - 3.4)); ctx.stroke(); ctx.setLineDash([]);
-    say(ctx, '5 % below start', F.x(7), F.y(f.size.h - 3.4), F.size(1.9, 5.6), { color: DIM, maxW: F.len(f.size.w - 7 - 17) });
-  }
 }
 
 function runBars(state, fid) {
@@ -182,7 +185,7 @@ registerFixture('icebars', { paint: paintBars, run: runBars, live: () => true })
  */
 export function barsFixture(id, at, { species, K, max, reads = [], mark95 = null, info = '', title = 'Vessel', w = 62, h = 42 }) {
   return {
-    id, kind: 'icebars', label: title, at: { ...at }, size: { w, h }, runLabel: 'Settle',
+    id, kind: 'icebars', label: title, at: { ...at }, size: { w, h }, runLabel: 'Run',
     dials: { s: { min: 0, max: 1, step: 1, value: 0, label: 'Settled' } },
     props: { hidden: ['s'], species: species.map(s => ({ name: s.name, nu: s.nu, init: s.init })), K, max, reads, mark95, ...(info ? { info } : {}) }
   };

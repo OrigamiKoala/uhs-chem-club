@@ -61,7 +61,7 @@ const PANS2 = [{ id: 'p1', dG: -3 }, { id: 'p2', dG: 8 }, { id: 'p3', dG: 2 }];
 /** The hill under stage 2 is of a reaction none of the cards names, so it shows why without matching a card. */
 const HILL_DG = -6;
 const CARD_OF = { p1: 'tm3', p2: 't8', p3: 't2' };
-const CARD_LABEL = { tm3: '$\\Delta G^\\circ = -3\\text{ kJ/mol}$', t8: '$\\Delta G^\\circ = +8\\text{ kJ/mol}$', t2: '$\\Delta G^\\circ = +2\\text{ kJ/mol}$' };
+const CARD_LABEL = { tm3: 'ΔG° = −3 kJ/mol', t8: 'ΔG° = +8 kJ/mol', t2: 'ΔG° = +2 kJ/mol' };
 const read2 = dG => settledAt(MODEL_PAN, dG, T_BENCH);
 
 // Stage 3: two vessels to read K from, then the figure past them.
@@ -102,7 +102,7 @@ export const STAGES = [
     predict: true,
     briefing: {
       speaker: 'Vess',
-      body: 'Free energy change ($\\Delta G^\\circ = \\Delta H - T\\Delta S$) balances heat change ($\\Delta H$) against how much particles spread out (entropy, $T\\Delta S$). Negative $\\Delta G^\\circ$ favors products.'
+      body: 'Free energy change ($\\Delta G^\\circ = \\Delta H - T\\Delta S$) balances heat change ($\\Delta H$) against entropy ($T\\Delta S$).'
     },
     prompt: `Starting with only reactant and $\\Delta G^\\circ = +${DG_PREDICT}\\text{ kJ/mol}$, what does the vessel at equilibrium hold?`,
     widget,
@@ -148,23 +148,21 @@ export const STAGES = [
     widget,
     table: pansTable({
       pieces: [
-        tag('tm3', CARD_LABEL.tm3, { x: 38, y: 66.5 }),
-        tag('t8', CARD_LABEL.t8, { x: 75, y: 66.5 }),
-        tag('t2', CARD_LABEL.t2, { x: 112, y: 66.5 })
+        tag('tm3', CARD_LABEL.tm3, { x: 38, y: 66 }),
+        tag('t8', CARD_LABEL.t8, { x: 75, y: 66 }),
+        tag('t2', CARD_LABEL.t2, { x: 112, y: 66 })
       ],
       fixtures: [
-        ...PANS2.map((p, i) => kbarsFixture(p.id, { x: 24 + i * 50, y: 23 }, { title: `Vessel ${i + 1}`, sys: MODEL_PAN, cols: [{ dG: p.dG }], w: 44, h: 42 })),
-        // Another reaction, not one of the three: why a lower ΔG° leaves more product. Molecules climb out of a deep well less often.
-        hillFixture('hill', { x: 75, y: 90 }, { dG: HILL_DG, w: 96, h: 30, title: 'Energy hill of another reaction' })
+        ...PANS2.map((p, i) => kbarsFixture(p.id, { x: 24 + i * 50, y: 23 }, { title: `Vessel ${i + 1}`, sys: MODEL_PAN, cols: [{ dG: p.dG }], w: 44, h: 42 }))
       ],
       zones: {
-        slots: PANS2.map((p, i) => ({ id: `s${i + 1}`, label: `Vessel ${i + 1} card`, at: { x: 24 + i * 50, y: 51 }, size: { w: 26, h: 9 } }))
+        slots: PANS2.map((p, i) => ({ id: `s${i + 1}`, label: `Vessel ${i + 1} card`, at: { x: 24 + i * 50, y: 51 }, size: { w: 28, h: 9 } }))
       }
-    }, { h: 108 }),
+    }, { h: 74 }),
     hints: [
-      'Look at the equilibrium product and reactant bars on all three vessels, and at the hill below them.',
-      'On the hill, compare how crowded each well is with how deep it sits, and count the climbs each way.',
-      'Climbs out of a deep well are rarer, so the deeper side keeps more molecules; $\\Delta G^\\circ$ is how much deeper the product well is.'
+      'Press "Run" on all three vessels and compare how much product forms in each.',
+      'Rank the three vessels from most product to least product.',
+      'More negative $\\Delta G^\\circ$ produces more product; more positive $\\Delta G^\\circ$ leaves more reactant.'
     ],
     check(state) {
       const t = state.table;
@@ -193,13 +191,13 @@ export const STAGES = [
     title: '$K$ From $\\Delta G^\\circ$',
     briefing: {
       speaker: 'Vess',
-      body: '$\\Delta G^\\circ$ and $K$ are linked by $K = \\exp\\!\\left(-\\frac{\\Delta G^\\circ}{RT}\\right)$, where $R = 8.314\\text{ J/(mol}\\cdot\\text{K)}$, $T$ is in kelvin, and $\\Delta G^\\circ$ is in J/mol. Use exp(x) on the calculator.',
+      body: '$\\Delta G^\\circ$ and $K$ are linked by $K = e^{-\\Delta G^\\circ / RT}$ (written $\\exp(-\\Delta G^\\circ / RT)$, where $\\exp(x)$ means $e^x$). Use $\\exp(x)$ on the calculator with $R = 8.314\\text{ J/(mol}\\cdot\\text{K)}$ and $\\Delta G^\\circ$ in J/mol.',
       worked: [
         'For $\\Delta G^\\circ = -5.0\\text{ kJ/mol}$ at 298 K:',
         '$-\\Delta G^\\circ = 5000\\text{ J/mol}$',
         '$RT = 8.314 \\times 298 = 2478\\text{ J/mol}$',
         '$\\frac{5000}{2478} = 2.02$',
-        '$K = \\exp(2.02) = 7.5$'
+        '$K = e^{2.02} = \\exp(2.02) = 7.5$'
       ]
     },
     prompt: `What is $K$ when $\\Delta G^\\circ = ${DG_TYPED}.0\\text{ kJ/mol}$ at ${T_BENCH} K?`,
@@ -209,7 +207,7 @@ export const STAGES = [
       fixtures: [
         kbarsFixture('a', { x: 26, y: 25 }, { title: 'Vessel A', sys: MODEL_PAN, cols: [{ dG: K_PANS[0] }], showDG: true }),
         kbarsFixture('b', { x: 76, y: 25 }, { title: 'Vessel B', sys: MODEL_PAN, cols: [{ dG: K_PANS[1] }], showDG: true }),
-        plaqueFixture('given', 'Given', { x: 126, y: 18 }, ['$K = \\exp\\!\\left(-\\frac{\\Delta G^\\circ}{RT}\\right)$', '$R = 8.314\\text{ J/(mol}\\cdot\\text{K)}$', `$T = ${T_BENCH}\\text{ K}$`], { w: 46 })
+        plaqueFixture('given', 'Given', { x: 126, y: 18 }, ['$K = e^{-\\Delta G^\\circ / RT}$', '$R = 8.314\\text{ J/(mol}\\cdot\\text{K)}$', `$T = ${T_BENCH}\\text{ K}$`], { w: 46 })
       ]
     }),
     hints: [
@@ -345,7 +343,7 @@ export const STAGES = [
       return {
         log: 'Pairing the two reactions made a net $\\Delta G^\\circ$ below zero.',
         title: 'Coupled Reactions',
-        body: `Making glucose-6-phosphate is uphill (${fmt1(COUPLE.g6p.dG)} kJ/mol), but pairing it with ATP (${fmt1(COUPLE.atp.dG)}) nets ${fmt1(pair.dG)} kJ/mol so it runs. That is a coupled reaction.`
+        body: `Making glucose-6-phosphate alone has a positive $\\Delta G^\\circ$ (${fmt1(COUPLE.g6p.dG)} kJ/mol), so it will not proceed on its own. Pairing it with ATP breakdown (${fmt1(COUPLE.atp.dG)} kJ/mol) gives a negative total (${fmt1(pair.dG)} kJ/mol), driving the coupled reaction forward.`
       };
     }
   },

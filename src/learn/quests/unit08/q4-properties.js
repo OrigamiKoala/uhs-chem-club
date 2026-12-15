@@ -5,15 +5,15 @@
  *
  *   1  The Same Vessel, Written Backwards (N₂O₄ ⇌ 2 NO₂ vs 2 NO₂ ⇌ N₂O₄ on the ratio board) -> 1/K
  *   2  PREDICT: what happens to K when every coefficient in H₂ + I₂ ⇌ 2 HI is doubled?
- *   3  Every Coefficient Doubled (observe HI on K reader, answer 2 SO₂ + O₂ ⇌ 2 SO₃ doubled)  -> K²
- *   4  Two Reactions in a Row (observe N₂ + O₂ ⇌ 2 NO and 2 NO + O₂ ⇌ 2 NO₂, answer water-gas) -> K₁ × K₂
+ *   3  Every Coefficient Doubled (observe K=4 and K=10 on K reader, answer SO₂/O₂ doubled)   -> K²
+ *   4  Two Reactions in a Row (ratio board splits overall K into K₁ × K₂, answer water-gas)  -> K₁ × K₂
  *
  * This quest pays no XP, writes no Submission and never reaches Standings.
  */
 
 import { createRunner, stateFromScript } from '../../engine/stagerunner.js';
 import { remember, recall } from '../../engine/predict.js';
-import { pansTable, note, pieceIn } from '../../table/kits/pans.js';
+import { pansTable, plaqueFixture, note, pieceIn } from '../../table/kits/pans.js';
 import { vesselFixture, rigParts, tile, rigRead } from '../../table/kits/pans-ratio.js';
 import { rxnCard, kTile, checkFixture, checkLog, fmtRxn } from '../../table/kits/pans-cards.js';
 import { Q4, fmtK, kScale, kAdd, netOfCards } from '../../engine/eqdata.js';
@@ -38,6 +38,10 @@ const GUESS = {
 const TALL = { h: 74 };
 
 /* ------------------------------------------------------------------ the numbers */
+
+const RXN_K4 = { lhs: [[1, 'N₂'], [1, 'O₂']], rhs: [[2, 'NO']], K: 4.0 };
+const RXN_K10 = { lhs: [[1, 'CO'], [1, 'Cl₂']], rhs: [[1, 'COCl₂']], K: 10.0 };
+const MIX_DOUBLE = { 'N₂': 1.0, 'O₂': 1.0, 'NO': 2.0, 'CO': 1.0, 'Cl₂': 1.0, 'COCl₂': 10.0 };
 
 const T1 = { right: '6.70', a: '0.300', b: '0.850', c: '0.0225' };
 const T3 = { right: fmtK(kScale(Q4.so3.K, 2)), a: fmtK(2 * Q4.so3.K), b: fmtK(Q4.so3.K), c: fmtK(Q4.so3.K / 2) };
@@ -83,6 +87,7 @@ export const STAGES = [
       choice: { slot: 'ans', options: ['t1', 't2', 't3', 't4'] },
       briefing: {
         speaker: 'Vess',
+        see: 'k-invert',
         body: 'The vessel shows $K = 0.15$ for $\\ce{N2O4 <=> 2 NO2}$. Use the ratio board to find $K$ for the same reaction written backwards.'
       },
       prompt: 'What is $K$ for $\\ce{2 NO2 <=> N2O4}$ in this same vessel at equilibrium?',
@@ -103,14 +108,14 @@ export const STAGES = [
       hints: [
         'Look at the vessel at equilibrium ($K = 0.15$ for $\\ce{N2O4 <=> 2 NO2}$) and the ratio board below it.',
         'In $\\ce{2 NO2 <=> N2O4}$, $\\ce{N2O4}$ is the product (top) and $\\ce{NO2}$ is the reactant (bottom).',
-        'Compare $\\frac{\\ce{N2O4}}{\\ce{NO2}^2}$ on the board with the printed $K = 0.15$ for the reverse direction.'
+        'Compare $\\frac{[\\ce{N2O4}]}{[\\ce{NO2}]^2}$ on the board with the printed $K = 0.15$ for the reverse direction.'
       ],
       check(state) {
         return tileCheck(state, T1.right, t => {
           const r = rigRead(t, 'rig');
           return r.laid
-            ? `The ratio board reads ${fmtK(r.readings[0])} for that layout; put $\\ce{N2O4}$ on top and $\\ce{NO2}^2$ on the bottom for $\\ce{2 NO2 <=> N2O4}$.`
-            : 'Place $\\ce{N2O4}$ and $\\ce{NO2}^2$ on the ratio board first to read the reversed $K$.';
+            ? `The ratio board reads ${fmtK(r.readings[0])} for that layout; put $[\\ce{N2O4}]$ on top and $[\\ce{NO2}]^2$ on the bottom for $\\ce{2 NO2 <=> N2O4}$.`
+            : 'Place $[\\ce{N2O4}]$ and $[\\ce{NO2}]^2$ on the ratio board first to read the reversed $K$.';
         });
       },
       reward: {
@@ -150,7 +155,7 @@ export const STAGES = [
     reward: {
       log: 'Prediction locked in.',
       title: 'Prediction',
-      body: 'Next, the $K$ reader measures a reaction with every coefficient doubled.'
+      body: 'Next, the $K$ reader measures reactions with every coefficient doubled.'
     }
   },
 
@@ -161,7 +166,8 @@ export const STAGES = [
     choice: { slot: 'ans', options: ['t1', 't2', 't3', 't4'] },
     briefing: {
       speaker: 'Vess',
-      body: 'The $K$ reader shows $K$ for any reaction card placed on it, and "Larger" doubles every coefficient on the card. Compare $K$ before and after the doubling.'
+      see: 'k-double',
+      body: 'Put a reaction on the $K$ reader, select it, and press "Double reaction" to double every coefficient. Compare $K$ before and after doubling.'
     },
     get prompt() {
       const g = guessLine();
@@ -171,75 +177,79 @@ export const STAGES = [
     widget,
     table: pansTable({
       pieces: [
-        rxnCard('p', { x: CARD_X, y: 12 }, Q4.hi),
-        rxnCard('r', { x: CARD_X, y: 28 }, Q4.so3),
+        rxnCard('p', { x: CARD_X, y: 14 }, RXN_K4),
+        rxnCard('q', { x: CARD_X, y: 32 }, RXN_K10),
         ...tiles([T3.a, T3.b, T3.right, T3.c])
       ],
-      fixtures: [checkAt(Q4.mixHI, ['H₂', 'I₂', 'HI'])],
+      fixtures: [checkAt(MIX_DOUBLE, ['N₂', 'O₂', 'NO'])],
       zones: { trays: [CHK_TRAY], slots: [answerSlot('$K$ of $\\ce{4 SO2 + 2 O2 <=> 4 SO3}$')] }
     }, TALL),
     hints: [
-      'Look at how $K$ changes on the $K$ reader when $\\ce{H2 + I2 <=> 2 HI}$ is doubled.',
-      'Compare $K$ for $\\ce{H2 + I2 <=> 2 HI}$ (54) with $K$ for $\\ce{2 H2 + 2 I2 <=> 4 HI}$.',
-      'Doubling every coefficient doubles every exponent in $K$, so ask what that does to the whole ratio.'
+      'Put a reaction on the $K$ reader, press "Read K", then press "Double reaction" and "Read K" again.',
+      'Compare how $K = 4$ becomes $16$ and $K = 10$ becomes $100$ when doubled.',
+      'Doubling every coefficient squares $K$, so apply that same rule to $K = 280$.'
     ],
     check(state) {
       return tileCheck(state, T3.right, t => {
-        const eq = eqOf(Q4.hi, { scale: 2 });
+        const eq = eqOf(RXN_K4, { scale: 2 });
         const k = readOf(t, eq);
-        return k ? `The $K$ reader gave ${k} for ${eq} (up from 54); apply that same rule to 280.` : 'Place $\\ce{H2 + I2 <=> 2 HI}$ on the $K$ reader, double it with "Larger", and press "Read K" first.';
+        return k ? `Doubling $K = 4$ gave $K = ${k}$ ($4^2$); apply that same rule to $280$.` : 'Put a reaction on the $K$ reader, press "Double reaction", and press "Read K" first.';
       });
     },
     get reward() {
       const g = guessLine();
-      const said = !g ? '' : g === 'squares' ? 'Your prediction matched. ' : g === 'doubles' ? 'You predicted $K$ would double, but the reader gave $54 \\times 54$ instead. ' : 'Your prediction did not match. ';
+      const said = !g ? '' : g === 'squares' ? 'Your prediction matched. ' : g === 'doubles' ? 'You predicted $K$ would double, but $4$ became $16$ and $10$ became $100$. ' : 'Your prediction did not match. ';
       return {
         log: 'Doubling every coefficient squared $K$.',
         title: '$K$ to a Power',
-        body: `${said}Doubling every coefficient doubles every exponent, which squares $K$: $280^2 = 78{,}400$. The actual mixture stays the same.`
+        body: `${said}Doubling every coefficient doubles every exponent, which squares $K$: $280^2 = 78{,}400$.`
       };
     }
   },
 
   /* ---------------------------------------------------------------- 4 */
-  {
-    id: 's5-add',
-    title: 'Two Reactions in a Row',
-    choice: { slot: 'ans', options: ['t1', 't2', 't3', 't4'] },
-    briefing: {
-      speaker: 'Vess',
-      body: 'Two reactions run one after the other add up to one combined reaction. Put both nitrogen cards on the $K$ reader and compare their two $K$ values with the combined $K$.'
-    },
-    prompt: 'What is $K$ for the combined reaction $\\ce{C(s) + 2 H2O <=> CO2 + 2 H2}$?',
-    widget,
-    table: pansTable({
-      pieces: [
-        rxnCard('c1', { x: CARD_X, y: 8 }, Q4.no1),
-        rxnCard('c2', { x: CARD_X, y: 22 }, Q4.no2),
-        rxnCard('x', { x: CARD_X, y: 38 }, Q4.wg1),
-        rxnCard('y', { x: CARD_X, y: 52 }, Q4.wg2),
-        ...tiles([T4.a, T4.c, T4.right, T4.b])
+  (() => {
+    const rig = rigParts('rig', { x: 56, y: 62 }, { vsl: 'pans', top: 2, bottom: 2, w: 104 });
+    return {
+      id: 's5-add',
+      title: 'Two Reactions in a Row',
+      choice: { slot: 'ans', options: ['t1', 't2', 't3', 't4'] },
+      briefing: {
+        speaker: 'Vess',
+        body: 'The overall $K$ splits into two fractions, $K_1$ and $K_2$, where the shared substance cancels out. Test $K_1$, $K_2$, and the overall $K$ on the ratio board.'
+      },
+      prompt: 'If two steps have $K_1 = 2.50$ and $K_2 = 1.40$, what is $K$ for the combined reaction?',
+      widget,
+      table: pansTable({
+        pieces: [
+          tile('t-NO22', 'no_chain', 'NO2', 2, { x: 118, y: 31 }),
+          tile('t-NO2', 'no_chain', 'NO', 2, { x: 138, y: 31 }),
+          tile('t-N21', 'no_chain', 'N2', 1, { x: 118, y: 45 }),
+          tile('t-O21', 'no_chain', 'O2', 1, { x: 138, y: 45 }),
+          tile('t-O22', 'no_chain', 'O2', 2, { x: 118, y: 59 }),
+          ...[T4.a, T4.c, T4.right, T4.b].map((l, i) => kTile(`t${i + 1}`, l, [{ x: 24, y: 86 }, { x: 54, y: 86 }, { x: 84, y: 86 }, { x: 114, y: 86 }][i]))
+        ],
+        fixtures: [
+          vesselFixture('pans', { x: 56, y: 21 }, { system: 'no_chain', pans: [{ start: { N2: 1.0, O2: 1.0, NO: 2.0, NO2: 1.0 } }], settled: true, showEq: true, w: 104, titles: ['Step 1: K₁ = 4.00 · Step 2: K₂ = 0.250'] }),
+          rig.fixture
+        ],
+        zones: { slots: [...rig.slots, answerSlot('$K$ of combined reaction')] }
+      }, { h: 96 }),
+      hints: [
+        'Build the overall ratio $\\frac{[\\ce{NO2}]^2}{[\\ce{N2}][\\ce{O2}]^2}$ on the ratio board and compare it to $K_1 = 4.00$ and $K_2 = 0.250$.',
+        'Notice that $\\frac{[\\ce{NO}]^2}{[\\ce{N2}][\\ce{O2}]} \\times \\frac{[\\ce{NO2}]^2}{[\\ce{NO}]^2[\\ce{O2}]} = \\frac{[\\ce{NO2}]^2}{[\\ce{N2}][\\ce{O2}]^2}$ gives $4.00 \\times 0.250 = 1.00$.',
+        'Multiply $K_1 = 2.50$ and $K_2 = 1.40$ to get the combined $K$.'
       ],
-      fixtures: [checkAt(Q4.mixNO, ['N₂', 'O₂', 'NO', 'NO₂'], 52, 32)],
-      zones: { trays: [{ ...CHK_TRAY, at: { x: 82, y: 19 }, size: { w: 58, h: 24 } }], slots: [answerSlot('K of combined reaction')] }
-    }, TALL),
-    hints: [
-      'Look at the two nitrogen reactions and their combined $K$ on the $K$ reader.',
-      'Compare the combined $K$ (1.00) with the two individual $K$ values (4.00 and 0.250).',
-      'Adding two reactions stacks their ratios, so ask which operation on two $K$ values does that.'
-    ],
-    check(state) {
-      return tileCheck(state, T4.right, t => {
-        const k = readOf(t, 'N₂ + 2 O₂ ⇌ 2 NO₂');
-        return k ? `The $K$ reader gave ${k} from 4.00 and 0.250; combine 2.50 and 1.40 the same way.` : 'Place both nitrogen cards on the $K$ reader and press "Read K" first.';
-      });
-    },
-    reward: {
-      log: 'Two added reactions multiplied their $K$ values.',
-      title: 'Adding Reactions',
-      body: 'When two reactions add together, their $K$ values multiply: $K = K_1 \\times K_2$. Here $\\ce{CO}$ cancels out because step 1 makes it and step 2 uses it.'
-    }
-  }
+      check(state) {
+        return tileCheck(state, T4.right, () => 'When two reactions add, their fractions multiply ($4.00 \\times 0.250 = 1.00$); combine $2.50$ and $1.40$ the same way.');
+      },
+      reward: {
+        log: 'Two added reactions multiplied their $K$ values.',
+        title: 'Adding Reactions',
+        body: 'When two reactions add together, their $K$ values multiply: $K = K_1 \\times K_2 = 2.50 \\times 1.40 = 3.50$.'
+      }
+    };
+  })()
 ];
 
 /** The quest's closing card, shown only where a quest has no story animation yet. */
@@ -255,14 +265,14 @@ export const SOLUTIONS = [
   [put('t-N2O41', 'slot:rig.t1'), put('t-NO22', 'slot:rig.b1'), put('t2', 'slot:ans')],
   [put('squares', 'slot:guess')],
   [put('p', 'tray:chk'), scale('p', 2), { run: 'check' }, put('t3', 'slot:ans')],
-  [put('c1', 'tray:chk'), put('c2', 'tray:chk'), { run: 'check' }, put('t3', 'slot:ans')]
+  [put('t-NO22', 'slot:rig.t1'), put('t-N21', 'slot:rig.b1'), put('t-O22', 'slot:rig.b2'), put('t3', 'slot:ans')]
 ];
 
 export const MISSES = [
   [put('t1', 'slot:ans')],
   [],
   [put('p', 'tray:chk'), scale('p', 2), { run: 'check' }, put('t1', 'slot:ans')],
-  [put('c1', 'tray:chk'), put('c2', 'tray:chk'), { run: 'check' }, put('t1', 'slot:ans')]
+  [put('t1', 'slot:ans')]
 ];
 
 function blankState() { return {}; }

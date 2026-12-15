@@ -90,18 +90,9 @@ export function dressRecorded(handler, opts = {}) {
     const where = (x, y) => toPlate({ x, y });
     const rebuild = () => {
       const out = readPainter(handler, live.f, live.state, box, live.clock);
-      // The columns: a filled coloured rectangle stands up from the plate, as wide as it is on the flat bench, as deep as it is wide.
-      // When `flat` is true (Mirrowen's matter kit), keep particles resting on the plate inside their drawn glass/window so none project outside it.
-      const bars = flat ? [] : out.rects.slice(0, COLS);
-      bars.forEach((r, i) => {
-        const cx = r.x + r.w / 2; const cy = r.y + r.h;
-        const pl = where(cx, cy);
-        sc.set(Math.max(0.002, r.w * s), Math.max(0.002, r.h * s), Math.max(0.002, r.w * s));
-        p.set(pl.x, ground + 0.004 + (r.h * s) / 2, pl.z - (r.w * s) / 2);
-        m4.compose(p, q, sc); cols.setMatrixAt(i, m4);
-        cols.setColorAt(i, colorOf(r.color, r.alpha));
-      });
-      cols.count = bars.length; cols.instanceMatrix.needsUpdate = true; if (cols.instanceColor) cols.instanceColor.needsUpdate = true;
+      // Keep all bars flat on the plate (no 3D bar projections).
+      const bars = [];
+      cols.count = 0; cols.instanceMatrix.needsUpdate = true;
       const inBar = d => bars.find(r => d.x >= r.x - 0.2 && d.x <= r.x + r.w + 0.2 && d.y >= r.y - 0.2 && d.y <= r.y + r.h + 0.2);
       const dots = (keep ? out.dots.filter(keep) : out.dots).slice(0, CAP);
       dots.forEach((d, i) => {

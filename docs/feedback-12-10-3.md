@@ -88,7 +88,48 @@ Earlier, I mentioned a bunch of different animations to help the user see mathem
 
 The starting animation for the next stage is repeating itself - remove the repetition
 
-![alt text](image-42.png) There is far too much going on this bench at once - please simplify and remove everything. If necessary, split this up into multiple stages.
+![alt text](image-42.png) There is far too much going on this bench at once - please simplify and remove everything. If necessary, split this up into multiple stages. There is also lots of overlap. There should be a super clean, minimalistic, visual way to show this principle. In general, this entire quest has way too much going on - there are tons of diagrams (too much). At some point, the idea that nature tries to "bounce back" should be introduced, along with an explainer animation showing why. The Vess debrief should be clear animations showing how changes in the equilibrium state cause nature to try to compensate (but don't add any text; show it visually).
+
+![alt text](image-43.png) The animation shows the solid compressing vertically, which makes no sense - the ions should break off into the water, until the ion concentration is really high (visibly). Also, fix all the overlap issues for this entire quest. Plus, there is a ton of extra unnecessary text on the bench - the only text that needs to be there is "Close-up" and "CaF2 in water". Also, the close-up should be a 3D display (remove the 2D one).
+
+![alt text](image-44.png) I don't like dial inputs - I should have an interactive expression where I can see K and click on arrows above and below each number to increase or decrease.
+
+![alt text](image-45.png) This bench doesn't make any sense - keep it as a pure problem-solving bench, and remove the BaSO4; it is irrelevant.
+
+![alt text](image-46.png) The animation looks weird - the animation should instead be replaced by 3D. Also, make sure it actually looks realistic, and I don't know what the label "dissolved now" means. Please remove it.
+
+![alt text](image-47.png) Again, there is way too much text - there should be 6 words maximum. Remove all the labels and descriptors (keep only the numbers next to the bars). Fix this problem for this entire kit and all related kits in Teeter.
+
+![alt text](image-48.png) Add a text-free explainer animation showing how adding more reactant shifts the equilibrium to the left.
+
+The Vess debrief isn't very clear or very intuitive (especially the visuals). Please make the visuals actually make sense and remove all the text from them.
+
+![alt text](image-49.png) The tour shouldn't just explain "negative __ favors products"... the user should get to discover this with a simple bench.
+
+![alt text](image-50.png) The LaTeX didn't render, the visuals look ridiculous, everything is too small (the bench is too far away) and there is too much going on. Please fix all of these issues and make the bench look good. Also fix all the z-fighting. There is no need to show the energy hill of another reaction - it just confuses the user. Remove that graph.
+
+![alt text](image-51.png) I don't know what "exp" means - explain this means "e^"
+
+![alt text](image-52.png) Fix the visuals - there are tons of overlap, extra labels (one scale, 298 K), and the blocks make no sense (why are there floating blocks in the container?). Remove the bar on the right side - it means nothing.
+
+![alt text](image-53.png) This explanation is confusing - use standard English please.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 

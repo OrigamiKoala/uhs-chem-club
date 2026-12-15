@@ -1,14 +1,15 @@
 /**
  * Unit 8 · Bench 5 — Equilibrium Concentrations (q5-ice)
  *
- * Teeter's ICE-table bench, on the pans kit (`table/kits/pans.js`, `pans-ice.js`). Six stages:
+ * Teeter's ICE-table bench, on the pans kit (`table/kits/pans.js`, `pans-ice.js`). Seven stages:
  *
- *   1  lay a change card in each column of the ICE table                     -> each change is x times its coefficient
- *   2  typed: [HI] for H₂ + I₂ ⇌ 2 HI from 1.0 M each (worked case in brief) -> perfect square
- *   3  PREDICT: how much of 1.0 M N₂O₄ turns into NO₂ when K is 0.0059?
- *   4  TEST: typed [NO₂]                                                     -> small-x approximation (fair under 5%)
- *   5  three vessels: in which vessel is the small-x approximation fair?
- *   6  typed: K from a start and one equilibrium amount (HI)
+ *   1  introduce x: if x mol/L of H₂ reacts, how much does HI change?
+ *   2  lay a change card in each column of the ICE table                     -> each change is x times its coefficient
+ *   3  typed: [HI] for H₂ + I₂ ⇌ 2 HI from 1.0 M each (worked case in brief) -> perfect square
+ *   4  PREDICT: how much of 1.0 M N₂O₄ turns into NO₂ when K is 0.0059?
+ *   5  TEST: typed [NO₂]                                                     -> small-x approximation (fair under 5%)
+ *   6  three vessels: in which vessel is the small-x approximation fair?
+ *   7  typed: K from a start and one equilibrium amount (H₂ + Br₂ ⇌ 2 HBr, K = 16)
  *
  * This quest pays no XP, writes no Submission and never reaches Standings.
  */
@@ -17,16 +18,15 @@ import { createRunner, stateFromScript, entryNumber } from '../../engine/stageru
 import { remember, recall } from '../../engine/predict.js';
 import { pansTable, note, plaqueFixture, pieceIn, dialValue } from '../../table/kits/pans.js';
 import { changeChip, boardFixture, boardRead, barsFixture, barsRead } from '../../table/kits/pans-ice.js';
-import { swapFixture } from '../../table/kits/pans-meet.js';
-import { Q5, iceColumns, iceAmounts, approxExtent, reactedPercent, kFromPartial } from '../../engine/eqdata.js';
+import { Q5, iceColumns, iceAmounts, reactedPercent, kFromPartial } from '../../engine/eqdata.js';
 import { clipFixture } from '../../table/kits/pans-clips.js';
 import { choiceFixture, pickable } from '../../table/kits/pans-choice.js';
 
-export const meta = { stageCount: 6 };
+export const meta = { stageCount: 7 };
 
 export const VOCABULARY = [
-  { term: /\bICE table\b/i, introducedAt: 1 },
-  { term: /\bsmall-x approximation\b/i, introducedAt: 4 }
+  { term: /\bICE table\b/i, introducedAt: 2 },
+  { term: /\bsmall-x approximation\b/i, introducedAt: 5 }
 ];
 
 export const BUILDS_ON = ['unit08/q2-k', 'unit08/q3-q'];
@@ -36,7 +36,7 @@ export function toolNoteFor() { return null; }
 const widget = { type: 'table', label: 'The bench' };
 const QUEST_KEY = 'unit08/q5-ice';
 const GUESS = { half: 'About half of it', few: 'Only a few percent of it', most: 'Almost all of it', none: 'None of it' };
-const TALL = { h: 72 };
+const TALL = { h: 74 };
 
 /* ------------------------------------------------------------------ the numbers */
 
@@ -47,13 +47,14 @@ const within = (v, want, rel) => Math.abs(v - want) <= rel * Math.abs(want);
 const HI = Q5.hi;
 const HI_1 = { 'H₂': 1, 'I₂': 1 };
 const HI_ICE = iceAmounts(HI.species, HI_1, HI.K);
-const HI_PARTIAL = { 'H₂': 0.5, 'I₂': 0.5 };
-const HI_PARTIAL_ICE = iceAmounts(HI.species, HI_PARTIAL, HI.K);
+const HBR = { eq: 'H₂ + Br₂ ⇌ 2 HBr', species: { 'H₂': -1, 'Br₂': -1, HBr: 2 }, K: 16, T: 700 };
+const HBR_START = { 'H₂': 0.5, 'Br₂': 0.5 };
+const HBR_ICE = iceAmounts(HBR.species, HBR_START, HBR.K);
+const K_PARTIAL = kFromPartial(HBR.species, HBR_START, { name: 'HBr', value: HBR_ICE.amounts.HBr });
 const N2 = Q5.n2o4;
 const N2_START = { 'N₂O₄': 1 };
 const N2_ICE = iceAmounts(N2.species, N2_START, N2.K);
 const N2_PCT = Math.round(reactedPercent(N2.species, N2_START, N2.K));
-const K_PARTIAL = kFromPartial(HI.species, HI_PARTIAL, { name: 'HI', value: HI_PARTIAL_ICE.amounts.HI });
 const RP_SPECIES = { Reactant: -1, Product: 2 };
 const PANS = [
   { K: 4.0e-3, start: 1.0 },
@@ -64,10 +65,10 @@ const FAIR = PANS.findIndex(p => p.pct < 5) + 1;
 
 /* ------------------------------------------------------------------ layout */
 
-const BOARD_AT = { x: 43, y: 28 };
-const BARS_AT = { x: 116, y: 28 };
+const BOARD_AT = { x: 43, y: 26 };
+const BARS_AT = { x: 116, y: 26 };
 const startLine = init => `start: ${Object.entries(init).map(([n, v]) => `${conc(v)} M ${n}`).join(', ')}`;
-const plaque = (lines, at = { x: 115, y: 60 }, w = 56) => plaqueFixture('plate', 'Vessel', at, lines, { w });
+const plaque = (lines, at = { x: 115, y: 60 }, w = 56, id = 'plate', title = 'Vessel') => plaqueFixture(id, title, at, lines, { w });
 
 function boardWith(species, { lay = false } = {}) {
   const { fixture, slots } = boardFixture('board', BOARD_AT, { species });
@@ -84,10 +85,53 @@ function aboveBelow(v, want, name) {
 const guessKey = () => { const g = recall(QUEST_KEY); return g && GUESS[g] ? g : null; };
 
 const S1_COLS = iceColumns(HI.species, HI_1);
-const S1_CHIPS_AT = [14, 34, 54, 74, 94].map(x => ({ x, y: 62 }));
+const S1_CHIPS_AT = [16, 38, 60, 82, 104].map(x => ({ x, y: 62 }));
 
 export const STAGES = [
   /* ---------------------------------------------------------------- 1 */
+  {
+    id: 's0-define-x',
+    title: 'What $x$ Stands For',
+    choice: { slot: 'ans', options: ['mx', 'px', 'p2x', 'm2x'] },
+    briefing: {
+      speaker: 'Vess',
+      body: 'Suppose an unknown amount $x$ (in mol/L) of $\\ce{H2}$ reacts in $\\ce{H2 + I2 <=> 2 HI}$. Each substance changes in proportion to its coefficient.'
+    },
+    prompt: 'If $\\ce{H2}$ drops by $x$ mol/L, how does $\\ce{HI}$ change?',
+    widget,
+    table: pansTable({
+      pieces: [
+        note('mx', '$-x$', { x: 28, y: 60 }),
+        note('px', '$+x$', { x: 78, y: 60 }),
+        note('p2x', '$+2x$', { x: 28, y: 80 }),
+        note('m2x', '$-2x$', { x: 78, y: 80 })
+      ],
+      fixtures: [
+        barsFixture('bars', { x: 54, y: 26 }, { species: S1_COLS, K: HI.K, max: 2, title: 'H₂ + I₂ ⇌ 2 HI', w: 96, h: 42 })
+      ],
+      zones: { slots: [{ id: 'ans', label: 'Change in HI', at: { x: 128, y: 26 }, size: { w: 36, h: 14 } }] }
+    }, { h: 92 }),
+    hints: [
+      'Press "Run" and compare how much the $\\ce{HI}$ bar rises versus how much $\\ce{H2}$ falls.',
+      'Look at the coefficient 2 in front of $\\ce{HI}$ in $\\ce{H2 + I2 <=> 2 HI}$.',
+      'Since $\\ce{HI}$ is made (rises) and has coefficient 2, its change is $+2x$.'
+    ],
+    check(state) {
+      const c = pieceIn(state.table, 'ans');
+      if (!c) return { ok: false, notYet: true, msg: 'Choose how $\\ce{HI}$ changes.' };
+      const bars = barsRead(state.table, 'bars');
+      if (!bars.settled) return { ok: false, notYet: true, msg: 'Press "Run" first to see how the bars move.' };
+      if (c.id === 'p2x') return { ok: true };
+      return { ok: false, msg: 'For every $x$ of $\\ce{H2}$ used up, $2x$ of $\\ce{HI}$ is formed, so $\\ce{HI}$ changes by $+2x$.' };
+    },
+    reward: {
+      log: 'When $x$ of $\\ce{H2}$ reacts, $\\ce{HI}$ changes by $+2x$.',
+      title: 'Tracking Changes with $x$',
+      body: 'Because $\\ce{H2 + I2 <=> 2 HI}$ makes 2 $\\ce{HI}$ for each $\\ce{H2}$ used, $\\ce{H2}$ changes by $-x$, $\\ce{I2}$ by $-x$, and $\\ce{HI}$ by $+2x$.'
+    }
+  },
+
+  /* ---------------------------------------------------------------- 2 */
   (() => {
     const b = boardWith(S1_COLS);
     return {
@@ -97,25 +141,25 @@ export const STAGES = [
         speaker: 'Vess',
         body: 'An ICE table tracks three rows for each substance: Initial amount, Change, and Equilibrium amount.'
       },
-      prompt: 'How does each substance change as the vessel reaches equilibrium?',
+      prompt: 'Place the change card for each substance in the ICE table.',
       widget,
       table: pansTable({
         pieces: [
           changeChip('k1', -1, S1_CHIPS_AT[0]), changeChip('k2', -1, S1_CHIPS_AT[1]), changeChip('k3', 1, S1_CHIPS_AT[2]),
           changeChip('k4', 2, S1_CHIPS_AT[3]), changeChip('k5', -2, S1_CHIPS_AT[4])
         ],
-        fixtures: [b.fixture, barsFixture('bars', BARS_AT, { species: S1_COLS, K: HI.K, max: 2, title: 'Vessel' }), swapFixture('swap', { x: 126, y: 68 }, { h: 38 })],
+        fixtures: [b.fixture, barsFixture('bars', BARS_AT, { species: S1_COLS, K: HI.K, max: 2, title: 'Vessel' })],
         zones: { slots: b.slots }
-      }, { h: 92 }),
+      }, TALL),
       hints: [
-        'Look at how each bar moves from its dashed start, and at the close-up of one reaction.',
+        'Press "Run" and look at how each bar moves from its dotted starting outline.',
         'Compare how much the $\\ce{HI}$ bar rose with how much the $\\ce{H2}$ and $\\ce{I2}$ bars fell.',
         'Match each column\'s sign (− for falling, + for rising) and size to its equation coefficient.'
       ],
       check(state) {
         const t = state.table;
         const bars = barsRead(t, 'bars');
-        if (!bars.settled) return { ok: false, notYet: true, msg: 'Press "Settle" on the vessel first so you can see how the bars change.' };
+        if (!bars.settled) return { ok: false, notYet: true, msg: 'Press "Run" on the vessel first so you can see how the bars change.' };
         const r = boardRead(t, 'board');
         if (!r.full) return { ok: false, notYet: true, msg: 'Place a change card in every column.' };
         if (r.right) return { ok: true };
@@ -131,12 +175,12 @@ export const STAGES = [
       reward: {
         log: 'Each substance changed by $x$ times its coefficient.',
         title: 'The ICE Table',
-        body: '$\\ce{H2}$ and $\\ce{I2}$ each fell by $x$ while $\\ce{HI}$ rose by $2x$, matching the coefficients in the equation.'
+        body: '$\\ce{H2}$ and $\\ce{I2}$ each fell by $x$ while $\\ce{HI}$ rose by $2x$, giving equilibrium amounts $1 - x$, $1 - x$, and $2x$.'
       }
     };
   })(),
 
-  /* ---------------------------------------------------------------- 2 */
+  /* ---------------------------------------------------------------- 3 */
   (() => {
     const b = boardWith(S1_COLS, { lay: true });
     return {
@@ -144,10 +188,10 @@ export const STAGES = [
       title: 'Solving for $x$',
       briefing: {
         speaker: 'Vess',
-        body: '$K$ turns the bottom row of the ICE table into an equation for $x$. When both sides are perfect squares, take the square root of both sides.',
+        body: 'Plug the Equilibrium row from the ICE table into $K$ and solve for $x$.',
         worked: [
-          'For 2.0 M $\\ce{H2}$ and 2.0 M $\\ce{I2}$ with $K = 64$:',
-          '$\\frac{(2x)^2}{(2.0 - x)^2} = 64 \\to \\frac{2x}{2.0 - x} = 8 \\to x = 1.6,\\; [\\ce{HI}] = 3.2\\text{ M}$'
+          'Set up $K$ and plug in values (2.0 M $\\ce{H2}$, 2.0 M $\\ce{I2}$, $K = 64$): $K = \\frac{[\\ce{HI}]^2}{[\\ce{H2}][\\ce{I2}]} \\implies 64 = \\frac{(2x)^2}{(2.0 - x)^2}$',
+          'Solve for $x$: $\\frac{2x}{2.0 - x} = 8 \\implies x = 1.6\\text{ M},\\; [\\ce{HI}] = 2x = 3.2\\text{ M}$'
         ]
       },
       prompt: 'What is the equilibrium concentration of $\\ce{HI}$, in mol/L?',
@@ -155,13 +199,21 @@ export const STAGES = [
       widget,
       table: pansTable({
         pieces: b.chips,
-        fixtures: [b.fixture, barsFixture('bars', BARS_AT, { species: S1_COLS, K: HI.K, max: 2, title: 'Vessel' }), plaque([`$\\ce{H2 + I2 <=> 2 HI} \\cdot K = \\frac{[\\ce{HI}]^2}{[\\ce{H2}][\\ce{I2}]}$`, `$K = ${HI.K}$ at ${HI.T} K`, startLine(HI_1)])],
+        fixtures: [
+          b.fixture,
+          barsFixture('bars', BARS_AT, { species: S1_COLS, K: HI.K, max: 2, title: 'Vessel' }),
+          plaque([
+            '$K = \\frac{[\\ce{HI}]^2}{[\\ce{H2}][\\ce{I2}]} = \\frac{(2x)^2}{(1.0 - x)^2} = 54$',
+            'Take square root: $\\frac{2x}{1.0 - x} = \\sqrt{54}$'
+          ], { x: 43, y: 62 }, 78, 'steps', 'Setup'),
+          plaque([`$\\ce{H2 + I2 <=> 2 HI}$`, `$K = ${HI.K}$`, startLine(HI_1)], { x: 116, y: 62 }, 56)
+        ],
         zones: { slots: b.slots }
-      }, TALL),
+      }, { h: 78 }),
       hints: [
-        'Look at the Equilibrium row of the ICE table and the $K$ equation on the plate.',
-        'Set up $K = \\frac{(2x)^2}{(1.0 - x)^2} = 54$, then take the square root of both sides.',
-        'Follow the briefing example to solve for $x$, then multiply $x$ by 2 for $\\ce{HI}$.'
+        'Look at the Equilibrium row of the ICE table and the $K$ setup below it.',
+        'Set up $K = \\frac{(2x)^2}{(1.0 - x)^2} = 54$, then solve for $x$.',
+        'Once you find $x$, multiply $x$ by 2 for $[\\ce{HI}]$.'
       ],
       check(state) {
         const v = gradedTyped(state.table, 'hi');
@@ -177,14 +229,14 @@ export const STAGES = [
         return { ok: false, msg: aboveBelow(v, want, 'HI') };
       },
       reward: {
-        log: 'Taking the square root of both sides solved for $x$.',
-        title: 'Square-Root Case',
-        body: 'Since both reactants started equal, both sides are squares: taking the square root gives $x = 0.786\\text{ M}$, so $[\\ce{HI}] = 1.57\\text{ M}$.'
+        log: 'Solving the equilibrium expression gave $x = 0.786\\text{ M}$ and $[\\ce{HI}] = 1.57\\text{ M}$.',
+        title: 'Solving for $x$',
+        body: '$\\frac{(2x)^2}{(1.0 - x)^2} = 54 \\implies \\frac{2x}{1.0 - x} = 7.35 \\implies x = 0.786\\text{ M}$. Therefore $[\\ce{HI}] = 2x = 1.57\\text{ M}$.'
       }
     };
   })(),
 
-  /* ---------------------------------------------------------------- 3 */
+  /* ---------------------------------------------------------------- 4 */
   {
     id: 's3-predict',
     title: 'How Much Changes?',
@@ -213,11 +265,11 @@ export const STAGES = [
     reward: {
       log: 'Prediction locked in.',
       title: 'Prediction',
-      body: 'Next, we bring the vessel to equilibrium to see how much $\\ce{N2O4}$ actually reacts.'
+      body: 'Next, we run the vessel to see how much $\\ce{N2O4}$ actually reacts.'
     }
   },
 
-  /* ---------------------------------------------------------------- 4 */
+  /* ---------------------------------------------------------------- 5 */
   (() => {
     const cols = iceColumns(N2.species, N2_START);
     const b = boardWith(cols, { lay: true });
@@ -236,12 +288,12 @@ export const STAGES = [
       widget,
       table: pansTable({
         pieces: b.chips,
-        fixtures: [b.fixture, barsFixture('bars', BARS_AT, { species: cols, K: N2.K, max: 1, title: 'Vessel' }), plaque([`$\\ce{N2O4 <=> 2 NO2} \\cdot K = \\frac{[\\ce{NO2}]^2}{[\\ce{N2O4}]}$`, `$K = ${N2.K.toFixed(4)}$ at ${N2.T} K`, startLine(N2_START)])],
+        fixtures: [b.fixture, barsFixture('bars', BARS_AT, { species: cols, K: N2.K, max: 1, title: 'Vessel' }), plaque([`$\\ce{N2O4 <=> 2 NO2} \\cdot K = \\frac{[\\ce{NO2}]^2}{[\\ce{N2O4}]}$`, `$K = ${N2.K.toFixed(4)}$`, startLine(N2_START)])],
         zones: { slots: b.slots }
       }, TALL),
       hints: [
         'Look at the Equilibrium row of the ICE table and how close the $\\ce{N2O4}$ bar stays to its start.',
-        'Notice how close the equilibrium $\\ce{N2O4}$ bar stays to its dashed starting line.',
+        'Notice how close the equilibrium $\\ce{N2O4}$ bar stays to its dotted starting outline.',
         'Approximate $1.0 - x$ as $1.0$, solve $\\frac{(2x)^2}{1.0} = 0.0059$ for $x$, then double $x$ for $\\ce{NO2}$.'
       ],
       check(state) {
@@ -264,7 +316,7 @@ export const STAGES = [
     };
   })(),
 
-  /* ---------------------------------------------------------------- 5 */
+  /* ---------------------------------------------------------------- 6 */
   {
     id: 's5-fair',
     title: 'When Small-x Is Fair',
@@ -273,21 +325,21 @@ export const STAGES = [
     table: pansTable({
       fixtures: [
         ...PANS.map((p, i) => pickable(barsFixture(`bars${i + 1}`, { x: 25 + i * 50, y: 25 }, {
-          species: iceColumns(RP_SPECIES, { Reactant: p.start }), K: p.K, max: p.start, mark95: 'Reactant', title: `Vessel ${i + 1}`, w: 48, h: 42,
+          species: iceColumns(RP_SPECIES, { Reactant: p.start }), K: p.K, max: p.start, title: `Vessel ${i + 1}`, w: 48, h: 42,
           info: `K ${p.K}, start ${conc(p.start)} M`
         }), i + 1)),
         choiceFixture('pick', 'Fair on', { x: 75, y: 58 }, { options: ['Vessel 1', 'Vessel 2', 'Vessel 3', ' '], start: 4, w: 56 })
       ]
     }, { h: 70 }),
     hints: [
-      'Look at the 5% dashed mark on each vessel\'s Reactant bar at equilibrium.',
-      'Compare where each Reactant bar ends against its 5% dashed mark.',
+      'Press "Run" on each vessel and compare how far the Reactant bar drops from its dotted outline.',
+      'Check which vessel loses almost none of its starting Reactant (under 5%).',
       'The small-x approximation is fair only when less than 5% of the Reactant reacts.'
     ],
     check(state) {
       const v = dialValue(state.table, 'pick');
       if (v === 4) return { ok: false, notYet: true, msg: 'Tap a vessel.' };
-      if (!barsRead(state.table, `bars${v}`).settled) return { ok: false, notYet: true, msg: `Press "Settle" on Vessel ${v} first to see how far its Reactant bar drops.` };
+      if (!barsRead(state.table, `bars${v}`).settled) return { ok: false, notYet: true, msg: `Press "Run" on Vessel ${v} first to see how far its Reactant bar drops.` };
       if (v === FAIR) return { ok: true };
       return { ok: false, msg: `In Vessel ${v}, more than 5% of the Reactant reacted, so the small-x approximation is not fair.` };
     },
@@ -298,39 +350,39 @@ export const STAGES = [
     }
   },
 
-  /* ---------------------------------------------------------------- 6 */
+  /* ---------------------------------------------------------------- 7 */
   (() => {
-    const cols = iceColumns(HI.species, HI_PARTIAL);
+    const cols = iceColumns(HBR.species, HBR_START);
     const b = boardWith(cols, { lay: true });
     return {
       id: 's6-partial',
       title: '$K$ From One Reading',
-      prompt: 'Using the equilibrium $\\ce{HI}$ concentration, what is $K$ for this reaction?',
+      prompt: 'Using the equilibrium $\\ce{HBr}$ concentration, what is $K$ for this reaction?',
       entry: { id: 'k', label: '$K$', unit: '' },
       widget,
       table: pansTable({
         pieces: b.chips,
-        fixtures: [b.fixture, barsFixture('bars', BARS_AT, { species: cols, K: HI.K, max: 1, reads: ['HI'], title: 'Vessel' }), plaque(['$\\ce{H2 + I2 <=> 2 HI}$', `at ${HI.T} K`, startLine(HI_PARTIAL)])],
+        fixtures: [b.fixture, barsFixture('bars', BARS_AT, { species: cols, K: HBR.K, max: 1, reads: ['HBr'], title: 'Vessel' }), plaque(['$\\ce{H2 + Br2 <=> 2 HBr}$', startLine(HBR_START)])],
         zones: { slots: b.slots }
       }, TALL),
       hints: [
-        'Look at the equilibrium $\\ce{HI}$ concentration on the vessel and the $\\ce{HI}$ column on the ICE table.',
-        'Set the equilibrium $[\\ce{HI}]$ equal to $2x$ on the ICE table to find $x$.',
-        'Use $x$ to find equilibrium $[\\ce{H2}]$ and $[\\ce{I2}]$, then plug all three into $K = \\frac{[\\ce{HI}]^2}{[\\ce{H2}][\\ce{I2}]}$.'
+        'Press "Run" to read the equilibrium $\\ce{HBr}$ concentration on the vessel.',
+        'Set the equilibrium $[\\ce{HBr}]$ equal to $2x$ on the ICE table to find $x$.',
+        'Use $x$ to find equilibrium $[\\ce{H2}]$ and $[\\ce{Br2}]$, then plug all three into $K = \\frac{[\\ce{HBr}]^2}{[\\ce{H2}][\\ce{Br2}]}$.'
       ],
       check(state) {
         const v = gradedTyped(state.table, 'k');
         if (!(v > 0)) return { ok: false, notYet: true, msg: 'Type $K$ in the box.' };
         if (within(v, K_PARTIAL.K, 0.03)) return { ok: true };
         const a = K_PARTIAL.amounts;
-        if (within(v, a.HI / (a['H₂'] * a['I₂']), 0.03)) return { ok: false, msg: `${sig3(v)} divides $[\\ce{HI}]$ by $[\\ce{H2}][\\ce{I2}]$ without squaring $[\\ce{HI}]$.` };
-        if (within(v, a.HI / a['H₂'], 0.03)) return { ok: false, msg: `${sig3(v)} only divides $[\\ce{HI}]$ by $[\\ce{H2}]$; include $[\\ce{I2}]$ and square $[\\ce{HI}]$.` };
-        return { ok: false, msg: `${sig3(v)} does not match $\\frac{[\\ce{HI}]^2}{[\\ce{H2}][\\ce{I2}]}$ for this vessel at equilibrium.` };
+        if (within(v, a.HBr / (a['H₂'] * a['Br₂']), 0.03)) return { ok: false, msg: `${sig3(v)} divides $[\\ce{HBr}]$ by $[\\ce{H2}][\\ce{Br2}]$ without squaring $[\\ce{HBr}]$.` };
+        if (within(v, a.HBr / a['H₂'], 0.03)) return { ok: false, msg: `${sig3(v)} only divides $[\\ce{HBr}]$ by $[\\ce{H2}]$; include $[\\ce{Br2}]$ and square $[\\ce{HBr}]$.` };
+        return { ok: false, msg: `${sig3(v)} does not match $\\frac{[\\ce{HBr}]^2}{[\\ce{H2}][\\ce{Br2}]}$ for this vessel at equilibrium.` };
       },
       reward: {
         log: 'One equilibrium amount gave $x$, then every amount, then $K$.',
         title: '$K$ From a Vessel at Equilibrium',
-        body: 'One measured amount gives $x$, $x$ gives every other equilibrium concentration, and those give $K = 54$.'
+        body: 'From $[\\ce{HBr}] = 2x = 0.667\\text{ M}$ we get $x = 0.333\\text{ M}$, leaving $0.167\\text{ M}$ each of $\\ce{H2}$ and $\\ce{Br2}$, so $K = 16$.'
       }
     };
   })()
@@ -347,6 +399,7 @@ const settle = id => ({ run: id });
 const typed = (entry, v) => ({ type: { entry, value: sig3(v) } });
 
 export const SOLUTIONS = [
+  [settle('bars'), put('p2x', 'slot:ans')],
   [settle('bars'), put('k1', 'slot:board.c0'), put('k2', 'slot:board.c1'), put('k4', 'slot:board.c2')],
   [settle('bars'), typed('hi', HI_ICE.amounts.HI)],
   [put('few', 'slot:guess')],
@@ -356,12 +409,13 @@ export const SOLUTIONS = [
 ];
 
 export const MISSES = [
+  [settle('bars'), put('px', 'slot:ans')],
   [settle('bars'), put('k3', 'slot:board.c0'), put('k1', 'slot:board.c1'), put('k4', 'slot:board.c2')],
   [settle('bars'), typed('hi', HI_ICE.x)],
   [],
   [settle('bars'), typed('no2', N2_ICE.x)],
   [settle('bars2'), { setDial: { fixture: 'pick', dial: 'value', value: 2 } }],
-  [settle('bars'), typed('k', K_PARTIAL.amounts.HI / (K_PARTIAL.amounts['H₂'] * K_PARTIAL.amounts['I₂']))]
+  [settle('bars'), typed('k', K_PARTIAL.amounts.HBr / (K_PARTIAL.amounts['H₂'] * K_PARTIAL.amounts['Br₂']))]
 ];
 
 function blankState() { return {}; }
@@ -379,4 +433,4 @@ export function mount(container, ctx) {
   return { dispose: () => runner.dispose() };
 }
 
-export const CHECKS = { HI_ICE, HI_PARTIAL_ICE, N2_ICE, K_PARTIAL, PANS, FAIR, N2_PCT };
+export const CHECKS = { HI_ICE, HBR_ICE, N2_ICE, K_PARTIAL, PANS, FAIR, N2_PCT };

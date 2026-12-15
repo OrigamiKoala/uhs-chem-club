@@ -89,41 +89,43 @@ export function renderRegister(container) {
             <span>You must be at least 13 to create an account. You can still play the full game as a guest — nothing changes except your progress is only saved on this device.</span>
           </div>
 
-          <div class="form-group">
-            <label class="form-label" for="reg-name">Display Name</label>
-            <input type="text" id="reg-name" class="form-input"
-                   minlength="3" maxlength="20" required autocomplete="username" autocapitalize="off">
-            <span class="form-help" id="reg-name-help">3–20 characters (letters, numbers, spaces, - or _).</span>
-          </div>
-
-          <div class="form-group">
-            <label class="form-label" for="reg-email">Email</label>
-            <input type="email" id="reg-email" class="form-input"
-                   required autocomplete="email" autocapitalize="off">
-            <span class="form-help" id="reg-email-help"></span>
-          </div>
-
-          <div class="form-group">
-            <label class="form-label" for="reg-pw">Password</label>
-            <div class="input-wrap">
-              <input type="password" id="reg-pw" class="form-input"
-                     minlength="8" required autocomplete="new-password">
-              <button type="button" class="reveal-btn" data-reveal="reg-pw" aria-label="Show password">SHOW</button>
+          <div id="reg-account-fields">
+            <div class="form-group">
+              <label class="form-label" for="reg-name">Display Name</label>
+              <input type="text" id="reg-name" class="form-input"
+                     minlength="3" maxlength="20" required autocomplete="username" autocapitalize="off">
+              <span class="form-help" id="reg-name-help">3–20 characters (letters, numbers, spaces, - or _).</span>
             </div>
-            <span class="form-help warn" id="reg-pw-help">At least 8 characters. Do not use your school password.</span>
+
+            <div class="form-group">
+              <label class="form-label" for="reg-email">Email</label>
+              <input type="email" id="reg-email" class="form-input"
+                     required autocomplete="email" autocapitalize="off">
+              <span class="form-help" id="reg-email-help"></span>
+            </div>
+
+            <div class="form-group">
+              <label class="form-label" for="reg-pw">Password</label>
+              <div class="input-wrap">
+                <input type="password" id="reg-pw" class="form-input"
+                       minlength="8" required autocomplete="new-password">
+                <button type="button" class="reveal-btn" data-reveal="reg-pw" aria-label="Show password">SHOW</button>
+              </div>
+              <span class="form-help warn" id="reg-pw-help">At least 8 characters. Do not use your school password.</span>
+            </div>
+
+            <div id="reg-error" class="form-banner hidden" role="alert"></div>
+
+            <button type="submit" id="reg-submit-btn" class="btn-primary" style="width: 100%; margin-top: 1rem;">
+              Create Account
+            </button>
           </div>
-
-          <div id="reg-error" class="form-banner hidden" role="alert"></div>
-
-          <button type="submit" id="reg-submit-btn" class="btn-primary" style="width: 100%; margin-top: 1rem;">
-            Create Account
-          </button>
         </form>
 
         <button type="button" id="reg-guest-btn" class="btn-secondary" style="width: 100%; margin-top: 0.75rem;">
           Continue as Guest
         </button>
-        <p class="form-help" style="display: block; text-align: center; margin-top: 0.5rem;">Accounts save progress across devices. Guest progress stays on this device.</p>
+        <p id="reg-guest-note" class="form-help" style="text-align: center; margin-top: 0.5rem;">Make an account to save progress across devices.</p>
 
         <div class="m-foot" style="display: flex; justify-content: space-between; align-items: center; margin-top: 1.25rem; font-family: var(--font-mono); font-size: var(--fs-caption);">
           <a href="#/login" class="link-accent">Sign in</a>
@@ -135,6 +137,8 @@ export function renderRegister(container) {
   const form = container.querySelector('#register-form');
   const errorEl = container.querySelector('#reg-error');
   const ageNoticeEl = container.querySelector('#reg-age-notice');
+  const accountFields = container.querySelector('#reg-account-fields');
+  const guestNote = container.querySelector('#reg-guest-note');
   const submitBtn = container.querySelector('#reg-submit-btn');
   const guestBtn = container.querySelector('#reg-guest-btn');
   const monthSelect = container.querySelector('#reg-birth-month');
@@ -154,12 +158,18 @@ export function renderRegister(container) {
     const y = yearSelect.value;
     if (!m || !y) {
       ageNoticeEl.classList.add('hidden');
+      accountFields.classList.remove('hidden');
+      guestNote.classList.remove('hidden');
       submitBtn.disabled = false;
+      guestBtn.className = 'btn-secondary';
       return;
     }
     const eligible = isAtLeast13(Number(m), Number(y));
     ageNoticeEl.classList.toggle('hidden', eligible);
+    accountFields.classList.toggle('hidden', !eligible);
+    guestNote.classList.toggle('hidden', !eligible);
     submitBtn.disabled = !eligible;
+    guestBtn.className = eligible ? 'btn-secondary' : 'btn-primary';
     if (!eligible) {
       errorEl.classList.add('hidden');
     }

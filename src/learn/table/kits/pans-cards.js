@@ -173,7 +173,9 @@ export function checkRead(state, fid) {
 function paintCheck(ctx, f, state, b) {
   const F = frameOf(b);
   const p = f.props;
-  const names = p.order;
+  const rd = checkRead(state, f.id);
+  const activeNames = Object.keys(rd.net).filter(n => p.mix[n] != null);
+  const names = activeNames.length ? activeNames : p.order;
   const full = Math.max(...names.map(n => p.mix[n])) * 1.15;
   const base = f.size.h - 9; const maxH = base - 12;
   const colW = 8;

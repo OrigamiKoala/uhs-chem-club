@@ -85,6 +85,8 @@ const settle = state => {
 export const PANS_KIT = {
   ...HEAT_KIT,
   id: PANS_KIT_ID,
+  largerLabel: 'Double reaction',
+  smallerLabel: 'Halve reaction',
   kinds: { ...HEAT_KIT.kinds, ...pieceKinds() },
   run,
   tapZones: (f, state) => fixtureHandler(f.kind)?.tapZones?.(f, state) || [],

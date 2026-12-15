@@ -35,8 +35,7 @@ function paintChoice(ctx, f, state, b) {
   const i = Math.round(f.dials.value.value) - 1;
   const text = (f.props.options[i] ?? '').trim();
   const sz = F.size(2.6, 6.4);
-  say(ctx, f.label, F.x(2), F.y(3), F.size(2.2, 5.8), { color: DUST, maxW: F.len(f.size.w - 4) });
-  if (!f.props.plates) say(ctx, text || f.props.placeholder || 'tap to choose', F.x(2), F.y(f.size.h - 2.6), sz, { color: text ? AMBER : DUST, weight: 700, maxW: F.len(f.size.w - 4) });
+  if (!f.props.plates) say(ctx, text || f.props.placeholder || 'tap to choose', F.x(2), F.y(f.size.h - 2.4), sz, { color: text ? AMBER : DUST, weight: 700, maxW: F.len(f.size.w - 4) });
   if (f.props.plates) {
     const n = f.props.plates.length; const cw = f.size.w / n;
     f.props.plates.forEach((v, k) => {
@@ -73,9 +72,13 @@ export function paintPickFrame(ctx, f, state, b) {
   if (!pk || pk.fixture === f.id) return;
   const chosen = Math.round(state.fixtures[pk.fixture]?.dials?.[pk.dial || 'value']?.value ?? 0);
   const F = frameOf(b);
-  ctx.strokeStyle = AMBER; ctx.lineWidth = Math.max(1.6, F.len(0.45));
-  const box = (x, w) => ctx.strokeRect(F.x(x), F.y(0.4), F.len(w), F.len(f.size.h - 0.8));
-  if (pk.cols) { const c = pk.cols.find(k => k.value === chosen); if (c) box(c.x0 + 0.2, c.x1 - c.x0 - 0.4); } else if (pk.value === chosen) box(0.4, f.size.w - 0.8);
+  ctx.strokeStyle = AMBER; ctx.lineWidth = Math.max(2, F.len(0.55));
+  const box = (x, w) => {
+    const y0 = pk.cols ? 6.2 : 1.0;
+    const h0 = pk.cols ? f.size.h - 8.2 : f.size.h - 2.0;
+    ctx.strokeRect(F.x(x), F.y(y0), F.len(w), F.len(h0));
+  };
+  if (pk.cols) { const c = pk.cols.find(k => k.value === chosen); if (c) box(c.x0 + 0.4, c.x1 - c.x0 - 0.8); } else if (pk.value === chosen) box(1.0, f.size.w - 2.0);
   ctx.lineWidth = 1;
 }
 

@@ -49,9 +49,6 @@ function sceneReact(ctx, F, f, clock) {
     const d = driftOf(i, clock);
     const cx = 2 + (i % cols + 0.5) * cw + d.dx * cw * 0.2; const cy = 8 + (Math.floor(i / cols) + 0.5) * ch + d.dy * ch * 0.2;
     dot(ctx, F, cx, cy, Math.min(cw, ch) * 0.26, stateOfParticle(hist, i, t) ? B_INK : A_INK);
-    if (clock && [0, 1, 2].some(k => t - k > 0 && stateOfParticle(hist, i, t - k) !== stateOfParticle(hist, i, t - k - 1))) {
-      ctx.strokeStyle = AMBER; ctx.beginPath(); ctx.arc(F.x(cx), F.y(cy), Math.max(3, F.len(Math.min(cw, ch) * 0.4)), 0, Math.PI * 2); ctx.stroke();
-    }
   }
   // The graph so far: A and B against time; the time axis spans the whole clip, so the curve is drawn as far as the clip has gone.
   const gx = 2 + ww + 3; const gw = w - gx - 2;
@@ -87,21 +84,23 @@ function sceneGasAdd(ctx, F, f, clock) {
 
 function sceneDissolve(ctx, F, f, clock) {
   const { w, h } = f.size;
-  const bw = w - 4; const bh = h - 13;
+  const bw = w - 4; const bh = h - 10;
   box(ctx, F, 2, 8, bw, bh);
-  ctx.fillStyle = '#1b2227'; ctx.fillRect(F.x(2.6), F.y(11), F.len(bw - 1.2), F.len(bh - 3.6));
-  const n = 12; let leaving = 0;
+  ctx.fillStyle = '#1b2227'; ctx.fillRect(F.x(2.6), F.y(10.5), F.len(bw - 1.2), F.len(bh - 3.1));
+  const n = 14;
   for (let i = 0; i < n; i++) {
-    const phase = Math.sin(clock * 0.8 + i * 2.1 + 0.4) > (clock ? 0.2 : 0.99);
-    const hx = 2 + bw * 0.12 + (i % 6) * (bw * 0.76 / 6); const hy = 8 + bh - 2.4 - Math.floor(i / 6) * 2.4;
-    if (!phase) { ctx.fillStyle = '#d6cfb8'; ctx.fillRect(F.x(hx - 1.1), F.y(hy - 1.1), F.len(2.2), F.len(2.2)); } else {
-      leaving++;
-      const d = driftOf(i + 70, clock, 1.4);
-      dot(ctx, F, hx + d.dx * 2.2, 8 + bh * 0.45 + d.dy * bh * 0.2, 0.8, A_INK);
-      dot(ctx, F, hx + 2 + d.dy * 2.2, 8 + bh * 0.45 + d.dx * bh * 0.2 + 1.2, 0.8, B_INK);
+    const u = clock ? Math.max(0, Math.min(1, (Math.sin(clock * 0.7 + i * 1.9) + 0.3) / 1.1)) : (i % 2 ? 0.8 : 0);
+    const hx = 4.2 + (i % 7) * ((bw - 4.4) / 7);
+    const hy = 8 + bh - 2.0 - Math.floor(i / 7) * 2.2;
+    const isCat = i % 2 === 0;
+    if (u < 0.25) {
+      dot(ctx, F, hx, hy, 0.95, isCat ? A_INK : B_INK);
+    } else {
+      const d = driftOf(i + 70, clock, 1.5);
+      const y = hy - u * (bh * 0.56) + d.dy * 1.4;
+      dot(ctx, F, hx + d.dx * 2.0, Math.max(12, Math.min(hy - 1, y)), 0.95, isCat ? A_INK : B_INK);
     }
   }
-  say(ctx, `dissolved now: ${leaving} of ${n}`, F.x(2), F.y(h - 2.6), F.size(2.3, 5.8), { color: DUST, weight: 700, maxW: F.len(w - 4) });
 }
 
 /** Two wells: the left holds the reactant, the right the product, at the depth the free energy change gives; the fraction in each well is the Boltzmann share at 298 K. */

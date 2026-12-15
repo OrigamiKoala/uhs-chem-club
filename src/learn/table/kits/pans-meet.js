@@ -125,13 +125,23 @@ function paintMeet(ctx, f, state, b) {
   frame(ctx, F, r.box.x, r.box.y, r.box.w, r.box.h);
   const pos = r.mols.map(m => where(m, r.box, clock));
   r.mols.forEach((m, i) => molecule(ctx, F, m.kind, pos[i].x, pos[i].y, m.rot + m.spin * clock, b.bodies));
-  // A meeting of a watched pair is ringed while it lasts, in amber.
+  // A meeting of a watched pair shows a small starburst spark while it lasts.
   const watched = new Set(p.watch.map(pr => pairKey(...pr)));
   for (let i = 0; i < pos.length; i++) for (let j = i + 1; j < pos.length; j++) {
     if (!watched.has(pairKey(r.mols[i].kind, r.mols[j].kind))) continue;
-    if (Math.hypot(pos[i].x - pos[j].x, pos[i].y - pos[j].y) >= MEET || b.bodies) continue; // at 3D On the dress stands the ring up
-    ctx.strokeStyle = AMBER; ctx.lineWidth = Math.max(1.2, F.len(0.3));
-    ctx.beginPath(); ctx.arc(F.x((pos[i].x + pos[j].x) / 2), F.y((pos[i].y + pos[j].y) / 2), Math.max(4, F.len(2.6)), 0, Math.PI * 2); ctx.stroke(); ctx.lineWidth = 1;
+    if (Math.hypot(pos[i].x - pos[j].x, pos[i].y - pos[j].y) >= MEET) continue;
+    const mx = F.x((pos[i].x + pos[j].x) / 2);
+    const my = F.y((pos[i].y + pos[j].y) / 2);
+    const r0 = Math.max(2, F.len(0.9));
+    const r1 = Math.max(5.5, F.len(2.8));
+    ctx.strokeStyle = AMBER; ctx.lineWidth = Math.max(1.3, F.len(0.35));
+    ctx.beginPath();
+    for (let k = 0; k < 8; k++) {
+      const a = (k * Math.PI) / 4;
+      ctx.moveTo(mx + Math.cos(a) * r0, my + Math.sin(a) * r0);
+      ctx.lineTo(mx + Math.cos(a) * r1, my + Math.sin(a) * r1);
+    }
+    ctx.stroke(); ctx.lineWidth = 1;
   }
   // Under the box: how many of each gas, then the meetings per second of each watched pair.
   const sz = F.size(2.1, 5.6);

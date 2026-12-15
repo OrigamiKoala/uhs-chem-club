@@ -44,8 +44,10 @@ export function dressPack(f, state, c) {
     let nc = 0; let na = 0; let nx = 0;
     packScene(f, prog, clock, T).forEach((p, k) => {
       if (p.kind === 'crystal') {
-        const [x, y, z] = at(p.x + p.w / 2, p.y + p.h / 2, k);
-        tmp.position.set(x, Math.max(0.004 + p.h * s / 2, y), z); tmp.scale.set(p.w * s, p.h * s, p.w * s * 0.8); tmp.updateMatrix(); crystals.setMatrixAt(nx++, tmp.matrix);
+        const [x, , z] = at(p.x + p.w / 2, p.y + p.h / 2, k);
+        const row = Math.floor(k / 7);
+        const hBox = p.h * s * 0.85;
+        tmp.position.set(x, 0.004 + hBox * (row + 0.5), z * 0.5); tmp.scale.set(p.w * s * 0.85, hBox, p.w * s * 0.7); tmp.updateMatrix(); crystals.setMatrixAt(nx++, tmp.matrix);
       } else {
         const [x, y, z] = at(p.x, p.y, k);
         tmp.position.set(x, y, z); tmp.scale.setScalar(0.6 * s); tmp.updateMatrix();

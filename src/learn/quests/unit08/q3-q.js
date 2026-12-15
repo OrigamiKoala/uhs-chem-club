@@ -75,7 +75,7 @@ const TV_AT = { x: 62, y: 22 };
 const SEAT_AT = { x: 62 - 59 + 14.5, y: 22 - 20 + 22 };
 const cardAt = i => ({ x: 18 + i * 28, y: 58 });
 
-const vessel = (system, q, extra = {}) => testVessel('tv', TV_AT, { system, q, rates: true, ...extra });
+const vessel = (system, q, extra = {}) => testVessel('tv', TV_AT, { system, q, rates: false, ...extra });
 const cardOf = (system, c, i, extra = {}) => mixCard(c.id, c.label, cardAt(i), system, c.amounts, extra);
 const seated = (system, id, label, amounts, extra = {}) => mixCard(id, label, SEAT_AT, system, amounts, { fixed: true, zone: 'slot:tv.seat', ...extra });
 
@@ -157,16 +157,18 @@ export const STAGES = [
     widget,
     table: pansTable({
       pieces: [
-        mixCard('m-click', 'Mixture', { x: 28, y: 14 }, 'butane', CLICK_MIX, { fixed: true }),
-        tag('k-note', `$K = ${fmtNum(BUT.K, 2)}$ · $Q = \\frac{\\text{isobutane}}{\\text{butane}}$`, { x: 74, y: 14 }),
-        note('more', GUESS_CLICK.more, { x: 30, y: 38 }),
-        note('stay', GUESS_CLICK.stay, { x: 78, y: 38 }),
-        note('back', GUESS_CLICK.back, { x: 30, y: 58 }),
-        note('all', GUESS_CLICK.all, { x: 78, y: 58 })
+        mixCard('m-click', 'Starting Mixture', { x: 42, y: 22 }, 'butane', CLICK_MIX, { fixed: true }),
+        note('more', GUESS_CLICK.more, { x: 28, y: 48 }),
+        note('stay', GUESS_CLICK.stay, { x: 78, y: 48 }),
+        note('back', GUESS_CLICK.back, { x: 28, y: 68 }),
+        note('all', GUESS_CLICK.all, { x: 78, y: 68 })
       ],
-      fixtures: [clipFixture('clip', { x: 126, y: 17 }, 'react', { title: 'Starting with mostly isobutane', b0: 40, kf: 0.1, kr: 0.05, seed: 3, span: 30, h: 24, w: 40 })],
-      zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 126, y: 48 }, size: { w: 46, h: 16 } }] }
-    }, { h: TABLE_H }),
+      fixtures: [
+        plaqueFixture('k-note', 'butane ⇌ isobutane', { x: 92, y: 22 }, [`$K = ${fmtNum(BUT.K, 2)}$`], { w: 46 }),
+        clipFixture('clip', { x: 124, y: 58 }, 'react', { title: 'Settling vessel', b0: 40, kf: 0.1, kr: 0.05, seed: 3, span: 30, h: 24, w: 38 })
+      ],
+      zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 134, y: 22 }, size: { w: 24, h: 12 } }] }
+    }, { h: 82 }),
     hints: [
       'Look at the butane and isobutane amounts on the Mixture card and the $K = 2.0$ card.',
       'Compare $\\frac{\\text{isobutane}}{\\text{butane}}$ on the mixture card against $K = 2.0$.',
@@ -245,48 +247,30 @@ export const STAGES = [
   },
 
   /* ---------------------------------------------------------------- 5 */
-  (() => {
-    const tv = testVessel('tv', { x: 58, y: 22 }, { system: 'n2o4', q: true, rates: true, w: 112 });
-    tv.fixture.props.gate = { fixtureDial: 'ans', dial: 'value', start: 4 };
-    tv.fixture.props.gateMsg = 'Choose a mixture on "Makes more $\\ce{NO2}$" first, then press "Run".';
-    return {
-      id: 's7-equal-pressures',
-      title: 'Which Makes More $\\ce{NO2}$',
-      briefing: {
-        speaker: 'Vess',
-        body: 'In $\\ce{2 NO2 <=> N2O4}$, the 2 means $\\ce{NO2}$ is squared in $Q$: $Q = \\frac{\\ce{N2O4}}{\\ce{NO2}^2}$.'
-      },
-      prompt: 'Which mixture will make more $\\ce{NO2}$?',
-      widget,
-      table: pansTable({
-        pieces: S5.map((c, i) => cardOf('n2o4', c, i)),
-        fixtures: [
-          tv.fixture,
-          selectorFixture('ans', 'Makes more $\\ce{NO2}$', { x: 134, y: 22 }, { options: ['Mixture 1', 'Mixture 2', 'Mixture 3', ' '], start: 4, w: 30, list: true })
-        ],
-        zones: { slots: [tv.seat] }
-      }, { h: TABLE_H }),
-      hints: [
-        'Look at the $Q$ marker against $K$ for the mixtures with equal pressures.',
-        'Compare the $Q$ marker against the $K$ line for the two mixtures that have equal pressures.',
-        'Look for the mixture where $Q$ starts above $K$, so it reacts back toward $\\ce{NO2}$.'
-      ],
-      check(state) {
-        const v = Math.round(dialValue(state.table, 'ans', 'value'));
-        if (v === 4) return { ok: false, notYet: true, msg: 'Choose a mixture on "Makes more $\\ce{NO2}$".' };
-        const c = S5[v - 1];
-        if (wayOf('n2o4', c) === 'reverse') return { ok: true };
-        const tvRead = qkRead(state.table, 'tv');
-        if (tvRead.ran && tvRead.card?.id === c.id) return { ok: false, msg: ranText('n2o4', c) };
-        return { ok: false, msg: `Test ${c.label} in the vessel first to see whether its $Q$ stands above or below $K$.` };
-      },
-      reward: {
-        log: 'Two mixtures with equal pressures moved in opposite directions.',
-        title: 'Same Pressures, Opposite Ways',
-        body: 'Mixtures 1 and 2 both had equal pressures of $\\ce{NO2}$ and $\\ce{N2O4}$, yet reacted in opposite ways. Because $\\ce{NO2}$ is squared in $Q$, the pressure size matters, not just the ratio.'
-      }
-    };
-  })(),
+  {
+    id: 's7-equal-pressures',
+    title: 'Which Makes More $\\ce{NO2}$',
+    briefing: {
+      speaker: 'Vess',
+      body: 'In $\\ce{2 NO2 <=> N2O4}$, the 2 means $\\ce{NO2}$ is squared in $Q$: $$Q = \\frac{[\\ce{N2O4}]}{[\\ce{NO2}]^2}$$'
+    },
+    prompt: 'Which mixture will make more $\\ce{NO2}$?',
+    widget,
+    table: pansTable(stageCards('n2o4', S5), { h: TABLE_H }),
+    hints: [
+      'Place each mixture card in the test vessel and check where $Q$ lands against $K$.',
+      'Compare the $Q$ marker against the $K$ line for the two mixtures that have equal pressures.',
+      'Leave the mixture where $Q$ starts above $K$ in the vessel—it reacts back toward $\\ce{NO2}$.'
+    ],
+    check: seatCheck('n2o4', S5, 'reverse', (c, r) => (r.ran
+      ? ranText('n2o4', c)
+      : `${c.label} has $Q = ${fmtNum(r.Q0, 3)}$ against $K = ${fmtNum(K_SYSTEMS.n2o4.K, 2)}$, so it does not make more $\\ce{NO2}$.`)),
+    reward: {
+      log: 'Two mixtures with equal pressures moved in opposite directions.',
+      title: 'Same Pressures, Opposite Ways',
+      body: 'Mixtures 1 and 2 both had equal pressures of $\\ce{NO2}$ and $\\ce{N2O4}$, yet reacted in opposite ways. The magnitude of the pressure matters too.'
+    }
+  },
 
   /* ---------------------------------------------------------------- 6 */
   (() => {
@@ -305,8 +289,7 @@ export const STAGES = [
         pieces: S6.map((c, i) => mixCard(c.id, c.label, { x: 20 + i * 28, y: 52 }, 'so3', c.amounts)),
         fixtures: [
           plaqueFixture('eq', SO.eq, { x: 48, y: 18 }, [
-            `$K = ${fmtNum(SO.K, 3)}$ (at ${SO.T} K)`,
-            '$Q = \\frac{\\ce{SO3}^2}{\\ce{SO2}^2 \\cdot \\ce{O2}}$'
+            `$K = ${fmtNum(SO.K, 3)}$ (at ${SO.T} K)`
           ], { w: 76 })
         ],
         zones: { slots }
@@ -348,7 +331,7 @@ export const SOLUTIONS = [
   [put('back', 'slot:guess')],
   [{ run: 'tv' }, dial('dir', 'value', 1)],
   [put('m1', 'slot:tv.seat')],
-  [dial('ans', 'value', 1), put('n1', 'slot:tv.seat'), { run: 'tv' }],
+  [put('n1', 'slot:tv.seat'), { run: 'tv' }],
   [put('q1', 'slot:go-p'), put('q2', 'slot:go-r'), put('q3', 'slot:stay')]
 ];
 
@@ -357,7 +340,7 @@ export const MISSES = [
   [],
   [{ run: 'tv' }, dial('dir', 'value', 2)],
   [put('m2', 'slot:tv.seat')],
-  [dial('ans', 'value', 2), put('n2', 'slot:tv.seat'), { run: 'tv' }],
+  [put('n2', 'slot:tv.seat'), { run: 'tv' }],
   [put('q1', 'slot:go-r'), put('q2', 'slot:go-p'), put('q3', 'slot:stay')]
 ];
 

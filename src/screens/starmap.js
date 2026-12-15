@@ -9,7 +9,6 @@ import { stage } from "../three/stage.js";
 import { session } from "../session.js";
 import { pageHeader, esc } from "../ui/layout.js";
 import { TOTAL_STAGES } from "../quest3d/evaluator.js";
-import { playCinematic } from "../ui/cinematic.js";
 import { renderGardensMap } from "../ui/gardens-map.js";
 import { QUEST1_STORY } from "../story/quest1.js";
 import { tierManager } from "../three/tier.js";
@@ -398,10 +397,7 @@ export function renderStarMap(container) {
     if (!stage.canVoyage?.("erebus")) {
       openWorldStoryModal('erebus', {
         isPreLaunch: true,
-        onLaunch: async () => {
-          try {
-            await playCinematic("launch");
-          } catch (e) {}
+        onLaunch: () => {
           window.location.hash = "#/quest";
         }
       });

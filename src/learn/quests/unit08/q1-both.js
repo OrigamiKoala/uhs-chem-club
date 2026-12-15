@@ -2,14 +2,15 @@
  * Unit 8 · Bench 1 — Running Both Ways (q1-both)
  *
  * Teeter's equilibrium vessels, on the pans kit (`table/kits/pans.js`). A vessel holds 48 particles of butane (orange) or isobutane
- * (blue) at 320 K (K ≈ 2.0), turning into each other with a fixed chance per second. Six stages:
+ * (blue) at 320 K (K ≈ 2.0), turning into each other with a fixed chance per second. Seven stages:
  *
- *   1  Butane alone: run until it settles; does all butane turn into isobutane?
- *   2  PREDICT: what are the particles doing once the graph is flat?
- *   3  Ringed particles: both changes go on at the same rate -> dynamic equilibrium
- *   4  Isobutane alone: settles at the same amounts from the other end
- *   5  Two settled vessels: equal rates, not equal amounts
- *   6  Writing the vessels: reversible reaction (⇌) vs one-way reaction (→)
+ *   1  Reversible reactions: butane turns into isobutane and isobutane turns back into butane
+ *   2  Butane alone: run until it settles; does all butane turn into isobutane?
+ *   3  PREDICT: what are the particles doing once the graph is flat?
+ *   4  Starred particles: both changes go on at the same rate -> dynamic equilibrium
+ *   5  Isobutane alone: settles at the same amounts from the other end
+ *   6  Two settled vessels: equal rates, not equal amounts
+ *   7  Writing the vessels: reversible reaction (⇌) vs one-way reaction (→)
  *
  * Simulation: each particle changes with a fixed chance per second (`engine/eqdata.js`). Real reactions are not all one-step collisions.
  *
@@ -18,18 +19,18 @@
 
 import { createRunner, stateFromScript } from '../../engine/stagerunner.js';
 import { remember, recall } from '../../engine/predict.js';
-import { pansTable, panFixture, selectorFixture, note, panRead, pieceIn, dialValue, TRACERS, stateOfParticle } from '../../table/kits/pans.js';
+import { pansTable, panFixture, note, panRead, pieceIn, TRACERS, stateOfParticle } from '../../table/kits/pans.js';
 import { arrowCard } from '../../table/kits/pans-pan.js';
 import { clipFixture } from '../../table/kits/pans-clips.js';
 
-export const meta = { stageCount: 6 };
+export const meta = { stageCount: 7 };
 
 export const VOCABULARY = [
-  { term: /\bdynamic equilibrium\b/i, introducedAt: 3 },
-  { term: /\bequilibrium\b/i, introducedAt: 3 },
-  { term: /\brate\b/i, introducedAt: 3 },
-  { term: /\breversible reaction\b/i, introducedAt: 6 },
-  { term: /\bdouble arrow\b/i, introducedAt: 6 }
+  { term: /\breversible reaction\b/i, introducedAt: 1 },
+  { term: /\bdynamic equilibrium\b/i, introducedAt: 4 },
+  { term: /\bequilibrium\b/i, introducedAt: 4 },
+  { term: /\brate\b/i, introducedAt: 4 },
+  { term: /\bdouble arrow\b/i, introducedAt: 7 }
 ];
 
 /** Amounts of particles are Tallow's; no other quest's words are used here. */
@@ -50,11 +51,9 @@ const GUESS = {
 const P_LEVEL = { kf: 0.1, kr: 0.05 };
 const TOL = 5;
 const LEVEL_A = Math.round(48 * P_LEVEL.kr / (P_LEVEL.kf + P_LEVEL.kr));
-const HOLDS = ['Only butane', 'Only isobutane', 'Both', ' '];
-const VS_DASHED = ['Less', 'Same', 'More', ' '];
 
-/** How many times the ringed particles changed colour in the strip (the last 40 seconds). */
-function ringedChanges(r) {
+/** How many times the starred particles changed colour in the last 40 seconds. */
+function starredChanges(r) {
   let k = 0;
   for (const i of TRACERS) for (let t = Math.max(1, r.t - 39); t <= r.t; t++) if (stateOfParticle(r.hist, i, t) !== stateOfParticle(r.hist, i, t - 1)) k++;
   return k;
@@ -67,43 +66,80 @@ const BUTANE_NAMES = { aName: 'butane', bName: 'isobutane' };
 export const STAGES = [
   /* ---------------------------------------------------------------- 1 */
   {
-    id: 's1-settle',
-    title: 'Butane Alone',
+    id: 's0-reverse',
+    title: 'Reversible Reactions',
+    choice: { slot: 'ans', options: ['yes', 'no'] },
     briefing: {
       speaker: 'Vess',
-      body: 'Butane and isobutane have the same atoms arranged in two shapes, and each can turn into the other.'
+      see: 'isomer-flip',
+      body: 'Butane and isobutane have the same atoms arranged in two shapes, and each molecule can rearrange into the other.'
     },
-    prompt: 'Does all the butane turn into isobutane?',
+    prompt: 'Can isobutane turn back into butane?',
     widget,
     table: pansTable({
+      pieces: [note('yes', 'Yes', { x: 30, y: 74 }), note('no', 'No', { x: 82, y: 74 })],
       fixtures: [
-        panFixture('pan', { x: 52, y: 32 }, { ...P_LEVEL, b0: 0, seed: 11, rates: true, title: 'Vessel: butane alone (47 °C)', ...BUTANE_NAMES }),
-        selectorFixture('ans', 'The vessel holds', { x: 126, y: 24 }, { options: HOLDS, start: 4, list: true })
-      ]
-    }),
+        panFixture('pan', { x: 52, y: 31 }, { ...P_LEVEL, b0: 48, seed: 7, rates: true, tallies: false, title: 'Vessel: isobutane (47 °C)', ...BUTANE_NAMES })
+      ],
+      zones: { slots: [{ id: 'ans', label: 'Answer', at: { x: 126, y: 24 }, size: { w: 40, h: 14 } }] }
+    }, { h: 86 }),
     hints: [
-      'Watch the orange butane and blue isobutane lines until both flatten.',
-      'Check whether the orange butane line drops to zero or levels off above zero.',
-      'Read the butane and isobutane counts under the graph once both lines are flat.'
+      'Press Run and watch the blue isobutane particles and the orange butane curve.',
+      'Check whether orange butane particles appear from the blue isobutane.',
+      'If blue isobutane turns into orange butane, the reaction runs in reverse.'
     ],
     check(state) {
       const t = state.table;
-      const v = Math.round(dialValue(t, 'ans'));
-      if (v === 4) return { ok: false, notYet: true, msg: 'Choose an answer on the dial.' };
+      const c = pieceIn(t, 'ans');
+      if (!c) return { ok: false, notYet: true, msg: 'Choose Yes or No.' };
+      const r = panRead(t, 'pan');
+      if (r.t === 0) return { ok: false, notYet: true, msg: 'Press Run first to watch the vessel.' };
+      if (c.id === 'yes') return { ok: true };
+      return { ok: false, msg: `After running, ${r.a} orange butane particles formed from the blue isobutane.` };
+    },
+    reward: {
+      log: 'Isobutane turned back into butane—the reaction runs both ways.',
+      title: 'Reversible Reactions',
+      body: 'Isobutane turns back into butane while butane turns into isobutane. A reaction that runs in both directions is a reversible reaction.'
+    }
+  },
+
+  /* ---------------------------------------------------------------- 2 */
+  {
+    id: 's1-settle',
+    title: 'Butane Alone',
+    choice: { slot: 'ans', options: ['yes', 'no'] },
+    prompt: 'Does all the butane turn into isobutane?',
+    widget,
+    table: pansTable({
+      pieces: [note('yes', 'Yes', { x: 30, y: 74 }), note('no', 'No', { x: 82, y: 74 })],
+      fixtures: [
+        panFixture('pan', { x: 52, y: 31 }, { ...P_LEVEL, b0: 0, seed: 11, rates: true, tallies: false, title: 'Vessel: butane alone (47 °C)', ...BUTANE_NAMES })
+      ],
+      zones: { slots: [{ id: 'ans', label: 'Answer', at: { x: 126, y: 24 }, size: { w: 40, h: 14 } }] }
+    }, { h: 86 }),
+    hints: [
+      'Watch the orange butane and blue isobutane lines until both flatten.',
+      'Check whether the orange butane line drops to zero or levels off above zero.',
+      'If orange butane remains after the lines flatten, not all of it was used up.'
+    ],
+    check(state) {
+      const t = state.table;
+      const c = pieceIn(t, 'ans');
+      if (!c) return { ok: false, notYet: true, msg: 'Choose Yes or No.' };
       const r = panRead(t, 'pan');
       if (r.settledA == null) return { ok: false, notYet: true, msg: 'The reaction is still running—press "Run" until the lines flatten.' };
-      if (v === 3) return { ok: true };
-      if (v === 1) return { ok: false, msg: `Once settled, the vessel holds ${r.a} butane and ${r.b} isobutane.` };
+      if (c.id === 'no') return { ok: true };
       return { ok: false, msg: `Once settled, the vessel still holds ${r.a} butane alongside ${r.b} isobutane.` };
     },
     reward: {
       log: 'Some butane was left when the amounts stopped changing.',
       title: 'The Amounts Settle',
-      body: 'The amounts leveled off with butane still left—the reaction did not use it all up.'
+      body: 'The reaction settled. The reaction did not use up all the butane.'
     }
   },
 
-  /* ---------------------------------------------------------------- 2 */
+  /* ---------------------------------------------------------------- 3 */
   {
     id: 's2-predict',
     title: 'What Is Happening?',
@@ -134,40 +170,42 @@ export const STAGES = [
     reward: {
       log: 'Prediction locked in.',
       title: 'Prediction',
-      body: 'Next, we ring eight particles in a settled vessel so you can watch them.'
+      body: 'Let\'s test this out on a settled vessel with eight starred particles.'
     }
   },
 
-  /* ---------------------------------------------------------------- 3 */
+  /* ---------------------------------------------------------------- 4 */
   {
     id: 's3-tracer',
-    title: 'Ringed Particles',
+    title: 'Starred Particles',
+    choice: { slot: 'verdict', options: ['stopped', 'both'] },
     get prompt() {
       const g = recall(QUEST_KEY);
-      return g && GUESS[g] ? `You predicted "${GUESS[g]}". What do the ringed particles show is happening in the settled vessel?` : 'What do the ringed particles show is happening in the settled vessel?';
+      return g && GUESS[g] ? `You predicted "${GUESS[g]}". What do the starred particles show is happening in the settled vessel?` : 'What do the starred particles show is happening in the settled vessel?';
     },
     widget,
     table: pansTable({
+      pieces: [note('stopped', 'Nothing changes', { x: 30, y: 74 }), note('both', 'Both changes go on', { x: 82, y: 74 })],
       fixtures: [
-        panFixture('pan', { x: 52, y: 39 }, { ...P_LEVEL, b0: 0, seed: 23, start: 100, tracer: true, rates: true, title: 'Settled vessel, eight particles ringed', ...BUTANE_NAMES }),
-        selectorFixture('verdict', 'What is happening', { x: 127, y: 22 }, { options: ['Nothing changes', 'Both changes go on', ' '], start: 3, list: true })
-      ]
-    }, { h: 78 }),
+        panFixture('pan', { x: 52, y: 31 }, { ...P_LEVEL, b0: 0, seed: 23, start: 100, tracer: true, rates: true, tallies: false, title: 'Settled vessel, eight particles starred', ...BUTANE_NAMES })
+      ],
+      zones: { slots: [{ id: 'verdict', label: 'What is happening', at: { x: 126, y: 24 }, size: { w: 40, h: 14 } }] }
+    }, { h: 86 }),
     hints: [
-      'Watch the ringed particles in the strip below the graph, then set the dial.',
-      'Notice whether the ringed particles stay one color or keep switching back and forth.',
-      'Check both change counts under the graph to see if changes happen both ways.'
+      'Press Run and watch the eight particles marked with stars inside the vessel.',
+      'Notice whether the starred particles stay one color or keep switching back and forth.',
+      'Check the rate graph below to see that both forward and reverse changes keep going.'
     ],
     check(state) {
-      const v = dialValue(state.table, 'verdict');
-      if (v === 3) return { ok: false, notYet: true, msg: 'Choose an answer on the dial.' };
-      if (v === 2) return { ok: true };
+      const c = pieceIn(state.table, 'verdict');
+      if (!c) return { ok: false, notYet: true, msg: 'Choose an answer.' };
+      if (c.id === 'both') return { ok: true };
       const r = panRead(state.table, 'pan');
-      return { ok: false, msg: `The ringed particles switched color ${ringedChanges(r)} times—both orange to blue and blue to orange kept happening.` };
+      return { ok: false, msg: `The starred particles switched color ${starredChanges(r)} times—both orange to blue and blue to orange kept happening.` };
     },
     get reward() {
       const g = recall(QUEST_KEY);
-      const verdict = !g || !GUESS[g] ? '' : g === 'both' ? 'Your prediction matched. ' : 'Your prediction did not match—the ringed particles kept switching. ';
+      const verdict = !g || !GUESS[g] ? '' : g === 'both' ? 'Your prediction matched. ' : 'Your prediction did not match—the starred particles kept switching. ';
       return {
         log: 'Particles kept changing in a settled vessel.',
         title: 'Dynamic Equilibrium',
@@ -176,33 +214,33 @@ export const STAGES = [
     }
   },
 
-  /* ---------------------------------------------------------------- 4 */
+  /* ---------------------------------------------------------------- 5 */
   {
     id: 's4-from-b',
     title: 'Isobutane Alone',
-    prompt: 'Starting with only isobutane, does the vessel reach equilibrium with more, less, or the same butane as Stage 1 (dashed line)?',
+    choice: { slot: 'ans', options: ['less', 'same', 'more'] },
+    prompt: 'Starting with only isobutane, does the vessel reach equilibrium with more, less, or the same butane as Stage 2 (dashed line)?',
     widget,
     table: pansTable({
+      pieces: [note('less', 'Less', { x: 26, y: 74 }), note('same', 'Same', { x: 76, y: 74 }), note('more', 'More', { x: 126, y: 74 })],
       fixtures: [
-        panFixture('pan', { x: 52, y: 32 }, { ...P_LEVEL, b0: 48, seed: 31, rates: true, title: 'Vessel: isobutane alone (47 °C)', ghost: { b0: 0, seed: 11 }, ...BUTANE_NAMES }),
-        selectorFixture('ans', 'Butane against the dashed line', { x: 126, y: 24 }, { options: VS_DASHED, start: 4, list: true })
-      ]
-    }),
+        panFixture('pan', { x: 52, y: 31 }, { ...P_LEVEL, b0: 48, seed: 31, rates: true, tallies: false, title: 'Vessel: isobutane alone (47 °C)', ghost: { b0: 0, seed: 11 }, ...BUTANE_NAMES })
+      ],
+      zones: { slots: [{ id: 'ans', label: 'Compared to dashed', at: { x: 126, y: 24 }, size: { w: 40, h: 14 } }] }
+    }, { h: 86 }),
     hints: [
-      'Look at the dashed Stage 1 lines alongside the solid lines for this vessel.',
+      'Look at the dashed Stage 2 lines alongside the solid lines for this vessel.',
       'Compare where the solid orange butane line flattens against the dashed orange line.',
       'Ignore tiny wobbles and check whether the two orange lines level off at the same height.'
     ],
     check(state) {
       const t = state.table;
-      const v = Math.round(dialValue(t, 'ans'));
-      if (v === 4) return { ok: false, notYet: true, msg: 'Choose an answer on the dial.' };
+      const c = pieceIn(t, 'ans');
+      if (!c) return { ok: false, notYet: true, msg: 'Choose Less, Same, or More.' };
       const r = panRead(t, 'pan');
       if (r.settledA == null) return { ok: false, notYet: true, msg: 'The reaction is still running—press "Run" until the lines flatten.' };
-      const same = Math.abs(r.settledA - LEVEL_A) <= TOL;
-      const truth = same ? 2 : r.settledA > LEVEL_A ? 3 : 1;
-      if (v === truth) return { ok: true };
-      return { ok: false, msg: `Both the solid orange line and the dashed Stage 1 line wobble around the same level (near ${LEVEL_A} butane particles).` };
+      if (c.id === 'same') return { ok: true };
+      return { ok: false, msg: `Both the solid orange line and the dashed line settle around the same level (near ${LEVEL_A} butane particles).` };
     },
     reward: {
       log: 'Isobutane alone reached equilibrium at the same amounts.',
@@ -211,7 +249,7 @@ export const STAGES = [
     }
   },
 
-  /* ---------------------------------------------------------------- 5 */
+  /* ---------------------------------------------------------------- 6 */
   {
     id: 's6-not-equal',
     title: 'Two Vessels at Equilibrium',
@@ -227,17 +265,17 @@ export const STAGES = [
       pieces: [
         note('c-equal', 'Reactant and product always end up in equal amounts', { x: 26, y: 70 }),
         note('c-both', 'Particles keep changing in both directions', { x: 76, y: 70 }),
-        note('c-agree', 'In each vessel, forward and reverse change counts roughly match', { x: 126, y: 70 })
+        note('c-agree', 'In each vessel, forward and reverse reactions happen at about the same rate', { x: 126, y: 70 })
       ],
       fixtures: [
-        panFixture('p1', { x: 28, y: 31 }, { ...P_LEVEL, b0: 0, seed: 41, start: 100, title: 'Vessel 1', ...BUTANE_NAMES, ...compact }),
-        panFixture('p2', { x: 78, y: 31 }, { kf: 0.1, kr: 0.1, b0: 0, seed: 42, start: 100, title: 'Vessel 2', aName: 'R', bName: 'P', ...compact })
+        panFixture('p1', { x: 52, y: 31 }, { ...P_LEVEL, b0: 0, seed: 41, start: 100, title: 'Vessel 1', ...BUTANE_NAMES, ...compact }),
+        panFixture('p2', { x: 102, y: 31 }, { kf: 0.1, kr: 0.1, b0: 0, seed: 42, start: 100, title: 'Vessel 2', aName: 'R', bName: 'P', ...compact })
       ],
-      zones: { slots: [{ id: 'false', label: 'Not true', at: { x: 126, y: 31 }, size: { w: 46, h: 16 } }] }
+      zones: { slots: [{ id: 'false', label: 'Not true', at: { x: 138, y: 31 }, size: { w: 20, h: 10 } }] }
     }, { h: 82 }),
     hints: [
       'Compare where the orange and blue lines level off in Vessel 1 and Vessel 2.',
-      'Check whether the two lines end at the same height in Vessel 1, and compare the change counts below.',
+      'Check whether the two lines end at the same height in Vessel 1, and compare the rates below.',
       'Check which statement Vessel 1 proves wrong.'
     ],
     check(state) {
@@ -245,16 +283,16 @@ export const STAGES = [
       if (!c) return { ok: false, notYet: true, msg: 'Choose an answer.' };
       if (c.id === 'c-equal') return { ok: true };
       if (c.id === 'c-both') return { ok: false, msg: 'Both vessels still show changes happening in both directions under the graph.' };
-      return { ok: false, msg: 'In both vessels, the forward and reverse change counts are nearly equal.' };
+      return { ok: false, msg: 'In both vessels, the forward and reverse rates are nearly equal.' };
     },
     reward: {
       log: 'The amounts were not equal; the rates were about the same.',
       title: 'Not Equal Amounts',
-      body: 'At equilibrium, forward and reverse rates match, not necessarily the amounts: Vessel 1 holds twice as much isobutane as butane, while Vessel 2 holds them near equal.'
+      body: 'At equilibrium, forward and reverse rates match, not necessarily the amounts: Vessel 1 holds twice as much isobutane as butane, while Vessel 2 holds similar amounts of each.'
     }
   },
 
-  /* ---------------------------------------------------------------- 6 */
+  /* ---------------------------------------------------------------- 7 */
   {
     id: 's7-arrows',
     title: 'Writing the Vessels',
@@ -306,24 +344,25 @@ export const DEBRIEF = {
 };
 
 const put = (piece, to) => ({ place: { piece, to } });
-const dial = (fixture, name, value) => ({ setDial: { fixture, dial: name, value } });
 /** Run a vessel `n` times (ten seconds each). */
 const runs = (fid, n) => Array.from({ length: n }, () => ({ run: fid }));
 
 export const SOLUTIONS = [
-  [...runs('pan', 10), dial('ans', 'value', 3)],
+  [...runs('pan', 2), put('yes', 'slot:ans')],
+  [...runs('pan', 10), put('no', 'slot:ans')],
   [put('both', 'slot:guess')],
-  [dial('verdict', 'value', 2)],
-  [...runs('pan', 10), dial('ans', 'value', 2)],
+  [put('both', 'slot:verdict')],
+  [...runs('pan', 10), put('same', 'slot:ans')],
   [put('c-equal', 'slot:false')],
   [put('one', 'slot:l1'), put('two', 'slot:l2')]
 ];
 
 export const MISSES = [
-  [...runs('pan', 10), dial('ans', 'value', 1)],
+  [...runs('pan', 2), put('no', 'slot:ans')],
+  [...runs('pan', 10), put('yes', 'slot:ans')],
   [],
-  [dial('verdict', 'value', 1)],
-  [...runs('pan', 10), dial('ans', 'value', 3)],
+  [put('stopped', 'slot:verdict')],
+  [...runs('pan', 10), put('more', 'slot:ans')],
   [put('c-both', 'slot:false')],
   [put('two', 'slot:l1'), put('one', 'slot:l2')]
 ];

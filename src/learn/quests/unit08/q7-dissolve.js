@@ -170,14 +170,13 @@ export const STAGES = [
     widget,
     table: pansTable({
       fixtures: [
-        beakerFixture('jar', { x: 40, y: 27 }, { salt: S3_PICTURE, total: 2.5 * s0(S3_PICTURE), title: '$\\ce{BaSO4}$ in water' }),
-        plaqueFixture('ksp', '$K_{sp}$ at 25 °C', { x: 112, y: 24 }, [`$\\ce{BaSO4}$   ${sci(ksp(S3_PICTURE))}`, `$\\ce{AgCl}$   ${sci(ksp(S3_ASK))}`], { w: 56 })
+        plaqueFixture('ksp', '$K_{sp}$ at 25 °C', { x: 75, y: 26 }, ['$\\ce{AgCl(s) <=> Ag+ + Cl-}$', `$K_{sp} = ${sci(ksp(S3_ASK))}$`], { w: 72 })
       ]
     }),
     hints: [
-      'Look at the $\\ce{BaSO4}$ beaker alongside the $K_{sp}$ values on the plate.',
-      'Check how the $\\ce{BaSO4}$ beaker\'s ion concentration relates to its $K_{sp}$ on the plate.',
-      'Each mole of $\\ce{AgCl}$ that dissolves gives one mole of each ion, so both ion concentrations equal $s$.'
+      'Write the dissolving equation $\\ce{AgCl(s) <=> Ag+ + Cl-}$ and its $K_{sp}$ expression.',
+      'Each mole of $\\ce{AgCl}$ that dissolves gives one mole of $\\ce{Ag+}$ and one mole of $\\ce{Cl-}$, so $K_{sp} = s^2$.',
+      'Take the square root of $K_{sp} = 1.8 \\times 10^{-10}$ to find the molar solubility $s$.'
     ],
     check(state) {
       const { raw, v } = typed(state.table, 's');
@@ -284,6 +283,11 @@ export const STAGES = [
     id: 's6-common',
     title: 'A Common Ion',
     choice: { slot: 'ans', options: ['more', 'solid', 'same'] },
+    briefing: {
+      speaker: 'Vess',
+      see: 'common-ion-shift',
+      body: 'Adding an ion that is already part of the dissolving equilibrium shifts the reaction back toward solid.'
+    },
     prompt: 'What happens to dissolved $\\ce{BaSO4}$ when sodium sulfate is added to its saturated solution?',
     widget,
     table: pansTable({

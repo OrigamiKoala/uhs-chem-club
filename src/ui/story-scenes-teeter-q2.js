@@ -42,11 +42,35 @@ function ratioHolds(ctx, w, h, t) {
   const x = i => gap + i * (pw + gap);
   if (t <= 0.7) {
     const hi = t > 0.35;
+    if (hi && t <= 0.56) {
+      // Repeat the H2 + I2 ⇌ 2 HI -> [HI]^2 / ([H2][I2]) rearranging animation in Vess's debrief!
+      const u = ease(win(t, 0.36, 0.54));
+      const uHI = Math.min(1, u / 0.45);
+      const u2 = Math.max(0, Math.min(1, (u - 0.1) / 0.45));
+      const uBar = Math.max(0, Math.min(1, (u - 0.35) / 0.25));
+      const uReact = Math.max(0, Math.min(1, (u - 0.45) / 0.5));
+      ctx.globalAlpha = 0.3;
+      text(ctx, 'H₂ + I₂ ⇌ 2 HI', w * 0.25, h * 0.48, { size: 32, color: C.dust, weight: 700 });
+      ctx.globalAlpha = 1;
+      text(ctx, uHI > 0.5 ? '[HI]' : 'HI', lerp(w * 0.35, w * 0.72, uHI), lerp(h * 0.48, h * 0.36, uHI), { size: 36, color: B_INK, weight: 700 });
+      text(ctx, '2', lerp(w * 0.31, w * 0.77, u2), lerp(h * 0.48, h * 0.30, u2), { size: lerp(34, 24, u2), color: C.amber, weight: 700 });
+      if (uBar > 0.01) {
+        const bw = 210 * uBar;
+        ctx.strokeStyle = C.text; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(w * 0.73 - bw / 2, h * 0.46); ctx.lineTo(w * 0.73 + bw / 2, h * 0.46); ctx.stroke(); ctx.lineWidth = 1;
+        ctx.globalAlpha = uBar;
+        text(ctx, 'K =', w * 0.57, h * 0.46, { size: 36, color: C.amber, weight: 700 });
+        ctx.globalAlpha = 1;
+      }
+      text(ctx, uReact > 0.5 ? '[H₂]' : 'H₂', lerp(w * 0.15, w * 0.67, uReact), lerp(h * 0.48, h * 0.56, uReact), { size: 34, color: A_INK, weight: 700 });
+      text(ctx, uReact > 0.5 ? '[I₂]' : 'I₂', lerp(w * 0.23, w * 0.79, uReact), lerp(h * 0.48, h * 0.56, uReact), { size: 34, color: A_INK, weight: 700 });
+      return;
+    }
     const sys = hi ? HI : AB;
     const starts = hi
       ? [{ H2: 1, I2: 1 }, { HI: 1 }, { H2: 0.6, I2: 1.4, HI: 0.5 }]
       : [{ A: 1.2 }, { B: 1.8 }, { A: 0.3, B: 0.3 }];
-    const p = ease(win(t, hi ? 0.37 : 0.02, hi ? 0.55 : 0.2));
+    const p = ease(win(t, hi ? 0.56 : 0.02, hi ? 0.68 : 0.2));
     const scale = hi ? 1.6 : 1.8;
     text(ctx, hi ? '$\\ce{H2 + I2 <=> 2 HI}$' : 'butane ⇌ isobutane', w / 2, h * 0.07, { size: 26, color: C.dust });
     starts.forEach((s, i) => {

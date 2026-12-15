@@ -10,7 +10,7 @@
 
 import { session } from '../session.js';
 import { stage } from '../three/stage.js';
-import { tierManager, isTouchPrimary } from '../three/tier.js';
+import { isTouchPrimary } from '../three/tier.js';
 import { soundscape } from '../audio/soundscape.js';
 import { esc } from './layout.js';
 
@@ -60,29 +60,7 @@ export const SITE_TOUR_STEPS = [
     text: () => isTouch()
       ? 'Welcome aboard the Avalon. Drag the stick to walk the deck and tap any console to open it.'
       : 'Welcome aboard the Avalon. Walk the deck with WASD or the arrow keys, and press E at any console to open it.',
-    target: () => {
-      if (!tierManager.is3D()) {
-        const px = firstVisible(['.px-canvas', '.px-ship']);
-        if (px) return px;
-      }
-      const vw = window.innerWidth || 1280;
-      const vh = window.innerHeight || 720;
-      const w = Math.min(440, vw - 48);
-      const h = Math.min(240, vh - 220);
-      return {
-        left: Math.round((vw - w) / 2),
-        top: Math.round(Math.max(84, (vh - h) / 2 - 20)),
-        width: w,
-        height: h,
-        right: Math.round((vw + w) / 2),
-        bottom: Math.round(Math.max(84, (vh - h) / 2 - 20) + h)
-      };
-    },
-    pointerPath: rect => [
-      { x: rect.left + rect.width * 0.25, y: rect.top + rect.height * 0.65 },
-      { x: rect.left + rect.width * 0.52, y: rect.top + rect.height * 0.46, press: true },
-      { x: rect.left + rect.width * 0.72, y: rect.top + rect.height * 0.56 }
-    ]
+    target: null
   },
   {
     id: 'bridge-nav',
@@ -307,6 +285,10 @@ async function navigateToRoute(hash) {
 }
 
 async function resolveStepTarget(step, guard) {
+  if (typeof step.target !== 'function') {
+    step.prepare?.();
+    return null;
+  }
   // Poll briefly so async/afterPaint route renders finish mounting before we measure.
   const deadline = performance.now() + 700;
   while (performance.now() < deadline) {
@@ -551,18 +533,14 @@ export function startSiteTour({ force = false, returnTo = '#/bridge' } = {}) {
         }).join('')}
       </div>
       <div class="site-tour-head">
-        <div class="site-tour-speaker">
-          <span class="site-tour-dot" aria-hidden="true"></span>
-          <h2 class="site-tour-title" id="site-tour-title">${esc(st.title)}</h2>
-        </div>
-        <span class="tag live">${stepIdx + 1} / ${SITE_TOUR_STEPS.length}</span>
+        <h2 class="site-tour-title" id="site-tour-title">${esc(st.title)}</h2>
+        <span class="site-tour-step">${stepIdx + 1} / ${SITE_TOUR_STEPS.length}</span>
       </div>
-      <div class="site-tour-byline">Quartermaster Vess</div>
       <p class="site-tour-text">${esc(bodyText)}</p>
       <div class="site-tour-actions">
-        ${stepIdx > 0 ? '<button type="button" class="btn-secondary" data-stour="back">Back</button>' : '<span></span>'}
+        ${isLast ? '<span></span>' : '<button type="button" class="site-tour-skip" data-stour="skip">Skip tour</button>'}
         <div class="site-tour-actions-right">
-          ${isLast ? '' : '<button type="button" class="btn-secondary" data-stour="skip">Skip</button>'}
+          ${stepIdx > 0 ? '<button type="button" class="btn-secondary" data-stour="back">Back</button>' : ''}
           <button type="button" class="btn-primary" data-stour="${isLast ? 'done' : 'next'}">${isLast ? 'Done' : 'Next'}</button>
         </div>
       </div>

@@ -138,10 +138,10 @@ function paintJar(ctx, F, r, f, L, tallyKey, clock = 0) {
     ctx.fillRect(F.x(x0), F.y(y + h - 0.4 - (row + 1) * (sq + 0.3) + 0.3), Math.max(2, F.len(sq)), Math.max(2, F.len(sq)));
   }
   const heapTop = y + h - 0.4 - Math.ceil(heap / per) * (sq + 0.3);
-  // The dissolved ions and the ions that were already in the water, a sample of dots in the water above the heap.
-  const dU = r.dissolved > 0 ? Math.min(6, Math.max(1, Math.round((r.dissolved / ref) * 3))) : 0;
-  const nCat = Math.min(14, m * dU + extraDots(r.cat0, ref));
-  const nAn = Math.min(14, n * dU + extraDots(r.an0, ref));
+  // The dissolved ions and the ions that were already in the water, visibly dense as saturation is reached.
+  const dU = r.dissolved > 0 ? Math.min(12, Math.max(2, Math.round((r.dissolved / ref) * 6))) : 0;
+  const nCat = Math.min(18, m * dU + extraDots(r.cat0, ref));
+  const nAn = Math.min(18, n * dU + extraDots(r.an0, ref));
   const g = rng(41 + nCat * 7 + nAn * 13);
   const top = surface + 1.4; const bot = Math.max(top + 2, heapTop - 1.2);
   const dot = (ink, k) => {
@@ -182,15 +182,14 @@ function paintBeaker(ctx, f, state, b) {
   const p = f.props;
   const L = beakerLayout(p, f.size.w);
   const [m, n] = r.S.ions;
-  if (p.eq !== false && !p.compact) say(ctx, dissolveEquation(p.salt), F.x(3.5), F.y(7.4), F.size(2.3, 5.8), { color: DUST, maxW: F.len(f.size.w - 7) });
   paintJar(ctx, F, r, f, L, f.id, b.clock || 0);
   const ref = p.ref ?? r.s0;
   const barMax = p.barMax || [m * ref * 1.15, n * ref * 1.15];
   const rowOf = id => L.rows.find(q => q.id === id);
   meterRow(ctx, F, rowOf('cat'), L, `[${ionText(r.S.cation)}]`, sci(r.cat), r.cat / barMax[0], A_INK);
   meterRow(ctx, F, rowOf('an'), L, `[${ionText(r.S.anion)}]`, sci(r.an), r.an / barMax[1], B_INK);
-  if (p.showDissolved) meterRow(ctx, F, rowOf('dis'), L, 'Dissolved salt', sci(r.dissolved), 0, AMBER);
-  if (p.showPure) meterRow(ctx, F, rowOf('pure'), L, 'In pure water', sci(r.s0), 0, AMBER, { dim: true });
+  if (p.showDissolved) meterRow(ctx, F, rowOf('dis'), L, 'Dissolved', sci(r.dissolved), 0, AMBER);
+  if (p.showPure) meterRow(ctx, F, rowOf('pure'), L, 'Pure water', sci(r.s0), 0, AMBER, { dim: true });
   if (p.gauge) {
     const lo = p.gaugeDomain ? p.gaugeDomain[0] : Math.log10(r.S.ksp) - 3;
     const hi = p.gaugeDomain ? p.gaugeDomain[1] : Math.log10(r.S.ksp) + 3;
@@ -198,12 +197,6 @@ function paintBeaker(ctx, f, state, b) {
     meterRow(ctx, F, rowOf('q'), L, 'Q', sci(r.Q), at(r.Q), '#9a8f7c', { tick: at(r.S.ksp) });
     meterRow(ctx, F, rowOf('ksp'), L, 'Ksp', sci(r.S.ksp), 0, AMBER, { dim: true });
   }
-  if (L.tallyY != null) {
-    const t = tallyOf(r, f.id);
-    say(ctx, `at the solid, last 50 s: leaving ${t.fwd}, returning ${t.rev}`, F.x(3.5), F.y(L.tallyY), F.size(2.2, 5.8), { color: AMBER, weight: 700, maxW: F.len(f.size.w - 7) });
-  }
-  const noteW = f.size.w - 7;
-  say(ctx, p.note ?? (p.compact ? 'mol/L, 25 °C, ideal' : 'mol/L, 25 °C, ideal solution, dots not to scale'), F.x(3.5), F.y(L.noteY), F.size(2.0, 5.8), { color: DIM, maxW: F.len(noteW) });
 }
 
 function run(state, fid) {
@@ -269,17 +262,56 @@ export function formExpression(state, fid) {
   return { parts, text: `K = ${text || '1'}` };
 }
 
+function formCols(f) {
+  const x0 = 15; const w = f.size.w - x0 - 3;
+  const cw = w / 3;
+  return [0, 1, 2].map(i => ({ cx: x0 + (i + 0.5) * cw, cw }));
+}
+
+function formTapZones(f) {
+  const cols = formCols(f);
+  const parts = formSpecies(f.props.salt);
+  const out = [];
+  parts.forEach((s, i) => {
+    const cur = Math.round(f.dials[s.id].value);
+    const { cx } = cols[i];
+    const ex = cx + 6.8;
+    out.push({ x0: ex - 4.5, x1: ex + 4.5, y0: 11, y1: 20, dial: s.id, value: Math.min(3, cur + 1) });
+    out.push({ x0: ex - 4.5, x1: ex + 4.5, y0: 27, y1: 36, dial: s.id, value: Math.max(0, cur - 1) });
+  });
+  return out;
+}
+
 function paintForm(ctx, f, state, b) {
   const F = frameOf(b);
   const e = formExpression(state, f.id);
-  say(ctx, e.text, F.x(3.6), F.y(f.size.h - 4.6), F.size(3.2, 7.5), { weight: 700, color: AMBER, maxW: F.len(f.size.w - 7.2) });
+  const cols = formCols(f);
+  say(ctx, 'K =', F.x(4.5), F.y(23.5), F.size(3.4, 8), { weight: 700, color: AMBER });
+  e.parts.forEach((s, i) => {
+    const { cx, cw } = cols[i];
+    const ex = cx + 6.8;
+    const active = s.set > 0;
+    // Substance bracket term
+    say(ctx, `[${s.text}]`, F.x(cx - 2.2), F.y(24.5), F.size(2.3, 5.8), { align: 'center', weight: 700, color: active ? '#f2ece0' : DIM, maxW: F.len(cw - 4.5) });
+    // Exponent number with clickable ▲ above and ▼ below
+    say(ctx, String(s.set), F.x(ex), F.y(22.5), F.size(3.0, 7.2), { align: 'center', weight: 700, color: active ? AMBER : DIM });
+    // Up arrow button
+    ctx.strokeStyle = s.set < 3 ? DUST : DIM;
+    ctx.strokeRect(Math.round(F.x(ex - 3.2)) + 0.5, Math.round(F.y(12.5)) + 0.5, Math.round(F.len(6.4)), Math.round(F.len(6.2)));
+    say(ctx, '▲', F.x(ex), F.y(15.6), F.size(2.2, 5.8), { align: 'center', color: s.set < 3 ? AMBER : DIM });
+    // Down arrow button
+    ctx.strokeStyle = s.set > 0 ? DUST : DIM;
+    ctx.strokeRect(Math.round(F.x(ex - 3.2)) + 0.5, Math.round(F.y(28.5)) + 0.5, Math.round(F.len(6.4)), Math.round(F.len(6.2)));
+    say(ctx, '▼', F.x(ex), F.y(31.6), F.size(2.2, 5.8), { align: 'center', color: s.set > 0 ? AMBER : DIM });
+  });
+  say(ctx, e.text, F.x(f.size.w / 2), F.y(f.size.h - 4.6), F.size(2.9, 7.0), { align: 'center', weight: 700, color: AMBER, maxW: F.len(f.size.w - 6) });
 }
 
-registerFixture('kspform', { paint: paintForm });
+registerFixture('kspform', { paint: paintForm, tapZones: formTapZones });
 
-/** The form for `salt`: one power dial per substance, each starting at 1, and the expression they build. */
+/** The form for `salt`: interactive expression with ▲/▼ arrows above and below each exponent. */
 export function kspFormFixture(id, at, { salt, title = 'Expression', w = 70 } = {}) {
   const dials = {};
   for (const s of formSpecies(salt)) dials[s.id] = { min: 0, max: 3, step: 1, value: 1, label: `Power of ${s.text}`, labels: ['0', '1', '2', '3'] };
-  return { id, kind: 'kspform', label: title, at: { ...at }, size: { w, h: 48 }, noRun: true, dials, props: { salt, top: 14, rowPitch: 9.5, margin: 3.6, dialIndent: 5, tickLabels: true } };
+  return { id, kind: 'kspform', label: title, at: { ...at }, size: { w, h: 46 }, noRun: true, dials, props: { salt, hidden: ['e1', 'e2', 'e3'] } };
 }

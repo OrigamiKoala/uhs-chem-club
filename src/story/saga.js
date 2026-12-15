@@ -356,13 +356,13 @@ export const EPISODES = {
     worldId: 'unit08',
     worldName: 'Teeter',
     act: 'act3',
-    arrival: 'The Fifth Guild\'s salt ponds on Teeter look dead on top, yet their pumps are still pulling product.',
+    arrival: 'The Fifth Guild\'s salt ponds on Teeter look completely inactive on the surface, yet hidden pumps underneath are still drawing out chemicals.',
     closing: 'The hidden pumps are stopped. Those abandoned ponds were actually a secret chemical plant.',
     spoilFamily: 'Balance husks',
     bossId: 'boss-tipper',
     clueId: 'clue_teeter_pan',
-    incident: 'Ponds that look stopped are still pumping out chemicals.',
-    objective: 'Test how each pond reaches balance and how a pump draining product out keeps the reaction running nonstop.',
+    incident: 'Ponds that look inactive are still producing chemicals.',
+    objective: 'Investigate how chemical reactions settle into equilibrium in these ponds, and discover how pumping out product keeps a reaction running continuously.',
     caseFileNote: 'Abandoned salt ponds are a hidden Fifth Guild chemical plant.'
   },
   unit09: {

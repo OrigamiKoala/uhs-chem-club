@@ -358,7 +358,6 @@ body.touch-primary:not(.touch-walking) #fps-interact-prompt { display: none !imp
   .m-landing .m-cta-stack { gap: 0.45rem !important; max-width: 300px !important; width: 100%; }
   .m-landing .m-cta-stack > .btn-primary,
   .m-landing .m-cta-stack > .btn-secondary { min-height: 42px; padding-top: 0; padding-bottom: 0; }
-  .m-landing .m-foot { margin-top: 0.3rem !important; flex-wrap: nowrap; }
 
   /* ---------- Learn road and a world's quest list: rows read across ---------- */
   .m-learn .learn-world-row {

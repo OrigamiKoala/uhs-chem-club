@@ -409,7 +409,8 @@ export const K_SYSTEMS = Object.freeze({
   },
   so3: { id: 'so3', eq: '2 SO₂ + O₂ ⇌ 2 SO₃', species: { SO2: -2, O2: -1, SO3: 2 }, names: { SO2: 'SO₂', O2: 'O₂', SO3: 'SO₃' }, K: 280, unit: 'mol/L', kind: 'c', T: 1000, source: 'textbook Kc about 2.8 × 10² at 1000 K (cross-check: ΔG° near −10 kJ gives Kp 3.3 per atm, Kc = Kp·RT = 270)' },
   a2b: { id: 'a2b', eq: '2 A ⇌ B', species: { A: -2, B: 1 }, K: 1.2, unit: 'mol/L', kind: 'c', model: true, source: 'model reaction' },
-  abc: { id: 'abc', eq: 'A + B ⇌ 2 C', species: { A: -1, B: -1, C: 2 }, K: 3.6, unit: 'mol/L', kind: 'c', model: true, source: 'model reaction' }
+  abc: { id: 'abc', eq: 'A + B ⇌ 2 C', species: { A: -1, B: -1, C: 2 }, K: 3.6, unit: 'mol/L', kind: 'c', model: true, source: 'model reaction' },
+  no_chain: { id: 'no_chain', eq: 'N₂ + 2 O₂ ⇌ 2 NO₂', species: { N2: -1, O2: -2, NO: 1, NO2: 2 }, names: { N2: 'N₂', O2: 'O₂', NO: 'NO', NO2: 'NO₂' }, K: 1.0, unit: 'mol/L', kind: 'c', fixed: true, source: 'coupled nitrogen oxide equilibrium (K1 = 4.0, K2 = 0.25, K = 1.0)' }
 });
 
 /** A species as it is printed (subscripts). */
@@ -420,6 +421,7 @@ export const spName = (sys, sp) => sys.names?.[sp] ?? sp;
  * (one gas, coefficient 1), and the solid changes by the moles of gas made, n = P·V/(R·T) (`sys.solid`).
  */
 export function settleAmounts(sys, start, K = sys.K) {
+  if (sys.fixed) return { ...start };
   if (sys.solid) {
     const f = sys.solid.V / (R_ATM * sys.solid.T);
     const peq = K;

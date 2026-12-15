@@ -570,10 +570,10 @@ export const QUEST_STORY = {
   'unit08/q1-both': {
     scene: 'pan-both-ways',
     role: 'Direct Clue',
-    mystery: 'This pond looks dead and still, yet someone came to sample it. Is anything still happening inside?',
+    mystery: 'Nothing in this pond looks active. Is anything still happening inside?',
     beats: [
       { to: 0.3, say: 'Start a vessel with only butane and the amounts level off with some butane still left. The flat graph looks like the reaction stopped.' },
-      { to: 0.66, say: 'Ring a few particles and they keep switching between butane and isobutane at about the same rate. That steady two-way traffic is dynamic equilibrium.' },
+      { to: 0.66, say: 'Star a few particles and they keep switching between butane and isobutane at about the same rate. That steady two-way traffic is dynamic equilibrium.' },
       { to: 0.9, say: 'Start from isobutane alone and the vessel settles at about the same amounts, because a reversible reaction reaches balance from either side.' }
     ],
     pin: 'Yes. A pond that looks still can keep reacting both ways at equal rates.'

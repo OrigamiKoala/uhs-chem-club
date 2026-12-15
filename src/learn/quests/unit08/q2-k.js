@@ -33,7 +33,6 @@ export const VOCABULARY = [
   { term: /\bK\b/, introducedAt: 2 },
   { term: /\bequilibrium constant\b/i, introducedAt: 2 },
   { term: /\bKc\b/, introducedAt: 3 },
-  { term: /\bKp\b/, introducedAt: 4 },
   { term: /\blarge K\b/i, introducedAt: 6 },
   { term: /\bsmall K\b/i, introducedAt: 7 }
 ];
@@ -46,7 +45,7 @@ const widget = { type: 'table', label: 'The bench' };
 const QUEST_KEY = 'unit08/q2-k';
 const GUESS = {
   equal: 'Every vessel reaches equilibrium with equal amounts of butane and isobutane',
-  same: 'All three vessels reach equilibrium with the exact same amounts of each',
+  same: 'Every vessel reaches equilibrium with the same ratio of butane to isobutane',
   diff: 'Every vessel reaches a different equilibrium, with nothing in common',
   gone: 'Every vessel uses up all its butane'
 };
@@ -79,15 +78,12 @@ const RIG_AT = { x: 62, y: 64 };
 /** The ratio-board stages: the vessels carry their two rates, so the board stands lower. */
 const RIG_TABLE_H = 80;
 
-/** The vessels, the ratio board and its particle tiles. */
-function rigTable(system, pans, tiles, { top = 1, bottom = 1, more = [], h = RIG_TABLE_H, narrow = false } = {}) {
-  // `narrow`: the vessels and the board give up 22 units of width (the vessels their legend column), so a close-up fits to their right;
-  // the board keeps its left column for the tiles, and the vessels' columns stay over the board's readings.
-  const rig = narrow ? rigParts('rig', { x: 51, y: RIG_AT.y }, { vsl: 'pans', top, bottom, w: 96 }) : rigParts('rig', RIG_AT, { vsl: 'pans', top, bottom });
-  const vessel = narrow ? vesselFixture('pans', { x: 62, y: PANS_AT.y }, { system, pans, rates: true, w: 74, lw: 12, legend: false }) : vesselFixture('pans', PANS_AT, { system, pans, rates: true });
-  const at = narrow ? i => ({ x: 113 + (i % 2) * 17, y: 57 + Math.floor(i / 2) * 14 }) : tileAt;
+/** The vessels, the ratio board and its concentration cards. */
+function rigTable(system, pans, tiles, { top = 1, bottom = 1, more = [], h = RIG_TABLE_H } = {}) {
+  const rig = rigParts('rig', RIG_AT, { vsl: 'pans', top, bottom });
+  const vessel = vesselFixture('pans', PANS_AT, { system, pans, rates: false });
   return pansTable({
-    pieces: tiles.map(([sp, p], i) => tile(`t-${sp}${p}`, system, sp, p, at(i))),
+    pieces: tiles.map(([sp, p], i) => tile(`t-${sp}${p}`, system, sp, p, tileAt(i))),
     fixtures: [vessel, rig.fixture, ...more],
     zones: { slots: rig.slots }
   }, { h });
@@ -124,9 +120,9 @@ export const STAGES = [
     widget,
     table: pansTable({
       pieces: [
-        tag('st1', 'Vessel 1 begins with only butane', { x: 30, y: 12 }),
-        tag('st2', 'Vessel 2 begins with only isobutane', { x: 76, y: 12 }),
-        tag('st3', 'Vessel 3 begins with equal amounts of butane and isobutane', { x: 122, y: 12 }),
+        tag('st1', 'Vessel 1: only butane', { x: 30, y: 12 }),
+        tag('st2', 'Vessel 2: only isobutane', { x: 76, y: 12 }),
+        tag('st3', 'Vessel 3: equal butane & isobutane', { x: 122, y: 12 }),
         note('equal', GUESS.equal, { x: 30, y: 36 }),
         note('same', GUESS.same, { x: 78, y: 36 }),
         note('diff', GUESS.diff, { x: 30, y: 58 }),
@@ -190,18 +186,16 @@ export const STAGES = [
     title: 'Two of the Same',
     briefing: {
       speaker: 'Vess',
-      body: '$\\ce{HI}$ turns back into $\\ce{H2}$ and $\\ce{I2}$ only when two $\\ce{HI}$ molecules meet. The close-up on the right counts how often molecules meet.'
+      see: 'k-expression',
+      body: 'In an equilibrium expression, each substance is raised to the power of its coefficient from the balanced equation. Watch how the equation rearranges into $K$.'
     },
     prompt: 'Which ratio is the same across all three vessels at equilibrium of $\\ce{H2 + I2 <=> 2 HI}$?',
     widget,
-    table: rigTable('hi', HI_PANS, [['H2', 1], ['I2', 1], ['HI', 1], ['HI', 2]], {
-      top: 2, bottom: 2, narrow: true,
-      more: [meetFixture('meet', { x: 125, y: 25.5 }, { counts: { H2: 4, I2: 4, HI: 6 }, watch: [['H2', 'I2'], ['HI', 'HI']], more: 'HI', w: 48, h: 47 })]
-    }),
+    table: rigTable('hi', HI_PANS, [['H2', 1], ['I2', 1], ['HI', 1], ['HI', 2]], { top: 2, bottom: 2 }),
     hints: [
-      'Look at the two meeting counts in the close-up and the three readings along the ratio board.',
-      'Press "Double HI" and compare how many times larger each meeting count gets.',
-      'A count that grows four times when $\\ce{HI}$ doubles goes as $\\ce{HI} \\times \\ce{HI}$ ($\\ce{HI}^2$, the $\\ce{HI}$ concentration squared); build the ratio to match.'
+      'Press "Settle" and compare the three readings printed on the ratio board.',
+      'Try putting $[\\ce{HI}]$ versus $[\\ce{HI}]^2$ on top of the fraction bar.',
+      'The coefficient 2 in front of $\\ce{HI}$ becomes an exponent, so $[\\ce{HI}]^2$ goes over $[\\ce{H2}][\\ce{I2}]$.'
     ],
     check: rigCheck,
     reward: {
@@ -231,7 +225,7 @@ export const STAGES = [
     reward: {
       log: 'Only the gas stayed the same from vessel to vessel.',
       title: 'Solids Are Left Out',
-      body: 'Only the $\\ce{CO2}$ gas pressure matches across vessels. Adding more pure solid does not change its concentration (density), so solids are left out of $K$ (written $K_p$ for gas pressures).'
+      body: 'Only the $\\ce{CO2}$ gas pressure matches across vessels. Adding more pure solid does not change its concentration (density), so solids are left out of $K$.'
     }
   },
 
@@ -274,7 +268,7 @@ export const STAGES = [
     reward: {
       log: '$K$ for $\\ce{2 NO2 <=> N2O4}$ came from the bars.',
       title: '$K$ From a Vessel',
-      body: `Using the equilibrium pressures with 2 as an exponent gives $K = ${fmtNum(NO.K, 2)}$. Every vessel of this reaction at this temperature reaches the same $K$ at equilibrium.`
+      body: `Using the equilibrium pressures with 2 as the exponent for $[\\ce{NO2}]$ gives $K = ${fmtNum(NO.K, 2)}$. No matter the initial concentrations, the reaction will always reach the same $K$ at equilibrium.`
     }
   },
 
@@ -286,7 +280,7 @@ export const STAGES = [
     widget,
     table: pansTable({
       fixtures: [
-        pickColumns(vesselFixture('pans', PANS_AT, { system: 'rp', pans: levelPans(K_BIG), lw: 12, legend: false, rates: true })),
+        pickColumns(vesselFixture('pans', PANS_AT, { system: 'rp', pans: levelPans(K_BIG), lw: 12, legend: false, rates: false })),
         choiceFixture('pick', 'Nearly all product', { x: 62, y: 58 }, { options: ['Vessel 1', 'Vessel 2', 'Vessel 3', 'Vessel 4', ' '], start: 5, w: 60 })
       ]
     }, { h: 68 }),
@@ -319,7 +313,7 @@ export const STAGES = [
     widget,
     table: pansTable({
       fixtures: [
-        pickColumns(vesselFixture('pans', PANS_AT, { system: 'rp', pans: levelPans(K_SMALL), lw: 12, legend: false, showK: true, noRun: true, rates: true })),
+        pickColumns(vesselFixture('pans', PANS_AT, { system: 'rp', pans: levelPans(K_SMALL), lw: 12, legend: false, showK: true, noRun: true, rates: false })),
         choiceFixture('pick', 'Makes the least Product', { x: 62, y: 58 }, { options: ['Vessel 1', 'Vessel 2', 'Vessel 3', 'Vessel 4', ' '], start: 5, w: 60 })
       ]
     }, { h: 68 }),
@@ -338,7 +332,7 @@ export const STAGES = [
     reward: {
       log: 'Vessel 3 barely started.',
       title: 'Small $K$',
-      body: `Vessel 3 ($K = ${fmtNum(K_SMALL[SMALL_PICK - 1], 2)}$) makes almost no product. A $K$ far below 1 means the reaction reaches equilibrium as nearly all reactant.`
+      body: `Vessel 3 ($K = ${fmtNum(K_SMALL[SMALL_PICK - 1], 2)}$) makes almost no product. A $K$ far below 1 means at equilibrium, the vessel is mostly reactants.`
     }
   }
 ];

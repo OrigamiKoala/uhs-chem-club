@@ -10,13 +10,12 @@ import { session } from '../session.js';
 import { stage } from '../three/stage.js';
 import { showToast } from '../ui/toast.js';
 import { esc } from '../ui/layout.js';
-import { playCinematic } from '../ui/cinematic.js';
 import { soundscape } from '../audio/soundscape.js';
 import { TRINKETS, getTrinketForRoll, getDeterministicRoll } from '../story/trinkets.js';
-import { createTransmissionElement } from '../ui/transmission.js';
 import { CAMPAIGN_STORY } from '../story/saga.js';
 import { campaignBriefingIds } from '../story/lore.js';
 import { hasCutscene, playCutscene } from '../ui/cutscene-player.js';
+import { beginLoading } from '../ui/loading-screen.js';
 
 const TEAM_INFO = {
   earth: {
@@ -93,26 +92,13 @@ export async function renderOnboarding(container) {
     stage.cameraRig.moveTo('cockpit');
   }
 
-  // The cold open is awaited, so the route can change underneath this render.
-  // Anything drawn after that would be a screen the router never asked for and
-  // never clears — it would sit on top of wherever the player actually went.
   const routeAtEntry = window.location.hash;
   const routeChanged = () => window.location.hash !== routeAtEntry;
-
-  // Play Cold Open during onboarding
-  if (!session.hasFlag('cinematic_cold_open')) {
-    session.setFlag('cinematic_cold_open', true);
-    await playCinematic('cold_open');
-    if (routeChanged()) return;
-  }
 
   let step = 2; // 2 = Guild Picker, 3 = Oath & d20 Roll
   let selectedTeam = session.teamId || 'fire';
   let teamsData = normalizeTeams(session.teams && session.teams.length > 0 ? session.teams : DEFAULT_TEAMS);
-  let activeTransmission = null;
-  let currentTransmissionMode = 'intro'; // 'intro' | 'guild'
-
-  const VESS_INTRO_TEXT = "Quartermaster Vess here — I run crew logistics and keep this forty-year-old hauler flying through the black. Review the four rival guilds below, choose your crew, and report back to seal your oath.";
+  let committing = false;
 
   // Determine user background from session or localStorage
   let userBg = session.player?.background || 'salvager';
@@ -121,35 +107,12 @@ export async function renderOnboarding(container) {
     if (bg) userBg = bg;
   } catch (e) {}
 
-  function updateTransmissionButtons() {
-    const btnIntro = container.querySelector('#btn-vess-intro');
-    const btnGuild = container.querySelector('#btn-guild-briefing');
-    const meta = TEAM_INFO[selectedTeam] || TEAM_INFO.fire;
-
-    if (btnIntro) {
-      const isIntro = currentTransmissionMode === 'intro';
-      btnIntro.className = `tag ${isIntro ? 'live' : ''}`;
-      btnIntro.style.borderColor = isIntro ? 'var(--accent-amber)' : 'var(--border-durasteel)';
-      btnIntro.style.color = isIntro ? 'var(--accent-gold)' : 'var(--text-muted)';
-    }
-    if (btnGuild) {
-      const isGuild = currentTransmissionMode === 'guild';
-      btnGuild.className = `tag ${isGuild ? 'live' : ''}`;
-      btnGuild.textContent = `GUILD BRIEFING · ${meta.title.toUpperCase()}`;
-      btnGuild.style.borderColor = isGuild ? meta.accent : 'var(--border-durasteel)';
-      btnGuild.style.color = isGuild ? 'var(--text-bright)' : 'var(--text-muted)';
-    }
-  }
-
   function selectGuild(tid) {
-    if (tid === selectedTeam && currentTransmissionMode === 'guild') return;
+    if (tid === selectedTeam) return;
     selectedTeam = tid;
-    currentTransmissionMode = 'guild';
     soundscape.playToggleClack();
 
-    const activeMeta = TEAM_INFO[selectedTeam] || TEAM_INFO.fire;
-
-    // 1. Instant card selection update
+    // Instant card selection update
     container.querySelectorAll('.team-card').forEach(btn => {
       const bTid = btn.getAttribute('data-team');
       const isSel = bTid === selectedTeam;
@@ -158,18 +121,6 @@ export async function renderOnboarding(container) {
       const bMeta = TEAM_INFO[bTid] || {};
       btn.style.borderLeftColor = isSel ? bMeta.accent : '';
     });
-
-    // 2. Instant transmission update
-    if (activeTransmission) {
-      activeTransmission.update({
-        speaker: 'Vess',
-        badge: `${activeMeta.title} Briefing`,
-        subtitle: '',
-        text: activeMeta.pitch,
-        accentColor: activeMeta.accent
-      });
-    }
-    updateTransmissionButtons();
   }
 
   const seed = session.player?.player_id || session.player?.display_name || 'novice_crew';
@@ -177,18 +128,20 @@ export async function renderOnboarding(container) {
   const awardedTrinket = getTrinketForRoll(roll);
 
   async function commitLaunch() {
+    if (committing) return;
+    committing = true;
+
+    const endLoading = beginLoading();
+
     const leave = () => {
-      if (activeTransmission?.destroy) activeTransmission.destroy();
-      activeTransmission = null;
       container.innerHTML = '';
       if (window.location.hash === '#/bridge') {
         window.dispatchEvent(new HashChangeEvent('hashchange'));
       } else {
         window.location.hash = '#/bridge';
       }
+      endLoading();
     };
-
-    if (activeTransmission?.destroy) activeTransmission.destroy();
 
     // The slot may have been claimed on another device since this screen was drawn.
     if (session.teamId) {
@@ -211,8 +164,6 @@ export async function renderOnboarding(container) {
         session.setFlag('siteTourPending', true);
       }
 
-      // Play launch cinematic
-      await playCinematic('launch');
       leave();
     } catch (err) {
       if (err?.code === 'ALREADY_ASSIGNED') {
@@ -241,13 +192,6 @@ export async function renderOnboarding(container) {
   }
 
   function renderScene2() {
-    if (activeTransmission?.destroy) {
-      activeTransmission.destroy();
-      activeTransmission = null;
-    }
-
-    const activeMeta = TEAM_INFO[selectedTeam] || TEAM_INFO.fire;
-
     container.innerHTML = `
       <div class="screen-container m-screen m-onboarding" style="max-width: 760px;">
         <div class="m-topbar" style="display: flex; justify-content: flex-end; align-items: center; margin-bottom: 0.8rem;">
@@ -287,62 +231,6 @@ export async function renderOnboarding(container) {
       </div>
     `;
 
-    // Mount Vess transmission
-    const initialText = currentTransmissionMode === 'intro' ? VESS_INTRO_TEXT : activeMeta.pitch;
-    const initialSpeaker = 'Vess';
-    const initialBadge = currentTransmissionMode === 'intro' ? 'Avalon Comms' : `${activeMeta.title} Briefing`;
-    const initialSubtitle = '';
-    const initialAccent = currentTransmissionMode === 'intro' ? 'var(--accent-amber)' : activeMeta.accent;
-
-    activeTransmission = createTransmissionElement({
-      speaker: initialSpeaker,
-      badge: initialBadge,
-      subtitle: initialSubtitle,
-      text: initialText,
-      variant: 'hero',
-      accentColor: initialAccent
-    });
-    container.querySelector('#onboarding-transmission-slot')?.appendChild(activeTransmission.element);
-
-    container.querySelector('#skip-to-bridge-link')?.addEventListener('click', () => {
-      if (activeTransmission?.destroy) activeTransmission.destroy();
-    });
-
-    container.querySelector('#btn-vess-intro')?.addEventListener('click', () => {
-      currentTransmissionMode = 'intro';
-      soundscape.playToggleClack();
-      if (activeTransmission) {
-        activeTransmission.update({
-          speaker: 'Vess',
-          badge: 'Avalon Comms',
-          subtitle: '',
-          text: VESS_INTRO_TEXT,
-          accentColor: 'var(--accent-amber)'
-        });
-      }
-      updateTransmissionButtons();
-    });
-
-    container.querySelector('#btn-guild-briefing')?.addEventListener('click', () => {
-      currentTransmissionMode = 'guild';
-      soundscape.playToggleClack();
-      const meta = TEAM_INFO[selectedTeam] || TEAM_INFO.fire;
-      if (activeTransmission) {
-        activeTransmission.update({
-          speaker: 'Vess',
-          badge: `${meta.title} Briefing`,
-          subtitle: '',
-          text: meta.pitch,
-          accentColor: meta.accent
-        });
-      }
-      updateTransmissionButtons();
-    });
-
-    container.querySelector('#btn-cold-open')?.addEventListener('click', () => {
-      playCinematic('cold_open');
-    });
-
     container.querySelectorAll('.team-card').forEach(el => {
       el.addEventListener('click', () => {
         const tid = el.getAttribute('data-team');
@@ -357,10 +245,6 @@ export async function renderOnboarding(container) {
   }
 
   function renderScene3() {
-    if (activeTransmission?.destroy) {
-      activeTransmission.destroy();
-      activeTransmission = null;
-    }
 
     const activeMeta = TEAM_INFO[selectedTeam] || TEAM_INFO.fire;
     const seed = session.player?.player_id || session.player?.display_name || 'novice_crew';
@@ -483,21 +367,10 @@ export async function renderOnboarding(container) {
 
           trinketCard.classList.remove('hidden');
           launchBtn.classList.remove('hidden');
-
-          if (activeTransmission) {
-            activeTransmission.update({
-              speaker: 'Vess',
-              badge: 'Award Confirmed',
-              subtitle: '',
-              text: '"Supplies unsealed. Review your mission briefing before departure."'
-            });
-          }
         }
       }, 80);
 
       launchBtn.addEventListener('click', () => {
-        if (activeTransmission?.destroy) activeTransmission.destroy();
-        activeTransmission = null;
         soundscape.playBondSnap();
         step = 4;
         render();
@@ -506,10 +379,6 @@ export async function renderOnboarding(container) {
   }
 
   function renderScene4() {
-    if (activeTransmission?.destroy) {
-      activeTransmission.destroy();
-      activeTransmission = null;
-    }
 
     session.recordNotebookMany(campaignBriefingIds());
 
@@ -550,7 +419,6 @@ export async function renderOnboarding(container) {
               <div>
                 <div class="story-novel-header">
                   <div class="story-novel-speaker">
-                    <span style="display: inline-block; width: 6px; height: 6px; background: var(--accent-gold); border-radius: 50%;"></span>
                     ${esc(item.speaker)}
                   </div>
                   <div class="story-novel-step-badge">
@@ -668,9 +536,8 @@ export async function renderOnboarding(container) {
 
   let scene4KeyDown = null;
 
-  // Cleanup active transmission when navigating away
+  // Cleanup listeners when navigating away
   const onRouteCleanup = () => {
-    if (activeTransmission?.destroy) activeTransmission.destroy();
     if (scene4KeyDown) window.removeEventListener('keydown', scene4KeyDown);
     window.removeEventListener('hashchange', onRouteCleanup);
   };

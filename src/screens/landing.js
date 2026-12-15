@@ -11,7 +11,6 @@ import { session } from '../session.js';
 import { stage } from '../three/stage.js';
 import { gameMode } from '../game-mode.js';
 import { esc } from '../ui/layout.js';
-import { soundscape } from '../audio/soundscape.js';
 import '../pixel/player.js';
 
 export function renderLanding(container) {
@@ -22,7 +21,6 @@ export function renderLanding(container) {
   const isAuthed = session.token && session.player;
   const p = session.player || {};
   const t = session.team || {};
-  const isMuted = session.sound?.muted;
 
   container.innerHTML = `
     <div class="screen-container m-screen m-landing" style="max-width: 560px;">
@@ -56,18 +54,15 @@ export function renderLanding(container) {
               <a href="#/register" class="btn-primary" id="sign-on-cta" style="text-decoration: none;">
                 Create Account
               </a>
+              <a href="#/login" class="btn-secondary" style="text-decoration: none;">
+                Sign In
+              </a>
               <a href="#/demo" class="btn-secondary" style="text-decoration: none;">
                 Try Demo
               </a>
               <button type="button" id="landing-guest-btn" class="btn-secondary">
                 Continue as Guest
               </button>
-              <div class="m-foot" style="display: flex; justify-content: space-between; align-items: center; margin-top: 0.8rem; font-family: var(--font-mono); font-size: var(--fs-caption);">
-                <a href="#/login" class="link-accent">Sign in</a>
-                <button type="button" id="landing-sound-btn" class="btn-chip" style="font-size: var(--fs-label);">
-                  ${isMuted ? 'Sound off' : 'Sound on'}
-                </button>
-              </div>
             </div>
           `}
         </div>
@@ -90,17 +85,6 @@ export function renderLanding(container) {
     signoutBtn.addEventListener('click', () => {
       session.clear();
       renderLanding(container);
-    });
-  }
-
-  const landingSoundBtn = container.querySelector('#landing-sound-btn');
-  if (landingSoundBtn) {
-    landingSoundBtn.addEventListener('click', () => {
-      const nextMuted = !session.sound?.muted;
-      session.setSound({ muted: nextMuted });
-      landingSoundBtn.textContent = nextMuted ? 'Sound off' : 'Sound on';
-      landingSoundBtn.classList.toggle('warn', nextMuted);
-      if (!nextMuted) soundscape.playToggleClack();
     });
   }
 }

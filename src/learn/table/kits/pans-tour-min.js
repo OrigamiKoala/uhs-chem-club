@@ -18,8 +18,8 @@ const hasEmptyIceSlot = t => Object.values(t?.zones?.slots || {}).some(s => s.id
 
 addTourText({
   'pans:pan': T('Vessel', f => {
-    if (f?.props?.tracer) return 'Press "Run". The eight white-ringed particles appear on the strip below, tracking each particle over time.';
-    if (f?.props?.ghost) return 'Press "Run" and compare the solid lines with the dashed Stage 1 lines.';
+    if (f?.props?.tracer) return 'Press "Run" and watch the eight starred particles switch back and forth.';
+    if (f?.props?.ghost) return 'Press "Run" and compare the solid lines with the dashed lines.';
     return 'Press "Run". Particles change color and the graph tracks their counts over time.';
   }),
   'pans:choice': T('Choice', f => f?.props?.placeholder ? `Select your answer (${f.props.placeholder}).` : 'Tap the option you choose.'),
@@ -30,8 +30,8 @@ addTourText({
   }),
   'pans:rig': T('Ratio board', (f, t) =>
     hasSquared(t)
-      ? 'Place cards above or below the line; ² squares that amount.'
-      : 'Place cards above or below the line; leave bottom empty if unneeded.'
+      ? 'Set substances above and below the fraction line; ² squares that amount.'
+      : 'Set substances above and below the fraction line to divide top by bottom.'
   ),
   'pans:qk': T('Test vessel', f =>
     f?.noRun
@@ -52,8 +52,8 @@ addTourText({
   'pans:selector': T('Answer dial', 'Drag the knob or tap a label below the track to choose your answer.'),
   'pans:icebars': T('Vessel', f =>
     f?.noRun
-      ? 'Compare the settled bars with the dashed starting lines.'
-      : 'Press "Settle". Each bar glides from its dashed starting line to equilibrium.'
+      ? 'Compare the equilibrium bars with the dotted starting outlines.'
+      : 'Press "Run". Each bar animates to equilibrium, leaving its start as a dotted outline.'
   ),
   'pans:clip': T('Demonstration', 'Watch how the particles move as the clip plays.'),
   'pans:kcheck': T('K reader', 'Place a reaction card on the tray, then press "Read K".'),
@@ -66,16 +66,16 @@ addTourText({
     if (f?.props?.showDissolved) return 'Compare the dissolved salt amounts on each beaker, then tap your choice.';
     return 'Read the ion readings on each beaker and compare with the plate.';
   }),
-  'pans:kspform': T('Expression', 'Set each ion\'s power (0 leaves a solid out).'),
+  'pans:kspform': T('Expression', 'Click the arrows above or below each exponent (0 leaves a solid out).'),
   'pans:kbars': T('Vessel', f =>
     f?.noRun
       ? 'Read the settled bars and use the formula with the calculator.'
       : 'Press "Run" on each vessel to see how much product forms.'
   ),
-  'pans:meet': T('Close-up', f => `Molecules fly and bounce; a ring marks two meeting. Press "${f?.runLabel || 'Double'}" and compare the counts.`),
+  'pans:meet': T('Close-up', f => `Molecules fly and bounce; a spark marks two meeting. Press "${f?.runLabel || 'Double'}" and compare the counts.`),
   'pans:swap': T('Close-up', 'One reaction, close up: watch which atoms end up together.'),
   'pans:hill': T('Energy hill', 'A molecule reacts by climbing over the top; a ringed dot is climbing now.'),
-  'pans:surface': T('Crystal close-up', 'Ions break off the crystal (amber ring) and land back on it (pale ring).'),
+  'pans:surface': T('Close-up', 'Watch ions break off the crystal into water and land back on it.'),
   'pans:pulls': T('Energy Bars', f =>
     f?.props?.water
       ? 'Press "Run" to dissolve the salt and compare the ΔH and TΔS bars.'
@@ -86,7 +86,7 @@ addTourText({
   'pans:tag': ['Cards', 'Read these cards; they give the starting amounts.'],
   'pans:dgm': ['Diagram', 'A frozen vessel. Drag it to the slot.'],
   'pans:arw': ['Reaction arrow', 'Drag the arrow card that matches each vessel into its slot.'],
-  'pans:rtile': ['Particle card', 'Drag or tap to place it above or below the ratio line.'],
+  'pans:rtile': ['Concentration card', 'Drag or tap to place it above or below the fraction line.'],
   'pans:mixc': ['Mixture card', (p, t) =>
     hasFixtureKind(t, 'qk')
       ? 'Place a mixture card in the test vessel to compare Q against K.'
@@ -96,7 +96,7 @@ addTourText({
   ],
   'pans:rxn': ['Reaction card', (p, t) =>
     (t?.tools || []).includes('scale')
-      ? 'Select a card, use Flip or Larger, then place it on the K reader.'
+      ? 'Select a card, use Flip or Double reaction, then place it on the K reader.'
       : 'Place reaction cards on the K reader to test their combined K.'
   ],
   'pans:ktile': ['K card', 'Drag the matching K value into the answer slot.'],

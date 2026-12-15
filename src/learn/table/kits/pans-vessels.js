@@ -28,8 +28,8 @@ function panWindows(f) {
   const p = f.props;
   if (p.window === false) return [];
   const top = 9; const h = f.size.h;
-  const ph = (p.tracer ? h - top - 30 : h - top - 11) - (p.rates ? RATE_ROOM : 0);
-  const wh = p.tracer ? ph : Math.min(ph, 30 * 0.75);
+  const ph = (h - top - 11) - (p.rates ? RATE_ROOM : 0);
+  const wh = Math.min(ph, 30 * 0.78);
   return [{ key: 'pan', view: 'top', shape: 'tank', x: 3.5, y: top, w: 30, h: wh, height: 5, spin: () => 0.8 }];
 }
 
