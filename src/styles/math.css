@@ -17,7 +17,9 @@
   background: transparent;
   text-transform: none;
   letter-spacing: normal;
-  white-space: nowrap;
+  /* Allow inline math to wrap between KaTeX's own .katex-base chunks;
+     each .katex-base stays white-space: nowrap via katex.min.css. */
+  white-space: normal;
 }
 
 .katex .katex-html {
@@ -71,6 +73,8 @@
 /* Keep display equations flush and unboxed — part of the plate, never a separate card. */
 .katex-display {
   display: block;
+  max-width: 100%;
+  min-width: 0;
   margin: 0.4em 0;
   padding: 0;
   background: transparent;

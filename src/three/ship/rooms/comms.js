@@ -414,8 +414,8 @@ export function buildCommsRoom(ship) {
   ship.addLight('comms-overhead', [-3.3, 2.7, -6.4], 0xffd9a0, 1.8, 6);
 
   ship.interactiveTerminals.push({
-    id: 'comms', name: room.name, pos: [-3.3, 1.55, -6.3], route: '#/leaderboard',
-    prompt: 'ACCESS SUB-SPACE COMMS RELAY',
+    id: 'comms', name: room.name, pos: [-3.3, 1.55, -6.3], route: '#/casefile',
+    prompt: 'ACCESS SUB-SPACE COMMS & BRIEFING',
     // The aft rack wall with the console and its screen, the projection on
     // its emitter, and the forward valve bank.
     aim: [

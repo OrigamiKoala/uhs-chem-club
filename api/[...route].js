@@ -252,10 +252,10 @@ const localStore = {
   // player id. Mirrors the PlayerState tab the real backend keeps.
   state: {},
   teams: [
-    { team_id: 'earth', name: 'Earth', corp_name: 'Earth', ship_name: 'Earth', color_hex: '#241f14', accent_hex: '#8a7148', cap: 12, lore: '', emblem: 'geo' },
-    { team_id: 'air', name: 'Air', corp_name: 'Air', ship_name: 'Air', color_hex: '#1a2226', accent_hex: '#75818a', cap: 12, lore: '', emblem: 'aero' },
-    { team_id: 'fire', name: 'Fire', corp_name: 'Fire', ship_name: 'Fire', color_hex: '#2a1a0f', accent_hex: '#9c5423', cap: 12, lore: '', emblem: 'pyro' },
-    { team_id: 'water', name: 'Water', corp_name: 'Water', ship_name: 'Water', color_hex: '#12231f', accent_hex: '#3f7d76', cap: 12, lore: '', emblem: 'hydro' }
+    { team_id: 'earth', name: 'Earth', corp_name: 'Earth', ship_name: 'Earth', color_hex: '#241f14', accent_hex: '#8a7148', lore: '', emblem: 'geo' },
+    { team_id: 'air', name: 'Air', corp_name: 'Air', ship_name: 'Air', color_hex: '#1a2226', accent_hex: '#75818a', lore: '', emblem: 'aero' },
+    { team_id: 'fire', name: 'Fire', corp_name: 'Fire', ship_name: 'Fire', color_hex: '#2a1a0f', accent_hex: '#9c5423', lore: '', emblem: 'pyro' },
+    { team_id: 'water', name: 'Water', corp_name: 'Water', ship_name: 'Water', color_hex: '#12231f', accent_hex: '#3f7d76', lore: '', emblem: 'hydro' }
   ]
 };
 
@@ -337,12 +337,7 @@ function localDevHandler(route, body) {
       } catch (e) {}
     }
 
-    const teamSlots = localStore.teams.map(t => {
-      const members = localStore.players
-        .filter(p => normalizeTeam(p.team_id) === t.team_id && p.status !== 'banned')
-        .map(p => ({ display_name: p.display_name || 'Crew Member', trinket: p.trinket || '' }));
-      return { ...t, count: members.length, available: Math.max(0, t.cap - members.length), members };
-    });
+    const teamSlots = localStore.teams.map(t => ({ ...t }));
 
     return {
       ok: true,
@@ -350,7 +345,6 @@ function localDevHandler(route, body) {
         config: {
           season_name: 'Season I: The Long Dark',
           active_quest: 'q1',
-          team_slot_cap: '12',
           signups_open: 'TRUE',
           demo_mode_enabled: 'TRUE'
         },
@@ -364,7 +358,7 @@ function localDevHandler(route, body) {
           team: localStore.teams.find(t => t.team_id === player.team_id),
           xp: typeof player.xp === 'number' ? player.xp : 0,
           level: levelForXp(player.xp || 0),
-          isAdmin: player.email_lc === 'uhschemclub@gmail.com' || player.display_name_lc === 'admin',
+          isAdmin: player.display_name_lc === 'admin',
           progress: (localStore.progress || []).filter(x => x.player_id === player.player_id),
           learn: (localStore.learn || []).filter(x => x.player_id === player.player_id),
           state: localStore.state[player.player_id] || emptyDoc()
@@ -461,7 +455,7 @@ function localDevHandler(route, body) {
         team: localStore.teams.find(t => t.team_id === teamId) || null,
         xp: pXp,
         level: pLevel,
-        isAdmin: p.email_lc === 'uhschemclub@gmail.com' || p.display_name_lc === 'admin',
+        isAdmin: p.display_name_lc === 'admin',
         progress: (localStore.progress || []).filter(x => x.player_id === p.player_id),
         learn: (localStore.learn || []).filter(x => x.player_id === p.player_id),
         state: localStore.state[p.player_id] || emptyDoc()
@@ -939,10 +933,23 @@ export default async function handler(req, res) {
         return res.end(JSON.stringify({ ok: false, error: { code: 'RATE_LIMITED', message: 'Too many registrations. Slow down.' } }));
       }
 
-      const { email, password, displayName } = body;
+      const { email, password, displayName, birthMonth, birthYear } = body;
       if (!email || !password || !displayName) {
         res.statusCode = 400;
         return res.end(JSON.stringify({ ok: false, error: { code: 'MISSING_FIELDS', message: 'Email, password, and display name are required.' } }));
+      }
+      const bm = Number(birthMonth);
+      const by = Number(birthYear);
+      const now = new Date();
+      const nowYear = now.getFullYear();
+      const nowMonth = now.getMonth() + 1;
+      if (!Number.isInteger(bm) || bm < 1 || bm > 12 || !Number.isInteger(by) || by < nowYear - 120 || by > nowYear) {
+        res.statusCode = 400;
+        return res.end(JSON.stringify({ ok: false, error: { code: 'INVALID_BIRTH_DATE', message: 'Select a valid birth month and year.' } }));
+      }
+      if ((nowYear - by) * 12 + (nowMonth - bm) <= 13 * 12) {
+        res.statusCode = 400;
+        return res.end(JSON.stringify({ ok: false, error: { code: 'UNDER_AGE', message: 'You must be at least 13 to create an account. You can still continue as a guest.' } }));
       }
       if (password.length < 8) {
         res.statusCode = 400;
@@ -962,7 +969,9 @@ export default async function handler(req, res) {
         pwHash: dk,
         pwSalt: saltB64,
         pwAlgo: 'scrypt-16384-8-1-64',
-        displayName
+        displayName,
+        birthMonth: bm,
+        birthYear: by
       });
 
       res.statusCode = result.ok ? 200 : 400;
@@ -980,7 +989,7 @@ export default async function handler(req, res) {
       const idLc = identifier.toLowerCase();
 
       // Guessing is per-account, so the tight limit is per-account. A whole
-      // club signing in from one school's network shares a single outbound IP,
+      // classroom signing in from one school's network shares a single outbound IP,
       // and a 20/min cap on that IP locked the room out of its own portal; the
       // per-IP limit stays only to blunt a spray across many accounts.
       if (isRateLimited('login-id:' + idLc, 10, 60000) || isRateLimited('login-ip:' + clientIp, 150, 60000)) {

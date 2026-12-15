@@ -136,7 +136,7 @@ function randomDoc() {
     await proxy({ method: 'POST', url: `/api/${p}`, headers: {}, body, query: { route: p.split('/') } }, res);
     return JSON.parse(out);
   };
-  const reg = await call('auth/register', { email: 'sync@example.com', password: 'correct-horse-9', displayName: 'SyncTest' });
+  const reg = await call('auth/register', { email: 'sync@example.com', password: 'correct-horse-9', displayName: 'SyncTest', birthMonth: 1, birthYear: 2005 });
   const token = reg.data && reg.data.token;
   if (!token) {
     fail(`could not register a mock player (${JSON.stringify(reg).slice(0, 120)})`);

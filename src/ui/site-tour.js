@@ -164,7 +164,7 @@ export const SITE_TOUR_STEPS = [
     section: 'starmap',
     route: '#/starmap',
     title: 'Star Map: Contracts',
-    text: 'Switch to Contracts for The Charge Gardens. It is built for beginners and pays XP toward your guild Standings.',
+    text: 'Switch to Contracts for The Charge Gardens. It is built for beginners and awards XP as you clear stages.',
     prepare: () => {
       const term = document.querySelector('.starmap-terminal');
       if (term) term.style.display = '';
@@ -196,7 +196,7 @@ export const SITE_TOUR_STEPS = [
     section: 'learn',
     route: '#/learn',
     title: 'The Study Road',
-    text: 'Learn lists every chemistry world in order, all open from day one. Each world is a set of hands-on lab benches—no XP and no leaderboard pressure.',
+    text: 'Learn lists every chemistry world in order, all open from day one. Each world is a set of hands-on lab benches.',
     target: () => firstVisible(['.learn-world-row.is-resume', '.learn-world-row', '.learn-road']),
     pointerPath: rect => {
       const row = firstVisible(['.learn-world-row.is-resume', '.learn-world-row']);

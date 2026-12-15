@@ -15,6 +15,26 @@ import { gameMode } from '../game-mode.js';
 
 const NAME_PATTERN = /^[a-zA-Z0-9 _-]+$/;
 
+const MONTHS = [
+  'January', 'February', 'March', 'April', 'May', 'June',
+  'July', 'August', 'September', 'October', 'November', 'December'
+];
+
+/**
+ * Returns true only when the given birth month (1–12) and year guarantee
+ * the user is at least 13 years old as of `now`.
+ */
+export function isAtLeast13(birthMonth, birthYear, now = new Date()) {
+  const m = Number(birthMonth);
+  const y = Number(birthYear);
+  if (!Number.isInteger(m) || !Number.isInteger(y) || m < 1 || m > 12) return false;
+  const nowYear = now.getFullYear();
+  const nowMonth = now.getMonth() + 1;
+  if (y < nowYear - 120 || y > nowYear) return false;
+  const monthsOld = (nowYear - y) * 12 + (nowMonth - m);
+  return monthsOld > 13 * 12;
+}
+
 /** Mirror of the backend display-name rules. */
 export function checkDisplayName(name) {
   if (!name) return { valid: false, message: 'Pick a display name.', vessVoice: 'Name for the manifest?' };
@@ -36,10 +56,39 @@ export function renderRegister(container) {
     return;
   }
 
+  const currentYear = new Date().getFullYear();
+  const yearOptions = Array.from({ length: 101 }, (_, i) => {
+    const y = currentYear - i;
+    return `<option value="${y}">${y}</option>`;
+  }).join('');
+  const monthOptions = MONTHS.map((label, i) => `<option value="${i + 1}">${label}</option>`).join('');
+
   container.innerHTML = `
     <div class="screen-container m-screen m-register" style="max-width: 520px;">
       <div class="glass-panel">
+        <div style="text-align: center; margin-bottom: 1.25rem;">
+          <h1 class="page-title" style="font-size: var(--fs-display);">Create Account</h1>
+        </div>
+
         <form id="register-form" novalidate>
+          <div class="form-group">
+            <label class="form-label" for="reg-birth-month">When were you born?</label>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem;">
+              <select id="reg-birth-month" class="form-select" required aria-label="Birth month">
+                <option value="">Month</option>
+                ${monthOptions}
+              </select>
+              <select id="reg-birth-year" class="form-select" required aria-label="Birth year">
+                <option value="">Year</option>
+                ${yearOptions}
+              </select>
+            </div>
+          </div>
+
+          <div id="reg-age-notice" class="form-banner hidden" role="status" style="margin-bottom: 1rem;">
+            <span>You must be at least 13 to create an account. You can still play the full game as a guest — nothing changes except your progress is only saved on this device.</span>
+          </div>
+
           <div class="form-group">
             <label class="form-label" for="reg-name">Display Name</label>
             <input type="text" id="reg-name" class="form-input"
@@ -66,10 +115,15 @@ export function renderRegister(container) {
 
           <div id="reg-error" class="form-banner hidden" role="alert"></div>
 
-          <button type="submit" id="reg-submit-btn" class="btn-primary" style="width: 100%; margin-top: 1.25rem;">
+          <button type="submit" id="reg-submit-btn" class="btn-primary" style="width: 100%; margin-top: 1rem;">
             Create Account
           </button>
         </form>
+
+        <button type="button" id="reg-guest-btn" class="btn-secondary" style="width: 100%; margin-top: 0.75rem;">
+          Continue as Guest
+        </button>
+        <p class="form-help" style="display: block; text-align: center; margin-top: 0.5rem;">Accounts save progress across devices. Guest progress stays on this device.</p>
 
         <div class="m-foot" style="display: flex; justify-content: space-between; align-items: center; margin-top: 1.25rem; font-family: var(--font-mono); font-size: var(--fs-caption);">
           <a href="#/login" class="link-accent">Sign in</a>
@@ -80,7 +134,11 @@ export function renderRegister(container) {
 
   const form = container.querySelector('#register-form');
   const errorEl = container.querySelector('#reg-error');
+  const ageNoticeEl = container.querySelector('#reg-age-notice');
   const submitBtn = container.querySelector('#reg-submit-btn');
+  const guestBtn = container.querySelector('#reg-guest-btn');
+  const monthSelect = container.querySelector('#reg-birth-month');
+  const yearSelect = container.querySelector('#reg-birth-year');
   const nameInput = container.querySelector('#reg-name');
   const nameHelp = container.querySelector('#reg-name-help');
   const emailInput = container.querySelector('#reg-email');
@@ -90,6 +148,31 @@ export function renderRegister(container) {
   const vessLine = container.querySelector('#vess-line');
 
   bindPasswordReveal(container);
+
+  function updateAgeGate() {
+    const m = monthSelect.value;
+    const y = yearSelect.value;
+    if (!m || !y) {
+      ageNoticeEl.classList.add('hidden');
+      submitBtn.disabled = false;
+      return;
+    }
+    const eligible = isAtLeast13(Number(m), Number(y));
+    ageNoticeEl.classList.toggle('hidden', eligible);
+    submitBtn.disabled = !eligible;
+    if (!eligible) {
+      errorEl.classList.add('hidden');
+    }
+  }
+
+  monthSelect.addEventListener('change', updateAgeGate);
+  yearSelect.addEventListener('change', updateAgeGate);
+
+  guestBtn.addEventListener('click', () => {
+    gameMode.autoEnter();
+    session.startGuest();
+    window.location.hash = session.teamId ? '#/bridge' : '#/onboarding';
+  });
 
   // Live feedback + Vess in-character reaction
   nameInput.addEventListener('input', () => {
@@ -132,9 +215,21 @@ export function renderRegister(container) {
     gameMode.autoEnter();
     errorEl.classList.add('hidden');
 
+    const birthMonth = Number(monthSelect.value);
+    const birthYear = Number(yearSelect.value);
     const email = emailInput.value.trim();
     const displayName = nameInput.value.trim();
     const password = pwInput.value;
+
+    if (!monthSelect.value || !yearSelect.value) {
+      return failWith('Select your birth month and year.', !monthSelect.value ? monthSelect : yearSelect);
+    }
+    if (!isAtLeast13(birthMonth, birthYear)) {
+      ageNoticeEl.classList.remove('hidden');
+      submitBtn.disabled = true;
+      guestBtn.focus();
+      return;
+    }
 
     const nameCheck = checkDisplayName(displayName);
     if (!nameCheck.valid) return failWith(nameCheck.message, nameInput);
@@ -145,7 +240,7 @@ export function renderRegister(container) {
     submitBtn.textContent = 'Creating account…';
 
     try {
-      const res = await api.register(email, password, displayName);
+      const res = await api.register(email, password, displayName, birthMonth, birthYear);
       session.setToken(res.token);
 
       session.setUserData({

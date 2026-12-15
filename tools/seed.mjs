@@ -19,7 +19,7 @@ const mockData = NAMES.map((name, i) => {
 
   return {
     player_id: `p_seed_${i + 1}`,
-    email: `${name.toLowerCase()}@uhschem.club`,
+    email: `${name.toLowerCase()}@example.com`,
     display_name: name,
     team_id: team,
     role: '',

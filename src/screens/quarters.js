@@ -219,17 +219,6 @@ export function renderQuarters(container) {
         </div>
       </div>
 
-      <!-- Section: Guild Members -->
-      <div class="glass-panel quarters-section" style="margin-bottom: 1.5rem; padding: 1.25rem;">
-        <div class="m-head" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
-          <h2 class="section-title" style="margin: 0;">Guild Members</h2>
-          <span class="eyebrow lit">${esc(session.team?.name || session.teamId || 'Guild')}</span>
-        </div>
-        <div id="crew-roster-slot">
-          <div style="font-family: var(--font-mono); font-size: var(--fs-small); color: var(--text-muted);">Loading…</div>
-        </div>
-      </div>
-
       <!-- Section: Progress -->
       <div class="glass-panel quarters-section" style="padding: 1.25rem;">
         <div class="m-head" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
@@ -314,40 +303,6 @@ export function renderQuarters(container) {
     }
     renderQuarters(container);
   });
-
-  // Fetch and render crew party roster
-  if (session.teamId) {
-    api.getTeamRoster(session.teamId).then(roster => {
-      const slot = container.querySelector('#crew-roster-slot');
-      if (!slot) return;
-      if (!Array.isArray(roster) || roster.length === 0) {
-        slot.innerHTML = `<div style="font-family: var(--font-mono); font-size: var(--fs-small); color: var(--text-muted);">No members registered yet.</div>`;
-        return;
-      }
-      slot.innerHTML = `
-        <div class="crew-roster-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.75rem;">
-          ${roster.map(m => `
-            <div class="crew-roster-card m-wrap" style="background: var(--plate-200); border: 1px solid var(--border-durasteel); padding: 0.75rem 1rem;">
-              <div style="font-family: var(--font-display); font-size: var(--fs-detail); font-weight: 600; color: var(--text-bright);">
-                ${esc(m.display_name || 'Member')}
-              </div>
-              <div style="font-family: var(--font-mono); font-size: var(--fs-caption); color: var(--text-secondary); margin-top: 0.2rem;">
-                LVL ${m.level || 1}
-              </div>
-              ${m.trinket ? `
-                <div style="font-family: var(--font-mono); font-size: var(--fs-label); color: var(--accent-gold); margin-top: 0.35rem;">
-                  ${esc(m.trinket.name || 'Trinket')}
-                </div>
-              ` : ''}
-            </div>
-          `).join('')}
-        </div>
-      `;
-    }).catch(() => {
-      const slot = container.querySelector('#crew-roster-slot');
-      if (slot) slot.innerHTML = `<div style="font-family: var(--font-mono); font-size: var(--fs-small); color: var(--text-muted);">Could not load roster.</div>`;
-    });
-  }
 
   // Avatar save
   const saveAvatarBtn = container.querySelector('#save-avatar-btn');

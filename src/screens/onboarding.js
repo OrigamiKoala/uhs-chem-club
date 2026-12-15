@@ -58,10 +58,10 @@ const TEAM_INFO = {
 };
 
 const DEFAULT_TEAMS = [
-  { team_id: 'earth', name: 'Earth', cap: 12, available: 12 },
-  { team_id: 'air', name: 'Air', cap: 12, available: 12 },
-  { team_id: 'fire', name: 'Fire', cap: 12, available: 12 },
-  { team_id: 'water', name: 'Water', cap: 12, available: 12 }
+  { team_id: 'earth', name: 'Earth' },
+  { team_id: 'air', name: 'Air' },
+  { team_id: 'fire', name: 'Fire' },
+  { team_id: 'water', name: 'Water' }
 ];
 
 const TEAM_ALIAS = { terra: 'earth', zephyr: 'air', ignis: 'fire', thalassa: 'water' };
@@ -106,10 +106,9 @@ export async function renderOnboarding(container) {
     if (routeChanged()) return;
   }
 
-  let step = 2; // 2 = Guild Picker & Party, 3 = Oath & d20 Roll
+  let step = 2; // 2 = Guild Picker, 3 = Oath & d20 Roll
   let selectedTeam = session.teamId || 'fire';
   let teamsData = normalizeTeams(session.teams && session.teams.length > 0 ? session.teams : DEFAULT_TEAMS);
-  const rosterCache = new Map();
   let activeTransmission = null;
   let currentTransmissionMode = 'intro'; // 'intro' | 'guild'
 
@@ -121,70 +120,6 @@ export async function renderOnboarding(container) {
     const bg = localStorage.getItem('avalon_pending_bg');
     if (bg) userBg = bg;
   } catch (e) {}
-
-  async function fetchRoster(tid) {
-    if (rosterCache.has(tid)) {
-      if (selectedTeam === tid) updateRosterSection();
-      return;
-    }
-    try {
-      const res = await api.getTeamRoster(tid);
-      if (res && Array.isArray(res.members)) {
-        rosterCache.set(tid, res.members);
-      } else {
-        rosterCache.set(tid, []);
-      }
-    } catch (e) {
-      if (!rosterCache.has(tid)) rosterCache.set(tid, []);
-    }
-    if (selectedTeam === tid) {
-      updateRosterSection();
-    }
-  }
-
-  function renderRosterListHtml(members) {
-    if (!members) {
-      return `
-        <div style="font-family: var(--font-mono); font-size: var(--fs-caption); color: var(--text-muted); padding: 0.5rem 0;">
-          Loading guild members…
-        </div>
-      `;
-    }
-    if (members.length === 0) {
-      return `
-        <div style="font-family: var(--font-mono); font-size: var(--fs-caption); color: var(--text-muted); padding: 0.5rem 0;">
-          No members in this guild yet.
-        </div>
-      `;
-    }
-    return `
-      <div class="party-roster-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.5rem;">
-        ${members.slice(0, 8).map(m => {
-          const trId = m.trinket || 'trinket_1';
-          const trDef = TRINKETS.find(x => x.id === trId) || TRINKETS[0];
-          return `
-            <div style="display: flex; align-items: center; gap: 0.6rem; padding: 4px 8px; background: var(--plate-100); border: 1px solid var(--border-durasteel);">
-              <div class="party-roster-name" style="overflow: hidden;">
-                <div style="font-family: var(--font-display); font-size: var(--fs-detail); font-weight: 600; color: var(--text-bright); text-overflow: ellipsis; white-space: nowrap;">${esc(m.display_name)}</div>
-                <div style="font-family: var(--font-mono); font-size: var(--fs-label); color: var(--text-muted); text-overflow: ellipsis; white-space: nowrap;">${esc(trDef.name)}</div>
-              </div>
-            </div>
-          `;
-        }).join('')}
-      </div>
-    `;
-  }
-
-  function updateRosterSection() {
-    const activeMeta = TEAM_INFO[selectedTeam] || TEAM_INFO.fire;
-    const members = rosterCache.get(selectedTeam);
-
-    const titleEl = container.querySelector('#party-manifest-title');
-    if (titleEl) titleEl.textContent = `Team ${activeMeta.title}`;
-
-    const listEl = container.querySelector('#party-manifest-list');
-    if (listEl) listEl.innerHTML = renderRosterListHtml(members);
-  }
 
   function updateTransmissionButtons() {
     const btnIntro = container.querySelector('#btn-vess-intro');
@@ -235,11 +170,6 @@ export async function renderOnboarding(container) {
       });
     }
     updateTransmissionButtons();
-
-    // 3. Instant roster update
-    updateRosterSection();
-
-    fetchRoster(selectedTeam);
   }
 
   const seed = session.player?.player_id || session.player?.display_name || 'novice_crew';
@@ -317,7 +247,6 @@ export async function renderOnboarding(container) {
     }
 
     const activeMeta = TEAM_INFO[selectedTeam] || TEAM_INFO.fire;
-    const members = rosterCache.get(selectedTeam);
 
     container.innerHTML = `
       <div class="screen-container m-screen m-onboarding" style="max-width: 760px;">
@@ -330,37 +259,23 @@ export async function renderOnboarding(container) {
           <div role="radiogroup" aria-label="Guild" class="guild-grid"
                style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.75rem; margin-bottom: 1.5rem;">
             ${teamsData.map(t => {
-              const isFull = (t.available !== undefined && t.available <= 0);
               const isSelected = selectedTeam === t.team_id;
               const meta = TEAM_INFO[t.team_id] || { title: t.name, guild: '', accent: 'var(--accent-amber)', mark: '--' };
 
               return `
                 <button type="button"
-                     class="choice-option team-card ${isSelected ? 'selected' : ''} ${isFull ? 'disabled' : ''}"
+                     class="choice-option team-card ${isSelected ? 'selected' : ''}"
                      role="radio"
                      aria-checked="${isSelected}"
-                     ${isFull ? 'disabled aria-disabled="true"' : ''}
                      data-team="${t.team_id}"
-                     style="flex-direction: column; align-items: flex-start; text-align: left; padding: 0.9rem; opacity: ${isFull ? 0.4 : 1}; cursor: ${isFull ? 'not-allowed' : 'pointer'}; ${isSelected ? `border-left-color: ${meta.accent};` : ''}">
+                     style="flex-direction: column; align-items: flex-start; text-align: left; padding: 0.9rem; cursor: pointer; ${isSelected ? `border-left-color: ${meta.accent};` : ''}">
                   <div class="m-head" style="display: flex; justify-content: space-between; align-items: center; gap: 0.4rem; width: 100%;">
                     <span style="font-family: var(--font-imperial); font-weight: 700; font-size: var(--fs-body-sm); letter-spacing: 0.14em; text-transform: uppercase; color: ${meta.accent}; text-shadow: var(--engrave);">${meta.title}</span>
-                    <span class="tag ${isFull ? 'danger' : 'live'}" style="font-size: var(--fs-label); padding: 2px 6px; white-space: nowrap;">
-                      ${isFull ? 'Full' : `${t.available ?? 12} open`}
-                    </span>
                   </div>
+                  ${meta.guild ? `<span style="font-family: var(--font-mono); font-size: var(--fs-label); color: var(--text-muted); margin-top: 0.35rem;">${meta.guild}</span>` : ''}
                 </button>
               `;
             }).join('')}
-          </div>
-
-          <!-- Party Manifest Roster -->
-          <div id="party-manifest-card" class="m-subpanel" style="background: var(--plate-200); border: 1px solid var(--border-durasteel); padding: 1rem; margin-bottom: 1.5rem;">
-            <div class="m-head" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.6rem; border-bottom: 1px solid var(--border-durasteel); padding-bottom: 0.4rem;">
-              <span id="party-manifest-title" class="eyebrow lit">Team ${activeMeta.title}</span>
-            </div>
-            <div id="party-manifest-list">
-              ${renderRosterListHtml(members)}
-            </div>
           </div>
 
           <div class="m-cta-row" style="display: flex; justify-content: flex-end;">
@@ -428,7 +343,7 @@ export async function renderOnboarding(container) {
       playCinematic('cold_open');
     });
 
-    container.querySelectorAll('.team-card:not(.disabled)').forEach(el => {
+    container.querySelectorAll('.team-card').forEach(el => {
       el.addEventListener('click', () => {
         const tid = el.getAttribute('data-team');
         selectGuild(tid);
@@ -440,9 +355,6 @@ export async function renderOnboarding(container) {
       render();
     });
   }
-
-  // Background prefetch rosters for all guilds
-  ['earth', 'air', 'fire', 'water'].forEach(tid => fetchRoster(tid));
 
   function renderScene3() {
     if (activeTransmission?.destroy) {

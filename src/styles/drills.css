@@ -168,6 +168,11 @@
   font-size: var(--fs-body-sm);
   color: var(--text-muted);
 }
+.drill-opt-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: break-word;
+}
 .drill-opt.correct { border-left-color: var(--accent-green); }
 .drill-opt.incorrect { border-left-color: var(--accent-danger); }
 .drill-feedback { margin-top: 1.25rem; min-height: 1px; font-size: clamp(var(--fs-body), 1.4vw, var(--fs-lead)); }

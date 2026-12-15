@@ -88,7 +88,7 @@ export const ROOMS = {
   },
   comms: {
     name: 'COMMS', minX: -5.6, maxX: -1.15, minZ: -7.8, maxZ: -5.1,
-    ceil: CEIL.room, centre: [-3.375, -6.45], route: '#/leaderboard'
+    ceil: CEIL.room, centre: [-3.375, -6.45], route: '#/casefile'
   },
   cargo: {
     name: 'CARGO HOLD', minX: 1.15, maxX: 5.6, minZ: -2.9, maxZ: 0.5,

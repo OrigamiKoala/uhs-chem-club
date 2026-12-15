@@ -95,19 +95,8 @@ export function renderSettings(container) {
         </div>
       </section>
 
-      <!-- Section: Privacy & Standings (accounts only: a guest is never on a board) -->
+      <!-- Section: Change Password (accounts only) -->
       ${session.isGuest ? '' : `
-      <section class="glass-panel settings-section" aria-labelledby="settings-privacy">
-        <h2 id="settings-privacy" class="section-title">Privacy & Standings</h2>
-        <label class="settings-row settings-row-first">
-          <span>
-            <span class="settings-row-label">Hide My Name on Standings</span>
-            <span class="settings-choice-help">Other players see "Crew · [Guild]" instead of your name.</span>
-          </span>
-          <input type="checkbox" class="settings-switch" id="board-optout-checkbox" ${session.player?.board_optout ? 'checked' : ''}>
-        </label>
-      </section>
-
       <section class="glass-panel settings-section" aria-labelledby="settings-pw">
         <h2 id="settings-pw" class="section-title">Change Password</h2>
         <form id="pw-form">
@@ -178,19 +167,6 @@ export function renderSettings(container) {
   motionCheck?.addEventListener('change', (e) => {
     session.setReduceMotion(e.target.checked);
     showToast(`Reduce motion ${e.target.checked ? 'on' : 'off'}.`, 'info');
-  });
-
-  // Privacy checkbox
-  const optoutCheck = container.querySelector('#board-optout-checkbox');
-  optoutCheck?.addEventListener('change', async (e) => {
-    const checked = e.target.checked;
-    if (session.player) session.player.board_optout = checked;
-    try {
-      await api.updateSettings({ board_optout: checked });
-      showToast(checked ? 'Public board name hidden.' : 'Public board name shown.', 'info');
-    } catch (err) {
-      showToast('Setting saved locally.', 'info');
-    }
   });
 
   // Password form

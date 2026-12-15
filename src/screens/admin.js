@@ -1,5 +1,5 @@
 /**
- * admin.js — Admin control panel for club leads
+ * admin.js — Admin control panel
  */
 
 import { api } from '../api.js';

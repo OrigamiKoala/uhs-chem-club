@@ -40,14 +40,24 @@ const boot = await call('bootstrap', {});
 console.log('bootstrap');
 check('returns config', !!boot.json.data.config);
 check('four teams', boot.json.data.teams.length === 4, JSON.stringify(boot.json.data.teams.map(t => t.team_id)));
+check('teams have no slot caps or member lists', boot.json.data.teams.every(t => t.cap === undefined && t.available === undefined && t.members === undefined));
 check('20 stages', boot.json.data.activeQuest.stages.length === 20);
 check('no player when anonymous', boot.json.data.player === null);
 
 console.log('\nregister');
-const badPw = await call('auth/register', { email: 'a@b.com', password: 'short', displayName: 'Tester' });
+const noDob = await call('auth/register', { email: 'a@b.com', password: 'correct-horse', displayName: 'Tester' });
+check('rejects missing birth date', noDob.json.ok === false && noDob.json.error.code === 'INVALID_BIRTH_DATE');
+
+const underAge = await call('auth/register', {
+  email: 'young@b.com', password: 'correct-horse', displayName: 'YoungTester',
+  birthMonth: new Date().getMonth() + 1, birthYear: new Date().getFullYear() - 10
+});
+check('rejects under-13 signup', underAge.json.ok === false && underAge.json.error.code === 'UNDER_AGE');
+
+const badPw = await call('auth/register', { email: 'a@b.com', password: 'short', displayName: 'Tester', birthMonth: 1, birthYear: 2005 });
 check('rejects short password', badPw.json.ok === false && badPw.json.error.code === 'PASSWORD_TOO_SHORT');
 
-const reg = await call('auth/register', { email: 'student@example.com', password: 'correct-horse', displayName: 'AstraNova' });
+const reg = await call('auth/register', { email: 'student@example.com', password: 'correct-horse', displayName: 'AstraNova', birthMonth: 1, birthYear: 2005 });
 check('creates account', reg.json.ok === true, JSON.stringify(reg.json));
 const token = reg.json.data.token;
 check('issues token', !!token);

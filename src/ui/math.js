@@ -61,6 +61,105 @@ export function hasMath(str) {
 }
 
 /**
+ * Split top-level multi-term `\ce{A + B -> C + D}` reactions into separate `\ce{...}`
+ * chunks joined by top-level math operators (`+`, `\rightarrow`, `\rightleftharpoons`, etc.).
+ *
+ * `mhchem` wraps an entire `\ce{...}` call inside one `{...}` group, which forces KaTeX
+ * to emit a single unbreakable `.katex-base` span even for 70-character equations.
+ * Splitting at top-level reaction operators lets KaTeX wrap long chemical equations
+ * cleanly across lines inside narrow cards and phone viewports.
+ */
+function splitCeBody(body) {
+  const parts = [];
+  let brace = 0;
+  let paren = 0;
+  let bracket = 0;
+  let start = 0;
+  let i = 0;
+  const OPS = [
+    [' <=> ', ' \\rightleftharpoons '],
+    [' <-> ', ' \\leftrightarrow '],
+    [' -> ', ' \\rightarrow '],
+    [' <- ', ' \\leftarrow '],
+    [' + ', ' + ']
+  ];
+
+  while (i < body.length) {
+    const ch = body[i];
+    if (ch === '\\') { i += 2; continue; }
+    if (ch === '{') { brace++; i++; continue; }
+    if (ch === '}') { brace = Math.max(0, brace - 1); i++; continue; }
+    if (ch === '(') { paren++; i++; continue; }
+    if (ch === ')') { paren = Math.max(0, paren - 1); i++; continue; }
+    if (ch === '[') { bracket++; i++; continue; }
+    if (ch === ']') { bracket = Math.max(0, bracket - 1); i++; continue; }
+
+    if (brace === 0 && paren === 0 && bracket === 0) {
+      let matched = false;
+      for (const [pat, texOp] of OPS) {
+        if (body.startsWith(pat, i)) {
+          const after = body[i + pat.length];
+          // Keep annotated arrows like `->[heat]` or `->{cat}` inside mhchem.
+          if (pat !== ' + ' && (after === '[' || after === '{')) continue;
+          const lhs = body.slice(start, i).trim();
+          if (lhs) {
+            parts.push({ term: lhs, op: texOp });
+            start = i + pat.length;
+            i = start;
+            matched = true;
+            break;
+          }
+        }
+      }
+      if (matched) continue;
+    }
+    i++;
+  }
+
+  if (!parts.length) return null;
+  const tail = body.slice(start).trim();
+  if (!tail) return null;
+  return parts.map(p => `\\ce{${p.term}}${p.op}`).join('') + `\\ce{${tail}}`;
+}
+
+function expandBreakableCe(tex) {
+  if (!tex.includes('\\ce{')) return tex;
+  let out = '';
+  let braceDepth = 0;
+  let i = 0;
+  while (i < tex.length) {
+    if (braceDepth === 0 && tex.startsWith('\\ce{', i)) {
+      let j = i + 4;
+      let d = 1;
+      while (j < tex.length && d > 0) {
+        if (tex[j] === '\\') { j += 2; continue; }
+        if (tex[j] === '{') d++;
+        else if (tex[j] === '}') d--;
+        j++;
+      }
+      if (d === 0) {
+        const body = tex.slice(i + 4, j - 1);
+        const split = splitCeBody(body);
+        out += split ?? tex.slice(i, j);
+        i = j;
+        continue;
+      }
+    }
+    const ch = tex[i];
+    if (ch === '\\') {
+      out += tex.slice(i, i + 2);
+      i += 2;
+      continue;
+    }
+    if (ch === '{') braceDepth++;
+    else if (ch === '}') braceDepth = Math.max(0, braceDepth - 1);
+    out += ch;
+    i++;
+  }
+  return out;
+}
+
+/**
  * Render a raw LaTeX string (without surrounding `$` delimiters) to HTML.
  * @param {string} tex
  * @param {boolean} [displayMode=false]
@@ -72,7 +171,8 @@ export function renderLatexRaw(tex, displayMode = false) {
   if (hit !== undefined) return hit;
   let html;
   try {
-    html = katex.renderToString(tex, displayMode ? KATEX_OPTS_DISPLAY : KATEX_OPTS_INLINE);
+    const src = displayMode ? tex : expandBreakableCe(tex);
+    html = katex.renderToString(src, displayMode ? KATEX_OPTS_DISPLAY : KATEX_OPTS_INLINE);
   } catch {
     html = escPlain(tex);
   }

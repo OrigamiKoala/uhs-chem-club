@@ -353,8 +353,11 @@ function paintNode(ctx, n, x, y, size, weight, color, xScale = 1) {
     ctx.fillStyle = color;
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
-    ctx.fillText(n.text, x, y);
-    return measureTextSafe(ctx, n.text, size, weight, n.italic) * xScale;
+    const rawW = measureTextSafe(ctx, n.text, size, weight, n.italic);
+    const drawW = rawW * xScale;
+    if (xScale < 0.999) ctx.fillText(n.text, x, y, drawW);
+    else ctx.fillText(n.text, x, y);
+    return drawW;
   }
   if (n.type === 'script') {
     const bw = paintNode(ctx, n.base, x, y, size, weight, color, xScale);
@@ -427,10 +430,15 @@ export function drawMathText(ctx, text, x, y, opts = {}) {
   const nodes = parseMixed(String(text));
   let effMaxW = maxW;
   if (!effMaxW && ctx.canvas?.width > 0) {
-    const cw = ctx.canvas.width;
-    if (align === 'left' && x < cw - 4) effMaxW = cw - x - 4;
-    else if (align === 'right' && x > 4) effMaxW = x - 4;
-    else if (align === 'center' && x > 4 && x < cw - 4) effMaxW = Math.min(x, cw - x) * 2 - 4;
+    const tr = typeof ctx.getTransform === 'function' ? ctx.getTransform() : null;
+    const axisAligned = tr && Math.abs(tr.b) < 1e-4 && Math.abs(tr.c) < 1e-4 && tr.a > 0;
+    const scaleX = axisAligned ? tr.a : 1;
+    const offsetX = axisAligned ? tr.e / scaleX : 0;
+    const cw = ctx.canvas.width / scaleX;
+    const gx = x + offsetX;
+    if (align === 'left' && gx < cw - 4) effMaxW = cw - gx - 4;
+    else if (align === 'right' && gx > 4) effMaxW = gx - 4;
+    else if (align === 'center' && gx > 4 && gx < cw - 4) effMaxW = Math.min(gx, cw - gx) * 2 - 4;
   }
   let drawSize = size;
   let metrics = measureNodes(ctx, nodes, drawSize, weight);

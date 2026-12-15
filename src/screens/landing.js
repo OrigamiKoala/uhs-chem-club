@@ -47,7 +47,6 @@ export function renderLanding(container) {
               <a href="${session.teamId ? '#/bridge' : '#/onboarding'}" class="btn-primary" style="text-decoration: none;">
                 ${session.teamId ? 'Bridge' : 'Choose Guild'}
               </a>
-              <a href="#/leaderboard" class="btn-secondary" style="text-decoration: none;">Standings</a>
               <button type="button" id="landing-signout-btn" class="btn-secondary" style="color: var(--text-muted); border-style: dashed;">
                 Sign Out
               </button>

@@ -157,7 +157,19 @@ var Auth = {
     };
   },
 
-  register: function(email, pwHash, pwSalt, pwAlgo, displayName) {
+  register: function(email, pwHash, pwSalt, pwAlgo, displayName, birthMonth, birthYear) {
+    var bm = Number(birthMonth);
+    var by = Number(birthYear);
+    var nowDate = new Date();
+    var nowYear = nowDate.getFullYear();
+    var nowMonth = nowDate.getMonth() + 1;
+    if (isNaN(bm) || isNaN(by) || Math.floor(bm) !== bm || Math.floor(by) !== by || bm < 1 || bm > 12 || by < nowYear - 120 || by > nowYear) {
+      throw { code: 'INVALID_BIRTH_DATE', message: 'Select a valid birth month and year.' };
+    }
+    if ((nowYear - by) * 12 + (nowMonth - bm) <= 13 * 12) {
+      throw { code: 'UNDER_AGE', message: 'You must be at least 13 to create an account. You can still continue as a guest.' };
+    }
+
     if (!validateEmail(email)) {
       throw { code: 'INVALID_EMAIL', message: 'A valid email address is required.' };
     }

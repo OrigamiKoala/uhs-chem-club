@@ -24,12 +24,10 @@ import { renderLearn } from './screens/learn.js';
 import { renderLearnWorld } from './screens/learn-world.js';
 import { renderLearnQuest, disposeLearnQuest } from './screens/learn-quest.js';
 import { renderDemo } from './screens/demo.js';
-import { renderLeaderboard } from './screens/leaderboard.js';
 import { renderInventory } from './screens/inventory.js';
 import { renderQuarters } from './screens/quarters.js';
 import { renderSettings } from './screens/settings.js';
 import { renderAdmin } from './screens/admin.js';
-import { renderCrewProfile } from './screens/crew-profile.js';
 import { renderVoyageHud } from './screens/voyage.js';
 import { renderCaseFile } from './screens/casefile.js';
 import { renderDrills } from './screens/drills.js';
@@ -55,8 +53,6 @@ const ROUTE_ROOM = {
   '/cargo': 'cargo',
   '/quarters': 'quarters',
   '/settings': 'quarters',
-  '/leaderboard': 'comms',
-  '/comms': 'comms',
   '/casefile': 'comms',
   '/briefing': 'comms',
   '/contracts': 'starmap',
@@ -80,8 +76,6 @@ const ROUTE_BACKDROPS = {
   '/inventory': '/art/cargo.jpg',
   '/quarters': '/art/quarters.jpg',
   '/settings': '/art/quarters.jpg',
-  '/leaderboard': '/art/comms.jpg',
-  '/comms': '/art/comms.jpg',
   '/casefile': '/art/comms.jpg',
   '/briefing': '/art/comms.jpg',
   '/contracts': '/art/starmap.jpg',
@@ -97,8 +91,6 @@ const ROUTE_NAV = {
   '/learn': 'learn',
   '/drills': 'drills',
   '/practice': 'drills',
-  '/leaderboard': 'leaderboard',
-  '/comms': 'leaderboard',
   '/casefile': 'casefile',
   '/briefing': 'casefile',
   '/inventory': 'inventory',
@@ -125,8 +117,8 @@ const ROUTES = {
   '/learn': { render: renderLearn, auth: true },
   '/drills': { render: renderDrills, auth: true },
   '/practice': { render: renderDrills, auth: true },
-  '/leaderboard': { render: renderLeaderboard, auth: false },
-  '/comms': { render: renderLeaderboard, auth: false },
+  '/leaderboard': { render: () => { window.location.hash = '#/bridge'; }, auth: false },
+  '/comms': { render: () => { window.location.hash = '#/casefile'; }, auth: false },
   '/cargo': { render: renderInventory, auth: true },
   '/inventory': { render: renderInventory, auth: true },
   '/quarters': { render: renderQuarters, auth: true },
@@ -141,7 +133,7 @@ const ROUTES = {
  * ":" is captured into `params` and handed to the render function.
  */
 const PARAM_ROUTES = [
-  { pattern: ['crew', ':playerId'], render: renderCrewProfile, auth: false, nav: 'leaderboard', room: 'comms', backdrop: '/art/comms.jpg' },
+  { pattern: ['crew', ':playerId'], render: () => { window.location.hash = '#/bridge'; }, auth: false, nav: 'bridge', room: 'bridge', backdrop: '/art/cockpit.jpg' },
   { pattern: ['drills', ':worldId'], render: renderDrills, auth: true, nav: 'drills', room: 'starmap', backdrop: '/art/starmap.jpg' },
   { pattern: ['practice', ':worldId'], render: renderDrills, auth: true, nav: 'drills', room: 'starmap', backdrop: '/art/starmap.jpg' },
   { pattern: ['learn', ':worldId'], render: renderLearnWorld, auth: true, nav: 'learn', room: 'starmap', backdrop: '/art/crucible.jpg' },

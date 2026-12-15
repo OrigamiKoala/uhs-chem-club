@@ -232,7 +232,7 @@ export const SHIP_GRAPH = {
     '#/starmap': 'starmap',
     '#/quarters': 'quarters',
     '#/inventory': 'cargo',
-    '#/leaderboard': 'comms',
+    '#/casefile': 'comms',
     '#/settings': 'cockpit',
     '#/quest': 'airlock'
   }

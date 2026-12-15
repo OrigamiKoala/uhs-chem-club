@@ -40,7 +40,7 @@ var DEFAULT_EVENTS = [
   { event_id: 'solar_flare', name: 'Solar Flare', description: 'Radiation noise degrades sensor readouts (-10% XP).', weight: 12, effect_code: 'xp_minus_10', duration_quests: 1, polarity: 'bad', art: 'flare' },
   { event_id: 'ion_storm', name: 'Ion Storm', description: 'Static charge overloads hint relays (Hint cost doubled).', weight: 10, effect_code: 'hints_double_cost', duration_quests: 1, polarity: 'bad', art: 'lightning' },
   { event_id: 'hull_breach', name: 'Hull Breach', description: 'Micro-meteorite punctured storage (-1 item).', weight: 7, effect_code: 'lose_item', duration_quests: 1, polarity: 'bad', art: 'hole' },
-  { event_id: 'comms_blackout', name: 'Comms Blackout', description: 'Transponder offline (No leaderboard until finished).', weight: 5, effect_code: 'hide_leaderboard', duration_quests: 1, polarity: 'bad', art: 'dish' },
+  { event_id: 'comms_blackout', name: 'Comms Blackout', description: 'Transponder offline until finished.', weight: 5, effect_code: 'hide_leaderboard', duration_quests: 1, polarity: 'bad', art: 'dish' },
   { event_id: 'rival_signal', name: 'Rival Signal', description: 'Crossed frequencies swap an item with rival crew.', weight: 5, effect_code: 'swap_item', duration_quests: 1, polarity: 'chaotic', art: 'cross' },
   { event_id: 'anomaly', name: 'Anomaly', description: 'Quantum flux! XP will double or halve when quest closes.', weight: 3, effect_code: 'gamble_xp', duration_quests: 1, polarity: 'chaotic', art: 'portal' },
   { event_id: 'derelict_beacon', name: 'Derelict Beacon', description: 'Ancient signal unlocks an epic prototype cache.', weight: 2, effect_code: 'give_epic_item', duration_quests: 1, polarity: 'epic', art: 'beacon' }
@@ -126,7 +126,7 @@ var Db = {
         { key: 'active_quest', value: 'q1' },
         { key: 'team_slot_cap', value: '12' },
         { key: 'signups_open', value: 'TRUE' },
-        { key: 'admin_emails', value: 'admin@uhschem.club' },
+        { key: 'admin_emails', value: '' },
         { key: 'xp_multiplier_global', value: '1.0' },
         { key: 'demo_mode_enabled', value: 'TRUE' },
         { key: 'min_password_len', value: '8' },

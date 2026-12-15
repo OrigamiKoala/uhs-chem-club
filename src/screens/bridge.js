@@ -150,7 +150,6 @@ export function renderBridge(container) {
             <p class="bridge-meta">${esc(guildName)} Guild · Level ${prog.level} ${esc(levelTitle(prog.level))}</p>
           </div>
           <div class="bridge-head-actions">
-            <a href="#/leaderboard" class="btn-secondary m-tap">Standings</a>
             <button type="button" id="bridge-story-dossier-btn" class="btn-secondary m-tap">Prologue</button>
           </div>
         </header>
@@ -186,7 +185,7 @@ export function renderBridge(container) {
                 ? '<span class="tag live">Complete</span>'
                 : `<span class="bridge-count">${cleared} / ${TOTAL_STAGES}</span>`}
             </div>
-            <p class="bridge-road-sub">${TOTAL_QUEST_XP} XP · Competition</p>
+            <p class="bridge-road-sub">${TOTAL_QUEST_XP} XP · Contract</p>
             ${renderTrack(campaignCells, `${cleared} of ${TOTAL_STAGES} stages cleared`, "bridge-track-dense")}
             <div class="bridge-road-actions">
               <a href="#/quest" class="btn-secondary bridge-road-cta bridge-quest-cta m-tap">${campaignCta}</a>

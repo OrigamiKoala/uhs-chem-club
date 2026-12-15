@@ -679,9 +679,9 @@ export function createClubHoloTexture() {
 }
 
 /**
- * Creates 3D Hologram texture for Comms room displaying accurate Guild Standings
+ * Creates 3D Hologram texture for Comms room displaying ship comms & briefing relay
  */
-export function createCommsHoloTexture(teams = [], chatter = '') {
+export function createCommsHoloTexture() {
   const canvas = document.createElement('canvas');
   canvas.width = 1024;
   canvas.height = 576;
@@ -717,7 +717,7 @@ export function createCommsHoloTexture(teams = [], chatter = '') {
   ctx.font = 'bold 15px monospace';
   ctx.fillStyle = '#00f5d4';
   ctx.textAlign = 'center';
-  ctx.fillText('FLEET COMMS · GUILD STANDINGS', 512, 48);
+  ctx.fillText('SUB-SPACE COMMS · BRIEFING RELAY', 512, 48);
 
   // Top-right Close [X] badge
   ctx.font = 'bold 15px monospace';
@@ -741,17 +741,17 @@ export function createCommsHoloTexture(teams = [], chatter = '') {
   ctx.fillText(closeText, badgeX + badgeW / 2, badgeY + 18);
   ctx.shadowBlur = 0;
 
-  // Title: GUILD STANDINGS
+  // Title
   ctx.font = 'bold 36px sans-serif';
   ctx.fillStyle = '#f0fff4';
   ctx.shadowColor = '#00f5d4';
   ctx.shadowBlur = 12;
-  ctx.fillText('FLEET GUILD STANDINGS', 512, 102);
+  ctx.fillText('CASE FILE & COMMS LOG', 512, 102);
   ctx.shadowBlur = 0;
 
   ctx.font = '14px monospace';
   ctx.fillStyle = '#68d391';
-  ctx.fillText('LIVE TELEMETRY · SCALED CREW PARTICIPATION SCORES', 512, 128);
+  ctx.fillText('INTERCEPTED TRANSMISSIONS · SURVEY NOTES', 512, 128);
 
   // Horizontal divider
   ctx.strokeStyle = 'rgba(0, 245, 212, 0.4)';
@@ -761,71 +761,22 @@ export function createCommsHoloTexture(teams = [], chatter = '') {
   ctx.lineTo(976, 148);
   ctx.stroke();
 
-  // Guild rows
-  const list = Array.isArray(teams) ? teams : [];
-
+  // Status box
   const rowStartY = 175;
-  const rowH = 68;
+  ctx.fillStyle = 'rgba(0, 245, 212, 0.12)';
+  ctx.fillRect(48, rowStartY, 928, 220);
+  ctx.strokeStyle = 'rgba(0, 245, 212, 0.35)';
+  ctx.lineWidth = 1;
+  ctx.strokeRect(48, rowStartY, 928, 220);
 
-  if (!list.length) {
-    ctx.fillStyle = 'rgba(0, 245, 212, 0.14)';
-    ctx.fillRect(48, rowStartY, 928, 220);
-    ctx.strokeStyle = 'rgba(0, 245, 212, 0.35)';
-    ctx.lineWidth = 1;
-    ctx.strokeRect(48, rowStartY, 928, 220);
-
-    ctx.font = 'bold 22px monospace';
-    ctx.fillStyle = '#7bf1a8';
-    ctx.textAlign = 'center';
-    ctx.fillText('NO GUILD TELEMETRY ON THIS CHANNEL', 512, rowStartY + 90);
-    ctx.font = '16px monospace';
-    ctx.fillStyle = '#68d391';
-    ctx.fillText('SCORES POST ONCE CREWS START EARNING', 512, rowStartY + 130);
-    ctx.textAlign = 'left';
-  } else {
-    list.slice(0, 4).forEach((t, idx) => {
-    const y = rowStartY + idx * rowH;
-    const isFirst = idx === 0;
-
-    // Row card background
-    ctx.fillStyle = isFirst ? 'rgba(0, 245, 212, 0.14)' : 'rgba(10, 35, 30, 0.55)';
-    ctx.fillRect(48, y, 928, 56);
-    ctx.strokeStyle = isFirst ? '#00f5d4' : 'rgba(0, 245, 212, 0.25)';
-    ctx.lineWidth = isFirst ? 1.5 : 1;
-    ctx.strokeRect(48, y, 928, 56);
-
-    // Rank pill
-    const rankStr = String(t.rank || idx + 1).padStart(2, '0');
-    ctx.fillStyle = isFirst ? '#00f5d4' : '#48bb78';
-    ctx.font = 'bold 22px monospace';
-    ctx.textAlign = 'left';
-    ctx.fillText(`#${rankStr}`, 70, y + 36);
-
-    // Guild name
-    const nm = (t.name || t.corp_name || t.team_id || 'GUILD').toUpperCase();
-    ctx.fillStyle = '#ffffff';
-    ctx.font = 'bold 20px sans-serif';
-    ctx.fillText(nm, 160, y + 36);
-
-    // Crew telemetry
-    if (t.active != null && t.roster != null) {
-      ctx.fillStyle = '#7bf1a8';
-      ctx.font = '14px monospace';
-      ctx.textAlign = 'right';
-      ctx.fillText(`CREW: ${t.active}/${t.roster}`, 740, y + 35);
-    }
-
-    // Score
-    const scoreStr = String(t.team_score ?? t.score ?? 0);
-    ctx.textAlign = 'right';
-    ctx.font = 'bold 26px monospace';
-    ctx.fillStyle = isFirst ? '#00f5d4' : '#e6fffa';
-    ctx.shadowColor = isFirst ? '#00f5d4' : 'transparent';
-    ctx.shadowBlur = isFirst ? 8 : 0;
-    ctx.fillText(`${scoreStr} PTS`, 950, y + 37);
-    ctx.shadowBlur = 0;
-    });
-  }
+  ctx.font = 'bold 22px monospace';
+  ctx.fillStyle = '#7bf1a8';
+  ctx.textAlign = 'center';
+  ctx.fillText('FIFTH GUILD CASE BOARD READY', 512, rowStartY + 90);
+  ctx.font = '16px monospace';
+  ctx.fillStyle = '#68d391';
+  ctx.fillText('FIELD CLUES AND BENCH NOTES FILE HERE AUTOMATICALLY', 512, rowStartY + 130);
+  ctx.textAlign = 'left';
 
   // Footer status bar
   ctx.fillStyle = '#061a1a';
@@ -837,13 +788,12 @@ export function createCommsHoloTexture(teams = [], chatter = '') {
   ctx.textAlign = 'left';
   ctx.font = '13px monospace';
   ctx.fillStyle = '#7bf1a8';
-  const chat = chatter || 'SIGNAL STABLE · STANDINGS SYNCHRONIZED ACROSS SYSTEM';
-  ctx.fillText(`TRANS: ${chat}`, 72, 502);
+  ctx.fillText('RELAY: STANDING BY ON CHANNEL 04', 72, 502);
 
   ctx.textAlign = 'right';
   ctx.font = 'bold 13px monospace';
   ctx.fillStyle = '#00f5d4';
-  ctx.fillText('PRESS [E] AT TERMINAL FOR DETAILED RECORD', 950, 502);
+  ctx.fillText('PRESS [E] AT TERMINAL TO OPEN BRIEFING', 950, 502);
 
   const texture = new THREE.CanvasTexture(canvas);
   texture.userData.closeRect = closeRectUv(badgeX, badgeY, badgeW, badgeH, 1024, 576);
@@ -851,9 +801,9 @@ export function createCommsHoloTexture(teams = [], chatter = '') {
 }
 
 /**
- * Creates 3D CRT Monitor texture for Comms room displaying live Standings & intercepted chatter
+ * Creates 3D CRT Monitor texture for Comms room displaying relay status & briefing prompt
  */
-export function createCommsStandingsTexture(teams = [], chatter = '') {
+export function createCommsStandingsTexture() {
   const canvas = document.createElement('canvas');
   canvas.width = 512;
   canvas.height = 256;
@@ -876,38 +826,13 @@ export function createCommsStandingsTexture(teams = [], chatter = '') {
 
   ctx.font = 'bold 14px monospace';
   ctx.fillStyle = '#38b000';
-  ctx.fillText('[ FLEET COMMS · GUILD STANDINGS ]', 22, 34);
-
-  // Guild leaderboard rows.
-  //
-  // THE BOARD NEVER INVENTS A NUMBER. It used to fall back to four hardcoded
-  // guild totals whenever the caller passed nothing, so a pre-launch club with
-  // no play data at all read a fully populated season off the comms CRT. An
-  // instrument that makes telemetry up is worse than one that says it has none.
-  const list = Array.isArray(teams) ? teams : [];
+  ctx.fillText('[ SUB-SPACE COMMS RELAY ]', 22, 34);
 
   ctx.font = '12px monospace';
-  let yPos = 62;
-
-  if (!list.length) {
-    ctx.fillStyle = '#6f8f3f';
-    ctx.fillText('NO GUILD TELEMETRY ON THIS CHANNEL.', 22, yPos);
-    ctx.fillText('SCORES POST ONCE CREWS START EARNING.', 22, yPos + 22);
-  }
-
-  list.slice(0, 4).forEach((t, idx) => {
-    const r = String(t.rank || idx + 1).padStart(2, '0');
-    const nm = (t.name || t.team_id || 'GUILD').toUpperCase();
-    // Not XP: a guild's score is the mean of its ACTIVE members' XP scaled by
-    // participation (Scoring.gs §4.4), so it neither equals nor tracks any one
-    // player's total. Labelling it XP made the board look broken to a player who
-    // earned 20 and saw the guild move 5.
-    const sc = String(t.team_score ?? t.score ?? 0);
-    const crew = (t.active != null && t.roster != null) ? `${t.active}/${t.roster}` : '';
-    ctx.fillStyle = idx === 0 ? '#ff9f1c' : '#8fb055';
-    ctx.fillText(`${r}  ${nm.slice(0, 22).padEnd(24, '.')} ${sc.padStart(5)}  ${crew}`, 22, yPos);
-    yPos += 22;
-  });
+  ctx.fillStyle = '#8fb055';
+  ctx.fillText('CARRIER LOCK ............ NOMINAL', 22, 72);
+  ctx.fillText('CASE FILE SYNC .......... READY', 22, 96);
+  ctx.fillText('SURVEY LOGS ............. ARCHIVED', 22, 120);
 
   // Divider
   ctx.strokeStyle = 'rgba(56, 176, 0, 0.3)';
@@ -916,20 +841,15 @@ export function createCommsStandingsTexture(teams = [], chatter = '') {
   ctx.lineTo(490, 158);
   ctx.stroke();
 
-  // Chatter snippet
   ctx.font = '11px monospace';
   ctx.fillStyle = '#6f8f3f';
-  ctx.fillText(list.length ? 'GUILD SCORE = MEAN OF ACTIVE CREW' : 'CHANNEL STATUS:', 22, 178);
+  ctx.fillText('CHANNEL STATUS:', 22, 178);
   ctx.fillStyle = '#ff9f1c';
-  // The chatter line is whatever the caller measured, never a scripted quote
-  // dressed as intercepted traffic.
-  const chat = chatter || 'AWAITING TELEMETRY';
-  const truncatedChat = chat.length > 56 ? chat.slice(0, 54) + '…' : chat;
-  ctx.fillText(truncatedChat, 22, 198);
+  ctx.fillText('BRIEFING & CASE BOARD ONLINE', 22, 198);
 
   ctx.font = 'bold 11px monospace';
   ctx.fillStyle = '#38b000';
-  ctx.fillText(TOUCH ? 'PRESS [E] AT CONSOLE TO ACCESS FULL FLEET COMMS' : 'PRESS [E] / CLICK CONSOLE TO ACCESS FULL FLEET COMMS', 22, 226);
+  ctx.fillText(TOUCH ? 'PRESS [E] AT CONSOLE TO OPEN BRIEFING' : 'PRESS [E] / CLICK CONSOLE TO OPEN BRIEFING', 22, 226);
 
   const texture = new THREE.CanvasTexture(canvas);
   return texture;

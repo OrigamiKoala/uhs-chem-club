@@ -1,6 +1,6 @@
 # Avalon — Engineering Reference
 
-Avalon is the UHS Chemistry Club's competition and learning portal for middle- and high-school students (ages 12–17). Core doctrine: **teach chemistry clearly, intuitively, and hands-on, without giving away answers.**
+Avalon is an interactive chemistry learning game and molecular simulator for middle- and high-school students (ages 12–17). Core doctrine: **teach chemistry clearly, intuitively, and hands-on, without giving away answers.**
 
 ## Key Docs
 
@@ -11,7 +11,7 @@ Avalon is the UHS Chemistry Club's competition and learning portal for middle- a
 - `docs/teaching-pass/README.md` & `PROGRESS.md` — Teaching pass standard and status.
 - `.agents/skills/quest-builder/SKILL.md` — Side quest (Contract) builder (`docs/quests/`).
 - `.agents/skills/playtest-review/SKILL.md` — Browser playtest audit workflow (`docs/feedback*.md`).
-- `docs/story/bible.md` & `docs/AP-coverage-audit.md` — Lore and AP Chemistry alignment.
+- `docs/story/bible.md` & `docs/archive/2026-12-13/AP-coverage-audit.md` — Lore and AP Chemistry alignment.
 
 ## Codebase Map
 

@@ -74,7 +74,7 @@ export function runBenchPractice(worldId, questId) {
         </div>
         <p class="lq-practice-question">${renderMath(q.question)}</p>
         <div class="lq-practice-options" role="group" aria-label="Answers">
-          ${q.options.map(o => `<button type="button" class="choice-option lq-practice-opt" data-opt="${esc(o.id)}">${renderMath(o.label)}</button>`).join('')}
+          ${q.options.map(o => `<button type="button" class="choice-option lq-practice-opt" data-opt="${esc(o.id)}"><span class="lq-practice-opt-text">${renderMath(o.label)}</span></button>`).join('')}
         </div>
         <div class="lq-practice-feedback" role="status" aria-live="polite"></div>
         <div class="lq-practice-keys">

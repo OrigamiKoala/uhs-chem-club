@@ -52,7 +52,7 @@ for (const fn of ['toggleAnyHolo', 'toggleClubHolo', 'toggleStarmapHolo']) {
 }
 if (!failures) ok('the hologram key has exactly one owner, and ignores auto-repeat');
 
-/* ------------------------------------------------- the board invents nothing */
+/* ----------------------------------------- comms displays show no standings */
 
 const before = failures;
 const textures = read('../src/three/materials/textures.js');
@@ -62,43 +62,20 @@ const standings = textures.slice(
 );
 if (!standings) fail('createCommsStandingsTexture is gone');
 
-if (/defaultTeams/.test(standings)) {
-  fail('createCommsStandingsTexture carries a default team table — a board with no ' +
-    'data must say so, not make a season up');
-}
-// A literal score, or a literal guild name, is data that came from nowhere.
-// Canvas coordinates are numbers too, so the check is on what the number is
-// FOR rather than on the number itself.
-if (/(?:team_)?score\s*:\s*\d/.test(standings)) {
-  fail('createCommsStandingsTexture assigns a literal score');
-}
-if (/name\s*:\s*['"][A-Z]/.test(standings)) {
-  fail('createCommsStandingsTexture names a guild of its own');
+if (/GUILD STANDINGS|defaultTeams|(?:team_)?score\s*:\s*\d/.test(standings)) {
+  fail('createCommsStandingsTexture still renders guild standings or scores');
 }
 for (const guild of ['THERMAL SMELTERS', 'MINERAL MINING', 'MOISTURE RIGS', 'ATMOSPHERIC HARVESTERS']) {
   if (standings.includes(guild)) fail(`createCommsStandingsTexture hardcodes "${guild}"`);
 }
-if (!/NO GUILD TELEMETRY/.test(standings)) {
-  fail('createCommsStandingsTexture says nothing when it has no rows');
-}
-
-// The comms room builds the screen now that each compartment has its own file.
-const ship = read('../src/three/ship/rooms/comms.js');
-if (!/createCommsStandingsTexture\(\[\], ''\)/.test(ship)) {
-  fail('the comms screen is not built empty — it must start with no rows and be ' +
-    'filled by updateDisplays once the real board arrives');
-}
-
-// The figures must come from the leaderboard route, which is the same
-// computation Standings reads (mean of active members, never a sum).
-if (!/api\.getLeaderboards\(\)/.test(stage)) {
-  fail('stage.js does not fetch the real leaderboard for the comms board');
+if (/api\.getLeaderboards\(\)/.test(stage)) {
+  fail('stage.js still fetches leaderboards for the comms board');
 }
 if (/\{ name: 'Earth', score:/.test(stage)) {
   fail('stage.js still carries an invented guild score table');
 }
 if (failures === before) {
-  ok('the comms board shows the real standings, or admits it has none');
+  ok('the comms board displays no guild standings or player leaderboard data');
 }
 
 console.log(`\n${failures === 0 ? 'HOLO OK' : failures + ' PROBLEM(S) FOUND'}`);

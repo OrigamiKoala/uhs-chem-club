@@ -67,7 +67,8 @@ async function post(route, payload) {
 export const api = {
   bootstrap: () => apiCall('bootstrap'),
   login: (identifier, password, cachedSalt) => apiCall('auth/login', { identifier, password, cachedSalt }),
-  register: (email, password, displayName) => apiCall('auth/register', { email, password, displayName }),
+  register: (email, password, displayName, birthMonth, birthYear) =>
+    apiCall('auth/register', { email, password, displayName, birthMonth, birthYear }),
   changePassword: (oldPassword, newPassword) => apiCall('auth/change-password', { oldPassword, newPassword }),
   claimTeam: (teamId, avatar, background, trinket) => apiCall('player/create', { role: '', teamId, avatar, background, trinket }),
   claimRoleAndTeam: (role, teamId, avatar, background, trinket) => apiCall('player/create', { role: role || '', teamId, avatar, background, trinket }),

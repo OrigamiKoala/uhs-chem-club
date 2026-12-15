@@ -226,7 +226,7 @@ export const STAGES = [
       title: 'Filling the Levels',
       briefing: {
         speaker: SPEAKER,
-        body: 'Electrons fill molecular orbitals from lowest energy to highest, two per orbital. Bond order equals $\\frac{\\text{bonding electrons} - \\text{antibonding electrons}}{2}$, matching the number of shared pairs:',
+        body: 'Electrons fill molecular orbitals from lowest energy to highest, two per orbital. Bond order equals $\\frac{\\text{bonding } e^- - \\text{antibonding } e^-}{2}$, matching the number of shared pairs:',
         worked: [
           '$\\ce{H2}$ has 2 electrons: both go into the bonding orbital ($\\sigma$).',
           'Bond order $= \\frac{2 - 0}{2} = 1$ (a single bond).'
@@ -241,7 +241,7 @@ export const STAGES = [
       hints: [
         'Drag the four electrons from the jar into the two molecular orbitals in the middle, then set the "Bond order" dial.',
         'Compare the number of electrons in the bonding orbital ($\\sigma$) with the number in the antibonding orbital ($\\sigma^*$).',
-        'Use the same formula as the $\\ce{H2}$ example: $\\frac{\\text{bonding electrons} - \\text{antibonding electrons}}{2}$.'
+        'Use the same formula as the $\\ce{H2}$ example: $\\frac{\\text{bonding } e^- - \\text{antibonding } e^-}{2}$.'
       ],
       check(state) {
         const t = state.table;

@@ -3211,6 +3211,11 @@ body.touch-walking .lq-dock-bar {
   font-size: var(--fs-body);
   line-height: 1.4;
 }
+.lq-practice-opt-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-wrap: break-word;
+}
 
 .lq-practice-feedback { margin-bottom: 1rem; }
 .lq-practice-feedback:empty { margin-bottom: 0; }
@@ -3952,10 +3957,11 @@ body.bench-deployed .modal-container.modal-fullscreen-practice .modal-card {
 }
 .learn-quest-overworld .lq-hint { margin: 0 !important; font-size: var(--fs-small) !important; line-height: 1.4 !important; }
 
-.lq-brief-text { margin: 0 0 0.9rem; font-size: var(--fs-body-sm); line-height: 1.5; color: var(--text-bright); }
+.lq-brief-text { margin: 0 0 0.9rem; font-size: var(--fs-body-sm); line-height: 1.5; color: var(--text-bright); overflow-wrap: break-word; }
 /* A worked case under a briefing: the steps of one calculation, one line each, on a recessed plate. */
-.lq-brief-worked { margin: 0 0 0.9rem; padding: 0.55rem 0.7rem 0.55rem 2rem; background: var(--plate-100); border: 1px solid var(--plate-500); font-family: var(--font-mono); font-size: var(--fs-detail); line-height: 1.55; color: var(--text-bright); }
-.lq-brief-worked li { margin: 0; }
+.lq-brief-worked { margin: 0 0 0.9rem; padding: 0.55rem 0.7rem 0.55rem 2rem; max-width: 100%; overflow-x: auto; overflow-wrap: break-word; background: var(--plate-100); border: 1px solid var(--plate-500); font-family: var(--font-mono); font-size: var(--fs-detail); line-height: 1.55; color: var(--text-bright); }
+.lq-brief-worked li { margin: 0; min-width: 0; overflow-wrap: break-word; }
+.lq-brief-worked li + li { margin-top: 0.3rem; }
 .lq-story { display: block; margin: 0 0 0.3rem; font-size: var(--fs-small); line-height: 1.4; font-style: italic; color: var(--accent-amber); }
 .learn-quest-overworld .lq-story { margin: 0 0 0.2rem !important; font-size: var(--fs-small) !important; line-height: 1.35 !important; }
 
@@ -4996,6 +5002,7 @@ body.bench-leaning .toast-container {
   background: var(--plate-000, #100f0c);
   border: 1px solid var(--amber, #e59b24);
   color: var(--text-bright);
+  overflow-wrap: break-word;
   pointer-events: auto;
 }
 
@@ -5011,7 +5018,8 @@ body.bench-leaning .toast-container {
   border: 1px solid var(--plate-500);
 }
 
-.lq-tour-card:has(.lq-concept) {
+.lq-tour-card:has(.lq-concept),
+.lq-tour-card:has(.lq-brief-worked) {
   width: min(380px, calc(100vw - 24px));
 }
 
@@ -5020,6 +5028,7 @@ body.bench-leaning .toast-container {
   font-size: var(--fs-detail);
   line-height: 1.45;
   color: var(--text-bright);
+  overflow-wrap: break-word;
 }
 
 .lq-tour-actions {

@@ -866,7 +866,7 @@ export function renderQuest(container) {
       if (next >= 2) usedSolutionHint = true;
       hintBtn.classList.remove('nudge');
       renderHints();
-      // Log the hint request for the club's telemetry; never block on it.
+      // Log the hint request for quest telemetry; never block on it.
       api.getHint(QUEST_ID, currentStageIdx).catch(() => {});
     });
 
@@ -1192,9 +1192,8 @@ export function renderQuest(container) {
         </div>
       ` : ''}
 
-      <div id="debrief-exit-actions" class="hidden" style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem;">
-        <button type="button" id="modal-bridge-btn" class="btn-primary">Bridge</button>
-        <button type="button" id="modal-standings-btn" class="btn-secondary">Standings</button>
+      <div id="debrief-exit-actions" class="hidden" style="display: flex; justify-content: center;">
+        <button type="button" id="modal-bridge-btn" class="btn-primary" style="min-width: 180px;">Bridge</button>
       </div>
     `, { labelledBy: 'quest-complete-title' });
 
@@ -1277,7 +1276,6 @@ export function renderQuest(container) {
       window.location.hash = hash;
     };
     document.getElementById('modal-bridge-btn')?.addEventListener('click', () => go('#/bridge'));
-    document.getElementById('modal-standings-btn')?.addEventListener('click', () => go('#/leaderboard'));
     document.getElementById('debrief-open-manual-btn')?.addEventListener('click', () => {
       openFieldManualModal(session);
     });

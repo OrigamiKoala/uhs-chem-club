@@ -41,7 +41,7 @@ var ROUTES = {
   'auth/register': {
     auth: false,
     fn: function(body) {
-      return Auth.register(body.email, body.pwHash, body.pwSalt, body.pwAlgo, body.displayName);
+      return Auth.register(body.email, body.pwHash, body.pwSalt, body.pwAlgo, body.displayName, body.birthMonth, body.birthYear);
     }
   },
 

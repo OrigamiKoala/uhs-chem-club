@@ -63,6 +63,7 @@
     "verify:pixel": "node tools/verify-pixel.mjs",
     "verify:shaders": "node tools/verify-shaders.mjs",
     "verify:daylight": "node tools/verify-daylight.mjs",
+    "verify:math": "node tools/verify-math.mjs",
     "verify:bake": "node tools/verify-bake.mjs",
     "bake": "node tools/bake-lightmaps.mjs"
   },

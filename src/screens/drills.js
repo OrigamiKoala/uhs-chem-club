@@ -362,7 +362,7 @@ export function renderDrills(container, params = {}) {
             <div class="drill-options" role="group" aria-label="Answers">
               ${q.options.map((o, n) => `
                 <button type="button" class="choice-option drill-opt" data-opt="${esc(o.id)}">
-                  <span class="drill-opt-key" aria-hidden="true">${n + 1}</span>${renderMath(o.label)}
+                  <span class="drill-opt-key" aria-hidden="true">${n + 1}</span><span class="drill-opt-text">${renderMath(o.label)}</span>
                 </button>`).join('')}
             </div>
 

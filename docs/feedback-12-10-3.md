@@ -74,6 +74,23 @@ Earlier, I mentioned a bunch of different animations to help the user see mathem
 
 ![alt text](image-34.png) Don't jump directly to problem-solving techniques; instead, talk about the high-level details in the tour. Just say "solve for x". The example should set up the K expression in one step (show the K expression, then plug in values ), and then the second step should be solving for x. Make sure you format everything correctly (use latex).
 
+![alt text](image-36.png) Show the entire mathematical steps in the explanation - probably add a new board underneath (where the explainer animation would go).
+
+![alt text](image-37.png) Remove the dotted line and the labels for the dotted yellow line on the bottom left corner - the user should be able to tell by looking at it. Also fix the overlap issues.
+
+![alt text](image-38.png) Make sure the 0.786 value moves with the bar as it grows, and changes as well, so it looks like it is labeling the bar rather than just being there.
+
+![alt text](image-39.png) Use a different reaction - I know from the previous problem that K=54 for this reaction.
+
+![alt text](image-40.png) For this one, I should see the difference in the bar height labeled "__x". Instead of labeling on the bottom "H2 bar fell __ and HI bar rose ____", just add the numbers on top of the bars.
+
+![alt text](image-41.png) Remove the 5% dotted line and labels.
+
+The starting animation for the next stage is repeating itself - remove the repetition
+
+![alt text](image-42.png) There is far too much going on this bench at once - please simplify and remove everything. If necessary, split this up into multiple stages.
+
+
 
 
 

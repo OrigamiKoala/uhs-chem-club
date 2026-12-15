@@ -76,7 +76,7 @@ Chemistry is full of fun people, and we have Discord servers where you can get m
 
 Okay, now for the traditional part of the README.
 
-If you're planning on running this game locally, just download the code from [the Github repo](https://github.com/OrigamiKoala/uhs-chem-club). Then, in the folder, run:
+If you're planning on running this game locally, download the code from GitHub. Then, in the folder, run:
 
 ```npm install```
 

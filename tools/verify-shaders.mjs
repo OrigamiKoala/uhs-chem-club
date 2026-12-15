@@ -468,6 +468,8 @@ async function checkWarm(place, scene) {
   frame(kept);
   if (drawn.length !== kept.length) fail('installSmoothDraws skipped an object drawn into a render target (a shadow or sun map is drawn once and kept: it would stay missing)');
   if (made.some(p => p !== null)) fail('installSmoothDraws made a render-target pipeline asynchronously (the one-off draw would miss it)');
+  // Drain any in-flight async pipeline promises from the budget test above so st.inFlight starts at 0.
+  await new Promise(r => setTimeout(r, 0));
   // Nested render passes (PostEffects output quad -> scenePass, shown world mesh -> ShadowNode live shadow map):
   // drawingShown from the outer already-shown object must NOT leak into unshown inner objects or shadow casters.
   target = null;

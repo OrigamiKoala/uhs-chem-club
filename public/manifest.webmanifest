@@ -1,7 +1,7 @@
 {
-  "name": "Avalon — UHS Chemistry Club",
+  "name": "Avalon",
   "short_name": "Avalon",
-  "description": "Avalon — UHS Chemistry Club competition portal.",
+  "description": "Avalon — interactive chemistry learning game.",
   "start_url": "/",
   "scope": "/",
   "display": "fullscreen",

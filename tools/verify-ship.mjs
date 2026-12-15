@@ -202,7 +202,7 @@ const expectedRoutes = [
   '#/starmap',
   '#/quarters',
   '#/inventory',
-  '#/leaderboard',
+  '#/casefile',
   '#/settings',
   '#/quest'
 ];

@@ -84,21 +84,6 @@ var Players = {
         throw { code: 'ALREADY_ASSIGNED', message: 'Player already has a team.' };
       }
 
-      // Read cap
-      var cap = 12;
-      if (team.slot_cap_override) {
-        cap = Number(team.slot_cap_override);
-      } else {
-        var cfg = Db.findOne('Config', function(c) { return c.key === 'team_slot_cap'; });
-        if (cfg && cfg.value) cap = Number(cfg.value);
-      }
-
-      // Count existing members
-      var members = Db.find('Players', function(p) { return p.team_id === teamId && p.status !== 'banned'; });
-      if (members.length >= cap) {
-        throw { code: 'TEAM_FULL', message: team.ship_name + ' is full (' + members.length + '/' + cap + '). Pick another ship.' };
-      }
-
       var avatarStr = typeof avatar === 'object' ? JSON.stringify(avatar) : (avatar || player.avatar_json);
 
       var patch = {
@@ -210,26 +195,10 @@ var Players = {
       teams = Db.getAll('Teams');
     }
 
-    var players = Db.getAll('Players');
-    var cfgCap = 12;
-    var cfg = Db.findOne('Config', function(c) { return c.key === 'team_slot_cap'; });
-    if (cfg && cfg.value) cfgCap = Number(cfg.value);
-
-    var counts = {};
-    for (var i = 0; i < players.length; i++) {
-      var tId = players[i].team_id;
-      if (tId && players[i].status !== 'banned') {
-        var normT = ({ terra: 'earth', zephyr: 'air', ignis: 'fire', thalassa: 'water' }[String(tId).toLowerCase()] || tId);
-        counts[normT] = (counts[normT] || 0) + 1;
-      }
-    }
-
     var properNames = { earth: 'Earth', air: 'Air', fire: 'Fire', water: 'Water' };
 
     var result = teams.map(function(t) {
       var normId = ({ terra: 'earth', zephyr: 'air', ignis: 'fire', thalassa: 'water' }[String(t.team_id).toLowerCase()] || t.team_id);
-      var cap = t.slot_cap_override ? Number(t.slot_cap_override) : cfgCap;
-      var count = counts[normId] || counts[t.team_id] || 0;
       var displayName = properNames[normId] || t.name || normId;
 
       return {
@@ -240,10 +209,7 @@ var Players = {
         color_hex: t.color_hex,
         accent_hex: t.accent_hex,
         lore: t.lore,
-        emblem: t.emblem,
-        cap: cap,
-        count: count,
-        available: Math.max(0, cap - count)
+        emblem: t.emblem
       };
     });
 
