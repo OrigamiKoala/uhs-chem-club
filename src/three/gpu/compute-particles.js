@@ -39,6 +39,12 @@ import { tierAtLeast } from '../tier.js';
 import { isWebGPUTier } from './renderer.js';
 import { pointCoord } from './points.js';
 
+/** Sanitize a particle system name into a valid WGSL identifier (alphanumeric + underscore, no leading digit). */
+function wgslIdent(name) {
+  const s = String(name || 'particles').replace(/[^A-Za-z0-9_]/g, '_');
+  return /^[0-9]/.test(s) ? `_${s}` : s;
+}
+
 /** True on desktop WebGPU at T4, where scenery particles run as GPU compute shaders. */
 export function useComputeParticles(renderer) {
   return Boolean(tierAtLeast('T4') && isWebGPUTier(renderer));
@@ -173,7 +179,7 @@ export function stepAirFieldCPU(state, params) {
  */
 export function createComputeAirField({
   renderer,
-  name = 'compute-air',
+  name = 'compute_air',
   count = 8000,
   box = { x: 60, y: 16, z: 60 },
   wind = { x: 1, z: 0 },
@@ -206,8 +212,9 @@ export function createComputeAirField({
     velArr[i * 4 + 3] = fallRange[0] + rng() * (fallRange[1] - fallRange[0]);
   }
 
-  const posBuf = instancedArray(posArr, 'vec4').setName(`${name}_pos`);
-  const velBuf = instancedArray(velArr, 'vec4').setName(`${name}_vel`);
+  const id = wgslIdent(name);
+  const posBuf = instancedArray(posArr, 'vec4').setName(`${id}_pos`);
+  const velBuf = instancedArray(velArr, 'vec4').setName(`${id}_vel`);
 
   const uDt = uniform(0.016);
   const uTime = uniform(0.0);
@@ -262,7 +269,7 @@ export function createComputeAirField({
 
     posBuf.element(instanceIndex).assign(vec4(wx, wy, wz, p.w));
     velBuf.element(instanceIndex).assign(vec4(nextV, v.w));
-  })().compute(count).setName(`${name}_compute`);
+  })().compute(count).setName(`${id}_compute`);
 
   const mat = new NodeMaterial();
   Object.assign(mat, {
@@ -383,7 +390,7 @@ export function stepPlumesCPU(state, params) {
  */
 export function createComputePlumes({
   renderer,
-  name = 'compute-plumes',
+  name = 'compute_plumes',
   emitters,
   wind = { x: 1, z: 0 },
   windSpeed = 3.2,
@@ -447,11 +454,12 @@ export function createComputePlumes({
     extraArr[i * 4 + 3] = 0.0;
   }
 
-  const posBuf = instancedArray(posArr, 'vec4').setName(`${name}_pos`);
-  const velBuf = instancedArray(velArr, 'vec4').setName(`${name}_vel`);
-  const originBuf = instancedArray(originArr, 'vec4').setName(`${name}_origin`);
-  const metaBuf = instancedArray(metaArr, 'vec4').setName(`${name}_meta`);
-  const extraBuf = instancedArray(extraArr, 'vec4').setName(`${name}_extra`);
+  const id = wgslIdent(name);
+  const posBuf = instancedArray(posArr, 'vec4').setName(`${id}_pos`);
+  const velBuf = instancedArray(velArr, 'vec4').setName(`${id}_vel`);
+  const originBuf = instancedArray(originArr, 'vec4').setName(`${id}_origin`);
+  const metaBuf = instancedArray(metaArr, 'vec4').setName(`${id}_meta`);
+  const extraBuf = instancedArray(extraArr, 'vec4').setName(`${id}_extra`);
 
   const uDt = uniform(0.016);
   const uTime = uniform(0.0);
@@ -524,7 +532,7 @@ export function createComputePlumes({
 
     posBuf.element(instanceIndex).assign(p);
     velBuf.element(instanceIndex).assign(v);
-  })().compute(count).setName(`${name}_compute`);
+  })().compute(count).setName(`${id}_compute`);
 
   const mat = new NodeMaterial();
   Object.assign(mat, {
@@ -635,7 +643,7 @@ export function stepVortexCPU(state, params) {
  */
 export function createComputeVortex({
   renderer,
-  name = 'compute-vortex',
+  name = 'compute_vortex',
   count = 1400,
   wind = { x: 1, z: 0 },
   flare = 9.0,
@@ -656,8 +664,9 @@ export function createComputeVortex({
     seedArr[i * 4 + 3] = 0.08 + rng() * 0.12;
   }
 
-  const posBuf = instancedArray(posArr, 'vec4').setName(`${name}_pos`);
-  const seedBuf = instancedArray(seedArr, 'vec4').setName(`${name}_seed`);
+  const id = wgslIdent(name);
+  const posBuf = instancedArray(posArr, 'vec4').setName(`${id}_pos`);
+  const seedBuf = instancedArray(seedArr, 'vec4').setName(`${id}_seed`);
 
   const uDt = uniform(0.016);
   const uTime = uniform(0.0);
@@ -689,7 +698,7 @@ export function createComputeVortex({
       uCenter.z.add(sin(ang).mul(rad)).add(uWind.y.mul(l)),
       t
     ));
-  })().compute(count).setName(`${name}_compute`);
+  })().compute(count).setName(`${id}_compute`);
 
   const mat = new NodeMaterial();
   Object.assign(mat, {
@@ -803,7 +812,7 @@ export function stepBallisticCPU(state, params) {
  */
 export function createComputeBallistic({
   renderer,
-  name = 'compute-ballistic',
+  name = 'compute_ballistic',
   count = 600,
   origin = { x: 0, y: 0, z: 0 },
   floorY = 0,
@@ -848,9 +857,10 @@ export function createComputeBallistic({
     velArr[i * 4 + 3] = life;
   }
 
-  const posBuf = instancedArray(posArr, 'vec4').setName(`${name}_pos`);
-  const velBuf = instancedArray(velArr, 'vec4').setName(`${name}_vel`);
-  const seedBuf = instancedArray(seedArr, 'vec4').setName(`${name}_seed`);
+  const id = wgslIdent(name);
+  const posBuf = instancedArray(posArr, 'vec4').setName(`${id}_pos`);
+  const velBuf = instancedArray(velArr, 'vec4').setName(`${id}_vel`);
+  const seedBuf = instancedArray(seedArr, 'vec4').setName(`${id}_seed`);
 
   const uDt = uniform(0.016);
   const uTime = uniform(0.0);
@@ -915,7 +925,7 @@ export function createComputeBallistic({
 
     posBuf.element(instanceIndex).assign(p);
     velBuf.element(instanceIndex).assign(v);
-  })().compute(count).setName(`${name}_compute`);
+  })().compute(count).setName(`${id}_compute`);
 
   const mat = new NodeMaterial();
   Object.assign(mat, {

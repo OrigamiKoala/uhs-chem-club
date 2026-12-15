@@ -168,17 +168,29 @@ const MAX_VERTEX_BUFFERS = 8;
  */
 const MAX_SAMPLED_TEXTURES = 16;
 const MAX_SAMPLERS = 16;
+const MAX_UNIFORM_BUFFERS = 12;
+const MAX_STORAGE_BUFFERS = 8;
 function wgslBindingCounts(code) {
   return {
     textures: (code.match(/:\s*texture_/g) || []).length,
-    samplers: (code.match(/:\s*sampler\b|:\s*sampler_comparison\b/g) || []).length
+    samplers: (code.match(/:\s*sampler\b|:\s*sampler_comparison\b/g) || []).length,
+    uniforms: (code.match(/\bvar<uniform>/g) || []).length,
+    storage: (code.match(/\bvar<storage\b/g) || []).length
   };
+}
+function checkWgslSyntax(code, label, stage) {
+  // WGSL identifiers cannot contain hyphens (e.g. `.setName('tallow-salt-motes_pos')` -> `struct tallow-salt-motes_posStruct`).
+  const bad = code.match(/\b(struct|fn)\s+([A-Za-z_][A-Za-z0-9_]*-[A-Za-z0-9_-]*)/);
+  if (bad) fail(`${label} (${stage}) has invalid WGSL identifier "${bad[2]}" in \`${bad[0]}\` (hyphens are illegal in WGSL identifiers)`);
 }
 function checkWgslLimits(b, label) {
   for (const [stage, code] of [['vertex', b.vertexShader], ['fragment', b.fragmentShader]]) {
-    const { textures, samplers } = wgslBindingCounts(code);
+    const { textures, samplers, uniforms, storage } = wgslBindingCounts(code);
     if (textures > MAX_SAMPLED_TEXTURES) fail(`${label} binds ${textures} sampled textures in ${stage} (WebGPU default limit is ${MAX_SAMPLED_TEXTURES}): pack scalar/normal maps together`);
     if (samplers > MAX_SAMPLERS) fail(`${label} binds ${samplers} samplers in ${stage} (WebGPU default limit is ${MAX_SAMPLERS}): pack scalar/normal maps together`);
+    if (uniforms > MAX_UNIFORM_BUFFERS) fail(`${label} binds ${uniforms} uniform buffers in ${stage} (WebGPU default limit is ${MAX_UNIFORM_BUFFERS}): pack uniformArray buffers together`);
+    if (storage > MAX_STORAGE_BUFFERS) fail(`${label} binds ${storage} storage buffers in ${stage} (WebGPU default limit is ${MAX_STORAGE_BUFFERS})`);
+    checkWgslSyntax(code, label, stage);
   }
 }
 function vertexBuffers(b, object) {
@@ -871,6 +883,11 @@ async function checkComputeEffects(name) {
         cb.build();
         if (!cb.computeShader || !/@compute/.test(cb.computeShader)) {
           fail(`${name}: compute node "${cn.name}" produced no @compute WGSL`);
+        } else {
+          const { uniforms, storage } = wgslBindingCounts(cb.computeShader);
+          if (uniforms > MAX_UNIFORM_BUFFERS) fail(`${name}: compute "${cn.name}" binds ${uniforms} uniform buffers (limit ${MAX_UNIFORM_BUFFERS})`);
+          if (storage > MAX_STORAGE_BUFFERS) fail(`${name}: compute "${cn.name}" binds ${storage} storage buffers (limit ${MAX_STORAGE_BUFFERS})`);
+          checkWgslSyntax(cb.computeShader, `${name}: compute "${cn.name}"`, 'compute');
         }
         computeBuilt++;
         foundCompute++;
