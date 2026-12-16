@@ -11,7 +11,7 @@
 import * as THREE from 'three';
 import { NodeMaterial } from 'three/webgpu';
 import {
-  Fn, vec4, positionLocal, varying, normalize, cameraProjectionMatrix, modelViewMatrix, uniform, float, vec2,
+  Fn, vec4, positionLocal, varying, normalize, cameraProjectionMatrix, modelViewMatrix, uniform, renderGroup, float, vec2,
   vec3, fract, dot, floor, mix
 } from 'three/tsl';
 
@@ -51,7 +51,7 @@ export function skyMaterial(sky, { side = THREE.BackSide, depthWrite = false, to
  */
 export function uniforms(spec) {
   const out = {};
-  for (const [k, v] of Object.entries(spec)) out[k] = uniform(v);
+  for (const [k, v] of Object.entries(spec)) out[k] = uniform(v).setGroup(renderGroup);
   return out;
 }
 

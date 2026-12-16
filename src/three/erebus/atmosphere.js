@@ -30,7 +30,7 @@ import { addPatch } from '../gpu/patch.js';
 import { outputTransform } from '../gpu/renderer.js';
 import { hash127, noise127 } from '../gpu/tsl-lib.js';
 import {
-  Fn, If, reference, output, float, vec2, vec3, vec4, max, dot, mix, smoothstep, pow, exp, abs, fract, normalize,
+  Fn, If, reference, renderGroup, output, float, vec2, vec3, vec4, max, dot, mix, smoothstep, pow, exp, abs, fract, normalize,
   clamp, length, positionWorld, positionLocal, cameraPosition, cameraProjectionMatrix, cameraViewMatrix,
   screenCoordinate
 } from 'three/tsl';
@@ -165,8 +165,8 @@ export function createSkyDome(radius = 900) {
  */
 export function erebusFogNode(builder) {
   const fogObj = builder.scene.fog;
-  const fogNear = reference('near', 'float', fogObj);
-  const fogFar = reference('far', 'float', fogObj);
+  const fogNear = reference('near', 'float', fogObj).setGroup(renderGroup);
+  const fogFar = reference('far', 'float', fogObj).setGroup(renderGroup);
   const H = hazeUniforms;
   return Fn(() => {
     const rgb = output.rgb.toVar();

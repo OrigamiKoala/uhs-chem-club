@@ -231,20 +231,36 @@ export function createTallowTerrainMaterial({ crust, grit, macro, strata, tracks
   const ruts = segments(tracks?.ruts, MAX_RUTS, 3.3);
   const paths = segments(tracks?.paths, MAX_PATHS, 1.2);
   const tex = t => texture(t || BLANK);
-  const vec4s = list => uniformArray(list, 'vec4');
-  const spans4 = list => vec4s(list.map(v => new THREE.Vector4(v.x, v.y, 0, 0)));   // vec2 arrays do not pack (r174)
+  // Pack all 8 vec4 arrays (ruts, paths, contacts) into one uniformArray (1 WebGPU uniform buffer instead of 8,
+  // staying well within WebGPU's 12 maxUniformBuffersPerShaderStage limit alongside cover + frame uniforms).
+  const OFF_RUTS = 0;
+  const OFF_RUT_BOX = OFF_RUTS + MAX_RUTS;
+  const OFF_RUT_SPAN = OFF_RUT_BOX + MAX_TRACK_LINES;
+  const OFF_PATHS = OFF_RUT_SPAN + MAX_TRACK_LINES;
+  const OFF_PATH_BOX = OFF_PATHS + MAX_PATHS;
+  const OFF_PATH_SPAN = OFF_PATH_BOX + MAX_TRACK_LINES;
+  const OFF_CONTACT_BOX = OFF_PATH_SPAN + MAX_TRACK_LINES;
+  const OFF_CONTACT_CIRC = OFF_CONTACT_BOX + MAX_CONTACT_BOXES;
+  const spanV4 = list => list.map(v => new THREE.Vector4(v.x, v.y, 0, 0));
+  const contactBoxes = Array.from({ length: MAX_CONTACT_BOXES }, () => new THREE.Vector4());
+  const contactCircs = Array.from({ length: MAX_CONTACT_CIRCLES }, () => new THREE.Vector4());
+  const packed = [
+    ...ruts.list,
+    ...ruts.boxes,
+    ...spanV4(ruts.spans),
+    ...paths.list,
+    ...paths.boxes,
+    ...spanV4(paths.spans),
+    ...contactBoxes,
+    ...contactCircs
+  ];
   // TSL nodes, `.value` as before (`setTallowGrain` and `setTallowContacts` write them).
   const uniforms = {
     uGrit: tex(grit),
     uMacro: tex(macro),
     uStrata: tex(strata),
-    uRuts: vec4s(ruts.list),
-    uRutBox: vec4s(ruts.boxes),
-    uRutSpan: spans4(ruts.spans),
+    uTerrainData: uniformArray(packed, 'vec4'),
     uRutLines: uniform(ruts.lineN, 'int'),
-    uPaths: vec4s(paths.list),
-    uPathBox: vec4s(paths.boxes),
-    uPathSpan: spans4(paths.spans),
     uPathLines: uniform(paths.lineN, 'int'),
     // The crystal grain at the player's feet: the procedural grit normal and a neutral grey until the
     // photographed pack lands, then the photo's normal and its high-passed luminance (`setTallowGrain`).
@@ -253,9 +269,9 @@ export function createTallowTerrainMaterial({ crust, grit, macro, strata, tracks
     uGrainK: uniform(0.0),
     uGritK: uniform(0.35),
     // Contact occlusion: the ground darkens toward the foot of every building and round structure.
-    uContactBox: vec4s(Array.from({ length: MAX_CONTACT_BOXES }, () => new THREE.Vector4())),
+    uContactBox: { array: contactBoxes },
     uContactN: uniform(0, 'int'),
-    uContactCirc: vec4s(Array.from({ length: MAX_CONTACT_CIRCLES }, () => new THREE.Vector4())),
+    uContactCirc: { array: contactCircs },
     uContactCN: uniform(0, 'int')
   };
   mat.userData.terrainUniforms = uniforms;
@@ -298,7 +314,7 @@ export function createTallowTerrainMaterial({ crust, grit, macro, strata, tracks
     const occ = float(0.0).toVar('gOcc');
     Loop(MAX_CONTACT_BOXES, ({ i }) => {
       If(i.lessThan(U.uContactN), () => {
-        const bx = U.uContactBox.element(i).toVar();
+        const bx = U.uTerrainData.element(i.add(OFF_CONTACT_BOX)).toVar();
         const q = abs(vTW.xz.sub(bx.xy)).sub(bx.zw).toVar();
         const d = max(length(max(q, 0.0)).add(min(max(q.x, q.y), 0.0)), 0.0).toVar();
         occ.assign(max(occ, max(exp(d.negate().div(0.3)), exp(d.negate().div(1.6)).mul(0.6))));
@@ -306,7 +322,7 @@ export function createTallowTerrainMaterial({ crust, grit, macro, strata, tracks
     });
     Loop(MAX_CONTACT_CIRCLES, ({ i }) => {
       If(i.lessThan(U.uContactCN), () => {
-        const c = U.uContactCirc.element(i).toVar();
+        const c = U.uTerrainData.element(i.add(OFF_CONTACT_CIRC)).toVar();
         const d = max(distance(vTW.xz, c.xy).sub(c.z), 0.0).toVar();
         occ.assign(max(occ, max(exp(d.negate().div(0.3)), exp(d.negate().div(c.z.mul(0.15).add(0.6))).mul(0.6)).mul(c.w)));
       });
@@ -324,12 +340,12 @@ export function createTallowTerrainMaterial({ crust, grit, macro, strata, tracks
     const gPath = float(0.0).toVar('gPath');
     const inBox = bb => vTW.x.greaterThanEqual(bb.x).and(vTW.z.greaterThanEqual(bb.y)).and(vTW.x.lessThanEqual(bb.z)).and(vTW.z.lessThanEqual(bb.w));
     Loop(MAX_TRACK_LINES, ({ i: l }) => {
-      If(l.lessThan(U.uRutLines).and(inBox(U.uRutBox.element(l))), () => {
-        const span = U.uRutSpan.element(l).toVar();
+      If(l.lessThan(U.uRutLines).and(inBox(U.uTerrainData.element(l.add(OFF_RUT_BOX)))), () => {
+        const span = U.uTerrainData.element(l.add(OFF_RUT_SPAN)).toVar();
         const s0 = int(span.x).toVar();
         const s1 = int(span.y).toVar();
         Loop({ start: s0, end: s1, type: 'int', name: 'ri' }, ({ ri }) => {
-          const sg = gSeg(vTW.xz, U.uRuts.element(ri));
+          const sg = gSeg(vTW.xz, U.uTerrainData.element(ri));
           If(sg.d.lessThanEqual(3.2), () => {
             // Wheels wander; so do the ruts they leave.
             const wob = gN(vec2(sg.along.mul(0.07), float(ri).mul(3.1))).sub(0.5).mul(0.9).toVar();
@@ -344,12 +360,12 @@ export function createTallowTerrainMaterial({ crust, grit, macro, strata, tracks
       });
     });
     Loop(MAX_TRACK_LINES, ({ i: l }) => {
-      If(l.lessThan(U.uPathLines).and(inBox(U.uPathBox.element(l))), () => {
-        const span = U.uPathSpan.element(l).toVar();
+      If(l.lessThan(U.uPathLines).and(inBox(U.uTerrainData.element(l.add(OFF_PATH_BOX)))), () => {
+        const span = U.uTerrainData.element(l.add(OFF_PATH_SPAN)).toVar();
         const s0 = int(span.x).toVar();
         const s1 = int(span.y).toVar();
         Loop({ start: s0, end: s1, type: 'int', name: 'pi' }, ({ pi }) => {
-          const sg = gSeg(vTW.xz, U.uPaths.element(pi));
+          const sg = gSeg(vTW.xz, U.uTerrainData.element(pi.add(OFF_PATHS)));
           // A path is its segment, not the whole line it lies on: past 1.1 m
           // (half-width and wobble) nothing is drawn.
           If(sg.d.lessThanEqual(1.1), () => {

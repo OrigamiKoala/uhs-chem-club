@@ -50,6 +50,8 @@ export function patchEmberGround(mat) {
   const lumOf = c => 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
   const boxes = Array.from({ length: MAX_CONTACT_BOXES }, () => new THREE.Vector4());
   const circs = Array.from({ length: MAX_CONTACT_CIRCLES }, () => new THREE.Vector4());
+  // Pack contact boxes and circles into one vec4 uniformArray (1 WebGPU uniform buffer instead of 2).
+  const uContactData = uniformArray([...boxes, ...circs], 'vec4');
   const u = {
     uEGOn: uniform(0),
     uCinderAlb: texture(grey), uCinderNor: texture(flat), uCinderArm: texture(arm),
@@ -59,8 +61,9 @@ export function patchEmberGround(mat) {
     // Divide each photograph by its luminance mean, keeping its own hue (red cinder grains stay red).
     uCinderGain: uniform(1 / lumOf(GROUND_MEAN.cinder)),
     uBasaltGain: uniform(1 / lumOf(GROUND_MEAN.basalt)),
-    uContactBox: uniformArray(boxes, 'vec4'),
-    uContactCirc: uniformArray(circs, 'vec4'),
+    uContactData,
+    uContactBox: { array: boxes },
+    uContactCirc: { array: circs },
     uContactN: uniform(0, 'int'),
     uContactCN: uniform(0, 'int')
   };
@@ -71,7 +74,7 @@ export function patchEmberGround(mat) {
     const c = float(0.0).toVar();
     Loop(MAX_CONTACT_BOXES, ({ i }) => {
       If(i.lessThan(u.uContactN), () => {
-        const b = u.uContactBox.element(i).toVar();
+        const b = u.uContactData.element(i).toVar();
         const d = abs(p.xz.sub(b.xy)).sub(b.zw).toVar();
         const out = length(max(d, 0.0)).add(min(max(d.x, d.y), 0.0));
         c.assign(max(c, float(1.0).sub(smoothstep(0.0, 1.6, max(out, 0.0)))));
@@ -79,7 +82,7 @@ export function patchEmberGround(mat) {
     });
     Loop(MAX_CONTACT_CIRCLES, ({ i }) => {
       If(i.lessThan(u.uContactCN), () => {
-        const k = u.uContactCirc.element(i).toVar();
+        const k = u.uContactData.element(i.add(MAX_CONTACT_BOXES)).toVar();
         const d = length(p.xz.sub(k.xy)).sub(k.z);
         c.assign(max(c, float(1.0).sub(smoothstep(0.0, k.z.mul(0.25).add(1.2), max(d, 0.0))).mul(k.w)));
       });

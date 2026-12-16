@@ -30,7 +30,7 @@ import { skyMaterial, uniforms, fbm } from '../gpu/sky.js';
 import { addPatch } from '../gpu/patch.js';
 import { outputTransform } from '../gpu/renderer.js';
 import {
-  Fn, If, Loop, reference, output, float, vec2, vec3, vec4, max, dot, mix, smoothstep, pow, exp, abs, sin, cos,
+  Fn, If, Loop, reference, renderGroup, output, float, vec2, vec3, vec4, max, dot, mix, smoothstep, pow, exp, abs, sin, cos,
   atan, acos, fract, floor, normalize, clamp, step, fwidth, length, positionWorld, positionLocal, cameraPosition,
   cameraProjectionMatrix, cameraViewMatrix, screenCoordinate
 } from 'three/tsl';
@@ -257,8 +257,8 @@ export function createTallowSkyDome(radius = 900) {
  */
 export function tallowFogNode(builder, before = null) {
   const fogObj = builder.scene.fog;
-  const fogNear = reference('near', 'float', fogObj);
-  const fogFar = reference('far', 'float', fogObj);
+  const fogNear = reference('near', 'float', fogObj).setGroup(renderGroup);
+  const fogFar = reference('far', 'float', fogObj).setGroup(renderGroup);
   const H = tallowHazeUniforms;
   return Fn(() => {
     const rgb = output.rgb.toVar();

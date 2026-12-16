@@ -20,20 +20,23 @@ let coverCount = 0;
 export function createCover(count = 8, fall = 1.4) {
   const coverId = String(++coverCount); // every material under this mask reads the same nodes
   const far = v => new THREE.Vector4(v, v, v, 0);
-  // Each box as two vec4s: its low corner with its round radius in w (0 for a square room), and its high corner.
-  // (vec4 because r174 packs arrays of vec4 and vec3 alike, but not arrays of floats.)
+  // Each box as two vec4s packed into one uniformArray (1 WebGPU uniform buffer instead of 2):
+  // [0..count) low corners (with round radius in w), [count..2*count) high corners.
+  const packed = [
+    ...Array.from({ length: count }, () => far(1e6)),
+    ...Array.from({ length: count }, () => far(-1e6))
+  ];
   const uniforms = {
-    uCoverLo: { value: Array.from({ length: count }, () => far(1e6)) },
-    uCoverHi: { value: Array.from({ length: count }, () => far(-1e6)) },
+    uCoverLo: { value: packed.slice(0, count) },
+    uCoverHi: { value: packed.slice(count) },
     uCoverFall: uniform(fall)
   };
-  const lo = uniformArray(uniforms.uCoverLo.value, 'vec4');
-  const hi = uniformArray(uniforms.uCoverHi.value, 'vec4');
+  const coverData = uniformArray(packed, 'vec4');
   const coverAt = Fn(([p]) => {
     const c = float(0.0).toVar();
     Loop(count, ({ i }) => {
-      const l = lo.element(i).toVar();
-      const h = hi.element(i).toVar();
+      const l = coverData.element(i).toVar();
+      const h = coverData.element(i.add(count)).toVar();
       const d = max(max(l.xyz.sub(p), p.sub(h.xyz)), 0.0).toVar();
       // A round room (w > 0, its radius): the mask is the upright cylinder of that radius in the box, so the outside of a
       // round wall, which a square box's corners would reach, keeps the sun and the sky.

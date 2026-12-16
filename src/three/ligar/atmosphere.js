@@ -33,7 +33,7 @@ import { skyMaterial, uniforms, fbm } from '../gpu/sky.js';
 import { addPatch } from '../gpu/patch.js';
 import { outputTransform } from '../gpu/renderer.js';
 import {
-  Fn, If, Loop, uniform, uniformArray, reference, output, float, vec2, vec3, vec4, max, dot, mix, smoothstep, pow,
+  Fn, If, Loop, uniform, uniformArray, reference, renderGroup, output, float, vec2, vec3, vec4, max, dot, mix, smoothstep, pow,
   exp, abs, sin, cos, atan, fract, floor, normalize, clamp, cross, step, fwidth, length, all, greaterThanEqual,
   lessThanEqual, positionWorld, positionLocal, cameraPosition, cameraProjectionMatrix, cameraViewMatrix,
   screenCoordinate
@@ -327,8 +327,8 @@ export function createLigarSkyDome(radius = 900) {
  */
 export function ligarFogNode(builder) {
   const fogObj = builder.scene.fog;
-  const fogNear = reference('near', 'float', fogObj);
-  const fogFar = reference('far', 'float', fogObj);
+  const fogNear = reference('near', 'float', fogObj).setGroup(renderGroup);
+  const fogFar = reference('far', 'float', fogObj).setGroup(renderGroup);
   const H = ligarHazeUniforms;
   return Fn(() => {
     const lV = positionWorld.sub(cameraPosition).toVar();
@@ -359,21 +359,27 @@ export function ligarFogNode(builder) {
 export const COVER_PER_HILL = 8;
 export const COVER_HILLS = 2;
 const COVER_N = COVER_PER_HILL * COVER_HILLS;
-const far = v => new THREE.Vector3(v, v, v);
+const far = v => new THREE.Vector4(v, v, v, 0);
+
+// Pack all 4 cover arrays into one vec4 uniformArray (1 WebGPU uniform buffer instead of 4).
+const COVER_HI_OFF = COVER_N;
+const COVER_HILL_LO_OFF = COVER_N * 2;
+const COVER_HILL_HI_OFF = COVER_HILL_LO_OFF + COVER_HILLS;
+const coverPacked = [
+  ...Array.from({ length: COVER_N }, () => far(1e6)),
+  ...Array.from({ length: COVER_N }, () => far(-1e6)),
+  ...Array.from({ length: COVER_HILLS }, () => far(1e6)),
+  ...Array.from({ length: COVER_HILLS }, () => far(-1e6))
+];
 
 export const ligarCoverUniforms = {
-  uCoverLo: { value: Array.from({ length: COVER_N }, () => far(1e6)) },
-  uCoverHi: { value: Array.from({ length: COVER_N }, () => far(-1e6)) },
-  uCoverHillLo: { value: Array.from({ length: COVER_HILLS }, () => far(1e6)) },
-  uCoverHillHi: { value: Array.from({ length: COVER_HILLS }, () => far(-1e6)) },
+  uCoverLo: { value: coverPacked.slice(0, COVER_N) },
+  uCoverHi: { value: coverPacked.slice(COVER_HI_OFF, COVER_HILL_LO_OFF) },
+  uCoverHillLo: { value: coverPacked.slice(COVER_HILL_LO_OFF, COVER_HILL_HI_OFF) },
+  uCoverHillHi: { value: coverPacked.slice(COVER_HILL_HI_OFF) },
   uCoverFall: uniform(1.3)
 };
-const coverArr = {
-  lo: uniformArray(ligarCoverUniforms.uCoverLo.value, 'vec3'),
-  hi: uniformArray(ligarCoverUniforms.uCoverHi.value, 'vec3'),
-  hillLo: uniformArray(ligarCoverUniforms.uCoverHillLo.value, 'vec3'),
-  hillHi: uniformArray(ligarCoverUniforms.uCoverHillHi.value, 'vec3')
-};
+const coverData = uniformArray(coverPacked, 'vec4');
 
 /**
  * Give the mask the workings' boxes, one list per hill: `[{ min: [x, y, z], max: [x, y, z] }, ...]`.
@@ -381,15 +387,15 @@ const coverArr = {
  */
 export function setLigarCover(perHill) {
   const C = ligarCoverUniforms;
-  C.uCoverLo.value.forEach(v => v.setScalar(1e6));
-  C.uCoverHi.value.forEach(v => v.setScalar(-1e6));
-  C.uCoverHillLo.value.forEach(v => v.setScalar(1e6));
-  C.uCoverHillHi.value.forEach(v => v.setScalar(-1e6));
+  C.uCoverLo.value.forEach(v => v.set(1e6, 1e6, 1e6, 0));
+  C.uCoverHi.value.forEach(v => v.set(-1e6, -1e6, -1e6, 0));
+  C.uCoverHillLo.value.forEach(v => v.set(1e6, 1e6, 1e6, 0));
+  C.uCoverHillHi.value.forEach(v => v.set(-1e6, -1e6, -1e6, 0));
   perHill.slice(0, COVER_HILLS).forEach((boxes, h) => {
     if (boxes.length > COVER_PER_HILL) throw new Error(`a hill has ${boxes.length} roofed workings; the cover mask holds ${COVER_PER_HILL}`);
     boxes.forEach((b, i) => {
-      C.uCoverLo.value[h * COVER_PER_HILL + i].set(...b.min);
-      C.uCoverHi.value[h * COVER_PER_HILL + i].set(...b.max);
+      C.uCoverLo.value[h * COVER_PER_HILL + i].set(b.min[0], b.min[1], b.min[2], 0);
+      C.uCoverHi.value[h * COVER_PER_HILL + i].set(b.max[0], b.max[1], b.max[2], 0);
       C.uCoverHillLo.value[h].min(C.uCoverLo.value[h * COVER_PER_HILL + i]);
       C.uCoverHillHi.value[h].max(C.uCoverHi.value[h * COVER_PER_HILL + i]);
     });
@@ -404,11 +410,12 @@ export function setLigarCover(perHill) {
 export const ligarCover = Fn(([p]) => {
   const c = float(0.0).toVar();
   Loop(COVER_HILLS, ({ i: h }) => {
-    const inHill = all(greaterThanEqual(p, coverArr.hillLo.element(h))).and(all(lessThanEqual(p, coverArr.hillHi.element(h))));
+    const inHill = all(greaterThanEqual(p, coverData.element(h.add(COVER_HILL_LO_OFF)).xyz))
+      .and(all(lessThanEqual(p, coverData.element(h.add(COVER_HILL_HI_OFF)).xyz)));
     If(inHill, () => {
       Loop(COVER_PER_HILL, ({ i }) => {
         const k = h.mul(COVER_PER_HILL).add(i);
-        const dd = max(max(coverArr.lo.element(k).sub(p), p.sub(coverArr.hi.element(k))), 0.0);
+        const dd = max(max(coverData.element(k).xyz.sub(p), p.sub(coverData.element(k.add(COVER_HI_OFF)).xyz)), 0.0);
         c.assign(max(c, float(1.0).sub(smoothstep(0.0, ligarCoverUniforms.uCoverFall, length(dd)))));
       });
     });

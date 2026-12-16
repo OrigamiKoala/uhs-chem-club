@@ -31,7 +31,7 @@
 import * as THREE from 'three';
 import { RenderTarget, MeshBasicNodeMaterial } from 'three/webgpu';
 import {
-  Fn, If, float, vec2, vec3, vec4, uniform, texture, positionWorld, select, clamp, max, min, floor, sqrt, mix, dot, faceDirection,
+  Fn, If, float, vec2, vec3, vec4, uniform, renderGroup, texture, positionWorld, select, clamp, max, min, floor, sqrt, mix, dot, faceDirection,
   screenCoordinate, fract, cos, sin
 } from 'three/tsl';
 import { addPatch, hasPatch } from '../gpu/patch.js';
@@ -46,7 +46,7 @@ import {
  * The turn of the sun maps' taps: x is 1 while TRAA is drawing (the stage sets it each frame, `setSunNoise`), y the
  * frame's step. One node for every bake, so it never splits a shared build.
  */
-const SUN_NOISE = uniform(new THREE.Vector2(0, 0));
+const SUN_NOISE = uniform(new THREE.Vector2(0, 0)).setGroup(renderGroup);
 export function setSunNoise(/* on, frame */) {
   // Keep the 4-tap 2x2 hardware PCF diamond at a fixed angle (zero per-frame rotation noise):
   // rotating the shadow taps per frame shimmered along shadow edges during camera motion under TRAA.
@@ -96,22 +96,22 @@ export function installBake(world, renderer, key, { mapSize = 2048, check = fals
   const sq = S.maxX - S.minX;
   const bakeId = String(++bakeCount); // every material lit by this bake reads these same nodes (gpu/patch.js, share)
   const U = {
-    matrix: uniform(new THREE.Matrix4()),
-    on: uniform(0),           // 1 once the static map is drawn
-    zFlip: uniform(renderer.coordinateSystem === THREE.WebGPUCoordinateSystem ? 1 : 0),
-    texel: uniform(sq / mapSize),
-    lmScale: uniform(new THREE.Vector2(1 / sq, 1 / (S.maxZ - S.minZ))),
-    lmOrigin: uniform(new THREE.Vector2(S.minX, S.minZ))
+    matrix: uniform(new THREE.Matrix4()).setGroup(renderGroup),
+    on: uniform(0).setGroup(renderGroup), // 1 once the static map is drawn
+    zFlip: uniform(renderer.coordinateSystem === THREE.WebGPUCoordinateSystem ? 1 : 0).setGroup(renderGroup),
+    texel: uniform(sq / mapSize).setGroup(renderGroup),
+    lmScale: uniform(new THREE.Vector2(1 / sq, 1 / (S.maxZ - S.minZ))).setGroup(renderGroup),
+    lmOrigin: uniform(new THREE.Vector2(S.minX, S.minZ)).setGroup(renderGroup)
   };
   const rt = depthTarget(renderer, mapSize);
   const depthNode = texture(rt.depthTexture);
   // The near map: the same static casters, sharp, in a disc round the player (see `followNear`).
   const NR = {
-    matrix: uniform(new THREE.Matrix4()),
-    on: uniform(0),
-    texel: uniform(0.1),
-    centre: uniform(new THREE.Vector2()),
-    radius: uniform(0)
+    matrix: uniform(new THREE.Matrix4()).setGroup(renderGroup),
+    on: uniform(0).setGroup(renderGroup),
+    texel: uniform(0.1).setGroup(renderGroup),
+    centre: uniform(new THREE.Vector2()).setGroup(renderGroup),
+    radius: uniform(0).setGroup(renderGroup)
   };
   const nearRt = depthTarget(renderer, mapSize);
   const nearDepthNode = texture(nearRt.depthTexture);
@@ -119,12 +119,12 @@ export function installBake(world, renderer, key, { mapSize = 2048, check = fals
   // The probe grid: until it loads (`P.on` 0) every material reads 1.
   const hasProbes = PROBE_WORLDS.includes(key);
   const P = {
-    on: uniform(0),
-    origin: uniform(new THREE.Vector2(S.minX, S.minZ)),
-    size: uniform(new THREE.Vector2(sq, S.maxZ - S.minZ)),
-    hMin: uniform(0),
-    hRange: uniform(1),
-    tiltCap: uniform(-1) // under 0: no cap, unless the manifest names one (probes.js, PROBE_TILT_CAP)
+    on: uniform(0).setGroup(renderGroup),
+    origin: uniform(new THREE.Vector2(S.minX, S.minZ)).setGroup(renderGroup),
+    size: uniform(new THREE.Vector2(sq, S.maxZ - S.minZ)).setGroup(renderGroup),
+    hMin: uniform(0).setGroup(renderGroup),
+    hRange: uniform(1).setGroup(renderGroup),
+    tiltCap: uniform(-1).setGroup(renderGroup) // under 0: no cap, unless the manifest names one (probes.js, PROBE_TILT_CAP)
   };
   const probeTexture = texture(neutralTexture([128, 128, 128, 255]));
 

@@ -52,30 +52,32 @@ const AXIS = { x: 0, y: 1, z: 2 };
 let coverCount = 0;
 export function makeCover({ sun, boxes = [], openings = [], fall = 0.5, push = 0.6, soft = 0.35 } = {}) {
   const coverId = String(++coverCount); // every material masked by this cover holds the same uniform nodes
-  const v3 = n => Array.from({ length: n }, () => new THREE.Vector3());
   const v4 = n => Array.from({ length: n }, () => new THREE.Vector4());
+  // Pack all 6 cover arrays into one vec4 uniformArray (1 WebGPU uniform buffer instead of 6, keeping
+  // fragment shaders well within WebGPU's 12 maxUniformBuffersPerShaderStage limit).
+  // Layout: [0..COVER_BOXES) lo, [COVER_BOXES..2*COVER_BOXES) hi,
+  //         [OPEN_BASE..+8) openA, [+8..+16) openR, [+16..+24) openLo, [+24..+32) openHi.
+  const HI_OFF = COVER_BOXES;
+  const OPEN_A_OFF = COVER_BOXES * 2;
+  const OPEN_R_OFF = OPEN_A_OFF + COVER_OPENINGS;
+  const OPEN_LO_OFF = OPEN_R_OFF + COVER_OPENINGS;
+  const OPEN_HI_OFF = OPEN_LO_OFF + COVER_OPENINGS;
+  const packed = v4(OPEN_HI_OFF + COVER_OPENINGS);
   const uniforms = {
-    uCvLo: { value: v4(COVER_BOXES) },           // a box's low corner, and in .w the fraction of the sky it keeps
-    uCvHi: { value: v3(COVER_BOXES) },
+    uCvLo: { value: packed.slice(0, COVER_BOXES) },           // a box's low corner, and in .w the fraction of the sky it keeps
+    uCvHi: { value: packed.slice(HI_OFF, OPEN_A_OFF) },
     uCvBoundLo: uniform(new THREE.Vector3()),
     uCvBoundHi: uniform(new THREE.Vector3()),
     uCvFall: uniform(fall),
     uCvPush: uniform(push),
     uCvSoft: uniform(soft),
     uCvSun: uniform((sun || new THREE.Vector3(0, 1, 0)).clone().normalize()),
-    uCvOpenA: { value: v4(COVER_OPENINGS) },     // axis, plane, -, on
-    uCvOpenR: { value: v4(COVER_OPENINGS) },     // lo.u, lo.v, hi.u, hi.v
-    uCvOpenLo: { value: v3(COVER_OPENINGS) },    // where its light may land
-    uCvOpenHi: { value: v3(COVER_OPENINGS) }
+    uCvOpenA: { value: packed.slice(OPEN_A_OFF, OPEN_R_OFF) },     // axis, plane, -, on
+    uCvOpenR: { value: packed.slice(OPEN_R_OFF, OPEN_LO_OFF) },    // lo.u, lo.v, hi.u, hi.v
+    uCvOpenLo: { value: packed.slice(OPEN_LO_OFF, OPEN_HI_OFF) },  // where its light may land
+    uCvOpenHi: { value: packed.slice(OPEN_HI_OFF) }
   };
-  const arr = {
-    lo: uniformArray(uniforms.uCvLo.value, 'vec4'),
-    hi: uniformArray(uniforms.uCvHi.value, 'vec3'),
-    openA: uniformArray(uniforms.uCvOpenA.value, 'vec4'),
-    openR: uniformArray(uniforms.uCvOpenR.value, 'vec4'),
-    openLo: uniformArray(uniforms.uCvOpenLo.value, 'vec3'),
-    openHi: uniformArray(uniforms.uCvOpenHi.value, 'vec3')
-  };
+  const cvData = uniformArray(packed, 'vec4');
 
   function set(nextBoxes, nextOpenings = []) {
     if (nextBoxes.length > COVER_BOXES) throw new Error(`${nextBoxes.length} roofed spaces; the cover mask holds ${COVER_BOXES}`);
@@ -84,8 +86,8 @@ export function makeCover({ sun, boxes = [], openings = [], fall = 0.5, push = 0
     U.uCvBoundHi.value.setScalar(-1e6);
     for (let i = 0; i < COVER_BOXES; i++) {
       const b = nextBoxes[i];
-      if (b) { U.uCvLo.value[i].set(b.min[0], b.min[1], b.min[2], b.sky ?? 0); U.uCvHi.value[i].set(...b.max); } else { U.uCvLo.value[i].set(1e6, 1e6, 1e6, 0); U.uCvHi.value[i].setScalar(-1e6); }
-      if (b) { U.uCvBoundLo.value.min(new THREE.Vector3(...b.min)); U.uCvBoundHi.value.max(U.uCvHi.value[i]); }
+      if (b) { U.uCvLo.value[i].set(b.min[0], b.min[1], b.min[2], b.sky ?? 0); U.uCvHi.value[i].set(b.max[0], b.max[1], b.max[2], 0); } else { U.uCvLo.value[i].set(1e6, 1e6, 1e6, 0); U.uCvHi.value[i].set(-1e6, -1e6, -1e6, 0); }
+      if (b) { U.uCvBoundLo.value.min(new THREE.Vector3(...b.min)); U.uCvBoundHi.value.max(new THREE.Vector3(...b.max)); }
     }
     if (nextBoxes.length) {
       U.uCvBoundLo.value.subScalar(U.uCvFall.value + U.uCvPush.value);
@@ -96,8 +98,8 @@ export function makeCover({ sun, boxes = [], openings = [], fall = 0.5, push = 0
       if (!o) { U.uCvOpenA.value[j].set(0, 0, 0, 0); continue; }
       U.uCvOpenA.value[j].set(AXIS[o.axis], o.at, 0, 1);
       U.uCvOpenR.value[j].set(o.lo[0], o.lo[1], o.hi[0], o.hi[1]);
-      U.uCvOpenLo.value[j].set(...o.reach.min);
-      U.uCvOpenHi.value[j].set(...o.reach.max);
+      U.uCvOpenLo.value[j].set(o.reach.min[0], o.reach.min[1], o.reach.min[2], 0);
+      U.uCvOpenHi.value[j].set(o.reach.max[0], o.reach.max[1], o.reach.max[2], 0);
     }
     state.boxes = nextBoxes;
     state.openings = nextOpenings;
@@ -112,16 +114,16 @@ export function makeCover({ sun, boxes = [], openings = [], fall = 0.5, push = 0
       const cvC = float(0.0).toVar();
       const cvKeep = float(0.0).toVar();
       Loop(COVER_BOXES, ({ i }) => {
-        const lo = arr.lo.element(i);
-        const cvD = max(max(lo.xyz.sub(cvP), cvP.sub(arr.hi.element(i))), 0.0);
+        const lo = cvData.element(i);
+        const cvD = max(max(lo.xyz.sub(cvP), cvP.sub(cvData.element(i.add(HI_OFF)).xyz)), 0.0);
         const cvIn = float(1.0).sub(smoothstep(0.0, U.uCvFall, length(cvD)));
         If(cvIn.greaterThan(cvC), () => { cvC.assign(cvIn); cvKeep.assign(lo.w); });
       });
       If(cvC.greaterThan(0.0), () => {
         const cvShaft = float(0.0).toVar();
         Loop(COVER_OPENINGS, ({ i }) => {
-          const A = arr.openA.element(i);
-          const reachIn = all(greaterThanEqual(cvP, arr.openLo.element(i))).and(all(lessThanEqual(cvP, arr.openHi.element(i))));
+          const A = cvData.element(i.add(OPEN_A_OFF));
+          const reachIn = all(greaterThanEqual(cvP, cvData.element(i.add(OPEN_LO_OFF)).xyz)).and(all(lessThanEqual(cvP, cvData.element(i.add(OPEN_HI_OFF)).xyz)));
           If(A.w.greaterThanEqual(0.5).and(reachIn), () => {
             const ax = A.x;
             const cvAlong = select(ax.lessThan(0.5), U.uCvSun.x, select(ax.lessThan(1.5), U.uCvSun.y, U.uCvSun.z));
@@ -131,7 +133,7 @@ export function makeCover({ sun, boxes = [], openings = [], fall = 0.5, push = 0
               If(cvT.greaterThan(0.0), () => {
                 const cvQ = cvP.add(U.uCvSun.mul(cvT));
                 const cvUV = select(ax.lessThan(0.5), cvQ.yz, select(ax.lessThan(1.5), cvQ.xz, cvQ.xy));
-                const R = arr.openR.element(i);
+                const R = cvData.element(i.add(OPEN_R_OFF));
                 const cvE = min(cvUV.sub(R.xy), R.zw.sub(cvUV));
                 cvShaft.assign(max(cvShaft, smoothstep(0.0, U.uCvSoft, min(cvE.x, cvE.y))));
               });

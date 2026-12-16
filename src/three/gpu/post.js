@@ -52,6 +52,19 @@ const AO_SAMPLES = 8;
 /** More camera movement in one frame than this is a cut, not a walk or a turn: TRAA's history is dropped. */
 const MAX_STEP_M = 1.5;
 const MAX_TURN_RAD = 0.6;
+/**
+ * 8-sample Halton(2, 3) sub-pixel jitter, scaled to +-0.25 px and halted once the camera is stationary.
+ * Three's default 32-sample +-0.5 px jitter runs forever even while standing still: on 1-2 px edges (corrugated
+ * wall ribs, trusses, wires) the 3x3 variance box in TRAANode shifts across the edge every frame, snapping history
+ * back and forth at 60 Hz, and half-res GTAO's depth gather flips across silhouette edges on the 1-frame feedback.
+ */
+const JITTER_OFFSETS = [
+  [0.5, 1 / 3], [0.25, 2 / 3], [0.75, 1 / 9], [0.125, 4 / 9],
+  [0.625, 7 / 9], [0.375, 2 / 9], [0.875, 5 / 9], [0.0625, 8 / 9]
+];
+const JITTER_SCALE = 0.5;
+/** Stationary frames to accumulate sub-pixel coverage before locking the camera projection unjittered. */
+export const JITTER_SETTLE_FRAMES = 8;
 const _pos = new THREE.Vector3();
 const _quat = new THREE.Quaternion();
 const _scl = new THREE.Vector3();
@@ -138,10 +151,12 @@ function makeChain(renderer, scene) {
 
   const aa = traa(color, depth, motion, camera);
   // Disable subpixel weight spiking (which adds up to +0.25 current-frame weight during slow motion and introduces
-  // shimmer/square patterns) and relax depthThreshold slightly so near/grazing surfaces (benches, ship walls at
-  // 0.8-2 m) do not falsely trigger disocclusion under +-0.5 px Halton jitter.
+  // shimmer/square patterns), relax depthThreshold slightly so near/grazing surfaces (benches, ship walls at
+  // 0.8-2 m) do not falsely trigger disocclusion, and lower edgeDepthDiff so distant edges (30-100 m) still
+  // classify as edges under standard perspective depth instead of rejecting history.
   aa.useSubpixelCorrection = false;
   aa.depthThreshold = 0.002;
+  aa.edgeDepthDiff = 0.0004;
   // GTAO + its blur are read only by the materials (through a plain texture), so nothing in the last draw would ask
   // for them: one texel of each, times zero, runs GTAO then the separable blur once each frame after the scene pass.
   const out = aa.add(aoPass.getTextureNode().sample(vec2(0.5)).r.mul(0.0)).add(aoBlurV.sample(vec2(0.5)).r.mul(0.0));
@@ -151,10 +166,26 @@ function makeChain(renderer, scene) {
   const quad = pipeline._quadMesh?.material;
   if (!quad) throw new Error('RenderPipeline has no output quad (three changed): post effects left off');
   quad.userData.rawOutput = true;
-  return {
+  const chain = {
     scene, camera, scenePass, aoPass, aoBlurH, aoBlurV, aa, aoOn, pipeline,
-    lastFrame: -10, lastW: 0, lastH: 0, lastPos: new THREE.Vector3(), lastQuat: new THREE.Quaternion()
+    lastFrame: -10, lastW: 0, lastH: 0, stillFrames: 0,
+    lastPos: new THREE.Vector3(), lastQuat: new THREE.Quaternion()
   };
+  // Dampen sub-pixel jitter to +-0.25 px while moving/settling and lock it off once stationary so edges and
+  // half-res GTAO never flicker like z-fighting when standing still.
+  aa.setViewOffset = function (width, height) {
+    this.camera.updateProjectionMatrix();
+    this._originalProjectionMatrix.copy(this.camera.projectionMatrix);
+    this._velocityNode?.setProjectionMatrix(this._originalProjectionMatrix);
+    if (chain.stillFrames >= JITTER_SETTLE_FRAMES) return;
+    const j = JITTER_OFFSETS[this._jitterIndex % JITTER_OFFSETS.length];
+    this.camera.setViewOffset(
+      width, height,
+      (j[0] - 0.5) * JITTER_SCALE, (j[1] - 0.5) * JITTER_SCALE,
+      width, height
+    );
+  };
+  return chain;
 }
 
 export class PostEffects {
@@ -247,11 +278,15 @@ export class PostEffects {
     c.camera.matrixWorld.decompose(_pos, _quat, _scl);
     this.renderer.getDrawingBufferSize?.(_size);
     const resized = _size.width !== c.lastW || _size.height !== c.lastH;
+    const posMoveSq = _pos.distanceToSquared(c.lastPos);
+    const turnRad = _quat.angleTo(c.lastQuat);
+    const moved = posMoveSq > 1e-8 || turnRad > 1e-5;
     const cut = c.lastFrame !== drawFrame - 1 ||
-      _pos.distanceTo(c.lastPos) > MAX_STEP_M ||
-      _quat.angleTo(c.lastQuat) > MAX_TURN_RAD;
+      posMoveSq > MAX_STEP_M * MAX_STEP_M ||
+      turnRad > MAX_TURN_RAD;
     if (cut && c.lastFrame !== drawFrame) c.aa._historyRenderTarget?.setSize(1, 1);
     c.aoOn.value = cut || resized ? 0 : 1;
+    c.stillFrames = cut || resized || moved ? 0 : Math.min((c.stillFrames || 0) + 1, JITTER_SETTLE_FRAMES);
     c.lastFrame = drawFrame;
     c.lastW = _size.width;
     c.lastH = _size.height;

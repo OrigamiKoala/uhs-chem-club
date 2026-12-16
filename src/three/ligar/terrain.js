@@ -315,13 +315,19 @@ export function createLigarTerrainMaterial({ stone, grit, gritNR, detailMacro, d
   // maps, environment and GTAO all bound alongside the terrain).
   const ruts = segments(tracks?.ruts, MAX_RUTS, 3.3);
   const tex = t => texture(t || BLANK);
+  // Pack ruts, bounding boxes, and spans into one vec4 uniformArray (1 WebGPU uniform buffer instead of 3).
+  const OFF_RUT_BOX = MAX_RUTS;
+  const OFF_RUT_SPAN = MAX_RUTS + MAX_TRACK_LINES;
+  const rutPacked = [
+    ...ruts.list,
+    ...ruts.boxes,
+    ...ruts.spans.map(v => new THREE.Vector4(v.x, v.y, 0, 0))
+  ];
   const uniforms = {
     uGritMap: tex(grit.map),
     uGritNR: tex(nrTex),
     uDetailMacro: tex(dmTex),
-    uRuts: uniformArray(ruts.list, 'vec4'),
-    uRutBox: uniformArray(ruts.boxes, 'vec4'),
-    uRutSpan: uniformArray(ruts.spans.map(v => new THREE.Vector4(v.x, v.y, 0, 0)), 'vec4'),   // vec2 arrays do not pack (r174)
+    uRutData: uniformArray(rutPacked, 'vec4'),
     uRutLines: uniform(ruts.lineN, 'int')
   };
   mat.userData.groundUniforms = Object.keys(uniforms);
@@ -401,13 +407,13 @@ export function createLigarTerrainMaterial({ stone, grit, gritNR, detailMacro, d
     const rutEdge = float(0.0).toVar('gRutEdge');
     Loop(MAX_TRACK_LINES, ({ i: l }) => {
       If(l.lessThan(uniforms.uRutLines), () => {
-        const bb = uniforms.uRutBox.element(l);
+        const bb = uniforms.uRutData.element(l.add(OFF_RUT_BOX));
         If(vGW.x.greaterThanEqual(bb.x).and(vGW.z.greaterThanEqual(bb.y)).and(vGW.x.lessThanEqual(bb.z)).and(vGW.z.lessThanEqual(bb.w)), () => {
-          const span = uniforms.uRutSpan.element(l).toVar();
+          const span = uniforms.uRutData.element(l.add(OFF_RUT_SPAN)).toVar();
           const s0 = int(span.x).toVar();
           const s1 = int(span.y).toVar();
           Loop({ start: s0, end: s1, type: 'int', name: 'ri' }, ({ ri }) => {
-            const sg = gSeg(vGW.xz, uniforms.uRuts.element(ri));
+            const sg = gSeg(vGW.xz, uniforms.uRutData.element(ri));
             If(sg.d.lessThanEqual(3.2), () => {
               const wob = gN(vec2(sg.along.mul(0.07), float(ri).mul(3.1))).sub(0.5).mul(0.9);
               const s1 = abs(abs(sg.side.add(wob)).sub(1.25)).toVar();

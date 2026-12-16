@@ -342,6 +342,13 @@ function checkScene(place, scene, camera) {
         }
         if (r === gpu) {
           checkWgslLimits(b, label);
+          if (scene.fog) {
+            for (const un of b.updateNodes) {
+              if (un.object === scene.fog && !un.group?.shared) {
+                fail(`${label}: fog reference "${un.property}" is not in renderGroup (static meshes freeze at descent fog during voyage)`);
+              }
+            }
+          }
           const k = threeKey(probe, m);
           const fp = buildFingerprint(b);
           const first = shared.get(k);
@@ -626,9 +633,10 @@ async function checkWarm(place, scene) {
  * targets than the pass has is a WebGPU validation error: the object would not draw), and the last full-screen draw
  * must copy the finished picture without tone mapping it a second time.
  */
-const { PostEffects, enterScenePass } = await import('../src/three/gpu/post.js');
+const { PostEffects, enterScenePass, JITTER_SETTLE_FRAMES } = await import('../src/three/gpu/post.js');
 // Regression check: keepHistoryHonest must follow drawn-frame cadence (not renderer.info.frame, which skips on 120 Hz
-// skipRefresh and increments inside compileAsync), must reset on real cuts, and must disable AO on a buffer resize.
+// skipRefresh and increments inside compileAsync), must reset on real cuts, must disable AO on a buffer resize, and
+// must settle TRAA jitter to zero once the camera is stationary so edges do not flicker while standing still.
 {
   let w = 1280, h = 720, resets = 0;
   const fakeR = {
@@ -640,22 +648,47 @@ const { PostEffects, enterScenePass } = await import('../src/three/gpu/post.js')
     camera: new THREE.PerspectiveCamera(),
     aoOn: { value: 0 },
     aa: { _historyRenderTarget: { setSize() { resets++; } } },
-    lastFrame: -10, lastW: 0, lastH: 0, lastPos: new THREE.Vector3(), lastQuat: new THREE.Quaternion()
+    lastFrame: -10, lastW: 0, lastH: 0, stillFrames: 0,
+    lastPos: new THREE.Vector3(), lastQuat: new THREE.Quaternion()
   };
   c.camera.updateMatrixWorld(true);
   post.keepHistoryHonest(c, 1); // first frame: cut
-  if (c.aoOn.value !== 0 || resets !== 1) fail('keepHistoryHonest did not treat first frame as a cut');
+  if (c.aoOn.value !== 0 || resets !== 1 || c.stillFrames !== 0) fail('keepHistoryHonest did not treat first frame as a cut');
   fakeR.info.frame = 3; // 120 Hz skipRefresh jumped info.frame by 2, but drawFrame advanced by 1
   c.camera.position.set(0.1, 0, 0); c.camera.updateMatrixWorld(true);
   post.keepHistoryHonest(c, 2);
-  if (c.aoOn.value !== 1 || resets !== 1) fail('keepHistoryHonest falsely cut TRAA/GTAO when renderer.info.frame jumped (120 Hz skipRefresh)');
+  if (c.aoOn.value !== 1 || resets !== 1 || c.stillFrames !== 0) fail('keepHistoryHonest falsely cut TRAA/GTAO when renderer.info.frame jumped (120 Hz skipRefresh)');
   w = 1024; h = 576; // paceResolution / resize
   post.keepHistoryHonest(c, 3);
-  if (c.aoOn.value !== 0 || resets !== 1) fail('keepHistoryHonest did not disable AO on buffer resize');
+  if (c.aoOn.value !== 0 || resets !== 1 || c.stillFrames !== 0) fail('keepHistoryHonest did not disable AO on buffer resize');
   post.keepHistoryHonest(c, 4);
-  if (c.aoOn.value !== 1) fail('keepHistoryHonest did not re-enable AO after resize');
-  post.keepHistoryHonest(c, 6); // skipped drawFrame (voyage plain draw)
-  if (c.aoOn.value !== 0 || resets !== 2) fail('keepHistoryHonest did not cut after a plain-draw interruption');
+  if (c.aoOn.value !== 1 || c.stillFrames !== 1) fail('keepHistoryHonest did not re-enable AO and advance stillFrames after resize');
+  for (let f = 5; f < 5 + JITTER_SETTLE_FRAMES; f++) post.keepHistoryHonest(c, f);
+  if (c.stillFrames !== JITTER_SETTLE_FRAMES) fail('keepHistoryHonest did not settle stillFrames while standing still');
+  c.camera.position.set(0.2, 0, 0); c.camera.updateMatrixWorld(true);
+  post.keepHistoryHonest(c, 5 + JITTER_SETTLE_FRAMES);
+  if (c.stillFrames !== 0) fail('keepHistoryHonest did not reset stillFrames when camera moved');
+  post.keepHistoryHonest(c, 7 + JITTER_SETTLE_FRAMES); // skipped drawFrame (voyage plain draw)
+  if (c.aoOn.value !== 0 || resets !== 2 || c.stillFrames !== 0) fail('keepHistoryHonest did not cut after a plain-draw interruption');
+  // Verify the real chain's setViewOffset jitters within +-0.25 px when moving and stops jittering once settled.
+  const chain = post.chainFor(new THREE.Scene());
+  if (chain) {
+    chain.aa._velocityNode = { setProjectionMatrix() {} };
+    chain.stillFrames = 0;
+    chain.aa._jitterIndex = 1;
+    chain.aa.setViewOffset(1280, 720);
+    if (!chain.camera.view || Math.abs(chain.camera.view.offsetX) > 0.251 || Math.abs(chain.camera.view.offsetY) > 0.251) {
+      fail('PostEffects TRAA setViewOffset exceeded +-0.25 px jitter while moving');
+    }
+    chain.aa.clearViewOffset();
+    chain.stillFrames = JITTER_SETTLE_FRAMES;
+    chain.aa.setViewOffset(1280, 720);
+    if (chain.camera.view !== null && chain.camera.view.enabled) {
+      fail('PostEffects TRAA setViewOffset kept jittering after camera settled (causes standing-still edge flicker)');
+    }
+    chain.aa.clearViewOffset();
+    post.dispose();
+  }
 }
 let postBuilt = 0;
 /** How many colour targets a WGSL fragment shader writes: the @location fields of the struct its main returns. */
