@@ -281,9 +281,9 @@ export const STAGES = [
     prompt: 'Order these five acids from weakest to strongest.',
     widget,
     table: phTable({
-      pieces: S7.map((c, i) => acidCard(c.id, c.acid, { x: 25 + i * 30, y: 20 }, { rows: c.rows, label: c.label, anon: true })),
-      zones: { rail: { at: { x: 85, y: 54 }, size: RAIL_SIZE, first: WEAK, last: STRONG, items: S7.map(c => c.id), start: ['x1', 'x2', 'x3', 'x4', 'x5'] } }
-    }, { w: 170, h: 72 }),
+      pieces: S7.map((c, i) => acidCard(c.id, c.acid, { x: 25 + i * 30, y: 18 }, { rows: c.rows, label: c.label, anon: true })),
+      zones: { rail: { at: { x: 85, y: 58 }, size: RAIL_SIZE, first: WEAK, last: STRONG, items: S7.map(c => c.id), start: ['x1', 'x2', 'x3', 'x4', 'x5'] } }
+    }, { w: 170, h: 76 }),
     hints: [
       'Compare the structure facts and the shaded base drawing on each card.',
       'Look at the atom holding the hydrogen, any extra oxygens, and whether the charge spreads over two oxygens.',

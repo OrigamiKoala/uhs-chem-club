@@ -25,7 +25,7 @@
 import { createRunner, stateFromScript, entryNumber } from '../../engine/stagerunner.js';
 import { session } from '../../../session.js';
 import {
-  phTable, selectorFixture, plaqueFixture, tag, pieceIn, dialValue, flaskFixture, scaleFlask, scaleMeter, buretteFixture, buretteRead, mixFixture,
+  phTable, selectorFixture, plaqueFixture, note, tag, pieceIn, dialValue, flaskFixture, scaleFlask, scaleMeter, buretteFixture, buretteRead, mixFixture,
   flaskSol, windowOf, concText, strengthText
 } from '../../table/kits/ph.js';
 import { meterPiece } from '../../table/kits/ph.js';
@@ -120,15 +120,21 @@ export const STAGES = [
   {
     id: 'p1-neutral',
     title: 'Phase 1 · The Warm Flasks',
+    choice: { slot: 'pick', options: ['p-hcl', 'p-water', 'p-naoh'] },
     prompt: 'Which flask is neutral?',
     widget,
     table: (() => {
-      const f = P1_FLASKS.map((x, i) => flaskAt(scaleFlask, `f${i + 1}`, 24 + i * 46, 1, { solute: x.solute, label: x.label, w: 42, window: 14, legend: false, lens: true, lensOnMeter: true }));
+      const f = P1_FLASKS.map((x, i) => flaskAt(scaleFlask, `f${i + 1}`, 24 + i * 46, 2, { solute: x.solute, label: x.label, w: 42, window: 14, legend: false, lens: true, lensOnMeter: true }));
       return phTable({
-        pieces: [scaleMeter('meter', { x: 160, y: 40 }, 'pH')],
-        fixtures: [...f.map(x => x.fixture), selectorFixture('pick', 'The neutral flask is', { x: 96, y: 78 }, { options: ['Hydrochloric acid', 'Water', 'Sodium hydroxide', ' '], start: 4, w: 78 })],
-        zones: { slots: f.map(x => x.slot) }
-      }, { w: 184, h: 94 });
+        pieces: [
+          scaleMeter('meter', { x: 162, y: 34 }, 'pH'),
+          tag('p-hcl', 'Hydrochloric acid', { x: 20, y: 14 }),
+          tag('p-water', 'Water', { x: 50, y: 14 }),
+          tag('p-naoh', 'Sodium hydroxide', { x: 80, y: 14 })
+        ],
+        fixtures: f.map(x => x.fixture),
+        zones: { slots: [...f.map(x => x.slot), { id: 'pick', label: 'Answer', at: { x: 112, y: 14 }, size: { w: 20, h: 12 } }] }
+      }, { w: 184, h: 68 });
     })(),
     foes: LEACH_FOE,
     encounter: {
@@ -142,10 +148,11 @@ export const STAGES = [
       'Neutral means $[\\ce{H3O+}]$ equals $[\\ce{OH-}]$, even when temperature shifts pH away from 7.'
     ],
     check(state) {
-      const v = dialValue(state.table, 'pick');
-      if (v === 4) return { ok: false, notYet: true, msg: 'Pick an option on the list.' };
-      if (v === P1_PICK) return { ok: true };
-      const f = P1_FLASKS[v - 1]; const s = p1Sol(f);
+      const c = pieceIn(state.table, 'pick');
+      if (!c) return { ok: false, notYet: true, msg: 'Choose an answer.' };
+      if (c.id === 'p-water') return { ok: true };
+      const idx = c.id === 'p-hcl' ? 0 : 2;
+      const f = P1_FLASKS[idx]; const s = p1Sol(f);
       return { ok: false, msg: `The ${f.name} flask reads ${fmt(s.pH, 2)}, with ${sci(s.h, 2)} M $\\ce{H3O+}$ and ${sci(s.oh, 2)} M $\\ce{OH-}$.` };
     },
     get reward() {
@@ -374,7 +381,7 @@ export const DEBRIEF = {
 const rail = order => order.map((id, i) => put(`c-${id}`, `rail:${i}`));
 
 export const SOLUTIONS = [
-  [put('meter', 'slot:f1.seat'), put('meter', 'slot:f2.seat'), dial('pick', 'value', P1_PICK)],
+  [put('meter', 'slot:f1.seat'), put('meter', 'slot:f2.seat'), put('p-water', 'slot:pick')],
   [put('meter', 'slot:f1.seat'), ...rail(P2_WANT)],
   [put('c-nh4no3', 'tray:acidic'), put('c-na2co3', 'tray:basic'), put('c-kcl', 'tray:neutral')],
   [{ run: 'bur' }, put('c-methylRed', 'slot:dye')],
@@ -383,7 +390,7 @@ export const SOLUTIONS = [
 
 /** A plausible wrong answer per phase. Each must be refused, and must say why. */
 export const MISSES = [
-  [put('meter', 'slot:f3.seat'), dial('pick', 'value', 3)],
+  [put('meter', 'slot:f3.seat'), put('p-naoh', 'slot:pick')],
   [...rail(['hf', 'acetic', 'formic'])],
   [put('meter', 'slot:f1.seat'), put('c-nh4no3', 'tray:neutral'), put('c-na2co3', 'tray:basic'), put('c-kcl', 'tray:neutral')],
   [{ run: 'bur' }, put('c-bromothymol', 'slot:dye')],

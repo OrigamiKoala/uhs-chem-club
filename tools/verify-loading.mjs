@@ -88,7 +88,7 @@ if (!/routeNeedsLoading\(raw\)[\s\S]{0,600}beginLoading\(\)[\s\S]{0,200}afterPai
 if (!/onLaunch:[\s\S]{0,300}runWithLoading/.test(router)) fail('src/router.js: launching a voyage to an unbuilt world must run under the plate.');
 
 const stage = read('src/three/stage.js');
-if (!/skipRefresh\(now\)\) return;[\s\S]{0,80}noteStageFrame\(drawsSettled\(this\.renderer\)\);/.test(stage)) fail('src/three/stage.js: render() must count frames (noteStageFrame) so the plate lifts after the new scene is drawn.');
+if (!/skipRefresh\(now(?:,\s*[^)]+)?\)\) return;[\s\S]{0,80}noteStageFrame\(drawsSettled\(this\.renderer\)\);/.test(stage)) fail('src/three/stage.js: render() must count frames (noteStageFrame) so the plate lifts after the new scene is drawn.');
 if (!/holdLoading\(warmCompile\(r, /.test(stage)) fail('src/three/stage.js: warmWorld must hold the plate until shaders are compiled.');
 if (/this\.camera\.add\(\s*this\.cameraLight\s*\)/.test(stage)) fail('src/three/stage.js: cameraLight must live on shipScene, never on this.camera, or disembarking carries a PointLight into world.scene and recompiles every shader.');
 

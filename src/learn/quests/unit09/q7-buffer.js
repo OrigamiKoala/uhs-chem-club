@@ -21,7 +21,7 @@
 import { createRunner, stateFromScript, entryNumber } from '../../engine/stagerunner.js';
 import { remember, recall } from '../../engine/predict.js';
 import {
-  phTable, selectorFixture, plaqueFixture, note, pieceIn, dialValue, mixFixture, mixRead,
+  phTable, selectorFixture, plaqueFixture, note, tag, pieceIn, dialValue, mixFixture, mixRead,
   transferParts, transferRead, H_INK, ACID_INK, BASE_INK
 } from '../../table/kits/ph.js';
 import { ACIDS, bufferState, fmt, pOf } from '../../engine/phdata.js';
@@ -133,14 +133,21 @@ export const STAGES = [
   {
     id: 's2-pour',
     title: 'The Same Acid, Two Flasks',
+    choice: { slot: 'pick', options: ['p-water', 'p-mix', 'p-same'] },
     get prompt() { return guessLine('When you pour acid into both flasks, which flask’s pH changes more?', recall(QUEST_KEY)); },
     widget,
     table: (() => {
-      const w = flaskAt('fw', 26, 1, { title: 'Water', ha: 0, a: 0 });
-      const m = flaskAt('fm', 74, 1, { title: 'Acetic acid with sodium acetate', ...MIX });
+      const w = flaskAt('fw', 28, 2, { title: 'Water', ha: 0, a: 0 });
+      const m = flaskAt('fm', 76, 2, { title: 'Acetic acid with sodium acetate', ...MIX });
       return phTable({
-        fixtures: [w.fixture, m.fixture, selectorFixture('pick', 'The pH that moves more', { x: 132, y: 26 }, { options: S2_OPTIONS, start: 4, w: 62 })]
-      }, { w: 168, h: 58 });
+        pieces: [
+          tag('p-water', S2_OPTIONS[0], { x: 16, y: 36 }),
+          tag('p-mix', S2_OPTIONS[1], { x: 44, y: 36 }),
+          tag('p-same', S2_OPTIONS[2], { x: 72, y: 36 })
+        ],
+        fixtures: [w.fixture, m.fixture],
+        zones: { slots: [{ id: 'pick', label: 'Answer', at: { x: 72, y: 18 }, size: { w: 20, h: 12 } }] }
+      }, { w: 104, h: 56 });
     })(),
     hints: [
       'Watch the pH readout on both flasks before and after pouring acid.',
@@ -148,9 +155,9 @@ export const STAGES = [
       'Look at how many particles change in each window while the acid goes in.'
     ],
     check(state) {
-      const v = dialValue(state.table, 'pick');
-      if (v === 4) return { ok: false, notYet: true, msg: 'Pick an option on the list.' };
-      if (v === 1) return { ok: true };
+      const c = pieceIn(state.table, 'pick');
+      if (!c) return { ok: false, notYet: true, msg: 'Choose an answer.' };
+      if (c.id === 'p-water') return { ok: true };
       const w = read(0, 0, 1); const m = read(MIX.ha, MIX.a, 1);
       return { ok: false, msg: `After one pour, water jumped from ${fmt(read(0, 0).pH, 2)} to ${fmt(w.pH, 2)}, while the mixture moved only from ${fmt(read(MIX.ha, MIX.a).pH, 2)} to ${fmt(m.pH, 2)}.` };
     },
@@ -320,13 +327,21 @@ export const STAGES = [
   {
     id: 's7-base',
     title: 'Base Into the Mixture',
+    choice: { slot: 'pick', options: ['p-lot', 'p-little', 'p-falls', 'p-same'] },
     prompt: 'What happens to the buffer\'s pH when base is poured in?',
     widget,
     table: (() => {
-      const f = flaskAt('fm', 26, 1, { title: 'Acetic acid with sodium acetate', ...MIX, reagent: 'base', showCounts: true });
+      const f = flaskAt('fm', 38, 2, { title: 'Acetic acid with sodium acetate', ...MIX, reagent: 'base', showCounts: true });
       return phTable({
-        fixtures: [f.fixture, selectorFixture('pick', 'The pH', { x: 92, y: 26 }, { options: ['Rises a lot', 'Rises a little', 'Falls', 'Stays the same', ' '], start: 5, w: 50 })]
-      }, { w: 126, h: 58 });
+        pieces: [
+          tag('p-lot', 'Rises a lot', { x: 16, y: 12 }),
+          tag('p-little', 'Rises a little', { x: 44, y: 12 }),
+          tag('p-falls', 'Falls', { x: 16, y: 32 }),
+          tag('p-same', 'Stays the same', { x: 44, y: 32 })
+        ],
+        fixtures: [f.fixture],
+        zones: { slots: [{ id: 'pick', label: 'Answer', at: { x: 64, y: 44 }, size: { w: 20, h: 12 } }] }
+      }, { w: 78, h: 56 });
     })(),
     hints: [
       'Watch the pH readout and particle counts before and after pouring base.',
@@ -334,9 +349,9 @@ export const STAGES = [
       'Notice whether the pH stays strictly unchanged or shifts slightly compared to plain water.'
     ],
     check(state) {
-      const v = dialValue(state.table, 'pick');
-      if (v === 5) return { ok: false, notYet: true, msg: 'Pick an option on the list.' };
-      if (v === 2) return { ok: true };
+      const c = pieceIn(state.table, 'pick');
+      if (!c) return { ok: false, notYet: true, msg: 'Choose an answer.' };
+      if (c.id === 'p-little') return { ok: true };
       const m = read(MIX.ha, MIX.a, 0, 1);
       return { ok: false, msg: `The pH rose slightly by 0.09 (from ${fmt(read(MIX.ha, MIX.a).pH, 2)} to ${fmt(m.pH, 2)})—a small rise, not zero.` };
     },
@@ -402,23 +417,23 @@ export const DEBRIEF = {
 
 export const SOLUTIONS = [
   [put('same', 'slot:guess')],
-  [pour('fw'), pour('fm'), dial('pick', 'value', 1)],
+  [pour('fw'), pour('fm'), put('p-water', 'slot:pick')],
   [dial('fb', 'ha', 3), dial('fb', 'a', 3), pour('fb'), dial('fb', 'rg', 2), pour('fb')],
   [pour('fm'), put('bench.h.h3o', 'slot:bench.take.a')],
   [{ type: { entry: 'ph', value: '5.22' } }],
   [{ type: { entry: 'ratio', value: '0.45' } }],
-  [pour('fm'), dial('pick', 'value', 2)],
+  [pour('fm'), put('p-little', 'slot:pick')],
   [pour('fm'), pour('fm'), pour('fm'), pour('fm'), pour('fm'), { type: { entry: 'ph', value: '4.74' } }]
 ];
 
 export const MISSES = [
   [],
-  [pour('fw'), pour('fm'), dial('pick', 'value', 2)],
+  [pour('fw'), pour('fm'), put('p-mix', 'slot:pick')],
   [dial('fb', 'ha', 4), pour('fb')],
   [pour('fm'), put('bench.h.h3o', 'slot:bench.take.ha')],
   [{ type: { entry: 'ph', value: '4.27' } }],
   [{ type: { entry: 'ratio', value: '2.2' } }],
-  [pour('fm'), dial('pick', 'value', 4)],
+  [pour('fm'), put('p-same', 'slot:pick')],
   [pour('fm'), pour('fm'), pour('fm'), pour('fm'), pour('fm'), { type: { entry: 'ph', value: '7.00' } }]
 ];
 

@@ -87,7 +87,7 @@ export async function checkVerdigrisQ1({ ok, fail }) {
   }
   holds(run(4, [put(chip('H₂O'), 'slot:both')]).ok, 'stage 5 refuses water');
   for (const f of ['HNO₃', 'NH₃', 'NO₃⁻', 'NH₄⁺']) holds(!run(4, [put(chip(f), 'slot:both')]).ok, `stage 5 accepts ${f}`);
-  holds(run(6, [{ setDial: { fixture: 'verdict', dial: 'value', value: 2 } }]).ok && !run(6, [{ setDial: { fixture: 'verdict', dial: 'value', value: 1 } }]).ok, 'stage 7 verdicts');
+  holds(run(6, [{ place: { piece: 'v-pair', to: 'slot:verdict' } }]).ok && !run(6, [{ place: { piece: 'v-proton', to: 'slot:verdict' } }]).ok, 'stage 7 verdicts');
   ok('q1-handover stages 1, 3, 5 and 7: the one right answer is accepted, the others refused with a reading');
 
   /* ---- stage 6: only the product of the two ions (or its inverse) is steady ---- */

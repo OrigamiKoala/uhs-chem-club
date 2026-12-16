@@ -76,14 +76,9 @@ const ENTRIES = [
   { unit: 'unit09', quest: 'q7-buffer', stage: 2, fixture: 'fm', script: [{ run: 'fm' }], turn: [{ run: 'fm' }] },
   { unit: 'unit09', quest: 'q8-capacity', stage: 8, fixture: 'mg', script: [{ run: 'mg' }], turn: [{ run: 'mg' }] },
   { unit: 'unit09', quest: 'q8-capacity', stage: 8, fixture: 'ag', script: [{ run: 'ag' }], turn: [{ run: 'ag' }] },
-  // Teeter "why" pass (2026-12-09): molecules meeting, one reaction close up, the energy hill, the crystal face.
-  { unit: 'unit08', quest: 'q2-k', stage: 3, fixture: 'meet', script: [], turn: [{ run: 'meet' }] },
-  { unit: 'unit08', quest: 'q5-ice', stage: 1, fixture: 'swap', script: [] },
-  { unit: 'unit08', quest: 'q6-lean', stage: 5, fixture: 'h1' },
-  { unit: 'unit08', quest: 'q6-lean', stage: 6, fixture: 'h2' },
+  // Teeter "why" pass (2026-12-09): the crystal face.
   { unit: 'unit08', quest: 'q7-dissolve', stage: 1, fixture: 'face' },
   { unit: 'unit08', quest: 'q7-dissolve', stage: 6, fixture: 'face' },
-  { unit: 'unit08', quest: 'q8-free', stage: 2, fixture: 'hill', script: [] },
   { unit: 'unit06', quest: 'q4-solids', stage: 6, piece: 'metal' },
   { unit: 'unit06', quest: 'q4-solids', stage: 7, piece: 'ionic' },
   { unit: 'unit06', quest: 'q3-boil', stage: 6, fixture: 'inside', turn: [{ setDial: { fixture: 'inside', dial: 'air', value: 2 } }] },

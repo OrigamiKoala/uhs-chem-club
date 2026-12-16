@@ -150,7 +150,8 @@ function paintRace(ctx, f, state, bx) {
   let landed = 0; for (let k = 0; k < total; k++) if (el >= landedAt(k)) landed++;
   const sz = (k, m = 6) => F.size(k, m);
   put(ctx, 'Acid', F.x(COL.a), F.y(6.8), sz(2.6, 7), { color: TEXT, weight: 700 });
-  put(ctx, 'Base it leaves (drop an acid)', F.x(COL.b), F.y(6.8), sz(2.2, 6.4), { color: TEXT, weight: 700, maxW: F.len(46) });
+  const baseMode = Object.values(state.pieces || {}).some(p => p.kind === 'phacid' && p.props?.face === 'base');
+  put(ctx, baseMode ? 'Base (drop a base)' : 'Base it leaves (drop an acid)', F.x(COL.b), F.y(6.8), sz(2.2, 6.4), { color: TEXT, weight: 700, maxW: F.len(46) });
   if (r.a) put(ctx, ionText(nameAcid(r.a)), F.x(COL.a), F.y(30), sz(2.9, 7.5), { color: TEXT, weight: 700, maxW: F.len(40) });
   if (r.b) put(ctx, ionText(nameBase(r.b)), F.x(COL.b), F.y(30), sz(2.9, 7.5), { color: TEXT, weight: 700, maxW: F.len(40) });
   const ready = r.a && r.b;
@@ -162,7 +163,7 @@ function paintRace(ctx, f, state, bx) {
     ctx.strokeStyle = STEEL; ctx.strokeRect(Math.round(F.x(x)) + 0.5, Math.round(F.y(WIN.y)) + 0.5, Math.round(F.len(WIN.s)), Math.round(F.len(WIN.s)));
     const cells = cellGrid(SITES, 10, x + 0.6, WIN.y + 0.6, WIN.s - 1.2, WIN.s - 1.2);
     const without = ionizedCells(SITES, SITES - held, seeds[k]);
-    cells.forEach((c, i) => { const wb = wobble(i + k * 100, clock); ball(ctx, F.x(c.x + wb.wx * c.cw * 0.5), F.y(c.y + wb.wy * c.ch * 0.5), Math.max(1.4, F.len(Math.min(c.cw, c.ch) * 0.42)), without.has(i) ? BASE_INK : ACID_INK); });
+    cells.forEach((c, i) => { const wb = wobble(i + k * 100, clock); ball(ctx, F.x(c.x + wb.wx * c.cw * 0.5), F.y(c.y + wb.wy * c.ch * 0.5), Math.max(1.4, F.len(Math.min(c.cw, c.ch) * 0.42)), without.has(i) ? BASE_INK : ACID_INK, without.has(i) ? 'A⁻' : 'HA'); });
     put(ctx, ready || k === 0 ? `${cap}: ${held}` : `${cap}: 0`, F.x(cx), F.y(WIN.y + WIN.s + 3.4), sz(2.8, 7.5), { color: ready && r.crossed != null ? AMBER : DUST, weight: 700, maxW: F.len(WIN.s + 14) });
   });
   // Protons in flight: from a cell of the acid's window to a cell of the base's, in an arc.
@@ -172,7 +173,7 @@ function paintRace(ctx, f, state, bx) {
       const u = (el - (landedAt(k) - FLIGHT)) / FLIGHT;
       if (u <= 0 || u >= 1) continue;
       const A = wa[(k * 7) % wa.length]; const B = wb2[k % wb2.length]; const e = ease(u);
-      ball(ctx, F.x(A.x + (B.x - A.x) * e), F.y(A.y + (B.y - A.y) * e - Math.sin(e * Math.PI) * 5), Math.max(1.5, F.len(0.9)), '#f4f0e6');
+      ball(ctx, F.x(A.x + (B.x - A.x) * e), F.y(A.y + (B.y - A.y) * e - Math.sin(e * Math.PI) * 5), Math.max(1.3, F.len(0.7)), '#f4f0e6', 'H⁺');
     }
   }
   // The list of races run, and what the colours mean.
@@ -185,10 +186,6 @@ function paintRace(ctx, f, state, bx) {
     put(ctx, `${ionText(nameAcid(ca))} + ${ionText(baseShort(cb))}`, F.x(98), F.y(17 + i * 4.8), sz(2.7, 7.8), { align: 'left', color: TEXT, maxW: F.len(50) });
     put(ctx, String(l.n), F.x(163), F.y(17 + i * 4.8), sz(2.9, 8.2), { align: 'right', color: AMBER, weight: 700 });
   });
-  ctx.fillStyle = ACID_INK; ctx.fillRect(F.x(99.2) - F.len(1.0), F.y(49.5) - F.len(1.0), F.len(2.0), F.len(2.0));
-  put(ctx, 'holds a proton', F.x(102), F.y(49.5), sz(2.3, 6.6), { align: 'left', color: DUST });
-  ctx.fillStyle = BASE_INK; ctx.fillRect(F.x(99.2) - F.len(1.0), F.y(54.0) - F.len(1.0), F.len(2.0), F.len(2.0));
-  put(ctx, 'holds none', F.x(102), F.y(54.0), sz(2.3, 6.6), { align: 'left', color: DUST });
 }
 
 function run(state, fid) {

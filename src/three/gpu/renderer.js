@@ -189,7 +189,11 @@ export async function createRenderer(opts = {}) {
     const preferWebGPU = await probePreferWebGPU({ powerPreference: opts.powerPreference || 'high-performance' });
     forceWebGL = !preferWebGPU;
   }
-  const renderer = createRendererNow({ ...opts, forceWebGL });
+  // When desktop WebGPU uses PostEffects (TRAA), the scene is already anti-aliased temporally and the final
+  // draw is a flat full-screen quad; keeping swapchain MSAA on allocates 4x color+depth targets and resolves
+  // them every frame for no visual gain. WebGL 2 fallback has no TRAA and keeps MSAA.
+  const antialias = (opts.disableMSAAOnWebGPU && !forceWebGL && !isTouchPrimary()) ? false : opts.antialias;
+  const renderer = createRendererNow({ ...opts, antialias, forceWebGL });
   await renderer.init();
   return renderer;
 }
@@ -206,6 +210,7 @@ export function createRendererNow({
   alpha = false,
   powerPreference = 'high-performance',
   toneMapping: mapping = THREE.NoToneMapping,
+  outputBufferType = THREE.UnsignedByteType,
   forceWebGL
 } = {}) {
   installMaterialOutput();
@@ -214,7 +219,7 @@ export function createRendererNow({
   // no warm-up, and two devices fighting over one GPU process while a modal was open over a world. They are small
   // still-or-spinning scenes that use nothing WebGPU-only, and they were plain WebGL viewers before the port.
   const useWebGL = typeof forceWebGL === 'boolean' ? forceWebGL : hasWebGL2();
-  const renderer = new WebGPURenderer({ canvas, antialias, alpha, powerPreference, forceWebGL: useWebGL });
+  const renderer = new WebGPURenderer({ canvas, antialias, alpha, powerPreference, outputBufferType, forceWebGL: useWebGL });
   renderer.userData = { inlineOutput: { toneMapping: mapping }, defaultContextNode: renderer.contextNode };
   renderer.toneMapping = THREE.NoToneMapping;
   renderer.outputColorSpace = THREE.LinearSRGBColorSpace;

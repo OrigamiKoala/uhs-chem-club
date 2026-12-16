@@ -20,7 +20,7 @@
 import { createRunner, stateFromScript, entryNumber } from '../../engine/stagerunner.js';
 import { remember, recall } from '../../engine/predict.js';
 import {
-  phTable, selectorFixture, pieceIn, dialValue, note, mixFixture, mixRead, stripFixture, stripRead, solidFixture, solidRead
+  phTable, selectorFixture, pieceIn, dialValue, note, tag, mixFixture, mixRead, stripFixture, stripRead, solidFixture, solidRead
 } from '../../table/kits/ph.js';
 import { ACIDS, INDICATORS, bufferState, fractions, fmt, pOf } from '../../engine/phdata.js';
 
@@ -127,13 +127,16 @@ export const STAGES = [
   {
     id: 's2-form',
     title: 'Reading the Strip',
+    choice: { slot: 'pick', options: ['p-0', 'p-1', 'p-2', 'p-3'] },
     get prompt() { return guessLine('Which form of acetic acid has the higher percentage at pH 3, and which at pH 6?', recall(QUEST_KEY)); },
     widget,
     table: (() => {
-      const s = flaskAt('st', 46, 1, { acids: [ACETIC], start: 5, w: 84, title: 'Acetic acid' }, stripFixture);
+      const s = flaskAt('st', 48, 2, { acids: [ACETIC], start: 5, w: 84, title: 'Acetic acid' }, stripFixture);
       return phTable({
-        fixtures: [s.fixture, selectorFixture('pick', 'Which form is higher?', { x: 132, y: 20 }, { options: S2_OPTIONS, start: 5, w: 56 })]
-      }, { w: 170, h: s.size.h + 4 });
+        pieces: S2_OPTIONS.slice(0, 4).map((t, i) => tag(`p-${i}`, t, { x: 16 + (i % 2) * 28, y: 26 + Math.floor(i / 2) * 20 })),
+        fixtures: [s.fixture],
+        zones: { slots: [{ id: 'pick', label: 'Answer', at: { x: 76, y: 36 }, size: { w: 20, h: 12 } }] }
+      }, { w: 96, h: s.size.h + 4 });
     })(),
     hints: [
       'Watch the two curves and percentages on the strip at pH 3 and pH 6.',
@@ -141,9 +144,9 @@ export const STAGES = [
       'Compare the pH to acetic acid’s $\\text{p}K_a$, and see which form dominates on each side.'
     ],
     check(state) {
-      const v = dialValue(state.table, 'pick');
-      if (v === 5) return { ok: false, notYet: true, msg: 'Pick an option on the list.' };
-      if (v === 2) return { ok: true };
+      const c = pieceIn(state.table, 'pick');
+      if (!c) return { ok: false, notYet: true, msg: 'Choose an answer.' };
+      if (c.id === 'p-1') return { ok: true };
       const [a3, b3] = pct(ACETIC, 3); const [a6, b6] = pct(ACETIC, 6);
       return { ok: false, msg: `At pH 3.0 the strip reads ${a3} percent acetic acid and ${b3} percent acetate; at pH 6.0 it reads ${a6} and ${b6}.` };
     },
@@ -197,15 +200,22 @@ export const STAGES = [
   {
     id: 's4-amount',
     title: 'Two Concentrations',
+    choice: { slot: 'pick', options: ['p-dilute', 'p-strong', 'p-same'] },
     briefing: 'Buffer capacity is how much acid or base a buffer can absorb before its pH changes significantly.',
     prompt: 'Which buffer holds its pH better against the same pour of acid?',
     widget,
     table: (() => {
-      const a = flaskAt('fd', 26, 1, { title: '0.010 mol/L each', ...DILUTE, acidSph: POUR5, runLabel: 'Pour acid', pourNote: '5 acid / pour' });
-      const b = flaskAt('fc', 74, 1, { title: '0.10 mol/L each', ...STRONG, acidSph: POUR5, runLabel: 'Pour acid', pourNote: '5 acid / pour' });
+      const a = flaskAt('fd', 28, 2, { title: '0.010 mol/L each', ...DILUTE, acidSph: POUR5, runLabel: 'Pour acid', pourNote: '5 acid / pour' });
+      const b = flaskAt('fc', 76, 2, { title: '0.10 mol/L each', ...STRONG, acidSph: POUR5, runLabel: 'Pour acid', pourNote: '5 acid / pour' });
       return phTable({
-        fixtures: [a.fixture, b.fixture, selectorFixture('pick', 'Holds its pH better', { x: 130, y: 20 }, { options: ['The 0.010 M flask', 'The 0.10 M flask', 'Both the same', ' '], start: 4, w: 56 })]
-      }, { w: 164, h: a.size.h + 4 });
+        pieces: [
+          tag('p-dilute', 'The 0.010 M flask', { x: 16, y: 34 }),
+          tag('p-strong', 'The 0.10 M flask', { x: 44, y: 34 }),
+          tag('p-same', 'Both the same', { x: 72, y: 34 })
+        ],
+        fixtures: [a.fixture, b.fixture],
+        zones: { slots: [{ id: 'pick', label: 'Answer', at: { x: 72, y: 16 }, size: { w: 20, h: 12 } }] }
+      }, { w: 104, h: a.size.h + 4 });
     })(),
     hints: [
       'Watch how much each buffer’s pH shifts after pouring acid.',
@@ -213,9 +223,9 @@ export const STAGES = [
       'Compare how many particles of acetate each flask holds with how many particles of acid one pour adds.'
     ],
     check(state) {
-      const v = dialValue(state.table, 'pick');
-      if (v === 4) return { ok: false, notYet: true, msg: 'Pick an option on the list.' };
-      if (v === 2) return { ok: true };
+      const c = pieceIn(state.table, 'pick');
+      if (!c) return { ok: false, notYet: true, msg: 'Choose an answer.' };
+      if (c.id === 'p-strong') return { ok: true };
       return { ok: false, msg: `After one pour, the 0.010 M buffer dropped from ${fmt(phOf(DILUTE.ha, DILUTE.a), 2)} to ${fmt(phOf(DILUTE.ha, DILUTE.a, 1, 0, POUR5), 2)}, while the 0.10 M buffer moved only from ${fmt(phOf(STRONG.ha, STRONG.a), 2)} to ${fmt(phOf(STRONG.ha, STRONG.a, 1, 0, POUR5), 2)}.` };
     },
     get reward() {
@@ -265,13 +275,20 @@ export const STAGES = [
   {
     id: 's6-ratio',
     title: 'Three Ratios',
+    choice: { slot: 'pick', options: ['p-r0', 'p-r1', 'p-r2'] },
     prompt: 'Which ratio of acetic acid to acetate holds its pH best?',
     widget,
     table: (() => {
-      const fl = RATIOS.map((r, i) => flaskAt(r.id, 24 + i * 46, 1, { title: r.title, ha: r.ha, a: r.a, reagent: 'base', runLabel: 'Pour base', pourNote: '10 base / pour' }));
+      const fl = RATIOS.map((r, i) => flaskAt(r.id, 26 + i * 48, 2, { title: r.title, ha: r.ha, a: r.a, reagent: 'base', runLabel: 'Pour base', pourNote: '10 base / pour' }));
       return phTable({
-        fixtures: [...fl.map(f => f.fixture), selectorFixture('pick', 'Holds best, acid : acetate', { x: 166, y: 20 }, { options: ['1 : 1', '10 : 1', '100 : 1', ' '], start: 4, w: 46 })]
-      }, { w: 192, h: fl[0].size.h + 4 });
+        pieces: [
+          tag('p-r0', '1 : 1', { x: 20, y: 40 }),
+          tag('p-r1', '10 : 1', { x: 46, y: 40 }),
+          tag('p-r2', '100 : 1', { x: 72, y: 40 })
+        ],
+        fixtures: fl.map(f => f.fixture),
+        zones: { slots: [{ id: 'pick', label: 'Holds best, acid : acetate', at: { x: 102, y: 40 }, size: { w: 20, h: 12 } }] }
+      }, { w: 148, h: fl[0].size.h + 4 });
     })(),
     hints: [
       'Watch how far each flask’s pH shifts after pouring base.',
@@ -279,10 +296,11 @@ export const STAGES = [
       'Check which ratio keeps plenty of both acid and conjugate base available.'
     ],
     check(state) {
-      const v = dialValue(state.table, 'pick');
-      if (v === 4) return { ok: false, notYet: true, msg: 'Pick an option on the list.' };
-      if (v === 1) return { ok: true };
-      const s = RATIOS[v - 1];
+      const c = pieceIn(state.table, 'pick');
+      if (!c) return { ok: false, notYet: true, msg: 'Choose an answer.' };
+      if (c.id === 'p-r0') return { ok: true };
+      const idx = c.id === 'p-r1' ? 1 : 2;
+      const s = RATIOS[idx];
       return { ok: false, msg: `After pouring base, the ${s.title} flask moved from ${fmt(phOf(s.ha, s.a), 2)} to ${fmt(phOf(s.ha, s.a, 0, 1), 2)}, while the ${RATIOS[0].title} flask moved only from ${fmt(phOf(RATIOS[0].ha, RATIOS[0].a), 2)} to ${fmt(phOf(RATIOS[0].ha, RATIOS[0].a, 0, 1), 2)}.` };
     },
     get reward() {
@@ -299,13 +317,20 @@ export const STAGES = [
   {
     id: 's7-choose',
     title: 'Choosing an Acid',
+    choice: { slot: 'pick', options: ['p-x', 'p-y', 'p-z'] },
     prompt: `With each acid’s $\\text{p}K_a$ hidden, which acid makes the best buffer at pH ${fmt(WANTED_PH, 1)}?`,
     widget,
     table: (() => {
-      const s = flaskAt('st', 46, 1, { acids: SEALED, start: 5, w: 84, title: 'Hidden-pKa acids' }, stripFixture);
+      const s = flaskAt('st', 48, 2, { acids: SEALED, start: 5, w: 84, title: 'Hidden-pKa acids' }, stripFixture);
       return phTable({
-        fixtures: [s.fixture, selectorFixture('pick', 'Best buffer', { x: 126, y: 20 }, { options: ['Acid X', 'Acid Y', 'Acid Z', ' '], start: 4, w: 46 })]
-      }, { w: 156, h: s.size.h + 4 });
+        pieces: [
+          tag('p-x', 'Acid X', { x: 16, y: 40 }),
+          tag('p-y', 'Acid Y', { x: 44, y: 40 }),
+          tag('p-z', 'Acid Z', { x: 72, y: 40 })
+        ],
+        fixtures: [s.fixture],
+        zones: { slots: [{ id: 'pick', label: 'Answer', at: { x: 44, y: 58 }, size: { w: 20, h: 12 } }] }
+      }, { w: 96, h: s.size.h + 4 });
     })(),
     hints: [
       'Look at the acid and base percentages for Acids X, Y, and Z at pH 4.5.',
@@ -313,10 +338,11 @@ export const STAGES = [
       'A buffer needs plenty of both forms, so look for the acid whose two percentages are closest.'
     ],
     check(state) {
-      const v = dialValue(state.table, 'pick');
-      if (v === 4) return { ok: false, notYet: true, msg: 'Pick an option on the list.' };
-      if (v === 2) return { ok: true };
-      const a = SEALED[v - 1]; const y = SEALED[1];
+      const c = pieceIn(state.table, 'pick');
+      if (!c) return { ok: false, notYet: true, msg: 'Choose an answer.' };
+      if (c.id === 'p-y') return { ok: true };
+      const idx = c.id === 'p-x' ? 0 : 2;
+      const a = SEALED[idx]; const y = SEALED[1];
       const [x1, x2] = pct(a, WANTED_PH); const [y1, y2] = pct(y, WANTED_PH);
       return { ok: false, msg: `At pH ${fmt(WANTED_PH, 1)}, ${a.name} reads ${x1} percent acid form and ${x2} percent base form, while ${y.name} reads ${y1} and ${y2}.` };
     },
@@ -334,18 +360,21 @@ export const STAGES = [
   {
     id: 's8-solubility',
     title: 'pH and Solubility',
+    choice: { slot: 'pick', options: ['p-mg', 'p-ag', 'p-both'] },
     prompt: 'When acid runoff hits these two minerals from the fort’s walls, which solid dissolves more?',
     widget,
     table: (() => {
       const b1 = solidFixture('mg', { x: 28, y: 23 }, { salt: 'Mg_OH_2', basic: true, w: 44, title: '$\\ce{Mg(OH)2}$' });
       const b2 = solidFixture('ag', { x: 78, y: 23 }, { salt: 'AgCl', basic: false, w: 44, title: '$\\ce{AgCl}$' });
       return phTable({
-        fixtures: [
-          b1.fixture,
-          b2.fixture,
-          selectorFixture('pick', 'Dissolves more', { x: 128, y: 23 }, { options: ['$\\ce{Mg(OH)2}$', '$\\ce{AgCl}$', 'Both equally', ' '], start: 4, w: 46 })
-        ]
-      }, { w: 156, h: 46 });
+        pieces: [
+          tag('p-mg', '$\\ce{Mg(OH)2}$', { x: 16, y: 18 }),
+          tag('p-ag', '$\\ce{AgCl}$', { x: 44, y: 18 }),
+          tag('p-both', 'Both equally', { x: 72, y: 18 })
+        ],
+        fixtures: [b1.fixture, b2.fixture],
+        zones: { slots: [{ id: 'pick', label: 'Answer', at: { x: 44, y: 34 }, size: { w: 20, h: 12 } }] }
+      }, { w: 106, h: 48 });
     })(),
     hints: [
       'Watch the solid counts and dissolved ions in both beakers after pouring acid.',
@@ -356,9 +385,9 @@ export const STAGES = [
       const m = solidRead(state.table, 'mg');
       const a = solidRead(state.table, 'ag');
       if (m.n === 0 || a.n === 0) return { ok: false, notYet: true, msg: 'Pour acid into both beakers first.' };
-      const v = dialValue(state.table, 'pick');
-      if (v === 4) return { ok: false, notYet: true, msg: 'Pick an option on the list.' };
-      if (v === 1) return { ok: true };
+      const c = pieceIn(state.table, 'pick');
+      if (!c) return { ok: false, notYet: true, msg: 'Choose an answer.' };
+      if (c.id === 'p-mg') return { ok: true };
       return { ok: false, msg: `After pouring acid, $\\ce{Mg(OH)2}$ has ${m.left} units of solid left and $\\ce{AgCl}$ has ${a.left} units left.` };
     },
     reward: {
@@ -377,24 +406,24 @@ export const DEBRIEF = {
 
 export const SOLUTIONS = [
   [put('right', 'slot:guess')],
-  [dial('st', 'ph', 3), dial('st', 'ph', 6), dial('pick', 'value', 2)],
+  [dial('st', 'ph', 3), dial('st', 'ph', 6), put('p-1', 'slot:pick')],
   [dial('st', 'ph', 6), { type: { entry: 'pka', value: '5.1' } }],
-  [pour('fd'), pour('fc'), dial('pick', 'value', 2)],
+  [pour('fd'), pour('fc'), put('p-strong', 'slot:pick')],
   [pour('f1'), { type: { entry: 'n', value: '24' } }],
-  [pour('r1'), pour('r2'), pour('r3'), dial('pick', 'value', 1)],
-  [dial('st', 'ph', 4.5), dial('st', 'acid', 2), dial('pick', 'value', 2)],
-  [pour('mg'), pour('ag'), dial('pick', 'value', 1)]
+  [pour('r1'), pour('r2'), pour('r3'), put('p-r0', 'slot:pick')],
+  [dial('st', 'ph', 4.5), dial('st', 'acid', 2), put('p-y', 'slot:pick')],
+  [pour('mg'), pour('ag'), put('p-mg', 'slot:pick')]
 ];
 
 export const MISSES = [
   [],
-  [dial('st', 'ph', 3), dial('st', 'ph', 6), dial('pick', 'value', 1)],
+  [dial('st', 'ph', 3), dial('st', 'ph', 6), put('p-0', 'slot:pick')],
   [{ type: { entry: 'pka', value: '5.5' } }],
-  [pour('fd'), pour('fc'), dial('pick', 'value', 1)],
+  [pour('fd'), pour('fc'), put('p-dilute', 'slot:pick')],
   [{ type: { entry: 'n', value: '8' } }],
-  [pour('r1'), pour('r2'), dial('pick', 'value', 2)],
-  [dial('st', 'ph', 4.5), dial('pick', 'value', 1)],
-  [pour('mg'), pour('ag'), dial('pick', 'value', 2)]
+  [pour('r1'), pour('r2'), put('p-r1', 'slot:pick')],
+  [dial('st', 'ph', 4.5), put('p-x', 'slot:pick')],
+  [pour('mg'), pour('ag'), put('p-ag', 'slot:pick')]
 ];
 
 function blankState() { return {}; }

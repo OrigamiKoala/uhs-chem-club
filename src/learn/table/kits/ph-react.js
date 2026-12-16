@@ -88,23 +88,23 @@ function paintReact(ctx, f, state, b) {
     const done = i < now.reacted && tHop >= 1;
     const pair = { x: at.x + L.R * 1.9, y: at.y };
     if (!done) {
-      ball(ctx, F.x(at.x), F.y(at.y), Math.max(1.4, F.len(L.R)), rx.unit[1]);
+      ball(ctx, F.x(at.x), F.y(at.y), Math.max(1.4, F.len(L.R)), rx.unit[1], rx.unit[0]);
       if (fresh) {
         const d = drop(top(i), pair, ease(tFall));
-        ball(ctx, F.x(d.x), F.y(d.y), Math.max(1.3, F.len(L.R * 0.9)), rx.drop[1]);
+        ball(ctx, F.x(d.x), F.y(d.y), Math.max(1.3, F.len(L.R * 0.9)), rx.drop[1], rx.drop[0]);
         if (tHop > 0) {
           const pf = rx.toDrop ? at : pair; const pt = rx.toDrop ? pair : at;
-          ball(ctx, F.x(pf.x + (pt.x - pf.x) * ease(tHop)), F.y(pf.y + (pt.y - pf.y) * ease(tHop)), Math.max(1, F.len(L.R * 0.42)), PROTON_INK);
+          ball(ctx, F.x(pf.x + (pt.x - pf.x) * ease(tHop)), F.y(pf.y + (pt.y - pf.y) * ease(tHop)), Math.max(1, F.len(L.R * 0.34)), PROTON_INK, 'H⁺');
         }
       }
     } else {
-      ball(ctx, F.x(at.x), F.y(at.y), Math.max(1.4, F.len(L.R)), rx.made[1]);
-      ball(ctx, F.x(pair.x), F.y(pair.y), Math.max(1.3, F.len(L.R * 0.9)), rx.madeAlso[1]);
+      ball(ctx, F.x(at.x), F.y(at.y), Math.max(1.4, F.len(L.R)), rx.made[1], rx.made[0]);
+      ball(ctx, F.x(pair.x), F.y(pair.y), Math.max(1.3, F.len(L.R * 0.9)), rx.madeAlso[1], rx.madeAlso[0]);
     }
   }
   // The side: ions that never react, and jug particles left with nothing to react with.
   let k = 0;
-  const side = (ink, n, fallFrom = -1) => {
+  const side = (ink, n, fallFrom = -1, lbl = '') => {
     for (let i = 0; i < n && k < 20; i++, k++) {
       const c = L.side(k); const j = jig(40 + k, 0.05);
       let at = { x: c.x + j.x, y: c.y + j.y };
@@ -112,19 +112,13 @@ function paintReact(ctx, f, state, b) {
         const t = ease(clamp01((u - 0.1 * (i - fallFrom)) / FALL));
         at = drop({ x: at.x, y: y + 0.6 }, at, t);
       }
-      ball(ctx, F.x(at.x), F.y(at.y), Math.max(1.2, F.len(L.r)), ink);
+      ball(ctx, F.x(at.x), F.y(at.y), Math.max(1.2, F.len(L.r)), ink, lbl);
     }
   };
-  if (rx.stand) side(rx.stand[1], UNITS);
-  side(rx.comes[1], now.brought, prev.brought);
-  side(rx.drop[1], now.spare, prev.spare);
-  const size = F.size(2.0, 6.0);
-  const items = [[rx.unit[1], rx.unit[0]], [rx.drop[1], rx.drop[0]], [rx.made[1], rx.made[0]]];
-  if (rx.made[0] !== 'H₂O') items.push([WATER_INK, 'H₂O']);
-  if (rx.stand) items.push([rx.stand[1], rx.stand[0]]);
-  items.push([rx.comes[1], rx.comes[0]], [PROTON_INK, 'H⁺ moving']);
-  let ly = keyRow(ctx, F, 2, y + wh + 2.8, w - 2, items, size);
-  ly += 3.4;
+  if (rx.stand) side(rx.stand[1], UNITS, -1, rx.stand[0]);
+  side(rx.comes[1], now.brought, prev.brought, rx.comes[0]);
+  side(rx.drop[1], now.spare, prev.spare, rx.drop[0]);
+  const ly = y + wh + 3.0;
   put(ctx, now.pours ? 'One drawn unit is a tenth of what the flask held. Only the water each reaction makes is drawn.' : 'Pour to watch what the jug’s particles do.', F.x(2), F.y(ly), F.size(1.9, 5.8), { align: 'left', color: DIM, maxW: F.len(w - 4) });
 }
 

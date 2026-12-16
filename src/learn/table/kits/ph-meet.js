@@ -139,21 +139,19 @@ function paintMeet(ctx, f, state, b) {
   const sim = m.sim;
   const pos = q => ({ x: bx + q.u * bw, y: by + q.v * bh });
   const byId = new Map(sim.parts.map(q => [q.id, q]));
+  const LBL = { HA: 'CH₃COOH', A: 'CH₃COO⁻', H: 'H₃O⁺', W: 'H₂O', Hpending: 'H₂O' };
   for (const q of sim.parts) {
     const c = pos(q);
-    ball(ctx, F.x(c.x), F.y(c.y), Math.max(1.3, F.len(q.kind === 'H' || q.kind === 'A' ? MEET.R * 1.1 : MEET.R)), INK[q.kind]);
+    ball(ctx, F.x(c.x), F.y(c.y), Math.max(1.3, F.len(q.kind === 'H' || q.kind === 'A' ? MEET.R * 1.1 : MEET.R)), INK[q.kind], LBL[q.kind]);
   }
   for (const hp of sim.hops) {
     const a = byId.get(hp.from); const c = byId.get(hp.to);
     if (!a || !c) continue;
     const t = Math.min(1, (sim.t - hp.t0) / MEET.HOP);
     const pa = pos(a); const pc = pos(c);
-    ball(ctx, F.x(pa.x + (pc.x - pa.x) * t), F.y(pa.y + (pc.y - pa.y) * t), Math.max(1, F.len(MEET.R * 0.45)), PROTON_INK);
+    ball(ctx, F.x(pa.x + (pc.x - pa.x) * t), F.y(pa.y + (pc.y - pa.y) * t), Math.max(1, F.len(MEET.R * 0.34)), PROTON_INK, 'H⁺');
   }
-  const size = F.size(2.1, 6.2);
-  let ly = y + wh + 2.8;
-  ly = keyRow(ctx, F, 2, ly, w - 2, [[ACID_INK, 'CH₃COOH'], [BASE_INK, 'CH₃COO⁻'], [H_INK, 'H₃O⁺'], [WATER_INK, 'H₂O taking part'], [PROTON_INK, 'H⁺ moving']], size);
-  ly += 3.6;
+  let ly = y + wh + 3.0;
   const tl = meetTally(sim);
   put(ctx, `Last 10 s:  split ${tl.splits}   rejoined ${tl.rejoins}`, F.x(2), F.y(ly), F.size(2.3, 6.6), { align: 'left', color: TEXT, weight: 700 });
   put(ctx, `Split now: ${tl.split} of ${MEET.N}`, F.x(w - 2), F.y(ly), F.size(2.3, 6.6), { align: 'right', color: TEXT, weight: 700 });

@@ -15,7 +15,7 @@ import { createRenderer, warmCompile, uploadTextures, isWebGPUTier, installSmoot
 import { CLUSTERED_LIMITS } from "./lamp-pool.js";
 import { PostEffects } from "./gpu/post.js";
 import { noteHitchCause, hitchFrame } from "./hitch-log.js";
-import { newResWindow, paceStep } from "./res-pace.js";
+import { newResWindow, paceStep, computeBaseDpr, targetFrameMs } from "./res-pace.js";
 import { CameraRig, SHIP_ANCHORS } from "./camera-rig.js";
 import { ShipInterior } from "./ship.js";
 import { SHIP_BOUNDS, shipCeilingHeight } from "./ship-rooms.js";
@@ -146,6 +146,11 @@ class Stage {
     // THREE.Timer (THREE.Clock is deprecated since r18x): stepped once a frame in render(), in seconds.
     this.clock = new THREE.Timer();
     this._drawFrame = 0;
+    this._lastActivityAt = typeof performance !== "undefined" ? performance.now() : Date.now();
+    this._windowFocused = typeof document !== "undefined" ? document.hasFocus?.() !== false : true;
+    this._lastFrameMs = FRAME_MS;
+    this._lastCamPos = new THREE.Vector3();
+    this._lastCamQuat = new THREE.Quaternion();
     this.mode = "ship"; // 'ship' | 'world' | 'quest'
   }
 
@@ -180,6 +185,7 @@ class Stage {
       renderer = await createRenderer({
         canvas: this.canvas,
         antialias: tierAtLeast("T3"),
+        disableMSAAOnWebGPU: true,
         powerPreference: "high-performance",
         toneMapping: THREE.ACESFilmicToneMapping
       });
@@ -374,6 +380,12 @@ class Stage {
     }
     window.addEventListener("orientationchange", () => setTimeout(this._onResize, 120));
     document.addEventListener("visibilitychange", this.onVisibilityChange.bind(this));
+    const wake = () => { this._lastActivityAt = typeof performance !== "undefined" ? performance.now() : Date.now(); };
+    for (const ev of ["keydown", "pointerdown", "pointermove", "wheel", "touchstart"]) {
+      window.addEventListener(ev, wake, { passive: true });
+    }
+    window.addEventListener("focus", () => { this._windowFocused = true; wake(); });
+    window.addEventListener("blur", () => { this._windowFocused = false; });
     this.onResize();
 
     // Global 'X' key handler to close and open any holographic display
@@ -640,8 +652,10 @@ class Stage {
     // held to 1.5 for the same reason: with 4x MSAA on, 2x is 1.8 times the
     // pixels of 1.5 for an edge the eye cannot tell apart at arm's length.
     const dpr = window.devicePixelRatio || 1;
-    let maxDpr = 1;
-    if (tierAtLeast("T3", tier)) maxDpr = Math.min(dpr, 1.5);
+    const maxDpr = computeBaseDpr(dpr, window.innerWidth, window.innerHeight, {
+      allowHighDpr: tierAtLeast("T3", tier),
+      isWebGPU: Boolean(this.isWebGPUTier)
+    });
     this.baseDpr = maxDpr;
     this.worldDpr = maxDpr;
     this.resWindow = null;
@@ -704,6 +718,15 @@ class Stage {
     const height = Math.round(vv && this.isTouch ? vv.height : window.innerHeight);
     this.camera.aspect = width / height;
     this.camera.updateProjectionMatrix();
+    const nextBase = computeBaseDpr(window.devicePixelRatio || 1, width, height, {
+      allowHighDpr: tierAtLeast("T3", tierManager.currentTier),
+      isWebGPU: Boolean(this.isWebGPUTier)
+    });
+    if (nextBase !== this.baseDpr) {
+      this.baseDpr = nextBase;
+      this.worldDpr = this.worldDpr ? Math.min(this.worldDpr, nextBase) : nextBase;
+      this.renderer.setPixelRatio(this.worldDpr);
+    }
     this.renderer.setSize(width, height);
     this.fitClubHolo(width, height);
   }
@@ -1766,11 +1789,34 @@ class Stage {
    * reach 60 is never held back further, because a frame later than due is
    * drawn at once and the schedule restarts from it.
    */
-  skipRefresh(now) {
+  /** Target frame interval for the current activity state (60 fps active, 30 fps reading/still, 15 fps idle/modal). */
+  currentFrameMs(now) {
+    const modal = typeof document !== "undefined" ? document.getElementById("modal-container") : null;
+    const modalOpen = Boolean(modal && !modal.classList.contains("hidden"));
+    const idleMs = now > 0 ? Math.max(0, now - this._lastActivityAt) : 0;
+    const camMoved = Boolean(
+      this.camera &&
+      (this.camera.position.distanceToSquared(this._lastCamPos) > 1e-7 ||
+       this.camera.quaternion.angleTo(this._lastCamQuat) > 1e-4)
+    );
+    const active = Boolean(
+      camMoved ||
+      this.voyage?.aboard ||
+      this.director?.active ||
+      this.cameraRig?.isTransitioning ||
+      (this.fpsControls?.keys && Object.values(this.fpsControls.keys).some(Boolean))
+    );
+    return targetFrameMs({ active, modalOpen, unfocused: !this._windowFocused, idleMs });
+  }
+
+  skipRefresh(now, frameMs = FRAME_MS) {
     if (!(now > 0)) return false;
+    // Waking back up to a faster cadence (e.g. user moved mouse or pressed a key): draw immediately.
+    if (frameMs < this._lastFrameMs) this._frameDue = undefined;
+    this._lastFrameMs = frameMs;
     const due = this._frameDue;
     if (due !== undefined && now < due - FRAME_SLACK_MS) return true;
-    this._frameDue = due === undefined || now - due > FRAME_MS ? now + FRAME_MS : due + FRAME_MS;
+    this._frameDue = due === undefined || now - due > frameMs ? now + frameMs : due + frameMs;
     return false;
   }
 
@@ -1789,7 +1835,8 @@ class Stage {
 
   render(now) {
     if (this.isPaused || !this.renderer) return;
-    if (this.skipRefresh(now)) return;
+    const frameMs = this.currentFrameMs(now);
+    if (this.skipRefresh(now, frameMs)) return;
     hitchFrame(now);
     noteStageFrame(drawsSettled(this.renderer));
     this._drawFrame++;
@@ -1805,10 +1852,17 @@ class Stage {
     const time = this.clock.getElapsed();
     this.syncTouchControls(now);
     this.syncCrew();
-    this.paceResolution(delta, Boolean(
-      this.activeWorld && (this.mode === "world" ||
-        (this.mode === "quest" && this.activeQuestViewer?.inWorld))
-    ));
+    // Only judge resolution pacing when running at full 60 fps, never during intentional idle/modal throttling.
+    if (frameMs <= FRAME_MS + 0.5) {
+      this.paceResolution(delta, Boolean(
+        this.activeWorld && (this.mode === "world" ||
+          (this.mode === "quest" && this.activeQuestViewer?.inWorld))
+      ));
+    }
+    if (this.camera) {
+      this._lastCamPos.copy(this.camera.position);
+      this._lastCamQuat.copy(this.camera.quaternion);
+    }
 
     if (this.mode === "quest" && this.activeQuestViewer) {
       // Walk the player first, then let the instrument see where they ended

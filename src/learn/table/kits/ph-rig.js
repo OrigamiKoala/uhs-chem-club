@@ -50,7 +50,6 @@ function paintRig(ctx, f, state, b) {
     if (r.laid) put(ctx, numText(v), F.x(cx), F.y(f.size.h - 6.8), F.size(4.2, 10), { color: AMBER, weight: 700, maxW: F.len(cw - 1.4) });
     else put(ctx, '—', F.x(cx), F.y(f.size.h - 6.8), F.size(4.2, 10), { color: DIM, weight: 700 });
   }
-  put(ctx, 'reads', F.x(lw - 1.2), F.y(f.size.h - 6.8), F.size(2.2, 6.5), { align: 'right', color: DUST });
 }
 
 registerFixture('phrig', { paint: paintRig });

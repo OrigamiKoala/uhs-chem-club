@@ -13,6 +13,39 @@ export const SETTLE_S = 5;
 export const COOL_S = 2;
 export const STEP = 0.25;
 
+/**
+ * Pixel budget on desktop WebGPU (TRAA + GTAO + MRT). Prevents Retina laptops (16" MBP) and 4K/5K external
+ * monitors from rendering 4–8 million pixels per frame at DPR 1.5; with TRAA active, 1.0–1.4x stays sharp
+ * at a fraction of the thermal load.
+ */
+export const MAX_WEBGPU_PIXELS = 2_400_000;
+export const FRAME_MS_60 = 1000 / 60;
+export const FRAME_MS_30 = 1000 / 30;
+export const FRAME_MS_15 = 1000 / 15;
+export const IDLE_SOFT_MS = 2500;
+export const IDLE_DEEP_MS = 15000;
+
+/** Base pixel ratio for a viewport, capped to 1.5 and (on desktop WebGPU) to MAX_WEBGPU_PIXELS. */
+export function computeBaseDpr(dpr, cssWidth, cssHeight, { allowHighDpr = true, isWebGPU = false } = {}) {
+  if (!allowHighDpr) return 1;
+  let cap = Math.min(dpr || 1, 1.5);
+  if (isWebGPU && cssWidth > 0 && cssHeight > 0) {
+    const budgetDpr = Math.sqrt(MAX_WEBGPU_PIXELS / (cssWidth * cssHeight));
+    const quant = Math.floor(budgetDpr * 20) / 20;
+    cap = Math.max(1, Math.min(cap, quant));
+  }
+  return cap;
+}
+
+/** Target frame interval in ms: 60 fps while active, 30 fps while stationary/reading, 15 fps when deep-idle or occluded by a modal. */
+export function targetFrameMs({ active = true, modalOpen = false, unfocused = false, idleMs = 0 } = {}) {
+  if (modalOpen) return FRAME_MS_15;
+  if (active) return FRAME_MS_60;
+  if (unfocused || idleMs >= IDLE_DEEP_MS) return FRAME_MS_15;
+  if (idleMs >= IDLE_SOFT_MS) return FRAME_MS_30;
+  return FRAME_MS_60;
+}
+
 export function newResWindow() {
   return { n: 0, late: 0, age: 0, cool: 0 };
 }

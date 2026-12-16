@@ -86,11 +86,12 @@ function paintSolid(ctx, f, state, b) {
       const j = i - r.cations - r.anions - play.prev.freeH;
       const t = play.at(j).fall;
       const c = ions[i];
-      ball(ctx, F.x(c.x), F.y(y + 0.6 + (c.y - y - 0.6) * ease(t)), Math.max(1.8, F.len(Math.min(c.cw, c.ch) * 0.48)), H_INK);
+      ball(ctx, F.x(c.x), F.y(y + 0.6 + (c.y - y - 0.6) * ease(t)), Math.max(1.8, F.len(Math.min(c.cw, c.ch) * 0.48)), H_INK, 'H₃O⁺');
       return;
     }
     const c = ions[i]; const wb = wobble(i, clock);
-    ball(ctx, F.x(c.x + wb.wx * c.cw * 0.6), F.y(c.y + wb.wy * c.ch * 0.7), Math.max(1.8, F.len(Math.min(c.cw, c.ch) * 0.48)), ink);
+    const kLbl = k === 'cat' ? p.cation : k === 'an' ? p.anion : 'H₃O⁺';
+    ball(ctx, F.x(c.x + wb.wx * c.cw * 0.6), F.y(c.y + wb.wy * c.ch * 0.7), Math.max(1.8, F.len(Math.min(c.cw, c.ch) * 0.48)), ink, kLbl);
   });
   ctx.strokeStyle = '#2a2622'; ctx.beginPath(); ctx.moveTo(F.x(x + 0.6), F.y(y + ionH)); ctx.lineTo(F.x(x + ww - 0.6), F.y(y + ionH)); ctx.stroke();
   // The H₃O⁺ that reached the solid: each falls onto a unit, hands its proton to an OH⁻ there (water forms), and the unit's Mg²⁺ goes into solution.
@@ -100,11 +101,11 @@ function paintSolid(ctx, f, state, b) {
       const c = pel[unit]; if (!c) continue;
       const tt = play.at(j);
       const land = { x: c.x + (j % r.a ? 0.5 : -0.5) * c.cw * 0.6, y: c.y - c.ch * 0.55 };
-      if (tt.fall < 1) { ball(ctx, F.x(land.x), F.y(y + 0.6 + (land.y - y - 0.6) * ease(tt.fall)), Math.max(1.5, F.len(Math.min(c.cw, c.ch) * 0.4)), H_INK); continue; }
+      if (tt.fall < 1) { ball(ctx, F.x(land.x), F.y(y + 0.6 + (land.y - y - 0.6) * ease(tt.fall)), Math.max(1.5, F.len(Math.min(c.cw, c.ch) * 0.4)), H_INK, 'H₃O⁺'); continue; }
       if (tt.hop < 1) {
-        ball(ctx, F.x(land.x), F.y(land.y), Math.max(1.5, F.len(Math.min(c.cw, c.ch) * 0.4)), H_INK);
-        ball(ctx, F.x(land.x + (c.x - land.x) * ease(tt.hop)), F.y(land.y + (c.y - land.y) * ease(tt.hop)), Math.max(1, F.len(Math.min(c.cw, c.ch) * 0.2)), PROTON_INK);
-      } else ball(ctx, F.x(land.x), F.y(land.y), Math.max(1.4, F.len(Math.min(c.cw, c.ch) * 0.36)), WATER_INK);
+        ball(ctx, F.x(land.x), F.y(land.y), Math.max(1.5, F.len(Math.min(c.cw, c.ch) * 0.4)), H_INK, 'H₃O⁺');
+        ball(ctx, F.x(land.x + (c.x - land.x) * ease(tt.hop)), F.y(land.y + (c.y - land.y) * ease(tt.hop)), Math.max(1, F.len(Math.min(c.cw, c.ch) * 0.2)), PROTON_INK, 'H⁺');
+      } else ball(ctx, F.x(land.x), F.y(land.y), Math.max(1.4, F.len(Math.min(c.cw, c.ch) * 0.36)), WATER_INK, 'H₂O');
     }
   }
   for (let i = 0; i < p.solid && i < pel.length; i++) {
@@ -117,23 +118,8 @@ function paintSolid(ctx, f, state, b) {
       ctx.strokeRect(F.x(c.x - s / 2) + 0.5, F.y(c.y - s / 2) + 0.5, Math.max(1, F.len(s) - 1), Math.max(1, F.len(s) - 1));
     }
   }
-  const size = F.size(2.1, 6.2);
-  const items = [[SOLID_INK, `solid ${p.formula}`, 'sq'], [CAT_INK, p.cation, 'o']];
-  if (r.anions) items.push([AN_INK, p.anion, 'o']);
-  if (r.n) items.push([H_INK, 'H₃O⁺ (acid)', 'o']);
-  if (play && play.eaten > 0) items.push([WATER_INK, 'H₂O made', 'o'], [PROTON_INK, 'H⁺ moving', 'o']);
-  let cx = x; let cy = y + wh + 3;
-  const sw = F.len(1.7); const u = F.len(1);
-  for (const [ink, name] of items) {
-    const nm = ionText(name);
-    ctx.font = `500 ${size}px "Quantico", "JetBrains Mono", sans-serif`;
-    const tu = (ctx.measureText(nm).width + sw + F.len(2.4)) / u;
-    if (cx + tu > x + ww && cx > x) { cx = x; cy += 3.3; }
-    ctx.fillStyle = ink; ctx.fillRect(F.x(cx), F.y(cy) - sw / 2, sw, sw);
-    put(ctx, nm, F.x(cx) + sw + F.len(0.6), F.y(cy), size, { align: 'left', color: DUST });
-    cx += tu;
-  }
-  put(ctx, `Solid: ${r.left}/${p.solid} · Dissolved: ${r.cations}`, F.x(2), F.y(f.size.h - 3.2), F.size(2.2, 6.6), { align: 'left', color: r.cations > 0 ? PLATE_COLORS.amber : DUST, weight: 700 });
+  const cy = y + wh + 3.2;
+  put(ctx, `Solid: ${r.left}/${p.solid} · Dissolved: ${r.cations}`, F.x(2), F.y(cy), F.size(2.2, 6.6), { align: 'left', color: r.cations > 0 ? PLATE_COLORS.amber : DUST, weight: 700, maxW: F.len(ww) });
 }
 
 const FALL = 0.8; const HOP = 0.45; const STAGGER = 0.06;

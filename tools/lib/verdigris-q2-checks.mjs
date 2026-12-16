@@ -95,7 +95,7 @@ export async function checkVerdigrisQ2({ ok, fail }) {
   { const r0 = run(5, [{ run: 'f1' }, put('near7', 'slot:ans')]);
     const rBad = run(5, [{ run: 'f1' }, { run: 'f1' }, put('past7', 'slot:ans')]);
     holds(r0.notYet && run(5, [{ run: 'f1' }, { run: 'f1' }, put('near7', 'slot:ans')]).ok && !rBad.ok && /7\.00/.test(rBad.msg), 'stage 6: requires dilution below 1e-7 M and the right card'); }
-  holds(run(7, [dial('pick', 'value', 2)]).ok && /2\.3 × 10⁻⁷/.test(run(7, [dial('pick', 'value', 1)]).msg) && !run(7, [dial('pick', 'value', 3)]).ok, 'stage 8 dial');
+  holds(run(7, [{ place: { piece: 'p-neutral', to: 'slot:pick' } }]).ok && /2\.3 × 10⁻⁷/.test(run(7, [{ place: { piece: 'p-acidic', to: 'slot:pick' } }]).msg) && !run(7, [{ place: { piece: 'p-basic', to: 'slot:pick' } }]).ok, 'stage 8 dial');
   holds(run(0, []).notYet && run(5, []).notYet && run(7, []).notYet, 'a dial/card stage does not wait');
   { const t = Q.stateFor(0, D3).table; const f = t.fixtures.f1; holds(Math.round(f.dials.steps.value) === 3 && Math.abs(scaleRead(f).pH - 4) < 1e-6 && sampleCount(f) === 1, 'three dilutions of 0.10 M acid read pH 4 and 1 of 1000 sample dots'); }
   ok('q2-scale dials: the one right setting is accepted, the others refused with a reading');

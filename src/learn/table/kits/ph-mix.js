@@ -37,12 +37,9 @@ function paintMix(ctx, f, state, b) {
   ctx.strokeStyle = STEEL; ctx.strokeRect(Math.round(F.x(x)) + 0.5, Math.round(F.y(y)) + 0.5, Math.round(F.len(s)), Math.round(F.len(s)));
   const cells = cellGrid(100, 10, x + 0.6, y + 0.6, s - 1.2, s - 1.2);
   const gone = ionizedCells(100, r.used, 17);
-  cells.forEach((c, i) => { const m = wobble(i, b.clock || 0); ball(ctx, F.x(c.x + m.wx * c.cw * 0.5), F.y(c.y + m.wy * c.ch * 0.5), Math.max(1.4, F.len(Math.min(c.cw, c.ch) * 0.42)), gone.has(i) ? BASE_INK : ACID_INK); });
-  const what = p.kind === 'base' ? 'base' : 'acid';
-  [[ACID_INK, `${what} left`, 41], [BASE_INK, `${what} used up`, 45.5]].forEach(([ink, t, yy]) => {
-    ctx.fillStyle = ink; ctx.fillRect(F.x(4) - F.len(1.0), F.y(yy) - F.len(1.0), F.len(2.0), F.len(2.0));
-    put(ctx, t, F.x(6.4), F.y(yy), F.size(2.3, 6.6), { align: 'left', color: DUST });
-  });
+  const leftLabel = p.kind === 'base' ? 'B' : 'HA';
+  const usedLabel = p.kind === 'base' ? 'BH⁺' : 'A⁻';
+  cells.forEach((c, i) => { const m = wobble(i, b.clock || 0); ball(ctx, F.x(c.x + m.wx * c.cw * 0.5), F.y(c.y + m.wy * c.ch * 0.5), Math.max(1.4, F.len(Math.min(c.cw, c.ch) * 0.42)), gone.has(i) ? BASE_INK : ACID_INK, gone.has(i) ? usedLabel : leftLabel); });
   put(ctx, ionText(`Jug: ${concT(m.ct)} ${p.reagent}`), F.x(33), F.y(14), F.size(2.3, 6.4), { align: 'left', color: DUST, maxW: F.len(W - 35) });
   put(ctx, 'Poured', F.x(33), F.y(20), F.size(2.1, 6.0), { align: 'left', color: DIM });
   put(ctx, `${r.mL} mL`, F.x(33), F.y(26), F.size(4, 9), { align: 'left', color: AMBER, weight: 700, maxW: F.len(W - 35) });

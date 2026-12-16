@@ -442,6 +442,7 @@ export class Table3D extends BenchViewer3D {
       place(buildTray(r.w * s, r.h * s, { wallMat, liningMat: lining }), r);
     }
     for (const t of Object.values(state.zones.slots)) {
+      if (t.invisible) continue;
       const r = rectOf(t, SIZES.slot);
       // A kit may say what a slot is (`kit.slot3d`: a lamp's cup, a plate's clips, a tube's cradle, a rung); the shared socket otherwise.
       const role = kit.slot3d?.(t, state, { skin: this.skin });

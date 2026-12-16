@@ -80,13 +80,13 @@ export async function checkVerdigrisQ6({ ok, fail }) {
   for (const v of [24.5, 25, 25.5]) holds(mark(v).ok, `stage 1 refused a mark at ${v}`);
   for (const v of [12, 20, 24, 26, 35]) { const r = mark(v); holds(!r.ok && /meter reads/.test(r.msg), `stage 1 mark ${v}: accepted or no reading`); }
   holds(run(0, []).notYet, 'stage 1 does not wait for the mark');
-  /* ---- stages 3, 4, 6: the verdict dials ---- */
-  const dial = (i, v) => run(i, [{ setDial: { fixture: 'pick', dial: 'value', value: v } }]);
-  holds(dial(2, 3).ok && !dial(2, 1).ok && !dial(2, 2).ok && dial(2, 4).notYet, 'stage 3 verdict dial is wrong');
-  holds(dial(3, 1).ok && [2, 3, 4].every(v => !dial(3, v).ok) && dial(3, 5).notYet, 'stage 4 verdict dial is wrong');
-  holds(dial(5, 2).ok && [1, 3].every(v => !dial(5, v).ok) && dial(5, 4).notYet, 'stage 6 verdict dial is wrong');
-  holds(/7\.00/.test(dial(2, 2).msg) && /8\.72/.test(dial(2, 2).msg), 'stage 3 refusal does not name both readings');
-  holds(/4\.75/.test(dial(3, 2).msg) && /3\.75/.test(dial(3, 2).msg), 'stage 4 refusal does not name the half way readings');
+  /* ---- stages 3, 4, 6: the choice verdicts ---- */
+  const pick = (i, id) => run(i, id ? [{ place: { piece: id, to: 'slot:pick' } }] : []);
+  holds(pick(2, 'p-above').ok && !pick(2, 'p-below').ok && !pick(2, 'p-seven').ok && pick(2, null).notYet, 'stage 3 verdict dial is wrong');
+  holds(pick(3, 'p-pka').ok && ['p-ka', 'p-eq', 'p-seven'].every(v => !pick(3, v).ok) && pick(3, null).notYet, 'stage 4 verdict dial is wrong');
+  holds(pick(5, 'p-two').ok && ['p-one', 'p-three'].every(v => !pick(5, v).ok) && pick(5, null).notYet, 'stage 6 verdict dial is wrong');
+  holds(/7\.00/.test(pick(2, 'p-seven').msg) && /8\.72/.test(pick(2, 'p-seven').msg), 'stage 3 refusal does not name both readings');
+  holds(/4\.75/.test(pick(3, 'p-ka').msg) && /3\.75/.test(pick(3, 'p-ka').msg), 'stage 4 refusal does not name the half way readings');
   /* ---- stage 5: only the dye whose whole change is at the steep rise ---- */
   for (const id of C.DYES) {
     const r = run(4, [{ place: { piece: `c-${id}`, to: 'slot:dye' } }]);

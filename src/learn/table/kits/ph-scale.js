@@ -187,32 +187,16 @@ function paintScale(ctx, f, state, b) {
     const cx = c.x + m.wx * c.cw * 0.5; const cy = c.y + m.wy * c.ch * 0.5;
     const R = Math.min(c.cw, c.ch) * 0.44;
     const sep = m.dir === 1 ? m.p : m.dir === -1 ? 1 - m.p : (m.ion ? 1 : 0);
-    if (sep <= 0.001) { ball(ctx, F.x(cx), F.y(cy), Math.max(1.4, F.len(R)), sp.whole.ink); return; }
+    if (sep <= 0.001) { ball(ctx, F.x(cx), F.y(cy), Math.max(1.4, F.len(R)), sp.whole.ink, sp.whole.name); return; }
     const full = sp.n === 2 ? 0.46 : 0.62;
     const r = Math.max(1.2, F.len(R * (1 - (1 - full) * sep)));
     const gap = r * (sp.n === 2 ? 1.9 : 0.95) * sep;
-    ball(ctx, F.x(cx) - gap, F.y(cy), r, sep > 0.5 ? sp.parts[0].ink : sp.whole.ink);
-    for (let k = 0; k < sp.n; k++) ball(ctx, F.x(cx) + (sp.n === 2 ? k * 1.9 * r * sep : gap), F.y(cy), r, sep > 0.5 ? sp.parts[1].ink : sp.whole.ink);
+    ball(ctx, F.x(cx) - gap, F.y(cy), r, sep > 0.5 ? sp.parts[0].ink : sp.whole.ink, sep > 0.5 ? sp.parts[0].name : sp.whole.name);
+    for (let k = 0; k < sp.n; k++) ball(ctx, F.x(cx) + (sp.n === 2 ? k * 1.9 * r * sep : gap), F.y(cy), r, sep > 0.5 ? sp.parts[1].ink : sp.whole.ink, sep > 0.5 ? sp.parts[1].name : sp.whole.name);
   });
-  // The names of the colours under the window.
   let ly = WIN_TOP + wh + 3;
-  if (p.dilute) paintSample(ctx, F, f, 2, WIN_TOP + wh + 3 + (p.legend ? (w >= 40 ? 3.6 : 6.6) : 0), w - 4, b.clock || 0);
-  if (p.legend) {
-    const items = win.ionized > 0 ? [sp.parts[0], sp.parts[1]] : [];
-    if (win.whole > 0) items.push(sp.whole);
-    const size = F.size(2.25, 6.6); const sw = F.len(1.7); const u = F.len(1);
-    let cx = 2; let cy = ly;
-    for (const it of items) {
-      const name = ionText(it.name);
-      ctx.font = `500 ${size}px "Quantico", "JetBrains Mono", sans-serif`;
-      const tu = (ctx.measureText(name).width + sw + F.len(2.4)) / u;
-      if (cx + tu > 2 + ww && cx > 2) { cx = 2; cy += 3.3; }
-      ctx.fillStyle = it.ink; ctx.fillRect(F.x(cx), F.y(cy) - sw / 2, sw, sw);
-      put(ctx, name, F.x(cx) + sw + F.len(0.6), F.y(cy), size, { align: 'left', color: DUST });
-      cx += tu;
-    }
-    ly += w >= 40 ? 3.6 : 6.6;
-  }
+  if (p.dilute) paintSample(ctx, F, f, 2, WIN_TOP + wh + 3, w - 4, b.clock || 0);
+  // Legends removed across Verdigris: species are labeled directly on the particles.
   if (p.dilute) ly += SAMPLE_H;
   if (p.lens) {
     const m = scaleMeterRead(state, f.id);
@@ -307,7 +291,7 @@ export function scaleFlask(id, at, { solute, label, w = 44, window = 16, meter =
   return {
     fixture: {
       id, kind: 'phscale', label: sealed ? 'Sealed flask' : (label ?? solute.id), at: { ...at }, size: { w, h }, ...(dilute ? { runLabel: 'Dilute' } : { noRun: true }), dials,
-      props: { ...(temps ? { top: dialTop } : { hidden: [dilute ? 'steps' : 'x'] }), dilute: dilute || 0, backdrop: true, solute: { ...solute }, units, cols, wh, legend, lens, lensOnMeter, forceSci, sealed, temps, seat: slot ? slot.id : null, seat2: slot2 ? slot2.id : null, seatRel, noted: null }
+      props: { ...(temps ? { top: dialTop, margin: 7.5 } : { hidden: [dilute ? 'steps' : 'x'] }), dilute: dilute || 0, backdrop: true, solute: { ...solute }, units, cols, wh, legend, lens, lensOnMeter, forceSci, sealed, temps, seat: slot ? slot.id : null, seat2: slot2 ? slot2.id : null, seatRel, noted: null }
     },
     slot,
     ...(slot2 ? { slot2, slots: [slot, slot2] } : {}),

@@ -20,7 +20,7 @@
 import { createRunner, stateFromScript, entryNumber } from '../../engine/stagerunner.js';
 import { remember, recall } from '../../engine/predict.js';
 import {
-  phTable, selectorFixture, note, pieceIn, dialValue, scaleFlask, scaleMeter, scaleWindow, scaleRead, strengthText, pairsFixture
+  phTable, selectorFixture, note, tag, pieceIn, dialValue, scaleFlask, scaleMeter, scaleWindow, scaleRead, strengthText, pairsFixture
 } from '../../table/kits/ph.js';
 import { scaleSolution, waterIons, sci, fmt, pOf } from '../../engine/phdata.js';
 
@@ -101,18 +101,18 @@ export const STAGES = [
     prompt: 'As you dilute the acid one tenfold step at a time, what happens to the pH meter reading?',
     widget,
     table: (() => {
-      const f = flaskAt('f1', 30, 1, { solute: S1[0], label: 'Hydrochloric acid', w: 54, dilute: 3 });
+      const f = flaskAt('f1', 36, 4, { solute: S1[0], label: 'Hydrochloric acid', w: 54, dilute: 3 });
       return phTable({
         pieces: [
-          scaleMeter('meter', { x: 74, y: 48 }, 'pH'),
-          note('rises1', S1_CARDS.rises1, { x: 118, y: 12 }),
-          note('falls1', S1_CARDS.falls1, { x: 168, y: 12 }),
-          note('halves', S1_CARDS.halves, { x: 118, y: 32 }),
-          note('rises10', S1_CARDS.rises10, { x: 168, y: 32 })
+          scaleMeter('meter', { x: 86, y: 42 }, 'pH'),
+          tag('rises1', S1_CARDS.rises1, { x: 16, y: 12 }),
+          tag('falls1', S1_CARDS.falls1, { x: 44, y: 12 }),
+          tag('halves', S1_CARDS.halves, { x: 16, y: 32 }),
+          tag('rises10', S1_CARDS.rises10, { x: 44, y: 32 })
         ],
         fixtures: [f.fixture],
-        zones: { slots: [f.slot, { id: 'ans', label: 'Answer', at: { x: 143, y: 58 }, size: { w: 46, h: 18 } }] }
-      }, { w: 198, h: 78 });
+        zones: { slots: [f.slot, { id: 'ans', label: 'Answer', at: { x: 86, y: 64 }, size: { w: 20, h: 12 } }] }
+      }, { w: 112, h: 78 });
     })(),
     hints: [
       'Watch the pH meter and the $\\ce{H3O+}$ sample count after each tenfold dilution.',
@@ -391,19 +391,25 @@ export const STAGES = [
   {
     id: 's7-warm',
     title: 'Warming the Water',
+    choice: { slot: 'pick', options: ['p-acidic', 'p-neutral', 'p-basic'] },
     get prompt() { return guessLine('Is pure water at 50 °C acidic, neutral or basic?', recall(QUEST_KEY)); },
     widget,
     table: (() => {
-      const f = flaskAt('f1', 32, 1, { solute: WATER, label: 'Pure water', w: 54, window: 16, temps: TEMPS, lens: true, lensOnMeter: true });
+      const f = flaskAt('f1', 32, 3, { solute: WATER, label: 'Pure water', w: 54, window: 16, temps: TEMPS, lens: true, lensOnMeter: true });
       return phTable({
-        pieces: [scaleMeter('meter', { x: 102, y: 12 }, 'pH')],
-        fixtures: [
-          f.fixture, selectorFixture('pick', 'Neutral = equal H₃O⁺ & OH⁻', { x: 126, y: 48 }, { options: ['Acidic', 'Neutral', 'Basic', ' '], start: 4, w: 60 }),
-          // The water's own ions at a stated scale, following the temperature dial: each pair that comes apart is one H₃O⁺ and one OH⁻.
-          pairsFixture('ions', { x: 82, y: 98 }, { mode: 'count', of: 'f1', unit: 1e-8, w: 120, wh: 22, label: 'Ions close-up' })
+        pieces: [
+          scaleMeter('meter', { x: 82, y: 16 }, 'pH'),
+          tag('p-acidic', 'Acidic', { x: 112, y: 12 }),
+          tag('p-neutral', 'Neutral', { x: 140, y: 12 }),
+          tag('p-basic', 'Basic', { x: 168, y: 12 })
         ],
-        zones: { slots: [f.slot] }
-      }, { w: 164, h: 118 });
+        fixtures: [
+          f.fixture,
+          // The water's own ions at a stated scale, following the temperature dial: each pair that comes apart is one H₃O⁺ and one OH⁻.
+          pairsFixture('ions', { x: 128, y: 52 }, { mode: 'count', of: 'f1', unit: 1e-8, w: 96, wh: 22, label: 'Ions close-up' })
+        ],
+        zones: { slots: [f.slot, { id: 'pick', label: 'Neutral = equal H₃O⁺ & OH⁻', at: { x: 164, y: 28 }, size: { w: 20, h: 12 } }] }
+      }, { w: 182, h: 82 });
     })(),
     hints: [
       'Look at the $\\ce{H3O+}$ and $\\ce{OH-}$ concentrations on the ion counter at 50 °C.',
@@ -411,9 +417,9 @@ export const STAGES = [
       'Neutral means equal $\\ce{H3O+}$ and $\\ce{OH-}$, whatever the pH number reads.'
     ],
     check(state) {
-      const v = dialValue(state.table, 'pick');
-      if (v === 4) return { ok: false, notYet: true, msg: 'Pick an option on the list.' };
-      if (v === 2) return { ok: true };
+      const c = pieceIn(state.table, 'pick');
+      if (!c) return { ok: false, notYet: true, msg: 'Choose an answer.' };
+      if (c.id === 'p-neutral') return { ok: true };
       const w = waterIons({ T: 50 });
       return { ok: false, msg: `At 50 °C the counter shows ${sci(w.h, 2)} $\\text{mol}/\\text{L}$ of $\\ce{H3O+}$ and ${sci(w.oh, 2)} $\\text{mol}/\\text{L}$ of $\\ce{OH-}$.` };
     },
@@ -490,7 +496,7 @@ export const SOLUTIONS = [
   [put('meter', seat(1)), typed('ph', '12.70')],
   [put('meter', seat(1)), { run: 'f1' }, { run: 'f1' }, { run: 'f1' }, put('near7', 'slot:ans')],
   [put('below', 'slot:guess')],
-  [dial('f1', 'T', 2), put('meter', seat(1)), dial('pick', 'value', 2)],
+  [dial('f1', 'T', 2), put('meter', seat(1)), put('p-neutral', 'slot:pick')],
   [put('meter', seat(1)), typed('h', '2.4e-3')]
 ];
 
@@ -502,7 +508,7 @@ export const MISSES = [
   [typed('ph', '12.40')],
   [put('meter', seat(1)), { run: 'f1' }, { run: 'f1' }, put('past7', 'slot:ans')],
   [],
-  [dial('f1', 'T', 2), dial('pick', 'value', 1)],
+  [dial('f1', 'T', 2), put('p-acidic', 'slot:pick')],
   [put('meter', seat(1)), typed('h', '2.62')]
 ];
 

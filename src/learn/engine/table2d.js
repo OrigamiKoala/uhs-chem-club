@@ -216,6 +216,7 @@ export function drawTable(ctx, w, h, state, view = {}) {
     if (total > 0) words(String(Math.round(total * 100) / 100), r.x0 + r.w / 2, r.y0 + r.h / 2, { align: 'center', base: 'middle', color: ink.text });
   }
   for (const s of Object.values(state.zones.slots)) {
+    if (s.invisible) continue;
     const r = rectOf(s, SIZES.slot);
     const occupant = Object.values(state.pieces).find(p => p.zone === `slot:${s.id}` && !p.hidden);
     const fixed = Boolean(occupant && occupant.fixed);
@@ -323,7 +324,7 @@ export function drawTable(ctx, w, h, state, view = {}) {
       // On the built table the knob is a cylinder (up to 2.2 units across its middle) that rests on the track's low end and stands over
       // the start of a line of words printed just above: its words start past it.
       const indent = Math.max(f.kind === 'finder' || f.kind === 'writer' ? 3.6 : (f.props?.dialIndent ?? 0), mat ? 4.6 : 0);
-      words(dialText, d.x0 + indent, Math.max(d.y - DIAL_WORDS_ABOVE, lay.box.y0 + 6.3), { size: 2.4, color: ink.text, maxW: d.x1 - d.x0 - indent });
+      if (!f.props?.noDialHeader) words(dialText, d.x0 + indent, Math.max(d.y - DIAL_WORDS_ABOVE, lay.box.y0 + 6.3), { size: 2.4, color: ink.text, maxW: d.x1 - d.x0 - indent });
       // A tick under every step of a stepped dial, so the knob has places to be and the player sees how many.
       if (dial.step && dial.max > dial.min) {
         const n = Math.round((dial.max - dial.min) / dial.step);

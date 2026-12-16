@@ -338,6 +338,31 @@ export function createVessel(THREE, { own = m => m, mats = {}, shape = 'beaker',
     labelTex.set(key, tex);
     return tex;
   };
+  const texForAtom = (text, hex) => {
+    const m = /^#([0-9a-f]{6})$/i.exec(String(hex || '').trim());
+    const bright = m ? ((0.299 * (parseInt(m[1], 16) >> 16) + 0.587 * ((parseInt(m[1], 16) >> 8) & 255) + 0.114 * (parseInt(m[1], 16) & 255)) / 255) > 0.58 : false;
+    const key = `atom|${text}|${bright ? 'd' : 'l'}`;
+    if (labelTex.has(key)) return labelTex.get(key);
+    if (typeof document === 'undefined') return null;
+    const cv = document.createElement('canvas');
+    cv.width = 128; cv.height = 128;
+    const x = cv.getContext('2d');
+    if (!x) return null;
+    x.clearRect(0, 0, 128, 128);
+    const fs = text.length >= 4 ? 42 : text.length === 3 ? 52 : text.length === 2 ? 64 : 76;
+    x.font = `700 ${fs}px Quantico, "JetBrains Mono", monospace`;
+    x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.lineJoin = 'round';
+    x.lineWidth = Math.max(6, fs * 0.16);
+    x.strokeStyle = bright ? 'rgba(255,255,255,0.55)' : 'rgba(12,10,8,0.85)';
+    x.strokeText(text, 64, 66, 118);
+    x.fillStyle = bright ? '#17140f' : '#f7f3ea';
+    x.fillText(text, 64, 66, 118);
+    const tex = own(new THREE.CanvasTexture(cv));
+    tex.colorSpace = THREE.SRGBColorSpace;
+    labelTex.set(key, tex);
+    return tex;
+  };
 
   const ensure = (nb, ns) => {
     if (!balls || balls.instanceMatrix.count < nb) {
@@ -358,7 +383,7 @@ export function createVessel(THREE, { own = m => m, mats = {}, shape = 'beaker',
   /* --- state --- */
   const st = {
     parts: [], level: floor, sealed: false, sig: '', clock: 0, playing: 0, pourClock: 0, u: unit || innerMin * 0.05, rand: rng(1),
-    gasFloor: floor, liquidTint: WATER_TINT, warm: 1, showLabels: false, style: 'molecules', scaleMul: 1, labelPrefix: '',
+    gasFloor: floor, liquidTint: WATER_TINT, warm: 1, showLabels: false, atomLabels: false, style: 'molecules', scaleMul: 1, labelPrefix: '',
     // The pour and reaction being shown: its clock (Infinity when nothing is being shown), when it is over, the pours' timeline, the
     // level the liquid reaches, each pour's share of that level, and whether (and from when) the liquid turns cloudy.
     showClock: Infinity, showEnd: 0, tl: null, levelTarget: floor, levelShares: null, liquidFromProduct: false, cloudy: false, cloudyAt: 0,
@@ -670,7 +695,9 @@ export function createVessel(THREE, { own = m => m, mats = {}, shape = 'beaker',
     }
     let bi = 0; let si = 0; let ci = 0; let li = 0;
     // Collect at most ONE label per distinct molecule/species type (the highest, frontmost live particle of each type).
-    const labelByType = st.showLabels ? new Map() : null;
+    const perAtomLabels = st.atomLabels && nb <= 180;
+    const labelByType = (st.showLabels || (st.atomLabels && !perAtomLabels)) ? new Map() : null;
+    const atomLabelList = perAtomLabels ? [] : null;
     const considerLabel = (p, text, border, bg, fg, rWorld) => {
       const score = p.pos[1] * 1.4 + p.pos[2] * 0.8;
       const prev = labelByType.get(text);
@@ -736,6 +763,10 @@ export function createVessel(THREE, { own = m => m, mats = {}, shape = 'beaker',
         if (p.solvent) col.lerp(dark, 0.35);
         balls.setColorAt(bi, col);
         bi++;
+        if (atomLabelList && !p.dying) {
+          const elTxt = at.el || (p.label ? prettySpecies(p.label) : '');
+          if (elTxt) atomLabelList.push({ text: elTxt, hex: at.colour, x: v.x, y: v.y, z: v.z, r });
+        }
       }
       ref.set(0, 0, 1).applyQuaternion(p.quat);
       for (const [i, j, order] of p.mol.bonds) {
@@ -757,9 +788,11 @@ export function createVessel(THREE, { own = m => m, mats = {}, shape = 'beaker',
         }
       }
       if (labelByType && !p.solvent && !p.dying) {
-        const text = p.entry?.label || `${st.labelPrefix}${prettySpecies(p.key)}`;
-        const border = p.phase === 's' ? '#e59b24' : '#8fb0c8';
-        considerLabel(p, text, border, 'rgba(16,14,11,0.94)', '#f5f0e6', p.mol.radius * u);
+        const text = p.entry?.label || (p.label ? prettySpecies(p.label) : `${st.labelPrefix}${prettySpecies(p.key)}`);
+        if (text && !text.startsWith('@')) {
+          const border = p.phase === 's' ? '#e59b24' : '#8fb0c8';
+          considerLabel(p, text, border, 'rgba(16,14,11,0.94)', '#f5f0e6', p.mol.radius * u);
+        }
       }
     }
     lastLabelList = [];
@@ -804,6 +837,25 @@ export function createVessel(THREE, { own = m => m, mats = {}, shape = 'beaker',
         if (sp.material.map !== tex) { sp.material.map = tex; sp.material.needsUpdate = true; }
         sp.scale.set(item.lw, item.lh, 1);
         sp.position.set(item.x, item.y, item.z);
+        sp.visible = true;
+        li++;
+      }
+    }
+    if (atomLabelList && atomLabelList.length) {
+      for (const item of atomLabelList) {
+        const tex = texForAtom(item.text, item.hex);
+        if (!tex) continue;
+        let sp = labelPool[li];
+        if (!sp) {
+          sp = new THREE.Sprite(own(new THREE.SpriteMaterial({ transparent: true, depthTest: false, depthWrite: false, toneMapped: false })));
+          sp.renderOrder = 8;
+          labelPool[li] = sp;
+          labelGroup.add(sp);
+        }
+        if (sp.material.map !== tex) { sp.material.map = tex; sp.material.needsUpdate = true; }
+        const sz = clamp(item.r * 1.9, 0.011, 0.032);
+        sp.scale.set(sz, sz, 1);
+        sp.position.set(item.x, item.y + item.r * 0.12, item.z);
         sp.visible = true;
         li++;
       }
@@ -1386,6 +1438,7 @@ export function createVessel(THREE, { own = m => m, mats = {}, shape = 'beaker',
    */
   function drive(list, clock = 0, look = {}) {
     st.driven = true;
+    st.atomLabels = Boolean(look.atomLabels);
     st.pending = null;
     st.sealed = Boolean(look.sealed); lid.visible = st.sealed;
     setPiston(look.piston);
@@ -1399,7 +1452,7 @@ export function createVessel(THREE, { own = m => m, mats = {}, shape = 'beaker',
       let p = parts[i];
       if (!p || !p.driven) { p = { driven: true, quat: new THREE.Quaternion(), grow: 1, dying: 0, leaving: false, phase: 'l' }; parts[i] = p; }
       p.mol = e.key ? molecule(e.key) : plainMol(e.colour || '#b8afa0', Math.max(0.05, (e.r || 0.004) / st.u));
-      p.key = p.mol.key; p.solvent = Boolean(e.solvent); p.phase = e.phase || 'l'; p.mark = Boolean(e.mark); p.tint = e.key && e.tint ? e.tint : null;
+      p.key = p.mol.key; p.label = e.label || ''; p.solvent = Boolean(e.solvent); p.phase = e.phase || 'l'; p.mark = Boolean(e.mark); p.tint = e.key && e.tint ? e.tint : null;
       p.pos = fit([...e.pos], p.mol.radius * st.u * 0.7);
       const a = (i * 2.399963) % TAU; const w = e.spin ?? 0.6;
       euler.set(a + clock * w * 0.7, a * 1.7 + clock * w, a * 0.6 + clock * w * 0.4);

@@ -238,14 +238,14 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 6 */
   (() => {
-    const m = neut(S6, { x: 46, y: 34 }, { poured: 1, meter: false, pour: false });
+    const m = neut(S6, { x: 52, y: 34 }, { poured: 1, meter: false, pour: false });
     return {
       id: 's6-excess',
       title: 'Acid Left Over',
       prompt: 'After 20 mL of 0.10 M $\\ce{NaOH}$ is added to 30 mL of 0.10 M $\\ce{HCl}$, what is the pH?',
       widget,
       entry: { id: 'ph', label: 'pH', unit: '' },
-      table: phTable({ fixtures: [m.fixture] }, { w: 130, h: 68 }),
+      table: phTable({ fixtures: [m.fixture] }, { w: 104, h: 68 }),
       hints: [
         'Look at the grey acid units remaining in the window and the total volume.',
         'Compare the acid units still grey in the window with the ones that were used up.',

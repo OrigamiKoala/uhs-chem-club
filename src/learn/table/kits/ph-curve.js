@@ -30,9 +30,9 @@ export const curveRows = (state, bid, k) => state.recorder.rows.filter(r => r.la
 /** The plot's rectangle inside the fixture (table units from its top left). */
 export function plotRect(f) {
   const p = f.props;
-  const top = p.mark ? 14 : 8;
+  const top = p.mark ? 18 : 10;
   const x0 = 9; const x1 = f.size.w - 3 - (p.log ? LOG_W : 0);
-  return { x0, x1, y0: top, y1: f.size.h - 8, w: x1 - x0, h: f.size.h - 8 - top };
+  return { x0, x1, y0: top, y1: f.size.h - 11.5, w: x1 - x0, h: f.size.h - 11.5 - top };
 }
 
 function paintCurve(ctx, f, state, b) {
@@ -52,8 +52,8 @@ function paintCurve(ctx, f, state, b) {
     put(ctx, String(m), F.x(X(m)), F.y(R.y1 + 3.2), F.size(2.3, 6.8), { color: DUST });
   }
   ctx.strokeStyle = STEEL; ctx.strokeRect(Math.round(F.x(R.x0)) + 0.5, Math.round(F.y(R.y0)) + 0.5, Math.round(F.len(R.w)), Math.round(F.len(R.h)));
-  put(ctx, 'pH', F.x(2.4), F.y(R.y0 + 1.6), F.size(2.4, 7.0), { color: DUST, weight: 700, align: 'left' });
-  put(ctx, 'mL poured', F.x(R.x1), F.y(f.size.h - 1.6), F.size(2.2, 6.6), { color: DUST, align: 'right' });
+  put(ctx, 'pH', F.x(R.x0 - 1.4), F.y(R.y0 - 3.0), F.size(2.4, 7.0), { color: DUST, weight: 700, align: 'right' });
+  put(ctx, 'mL poured', F.x(R.x1), F.y(f.size.h - 3.8), F.size(2.2, 6.6), { color: DUST, align: 'right' });
   const all = p.series.map((s, k) => ({ s, rows: curveRows(state, p.burette, s.sample) }));
   all.forEach(({ s, rows }, k) => {
     const ink = CURVE_INKS[k % CURVE_INKS.length];

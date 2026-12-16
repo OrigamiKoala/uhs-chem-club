@@ -41,8 +41,8 @@ export async function checkVerdigrisBoss({ ok, fail }) {
   near(B.oh, 9.601e-7, 5e-10, 'dilute base OH⁻'); near(B.h, 1.0009e-7, 2e-10, 'dilute base H₃O⁺');
   holds(Math.abs(W.h - W.oh) < 1e-15 && A.h > 5 * A.oh && B.oh > 5 * B.h, 'only the warm water holds equal H₃O⁺ and OH⁻');
   holds(Math.abs(W.pH - A.pH) < 0.01, 'the meter alone cannot separate the water from the acid (both read 6.51)');
-  holds(run(0, [dial('pick', 'value', 2)]).ok, 'phase 1 accepts the water');
-  const m1 = run(0, [dial('pick', 'value', 1)]); const m3 = run(0, [dial('pick', 'value', 3)]);
+  holds(run(0, [put('p-water', 'slot:pick')]).ok, 'phase 1 accepts the water');
+  const m1 = run(0, [put('p-hcl', 'slot:pick')]); const m3 = run(0, [put('p-naoh', 'slot:pick')]);
   holds(!m1.ok && /reads 6\.51/.test(m1.msg) && /3\.1 × 10⁻⁷/.test(m1.msg), `phase 1 refuses the acid naming its lens: "${m1.msg}"`);
   holds(!m3.ok && /reads 7\.00/.test(m3.msg) && /9\.6 × 10⁻⁷/.test(m3.msg), `phase 1 refuses the base naming its lens: "${m3.msg}"`);
   holds(run(0, []).notYet, 'phase 1 waits for the dial');

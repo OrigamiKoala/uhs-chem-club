@@ -106,7 +106,7 @@ function inkSpecies(f) {
 const glassDress = h => drivenDress({
   windows: (f, state, found) => {
     const species = inkSpecies(f);
-    return found.map(w => ({ ...w, view: 'side', shape: 'tank', depth: Math.min(w.w, w.h) * 0.8, height: Math.min(w.h, 16), liquid: { level: 0.94 }, species, spin: () => 0.5, ...(h.glass?.(f) || {}) }));
+    return found.map(w => ({ ...w, view: 'top', shape: 'tank', height: Math.min(w.h * 0.28, 4.4), liquid: { level: 0.94 }, species, spin: () => 0.5, atomLabels: true, ...(h.glass?.(f) || {}) }));
   },
   rest: (f, state, c, outside) => bodiesDress(f, state, c, paintHandler(h, '3d'), outside)
 });

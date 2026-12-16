@@ -119,22 +119,16 @@ function paintHydro(ctx, f, state, b) {
     const jy = Math.cos(clock * 1.8 + i * 2.3) * 0.06;
     return { x: x + 0.6 + (c + 0.5 + jx) * cw, y: y + 0.6 + (r + 0.5 + jy) * ch };
   };
+  const lbl = { w: 'H₂O', ion: ion.name, other: ion.other, OH: 'OH⁻', H3O: 'H₃O⁺', spec: p.spectator || '' };
   for (let i = 0; i < COLS * ROWS; i++) {
     const q = at(i); const k = sc.kind[i];
-    ball(ctx, F.x(q.x), F.y(q.y), Math.max(1.4, F.len(k === 'w' ? R : R * 1.2)), ink[k]);
+    ball(ctx, F.x(q.x), F.y(q.y), Math.max(1.4, F.len(k === 'w' ? R : R * 1.2)), ink[k], lbl[k]);
   }
   if (sc.flying) {
     const a = at(sc.flying.from); const c = at(sc.flying.to); const t = sc.flying.p;
-    ball(ctx, F.x(a.x + (c.x - a.x) * t), F.y(a.y + (c.y - a.y) * t), Math.max(1, F.len(R * 0.42)), PROTON_INK);
+    ball(ctx, F.x(a.x + (c.x - a.x) * t), F.y(a.y + (c.y - a.y) * t), Math.max(1, F.len(R * 0.34)), PROTON_INK, 'H⁺');
   }
   let ly = y + wh + 2.8;
-  let cx = 2;
-  cx += key(ctx, F, cx, ly, ink.ion, ion.name, size);
-  cx += key(ctx, F, cx, ly, ink.other, ion.other, size);
-  cx += key(ctx, F, cx, ly, WATER_INK, 'H₂O', size);
-  cx += key(ctx, F, cx, ly, ion.role === 'base' ? OH_INK : H_INK, ion.role === 'base' ? 'OH⁻' : 'H₃O⁺', size);
-  if (p.spectator) key(ctx, F, cx, ly, SPECTATOR_INK, p.spectator, size);
-  ly += 3.4;
   const N = roundN(hydroRarity(f)).toLocaleString('en-US');
   const conc = `${p.c.toFixed(p.c < 0.1 ? 3 : 2)} M`;
   put(ctx, `Sped up. Really, in ${conc} ${ion.word}:`, F.x(2), F.y(ly), F.size(2.0, 6), { align: 'left', color: DIM, maxW: F.len(ww) });

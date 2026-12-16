@@ -99,7 +99,7 @@ export function recordDots(paint, f, state, box, clock, out = null) {
   const ctx = new Proxy({}, {
     get(_, k) {
       switch (k) {
-        case '__ball': return (x, y, r, ink) => dots.push({ x: x / SC, y: y / SC, r: r / SC, color: ink, alpha: 1 });
+        case '__ball': return (x, y, r, ink, label = '') => dots.push({ x: x / SC, y: y / SC, r: r / SC, color: ink, alpha: 1, label });
         case 'arc': return (x, y, r, a0 = 0, a1 = Math.PI * 2) => { pending = Math.abs(a1 - a0) >= Math.PI * 1.9 ? { x: x / SC, y: y / SC, r: r / SC } : null; };
         case 'beginPath': return () => { pending = null; };
         case 'fill': return () => { if (pending) dots.push({ ...pending, color: st.fillStyle, alpha: st.globalAlpha }); };
@@ -198,10 +198,10 @@ export function drivenDress({ windows, read = null, rest = null }) {
             const lim = w.liquid?.level != null && !onFloor ? w.liquid.level : 1;
             pos = [(d.x - cx) * s, room.floor + (room.top - room.floor) * hgt * lim + (onFloor ? d.r * s : 0), (d.y - cy) * s];
           }
-          return { key, colour: hexOf(d.color, d.alpha), r: Math.max(0.0035, d.r * s * 0.85), pos, spin: w.spin ? w.spin(d) : 0.6, solvent: Boolean(w.solvent?.(d)), mark: Boolean(d.mark), tint: w.tint ? hexOf(d.color, 1) : null };
+          return { key, colour: hexOf(d.color, d.alpha), r: Math.max(0.0035, d.r * s * 0.85), pos, spin: w.spin ? w.spin(d) : 0.6, solvent: Boolean(w.solvent?.(d)), mark: Boolean(d.mark), tint: w.tint ? hexOf(d.color, 1) : null, label: d.label || '' };
         });
         if (w.extra) list.push(...w.extra({ room, unit: rec.unit, clock: st.clock }));
-        v.drive(list, st.clock, { unit: rec.unit, liquid: w.liquid, sealed: w.sealed, piston: w.piston });
+        v.drive(list, st.clock, { unit: rec.unit, liquid: w.liquid, sealed: w.sealed, piston: w.piston, atomLabels: Boolean(w.atomLabels) });
       }
     };
 

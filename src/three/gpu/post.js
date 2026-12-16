@@ -47,8 +47,10 @@ import { markDisplayTarget } from './renderer.js';
 
 /** How far (metres) GTAO looks for something blocking the sky around a point. */
 const AO_RADIUS = 0.45;
-/** GTAO samples a pixel each frame (three's default is 16). */
-const AO_SAMPLES = 8;
+/** GTAO samples a pixel each frame (three's default is 16; 6 gives 3 directions × 2 steps, denoised by the 5-tap bilateral blur). */
+const AO_SAMPLES = 6;
+/** Once the camera has settled, refresh half-res GTAO + its blur passes every Nth frame instead of every frame. */
+export const STILL_AO_EVERY = 4;
 /** More camera movement in one frame than this is a cut, not a walk or a turn: TRAA's history is dropped. */
 const MAX_STEP_M = 1.5;
 const MAX_TURN_RAD = 0.6;
@@ -114,7 +116,13 @@ function makeChain(renderer, scene) {
   passMRT.setBlendMode('normal', followMaterial);
   passMRT.setBlendMode('velocity', followMaterial);
   scenePass.setMRT(passMRT);
+  // Color is already tone-mapped and sRGB-encoded by each material ([0, 1]), so it uses the renderer's
+  // 8-bit display buffer type (half the bandwidth and VRAM of HalfFloatType). Velocity holds signed NDC
+  // offsets and stays HalfFloatType.
+  const colorType = renderer.getOutputBufferType?.() ?? THREE.UnsignedByteType;
+  scenePass.renderTarget.texture.type = colorType;
   scenePass.getTexture('normal').type = THREE.UnsignedByteType;
+  scenePass.getTexture('velocity').type = THREE.HalfFloatType;
   markDisplayTarget(scenePass.renderTarget);
 
   const color = scenePass.getTextureNode('output');
@@ -150,6 +158,8 @@ function makeChain(renderer, scene) {
   scenePass.contextNode = builtinAOContext(occlusion);
 
   const aa = traa(color, depth, motion, camera);
+  aa._historyRenderTarget.texture.type = colorType;
+  aa._resolveRenderTarget.texture.type = colorType;
   // Disable subpixel weight spiking (which adds up to +0.25 current-frame weight during slow motion and introduces
   // shimmer/square patterns), relax depthThreshold slightly so near/grazing surfaces (benches, ship walls at
   // 0.8-2 m) do not falsely trigger disocclusion, and lower edgeDepthDiff so distant edges (30-100 m) still
@@ -168,9 +178,18 @@ function makeChain(renderer, scene) {
   quad.userData.rawOutput = true;
   const chain = {
     scene, camera, scenePass, aoPass, aoBlurH, aoBlurV, aa, aoOn, pipeline,
-    lastFrame: -10, lastW: 0, lastH: 0, stillFrames: 0,
+    lastFrame: -10, lastW: 0, lastH: 0, stillFrames: 0, aoTick: 0, skipAo: false,
     lastPos: new THREE.Vector3(), lastQuat: new THREE.Quaternion()
   };
+  // While the camera is stationary and settled, skip re-running GTAO and its two bilateral blur passes on
+  // intermediate frames, reusing the last denoised occlusion texture (which is exact for all static geometry).
+  for (const node of [aoPass, aoBlurH, aoBlurV]) {
+    const origUpdate = node.updateBefore.bind(node);
+    node.updateBefore = (frame) => {
+      if (chain.skipAo) return;
+      return origUpdate(frame);
+    };
+  }
   // Dampen sub-pixel jitter to +-0.25 px while moving/settling and lock it off once stationary so edges and
   // half-res GTAO never flicker like z-fighting when standing still.
   aa.setViewOffset = function (width, height) {
@@ -243,6 +262,7 @@ export class PostEffects {
       camera.updateMatrixWorld();
       follow(c.camera, camera);
       c.aoOn.value = 0;
+      c.skipAo = false;
       c.pipeline.render();
       c.lastFrame = -10;
     } catch (e) {
@@ -287,6 +307,13 @@ export class PostEffects {
     if (cut && c.lastFrame !== drawFrame) c.aa._historyRenderTarget?.setSize(1, 1);
     c.aoOn.value = cut || resized ? 0 : 1;
     c.stillFrames = cut || resized || moved ? 0 : Math.min((c.stillFrames || 0) + 1, JITTER_SETTLE_FRAMES);
+    if (cut || resized || moved || c.stillFrames < JITTER_SETTLE_FRAMES) {
+      c.aoTick = 0;
+      c.skipAo = false;
+    } else {
+      c.aoTick = (c.aoTick || 0) + 1;
+      c.skipAo = (c.aoTick % STILL_AO_EVERY) !== 0;
+    }
     c.lastFrame = drawFrame;
     c.lastW = _size.width;
     c.lastH = _size.height;

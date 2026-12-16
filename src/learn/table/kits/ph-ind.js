@@ -58,22 +58,20 @@ function paintInd(ctx, f, state, b) {
     const seat = { x: at.x + R * 1.05, y: at.y - R * 0.85 };
     const partner = { x: at.x + R * 2.4, y: at.y - R * 1.9 };
     const hasH = c.dir === 0 ? !c.ion : c.dir === 1 ? c.p < 0.5 : c.p >= 0.5;
-    ball(ctx, F.x(at.x), F.y(at.y), Math.max(1.4, F.len(R)), hasH ? inkHIn : inkIn);
+    ball(ctx, F.x(at.x), F.y(at.y), Math.max(1.4, F.len(R)), hasH ? inkHIn : inkIn, hasH ? 'HIn' : 'In⁻');
     if (c.dir !== 0) {
       // The partner stands by for the trade: OH⁻ before it takes the proton, water after; H₃O⁺ before it gives one, water after.
       const before = c.p < 0.5;
       const ink = c.dir === 1 ? (before ? OH_INK : WATER_INK) : (before ? H_INK : WATER_INK);
-      ball(ctx, F.x(partner.x), F.y(partner.y), Math.max(1.1, F.len(R * 0.7)), ink);
+      const pLbl = c.dir === 1 ? (before ? 'OH⁻' : 'H₂O') : (before ? 'H₃O⁺' : 'H₂O');
+      ball(ctx, F.x(partner.x), F.y(partner.y), Math.max(1.1, F.len(R * 0.7)), ink, pLbl);
       const t = Math.min(1, Math.max(0, (c.p - 0.3) / 0.4));
       const from = c.dir === 1 ? seat : partner; const to = c.dir === 1 ? partner : seat;
-      if (t > 0 && t < 1) ball(ctx, F.x(from.x + (to.x - from.x) * t), F.y(from.y + (to.y - from.y) * t), Math.max(0.9, F.len(R * 0.38)), PROTON_INK);
-      else if (hasH) ball(ctx, F.x(seat.x), F.y(seat.y), Math.max(0.9, F.len(R * 0.38)), PROTON_INK);
-    } else if (hasH) ball(ctx, F.x(seat.x), F.y(seat.y), Math.max(0.9, F.len(R * 0.38)), PROTON_INK);
+      if (t > 0 && t < 1) ball(ctx, F.x(from.x + (to.x - from.x) * t), F.y(from.y + (to.y - from.y) * t), Math.max(0.9, F.len(R * 0.34)), PROTON_INK, 'H⁺');
+      else if (hasH) ball(ctx, F.x(seat.x), F.y(seat.y), Math.max(0.9, F.len(R * 0.34)), PROTON_INK, 'H⁺');
+    } else if (hasH) ball(ctx, F.x(seat.x), F.y(seat.y), Math.max(0.9, F.len(R * 0.34)), PROTON_INK, 'H⁺');
   });
-  const size = F.size(2.0, 6.0);
-  const ind = INDICATORS[r.id];
-  let ly = keyRow(ctx, F, 2, y + wh + 2.8, w - 2, [[inkHIn, `HIn (${ind.acidColour})`], [inkIn, `In⁻ (${ind.baseColour})`], [PROTON_INK, 'H⁺'], [OH_INK, 'OH⁻'], [H_INK, 'H₃O⁺'], [WATER_INK, 'H₂O']], size);
-  ly += 3.6;
+  let ly = y + wh + 3.0;
   put(ctx, `Flask pH ${fmt(r.pH, 2)}:  ${N - r.without} hold H⁺,  ${r.without} gave it up`, F.x(2), F.y(ly), F.size(2.2, 6.4), { align: 'left', color: TEXT, weight: 700, maxW: F.len(ww - 14) });
   // The colour those molecules give the flask, the two colours mixed in that share.
   ctx.fillStyle = indicatorColour(r.id, r.pH); ctx.fillRect(F.x(w - 12), F.y(ly - 1.6), F.len(10), F.len(3.2));
@@ -88,12 +86,12 @@ registerFixture('phind', { bodies3d: true, paint: paintInd, inkSpecies: () => d 
 
 /** A dye close-up following the burette `of`'s first flask; `dyes` are the indicator ids its "Dye" dial picks between. */
 export function indFixture(id, at, { of, dyes, w = 84, wh = 13, label = 'Dye close-up' } = {}) {
-  const winTop = 10.5 + 7.2;
+  const winTop = 19.2;
   const h = Math.round((winTop + wh + 21) * 10) / 10;
   return {
     id, kind: 'phind', label, at: { ...at }, size: { w, h }, noRun: true,
     dials: { dye: { min: 1, max: dyes.length, step: 1, value: 1, label: 'Dye', labels: dyes.map(d => INDICATORS[d].name) } },
-    props: { top: 10.5, backdrop: true, of, dyes: [...dyes], wh, winTop }
+    props: { top: 10.5, margin: 9, backdrop: true, of, dyes: [...dyes], wh, winTop }
   };
 }
 

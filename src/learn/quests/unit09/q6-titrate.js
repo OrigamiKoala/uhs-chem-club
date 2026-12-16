@@ -149,25 +149,31 @@ export const STAGES = [
   {
     id: 's3-compare',
     title: 'Two Acids, One Burette',
-    get prompt() { return guessLine('Is acetic acid’s equivalence-point pH below, at, or above 7?', recall(QUEST_KEY)); },
+    choice: { slot: 'pick', options: ['p-below', 'p-seven', 'p-above'] },
+    get prompt() { return guessLine('At acetic acid’s equivalence point, is the solution acidic, neutral, or basic?', recall(QUEST_KEY)); },
     widget,
     table: phTable({
+      pieces: [
+        tag('p-below', 'Acidic', { x: 96, y: 100 }),
+        tag('p-seven', 'Neutral', { x: 122, y: 100 }),
+        tag('p-above', 'Basic', { x: 148, y: 100 })
+      ],
       fixtures: [
         buretteAt({ samples: [sample('Hydrochloric acid', HCL), sample('Acetic acid', ACETIC)], cap: 50 }, 40),
-        curveFixture('curve', { x: 128, y: 32 }, { burette: 'bur', series: [{ sample: 0, name: 'Hydrochloric' }, { sample: 1, name: 'Acetic' }], xMax: 50, w: 100, h: 58 }),
-        selectorFixture('pick', 'Acetic acid at its equivalence point', { x: 128, y: 80 }, { options: ['Below 7', 'Exactly 7', 'Above 7', ' '], start: 4, w: 64 }),
-        titrFixture('inside', { x: 92, y: 118 }, { of: 'bur', windows: [{ sample: 0, acid: 'hcl' }, { sample: 1, acid: 'acetic' }], w: 176 })
-      ]
-    }, { w: 184, h: 138 }),
+        curveFixture('curve', { x: 130, y: 46 }, { burette: 'bur', series: [{ sample: 0, name: 'Hydrochloric' }, { sample: 1, name: 'Acetic' }], xMax: 50, w: 100, h: 82 }),
+        titrFixture('inside', { x: 93, y: 122 }, { of: 'bur', windows: [{ sample: 0, acid: 'hcl' }, { sample: 1, acid: 'acetic' }], w: 176 })
+      ],
+      zones: { slots: [{ id: 'pick', label: 'Answer', at: { x: 170, y: 82 }, size: { w: 20, h: 12 } }] }
+    }, { w: 186, h: 142 }),
     hints: [
       'Watch both titration curves and pH displays as base is poured.',
       'Compare the two curves and pH readings at the volume where each curve rises steeply.',
       'Find the equivalence volume, then compare acetic acid’s pH there with hydrochloric acid’s.'
     ],
     check(state) {
-      const v = dialValue(state.table, 'pick');
-      if (v === 4) return { ok: false, notYet: true, msg: 'Pick an option on the list.' };
-      if (v === 3) return { ok: true };
+      const c = pieceIn(state.table, 'pick');
+      if (!c) return { ok: false, notYet: true, msg: 'Choose an answer.' };
+      if (c.id === 'p-above') return { ok: true };
       const e = eq(ACETIC);
       return { ok: false, msg: `At ${mL1(e)} mL the hydrochloric acid display reads ${fmt(titrationML(HCL, e), 2)} and the acetic acid display ${fmt(titrationML(ACETIC, e), 2)}.` };
     },
@@ -189,31 +195,38 @@ export const STAGES = [
   {
     id: 's4-half',
     title: 'Halfway to Equivalence',
+    choice: { slot: 'pick', options: ['p-pka', 'p-ka', 'p-eq', 'p-seven'] },
     briefing: 'The negative log of $K_a$ is written $\\text{p}K_a$ ($\\text{p}K_a = -\\log K_a$).',
     prompt: 'Halfway to the equivalence point, what does the pH equal?',
     widget,
     table: phTable({
+      pieces: [
+        tag('p-pka', 'The $\\text{p}K_a$ of the acid', { x: 92, y: 98 }),
+        tag('p-ka', 'The $K_a$ of the acid', { x: 120, y: 98 }),
+        tag('p-eq', 'The pH at equivalence', { x: 148, y: 98 }),
+        tag('p-seven', 'Exactly 7', { x: 176, y: 98 })
+      ],
       fixtures: [
         buretteAt({
           samples: [
-            sample('Acetic acid', ACETIC, { sub: [sub(ACETIC), `$\\text{p}K_a = -\\log K_a = ${fmt(pOf(ACIDS.acetic.Ka), 2)}$`] }),
-            sample('Formic acid', FORMIC, { sub: [sub(FORMIC), `$\\text{p}K_a = -\\log K_a = ${fmt(pOf(ACIDS.formic.Ka), 2)}$`] })
+            sample('Acetic acid', ACETIC, { sub: [sub(ACETIC), `$\\text{p}K_a = ${fmt(pOf(ACIDS.acetic.Ka), 2)}$`] }),
+            sample('Formic acid', FORMIC, { sub: [sub(FORMIC), `$\\text{p}K_a = ${fmt(pOf(ACIDS.formic.Ka), 2)}$`] })
           ], cap: 40
         }, 40),
-        curveFixture('curve', { x: 142, y: 36 }, { burette: 'bur', series: [{ sample: 0, name: 'Acetic', short: 'Ac' }, { sample: 1, name: 'Formic', short: 'Fo' }], xMax: 40, log: true, w: 124, h: 64 }),
-        selectorFixture('pick', 'Halfway pH equals', { x: 142, y: 86 }, { options: ['The $\\text{p}K_a$ of the acid', 'The $K_a$ of the acid', 'The pH at equivalence', 'Exactly 7', ' '], start: 5, w: 74 }),
-        titrFixture('inside', { x: 103, y: 129 }, { of: 'bur', windows: [{ sample: 0, acid: 'acetic' }, { sample: 1, acid: 'formic' }], w: 198 })
-      ]
-    }, { w: 206, h: 150 }),
+        curveFixture('curve', { x: 138, y: 46 }, { burette: 'bur', series: [{ sample: 0, name: 'Acetic', short: 'Ac' }, { sample: 1, name: 'Formic', short: 'Fo' }], xMax: 40, log: true, w: 116, h: 82 }),
+        titrFixture('inside', { x: 100, y: 124 }, { of: 'bur', windows: [{ sample: 0, acid: 'acetic' }, { sample: 1, acid: 'formic' }], w: 192 })
+      ],
+      zones: { slots: [{ id: 'pick', label: 'Answer', at: { x: 182, y: 78 }, size: { w: 20, h: 12 } }] }
+    }, { w: 200, h: 144 }),
     hints: [
       'Look at each flask’s pH reading at 12.5 mL (acetic) and 10.0 mL (formic) alongside its $\\text{p}K_a$.',
       'Compare each halfway pH reading with the $\\text{p}K_a$ printed under that flask.',
       'Halve each flask’s equivalence volume, then compare the pH there with each acid’s $\\text{p}K_a$.'
     ],
     check(state) {
-      const v = dialValue(state.table, 'pick');
-      if (v === 5) return { ok: false, notYet: true, msg: 'Pick an option on the list.' };
-      if (v === 1) return { ok: true };
+      const c = pieceIn(state.table, 'pick');
+      if (!c) return { ok: false, notYet: true, msg: 'Choose an answer.' };
+      if (c.id === 'p-pka') return { ok: true };
       const h1 = eq(ACETIC) / 2; const h2 = eq(FORMIC) / 2;
       return { ok: false, msg: `Halfway, acetic acid reads ${fmt(titrationML(ACETIC, h1), 2)} (at ${mL1(h1)} mL) and formic acid reads ${fmt(titrationML(FORMIC, h2), 2)} (at ${mL1(h2)} mL); at equivalence they read ${fmt(titrationML(ACETIC, eq(ACETIC)), 2)} and ${fmt(titrationML(FORMIC, eq(FORMIC)), 2)}.` };
     },
@@ -239,12 +252,12 @@ export const STAGES = [
       // The four dye cards in a 2 × 2 block, so the dye close-up fits under them without making the table taller (phones fit it by height).
       pieces: DYES.map((id, i) => tag(`c-${id}`, INDICATORS[id].name[0].toUpperCase() + INDICATORS[id].name.slice(1), { x: 105 + (i % 2) * 28, y: 11 + Math.floor(i / 2) * 18 })),
       fixtures: [
-        buretteFixture('bur', { x: 48, y: 48 }, { samples: [{ title: 'Acetic acid', sub: sub(ACETIC_DYES), ...ACETIC_DYES, meter: false }], cap: 40, rack: DYES }),
+        buretteFixture('bur', { x: 50, y: 50 }, { samples: [{ title: 'Acetic acid', sub: sub(ACETIC_DYES), ...ACETIC_DYES, meter: false }], cap: 40, rack: DYES }),
         // What a dye's molecules are doing at the flask's pH (`ph-ind.js`).
-        indFixture('dyes', { x: 137, y: 73 }, { of: 'bur', dyes: DYES, w: 82 })
+        indFixture('dyes', { x: 144, y: 52 }, { of: 'bur', dyes: DYES, w: 82 })
       ],
       zones: { slots: [{ id: 'dye', label: 'Answer', at: { x: 164, y: 20 }, size: { w: 30, h: 14 } }] }
-    }, { w: 180, h: 100 }),
+    }, { w: 188, h: 102 }),
     hints: [
       'Watch the four indicator tubes alongside the flask as base is poured.',
       'Compare the volume where each tube changes color with the equivalence volume.',
@@ -273,26 +286,30 @@ export const STAGES = [
   {
     id: 's6-two',
     title: 'Multiple Protons',
+    choice: { slot: 'pick', options: ['p-one', 'p-two', 'p-three'] },
     prompt: 'How many protons does one molecule of sulfurous acid donate?',
     widget,
     table: phTable({
+      pieces: [
+        tag('p-one', 'One', { x: 64, y: 94 }),
+        tag('p-two', 'Two', { x: 90, y: 94 }),
+        tag('p-three', 'Three', { x: 116, y: 94 })
+      ],
       fixtures: [
         buretteAt({ samples: [{ title: 'Sulfurous acid', sub: sub(SULFUROUS), ...SULFUROUS, meter: true }], cap: 30, steps: [20, 10, 5], stepLabels: ['2 mL', '1 mL', '0.5 mL'] }, 24),
-        curveFixture('curve', { x: 112, y: 34 }, { burette: 'bur', series: [{ sample: 0, name: 'Sulfurous acid', short: 'pH' }], xMax: 30, xTick: 5, log: true, w: 124, h: 58 }),
-        // No flask close-up here: one showing H₂SO₃ give a first and then a second proton would print the answer. Stages 1 and 3 show why
-        // a jump comes when the last proton-giver is used up, which is what this stage reasons from.
-        selectorFixture('pick', 'Protons per molecule', { x: 112, y: 84 }, { options: ['One', 'Two', 'Three', ' '], start: 4, w: 56 })
-      ]
-    }, { w: 178, h: 100 }),
+        curveFixture('curve', { x: 112, y: 46 }, { burette: 'bur', series: [{ sample: 0, name: 'Sulfurous acid', short: 'pH' }], xMax: 30, xTick: 5, log: true, w: 124, h: 80 })
+      ],
+      zones: { slots: [{ id: 'pick', label: 'Protons per molecule', at: { x: 146, y: 94 }, size: { w: 20, h: 12 } }] }
+    }, { w: 178, h: 102 }),
     hints: [
       'Watch the titration curve past 20 mL to count its steep rises.',
       'Count how many steep jumps appear along the titration curve.',
       'Each steep jump marks one proton being completely neutralized.'
     ],
     check(state) {
-      const v = dialValue(state.table, 'pick');
-      if (v === 4) return { ok: false, notYet: true, msg: 'Pick an option on the list.' };
-      if (v === 2) return { ok: true };
+      const c = pieceIn(state.table, 'pick');
+      if (!c) return { ok: false, notYet: true, msg: 'Choose an answer.' };
+      if (c.id === 'p-two') return { ok: true };
       return { ok: false, msg: 'Pour past 22 mL and count how many times the curve jumps steeply.' };
     },
     get reward() {
@@ -400,10 +417,10 @@ const size = i => dial('bur', 'size', i);
 export const SOLUTIONS = [
   [size(1), ...runs(5), dial('curve', 'mark', 25)],
   [place('above', 'slot:guess')],
-  [size(1), ...runs(5), dial('pick', 'value', 3)],
-  [size(1), ...runs(2), size(2), ...runs(2), size(3), ...runs(5), dial('pick', 'value', 1)],
+  [size(1), ...runs(5), place('p-above', 'slot:pick')],
+  [size(1), ...runs(2), size(2), ...runs(2), size(3), ...runs(5), place('p-pka', 'slot:pick')],
   [size(1), ...runs(6), place('c-phenolphthalein', 'slot:dye')],
-  [size(1), ...runs(12), dial('pick', 'value', 2)],
+  [size(1), ...runs(12), place('p-two', 'slot:pick')],
   [size(1), ...runs(6), size(2), ...runs(1), size(3), ...runs(4), { type: { entry: 'c', value: '0.126' } }],
   [size(1), ...runs(5), { type: { entry: 'ka', value: '7.0e-6' } }]
 ];
@@ -411,10 +428,10 @@ export const SOLUTIONS = [
 export const MISSES = [
   [size(1), ...runs(5), dial('curve', 'mark', 12)],
   [],
-  [size(1), ...runs(5), dial('pick', 'value', 2)],
-  [size(1), ...runs(2), size(2), ...runs(2), size(3), ...runs(5), dial('pick', 'value', 2)],
+  [size(1), ...runs(5), place('p-seven', 'slot:pick')],
+  [size(1), ...runs(2), size(2), ...runs(2), size(3), ...runs(5), place('p-ka', 'slot:pick')],
   [size(1), ...runs(6), place('c-bromothymol', 'slot:dye')],
-  [dial('pick', 'value', 1)],
+  [place('p-one', 'slot:pick')],
   [{ type: { entry: 'c', value: '3.14' } }],
   [{ type: { entry: 'ka', value: '5.16' } }]
 ];

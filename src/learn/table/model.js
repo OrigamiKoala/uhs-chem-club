@@ -198,7 +198,9 @@ export function createTable(spec, seedKey = '') {
     s.zones.slots[t.id] = {
       id: t.id, label: t.label || defaultLabel, at: { ...t.at }, size: { ...SIZES.slot, ...(t.size || {}) },
       ...(t.row ? { row: t.row } : {}),
-      ...(t.accepts ? { accepts: t.accepts.slice() } : {})
+      ...(t.accepts ? { accepts: t.accepts.slice() } : {}),
+      ...(t.invisible ? { invisible: true } : {}),
+      ...(t.snapPad != null ? { snapPad: t.snapPad } : {})
     };
   }
   for (const c of z.containers || []) {

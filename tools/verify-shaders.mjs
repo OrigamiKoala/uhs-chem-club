@@ -137,10 +137,11 @@ const fogNodes = new WeakMap();
 function fogNodeOf(f) {
   if (!f) return null;
   if (!fogNodes.has(f)) {
-    const { reference, fog, rangeFogFactor, densityFogFactor } = TSL;
-    const color = reference('color', 'color', f);
-    fogNodes.set(f, f.isFogExp2 ? fog(color, densityFogFactor(reference('density', 'float', f)))
-      : fog(color, rangeFogFactor(reference('near', 'float', f), reference('far', 'float', f))));
+    const { reference, renderGroup, fog, rangeFogFactor, densityFogFactor } = TSL;
+    const color = reference('color', 'color', f).setGroup(renderGroup);
+    fogNodes.set(f, f.isFogExp2
+      ? fog(color, densityFogFactor(reference('density', 'float', f).setGroup(renderGroup)))
+      : fog(color, rangeFogFactor(reference('near', 'float', f).setGroup(renderGroup), reference('far', 'float', f).setGroup(renderGroup))));
   }
   return fogNodes.get(f);
 }

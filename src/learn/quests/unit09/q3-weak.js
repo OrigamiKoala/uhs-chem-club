@@ -351,18 +351,18 @@ export const STAGES = [
     prompt: 'What happens to the percent of acetic acid ionized as you dilute it?',
     widget,
     table: (() => {
-      const f = flaskAt('f1', 30, 1, { solute: ACETIC_C[0], label: NAMES.acetic, w: 54, window: 20, dilute: 2, showPct: true });
+      const f = flaskAt('f1', 30, 4, { solute: ACETIC_C[0], label: NAMES.acetic, w: 54, window: 20, dilute: 2, showPct: true });
       return phTable({
         pieces: [
-          meterPiece('meter', { x: 74, y: 48 }),
+          meterPiece('meter', { x: 74, y: 50 }),
           note('larger', S6_CARDS.larger, { x: 118, y: 12 }),
           note('smaller', S6_CARDS.smaller, { x: 168, y: 12 }),
           note('same', S6_CARDS.same, { x: 118, y: 32 })
         ],
         // Why the share moves: the same molecules splitting and meeting again, spread out by each Dilute (`ph-meet.js`).
-        fixtures: [f.fixture, meetFixture('meet', { x: 148, y: 98 }, { of: 'f1', w: 96 })],
+        fixtures: [f.fixture, meetFixture('meet', { x: 138, y: 34 }, { of: 'f1', w: 96 })],
         zones: { slots: [f.slot, { id: 'ans', label: 'Answer', at: { x: 143, y: 58 }, size: { w: 46, h: 18 } }] }
-      }, { w: 198, h: 122 });
+      }, { w: 194, h: 72 });
     })(),
     hints: [
       'Watch the percent ionized and the particle window as the acid is diluted.',

@@ -70,8 +70,9 @@ export async function checkVerdigrisQ8({ ok, fail }) {
   ok('q8-capacity strip: it paints only over the pH range the dial has crossed, per acid');
 
   /* ---- stages 2 and 3 ---- */
-  holds(run(1, [dial('pick', 'value', 2)]).ok, 'stage 2 refuses the right form pair');
-  for (const v of [1, 3, 4]) { const r = run(1, [dial('pick', 'value', v)]); holds(!r.ok && /98 percent acetic acid/.test(r.msg) && /5 and 95/.test(r.msg), `stage 2: dial ${v} is accepted or refused without the readings`); }
+  const pick = id => ({ place: { piece: id, to: 'slot:pick' } });
+  holds(run(1, [pick('p-1')]).ok, 'stage 2 refuses the right form pair');
+  for (const v of ['p-0', 'p-2', 'p-3']) { const r = run(1, [pick(v)]); holds(!r.ok && /98 percent acetic acid/.test(r.msg) && /5 and 95/.test(r.msg), `stage 2: dial ${v} is accepted or refused without the readings`); }
   holds(run(1, []).notYet, 'stage 2 does not wait for the dial');
   for (const v of ['5.1', '5.0', '5.2', '4.95', '5.25']) holds(run(2, [typed('pka', v)]).ok, `stage 3 refused ${v}`);
   for (const v of ['5.5', '4.5', '7', '5.4']) { const r = run(2, [typed('pka', v)]); holds(!r.ok && /percent red form/.test(r.msg), `stage 3 accepted or gave no reading for ${v}`); }
@@ -82,13 +83,13 @@ export async function checkVerdigrisQ8({ ok, fail }) {
   /* ---- stage 4 and 6: the planner against hand values, through the flasks ---- */
   near(C.phOf(10, 10, 1, 0, 5), 4.2675, 0.008, '0.010 M after a 5-sphere pour');
   near(C.phOf(100, 100, 1, 0, 5), 4.7013, 0.004, '0.10 M after a 5-sphere pour');
-  holds(run(3, [dial('pick', 'value', 2)]).ok && !run(3, [dial('pick', 'value', 1)]).ok && !run(3, [dial('pick', 'value', 3)]).ok, 'stage 4 accepts the 0.10 M flask only');
-  holds(/4\.27/.test(run(3, [dial('pick', 'value', 1)]).msg) && /4\.70/.test(run(3, [dial('pick', 'value', 1)]).msg), 'stage 4: the refusal does not give the readings');
+  holds(run(3, [pick('p-strong')]).ok && !run(3, [pick('p-dilute')]).ok && !run(3, [pick('p-same')]).ok, 'stage 4 accepts the 0.10 M flask only');
+  holds(/4\.27/.test(run(3, [pick('p-dilute')]).msg) && /4\.70/.test(run(3, [pick('p-dilute')]).msg), 'stage 4: the refusal does not give the readings');
   const mv = r => C.phOf(r.ha, r.a, 0, 1) - C.phOf(r.ha, r.a);
   near(mv(C.RATIOS[0]), 0.0872, 0.003, '1:1 step'); near(mv(C.RATIOS[1]), 0.2163, 0.006, '10:1 step');
   near(C.phOf(198, 2), 2.945, 0.006, '100:1 start'); near(C.phOf(198, 2, 0, 1), 3.554, 0.01, '100:1 after the pour');
-  holds(run(5, [dial('pick', 'value', 1)]).ok && !run(5, [dial('pick', 'value', 2)]).ok && !run(5, [dial('pick', 'value', 3)]).ok, 'stage 6 accepts 1 : 1 only');
-  holds(/3\.7\d/.test(run(5, [dial('pick', 'value', 2)]).msg) && /4\.74/.test(run(5, [dial('pick', 'value', 2)]).msg), 'stage 6: the refusal does not give the readings');
+  holds(run(5, [pick('p-r0')]).ok && !run(5, [pick('p-r1')]).ok && !run(5, [pick('p-r2')]).ok, 'stage 6 accepts 1 : 1 only');
+  holds(/3\.7\d/.test(run(5, [pick('p-r1')]).msg) && /4\.74/.test(run(5, [pick('p-r1')]).msg), 'stage 6: the refusal does not give the readings');
   ok('q8-capacity stages 4 and 6: the pours agree with the closed forms and only the better buffer is accepted');
 
   /* ---- stage 5: the limit ---- */
@@ -104,8 +105,8 @@ export async function checkVerdigrisQ8({ ok, fail }) {
   ok('q8-capacity stage 5: flask 1 is spent after 8 pours (3.05), flask 2 takes 24, each slip is refused with the counts');
 
   /* ---- stage 7 ---- */
-  holds(run(6, [dial('pick', 'value', 2)]).ok && [1, 3].every(v => !run(6, [dial('pick', 'value', v)]).ok), 'stage 7 accepts acid Y only');
-  holds(/4 percent acid form and 96 percent base/.test(run(6, [dial('pick', 'value', 1)]).msg) && /64 and 36/.test(run(6, [dial('pick', 'value', 1)]).msg), 'stage 7: the refusal does not give the readings');
+  holds(run(6, [pick('p-y')]).ok && ['p-x', 'p-z'].every(v => !run(6, [pick(v)]).ok), 'stage 7 accepts acid Y only');
+  holds(/4 percent acid form and 96 percent base/.test(run(6, [pick('p-x')]).msg) && /64 and 36/.test(run(6, [pick('p-x')]).msg), 'stage 7: the refusal does not give the readings');
   ok('q8-capacity stage 7: acid Y is the nearest to even at pH 4.5');
 
   /* ---- builders reach the fixture ---- */

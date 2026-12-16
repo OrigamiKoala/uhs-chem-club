@@ -10,9 +10,13 @@
 import { installDomShim } from './lib/dom-shim.mjs';
 installDomShim({ tier: 'T4' });
 import * as THREE from 'three';
-import { newResWindow, paceStep } from '../src/three/res-pace.js';
+import {
+  newResWindow, paceStep, computeBaseDpr, targetFrameMs,
+  FRAME_MS_60, FRAME_MS_30, FRAME_MS_15, IDLE_SOFT_MS, IDLE_DEEP_MS
+} from '../src/three/res-pace.js';
 import { castersMoved } from '../src/three/shadow-pace.js';
 const { installPreCompileContext, installSmoothDraws, warmCompile } = await import('../src/three/gpu/renderer.js');
+const { PostEffects, JITTER_SETTLE_FRAMES, STILL_AO_EVERY } = await import('../src/three/gpu/post.js');
 
 let failed = 0;
 const check = (ok, msg) => { console.log(`  ${ok ? 'ok  ' : 'FAIL'} ${msg}`); if (!ok) failed++; };
@@ -202,6 +206,45 @@ console.log('\npre-compile context & smooth draws');
   fakeRenderer._renderObjectDirect(objCold, null, null, null, null, null, null, null);
   check(drawn.length === 1 && drawn[0] === 'warm', 'warmed pipeline draws immediately even when inFlight is saturated');
   check(st.deferred === 1, 'uncompiled pipeline is still deferred when inFlight is saturated');
+}
+
+console.log('\nthermal & idle pacing');
+{
+  check(computeBaseDpr(2, 1280, 720, { isWebGPU: true }) === 1.5, '1280x720 WebGPU stays at 1.5 DPR');
+  const mbp16 = computeBaseDpr(2, 1728, 1117, { isWebGPU: true });
+  check(mbp16 >= 1.0 && mbp16 <= 1.15, `16-inch Retina WebGPU caps DPR to pixel budget (${mbp16})`);
+  check(computeBaseDpr(2, 2560, 1440, { isWebGPU: true }) === 1, '5K/Studio Display WebGPU clamps DPR to 1.0');
+  check(computeBaseDpr(2, 2560, 1440, { isWebGPU: false }) === 1.5, 'WebGL 2 keeps standard 1.5 DPR cap');
+
+  check(targetFrameMs({ active: true, idleMs: 0 }) === FRAME_MS_60, 'active interaction runs at 60 fps');
+  check(targetFrameMs({ active: false, idleMs: IDLE_SOFT_MS + 100 }) === FRAME_MS_30, 'stationary reading paces to 30 fps');
+  check(targetFrameMs({ active: false, idleMs: IDLE_DEEP_MS + 100 }) === FRAME_MS_15, 'deep idle paces to 15 fps');
+  check(targetFrameMs({ active: true, modalOpen: true }) === FRAME_MS_15, 'open modal paces background stage to 15 fps');
+  check(targetFrameMs({ active: false, unfocused: true, idleMs: 500 }) === FRAME_MS_15, 'unfocused window paces to 15 fps');
+
+  // Stationary GTAO pacing: full rate while settling, 1 in STILL_AO_EVERY once settled, immediate resume on motion.
+  const fakeR = { info: { frame: 1 }, userData: {}, getDrawingBufferSize(out) { out.set(1280, 720); return out; } };
+  const post = new PostEffects(fakeR);
+  const c = {
+    camera: new THREE.PerspectiveCamera(),
+    aoOn: { value: 0 },
+    aa: { _historyRenderTarget: { setSize() {} } },
+    lastFrame: -10, lastW: 0, lastH: 0, stillFrames: 0, aoTick: 0, skipAo: false,
+    lastPos: new THREE.Vector3(), lastQuat: new THREE.Quaternion()
+  };
+  c.camera.updateMatrixWorld(true);
+  let f = 1;
+  for (let i = 0; i < JITTER_SETTLE_FRAMES; i++) post.keepHistoryHonest(c, f++);
+  let skipped = 0, ran = 0;
+  for (let i = 0; i < STILL_AO_EVERY * 3; i++) {
+    post.keepHistoryHonest(c, f++);
+    if (c.skipAo) skipped++; else ran++;
+  }
+  check(ran === 3 && skipped === (STILL_AO_EVERY - 1) * 3, `settled GTAO runs 1 in ${STILL_AO_EVERY} frames (ran ${ran}, skipped ${skipped})`);
+  c.camera.position.set(0.2, 0, 0);
+  c.camera.updateMatrixWorld(true);
+  post.keepHistoryHonest(c, f++);
+  check(c.skipAo === false, 'moving camera resumes GTAO immediately');
 }
 
 if (failed) { console.log(`\n${failed} pacing check(s) failed`); process.exit(1); }

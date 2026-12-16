@@ -21,12 +21,14 @@ import * as THREE from 'three';
 import { tierAtLeast } from './tier.js';
 import { isWebGPUTier } from './gpu/renderer.js';
 
-/** Shared cluster grid limits for `ClusteredLighting` (stage.js + verify-shaders.mjs). */
+/** Shared cluster grid limits for `ClusteredLighting` (stage.js + verify-shaders.mjs).
+ * Sized to keep the per-frame cluster compute dispatch and storage buffer lean (64px tiles × 16 Z slices
+ * = ~6x fewer clusters and ~12x less buffer bandwidth than 32px × 24 × 32) while covering every world's lamps. */
 export const CLUSTERED_LIMITS = Object.freeze({
-  maxLights: 256,
-  tileSize: 32,
-  zSlices: 24,
-  maxLightsPerCluster: 32
+  maxLights: 128,
+  tileSize: 64,
+  zSlices: 16,
+  maxLightsPerCluster: 16
 });
 
 /** True on desktop WebGPU at T4, where every lamp gets a real clustered PointLight. */

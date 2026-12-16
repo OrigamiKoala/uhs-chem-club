@@ -145,7 +145,7 @@ export function fixtureLayout(f) {
   // on the track needs room for them); the defaults are every other fixture's.
   const m = f.props?.margin ?? 3;
   const pitch = f.props?.rowPitch ?? (f.props?.dialsBelow ? 7.2 : 5);
-  const bottomPad = f.noRun ? 4.2 : 9.6;
+  const bottomPad = f.props?.bottomPad ?? (f.noRun ? (f.props?.dialsBelow ? 7.8 : 4.2) : 9.6);
   const top = f.props?.dialsBelow
     ? r.y1 - bottomPad - Math.max(0, names.length - 1) * pitch
     : r.y0 + (f.props?.top ?? 9.6);

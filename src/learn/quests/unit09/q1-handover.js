@@ -21,7 +21,7 @@
 import { createRunner, stateFromScript } from '../../engine/stagerunner.js';
 import { remember, recall } from '../../engine/predict.js';
 import {
-  phTable, selectorFixture, note, pieceIn, dialValue, pourFixture, pourRead, formulaChip, rigParts, tile, rigRead, steady, readingsText,
+  phTable, selectorFixture, note, tag, pieceIn, dialValue, pourFixture, pourRead, formulaChip, rigParts, tile, rigRead, steady, readingsText,
   transferParts, transferRead, pairsFixture, H_INK, OH_INK, ACID_INK, BASE_INK
 } from '../../table/kits/ph.js';
 import { sci, fmt, waterIons, waterKw, formulaStats, isConjugate, KW25 } from '../../engine/phdata.js';
@@ -50,8 +50,7 @@ const GUESS = {
   nothing: 'Nothing: it has no $\\ce{OH}$ to give',
   release: 'Break apart and release $\\ce{OH-}$',
   take: 'Accept a proton from water, leaving $\\ce{OH-}$',
-  give: 'Donate a proton to water',
-  stay: 'Dissolve and stay as it is'
+  give: 'Donate a proton to water'
 };
 const guessLine = (sentence, g) => (g && GUESS[g] ? `You predicted "${GUESS[g]}". ${sentence}` : sentence);
 const dial = (fixture, name, value) => ({ setDial: { fixture, dial: name, value } });
@@ -144,26 +143,24 @@ export const STAGES = [
   {
     id: 's2-predict',
     title: 'Ammonia in Water',
-    choice: { slot: 'guess', options: ['nothing', 'release', 'take', 'give', 'stay'] },
+    choice: { slot: 'guess', options: ['nothing', 'release', 'take', 'give'] },
     predict: true,
     noTour: true,
     prompt: 'When ammonia ($\\ce{NH3}$, which has no $\\ce{OH-}$) is poured into water, what will it do?',
     widget,
     table: phTable({
       pieces: [
-        note('nothing', GUESS.nothing, { x: 26, y: 10 }),
-        note('release', GUESS.release, { x: 76, y: 10 }),
-        note('take', GUESS.take, { x: 26, y: 30 }),
-        note('give', GUESS.give, { x: 76, y: 30 }),
-        note('stay', GUESS.stay, { x: 26, y: 50 })
+        note('nothing', GUESS.nothing, { x: 26, y: 12 }),
+        note('release', GUESS.release, { x: 76, y: 12 }),
+        note('take', GUESS.take, { x: 26, y: 32 }),
+        note('give', GUESS.give, { x: 76, y: 32 })
       ],
-      // Pure water before ammonia is poured, on a loop with no control.
-      fixtures: [pourFixture('clip', { x: 90, y: 90 }, { scene: 'base', solute: NH3, label: 'Water before ammonia is added', w: 100, window: 14, loop: false, pour: false, hideConc: true, hideProducts: true })],
-      zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 138, y: 30 }, size: { w: 46, h: 18 } }] }
-    }, { w: 170, h: 114 }),
+      fixtures: [pourFixture('clip', { x: 82, y: 37 }, { scene: 'base', solute: NH3, label: 'Timeline of Reaction', w: 152, window: 44, timeline: true, hideConc: true, hideProducts: true })],
+      zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 132, y: 22 }, size: { w: 46, h: 18 } }] }
+    }, { w: 164, h: 74 }),
     leadIn: true,
     hints: [
-      'Read all five options carefully—predictions are ungraded.',
+      'Read all four options carefully—predictions are ungraded.',
       'Compare how ammonia’s formula ($\\ce{NH3}$) differs from a substance with an $\\ce{OH}$ group.',
       'Choose the outcome you expect to test in the next stage.'
     ],
@@ -229,7 +226,7 @@ export const STAGES = [
       see: 'hydronium',
       body: 'What is left of an acid after it donates a proton is its conjugate base. The two differ by one proton ($\\ce{H+}$).'
     },
-    prompt: 'When ammonia meets water, which way does a proton move?',
+    prompt: 'Match each acid on the left to its conjugate base on the right.',
     widget,
     table: (() => {
       const slots = S4_ACIDS.map((a, i) => ({ id: `p${i}`, label: 'Conjugate base', at: { x: 68, y: 12 + i * 20 }, size: { w: 22, h: 12 } }));
@@ -356,6 +353,7 @@ export const STAGES = [
   {
     id: 's7-lewis',
     title: 'Without a Proton (Extra)',
+    choice: { slot: 'verdict', options: ['v-proton', 'v-pair', 'v-nothing'] },
     briefing: {
       speaker: 'Vess',
       body: 'Not every acid–base reaction moves a proton. The Mark dial lets you follow either the hydrogens or the lone pairs (unshared electron pairs).'
@@ -363,10 +361,16 @@ export const STAGES = [
     prompt: 'When $\\ce{BF3}$ gas is mixed with ammonia ($\\ce{NH3}$), what moves between the two particles?',
     widget,
     table: (() => {
-      const w = pourFixture('win', { x: 54, y: 38 }, { scene: 'lewis', label: 'Particle window' });
+      const w = pourFixture('win', { x: 58, y: 36 }, { scene: 'lewis', label: 'Particle window' });
       return phTable({
-        fixtures: [w, selectorFixture('verdict', 'What moved', { x: 144, y: 38 }, { options: ['A proton', 'An electron pair', 'Nothing', ' '], start: 4, w: 64 })]
-      }, { w: 182, h: 76 });
+        pieces: [
+          tag('v-proton', 'A proton', { x: 18, y: 56 }),
+          tag('v-pair', 'An electron pair', { x: 46, y: 56 }),
+          tag('v-nothing', 'Nothing', { x: 74, y: 56 })
+        ],
+        fixtures: [w],
+        zones: { slots: [{ id: 'verdict', label: 'What moved', at: { x: 46, y: 34 }, size: { w: 20, h: 12 } }] }
+      }, { w: 116, h: 74 });
     })(),
     hints: [
       'Watch the particle window after pouring, comparing $\\ce{NH3}$ hydrogens against lone pairs.',
@@ -374,12 +378,12 @@ export const STAGES = [
       'Look for which marked feature moves between nitrogen and boron to join the two molecules.'
     ],
     check(state) {
-      const v = dialValue(state.table, 'verdict');
-      if (v === 4) return { ok: false, notYet: true, msg: 'Pick an option on the list.' };
-      if (v === 2) return { ok: true };
+      const c = pieceIn(state.table, 'verdict');
+      if (!c) return { ok: false, notYet: true, msg: 'Choose an answer.' };
+      if (c.id === 'v-pair') return { ok: true };
       const pr = pourRead(state.table, 'win');
       if (!pr.poured) return { ok: false, msg: 'Pour the mixture first to see what moves between $\\ce{BF3}$ and $\\ce{NH3}$.' };
-      if (v === 1) return { ok: false, msg: 'In the window every hydrogen of $\\ce{NH3}$ is still on the nitrogen after the pour.' };
+      if (c.id === 'v-proton') return { ok: false, msg: 'In the window every hydrogen of $\\ce{NH3}$ is still on the nitrogen after the pour.' };
       return { ok: false, msg: `In the window all ${pr.moved} of 8 pairs changed: each $\\ce{BF3}$ is now joined to an $\\ce{NH3}$.` };
     },
     reward: {
@@ -408,7 +412,7 @@ export const SOLUTIONS = [
   [put('l-' + slugOf('NO₃⁻'), sl('p0')), put('l-' + slugOf('OH⁻'), sl('p1')), put('l-' + slugOf('NH₃'), sl('p2')), put('l-' + slugOf('CN⁻'), sl('p3'))],
   [{ run: 'winA' }, { run: 'winB' }, put(chip('H₂O'), sl('both'))],
   [put('t-H', slotT(1)), put('t-OH', slotT(2))],
-  [dial('win', 'mark', 3), { run: 'win' }, dial('verdict', 'value', 2)]
+  [dial('win', 'mark', 3), { run: 'win' }, put('v-pair', sl('verdict'))]
 ];
 
 export const MISSES = [
@@ -418,7 +422,7 @@ export const MISSES = [
   [put('l-' + slugOf('Cl⁻'), sl('p1'))],
   [{ run: 'winA' }, { run: 'winB' }, put(chip('NH₃'), sl('both'))],
   [put('t-H', slotT(1))],
-  [{ run: 'win' }, dial('verdict', 'value', 1)]
+  [{ run: 'win' }, put('v-proton', sl('verdict'))]
 ];
 
 function blankState() { return {}; }

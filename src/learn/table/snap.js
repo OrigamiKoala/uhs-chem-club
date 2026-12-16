@@ -181,10 +181,17 @@ export function zoneAt(state, p) {
   const rail = state.zones.rail;
   if (rail && inRect(rectOf(rail, SIZES.rail), p)) return { kind: 'rail', id: rail.id || 'rail' };
   // Generous snap margin for slots so a card dropped near a slot centres cleanly instead of landing half over its edge.
+  let bestSlot = null;
+  let bestSlotD = Infinity;
   for (const s of Object.values(state.zones.slots)) {
     const r = rectOf(s, SIZES.slot);
-    if (p.x >= r.x0 - 4 && p.x <= r.x1 + 4 && p.y >= r.y0 - 4 && p.y <= r.y1 + 4) return { kind: 'slot', id: s.id };
+    const pad = s.snapPad ?? 4;
+    if (p.x >= r.x0 - pad && p.x <= r.x1 + pad && p.y >= r.y0 - pad && p.y <= r.y1 + pad) {
+      const d = Math.hypot(p.x - s.at.x, p.y - s.at.y);
+      if (d < bestSlotD) { bestSlotD = d; bestSlot = s; }
+    }
   }
+  if (bestSlot) return { kind: 'slot', id: bestSlot.id };
   // Modest snap margin for padded sorting trays so a tall card dropped overlapping a tray's rim snaps cleanly inside it.
   let bestTray = null;
   let bestDist = Infinity;

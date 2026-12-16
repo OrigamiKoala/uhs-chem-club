@@ -91,16 +91,17 @@ function paintSwap(ctx, F, f, x, y, ww, wh, clock) {
     const jy = Math.cos(clock * 1.9 + i * 2.3) * 0.07;
     return { x: x + 0.6 + (c + 0.5 + jx) * cw, y: y + 0.6 + (r + 0.5 + jy) * ch };
   };
+  const LBL = { w: 'H₂O', H: 'H₃O⁺', OH: 'OH⁻' };
   for (let i = 0; i < COLS * ROWS; i++) {
     const q = at(i);
     // An ion is drawn a little larger than a water so the pair stands out in the crowd.
-    ball(ctx, F.x(q.x), F.y(q.y), Math.max(1.4, F.len(sc.kind[i] === 'w' ? R : R * 1.18)), INK[sc.kind[i]]);
+    ball(ctx, F.x(q.x), F.y(q.y), Math.max(1.4, F.len(sc.kind[i] === 'w' ? R : R * 1.18)), INK[sc.kind[i]], LBL[sc.kind[i]]);
   }
   for (const fl of sc.flying) {
     const a = at(fl.from); const b = at(fl.to);
     // The proton arcs toward the middle of the window, so it never leaves the glass.
     const hop = Math.sin(Math.PI * fl.p) * ch * 0.35 * (Math.floor(fl.from / COLS) < ROWS / 2 ? -1 : 1);
-    ball(ctx, F.x(a.x + (b.x - a.x) * fl.p), F.y(a.y + (b.y - a.y) * fl.p - hop), Math.max(1, F.len(R * 0.42)), PROTON_INK);
+    ball(ctx, F.x(a.x + (b.x - a.x) * fl.p), F.y(a.y + (b.y - a.y) * fl.p - hop), Math.max(1, F.len(R * 0.34)), PROTON_INK, 'H⁺');
   }
   return sc;
 }
@@ -135,12 +136,12 @@ function paintCount(ctx, F, f, state, x, y, ww, wh, clock) {
     return { x: x + 0.6 + ((s % SITES_C) + 0.5 + jx) * cw, y: y + 0.6 + (Math.floor(s / SITES_C) + 0.5 + jy) * ch };
   };
   const nA = Math.min(r.acid, SITES - 2 * Math.min(r.water, 20));
-  for (let i = 0; i < nA; i++) { const q = site(i, i); ball(ctx, F.x(q.x), F.y(q.y), Math.max(1.3, F.len(R)), ACID_H_INK); }
+  for (let i = 0; i < nA; i++) { const q = site(i, i); ball(ctx, F.x(q.x), F.y(q.y), Math.max(1.3, F.len(R)), ACID_H_INK, 'H₃O⁺'); }
   // Water's own pairs fill from the far end of the same order, an H₃O⁺ and an OH⁻ each, so the acid's spheres keep their places.
   for (let j = 0; j < r.water; j++) {
     const a = site(SITES - 1 - 2 * j, 500 + j); const b = site(SITES - 2 - 2 * j, 700 + j);
-    ball(ctx, F.x(a.x), F.y(a.y), Math.max(1.3, F.len(R)), H_INK);
-    ball(ctx, F.x(b.x), F.y(b.y), Math.max(1.3, F.len(R)), OH_INK);
+    ball(ctx, F.x(a.x), F.y(a.y), Math.max(1.3, F.len(R)), H_INK, 'H₃O⁺');
+    ball(ctx, F.x(b.x), F.y(b.y), Math.max(1.3, F.len(R)), OH_INK, 'OH⁻');
   }
   return r;
 }
@@ -168,21 +169,16 @@ function paintPairs(ctx, f, state, b) {
   let ly = y + wh + 2.8;
   if (p.mode === 'swap') {
     const sc = paintSwap(ctx, F, f, x, y, ww, wh, clock);
-    let cx = 2;
-    cx += key(ctx, F, cx, ly, WATER_INK, 'H₂O', size);
-    cx += key(ctx, F, cx, ly, H_INK, 'H₃O⁺', size);
-    cx += key(ctx, F, cx, ly, OH_INK, 'OH⁻', size);
-    key(ctx, F, cx, ly, PROTON_INK, 'H⁺ moving', size);
     put(ctx, `In view now: H₃O⁺ ${sc.h3o}   OH⁻ ${sc.oh}`, F.x(w - 2), F.y(ly), size, { align: 'right', color: TEXT, weight: 700 });
     ly += 3.6;
     put(ctx, `Sped up and crowded. Real pure water at 25 °C: 1 molecule in ${sci(pairRarity(), 2)} is H₃O⁺.`, F.x(2), F.y(ly), F.size(2.0, 6), { align: 'left', color: DIM, maxW: F.len(ww) });
     return;
   }
   const r = paintCount(ctx, F, f, state, x, y, ww, wh, clock);
-  let cx = 2;
-  if (p.acid) cx += key(ctx, F, cx, ly, ACID_H_INK, `H₃O⁺ from acid ${r.acid}`, size);
-  cx += key(ctx, F, cx, ly, H_INK, `H₃O⁺ from water ${r.water}`, size);
-  key(ctx, F, cx, ly, OH_INK, `OH⁻ ${r.oh}`, size);
+  const parts = [];
+  if (p.acid) parts.push(`H₃O⁺ from acid ${r.acid}`);
+  parts.push(`H₃O⁺ from water ${r.water}`, `OH⁻ ${r.oh}`);
+  put(ctx, ionText(parts.join('   ')), F.x(2), F.y(ly), size, { align: 'left', color: TEXT, weight: 700, maxW: F.len(ww) });
   ly += 3.6;
   const under = p.acid && r.acid === 0 && r.acidC > 0 ? ' Acid’s H₃O⁺: under one sphere.' : '';
   put(ctx, `One sphere: ${sci(r.unit, 1)} mol/L. Water molecules not drawn.${under}`, F.x(2), F.y(ly), F.size(2.0, 6), { align: 'left', color: DIM, maxW: F.len(ww) });

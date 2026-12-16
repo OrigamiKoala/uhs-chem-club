@@ -123,7 +123,7 @@ function paintStrip(ctx, f, state, b) {
   const pitch = (w - 4) / 40;
   now.forEach((m, i) => {
     const asA = m.dir === 0 ? m.ion : (m.p > 0.5 ? m.dir === 1 : m.dir === -1);
-    ball(ctx, F.x(2 + (i + 0.5) * pitch + m.wx * pitch * 0.4), F.y(rowY + m.wy * 1.2), Math.max(1.3, F.len(Math.min(pitch * 0.4, 1.1))), asA ? inkA : inkHA);
+    ball(ctx, F.x(2 + (i + 0.5) * pitch + m.wx * pitch * 0.4), F.y(rowY + m.wy * 1.2), Math.max(1.3, F.len(Math.min(pitch * 0.4, 1.1))), asA ? inkA : inkHA, asA ? r.acid.base : r.acid.formula);
   });
   void fmt;
 }
@@ -147,13 +147,14 @@ export function stripFixture(id, at, { acids, indicator = false, start = 5, w = 
   const dials = { ph: { min: PH_MIN, max: PH_MAX, step: 0.5, value: start, label: 'pH' } };
   if (acids.length > 1) dials.acid = { min: 1, max: acids.length, step: 1, value: 1, label: acidDial || 'Acid', labels: acids.map(a => a.name) };
   const nd = Object.keys(dials).length;
-  const plotTop = Math.round((10.5 + (nd - 1) * 5 + 3.6 + 3) * 10) / 10;
+  const rowPitch = nd > 1 ? 11.5 : 5;
+  const plotTop = Math.round((11.5 + (nd - 1) * rowPitch + 7.5) * 10) / 10;
   const plotH = 22;
   const h = Math.round((plotTop + plotH + 9.4 + 4 + (indicator ? 6 : 0) + 5) * 10) / 10;
   return {
     fixture: {
       id, kind: 'phstrip', label: title, at: { ...at }, size: { w, h }, noRun: true, dials,
-      props: { backdrop: true, top: 10.5, margin: 10, grab: { ph: 3.5 }, acids, indicator, plotTop, plotH, reach: { 0: { lo: start, hi: start } }, ...(hidePct ? { hidePct: true } : {}) }
+      props: { backdrop: true, top: 11.5, rowPitch, margin: 10, grab: { ph: 3.5 }, acids, indicator, plotTop, plotH, reach: { 0: { lo: start, hi: start } }, ...(hidePct ? { hidePct: true } : {}) }
     },
     size: { w, h }
   };

@@ -70,14 +70,15 @@ function paintWin(ctx, F, x, y, ww, wh, acid, now, prev, u, clock) {
     const tH = k < 0 ? 1 : clamp01((u - 0.12 * k - FALL) / HOP);
     const lv = k >= 0 && tH < 1 ? lvNow - 1 : lvNow;
     // The water each proton taken has made, beside its unit (a strong acid's unit becomes a water itself).
-    for (let q = 0; q < lv; q++) ball(ctx, F.x(at.x + R * (1.9 + q * 1.5)), F.y(at.y + (q ? R * 0.6 : 0)), Math.max(1.1, F.len(R * 0.7)), WATER_INK);
-    ball(ctx, F.x(at.x), F.y(at.y), Math.max(1.4, F.len(R)), forms[Math.min(lv, forms.length - 1)][1]);
+    for (let q = 0; q < lv; q++) ball(ctx, F.x(at.x + R * (1.9 + q * 1.5)), F.y(at.y + (q ? R * 0.6 : 0)), Math.max(1.1, F.len(R * 0.7)), WATER_INK, 'H₂O');
+    const fm = forms[Math.min(lv, forms.length - 1)];
+    ball(ctx, F.x(at.x), F.y(at.y), Math.max(1.4, F.len(R)), fm[1], fm[0]);
     if (k >= 0 && tH < 1) {
       const dest = { x: at.x + R * (1.9 + (lvNow - 1) * 1.5), y: at.y + (lvNow - 1 ? R * 0.6 : 0) };
       const from = { x: x + 1 + ((i * 7 + k * 3) % 11) / 11 * (lw - 2), y: y + 0.6 };
       const d = { x: from.x + (dest.x - from.x) * ease(tF), y: from.y + (dest.y - from.y) * ease(tF) };
-      ball(ctx, F.x(d.x), F.y(d.y), Math.max(1.1, F.len(R * 0.7)), OH_INK);
-      if (tH > 0) ball(ctx, F.x(at.x + (dest.x - at.x) * ease(tH)), F.y(at.y + (dest.y - at.y) * ease(tH)), Math.max(0.9, F.len(R * 0.36)), PROTON_INK);
+      ball(ctx, F.x(d.x), F.y(d.y), Math.max(1.1, F.len(R * 0.7)), OH_INK, 'OH⁻');
+      if (tH > 0) ball(ctx, F.x(at.x + (dest.x - at.x) * ease(tH)), F.y(at.y + (dest.y - at.y) * ease(tH)), Math.max(0.9, F.len(R * 0.34)), PROTON_INK, 'H⁺');
     }
   }
   // OH⁻ with nothing left to react with: it stays where it falls.
@@ -86,7 +87,7 @@ function paintWin(ctx, F, x, y, ww, wh, acid, now, prev, u, clock) {
     const j = jig(30 + i, 0.05);
     let at = { x: c.x + j.x, y: c.y + j.y };
     if (i >= prev.spare) { const t = ease(clamp01((u - 0.1 * (i - prev.spare)) / FALL)); at = { x: at.x, y: y + 0.6 + (at.y - y - 0.6) * t }; }
-    ball(ctx, F.x(at.x), F.y(at.y), Math.max(1.1, F.len(Math.min(sw, sh) * 0.3)), OH_INK);
+    ball(ctx, F.x(at.x), F.y(at.y), Math.max(1.1, F.len(Math.min(sw, sh) * 0.3)), OH_INK, 'OH⁻');
   }
 }
 
@@ -115,10 +116,7 @@ function paintTitr(ctx, f, state, b) {
     const y = TITLE_H + 3.4;
     paintWin(ctx, F, x, y, ww, p.wh, wdef.acid, now, prev, u, clock);
     const forms = TITR_ACIDS[wdef.acid].forms;
-    const items = forms.map(fm => [fm[1], fm[0]]);
-    if (wdef.acid !== 'hcl') items.push([WATER_INK, 'H₂O']);
-    items.push([OH_INK, 'OH⁻']);
-    const ly = keyRow(ctx, F, x, y + p.wh + 2.8, x + ww, items, size);
+    const ly = y + p.wh;
     // The count of each form, read straight off the window.
     const counts = forms.map((fm, lv) => {
       let c = 0;

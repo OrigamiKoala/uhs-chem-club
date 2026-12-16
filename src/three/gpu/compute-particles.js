@@ -174,6 +174,12 @@ export function stepAirFieldCPU(state, params) {
   }
 }
 
+/** Density multiplier for ambient compute particle fields/vortices to keep MRT overdraw and power draw low. */
+const AMBIENT_PARTICLE_SCALE = 0.6;
+function scaleAmbientCount(count) {
+  return Math.max(128, Math.round(count * AMBIENT_PARTICLE_SCALE));
+}
+
 /**
  * Create a GPU compute eye-wrapped atmospheric particle field.
  */
@@ -199,6 +205,7 @@ export function createComputeAirField({
   blending = THREE.NormalBlending,
   rng = Math.random
 }) {
+  count = scaleAmbientCount(count);
   const posArr = new Float32Array(count * 4);
   const velArr = new Float32Array(count * 4);
   for (let i = 0; i < count; i++) {
@@ -653,6 +660,7 @@ export function createComputeVortex({
   map = null,
   rng = Math.random
 }) {
+  count = scaleAmbientCount(count);
   const posArr = new Float32Array(count * 4);
   const seedArr = new Float32Array(count * 4);
   for (let i = 0; i < count; i++) {

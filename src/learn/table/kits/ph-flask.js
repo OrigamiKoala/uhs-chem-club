@@ -16,6 +16,7 @@
 
 import * as THREE from 'three';
 import { PLATE_COLORS, mulberry32 } from '../../engine/plates.js';
+import { drawMathText, hasCanvasMath } from '../../../ui/math-canvas.js';
 import { roundedSlab } from '../../engine/table-props.js';
 import { registerFixture, registerPiece } from './ph-registry.js';
 import { frameOf } from './matter-draw.js';
@@ -40,15 +41,28 @@ export { H_INK, OH_INK, ACID_INK, BASE_INK, ionText };
 
 function font(ctx, size, weight = 500) { ctx.font = `${weight} ${Math.max(6, size)}px "Quantico", "JetBrains Mono", sans-serif`; }
 export function put(ctx, s, x, y, size, { color = TEXT, align = 'center', weight = 500, maxW = null } = {}) {
+  const str = String(s ?? '');
+  if (hasCanvasMath(str)) {
+    drawMathText(ctx, str, x, y, { size: Math.max(6, size), weight, color, align, base: 'middle', maxW: maxW || 0 });
+    return;
+  }
   font(ctx, size, weight);
   ctx.textAlign = align; ctx.textBaseline = 'middle'; ctx.fillStyle = color;
-  if (maxW) ctx.fillText(s, x, y, maxW); else ctx.fillText(s, x, y);
+  if (maxW) ctx.fillText(str, x, y, maxW); else ctx.fillText(str, x, y);
 }
 
-/** A sphere: a disc with a lighter spot, so it reads as a solid ball on the plate. */
-export function ball(ctx, x, y, r, ink) {
+/** Brightness of a CSS hex colour (0..1), to choose dark or light text on an atom sphere. */
+export function inkLuma(ink) {
+  const m = /^#([0-9a-f]{6})$/i.exec(String(ink || '').trim());
+  if (!m) return 0.5;
+  const n = parseInt(m[1], 16);
+  return (0.299 * ((n >> 16) & 255) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255;
+}
+
+/** A sphere: a disc with a lighter spot and optional element/ion text, so it reads as a labeled solid ball on the plate. */
+export function ball(ctx, x, y, r, ink, label = '') {
   // The 3D dress runs a painter against a recording canvas (`__ball`) to learn where every sphere is; at 3D On the flat plate leaves the spheres to it (`__skip`).
-  if (ctx.__ball) { ctx.__ball(x, y, r, ink); return; }
+  if (ctx.__ball) { ctx.__ball(x, y, r, ink, label); return; }
   if (ctx.__skip) return;
   ctx.fillStyle = ink;
   ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
@@ -56,6 +70,19 @@ export function ball(ctx, x, y, r, ink) {
   ctx.beginPath(); ctx.arc(x - r * 0.3, y - r * 0.32, r * 0.34, 0, Math.PI * 2); ctx.fill();
   ctx.strokeStyle = 'rgba(0,0,0,0.5)'; ctx.lineWidth = 1;
   ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.stroke();
+  if (label && r >= 4.2) {
+    const txt = ionText(label);
+    const bright = inkLuma(ink) > 0.58;
+    const sz = Math.max(5.5, Math.min(r * 1.15, (r * 1.75) / Math.max(1, txt.length * 0.62)));
+    font(ctx, sz, 700);
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.lineWidth = Math.max(1.2, sz * 0.16);
+    ctx.strokeStyle = bright ? 'rgba(255,255,255,0.45)' : 'rgba(15,12,9,0.75)';
+    ctx.strokeText(txt, x, y + 0.4, r * 1.85);
+    ctx.fillStyle = bright ? '#17140f' : '#f5f0e6';
+    ctx.fillText(txt, x, y + 0.4, r * 1.85);
+    ctx.lineWidth = 1;
+  }
 }
 
 /** A small flat dot (a sample's particle, a molecule in a row): recorded like a sphere, or a filled square on the flat plate. */
@@ -83,11 +110,11 @@ function paintWindow(ctx, F, f, x, y, w, h, clock = 0) {
     const R = Math.min(c.cw, c.ch) * 0.44;
     // A hand-over in progress: the two particles part (or come together) over the move; before it lands the cell keeps its old look.
     const sep = m.dir === 1 ? m.p : m.dir === -1 ? 1 - m.p : (m.ion ? 1 : 0);
-    if (sep <= 0.001) { ball(ctx, F.x(cx), F.y(cy), Math.max(1.6, F.len(R)), sp.whole.ink); return; }
+    if (sep <= 0.001) { ball(ctx, F.x(cx), F.y(cy), Math.max(1.6, F.len(R)), sp.whole.ink, sp.whole.name); return; }
     const r = Math.max(1.4, F.len(R * (1 - 0.38 * sep)));
     const gap = r * 0.95 * sep;
-    ball(ctx, F.x(cx) - gap, F.y(cy), r, sep > 0.5 ? sp.parts[0].ink : sp.whole.ink);
-    ball(ctx, F.x(cx) + gap, F.y(cy), r, sep > 0.5 ? sp.parts[1].ink : sp.whole.ink);
+    ball(ctx, F.x(cx) - gap, F.y(cy), r, sep > 0.5 ? sp.parts[0].ink : sp.whole.ink, sep > 0.5 ? sp.parts[0].name : sp.whole.name);
+    ball(ctx, F.x(cx) + gap, F.y(cy), r, sep > 0.5 ? sp.parts[1].ink : sp.whole.ink, sep > 0.5 ? sp.parts[1].name : sp.whole.name);
   });
   return { win, sp };
 }
@@ -125,7 +152,7 @@ function paintFlask(ctx, f, state, b) {
   } else if (p.showCount) {
     put(ctx, `${win.ionized}/${win.units} ions`, F.x(w / 2), F.y(8.2), F.size(2.0, 6.2), { align: 'center', color: AMBER, weight: 700 });
   }
-  if (p.legend) paintLegend(ctx, F, f, sp, win, 2, WIN_TOP + p.wh + 3.2, w - 4);
+  // Legends removed across Verdigris: species are labeled directly on the particles.
   // The seat: the last reading the flask was given, until the meter is laid there.
   if (p.seat) {
     const m = meterRead(state, f.id);

@@ -79,9 +79,9 @@ function paintBurette(ctx, f, state, b) {
   const p = f.props;
   r.samples.forEach((s, k) => {
     const x0 = 2 + k * PANEL;
-    const tx = x0 + 2.5; const tw = 5; const ty = 22.5; const th = 22;
-    // Title sits cleanly below the Pour size dial ticks (y = 9.2 + 3.9 = 13.1).
-    put(ctx, ionText(s.title), F.x(x0 + PANEL / 2), F.y(19.0), F.size(2.4, 7.0), { color: '#f0eae0', weight: 700, maxW: F.len(PANEL - 2) });
+    const tx = x0 + 2.5; const tw = 5; const ty = 23.5; const th = 19;
+    // Title sits cleanly below the Pour size dial ticks.
+    put(ctx, ionText(s.title), F.x(x0 + PANEL / 2), F.y(20.4), F.size(2.4, 7.0), { color: '#f0eae0', weight: 700, maxW: F.len(PANEL - 2) });
     // The burette: the titrant down to the level the pouring has reached, with a mark every tenth of its length.
     ctx.fillStyle = '#1c1a16'; ctx.fillRect(F.x(tx), F.y(ty), F.len(tw), F.len(th));
     const level = ty + th * Math.min(1, r.mL / r.cap);
@@ -96,20 +96,20 @@ function paintBurette(ctx, f, state, b) {
     const cx = x0 + 21;
     const hue = s.tint ? indicatorColour(s.tint, s.pH) : '#2f3d4a';
     if (r.mL > 0) { ctx.fillStyle = '#7f95aa'; ctx.fillRect(F.x(tx + 2.2), F.y(ty + th + 3.0), Math.max(1.5, F.len(0.6)), F.len(3.0)); }
-    flaskShape(ctx, F, cx, 49, 54, hue);
+    flaskShape(ctx, F, cx, 46.5, 51.5, hue);
     // Inside the flask: the hydronium (amber) and hydroxide (blue) there are, in the ratio the pH gives, moving about.
     const clock = b.clock || 0; const dots = ionDots(s.pH, 24);
     for (let i = 0; i < 24; i++) {
       const wb = wobble(i + k * 40, clock);
-      const gx = cx - 7 + (i % 6) * 2.8 + wb.wx * 1.6; const gy = 58 + Math.floor(i / 6) * 2.9 + wb.wy * 1.2;
+      const gx = cx - 7 + (i % 6) * 2.8 + wb.wx * 1.6; const gy = 55.5 + Math.floor(i / 6) * 2.9 + wb.wy * 1.2;
       ball(ctx, F.x(gx), F.y(gy), Math.max(1.2, F.len(0.85)), i < dots.h ? '#d99423' : '#6f8fb0');
     }
     // A pour sends a drop down from the tip.
     const sc = scratch(f, b.sk);
     if (sc.tenths !== r.tenths) { sc.tenths = r.tenths; sc.pourAt = clock; }
     const dp = dropAt(clock - (sc.pourAt ?? -9));
-    if (dp != null) ball(ctx, F.x(tx + 2.5), F.y(ty + th + 3.0 + dp * (49 - (ty + th + 3.0))), Math.max(1.3, F.len(0.8)), '#9fb4c8');
-    let y = 70.6;
+    if (dp != null) ball(ctx, F.x(tx + 2.5), F.y(ty + th + 3.0 + dp * (46.5 - (ty + th + 3.0))), Math.max(1.3, F.len(0.8)), '#9fb4c8');
+    let y = 68.0;
     if (s.meter) {
       ctx.fillStyle = '#181612'; ctx.fillRect(F.x(cx - 10), F.y(y - 2.6), F.len(20), F.len(5.2));
       ctx.strokeStyle = STEEL; ctx.strokeRect(Math.round(F.x(cx - 10)) + 0.5, Math.round(F.y(y - 2.6)) + 0.5, Math.round(F.len(20)), Math.round(F.len(5.2)));
@@ -135,7 +135,7 @@ function paintBurette(ctx, f, state, b) {
   if (p.dyeNote) {
     put(ctx, p.dyeNote, F.x(f.size.w / 2), F.y(f.size.h - 9.0), F.size(2.1, 6.4), { color: AMBER, weight: 600, maxW: F.len(f.size.w - 4) });
   }
-  put(ctx, `Poured ${mlText(r.mL)} mL`, F.x(2), F.y(f.size.h - 3.4), F.size(2.9, 7.5), { align: 'left', color: AMBER, weight: 700 });
+  put(ctx, `Poured ${mlText(r.mL)} mL`, F.x(2), F.y(f.size.h - 4.0), F.size(2.9, 7.5), { align: 'left', color: AMBER, weight: 700 });
 }
 
 function run(state, fid) {
@@ -159,13 +159,13 @@ registerFixture('phburette', {
  * in mL, strengths in M); `rack`: indicator ids to stand as tubes; `cap`: mL the burette holds.
  */
 export function buretteFixture(id, at, { samples, cap = 50, rack = null, title = 'Burette', steps = POUR_STEPS, stepLabels = POUR_LABELS, startSize = 1, dyeNote = '' } = {}) {
-  const w = 2 + samples.length * PANEL + (rack ? rack.length * TUBE_PITCH + 2 : 0) + 2;
+  const w = 2 + samples.length * PANEL + (rack ? rack.length * TUBE_PITCH + 8 : 0) + 2;
   return {
     id, kind: 'phburette', label: title, at: { ...at }, size: { w, h: 92 }, runLabel: 'Pour',
     dials: {
       size: { min: 1, max: stepLabels.length, step: 1, value: startSize, label: 'Pour size', labels: [...stepLabels] },
       v: { min: 0, max: cap * 10, step: 1, value: 0, label: 'Poured' }
     },
-    props: { hidden: ['v'], top: 9.2, backdrop: true, samples: samples.map(s => ({ ...s })), cap, rack: rack ? [...rack] : null, steps: [...steps], dyeNote }
+    props: { hidden: ['v'], top: 11.8, margin: 7.5, backdrop: true, samples: samples.map(s => ({ ...s })), cap, rack: rack ? [...rack] : null, steps: [...steps], dyeNote }
   };
 }

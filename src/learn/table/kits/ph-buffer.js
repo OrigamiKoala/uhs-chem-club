@@ -62,11 +62,13 @@ function paintMix(ctx, f, state, b) {
   const p = f.props;
   const r = mixRead(state, f.id);
   const w = f.size.w;
-  put(ctx, `${Math.round(p.V * 1000)} mL`, F.x(2), F.y(7.6), F.size(2.4, 6.6), { align: 'left', color: TEXTC, weight: 700 });
-  if (p.showCounts && !p.sealed) {
-    put(ctx, `${r.Au} ${ionText(p.names.A)}, ${r.HAu} ${ionText(p.names.HA)}`, F.x(w - 2), F.y(7.6), F.size(2.1, 6.4), { align: 'right', color: AMBER, weight: 700, maxW: F.len(w - 14) });
-  } else {
-    put(ctx, 'one sphere is 0.1 mmol', F.x(w - 2), F.y(7.6), F.size(1.9, 5.8), { align: 'right', color: DIM });
+  if (!p.build) {
+    put(ctx, `${Math.round(p.V * 1000)} mL`, F.x(2), F.y(7.6), F.size(2.4, 6.6), { align: 'left', color: TEXTC, weight: 700 });
+    if (p.showCounts && !p.sealed) {
+      put(ctx, `${r.Au} ${ionText(p.names.A)}, ${r.HAu} ${ionText(p.names.HA)}`, F.x(w - 2), F.y(7.6), F.size(2.1, 6.4), { align: 'right', color: AMBER, weight: 700, maxW: F.len(w - 14) });
+    } else {
+      put(ctx, 'one sphere is 0.1 mmol', F.x(w - 2), F.y(7.6), F.size(1.9, 5.8), { align: 'right', color: DIM });
+    }
   }
   const x = 2; const y = p.winTop; const ww = w - 4; const wh = p.wh;
   ctx.fillStyle = '#1c1a16'; ctx.fillRect(F.x(x), F.y(y), F.len(ww), F.len(wh));
@@ -98,54 +100,37 @@ function paintMix(ctx, f, state, b) {
         // Before the poured particle lands: what stood here (the buffer's own particle, or nothing). It falls from the top; on landing a
         // proton moves, and the poured particle is left as a water for a moment.
         const old = { Ac: ACID_INK, HAc: BASE_INK }[s.k];
+        const oldLbl = { Ac: p.names.HA, HAc: p.names.A }[s.k] || '';
+        const newLbl = { A: p.names.A, Ac: p.names.A, HA: p.names.HA, HAc: p.names.HA, H: 'H₃O⁺', OH: 'OH⁻' }[s.k] || '';
+        const pourLbl = pour.acid ? 'H₃O⁺' : 'OH⁻';
         const caught = Boolean(old);
         const land = { x: at.x + (caught ? R * 1.6 : 0), y: at.y - (caught ? R * 0.9 : 0) };
         if (play.fall < 1) {
-          if (old) ball(ctx, F.x(at.x), F.y(at.y), Math.max(1.4, F.len(R)), old);
+          if (old) ball(ctx, F.x(at.x), F.y(at.y), Math.max(1.4, F.len(R)), old, oldLbl);
           const from = { x: land.x, y: y + 0.6 };
-          ball(ctx, F.x(from.x), F.y(from.y + (land.y - from.y) * ease(play.fall)), Math.max(1.3, F.len(R * 0.85)), pour.ink);
+          ball(ctx, F.x(from.x), F.y(from.y + (land.y - from.y) * ease(play.fall)), Math.max(1.3, F.len(R * 0.85)), pour.ink, pourLbl);
           return;
         }
         if (caught) {
-          ball(ctx, F.x(at.x), F.y(at.y), Math.max(1.4, F.len(R)), play.hop < 1 ? old : s.ink);
-          ball(ctx, F.x(land.x), F.y(land.y), Math.max(1.2, F.len(R * 0.8)), play.hop < 1 ? pour.ink : WATER_INK);
+          ball(ctx, F.x(at.x), F.y(at.y), Math.max(1.4, F.len(R)), play.hop < 1 ? old : s.ink, play.hop < 1 ? oldLbl : newLbl);
+          ball(ctx, F.x(land.x), F.y(land.y), Math.max(1.2, F.len(R * 0.8)), play.hop < 1 ? pour.ink : WATER_INK, play.hop < 1 ? pourLbl : 'H₂O');
           if (play.hop < 1) {
             // Added acid: the proton goes from H₃O⁺ to the base. Added base: from the acid to OH⁻.
             const a = pour.acid ? land : at; const z = pour.acid ? at : land;
-            ball(ctx, F.x(a.x + (z.x - a.x) * ease(play.hop)), F.y(a.y + (z.y - a.y) * ease(play.hop)), Math.max(1, F.len(R * 0.4)), PROTON_INK);
+            ball(ctx, F.x(a.x + (z.x - a.x) * ease(play.hop)), F.y(a.y + (z.y - a.y) * ease(play.hop)), Math.max(1, F.len(R * 0.34)), PROTON_INK, 'H⁺');
           }
           if (play.hop < 1) return;
         }
       }
-      ball(ctx, F.x(at.x), F.y(at.y), Math.max(1.4, F.len(R)), s.ink);
+      const lbl = { A: p.names.A, Ac: p.names.A, HA: p.names.HA, HAc: p.names.HA, H: 'H₃O⁺', OH: 'OH⁻' }[s.k] || '';
+      ball(ctx, F.x(at.x), F.y(at.y), Math.max(1.4, F.len(R)), s.ink, lbl);
       if (s.ring && !ctx.__ball && !ctx.__skip) { ctx.strokeStyle = s.ring; ctx.lineWidth = Math.max(1.4, F.len(0.32)); ctx.beginPath(); ctx.arc(F.x(at.x), F.y(at.y), Math.max(1.4, F.len(R)) + 0.8, 0, Math.PI * 2); ctx.stroke(); ctx.lineWidth = 1; }
     });
-    // The legend: a swatch and a name for every species drawn.
-    const items = [];
-    const has = k => kinds.find(q => q[0] === k)[1] > 0;
-    if (has('A') || has('Ac')) items.push([BASE_INK, p.names.A]);
-    if (has('HA') || has('HAc')) items.push([ACID_INK, p.names.HA]);
-    if (has('H')) items.push([H_INK, 'H₃O⁺']);
-    if (has('OH')) items.push([OH_INK, 'OH⁻']);
-    if (!items.length) items.push([DIM, p.empty]);
-    const size = F.size(1.9, 5.8); const sw = F.len(1.7); const u = F.len(1);
-    let cx = x; let cy = y + wh + 3;
-    for (const [ink, name] of items) {
-      const nm = ionText(name);
-      ctx.font = `500 ${size}px "Quantico", "JetBrains Mono", sans-serif`;
-      const tu = (ctx.measureText(nm).width + sw + F.len(2.4)) / u;
-      if (cx + tu > x + ww && cx > x) { cx = x; cy += 3.3; }
-      ctx.fillStyle = ink; ctx.fillRect(F.x(cx), F.y(cy) - sw / 2, sw, sw);
-      put(ctx, nm, F.x(cx) + sw + F.len(0.6), F.y(cy), size, { align: 'left', color: DUST });
-      cx += tu;
-    }
-    if (r.caughtA || r.caughtHA) {
-      put(ctx, 'ringed: caught the pour', F.x(x), F.y(cy + 3.4), F.size(1.9, 5.8), { align: 'left', color: DUST });
-    }
+    const cy = y + wh + 2.6;
     if (p.showLimit && r.a0 > 0 && r.na * p.acidSph >= r.a0) {
-      put(ctx, 'Acetate used up', F.x(w - 2), F.y(cy + 3.4), F.size(2.2, 6.8), { align: 'right', color: AMBER, weight: 700 });
+      put(ctx, 'Acetate used up', F.x(w - 2), F.y(cy), F.size(2.2, 6.8), { align: 'right', color: AMBER, weight: 700 });
     } else if (p.pourNote) {
-      put(ctx, p.pourNote, F.x(w - 2), F.y(cy + 3.4), F.size(1.9, 6.0), { align: 'right', color: DUST });
+      put(ctx, p.pourNote, F.x(w - 2), F.y(cy), F.size(1.9, 6.0), { align: 'right', color: DUST });
     }
   }
   if (p.meter) {
@@ -241,15 +226,15 @@ export function mixFixture(id, at, o = {}) {
     dials.a = { min: 1, max: levels.length, step: 1, value: 1, label: 'Acetate', labels: levels.map(String) };
   }
   const nd = (reagent === 'dial' ? 1 : 0) + (build ? 2 : 0);
-  const rowPitch = nd > 1 ? 10.5 : 5;
-  const winTop = nd ? Math.round((DIAL_TOP + (nd - 1) * rowPitch + 7.2) * 10) / 10 : 10.5;
+  const rowPitch = nd > 1 ? 12.5 : 5;
+  const winTop = nd ? Math.round((DIAL_TOP + (nd - 1) * rowPitch + 8.0) * 10) / 10 : 10.5;
   const wh = Math.round(rows * ((w - 5.2) / cols) * 10) / 10;
   const h = Math.round((winTop + wh + 3 + 3.4 * 2 + 10) * 10) / 10;
   return {
     fixture: {
       id, kind: 'phmix', label: title, at: { ...at }, size: { w, h }, ...(pour ? { runLabel } : { noRun: true }), dials,
       props: {
-        hidden: ['na', 'nb'], backdrop: true, top: DIAL_TOP, rowPitch, Ka, ha0: ha, a0: a, names, reagent, acidSph, baseSph, pourVol, maxPour,
+        hidden: ['na', 'nb'], backdrop: true, top: DIAL_TOP, margin: nd ? 7.5 : 3, rowPitch, Ka, ha0: ha, a0: a, names, reagent, acidSph, baseSph, pourVol, maxPour,
         build, levels, meter, sealed, rows, cols, wh, winTop, V, empty, showCounts, showLimit, pourNote, seed: [...id].reduce((s, c) => (s * 31 + c.charCodeAt(0)) >>> 0, 11)
       }
     },

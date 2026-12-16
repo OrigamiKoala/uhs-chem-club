@@ -25,11 +25,27 @@ const DUST = PLATE_COLORS.dust;
 const STEEL = PLATE_COLORS.steel;
 const AMBER = PLATE_COLORS.amber;
 const TEXT = PLATE_COLORS.text;
-const COL = 24; const H = 56; const CORE_Y = 17; const R = 4.4; const HR = 2.2;
+const COL = 26; const H = 46; const CORE_Y = 23; const R = 4.5; const HR = 1.65;
+const BOND = R + HR * 0.85;
 export const PROTON_INK = '#f4f0e6';
 const HYD_INK = '#7a7366';
 
 const takeSlot = (fid, key) => `${fid}.take.${key}`;
+
+function coreEl(label) {
+  const f = String(label || '');
+  if (/Cl/i.test(f)) return 'Cl';
+  if (/NO/.test(f)) return 'NO₃';
+  if (/^NH/.test(f)) return 'N';
+  if (/^H.*O|^OH/.test(f)) return 'O';
+  if (/CH₃COO|CH3COO/.test(f)) return 'CH₃COO';
+  return f.replace(/^H[₀-₉0-9]*/, '').replace(/[⁺⁻+-]+$/, '') || f;
+}
+
+/** Where a molecule's own transferable H⁺ starts (bonded on its outer-upper shoulder). */
+const ownProtonOffset = i => (i === 0 ? { dx: -BOND * 0.86, dy: -BOND * 0.62 } : { dx: BOND * 0.86, dy: -BOND * 0.62 });
+/** Where an incoming H⁺ snaps onto molecule `i` (bonded on its inner-lower shoulder, clear of its own proton's grab radius). */
+const takeOffset = i => (i === 0 ? { dx: BOND * 0.92, dy: BOND * 0.52 } : { dx: -BOND * 0.92, dy: BOND * 0.52 });
 
 /** Where each proton is: `moves` = [{ from, to }] for protons sitting in a particle's seat, and which particles gave and took. */
 export function transferRead(state, fid) {
@@ -46,24 +62,24 @@ export function transferRead(state, fid) {
   return { moves, gave, took, right, moved: moves.length > 0 };
 }
 
-const posOf = i => 3 + COL * (i + 0.5);
+const posOf = i => 4 + COL * (i + 0.5);
 
-/** One particle: its core, its hydrogens (not the proton it can give: that is the loose piece), and its name. */
+/** One particle: its core (labeled with its element), its hydrogens (labeled H), and its formula below. */
 function drawMol(ctx, F, m, i, state, clock, fromRead, demoU, f) {
   const cx = posOf(i);
   const gave = fromRead.gave.has(m.key); const took = fromRead.took.has(m.key);
   const changed = gave || took || (demoU != null && demoU >= 1 && (m.key === fromRead.demoFrom || m.key === fromRead.demoTo));
   const wb = wobble(i * 7, clock);
-  const x = cx + wb.wx * 0.6; const y = CORE_Y + wb.wy * 0.6;
-  ball(ctx, F.x(x), F.y(y), F.len(R), changed ? m.ink2 : m.ink);
+  const x = cx + wb.wx * 0.5; const y = CORE_Y + wb.wy * 0.5;
+  ball(ctx, F.x(x), F.y(y), F.len(R), changed ? m.ink2 : m.ink, coreEl(m.label));
   const n = Math.max(0, m.hs - (m.gives ? 1 : 0));
   for (let k = 0; k < n; k++) {
-    const a = ((20 + (n === 1 ? 70 : (140 * k) / (n - 1))) * Math.PI) / 180;
+    const a = ((35 + (n === 1 ? 55 : (110 * k) / (n - 1))) * Math.PI) / 180;
     const w2 = wobble(i * 7 + k + 1, clock);
-    ball(ctx, F.x(x + Math.cos(a) * (R + HR * 0.7) + w2.wx * 0.4), F.y(y + Math.sin(a) * (R + HR * 0.7) + w2.wy * 0.4), F.len(HR), HYD_INK);
+    ball(ctx, F.x(x + Math.cos(a) * BOND + w2.wx * 0.35), F.y(y + Math.sin(a) * BOND + w2.wy * 0.35), F.len(HR), HYD_INK, 'H');
   }
   const name = f.props?.keepNames ? m.label : (gave ? m.lost : took ? m.gained : (demoU != null && demoU >= 1 && m.key === fromRead.demoFrom) ? m.lost : (demoU != null && demoU >= 1 && m.key === fromRead.demoTo) ? m.gained : m.label);
-  put(ctx, ionText(name), F.x(cx), F.y(30), F.size(2.9, 7.2), { color: changed ? AMBER : TEXT, weight: 700, maxW: F.len(COL - 2) });
+  put(ctx, ionText(name), F.x(cx), F.y(38), F.size(2.9, 7.2), { color: changed ? AMBER : TEXT, weight: 700, maxW: F.len(COL - 2) });
 }
 
 function paintTransfer(ctx, f, state, b) {
@@ -76,31 +92,34 @@ function paintTransfer(ctx, f, state, b) {
     const goal = p.goal; const u = (clock % 3.6) / 1.4; demoU = Math.min(1, u);
     read.demoFrom = goal.from; read.demoTo = goal.to;
     const i0 = p.mols.findIndex(m => m.key === goal.from); const i1 = p.mols.findIndex(m => m.key === goal.to);
+    const o0 = ownProtonOffset(i0); const o1 = takeOffset(i1);
     const ease = demoU * demoU * (3 - 2 * demoU);
-    ball(ctx, F.x(posOf(i0) + 6.5 + (posOf(i1) - posOf(i0) - 6.5) * ease), F.y(11 + (36 - 11) * ease - Math.sin(ease * Math.PI) * 6), F.len(2.4), PROTON_INK);
+    const x0 = posOf(i0) + o0.dx; const y0 = CORE_Y + o0.dy;
+    const x1 = posOf(i1) + o1.dx; const y1 = CORE_Y + o1.dy;
+    ball(ctx, F.x(x0 + (x1 - x0) * ease), F.y(y0 + (y1 - y0) * ease - Math.sin(ease * Math.PI) * 5), F.len(HR), PROTON_INK, 'H⁺');
   }
   p.mols.forEach((m, i) => {
-    // Tether line showing which particle each loose proton belongs to, plus an empty stock ring once moved.
-    if (m.gives) {
-      const sx = posOf(i) + 6.5; const sy = 11;
+    drawMol(ctx, F, m, i, state, clock, read, demoU, f);
+    // Subtle small dotted bonding site right on the molecule's shoulder so the student sees where a proton can attach.
+    if (!read.took.has(m.key)) {
+      const to = takeOffset(i);
       ctx.save();
-      ctx.strokeStyle = read.gave.has(m.key) ? 'rgba(218,165,68,0.45)' : DUST;
-      ctx.setLineDash([3, 3]);
-      ctx.lineWidth = Math.max(1.2, F.len(0.28));
-      ctx.beginPath(); ctx.moveTo(F.x(posOf(i)), F.y(CORE_Y)); ctx.lineTo(F.x(sx), F.y(sy)); ctx.stroke();
-      ctx.beginPath(); ctx.arc(F.x(sx), F.y(sy), F.len(3.4), 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = 'rgba(218,165,68,0.42)';
+      ctx.setLineDash([2.5, 2.5]);
+      ctx.lineWidth = Math.max(1, F.len(0.24));
+      ctx.beginPath(); ctx.arc(F.x(posOf(i) + to.dx), F.y(CORE_Y + to.dy), F.len(HR * 1.15), 0, Math.PI * 2); ctx.stroke();
       ctx.restore();
     }
-    drawMol(ctx, F, m, i, state, clock, read, demoU, f);
-    // The seat's line to its particle.
-    ctx.strokeStyle = STEEL; ctx.beginPath(); ctx.moveTo(F.x(posOf(i)), F.y(CORE_Y + 15)); ctx.lineTo(F.x(posOf(i)), F.y(38)); ctx.stroke();
   });
   // A replay of a wrong move: the proton goes straight back to where it came from.
   if (p.rv === 2 && read.moved) {
     const mv = read.moves[0];
     const i0 = p.mols.findIndex(m => m.key === mv.from); const i1 = p.mols.findIndex(m => m.key === mv.to);
+    const o0 = ownProtonOffset(i0); const o1 = takeOffset(i1);
     const u = (b.clock % 1.1) / 1.1; const e = u * u * (3 - 2 * u);
-    ball(ctx, F.x(posOf(i1) + (posOf(i0) + 6.5 - posOf(i1)) * e), F.y(42 + (11 - 42) * e - Math.sin(e * Math.PI) * 6), F.len(2.4), AMBER);
+    const sx = posOf(i1) + o1.dx; const sy = CORE_Y + o1.dy;
+    const ex = posOf(i0) + o0.dx; const ey = CORE_Y + o0.dy;
+    ball(ctx, F.x(sx + (ex - sx) * e), F.y(sy + (ey - sy) * e - Math.sin(e * Math.PI) * 5), F.len(HR), AMBER, 'H⁺');
   }
 }
 
@@ -124,24 +143,48 @@ registerFixture('phtransfer', {
 
 const RECT = { r: 8.2, nojoin: true };
 function paintProton(ctx, p, state, o) {
-  const r = 4.4 * o.sc;
+  const r = HR * 1.12 * o.sc;
   ctx.fillStyle = PROTON_INK; ctx.beginPath(); ctx.arc(o.x, o.y, r, 0, Math.PI * 2); ctx.fill();
   ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.beginPath(); ctx.arc(o.x - r * 0.3, o.y - r * 0.32, r * 0.32, 0, Math.PI * 2); ctx.fill();
   ctx.strokeStyle = o.lit ? AMBER : 'rgba(0,0,0,0.55)'; ctx.lineWidth = o.lit ? 2 : 1; ctx.beginPath(); ctx.arc(o.x, o.y, r, 0, Math.PI * 2); ctx.stroke(); ctx.lineWidth = 1;
-  put(ctx, 'H⁺', o.x, o.y, Math.max(8, 3.4 * o.sc), { color: '#17140f', weight: 700 });
+  put(ctx, 'H⁺', o.x, o.y, Math.max(6.5, r * 1.1), { color: '#17140f', weight: 700 });
 }
 
-/** A white sphere on a low dark base. */
+/** A small white H⁺ sphere (matching hydrogen scale) with a crisp H⁺ label on it. */
 function protonSolid(p, state, c) {
   const g = new THREE.Group();
-  const r = Math.min(c.hw || 0.02, c.hh || 0.02) * 0.5;
-  const mat = c.mats?.labSteel ? c.mats.labSteel.clone() : null; // the host's own steel, whitened
+  const r = Math.max(0.008, Math.min(c.hw || 0.02, c.hh || 0.02) * 0.22);
+  const mat = c.mats?.labSteel ? c.mats.labSteel.clone() : null;
   if (mat) mat.color = new THREE.Color(PROTON_INK);
   const m = mat || new THREE.MeshStandardMaterial({ color: PROTON_INK, roughness: 0.4 });
   const ball3 = new THREE.Mesh(new THREE.SphereGeometry(r, 18, 12), c.own ? c.own(m) : m);
-  ball3.position.y = r * 1.05; ball3.castShadow = true;
+  ball3.position.y = r + 0.014; ball3.castShadow = true;
   g.add(ball3);
-  g.userData.height = r * 2.1;
+  if (typeof document !== 'undefined') {
+    const cv = document.createElement('canvas');
+    cv.width = 128; cv.height = 128;
+    const x = cv.getContext('2d');
+    if (x) {
+      x.clearRect(0, 0, 128, 128);
+      x.font = '700 66px Quantico, "JetBrains Mono", monospace';
+      x.textAlign = 'center'; x.textBaseline = 'middle';
+      x.lineWidth = 9; x.strokeStyle = 'rgba(255,255,255,0.6)';
+      x.strokeText('H⁺', 64, 66, 116);
+      x.fillStyle = '#17140f';
+      x.fillText('H⁺', 64, 66, 116);
+      const tex = new THREE.CanvasTexture(cv);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      const sm = new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false, depthWrite: false, toneMapped: false });
+      if (c.own) { c.own(tex); c.own(sm); }
+      const sp = new THREE.Sprite(sm);
+      sp.renderOrder = 12;
+      const sz = Math.max(0.016, r * 2.1);
+      sp.scale.set(sz, sz, 1);
+      sp.position.y = ball3.position.y + r * 0.2;
+      g.add(sp);
+    }
+  }
+  g.userData.height = ball3.position.y + r;
   return g;
 }
 
@@ -160,12 +203,16 @@ registerPiece('phproton', {
  * `mols`: [{ key, label, ink, ink2, hs, gives, lost, gained }]; `goal`: { from, to }.
  */
 export function transferParts(id, at, { mols, goal, title = 'Proton bench', keepNames = true }) {
-  const W = mols.length * COL + 6;
+  const W = mols.length * COL + 8;
   const x0 = at.x - W / 2; const y0 = at.y - H / 2;
-  const slots = mols.map((m, i) => ({ id: takeSlot(id, m.key), label: ' ', at: { x: x0 + posOf(i), y: y0 + 44 }, size: { w: 17, h: 11 } }));
+  const slots = mols.map((m, i) => {
+    const to = takeOffset(i);
+    return { id: takeSlot(id, m.key), label: ' ', invisible: true, snapPad: 6.5, at: { x: x0 + posOf(i) + to.dx, y: y0 + CORE_Y + to.dy }, size: { w: 4, h: 4 } };
+  });
   const pieces = mols.filter(m => m.gives).map(m => {
     const i = mols.indexOf(m);
-    return { id: `${id}.h.${m.key}`, kind: 'phproton', label: 'H⁺', at: { x: x0 + posOf(i) + 6.5, y: y0 + 11 }, props: { from: m.key, fixture: id } };
+    const o = ownProtonOffset(i);
+    return { id: `${id}.h.${m.key}`, kind: 'phproton', label: 'H⁺', at: { x: x0 + posOf(i) + o.dx, y: y0 + CORE_Y + o.dy }, props: { from: m.key, fixture: id } };
   });
   return {
     fixture: {
