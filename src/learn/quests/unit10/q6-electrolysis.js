@@ -181,6 +181,7 @@ export const STAGES = [
       if (order.join() === S3_WANT.join()) return { ok: true };
       const q = id => charge(S3_RUNS[+id.slice(1) - 1].I, S3_RUNS[+id.slice(1) - 1].t);
       const k = order.findIndex((id, i) => i > 0 && q(id) < q(order[i - 1]));
+      if (k < 1) return { ok: false, msg: 'Check the order of the cards on the rail.' };
       const a = t.pieces[order[k - 1]]; const b = t.pieces[order[k]];
       const rows = bench(t).rows;
       const read = id => rows.find(x => x.c === +id.slice(1) - 1);

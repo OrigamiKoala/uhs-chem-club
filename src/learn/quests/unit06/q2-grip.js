@@ -110,6 +110,7 @@ function rankMiss(t, order, name = id => t.pieces[id].label, unitText = 'kJ', re
     return { ok: false, msg: `The probe read ${readings}; the order on the rail does not match the trend.` };
   }
   const k = cards.findIndex((p, i) => i > 0 && heldReading(cards[i - 1]) > heldReading(p));
+  if (k < 1) return { ok: false, msg: 'Check the order of the cards on the rail.' };
   const a = cards[k - 1]; const b = cards[k];
   return { ok: false, msg: `${name(a.id)} (${kj(heldReading(a))} ${unitText}) is left of ${name(b.id)} (${kj(heldReading(b))} ${unitText}), so they are out of order.` };
 }

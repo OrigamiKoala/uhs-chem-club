@@ -232,6 +232,7 @@ export const STAGES = [
         if (!r.item || r.ran.hexane == null) return { ok: false, msg: 'Run the ink in hexane and acetone first.' };
         if (order.join() === HEXANE_ORDER.join()) return { ok: true };
         const k = order.findIndex((d, i) => i > 0 && spotCm(order[i - 1], 'hexane') > spotCm(d, 'hexane'));
+        if (k < 1) return { ok: false, msg: 'Check the order of the dyes on the rail.' };
         const a = DYE_NAME[order[k - 1]]; const b = DYE_NAME[order[k]];
         return { ok: false, msg: `${a} is left of ${b} on the rail, but on the hexane and acetone strip the ${a.toLowerCase()} band climbed higher than the ${b.toLowerCase()} band.` };
       },
@@ -271,6 +272,7 @@ export const STAGES = [
         if (order.length < 3) return { ok: false, notYet: true, msg: 'Place all 3 dyes on the rail.' };
         if (order.join() === WATER_ORDER.join()) return { ok: true };
         const k = order.findIndex((d, i) => i > 0 && spotCm(order[i - 1], 'water') > spotCm(d, 'water'));
+        if (k < 1) return { ok: false, msg: 'Check the order of the dyes on the rail.' };
         const a = DYE_NAME[order[k - 1]]; const b = DYE_NAME[order[k]];
         return { ok: false, msg: `${a} is left of ${b}, yet ${a.toLowerCase()} climbed farther in polar water and stayed closer to the polar paper in hexane than ${b.toLowerCase()} did.` };
       },
@@ -311,6 +313,7 @@ export const STAGES = [
         if (order.join() === want.join()) return { ok: true };
         const sub = id => (id === 'h2o' ? 'H2O' : id);
         const k = order.findIndex((id, i) => i > 0 && richestCut(sub(order[i - 1])) > richestCut(sub(id)));
+        if (k < 1) return { ok: false, msg: 'Check the order of the liquids on the rail.' };
         const a = order[k - 1]; const b = order[k];
         return { ok: false, msg: `${STILL_NAME[sub(a)][0].toUpperCase()}${STILL_NAME[sub(a)].slice(1)} is left of ${STILL_NAME[sub(b)]}, but ${STILL_NAME[sub(a)]} is richest in vial ${richestCut(sub(a)) + 1} while ${STILL_NAME[sub(b)]} is richest in vial ${richestCut(sub(b)) + 1}.` };
       },

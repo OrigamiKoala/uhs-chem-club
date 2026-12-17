@@ -303,6 +303,41 @@ function checkTableStage(label, stage, solution, misses) {
     }
   });
 
+  // Any non-predict rail stage must refuse reversed and adjacent-swapped orders cleanly without throwing.
+  if (ends.direct.zones?.rail && !stage.predict) {
+    const want = ends.direct.zones.rail.order;
+    if (want.length >= 2) {
+      const variants = [
+        ['reversed', [...want].reverse()],
+        ...want.slice(1).map((_, k) => {
+          const a = [...want];
+          [a[k], a[k + 1]] = [a[k + 1], a[k]];
+          return [`swap-${k}`, a];
+        })
+      ];
+      for (const [name, ord] of variants) {
+        const s = RUNNER.stateFromScript(stage, solution);
+        s.table.zones.rail.order = ord;
+        try {
+          const r = stage.check(s);
+          if (r?.ok) fail(`${label}: rail ${name} passes check`);
+          else if (!r?.msg) fail(`${label}: rail ${name} is refused with no reason`);
+        } catch (e) {
+          fail(`${label}: rail ${name} threw ${e.message}`);
+        }
+      }
+      const fresh = RUNNER.stateFromScript(stage, []);
+      fresh.table.zones.rail.order = [...want].reverse();
+      try {
+        const r = stage.check(fresh);
+        if (r?.ok) fail(`${label}: fresh rail reversed passes check`);
+        else if (!r?.msg) fail(`${label}: fresh rail reversed is refused with no reason`);
+      } catch (e) {
+        fail(`${label}: fresh rail reversed threw ${e.message}`);
+      }
+    }
+  }
+
   // Labels give nothing away.
   const labelled = Object.values(t0.pieces).map(p => ({ id: p.id, text: p.label }));
   for (const tok of leaks) {

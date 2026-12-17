@@ -62,6 +62,8 @@
 
 ![alt text](image-31.png) Again, I don't know what "extra O" means. Make sure it is clear what every single label/number means - I don't think this label is necessary because the user clearly sees how many O are in the molecule. Please explain this visually in terms of electron delocalization/resonance stabilizing conjugate base. I want to see an explainer animation.
 
+![alt text](image-32.png) E and D are the same molecule...
+
 
 
 

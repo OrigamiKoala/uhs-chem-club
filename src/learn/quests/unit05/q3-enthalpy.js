@@ -333,6 +333,7 @@ export const STAGES = [
         const tins = order.map(id => t.pieces[id]);
         if (tins.some(p => p.props.rise == null)) return { ok: false, msg: 'Test every fuel in the tank first.' };
         const k = tins.findIndex((p, i) => i > 0 && tins[i - 1].props.rise > p.props.rise);
+        if (k < 1) return { ok: false, msg: 'Check the order of the samples on the rail.' };
         return { ok: false, msg: `${tins[k - 1].label} is left of ${tins[k].label}, even though ${tins[k - 1].label} warmed the tank by ${fixed(tins[k - 1].props.rise, 1)} °C and ${tins[k].label} by ${fixed(tins[k].props.rise, 1)} °C.` };
       },
       reward: {

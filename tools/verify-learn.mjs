@@ -3815,7 +3815,12 @@ if (failures === copyFailures) ok('copy is emoji-free and within length');
     holds(!bare.length, `bench text: ${f} sizes a texture canvas without TEXT_RES: ${bare[0]?.trim()}`);
     holds(!/anisotropy = 4\b/.test(src), `bench text: ${f} holds a bench texture to 4x anisotropy`);
   }
-  if (failures === before) ok(`bench text: all ${n} bench files that paint textures paint them at TEXT_RES`);
+  // Sharper costs pixels; a live bench repaints its mat 20 times a second, so that repaint must stay cheap.
+  const ts = readFileSync('src/learn/engine/table-surface.js', 'utf8');
+  const t3 = readFileSync('src/learn/engine/table3d.js', 'utf8');
+  holds(/MAT_CACHE\.get\(/.test(ts) && /ctx\.drawImage\(cv, 0, 0, w, h\)/.test(ts), 'bench text: the mat background is painted once and copied in (MAT_CACHE in table-surface.js), not repainted every frame');
+  holds(!/this\.ground = \{[^}]*willReadFrequently/.test(t3), 'bench text: the mat canvas is not willReadFrequently (that keeps it on the CPU, and a live bench repaints it 20 times a second)');
+  if (failures === before) ok(`bench text: all ${n} bench files that paint textures paint them at TEXT_RES, and the mat repaint stays cheap`);
 }
 
 if (warnings) console.log(`\n${warnings} copy warning(s): reward cards over 45 words.`);

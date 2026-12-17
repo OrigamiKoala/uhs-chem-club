@@ -304,6 +304,7 @@ export const STAGES = [
       if (order.join() === want.join()) return { ok: true };
       const t = state.table;
       const j = order.findIndex((id, i) => i > 0 && want.indexOf(order[i - 1]) > want.indexOf(id));
+      if (j < 1) return { ok: false, msg: 'Check the order of the boxes on the rail.' };
       const left = t.pieces[order[j - 1]];
       const right = t.pieces[order[j]];
       return { ok: false, msg: `"${left.label}" (${left.props.phase}, ${left.props.T} °C) is left of "${right.label}" (${right.props.phase}, ${right.props.T} °C); compare their phase and temperature.` };

@@ -362,6 +362,7 @@ export const STAGES = [
         if (cards.some(p => p.props.mass == null)) return { ok: false, msg: 'Weigh every jar on the balance first.' };
         if (order.join() === S6_ORDER.join()) return { ok: true };
         const k = cards.findIndex((p, i) => i > 0 && cards[i - 1].props.mass < p.props.mass);
+        if (k < 1) return { ok: false, msg: 'Check the order of the jars on the rail.' };
         const a = cards[k - 1]; const b = cards[k];
         return { ok: false, msg: `${jarName(a)} (${fmt(a.props.mass)} g) is left of ${jarName(b)} (${fmt(b.props.mass)} g), even though ${jarName(b)} has a larger mass in the same volume.` };
       },

@@ -155,6 +155,7 @@ export const STAGES = [
       if (order.join() === P1_WANT.map(m => `s-${m}`).join()) return { ok: true };
       const E = id => METALS[id.slice(2)].E0;
       const k = order.findIndex((id, i) => i > 0 && E(id) < E(order[i - 1]));
+      if (k < 1) return { ok: false, msg: 'Check the order of the strips on the rail.' };
       const a = order[k - 1].slice(2); const b = order[k].slice(2);
       const res = triedIn({ fixtures: t.fixtures, pieces: t.pieces }, 'dip', bid(P1_METALS, a), b);
       if (!res) return { ok: false, msg: `The ${nm(b)} strip has not been dipped in the ${METALS[a].ion} solution yet.` };

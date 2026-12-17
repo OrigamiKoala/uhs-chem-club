@@ -21,7 +21,7 @@
 import { createRunner, stateFromScript } from '../../engine/stagerunner.js';
 import { remember, recall } from '../../engine/predict.js';
 import { phTable, raceParts, acidCard, raceRead, nameAcid, nameBase } from '../../table/kits/ph.js';
-import { RACE, raceCount, raceOrder } from '../../engine/phdata.js';
+import { raceCount, raceOrder } from '../../engine/phdata.js';
 
 export const meta = { stageCount: 7 };
 
@@ -68,7 +68,6 @@ const WANT = {
   6: raceOrder(S6.map(c => c[0])),
   7: raceOrder(S7.map(c => c.acid)).reverse().map(a => S7.find(c => c.acid === a).id)
 };
-const acidOf = (t, id) => t.pieces[id].props.acid;
 
 function raceTable(cards, start, first = WEAK, last = STRONG, extra = {}) {
   const race = raceParts(RF, { x: 85, y: 37 });
@@ -92,7 +91,9 @@ function loggedPair(t, a, b) {
 /** The refusal for a wrong rank: the first neighbours the wrong way round, with the race that compared them (or the lack of one). */
 function rankMiss(t, order, rank) {
   const k = order.findIndex((id, i) => i > 0 && rank(order[i - 1]) > rank(id));
+  if (k < 1) return { ok: false, msg: 'Check the order of the cards on the rail.' };
   const a = t.pieces[order[k - 1]]; const b = t.pieces[order[k]];
+  if (!a || !b) return { ok: false, msg: 'Check the order of the cards on the rail.' };
   const sits = `${a.label} sits left of ${b.label}.`;
   if (!t.fixtures?.[RF]) return { ok: false, msg: `${sits} Compare their structure facts and shaded base drawings to reorder them.` };
   if (t.pieces[order[0]].props.face === 'base') {
@@ -110,13 +111,14 @@ function rankMiss(t, order, rank) {
 
 function rankCheck(stage) {
   const want = WANT[stage];
-  const rank = stage === 7 ? (() => { const m = Object.fromEntries(want.map((id, i) => [id, i])); return id => m[id]; })() : null;
+  const m = Object.fromEntries(want.map((id, i) => [id, i]));
+  const rank = id => (id in m ? m[id] : Infinity);
   return state => {
     const t = state.table;
     const order = t.zones.rail.order;
     if (order.length < want.length) return { ok: false, notYet: true, msg: `Put all ${want.length} cards on the rail.` };
     if (order.join() === want.join()) return { ok: true };
-    return rankMiss(t, order, rank || (id => -RACE[acidOf(t, id)].pKa));
+    return rankMiss(t, order, rank);
   };
 }
 

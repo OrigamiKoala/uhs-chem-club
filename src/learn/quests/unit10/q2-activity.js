@@ -187,6 +187,7 @@ export const STAGES = [
       if (order.join() === S2_WANT.map(m => `s-${m}`).join()) return { ok: true };
       const E = id => METALS[id.slice(2)].E0;
       const k = order.findIndex((id, i) => i > 0 && E(id) < E(order[i - 1]));
+      if (k < 1) return { ok: false, msg: 'Check the order of the strips on the rail.' };
       const a = order[k - 1].slice(2); const b = order[k].slice(2);
       const res = triedIn({ fixtures: t.fixtures, pieces: t.pieces }, 'dip', bid(S2_METALS, a), b);
       if (!res) return { ok: false, msg: `Dip the ${nm(b)} strip in the ${solutionOf(a)} to compare ${nm(a)} and ${nm(b)}.` };
@@ -412,6 +413,7 @@ export const STAGES = [
       if (order.map(metalOf).join() === S7_WANT.join()) return { ok: true };
       const E = id => METALS[metalOf(id)].E0;
       const k = order.findIndex((id, i) => i > 0 && E(id) < E(order[i - 1]));
+      if (k < 1) return { ok: false, msg: 'Check the order of the strips on the rail.' };
       const a = metalOf(order[k - 1]); const b = metalOf(order[k]);
       if (b === S7_X) return { ok: false, msg: `X sits right of ${nm(a)}. ${dipLine(t, S7_KNOWN, 'ni', a).replace('The nickel strip', 'The X strip')}` };
       if (a === S7_X) return { ok: false, msg: `X sits left of ${nm(b)}. ${dipLine(t, S7_KNOWN, 'ni', b).replace('The nickel strip', 'The X strip')}` };

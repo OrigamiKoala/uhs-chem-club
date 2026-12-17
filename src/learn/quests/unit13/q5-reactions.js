@@ -172,6 +172,7 @@ export const STAGES = [
         if (!testedBoth && order.join() === RANK.join()) return { ok: false, msg: 'Test the two available samples in the Approach test first.' };
         if (order.join() === RANK.join()) return { ok: true };
         const k = order.findIndex((id, i) => i > 0 && CROWD[order[i - 1]] > CROWD[id]);
+        if (k < 1) return { ok: false, msg: 'Check the order of the cards on the rail.' };
         const a = state.table.pieces[order[k - 1]]; const b = state.table.pieces[order[k]];
         return { ok: false, msg: `${a.props.text} is placed before ${b.props.text}, even though its carbon has more bulky $\\ce{CH3}$ groups.` };
       },

@@ -131,6 +131,7 @@ export const STAGES = [
       const want = S1_WANT.map(m => `e-${m}`);
       if (order.join() === want.join()) return { ok: true };
       const k = order.findIndex((id, i) => i > 0 && E(id.slice(2)) < E(order[i - 1].slice(2)));
+      if (k < 1) return { ok: false, msg: 'Check the order of the electrodes on the rail.' };
       const a = t.pieces[order[k - 1]]; const b = t.pieces[order[k]];
       const ra = readOf(t, METALS[a.id.slice(2)].symbol); const rb = readOf(t, METALS[b.id.slice(2)].symbol);
       if (ra == null || rb == null) return { ok: false, msg: `${a.label} is left of ${b.label}, but you have not measured ${ra == null ? a.label : b.label} on the board yet.` };

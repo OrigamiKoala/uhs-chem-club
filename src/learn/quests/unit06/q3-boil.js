@@ -115,6 +115,7 @@ function rankMiss(t, order, read, fmt, unit, instrument, name = id => t.pieces[i
   const cards = order.map(id => t.pieces[id]);
   if (cards.some(p => read(p) == null)) return { ok: false, msg: `Test every card on the rail in the ${instrument} first.` };
   const k = cards.findIndex((p, i) => i > 0 && read(cards[i - 1]) > read(p));
+  if (k < 1) return { ok: false, msg: 'Check the order of the cards on the rail.' };
   const a = cards[k - 1]; const b = cards[k];
   return { ok: false, msg: `${name(a.id)} (${fmt(read(a))} ${unit}) is left of ${name(b.id)} (${fmt(read(b))} ${unit}), so they are out of order.` };
 }
@@ -399,6 +400,7 @@ export const STAGES = [
         if (order.join() === want.join()) return { ok: true };
         const rank = p => want.indexOf(p.id);
         const k = cards.findIndex((p, i) => i > 0 && rank(cards[i - 1]) > rank(p));
+        if (k < 1) return { ok: false, msg: 'Check the order of the cards on the rail.' };
         const a = cards[k - 1]; const b = cards[k];
         return { ok: false, msg: `${a.label} (${kj(gripOf(a))} kJ) is left of ${b.label} (${kj(gripOf(b))} kJ), so their boiling points are out of order.` };
       },

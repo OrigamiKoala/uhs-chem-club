@@ -180,6 +180,7 @@ export const STAGES = [
         if (order.length < 4) return { ok: false, notYet: true, msg: 'Put all 4 cards on the rail.' };
         if (order.join() === P2_BY_GRIP.map(idOf).join()) return { ok: true };
         const k = order.findIndex((id, i) => i > 0 && SUBSTANCES[subOf(order[i - 1])].grip > SUBSTANCES[subOf(id)].grip);
+        if (k < 1) return { ok: false, msg: 'Check the order of the cards on the rail.' };
         const a = t.pieces[order[k - 1]]; const b = t.pieces[order[k]];
         return { ok: false, msg: `${a.label} (${struct[subOf(a.id)]}) sits left of ${b.label} (${struct[subOf(b.id)]}), and ${a.label} holds its molecules more tightly than ${b.label}.` };
       },

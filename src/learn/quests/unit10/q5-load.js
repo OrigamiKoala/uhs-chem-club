@@ -387,6 +387,7 @@ export const STAGES = [
       if (order.join() === want.join()) return { ok: true };
       const byCard = id => S7_CELLS.find(c => c[1] === id);
       const k = order.findIndex((id, i) => i > 0 && S7_V(byCard(id)) < S7_V(byCard(order[i - 1])));
+      if (k < 1) return { ok: false, msg: 'Check the order of the cans on the rail.' };
       const a = byCard(order[k - 1]); const b = byCard(order[k]);
       const ra = readRead({ fixtures: t.fixtures }, a[0]).now; const rb = readRead({ fixtures: t.fixtures }, b[0]).now;
       if (!ra || !rb) return { ok: false, msg: `${a[2]} is left of ${b[2]}, and you have not run ${!ra ? a[2] : b[2]} yet.` };

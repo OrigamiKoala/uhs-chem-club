@@ -430,6 +430,7 @@ export const STAGES = [
         if (order.length < 3) return { ok: false, notYet: true, msg: 'Place all three flasks on the rail.' };
         if (order.join() === SEALED_BY_M.join()) return { ok: true };
         const k = order.findIndex((id, i) => i > 0 && SEALED.find(s => s.id === order[i - 1]).M > SEALED.find(s => s.id === id).M);
+        if (k < 1) return { ok: false, msg: 'Check the order of the flasks on the rail.' };
         const a = SEALED.find(s => s.id === order[k - 1]);
         const b = SEALED.find(s => s.id === order[k]);
         return { ok: false, msg: `${a.label} is left of ${b.label}, yet ${a.label}'s drop has ${describeDrop(a)} while ${b.label}'s has ${describeDrop(b)}.` };

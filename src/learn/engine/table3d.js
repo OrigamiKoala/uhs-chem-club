@@ -395,7 +395,8 @@ export class Table3D extends BenchViewer3D {
     const tex = new THREE.CanvasTexture(canvas);
     tex.colorSpace = THREE.SRGBColorSpace;
     tex.anisotropy = TEXT_ANISO;
-    this.ground = { canvas, ctx: canvas.getContext('2d', { willReadFrequently: true }), tex, W, H };
+    // No pixel is read back from the mat, so it stays a GPU canvas: a live bench repaints it 20 times a second.
+    this.ground = { canvas, ctx: canvas.getContext('2d'), tex, W, H };
     this.matSeed = (hashId(`${state.kit}|${this.stageIndex ?? 0}`) % 997) + 1;
     const plane = new THREE.Mesh(
       new THREE.PlaneGeometry(state.bounds.w * s, state.bounds.h * s),

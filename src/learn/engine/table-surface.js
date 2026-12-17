@@ -58,6 +58,35 @@ export function roundRectPath(ctx, x, y, w, h, r) {
  * @param {number} seed
  */
 export function paintMat(ctx, w, h, seed = 1) {
+  // The mat never changes for a seed and size, but a live bench repaints its table 20 times a second (and every frame of
+  // a drag): its 46 soft patches are area-bound fills, the dearest thing on it. So it is painted once, at the canvas's
+  // own scale, and copied in after that.
+  const tr = typeof ctx.getTransform === 'function' ? ctx.getTransform() : null;
+  const scale = tr && Math.abs(tr.b) < 1e-6 && Math.abs(tr.c) < 1e-6 && tr.a > 0 && Math.abs(tr.a - tr.d) < 1e-6 ? tr.a : 0;
+  if (scale && typeof document !== 'undefined' && typeof ctx.drawImage === 'function') {
+    const key = `${w}|${h}|${seed}|${scale}`;
+    let cv = MAT_CACHE.get(key);
+    if (!cv) {
+      cv = document.createElement('canvas');
+      cv.width = Math.round(w * scale);
+      cv.height = Math.round(h * scale);
+      const c2 = cv.getContext('2d');
+      if (!c2) { paintMatFresh(ctx, w, h, seed); return; }
+      c2.setTransform(scale, 0, 0, scale, 0, 0);
+      paintMatFresh(c2, w, h, seed);
+      MAT_CACHE.set(key, cv);
+      // A handful of benches' mats at most: the oldest goes first.
+      if (MAT_CACHE.size > 6) MAT_CACHE.delete(MAT_CACHE.keys().next().value);
+    }
+    ctx.drawImage(cv, 0, 0, w, h);
+    return;
+  }
+  paintMatFresh(ctx, w, h, seed);
+}
+
+const MAT_CACHE = new Map();
+
+function paintMatFresh(ctx, w, h, seed) {
   const rnd = mulberry32(seed * 7919 + 17);
   ctx.save();
   ctx.fillStyle = MAT.base;

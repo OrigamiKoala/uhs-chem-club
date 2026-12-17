@@ -199,6 +199,7 @@ export const STAGES = [
       if (order.join() === P2_WANT.join()) return { ok: true };
       const rank = k => P2_WANT.indexOf(k);
       const k = order.findIndex((id, i) => i > 0 && rank(order[i - 1]) > rank(id));
+      if (k < 1) return { ok: false, msg: 'Check the order of the cards on the rail.' };
       const f = key => P2_FLASKS.find(x => x.key === key);
       const say = key => { const x = f(key); const w = windowOf({ solute: x.solute }); return `${x.name.toLowerCase()} has ${w.ionized} of ${w.units} ionized at ${concText(x.solute.c)}`; };
       return { ok: false, msg: `${f(order[k - 1]).name} sits left of ${f(order[k]).name.toLowerCase()}: ${say(order[k - 1])}, while ${say(order[k])}.` };
