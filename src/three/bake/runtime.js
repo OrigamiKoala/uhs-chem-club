@@ -69,6 +69,9 @@ function findSun(scene) {
 function neutralTexture(rgba = [255, 255, 0, 255]) {
   const t = new THREE.DataTexture(new Uint8Array(rgba), 1, 1, THREE.RGBAFormat);
   t.colorSpace = THREE.NoColorSpace;
+  // Filtered like the map that replaces it (DataTexture defaults to nearest, which WebGPU builds without a sampler):
+  // a shader built in slices while the swap lands would otherwise declare a binding its layout lacks.
+  t.magFilter = t.minFilter = THREE.LinearFilter;
   t.needsUpdate = true;
   return t;
 }

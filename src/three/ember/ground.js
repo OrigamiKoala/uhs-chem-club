@@ -37,6 +37,7 @@ const GROUND_MEAN = { cinder: [0.627, 0.481, 0.35], basalt: [0.318, 0.3, 0.28] }
 
 function standIn(rgb) {
   const t = new THREE.DataTexture(new Uint8Array([...rgb, 255]), 1, 1, THREE.RGBAFormat);
+  t.magFilter = t.minFilter = THREE.LinearFilter; // filtered like the photo that replaces it
   t.needsUpdate = true;
   return t;
 }

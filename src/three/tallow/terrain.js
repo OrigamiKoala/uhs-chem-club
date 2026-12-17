@@ -474,6 +474,7 @@ function gSeg(p, s) {
 /** A 1x1 mid-grey: the grain layer's neutral value, so the program is the same before and after the photo lands. */
 function neutralGrey() {
   const t = new THREE.DataTexture(new Uint8Array([128, 128, 128, 255]), 1, 1, THREE.RGBAFormat);
+  t.magFilter = t.minFilter = THREE.LinearFilter; // filtered like the photo that replaces it
   t.needsUpdate = true;
   return t;
 }

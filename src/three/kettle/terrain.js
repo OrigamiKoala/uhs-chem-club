@@ -194,6 +194,7 @@ export function buildKettleTerrainGeometry(field, data, plan) {
  * Uniform values change when the pack lands; the program does not. Stacks with any other patch.
  */
 const SLAG_BLANK = new THREE.DataTexture(new Uint8Array([128, 128, 128, 255]), 1, 1);
+SLAG_BLANK.magFilter = SLAG_BLANK.minFilter = THREE.LinearFilter; // filtered like the pack that replaces it
 SLAG_BLANK.needsUpdate = true;
 
 /** TSL nodes: `.value` as before. */

@@ -55,6 +55,17 @@ const fail = msg => failures.push(msg);
           const code = l.replace(/\/\/.*$/, '');
           if (/^\s*(\*|\/\*)/.test(l)) return;
           if (banned.test(code)) fail(`${path.relative(ROOT, p)}:${i + 1} still uses ${code.match(banned)[1]}`);
+          // A DataTexture is nearest-filtered by default, and WebGPU builds a nearest texture without a sampler. One that
+          // is later swapped for (or shares a slot with) a filtered texture leaves shaders built in slices across the
+          // swap declaring a binding their layout lacks ("Binding doesn't exist", the object never draws), and every
+          // shader built before it reading the real map unfiltered. Each must say its filters within a few lines.
+          const dt = code.match(/new\s+(?:THREE\.)?DataTexture\s*\(/);
+          if (dt) {
+            const near = lines.slice(i, i + 8).join('\n');
+            const has = f => new RegExp(`\\b${f}\\s*=`).test(near);
+            const linear = has('magFilter') && has('minFilter') && !/Filter\s*=\s*THREE\.Nearest/.test(near);
+            if (!linear) fail(`${path.relative(ROOT, p)}:${i + 1} makes a DataTexture without setting magFilter and minFilter to a linear filter (nearest by default: see verify-shaders.mjs)`);
+          }
           // three r176 renamed the normals: `normalView`/`normalWorld` became the normal AFTER the normal map (r174's
           // `transformedNormalView/World`), and the geometry's normal became `normalViewGeometry`/`normalWorldGeometry`.
           // Every patch was written for the old names, so a bare `normalView` in src is a silent change of meaning:
@@ -232,7 +243,25 @@ function buildOne(renderer, object, scene, camera, label, { withLights = false, 
   b.fogNode = scene.fogNode || fogNodeOf(scene.fog);
   b.build();
   built++;
+  checkBindingLayout(b, label);
   return b;
+}
+
+/*
+ * The pipeline layout is made from the builder's bind groups (WebGPUBindingUtils._createLayoutEntries numbers each
+ * group's bindings 0..n-1). A shader that declares a binding past the end of its group fails at pipeline creation
+ * ("Binding doesn't exist in [BindGroupLayout]") and the object never draws.
+ */
+function checkBindingLayout(b, label) {
+  if (!b.getBindings) return;
+  const groups = b.getBindings();
+  for (const [stage, code] of [['vertex', b.vertexShader], ['fragment', b.fragmentShader]]) {
+    for (const m of (code || '').matchAll(/@binding\(\s*(\d+)\s*\)\s*@group\(\s*(\d+)\s*\)/g)) {
+      const i = +m[1], g = +m[2];
+      const n = groups[g]?.bindings?.length ?? 0;
+      if (i >= n) { fail(`${label} (${stage}) declares @group(${g}) @binding(${i}) but its bind group has ${n} bindings`); return; }
+    }
+  }
 }
 
 function kindOf(o) {
