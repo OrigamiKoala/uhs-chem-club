@@ -375,8 +375,8 @@ export class Crew {
   pose(body, m, dt) {
     const { fig, gait } = body;
     const g = gait.step(m, dt, fig.has);
-    const a = fig.play(g.clip, g.fade);
-    if (a && isWalkClip(g.clip)) a.setEffectiveTimeScale(gait.timeScale(fig.speedOf(g.clip)));
+    if (!fig.play(g.clip, g.fade)) fig.play('idle', g.fade);
+    if (isWalkClip(g.clip)) fig.setScale(g.clip, gait.timeScale(fig.speedOf(g.clip)));
   }
 
   /** [E] targets: each person within talking reach, a lead's item lying in the world, and a lead prop its open step answers at. */

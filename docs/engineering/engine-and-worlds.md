@@ -824,11 +824,15 @@ thirteen after it (`unit02`–`unit14`), 84 in all, each world with one side tas
   `compileAsync` and its textures sent up with `initTexture` about 2.2 Mpx a frame (a desktop body has 15 textures, two at 2048²;
   uploading six bodies on one frame was the freeze on landing). The stage calls `warm()` on the voyage destination's crew every frame
   of the flight, so grid and bodies are ready before the ramp opens; `three/npc/figures.js` loads and clones bodies (`SkeletonUtils.clone`), switches
-  alpha parts to alpha-test, and cross-fades clips through `src/npc/gait.js` (pure): `Gait` picks the clip (a body leaves its walk
-  only after standing still 0.2 s, so a one-frame stop at a corner or a give-way never switches clips; any movement walks at once, so
-  feet never slide; while stopping it keeps the stride it is in), and `Blend` holds the weights (always summing to one, so the bind
-  pose never leaks in; a clip still fading out carries on rather than restarting, which was what left bodies frozen mid-stride with
-  the standing clip's head moving). `verify:npc` runs both on its ten simulated minutes per world. Bodies past 70 m are not drawn; past 30 m animation steps at 10 Hz; real shadows only
+  alpha parts to alpha-test, and plays clips through `src/npc/gait.js` (pure): `Gait` picks the clip (a body that arrives or is
+  spoken to stops at once; one held up on its way leaves its walk only after standing still 0.2 s; any movement walks at once, so
+  feet never slide), and `ClipPlayer` times them (each clip's time and rate, and `Blend`'s weights: every clip but the current one
+  fades at its own rate and the current one takes the rest, so the weights sum to one and the bind pose never leaks in; a clip still
+  fading carries on rather than restarting). A stop plays the walk on to its next feet-together frame (`NPC_STRIDE` in
+  `npc/models.js`) and fades it out exactly there (`stopPlan`), and a walk starts on such a frame; the figure's actions only sample
+  the player's times and weights. The crew sim eases walkers off over 0.4 s and into their posts over the last third of a metre,
+  and opening scenes (`mystery/director.js`) ease the same way and hold the crew under 1.6 m/s, the fastest the walk shows without
+  sliding. `verify:npc` runs `Gait` and `ClipPlayer` on its ten simulated minutes per world and measures the feet where every stop ends. Bodies past 70 m are not drawn; past 30 m animation steps at 10 Hz; real shadows only
   within 25 m (a blob decal otherwise, and always on a handset); a handset draws at most four. The crew group is part of the world
   (`markWorldOwn`) so walking crews do not hold an open bench's shadow live. The cover mask is applied to each body as it arrives.
 - **Stage wiring** (`stage.js`): `aimedInteraction` adds `crew.aimTargets()` to the Learn world's targets (`[E] TALK TO <NAME>`, `[E] TAKE <ITEM>`);

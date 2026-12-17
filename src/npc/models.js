@@ -70,3 +70,14 @@ export const NPC_CLIPS = Object.freeze({
 });
 
 export const npcModel = id => NPC_MODELS.find(m => m.id === id) || null;
+
+/**
+ * Where in each walk clip the feet pass each other (fraction of the clip, left foot coming forward, then
+ * right). A stop ends on one of these frames, so the body comes to rest with its feet together, and a walk
+ * starts from one. The same for every body of a skeleton; `tools/verify-npc.mjs` measures them again from
+ * the clip files and fails if they drift.
+ */
+export const NPC_STRIDE = Object.freeze({
+  m: { walk: [0.489, 0.990], walkSlow: [0.033, 0.586] },
+  f: { walk: [0.048, 0.541], walkSlow: [0.044, 0.585] }
+});

@@ -19,7 +19,8 @@
  * MEMBERS each follow a looping schedule of posts: walk there, face the post's way, play its act for its
  * time, walk on. A member stops for the player standing in its next stretch of path, and two members that
  * meet give way by id; one that has waited too long steps aside. A member being talked to stops, turns to
- * the player and holds until the talk ends.
+ * the player and holds until the talk ends. A walker sets off over 0.4 s and slows into its post over its
+ * last third of a metre.
  */
 
 export const CREW_RADIUS = 0.3;
@@ -30,6 +31,9 @@ const LOOK_AHEAD = 1.6;                  // how far down its path a walker check
 const PERSONAL = 0.75;                   // centre-to-centre distance that counts as in the way
 const SIDESTEP_AFTER = 2.5;              // seconds waiting before stepping aside
 const TALK_HOLD = 1.5;                   // seconds a member lingers after a talk before walking on
+const ACCEL = 2.5;                       // m/s² setting off (full pace in 0.4 s)
+const DECEL = 1.4;                       // m/s² slowing into a post (from full pace over 0.36 m)
+const ARRIVE_SPEED = 0.3;                // m/s the last few centimetres are walked at
 
 /* ------------------------------------------------------------------ bays */
 
@@ -365,7 +369,10 @@ export class CrewSim {
       m.speed = 0;
       m.wait += dt;
       this.turn(m, angleTo(ux, uz), dt, 3);
-      if (m.wait > SIDESTEP_AFTER) this.sidestep(m, ux, uz, blocker);
+      // Two walkers face to face: the later in the roster steps aside first. Both stepping at once sent
+      // them to the same side of a narrow walk, where they blocked each other again.
+      const first = blocker.member && blocker.member.state === 'walk' && blocker.member.order > m.order;
+      if (m.wait > (first ? 2 * SIDESTEP_AFTER : SIDESTEP_AFTER)) this.sidestep(m, ux, uz, blocker);
       return;
     }
     m.wait = 0;
@@ -373,7 +380,11 @@ export class CrewSim {
     const want = angleTo(ux, uz);
     const off = Math.abs(wrap(want - m.yaw));
     this.turn(m, want, dt, 3.2);
-    const v = off > 1.2 ? 0.25 * WALK_SPEED : WALK_SPEED;
+    let v = off > 1.2 ? 0.25 * WALK_SPEED : WALK_SPEED;
+    // Ease off into the post at the end of the path, and set off gently: a body never goes from full
+    // pace to a standstill in one frame, so its stride can slow and close (`gait.js`).
+    if (m.pi === m.path.length - 1) v = Math.min(v, Math.max(ARRIVE_SPEED, Math.sqrt(2 * DECEL * d)));
+    v = Math.min(v, m.speed + ACCEL * dt);
     const go = Math.min(d, v * dt);
     m.x += ux * go;
     m.z += uz * go;
@@ -411,7 +422,7 @@ export class CrewSim {
       // Two walkers meeting: the one later in the roster gives way (it waits, then steps aside), so the
       // earlier one walks on until they are close; at arm's length both hold. Anyone standing is in the way.
       if (o.state === 'walk' && o.order > m.order && Math.hypot(o.x - m.x, o.z - m.z) > 2 * CREW_RADIUS + 0.35) continue;
-      return { x: o.x, z: o.z };
+      return { x: o.x, z: o.z, member: o };
     }
     return null;
   }

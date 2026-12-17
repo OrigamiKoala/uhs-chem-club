@@ -14,8 +14,8 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import * as SkeletonUtils from 'three/examples/jsm/utils/SkeletonUtils.js';
-import { NPC_MODEL_DIR, npcModel } from '../../npc/models.js';
-import { Blend, isWalkClip } from '../../npc/gait.js';
+import { NPC_MODEL_DIR, NPC_STRIDE, npcModel } from '../../npc/models.js';
+import { ClipPlayer } from '../../npc/gait.js';
 
 const loader = new GLTFLoader();
 const files = new Map();      // url -> Promise<gltf>
@@ -65,7 +65,7 @@ async function clipsFor(skeleton) {
 }
 
 /**
- * A new body for a crew member. Resolves to `{ root, mixer, play(name, fade), tick(dt), has(name), action(name), dispose() }`.
+ * A new body for a crew member. Resolves to `{ root, mixer, play(name, fade), setScale(name, s), tick(dt), has(name), speedOf(name), dispose() }`.
  * `root` is a Group at the feet; turn it about y and place it on the floor.
  */
 export async function makeFigure(modelId, { lite = false } = {}) {
@@ -103,7 +103,11 @@ export async function makeFigure(modelId, { lite = false } = {}) {
     }
     return actions.get(name);
   };
-  const blend = new Blend();
+  const durations = {};
+  for (const [name, c] of byName) durations[name] = c.duration;
+  // What plays is decided by `gait.js` ClipPlayer; the actions only sample its times and weights.
+  const player = new ClipPlayer(durations, NPC_STRIDE[def.skeleton] || {});
+  const live = new Set();   // actions playing in the mixer
 
   return {
     root,
@@ -112,43 +116,30 @@ export async function makeFigure(modelId, { lite = false } = {}) {
     /** The ground speed (m/s) a walk clip was captured at, or 0. */
     speedOf: name => info[name]?.speed || 0,
     /** True when this body has clip `name`. */
-    has: name => byName.has(name),
-    get playing() { return blend.target; },
+    has: name => player.has(name),
+    get playing() { return player.target; },
     /**
-     * Fade to clip `name` over `fade` seconds (`gait.js` Blend). A clip still fading out carries on from
+     * Fade to clip `name` over `fade` seconds (`gait.js` ClipPlayer). A clip still fading out carries on from
      * where it is; a standing clip that starts fresh starts at a random point, so two people never move in
-     * step; a walk clip that starts while another walk is visible starts at the same point of the stride.
+     * step; a walk starts with the feet passing (or in step with the walk it replaces). Leaving a walk for a
+     * standing clip ignores `fade`: the walk plays on to its next feet-together frame and fades out as it
+     * gets there. Returns false when the body has no such clip.
      */
-    play(name, fade = 0.35) {
-      const next = action(name);
-      if (!next) return null;
-      const how = blend.to(name, fade);
-      if (how === 'fresh') {
-        const dur = next.getClip().duration;
-        const other = blend.walkShowing(name);
-        next.reset();
-        next.setEffectiveTimeScale(1);
-        next.setEffectiveWeight(0);
-        if (isWalkClip(name) && other) {
-          const o = action(other);
-          next.time = ((o.time / o.getClip().duration) % 1) * dur;
-        } else if (!isWalkClip(name)) {
-          next.time = Math.random() * dur;
-        }
-        next.play();
-      }
-      return next;
-    },
-    /** Move the blend and the clips `dt` seconds on. Call once a frame (or less often far away) instead of mixer.update. */
+    play: (name, fade = 0.35) => player.play(name, fade),
+    /** Playback rate of a visible clip: a walk runs at the speed the body moves. */
+    setScale: (name, scale) => player.setScale(name, scale),
+    /** Move the clips `dt` seconds on. Call once a frame (or less often far away) instead of mixer.update. */
     tick(dt) {
-      for (const name of blend.step(dt)) action(name)?.stop();
-      for (const [name, w] of blend.weights) {
+      for (const name of player.tick(dt)) { action(name)?.stop(); live.delete(name); }
+      for (const [name, w] of player.blend.weights) {
         const a = action(name);
         if (!a) continue;
+        if (!live.has(name)) { a.reset(); a.setEffectiveTimeScale(0); a.play(); live.add(name); }
         a.enabled = true;
+        a.time = player.clips.get(name).time;
         a.setEffectiveWeight(w);
       }
-      mixer.update(dt);
+      mixer.update(0);
     },
     action,
     dispose() {

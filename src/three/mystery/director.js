@@ -33,6 +33,11 @@ import { noteIntro } from '../../story/intro-shown.js';
 const EYE = 1.6;
 const WALK = 1.25;
 const FOLLOW_GAP = 1.9;
+/** The fastest one of the crew walks in a scene (m/s): the walk clip can show no faster without the feet sliding. */
+const NPC_PACE = 1.6;
+const ACCEL = 2.5, DECEL = 1.4, ARRIVE = 0.3;
+/** Pace `t` s into a walk with `left` m to go: sets off over a fraction of a second and slows into the stop. */
+const pace = (top, left, t) => Math.max(0.05, Math.min(top, ACCEL * t, Math.max(ARRIVE, Math.sqrt(2 * DECEL * Math.max(0, left)))));
 
 const CSS = `
 #intro-bars { position: fixed; inset: 0; pointer-events: none; z-index: 1000; }
@@ -367,11 +372,15 @@ export class Director {
         const lens = cumulative(path);
         let s = 0;
         const total = lens[lens.length - 1];
-        const speed = Math.max(step.speed ?? WALK, Math.min(1.9, total / 14));
+        const top = Math.max(step.speed ?? WALK, Math.min(1.9, total / 14));
+        const speed = a.kind === 'npc' ? Math.min(NPC_PACE, top) : top;
+        let t = 0;
         await this.tick(dt => {
-          s = Math.min(total, s + speed * dt);
+          t += dt;
+          const v = pace(speed, total - s, t);
+          s = Math.min(total, s + v * dt);
           const [x, z, yaw] = along(path, lens, s);
-          this.moveActor(a, x, z, yaw, speed);
+          this.moveActor(a, x, z, yaw, v);
           // The player walks a step and a half behind, on the same ground.
           const [cx, cz] = along(path, lens, Math.max(0, s - FOLLOW_GAP));
           const k = Math.min(1, dt * 3);
@@ -446,12 +455,15 @@ export class Director {
   walkActor(a, path, speed, face) {
     const lens = cumulative(path);
     const total = lens[lens.length - 1];
-    let s = 0;
+    let s = 0, t = 0;
+    const top = a.kind === 'npc' ? Math.min(NPC_PACE, speed) : speed;
     a.moving = true;
     return this.tick(dt => {
-      s = Math.min(total, s + speed * dt);
+      t += dt;
+      const v = pace(top, total - s, t);
+      s = Math.min(total, s + v * dt);
       const [x, z, yaw] = along(path, lens, s);
-      this.moveActor(a, x, z, yaw, speed);
+      this.moveActor(a, x, z, yaw, v);
       if (s >= total) {
         this.stopActor(a);
         if (face) {

@@ -13,7 +13,8 @@
  *     The same run drives each body's clip choice and blend (`src/npc/gait.js`): the clip weights always
  *     sum to one, a body that moves is playing a walk (no sliding), a body that has stood still past its
  *     stop fade shows no walk at all (no freezing mid-stride), and it only drops its walk after standing
- *     still for the stop delay (no flicker between clips on a one-frame stop).
+ *     still for the stop delay (no flicker between clips on a one-frame stop), and every stop ends with the
+ *     feet together (measured on the body through the stride). `NPC_STRIDE` matches the clip files.
  *  4. Lines: each at most 25 words; no digits; none of the words the story bible bans from narrative or
  *     that give an atom a motive.
  *  5. Tasks (worlds whose side leads are not built yet) and unlocks name real things: the giver, the item spot (clear and reachable), the benches
@@ -57,8 +58,40 @@ for (const w of CREW_WORLDS) {
 }
 const { bayBoxes } = await import('../src/three/bench-bay.js');
 const { WalkGrid, CrewSim, bayRects, CREW_RADIUS } = await import('../src/npc/crew-sim.js');
-const { Gait, Blend, isWalkClip, STOP_AFTER, FADE } = await import('../src/npc/gait.js');
-const { NPC_CLIPS } = await import('../src/npc/models.js');
+const { Gait, ClipPlayer, isWalkClip, STOP_AFTER, FADE } = await import('../src/npc/gait.js');
+const { NPC_STRIDE } = await import('../src/npc/models.js');
+
+// Each skeleton's clips: their lengths, and for a walk how far apart the feet are (front to back, metres)
+// through the stride, measured on the skeleton's first body. A stop must end with the feet together.
+const STRIDE_N = 240;
+const CLIPS = {};
+for (const sk of ['m', 'f']) {
+  const anims = (await loadNpcGlb(join(root, 'public/models/npc', `clips-${sk}.glb`))).animations;
+  const durations = Object.fromEntries(anims.map(c => [c.name, c.duration]));
+  const scene = (await loadNpcGlb(join(root, 'public/models/npc', `${NPC_MODELS.find(m => m.skeleton === sk).id}.glb`))).scene;
+  const feet = {};
+  scene.traverse(o => { const f = o.name.match(/^Bip01_([LR])_Foot$/); if (f) feet[f[1]] = o; });
+  const L = new THREE.Vector3(), R = new THREE.Vector3();
+  const apart = {};
+  for (const name of ['walk', 'walkSlow']) {
+    const clip = anims.find(c => c.name === name);
+    const mixer = new THREE.AnimationMixer(scene);
+    mixer.clipAction(clip).play();
+    apart[name] = [];
+    for (let i = 0; i < STRIDE_N; i++) {
+      mixer.setTime(i / STRIDE_N * clip.duration);
+      scene.updateMatrixWorld(true);
+      feet.L.getWorldPosition(L); feet.R.getWorldPosition(R);
+      apart[name].push(L.z - R.z);
+    }
+    mixer.stopAllAction(); mixer.uncacheRoot(scene);
+  }
+  const speeds = JSON.parse(readFileSync(join(root, 'public/models/npc/manifest.json'), 'utf8')).clips?.[sk] || {};
+  CLIPS[sk] = { durations, apart, speedOf: name => speeds[name]?.speed || 0 };
+}
+const feetApart = (sk, name, phase) => Math.abs(CLIPS[sk].apart[name][Math.round((((phase % 1) + 1) % 1) * STRIDE_N) % STRIDE_N]);
+/** How far apart the feet may be when a stop ends (m): standing clips keep them within about 6 cm. */
+const FEET_TOGETHER = 0.12;
 
 for (const W of worlds) {
 const { crew: CREW, posts: POSTS, tasks: TASKS } = W;
@@ -129,9 +162,16 @@ console.log(`npc: ${W.key} ten minutes`);
   let worstGap = Infinity, maxWait = 0;
   const lastPos = new Map();
   // Each body's clip choice and blend, as the runtime runs them.
-  const bodyClips = new Map(CREW.map(c => [c.id, NPC_CLIPS[npcModel(c.model)?.skeleton || 'm']]));
-  const anim = new Map(CREW.map(c => [c.id, { gait: new Gait('idle'), blend: new Blend(), still: 0, moving: 0 }]));
-  for (const a of anim.values()) { a.blend.to('idle', 0); a.blend.step(0); }
+  let seedR = 5;
+  const random = () => (seedR = (seedR * 16807) % 2147483647) / 2147483647;
+  const anim = new Map(CREW.map(c => {
+    const sk = npcModel(c.model)?.skeleton || 'm';
+    const player = new ClipPlayer(CLIPS[sk].durations, NPC_STRIDE[sk], random);
+    player.play('idle', 0);
+    player.tick(0);
+    return [c.id, { sk, gait: new Gait('idle'), player, still: 0, moving: 0 }];
+  }));
+  let stops = 0, worstStop = 0;
   const poseProblems = [];
   const poseNote = msg => { if (poseProblems.length < 8 && !poseProblems.includes(msg)) poseProblems.push(msg); };
   let switches = 0;
@@ -166,29 +206,38 @@ console.log(`npc: ${W.key} ten minutes`);
       maxWait = Math.max(maxWait, w);
       if (w > 12) note(`${m.id} has waited ${w.toFixed(1)} s at [${m.x.toFixed(1)}, ${m.z.toFixed(1)}]`);
 
-      const an = anim.get(m.id), clips = bodyClips.get(m.id);
+      const an = anim.get(m.id);
       const before = an.gait.clip;
-      const g = an.gait.step(m, dt, name => Boolean(clips[name]));
+      const g = an.gait.step(m, dt, name => an.player.has(name));
       const moving = m.state === 'walk' && m.speed > 0.08;
       an.moving = moving ? an.moving + dt : 0;
       an.still = moving ? 0 : an.still + dt;
       if (g.changed) {
         switches++;
-        if (isWalkClip(before) && !isWalkClip(g.clip) && !m.talking && an.still < MIN_STAND - 1e-6) {
+        if (isWalkClip(before) && !isWalkClip(g.clip) && m.state === 'walk' && !m.talking && an.still < MIN_STAND - 1e-6) {
           poseNote(`${m.id} dropped its walk after standing only ${an.still.toFixed(2)} s (t=${t.toFixed(1)})`);
         }
         if (isWalkClip(before) && isWalkClip(g.clip) && !moving) poseNote(`${m.id} changed stride while stopping (t=${t.toFixed(1)})`);
       }
-      an.blend.to(g.clip, g.fade);
-      an.blend.step(dt);
+      an.player.play(g.clip, g.fade);
+      if (isWalkClip(g.clip)) an.player.setScale(g.clip, an.gait.timeScale(CLIPS[an.sk].speedOf(g.clip)));
+      an.player.tick(dt);
+      for (const [name, phase] of an.player.ended) {
+        if (!isWalkClip(name) || isWalkClip(an.player.target)) continue;
+        stops++;
+        const gap = feetApart(an.sk, name, phase);
+        worstStop = Math.max(worstStop, gap);
+        if (gap > FEET_TOGETHER) poseNote(`${m.id} stopped with its feet ${gap.toFixed(2)} m apart (${name} faded out at ${phase.toFixed(3)} of its stride, t=${t.toFixed(1)})`);
+      }
+      const blend = an.player.blend;
       let sum = 0, walkW = 0;
-      for (const [name, wt] of an.blend.weights) {
+      for (const [name, wt] of blend.weights) {
         if (!(wt >= 0 && wt <= 1)) poseNote(`${m.id}: clip ${name} at weight ${wt} (t=${t.toFixed(1)})`);
         sum += wt;
         if (isWalkClip(name)) walkW += wt;
       }
       if (Math.abs(sum - 1) > 1e-6) poseNote(`${m.id}: clip weights sum to ${sum.toFixed(4)}, so the body is pulled toward its bind pose (t=${t.toFixed(1)})`);
-      if (moving && !isWalkClip(an.blend.target)) poseNote(`${m.id} moves while playing ${an.blend.target} (t=${t.toFixed(1)})`);
+      if (moving && !isWalkClip(blend.target)) poseNote(`${m.id} moves while playing ${blend.target} (t=${t.toFixed(1)})`);
       if (an.moving > FADE.start + 0.05 && walkW < 1 - 1e-6) poseNote(`${m.id} has walked ${an.moving.toFixed(2)} s but its walk shows at ${walkW.toFixed(2)} (t=${t.toFixed(1)})`);
       if (an.still > STOP_AFTER + FADE.stop + 0.05 && walkW > 0) poseNote(`${m.id} has stood ${an.still.toFixed(2)} s still with its walk at ${walkW.toFixed(2)}: frozen mid-stride (t=${t.toFixed(1)})`);
     }
@@ -200,7 +249,7 @@ console.log(`npc: ${W.key} ten minutes`);
     }
   }
   check(!problems.length, `${where}${CREW.length} people, 600 s: nobody in a wall or bay, closest pair ${worstGap.toFixed(2)} m, longest wait ${maxWait.toFixed(1)} s`, where + problems.join('\n         '));
-  check(!poseProblems.length, `${where}clips: weights sum to one, walkers walk, standers stand, no flicker (${switches} clip changes)`, where + poseProblems.join('\n         '));
+  check(!poseProblems.length, `${where}clips: weights sum to one, walkers walk, standers stand, no flicker (${switches} clip changes), ${stops} stops end with the feet within ${worstStop.toFixed(2)} m`, where + poseProblems.join('\n         '));
   const missed = CREW.filter(c => reached.get(c.id).size < c.schedule.length).map(c => `${c.id} reached ${reached.get(c.id).size}/${c.schedule.length}`);
   check(!missed.length, `${where}everyone works every stop of their schedule`, where + missed.join(', '));
 }
@@ -337,6 +386,24 @@ console.log('npc: models');
     }
     check(!bad.length, `every body stands 1.5-2.0 m, binds every clip it plays, and walks with its ankles on the ground (largest file ${(heaviest / 1048576).toFixed(1)} MB)`, bad.join('\n         '));
   }
+}
+
+console.log('npc: stride');
+{
+  // Where the feet pass in each walk clip, measured, against the table the runtime stops on.
+  const bad = [];
+  for (const sk of ['m', 'f']) for (const name of ['walk', 'walkSlow']) {
+    const a = CLIPS[sk].apart[name];
+    const found = [];
+    for (let i = 0; i < STRIDE_N; i++) {
+      const x = a[i], y = a[(i + 1) % STRIDE_N];
+      if (Math.sign(x) !== Math.sign(y)) found.push((i + x / (x - y)) / STRIDE_N);
+    }
+    const table = NPC_STRIDE[sk]?.[name] || [];
+    const off = table.length !== found.length || table.some((p, i) => Math.abs(p - found[i]) > 0.01);
+    if (off) bad.push(`${sk} ${name}: NPC_STRIDE says [${table.join(', ')}], the clip's feet pass at [${found.map(p => p.toFixed(3)).join(', ')}]`);
+  }
+  check(!bad.length, 'NPC_STRIDE matches where the feet pass in every walk clip', bad.join('\n         '));
 }
 
 console.log(failures ? `\nverify:npc FAILED (${failures})` : '\nverify:npc passed');
