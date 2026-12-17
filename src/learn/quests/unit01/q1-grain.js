@@ -119,7 +119,7 @@ export const VOCABULARY = [
    the words printed beside it (`table/audit.js`, held by `verify:table`).
    ------------------------------------------------------------------ */
 
-const SHELF = 104;
+const fit = (w, h) => ({ bounds: { w, h }, recorder: { at: { x: w - 0.5, y: h - 0.5 }, size: { w: 1, h: 1 } } });
 
 const sample = (id, floorPower, particles, magnify) => ({ id, floorPower, ...(magnify ? { magnify } : {}), particles });
 
@@ -127,19 +127,18 @@ const dishAt = (id, label, s, x, y = 12, open = false) => ({
   id, kind: 'dish', label, at: { x, y }, props: { sample: s, ...(open ? { view: 1 } : {}) }
 });
 
-const TOOL_HOME = { lens: { x: SHELF, y: 10 }, cutter: { x: SHELF, y: 52 } };
-const tool = (kind, label) => ({ id: kind, kind, label, at: { ...TOOL_HOME[kind] } });
+const toolAt = (kind, label, x, y) => ({ id: kind, kind, label, at: { x, y } });
 
 /** A loose atom. `mask` withholds the symbol, `tint` overrides the element's own. */
 const atomAt = (id, el, x, y, props = {}) => ({ id, kind: 'atom', label: props.mask ? 'Atom' : el, at: { x, y }, props: { el, ...props } });
 
 /** The lens's power dial: a fixture with no Run key, printing what each step shows. */
 const POWER_LABELS = Object.entries(POWER_SCALES).map(([n, s]) => `${n} (${s})`);
-const scopeFixture = {
-  id: 'scope', kind: 'scope', label: 'Lens', at: { x: SHELF, y: 36 }, size: { w: 28, h: 16 }, noRun: true,
+const scopeAt = (x, y, w = 28, h = 16) => ({
+  id: 'scope', kind: 'scope', label: 'Lens', at: { x, y }, size: { w, h }, noRun: true,
   props: { top: 10.5 },
   dials: { power: { min: 1, max: 6, step: 1, value: 1, label: 'Power', labels: POWER_LABELS } }
-};
+});
 
 /** A tray for dishes, a tray of one row: two dishes with room. */
 const dishTray = (id, label, x, y = 34, w = 40, h = 17) => ({ id, label, at: { x, y }, size: { w, h }, cell: 17 });
@@ -162,11 +161,12 @@ export const STAGES = [
     prompt: 'How far must you zoom in before Sample A shows separate particles?',
     widget: { type: 'table', label: 'The bench' },
     table: atomTable({
+      ...fit(58, 36),
       pieces: [
-        dishAt('dishA', 'SAMPLE A', sample('c7', 4, [{ kinds: ['k06'], n: 46 }]), 24),
-        tool('lens', 'Lens')
+        dishAt('dishA', 'SAMPLE A', sample('c7', 4, [{ kinds: ['k06'], n: 46 }]), 16, 11),
+        toolAt('lens', 'Lens', 42, 11)
       ],
-      fixtures: [scopeFixture]
+      fixtures: [scopeAt(29, 28, 52, 14)]
     }),
     hints: [
       'Drag the lens over Sample A and turn the Power dial.',
@@ -198,20 +198,21 @@ export const STAGES = [
     prompt: 'Which samples are elements?',
     widget: { type: 'table', label: 'The bench' },
     table: atomTable({
+      ...fit(108, 58),
       pieces: [
-        dishAt('dishA', 'SAMPLE A', sample('c09', 4, [{ kinds: ['k06'], n: 44 }]), 8),
-        dishAt('dishB', 'SAMPLE B', sample('c14', 4, [{ kinds: ['k06'], n: 26 }, { kinds: ['k11'], n: 18 }]), 29),
-        dishAt('dishC', 'SAMPLE C', sample('c21', 4, [{ kinds: ['k06'], n: 30 }, { kinds: ['k11'], n: 14 }]), 50),
-        dishAt('dishD', 'SAMPLE D', sample('c33', 4, [{ kinds: ['k11'], n: 42 }]), 71),
-        tool('lens', 'Lens')
+        dishAt('dishA', 'SAMPLE A', sample('c09', 4, [{ kinds: ['k06'], n: 44 }]), 11, 11),
+        dishAt('dishB', 'SAMPLE B', sample('c14', 4, [{ kinds: ['k06'], n: 26 }, { kinds: ['k11'], n: 18 }]), 30, 11),
+        dishAt('dishC', 'SAMPLE C', sample('c21', 4, [{ kinds: ['k06'], n: 30 }, { kinds: ['k11'], n: 14 }]), 49, 11),
+        dishAt('dishD', 'SAMPLE D', sample('c33', 4, [{ kinds: ['k11'], n: 42 }]), 68, 11),
+        toolAt('lens', 'Lens', 94, 11)
       ],
       zones: {
         trays: [
-          dishTray('one', 'Element', 22, 34, 40),
-          dishTray('more', 'Not an element', 66, 34, 40)
+          dishTray('one', 'Element', 20, 42, 36, 26),
+          dishTray('more', 'Not an element', 58, 42, 36, 26)
         ]
       },
-      fixtures: [scopeFixture]
+      fixtures: [scopeAt(93, 42, 26, 24)]
     }),
     hints: [
       'Use the lens on each sample, at a power where single atoms show.',
@@ -246,25 +247,26 @@ export const STAGES = [
     prompt: 'Sort these atoms so each element sits in its own tray.',
     widget: { type: 'table', label: 'The bench' },
     table: atomTable({
+      ...fit(102, 56),
       pieces: [
         // All six atoms are dressed alike on purpose: only the scale tells them apart.
-        atomAt('a1', 'Na', 12, 10, { mask: true, tint: 'pale' }),
-        atomAt('a2', 'C', 26, 10, { mask: true, tint: 'pale' }),
-        atomAt('a3', 'Mg', 40, 10, { mask: true, tint: 'pale' }),
-        atomAt('a4', 'Mg', 12, 24, { mask: true, tint: 'pale' }),
-        atomAt('a5', 'Na', 26, 24, { mask: true, tint: 'pale' }),
-        atomAt('a6', 'C', 40, 24, { mask: true, tint: 'pale' })
+        atomAt('a1', 'Na', 10, 9, { mask: true, tint: 'pale' }),
+        atomAt('a2', 'C', 22, 9, { mask: true, tint: 'pale' }),
+        atomAt('a3', 'Mg', 34, 9, { mask: true, tint: 'pale' }),
+        atomAt('a4', 'Mg', 10, 21, { mask: true, tint: 'pale' }),
+        atomAt('a5', 'Na', 22, 21, { mask: true, tint: 'pale' }),
+        atomAt('a6', 'C', 34, 21, { mask: true, tint: 'pale' })
       ],
       zones: {
-        slots: [{ id: 'rd', label: 'Scale slot', at: { x: 66, y: 12 } }],
+        slots: [{ id: 'rd', label: 'Scale slot', at: { x: 50, y: 15 } }],
         trays: [
-          { ...trayAt('t1', 'Tray 1', 17, 50, 26, 16), view: 'mass-tag' },
-          { ...trayAt('t2', 'Tray 2', 45, 50, 26, 16), view: 'mass-tag' },
-          { ...trayAt('t3', 'Tray 3', 73, 50, 26, 16), view: 'mass-tag' },
-          { ...trayAt('t4', 'Tray 4', 101, 50, 26, 16), view: 'mass-tag' }
+          { ...trayAt('t1', 'Tray 1', 14, 43, 23, 22), view: 'mass-tag' },
+          { ...trayAt('t2', 'Tray 2', 39, 43, 23, 22), view: 'mass-tag' },
+          { ...trayAt('t3', 'Tray 3', 64, 43, 23, 22), view: 'mass-tag' },
+          { ...trayAt('t4', 'Tray 4', 89, 43, 23, 22), view: 'mass-tag' }
         ]
       },
-      fixtures: [{ id: 'reader', kind: 'reader', label: 'Scale', at: { x: 98, y: 14 }, size: { w: 36, h: 14 }, noRun: true, props: { slot: 'rd' } }]
+      fixtures: [{ id: 'reader', kind: 'reader', label: 'Scale', at: { x: 80, y: 15 }, size: { w: 40, h: 18 }, noRun: true, props: { slot: 'rd' } }]
     }),
     hints: [
       'Drop an atom in the scale slot to see its mass.',
@@ -308,14 +310,15 @@ export const STAGES = [
     prompt: 'Which sample has no bonds to break?',
     widget: { type: 'table', label: 'The bench' },
     table: atomTable({
+      ...fit(86, 50),
       pieces: [
-        dishAt('t1', 'SAMPLE A', sample('t1', 1, [{ kinds: ['k06'], n: 20 }], 1.5), 14, 12, true),
-        dishAt('t2', 'SAMPLE B', sample('t2', 1, [{ ...CLUSTER_A, n: 1 }], 3.6), 36, 12, true),
-        dishAt('t3', 'SAMPLE C', sample('t3', 1, [{ ...PAIR_LIGHT, n: 1 }], 3.6), 58, 12, true),
-        dishAt('t4', 'SAMPLE D', sample('t4', 1, [{ kinds: ['k02'], n: 1 }], 3.6), 80, 12, true),
-        tool('cutter', 'Break bonds')
+        dishAt('t1', 'SAMPLE A', sample('t1', 1, [{ kinds: ['k06'], n: 20 }], 1.5), 13, 12, true),
+        dishAt('t2', 'SAMPLE B', sample('t2', 1, [{ ...CLUSTER_A, n: 1 }], 3.6), 33, 12, true),
+        dishAt('t3', 'SAMPLE C', sample('t3', 1, [{ ...PAIR_LIGHT, n: 1 }], 3.6), 53, 12, true),
+        dishAt('t4', 'SAMPLE D', sample('t4', 1, [{ kinds: ['k02'], n: 1 }], 3.6), 73, 12, true),
+        toolAt('cutter', 'Break bonds', 72, 37)
       ],
-      zones: { trays: [dishTray('safe', 'No bonds', 47, 38, 40)] }
+      zones: { trays: [dishTray('safe', 'No bonds', 34, 37, 54, 22)] }
     }),
     hints: [
       'Drag the Break bonds tool onto each dish in turn.',
@@ -345,12 +348,13 @@ export const STAGES = [
     prompt: 'Build one molecule of Sample A from the loose atoms.',
     widget: { type: 'table', label: 'The bench' },
     table: atomTable({
+      ...fit(82, 46),
       pieces: [
-        dishAt('dishA', 'SAMPLE A', sample('v9', 4, [{ ...CLUSTER_A, n: 20 }], 1.5), 24),
-        ...heap(36, [['c1', 'C'], ['h1', 'H'], ['o1', 'O'], ['h2', 'H'], ['o2', 'O'], ['h3', 'H'], ['h4', 'H']], 10, 11),
-        tool('lens', 'Lens')
+        dishAt('dishA', 'SAMPLE A', sample('v9', 4, [{ ...CLUSTER_A, n: 20 }], 1.5), 13, 12),
+        ...heap(36, [['c1', 'C'], ['h1', 'H'], ['o1', 'O'], ['h2', 'H'], ['o2', 'O'], ['h3', 'H'], ['h4', 'H']], 9, 10.6),
+        toolAt('lens', 'Lens', 33, 12)
       ],
-      fixtures: [scopeFixture],
+      fixtures: [scopeAt(62, 12, 34, 18)],
       opts: { atom3d: false }
     }),
     hints: [
@@ -385,13 +389,14 @@ export const STAGES = [
     prompt: 'Build one molecule of Sample A and one of Sample B.',
     widget: { type: 'table', label: 'The bench' },
     table: atomTable({
+      ...fit(92, 50),
       pieces: [
-        dishAt('dishA', 'SAMPLE A', sample('vA', 4, [{ ...CLUSTER_A, n: 16 }], 1.5), 24),
-        dishAt('dishB', 'SAMPLE B', sample('vB', 4, [{ ...CLUSTER_B, n: 14 }], 1.5), 48),
-        ...heap(36, [['h1', 'H'], ['o1', 'O'], ['h2', 'H'], ['o2', 'O'], ['h3', 'H'], ['o3', 'O'], ['h4', 'H']], 10, 11),
-        tool('lens', 'Lens')
+        dishAt('dishA', 'SAMPLE A', sample('vA', 4, [{ ...CLUSTER_A, n: 16 }], 1.5), 12, 12),
+        dishAt('dishB', 'SAMPLE B', sample('vB', 4, [{ ...CLUSTER_B, n: 14 }], 1.5), 31, 12),
+        ...heap(38, [['h1', 'H'], ['o1', 'O'], ['h2', 'H'], ['o2', 'O'], ['h3', 'H'], ['o3', 'O'], ['h4', 'H']], 13, 11),
+        toolAt('lens', 'Lens', 50, 12)
       ],
-      fixtures: [scopeFixture],
+      fixtures: [scopeAt(76, 12, 28, 18)],
       opts: { atom3d: false }
     }),
     hints: [
@@ -426,13 +431,14 @@ export const STAGES = [
     prompt: 'Make a mixture in one tray and a compound in the other.',
     widget: { type: 'table', label: 'The bench' },
     table: atomTable({
+      ...fit(88, 50),
       pieces: [
-        ...heap(14, [['h1', 'H'], ['o1', 'O'], ['h2', 'H'], ['o2', 'O'], ['h3', 'H'], ['h4', 'H']])
+        ...heap(10, [['h1', 'H'], ['o1', 'O'], ['h2', 'H'], ['o2', 'O'], ['h3', 'H'], ['h4', 'H']], 14, 12)
       ],
       zones: {
         trays: [
-          trayAt('mix', 'Mixture', 24, 48, 40, 24),
-          trayAt('comp', 'Compound', 68, 48, 40, 24)
+          trayAt('mix', 'Mixture', 22, 35, 40, 26),
+          trayAt('comp', 'Compound', 66, 35, 40, 26)
         ]
       },
       opts: { atom3d: false }
@@ -470,22 +476,23 @@ export const STAGES = [
     prompt: 'Sort the four samples into Element, Compound and Mixture.',
     widget: { type: 'table', label: 'The bench' },
     table: atomTable({
+      ...fit(108, 60),
       pieces: [
-        dishAt('m1', 'SAMPLE A', sample('m1', 4, [{ kinds: ['k06'], n: 24 }]), 11),
-        dishAt('m2', 'SAMPLE B', sample('m2', 4, [{ ...CLUSTER_A, n: 18 }]), 31),
-        dishAt('m3', 'SAMPLE C', sample('m3', 4, [{ kinds: ['k06'], n: 12 }, { kinds: ['k16'], n: 12 }]), 51),
-        dishAt('m4', 'SAMPLE D', sample('m4', 4, [{ ...PAIR_LIGHT, n: 18 }]), 71),
-        tool('lens', 'Lens'),
-        tool('cutter', 'Break bonds')
+        dishAt('m1', 'SAMPLE A', sample('m1', 4, [{ kinds: ['k06'], n: 24 }]), 11, 11),
+        dishAt('m2', 'SAMPLE B', sample('m2', 4, [{ ...CLUSTER_A, n: 18 }]), 30, 11),
+        dishAt('m3', 'SAMPLE C', sample('m3', 4, [{ kinds: ['k06'], n: 12 }, { kinds: ['k16'], n: 12 }]), 49, 11),
+        dishAt('m4', 'SAMPLE D', sample('m4', 4, [{ ...PAIR_LIGHT, n: 18 }]), 68, 11),
+        toolAt('lens', 'Lens', 93, 11),
+        toolAt('cutter', 'Break bonds', 93, 52)
       ],
       zones: {
         trays: [
-          { id: 'element', label: 'Element', at: { x: 16, y: 44 }, size: { w: 26, h: 33 }, cell: 17 },
-          { id: 'compound', label: 'Compound', at: { x: 45, y: 44 }, size: { w: 26, h: 33 }, cell: 17 },
-          { id: 'mixed', label: 'Mixture', at: { x: 74, y: 44 }, size: { w: 26, h: 33 }, cell: 17 }
+          { id: 'element', label: 'Element', at: { x: 14, y: 42 }, size: { w: 24, h: 32 }, cell: 17 },
+          { id: 'compound', label: 'Compound', at: { x: 40, y: 42 }, size: { w: 24, h: 32 }, cell: 17 },
+          { id: 'mixed', label: 'Mixture', at: { x: 66, y: 42 }, size: { w: 24, h: 32 }, cell: 17 }
         ]
       },
-      fixtures: [scopeFixture]
+      fixtures: [scopeAt(93, 33, 26, 18)]
     }),
     hints: [
       'Use the lens on each sample, and the Break bonds tool to test for bonds.',
@@ -537,14 +544,16 @@ const DEBRIEF = {
 
 const lay = (toolId, dish) => ({ place: { piece: toolId, to: `piece:${dish}` } });
 /** Take the lens off its dish and hang it back on the shelf: a dish under a lens is picked up by its lens. */
-const lift = { place: { piece: 'lens', to: `free:${TOOL_HOME.lens.x},${TOOL_HOME.lens.y}` } };
+const liftAt = (x, y) => ({ place: { piece: 'lens', to: `free:${x},${y}` } });
+const lift2 = liftAt(94, 11);
+const lift8 = liftAt(93, 11);
 const tray = (piece, id) => ({ place: { piece, to: `tray:${id}` } });
 const dial = value => ({ setDial: { fixture: 'scope', dial: 'power', value } });
 
 /** The bench state that solves each stage, in order. Checked by verify:learn and verify:table. */
 export const SOLUTIONS = [
   [lay('lens', 'dishA'), dial(4)],
-  [lay('lens', 'dishA'), dial(4), lift, tray('dishA', 'one'), lay('lens', 'dishB'), lift, tray('dishB', 'more'), tray('dishC', 'more'), tray('dishD', 'one')],
+  [lay('lens', 'dishA'), dial(4), lift2, tray('dishA', 'one'), lay('lens', 'dishB'), lift2, tray('dishB', 'more'), tray('dishC', 'more'), tray('dishD', 'one')],
   [
     { place: { piece: 'a1', to: 'slot:rd' } }, tray('a1', 't1'),
     { place: { piece: 'a3', to: 'slot:rd' } }, tray('a3', 't2'),
@@ -561,7 +570,7 @@ export const SOLUTIONS = [
   [lay('lens', 'dishA'), dial(4), { join: ['h1', 'o1'] }, { join: ['h2', 'o1'] }, { join: ['h3', 'o2'] }, { join: ['h4', 'o3'] }, { join: ['o2', 'o3'] }],
   [tray('h1', 'mix'), tray('o1', 'mix'), { join: ['h2', 'o2'] }, tray('h2', 'comp')],
   [
-    lay('lens', 'm1'), dial(4), lift, { place: { piece: 'cutter', to: 'piece:m2' } },
+    lay('lens', 'm1'), dial(4), lift8, { place: { piece: 'cutter', to: 'piece:m2' } },
     tray('m1', 'element'), tray('m2', 'compound'), tray('m3', 'mixed'), tray('m4', 'element')
   ]
 ];
@@ -569,7 +578,7 @@ export const SOLUTIONS = [
 /** A plausible wrong answer per stage. Each must be refused, and must say why. */
 export const MISSES = [
   [lay('lens', 'dishA'), dial(6)],
-  [lay('lens', 'dishA'), lift, tray('dishA', 'one'), tray('dishB', 'more'), tray('dishC', 'one'), tray('dishD', 'one')],
+  [lay('lens', 'dishA'), lift2, tray('dishA', 'one'), tray('dishB', 'more'), tray('dishC', 'one'), tray('dishD', 'one')],
   [{ place: { piece: 'a1', to: 'slot:rd' } }, tray('a1', 't1'), tray('a3', 't1'), tray('a4', 't2'), tray('a5', 't2'), tray('a2', 't3'), tray('a6', 't3')],
   [{ place: { piece: 'cutter', to: 'piece:t2' } }, tray('t2', 'safe')],
   [{ join: ['h1', 'o1'] }],

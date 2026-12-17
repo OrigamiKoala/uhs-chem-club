@@ -97,8 +97,8 @@ const S2_SOLUTES = [HCL, ACETIC, HF];
 const S2_IDS = ['f1', 'f2', 'f3'];
 const FLASK_W = 44;
 const TRAYS = [
-  { id: 'all', label: 'Nearly all gave protons', at: { x: 38, y: 70 }, size: { w: 72, h: 28 }, cell: 28, cellH: 13 },
-  { id: 'some', label: 'Only a few gave protons', at: { x: 114, y: 70 }, size: { w: 72, h: 28 }, cell: 28, cellH: 13 }
+  { id: 'all', label: 'Nearly all gave protons', at: { x: 36, y: 78 }, size: { w: 66, h: 28 }, cell: 28, cellH: 13 },
+  { id: 'some', label: 'Only a few gave protons', at: { x: 106, y: 78 }, size: { w: 66, h: 28 }, cell: 28, cellH: 13 }
 ];
 const S6_CARDS = {
   larger: 'A higher percent ionizes',
@@ -108,23 +108,23 @@ const S6_CARDS = {
 
 /** Three flasks in a row, each with a seat for the meter. */
 function threeFlasks(solutes) {
-  const fl = solutes.map((s, i) => flaskAt(S2_IDS[i], S2_X[i], 1, { solute: s, label: NAMES[s.id], w: FLASK_W, window: 16, showCount: true }));
+  const fl = solutes.map((s, i) => flaskAt(S2_IDS[i], S2_X[i], 2, { solute: s, label: NAMES[s.id], w: FLASK_W, window: 26, showCount: true }));
   return { fixtures: fl.map(f => f.fixture), slots: fl.map(f => f.slot) };
 }
 
 /** The rig stages: three flasks across the top, the rig under them with its columns beneath the flasks, tiles in a column at the right. */
-const RIG_AT_X = 75;
+const RIG_AT_X = 76;
 function rigTable(solutes, tiles, { top = 2, bottom = 2 } = {}) {
-  const rig = rigParts('rig', { x: RIG_AT_X, y: 54 }, {
-    cols: solutes.map((s, i) => ({ flask: S2_IDS[i], title: concText(s.c) })), top, bottom
+  const rig = rigParts('rig', { x: RIG_AT_X, y: 68 }, {
+    cols: solutes.map((s, i) => ({ flask: S2_IDS[i], title: concText(s.c) })), top, bottom, h: 38
   });
   const x0 = RIG_AT_X - rig.size.w / 2 + rig.lw;
-  const fl = solutes.map((s, i) => flaskAt(S2_IDS[i], x0 + 35 * (i + 0.5), 1, { solute: s, label: NAMES[s.id], w: 35, window: 14, meter: false, showPct: true }));
+  const fl = solutes.map((s, i) => flaskAt(S2_IDS[i], x0 + 35 * (i + 0.5), 2, { solute: s, label: NAMES[s.id], w: 35, window: 30, meter: false, showPct: true }));
   return phTable({
-    pieces: tiles.map(([key, label], i) => tile(`t-${key}`, key, label, { x: 162, y: 10 + i * 18 })),
+    pieces: tiles.map(([key, label], i) => tile(`t-${key}`, key, label, { x: 160, y: 20 + i * 22 })),
     fixtures: [...fl.map(f => f.fixture), rig.fixture],
     zones: { slots: rig.slots }
-  }, { w: 176, h: 72 });
+  }, { w: 172, h: 92 });
 }
 
 /** The rig stages' check: something laid, and the readings the same on every flask without the number being 1 whatever the flask. */
@@ -149,14 +149,14 @@ export const STAGES = [
     widget,
     table: phTable({
       pieces: [
-        note('same', GUESS.same, { x: 26, y: 12 }),
-        note('lower', GUESS.lower, { x: 76, y: 12 }),
-        note('higher', GUESS.higher, { x: 26, y: 34 }),
-        note('seven', GUESS.seven, { x: 76, y: 34 })
+        note('same', GUESS.same, { x: 26, y: 14 }),
+        note('lower', GUESS.lower, { x: 78, y: 14 }),
+        note('higher', GUESS.higher, { x: 26, y: 36 }),
+        note('seven', GUESS.seven, { x: 78, y: 36 })
       ],
-      fixtures: [pourFixture('clip', { x: 86, y: 82 }, { scene: 'acid', solute: HCL, label: 'Acid before measuring', w: 100, window: 14, loop: false, pour: false, hideProducts: true })],
-      zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 138, y: 24 }, size: { w: 46, h: 18 } }] }
-    }, { w: 170, h: 106 }),
+      fixtures: [pourFixture('clip', { x: 63, y: 38 }, { scene: 'acid', solute: HCL, label: 'Acid before measuring', w: 118, window: 44, loop: false, pour: false, hideProducts: true })],
+      zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 63, y: 56 }, size: { w: 38, h: 14 } }] }
+    }, { w: 126, h: 76 }),
     leadIn: true,
     hints: [
       'Read all four options—predictions are ungraded.',
@@ -190,14 +190,14 @@ export const STAGES = [
       const t = threeFlasks(S2_SOLUTES);
       return phTable({
         pieces: [
-          meterPiece('meter', { x: 168, y: 10 }),
-          tag('c-hcl', NAMES.hcl, { x: 168, y: 31 }),
-          tag('c-acetic', NAMES.acetic, { x: 168, y: 49 }),
-          tag('c-hf', NAMES.hf, { x: 168, y: 67 })
+          meterPiece('meter', { x: 158, y: 12 }),
+          tag('c-hcl', NAMES.hcl, { x: 158, y: 34 }),
+          tag('c-acetic', NAMES.acetic, { x: 158, y: 52 }),
+          tag('c-hf', NAMES.hf, { x: 158, y: 70 })
         ],
         fixtures: t.fixtures,
         zones: { trays: TRAYS, slots: t.slots }
-      }, { w: 192, h: 88 });
+      }, { w: 176, h: 96 });
     })(),
     hints: [
       'Look at each flask’s particle window and pH reading at the same 0.10 M concentration.',
@@ -241,12 +241,12 @@ export const STAGES = [
     widget,
     entry: { id: 'pct', label: 'Percent ionized', unit: '%' },
     table: (() => {
-      const f = flaskAt('f1', 40, 1, { solute: ACETIC, label: NAMES.acetic, w: 64, window: 24 });
+      const f = flaskAt('f1', 35, 2, { solute: ACETIC, label: NAMES.acetic, w: 64, window: 30 });
       return phTable({
-        pieces: [meterPiece('meter', { x: 104, y: 12 })],
+        pieces: [meterPiece('meter', { x: 84, y: 32 })],
         fixtures: [f.fixture],
         zones: { slots: [f.slot] }
-      }, { w: 128, h: 66 });
+      }, { w: 100, h: 62 });
     })(),
     hints: [
       'Look at the flask’s starting concentration and its pH reading.',
@@ -309,10 +309,10 @@ export const STAGES = [
     widget,
     entry: { id: 'ph', label: 'pH', unit: '' },
     table: (() => {
-      const f = flaskAt('f1', 40, 1, { solute: HARD, label: NAMES.acetic, w: 64, window: 24, meter: false, showCount: true });
+      const f = flaskAt('f1', 35, 3, { solute: HARD, label: NAMES.acetic, w: 64, window: 46, meter: false, showCount: true });
       return phTable({
-        fixtures: [f.fixture, plaqueFixture('plate', 'Acetic acid', { x: 108, y: 16 }, ['$K_a$', sci(ACIDS.acetic.Ka, 2)], { w: 44 })]
-      }, { w: 140, h: 52 });
+        fixtures: [f.fixture, plaqueFixture('plate', 'Acetic acid', { x: 94, y: 33 }, ['$K_a$', sci(ACIDS.acetic.Ka, 2)], { w: 44 })]
+      }, { w: 118, h: 66 });
     })(),
     hints: [
       'Look at the acid concentration on the flask and the $K_a$ value on the plate.',
@@ -351,18 +351,18 @@ export const STAGES = [
     prompt: 'What happens to the percent of acetic acid ionized as you dilute it?',
     widget,
     table: (() => {
-      const f = flaskAt('f1', 30, 4, { solute: ACETIC_C[0], label: NAMES.acetic, w: 54, window: 20, dilute: 2, showPct: true });
+      const f = flaskAt('f1', 32, 3, { solute: ACETIC_C[0], label: NAMES.acetic, w: 58, window: 44, dilute: 2, showPct: true });
       return phTable({
         pieces: [
-          meterPiece('meter', { x: 74, y: 50 }),
-          note('larger', S6_CARDS.larger, { x: 118, y: 12 }),
-          note('smaller', S6_CARDS.smaller, { x: 168, y: 12 }),
-          note('same', S6_CARDS.same, { x: 118, y: 32 })
+          meterPiece('meter', { x: 104, y: 74 }),
+          note('larger', S6_CARDS.larger, { x: 64, y: 16 }),
+          note('smaller', S6_CARDS.smaller, { x: 118, y: 16 }),
+          note('same', S6_CARDS.same, { x: 64, y: 38 })
         ],
         // Why the share moves: the same molecules splitting and meeting again, spread out by each Dilute (`ph-meet.js`).
-        fixtures: [f.fixture, meetFixture('meet', { x: 138, y: 34 }, { of: 'f1', w: 96 })],
-        zones: { slots: [f.slot, { id: 'ans', label: 'Answer', at: { x: 143, y: 58 }, size: { w: 46, h: 18 } }] }
-      }, { w: 194, h: 72 });
+        fixtures: [f.fixture, meetFixture('meet', { x: 104, y: 34 }, { of: 'f1', w: 78, wh: 44 })],
+        zones: { slots: [f.slot, { id: 'ans', label: 'Answer', at: { x: 124, y: 34 }, size: { w: 36, h: 16 } }] }
+      }, { w: 146, h: 84 });
     })(),
     hints: [
       'Watch the percent ionized and the particle window as the acid is diluted.',
@@ -417,14 +417,14 @@ export const STAGES = [
     prompt: 'Which combination of $K_a$ and $K_b$ is the same for every acid and its conjugate base?',
     widget,
     table: (() => {
-      const rig = rigParts('rig', { x: 75, y: 24 }, {
-        cols: PAIRS.map(p => ({ values: { Ka: p.Ka, Kb: p.Kb }, title: p.title, lines: [`Ka ${sci(p.Ka, 2)}`, `Kb ${sci(p.Kb, 2)}`] })), h: 32
+      const rig = rigParts('rig', { x: 76, y: 30 }, {
+        cols: PAIRS.map(p => ({ values: { Ka: p.Ka, Kb: p.Kb }, title: p.title, lines: [`Ka ${sci(p.Ka, 2)}`, `Kb ${sci(p.Kb, 2)}`] })), h: 52
       });
       return phTable({
-        pieces: [tile('t-Ka', 'Ka', 'Ka', { x: 162, y: 12 }), tile('t-Kb', 'Kb', 'Kb', { x: 162, y: 30 })],
+        pieces: [tile('t-Ka', 'Ka', 'Ka', { x: 60, y: 68 }), tile('t-Kb', 'Kb', 'Kb', { x: 92, y: 68 })],
         fixtures: [rig.fixture],
         zones: { slots: rig.slots }
-      }, { w: 176, h: 46 });
+      }, { w: 152, h: 80 });
     })(),
     hints: [
       'Look at the $K_a$ and $K_b$ values printed in each column on the expression board.',

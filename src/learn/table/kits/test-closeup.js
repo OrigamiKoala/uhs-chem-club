@@ -187,8 +187,9 @@ export function paintTesterWindow(ctx, f, state, b, sub, scene) {
   playTime(sub, mem, b.clock || 0);
   windowWell(ctx, F, win.x0, win.y0, win.x1, win.y1);
   const small = F.size(1.6, 6);
-  if (!sub || sub.sealed) {
-    word(ctx, sub ? 'SEALED: IT CANNOT BE TESTED' : 'NO SAMPLE IN THE SLOT', F.x((win.x0 + win.x1) / 2), F.y((win.y0 + win.y1) / 2), small, { align: 'center', color: INK.dim, maxW: F.len(win.x1 - win.x0 - 1) });
+  if (!sub) return;
+  if (sub.sealed) {
+    word(ctx, 'SEALED', F.x((win.x0 + win.x1) / 2), F.y((win.y0 + win.y1) / 2), small, { align: 'center', color: INK.dim, maxW: F.len(win.x1 - win.x0 - 1) });
     return;
   }
   const P = testerPose(f, sub, playTime(sub, mem, b.clock || 0));

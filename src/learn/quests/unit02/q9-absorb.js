@@ -68,13 +68,13 @@ export function toolNoteFor() { return null; }
 const widget = { type: 'table', label: 'The bench' };
 const SP = 'sp';
 const BEAM = `slot:${SP}.cuv`;
-const SPEC_AT = { x: 39, y: 22 };
+const SPEC_AT = { x: 40, y: 21 };
 
 /** What the copper solutions of this quest are made of, and the strengths the stages ask for (mol/L). */
 export const SEALED_CONC = 0.005;
 export const COPPER = 0.01;
 
-const REC = { at: { x: 111, y: 13 }, size: { w: 36, h: 22 } };
+const REC = { at: { x: 105, y: 21 }, size: { w: 46, h: 34 } };
 const recorder = (xLabel, xUnit) => ({ ...REC, xLabel, xUnit, yLabel: 'Absorbance', yUnit: '' });
 
 /* ------------------------------------------------------------------
@@ -82,49 +82,56 @@ const recorder = (xLabel, xUnit) => ({ ...REC, xLabel, xUnit, yLabel: 'Absorbanc
    ------------------------------------------------------------------ */
 export const STAGES = [
   /* ---------------------------------------------------------------- 1 */
-  {
-    title: 'A Blue Solution',
-    // A PREDICT STAGE: the spectrometer is not on the table yet. The guess is made first, here, and comes back with the test.
-    predict: true,
-    prompt: 'White light passes through a blue copper solution: which colour does the solution absorb?',
-    widget,
-    table: cuvetteTable({
-      pieces: [],
-      fixtures: [],
-      zones: {},
-      prediction: {
-        slot: { id: 'predict', label: 'My prediction', at: { x: 75, y: 22 }, size: { w: 30, h: 14 } },
-        tokens: [
-          { id: 'blue', label: 'Blue', at: { x: 38, y: 48 }, r: 7 },
-          { id: 'orange', label: 'Orange', at: { x: 75, y: 48 }, r: 7 },
-          { id: 'violet', label: 'Violet', at: { x: 112, y: 48 }, r: 7 }
-        ]
+  (() => {
+    const sp = spectro('psp', { x: 42, y: 31 }, { strip: true, label: 'White light' });
+    const displaySp = { ...sp.fixture, noRun: true, dials: {} };
+    delete displaySp.runLabel;
+    return {
+      title: 'A Blue Solution',
+      // A PREDICT STAGE: the spectrometer is not on the table yet. The guess is made first, here, and comes back with the test.
+      predict: true,
+      prompt: 'White light passes through a blue copper solution: which colour does the solution absorb?',
+      widget,
+      table: cuvetteTable({
+        bounds: { w: 118, h: 68 },
+        layout: 'as-drawn',
+        pieces: [{ ...cuvette('p_cu', 'COPPER SOLUTION', { x: 98, y: 24 }, { conc: COPPER }), fixed: true }],
+        fixtures: [displaySp],
+        zones: { slots: sp.slots },
+        prediction: {
+          slot: { id: 'predict', label: 'My prediction', at: { x: 98, y: 54 }, size: { w: 30, h: 12 } },
+          tokens: [
+            { id: 'blue', label: 'Blue', at: { x: 20, y: 56 }, r: 6 },
+            { id: 'orange', label: 'Orange', at: { x: 44, y: 56 }, r: 6 },
+            { id: 'violet', label: 'Violet', at: { x: 68, y: 56 }, r: 6 }
+          ]
+        }
+      }),
+      hints: [
+        'Read all three predictions before you pick one.',
+        'Think about what is left of white light once one colour has been taken out of it, and what colour that leaves.',
+        'There is no wrong guess yet; commit to the one you would bet on.'
+      ],
+      check(state) {
+        if (!state.table.prediction?.token) return { ok: false, notYet: true, msg: 'Choose a prediction.' };
+        return { ok: true };
+      },
+      onClear(state) {
+        const token = state.table.prediction?.token;
+        if (token) remember(QUEST_KEY, token);
+      },
+      reward: {
+        log: 'Prediction locked in.',
+        title: 'Prediction',
+        body: 'A blue solution looks blue, so taking blue out or putting blue in are both fair guesses. Next, a spectrometer will show what light gets through.'
       }
-    }),
-    hints: [
-      'Read all three predictions before you pick one.',
-      'Think about what is left of white light once one colour has been taken out of it, and what colour that leaves.',
-      'There is no wrong guess yet; commit to the one you would bet on.'
-    ],
-    check(state) {
-      if (!state.table.prediction?.token) return { ok: false, notYet: true, msg: 'Choose a prediction.' };
-      return { ok: true };
-    },
-    onClear(state) {
-      const token = state.table.prediction?.token;
-      if (token) remember(QUEST_KEY, token);
-    },
-    reward: {
-      log: 'Prediction locked in.',
-      title: 'Prediction',
-      body: 'A blue solution looks blue, so taking blue out or putting blue in are both fair guesses. Next, a spectrometer will show what light gets through.'
-    }
-  },
+    };
+  })(),
 
   /* ---------------------------------------------------------------- 2 */
   (() => {
-    const sp = spectro(SP, SPEC_AT, { strip: true, label: 'White light through the cuvette' });
-    const chips = COLOURS.map((c, i) => chip(`c-${c.id}`, c.label, c.nm, { x: 14 + i * 22, y: 53 }));
+    const sp = spectro(SP, { x: 40, y: 22 }, { strip: true, label: 'White light through the cuvette' });
+    const chips = COLOURS.map((c, i) => chip(`c-${c.id}`, c.label, c.nm, { x: 18 + i * 22, y: 62 }));
     return {
       title: 'Complementary Colour',
       get prompt() {
@@ -135,9 +142,11 @@ export const STAGES = [
       },
       widget,
       table: cuvetteTable({
+        bounds: { w: 146, h: 78 },
+        layout: 'as-drawn',
         pieces: [cuvette('cu', 'TANK WATER', { x: 0, y: 0 }, { conc: COPPER, zone: BEAM }), ...chips],
-        fixtures: [sp.fixture, beamView('inside', { x: 104, y: 22 }, { of: SP, w: 48, h: 38 })],
-        zones: { slots: [...sp.slots, { id: 'taken', label: 'Taken out', accepts: ['chip'], at: { x: 139, y: 24 }, size: { w: 11, h: 11 } }] }
+        fixtures: [sp.fixture, beamView('inside', { x: 103, y: 22 }, { of: SP, w: 46, h: 38 })],
+        zones: { slots: [...sp.slots, { id: 'taken', label: 'Taken out', accepts: ['chip'], at: { x: 136, y: 22 }, size: { w: 14, h: 14 } }] }
       }),
       hints: [
         'Put the cuvette (the clear cell holding the solution) in the holder and read the strip of light that gets through.',
@@ -178,8 +187,10 @@ export const STAGES = [
       prompt: 'At which wavelength does the solution absorb the most light?',
       widget,
       table: cuvetteTable({
+        bounds: { w: 132, h: 74 },
+        layout: 'as-drawn',
         pieces: [cuvette('cu', 'TANK WATER', { x: 0, y: 0 }, { conc: COPPER, zone: BEAM })],
-        fixtures: [sp.fixture, beamView('inside', { x: 113.5, y: 44 }, { of: SP, w: 67, h: 36 })],
+        fixtures: [sp.fixture, beamView('inside', { x: 66, y: 56 }, { of: SP, w: 124, h: 28 })],
         zones: { slots: sp.slots }
       }, { recorder: recorder('Wavelength', 'nm') }),
       hints: [
@@ -217,15 +228,15 @@ export const STAGES = [
       prompt: 'What concentration has twice the absorbance of Cuvette A?',
       widget,
       table: cuvetteTable({
+        bounds: { w: 138, h: 76 },
+        layout: 'as-drawn',
         pieces: [
-          cuvette('a', 'CUVETTE A', { x: 18, y: 66 }, { drops: 2 }), cuvette('b', 'CUVETTE B', { x: 42, y: 66 }, { drops: 0 }),
-          dropper('drop', { x: 70, y: 65 }), rinser('empty', { x: 92, y: 65 })
+          cuvette('a', 'CUVETTE A', { x: 13, y: 58 }, { drops: 2 }), cuvette('b', 'CUVETTE B', { x: 34, y: 58 }, { drops: 0 }),
+          dropper('drop', { x: 56, y: 57 }), rinser('empty', { x: 76, y: 57 })
         ],
-        // The close-up stands under the recorder, beside the spectrometer; the pieces are drawn below both.
-        fixtures: [sp.fixture, beamView('inside', { x: 113.5, y: 39 }, { of: SP, w: 67, h: 28 })],
-        zones: { slots: sp.slots },
-        bounds: { w: 150, h: 78 }
-      }, { recorder: recorder('Concentration', 'mmol/L') }),
+        fixtures: [sp.fixture, beamView('inside', { x: 108, y: 21 }, { of: SP, w: 54, h: 34 })],
+        zones: { slots: sp.slots }
+      }, { recorder: { ...recorder('Concentration', 'mmol/L'), at: { x: 112, y: 57 }, size: { w: 46, h: 28 } } }),
       hints: [
         'Use $\\ce{Cu^{2+}}$ Stock to increase concentration in Cuvette B, then slide it into the beam.',
         'Compare the absorbance of Cuvette A with Cuvette B as you add stock solute.',
@@ -273,15 +284,17 @@ export const STAGES = [
       prompt: 'What is the concentration of the sealed sample?',
       widget,
       table: cuvetteTable({
+        bounds: { w: 134, h: 76 },
+        layout: 'as-drawn',
         pieces: [
-          cuvette('s1', 'STANDARD 1', { x: 14, y: 53 }, { drops: 0 }), cuvette('s2', 'STANDARD 2', { x: 36, y: 53 }, { drops: 0 }), cuvette('s3', 'STANDARD 3', { x: 58, y: 53 }, { drops: 0 }),
-          cuvette('sealed', 'SEALED SAMPLE', { x: 80, y: 53 }, { conc: SEALED_CONC, sealed: true }),
-          dropper('drop', { x: 104, y: 52 }), rinser('empty', { x: 124, y: 52 })
+          cuvette('s1', 'STANDARD 1', { x: 14, y: 62 }, { drops: 0 }), cuvette('s2', 'STANDARD 2', { x: 35, y: 62 }, { drops: 0 }), cuvette('s3', 'STANDARD 3', { x: 56, y: 62 }, { drops: 0 }),
+          cuvette('sealed', 'SEALED SAMPLE', { x: 77, y: 62 }, { conc: SEALED_CONC, sealed: true }),
+          dropper('drop', { x: 99, y: 62 }), rinser('empty', { x: 120, y: 62 })
         ],
-        fixtures: [sp.fixture, markerFixture('conc', 'Unknown sample (mmol/L)', { x: 122, y: 35 }, { max: 8, step: 0.5, w: 44 })],
+        fixtures: [sp.fixture, markerFixture('conc', 'Unknown sample (mmol/L)', { x: 105, y: 39 }, { max: 8, step: 0.5, w: 46 })],
         zones: { slots: sp.slots },
         tools: ['straightedge']
-      }, { recorder: { ...recorder('Concentration', 'mmol/L'), at: { x: 111, y: 13 } } }),
+      }, { recorder: { ...recorder('Concentration', 'mmol/L'), at: { x: 105, y: 15 }, size: { w: 46, h: 24 } } }),
       hints: [
         'Fill the three standards with stock, record each in the spectrophotometer, and lay the straightedge across them.',
         'Record the sealed sample, then see where its absorbance meets the line.',
@@ -305,8 +318,8 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 6 */
   (() => {
-    const sp = spectro(SP, SPEC_AT, { region: true, label: 'Light and a molecule' });
-    const slot = (id, label, y) => ({ id, label, at: { x: 124, y }, size: { w: 11, h: 11 } });
+    const sp = spectro(SP, { x: 40, y: 24 }, { region: true, label: 'Light and a molecule' });
+    const slot = (id, label, y) => ({ id, label, at: { x: 104, y }, size: { w: 28, h: 11 } });
     return {
       title: 'What Each Light Does',
       briefing: {
@@ -316,13 +329,15 @@ export const STAGES = [
       prompt: 'Put each kind of light beside the motion it makes in the molecule.',
       widget,
       table: cuvetteTable({
+        bounds: { w: 126, h: 74 },
+        layout: 'as-drawn',
         pieces: [
-          motionCard('stretches', 'Stretches and bends its bonds', { x: 18, y: 53 }),
-          motionCard('jumps', 'Moves an electron up a level', { x: 54, y: 53 }),
-          motionCard('spins', 'Spins the molecule', { x: 90, y: 53 })
+          motionCard('stretches', 'Stretches and bends its bonds', { x: 24, y: 63 }),
+          motionCard('jumps', 'Moves an electron up a level', { x: 63, y: 63 }),
+          motionCard('spins', 'Spins the molecule', { x: 102, y: 63 })
         ],
         fixtures: [sp.fixture],
-        zones: { slots: [slot('microwave', 'Microwave', 10), slot('infrared', 'Infrared', 27), slot('uv', 'UV and visible', 44)] }
+        zones: { slots: [slot('microwave', 'Microwave', 11), slot('infrared', 'Infrared', 28), slot('uv', 'UV and visible', 45)] }
       }),
       hints: [
         'Turn the light dial through its three settings and watch what the molecule does.',
@@ -350,15 +365,17 @@ export const STAGES = [
   /* ---------------------------------------------------------------- 7 */
   (() => {
     const where = (t, id) => (t.pieces[id].zone || '').replace(/^(tray|slot):/, '');
-    const tray = (id, label, x) => ({ id, label, at: { x, y: 30 }, size: { w: 36, h: 22 }, cell: 25 });
+    const tray = (id, label, x) => ({ id, label, at: { x, y: 36 }, size: { w: 36, h: 26 }, cell: 25 });
     return {
       title: 'Three Readings',
       prompt: 'Put each recorded wavelength in the tray for the kind of light that caused it.',
       widget,
       table: cuvetteTable({
-        pieces: [readingCard('r1', 'READING 1', 3e7, { x: 16, y: 53 }), readingCard('r2', 'READING 2', 3e4, { x: 44, y: 53 }), readingCard('r3', 'READING 3', 300, { x: 72, y: 53 })],
-        fixtures: [plaqueFixture('visible', 'Visible light', { x: 36, y: 8 }, ['380 to 750 nm'], { w: 62 })],
-        zones: { trays: [tray('microwave', 'Microwave', 32), tray('infrared', 'Infrared', 76), tray('ultraviolet', 'Ultraviolet', 120)] }
+        bounds: { w: 126, h: 74 },
+        layout: 'as-drawn',
+        pieces: [readingCard('r1', 'READING 1', 3e7, { x: 24, y: 62 }), readingCard('r2', 'READING 2', 3e4, { x: 63, y: 62 }), readingCard('r3', 'READING 3', 300, { x: 102, y: 62 })],
+        fixtures: [plaqueFixture('visible', 'Visible light', { x: 63, y: 10 }, ['380 to 750 nm'], { w: 114 })],
+        zones: { trays: [tray('microwave', 'Microwave', 24), tray('infrared', 'Infrared', 63), tray('ultraviolet', 'Ultraviolet', 102)] }
       }),
       hints: [
         'Read the wavelength printed on each card.',

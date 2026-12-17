@@ -99,7 +99,7 @@ function paintMeter(ctx, p, state, o) {
   put(ctx, nameOf(p), o.x, y0 + 2.1 * sc, Math.max(6.8, 2.0 * sc), { color: DUST, weight: 700, maxW: w - 1.6 * sc });
   const fl = seatFlask(p, state);
   ctx.fillStyle = '#181612'; ctx.fillRect(x0 + 1.2 * sc, y0 + 3.9 * sc, w - 2.4 * sc, h - 5.1 * sc);
-  put(ctx, fl ? fmt(valueOf(p, fl), 2) : 'Drag to flask', o.x, y0 + 7.4 * sc, fl ? Math.max(9, 3.8 * sc) : Math.max(7, 2.0 * sc), { color: fl ? AMBER : DUST, weight: 700, maxW: w - 2.8 * sc });
+  put(ctx, fl ? fmt(valueOf(p, fl), 2) : '—', o.x, y0 + 7.4 * sc, Math.max(9, 3.8 * sc), { color: fl ? AMBER : DIM, weight: 700, maxW: w - 2.8 * sc });
 }
 
 function pieceMeter3d(p, state, c) {
@@ -205,9 +205,6 @@ function paintScale(ctx, f, state, b) {
       const s = win.sol;
       put(ctx, `H₃O⁺ ${sci(s.h, 2)} M`, F.x(2), F.y(ly + 1.5), F.size(2.2, 6.4), { align: 'left', color: AMBER, weight: 700, maxW: F.len(ww) });
       put(ctx, `OH⁻ ${sci(s.oh, 2)} M`, F.x(2), F.y(ly + 5), F.size(2.2, 6.4), { align: 'left', color: AMBER, weight: 700, maxW: F.len(ww) });
-      put(ctx, 'ion counter', F.x(w - 2), F.y(ly + 1.5), F.size(1.8, 5.6), { align: 'right', color: DIM });
-    } else {
-      put(ctx, 'Put pH meter on flask to read ion counter', F.x(2), F.y(ly + 3), F.size(2.1, 6.2), { align: 'left', color: DIM, maxW: F.len(ww) });
     }
   }
   if (p.seat) {
@@ -217,8 +214,6 @@ function paintScale(ctx, f, state, b) {
       const lines = ['pH', 'pOH'].filter(k => n[k] != null);
       if (lines.length) {
         lines.forEach((k, i) => put(ctx, `${k} ${fmt(n[k], 2)}`, F.x(p.seatRel.x), F.y(p.seatRel.y + (i - (lines.length - 1) / 2) * 3.8), F.size(2.8, 6.8), { color: DUST, weight: 700 }));
-      } else {
-        put(ctx, 'Meter', F.x(p.seatRel.x), F.y(p.seatRel.y), F.size(2.1, 6.2), { color: DIM, weight: 700 });
       }
     }
   }
@@ -273,11 +268,10 @@ function dressScale(f, state, c) {
  */
 export function scaleFlask(id, at, { solute, label, w = 44, window = 16, meter = true, twoMeters = false, legend = true, temps = null, lens = false, lensOnMeter = false, forceSci = false, sealed = false, dilute = 0, units = UNITS, cols = 20 } = {}) {
   const wh = window;
-  const legendRows = legend ? (w >= 40 ? 4.2 : 7.4) : 0;
-  const lensRows = (lens ? 8.8 : 0) + (dilute ? SAMPLE_H : 0);
-  const dialTop = temps ? WIN_TOP + wh + 3 + legendRows + lensRows + 6 : null;
+  const lensRows = (lens ? 8.0 : 0) + (dilute ? SAMPLE_H : 0);
+  const dialTop = temps ? WIN_TOP + wh + 3 + lensRows + 6 : null;
   const seatH = meter ? 12.5 : 0;
-  const belowDial = temps ? dialTop + 5 : WIN_TOP + wh + 3 + legendRows + lensRows;
+  const belowDial = temps ? dialTop + 5 : WIN_TOP + wh + 2.5 + lensRows;
   const h = Math.round((belowDial + (meter ? 3 + seatH : 1.5)) * 10) / 10;
   const x0 = at.x - w / 2; const y0 = at.y - h / 2;
   // When Dilute key sits at bottom-right, shift meter seat left so it never covers the Dilute key.

@@ -44,6 +44,7 @@ import { ao } from 'three/addons/tsl/display/GTAONode.js';
 import { depthAwareBlur } from 'three/addons/tsl/display/depthAwareBlur.js';
 import { traa } from 'three/addons/tsl/display/TRAANode.js';
 import { markDisplayTarget } from './renderer.js';
+import { BREATH } from '../fps-controls.js';
 
 /** How far (metres) GTAO looks for something blocking the sky around a point. */
 const AO_RADIUS = 0.45;
@@ -54,6 +55,15 @@ export const STILL_AO_EVERY = 4;
 /** More camera movement in one frame than this is a cut, not a walk or a turn: TRAA's history is dropped. */
 const MAX_STEP_M = 1.5;
 const MAX_TURN_RAD = 0.6;
+/**
+ * Less camera movement in one frame than this is standing still. The walk controls sway the view while the player
+ * stands (`BREATH` in fps-controls.js: 3.5 mm up and down and 1.6 mrad of pitch). With a threshold of zero that
+ * sway counted as moving on every frame, so the jitter never settled and GTAO never rested, and the sub-pixel jitter
+ * kept every thin edge flickering at rest (2026-12-16). These are three times the sway's fastest step in one frame
+ * at 30 fps, worked out from BREATH so a stronger sway moves them with it; a deliberate turn of the mouse is more.
+ */
+const STILL_STEP_M = 3 * BREATH.lift * BREATH.rate / 30;
+const STILL_TURN_RAD = 3 * BREATH.pitch * BREATH.rate / 30;
 /**
  * 8-sample Halton(2, 3) sub-pixel jitter, scaled to +-0.25 px and halted once the camera is stationary.
  * Three's default 32-sample +-0.5 px jitter runs forever even while standing still: on 1-2 px edges (corrugated
@@ -300,7 +310,7 @@ export class PostEffects {
     const resized = _size.width !== c.lastW || _size.height !== c.lastH;
     const posMoveSq = _pos.distanceToSquared(c.lastPos);
     const turnRad = _quat.angleTo(c.lastQuat);
-    const moved = posMoveSq > 1e-8 || turnRad > 1e-5;
+    const moved = posMoveSq > STILL_STEP_M * STILL_STEP_M || turnRad > STILL_TURN_RAD;
     const cut = c.lastFrame !== drawFrame - 1 ||
       posMoveSq > MAX_STEP_M * MAX_STEP_M ||
       turnRad > MAX_TURN_RAD;

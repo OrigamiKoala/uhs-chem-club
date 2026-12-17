@@ -132,9 +132,9 @@ export const STAGES = [
     prompt: 'Order the three hydrogen halides $\\ce{HF}$, $\\ce{HCl}$ and $\\ce{HBr}$ from weakest acid to strongest.',
     widget,
     table: phTable({
-      pieces: [['hf', 'HF'], ['hcl', 'HCl'], ['hbr', 'HBr']].map(([id], i) => acidCard(id, id, { x: 40 + i * 45, y: 14 }, { conj: true })),
-      zones: { rail: { at: { x: 85, y: 48 }, size: { w: 144, h: 16 }, first: WEAK, last: STRONG, items: [], start: [] } }
-    }, { w: 170, h: 68 }),
+      pieces: [['hf', 'HF'], ['hcl', 'HCl'], ['hbr', 'HBr']].map(([id], i) => acidCard(id, id, { x: 24 + i * 36, y: 16 }, { conj: true })),
+      zones: { rail: { at: { x: 60, y: 46 }, size: { w: 112, h: 16 }, first: WEAK, last: STRONG, items: [], start: [] } }
+    }, { w: 120, h: 66 }),
     hints: [
       'Arrange all three cards on the rail—predictions are ungraded.',
       'Compare the three halogens $\\ce{F}$, $\\ce{Cl}$, and $\\ce{Br}$.',
@@ -281,9 +281,9 @@ export const STAGES = [
     prompt: 'Order these five acids from weakest to strongest.',
     widget,
     table: phTable({
-      pieces: S7.map((c, i) => acidCard(c.id, c.acid, { x: 25 + i * 30, y: 18 }, { rows: c.rows, label: c.label, anon: true })),
-      zones: { rail: { at: { x: 85, y: 58 }, size: RAIL_SIZE, first: WEAK, last: STRONG, items: S7.map(c => c.id), start: ['x1', 'x2', 'x3', 'x4', 'x5'] } }
-    }, { w: 170, h: 76 }),
+      pieces: S7.map((c, i) => acidCard(c.id, c.acid, { x: 18 + i * 27, y: 18 }, { rows: c.rows, label: c.label, anon: true })),
+      zones: { rail: { at: { x: 72, y: 60 }, size: { w: 136, h: 18 }, first: WEAK, last: STRONG, items: [], start: [] } }
+    }, { w: 144, h: 80 }),
     hints: [
       'Compare the structure facts and the shaded base drawing on each card.',
       'Look at the atom holding the hydrogen, any extra oxygens, and whether the charge spreads over two oxygens.',

@@ -128,9 +128,12 @@ const COLUMN_HEADS = ['1', '2', '', '13', '14', '15', '16', '17', '18'];
    and a band of loose cards under them.
    ------------------------------------------------------------------ */
 
-const X = c => 13.5 + 15 * c;
-const ROW_Y = [8, 21.5, 35];
-const LOOSE_Y = 54;
+const fit = (w, h) => ({ bounds: { w, h }, recorder: { at: { x: w - 0.5, y: h - 0.5 }, size: { w: 1, h: 1 } } });
+
+const COL_X = [9, 24, 33, 42, 57, 72, 87, 102, 117];
+const X = c => COL_X[c];
+const ROW_Y = [9, 24, 39];
+const LOOSE_Y = 59;
 
 /** Cards that show every shell as a row of dots (stages 1 and 2: the count starts again where a new row begins; why-audit fix D). */
 const SHELL_ROWS = Object.freeze({ rows: true });
@@ -154,7 +157,7 @@ function chartCards({ skip = [], fixed = true, props = {} } = {}) {
 }
 
 /** Loose cards laid in a row along the foot of the table, left to right in the order given. */
-const loose = (ids, props = {}, x0 = 13.5, pitch = 15) => ids.map((id, i) => card(id, { x: x0 + i * pitch, y: LOOSE_Y }, props));
+const loose = (ids, props = {}, x0 = 10.5, pitch = 15) => ids.map((id, i) => card(id, { x: x0 + i * pitch, y: LOOSE_Y }, props));
 
 const to = (piece, target) => ({ place: { piece, to: target } });
 const run = id => ({ run: id });
@@ -177,11 +180,12 @@ export const STAGES = [
     prompt: 'At which elements does the count of valence electrons start again at one?',
     widget: { type: 'table', label: 'The desk' },
     table: cardTable({
-      pieces: RUN_18.map((id, i) => card(id, { x: X(i % 9), y: i < 9 ? 14 : 30 }, SHELL_ROWS)),
-      zones: { trays: [cardTray('again', 'Where it starts over', { x: 75, y: 53 }, 4, 1)] }
+      ...fit(92, 62),
+      pieces: RUN_18.map((id, i) => card(id, { x: 10.5 + (i % 6) * 14.2, y: 8.5 + Math.floor(i / 6) * 14 }, SHELL_ROWS)),
+      zones: { trays: [cardTray('again', 'Where it starts over', { x: 46, y: 54 }, 4, 1, 14)] }
     }),
     hints: [
-      'Count the bright dots on each card along the top row of cards, then the bottom row.',
+      'Count the bright dots on each card along each row from left to right.',
       'Compare the number of dot rows on each card with the card before it.',
       'Hydrogen begins the first row; look for the cards that begin a new cycle at one dot.'
     ],
@@ -215,6 +219,7 @@ export const STAGES = [
     prompt: 'Where does each loose card belong in the bottom row?',
     widget: { type: 'table', label: 'The desk' },
     table: cardTable({
+      ...fit(126, 70),
       pieces: [
         ...chartCards({ skip: CHART_ROWS[2].filter(Boolean), props: SHELL_ROWS }),
         ...loose(['c16', 'c11', 'c14', 'c18', 'c12', 'c17', 'c13', 'c15'], SHELL_ROWS)
@@ -262,9 +267,10 @@ export const STAGES = [
     prompt: 'Which group does each loose card belong to?',
     widget: { type: 'table', label: 'The desk' },
     table: cardTable({
+      ...fit(126, 70),
       pieces: [
         ...chartCards({ skip: ['c14', 'c16', 'c17'] }),
-        ...[['c16', 3], ['c17', 5], ['c14', 7]].map(([id, c]) => card(id, { x: X(c), y: LOOSE_Y }, { hide: ['z', 'mass'] }))
+        ...[['c16', 42], ['c17', 63], ['c14', 84]].map(([id, x]) => card(id, { x, y: LOOSE_Y }, { hide: ['z', 'mass'] }))
       ],
       zones: {
         slots: [['s14', 4, '14'], ['s16', 6, '16'], ['s17', 7, '17']].map(([id, c, label]) => cardSlot(id, { x: X(c), y: ROW_Y[2] }, { label }))
@@ -305,13 +311,14 @@ export const STAGES = [
     prompt: 'Which elements on the chart will show no change in the electron transfer test?',
     widget: { type: 'table', label: 'The desk' },
     table: cardTable({
+      ...fit(126, 70),
       pieces: chartCards({ fixed: false }),
       zones: {
-        trays: [cardTray('inert', 'No change', { x: 33, y: 55 }, 4, 1)],
-        slots: [cardSlot('tester', { x: 72, y: 52.5 }, { label: 'Card' })]
+        trays: [cardTray('inert', 'No change', { x: 22, y: 59 }, 3, 1, 13.4)],
+        slots: [cardSlot('tester', { x: 51, y: 58 }, { label: 'Card' })]
       },
       fixtures: [{
-        id: 'tester', kind: 'tester', label: 'Electron transfer test', runLabel: 'Test Card', at: { x: 112.5, y: 54.5 }, size: { w: 66, h: 19 },
+        id: 'tester', kind: 'tester', label: 'Electron transfer test', runLabel: 'Test Card', at: { x: 92, y: 58.5 }, size: { w: 66, h: 19 },
         props: { slot: 'tester', runRect: testerRunRect(66, 19) }
       }]
     }),
@@ -350,19 +357,20 @@ export const STAGES = [
     prompt: 'What will each loose card do when it reacts?',
     widget: { type: 'table', label: 'The desk' },
     table: cardTable({
+      ...fit(126, 68),
       pieces: [
-        ...['c03', 'c12', 'c08', 'c17', 'c06', 'c10'].map((id, i) => card(id, { x: 21 + 22 * i, y: 8 })),
+        ...['c03', 'c12', 'c08', 'c17', 'c06', 'c10'].map((id, i) => card(id, { x: 16 + 18.8 * i, y: 9 })),
         ...['c11', 'c04', 'c14', 'c16', 'c09', 'c18'].map((id, i) => ({
-          ...card(id, { x: 21 + 22 * i, y: LOOSE_Y }, { tested: CARDS[id].does }),
+          ...card(id, { x: 16 + 18.8 * i, y: 59 }, { tested: CARDS[id].does }),
           fixed: true
         }))
       ],
       zones: {
         trays: [
-          { ...cardTray('gives', 'Loses electrons: metal', { x: 19, y: 32 }, 2, 2), size: { w: 33, h: 24 } },
-          { ...cardTray('takes', 'Gains electrons: nonmetal', { x: 56, y: 32 }, 2, 2), size: { w: 33, h: 24 } },
-          { ...cardTray('shares', 'Shares', { x: 93, y: 32 }, 2, 2), size: { w: 33, h: 24 } },
-          { ...cardTray('inert', 'No change', { x: 130, y: 32 }, 2, 2), size: { w: 33, h: 24 } }
+          { ...cardTray('gives', 'Loses (metal)', { x: 17, y: 34 }, 2, 2, 13.5), size: { w: 29, h: 24 } },
+          { ...cardTray('takes', 'Gains (nonmetal)', { x: 48, y: 34 }, 2, 2, 13.5), size: { w: 29, h: 24 } },
+          { ...cardTray('shares', 'Shares', { x: 79, y: 34 }, 2, 2, 13.5), size: { w: 29, h: 24 } },
+          { ...cardTray('inert', 'No change', { x: 110, y: 34 }, 2, 2, 13.5), size: { w: 29, h: 24 } }
         ]
       }
     }),
@@ -399,11 +407,12 @@ export const STAGES = [
     prompt: 'What is the atomic number of the element missing from the chart?',
     widget: { type: 'table', label: 'The desk' },
     table: cardTable({
+      ...fit(126, 68),
       pieces: [
         ...chartCards({ skip: ['c14'] }),
         { ...elementCard('sealed', 'Si', { x: X(4), y: ROW_Y[2] }, { sealed: true }), label: 'UNMEASURED', fixed: true }
       ],
-      fixtures: [{ id: 'stamp', kind: 'stamp', label: 'Atomic number', at: { x: 75, y: 8 }, size: { w: 60, h: 12 }, noRun: true, dials: { protons: { min: 0, max: 20, step: 1, value: 0, label: 'Atomic number' } } }]
+      fixtures: [{ id: 'stamp', kind: 'stamp', label: 'Atomic number', at: { x: 63, y: 57 }, size: { w: 72, h: 14 }, noRun: true, props: { hideLabel: true }, dials: { protons: { min: 0, max: 20, step: 1, value: 0, label: 'Atomic number' } } }]
     }),
     hints: [
       'Use the Atomic number dial.',
@@ -439,14 +448,14 @@ export const STAGES = [
     prompt: 'Lithium (152 pm) and sodium (186 pm) sit above potassium in Group 1: what is a reasonable atomic radius for potassium?',
     widget: { type: 'table', label: 'The desk' },
     table: cardTable({
-      bounds: { w: 150, h: 78 },
+      ...fit(126, 76),
       pieces: [
         ...chartCards({ skip: [] }),
-        card('c19', { x: X(0), y: 48.5 }, { fixed: true })
+        card('c19', { x: X(0), y: 54 }, { fixed: true })
       ],
       fixtures: [
-        { id: 'stamp', kind: 'stamp', label: 'Radius (pm)', at: { x: 75, y: 8 }, size: { w: 66, h: 12 }, noRun: true, dials: { radius: { min: 0, max: 300, step: 1, value: 0, label: 'Estimated radius (pm)' } } },
-        { id: 'sizes', kind: 'sizes', label: 'Group 1 atoms to one scale', at: { x: 96, y: 63 }, size: { w: 98, h: 26 }, noRun: true, props: { atoms: [{ sym: 'Li', pm: 152 }, { sym: 'Na', pm: 186 }], guess: { sym: 'K', dial: ['stamp', 'radius'] } } }
+        { id: 'stamp', kind: 'stamp', label: 'Radius (pm)', at: { x: 68, y: 9 }, size: { w: 62, h: 12 }, noRun: true, props: { hideLabel: true }, dials: { radius: { min: 0, max: 300, step: 1, value: 0, label: 'Estimated radius (pm)' } } },
+        { id: 'sizes', kind: 'sizes', label: 'Group 1 atoms', at: { x: 74, y: 61 }, size: { w: 96, h: 26 }, noRun: true, props: { atoms: [{ sym: 'Li', pm: 152 }, { sym: 'Na', pm: 186 }], guess: { sym: 'K', dial: ['stamp', 'radius'] } } }
       ]
     }),
     hints: [

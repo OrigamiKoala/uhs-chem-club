@@ -12,9 +12,11 @@
  *   plinth  blockwork to 1.2 m, profiled sheet above on steel posts, a lean-to sheet roof (the tower base house)
  *
  * The walls are strips from `wallPieces()`, each a box whose top follows the roof, so a gable end is one wall and
- * never a stack of steps. The sheet's ribs are boxes on its outside face at a 0.3 m pitch: the profile is real
- * relief that the low sun rakes across, at a few thousand triangles a building. Every lamp is a pooled mark under
- * a caged luminaire (`tallow.js` `buildLuminaire`), hung on a rod from the steel over it.
+ * never a stack of steps. The sheet's ribs (a trapezoid every 0.3 m) and the roof's corrugations are drawn by their
+ * materials (`materials/sheet-profile.js`), not built: a 6 cm rib box is narrower than a pixel from 15 m, and every
+ * one of them flickered as the view moved. The sheet's outer face stands where the rib crests did, so the flashings,
+ * gutters and door jambs still sit on it. Every lamp is a pooled mark under a caged luminaire (`tallow.js`
+ * `buildLuminaire`), hung on a rod from the steel over it.
  *
  * NOTHING HERE STANDS IN THE BAY. The rooms are at least 11.2 by 11 m with 5 m or more over the plate, and every
  * piece is on a wall or under the roof (`verify:bench` measures it).
@@ -25,7 +27,6 @@ import { iBeamGeometry, corrugatedGeometry } from './kit.js';
 import { wallPieces, wallLine, wallTop, openingsOf, roofAt, outerLocal } from './hall-plan.js';
 
 const UP = new THREE.Vector3(0, 1, 0);
-const RIB_PITCH = 0.3;
 const KERB = 0.45;          // the concrete kerb a clad wall stands on
 const PLINTH = 1.2;         // the blockwork under a plinth wall's sheet
 
@@ -40,8 +41,14 @@ function strip(w, line, { a0, a1, y0, ya, yb }, th, off, mat, uvScale = 0.5) {
     p.setY(i, top ? ya + (yb - ya) * t : y0);
   }
   geo.computeVertexNormals();
-  if (w.boxUVs) w.boxUVs(geo, uvScale);
   const mid = (a0 + a1) / 2;
+  if (w.boxUVs) {
+    w.boxUVs(geo, uvScale);
+    // u counted along the wall line, not from this piece's middle, so a sheet's ribs run on across the joins
+    // between pieces (a gable's steps, the sides of an opening) instead of restarting at each.
+    const n = geo.attributes.normal, uv = geo.attributes.uv;
+    for (let i = 0; i < uv.count; i++) if (Math.abs(n.getX(i)) <= 0.7) uv.setX(i, uv.getX(i) + mid * uvScale);
+  }
   const m = new THREE.Mesh(w.own(geo), mat);
   if (line.axis === 'x') m.position.set(mid, 0, line.at + off);
   else { m.rotation.y = -Math.PI / 2; m.position.set(line.at + off, 0, mid); }
@@ -127,17 +134,10 @@ function buildWalls(w, g, h, M) {
     const [lo, hi] = splitAt(pc, foot);
     if (lo) g.add(strip(w, line, lo, t, 0, M.concrete, 0.45));
     if (hi) {
-      const sheetOff = line.out * (t / 2 - 0.03);
-      g.add(strip(w, line, hi, 0.05, sheetOff, M.sheet, 0.5));
-      // The profile: a rib every 0.3 m on the outside, the height of the sheet at that point.
-      const ribOff = line.out * (t / 2 + 0.012);
-      for (let a = Math.ceil(hi.a0 / RIB_PITCH) * RIB_PITCH + 0.05; a < hi.a1 - 0.03; a += RIB_PITCH) {
-        const tt = (a - hi.a0) / (hi.a1 - hi.a0);
-        const top = hi.ya + (hi.yb - hi.ya) * tt - 0.01;
-        if (top - hi.y0 < 0.1) continue;
-        const rib = { a0: a - 0.03, a1: a + 0.03, y0: hi.y0, ya: top, yb: top };
-        g.add(strip(w, line, rib, 0.035, ribOff, M.sheet, 0.5));
-      }
+      // The profiled sheet, from where its pans met the columns (t/2 - 0.055) out to its rib crests (t/2 + 0.03,
+      // `ribOut` in buildTrim): its ribs are drawn by M.wallSheet (TRAPEZOID_RIB), along u laid by the wall line.
+      const sheetOff = line.out * (t / 2 - 0.0125);
+      g.add(strip(w, line, hi, 0.085, sheetOff, M.wallSheet, 0.5));
     }
   }
 
@@ -202,7 +202,7 @@ function roofSheet(w, g, p0, p1, width, M, overhang = 0.3) {
   const across = new THREE.Vector3().crossVectors(UP, down).normalize();
   const n = new THREE.Vector3().crossVectors(down, across).normalize();
   const geo = w.own(corrugatedGeometry(width + overhang * 2, len, { pitch: 0.2, amp: 0.018, thick: 0.006 }));
-  const m = new THREE.Mesh(geo, M.sheet);
+  const m = new THREE.Mesh(geo, M.roofSheet);
   const basis = new THREE.Matrix4().makeBasis(across, n, down);
   m.quaternion.setFromRotationMatrix(basis);
   m.position.copy(v0).addScaledVector(down, (len - overhang) / 2 + overhang / 2).addScaledVector(n, 0.03);
@@ -492,6 +492,9 @@ export function buildHallFoot(w, h, g, mat, groundAt, avoid = () => false) {
 export function buildHall(w, h, g) {
   const M = {
     sheet: w.sheetMat || w.plateMat,
+    // The same sheet with its profile drawn in (materials/sheet-profile.js): the walls' ribs and the roofs' corrugations.
+    wallSheet: w.wallSheetMat || w.sheetMat || w.plateMat,
+    roofSheet: w.roofSheetMat || w.sheetMat || w.plateMat,
     dark: w.darkSteelMat,
     concrete: w.concreteMaterial(),
     floor: w.hallFloorMaterial ? w.hallFloorMaterial() : (w.hallFloorMat || (w.hallFloorMat = w.own(new THREE.MeshStandardMaterial({ color: 0x8a8173, roughness: 0.95, metalness: 0.0 })))),

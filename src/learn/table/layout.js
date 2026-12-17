@@ -25,6 +25,54 @@ import { stripMath } from '../../ui/math.js';
  *   adv     one character's advance as a share of `size` (the plate's monospace face)
  *   above   how far above its zone a tray's, a container's or the rail's label stands
  */
+/**
+ * An instrument's title that only names the instrument ("Particle window", "Charge meter", "Inside the plate (not to scale)") is not
+ * printed on it: the Tour names every instrument and points at it, and a name on the plate is one more thing to read. A title that
+ * carries content (the substance in a flask, which vessel is which, a data card's heading, an axis, a question) is printed as before.
+ * A stage that needs a generic name printed (two like instruments to tell apart) sets `props.showLabel`; one that wants a content
+ * title hidden sets `props.hideLabel`.
+ */
+export const INSTRUMENT_NAMES = new Set([
+  'Lens', 'Scale', 'Balance', 'Mass', 'Mass spectrometer', 'Charged plates', 'Charge meter', 'Electron transfer test', 'Beam and foil',
+  'Build an atom', 'Magnet', 'Maker', 'Mixer', 'Chamber', 'Pinhole', 'Plates', 'Piston and tank', 'Probe', 'Pulse timer', 'Ruler',
+  'Tube', 'Flask', 'Still', 'Burner', 'Hotplate', 'Filter', 'Cup', 'Band', 'Furnace', 'Analyzer', 'Spectrometer', 'Spectrophotometer',
+  'Light and a molecule', 'White light through the cuvette', 'Particle window', 'Particle view', 'Proton bench', 'Proton race',
+  'Expression board', 'Expression', 'Ratio board', 'Board', 'Equation', 'Ledger', 'Atom ledger', 'Tally', 'Electron tally', 'ICE board',
+  'Furnace log', 'K reader', 'Reaction vessel', 'Test vessel', 'Sealed box', 'Equal boxes', 'Common tank', 'Boiling flask', 'Flask bench',
+  'Mixing flask', 'Burette', 'Curve', 'Step viewer', 'Paper strip', 'Electron Remover', 'Electron Adder', 'Surface plate', 'Ring track',
+  'Radius reader', 'The atom in the reader', 'The pair, close up', 'Two atoms', 'Bond Viewer', 'Cloud probe', 'Test Wells',
+  'Conductivity Tester', 'Chain Tester', 'Melt & Trace Viewer', 'Tester', 'Electron Shielding', 'Energy diagram', 'Electron ladder',
+  'Potential board', 'Dip rack', 'Supply bench', 'Gas tests', 'Two gases', 'Address', 'Subshells', 'Lines made', 'Watch first', 'Model',
+  'Lead-in', 'Inside the flask', 'Inside the heated water', 'Bond pull dial', 'Energy test', 'Energy of the pair', 'Vessels', 'Shelf',
+  'Reaction close-up', 'Flask close-up', 'Dye close-up', 'Acid molecules close-up', 'Ions close-up', 'Water close-up', 'Salt ion close-up',
+  'Close-up', 'Cell under load', 'Signs of a reaction', 'Wall hits, one particle count', 'Particles drifting at random',
+  'Two boxes (left and right)', 'BEACON ATOM', 'ORBITAL SLICE'
+]);
+/** Is this fixture's title one that is printed (see `INSTRUMENT_NAMES`)? `own`: asked by a kit that prints the title itself (and set
+ * `hideLabel` so the table does not print it twice). */
+export function printsTitle(f, { own = false } = {}) {
+  if (!f?.label || (!own && f.props?.hideLabel)) return false;
+  if (f.props?.showLabel) return true;
+  const t = String(f.label).trim();
+  return !(INSTRUMENT_NAMES.has(t) || /^Close-up\b/.test(t) || /\(not to scale\)$/i.test(t));
+}
+
+/**
+ * A tray or slot label that only names the place ("Sample", "Holder", "Tray 2", "Scale slot") is not printed: the shape says it is a
+ * place to put something, and the Tour says what goes there. A label that is part of the answer (a category to sort into, "My
+ * prediction", an energy level) is printed. A zone that needs a generic name printed sets `showLabel`.
+ */
+export const PLACE_NAMES = new Set([
+  'Sample', 'Holder', 'Chute', 'Atom', 'Pan', 'Card', 'Bin', 'Pad', 'Scale slot', 'Scale pan', 'Test slot', 'Lamp holder', 'Load an atom',
+  'Gas to test', 'Test plate', 'On the track', 'Spare electrons'
+]);
+export function printsZoneLabel(zone) {
+  const t = String(zone?.label ?? '').trim();
+  if (!t) return false;
+  if (zone.showLabel) return true;
+  return !(PLACE_NAMES.has(t) || /^Tray \d+$/.test(t));
+}
+
 export const LABEL = Object.freeze({ size: 3, min: 2.1, adv: 0.62, above: 1.1, slotBelow: 3.9, note: 2.6, caption: 2.3 });
 
 /** The width in table units of `text` printed at `size`. */
@@ -87,6 +135,7 @@ export function labelLines(state, kind, zone) {
     return out;
   }
   const r = rectOf(zone, kind === 'slot' ? SIZES.slot : kind === 'container' ? SIZES.container : SIZES.tray);
+  if (!printsZoneLabel(zone)) return [];
   if (kind === 'slot') {
     return zone.label?.trim() ? [{ x: r.x0 + r.w / 2, baseline: r.y1 + LABEL.slotBelow, align: 'center', text: zone.label, size: fitSize(zone.label, Math.max(r.w, 22)) }] : [];
   }

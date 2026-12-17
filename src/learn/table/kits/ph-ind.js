@@ -76,22 +76,18 @@ function paintInd(ctx, f, state, b) {
   // The colour those molecules give the flask, the two colours mixed in that share.
   ctx.fillStyle = indicatorColour(r.id, r.pH); ctx.fillRect(F.x(w - 12), F.y(ly - 1.6), F.len(10), F.len(3.2));
   ctx.strokeStyle = STEEL; ctx.strokeRect(Math.round(F.x(w - 12)) + 0.5, Math.round(F.y(ly - 1.6)) + 0.5, Math.round(F.len(10)), Math.round(F.len(3.2)));
-  ly += 3.4;
-  put(ctx, 'HIn: a dye molecule holding its proton. In⁻: the same molecule without it.', F.x(2), F.y(ly), F.size(1.9, 5.8), { align: 'left', color: DIM, maxW: F.len(ww) });
-  ly += 3.0;
-  put(ctx, 'Drawn far larger and more plentiful than in a real flask.', F.x(2), F.y(ly), F.size(1.9, 5.8), { align: 'left', color: DIM, maxW: F.len(ww) });
 }
 
 registerFixture('phind', { bodies3d: true, paint: paintInd, inkSpecies: () => d => (String(d.color).toLowerCase() === WATER_INK ? 'H2O' : String(d.color).toLowerCase() === OH_INK ? 'OH-' : String(d.color).toLowerCase() === H_INK ? 'H3O+' : null), live: () => true });
 
 /** A dye close-up following the burette `of`'s first flask; `dyes` are the indicator ids its "Dye" dial picks between. */
 export function indFixture(id, at, { of, dyes, w = 84, wh = 13, label = 'Dye close-up' } = {}) {
-  const winTop = 19.2;
-  const h = Math.round((winTop + wh + 21) * 10) / 10;
+  const winTop = 4.5;
+  const h = Math.round((winTop + wh + 20.5) * 10) / 10;
   return {
     id, kind: 'phind', label, at: { ...at }, size: { w, h }, noRun: true,
     dials: { dye: { min: 1, max: dyes.length, step: 1, value: 1, label: 'Dye', labels: dyes.map(d => INDICATORS[d].name) } },
-    props: { top: 10.5, margin: 9, backdrop: true, of, dyes: [...dyes], wh, winTop }
+    props: { dialsBelow: true, bottomPad: 6.5, margin: 9, backdrop: true, of, dyes: [...dyes], wh, winTop }
   };
 }
 

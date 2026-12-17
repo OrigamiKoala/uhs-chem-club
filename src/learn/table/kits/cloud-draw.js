@@ -263,9 +263,6 @@ function paintPlate(ctx, f, state, b) {
     turning, view: read.view, circleOne: f.props.circleOne !== false, bodies: b.bodies,
     slice: read.slice, sliceEmpty: isEmptySlice
   });
-  if (turning) {
-    say(ctx, 'DRAG IMAGE TO ROTATE', F.x(2.5 + pic / 2), F.y(picTop + pic + 2.4), F.size(2.0, 6), { align: 'center', color: DIM });
-  }
   // The counting ring, and the film's outline, over the picture.
   const ring = ringRead(state, f.id);
   if (ring && ring.rpm > 0) {
@@ -310,10 +307,10 @@ function paintPlate(ctx, f, state, b) {
     }
     ly += 3.6;
   }
-  if (film) {
-    sideLine(ctx, F, sx, ly, film.shape ? `CAUGHT ${film.caught}` : 'NO FILM ON', film.shape ? AMBER : DIM, sw);
+  if (film && film.shape) {
+    sideLine(ctx, F, sx, ly, `CAUGHT ${film.caught}`, AMBER, sw);
     ly += 3.6;
-    if (film.shape) sideLine(ctx, F, sx, ly, `OF ${film.total}`, DIM, sw);
+    sideLine(ctx, F, sx, ly, `OF ${film.total}`, DIM, sw);
     ly += 3.6;
   }
   if (read.slice) {
@@ -461,7 +458,7 @@ function paintTrack(ctx, f, state, b) {
   ctx.beginPath(); ctx.arc(cx, cy, Math.max(2.5, R * 0.05), 0, Math.PI * 2); ctx.fill();
   say(ctx, 'NUCLEUS', cx, cy + R * 0.28, F.size(2.2, 6), { align: 'center', color: DIM });
   // Only the 3D standing wave is shown above the ring (no overlapping 2D wave on the mat).
-  say(ctx, read.nm ? `WAVELENGTH ${read.nm} pm` : 'NO WAVE ON THE TRACK', F.x(2), F.y(5.6), F.size(2.6, 7), { color: read.nm ? PHOS : DIM, weight: 700 });
+  if (read.nm) say(ctx, `WAVELENGTH ${read.nm} pm`, F.x(2), F.y(5.6), F.size(2.6, 7), { color: PHOS, weight: 700 });
   say(ctx, `TRACK ${RING_CIRCUMFERENCE_PM.toFixed(0)} pm ROUND`, F.x(2), F.y(9.4), F.size(2.4, 7), { color: DIM });
 }
 
@@ -481,8 +478,6 @@ function paintBlur(ctx, f, state, b) {
 }
 
 function paintTracker(ctx, f, state, b) {
-  const F = frameOf(b);
-  say(ctx, 'NO PATH TO FOLLOW', F.x(f.size.w / 2), F.y(7.6), F.size(2.4, 7), { align: 'center', color: DIM });
 }
 
 function paintWaveStrip(ctx, f, state, b) {

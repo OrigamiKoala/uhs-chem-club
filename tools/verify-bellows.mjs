@@ -196,7 +196,7 @@ const chartQuests = [...chart.matchAll(/id:\s*'(q\d+-[a-z]+)',\s*title:\s*'([^']
   const voyage = readFileSync(join(root, 'src/three/voyage.js'), 'utf8');
   check(/bellows:\s*\{\s*key: 'bellows', name: 'Bellows', hash: '#\/learn\/unit04'/.test(voyage), 'the voyage flies to Bellows and lands on #/learn/unit04', 'voyage.js has no Bellows destination');
   const stage = readFileSync(join(root, 'src/three/stage.js'), 'utf8');
-  check(/new BellowsWorld\(this\.renderer\)/.test(stage) && /enterBellowsScene/.test(stage) && /w === this\.bellowsWorld/.test(stage) && /setBellowsSiteComplete/.test(stage) && /key === "bellows"\) return BELLOWS_EXPOSURE/.test(stage),
+  check(/bellows: \(\) => import\("\.\/bellows\.js"\)\.then\(m => m\.BellowsWorld\)/.test(stage) && /this\.bellowsWorld = this\.warmWorld\(new W\(this\.renderer\)/.test(stage) && /enterBellowsScene/.test(stage) && /w === this\.bellowsWorld/.test(stage) && /setBellowsSiteComplete/.test(stage) && /key === "bellows"\) return BELLOWS_EXPOSURE/.test(stage),
     'stage.js builds, enters, warms and lights Bellows like the other Learn worlds', 'stage.js is missing a Bellows hook');
 }
 

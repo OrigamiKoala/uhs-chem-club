@@ -57,8 +57,10 @@ export const PES_KIT = {
 registerKit(PES_KIT);
 
 /** A stage's declaration with the spectrum kit's defaults: the kit, the bounds, a parked recorder strip. */
-export function pesTable(spec, { w = 150 } = {}) {
-  return { kit: PES_KIT_ID, bounds: { w, h: PES_BOUNDS_H }, tools: [], recorder: { at: { x: w - 2.6, y: PES_BOUNDS_H - 2.4 }, size: { w: 5, h: 3.4 } }, ...spec };
+export function pesTable(spec, { w = 150, h = PES_BOUNDS_H } = {}) {
+  const bounds = spec?.bounds ? { ...spec.bounds } : { w, h };
+  const recorder = spec?.recorder !== undefined ? spec.recorder : { at: { x: bounds.w - 2.6, y: bounds.h - 2.4 }, size: { w: 5, h: 3.4 } };
+  return { kit: PES_KIT_ID, bounds, tools: [], ...spec, bounds, recorder };
 }
 
 /* ------------------------------------------------------------------

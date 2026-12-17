@@ -67,7 +67,6 @@ function paintSolid(ctx, f, state, b) {
   const r = solidRead(state, f.id);
   const w = f.size.w;
   put(ctx, `${Math.round(p.V * 1000)} mL`, F.x(2), F.y(7.6), F.size(2.4, 6.4), { align: 'left', color: PLATE_COLORS.text, weight: 700 });
-  put(ctx, 'one sphere is 0.1 mmol', F.x(w - 2), F.y(7.6), F.size(1.8, 5.6), { align: 'right', color: DIM });
   const x = 2; const y = p.winTop; const ww = w - 4; const wh = p.wh;
   ctx.fillStyle = '#100f0c'; ctx.fillRect(F.x(x), F.y(y), F.len(ww), F.len(wh));
   ctx.strokeStyle = STEEL; ctx.strokeRect(Math.round(F.x(x)) + 0.5, Math.round(F.y(y)) + 0.5, Math.round(F.len(ww)), Math.round(F.len(wh)));
@@ -154,9 +153,9 @@ const inkSpecies = f => {
 registerFixture('phsolid', { replay: { count: f => Math.round(f.dials.n.value), at: (f, i) => withDial(f, 'n', i) }, demo: (f, t) => ({ dials: { n: Math.floor(t / 0.9) % (Math.min(f.dials.n.max, 6) + 1) } }), bodies3d: true, paint: paintSolid, inkSpecies, run, live: () => true });
 
 /** A beaker of `salt` (a key of `KSP`) over `solid` spheres of its solid; `basic` says whether its anion takes acid. */
-export function solidFixture(id, at, { salt, solid = 40, basic = false, acidSph = 10, maxPour = 8, V = 0.1, w = 44, title = 'Beaker' } = {}) {
+export function solidFixture(id, at, { salt, solid = 40, basic = false, acidSph = 10, maxPour = 8, V = 0.1, w = 44, wh: customWh = null, title = 'Beaker' } = {}) {
   const S = KSP[salt];
-  const wh = Math.round(7 * ((w - 5.2) / 20) * 10) / 10;
+  const wh = customWh ?? Math.round(7 * ((w - 5.2) / 20) * 10) / 10;
   const winTop = 10.5;
   const h = Math.round((winTop + wh + 3 + 3.3 * 2 + 8) * 10) / 10;
   return {

@@ -775,7 +775,8 @@ export class LearnFrame {
       bar.setAttribute('aria-label', stripMath(head));
       const long = c.options.some(o => stripMath(o.label).length > 28);
       bar.classList.toggle('lq-pickbar-long', long);
-      bar.innerHTML = `<span class="lq-pickbar-head">${renderMath(head)}</span><div class="lq-pickbar-keys">${c.options.map(o =>
+      // The question is already in the prompt strip: the bar prints a heading only for a prediction, which is not graded.
+      bar.innerHTML = `${c.predict ? `<span class="lq-pickbar-head">${renderMath(head)}</span>` : ''}<div class="lq-pickbar-keys">${c.options.map(o =>
         `<button type="button" class="lq-pick" role="radio" aria-checked="false" data-pick="${esc(o.id)}">${renderMath(o.label)}</button>`).join('')}</div>`;
       bar.querySelectorAll('.lq-pick').forEach(b => b.addEventListener('click', () => this.onPick?.(b.dataset.pick)));
       bar.addEventListener('keydown', this.onPickKey ||= ev => this.pickKey(ev));

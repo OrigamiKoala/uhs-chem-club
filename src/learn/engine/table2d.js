@@ -36,7 +36,7 @@ import { getKit, radiusOf } from '../table/kits/index.js';
 import { SIZES, rectOf, railPositions, zoneAt } from '../table/snap.js';
 import { knobFrac } from '../table/glide.js';
 import { lineOf, readY, plotUnits, isParkedRecorder } from '../table/recorder.js';
-import { fixtureLayout, pieceTargets, sitePlate, LABEL, labelLines, captionLine } from '../table/layout.js';
+import { fixtureLayout, pieceTargets, sitePlate, LABEL, labelLines, captionLine, printsTitle } from '../table/layout.js';
 import { paintMat, paintStencil, roundRectPath, MAT } from './table-surface.js';
 import { TableGestures } from '../table/gestures.js';
 import { TableKeys } from './table-keys.js';
@@ -290,7 +290,8 @@ export function drawTable(ctx, w, h, state, view = {}) {
       ctx.fill();
     }
     outline(lay.box, false, false);
-    if (f.label && !f.props?.hideLabel) words(f.label, lay.box.x0 + (f.kind === 'slate' ? 5 : 1.5), lay.box.y0 + (f.kind === 'slate' ? 5.2 : 3.6), { size: 2.6, color: ink.label });
+    // A title that only names the instrument is not printed (`layout.js` `printsTitle`); one that carries content is.
+    if (printsTitle(f)) words(f.label, lay.box.x0 + (f.kind === 'slate' ? 5 : 1.5), lay.box.y0 + (f.kind === 'slate' ? 5.2 : 3.6), { size: 2.6, color: ink.label });
     // A kit paints what a fixture shows (a needle, a beam's path, a reading) in the box, flat:
     // the built table paints it into the plate's own picture, so the two cannot differ.
     const fb = { x0: X(lay.box.x0), y0: Y(lay.box.y0), x1: X(lay.box.x1), y1: Y(lay.box.y1), sc, X, Y, lay, bodies: view.piles === false, clock: view.clock || 0, scope: view.scope || "" };

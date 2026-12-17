@@ -109,9 +109,7 @@ function paintLens(ctx, f, state, b) {
   }
   const top = (x, text, color) => say(ctx, text, F.x(x), F.y(8.2), F.size(1.5, 5.2), { color, weight: 700 });
   top(3, 'H₃O⁺', H3O_INK); top(11, 'OH⁻', OH_INK);
-  top(19, L.pink ? 'In⁻ (H taken off: pink)' : 'HIn (indicator with its H)', L.pink ? COLOUR_INK.pink : HIN_INK);
-  const line = !L.indicator ? 'No indicator in the flask yet.' : 'Indicator drawn large and many; a real flask holds a trace.';
-  say(ctx, line, F.x(3), F.y(f.size.h - 3.2), F.size(1.35, 5), { color: DIM, maxW: F.len(f.size.w - 6) });
+  top(19, L.pink ? 'In⁻ (pink)' : 'HIn', L.pink ? COLOUR_INK.pink : HIN_INK);
 }
 
 /** The lens on titrator `of`'s flask. */

@@ -59,12 +59,12 @@ const hands = (x, y, pitch = 18) => [
 
 /** Configuration cards. */
 const cards = items => items.map(([id, label], i) =>
-  configCard(id, label, { x: 88 + (i % 3) * 24, y: 44 + Math.floor(i / 3) * 13 })
+  configCard(id, label, { x: 116, y: 26 + i * 13 })
 );
 
-const SHELF_AT = { x: 38, y: 32 };
+const SHELF_AT = { x: 40, y: 36 };
 /** The exchange-pair panel beside the rack (Chromium and Copper): the 3d row again, every same-spin pair linked and counted. */
-const PAIRS = { id: 'pairs', kind: 'pairs', label: 'Same-spin pairs in 3d', at: { x: 112, y: 42 }, size: { w: 62, h: 34 }, noRun: true, dials: {}, props: { rack: 'rack', row: '3d' } };
+const PAIRS = { id: 'pairs', kind: 'pairs', label: 'Same-spin pairs in 3d', at: { x: 108, y: 47 }, size: { w: 54, h: 40 }, noRun: true, dials: {}, props: { rack: 'rack', row: '3d' } };
 
 /* ------------------------------------------------------------------
    THE STAGES
@@ -72,7 +72,7 @@ const PAIRS = { id: 'pairs', kind: 'pairs', label: 'Same-spin pairs in 3d', at: 
 export const STAGES = [
   /* ---------------------------------------------------------------- 1 */
   (() => {
-    const rack = shelf('rack', ['1s', '2s', '2p', '3s'], { x: 38, y: 32 }, { verdict: false });
+    const rack = shelf('rack', ['1s', '2s', '2p', '3s'], { x: 34, y: 34 }, { verdict: false });
     return {
       title: 'Five for Boron',
       briefing: {
@@ -82,8 +82,10 @@ export const STAGES = [
       prompt: 'How are boron\'s five electrons arranged when the atom has its lowest energy?',
       widget,
       table: shellsTable({
-        pieces: [...rack.boxes, ...hands(86, 10, 16)],
-        fixtures: [rack.fixture, energyWell('well', { x: 124, y: 44 }, { rack: 'rack', size: { w: 30, h: 32 } })]
+        bounds: { w: 120, h: 68 },
+        layout: 'as-drawn',
+        pieces: [...rack.boxes, ...hands(77, 13, 15)],
+        fixtures: [rack.fixture, energyWell('well', { x: 90, y: 43 }, { rack: 'rack', size: { w: 46, h: 36 } })]
       }),
       hints: [
         'Drag "Add $\\uparrow$" or "Add $\\downarrow$" onto an orbital to place an electron; "Test Energy" tests the arrangement you have built.',
@@ -108,14 +110,16 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 2 */
   (() => {
-    const rack = shelf('rack', ['1s', '2s', '2p', '3s'], { x: 38, y: 32 }, { pre: rackFor(5), locked: true, verdict: false });
+    const rack = shelf('rack', ['1s', '2s', '2p', '3s'], { x: 34, y: 34 }, { pre: rackFor(5), locked: true, verdict: false });
     return {
       title: 'Six for Carbon',
       prompt: 'Where does carbon\'s sixth electron go, and with which spin?',
       widget,
       table: shellsTable({
-        pieces: [...rack.boxes, ...hands(86, 10, 16)],
-        fixtures: [rack.fixture, energyWell('well', { x: 124, y: 44 }, { rack: 'rack', size: { w: 30, h: 32 } })]
+        bounds: { w: 120, h: 68 },
+        layout: 'as-drawn',
+        pieces: [...rack.boxes, ...hands(77, 13, 15)],
+        fixtures: [rack.fixture, energyWell('well', { x: 90, y: 43 }, { rack: 'rack', size: { w: 46, h: 36 } })]
       }),
       hints: [
         'Five electrons are already placed; add the sixth to a $2p$ orbital and press "Test Energy".',
@@ -144,7 +148,7 @@ export const STAGES = [
   /* ---------------------------------------------------------------- 3 */
   (() => {
     // The diagram stands built and does not print the configuration: reading it off the arrows is the task.
-    const rack = shelf('rack', ['1s', '2s', '2p', '3s'], SHELF_AT, { pre: rackFor(8), locked: true, readout: false });
+    const rack = shelf('rack', ['1s', '2s', '2p', '3s'], { x: 51, y: 36 }, { pre: rackFor(8), locked: true, readout: false, w: 96 });
     return {
       title: 'Writing Oxygen',
       choice: { slot: 'reads', options: ['p4', 'p6', 'p5', 's4'] },
@@ -155,12 +159,14 @@ export const STAGES = [
       prompt: 'Which electron configuration describes the oxygen atom on the diagram?',
       widget,
       table: shellsTable({
+        bounds: { w: 134, h: 76 },
+        layout: 'as-drawn',
         pieces: [
           ...rack.boxes,
           ...cards([['p4', '1s² 2s² 2p⁴'], ['p6', '1s² 2s² 2p⁶'], ['p5', '1s² 2s² 2p⁵'], ['s4', '1s² 2s⁴ 2p²']])
         ],
         fixtures: [rack.fixture],
-        zones: { slots: [{ id: 'reads', label: 'Oxygen', at: { x: 112, y: 24 }, size: { w: 28, h: 13 } }] }
+        zones: { slots: [{ id: 'reads', label: 'Oxygen', at: { x: 116, y: 8 }, size: { w: 28, h: 10 } }] }
       }),
       hints: [
         'The diagram shows oxygen\'s eight electrons as arrows; pick the configuration that matches it.',
@@ -185,42 +191,48 @@ export const STAGES = [
   })(),
 
   /* ---------------------------------------------------------------- 4 */
-  {
-    title: 'Potassium\'s Last',
-    predict: true,
-    prompt: 'Argon\'s eighteen electrons fill $1s$ to $3p$: which subshell does potassium\'s nineteenth electron go into?',
-    widget,
-    table: shellsTable({
-      pieces: [],
-      fixtures: [],
-      zones: {},
-      prediction: {
-        slot: { id: 'predict', label: 'My prediction', at: { x: 75, y: 22 }, size: { w: 34, h: 14 } },
-        tokens: [
-          { id: 'd3', label: 'Third shell, 3d', at: { x: 50, y: 48 }, r: 8 },
-          { id: 's4', label: 'Fourth shell, 4s', at: { x: 100, y: 48 }, r: 8 }
-        ]
+  (() => {
+    const rack = shelf('prack', ['1s', '2s', '2p', '3s', '3p'], { x: 60, y: 31 }, { pre: AR_CORE, locked: true, readout: true, w: 112 });
+    return {
+      title: 'Potassium\'s Last',
+      predict: true,
+      prompt: 'Argon\'s eighteen electrons fill $1s$ to $3p$: which subshell does potassium\'s nineteenth electron go into?',
+      widget,
+      table: shellsTable({
+        bounds: { w: 120, h: 82 },
+        recorder: { at: { x: 113, y: 58 }, size: { w: 5, h: 3.4 } },
+        layout: 'as-drawn',
+        pieces: rack.boxes,
+        fixtures: [rack.fixture],
+        zones: {},
+        prediction: {
+          slot: { id: 'predict', label: 'My prediction', at: { x: 24, y: 70 }, size: { w: 32, h: 12 } },
+          tokens: [
+            { id: 'd3', label: 'Third shell, 3d', at: { x: 64, y: 70 }, r: 7 },
+            { id: 's4', label: 'Fourth shell, 4s', at: { x: 96, y: 70 }, r: 7 }
+          ]
+        }
+      }),
+      hints: [
+        'Read both predictions before you pick one.',
+        'The third shell still has its five $3d$ orbitals empty, and the fourth shell has not been started.',
+        'A prediction is not graded, so choose the one you think is most likely.'
+      ],
+      check(state) {
+        if (!state.table.prediction?.token) return { ok: false, notYet: true, msg: 'Choose a prediction.' };
+        return { ok: true };
+      },
+      onClear(state) {
+        const token = state.table.prediction?.token;
+        if (token) remember(QUEST_KEY, token);
+      },
+      reward: {
+        log: 'Prediction made.',
+        title: 'Prediction',
+        body: 'Next, the diagram draws the $3d$ and $4s$ subshells at their energies.'
       }
-    }),
-    hints: [
-      'Read both predictions before you pick one.',
-      'The third shell still has its five $3d$ orbitals empty, and the fourth shell has not been started.',
-      'A prediction is not graded, so choose the one you think is most likely.'
-    ],
-    check(state) {
-      if (!state.table.prediction?.token) return { ok: false, notYet: true, msg: 'Choose a prediction.' };
-      return { ok: true };
-    },
-    onClear(state) {
-      const token = state.table.prediction?.token;
-      if (token) remember(QUEST_KEY, token);
-    },
-    reward: {
-      log: 'Prediction made.',
-      title: 'Prediction',
-      body: 'Next, the diagram draws the $3d$ and $4s$ subshells at their energies.'
-    }
-  },
+    };
+  })(),
 
   /* ---------------------------------------------------------------- 5 */
   (() => {
@@ -235,8 +247,10 @@ export const STAGES = [
       },
       widget,
       table: shellsTable({
-        pieces: [...rack.boxes, ...hands(86, 10, 16)],
-        fixtures: [rack.fixture, energyWell('well', { x: 124, y: 44 }, { rack: 'rack', size: { w: 30, h: 32 } }), reachView('reach', { x: 90, y: 40.5 }, { pair: ['4s', '3d'], w: 34, h: 44 })]
+        bounds: { w: 146, h: 78 },
+        layout: 'as-drawn',
+        pieces: [...rack.boxes, ...hands(95, 12, 16)],
+        fixtures: [rack.fixture, energyWell('well', { x: 129, y: 48 }, { rack: 'rack', size: { w: 30, h: 44 } }), reachView('reach', { x: 96, y: 48 }, { pair: ['4s', '3d'], w: 32, h: 44 })]
       }),
       hints: [
         'Drag "Add $\\uparrow$" onto an orbital for the nineteenth electron, and press "Test Energy".',
@@ -270,8 +284,10 @@ export const STAGES = [
       prompt: 'How are scandium\'s last three electrons arranged when the atom has its lowest energy?',
       widget,
       table: shellsTable({
-        pieces: [...rack.boxes, ...hands(86, 10, 16)],
-        fixtures: [rack.fixture, energyWell('well', { x: 124, y: 44 }, { rack: 'rack', size: { w: 30, h: 32 } })]
+        bounds: { w: 134, h: 72 },
+        layout: 'as-drawn',
+        pieces: [...rack.boxes, ...hands(91, 13, 15)],
+        fixtures: [rack.fixture, energyWell('well', { x: 106, y: 46 }, { rack: 'rack', size: { w: 48, h: 38 } })]
       }),
       hints: [
         'Argon\'s eighteen electrons are placed; add three more and press "Test Energy".',
@@ -298,7 +314,7 @@ export const STAGES = [
   /* ---------------------------------------------------------------- 7 */
   (() => {
     const rows = ['1s', '2s', '2p', '3s', '3p'];
-    const rack = shelf('rack', rows, SHELF_AT, { pre: rackFor(10), locked: true, verdict: false });
+    const rack = shelf('rack', rows, { x: 34, y: 34 }, { pre: rackFor(10), locked: true, verdict: false });
     return {
       title: 'A Chloride Ion',
       briefing: {
@@ -308,8 +324,10 @@ export const STAGES = [
       prompt: 'What is the electron configuration of the chloride ion, $\\ce{Cl-}$?',
       widget,
       table: shellsTable({
-        pieces: [...rack.boxes, ...hands(86, 10, 16)],
-        fixtures: [rack.fixture, energyWell('well', { x: 124, y: 44 }, { rack: 'rack', size: { w: 30, h: 32 } })]
+        bounds: { w: 120, h: 68 },
+        layout: 'as-drawn',
+        pieces: [...rack.boxes, ...hands(77, 13, 15)],
+        fixtures: [rack.fixture, energyWell('well', { x: 90, y: 43 }, { rack: 'rack', size: { w: 46, h: 36 } })]
       }),
       hints: [
         'The first ten electrons are placed; add the rest with "Add $\\uparrow$" and "Add $\\downarrow$".',
@@ -344,7 +362,9 @@ export const STAGES = [
       prompt: 'Which arrangement of chromium\'s six electrons after argon gives the atom its lowest energy?',
       widget,
       table: shellsTable({
-        pieces: [...rack.boxes, ...hands(86, 10, 16)],
+        bounds: { w: 138, h: 74 },
+        layout: 'as-drawn',
+        pieces: [...rack.boxes, ...hands(92, 13, 15)],
         fixtures: [rack.fixture, PAIRS]
       }),
       hints: [
@@ -381,7 +401,9 @@ export const STAGES = [
       prompt: 'Which arrangement of copper\'s eleven electrons after argon gives the atom its lowest energy?',
       widget,
       table: shellsTable({
-        pieces: [...rack.boxes, ...hands(86, 10, 16)],
+        bounds: { w: 138, h: 74 },
+        layout: 'as-drawn',
+        pieces: [...rack.boxes, ...hands(92, 13, 15)],
         fixtures: [rack.fixture, PAIRS]
       }),
       hints: [

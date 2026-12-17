@@ -29,6 +29,7 @@
  */
 
 import * as THREE from 'three';
+import { loadImageTexture } from '../materials/image-texture.js';
 import { RenderTarget, MeshBasicNodeMaterial } from 'three/webgpu';
 import {
   Fn, If, float, vec2, vec3, vec4, uniform, renderGroup, texture, positionWorld, select, clamp, max, min, floor, sqrt, mix, dot, faceDirection,
@@ -361,16 +362,15 @@ export function installBake(world, renderer, key, { mapSize = 2048, check = fals
     scene.userData.bakeFollow = camera => bake.follow?.(camera.getWorldPosition(_eye));
   }
   const loadData = file => new Promise((resolve, reject) => {
-    new THREE.TextureLoader().load(base + file, t => {
+    loadImageTexture(base + file, t => {
       t.colorSpace = THREE.NoColorSpace;
-      t.flipY = false;
       t.generateMipmaps = false;
       t.minFilter = THREE.LinearFilter;
       t.magFilter = THREE.LinearFilter;
       t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;
       t.needsUpdate = true;
       resolve(t);
-    }, undefined, reject);
+    }, reject, { flipY: false });
   });
   if (groundMeshes.length || hasProbes) {
     const manifest = fetch(base + 'manifest.json').then(r => (r.ok ? r.json() : Promise.reject(new Error(`no bake for ${key}`))));

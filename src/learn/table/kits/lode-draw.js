@@ -3,6 +3,7 @@
  * Pure functions of what they are given; memory for glides lives in `heat-motion.js`'s map under `lode:` keys.
  */
 
+import { printsTitle } from '../layout.js';
 import { hasCanvasMath, drawMathText } from '../../../ui/math-canvas.js';
 import { PLATE_COLORS } from '../../engine/plates.js';
 import { glide as heatGlide, sinceChange } from './heat-motion.js';
@@ -46,7 +47,9 @@ export function say(ctx, text, x, y, size, o = {}) {
 /** Where the painted content of a fixture begins (below its row of dials). */
 export const topOf = (f, lay) => (lay.dials.length ? lay.dials.reduce((a, d) => Math.max(a, d.y), 0) - lay.box.y0 + 4.2 : 4.4);
 
+/** An instrument's title: not printed when it only names the instrument (`layout.js` `printsTitle`). */
 export function title(ctx, f, F, b, text) {
+  if (text == null && !printsTitle(f, { own: true })) return;
   say(ctx, text ?? f.label, F.x(2.2), F.y(3.2), F.size(2.8, 8), { color: C.dust, weight: 600, maxW: F.len(f.size.w * 0.5) });
 }
 

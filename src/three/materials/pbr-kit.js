@@ -77,10 +77,21 @@ export function hashStr(str) {
 function lerp(a, b, t) { return a + (b - a) * t; }
 function smooth(t) { return t * t * t * (t * (t * 6 - 15) + 10); }
 
-/** Hash a wrapped lattice point to [0,1). */
+/**
+ * Hash a wrapped lattice point to [0,1). This and the passes below run per pixel at build (about a second of a page
+ * load before they were tightened): the wraps take one remainder where two were taken (the same result for whole
+ * numbers), distances are square roots rather than `Math.hypot` (several times slower), and the height passes keep
+ * their field instead of reading it back from the canvas. Every map comes out as it did.
+ */
 function latticeHash(ix, iy, period, seed) {
-  const x = ((ix % period) + period) % period;
-  const y = ((iy % period) + period) % period;
+  let x, y;
+  if (Number.isInteger(period)) {
+    x = ix % period; if (x < 0) x += period;
+    y = iy % period; if (y < 0) y += period;
+  } else {
+    x = ((ix % period) + period) % period;
+    y = ((iy % period) + period) % period;
+  }
   let h = seed ^ 0x9e3779b9;
   h = Math.imul(h ^ x, 0x85ebca6b);
   h = Math.imul(h ^ y, 0xc2b2ae35);
@@ -88,14 +99,30 @@ function latticeHash(ix, iy, period, seed) {
   return (h >>> 0) / 4294967296;
 }
 
-/** One octave of tiling value noise. */
+/** A lattice coordinate wrapped onto the period, exactly as `latticeHash` wraps it. */
+function wrapLattice(i, period) {
+  if (Number.isInteger(period)) { const r = i % period; return r < 0 ? r + period : r; }
+  return ((i % period) + period) % period;
+}
+/** `latticeHash` of a point already wrapped, from its first step `hx = Math.imul(seed ^ 0x9e3779b9 ^ x, ...)`. */
+function hashRow(hx, y) {
+  let h = Math.imul(hx ^ y, 0xc2b2ae35);
+  h ^= h >>> 15;
+  return (h >>> 0) / 4294967296;
+}
+
+/** One octave of tiling value noise (the four corners' `latticeHash`, each wrap and first step done once). */
 export function valueNoise(x, y, period, seed) {
   const ix = Math.floor(x), iy = Math.floor(y);
   const fx = smooth(x - ix), fy = smooth(y - iy);
-  const a = latticeHash(ix, iy, period, seed);
-  const b = latticeHash(ix + 1, iy, period, seed);
-  const c = latticeHash(ix, iy + 1, period, seed);
-  const d = latticeHash(ix + 1, iy + 1, period, seed);
+  const h0 = seed ^ 0x9e3779b9;
+  const hx0 = Math.imul(h0 ^ wrapLattice(ix, period), 0x85ebca6b);
+  const hx1 = Math.imul(h0 ^ wrapLattice(ix + 1, period), 0x85ebca6b);
+  const y0 = wrapLattice(iy, period), y1 = wrapLattice(iy + 1, period);
+  const a = hashRow(hx0, y0);
+  const b = hashRow(hx1, y0);
+  const c = hashRow(hx0, y1);
+  const d = hashRow(hx1, y1);
   return lerp(lerp(a, b, fx), lerp(c, d, fx), fy);
 }
 
@@ -108,7 +135,23 @@ export function fbm(x, y, {
 } = {}) {
   let sum = 0, amp = 1, norm = 0, p = period, f = 1;
   for (let o = 0; o < octaves; o++) {
-    sum += valueNoise(x * f, y * f, p, seed + o * 1013) * amp;
+    // valueNoise(x * f, y * f, p, seed + o * 1013), written out: this loop is most of a texture's build time.
+    const px = x * f, py = y * f;
+    const ix = Math.floor(px), iy = Math.floor(py);
+    const fx = smooth(px - ix), fy = smooth(py - iy);
+    let x0, x1, y0, y1;
+    if (Number.isInteger(p)) {
+      x0 = ix % p; if (x0 < 0) x0 += p;
+      x1 = (ix + 1) % p; if (x1 < 0) x1 += p;
+      y0 = iy % p; if (y0 < 0) y0 += p;
+      y1 = (iy + 1) % p; if (y1 < 0) y1 += p;
+    } else {
+      x0 = wrapLattice(ix, p); x1 = wrapLattice(ix + 1, p); y0 = wrapLattice(iy, p); y1 = wrapLattice(iy + 1, p);
+    }
+    const h0 = (seed + o * 1013) ^ 0x9e3779b9;
+    const hx0 = Math.imul(h0 ^ x0, 0x85ebca6b), hx1 = Math.imul(h0 ^ x1, 0x85ebca6b);
+    const a = hashRow(hx0, y0), b = hashRow(hx1, y0), c = hashRow(hx0, y1), d = hashRow(hx1, y1);
+    sum += lerp(lerp(a, b, fx), lerp(c, d, fx), fy) * amp;
     norm += amp;
     amp *= gain;
     f *= lacunarity;
@@ -134,14 +177,17 @@ export function ridged(x, y, opts = {}) {
 export function worley(x, y, period, seed) {
   const ix = Math.floor(x), iy = Math.floor(y);
   let f1 = Infinity, f2 = Infinity, id = 0;
+  // The three seeds' `latticeHash` per cell, each wrap and first step done once per column and row.
+  const h1 = seed ^ 0x9e3779b9, h2 = (seed ^ 0x51ed) ^ 0x9e3779b9, h3 = (seed ^ 0x2f1b) ^ 0x9e3779b9;
   for (let oy = -1; oy <= 1; oy++) {
+    const cy = iy + oy, wy = wrapLattice(cy, period);
     for (let ox = -1; ox <= 1; ox++) {
-      const cx = ix + ox, cy = iy + oy;
-      const jx = latticeHash(cx, cy, period, seed);
-      const jy = latticeHash(cx, cy, period, seed ^ 0x51ed);
-      const px = cx + jx, py = cy + jy;
-      const d = Math.hypot(px - x, py - y);
-      if (d < f1) { f2 = f1; f1 = d; id = latticeHash(cx, cy, period, seed ^ 0x2f1b); }
+      const cx = ix + ox, wx = wrapLattice(cx, period);
+      const jx = hashRow(Math.imul(h1 ^ wx, 0x85ebca6b), wy);
+      const jy = hashRow(Math.imul(h2 ^ wx, 0x85ebca6b), wy);
+      const dx = cx + jx - x, dy = cy + jy - y;
+      const d = Math.sqrt(dx * dx + dy * dy);
+      if (d < f1) { f2 = f1; f1 = d; id = hashRow(Math.imul(h3 ^ wx, 0x85ebca6b), wy); }
       else if (d < f2) { f2 = d; }
     }
   }
@@ -158,6 +204,22 @@ export function canvas2d(w, h) {
   return c;
 }
 
+/**
+ * The bytes a height pass last wrote into a canvas, so the next pass reads them from here instead of the canvas
+ * (`getImageData` plus a conversion, per pass). Anyone asking the canvas for a context afterwards may draw on it, so
+ * that drops the copy and the canvas is read as before.
+ */
+const FIELDS = new WeakMap();
+function keepField(c, bytes) {
+  FIELDS.set(c, bytes);
+  if (c.__fieldWatch) return;
+  c.__fieldWatch = true;
+  const get = c.getContext;
+  c.getContext = function (...a) { FIELDS.delete(c); return get.apply(this, a); };
+}
+/** Wrap a whole-number index onto [0, n). */
+function wrapI(v, n) { v %= n; return v < 0 ? v + n : v; }
+
 /** Texture resolution for the current tier. One knob, used by every generator. */
 export function texSize(base = 512) {
   if (globalThis.__AVALON_HEADLESS__) return 8;
@@ -173,23 +235,31 @@ export function heightField(size, fn) {
   const ctx = c.getContext('2d', { willReadFrequently: true });
   const img = ctx.createImageData(size, size);
   const d = img.data;
+  const bytes = new Uint8Array(size * size);
   for (let y = 0; y < size; y++) {
     for (let x = 0; x < size; x++) {
       const v = Math.max(0, Math.min(1, fn(x / size, y / size, x, y)));
       const b = (v * 255) | 0;
       const i = (y * size + x) * 4;
       d[i] = b; d[i + 1] = b; d[i + 2] = b; d[i + 3] = 255;
+      bytes[y * size + x] = d[i];
     }
   }
   ctx.putImageData(img, 0, 0);
+  keepField(c, bytes);
   return c;
 }
 
 /** Read a height canvas into a Float32Array once, so passes below are cheap. */
 export function readHeight(c) {
   const { width: w, height: h } = c;
-  const src = c.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, w, h).data;
   const out = new Float32Array(w * h);
+  const kept = FIELDS.get(c);
+  if (kept && kept.length === out.length) {
+    for (let i = 0; i < out.length; i++) out[i] = kept[i] / 255;
+    return { data: out, w, h };
+  }
+  const src = c.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, w, h).data;
   for (let i = 0; i < out.length; i++) out[i] = src[i * 4] / 255;
   return { data: out, w, h };
 }
@@ -200,11 +270,14 @@ export function writeField({ data, w, h }) {
   const ctx = c.getContext('2d', { willReadFrequently: true });
   const img = ctx.createImageData(w, h);
   const d = img.data;
+  const bytes = new Uint8Array(w * h);
   for (let i = 0; i < data.length; i++) {
     const b = Math.max(0, Math.min(255, (data[i] * 255) | 0));
     d[i * 4] = b; d[i * 4 + 1] = b; d[i * 4 + 2] = b; d[i * 4 + 3] = 255;
+    bytes[i] = d[i * 4];
   }
   ctx.putImageData(img, 0, 0);
+  keepField(c, bytes);
   return c;
 }
 
@@ -214,7 +287,6 @@ export function writeField({ data, w, h }) {
  */
 export function heightToNormal(heightCanvas, strength = 2.2) {
   const { data, w, h } = readHeight(heightCanvas);
-  const at = (x, y) => data[(((y % h) + h) % h) * w + (((x % w) + w) % w)];
 
   const out = canvas2d(w, h);
   const octx = out.getContext('2d', { willReadFrequently: true });
@@ -222,10 +294,12 @@ export function heightToNormal(heightCanvas, strength = 2.2) {
   const d = img.data;
 
   for (let y = 0; y < h; y++) {
+    const rm = wrapI(y - 1, h) * w, r0 = y * w, rp = wrapI(y + 1, h) * w;
     for (let x = 0; x < w; x++) {
-      const tl = at(x - 1, y - 1), t = at(x, y - 1), tr = at(x + 1, y - 1);
-      const l = at(x - 1, y), r = at(x + 1, y);
-      const bl = at(x - 1, y + 1), b = at(x, y + 1), br = at(x + 1, y + 1);
+      const xm = wrapI(x - 1, w), xp = wrapI(x + 1, w);
+      const tl = data[rm + xm], t = data[rm + x], tr = data[rm + xp];
+      const l = data[r0 + xm], r = data[r0 + xp];
+      const bl = data[rp + xm], b = data[rp + x], br = data[rp + xp];
       const dx = (tr + 2 * r + br) - (tl + 2 * l + bl);
       const dy = (bl + 2 * b + br) - (tl + 2 * t + tr);
       // three.js reads normal maps OpenGL-style: +x is +u, +y is +v, and
@@ -234,7 +308,7 @@ export function heightToNormal(heightCanvas, strength = 2.2) {
       // from the uphill side, so x takes -dx and y takes +dy. The y sign was
       // once -dy, and every rivet, pebble and bolt head read as a dimple.
       let nx = -dx * strength, ny = dy * strength;
-      const len = Math.hypot(nx, ny, 1) || 1;
+      const len = Math.sqrt(nx * nx + ny * ny + 1) || 1;
       const i = (y * w + x) * 4;
       d[i] = ((nx / len) * 0.5 + 0.5) * 255;
       d[i + 1] = ((ny / len) * 0.5 + 0.5) * 255;
@@ -261,38 +335,39 @@ export function heightToAO(heightCanvas, { radius = 6, strength = 1.0 } = {}) {
   // difference between a world that builds in three seconds and one that does
   // not stall when the player walks into it.
   const src = readHeight(heightCanvas);
-  const half = canvas2d(src.w >> 1, src.h >> 1);
-  {
-    const ctx = half.getContext('2d', { willReadFrequently: true });
-    const img = ctx.createImageData(half.width, half.height);
-    for (let y = 0; y < half.height; y++) {
-      for (let x = 0; x < half.width; x++) {
-        const v = src.data[(y * 2) * src.w + x * 2];
-        const i = (y * half.width + x) * 4;
-        const b = (v * 255) | 0;
-        img.data[i] = b; img.data[i + 1] = b; img.data[i + 2] = b; img.data[i + 3] = 255;
-      }
-    }
-    ctx.putImageData(img, 0, 0);
+  // Every other texel, put through the same 8-bit step a canvas would (it used to go through one).
+  const w = src.w >> 1, h = src.h >> 1;
+  const data = new Float32Array(w * h);
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) data[y * w + x] = ((src.data[(y * 2) * src.w + x * 2] * 255) | 0) / 255;
   }
   radius = Math.max(2, radius >> 1);
-  const { data, w, h } = readHeight(half);
-  const at = (x, y) => data[(((y % h) + h) % h) * w + (((x % w) + w) % w)];
   const out = new Float32Array(w * h);
 
   // Eight-tap horizon estimate at two radii — enough to separate a groove from
   // a pit without paying for a full hemisphere march.
   const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, 1], [1, -1], [-1, -1]];
+  const half = radius >> 1;
+  const n = dirs.length;
+  // Wrapped column and row of every tap, per direction: [far, near] for each of the eight.
+  const colFar = [], colNear = [], rowFar = [], rowNear = [];
+  for (let k = 0; k < n; k++) {
+    const [dx, dy] = dirs[k];
+    const cf = new Int32Array(w), cn = new Int32Array(w), rf = new Int32Array(h), rn = new Int32Array(h);
+    for (let x = 0; x < w; x++) { cf[x] = wrapI(x + dx * radius, w); cn[x] = wrapI(x + dx * half, w); }
+    for (let y = 0; y < h; y++) { rf[y] = wrapI(y + dy * radius, h) * w; rn[y] = wrapI(y + dy * half, h) * w; }
+    colFar.push(cf); colNear.push(cn); rowFar.push(rf); rowNear.push(rn);
+  }
   for (let y = 0; y < h; y++) {
     for (let x = 0; x < w; x++) {
-      const c = at(x, y);
+      const c = data[y * w + x];
       let occ = 0;
-      for (const [dx, dy] of dirs) {
-        const a = at(x + dx * radius, y + dy * radius);
-        const b = at(x + dx * (radius >> 1), y + dy * (radius >> 1));
+      for (let k = 0; k < n; k++) {
+        const a = data[rowFar[k][y] + colFar[k][x]];
+        const b = data[rowNear[k][y] + colNear[k][x]];
         occ += Math.max(0, a - c) + Math.max(0, b - c) * 1.4;
       }
-      out[y * w + x] = Math.max(0, 1 - (occ / dirs.length) * 2.6 * strength);
+      out[y * w + x] = Math.max(0, 1 - (occ / n) * 2.6 * strength);
     }
   }
   return writeField({ data: out, w, h });
@@ -319,18 +394,19 @@ export function blur(src, radius = 2) {
   const { data, w, h } = readHeight(src);
   const tmp = new Float32Array(w * h);
   const out = new Float32Array(w * h);
-  const at = (arr, x, y) => arr[(((y % h) + h) % h) * w + (((x % w) + w) % w)];
+  const n = radius * 2 + 1;
   for (let y = 0; y < h; y++) {
+    const row = y * w;
     for (let x = 0; x < w; x++) {
-      let s = 0, n = 0;
-      for (let k = -radius; k <= radius; k++) { s += at(data, x + k, y); n++; }
-      tmp[y * w + x] = s / n;
+      let s = 0;
+      for (let k = -radius; k <= radius; k++) s += data[row + wrapI(x + k, w)];
+      tmp[row + x] = s / n;
     }
   }
   for (let y = 0; y < h; y++) {
     for (let x = 0; x < w; x++) {
-      let s = 0, n = 0;
-      for (let k = -radius; k <= radius; k++) { s += at(tmp, x, y + k); n++; }
+      let s = 0;
+      for (let k = -radius; k <= radius; k++) s += tmp[wrapI(y + k, h) * w + x];
       out[y * w + x] = s / n;
     }
   }
@@ -490,11 +566,13 @@ export function platedMetal(opts = {}) {
       // Rivet lines, set in from every panel edge.
       if (rivets) {
         const pitch = 0.085;
-        for (const [cu, cv] of [[fu, fv], [fv, fu]]) {
+        for (let pass = 0; pass < 2; pass++) {
+          const cu = pass === 0 ? fu : fv, cv = pass === 0 ? fv : fu;
           const inset = 0.045;
           if (Math.abs(cu - inset) < 0.02 || Math.abs(cu - (1 - inset)) < 0.02) {
             const t = cv / pitch;
-            const dr = Math.hypot((cu - (cu < 0.5 ? inset : 1 - inset)) / 0.02, (t - Math.round(t)) * 2);
+            const ax = (cu - (cu < 0.5 ? inset : 1 - inset)) / 0.02, ay = (t - Math.round(t)) * 2;
+            const dr = Math.sqrt(ax * ax + ay * ay);
             if (dr < 1) hgt += 0.20 * Math.cos(dr * Math.PI * 0.5);
           }
         }

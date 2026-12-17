@@ -80,6 +80,7 @@ const UNIT6 = 0.00002;
 
 const typedValue = (t, id) => entryNumber(t, id);
 const within = (v, want, tol) => Math.abs(v - want) <= tol;
+const tableOf = (spec, w, h, rec = { x: w - 3, y: 2.5 }) => potTable({ ...spec, bounds: { w, h }, recorder: { at: rec, size: { w: 5, h: 3.4 } } });
 
 function firstChange(t, fid) {
   const r = titratorRead(t, fid);
@@ -113,13 +114,13 @@ export const STAGES = [
     },
     prompt: 'How much 0.250 M $\\ce{NaOH}$ do you expect will neutralize 25.0 mL of 0.100 M $\\ce{HCl}$?',
     widget,
-    table: potTable({
-      pieces: Object.entries(GUESS).map(([id, label], i) => stmt(id, label, { x: 24 + (i % 2) * 38, y: 12 + Math.floor(i / 2) * 16 })),
-      fixtures: [plaqueFixture('facts', 'Solutions', { x: 118, y: 18 }, [
+    table: tableOf({
+      pieces: Object.entries(GUESS).map(([id, label], i) => stmt(id, label, { x: 20 + (i % 2) * 36, y: 40 + Math.floor(i / 2) * 16 })),
+      fixtures: [plaqueFixture('facts', 'Solutions', { x: 56, y: 14 }, [
         'Flask: 25.0 mL of 0.100 M $\\ce{HCl}$ (acid)', 'Base to add: 0.250 M $\\ce{NaOH}$', '1 mol $\\ce{NaOH}$ neutralizes 1 mol $\\ce{HCl}$.'
-      ], { w: 58 })],
-      zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 118, y: 46 }, size: { w: 36, h: 14 } }] }
-    }),
+      ], { w: 80 })],
+      zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 92, y: 46 }, size: { w: 32, h: 14 } }] }
+    }, 112, 66),
     hints: [
       'Compare the concentration of $\\ce{NaOH}$ with the $\\ce{HCl}$ in the flask.',
       'The $\\ce{NaOH}$ is 2.5 times as concentrated as the $\\ce{HCl}$.',
@@ -143,7 +144,7 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 2 */
   (() => {
-    const t = titratorFixture('tit', { x: 29, y: 32 }, { sys: SYS2, baseName: 'NaOH (base)', acidName: 'HCl (acid)' });
+    const t = titratorFixture('tit', { x: 29, y: 31 }, { sys: SYS2, baseName: 'NaOH (base)', acidName: 'HCl (acid)' });
     return {
       id: 's2-colour',
       title: 'Using the Burette',
@@ -157,17 +158,17 @@ export const STAGES = [
         return `${guess}Add phenolphthalein to the flask, then hold the burette button until it turns pink.`;
       },
       widget,
-      table: potTable({
-        pieces: [indicatorCard('ph', PH, { x: 74, y: 15 })],
+      table: tableOf({
+        pieces: [indicatorCard('ph', PH, { x: 66, y: 12 })],
         fixtures: [
           t.fixture,
-          plaqueFixture('facts', 'Flask', { x: 118, y: 11 }, [
-            '25.0 mL of 0.100 M $\\ce{HCl}$ (acid)'
-          ], { w: 54 }),
-          lensFixture('lens', { x: 114, y: 45 }, { of: 'tit', w: 58 })
+          plaqueFixture('facts', 'Flask', { x: 98, y: 14 }, [
+            '25.0 mL of 0.100 M $\\ce{HCl}$'
+          ], { w: 38 }),
+          lensFixture('lens', { x: 88, y: 44 }, { of: 'tit', w: 56, h: 34 })
         ],
         zones: { slots: [...t.slots] }
-      }),
+      }, 122, 66),
       hints: [
         'Drag the Phenolphthalein dropper onto the Indicator slot beside the flask.',
         'Press and hold the Hold button on the burette stopcock to drip $\\ce{NaOH}$ into the flask; lift to stop.',
@@ -201,10 +202,10 @@ export const STAGES = [
       title: 'Equivalence Point',
       prompt: 'Hold the burette button until no $\\ce{H+}$ is left in the flask, with no $\\ce{OH-}$ left over.',
       widget,
-      table: potTable({
-        fixtures: [t.fixture, plaqueFixture('facts', 'Flask', { x: 125, y: 12 }, ['25.0 mL of 0.200 M $\\ce{HCl}$'], { w: 44 })],
+      table: tableOf({
+        fixtures: [t.fixture, plaqueFixture('facts', 'Flask', { x: 112, y: 60 }, ['25.0 mL', '0.200 M $\\ce{HCl}$'], { w: 26 })],
         zones: { slots: [...t.slots] }
-      }),
+      }, 128, 72),
       hints: [
         'Watch the $\\ce{H+}$ circles in the particle window as you hold the burette button.',
         'Release the button as $\\ce{H+}$ gets low, then tap 0.5 mL at a time.',
@@ -240,11 +241,11 @@ export const STAGES = [
       prompt: 'What is the concentration of the $\\ce{HCl}$ in the flask, in $\\text{mol}/\\text{L}$?',
       entry: { id: 'M', label: 'Concentration', unit: '$\\text{mol}/\\text{L}$' },
       widget,
-      table: potTable({
-        pieces: [indicatorCard('ph', PH, { x: 122, y: 30 })],
+      table: tableOf({
+        pieces: [indicatorCard('ph', PH, { x: 109, y: 52 })],
         fixtures: [t.fixture],
         zones: { slots: [...t.slots] }
-      }),
+      }, 122, 66),
       hints: [
         'Add phenolphthalein, then dispense $\\ce{NaOH}$ until the flask first turns pink.',
         'Multiply the burette volume (in L) by $0.200\\text{ mol}/\\text{L}$ to get moles of $\\ce{NaOH}$ = moles of $\\ce{HCl}$.',
@@ -275,11 +276,11 @@ export const STAGES = [
       prompt: 'What is the concentration of the sulfuric acid ($\\ce{H2SO4}$) in the flask, in $\\text{mol}/\\text{L}$?',
       entry: { id: 'M', label: 'Concentration', unit: '$\\text{mol}/\\text{L}$' },
       widget,
-      table: potTable({
-        pieces: [indicatorCard('ph', PH, { x: 122, y: 30 })],
-        fixtures: [t.fixture, plaqueFixture('facts', 'Formula', { x: 123, y: 10 }, ['$\\ce{H2SO4}$ releases two $\\ce{H+}$ per molecule.'], { w: 46 })],
+      table: tableOf({
+        pieces: [indicatorCard('ph', PH, { x: 115, y: 52 })],
+        fixtures: [t.fixture, plaqueFixture('facts', 'Formula', { x: 115, y: 14 }, ['$\\ce{H2SO4}$ releases', 'two $\\ce{H+}$ each.'], { w: 32 })],
         zones: { slots: [...t.slots] }
-      }),
+      }, 134, 72),
       hints: [
         'Add phenolphthalein and dispense $\\ce{NaOH}$ until the flask turns pink.',
         'Each $\\ce{H2SO4}$ molecule releases two $\\ce{H+}$ ions, so it takes two moles of $\\ce{NaOH}$ per mole of $\\ce{H2SO4}$.',
@@ -303,7 +304,7 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 6 */
   (() => {
-    const t = titratorFixture('tit', { x: 29, y: 32 }, { sys: SYS2, baseName: 'NaOH (base)', acidName: 'HCl (acid)' });
+    const t = titratorFixture('tit', { x: 29, y: 31 }, { sys: SYS2, baseName: 'NaOH (base)', acidName: 'HCl (acid)' });
     return {
       id: 's6-ind-micro',
       title: 'How Indicators Change Color',
@@ -314,19 +315,19 @@ export const STAGES = [
       },
       prompt: 'What makes phenolphthalein turn pink when you titrate past the color change?',
       widget,
-      table: potTable({
+      table: tableOf({
         pieces: [
-          indicatorCard('ph', PH, { x: 72, y: 13 }),
-          chip('lose', '$\\ce{OH-}$ pulls $\\ce{H+}$ off $\\ce{HIn}$', { x: 108, y: 9 }),
-          chip('gain', '$\\ce{HIn}$ gains an $\\ce{H+}$', { x: 136, y: 9 }),
-          chip('base', '$\\ce{NaOH}$ is pink', { x: 108, y: 21 })
+          indicatorCard('ph', PH, { x: 66, y: 14 }),
+          chip('lose', '$\\ce{OH-}$ pulls $\\ce{H+}$ off $\\ce{HIn}$', { x: 94, y: 8 }),
+          chip('gain', '$\\ce{HIn}$ gains an $\\ce{H+}$', { x: 94, y: 22 }),
+          chip('base', '$\\ce{NaOH}$ is pink', { x: 118, y: 8 })
         ],
         fixtures: [
           t.fixture,
-          lensFixture('lens', { x: 89, y: 45 }, { of: 'tit', w: 58 })
+          lensFixture('lens', { x: 88, y: 50 }, { of: 'tit', w: 56, h: 34 })
         ],
-        zones: { slots: [...t.slots, { id: 'cause', label: 'Why it turns pink', at: { x: 134, y: 45 }, size: { w: 26, h: 12 } }] }
-      }),
+        zones: { slots: [...t.slots, { id: 'cause', label: 'Why it turns pink', at: { x: 118, y: 22 }, size: { w: 20, h: 10 } }] }
+      }, 132, 72),
       hints: [
         'Add phenolphthalein and dispense $\\ce{NaOH}$ until the flask turns pink while watching the particle view.',
         'Notice what happens to the tiny white $\\ce{H+}$ dot attached to each $\\ce{HIn}$ molecule once all the $\\ce{H3O+}$ is gone.',
@@ -363,15 +364,15 @@ export const STAGES = [
       },
       prompt: 'When you titrate with methyl orange until it turns yellow, does it hold $\\ce{H+}$ tightly or loosely?',
       widget,
-      table: potTable({
+      table: tableOf({
         pieces: [
-          indicatorCard('mo', MO, { x: 113, y: 15 }),
-          chip('loosely', 'Loosely', { x: 113, y: 35 }),
-          chip('tightly', 'Tightly', { x: 136, y: 35 })
+          indicatorCard('mo', MO, { x: 112, y: 14 }),
+          chip('loosely', 'Loosely', { x: 112, y: 34 }),
+          chip('tightly', 'Tightly', { x: 112, y: 48 })
         ],
         fixtures: [t.fixture],
-        zones: { slots: [...t.slots, { id: 'hold', label: 'Holds $\\ce{H+}$', at: { x: 124.5, y: 50 }, size: { w: 24, h: 11 } }] }
-      }),
+        zones: { slots: [...t.slots, { id: 'hold', label: 'Holds $\\ce{H+}$', at: { x: 112, y: 62 }, size: { w: 22, h: 10 } }] }
+      }, 126, 72),
       hints: [
         'Add methyl orange and hold the burette button until the flask and dye molecules turn yellow.',
         'Look at the $\\ce{H+}$ circles in the window at the moment the methyl orange molecules lose their $\\ce{H+}$ and turn yellow.',
@@ -404,16 +405,16 @@ export const STAGES = [
       choice: { slot: 'when', options: ['before', 'at', 'after'] },
       prompt: 'Does methyl orange change color before, at, or after the equivalence point (no $\\ce{H+}$ left)?',
       widget,
-      table: potTable({
+      table: tableOf({
         pieces: [
-          indicatorCard('mo', MO, { x: 113, y: 20 }),
-          chip('before', 'Before', { x: 113, y: 38 }),
-          chip('at', 'At', { x: 136, y: 38 }),
-          chip('after', 'After', { x: 124.5, y: 52 })
+          indicatorCard('mo', MO, { x: 112, y: 14 }),
+          chip('before', 'Before', { x: 112, y: 31 }),
+          chip('at', 'At', { x: 112, y: 46 }),
+          chip('after', 'After', { x: 112, y: 61 })
         ],
         fixtures: [t.fixture],
-        zones: { slots: [...t.slots, { id: 'when', label: 'Color change', at: { x: 136, y: 20 }, size: { w: 22, h: 11 } }] }
-      }),
+        zones: { slots: [...t.slots, { id: 'when', label: 'Color change', at: { x: 112, y: 74 }, size: { w: 22, h: 10 } }] }
+      }, 130, 84),
       hints: [
         'Watch the flask color and the $\\ce{H+}$ circles in the window together as you dispense $\\ce{NaOH}$.',
         'Compare the volume where methyl orange turns yellow with the volume where no $\\ce{H+}$ is left.',

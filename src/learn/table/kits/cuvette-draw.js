@@ -275,7 +275,6 @@ function paintStrip(ctx, f, state, b) {
   }
   ctx.strokeStyle = RIM;
   ctx.strokeRect(Math.round(x0) + 0.5, Math.round(y0) + 0.5, Math.round(w), Math.round(h));
-  say(ctx, piece ? 'LIGHT THAT GETS THROUGH' : 'NO CUVETTE IN THE BEAM', x0, y0 - F.len(1.9), F.size(2.4, 6), { color: piece ? DUST : DIM, maxW: w });
 }
 
 function paintSpectro(ctx, f, state, b) {
@@ -297,9 +296,6 @@ function paintSpectro(ctx, f, state, b) {
   ctx.fillRect(optX0, optY0, optW, optH);
   ctx.strokeStyle = '#1f2527';
   ctx.strokeRect(Math.round(optX0) + 0.5, Math.round(optY0) + 0.5, Math.round(optW), Math.round(optH));
-
-  say(ctx, 'SOURCE', F.x(2.5), F.y(topY + 2.4), F.size(1.8, 6), { color: DUST, weight: 600 });
-  say(ctx, 'SENSOR', F.x(23.5), F.y(topY + 2.4), F.size(1.8, 6), { align: 'right', color: DUST, weight: 600 });
 
   // Light beam guide in optical compartment
   const beamY = F.y(f.size.h - 14.7);
@@ -333,9 +329,7 @@ function paintSpectro(ctx, f, state, b) {
   const row3 = sy + (f.props.tune ? 13.5 : 17.2);
 
   if (!r.piece) {
-    say(ctx, 'CELL EMPTY', F.x(sx + 2), F.y(row1), F.size(3.0, 8), { color: DIM, weight: 700 });
-    say(ctx, `Wavelength ${r.nm} nm  |  Path 1.0 cm`, F.x(sx + 2), F.y(row2), F.size(2.0, 6.5), { color: DUST });
-    say(ctx, 'Slide cuvette into beam to read', F.x(sx + 2), F.y(row3 + 0.8), F.size(1.8, 6), { color: '#4d483f' });
+    say(ctx, `${r.nm} nm  |  1.0 cm`, F.x(sx + 2), F.y(row2), F.size(2.0, 6.5), { color: DUST });
     return;
   }
 

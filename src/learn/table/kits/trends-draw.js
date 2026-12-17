@@ -137,7 +137,7 @@ function paintSpring(ctx, f, state, b) {
   const x = 23;
   let y = 14.6;
   const line = (text, color = DUST, weight = 500) => { say(ctx, text, F.x(x), F.y(y), F.size(2.6, 7), { color, weight, maxW: F.len(f.size.w - x - 2) }); y += 3.8; };
-  if (!r.piece) { line('NO ATOM IN THE HOLDER', DIM); return; }
+  if (!r.piece) return;
   if (r.pull == null) { line('NO MEASURED SIZE FOR THIS ION', AMBER); return; }
   line(`NUCLEUS +${r.z}`, AMBER, 700);
   line(`ELECTRONS BETWEEN ${r.between}`);
@@ -185,7 +185,6 @@ function paintTug(ctx, f, r, F, b) {
     ctx.fillStyle = PLATE_COLORS.text;
     ctx.beginPath(); ctx.arc(ex, ey, Math.max(2, F.len(1.1)), 0, Math.PI * 2); ctx.fill();
   }
-  say(ctx, f.props.show?.fixedPm ? 'ONE LINE PER UNIT OF CHARGE FELT, ALL DRAWN AT ONE DISTANCE' : 'ONE LINE PER UNIT OF CHARGE FELT, 200 pm ACROSS', F.x(L.caption.x), F.y(L.caption.y), F.size(1.9, 6), { color: DIM, maxW: F.len(f.size.w - L.caption.x - 2) });
 }
 
 /** Subshell rows for each atom, lowest at the bottom, electrons as arrows; the outermost electron (the one a remover takes) is amber. */
@@ -225,8 +224,8 @@ function paintSizer(ctx, f, state, b) {
   const r = sizeRead(state, f.id);
   const x0 = 22;
   const w = f.size.w - x0 - 2;
-  if (!r.piece) { say(ctx, 'NO ATOM IN THE HOLDER', F.x(x0), F.y(13), F.size(2.6, 7), { color: DIM, maxW: F.len(w) }); return; }
-  if (f.props.measure && !r.measured) { say(ctx, 'NOT MEASURED YET', F.x(x0), F.y(13), F.size(2.6, 7), { color: DIM, maxW: F.len(w) }); return; }
+  if (!r.piece) return;
+  if (f.props.measure && !r.measured) return;
   if (r.radius == null) { say(ctx, 'NO MEASURED SIZE FOR THIS ION', F.x(x0), F.y(13), F.size(2.4, 6), { color: AMBER, maxW: F.len(w) }); return; }
   say(ctx, `RADIUS ${r.radius} pm`, F.x(x0), F.y(11.4), F.size(2.8, 7), { color: PHOS, weight: 700, maxW: F.len(w) });
   // A scale of picometres with the radius laid along it.
@@ -243,9 +242,9 @@ function paintStrip(ctx, f, state, b) {
   const F = frameOf(b);
   const r = stripRead(state, f.id);
   const x = 22;
-  if (!r.piece) { say(ctx, 'NO ATOM IN THE HOLDER', F.x(x), F.y(12), F.size(2.6, 7), { color: DIM, maxW: F.len(f.size.w - x - 2) }); return; }
+  if (!r.piece) return;
   say(ctx, `ELECTRONS REMOVED ${Math.max(0, r.charge)}`, F.x(x), F.y(11.6), F.size(2.6, 7), { color: DUST, maxW: F.len(f.size.w - x - 2) });
-  say(ctx, r.last != null ? `ENERGY NEEDED ${r.last} kJ/mol` : 'NOTHING REMOVED YET', F.x(x), F.y(15.4), F.size(2.6, 7), { color: r.last != null ? PHOS : DIM, weight: 700, maxW: F.len(f.size.w - x - 2) });
+  if (r.last != null) say(ctx, `ENERGY NEEDED ${r.last} kJ/mol`, F.x(x), F.y(15.4), F.size(2.6, 7), { color: PHOS, weight: 700, maxW: F.len(f.size.w - x - 2) });
 }
 
 function paintGain(ctx, f, state, b) {
@@ -253,8 +252,7 @@ function paintGain(ctx, f, state, b) {
   const r = gainRead(state, f.id);
   const x = 22;
   const maxW = F.len(f.size.w - x - 2);
-  if (!r.piece) { say(ctx, 'NO ATOM IN THE HOLDER', F.x(x), F.y(12), F.size(2.6, 7), { color: DIM, maxW }); return; }
-  if (r.last == null) { say(ctx, 'NOTHING MEASURED YET', F.x(x), F.y(12), F.size(2.6, 7), { color: DIM, maxW }); return; }
+  if (!r.piece || r.last == null) return;
   if (r.mode === 'pauling') {
     say(ctx, 'PULL ON SHARED ELECTRONS', F.x(x), F.y(11.6), F.size(2.4, 6.5), { color: DUST, maxW });
     say(ctx, r.last.toFixed(2), F.x(x), F.y(15.6), F.size(3, 7.5), { color: PHOS, weight: 700, maxW });
@@ -315,9 +313,7 @@ function paintShield(ctx, f, state, b) {
       ctx.arc(F.x(innerX), F.y(ey), Math.max(2.6, F.len(1.3)), 0, Math.PI * 2);
       ctx.fill();
     }
-    say(ctx, `${s} INNER e⁻ SHIELDING`, F.x(innerX), F.y(h - 5), F.size(2.1, 6), { align: 'center', color: '#7dd3fc', weight: 700 });
-  } else {
-    say(ctx, 'NO INNER ELECTRONS YET', F.x(innerX), F.y(h - 5), F.size(2.1, 6), { align: 'center', color: DIM });
+    say(ctx, `${s} INNER e⁻`, F.x(innerX), F.y(h - 5), F.size(2.1, 6), { align: 'center', color: '#7dd3fc', weight: 700 });
   }
 
   // Nucleus (+Z)

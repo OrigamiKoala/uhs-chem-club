@@ -389,7 +389,7 @@ function paintSizes(ctx, f, state, b) {
     const cx = b.x0 + (w * (cols - 0.5)) / cols;
     const n = shellsOf(g.sym);
     if (flat && guessPm > 0) drawShells(cx, (R * Math.min(guessPm, top * 1.15)) / top, n, true);
-    plateText(ctx, `${g.sym}  ${guessPm > 0 ? `${guessPm} pm?` : 'set the dial'}`, cx, b.y0 + h * 0.93, { size, align: 'center', base: 'middle', color: AMBER, maxW: w / cols - 4 });
+    plateText(ctx, `${g.sym}  ${guessPm > 0 ? `${guessPm} pm` : '?'}`, cx, b.y0 + h * 0.93, { size, align: 'center', base: 'middle', color: AMBER, maxW: w / cols - 4 });
   }
 }
 
@@ -504,8 +504,6 @@ function paintTester(ctx, f, state, b) {
   if (tested) {
     plateText(ctx, nameOf(held.props.sym), left + sc, b.y0 + 7 * sc, { size: Math.max(7, Math.round(2.0 * sc)), align: 'left', base: 'middle', color: PLATE_COLORS.dust, maxW: w - 2 * sc });
     plateText(ctx, TESTED_TEXT[tested] || '', left + sc, b.y0 + 10.6 * sc, { size: Math.max(8, Math.round(2.4 * sc)), weight: 700, align: 'left', base: 'middle', color: AMBER, maxW: w - 2 * sc });
-  } else {
-    plateText(ctx, held ? 'press the key' : 'no card', left + sc, b.y0 + 9 * sc, { size: Math.max(7, Math.round(2.2 * sc)), align: 'left', base: 'middle', color: PLATE_COLORS.dim, maxW: w - 2 * sc });
   }
   paintTesterWindow(ctx, f, state, b, testerSubject(f, state), testerScene);
 }

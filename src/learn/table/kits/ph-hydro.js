@@ -104,10 +104,7 @@ function paintHydro(ctx, f, state, b) {
   ctx.fillStyle = '#1c1a16'; ctx.fillRect(F.x(x), F.y(y), F.len(ww), F.len(wh));
   ctx.strokeStyle = STEEL; ctx.strokeRect(Math.round(F.x(x)) + 0.5, Math.round(F.y(y)) + 0.5, Math.round(F.len(ww)), Math.round(F.len(wh)));
   const size = F.size(2.1, 6.2);
-  if (!madeYet(f, state)) {
-    put(ctx, `Pour to make ${ion.word} ions`, F.x(w / 2), F.y(y + wh / 2), size, { color: DIM });
-    return;
-  }
+  if (!madeYet(f, state)) return;
   const clock = b.clock || 0;
   const sc = hydroScene(f, clock);
   const ink = inkOf(f);
@@ -128,13 +125,6 @@ function paintHydro(ctx, f, state, b) {
     const a = at(sc.flying.from); const c = at(sc.flying.to); const t = sc.flying.p;
     ball(ctx, F.x(a.x + (c.x - a.x) * t), F.y(a.y + (c.y - a.y) * t), Math.max(1, F.len(R * 0.34)), PROTON_INK, 'H⁺');
   }
-  let ly = y + wh + 2.8;
-  const N = roundN(hydroRarity(f)).toLocaleString('en-US');
-  const conc = `${p.c.toFixed(p.c < 0.1 ? 3 : 2)} M`;
-  put(ctx, `Sped up. Really, in ${conc} ${ion.word}:`, F.x(2), F.y(ly), F.size(2.0, 6), { align: 'left', color: DIM, maxW: F.len(ww) });
-  ly += 3.2;
-  const what = ion.role === 'base' ? 'holds a proton' : 'has lost its proton';
-  put(ctx, `1 ${ionText(ion.name)} in ${N} ${what} at any moment.`, F.x(2), F.y(ly), F.size(2.0, 6), { align: 'left', color: DIM, maxW: F.len(ww) });
 }
 
 const SPECIES_OF = f => {
@@ -151,7 +141,7 @@ registerFixture('phhydro', { bodies3d: true, paint: paintHydro, inkSpecies: SPEC
  * (e.g. 'Na⁺') a second ion that never reacts; `of` a mixing flask's id (the lens stays dark until its first pour).
  */
 export function hydroFixture(id, at, { ion, c, spectator = null, of = null, w = 84, wh = 16, label = 'Salt ion close-up' } = {}) {
-  const h = Math.round((WIN_TOP + wh + 12) * 10) / 10;
+  const h = Math.round((WIN_TOP + wh + 3.0) * 10) / 10;
   return {
     id, kind: 'phhydro', label, at: { ...at }, size: { w, h }, noRun: true,
     dials: { x: { min: 0, max: 1, step: 1, value: 0, label: 'View' } },

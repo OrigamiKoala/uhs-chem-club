@@ -67,15 +67,14 @@ export function paintReach(ctx, f, state, b) {
     q.curve.forEach((pt, i) => { const x = F.x(X(pt.r)); const y = F.y(yOf(pt, 1)); if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); });
     ctx.stroke(); ctx.lineWidth = 1;
     word(ctx, q.id, F.x(x1), F.y(gy0 + 1.6), F.size(2.6, 7), { align: 'right', color: PHOS, weight: 700 });
-    word(ctx, `NEAR THE NUCLEUS ${(q.inside * 100).toFixed(q.inside < 0.01 ? 2 : 1)}% OF THE TIME`, F.x(x0 + 0.5), F.y(gy1 + 1.9), small, { color: INK.amber, maxW: F.len(x1 - x0) });
+    word(ctx, `${(q.inside * 100).toFixed(q.inside < 0.01 ? 2 : 1)}% near nucleus`, F.x(x0 + 0.5), F.y(gy1 + 1.9), small, { color: INK.amber, maxW: F.len(x1 - x0) });
   });
-  word(ctx, 'HOW OFTEN FOUND ↑', F.x(4), F.y(top - 2.2), small, { color: INK.dim, maxW: F.len(w - 8) });
-  word(ctx, 'DISTANCE FROM THE NUCLEUS →', F.x(w - 2.5), F.y(h - 4.6), small, { align: 'right', color: INK.dim, maxW: F.len(w - 8) });
-  word(ctx, 'SHADED: INSIDE THE INNER ELECTRONS, DRAWN ×10', F.x(2), F.y(h - 2), small, { color: INK.dim, maxW: F.len(w - 3) });
+  word(ctx, 'Probability ↑', F.x(4), F.y(top - 2.2), small, { color: INK.dim, maxW: F.len(w - 8) });
+  word(ctx, 'Distance →', F.x(w - 2.5), F.y(h - 3.0), small, { align: 'right', color: INK.dim, maxW: F.len(w - 8) });
 }
 const PHOS = '#6f8f3f';
 
 /** The view: `pair` is the two subshells compared, ['4s', '3d'] or ['2s', '2p']. */
-export function reachView(id, at, { pair, w = 34, h = 44, label = 'Time near the nucleus (hydrogen shapes)' } = {}) {
+export function reachView(id, at, { pair, w = 34, h = 44, label = 'Time near the nucleus' } = {}) {
   return { id, kind: 'reach', label, at: { ...at }, size: { w, h }, noRun: true, dials: {}, props: { backdrop: true, pair: pair.slice() } };
 }

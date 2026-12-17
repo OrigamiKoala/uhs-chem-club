@@ -51,7 +51,7 @@ export const VOCABULARY = [
 export const BUILDS_ON = ['unit02/q6-filling', 'unit02/q2-photon'];
 
 /** Sodium for comparison (stage 6): its shells and its three first ionization energies, kJ/mol, removed one at a time with a dial. */
-const NA_PEEL = peelFixture('na', { x: 42, y: 46 }, { sym: 'Na', name: 'Sodium', shells: [2, 8, 1], ie: [496, 4562, 6910], label: 'Sodium, for comparison' });
+const NA_PEEL = peelFixture('na', { x: 37, y: 54 }, { sym: 'Na', name: 'Sodium', shells: [2, 8, 1], ie: [496, 4562, 6910], label: 'Sodium, for comparison', size: { w: 66, h: 40 } });
 
 const SPEAKER = 'Vess';
 
@@ -66,7 +66,7 @@ export function toolNoteFor() { return null; }
    ------------------------------------------------------------------ */
 
 const widget = { type: 'table', label: 'The bench' };
-const CH = { x: 57, y: 25 };
+const CH = { x: 57, y: 41 };
 const CHAMBER = 'ch';
 const SLOT = `slot:${CHAMBER}.spec`;
 
@@ -94,15 +94,22 @@ export const STAGES = [
     prompt: 'Light just strong enough to remove an electron shines on lithium: how many of its three electrons leave?',
     widget,
     table: pesTable({
-      pieces: [],
-      fixtures: [],
+      bounds: { w: 108, h: 72 },
+      recorder: { at: { x: 101, y: 46 }, size: { w: 5, h: 3.4 } },
+      layout: 'as-drawn',
+      pieces: [{ ...specimen('p_li', 'LITHIUM', 'Li', { x: 54, y: 38 }, { note: '3 protons' }), fixed: true }],
+      fixtures: [plaqueFixture('p_info', 'Lithium', { x: 54, y: 14 }, [
+        'Protons: 3',
+        'Inner shell: 2 electrons',
+        'Outer shell: 1 electron'
+      ], { w: 96 })],
       zones: {},
       prediction: {
-        slot: { id: 'predict', label: 'My prediction', at: { x: 75, y: 22 }, size: { w: 30, h: 14 } },
+        slot: { id: 'predict', label: 'My prediction', at: { x: 20, y: 58 }, size: { w: 28, h: 12 } },
         tokens: [
-          { id: 'all', label: 'All three', at: { x: 38, y: 48 }, r: 7 },
-          { id: 'two', label: 'Two', at: { x: 75, y: 48 }, r: 7 },
-          { id: 'one', label: 'Just one', at: { x: 112, y: 48 }, r: 7 }
+          { id: 'all', label: 'All three', at: { x: 50, y: 60 }, r: 6 },
+          { id: 'two', label: 'Two', at: { x: 70, y: 60 }, r: 6 },
+          { id: 'one', label: 'Just one', at: { x: 90, y: 60 }, r: 6 }
         ]
       }
     }),
@@ -128,7 +135,7 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 2 */
   (() => {
-    const ch = chamber(CHAMBER, CH, ['a'], { energyDial: true, rings: true });
+    const ch = chamber(CHAMBER, CH, ['a'], { energyDial: true, rings: true, h: 66 });
     return {
       title: 'The Weakest Light',
       briefing: {
@@ -143,8 +150,10 @@ export const STAGES = [
       },
       widget,
       table: pesTable({
+        bounds: { w: 148, h: 82 },
+        layout: 'as-drawn',
         pieces: [specimen('a', 'LITHIUM', 'Li', { x: 0, y: 0 }, { zone: SLOT })],
-        fixtures: [ch.fixture, ionizeView('atom', { x: 131, y: 25 }, { of: CHAMBER })],
+        fixtures: [ch.fixture, ionizeView('atom', { x: 130, y: 41 }, { of: CHAMBER, h: 66 })],
         zones: { slots: ch.slots }
       }),
       hints: [
@@ -178,7 +187,7 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 3 */
   (() => {
-    const ch = chamber(CHAMBER, CH, ['x'], { axisLabel: 'BINDING ENERGY, MJ/mol' });
+    const ch = chamber(CHAMBER, CH, ['x'], { axisLabel: 'BINDING ENERGY, MJ/mol', h: 66 });
     return {
       title: 'Name the Specimen',
       briefing: {
@@ -188,12 +197,14 @@ export const STAGES = [
       prompt: 'Which atom gives the sealed specimen\'s spectrum?',
       widget,
       table: pesTable({
+        bounds: { w: 150, h: 82 },
+        layout: 'as-drawn',
         pieces: [specimen('x', 'SEALED SPECIMEN', 'O', { x: 0, y: 0 }, { zone: SLOT })],
-        fixtures: [ch.fixture, buildFixture('build', { x: 130.5, y: 25 }, { max: 13, label: 'Build an atom' })],
+        fixtures: [ch.fixture, buildFixture('build', { x: 131, y: 41 }, { max: 13, label: 'Build an atom', size: { w: 36, h: 66 } })],
         zones: { slots: ch.slots }
       }),
       hints: [
-        'Press "Fire Light" to record the spectrum, then set the Protons and Electrons dials of "Build an atom".',
+        'Press "Fire Light" to record the spectrum, then set the Protons and Electrons dials.',
         'Count the electrons in each peak on the strip.',
         'Every electron of the atom is in one of the peaks, and a neutral atom has as many protons as electrons.'
       ],
@@ -217,15 +228,17 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 4 */
   (() => {
-    const ch = chamber(CHAMBER, { x: CH.x, y: CH.y - 1 }, ['o', 'f', 'n'], { axisLabel: 'BINDING ENERGY, MJ/mol', h: 38 });
+    const ch = chamber(CHAMBER, { x: 57, y: 26 }, ['o', 'f', 'n'], { axisLabel: 'BINDING ENERGY, MJ/mol', h: 46 });
     return {
       title: 'Oxygen, Fluorine, Neon',
       prompt: 'What is the order of the three atoms from the lowest binding energy of their innermost electrons to the highest?',
       widget,
       table: pesTable({
+        bounds: { w: 150, h: 82 },
+        layout: 'as-drawn',
         pieces: [specimen('o', 'OXYGEN', 'O', { x: 0, y: 0 }, { note: '8 protons' }), specimen('f', 'FLUORINE', 'F', { x: 0, y: 0 }, { note: '9 protons' }), specimen('n', 'NEON', 'Ne', { x: 0, y: 0 }, { note: '10 protons' })],
-        fixtures: [ch.fixture, ionizeView('atom', { x: 131, y: 40 }, { of: CHAMBER, pull: true })],
-        zones: { slots: ch.slots, rail: { id: 'rail', at: { x: 62, y: 54 }, size: { w: 84, h: 12 }, first: 'Lowest binding energy', last: 'Highest binding energy', items: ['o', 'f', 'n'], start: ['n', 'o', 'f'] } }
+        fixtures: [ch.fixture, ionizeView('atom', { x: 131, y: 38 }, { of: CHAMBER, pull: true, h: 68 })],
+        zones: { slots: ch.slots, rail: { id: 'rail', at: { x: 57, y: 66 }, size: { w: 108, h: 16 }, first: 'Lowest binding energy', last: 'Highest binding energy', items: ['o', 'f', 'n'], start: ['n', 'o', 'f'] } }
       }),
       hints: [
         'Put each specimen in the holder in turn and press "Fire Light".',
@@ -256,14 +269,16 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 5 */
   (() => {
-    const ch = chamber(CHAMBER, CH, ['c'], { axisLabel: 'BINDING ENERGY, MJ/mol' });
+    const ch = chamber(CHAMBER, CH, ['c'], { axisLabel: 'BINDING ENERGY, MJ/mol', h: 66 });
     return {
       title: 'The Sealed Specimen\'s Subshells',
       prompt: 'What electron configuration does this sealed specimen\'s spectrum show?',
       widget,
       table: pesTable({
+        bounds: { w: 150, h: 82 },
+        layout: 'as-drawn',
         pieces: [specimen('c', 'SEALED SPECIMEN', 'N', { x: 0, y: 0 }, { zone: SLOT })],
-        fixtures: [ch.fixture, writerFixture('write', { x: 130.5, y: 26 }, { label: 'Electrons in each subshell' })],
+        fixtures: [ch.fixture, writerFixture('write', { x: 131, y: 41 }, { label: 'Electrons in each subshell' })],
         zones: { slots: ch.slots }
       }),
       hints: [
@@ -289,18 +304,18 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 6 */
   (() => {
-    const plate = plaqueFixture('plate', 'Energy to remove each electron in turn', { x: 42, y: 13 }, [
+    const plate = plaqueFixture('plate', 'Energy to remove each electron in turn', { x: 37, y: 17 }, [
       'First: 738 kJ/mol',
       'Second: 1451 kJ/mol',
       'Third: 7733 kJ/mol',
       'Fourth: 10543 kJ/mol'
     ], { w: 66 });
-    const chart = ieBarsFixture('bars', 'Energy per Electron', { x: 112, y: 26 }, [
+    const chart = ieBarsFixture('bars', 'Energy per Electron', { x: 106, y: 39 }, [
       { label: '1st', value: 738 },
       { label: '2nd', value: 1451 },
       { label: '3rd', value: 7733 },
       { label: '4th', value: 10543 }
-    ], { w: 56, h: 38 });
+    ], { w: 62, h: 68 });
     return {
       title: 'Counting Outer Electrons',
       briefing: {
@@ -311,7 +326,7 @@ export const STAGES = [
       prompt: 'How many electrons are in this atom\'s outer shell?',
       entry: { id: 'ans', label: 'Outer-shell electrons', unit: '' },
       widget,
-      table: pesTable({ pieces: [], fixtures: [plate, chart, NA_PEEL], zones: {} }),
+      table: pesTable({ bounds: { w: 140, h: 78 }, layout: 'as-drawn', pieces: [], fixtures: [plate, chart, NA_PEEL], zones: {} }),
       hints: [
         'The plate lists the energy needed to remove the first four electrons, one after another; sodium below shows where each electron comes from.',
         'Compare each energy with the one before it.',
@@ -333,25 +348,25 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 7 */
   (() => {
-    const plate = plaqueFixture('plate', 'Element X: successive ionization energies', { x: 42, y: 26 }, [
+    const plate = plaqueFixture('plate', 'Element X: successive ionization energies', { x: 35, y: 36 }, [
       '$\\text{IE}_1$: 578 kJ/mol',
       '$\\text{IE}_2$: 1817 kJ/mol',
       '$\\text{IE}_3$: 2745 kJ/mol',
       '$\\text{IE}_4$: 11,577 kJ/mol'
-    ], { w: 66 });
-    const chart = ieBarsFixture('bars', 'Energy per Electron', { x: 112, y: 26 }, [
+    ], { w: 62 });
+    const chart = ieBarsFixture('bars', 'Energy per Electron', { x: 99, y: 36 }, [
       { label: '1st', value: 578 },
       { label: '2nd', value: 1817 },
       { label: '3rd', value: 2745 },
       { label: '4th', value: 11577 }
-    ], { w: 56, h: 38 });
+    ], { w: 60, h: 62 });
     return {
       id: 's7-ie-group',
       title: 'Group From Ionization Energies',
       prompt: 'Which periodic table group (1, 2, 13, or 14) does element X belong to?',
       entry: { id: 'grp', label: 'Group', unit: '' },
       widget,
-      table: pesTable({ pieces: [], fixtures: [plate, chart], zones: {} }),
+      table: pesTable({ bounds: { w: 132, h: 72 }, layout: 'as-drawn', pieces: [], fixtures: [plate, chart], zones: {} }),
       hints: [
         'Find where the largest jump in ionization energy occurs on the plate and bar chart.',
         'Count how many outer-shell electrons are removed before that core jump.',

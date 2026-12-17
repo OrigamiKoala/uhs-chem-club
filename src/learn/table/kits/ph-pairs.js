@@ -169,9 +169,7 @@ function paintPairs(ctx, f, state, b) {
   let ly = y + wh + 2.8;
   if (p.mode === 'swap') {
     const sc = paintSwap(ctx, F, f, x, y, ww, wh, clock);
-    put(ctx, `In view now: H₃O⁺ ${sc.h3o}   OH⁻ ${sc.oh}`, F.x(w - 2), F.y(ly), size, { align: 'right', color: TEXT, weight: 700 });
-    ly += 3.6;
-    put(ctx, `Sped up and crowded. Real pure water at 25 °C: 1 molecule in ${sci(pairRarity(), 2)} is H₃O⁺.`, F.x(2), F.y(ly), F.size(2.0, 6), { align: 'left', color: DIM, maxW: F.len(ww) });
+    put(ctx, `H₃O⁺ ${sc.h3o}   OH⁻ ${sc.oh}`, F.x(w - 2), F.y(ly), size, { align: 'right', color: TEXT, weight: 700 });
     return;
   }
   const r = paintCount(ctx, F, f, state, x, y, ww, wh, clock);
@@ -179,9 +177,6 @@ function paintPairs(ctx, f, state, b) {
   if (p.acid) parts.push(`H₃O⁺ from acid ${r.acid}`);
   parts.push(`H₃O⁺ from water ${r.water}`, `OH⁻ ${r.oh}`);
   put(ctx, ionText(parts.join('   ')), F.x(2), F.y(ly), size, { align: 'left', color: TEXT, weight: 700, maxW: F.len(ww) });
-  ly += 3.6;
-  const under = p.acid && r.acid === 0 && r.acidC > 0 ? ' Acid’s H₃O⁺: under one sphere.' : '';
-  put(ctx, `One sphere: ${sci(r.unit, 1)} mol/L. Water molecules not drawn.${under}`, F.x(2), F.y(ly), F.size(2.0, 6), { align: 'left', color: DIM, maxW: F.len(ww) });
 }
 
 /** The 3D glass names each ink's species and keeps the tints (two kinds of H₃O⁺ by where they came from). */
@@ -201,7 +196,7 @@ registerFixture('phpairs', {
  * and `acid` (whether the acid's own H₃O⁺ has a key). Height of the window `wh`.
  */
 export function pairsFixture(id, at, { mode = 'swap', of = null, unit = 1e-8, acid = false, w = 64, wh = 18, label = 'Water close-up' } = {}) {
-  const h = Math.round((WIN_TOP + wh + 9.5) * 10) / 10;
+  const h = Math.round((WIN_TOP + wh + 6.0) * 10) / 10;
   return {
     id, kind: 'phpairs', label, at: { ...at }, size: { w, h }, noRun: true,
     dials: { x: { min: 0, max: 1, step: 1, value: 0, label: 'View' } },

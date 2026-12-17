@@ -117,6 +117,8 @@ export { behaviourOf };
    middle, the scratch corner bottom left.
    ------------------------------------------------------------------ */
 
+const fit = (w, h) => ({ bounds: { w, h }, recorder: { at: { x: w - 0.5, y: h - 0.5 }, size: { w: 1, h: 1 } } });
+
 const NAMES = { proton: 'Proton', neutron: 'Neutron', electron: 'Electron' };
 const SPECK = { proton: 'Particle', neutron: 'Particle', electron: 'Outer' };
 
@@ -179,14 +181,15 @@ export const STAGES = [
     prompt: 'Which picture of the atom do you expect the experiment to support?',
     widget: { type: 'table', label: 'The bench' },
     table: atomTable({
+      ...fit(82, 50),
       pieces: [
         // The wrong model most players arrive with is a soft atom with its + spread evenly through it, so it is a card.
-        { id: 'solid', kind: 'model', label: 'Solid ball', at: { x: 22, y: 20 }, props: { model: 'solid' } },
-        { id: 'even', kind: 'model', label: 'Mass spread thinly through it', at: { x: 52, y: 20 }, props: { model: 'spread' } },
-        { id: 'core', kind: 'model', label: 'Small heavy center, mostly empty', at: { x: 82, y: 20 }, props: { model: 'core' } }
+        { id: 'solid', kind: 'model', label: 'Solid ball', at: { x: 15, y: 12 }, props: { model: 'solid' } },
+        { id: 'even', kind: 'model', label: 'Mass spread thinly through it', at: { x: 41, y: 12 }, props: { model: 'spread' } },
+        { id: 'core', kind: 'model', label: 'Small heavy center, mostly empty', at: { x: 67, y: 12 }, props: { model: 'core' } }
       ],
       zones: {
-        slots: [{ id: 'model', label: 'My prediction', at: { x: 52, y: 44 }, size: { w: 28, h: 18 } }]
+        slots: [{ id: 'model', label: 'My prediction', at: { x: 41, y: 34 }, size: { w: 34, h: 18 } }]
       }
     }),
     hints: [
@@ -222,21 +225,22 @@ export const STAGES = [
     },
     widget: { type: 'table', label: 'The bench' },
     table: atomTable({
+      ...fit(104, 58),
       pieces: [
         // Three detectors, one at every angle the beam is read at: nothing to carry about the table.
-        { id: 'detBack', kind: 'detector', label: 'Back', at: { x: 28, y: 36 }, fixed: true },
-        { id: 'detSide', kind: 'detector', label: 'Side', at: { x: 62, y: 15 }, fixed: true },
-        { id: 'detAhead', kind: 'detector', label: 'Ahead', at: { x: 64, y: 29 }, fixed: true },
-        { id: 'solid', kind: 'model', label: 'Solid ball', at: { x: 16, y: 54 }, props: { model: 'solid' } },
-        { id: 'even', kind: 'model', label: 'Mass spread thinly through it', at: { x: 40, y: 54 }, props: { model: 'spread' } },
-        { id: 'core', kind: 'model', label: 'Small heavy center, mostly empty', at: { x: 64, y: 54 }, props: { model: 'core' } }
+        { id: 'detBack', kind: 'detector', label: 'Back', at: { x: 27, y: 31 }, fixed: true },
+        { id: 'detSide', kind: 'detector', label: 'Side', at: { x: 61, y: 10 }, fixed: true },
+        { id: 'detAhead', kind: 'detector', label: 'Ahead', at: { x: 63, y: 24 }, fixed: true },
+        { id: 'solid', kind: 'model', label: 'Solid ball', at: { x: 14, y: 49 }, props: { model: 'solid' } },
+        { id: 'even', kind: 'model', label: 'Mass spread thinly through it', at: { x: 37, y: 49 }, props: { model: 'spread' } },
+        { id: 'core', kind: 'model', label: 'Small heavy center, mostly empty', at: { x: 60, y: 49 }, props: { model: 'core' } }
       ],
       zones: {
-        slots: [{ id: 'model', label: 'Fits the particles', at: { x: 98, y: 40 }, size: { w: 28, h: 20 } }]
+        slots: [{ id: 'model', label: 'Fits the particles', at: { x: 88, y: 34 }, size: { w: 28, h: 24 } }]
       },
       fixtures: [{
-        id: 'beam', kind: 'beam', label: 'Beam and foil', runLabel: 'Fire Beam', at: { x: 38, y: 26 }, size: { w: 68, h: 38 },
-        props: { specimen: 'a', detectors: BEAM_DETECTORS, quiet: true, source: { x: 10, y: 26 }, foil: { x: 46, y: 26 } }
+        id: 'beam', kind: 'beam', label: 'Beam and foil', runLabel: 'Fire Beam', at: { x: 37, y: 21 }, size: { w: 68, h: 36 },
+        props: { specimen: 'a', detectors: BEAM_DETECTORS, quiet: true, source: { x: 9, y: 21 }, foil: { x: 45, y: 21 } }
       }]
     }),
     hints: [
@@ -278,16 +282,17 @@ export const STAGES = [
     prompt: 'Which particles from the nucleus are protons and which are neutrons?',
     widget: { type: 'table', label: 'The bench' },
     table: atomTable({
-      pieces: SPECK_ORDER.map((charge, i) => ({ id: `sp${i + 1}`, kind: 'speck', label: 'Particle', at: { x: 18 + i * 15, y: 7 }, props: { charge } })),
+      ...fit(106, 60),
+      pieces: SPECK_ORDER.map((charge, i) => ({ id: `sp${i + 1}`, kind: 'speck', label: 'Particle', at: { x: 13 + i * 16, y: 6 }, props: { charge } })),
       zones: {
         trays: [
-          trayAt('bed', 'Bed', 60, 29, 50, 10),
-          trayAt('bends', 'Proton (charge +1)', 29, 57, 50, 12),
-          trayAt('straight', 'Neutron (no charge)', 91, 57, 50, 12)
+          trayAt('bed', 'Bed', 53, 27, 56, 10),
+          trayAt('bends', 'Proton (charge +1)', 27, 52, 48, 14),
+          trayAt('straight', 'Neutron (no charge)', 79, 52, 48, 14)
         ]
       },
       fixtures: [{
-        id: 'field', kind: 'field', label: 'Charged plates', runLabel: 'Switch On', at: { x: 60, y: 30 }, size: { w: 84, h: 34 },
+        id: 'field', kind: 'field', label: 'Charged plates', runLabel: 'Switch On', at: { x: 53, y: 28 }, size: { w: 94, h: 32 },
         props: { backdrop: true, bed: 'tray:bed' }
       }]
     }),
@@ -324,20 +329,19 @@ export const STAGES = [
     prompt: 'Add electrons to Sample D until its charge reads zero.',
     widget: { type: 'table', label: 'The bench' },
     table: atomTable({
-      // Sample D stands in the middle of the bench, the electrons wait along the top, and the charge meter reads from the
-      // bottom left. Electrons are dragged straight onto the atom and come to rest on rings round its middle; the
-      // rings are not named here (that is stage 5's discovery), they are only where an electron comes to rest.
+      ...fit(108, 62),
+      // Sample D stands on the right, the electrons wait along the top, and the charge meter reads on the left.
       pieces: [
-        nucleus('nuc', 'SAMPLE D', 60, 36, 8, 8),
+        nucleus('nuc', 'SAMPLE D', 76, 39, 8, 8),
         ...electrons('e', 10, 'tray:src')
       ],
       zones: {
         trays: [
-          trayAt('src', 'Electrons', 60, 10.5, 102, 11, 10),
-          orbitAt('atom', 60, 36, 44, 44, [2, 8], [12, 17])
+          trayAt('src', 'Electrons', 54, 10.5, 102, 11, 10),
+          orbitAt('atom', 76, 39, 42, 42, [2, 8], [12, 17])
         ]
       },
-      fixtures: [needleFixture(['tray:atom'], 'nuc', { x: 18, y: 50 }, 10, { w: 30, h: 18 })]
+      fixtures: [needleFixture(['tray:atom'], 'nuc', { x: 24, y: 39 }, 10, { w: 40, h: 26 })]
     }),
     hints: [
       'Drag electrons from the tray onto Sample D and watch the charge meter.',
@@ -368,19 +372,20 @@ export const STAGES = [
     prompt: 'How are the 11 electrons of Sample D arranged in its shells?',
     widget: { type: 'table', label: 'The bench' },
     table: atomTable({
+      ...fit(118, 66),
       pieces: [
-        nucleus('nuc', 'SAMPLE D', 60, 39, 11, 12),
-        { ...specimen('r1', 'SAMPLE A', 16, 26, { p: 2, n: 2, rings: [2], maxRings: 3 }), fixed: true },
-        { ...specimen('r2', 'SAMPLE B', 16, 48, { p: 10, n: 10, rings: [2, 8], maxRings: 3 }), fixed: true },
-        { ...specimen('r3', 'SAMPLE C', 104, 38, { p: 13, n: 14, rings: [2, 8, 3], maxRings: 3 }), fixed: true },
+        nucleus('nuc', 'SAMPLE D', 59, 41, 11, 12),
+        { ...specimen('r1', 'SAMPLE A', 16, 29, { p: 2, n: 2, rings: [2], maxRings: 3 }), fixed: true },
+        { ...specimen('r2', 'SAMPLE B', 16, 51, { p: 10, n: 10, rings: [2, 8], maxRings: 3 }), fixed: true },
+        { ...specimen('r3', 'SAMPLE C', 102, 40, { p: 13, n: 14, rings: [2, 8, 3], maxRings: 3 }), fixed: true },
         ...electrons('e', 11, 'tray:src')
       ],
       zones: {
         trays: [
-          trayAt('src', 'Electrons', 60, 10.5, 112, 11, 11),
-          shellOrbit('sh1', 60, 39, 12, 2, 0),
-          shellOrbit('sh2', 60, 39, 17, 8, 1),
-          shellOrbit('sh3', 60, 39, 22, 8, 2)
+          trayAt('src', 'Electrons', 59, 10.5, 112, 11, 11),
+          shellOrbit('sh1', 59, 41, 12, 2, 0),
+          shellOrbit('sh2', 59, 41, 17, 8, 1),
+          shellOrbit('sh3', 59, 41, 22, 8, 2)
         ]
       }
     }),
@@ -426,24 +431,25 @@ export const STAGES = [
     prompt: 'What does each sample do in the electron transfer test?',
     widget: { type: 'table', label: 'The bench' },
     table: atomTable({
+      ...fit(112, 60),
       pieces: [
-        specimen('s1', 'SAMPLE A', 12, 12, { p: 3, n: 4, rings: [2, 1] }),
-        specimen('s2', 'SAMPLE B', 32, 12, { p: 17, n: 18, rings: [2, 8, 7] }),
-        specimen('s3', 'SAMPLE C', 52, 12, { p: 10, n: 10, rings: [2, 8] }),
-        specimen('s4', 'SAMPLE D', 72, 12, { p: 19, n: 20, rings: [2, 8, 8, 1] }),
-        specimen('s5', 'SAMPLE E', 92, 12, { p: 9, n: 10, rings: [2, 7] })
+        specimen('s1', 'SAMPLE A', 12, 10, { p: 3, n: 4, rings: [2, 1] }),
+        specimen('s2', 'SAMPLE B', 34, 10, { p: 17, n: 18, rings: [2, 8, 7] }),
+        specimen('s3', 'SAMPLE C', 56, 10, { p: 10, n: 10, rings: [2, 8] }),
+        specimen('s4', 'SAMPLE D', 78, 10, { p: 19, n: 20, rings: [2, 8, 8, 1] }),
+        specimen('s5', 'SAMPLE E', 100, 10, { p: 9, n: 10, rings: [2, 7] })
       ],
       zones: {
-        slots: [{ id: 'tester', label: 'Test slot', at: { x: 11, y: 53 } }],
+        slots: [{ id: 'tester', label: 'Test slot', at: { x: 11, y: 50 } }],
         trays: [
-          specimenTray('gives', 'Loses an electron', 21, 34, 38, 14),
-          specimenTray('takes', 'Gains an electron', 60, 34, 38, 14),
-          specimenTray('inert', 'No change', 99, 34, 38, 14)
+          specimenTray('gives', 'Loses an electron', 20, 31, 34, 15),
+          specimenTray('takes', 'Gains an electron', 56, 31, 34, 15),
+          specimenTray('inert', 'No change', 92, 31, 34, 15)
         ]
       },
       fixtures: [{
-        id: 'tester', kind: 'tester', label: 'Electron transfer test', runLabel: 'Run Test', at: { x: 70.5, y: 52.5 }, size: { w: 97, h: 22 },
-        props: { slot: 'tester', runRect: testerRunRect(97, 22) }
+        id: 'tester', kind: 'tester', label: 'Electron transfer test', runLabel: 'Run Test', at: { x: 66.5, y: 50 }, size: { w: 87, h: 20 },
+        props: { slot: 'tester', runRect: testerRunRect(87, 20) }
       }]
     }),
     hints: [
@@ -483,19 +489,20 @@ export const STAGES = [
     prompt: 'Which samples are the same element as Sample A?',
     widget: { type: 'table', label: 'The bench' },
     table: atomTable({
+      ...fit(104, 56),
       pieces: [
-        { ...specimen('sa', 'SAMPLE A', 12, 12, { p: 6, n: 6, rings: [2, 4], counts: true }), fixed: true },
-        specimen('sb', 'SAMPLE B', 34, 12, { p: 6, n: 7, rings: [2, 4], counts: true }),
-        specimen('sc', 'SAMPLE C', 56, 12, { p: 7, n: 6, rings: [2, 5], counts: true }),
+        { ...specimen('sa', 'SAMPLE A', 12, 11, { p: 6, n: 6, rings: [2, 4], counts: true }), fixed: true },
+        specimen('sb', 'SAMPLE B', 32, 11, { p: 6, n: 7, rings: [2, 4], counts: true }),
+        specimen('sc', 'SAMPLE C', 52, 11, { p: 7, n: 6, rings: [2, 5], counts: true }),
         // The same total as Sample C, and a different element: mass cannot sort these.
-        specimen('sd', 'SAMPLE D', 78, 12, { p: 5, n: 8, rings: [2, 3], counts: true }),
+        specimen('sd', 'SAMPLE D', 72, 11, { p: 5, n: 8, rings: [2, 3], counts: true }),
         // Heavier than Sample A and still its element.
-        specimen('se', 'SAMPLE E', 100, 12, { p: 6, n: 8, rings: [2, 4], counts: true })
+        specimen('se', 'SAMPLE E', 92, 11, { p: 6, n: 8, rings: [2, 4], counts: true })
       ],
       zones: {
         trays: [
-          specimenTray('same', 'Same element as Sample A', 30, 38, 44),
-          specimenTray('other', 'A different element', 82, 38, 44)
+          specimenTray('same', 'Same element as Sample A', 27, 40, 48, 26),
+          specimenTray('other', 'A different element', 77, 40, 48, 26)
         ]
       }
     }),

@@ -316,15 +316,12 @@ function paintTitrator(ctx, f, state, b) {
   const lx = 24.5;
   const maxW = F.len(22.5);
   const strength = p.mode === 'perm' ? p.perm.mn.M : p.sys.base.M;
-  say(ctx, 'Burette', F.x(lx), F.y(6.2), small, { color: DIM, maxW });
   say(ctx, `${strength.toFixed(3)} M ${p.baseName}`, F.x(lx), F.y(9.4), F.size(2.2, 6.5), { color: DUST, weight: 700, maxW });
   say(ctx, 'Added', F.x(lx), F.y(14.6), small, { color: DIM, maxW });
   say(ctx, `${r.vMl.toFixed(1)} mL`, F.x(lx), F.y(18.2), F.size(3.2, 7.5), { color: AMBER, weight: 700, maxW });
 
-  if (p.mouth) say(ctx, 'Indicator', F.x(36.5), F.y(30.4), small, { align: 'center', color: DIM });
-
   const flaskMl = p.mode === 'perm' ? p.perm.fe.mL : p.sys.acid.mL;
-  say(ctx, `Flask: ${flaskMl.toFixed(1)} mL ${p.acidName}`, F.x(2.2), F.y(51.8), F.size(2.1, 6.2), { color: DUST, weight: 700, maxW: F.len(44) });
+  say(ctx, `${flaskMl.toFixed(1)} mL ${p.acidName}`, F.x(2.2), F.y(51.8), F.size(2.1, 6.2), { color: DUST, weight: 700, maxW: F.len(44) });
   const colorLabel = r.colour === 'colourless' ? 'colorless' : r.colour;
   say(ctx, colorLabel, F.x(2.2), F.y(54.8), F.size(2.2, 6.2), { color: ink, weight: 700 });
 
@@ -381,13 +378,12 @@ function paintTitrator(ctx, f, state, b) {
         disc(ctx, F, o.x, o.y, COLD, m.a, m.b);
       });
     }
-    const foot = wy + wh - 2.6;
     if (p.dye) {
-      say(ctx, r.indicator ? `${INDICATORS[r.indicator]?.name || 'Indicator'} (zoom)` : 'Add indicator to flask', F.x(wx + 1.6), F.y(wy + 31.0), F.size(1.9, 5.8), { color: DUST, weight: 700 });
-      if (r.indicator) dyeRow(ctx, F, p, r, wx + 1, wy + 37.2, ww - 2, b.clock);
+      if (r.indicator) {
+        say(ctx, INDICATORS[r.indicator]?.name || 'Indicator', F.x(wx + 1.6), F.y(wy + 31.0), F.size(1.9, 5.8), { color: DUST, weight: 700 });
+        dyeRow(ctx, F, p, r, wx + 1, wy + 37.2, ww - 2, b.clock);
+      }
     }
-    if (p.amounts === false) say(ctx, 'Close-up of ions', F.x(wx + 1.6), F.y(foot), F.size(1.8, 5.6), { color: DIM });
-    else if (p.scale) say(ctx, `1 circle = ${p.unit} mol`, F.x(wx + 1.6), F.y(foot), F.size(1.8, 5.6), { color: DIM });
     water(ctx, F, wx + ww - 9.4, wy + 16.2);
     say(ctx, 'water', F.x(wx + ww - 1.6), F.y(wy + 16.6), F.size(1.8, 5.6), { align: 'right', color: DIM });
   }

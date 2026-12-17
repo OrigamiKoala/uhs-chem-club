@@ -419,9 +419,6 @@ function paintAssay(ctx, f, state, b) {
   const xOf = m => b.x0 + 3 * sc + ((m - ruler.min) / (ruler.max - ruler.min)) * (w - 6 * sc);
   const beamY = b.y0 + h * 0.66;
   const size = Math.max(8, Math.round(2.3 * sc));
-  if (!read.sample) {
-    plateText(ctx, 'chute empty', b.x0 + 2 * sc, b.y0 + h * 0.36, { size, color: PLATE_COLORS.dim });
-  }
   // The fulcrum rides with the knob while the hand drags it (`glide.js`); the beam tips by the setting's moment.
   const px = read.beam ? xOf(gliding(f, 'pivot') ?? read.pivot) : (b.x0 + b.x1) / 2;
   const span = ruler.max - ruler.min;
@@ -484,10 +481,7 @@ function paintCoder(ctx, f, state, b) {
   const sample = sampleIn(state, state.fixtures[f.props.assay].props.slot);
   const read = sample?.props.read || {};
   const bins = binsOf(sample);
-  if (!sample || !sample.props.poured) {
-    plateText(ctx, 'nothing tipped', b.x0 + 2 * sc, b.y0 + 12 * sc, { size, color: PLATE_COLORS.dim });
-    return;
-  }
+  if (!sample || !sample.props.poured) return;
   bins.forEach((bn, i) => {
     const code = read[i];
     plateText(ctx, code ? `bin ${i + 1}: ${code}` : `bin ${i + 1}`, b.x0 + 2 * sc, b.y0 + (11.4 + i * 3.2) * sc, { size, weight: code ? 700 : 500, color: code ? PLATE_COLORS.phosphor : PLATE_COLORS.dim });
@@ -939,20 +933,27 @@ const pan = (id, label, at, extra = {}) => ({ id, label, at, size: { w: 30, h: 2
  * end of its beam with the reference crate fixed in the left one, and the drum between them that pours into the
  * right one (`steps` is how much one pour gesture moves, by what is poured).
  */
-export function balanceTable({ unit, counters = null, refCrate, drum, steps, capacity, balanceAt = { x: 75, y: 16 }, balanceW = 130, extra = {} }) {
+export function balanceTable({
+  unit, counters = null, refCrate, drum, steps, capacity,
+  balanceAt = { x: 75, y: 16 }, balanceW = 130, balanceH = 28,
+  pansY = PANS_Y, panSize = { w: 30, h: 24 }, drumW = 34,
+  bounds = null, extra = {}
+}) {
+  const bSpec = bounds ? { bounds, recorder: { at: { x: bounds.w - 0.5, y: bounds.h - 0.5 }, size: { w: 1, h: 1 } } } : {};
   return massTable({
+    ...bSpec,
     pieces: [{ ...refCrate, fixed: true, zone: 'container:pan-l' }, ...(extra.pieces || [])],
     zones: {
       containers: [
-        pan('pan-l', refCrate.props.sealed ? 'Crate pan' : 'Reference pan', { x: balanceAt.x - balanceW * 0.34, y: PANS_Y }),
-        pan('pan-r', 'Pour pan', { x: balanceAt.x + balanceW * 0.34, y: PANS_Y }, { capacity }),
-        { id: 'drum', label: drum.label, at: { x: balanceAt.x, y: PANS_Y }, size: { w: 34, h: 24 }, capacity: drum.amount, contents: { [drum.what]: drum.amount } }
+        pan('pan-l', refCrate.props.sealed ? 'Crate pan' : 'Reference pan', { x: balanceAt.x - balanceW * 0.34, y: pansY }, { size: panSize }),
+        pan('pan-r', 'Pour pan', { x: balanceAt.x + balanceW * 0.34, y: pansY }, { size: panSize, capacity }),
+        { id: 'drum', label: drum.label, at: { x: balanceAt.x, y: pansY }, size: { w: drumW, h: panSize.h }, capacity: drum.amount, contents: { [drum.what]: drum.amount } }
       ],
       ...(extra.zones || {})
     },
     fixtures: [
       {
-        id: 'balance', kind: 'balance', label: 'Balance', at: balanceAt, size: { w: balanceW, h: 28 }, noRun: true,
+        id: 'balance', kind: 'balance', label: 'Balance', at: balanceAt, size: { w: balanceW, h: balanceH }, noRun: true,
         props: { unit, pans: { L: 'container:pan-l', R: 'container:pan-r' }, ...(counters ? { counters } : {}) }
       },
       ...(extra.fixtures || [])

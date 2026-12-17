@@ -33,7 +33,7 @@ export const PAIR_INK = '#ffd257';
 const F_INK = '#9ab373';
 export const POUR_UNITS = 8;
 const WIN_TOP = 19.2;
-const winTopOf = p => (p.timeline ? 9.2 : (!p.hidden?.includes('mark') ? WIN_TOP : 11.5));
+const winTopOf = p => (p.timeline ? 9.2 : (p.strength ? 10.5 : 8.5));
 const HOP = 1.6;
 // Pour start time keyed by fixture id + view key so cloning `state` on a proton drag never resets the poured animation.
 const POUR_T0 = new Map();
@@ -255,10 +255,15 @@ export function pourFixture(id, at, { scene, solute = null, label = 'Particle wi
   const labels = scene === 'lewis' ? ['Off', `${nm.solute} H`, 'Lone pairs'] : ['Off', `${nm.solute} H`, 'Water H'];
   const hidden = mark !== 'free' || timeline;
   const start = mark !== 'free' ? marks.indexOf(mark) + 1 : 1;
-  const winTop = timeline ? 9.2 : (!hidden && !loop ? WIN_TOP : 11.5);
+  const hasMark = !hidden && !loop;
+  const hasRun = !loop && pour && !timeline;
+  const strength = scene === 'lewis' || hideConc || timeline ? '' : `${concText(solute.c)} ${nm.solute}`;
+  const winTop = timeline ? 9.2 : (strength ? 10.5 : 8.5);
   const h = timeline
     ? Math.round((winTop + window + 15.5) * 10) / 10
-    : Math.round((winTop + window + 10.5) * 10) / 10;
+    : hasMark
+      ? Math.round((winTop + window + (hasRun ? 19.5 : 14.5)) * 10) / 10
+      : Math.round((winTop + window + (hasRun ? 9.5 : 4.5)) * 10) / 10;
   const dials = {
     mark: { min: 1, max: 3, step: 1, value: start, label: 'Mark', labels },
     poured: { min: 0, max: 1, step: 1, value: loop || !pour ? 1 : 0, label: 'Poured' },
@@ -269,9 +274,9 @@ export function pourFixture(id, at, { scene, solute = null, label = 'Particle wi
     dials,
     props: {
       hidden: hidden || loop ? ['mark', 'poured'] : ['poured'],
-      ...(timeline ? { dialsBelow: true, noDialHeader: true, timeline: true } : {}),
+      ...(timeline ? { dialsBelow: true, noDialHeader: true, timeline: true } : hasMark ? { dialsBelow: true, bottomPad: hasRun ? 12.5 : 7.8 } : {}),
       margin: timeline ? 12 : 8.5, loop, backdrop: true, scene, solute: solute ? { ...solute } : null, units, cols, wh: window, marks, hideProducts,
-      strength: scene === 'lewis' || hideConc || timeline ? '' : `${concText(solute.c)} ${nm.solute}`
+      strength
     }
   };
 }

@@ -346,7 +346,6 @@ export const WAVE_DRIFT = 0.22;
 
 function paintWave(ctx, f, state, b) {
   const F = frameOf(b);
-  holderWord(ctx, F, state, f, f.props.slot, 'LAMP HOLDER');
   const w = f.size.w;
   const h = f.size.h;
   const read = waveRead(state, f.id);
@@ -369,11 +368,10 @@ function paintWave(ctx, f, state, b) {
     }
   } else {
     well(ctx, F.x(x0), F.y(top), F.len(rw), F.len(rh));
-    say(ctx, 'NO LAMP IN THE HOLDER', F.x(x0 + rw / 2), F.y(top + rh / 2), F.size(2.6, 7), { align: 'center', color: DIM, maxW: F.len(rw - 2) });
   }
   // The wave and its ruler.
   const wy0 = top + rh + 2;
-  const wy1 = h - 7;
+  const wy1 = h - 7.5;
   const mid = (wy0 + wy1) / 2;
   const amp = (wy1 - wy0) * 0.4;
   well(ctx, F.x(x0), F.y(wy0), F.len(rw), F.len(wy1 - wy0));
@@ -411,12 +409,11 @@ function paintWave(ctx, f, state, b) {
     ctx.lineTo(F.x(x0 + (i / 6) * rw), F.y(ry + 1.4));
   }
   ctx.stroke();
-  say(ctx, read?.kind === 'water' ? '4.8 m' : `${TRACE_SPAN_NM} nm`, F.x(x0 + rw), F.y(ry + 3.8), F.size(2.2, 6), { align: 'right', color: DIM });
+  say(ctx, read?.kind === 'water' ? '4.8 m' : `${TRACE_SPAN_NM} nm`, F.x(x0 + rw), F.y(ry + 3.2), F.size(2.1, 6), { align: 'right', color: DIM });
 }
 
 function paintRuler(ctx, f, state, b) {
   const F = frameOf(b);
-  holderWord(ctx, F, state, f, f.props.slot, 'SOURCE HOLDER');
   const w = f.size.w;
   const h = f.size.h;
   const read = rulerRead(state, f.id);
@@ -474,8 +471,6 @@ function paintRuler(ctx, f, state, b) {
     // Marker on the log ruler
     ctx.fillStyle = PHOS;
     ctx.fillRect(F.x(x) - 1.5, F.y(y - 4.5), 3, F.len(5));
-  } else {
-    say(ctx, 'NOTHING IN THE HOLDER', F.x(x0 + rw / 2), F.y(y - 9), F.size(2.6, 7), { align: 'center', color: DIM });
   }
 }
 
@@ -490,7 +485,6 @@ function paintPulse(ctx, f, state, b) {
     ctx.fillRect(F.x(2), F.y(lineY - 4), F.len(8), F.len(8));
     ctx.strokeStyle = DUST;
     ctx.strokeRect(F.x(2) + 0.5, F.y(lineY - 4) + 0.5, F.len(8) - 1, F.len(8) - 1);
-    say(ctx, 'LAMP', F.x(6), F.y(lineY + 7), F.size(2.2, 6), { align: 'center', color: DIM });
   }
   ctx.strokeStyle = STEEL;
   ctx.beginPath();
@@ -562,8 +556,6 @@ function paintBand(ctx, f, state, b) {
       ctx.fillStyle = colourOf(nm);
       ctx.fillRect(F.x(xOf(nm)) - 1.5, F.y(by), 3, F.len(bh));
     }
-  } else {
-    say(ctx, 'NOTHING IN THE SOCKET', F.x(bx + bw / 2), F.y(by + bh / 2), F.size(2.6, 7), { align: 'center', color: DIM });
   }
   ctx.strokeStyle = RIM;
   ctx.strokeRect(F.x(bx) + 0.5, F.y(by) + 0.5, F.len(bw) - 1, F.len(bh) - 1);
@@ -638,7 +630,6 @@ export const PHOTON_EVERY = 1.2;
 
 function paintCellFixture(ctx, f, state, b) {
   const F = frameOf(b);
-  holderWord(ctx, F, state, f, f.props.holder, 'HOLDER');
   const w = f.size.w;
   const h = f.size.h;
   const read = cellRead(state, f.id);
@@ -654,9 +645,10 @@ function paintCellFixture(ctx, f, state, b) {
   // nothing else; the colour is the wavelength's. An electron leaves the plate for each photon that carries enough energy, and it
   // crosses to the collector at a drawn speed that follows the speed meter. Positions are a function of the clock alone.
   well(ctx, F.x(tx0), F.y(tubeY), F.len(tx1 - tx0), F.len(tubeH), { stroke: STEEL });
-  const lampText = read.nm != null ? `LAMP ${fmtSig(read.nm)} nm${f.props.showHz && read.f14 != null ? `, ${read.f14.toFixed(2)} × 10¹⁴ /s` : ''}` : 'LAMP OFF';
-  // Place lamp readout right-aligned over the tube clear of both the dial knob and the HOLDER label.
-  say(ctx, lampText, F.x(tx1 - 1), F.y(tubeY - 2.3), F.size(2.1, 6), { align: 'right', color: read.nm != null ? colourOf(read.nm) : DIM, weight: 700, maxW: F.len(tx1 - tx0 - 18) });
+  if (read.nm != null) {
+    const lampText = `${fmtSig(read.nm)} nm${f.props.showHz && read.f14 != null ? `, ${read.f14.toFixed(2)} × 10¹⁴ /s` : ''}`;
+    say(ctx, lampText, F.x(tx1 - 1), F.y(tubeY - 2.3), F.size(2.1, 6), { align: 'right', color: colourOf(read.nm), weight: 700, maxW: F.len(tx1 - tx0 - 18) });
+  }
   ctx.fillStyle = '#2d2924';
   ctx.fillRect(F.x(tx1 - 4), F.y(tubeY + 2), F.len(2.4), F.len(tubeH - 4));
   if (read.nm != null) {
@@ -697,12 +689,11 @@ function paintCellFixture(ctx, f, state, b) {
   }
   // The collector the freed electrons gather at.
   paintCup(ctx, F, tx1 + 4, tubeY + 1, 11, tubeH - 1, read.count);
-  say(ctx, 'COLLECTOR', F.x(tx1 + 9.5), F.y(tubeY - 2.2), F.size(2.2, 6), { align: 'center', color: DIM });
   // The two meters.
   const my = tubeY + tubeH + 3;
   const mw = (w - 6 - (f.noRun ? 0 : 18)) / 2;
   readout(ctx, F, 3, my, mw - 1, mh, 'ELECTRONS PER SECOND', String(read.count), { color: read.count ? PHOS : DIM });
-  readout(ctx, F, 3 + mw + 1, my, mw - 1, mh, 'FASTEST ELECTRON', read.freed ? `${read.speed.toFixed(1)} × 10⁵ m/s` : 'NONE LEAVE', { color: read.freed ? PHOS : DIM });
+  readout(ctx, F, 3 + mw + 1, my, mw - 1, mh, 'FASTEST ELECTRON', read.freed ? `${read.speed.toFixed(1)} × 10⁵ m/s` : '—', { color: read.freed ? PHOS : DIM });
 }
 
 /** The rungs of the ladder, the open top, the move the electron last made and the jump a probe line asks for. */
@@ -734,7 +725,7 @@ function paintLadder(ctx, f, state, b) {
     ctx.stroke();
     ctx.lineWidth = 1;
     say(ctx, `n = ${n}`, F.x(sx - half - 4.5), F.y(y), F.size(2.5, 6.5), { align: 'right', color: on ? AMBER : DIM });
-    say(ctx, `\u2212${(bohrJoules(n) / 1e-18).toFixed(3)}`, F.x(sx + half + 5), F.y(y), F.size(1.9, 5.5), { align: 'left', color: on ? AMBER : DIM });
+    say(ctx, `\u2212${Math.abs(bohrJoules(n) / 1e-18).toFixed(3)}`, F.x(sx + half + 5), F.y(y), F.size(1.9, 5.5), { align: 'left', color: on ? AMBER : DIM });
   }
   // The open top: where the ladder ends.
   const ty = centre(TOP) ?? 9;
@@ -747,7 +738,7 @@ function paintLadder(ctx, f, state, b) {
   ctx.setLineDash?.([]);
   say(ctx, f.props.topLabel || 'top', F.x(sx - half - 4.5), F.y(ty), F.size(2.5, 6.5), { align: 'right', color: DIM });
   say(ctx, '0', F.x(sx + half + 5), F.y(ty), F.size(1.9, 5.5), { align: 'left', color: DIM });
-  say(ctx, 'ENERGY, × 10⁻¹⁸ J (NOT TO SCALE)', F.x(w - 1.5), F.y(3.6), F.size(2.1, 6), { align: 'right', color: DIM });
+  say(ctx, 'ENERGY (× 10⁻¹⁸ J)', F.x(w - 1.5), F.y(3.6), F.size(2.1, 6), { align: 'right', color: DIM });
   // The move the electron last made, as an arrow between its two rungs.
   const arrow = (hi, lo, up) => {
     const ya = centre(hi);
@@ -829,22 +820,22 @@ function paintLines(ctx, f, state, b) {
   }
   ctx.stroke();
   for (let nm = 400; nm <= 700; nm += 100) say(ctx, String(nm), F.x(xOf(nm)), F.y(by + bh + 3.8), F.size(2.1, 6), { align: 'center', color: DIM });
-  let line = lad.props.probe ? 'PUT A LINE IN THE PROBE SLOT' : 'NO LINE MADE YET';
+  let line = '';
   let color = DIM;
   const probe = read.probe;
   if (probe) {
     const js = probeJumps(probe);
-    line = js.length ? `A DROP FROM LEVEL ${js[0].hi} TO LEVEL ${js[0].lo} MAKES IT` : 'NO PAIR OF LEVELS MAKES THIS LINE';
+    line = js.length ? `n = ${js[0].hi} → ${js[0].lo}` : 'NO MATCH';
     color = js.length ? AMBER : DUST;
   } else if (read.last && read.last.nm != null) {
     const l = read.last;
-    line = l.up ? `CLIMB TO LEVEL ${l.hi}: GIVES OUT NOTHING` : `DROP FROM LEVEL ${l.hi} TO ${l.lo}: ${fmtSig(l.nm)} nm`;
+    line = l.up ? `n = ${l.lo} → ${l.hi}: NO LIGHT` : `n = ${l.hi} → ${l.lo}: ${fmtSig(l.nm)} nm`;
     color = l.up ? DIM : AMBER;
   } else if (read.last && read.last.to === 'top') {
-    line = 'CLIMBED PAST THE TOP LEVEL';
+    line = 'IONIZED (PAST TOP)';
     color = AMBER;
   }
-  say(ctx, line, F.x(bx), F.y(by + bh + 8), F.size(2.3, 6.5), { color, maxW: F.len(bw), weight: 700 });
+  if (line) say(ctx, line, F.x(bx), F.y(by + bh + 8), F.size(2.3, 6.5), { color, maxW: F.len(bw), weight: 700 });
   if (f.props.list !== false) {
     const nms = read.lines.filter(n => n < 2000).map(n => `${fmtSig(n)} nm`).join('  ');
     say(ctx, nms || '', F.x(bx), F.y(h - 3.4), F.size(2.2, 6), { color: PHOS, maxW: F.len(bw) });

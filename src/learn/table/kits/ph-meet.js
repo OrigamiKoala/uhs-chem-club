@@ -155,8 +155,6 @@ function paintMeet(ctx, f, state, b) {
   const tl = meetTally(sim);
   put(ctx, `Last 10 s:  split ${tl.splits}   rejoined ${tl.rejoins}`, F.x(2), F.y(ly), F.size(2.3, 6.6), { align: 'left', color: TEXT, weight: 700 });
   put(ctx, `Split now: ${tl.split} of ${MEET.N}`, F.x(w - 2), F.y(ly), F.size(2.3, 6.6), { align: 'right', color: TEXT, weight: 700 });
-  ly += 3.4;
-  put(ctx, `The same ${MEET.N} molecules each time. Each Dilute spreads them 2.2× farther apart. Sped up; water not drawn.`, F.x(2), F.y(ly), F.size(1.9, 5.8), { align: 'left', color: DIM, maxW: F.len(w - 4) });
 }
 
 const SPECIES = new Map([[ACID_INK, 'CH3COOH'], [BASE_INK, 'CH3COO-'], [H_INK, 'H3O+'], [WATER_INK, 'H2O']]);
@@ -170,7 +168,7 @@ registerFixture('phmeet', {
 
 /** A meeting close-up following the Dilute dial of the flask `of`. */
 export function meetFixture(id, at, { of, w = 92, wh = 22, seed = 7, label = 'Acid molecules close-up' } = {}) {
-  const h = Math.round((WIN_TOP + wh + 14.5) * 10) / 10;
+  const h = Math.round((WIN_TOP + wh + 6.5) * 10) / 10;
   return {
     id, kind: 'phmeet', label, at: { ...at }, size: { w, h }, noRun: true,
     dials: { x: { min: 0, max: 1, step: 1, value: 0, label: 'View' } },

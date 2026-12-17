@@ -151,8 +151,10 @@ export const SHELLS_KIT = {
 registerKit(SHELLS_KIT);
 
 /** A stage's declaration with the kit's defaults: the kit, the bounds, a parked recorder strip. */
-export function shellsTable(spec, { w = 150 } = {}) {
-  return { kit: SHELLS_KIT_ID, bounds: { w, h: SHELLS_BOUNDS_H }, tools: [], recorder: { at: { x: w - 2.6, y: SHELLS_BOUNDS_H - 2.4 }, size: { w: 5, h: 3.4 } }, ...spec };
+export function shellsTable(spec, { w = 150, h = SHELLS_BOUNDS_H } = {}) {
+  const bounds = spec?.bounds ? { ...spec.bounds } : { w, h };
+  const recorder = spec?.recorder !== undefined ? spec.recorder : { at: { x: bounds.w - 2.6, y: bounds.h - 2.4 }, size: { w: 5, h: 3.4 } };
+  return { kit: SHELLS_KIT_ID, bounds, tools: [], ...spec, bounds, recorder };
 }
 
 /* ------------------------------------------------------------------
@@ -165,11 +167,11 @@ export function shellsTable(spec, { w = 150 } = {}) {
  * strip that lights boxes here; `show` prints the row labels as numbers (`{n, l, ml, ms}`), `reach` the distance each row's cloud
  * reaches; `core` names the switch that folds the closed core away.
  */
-export function shelf(rackId, rows, at, { pre = null, locked = false, target = null, finder = null, show = null, reach = false, readout = true, core = null, labels = true, verdict = true } = {}) {
+export function shelf(rackId, rows, at, { pre = null, locked = false, target = null, finder = null, show = null, reach = false, readout = true, core = null, labels = true, verdict = true, w: minW = 62 } = {}) {
   const n = rows.length;
   const pitch = n >= 7 ? 6.2 : n >= 5 ? 8 : 12;
   const maxBoxes = Math.max(...rows.map(r => boxesOf(rowOf(r).l)));
-  const w = Math.max(62, 22 + maxBoxes * BOX_PITCH_X + 4 + (reach ? 22 : 0));
+  const w = Math.max(minW, 62, 22 + maxBoxes * BOX_PITCH_X + 4 + (reach ? 22 : 0));
   const head = readout ? 10 : 8;
   const h = Math.round((head + n * pitch + 4) * 10) / 10;
   const x0 = at.x - w / 2;

@@ -118,8 +118,6 @@ function paintReact(ctx, f, state, b) {
   if (rx.stand) side(rx.stand[1], UNITS, -1, rx.stand[0]);
   side(rx.comes[1], now.brought, prev.brought, rx.comes[0]);
   side(rx.drop[1], now.spare, prev.spare, rx.drop[0]);
-  const ly = y + wh + 3.0;
-  put(ctx, now.pours ? 'One drawn unit is a tenth of what the flask held. Only the water each reaction makes is drawn.' : 'Pour to watch what the jug’s particles do.', F.x(2), F.y(ly), F.size(1.9, 5.8), { align: 'left', color: DIM, maxW: F.len(w - 4) });
 }
 
 function speciesOf(f) {
@@ -135,7 +133,7 @@ registerFixture('phreact', { bodies3d: true, paint: paintReact, inkSpecies: spec
 
 /** A reaction close-up following the mixing flask `of`; `type` is that flask's analyte type (`strongAcid`, `weakAcid`, `weakBase`). */
 export function reactFixture(id, at, { of, type, w = 84, wh = 15, label = 'Reaction close-up' } = {}) {
-  const h = Math.round((WIN_TOP + wh + 11.5) * 10) / 10;
+  const h = Math.round((WIN_TOP + wh + 3.0) * 10) / 10;
   return {
     id, kind: 'phreact', label, at: { ...at }, size: { w, h }, noRun: true,
     dials: { x: { min: 0, max: 1, step: 1, value: 0, label: 'View' } },

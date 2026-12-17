@@ -23,7 +23,8 @@ export const FRAME_MS_60 = 1000 / 60;
 export const FRAME_MS_30 = 1000 / 30;
 export const FRAME_MS_15 = 1000 / 15;
 export const IDLE_SOFT_MS = 2500;
-export const IDLE_DEEP_MS = 15000;
+/** No input for this long (and nothing moving the camera): the scene's slow ambient motion is drawn at 15 fps. */
+export const IDLE_DEEP_MS = 8000;
 
 /** Base pixel ratio for a viewport, capped to 1.5 and (on desktop WebGPU) to MAX_WEBGPU_PIXELS. */
 export function computeBaseDpr(dpr, cssWidth, cssHeight, { allowHighDpr = true, isWebGPU = false } = {}) {

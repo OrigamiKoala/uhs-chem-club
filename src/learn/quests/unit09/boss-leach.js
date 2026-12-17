@@ -124,17 +124,17 @@ export const STAGES = [
     prompt: 'Which flask is neutral?',
     widget,
     table: (() => {
-      const f = P1_FLASKS.map((x, i) => flaskAt(scaleFlask, `f${i + 1}`, 24 + i * 46, 2, { solute: x.solute, label: x.label, w: 42, window: 14, legend: false, lens: true, lensOnMeter: true }));
+      const f = P1_FLASKS.map((x, i) => flaskAt(scaleFlask, `f${i + 1}`, 23 + i * 44, 2, { solute: x.solute, label: x.label, w: 42, window: 44, legend: false, lens: true, lensOnMeter: true }));
       return phTable({
         pieces: [
-          scaleMeter('meter', { x: 162, y: 34 }, 'pH'),
-          tag('p-hcl', 'Hydrochloric acid', { x: 20, y: 14 }),
-          tag('p-water', 'Water', { x: 50, y: 14 }),
-          tag('p-naoh', 'Sodium hydroxide', { x: 80, y: 14 })
+          scaleMeter('meter', { x: 146, y: 54 }, 'pH'),
+          tag('p-hcl', 'Hydrochloric acid', { x: 24, y: 18 }),
+          tag('p-water', 'Water', { x: 56, y: 18 }),
+          tag('p-naoh', 'Sodium hydroxide', { x: 88, y: 18 })
         ],
         fixtures: f.map(x => x.fixture),
-        zones: { slots: [...f.map(x => x.slot), { id: 'pick', label: 'Answer', at: { x: 112, y: 14 }, size: { w: 20, h: 12 } }] }
-      }, { w: 184, h: 68 });
+        zones: { slots: [...f.map(x => x.slot), { id: 'pick', label: 'Answer', at: { x: 56, y: 34 }, size: { w: 20, h: 12 } }] }
+      }, { w: 160, h: 86 });
     })(),
     foes: LEACH_FOE,
     encounter: {
@@ -172,15 +172,15 @@ export const STAGES = [
     prompt: 'Order these three acid solutions from lowest pH to highest pH.',
     widget,
     table: (() => {
-      const f = P2_FLASKS.map((x, i) => flaskAt(flaskFixture, `f${i + 1}`, 24 + i * 46, 1, { solute: x.solute, label: x.name, w: 44, window: 16, meter: x.meter, showCount: true }));
+      const f = P2_FLASKS.map((x, i) => flaskAt(flaskFixture, `f${i + 1}`, 24 + i * 46, 2, { solute: x.solute, label: x.name, w: 44, window: 18, meter: x.meter, showCount: true }));
       return phTable({
         pieces: [
-          meterPiece('meter', { x: 160, y: 40 }),
-          ...P2_FLASKS.map((x, i) => tag(`c-${x.key}`, x.name, { x: 24 + i * 40, y: 94 }))
+          meterPiece('meter', { x: 116, y: 42 }),
+          ...P2_FLASKS.map((x, i) => tag(`c-${x.key}`, x.name, { x: 28 + i * 42, y: 84 }))
         ],
         fixtures: f.map(x => x.fixture),
-        zones: { slots: f.map(x => x.slot).filter(Boolean), rail: { at: { x: 82, y: 76 }, size: { w: 140, h: 14 }, first: 'Lowest pH', last: 'Highest pH', items: [], start: [] } }
-      }, { w: 184, h: 108 });
+        zones: { slots: f.map(x => x.slot).filter(Boolean), rail: { at: { x: 70, y: 61 }, size: { w: 136, h: 14 }, first: 'Lowest pH', last: 'Highest pH', items: [], start: [] } }
+      }, { w: 166, h: 94 });
     })(),
     foes: LEACH_FOE,
     encounter: {
@@ -220,14 +220,14 @@ export const STAGES = [
     prompt: 'Which salt solutions are acidic, which neutral and which basic?',
     widget,
     table: (() => {
-      const probe = flaskFixture('p', { x: 0, y: 0 }, { solute: P3_SALTS[0].solute, w: 36, window: 8, legend: false, waterNote: false, units: 120, cols: 12, meter: true });
-      const fl = P3_SALTS.map((s, i) => flaskFixture(`f${i + 1}`, { x: 24 + i * 46, y: 1 + probe.size.h / 2 }, { solute: s.solute, label: s.name, w: 36, window: 8, legend: false, waterNote: false, units: 120, cols: 12, meter: true }));
-      const trays = [['acidic', 'Acidic', 24], ['neutral', 'Neutral', 72], ['basic', 'Basic', 120]].map(([id, label, x]) => ({ id, label, at: { x, y: 80 }, size: { w: 44, h: 30 }, cell: 42, cellH: 10 }));
+      const probe = flaskFixture('p', { x: 0, y: 0 }, { solute: P3_SALTS[0].solute, w: 40, window: 12, legend: false, waterNote: false, units: 120, cols: 12, meter: true });
+      const fl = P3_SALTS.map((s, i) => flaskFixture(`f${i + 1}`, { x: 22 + i * 44, y: 2 + probe.size.h / 2 }, { solute: s.solute, label: s.name, w: 40, window: 12, legend: false, waterNote: false, units: 120, cols: 12, meter: true }));
+      const trays = [['acidic', 'Acidic', 23], ['neutral', 'Neutral', 68], ['basic', 'Basic', 113]].map(([id, label, x]) => ({ id, label, at: { x, y: 78 }, size: { w: 42, h: 28 }, cell: 40, cellH: 10 }));
       return phTable({
-        pieces: [meterPiece('meter', { x: 162, y: 40 }), ...P3_SALTS.map((s, i) => tag(`c-${s.key}`, s.name, { x: 24 + i * 46, y: 50 }))],
-        fixtures: [...fl.map(f => f.fixture), plaqueFixture('parents', 'Strong acids and bases', { x: 166, y: 80 }, ['Acids: $\\ce{HCl}$, $\\ce{HNO3}$', 'Bases: $\\ce{NaOH}$, $\\ce{KOH}$'], { w: 44 })],
+        pieces: [meterPiece('meter', { x: 158, y: 36 }), ...P3_SALTS.map((s, i) => tag(`c-${s.key}`, s.name, { x: 22 + i * 44, y: 50 }))],
+        fixtures: [...fl.map(f => f.fixture), plaqueFixture('parents', 'Strong acids and bases', { x: 158, y: 74 }, ['Acids: $\\ce{HCl}$, $\\ce{HNO3}$', 'Bases: $\\ce{NaOH}$, $\\ce{KOH}$'], { w: 44 })],
         zones: { trays, slots: fl.filter(f => f.slot).map(f => f.slot) }
-      }, { w: 192, h: 104 });
+      }, { w: 184, h: 98 });
     })(),
     foes: LEACH_FOE,
     encounter: {
@@ -269,14 +269,14 @@ export const STAGES = [
     prompt: 'When $\\ce{HCl}$ is poured into the ammonia flask, which indicator changes color at equivalence?',
     widget,
     table: phTable({
-      pieces: DYES.map((id, i) => tag(`c-${id}`, INDICATORS[id].name[0].toUpperCase() + INDICATORS[id].name.slice(1), { x: 112, y: 12 + i * 17 })),
+      pieces: DYES.map((id, i) => tag(`c-${id}`, INDICATORS[id].name[0].toUpperCase() + INDICATORS[id].name.slice(1), { x: 30 + (i % 2) * 34, y: 14 + Math.floor(i / 2) * 20 })),
       fixtures: [
-        buretteFixture('bur', { x: 48, y: 46 }, {
-          samples: [{ title: 'Ammonia', sub: ['25.0 mL, 0.10 M', 'tube: hydrochloric acid'], ...P4_SPEC, meter: true }], cap: 40, rack: DYES
+        buretteFixture('bur', { x: 64, y: 45 }, {
+          samples: [{ title: 'Ammonia', sub: ['25.0 mL, 0.10 M', 'tube: hydrochloric acid'], ...P4_SPEC, meter: true }], cap: 40, rack: DYES, w: 124, h: 86
         })
       ],
-      zones: { slots: [{ id: 'dye', label: 'Answer', at: { x: 150, y: 40 }, size: { w: 36, h: 14 } }] }
-    }, { w: 180, h: 96 }),
+      zones: { slots: [{ id: 'dye', label: 'Answer', at: { x: 96, y: 24 }, size: { w: 28, h: 14 } }] }
+    }, { w: 152, h: 90 }),
     foes: LEACH_FOE,
     encounter: {
       species: 'the leach',
@@ -315,11 +315,11 @@ export const STAGES = [
     widget,
     entry: { id: 'ratio', label: 'Acetate per acetic acid', unit: '' },
     table: (() => {
-      const a = flaskAt(mixFixture, 'f1', 24, 1, { title: '100 acetic acid, 100 acetate', ...P5_REF[0], pour: false });
-      const b = flaskAt(mixFixture, 'f2', 70, 1, { title: '10 acetic acid, 100 acetate', ...P5_REF[1], pour: false });
+      const a = flaskAt(mixFixture, 'f1', 29, 2, { title: '100 acetic acid, 100 acetate', ...P5_REF[0], pour: false, w: 54, rows: 12 });
+      const b = flaskAt(mixFixture, 'f2', 87, 2, { title: '10 acetic acid, 100 acetate', ...P5_REF[1], pour: false, w: 54, rows: 12 });
       return phTable({
-        fixtures: [a.fixture, b.fixture, plaqueFixture('plate', 'Acetic acid', { x: 120, y: 16 }, [`$\\text{p}K_a = ${fmt(P5_PKA, 2)}$`, `Target pH ${fmt(P5_TARGET, 2)}`, '$\\text{pH} = \\text{p}K_a + \\log(\\text{ratio})$'], { w: 46 })]
-      }, { w: 184, h: 52 });
+        fixtures: [a.fixture, b.fixture, plaqueFixture('plate', 'Acetic acid', { x: 58, y: 69 }, [`$\\text{p}K_a = ${fmt(P5_PKA, 2)}$`, `Target pH ${fmt(P5_TARGET, 2)}`, '$\\text{pH} = \\text{p}K_a + \\log(\\text{ratio})$'], { w: 112 })]
+      }, { w: 140, h: 84 });
     })(),
     foes: LEACH_FOE,
     encounter: {

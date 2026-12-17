@@ -112,8 +112,8 @@ const WORKED_NM = 470;
 export const STAGES = [
   /* ---------------------------------------------------------------- 1 */
   (() => {
-    const a = waveScreen('a', 'Beacon 1', { x: 38, y: 20 });
-    const l = waveScreen('l', 'Spare lamp', { x: 112, y: 23 }, { settings: RED_TO_VIOLET, start: 4 });
+    const a = waveScreen('a', 'Beacon 1', { x: 54, y: 18 }, { size: { w: 100, h: 30 } });
+    const l = waveScreen('l', 'Spare lamp', { x: 54, y: 55 }, { settings: RED_TO_VIOLET, start: 4, size: { w: 100, h: 38 } });
     return {
       title: 'Red to Violet',
       briefing: {
@@ -124,9 +124,11 @@ export const STAGES = [
       prompt: 'Find a colour of light that has a higher frequency than Beacon 1\'s green light.',
       widget,
       table: opticsTable({
+        bounds: { w: 132, h: 78 },
+        layout: 'as-drawn',
         pieces: [
           seatedLamp('ref', 'Beacon 1', a, 500),
-          tunedLamp('lamp', 'Spare lamp', { x: 28, y: 53 })
+          tunedLamp('lamp', 'Spare lamp', { x: 118, y: 55 })
         ],
         fixtures: [a.fixture, l.fixture],
         zones: { slots: [...a.slots, ...l.slots] }
@@ -155,50 +157,59 @@ export const STAGES = [
   })(),
 
   /* ---------------------------------------------------------------- 2 */
-  {
-    title: 'Race Red and Violet',
-    // A PREDICT STAGE: the timer is not on the table yet. The guess is made first, here, and comes back with the test.
-    predict: true,
-    prompt: 'Which colour of light travels faster: red, violet, or neither?',
-    widget,
-    table: opticsTable({
-      pieces: [],
-      fixtures: [],
-      zones: {},
-      prediction: {
-        slot: { id: 'predict', label: 'My prediction', at: { x: 75, y: 22 }, size: { w: 30, h: 14 } },
-        tokens: [
-          { id: 'red', label: 'Red', at: { x: 38, y: 48 }, r: 7 },
-          { id: 'violet', label: 'Violet', at: { x: 75, y: 48 }, r: 7 },
-          { id: 'same', label: 'Same speed', at: { x: 112, y: 48 }, r: 7 }
-        ]
+  (() => {
+    const r = waveScreen('pr', 'Red lamp', { x: 60, y: 19 }, { size: { w: 112, h: 30 } });
+    const v = waveScreen('pv', 'Violet lamp', { x: 60, y: 52 }, { size: { w: 112, h: 30 } });
+    return {
+      title: 'Race Red and Violet',
+      // A PREDICT STAGE: the timer is not on the table yet. The guess is made first, here, and comes back with the test.
+      predict: true,
+      prompt: 'Which colour of light travels faster: red, violet, or neither?',
+      widget,
+      table: opticsTable({
+        bounds: { w: 120, h: 70 },
+        layout: 'as-drawn',
+        pieces: [
+          seatedLamp('pred_red', 'Red lamp', r, 700),
+          seatedLamp('pred_violet', 'Violet lamp', v, 400)
+        ],
+        fixtures: [r.fixture, v.fixture],
+        zones: { slots: [...r.slots, ...v.slots] },
+        prediction: {
+          slot: { id: 'predict', label: 'My prediction', at: { x: 84, y: 18 }, size: { w: 30, h: 14 } },
+          tokens: [
+            { id: 'red', label: 'Red', at: { x: 52, y: 54 }, r: 7 },
+            { id: 'violet', label: 'Violet', at: { x: 76, y: 54 }, r: 7 },
+            { id: 'same', label: 'Same speed', at: { x: 100, y: 54 }, r: 7 }
+          ]
+        }
+      }),
+      hints: [
+        'Read all three predictions before you pick one.',
+        'Think about what changed on the screen between red and violet: the wavelength, the frequency, or how fast the wave crossed.',
+        'A prediction is not graded, so choose the one you think is most likely.'
+      ],
+      check(state) {
+        if (!state.table.prediction?.token) return { ok: false, notYet: true, msg: 'Choose a prediction.' };
+        return { ok: true };
+      },
+      onClear(state) {
+        const token = state.table.prediction?.token;
+        if (token) remember(QUEST_KEY, token);
+      },
+      reward: {
+        log: 'Prediction made.',
+        title: 'Prediction',
+        body: 'Next, a pulse timer measures how long light of each colour takes to cross the same gap.'
       }
-    }),
-    hints: [
-      'Read all three predictions before you pick one.',
-      'Think about what changed on the screen between red and violet: the wavelength, the frequency, or how fast the wave crossed.',
-      'A prediction is not graded, so choose the one you think is most likely.'
-    ],
-    check(state) {
-      if (!state.table.prediction?.token) return { ok: false, notYet: true, msg: 'Choose a prediction.' };
-      return { ok: true };
-    },
-    onClear(state) {
-      const token = state.table.prediction?.token;
-      if (token) remember(QUEST_KEY, token);
-    },
-    reward: {
-      log: 'Prediction made.',
-      title: 'Prediction',
-      body: 'Next, a pulse timer measures how long light of each colour takes to cross the same gap.'
-    }
-  },
+    };
+  })(),
 
   /* ---------------------------------------------------------------- 3 */
   (() => {
-    const rail = pulseRail('rail', 'Pulse timer', { x: 68, y: 21.5 }, {
+    const rail = pulseRail('rail', 'Pulse timer', { x: 68, y: 22 }, {
       lamp: true,
-      size: { w: 134, h: 39 },
+      size: { w: 128, h: 40 },
       marks: [{ metres: 0, label: '0 m' }, { metres: 1.5, label: '1.5 m' }, { metres: 3, label: '3.0 m' }, { metres: 4.5, label: '4.5 m' }]
     });
     return {
@@ -212,18 +223,20 @@ export const STAGES = [
       },
       widget,
       table: opticsTable({
+        bounds: { w: 136, h: 80 },
+        layout: 'as-drawn',
         pieces: [
-          detector('d1', 'Detector 1', { x: 13, y: 50 }),
-          detector('d2', 'Detector 2', { x: 33, y: 50 }),
-          lamp('red', 'Red lamp', { x: 57, y: 50 }, 700),
-          lamp('violet', 'Violet lamp', { x: 80, y: 50 }, 400)
+          detector('d1', 'Detector 1', { x: 16, y: 51 }),
+          detector('d2', 'Detector 2', { x: 39, y: 51 }),
+          lamp('red', 'Red lamp', { x: 16, y: 69 }, 700),
+          lamp('violet', 'Violet lamp', { x: 39, y: 69 }, 400)
         ],
         fixtures: [rail.fixture, {
-          id: 'first', kind: 'marker', label: 'Result', at: { x: 112, y: 52 }, size: { w: 36, h: 16 }, noRun: true,
+          id: 'first', kind: 'marker', label: 'Result', at: { x: 77, y: 61 }, size: { w: 42, h: 22 }, noRun: true,
           dials: { n: { min: 1, max: FIRST.length, step: 1, value: 1, label: 'Result', labels: FIRST } }, props: {}
         }],
         zones: { slots: rail.slots },
-        recorder: { at: { x: 140, y: 52 }, size: { w: 18, h: 18 }, xLabel: 'Gap', xUnit: 'm', yLabel: 'Time', yUnit: 'ns' }
+        recorder: { at: { x: 117, y: 61 }, size: { w: 26, h: 22 }, xLabel: 'Gap', xUnit: 'm', yLabel: 'Time', yUnit: 'ns' }
       }),
       hints: [
         'Stand a lamp in the holder and a detector on each of two marks, then press "Fire Pulse" to send one short flash of light.',
@@ -254,9 +267,9 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 4 */
   (() => {
-    const ruler = logRuler('ruler', 'Ruler', { x: 45, y: 19 });
-    const source = ([id, label, nm, kind]) => (kind === 'lamp' ? lamp(id, label, { x: 20, y: 52 }, nm) : radiator(id, label, { x: 20, y: 52 }, nm));
-    const rail = { id: 'rail', at: { x: 74, y: 53 }, size: { w: 134, h: 15 }, first: 'Lowest frequency', last: 'Highest frequency', items: ['xray', 'red', 'radio', 'violet', 'micro'], start: ['xray', 'red', 'radio', 'violet', 'micro'] };
+    const ruler = logRuler('ruler', 'Ruler', { x: 67, y: 24 }, { size: { w: 126, h: 40 } });
+    const source = ([id, label, nm, kind]) => (kind === 'lamp' ? lamp(id, label, { x: 20, y: 60 }, nm) : radiator(id, label, { x: 20, y: 60 }, nm));
+    const rail = { id: 'rail', at: { x: 67, y: 61 }, size: { w: 126, h: 16 }, first: 'Lowest frequency', last: 'Highest frequency', items: ['xray', 'red', 'radio', 'violet', 'micro'], start: ['xray', 'red', 'radio', 'violet', 'micro'] };
     return {
       title: 'One Scale',
       briefing: {
@@ -266,6 +279,7 @@ export const STAGES = [
       prompt: 'What is the order of the five sources from the lowest frequency to the highest?',
       widget,
       table: opticsTable({
+        bounds: { w: 134, h: 76 },
         pieces: SOURCES.map(source),
         fixtures: [ruler.fixture],
         zones: { slots: ruler.slots, rail }
@@ -298,12 +312,12 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 5 */
   (() => {
-    const screen = waveScreen('s', 'Orange lamp', { x: 40, y: 22 }, { rate: false });
-    const plate = plaque('plate', 'For this lamp', { x: 112, y: 20 }, [
+    const screen = waveScreen('s', 'Orange lamp', { x: 56, y: 20 }, { rate: false, size: { w: 104, h: 36 } });
+    const plate = plaque('plate', 'For this lamp', { x: 56, y: 53 }, [
       `Wavelength: ${ASKED_NM} nm`,
       `$= ${(ASKED_NM / 100).toFixed(2)} \\times 10^{-7}\\text{ m}$`,
       'Speed of light: $3.00 \\times 10^8\\text{ m/s}$'
-    ], { w: 66, h: 28 });
+    ], { w: 104, h: 26 });
     const want = 3e8 / (ASKED_NM * 1e-9) / 1e14;
     const worked = 3e8 / (WORKED_NM * 1e-9) / 1e14;
     return {
@@ -325,6 +339,8 @@ export const STAGES = [
       entry: { id: 'ans', label: 'Frequency', unit: '$\\times 10^{14}$ each second' },
       widget,
       table: opticsTable({
+        bounds: { w: 112, h: 72 },
+        layout: 'as-drawn',
         pieces: [seatedLamp('orange', 'Orange lamp', screen, ASKED_NM)],
         fixtures: [screen.fixture, plate],
         zones: { slots: screen.slots }
@@ -352,9 +368,7 @@ export const STAGES = [
 ];
 
 /** Reference note printed on the plate (`table/notes.js` places each block clear of everything else on the table). */
-const NOTES = {
-  1: ['nm is a nanometre: a billionth of a metre.']
-};
+const NOTES = {};
 applyNotes(STAGES, NOTES);
 
 /* ------------------------------------------------------------------

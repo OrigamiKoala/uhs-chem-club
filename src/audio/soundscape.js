@@ -50,6 +50,10 @@ class Soundscape {
 
   initContext() {
     if (this.ctx) return;
+    // Opening the audio device blocks the page (up to a second on a fresh load), and a context made before the player
+    // has clicked or pressed a key starts suspended and plays nothing. So it is made on the first gesture
+    // (`_bindUnlock`), never during boot or a scene build. Browsers without `userActivation` keep the old behaviour.
+    if (typeof navigator !== 'undefined' && navigator.userActivation && !navigator.userActivation.hasBeenActive) return;
     try {
       const AudioContext = window.AudioContext || window.webkitAudioContext;
       if (!AudioContext) return;

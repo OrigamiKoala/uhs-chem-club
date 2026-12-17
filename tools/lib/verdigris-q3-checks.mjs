@@ -154,7 +154,7 @@ export async function checkVerdigrisQ3({ ok, fail }) {
   const b = f => ({ sc: 4, X: v => v * 4, Y: v => v * 4, lay: fixtureLayout(f) });
   PH_KIT.paintFixture(rec, two.fixtures.f2, two, b(two.fixtures.f2));
   holds(texts.includes('pH 2.88'), 'a flask whose meter was lifted does not print its last reading');
-  holds(texts.includes('0.10 M') && texts.includes('water not drawn'), 'a flask does not print its strength and the note that water is not drawn');
+  holds(texts.includes('0.10 M'), 'a flask does not print its strength');
   texts.length = 0;
   PH_KIT.paintPiece(rec, two.pieces.meter, two, { x: 10, y: 10, r: 8, sc: 4, lit: false });
   holds(texts.includes('1.00'), 'the meter does not print the pH of the flask it lies on');

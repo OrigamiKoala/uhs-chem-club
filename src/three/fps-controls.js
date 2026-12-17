@@ -18,6 +18,12 @@
 
 import * as THREE from "three";
 
+/**
+ * The breathing sway while the player stands: the eye rises and falls `lift` metres and pitches `pitch` radians,
+ * `rate` radians of phase a second. gpu/post.js reads it so this sway never counts as the camera moving.
+ */
+export const BREATH = { rate: 1.7, lift: 0.0035, pitch: 0.0016 };
+
 /** Keys that only ever mean "move", so nothing on a panel can want them. */
 const WALK_KEYS = new Set(["KeyW", "KeyA", "KeyS", "KeyD", "ShiftLeft", "ShiftRight", "KeyR", "KeyF", "PageUp", "PageDown"]);
 // Hover limits, metres relative to the standing eye height. Walking, the
@@ -746,7 +752,7 @@ export class FpsControls {
     }
 
     if (!this.reducedMotion) {
-      this.breathPhase += dt * 1.7;
+      this.breathPhase += dt * BREATH.rate;
     }
 
     let bobY = 0;
@@ -762,8 +768,8 @@ export class FpsControls {
       bobRoll = Math.sin(this.bobPhase) * rollAmp;
     }
 
-    const breathY = !this.reducedMotion ? Math.sin(this.breathPhase) * 0.0035 : 0;
-    const breathPitch = !this.reducedMotion ? Math.cos(this.breathPhase) * 0.0016 : 0;
+    const breathY = !this.reducedMotion ? Math.sin(this.breathPhase) * BREATH.lift : 0;
+    const breathPitch = !this.reducedMotion ? Math.cos(this.breathPhase) * BREATH.pitch : 0;
 
     let shakeX = 0;
     let shakeY = 0;

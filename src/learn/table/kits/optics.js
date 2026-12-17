@@ -196,7 +196,9 @@ export { insideView } from './optics-inside.js';
 
 /** A stage's declaration with the optics kit's defaults: the kit, the bounds, a parked recorder strip. */
 export function opticsTable(spec) {
-  return { kit: OPTICS_KIT_ID, bounds: { ...OPTICS_BOUNDS }, tools: [], recorder: OPTICS_RECORDER, ...spec };
+  const bounds = spec?.bounds ? { ...spec.bounds } : { ...OPTICS_BOUNDS };
+  const recorder = spec?.recorder !== undefined ? spec.recorder : { at: { x: bounds.w - 2.6, y: bounds.h - 2.4 }, size: { w: 5, h: 3.4 } };
+  return { kit: OPTICS_KIT_ID, bounds, tools: [], ...spec, bounds, recorder };
 }
 
 /* ------------------------------------------------------------------
@@ -300,7 +302,7 @@ export function spectrograph(id, label, at, { cell = false, ref = false, detecto
   const slotY = y0 + dy;
   // Packed from the left, each slot as wide as what stands in it: a source 26, a cell 24, a strip 26, a gap of 2 between.
   const slots = [slot(`${id}.src`, { x: x0 + 14, y: slotY }, { w: 26, h: 14 })];
-  const captions = [{ dx: 14, dy: dy + 9.8, text: 'SOCKET' }];
+  const captions = full ? [{ dx: 14, dy: dy + 9.8, text: 'SOCKET' }] : [];
   let next = 14 + 13 + 2;
   if (cell) { slots.push(slot(`${id}.cell`, { x: x0 + next + 12, y: slotY }, { w: 24, h: 14 })); captions.push({ dx: next + 12, dy: dy + 9.8, text: 'CELL' }); next += 24 + 2; }
   if (ref) { slots.push(slot(`${id}.ref`, { x: x0 + next + 13, y: slotY }, { w: 26, h: 14 })); captions.push({ dx: next + 13, dy: dy + 9.8, text: 'REFERENCE' }); }

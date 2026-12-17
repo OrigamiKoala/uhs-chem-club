@@ -7,7 +7,7 @@ export default async function check(q4, { TABLE, near, same, holds, rig }) {
   {
     const t = start(0);
     same(t.prediction.tokens, ['ring', 'ball', 'lobes'], 'unit02/q4-cloud stage 1 (the guesses)');
-    same(Object.keys(t.fixtures).length + Object.values(t.pieces).filter(p => !p.token).length, 0, 'unit02/q4-cloud stage 1 (nothing else on the bench)');
+    same(Object.values(t.fixtures).filter(f => !f.noRun || Object.keys(f.dials).length).length + Object.values(t.pieces).filter(p => !p.token && !p.fixed).length, 0, 'unit02/q4-cloud stage 1 (no runnable instrument or movable piece)');
     same(end(0).prediction.token, 'ball', 'unit02/q4-cloud stage 1 (the guess the solution makes)');
   }
   // 2. four films of one area; the round one catches the most, for any seed, and the planet's ring catches the least of the three that are not the ball

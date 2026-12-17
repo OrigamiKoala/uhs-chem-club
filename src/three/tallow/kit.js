@@ -3,7 +3,7 @@
  *
  * A shelter made of boxes reads as a toy because real structure is never a
  * solid bar: a column is an I-section, a roof is corrugated sheet on purlins,
- * and the light rakes across the ribs of it. These return geometry in the
+ * and the light rakes across the ribs of it (drawn by the sheet's material). These return geometry in the
  * member's own frame, so a builder places a member by its centre.
  */
 
@@ -26,28 +26,19 @@ export function iBeamGeometry(len, { h = 0.2, w = 0.14, tf = 0.014, tw = 0.009 }
 }
 
 /**
- * A corrugated sheet in the xz plane, `w` across the corrugations (x) and `d`
- * along them (z), with a thickness, so it has an underside and an edge.
+ * A corrugated sheet in the xz plane, `w` across the corrugations (x) and `d` along them (z), `thick` thick.
+ *
+ * The slab is flat: the corrugation is drawn by the sheet's material (`materials/sheet-profile.js`,
+ * `addSheetProfile(mat, corrugation(pitch, amp))`), which reads the profile along uv x. Rippled vertices
+ * put a crest and a trough inside one pixel from a few metres away, and those flickered as the view moved.
+ * `pitch` and `amp` are kept on the geometry (`userData.corrugation`) for the material that draws it.
  */
 export function corrugatedGeometry(w, d, { pitch = 0.076, amp = 0.012, thick = 0.004 } = {}) {
-  const nx = Math.max(8, Math.round(w / (pitch / 6)));
-  const top = new THREE.PlaneGeometry(w, d, nx, 1);
-  top.rotateX(-Math.PI / 2);
-  const p = top.attributes.position;
-  for (let i = 0; i < p.count; i++) {
-    p.setY(i, Math.sin((p.getX(i) / pitch) * Math.PI * 2) * amp);
-  }
-  const bottom = top.clone();
-  const bp = bottom.attributes.position;
-  for (let i = 0; i < bp.count; i++) bp.setY(i, bp.getY(i) - thick);
-  // Flip the underside so it faces down.
-  const idx = bottom.index.array;
-  for (let i = 0; i < idx.length; i += 3) { const t = idx[i]; idx[i] = idx[i + 1]; idx[i + 1] = t; }
-  const g = mergeGeometries([top, bottom]);
-  top.dispose(); bottom.dispose();
-  g.computeVertexNormals();
-  // Uvs by metre, so the plate texture lies at the same scale on every sheet.
+  const g = new THREE.BoxGeometry(w, thick, d);
+  // Uvs by metre (2 m a unit, `SHEET_UV_METRES`), x across the corrugations on every face, so the plate texture
+  // lies at the same scale on every sheet and the profile runs the right way.
   const gp = g.attributes.position, uv = g.attributes.uv;
   for (let i = 0; i < gp.count; i++) uv.setXY(i, gp.getX(i) / 2, gp.getZ(i) / 2);
+  g.userData.corrugation = { pitch, amp };
   return g;
 }

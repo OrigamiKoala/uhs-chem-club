@@ -106,6 +106,7 @@ import { buildTallowVista } from './tallow/vista.js';
 import { iBeamGeometry } from './tallow/kit.js';
 import { LampPool } from './lamp-pool.js';
 import { paceShadow, holdShadowUntilAsked } from './shadow-pace.js';
+import { addSheetProfile, TRAPEZOID_RIB, corrugation } from './materials/sheet-profile.js';
 
 /** How far (m) the player walks before the sun's shadow box follows them. */
 const SHADOW_FOLLOW_STEP = 2;
@@ -179,6 +180,8 @@ export class TallowWorld {
       {
         name: 'sheet', mats: [
           [this.sheetMat, { scale: 1.0, normalScale: 0.9, aoIntensity: 0.7 }],
+          [this.wallSheetMat, { scale: 1.0, normalScale: 0.9, aoIntensity: 0.7 }],
+          [this.roofSheetMat, { scale: 1.0, normalScale: 0.9, aoIntensity: 0.7 }],
           // The bench's plate and the instrument cabinet: the same painted steel, kept quiet under the pieces.
           [this.benchTopMat, { scale: 1.0, normalScale: 0.5, aoIntensity: 0.5 }],
           ...(this.caseMats ? [[this.caseMats.plate, { scale: 1.0, normalScale: 0.5, aoIntensity: 0.5 }]] : [])
@@ -498,6 +501,15 @@ export class TallowWorld {
     // The halls' profiled sheet: the same plate until the photographed sheet lands (`initPacks`), then its own.
     this.sheetMat = this.own(this.cloneBare(this.plateMat));
     addWorldVariation(this.sheetMat, { scale: 7, strength: 0.15, roughShift: 0.1, antiTile: 0.55, streaks: 0.22 });
+    // The halls' wall sheet and roof sheet: the same steel, with the rib profile and the corrugations drawn into the
+    // shading (materials/sheet-profile.js) instead of built as relief that flickered from a few metres away.
+    this.wallSheetMat = this.own(this.cloneBare(this.plateMat));
+    this.roofSheetMat = this.own(this.cloneBare(this.plateMat));
+    for (const m of [this.wallSheetMat, this.roofSheetMat]) {
+      addWorldVariation(m, { scale: 7, strength: 0.15, roughShift: 0.1, antiTile: 0.55, streaks: 0.22 });
+    }
+    addSheetProfile(this.wallSheetMat, TRAPEZOID_RIB);
+    addSheetProfile(this.roofSheetMat, corrugation(0.2, 0.018));
     addWorldVariation(this.drumMat, { scale: 6, strength: 0.08, roughShift: 0.08, antiTile: 0.35 });
     // The plate a student works on is wiped: the salt still crusts its foot and its frame, but does not settle in
     // white blooms on the working surface, where it read as blotches behind the table pieces.

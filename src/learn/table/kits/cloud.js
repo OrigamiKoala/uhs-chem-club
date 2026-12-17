@@ -277,8 +277,10 @@ export const CLOUD_KIT = {
 registerKit(CLOUD_KIT);
 
 /** A stage's declaration with the cloud kit's defaults: the kit, the bounds, a parked recorder strip. */
-export function cloudTable(spec, { w = 150 } = {}) {
-  return { kit: CLOUD_KIT_ID, bounds: { w, h: CLOUD_BOUNDS_H }, tools: [], recorder: { at: { x: w - 2.6, y: CLOUD_BOUNDS_H - 2.4 }, size: { w: 5, h: 3.4 } }, ...spec };
+export function cloudTable(spec, { w = 150, h = CLOUD_BOUNDS_H } = {}) {
+  const bounds = spec?.bounds ? { ...spec.bounds } : { w, h };
+  const recorder = spec?.recorder !== undefined ? spec.recorder : { at: { x: bounds.w - 2.6, y: bounds.h - 2.4 }, size: { w: 5, h: 3.4 } };
+  return { kit: CLOUD_KIT_ID, bounds, tools: [], ...spec, bounds, recorder };
 }
 
 /* ------------------------------------------------------------------
@@ -310,11 +312,11 @@ const SHOT_LABELS = ['1', '50', '500'];
  * in pm, `ringMax` and `ringStep`); `slice` a slice switch of its own; `view` the id of the shared view fixture it is seen from;
  * `film: true` a slot for a film in its side column. Its height follows its dials.
  */
-export function cloudPlate(id, label, at, orbital, { seed = 1, ring = null, ringMax = 300, ringStep = 10, slice = false, view = null, film = false, extent = 5, pic = null, exposure = true, orbitals = null } = {}) {
+export function cloudPlate(id, label, at, orbital, { seed = 1, ring = null, ringMax = 300, ringStep = 10, slice = false, view = null, film = false, extent = 5, pic = null, exposure = true, orbitals = null, w = 64 } = {}) {
   const rows = (exposure ? 1 : 0) + (ring ? 1 : 0) + (slice ? 1 : 0) + (orbitals ? 1 : 0);
   const side = pic ?? (rows >= 3 ? 30 : 32);
   const picTop = 8 + 5 * Math.max(0, rows - 1) + 3.6;
-  const size = { w: 64, h: Math.round((picTop + side + 8.5) * 10) / 10 };
+  const size = { w, h: Math.round((picTop + side + 8.5) * 10) / 10 };
   const dials = {};
   if (orbitals) dials.orbital = { min: 1, max: orbitals.length, step: 1, value: 1, label: 'Orbital', labels: orbitals };
   if (exposure) dials.burst = { min: 1, max: 3, step: 1, value: 1, label: 'Measurements:', labels: SHOT_LABELS };

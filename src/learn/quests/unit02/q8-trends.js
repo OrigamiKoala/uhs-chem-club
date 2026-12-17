@@ -67,12 +67,12 @@ const STRIP = 'st';
 const GAIN = 'ga';
 
 const ROW_Y = 53;
-const rowAt = i => ({ x: 14 + i * 24, y: ROW_Y });
+const gridAt = i => ({ x: i % 2 === 0 ? 84 : 109, y: i < 2 ? 14 : 35 });
 const NAMES = { Li: 'LITHIUM', Na: 'SODIUM', Be: 'BERYLLIUM', Mg: 'MAGNESIUM', B: 'BORON', C: 'CARBON', N: 'NITROGEN', F: 'FLUORINE', K: 'POTASSIUM', Cl: 'CHLORINE', O: 'OXYGEN' };
-/** Atom cards in a row along the bottom: `[id, sym]` each. `plain` draws every card at one size (a stage that asks which is bigger). */
-const row = (list, opts = {}) => list.map(([id, sym], i) => atomCard(id, NAMES[sym], sym, rowAt(i), opts));
+/** Atom cards in a tidy 2x2 grid on the right: `[id, sym]` each. `plain` draws every card at one size (a stage that asks which is bigger). */
+const row = (list, opts = {}) => list.map(([id, sym], i) => atomCard(id, NAMES[sym], sym, gridAt(i), opts));
 
-const railAt = (first, last) => ({ id: 'rail', at: { x: 108, y: 35 }, size: { w: 80, h: 17 }, first, last, items: [], labelLift: 1.6 });
+const railAt = (first, last) => ({ id: 'rail', at: { x: 63, y: 61 }, size: { w: 118, h: 18 }, first, last, items: [], labelLift: 1.6 });
 const railOf = t => t.zones.rail.order.slice();
 const where = (t, id) => (t.pieces[id].zone || '').replace(/^(tray|slot):/, '');
 const sym = (t, id) => t.pieces[id].props.sym;
@@ -113,8 +113,8 @@ export const STAGES = [
       id: 'shield',
       kind: 'shield',
       label: 'Electron Shielding',
-      at: { x: 75, y: 31 },
-      size: { w: 122, h: 52 },
+      at: { x: 64, y: 35 },
+      size: { w: 122, h: 64 },
       noRun: true,
       dials: {
         protons: { min: 3, max: 12, step: 1, value: 11, label: 'Nucleus protons (+Z)' },
@@ -132,6 +132,8 @@ export const STAGES = [
       prompt: 'Sodium has a +11 nucleus and 10 inner electrons: what net charge does its outer electron feel?',
       widget,
       table: trendsTable({
+        bounds: { w: 128, h: 70 },
+        layout: 'as-drawn',
         pieces: [],
         fixtures: [shieldRig],
         zones: {}
@@ -166,15 +168,21 @@ export const STAGES = [
     prompt: 'Carbon has six protons and six electrons, lithium has three of each: which atom is bigger?',
     widget,
     table: trendsTable({
-      pieces: [],
-      fixtures: [],
+      bounds: { w: 112, h: 80 },
+      recorder: { at: { x: 105, y: 54 }, size: { w: 5, h: 3.4 } },
+      layout: 'as-drawn',
+      pieces: [
+        atomCard('p_li', 'Li (Z = 3)', 'Li', { x: 96, y: 16 }, { plain: true, fixed: true }),
+        atomCard('p_c', 'C (Z = 6)', 'C', { x: 96, y: 40 }, { plain: true, fixed: true })
+      ],
+      fixtures: [levelsFixture('plv', { x: 42, y: 28 }, ['Li', 'C'], { size: { w: 76, h: 48 } })],
       zones: {},
       prediction: {
-        slot: { id: 'predict', label: 'My prediction', at: { x: 75, y: 22 }, size: { w: 34, h: 14 } },
+        slot: { id: 'predict', label: 'My prediction', at: { x: 20, y: 66 }, size: { w: 30, h: 12 } },
         tokens: [
-          { id: 'li', label: 'Lithium', at: { x: 38, y: 48 }, r: 7 },
-          { id: 'c', label: 'Carbon', at: { x: 75, y: 48 }, r: 7 },
-          { id: 'same', label: 'The same', at: { x: 112, y: 48 }, r: 7 }
+          { id: 'li', label: 'Lithium', at: { x: 52, y: 68 }, r: 6 },
+          { id: 'c', label: 'Carbon', at: { x: 74, y: 68 }, r: 6 },
+          { id: 'same', label: 'The same', at: { x: 96, y: 68 }, r: 6 }
         ]
       }
     }),
@@ -200,7 +208,7 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 3 */
   (() => {
-    const sp = springFixture(SPRING, { x: 33, y: 20.5 }, { show: { feel: true, tug: true, fixedPm: 150 } });
+    const sp = springFixture(SPRING, { x: 35, y: 24 }, { show: { feel: true, tug: true, fixedPm: 150 } });
     const ids = ['li', 'be', 'b', 'c'];
     return {
       title: 'Across a Period',
@@ -216,6 +224,8 @@ export const STAGES = [
       },
       widget,
       table: trendsTable({
+        bounds: { w: 126, h: 76 },
+        layout: 'as-drawn',
         pieces: row([['c', 'C'], ['li', 'Li'], ['b', 'B'], ['be', 'Be']], { plain: true }),
         fixtures: [sp.fixture],
         zones: { slots: sp.slots, rail: railAt('Smallest', 'Largest') }
@@ -248,7 +258,7 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 4 */
   (() => {
-    const sp = springFixture(SPRING, { x: 33, y: 20.5 }, { show: { feel: true, tug: true, fixedPm: 150 } });
+    const sp = springFixture(SPRING, { x: 35, y: 24 }, { show: { feel: true, tug: true, fixedPm: 150 } });
     const ids = ['li', 'na', 'k'];
     return {
       title: 'Down a Group',
@@ -259,6 +269,8 @@ export const STAGES = [
       prompt: 'What is the order of lithium, sodium and potassium from the smallest atom to the largest?',
       widget,
       table: trendsTable({
+        bounds: { w: 126, h: 76 },
+        layout: 'as-drawn',
         pieces: row([['na', 'Na'], ['k', 'K'], ['li', 'Li']], { plain: true }),
         fixtures: [sp.fixture],
         zones: { slots: sp.slots, rail: railAt('Smallest', 'Largest') }
@@ -282,7 +294,7 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 5 */
   (() => {
-    const sp = springFixture(SPRING, { x: 33, y: 20.5 }, { show: { feel: true, dist: true, tug: true } });
+    const sp = springFixture(SPRING, { x: 35, y: 24 }, { show: { feel: true, dist: true, tug: true } });
     const ids = ['na', 'c', 'f'];
     return {
       title: 'Removing an Electron',
@@ -293,6 +305,8 @@ export const STAGES = [
       prompt: 'What is the order of sodium, carbon and fluorine from the lowest ionization energy to the highest?',
       widget,
       table: trendsTable({
+        bounds: { w: 126, h: 76 },
+        layout: 'as-drawn',
         pieces: row([['c', 'C'], ['f', 'F'], ['na', 'Na']]),
         fixtures: [sp.fixture],
         zones: { slots: sp.slots, rail: railAt('Lowest ionization energy', 'Highest ionization energy') }
@@ -316,18 +330,22 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 6 */
   (() => {
-    const st = stripFixture(STRIP, { x: 27, y: 18 });
+    const st = stripFixture(STRIP, { x: 26, y: 19 });
     return {
       title: 'Boron\'s Dip',
       choice: { slot: 'answer', options: ['p', 'z', 'r'] },
       prompt: 'Why does boron\'s outermost electron take less energy to remove than beryllium\'s?',
       widget,
       table: trendsTable({
-        pieces: [...row([['be', 'Be'], ['b', 'B']]), ...answers([['p', '$2p$ lies above $2s$'], ['z', 'Fewer protons'], ['r', 'A larger atom']])],
-        fixtures: [st.fixture, levelsFixture('lv', { x: 80, y: 18 }, ['Be', 'B']), reachView('reach', { x: 56, y: 75 }, { pair: ['2s', '2p'], w: 104, h: 26 })],
-        zones: { slots: [...st.slots, answerSlot] },
-        bounds: { w: 150, h: 90 },
-        recorder: { at: { x: 147.4, y: 87.6 }, size: { w: 5, h: 3.4 } }
+        bounds: { w: 140, h: 78 },
+        layout: 'as-drawn',
+        pieces: [
+          atomCard('be', NAMES.Be, 'Be', { x: 122, y: 13 }),
+          atomCard('b', NAMES.B, 'B', { x: 122, y: 34 }),
+          ...[['p', '$2p$ lies above $2s$'], ['z', 'Fewer protons'], ['r', 'A larger atom']].map(([id, label], i) => ({ id, kind: 'card', label, at: { x: 24 + i * 38, y: 70 }, r: 7, props: {} }))
+        ],
+        fixtures: [st.fixture, levelsFixture('lv', { x: 79, y: 19 }, ['Be', 'B']), reachView('reach', { x: 55, y: 50 }, { pair: ['2s', '2p'], w: 104, h: 26 })],
+        zones: { slots: [...st.slots, { id: 'answer', label: 'Answer', at: { x: 122, y: 54 }, size: { w: 32, h: 11 } }] }
       }),
       hints: [
         'Remove an electron from each atom in turn, then choose an answer.',
@@ -353,7 +371,7 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 7 */
   (() => {
-    const sz = sizerFixture('sz', { x: 27, y: 18 }, { label: 'Radius reader' });
+    const sz = sizerFixture('sz', { x: 28, y: 20 }, { label: 'Radius reader', w: 50 });
     return {
       title: 'Ions',
       choice: { slot: 'answer', options: ['larger', 'same', 'smaller'] },
@@ -364,13 +382,15 @@ export const STAGES = [
       prompt: 'A chlorine atom gains one electron to form a chloride ion: is the chloride ion larger or smaller than the atom?',
       widget,
       table: trendsTable({
+        bounds: { w: 126, h: 70 },
+        layout: 'as-drawn',
         pieces: [
-          atomCard('cl', NAMES.Cl, 'Cl', { x: 24, y: ROW_Y }),
-          electronPiece('addE', { x: 66, y: 18 }, 'Add Electron'),
-          ...answers([['larger', 'Larger'], ['same', 'The same size'], ['smaller', 'Smaller']])
+          atomCard('cl', NAMES.Cl, 'Cl', { x: 16, y: 48 }),
+          electronPiece('addE', { x: 40, y: 48 }, 'Add Electron'),
+          ...[['larger', 'Larger'], ['same', 'The same size'], ['smaller', 'Smaller']].map(([id, label], i) => ({ id, kind: 'card', label, at: { x: 112, y: 28 + i * 16 }, r: 7, props: {} }))
         ],
-        fixtures: [sz.fixture, ionView('ion', 'swell', { x: 91, y: 18 }, { of: 'sz', w: 32, h: 32 })],
-        zones: { slots: [...sz.slots, answerSlot] }
+        fixtures: [sz.fixture, ionView('ion', 'swell', { x: 82, y: 34 }, { of: 'sz', w: 52, h: 56 })],
+        zones: { slots: [...sz.slots, { id: 'answer', label: 'Answer', at: { x: 112, y: 8 }, size: { w: 24, h: 10 } }] }
       }),
       hints: [
         'Put Chlorine in the Radius reader to see its radius, then drag "Add Electron" onto Chlorine.',
@@ -395,7 +415,7 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 8 */
   (() => {
-    const g = gainFixture(GAIN, { x: 27, y: 18 }, { mode: 'affinity' });
+    const g = gainFixture(GAIN, { x: 26, y: 20 }, { mode: 'affinity' });
     return {
       title: 'Gaining an Electron',
       briefing: {
@@ -405,9 +425,16 @@ export const STAGES = [
       prompt: 'Which of nitrogen, oxygen and fluorine releases the most energy when it gains an electron?',
       widget,
       table: trendsTable({
-        pieces: [seatedAtom('c', NAMES.C, 'C', g), ...row([['o', 'O'], ['f', 'F'], ['n', 'N']])],
-        fixtures: [g.fixture, ionView('ion', 'arrive', { x: 76, y: 18 }, { of: GAIN, w: 46, h: 32 })],
-        zones: { slots: [...g.slots, { id: 'most', label: 'Releases the most', at: { x: 112, y: 20 }, size: { w: 22, h: 21 } }] }
+        bounds: { w: 132, h: 72 },
+        layout: 'as-drawn',
+        pieces: [
+          seatedAtom('c', NAMES.C, 'C', g),
+          atomCard('o', NAMES.O, 'O', { x: 36, y: 54 }),
+          atomCard('f', NAMES.F, 'F', { x: 66, y: 54 }),
+          atomCard('n', NAMES.N, 'N', { x: 96, y: 54 })
+        ],
+        fixtures: [g.fixture, ionView('ion', 'arrive', { x: 77, y: 20 }, { of: GAIN, w: 50, h: 32 })],
+        zones: { slots: [...g.slots, { id: 'most', label: 'Releases the most', at: { x: 117, y: 22 }, size: { w: 22, h: 22 } }] }
       }),
       hints: [
         'Press "Add Electron" to measure carbon, then drag one atom card into the slot.',
@@ -432,7 +459,7 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 9 */
   (() => {
-    const sp = springFixture(SPRING, { x: 33, y: 20.5 }, { show: { feel: true, dist: true, tug: true } });
+    const sp = springFixture(SPRING, { x: 35, y: 24 }, { show: { feel: true, dist: true, tug: true } });
     const ids = ['na', 'c', 'o', 'f'];
     return {
       title: 'Pull in a Bond',
@@ -443,6 +470,8 @@ export const STAGES = [
       prompt: 'What is the order of sodium, carbon, oxygen and fluorine from the lowest electronegativity to the highest?',
       widget,
       table: trendsTable({
+        bounds: { w: 126, h: 76 },
+        layout: 'as-drawn',
         pieces: row([['o', 'O'], ['na', 'Na'], ['f', 'F'], ['c', 'C']]),
         fixtures: [sp.fixture],
         zones: { slots: sp.slots, rail: railAt('Lowest electronegativity', 'Highest electronegativity') }

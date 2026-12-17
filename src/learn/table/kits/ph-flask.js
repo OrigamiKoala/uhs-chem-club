@@ -145,19 +145,18 @@ function paintFlask(ctx, f, state, b) {
   // The strength of the solution, under the name the frame prints at the top left.
   put(ctx, concText(p.solute.c), F.x(2), F.y(8.2), F.size(2.7, 7.0), { align: 'left', color: TEXT, weight: 700 });
   const { win, sp } = paintWindow(ctx, F, f, 2, WIN_TOP, w - 4, p.wh, b.clock || 0);
-  if (p.waterNote) put(ctx, 'water not drawn', F.x(w - 2), F.y(8.2), F.size(1.9, 5.8), { align: 'right', color: DIM });
   if (p.showPct) {
     const pct = flaskSol(p).percent;
-    put(ctx, `${pct.toFixed(1)}% ionized`, F.x(w / 2), F.y(8.2), F.size(2.1, 6.4), { align: 'center', color: AMBER, weight: 700 });
+    put(ctx, `${pct.toFixed(1)}% ionized`, F.x(w - 2), F.y(8.2), F.size(2.1, 6.4), { align: 'right', color: AMBER, weight: 700 });
   } else if (p.showCount) {
-    put(ctx, `${win.ionized}/${win.units} ions`, F.x(w / 2), F.y(8.2), F.size(2.0, 6.2), { align: 'center', color: AMBER, weight: 700 });
+    put(ctx, `${win.ionized}/${win.units} ions`, F.x(w - 2), F.y(8.2), F.size(2.0, 6.2), { align: 'right', color: AMBER, weight: 700 });
   }
   // Legends removed across Verdigris: species are labeled directly on the particles.
   // The seat: the last reading the flask was given, until the meter is laid there.
   if (p.seat) {
     const m = meterRead(state, f.id);
     const s = p.seatRel;
-    if (!m.meter) put(ctx, m.noted != null ? `pH ${fmt(m.noted, 2)}` : 'pH meter', F.x(s.x), F.y(s.y), F.size(m.noted != null ? 2.8 : 2.1, 6.6), { color: m.noted != null ? DUST : DIM, weight: 700 });
+    if (!m.meter && m.noted != null) put(ctx, `pH ${fmt(m.noted, 2)}`, F.x(s.x), F.y(s.y), F.size(2.8, 6.6), { color: DUST, weight: 700 });
   }
 }
 
@@ -221,10 +220,8 @@ function dressFlask(f, state, c) {
  */
 export function flaskFixture(id, at, { solute, label, w = 38, window = 14, meter = true, legend = true, waterNote = true, units = UNITS, cols = 20, dilute = 0, showCount = false, showPct = false } = {}) {
   const wh = window;
-  // The legend takes one row on a flask wide enough for its three names, two on a narrow one.
-  const legendRows = legend ? (w >= 40 ? 4.2 : 7.4) : 0;
   const seatH = meter ? 12.5 : 0;
-  const h = Math.round((WIN_TOP + wh + 3.4 + legendRows + (meter ? 3 + seatH : 1.5)) * 10) / 10;
+  const h = Math.round((WIN_TOP + wh + (meter ? 3.5 + seatH : 2.5)) * 10) / 10;
   const x0 = at.x - w / 2; const y0 = at.y - h / 2;
   // When Dilute key sits at bottom-right, shift meter seat left so it never covers the Dilute key.
   const seatW = Math.min(22, dilute ? w - 18 : w - 4);
@@ -258,9 +255,9 @@ function paintMeter(ctx, p, state, o) {
   ctx.strokeStyle = o.lit ? AMBER : DUST; ctx.lineWidth = o.lit ? 2 : 1; ctx.strokeRect(x0 + 0.5, y0 + 0.5, w - 1, h - 1); ctx.lineWidth = 1;
   put(ctx, 'pH meter', o.x, y0 + 2.1 * sc, Math.max(6.4, 1.9 * sc), { color: DUST, weight: 700, maxW: w - 1.6 * sc });
   const fl = seatFlask(p, state);
-  const reading = fl ? fmt(flaskPH(fl), 2) : 'Drag to flask';
+  const reading = fl ? fmt(flaskPH(fl), 2) : '—';
   ctx.fillStyle = '#181612'; ctx.fillRect(x0 + 1.2 * sc, y0 + 3.9 * sc, w - 2.4 * sc, h - 5.1 * sc);
-  put(ctx, reading, o.x, y0 + 7.4 * sc, fl ? Math.max(9, 3.8 * sc) : Math.max(7, 2.0 * sc), { color: fl ? AMBER : DUST, weight: 700, maxW: w - 2.8 * sc });
+  put(ctx, reading, o.x, y0 + 7.4 * sc, Math.max(9, 3.8 * sc), { color: fl ? AMBER : DIM, weight: 700, maxW: w - 2.8 * sc });
 }
 
 /** The meter: a brass-edged case with a probe, its display facing the player. */

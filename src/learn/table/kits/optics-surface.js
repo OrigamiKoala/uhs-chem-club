@@ -104,12 +104,6 @@ export function paintSurface(ctx, f, state, b) {
   windowWell(ctx, F, L.win.x0, L.win.y0, L.win.x1, L.win.y1);
   const small = F.size(1.9, 6);
   word(ctx, 'METAL', F.x(L.win.x0 + 1), F.y(L.win.y1 + 2.2), small, { color: INK.dim });
-  word(ctx, 'OUTSIDE THE PLATE', F.x(L.mx + 1.5), F.y(L.win.y1 + 2.2), small, { color: INK.dim, maxW: F.len(L.win.x1 - L.mx - 2) });
-  if (!s.metal) {
-    word(ctx, 'NO PLATE IN THE HOLDER', F.x((L.mx + L.win.x1) / 2), F.y((L.win.y0 + L.win.y1) / 2), F.size(2.2, 6), { align: 'center', color: INK.dim, maxW: F.len(L.win.x1 - L.mx - 2) });
-  } else if (!s.lit) {
-    word(ctx, 'LAMP OFF', F.x((L.mx + L.win.x1) / 2), F.y((L.win.y0 + L.win.y1) / 2), F.size(2.2, 6), { align: 'center', color: INK.dim });
-  }
   paintScene(ctx, F, b, surfaceScene(f, state, b.clock || 0, memOf(f, b)));
   // The energy gauge: one photon's lift against the climb out of the metal, on one scale. A graph, so it stays flat.
   const G = L.gauge;
@@ -117,7 +111,6 @@ export function paintSurface(ctx, f, state, b) {
   ctx.strokeStyle = INK.steel; ctx.lineWidth = 1;
   ctx.beginPath(); ctx.moveTo(F.x(G.x0), F.y(G.base)); ctx.lineTo(F.x(G.x1), F.y(G.base)); ctx.moveTo(F.x(G.x0), F.y(G.base)); ctx.lineTo(F.x(G.x0), F.y(G.top)); ctx.stroke();
   word(ctx, 'ENERGY ↑', F.x(G.x0 + 0.8), F.y(G.top - 1.6), small, { color: INK.dim });
-  word(ctx, 'IN THE METAL', F.x(G.x0 + 0.8), F.y(G.base + 2.2), small, { color: INK.dim, maxW: F.len(G.x1 - G.x0) });
   const bx = G.x0 + 2.5; const bw = 4.5;
   if (s.ev != null) {
     const top = Math.max(G.top, G.base - s.ev * k);

@@ -126,7 +126,6 @@ function paintTitr(ctx, f, state, b) {
     put(ctx, `${counts.join('  ')}  OH⁻ spare ${now.spare}`, F.x(x), F.y(ly + 3.4), F.size(2.1, 6.2), { align: 'left', color: TEXT, weight: 700, maxW: F.len(ww) });
     low = Math.max(low, ly + 3.4);
   });
-  put(ctx, 'One drawn unit is a tenth of the acid at the start. Na⁺ and the flask’s other water not drawn.', F.x(2), F.y(low + 3.4), F.size(1.9, 5.8), { align: 'left', color: DIM, maxW: F.len(f.size.w - 4) });
 }
 
 function speciesOf(f) {
@@ -141,7 +140,7 @@ registerFixture('phtitr', { bodies3d: true, paint: paintTitr, inkSpecies: specie
  * A titration close-up following the burette `of`. `windows`: [{ sample (the burette's flask index), acid (a key of `TITR_ACIDS`), title? }].
  */
 export function titrFixture(id, at, { of, windows, w = 72, wh = 14, label = 'Flask close-up' } = {}) {
-  const h = Math.round((TITLE_H + 3.4 + wh + 2.8 + 3.3 + 3.4 + 3.4 + 2.6) * 10) / 10;
+  const h = Math.round((TITLE_H + 3.4 + wh + 6.5) * 10) / 10;
   return {
     id, kind: 'phtitr', label, at: { ...at }, size: { w, h }, noRun: true,
     dials: { x: { min: 0, max: 1, step: 1, value: 0, label: 'View' } },

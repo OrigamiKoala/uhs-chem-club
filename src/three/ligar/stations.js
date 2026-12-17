@@ -354,7 +354,7 @@ export function buildCrusherHouse(w, site) {
     k.box(g, [3.7, 4.6, 0.1], w.plateMat, [-2.55, 2.3, zc - 3.1]);                   // back wall, either side of it
     k.box(g, [3.7, 4.6, 0.1], w.plateMat, [2.55, 2.3, zc - 3.1]);
     for (let i = 0; i < 4; i++) {
-      const sh = new THREE.Mesh(w.own(corrugatedGeometry(2.3, 6.2)), w.plateMat);
+      const sh = new THREE.Mesh(w.own(corrugatedGeometry(2.3, 6.2)), w.roofSheetMat || w.plateMat);
       sh.position.set(-3.4 + i * 2.27, 6.1, zc - 0.5);
       sh.castShadow = sh.receiveShadow = w.t4;
       k.beam(g, 6.2, w.darkSteelMat, [-4.4 + i * 2.2, 5.95, zc - 0.5], 'z', { h: 0.2, w: 0.12 });

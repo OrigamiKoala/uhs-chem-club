@@ -14,7 +14,8 @@ import { QUEST1_STORY } from "../story/quest1.js";
 import { tierManager } from "../three/tier.js";
 import { WORLDS } from "../learn/curriculum.js";
 import { worldStatus, worldProgress, isQuestComplete, currentWorld } from "../learn/progress.js";
-import { openWorldStoryModal, openCampaignStoryModal } from "../story/story-modal.js";
+// The story modal (with its cutscene player) is fetched when a briefing is opened, so the star map stays light.
+const storyModal = () => import("../story/story-modal.js");
 import { mountGalaxyMap } from "../ui/galaxy-map.js";
 import { mountPixelStarMap } from "../pixel/star-map.js";
 import { ACTS, getEpisode } from "../story/saga.js";
@@ -187,7 +188,7 @@ function bindTabs(container) {
   // rather than twice in renderStarMap.
 
   container.querySelector('#campaign-story-briefing-btn')?.addEventListener('click', () => {
-    openCampaignStoryModal();
+    storyModal().then(m => m.openCampaignStoryModal());
   });
 
   const tabs = container.querySelectorAll("[data-map-tab]");
@@ -395,12 +396,12 @@ export function renderStarMap(container) {
     }
 
     if (!stage.canVoyage?.("erebus")) {
-      openWorldStoryModal('erebus', {
+      storyModal().then(m => m.openWorldStoryModal('erebus', {
         isPreLaunch: true,
         onLaunch: () => {
           window.location.hash = "#/quest";
         }
-      });
+      }));
       return;
     }
 

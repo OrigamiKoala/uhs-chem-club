@@ -1164,7 +1164,7 @@ export class BenchViewer3D {
       // A re-solve (the chrome moved): fly on from wherever the camera is.
       Object.assign(this.lean, {
         pose, t: 0, tween: opts.instant ? 0 : Math.min(tween, 0.25), key: pose.key,
-        fromPos: cam.position.clone(), fromQuat: cam.quaternion.clone(), released: false
+        fromPos: cam.position.clone(), fromQuat: cam.quaternion.clone(), released: false, hold: null, touched: false
       });
       this._syncedLeanToFps = false;
       this.playerControlled = false;
@@ -1251,6 +1251,25 @@ export class BenchViewer3D {
     if (!L) return;
     // In a world the lean only moves the camera to its pose; once it has arrived the camera is the player's again (look, walk, R/F height).
     if (L.released) {
+      // Until the player turns, hovers or steps, the view stays exactly where the lean put it: the walk's colliders and
+      // head-height easing would otherwise push the camera off its pose (down and sideways), tilting the table so its far
+      // edge slid under the prompt strip.
+      const fc = this.fpsControls;
+      if (this.inWorld && fc && !L.touched) {
+        if (!L.hold) {
+          const p = new THREE.Vector3();
+          const q = new THREE.Quaternion();
+          this.leanWorldPose(L.pose, p, q);
+          L.hold = { p, q };
+        }
+        if (fc.pressedKeys?.size || cam.quaternion.angleTo(L.hold.q) > 0.002) {
+          L.touched = true;
+        } else {
+          cam.position.copy(L.hold.p);
+          cam.quaternion.copy(L.hold.q);
+          fc.syncFromCamera();
+        }
+      }
       // The boss look and the arena's shake still ride on top of the player's own view.
       if (this.gaze && this.gaze.w > 0.001) this.applyGaze(cam);
       if (this.arenaFight) {

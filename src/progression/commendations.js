@@ -4,7 +4,7 @@
  */
 
 import { getWorld } from '../learn/curriculum.js';
-import { getFieldManualStats } from '../ui/field-manual.js';
+import { getFieldManualStats } from '../ui/field-manual-terms.js';
 import { practiceFacts } from '../learn/drills.js';
 
 export const COMMENDATION_ROADS = ['campaign', 'craft', 'learn', 'crew', 'season'];

@@ -44,9 +44,11 @@ const HOPPER_FOE = [{ id: 'hopper', label: 'The Hopper' }];
    Each phase keeps the top-right corner clear for the foe (`FOE_PAD`).
    ------------------------------------------------------------------ */
 
+const fit = (w, h) => ({ bounds: { w, h }, recorder: { at: { x: w - 0.5, y: h - 0.5 }, size: { w: 1, h: 1 } } });
+
 const to = (piece, target) => ({ place: { piece, to: target } });
 const trayOf = (t, id) => (t.pieces[id].zone || '').replace('tray:', '');
-const dishTray = (id, label, x, y = 38, w = 38) => ({ id, label, at: { x, y }, size: { w, h: 22 }, cell: 19 });
+const dishTray = (id, label, x, y = 40, w = 32, h = 28) => ({ id, label, at: { x, y }, size: { w, h }, cell: 19 });
 const trayAt = (id, label, x, y, w, h, cap) => ({ id, label, at: { x, y }, size: { w, h }, ...(cap != null ? { cap } : {}) });
 
 /** A dish of hull plating, open at the power where atoms resolve: the picture is the evidence. */
@@ -58,15 +60,16 @@ const plate = (id, label, particles, x, y) => ({
 /** The pieces of a built atom: a heap of protons and electrons, the middle and outside trays and the needle. */
 const part = (id, kind, label, x, y) => ({ id, kind, label, at: { x, y } });
 const heap = () => [
-  ...Array.from({ length: 7 }, (_, i) => part(`p${i + 1}`, 'proton', 'Proton', 52 + i * 10, 49)),
-  ...Array.from({ length: 7 }, (_, i) => part(`e${i + 1}`, 'electron', 'Electron', 52 + i * 10, 59))
+  ...Array.from({ length: 7 }, (_, i) => part(`p${i + 1}`, 'proton', 'Proton', 46 + i * 10.2, 47)),
+  ...Array.from({ length: 7 }, (_, i) => part(`e${i + 1}`, 'electron', 'Electron', 46 + i * 10.2, 57.5))
 ];
 const count = (t, zone, kind) => piecesIn(t, zone, kind).length;
 
 /** The chart's second row as it stands, loose cards under it: He, Ne and Ar are all noble gases, and only one fits. */
 const ELEMENT_OF = { c01: 'H', c02: 'He', c03: 'Li', c04: 'Be', c05: 'B', c06: 'C', c07: 'N', c08: 'O', c09: 'F', c10: 'Ne', c18: 'Ar' };
 const card = (id, at) => elementCard(id, ELEMENT_OF[id], at, { mass: CARDS[id].mass });
-const COL_X = c => 13.5 + 15 * c;
+const COL_XS = [8, 21.5, 28, 35, 48.5, 62, 75.5, 89, 102.5];
+const COL_X = c => COL_XS[c];
 const ROW_Y = 33;
 
 export const STAGES = [
@@ -81,16 +84,17 @@ export const STAGES = [
     prompt: 'Which hull plate is an element, which a compound and which a mixture?',
     widget: { type: 'table', label: 'The bench' },
     table: atomTable({
+      ...fit(108, 58),
       pieces: [
-        plate('plate1', 'SAMPLE A', [{ kinds: ['k06'], n: 36 }], 22, 12),
-        plate('plate2', 'SAMPLE B', [{ kinds: ['k11', 'k17'], pairs: [{ a: 0, b: 1 }, { a: 2, b: 3 }, { a: 4, b: 5 }, { a: 6, b: 7 }], n: 24 }], 46, 12),
-        plate('plate3', 'SAMPLE C', [{ kinds: ['k06'], n: 16 }, { kinds: ['k16'], n: 16 }], 70, 12)
+        plate('plate1', 'SAMPLE A', [{ kinds: ['k06'], n: 36 }], 16, 11),
+        plate('plate2', 'SAMPLE B', [{ kinds: ['k11', 'k17'], pairs: [{ a: 0, b: 1 }, { a: 2, b: 3 }, { a: 4, b: 5 }, { a: 6, b: 7 }], n: 24 }], 38, 11),
+        plate('plate3', 'SAMPLE C', [{ kinds: ['k06'], n: 16 }, { kinds: ['k16'], n: 16 }], 60, 11)
       ],
       zones: {
         trays: [
-          dishTray('element', 'Element', 21, 38),
-          dishTray('compound', 'Compound', 60, 38),
-          dishTray('mixture', 'Mixture', 99, 38)
+          dishTray('element', 'Element', 19, 41),
+          dishTray('compound', 'Compound', 54, 41),
+          dishTray('mixture', 'Mixture', 89, 41)
         ]
       }
     }),
@@ -130,20 +134,21 @@ export const STAGES = [
     prompt: 'Which neutral atom has the same atomic number as the sealed core?',
     widget: { type: 'table', label: 'The bench' },
     table: atomTable({
+      ...fit(114, 63),
       pieces: [
-        { id: 'refc', kind: 'nucleus', label: 'CORE MIDDLE', at: { x: 14, y: 11 }, fixed: true, props: { p: 6, n: 6 } },
-        { id: 'refe', kind: 'specimen', label: 'CORE OUTSIDE', at: { x: 36, y: 11 }, fixed: true, props: { p: 6, n: 6, rings: [2, 4], needle: true } },
+        { id: 'refc', kind: 'nucleus', label: 'CORE MIDDLE', at: { x: 13, y: 10 }, fixed: true, props: { p: 6, n: 6 } },
+        { id: 'refe', kind: 'specimen', label: 'CORE OUTSIDE', at: { x: 35, y: 10 }, fixed: true, props: { p: 6, n: 6, rings: [2, 4], needle: true } },
         ...heap()
       ],
       zones: {
         trays: [
-          { ...trayAt('core', 'The middle', 36, 33, 12, 12), spot: true },
-          { ...trayAt('out', '', 36, 33, 30, 20), orbit: { rings: [2, 8], radii: [10, 15] } }
+          { ...trayAt('core', 'The middle', 24, 39, 12, 12), spot: true },
+          { ...trayAt('out', '', 24, 39, 30, 20), orbit: { rings: [2, 8], radii: [10, 15] } }
         ]
       },
       fixtures: [
-        { id: 'needle', kind: 'needle', label: 'Charge', at: { x: 80, y: 31 }, size: { w: 22, h: 14 }, noRun: true, props: { zones: ['tray:core', 'tray:out'], range: 4 } },
-        { id: 'mass', kind: 'mass', label: 'Mass', at: { x: 104, y: 31 }, size: { w: 22, h: 14 }, noRun: true, props: { zones: ['tray:core', 'tray:out'], range: 12 } }
+        { id: 'needle', kind: 'needle', label: 'Charge', at: { x: 64, y: 32 }, size: { w: 24, h: 16 }, noRun: true, props: { zones: ['tray:core', 'tray:out'], range: 4 } },
+        { id: 'mass', kind: 'mass', label: 'Mass', at: { x: 92, y: 32 }, size: { w: 24, h: 16 }, noRun: true, props: { zones: ['tray:core', 'tray:out'], range: 12 } }
       ]
     }),
     foes: HOPPER_FOE,
@@ -180,13 +185,14 @@ export const STAGES = [
     prompt: 'Which card belongs in the open place on the chart?',
     widget: { type: 'table', label: 'The bench' },
     table: cardTable({
+      ...fit(112, 68),
       pieces: [
-        ...[['c03', 0], ['c04', 1], ['c05', 3], ['c06', 4], ['c07', 5], ['c08', 6], ['c09', 7]].map(([id, c]) => ({ ...card(id, { x: COL_X(c), y: ROW_Y }), fixed: true })),
-        card('c02', { x: 28, y: 54 }),
-        card('c10', { x: 58, y: 54 }),
-        card('c18', { x: 88, y: 54 })
+        ...[['c03', 0], ['c04', 1], ['c05', 3], ['c06', 4], ['c07', 5], ['c08', 6], ['c09', 7]].map(([id, c]) => ({ ...card(id, { x: COL_X(c), y: 31 }), fixed: true })),
+        card('c02', { x: 32, y: 60 }),
+        card('c10', { x: 56, y: 60 }),
+        card('c18', { x: 80, y: 60 })
       ],
-      zones: { slots: [cardSlot('gap', { x: COL_X(8), y: ROW_Y }, { label: '18' })] }
+      zones: { slots: [cardSlot('gap', { x: COL_X(8), y: 31 }, { label: '18' })] }
     }),
     foes: HOPPER_FOE,
     encounter: {
@@ -221,20 +227,21 @@ export const STAGES = [
     prompt: 'Which element is the core slag, going by its average atomic mass?',
     widget: { type: 'table', label: 'The bench' },
     table: massTable({
+      ...fit(142, 78),
       pieces: [{
-        id: 'slag', kind: 'sample', label: 'CORE SLAG', at: { x: 14, y: 34 },
+        id: 'slag', kind: 'sample', label: 'CORE SLAG', at: { x: 13, y: 38 },
         props: { bins: [{ mass: 10, n: 8 }, { mass: 11, n: 32 }], note: '40 atoms' }
       }],
       zones: {
-        slots: [{ id: 'chute', label: 'Chute', at: { x: 14, y: 12 }, size: { w: 20, h: 17 } }],
+        slots: [{ id: 'chute', label: 'Chute', at: { x: 13, y: 12 }, size: { w: 20, h: 17 } }],
         trays: [
-          { id: 'boron', label: 'Boron 10.8', at: { x: 51, y: 60 }, size: { w: 38, h: 22 }, cell: 19 },
-          { id: 'neon', label: 'Neon 20.2', at: { x: 91, y: 60 }, size: { w: 38, h: 22 }, cell: 19 },
-          { id: 'chlorine', label: 'Chlorine 35.5', at: { x: 131, y: 60 }, size: { w: 38, h: 22 }, cell: 19 }
+          { id: 'boron', label: 'Boron 10.8', at: { x: 45, y: 64 }, size: { w: 38, h: 24 }, cell: 19 },
+          { id: 'neon', label: 'Neon 20.2', at: { x: 84, y: 64 }, size: { w: 38, h: 24 }, cell: 19 },
+          { id: 'chlorine', label: 'Chlorine 35.5', at: { x: 123, y: 64 }, size: { w: 38, h: 24 }, cell: 19 }
         ]
       },
       fixtures: [{
-        id: 'assay', kind: 'assay', label: 'Mass spectrometer', runLabel: 'Run sample', at: { x: 78, y: 24 }, size: { w: 96, h: 40 },
+        id: 'assay', kind: 'assay', label: 'Mass spectrometer', runLabel: 'Run sample', at: { x: 72, y: 24 }, size: { w: 92, h: 42 },
         props: { slot: 'chute' }, dials: { pivot: { min: 9.5, max: 11.5, step: 0.1, value: 10.5, label: 'Pivot' } }
       }]
     }),
@@ -270,13 +277,18 @@ export const STAGES = [
     widget: { type: 'table', label: 'The bench' },
     table: balanceTable({
       unit: 'g',
+      bounds: { w: 138, h: 72 },
       counters: { R: { label: 'ATOMS' } },
       refCrate: crate('drum', 'DRUM', { x: 0, y: 0 }, { species: 'carbon', grams: 24, sealed: true, note: 'carbon' }),
       drum: { label: 'Carbon scoops', what: 'carbon', amount: 60 },
       steps: { carbon: 12 },
       capacity: 36,
-      balanceAt: { x: 65, y: 16 },
-      balanceW: 110
+      balanceAt: { x: 58, y: 18 },
+      balanceW: 108,
+      balanceH: 30,
+      pansY: 54,
+      panSize: { w: 32, h: 24 },
+      drumW: 34
     }),
     foes: HOPPER_FOE,
     encounter: {

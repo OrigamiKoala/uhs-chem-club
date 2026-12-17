@@ -182,7 +182,7 @@ const chartQuests = [...chart.matchAll(/id:\s*'(q\d+-[a-z]+)',\s*title:\s*["']([
   const voyage = readFileSync(join(root, 'src/three/voyage.js'), 'utf8');
   check(/mirrowen:\s*\{\s*key: 'mirrowen', name: 'Mirrowen', hash: '#\/learn\/unit06'/.test(voyage), 'the voyage flies to Mirrowen and lands on #/learn/unit06', 'voyage.js has no Mirrowen destination');
   const stage = readFileSync(join(root, 'src/three/stage.js'), 'utf8');
-  check(/new MirrowenWorld\(this\.renderer\)/.test(stage) && /enterMirrowenScene/.test(stage) && /w === this\.mirrowenWorld/.test(stage) && /setMirrowenSiteComplete/.test(stage) && /key === "mirrowen"\) return MIRROWEN_EXPOSURE/.test(stage),
+  check(/mirrowen: \(\) => import\("\.\/mirrowen\.js"\)\.then\(m => m\.MirrowenWorld\)/.test(stage) && /this\.mirrowenWorld = this\.warmWorld\(new W\(this\.renderer\)/.test(stage) && /enterMirrowenScene/.test(stage) && /w === this\.mirrowenWorld/.test(stage) && /setMirrowenSiteComplete/.test(stage) && /key === "mirrowen"\) return MIRROWEN_EXPOSURE/.test(stage),
     'stage.js builds, enters, warms and lights Mirrowen like the other Learn worlds', 'stage.js is missing a Mirrowen hook');
   const inst = readFileSync(join(root, 'src/learn/engine/instruments.js'), 'utf8');
   const need = [...chartQuests.map(q => q.id), 'boss-undertow'].filter(id => !inst.includes(`'${id}'`));

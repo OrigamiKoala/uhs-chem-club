@@ -186,7 +186,7 @@ export const numCard = (id, label, at, value, extra = {}) => piece('num', id, la
 /** A card with a curve of the ideal law on it, `spec` being `{x, y, fixed, xmin, xmax, ymax, xName, yName}`. */
 export const curveCard = (id, label, at, spec, extra = {}) => piece('curve', id, label, at, { curve: spec }, extra);
 /** A trap: laid on a tank of several gases it takes `gas` out of it. */
-export const trapTool = (id, label, at, gas, extra = {}) => piece('trap', id, label, at, { gas }, { caption: 'Takes the gas out', ...extra });
+export const trapTool = (id, label, at, gas, extra = {}) => piece('trap', id, label, at, { gas }, { ...extra });
 /** A chip with a short word on it (a gas's name, a scale). */
 export const chip = (id, label, at, extra = {}) => piece('chip', id, label, at, {}, extra);
 /** A snapshot of a gas's speeds at `T` kelvin; `ref` fixes the vertical scale so snapshots on one table compare. */
@@ -194,7 +194,7 @@ export const histCard = (id, label, at, gas, T, ref = null, extra = {}) => piece
 /** A card the player taps to mark (a statement the bench has shown): marked cards are flipped. */
 export const markCard = (id, label, at, extra = {}) => piece('stmt', id, label, at, { markable: true }, extra);
 /** A pellet of calcium carbonate in its dish. */
-export const pelletPiece = (id, at, grams = 5.0, extra = {}) => piece('pellet', id, `${grams.toFixed(2)} g CaCO₃`, at, { grams }, { caption: 'Pellet', ...extra });
+export const pelletPiece = (id, at, grams = 5.0, extra = {}) => piece('pellet', id, `${grams.toFixed(2)} g CaCO₃`, at, { grams }, { ...extra });
 
 /* ------------------------------------------------------------------
    FIXTURES

@@ -188,8 +188,23 @@ iff a quest has a module). Plans: `docs/archive/2026-11-26/plans/learn-track.md`
   **Every table has Undo and Start Over** in the foot dock (`stagerunner.js`: `history`, `holdBase`; one move is a whole drag or two taps, a dial
   dragged is one step, Start Over is itself undoable); `verify:table` replays it. A tool laid on a block is on top (`onTop`) and can always be
   lifted off. **Words:** the trays are *sorted into* ("Sort each pair into a tray by ..."), never "trayed"; the Lewis slate says "N OF M LEFT",
-  not "TRAY"; a bond sits in "the gap between two atoms", never a "joint"; every loose tool carries a caption that says what it does and every
+  not "TRAY"; a bond sits in "the gap between two atoms", never a "joint"; a loose tool carries no how-to caption (the Tour says what it
+  does; a caption is kept only for data the stage needs, such as a dropper's "+2.0 mmol/L") and every
   stage-one briefing ends "Press Submit when the table shows your answer."
+- **Only necessary words on a table (2026-12-16).** An instrument's title that only names the instrument is not printed
+  (`table/layout.js` `INSTRUMENT_NAMES`, `printsTitle`; kits that print their own title ask `printsTitle(f, { own: true })`); a title
+  that carries content (the substance in a flask, which vessel is which, a data card's heading, an axis) is. A tray or slot label that
+  only names the place ("Sample", "Holder", "Tray 2") is not printed either (`PLACE_NAMES`, `printsZoneLabel`). Opt back in with
+  `props.showLabel` on a fixture or `showLabel` on a zone, only where two like things must be told apart. The choice bar prints a
+  heading only for a prediction. How to use a tool belongs in the Tour, never on the plate.
+- **Layout score (2026-12-16).** `node tools/bench-layout-report.mjs [unitNN[/quest]] [--text]` scores each stage: fill (share of the
+  framed rectangle covered by zones, fixtures and pieces), screen (share of the free glass the frame covers: a table much wider than
+  about 1.6 : 1 leaves bands of floor above and below at the 55 degree lean), words painted, and bare tables. `npm run verify:layout`
+  ratchets each stage against `tools/layout-fill.json`; raise the floors with `--write` after re-laying a world.
+  `node tools/bench-shots.mjs <dir> <unit/quest[:stages]>` screenshots benches headless; `tools/bench-sheet.py` makes contact sheets.
+- **The leaned-in camera holds its pose** until the player turns, hovers or steps (`bench3d.js` `writeLean`, `L.hold`): in a walkable
+  world the walk's colliders and head-height easing used to push it down and sideways, tilting the table so its far edge slid under
+  the prompt strip. The table frames from no closer than 1 m (`table3d.js` `leanMinDist`, was 1.6 m, which left small tables small).
 - **Tabletop layout:** Prompt strip (`.lq-tstrip`) pinned at top, foot dock (`.lq-table-dock`: Undo, Start Over, Hint,
   Submit) pinned bottom; sorting answers are trays or rails arranged by dragging into place; in 3D the camera leans in
   over the plate framing `usedRect`. Overworld card (`.learn-quest-overworld .lq-body`) is flat prose: prompt, reading,
@@ -355,7 +370,7 @@ Cards that do anything else on the bench (go in an instrument, get tested, compl
   with `low`/`high`, `doors`, `slots` (a belt's way through a wall, closed to the walk), `windows`, `lamps`, `kind` clad/block/plinth, `sky`, `shed` for rooms of one building) and
   derives wall strips with sloped tops (`wallPieces`), colliders less doors (`hallColliders`), door points, cover boxes (a second, narrower box under a pitched roof so the roof's
   underside is covered and its top stays lit) and the door-by-door route (`routeTo`; `tallow.js` walks each blocked leg round on a 1 m grid A*). `tallow/halls.js` builds a
-  building into its host's group (one object with the machinery): slab (`phys: 'ground'`), walls (sheet over a kerb or plinth with box ribs at 0.3 m, or blockwork), H columns,
+  building into its host's group (one object with the machinery): slab (`phys: 'ground'`), walls (profiled sheet over a kerb or plinth, its trapezoid ribs every 0.3 m drawn by `wallSheetMat` (`materials/sheet-profile.js`), or blockwork), H columns,
   rafters and purlins, corrugated roof at 0.2 m pitch, shutter boxes, luminaires on rods. Inside a building's slab `getTerrainHeight` is its floor (the highest crust under it +
   2 cm; the head house and bagging shed share one). `makeCover` is applied after the salt and air patches (10 boxes). Traps met: the belt's tail hood stands 3.7 m high and
   1 m to the side of the belt's line, so anything over the tail must clear it; raising a host 5 cm onto a slab pushed the weigh hopper's lamp into the belt head (the lamps moved
@@ -1012,6 +1027,8 @@ Every world's fixed scenery is lit partly from a bake, so the sun's live shadow 
 - **Cost** (2026-12-12, ship, 1191x1170, Apple GPU, GPU time per frame, before GTAO went to 8 samples): 5.0 ms plain, 7.3 ms with both; GTAO about 1.05 ms, TRAA about 0.6 ms. A two-channel velocity target saved nothing measurable; GTAO at a third of the resolution saves about 0.8 ms but softens it.
 - **Eight vertex buffers at most.** WebGPU rejects a pipeline that binds more than 8 (`maxVertexBuffers`, 8 on every adapter seen), and three then skips the object every frame with one console error. The pass's motion output gives an instanced mesh one more buffer (the previous instance matrices; matrices too big for a 64 KB uniform buffer, about 1000 instances, are vertex buffers). Ligar's scrub used 8 and vanished only with the effects on. Per-instance data goes in ONE interleaved buffer (`instanceColumns`, `gpu/patch.js`).
 - **TRAA history is dropped on a cut** (`keepHistoryHonest`, `gpu/post.js`): when the chain was not drawn on the frame before (a world after the voyage drew it plainly), it is drawing a new scene (back to the ship after a trip), or the camera moved more than 1.5 m or 0.6 rad in a frame. Otherwise the first frames blended a view from minutes before into the new one.
+- **Standing still means still enough** (2026-12-16): the jitter stops and GTAO rests once the camera has moved less than `STILL_STEP_M` / `STILL_TURN_RAD` a frame for 8 frames. Those are worked out from `BREATH` in `fps-controls.js` (the eye's sway while the player stands). They were zero, so the sway counted as movement on every frame, the jitter never stopped, and every thin edge flickered at rest.
+- **No relief thinner than a pixel** (2026-12-16): TRAA cannot hold a line that some frames miss: its history is clipped to the current frame's 3x3 neighbourhood, so a rib that a frame's sample falls beside is erased from history. Tallow's halls had a 6 cm box rib every 0.3 m and the corrugated roofs (Tallow, Ligar) rippled their vertices; from 15 m on, every rib flickered on every wall. Profiled and corrugated sheet is now a flat slab whose profile is drawn in the shading (`materials/sheet-profile.js`, `addSheetProfile` with `TRAPEZOID_RIB` or `corrugation(pitch, amp)`). The profile's slope is averaged over the pixel's footprint (`fwidth` of uv x, laid 2 m a unit), so a rib is sharp up close and fades smoothly to flat sheet as it shrinks toward a pixel. Build fine repeated surface relief the same way, never as geometry.
 - **Checked by `verify:shaders`:** the pass draws the scene once a frame and its normal and motion targets follow the material's blending; every material of every world and the ship built into the pass on both backends (GLSL compiled), each writing all three targets and binding no more than 8 vertex buffers, and the last draw neither tone mapping nor encoding a second time; a lit material built in the pass samples one texture more than without the pass's context (the occlusion). Planted faults (MRT step removed; `rawOutput` off; four separate `iCol` buffers; the occlusion context left off) fail it.
 
 ## Clustered lighting and GPU compute particles (2026-12-13)
@@ -1039,6 +1056,43 @@ Building or entering a 3D scene blocks the main thread. Every such step runs und
 - Routes: `router.js` `routeNeedsLoading` decides; `_drawRoute` runs after the paint. Boot holds the plate from `index.html` until the first route is drawn.
 - Anything else that builds a scene wraps it in `runWithLoading(fn)` (chamber deploy, voyage launch to an unbuilt world, turning 3D on).
 - `npm run verify:loading` keeps a ledger of every scene-building call; a new one fails the check until it is covered and listed.
+
+## First load, idle cost and machine load (2026-12-16)
+
+A first visit used to download and run about 7.3 MB of script (every world, every screen, the bench engine, KaTeX)
+before the ship appeared, and the main thread then spent 2.6 to 3.5 s building textures. On a fresh profile the plate
+stayed up for up to 10 s.
+
+- **Worlds load on demand.** `stage.js` `WORLD_MODULES` maps each of the fifteen worlds (Erebus and the fourteen Learn
+  worlds, all alike) to a dynamic `import()`. `stage.loadWorld(key)` fetches one (cached promise, retried after a
+  failure), and `worldFor(key)` builds only a world whose code has arrived. Without it, `worldFor` returns null and
+  starts the fetch. The router waits for it under the loading plate: `_routeNeeds` loads the world for a walkable
+  `#/learn/...` route at 3D On and Erebus for `#/quest` at T4. A voyage starts fetching its destination when the
+  briefing opens and launches after it arrives (`tryVoyage`). Worlds are never fetched ahead.
+- **Screens load on demand** through `screen()` in `router.js`; `_drawRoute` waits for the module under the plate.
+  Exceptions: the star map is in the first script so it never waits, and so is the voyage HUD. A signed-in player's other
+  ship screens are fetched one per idle moment from 1.5 s after the first screen is up, never while the plate is up
+  (`prefetchScreens`), the bench engine last, so moving between screens shows no plate. The star map fetches the story modal only when a briefing opens.
+- **KaTeX is out of the first load.** The commendations read the field manual's counts from `ui/field-manual-terms.js`
+  (data and stats), not from the overlay (`ui/field-manual.js`, which typesets and re-exports the data).
+- `npm run verify:split` walks the static imports from `src/main.js` and fails on any world, bench engine, kit, quest,
+  KaTeX, story modal, cutscene player or screen (but the star map and voyage HUD) reached from it.
+- **Textures.** The procedural generators in `materials/pbr-kit.js` run about 2.5 times faster with byte-identical
+  output (integer lattice wrap, the bytes of a height field kept instead of read back with `getImageData`, `heightToAO`
+  without its canvas round trip). Image textures (`texture-pack.js`, baked lighting in `bake/runtime.js`) decode off the
+  main thread through `materials/image-texture.js` (`ImageBitmapLoader`; flip is applied at decode).
+- **Audio** opens its device only after the first click or key (`soundscape.initContext`): opening it before that
+  blocked the page for up to 1 s and produced a context the browser keeps suspended anyway.
+- **Idle.** The stage runs at full rate only while the player acts on it: moving the pointer over a panel no longer
+  counts (pointer moves wake it only over the canvas or with a button held). Deep idle (15 fps) starts after 8 s instead
+  of 15 s (`res-pace.js` `IDLE_DEEP_MS`).
+- **Verify and headless runs keep the machine usable.** `tools/verify-all.mjs` lowers its own priority (nice 10, which
+  its children inherit) and runs half the cores' worth of checks at once (`VERIFY_JOBS=n` overrides).
+  `tools/bench-shots.mjs` and `tools/perf-load.mjs` run at low priority as well.
+- **Measuring.** `node tools/perf-load.mjs --build [--route=#/] [--guest] [--walk=5] [--webgl]` serves a production
+  build, opens it in a fresh headless Chrome and reports bytes, when the plate came down, main-thread time by source
+  file, and idle frames and draw calls. GPU time per pass cannot be read on Apple GPUs (timestamp queries there report
+  impossible values), so the tool does not try.
 
 ## The pixel game at 3D Off (2026-12-08)
 

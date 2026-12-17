@@ -86,12 +86,7 @@ export function paintIonize(ctx, f, state, b) {
   const s = ionizeRead(state, f);
   windowWell(ctx, F, L.win.x0, L.win.y0, L.win.x1, L.win.y1);
   const small = F.size(1.8, 6);
-  if (!s.sym) word(ctx, 'NO SPECIMEN', F.x(L.cx), F.y(L.cy), F.size(2.2, 6), { align: 'center', color: INK.dim });
-  else {
-    if (f.props.pull) word(ctx, `+${zOf(s.sym)}`, F.x(L.cx + 1.6), F.y(L.cy - 1.8), small, { color: INK.nucleus, weight: 700 });
-    word(ctx, s.fired ? 'ONE PHOTON MEETS ONE ATOM' : 'PRESS FIRE LIGHT', F.x(L.win.x0), F.y(L.win.y1 + 2.2), small, { color: INK.dim, maxW: F.len(L.win.x1 - L.win.x0) });
-    word(ctx, 'RINGS: TIGHTEST HELD INNERMOST', F.x(L.win.x0), F.y(L.win.y1 + 4.8), small, { color: INK.dim, maxW: F.len(L.win.x1 - L.win.x0) });
-  }
+  if (s.sym && f.props.pull) word(ctx, `+${zOf(s.sym)}`, F.x(L.cx + 1.6), F.y(L.cy - 1.8), small, { color: INK.nucleus, weight: 700 });
   paintScene(ctx, F, b, ionizeScene(f, state, b.clock || 0, memOf(f, b)));
 }
 

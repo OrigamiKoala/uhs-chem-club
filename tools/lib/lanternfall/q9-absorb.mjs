@@ -19,7 +19,7 @@ export default async function check(q9, { D, TABLE, near, same, holds, rig }) {
   {
     const t = start(0);
     same(t.prediction.tokens, ['blue', 'orange', 'violet'], 'unit02/q9-absorb stage 1 (the guesses)');
-    same(Object.keys(t.fixtures).length + Object.values(t.pieces).filter(p => !p.token).length, 0, 'unit02/q9-absorb stage 1 (nothing else on the bench)');
+    same(Object.values(t.fixtures).filter(f => !f.noRun || Object.keys(f.dials).length).length + Object.values(t.pieces).filter(p => !p.token && !p.fixed).length, 0, 'unit02/q9-absorb stage 1 (no runnable instrument or movable piece)');
     same(end(0).prediction.token, 'orange', 'unit02/q9-absorb stage 1 (the guess the solution makes)');
     same(CUV.missingColour('cuso4').id, 'orange', 'unit02/q9-absorb stage 1 (the colour the strip shows missing is the guess)');
     holds(D.SOLUTES.cuso4.looks === 'blue', 'unit02/q9-absorb stage 1: copper must look blue');

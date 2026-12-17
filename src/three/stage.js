@@ -20,21 +20,6 @@ import { CameraRig, SHIP_ANCHORS } from "./camera-rig.js";
 import { ShipInterior } from "./ship.js";
 import { SHIP_BOUNDS, shipCeilingHeight } from "./ship-rooms.js";
 import { createStarfield } from "./materials/starfield.js";
-import { WorldScene } from "./world.js";
-import { TallowWorld } from "./tallow.js";
-import { LigarWorld } from "./ligar.js";
-import { LanternfallWorld } from "./lanternfall.js";
-import { BellowsWorld } from "./bellows.js";
-import { EmberReachWorld } from "./ember.js";
-import { MirrowenWorld } from "./mirrowen.js";
-import { KettleWorld } from "./kettle.js";
-import { TeeterWorld } from "./teeter.js";
-import { VerdigrisWorld } from "./verdigris.js";
-import { BrinewireWorld } from "./brinewire.js";
-import { QuicklightWorld } from "./quicklight.js";
-import { LodestoneWorld } from "./lodestone.js";
-import { ThornmereWorld } from "./thornmere.js";
-import { CinderHaloWorld } from "./cinderhalo.js";
 import { buildArenaTable } from "./arena-table.js";
 import { FpsControls } from "./fps-controls.js";
 import { buildWalkGrid } from "./walk-grid.js";
@@ -99,6 +84,33 @@ const FRAME_MS = 1000 / 60;
 const FRAME_SLACK_MS = 2;
 
 /**
+ * EACH WORLD'S CODE IS FETCHED WHEN THE PLAYER FIRST GOES THERE, NOT WITH THE PAGE.
+ * The fifteen worlds (Erebus and the fourteen Learn worlds, with the bench parts they stand) were a third of the
+ * script every visitor downloaded and compiled before the ship appeared, on a first visit to the landing page as much
+ * as on a visit to one world. Now a route or a flight to a world waits for `stage.loadWorld(key)` (under the loading
+ * plate, or while the briefing is read), and `worldFor` builds it from there.
+ */
+const WORLD_MODULES = {
+  erebus: () => import("./world.js").then(m => m.WorldScene),
+  tallow: () => import("./tallow.js").then(m => m.TallowWorld),
+  ligar: () => import("./ligar.js").then(m => m.LigarWorld),
+  lanternfall: () => import("./lanternfall.js").then(m => m.LanternfallWorld),
+  bellows: () => import("./bellows.js").then(m => m.BellowsWorld),
+  ember: () => import("./ember.js").then(m => m.EmberReachWorld),
+  mirrowen: () => import("./mirrowen.js").then(m => m.MirrowenWorld),
+  kettle: () => import("./kettle.js").then(m => m.KettleWorld),
+  teeter: () => import("./teeter.js").then(m => m.TeeterWorld),
+  verdigris: () => import("./verdigris.js").then(m => m.VerdigrisWorld),
+  brinewire: () => import("./brinewire.js").then(m => m.BrinewireWorld),
+  quicklight: () => import("./quicklight.js").then(m => m.QuicklightWorld),
+  lodestone: () => import("./lodestone.js").then(m => m.LodestoneWorld),
+  thornmere: () => import("./thornmere.js").then(m => m.ThornmereWorld),
+  cinderhalo: () => import("./cinderhalo.js").then(m => m.CinderHaloWorld),
+};
+const worldClasses = {};
+const worldLoads = {};
+
+/**
  * The bridge directory board, as `ship.js` builds it: a 1.8 x 1.0125 m plate
  * hung at eye level 1.4 m in front of where a player stands on the bridge.
  * `fitClubHolo` scales it from these so the whole board is inside the glass.
@@ -160,6 +172,8 @@ class Stage {
 
     tierManager.init();
     tierManager.subscribe((tier) => this.applyTierSettings(tier));
+    // Automated browsers only (tools/perf-load.mjs reads draw and pipeline counts through it).
+    if (typeof navigator !== "undefined" && navigator.webdriver) { window.__avalonStage = this; window.__avalonSession = session; }
     if (tierManager.currentTier === "T1") {
       return; // Skip WebGL initialization on T1 until enabled
     }
@@ -381,9 +395,13 @@ class Stage {
     window.addEventListener("orientationchange", () => setTimeout(this._onResize, 120));
     document.addEventListener("visibilitychange", this.onVisibilityChange.bind(this));
     const wake = () => { this._lastActivityAt = typeof performance !== "undefined" ? performance.now() : Date.now(); };
-    for (const ev of ["keydown", "pointerdown", "pointermove", "wheel", "touchstart"]) {
+    for (const ev of ["keydown", "pointerdown", "wheel", "touchstart"]) {
       window.addEventListener(ev, wake, { passive: true });
     }
+    // Moving the pointer over the page's own panels changes nothing in the 3D, so it does not hold the stage at full
+    // rate (reading a bench's card with the mouse moving kept every pass running 60 times a second). Over the canvas
+    // (hover, aim, a 3D bench's grab cursor) or with a button held (a drag), it does.
+    window.addEventListener("pointermove", (e) => { if (e.target === this.canvas || e.buttons) wake(); }, { passive: true });
     window.addEventListener("focus", () => { this._windowFocused = true; wake(); });
     window.addEventListener("blur", () => { this._windowFocused = false; });
     this.onResize();
@@ -818,6 +836,31 @@ class Stage {
     if (!this.isPaused) this.clock.reset();
   }
 
+  /** Fetch the code of the world for `key` (once); resolves when `worldFor(key)` can build it. */
+  loadWorld(key) {
+    if (!key || !WORLD_MODULES[key] || worldClasses[key]) return Promise.resolve();
+    if (!worldLoads[key]) {
+      worldLoads[key] = WORLD_MODULES[key]().then(
+        W => { worldClasses[key] = W; },
+        e => { worldLoads[key] = null; throw e; }
+      );
+    }
+    return worldLoads[key];
+  }
+
+  /** True when `worldFor(key)` can build that world now (its code is here). */
+  worldLoaded(key) {
+    return !WORLD_MODULES[key] || Boolean(worldClasses[key]);
+  }
+
+  /** The class of a Learn world whose code has been fetched, or null (and the fetch is started). */
+  worldClass(key) {
+    if (worldClasses[key]) return worldClasses[key];
+    console.warn(`World "${key}" was asked for before its code was fetched (stage.loadWorld).`);
+    this.loadWorld(key).catch(() => {});
+    return null;
+  }
+
   /** True once the world for `key` has been built (building one is the slow part of going there). */
   hasWorld(key) {
     const prop = {
@@ -842,63 +885,63 @@ class Stage {
   worldFor(key) {
     if (!this.renderer) return null;
     if (key === "erebus") {
-      if (!this.worldScene) this.worldScene = this.warmWorld(new WorldScene(this.renderer), key);
+      if (!this.worldScene) { const W = this.worldClass(key); if (!W) return null; this.worldScene = this.warmWorld(new W(this.renderer), key); }
       return this.worldScene;
     }
     if (key === "tallow") {
-      if (!this.tallowWorld) this.tallowWorld = this.warmWorld(new TallowWorld(this.renderer), key);
+      if (!this.tallowWorld) { const W = this.worldClass(key); if (!W) return null; this.tallowWorld = this.warmWorld(new W(this.renderer), key); }
       return this.tallowWorld;
     }
     if (key === "ligar") {
-      if (!this.ligarWorld) this.ligarWorld = this.warmWorld(new LigarWorld(this.renderer), key);
+      if (!this.ligarWorld) { const W = this.worldClass(key); if (!W) return null; this.ligarWorld = this.warmWorld(new W(this.renderer), key); }
       return this.ligarWorld;
     }
     if (key === "lanternfall") {
-      if (!this.lanternfallWorld) this.lanternfallWorld = this.warmWorld(new LanternfallWorld(this.renderer), key);
+      if (!this.lanternfallWorld) { const W = this.worldClass(key); if (!W) return null; this.lanternfallWorld = this.warmWorld(new W(this.renderer), key); }
       return this.lanternfallWorld;
     }
     if (key === "bellows") {
-      if (!this.bellowsWorld) this.bellowsWorld = this.warmWorld(new BellowsWorld(this.renderer), key);
+      if (!this.bellowsWorld) { const W = this.worldClass(key); if (!W) return null; this.bellowsWorld = this.warmWorld(new W(this.renderer), key); }
       return this.bellowsWorld;
     }
     if (key === "ember") {
-      if (!this.emberWorld) this.emberWorld = this.warmWorld(new EmberReachWorld(this.renderer), key);
+      if (!this.emberWorld) { const W = this.worldClass(key); if (!W) return null; this.emberWorld = this.warmWorld(new W(this.renderer), key); }
       return this.emberWorld;
     }
     if (key === "mirrowen") {
-      if (!this.mirrowenWorld) this.mirrowenWorld = this.warmWorld(new MirrowenWorld(this.renderer), key);
+      if (!this.mirrowenWorld) { const W = this.worldClass(key); if (!W) return null; this.mirrowenWorld = this.warmWorld(new W(this.renderer), key); }
       return this.mirrowenWorld;
     }
     if (key === "kettle") {
-      if (!this.kettleWorld) this.kettleWorld = this.warmWorld(new KettleWorld(this.renderer), key);
+      if (!this.kettleWorld) { const W = this.worldClass(key); if (!W) return null; this.kettleWorld = this.warmWorld(new W(this.renderer), key); }
       return this.kettleWorld;
     }
     if (key === "teeter") {
-      if (!this.teeterWorld) this.teeterWorld = this.warmWorld(new TeeterWorld(this.renderer), key);
+      if (!this.teeterWorld) { const W = this.worldClass(key); if (!W) return null; this.teeterWorld = this.warmWorld(new W(this.renderer), key); }
       return this.teeterWorld;
     }
     if (key === "verdigris") {
-      if (!this.verdigrisWorld) this.verdigrisWorld = this.warmWorld(new VerdigrisWorld(this.renderer), key);
+      if (!this.verdigrisWorld) { const W = this.worldClass(key); if (!W) return null; this.verdigrisWorld = this.warmWorld(new W(this.renderer), key); }
       return this.verdigrisWorld;
     }
     if (key === "brinewire") {
-      if (!this.brinewireWorld) this.brinewireWorld = this.warmWorld(new BrinewireWorld(this.renderer), key);
+      if (!this.brinewireWorld) { const W = this.worldClass(key); if (!W) return null; this.brinewireWorld = this.warmWorld(new W(this.renderer), key); }
       return this.brinewireWorld;
     }
     if (key === "quicklight") {
-      if (!this.quicklightWorld) this.quicklightWorld = this.warmWorld(new QuicklightWorld(this.renderer), key);
+      if (!this.quicklightWorld) { const W = this.worldClass(key); if (!W) return null; this.quicklightWorld = this.warmWorld(new W(this.renderer), key); }
       return this.quicklightWorld;
     }
     if (key === "lodestone") {
-      if (!this.lodestoneWorld) this.lodestoneWorld = this.warmWorld(new LodestoneWorld(this.renderer), key);
+      if (!this.lodestoneWorld) { const W = this.worldClass(key); if (!W) return null; this.lodestoneWorld = this.warmWorld(new W(this.renderer), key); }
       return this.lodestoneWorld;
     }
     if (key === "thornmere") {
-      if (!this.thornmereWorld) this.thornmereWorld = this.warmWorld(new ThornmereWorld(this.renderer), key);
+      if (!this.thornmereWorld) { const W = this.worldClass(key); if (!W) return null; this.thornmereWorld = this.warmWorld(new W(this.renderer), key); }
       return this.thornmereWorld;
     }
     if (key === "cinderhalo") {
-      if (!this.cinderhaloWorld) this.cinderhaloWorld = this.warmWorld(new CinderHaloWorld(this.renderer), key);
+      if (!this.cinderhaloWorld) { const W = this.worldClass(key); if (!W) return null; this.cinderhaloWorld = this.warmWorld(new W(this.renderer), key); }
       return this.cinderhaloWorld;
     }
     return null;
@@ -1071,7 +1114,8 @@ class Stage {
     // turn it sideways. The request rides the gesture that navigated here; a
     // refusal costs nothing but the rotate notice.
     if (this.isTouch) gameMode.enterWorld();
-    this.worldFor("erebus");
+    // Not fetched yet (stage.loadWorld): stay where the player is.
+    if (!this.worldFor("erebus")) return;
     this.mode = "world";
     this.activeWorld = this.worldScene;
     if (this.renderer) this.renderer.toneMappingExposure = this.exposureFor("erebus");
@@ -1373,10 +1417,10 @@ class Stage {
    * cannot come to differ from Tallow in how a player arrives.
    */
   enterLearnWorld(world, exposure, focusSiteId = null, playerPos = null, lookAtPos = null) {
+    // A world whose code has not been fetched yet (stage.loadWorld) is not entered: the player stays where they are.
+    if (!world) return;
     this.mode = "world";
     this.activeWorld = world;
-
-    if (!world) return;
     if (this.renderer) this.renderer.toneMappingExposure = exposure * (world.daylight?.gain ?? 1);
 
     // Keep the Avalon parked on the world's pad even on a direct URL load / page reload.

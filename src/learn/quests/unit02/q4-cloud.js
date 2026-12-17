@@ -95,15 +95,24 @@ export const STAGES = [
     prompt: 'Hydrogen\'s electron is located five hundred times: where do the dots land?',
     widget,
     table: cloudTable({
-      pieces: [],
-      fixtures: [],
+      bounds: { w: 120, h: 66 },
+      layout: 'as-drawn',
+      pieces: [
+        { ...filmPiece('pf1', 'RING', { x: 86, y: 18 }, 'ring'), fixed: true },
+        { ...filmPiece('pf2', 'BALL', { x: 108, y: 18 }, 'disc'), fixed: true },
+        { ...filmPiece('pf3', 'LOBES', { x: 97, y: 46 }, 'lobes'), fixed: true }
+      ],
+      fixtures: [{
+        id: 'pplate', kind: 'cloud', label: 'BEACON ATOM', at: { x: 36, y: 33 }, size: { w: 66, h: 58 }, noRun: true, dials: {},
+        props: { backdrop: true, orbital: '1s', seed: 1, extent: 5, pic: 38 }
+      }],
       zones: {},
       prediction: {
-        slot: { id: 'predict', label: 'My prediction', at: { x: 75, y: 22 }, size: { w: 30, h: 14 } },
+        slot: { id: 'predict', label: 'My prediction', at: { x: 48, y: 18 }, size: { w: 30, h: 14 } },
         tokens: [
-          { id: 'ring', label: 'On a ring', at: { x: 38, y: 48 }, r: 7 },
-          { id: 'ball', label: 'In a ball', at: { x: 75, y: 48 }, r: 7 },
-          { id: 'lobes', label: 'Two lobes', at: { x: 112, y: 48 }, r: 7 }
+          { id: 'ring', label: 'On a ring', at: { x: 24, y: 48 }, r: 7 },
+          { id: 'ball', label: 'In a ball', at: { x: 48, y: 48 }, r: 7 },
+          { id: 'lobes', label: 'Two lobes', at: { x: 72, y: 48 }, r: 7 }
         ]
       }
     }),
@@ -129,8 +138,8 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 2 */
   (() => {
-    const a = cloudPlate('a', 'BEACON ATOM', { x: 36, y: 31 }, '1s', { film: true });
-    const at = [[98, 16], [124, 16], [98, 44], [124, 44]];
+    const a = cloudPlate('a', 'BEACON ATOM', { x: 36, y: 34 }, '1s', { film: true, pic: 40, w: 68 });
+    const at = [[85, 19], [107, 19], [85, 48], [107, 48]];
     const shapes = ['ring', 'disc', 'hollow', 'lobes'];
     return {
       title: 'Measuring the Cloud',
@@ -142,6 +151,8 @@ export const STAGES = [
       },
       widget,
       table: cloudTable({
+        bounds: { w: 120, h: 68 },
+        layout: 'as-drawn',
         pieces: shapes.map((s, i) => filmPiece(`f${i + 1}`, `FILM ${'ABCD'[i]}`, { x: at[i][0], y: at[i][1] }, s)),
         fixtures: [a.fixture],
         zones: { slots: a.slots }
@@ -177,7 +188,7 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 3 */
   (() => {
-    const b = cloudPlate('b', 'SAMPLE B', { x: 40, y: 31 }, '2s', { extent: 10 });
+    const b = cloudPlate('b', 'SAMPLE B', { x: 52, y: 36 }, '2s', { extent: 10, pic: 44, w: 98 });
     return {
       title: 'Particle and Wave',
       choice: { slot: 'ans', options: ['both', 'part', 'wave'] },
@@ -188,14 +199,16 @@ export const STAGES = [
       prompt: 'From single hits and the 500-shot pattern, how does an electron behave?',
       widget,
       table: cloudTable({
+        bounds: { w: 136, h: 74 },
+        layout: 'as-drawn',
         pieces: [
-          { id: 'both', kind: 'tile', label: 'Both particle & wave', at: { x: 96, y: 28 }, props: { choice: 'both' } },
-          { id: 'part', kind: 'tile', label: 'Only a particle', at: { x: 126, y: 28 }, props: { choice: 'part' } },
-          { id: 'wave', kind: 'tile', label: 'Only a wave', at: { x: 111, y: 48 }, props: { choice: 'wave' } }
+          { id: 'both', kind: 'tile', label: 'Both particle & wave', at: { x: 118, y: 27 }, props: { choice: 'both' } },
+          { id: 'part', kind: 'tile', label: 'Only a particle', at: { x: 118, y: 46 }, props: { choice: 'part' } },
+          { id: 'wave', kind: 'tile', label: 'Only a wave', at: { x: 118, y: 65 }, props: { choice: 'wave' } }
         ],
         fixtures: [b.fixture],
         zones: {
-          slots: [{ id: 'ans', label: 'Answer', at: { x: 111, y: 8 }, size: { w: 28, h: 10 }, accepts: ['tile'] }]
+          slots: [{ id: 'ans', label: 'Answer', at: { x: 118, y: 9 }, size: { w: 28, h: 10 }, accepts: ['tile'] }]
         }
       }),
       hints: [
@@ -222,8 +235,8 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 4 */
   (() => {
-    const track = ringTrack('track', { x: 37, y: 40 });
-    const tiles = RING_STRINGS.map((pm, i) => ringTile(`s${pm}`, { x: 20 + i * 22, y: 9 }, pm));
+    const track = ringTrack('track', { x: 37, y: 45 }, { size: { w: 68, h: 48 } });
+    const tiles = RING_STRINGS.map((pm, i) => ringTile(`s${pm}`, { x: 13 + i * 21, y: 10 }, pm));
     return {
       title: 'Waves That Fit',
       briefing: {
@@ -234,11 +247,13 @@ export const STAGES = [
       prompt: 'Which wavelengths grow stronger on this ring and which grow weaker?',
       widget,
       table: cloudTable({
+        bounds: { w: 130, h: 74 },
+        layout: 'as-drawn',
         pieces: tiles,
         fixtures: [track.fixture],
         zones: {
           slots: track.slots,
-          trays: [tray('closes', 'Grows stronger', { x: 110, y: 31 }, { w: 66, h: 18 }, 20), tray('smears', 'Grows weaker', { x: 110, y: 55 }, { w: 66, h: 18 }, 20)]
+          trays: [tray('closes', 'Grows stronger', { x: 101, y: 30 }, { w: 54, h: 19 }, 18), tray('smears', 'Grows weaker', { x: 101, y: 57 }, { w: 54, h: 19 }, 18)]
         }
       }),
       hints: [
@@ -269,8 +284,8 @@ export const STAGES = [
   /* ---------------------------------------------------------------- 5 */
   (() => {
     const orbitals = ['1s', '2pz', '2s', '2px'];
-    const cards = orbitals.map((o, i) => cloudCard(`sp${i + 1}`, `CLOUD ${'ABCD'[i]}`, { x: 15 + i * 24, y: 12 }, o, { extent: 12 }));
-    const v = viewFixture('view', { x: 126, y: 15 });
+    const cards = orbitals.map((o, i) => cloudCard(`sp${i + 1}`, `CLOUD ${'ABCD'[i]}`, { x: 13 + i * 20, y: 15 }, o, { extent: 12 }));
+    const v = viewFixture('view', { x: 106, y: 15 });
     return {
       title: 's and p Orbitals',
       briefing: {
@@ -280,12 +295,14 @@ export const STAGES = [
       prompt: 'Which of these clouds are round s orbitals, and which are two-lobed p orbitals?',
       widget,
       table: cloudTable({
+        bounds: { w: 130, h: 70 },
+        layout: 'as-drawn',
         pieces: cards,
         fixtures: [v],
         zones: {
           trays: [
-            tray('sorb', 's orbital (round)', { x: 40, y: 46 }, { w: 60, h: 20 }),
-            tray('porb', 'p orbital (two lobes)', { x: 110, y: 46 }, { w: 60, h: 20 })
+            tray('sorb', 's orbital (round)', { x: 34, y: 52 }, { w: 60, h: 24 }),
+            tray('porb', 'p orbital (two lobes)', { x: 96, y: 52 }, { w: 60, h: 24 })
           ]
         }
       }),
@@ -315,8 +332,8 @@ export const STAGES = [
   /* ---------------------------------------------------------------- 6 */
   (() => {
     const orbitals = ['3pz', '3dxy', '3dz2', '3dx2y2', '3dyz'];
-    const cards = orbitals.map((o, i) => cloudCard(`k${'abcde'[i]}`, `SAMPLE ${'ABCDE'[i]}`, { x: 12 + i * 21, y: 11 }, o, { extent: 24 }));
-    const v = viewFixture('view', { x: 128, y: 15 });
+    const cards = orbitals.map((o, i) => cloudCard(`k${'abcde'[i]}`, `SAMPLE ${'ABCDE'[i]}`, { x: 11 + i * 18.5, y: 15 }, o, { extent: 24 }));
+    const v = viewFixture('view', { x: 117, y: 16 });
     return {
       title: 'd Orbitals',
       briefing: {
@@ -326,13 +343,15 @@ export const STAGES = [
       prompt: 'Rotate the clouds to tell the p orbital apart from the four d orbitals by shape.',
       widget,
       table: cloudTable({
+        bounds: { w: 142, h: 76 },
+        layout: 'as-drawn',
         pieces: cards,
         fixtures: [v],
         zones: {
           trays: [
-            tray('two', 'p orbital (two lobes)', { x: 22, y: 43 }, { w: 38, h: 22 }),
-            tray('four', 'd orbital (four lobes)', { x: 72, y: 43 }, { w: 57, h: 22 }),
-            tray('ring', 'd orbital (lobes + ring)', { x: 123, y: 43 }, { w: 38, h: 22 })
+            tray('two', 'p orbital (two lobes)', { x: 22, y: 52 }, { w: 38, h: 24 }),
+            tray('four', 'd orbital (four lobes)', { x: 70, y: 52 }, { w: 54, h: 24 }),
+            tray('ring', 'd orbital (lobes + ring)', { x: 119, y: 52 }, { w: 38, h: 24 })
           ]
         }
       }),

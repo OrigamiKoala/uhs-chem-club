@@ -88,12 +88,12 @@ const widget = { type: 'table', label: 'The bench' };
 /** A plate standing in the holder, fixed there: the stage is about the light, not the plate. */
 const seatedPlate = (id, label, cell, metal) => metalPlate(id, label, cell.slots[0].at, metal, { fixed: true, zone: `slot:${cell.slots[0].id}` });
 
-const SHEET = { at: { x: 128, y: 28 }, size: { w: 36, h: 34 }, xLabel: 'Frequency', xUnit: '× 10¹⁴ /s', yLabel: 'Speed', yUnit: '× 10⁵ m/s' };
+const SHEET = { at: { x: 120, y: 66 }, size: { w: 34, h: 26 }, xLabel: 'Frequency', xUnit: '× 10¹⁴ /s', yLabel: 'Speed', yUnit: '× 10⁵ m/s' };
 
 /** The close-up of the plate's surface under a photocell, 24 units tall, its top 1.5 below the photocell's bottom. */
 const plateView = (cell, opts = {}) => surfaceView('inside', { x: cell.fixture.at.x, y: cell.fixture.at.y + cell.fixture.size.h / 2 + 13.5 }, { of: 'cell', w: cell.fixture.size.w, h: 24, ...opts });
 /** Tables that carry the close-up stand taller than the kit's 64. */
-const tall = h => ({ bounds: { w: 150, h }, recorder: { at: { x: 147.4, y: h - 2.4 }, size: { w: 5, h: 3.4 } } });
+const tall = (w, h) => ({ bounds: { w, h }, layout: 'as-drawn' });
 
 const card = (id, label, at) => ({ id, kind: 'card', label, at, r: 7.4, props: {} });
 const inSlot = (t, slot) => Object.values(t.pieces).find(p => p.zone === `slot:${slot}`) || null;
@@ -104,7 +104,7 @@ const inSlot = (t, slot) => Object.values(t.pieces).find(p => p.zone === `slot:$
 export const STAGES = [
   /* ---------------------------------------------------------------- 1 */
   (() => {
-    const cell = photocell('cell', 'Photocell', { x: 52, y: 28 }, { lamp: true, brightness: 3 });
+    const cell = photocell('cell', 'Photocell', { x: 52, y: 26 }, { lamp: true, brightness: 3, size: { w: 100, h: 46 } });
     return {
       title: 'Light on Metal',
       briefing: {
@@ -115,12 +115,12 @@ export const STAGES = [
       widget,
       table: opticsTable({
         pieces: [
-          metalPlate('na', 'Sodium', { x: 124, y: 20 }, 'Na'),
-          lamp('v', 'Violet lamp', { x: 124, y: 42 }, 400)
+          metalPlate('na', 'Sodium', { x: 118, y: 22 }, 'Na'),
+          lamp('v', 'Violet lamp', { x: 118, y: 44 }, 400)
         ],
         fixtures: [cell.fixture, plateView(cell)],
         zones: { slots: cell.slots },
-        ...tall(78)
+        ...tall(134, 78)
       }),
       hints: [
         'Drag the sodium plate into the holder and the violet lamp into the lamp slot.',
@@ -143,52 +143,59 @@ export const STAGES = [
   })(),
 
   /* ---------------------------------------------------------------- 2 */
-  {
-    title: 'Bright Red on Sodium',
-    // A PREDICT STAGE: now that the student has seen light knock electrons off sodium, predict what bright red light will do.
-    predict: true,
-    briefing: {
-      speaker: SPEAKER,
-      body: 'If light were only a wave, a brighter lamp would deliver more energy, so a bright enough lamp of any colour should knock electrons off sodium.'
-    },
-    prompt: 'A very bright red lamp shines on a sodium plate: how many electrons does it remove?',
-    widget,
-    table: opticsTable({
-      pieces: [],
-      fixtures: [],
-      zones: {},
-      prediction: {
-        slot: { id: 'predict', label: 'My prediction', at: { x: 75, y: 22 }, size: { w: 30, h: 14 } },
-        tokens: [
-          { id: 'many', label: 'Many', at: { x: 38, y: 48 }, r: 7 },
-          { id: 'few', label: 'A few', at: { x: 75, y: 48 }, r: 7 },
-          { id: 'none', label: 'None', at: { x: 112, y: 48 }, r: 7 }
-        ]
+  (() => {
+    const cell = photocell('pcell', 'Photocell', { x: 52, y: 26 }, { lamp: true, brightness: 5, size: { w: 100, h: 44 } });
+    return {
+      title: 'Bright Red on Sodium',
+      // A PREDICT STAGE: now that the student has seen light knock electrons off sodium, predict what bright red light will do.
+      predict: true,
+      briefing: {
+        speaker: SPEAKER,
+        body: 'If light were only a wave, a brighter lamp would deliver more energy, so a bright enough lamp of any colour should knock electrons off sodium.'
+      },
+      prompt: 'A very bright red lamp shines on a sodium plate: how many electrons does it remove?',
+      widget,
+      table: opticsTable({
+        ...tall(134, 76),
+        pieces: [
+          metalPlate('p_na', 'Sodium', { x: 118, y: 22 }, 'Na', { fixed: true }),
+          lamp('p_red', 'Red lamp', { x: 118, y: 44 }, 650, { fixed: true })
+        ],
+        fixtures: [cell.fixture, surfaceView('p_inside', { x: 52, y: 61.5 }, { of: 'pcell', w: 100, h: 24 })],
+        zones: { slots: cell.slots },
+        prediction: {
+          slot: { id: 'predict', label: 'My prediction', at: { x: 67, y: 22 }, size: { w: 30, h: 14 } },
+          tokens: [
+            { id: 'many', label: 'Many', at: { x: 35, y: 48 }, r: 7 },
+            { id: 'few', label: 'A few', at: { x: 67, y: 48 }, r: 7 },
+            { id: 'none', label: 'None', at: { x: 99, y: 48 }, r: 7 }
+          ]
+        }
+      }),
+      hints: [
+        'Read all three predictions before you pick one.',
+        'Think about what a brighter lamp delivers if light were only a wave, and whether red light should differ.',
+        'A prediction is not graded, so choose the one you think is most likely.'
+      ],
+      check(state) {
+        if (!state.table.prediction?.token) return { ok: false, notYet: true, msg: 'Choose a prediction.' };
+        return { ok: true };
+      },
+      onClear(state) {
+        const token = state.table.prediction?.token;
+        if (token) remember(QUEST_KEY, token);
+      },
+      reward: {
+        log: 'Prediction made.',
+        title: 'Prediction',
+        body: 'Next, test both colour and brightness on sodium in the photocell.'
       }
-    }),
-    hints: [
-      'Read all three predictions before you pick one.',
-      'Think about what a brighter lamp delivers if light were only a wave, and whether red light should differ.',
-      'A prediction is not graded, so choose the one you think is most likely.'
-    ],
-    check(state) {
-      if (!state.table.prediction?.token) return { ok: false, notYet: true, msg: 'Choose a prediction.' };
-      return { ok: true };
-    },
-    onClear(state) {
-      const token = state.table.prediction?.token;
-      if (token) remember(QUEST_KEY, token);
-    },
-    reward: {
-      log: 'Prediction made.',
-      title: 'Prediction',
-      body: 'Next, test both colour and brightness on sodium in the photocell.'
-    }
-  },
+    };
+  })(),
 
   /* ---------------------------------------------------------------- 3 */
   (() => {
-    const cell = photocell('cell', 'Photocell', { x: 52, y: 31 }, { settings: SWEEP, start: 1, brightness: { start: 5 }, showHz: true });
+    const cell = photocell('cell', 'Photocell', { x: 55, y: 29 }, { settings: SWEEP, start: 1, brightness: { start: 5 }, showHz: true, size: { w: 104, h: 52 } });
     return {
       title: 'Removing Electrons',
       // The guess comes back here.
@@ -200,10 +207,10 @@ export const STAGES = [
       },
       widget,
       table: opticsTable({
-        pieces: [metalPlate('na', 'Sodium', { x: 128, y: 22 }, 'Na')],
+        pieces: [metalPlate('na', 'Sodium', { x: 122, y: 29 }, 'Na')],
         fixtures: [cell.fixture, plateView(cell)],
         zones: { slots: cell.slots },
-        ...tall(86)
+        ...tall(136, 84)
       }),
       hints: [
         'Put the sodium plate in the holder, then use the Colour dial and the Brightness dial.',
@@ -233,7 +240,7 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 4 */
   (() => {
-    const cell = photocell('cell', 'Photocell', { x: 52, y: 25 }, { lamp: true, brightness: { start: 2 }, record: true, plot: 'brightness' });
+    const cell = photocell('cell', 'Photocell', { x: 50, y: 24 }, { lamp: true, brightness: { start: 2 }, record: true, plot: 'brightness', size: { w: 96, h: 44 } });
     return {
       title: 'More Light',
       choice: { slot: 'answer', options: ['more', 'faster', 'both'] },
@@ -248,12 +255,13 @@ export const STAGES = [
         pieces: [
           seatedPlate('na', 'Sodium', cell, 'Na'),
           lamp('v', 'Violet lamp', cell.slots[1].at, 400, { fixed: true, zone: `slot:${cell.slots[1].id}` }),
-          ...BRIGHTER.map(([id, label], k) => card(id, label, { x: 62 + k * 36, y: 80.5 }))
+          ...BRIGHTER.map(([id, label], k) => card(id, label, { x: 62 + k * 34, y: 78.5 }))
         ],
         fixtures: [cell.fixture, plateView(cell)],
-        bounds: { w: 150, h: 86 },
-        zones: { slots: [...cell.slots, { id: 'answer', label: 'Answer', at: { x: 22, y: 80.5 }, size: { w: 38, h: 11 } }] },
-        recorder: { at: { x: 128, y: 25 }, size: { w: 38, h: 34 }, xLabel: 'Brightness', xUnit: '', yLabel: 'Electrons per second', yUnit: '' }
+        bounds: { w: 146, h: 90 },
+        layout: 'as-drawn',
+        zones: { slots: [...cell.slots, { id: 'answer', label: 'Answer', at: { x: 22, y: 78.5 }, size: { w: 38, h: 11 } }] },
+        recorder: { at: { x: 122, y: 37 }, size: { w: 42, h: 66 }, xLabel: 'Brightness', xUnit: '', yLabel: 'Electrons per second', yUnit: '' }
       }),
       hints: [
         'Turn the Brightness dial and press "Record" at two or more settings.',
@@ -283,8 +291,8 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 5 */
   (() => {
-    const cell = photocell('cell', 'Photocell', { x: 52, y: 23 }, { settings: THREE_PLATES, start: 1, brightness: 3, record: true, compact: true, showHz: true });
-    const rail = { id: 'rail', at: { x: 52, y: 79 }, size: { w: 100, h: 14 }, first: 'Lowest work function', last: 'Highest work function', items: ['cs', 'na', 'zn'], start: ['zn', 'cs', 'na'] };
+    const cell = photocell('cell', 'Photocell', { x: 45, y: 24 }, { settings: THREE_PLATES, start: 1, brightness: 3, record: true, compact: true, showHz: true, size: { w: 86, h: 44 } });
+    const rail = { id: 'rail', at: { x: 50, y: 66 }, size: { w: 96, h: 16 }, first: 'Lowest work function', last: 'Highest work function', items: ['cs', 'na', 'zn'], start: ['zn', 'cs', 'na'] };
     return {
       title: 'Three Plates',
       briefing: {
@@ -295,13 +303,14 @@ export const STAGES = [
       widget,
       table: opticsTable({
         pieces: [
-          metalPlate('cs', 'Cesium', { x: 20, y: 79 }, 'Cs'),
-          metalPlate('na', 'Sodium', { x: 52, y: 79 }, 'Na'),
-          metalPlate('zn', 'Zinc', { x: 84, y: 79 }, 'Zn')
+          metalPlate('cs', 'Cesium', { x: 20, y: 66 }, 'Cs'),
+          metalPlate('na', 'Sodium', { x: 50, y: 66 }, 'Na'),
+          metalPlate('zn', 'Zinc', { x: 80, y: 66 }, 'Zn')
         ],
         // The climb out of each metal is left off the gauge: its three heights would print the order.
-        fixtures: [cell.fixture, plateView(cell, { depth: false })],
-        bounds: { w: 150, h: 88 },
+        fixtures: [cell.fixture, surfaceView('inside', { x: 114, y: 24 }, { of: 'cell', w: 48, h: 44, depth: false })],
+        bounds: { w: 140, h: 82 },
+        layout: 'as-drawn',
         zones: { slots: cell.slots, rail },
         recorder: SHEET
       }),
@@ -332,15 +341,15 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 6 */
   (() => {
-    const cell = photocell('cell', 'Photocell', { x: 44, y: 25 }, { lamp: true, brightness: 3, size: { w: 84, h: 43 } });
+    const cell = photocell('cell', 'Photocell', { x: 44, y: 24 }, { lamp: true, brightness: 3, size: { w: 84, h: 44 } });
     const photon = H * ASKED.hz14 * 1e14 / 1e-19;
     const want = photon - ASKED.work;
     const workedPhoton = H * WORKED.hz14 * 1e14 / 1e-19;
-    const data = plaque('data', 'Violet light on sodium', { x: 119, y: 22 }, [
+    const data = plaque('data', 'Violet light on sodium', { x: 114, y: 38 }, [
       `Frequency: $${ASKED.hz14.toFixed(1)} \\times 10^{14}$ each second`,
       'Planck\'s constant: $h = 6.6 \\times 10^{-34}\\text{ J}\\cdot\\text{s}$',
       `Sodium's work function: $${ASKED.work.toFixed(1)} \\times 10^{-19}\\text{ J}$`
-    ], { w: 60, h: 30 });
+    ], { w: 50, h: 48 });
     return {
       title: 'Energy of the Electron',
       briefing: {
@@ -361,7 +370,7 @@ export const STAGES = [
           lamp('v', 'Violet lamp', cell.slots[1].at, ASKED.nm, { fixed: true, zone: `slot:${cell.slots[1].id}` })
         ],
         fixtures: [cell.fixture, data, plateView(cell, { split: true })],
-        bounds: { w: 150, h: 74 },
+        ...tall(141, 76),
         zones: { slots: cell.slots }
       }),
       hints: [

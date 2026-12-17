@@ -14,7 +14,7 @@ export default async function check(q2, { D, near, same, holds, rig }) {
   {
     const t = start(1);
     same(t.prediction.tokens, ['many', 'few', 'none'], 'unit02/q2-photon stage 2 (the guesses)');
-    same(Object.keys(t.fixtures).length + Object.values(t.pieces).filter(p => !p.token).length, 0, 'unit02/q2-photon stage 2 (nothing else on the bench)');
+    same(Object.values(t.fixtures).filter(f => !f.noRun || Object.keys(f.dials).length).length + Object.values(t.pieces).filter(p => !p.token && !p.fixed).length, 0, 'unit02/q2-photon stage 2 (no runnable instrument or movable piece)');
     const f = start(2).fixtures.cell;
     holds(!D.planPhotocell('Na', f.props.settings[0], 5).freed, 'unit02/q2-photon stage 2: the brightest red frees electrons, so "none" is not what the bench will show');
     same(end(1).prediction.token, 'none', 'unit02/q2-photon stage 2 (the guess the solution makes)');

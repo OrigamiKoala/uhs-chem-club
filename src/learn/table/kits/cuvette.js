@@ -326,8 +326,10 @@ export const CUVETTE_KIT = {
 registerKit(CUVETTE_KIT);
 
 /** A stage's declaration with the cuvette kit's defaults: the kit, the bounds, a parked recorder strip. */
-export function cuvetteTable(spec, { w = 150, recorder = null } = {}) {
-  return { kit: CUVETTE_KIT_ID, bounds: { w, h: CUVETTE_BOUNDS_H }, tools: [], recorder: recorder || { at: { x: w - 2.6, y: CUVETTE_BOUNDS_H - 2.4 }, size: { w: 5, h: 3.4 } }, ...spec };
+export function cuvetteTable(spec, { w = 150, h = CUVETTE_BOUNDS_H, recorder = null } = {}) {
+  const bounds = spec?.bounds ? { ...spec.bounds } : { w, h };
+  const rec = spec?.recorder !== undefined ? spec.recorder : (recorder || { at: { x: bounds.w - 2.6, y: bounds.h - 2.4 }, size: { w: 5, h: 3.4 } });
+  return { kit: CUVETTE_KIT_ID, bounds, tools: [], ...spec, bounds, recorder: rec };
 }
 
 /* ------------------------------------------------------------------
@@ -342,7 +344,7 @@ export const cuvette = (id, label, at, { drops = 0, conc = null, sealed = false,
 
 // Solute preparation tools: Cu²⁺ stock adds 2.0 mmol/L per drop; Rinse bottle resets to 0.0 mmol/L pure solvent.
 export const dropper = (id, at, label = 'Cu²⁺ Stock') => ({ id, kind: 'dropper', label, at, props: {}, caption: '+2.0 mmol/L' });
-export const rinser = (id, at, label = 'Rinse') => ({ id, kind: 'rinse', label, at, props: {}, caption: 'Reset to 0' });
+export const rinser = (id, at, label = 'Rinse') => ({ id, kind: 'rinse', label, at, props: {} });
 export const chip = (id, label, nm, at) => ({ id, kind: 'chip', label, at, props: { nm } });
 export const motionCard = (id, label, at) => ({ id, kind: 'motion', label, at, props: {} });
 export const readingCard = (id, label, nm, at) => ({ id, kind: 'reading', label, at, props: { nm } });

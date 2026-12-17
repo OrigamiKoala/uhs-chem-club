@@ -99,18 +99,18 @@ export const STAGES = [
     prompt: 'When the same drop of acid is added to water and to acetic acid with sodium acetate, which pH changes more?',
     widget,
     table: (() => {
-      const w = flaskAt('fw', 26, 48, { title: 'Water', ha: 0, a: 0, pour: false, meter: false, rows: 6 });
-      const m = flaskAt('fm', 76, 48, { title: 'Acetic acid + sodium acetate', ...MIX, pour: false, meter: false, rows: 6 });
+      const w = flaskAt('fw', 32, 3, { title: 'Water', ha: 0, a: 0, pour: false, meter: false, rows: 14, w: 56 });
+      const m = flaskAt('fm', 92, 3, { title: 'Acetic acid + sodium acetate', ...MIX, pour: false, meter: false, rows: 14, w: 56 });
       return phTable({
         pieces: [
           note('water', GUESS.water, { x: 26, y: 12 }),
-          note('mix', GUESS.mix, { x: 76, y: 12 }),
+          note('mix', GUESS.mix, { x: 80, y: 12 }),
           note('same', GUESS.same, { x: 26, y: 34 }),
-          note('none', GUESS.none, { x: 76, y: 34 })
+          note('none', GUESS.none, { x: 80, y: 34 })
         ],
         fixtures: [w.fixture, m.fixture],
-        zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 140, y: 24 }, size: { w: 46, h: 18 } }] }
-      }, { w: 172, h: 94 });
+        zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 62, y: 54 }, size: { w: 36, h: 14 } }] }
+      }, { w: 124, h: 68 });
     })(),
     hints: [
       'Read all four options—predictions are ungraded.',
@@ -137,17 +137,17 @@ export const STAGES = [
     get prompt() { return guessLine('When you pour acid into both flasks, which flask’s pH changes more?', recall(QUEST_KEY)); },
     widget,
     table: (() => {
-      const w = flaskAt('fw', 28, 2, { title: 'Water', ha: 0, a: 0 });
-      const m = flaskAt('fm', 76, 2, { title: 'Acetic acid with sodium acetate', ...MIX });
+      const w = flaskAt('fw', 29, 3, { title: 'Water', ha: 0, a: 0, w: 52, rows: 15 });
+      const m = flaskAt('fm', 85, 3, { title: 'Acetic acid with sodium acetate', ...MIX, w: 52, rows: 15 });
       return phTable({
         pieces: [
-          tag('p-water', S2_OPTIONS[0], { x: 16, y: 36 }),
-          tag('p-mix', S2_OPTIONS[1], { x: 44, y: 36 }),
-          tag('p-same', S2_OPTIONS[2], { x: 72, y: 36 })
+          tag('p-water', S2_OPTIONS[0], { x: 20, y: 20 }),
+          tag('p-mix', S2_OPTIONS[1], { x: 52, y: 20 }),
+          tag('p-same', S2_OPTIONS[2], { x: 84, y: 20 })
         ],
         fixtures: [w.fixture, m.fixture],
-        zones: { slots: [{ id: 'pick', label: 'Answer', at: { x: 72, y: 18 }, size: { w: 20, h: 12 } }] }
-      }, { w: 104, h: 56 });
+        zones: { slots: [{ id: 'pick', label: 'Answer', at: { x: 56, y: 34 }, size: { w: 20, h: 12 } }] }
+      }, { w: 114, h: w.size.h + 6 });
     })(),
     hints: [
       'Watch the pH readout on both flasks before and after pouring acid.',
@@ -180,8 +180,8 @@ export const STAGES = [
     prompt: 'What combination in the flask holds its pH steady against both added acid and added base?',
     widget,
     table: (() => {
-      const f = flaskAt('fb', 48, 1, { title: 'Your flask', build: true, levels: LEVELS, reagent: 'dial', rows: 12, w: 56 });
-      return phTable({ fixtures: [f.fixture] }, { w: 100, h: f.size.h + 4 });
+      const f = flaskAt('fb', 70, 2, { title: 'Your flask', build: true, levels: LEVELS, reagent: 'dial', rows: 5, w: 132 });
+      return phTable({ fixtures: [f.fixture] }, { w: 140, h: f.size.h + 4 });
     })(),
     hints: [
       'Watch how much the pH shifts when acid or base is poured into different mixtures.',
@@ -211,13 +211,13 @@ export const STAGES = [
     widget,
     // The graded answer is where the proton is carried on the bench; the flask shows what the pour did.
     table: (() => {
-      const f = flaskAt('fm', 26, 1, { title: 'Acetic acid with sodium acetate', ...MIX, showCounts: true });
-      const b = transferParts('bench', { x: 150, y: 28 }, BENCH_BUFFER);
+      const f = flaskAt('fm', 30, 3, { title: 'Acetic acid with sodium acetate', ...MIX, showCounts: true, w: 54, rows: 20 });
+      const b = transferParts('bench', { x: 104, y: 40 }, BENCH_BUFFER);
       return phTable({
         pieces: b.pieces,
         fixtures: [f.fixture, b.fixture],
         zones: { slots: b.slots }
-      }, { w: 196, h: 58 });
+      }, { w: 150, h: 80 });
     })(),
     hints: [
       'Watch the acetate and acetic acid counts in the window after pouring acid.',
@@ -250,12 +250,14 @@ export const STAGES = [
     widget,
     entry: { id: 'ph', label: 'pH', unit: '' },
     table: (() => {
-      const a = flaskAt('f1', 24, 1, { title: '100 acetic acid, 100 acetate', ...REF1, pour: false, showCounts: true });
-      const b = flaskAt('f2', 70, 1, { title: '10 acetic acid, 100 acetate', ...REF2, pour: false, showCounts: true });
-      const c = flaskAt('f3', 116, 1, { title: 'No meter', ...TYPED, pour: false, meter: false, showCounts: true });
+      const a = flaskAt('f1', 36, 2, { title: '100 acetic acid, 100 acetate', ...REF1, pour: false, showCounts: true, w: 66, rows: 7 });
+      const b = flaskAt('f2', 106, 2, { title: '10 acetic acid, 100 acetate', ...REF2, pour: false, showCounts: true, w: 66, rows: 7 });
+      const top2 = Math.ceil(a.size.h) + 4;
+      const c = flaskAt('f3', 36, top2, { title: 'No meter', ...TYPED, pour: false, meter: false, showCounts: true, w: 66, rows: 7 });
+      const totalH = Math.ceil(top2 + c.size.h) + 3;
       return phTable({
-        fixtures: [a.fixture, b.fixture, c.fixture, plaqueFixture('plate', 'Acetic acid', { x: 164, y: 14 }, [`$\\text{p}K_a = ${fmt(PLATE_PKA, 2)}$`], { w: 36 })]
-      }, { w: 186, h: 52 });
+        fixtures: [a.fixture, b.fixture, c.fixture, plaqueFixture('plate', 'Acetic acid', { x: 106, y: top2 + c.size.h / 2 }, [`$\\text{p}K_a = ${fmt(PLATE_PKA, 2)}$`], { w: 66 })]
+      }, { w: 142, h: totalH });
     })(),
     hints: [
       'Look at the particle counts and pH readings on the two metered flasks.',
@@ -294,11 +296,11 @@ export const STAGES = [
     widget,
     entry: { id: 'ratio', label: '$\\frac{\\text{acetate}}{\\text{acetic acid}}$ (decimal)', unit: '' },
     table: (() => {
-      const a = flaskAt('f1', 24, 1, { title: '100 acetic acid, 100 acetate', ...REF1, pour: false, showCounts: true });
-      const b = flaskAt('f2', 70, 1, { title: '10 acetic acid, 100 acetate', ...REF2, pour: false, showCounts: true });
+      const a = flaskAt('f1', 32, 2, { title: '100 acetic acid, 100 acetate', ...REF1, pour: false, showCounts: true, w: 58, rows: 11 });
+      const b = flaskAt('f2', 94, 2, { title: '10 acetic acid, 100 acetate', ...REF2, pour: false, showCounts: true, w: 58, rows: 11 });
       return phTable({
-        fixtures: [a.fixture, b.fixture, plaqueFixture('plate', 'Acetic acid', { x: 120, y: 14 }, [`$\\text{p}K_a = ${fmt(PLATE_PKA, 2)}$`, `Target pH ${fmt(TARGET, 2)}`], { w: 40 })]
-      }, { w: 150, h: 52 });
+        fixtures: [a.fixture, b.fixture, plaqueFixture('plate', 'Acetic acid', { x: 63, y: 64 }, [`$\\text{p}K_a = ${fmt(PLATE_PKA, 2)}$`, `Target pH ${fmt(TARGET, 2)}`], { w: 116 })]
+      }, { w: 126, h: 78 });
     })(),
     hints: [
       'Look at the $\\text{p}K_a$ and target pH on the plate alongside the two reference flasks.',
@@ -331,17 +333,17 @@ export const STAGES = [
     prompt: 'What happens to the buffer\'s pH when base is poured in?',
     widget,
     table: (() => {
-      const f = flaskAt('fm', 38, 2, { title: 'Acetic acid with sodium acetate', ...MIX, reagent: 'base', showCounts: true });
+      const f = flaskAt('fm', 53, 3, { title: 'Acetic acid with sodium acetate', ...MIX, reagent: 'base', showCounts: true, w: 98, rows: 7 });
       return phTable({
         pieces: [
-          tag('p-lot', 'Rises a lot', { x: 16, y: 12 }),
-          tag('p-little', 'Rises a little', { x: 44, y: 12 }),
-          tag('p-falls', 'Falls', { x: 16, y: 32 }),
-          tag('p-same', 'Stays the same', { x: 44, y: 32 })
+          tag('p-lot', 'Rises a lot', { x: 24, y: 12 }),
+          tag('p-little', 'Rises a little', { x: 54, y: 12 }),
+          tag('p-falls', 'Falls', { x: 24, y: 32 }),
+          tag('p-same', 'Stays the same', { x: 54, y: 32 })
         ],
         fixtures: [f.fixture],
-        zones: { slots: [{ id: 'pick', label: 'Answer', at: { x: 64, y: 44 }, size: { w: 20, h: 12 } }] }
-      }, { w: 78, h: 56 });
+        zones: { slots: [{ id: 'pick', label: 'Answer', at: { x: 84, y: 24 }, size: { w: 20, h: 12 } }] }
+      }, { w: 106, h: 60 });
     })(),
     hints: [
       'Watch the pH readout and particle counts before and after pouring base.',
@@ -374,13 +376,13 @@ export const STAGES = [
     widget,
     entry: { id: 'ph', label: 'pH at 2:1 ratio', unit: '' },
     table: (() => {
-      const f = flaskAt('fm', 26, 1, { title: '$\\ce{CH3COOH}$ (100 particles)', ha: 100, a: 0, reagent: 'base', meter: false, showCounts: true });
+      const f = flaskAt('fm', 36, 3, { title: '$\\ce{CH3COOH}$ (100 particles)', ha: 100, a: 0, reagent: 'base', meter: false, showCounts: true, w: 66, rows: 15 });
       return phTable({
         fixtures: [
           f.fixture,
-          plaqueFixture('plate', 'Acetic acid', { x: 86, y: 14 }, [`$\\text{p}K_a = ${fmt(PLATE_PKA, 2)}$`, '1 pour = 10 particles $\\ce{NaOH}$'], { w: 54 })
+          plaqueFixture('plate', 'Acetic acid', { x: 98, y: 36 }, [`$\\text{p}K_a = ${fmt(PLATE_PKA, 2)}$`, '1 pour = 10 particles $\\ce{NaOH}$'], { w: 50 })
         ]
-      }, { w: 124, h: 52 });
+      }, { w: 126, h: Math.ceil(f.size.h) + 6 });
     })(),
     hints: [
       'Watch the $\\ce{CH3COOH}$ and $\\ce{CH3COO-}$ counts in the window after 5 pours of $\\ce{NaOH}$.',

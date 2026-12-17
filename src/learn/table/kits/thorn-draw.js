@@ -7,6 +7,7 @@
  * electrons is two pale dots; the second pair of a double bond is drawn in rust, beside the line between the atoms.
  */
 
+import { printsTitle } from '../layout.js';
 import { hasCanvasMath, drawMathText } from '../../../ui/math-canvas.js';
 import { PLATE_COLORS } from '../../engine/plates.js';
 import { glide as heatGlide, progressOf } from './heat-motion.js';
@@ -57,7 +58,9 @@ export function say(ctx, text, x, y, size, o = {}) {
   if (o.maxW) ctx.fillText(String(text), x, y, o.maxW); else ctx.fillText(String(text), x, y);
 }
 
+/** An instrument's title: not printed when it only names the instrument (`layout.js` `printsTitle`). */
 export function title(ctx, f, F, b, text) {
+  if (text == null && !printsTitle(f, { own: true })) return;
   say(ctx, text ?? f.label, F.x(2.2), F.y(3.2), F.size(2.8, 9), { color: C.dust, weight: 600, maxW: F.len(f.size.w * 0.65) });
 }
 /** The line at the foot of a fixture: what the last action showed. */

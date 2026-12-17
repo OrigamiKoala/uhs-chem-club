@@ -11,31 +11,55 @@ import { isQuestOpen, isQuestComplete, nextQuest } from './learn/progress.js';
 import erebusData from './three/world-data/erebus.json' with { type: 'json' };
 import { soundscape } from './audio/soundscape.js';
 import { gameMode } from './game-mode.js';
-import { openWorldStoryModal } from './story/story-modal.js';
 
-import { renderLanding } from './screens/landing.js';
-import { renderRegister } from './screens/register.js';
-import { renderLogin } from './screens/login.js';
-import { renderOnboarding } from './screens/onboarding.js';
-import { renderBridge } from './screens/bridge.js';
-import { renderStarMap } from './screens/starmap.js';
-import { renderQuest } from './screens/quest.js';
-import { renderLearn } from './screens/learn.js';
-import { renderLearnWorld } from './screens/learn-world.js';
-import { renderLearnQuest, disposeLearnQuest } from './screens/learn-quest.js';
-import { renderDemo } from './screens/demo.js';
-import { renderInventory } from './screens/inventory.js';
-import { renderQuarters } from './screens/quarters.js';
-import { renderSettings } from './screens/settings.js';
-import { renderAdmin } from './screens/admin.js';
 import { renderVoyageHud } from './screens/voyage.js';
-import { renderCaseFile } from './screens/casefile.js';
-import { renderDrills } from './screens/drills.js';
-import { renderContracts } from './screens/contracts.js';
-import { renderInfo } from './screens/info.js';
+import { renderStarMap as renderStarMapNow } from './screens/starmap.js';
 import { trackPageView } from './analytics.js';
-import { beginLoading, afterPaint, runWithLoading } from './ui/loading-screen.js';
+import { beginLoading, afterPaint, runWithLoading, isLoading } from './ui/loading-screen.js';
 import { tierManager } from './three/tier.js';
+
+/**
+ * EVERY SCREEN'S CODE IS FETCHED WHEN IT IS FIRST SHOWN. The router used to import all of them, and with them the
+ * bench engine, every bench kit, the cutscenes and the campaign chamber: most of the script a first visit downloaded
+ * and compiled before anything was drawn. A screen here is a loader; `_drawRoute` waits for it (under the loading
+ * plate) the first time, and the screens a signed-in player is likely to open next are fetched once the page is idle
+ * (`prefetchScreens`).
+ */
+function screen(load, name) {
+  const s = { fn: null, promise: null };
+  s.load = () => s.promise || (s.promise = load().then(m => { s.fn = m[name]; return m; }, e => { s.promise = null; throw e; }));
+  return s;
+}
+const renderLanding = screen(() => import('./screens/landing.js'), 'renderLanding');
+const renderRegister = screen(() => import('./screens/register.js'), 'renderRegister');
+const renderLogin = screen(() => import('./screens/login.js'), 'renderLogin');
+const renderOnboarding = screen(() => import('./screens/onboarding.js'), 'renderOnboarding');
+const renderBridge = screen(() => import('./screens/bridge.js'), 'renderBridge');
+// The star map is in the first script: the ship's screens open from it, and it must never wait on the network.
+const renderStarMap = { fn: renderStarMapNow, promise: Promise.resolve(), load: () => Promise.resolve() };
+const renderQuest = screen(() => import('./screens/quest.js'), 'renderQuest');
+const renderLearn = screen(() => import('./screens/learn.js'), 'renderLearn');
+const renderLearnWorld = screen(() => import('./screens/learn-world.js'), 'renderLearnWorld');
+const renderDemo = screen(() => import('./screens/demo.js'), 'renderDemo');
+const renderInventory = screen(() => import('./screens/inventory.js'), 'renderInventory');
+const renderQuarters = screen(() => import('./screens/quarters.js'), 'renderQuarters');
+const renderSettings = screen(() => import('./screens/settings.js'), 'renderSettings');
+const renderAdmin = screen(() => import('./screens/admin.js'), 'renderAdmin');
+const renderCaseFile = screen(() => import('./screens/casefile.js'), 'renderCaseFile');
+const renderDrills = screen(() => import('./screens/drills.js'), 'renderDrills');
+const renderContracts = screen(() => import('./screens/contracts.js'), 'renderContracts');
+const renderInfo = screen(() => import('./screens/info.js'), 'renderInfo');
+const renderLearnQuest = screen(() => import('./screens/learn-quest.js'), 'renderLearnQuest');
+
+/** The mounted bench's teardown, once its screen's code has been fetched (nothing can be mounted before that). */
+function disposeLearnQuest() {
+  renderLearnQuest.promise?.then(m => m.disposeLearnQuest()).catch(() => {});
+}
+
+/** The world briefing, fetched when a flight is first asked for. */
+function openWorldStoryModal(...args) {
+  return import('./story/story-modal.js').then(m => m.openWorldStoryModal(...args));
+}
 
 const ROUTE_ROOM = {
   '/': 'cockpit',
@@ -101,30 +125,30 @@ const ROUTE_NAV = {
 };
 
 const ROUTES = {
-  '/': { render: renderLanding, auth: false },
-  '/landing': { render: renderLanding, auth: false },
-  '/cold-open': { render: renderOnboarding, auth: true },
-  '/register': { render: renderRegister, auth: false },
-  '/login': { render: renderLogin, auth: false },
-  '/demo': { render: renderDemo, auth: false },
-  '/onboarding': { render: renderOnboarding, auth: true },
-  '/bridge': { render: renderBridge, auth: true },
-  '/starmap': { render: renderStarMap, auth: false },
-  '/contracts': { render: renderContracts, auth: false },
-  '/casefile': { render: renderCaseFile, auth: false },
-  '/briefing': { render: renderCaseFile, auth: false },
-  '/quest': { render: renderQuest, auth: true },
-  '/learn': { render: renderLearn, auth: true },
-  '/drills': { render: renderDrills, auth: true },
-  '/practice': { render: renderDrills, auth: true },
+  '/': { screen: renderLanding, auth: false },
+  '/landing': { screen: renderLanding, auth: false },
+  '/cold-open': { screen: renderOnboarding, auth: true },
+  '/register': { screen: renderRegister, auth: false },
+  '/login': { screen: renderLogin, auth: false },
+  '/demo': { screen: renderDemo, auth: false },
+  '/onboarding': { screen: renderOnboarding, auth: true },
+  '/bridge': { screen: renderBridge, auth: true },
+  '/starmap': { screen: renderStarMap, auth: false },
+  '/contracts': { screen: renderContracts, auth: false },
+  '/casefile': { screen: renderCaseFile, auth: false },
+  '/briefing': { screen: renderCaseFile, auth: false },
+  '/quest': { screen: renderQuest, auth: true },
+  '/learn': { screen: renderLearn, auth: true },
+  '/drills': { screen: renderDrills, auth: true },
+  '/practice': { screen: renderDrills, auth: true },
   '/leaderboard': { render: () => { window.location.hash = '#/bridge'; }, auth: false },
   '/comms': { render: () => { window.location.hash = '#/casefile'; }, auth: false },
-  '/cargo': { render: renderInventory, auth: true },
-  '/inventory': { render: renderInventory, auth: true },
-  '/quarters': { render: renderQuarters, auth: true },
-  '/settings': { render: renderSettings, auth: true },
-  '/info': { render: renderInfo, auth: false },
-  '/admin': { render: renderAdmin, auth: true, admin: true }
+  '/cargo': { screen: renderInventory, auth: true },
+  '/inventory': { screen: renderInventory, auth: true },
+  '/quarters': { screen: renderQuarters, auth: true },
+  '/settings': { screen: renderSettings, auth: true },
+  '/info': { screen: renderInfo, auth: false },
+  '/admin': { screen: renderAdmin, auth: true, admin: true }
 };
 
 /**
@@ -134,10 +158,10 @@ const ROUTES = {
  */
 const PARAM_ROUTES = [
   { pattern: ['crew', ':playerId'], render: () => { window.location.hash = '#/bridge'; }, auth: false, nav: 'bridge', room: 'bridge', backdrop: '/art/cockpit.jpg' },
-  { pattern: ['drills', ':worldId'], render: renderDrills, auth: true, nav: 'drills', room: 'starmap', backdrop: '/art/starmap.jpg' },
-  { pattern: ['practice', ':worldId'], render: renderDrills, auth: true, nav: 'drills', room: 'starmap', backdrop: '/art/starmap.jpg' },
-  { pattern: ['learn', ':worldId'], render: renderLearnWorld, auth: true, nav: 'learn', room: 'starmap', backdrop: '/art/crucible.jpg' },
-  { pattern: ['learn', ':worldId', ':questId'], render: renderLearnQuest, auth: true, nav: 'learn', room: 'quest', backdrop: '/art/crucible.jpg' }
+  { pattern: ['drills', ':worldId'], screen: renderDrills, auth: true, nav: 'drills', room: 'starmap', backdrop: '/art/starmap.jpg' },
+  { pattern: ['practice', ':worldId'], screen: renderDrills, auth: true, nav: 'drills', room: 'starmap', backdrop: '/art/starmap.jpg' },
+  { pattern: ['learn', ':worldId'], screen: renderLearnWorld, auth: true, nav: 'learn', room: 'starmap', backdrop: '/art/crucible.jpg' },
+  { pattern: ['learn', ':worldId', ':questId'], screen: renderLearnQuest, auth: true, nav: 'learn', room: 'quest', backdrop: '/art/crucible.jpg' }
 ];
 
 function matchParamRoute(raw) {
@@ -159,7 +183,7 @@ function matchParamRoute(raw) {
 /** True for any route that mounts a Learn quest game module. */
 function isLearnQuestRoute(raw) {
   const m = matchParamRoute(raw);
-  return Boolean(m && m.def.render === renderLearnQuest);
+  return Boolean(m && m.def.screen === renderLearnQuest);
 }
 
 /**
@@ -291,10 +315,41 @@ export class Router {
   }
 
   init() {
-    // At 3D On the first route waits for the renderer to find its device (stage.ready).
-    const go = () => { this.handleRoute(); this.booted = true; };
+    // At 3D On the first route waits for the renderer to find its device (stage.ready). Its screen's code (and its
+    // world's) is fetched meanwhile, not after.
+    const go = () => { this.handleRoute(); this.booted = true; this.prefetchScreens(); };
+    this.prefetchRoute(window.location.hash.slice(1) || '/');
     if (stage.ready && !stage.renderer) stage.ready.then(go, go);
     else go();
+  }
+
+  /** Start fetching what `raw` will need, without drawing anything. */
+  prefetchRoute(raw) {
+    let def = ROUTES[raw], params = {};
+    if (!def) { const m = matchParamRoute(raw); if (m) { def = m.def; params = m.params; } }
+    def?.screen?.load().catch(() => {});
+    if (tierManager.is3D() && params.worldId && def?.pattern?.[0] === 'learn' && canWalk(params.worldId)) {
+      stage.loadWorld(worldKeyFor(params.worldId)).catch(() => {});
+    }
+  }
+
+  /**
+   * Soon after the first screen is up, fetch every ship screen a signed-in player can open, one per idle moment, so
+   * moving between them never shows the loading plate. The bench screen comes last (it carries the bench engine).
+   * Worlds are not fetched ahead: each is large, only one is visited at a time, and the flight covers its load.
+   */
+  prefetchScreens() {
+    if (!session.token) return;
+    const idle = window.requestIdleCallback || (fn => setTimeout(fn, 1));
+    const queue = [renderBridge, renderLearn, renderLearnWorld, renderContracts, renderDrills, renderQuarters,
+      renderInventory, renderSettings, renderInfo, renderCaseFile, renderLearnQuest];
+    const next = () => {
+      // Never while the plate is up: a world or bench is being built, and the download would compete with it.
+      if (isLoading()) { setTimeout(() => idle(next, { timeout: 4000 }), 1000); return; }
+      const s = queue.shift();
+      if (s) s.load().catch(() => {}).finally(() => idle(next, { timeout: 4000 }));
+    };
+    setTimeout(() => idle(next, { timeout: 4000 }), 1500);
   }
 
   /**
@@ -325,12 +380,14 @@ export class Router {
 
     if (!isAlreadyOnDest) {
       const prevHash = this.currentHash || '#/starmap';
+      // Start fetching the destination's code while the briefing is read; launching then only waits for the rest.
+      stage.loadWorld(target.key).catch(() => {});
       openWorldStoryModal(worldId, {
         isPreLaunch: true,
         onLaunch: () => {
-          // Building the destination is the slow part of launching: do it under the loading plate.
+          // Fetching and building the destination is the slow part of launching: do it under the loading plate.
           if (stage.hasWorld(target.key)) this._executeVoyage(target, raw);
-          else runWithLoading(() => this._executeVoyage(target, raw));
+          else runWithLoading(() => stage.loadWorld(target.key).then(() => this._executeVoyage(target, raw)));
         },
         onClose: () => {
           try { history.replaceState(null, '', prevHash); } catch (e) {}
@@ -452,8 +509,35 @@ export class Router {
     this._drawRoute(raw, routeDef, params);
   }
 
+  /**
+   * What must be fetched before `raw` can be drawn: its screen's code, and at 3D On the code of the world it stands on.
+   * Null when everything is here.
+   */
+  _routeNeeds(raw, routeDef, params) {
+    const waits = [];
+    if (routeDef.screen && !routeDef.screen.fn) waits.push(routeDef.screen.load());
+    if (stage.renderer && tierManager.is3D()) {
+      let key = null;
+      if (raw === '/quest' && tierManager.currentTier === 'T4') key = 'erebus';
+      else if (params?.worldId && routeDef.pattern?.[0] === 'learn' && canWalk(params.worldId)) key = worldKeyFor(params.worldId);
+      if (key && !stage.worldLoaded(key)) waits.push(stage.loadWorld(key));
+    }
+    return waits.length ? Promise.all(waits) : null;
+  }
+
   /** Swap the 3D scene for `raw` and draw its screen. */
   _drawRoute(raw, routeDef, params) {
+    const needs = this._routeNeeds(raw, routeDef, params);
+    if (needs) {
+      // Fetched under the loading plate (already up for a 3D route or the first route); drawn if still wanted.
+      const token = this.routeToken;
+      const end = beginLoading();
+      needs.then(
+        () => { if (token === this.routeToken) this._drawRoute(raw, routeDef, params); },
+        err => console.error('Route could not be fetched:', err)
+      ).finally(end);
+      return;
+    }
     // If leaving quest scene or navigating to ship compartments
     if (raw !== '/quest' && raw !== '/demo' && !isLearnQuestRoute(raw) && !isWalkableLearnRoute(raw)) {
       if (stage.mode === 'quest' || stage.mode === 'world') {
@@ -476,7 +560,7 @@ export class Router {
 
     // Render screen
     this.appContainer.innerHTML = '';
-    routeDef.render(this.appContainer, params);
+    (routeDef.screen ? routeDef.screen.fn : routeDef.render)(this.appContainer, params);
 
     // Ensure all muted banner & inline videos play reliably after innerHTML mount
     this.appContainer.querySelectorAll('video').forEach(v => {

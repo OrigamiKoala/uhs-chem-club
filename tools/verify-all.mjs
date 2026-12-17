@@ -1,16 +1,26 @@
 #!/usr/bin/env node
 /**
- * verify-all.mjs — Runs every `verify:*` script in package.json in parallel across CPU cores,
- * then runs `npm run build`. Buffers per-task output and prints full logs on any failure.
+ * verify-all.mjs — Runs every `verify:*` script in package.json in parallel, then runs `npm run build`. Buffers
+ * per-task output and prints full logs on any failure.
+ *
+ * KEEPS THE MACHINE USABLE WHILE IT RUNS. It used to start one check per core at normal priority: on an 8-core
+ * laptop that was every core busy, and the browser, its GPU process and the window server stalled behind it (the
+ * game open in a tab froze while an agent ran the suite). Now it runs at most half the cores at once (VERIFY_JOBS to
+ * change) and every check, the build included, runs at low priority (nice 10), so anything the person is doing
+ * comes first.
  */
 
 import { readFileSync } from 'node:fs';
 import { spawn } from 'node:child_process';
-import { cpus } from 'node:os';
+import { cpus, setPriority, availableParallelism } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+/** Nice value for every check: below the person's own apps. */
+const LOW_PRIORITY = 10;
+// Set on this process before anything is started: every check and the build inherit it.
+try { setPriority(LOW_PRIORITY); } catch (e) { /* not permitted: runs at normal priority */ }
 const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'));
 const verbose = process.argv.includes('--verbose') || process.env.VERIFY_VERBOSE === '1';
 
@@ -52,7 +62,8 @@ function runCommand(cmd) {
 }
 
 const tStart = performance.now();
-const concurrency = Math.max(1, cpus().length);
+const cores = typeof availableParallelism === 'function' ? availableParallelism() : cpus().length;
+const concurrency = Math.max(1, Number(process.env.VERIFY_JOBS) || Math.floor(cores / 2));
 let next = 0;
 const results = new Array(jobs.length);
 

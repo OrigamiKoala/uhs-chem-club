@@ -169,8 +169,10 @@ export const TRENDS_KIT = {
 registerKit(TRENDS_KIT);
 
 /** A stage's declaration with the trends kit's defaults: the kit, the bounds, a parked recorder strip. */
-export function trendsTable(spec, { w = 150, recorder = null } = {}) {
-  return { kit: TRENDS_KIT_ID, bounds: { w, h: TRENDS_BOUNDS_H }, tools: [], recorder: recorder || { at: { x: w - 2.6, y: TRENDS_BOUNDS_H - 2.4 }, size: { w: 5, h: 3.4 } }, ...spec };
+export function trendsTable(spec, { w = 150, h = TRENDS_BOUNDS_H, recorder = null } = {}) {
+  const bounds = spec?.bounds ? { ...spec.bounds } : { w, h };
+  const rec = spec?.recorder !== undefined ? spec.recorder : (recorder || { at: { x: bounds.w - 2.6, y: bounds.h - 2.4 }, size: { w: 5, h: 3.4 } });
+  return { kit: TRENDS_KIT_ID, bounds, tools: [], ...spec, bounds, recorder: rec };
 }
 
 /* ------------------------------------------------------------------
@@ -186,7 +188,7 @@ export const atomCard = (id, label, sym, at, { zone = null, charge = 0, plain = 
 export const seatedAtom = (id, label, sym, built, opts = {}) => atomCard(id, label, sym, { ...built.slots[0].at }, { ...opts, fixed: true, zone: `slot:${built.slots[0].id}` });
 
 /** The loose electron that puts one back on an atom. */
-export const electronPiece = (id, at, label = 'Add Electron') => ({ id, kind: 'electron', label, at, props: {}, caption: 'Add Electron' });
+export const electronPiece = (id, at, label = 'Add Electron') => ({ id, kind: 'electron', label, at, props: {} });
 
 /** The spring gauge: a holder, a dial naming which electron, the readings the stage shows, and a Tug Electron key. */
 export function springFixture(id, at, { show = {}, feelWord = 'CHARGE FELT', label = 'Charge on an electron' } = {}) {

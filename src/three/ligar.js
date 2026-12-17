@@ -89,6 +89,7 @@ import {
   sawnSlab, radialRing, lintelBeam
 } from './ligar/basalt.js';
 import { createGroundHeightTexture, applyLigarWeather } from './ligar/surfaces.js';
+import { addSheetProfile, corrugation } from './materials/sheet-profile.js';
 import { buildLigarVista } from './ligar/vista.js';
 import {
   buildConveyor, buildOreCart, buildDrumStack, buildGuardHut, buildHauler, buildShed,
@@ -346,6 +347,10 @@ export class LigarWorld {
       m.normalScale.set(1.25, 1.25);
       m.aoMapIntensity = 0.85;
     }
+    // Corrugated sheet (the crusher housing's roof): the plate, its corrugations drawn into the shading
+    // (materials/sheet-profile.js); rippled vertices flickered from a few metres away.
+    this.roofSheetMat = this.own(this.plateMat.clone());
+    addSheetProfile(this.roofSheetMat, corrugation());
 
     // Timber: the sheds and the props in the cut are cut from something that
     // grew, and it is the only non-mineral, non-metal surface in the world.

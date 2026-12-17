@@ -1603,10 +1603,7 @@ function paintReader(ctx, f, state, b) {
   const held = slot && Object.values(state.pieces).find(p => p.zone === `slot:${slot.id}` && !p.hidden);
   const size = Math.max(9, Math.round((b.y1 - b.y0) * 0.22));
   const padX = b.x0 + 1.5 * b.sc;
-  if (!held || !isAtom(held)) {
-    plateText(ctx, 'empty', padX, b.y0 + (b.y1 - b.y0) * 0.62, { size, color: PLATE_COLORS.dim });
-    return;
-  }
+  if (!held || !isAtom(held)) return;
   const el = elementOf(held.props.el);
   const mass = SCOPE_KINDS[Object.keys(SCOPE_KINDS).find(k => symOfKind(k) === el.sym)]?.mass;
   plateText(ctx, mass != null ? `mass ${mass.toFixed(1)} u` : '', padX, b.y0 + (b.y1 - b.y0) * 0.62, { size, weight: 700, color: PLATE_COLORS.text });
@@ -1889,9 +1886,8 @@ function paintTester(ctx, f, state, b) {
   if (reading) {
     plateText(ctx, `${held.label}`, left + unit, b.y0 + 7 * unit, { size: Math.max(7, Math.round(2.0 * unit)), align: 'left', base: 'middle', color: PLATE_COLORS.dust, maxW: w - 2 * unit });
     plateText(ctx, reading, left + unit, b.y0 + 10.6 * unit, { size: Math.max(8, Math.round(2.4 * unit)), weight: 700, align: 'left', base: 'middle', color: AMBER, maxW: w - 2 * unit });
-  } else {
-    const msg = held ? (held.props.casing ? 'sealed: predict' : 'press the key') : 'no sample';
-    plateText(ctx, msg, left + unit, b.y0 + 9 * unit, { size: Math.max(7, Math.round(2.2 * unit)), align: 'left', base: 'middle', color: PLATE_COLORS.dim, maxW: w - 2 * unit });
+  } else if (held?.props.casing) {
+    plateText(ctx, 'sealed', left + unit, b.y0 + 9 * unit, { size: Math.max(7, Math.round(2.2 * unit)), align: 'left', base: 'middle', color: PLATE_COLORS.dim, maxW: w - 2 * unit });
   }
   paintTesterWindow(ctx, f, state, b, testerSubject(f, state), testerScene);
 }

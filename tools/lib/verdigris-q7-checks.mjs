@@ -112,7 +112,7 @@ export async function checkVerdigrisQ7({ ok, fail }) {
   const rec = new Proxy({}, { get: (_, k) => (k === 'fillText' ? tx => texts.push(String(tx)) : k === 'measureText' ? tx => ({ width: String(tx).length * 6 }) : () => rec), set: () => true });
   const b = f => ({ sc: 4, X: v => v * 4, Y: v => v * 4, lay: fixtureLayout(f) });
   PH_KIT.paintFixture(rec, t.fixtures.fm, t, b(t.fixtures.fm));
-  holds(texts.includes('4.66') && texts.includes('was 4.74') && texts.includes('100 mL') && texts.includes('one sphere is 0.1 mmol'), 'a poured flask does not print its pH, its start and its scale');
+  holds(texts.includes('4.66') && texts.includes('was 4.74') && texts.includes('100 mL'), 'a poured flask does not print its pH, its start and its volume');
   texts.length = 0;
   const noMeter = Q.stateFor(4, []).table;
   PH_KIT.paintFixture(rec, noMeter.fixtures.f3, noMeter, b(noMeter.fixtures.f3));

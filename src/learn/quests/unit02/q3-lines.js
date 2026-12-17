@@ -70,15 +70,15 @@ const widget = { type: 'table', label: 'The bench' };
 
 /** The close-up under a band, 22 units tall, its top 1.5 below the band's bottom; and a taller table to hold it. */
 const sourceView = sp => insideView('atoms', { x: sp.fixture.at.x, y: sp.fixture.at.y + sp.fixture.size.h / 2 + 12.5 }, { of: 'sp', w: sp.fixture.size.w, h: 22 });
-const tall = h => ({ bounds: { w: 150, h }, recorder: { at: { x: 147.4, y: h - 2.4 }, size: { w: 5, h: 3.4 } } });
+const tall = (w, h) => ({ bounds: { w, h }, layout: 'as-drawn' });
 
 const tray = (id, label, x, y = 55, w = 44, cell = 22, h = 18) => ({ id, label, at: { x, y }, size: { w, h }, cell });
 const where = (t, id) => (t.pieces[id].zone || '').replace(/^tray:/, '');
 const trayed = (t, ids) => ids.every(id => where(t, id) && !where(t, id).startsWith('slot:'));
 
 /** The ladder, with the strip it writes on, at the table's left. */
-const LADDER_AT = { x: 30, y: 32 };
-const LINES_AT = { x: 104, y: 16 };
+const LADDER_AT = { x: 30, y: 36 };
+const LINES_AT = { x: 92, y: 36 };
 
 /** The red line: the one visible line of hydrogen that is longer than orange. */
 const isRed = nm => nm >= 620 && nm <= 750;
@@ -94,52 +94,59 @@ const STRIP_GAS = [['h', 'Hydrogen', 'H'], ['he', 'Helium', 'He'], ['na', 'Sodiu
    ------------------------------------------------------------------ */
 export const STAGES = [
   /* ---------------------------------------------------------------- 1 */
-  {
-    title: 'A Glowing Tube',
-    // A PREDICT STAGE: the prism is not on the table yet. The guess is made first, here, and comes back with the test.
-    predict: true,
-    briefing: {
-      speaker: SPEAKER,
-      body: 'A prism spreads light out into a band, with each wavelength at its own place along it. White light from a hot lamp filament fills the band with every colour.'
-    },
-    prompt: 'Light from glowing hydrogen gas passes through a prism: which colours appear in its band?',
-    widget,
-    table: opticsTable({
-      pieces: [],
-      fixtures: [],
-      zones: {},
-      prediction: {
-        slot: { id: 'predict', label: 'My prediction', at: { x: 75, y: 22 }, size: { w: 30, h: 14 } },
-        tokens: [
-          { id: 'rainbow', label: 'Every colour', at: { x: 38, y: 48 }, r: 7 },
-          { id: 'exact', label: 'A few colours', at: { x: 75, y: 48 }, r: 7 },
-          { id: 'one', label: 'One colour', at: { x: 112, y: 48 }, r: 7 }
-        ]
+  (() => {
+    const sp = spectrograph('psp', 'Band', { x: 48, y: 21 }, { size: { w: 92, h: 38 } });
+    return {
+      title: 'A Glowing Tube',
+      // A PREDICT STAGE: the prism is not on the table yet. The guess is made first, here, and comes back with the test.
+      predict: true,
+      briefing: {
+        speaker: SPEAKER,
+        body: 'A prism spreads light out into a band, with each wavelength at its own place along it. White light from a hot lamp filament fills the band with every colour.'
+      },
+      prompt: 'Light from glowing hydrogen gas passes through a prism: which colours appear in its band?',
+      widget,
+      table: opticsTable({
+        ...tall(128, 70),
+        pieces: [
+          filament('p_fil', 'Filament', { x: 112, y: 18 }, { fixed: true }),
+          gasTube('p_h', 'Hydrogen tube', { x: 112, y: 40 }, 'H', { fixed: true })
+        ],
+        fixtures: [sp.fixture, insideView('p_atoms', { x: 48, y: 53.5 }, { of: 'psp', w: 92, h: 22 })],
+        zones: { slots: sp.slots },
+        prediction: {
+          slot: { id: 'predict', label: 'My prediction', at: { x: 56, y: 18 }, size: { w: 30, h: 14 } },
+          tokens: [
+            { id: 'rainbow', label: 'Every colour', at: { x: 34, y: 54 }, r: 7 },
+            { id: 'exact', label: 'A few colours', at: { x: 58, y: 54 }, r: 7 },
+            { id: 'one', label: 'One colour', at: { x: 82, y: 54 }, r: 7 }
+          ]
+        }
+      }),
+      hints: [
+        'Read all three predictions before you pick one.',
+        'Think of the hot filament, which glows with every colour, and ask whether a glowing gas would do the same.',
+        'A prediction is not graded, so choose the one you think is most likely.'
+      ],
+      check(state) {
+        if (!state.table.prediction?.token) return { ok: false, notYet: true, msg: 'Choose a prediction.' };
+        return { ok: true };
+      },
+      onClear(state) {
+        const token = state.table.prediction?.token;
+        if (token) remember(QUEST_KEY, token);
+      },
+      reward: {
+        log: 'Prediction made.',
+        title: 'Prediction',
+        body: 'Next, a prism spreads out the light of a hot filament and of three glowing gases.'
       }
-    }),
-    hints: [
-      'Read all three predictions before you pick one.',
-      'Think of the hot filament, which glows with every colour, and ask whether a glowing gas would do the same.',
-      'A prediction is not graded, so choose the one you think is most likely.'
-    ],
-    check(state) {
-      if (!state.table.prediction?.token) return { ok: false, notYet: true, msg: 'Choose a prediction.' };
-      return { ok: true };
-    },
-    onClear(state) {
-      const token = state.table.prediction?.token;
-      if (token) remember(QUEST_KEY, token);
-    },
-    reward: {
-      log: 'Prediction made.',
-      title: 'Prediction',
-      body: 'Next, a prism spreads out the light of a hot filament and of three glowing gases.'
-    }
-  },
+    };
+  })(),
 
   /* ---------------------------------------------------------------- 2 */
   (() => {
-    const sp = spectrograph('sp', 'Band', { x: 50, y: 20 }, { size: { w: 92, h: 38 } });
+    const sp = spectrograph('sp', 'Band', { x: 48, y: 21 }, { size: { w: 90, h: 38 } });
     return {
       title: 'Filament and Tubes',
       briefing: {
@@ -155,14 +162,14 @@ export const STAGES = [
       widget,
       table: opticsTable({
         pieces: [
-          filament('fil', 'Filament', { x: 112, y: 10 }),
-          gasTube('h', 'Hydrogen tube', { x: 136, y: 10 }, 'H'),
-          gasTube('he', 'Helium tube', { x: 112, y: 29 }, 'He'),
-          gasTube('na', 'Sodium tube', { x: 136, y: 29 }, 'Na')
+          filament('fil', 'Filament', { x: 107, y: 16 }),
+          gasTube('h', 'Hydrogen tube', { x: 134, y: 16 }, 'H'),
+          gasTube('he', 'Helium tube', { x: 107, y: 38 }, 'He'),
+          gasTube('na', 'Sodium tube', { x: 134, y: 38 }, 'Na')
         ],
         fixtures: [sp.fixture, sourceView(sp)],
-        zones: { slots: sp.slots, trays: [tray('band', 'Continuous spectrum', 23, 72, 42, 25, 16), tray('lines', 'Line spectrum', 85, 72, 78, 25, 16)] },
-        ...tall(82)
+        zones: { slots: sp.slots, trays: [tray('band', 'Continuous spectrum', 24, 74, 42, 25, 14), tray('lines', 'Line spectrum', 88, 74, 76, 25, 14)] },
+        ...tall(148, 84)
       }),
       hints: [
         'Drag each source into the socket and look at the band the prism makes.',
@@ -200,12 +207,12 @@ export const STAGES = [
       widget,
       table: opticsTable({
         pieces: [
-          ...STRIP_GAS.map(([id, label, gas], i) => refStrip(id, label, { x: i < 3 ? 104 : 130, y: i < 3 ? 11 + i * 21 : 11 }, gas)),
-          gasTube('x', 'Sealed tube', { x: 130, y: 33 }, 'He')
+          ...STRIP_GAS.map(([id, label, gas], i) => refStrip(id, label, { x: i < 3 ? 100 : 124, y: i < 3 ? 14 + i * 22 : 14 }, gas)),
+          gasTube('x', 'Sealed tube', { x: 124, y: 36 }, 'He')
         ],
         fixtures: [sp.fixture, sourceView(sp)],
         zones: { slots: sp.slots },
-        ...tall(78)
+        ...tall(138, 78)
       }),
       hints: [
         'Put the sealed tube in the socket and slide an element\'s strip into the alongside slot.',
@@ -229,7 +236,7 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 4 */
   (() => {
-    const lad = energyLadder('lad', 'Hydrogen', LADDER_AT);
+    const lad = energyLadder('lad', 'Hydrogen', LADDER_AT, { size: { w: 56, h: 66 } });
     return {
       title: 'Hydrogen\'s Red Line',
       briefing: {
@@ -239,8 +246,9 @@ export const STAGES = [
       prompt: 'Which drop between energy levels gives hydrogen\'s red line?',
       widget,
       table: opticsTable({
+        ...tall(128, 72),
         pieces: [lad.electron],
-        fixtures: [lad.fixture, linesStrip('made', 'Lines made', LINES_AT, 'lad')],
+        fixtures: [lad.fixture, linesStrip('made', 'Lines made', LINES_AT, 'lad', { size: { w: 64, h: 46 } })],
         zones: { slots: lad.slots }
       }),
       hints: [
@@ -278,16 +286,16 @@ export const STAGES = [
       widget,
       table: opticsTable({
         pieces: [
-          refStrip('h', 'Hydrogen', { x: 104, y: 11 }, 'H'),
-          refStrip('he', 'Helium', { x: 104, y: 32 }, 'He'),
-          refStrip('na', 'Sodium', { x: 104, y: 53 }, 'Na'),
-          refStrip('hg', 'Mercury', { x: 130, y: 11 }, 'Hg'),
-          filament('fil', 'Filament', { x: 130, y: 31 }),
-          coolCell('cell', 'Cool cell', { x: 130, y: 50 }, 'H')
+          refStrip('h', 'Hydrogen', { x: 100, y: 14 }, 'H'),
+          refStrip('he', 'Helium', { x: 100, y: 36 }, 'He'),
+          refStrip('na', 'Sodium', { x: 100, y: 58 }, 'Na'),
+          refStrip('hg', 'Mercury', { x: 124, y: 14 }, 'Hg'),
+          filament('fil', 'Filament', { x: 124, y: 36 }),
+          coolCell('cell', 'Cool cell', { x: 124, y: 58 }, 'H')
         ],
         fixtures: [sp.fixture, sourceView(sp)],
         zones: { slots: sp.slots },
-        ...tall(78)
+        ...tall(138, 78)
       }),
       hints: [
         'Put the filament in the socket, the cool cell in the cell holder and a strip in the reference slot.',

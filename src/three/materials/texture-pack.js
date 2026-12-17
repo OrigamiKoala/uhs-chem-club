@@ -20,6 +20,7 @@
 
 import * as THREE from 'three';
 import { queueTextureUploads } from '../gpu/renderer.js';
+import { loadImageTexture } from './image-texture.js';
 
 const PACKS = new Map();   // url prefix -> Promise<{ diff, nor, arm }>
 
@@ -31,12 +32,12 @@ export function packsAvailable(renderer) {
 
 function loadOne(url, srgb) {
   return new Promise(resolve => {
-    new THREE.TextureLoader().load(url, tex => {
+    loadImageTexture(url, tex => {
       tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
       tex.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;
       tex.anisotropy = 8;
       resolve(tex);
-    }, undefined, () => resolve(null));
+    }, () => resolve(null));
   });
 }
 

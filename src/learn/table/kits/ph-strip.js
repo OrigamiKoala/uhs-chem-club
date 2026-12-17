@@ -106,18 +106,17 @@ function paintStrip(ctx, f, state, b) {
     ctx.fillStyle = ink; ctx.beginPath(); ctx.arc(F.x(X(r.pH)), F.y(Y(r.fr[key] * 100)), Math.max(2.2, F.len(0.75)), 0, Math.PI * 2); ctx.fill();
   }
   const nameHA = ionText(p.indicator ? 'red form' : r.acid.HA); const nameA = ionText(p.indicator ? 'yellow form' : r.acid.A);
-  const by = y0 + ph + 9.2;
+  const by = y0 + ph + 7.2;
   const hidePct = p.hidePct && !isRevealed(state, f.id);
   put(ctx, hidePct ? nameHA : `${nameHA} ${r.pctHA} %`, F.x(2), F.y(by), F.size(3.3, 9.2), { align: 'left', color: inkHA, weight: 700 });
   put(ctx, hidePct ? nameA : `${nameA} ${r.pctA} %`, F.x(w - 2), F.y(by), F.size(3.3, 9.2), { align: 'right', color: inkA, weight: 700 });
   if (p.indicator) {
-    ctx.fillStyle = mix(RED, YELLOW, r.fr.A); ctx.fillRect(F.x(2), F.y(by + 3.4), F.len(9), F.len(4));
-    ctx.strokeStyle = STEEL; ctx.strokeRect(Math.round(F.x(2)) + 0.5, Math.round(F.y(by + 3.4)) + 0.5, Math.round(F.len(9)), Math.round(F.len(4)));
-    put(ctx, 'color of the solution', F.x(12.5), F.y(by + 5.4), F.size(2.3, 6.8), { align: 'left', color: DUST });
+    ctx.fillStyle = mix(RED, YELLOW, r.fr.A); ctx.fillRect(F.x(2), F.y(by + 3.0), F.len(9), F.len(3.8));
+    ctx.strokeStyle = STEEL; ctx.strokeRect(Math.round(F.x(2)) + 0.5, Math.round(F.y(by + 3.0)) + 0.5, Math.round(F.len(9)), Math.round(F.len(3.8)));
+    put(ctx, 'solution', F.x(12.5), F.y(by + 4.9), F.size(2.3, 6.8), { align: 'left', color: DUST });
   }
-  // Below the curves: 40 molecules of the acid in a row. The share in the second form is the curve's at the dial's pH; the molecules trade a proton
-  // while that share holds, so the row keeps changing and the count of each form stays.
-  const rowY = f.size.h - 4.2;
+  // Below the curves: 40 molecules of the acid in a row, above the dials.
+  const rowY = by + (p.indicator ? 9.8 : 4.8);
   const nA = Math.round(r.fr.A * 40);
   const now = windowAt(40, nA, 5 + r.ai, b.clock || 0, (scratch(f).order ||= shuffle(40, 5 + r.ai)));
   const pitch = (w - 4) / 40;
@@ -143,18 +142,19 @@ registerFixture('phstrip', { bodies3d: true, paint: paintStrip, dialed, live: ()
  * A fraction strip. `acids`: `[{ name, pKa, HA, A }]` (one for a plain strip; several add an "Acid" dial); `indicator` draws the two forms as
  * two colours with a swatch; `start` is the pH the dial begins at (and the first point painted).
  */
-export function stripFixture(id, at, { acids, indicator = false, start = 5, w = 84, title = 'Fraction strip', acidDial = null, hidePct = false } = {}) {
+export function stripFixture(id, at, { acids, indicator = false, start = 5, w = 84, plotH = 22, title = 'Fraction strip', acidDial = null, hidePct = false, noDials = false } = {}) {
   const dials = { ph: { min: PH_MIN, max: PH_MAX, step: 0.5, value: start, label: 'pH' } };
-  if (acids.length > 1) dials.acid = { min: 1, max: acids.length, step: 1, value: 1, label: acidDial || 'Acid', labels: acids.map(a => a.name) };
-  const nd = Object.keys(dials).length;
-  const rowPitch = nd > 1 ? 11.5 : 5;
-  const plotTop = Math.round((11.5 + (nd - 1) * rowPitch + 7.5) * 10) / 10;
-  const plotH = 22;
-  const h = Math.round((plotTop + plotH + 9.4 + 4 + (indicator ? 6 : 0) + 5) * 10) / 10;
+  if (!noDials && acids.length > 1) dials.acid = { min: 1, max: acids.length, step: 1, value: 1, label: acidDial || 'Acid', labels: acids.map(a => a.name) };
+  const nd = noDials ? 0 : Object.keys(dials).length;
+  const rowPitch = nd > 1 ? 10.5 : 6.0;
+  const plotTop = 9.5;
+  const bottomPad = 6.5;
+  const dialBlock = nd ? (nd - 1) * rowPitch + 12.5 : 3.5;
+  const h = Math.round((plotTop + plotH + 7.2 + (indicator ? 9.8 : 4.8) + 3.0 + dialBlock) * 10) / 10;
   return {
     fixture: {
       id, kind: 'phstrip', label: title, at: { ...at }, size: { w, h }, noRun: true, dials,
-      props: { backdrop: true, top: 11.5, rowPitch, margin: 10, grab: { ph: 3.5 }, acids, indicator, plotTop, plotH, reach: { 0: { lo: start, hi: start } }, ...(hidePct ? { hidePct: true } : {}) }
+      props: { backdrop: true, ...(noDials ? { hidden: ['ph'] } : { dialsBelow: true, bottomPad, rowPitch }), margin: 10, grab: { ph: 3.5 }, acids, indicator, plotTop, plotH, reach: { 0: { lo: start, hi: start } }, ...(hidePct ? { hidePct: true } : {}) }
     },
     size: { w, h }
   };

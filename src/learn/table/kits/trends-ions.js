@@ -127,21 +127,17 @@ function paintIon(ctx, f, state, b, scene, words) {
 export function paintSwell(ctx, f, state, b) {
   const r = sizeRead(state, f.props.of);
   paintIon(ctx, f, state, b, swellScene, () => {
-    if (!r.piece) return ['NO ATOM IN THE HOLDER'];
+    if (!r.piece) return [];
     const e = r.item.z - r.item.charge;
     const F = frame(b); const L = ionLayout(f);
     word(ctx, `NUCLEUS +${r.item.z}`, F.x(L.win.x1 - 1), F.y(L.win.y0 + 2), F.size(2, 6), { align: 'right', color: INK.nucleus, weight: 700 });
     word(ctx, `${e} ELECTRONS`, F.x(L.win.x1 - 1), F.y(L.win.y0 + 4.6), F.size(2, 6), { align: 'right', color: INK.electron, weight: 700 });
-    return ['TO SCALE: 200 pm FROM NUCLEUS TO EDGE', 'STROKES: OUTER ELECTRONS PUSHING EACH OTHER'];
+    return [];
   });
 }
 
 export function paintArrive(ctx, f, state, b) {
-  const r = gainRead(state, f.props.of);
-  paintIon(ctx, f, state, b, arriveScene, () => {
-    if (!r.piece) return ['NO ATOM IN THE HOLDER'];
-    return r.last == null ? ['PRESS ADD ELECTRON'] : ['ONE LINE PER UNIT OF CHARGE FELT', 'THE PHOTON CARRIES THE ENERGY RELEASED'];
-  });
+  paintIon(ctx, f, state, b, arriveScene, () => []);
 }
 
 /** The radius reader's close-up (`swell`) or the adder's (`arrive`), following fixture `of`. */

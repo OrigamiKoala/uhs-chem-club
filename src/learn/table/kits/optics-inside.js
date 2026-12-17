@@ -156,11 +156,6 @@ export function paintInside(ctx, f, state, b) {
   const s = insideRead(state, f);
   windowWell(ctx, F, L.win.x0, L.win.y0, L.win.x1, L.win.y1);
   const small = F.size(1.9, 6);
-  const note = s.kind === 'tube' ? 'GAS ATOMS IN THE TUBE. RINGS STAND FOR ENERGY LEVELS.'
-    : s.kind === 'filament' ? 'A HOT SOLID: ATOMS PACKED TOGETHER, SHAKING (SIMPLIFIED).'
-      : s.kind === 'cool' ? 'FILAMENT LIGHT THROUGH THE COOL GAS, ON ITS WAY TO THE PRISM.' : null;
-  if (!s.kind) word(ctx, 'NOTHING IN THE SOCKET', F.x((L.win.x0 + L.win.x1) / 2), F.y((L.win.y0 + L.win.y1) / 2), F.size(2.2, 6), { align: 'center', color: INK.dim });
-  if (note) word(ctx, note, F.x(L.win.x0), F.y(L.win.y1 + 2.4), small, { color: INK.dim, maxW: F.len(L.win.x1 - L.win.x0) });
   if (s.kind === 'cool') word(ctx, 'TO PRISM →', F.x(L.win.x1 - 0.8), F.y(L.win.y0 + 1.8), small, { align: 'right', color: INK.dim });
   paintScene(ctx, F, b, insideScene(f, state, b.clock || 0, memOf(f, b)));
 }

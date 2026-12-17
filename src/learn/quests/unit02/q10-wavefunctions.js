@@ -53,7 +53,7 @@ const answered = t => Object.values(t.pieces).find(p => p.zone === 'slot:answer'
 export const STAGES = [
   /* ---------------------------------------------------------------- 1 */
   (() => {
-    const p = cloudPlate('p', '2s ORBITAL', { x: 42, y: 31 }, '2s', { ring: 'band', ringMax: 240, ringStep: 10, extent: 6 });
+    const p = cloudPlate('p', '2s ORBITAL', { x: 56, y: 35 }, '2s', { ring: 'band', ringMax: 240, ringStep: 10, extent: 6, pic: 42, w: 104 });
     return {
       title: 'A Gap in the Cloud',
       briefing: {
@@ -62,7 +62,7 @@ export const STAGES = [
       },
       prompt: 'At what distance from the nucleus is the $2s$ electron never found?',
       widget,
-      table: cloudTable({ pieces: [], fixtures: [p.fixture] }),
+      table: cloudTable({ bounds: { w: 112, h: 70 }, layout: 'as-drawn', pieces: [], fixtures: [p.fixture] }),
       hints: [
         'Set Measurements to 500 and press Measure, then turn the Ring dial outward from the nucleus.',
         'Watch how the ring count rises and falls as you sweep outward across the cloud.',
@@ -86,7 +86,7 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 2 */
   (() => {
-    const strip = waveStrip('strip', '2s WAVEFUNCTION', { x: 42, y: 27 }, '2s');
+    const strip = waveStrip('strip', '2s WAVEFUNCTION', { x: 44, y: 30 }, '2s');
     return {
       title: 'The Wave Behind the Cloud',
       choice: { slot: 'answer', options: ['never', 'same', 'more'] },
@@ -111,13 +111,15 @@ export const STAGES = [
       prompt: 'Is the electron found where its wavefunction is negative?',
       widget,
       table: cloudTable({
+        bounds: { w: 124, h: 70 },
+        layout: 'as-drawn',
         pieces: [
-          card('never', 'Never (only +)', { x: 26, y: 53 }),
-          card('same', 'Just as often', { x: 75, y: 53 }),
-          card('more', 'More often (−)', { x: 124, y: 53 })
+          card('never', 'Never (only +)', { x: 104, y: 28 }),
+          card('same', 'Just as often', { x: 104, y: 44 }),
+          card('more', 'More often (−)', { x: 104, y: 60 })
         ],
         fixtures: [strip],
-        zones: { slots: [{ id: 'answer', label: 'Answer', at: { x: 114, y: 22 }, size: { w: 46, h: 14 } }] }
+        zones: { slots: [{ id: 'answer', label: 'Answer', at: { x: 104, y: 8 }, size: { w: 32, h: 10 } }] }
       }),
       hints: [
         'Drag the Probe dial along the wavefunction strip and watch both the curve above and the dot band below.',
@@ -143,9 +145,9 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 3 */
   (() => {
-    const p = cloudPlate('p', 's ORBITALS', { x: 40, y: 32 }, '1s', {
+    const p = cloudPlate('p', 's ORBITALS', { x: 49, y: 35 }, '1s', {
       orbitals: ['1s', '2s', '3s'],
-      ring: 'band', ringMax: 420, ringStep: 20, extent: 10
+      ring: 'band', ringMax: 420, ringStep: 20, extent: 10, pic: 34, w: 92
     });
     return {
       title: 'Counting Radial Nodes',
@@ -157,9 +159,11 @@ export const STAGES = [
       prompt: 'How many radial nodes does the $3s$ orbital have?',
       widget,
       table: cloudTable({
-        pieces: ['0', '1', '2', '3'].map((n, i) => card(`n${n}`, n, { x: 88 + i * 16, y: 48 })),
+        bounds: { w: 132, h: 70 },
+        layout: 'as-drawn',
+        pieces: ['0', '1', '2', '3'].map((n, i) => card(`n${n}`, n, { x: 108 + (i % 2) * 16, y: 36 + Math.floor(i / 2) * 18 })),
         fixtures: [p.fixture],
-        zones: { slots: [{ id: 'answer', label: 'Radial nodes in 3s', at: { x: 112, y: 20 }, size: { w: 40, h: 14 } }] }
+        zones: { slots: [{ id: 'answer', label: 'Radial nodes in 3s', at: { x: 114, y: 16 }, size: { w: 30, h: 12 } }] }
       }),
       hints: [
         'Turn the Orbital dial to $3s$, set Measurements to 500, and press Measure.',
@@ -185,7 +189,7 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 4 */
   (() => {
-    const p = cloudPlate('p', 'ORBITAL SLICE', { x: 34, y: 32 }, '2s', { orbitals: ['2s', '2px', '3dxy'], slice: true, extent: 10, pic: 26 });
+    const p = cloudPlate('p', 'ORBITAL SLICE', { x: 35, y: 38 }, '2s', { orbitals: ['2s', '2px', '3dxy'], slice: true, extent: 10, pic: 32, w: 66 });
     return {
       title: 'Nodes That Are Planes',
       briefing: {
@@ -195,18 +199,19 @@ export const STAGES = [
       prompt: 'How many angular nodes does each orbital have?',
       widget,
       table: cloudTable({
-        bounds: { w: 150, h: 72 },
+        bounds: { w: 140, h: 76 },
+        layout: 'as-drawn',
         pieces: [
-          cloudCard('c2s', '2s', { x: 77, y: 14 }, '2s', { extent: 8 }),
-          cloudCard('c2p', '2p', { x: 77, y: 37 }, '2px', { extent: 8 }),
-          cloudCard('c3d', '3d', { x: 77, y: 60 }, '3dxy', { extent: 14 })
+          cloudCard('c2s', '2s', { x: 79, y: 14 }, '2s', { extent: 8 }),
+          cloudCard('c2p', '2p', { x: 79, y: 38 }, '2px', { extent: 8 }),
+          cloudCard('c3d', '3d', { x: 79, y: 62 }, '3dxy', { extent: 14 })
         ],
         fixtures: [p.fixture],
         zones: {
           trays: [
-            tray('zero', 'No angular node', { x: 119, y: 14 }, { w: 46, h: 18.5 }),
-            tray('one', 'One', { x: 119, y: 37 }, { w: 46, h: 18.5 }),
-            tray('two', 'Two', { x: 119, y: 60 }, { w: 46, h: 18.5 })
+            tray('zero', 'No angular node', { x: 116, y: 14 }, { w: 42, h: 19 }),
+            tray('one', 'One', { x: 116, y: 38 }, { w: 42, h: 19 }),
+            tray('two', 'Two', { x: 116, y: 62 }, { w: 42, h: 19 })
           ]
         }
       }),
@@ -243,16 +248,18 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 5 */
   (() => {
-    const p = cloudPlate('p', '3d ORBITAL', { x: 40, y: 31 }, '3dxy', { ring: 'band', ringMax: 420, ringStep: 20, extent: 12 });
+    const p = cloudPlate('p', '3d ORBITAL', { x: 50, y: 35 }, '3dxy', { ring: 'band', ringMax: 420, ringStep: 20, extent: 12, pic: 38, w: 94 });
     return {
       title: 'All the Nodes',
       choice: { slot: 'answer', options: ['n0', 'n1', 'n2', 'n3'] },
       prompt: 'A $3d$ orbital has two angular nodes: how many radial nodes does it have?',
       widget,
       table: cloudTable({
-        pieces: ['0', '1', '2', '3'].map((n, i) => card(`n${n}`, n, { x: 88 + i * 16, y: 48 })),
+        bounds: { w: 132, h: 70 },
+        layout: 'as-drawn',
+        pieces: ['0', '1', '2', '3'].map((n, i) => card(`n${n}`, n, { x: 108 + (i % 2) * 16, y: 36 + Math.floor(i / 2) * 18 })),
         fixtures: [p.fixture],
-        zones: { slots: [{ id: 'answer', label: 'Radial nodes in 3d', at: { x: 112, y: 20 }, size: { w: 40, h: 14 } }] }
+        zones: { slots: [{ id: 'answer', label: 'Radial nodes in 3d', at: { x: 114, y: 16 }, size: { w: 30, h: 12 } }] }
       }),
       hints: [
         'Set Measurements to 500 and press Measure on the $3d$ plate, then sweep the Ring dial outward.',

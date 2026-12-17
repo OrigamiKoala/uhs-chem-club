@@ -15,7 +15,7 @@ export default async function check(q1, { D, TABLE, near, same, holds, rig }) {
   {
     const t = start(1);
     same(t.prediction.tokens, ['red', 'violet', 'same'], 'unit02/q1-wave stage 2 (the guesses)');
-    same(Object.keys(t.fixtures).length + Object.values(t.pieces).filter(p => !p.token).length, 0, 'unit02/q1-wave stage 2 (nothing else on the bench)');
+    same(Object.values(t.fixtures).filter(f => !f.noRun || Object.keys(f.dials).length).length + Object.values(t.pieces).filter(p => !p.token && !p.fixed).length, 0, 'unit02/q1-wave stage 2 (no runnable instrument or movable piece)');
     same(end(1).prediction.token, 'same', 'unit02/q1-wave stage 2 (the guess in the solution)');
   }
   // 3. both lamps are timed over one gap by the planner, the times are equal, and the answer is that neither is quicker

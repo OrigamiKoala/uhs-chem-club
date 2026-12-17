@@ -135,9 +135,10 @@ export class Table3D extends BenchViewer3D {
     // neighbours' enamel), and `dispose` frees them once.
     for (const m of Object.values(this.kitMats)) { m.userData.tableOwned = true; m.userData.shared = true; }
 
-    // A small used zone is framed from no closer than the bay's lean air lets the camera stand (its floor is 2.2 m, so 1.55 m along the
-    // 55 degree view): a bench of three atoms in a row is centred in the glass, not blown up into the camera's face.
-    this.leanMinDist = 1.6;
+    // A small used zone is framed from no closer than 1 m along the view (about 0.8 m over the plate at 55 degrees, a standing
+    // eye's height): what is on the table fills the glass, and a bench of three atoms is still not pushed into the camera's face.
+    // (It was 1.6 m, which left a small table as a small picture in the middle of an empty screen.)
+    this.leanMinDist = 1.0;
     // ...and always in front of the plate's front edge (0.65 m from its middle), never over it, wherever the used zone sits.
     this.leanFrontZ = 0.72;
 

@@ -97,15 +97,19 @@ export const STAGES = [
     noTour: true,
     prompt: 'Which form of acetic acid is there more of at pH 3, and which at pH 6?',
     widget,
-    table: phTable({
-      pieces: [
-        note('acid', GUESS.acid, { x: 36, y: 12 }),
-        note('right', GUESS.right, { x: 100, y: 12 }),
-        note('wrong', GUESS.wrong, { x: 36, y: 33 }),
-        note('base', GUESS.base, { x: 100, y: 33 })
-      ],
-      zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 168, y: 22 }, size: { w: 46, h: 16 } }] }
-    }, { w: 204, h: 48 }),
+    table: (() => {
+      const s = flaskAt('clip', 58, 3, { acids: [ACETIC], start: 5, w: 108, plotH: 32, title: 'Acetic acid', noDials: true, hidePct: true }, stripFixture);
+      return phTable({
+        pieces: [
+          note('acid', GUESS.acid, { x: 26, y: 12 }),
+          note('right', GUESS.right, { x: 80, y: 12 }),
+          note('wrong', GUESS.wrong, { x: 26, y: 34 }),
+          note('base', GUESS.base, { x: 80, y: 34 })
+        ],
+        fixtures: [s.fixture],
+        zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 58, y: 54 }, size: { w: 34, h: 14 } }] }
+      }, { w: 116, h: Math.ceil(s.size.h) + 8 });
+    })(),
     hints: [
       'Read all four options—predictions are ungraded.',
       'Compare pH 3 (acidic) with pH 6 (closer to neutral).',
@@ -131,12 +135,12 @@ export const STAGES = [
     get prompt() { return guessLine('Which form of acetic acid has the higher percentage at pH 3, and which at pH 6?', recall(QUEST_KEY)); },
     widget,
     table: (() => {
-      const s = flaskAt('st', 48, 2, { acids: [ACETIC], start: 5, w: 84, title: 'Acetic acid' }, stripFixture);
+      const s = flaskAt('st', 58, 2, { acids: [ACETIC], start: 5, w: 108, title: 'Acetic acid' }, stripFixture);
       return phTable({
-        pieces: S2_OPTIONS.slice(0, 4).map((t, i) => tag(`p-${i}`, t, { x: 16 + (i % 2) * 28, y: 26 + Math.floor(i / 2) * 20 })),
+        pieces: S2_OPTIONS.slice(0, 4).map((t, i) => tag(`p-${i}`, t, { x: 22 + (i % 2) * 34, y: 12 + Math.floor(i / 2) * 20 })),
         fixtures: [s.fixture],
-        zones: { slots: [{ id: 'pick', label: 'Answer', at: { x: 76, y: 36 }, size: { w: 20, h: 12 } }] }
-      }, { w: 96, h: s.size.h + 4 });
+        zones: { slots: [{ id: 'pick', label: 'Answer', at: { x: 90, y: 24 }, size: { w: 20, h: 12 } }] }
+      }, { w: 116, h: s.size.h + 4 });
     })(),
     hints: [
       'Watch the two curves and percentages on the strip at pH 3 and pH 6.',
@@ -171,8 +175,8 @@ export const STAGES = [
     widget,
     entry: { id: 'pka', label: 'pH', unit: '' },
     table: (() => {
-      const s = flaskAt('st', 46, 1, { acids: [METHYL_RED], indicator: true, hidePct: true, start: 4, w: 84, title: 'Methyl red' }, stripFixture);
-      return phTable({ fixtures: [s.fixture] }, { w: 94, h: s.size.h + 4 });
+      const s = flaskAt('st', 61, 2, { acids: [METHYL_RED], indicator: true, hidePct: true, start: 4, w: 114, title: 'Methyl red' }, stripFixture);
+      return phTable({ fixtures: [s.fixture] }, { w: 122, h: s.size.h + 4 });
     })(),
     hints: [
       'Look at where the red and yellow curves meet on the fraction strip.',
@@ -205,17 +209,17 @@ export const STAGES = [
     prompt: 'Which buffer holds its pH better against the same pour of acid?',
     widget,
     table: (() => {
-      const a = flaskAt('fd', 28, 2, { title: '0.010 mol/L each', ...DILUTE, acidSph: POUR5, runLabel: 'Pour acid', pourNote: '5 acid / pour' });
-      const b = flaskAt('fc', 76, 2, { title: '0.10 mol/L each', ...STRONG, acidSph: POUR5, runLabel: 'Pour acid', pourNote: '5 acid / pour' });
+      const a = flaskAt('fd', 29, 2, { title: '0.010 mol/L each', ...DILUTE, acidSph: POUR5, runLabel: 'Pour acid', pourNote: '5 acid / pour', w: 52, rows: 15 });
+      const b = flaskAt('fc', 85, 2, { title: '0.10 mol/L each', ...STRONG, acidSph: POUR5, runLabel: 'Pour acid', pourNote: '5 acid / pour', w: 52, rows: 15 });
       return phTable({
         pieces: [
-          tag('p-dilute', 'The 0.010 M flask', { x: 16, y: 34 }),
-          tag('p-strong', 'The 0.10 M flask', { x: 44, y: 34 }),
-          tag('p-same', 'Both the same', { x: 72, y: 34 })
+          tag('p-dilute', 'The 0.010 M flask', { x: 20, y: 18 }),
+          tag('p-strong', 'The 0.10 M flask', { x: 52, y: 18 }),
+          tag('p-same', 'Both the same', { x: 84, y: 18 })
         ],
         fixtures: [a.fixture, b.fixture],
-        zones: { slots: [{ id: 'pick', label: 'Answer', at: { x: 72, y: 16 }, size: { w: 20, h: 12 } }] }
-      }, { w: 104, h: a.size.h + 4 });
+        zones: { slots: [{ id: 'pick', label: 'Answer', at: { x: 56, y: 32 }, size: { w: 20, h: 12 } }] }
+      }, { w: 114, h: a.size.h + 4 });
     })(),
     hints: [
       'Watch how much each buffer’s pH shifts after pouring acid.',
@@ -245,9 +249,9 @@ export const STAGES = [
     widget,
     entry: { id: 'n', label: 'Pours', unit: '' },
     table: (() => {
-      const a = flaskAt('f1', 26, 1, { title: 'Flask 1', ...SMALL, acidSph: POUR5, rows: 12, showCounts: true, showLimit: true, runLabel: 'Pour acid', pourNote: '5 acid / pour' });
-      const b = flaskAt('f2', 74, 1, { title: 'Flask 2', ...LARGE, rows: 12, pour: false, showCounts: true });
-      return phTable({ fixtures: [a.fixture, b.fixture] }, { w: 100, h: a.size.h + 4 });
+      const a = flaskAt('f1', 29, 2, { title: 'Flask 1', ...SMALL, acidSph: POUR5, w: 52, rows: 16, showCounts: true, showLimit: true, runLabel: 'Pour acid', pourNote: '5 acid / pour' });
+      const b = flaskAt('f2', 85, 2, { title: 'Flask 2', ...LARGE, w: 52, rows: 16, pour: false, showCounts: true });
+      return phTable({ fixtures: [a.fixture, b.fixture] }, { w: 114, h: a.size.h + 4 });
     })(),
     hints: [
       'Watch Flask 1’s acetate count drop with each pour, and look at Flask 2’s starting acetate count.',
@@ -279,16 +283,16 @@ export const STAGES = [
     prompt: 'Which ratio of acetic acid to acetate holds its pH best?',
     widget,
     table: (() => {
-      const fl = RATIOS.map((r, i) => flaskAt(r.id, 26 + i * 48, 2, { title: r.title, ha: r.ha, a: r.a, reagent: 'base', runLabel: 'Pour base', pourNote: '10 base / pour' }));
+      const fl = RATIOS.map((r, i) => flaskAt(r.id, 25 + i * 48, 2, { title: r.title, ha: r.ha, a: r.a, reagent: 'base', runLabel: 'Pour base', pourNote: '10 base / pour', w: 44, rows: 27 }));
       return phTable({
         pieces: [
-          tag('p-r0', '1 : 1', { x: 20, y: 40 }),
-          tag('p-r1', '10 : 1', { x: 46, y: 40 }),
-          tag('p-r2', '100 : 1', { x: 72, y: 40 })
+          tag('p-r0', '1 : 1', { x: 24, y: 18 }),
+          tag('p-r1', '10 : 1', { x: 54, y: 18 }),
+          tag('p-r2', '100 : 1', { x: 84, y: 18 })
         ],
         fixtures: fl.map(f => f.fixture),
-        zones: { slots: [{ id: 'pick', label: 'Holds best, acid : acetate', at: { x: 102, y: 40 }, size: { w: 20, h: 12 } }] }
-      }, { w: 148, h: fl[0].size.h + 4 });
+        zones: { slots: [{ id: 'pick', label: 'Holds best, acid : acetate', at: { x: 114, y: 18 }, size: { w: 20, h: 12 } }] }
+      }, { w: 146, h: fl[0].size.h + 4 });
     })(),
     hints: [
       'Watch how far each flask’s pH shifts after pouring base.',
@@ -321,16 +325,16 @@ export const STAGES = [
     prompt: `With each acid’s $\\text{p}K_a$ hidden, which acid makes the best buffer at pH ${fmt(WANTED_PH, 1)}?`,
     widget,
     table: (() => {
-      const s = flaskAt('st', 48, 2, { acids: SEALED, start: 5, w: 84, title: 'Hidden-pKa acids' }, stripFixture);
+      const s = flaskAt('st', 66, 2, { acids: SEALED, start: 5, w: 124, title: 'Hidden-pKa acids' }, stripFixture);
       return phTable({
         pieces: [
-          tag('p-x', 'Acid X', { x: 16, y: 40 }),
-          tag('p-y', 'Acid Y', { x: 44, y: 40 }),
-          tag('p-z', 'Acid Z', { x: 72, y: 40 })
+          tag('p-x', 'Acid X', { x: 24, y: 18 }),
+          tag('p-y', 'Acid Y', { x: 54, y: 18 }),
+          tag('p-z', 'Acid Z', { x: 84, y: 18 })
         ],
         fixtures: [s.fixture],
-        zones: { slots: [{ id: 'pick', label: 'Answer', at: { x: 44, y: 58 }, size: { w: 20, h: 12 } }] }
-      }, { w: 96, h: s.size.h + 4 });
+        zones: { slots: [{ id: 'pick', label: 'Answer', at: { x: 110, y: 18 }, size: { w: 20, h: 12 } }] }
+      }, { w: 132, h: s.size.h + 4 });
     })(),
     hints: [
       'Look at the acid and base percentages for Acids X, Y, and Z at pH 4.5.',
@@ -364,17 +368,17 @@ export const STAGES = [
     prompt: 'When acid runoff hits these two minerals from the fort’s walls, which solid dissolves more?',
     widget,
     table: (() => {
-      const b1 = solidFixture('mg', { x: 28, y: 23 }, { salt: 'Mg_OH_2', basic: true, w: 44, title: '$\\ce{Mg(OH)2}$' });
-      const b2 = solidFixture('ag', { x: 78, y: 23 }, { salt: 'AgCl', basic: false, w: 44, title: '$\\ce{AgCl}$' });
+      const b1 = flaskAt('mg', 30, 2, { salt: 'Mg_OH_2', basic: true, w: 54, wh: 32, title: '$\\ce{Mg(OH)2}$' }, solidFixture);
+      const b2 = flaskAt('ag', 88, 2, { salt: 'AgCl', basic: false, w: 54, wh: 32, title: '$\\ce{AgCl}$' }, solidFixture);
       return phTable({
         pieces: [
-          tag('p-mg', '$\\ce{Mg(OH)2}$', { x: 16, y: 18 }),
-          tag('p-ag', '$\\ce{AgCl}$', { x: 44, y: 18 }),
-          tag('p-both', 'Both equally', { x: 72, y: 18 })
+          tag('p-mg', '$\\ce{Mg(OH)2}$', { x: 22, y: 18 }),
+          tag('p-ag', '$\\ce{AgCl}$', { x: 54, y: 18 }),
+          tag('p-both', 'Both equally', { x: 86, y: 18 })
         ],
         fixtures: [b1.fixture, b2.fixture],
-        zones: { slots: [{ id: 'pick', label: 'Answer', at: { x: 44, y: 34 }, size: { w: 20, h: 12 } }] }
-      }, { w: 106, h: 48 });
+        zones: { slots: [{ id: 'pick', label: 'Answer', at: { x: 58, y: 34 }, size: { w: 20, h: 12 } }] }
+      }, { w: 118, h: b1.size.h + 4 });
     })(),
     hints: [
       'Watch the solid counts and dissolved ions in both beakers after pouring acid.',

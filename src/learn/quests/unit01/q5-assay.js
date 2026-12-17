@@ -39,7 +39,9 @@ export function averageOf(bins) {
   return Math.round(((bins || []).reduce((m, b) => m + b.mass * b.n, 0) / count) * 100) / 100;
 }
 
-const SAMPLE_X = 14;
+const fit = (w, h) => ({ bounds: { w, h }, recorder: { at: { x: w - 0.5, y: h - 0.5 }, size: { w: 1, h: 1 } } });
+
+const SAMPLE_X = 13;
 const CHUTE = { id: 'chute', label: 'Chute', at: { x: SAMPLE_X, y: 12 }, size: { w: 20, h: 17 } };
 
 const sample = (id, label, bins, at, props = {}) => ({
@@ -75,19 +77,20 @@ export const STAGES = [
     prompt: 'What is the abundance of chlorine-35 in each sample?',
     widget: { type: 'table', label: 'The bench' },
     table: massTable({
+      ...fit(134, 74),
       pieces: [
-        sample('a', 'Chlorine sample A', CL, { x: SAMPLE_X, y: 34 }),
-        sample('b', 'Chlorine sample B', [{ mass: 35, n: 60 }, { mass: 37, n: 20 }], { x: SAMPLE_X, y: 49 })
+        sample('a', 'Chlorine sample A', CL, { x: SAMPLE_X, y: 35 }),
+        sample('b', 'Chlorine sample B', [{ mass: 35, n: 60 }, { mass: 37, n: 20 }], { x: SAMPLE_X, y: 54 })
       ],
       zones: {
         slots: [CHUTE],
         trays: [
-          trayAt('s25', '25%', 47, 56, 34, 17),
-          trayAt('s50', '50%', 85, 56, 34, 17),
-          trayAt('s75', '75%', 123, 56, 34, 17)
+          trayAt('s25', '25%', 44, 58, 34, 17, 24),
+          trayAt('s50', '50%', 80, 58, 34, 17, 24),
+          trayAt('s75', '75%', 116, 58, 34, 17, 24)
         ]
       },
-      fixtures: [assayFixture({ at: { x: 87, y: 19 }, size: { w: 114, h: 34 } })]
+      fixtures: [assayFixture({ at: { x: 80, y: 20 }, size: { w: 104, h: 36 } })]
     }),
     hints: [
       'Use "Run sample" on each sample.',
@@ -123,9 +126,10 @@ export const STAGES = [
     prompt: 'What is the average mass of an atom in Chlorine sample A?',
     widget: { type: 'table', label: 'The bench' },
     table: massTable({
-      pieces: [sample('a', 'Chlorine sample A', CL, { x: SAMPLE_X, y: 34 })],
-      zones: { slots: [CHUTE] },
-      fixtures: [assayFixture({ at: { x: 87, y: 24 }, size: { w: 114, h: 44 } }, { dials: fulcrum(34.5, 37.5, 36) })]
+      ...fit(120, 66),
+      pieces: [sample('a', 'Chlorine sample A', CL, { x: SAMPLE_X, y: 42 })],
+      zones: { slots: [{ ...CHUTE, at: { x: SAMPLE_X, y: 16 } }] },
+      fixtures: [assayFixture({ at: { x: 72, y: 33 }, size: { w: 92, h: 58 } }, { dials: fulcrum(34.5, 37.5, 36) })]
     }),
     hints: [
       'Use "Run sample" and the "Pivot" dial.',
@@ -161,9 +165,10 @@ export const STAGES = [
     entry: { id: 'ans', label: 'Average atomic mass', unit: 'u' },
     widget: { type: 'table', label: 'The bench' },
     table: massTable({
-      pieces: [sample('a', 'Boron sample', B, { x: SAMPLE_X, y: 34 }, { note: '40 atoms' })],
-      zones: { slots: [CHUTE] },
-      fixtures: [assayFixture({ at: { x: 87, y: 24 }, size: { w: 114, h: 44 } }, { dials: fulcrum(9.5, 11.5, 10.5, 0.5) })]
+      ...fit(120, 66),
+      pieces: [sample('a', 'Boron sample', B, { x: SAMPLE_X, y: 42 }, { note: '40 atoms' })],
+      zones: { slots: [{ ...CHUTE, at: { x: SAMPLE_X, y: 16 } }] },
+      fixtures: [assayFixture({ at: { x: 72, y: 33 }, size: { w: 92, h: 58 } }, { dials: fulcrum(9.5, 11.5, 10.5, 0.5) })]
     }),
     hints: [
       'Use "Run sample" to count the atoms at each mass, and the "Pivot" dial to check which side your value tips toward.',
@@ -200,9 +205,10 @@ export const STAGES = [
     entry: { id: 'ans', label: 'Average atomic mass', unit: 'u' },
     widget: { type: 'table', label: 'The bench' },
     table: massTable({
+      ...fit(116, 66),
       pieces: [],
       fixtures: [
-        { id: 'spec', kind: 'spectrum', label: 'Percent of atoms (%)', at: { x: 75, y: 34 }, size: { w: 100, h: 52 }, noRun: true, props: { peaks: MG_SPEC, axis: { min: 23, max: 27 } } }
+        { id: 'spec', kind: 'spectrum', label: 'Percent of atoms (%)', at: { x: 58, y: 33 }, size: { w: 108, h: 58 }, noRun: true, props: { peaks: MG_SPEC, axis: { min: 23, max: 27 } } }
       ]
     }),
     hints: [
@@ -231,17 +237,18 @@ export const STAGES = [
     prompt: 'Which element gave this mass spectrum?',
     widget: { type: 'table', label: 'The bench' },
     table: massTable({
+      ...fit(122, 68),
       pieces: [
-        elementCard('al', 'Al', { x: 24, y: 58 }, { mass: 26.98 }),
-        elementCard('si', 'Si', { x: 48, y: 58 }, { mass: 28.09 }),
-        elementCard('p', 'P', { x: 72, y: 58 }, { mass: 30.97 }),
-        elementCard('s', 'S', { x: 96, y: 58 }, { mass: 32.06 })
+        elementCard('al', 'Al', { x: 16, y: 58 }, { mass: 26.98 }),
+        elementCard('si', 'Si', { x: 40, y: 58 }, { mass: 28.09 }),
+        elementCard('p', 'P', { x: 64, y: 58 }, { mass: 30.97 }),
+        elementCard('s', 'S', { x: 88, y: 58 }, { mass: 32.06 })
       ],
       zones: {
-        slots: [{ id: 'match', label: 'Element', at: { x: 128, y: 34 }, size: { w: 18, h: 18 } }]
+        slots: [{ id: 'match', label: 'Element', at: { x: 110, y: 34 }, size: { w: 18, h: 18 } }]
       },
       fixtures: [
-        { id: 'spec', kind: 'spectrum', label: 'Percent of atoms (%)', at: { x: 60, y: 26 }, size: { w: 92, h: 42 }, noRun: true, props: { peaks: SI_SPEC, axis: { min: 27, max: 31 } } }
+        { id: 'spec', kind: 'spectrum', label: 'Percent of atoms (%)', at: { x: 51, y: 24 }, size: { w: 94, h: 42 }, noRun: true, props: { peaks: SI_SPEC, axis: { min: 27, max: 31 } } }
       ]
     }),
     hints: [

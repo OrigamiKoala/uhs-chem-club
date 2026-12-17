@@ -143,7 +143,4 @@ export function paintWellAtom(ctx, f, state, b) {
   ctx.fillStyle = '#100f0c';
   ctx.fillRect(F.x(1.5), F.y(L.top - 0.5), F.len(f.size.w - 3), F.len(L.bottom - L.top + 1));
   paintScene(ctx, F, b, wellScene(f, state, b.clock || 0, memOf(f, b)));
-  const S = wellScene0(state, f);
-  const note = S.crowd ? 'ONE ROW\'S ORBITALS: A PAIR IN ONE, ANOTHER EMPTY' : S.fall ? 'AN ELECTRON MOVES TO THE OPEN ORBITAL' : 'RINGS: EACH SUBSHELL\'S MEAN DISTANCE';
-  word(ctx, note, F.x(f.size.w / 2), F.y(L.bottom + 1.6), F.size(1.6, 6), { align: 'center', color: INK.dim, maxW: F.len(f.size.w - 2) });
 }

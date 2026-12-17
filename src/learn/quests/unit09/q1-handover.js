@@ -69,7 +69,7 @@ const BENCH_HCL = { goal: { from: 'hcl', to: 'h2o' }, mols: [
 const BENCH_NH3 = { goal: { from: 'h2o', to: 'nh3' }, mols: [
   { key: 'nh3', label: 'NH₃', ink: BASE_INK, ink2: ACID_INK, hs: 3, gives: true, lost: 'NH₂⁻', gained: 'NH₄⁺' },
   { key: 'h2o', label: 'H₂O', ink: WATER, ink2: OH_INK, hs: 2, gives: true, lost: 'OH⁻', gained: 'H₃O⁺' }] };
-const bench = spec => transferParts('bench', { x: 146, y: 38 }, spec);
+const bench = (spec, at = { x: 120, y: 40 }) => transferParts('bench', at, spec);
 /** What a move on the bench was: null before one, else { right, from, to, many }. */
 const benchMove = (state, goal) => {
   const r = transferRead(state.table, 'bench');
@@ -109,13 +109,13 @@ export const STAGES = [
     widget,
     // The graded answer is where the proton is carried on the bench, not a card: the window shows the pour, the bench is the answer.
     table: (() => {
-      const w = pourFixture('win', { x: 54, y: 38 }, { scene: 'acid', solute: HCL, label: 'Particle window', mark: 'solute', hideProducts: true, runLabel: 'Pour HCl into water' });
-      const b = bench(BENCH_HCL);
+      const w = pourFixture('win', { x: 43, y: 42 }, { scene: 'acid', solute: HCL, label: 'Particle window', w: 80, window: 60, mark: 'solute', hideProducts: true, runLabel: 'Pour HCl into water' });
+      const b = bench(BENCH_HCL, { x: 116, y: 42 });
       return phTable({
         pieces: b.pieces,
         fixtures: [w, b.fixture],
         zones: { slots: b.slots }
-      }, { w: 184, h: 76 });
+      }, { w: 148, h: 84 });
     })(),
     hints: [
       'Watch the white hydrogens in the particle window after $\\ce{HCl}$ enters water.',
@@ -150,14 +150,14 @@ export const STAGES = [
     widget,
     table: phTable({
       pieces: [
-        note('nothing', GUESS.nothing, { x: 26, y: 12 }),
-        note('release', GUESS.release, { x: 76, y: 12 }),
-        note('take', GUESS.take, { x: 26, y: 32 }),
-        note('give', GUESS.give, { x: 76, y: 32 })
+        note('nothing', GUESS.nothing, { x: 24, y: 18 }),
+        note('release', GUESS.release, { x: 68, y: 18 }),
+        note('take', GUESS.take, { x: 24, y: 36 }),
+        note('give', GUESS.give, { x: 68, y: 36 })
       ],
-      fixtures: [pourFixture('clip', { x: 82, y: 37 }, { scene: 'base', solute: NH3, label: 'Timeline of Reaction', w: 152, window: 44, timeline: true, hideConc: true, hideProducts: true })],
-      zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 132, y: 22 }, size: { w: 46, h: 18 } }] }
-    }, { w: 164, h: 74 }),
+      fixtures: [pourFixture('clip', { x: 70, y: 42 }, { scene: 'base', solute: NH3, label: 'Timeline of Reaction', w: 132, window: 52, timeline: true, hideConc: true, hideProducts: true })],
+      zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 112, y: 26 }, size: { w: 42, h: 16 } }] }
+    }, { w: 140, h: 84 }),
     leadIn: true,
     hints: [
       'Read all four options carefully—predictions are ungraded.',
@@ -183,13 +183,13 @@ export const STAGES = [
     get prompt() { return guessLine('When ammonia meets water, which particle gives up a proton and which takes it?', recall(QUEST_KEY)); },
     widget,
     table: (() => {
-      const w = pourFixture('win', { x: 54, y: 38 }, { scene: 'base', solute: NH3, label: 'Particle window', mark: 'water', hideProducts: true, hideConc: true, runLabel: 'Pour NH₃' });
-      const b = bench(BENCH_NH3);
+      const w = pourFixture('win', { x: 43, y: 42 }, { scene: 'base', solute: NH3, label: 'Particle window', w: 80, window: 60, mark: 'water', hideProducts: true, hideConc: true, runLabel: 'Pour NH₃' });
+      const b = bench(BENCH_NH3, { x: 116, y: 42 });
       return phTable({
         pieces: b.pieces,
         fixtures: [w, b.fixture],
         zones: { slots: b.slots }
-      }, { w: 184, h: 76 });
+      }, { w: 148, h: 84 });
     })(),
     hints: [
       'Watch water’s white hydrogens in the particle window after ammonia enters water.',
@@ -229,14 +229,14 @@ export const STAGES = [
     prompt: 'Match each acid on the left to its conjugate base on the right.',
     widget,
     table: (() => {
-      const slots = S4_ACIDS.map((a, i) => ({ id: `p${i}`, label: 'Conjugate base', at: { x: 68, y: 12 + i * 20 }, size: { w: 22, h: 12 } }));
+      const slots = S4_ACIDS.map((a, i) => ({ id: `p${i}`, label: i === 3 ? 'Conjugate base' : ' ', at: { x: 42, y: 11 + i * 17 }, size: { w: 22, h: 11 } }));
       return phTable({
         pieces: [
-          ...S4_ACIDS.map((a, i) => formulaChip(`a-${i}`, a, { x: 26, y: 12 + i * 20 }, { fixed: true })),
-          ...S4_LEFT.map((f, i) => formulaChip(`l-${slugOf(f)}`, f, { x: 118 + (i % 2) * 28, y: 14 + Math.floor(i / 2) * 22 }))
+          ...S4_ACIDS.map((a, i) => formulaChip(`a-${i}`, a, { x: 16, y: 11 + i * 17 }, { fixed: true })),
+          ...S4_LEFT.map((f, i) => formulaChip(`l-${slugOf(f)}`, f, { x: 74 + (i % 2) * 24, y: 16 + Math.floor(i / 2) * 20 }))
         ],
         zones: { slots }
-      }, { w: 164, h: 88 });
+      }, { w: 112, h: 74 });
     })(),
     hints: [
       'Look at each acid’s formula on the left and count its hydrogens and charge.',
@@ -271,13 +271,13 @@ export const STAGES = [
     prompt: 'Which substance acts as an acid in one window and as a base in the other?',
     widget,
     table: (() => {
-      const a = pourFixture('winA', { x: 46, y: 32 }, { scene: 'acid', solute: HNO3, label: 'Nitric acid', w: 88, window: 28, mark: 'water', hideProducts: true });
-      const b = pourFixture('winB', { x: 138, y: 32 }, { scene: 'base', solute: NH3, label: 'Ammonia', w: 88, window: 28, mark: 'water', hideProducts: true });
+      const a = pourFixture('winA', { x: 36, y: 40 }, { scene: 'acid', solute: HNO3, label: 'Nitric acid', w: 66, window: 54, mark: 'water', hideProducts: true });
+      const b = pourFixture('winB', { x: 106, y: 40 }, { scene: 'base', solute: NH3, label: 'Ammonia', w: 66, window: 54, mark: 'water', hideProducts: true });
       return phTable({
-        pieces: S5_CARDS.map((f, i) => formulaChip(`c-${slugOf(f)}`, f, { x: 16 + i * 24, y: 74 })),
+        pieces: S5_CARDS.map((f, i) => formulaChip(`c-${slugOf(f)}`, f, { x: 16 + i * 22, y: 24 })),
         fixtures: [a, b],
-        zones: { slots: [{ id: 'both', label: 'Acts both ways (amphoteric)', at: { x: 160, y: 74 }, size: { w: 28, h: 12 } }] }
-      }, { w: 186, h: 88 });
+        zones: { slots: [{ id: 'both', label: 'Acts both ways (amphoteric)', at: { x: 70, y: 46 }, size: { w: 24, h: 12 } }] }
+      }, { w: 142, h: 80 });
     })(),
     hints: [
       'Watch water’s white hydrogens in both particle windows.',
@@ -317,16 +317,16 @@ export const STAGES = [
     prompt: 'Arrange the two cards on the board to get the same number for all three solutions.',
     widget,
     table: (() => {
-      const rig = rigParts('rig', { x: 86, y: 32 }, {
+      const rig = rigParts('rig', { x: 77, y: 24 }, {
         cols: WATERS.map(w => { const v = waterIons(w.spec); return { values: { H: v.h, OH: v.oh }, title: w.title, lines: [`H₃O⁺ ${sci(v.h, 2)}`, `OH⁻ ${sci(v.oh, 2)}`] }; }),
-        top: 2, bottom: 2, pitch: 40, h: 34
+        top: 2, bottom: 2, pitch: 36, h: 38
       });
       return phTable({
-        pieces: [tile('t-H', 'H', 'H₃O⁺', { x: 180, y: 14 }), tile('t-OH', 'OH', 'OH⁻', { x: 180, y: 36 })],
+        pieces: [tile('t-H', 'H', 'H₃O⁺', { x: 164, y: 18 }), tile('t-OH', 'OH', 'OH⁻', { x: 164, y: 38 })],
         // Below the board: pure water close up, one water now and then handing a proton to another (an H₃O⁺ and an OH⁻ at once).
-        fixtures: [rig.fixture, pairsFixture('pairs', { x: 86, y: 74 }, { mode: 'swap', w: 120, wh: 18 })],
+        fixtures: [rig.fixture, pairsFixture('pairs', { x: 77, y: 69 }, { mode: 'swap', w: 132, wh: 26 })],
         zones: { slots: rig.slots }
-      }, { w: 196, h: 94 });
+      }, { w: 176, h: 94 });
     })(),
     hints: [
       'Look at the three column readings on the expression board as you test arrangements.',
@@ -361,16 +361,16 @@ export const STAGES = [
     prompt: 'When $\\ce{BF3}$ gas is mixed with ammonia ($\\ce{NH3}$), what moves between the two particles?',
     widget,
     table: (() => {
-      const w = pourFixture('win', { x: 58, y: 36 }, { scene: 'lewis', label: 'Particle window' });
+      const w = pourFixture('win', { x: 62, y: 39 }, { scene: 'lewis', label: 'Particle window', w: 116, window: 44 });
       return phTable({
         pieces: [
-          tag('v-proton', 'A proton', { x: 18, y: 56 }),
-          tag('v-pair', 'An electron pair', { x: 46, y: 56 }),
-          tag('v-nothing', 'Nothing', { x: 74, y: 56 })
+          tag('v-proton', 'A proton', { x: 24, y: 20 }),
+          tag('v-pair', 'An electron pair', { x: 62, y: 20 }),
+          tag('v-nothing', 'Nothing', { x: 100, y: 20 })
         ],
         fixtures: [w],
-        zones: { slots: [{ id: 'verdict', label: 'What moved', at: { x: 46, y: 34 }, size: { w: 20, h: 12 } }] }
-      }, { w: 116, h: 74 });
+        zones: { slots: [{ id: 'verdict', label: 'What moved', at: { x: 62, y: 38 }, size: { w: 20, h: 12 } }] }
+      }, { w: 124, h: 78 });
     })(),
     hints: [
       'Watch the particle window after pouring, comparing $\\ce{NH3}$ hydrogens against lone pairs.',

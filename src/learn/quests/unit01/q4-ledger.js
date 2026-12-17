@@ -76,18 +76,20 @@ export function massNumber({ p, n }) { return p + n; }
    scratch corner bottom left.
    ------------------------------------------------------------------ */
 
+const fit = (w, h) => ({ bounds: { w, h }, recorder: { at: { x: w - 0.5, y: h - 0.5 }, size: { w: 1, h: 1 } } });
+
 const NAMES = { proton: 'Proton', neutron: 'Neutron', electron: 'Electron' };
 
 const part = (id, kind, x, y, zone = null) => ({ id, kind, label: NAMES[kind], at: { x, y }, ...(zone ? { zone } : {}) });
 const electrons = (prefix, n, zone, from = 1) => Array.from({ length: n }, (_, i) => part(`${prefix}${from + i}`, 'electron', 0, 0, zone));
 const trayAt = (id, label, x, y, w, h, cap) => ({ id, label, at: { x, y }, size: { w, h }, ...(cap != null ? { cap } : {}) });
-const specimenTray = (id, label, x, y, w = 38) => ({ id, label, at: { x, y }, size: { w, h: 22 }, cell: 19 });
+const specimenTray = (id, label, x, y, w = 38, h = 22) => ({ id, label, at: { x, y }, size: { w, h }, cell: 19 });
 const specimen = (id, label, x, y, props) => ({ id, kind: 'specimen', label, at: { x, y }, props });
 const nucleus = (id, label, x, y, p, n) => ({ id, kind: 'nucleus', label, at: { x, y }, fixed: true, props: { p, n } });
-const plate = (id, label, x, lines) => ({ id, kind: 'plate', label, at: { x, y: 11 }, size: { w: 34, h: 16 }, noRun: true, props: { lines } });
+const plate = (id, label, x, lines, w = 32) => ({ id, kind: 'plate', label, at: { x, y: 10 }, size: { w, h: 15 }, noRun: true, props: { lines } });
 
 /**
- * The heap of loose particles, two rows of six at the bottom right (y 49 and 59, clear of the scratch corner): `groups` is `[[kind, count], ...]`
+ * The heap of loose particles, two rows of six at the bottom right: `groups` is `[[kind, count], ...]`
  * in the order they lie. Ids run `p1..`, `n1..`, `e1..`.
  */
 function heap(groups) {
@@ -97,7 +99,7 @@ function heap(groups) {
   for (const [kind, count] of groups) {
     for (let i = 0; i < count; i++, k++) {
       seen[kind]++;
-      out.push(part(`${kind[0]}${seen[kind]}`, kind, 60 + (k % 6) * 10, k < 6 ? 49 : 59));
+      out.push(part(`${kind[0]}${seen[kind]}`, kind, 51 + (k % 6) * 10.2, k < 6 ? 46.5 : 57));
     }
   }
   return out;
@@ -106,11 +108,11 @@ function heap(groups) {
 /** The atom being built: the middle, the outside rings and the charge & mass meters. */
 const BUILD = {
   trays: [
-    { ...trayAt('core', 'The middle', 36, 33, 12, 12), spot: true },
-    { ...trayAt('out', '', 36, 33, 30, 20), orbit: { rings: [2, 8], radii: [10, 15] } }
+    { ...trayAt('core', 'The middle', 26, 39, 12, 12), spot: true },
+    { ...trayAt('out', '', 26, 39, 30, 20), orbit: { rings: [2, 8], radii: [10, 15] } }
   ],
-  needle: { id: 'needle', kind: 'needle', label: 'Charge', at: { x: 80, y: 29 }, size: { w: 22, h: 17 }, noRun: true, props: { zones: ['tray:core', 'tray:out'], range: 4 } },
-  mass: { id: 'mass', kind: 'mass', label: 'Mass', at: { x: 104, y: 29 }, size: { w: 22, h: 17 }, noRun: true, props: { zones: ['tray:core', 'tray:out'], range: 12 } }
+  needle: { id: 'needle', kind: 'needle', label: 'Charge', at: { x: 64, y: 30 }, size: { w: 26, h: 18 }, noRun: true, props: { zones: ['tray:core', 'tray:out'], range: 4 } },
+  mass: { id: 'mass', kind: 'mass', label: 'Mass', at: { x: 92, y: 30 }, size: { w: 26, h: 18 }, noRun: true, props: { zones: ['tray:core', 'tray:out'], range: 12 } }
 };
 
 /**
@@ -149,9 +151,10 @@ export const STAGES = [
     prompt: 'Which particles, and how many of each, make up Sample A?',
     widget: { type: 'table', label: 'The bench' },
     table: atomTable({
+      ...fit(108, 63),
       pieces: [
-        nucleus('refc', 'A MIDDLE', 14, 11, 3, 4),
-        { ...specimen('refe', 'A OUTSIDE', 36, 11, { p: 3, n: 4, rings: [2, 1], needle: true }), fixed: true },
+        nucleus('refc', 'A MIDDLE', 15, 10, 3, 4),
+        { ...specimen('refe', 'A OUTSIDE', 37, 10, { p: 3, n: 4, rings: [2, 1], needle: true }), fixed: true },
         ...heap([['proton', 4], ['neutron', 4], ['electron', 4]])
       ],
       zones: { trays: BUILD.trays },
@@ -186,15 +189,16 @@ export const STAGES = [
     prompt: 'What is inside sealed Sample B, going by its label?',
     widget: { type: 'table', label: 'The bench' },
     table: atomTable({
+      ...fit(108, 63),
       pieces: [
-        { ...specimen('sa', 'SAMPLE A', 14, 11, { p: 3, n: 4, rings: [2, 1], counts: true, needle: true }), fixed: true },
-        { ...specimen('sb', 'SAMPLE B', 72, 11, { p: 3, n: 3, rings: [2, 1], casing: true }), fixed: true },
+        { ...specimen('sa', 'SAMPLE A', 11, 10, { p: 3, n: 4, rings: [2, 1], counts: true, needle: true }), fixed: true },
+        { ...specimen('sb', 'SAMPLE B', 64, 10, { p: 3, n: 3, rings: [2, 1], casing: true }), fixed: true },
         ...heap([['proton', 3], ['neutron', 6], ['electron', 3]])
       ],
       zones: { trays: BUILD.trays },
       fixtures: [
-        plate('la', 'Label A', 44, ['lithium (Li)', 'atomic number 3', 'mass number 7', 'charge 0']),
-        plate('lb', 'Label B', 99, ['lithium (Li)', 'atomic number 3', 'mass number 6', 'charge 0']),
+        plate('la', 'Label A', 37, ['lithium (Li)', 'atomic number 3', 'mass number 7', 'charge 0']),
+        plate('lb', 'Label B', 90, ['lithium (Li)', 'atomic number 3', 'mass number 6', 'charge 0']),
         BUILD.needle,
         BUILD.mass
       ]
@@ -232,16 +236,17 @@ export const STAGES = [
     prompt: 'Which samples react the same way as Sample A?',
     widget: { type: 'table', label: 'The bench' },
     table: atomTable({
+      ...fit(96, 54),
       pieces: [
-        { ...specimen('ref', 'SAMPLE A', 14, 11, { p: 17, n: 18, rings: [2, 8, 7], counts: true }), fixed: true },
-        specimen('k', 'SAMPLE B', 42, 11, { p: 17, n: 20, rings: [2, 8, 7], counts: true }),
-        specimen('l', 'SAMPLE C', 70, 11, { p: 18, n: 18, rings: [2, 8, 8], counts: true }),
-        specimen('m', 'SAMPLE D', 98, 11, { p: 16, n: 19, rings: [2, 8, 6], counts: true })
+        { ...specimen('ref', 'SAMPLE A', 12, 11, { p: 17, n: 18, rings: [2, 8, 7], counts: true }), fixed: true },
+        specimen('k', 'SAMPLE B', 36, 11, { p: 17, n: 20, rings: [2, 8, 7], counts: true }),
+        specimen('l', 'SAMPLE C', 60, 11, { p: 18, n: 18, rings: [2, 8, 8], counts: true }),
+        specimen('m', 'SAMPLE D', 84, 11, { p: 16, n: 19, rings: [2, 8, 6], counts: true })
       ],
       zones: {
         trays: [
-          specimenTray('same', 'Reacts like Sample A', 30, 40, 44),
-          specimenTray('other', 'Reacts differently', 82, 40, 44)
+          specimenTray('same', 'Reacts like Sample A', 25, 38, 44, 26),
+          specimenTray('other', 'Reacts differently', 71, 38, 44, 26)
         ]
       }
     }),
@@ -286,15 +291,16 @@ export const STAGES = [
     prompt: 'How many protons and electrons does the sealed ion hold?',
     widget: { type: 'table', label: 'The bench' },
     table: atomTable({
+      ...fit(108, 63),
       pieces: [
-        { ...specimen('sa', 'SAMPLE A', 14, 11, { p: 4, n: 5, rings: [2, 2], counts: true, needle: true }), fixed: true },
-        { ...specimen('sb', 'SAMPLE B', 72, 11, { p: 3, n: 4, rings: [2], casing: true, needle: true }), fixed: true },
+        { ...specimen('sa', 'SAMPLE A', 11, 10, { p: 4, n: 5, rings: [2, 2], counts: true, needle: true }), fixed: true },
+        { ...specimen('sb', 'SAMPLE B', 64, 10, { p: 3, n: 4, rings: [2], casing: true, needle: true }), fixed: true },
         ...heap([['proton', 4], ['electron', 3]])
       ],
       zones: { trays: BUILD.trays },
       fixtures: [
-        plate('la', 'Label A', 44, ['beryllium (Be)', 'atomic number 4', 'mass number 9']),
-        plate('lb', 'Label B', 99, ['lithium (Li)', 'atomic number 3', 'mass number 7']),
+        plate('la', 'Label A', 37, ['beryllium (Be)', 'atomic number 4', 'mass number 9']),
+        plate('lb', 'Label B', 90, ['lithium (Li)', 'atomic number 3', 'mass number 7']),
         BUILD.needle,
         BUILD.mass
       ]
@@ -333,23 +339,24 @@ export const STAGES = [
     prompt: 'What ion does magnesium form when it loses its valence electrons?',
     widget: { type: 'table', label: 'The bench' },
     table: atomTable({
+      ...fit(106, 60),
       pieces: [
-        nucleus('nuc', 'SAMPLE A', 38, 35, 12, 12),
+        nucleus('nuc', 'SAMPLE A', 28, 32, 12, 12),
         ...electrons('e', 2, 'tray:sh1'),
         ...electrons('e', 8, 'tray:sh2', 3),
         ...electrons('e', 2, 'tray:sh3', 11)
       ],
       zones: {
         trays: [
-          trayAt('src', 'Taken off', 92, 47, 38, 20, 12),
-          shellOrbit('sh1', 38, 35, 12, 2, 0, 'Shell 1'),
-          shellOrbit('sh2', 38, 35, 17, 8, 1, 'Shell 2'),
-          shellOrbit('sh3', 38, 35, 22, 8, 2, 'Shell 3')
+          trayAt('src', 'Taken off', 79, 44, 48, 24, 12),
+          shellOrbit('sh1', 28, 32, 12, 2, 0, 'Shell 1'),
+          shellOrbit('sh2', 28, 32, 17, 8, 1, 'Shell 2'),
+          shellOrbit('sh3', 28, 32, 22, 8, 2, 'Shell 3')
         ]
       },
       fixtures: [
-        needleFixture(['tray:sh1', 'tray:sh2', 'tray:sh3'], 'nuc', { x: 80, y: 18 }, 4),
-        massFixture(['tray:sh1', 'tray:sh2', 'tray:sh3'], 'nuc', { x: 104, y: 18 }, 30)
+        needleFixture(['tray:sh1', 'tray:sh2', 'tray:sh3'], 'nuc', { x: 67, y: 16 }, 4, { w: 24, h: 20 }),
+        massFixture(['tray:sh1', 'tray:sh2', 'tray:sh3'], 'nuc', { x: 92, y: 16 }, 30, { w: 24, h: 20 })
       ]
     }),
     hints: [
@@ -379,8 +386,9 @@ export const STAGES = [
     prompt: 'What ion does chlorine form when its outer shell fills?',
     widget: { type: 'table', label: 'The bench' },
     table: atomTable({
+      ...fit(106, 60),
       pieces: [
-        nucleus('nuc', 'SAMPLE A', 38, 35, 17, 18),
+        nucleus('nuc', 'SAMPLE A', 28, 32, 17, 18),
         ...electrons('e', 2, 'tray:sh1'),
         ...electrons('e', 8, 'tray:sh2', 3),
         ...electrons('e', 7, 'tray:sh3', 11),
@@ -388,15 +396,15 @@ export const STAGES = [
       ],
       zones: {
         trays: [
-          trayAt('src', 'Spare electrons', 92, 47, 38, 20, 3),
-          shellOrbit('sh1', 38, 35, 12, 2, 0, 'Shell 1'),
-          shellOrbit('sh2', 38, 35, 17, 8, 1, 'Shell 2'),
-          shellOrbit('sh3', 38, 35, 22, 8, 2, 'Shell 3')
+          trayAt('src', 'Spare electrons', 79, 44, 48, 24, 3),
+          shellOrbit('sh1', 28, 32, 12, 2, 0, 'Shell 1'),
+          shellOrbit('sh2', 28, 32, 17, 8, 1, 'Shell 2'),
+          shellOrbit('sh3', 28, 32, 22, 8, 2, 'Shell 3')
         ]
       },
       fixtures: [
-        needleFixture(['tray:sh1', 'tray:sh2', 'tray:sh3'], 'nuc', { x: 80, y: 18 }, 4),
-        massFixture(['tray:sh1', 'tray:sh2', 'tray:sh3'], 'nuc', { x: 104, y: 18 }, 40)
+        needleFixture(['tray:sh1', 'tray:sh2', 'tray:sh3'], 'nuc', { x: 67, y: 16 }, 4, { w: 24, h: 20 }),
+        massFixture(['tray:sh1', 'tray:sh2', 'tray:sh3'], 'nuc', { x: 92, y: 16 }, 40, { w: 24, h: 20 })
       ]
     }),
     hints: [
@@ -429,12 +437,13 @@ export const STAGES = [
     prompt: 'How many magnesium ions and chloride ions make a group with no charge?',
     widget: { type: 'table', label: 'The bench' },
     table: atomTable({
+      ...fit(104, 56),
       pieces: [
-        ...[10, 20, 30].map((x, i) => ({ id: `a${i + 1}`, kind: 'ion', label: 'Mg²⁺', at: { x, y: 11 }, props: { el: 'Mg', charge: 2 } })),
-        ...[56, 66, 76, 86, 96, 106].map((x, i) => ({ id: `b${i + 1}`, kind: 'ion', label: 'Cl⁻', at: { x, y: 11 }, props: { el: 'Cl', charge: -1 } }))
+        ...[9, 19, 29].map((x, i) => ({ id: `a${i + 1}`, kind: 'ion', label: 'Mg²⁺', at: { x, y: 10 }, props: { el: 'Mg', charge: 2 } })),
+        ...[45, 55, 65, 75, 85, 95].map((x, i) => ({ id: `b${i + 1}`, kind: 'ion', label: 'Cl⁻', at: { x, y: 10 }, props: { el: 'Cl', charge: -1 } }))
       ],
-      zones: { trays: [trayAt('pad', 'Pad', 88, 35, 50, 22)] },
-      fixtures: [{ id: 'needle', kind: 'needle', label: 'Pad charge', at: { x: 30, y: 34 }, size: { w: 44, h: 18 }, noRun: true, props: { zones: ['tray:pad'], range: 4 } }],
+      zones: { trays: [trayAt('pad', 'Pad', 77, 38, 48, 28)] },
+      fixtures: [{ id: 'needle', kind: 'needle', label: 'Pad charge', at: { x: 26, y: 38 }, size: { w: 46, h: 28 }, noRun: true, props: { zones: ['tray:pad'], range: 4 } }],
       opts: { atom3d: false }
     }),
     hints: [
@@ -466,19 +475,20 @@ export const STAGES = [
     prompt: 'How does each sample differ from Sample A?',
     widget: { type: 'table', label: 'The bench' },
     table: atomTable({
+      ...fit(112, 60),
       pieces: [
-        { ...specimen('std', 'SAMPLE A', 11, 11, { p: 8, n: 8, rings: [2, 6], counts: true, needle: true }), fixed: true },
+        { ...specimen('std', 'SAMPLE A', 12, 11, { p: 8, n: 8, rings: [2, 6], counts: true, needle: true }), fixed: true },
         specimen('n1', 'SAMPLE B', 34, 11, { p: 8, n: 10, rings: [2, 6], counts: true, needle: true }),
-        specimen('n2', 'SAMPLE C', 57, 11, { p: 8, n: 8, rings: [2, 8], counts: true, needle: true }),
-        specimen('n3', 'SAMPLE D', 80, 11, { p: 7, n: 9, rings: [2, 5], counts: true, needle: true }),
-        specimen('n4', 'SAMPLE E', 103, 11, { p: 8, n: 8, rings: [2, 6], counts: true, needle: true })
+        specimen('n2', 'SAMPLE C', 56, 11, { p: 8, n: 8, rings: [2, 8], counts: true, needle: true }),
+        specimen('n3', 'SAMPLE D', 78, 11, { p: 7, n: 9, rings: [2, 5], counts: true, needle: true }),
+        specimen('n4', 'SAMPLE E', 100, 11, { p: 8, n: 8, rings: [2, 6], counts: true, needle: true })
       ],
       zones: {
         trays: [
-          specimenTray('match', 'Identical', 17, 37, 27),
-          specimenTray('heavy', 'Isotope', 46, 37, 27),
-          specimenTray('charged', 'Ion', 75, 37, 27),
-          specimenTray('other', 'Different element', 104, 37, 27)
+          specimenTray('match', 'Identical', 15, 42, 25, 28),
+          specimenTray('heavy', 'Isotope', 42.3, 42, 25, 28),
+          specimenTray('charged', 'Ion', 69.6, 42, 25, 28),
+          specimenTray('other', 'Different element', 97, 42, 25, 28)
         ]
       }
     }),

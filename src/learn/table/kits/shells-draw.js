@@ -289,7 +289,7 @@ function paintShelf(ctx, f, state, b) {
     const stColor = read.laddered && read.ruleHolds ? '#78a142' : AMBER;
     say(ctx, stText, F.x(f.size.w - 2), F.y(4.2), sz, { align: 'right', color: stColor, weight: 700 });
     const written = core ? read.short : read.config;
-    say(ctx, written || 'NOTHING PLACED', F.x(f.size.w / 2), F.y(8.4), F.size(2.6, 7), { align: 'center', color: written ? DUST : DIM, weight: 600, maxW: F.len(f.size.w - 4) });
+    if (written) say(ctx, written, F.x(f.size.w / 2), F.y(8.4), F.size(2.6, 7), { align: 'center', color: DUST, weight: 600, maxW: F.len(f.size.w - 4) });
   }
   if (f.props.finder) {
     const lit = finderLight(state, f.props.finder);
@@ -460,8 +460,7 @@ function paintPairs(ctx, f, state, b) {
     for (const e of L.electrons) arrow(ctx, F.x(e.x), F.y(e.y), F.len(L.pitch * 0.6), e.spin === 'u', e.spin === 'u' ? PHOS : DUST);
   }
   say(ctx, L.row, F.x(1.6), F.y(15), F.size(2.4, 6.5), { color: DIM });
-  say(ctx, `SAME-SPIN PAIRS ${L.count}`, F.x(f.size.w / 2), F.y(f.size.h - 6.8), F.size(2.6, 7), { align: 'center', color: PHOS, weight: 700, maxW: F.len(f.size.w - 3) });
-  say(ctx, 'Simplified, beyond AP: each same-spin pair lowers the energy a little.', F.x(f.size.w / 2), F.y(f.size.h - 2.4), F.size(1.9, 6), { align: 'center', color: DIM, maxW: F.len(f.size.w - 3) });
+  say(ctx, `SAME-SPIN PAIRS ${L.count}`, F.x(f.size.w / 2), F.y(f.size.h - 4.4), F.size(2.6, 7), { align: 'center', color: PHOS, weight: 700, maxW: F.len(f.size.w - 3) });
 }
 
 function paintMagnet(ctx, f, state, b) {
@@ -500,16 +499,14 @@ function paintMagnet(ctx, f, state, b) {
   say(ctx, sym, cx, ay + F.size(1.0, 3), F.size(2.0, 6), { align: 'center', color: read.tested ? (read.pull > 0 ? AMBER : DUST) : DIM, weight: 700 });
   ctx.restore();
 
-  let l1 = 'NOT TESTED';
-  let l2 = '';
   if (read.tested) {
-    l1 = read.pull > 0 ? 'ATTRACTED' : 'REPELLED';
-    l2 = read.pull > 0 ? `STRENGTH ${read.pull}` : 'SLIGHTLY';
+    const l1 = read.pull > 0 ? 'ATTRACTED' : 'REPELLED';
+    const l2 = read.pull > 0 ? `STRENGTH ${read.pull}` : 'SLIGHTLY';
+    const l1Y = read.pull > 0 ? 19.2 : 16.5;
+    const l2Y = read.pull > 0 ? 22.8 : 19.8;
+    say(ctx, l1, cx, F.y(l1Y), F.size(2.4, 7), { align: 'center', color: AMBER, weight: 700, maxW: F.len(w - 3) });
+    say(ctx, l2, cx, F.y(l2Y), F.size(2.4, 7), { align: 'center', color: AMBER, weight: 700, maxW: F.len(w - 3) });
   }
-  const l1Y = !read.tested ? 24.5 : (read.pull > 0 ? 19.2 : 16.5);
-  const l2Y = read.pull > 0 ? 22.8 : 19.8;
-  say(ctx, l1, cx, F.y(l1Y), F.size(2.4, 7), { align: 'center', color: read.tested ? AMBER : DIM, weight: 700, maxW: F.len(w - 3) });
-  if (l2) say(ctx, l2, cx, F.y(l2Y), F.size(2.4, 7), { align: 'center', color: AMBER, weight: 700, maxW: F.len(w - 3) });
 }
 
 function paintWell(ctx, f, state, b) {
@@ -523,8 +520,7 @@ function paintWell(ctx, f, state, b) {
 
   // Readouts
   if (!read || !read.tested) {
-    say(ctx, 'ENERGY TEST', cx, F.y(23.5), F.size(2.3, 7), { align: 'center', color: DIM, weight: 700 });
-    say(ctx, 'NOT TESTED', cx, F.y(26.8), F.size(2.0, 6), { align: 'center', color: DIM });
+    return;
   } else if (read.isGround) {
     say(ctx, 'LOWEST ENERGY', cx, F.y(23.5), F.size(2.4, 7), { align: 'center', color: '#78a142', weight: 700 });
     say(ctx, 'GROUND STATE', cx, F.y(26.8), F.size(2.0, 6), { align: 'center', color: '#78a142' });

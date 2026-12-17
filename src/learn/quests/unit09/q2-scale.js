@@ -67,7 +67,7 @@ const S6 = [1e-6, 1e-7, 1e-8, 1e-9].map(HCL);
 const WATER = { id: 'water', c: 0 };
 const TEMPS = [25, 50];
 const S9 = HCL(2.4e-3);
-const FLASK_X = [24, 70, 116];
+const FLASK_X = [24, 72, 120];
 
 const S1_CARDS = {
   rises1: 'Rises by 1',
@@ -101,18 +101,18 @@ export const STAGES = [
     prompt: 'As you dilute the acid one tenfold step at a time, what happens to the pH meter reading?',
     widget,
     table: (() => {
-      const f = flaskAt('f1', 36, 4, { solute: S1[0], label: 'Hydrochloric acid', w: 54, dilute: 3 });
+      const f = flaskAt('f1', 45, 3, { solute: S1[0], label: 'Hydrochloric acid', w: 84, window: 20, dilute: 3 });
       return phTable({
         pieces: [
-          scaleMeter('meter', { x: 86, y: 42 }, 'pH'),
-          tag('rises1', S1_CARDS.rises1, { x: 16, y: 12 }),
-          tag('falls1', S1_CARDS.falls1, { x: 44, y: 12 }),
-          tag('halves', S1_CARDS.halves, { x: 16, y: 32 }),
-          tag('rises10', S1_CARDS.rises10, { x: 44, y: 32 })
+          scaleMeter('meter', { x: 104, y: 36 }, 'pH'),
+          tag('rises1', S1_CARDS.rises1, { x: 24, y: 16 }),
+          tag('falls1', S1_CARDS.falls1, { x: 64, y: 16 }),
+          tag('halves', S1_CARDS.halves, { x: 24, y: 36 }),
+          tag('rises10', S1_CARDS.rises10, { x: 64, y: 36 })
         ],
         fixtures: [f.fixture],
-        zones: { slots: [f.slot, { id: 'ans', label: 'Answer', at: { x: 86, y: 64 }, size: { w: 20, h: 12 } }] }
-      }, { w: 112, h: 78 });
+        zones: { slots: [f.slot, { id: 'ans', label: 'Answer', at: { x: 104, y: 18 }, size: { w: 20, h: 12 } }] }
+      }, { w: 120, h: 72 });
     })(),
     hints: [
       'Watch the pH meter and the $\\ce{H3O+}$ sample count after each tenfold dilution.',
@@ -142,13 +142,13 @@ export const STAGES = [
     widget,
     entry: { id: 'ph', label: 'pH (decimals ok)', unit: '' },
     table: (() => {
-      const ref = S2_POW.map((s, i) => flaskAt(`f${i + 1}`, FLASK_X[i], 1, { solute: s, label: 'Hydrochloric acid', forceSci: true }));
-      const ask = flaskAt('f3', FLASK_X[2], 1, { solute: S2_POW_ASK, label: 'Hydrochloric acid', meter: false, forceSci: true });
+      const ref = S2_POW.map((s, i) => flaskAt(`f${i + 1}`, FLASK_X[i], 2, { solute: s, label: 'Hydrochloric acid', window: 48, forceSci: true }));
+      const ask = flaskAt('f3', FLASK_X[2], 2, { solute: S2_POW_ASK, label: 'Hydrochloric acid', window: 48, meter: false, forceSci: true });
       return phTable({
-        pieces: [scaleMeter('meter', { x: 160, y: 9 }, 'pH')],
+        pieces: [scaleMeter('meter', { x: FLASK_X[2], y: 73 }, 'pH')],
         fixtures: [...ref.map(x => x.fixture), ask.fixture],
         zones: { slots: ref.map(x => x.slot) }
-      }, { w: 184, h: 56 });
+      }, { w: 144, h: 82 });
     })(),
     hints: [
       'Look at the concentration labels on the first two flasks and their pH readings.',
@@ -183,13 +183,13 @@ export const STAGES = [
     widget,
     entry: { id: 'ph', label: 'pH', unit: '' },
     table: (() => {
-      const ref = S3_REF.map((s, i) => flaskAt(`f${i + 1}`, FLASK_X[i], 1, { solute: s, label: 'Hydrochloric acid', forceSci: true }));
-      const ask = flaskAt('f3', FLASK_X[2], 1, { solute: S3_ASK, label: 'Hydrochloric acid', meter: false, forceSci: true });
+      const ref = S3_REF.map((s, i) => flaskAt(`f${i + 1}`, FLASK_X[i], 2, { solute: s, label: 'Hydrochloric acid', window: 48, forceSci: true }));
+      const ask = flaskAt('f3', FLASK_X[2], 2, { solute: S3_ASK, label: 'Hydrochloric acid', window: 48, meter: false, forceSci: true });
       return phTable({
-        pieces: [scaleMeter('meter', { x: 160, y: 9 }, 'pH')],
+        pieces: [scaleMeter('meter', { x: FLASK_X[2], y: 73 }, 'pH')],
         fixtures: [...ref.map(x => x.fixture), ask.fixture],
         zones: { slots: ref.map(x => x.slot) }
-      }, { w: 184, h: 56 });
+      }, { w: 144, h: 82 });
     })(),
     hints: [
       'Look at the concentration on the third flask compared with the two metered flasks beside it.',
@@ -232,13 +232,13 @@ export const STAGES = [
     widget,
     entry: { id: 'sum', label: '$\\text{pH} + \\text{pOH}$', unit: '' },
     table: (() => {
-      const xs = [24, 72, 120];
-      const f = S4.map((s, i) => flaskAt(`f${i + 1}`, xs[i], 1, { solute: s, label: 'Sodium hydroxide', w: 46, twoMeters: true }));
+      const xs = [26, 75, 124];
+      const f = S4.map((s, i) => flaskAt(`f${i + 1}`, xs[i], 2, { solute: s, label: 'Sodium hydroxide', w: 46, window: 38, twoMeters: true }));
       return phTable({
-        pieces: [scaleMeter('meter', { x: 162, y: 12 }, 'pH', { caption: '' }), scaleMeter('meterOH', { x: 162, y: 38 }, 'pOH', { caption: '' })],
+        pieces: [scaleMeter('meter', { x: 60, y: 78 }, 'pH', { caption: '' }), scaleMeter('meterOH', { x: 90, y: 78 }, 'pOH', { caption: '' })],
         fixtures: f.map(x => x.fixture),
         zones: { slots: f.flatMap(x => x.slots) }
-      }, { w: 186, h: 66 });
+      }, { w: 150, h: 86 });
     })(),
     hints: [
       'Look at the pH and pOH readings on the same sodium hydroxide flask.',
@@ -273,13 +273,13 @@ export const STAGES = [
     widget,
     entry: { id: 'ph', label: 'pH', unit: '' },
     table: (() => {
-      const ref = S5_REF.map((s, i) => flaskAt(`f${i + 1}`, FLASK_X[i], 1, { solute: s, label: 'Sodium hydroxide' }));
-      const ask = flaskAt('f3', FLASK_X[2], 1, { solute: S5_ASK, label: 'Barium hydroxide, Ba(OH)₂', meter: false });
+      const ref = S5_REF.map((s, i) => flaskAt(`f${i + 1}`, FLASK_X[i], 2, { solute: s, label: 'Sodium hydroxide', window: 48 }));
+      const ask = flaskAt('f3', FLASK_X[2], 2, { solute: S5_ASK, label: 'Barium hydroxide, Ba(OH)₂', window: 48, meter: false });
       return phTable({
-        pieces: [scaleMeter('meter', { x: 160, y: 9 }, 'pH')],
+        pieces: [scaleMeter('meter', { x: FLASK_X[2], y: 73 }, 'pH')],
         fixtures: [...ref.map(x => x.fixture), ask.fixture],
         zones: { slots: ref.map(x => x.slot) }
-      }, { w: 184, h: 56 });
+      }, { w: 144, h: 82 });
     })(),
     hints: [
       'Look at the formula $\\ce{Ba(OH)2}$ and the ion window of the barium hydroxide flask.',
@@ -314,18 +314,18 @@ export const STAGES = [
     prompt: 'What happens to the pH of hydrochloric acid as you keep diluting it?',
     widget,
     table: (() => {
-      const f = flaskAt('f1', 30, 1, { solute: S6[0], label: 'Hydrochloric acid', w: 54, dilute: 3 });
+      const f = flaskAt('f1', 33, 3, { solute: S6[0], label: 'Hydrochloric acid', w: 60, window: 30, dilute: 3 });
       return phTable({
         pieces: [
-          scaleMeter('meter', { x: 74, y: 48 }, 'pH'),
-          note('past7', S6_CARDS.past7, { x: 118, y: 12 }),
-          note('near7', S6_CARDS.near7, { x: 168, y: 12 }),
-          note('near14', S6_CARDS.near14, { x: 118, y: 32 })
+          scaleMeter('meter', { x: 106, y: 72 }, 'pH'),
+          note('past7', S6_CARDS.past7, { x: 64, y: 16 }),
+          note('near7', S6_CARDS.near7, { x: 118, y: 16 }),
+          note('near14', S6_CARDS.near14, { x: 64, y: 38 })
         ],
         // The flask's ions at a stated scale, following its dilutions: the acid's H₃O⁺ and water's own (each with an OH⁻) in two tints.
-        fixtures: [f.fixture, pairsFixture('ions', { x: 100, y: 96 }, { mode: 'count', of: 'f1', unit: 1e-8, acid: true, w: 120, wh: 22, label: 'Ions close-up' })],
-        zones: { slots: [f.slot, { id: 'ans', label: 'Answer', at: { x: 143, y: 58 }, size: { w: 46, h: 18 } }] }
-      }, { w: 198, h: 116 });
+        fixtures: [f.fixture, pairsFixture('ions', { x: 106, y: 33 }, { mode: 'count', of: 'f1', unit: 1e-8, acid: true, w: 78, wh: 42, label: 'Ions close-up' })],
+        zones: { slots: [f.slot, { id: 'ans', label: 'Answer', at: { x: 126, y: 36 }, size: { w: 36, h: 16 } }] }
+      }, { w: 148, h: 84 });
     })(),
     hints: [
       'Watch the pH reading as the acid concentration drops past $1.0 \\times 10^{-7}\\text{ M}$.',
@@ -360,15 +360,15 @@ export const STAGES = [
     widget,
     table: phTable({
       pieces: [
-        note('seven', GUESS.seven, { x: 26, y: 10 }),
-        note('above', GUESS.above, { x: 76, y: 10 }),
-        note('below', GUESS.below, { x: 26, y: 30 }),
-        note('zero', GUESS.zero, { x: 76, y: 30 })
+        note('seven', GUESS.seven, { x: 26, y: 14 }),
+        note('above', GUESS.above, { x: 78, y: 14 }),
+        note('below', GUESS.below, { x: 26, y: 36 }),
+        note('zero', GUESS.zero, { x: 78, y: 36 })
       ],
       // The lead-in: pure water at 25 °C, a few units handing a proton over and taking it back, with no control.
-      fixtures: [flaskAt('clip', 60, 48, { solute: WATER, label: 'Pure water, 25 °C', w: 60, window: 12, meter: false, legend: true }).fixture],
-      zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 138, y: 20 }, size: { w: 46, h: 18 } }] }
-    }, { w: 170, h: 94 }),
+      fixtures: [flaskAt('clip', 62, 3, { solute: WATER, label: 'Pure water, 25 °C', w: 116, window: 44, meter: false, legend: false }).fixture],
+      zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 62, y: 52 }, size: { w: 36, h: 14 } }] }
+    }, { w: 124, h: 66 }),
     leadIn: true,
     hints: [
       'Read all four options—predictions are ungraded.',
@@ -395,21 +395,21 @@ export const STAGES = [
     get prompt() { return guessLine('Is pure water at 50 °C acidic, neutral or basic?', recall(QUEST_KEY)); },
     widget,
     table: (() => {
-      const f = flaskAt('f1', 32, 3, { solute: WATER, label: 'Pure water', w: 54, window: 16, temps: TEMPS, lens: true, lensOnMeter: true });
+      const f = flaskAt('f1', 33, 3, { solute: WATER, label: 'Pure water', w: 60, window: 28, temps: TEMPS, lens: true, lensOnMeter: true });
       return phTable({
         pieces: [
-          scaleMeter('meter', { x: 82, y: 16 }, 'pH'),
-          tag('p-acidic', 'Acidic', { x: 112, y: 12 }),
-          tag('p-neutral', 'Neutral', { x: 140, y: 12 }),
-          tag('p-basic', 'Basic', { x: 168, y: 12 })
+          scaleMeter('meter', { x: 105, y: 72 }, 'pH'),
+          tag('p-acidic', 'Acidic', { x: 72, y: 18 }),
+          tag('p-neutral', 'Neutral', { x: 102, y: 18 }),
+          tag('p-basic', 'Basic', { x: 132, y: 18 })
         ],
         fixtures: [
           f.fixture,
           // The water's own ions at a stated scale, following the temperature dial: each pair that comes apart is one H₃O⁺ and one OH⁻.
-          pairsFixture('ions', { x: 128, y: 52 }, { mode: 'count', of: 'f1', unit: 1e-8, w: 96, wh: 22, label: 'Ions close-up' })
+          pairsFixture('ions', { x: 105, y: 33 }, { mode: 'count', of: 'f1', unit: 1e-8, w: 76, wh: 42, label: 'Ions close-up' })
         ],
-        zones: { slots: [f.slot, { id: 'pick', label: 'Neutral = equal H₃O⁺ & OH⁻', at: { x: 164, y: 28 }, size: { w: 20, h: 12 } }] }
-      }, { w: 182, h: 82 });
+        zones: { slots: [f.slot, { id: 'pick', label: 'Neutral = equal H₃O⁺ & OH⁻', at: { x: 106, y: 38 }, size: { w: 20, h: 12 } }] }
+      }, { w: 146, h: 84 });
     })(),
     hints: [
       'Look at the $\\ce{H3O+}$ and $\\ce{OH-}$ concentrations on the ion counter at 50 °C.',
@@ -447,12 +447,12 @@ export const STAGES = [
     widget,
     entry: { id: 'h', label: '$\\ce{H3O+}$ (e.g. 2.0e-3)', unit: 'M' },
     table: (() => {
-      const f = flaskAt('f1', 30, 1, { solute: S9, w: 44, sealed: true });
+      const f = flaskAt('f1', 35, 3, { solute: S9, w: 64, window: 30, sealed: true });
       return phTable({
-        pieces: [scaleMeter('meter', { x: 92, y: 12 }, 'pH')],
+        pieces: [scaleMeter('meter', { x: 84, y: 33 }, 'pH')],
         fixtures: [f.fixture],
         zones: { slots: [f.slot] }
-      }, { w: 124, h: 56 });
+      }, { w: 100, h: 64 });
     })(),
     hints: [
       'Look at the sealed flask’s pH reading on the meter first.',

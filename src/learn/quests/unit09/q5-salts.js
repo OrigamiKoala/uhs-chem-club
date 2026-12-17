@@ -69,22 +69,29 @@ function neut(spec, at, o = {}) {
 /* ---------------------------------------------------------------- the three "pour until nothing is left" stages */
 
 function pourStage({ id, title, spec, prompt, hints, wantKind, reward, lens = null }) {
-  const m = neut(spec, { x: 46, y: 36 });
+  const m = neut(spec, { x: 40, y: 33 });
   const eq = mixAfter(spec, EQUAL_K);
   const what = spec.kind === 'base' ? 'base' : 'acid';
   return {
     id, title, prompt, widget,
-    table: phTable({
-      pieces: [meterPiece('meter', { x: 132, y: 12 })],
-      // Beside the flask: what each pour's particles do (`ph-react.js`) and, where a stage has one, the salt's ion among water molecules
-      // afterwards (`ph-hydro.js`).
-      fixtures: [
-        m.fixture,
-        reactFixture('react', { x: 138, y: 40 }, { of: 'mix', type: spec.mix.type }),
-        ...(lens ? [hydroFixture('lens', { x: 138, y: 80 }, { of: 'mix', ...lens })] : [])
-      ],
-      zones: { slots: [m.slot] }
-    }, { w: 184, h: lens ? 100 : 66 }),
+    table: lens
+      ? phTable({
+          pieces: [meterPiece('meter', { x: 40, y: 74 })],
+          fixtures: [
+            m.fixture,
+            reactFixture('react', { x: 120, y: 23 }, { of: 'mix', type: spec.mix.type, w: 76, wh: 26 }),
+            hydroFixture('lens', { x: 120, y: 66 }, { of: 'mix', w: 76, wh: 26, ...lens })
+          ],
+          zones: { slots: [m.slot] }
+        }, { w: 162, h: 90 })
+      : phTable({
+          pieces: [meterPiece('meter', { x: 78, y: 74 })],
+          fixtures: [
+            m.fixture,
+            reactFixture('react', { x: 114, y: 33 }, { of: 'mix', type: spec.mix.type, w: 68, wh: 46 })
+          ],
+          zones: { slots: [m.slot] }
+        }, { w: 150, h: 84 }),
     hints,
     // The graded answer is the flask itself: poured to the first pour at which the window shows none of the analyte left.
     check(state) {
@@ -124,17 +131,17 @@ export const STAGES = [
     prompt: 'What will the pH be when acetic acid and sodium hydroxide are mixed in equal amounts, with none left over?',
     widget,
     table: (() => {
-      const preview = neut(S3, { x: 46, y: 82 }, { meter: false, pour: false, title: 'Acetic acid + NaOH jug' });
+      const preview = neut(S3, { x: 56, y: 34 }, { w: 104, meter: false, pour: false, title: 'Acetic acid + NaOH jug' });
       return phTable({
         pieces: [
           note('seven', GUESS.seven, { x: 26, y: 12 }),
-          note('above', GUESS.above, { x: 76, y: 12 }),
+          note('above', GUESS.above, { x: 80, y: 12 }),
           note('below', GUESS.below, { x: 26, y: 34 }),
-          note('fourteen', GUESS.fourteen, { x: 76, y: 34 })
+          note('fourteen', GUESS.fourteen, { x: 80, y: 34 })
         ],
         fixtures: [preview.fixture],
-        zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 138, y: 24 }, size: { w: 46, h: 18 } }] }
-      }, { w: 170, h: 114 });
+        zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 56, y: 54 }, size: { w: 36, h: 14 } }] }
+      }, { w: 112, h: 68 });
     })(),
     hints: [
       'Read all four options—predictions are ungraded.',
@@ -191,23 +198,23 @@ export const STAGES = [
   /* ---------------------------------------------------------------- 5 */
   (() => {
     const X = [20, 58, 96, 134];
-    const probe = flaskFixture('f0', { x: 0, y: 0 }, { solute: SALTS[0].solute, w: 36, window: 8, legend: false, waterNote: false, units: 120, cols: 12 });
-    const fl = SALTS.map((s, i) => flaskFixture(`f${i + 1}`, { x: X[i], y: 1 + probe.size.h / 2 }, { solute: s.solute, label: s.name, w: 36, window: 8, legend: false, waterNote: false, units: 120, cols: 12, meter: i < 2 }));
-    const trays = [['acidic', 'Acidic', 26], ['neutral', 'Neutral', 78], ['basic', 'Basic', 130]].map(([id, label, x]) => ({ id, label, at: { x, y: 88 }, size: { w: 48, h: 30 }, cell: 26, cellH: 13 }));
+    const probe = flaskFixture('f0', { x: 0, y: 0 }, { solute: SALTS[0].solute, w: 36, window: 12, legend: false, waterNote: false, units: 120, cols: 12 });
+    const fl = SALTS.map((s, i) => flaskFixture(`f${i + 1}`, { x: X[i], y: 2 + probe.size.h / 2 }, { solute: s.solute, label: s.name, w: 36, window: 12, legend: false, waterNote: false, units: 120, cols: 12, meter: i < 2 }));
+    const trays = [['acidic', 'Acidic', 26], ['neutral', 'Neutral', 78], ['basic', 'Basic', 130]].map(([id, label, x]) => ({ id, label, at: { x, y: 86 }, size: { w: 48, h: 28 }, cell: 26, cellH: 13 }));
     return {
       id: 's5-sort',
       title: 'Four Salts',
       prompt: 'Which salt solutions are acidic, which neutral and which basic?',
       widget,
       table: phTable({
-        pieces: [meterPiece('meter', { x: 172, y: 10 }), ...SALTS.map((s, i) => tag(`c-${s.key}`, s.name, { x: 172, y: 34 + i * 20 }))],
+        pieces: [meterPiece('meter', { x: 172, y: 10 }), ...SALTS.map((s, i) => tag(`c-${s.key}`, s.name, { x: 172, y: 32 + i * 19 }))],
         fixtures: [
-          ...fl.map(f => f.fixture), plaqueFixture('parents', 'Strong acids and bases', { x: 50, y: 58 }, ['$\\ce{HCl}$, $\\ce{HNO3}$ · $\\ce{NaOH}$, $\\ce{KOH}$', 'A salt is made of the ions of an acid and a base'], { w: 92 }),
+          ...fl.map(f => f.fixture), plaqueFixture('parents', 'Strong acids and bases', { x: 39, y: 54 }, ['$\\ce{HCl}$, $\\ce{HNO3}$ · $\\ce{NaOH}$, $\\ce{KOH}$'], { w: 74 }),
           // A metered salt close up (sodium fluoride): F⁻ now and then takes a proton from water; Na⁺ never does. The unmetered two get none.
-          hydroFixture('lens', { x: 128, y: 53 }, { ion: 'fluoride', c: 0.10, spectator: 'Na⁺', w: 60, wh: 12, label: 'Sodium fluoride close-up' })
+          hydroFixture('lens', { x: 116, y: 50 }, { ion: 'fluoride', c: 0.10, spectator: 'Na⁺', w: 72, wh: 14, label: 'Sodium fluoride close-up' })
         ],
         zones: { trays, slots: fl.filter(f => f.slot).map(f => f.slot) }
-      }, { w: 196, h: 112 }),
+      }, { w: 190, h: 104 }),
       hints: [
         'Look at the plate of strong acids and bases and the pH readings on the first two flasks.',
         'Compare the two flasks you measured with the other two using the ions on the plate.',
@@ -238,14 +245,14 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 6 */
   (() => {
-    const m = neut(S6, { x: 52, y: 34 }, { poured: 1, meter: false, pour: false });
+    const m = neut(S6, { x: 52, y: 33 }, { w: 96, poured: 1, meter: false, pour: false });
     return {
       id: 's6-excess',
       title: 'Acid Left Over',
       prompt: 'After 20 mL of 0.10 M $\\ce{NaOH}$ is added to 30 mL of 0.10 M $\\ce{HCl}$, what is the pH?',
       widget,
       entry: { id: 'ph', label: 'pH', unit: '' },
-      table: phTable({ fixtures: [m.fixture] }, { w: 104, h: 68 }),
+      table: phTable({ fixtures: [m.fixture] }, { w: 104, h: 66 }),
       hints: [
         'Look at the grey acid units remaining in the window and the total volume.',
         'Compare the acid units still grey in the window with the ones that were used up.',
@@ -274,8 +281,8 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 7 */
   (() => {
-    const f = flaskFixture('f1', { x: 40, y: 0 }, { solute: ACETATE, label: 'Sodium acetate', w: 64, window: 24, meter: false });
-    const f2 = flaskFixture('f1', { x: 40, y: 1 + f.size.h / 2 }, { solute: ACETATE, label: 'Sodium acetate', w: 64, window: 24, meter: false });
+    const f = flaskFixture('f1', { x: 33, y: 0 }, { solute: ACETATE, label: 'Sodium acetate', w: 60, window: 46, meter: false });
+    const f2 = flaskFixture('f1', { x: 33, y: 3 + f.size.h / 2 }, { solute: ACETATE, label: 'Sodium acetate', w: 60, window: 46, meter: false });
     return {
       id: 's7-acetate',
       title: 'Finding a Salt’s pH',
@@ -286,7 +293,7 @@ export const STAGES = [
       prompt: 'What is the pH of 0.10 M sodium acetate (to two decimal places)?',
       widget,
       entry: { id: 'ph', label: 'pH', unit: '' },
-      table: phTable({ fixtures: [f2.fixture, plaqueFixture('plate', 'Acetate ($\\ce{CH3COO-}$)', { x: 110, y: 18 }, [`Acetic acid $K_a =$ ${sci(ACIDS.acetic.Ka, 2)}`, `Acetate $K_b = \\frac{K_w}{K_a} = 5.6 \\times 10^{-10}$`], { w: 56 })] }, { w: 146, h: 52 }),
+      table: phTable({ fixtures: [f2.fixture, plaqueFixture('plate', 'Acetate ($\\ce{CH3COO-}$)', { x: 93, y: 33 }, [`Acetic acid $K_a =$ ${sci(ACIDS.acetic.Ka, 2)}`, `Acetate $K_b = \\frac{K_w}{K_a} = 5.6 \\times 10^{-10}$`], { w: 52 })] }, { w: 122, h: 68 }),
       hints: [
         'Look at the acetate concentration on the flask and the $K_b$ value on the plate.',
         'With $[\\ce{OH-}] = \\sqrt{K_b \\times 0.10}$, take $-\\log$ to get pOH.',

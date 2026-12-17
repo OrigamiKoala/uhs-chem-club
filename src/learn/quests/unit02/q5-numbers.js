@@ -101,10 +101,10 @@ const strictTokensOf = (sets, at) => Object.entries(sets).map(([k, a], i) => {
 
 /** Candidate tokens in two clean columns of three. */
 const tokensOf = (sets, at) => Object.entries(sets).map(([k, a], i) => electronToken(`t${k}`, k.toUpperCase(), at(i), a));
-const TWO_COLUMNS = i => ({ x: i < 3 ? 90 : 128, y: 7.5 + (i % 3) * 14.5 });
+const TWO_COLUMNS = i => ({ x: i < 3 ? 83 : 118, y: 12 + (i % 3) * 14.5 });
 
 /** Hands for a stage: Up, Down and Lift Out in a row. */
-const hands = (x, y, pitch = 18) => [hand('up', 'up', { x, y }), hand('down', 'down', { x: x + pitch, y }), hand('lift', 'lift', { x: x + 2 * pitch, y })];
+const hands = (x, y, pitch = 16) => [hand('up', 'up', { x, y }), hand('down', 'down', { x: x + pitch, y }), hand('lift', 'lift', { x: x + 2 * pitch, y })];
 
 /* ------------------------------------------------------------------
    THE STAGES
@@ -112,8 +112,8 @@ const hands = (x, y, pitch = 18) => [hand('up', 'up', { x, y }), hand('down', 'd
 export const STAGES = [
   /* ---------------------------------------------------------------- 1 */
   (() => {
-    const rack = shelf('rack', ['1s', '2s', '2p'], { x: 40, y: 32 }, { target: TARGET, finder: 'addr', readout: false, labels: true, show: { ml: true } });
-    const strip = addressStrip('addr', { x: 112, y: 26 }, { fields: ['n', 'l', 'ml'], show: ['n', 'l', 'ml'], start: { n: 1, l: 0, ml: 0 } });
+    const rack = shelf('rack', ['1s', '2s', '2p'], { x: 33, y: 34 }, { target: TARGET, finder: 'addr', readout: false, labels: true, show: { ml: true } });
+    const strip = addressStrip('addr', { x: 96, y: 34 }, { fields: ['n', 'l', 'ml'], show: ['n', 'l', 'ml'], start: { n: 1, l: 0, ml: 0 } });
     return {
       title: 'An Orbital\'s Address',
       briefing: {
@@ -126,7 +126,7 @@ export const STAGES = [
       },
       prompt: 'What are the three quantum numbers of the orbital marked TARGET?',
       widget,
-      table: shellsTable({ pieces: rack.boxes, fixtures: [rack.fixture, strip] }),
+      table: shellsTable({ bounds: { w: 128, h: 68 }, layout: 'as-drawn', pieces: rack.boxes, fixtures: [rack.fixture, strip] }),
       hints: [
         'Turn the $n$, $\\ell$ and $m_\\ell$ dials and watch which orbital lights.',
         'Notice which dial moves the light to another row, and which moves it along a row.',
@@ -149,7 +149,7 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 2 */
   (() => {
-    const rack = shelf('rack', ['1s', '2s', '2p'], { x: 36, y: 32 }, { show: {} });
+    const rack = shelf('rack', ['1s', '2s', '2p'], { x: 34, y: 36 }, { show: {} });
     return {
       title: 'The Pauli Principle',
       briefing: {
@@ -159,9 +159,11 @@ export const STAGES = [
       prompt: 'Place each electron card into its matching orbital on the diagram, and put the duplicate card into Refused.',
       widget,
       table: shellsTable({
+        bounds: { w: 136, h: 74 },
+        layout: 'as-drawn',
         pieces: [...rack.boxes, ...tokensOf(CANDIDATES, TWO_COLUMNS)],
         fixtures: [rack.fixture],
-        zones: { trays: [tray('no', 'Refused', { x: 110, y: 57 }, { w: 44, h: 10 })] }
+        zones: { trays: [tray('no', 'Refused', { x: 100, y: 60 }, { w: 60, h: 14 })] }
       }),
       hints: [
         'Drag each electron card onto the diagram; once placed, it turns into an arrow and label inside its orbital.',
@@ -189,13 +191,13 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 3 */
   (() => {
-    const rack = shelf('rack', ['3s', '3p', '3d'], { x: 40, y: 32 }, { show: {} });
-    const count = marker('count', 'Electrons in the third shell', { x: 114, y: 48 }, { min: 0, max: 32, step: 2, value: 0, size: { w: 46, h: 12 } });
+    const rack = shelf('rack', ['3s', '3p', '3d'], { x: 40, y: 36 }, { show: {} });
+    const count = marker('count', 'Electrons in the third shell', { x: 104, y: 50 }, { min: 0, max: 32, step: 2, value: 0, size: { w: 46, h: 24 } });
     return {
       title: 'Shell Capacity',
       prompt: 'How many electrons can the third shell hold?',
       widget,
-      table: shellsTable({ pieces: [...rack.boxes, ...hands(90, 20)], fixtures: [rack.fixture, count] }),
+      table: shellsTable({ bounds: { w: 130, h: 72 }, layout: 'as-drawn', pieces: [...rack.boxes, ...hands(88, 22, 15)], fixtures: [rack.fixture, count] }),
       hints: [
         'The diagram shows every orbital of the third shell, and "Add $\\uparrow$" and "Add $\\downarrow$" fill them if you want to count.',
         'Count the orbitals across the $3s$, $3p$ and $3d$ rows.',
@@ -219,14 +221,16 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 4 */
   (() => {
-    const rack = shelf('rack', ['1s', '2s', '2p'], { x: 36, y: 32 }, { show: {} });
+    const rack = shelf('rack', ['1s', '2s', '2p'], { x: 34, y: 33 }, { show: {} });
     const ids = Object.keys(SORT_SHELL2).map(k => `s${k}`);
     return {
       title: 'Sort Into Shell 1 and 2',
       prompt: 'Place every electron card into the exact orbital box matching its quantum numbers.',
       widget,
       table: shellsTable({
-        pieces: [...rack.boxes, ...strictTokensOf(SORT_SHELL2, i => ({ x: 108, y: 11 + i * 14 }))],
+        bounds: { w: 112, h: 66 },
+        layout: 'as-drawn',
+        pieces: [...rack.boxes, ...strictTokensOf(SORT_SHELL2, i => ({ x: 90, y: 12 + i * 14 }))],
         fixtures: [rack.fixture]
       }),
       hints: [
@@ -251,14 +255,17 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 5 */
   (() => {
-    const rack = shelf('rack', ['3s', '3p', '3d'], { x: 40, y: 32 }, { show: {} });
+    const rack = shelf('rack', ['3s', '3p', '3d'], { x: 60, y: 27 }, { show: {} });
     const ids = Object.keys(SORT_SHELL3).map(k => `s${k}`);
+    const at5 = i => (i < 3 ? { x: 22 + i * 38, y: 60 } : { x: 41 + (i - 3) * 38, y: 74 });
     return {
       title: 'Sort Into Shell 3',
       prompt: 'Sort all five electrons into their exact $3s$, $3p$, and $3d$ orbital boxes.',
       widget,
       table: shellsTable({
-        pieces: [...rack.boxes, ...strictTokensOf(SORT_SHELL3, i => ({ x: i < 3 ? 98 : 132, y: 12 + (i % 3) * 15 }))],
+        bounds: { w: 120, h: 82 },
+        layout: 'as-drawn',
+        pieces: [...rack.boxes, ...strictTokensOf(SORT_SHELL3, at5)],
         fixtures: [rack.fixture]
       }),
       hints: [

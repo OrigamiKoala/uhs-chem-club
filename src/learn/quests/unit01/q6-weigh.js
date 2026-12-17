@@ -45,6 +45,8 @@ export function molesOf(species, grams) {
   return grams / speciesMass(species);
 }
 
+const fit = (w, h) => ({ bounds: { w, h }, recorder: { at: { x: w - 0.5, y: h - 0.5 }, size: { w: 1, h: 1 } } });
+
 export const STAGES = [
   /* ---------------------------------------------------------------- 1 */
   {
@@ -59,17 +61,16 @@ export const STAGES = [
     entry: { id: 'ans', label: 'Mass of $\\ce{CH4}$', unit: 'u' },
     widget: { type: 'table', label: 'The bench' },
     table: massTable({
-      bounds: { ...TABLE_BOUNDS },
-      recorder: PARKED_RECORDER,
+      ...fit(84, 46),
       pieces: [
-        { id: 'c', kind: 'atom', label: 'C', at: { x: 58, y: 42 }, props: { el: 'C' } },
-        { id: 'h1', kind: 'atom', label: 'H', at: { x: 58, y: 30.5 }, props: { el: 'H' } },
-        { id: 'h2', kind: 'atom', label: 'H', at: { x: 58, y: 53.5 }, props: { el: 'H' } },
-        { id: 'h3', kind: 'atom', label: 'H', at: { x: 46.5, y: 42 }, props: { el: 'H' } },
-        { id: 'h4', kind: 'atom', label: 'H', at: { x: 69.5, y: 42 }, props: { el: 'H' } }
+        { id: 'c', kind: 'atom', label: 'C', at: { x: 21, y: 23 }, props: { el: 'C' } },
+        { id: 'h1', kind: 'atom', label: 'H', at: { x: 21, y: 11.5 }, props: { el: 'H' } },
+        { id: 'h2', kind: 'atom', label: 'H', at: { x: 21, y: 34.5 }, props: { el: 'H' } },
+        { id: 'h3', kind: 'atom', label: 'H', at: { x: 9.5, y: 23 }, props: { el: 'H' } },
+        { id: 'h4', kind: 'atom', label: 'H', at: { x: 32.5, y: 23 }, props: { el: 'H' } }
       ],
       fixtures: [
-        { id: 'plate', kind: 'plate', label: 'Atomic masses', at: { x: 58, y: 16 }, size: { w: 48, h: 16 }, noRun: true, props: { lines: ['carbon (C) 12.0 u', 'hydrogen (H) 1.0 u'] } }
+        { id: 'plate', kind: 'plate', label: 'Atomic masses', at: { x: 61, y: 23 }, size: { w: 42, h: 28 }, noRun: true, props: { lines: ['carbon (C) 12.0 u', 'hydrogen (H) 1.0 u'] } }
       ]
     }),
     hints: [
@@ -97,20 +98,19 @@ export const STAGES = [
     prompt: 'Does a molecule of methane have the mass you predicted?',
     widget: { type: 'table', label: 'The bench' },
     table: massTable({
-      bounds: { ...TABLE_BOUNDS },
-      recorder: PARKED_RECORDER,
+      ...fit(108, 64),
       pieces: [
-        { id: 'c', kind: 'atom', label: 'C', at: { x: 14, y: 14 }, props: { el: 'C' } },
-        ...[28, 42, 56, 70].map((x, i) => ({ id: `h${i + 1}`, kind: 'atom', label: 'H', at: { x, y: 14 }, props: { el: 'H' } })),
+        { id: 'c', kind: 'atom', label: 'C', at: { x: 10, y: 10 }, props: { el: 'C' } },
+        ...[22, 34, 46, 58].map((x, i) => ({ id: `h${i + 1}`, kind: 'atom', label: 'H', at: { x, y: 10 }, props: { el: 'H' } })),
         ...scratchCorner().pieces
       ],
       zones: {
-        containers: [{ id: 'pan', label: 'Pan', at: { x: 98, y: 50 }, size: { w: 40, h: 24 }, cell: 13 }],
+        containers: [{ id: 'pan', label: 'Pan', at: { x: 85, y: 49 }, size: { w: 42, h: 26 }, cell: 13 }],
         trays: [scratchCorner().tray]
       },
       fixtures: [
-        { id: 'scale', kind: 'scale', label: 'Scale', at: { x: 98, y: 16 }, size: { w: 44, h: 26 }, noRun: true, props: { pan: 'container:pan', unit: 'u' } },
-        { id: 'plate', kind: 'plate', label: 'Listed', at: { x: 58, y: 30 }, size: { w: 30, h: 16 }, noRun: true, props: { lines: ['hydrogen 1.0 u', 'carbon 12.0 u'] } }
+        { id: 'scale', kind: 'scale', label: 'Scale', at: { x: 85, y: 17 }, size: { w: 42, h: 28 }, noRun: true, props: { pan: 'container:pan', unit: 'u' } },
+        { id: 'plate', kind: 'plate', label: 'Listed', at: { x: 38, y: 32 }, size: { w: 44, h: 20 }, noRun: true, props: { lines: ['hydrogen 1.0 u', 'carbon 12.0 u'] } }
       ]
     }),
     hints: [
@@ -149,6 +149,13 @@ export const STAGES = [
     widget: { type: 'table', label: 'The bench' },
     table: balanceTable({
       unit: 'g',
+      bounds: { w: 126, h: 70 },
+      balanceAt: { x: 63, y: 20 },
+      balanceW: 118,
+      balanceH: 34,
+      pansY: 54,
+      panSize: { w: 34, h: 26 },
+      drumW: 36,
       counters: { L: { label: 'ATOMS' }, R: { label: 'ATOMS' } },
       refCrate: crate('c', 'CARBON', { x: 0, y: 0 }, { species: 'carbon', grams: 12, note: '12.0 g' }),
       drum: { label: 'Oxygen', what: 'oxygen', amount: 32 },
@@ -187,11 +194,12 @@ export const STAGES = [
     entry: { id: 'ans', label: 'Moles of $\\ce{H2O}$', unit: 'mol' },
     widget: { type: 'table', label: 'The bench' },
     table: massTable({
+      ...fit(84, 46),
       pieces: [
-        { ...crate('w', 'WATER DRUM', { x: 38, y: 38 }, { species: 'water', grams: 72, sealed: true, note: '72.0 g' }) }
+        { ...crate('w', 'WATER DRUM', { x: 15, y: 23 }, { species: 'water', grams: 72, sealed: true, note: '72.0 g' }) }
       ],
       fixtures: [
-        { id: 'plate', kind: 'plate', label: 'Water ($\\ce{H2O}$)', at: { x: 96, y: 28 }, size: { w: 60, h: 22 }, noRun: true, props: { lines: ['molar mass of $\\ce{H2O} = 18.0\\text{ g/mol}$', 'drum mass $= 72.0\\text{ g}$'] } }
+        { id: 'plate', kind: 'plate', label: 'Water ($\\ce{H2O}$)', at: { x: 56, y: 23 }, size: { w: 50, h: 30 }, noRun: true, props: { lines: ['molar mass of $\\ce{H2O} = 18.0\\text{ g/mol}$', 'drum mass $= 72.0\\text{ g}$'] } }
       ]
     }),
     hints: [
@@ -220,18 +228,19 @@ export const STAGES = [
     prompt: 'Which drum holds the most atoms, and which the fewest?',
     widget: { type: 'table', label: 'The bench' },
     table: massTable({
+      ...fit(124, 70),
       pieces: [
         crate('d1', 'CARBON', { x: 0, y: 0 }, { species: 'carbon', grams: 60, note: 'drum' }),
         crate('d2', 'OXYGEN', { x: 0, y: 0 }, { species: 'oxygen', grams: 64, note: 'drum' }),
         crate('d3', 'HYDROGEN', { x: 0, y: 0 }, { species: 'hydrogen', grams: 6, note: 'drum' })
       ],
       zones: {
-        slots: [{ id: 'weigh', label: 'Scale pan', at: { x: 118, y: 52 }, size: { w: 22, h: 18 } }],
-        rail: { id: 'rail', at: { x: 56, y: 54 }, size: { w: 84, h: 20 }, first: 'fewest atoms', last: 'most atoms', items: ['d1', 'd2', 'd3'], start: ['d1', 'd3', 'd2'] }
+        slots: [{ id: 'weigh', label: 'Scale pan', at: { x: 106, y: 54 }, size: { w: 24, h: 20 } }],
+        rail: { id: 'rail', at: { x: 46, y: 54 }, size: { w: 80, h: 20 }, first: 'fewest atoms', last: 'most atoms', items: ['d1', 'd2', 'd3'], start: ['d1', 'd3', 'd2'] }
       },
       fixtures: [
-        { id: 'scale', kind: 'scale', label: 'Scale', at: { x: 118, y: 22 }, size: { w: 56, h: 34 }, noRun: true, props: { pan: 'slot:weigh', unit: 'g', scoops: true } },
-        { id: 'plate', kind: 'plate', label: 'Molar masses', at: { x: 40, y: 22 }, size: { w: 52, h: 24 }, noRun: true, props: { lines: ['$\\ce{H}$ $1.0\\text{ g/mol}$', '$\\ce{C}$ $12.0\\text{ g/mol}$', '$\\ce{O}$ $16.0\\text{ g/mol}$'] } }
+        { id: 'scale', kind: 'scale', label: 'Scale', at: { x: 95, y: 20 }, size: { w: 52, h: 34 }, noRun: true, props: { pan: 'slot:weigh', unit: 'g', scoops: true } },
+        { id: 'plate', kind: 'plate', label: 'Molar masses', at: { x: 34, y: 20 }, size: { w: 60, h: 30 }, noRun: true, props: { lines: ['$\\ce{H}$ $1.0\\text{ g/mol}$', '$\\ce{C}$ $12.0\\text{ g/mol}$', '$\\ce{O}$ $16.0\\text{ g/mol}$'] } }
       ]
     }),
     hints: [
@@ -269,19 +278,18 @@ export const STAGES = [
     entry: { id: 'ans', label: 'Oxygen', unit: '%' },
     widget: { type: 'table', label: 'The bench' },
     table: massTable({
-      bounds: { ...TABLE_BOUNDS },
-      recorder: PARKED_RECORDER,
+      ...fit(96, 56),
       pieces: [
-        { id: 'o', kind: 'atom', label: 'O', at: { x: 14, y: 14 }, props: { el: 'O' } },
-        { id: 'h1', kind: 'atom', label: 'H', at: { x: 28, y: 14 }, props: { el: 'H' } },
-        { id: 'h2', kind: 'atom', label: 'H', at: { x: 42, y: 14 }, props: { el: 'H' } }
+        { id: 'o', kind: 'atom', label: 'O', at: { x: 12, y: 11 }, props: { el: 'O' } },
+        { id: 'h1', kind: 'atom', label: 'H', at: { x: 25, y: 11 }, props: { el: 'H' } },
+        { id: 'h2', kind: 'atom', label: 'H', at: { x: 38, y: 11 }, props: { el: 'H' } }
       ],
       zones: {
-        containers: [{ id: 'pan', label: 'Pan', at: { x: 98, y: 50 }, size: { w: 40, h: 24 }, cell: 13 }]
+        containers: [{ id: 'pan', label: 'Pan', at: { x: 73, y: 42 }, size: { w: 42, h: 24 }, cell: 13 }]
       },
       fixtures: [
-        { id: 'scale', kind: 'scale', label: 'Scale', at: { x: 98, y: 16 }, size: { w: 44, h: 26 }, noRun: true, props: { pan: 'container:pan', unit: 'u' } },
-        { id: 'plate', kind: 'plate', label: 'Listed', at: { x: 58, y: 30 }, size: { w: 30, h: 16 }, noRun: true, props: { lines: ['hydrogen 1.0 u', 'oxygen 16.0 u'] } }
+        { id: 'scale', kind: 'scale', label: 'Scale', at: { x: 73, y: 15 }, size: { w: 42, h: 24 }, noRun: true, props: { pan: 'container:pan', unit: 'u' } },
+        { id: 'plate', kind: 'plate', label: 'Listed', at: { x: 25, y: 38 }, size: { w: 42, h: 26 }, noRun: true, props: { lines: ['hydrogen 1.0 u', 'oxygen 16.0 u'] } }
       ]
     }),
     hints: [
@@ -321,12 +329,13 @@ export const STAGES = [
     entry: { id: 'ans', label: 'Hydrogen atoms per carbon atom', unit: '' },
     widget: { type: 'table', label: 'The bench' },
     table: massTable({
+      ...fit(90, 48),
       pieces: [
-        { ...crate('c', 'CARBON', { x: 30, y: 38 }, { species: 'carbon', grams: 24, fixed: true, note: '24.0 g in compound' }) },
-        { ...crate('h', 'HYDROGEN', { x: 68, y: 38 }, { species: 'hydrogen', grams: 6, fixed: true, note: '6.0 g in compound' }) }
+        { ...crate('c', 'CARBON', { x: 14, y: 24 }, { species: 'carbon', grams: 24, fixed: true, note: '24.0 g in compound' }) },
+        { ...crate('h', 'HYDROGEN', { x: 35, y: 24 }, { species: 'hydrogen', grams: 6, fixed: true, note: '6.0 g in compound' }) }
       ],
       fixtures: [
-        { id: 'plate', kind: 'plate', label: 'Molar masses', at: { x: 114, y: 28 }, size: { w: 46, h: 22 }, noRun: true, props: { lines: ['carbon $12.0\\text{ g/mol}$', 'hydrogen $1.0\\text{ g/mol}$'] } }
+        { id: 'plate', kind: 'plate', label: 'Molar masses', at: { x: 67, y: 24 }, size: { w: 42, h: 30 }, noRun: true, props: { lines: ['carbon $12.0\\text{ g/mol}$', 'hydrogen $1.0\\text{ g/mol}$'] } }
       ]
     }),
     hints: [
@@ -360,16 +369,15 @@ export const STAGES = [
     entry: { id: 'ans', label: 'Carbon atoms in one molecule', unit: '' },
     widget: { type: 'table', label: 'The bench' },
     table: massTable({
-      bounds: { ...TABLE_BOUNDS },
-      recorder: PARKED_RECORDER,
+      ...fit(108, 62),
       pieces: [
-        ...[12, 26, 40].map((x, i) => ({ id: `c${i + 1}`, kind: 'atom', label: 'C', at: { x, y: 10 }, props: { el: 'C' } })),
-        ...Array.from({ length: 9 }, (_, i) => ({ id: `h${i + 1}`, kind: 'atom', label: 'H', at: { x: 10 + (i % 5) * 13, y: i < 5 ? 24 : 37 }, props: { el: 'H' } }))
+        ...[12, 26, 40].map((x, i) => ({ id: `c${i + 1}`, kind: 'atom', label: 'C', at: { x, y: 8 }, props: { el: 'C' } })),
+        ...Array.from({ length: 9 }, (_, i) => ({ id: `h${i + 1}`, kind: 'atom', label: 'H', at: { x: 9 + (i % 5) * 12, y: i < 5 ? 20 : 32 }, props: { el: 'H' } }))
       ],
-      zones: { containers: [{ id: 'pan', label: 'Pan', at: { x: 98, y: 44 }, size: { w: 36, h: 22 }, cell: 12 }] },
+      zones: { containers: [{ id: 'pan', label: 'Pan', at: { x: 86, y: 46 }, size: { w: 40, h: 26 }, cell: 12 }] },
       fixtures: [
-        { id: 'scale', kind: 'scale', label: 'Scale', at: { x: 98, y: 14 }, size: { w: 44, h: 22 }, noRun: true, props: { pan: 'container:pan', unit: 'u' } },
-        { id: 'plate', kind: 'plate', label: 'Compound', at: { x: 36, y: 54 }, size: { w: 58, h: 16 }, noRun: true, props: { lines: ['3 $\\ce{H}$ for each $\\ce{C}$', 'one molecule: $30.0\\text{ u}$', '$\\ce{C} = 12.0\\text{ u}$, $\\ce{H} = 1.0\\text{ u}$'] } }
+        { id: 'scale', kind: 'scale', label: 'Scale', at: { x: 86, y: 16 }, size: { w: 40, h: 26 }, noRun: true, props: { pan: 'container:pan', unit: 'u' } },
+        { id: 'plate', kind: 'plate', label: 'Compound', at: { x: 33, y: 50 }, size: { w: 58, h: 20 }, noRun: true, props: { lines: ['3 $\\ce{H}$ for each $\\ce{C}$', 'one molecule: $30.0\\text{ u}$', '$\\ce{C} = 12.0\\text{ u}$, $\\ce{H} = 1.0\\text{ u}$'] } }
       ]
     }),
     hints: [

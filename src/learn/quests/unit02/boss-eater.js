@@ -66,14 +66,14 @@ const speedOf = nm => planPhotocell('Cs', nm, CELL_BRIGHT).speed;
 
 /** Phase 4: the sealed core is neon's. */
 const CORE = 'Ne';
-const CH = { x: 57, y: 25 };
+const CH = { x: 57, y: 41 };
 const CHAMBER = 'ch';
 
 /** Phase 5: the standards are filled by the player; the sealed solution is a fixed strength (mol/L). */
 export const SEALED_CONC = 0.007;
 const SP = 'sp';
 const BEAM = `slot:${SP}.cuv`;
-const REC = { at: { x: 108, y: 13 }, size: { w: 30, h: 18 }, xLabel: 'Concentration', xUnit: 'mmol/L', yLabel: 'Reading', yUnit: '' };
+const REC = { at: { x: 96, y: 14 }, size: { w: 34, h: 22 }, xLabel: 'Concentration', xUnit: 'mmol/L', yLabel: 'Reading', yUnit: '' };
 
 /* ------------------------------------------------------------------
    THE FIVE PHASES
@@ -81,7 +81,7 @@ const REC = { at: { x: 108, y: 13 }, size: { w: 30, h: 18 }, xLabel: 'Concentrat
 export const STAGES = [
   /* ---------------------------------------------------------------- 1 */
   (() => {
-    const lad = energyLadder('lad', 'Hydrogen', { x: 30, y: 32 });
+    const lad = energyLadder('lad', 'Hydrogen', { x: 30, y: 36 }, { size: { w: 56, h: 66 } });
     return {
       id: 'phase1',
       title: 'Phase 1 · The Eater\'s Lamp',
@@ -92,8 +92,10 @@ export const STAGES = [
       prompt: 'Which drop between energy levels gives the 486 nm line?',
       widget,
       table: opticsTable({
+        bounds: { w: 128, h: 72 },
+        layout: 'as-drawn',
         pieces: [lad.electron],
-        fixtures: [lad.fixture, linesStrip('made', 'Lines made', { x: 92, y: 14 }, 'lad', { size: { w: 66, h: 24 }, list: false })],
+        fixtures: [lad.fixture, linesStrip('made', 'Lines made', { x: 94, y: 48 }, 'lad', { size: { w: 62, h: 38 }, list: false })],
         zones: { slots: lad.slots }
       }),
       foes: EATER_FOE,
@@ -125,7 +127,7 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 2 */
   (() => {
-    const cell = photocell('cell', 'Photocell', { x: 52, y: 24 }, { lamp: true, brightness: CELL_BRIGHT });
+    const cell = photocell('cell', 'Photocell', { x: 52, y: 24 }, { lamp: true, brightness: CELL_BRIGHT, size: { w: 100, h: 44 } });
     const holder = cell.slots[0];
     return {
       id: 'phase2',
@@ -133,12 +135,14 @@ export const STAGES = [
       prompt: 'Which lamp removes electrons from the cesium plate with the least kinetic energy?',
       widget,
       table: opticsTable({
+        bounds: { w: 132, h: 74 },
+        layout: 'as-drawn',
         pieces: [
           metalPlate('cs', 'Cesium', holder.at, 'Cs', { fixed: true, zone: `slot:${holder.id}` }),
-          ...LAMPS.map(([id, label, nm], i) => lamp(id, label, { x: 22 + i * 28, y: 55 }, nm))
+          ...LAMPS.map(([id, label, nm], i) => lamp(id, label, { x: 22 + i * 30, y: 60 }, nm))
         ],
         fixtures: [cell.fixture],
-        zones: { slots: [...cell.slots, { id: 'slowest', label: 'Least kinetic energy', at: { x: 124, y: 40 }, size: { w: 32, h: 14 } }] }
+        zones: { slots: [...cell.slots, { id: 'slowest', label: 'Least kinetic energy', at: { x: 116, y: 44 }, size: { w: 26, h: 16 } }] }
       }),
       foes: EATER_FOE,
       encounter: {
@@ -170,17 +174,19 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 3 */
   (() => {
-    const rack = shelf('rack', ['1s', '2s', '2p'], { x: 34, y: 32 }, { pre: rackFor(4), locked: true });
+    const rack = shelf('rack', ['1s', '2s', '2p'], { x: 34, y: 35 }, { pre: rackFor(4), locked: true });
     return {
       id: 'phase3',
       title: 'Phase 3 · The Unpaired Electrons',
       prompt: 'How many electrons in oxygen (8 electrons) sit unpaired (alone in an orbital)?',
       widget,
       table: shellsTable({
-        pieces: [...rack.boxes, hand('up', 'up', { x: 76, y: 12 }), hand('down', 'down', { x: 92, y: 12 }), hand('lift', 'lift', { x: 108, y: 12 })],
+        bounds: { w: 126, h: 70 },
+        layout: 'as-drawn',
+        pieces: [...rack.boxes, hand('up', 'up', { x: 78, y: 34 }), hand('down', 'down', { x: 94, y: 34 }), hand('lift', 'lift', { x: 110, y: 34 })],
         fixtures: [
           rack.fixture,
-          shellsMarker('alone', 'Unpaired', { x: 96, y: 34 }, { min: 0, max: 8, step: 1, value: 0, size: { w: 40, h: 12 }, title: 'Oxygen' })
+          shellsMarker('alone', 'Unpaired', { x: 94, y: 56 }, { min: 0, max: 8, step: 1, value: 0, size: { w: 48, h: 18 }, title: 'Oxygen' })
         ]
       }),
       foes: EATER_FOE,
@@ -213,15 +219,17 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 4 */
   (() => {
-    const ch = chamber(CHAMBER, CH, ['x'], { model: 'build', axisLabel: 'BINDING ENERGY, MJ/mol' });
+    const ch = chamber(CHAMBER, CH, ['x'], { model: 'build', axisLabel: 'BINDING ENERGY, MJ/mol', h: 66 });
     return {
       id: 'phase4',
       title: 'Phase 4 · The Sealed Core',
       prompt: 'Which atom gives the sealed core\'s spectrum?',
       widget,
       table: pesTable({
+        bounds: { w: 150, h: 82 },
+        layout: 'as-drawn',
         pieces: [specimen('x', 'SEALED CORE', CORE, { x: 0, y: 0 }, { zone: `slot:${CHAMBER}.spec` })],
-        fixtures: [ch.fixture, buildFixture('build', { x: 129, y: 44.2 }, { max: 13, label: 'Build an atom', size: { w: 30, h: 39 } })],
+        fixtures: [ch.fixture, buildFixture('build', { x: 131, y: 52 }, { max: 13, label: 'Build an atom', size: { w: 32, h: 48 } })],
         zones: { slots: ch.slots }
       }),
       foes: EATER_FOE,
@@ -253,26 +261,28 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 5 */
   (() => {
-    const sp = spectro(SP, { x: 39, y: 22 }, { xAxis: 'conc', word: 'ABSORBANCE', label: 'Spectrometer' });
+    const sp = spectro(SP, { x: 39, y: 21 }, { xAxis: 'conc', word: 'ABSORBANCE', label: 'Spectrometer' });
     return {
       id: 'phase5',
       title: 'Phase 5 · The Absorbing Cell',
       prompt: 'What is the concentration of the sealed copper solution, in mmol/L?',
       widget,
       table: cuvetteTable({
+        bounds: { w: 140, h: 78 },
+        layout: 'as-drawn',
         pieces: [
-          cuvette('s1', 'STANDARD 1', { x: 14, y: 53 }, { drops: 0 }), cuvette('s2', 'STANDARD 2', { x: 36, y: 53 }, { drops: 0 }), cuvette('s3', 'STANDARD 3', { x: 58, y: 53 }, { drops: 0 }),
-          cuvette('sealed', 'SEALED SAMPLE', { x: 80, y: 53 }, { conc: SEALED_CONC, sealed: true }),
-          dropper('drop', { x: 106, y: 52.5 }), rinser('empty', { x: 126, y: 52.5 })
+          cuvette('s1', 'STANDARD 1', { x: 14, y: 66 }, { drops: 0 }), cuvette('s2', 'STANDARD 2', { x: 36, y: 66 }, { drops: 0 }), cuvette('s3', 'STANDARD 3', { x: 58, y: 66 }, { drops: 0 }),
+          cuvette('sealed', 'SEALED SAMPLE', { x: 80, y: 66 }, { conc: SEALED_CONC, sealed: true }),
+          dropper('drop', { x: 103, y: 66 }), rinser('empty', { x: 124, y: 66 })
         ],
         fixtures: [
           sp.fixture,
-          plaqueFixture('drop-note', 'One drop = 2 mmol/L', { x: 102, y: 25.2 }, [], { w: 48 }),
-          markerFixture('conc', 'Sealed sample (mmol/L)', { x: 122, y: 38.4 }, { max: 12, step: 0.5, w: 44 })
+          plaqueFixture('drop-note', 'One drop = 2 mmol/L', { x: 96, y: 33 }, [], { w: 34 }),
+          markerFixture('conc', 'Sealed sample (mmol/L)', { x: 114, y: 48 }, { max: 12, step: 0.5, w: 44 })
         ],
         zones: { slots: sp.slots },
         tools: ['straightedge']
-      }, { recorder: { ...REC, at: { x: 108, y: 11 } } }),
+      }, { recorder: REC }),
       foes: EATER_FOE,
       encounter: {
         species: 'the lantern-eater',

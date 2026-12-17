@@ -151,7 +151,7 @@ function paintRace(ctx, f, state, bx) {
   const sz = (k, m = 6) => F.size(k, m);
   put(ctx, 'Acid', F.x(COL.a), F.y(6.8), sz(2.6, 7), { color: TEXT, weight: 700 });
   const baseMode = Object.values(state.pieces || {}).some(p => p.kind === 'phacid' && p.props?.face === 'base');
-  put(ctx, baseMode ? 'Base (drop a base)' : 'Base it leaves (drop an acid)', F.x(COL.b), F.y(6.8), sz(2.2, 6.4), { color: TEXT, weight: 700, maxW: F.len(46) });
+  put(ctx, baseMode ? 'Base' : 'Base left', F.x(COL.b), F.y(6.8), sz(2.6, 7), { color: TEXT, weight: 700, maxW: F.len(46) });
   if (r.a) put(ctx, ionText(nameAcid(r.a)), F.x(COL.a), F.y(30), sz(2.9, 7.5), { color: TEXT, weight: 700, maxW: F.len(40) });
   if (r.b) put(ctx, ionText(nameBase(r.b)), F.x(COL.b), F.y(30), sz(2.9, 7.5), { color: TEXT, weight: 700, maxW: F.len(40) });
   const ready = r.a && r.b;

@@ -3,6 +3,7 @@
  * stage plays first (`nlead`: a neighbouring case, looping, with nothing to run).
  */
 
+import { printsTitle } from '../layout.js';
 import { registerFixture } from './nuke-registry.js';
 import { C, frameOf, say, box, clamp, lerp } from './nuke-draw.js';
 
@@ -43,7 +44,7 @@ export function nleadFixture(id, at, { scene, caption = '', w = 66, h = 30, titl
 }
 function paintLead(ctx, f, state, b) {
   const F = frameOf(b);
-  say(ctx, f.label, F.x(2.2), F.y(3.2), F.size(2.2, 7), { color: C.dust, weight: 600 });
+  if (printsTitle(f, { own: true })) say(ctx, f.label, F.x(2.2), F.y(3.2), F.size(2.2, 7), { color: C.dust, weight: 600 });
   SCENES[f.props.scene](ctx, f, F, b.clock || 0);
   if (f.props.caption) say(ctx, f.props.caption, F.x(2.2), F.y(f.size.h - 2.6), F.size(1.75, 6), { color: C.text, maxW: F.len(f.size.w - 4) });
 }

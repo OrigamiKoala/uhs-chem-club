@@ -379,7 +379,7 @@ registerPiece('cellgas', {
   printed: p => p.label
 });
 /** A bubble of hydrogen. */
-export const hydrogenPiece = (id, at) => ({ id, kind: 'cellgas', label: 'H₂', at, props: {}, caption: 'Hydrogen.' });
+export const hydrogenPiece = (id, at) => ({ id, kind: 'cellgas', label: 'H₂', at, props: {} });
 /** A bubble of any gas, labelled with its formula. */
 export const gasPiece = (id, label, at) => ({ id, kind: 'cellgas', label, at, props: {}, caption: null });
 

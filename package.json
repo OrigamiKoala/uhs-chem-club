@@ -16,6 +16,7 @@
     "verify:table": "node tools/verify-table.mjs",
     "verify:choice": "node tools/verify-choice.mjs",
     "verify:pacing": "node tools/verify-pacing.mjs",
+    "verify:split": "node tools/verify-split.mjs",
     "verify:flows": "node tools/verify-flows.mjs",
     "verify:geometry": "node tools/verify-geometry.mjs",
     "verify:media": "node tools/verify-media.mjs",
@@ -65,7 +66,9 @@
     "verify:daylight": "node tools/verify-daylight.mjs",
     "verify:math": "node tools/verify-math.mjs",
     "verify:bake": "node tools/verify-bake.mjs",
-    "bake": "node tools/bake-lightmaps.mjs"
+    "verify:layout": "node tools/bench-layout-report.mjs --ratchet",
+    "bake": "node tools/bake-lightmaps.mjs",
+    "shots": "node tools/bench-shots.mjs"
   },
   "dependencies": {
     "@vercel/analytics": "^2.0.1",

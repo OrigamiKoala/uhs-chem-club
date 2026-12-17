@@ -11,6 +11,7 @@ Avalon is an interactive chemistry learning game and molecular simulator for mid
 - `docs/teaching-pass/README.md` & `PROGRESS.md` — Teaching pass standard and status.
 - `.agents/skills/quest-builder/SKILL.md` — Side quest (Contract) builder (`docs/quests/`).
 - `.agents/skills/playtest-review/SKILL.md` — Browser playtest audit workflow (`docs/feedback*.md`).
+- `docs/prompts/bench-cleanup-world.md` — Per-world brief for stripping filler text and re-laying out benches.
 - `docs/story/bible.md` & `docs/archive/2026-12-13/AP-coverage-audit.md` — Lore and AP Chemistry alignment.
 
 ## Codebase Map
@@ -42,6 +43,7 @@ Full rules in `PRODUCT.md`. Non-negotiables:
 - **Persistence & guest mode:** Google Sheets is master; `localStorage` is cache (`src/shared/statemerge.js`). Sync failures throw `BACKEND_BUSY` without logging out. Use `session.startGuest()` for local/automated checks.
 - **Physical honesty & 2D/3D parity:** Flat things (spectra, graphs, Lewis/skeletal notation) stay flat; spatial concepts (orbitals, lattices, molecules) use 3D at 3D On and fall back cleanly in `.learn-quest-2d` at 3D Off. What is drawn is what is graded.
 - **3D & performance:** No physical overlaps (`tools/lib/overlap.mjs`, 0.06 m tolerance). Never lock pointer. Clustered lighting (`ClusteredLighting`, `src/three/lamp-pool.js`) on the desktop WebGPU tier (`tierAtLeast("T4") && isWebGPUTier(renderer)`); fixed pooled `PointLight`s only on WebGL 2 and phones. Merge static props; keep shadows resting when idle (`shadow-pace.js`); no `backdrop-filter` over live canvas; DPR capped 1.5; warm worlds/crews before first frame.
+- **First load:** worlds and screens load on demand (`stage.loadWorld`, `WORLD_MODULES`; router `screen()`); only the star map and voyage HUD ship in the first script. `verify:split` holds it. Measure with `node tools/perf-load.mjs --build`.
 - **WebGPU smoothness:** No frame waits for a shader: the stage renderer goes through `installSmoothDraws` (`gpu/renderer.js`) and new scenes are pre-built with `warmCompile`. TRAA + GTAO stay on at desktop WebGPU; make them cheaper, never switch them off. Only the stage owns a WebGPU device (viewers use `createRendererNow`). `verify:shaders` holds all three.
 - **UI lifecycle:** `mountConsole` must be the final statement in Charge Gardens stage render.
 
@@ -69,4 +71,5 @@ At 3D Off the ship, star map, Learn worlds and Erebus ring are a pixel game (`sr
 - `npm run build` — Production build into `dist/`.
 - `npm run verify` — Full verification suite (`tools/verify-all.mjs`) + build.
 - **Testing:** Do not test in the browser unless the user asks (`playtest-review` counts); verify via `npm run verify` and `npm run build`. Dev helper: `window.__lqStage(n)` opens stage `n` of an open bench.
+- **Looking at benches:** `node tools/bench-shots.mjs <outdir> unit09/q1-handover[:1,3] | --world unit09 | --all` screenshots benches stage by stage in a headless browser (dev server on `:3013`, the `avalon-nohmr` launch entry); `python3 tools/bench-sheet.py sheet.png <outdir>/*.png` makes a contact sheet. Header of each file has the options.
 - **Retire by archiving:** Never delete functional code, docs, or checks; move to `archive/<date>/` or `docs/archive/<date>/` and disconnect live wiring.

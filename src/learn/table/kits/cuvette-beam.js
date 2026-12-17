@@ -121,13 +121,7 @@ export function beamScene(f, state, t) {
 export function paintBeam(ctx, f, state, b) {
   const F = frame(b);
   const L = beamLayout(f);
-  const s = beamRead(state, f);
   windowWell(ctx, F, L.win.x0, L.win.y0, L.win.x1, L.win.y1);
-  const small = F.size(1.8, 6);
-  if (!s.piece) word(ctx, 'NO CUVETTE IN THE BEAM', F.x((L.win.x0 + L.win.x1) / 2), F.y((L.win.y0 + L.win.y1) / 2), F.size(2.2, 6), { align: 'center', color: INK.dim });
-  word(ctx, 'FROM THE LAMP', F.x(L.win.x0), F.y(L.win.y1 + 2.4), small, { color: INK.dim, maxW: F.len((L.win.x1 - L.win.x0) / 2 - 1) });
-  word(ctx, 'TO THE DETECTOR', F.x(L.win.x1), F.y(L.win.y1 + 2.4), small, { align: 'right', color: INK.dim, maxW: F.len((L.win.x1 - L.win.x0) / 2 - 1) });
-  if (s.piece) word(ctx, s.ions ? 'COPPER IONS, WATER NOT DRAWN' : 'NO COPPER IONS', F.x(L.win.x0), F.y(L.win.y1 + 4.6), small, { color: INK.dim, maxW: F.len(L.win.x1 - L.win.x0) });
   paintScene(ctx, F, b, beamScene(f, state, b.clock || 0, memOf(f, b)));
 }
 

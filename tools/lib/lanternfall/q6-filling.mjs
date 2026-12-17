@@ -37,7 +37,7 @@ export default async function check(q6, { TABLE, same, holds, rig }) {
   {
     const t = start(3);
     same(t.prediction.tokens, ['d3', 's4'], 'unit02/q6-filling stage 4 (the guesses)');
-    same(Object.keys(t.fixtures).length + Object.values(t.pieces).filter(p => !p.token).length, 0, 'unit02/q6-filling stage 4 (nothing else on the bench)');
+    same(Object.values(t.fixtures).filter(f => !f.noRun || Object.keys(f.dials).length).length + Object.values(t.pieces).filter(p => !p.token && !p.fixed).length, 0, 'unit02/q6-filling stage 4 (no runnable instrument or movable piece)');
     same(end(3).prediction.token, 's4', 'unit02/q6-filling stage 4 (the guess the solution makes)');
   }
   // 5. potassium's last electron goes in 4s, drawn below 3d, and 3d is a real place to put it

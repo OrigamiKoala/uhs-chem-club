@@ -162,14 +162,13 @@ function paintChamber(ctx, f, state, b) {
       for (let k = 0; k < pk.height; k++) ctx.strokeRect(X(strip.binX(bin)) - half, Y(strip.base - (k + 0.5) * strip.step) - half, half * 2, half * 2);
     }
   }
-  if (model && !model.whole) say(ctx, model.protons || model.electrons ? 'THE BUILD IS NO WHOLE ATOM' : 'NOTHING BUILT YET', X(strip.x0 + strip.pitch * BINS - 1), Y(strip.top - 3.6), F.size(2.3, 6), { align: 'right', color: AMBER });
+  if (model && !model.whole && (model.protons || model.electrons)) say(ctx, 'NOT A WHOLE ATOM', X(strip.x0 + strip.pitch * BINS - 1), Y(strip.top - 3.6), F.size(2.3, 6), { align: 'right', color: AMBER });
   // The specimen's own rings, beside its holder, when the stage gives them.
   if (f.props.rings) {
     const sym = read.sym;
     const cx = F.x(13);
     const cy = F.y(strip.box.h - 7.6);
     if (sym) rings(ctx, cx, cy, F.len(5.6), shellsOf(sym), Math.max(1.2, F.len(0.55)));
-    else say(ctx, 'NO SPECIMEN', cx, cy, F.size(2.1, 6), { align: 'center', color: DIM });
   }
 }
 
@@ -249,12 +248,10 @@ function paintPeel(ctx, f, state, b) {
   const x = 29;
   const maxW = F.len(f.size.w - x - 2);
   say(ctx, `${f.props.name.toUpperCase()}  SHELLS ${L.shells.join(', ')}`, F.x(x), F.y(13.6), F.size(2.4, 6.5), { color: DUST, weight: 700, maxW });
-  if (!L.removed) say(ctx, 'NOTHING REMOVED YET', F.x(x), F.y(18.2), F.size(2.4, 6.5), { color: DIM, maxW });
   for (let k = 0; k < L.removed; k++) {
     const jump = k > 0 && L.from[k] !== L.from[k - 1];
     say(ctx, `${ORDINAL[k]}  ${f.props.ie[k]} kJ/mol  from shell ${L.from[k] + 1}`, F.x(x), F.y(18.2 + k * 4), F.size(2.4, 6.5), { color: jump ? AMBER : PHOS, weight: jump ? 700 : 500, maxW });
   }
-  say(ctx, 'Shell 1 is nearest the nucleus.', F.x(x), F.y(f.size.h - 2.6), F.size(2, 6), { color: DIM, maxW });
 }
 
 function paintPlaque(ctx, f, state, b) {

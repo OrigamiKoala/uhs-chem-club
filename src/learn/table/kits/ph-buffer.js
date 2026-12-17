@@ -66,8 +66,6 @@ function paintMix(ctx, f, state, b) {
     put(ctx, `${Math.round(p.V * 1000)} mL`, F.x(2), F.y(7.6), F.size(2.4, 6.6), { align: 'left', color: TEXTC, weight: 700 });
     if (p.showCounts && !p.sealed) {
       put(ctx, `${r.Au} ${ionText(p.names.A)}, ${r.HAu} ${ionText(p.names.HA)}`, F.x(w - 2), F.y(7.6), F.size(2.1, 6.4), { align: 'right', color: AMBER, weight: 700, maxW: F.len(w - 14) });
-    } else {
-      put(ctx, 'one sphere is 0.1 mmol', F.x(w - 2), F.y(7.6), F.size(1.9, 5.8), { align: 'right', color: DIM });
     }
   }
   const x = 2; const y = p.winTop; const ww = w - 4; const wh = p.wh;
@@ -226,15 +224,17 @@ export function mixFixture(id, at, o = {}) {
     dials.a = { min: 1, max: levels.length, step: 1, value: 1, label: 'Acetate', labels: levels.map(String) };
   }
   const nd = (reagent === 'dial' ? 1 : 0) + (build ? 2 : 0);
-  const rowPitch = nd > 1 ? 12.5 : 5;
-  const winTop = nd ? Math.round((DIAL_TOP + (nd - 1) * rowPitch + 8.0) * 10) / 10 : 10.5;
+  const rowPitch = nd > 1 ? 11.0 : 6.0;
+  const winTop = build ? 7.5 : 10.5;
   const wh = Math.round(rows * ((w - 5.2) / cols) * 10) / 10;
-  const h = Math.round((winTop + wh + 3 + 3.4 * 2 + 10) * 10) / 10;
+  const dialBlock = nd ? (nd - 1) * rowPitch + 12.5 : 0;
+  const h = Math.round((winTop + wh + (pourNote || showLimit ? 6.5 : 3.5) + dialBlock + (meter || pour ? 8.5 : 2.5)) * 10) / 10;
+  const bottomPad = pour || meter ? 11.5 : 7.8;
   return {
     fixture: {
       id, kind: 'phmix', label: title, at: { ...at }, size: { w, h }, ...(pour ? { runLabel } : { noRun: true }), dials,
       props: {
-        hidden: ['na', 'nb'], backdrop: true, top: DIAL_TOP, margin: nd ? 7.5 : 3, rowPitch, Ka, ha0: ha, a0: a, names, reagent, acidSph, baseSph, pourVol, maxPour,
+        hidden: ['na', 'nb'], backdrop: true, ...(nd ? { dialsBelow: true, bottomPad, rowPitch } : {}), margin: nd ? 7.5 : 3, Ka, ha0: ha, a0: a, names, reagent, acidSph, baseSph, pourVol, maxPour,
         build, levels, meter, sealed, rows, cols, wh, winTop, V, empty, showCounts, showLimit, pourNote, seed: [...id].reduce((s, c) => (s * 31 + c.charCodeAt(0)) >>> 0, 11)
       }
     },

@@ -73,7 +73,7 @@ const dial = (fixture, name, value) => ({ setDial: { fixture, dial: name, value 
 const place = (piece, to) => ({ place: { piece, to } });
 
 /** The burette and the plotter for a stage; positions are table units. */
-const buretteAt = (spec, x = 40) => buretteFixture('bur', { x, y: 46 }, spec);
+const buretteAt = (spec, x = 40, y = 45) => buretteFixture('bur', { x, y }, spec);
 
 export const STAGES = [
   /* ---------------------------------------------------------------- 1 */
@@ -85,12 +85,12 @@ export const STAGES = [
     widget,
     table: phTable({
       fixtures: [
-        buretteAt({ samples: [sample('Hydrochloric acid', HCL)], cap: 50 }, 24),
-        curveFixture('curve', { x: 100, y: 38 }, { burette: 'bur', series: [{ sample: 0, name: 'Hydrochloric acid' }], xMax: 50, mark: true, w: 100, h: 68 }),
+        buretteAt({ samples: [sample('Hydrochloric acid', HCL)], cap: 50 }, 25, 45),
+        curveFixture('curve', { x: 111, y: 28 }, { burette: 'bur', series: [{ sample: 0, name: 'Hydrochloric acid' }], xMax: 50, mark: true, w: 118, h: 52 }),
         // What each pour does inside the flask (`ph-titr.js`).
-        titrFixture('inside', { x: 100, y: 93 }, { of: 'bur', windows: [{ sample: 0, acid: 'hcl' }], w: 100 })
+        titrFixture('inside', { x: 111, y: 74 }, { of: 'bur', windows: [{ sample: 0, acid: 'hcl' }], w: 118 })
       ]
-    }, { w: 156, h: 114 }),
+    }, { w: 174, h: 94 }),
     hints: [
       'Watch the titration curve as base is poured to see where the pH jumps fastest.',
       'Compare how steeply the curve rises near the middle of the volume axis.',
@@ -123,12 +123,15 @@ export const STAGES = [
     table: phTable({
       pieces: [
         note('seven', GUESS.seven, { x: 26, y: 12 }),
-        note('above', GUESS.above, { x: 76, y: 12 }),
+        note('above', GUESS.above, { x: 80, y: 12 }),
         note('below', GUESS.below, { x: 26, y: 34 }),
-        note('thirteen', GUESS.thirteen, { x: 76, y: 34 })
+        note('thirteen', GUESS.thirteen, { x: 80, y: 34 })
       ],
-      zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 138, y: 24 }, size: { w: 46, h: 18 } }] }
-    }, { w: 170, h: 52 }),
+      fixtures: [
+        buretteFixture('bur', { x: 62, y: 36 }, { samples: [sample('Hydrochloric acid', HCL, { meter: false }), sample('Acetic acid', ACETIC, { meter: false })], cap: 50, pour: false, w: 116, h: 66 })
+      ],
+      zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 62, y: 56 }, size: { w: 36, h: 14 } }] }
+    }, { w: 124, h: 72 }),
     hints: [
       'Read all four options—predictions are ungraded.',
       'Compare acetic acid with the hydrochloric acid you just titrated.',
@@ -154,17 +157,17 @@ export const STAGES = [
     widget,
     table: phTable({
       pieces: [
-        tag('p-below', 'Acidic', { x: 96, y: 100 }),
-        tag('p-seven', 'Neutral', { x: 122, y: 100 }),
-        tag('p-above', 'Basic', { x: 148, y: 100 })
+        tag('p-below', 'Acidic', { x: 108, y: 18 }),
+        tag('p-seven', 'Neutral', { x: 136, y: 18 }),
+        tag('p-above', 'Basic', { x: 164, y: 18 })
       ],
       fixtures: [
-        buretteAt({ samples: [sample('Hydrochloric acid', HCL), sample('Acetic acid', ACETIC)], cap: 50 }, 40),
-        curveFixture('curve', { x: 130, y: 46 }, { burette: 'bur', series: [{ sample: 0, name: 'Hydrochloric' }, { sample: 1, name: 'Acetic' }], xMax: 50, w: 100, h: 82 }),
-        titrFixture('inside', { x: 93, y: 122 }, { of: 'bur', windows: [{ sample: 0, acid: 'hcl' }, { sample: 1, acid: 'acetic' }], w: 176 })
+        buretteAt({ samples: [sample('Hydrochloric acid', HCL), sample('Acetic acid', ACETIC)], cap: 50, h: 100 }, 46, 52),
+        curveFixture('curve', { x: 140, y: 32 }, { burette: 'bur', series: [{ sample: 0, name: 'Hydrochloric' }, { sample: 1, name: 'Acetic' }], xMax: 50, w: 92, h: 60 }),
+        titrFixture('inside', { x: 140, y: 83 }, { of: 'bur', windows: [{ sample: 0, acid: 'hcl' }, { sample: 1, acid: 'acetic' }], w: 92, wh: 18 })
       ],
-      zones: { slots: [{ id: 'pick', label: 'Answer', at: { x: 170, y: 82 }, size: { w: 20, h: 12 } }] }
-    }, { w: 186, h: 142 }),
+      zones: { slots: [{ id: 'pick', label: 'Answer', at: { x: 136, y: 38 }, size: { w: 20, h: 12 } }] }
+    }, { w: 188, h: 106 }),
     hints: [
       'Watch both titration curves and pH displays as base is poured.',
       'Compare the two curves and pH readings at the volume where each curve rises steeply.',
@@ -201,23 +204,23 @@ export const STAGES = [
     widget,
     table: phTable({
       pieces: [
-        tag('p-pka', 'The $\\text{p}K_a$ of the acid', { x: 92, y: 98 }),
-        tag('p-ka', 'The $K_a$ of the acid', { x: 120, y: 98 }),
-        tag('p-eq', 'The pH at equivalence', { x: 148, y: 98 }),
-        tag('p-seven', 'Exactly 7', { x: 176, y: 98 })
+        tag('p-pka', 'The $\\text{p}K_a$ of the acid', { x: 110, y: 16 }),
+        tag('p-ka', 'The $K_a$ of the acid', { x: 140, y: 16 }),
+        tag('p-eq', 'The pH at equivalence', { x: 110, y: 34 }),
+        tag('p-seven', 'Exactly 7', { x: 140, y: 34 })
       ],
       fixtures: [
         buretteAt({
           samples: [
             sample('Acetic acid', ACETIC, { sub: [sub(ACETIC), `$\\text{p}K_a = ${fmt(pOf(ACIDS.acetic.Ka), 2)}$`] }),
             sample('Formic acid', FORMIC, { sub: [sub(FORMIC), `$\\text{p}K_a = ${fmt(pOf(ACIDS.formic.Ka), 2)}$`] })
-          ], cap: 40
-        }, 40),
-        curveFixture('curve', { x: 138, y: 46 }, { burette: 'bur', series: [{ sample: 0, name: 'Acetic', short: 'Ac' }, { sample: 1, name: 'Formic', short: 'Fo' }], xMax: 40, log: true, w: 116, h: 82 }),
-        titrFixture('inside', { x: 100, y: 124 }, { of: 'bur', windows: [{ sample: 0, acid: 'acetic' }, { sample: 1, acid: 'formic' }], w: 192 })
+          ], cap: 40, h: 100
+        }, 46, 52),
+        curveFixture('curve', { x: 140, y: 32 }, { burette: 'bur', series: [{ sample: 0, name: 'Acetic', short: 'Ac' }, { sample: 1, name: 'Formic', short: 'Fo' }], xMax: 40, log: true, w: 94, h: 60 }),
+        titrFixture('inside', { x: 140, y: 83 }, { of: 'bur', windows: [{ sample: 0, acid: 'acetic' }, { sample: 1, acid: 'formic' }], w: 94, wh: 18 })
       ],
-      zones: { slots: [{ id: 'pick', label: 'Answer', at: { x: 182, y: 78 }, size: { w: 20, h: 12 } }] }
-    }, { w: 200, h: 144 }),
+      zones: { slots: [{ id: 'pick', label: 'Answer', at: { x: 170, y: 24 }, size: { w: 20, h: 12 } }] }
+    }, { w: 190, h: 106 }),
     hints: [
       'Look at each flask’s pH reading at 12.5 mL (acetic) and 10.0 mL (formic) alongside its $\\text{p}K_a$.',
       'Compare each halfway pH reading with the $\\text{p}K_a$ printed under that flask.',
@@ -249,15 +252,14 @@ export const STAGES = [
     prompt: 'Which indicator changes color at acetic acid’s equivalence point?',
     widget,
     table: phTable({
-      // The four dye cards in a 2 × 2 block, so the dye close-up fits under them without making the table taller (phones fit it by height).
-      pieces: DYES.map((id, i) => tag(`c-${id}`, INDICATORS[id].name[0].toUpperCase() + INDICATORS[id].name.slice(1), { x: 105 + (i % 2) * 28, y: 11 + Math.floor(i / 2) * 18 })),
+      pieces: DYES.map((id, i) => tag(`c-${id}`, INDICATORS[id].name[0].toUpperCase() + INDICATORS[id].name.slice(1), { x: 118 + (i % 2) * 32, y: 14 + Math.floor(i / 2) * 20 })),
       fixtures: [
-        buretteFixture('bur', { x: 50, y: 50 }, { samples: [{ title: 'Acetic acid', sub: sub(ACETIC_DYES), ...ACETIC_DYES, meter: false }], cap: 40, rack: DYES }),
+        buretteFixture('bur', { x: 52, y: 50 }, { samples: [{ title: 'Acetic acid', sub: sub(ACETIC_DYES), ...ACETIC_DYES, meter: false }], cap: 40, rack: DYES, h: 94 }),
         // What a dye's molecules are doing at the flask's pH (`ph-ind.js`).
-        indFixture('dyes', { x: 144, y: 52 }, { of: 'bur', dyes: DYES, w: 82 })
+        indFixture('dyes', { x: 140, y: 50 }, { of: 'bur', dyes: DYES, w: 68, wh: 52 })
       ],
-      zones: { slots: [{ id: 'dye', label: 'Answer', at: { x: 164, y: 20 }, size: { w: 30, h: 14 } }] }
-    }, { w: 188, h: 102 }),
+      zones: { slots: [{ id: 'dye', label: 'Answer', at: { x: 140, y: 52 }, size: { w: 26, h: 12 } }] }
+    }, { w: 176, h: 98 }),
     hints: [
       'Watch the four indicator tubes alongside the flask as base is poured.',
       'Compare the volume where each tube changes color with the equivalence volume.',
@@ -291,16 +293,16 @@ export const STAGES = [
     widget,
     table: phTable({
       pieces: [
-        tag('p-one', 'One', { x: 64, y: 94 }),
-        tag('p-two', 'Two', { x: 90, y: 94 }),
-        tag('p-three', 'Three', { x: 116, y: 94 })
+        tag('p-one', 'One', { x: 78, y: 18 }),
+        tag('p-two', 'Two', { x: 108, y: 18 }),
+        tag('p-three', 'Three', { x: 138, y: 18 })
       ],
       fixtures: [
-        buretteAt({ samples: [{ title: 'Sulfurous acid', sub: sub(SULFUROUS), ...SULFUROUS, meter: true }], cap: 30, steps: [20, 10, 5], stepLabels: ['2 mL', '1 mL', '0.5 mL'] }, 24),
-        curveFixture('curve', { x: 112, y: 46 }, { burette: 'bur', series: [{ sample: 0, name: 'Sulfurous acid', short: 'pH' }], xMax: 30, xTick: 5, log: true, w: 124, h: 80 })
+        buretteAt({ samples: [{ title: 'Sulfurous acid', sub: sub(SULFUROUS), ...SULFUROUS, meter: true }], cap: 30, steps: [20, 10, 5], stepLabels: ['2 mL', '1 mL', '0.5 mL'], h: 90 }, 25, 47),
+        curveFixture('curve', { x: 108, y: 47 }, { burette: 'bur', series: [{ sample: 0, name: 'Sulfurous acid', short: 'pH' }], xMax: 30, xTick: 5, log: true, w: 114, h: 90 })
       ],
-      zones: { slots: [{ id: 'pick', label: 'Protons per molecule', at: { x: 146, y: 94 }, size: { w: 20, h: 12 } }] }
-    }, { w: 178, h: 102 }),
+      zones: { slots: [{ id: 'pick', label: 'Protons per molecule', at: { x: 108, y: 38 }, size: { w: 20, h: 12 } }] }
+    }, { w: 168, h: 94 }),
     hints: [
       'Watch the titration curve past 20 mL to count its steep rises.',
       'Count how many steep jumps appear along the titration curve.',
@@ -331,9 +333,9 @@ export const STAGES = [
     entry: { id: 'c', label: 'Concentration', unit: 'M' },
     table: phTable({
       fixtures: [
-        buretteFixture('bur', { x: 26, y: 48 }, { samples: [{ title: 'Hydrochloric acid', sub: ['25.00 mL', 'concentration unknown'], ...UNKNOWN_STRONG, meter: false, tint: 'bromothymol' }], cap: 40, dyeNote: 'Dye changes color when acid is used up' })
+        buretteFixture('bur', { x: 66, y: 42 }, { samples: [{ title: 'Hydrochloric acid', sub: ['25.00 mL', 'concentration unknown'], ...UNKNOWN_STRONG, meter: false, tint: 'bromothymol' }], cap: 40, w: 124, h: 80 })
       ]
-    }, { w: 52, h: 100 }),
+    }, { w: 132, h: 84 }),
     hints: [
       'Watch the flask color as base is poured from the burette.',
       'Narrow down the exact volume where the flask color switches.',
@@ -370,10 +372,10 @@ export const STAGES = [
     entry: { id: 'ka', label: '$K_a$ (write 0.0005 as 5e-4)', unit: '' },
     table: phTable({
       fixtures: [
-        buretteAt({ samples: [{ title: 'Unknown acid', sub: ['25.0 mL', 'concentration unknown'], ...UNKNOWN_WEAK, meter: true }], cap: 40, steps: [20, 10, 5], stepLabels: ['2 mL', '1 mL', '0.5 mL'] }, 24),
-        curveFixture('curve', { x: 112, y: 40 }, { burette: 'bur', series: [{ sample: 0, name: 'Unknown acid', short: 'pH' }], xMax: 40, log: true, w: 124, h: 70 })
+        buretteAt({ samples: [{ title: 'Unknown acid', sub: ['25.0 mL', 'concentration unknown'], ...UNKNOWN_WEAK, meter: true }], cap: 40, steps: [20, 10, 5], stepLabels: ['2 mL', '1 mL', '0.5 mL'] }, 25, 45),
+        curveFixture('curve', { x: 109, y: 45 }, { burette: 'bur', series: [{ sample: 0, name: 'Unknown acid', short: 'pH' }], xMax: 40, log: true, w: 116, h: 86 })
       ]
-    }, { w: 178, h: 100 }),
+    }, { w: 170, h: 90 }),
     hints: [
       'Look at the titration curve and readings table to locate the equivalence volume.',
       'Find the equivalence volume at the steep jump, then read the pH at half that volume.',
