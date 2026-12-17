@@ -243,7 +243,16 @@ export const STAGES = [
     briefing: {
       speaker: SPEAKER,
       body: 'Each alpha decay lowers the mass number by 4, while each beta decay raises the atomic number by 1. Step uranium-238 down to lead-206.',
-      worked: ['Uranium-235 to lead-207: mass drops by $235 - 207 = 28$', '$\\frac{28}{4} = 7$ alpha decays (protons drop: $92 - 14 = 78$)', '$82 - 78 = 4$ beta decays']
+      worked: {
+        find: 'the alpha and beta decays that turn uranium-235 into lead-207',
+        key: [['A', 'mass number: protons + neutrons'], ['Z', 'atomic number: protons']],
+        steps: [
+          { tex: '\\Delta A = 235 - 207 = 28', say: 'Only alpha decay changes the mass number, so start with how far the mass number drops.' },
+          { tex: '\\text{alpha decays} = \\frac{\\hl{28}}{\\hl{4}} = \\hl{7}', say: 'Each alpha decay removes 4 from the mass number.' },
+          { tex: 'Z = 92 - \\hl{7 \\times 2} = \\hl{78}', say: 'Each alpha decay also removes 2 protons. Uranium starts with 92.' },
+          { tex: '\\text{beta decays} = \\hl{82} - \\hl{78} = \\hl{4}', say: 'Lead has 82 protons, and each beta decay adds 1 proton, so count the protons still missing.' }
+        ]
+      }
     },
     prompt: 'Which alpha and beta steps turn uranium-238 into lead-206?',
     widget,
@@ -263,7 +272,17 @@ export const STAGES = [
       if (W.Z < 80 || W.Z > 93 || W.N < 122 || W.N > 147) return { ok: false, msg: 'The marker went off the chart; press Undo and mix alpha and beta steps.' };
       return { ok: false, msg: `The marker is on ${nameOf(W.Z)}-${W.Z + W.N}, not lead-206; the total mass number must drop by 32.` };
     },
-    reward: { log: 'Uranium-238 to lead-206: eight alpha, six beta.', title: 'Decay Series', body: 'Eight alpha and six beta steps turn uranium-238 into lead-206. A chain of decays ending in a stable nucleus is a decay series.' }
+    reward: { log: 'Uranium-238 to lead-206: eight alpha, six beta.', title: 'Decay Series', body: 'Eight alpha and six beta steps turn uranium-238 into lead-206. A chain of decays ending in a stable nucleus is a decay series.',
+      math: {
+        find: 'the alpha and beta decays that turn uranium-238 into lead-206',
+        key: [['A', 'mass number: protons + neutrons'], ['Z', 'atomic number: protons']],
+        steps: [
+          { tex: '\\Delta A = 238 - 206 = 32', say: 'Start with the mass number drop, as in the example.' },
+          { tex: '\\text{alpha decays} = \\frac{\\hl{32}}{\\hl{4}} = \\hl{8}', say: 'Each alpha decay removes 4 from the mass number.' },
+          { tex: 'Z = 92 - \\hl{8 \\times 2} = \\hl{76}', say: 'Each alpha decay also removes 2 protons. Uranium starts with 92.' },
+          { tex: '\\text{beta decays} = \\hl{82} - \\hl{76} = \\hl{6}', say: 'Lead has 82 protons, and each beta decay adds 1 proton, so count the protons still missing.' }
+        ]
+      } }
   }
 ];
 

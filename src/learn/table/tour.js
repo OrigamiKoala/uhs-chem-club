@@ -158,11 +158,11 @@ const SKIP_PIECES = new Set([
 ]);
 
 /**
- * The steps for a table. `intro` is the stage's briefing (what Vess says), kept as the first step when there is one; `worked` are the
- * lines of a worked case shown under it.
+ * The steps for a table. `intro` is the stage's briefing (what Vess says), kept as the first step when there is one; `worked` is a
+ * worked case shown under it as a math explainer (`ui/math-explainer.js`).
  *
  * @param {object} table  a `createTable` state
- * @param {{intro?: string, speaker?: string, worked?: string[]|null}} [opts]
+ * @param {{intro?: string, speaker?: string, worked?: object|null}} [opts]
  * @returns {Array<{flag: string, name: string, desc: string}>}
  */
 export function tourSteps(table, { intro = '', speaker = 'Vess', worked = null, fx = null, see = null } = {}) {
@@ -172,7 +172,7 @@ export function tourSteps(table, { intro = '', speaker = 'Vess', worked = null, 
   const demoOf = key => demoFor(kit, key) || demoFor(kit, key.replace(/^(fx_[^_]+)_.+$/, '$1'));
   const add = (key, name, desc, extra = {}) => steps.push({ flag: `tour_${kit}_${key}`, name, desc, ...extra, ...(demoOf(key) ? { demo: demoOf(key) } : {}) });
 
-  // `worked` is a worked case shown under the briefing: the steps of one calculation on a neighbouring case, one line each.
+  // `worked` is a worked case shown under the briefing: one calculation on a neighbouring case, as a math explainer.
   if (Array.isArray(intro)) {
     intro.forEach((part, idx) => {
       const text = typeof part === 'string' ? part : part.body;
@@ -180,10 +180,10 @@ export function tourSteps(table, { intro = '', speaker = 'Vess', worked = null, 
       const partFx = typeof part === 'object' ? part.fx : null;
       // A part's own picture, or the briefing's picture on its first part (concepts/index.js).
       const partSee = (typeof part === 'object' && part.see) || (idx === 0 ? see : null);
-      if (text) steps.push({ flag: `tour_bench_${kit}_${hash(text)}_${idx}`, name: title, desc: text, isBriefing: true, ...(partFx ? { fx: partFx } : {}), ...(partSee ? { see: partSee } : {}), ...(idx === intro.length - 1 && worked?.length ? { lines: worked.slice() } : {}) });
+      if (text) steps.push({ flag: `tour_bench_${kit}_${hash(text)}_${idx}`, name: title, desc: text, isBriefing: true, ...(partFx ? { fx: partFx } : {}), ...(partSee ? { see: partSee } : {}), ...(idx === intro.length - 1 && worked?.steps?.length ? { math: worked } : {}) });
     });
   } else if (intro) {
-    steps.push({ flag: `tour_bench_${kit}_${hash(intro)}`, name: speaker, desc: intro, isBriefing: true, ...(fx ? { fx } : {}), ...(see ? { see } : {}), ...(worked?.length ? { lines: worked.slice() } : {}) });
+    steps.push({ flag: `tour_bench_${kit}_${hash(intro)}`, name: speaker, desc: intro, isBriefing: true, ...(fx ? { fx } : {}), ...(see ? { see } : {}), ...(worked?.steps?.length ? { math: worked } : {}) });
   }
 
   // The instruments, in the order they stand on the plate (top to bottom, left to right). One step per fixture kind,

@@ -34,6 +34,46 @@
 
 ![alt text](image-17.png) Remove all the text from the explainer animation - just show "HCl" and the pHs. Remove the "___ spheres" label. There should be the same number of molecules in each sample - just more and more of them are water molecules. Instead of spheres, show the 3D molecules.
 
+![alt text](image-18.png) In general for Verdigris, remove this type of kit's dial where it asks what hydrogen to mark. That doesn't make any sense; remove the dial.
+
+![alt text](image-19.png) Nearly all what? Just say "Nearly all ionized" and "Partially ionized"
+
+![alt text](image-20.png) For this bench, I want to see an explainer visual with 4 molecules of each acid - for HCl, all deprotonate, for HF 2 deprotonate, and for acetic acid only 1 deprotonates. 
+
+![alt text](image-21.png) The molecules are too small, and seem to teleport every so often. The labels are too small. Please fix this for all such visuals on Verdigris.
+
+![alt text](image-22.png) Before this stage, I should be shown the reaction equation for acids ionizing (two equations: one with H3O+ and one with H+). Also, I should be introduced to the simplification of just saying H+ instead of H3O+.
+
+![alt text](image-23.png) For this stage explanation, connect the idea that K_a is the K value for the reaction.
+
+![alt text](image-24.png) I don't like this simplification - please go into more detail how this expression gets derived (connecting back to the ICE idea in Teeter) and the simplifications present.
+
+![alt text](image-25.png) For these visuals, one number is enough - % ionized. Also, there should be only one container, not two. Plus, when I dilute, the molecules whizz around much faster than appropriate for a liquid.
+
+![alt text](image-26.png) For the explainer, I would like to see the math below that illustrates why.
+
+![alt text](image-27.png) Before this stage, I should be shown the reaction equation for bases reacting with water. Similar to the Ka stage form before, I should connect this value to the K for the base dissociation equation.
+
+![alt text](image-28.png) Make sure to restructure this debrief visually so the math is laid out nicely with fractions instead of division signs.
+
+![alt text](image-29.png) This stage is really confusing - I don't have a base to put on the right side; I only have 3 acids. Also, the tour should make it clear that stronger acids protonate more of the base.
+
+![alt text](image-30.png) Instead of "electroneg" write "EN". Also remove the conjugate base's 3D model and labels from the card. I don't know what "on" means - please remove that part. I think some slight modifications are necessary to explain this phenomenon - don't just leave an "EN" there, you have to signal what element that EN is for without saying "on nitrogen" or something confusing like that. Maybe draw out th emolecule and have an arrow pointing at the atom holding the hydrogen. Also, explain it based off of "conjugate base stabilized" rather than "electronegativity" - though you can use electronegativity to show the conjugate base is stabilized. I want an explainer animation
+
+![alt text](image-31.png) Again, I don't know what "extra O" means. Make sure it is clear what every single label/number means - I don't think this label is necessary because the user clearly sees how many O are in the molecule. Please explain this visually in terms of electron delocalization/resonance stabilizing conjugate base. I want to see an explainer animation.
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 

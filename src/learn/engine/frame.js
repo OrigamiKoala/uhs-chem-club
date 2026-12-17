@@ -20,6 +20,7 @@
 import { showModal, closeModal } from '../../ui/modal.js';
 import { esc } from '../../ui/layout.js';
 import { renderMath, stripMath } from '../../ui/math.js';
+import { mountMathExplainer } from '../../ui/math-explainer.js';
 import { soundscape } from '../../audio/soundscape.js';
 import { session } from '../../session.js';
 import { createTransmissionElement } from '../../ui/transmission.js';
@@ -1155,6 +1156,9 @@ export class LearnFrame {
         if (this.disposed || !host?.isConnected) return;
         this.modelView = m.mountModel(host, spec);
       }).catch(err => console.error('Model failed to mount:', err));
+    } else if (reward.math) {
+      // A math explainer takes the same spot: the stage's own calculation, one line at a time (`ui/math-explainer.js`).
+      this.modelView = mountMathExplainer(this.el.widget.querySelector('.lq-reward'), reward.math);
     } else if (reward.anim) {
       const host = this.el.widget.querySelector('.lq-reward');
       const kind = reward.anim;
@@ -1460,7 +1464,7 @@ export class LearnFrame {
           </div>
           ${this.conceptMarkup(st)}
           <p class="lq-brief-text">${escSuper(clampSentences(st.desc, 4))}</p>
-          ${st.lines?.length ? `<ol class="lq-brief-worked">${st.lines.map(l => `<li>${escSuper(l)}</li>`).join('')}</ol>` : ''}
+          ${st.math ? '<div class="lq-mathx-slot"></div>' : ''}
           <div class="debrief-controls-left lq-modal-keys">
             ${steps.length > 1 ? `<button type="button" class="btn-secondary" data-tour="back" ${i === 0 ? 'disabled' : ''}>Back</button>` : ''}
             ${last ? '' : '<button type="button" class="btn-secondary" data-tour="skip">Skip</button>'}
@@ -1482,6 +1486,7 @@ export class LearnFrame {
       });
       document.querySelector('#modal-container [data-tour="next"], #modal-container [data-tour="skip"]:last-of-type')?.focus();
       this.startConcept(document.querySelector('#modal-container'));
+      if (st.math) mountMathExplainer(document.querySelector('#modal-container .lq-mathx-slot'), st.math);
     };
     render();
   }
@@ -1650,7 +1655,7 @@ export class LearnFrame {
         </div>
         ${this.conceptMarkup(st)}
         <p class="lq-tour-text">${escSuper(st.desc)}</p>
-        ${st.lines?.length ? `<ol class="lq-brief-worked">${st.lines.map(l => `<li>${escSuper(l)}</li>`).join('')}</ol>` : ''}
+        ${st.math ? '<div class="lq-mathx-slot"></div>' : ''}
         <div class="lq-tour-actions">
           ${i > 0 ? '<button type="button" class="btn-secondary" data-tour="back">Back</button>' : ''}
           ${last ? '' : '<button type="button" class="btn-secondary" data-tour="skip">Skip</button>'}
@@ -1666,6 +1671,7 @@ export class LearnFrame {
           render();
         });
       });
+      if (st.math) mountMathExplainer(card.querySelector('.lq-mathx-slot'), st.math);
       positionCard(this.tourTargetRect(st));
       card.querySelector('[data-tour="next"], [data-tour="skip"]:last-of-type')?.focus();
       this.startConcept(card);

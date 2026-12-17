@@ -128,7 +128,16 @@ export const STAGES = [
     briefing: {
       speaker: SPEAKER,
       body: 'Mass and energy are equivalent ($E = mc^2$): $1\\text{ u}$ of mass equals $931.5\\text{ MeV}$ (million electronvolts, an energy unit sized for single nuclei).',
-      worked: ['Deuterium: $2.016\\text{ u}$ apart vs. $2.014\\text{ u}$ together ($0.002388\\text{ u}$ missing)', '$0.002388\\text{ u} \\times 931.5\\text{ MeV/u} = 2.22\\text{ MeV}$']
+      worked: {
+        find: 'the energy that holds a deuterium nucleus together, in MeV',
+        key: [['u', 'atomic mass unit: $1\\text{ u} = 931.5\\text{ MeV}$'], ['\\text{MeV}', 'million electronvolts, an energy unit sized for nuclei']],
+        steps: [
+          { tex: '\\text{mass defect} = m_{\\text{parts}} - m_{\\text{nucleus}}', say: 'A nucleus weighs less than its separate protons and neutrons; the missing mass became the energy that binds it.' },
+          { tex: '\\text{mass defect} = \\hl{2.015941} - \\hl{2.013553} = \\hl{0.002388\\text{ u}}', say: 'One proton plus one neutron, minus the deuterium nucleus.' },
+          { tex: 'E = (\\hl{0.002388\\text{ u}})(\\hl{931.5\\text{ MeV/u}})', say: 'Every 1 u of mass is worth 931.5 MeV of energy.' },
+          { tex: 'E \\approx \\hl{2.22\\text{ MeV}}', say: 'Multiply. The u cancels, leaving MeV.' }
+        ]
+      }
     },
     prompt: 'How much energy, in MeV, holds a helium-4 nucleus together?',
     widget,
@@ -156,7 +165,17 @@ export const STAGES = [
       if (Math.abs(v - 7.07) < 0.05) return { ok: false, msg: 'That is the energy per particle rather than for all four particles together.' };
       return { ok: false, msg: `${v} MeV equals ${(v / 931.5).toFixed(4)} u of mass; check the difference shown on the balance.` };
     },
-    reward: { log: 'Helium-4: 0.0304 u, 28.3 MeV.', title: 'Binding Energy', body: '28.3 MeV: the energy equivalent of the mass defect. The energy needed to pull a nucleus apart into free protons and neutrons is its binding energy.' }
+    reward: { log: 'Helium-4: 0.0304 u, 28.3 MeV.', title: 'Binding Energy', body: '28.3 MeV: the energy equivalent of the mass defect. The energy needed to pull a nucleus apart into free protons and neutrons is its binding energy.',
+      math: {
+        find: 'the energy that holds a helium-4 nucleus together, in MeV',
+        key: [['u', 'atomic mass unit: $1\\text{ u} = 931.5\\text{ MeV}$'], ['\\text{MeV}', 'million electronvolts, an energy unit sized for nuclei']],
+        steps: [
+          { tex: '\\text{mass defect} = m_{\\text{parts}} - m_{\\text{nucleus}}', say: 'Same as for deuterium: the parts weigh more than the nucleus.' },
+          { tex: '\\text{mass defect} = \\hl{4.031882} - \\hl{4.001506} = 0.030376 \\approx \\hl{0.0304\\text{ u}}', say: 'Two protons and two neutrons, minus the helium-4 nucleus. Round to the 0.0304 u the balance shows.' },
+          { tex: 'E = (\\hl{0.0304\\text{ u}})(\\hl{931.5\\text{ MeV/u}})', say: 'Every 1 u of mass is worth 931.5 MeV of energy.' },
+          { tex: 'E \\approx \\hl{28.3\\text{ MeV}}', say: 'Multiply. The u cancels, leaving MeV.' }
+        ]
+      } }
   },
 
   /* ---------------------------------------------------------------- 4 */

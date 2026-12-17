@@ -23,6 +23,7 @@
  *   when(f, state)  optional: claim only some of the kind's tables
  *   keepAt(f, state) optional: -> (x, y) table units; atoms elsewhere are stripped but not stood up here (another dress shows them)
  */
+import { TEXT_ANISO, sharpCanvas } from '../engine/text-res.js';
 
 const SKIP_WORLDS = new Set(['unit01', 'unit02']);
 const CLAIMS = new Map();
@@ -292,8 +293,7 @@ export function buildSolids(THREE, own, { cap = 160, rodCap = 240, baseY = 0, li
     if (tagTex.has(key)) return tagTex.get(key);
     if (typeof document === 'undefined') return null;
     const cv = document.createElement('canvas');
-    cv.width = 128; cv.height = 128;
-    const x = cv.getContext('2d');
+    const x = sharpCanvas(cv, 128, 128);
     if (!x) return null;
     x.clearRect(0, 0, 128, 128);
     x.font = `700 ${text.length > 2 ? 46 : 64}px Quantico, "JetBrains Mono", monospace`;
@@ -301,6 +301,7 @@ export function buildSolids(THREE, own, { cap = 160, rodCap = 240, baseY = 0, li
     x.lineWidth = 10; x.strokeStyle = 'rgba(12,11,9,0.85)'; x.strokeText(text, 64, 68);
     x.fillStyle = ink; x.fillText(text, 64, 68);
     const tex = own(new THREE.CanvasTexture(cv));
+    tex.anisotropy = TEXT_ANISO;
     tex.colorSpace = THREE.SRGBColorSpace;
     tagTex.set(key, tex);
     return tex;

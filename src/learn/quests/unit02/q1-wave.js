@@ -106,6 +106,25 @@ function timings(t) {
 const ASKED_NM = 625;
 const WORKED_NM = 470;
 
+/**
+ * Frequency from a wavelength in nm, one move per line (`ui/math-explainer.js`): the worked case uses the blue lamp, the reward card
+ * the orange one. Assumes 300 nm < nm < 3000 nm, so the quotient of the front numbers is below 1 and the answer is $\times 10^{14}$.
+ */
+function waveMath(find, nm) {
+  const front = (nm / 100).toFixed(2);
+  const q = 3 / (nm / 100);
+  return {
+    find,
+    steps: [
+      { tex: '\\text{frequency} = \\frac{\\text{speed of light}}{\\text{wavelength}}', say: 'Light travels $3.00 \\times 10^8$ m each second; dividing by the length of one wave counts how many waves fit in that distance.' },
+      { tex: `${nm}\\text{ nm} = ${nm} \\times 10^{-9}\\text{ m} = \\hl{${front} \\times 10^{-7}\\text{ m}}`, say: `The speed is in metres, so convert: 1 nm is $10^{-9}$ m, and writing ${nm} as ${front} raises the power by 2.` },
+      { tex: `\\text{frequency} = \\frac{\\hl{3.00 \\times 10^{8}}}{\\hl{${front} \\times 10^{-7}}}`, say: 'Put the numbers in. Metres on the top and bottom cancel, leaving "each second".' },
+      { tex: `\\text{frequency} = \\frac{\\hl{3.00}}{\\hl{${front}}} \\times 10^{\\hl{8 - (-7)}}`, say: 'Divide the front numbers, and subtract the powers of ten, because dividing powers means subtracting them.' },
+      { tex: `\\text{frequency} = \\hl{${q.toFixed(3)}} \\times 10^{\\hl{15}} = \\hl{${(q * 10).toFixed(2)} \\times 10^{14}}\\text{ each second}`, say: 'Moving the decimal one place right makes the front number 10 times bigger, so the power drops by 1 to keep the value the same.' }
+    ]
+  };
+}
+
 /* ------------------------------------------------------------------
    THE STAGES
    ------------------------------------------------------------------ */
@@ -329,11 +348,7 @@ export const STAGES = [
           { title: 'Frequency From Wavelength', body: 'Each second, light travels $3.00 \\times 10^8$ metres. Divide that distance by the length of one wave, in metres, to find how many waves passed: $\\text{frequency} = \\frac{\\text{speed of light}}{\\text{wavelength}}$.' }
         ],
         body: 'Each second, light travels $3.00 \\times 10^8$ metres. Divide that distance by the length of one wave, in metres, to find how many waves passed: $\\text{frequency} = \\frac{\\text{speed of light}}{\\text{wavelength}}$.',
-        worked: [
-          `A blue lamp: wavelength $${WORKED_NM}\\text{ nm} = ${(WORKED_NM / 100).toFixed(2)} \\times 10^{-7}\\text{ m}$`,
-          `$\\frac{3.00 \\times 10^8\\text{ m/s}}{${(WORKED_NM / 100).toFixed(2)} \\times 10^{-7}\\text{ m}}$`,
-          `$= ${worked.toFixed(2)} \\times 10^{14}$ crests each second`
-        ]
+        worked: waveMath(`how many waves of a blue lamp's ${WORKED_NM} nm light pass each second`, WORKED_NM)
       },
       prompt: 'What is the frequency of the orange lamp\'s light?',
       entry: { id: 'ans', label: 'Frequency', unit: '$\\times 10^{14}$ each second' },
@@ -361,6 +376,7 @@ export const STAGES = [
         log: 'Speed of light divided by wavelength gives frequency.',
         title: 'Speed, Wavelength and Frequency',
         body: `The orange lamp's frequency is $${want.toFixed(2)} \\times 10^{14}$ each second, lower than the blue lamp's. $\\text{wavelength} \\times \\text{frequency}$ is the speed of light for every colour.`,
+        math: waveMath(`how many waves of the orange lamp's ${ASKED_NM} nm light pass each second`, ASKED_NM),
         last: true
       }
     };

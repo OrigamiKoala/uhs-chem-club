@@ -15,14 +15,22 @@
  *     the way is known even with the chevron behind you.
  *
  * The route is a polyline in the scene's own coordinates. The chevron is put
- * on it by projecting the player onto the nearest leg and walking a fixed
- * distance further along, so it never points back the way they came and it
- * always turns the corner before they reach it.
+ * on it by projecting the player onto the nearest leg and walking a distance
+ * further along, so it never points back the way they came. It does not point
+ * along its own leg: it points at a spot further down the route (further the
+ * faster the player moves), so it swings toward the next leg well before the
+ * player reaches the corner instead of turning as they pass it. The plate's
+ * dial follows the same spot.
  */
 
 import * as THREE from "three";
 
-const LEAD = 2.1;          // metres ahead of the player along the route
+const LEAD = 2.1;          // metres ahead of the player along the route, standing still
+const LEAD_TIME = 0.15;    // plus this many seconds of the player's speed
+const LEAD_MAX = 4.5;
+const AIM = 2.5;           // the chevron points at the route this far past itself...
+const AIM_TIME = 1.0;      // ...plus this many seconds of the player's speed
+const AIM_MAX = 16;
 const ARRIVE = 1.4;        // within this of the end, the player has arrived
 const DEPART = 2.6;        // beyond this, a player who wandered off sees the chevron again
 const REROUTE_OFF = 4.0;   // metres off the current polyline before re-routing
@@ -78,6 +86,8 @@ export class GuideArrow {
     this.chip = null;
     this._dir = new THREE.Vector3();
     this._fwd = new THREE.Vector3();
+    this._speed = 0;
+    this._last = null;
   }
 
   /**
@@ -98,6 +108,8 @@ export class GuideArrow {
     this.atTarget = false;
     this._firstUpdate = true;
     this._lastReroute = -Infinity;
+    this._speed = 0;
+    this._last = null;
     scene.add(this.group);
     this.group.visible = true;
     this._ensureChip();
@@ -203,14 +215,35 @@ export class GuideArrow {
     const left = Math.hypot(end.x - cp.x, end.z - cp.z);
     const remaining = offRoute < 4 ? Math.max(left, total - s) : left;
 
-    let p;
-    if (remaining < ARRIVE + LEAD) {
+    // Ground speed, smoothed over about a quarter second, so the lead and the
+    // turn come earlier for a running player than for a walking one.
+    if (this._last) {
+      const dt = time - this._last.t;
+      if (dt > 0 && dt < 0.5) {
+        const v = Math.hypot(cp.x - this._last.x, cp.z - this._last.z) / dt;
+        this._speed += (Math.min(v, 20) - this._speed) * Math.min(1, dt / 0.25);
+      }
+    }
+    this._last = { x: cp.x, z: cp.z, t: time };
+    const lead = Math.min(LEAD_MAX, LEAD + this._speed * LEAD_TIME);
+    const aim = Math.min(AIM_MAX, AIM + this._speed * AIM_TIME);
+
+    let p, q;
+    if (remaining < ARRIVE + lead) {
       // Nearly there: hang the chevron at the end and point it at the target.
       const prev = this.route[this.route.length - 2] || { x: cp.x, z: cp.z };
       const L = Math.hypot(end.x - prev.x, end.z - prev.z) || 1;
       p = { x: end.x, z: end.z, hx: (end.x - prev.x) / L, hz: (end.z - prev.z) / L };
+      q = end;
     } else {
-      p = this._at(Math.min(total, s + LEAD));
+      const sp = Math.min(total, s + lead);
+      p = this._at(sp);
+      // Point at a spot further down the route. On a straight leg that is
+      // straight along it; nearing a corner it swings toward the next leg, and
+      // by the time the chevron sits on the corner it points down the next leg.
+      q = this._at(Math.min(total, sp + aim));
+      const hx = q.x - p.x, hz = q.z - p.z, h = Math.hypot(hx, hz);
+      if (h > 0.05) { p.hx = hx / h; p.hz = hz / h; }
     }
     if (this.hideAtTarget) {
       if (this._firstUpdate) {
@@ -238,10 +271,11 @@ export class GuideArrow {
 
     if (this.chip) {
       this.chip.hidden = Boolean(this.hideAtTarget && this.atTarget);
-      // Bearing of the chevron from where the player is facing.
+      // Bearing of the spot the chevron points at, from where the player is
+      // facing, so the dial turns early too.
       camera.getWorldDirection(this._fwd);
       const fwdYaw = Math.atan2(this._fwd.x, this._fwd.z);
-      const tx = this.group.position.x - cp.x, tz = this.group.position.z - cp.z;
+      const tx = q.x - cp.x, tz = q.z - cp.z;
       const toYaw = Math.atan2(tx, tz);
       let rel = toYaw - fwdYaw;
       while (rel > Math.PI) rel -= Math.PI * 2;

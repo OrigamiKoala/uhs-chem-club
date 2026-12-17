@@ -1,6 +1,7 @@
 /** q1-wave: every figure a stage grades is the planner's, read off the table. */
 export default async function check(q1, { D, TABLE, near, same, holds, rig }) {
   const OPT = await import('../../../src/learn/table/kits/optics.js');
+  const { mathText } = await import('../../../src/ui/math-explainer.js');
   const { start, end } = rig(q1);
   const ref = (t, id) => OPT.waveRead(t, id);
   // 1. the spare lamp on the dial the solution leaves it at makes more crests a second than Beacon 1; the dial it starts at does not
@@ -71,7 +72,7 @@ export default async function check(q1, { D, TABLE, near, same, holds, rig }) {
     same(read.nm, q1.ASKED_NM, 'unit02/q1-wave stage 5 (the lamp on the screen)');
     near(Number(q1.SOLUTIONS[4][0].type.value), D.nmToHz(q1.ASKED_NM) / 1e14, 0.02, 'unit02/q1-wave stage 5 (the typed frequency)');
     holds(t.fixtures.s.props.rate === false, 'unit02/q1-wave stage 5: the screen prints the frequency that is asked for');
-    const worked = q1.STAGES[4].briefing.worked.join(' ');
+    const worked = mathText(q1.STAGES[4].briefing.worked);
     holds(!worked.includes(String(q1.ASKED_NM)) && !worked.includes((D.nmToHz(q1.ASKED_NM) / 1e14).toFixed(2)), 'unit02/q1-wave stage 5: the worked case carries this bench\'s own numbers');
     const dial = start(0).fixtures.l.props.settings;
     holds(!dial.includes(q1.ASKED_NM) && !dial.includes(q1.WORKED_NM), 'unit02/q1-wave stage 5: a lamp whose frequency stage 1 printed');

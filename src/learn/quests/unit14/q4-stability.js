@@ -217,7 +217,16 @@ export const STAGES = [
     briefing: {
       speaker: SPEAKER,
       body: 'A nucleus\'s neutron-to-proton ratio is its number of neutrons divided by its number of protons.',
-      worked: ['Iron-56: $26$ protons, $56 - 26 = 30$ neutrons', '$\\frac{30}{26} = 1.15$ neutrons per proton']
+      worked: {
+        find: 'the neutron-to-proton ratio of iron-56',
+        key: [['A', 'mass number: protons + neutrons'], ['Z', 'protons'], ['N', 'neutrons']],
+        steps: [
+          { tex: 'N = A - Z', say: 'The mass number counts protons and neutrons together, so take away the protons to leave the neutrons.' },
+          { tex: 'N = \\hl{56} - \\hl{26} = \\hl{30}', say: 'Iron-56 has mass number 56 and 26 protons.' },
+          { tex: '\\frac{N}{Z} = \\frac{\\hl{30}}{\\hl{26}}', say: 'The ratio puts neutrons on top and protons on the bottom.' },
+          { tex: '\\frac{N}{Z} \\approx \\hl{1.15}', say: 'Divide: 1.15 neutrons for every proton.' }
+        ]
+      }
     },
     prompt: 'What is the neutron-to-proton ratio of stable gold-197?',
     widget,
@@ -239,7 +248,17 @@ export const STAGES = [
       if (v > 50) return { ok: false, msg: `${v} is the number of neutrons, not the ratio.` };
       return { ok: false, msg: `A ratio of ${v} with 79 protons would mean ${Math.round(v * 79)} neutrons.` };
     },
-    reward: { log: 'Gold-197: 118 neutrons for 79 protons, 1.49.', title: 'Neutron-to-Proton Ratio', body: '$1.49$ ($\\frac{118\\text{ neutrons}}{79\\text{ protons}}$). Heavy stable nuclei hold roughly one and a half neutrons for every proton.' }
+    reward: { log: 'Gold-197: 118 neutrons for 79 protons, 1.49.', title: 'Neutron-to-Proton Ratio', body: '$1.49$ ($\\frac{118\\text{ neutrons}}{79\\text{ protons}}$). Heavy stable nuclei hold roughly one and a half neutrons for every proton.',
+      math: {
+        find: 'the neutron-to-proton ratio of gold-197',
+        key: [['A', 'mass number: protons + neutrons'], ['Z', 'protons'], ['N', 'neutrons']],
+        steps: [
+          { tex: 'N = A - Z', say: 'Neutrons are the mass number less the protons, as for iron.' },
+          { tex: 'N = \\hl{197} - \\hl{79} = \\hl{118}', say: 'Gold-197 has mass number 197 and 79 protons.' },
+          { tex: '\\frac{N}{Z} = \\frac{\\hl{118}}{\\hl{79}}', say: 'The ratio puts neutrons on top and protons on the bottom.' },
+          { tex: '\\frac{N}{Z} \\approx \\hl{1.49}', say: 'Divide: 1.49 neutrons for every proton.' }
+        ]
+      } }
   }
 ];
 

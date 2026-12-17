@@ -422,7 +422,7 @@ class Stage {
       const modal = document.getElementById("modal-container");
       if (modal && !modal.classList.contains("hidden")) return;
 
-      if (e.repeat) return;
+      if (e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
       if (e.key === "x" || e.key === "X" || e.code === "KeyX") {
         handleKeyX();
       }

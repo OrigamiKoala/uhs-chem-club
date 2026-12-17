@@ -60,6 +60,7 @@ const MOD = await import('../src/learn/engine/mo.js');
 const GAS = await import('../src/learn/engine/gasdata.js');
 const TABLE = await import('../src/learn/table/model.js');
 const { stripMath } = await import('../src/ui/math.js');
+const { mathText } = await import('../src/ui/math-explainer.js');
 
 /**
  * Sentence count, done in a way that survives chemistry.
@@ -2147,7 +2148,7 @@ if (failures === copyFailures) ok('copy is emoji-free and within length');
     {
       const t = end(4);
       near(t.fixtures.ionic.dials.value.value, VSEPR.ionicPercent('HCl'), 2, 'unit03/q7-polarity stage 5 (percent ionic character of H-Cl)');
-      const worked = (q7.STAGES[4].briefing?.worked || []).join(' ');
+      const worked = mathText(q7.STAGES[4].briefing?.worked);
       holds(worked && !/1\.08|6\.10|\b18\b/.test(worked), 'unit03/q7-polarity stage 5: the worked case in the briefing carries this bench\'s own numbers');
     }
     // The shapes the reward cards stand up are real rig molecules.
@@ -2287,7 +2288,7 @@ if (failures === copyFailures) ok('copy is emoji-free and within length');
       same(MO.readOf(t, 'a').bondOrder, 0, 'unit03/q9-orbitals stage 6 (the bond order of He2)');
       same(t.fixtures.bo.dials.n.value, 0, 'unit03/q9-orbitals stage 6 (the dial)');
       holds(start(5).fixtures.bo.dials.n.value !== 0, 'unit03/q9-orbitals stage 6: the dial starts on the answer');
-      holds(!/He/.test((q9.STAGES[5].briefing?.worked || []).join(' ')), 'unit03/q9-orbitals stage 6: the worked case is this bench\'s own molecule');
+      holds(!/He/.test(mathText(q9.STAGES[5].briefing?.worked)), 'unit03/q9-orbitals stage 6: the worked case is this bench\'s own molecule');
     }
     // 7. the magnet reads the REAL molecule; the solution's rack agrees with it, and a rack of pairs would not
     {
@@ -3792,6 +3793,29 @@ if (failures === copyFailures) ok('copy is emoji-free and within length');
     }
   }
   if (failures === before) ok('Kettle: every declared dish is a real sample and every graded answer (the molecule three samples share, the layers a shake leaves, what a pan weighs loose and joined, the molecules two heaps make and the heap that gives out, the oxygen\'s share of a hundred parts, the molecule that weighs three to eight, each sample\'s recipe, the shipments against their label, the golem\'s heaps and drums) agrees with the planners and the listed masses');
+}
+
+// Bench text sharpness: every canvas painted onto the 3D bench (the mat, card faces, plaques, dial readouts, kit tags) carries
+// TEXT_RES pixels per layout unit (`src/learn/engine/text-res.js`). Painted at layout size, letters smear on the slanted table.
+{
+  const before = failures;
+  const holds = (c, what) => { if (!c) fail(what); };
+  const tr = readFileSync('src/learn/engine/text-res.js', 'utf8');
+  holds(Number((tr.match(/export const TEXT_RES = touchPrimary\(\) \? [\d.]+ : ([\d.]+);/) || [])[1]) >= 2, 'bench text: TEXT_RES on a desktop is at least 2');
+  holds(Number((tr.match(/export const TEXT_ANISO = (\d+);/) || [])[1]) >= 8, 'bench text: TEXT_ANISO is at least 8');
+  const files = ['src/learn/engine/bench3d.js', 'src/learn/engine/table3d.js', 'src/learn/engine/vessel3d.js', 'src/learn/table/solids.js',
+    ...readdirSync('src/learn/table/kits').filter(f => f.endsWith('.js')).map(f => `src/learn/table/kits/${f}`)];
+  let n = 0;
+  for (const f of files) {
+    const src = readFileSync(f, 'utf8');
+    if (!src.includes('CanvasTexture(')) continue;
+    n++;
+    // A canvas that becomes a bench texture is sized through TEXT_RES (or sharpCanvas), never to bare pixels.
+    const bare = src.split('\n').filter(l => /\.width = (\d+|[A-Za-z]+|Math\.round\([^)]*\));/.test(l) && /cv|canvas|cvs|Canvas/i.test(l) && !/TEXT_RES/.test(l));
+    holds(!bare.length, `bench text: ${f} sizes a texture canvas without TEXT_RES: ${bare[0]?.trim()}`);
+    holds(!/anisotropy = 4\b/.test(src), `bench text: ${f} holds a bench texture to 4x anisotropy`);
+  }
+  if (failures === before) ok(`bench text: all ${n} bench files that paint textures paint them at TEXT_RES`);
 }
 
 if (warnings) console.log(`\n${warnings} copy warning(s): reward cards over 45 words.`);

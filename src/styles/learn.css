@@ -3959,9 +3959,29 @@ body.bench-deployed .modal-container.modal-fullscreen-practice .modal-card {
 
 .lq-brief-text { margin: 0 0 0.9rem; font-size: var(--fs-body-sm); line-height: 1.5; color: var(--text-bright); overflow-wrap: break-word; }
 /* A worked case under a briefing: the steps of one calculation, one line each, on a recessed plate. */
-.lq-brief-worked { margin: 0 0 0.9rem; padding: 0.55rem 0.7rem 0.55rem 2rem; max-width: 100%; overflow-x: auto; overflow-wrap: break-word; background: var(--plate-100); border: 1px solid var(--plate-500); font-family: var(--font-mono); font-size: var(--fs-detail); line-height: 1.55; color: var(--text-bright); }
-.lq-brief-worked li { margin: 0; min-width: 0; overflow-wrap: break-word; }
-.lq-brief-worked li + li { margin-top: 0.3rem; }
+/* ---- Math explainer (`ui/math-explainer.js`): a worked calculation, one line at a time ----
+   The newest line is bright with its changed part lit amber; the lines before it dim so the eye lands on what is new. */
+.lq-mathx { margin: 0 0 0.9rem; max-width: 100%; min-width: 0; background: var(--plate-100); border: 1px solid var(--plate-500); }
+.lq-reward .lq-mathx { margin: 10px 0 0; }
+.lq-mathx-find { margin: 0; padding: 0.5rem 0.7rem; border-bottom: 1px solid var(--plate-500); font-size: var(--fs-detail); line-height: 1.45; color: var(--text-bright); }
+.lq-mathx-tag { margin-right: 0.45rem; font-family: var(--font-display); font-size: var(--fs-small); letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); }
+.lq-mathx-key { display: flex; flex-wrap: wrap; gap: 0.2rem 1rem; margin: 0; padding: 0.4rem 0.7rem; border-bottom: 1px solid var(--plate-500); font-size: var(--fs-small); color: var(--text-muted); }
+.lq-mathx-key > div { display: flex; gap: 0.35rem; align-items: baseline; min-width: 0; }
+.lq-mathx-key dt { margin: 0; color: var(--text-bright); }
+.lq-mathx-key dd { margin: 0; }
+.lq-mathx-steps { list-style: none; margin: 0; padding: 0.3rem 0.7rem; max-width: 100%; overflow-x: auto; }
+.lq-mathx-step { margin: 0; padding: 0.25rem 0; min-width: 0; opacity: 0.55; }
+.lq-mathx-step + .lq-mathx-step { border-top: 1px solid var(--plate-400, var(--plate-500)); }
+.lq-mathx-step.is-new { opacity: 1; }
+.lq-mathx-eq { max-width: 100%; overflow-x: auto; color: var(--text-bright); }
+.lq-mathx-eq .katex-display { margin: 0.15em 0; }
+.lq-mathx-say { margin: 0 0 0.15rem; font-size: var(--fs-small); line-height: 1.4; color: var(--text-primary); }
+.lq-mathx-keys { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; padding: 0.4rem 0.7rem; border-top: 1px solid var(--plate-500); }
+.lq-mathx-count { font-family: var(--font-mono); font-size: var(--fs-small); color: var(--text-muted); }
+@media (prefers-reduced-motion: no-preference) {
+  .lq-mathx-step.is-new { animation: lq-mathx-in 0.25s ease-out; }
+}
+@keyframes lq-mathx-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 .lq-story { display: block; margin: 0 0 0.3rem; font-size: var(--fs-small); line-height: 1.4; font-style: italic; color: var(--accent-amber); }
 .learn-quest-overworld .lq-story { margin: 0 0 0.2rem !important; font-size: var(--fs-small) !important; line-height: 1.35 !important; }
 
@@ -4804,9 +4824,10 @@ body.bench-deployed .modal-container.modal-fullscreen-practice .modal-card {
 .lq-tmsg .lq-hints:empty { display: none; }
 .lq-tmsg .lq-hint { margin: 0 !important; font-size: var(--fs-small) !important; line-height: 1.35 !important; }
 .lq-tmsg .lq-reward-body { margin: 0 !important; font-size: var(--fs-detail); line-height: 1.45; }
-.lq-brief-worked sup, .lq-tour-text sup, .lq-brief-text sup, .lq-reward-body sup { font-size: 0.72em; vertical-align: super; line-height: 0; }
-.lq-brief-worked sub, .lq-tour-text sub, .lq-brief-text sub, .lq-reward-body sub { font-size: 0.72em; vertical-align: sub; line-height: 0; }
+.lq-mathx sup, .lq-tour-text sup, .lq-brief-text sup, .lq-reward-body sup { font-size: 0.72em; vertical-align: super; line-height: 0; }
+.lq-mathx sub, .lq-tour-text sub, .lq-brief-text sub, .lq-reward-body sub { font-size: 0.72em; vertical-align: sub; line-height: 0; }
 .lq-tmsg:has(.lq-model) { max-height: min(500px, 64vh); }
+.lq-tmsg:has(.lq-mathx) { max-height: min(520px, 66vh); }
 .lq-tmsg .lq-model { margin-top: 4px; }
 .lq-tmsg .lq-model-view { height: 200px; }
 
@@ -5019,7 +5040,7 @@ body.bench-leaning .toast-container {
 }
 
 .lq-tour-card:has(.lq-concept),
-.lq-tour-card:has(.lq-brief-worked) {
+.lq-tour-card:has(.lq-mathx) {
   width: min(380px, calc(100vw - 24px));
 }
 

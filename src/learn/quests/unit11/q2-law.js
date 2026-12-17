@@ -246,11 +246,16 @@ export const STAGES = [
     briefing: {
       speaker: SPEAKER,
       body: 'Plug any row from the log into the rate law to solve for $k$ (use the calculator if helpful). Its units, $\\text{L}^2/(\\text{mol}^2\\cdot\\text{s})$, make the rate come out in $\\text{mol}/(\\text{L}\\cdot\\text{s})$.',
-      worked: [
-        'Example: $\\text{rate} = 0.020 = k \\times 0.10 \\times 0.20^2$',
-        '$0.10 \\times 0.04 = 0.0040$',
-        '$k = \\frac{0.020}{0.0040} = 5.0$'
-      ]
+      worked: {
+        find: '$k$ in another reaction, where one row gives $0.020 = k \\times 0.10 \\times 0.20^2$',
+        steps: [
+          { tex: '0.020 = k \\times 0.10 \\times 0.20^2', say: 'One row of the log gives every number in the rate law except $k$.' },
+          { tex: '0.020 = k \\times 0.10 \\times \\hl{0.040}', say: 'Square first: $0.20 \\times 0.20 = 0.040$.' },
+          { tex: '0.020 = k \\times \\hl{0.0040}', say: 'Multiply the numbers beside $k$: $0.10 \\times 0.040 = 0.0040$.' },
+          { tex: '\\frac{0.020}{\\hl{0.0040}} = \\frac{k \\times 0.0040}{\\hl{0.0040}}', say: 'To get $k$ alone, divide both sides by 0.0040; on the right it cancels.' },
+          { tex: 'k = \\hl{5.0}', say: 'Divide: 0.020 is 5 times 0.0040.' }
+        ]
+      }
     },
     prompt: 'What is the rate constant $k$ for this reaction?',
     entry: { id: 'k', label: 'Rate constant $k$', unit: '$\\text{L}^2/(\\text{mol}^2\\cdot\\text{s})$' },
@@ -287,7 +292,16 @@ export const STAGES = [
     reward: {
       log: 'Rate constant $k = 2.0\\text{ L}^2/(\\text{mol}^2\\cdot\\text{s})$.',
       title: 'Rate Constant $k$',
-      body: 'Row 1 gives $k = \\frac{0.0020}{0.10^2 \\times 0.10} = 2.0\\text{ L}^2/(\\text{mol}^2\\cdot\\text{s})$. Row 2 gives the exact same $k$.'
+      body: 'Row 1 gives $k = 2.0\\text{ L}^2/(\\text{mol}^2\\cdot\\text{s})$, and row 2 gives the exact same $k$.',
+      math: {
+        find: 'the rate constant $k$ from row 1 of the log',
+        steps: [
+          { tex: '\\text{rate} = k[\\ce{NO}]^2[\\ce{O2}]', say: 'Start from the rate law you found.' },
+          { tex: '\\hl{0.0020} = k \\times \\hl{0.10}^2 \\times \\hl{0.10}', say: 'Put in row 1: the rate and both concentrations.' },
+          { tex: '0.0020 = k \\times \\hl{0.0010}', say: 'Square, then multiply: $0.010 \\times 0.10 = 0.0010$.' },
+          { tex: 'k = \\frac{0.0020}{\\hl{0.0010}} = \\hl{2.0\\text{ L}^2/(\\text{mol}^2\\cdot\\text{s})}', say: 'Divide both sides by 0.0010 to get $k$ alone.' }
+        ]
+      }
     }
   },
 

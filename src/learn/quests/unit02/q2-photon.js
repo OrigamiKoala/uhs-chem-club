@@ -76,6 +76,27 @@ const H = 6.6e-34;
 const ASKED = { hz14: 7.5, metal: 'Na', nm: 400, work: 3.7 };
 const WORKED = { hz14: 6.0, metal: 'cesium', work: 3.4 };
 
+/**
+ * A freed electron's kinetic energy, one move per line (`ui/math-explainer.js`): the worked case on cesium, the reward card on sodium.
+ * Holds while $6.6 \times$ the frequency's front number is between 10 and 100, so the product is written $\times 10^{-19}$.
+ */
+function photonMath(find, { hz14, work }) {
+  const prod = 6.6 * hz14;
+  const e = Number((prod / 10).toFixed(1));
+  return {
+    find,
+    key: [['h', 'Planck\'s constant, $6.6 \\times 10^{-34}\\text{ J}\\cdot\\text{s}$'], ['W', 'work function: the energy it takes to free an electron']],
+    steps: [
+      { tex: 'E_{\\text{photon}} = h \\times \\text{frequency}', say: 'Each photon carries an amount of energy set by its frequency.' },
+      { tex: `E_{\\text{photon}} = (\\hl{6.6 \\times 10^{-34}}) \\times (\\hl{${hz14.toFixed(1)} \\times 10^{14}})`, say: 'Put in Planck\'s constant and the light\'s frequency.' },
+      { tex: `E_{\\text{photon}} = (\\hl{6.6 \\times ${hz14.toFixed(1)}}) \\times 10^{\\hl{-34 + 14}} = \\hl{${prod.toFixed(1)}} \\times 10^{\\hl{-20}}`, say: 'Multiply the front numbers, and add the powers of ten, because multiplying powers means adding them.' },
+      { tex: `E_{\\text{photon}} = ${prod.toFixed(1)} \\times 10^{-20} = \\hl{${(prod / 10).toFixed(2)} \\times 10^{-19}} \\approx \\hl{${e.toFixed(1)} \\times 10^{-19}\\text{ J}}`, say: `Writing ${prod.toFixed(1)} as ${(prod / 10).toFixed(2)} moves the decimal one place left, so the power rises by 1. Then round to two figures.` },
+      { tex: `KE_{\\text{electron}} = E_{\\text{photon}} - W = (\\hl{${e.toFixed(1)}} - \\hl{${work.toFixed(1)}}) \\times 10^{-19}\\text{ J}`, say: 'Freeing the electron uses up the work function, and the electron keeps the rest. Both are counted in $10^{-19}$ J, so subtract the front numbers.' },
+      { tex: `KE_{\\text{electron}} = \\hl{${(e - work).toFixed(1)} \\times 10^{-19}\\text{ J}}`, say: 'Subtract.' }
+    ]
+  };
+}
+
 /** Every key on this bench says what it does on its cap, so none carries a legend. */
 export function toolNoteFor() { return null; }
 
@@ -344,7 +365,6 @@ export const STAGES = [
     const cell = photocell('cell', 'Photocell', { x: 44, y: 24 }, { lamp: true, brightness: 3, size: { w: 84, h: 44 } });
     const photon = H * ASKED.hz14 * 1e14 / 1e-19;
     const want = photon - ASKED.work;
-    const workedPhoton = H * WORKED.hz14 * 1e14 / 1e-19;
     const data = plaque('data', 'Violet light on sodium', { x: 114, y: 38 }, [
       `Frequency: $${ASKED.hz14.toFixed(1)} \\times 10^{14}$ each second`,
       'Planck\'s constant: $h = 6.6 \\times 10^{-34}\\text{ J}\\cdot\\text{s}$',
@@ -355,11 +375,7 @@ export const STAGES = [
       briefing: {
         speaker: SPEAKER,
         body: 'A photon\'s energy is $E_{\\text{photon}} = h \\times \\text{frequency}$, in joules (J), where $h$ is Planck\'s constant, $6.6 \\times 10^{-34}\\text{ J}\\cdot\\text{s}$. The freed electron keeps what is left after the work function $W$ as kinetic energy (energy of motion): $KE_{\\text{electron}} = E_{\\text{photon}} - W$.',
-        worked: [
-          `Light of $${WORKED.hz14.toFixed(1)} \\times 10^{14}\\text{ s}^{-1}$ on ${WORKED.metal} ($W = ${WORKED.work.toFixed(1)} \\times 10^{-19}\\text{ J}$)`,
-          `$E_{\\text{photon}} = 6.6 \\times 10^{-34} \\times ${WORKED.hz14.toFixed(1)} \\times 10^{14} = ${workedPhoton.toFixed(1)} \\times 10^{-19}\\text{ J}$`,
-          `$KE_{\\text{electron}} = ${workedPhoton.toFixed(1)} - ${WORKED.work.toFixed(1)} = ${(Number(workedPhoton.toFixed(1)) - WORKED.work).toFixed(1)} \\times 10^{-19}\\text{ J}$`
-        ]
+        worked: photonMath(`an electron's kinetic energy when ${WORKED.metal} meets $${WORKED.hz14.toFixed(1)} \\times 10^{14}$ waves each second`, WORKED)
       },
       prompt: 'How much kinetic energy does the fastest electron leave the sodium plate with?',
       entry: { id: 'ans', label: 'Kinetic energy', unit: '$\\times 10^{-19}\\text{ J}$' },
@@ -389,6 +405,7 @@ export const STAGES = [
         log: 'Photon energy minus work function is the electron\'s kinetic energy.',
         title: 'Photon Energy',
         body: `One violet photon carries $${photon.toFixed(1)} \\times 10^{-19}\\text{ J}$. Sodium's work function takes $${ASKED.work.toFixed(1)} \\times 10^{-19}\\text{ J}$ of it, and the electron keeps $${want.toFixed(1)} \\times 10^{-19}\\text{ J}$ as kinetic energy.`,
+        math: photonMath('the kinetic energy of the fastest electron leaving the sodium plate', ASKED),
         last: true
       }
     };

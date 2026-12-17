@@ -78,6 +78,6 @@ export const npcModel = id => NPC_MODELS.find(m => m.id === id) || null;
  * the clip files and fails if they drift.
  */
 export const NPC_STRIDE = Object.freeze({
-  m: { walk: [0.489, 0.990], walkSlow: [0.033, 0.586] },
-  f: { walk: [0.048, 0.541], walkSlow: [0.044, 0.585] }
+  m: { walk: [0.489, 0.990], walkSlow: [0.060, 0.554] },
+  f: { walk: [0.048, 0.541], walkSlow: [0.070, 0.558] }
 });

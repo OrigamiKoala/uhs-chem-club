@@ -22,7 +22,7 @@ import { createRunner, stateFromScript, entryNumber } from '../../engine/stageru
 import { remember, recall } from '../../engine/predict.js';
 import { pansTable, note, tag, pieceIn, dialValue } from '../../table/kits/pans.js';
 import { vesselFixture, rigParts, tile, rigRead, vslRead } from '../../table/kits/pans-ratio.js';
-import { K_SYSTEMS, readingsAgree, fmtNum, kSlips } from '../../engine/eqdata.js';
+import { K_SYSTEMS, readingsAgree, fmtNum, kSlips, iceAmounts } from '../../engine/eqdata.js';
 import { clipFixture } from '../../table/kits/pans-clips.js';
 import { choiceFixture, pickColumns } from '../../table/kits/pans-choice.js';
 import { meetFixture } from '../../table/kits/pans-meet.js';
@@ -61,6 +61,8 @@ const BUT_PANS = [{ start: { butane: 1.2 } }, { start: { isobutane: 1.8 } }, { s
 const HI_PANS = [{ start: { H2: 1, I2: 1 } }, { start: { HI: 1 } }, { start: { H2: 0.6, I2: 1.4, HI: 0.5 } }];
 const CA_PANS = [{ start: { CaCO3: 1, CaO: 0 } }, { start: { CaCO3: 0.6, CaO: 0.4 } }, { start: { CaCO3: 0.2, CaO: 0.8 } }];
 const NO_PAN = [{ start: { NO2: 0.736 } }];
+/** The pressures that vessel settles to, as the bench draws them: the reward card's math explainer reads them (stage 5). */
+const NO_EQ = iceAmounts(NO.species, NO_PAN[0].start, NO.K).amounts;
 /** Four vessels of Reactant ⇌ Product that begin with 1.00 mol/L of Reactant alone; only K differs. */
 const K_BIG = [0.7, 2e5, 6e-4, 5];
 const K_SMALL = [7e4, 0.3, 3e-6, 4];
@@ -236,10 +238,17 @@ export const STAGES = [
     briefing: {
       speaker: 'Vess',
       body: '$K$ is products over reactants, with each substance raised to its equation coefficient. Gas pressures work the same way as concentrations.',
-      worked: [
-        'For $\\ce{H2 + I2 <=> 2 HI}$ with $[\\ce{H2}] = 0.21\\text{ M}$, $[\\ce{I2}] = 0.21\\text{ M}$, $[\\ce{HI}] = 1.54\\text{ M}$:',
-        '$K = \\frac{[\\ce{HI}]^2}{[\\ce{H2}][\\ce{I2}]} = \\frac{1.54^2}{0.21 \\times 0.21} = 54$'
-      ]
+      worked: {
+        find: '$K$ for $\\ce{H2 + I2 <=> 2 HI}$ with 0.21 M $\\ce{H2}$, 0.21 M $\\ce{I2}$ and 1.54 M $\\ce{HI}$',
+        key: [['[\\ce{HI}]', 'concentration of $\\ce{HI}$ at equilibrium, in M']],
+        steps: [
+          { tex: 'K = \\frac{[\\text{products}]}{[\\text{reactants}]}', say: '$K$ is products over reactants, each raised to the power of its number in the equation.' },
+          { tex: 'K = \\frac{[\\ce{HI}]^{\\hl{2}}}{[\\ce{H2}]^{\\hl{1}}\\,[\\ce{I2}]^{\\hl{1}}}', say: 'The equation makes 2 $\\ce{HI}$, so its concentration is squared. A power of 1 is usually not written.' },
+          { tex: 'K = \\frac{\\hl{1.54}^2}{\\hl{0.21} \\times \\hl{0.21}}', say: 'Put in the concentrations.' },
+          { tex: 'K = \\frac{\\hl{2.37}}{\\hl{0.0441}}', say: 'Square the top and multiply out the bottom.' },
+          { tex: 'K \\approx \\hl{54}', say: 'Divide.' }
+        ]
+      }
     },
     prompt: 'What is $K$ for this vessel, rounded to two significant figures?',
     widget,
@@ -268,7 +277,17 @@ export const STAGES = [
     reward: {
       log: '$K$ for $\\ce{2 NO2 <=> N2O4}$ came from the bars.',
       title: '$K$ From a Vessel',
-      body: `Using the equilibrium pressures with 2 as the exponent for $[\\ce{NO2}]$ gives $K = ${fmtNum(NO.K, 2)}$. No matter the initial concentrations, the reaction will always reach the same $K$ at equilibrium.`
+      body: `Using the equilibrium pressures with 2 as the exponent for $[\\ce{NO2}]$ gives $K = ${fmtNum(NO.K, 2)}$. No matter the initial concentrations, the reaction will always reach the same $K$ at equilibrium.`,
+      math: {
+        find: '$K$ for $\\ce{2 NO2 <=> N2O4}$ from the vessel at equilibrium',
+        key: [['P', 'pressure at equilibrium, in atm']],
+        steps: [
+          { tex: 'K = \\frac{P_{\\ce{N2O4}}}{P_{\\ce{NO2}}^{\\,2}}', say: '$\\ce{N2O4}$ is the product, so it goes on top; the 2 in front of $\\ce{NO2}$ becomes its power.' },
+          { tex: `K = \\frac{\\hl{${NO_EQ.N2O4.toFixed(3)}}}{\\hl{${NO_EQ.NO2.toFixed(3)}}^2}`, say: 'Put in the pressures read from the bars.' },
+          { tex: `K = \\frac{${NO_EQ.N2O4.toFixed(3)}}{\\hl{${(NO_EQ.NO2 ** 2).toFixed(4)}}}`, say: `Square the bottom first: $${NO_EQ.NO2.toFixed(3)} \\times ${NO_EQ.NO2.toFixed(3)} = ${(NO_EQ.NO2 ** 2).toFixed(4)}$.` },
+          { tex: `K = \\hl{${fmtNum(NO_EQ.N2O4 / NO_EQ.NO2 ** 2, 2)}}`, say: 'Divide, and round to two significant figures.' }
+        ]
+      }
     }
   },
 

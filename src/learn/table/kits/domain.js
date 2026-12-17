@@ -34,6 +34,7 @@ import {
   LIGAR_SKIN, buildHubBall, buildArmBall, buildBalloonLobe, buildProtractor, buildEnamelTile, buildProbe, buildToolCap, ligarDeck
 } from '../../engine/ligar-props.js';
 import { buildOrbitalPiece3D, buildMixer3D, SEAT_FLOAT } from '../../engine/orbital-props.js';
+import { TEXT_RES, TEXT_ANISO } from '../../engine/text-res.js';
 
 export const DOMAIN_KIT_ID = 'domain';
 
@@ -148,8 +149,9 @@ function rotatedDir(v, yaw, tilt) {
 function drawAngleBadgeCanvas(canvas, text) {
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
-  const w = canvas.width;
-  const h = canvas.height;
+  ctx.setTransform(TEXT_RES, 0, 0, TEXT_RES, 0, 0);
+  const w = canvas.width / TEXT_RES;
+  const h = canvas.height / TEXT_RES;
   ctx.clearRect(0, 0, w, h);
   ctx.fillStyle = 'rgba(14, 13, 10, 0.92)';
   ctx.fillRect(4, 4, w - 8, h - 8);
@@ -189,10 +191,11 @@ function buildHubAngle3D(f, state, c) {
   let lastText = '';
   if (typeof document !== 'undefined') {
     spriteCanvas = document.createElement('canvas');
-    spriteCanvas.width = 200;
-    spriteCanvas.height = 84;
+    spriteCanvas.width = 200 * TEXT_RES;
+    spriteCanvas.height = 84 * TEXT_RES;
     spriteTex = new THREE.CanvasTexture(spriteCanvas);
     spriteTex.colorSpace = THREE.SRGBColorSpace;
+    spriteTex.anisotropy = TEXT_ANISO;
     const spMat = c.own(new THREE.SpriteMaterial({ map: spriteTex, transparent: true, depthTest: false, depthWrite: false }));
     sprite = new THREE.Sprite(spMat);
     sprite.renderOrder = 20;

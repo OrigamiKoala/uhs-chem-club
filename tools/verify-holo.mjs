@@ -44,7 +44,7 @@ if (/onToggleHolo\s*\(/.test(fps) || /this\.onCloseHolo\s*\(/.test(fps)) {
 const stage = read('../src/three/stage.js');
 const xListeners = (stage.match(/e\.code === "KeyX"|e\.key === "x"/g) || []).length;
 if (xListeners === 0) fail('stage.js no longer listens for the hologram key at all');
-if (!/if \(e\.repeat\) return;/.test(stage)) {
+if (!/if\s*\(\s*e\.repeat\b(?:\s*\|\|[^&)]*)?\)\s*return;/.test(stage)) {
   fail('stage.js does not ignore auto-repeat — holding X would strobe the board');
 }
 for (const fn of ['toggleAnyHolo', 'toggleClubHolo', 'toggleStarmapHolo']) {

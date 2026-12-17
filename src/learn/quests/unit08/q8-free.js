@@ -192,13 +192,17 @@ export const STAGES = [
     briefing: {
       speaker: 'Vess',
       body: '$\\Delta G^\\circ$ and $K$ are linked by $K = e^{-\\Delta G^\\circ / RT}$ (written $\\exp(-\\Delta G^\\circ / RT)$, where $\\exp(x)$ means $e^x$). Use $\\exp(x)$ on the calculator with $R = 8.314\\text{ J/(mol}\\cdot\\text{K)}$ and $\\Delta G^\\circ$ in J/mol.',
-      worked: [
-        'For $\\Delta G^\\circ = -5.0\\text{ kJ/mol}$ at 298 K:',
-        '$-\\Delta G^\\circ = 5000\\text{ J/mol}$',
-        '$RT = 8.314 \\times 298 = 2478\\text{ J/mol}$',
-        '$\\frac{5000}{2478} = 2.02$',
-        '$K = e^{2.02} = \\exp(2.02) = 7.5$'
-      ]
+      worked: {
+        find: '$K$ at 298 K when $\\Delta G^\\circ = -5.0\\text{ kJ/mol}$',
+        key: [['R', 'gas constant, $8.314\\text{ J/(mol}\\cdot\\text{K)}$'], ['T', 'temperature, in K'], ['e^{x}', '$e$ (about 2.718) raised to $x$: the exp key']],
+        steps: [
+          { tex: 'K = e^{-\\Delta G^\\circ / RT}', say: 'Start from the rule that links $\\Delta G^\\circ$ to $K$.' },
+          { tex: '\\Delta G^\\circ = -5.0\\text{ kJ/mol} = \\hl{-5000\\text{ J/mol}}', say: '$R$ is in joules, so turn kJ into J by multiplying by 1000.' },
+          { tex: 'RT = (\\hl{8.314})(\\hl{298}) = \\hl{2478\\text{ J/mol}}', say: 'Work out the bottom of the power on its own.' },
+          { tex: '-\\frac{\\Delta G^\\circ}{RT} = -\\frac{\\hl{-5000}}{\\hl{2478}} = \\hl{+2.02}', say: 'The two minus signs cancel, so the power is positive.' },
+          { tex: 'K = e^{\\hl{2.02}} \\approx \\hl{7.5}', say: 'Raise $e$ to that power with the calculator\'s exp key.' }
+        ]
+      }
     },
     prompt: `What is $K$ when $\\Delta G^\\circ = ${DG_TYPED}.0\\text{ kJ/mol}$ at ${T_BENCH} K?`,
     entry: { id: 'k', label: '$K$', unit: '' },
@@ -229,7 +233,18 @@ export const STAGES = [
     reward: {
       log: '$K$ came from $\\Delta G^\\circ$ with $K = \\exp\\!\\left(-\\frac{\\Delta G^\\circ}{RT}\\right)$.',
       title: '$\\Delta G^\\circ$ and $K$',
-      body: '$K$ is 57. $\\Delta G^\\circ = 0$ gives $K = 1$, and every $-5.7\\text{ kJ/mol}$ makes $K$ ten times larger.'
+      body: '$K$ is 57. $\\Delta G^\\circ = 0$ gives $K = 1$, and every $-5.7\\text{ kJ/mol}$ makes $K$ ten times larger.',
+      math: {
+        find: '$K$ at 298 K when $\\Delta G^\\circ = -10.0\\text{ kJ/mol}$',
+        key: [['R', 'gas constant, $8.314\\text{ J/(mol}\\cdot\\text{K)}$'], ['T', 'temperature, in K'], ['e^{x}', '$e$ (about 2.718) raised to $x$: the exp key']],
+        steps: [
+          { tex: 'K = e^{-\\Delta G^\\circ / RT}', say: 'Same rule as the example.' },
+          { tex: '\\Delta G^\\circ = -10.0\\text{ kJ/mol} = \\hl{-10{,}000\\text{ J/mol}}', say: 'Turn kJ into J to match $R$.' },
+          { tex: 'RT = (\\hl{8.314})(\\hl{298}) = \\hl{2478\\text{ J/mol}}', say: 'The same temperature as the example, so the same $RT$.' },
+          { tex: '-\\frac{\\Delta G^\\circ}{RT} = -\\frac{\\hl{-10{,}000}}{\\hl{2478}} = \\hl{+4.04}', say: 'The two minus signs cancel, so the power is positive.' },
+          { tex: 'K = e^{\\hl{4.04}} \\approx \\hl{57}', say: 'Raise $e$ to that power with the exp key.' }
+        ]
+      }
     }
   },
 

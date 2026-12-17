@@ -84,6 +84,21 @@ const TRAY_NAME = { none: 'Shared equally', part: 'Shared unequally', taken: 'On
 /** The dipole a full transfer of one electron would give across a bond of this length, in debye (stage 5 prints it on the card). */
 const fullDipole = mol => E_DEBYE_PER_ANGSTROM * BOND_DIPOLE[mol].pm / 100;
 
+/** Percent ionic character, one move per line (`ui/math-explainer.js`): HF in the briefing's worked case, HCl on the reward card. */
+function ionicMath(find, mol) {
+  const mu = BOND_DIPOLE[mol].mu;
+  const full = fullDipole(mol).toFixed(2);
+  const frac = mu / Number(full);
+  return {
+    find,
+    steps: [
+      { tex: '\\text{percent ionic} = \\frac{\\text{measured dipole}}{\\text{full-transfer dipole}} \\times 100\\%', say: 'Compare the real dipole with the biggest one possible, which a full transfer of the electron would make.' },
+      { tex: `\\text{percent ionic} = \\frac{\\hl{${mu.toFixed(2)}\\text{ D}}}{\\hl{${full}\\text{ D}}} \\times 100\\%`, say: 'Put in the measured dipole and the full-transfer dipole. Debye on the top and bottom cancel.' },
+      { tex: `\\text{percent ionic} = \\hl{${frac.toFixed(3)}} \\times 100\\% \\approx \\hl{${Math.round(frac * 100)}\\%}`, say: 'Divide, then multiply by 100 to turn the decimal into a percent.' }
+    ]
+  };
+}
+
 export const STAGES = [
   /* ---------------------------------------------------------------- 1 */
   {
@@ -242,11 +257,7 @@ export const STAGES = [
     briefing: {
       speaker: SPEAKER,
       body: 'Dipole strength is measured in debye (D). Full electron transfer would produce the maximum possible dipole, and percent ionic character is the measured dipole as a percentage of that maximum:',
-      worked: [
-        'Hydrogen fluoride: measured dipole $= 1.82\\text{ D}$.',
-        `Full electron transfer would give $${fullDipole('HF').toFixed(2)}\\text{ D}$.`,
-        `$\\frac{1.82}{${fullDipole('HF').toFixed(2)}} = 0.41$, or $41\\%$.`
-      ]
+      worked: ionicMath('the percent ionic character of the H–F bond in hydrogen fluoride', 'HF')
     },
     prompt: 'What is the percent ionic character of the H–Cl bond?',
     widget: { type: 'table', label: 'The bench' },
@@ -272,6 +283,7 @@ export const STAGES = [
       log: 'The measured dipole is about 18% of a full transfer.',
       title: 'Percent Ionic Character',
       body: 'About 18%: the shared electrons shift toward chlorine but are far from completely transferred. Percent ionic character puts a number on how unequal the sharing is.',
+      math: ionicMath('the percent ionic character of the H–Cl bond', 'HCl'),
       last: true
     }
   }

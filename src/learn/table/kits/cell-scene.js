@@ -121,8 +121,9 @@ function dressScene(f, state, c) {
     let sprite = null;
     if (typeof document !== 'undefined') {
       const cvs = document.createElement('canvas');
-      cvs.width = 256; cvs.height = 96;
+      cvs.width = 256 * TEXT_RES; cvs.height = 96 * TEXT_RES;
       const tex = new THREE.CanvasTexture(cvs);
+      tex.anisotropy = TEXT_ANISO;
       const sm = new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false });
       sprite = new THREE.Sprite(sm);
       sprite.visible = false;
@@ -141,24 +142,27 @@ function dressScene(f, state, c) {
     sprite.userData._key = key;
     const cvs = sprite.userData._cvs;
     const ctx = cvs.getContext('2d');
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, cvs.width, cvs.height);
+    ctx.setTransform(TEXT_RES, 0, 0, TEXT_RES, 0, 0);
+    const cw = cvs.width / TEXT_RES, chh = cvs.height / TEXT_RES;
     if (!top && !sub) return;
     ctx.fillStyle = active ? 'rgba(229, 155, 36, 0.92)' : 'rgba(18, 16, 14, 0.88)';
     ctx.strokeStyle = active ? '#fff1d0' : '#e59b24';
     ctx.lineWidth = 4;
-    ctx.fillRect(8, 8, cvs.width - 16, cvs.height - 16);
-    ctx.strokeRect(8, 8, cvs.width - 16, cvs.height - 16);
+    ctx.fillRect(8, 8, cw - 16, chh - 16);
+    ctx.strokeRect(8, 8, cw - 16, chh - 16);
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillStyle = active ? '#0d0c0a' : '#f5ede0';
     if (top && sub) {
       ctx.font = '700 32px "JetBrains Mono", monospace';
-      ctx.fillText(top, cvs.width / 2, 34, cvs.width - 28);
+      ctx.fillText(top, cw / 2, 34, cw - 28);
       ctx.font = '700 22px "JetBrains Mono", monospace';
-      ctx.fillText(sub, cvs.width / 2, 68, cvs.width - 28);
+      ctx.fillText(sub, cw / 2, 68, cw - 28);
     } else {
       ctx.font = '700 32px "JetBrains Mono", monospace';
-      ctx.fillText(top || sub, cvs.width / 2, 48, cvs.width - 28);
+      ctx.fillText(top || sub, cw / 2, 48, cw - 28);
     }
     sprite.userData._tex.needsUpdate = true;
   };
@@ -269,6 +273,7 @@ export function withScene(table, watch, { demo = null, title = 'Model', placemen
 /* ------------------------------------------------------------------ embedded view: the rigs whose beakers have no room for a model beside them */
 
 import { fixtureHandler } from './cell-registry.js';
+import { TEXT_RES, TEXT_ANISO } from '../../engine/text-res.js';
 
 /** Where the scene's two vessels sit in an instrument's own flat picture: centres of the two cups, a cup's width, its top and height (table units). */
 const CUPS = {

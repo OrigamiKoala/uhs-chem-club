@@ -279,10 +279,14 @@ export const STAGES = [
       speaker: SPEAKER,
       see: 'ln-halving',
       body: 'For a first-order reaction, $k = \\frac{0.693}{t_{1/2}}$, where $0.693$ is $\\ln 2$: halving any amount always lowers its $\\ln$ by the same $0.693$. The unit $1/\\text{s}$ means "per second".',
-      worked: [
-        'Example: half-life $= 10\\text{ s}$',
-        '$k = \\frac{0.693}{10} = 0.0693\\text{ }1/\\text{s}$'
-      ]
+      worked: {
+        find: '$k$ for a first-order reaction with a 10 s half-life',
+        steps: [
+          { tex: 'k = \\frac{0.693}{t_{1/2}}', say: 'For a first-order reaction, $k$ and the half-life are linked by this rule.' },
+          { tex: 'k = \\frac{0.693}{\\hl{10\\text{ s}}}', say: 'Put in the half-life.' },
+          { tex: 'k = \\hl{0.0693\\text{ }1/\\text{s}}', say: 'Divide. Seconds on the bottom make the unit "per second".' }
+        ]
+      }
     },
     prompt: 'What is $k$ for this first-order reaction, in $1/\\text{s}$?',
     entry: { id: 'k', label: 'Rate constant $k$', unit: '$1/\\text{s}$' },
@@ -329,7 +333,15 @@ export const STAGES = [
     reward: {
       log: '$k = \\frac{0.693}{15} = 0.0462\\text{ }1/\\text{s}$.',
       title: 'Half-Life and $k$',
-      body: 'A 15 s half-life gives $k = \\frac{0.693}{15} = 0.0462\\text{ }1/\\text{s}$. Shorter half-lives always mean larger $k$.'
+      body: 'A 15 s half-life gives $k = 0.0462\\text{ }1/\\text{s}$. Shorter half-lives always mean larger $k$.',
+      math: {
+        find: '$k$ for this reaction, whose half-life is 15 s',
+        steps: [
+          { tex: 'k = \\frac{0.693}{t_{1/2}}', say: 'Same rule as the example.' },
+          { tex: 'k = \\frac{0.693}{\\hl{15\\text{ s}}}', say: 'Put in the half-life.' },
+          { tex: 'k = \\hl{0.0462\\text{ }1/\\text{s}}', say: 'Divide. Seconds on the bottom make the unit "per second".' }
+        ]
+      }
     }
   },
 
@@ -341,11 +353,17 @@ export const STAGES = [
     briefing: {
       speaker: SPEAKER,
       body: 'The straight $\\ln[\\ce{A}]$ line has slope $-k$, which gives $\\ln[\\ce{A}] = \\ln[\\ce{A}]_0 - kt$, where $[\\ce{A}]_0$ is the starting concentration.',
-      worked: [
-        'Another run: $[\\ce{A}]_0 = 0.50\\text{ mol}/\\text{L}$, $k = 0.10\\text{ }1/\\text{s}$, $t = 10\\text{ s}$',
-        '$\\ln[\\ce{A}] = \\ln 0.50 - 0.10 \\times 10 = -0.693 - 1.0 = -1.693$',
-        '$[\\ce{A}] = e^{-1.693} = 0.18\\text{ mol}/\\text{L}$'
-      ]
+      worked: {
+        find: '$[\\ce{A}]$ after 10 s in a run starting at 0.50 mol/L with $k = 0.10\\text{ }1/\\text{s}$',
+        key: [['[\\ce{A}]_0', 'starting concentration'], ['k', 'rate constant, per second'], ['t', 'time, in s'], ['\\ln', 'natural log; $e^{x}$ (the exp key) undoes it']],
+        steps: [
+          { tex: '\\ln[\\ce{A}] = \\ln[\\ce{A}]_0 - kt', say: 'The straight $\\ln[\\ce{A}]$ line starts at $\\ln[\\ce{A}]_0$ and drops by $k$ every second.' },
+          { tex: '\\ln[\\ce{A}] = \\ln(\\hl{0.50}) - (\\hl{0.10})(\\hl{10})', say: 'Put in the start, $k$ and the time.' },
+          { tex: '\\ln[\\ce{A}] = \\hl{-0.693} - \\hl{1.0} = \\hl{-1.693}', say: 'The calculator gives $\\ln 0.50 = -0.693$. Multiply $kt$, then subtract.' },
+          { tex: '[\\ce{A}] = e^{\\hl{-1.693}}', say: 'To undo $\\ln$, raise $e$ to each side: $e^{\\ln x}$ is just $x$.' },
+          { tex: '[\\ce{A}] = \\hl{0.18\\text{ mol}/\\text{L}}', say: 'Use the calculator\'s exp key.' }
+        ]
+      }
     },
     prompt: 'How much reactant is left after 40 s, in $\\text{mol}/\\text{L}$?',
     entry: { id: 'left', label: 'Reactant left', unit: '$\\text{mol}/\\text{L}$' },
@@ -387,7 +405,18 @@ export const STAGES = [
     reward: {
       log: '$[\\ce{A}]$ after 40 s $= 0.80 \\times e^{-0.0462 \\times 40} = 0.126\\text{ mol}/\\text{L}$.',
       title: 'Integrated Rate Law',
-      body: 'About $0.126\\text{ mol}/\\text{L}$ remains, right between 0.20 at two half-lives and 0.10 at three. The integrated rate law works for any time.'
+      body: 'About $0.126\\text{ mol}/\\text{L}$ remains, right between 0.20 at two half-lives and 0.10 at three. The integrated rate law works for any time.',
+      math: {
+        find: 'the reactant left after 40 s',
+        key: [['[\\ce{A}]_0', 'starting concentration'], ['k', 'rate constant, per second'], ['t', 'time, in s'], ['\\ln', 'natural log; $e^{x}$ (the exp key) undoes it']],
+        steps: [
+          { tex: '\\ln[\\ce{A}] = \\ln[\\ce{A}]_0 - kt', say: 'Same rule as the example.' },
+          { tex: '\\ln[\\ce{A}] = \\ln(\\hl{0.80}) - (\\hl{0.0462})(\\hl{40})', say: 'Put in the start, $k$ and the time.' },
+          { tex: '\\ln[\\ce{A}] = \\hl{-0.223} - \\hl{1.848} = \\hl{-2.071}', say: 'The calculator gives $\\ln 0.80 = -0.223$. Multiply $kt$, then subtract.' },
+          { tex: '[\\ce{A}] = e^{\\hl{-2.071}}', say: 'To undo $\\ln$, raise $e$ to each side: $e^{\\ln x}$ is just $x$.' },
+          { tex: '[\\ce{A}] = \\hl{0.126\\text{ mol}/\\text{L}}', say: 'Use the calculator\'s exp key.' }
+        ]
+      }
     }
   },
 

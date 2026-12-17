@@ -44,6 +44,16 @@ function toDisplay(r) {
   return rt === null || displayTargets.has(rt);
 }
 
+/**
+ * THE SPRITE QUAD IS NEVER FREED. three gives every `Sprite` the same module-wide geometry, and our teardown
+ * walks (`table3d.freeGroup`, `bench3d`, the explainers' viewers, foe bodies…) dispose each object's geometry.
+ * Freeing one bench's ion labels therefore freed the quad every other sprite still drew with, and the next
+ * draw wrote into a buffer that was gone: "Failed to execute 'writeBuffer' on 'GPUQueue': parameter 1 is not
+ * of type 'GPUBuffer'". Guarding the one shared geometry here covers every teardown, present and future.
+ */
+export const SPRITE_GEOMETRY = new THREE.Sprite().geometry;
+SPRITE_GEOMETRY.dispose = function () {};
+
 let outputPatched = false;
 
 /** Installs the per-material output below (createRenderer does; exported for the shader check). */

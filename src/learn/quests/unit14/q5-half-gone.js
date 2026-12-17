@@ -170,7 +170,16 @@ export const STAGES = [
     briefing: {
       speaker: SPEAKER,
       body: 'The rate constant $k$ measures how fast an isotope decays: a larger $k$ means a shorter half-life, linked by $t_{1/2} = \\frac{0.693}{k}$.',
-      worked: ['Cobalt-60: $t_{1/2} = 5.27\\text{ years}$', '$k = \\frac{0.693}{5.27} = 0.132$ per year']
+      worked: {
+        find: 'the rate constant $k$ of cobalt-60, whose half-life is 5.27 years',
+        key: [['t_{1/2}', 'half-life'], ['k', 'rate constant']],
+        steps: [
+          { tex: 't_{1/2} = \\frac{0.693}{k}', say: 'This rule links the half-life to $k$, but $k$ is stuck on the bottom of the fraction.' },
+          { tex: '\\hl{k} \\times t_{1/2} = 0.693', say: 'Multiply both sides by $k$ to lift it out of the bottom.' },
+          { tex: 'k = \\frac{0.693}{\\hl{t_{1/2}}}', say: 'Divide both sides by $t_{1/2}$ so $k$ stands alone.' },
+          { tex: 'k = \\frac{0.693}{\\hl{5.27\\text{ years}}} = \\hl{0.132}\\text{ per year}', say: 'Put in cobalt-60\'s half-life. Years on the bottom make the unit "per year".' }
+        ]
+      }
     },
     prompt: 'What is the rate constant $k$ of iodine-131, in per day?',
     widget,
@@ -191,7 +200,17 @@ export const STAGES = [
       if (Math.abs(v - 0.693) < 0.001) return { ok: false, msg: '$0.693$ is the constant in the formula, not $k$.' };
       return { ok: false, msg: `With $k = ${v}$, the half-life would be ${(0.693 / v).toFixed(1)} days, but this grid halves in 8 days.` };
     },
-    reward: { log: 'Iodine-131: $k = 0.0866$ per day.', title: 'Rate Constant', body: '$0.0866$ per day ($\\frac{0.693}{8}$). A larger rate constant always means a shorter half-life.' }
+    reward: { log: 'Iodine-131: $k = 0.0866$ per day.', title: 'Rate Constant', body: '$0.0866$ per day ($\\frac{0.693}{8}$). A larger rate constant always means a shorter half-life.',
+      math: {
+        find: 'the rate constant $k$ of iodine-131, in per day',
+        key: [['t_{1/2}', 'half-life'], ['k', 'rate constant']],
+        steps: [
+          { tex: 't_{1/2} = \\frac{0.693}{k}', say: 'This rule links the half-life to $k$, but $k$ is stuck on the bottom of the fraction.' },
+          { tex: '\\hl{k} \\times t_{1/2} = 0.693', say: 'Multiply both sides by $k$ to lift it out of the bottom.' },
+          { tex: 'k = \\frac{0.693}{\\hl{t_{1/2}}}', say: 'Divide both sides by $t_{1/2}$ so $k$ stands alone.' },
+          { tex: 'k = \\frac{0.693}{\\hl{8\\text{ days}}} = \\hl{0.0866}\\text{ per day}', say: 'Put in iodine-131\'s half-life. Days on the bottom make the unit "per day".' }
+        ]
+      } }
   },
 
   /* ---------------------------------------------------------------- 6 */
@@ -202,7 +221,14 @@ export const STAGES = [
       speaker: SPEAKER,
       see: 'carbon-clock',
       body: 'Living wood gives 15.3 carbon-14 counts per minute per gram. Once cut or burned, its carbon-14 halves every 5,730 years.',
-      worked: ['Charred wood at 7.7 is half of 15.3', '1 half-life = 5,730 years old']
+      worked: {
+        find: 'the age of charred wood counting 7.7 per minute per gram',
+        steps: [
+          { tex: '\\text{age} = (\\text{half-lives}) \\times 5730\\text{ years}', say: 'Carbon-14 halves every 5,730 years, so count how many times the living count of 15.3 was halved.' },
+          { tex: '15.3 \\xrightarrow{\\text{halve}} \\hl{7.7}', say: 'One halving brings 15.3 down to this wood\'s 7.7.' },
+          { tex: '\\text{age} = \\hl{1} \\times 5730 = \\hl{5730\\text{ years}}', say: 'One halving is one half-life.' }
+        ]
+      }
     },
     prompt: 'How old is crater charcoal counting 1.9 per minute per gram?',
     widget,
@@ -227,7 +253,15 @@ export const STAGES = [
       if (Math.abs(v - 11460) < 150) return { ok: false, msg: 'After 11,460 years (two half-lives), the count would be 3.8.' };
       return { ok: false, msg: `After ${commas(v)} years, the count would be ${(C14_LIVING * Math.pow(2, -v / 5730)).toFixed(1)} per minute per gram.` };
     },
-    reward: { log: 'The charred wood: three half-lives, about 17,190 years.', title: 'Radiocarbon Dating', body: 'About 17,190 years: 15.3 halves three times (7.7, 3.8, 1.9), giving three half-lives. Measuring age from remaining carbon-14 is radiocarbon dating.' }
+    reward: { log: 'The charred wood: three half-lives, about 17,190 years.', title: 'Radiocarbon Dating', body: 'About 17,190 years: 15.3 halves three times (7.7, 3.8, 1.9), giving three half-lives. Measuring age from remaining carbon-14 is radiocarbon dating.',
+      math: {
+        find: 'the age of the crater charcoal, counting 1.9 per minute per gram',
+        steps: [
+          { tex: '\\text{age} = (\\text{half-lives}) \\times 5730\\text{ years}', say: 'Carbon-14 halves every 5,730 years, so count how many times the living count of 15.3 was halved.' },
+          { tex: '15.3 \\xrightarrow{\\text{halve}} \\hl{7.7} \\xrightarrow{\\text{halve}} \\hl{3.8} \\xrightarrow{\\text{halve}} \\hl{1.9}', say: 'Halve the living count until it reaches the charcoal\'s 1.9.' },
+          { tex: '\\text{age} = \\hl{3} \\times 5730 = \\hl{17{,}190\\text{ years}}', say: 'Three halvings are three half-lives.' }
+        ]
+      } }
   },
 
   /* ---------------------------------------------------------------- 7 */

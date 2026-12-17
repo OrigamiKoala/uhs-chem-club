@@ -38,6 +38,7 @@ import { molecule } from '../../engine/molecules3d.js';
 import { TINTS } from '../../engine/scope.js';
 import { PLATE_COLORS, plateText } from '../../engine/plates.js';
 import { clusterOf, rectOf, SIZES } from '../snap.js';
+import { TEXT_ANISO, sharpCanvas } from '../../engine/text-res.js';
 
 export const HEAP_KIT_ID = 'heap';
 
@@ -389,8 +390,7 @@ function heapAtomLabelTex(sym, own) {
   if (atomLabelTexCache.has(sym)) return atomLabelTexCache.get(sym);
   if (typeof document === 'undefined') return null;
   const cv = document.createElement('canvas');
-  cv.width = 128; cv.height = 128;
-  const ctx = cv.getContext('2d');
+  const ctx = sharpCanvas(cv, 128, 128);
   if (!ctx) return null;
   ctx.clearRect(0, 0, 128, 128);
   ctx.font = '700 72px Quantico, "JetBrains Mono", monospace';
@@ -398,6 +398,7 @@ function heapAtomLabelTex(sym, own) {
   ctx.lineWidth = 12; ctx.strokeStyle = 'rgba(14,12,10,0.92)'; ctx.strokeText(sym, 64, 68);
   ctx.fillStyle = '#f8f3e8'; ctx.fillText(sym, 64, 68);
   const tex = own(new THREE.CanvasTexture(cv));
+  tex.anisotropy = TEXT_ANISO;
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.userData = { shared: true };
   atomLabelTexCache.set(sym, tex);

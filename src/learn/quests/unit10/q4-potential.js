@@ -74,6 +74,11 @@ const S6 = { cathode: 'cu', anode: 'mg' };
 const S7 = { cathode: 'ag', anode: 'zn' };
 const TOL_V = 0.02 + 1e-9;
 const FARADAY_ROUND = 96485;
+/** A whole number with LaTeX thousands commas: 192970 -> 192{,}970. */
+const grouped = x => Math.round(x).toLocaleString('en-US').replace(/,/g, '{,}');
+/** Symbols for the math explainers of stages 6 and 7 (`ui/math-explainer.js`). */
+const ENERGY_KEY = [['n', 'moles of electrons moved'], ['F', 'coulombs in a mole of electrons: 96,485'], ['E^\\circ', 'cell voltage, in V (1 V is 1 J per coulomb)']];
+const LOGK_KEY = [['n', 'electrons moved in the reaction'], ['E^\\circ', 'cell voltage, in V'], ['\\log K', 'the power of ten in $K$']];
 
 const guessLine = (sentence, g) => (g && GUESS[g] ? `You predicted "${GUESS[g]}". ${sentence}` : sentence);
 const dial = (fixture, name, value) => ({ setDial: { fixture, dial: name, value } });
@@ -310,7 +315,16 @@ export const STAGES = [
     briefing: {
       speaker: SPEAKER,
       body: 'The energy a cell releases per mole is $\\Delta G^\\circ = -nFE^\\circ$: $n$ moles of electrons, $F = 96{,}485$ coulombs in a mole of electrons, and $E^\\circ$ in volts, where $1\\text{ V} = 1\\text{ J}$ for each coulomb.',
-      worked: ['1) Charge: $1\\text{ mol }\\ce{e-} \\times 96{,}485\\text{ C}/\\text{mol} = 96{,}485\\text{ C}$', '2) Energy: $96{,}485\\text{ C} \\times 0.80\\text{ V} = 77{,}188\\text{ J}$', '3) In kJ: $\\frac{77{,}188}{1000} \\approx 77\\text{ kJ}$']
+      worked: {
+        find: 'the energy released when 1 mole of electrons moves through a 0.80 V cell',
+        key: ENERGY_KEY,
+        steps: [
+          { tex: '\\text{energy} = n F E^\\circ', say: 'Count the charge moved ($nF$ coulombs), then multiply by the joules each coulomb gives up (the volts).' },
+          { tex: '\\text{charge} = (\\hl{1\\text{ mol}})(\\hl{96{,}485\\text{ C/mol}}) = \\hl{96{,}485\\text{ C}}', say: 'One mole of electrons carries 96,485 coulombs.' },
+          { tex: '\\text{energy} = (\\hl{96{,}485\\text{ C}})(\\hl{0.80\\text{ J/C}}) = \\hl{77{,}188\\text{ J}}', say: 'A volt is a joule per coulomb, so the coulombs cancel and joules are left.' },
+          { tex: '77{,}188\\text{ J} \\approx \\hl{77\\text{ kJ}}', say: 'Divide by 1000 to turn joules into kilojoules.' }
+        ]
+      }
     },
     prompt: 'How much energy, in kJ per mole, does this cell release ($n = 2$ electrons per $\\ce{Mg}$)?',
     widget,
@@ -346,7 +360,20 @@ export const STAGES = [
       return {
         log: 'The energy released followed the electrons moved and the voltage.',
         title: 'Free Energy from a Voltage',
-        body: `$\\frac{${n} \\times ${FARADAY_ROUND.toLocaleString('en-US').replace(/,/g, '{,}')} \\times ${fmt(E0, 2)}}{1000} = ${fmt(-deltaG0(E0, n), 0)}\\text{ kJ}$ released. Using the Faraday constant $F$, $\\Delta G^\\circ = -nFE^\\circ = ${fmt(deltaG0(E0, n), 0)}\\text{ kJ}$.`
+        body: `The cell releases ${fmt(-deltaG0(E0, n), 0)} kJ. Using the Faraday constant $F$, $\\Delta G^\\circ = -nFE^\\circ = ${fmt(deltaG0(E0, n), 0)}\\text{ kJ}$.`,
+        math: (() => {
+          const q = n * FARADAY_ROUND; const j = q * E0;
+          return {
+            find: 'the energy this magnesium–copper cell releases per mole',
+            key: ENERGY_KEY,
+            steps: [
+              { tex: '\\text{energy} = n F E^\\circ', say: 'Same rule as the example.' },
+              { tex: `\\text{charge} = (\\hl{${n}\\text{ mol}})(\\hl{96{,}485\\text{ C/mol}}) = \\hl{${grouped(q)}\\text{ C}}`, say: `Each magnesium atom gives up ${n} electrons, so ${n} moles of electrons move.` },
+              { tex: `\\text{energy} = (\\hl{${grouped(q)}\\text{ C}})(\\hl{${fmt(E0, 2)}\\text{ J/C}}) = \\hl{${grouped(j)}\\text{ J}}`, say: 'Volts are joules per coulomb, so multiply.' },
+              { tex: `${grouped(j)}\\text{ J} \\approx \\hl{${fmt(j / 1000, 0)}\\text{ kJ}}`, say: `Divide by 1000. The cell gives this energy out, so $\\Delta G^\\circ$ is negative: $-${fmt(j / 1000, 0)}\\text{ kJ}$.` }
+            ]
+          };
+        })()
       };
     }
   },
@@ -358,7 +385,16 @@ export const STAGES = [
     briefing: {
       speaker: SPEAKER,
       body: 'A cell runs until it reaches equilibrium, where the equilibrium constant $K$ compares products to reactants. A larger $E^\\circ$ means a much larger $K$.',
-      worked: ['$\\ce{Zn + Cu^{2+} -> Zn^{2+} + Cu}$ ($n = 2\\text{ }\\ce{e-}$, $E^\\circ = 1.10\\text{ V}$)', '$\\frac{2 \\times 1.10}{0.0592} = 37.2$', '$K$ is about $10^{37}$']
+      worked: {
+        find: '$\\log K$ for $\\ce{Zn + Cu^{2+} -> Zn^{2+} + Cu}$, with $E^\\circ = 1.10\\text{ V}$',
+        key: LOGK_KEY,
+        steps: [
+          { tex: '\\log K = \\frac{n E^\\circ}{0.0592}', say: 'Use the rule on the plate. 0.0592 V is a fixed number for cells at 25 °C.' },
+          { tex: '\\log K = \\frac{(\\hl{2})(\\hl{1.10})}{0.0592}', say: 'Each zinc atom gives 2 electrons to a copper ion, and the cell reads 1.10 V.' },
+          { tex: '\\log K = \\frac{\\hl{2.20}}{0.0592} = \\hl{37.2}', say: 'Multiply the top, then divide.' },
+          { tex: 'K \\approx 10^{\\hl{37}}', say: '$\\log K$ is the power of ten in $K$, so the reaction runs nearly to completion.' }
+        ]
+      }
     },
     prompt: 'What is $\\log K$, to the nearest whole number, for zinc reacting with silver ions?',
     widget,
@@ -391,7 +427,17 @@ export const STAGES = [
       return {
         log: 'A large cell voltage means the reaction goes almost to completion.',
         title: 'Voltage and $K$',
-        body: `With $n = ${n}$ electrons and $E^\\circ = ${fmt(E0, 2)}\\text{ V}$, $\\log K = ${fmt(logK(E0, n), 1)}$ ($K \\approx 10^{53}$). A large voltage means the reaction runs nearly to completion.`
+        body: `With $n = ${n}$ electrons and $E^\\circ = ${fmt(E0, 2)}\\text{ V}$, $\\log K = ${fmt(logK(E0, n), 1)}$ ($K \\approx 10^{53}$). A large voltage means the reaction runs nearly to completion.`,
+        math: {
+          find: '$\\log K$ for zinc reacting with silver ions',
+          key: LOGK_KEY,
+          steps: [
+            { tex: '\\log K = \\frac{n E^\\circ}{0.0592}', say: 'Same rule as the example.' },
+            { tex: `\\log K = \\frac{(\\hl{${n}})(\\hl{${fmt(E0, 2)}})}{0.0592}`, say: `Each zinc atom gives up ${n} electrons, and this cell reads ${fmt(E0, 2)} V.` },
+            { tex: `\\log K = \\frac{\\hl{${fmt(n * E0, 2)}}}{0.0592} = \\hl{${fmt(logK(E0, n), 1)}}`, say: 'Multiply the top, then divide.' },
+            { tex: `K \\approx 10^{\\hl{${Math.round(logK(E0, n))}}}`, say: 'Round to the nearest whole power of ten. A bigger voltage than zinc–copper gives a far bigger $K$.' }
+          ]
+        }
       };
     }
   }

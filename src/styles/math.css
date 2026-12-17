@@ -95,7 +95,9 @@
 .lq-hint-text .katex,
 .lq-reward-body .katex,
 .lq-brief-text .katex,
-.lq-brief-worked .katex,
+.lq-mathx-say .katex,
+.lq-mathx-find .katex,
+.lq-mathx-key .katex,
 .lq-tour-text .katex,
 .lq-pick .katex {
   vertical-align: baseline;

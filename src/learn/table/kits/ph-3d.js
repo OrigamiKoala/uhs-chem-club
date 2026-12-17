@@ -9,6 +9,7 @@
  */
 
 import { inkLuma, ionText } from './ph-flask.js';
+import { TEXT_ANISO, sharpCanvas } from '../../engine/text-res.js';
 
 const S = 8;            // pixels per table unit in the recording frame
 const CAP = 1800;       // the most spheres one fixture shows (a 200-unit window with 3 parts, plus a 1000-dot sample)
@@ -67,8 +68,7 @@ export function bodiesDress(f, state, c, paint, keep = null) {
     if (labelMats.has(key)) return labelMats.get(key);
     if (typeof document === 'undefined') return null;
     const cv = document.createElement('canvas');
-    cv.width = 128; cv.height = 128;
-    const x = cv.getContext('2d');
+    const x = sharpCanvas(cv, 128, 128);
     if (!x) return null;
     x.clearRect(0, 0, 128, 128);
     const fs = txt.length >= 4 ? 42 : txt.length === 3 ? 52 : txt.length === 2 ? 64 : 76;
@@ -81,6 +81,7 @@ export function bodiesDress(f, state, c, paint, keep = null) {
     x.fillStyle = bright ? '#17140f' : '#f7f3ea';
     x.fillText(txt, 64, 66, 118);
     const tex = new THREE.CanvasTexture(cv);
+    tex.anisotropy = TEXT_ANISO;
     tex.colorSpace = THREE.SRGBColorSpace;
     const sm = new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false, depthWrite: false, toneMapped: false });
     if (c.own) { c.own(tex); c.own(sm); }

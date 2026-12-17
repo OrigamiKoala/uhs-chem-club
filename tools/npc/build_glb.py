@@ -2,15 +2,16 @@
 build_glb.py - Blender side of the crew model build. Run by build-models.mjs, never by hand:
 
   Blender -b --factory-startup --python tools/npc/build_glb.py -- avatar <fbx> <prepdir> <prefix> <out.glb> <out.lite.glb>
-  Blender -b --factory-startup --python tools/npc/build_glb.py -- clips <out.glb> <name>=<fbx> [<name>=<fbx> ...]
+  Blender -b --factory-startup --python tools/npc/build_glb.py -- clips <out.glb> <body.fbx> <name>=<fbx> [<name>=<fbx> ...]
 
 AVATAR: imports the Rocketbox FBX, drops the Biped footstep helper, rebuilds every material as a plain
 glTF PBR material from the prepared textures (colour, normal, metal/rough; alpha where the colour has it)
 and exports the mesh and its skeleton with no animation. The lite file is the same body with the mesh
 decimated to half and the handset textures.
 
-CLIPS: imports each clip's FBX, moves its action onto the first clip's skeleton as one NLA track named
-for the clip, and exports the skeleton with one glTF animation per track. A clip captured moving
+CLIPS: imports a body's FBX for its skeleton, then each clip's FBX; the body's skeleton is made to follow
+the clip's bone by bone in world space and that is baked as one NLA track named for the clip (each clip
+file has its own rest pose, so its raw numbers cannot be moved across). It exports the skeleton with one glTF animation per track. A clip captured moving
 (`walk*`) has its travel taken off the root (the armature object's horizontal location) so it plays in
 place; how far it travelled per second is printed as `SPEED <name> <m/s> <seconds>` for the manifest.
 Every clip prints `CLIP <name> <seconds>`.
@@ -161,19 +162,30 @@ if mode == 'avatar':
 
 elif mode == 'clips':
     out = argv[1]
-    pairs = [a.split('=', 1) for a in argv[2:]]
+    rest_fbx = argv[2]
+    pairs = [a.split('=', 1) for a in argv[3:]]
     reset()
-    base = None
+    # The skeleton the clips are baked onto is a body's own (its FBX), so what is exported matches the bodies.
+    objs = import_fbx(rest_fbx)
+    base = next(o for o in objs if o.type == 'ARMATURE')
+    for o in objs:
+        if o is not base:
+            bpy.data.objects.remove(o, do_unlink=True)
+    if base.animation_data:
+        base.animation_data_clear()
+    for a in list(bpy.data.actions):
+        bpy.data.actions.remove(a)
+    base.animation_data_create()
+    rest_matrix = base.matrix_world.copy()
+    scene = bpy.context.scene
     for name, fbx in pairs:
         objs = import_fbx(fbx)
         # The importer sets the scene's rate from the file (Rocketbox: 30 fps); read it after.
-        fps = bpy.context.scene.render.fps / bpy.context.scene.render.fps_base
+        fps = scene.render.fps / scene.render.fps_base
         arm = next(o for o in objs if o.type == 'ARMATURE')
         act = arm.animation_data.action if arm.animation_data else None
         if act is None:
             raise SystemExit(f'{fbx}: no action on the armature')
-        act.name = name
-        act.use_fake_user = True
         f0, f1 = act.frame_range
         seconds = (f1 - f0) / fps
         # Take the travel off the root: the armature object's location in Blender's ground plane (x, y).
@@ -185,28 +197,50 @@ elif mode == 'clips':
                     print(f'SPEED {name} {abs(travel) / seconds:.4f} {seconds:.4f}')
                 remove_fcurve(act, fc)
         print(f'CLIP {name} {seconds:.4f}')
-        if base is None:
-            base = arm
-            others = [o for o in objs if o is not arm]
-        else:
-            others = objs
-        for o in others:
+        # Each clip file has its own rest skeleton (a different bind pose), and a bone's pose rotation is
+        # stored relative to that rest. Moving the action's numbers onto another skeleton bent the standing
+        # clips' legs and pitched the body forward. Instead the body's skeleton follows the clip's skeleton
+        # bone by bone in world space, and that is baked: the same pose, in the body's own rest.
+        oc = base.constraints.new('COPY_TRANSFORMS')
+        oc.target = arm
+        for pb in base.pose.bones:
+            if pb.name not in arm.pose.bones:
+                continue
+            c = pb.constraints.new('COPY_ROTATION')
+            c.target = arm
+            c.subtarget = pb.name
+            if pb.parent is None:
+                c = pb.constraints.new('COPY_LOCATION')
+                c.target = arm
+                c.subtarget = pb.name
+        scene.frame_start, scene.frame_end = int(f0), int(f1)
+        bpy.ops.object.select_all(action='DESELECT')
+        base.select_set(True)
+        bpy.context.view_layer.objects.active = base
+        bpy.ops.object.mode_set(mode='POSE')
+        bpy.ops.nla.bake(frame_start=int(f0), frame_end=int(f1), only_selected=False, visual_keying=True,
+                         clear_constraints=True, use_current_action=False, bake_types={'POSE', 'OBJECT'})
+        bpy.ops.object.mode_set(mode='OBJECT')
+        baked = base.animation_data.action
+        base.animation_data.action = None
+        for o in objs:
             if o.animation_data:
                 o.animation_data_clear()
             bpy.data.objects.remove(o, do_unlink=True)
-    # Footstep and helper actions are not the body's.
-    for a in list(bpy.data.actions):
-        if a.name not in {n for n, _ in pairs}:
-            bpy.data.actions.remove(a)
-    base.animation_data_create()
-    base.animation_data.action = None
-    for name, _ in pairs:
-        act = bpy.data.actions[name]
+        for a in list(bpy.data.actions):
+            if a is not baked and not a.use_fake_user:
+                bpy.data.actions.remove(a)
+        baked.name = name
+        baked.use_fake_user = True
         track = base.animation_data.nla_tracks.new()
         track.name = name
-        strip = track.strips.new(name, int(act.frame_range[0]), act)
-        if hasattr(strip, 'action_slot') and getattr(act, 'slots', None):
-            strip.action_slot = act.slots[0]
+        strip = track.strips.new(name, int(baked.frame_range[0]), baked)
+        if hasattr(strip, 'action_slot') and getattr(baked, 'slots', None):
+            strip.action_slot = baked.slots[0]
         track.mute = False
+    # The body's pose at rest, not the last clip's last frame.
+    for pb in base.pose.bones:
+        pb.matrix_basis.identity()
+    base.matrix_world = rest_matrix
     export(out, [base], animations=True)
     print(f'WROTE {out} {os.path.getsize(out)}')

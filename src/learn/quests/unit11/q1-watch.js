@@ -165,11 +165,15 @@ export const STAGES = [
     briefing: {
       speaker: SPEAKER,
       body: 'Average reaction rate is the change in concentration divided by time. The unit $\\text{mol}/(\\text{L}\\cdot\\text{s})$ means moles per liter, per second.',
-      worked: [
-        'Other run: $0.40\\text{ mol}/\\text{L}$ at 0 s, $0.10\\text{ mol}/\\text{L}$ at 20 s',
-        'Change $= 0.40 - 0.10 = 0.30\\text{ mol}/\\text{L}$ in 20 s',
-        'Average rate $= \\frac{0.30}{20} = 0.015\\text{ mol}/(\\text{L}\\cdot\\text{s})$'
-      ]
+      worked: {
+        find: 'the average rate when a reactant drops from 0.40 to 0.10 mol/L in 20 s',
+        steps: [
+          { tex: '\\text{average rate} = \\frac{\\text{change in concentration}}{\\text{change in time}}', say: 'Rate is how much the concentration changes for each second that passes.' },
+          { tex: '\\text{change} = \\hl{0.40} - \\hl{0.10} = \\hl{0.30\\text{ mol}/\\text{L}}', say: 'Take the start minus the end, so a reactant being used up gives a positive rate.' },
+          { tex: '\\text{average rate} = \\frac{\\hl{0.30}}{\\hl{20\\text{ s}}}', say: 'Divide by the time it took.' },
+          { tex: '\\text{average rate} = \\hl{0.015\\text{ mol}/(\\text{L}\\cdot\\text{s})}', say: 'The unit reads "moles per liter, each second".' }
+        ]
+      }
     },
     prompt: 'What is the average rate of this reaction over the first 10 seconds, in $\\text{mol}/(\\text{L}\\cdot\\text{s})$?',
     entry: { id: 'rate', label: 'Average rate', unit: '$\\text{mol}/(\\text{L}\\cdot\\text{s})$' },
@@ -218,7 +222,16 @@ export const STAGES = [
     reward: {
       log: 'Measured average rate $= 0.04\\text{ mol}/(\\text{L}\\cdot\\text{s})$ over 10 s.',
       title: 'Average Rate',
-      body: 'Concentration dropped by $0.40\\text{ mol}/\\text{L}$ over 10 s, giving an average rate of $0.04\\text{ mol}/(\\text{L}\\cdot\\text{s})$.'
+      body: 'Concentration dropped by $0.40\\text{ mol}/\\text{L}$ over 10 s, giving an average rate of $0.04\\text{ mol}/(\\text{L}\\cdot\\text{s})$.',
+      math: {
+        find: 'the average rate over the first 10 s, from 0.60 to 0.20 mol/L',
+        steps: [
+          { tex: '\\text{average rate} = \\frac{\\text{change in concentration}}{\\text{change in time}}', say: 'Rate is how much the concentration changes for each second that passes.' },
+          { tex: '\\text{change} = \\hl{0.60} - \\hl{0.20} = \\hl{0.40\\text{ mol}/\\text{L}}', say: 'Take the start minus the end, so a reactant being used up gives a positive rate.' },
+          { tex: '\\text{average rate} = \\frac{\\hl{0.40}}{\\hl{10\\text{ s}}}', say: 'Divide by the time it took.' },
+          { tex: '\\text{average rate} = \\hl{0.040\\text{ mol}/(\\text{L}\\cdot\\text{s})}', say: 'The unit reads "moles per liter, each second".' }
+        ]
+      }
     }
   },
 
@@ -412,10 +425,15 @@ export const STAGES = [
     briefing: {
       speaker: SPEAKER,
       body: 'Each substance changes at a speed set by its number in the equation. $\\ce{N2}$ is not tracked here, so watch the counts of $\\ce{H2}$ used and $\\ce{NH3}$ formed.',
-      worked: [
-        'Example: in $\\ce{2 A -> B}$, A is used at $0.040\\text{ mol}/(\\text{L}\\cdot\\text{s})$',
-        'Two A make one B, so B forms at half that rate: $0.020\\text{ mol}/(\\text{L}\\cdot\\text{s})$'
-      ]
+      worked: {
+        find: 'how fast B forms in $\\ce{2 A -> B}$ while A is used at $0.040\\text{ mol}/(\\text{L}\\cdot\\text{s})$',
+        steps: [
+          { tex: '\\frac{\\text{rate of B}}{\\text{rate of A}} = \\frac{\\text{coefficient of B}}{\\text{coefficient of A}}', say: 'The equation says how many of each are used and made together, so their speeds keep the same ratio.' },
+          { tex: '\\frac{\\text{rate of B}}{\\hl{0.040}} = \\frac{\\hl{1}}{\\hl{2}}', say: 'Two A make one B. Put in the rate of A.' },
+          { tex: '\\text{rate of B} = \\hl{0.040 \\times \\tfrac{1}{2}}', say: 'Multiply both sides by 0.040 to get the rate of B by itself.' },
+          { tex: '\\text{rate of B} = \\hl{0.020\\text{ mol}/(\\text{L}\\cdot\\text{s})}', say: 'B forms at half the speed A is used.' }
+        ]
+      }
     },
     prompt: 'In $\\ce{N2 + 3 H2 -> 2 NH3}$, how fast does $\\ce{NH3}$ form while $\\ce{H2}$ is used at $0.060\\text{ mol}/(\\text{L}\\cdot\\text{s})$?',
     entry: { id: 'rate_b', label: 'Rate $\\ce{NH3}$ forms', unit: '$\\text{mol}/(\\text{L}\\cdot\\text{s})$' },
@@ -459,7 +477,16 @@ export const STAGES = [
     reward: {
       log: '$\\ce{NH3}$ forms at $0.060 \\times \\frac{2}{3} = 0.040\\text{ mol}/(\\text{L}\\cdot\\text{s})$.',
       title: 'Rates and Coefficients',
-      body: 'For every 3 $\\ce{H2}$ used, 2 $\\ce{NH3}$ form, so $\\ce{NH3}$ forms at two thirds the rate of $\\ce{H2}$: $0.040\\text{ mol}/(\\text{L}\\cdot\\text{s})$.'
+      body: 'For every 3 $\\ce{H2}$ used, 2 $\\ce{NH3}$ form, so $\\ce{NH3}$ forms at two thirds the rate of $\\ce{H2}$: $0.040\\text{ mol}/(\\text{L}\\cdot\\text{s})$.',
+      math: {
+        find: 'how fast $\\ce{NH3}$ forms while $\\ce{H2}$ is used at $0.060\\text{ mol}/(\\text{L}\\cdot\\text{s})$',
+        steps: [
+          { tex: '\\frac{\\text{rate of }\\ce{NH3}}{\\text{rate of }\\ce{H2}} = \\frac{\\text{coefficient of }\\ce{NH3}}{\\text{coefficient of }\\ce{H2}}', say: 'Same rule as the example: the speeds keep the ratio of the coefficients.' },
+          { tex: '\\frac{\\text{rate of }\\ce{NH3}}{\\hl{0.060}} = \\frac{\\hl{2}}{\\hl{3}}', say: 'In $\\ce{N2 + 3 H2 -> 2 NH3}$, every 3 $\\ce{H2}$ used make 2 $\\ce{NH3}$.' },
+          { tex: '\\text{rate of }\\ce{NH3} = \\hl{0.060 \\times \\tfrac{2}{3}}', say: 'Multiply both sides by 0.060.' },
+          { tex: '\\text{rate of }\\ce{NH3} = \\hl{0.040\\text{ mol}/(\\text{L}\\cdot\\text{s})}', say: 'Two thirds of 0.060.' }
+        ]
+      }
     }
   }
 ];

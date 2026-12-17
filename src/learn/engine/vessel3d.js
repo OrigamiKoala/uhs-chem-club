@@ -30,6 +30,7 @@
 import { molecule, ionsOf, isMetal, speciesKey, splitCharge } from './molecules3d.js';
 import { pourTimeline } from './pour-timeline.js';
 import { regroupLinks } from './regroup.js';
+import { TEXT_ANISO, sharpCanvas } from './text-res.js';
 
 export { regroupLinks };
 
@@ -319,8 +320,7 @@ export function createVessel(THREE, { own = m => m, mats = {}, shape = 'beaker',
     if (labelTex.has(key)) return labelTex.get(key);
     if (typeof document === 'undefined') return null;
     const cv = document.createElement('canvas');
-    cv.width = 384; cv.height = 144;
-    const x = cv.getContext('2d');
+    const x = sharpCanvas(cv, 384, 144);
     if (!x) return null;
     x.clearRect(0, 0, cv.width, cv.height);
     x.fillStyle = bg;
@@ -334,6 +334,7 @@ export function createVessel(THREE, { own = m => m, mats = {}, shape = 'beaker',
     x.fillStyle = fg;
     x.fillText(text, cv.width / 2, cv.height / 2 + 2, cv.width - 36);
     const tex = own(new THREE.CanvasTexture(cv));
+    tex.anisotropy = TEXT_ANISO;
     tex.colorSpace = THREE.SRGBColorSpace;
     labelTex.set(key, tex);
     return tex;
@@ -345,8 +346,7 @@ export function createVessel(THREE, { own = m => m, mats = {}, shape = 'beaker',
     if (labelTex.has(key)) return labelTex.get(key);
     if (typeof document === 'undefined') return null;
     const cv = document.createElement('canvas');
-    cv.width = 128; cv.height = 128;
-    const x = cv.getContext('2d');
+    const x = sharpCanvas(cv, 128, 128);
     if (!x) return null;
     x.clearRect(0, 0, 128, 128);
     const fs = text.length >= 4 ? 42 : text.length === 3 ? 52 : text.length === 2 ? 64 : 76;
@@ -359,6 +359,7 @@ export function createVessel(THREE, { own = m => m, mats = {}, shape = 'beaker',
     x.fillStyle = bright ? '#17140f' : '#f7f3ea';
     x.fillText(text, 64, 66, 118);
     const tex = own(new THREE.CanvasTexture(cv));
+    tex.anisotropy = TEXT_ANISO;
     tex.colorSpace = THREE.SRGBColorSpace;
     labelTex.set(key, tex);
     return tex;

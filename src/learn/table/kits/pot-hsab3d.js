@@ -12,6 +12,7 @@ import * as THREE from 'three';
 import { IONS, ionText } from '../../engine/reactdata.js';
 import { probeIon } from '../../engine/reactdata-hsab.js';
 import { inkOfIon } from './pot-ionic.js';
+import { TEXT_ANISO, sharpCanvas } from '../../engine/text-res.js';
 
 const DARK_IONS = new Set(['I', 'Cu2', 'O', 'Ba', 'Fe2', 'Fe3', 'NO3']);
 
@@ -21,9 +22,7 @@ function makeCoreLabelTexture(text, lightText = false) {
   const W = 256;
   const H = 128;
   const cv = document.createElement('canvas');
-  cv.width = W;
-  cv.height = H;
-  const ctx = cv.getContext('2d');
+  const ctx = sharpCanvas(cv, W, H);
   if (!ctx) return null;
   ctx.clearRect(0, 0, W, H);
   ctx.font = '700 66px "Quantico", "JetBrains Mono", monospace';
@@ -36,6 +35,7 @@ function makeCoreLabelTexture(text, lightText = false) {
   ctx.fillStyle = lightText ? '#f6f2e8' : '#14120e';
   ctx.fillText(text, W / 2, H / 2 + 2);
   const tex = new THREE.CanvasTexture(cv);
+  tex.anisotropy = TEXT_ANISO;
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.needsUpdate = true;
   return tex;
@@ -46,9 +46,7 @@ function makePlateSignTexture(sign, color) {
   if (typeof document === 'undefined') return null;
   const N = 128;
   const cv = document.createElement('canvas');
-  cv.width = N;
-  cv.height = N;
-  const ctx = cv.getContext('2d');
+  const ctx = sharpCanvas(cv, N, N);
   if (!ctx) return null;
   ctx.clearRect(0, 0, N, N);
   ctx.font = '700 84px "Quantico", "JetBrains Mono", monospace';
@@ -60,6 +58,7 @@ function makePlateSignTexture(sign, color) {
   ctx.fillStyle = color;
   ctx.fillText(sign, N / 2, N / 2 + 2);
   const tex = new THREE.CanvasTexture(cv);
+  tex.anisotropy = TEXT_ANISO;
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.needsUpdate = true;
   return tex;

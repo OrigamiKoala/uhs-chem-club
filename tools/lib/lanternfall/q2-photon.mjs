@@ -1,6 +1,7 @@
 /** q2-photon: the cup and the meters are `planPhotocell`, read off the table. */
 export default async function check(q2, { D, near, same, holds, rig }) {
   const OPT = await import('../../../src/learn/table/kits/optics.js');
+  const { mathText } = await import('../../../src/ui/math-explainer.js');
   const { start, end } = rig(q2);
   const sweep = (i, metal, brightness = 3) => q2.STAGES[i].table.fixtures[0].props.settings.map(n => D.planPhotocell(metal, n, brightness));
   const wake = ['Cs', 'Na', 'Zn'].map(m => D.thresholdNm(m));
@@ -65,7 +66,7 @@ export default async function check(q2, { D, near, same, holds, rig }) {
     near(Number(q2.SOLUTIONS[5][0].type.value), photon - q2.ASKED.work, 0.1, 'unit02/q2-photon stage 6 (the typed energy)');
     const r = OPT.cellRead(start(5), 'cell');
     holds(r.freed && r.metal === 'Na' && r.nm === q2.ASKED.nm, 'unit02/q2-photon stage 6: the photocell is not drawing the case the plate describes');
-    const worked = q2.STAGES[5].briefing.worked.join(' ');
+    const worked = mathText(q2.STAGES[5].briefing.worked);
     holds(!worked.includes('7.5') && !worked.includes('3.7') && !worked.includes('1.3'), 'unit02/q2-photon stage 6: the worked case carries this bench\'s own numbers');
   }
 }

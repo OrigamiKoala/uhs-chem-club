@@ -56,10 +56,11 @@ export class TrendPlot {
     this.draw();
   }
 
-  /** Where data (x, y) lands on the canvas, in canvas px (for a line laid over the dots). */
+  /** Where data (x, y) lands on the canvas, in layout px (canvas px over `res`; for a line laid over the dots). */
   pxOf(x, y) {
-    const w = this.canvas?.width || 0;
-    const h = this.canvas?.height || 0;
+    const res = this.spec.res || 1;
+    const w = (this.canvas?.width || 0) / res;
+    const h = (this.canvas?.height || 0) / res;
     const k = (this.spec.fontPx || 9) / 9;
     const padL = 36 * k, padB = 26 * k, padR = 12 * k, padT = 16 * k;
     const pw = w - padL - padR;
@@ -74,8 +75,11 @@ export class TrendPlot {
   draw() {
     if (!this.ctx || !this.canvas) return;
     const ctx = this.ctx;
-    const w = this.canvas.width;
-    const h = this.canvas.height;
+    // `res`: canvas pixels per layout pixel (a strip on the 3D table is painted at TEXT_RES so its figures stay sharp).
+    const res = this.spec.res || 1;
+    ctx.setTransform(res, 0, 0, res, 0, 0);
+    const w = this.canvas.width / res;
+    const h = this.canvas.height / res;
     if (!w || !h) return;
 
     ctx.clearRect(0, 0, w, h);

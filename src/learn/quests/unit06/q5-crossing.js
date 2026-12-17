@@ -252,12 +252,16 @@ export const STAGES = [
       title: 'Water to Steam',
       briefing: {
         body: 'Split a multi-step heating process into separate steps and add them together: warming a single state uses mass × specific heat × temperature change ($q = m c \\Delta T$), while melting or boiling at a constant temperature uses moles × heat of fusion (or vaporization).',
-        worked: [
-          'Example: 9.0 g (0.50 mol) of ice at 0 °C to water at 50 °C:',
-          'Step 1 (melt ice): $0.50\\text{ mol} \\times 6.01\\text{ kJ/mol} = 3.01\\text{ kJ}$',
-          'Step 2 (warm water): $9.0\\text{ g} \\times 4.184\\text{ J/(g}\\cdot{}^\\circ\\text{C)} \\times 50\\,{}^\\circ\\text{C} = 1.88\\text{ kJ}$',
-          'Total: $3.01 + 1.88 = 4.89\\text{ kJ}$'
-        ]
+        worked: {
+          find: 'the heat to turn 9.0 g of ice at 0 °C into water at 50 °C',
+          steps: [
+            { tex: 'q_{\\text{total}} = q_{\\text{melt}} + q_{\\text{warm}}', say: 'Melting and warming are different steps with different rules, so work out each one, then add.' },
+            { tex: 'q_{\\text{melt}} = (\\hl{0.50\\text{ mol}})(\\hl{6.01\\text{ kJ/mol}}) = \\hl{3.01\\text{ kJ}}', say: 'Melting happens at one temperature, so use moles times the heat of fusion. 9.0 g of water is 0.50 mol.' },
+            { tex: 'q_{\\text{warm}} = (\\hl{9.0\\text{ g}})(\\hl{4.184\\tfrac{\\text{J}}{\\text{g}\\cdot{}^\\circ\\text{C}}})(\\hl{50\\,{}^\\circ\\text{C}}) = \\hl{1883\\text{ J}}', say: 'Warming the water changes its temperature, so use $q = m c \\Delta T$.' },
+            { tex: '1883\\text{ J} = \\hl{1.88\\text{ kJ}}', say: 'Divide by 1000 to match the kJ of the melting step.' },
+            { tex: 'q_{\\text{total}} = \\hl{3.01} + \\hl{1.88} = \\hl{4.89\\text{ kJ}}', say: 'Add the two steps.' }
+          ]
+        }
       },
       prompt: 'How many kilojoules of heat turn 18.0 g of liquid water at 0 °C into steam at 100 °C?',
       entry: { id: 'kj', label: 'Heat needed', unit: 'kJ' },
@@ -281,7 +285,17 @@ export const STAGES = [
       reward: {
         log: 'Water at 0 °C to steam at 100 °C took 48.2 kJ.',
         title: 'Heat of Vaporization',
-        body: 'Warming the water takes 7.53 kJ and boiling it takes 40.65 kJ, totaling 48.2 kJ. Boiling a mole of water takes 40.65 kJ (heat of vaporization), nearly seven times its heat of fusion.'
+        body: 'Warming the water takes 7.53 kJ and boiling it takes 40.65 kJ, totaling 48.2 kJ. Boiling a mole of water takes 40.65 kJ (heat of vaporization), nearly seven times its heat of fusion.',
+        math: {
+          find: 'the heat to turn 18.0 g of water at 0 °C into steam at 100 °C',
+          steps: [
+            { tex: 'q_{\\text{total}} = q_{\\text{warm}} + q_{\\text{boil}}', say: 'Warm the liquid to 100 °C first, then boil it: two steps with two rules.' },
+            { tex: 'q_{\\text{warm}} = (\\hl{18.0\\text{ g}})(\\hl{4.184\\tfrac{\\text{J}}{\\text{g}\\cdot{}^\\circ\\text{C}}})(\\hl{100\\,{}^\\circ\\text{C}}) = \\hl{7531\\text{ J}}', say: 'Warming changes the temperature, so use $q = m c \\Delta T$.' },
+            { tex: '7531\\text{ J} = \\hl{7.53\\text{ kJ}}', say: 'Divide by 1000 to get kJ.' },
+            { tex: 'q_{\\text{boil}} = (\\hl{1.00\\text{ mol}})(\\hl{40.65\\text{ kJ/mol}}) = \\hl{40.65\\text{ kJ}}', say: 'Boiling happens at one temperature, so use moles times the heat of vaporization. 18.0 g of water is 1.00 mol.' },
+            { tex: 'q_{\\text{total}} = \\hl{7.53} + \\hl{40.65} = \\hl{48.2\\text{ kJ}}', say: 'Add the two steps.' }
+          ]
+        }
       }
     };
   })(),

@@ -20,6 +20,7 @@
 
 import * as THREE from 'three';
 import { C } from './thorn-draw.js';
+import { TEXT_ANISO, sharpCanvas } from '../../engine/text-res.js';
 
 const CAP = 48;
 const tmp = new THREE.Object3D();
@@ -53,14 +54,14 @@ export function modelDress(f, state, c, screen, { frame, runs, seconds = 4 }) {
     if (typeof document === 'undefined' || !document.createElement) return null;
     const cv = document.createElement('canvas');
     if (!cv.getContext) return null;
-    cv.width = 128; cv.height = 128;
-    const x = cv.getContext('2d');
+    const x = sharpCanvas(cv, 128, 128);
     if (!x) return null;
     x.font = `700 ${text.length > 2 ? 42 : 60}px Quantico, "JetBrains Mono", monospace`;
     x.textAlign = 'center'; x.textBaseline = 'middle';
     x.lineWidth = 10; x.strokeStyle = 'rgba(12,11,9,0.85)'; x.strokeText(text, 64, 68);
     x.fillStyle = ink; x.fillText(text, 64, 68);
     const tex = own(new THREE.CanvasTexture(cv));
+    tex.anisotropy = TEXT_ANISO;
     tex.colorSpace = THREE.SRGBColorSpace;
     texCache.set(key, tex);
     return tex;

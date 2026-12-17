@@ -10,6 +10,7 @@
 
 import { fixtureLayout } from '../layout.js';
 import { paintStripped } from '../solids.js';
+import { TEXT_ANISO, sharpCanvas } from '../../engine/text-res.js';
 
 const PX = 9; // canvas pixels per table unit
 
@@ -24,12 +25,11 @@ export function liveDress(handler) {
     const group = new THREE.Group();
     group.name = 'lode-live';
     if (!canvas || !canvas.getContext) return group;
-    canvas.width = Math.round(bw * PX); canvas.height = Math.round(bh * PX);
-    const ctx = canvas.getContext('2d');
+    const ctx = sharpCanvas(canvas, bw * PX, bh * PX);
     if (!ctx) return group;
     const tex = own(new THREE.CanvasTexture(canvas));
     tex.colorSpace = THREE.SRGBColorSpace;
-    tex.anisotropy = 4;
+    tex.anisotropy = TEXT_ANISO;
     const mat = own(new THREE.MeshBasicMaterial({ map: tex, toneMapped: false }));
     const mesh = new THREE.Mesh(own(new THREE.PlaneGeometry(bw * s * 0.985, bh * s * 0.985)), mat);
     mesh.rotation.x = -Math.PI / 2;

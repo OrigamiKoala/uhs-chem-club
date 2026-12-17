@@ -18,6 +18,7 @@ import { seatedIn } from './pot-read.js';
 import { ionText, titrate } from '../../engine/reactdata.js';
 import { playClock } from './regroup-flat.js';
 import { flaskAt, permanganateAt, acidMoles, BURETTE_ML } from '../../engine/reactdata-titrate.js';
+import { TEXT_ANISO, sharpCanvas } from '../../engine/text-res.js';
 
 const AMBER = PLATE_COLORS.amber;
 const DUST = PLATE_COLORS.dust;
@@ -419,8 +420,7 @@ function titratorVessels(f, state) {
 /** Canvas label for the 3D stopcock button on the burette. */
 function makeTapLabelTex(label) {
   const cv = document.createElement('canvas');
-  cv.width = 160; cv.height = 64;
-  const ctx = cv.getContext('2d');
+  const ctx = sharpCanvas(cv, 160, 64);
   ctx.fillStyle = '#3d2a12';
   ctx.fillRect(0, 0, cv.width, cv.height);
   ctx.strokeStyle = '#e59b24';
@@ -432,6 +432,7 @@ function makeTapLabelTex(label) {
   ctx.textBaseline = 'middle';
   ctx.fillText(label, cv.width / 2, cv.height / 2 + 1);
   const tex = new THREE.CanvasTexture(cv);
+  tex.anisotropy = TEXT_ANISO;
   tex.colorSpace = THREE.SRGBColorSpace;
   return tex;
 }

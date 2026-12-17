@@ -188,7 +188,15 @@ export const STAGES = [
       speaker: SPEAKER,
       see: 'moles-scoops',
       body: 'The mass of one mole in grams is the molar mass, and it matches the atomic mass in u. The number of moles is the mass divided by the molar mass.',
-      worked: ['molar mass of $\\ce{O} = 16\\text{ g/mol}$', '$\\frac{48\\text{ g}}{16\\text{ g/mol}} = 3\\text{ mol}$']
+      worked: {
+        find: 'how many moles are in 48 g of oxygen atoms',
+        key: [['n', 'moles'], ['m', 'mass, in g'], ['M', 'molar mass, in g/mol']],
+        steps: [
+          { tex: 'n = \\frac{m}{M}', say: 'The number of moles is how many one-mole portions fit in the mass, so divide the mass by the mass of one mole.' },
+          { tex: 'n = \\frac{\\hl{48\\text{ g}}}{\\hl{16\\text{ g/mol}}}', say: 'Oxygen\'s atomic mass is 16 u, so one mole of oxygen weighs 16 g.' },
+          { tex: 'n = \\hl{3\\text{ mol}}', say: 'Divide: 48 g holds three 16 g portions. The grams cancel, leaving moles.' }
+        ]
+      }
     },
     prompt: 'How many moles of water are in the 72-gram drum?',
     entry: { id: 'ans', label: 'Moles of $\\ce{H2O}$', unit: 'mol' },
@@ -218,7 +226,17 @@ export const STAGES = [
     reward: {
       log: '72 g of water contains 4 moles.',
       title: 'Moles From Mass',
-      body: '72 g of water at a molar mass of 18 g is 4 mol.'
+      body: '72 g of water at a molar mass of 18 g is 4 mol.',
+      math: {
+        find: 'the moles of water in the 72 g drum',
+        key: [['n', 'moles'], ['m', 'mass, in g'], ['M', 'molar mass, in g/mol']],
+        steps: [
+          { tex: 'M = 2(1) + 16', say: 'One water molecule is two hydrogen atoms (1 u each) and one oxygen atom (16 u), so add them.' },
+          { tex: 'M = \\hl{18\\text{ g/mol}}', say: 'So one mole of water weighs 18 g.' },
+          { tex: 'n = \\frac{m}{M} = \\frac{\\hl{72\\text{ g}}}{\\hl{18\\text{ g/mol}}}', say: 'Divide the drum\'s mass by the mass of one mole.' },
+          { tex: 'n = \\hl{4\\text{ mol}}', say: '72 g holds four 18 g portions.' }
+        ]
+      }
     }
   },
 
@@ -272,7 +290,14 @@ export const STAGES = [
     briefing: {
       speaker: SPEAKER,
       body: 'Percent by mass is the mass of one element divided by the formula mass.',
-      worked: ['$\\ce{C}$: $12.0\\text{ u}$ of $16.0\\text{ u}$', '$\\frac{12.0}{16.0} = 0.75 = 75\\%$']
+      worked: {
+        find: 'what percent of the mass of methane, $\\ce{CH4}$, is carbon',
+        steps: [
+          { tex: '\\text{percent} = \\frac{\\text{mass of the element}}{\\text{mass of the whole formula}} \\times 100\\%', say: 'A percent compares a part with the whole, then scales it to 100.' },
+          { tex: '\\text{percent C} = \\frac{\\hl{12.0}}{\\hl{16.0}} \\times 100\\%', say: 'One carbon is 12.0 u, and the whole $\\ce{CH4}$ is $12.0 + 4 \\times 1.0 = 16.0$ u.' },
+          { tex: '\\text{percent C} = \\hl{0.75} \\times 100\\% = \\hl{75\\%}', say: 'Divide, then multiply by 100 to turn the decimal into a percent.' }
+        ]
+      }
     },
     prompt: 'What percent of the mass of water is oxygen?',
     entry: { id: 'ans', label: 'Oxygen', unit: '%' },
@@ -312,7 +337,15 @@ export const STAGES = [
     reward: {
       log: 'Oxygen is 16 of the water molecule\'s 18.',
       title: 'Percent by Mass',
-      body: 'Oxygen is 16.0 of the 18.0 u, so its percent by mass in water is 88.9%.'
+      body: 'Oxygen is 16.0 of the 18.0 u, so its percent by mass in water is 88.9%.',
+      math: {
+        find: 'what percent of the mass of water is oxygen',
+        steps: [
+          { tex: '\\text{percent O} = \\frac{\\text{mass of O}}{\\text{mass of }\\ce{H2O}} \\times 100\\%', say: 'Part over whole, scaled to 100.' },
+          { tex: '\\text{percent O} = \\frac{\\hl{16.0}}{\\hl{18.0}} \\times 100\\%', say: 'One oxygen is 16.0 u, and the whole molecule is $16.0 + 2 \\times 1.0 = 18.0$ u.' },
+          { tex: '\\text{percent O} = \\hl{0.889} \\times 100\\% = \\hl{88.9\\%}', say: 'Divide, then multiply by 100.' }
+        ]
+      }
     }
   },
 
@@ -323,7 +356,16 @@ export const STAGES = [
       speaker: SPEAKER,
       see: 'empirical-ratio',
       body: 'The empirical formula is the simplest whole-number ratio of atoms in a compound, found by comparing moles.',
-      worked: ['$\\frac{4.0}{1.0} = 4\\text{ mol }\\ce{H}$', '$\\frac{32.0}{16.0} = 2\\text{ mol }\\ce{O}$', '$4 : 2 = 2\\text{ }\\ce{H}$ for each $\\ce{O}$']
+      worked: {
+        find: 'hydrogen atoms per oxygen atom, in 4.0 g of H with 32.0 g of O',
+        key: [['n', 'moles'], ['m', 'mass, in g'], ['M', 'molar mass, in g/mol']],
+        steps: [
+          { tex: 'n = \\frac{m}{M}', say: 'A formula counts atoms, and grams are not a count, so first turn each mass into moles.' },
+          { tex: 'n_{\\ce{H}} = \\frac{\\hl{4.0}}{\\hl{1.0}} = \\hl{4.0\\text{ mol}}', say: 'Hydrogen: 4.0 g in portions of 1.0 g per mole.' },
+          { tex: 'n_{\\ce{O}} = \\frac{\\hl{32.0}}{\\hl{16.0}} = \\hl{2.0\\text{ mol}}', say: 'Oxygen: 32.0 g in portions of 16.0 g per mole.' },
+          { tex: '\\frac{n_{\\ce{H}}}{n_{\\ce{O}}} = \\frac{\\hl{4.0}}{\\hl{2.0}} = \\hl{2}', say: 'Divide to compare the counts: 2 hydrogen atoms for each oxygen atom.' }
+        ]
+      }
     },
     prompt: 'How many hydrogen atoms are there for each carbon atom in this compound?',
     entry: { id: 'ans', label: 'Hydrogen atoms per carbon atom', unit: '' },
@@ -354,7 +396,16 @@ export const STAGES = [
     reward: {
       log: '2.0 mol carbon, 6.0 mol hydrogen: 3 hydrogen for each carbon.',
       title: 'Empirical Formula',
-      body: '2 mol of carbon to 6 mol of hydrogen is 1 to 3, so the empirical formula is $\\ce{CH3}$.'
+      body: '2 mol of carbon to 6 mol of hydrogen is 1 to 3, so the empirical formula is $\\ce{CH3}$.',
+      math: {
+        find: 'hydrogen atoms per carbon atom, from 24.0 g of C and 6.0 g of H',
+        key: [['n', 'moles'], ['m', 'mass, in g'], ['M', 'molar mass, in g/mol']],
+        steps: [
+          { tex: 'n_{\\ce{C}} = \\frac{24.0\\text{ g}}{12.0\\text{ g/mol}} = 2.0\\text{ mol}', say: 'A formula counts atoms, so turn the carbon\'s mass into moles first.' },
+          { tex: 'n_{\\ce{H}} = \\frac{\\hl{6.0\\text{ g}}}{\\hl{1.0\\text{ g/mol}}} = \\hl{6.0\\text{ mol}}', say: 'Do the same for hydrogen.' },
+          { tex: '\\frac{n_{\\ce{H}}}{n_{\\ce{C}}} = \\frac{\\hl{6.0}}{\\hl{2.0}} = \\hl{3}', say: 'Divide hydrogen by carbon: 3 hydrogen atoms for each carbon, so the formula is $\\ce{CH3}$.' }
+        ]
+      }
     }
   },
 

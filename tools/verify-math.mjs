@@ -5,7 +5,7 @@
  * Checks:
  *   1. `src/styles/math.css` keeps `.katex` wrappable (never `white-space: nowrap` on inline `.katex`)
  *      and constrains `.katex-display` with `max-width: 100%` + `overflow-x: auto`.
- *   2. `src/styles/learn.css` constrains `.lq-brief-worked` against horizontal overflow.
+ *   2. `src/styles/learn.css` constrains the math explainer's lines (`.lq-mathx-steps`, `.lq-mathx-eq`) against horizontal overflow.
  *   3. `renderMath()` splits multi-term inline `\ce{...}` reactions and chained equations into
  *      wrappable `.katex-base` chunks with zero `.katex-error` output.
  *   4. Every `$...$` across Learn banks (`src/learn/bank/**`) and Learn quests/glossaries renders
@@ -36,11 +36,13 @@ if (!dispBlock || !/max-width\s*:\s*100%/.test(dispBlock[1]) || !/overflow-x\s*:
   fail('src/styles/math.css: .katex-display must set max-width: 100% and overflow-x: auto');
 }
 
-// 2. Worked-example container overflow protection in src/styles/learn.css
+// 2. Math explainer (worked case and reward walkthrough) overflow protection in src/styles/learn.css
 const learnCss = fs.readFileSync(path.join(root, 'src/styles/learn.css'), 'utf8');
-const workedBlock = learnCss.match(/\.lq-brief-worked\s*\{([^}]*)\}/);
-if (!workedBlock || !/overflow-x\s*:\s*auto/.test(workedBlock[1]) || !/max-width\s*:\s*100%/.test(workedBlock[1])) {
-  fail('src/styles/learn.css: .lq-brief-worked must set max-width: 100% and overflow-x: auto');
+for (const sel of ['lq-mathx-steps', 'lq-mathx-eq']) {
+  const block = learnCss.match(new RegExp(`\\.${sel}\\s*\\{([^}]*)\\}`));
+  if (!block || !/overflow-x\s*:\s*auto/.test(block[1]) || !/max-width\s*:\s*100%/.test(block[1])) {
+    fail(`src/styles/learn.css: .${sel} must set max-width: 100% and overflow-x: auto`);
+  }
 }
 
 // 3. Smoke tests on known multi-term equations and chemical reactions

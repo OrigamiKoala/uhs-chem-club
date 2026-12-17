@@ -72,6 +72,8 @@ const POWDERS = [
 const POWDER_UNITS = 6;
 // Stage 2: 5.85 g of salt made up to 400 mL.
 const SALT_G = 5.85;
+/** Symbols for the molarity math explainers of stage 2 (`ui/math-explainer.js`). */
+const MOLARITY_KEY = [['M', 'molarity: moles per liter'], ['n', 'moles of solute'], ['V', 'volume of solution, in L']];
 const ASKED_ML = 400; // not a step of the Flask dial (100, 250, 500): the figure is worked past it
 const FILLS = [100, 250, 500];
 const M_ASKED = molarityOf('NaCl', SALT_G, ASKED_ML);
@@ -168,7 +170,16 @@ export const STAGES = [
       title: 'Salt in a Flask',
       briefing: {
         body: 'Molarity ($M$) is the moles of solute per liter of solution.',
-        worked: ['Example ($\\ce{KCl}$, $74.55\\text{ g/mol}$): $\\frac{14.91\\text{ g}}{74.55\\text{ g/mol}} = 0.200\\text{ mol}$', 'in $0.500\\text{ L}$: $\\frac{0.200\\text{ mol}}{0.500\\text{ L}} = 0.400\\text{ M}$']
+        worked: {
+          find: 'the molarity of 14.91 g of $\\ce{KCl}$ dissolved to make 0.500 L',
+          key: MOLARITY_KEY,
+          steps: [
+            { tex: 'M = \\frac{n}{V}', say: 'Molarity counts the moles in each liter, so divide the moles by the liters.' },
+            { tex: 'n = \\frac{\\hl{14.91\\text{ g}}}{\\hl{74.55\\text{ g/mol}}} = \\hl{0.200\\text{ mol}}', say: 'The moles are not given, so first turn grams into moles with the molar mass of $\\ce{KCl}$.' },
+            { tex: 'M = \\frac{\\hl{0.200\\text{ mol}}}{\\hl{0.500\\text{ L}}}', say: 'Put the moles and the volume into the rule.' },
+            { tex: 'M = \\hl{0.400\\text{ M}}', say: 'Divide: 0.400 moles in every liter.' }
+          ]
+        }
       },
       prompt: 'What is the molarity of this salt sample when dissolved to make 400 mL of solution?',
       entry: { id: 'm', label: 'Moles per liter', unit: 'mol/L' },
@@ -197,7 +208,20 @@ export const STAGES = [
       reward: {
         log: '5.85 g of salt dissolved to 400 mL is 0.250 mol/L.',
         title: 'Molarity',
-        body: 'Molarity ($M$) is moles of solute per liter of solution. Here 5.85 g is 0.100 mol, so dissolving it in 0.400 L (400 mL) gives 0.250 M.'
+        body: 'Molarity ($M$) is moles of solute per liter of solution. Here 5.85 g is 0.100 mol, so dissolving it in 0.400 L (400 mL) gives 0.250 M.',
+        math: (() => {
+          const n = SALT_G / SOLUTES.NaCl.M;
+          return {
+            find: `the molarity of ${SALT_G} g of salt made up to ${ASKED_ML} mL`,
+            key: MOLARITY_KEY,
+            steps: [
+              { tex: 'M = \\frac{n}{V}', say: 'Moles per liter, as in the example.' },
+              { tex: `n = \\frac{\\hl{${SALT_G}\\text{ g}}}{\\hl{${SOLUTES.NaCl.M}\\text{ g/mol}}} = \\hl{${n.toFixed(3)}\\text{ mol}}`, say: 'Turn the weighed grams into moles with the molar mass on the plate.' },
+              { tex: `V = ${ASKED_ML}\\text{ mL} = \\hl{${(ASKED_ML / 1000).toFixed(3)}\\text{ L}}`, say: 'Molarity uses liters, and 1000 mL is 1 L, so divide by 1000.' },
+              { tex: `M = \\frac{\\hl{${n.toFixed(3)}\\text{ mol}}}{\\hl{${(ASKED_ML / 1000).toFixed(3)}\\text{ L}}} = \\hl{${(n / (ASKED_ML / 1000)).toFixed(3)}\\text{ M}}`, say: 'Divide the moles by the liters.' }
+            ]
+          };
+        })()
       }
     };
   })(),

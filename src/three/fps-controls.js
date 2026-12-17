@@ -187,6 +187,7 @@ export class FpsControls {
     window.addEventListener("keydown", this._onKeyDown);
     window.addEventListener("keyup", this._onKeyUp);
     window.addEventListener("blur", this._onBlur);
+    document.addEventListener("visibilitychange", this._onBlur);
     document.addEventListener("pointerlockchange", this._onPointerlockChange);
 
     window.addEventListener("mousedown", this._onMouseDown);
@@ -198,6 +199,7 @@ export class FpsControls {
     window.removeEventListener("keydown", this._onKeyDown);
     window.removeEventListener("keyup", this._onKeyUp);
     window.removeEventListener("blur", this._onBlur);
+    document.removeEventListener("visibilitychange", this._onBlur);
     document.removeEventListener("pointerlockchange", this._onPointerlockChange);
 
     window.removeEventListener("mousedown", this._onMouseDown);
@@ -343,6 +345,12 @@ export class FpsControls {
     this.jumpHeld = keys.has("Space");
   }
 
+  /** Is a key held that moves the body? Shift alone (sprint) moves nothing. */
+  isMoving() {
+    return this.moveForward || this.moveBackward || this.moveLeft || this.moveRight ||
+      this.hoverUp || this.hoverDown || this.jumpHeld;
+  }
+
   /**
    * Drop every held key and stop dead.
    *
@@ -366,6 +374,11 @@ export class FpsControls {
 
   onKeyDown(e) {
     if (!this.enabled) return;
+    // A chord with Cmd, Ctrl or Alt is a shortcut (Cmd+Shift+4 screenshot,
+    // Cmd+S, Ctrl+Z), never a step. macOS also sends no keyup for keys pressed
+    // while Cmd is down, so a key taken here would stay held: the Shift of a
+    // screenshot chord latched as a held walk key and dropped the bench view.
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
     const active = document.activeElement;
     const tag = active ? active.tagName.toLowerCase() : "";
     if (tag === "input" || tag === "textarea" || tag === "select") return;
@@ -431,6 +444,9 @@ export class FpsControls {
   }
 
   onKeyUp(e) {
+    // Keyups that happened while Cmd was down never arrive, so letting go of
+    // Cmd lets go of everything.
+    if (e.key === "Meta") { if (this.pressedKeys.size) this.releaseKeys(); return; }
     if (this.pressedKeys.delete(e.code)) {
       this._syncKeyFlags();
     }

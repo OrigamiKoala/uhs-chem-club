@@ -45,7 +45,7 @@ async function load(unit) {
       const table = get(st, 'table') || {};
       out.push({
         quest, no: i + 1, title: text(get(st, 'title')), predict: !!get(st, 'predict'), boss: !!get(st, 'encounter'),
-        briefing: text(get(st, 'briefing')), worked: (get(get(st, 'briefing') || {}, 'worked') || []).map(String), prompt: text(get(st, 'prompt')),
+        briefing: text(get(st, 'briefing')), worked: (w => (w && typeof w === 'object' && !Array.isArray(w) ? [w.find, ...(w.steps || []).map(x => `${x.tex}: ${x.say}`)] : (w || []).map(String)))(get(get(st, 'briefing') || {}, 'worked')), prompt: text(get(st, 'prompt')),
         hints: (get(st, 'hints') || []).map(text),
         reward: reward ? text(get(reward, 'body')) : '',
         typed: !!get(st, 'entry'),

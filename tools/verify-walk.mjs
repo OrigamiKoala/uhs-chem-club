@@ -159,6 +159,35 @@ if (!pick.length) {
     check(drift < 1e-4 && turn < 1e-5,
       `the view holds still while the player stands (10 s: ${(drift * 1000).toFixed(3)} mm, ${(turn * 1e6).toFixed(1)} µrad)`);
   }
+
+  // A shortcut chord is not a step. Cmd+Shift+4 (a Mac screenshot) latched Shift as a held walk key, and the
+  // bench let go of its view and dropped the camera. macOS sends no keyup for keys pressed under Cmd, so
+  // letting go of Cmd must let go of everything.
+  {
+    const ctl = rig();
+    ctl.enabled = true;
+    const key = (code, mods = {}) => ({ code, key: code, preventDefault() {}, ...mods });
+    ctl.onKeyDown(key('ShiftLeft', { metaKey: true }));
+    ctl.onKeyDown(key('KeyS', { ctrlKey: true }));
+    check(ctl.pressedKeys.size === 0, 'keys pressed with Cmd, Ctrl or Alt held are not walk keys');
+    ctl.onKeyDown(key('KeyW'));
+    ctl.onKeyUp({ code: 'MetaLeft', key: 'Meta' });
+    check(ctl.pressedKeys.size === 0 && !ctl.moveForward, 'letting go of Cmd lets go of every held key');
+    ctl.onKeyDown(key('ShiftLeft'));
+    check(!ctl.isMoving(), 'Shift alone (sprint) does not count as moving, so a bench keeps its view');
+    ctl.releaseKeys();
+  }
+}
+
+// three gives every Sprite one shared quad; a teardown that disposes it frees it under every other sprite
+// and the next draw fails ("writeBuffer ... parameter 1 is not of type 'GPUBuffer'").
+{
+  const { SPRITE_GEOMETRY } = await import('../src/three/gpu/renderer.js');
+  let freed = false;
+  const g = new THREE.Sprite().geometry;
+  g.addEventListener('dispose', () => { freed = true; });
+  g.dispose();
+  check(g === SPRITE_GEOMETRY && !freed, 'the shared sprite quad survives a teardown that disposes it');
 }
 
 /* ------------------------------------------------------------------ 2. every place */

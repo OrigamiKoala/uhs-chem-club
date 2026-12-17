@@ -28,6 +28,8 @@ import { soundscape } from '../../audio/soundscape.js';
 import { FoeLayer3D } from './encounter3d.js';
 import { planLeanIn, chromeReserve, PLATE_ZONE, LEAN } from './lean.js';
 import { getRoom } from './rooms.js';
+import { TEXT_RES, TEXT_ANISO } from './text-res.js';
+export { TEXT_RES, TEXT_ANISO };
 
 /** Dust palette, in 3D. Mirrors TINTS in scope.js exactly. */
 export const TINT_HEX = {
@@ -55,9 +57,10 @@ export function engravedPlaque(text, opts = {}) {
   } = opts;
 
   const canvas = document.createElement('canvas');
-  canvas.width = w;
-  canvas.height = h;
+  canvas.width = Math.round(w * TEXT_RES);
+  canvas.height = Math.round(h * TEXT_RES);
   const ctx = canvas.getContext('2d', { willReadFrequently: true });
+  ctx.scale(TEXT_RES, TEXT_RES);
 
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, w, h);
@@ -151,7 +154,7 @@ export function engravedPlaque(text, opts = {}) {
 
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = 4;
+  tex.anisotropy = TEXT_ANISO;
   return tex;
 }
 
@@ -253,11 +256,13 @@ export function buildPowerDial(opts) {
   // with an index groove tells you WHERE it is; a player who has never used one
   // still needs to be told WHAT it is on, and "TURN UP" is the whole of stage 1.
   const readCanvas = document.createElement('canvas');
-  readCanvas.width = 256;
-  readCanvas.height = 96;
+  readCanvas.width = 256 * TEXT_RES;
+  readCanvas.height = 96 * TEXT_RES;
   const readCtx = readCanvas.getContext('2d', { willReadFrequently: true });
+  readCtx.scale(TEXT_RES, TEXT_RES);
   const readTex = new THREE.CanvasTexture(readCanvas);
   readTex.colorSpace = THREE.SRGBColorSpace;
+  readTex.anisotropy = TEXT_ANISO;
   const readMat = ownMat(new THREE.MeshBasicMaterial({ map: readTex }));
   const readout = new THREE.Mesh(own(new THREE.PlaneGeometry(0.108, 0.041)), readMat);
   readout.rotation.x = -Math.PI / 2;
@@ -1262,7 +1267,7 @@ export class BenchViewer3D {
           this.leanWorldPose(L.pose, p, q);
           L.hold = { p, q };
         }
-        if (fc.pressedKeys?.size || cam.quaternion.angleTo(L.hold.q) > 0.002) {
+        if (fc.isMoving?.() || cam.quaternion.angleTo(L.hold.q) > 0.002) {
           L.touched = true;
         } else {
           cam.position.copy(L.hold.p);

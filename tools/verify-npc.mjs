@@ -367,24 +367,42 @@ console.log('npc: models');
         if (unbound.length) bad.push(`${m.id}: ${unbound.length} tracks of ${name} bind to nothing`);
         if (!manifest.clips?.[m.skeleton]?.[name]) bad.push(`${m.id}: ${name} not in the manifest`);
       }
-      // Ankles on the ground through a walk cycle.
-      const walk = clips.find(c => c.name === 'walk');
-      if (walk) {
-        const mixer = new THREE.AnimationMixer(scene);
-        mixer.clipAction(walk).play();
-        let lo = Infinity;
-        const v = new THREE.Vector3();
-        const feet = [];
-        scene.traverse(o => { if (/^Bip01_[LR]_Foot$/.test(o.name)) feet.push(o); });
-        for (let t = 0; t < walk.duration; t += 1 / 30) {
-          mixer.setTime(t);
+      // Every clip it plays, on this body: ankles on the ground, knees no more bent than a person's, and
+      // standing clips with the head over the feet. A clip baked against the wrong rest skeleton fails here
+      // (2026-12-17: idle, look and talk lifted one foot, bent that knee 60-80 degrees and hung the head
+      // 0.2-0.4 m ahead of the feet).
+      const mixer = new THREE.AnimationMixer(scene);
+      const bone = {};
+      scene.traverse(o => { if (/^Bip01_(L_Foot|R_Foot|L_Calf|R_Calf|L_Thigh|R_Thigh|Head)$/.test(o.name)) bone[o.name.slice(6)] = o; });
+      const at = n => bone[n].getWorldPosition(new THREE.Vector3());
+      const knee = s => { const c = at(`${s}_Calf`); return 180 - at(`${s}_Thigh`).sub(c).angleTo(at(`${s}_Foot`).sub(c)) * 180 / Math.PI; };
+      if (Object.keys(bone).length !== 7) bad.push(`${m.id}: legs or head bones not found`);
+      else for (const name of used) {
+        const clip = clips.find(c => c.name === name);
+        if (!clip) continue;
+        const walking = isWalkClip(name);
+        const a = mixer.clipAction(clip);
+        a.reset().play();
+        let lo = Infinity, hi = 0, bend = 0, lean = 0;
+        const N = 24;
+        for (let i = 0; i < N; i++) {
+          a.time = i / N * clip.duration;
+          mixer.update(0);
           scene.updateMatrixWorld(true);
-          for (const f of feet) { f.getWorldPosition(v); lo = Math.min(lo, v.y); }
+          const l = at('L_Foot'), r = at('R_Foot'), h = at('Head');
+          const low = Math.min(l.y, r.y);
+          lo = Math.min(lo, low); hi = Math.max(hi, low);
+          bend = Math.max(bend, knee('L'), knee('R'));
+          lean = Math.max(lean, Math.hypot(h.x - (l.x + r.x) / 2, h.z - (l.z + r.z) / 2));
         }
-        if (feet.length !== 2 || lo < 0.03 || lo > 0.16) bad.push(`${m.id}: lowest ankle in the walk at ${lo.toFixed(3)} m (feet found: ${feet.length})`);
+        a.stop();
+        if (lo < 0.03 || hi > 0.16) bad.push(`${m.id} ${name}: lowest ankle between ${lo.toFixed(3)} and ${hi.toFixed(3)} m (on the ground: 0.03-0.16)`);
+        if (bend > (walking ? 90 : 35)) bad.push(`${m.id} ${name}: a knee bends ${bend.toFixed(0)} degrees (at most ${walking ? 90 : 35})`);
+        if (!walking && lean > 0.15) bad.push(`${m.id} ${name}: head ${lean.toFixed(2)} m off the feet (standing: at most 0.15)`);
       }
+      mixer.uncacheRoot(scene);
     }
-    check(!bad.length, `every body stands 1.5-2.0 m, binds every clip it plays, and walks with its ankles on the ground (largest file ${(heaviest / 1048576).toFixed(1)} MB)`, bad.join('\n         '));
+    check(!bad.length, `every body stands 1.5-2.0 m, binds every clip it plays, and holds a human pose in each (ankles down, knees and head in range) (largest file ${(heaviest / 1048576).toFixed(1)} MB)`, bad.join('\n         '));
   }
 }
 

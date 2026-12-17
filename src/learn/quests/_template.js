@@ -46,6 +46,10 @@
  *     the answer; read every refusal for the rest).
  *   - a `reward` card of 1 to 3 sentences (about 45 words) naming the idea just worked out in
  *     real terms. A term is real only once a card has defined it: list it in `VOCABULARY`.
+ *     Under it, at most one explainer: `model`, `anim`, or `math` (a step-by-step math explainer,
+ *     `{ find, key?, steps: [{ tex, say }] }`, see `ui/math-explainer.js`). A stage whose figure
+ *     is worked out shows the method in `briefing.worked` (same shape, a neighbouring case) and its
+ *     own numbers in `reward.math`.
  *   - for a figure the player works out: `entry: { id, label, unit }` and `entryNumber(...)` in
  *     `check`, with the slips a student makes kept as refusals the verify scripts check.
  *

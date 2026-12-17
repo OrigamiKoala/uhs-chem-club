@@ -45,6 +45,26 @@ const GAP_NM = COMPLEXES['cu-nh3'].nm;
 const GAP_KJ = photonKJ(GAP_NM);
 const WORKED_NM = 500;
 
+/**
+ * A d-orbital gap from the wavelength it absorbs, one move per line (`ui/math-explainer.js`): titanium's 500 nm in the worked case,
+ * copper-ammonia's band on the reward card. The figures are `photonJ` / `photonKJ`, the same the grader uses.
+ */
+function gapMath(find, nm) {
+  const j = photonJ(nm); const kj = photonKJ(nm);
+  return {
+    find,
+    key: [['h', 'Planck\'s constant, $6.63 \\times 10^{-34}\\text{ J}\\cdot\\text{s}$'], ['c', 'speed of light, $3.00 \\times 10^8\\text{ m/s}$'], ['\\lambda', 'wavelength, in m']],
+    steps: [
+      { tex: 'E = \\frac{hc}{\\lambda}', say: 'This gives the energy of one photon. A shorter wave carries more energy.' },
+      { tex: `\\lambda = ${nm}\\text{ nm} = \\hl{${nm} \\times 10^{-9}\\text{ m}}`, say: '$c$ is in metres, so the wavelength must be too: 1 nm is $10^{-9}$ m.' },
+      { tex: `E = \\frac{(\\hl{6.63 \\times 10^{-34}})(\\hl{3.00 \\times 10^{8}})}{\\hl{${nm} \\times 10^{-9}}}`, say: 'Put in $h$, $c$ and the wavelength.' },
+      { tex: `E \\approx \\hl{${(j * 1e19).toFixed(2)} \\times 10^{-19}\\text{ J}}`, say: 'Multiply the top, then divide by the bottom, typing each power of ten into the calculator as written.' },
+      { tex: `E_{\\text{mole}} = (\\hl{${(j * 1e19).toFixed(2)} \\times 10^{-19}\\text{ J}})(\\hl{6.02 \\times 10^{23}})`, say: 'A mole of photons is $6.02 \\times 10^{23}$ of them, so multiply one photon\'s energy by that.' },
+      { tex: `E_{\\text{mole}} \\approx \\hl{${Math.round(kj * 1000).toLocaleString('en-US').replace(/,/g, '{,}')}\\text{ J/mol}} \\approx \\hl{${Math.round(kj)}\\text{ kJ/mol}}`, say: 'Divide by 1000 to turn joules into kilojoules.' }
+    ]
+  };
+}
+
 export const STAGES = [
   /* ---------------------------------------------------------------- 1 */
   (() => {
@@ -211,17 +231,14 @@ export const STAGES = [
   /* ---------------------------------------------------------------- 6 */
   (() => {
     const S = specFixture('spec', { x: 52, y: 25 }, { w: 100, h: 46, fixed: 'cu-nh3', gap: true, cursor: true, title: 'Copper(II) with ammonia' });
-    const wJ = photonJ(WORKED_NM); const wKJ = photonKJ(WORKED_NM);
+    const wKJ = photonKJ(WORKED_NM);
     return {
       id: 's6-kj',
       title: 'The Gap in Kilojoules',
       briefing: {
         speaker: SPEAKER,
         body: 'One photon\'s energy is $E = \\frac{hc}{\\lambda}$, where $h$ is Planck\'s constant ($6.63 \\times 10^{-34}\\text{ J}\\cdot\\text{s}$), $c$ is the speed of light ($3.00 \\times 10^8\\text{ m/s}$) and $\\lambda$ is the wavelength in meters. A mole of photons is Avogadro\'s number of them ($6.02 \\times 10^{23}$), so for titanium absorbing $500\\text{ nm}$ light:',
-        worked: [
-          `$E = \\frac{6.63 \\times 10^{-34} \\times 3.00 \\times 10^8}{500 \\times 10^{-9}} = ${(wJ * 1e19).toFixed(2)} \\times 10^{-19}\\text{ J}$ per photon`,
-          `$\\times 6.02 \\times 10^{23} = ${Math.round(wKJ * 1000).toLocaleString('en-US')}\\text{ J/mol}$, or $${Math.round(wKJ)}\\text{ kJ/mol}$`
-        ]
+        worked: gapMath(`the energy of a mole of ${WORKED_NM} nm photons, in kJ/mol`, WORKED_NM)
       },
       prompt: 'What is the $d$-orbital gap of the copper-ammonia complex in $\\text{kJ/mol}$ (to the nearest integer)?',
       entry: { id: 'kj', label: 'Gap', unit: 'kJ/mol' },
@@ -250,7 +267,8 @@ export const STAGES = [
       reward: {
         log: 'Copper-ammonia gap: $199\\text{ kJ/mol}$.',
         title: 'Gap From Wavelength',
-        body: `One $${GAP_NM}\\text{ nm}$ photon carries $${(photonJ(GAP_NM) * 1e19).toFixed(2)} \\times 10^{-19}\\text{ J}$, or $${Math.round(GAP_KJ)}\\text{ kJ/mol}$. That is wider than copper in water, though narrower than titanium's $500\\text{ nm}$ gap.`
+        body: `One $${GAP_NM}\\text{ nm}$ photon carries $${(photonJ(GAP_NM) * 1e19).toFixed(2)} \\times 10^{-19}\\text{ J}$, or $${Math.round(GAP_KJ)}\\text{ kJ/mol}$. That is wider than copper in water, though narrower than titanium's $500\\text{ nm}$ gap.`,
+        math: gapMath(`the copper-ammonia gap from its ${GAP_NM} nm band, in kJ/mol`, GAP_NM)
       }
     };
   })(),

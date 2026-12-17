@@ -19,7 +19,7 @@ import { createRunner, stateFromScript, entryNumber } from '../../engine/stageru
 import { remember, recall } from '../../engine/predict.js';
 import {
   heatTable, phaseCard, shiftCard, tag, note, leadFixture, rxnFixture, chamberFixture, warmFixture, spreadFixture, freezeFixture,
-  shakesOf, whereIs, waysOf, plaqueFixture, FORMATION_TABLE, fixed
+  shakesOf, whereIs, waysOf, plaqueFixture, FORMATION_TABLE
 } from '../../table/kits/heat.js';
 
 export const meta = { stageCount: 9 };
@@ -51,6 +51,8 @@ const CROWDED_WAYS = 1;
 const tally = (t, n) => shakesOf(t, 'chamber').filter(s => s.filter(c => c === 1).length === n).length;
 
 const S0 = id => FORMATION_TABLE[id].S0;
+/** The symbols of an entropy sum, for the math explainers of stage 9 (`ui/math-explainer.js`). */
+const S_KEY = [['S^\\circ', 'standard entropy of one mole, in $\\text{J/(mol}\\cdot\\text{K)}$'], ['\\Delta', '"change in": after minus before']];
 // Stage 9: CaCO3(s) -> CaO(s) + CO2(g), products minus reactants.
 const DS_LIME = S0('CaO(s)') + S0('CO2(g)') - S0('CaCO3(s)');
 
@@ -402,13 +404,19 @@ export const STAGES = [
     briefing: {
       speaker: SPEAKER,
       body: 'Now use standard third-law entropies ($S^\\circ$ at 298 K) to compute $\\Delta S^\\circ = \\sum S^\\circ(\\text{products}) - \\sum S^\\circ(\\text{reactants})$. Remember to multiply each $S^\\circ$ by its coefficient in the equation.',
-      worked: [
-        '$\\ce{N2(g) + 3 H2(g) -> 2 NH3(g)}$',
-        `$S^\\circ$ in $\\text{J/(mol}\\cdot\\text{K)}$: $\\ce{N2}$ ${S0('N2(g)')}, $\\ce{H2}$ ${S0('H2(g)')}, $\\ce{NH3}$ ${S0('NH3(g)')}`,
-        `Products: $2 \\times ${S0('NH3(g)')} = ${fixed(2 * S0('NH3(g)'), 1)}$`,
-        `Reactants: $${S0('N2(g)')} + 3 \\times ${S0('H2(g)')} = ${fixed(S0('N2(g)') + 3 * S0('H2(g)'), 1)}$`,
-        `$\\Delta S^\\circ = ${fixed(2 * S0('NH3(g)'), 1)} - ${fixed(S0('N2(g)') + 3 * S0('H2(g)'), 1)} = ${fixed(2 * S0('NH3(g)') - S0('N2(g)') - 3 * S0('H2(g)'), 1)}\\text{ J/(mol}\\cdot\\text{K)}$`
-      ]
+      worked: (() => {
+        const p = 2 * S0('NH3(g)'); const r = S0('N2(g)') + 3 * S0('H2(g)');
+        return {
+          find: 'the entropy change $\\Delta S^\\circ$ for $\\ce{N2(g) + 3 H2(g) -> 2 NH3(g)}$',
+          key: S_KEY,
+          steps: [
+            { tex: '\\Delta S^\\circ = S^\\circ_{\\text{products}} - S^\\circ_{\\text{reactants}}', say: 'A change is always after minus before, and the products are the "after".' },
+            { tex: `S^\\circ_{\\text{products}} = \\hl{2} \\times ${S0('NH3(g)')} = \\hl{${p.toFixed(1)}}`, say: 'The equation makes 2 moles of $\\ce{NH3}$, so count its entropy twice.' },
+            { tex: `S^\\circ_{\\text{reactants}} = ${S0('N2(g)')} + \\hl{3} \\times ${S0('H2(g)')} = \\hl{${r.toFixed(1)}}`, say: 'Before: 1 mole of $\\ce{N2}$ and 3 moles of $\\ce{H2}$. Multiply first, then add.' },
+            { tex: `\\Delta S^\\circ = \\hl{${p.toFixed(1)}} - \\hl{${r.toFixed(1)}} = \\hl{${(p - r).toFixed(1)}\\;\\text{J/(mol}\\cdot\\text{K)}}`, say: 'After minus before. It comes out negative: 4 moles of gas become 2.' }
+          ]
+        };
+      })()
     },
     prompt: 'What is the entropy change ($\\Delta S^\\circ$) for $\\ce{CaCO3(s) -> CaO(s) + CO2(g)}$?',
     entry: { id: 'dS', label: 'Entropy change $\\Delta S^\\circ$', unit: '$\\text{J/(mol}\\cdot\\text{K)}$' },
@@ -438,7 +446,20 @@ export const STAGES = [
     reward: {
       log: '$\\Delta S^\\circ$ for breaking down limestone is $+160.2\\text{ J/(mol}\\cdot\\text{K)}$.',
       title: '$\\Delta S^\\circ$ From the Table',
-      body: '$\\Delta S^\\circ = (38.1 + 213.8) - 91.7 = +160.2\\text{ J/(mol}\\cdot\\text{K)}$. Note that $\\Delta S^\\circ$ is measured in joules per kelvin ($\\text{J/K}$), not kilojoules.'
+      body: '$\\Delta S^\\circ = +160.2\\text{ J/(mol}\\cdot\\text{K)}$. Note that $\\Delta S^\\circ$ is measured in joules per kelvin ($\\text{J/K}$), not kilojoules.',
+      math: (() => {
+        const p = S0('CaO(s)') + S0('CO2(g)'); const r = S0('CaCO3(s)');
+        return {
+          find: 'the entropy change $\\Delta S^\\circ$ for $\\ce{CaCO3(s) -> CaO(s) + CO2(g)}$',
+          key: S_KEY,
+          steps: [
+            { tex: '\\Delta S^\\circ = S^\\circ_{\\text{products}} - S^\\circ_{\\text{reactants}}', say: 'After minus before, as in the ammonia example.' },
+            { tex: `S^\\circ_{\\text{products}} = \\hl{${S0('CaO(s)')}} + \\hl{${S0('CO2(g)')}} = \\hl{${p.toFixed(1)}}`, say: 'After: one mole each of $\\ce{CaO}$ and $\\ce{CO2}$, so add their entropies.' },
+            { tex: `S^\\circ_{\\text{reactants}} = \\hl{${r.toFixed(1)}}`, say: 'Before: one mole of $\\ce{CaCO3}$.' },
+            { tex: `\\Delta S^\\circ = \\hl{${p.toFixed(1)}} - \\hl{${r.toFixed(1)}} = \\hl{+${(p - r).toFixed(1)}\\;\\text{J/(mol}\\cdot\\text{K)}}`, say: 'Subtract. It comes out positive: a gas, $\\ce{CO2}$, forms from a solid.' }
+          ]
+        };
+      })()
     }
   }
 ];

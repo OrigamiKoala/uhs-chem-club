@@ -189,10 +189,19 @@ export const STAGES = [
       briefing: {
         speaker: 'Vess',
         body: 'Plug the Equilibrium row from the ICE table into $K$ and solve for $x$.',
-        worked: [
-          'Set up $K$ and plug in values (2.0 M $\\ce{H2}$, 2.0 M $\\ce{I2}$, $K = 64$): $K = \\frac{[\\ce{HI}]^2}{[\\ce{H2}][\\ce{I2}]} \\implies 64 = \\frac{(2x)^2}{(2.0 - x)^2}$',
-          'Solve for $x$: $\\frac{2x}{2.0 - x} = 8 \\implies x = 1.6\\text{ M},\\; [\\ce{HI}] = 2x = 3.2\\text{ M}$'
-        ]
+        worked: {
+          find: '$[\\ce{HI}]$ at equilibrium from 2.0 M $\\ce{H2}$ and 2.0 M $\\ce{I2}$, with $K = 64$',
+          key: [['x', 'how much $\\ce{H2}$ reacts, in M']],
+          steps: [
+            { tex: 'K = \\frac{[\\ce{HI}]^2}{[\\ce{H2}][\\ce{I2}]}', say: 'Start from $K$: products over reactants, each to the power of its coefficient.' },
+            { tex: '64 = \\frac{(\\hl{2x})^2}{(\\hl{2.0 - x})(\\hl{2.0 - x})}', say: 'Put in the Equilibrium row of the ICE table: each reactant loses $x$, and $\\ce{HI}$ gains $2x$.' },
+            { tex: '64 = \\frac{(2x)^2}{\\hl{(2.0 - x)^2}}', say: 'The bottom is one bracket times itself, so write it as a square.' },
+            { tex: '\\hl{8} = \\frac{2x}{2.0 - x}', say: 'Both sides are squares, so take the square root of each side: $\\sqrt{64} = 8$, and the powers disappear.' },
+            { tex: '8(2.0 - x) = 2x \\;\\Rightarrow\\; \\hl{16 - 8x = 2x}', say: 'Multiply both sides by $(2.0 - x)$ to clear the fraction, then multiply out the bracket.' },
+            { tex: '16 = \\hl{10x} \\;\\Rightarrow\\; x = \\hl{1.6\\text{ M}}', say: 'Add $8x$ to both sides to gather the $x$ terms, then divide both sides by 10.' },
+            { tex: '[\\ce{HI}] = 2x = \\hl{3.2\\text{ M}}', say: '$\\ce{HI}$ is $2x$, so double it.' }
+          ]
+        }
       },
       prompt: 'What is the equilibrium concentration of $\\ce{HI}$, in mol/L?',
       entry: { id: 'hi', label: '$\\ce{HI}$ at equilibrium', unit: 'M' },
@@ -231,7 +240,18 @@ export const STAGES = [
       reward: {
         log: 'Solving the equilibrium expression gave $x = 0.786\\text{ M}$ and $[\\ce{HI}] = 1.57\\text{ M}$.',
         title: 'Solving for $x$',
-        body: '$\\frac{(2x)^2}{(1.0 - x)^2} = 54 \\implies \\frac{2x}{1.0 - x} = 7.35 \\implies x = 0.786\\text{ M}$. Therefore $[\\ce{HI}] = 2x = 1.57\\text{ M}$.'
+        body: 'At equilibrium $x = 0.786\\text{ M}$, so $[\\ce{HI}] = 2x = 1.57\\text{ M}$.',
+        math: {
+          find: '$[\\ce{HI}]$ at equilibrium from 1.0 M $\\ce{H2}$ and 1.0 M $\\ce{I2}$, with $K = 54$',
+          key: [['x', 'how much $\\ce{H2}$ reacts, in M']],
+          steps: [
+            { tex: '54 = \\frac{(2x)^2}{(1.0 - x)^2}', say: 'Same setup as the example, with 1.0 M of each reactant and $K = 54$.' },
+            { tex: '\\hl{7.35} = \\frac{2x}{1.0 - x}', say: 'Take the square root of both sides: $\\sqrt{54} \\approx 7.35$.' },
+            { tex: '7.35(1.0 - x) = 2x \\;\\Rightarrow\\; \\hl{7.35 - 7.35x = 2x}', say: 'Multiply both sides by $(1.0 - x)$, then multiply out the bracket.' },
+            { tex: '7.35 = \\hl{9.35x} \\;\\Rightarrow\\; x = \\hl{0.786\\text{ M}}', say: 'Add $7.35x$ to both sides, then divide both sides by 9.35.' },
+            { tex: '[\\ce{HI}] = 2x = \\hl{1.57\\text{ M}}', say: 'Double $x$ for $\\ce{HI}$.' }
+          ]
+        }
       }
     };
   })(),

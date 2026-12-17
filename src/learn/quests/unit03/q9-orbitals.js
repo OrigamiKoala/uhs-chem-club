@@ -237,10 +237,14 @@ export const STAGES = [
       briefing: {
         speaker: SPEAKER,
         body: 'Electrons fill molecular orbitals from lowest energy to highest, two per orbital. Bond order equals $\\frac{\\text{bonding } e^- - \\text{antibonding } e^-}{2}$, matching the number of shared pairs:',
-        worked: [
-          '$\\ce{H2}$ has 2 electrons: both go into the bonding orbital ($\\sigma$).',
-          'Bond order $= \\frac{2 - 0}{2} = 1$ (a single bond).'
-        ]
+        worked: {
+          find: 'the bond order of $\\ce{H2}$',
+          steps: [
+            { tex: '\\text{bond order} = \\frac{\\text{bonding } e^- - \\text{antibonding } e^-}{2}', say: 'Bonding electrons hold the atoms together and antibonding ones undo that, so subtract, then halve to count pairs.' },
+            { tex: '\\text{bond order} = \\frac{\\hl{2} - \\hl{0}}{2}', say: '$\\ce{H2}$ has 2 electrons, and both fit in the lower, bonding orbital $\\sigma$.' },
+            { tex: '\\text{bond order} = \\hl{1}', say: 'One shared pair: a single bond.' }
+          ]
+        }
       },
       prompt: 'What is the bond order of $\\ce{He2}$, which has four electrons?',
       widget: { type: 'table', label: 'The bench' },
@@ -267,7 +271,15 @@ export const STAGES = [
       reward: {
         log: 'Two bonding, two antibonding.',
         title: 'Bond Order From Orbitals',
-        body: '0: two electrons fill $\\sigma$ and two fill $\\sigma^*$, so the antibonding pair cancels the bonding pair. With a bond order of 0, $\\ce{He2}$ does not form.'
+        body: '0: two electrons fill $\\sigma$ and two fill $\\sigma^*$, so the antibonding pair cancels the bonding pair. With a bond order of 0, $\\ce{He2}$ does not form.',
+        math: {
+          find: 'the bond order of $\\ce{He2}$, which has four electrons',
+          steps: [
+            { tex: '\\text{bond order} = \\frac{\\text{bonding } e^- - \\text{antibonding } e^-}{2}', say: 'Same rule as for $\\ce{H2}$: bonding electrons hold, antibonding electrons undo that hold.' },
+            { tex: '\\text{bond order} = \\frac{\\hl{2} - \\hl{2}}{2}', say: 'Two of the four electrons fill $\\sigma$; the other two have nowhere left but $\\sigma^*$.' },
+            { tex: '\\text{bond order} = \\hl{0}', say: 'Nothing is left holding the atoms together.' }
+          ]
+        }
       }
     };
   })(),

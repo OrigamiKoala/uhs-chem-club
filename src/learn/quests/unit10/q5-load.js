@@ -294,7 +294,17 @@ export const STAGES = [
     briefing: {
       speaker: SPEAKER,
       body: 'More product ions lower the voltage and more reactant ions raise it. The Nernst equation gives the exact value: $E = E^\\circ - \\frac{0.0592}{n}\\log Q$.',
-      worked: ['$0.010\\text{ M }\\ce{Zn^{2+}}$, $1.0\\text{ M }\\ce{Cu^{2+}}$ ($E^\\circ = 1.10\\text{ V}$, $n = 2$):', '$Q = \\frac{0.010}{1.0} = 0.010$, $\\log Q = -2$', '$E = 1.10 - \\frac{0.0592}{2} \\times (-2) = 1.16\\text{ V}$']
+      worked: {
+        find: 'the voltage of a zinc–copper cell with 0.010 M $\\ce{Zn^{2+}}$ and 1.0 M $\\ce{Cu^{2+}}$',
+        key: [['E', 'the cell\'s voltage now, in V'], ['E^\\circ', 'its voltage with every ion at 1 M'], ['n', 'electrons moved'], ['Q', 'product ions over reactant ions']],
+        steps: [
+          { tex: 'E = E^\\circ - \\frac{0.0592}{n}\\log Q', say: 'The Nernst equation corrects $E^\\circ$ for the ions actually in the cell.' },
+          { tex: 'Q = \\frac{[\\ce{Zn^{2+}}]}{[\\ce{Cu^{2+}}]} = \\frac{\\hl{0.010}}{\\hl{1.0}} = \\hl{0.010}', say: '$\\ce{Zn^{2+}}$ is made, so it goes on top; $\\ce{Cu^{2+}}$ is used up, so it goes on the bottom.' },
+          { tex: '\\log Q = \\log(10^{-2}) = \\hl{-2}', say: '0.010 is $10^{-2}$, and $\\log$ gives back the power of ten.' },
+          { tex: 'E = 1.10 - \\frac{0.0592}{\\hl{2}}(\\hl{-2})', say: 'Put in $E^\\circ$, $n = 2$ and $\\log Q$.' },
+          { tex: 'E = 1.10 \\hl{+ 0.0592} = \\hl{1.16\\text{ V}}', say: 'Minus a negative is plus: few product ions push the voltage above $E^\\circ$.' }
+        ]
+      }
     },
     prompt: 'Find the voltage (in V) of this zinc–copper cell with 1.0 M $\\ce{Zn^{2+}}$ and 0.0010 M $\\ce{Cu^{2+}}$.',
     widget,
@@ -333,7 +343,18 @@ export const STAGES = [
       return {
         log: 'The voltage followed $E^\\circ$ and the log of $Q$.',
         title: 'The Nernst Equation',
-        body: `$E = E^\\circ - \\frac{0.0592}{2}\\log Q = ${fmt(nernst(E0, 2, Q), 2)}\\text{ V}$. By the Nernst equation, voltage is above $E^\\circ$ when $Q < 1$ and below $E^\\circ$ when $Q > 1$.`
+        body: `$E = ${fmt(nernst(E0, 2, Q), 2)}\\text{ V}$. By the Nernst equation, voltage is above $E^\\circ$ when $Q < 1$ and below $E^\\circ$ when $Q > 1$.`,
+        math: {
+          find: 'the voltage of this cell with 1.0 M $\\ce{Zn^{2+}}$ and 0.0010 M $\\ce{Cu^{2+}}$',
+          key: [['E', 'the cell\'s voltage now, in V'], ['E^\\circ', 'its voltage with every ion at 1 M'], ['n', 'electrons moved'], ['Q', 'product ions over reactant ions']],
+          steps: [
+            { tex: 'E = E^\\circ - \\frac{0.0592}{n}\\log Q', say: 'Same rule as the example.' },
+            { tex: `Q = \\frac{[\\ce{Zn^{2+}}]}{[\\ce{Cu^{2+}}]} = \\frac{\\hl{1.0}}{\\hl{0.0010}} = \\hl{${Math.round(Q)}}`, say: 'Zinc ions on top, copper ions on the bottom.' },
+            { tex: `\\log Q = \\log(10^{3}) = \\hl{${Math.round(Math.log10(Q))}}`, say: '1000 is $10^3$, so its log is 3.' },
+            { tex: `E = ${fmt(E0, 2)} - \\frac{0.0592}{\\hl{2}}(\\hl{${Math.round(Math.log10(Q))}})`, say: 'Put in $E^\\circ$, $n = 2$ and $\\log Q$.' },
+            { tex: `E = ${fmt(E0, 2)} - \\hl{${(0.0592 / 2 * Math.log10(Q)).toFixed(4)}} = \\hl{${fmt(nernst(E0, 2, Q), 2)}\\text{ V}}`, say: 'Multiply, then subtract: many product ions pull the voltage below $E^\\circ$.' }
+          ]
+        }
       };
     }
   },

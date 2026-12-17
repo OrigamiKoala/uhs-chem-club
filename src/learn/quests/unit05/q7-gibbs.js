@@ -51,6 +51,9 @@ const ICE = { dH: 6.01, dS: 22.0, Ts: [250, 260, 270, 280, 300] };
 const T_ICE = crossingTemperature(ICE.dH, ICE.dS);
 // Stage 7: CH4(g) + 2 O2(g) -> CO2(g) + 2 H2O(l), ΔG°rxn = ΣΔGf°(products) - ΣΔGf°(reactants).
 const DGF = id => FORMATION_TABLE[id].dGf;
+/** Symbols for the math explainers of stages 5 and 7 (`ui/math-explainer.js`). */
+const G_KEY = [['\\Delta G', 'free energy change, in kJ'], ['\\Delta H', 'enthalpy change, in kJ'], ['T', 'temperature, in K'], ['\\Delta S', 'entropy change, in J/K']];
+const GF_KEY = [['\\Delta G^\\circ_f', 'free energy to form one mole from its elements, in kJ/mol']];
 const GF_DG = DGF('CO2(g)') + 2 * DGF('H2O(l)') - (DGF('CH4(g)') + 2 * DGF('O2(g)'));
 
 export const STAGES = [
@@ -234,12 +237,16 @@ export const STAGES = [
     briefing: {
       speaker: SPEAKER,
       body: 'Before subtracting $T\\Delta S$ from $\\Delta H$, make sure both terms are in the same units — $\\Delta H$ is in kJ while $\\Delta S$ is in $\\text{J/(mol}\\cdot\\text{K)}$, so express $T\\Delta S$ in kJ. Here is an example; your bench has a different reaction.',
-      worked: [
-        'A reaction with $\\Delta H = +50\\text{ kJ}$ and $\\Delta S = +100\\text{ J/K}$ at 400 K.',
-        '$T\\Delta S = 400\\text{ K} \\times 100\\text{ J/K} = 40{,}000\\text{ J} = 40\\text{ kJ}$',
-        '$\\Delta G = \\Delta H - T\\Delta S = 50\\text{ kJ} - 40\\text{ kJ} = +10\\text{ kJ}$',
-        '$\\Delta G$ is positive, so the reaction is not spontaneous at 400 K.'
-      ]
+      worked: {
+        find: '$\\Delta G$ at 400 K for a reaction with $\\Delta H = +50\\text{ kJ}$ and $\\Delta S = +100\\text{ J/K}$',
+        key: G_KEY,
+        steps: [
+          { tex: '\\Delta G = \\Delta H - T\\Delta S', say: 'Start from the rule that links free energy to enthalpy and entropy.' },
+          { tex: 'T\\Delta S = (\\hl{400\\text{ K}})(\\hl{100\\text{ J/K}}) = \\hl{40{,}000\\text{ J}}', say: 'Work out $T\\Delta S$ on its own first. Kelvin cancels, leaving joules.' },
+          { tex: '40{,}000\\text{ J} = \\hl{40\\text{ kJ}}', say: '$\\Delta H$ is in kJ, and joules cannot be subtracted from kilojoules, so divide by 1000.' },
+          { tex: '\\Delta G = \\hl{50\\text{ kJ}} - \\hl{40\\text{ kJ}} = \\hl{+10\\text{ kJ}}', say: 'Both are in kJ now, so subtract. A positive $\\Delta G$ means it is not spontaneous at 400 K.' }
+        ]
+      }
     },
     prompt: 'What is the free energy change ($\\Delta G$) of this reaction at 298 K?',
     entry: { id: 'dg', label: '$\\Delta G$ at 298 K', unit: 'kJ' },
@@ -271,7 +278,18 @@ export const STAGES = [
     reward: {
       log: '$\\Delta G$ at 298 K is $-32.7\\text{ kJ}$.',
       title: '$\\Delta G$ From $\\Delta H$ and $\\Delta S$',
-      body: '$T\\Delta S = 298 \\times (-199)\\text{ J} = -59.3\\text{ kJ}$, so $\\Delta G = -92 - (-59.3) = -32.7\\text{ kJ}$. Because $\\Delta G$ is negative, the reaction is spontaneous at 298 K.'
+      body: '$\\Delta G = -32.7\\text{ kJ}$. Because $\\Delta G$ is negative, the reaction is spontaneous at 298 K.',
+      math: {
+        find: '$\\Delta G$ at 298 K for $\\Delta H = -92\\text{ kJ}$ and $\\Delta S = -199\\text{ J/K}$',
+        key: G_KEY,
+        steps: [
+          { tex: '\\Delta G = \\Delta H - T\\Delta S', say: 'Same rule as the example.' },
+          { tex: 'T\\Delta S = (\\hl{298\\text{ K}})(\\hl{-199\\text{ J/K}}) = \\hl{-59{,}302\\text{ J}}', say: 'Work out $T\\Delta S$ first, keeping the minus sign of $\\Delta S$.' },
+          { tex: '-59{,}302\\text{ J} \\approx \\hl{-59.3\\text{ kJ}}', say: 'Divide by 1000 so it is in kJ, like $\\Delta H$.' },
+          { tex: '\\Delta G = \\hl{-92} - (\\hl{-59.3})\\text{ kJ}', say: 'Put both into the rule. Keep the brackets: you are subtracting a negative number.' },
+          { tex: '\\Delta G = -92 \\hl{+ 59.3} = \\hl{-32.7\\text{ kJ}}', say: 'Subtracting a negative number is the same as adding it.' }
+        ]
+      }
     }
   },
 
@@ -316,13 +334,20 @@ export const STAGES = [
     briefing: {
       speaker: SPEAKER,
       body: 'Because Gibbs free energy ($G$) is a state function — just like enthalpy ($H$) — $\\Delta G^\\circ$ depends only on reactants and products, never the path between them. So $\\Delta G^\\circ_{\\text{rxn}} = \\sum \\Delta G^\\circ_f(\\text{products}) - \\sum \\Delta G^\\circ_f(\\text{reactants})$, with $\\Delta G^\\circ_f = 0$ for elements in their standard states.',
-      worked: [
-        '$\\ce{2 CO(g) + O2(g) -> 2 CO2(g)}$ at 298 K',
-        `$\\Delta G^\\circ_f$ in kJ/mol: $\\ce{CO(g)}$ ${DGF('CO(g)')}, $\\ce{O2(g)}$ ${DGF('O2(g)')}, $\\ce{CO2(g)}$ ${DGF('CO2(g)')}`,
-        `Products: $2 \\times (${DGF('CO2(g)')}) = ${fixed(2 * DGF('CO2(g)'), 1)}\\text{ kJ}$`,
-        `Reactants: $2 \\times (${DGF('CO(g)')}) + 0 = ${fixed(2 * DGF('CO(g)'), 1)}\\text{ kJ}$`,
-        `$\\Delta G^\\circ = ${fixed(2 * DGF('CO2(g)'), 1)} - (${fixed(2 * DGF('CO(g)'), 1)}) = ${fixed(2 * DGF('CO2(g)') - 2 * DGF('CO(g)'), 1)}\\text{ kJ}$`
-      ]
+      worked: (() => {
+        const p = 2 * DGF('CO2(g)'); const r = 2 * DGF('CO(g)') + DGF('O2(g)');
+        return {
+          find: '$\\Delta G^\\circ$ for $\\ce{2 CO(g) + O2(g) -> 2 CO2(g)}$ at 298 K',
+          key: GF_KEY,
+          steps: [
+            { tex: '\\Delta G^\\circ = \\Delta G^\\circ_{f,\\,\\text{products}} - \\Delta G^\\circ_{f,\\,\\text{reactants}}', say: 'After minus before, counting each substance as many times as the equation says.' },
+            { tex: `\\text{products} = \\hl{2} \\times (\\hl{${DGF('CO2(g)').toFixed(1)}}) = \\hl{${p.toFixed(1)}\\text{ kJ}}`, say: 'Two moles of $\\ce{CO2}$.' },
+            { tex: `\\text{reactants} = \\hl{2} \\times (\\hl{${DGF('CO(g)').toFixed(1)}}) + \\hl{0} = \\hl{${r.toFixed(1)}\\text{ kJ}}`, say: 'Two moles of $\\ce{CO}$. $\\ce{O2}$ is an element in its standard state, so it counts as 0.' },
+            { tex: `\\Delta G^\\circ = \\hl{${p.toFixed(1)}} - (\\hl{${r.toFixed(1)}})\\text{ kJ}`, say: 'After minus before. Keep the brackets around the negative number.' },
+            { tex: `\\Delta G^\\circ = ${p.toFixed(1)} \\hl{+ ${(-r).toFixed(1)}} = \\hl{${(p - r).toFixed(1)}\\text{ kJ}}`, say: 'Subtracting a negative number is the same as adding it.' }
+          ]
+        };
+      })()
     },
     prompt: 'What is $\\Delta G^\\circ$ at 298 K for $\\ce{CH4(g) + 2 O2(g) -> CO2(g) + 2 H2O(l)}$?',
     entry: { id: 'dgf', label: '$\\Delta G^\\circ$ at 298 K', unit: 'kJ' },
@@ -355,7 +380,21 @@ export const STAGES = [
     reward: {
       log: '$\\Delta G^\\circ$ is $-818.1\\text{ kJ}$.',
       title: '$\\Delta G^\\circ$ From Formation Values',
-      body: '$\\Delta G^\\circ = (-394.4 + 2 \\times (-237.1)) - (-50.5 + 0) = -818.1\\text{ kJ}$. Because $G$ is a state function, formation tables give $\\Delta G^\\circ$ directly.'
+      body: '$\\Delta G^\\circ = -818.1\\text{ kJ}$. Because $G$ is a state function, formation tables give $\\Delta G^\\circ$ directly.',
+      math: (() => {
+        const p = DGF('CO2(g)') + 2 * DGF('H2O(l)'); const r = DGF('CH4(g)') + 2 * DGF('O2(g)');
+        return {
+          find: '$\\Delta G^\\circ$ for $\\ce{CH4(g) + 2 O2(g) -> CO2(g) + 2 H2O(l)}$ at 298 K',
+          key: GF_KEY,
+          steps: [
+            { tex: '\\Delta G^\\circ = \\Delta G^\\circ_{f,\\,\\text{products}} - \\Delta G^\\circ_{f,\\,\\text{reactants}}', say: 'After minus before, as in the example.' },
+            { tex: `\\text{products} = \\hl{${DGF('CO2(g)').toFixed(1)}} + \\hl{2} \\times (\\hl{${DGF('H2O(l)').toFixed(1)}}) = \\hl{${p.toFixed(1)}\\text{ kJ}}`, say: 'One mole of $\\ce{CO2}$ and two moles of liquid water. Multiply first, then add.' },
+            { tex: `\\text{reactants} = \\hl{${DGF('CH4(g)').toFixed(1)}} + \\hl{0} = \\hl{${r.toFixed(1)}\\text{ kJ}}`, say: 'One mole of $\\ce{CH4}$. $\\ce{O2}$ is an element in its standard state, so it counts as 0.' },
+            { tex: `\\Delta G^\\circ = \\hl{${p.toFixed(1)}} - (\\hl{${r.toFixed(1)}})\\text{ kJ}`, say: 'After minus before.' },
+            { tex: `\\Delta G^\\circ = ${p.toFixed(1)} \\hl{+ ${(-r).toFixed(1)}} = \\hl{${(p - r).toFixed(1)}\\text{ kJ}}`, say: 'Subtracting a negative number is the same as adding it.' }
+          ]
+        };
+      })()
     }
   }
 ];

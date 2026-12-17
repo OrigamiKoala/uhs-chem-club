@@ -214,11 +214,14 @@ export const STAGES = [
     briefing: {
       speaker: SPEAKER,
       body: 'Formal charge equals an atom\'s normal valence electrons minus the electrons assigned to it in a structure (counting 2 for each lone pair and 1 for each bond). Here is an example for oxygen in water:',
-      worked: [
-        'Oxygen normally has 6 valence electrons.',
-        'In water, it has 2 lone pairs (4) and 2 bonds (2): 4 + 2 = 6.',
-        'Formal charge $= 6 - 6 = 0$.'
-      ]
+      worked: {
+        find: 'the formal charge on oxygen in water',
+        steps: [
+          { tex: '\\text{formal charge} = \\text{valence electrons} - \\text{assigned electrons}', say: 'Formal charge compares the electrons an atom brings with the electrons it holds in the drawing.' },
+          { tex: '\\text{assigned} = \\hl{2 \\times 2} + \\hl{2 \\times 1} = \\hl{6}', say: 'Oxygen in water has 2 lone pairs (2 electrons each, all its own) and 2 bonds (1 electron each, its half of the pair).' },
+          { tex: '\\text{formal charge} = \\hl{6} - \\hl{6} = \\hl{0}', say: 'Oxygen brings 6 valence electrons and holds 6, so it has no formal charge.' }
+        ]
+      }
     },
     prompt: 'Which atom in this structure of carbon monoxide has a formal charge of +1?',
     widget: { type: 'table', label: 'The bench' },
@@ -244,7 +247,16 @@ export const STAGES = [
     reward: {
       log: 'Brought, less what it has.',
       title: 'Formal Charge',
-      body: 'Oxygen brings 6 valence electrons and is assigned 5 here (formal charge +1). Carbon brings 4 and is assigned 5 (formal charge −1).'
+      body: 'Oxygen brings 6 valence electrons and is assigned 5 here (formal charge +1). Carbon brings 4 and is assigned 5 (formal charge −1).',
+      math: {
+        find: 'the formal charge on each atom in this carbon monoxide structure',
+        steps: [
+          { tex: '\\text{formal charge} = \\text{valence electrons} - \\text{assigned electrons}', say: 'Same rule as for water: what the atom brings, minus what it holds.' },
+          { tex: '\\text{assigned to O} = \\hl{1 \\times 2} + \\hl{3 \\times 1} = \\hl{5}', say: 'Oxygen has 1 lone pair (2 electrons) and a triple bond (1 electron from each of the 3 bonds).' },
+          { tex: '\\text{O: } \\hl{6} - \\hl{5} = \\hl{+1}', say: 'Oxygen brings 6 but holds only 5, so it is one electron short: +1.' },
+          { tex: '\\text{C: } \\hl{4} - \\hl{5} = \\hl{-1}', say: 'Carbon has the same lone pair and triple bond, so it holds 5 too, but it brings only 4: one extra, −1.' }
+        ]
+      }
     }
   },
 
@@ -353,10 +365,14 @@ export const STAGES = [
     briefing: {
       speaker: SPEAKER,
       body: 'In a resonance hybrid, shared electron pairs are spread evenly across the equivalent bonds, so bond order can be a fraction. Measure every bond to see the electrons. Here is the example for ozone:',
-      worked: [
-        'Ozone has 3 shared pairs spread across 2 bonds.',
-        'Bond order $= \\frac{3}{2} = 1.5$.'
-      ]
+      worked: {
+        find: 'the bond order of each O–O bond in ozone',
+        steps: [
+          { tex: '\\text{bond order} = \\frac{\\text{shared pairs}}{\\text{equal bonds they spread over}}', say: 'In a resonance hybrid the shared pairs spread evenly, so share them out among the equal bonds.' },
+          { tex: '\\text{bond order} = \\frac{\\hl{3}}{\\hl{2}}', say: 'Ozone is drawn with one double bond and one single bond: 3 shared pairs over 2 equal O–O bonds.' },
+          { tex: '\\text{bond order} = \\hl{1.5}', say: 'Each bond sits halfway between a single bond and a double bond.' }
+        ]
+      }
     },
     prompt: 'What is the bond order of each N–O bond in the nitrate ion?',
     widget: { type: 'table', label: 'The bench' },
@@ -388,6 +404,14 @@ export const STAGES = [
       log: 'Four pairs over three bonds.',
       title: 'Bond Order in a Hybrid',
       body: 'Four shared pairs are spread evenly across three equal N–O bonds, giving each bond a bond order of $\\frac{4}{3}$ (about 1.33).',
+      math: {
+        find: 'the bond order of each N–O bond in nitrate',
+        steps: [
+          { tex: '\\text{bond order} = \\frac{\\text{shared pairs}}{\\text{equal bonds they spread over}}', say: 'Spread the shared pairs evenly over the equal bonds, as for ozone.' },
+          { tex: '\\text{bond order} = \\frac{\\hl{4}}{\\hl{3}}', say: 'Nitrate is drawn with one double bond and two single bonds: 4 shared pairs over 3 equal N–O bonds.' },
+          { tex: '\\text{bond order} = \\frac{4}{3} \\approx \\hl{1.33}', say: 'Each N–O bond is a third of the way from a single bond to a double bond.' }
+        ]
+      },
       last: true
     }
   }

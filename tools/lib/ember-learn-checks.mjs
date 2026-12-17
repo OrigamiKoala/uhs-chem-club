@@ -10,6 +10,7 @@
  */
 
 import { stripMath } from '../../src/ui/math.js';
+import { mathText } from '../../src/ui/math-explainer.js';
 
 /** Words a refusal may not carry on a stage: the rule or the answer the stage is asking the player to find. Per quest, per stage (1-based). */
 const LEAKS = {
@@ -169,9 +170,9 @@ export async function checkEmber({ TABLE, getQuest, fail, ok, sentenceLiterals }
       near(e2.CHECKS.Q_BATH, TD.heatTransfer(r.mWater, TD.SPECIFIC_HEAT_WATER, r.dT), 1, `${q} stage 3 (the heat the bath took in)`);
       near(typed(t, 'joules'), e2.CHECKS.Q_BATH, 50, `${q} stage 3 (the figure typed)`);
       same(e2.STAGES[2].check(e2.stateFor(2, e2.SOLUTIONS[2])).ok, true, `${q} stage 3 (the solution)`);
-      const w = e2.STAGES[2].briefing?.worked || [];
-      holds(w.length >= 3, `${q} stage 3: the first typed stage has no worked case in its briefing`);
-      holds(!w.some(l => /\b150\b|\b8(\.0)? °C|502\d/.test(l)), `${q} stage 3: the worked case is the bench's own bath`);
+      const w = e2.STAGES[2].briefing?.worked;
+      holds((w?.steps?.length || 0) >= 3, `${q} stage 3: the first typed stage has no worked case in its briefing`);
+      holds(!/\b150\b|\b8(\.0)? °C|502\d/.test(mathText(w)), `${q} stage 3: the worked case is the bench's own bath`);
       near(50 * 4.184 * 4, 837, 0.5, `${q} stage 3 (the worked case's own arithmetic)`);
     }
     {

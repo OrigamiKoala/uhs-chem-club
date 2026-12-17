@@ -59,6 +59,8 @@ const widget = { type: 'table', label: 'The bench' };
 const S3_RUNS = [{ I: 1, t: 30 }, { I: 2, t: 10 }, { I: 0.5, t: 100 }];
 const S3_WANT = [1, 0, 2].map(i => `r${i + 1}`);
 const S4 = { metal: 'cu', I: 2.00, minutes: 30.0 };
+/** Symbols for the plating math explainers of stage 4 (`ui/math-explainer.js`). */
+const PLATE_KEY = [['q', 'charge, in coulombs (C)'], ['I', 'current, in amps: coulombs each second'], ['t', 'time, in s']];
 const S8 = { metal: 'ni', I: 0.800, t: 1500 };
 const S7 = { I: 0.5, t: 60 };
 const TOL_G = 0.02 + 1e-9;
@@ -203,12 +205,16 @@ export const STAGES = [
     briefing: {
       speaker: SPEAKER,
       body: 'Current $\\times$ time gives the charge in coulombs, and 96,485 coulombs is one mole of electrons. Each $\\ce{Cu^{2+}}$ takes two electrons to become one copper atom.',
-      worked: [
-        'Example ($\\ce{Al^{3+} + 3 e- -> Al}$): 1.00 A for 965 s',
-        '1) Charge: $1.00\\text{ A} \\times 965\\text{ s} = 965\\text{ C}$',
-        '2) Moles $\\ce{e-}$: $\\frac{965}{96{,}485} = 0.0100\\text{ mol }\\ce{e-}$',
-        '3) Mass: $\\frac{0.0100}{3} \\times 27.0 = 0.090\\text{ g }\\ce{Al}$'
-      ]
+      worked: {
+        find: 'the grams of $\\ce{Al}$ plated by 1.00 A for 965 s ($\\ce{Al^{3+} + 3 e- -> Al}$)',
+        key: PLATE_KEY,
+        steps: [
+          { tex: 'q = I \\times t = (1.00\\text{ A})(965\\text{ s}) = 965\\text{ C}', say: 'An amp is one coulomb each second, so current times time is the charge that flowed.' },
+          { tex: '\\text{mol } e^- = \\frac{\\hl{965\\text{ C}}}{\\hl{96{,}485\\text{ C/mol}}} = \\hl{0.0100\\text{ mol}}', say: 'Every 96,485 C is one mole of electrons, so divide to count the moles.' },
+          { tex: '\\text{mol Al} = \\frac{\\hl{0.0100}}{\\hl{3}} = \\hl{0.00333\\text{ mol}}', say: 'Each $\\ce{Al^{3+}}$ takes 3 electrons to become one atom, so there are a third as many atoms.' },
+          { tex: '\\text{mass} = (\\hl{0.00333\\text{ mol}})(\\hl{27.0\\text{ g/mol}}) = \\hl{0.090\\text{ g}}', say: 'Turn moles into grams with the molar mass of aluminium.' }
+        ]
+      }
     },
     prompt: 'How many grams of copper are plated by 2.00 A running for 30.0 minutes (convert minutes to seconds)?',
     widget,
@@ -251,7 +257,18 @@ export const STAGES = [
       return {
         log: 'The plated mass followed the charge, the electrons per atom and the molar mass.',
         title: "Faraday's Law",
-        body: `${fmt(q, 0)} C is ${fmt(mol, 4)} mol of electrons, which plates ${fmt(mol / 2, 4)} mol (${fmt(faradayMass(S4.I, t, 'cu'), 2)} g) of copper. Mass plated is proportional to charge passed—Faraday's law.`
+        body: `${fmt(q, 0)} C is ${fmt(mol, 4)} mol of electrons, which plates ${fmt(mol / 2, 4)} mol (${fmt(faradayMass(S4.I, t, 'cu'), 2)} g) of copper. Mass plated is proportional to charge passed—Faraday's law.`,
+        math: {
+          find: `the grams of copper plated by ${fmt(S4.I, 2)} A for ${fmt(S4.minutes, 1)} minutes`,
+          key: PLATE_KEY,
+          steps: [
+            { tex: `t = (${fmt(S4.minutes, 1)}\\text{ min})(60\\text{ s/min}) = ${fmt(t, 0)}\\text{ s}`, say: 'An amp counts coulombs each second, so the time must be in seconds.' },
+            { tex: `q = I \\times t = (\\hl{${fmt(S4.I, 2)}\\text{ A}})(\\hl{${fmt(t, 0)}\\text{ s}}) = \\hl{${fmt(q, 0)}\\text{ C}}`, say: 'Current times time is the charge that flowed.' },
+            { tex: `\\text{mol } e^- = \\frac{\\hl{${fmt(q, 0)}}}{\\hl{96{,}485}} = \\hl{${fmt(mol, 4)}\\text{ mol}}`, say: 'Divide by the coulombs in one mole of electrons.' },
+            { tex: `\\text{mol Cu} = \\frac{\\hl{${fmt(mol, 4)}}}{\\hl{2}} = \\hl{${fmt(mol / 2, 4)}\\text{ mol}}`, say: 'Each $\\ce{Cu^{2+}}$ takes 2 electrons, so there are half as many copper atoms.' },
+            { tex: `\\text{mass} = (\\hl{${fmt(mol / 2, 4)}\\text{ mol}})(\\hl{${fmt(METALS.cu.M, 1)}\\text{ g/mol}}) = \\hl{${fmt(faradayMass(S4.I, t, 'cu'), 2)}\\text{ g}}`, say: 'Turn moles into grams with copper\'s molar mass.' }
+          ]
+        }
       };
     }
   },

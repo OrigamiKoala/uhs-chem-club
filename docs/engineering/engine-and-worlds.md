@@ -153,6 +153,14 @@ iff a quest has a module). Plans: `docs/archive/2026-11-26/plans/learn-track.md`
   flag), and the test stage's `prompt` and `reward` are getters that read it. `q3-catalogue` stage 7 lost its behaviour token (no instrument
   tests it). Stage totals are now 330. **Reward models:** `reward.model` specs on `q1-grain` 5-6, `q2-core` 2/3/5/7, `q4-ledger` 2/5 and
   `q6-weigh` 2/5; geometry in `engine/model-parts.js`, viewer `ui/model-viewer.js`.
+  **Math explainers (2026-12-17):** a stage's reward explainer is one of `reward.model`, `reward.anim` or `reward.math` (never two).
+  `reward.math` and `briefing.worked` share one spec, `{ find, key?: [[symbolTeX, words]], steps: [{ tex, say }] }`, rendered by
+  `ui/math-explainer.js` (`mountMathExplainer`; `mathText` gives plain text for checks). Steps appear one per click ("Next step", then
+  "Start over"); earlier steps stay on screen dimmed; `\hl{...}` in a step's `tex` marks what changed in that step and is lit amber only on
+  the newest step. `tex` is raw LaTeX (no `$`, doubled backslashes in JS); `say` is one or two plain sentences, what was done and why.
+  The briefing case is mounted in the tour card (`frame.js` `.lq-mathx-slot`), the reward case in `frame.clear()`. `verify:mathx`
+  checks the shape (find ≤16 words, 2–7 steps, every step after the first has `\hl{}`, `say` ≤32 words, no `÷`), that every one renders
+  in KaTeX, that a stage with a briefing case has a reward explainer, and that no quest still uses the old `worked: [` list.
   **The Tour** (`Tour` key, and stage-one briefings) is built from the table, not the viewer: `table/tour.js` `tourSteps(table, {intro})`
   gives one step per fixture and per kind of piece on the stage, `frame.setTourSteps` holds them, and `frame.showBriefing` runs them (bare:
   unmet ones only, flags `tour_<kit>_<what>`; `force`: all). It works at `3D Off` too.

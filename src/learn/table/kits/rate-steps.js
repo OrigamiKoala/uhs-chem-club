@@ -16,6 +16,7 @@ import { PLATE_COLORS } from '../../engine/plates.js';
 import { registerFixture } from './rate-registry.js';
 import { say, frameOf } from './matter-draw.js';
 import { addTourText } from '../tour.js';
+import { TEXT_ANISO, sharpCanvas } from '../../engine/text-res.js';
 
 const DUST = PLATE_COLORS.dust;
 const DIM = PLATE_COLORS.dim;
@@ -189,8 +190,7 @@ const UP = new THREE.Vector3(0, 1, 0);
 function labelTexture(text, own) {
   if (typeof document === 'undefined') return null;
   const cv = document.createElement('canvas');
-  cv.width = 256; cv.height = 96;
-  const x = cv.getContext?.('2d');
+  const x = sharpCanvas(cv, 256, 96);
   if (!x) return null;
   x.fillStyle = 'rgba(20,18,14,0.92)'; x.fillRect(0, 0, 256, 96);
   x.strokeStyle = '#6b665c'; x.lineWidth = 4; x.strokeRect(2, 2, 252, 92);
@@ -198,6 +198,7 @@ function labelTexture(text, own) {
   x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#f0eae0';
   x.fillText(text, 128, 50, 236);
   const tex = own(new THREE.CanvasTexture(cv));
+  tex.anisotropy = TEXT_ANISO;
   tex.colorSpace = THREE.SRGBColorSpace;
   return tex;
 }

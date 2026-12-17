@@ -30,6 +30,8 @@ const GUESS_LABELS = {
 const MB_300 = planMB({ T: 300, Ea: 12, eMax: 24, nBins: 36 });
 const MB_360 = planMB({ T: 360, Ea: 12, eMax: 24, nBins: 36 });
 const MB_FACTOR = MB_360.percentAbove / MB_300.percentAbove;
+/** Symbols for the Arrhenius math explainers of stage 9 (`ui/math-explainer.js`). */
+const EA_KEY = [['E_a', 'activation energy'], ['R', 'gas constant, $8.314\\text{ J/(mol}\\cdot\\text{K)}$'], ['T', 'temperature, in K']];
 
 export const meta = { stageCount: 9 };
 
@@ -324,10 +326,14 @@ export const STAGES = [
     briefing: {
       speaker: SPEAKER,
       body: 'The reverse reaction starts from the products and climbs back up to the same peak.',
-      worked: [
-        'Another reaction: reactants 20, top 70, products 5 ($\\text{kJ}/\\text{mol}$)',
-        'Forward climb: $70 - 20 = 50\\text{ kJ}/\\text{mol}$'
-      ]
+      worked: {
+        find: 'the forward barrier: reactants at 20, peak at 70, products at 5 kJ/mol',
+        steps: [
+          { tex: 'E_a = E_{\\text{peak}} - E_{\\text{start}}', say: 'Activation energy is the climb from where the reaction starts up to the peak.' },
+          { tex: 'E_a = \\hl{70} - \\hl{20}', say: 'Going forward, the reaction starts from the reactants at 20.' },
+          { tex: 'E_a = \\hl{50\\text{ kJ}/\\text{mol}}', say: 'Subtract. The products at 5 play no part in the forward climb.' }
+        ]
+      }
     },
     prompt: 'What is the activation energy for the reverse reaction?',
     entry: { id: 'ea_rev', label: 'Reverse $E_a$', unit: '$\\text{kJ}/\\text{mol}$' },
@@ -362,7 +368,15 @@ export const STAGES = [
     reward: {
       log: 'Reverse $E_a = 95 - 15 = 80\\text{ kJ}/\\text{mol}$.',
       title: 'Reverse Barrier',
-      body: 'Products sit at $15\\text{ kJ}/\\text{mol}$ and the peak is at $95\\text{ kJ}/\\text{mol}$, so the reverse climb is $80\\text{ kJ}/\\text{mol}$. Even reactions that release energy still have a barrier in reverse.'
+      body: 'Products sit at $15\\text{ kJ}/\\text{mol}$ and the peak is at $95\\text{ kJ}/\\text{mol}$, so the reverse climb is $80\\text{ kJ}/\\text{mol}$. Even reactions that release energy still have a barrier in reverse.',
+      math: {
+        find: 'the activation energy of the reverse reaction',
+        steps: [
+          { tex: 'E_{a,\\,\\text{reverse}} = E_{\\text{peak}} - E_{\\text{products}}', say: 'Run backwards, the reaction starts from the products and climbs to the same peak.' },
+          { tex: 'E_{a,\\,\\text{reverse}} = \\hl{95} - \\hl{15}', say: 'The peak is at 95 and the products sit at 15.' },
+          { tex: 'E_{a,\\,\\text{reverse}} = \\hl{80\\text{ kJ}/\\text{mol}}', say: 'Subtract.' }
+        ]
+      }
     }
   },
 
@@ -431,10 +445,14 @@ export const STAGES = [
     briefing: {
       speaker: SPEAKER,
       body: 'Reaction rate scales with the share of collisions that have at least $E_a$. Doubling that share doubles the rate.',
-      worked: [
-        'Another reaction: 1.5% of collisions at 300 K, 3.0% at 330 K',
-        'The share doubled, so the rate doubled: a factor of $\\frac{3.0}{1.5} = 2$'
-      ]
+      worked: {
+        find: 'how many times faster a reaction runs when its share rises from 1.5% to 3.0%',
+        steps: [
+          { tex: '\\text{factor} = \\frac{\\text{share past } E_a \\text{ (hot)}}{\\text{share past } E_a \\text{ (cold)}}', say: 'Rate follows the share of collisions with enough energy, so compare the two shares by dividing.' },
+          { tex: '\\text{factor} = \\frac{\\hl{3.0\\%}}{\\hl{1.5\\%}}', say: 'Put the hotter share on top.' },
+          { tex: '\\text{factor} = \\hl{2}', say: 'The percent signs cancel. The rate doubled.' }
+        ]
+      }
     },
     prompt: 'By what factor does the rate rise when the reactor warms from 300 K to 360 K?',
     entry: { id: 'factor', label: 'Rate factor', unit: '×' },
@@ -469,7 +487,15 @@ export const STAGES = [
     reward: {
       log: `Rate factor $\\frac{${MB_360.percentAbove.toFixed(2)}}{${MB_300.percentAbove.toFixed(2)}} \\approx ${MB_FACTOR.toFixed(1)}$.`,
       title: 'Temperature and Rate',
-      body: `Warming from 300 K to 360 K raised the share past $E_a$ from ${MB_300.percentAbove.toFixed(2)}% to ${MB_360.percentAbove.toFixed(2)}%, about ${MB_FACTOR.toFixed(1)} times as fast.`
+      body: `Warming from 300 K to 360 K raised the share past $E_a$ from ${MB_300.percentAbove.toFixed(2)}% to ${MB_360.percentAbove.toFixed(2)}%, about ${MB_FACTOR.toFixed(1)} times as fast.`,
+      math: {
+        find: 'how many times faster the reaction runs at 360 K than at 300 K',
+        steps: [
+          { tex: '\\text{factor} = \\frac{\\text{share past } E_a \\text{ (360 K)}}{\\text{share past } E_a \\text{ (300 K)}}', say: 'Same rule as the example: divide the hot share by the cold one.' },
+          { tex: `\\text{factor} = \\frac{\\hl{${MB_360.percentAbove.toFixed(2)}\\%}}{\\hl{${MB_300.percentAbove.toFixed(2)}\\%}}`, say: 'Put in the two shares read from the curves.' },
+          { tex: `\\text{factor} \\approx \\hl{${MB_FACTOR.toFixed(1)}}`, say: 'Divide. A 60 K rise roughly doubles the rate.' }
+        ]
+      }
     }
   },
 
@@ -481,10 +507,16 @@ export const STAGES = [
     briefing: {
       speaker: SPEAKER,
       body: 'Plotting $\\ln k$ against $\\frac{1}{T}$ gives a straight line with slope $-\\frac{E_a}{R}$, where $R = 8.314\\text{ J}/(\\text{mol}\\cdot\\text{K})$. Divide $\\text{J}/\\text{mol}$ by 1000 to get $\\text{kJ}/\\text{mol}$.',
-      worked: [
-        'Another reaction: slope $= -6000\\text{ K}$',
-        '$E_a = 6000 \\times 8.314 = 49{,}900\\text{ J}/\\text{mol} = 49.9\\text{ kJ}/\\text{mol}$'
-      ]
+      worked: {
+        find: '$E_a$ of another reaction, whose Arrhenius plot has a slope of $-6000\\text{ K}$',
+        key: EA_KEY,
+        steps: [
+          { tex: '\\text{slope} = -\\frac{E_a}{R}', say: 'The line of $\\ln k$ against $\\frac{1}{T}$ has this slope.' },
+          { tex: '\\hl{E_a = -\\text{slope} \\times R}', say: 'To get $E_a$ alone, multiply both sides by $-R$.' },
+          { tex: 'E_a = -(\\hl{-6000\\text{ K}})(\\hl{8.314\\text{ J/(mol}\\cdot\\text{K)}})', say: 'Put in the slope and $R$. Kelvin cancels.' },
+          { tex: 'E_a = \\hl{49{,}884\\text{ J/mol}} \\approx \\hl{49.9\\text{ kJ}/\\text{mol}}', say: 'The two minus signs make a plus. Divide by 1000 for kJ.' }
+        ]
+      }
     },
     prompt: 'What is the activation energy of this reaction, in $\\text{kJ}/\\text{mol}$?',
     entry: { id: 'ea_arr', label: 'Activation energy', unit: '$\\text{kJ}/\\text{mol}$' },
@@ -518,7 +550,17 @@ export const STAGES = [
     reward: {
       log: '$E_a = 9000\\text{ K} \\times 8.314 = 75\\text{ kJ}/\\text{mol}$.',
       title: 'Arrhenius Slope',
-      body: '$\\ln k$ rose 0.9 while $\\frac{1}{T}$ fell $0.10 \\times 10^{-3}$, giving a slope of $-9000\\text{ K}$. Multiplying by $R$ gives $E_a \\approx 75\\text{ kJ}/\\text{mol}$.'
+      body: 'The slope is $-9000\\text{ K}$, so $E_a \\approx 75\\text{ kJ}/\\text{mol}$.',
+      math: {
+        find: 'the activation energy of this reaction from its two points',
+        key: EA_KEY,
+        steps: [
+          { tex: '\\text{slope} = \\frac{\\text{change in } \\ln k}{\\text{change in } \\frac{1}{T}}', say: 'Slope is rise over run on the graph.' },
+          { tex: '\\text{slope} = \\frac{\\hl{+0.9}}{\\hl{-0.10 \\times 10^{-3}\\text{ 1/K}}} = \\hl{-9000\\text{ K}}', say: '$\\ln k$ rose 0.9 while $\\frac{1}{T}$ fell $0.10 \\times 10^{-3}$, so the slope is negative.' },
+          { tex: 'E_a = -\\text{slope} \\times R = -(\\hl{-9000})(\\hl{8.314})', say: 'Same rearranged rule as the example.' },
+          { tex: 'E_a = \\hl{74{,}826\\text{ J/mol}} \\approx \\hl{75\\text{ kJ}/\\text{mol}}', say: 'Multiply, then divide by 1000 for kJ.' }
+        ]
+      }
     }
   }
 ];

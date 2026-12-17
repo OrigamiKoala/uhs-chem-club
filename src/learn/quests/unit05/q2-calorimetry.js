@@ -176,12 +176,18 @@ export const STAGES = [
       briefing: {
         speaker: SPEAKER,
         body: 'Heat absorbed is $q = C \\Delta T$, where heat capacity $C = m c$ uses specific heat capacity ($c$). Here is a worked example for a different bath.',
-        worked: [
-          '50 g of water warms from 20 °C to 24 °C.',
-          '$C = m c = 50\\text{ g} \\times 4.184\\text{ J/(g}\\cdot{}^\\circ\\text{C)} = 209.2\\text{ J/}^\\circ\\text{C}$',
-          '$\\Delta T = 24 - 20 = 4\\,{}^\\circ\\text{C}$',
-          '$q = C \\Delta T = 209.2\\text{ J/}^\\circ\\text{C} \\times 4\\,{}^\\circ\\text{C} = 837\\text{ J}$'
-        ]
+        worked: {
+          find: 'the heat taken in by 50 g of water warming from 20 °C to 24 °C',
+          key: [['q', 'heat, in J'], ['C', 'heat capacity: J needed per °C'], ['m', 'mass, in g'], ['c', 'specific heat capacity: J per °C for each gram'], ['\\Delta T', 'temperature change, in °C']],
+          steps: [
+            { tex: 'q = C\\,\\Delta T', say: 'Heat taken in is the heat needed for each degree, times the number of degrees.' },
+            { tex: 'q = \\hl{m\\,c}\\,\\Delta T', say: 'The water\'s $C$ is not given, but $C = m c$: each of the $m$ grams needs $c$ joules per degree.' },
+            { tex: 'q = (\\hl{50\\text{ g}})(\\hl{4.184\\tfrac{\\text{J}}{\\text{g}\\cdot{}^\\circ\\text{C}}})\\,\\Delta T', say: 'Put in the mass and water\'s specific heat capacity.' },
+            { tex: '\\Delta T = \\hl{24} - \\hl{20} = \\hl{4\\,{}^\\circ\\text{C}}', say: 'The temperature change is the final temperature minus the starting one.' },
+            { tex: 'q = (50\\text{ g})(4.184\\tfrac{\\text{J}}{\\text{g}\\cdot{}^\\circ\\text{C}})(\\hl{4\\,{}^\\circ\\text{C}})', say: 'Put in $\\Delta T$. Grams and degrees cancel, leaving joules.' },
+            { tex: 'q = \\hl{837\\text{ J}}', say: 'Multiply: $50 \\times 4.184 \\times 4 = 837$.' }
+          ]
+        }
       },
       prompt: 'How much heat did the water bath absorb?',
       entry: { id: 'joules', label: 'Heat absorbed', unit: 'J' },
@@ -215,7 +221,17 @@ export const STAGES = [
       reward: {
         log: '$q = C \\Delta T$ (with $C = m c$) gave the bath\'s heat.',
         title: 'Specific Heat Capacity and $q = C \\Delta T$',
-        body: 'Using water\'s specific heat capacity ($4.184\\text{ J/(g}\\cdot{}^\\circ\\text{C)}$), the 150 g bath has $C = 627.6\\text{ J/}^\\circ\\text{C}$ and rose 8.0 °C, absorbing 5,021 J (within 50 J is accepted).'
+        body: 'Using water\'s specific heat capacity ($4.184\\text{ J/(g}\\cdot{}^\\circ\\text{C)}$), the 150 g bath has $C = 627.6\\text{ J/}^\\circ\\text{C}$ and rose 8.0 °C, absorbing 5,021 J (within 50 J is accepted).',
+        math: {
+          find: 'the heat the 150 g water bath took in',
+          key: [['q', 'heat, in J'], ['C', 'heat capacity: J needed per °C'], ['m', 'mass, in g'], ['c', 'specific heat capacity: J per °C for each gram'], ['\\Delta T', 'temperature change, in °C']],
+          steps: [
+            { tex: 'q = m\\,c\\,\\Delta T', say: 'Same rule as the example: $q = C\\,\\Delta T$, with $C = m c$.' },
+            { tex: 'q = (\\hl{150\\text{ g}})(\\hl{4.184\\tfrac{\\text{J}}{\\text{g}\\cdot{}^\\circ\\text{C}}})(\\hl{8.0\\,{}^\\circ\\text{C}})', say: 'Put in the bath\'s mass, water\'s specific heat capacity and the rise on the thermometer.' },
+            { tex: 'q = \\hl{627.6\\tfrac{\\text{J}}{{}^\\circ\\text{C}}} \\times 8.0\\,{}^\\circ\\text{C}', say: 'Multiply the first two: this bath needs 627.6 J for each degree, its heat capacity $C$.' },
+            { tex: 'q = \\hl{5021\\text{ J}}', say: 'Degrees cancel, leaving joules.' }
+          ]
+        }
       }
     };
   })(),

@@ -36,7 +36,7 @@
 
 import { solidsFor, fixtureSolids, pieceSolids, paintStripped } from '../table/solids.js';
 import * as THREE from 'three';
-import { BenchViewer3D, engravedPlaque, AMBER, PHOSPHOR } from './bench3d.js';
+import { BenchViewer3D, engravedPlaque, AMBER, PHOSPHOR, TEXT_RES, TEXT_ANISO } from './bench3d.js';
 import { benchHost, guideTo } from './bench-host.js';
 import { getKit, radiusOf } from '../table/kits/index.js';
 import { dishUnder } from '../table/kits/atoms.js';
@@ -389,11 +389,12 @@ export class Table3D extends BenchViewer3D {
     const W = 1024;
     const H = Math.max(64, Math.round(W * state.bounds.h / state.bounds.w));
     const canvas = document.createElement('canvas');
-    canvas.width = W;
-    canvas.height = H;
+    // W x H is the layout the canvas table draws in; the canvas carries TEXT_RES times the pixels so its labels stay sharp.
+    canvas.width = Math.round(W * TEXT_RES);
+    canvas.height = Math.round(H * TEXT_RES);
     const tex = new THREE.CanvasTexture(canvas);
     tex.colorSpace = THREE.SRGBColorSpace;
-    tex.anisotropy = 4;
+    tex.anisotropy = TEXT_ANISO;
     this.ground = { canvas, ctx: canvas.getContext('2d', { willReadFrequently: true }), tex, W, H };
     this.matSeed = (hashId(`${state.kit}|${this.stageIndex ?? 0}`) % 997) + 1;
     const plane = new THREE.Mesh(
@@ -695,6 +696,7 @@ export class Table3D extends BenchViewer3D {
     const g = this.ground;
     this.groundStale = false;
     if (!g || !this.state) return;
+    g.ctx.setTransform(TEXT_RES, 0, 0, TEXT_RES, 0, 0);
     drawTable(g.ctx, g.W, g.H, this.state, {
       look: 'mat', seed: this.matSeed, pieces: false, controls: false, sheet: false, crt: false, piles: false, pourFrom: this.gestures.pourFrom, drag: this.drag, screens: Boolean(this.skin),
       solids: f => solidsFor(this.state.kit, 'fixture', f.kind, this.skin, f, this.state),
@@ -807,12 +809,13 @@ export class Table3D extends BenchViewer3D {
     const cw = 640;
     const ch = Math.max(80, Math.round(cw * box.h / box.w));
     const canvas = document.createElement('canvas');
-    canvas.width = cw;
-    canvas.height = ch;
+    canvas.width = Math.round(cw * TEXT_RES);
+    canvas.height = Math.round(ch * TEXT_RES);
     // Seen from the player's seat the strip is small, so its figures are painted large.
-    const plot = new TrendPlot(canvas, { fontPx: 24 });
+    const plot = new TrendPlot(canvas, { fontPx: 24, res: TEXT_RES });
     const tex = new THREE.CanvasTexture(canvas);
     tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = TEXT_ANISO;
     const mat = this.mine(new THREE.MeshBasicMaterial({ map: tex }));
     const c = this.map.toPlate({ x: (box.x0 + box.x1) / 2, y: (box.y0 + box.y1) / 2 });
     const mesh = new THREE.Mesh(new THREE.PlaneGeometry(box.w * s, box.h * s), mat);
@@ -998,9 +1001,10 @@ export class Table3D extends BenchViewer3D {
     const W = rect ? Math.round(rect.hw * 2 * K) : N;
     const H = rect ? Math.round(rect.hh * 2 * K) : N;
     const canvas = document.createElement('canvas');
-    canvas.width = W;
-    canvas.height = H;
+    canvas.width = Math.round(W * TEXT_RES);
+    canvas.height = Math.round(H * TEXT_RES);
     const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    ctx.scale(TEXT_RES, TEXT_RES);
     ctx.fillStyle = bg || '#16140f';
     ctx.fillRect(0, 0, W, H);
     const at = this.drag?.id === p.id ? this.drag.at : (this.shown[p.id] || p.at);
@@ -1013,13 +1017,13 @@ export class Table3D extends BenchViewer3D {
     weatherFace(ctx, Math.max(W, H), hashId(p.id), 0.7);
     const tex = new THREE.CanvasTexture(canvas);
     tex.colorSpace = THREE.SRGBColorSpace;
-    tex.anisotropy = 4;
+    tex.anisotropy = TEXT_ANISO;
     const opts = { map: tex, roughness: 0.62, metalness: 0.06, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 };
     const mat = this.mine(physical
       ? new THREE.MeshPhysicalMaterial({ ...opts, roughness: 0.5, clearcoat: 0.45, clearcoatRoughness: 0.4 })
       : new THREE.MeshStandardMaterial(opts));
     mat.userData.ownMap = true;
-    return { mat, canvas, N: W };
+    return { mat, canvas, N: canvas.width };
   }
 
   /** The colour a painted face has a little in from its rim: a bead's skirt matches it. Bone where the canvas cannot say (Node). */
@@ -1084,16 +1088,17 @@ export class Table3D extends BenchViewer3D {
     const W = Math.max(64, Math.round(K * Math.min(1, w / Math.max(w, h))));
     const H = Math.max(32, Math.round(W * h / w));
     const canvas = document.createElement('canvas');
-    canvas.width = W;
-    canvas.height = H;
+    canvas.width = Math.round(W * TEXT_RES);
+    canvas.height = Math.round(H * TEXT_RES);
     const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    ctx.scale(TEXT_RES, TEXT_RES);
     ctx.fillStyle = o.bg || '#16140f';
     ctx.fillRect(0, 0, W, H);
     fn(ctx, W, H);
     weatherFace(ctx, Math.max(W, H), hashId(o.seed || 'paint'), 0.5);
     const tex = new THREE.CanvasTexture(canvas);
     tex.colorSpace = THREE.SRGBColorSpace;
-    tex.anisotropy = 4;
+    tex.anisotropy = TEXT_ANISO;
     const mat = this.mine(new THREE.MeshStandardMaterial({
       map: tex, roughness: 0.7, metalness: 0.06, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1
     }));

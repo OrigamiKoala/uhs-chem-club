@@ -159,7 +159,15 @@ export const STAGES = [
     briefing: {
       speaker: SPEAKER,
       body: 'The average is each mass times its fraction of the atoms, added together.',
-      worked: ['$35 \\times 0.75 = 26.25$', '$37 \\times 0.25 = 9.25$', '$26.25 + 9.25 = 35.5$']
+      worked: {
+        find: 'the average mass of chlorine, whose atoms are 75% mass 35 and 25% mass 37',
+        steps: [
+          { tex: '\\text{average} = (\\text{mass} \\times \\text{share}) + (\\text{mass} \\times \\text{share})', say: 'Each mass counts as much as its share of the atoms, so multiply each mass by its share, then add.' },
+          { tex: '\\text{average} = (\\hl{35} \\times \\hl{0.75}) + (\\hl{37} \\times \\hl{0.25})', say: 'Write each percent as a decimal (75% is 0.75) and put the numbers in.' },
+          { tex: '\\text{average} = \\hl{26.25} + \\hl{9.25}', say: 'Do each multiplication first.' },
+          { tex: '\\text{average} = \\hl{35.5}', say: 'Add. It sits nearer 35 than 37 because most of the atoms have mass 35.' }
+        ]
+      }
     },
     prompt: 'What is the average atomic mass of this boron sample?',
     entry: { id: 'ans', label: 'Average atomic mass', unit: 'u' },
@@ -190,7 +198,16 @@ export const STAGES = [
     reward: {
       log: 'Boron averages 10.8 u.',
       title: 'Weighted Average',
-      body: 'Boron is 20% mass 10 and 80% mass 11, so its average is 10.8. Listed atomic masses are weighted averages, which is why few are whole numbers.'
+      body: 'Boron is 20% mass 10 and 80% mass 11, so its average is 10.8. Listed atomic masses are weighted averages, which is why few are whole numbers.',
+      math: {
+        find: 'the average mass of boron from the 40 atoms counted',
+        steps: [
+          { tex: '\\text{share} = \\frac{\\text{atoms at that mass}}{\\text{all atoms}}', say: 'First find what share of the atoms has each mass.' },
+          { tex: '\\frac{\\hl{8}}{\\hl{40}} = \\hl{0.20} \\qquad \\frac{\\hl{32}}{\\hl{40}} = \\hl{0.80}', say: '8 of the 40 atoms have mass 10, and 32 have mass 11.' },
+          { tex: '\\text{average} = (10 \\times \\hl{0.20}) + (11 \\times \\hl{0.80})', say: 'Multiply each mass by its share, as in the chlorine example.' },
+          { tex: '\\text{average} = \\hl{2.0} + \\hl{8.8} = \\hl{10.8\\text{ u}}', say: 'Multiply, then add. It lands near 11 because most of the atoms have mass 11.' }
+        ]
+      }
     }
   },
 

@@ -20,6 +20,7 @@ import { put, ball, ionText } from './ph-flask.js';
 import { wobble } from '../../engine/phmotion.js';
 import { withProps } from './ph-replay.js';
 import './ph-transfer-tour.js';
+import { TEXT_ANISO, sharpCanvas } from '../../engine/text-res.js';
 
 const DUST = PLATE_COLORS.dust;
 const STEEL = PLATE_COLORS.steel;
@@ -162,8 +163,7 @@ function protonSolid(p, state, c) {
   g.add(ball3);
   if (typeof document !== 'undefined') {
     const cv = document.createElement('canvas');
-    cv.width = 128; cv.height = 128;
-    const x = cv.getContext('2d');
+    const x = sharpCanvas(cv, 128, 128);
     if (x) {
       x.clearRect(0, 0, 128, 128);
       x.font = '700 66px Quantico, "JetBrains Mono", monospace';
@@ -173,6 +173,7 @@ function protonSolid(p, state, c) {
       x.fillStyle = '#17140f';
       x.fillText('H⁺', 64, 66, 116);
       const tex = new THREE.CanvasTexture(cv);
+      tex.anisotropy = TEXT_ANISO;
       tex.colorSpace = THREE.SRGBColorSpace;
       const sm = new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false, depthWrite: false, toneMapped: false });
       if (c.own) { c.own(tex); c.own(sm); }

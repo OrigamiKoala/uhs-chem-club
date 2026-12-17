@@ -72,7 +72,10 @@ for (const [skeleton, clips] of Object.entries(NPC_CLIPS)) {
   if (missingOnly && existsSync(file) && manifest.clips[skeleton]) continue;
   const raw = join(work, `clips-${skeleton}.raw.glb`);
   const pairs = Object.entries(clips).map(([name, rel]) => `${name}=${join(src, 'Assets/Animations', `${rel}.max.fbx`)}`);
-  const log = blend(['clips', raw, ...pairs]);
+  // The clips are baked onto the first body of this skeleton (every body of a skeleton shares its bones).
+  const body = NPC_MODELS.find(m => m.skeleton === skeleton);
+  const bodyFbx = join(src, 'Assets/Avatars', body.group || 'Professions', body.source, 'Export', `${body.source}.fbx`);
+  const log = blend(['clips', raw, bodyFbx, ...pairs]);
   if (!existsSync(raw)) { console.error(log); process.exit(1); }
   const slim = slimClips(raw, file, 'Bip01');
   console.log(`clips-${skeleton}: ${kb(raw)} -> ${kb(file)} (${slim.kept} channels kept, ${slim.dropped} dropped)`);
