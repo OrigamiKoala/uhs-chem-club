@@ -19,10 +19,11 @@
 import * as THREE from "three";
 
 /**
- * The breathing sway while the player stands: the eye rises and falls `lift` metres and pitches `pitch` radians,
- * `rate` radians of phase a second. gpu/post.js reads it so this sway never counts as the camera moving.
+ * NO SWAY WHILE STANDING. Until 2026-12-16 the eye "breathed" while the player stood: it rose and fell 3.5 mm and
+ * pitched 1.6 mrad every 3.7 s. At a laptop's resolution that slid the whole picture up and down about 1.5 px, so
+ * every thin edge (wall ribs, trusses, poles, wires) landed on different pixels from frame to frame and the world
+ * shimmered at rest. A standing player's view does not move; `verify:still` holds it.
  */
-export const BREATH = { rate: 1.7, lift: 0.0035, pitch: 0.0016 };
 
 /** Keys that only ever mean "move", so nothing on a panel can want them. */
 const WALK_KEYS = new Set(["KeyW", "KeyA", "KeyS", "KeyD", "ShiftLeft", "ShiftRight", "KeyR", "KeyF", "PageUp", "PageDown"]);
@@ -76,7 +77,6 @@ export class FpsControls {
     this.basePosition = new THREE.Vector3();
     this.hasBasePosition = false;
     this.bobPhase = 0;
-    this.breathPhase = 0;
     this.trauma = 0;
     this.landingCompression = 0;
     this.totalTime = 0;
@@ -741,7 +741,7 @@ export class FpsControls {
       this.trauma = Math.max(0, this.trauma - dt * 1.6);
     }
 
-    // Natural kinematics: head-bob, breathing sway, and recoil/trauma jitter
+    // Natural kinematics: head-bob while walking, and recoil/trauma jitter
     const horizSpeed = Math.hypot(this.velocity.x, this.velocity.z);
     const moving = horizSpeed > 0.1 && this.isGrounded;
     const isSprinting = this.isSprinting || this.analogSprint;
@@ -749,10 +749,6 @@ export class FpsControls {
     if (moving && !this.reducedMotion) {
       const strideFreq = isSprinting ? 11.2 : 8.0;
       this.bobPhase += dt * strideFreq;
-    }
-
-    if (!this.reducedMotion) {
-      this.breathPhase += dt * BREATH.rate;
     }
 
     let bobY = 0;
@@ -767,9 +763,6 @@ export class FpsControls {
       bobX = Math.cos(this.bobPhase) * bobAmpX;
       bobRoll = Math.sin(this.bobPhase) * rollAmp;
     }
-
-    const breathY = !this.reducedMotion ? Math.sin(this.breathPhase) * BREATH.lift : 0;
-    const breathPitch = !this.reducedMotion ? Math.cos(this.breathPhase) * BREATH.pitch : 0;
 
     let shakeX = 0;
     let shakeY = 0;
@@ -789,7 +782,7 @@ export class FpsControls {
 
     // Set composite camera position
     this.camera.position.x = this.basePosition.x;
-    this.camera.position.y = this.basePosition.y + bobY + breathY - this.landingCompression + shakeY;
+    this.camera.position.y = this.basePosition.y + bobY - this.landingCompression + shakeY;
     this.camera.position.z = this.basePosition.z;
 
     if (bobX !== 0 || shakeX !== 0) {
@@ -799,7 +792,7 @@ export class FpsControls {
 
     // Set composite camera orientation
     _eulerTemp.set(
-      this.euler.x + breathPitch + shakePitch,
+      this.euler.x + shakePitch,
       this.euler.y + shakeYaw,
       this.euler.z + bobRoll + shakeRoll,
       "YXZ"

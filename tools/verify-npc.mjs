@@ -10,6 +10,10 @@
  *  3. Ten world-minutes at 30 Hz with a player wandering among the posts: nobody stands in a collider, a
  *     bay, the arena or on ground steeper than the walk allows, no two people closer than their bodies allow (0.06 m tolerance, as tools/lib/overlap.mjs),
  *     nobody waits longer than 12 s at a stretch, everybody reaches every stop of their schedule.
+ *     The same run drives each body's clip choice and blend (`src/npc/gait.js`): the clip weights always
+ *     sum to one, a body that moves is playing a walk (no sliding), a body that has stood still past its
+ *     stop fade shows no walk at all (no freezing mid-stride), and it only drops its walk after standing
+ *     still for the stop delay (no flicker between clips on a one-frame stop).
  *  4. Lines: each at most 25 words; no digits; none of the words the story bible bans from narrative or
  *     that give an atom a motive.
  *  5. Tasks (worlds whose side leads are not built yet) and unlocks name real things: the giver, the item spot (clear and reachable), the benches
@@ -53,6 +57,8 @@ for (const w of CREW_WORLDS) {
 }
 const { bayBoxes } = await import('../src/three/bench-bay.js');
 const { WalkGrid, CrewSim, bayRects, CREW_RADIUS } = await import('../src/npc/crew-sim.js');
+const { Gait, Blend, isWalkClip, STOP_AFTER, FADE } = await import('../src/npc/gait.js');
+const { NPC_CLIPS } = await import('../src/npc/models.js');
 
 for (const W of worlds) {
 const { crew: CREW, posts: POSTS, tasks: TASKS } = W;
@@ -122,6 +128,15 @@ console.log(`npc: ${W.key} ten minutes`);
   const note = msg => { if (problems.length < 12 && !problems.includes(msg)) problems.push(msg); };
   let worstGap = Infinity, maxWait = 0;
   const lastPos = new Map();
+  // Each body's clip choice and blend, as the runtime runs them.
+  const bodyClips = new Map(CREW.map(c => [c.id, NPC_CLIPS[npcModel(c.model)?.skeleton || 'm']]));
+  const anim = new Map(CREW.map(c => [c.id, { gait: new Gait('idle'), blend: new Blend(), still: 0, moving: 0 }]));
+  for (const a of anim.values()) { a.blend.to('idle', 0); a.blend.step(0); }
+  const poseProblems = [];
+  const poseNote = msg => { if (poseProblems.length < 8 && !poseProblems.includes(msg)) poseProblems.push(msg); };
+  let switches = 0;
+  // A stop shorter than this is the simulation's hitch at a corner or a give-way, not a pause: the walk must ride through it.
+  const MIN_STAND = 0.15;
   for (let t = 0; t < 600; t += dt) {
     // The player walks post to post at 1.4 m/s and stands a few seconds at each.
     if (ppath.pause > 0) ppath.pause -= dt;
@@ -150,6 +165,32 @@ console.log(`npc: ${W.key} ten minutes`);
       waits.set(m.id, w);
       maxWait = Math.max(maxWait, w);
       if (w > 12) note(`${m.id} has waited ${w.toFixed(1)} s at [${m.x.toFixed(1)}, ${m.z.toFixed(1)}]`);
+
+      const an = anim.get(m.id), clips = bodyClips.get(m.id);
+      const before = an.gait.clip;
+      const g = an.gait.step(m, dt, name => Boolean(clips[name]));
+      const moving = m.state === 'walk' && m.speed > 0.08;
+      an.moving = moving ? an.moving + dt : 0;
+      an.still = moving ? 0 : an.still + dt;
+      if (g.changed) {
+        switches++;
+        if (isWalkClip(before) && !isWalkClip(g.clip) && !m.talking && an.still < MIN_STAND - 1e-6) {
+          poseNote(`${m.id} dropped its walk after standing only ${an.still.toFixed(2)} s (t=${t.toFixed(1)})`);
+        }
+        if (isWalkClip(before) && isWalkClip(g.clip) && !moving) poseNote(`${m.id} changed stride while stopping (t=${t.toFixed(1)})`);
+      }
+      an.blend.to(g.clip, g.fade);
+      an.blend.step(dt);
+      let sum = 0, walkW = 0;
+      for (const [name, wt] of an.blend.weights) {
+        if (!(wt >= 0 && wt <= 1)) poseNote(`${m.id}: clip ${name} at weight ${wt} (t=${t.toFixed(1)})`);
+        sum += wt;
+        if (isWalkClip(name)) walkW += wt;
+      }
+      if (Math.abs(sum - 1) > 1e-6) poseNote(`${m.id}: clip weights sum to ${sum.toFixed(4)}, so the body is pulled toward its bind pose (t=${t.toFixed(1)})`);
+      if (moving && !isWalkClip(an.blend.target)) poseNote(`${m.id} moves while playing ${an.blend.target} (t=${t.toFixed(1)})`);
+      if (an.moving > FADE.start + 0.05 && walkW < 1 - 1e-6) poseNote(`${m.id} has walked ${an.moving.toFixed(2)} s but its walk shows at ${walkW.toFixed(2)} (t=${t.toFixed(1)})`);
+      if (an.still > STOP_AFTER + FADE.stop + 0.05 && walkW > 0) poseNote(`${m.id} has stood ${an.still.toFixed(2)} s still with its walk at ${walkW.toFixed(2)}: frozen mid-stride (t=${t.toFixed(1)})`);
     }
     for (let i = 0; i < sim.members.length; i++) for (let j = i + 1; j < sim.members.length; j++) {
       const a = sim.members[i], b = sim.members[j];
@@ -159,6 +200,7 @@ console.log(`npc: ${W.key} ten minutes`);
     }
   }
   check(!problems.length, `${where}${CREW.length} people, 600 s: nobody in a wall or bay, closest pair ${worstGap.toFixed(2)} m, longest wait ${maxWait.toFixed(1)} s`, where + problems.join('\n         '));
+  check(!poseProblems.length, `${where}clips: weights sum to one, walkers walk, standers stand, no flicker (${switches} clip changes)`, where + poseProblems.join('\n         '));
   const missed = CREW.filter(c => reached.get(c.id).size < c.schedule.length).map(c => `${c.id} reached ${reached.get(c.id).size}/${c.schedule.length}`);
   check(!missed.length, `${where}everyone works every stop of their schedule`, where + missed.join(', '));
 }

@@ -32,6 +32,7 @@ import {
 } from '../../npc/lead-state.js';
 import { leadLoreId } from '../../npc/leads.js';
 import { makeFigure, preloadCrew } from './figures.js';
+import { Gait, isWalkClip } from '../../npc/gait.js';
 import { warmCompile } from '../gpu/renderer.js';
 import { openLineCard, closeLineCard, isLineCardOpen, setCrewCarry } from '../../ui/npc-card.js';
 
@@ -151,7 +152,7 @@ export class Crew {
     this.grid = new WalkGrid(world, bayRects(world, bayBoxes), { ...walk, defer: true });
     this.sim = null;
     this.simArgs = { crew, posts };
-    this.bodies = new Map();       // member id -> { fig, meshes, blob, shadowOn, animAcc }
+    this.bodies = new Map();       // member id -> { fig, meshes, blob, shadowOn, animAcc, gait }
     this.discs = crew.map(() => ({ x: 1e6, z: 1e6, radius: CREW_RADIUS }));
     this.turns = new Map();
     this.talking = null;
@@ -193,7 +194,7 @@ export class Crew {
         this.group.add(fig.root);
         this.world.cover?.applyTo?.(fig.root);
         fig.play('idle', 0);
-        const body = { fig, meshes, blob: shade, shadowOn: true, animAcc: 0, ready: false, textures: [], compiled: !this.renderer };
+        const body = { fig, meshes, blob: shade, shadowOn: true, animAcc: 0, ready: false, textures: [], compiled: !this.renderer, gait: new Gait('idle') };
         this.queueTextures(body);
         if (this.renderer?.compileAsync) {
           warmCamera ||= new THREE.PerspectiveCamera();
@@ -334,22 +335,23 @@ export class Crew {
       const body = this.bodies.get(m.id);
       if (!body) return;
       const { fig } = body;
+      // The clip is chosen every frame, drawn or not, so a body that comes into view is already in step.
+      this.pose(body, m, dt);
+      body.animAcc = Math.min(1, body.animAcc + dt);
       const show = body.ready && d < DRAW_FAR && (!this.lite || rank < HANDSET_MAX);
       fig.root.visible = show;
       if (!show) return;
       fig.root.position.set(m.x, this.world.getTerrainHeight(m.x, m.z), m.z);
       fig.root.rotation.y = m.yaw;
-      this.pose(body, m);
       const cast = this.shadows && d < SHADOW_NEAR;
       if (cast !== body.shadowOn) {
         for (const mesh of body.meshes) mesh.castShadow = cast;
         body.shadowOn = cast;
       }
       body.blob.visible = !cast;
-      body.animAcc += dt;
       const step = d < ANIM_NEAR ? 0 : 0.1;
       if (body.animAcc >= step) {
-        fig.mixer.update(body.animAcc);
+        fig.tick(body.animAcc);
         body.animAcc = 0;
       }
     });
@@ -369,20 +371,12 @@ export class Crew {
     }
   }
 
-  pose(body, m) {
-    const { fig } = body;
-    if (m.talking) { fig.play('talk'); return; }
-    if (m.state === 'walk' && m.speed > 0.6) {
-      const a = fig.play('walk');
-      if (a) a.setEffectiveTimeScale(THREE.MathUtils.clamp(m.speed / (fig.speedOf('walk') || 1), 0.6, 1.4));
-      return;
-    }
-    if (m.state === 'walk' && m.speed > 0.1) {
-      const a = fig.play('walkSlow');
-      if (a) a.setEffectiveTimeScale(THREE.MathUtils.clamp(m.speed / (fig.speedOf('walkSlow') || 1), 0.5, 1.3));
-      return;
-    }
-    fig.play(m.state === 'act' ? m.act : 'idle');
+  /** Pick the body's clip (`gait.js`): it only leaves a walk once it has stood still a moment, and fades every change. */
+  pose(body, m, dt) {
+    const { fig, gait } = body;
+    const g = gait.step(m, dt, fig.has);
+    const a = fig.play(g.clip, g.fade);
+    if (a && isWalkClip(g.clip)) a.setEffectiveTimeScale(gait.timeScale(fig.speedOf(g.clip)));
   }
 
   /** [E] targets: each person within talking reach, a lead's item lying in the world, and a lead prop its open step answers at. */

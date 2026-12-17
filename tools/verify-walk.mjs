@@ -141,6 +141,24 @@ if (!pick.length) {
     const grid = buildWalkGrid(scene, () => 0, BOUNDS);
     check(grid.count === 0, `a canopy overhead and a haze are not solid (${grid.count} cells)`);
   }
+
+  // A player standing still sees a still picture. An idle "breathing" sway once slid the view ~1.5 px up and down,
+  // so thin edges landed on new pixels every frame and the world shimmered at rest (2026-12-16). Any drift at
+  // all is more than gpu/post.js counts as standing still (0.1 mm, 10 µrad a frame), which keeps the jitter on.
+  {
+    const ctl = rig();
+    ctl.reducedMotion = false;
+    for (let i = 0; i < 120; i++) ctl.update(1 / 60); // settle onto the ground
+    const p0 = ctl.camera.position.clone(), q0 = ctl.camera.quaternion.clone();
+    let drift = 0, turn = 0;
+    for (let i = 0; i < 600; i++) {
+      ctl.update(1 / 60);
+      drift = Math.max(drift, ctl.camera.position.distanceTo(p0));
+      turn = Math.max(turn, ctl.camera.quaternion.angleTo(q0));
+    }
+    check(drift < 1e-4 && turn < 1e-5,
+      `the view holds still while the player stands (10 s: ${(drift * 1000).toFixed(3)} mm, ${(turn * 1e6).toFixed(1)} µrad)`);
+  }
 }
 
 /* ------------------------------------------------------------------ 2. every place */
