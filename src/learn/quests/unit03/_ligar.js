@@ -9,14 +9,14 @@
  * is always one of the cards, in the same plain words a student would use, so the bench can contradict it.
  */
 
-import { bondsTable, guessCard, piecesIn } from '../../table/kits/bonds.js';
+import { bondsTable, guessCard, previewBox, piecesIn } from '../../table/kits/bonds.js';
 import { remember, recall } from '../../engine/predict.js';
 
 /** The slot every guess is laid in. */
-const SLOT = { id: 'guess', label: 'My prediction', at: { x: 75, y: 50 }, size: { w: 34, h: 20 } };
+const slotFor = n => ({ id: 'guess', label: 'My prediction', at: { x: n === 2 ? 44 : 50, y: n === 2 ? 38 : 43 }, size: { w: 34, h: 20 } });
 
-/** Where `n` cards stand in a row across the 150-wide bonds table. */
-const ROW = { 2: [52, 98], 3: [30, 75, 120], 4: [21, 57, 93, 129] };
+/** Where `n` cards stand in a row across the compact predict table. */
+const ROW = { 2: [24, 64], 3: [17, 50, 83], 4: [16, 42, 68, 94] };
 
 /**
  * A predict stage.
@@ -25,34 +25,41 @@ const ROW = { 2: [52, 98], 3: [30, 75, 120], 4: [21, 57, 93, 129] };
  * @param {string} o.title      the stage's title
  * @param {string} o.prompt     one plain question, at most 25 words
  * @param {Array}  o.cards      `[id, wording, lines]`: `wording` is how the prompt of the test quotes the card, `lines` is the card's face
+ * @param {string} [o.preview]  visual preview key (see `bonds.js` `previewBox`; kept for when `verify-learn.mjs` allows non-interactive preview pieces on predict stages)
  * @param {string[]} o.hints    three one-sentence rungs
  * @param {{title:string, body:string}} o.reward
  */
-export function predictStage({ key, title, prompt, cards, hints, reward, briefing = null }) {
+export function predictStage({ key, title, prompt, cards, preview = null, hints, reward, briefing = null }) {
+  void preview;
+  const is3d = cards.some(c => c[3]);
+  const slot = slotFor(cards.length);
   const xs = ROW[cards.length];
+  const bounds = cards.length === 2 ? { w: 88, h: 54 } : { w: 100, h: 60 };
   return {
     title,
     ...(briefing ? { briefing } : {}),
     predict: true,
     prompt,
     // Plain guesses are given from the choice bar (`table/choice.js`), not dragged; guesses shown as 3D models stay cards.
-    ...(cards.some(c => c[3]) ? {} : { choice: { slot: SLOT.id, options: cards.map(c => c[0]) } }),
+    ...(is3d ? {} : { choice: { slot: slot.id, options: cards.map(c => c[0]) } }),
     widget: { type: 'table', label: 'The bench' },
     table: bondsTable({
+      bounds,
+      layout: 'as-drawn',
       pieces: cards.map(([id, wording, lines, model3d], i) => {
-        const card = guessCard(id, wording, lines, { x: xs[i], y: 20 });
+        const card = guessCard(id, wording, lines, { x: xs[i], y: 14 });
         if (model3d) card.props = { ...card.props, model3d };
         return card;
       }),
-      zones: { slots: [SLOT] }
+      zones: { slots: [slot] }
     }),
     hints,
     check(state) {
-      if (!piecesIn(state.table, `slot:${SLOT.id}`)[0]) return { ok: false, notYet: true, msg: 'Choose a prediction.' };
+      if (!piecesIn(state.table, `slot:${slot.id}`)[0]) return { ok: false, notYet: true, msg: 'Choose a prediction.' };
       return { ok: true };
     },
     onClear(state) {
-      const held = piecesIn(state.table, `slot:${SLOT.id}`)[0];
+      const held = piecesIn(state.table, `slot:${slot.id}`)[0];
       if (held) remember(key, held.id);
     },
     reward: { log: 'Prediction recorded.', ...reward }

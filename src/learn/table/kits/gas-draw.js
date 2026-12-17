@@ -386,7 +386,7 @@ function paintBarrel(ctx, F, g, cj, q, f, b) {
     ctx.fillRect(bx0 + 1, by1 - wh, Math.max(1, pxp - bx0 - 2), wh - 1);
     ctx.strokeStyle = 'rgba(130, 190, 235, 0.8)';
     ctx.beginPath(); ctx.moveTo(bx0 + 1, by1 - wh); ctx.lineTo(pxp - 1, by1 - wh); ctx.stroke();
-    say(ctx, `WATER · ${vapourDots(f, q).vap} OF ${vapourDots(f, q).all} MOLECULES ABOVE IT ARE WATER VAPOUR`, bx0 + F.len(1.4), by1 - wh / 2, F.size(1.8, 6), { color: '#b7daf2', maxW: Math.max(20, pxp - bx0 - 4) });
+    say(ctx, 'H₂O', bx0 + F.len(1.4), by1 - wh / 2, F.size(1.9, 6), { color: '#b7daf2', maxW: Math.max(20, pxp - bx0 - 4) });
   }
   // The piston: a plate across the barrel; sealed rigid tanks (`hold === 'V'`) have a fixed end cap instead of a movable piston.
   if (cj.c.hold !== 'V') {
@@ -526,7 +526,7 @@ function paintCloseUp(ctx, F, g, q, f, b) {
   if (!b.bodies && count > 0) {
     paintCrowd(ctx, b, `${f.id}|closeup`, { room: { x0: R.x0 + 0.3, x1: R.x1 - 0.3, y0: R.y0 + 0.3, y1: R.y1 - 0.3 }, radius: Math.max(radius, 0.3), groups: groupsOf([{ gas: q.gasKey, count, T: q.T }]) });
   }
-  say(ctx, `${f.props.closeUp} L OF THE GAS, ENLARGED`, b.X(R.x0), b.Y(R.y1 + 2.4), F.size(2.1, 6), { color: DIM, maxW: F.len(R.x1 - R.x0) });
+  say(ctx, `${f.props.closeUp} L`, b.X(R.x0), b.Y(R.y1 + 2.4), F.size(2.1, 6), { color: DIM, maxW: F.len(R.x1 - R.x0) });
 }
 
 /**
@@ -664,9 +664,6 @@ function paintCommon(ctx, f, state, b) {
   ctx.lineWidth = 1.5;
   ctx.strokeRect(Math.round(b.X(x0)) + 0.5, Math.round(b.Y(y0)) + 0.5, Math.round(F.len(w)), Math.round(F.len(h)));
   ctx.lineWidth = 1;
-  if (!rd.parts.length) {
-    say(ctx, 'DROP TANKS HERE', b.X(x0 + w / 2), b.Y(y0 + h / 2), F.size(2.1, 6), { align: 'center', color: DIM, maxW: F.len(w - 2) });
-  }
   const kinds = rd.parts.map((p, i) => ({ gas: p.gas, n: p.n, shape: SHAPES[i % SHAPES.length] }));
   // Each gas flies in its own shape and strikes the walls on its own: a gas joining the tank leaves the others' crowds as they were.
   if (!b.bodies && kinds.length) {
@@ -678,16 +675,18 @@ function paintCommon(ctx, f, state, b) {
   }
   // Readings end a little short of the tank's left edge (x0) so the tank never covers them.
   const vx = f.size.w * 0.47;
-  const lines = [['PRESSURE', hide?.has('gauge') ? '—' : fmtP(rd.P)], ['VOLUME', `${litres(rd.V)} L`], ['TEMPERATURE', `${Math.round(rd.T - 273.15)} °C`]];
+  const lines = [['PRESSURE', hide?.has('gauge') ? '—' : fmtP(rd.P)]];
+  if (show.volume !== false) lines.push(['VOLUME', `${litres(rd.V)} L`]);
+  if (show.temperature !== false) lines.push(['TEMPERATURE', `${Math.round(rd.T - 273.15)} °C`]);
   lines.forEach(([l, v], i) => {
     say(ctx, l, F.x(2), F.y(top + 2.2 + i * 3.4), F.size(2.3, 6), { color: DIM, maxW: F.len(f.size.w * 0.24) });
     say(ctx, v, F.x(vx), F.y(top + 2.2 + i * 3.4), F.size(2.6, 6.5), { color: hide?.has('gauge') && i === 0 ? DIM : PHOS, weight: 700, align: 'right', maxW: F.len(f.size.w * 0.22) });
   });
+  const baseRows = top + 2.2 + lines.length * 3.4;
   if (show.partials) {
-    say(ctx, 'PRESSURE OF EACH GAS', F.x(2), F.y(top + 12.6), F.size(2.1, 6), { color: DIM, maxW: F.len(f.size.w * 0.30) });
-    if (show.share) say(ctx, 'SHARE', F.x(vx), F.y(top + 12.6), F.size(2.1, 6), { color: DIM, align: 'right', maxW: F.len(f.size.w * 0.09) });
+    if (show.share) say(ctx, 'SHARE', F.x(vx), F.y(baseRows + 0.4), F.size(2.1, 6), { color: DIM, align: 'right', maxW: F.len(f.size.w * 0.12) });
     kinds.forEach((k, i) => {
-      const y = top + 15.2 + i * 3.4;
+      const y = baseRows + (show.share ? 3.0 : 1.0) + i * 3.4;
       ctx.fillStyle = DUST;
       // At 3D On the tank holds each gas's molecule, so the key shows that molecule; flat, the key shows the gas's shape.
       if (b.bodies) paintMolGlyph(ctx, k.gas, F.x(3), F.y(y), Math.max(4, F.len(2.6))); else shape(ctx, k.shape, F.x(3), F.y(y), Math.max(1.4, F.len(0.7)));
@@ -714,8 +713,7 @@ function paintScale(ctx, f, state, b) {
   const pw = f.size.w - 6;
   ctx.strokeStyle = STEEL;
   ctx.strokeRect(Math.round(F.x(3)) + 0.5, Math.round(F.y(f.size.h - 5)) + 0.5, Math.round(F.len(pw)), Math.round(F.len(2.2)));
-  say(ctx, r.tank ? 'WEIGHS' : 'NOTHING ON THE PAN', F.x(3), F.y(6.4), F.size(2.3, 6), { color: DIM, maxW: F.len(pw * 0.55) });
-  if (r.tank) say(ctx, `${sig(r.grams, 3)} g`, F.x(f.size.w - 3), F.y(6.4), F.size(3.4, 7.5), { color: AMBER, weight: 700, align: 'right', maxW: F.len(pw * 0.5) });
+  if (r.tank) say(ctx, `${sig(r.grams, 3)} g`, F.x(f.size.w - 3), F.y(6.4), F.size(3.4, 7.5), { color: AMBER, weight: 700, align: 'right', maxW: F.len(pw * 0.8) });
 }
 
 /** The pinhole: one chamber to a gas, a hole in its wall, and how much is left after the seconds the dial stands at. */
@@ -793,15 +791,15 @@ function paintTube(ctx, f, state, b) {
     ctx.fillStyle = '#e8e2d4';
     ctx.fillRect(px(r.ringFromLeft) - F.len(0.5), F.y(top), Math.max(2, F.len(1)), F.len(h));
     say(ctx, `RING AT ${Math.round(r.ringFromLeft)} cm OF ${r.length} cm`, F.x(x0 + w / 2), F.y(top + h + 3.3), F.size(2.6, 6.5), { align: 'center', color: AMBER, weight: 700, maxW: F.len(w) });
-  } else {
-    say(ctx, gated ? 'PLACE PREDICTION FIRST' : 'NO RING YET', F.x(x0 + w / 2), F.y(top + h + 3.3), F.size(2.4, 6), { align: 'center', color: DIM });
+  } else if (gated) {
+    say(ctx, 'PLACE PREDICTION FIRST', F.x(x0 + w / 2), F.y(top + h + 3.3), F.size(2.4, 6), { align: 'center', color: DIM });
   }
   for (let d = 0; d <= r.length; d += 10) {
     ctx.strokeStyle = RIM;
     ctx.beginPath(); ctx.moveTo(px(d), F.y(top + h)); ctx.lineTo(px(d), F.y(top + h + (d % 50 === 0 ? 1.6 : 0.9))); ctx.stroke();
   }
-  say(ctx, `${GASES[r.ends[0]].sym}  FROM THIS END`, F.x(x0), F.y(top - 1.3), F.size(2.3, 6), { color: DUST, maxW: F.len(w * 0.48) });
-  say(ctx, `${GASES[r.ends[1]].sym}  FROM THIS END`, F.x(x0 + w), F.y(top - 1.3), F.size(2.3, 6), { color: DUST, align: 'right', maxW: F.len(w * 0.48) });
+  say(ctx, `${GASES[r.ends[0]].sym}`, F.x(x0), F.y(top - 1.3), F.size(2.4, 6), { color: DUST, weight: 700, maxW: F.len(w * 0.48) });
+  say(ctx, `${GASES[r.ends[1]].sym}`, F.x(x0 + w), F.y(top - 1.3), F.size(2.4, 6), { color: DUST, weight: 700, align: 'right', maxW: F.len(w * 0.48) });
   if (f.props.lens) paintTubeLens(ctx, f, r, b, { fa: fr.fa, fb: fr.fb, gated });
 }
 
@@ -959,7 +957,7 @@ export function hitsLayout(f) {
   const pmax = Math.max(...Ms.map(M => Math.sqrt(M)));
   return gases.map((g, i) => {
     const M = GASES[g].M;
-    const ch = { x0: i * colW + 2, y0: 9.4, w: colW * 0.46, h: f.size.h - 12.6 };
+    const ch = { x0: i * colW + 2, y0: 9.4, w: colW * 0.46, h: f.size.h - 10.8 };
     const speed = (1 / Math.sqrt(M)) / vmax;
     const r = 0.55 + 0.35 * Math.cbrt(M / Math.max(...Ms));
     const parts = Array.from({ length: n }, (_, k) => {
@@ -997,5 +995,4 @@ function paintHits(ctx, f, state, b) {
       ctx.fillRect(F.x(bx), F.y(y + 1.4), F.len(lw * v), F.len(1.3));
     });
   });
-  say(ctx, `Same number of particles, same temperature`, F.x(f.size.w / 2), F.y(f.size.h - 1.4), F.size(1.9, 6), { align: 'center', color: DIM, maxW: F.len(f.size.w - 4) });
 }

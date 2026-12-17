@@ -14,7 +14,7 @@ import { createRunner, stateFromScript, entryNumber } from '../../engine/stageru
 import {
   gasTable, rig, tank, commonTank, tankRead, planMixture, plaqueFixture, hitsFixture, stmt, R
 } from '../../table/kits/gas.js';
-import { widget, put, cardIn, predictStage, answerCards, answerSlot, typed } from './_shared.js';
+import { widget, put, cardIn, predictStage, choiceColumn, typed } from './_shared.js';
 
 export const meta = { stageCount: 6 };
 
@@ -69,6 +69,10 @@ export const STAGES = [
     title: 'A Second Gas',
     prompt: 'When helium is added to a tank of neon at the same temperature, what happens to the neon\'s own pressure?',
     items: GUESSES,
+    props: [
+      tank('prop-he', 'He', { x: 0, y: 0 }, { gas: 'He', n: 1, V: V0, T: T0, noGauge: true, fixed: true }),
+      tank('prop-ne', 'Ne', { x: 0, y: 0 }, { gas: 'Ne', n: 0.6, V: V0, T: T0, noGauge: true, fixed: true })
+    ],
     hints: [
       'Think about whether adding helium changes how fast or how often neon particles hit the walls.',
       'Gas is mostly empty space, so neon particles keep moving across the tank as before.',
@@ -83,7 +87,8 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 2 */
   (() => {
-    const ct = commonTank(CT, { x: 36, y: 31 }, { V: V0, T: T0, of: VALVES, show: { partials: true }, words: 2 });
+    const ct = commonTank(CT, { x: 38, y: 38 }, { V: V0, T: T0, of: VALVES, show: { partials: true, volume: false, temperature: false }, words: 2, w: 72, tankH: 52 });
+    const ch = choiceColumn(GUESSES, { x: 100, slotId: 'show', slotLabel: 'What neon\'s pressure did', cardY0: 25, pitch: 13.5, slotY: 64 });
     return {
       title: 'Each Gas Alone',
       choice: { slot: 'show', options: ['same', 'lower', 'higher'] },
@@ -91,12 +96,12 @@ export const STAGES = [
       widget,
       table: gasTable({
         pieces: [
-          t10('a', 'TANK A', { x: 88, y: 12 }, HELIUM.gas, HELIUM.n), t10('b', 'TANK B', { x: 124, y: 12 }, NEON.gas, NEON.n),
-          stmt('same', 'The same', { x: 90, y: 45 }), stmt('lower', 'Lower', { x: 128, y: 45 }), stmt('higher', 'Higher', { x: 109, y: 57.5 })
+          t10('a', 'TANK A', { x: 90, y: 10 }, HELIUM.gas, HELIUM.n), t10('b', 'TANK B', { x: 110, y: 10 }, NEON.gas, NEON.n),
+          ...ch.pieces
         ],
         fixtures: [ct.fixture],
-        zones: { trays: [ct.tray], slots: [{ id: 'show', label: 'What neon\'s pressure did', at: { x: 109, y: 29 }, size: { w: 38, h: 12 } }] }
-      }),
+        zones: { trays: [ct.tray], slots: [ch.slot] }
+      }, { w: 124, h: 76 }),
       hints: [
         'Drag Tank B (neon), then Tank A (helium), into the glass common tank.',
         'Watch neon\'s pressure reading when it is alone, then again after helium opens beside it.',
@@ -125,13 +130,14 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 3 */
   (() => {
-    const ct = commonTank(CT, { x: 36, y: 31 }, { V: SHARE_V, T: T0, of: VALVES, show: { partials: true, share: true }, words: 2 });
+    const ct = commonTank(CT, { x: 42, y: 44 }, { V: SHARE_V, T: T0, of: VALVES, show: { partials: true, share: true, volume: false, temperature: false }, words: 2, w: 78, tankH: 62 });
     const CARDS = [
       ['moles', 'It has 75% of the gas moles'],
       ['heavy', 'Nitrogen particles are heavier'],
       ['fast', 'Nitrogen particles move faster'],
       ['equal', 'All gases share pressure equally']
     ];
+    const ch = choiceColumn(CARDS, { x: 106, slotId: 'answer', slotLabel: 'Why N₂ is 75%', cardY0: 25, pitch: 13.2, slotY: 75.5 });
     return {
       title: 'Sharing the Pressure',
       choice: { slot: 'answer', options: ['moles', 'heavy', 'fast', 'equal'] },
@@ -139,13 +145,13 @@ export const STAGES = [
       widget,
       table: gasTable({
         pieces: [
-          t10('a', 'TANK A', { x: 88, y: 12 }, 'He', 1.0, { showAmount: true, noGauge: true }),
-          t10('b', 'TANK B', { x: 124, y: 12 }, 'N2', 3.0, { showAmount: true, noGauge: true }),
-          ...answerCards(CARDS, { x: 90, y: 44.5 })
+          t10('a', 'TANK A', { x: 96, y: 10 }, 'He', 1.0, { showAmount: true, noGauge: true }),
+          t10('b', 'TANK B', { x: 116, y: 10 }, 'N2', 3.0, { showAmount: true, noGauge: true }),
+          ...ch.pieces
         ],
         fixtures: [ct.fixture],
-        zones: { trays: [ct.tray], slots: [answerSlot('Why N₂ is 75%')] }
-      }),
+        zones: { trays: [ct.tray], slots: [ch.slot] }
+      }, { w: 132, h: 88 }),
       hints: [
         'Drag both Tank A ($1.00\\text{ mol }\\ce{He}$) and Tank B ($3.00\\text{ mol }\\ce{N2}$) into the glass common tank.',
         'Compare each gas\'s share of the total pressure with its share of the total moles (1.00 + 3.00 = 4.00 mol).',
@@ -170,8 +176,8 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 4 */
   (() => {
-    const ct = commonTank(CT, { x: 39, y: 31 }, { V: SHARE_V, T: T0, of: VALVES, show: { partials: false }, words: 4, w: 72 });
-    const at = [[96, 15], [128, 15], [96, 43], [128, 43]];
+    const ct = commonTank(CT, { x: 36, y: 31 }, { V: SHARE_V, T: T0, of: VALVES, show: { partials: false, volume: false, temperature: false }, words: 4, w: 68, tankH: 46 });
+    const at = [[82, 20], [100, 20], [82, 42], [100, 42]];
     return {
       title: 'A Gas\'s Share',
       briefing: {
@@ -185,7 +191,7 @@ export const STAGES = [
         pieces: SHARE.map(([id, gas, n], i) => t10(id, `TANK ${id.toUpperCase()}`, { x: at[i][0], y: at[i][1] }, gas, n, { showAmount: true, noGauge: true })),
         fixtures: [ct.fixture],
         zones: { trays: [ct.tray] }
-      }),
+      }, { w: 110, h: 62 }),
       hints: [
         'Drag all four tanks into the glass common tank to read the total pressure.',
         'Add up the moles from all four tanks, then divide nitrogen\'s moles by that total to find its mole fraction.',
@@ -213,12 +219,12 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 4 */
   (() => {
-    const plate = plaqueFixture('plate', 'Molar masses', { x: 24, y: 26 }, [
+    const plate = plaqueFixture('plate', 'Molar masses', { x: 21, y: 15 }, [
       '$\\ce{He}$: 4 g/mol',
       '$\\ce{N2}$: 28 g/mol',
       '$\\ce{CO2}$: 44 g/mol',
       '$\\ce{Xe}$: 131 g/mol'
-    ], { w: 42 });
+    ], { w: 38 });
     const tanks = RANK.map(([id, gas, n]) => tank(id, `TANK ${id.toUpperCase()}`, { x: 0, y: 0 }, { gas, n, V: RANK_V, T: T0, noGauge: true, printMass: true, plate: false }));
     return {
       title: 'Moles, Not Mass',
@@ -226,11 +232,11 @@ export const STAGES = [
       widget,
       table: gasTable({
         pieces: tanks,
-        fixtures: [plate, hitsFixture('hits', { x: 75, y: 51.8 })],
+        fixtures: [plate, hitsFixture('hits', { x: 58, y: 48 }, { w: 110, h: 28 })],
         zones: {
-          rail: { id: 'rail', at: { x: 102, y: 24 }, size: { w: 92, h: 16 }, first: 'Lowest pressure', last: 'Highest pressure', labelsBelow: true, items: ['a', 'b', 'c', 'd'], start: ['d', 'c', 'b', 'a'] }
+          rail: { id: 'rail', at: { x: 78, y: 15 }, size: { w: 72, h: 17 }, first: 'Lowest pressure', last: 'Highest pressure', labelsBelow: true, items: ['a', 'b', 'c', 'd'], start: ['d', 'c', 'b', 'a'] }
         }
-      }),
+      }, { w: 116, h: 68 }),
       hints: [
         'Divide each tank\'s grams by its molar mass on the plaque to find how many moles it holds.',
         'At the same volume and temperature, more moles always means higher pressure, no matter how heavy the particles are.',
@@ -260,9 +266,9 @@ export const STAGES = [
   /* ---------------------------------------------------------------- 5 */
   (() => {
     const nTotal = (OVER_WATER.total / 7.5006168 * 10) / (R * 298.15);
-    const jar = rig('jar', { x: 75, y: 31 }, {
+    const jar = rig('jar', { x: 45, y: 26 }, {
       cyls: [{ id: 'a', label: 'Jar over water', gas: 'N2', n: nTotal, hold: 'V', V: 10, T: 298.15, sealed: true }],
-      vmax: 20, w: 76, units: 'mmHg', overWater: true,
+      vmax: 20, w: 84, h: 48, units: 'mmHg', overWater: true,
       title: `Jar over water · H₂O = ${OVER_WATER.vapor} mmHg`, show: { amount: false, temperature: true, gauge: true, volume: true }
     });
     return {
@@ -274,7 +280,7 @@ export const STAGES = [
       prompt: 'If a jar over water reads 752 mmHg total (including 24 mmHg of water vapor), what is the partial pressure of the gas alone?',
       entry: { id: 'ans', label: 'Gas alone', unit: 'mmHg' },
       widget,
-      table: gasTable({ fixtures: [jar] }),
+      table: gasTable({ fixtures: [jar] }, { w: 90, h: 56 }),
       hints: [
         'Read the total pressure on the jar (752 mmHg) and the water vapor pressure (24 mmHg).',
         'By Dalton\'s law, total pressure equals the dry gas\'s pressure plus the water vapor pressure.',

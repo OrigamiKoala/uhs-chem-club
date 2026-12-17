@@ -13,7 +13,7 @@
 
 import { createRunner, stateFromScript, entryNumber } from '../../engine/stagerunner.js';
 import { gasTable, rig, tank, numCard, cylRead, scaleFixture, scaleRead, plaqueFixture, GASES, R } from '../../table/kits/gas.js';
-import { widget, put, dial, cardIn, predictStage, answerCards, answerSlot, typed } from './_shared.js';
+import { widget, put, dial, cardIn, predictStage, choiceColumn, typed } from './_shared.js';
 
 export const meta = { stageCount: 6 };
 
@@ -70,6 +70,10 @@ export const STAGES = [
       title: 'Heavy Gas, Light Gas',
       prompt: 'Between one mole of helium and one mole of carbon dioxide at the same temperature and pressure, which fills more volume?',
       items: GUESSES,
+      props: [
+        tank('prop-he', 'He', { x: 0, y: 0 }, { gas: 'He', n: 1, V: 22.4, T: STP, showAmount: true, noGauge: true, fixed: true }),
+        tank('prop-co2', 'CO₂', { x: 0, y: 0 }, { gas: 'CO2', n: 1, V: 22.4, T: STP, showAmount: true, noGauge: true, fixed: true })
+      ],
       hints: [
         'Think about whether a gas\'s volume depends on how many particles it has or how heavy they are.',
         'Both samples contain the exact same number of particles at the same temperature and pressure.',
@@ -89,19 +93,19 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 2 */
   (() => {
-    const a = rig('ra', { x: 45, y: 28 }, {
-      cyls: [{ id: 'a', label: 'Cylinder A', gas: 'He', n: 1, hold: 'P', V: 20, T: STP, P0: P_ATM }], vmax: 70, compact: true, w: 40,
-      show: { gauge: false, mass: true, kelvin: true, hits: true, push: true }
+    const a = rig('ra', { x: 26, y: 28 }, {
+      cyls: [{ id: 'a', label: 'Cylinder A', gas: 'He', n: 1, hold: 'P', V: 20, T: STP, P0: P_ATM }], vmax: 70, compact: true, w: 48, h: 52,
+      show: { gauge: false, temperature: false, mass: true, kelvin: true, hits: true, push: true }
     });
-    const b = rig('rb', { x: 105, y: 28 }, {
-      cyls: [{ id: 'a', label: 'Cylinder B', gas: 'CO2', hold: 'P', V: 20, T: STP, P0: P_ATM }], amounts: CO2_AMOUNTS, amountStart: 1, vmax: 70, compact: true, w: 40,
-      show: { gauge: false, mass: true, kelvin: true, hits: true, push: true }
+    const b = rig('rb', { x: 78, y: 28 }, {
+      cyls: [{ id: 'a', label: 'Cylinder B', gas: 'CO2', hold: 'P', V: 20, T: STP, P0: P_ATM }], amounts: CO2_AMOUNTS, amountStart: 1, vmax: 70, compact: true, w: 48, h: 52,
+      show: { gauge: false, temperature: false, mass: true, kelvin: true, hits: true, push: true }
     });
     return {
       title: 'Equal Moles, Equal Volumes',
       prompt: 'How many moles of carbon dioxide in Cylinder B fill the same volume as 1 mol of helium in Cylinder A?',
       widget,
-      table: gasTable({ fixtures: [a, b] }),
+      table: gasTable({ fixtures: [a, b] }, { w: 104, h: 60 }),
       hints: [
         'Turn Cylinder B\'s Gas in dial and watch its VOLUME reading.',
         'Compare Cylinder B\'s volume with Cylinder A\'s 22.4 L at each dial setting.',
@@ -125,10 +129,10 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 3 */
   (() => {
-    const r = rig(RIG, { x: 36, y: 30 }, {
+    const r = rig(RIG, { x: 34, y: 36 }, {
       cyls: [{ id: 'a', label: 'Cylinder', gas: 'N2', n: 1, hold: 'dial', V: 22.4, T: STP }],
-      temps: [273, 300, 400], tempList: 'K', tempStart: 1, amounts: [1, 2], amountStart: 1, vmax: 22.4,
-      show: { kelvin: true, volume: true }, plot: { x: 'nT', y: 'PV' }, label: 'Cylinder'
+      temps: [273, 300, 400], tempList: 'K', tempStart: 1, amounts: [1, 2], amountStart: 1, vmax: 22.4, w: 64, h: 62,
+      show: { temperature: false, kelvin: true, volume: true }, plot: { x: 'nT', y: 'PV' }, label: 'Cylinder'
     });
     return {
       title: 'The Gas Constant',
@@ -140,10 +144,10 @@ export const STAGES = [
       prompt: 'What constant value does $\\frac{PV}{nT}$ equal across different dial settings?',
       widget,
       table: gasTable({
-        pieces: R_CARDS.map(([id, label, v], i) => numCard(id, label, { x: 82 + i * 20, y: 39 }, v)),
+        pieces: R_CARDS.map(([id, label, v], i) => numCard(id, label, { x: 82 + (i % 2) * 20, y: 35 + Math.floor(i / 2) * 15 }, v)),
         fixtures: [r],
-        zones: { slots: [{ id: 'answer', label: 'It comes to', at: { x: 112, y: 53 }, size: { w: 24, h: 11 } }] }
-      }, { recorder: { at: { x: 112, y: 17 }, size: { w: 46, h: 24 }, xLabel: 'n × K', xUnit: 'mol K', yLabel: 'P × V', yUnit: 'kPa L' } }),
+        zones: { slots: [{ id: 'answer', label: 'It comes to', at: { x: 92, y: 63 }, size: { w: 26, h: 9 } }] }
+      }, { w: 118, h: 74, recorder: { at: { x: 92, y: 15 }, size: { w: 46, h: 22 }, xLabel: 'n × K', xUnit: 'mol K', yLabel: 'P × V', yUnit: 'kPa L' } }),
       hints: [
         'Press Record at two different dial settings so you have two sets of P, V, n, and T readings.',
         'Use the Calc button to divide $P \\times V$ by $n \\times T$ at each setting.',
@@ -168,9 +172,9 @@ export const STAGES = [
   /* ---------------------------------------------------------------- 4 */
   (() => {
     const nX = (PLATE.P * PLATE.V) / (R * PLATE.T);
-    const rx = rig('rx', { x: 75, y: 31 }, {
+    const rx = rig('rx', { x: 45, y: 26 }, {
       cyls: [{ id: 'a', label: 'Tank X', gas: PLATE.gas, n: nX, hold: 'V', V: PLATE.V, T: PLATE.T, sealed: true }],
-      vmax: 20, w: 76,
+      vmax: 20, w: 84, h: 48,
       title: 'Tank X', show: { amount: false, temperature: false, kelvin: true }
     });
     return {
@@ -182,7 +186,7 @@ export const STAGES = [
       prompt: 'How many moles of gas are in Tank X?',
       entry: { id: 'ans', label: 'Moles in Tank X', unit: 'mol' },
       widget,
-      table: gasTable({ fixtures: [rx] }),
+      table: gasTable({ fixtures: [rx] }, { w: 90, h: 56 }),
       hints: [
         'Read Tank X\'s pressure (kPa), volume (L), and temperature (K) directly from the tank.',
         'Rearrange $PV = nRT$ to solve for moles: $n = \\frac{PV}{RT}$.',
@@ -205,10 +209,11 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 5 */
   (() => {
-    const sc = scaleFixture('scale', { x: 28, y: 33 });
-    const sealed = tank('sealed', 'Sealed tank', { x: 62, y: 36 }, {
+    const sc = scaleFixture('scale', { x: 26, y: 34 }, { w: 46, h: 52 });
+    const sealed = tank('sealed', 'Sealed tank', { x: 62, y: 34 }, {
       gas: SEALED.gas, P: SEALED.P, V: SEALED.V, T: SEALED.T, sealed: true, plate: true, gaugeMax: 600
     });
+    const ch = choiceColumn(GAS_CARDS, { x: 96, slotId: 'answer', slotLabel: 'Gas in the tank' });
     return {
       title: 'Naming a Gas',
       choice: { slot: 'answer', options: ['n2', 'o2', 'ar', 'co2'] },
@@ -216,10 +221,10 @@ export const STAGES = [
       prompt: 'Which gas is inside the sealed tank?',
       widget,
       table: gasTable({
-        pieces: [sealed, ...answerCards(GAS_CARDS, { x: 90, y: 44.5 })],
+        pieces: [sealed, ...ch.pieces],
         fixtures: [sc.fixture],
-        zones: { slots: [...sc.slots, answerSlot('Gas in the tank')] }
-      }),
+        zones: { slots: [...sc.slots, ch.slot] }
+      }, { w: 118, h: 72 }),
       hints: [
         'Drag the sealed tank onto the scale to measure the mass of the gas inside.',
         'Use $n = \\frac{PV}{RT}$ with the tank\'s pressure, volume, and temperature to find how many moles it holds.',
@@ -245,16 +250,16 @@ export const STAGES = [
   /* ---------------------------------------------------------------- 6 */
   (() => {
     const nY = (ATM_PLATE.P * P_ATM * ATM_PLATE.V) / (R * (ATM_PLATE.TC + 273.15));
-    const ry = rig('ry', { x: 42, y: 31 }, {
+    const ry = rig('ry', { x: 46, y: 19 }, {
       cyls: [{ id: 'a', label: 'Tank Y', gas: 'Ar', n: nY, hold: 'V', V: ATM_PLATE.V, T: ATM_PLATE.TC + 273.15, sealed: true }],
-      vmax: 10, w: 66, units: 'atm',
+      vmax: 10, w: 84, h: 32, units: 'atm',
       title: 'Tank Y · Ar', show: { amount: false, temperature: true, gauge: true, volume: true }
     });
-    const refPlaque = plaqueFixture('ref', 'Constants', { x: 112, y: 31 }, [
+    const refPlaque = plaqueFixture('ref', 'Constants', { x: 46, y: 47 }, [
       '$1\\text{ atm} = 101.3\\text{ kPa}$',
       '$R = 0.0821\\,\\frac{\\text{L}\\cdot\\text{atm}}{\\text{mol}\\cdot\\text{K}}$',
       '$\\text{K} = {}^\\circ\\text{C} + 273$'
-    ], { w: 50 });
+    ], { w: 84 });
     return {
       title: 'Atmospheres and Celsius',
       briefing: {
@@ -264,7 +269,7 @@ export const STAGES = [
       prompt: 'How many moles of gas are in Tank Y?',
       entry: { id: 'ans', label: 'Moles in Tank Y', unit: 'mol' },
       widget,
-      table: gasTable({ fixtures: [ry, refPlaque] }),
+      table: gasTable({ fixtures: [ry, refPlaque] }, { w: 92, h: 64 }),
       hints: [
         'Read Tank Y\'s pressure (atm), volume (L), and temperature (°C) along with the Constants plaque.',
         'Convert the Celsius temperature to kelvin before using $PV = nRT$.',

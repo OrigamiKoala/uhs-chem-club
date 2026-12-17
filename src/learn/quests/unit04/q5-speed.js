@@ -26,8 +26,8 @@
  */
 
 import { createRunner, stateFromScript, entryNumber } from '../../engine/stagerunner.js';
-import { gasTable, rig, pinhole, tube, chip, stmt, halfTime, tubeRead, pinholeRead, histCard, speedBins, GASES, front } from '../../table/kits/gas.js';
-import { widget, put, dial, cardIn, answerCards, answerSlot, predictStage, youPredicted, guessOf, typed } from './_shared.js';
+import { gasTable, rig, tank, pinhole, tube, chip, stmt, halfTime, tubeRead, pinholeRead, histCard, speedBins, GASES, front } from '../../table/kits/gas.js';
+import { widget, put, dial, cardIn, choiceColumn, predictStage, youPredicted, guessOf, typed } from './_shared.js';
 
 export const meta = { stageCount: 8 };
 
@@ -94,6 +94,10 @@ export const STAGES = [
     title: 'Which Gas Leaks First?',
     prompt: 'Between a helium chamber and a nitrogen chamber that each have a tiny pinhole, which one runs out of gas first?',
     items: LEAK_GUESSES,
+    props: [
+      tank('prop-he', 'He', { x: 0, y: 0 }, { gas: 'He', n: 1, V: 10, T: T0, noGauge: true, fixed: true }),
+      tank('prop-n2', 'N₂', { x: 0, y: 0 }, { gas: 'N2', n: 1, V: 10, T: T0, noGauge: true, fixed: true })
+    ],
     hints: [
       'Think about which gas\'s particles move faster at the same temperature: helium (4 g/mol) or nitrogen (28 g/mol).',
       'Faster particles cross the chamber more often, so they reach the tiny hole more frequently.',
@@ -108,8 +112,8 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 2 */
   (() => {
-    const p = pinhole(PIN, { x: 75, y: 24 }, {
-      chambers: CHAMBERS.map(([id, gas]) => ({ id, gas, label: `CHAMBER ${id.toUpperCase()}` })), times: TIMES, timeStart: 1, w: 104, record: false
+    const p = pinhole(PIN, { x: 58, y: 22 }, {
+      chambers: CHAMBERS.map(([id, gas]) => ({ id, gas, label: `CHAMBER ${id.toUpperCase()}` })), times: TIMES, timeStart: 1, w: 108, chamberH: 14, record: false
     });
     return {
       title: 'Pinholes and Escape Speed',
@@ -121,8 +125,8 @@ export const STAGES = [
       table: gasTable({
         pieces: CHAMBERS.map(([id, gas]) => chip(id, `CHAMBER ${id.toUpperCase()} (${GASES[gas].sym})`, { x: 0, y: 0 })),
         fixtures: [p],
-        zones: { rail: { id: 'rail', at: { x: 75, y: 55 }, size: { w: 94, h: 14 }, first: 'Empties first', last: 'Empties last', items: CHAMBERS.map(([id]) => id), start: CHAMBERS.map(([id]) => id) } }
-      }),
+        zones: { rail: { id: 'rail', at: { x: 58, y: 56 }, size: { w: 104, h: 14 }, first: 'Empties first', last: 'Empties last', items: CHAMBERS.map(([id]) => id), start: CHAMBERS.map(([id]) => id) } }
+      }, { w: 116, h: 68 }),
       hints: [
         'Turn the Stopwatch dial to watch how much gas remains in each chamber over time.',
         'Compare the percentage remaining in each chamber at 2 s or 4 s.',
@@ -154,15 +158,15 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 3 */
   (() => {
-    const p = pinhole(PIN, { x: 75, y: 31 }, {
+    const p = pinhole(PIN, { x: 49, y: 28 }, {
       chambers: [{ id: 'a', label: 'REFERENCE', pick: 'ref' }, { id: 'b', gas: SAMPLE, label: 'STACK LEAK', sealed: true }],
-      picks: { ref: { gases: REFERENCE_GASES, label: 'Gas', start: 1 } }, times: TIMES, timeStart: 1, showHalf: true, record: false, w: 80
+      picks: { ref: { gases: REFERENCE_GASES, label: 'Gas', start: 1 } }, times: TIMES, timeStart: 1, showHalf: true, record: false, w: 92, chamberH: 16
     });
     return {
       title: 'Identifying an Unknown Gas',
       prompt: 'Which reference gas leaks out at the same rate as the stack sample?',
       widget,
-      table: gasTable({ fixtures: [p] }),
+      table: gasTable({ fixtures: [p] }, { w: 98, h: 60 }),
       hints: [
         'Turn the Gas dial and compare REFERENCE\'s half-empty time with STACK LEAK (6.45 s).',
         'Heavier gases take longer to half-empty, while lighter gases empty faster.',
@@ -191,6 +195,10 @@ export const STAGES = [
     title: 'Gas Meeting Point',
     prompt: 'When ammonia ($\\ce{NH3}$, 17 g/mol) and hydrogen chloride ($\\ce{HCl}$, 36.5 g/mol) enter opposite ends of a tube, where do they meet?',
     items: TUBE_GUESSES,
+    props: [
+      tank('prop-nh3', 'NH₃', { x: 0, y: 0 }, { gas: 'NH3', n: 1, V: 10, T: T0, noGauge: true, fixed: true }),
+      tank('prop-hcl', 'HCl', { x: 0, y: 0 }, { gas: 'HCl', n: 1, V: 10, T: T0, noGauge: true, fixed: true })
+    ],
     hints: [
       'Compare the molar masses of $\\ce{NH3}$ (17 g/mol) and $\\ce{HCl}$ (36.5 g/mol) to see which particles move faster.',
       'Both gases start at the same time, so the faster gas travels farther along the tube.',
@@ -205,7 +213,8 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 5 */
   (() => {
-    const tb = tube('tube', { x: 42, y: 31 }, { ends: ['NH3', 'HCl'], times: TUBE_TIMES, timeStart: 1, length: TUBE_CM, lens: true });
+    const tb = tube('tube', { x: 39, y: 32 }, { ends: ['NH3', 'HCl'], times: TUBE_TIMES, timeStart: 1, length: TUBE_CM, w: 74, lens: true });
+    const ch = choiceColumn(TUBE_GUESSES, { x: 96, slotId: 'show', slotLabel: 'Where the ring formed' });
     return {
       title: 'Racing Down a Tube',
       choice: { slot: 'show', options: ['nh3', 'mid', 'hcl'] },
@@ -214,10 +223,10 @@ export const STAGES = [
       },
       widget,
       table: gasTable({
-        pieces: [stmt('nh3', 'Near the ammonia end', { x: 97, y: 45 }), stmt('mid', 'Halfway', { x: 131, y: 45 }), stmt('hcl', 'Near the hydrogen chloride end', { x: 114, y: 57.5 })],
+        pieces: ch.pieces,
         fixtures: [tb],
-        zones: { slots: [{ id: 'show', label: 'Where the ring formed', at: { x: 114, y: 26 }, size: { w: 38, h: 12 } }] }
-      }),
+        zones: { slots: [ch.slot] }
+      }, { w: 116, h: 64 }),
       hints: [
         'Turn the Stopwatch dial to 60 s or 75 s to see where the white ring forms.',
         'Compare the ring\'s position with the 50 cm midpoint of the 100 cm tube.',
@@ -246,10 +255,11 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 6 */
   (() => {
-    const p = pinhole(PIN, { x: 41, y: 31 }, {
+    const p = pinhole(PIN, { x: 39, y: 31 }, {
       chambers: [{ id: 'a', gas: 'He', label: 'HELIUM (4 g/mol)', sealed: true }, { id: 'b', label: 'COMPARE GAS', pick: 'ref' }],
-      picks: { ref: { gases: ['He', 'CH4', 'Ar', 'Kr'], label: 'Gas', start: 1, withMass: true } }, times: TIMES, timeStart: 1, showHalf: true, record: false, w: 70
+      picks: { ref: { gases: ['He', 'CH4', 'Ar', 'Kr'], label: 'Gas', start: 1, withMass: true } }, times: TIMES, timeStart: 1, showHalf: true, record: false, w: 74, chamberH: 15
     });
+    const ch = choiceColumn(GRAHAM_CARDS, { x: 96, slotId: 'answer', slotLabel: 'Effect on half-empty time' });
     return {
       title: 'Mass and Escape Time',
       choice: { slot: 'answer', options: ['2', '4', '0.5'] },
@@ -257,10 +267,10 @@ export const STAGES = [
       prompt: 'When molar mass is 4 times larger (from 4 g/mol to 16 g/mol), by what factor does the half-empty time multiply?',
       widget,
       table: gasTable({
-        pieces: [stmt('4', '4× as long', { x: 99, y: 44 }), stmt('2', '2× as long', { x: 133, y: 44 }), stmt('0.5', 'Half as long', { x: 116, y: 56 })],
+        pieces: ch.pieces,
         fixtures: [p],
-        zones: { slots: [answerSlot('Effect on half-empty time', { x: 116, y: 24 })] }
-      }),
+        zones: { slots: [ch.slot] }
+      }, { w: 116, h: 64 }),
       hints: [
         'Turn the Gas dial to Methane, 16 g/mol (4 times helium\'s 4 g/mol).',
         'Compare methane\'s half-empty time (2.82 s) with helium\'s (1.41 s).',
@@ -284,9 +294,9 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 7 */
   (() => {
-    const p = pinhole(PIN, { x: 75, y: 31 }, {
+    const p = pinhole(PIN, { x: 49, y: 28 }, {
       chambers: [{ id: 'a', label: 'REFERENCE', pick: 'ref' }, { id: 'b', gas: UNKNOWN, label: 'UNKNOWN', sealed: true }],
-      picks: { ref: { gases: MASS_GASES, label: 'Gas', start: 1, withMass: true } }, times: TIMES, timeStart: 1, showHalf: true, record: false, w: 80
+      picks: { ref: { gases: MASS_GASES, label: 'Gas', start: 1, withMass: true } }, times: TIMES, timeStart: 1, showHalf: true, record: false, w: 92, chamberH: 16
     });
     return {
       title: 'Using Graham\'s Law',
@@ -296,7 +306,7 @@ export const STAGES = [
       widget,
       table: gasTable({
         fixtures: [p],
-      }),
+      }, { w: 98, h: 60 }),
       hints: [
         'Compare the unknown\'s half-empty time (2.82 s) with helium\'s (1.41 s, 4 g/mol).',
         'Find the ratio of the unknown\'s half-empty time to helium\'s half-empty time.',
@@ -321,10 +331,10 @@ export const STAGES = [
   /* ---------------------------------------------------------------- 8 */
   (() => {
     const snap = (id, label, gas) => histCard(id, label, { x: 0, y: 0 }, gas, SNAP_T, SNAP_REF);
-    const speedRig = rig('speedRig', { x: 28, y: 29 }, {
+    const speedRig = rig('speedRig', { x: 59, y: 21 }, {
       cyls: [{ id: 'a', label: 'Reference', gas: 'He', n: 1, hold: 'V', V: 20, T: SNAP_T }],
       gases: ['He', 'N2', 'CO2', 'Xe'], gasStart: 1, gasWithMass: true,
-      vmax: 20, w: 50, speedScreen: true, screenRef: SNAP_REF,
+      vmax: 20, w: 108, h: 36, speedScreen: true, screenRef: SNAP_REF,
       show: { gauge: false, volume: false, temperature: false, amount: false, kelvin: true },
       title: `Reference at ${SNAP_T} K`
     });
@@ -335,8 +345,8 @@ export const STAGES = [
       table: gasTable({
         pieces: SNAP_GASES.map(([id, gas]) => snap(id, `SNAPSHOT ${id.toUpperCase()}`, gas)),
         fixtures: [speedRig],
-        zones: { rail: { id: 'rail', at: { x: 102, y: 36 }, size: { w: 92, h: 24 }, first: 'Lightest', last: 'Heaviest', items: ['a', 'b', 'c', 'd'], start: ['a', 'b', 'c', 'd'] } }
-      }),
+        zones: { rail: { id: 'rail', at: { x: 59, y: 55 }, size: { w: 104, h: 20 }, first: 'Lightest', last: 'Heaviest', items: ['a', 'b', 'c', 'd'], start: ['a', 'b', 'c', 'd'] } }
+      }, { w: 118, h: 68 }),
       hints: [
         'Turn the Gas dial on the reference cylinder from Helium (4 g/mol) to Xenon (131 g/mol) and watch the speed curve.',
         'Lighter particles move faster at 300 K, so their speed curve spreads wider to the right.',

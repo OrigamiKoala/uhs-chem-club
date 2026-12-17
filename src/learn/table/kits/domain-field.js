@@ -305,7 +305,6 @@ function paintCard(ctx, p, state, o) {
         ctx.lineWidth = 1;
         ctx.beginPath(); ctx.arc(x + d * r * 1.15, y - r * 1.9, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
       }
-      fitted(ctx, 'SHARED PAIR', Math.min(x0 + w * 0.74, Math.max(x0 + w * 0.26, x)), y - r * 4.4, w * 0.5, { size: Math.max(5, Math.round(h * 0.085)), align: 'center', base: 'middle', color: PLATE_COLORS.dim });
     }
   }
   if (shows.includes('pairs') && star) {
@@ -468,7 +467,7 @@ export function paintFieldFixture(ctx, f, state, b) {
   ctx.setLineDash?.([3, 4]);
   ctx.strokeRect(b.X(g.x0) + 0.5, b.Y(g.y0) + 0.5, (g.x1 - g.x0) * b.sc - 1, (g.y1 - g.y0) * b.sc - 1);
   ctx.setLineDash?.([]);
-  plateText(ctx, on ? 'FIELD ON' : 'FIELD OFF', b.x1 - 1.5 * b.sc, b.y0 + 3.6 * b.sc, { size: Math.max(7, Math.round(2.2 * b.sc)), weight: 700, align: 'right', base: 'middle', color: on ? PLATE_COLORS.phosphor : PLATE_COLORS.dim });
+  if (on) plateText(ctx, 'FIELD ON', b.x1 - 1.5 * b.sc, b.y0 + 3.6 * b.sc, { size: Math.max(7, Math.round(2.2 * b.sc)), weight: 700, align: 'right', base: 'middle', color: PLATE_COLORS.phosphor });
   return true;
 }
 

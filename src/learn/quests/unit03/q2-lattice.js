@@ -99,22 +99,18 @@ const sealed = (d, melt) => ({ ...d, melt, sealed: true });
    the top left, the blocks along y 44, the tools along y 61, and whatever a stage files things into down the right.
    ------------------------------------------------------------------ */
 
-const PLATE_AT = { x: 49, y: 19 };
-const PLATE_Y = 26;            // a block's middle when it lies on the plate
-const BENCH_Y = 44;
-const TOOLS_Y = 61;
-const bench = (i, step = 24) => ({ x: 14 + i * step, y: BENCH_Y });
-/** What each tool does, printed under the place it hangs (`caption`): a bench that has to be known before it can be used is a bad bench. */
-const CAPTION = { hammer: 'Strikes a block', leads: 'Tests current' };
-const toolAt = (id, label, i) => ({ id, kind: id, label, at: { x: 14 + i * 28, y: TOOLS_Y }, caption: CAPTION[id] });
-const leads = i => toolAt('leads', 'Leads', i);
-const plate = max => hotplate('hp', PLATE_AT, { max });
-const tray = (id, label, y, h = 18) => ({ id, label, at: { x: 122, y }, size: { w: 44, h }, cell: 22 });
+const PLATE_AT = { x: 42, y: 20 };
+const PLATE_Y = 27;            // a block's middle when it lies on the plate
+const bench2x2 = (i, x0 = 18, dx = 26, y0 = 49, dy = 17) => ({ x: x0 + (i % 2) * dx, y: y0 + Math.floor(i / 2) * dy });
+const toolAt = (id, label, at) => ({ id, kind: id, label, at });
+const leads = at => toolAt('leads', 'Leads', at);
+const plate = (max, at = PLATE_AT, { w = 80, h = 34 } = {}) => hotplate('hp', at, { max, w, h });
+const tray = (id, label, y, { x = 107, w = 46, h = 18 } = {}) => ({ id, label, at: { x, y }, size: { w, h }, cell: 22 });
 const heat = value => ({ setDial: { fixture: 'hp', dial: 'heat', value } });
 
-/** The twelve ions of stage 4: six sodium ions and six chlorine ions in two rows, and a 4 x 3 grid of cells. */
+/** The twelve ions of stage 5: six sodium ions and six chlorine ions in two rows, and a 4 x 3 grid of cells. */
 const CELLS = Array.from({ length: 3 }, (_, r) => Array.from({ length: 4 }, (_, c) => `g${r}${c}`));
-const GRID_SLOTS = CELLS.flatMap((row, r) => row.map((id, c) => ({ id, label: '', at: { x: 80 + c * 14, y: 12 + r * 14 }, size: { w: 13.4, h: 13.4 } })));
+const GRID_SLOTS = CELLS.flatMap((row, r) => row.map((id, c) => ({ id, label: '', at: { x: 74 + c * 14, y: 11 + r * 14 }, size: { w: 13.4, h: 13.4 } })));
 /** The crystal stands built (teaching pass 2026-11-12: placing twelve ions by hand came before the idea and taught nothing): a sodium ion where row + column is even. */
 const IONS = (() => {
   let na = 0;
@@ -124,13 +120,13 @@ const IONS = (() => {
     return { id: plus ? `na${++na}` : `cl${++cl}`, kind: 'ion', label: plus ? 'Na' : 'Cl', at: slot.at, fixed: true, zone: `slot:${slot.id}`, props: { el: plus ? 'Na' : 'Cl', charge: plus ? 1 : -1, disk: true } };
   });
 })();
-/** What the slid crystal does: the cards of stage 4 and the slot one is laid in. */
+/** What the slid crystal does: the cards of stage 5 and the slot one is laid in. */
 const SLIDE_CARDS = [
-  guessCard('hold', 'it holds together as before', ['It holds together', 'as before'], { x: 18, y: 12 }),
-  guessCard('bend', 'it bends and stays in one piece', ['It bends and stays', 'in one piece'], { x: 18, y: 32 }),
-  guessCard('split', 'it splits along the layer', ['It splits along', 'the layer'], { x: 18, y: 52 })
+  guessCard('hold', 'it holds together as before', ['It holds together', 'as before'], { x: 17, y: 13 }),
+  guessCard('bend', 'it bends and stays in one piece', ['It bends and stays', 'in one piece'], { x: 17, y: 35 }),
+  guessCard('split', 'it splits along the layer', ['It splits along', 'the layer'], { x: 17, y: 57 })
 ];
-const SLIDE_SLOT = { id: 'guess', label: 'What happens', at: { x: 52, y: 32 }, size: { w: 32, h: 20 } };
+const SLIDE_SLOT = { id: 'guess', label: 'What happens', at: { x: 50, y: 35 }, size: { w: 30, h: 18 } };
 
 /** The block standing in a tray, as pieces. */
 const trayOf = (t, id) => piecesIn(t, `tray:${id}`, 'slab');
@@ -150,6 +146,7 @@ export const STAGES = [
     title: 'Salt and the Lamp',
     prompt: 'If you wire a cold block of salt to a lamp, does the lamp light up?',
     cards: GUESSES,
+    preview: 'salt-lamp',
     hints: [
       'Read all three predictions before you pick one.',
       'Salt is made of charged sodium and chloride ions packed tightly together in a solid.',
@@ -173,14 +170,16 @@ export const STAGES = [
     },
     widget: { type: 'table', label: 'The bench' },
     table: bondsTable({
+      bounds: { w: 134, h: 80 },
+      layout: 'as-drawn',
       pieces: [
-        slabPiece('s1', 'IONIC SOLID', SALT, bench(0)),
-        slabPiece('s2', 'MOLECULAR SOLID', VENT, bench(1)),
-        slabPiece('s3', 'METAL', COPPER, bench(2)),
-        slabPiece('s4', 'NETWORK SOLID', ARCH, bench(3)),
-        leads(0)
+        slabPiece('s1', 'IONIC SOLID', SALT, bench2x2(0)),
+        slabPiece('s2', 'MOLECULAR SOLID', VENT, bench2x2(1)),
+        slabPiece('s3', 'METAL', COPPER, bench2x2(2)),
+        slabPiece('s4', 'NETWORK SOLID', ARCH, bench2x2(3)),
+        leads({ x: 69, y: 57 })
       ],
-      zones: { trays: [tray('both', 'Conducts cold', 14), tray('molten', 'Only when molten', 37), tray('never', 'Never conducts', 60)] },
+      zones: { trays: [tray('both', 'Conducts cold', 16), tray('molten', 'Only when molten', 40), tray('never', 'Never conducts', 64)] },
       fixtures: [plate(2000)]
     }),
     hints: [
@@ -221,14 +220,16 @@ export const STAGES = [
     prompt: 'How do these four solids rank from lowest to highest melting point?',
     widget: { type: 'table', label: 'The bench' },
     table: bondsTable({
+      bounds: { w: 118, h: 74 },
+      layout: 'as-drawn',
       pieces: [
-        slabPiece('s1', 'IONIC SOLID', SALT, bench(0)),
-        slabPiece('s2', 'MOLECULAR SOLID', VENT, bench(1)),
-        slabPiece('s3', 'METAL', COPPER, bench(2)),
-        slabPiece('s4', 'NETWORK SOLID', ARCH, bench(3))
+        slabPiece('s1', 'IONIC SOLID', SALT, { x: 16, y: 15 }),
+        slabPiece('s2', 'MOLECULAR SOLID', VENT, { x: 44, y: 15 }),
+        slabPiece('s3', 'METAL', COPPER, { x: 72, y: 15 }),
+        slabPiece('s4', 'NETWORK SOLID', ARCH, { x: 100, y: 15 })
       ],
-      zones: { rail: { id: 'rail', at: { x: 56, y: 55 }, size: { w: 104, h: 14 }, first: 'Melts lowest', last: 'Melts highest', items: ['s1', 's2', 's3', 's4'], start: ['s1', 's4', 's2', 's3'] } },
-      fixtures: [plate(2000)]
+      zones: { rail: { id: 'rail', at: { x: 59, y: 15 }, size: { w: 110, h: 16 }, first: 'Melts lowest', last: 'Melts highest', items: ['s1', 's2', 's3', 's4'], start: ['s1', 's4', 's2', 's3'] } },
+      fixtures: [plate(2000, { x: 59, y: 48 }, { w: 110, h: 38 })]
     }),
     hints: [
       'Drag the blocks onto the hotplate and turn up the heat dial; each block shows MOLTEN once it reaches its melting point.',
@@ -262,17 +263,19 @@ export const STAGES = [
     prompt: 'What has to be overcome for each solid to melt?',
     widget: { type: 'table', label: 'The bench' },
     table: bondsTable({
+      bounds: { w: 130, h: 78 },
+      layout: 'as-drawn',
       pieces: [
-        slabPiece('w1', 'IONIC SOLID', SALT, bench(0)),
-        slabPiece('w2', 'MOLECULAR SOLID', VENT, bench(1)),
-        slabPiece('w3', 'METAL', COPPER, bench(2)),
-        slabPiece('w4', 'NETWORK SOLID', ARCH, bench(3))
+        slabPiece('w1', 'IONIC SOLID', SALT, bench2x2(0, 26, 32)),
+        slabPiece('w2', 'MOLECULAR SOLID', VENT, bench2x2(1, 26, 32)),
+        slabPiece('w3', 'METAL', COPPER, bench2x2(2, 26, 32)),
+        slabPiece('w4', 'NETWORK SOLID', ARCH, bench2x2(3, 26, 32))
       ],
       zones: {
         trays: [
-          tray('imf', 'Weak forces between molecules', 14),
-          tray('ionmet', 'Ionic or metallic bonds', 37),
-          tray('covnet', 'Covalent bonds throughout', 60)
+          tray('imf', 'Weak forces between molecules', 16),
+          tray('ionmet', 'Ionic or metallic bonds', 40),
+          tray('covnet', 'Covalent bonds throughout', 64)
         ]
       },
       fixtures: [plate(2000)]
@@ -306,11 +309,13 @@ export const STAGES = [
     prompt: 'What happens to a salt crystal when one layer of ions shifts over by one ion?',
     widget: { type: 'table', label: 'The bench' },
     table: bondsTable({
+      bounds: { w: 138, h: 74 },
+      layout: 'as-drawn',
       pieces: [...IONS, ...SLIDE_CARDS],
       zones: { slots: [...GRID_SLOTS, SLIDE_SLOT] },
       fixtures: [{
-        id: 'grid', kind: 'lattice', label: 'Salt crystal', at: { x: 101, y: 59 }, size: { w: 62, h: 16 }, runLabel: 'Slide a Layer',
-        props: { cells: CELLS, layer: 0 }
+        id: 'grid', kind: 'lattice', label: 'Salt crystal', at: { x: 95, y: 60 }, size: { w: 58, h: 18 }, runLabel: 'Slide a Layer',
+        props: { cells: CELLS, layer: 0, hideLabel: true }
       }],
       opts: { diskAtoms: true }
     }),
@@ -342,15 +347,17 @@ export const STAGES = [
     prompt: 'Which sealed block stays solid at 900 °C and never conducts electricity?',
     widget: { type: 'table', label: 'The bench' },
     table: bondsTable({
+      bounds: { w: 124, h: 72 },
+      layout: 'as-drawn',
       pieces: [
-        slabPiece('x1', 'BLOCK A', sealed(SALT, 770), bench(0)),
-        slabPiece('x2', 'BLOCK B', sealed(VENT, 80), bench(1)),
-        slabPiece('x3', 'BLOCK C', sealed(COPPER, 1085), bench(2)),
-        slabPiece('x4', 'BLOCK D', sealed(ARCH, 3550), bench(3)),
-        leads(0)
+        slabPiece('x1', 'BLOCK A', sealed(SALT, 770), { x: 14, y: 54 }),
+        slabPiece('x2', 'BLOCK B', sealed(VENT, 80), { x: 37, y: 54 }),
+        slabPiece('x3', 'BLOCK C', sealed(COPPER, 1085), { x: 60, y: 54 }),
+        slabPiece('x4', 'BLOCK D', sealed(ARCH, 3550), { x: 83, y: 54 }),
+        leads({ x: 110, y: 54 })
       ],
-      zones: { slots: [{ id: 'liner', label: 'My answer', at: { x: 122, y: 30 }, size: { w: 26, h: 20 } }] },
-      fixtures: [plate(1000)]
+      zones: { slots: [{ id: 'liner', label: 'My answer', at: { x: 110, y: 20 }, size: { w: 24, h: 20 } }] },
+      fixtures: [plate(1000, { x: 48, y: 20 }, { w: 92, h: 36 })]
     }),
     hints: [
       'Test each sealed block on the hotplate at 900 °C and with the conductivity tester.',
@@ -383,13 +390,15 @@ export const STAGES = [
     prompt: 'How much does each block change shape when hammered?',
     widget: { type: 'table', label: 'The bench' },
     table: bondsTable({
+      bounds: { w: 116, h: 74 },
+      layout: 'as-drawn',
       pieces: [
-        slabPiece('m1', 'BLOCK A', COPPER, bench(0)),
-        slabPiece('m2', 'BLOCK B', STEEL, bench(1)),
-        slabPiece('m3', 'BLOCK C', BRASS, bench(2)),
-        toolAt('hammer', 'Hammer', 0)
+        slabPiece('m1', 'BLOCK A', COPPER, { x: 18, y: 18 }),
+        slabPiece('m2', 'BLOCK B', STEEL, { x: 44, y: 18 }),
+        slabPiece('m3', 'BLOCK C', BRASS, { x: 18, y: 44 }),
+        toolAt('hammer', 'Hammer', { x: 44, y: 44 })
       ],
-      zones: { trays: [tray('bends', 'Bends a lot', 14), tray('dents', 'Dents a little', 37), tray('holds', 'Does not give', 60)] }
+      zones: { trays: [tray('bends', 'Bends a lot', 15, { x: 88, w: 42, h: 16 }), tray('dents', 'Dents a little', 38, { x: 88, w: 42, h: 16 }), tray('holds', 'Does not give', 61, { x: 88, w: 42, h: 16 })] }
     }),
     hints: [
       'Drag the hammer onto each block to strike it, then check its picture.',
@@ -425,12 +434,14 @@ export const STAGES = [
     prompt: 'Which alloys are substitutional, and which are interstitial?',
     widget: { type: 'table', label: 'The bench' },
     table: bondsTable({
+      bounds: { w: 106, h: 64 },
+      layout: 'as-drawn',
       pieces: [
-        slabPiece('y1', 'BRASS', BRASS, bench(0, 30)),
-        slabPiece('y2', 'STEEL', STEEL, bench(1, 30)),
-        slabPiece('y3', 'BRONZE', BRONZE, bench(2, 30))
+        slabPiece('y1', 'BRASS', BRASS, { x: 18, y: 14 }),
+        slabPiece('y2', 'STEEL', STEEL, { x: 53, y: 14 }),
+        slabPiece('y3', 'BRONZE', BRONZE, { x: 88, y: 14 })
       ],
-      zones: { trays: [tray('sub', 'Substitutional', 17, 24), tray('int', 'Interstitial', 52, 24)] }
+      zones: { trays: [tray('sub', 'Substitutional', 46, { x: 28, w: 46, h: 26 }), tray('int', 'Interstitial', 46, { x: 78, w: 46, h: 26 })] }
     }),
     hints: [
       'Each block shows the host metal atoms in rows and the added atoms in a different color.',
@@ -456,9 +467,7 @@ export const STAGES = [
 ];
 
 /** Legend line printed on the plate (`table/notes.js` places each block clear of everything else on the table). */
-const NOTES = {
-  2: ['A streak behind a particle', 'shows that it is moving.']
-};
+const NOTES = {};
 applyNotes(STAGES, NOTES);
 
 /* ------------------------------------------------------------------
@@ -489,10 +498,14 @@ export const DEBRIEF = {
    inside the plate (`free:X,Y`), and the dial is turned to a setting; nothing here says what a block does.
    ------------------------------------------------------------------ */
 
-const SPOTS = [16, 39, 62, 85];
-/** Where the plate stands on stage `n`'s table as built (`table/near.js` may have moved the hotplate nearer the player). */
-const plateDy = n => createTable(STAGES[n].table, STAGES[n].title).fixtures.hp.at.y - PLATE_AT.y;
-const onPlate = (id, i, n) => ({ place: { piece: id, to: `free:${SPOTS[i]},${PLATE_Y + plateDy(n)}` } });
+/** Where the hotplate stands on stage `n`'s table as built. */
+const plateBox = n => createTable(STAGES[n].table, STAGES[n].title).fixtures.hp;
+const onPlate = (id, i, n) => {
+  const hp = plateBox(n);
+  const x0 = hp.at.x - hp.size.w / 2 + 12;
+  const dx = (hp.size.w - 24) / 3;
+  return { place: { piece: id, to: `free:${Math.round(x0 + i * dx)},${Math.round(hp.at.y + 7)}` } };
+};
 const into = (piece, trayId) => ({ place: { piece, to: `tray:${trayId}` } });
 const clip = (block) => ({ join: ['leads', block] });
 const guess = id => ({ place: { piece: id, to: 'slot:guess' } });

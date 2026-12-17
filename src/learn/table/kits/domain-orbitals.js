@@ -329,14 +329,7 @@ function paintBowl(ctx, f, state, b) {
     }
     return;
   }
-  if (!read.held.length) {
-    plateText(ctx, 'NOTHING MIXED', out.x, out.y + L * 0.5, { size, align: 'center', base: 'middle', color: PLATE_COLORS.dim });
-    return;
-  }
-  if (!read.mixed) {
-    plateText(ctx, 'PRESS MIX', out.x, out.y + L * 0.5, { size, weight: 700, align: 'center', base: 'middle', color: AMBER });
-    return;
-  }
+  if (!read.held.length || !read.mixed) return;
   if (!read.blend.blends) {
     plateText(ctx, read.s ? 'NOTHING NEW' : 'NO s ORBITAL', out.x, out.y + L * 0.5, { size, align: 'center', base: 'middle', color: PLATE_COLORS.dim });
     return;
@@ -420,7 +413,7 @@ export const orbital = (id, type, atom, at, { e = 0, axis = null, to = null, dir
 /** A mixing bowl: the container the orbitals are dropped in, and the fixture with a Mix button that blends them. */
 export function mixbowl(id, at, { size = { w: 92, h: 42 }, hub = 'C', label = 'Mixer', bowlH = 26, cell = 13, dy = 4, out = null } = {}) {
   const bowlW = 48;
-  const bowl = { id: `${id}-bowl`, label: '', at: { x: at.x - size.w / 2 + bowlW / 2 + 3, y: at.y + dy }, size: { w: bowlW, h: bowlH }, cell, props: { still: true } };
+  const bowl = { id: `${id}-bowl`, label: 'Pan', at: { x: at.x - size.w / 2 + bowlW / 2 + 3, y: at.y + dy }, size: { w: bowlW, h: bowlH }, cell, props: { still: true } };
   return {
     bowl,
     fixture: {

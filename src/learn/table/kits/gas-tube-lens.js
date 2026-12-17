@@ -97,7 +97,7 @@ export function paintTubeLens(ctx, f, r, b, { fa, fb, gated }) {
   }
   // The key: which mark is which molecule (at 3D On, the molecules themselves).
   const ky = b.Y(R.y1 + 2.4);
-  const items = [[r.ends[0], GASES[r.ends[0]].sym, 'a'], [r.ends[1], GASES[r.ends[1]].sym, 'b'], ['N2', 'AIR', 'air'], ['NH4+', 'NH₄Cl SOLID', 'salt']];
+  const items = [[r.ends[0], GASES[r.ends[0]].sym, 'a'], [r.ends[1], GASES[r.ends[1]].sym, 'b'], ['N2', 'AIR', 'air'], ['NH4+', 'NH₄Cl', 'salt']];
   const step = (X(1) - X(0)) / items.length;
   ctx.font = `500 ${Math.max(6, 2.2 * b.sc)}px "JetBrains Mono", "Quantico", monospace`;
   ctx.textAlign = 'left'; ctx.textBaseline = 'middle';

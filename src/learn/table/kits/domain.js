@@ -446,7 +446,9 @@ registerKit(DOMAIN_KIT);
 
 /** A stage's declaration with the domain kit's defaults: the kit, the bounds, a parked recorder strip. */
 export function domainTable(spec) {
-  return { kit: DOMAIN_KIT_ID, bounds: { ...DOMAIN_BOUNDS }, tools: [], recorder: DOMAIN_RECORDER, ...spec };
+  const bounds = spec.bounds || { ...DOMAIN_BOUNDS };
+  const recorder = spec.recorder || (spec.bounds ? { at: { x: bounds.w - 2.6, y: bounds.h - 2.4 }, size: { w: 5, h: 3.4 } } : DOMAIN_RECORDER);
+  return { kit: DOMAIN_KIT_ID, bounds, tools: [], recorder, ...spec };
 }
 
 export { piecesIn };

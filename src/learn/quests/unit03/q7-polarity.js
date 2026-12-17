@@ -95,14 +95,16 @@ export const STAGES = [
     prompt: 'How evenly does each pair of atoms share its bonding electrons?',
     widget: { type: 'table', label: 'The bench' },
     table: domainTable({
+      bounds: { w: 122, h: 72 },
+      layout: 'as-drawn',
       pieces: [
-        molCard('a', 'H2', pullRow(0), { show: ['pulls', 'pair'] }), molCard('b', 'HBr', pullRow(1), { show: ['pulls', 'pair'] }), molCard('c', 'KF', pullRow(2), { show: ['pulls', 'pair'] }),
-        molCard('d', 'HCl', pullRow(3), { show: ['pulls', 'pair'] })
+        molCard('a', 'H2', { x: 20, y: 56 }, { show: ['pulls', 'pair'] }), molCard('b', 'HBr', { x: 47, y: 56 }, { show: ['pulls', 'pair'] }), molCard('c', 'KF', { x: 74, y: 56 }, { show: ['pulls', 'pair'] }),
+        molCard('d', 'HCl', { x: 101, y: 56 }, { show: ['pulls', 'pair'] })
       ],
       zones: { trays: [
-        { id: 'none', label: TRAY_NAME.none, at: { x: 22, y: 20 }, size: { w: 36, h: 26 }, cell: 26 },
-        { id: 'part', label: TRAY_NAME.part, at: { x: 75, y: 20 }, size: { w: 58, h: 26 }, cell: 28 },
-        { id: 'taken', label: TRAY_NAME.taken, at: { x: 128, y: 20 }, size: { w: 36, h: 26 }, cell: 26 }
+        { id: 'none', label: TRAY_NAME.none, at: { x: 18, y: 23 }, size: { w: 30, h: 30 }, cell: 26 },
+        { id: 'part', label: TRAY_NAME.part, at: { x: 61, y: 23 }, size: { w: 50, h: 30 }, cell: 24 },
+        { id: 'taken', label: TRAY_NAME.taken, at: { x: 104, y: 23 }, size: { w: 30, h: 30 }, cell: 26 }
       ] }
     }),
     hints: [
@@ -138,8 +140,10 @@ export const STAGES = [
     prompt: 'Which way should $\\ce{HCl}$ face so the electric field does not rotate it?',
     widget: { type: 'table', label: 'The bench' },
     table: domainTable({
-      pieces: [molCard('a', 'HCl', { x: 75, y: 53 }, { turn: true, show: ['pulls', 'pairs'], extra: { showDipoles: true } })],
-      fixtures: [plates('pl', { x: 75, y: 21 }, { size: PLATES_BIG.size, flipPiece: 'a' })]
+      bounds: { w: 108, h: 66 },
+      layout: 'as-drawn',
+      pieces: [molCard('a', 'HCl', { x: 54, y: 55 }, { turn: true, show: ['pulls', 'pairs'], extra: { showDipoles: true } })],
+      fixtures: [plates('pl', { x: 54, y: 23 }, { size: { w: 100, h: 40 }, flipPiece: 'a' })]
     }),
     hints: [
       'Drag the molecule between the plates, press "Rotate Molecule" to flip it end for end, and press "Switch Field" to test if it turns.',
@@ -166,6 +170,7 @@ export const STAGES = [
     title: 'Two Bond Dipoles',
     prompt: 'Both bonds in carbon dioxide ($\\ce{O=C=O}$) are polar: does the whole molecule turn in an electric field?',
     cards: GUESSES,
+    preview: 'co2-field',
     hints: [
       'Read both predictions before you pick one.',
       'Carbon dioxide is linear, so its two bonds point in opposite directions from carbon.',
@@ -189,22 +194,23 @@ export const STAGES = [
     },
     widget: { type: 'table', label: 'The bench' },
     table: domainTable({
-      bounds: { w: 158, h: 88 },
-      recorder: { at: { x: 155, y: 85 }, size: { w: 5, h: 3.4 } },
+      bounds: { w: 140, h: 84 },
+      layout: 'as-drawn',
+      recorder: { at: { x: 136, y: 81 }, size: { w: 5, h: 3.4 } },
       pieces: [
-        molCard('a', 'CO2', { x: 18, y: 75 }, { field: true, show: ['pairs'], extra: { showDipoles: true } }),
-        molCard('b', 'H2O', { x: 48, y: 75 }, { field: true, show: ['pairs'], extra: { showDipoles: true } }),
-        molCard('c', 'CCl4', { x: 78, y: 75 }, { field: true, show: ['pairs'], extra: { showDipoles: true } }),
-        molCard('d', 'NH3', { x: 108, y: 75 }, { field: true, show: ['pairs'], extra: { showDipoles: true } }),
-        molCard('e', 'CHCl3', { x: 138, y: 75 }, { field: true, show: ['pairs'], extra: { showDipoles: true } })
+        molCard('a', 'CO2', { x: 16, y: 72 }, { field: true, show: ['pairs'], extra: { showDipoles: true } }),
+        molCard('b', 'H2O', { x: 43, y: 72 }, { field: true, show: ['pairs'], extra: { showDipoles: true } }),
+        molCard('c', 'CCl4', { x: 70, y: 72 }, { field: true, show: ['pairs'], extra: { showDipoles: true } }),
+        molCard('d', 'NH3', { x: 97, y: 72 }, { field: true, show: ['pairs'], extra: { showDipoles: true } }),
+        molCard('e', 'CHCl3', { x: 124, y: 72 }, { field: true, show: ['pairs'], extra: { showDipoles: true } })
       ],
       zones: {
         trays: [
-          { id: 'turns', label: 'Polar', at: { x: 110, y: 19 }, size: { w: 84, h: 25 }, cell: 27 },
-          { id: 'stays', label: 'Nonpolar', at: { x: 110, y: 49 }, size: { w: 58, h: 25 }, cell: 27 }
+          { id: 'turns', label: 'Polar', at: { x: 99, y: 17 }, size: { w: 76, h: 24 }, cell: 25 },
+          { id: 'stays', label: 'Nonpolar', at: { x: 99, y: 46 }, size: { w: 76, h: 24 }, cell: 25 }
         ]
       },
-      fixtures: [plates('pl', { x: 33, y: 28 }, { size: { w: 58, h: 38 } })]
+      fixtures: [plates('pl', { x: 30, y: 31 }, { size: { w: 54, h: 52 } })]
     }),
     hints: [
       'Drag each molecule between the plates and press "Switch Field"; each card already shows its bond dipole arrows.',
@@ -245,8 +251,10 @@ export const STAGES = [
     prompt: 'What is the percent ionic character of the H–Cl bond?',
     widget: { type: 'table', label: 'The bench' },
     table: domainTable({
-      pieces: [molCard('hcl', 'HCl', { x: 40, y: 32 }, { show: ['dipole'] })],
-      fixtures: [marker('ionic', { x: 104, y: 32 }, { label: 'Percent', max: 100 })]
+      bounds: { w: 78, h: 48 },
+      layout: 'as-drawn',
+      pieces: [molCard('hcl', 'HCl', { x: 39, y: 14 }, { show: ['dipole'] })],
+      fixtures: [marker('ionic', { x: 39, y: 37 }, { label: 'Percent', max: 100, size: { w: 66, h: 18 } })]
     }),
     hints: [
       'The card prints the measured dipole of H–Cl and the dipole a full transfer would give; set your answer on the dial.',
@@ -313,11 +321,11 @@ const guess = id => ({ place: { piece: id, to: 'slot:guess' } });
 /** The bench state that solves each stage, in order. Checked by verify:learn and verify:table. */
 export const SOLUTIONS = [
   [into('b', 'part'), into('d', 'part'), into('a', 'none'), into('c', 'taken')],
-  [gap('a', 1, 75), { flip: 'a' }],
+  [gap('a', 1, 54, 23), { flip: 'a' }],
   [guess('stays')],
   [
-    gap('a', 3, 33, 28), field, into('a', 'stays'),
-    gap('b', 3, 33, 28), into('b', 'turns'), gap('c', 3, 33, 28), into('c', 'stays'), gap('d', 3, 33, 28), into('d', 'turns'), gap('e', 3, 33, 28), into('e', 'turns')
+    gap('a', 3, 30, 31), field, into('a', 'stays'),
+    gap('b', 3, 30, 31), into('b', 'turns'), gap('c', 3, 30, 31), into('c', 'stays'), gap('d', 3, 30, 31), into('d', 'turns'), gap('e', 3, 30, 31), into('e', 'turns')
   ],
   [{ setDial: { fixture: 'ionic', dial: 'value', value: 18 } }]
 ];
@@ -325,7 +333,7 @@ export const SOLUTIONS = [
 /** A plausible wrong answer per stage. Each must be refused, and must say why. */
 export const MISSES = [
   [into('a', 'part'), into('b', 'none'), into('c', 'none'), into('d', 'none')],
-  [gap('a', 1, 75)],
+  [gap('a', 1, 54, 23)],
   [],
   [into('a', 'turns'), into('b', 'turns'), into('c', 'stays'), into('d', 'turns'), into('e', 'turns')],
   [{ setDial: { fixture: 'ionic', dial: 'value', value: 100 } }]

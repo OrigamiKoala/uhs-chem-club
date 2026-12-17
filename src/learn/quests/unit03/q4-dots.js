@@ -65,8 +65,8 @@ const OXYGEN = (id, label, x, y, r) => shells(id, label, x, y, r, 8, 8, [2, 6]);
 const HYDROGEN = (id, label, x, y, r) => shells(id, label, x, y, r, 1, 0, [1]);
 
 /** The answer dial. */
-const dial = (label, dialLabel, at) => ({
-  id: 'count', kind: 'tally', label, at, size: { w: 44, h: 16 }, noRun: true,
+const dial = (label, dialLabel, at, size = { w: 44, h: 18 }) => ({
+  id: 'count', kind: 'tally', label, at, size, noRun: true,
   dials: { count: { min: 0, max: 12, step: 1, value: 0, label: dialLabel } }
 });
 
@@ -86,9 +86,8 @@ function countCheck(right, wrongMsg) {
    five-atom molecule is drawn large.
    ------------------------------------------------------------------ */
 
-const CAPTION = { pairs: 'Two electrons', lift: 'Takes one back', single: 'One electron' };
 const LABEL = { pairs: 'Electron pair', lift: 'Remove', single: 'Single' };
-const tile = (kind, y) => ({ id: kind, kind, label: LABEL[kind], at: { x: 10, y }, caption: CAPTION[kind] });
+const tile = (kind, y) => ({ id: kind, kind, label: LABEL[kind], at: { x: 10, y } });
 const BOARD = { x0: 22, y0: 2, x1: 118, y1: 62 };
 /** The atoms' radius and the bond length the board draws when there is room. */
 const ATOM_R = 5.4;
@@ -134,9 +133,10 @@ export const STAGES = [
     prompt: 'How many electrons does an oxygen atom have in its outer shell?',
     widget: { type: 'table', label: 'The bench' },
     table: atomTable({
+      bounds: { w: 90, h: 54 },
       layout: 'as-drawn',
-      pieces: [OXYGEN('o', 'Oxygen', 36, 33, 16)],
-      fixtures: [dial('Outer shell', 'Electrons', { x: 88, y: 33 })]
+      pieces: [OXYGEN('o', 'Oxygen', 24, 27, 20)],
+      fixtures: [dial('Outer shell', 'Electrons', { x: 66, y: 27 }, { w: 42, h: 20 })]
     }),
     hints: [
       'Look at the larger of the two rings around the oxygen atom.',
@@ -161,16 +161,17 @@ export const STAGES = [
     prompt: 'How many valence electrons does a sulfur atom have?',
     widget: { type: 'table', label: 'The bench' },
     table: atomTable({
+      bounds: { w: 104, h: 62 },
       layout: 'as-drawn',
       pieces: [
         // Laid out as the periodic table lays them: one row, and sulfur under oxygen in its column.
-        shells('c', 'Carbon, column 14', 30, 16, 9, 6, 6, [2, 4]),
-        shells('n', 'Nitrogen, column 15', 54, 16, 9, 7, 7, [2, 5]),
-        OXYGEN('o', 'Oxygen, column 16', 78, 16, 9),
-        shells('f', 'Fluorine, column 17', 102, 16, 9, 9, 10, [2, 7]),
-        shells('s', 'Sulfur, column 16', 78, 44, 9, 16, 16, [2, 8, 6], { casing: true })
+        shells('c', 'Carbon, column 14', 16, 16, 10.5, 6, 6, [2, 4]),
+        shells('n', 'Nitrogen, column 15', 40, 16, 10.5, 7, 7, [2, 5]),
+        OXYGEN('o', 'Oxygen, column 16', 64, 16, 10.5),
+        shells('f', 'Fluorine, column 17', 88, 16, 10.5, 9, 10, [2, 7]),
+        shells('s', 'Sulfur, column 16', 64, 46, 10.5, 16, 16, [2, 8, 6], { casing: true })
       ],
-      fixtures: [dial('Sulfur', 'Valence electrons', { x: 32, y: 46 })]
+      fixtures: [dial('Sulfur', 'Valence electrons', { x: 26, y: 46 }, { w: 44, h: 18 })]
     }),
     hints: [
       'Read the column number under each atom, and count the outer-ring dots on each visible atom.',
@@ -195,9 +196,10 @@ export const STAGES = [
     prompt: 'How many total valence electrons do water\'s three atoms have?',
     widget: { type: 'table', label: 'The bench' },
     table: atomTable({
+      bounds: { w: 94, h: 58 },
       layout: 'as-drawn',
-      pieces: [OXYGEN('o', 'Oxygen', 32, 25, 13), HYDROGEN('h1', 'Hydrogen', 64, 25, 10), HYDROGEN('h2', 'Hydrogen', 90, 25, 10)],
-      fixtures: [dial('Water', 'Valence electrons', { x: 60, y: 52 })]
+      pieces: [OXYGEN('o', 'Oxygen', 22, 20, 15), HYDROGEN('h1', 'Hydrogen', 53, 20, 12), HYDROGEN('h2', 'Hydrogen', 79, 20, 12)],
+      fixtures: [dial('Water', 'Valence electrons', { x: 47, y: 46 }, { w: 54, h: 18 })]
     }),
     hints: [
       'Count the outer-ring electrons on each of the three atoms.',
@@ -251,6 +253,7 @@ export const STAGES = [
     },
     prompt: 'How many electron pairs does carbon share with each oxygen in carbon dioxide?',
     cards: GUESSES,
+    preview: 'co2-atoms',
     hints: [
       'Read all three predictions before you pick one.',
       'Water needed one shared pair per hydrogen; think about how carbon can reach 8 electrons.',

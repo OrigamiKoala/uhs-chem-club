@@ -64,9 +64,7 @@ export function toolNoteFor() { return null; }
    ------------------------------------------------------------------ */
 
 const OPTS = { words: 'shells', slate: true };
-/** What each tool does, printed under the place it hangs. */
-const CAPTION = { pairs: 'Adds a pair', lift: 'Takes one back', fcstamp: 'Formal charge', mark: 'Marks an atom', gauge: 'Measures a bond' };
-const tile = (kind, label, [x, y]) => ({ id: kind, kind, label, at: { x, y }, caption: CAPTION[kind] });
+const tile = (kind, label, [x, y]) => ({ id: kind, kind, label, at: { x, y } });
 const PAIR = (at) => tile('pairs', 'Pair', at);
 const LIFT = (at) => tile('lift', 'Lift Out', at);
 const GAUGE = (at) => tile('gauge', 'Length Meter', at);
@@ -74,7 +72,7 @@ const STAMP = (at) => tile('fcstamp', 'Charge Reader', at);
 const MARK = (at) => tile('mark', 'Mark', at);
 
 /** One stage's table: its slates (`[id, molecule, cx, cy, size, prefill?]`), the pieces on top and any extra furniture. */
-function slateTable(slates, { pieces = [], fixtures = [], markable = null, layout } = {}) {
+function slateTable(slates, { bounds, pieces = [], fixtures = [], markable = null, layout } = {}) {
   const all = [...pieces];
   const boards = [];
   for (const [id, mol, cx, cy, size, prefill] of slates) {
@@ -87,7 +85,7 @@ function slateTable(slates, { pieces = [], fixtures = [], markable = null, layou
     all.push(...part.pieces);
     boards.push(part.fixture);
   }
-  return atomTable({ opts: OPTS, ...(layout ? { layout } : {}), pieces: all, fixtures: [...boards, ...fixtures] });
+  return atomTable({ opts: OPTS, ...(bounds ? { bounds } : {}), ...(layout ? { layout } : {}), pieces: all, fixtures: [...boards, ...fixtures] });
 }
 
 /** The skeleton of a molecule: one shared pair on every link and nothing else. */
@@ -116,6 +114,7 @@ export const STAGES = [
     title: 'Drawn Two Ways',
     prompt: 'Ozone\'s Lewis structure shows one single bond and one double bond: how will their measured lengths compare?',
     cards: GUESSES,
+    preview: 'o3-lewis',
     hints: [
       'Read all three predictions before you pick one.',
       'On the bond-energy bench, carbon atoms sharing more pairs sat closer together.',
@@ -142,10 +141,12 @@ export const STAGES = [
       return testPrompt(QUEST_KEY, GUESSES, 'how do ozone\'s two measured bond lengths compare?');
     },
     widget: { type: 'table', label: 'The bench' },
-    table: slateTable([['a', 'O3', 46, 32, 44, DRAWINGS.O3]], {
-      pieces: [GAUGE([12, 10])],
+    table: slateTable([['a', 'O3', 34, 32, 54, DRAWINGS.O3]], {
+      bounds: { w: 108, h: 64 },
+      layout: 'as-drawn',
+      pieces: [GAUGE([84, 46])],
       fixtures: [{
-        id: 'len', kind: 'tally', label: 'The two bonds', at: { x: 96, y: 32 }, size: { w: 40, h: 16 }, noRun: true,
+        id: 'len', kind: 'tally', label: 'The two bonds', at: { x: 84, y: 20 }, size: { w: 42, h: 18 }, noRun: true,
         dials: { len: { min: 0, max: 3, step: 1, value: 0, label: 'Measured', labels: COMPARE } }
       }]
     }),
@@ -182,9 +183,9 @@ export const STAGES = [
     prompt: 'What are ozone\'s two resonance structures?',
     widget: { type: 'table', label: 'The bench' },
     table: slateTable([
-      ['a', 'O3', 34, 42, 42, skeleton('O3')],
-      ['b', 'O3', 86, 42, 42, skeleton('O3')]
-    ], { pieces: [PAIR([40, 11]), LIFT([80, 11])], layout: 'as-drawn' }),
+      ['a', 'O3', 30, 41, 48, skeleton('O3')],
+      ['b', 'O3', 82, 41, 48, skeleton('O3')]
+    ], { bounds: { w: 112, h: 66 }, pieces: [PAIR([40, 10]), LIFT([72, 10])], layout: 'as-drawn' }),
     hints: [
       'Both structures already have their single bonds; drag the Pair piece onto gaps or atoms to place the remaining electrons.',
       'Compare your two finished structures: the atoms stay in the same places, and only the electrons move.',
@@ -221,7 +222,7 @@ export const STAGES = [
     },
     prompt: 'Which atom in this structure of carbon monoxide has a formal charge of +1?',
     widget: { type: 'table', label: 'The bench' },
-    table: slateTable([['a', 'CO', 60, 29, 56, DRAWINGS.CO]], { markable: 'co-mark', layout: 'as-drawn' }),
+    table: slateTable([['a', 'CO', 38, 19, 66, DRAWINGS.CO]], { bounds: { w: 76, h: 46 }, markable: 'co-mark', layout: 'as-drawn' }),
     hints: [
       'Click an atom to select it; the structure shows each atom\'s lone pair and the triple bond between them.',
       'Compare each atom\'s normal valence electrons with its assigned count (2 per lone pair, 1 per bond).',
@@ -252,9 +253,11 @@ export const STAGES = [
     title: 'Do the Count',
     prompt: 'What is the formal charge of the middle oxygen in this structure of ozone?',
     widget: { type: 'table', label: 'The bench' },
-    table: slateTable([['a', 'O3', 46, 32, 44, DRAWINGS.O3]], {
+    table: slateTable([['a', 'O3', 34, 31, 54, DRAWINGS.O3]], {
+      bounds: { w: 106, h: 62 },
+      layout: 'as-drawn',
       fixtures: [{
-        id: 'fc', kind: 'tally', label: 'Middle oxygen', at: { x: 96, y: 32 }, size: { w: 40, h: 16 }, noRun: true,
+        id: 'fc', kind: 'tally', label: 'Middle oxygen', at: { x: 83, y: 31 }, size: { w: 40, h: 20 }, noRun: true,
         dials: { fc: { min: -3, max: 3, step: 1, value: -3, label: 'Formal charge' } }
       }]
     }),
@@ -287,9 +290,9 @@ export const STAGES = [
     prompt: 'Which Lewis structure of carbon dioxide is more stable?',
     widget: { type: 'table', label: 'The bench' },
     table: slateTable([
-      ['a', 'CO2', 32, 42, 46, DRAWINGS.CO2_double],
-      ['b', 'CO2', 88, 42, 46, DRAWINGS.CO2_triple]
-    ], { pieces: [STAMP([60, 12])], markable: 'co2-pick', layout: 'as-drawn' }),
+      ['a', 'CO2', 52, 14, 60, DRAWINGS.CO2_double],
+      ['b', 'CO2', 52, 39, 60, DRAWINGS.CO2_triple]
+    ], { bounds: { w: 92, h: 56 }, pieces: [STAMP([11, 27])], markable: 'co2-pick', layout: 'as-drawn' }),
     hints: [
       'Drag the Charge Reader onto the atoms of both structures to compare their formal charges, then click the better structure.',
       'Compare the formal charges on the oxygens in the two-double-bond structure with those in the triple-and-single-bond structure.',
@@ -320,7 +323,7 @@ export const STAGES = [
     },
     prompt: 'Which Lewis structure of $\\ce{SCN-}$ is most stable?',
     widget: { type: 'table', label: 'The bench' },
-    table: slateTable([['a', 'SCN', 60, 44, 62]], { pieces: [PAIR([30, 11]), LIFT([60, 11]), STAMP([90, 11])], layout: 'as-drawn' }),
+    table: slateTable([['a', 'SCN', 42, 35, 76]], { bounds: { w: 84, h: 50 }, pieces: [PAIR([20, 9]), LIFT([42, 9]), STAMP([64, 9])], layout: 'as-drawn' }),
     hints: [
       'Finish a valid structure with the Pair piece, then drag the Charge Reader onto each atom to see where the −1 sits.',
       'Try a second valid arrangement of bonds and compare which atom gets the −1 formal charge.',
@@ -357,10 +360,12 @@ export const STAGES = [
     },
     prompt: 'What is the bond order of each N–O bond in the nitrate ion?',
     widget: { type: 'table', label: 'The bench' },
-    table: slateTable([['a', 'NO3', 44, 30, 44, DRAWINGS.NO3_a]], {
-      pieces: [GAUGE([100, 46])],
+    table: slateTable([['a', 'NO3', 34, 32, 46, DRAWINGS.NO3_a]], {
+      bounds: { w: 108, h: 64 },
+      layout: 'as-drawn',
+      pieces: [GAUGE([84, 46])],
       fixtures: [{
-        id: 'order', kind: 'tally', label: 'Each N–O bond', at: { x: 94, y: 24 }, size: { w: 40, h: 16 }, noRun: true,
+        id: 'order', kind: 'tally', label: 'Each N–O bond', at: { x: 84, y: 20 }, size: { w: 42, h: 18 }, noRun: true,
         dials: { order: { min: 1, max: 2, step: 1 / 12, value: 1, label: 'Bond order', labels: Array.from({ length: 13 }, (_, k) => (1 + k / 12).toFixed(2)) } }
       }]
     }),
@@ -390,8 +395,8 @@ export const STAGES = [
 
 /** How-to lines printed on the plate (`table/notes.js` places each block clear of everything else on the table). */
 const NOTES = {
-  4: ['Carbon brings 4 valence electrons;', 'oxygen brings 6.'],
-  7: ['Electronegativity:', 'S 2.6, C 2.6, N 3.0']
+  4: ['Valence electrons: C = 4, O = 6'],
+  7: ['Electronegativity: S 2.6, C 2.6, N 3.0']
 };
 applyNotes(STAGES, NOTES);
 

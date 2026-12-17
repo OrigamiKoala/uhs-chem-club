@@ -26,7 +26,7 @@ import { applyNotes } from '../../table/notes.js';
 import {
   gasTable, rig, tank, pinhole, commonTank, commonRead, partialOf, plaqueFixture, cylRead, tankRead, tankMoles, pinholeRead, pressureIdeal, sig, toKelvin, GASES
 } from '../../table/kits/gas.js';
-import { widget, put, dial, cardIn, answerCards, typed } from './_shared.js';
+import { widget, put, dial, cardIn, choiceColumn, typed } from './_shared.js';
 import { session } from '../../../session.js';
 import { markFights } from '../../table/near.js';
 
@@ -131,8 +131,8 @@ const STAGE_REWARDS = [
 export const STAGES = [
   /* ---------------------------------------------------------------- 1 */
   (() => {
-    const r = rig(RIG, { x: 44, y: 32 }, {
-      cyls: [cyl('a', 'INTAKE', 'N2')], volumes: INTAKE_VOLUMES, volumeStart: INTAKE_START, temps: INTAKE_TEMPS, tempList: 'C', tempStart: 1, vmax: 40,
+    const r = rig(RIG, { x: 38, y: 32 }, {
+      cyls: [cyl('a', 'INTAKE', 'N2')], volumes: INTAKE_VOLUMES, volumeStart: INTAKE_START, temps: INTAKE_TEMPS, tempList: 'C', tempStart: 1, vmax: 40, w: 72, h: 56,
       show: { gauge: false, amount: false }
     });
     const began = sig(pressureIdeal(1, toKelvin(INTAKE_TEMPS[0], 'C'), INTAKE_VOLUMES[INTAKE_START - 1]), 3);
@@ -145,7 +145,7 @@ export const STAGES = [
       },
       prompt: `Which Piston and Heater settings make the pressure six times the starting ${began} kPa?`,
       widget,
-      table: gasTable({ fixtures: [r, plaqueFixture('began', 'The pressure began at', { x: 106, y: 36 }, [`${began} kPa`], { w: 44 })] }),
+      table: gasTable({ fixtures: [r, plaqueFixture('began', 'The pressure began at', { x: 95, y: 42 }, [`${began} kPa`], { w: 36 })] }, { w: 116, h: 64 }),
       foes: COMPRESSOR_FOE,
       encounter: {
         species: 'the compressor',
@@ -171,8 +171,8 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 2 */
   (() => {
-    const ct = commonTank(CT, { x: 37, y: 31 }, { V: BLEND_V, T: T0, of: VALVES, show: { partials: true, share: true }, words: 3, w: 68 });
-    const at = [[88, 32], [118, 32], [88, 52], [118, 52]];
+    const ct = commonTank(CT, { x: 38, y: 32 }, { V: BLEND_V, T: T0, of: VALVES, show: { partials: true, share: true, volume: false, temperature: false }, words: 3, w: 72, tankH: 46 });
+    const at = [[84, 34], [102, 34], [84, 52], [102, 52]];
     return {
       id: 'phase2',
       title: 'Phase 2 · The Blend',
@@ -182,7 +182,7 @@ export const STAGES = [
         pieces: BLEND.map(([id, gas, n], i) => tank(id, `TANK ${id.toUpperCase()}`, { x: at[i][0], y: at[i][1] }, { gas, n, V: BLEND_V, T: T0, showAmount: true, noGauge: true, plate: false })),
         fixtures: [ct.fixture],
         zones: { trays: [ct.tray] }
-      }),
+      }, { w: 116, h: 64 }),
       foes: COMPRESSOR_FOE,
       encounter: {
         species: 'the compressor',
@@ -212,9 +212,9 @@ export const STAGES = [
   (() => {
     const w = WEIGH;
     const nW = (w.P * 101.325 * w.V) / (8.314462618 * (w.TC + 273.15));
-    const tankRig = rig('tank', { x: 52, y: 31 }, {
+    const tankRig = rig('tank', { x: 40, y: 26 }, {
       cyls: [{ id: 'a', label: 'Sealed tank', gas: w.gas, n: nW, hold: 'V', V: w.V, T: w.TC + 273.15, sealed: true }],
-      vmax: 20, w: 68, units: 'atm',
+      vmax: 20, w: 76, h: 42, units: 'atm',
       title: `Sealed tank · helium (${GASES[w.gas].M.toFixed(1)} g/mol)`,
       show: { amount: false, temperature: true, gauge: true, volume: true }
     });
@@ -226,7 +226,7 @@ export const STAGES = [
       widget,
       table: gasTable({
         fixtures: [tankRig],
-      }),
+      }, { w: 104, h: 60 }),
       foes: COMPRESSOR_FOE,
       encounter: {
         species: 'the compressor',
@@ -255,10 +255,11 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 4 */
   (() => {
-    const r = rig(RIG, { x: 36, y: 32 }, {
-      cyls: [cyl('a', 'CYLINDER', 'NH3', { V: COLD_V, hold: 'V', vdw: true })], temps: COLD_TEMPS, tempList: 'K', tempStart: 1, vmax: 24.6, w: 62, trueSize: true, attractions: true,
+    const r = rig(RIG, { x: 42, y: 41 }, {
+      cyls: [cyl('a', 'CYLINDER', 'NH3', { V: COLD_V, hold: 'V', vdw: true })], temps: COLD_TEMPS, tempList: 'K', tempStart: 1, vmax: 24.6, w: 78, h: 60, trueSize: true, attractions: true,
       title: `Cylinder  ${GASES.NH3.sym}, ${COLD_V} L`, show: { temperature: false, amount: false, volume: false, ideal: true }
     });
+    const ch = choiceColumn(COLD_CARDS, { x: 104, slotId: 'answer', slotLabel: 'Why cold NH₃ reads low', cardY0: 31, pitch: 13.5, slotY: 70 });
     return {
       id: 'phase4',
       title: 'Phase 4 · The Cold Box',
@@ -266,10 +267,10 @@ export const STAGES = [
       prompt: 'Why does cold $\\ce{NH3}$ at 300 K read lower pressure than the ideal gas law predicts?',
       widget,
       table: gasTable({
-        pieces: answerCards(COLD_CARDS, { x: 84, y: 44 }),
+        pieces: ch.pieces,
         fixtures: [r],
-        zones: { slots: [{ id: 'answer', label: 'Why cold NH₃ reads low', at: { x: 96, y: 24 }, size: { w: 38, h: 12 } }] }
-      }),
+        zones: { slots: [ch.slot] }
+      }, { w: 126, h: 82 }),
       foes: COMPRESSOR_FOE,
       encounter: {
         species: 'the compressor',
@@ -296,16 +297,16 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 5 */
   (() => {
-    const p = pinhole(PIN, { x: 56, y: 31 }, {
+    const p = pinhole(PIN, { x: 42, y: 32 }, {
       chambers: [{ id: 'a', label: 'REFERENCE', pick: 'ref' }, { id: 'b', gas: SEAL, label: 'SEAL B', sealed: true }],
-      picks: { ref: { gases: SEAL_GASES, label: 'Gas', start: 1 } }, times: [0, 1, 2, 3, 4, 5, 6, 7, 8], timeStart: 1, showHalf: true, record: false, w: 80
+      picks: { ref: { gases: SEAL_GASES, label: 'Gas', start: 1 } }, times: [0, 1, 2, 3, 4, 5, 6, 7, 8], timeStart: 1, showHalf: true, record: false, w: 80, chamberH: 16
     });
     return {
       id: 'phase5',
       title: 'Phase 5 · The Seals',
       prompt: 'Which reference gas matches SEAL B\'s half-empty time (8.07 s)?',
       widget,
-      table: gasTable({ fixtures: [p] }),
+      table: gasTable({ fixtures: [p] }, { w: 108, h: 64 }),
       foes: COMPRESSOR_FOE,
       encounter: {
         species: 'the compressor',

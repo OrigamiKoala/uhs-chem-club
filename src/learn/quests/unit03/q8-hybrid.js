@@ -83,7 +83,7 @@ const carbon = (atom, at, ids, o = {}) => [
   orb(ids[3], 'p', atom, { x: at.x + 14, y: at.y + 12 }, { e: o.pzE ?? 0, axis: 'z', label: 'pz' })
 ];
 
-const RAIL_Y = 54;
+const RAIL_Y = 62;
 
 /**
  * The two carbons of ethene, each ONE atom: a nucleus with its three sp2 lobes (one toward the other carbon, two toward hydrogens) and
@@ -94,8 +94,8 @@ const SEAT_R = 14;
 const APART = 24;
 function ethene() {
   const atoms = [
-    { id: 'c1', name: 'Carbon 1', at: { x: 40, y: 32 }, to: 'c2', toward: 0, k: 'a' },
-    { id: 'c2', name: 'Carbon 2', at: { x: 112, y: 32 }, to: 'c1', toward: Math.PI, k: 'b' }
+    { id: 'c1', name: 'Carbon 1', at: { x: 34, y: 36 }, to: 'c2', toward: 0, k: 'a' },
+    { id: 'c2', name: 'Carbon 2', at: { x: 90, y: 36 }, to: 'c1', toward: Math.PI, k: 'b' }
   ];
   const out = [];
   for (const c of atoms) {
@@ -120,6 +120,7 @@ export const STAGES = [
     briefing: { speaker: SPEAKER, parts: [{ title: 'Orbitals', see: 'orbital-shapes', body: 'An orbital is the region round a nucleus where an electron is likely to be found, and it holds at most two electrons. An s orbital is a sphere; a p orbital has two lobes on opposite sides of the nucleus.' }, { title: 'Carbon', body: 'Carbon\'s four valence electrons sit as a pair in its 2s orbital and one each in two of its three 2p orbitals. A covalent bond forms when two orbitals, each holding one electron, overlap.' }], body: 'Carbon\'s four valence electrons sit as a pair in its 2s orbital and one each in two of its three 2p orbitals. A covalent bond forms when two orbitals, each holding one electron, overlap.' },
     prompt: 'How many hydrogen atoms can carbon bond with using its unmixed s and p orbitals?',
     cards: GUESSES,
+    preview: 'c-orbitals',
     hints: [
       'Read all three predictions before you pick one.',
       'Count how many of carbon\'s orbitals hold exactly one electron.',
@@ -139,12 +140,14 @@ export const STAGES = [
     },
     widget: { type: 'table', label: 'The bench' },
     table: domainTable({
+      bounds: { w: 118, h: 70 },
+      layout: 'as-drawn',
       pieces: [
-        ...carbon('c', { x: 36, y: 32 }, ['cs', 'cpx', 'cpy', 'cpz']),
-        ...[1, 2, 3, 4].map(i => orb(`h${i}`, 's', `h${i}`, { x: 98, y: 12 + (i - 1) * 14 }, { e: 1, label: 'H' })),
-        molCard('ref', 'CH4', { x: 132, y: 30 }, { show: ['arms'] })
+        ...carbon('c', { x: 35, y: 35 }, ['cs', 'cpx', 'cpy', 'cpz']),
+        ...[1, 2, 3, 4].map(i => orb(`h${i}`, 's', `h${i}`, { x: 78, y: 12 + (i - 1) * 15 }, { e: 1, label: 'H' })),
+        molCard('ref', 'CH4', { x: 103, y: 35 }, { show: ['arms'] })
       ],
-      fixtures: [plate('carbon', 'Carbon', { x: 36, y: 32 }, { w: 64, h: 56 })]
+      fixtures: [plate('carbon', 'Carbon', { x: 35, y: 35 }, { w: 64, h: 64 })]
     }),
     hints: [
       'Drag a hydrogen atom onto one of carbon\'s orbitals; each orbital shows how many electrons it holds.',
@@ -170,17 +173,19 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 3 */
   (() => {
-    const mx = mixbowl('mx', { x: 50, y: 22 }, { hub: 'C' });
+    const mx = mixbowl('mx', { x: 49, y: 27 }, { hub: 'C', size: { w: 92, h: 48 }, bowlH: 30 });
     return {
       title: 'Four Hybrids',
       briefing: { speaker: SPEAKER, body: 'An atom\'s orbitals can mix into the same number of identical new orbitals, called hybrid orbitals. The mixer tray mixes whatever orbitals you put in it.' },
       prompt: 'How many of carbon\'s orbitals must mix to make four identical orbitals for $\\ce{CH4}$?',
       widget: { type: 'table', label: 'The bench' },
       table: domainTable({
+        bounds: { w: 124, h: 72 },
+        layout: 'as-drawn',
         pieces: [
-          orb('os', 's', 'c', { x: 14, y: RAIL_Y }, { e: 2, label: 's' }), orb('opx', 'p', 'c', { x: 34, y: RAIL_Y }, { e: 1, axis: 'x', label: 'px' }),
-          orb('opy', 'p', 'c', { x: 54, y: RAIL_Y }, { e: 1, axis: 'y', label: 'py' }), orb('opz', 'p', 'c', { x: 74, y: RAIL_Y }, { e: 0, axis: 'z', label: 'pz' }),
-          molCard('ref', 'CH4', { x: 126, y: 24 }, { show: ['arms'] })
+          orb('os', 's', 'c', { x: 16, y: RAIL_Y }, { e: 2, label: 's' }), orb('opx', 'p', 'c', { x: 38, y: RAIL_Y }, { e: 1, axis: 'x', label: 'px' }),
+          orb('opy', 'p', 'c', { x: 60, y: RAIL_Y }, { e: 1, axis: 'y', label: 'py' }), orb('opz', 'p', 'c', { x: 82, y: RAIL_Y }, { e: 0, axis: 'z', label: 'pz' }),
+          molCard('ref', 'CH4', { x: 110, y: 36 }, { show: ['arms'] })
         ],
         zones: { containers: [mx.bowl] },
         fixtures: [mx.fixture]
@@ -214,8 +219,10 @@ export const STAGES = [
     prompt: 'Ethene ($\\ce{C2H4}$) has a $\\ce{C=C}$ double bond: which orbitals overlap to form each of its two bonds?',
     widget: { type: 'table', label: 'The bench' },
     table: domainTable({
+      bounds: { w: 124, h: 72 },
+      layout: 'as-drawn',
       pieces: ethene(),
-      fixtures: [plate('bench', 'C₂H₄', { x: 76, y: 32 }, { w: 146, h: 60 })]
+      fixtures: [plate('bench', 'C₂H₄', { x: 62, y: 36 }, { w: 118, h: 66 })]
     }),
     hints: [
       'Each carbon has three flat hybrid orbitals and one upright p orbital; drag an orbital from one carbon onto an orbital of the other.',
@@ -246,6 +253,7 @@ export const STAGES = [
     title: 'Which Bond Turns',
     prompt: 'Which bond lets one end of the molecule rotate freely: ethane\'s single bond, ethene\'s double bond, both, or neither?',
     cards: TWIST_GUESSES,
+    preview: 'c2-twist',
     hints: [
       'Read all three predictions before you pick one.',
       'Picture what twisting does to a head-on overlap versus a side-by-side overlap of two p orbitals.',
@@ -265,7 +273,9 @@ export const STAGES = [
     },
     widget: { type: 'table', label: 'The bench' },
     table: domainTable({
-      fixtures: [twist('tw1', { x: 37, y: 32 }, 'single', { label: 'C₂H₆', size: { w: 62, h: 50 } }), twist('tw2', { x: 105, y: 32 }, 'double', { label: 'C₂H₄', size: { w: 62, h: 50 } })]
+      bounds: { w: 126, h: 74 },
+      layout: 'as-drawn',
+      fixtures: [twist('tw1', { x: 32, y: 35 }, 'single', { label: 'C₂H₆', size: { w: 58, h: 62 } }), twist('tw2', { x: 92, y: 35 }, 'double', { label: 'C₂H₄', size: { w: 58, h: 62 } })]
     }),
     hints: [
       'Drag the "Far End" dial on each molecule to rotate the far carbon and its attached atoms.',
@@ -300,8 +310,10 @@ export const STAGES = [
     prompt: 'How many pi bonds are in hydrogen cyanide, H–C≡N?',
     widget: { type: 'table', label: 'The bench' },
     table: domainTable({
-      pieces: [molCard('hcn', 'HCN', { x: 34, y: 34 }, { extra: { orbitals: 'hcn-triple' } })],
-      fixtures: [marker('pi', { x: 100, y: 32 }, { label: 'Pi bonds', max: 12 })]
+      bounds: { w: 78, h: 48 },
+      layout: 'as-drawn',
+      pieces: [molCard('hcn', 'HCN', { x: 39, y: 14 }, { extra: { orbitals: 'hcn-triple' } })],
+      fixtures: [marker('pi', { x: 39, y: 37 }, { label: 'Pi bonds', max: 12, size: { w: 66, h: 18 } })]
     }),
     hints: [
       'The card shows the bonds as lines between the atoms; set your answer on the dial.',
@@ -326,16 +338,18 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 8 */
   (() => {
-    const mx = mixbowl('mx', { x: 50, y: 22 }, { hub: 'B' });
+    const mx = mixbowl('mx', { x: 49, y: 27 }, { hub: 'B', size: { w: 92, h: 48 }, bowlH: 30 });
     return {
       title: 'Three Hybrids',
       prompt: 'How many of boron\'s orbitals must mix to give one hybrid orbital for each bond in $\\ce{BF3}$?',
       widget: { type: 'table', label: 'The bench' },
       table: domainTable({
+        bounds: { w: 124, h: 72 },
+        layout: 'as-drawn',
         pieces: [
-          orb('os', 's', 'b', { x: 14, y: RAIL_Y }, { e: 1, label: 's' }), orb('opx', 'p', 'b', { x: 34, y: RAIL_Y }, { e: 1, axis: 'x', label: 'px' }),
-          orb('opy', 'p', 'b', { x: 54, y: RAIL_Y }, { e: 1, axis: 'y', label: 'py' }), orb('opz', 'p', 'b', { x: 74, y: RAIL_Y }, { e: 0, axis: 'z', label: 'pz' }),
-          molCard('ref', 'BF3', { x: 126, y: 24 }, { show: ['arms'] })
+          orb('os', 's', 'b', { x: 16, y: RAIL_Y }, { e: 1, label: 's' }), orb('opx', 'p', 'b', { x: 38, y: RAIL_Y }, { e: 1, axis: 'x', label: 'px' }),
+          orb('opy', 'p', 'b', { x: 60, y: RAIL_Y }, { e: 1, axis: 'y', label: 'py' }), orb('opz', 'p', 'b', { x: 82, y: RAIL_Y }, { e: 0, axis: 'z', label: 'pz' }),
+          molCard('ref', 'BF3', { x: 110, y: 36 }, { show: ['arms'] })
         ],
         zones: { containers: [mx.bowl] },
         fixtures: [mx.fixture]
@@ -364,15 +378,17 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 9 */
   (() => {
-    const mx = mixbowl('mx', { x: 50, y: 22 }, { hub: 'C' });
+    const mx = mixbowl('mx', { x: 49, y: 27 }, { hub: 'C', size: { w: 92, h: 48 }, bowlH: 30 });
     return {
       title: 'Two Hybrids',
       prompt: 'How many of carbon\'s orbitals must mix to give one hybrid orbital for each oxygen in $\\ce{CO2}$?',
       widget: { type: 'table', label: 'The bench' },
       table: domainTable({
+        bounds: { w: 124, h: 72 },
+        layout: 'as-drawn',
         pieces: [
-          ...carbon('c', { x: 0, y: 0 }, ['os', 'opx', 'opy', 'opz']).map((p, i) => ({ ...p, at: { x: 14 + i * 20, y: RAIL_Y } })),
-          molCard('ref', 'CO2', { x: 126, y: 24 }, { show: ['arms'] })
+          ...carbon('c', { x: 0, y: 0 }, ['os', 'opx', 'opy', 'opz']).map((p, i) => ({ ...p, at: { x: 16 + i * 22, y: RAIL_Y } })),
+          molCard('ref', 'CO2', { x: 110, y: 36 }, { show: ['arms'] })
         ],
         zones: { containers: [mx.bowl] },
         fixtures: [mx.fixture]

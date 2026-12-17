@@ -12,8 +12,8 @@
  */
 
 import { createRunner, stateFromScript, entryNumber } from '../../engine/stagerunner.js';
-import { gasTable, rig, rigAt, cylRead } from '../../table/kits/gas.js';
-import { widget, put, dial, cardIn, predictStage, cardColumn, typed } from './_shared.js';
+import { gasTable, rig, tank, rigAt, cylRead } from '../../table/kits/gas.js';
+import { widget, put, dial, cardIn, predictStage, choiceColumn, typed } from './_shared.js';
 
 export const meta = { stageCount: 6 };
 
@@ -80,6 +80,7 @@ export const STAGES = [
     title: 'Temperature and Volume',
     prompt: 'When a gas under a free piston warms from 20 °C to 40 °C, how much larger does its volume get?',
     items: ROOM_GUESSES,
+    props: [tank('sample', 'Gas', { x: 0, y: 0 }, { gas: 'He', n: 1, V: 24, T: T20, noGauge: true, fixed: true })],
     hints: [
       'Convert 20 °C and 40 °C to kelvin before picking a card.',
       'A free piston moves until the gas inside has the same pressure as the air outside.',
@@ -95,16 +96,16 @@ export const STAGES = [
   /* ---------------------------------------------------------------- 2 */
   (() => {
     const base = { gas: 'He', n: 1, hold: 'P', V: 24, T: T20, P0: P_ATM };
-    const a = rig('ra', { x: 45, y: 28 }, { cyls: [{ id: 'a', label: 'Cylinder A', ...base }], vmax: 60, compact: true, w: 40, show: { gauge: false, amount: false, kelvin: true } });
-    const b = rig('rb', { x: 105, y: 28 }, {
-      cyls: [{ id: 'a', label: 'Cylinder B', ...base }], temps: DOUBLE_TEMPS, tempList: 'K', tempStart: 1, vmax: 60, compact: true, w: 40, show: { gauge: false, amount: false, kelvin: true }
+    const a = rig('ra', { x: 25, y: 25 }, { cyls: [{ id: 'a', label: 'Cylinder A', ...base }], vmax: 60, compact: true, w: 44, h: 46, show: { gauge: false, temperature: false, amount: false, kelvin: true } });
+    const b = rig('rb', { x: 73, y: 25 }, {
+      cyls: [{ id: 'a', label: 'Cylinder B', ...base }], temps: DOUBLE_TEMPS, tempList: 'K', tempStart: 1, vmax: 60, compact: true, w: 44, h: 46, show: { gauge: false, temperature: false, amount: false, kelvin: true }
     });
     return {
       title: 'Doubling the Volume',
       prompt: 'By what factor should kelvin temperature increase so volume doubles?',
       entry: { id: 'ans', label: 'Temperature factor', unit: '×' },
       widget,
-      table: gasTable({ fixtures: [a, b] }),
+      table: gasTable({ fixtures: [a, b] }, { w: 98, h: 56 }),
       hints: [
         'Turn Cylinder B\'s Heater dial until its volume is twice Cylinder A\'s.',
         'Compare Cylinder B\'s kelvin temperature at double volume with Cylinder A\'s 300 K.',
@@ -130,8 +131,8 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 3 */
   (() => {
-    const r = rig(RIG, { x: 75, y: 31 }, {
-      cyls: [{ id: 'a', label: 'Cylinder', gas: 'He', n: 1, hold: 'P', V: 24, T: T20, P0: P_ATM }], temps: REACH_TEMPS, tempList: 'K', tempStart: 1, vmax: 60, w: 76,
+    const r = rig(RIG, { x: 45, y: 26 }, {
+      cyls: [{ id: 'a', label: 'Cylinder', gas: 'He', n: 1, hold: 'P', V: 24, T: T20, P0: P_ATM }], temps: REACH_TEMPS, tempList: 'K', tempStart: 1, vmax: 60, w: 84, h: 48,
       show: { gauge: false, amount: false, kelvin: true }, label: 'Cylinder'
     });
     return {
@@ -143,7 +144,7 @@ export const STAGES = [
       prompt: 'What volume would this gas fill at 327 °C?',
       entry: { id: 'ans', label: 'Volume at 327 °C', unit: 'L' },
       widget,
-      table: gasTable({ fixtures: [r] }),
+      table: gasTable({ fixtures: [r] }, { w: 90, h: 56 }),
       hints: [
         'Convert 327 °C to kelvin first using $\\text{K} = {}^\\circ\\text{C} + 273$.',
         'Check that volume divided by kelvin temperature stays constant at every Heater setting.',
@@ -172,6 +173,7 @@ export const STAGES = [
     title: 'Temperature and Pressure',
     prompt: 'When a rigid sealed tank cools from 293 K to 243 K, what happens to its pressure?',
     items: TANK_GUESSES,
+    props: [tank('sample', 'Sealed tank', { x: 0, y: 0 }, { gas: 'N2', n: 1, V: 10, T: 293, noGauge: true, fixed: true })],
     hints: [
       'Think about how cooling affects particle speed inside a rigid tank that cannot shrink.',
       'With volume fixed, slower particles hit the tank walls less often and less hard.',
@@ -186,20 +188,21 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 5 */
   (() => {
-    const r = rig(RIG, { x: 36, y: 27 }, {
-      cyls: [{ id: 'a', label: 'Sealed tank', gas: 'N2', n: 1, hold: 'V', V: 10, T: T20 }], temps: COOL_TEMPS, tempList: 'K', tempStart: 4, vmax: 10,
-      show: { amount: false, volume: false, kelvin: true, hits: true, push: true }, label: 'Sealed tank'
+    const r = rig(RIG, { x: 39, y: 31 }, {
+      cyls: [{ id: 'a', label: 'Sealed tank', gas: 'N2', n: 1, hold: 'V', V: 10, T: T20 }], temps: COOL_TEMPS, tempList: 'K', tempStart: 4, vmax: 10, w: 74, h: 50,
+      show: { amount: false, volume: false, temperature: false, kelvin: true, hits: true, push: true }, label: 'Sealed tank'
     });
+    const ch = choiceColumn(TANK_GUESSES, { x: 96, slotId: 'show', slotLabel: 'What the pressure did' });
     return {
       title: 'Pressure in the Cold',
       choice: { slot: 'show', options: ['same', 'sixth', 'half'] },
       prompt: 'By about what fraction does the sealed tank\'s pressure drop when cooled from 293 K to 243 K?',
       widget,
       table: gasTable({
-        pieces: cardColumn(TANK_GUESSES, { x: 0 }).map((c, i) => ({ ...c, at: i < 2 ? { x: 92 + i * 38, y: 44.5 } : { x: 111, y: 57.5 } })),
+        pieces: ch.pieces,
         fixtures: [r],
-        zones: { slots: [{ id: 'show', label: 'What the pressure did', at: { x: 111, y: 27 }, size: { w: 38, h: 12 } }] }
-      }),
+        zones: { slots: [ch.slot] }
+      }, { w: 116, h: 64 }),
       hints: [
         'Turn the Heater dial to 243 K and compare the pressure with the starting reading at 293 K.',
         'Find how many kPa the pressure dropped and compare that drop with the starting 244 kPa.',
@@ -226,11 +229,11 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 6 */
   (() => {
-    const r = rig(RIG, { x: 75, y: 31 }, {
+    const r = rig(RIG, { x: 46, y: 28 }, {
       cyls: [{ id: 'a', label: 'Cylinder', gas: 'He', n: 0.24056, hold: 'dial', V: 6, T: 300 }],
       volumes: [6, 4, 3, 2], volumeStart: 1,
       temps: [300, 450, 600, 900], tempList: 'K', tempStart: 1,
-      vmax: 8, w: 76, show: { amount: false, kelvin: true }, label: 'Cylinder'
+      vmax: 8, w: 86, h: 52, show: { amount: false, temperature: false, kelvin: true }, label: 'Cylinder'
     });
     return {
       title: 'Two Changes at Once',
@@ -241,7 +244,7 @@ export const STAGES = [
       prompt: 'By what factor is pressure multiplied when volume is cut to a third and temperature rises from 300 K to 900 K?',
       entry: { id: 'ans', label: 'Pressure factor', unit: '×' },
       widget,
-      table: gasTable({ fixtures: [r] }),
+      table: gasTable({ fixtures: [r] }, { w: 92, h: 60 }),
       hints: [
         'Use the Piston and Heater dials to set 2 L and 900 K and compare with the starting 100 kPa pressure.',
         'Find what factor cutting volume to a third multiplies pressure by, and what factor heating from 300 K to 900 K multiplies it by.',

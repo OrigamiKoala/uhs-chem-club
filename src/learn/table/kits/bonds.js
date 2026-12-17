@@ -534,9 +534,9 @@ function paintSlab(ctx, p, state, o) {
     ctx.stroke();
   }
   const size = Math.max(6, Math.round(h * 0.12));
-  fitted(ctx, p.label, x0 + 3, y0 + h * 0.86, w * 0.5, { size, weight: 700, align: 'left', color: PLATE_COLORS.text });
-  const status = v.molten ? 'MOLTEN' : v.blow ? BLOW_WORD[v.blow] : 'SOLID';
-  fitted(ctx, status, x0 + w - 3, y0 + h * 0.86, w * 0.5, { size, align: 'right', color: v.molten ? AMBER : PLATE_COLORS.dust });
+  const status = v.molten ? 'MOLTEN' : v.blow ? BLOW_WORD[v.blow] : '';
+  fitted(ctx, p.label, x0 + 3, y0 + h * 0.86, status ? w * 0.5 : w - 6, { size, weight: 700, align: 'left', color: PLATE_COLORS.text });
+  if (status) fitted(ctx, status, x0 + w - 3, y0 + h * 0.86, w * 0.5, { size, align: 'right', color: v.molten ? AMBER : PLATE_COLORS.dust });
 }
 
 const SALT_TINT = sym => TINTS[{ Na: 'pale', K: 'pale', Mg: 'bone', F: 'sand', Cl: 'sand', O: 'rust' }[sym] || 'bone'];
@@ -737,8 +737,19 @@ function paintGuess(ctx, p, state, o) {
   });
 }
 
+const PREVIEW_RECT = { hw: 33, hh: 21 };
+
+function paintPreviewPiece(ctx, p, state, o) {
+  const hw = PREVIEW_RECT.hw * o.sc;
+  const hh = PREVIEW_RECT.hh * o.sc;
+  const x0 = o.x - hw;
+  const y0 = o.y - hh;
+  frame(ctx, x0, y0, hw * 2, hh * 2, '#1f1c17', o.lit);
+  paintPreview(ctx, p, state, { x0, y0, x1: o.x + hw, y1: o.y + hh, sc: o.sc });
+}
+
 const PAINTERS = {
-  slab: paintSlab, salt: paintSalt, pairtag: paintPairTag, leads: paintLeads, hammer: paintBlockTool, tongs: paintBlockTool, guess: paintGuess
+  slab: paintSlab, salt: paintSalt, pairtag: paintPairTag, leads: paintLeads, hammer: paintBlockTool, tongs: paintBlockTool, guess: paintGuess, preview: paintPreviewPiece
 };
 
 function paintPiece(ctx, p, state, o) {
@@ -763,6 +774,7 @@ function paintPiece(ctx, p, state, o) {
 function printed(p, state) {
   // A guess card prints its wording across lines (unless it is a textless 3D model prediction card).
   if (p.kind === 'guess') return p.props?.model3d ? '' : String(p.props.lines?.[0] || p.label);
+  if (p.kind === 'preview') return '';
   if (PAINTERS[p.kind]) return String(p.label);
   return ATOMS_KIT.printed(p, state);
 }
@@ -775,6 +787,7 @@ function faceKey(p, state) {
     }
     case 'salt': return `${p.label}|${saltView(p, state).molten ? 1 : 0}`;
     case 'pairtag': return p.label;
+    case 'preview': return String(p.props.kind || '');
     case 'leads': {
       const slabId = p.joinedTo.find(id => state.pieces[id]?.kind === 'slab');
       const v = slabId ? slabView(state.pieces[slabId], state) : null;
@@ -924,24 +937,11 @@ function paintLattice(ctx, f, state, b) {
     c2 = AMBER;
   } else if (g.like > 0) {
     l1 = `${g.like} like charges touch`;
-    l2 = 'Like charges repel: alternate charges';
-    c1 = AMBER;
-    c2 = PLATE_COLORS.dust;
-  } else if (g.filled === g.total) {
-    l1 = 'Each ion touches only opposite charges';
-    l2 = 'Press "Slide a Layer"';
-    c1 = AMBER;
-    c2 = PLATE_COLORS.dust;
-  } else if (g.filled > 0) {
-    l1 = `${g.filled} of ${g.total} ions placed`;
     l2 = 'Alternate positive and negative charges';
-    c1 = PLATE_COLORS.dust;
-    c2 = PLATE_COLORS.dim;
+    c1 = AMBER;
+    c2 = PLATE_COLORS.dust;
   } else {
-    l1 = '0 of 12 ions placed';
-    l2 = 'Pack alternating charges into grid';
-    c1 = PLATE_COLORS.dust;
-    c2 = PLATE_COLORS.dim;
+    return;
   }
 
   plateText(ctx, l1, b.x0 + 1.5 * sc, b.y0 + 5.8 * sc, { size, weight: 700, color: c1 });
@@ -1009,9 +1009,6 @@ function paintWells(ctx, f, state, b) {
   }
   plateText(ctx, 'Distance between atoms (pm)', b.X(P.x0) + 2, b.Y(P.y1) + size * 2.3, { size, color: PLATE_COLORS.dim });
   plateText(ctx, 'Potential energy (kJ/mol)', b.X(P.x0) + 4, b.Y(P.y0) + size * 1.1, { size, color: PLATE_COLORS.dust });
-  if (read.rows.length === 1) {
-    plateText(ctx, '0 = atoms apart', b.X(P.x1) - 4, Y(0) - size * 0.65, { size: Math.max(6, Math.round(size * 0.85)), align: 'right', color: PLATE_COLORS.dim });
-  }
 
   // The curves, over the stretch each hand has passed through.
   const multi = read.rows.length > 1;
@@ -1151,11 +1148,175 @@ function fixtureTrackAll(f) {
 }
 const fixtureTrack = f => fixtureTrackAll(f)[0];
 
+/** Static visual subject for a predict stage (non-runnable, no dials, element symbols only). */
+function paintPreview(ctx, f, _state, b) {
+  const { x0, y0, x1, y1, sc } = b;
+  const w = x1 - x0; const h = y1 - y0;
+  const cx = (x0 + x1) / 2; const cy = (y0 + y1) / 2;
+  const kind = f.props.kind;
+  const atom = (x, y, r, sym, tintKey = 'pale', q = '') => {
+    const t = TINTS[tintKey] || TINTS.pale;
+    disc(ctx, x, y, r, t);
+    plateText(ctx, sym, x, y + r * 0.04, { size: Math.max(8, Math.round(r * 0.95)), weight: 700, align: 'center', base: 'middle', color: '#16140f' });
+    if (q) plateText(ctx, q, x + r * 0.85, y - r * 0.75, { size: Math.max(7, Math.round(r * 0.65)), weight: 700, align: 'center', base: 'middle', color: AMBER });
+  };
+  const bond = (ax, ay, bx, by, order = 1, col = PLATE_COLORS.dust) => {
+    const dx = bx - ax; const dy = by - ay;
+    const len = Math.hypot(dx, dy) || 1;
+    const nx = -dy / len; const ny = dx / len;
+    const sep = Math.max(2.5, 0.95 * sc);
+    const offs = order === 1 ? [0] : order === 2 ? [-sep * 0.65, sep * 0.65] : [-sep, 0, sep];
+    ctx.strokeStyle = col;
+    ctx.lineWidth = Math.max(1.8, 0.45 * sc);
+    for (const o of offs) {
+      ctx.beginPath();
+      ctx.moveTo(ax + nx * o, ay + ny * o);
+      ctx.lineTo(bx + nx * o, by + ny * o);
+      ctx.stroke();
+    }
+  };
+  const arrow = (ax, ay, bx, by, col = AMBER) => {
+    ctx.strokeStyle = col;
+    ctx.lineWidth = Math.max(1.5, 0.35 * sc);
+    ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(bx, by); ctx.stroke();
+    const ang = Math.atan2(by - ay, bx - ax);
+    const head = Math.max(4, 1.4 * sc);
+    ctx.beginPath();
+    ctx.moveTo(bx, by);
+    ctx.lineTo(bx - head * Math.cos(ang - 0.5), by - head * Math.sin(ang - 0.5));
+    ctx.moveTo(bx, by);
+    ctx.lineTo(bx - head * Math.cos(ang + 0.5), by - head * Math.sin(ang + 0.5));
+    ctx.stroke();
+  };
+
+  if (kind === 'atoms') {
+    const r = Math.min(w, h) * 0.19;
+    atom(cx - w * 0.24, cy, r, 'H', 'pale');
+    atom(cx + w * 0.24, cy, r, 'H', 'pale');
+    arrow(cx - w * 0.11, cy, cx - w * 0.03, cy);
+    arrow(cx + w * 0.11, cy, cx + w * 0.03, cy);
+  } else if (kind === 'salt-lamp') {
+    const gw = w * 0.52; const gh = h * 0.58;
+    const gx0 = x0 + w * 0.08; const gy0 = cy - gh / 2;
+    ctx.fillStyle = '#1b1814';
+    ctx.strokeStyle = PLATE_COLORS.steel;
+    ctx.lineWidth = 1.5;
+    ctx.fillRect(gx0, gy0, gw, gh);
+    ctx.strokeRect(gx0, gy0, gw, gh);
+    const r = Math.min(gw / 8, gh / 6) * 0.78;
+    for (let row = 0; row < 3; row++) {
+      for (let col = 0; col < 4; col++) {
+        const isNa = (row + col) % 2 === 0;
+        const ix = gx0 + (col + 0.5) * (gw / 4);
+        const iy = gy0 + (row + 0.5) * (gh / 3);
+        atom(ix, iy, r, isNa ? 'Na' : 'Cl', isNa ? 'pale' : 'sand', isNa ? '+' : '−');
+      }
+    }
+    const lx = x0 + w * 0.78; const ly = cy;
+    const lr = Math.min(w, h) * 0.15;
+    ctx.strokeStyle = PLATE_COLORS.steel;
+    ctx.lineWidth = Math.max(1.5, 0.35 * sc);
+    ctx.beginPath();
+    ctx.moveTo(gx0 + gw, gy0 + gh * 0.25); ctx.lineTo(lx, gy0 + gh * 0.25); ctx.lineTo(lx, ly - lr);
+    ctx.moveTo(gx0 + gw, gy0 + gh * 0.75); ctx.lineTo(lx, gy0 + gh * 0.75); ctx.lineTo(lx, ly + lr);
+    ctx.stroke();
+    ctx.fillStyle = '#24201a';
+    ctx.beginPath(); ctx.arc(lx, ly, lr, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    plateText(ctx, '?', lx, ly + 1, { size: Math.max(10, Math.round(lr * 1.1)), weight: 700, align: 'center', base: 'middle', color: AMBER });
+  } else if (kind === 'cc-bonds') {
+    const r = Math.min(w, h) * 0.14;
+    const y1r = cy - h * 0.2; const y2r = cy + h * 0.2;
+    bond(cx - w * 0.22, y1r, cx + w * 0.22, y1r, 1);
+    atom(cx - w * 0.22, y1r, r, 'C', 'bone');
+    atom(cx + w * 0.22, y1r, r, 'C', 'bone');
+    bond(cx - w * 0.22, y2r, cx + w * 0.22, y2r, 3, AMBER);
+    atom(cx - w * 0.22, y2r, r, 'C', 'bone');
+    atom(cx + w * 0.22, y2r, r, 'C', 'bone');
+  } else if (kind === 'co2-atoms') {
+    const r = Math.min(w, h) * 0.16;
+    atom(cx - w * 0.28, cy, r, 'O', 'rust');
+    atom(cx, cy, r, 'C', 'bone');
+    atom(cx + w * 0.28, cy, r, 'O', 'rust');
+  } else if (kind === 'o3-lewis') {
+    const r = Math.min(w, h) * 0.16;
+    const ax = cx - w * 0.26; const ay = cy + h * 0.16;
+    const mx = cx; const my = cy - h * 0.16;
+    const bx = cx + w * 0.26; const by = cy + h * 0.16;
+    bond(ax, ay, mx, my, 2, AMBER);
+    bond(mx, my, bx, by, 1, PLATE_COLORS.dust);
+    atom(ax, ay, r, 'O', 'rust');
+    atom(mx, my, r, 'O', 'rust');
+    atom(bx, by, r, 'O', 'rust');
+  } else if (kind === 'co2-field') {
+    const barW = w * 0.08; const pad = w * 0.07; const bh = h * 0.72;
+    const by0 = cy - bh / 2;
+    for (const [bx, s] of [[x0 + pad, '+'], [x1 - pad - barW, '−']]) {
+      ctx.fillStyle = '#1b1814';
+      ctx.strokeStyle = PLATE_COLORS.steel;
+      ctx.lineWidth = 1.5;
+      ctx.fillRect(bx, by0, barW, bh);
+      ctx.strokeRect(bx, by0, barW, bh);
+      plateText(ctx, s, bx + barW / 2, by0 + bh * 0.14, { size: Math.max(9, Math.round(barW * 0.7)), weight: 700, align: 'center', base: 'middle', color: PLATE_COLORS.dust });
+    }
+    const r = Math.min(w, h) * 0.13;
+    bond(cx - w * 0.2, cy, cx, cy, 2);
+    bond(cx, cy, cx + w * 0.2, cy, 2);
+    atom(cx - w * 0.2, cy, r, 'O', 'rust');
+    atom(cx, cy, r, 'C', 'bone');
+    atom(cx + w * 0.2, cy, r, 'O', 'rust');
+  } else if (kind === 'c-orbitals') {
+    const r = Math.min(w, h) * 0.11;
+    const xs = [-0.3, -0.1, 0.1, 0.3].map(u => cx + w * u);
+    const names = ['2s', '2p', '2p', '2p'];
+    const eCount = [2, 1, 1, 0];
+    xs.forEach((x, i) => {
+      ctx.strokeStyle = PLATE_COLORS.steel;
+      ctx.lineWidth = 1.5;
+      ctx.fillStyle = '#1d1a15';
+      ctx.fillRect(x - r, cy - r, r * 2, r * 2);
+      ctx.strokeRect(x - r, cy - r, r * 2, r * 2);
+      if (eCount[i] >= 1) arrow(x - (eCount[i] === 2 ? r * 0.35 : 0), cy + r * 0.55, x - (eCount[i] === 2 ? r * 0.35 : 0), cy - r * 0.55, AMBER);
+      if (eCount[i] === 2) arrow(x + r * 0.35, cy - r * 0.55, x + r * 0.35, cy + r * 0.55, AMBER);
+      plateText(ctx, names[i], x, cy + r * 1.55, { size: Math.max(8, Math.round(r * 0.75)), weight: 700, align: 'center', base: 'middle', color: PLATE_COLORS.dust });
+    });
+    plateText(ctx, 'C', cx, cy - r * 1.65, { size: Math.max(10, Math.round(r * 1.0)), weight: 700, align: 'center', base: 'middle', color: PLATE_COLORS.text });
+  } else if (kind === 'c2-twist') {
+    const r = Math.min(w, h) * 0.12;
+    const y1r = cy - h * 0.2; const y2r = cy + h * 0.2;
+    bond(cx - w * 0.16, y1r, cx + w * 0.16, y1r, 1);
+    atom(cx - w * 0.16, y1r, r, 'C', 'bone');
+    atom(cx + w * 0.16, y1r, r, 'C', 'bone');
+    plateText(ctx, 'C₂H₆', x0 + w * 0.14, y1r, { size: Math.max(8, Math.round(r * 0.8)), weight: 700, align: 'center', base: 'middle', color: PLATE_COLORS.dust });
+    bond(cx - w * 0.16, y2r, cx + w * 0.16, y2r, 2, AMBER);
+    atom(cx - w * 0.16, y2r, r, 'C', 'bone');
+    atom(cx + w * 0.16, y2r, r, 'C', 'bone');
+    plateText(ctx, 'C₂H₄', x0 + w * 0.14, y2r, { size: Math.max(8, Math.round(r * 0.8)), weight: 700, align: 'center', base: 'middle', color: PLATE_COLORS.dust });
+  } else if (kind === 'o2-magnet') {
+    const r = Math.min(w, h) * 0.15;
+    bond(cx - w * 0.27, cy, cx - w * 0.09, cy, 2);
+    atom(cx - w * 0.27, cy, r, 'O', 'rust');
+    atom(cx - w * 0.09, cy, r, 'O', 'rust');
+    // Horseshoe magnet on the right
+    const mx = cx + w * 0.22; const mr = Math.min(w, h) * 0.2;
+    ctx.strokeStyle = '#c45b47';
+    ctx.lineWidth = Math.max(4, mr * 0.36);
+    ctx.beginPath();
+    ctx.arc(mx, cy, mr, -Math.PI / 2, Math.PI / 2, false);
+    ctx.moveTo(mx, cy - mr); ctx.lineTo(mx - mr * 0.7, cy - mr);
+    ctx.moveTo(mx, cy + mr); ctx.lineTo(mx - mr * 0.7, cy + mr);
+    ctx.stroke();
+    ctx.fillStyle = PLATE_COLORS.dust;
+    ctx.fillRect(mx - mr * 0.95, cy - mr * 1.18, mr * 0.35, mr * 0.36);
+    ctx.fillRect(mx - mr * 0.95, cy + mr * 0.82, mr * 0.35, mr * 0.36);
+  }
+}
+
 /** One dispatcher for every fixture this kit paints. */
 function paintFixture(ctx, f, state, b) {
   if (f.kind === 'hotplate') paintHotplate(ctx, f, state, b);
   else if (f.kind === 'lattice') paintLattice(ctx, f, state, b);
   else if (f.kind === 'wells') paintWells(ctx, f, state, b);
+  else if (f.kind === 'preview') paintPreview(ctx, f, state, b);
   else ATOMS_KIT.paintFixture?.(ctx, f, state, b);
 }
 
@@ -1247,6 +1408,7 @@ export const BONDS_KIT = {
     salt: { r: SLAB_R, rect: SALT_RECT, nojoin: true },
     pairtag: { r: 7, rect: PAIRTAG_RECT, nojoin: true },
     guess: { r: 9, rect: GUESS_RECT, nojoin: true },
+    preview: { r: 21, rect: PREVIEW_RECT, nojoin: true },
     // A tool laid on a block is the top thing there (`onTop`): a press on it takes it, never the block under it.
     hammer: { r: TOOL_R, tool: true, onTop: true },
     leads: { r: TOOL_R, tool: true, onTop: true },
@@ -1275,7 +1437,9 @@ registerKit(BONDS_KIT);
 
 /** A stage's declaration with the bonds kit's defaults: the kit, the bounds, a parked recorder strip. */
 export function bondsTable(spec) {
-  return { kit: BONDS_KIT_ID, bounds: { ...BONDS_BOUNDS }, tools: [], recorder: BONDS_RECORDER, ...spec };
+  const bounds = spec.bounds || { ...BONDS_BOUNDS };
+  const recorder = spec.recorder || (spec.bounds ? { at: { x: bounds.w - 2.6, y: bounds.h - 2.4 }, size: { w: 5, h: 3.4 } } : BONDS_RECORDER);
+  return { kit: BONDS_KIT_ID, bounds, tools: [], recorder, ...spec };
 }
 
 /** A block piece: `decl` is the old bench's own slab declaration (`build`, `melt`, `tint`, `sealed`, `cluster`, `groups`). */
@@ -1293,6 +1457,11 @@ export const pairTag = (id, label, pair, at, extra = {}) => ({ id, kind: 'pairta
 /** A hotplate fixture: a header (name, one `heat` dial) over a plate that blocks are slid onto. */
 export function hotplate(id, at, { w = 90, h = 32, max = 2000, step = 25, label = 'Hotplate' } = {}) {
   return { id, kind: 'hotplate', label, at, size: { w, h }, noRun: true, dials: { heat: { min: 0, max, step, value: 0, label: 'Heat' } } };
+}
+
+/** A static visual subject for a predict stage (fixed display piece, never an instrument). */
+export function previewBox(id, kind, at) {
+  return { id, kind: 'preview', label: 'Preview', at, fixed: true, props: { kind } };
 }
 
 export { piecesIn } from './atoms.js';

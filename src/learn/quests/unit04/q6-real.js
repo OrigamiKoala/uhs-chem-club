@@ -27,8 +27,8 @@
  */
 
 import { createRunner, stateFromScript } from '../../engine/stagerunner.js';
-import { gasTable, rig, chip, stmt, cylRead, rigAt, GASES } from '../../table/kits/gas.js';
-import { widget, put, dial, cardIn, answerCards, answerSlot, predictStage, youPredicted, guessOf } from './_shared.js';
+import { gasTable, rig, tank, chip, stmt, cylRead, rigAt, GASES } from '../../table/kits/gas.js';
+import { widget, put, dial, cardIn, choiceColumn, predictStage, youPredicted, guessOf } from './_shared.js';
 
 export const meta = { stageCount: 4 };
 
@@ -85,6 +85,7 @@ export const STAGES = [
     title: 'Compression Prediction',
     prompt: 'When helium is compressed to a hundredth of its volume, how does a real pressure sensor compare with the 100× jump the gas law predicts?',
     items: GUESSES,
+    props: [tank('prop-he', 'He', { x: 0, y: 0 }, { gas: 'He', n: 1, V: 24.6, T: 300, noGauge: true, fixed: true })],
     hints: [
       'The ideal gas law assumes gas particles take up zero volume themselves.',
       'Picture gas particles packed into a tiny space where their own size starts to matter.',
@@ -99,10 +100,11 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 2 */
   (() => {
-    const r = rig(RIG, { x: 36, y: 30 }, {
-      cyls: [cyl('a', 'Cylinder 13', 'He')], volumes: SQUEEZE, volumeStart: 1, vmax: 24.6, w: 62, trueSize: true, closeUp: 0.06,
+    const r = rig(RIG, { x: 39, y: 31 }, {
+      cyls: [cyl('a', 'Cylinder 13', 'He')], volumes: SQUEEZE, volumeStart: 1, vmax: 24.6, w: 74, h: 52, trueSize: true, closeUp: 0.06,
       show: { temperature: false, amount: false, ideal: true }
     });
+    const ch = choiceColumn(GUESSES, { x: 96, slotId: 'show', slotLabel: 'Measured vs gas law' });
     return {
       title: 'High-Pressure Compression',
       choice: { slot: 'show', options: ['less', 'exact', 'more'] },
@@ -112,10 +114,10 @@ export const STAGES = [
       },
       widget,
       table: gasTable({
-        pieces: [stmt('less', 'Less than the gas law says', { x: 90, y: 45 }), stmt('exact', 'Exactly what the gas law says', { x: 128, y: 45 }), stmt('more', 'More than the gas law says', { x: 109, y: 57.5 })],
+        pieces: ch.pieces,
         fixtures: [r],
-        zones: { slots: [{ id: 'show', label: 'Measured vs gas law', at: { x: 109, y: 27 }, size: { w: 38, h: 12 } }] }
-      }),
+        zones: { slots: [ch.slot] }
+      }, { w: 116, h: 64 }),
       hints: [
         'Turn the Piston dial all the way to 0.06 L.',
         'Compare the cylinder\'s PRESSURE reading with the IDEAL LAW value at 0.06 L.',
@@ -142,10 +144,11 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 3 */
   (() => {
-    const r = rig(RIG, { x: 36, y: 30 }, {
-      cyls: [cyl('a', 'Cylinder A', 'CO2', { V: HOLD_V, hold: 'V' })], temps: HOT, tempList: 'K', tempStart: 1, vmax: 0.55, w: 62, trueSize: true, attractions: true,
+    const r = rig(RIG, { x: 39, y: 31 }, {
+      cyls: [cyl('a', 'Cylinder A', 'CO2', { V: HOLD_V, hold: 'V' })], temps: HOT, tempList: 'K', tempStart: 1, vmax: 0.55, w: 74, h: 50, trueSize: true, attractions: true,
       title: `Cylinder A  ${GASES.CO2.sym}, ${HOLD_V} L`, show: { temperature: false, amount: false, volume: false, ideal: true }
     });
+    const ch = choiceColumn(COLD_CARDS, { x: 96, slotId: 'answer', slotLabel: 'Why cold CO₂ reads low' });
     return {
       title: 'Deviations from Ideal Behavior',
       choice: { slot: 'answer', options: ['attractions', 'volume', 'none'] },
@@ -153,10 +156,10 @@ export const STAGES = [
       prompt: 'Why does cold $\\ce{CO2}$ at 250 K read lower pressure than the ideal gas law predicts?',
       widget,
       table: gasTable({
-        pieces: answerCards(COLD_CARDS),
+        pieces: ch.pieces,
         fixtures: [r],
-        zones: { slots: [answerSlot('Why cold CO₂ reads low')] }
-      }),
+        zones: { slots: [ch.slot] }
+      }, { w: 116, h: 64 }),
       hints: [
         'Compare the measured pressure and ideal gas law at 250 K, then warm the gas with the Heater dial.',
         'Watch the dashed lines between slow particles at 250 K versus fast particles at higher temperatures.',
@@ -181,9 +184,9 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 4 */
   (() => {
-    const r = rig(RIG, { x: 31, y: 32 }, {
+    const r = rig(RIG, { x: 31, y: 34 }, {
       cyls: [cyl('a', 'Cylinder A', 'N2', { V: 2, hold: 'V' }), cyl('b', 'Cylinder B', 'NH3', { V: 2, hold: 'V' }), cyl('c', 'Cylinder C', 'He', { V: 2, hold: 'V' })],
-      temps: COLD, tempList: 'K', tempStart: 1, vmax: 2, compact: true, w: 54, rowH: 14.5, trueSize: true, attractions: true,
+      temps: COLD, tempList: 'K', tempStart: 1, vmax: 2, compact: true, w: 58, h: 64, rowH: 14.5, trueSize: true, attractions: true,
       show: { gauge: false, volume: false, temperature: false, amount: false, off: true }
     });
     const labels = { a: 'CYLINDER A (N₂)', b: 'CYLINDER B (NH₃)', c: 'CYLINDER C (He)' };
@@ -194,12 +197,12 @@ export const STAGES = [
       table: gasTable({
         pieces: [
           ...['a', 'b', 'c'].map(id => chip(id, labels[id], { x: 0, y: 0 })),
-          { ...stmt('draw', 'Liquid at (°C): NH₃ −33 N₂ −196 He −269', { x: 100, y: 45 }), hidden: true, fetchFrom: 'drawoff' }
+          { ...stmt('draw', 'Liquid at (°C): NH₃ −33 N₂ −196 He −269', { x: 90, y: 40 }), hidden: true, fetchFrom: 'drawoff' }
         ],
         fixtures: [r],
-        zones: { rail: { id: 'rail', at: { x: 106, y: 24 }, size: { w: 72, h: 16 }, first: 'Smallest deviation', last: 'Largest deviation', items: ['a', 'b', 'c'], start: ['a', 'b', 'c'] } },
-        fetch: [{ id: 'drawoff', label: 'Cold Draw-off', at: { x: 130, y: 56 } }]
-      }),
+        zones: { rail: { id: 'rail', at: { x: 90, y: 18 }, size: { w: 54, h: 16 }, first: 'Smallest deviation', last: 'Largest deviation', items: ['a', 'b', 'c'], start: ['a', 'b', 'c'] } },
+        fetch: [{ id: 'drawoff', label: 'Cold Draw-off', at: { x: 90, y: 58 } }]
+      }, { w: 120, h: 68 }),
       hints: [
         'Read the DIFFERENCE percentage on each cold cylinder.',
         'You can also fetch the Cold Draw-off record to see the temperatures where each gas condenses into a liquid.',

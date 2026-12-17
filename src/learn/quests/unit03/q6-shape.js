@@ -70,18 +70,19 @@ export function toolNoteFor() { return null; }
    and a smooth 3D joystick below the tray. Answers are typed into the entry field.
    ------------------------------------------------------------------ */
 
-const HUB_AT = { x: 40, y: 32 };
+const HUB_AT = { x: 37, y: 36 };
 
-const binTray = (label = 'Electron domains') => ({ id: 'bin', label, labelBelow: true, at: { x: 108, y: 14 }, size: { w: 56, h: 15 }, cell: 13 });
+const binTray = (label = 'Electron domains') => ({ id: 'bin', label, labelBelow: true, at: { x: 97, y: 19 }, size: { w: 44, h: 28 }, cell: 13 });
 
 /** A hub table: the hub, the pieces in the tray, and the smooth 3D joystick. */
-function hubTable({ sym, arms, label = 'Central atom', gauge = false, roomy = false }) {
-  const hs = hubSet('hub', sym, HUB_AT, { label, gauge, turner: { x: 108, y: 44 } });
+function hubTable({ sym, arms, label = 'Central atom', gauge = false }) {
+  const hs = hubSet('hub', sym, HUB_AT, { label, size: { w: 68, h: 66 }, gauge, turner: { x: 97, y: 56 }, turnerSize: { w: 34, h: 22 } });
   const inTray = arms.map(a => ({ ...a, zone: 'tray:bin' }));
-  const tray = roomy ? { ...binTray(), at: { x: 111.3, y: 14 }, size: { w: 76.5, h: 15 }, cell: 12.7 } : binTray();
   return domainTable({
+    bounds: { w: 122, h: 72 },
+    layout: 'as-drawn',
     pieces: [hs.piece, ...inTray],
-    zones: { trays: [tray] },
+    zones: { trays: [binTray()] },
     fixtures: [hs.fixture, hs.turner]
   });
 }
@@ -423,7 +424,9 @@ export const STAGES = [
     widget: { type: 'table', label: 'The bench' },
     entry: DOMAIN_ENTRY,
     table: domainTable({
-      pieces: [molCard('sf', 'SF4', { x: 75, y: 32 })]
+      bounds: { w: 46, h: 30 },
+      layout: 'as-drawn',
+      pieces: [molCard('sf', 'SF4', { x: 23, y: 15 })]
     }),
     hints: [
       'The card shows sulfur bonded to four fluorine atoms; type the total number of electron domains in the field.',

@@ -2273,11 +2273,13 @@ export function atomTable(spec) {
     pieces.push(...scratch.pieces);
     trays.push(scratch.tray);
   }
+  const bounds = spec.bounds || { ...TABLE_BOUNDS };
+  const recorder = spec.recorder || (spec.bounds ? { at: { x: bounds.w - 2.6, y: bounds.h - 2.4 }, size: { w: 5, h: 3.4 } } : PARKED_RECORDER);
   return {
     kit: ATOMS_KIT_ID,
-    bounds: { ...TABLE_BOUNDS },
+    bounds,
     tools: [],
-    recorder: PARKED_RECORDER,
+    recorder,
     ...spec,
     pieces,
     zones: { ...z, trays }

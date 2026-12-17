@@ -388,8 +388,10 @@ function paintMagnet(ctx, f, state, b) {
   const slotted = f.props.slot ? Object.values(state.pieces).find(p => !p.hidden && p.zone === `slot:${f.props.slot}`) : null;
   const pullVal = f.props.slot ? (slotted ? cardPull(slotted) : null) : (magnetRead(state, f.id).tested ? magnetRead(state, f.id).pull : null);
   const tested = pullVal !== null;
-  let l1 = f.props.slot ? (slotted ? (tested ? (pullVal > 0 ? 'ATTRACTED' : 'REPELLED') : `READY: ${slotted.label}`) : 'PUT GAS IN SLOT') : (tested ? (pullVal > 0 ? 'ATTRACTED' : 'REPELLED') : 'NOT TESTED');
-  fitted(ctx, l1, cx, b.y1 - 9.2 * sc, w - 4, { size: size * 0.9, weight: 700, color: tested ? (pullVal > 0 ? AMBER : '#7dd3fc') : PLATE_COLORS.dim });
+  if (tested) {
+    const l1 = pullVal > 0 ? 'ATTRACTED' : 'REPELLED';
+    fitted(ctx, l1, cx, b.y1 - 9.2 * sc, w - 4, { size: size * 0.9, weight: 700, color: pullVal > 0 ? AMBER : '#7dd3fc' });
+  }
 }
 
 /** The bond tester: the listed bond energy of each molecule it was given, once it has been run. */
@@ -695,7 +697,9 @@ registerKit(MO_KIT);
 
 /** A stage's declaration with the orbital kit's defaults: the kit, the bounds, a parked recorder strip. */
 export function moTable(spec) {
-  return { kit: MO_KIT_ID, bounds: { ...MO_BOUNDS }, tools: [], recorder: MO_RECORDER, ...spec };
+  const bounds = spec.bounds || { ...MO_BOUNDS };
+  const recorder = spec.recorder || (spec.bounds ? { at: { x: bounds.w - 2.6, y: bounds.h - 2.4 }, size: { w: 5, h: 3.4 } } : MO_RECORDER);
+  return { kit: MO_KIT_ID, bounds, tools: [], recorder, ...spec };
 }
 
 /**

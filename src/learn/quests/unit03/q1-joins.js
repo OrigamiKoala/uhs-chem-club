@@ -122,7 +122,7 @@ function readPairs(t, list, trays) {
 const STRAY = 'An atom is joined to one it did not start beside.';
 
 /** The close-up of the last pair pressed (why-audit fix B), in the table's top right; the atoms stand to its left. */
-const WIDE = { fixtures: [joinView('jv', { x: 98, y: 20 }, { w: 40, h: 34 })] };
+const WIDE = { bounds: { w: 116, h: 70 }, layout: 'as-drawn', fixtures: [joinView('jv', { x: 88, y: 21 }, { w: 48, h: 36 })] };
 
 /* ------------------------------------------------------------------
    THE SIX STAGES
@@ -142,6 +142,7 @@ export const STAGES = [
     title: 'Two of the Same',
     prompt: 'What happens when two hydrogen atoms are brought together?',
     cards: GUESSES,
+    preview: 'atoms',
     hints: [
       'Read all three predictions before you pick one.',
       'Each hydrogen atom has one positive nucleus and one negative electron, so think about how each nucleus attracts the other atom\'s electron.',
@@ -169,7 +170,9 @@ export const STAGES = [
     },
     widget: { type: 'table', label: 'The bench' },
     table: bondsTable({
-      fixtures: [wells('w', [wellRow('a', 'H-H', 'Pair', 200)], { at: { x: 67, y: 34 }, size: { w: 130, h: 62 }, top: 14, margin: 10, discs: true, grab: 7, discK: 0.17, components: true, plot: { y0: 26, foot: 9 } })]
+      bounds: { w: 120, h: 72 },
+      layout: 'as-drawn',
+      fixtures: [wells('w', [wellRow('a', 'H-H', 'Pair', 200)], { at: { x: 58, y: 34 }, size: { w: 110, h: 62 }, top: 14, margin: 10, discs: true, grab: 7, discK: 0.17, components: true, plot: { y0: 26, foot: 9 } })]
     }),
     hints: [
       'Drag the right-hand atom along the track and watch the energy curve and the two dotted traces.',
@@ -201,8 +204,8 @@ export const STAGES = [
     table: atomTable({
       ...WIDE,
       opts: OPTS_2,
-      pieces: pairsGrid([10, 27], [12, 50], P2),
-      zones: { trays: [trayAt('bonded', TRAY_NAME.bonded, 36, 50, 44, 16), trayAt('apart', TRAY_NAME.apart, 92, 50, 44, 16)] }
+      pieces: pairsGrid([11, 28], [10, 40], P2),
+      zones: { trays: [trayAt('bonded', TRAY_NAME.bonded, 30, 54, 52, 18), trayAt('apart', TRAY_NAME.apart, 84, 54, 52, 18)] }
     }),
     hints: [
       'Drag one atom onto its partner and let go to see if they stay joined.',
@@ -245,8 +248,8 @@ export const STAGES = [
     table: atomTable({
       ...WIDE,
       opts: OPTS_PULL,
-      pieces: pairsGrid([10, 27], [12, 50], P3),
-      zones: { trays: [trayAt('ionic', TRAY_NAME.ionic, 36, 50, 44, 16), trayAt('covalent', TRAY_NAME.covalent, 92, 50, 44, 16)] }
+      pieces: pairsGrid([11, 28], [10, 40], P3),
+      zones: { trays: [trayAt('ionic', TRAY_NAME.ionic, 30, 54, 52, 18), trayAt('covalent', TRAY_NAME.covalent, 84, 54, 52, 18)] }
     }),
     hints: [
       'Press each pair together and watch the close-up: does an electron cross to one atom, or does a pair settle between them?',
@@ -286,9 +289,11 @@ export const STAGES = [
     prompt: 'How many chlorine atoms does one magnesium atom bond with?',
     widget: { type: 'table', label: 'The bench' },
     table: atomTable({
-      ...WIDE,
+      bounds: { w: 100, h: 60 },
+      layout: 'as-drawn',
+      fixtures: [joinView('jv', { x: 70, y: 30 }, { w: 56, h: 54 })],
       opts: OPTS_3,
-      pieces: [atomAt('mg', 'Mg', 18, 26), atomAt('cl1', 'Cl', 44, 12), atomAt('cl2', 'Cl', 62, 12), atomAt('cl3', 'Cl', 44, 38), atomAt('cl4', 'Cl', 62, 38)]
+      pieces: [atomAt('mg', 'Mg', 12, 30), atomAt('cl1', 'Cl', 26, 16), atomAt('cl2', 'Cl', 36, 16), atomAt('cl3', 'Cl', 26, 44), atomAt('cl4', 'Cl', 36, 44)]
     }),
     hints: [
       'Drag chlorine atoms onto the magnesium atom and watch the outer-shell rings on every joined atom.',
@@ -321,8 +326,8 @@ export const STAGES = [
     table: atomTable({
       ...WIDE,
       opts: OPTS_3,
-      pieces: pairsGrid([10, 27], [12, 50], P5),
-      zones: { trays: [trayAt('one', TRAY_NAME.one, 24, 50, 28, 16), trayAt('two', TRAY_NAME.two, 60, 50, 28, 16), trayAt('three', TRAY_NAME.three, 96, 50, 28, 16)] }
+      pieces: pairsGrid([11, 28], [10, 40], P5),
+      zones: { trays: [trayAt('one', TRAY_NAME.one, 21, 54, 34, 18), trayAt('two', TRAY_NAME.two, 58, 54, 34, 18), trayAt('three', TRAY_NAME.three, 95, 54, 34, 18)] }
     }),
     hints: [
       'Press each pair together and count, in the close-up, how many electron pairs settle between the atoms.',
@@ -350,11 +355,7 @@ export const STAGES = [
 ];
 
 /** Legend lines printed on the plate (`table/notes.js` places each block clear of everything else on the table). */
-const NOTES = {
-  3: ['A ring lights on an atom when its outer shell is full (full $s + p = 8$ for most atoms).'],
-  4: ['The number on each atom is its electronegativity.'],
-  5: ['Atoms keep bonding until every outer shell is full.']
-};
+const NOTES = {};
 applyNotes(STAGES, NOTES);
 
 /* ------------------------------------------------------------------

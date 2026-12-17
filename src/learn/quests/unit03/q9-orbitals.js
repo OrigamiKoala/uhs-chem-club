@@ -49,12 +49,14 @@ export function toolNoteFor() { return null; }
    THE TABLES
    ------------------------------------------------------------------ */
 
-const RACK_AT = { x: 74, y: 32 };
+const RACK_AT = { x: 60, y: 37 };
 const SEATED = 10;
-const JAR_AT = { x: 15, y: 40 };
+const JAR_AT = { x: 14, y: 37 };
 const GASES = [['n2', 'N₂', 'N2'], ['o2', 'O₂', 'O2'], ['f2', 'F₂', 'F2'], ['b2', 'B₂', 'B2']];
-const TRACK_AT = { x: 54, y: 32 };
-const ANSWER_AT = { x: 128, y: 32 };
+const TRACK_AT = { x: 58, y: 27 };
+const ANSWER_AT = { x: 58, y: 61 };
+const TRACK_SIZE = { w: 110, h: 48 };
+const ANSWER_SIZE = { w: 68, h: 16 };
 const answerOf = t => t.fixtures.ans.dials.n.value;
 
 /** The three stages on the overlap track share one check: the atoms are brought together first, then the answer dial is read. */
@@ -80,6 +82,7 @@ export const STAGES = [
     title: 'A Magnet and a Gas',
     prompt: 'Is oxygen gas attracted to a magnet?',
     cards: GUESSES,
+    preview: 'o2-magnet',
     hints: [
       'Read all three predictions before you pick one.',
       'The Lewis structure of $\\ce{O2}$ shows a double bond and two lone pairs on each atom, with every electron paired.',
@@ -103,17 +106,18 @@ export const STAGES = [
     },
     widget: { type: 'table', label: 'The bench' },
     table: moTable({
-      bounds: { w: 150, h: 68 },
-      recorder: { at: { x: 147.4, y: 65.6 }, size: { w: 5, h: 3.4 } },
-      pieces: GASES.map(([id, label, mol], i) => moCard(id, label, { x: 20 + i * 26, y: 58 }, { mol })),
+      bounds: { w: 118, h: 70 },
+      layout: 'as-drawn',
+      recorder: { at: { x: 115, y: 67.5 }, size: { w: 5, h: 3.4 } },
+      pieces: GASES.map(([id, label, mol], i) => moCard(id, label, { x: 19 + i * 26, y: 60 }, { mol })),
       zones: {
-        slots: [{ id: 'test', label: 'Gas to test', at: { x: 24, y: 24 }, size: { w: 28, h: 18 } }],
+        slots: [{ id: 'test', label: 'Gas to test', at: { x: 16, y: 26 }, size: { w: 26, h: 20 } }],
         trays: [
-          { id: 'pulled', label: 'Attracted', at: { x: 120, y: 14 }, size: { w: 50, h: 18 }, cell: 22 },
-          { id: 'ignored', label: 'Not attracted', at: { x: 120, y: 38 }, size: { w: 50, h: 18 }, cell: 22 }
+          { id: 'pulled', label: 'Attracted', at: { x: 94, y: 15 }, size: { w: 44, h: 18 }, cell: 20 },
+          { id: 'ignored', label: 'Not attracted', at: { x: 94, y: 39 }, size: { w: 44, h: 18 }, cell: 20 }
         ]
       },
-      fixtures: [magnet('magnet', { x: 64, y: 24 }, { slot: 'test', size: { w: 38, h: 34 }, label: 'Magnet' })]
+      fixtures: [magnet('magnet', { x: 50, y: 26 }, { slot: 'test', size: { w: 36, h: 40 }, label: 'Magnet' })]
     }),
     hints: [
       'Drag a gas card into the "Gas to test" slot and press "Test Sample"; the card records how the magnet reacted.',
@@ -148,7 +152,9 @@ export const STAGES = [
     prompt: 'When two 1s orbitals of the same sign overlap, where is the electron most likely to be found?',
     widget: { type: 'table', label: 'The bench' },
     table: moTable({
-      fixtures: [overlapTrack('ov', TRACK_AT, { type: 's' }), chooser('ans', 'Most likely', ANSWER_AT, ['Between nuclei', 'Beyond nuclei', 'At one nucleus'])]
+      bounds: { w: 116, h: 72 },
+      layout: 'as-drawn',
+      fixtures: [overlapTrack('ov', TRACK_AT, { type: 's', size: TRACK_SIZE }), chooser('ans', 'Most likely', ANSWER_AT, ['Between nuclei', 'Beyond nuclei', 'At one nucleus'], ANSWER_SIZE)]
     }),
     hints: [
       'Drag the "Distance" dial to bring the two hydrogen atoms together; a denser cloud means the electron is more likely to be there.',
@@ -175,7 +181,9 @@ export const STAGES = [
     prompt: 'When two 1s orbitals of opposite sign overlap, where is the electron never found?',
     widget: { type: 'table', label: 'The bench' },
     table: moTable({
-      fixtures: [overlapTrack('ov', TRACK_AT, { type: 's', flip: true }), chooser('ans', 'Never found', ANSWER_AT, ['Midway between', 'At each nucleus', 'Beyond nuclei'])]
+      bounds: { w: 116, h: 72 },
+      layout: 'as-drawn',
+      fixtures: [overlapTrack('ov', TRACK_AT, { type: 's', flip: true, size: TRACK_SIZE }), chooser('ans', 'Never found', ANSWER_AT, ['Midway between', 'At each nucleus', 'Beyond nuclei'], ANSWER_SIZE)]
     }),
     hints: [
       'Set "Signs" to Opposite to flip one orbital\'s sign, then bring the atoms together with the "Distance" dial.',
@@ -202,7 +210,9 @@ export const STAGES = [
     prompt: 'Where is the electron most likely to be found when two p orbitals overlap side by side?',
     widget: { type: 'table', label: 'The bench' },
     table: moTable({
-      fixtures: [overlapTrack('ov', TRACK_AT, { type: 'p' }), chooser('ans', 'Most likely', ANSWER_AT, ['On the line', 'Above and below', 'Beyond nuclei'])]
+      bounds: { w: 116, h: 72 },
+      layout: 'as-drawn',
+      fixtures: [overlapTrack('ov', TRACK_AT, { type: 'p', size: TRACK_SIZE }), chooser('ans', 'Most likely', ANSWER_AT, ['On the line', 'Above and below', 'Beyond nuclei'], ANSWER_SIZE)]
     }),
     hints: [
       'Drag the "Distance" dial to bring the two atoms together; the dashed line runs through both nuclei.',
@@ -221,7 +231,7 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 6 */
   (() => {
-    const rack = moRack('a', 'He2', RACK_AT, { counts: true });
+    const rack = moRack('a', 'He2', RACK_AT, { counts: true, size: { w: 72, h: 66 } });
     return {
       title: 'Filling the Levels',
       briefing: {
@@ -235,8 +245,10 @@ export const STAGES = [
       prompt: 'What is the bond order of $\\ce{He2}$, which has four electrons?',
       widget: { type: 'table', label: 'The bench' },
       table: moTable({
+        bounds: { w: 128, h: 74 },
+        layout: 'as-drawn',
         zones: { containers: [moSupply('supply', 'Electrons', JAR_AT, DIATOMICS.He2.e), ...rack.containers] },
-        fixtures: [rack.fixture, marker('bo', 'Bond order', { x: 134, y: 36 }, { max: 3, value: 1 })]
+        fixtures: [rack.fixture, marker('bo', 'Bond order', { x: 113, y: 37 }, { max: 3, value: 1, size: { w: 26, h: 18 } })]
       }),
       hints: [
         'Drag the four electrons from the jar into the two molecular orbitals in the middle, then set the "Bond order" dial.',
@@ -262,7 +274,7 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 7 */
   (() => {
-    const rack = moRack('a', 'O2', RACK_AT);
+    const rack = moRack('a', 'O2', RACK_AT, { size: { w: 72, h: 66 } });
     const seated = fillMO(DIATOMICS.O2.order, SEATED);
     for (const c of rack.containers) c.contents = { electron: (seated[boxKeyMO(c.props.mo.row, c.props.mo.idx)] || '').length };
     return {
@@ -274,8 +286,10 @@ export const STAGES = [
       prompt: 'Where do oxygen\'s last two electrons go?',
       widget: { type: 'table', label: 'The bench' },
       table: moTable({
+        bounds: { w: 128, h: 74 },
+        layout: 'as-drawn',
         zones: { containers: [moSupply('supply', 'Electrons', JAR_AT, DIATOMICS.O2.e - SEATED), ...rack.containers] },
-        fixtures: [rack.fixture, magnet('magnet', { x: 134, y: 36 }, { mol: 'O2' })]
+        fixtures: [rack.fixture, magnet('magnet', { x: 113, y: 37 }, { mol: 'O2', size: { w: 26, h: 36 } })]
       }),
       hints: [
         'Drag the two electrons from the jar into molecular orbitals; "Test Sample" shows how a magnet reacts to real oxygen.',

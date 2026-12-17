@@ -14,9 +14,9 @@
 
 import { createRunner, stateFromScript, entryNumber } from '../../engine/stagerunner.js';
 import {
-  gasTable, rig, box, histCard, markerFixture, boxRead, rigAt, cylRead, markerRead, whereIs, speedBins, toKelvin
+  gasTable, rig, box, tank, histCard, markerFixture, boxRead, rigAt, cylRead, markerRead, whereIs, speedBins, toKelvin
 } from '../../table/kits/gas.js';
-import { widget, put, dial, cardIn, cardColumn, answerCards, answerSlot, predictStage, typed } from './_shared.js';
+import { widget, put, dial, cardIn, choiceColumn, predictStage, typed } from './_shared.js';
 
 export const meta = { stageCount: 7 };
 
@@ -95,6 +95,7 @@ export const STAGES = [
       title: 'Three Pressure Meters',
       prompt: 'In a sealed box of gas with pressure meters on its roof, side wall, and floor, which meter reads highest?',
       items: GUESSES,
+      props: [tank('sample', 'Sealed gas', { x: 0, y: 0 }, { gas: 'N2', n: 1, V: 10, T: 300, noGauge: true, fixed: true })],
       hints: [
         'Think about how gas particles move inside a sealed box: do they settle on the floor or bounce everywhere?',
         'Picture a single gas particle bouncing around inside the box and think about which walls it hits.',
@@ -114,9 +115,10 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 2 */
   (() => {
-    const b = box(BOX, { x: 35, y: 33 }, {
-      gas: 'N2', n: 1, V: 10, T: 300, temps: BOX_TEMPS, tempList: 'C', tempStart: 1, units: 'kpa', gaugeMax: 600, w: 62, side: 19, label: 'Sealed box'
+    const b = box(BOX, { x: 40, y: 35 }, {
+      gas: 'N2', n: 1, V: 10, T: 300, temps: BOX_TEMPS, tempList: 'C', tempStart: 1, units: 'kpa', gaugeMax: 600, w: 74, side: 24, label: 'Sealed box'
     });
+    const ch = choiceColumn(GUESSES, { x: 100, slotId: 'show', slotLabel: 'What the meters show' });
     return {
       title: 'Pressure on Every Wall',
       choice: { slot: 'show', options: ['roof', 'side', 'floor', 'same'] },
@@ -124,10 +126,10 @@ export const STAGES = [
       prompt: 'Which statement matches the three pressure meters as you heat the box?',
       widget,
       table: gasTable({
-        pieces: cardColumn(GUESSES, { x: 0 }).map((c, i) => ({ ...c, at: { x: 92 + (i % 2) * 38, y: 44.5 + Math.floor(i / 2) * 13 } })),
+        pieces: ch.pieces,
         fixtures: [b],
-        zones: { slots: [{ id: 'show', label: 'What the meters show', at: { x: 111, y: 27 }, size: { w: 38, h: 12 } }] }
-      }),
+        zones: { slots: [ch.slot] }
+      }, { w: 122, h: 72 }),
       hints: [
         'Watch all three wall readings (ROOF, SIDE WALL, FLOOR) as you heat the box.',
         'Compare the three meters with each other at two different temperatures.',
@@ -154,9 +156,9 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 3 */
   (() => {
-    const b = box(BOX, { x: 38, y: 29 }, {
+    const b = box(BOX, { x: 30, y: 32 }, {
       gas: 'N2', n: 1, V: 10, T: 300, temps: ZERO_TEMPS, tempList: 'C', tempStart: 3, units: 'kpa', gaugeMax: 600,
-      plot: { x: 'TC', y: 'P' }, label: 'Sealed box'
+      plot: { x: 'TC', y: 'P' }, w: 56, side: 19, label: 'Sealed box'
     });
     return {
       title: 'Where Pressure Runs Out',
@@ -167,9 +169,9 @@ export const STAGES = [
       prompt: 'At what temperature would this gas\'s pressure reach zero if you kept cooling it?',
       widget,
       table: gasTable({
-        fixtures: [b, markerFixture('zero', 'Pressure reaches zero at', { x: 112, y: 49 }, { min: -400, max: 0, step: 10, start: 0, unit: '°C', w: 52 })],
+        fixtures: [b, markerFixture('zero', 'Pressure reaches zero at', { x: 88, y: 50 }, { min: -400, max: 0, step: 10, start: 0, unit: '°C', w: 50 })],
         tools: ['straightedge']
-      }, { recorder: { at: { x: 112, y: 21 }, size: { w: 52, h: 30 }, xLabel: 'Temperature', xUnit: '°C', yLabel: 'Pressure', yUnit: 'kPa', range: { xMin: -300, xMax: 200, yMin: 0, yMax: 400 } } }),
+      }, { w: 116, h: 64, recorder: { at: { x: 88, y: 20 }, size: { w: 50, h: 32 }, xLabel: 'Temperature', xUnit: '°C', yLabel: 'Pressure', yUnit: 'kPa', range: { xMin: -300, xMax: 200, yMin: 0, yMax: 400 } } }),
       hints: [
         'Record the pressure at several temperatures on the Heater dial to plot points on the graph.',
         'Notice that the plotted points form a straight line sloping down toward 0 kPa.',
@@ -192,20 +194,21 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 4 */
   (() => {
-    const r = rig(RIG, { x: 36, y: 25 }, {
-      cyls: [{ id: 'a', label: 'Cylinder', gas: 'He', n: 1, hold: 'dial', V: 24, T: 300 }], volumes: SQUEEZE, volumeStart: 1, vmax: 24,
-      show: { knocks: true, speed: true, kelvin: true }, words: { speed: 'SPEED', knocks: 'COLLISIONS' }, label: 'Cylinder'
+    const r = rig(RIG, { x: 40, y: 34 }, {
+      cyls: [{ id: 'a', label: 'Cylinder', gas: 'He', n: 1, hold: 'dial', V: 24, T: 300 }], volumes: SQUEEZE, volumeStart: 1, vmax: 24, w: 76, h: 56,
+      show: { temperature: false, amount: false, knocks: true }, words: { knocks: 'COLLISIONS' }, label: 'Cylinder'
     });
+    const ch = choiceColumn(COLLISION_CARDS, { x: 100, slotId: 'answer', slotLabel: 'Collisions' });
     return {
       title: 'Volume and Pressure',
       choice: { slot: 'answer', options: ['half', 'same', 'twice', 'four'] },
       prompt: 'When the volume is halved, what happens to the collisions with the walls each second?',
       widget,
       table: gasTable({
-        pieces: answerCards(COLLISION_CARDS),
+        pieces: ch.pieces,
         fixtures: [r],
-        zones: { slots: [answerSlot('Collisions')] }
-      }),
+        zones: { slots: [ch.slot] }
+      }, { w: 122, h: 72 }),
       hints: [
         'Use the Piston dial to compare two volumes where one is half the other, such as 24 L and 12 L.',
         'Compare the COLLISIONS counter and the pressure at both volumes.',
@@ -233,9 +236,9 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 5 */
   (() => {
-    const r = rig(RIG, { x: 75, y: 31 }, {
-      cyls: [{ id: 'a', label: 'Cylinder', gas: 'He', n: 1, hold: 'dial', V: 24, T: 300 }], volumes: SQUEEZE, volumeStart: 1, vmax: 24, w: 76,
-      show: { speed: false, kelvin: true }, label: 'Cylinder'
+    const r = rig(RIG, { x: 45, y: 26 }, {
+      cyls: [{ id: 'a', label: 'Cylinder', gas: 'He', n: 1, hold: 'dial', V: 24, T: 300 }], volumes: SQUEEZE, volumeStart: 1, vmax: 24, w: 84, h: 48,
+      show: { temperature: false, amount: false }, label: 'Cylinder'
     });
     return {
       title: 'Using Boyle\'s Law',
@@ -246,7 +249,7 @@ export const STAGES = [
       prompt: `If this gas starts at 24 L and is compressed to ${BEYOND} L, by what factor is its pressure multiplied?`,
       entry: { id: 'ans', label: 'Pressure factor', unit: '×' },
       widget,
-      table: gasTable({ fixtures: [r] }),
+      table: gasTable({ fixtures: [r] }, { w: 90, h: 56 }),
       hints: [
         'Compare the volume change from 24 L to 1.5 L.',
         'Use the Piston dial to see how halving the volume affects pressure.',
@@ -275,9 +278,9 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 6 */
   (() => {
-    const r = rig(RIG, { x: 29, y: 29 }, {
+    const r = rig(RIG, { x: 59, y: 21 }, {
       cyls: [{ id: 'a', label: 'Cylinder', gas: 'N2', n: 1, hold: 'V', V: 20, T: T0 }], temps: SPREAD, tempList: 'C', tempStart: 2, vmax: 20,
-      speedScreen: true, screenRef: REF_SPEEDS, show: { amount: false, kelvin: true }, w: 52, label: 'Cylinder'
+      speedScreen: true, screenRef: REF_SPEEDS, show: { gauge: false, volume: false, amount: false, temperature: true }, w: 108, h: 36, label: 'Cylinder'
     });
     const snap = (id, label, C) => histCard(id, label, { x: 0, y: 0 }, 'N2', toKelvin(C, 'C'), REF_SPEEDS);
     return {
@@ -291,8 +294,8 @@ export const STAGES = [
       table: gasTable({
         pieces: [snap('a', 'SNAPSHOT A', 527), snap('b', 'SNAPSHOT B', 27), snap('c', 'SNAPSHOT C', 227), snap('d', 'SNAPSHOT D', -73)],
         fixtures: [r],
-        zones: { rail: { id: 'rail', at: { x: 103, y: 42 }, size: { w: 92, h: 22 }, first: 'Coldest', last: 'Hottest', items: ['a', 'b', 'c', 'd'], start: ['a', 'b', 'c', 'd'] } }
-      }),
+        zones: { rail: { id: 'rail', at: { x: 59, y: 55 }, size: { w: 104, h: 20 }, first: 'Coldest', last: 'Hottest', items: ['a', 'b', 'c', 'd'], start: ['a', 'b', 'c', 'd'] } }
+      }, { w: 118, h: 68 }),
       hints: [
         'Turn the Heater dial and compare the cylinder\'s speed screen with the four snapshots.',
         'Match each heater temperature (−73, 27, 227, and 527 °C) to the snapshot with the same bar shape.',
@@ -324,8 +327,8 @@ export const STAGES = [
   (() => {
     const rg = (id, at, label, gas, n, extra) => rig(id, at, {
       cyls: [{ id: 'a', label, gas, n, hold: 'V', V: 20, T: T0, ...(extra.T ? { T: extra.T } : {}) }],
-      ...(extra.temps ? { temps: extra.temps, tempList: 'K', tempStart: 1 } : {}), vmax: 20, compact: true, w: 40,
-      show: { gauge: false, volume: false, temperature: true, kelvin: true, speed: true, energy: true },
+      ...(extra.temps ? { temps: extra.temps, tempList: 'K', tempStart: 1 } : {}), vmax: 20, compact: true, w: 44, h: 46,
+      show: { gauge: false, volume: false, temperature: false, amount: false, kelvin: true, speed: true, energy: true },
       words: { speed: 'SPEED', energy: 'KINETIC ENERGY' }
     });
     return {
@@ -338,10 +341,10 @@ export const STAGES = [
       widget,
       table: gasTable({
         fixtures: [
-          rg('ra', { x: 45, y: 28 }, 'Cylinder A', 'He', 1, { T: 300 }),
-          rg('rb', { x: 105, y: 28 }, 'Cylinder B', 'CO2', 2, { temps: [200, 250, 300, 350, 400] })
+          rg('ra', { x: 25, y: 28 }, 'Cylinder A', 'He', 1, { T: 300 }),
+          rg('rb', { x: 73, y: 28 }, 'Cylinder B', 'CO2', 2, { temps: [200, 250, 300, 350, 400] })
         ]
-      }),
+      }, { w: 98, h: 56 }),
       hints: [
         'Turn Cylinder B\'s Heater dial and watch its KINETIC ENERGY reading change.',
         'Compare the KINETIC ENERGY and SPEED readings of both cylinders as Cylinder B warms up.',

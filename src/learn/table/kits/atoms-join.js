@@ -251,10 +251,7 @@ export function paintJoinView(ctx, f, state, b) {
   const small = F.size(1.7, 6);
   const mem = memOf(f, b);
   const u = playTime(f, b.clock || 0, mem);
-  if (!sub) {
-    word(ctx, 'PRESS TWO ATOMS TOGETHER', F.x(L.cx), F.y(L.cy), small, { align: 'center', color: INK.dim, maxW: F.len(L.win.x1 - L.win.x0 - 1) });
-    return;
-  }
+  if (!sub) return;
   const P = joinPose(f, sub, u);
   for (const a of P.atoms) {
     word(ctx, a.sym, F.x(a.x), F.y(P.y + a.R + 1.6), F.size(1.9, 6), { align: 'center', color: '#dcd6cc', weight: 700 });
@@ -263,6 +260,5 @@ export function paintJoinView(ctx, f, state, b) {
       word(ctx, t, F.x(a.x + a.ring * 0.75), F.y(P.y - a.ring - 0.6), F.size(2, 6), { align: 'center', color: INK.amber, weight: 700 });
     }
   }
-  word(ctx, 'DOTS: OUTER ELECTRONS. NOT TO SCALE', F.x(L.win.x0), F.y(L.win.y1 + 2.2), small, { color: INK.dim, maxW: F.len(L.win.x1 - L.win.x0) });
   paintScene(ctx, F, b, joinScene(f, state, b.clock || 0, mem));
 }

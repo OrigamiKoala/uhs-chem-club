@@ -62,22 +62,23 @@ const into = (id, zone, kind = 'slot') => ({ place: { piece: id, to: `${kind}:${
 /** The three plating blocks, as the salts of Ligar's third bench. */
 const PLATING = [['a', 'NaCl', 'NaCl'], ['b', 'MgO', 'MgO'], ['c', 'KCl', 'KCl']];
 
-/** Phase 2's table: the tray's tiles down the left and the hydrogen cyanide slate beside them (the atom kit's, with its scratch corner). */
+/** Phase 2's table: the tray's tiles above and the hydrogen cyanide slate below (top-right clear for FOE_PAD). */
 function ventTable() {
-  const part = slateParts('a', 'HCN', slateLayout('HCN', 70, 29, 46));
-  const CAPTION = { pairs: 'Adds a pair', lift: 'Takes one back' };
-  const tile = (kind, label, [x, y]) => ({ id: kind, kind, label, at: { x, y }, caption: CAPTION[kind] });
+  const part = slateParts('a', 'HCN', slateLayout('HCN', 58, 41, 46));
+  const tile = (kind, label, [x, y]) => ({ id: kind, kind, label, at: { x, y } });
   return atomTable({
+    bounds: { w: 108, h: 64 },
+    layout: 'as-drawn',
     opts: { words: 'shells', slate: true },
-    pieces: [tile('pairs', 'Pair', [12, 10]), tile('lift', 'Lift Out', [34, 10]), ...part.pieces],
+    pieces: [tile('pairs', 'Pair', [14, 10]), tile('lift', 'Lift Out', [34, 10]), ...part.pieces],
     fixtures: [part.fixture]
   });
 }
 
-/** Phase 3's table: the nitrogen hub with its tray of three hydrogen atoms, a lone pair and the protractor, and the angle marker. */
-const HUB_AT = { x: 38, y: 32 };
+/** Phase 3's table: the nitrogen hub left, view joystick + angle dial + domains tray stacked cleanly on the right (top-right clear for FOE_PAD). */
+const HUB_AT = { x: 36, y: 37 };
 function hubTable() {
-  const hs = hubSet('hub', 'N', HUB_AT, { label: 'Nitrogen', turner: { x: 100, y: 10.5 } });
+  const hs = hubSet('hub', 'N', HUB_AT, { label: 'Nitrogen', size: { w: 66, h: 66 }, turner: { x: 83, y: 12 }, turnerSize: { w: 22, h: 16 } });
   const at0 = { x: 0, y: 0 };
   const inTray = [
     ...[1, 2, 3].map(i => armPiece(`h${i}`, 'H', at0, 1, 'H')),
@@ -85,13 +86,15 @@ function hubTable() {
     protractorPiece('pr', at0)
   ].map(p => ({ ...p, zone: 'tray:bin' }));
   return domainTable({
+    bounds: { w: 128, h: 78 },
+    layout: 'as-drawn',
     pieces: [hs.piece, ...inTray],
-    zones: { trays: [{ id: 'bin', label: 'Electron domains', at: { x: 112, y: 51 }, size: { w: 52, h: 26 }, cell: 13 }] },
-    fixtures: [hs.fixture, hs.turner, marker('mark', { x: 100, y: 25.5 }, { label: 'Angle', size: { w: 44, h: 14 } })]
+    zones: { trays: [{ id: 'bin', label: 'Electron domains', at: { x: 97, y: 58 }, size: { w: 48, h: 27 }, cell: 13 }] },
+    fixtures: [hs.fixture, hs.turner, marker('mark', { x: 97, y: 31 }, { label: 'Angle', size: { w: 48, h: 14 } })]
   });
 }
 
-const FIELD_AT = { x: 37, y: 22 };
+const FIELD_AT = { x: 38, y: 24 };
 
 /** Phase 5's gases: three sealed canisters, the magnet that tests the one in its slot, and the place the gas it draws in goes. */
 const GASES = [['n2', 'N₂', 'N2'], ['o2', 'O₂', 'O2'], ['f2', 'F₂', 'F2']];
@@ -111,9 +114,11 @@ export const STAGES = [
     prompt: 'Which of these three ionic solids has the highest melting point?',
     widget: { type: 'table', label: 'The bench' },
     table: bondsTable({
-      pieces: PLATING.map(([id, label, lat], i) => saltPiece(id, label, lat, { x: 22 + i * 34, y: 56 })),
-      zones: { slots: [{ id: 'most', label: 'Melts highest', at: { x: 122, y: 40 }, size: { w: 26, h: 20 } }] },
-      fixtures: [hotplate('hp', { x: 49, y: 19 }, { w: 92, h: 32, max: 3000, step: 25 })]
+      bounds: { w: 120, h: 72 },
+      layout: 'as-drawn',
+      pieces: PLATING.map(([id, label, lat], i) => saltPiece(id, label, lat, { x: 18 + i * 28, y: 14 })),
+      zones: { slots: [{ id: 'most', label: 'Melts highest', at: { x: 104, y: 48 }, size: { w: 26, h: 22 } }] },
+      fixtures: [hotplate('hp', { x: 46, y: 48 }, { w: 86, h: 40, max: 3000, step: 25 })]
     }),
     foes: WARDEN_FOE,
     encounter: {
@@ -216,14 +221,16 @@ export const STAGES = [
     prompt: 'Which of these three molecules are polar?',
     widget: { type: 'table', label: 'The bench' },
     table: domainTable({
+      bounds: { w: 124, h: 74 },
+      layout: 'as-drawn',
       pieces: [
-        molCard('a', 'CO2', { x: 14, y: 53 }, { field: true }),
-        molCard('b', 'BF3', { x: 42, y: 53 }, { field: true }),
-        molCard('c', 'NH3', { x: 70, y: 53 }, { field: true }),
-        arrowsTool('ar', { x: 100, y: 10 })
+        molCard('a', 'CO2', { x: 14, y: 61 }, { field: true }),
+        molCard('b', 'BF3', { x: 40, y: 61 }, { field: true }),
+        molCard('c', 'NH3', { x: 66, y: 61 }, { field: true }),
+        arrowsTool('ar', { x: 86, y: 13 })
       ],
-      zones: { trays: [{ id: 'turns', label: 'Polar', at: { x: 114, y: 44 }, size: { w: 58, h: 26 }, cell: 20 }] },
-      fixtures: [plates('pl', FIELD_AT, { size: { w: 70, h: 38 } })]
+      zones: { trays: [{ id: 'turns', label: 'Polar', at: { x: 101, y: 49 }, size: { w: 42, h: 34 }, cell: 20 }] },
+      fixtures: [plates('pl', FIELD_AT, { size: { w: 70, h: 42 } })]
     }),
     foes: WARDEN_FOE,
     encounter: {
@@ -260,14 +267,16 @@ export const STAGES = [
     prompt: 'Which of these three gases is paramagnetic?',
     widget: { type: 'table', label: 'The bench' },
     table: moTable({
-      pieces: GASES.map(([id, label, mol], i) => moCard(id, label, { x: 20 + i * 34, y: 52 }, { mol })),
+      bounds: { w: 114, h: 68 },
+      layout: 'as-drawn',
+      pieces: GASES.map(([id, label, mol], i) => moCard(id, label, { x: 17 + i * 25, y: 56 }, { mol })),
       zones: {
         slots: [
-          { id: 'test', label: 'Gas to test', at: { x: 36, y: 22 }, size: { w: 36, h: 22 } },
-          { id: 'drawn', label: 'Paramagnetic', at: { x: 124, y: 42 }, size: { w: 36, h: 22 } }
+          { id: 'test', label: 'Gas to test', at: { x: 20, y: 22 }, size: { w: 28, h: 20 } },
+          { id: 'drawn', label: 'Paramagnetic', at: { x: 94, y: 44 }, size: { w: 32, h: 22 } }
         ]
       },
-      fixtures: [magnet('magnet', { x: 76, y: 22 }, { slot: 'test', size: { w: 34, h: 30 }, label: 'Magnet' })]
+      fixtures: [magnet('magnet', { x: 56, y: 22 }, { slot: 'test', size: { w: 36, h: 36 }, label: 'Magnet' })]
     }),
     foes: WARDEN_FOE,
     encounter: {
@@ -309,7 +318,7 @@ const read = (a, b) => [{ join: ['pr', a] }, { join: ['pr', b] }];
 const set = value => ({ setDial: { fixture: 'mark', dial: 'value', value } });
 const field = { run: 'pl' };
 const free = (id, x, y) => ({ place: { piece: id, to: `free:${x},${y}` } });
-const between = id => free(id, 37, 22);
+const between = id => free(id, 38, 24);
 const test = (id) => [into(id, 'test'), { run: 'magnet' }];
 
 /** The bench state that solves each phase, in order. Checked by verify:learn and verify:table. */
@@ -317,7 +326,7 @@ export const SOLUTIONS = [
   [into('b', 'most')],
   [...deal('aj01'), ...deal('aj12', 3), ...deal('a2')],
   [...on('h1', 'h2', 'h3', 'l1'), ...read('h1', 'h2'), set(107)],
-  [between('a'), field, free('a', 14, 53), between('b'), free('b', 42, 53), between('c'), into('c', 'turns', 'tray')],
+  [between('a'), field, free('a', 14, 61), between('b'), free('b', 40, 61), between('c'), into('c', 'turns', 'tray')],
   [...test('n2'), ...test('o2'), ...test('f2'), into('o2', 'drawn')]
 ];
 

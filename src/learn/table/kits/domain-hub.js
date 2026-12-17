@@ -571,8 +571,6 @@ function paintJoystickTurner(ctx, f, state, b) {
   ctx.strokeStyle = '#16140f';
   ctx.lineWidth = 1.5;
   ctx.stroke();
-
-  plateText(ctx, '3D VIEW', cx, b.y0 + 2.4 * b.sc, { size: Math.max(7, Math.round(1.9 * b.sc)), weight: 700, align: 'center', base: 'middle', color: PLATE_COLORS.dust });
 }
 
 /** The frame: spokes to the sockets and the hub's own disc. */
@@ -615,13 +613,13 @@ export function paintHubFixture(ctx, f, state, b) {
  * A hub on its plate: the fixture that holds its readings and the hub piece at its middle, and (when `turner` names a place) a
  * smooth 3D joystick fixture that orbits the view in yaw and pitch. `at` is the middle of the plate's box.
  */
-export function hubSet(id, sym, at, { label = 'Hub', size = { w: 66, h: 60 }, gauge = false, turner = null } = {}) {
+export function hubSet(id, sym, at, { label = 'Hub', size = { w: 66, h: 60 }, gauge = false, turner = null, turnerSize = { w: 24, h: 16 } } = {}) {
   const turnerId = turner ? `${id}-turn` : null;
   return {
     fixture: { id: `${id}-plate`, kind: 'hubplate', label, at, size, noRun: true, dials: {}, props: { hub: id, gauge, backdrop: true } },
     piece: { id, kind: 'hub', label: sym, at: { ...at }, fixed: true, props: { sym, plate: `${id}-plate`, turner: turnerId } },
     turner: turner ? {
-      id: turnerId, kind: 'turner', label: 'View', at: turner, size: { w: 24, h: 16 }, noRun: true,
+      id: turnerId, kind: 'turner', label: 'View', at: turner, size: turnerSize, noRun: true,
       dials: {
         turn: { min: 0, max: 12, step: 0.05, value: 6, label: 'Turn' },
         tilt: { min: -3, max: 3, step: 0.05, value: 0, label: 'Tilt' }

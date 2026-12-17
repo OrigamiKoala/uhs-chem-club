@@ -162,8 +162,9 @@ registerKit(GAS_KIT);
 registerGasTour();
 
 /** A stage's declaration with the gas kit's defaults: the kit, the bounds, a parked recorder strip. */
-export function gasTable(spec, { w = GAS_BOUNDS.w, recorder = null } = {}) {
-  return { kit: GAS_KIT_ID, bounds: { w, h: GAS_BOUNDS.h }, tools: [], recorder: recorder || { ...GAS_RECORDER }, ...spec };
+export function gasTable(spec, { w = GAS_BOUNDS.w, h = GAS_BOUNDS.h, recorder = null } = {}) {
+  const parked = { at: { x: Math.round((w - 2.6) * 10) / 10, y: Math.round((h - 2.4) * 10) / 10 }, size: { w: 5, h: 3.4 } };
+  return { kit: GAS_KIT_ID, bounds: { w, h }, tools: [], recorder: recorder || parked, ...spec };
 }
 
 /* ------------------------------------------------------------------
@@ -223,7 +224,7 @@ export function rig(id, at, o = {}) {
   if (amounts) dials.amount = { min: 1, max: amounts.length, step: 1, value: amountStart, label: 'Gas in', labels: amounts.map(n => `${n} mol`) };
   if (gases) dials.gas = { min: 1, max: gases.length, step: 1, value: gasStart, label: 'Gas', labels: gases.map(g => (gasWithMass ? `${GASES[g].name}, ${Math.round(GASES[g].M)} g/mol` : GASES[g].name)) };
   const nd = Object.keys(dials).length;
-  const rowPitch = 7.2;
+  const rowPitch = 9.2;
   const key = ['gauge', 'ideal', 'off', 'volume', 'temperature', 'amount', 'knocks', 'speed', 'energy', 'kelvin', 'z', 'mass', 'room', 'pull', 'pullShare', 'hits', 'push'];
   const on = k => (['gauge', 'volume', 'temperature', 'amount'].includes(k) ? show[k] !== false : Boolean(show[k]));
   const lines = key.filter(on).length;
@@ -239,7 +240,8 @@ export function rig(id, at, o = {}) {
   const pitch = rowH ?? (block + (compact ? 6.5 : 4.5));
   const n = cyls.length;
   const runKey = Boolean(plot);
-  const dialsBlock = nd ? (nd - 1) * rowPitch + (runKey ? 12.0 : 6.8) : (runKey ? 6.4 : 2.6);
+  const bottomPad = runKey ? 11.8 : 6.0;
+  const dialsBlock = nd ? (nd - 1) * rowPitch + bottomPad + 5.4 : (runKey ? 7.5 : 2.6);
   const bodyH = Math.max((n - 1) * pitch + block, speedScreen ? (screenH ?? 15) + 4 : closeUp != null ? CLOSE_UP_SIDE + 5 : 0);
   const height = h ?? (topRel + bodyH + dialsBlock);
   const width = w ?? (compact ? 36 : 62);
@@ -249,10 +251,10 @@ export function rig(id, at, o = {}) {
   const props = {
     cyls: cyls.map((c, i) => ({ id: c.id || String.fromCharCode(97 + i), ...c, label: c.label || `${label} ${String.fromCharCode(65 + i)}` })),
     ...(volumes ? { volumes } : {}), ...(temps ? { temps, tempList } : {}), ...(amounts ? { amounts } : {}), ...(gases ? { gases } : {}),
-    show, vmax, units, compact, speedScreen, speedMax, rowH: pitch, cols, rowPitch, tickLabels: true, grab, dialsBelow: true,
+    show, vmax, units, compact, speedScreen, speedMax, rowH: pitch, cols, rowPitch, bottomPad, tickLabels: true, grab, dialsBelow: true,
     ...(plot ? { plot } : {}), ...(bar != null ? { bar } : {}), ...(target != null ? { target } : {}), ...(words ? { words } : {}),
     ...(pellet ? { pellet } : {}), ...(screenH ? { screenH } : {}), ...(screenRef != null ? { screenRef } : {}), ...(T != null ? { T } : {}),
-    ...(trueSize ? { trueSize: true } : {}), ...(titled ? { titled: true, hideLabel: true } : {}), ...(closeUp != null ? { closeUp, screenW: CLOSE_UP_SIDE } : {}),
+    ...(trueSize ? { trueSize: true } : {}), ...(titled ? { titled: true, hideLabel: true } : { hideLabel: true }), ...(closeUp != null ? { closeUp, screenW: CLOSE_UP_SIDE } : {}),
     ...(o.overWater ? { overWater: true } : {}), ...(o.attractions ? { attractions: true } : {}),
     ...(o.hideUntilCommit ? { hideUntilCommit: o.hideUntilCommit } : {}),
     ...(o.gate ? { gate: o.gate } : {}),
@@ -300,14 +302,13 @@ export function scaleFixture(id, at, { w = 42, h = 36 } = {}) {
  * The common tank: a room (`V` litres, `T` kelvin, or dials for them) that every tank standing in its place has opened into. Returns the
  * fixture and the place (`tray`) to put the tanks in. `show.partials` prints each gas's own push, `show.fraction` its share of the particles.
  */
-export function commonTank(id, at, { of = `${id}.valves`, V = 10, T = 300, volumes = null, volumeStart = 1, volumeNames = null, volumeLabel = 'Volume', temps = null, tempList = 'C', tempStart = 1, show = {}, w = 64, cap = null, label = 'Common tank', words = 3, record = false, runLabel = 'Record', units = 'kpa', hideUntilCommit = null, gate = null, gateMsg = null } = {}) {
+export function commonTank(id, at, { of = `${id}.valves`, V = 10, T = 300, volumes = null, volumeStart = 1, volumeNames = null, volumeLabel = 'Volume', temps = null, tempList = 'C', tempStart = 1, show = {}, w = 64, tankH = 30, cap = null, label = 'Common tank', words = 3, record = false, runLabel = 'Record', units = 'kpa', hideUntilCommit = null, gate = null, gateMsg = null } = {}) {
   const dials = {};
   if (volumes) dials.volume = { min: 1, max: volumes.length, step: 1, value: volumeStart, label: volumeLabel, labels: volumeNames || volumes.map(v => `${v} L`) };
   if (temps) dials.temp = { min: 1, max: temps.length, step: 1, value: tempStart, label: 'Heater', labels: temps.map(t => tempLabel(t, tempList)) };
   const nd = Object.keys(dials).length;
   const rowPitch = nd >= 2 ? 7.5 : 5;
-  const top = nd ? 9.6 + (nd - 1) * rowPitch + 4.2 : 8.5;
-  const tankH = 30;
+  const top = nd ? 9.6 + (nd - 1) * rowPitch + 4.2 : 6.0;
   const leftH = show.partials ? 15.5 + 3.4 * words : 17;
   const h = Math.round((top + Math.max(tankH, leftH) + 3 + (record ? 6.4 : 0)) * 10) / 10;
   const x0 = at.x - w / 2;
@@ -338,15 +339,17 @@ export function pinhole(id, at, { chambers, times, timeStart = 1, showHalf = fal
     dials[name] = { min: 1, max: p.gases.length, step: 1, value: p.start ?? 1, label: p.label || 'Gas', labels: p.gases.map(g => (p.withMass ? `${GASES[g].name}, ${Math.round(GASES[g].M)} g/mol` : GASES[g].name)) };
   }
   const nd = Object.keys(dials).length;
-  const rowPitch = 7.2;
+  const rowPitch = 9.2;
+  const bottomPad = record ? 11.8 : 6.0;
   const width = w ?? (chambers.length > 1 ? 66 : 44);
-  const height = h ?? (8.5 + chamberH + 6 + (showHalf ? 4.5 : 0) + (nd - 1) * rowPitch + (record ? 12.0 : 6.8));
+  const contentEnd = 8.5 + chamberH + (showHalf ? 8.0 : 4.6);
+  const height = h ?? (contentEnd + (nd - 1) * rowPitch + bottomPad + 5.4);
   return {
     id, kind: 'pinhole', label: 'Pinhole', at: { ...at }, size: { w: width, h: Math.round(height * 10) / 10 }, dials,
     ...(record ? { runLabel } : { noRun: true }),
     props: {
       chambers: chambers.map(c => (typeof c.pick === 'string' ? { ...c, pick: { dial: c.pick, gases: picks[c.pick].gases.slice() } } : c)),
-      times, showHalf, recordIndex, chamberH, T, rowPitch, tickLabels: true, dialsBelow: true,
+      times, showHalf, recordIndex, chamberH, T, rowPitch, bottomPad, tickLabels: true, dialsBelow: true,
       ...(hideUntilCommit ? { hideUntilCommit } : {}), ...(gate ? { gate } : {}), ...(gateMsg ? { gateMsg } : {})
     }
   };
@@ -355,11 +358,13 @@ export function pinhole(id, at, { chambers, times, timeStart = 1, showHalf = fal
 /** A tube of still air with a gas let in at each end and a stopwatch dial; a white ring forms where the two meet. */
 export function tube(id, at, { ends, times, timeStart = 1, length = 100, w = 66, record = true, runLabel = 'Check', hideUntilCommit = null, gate = null, gateMsg = null, lens = false } = {}) {
   const dials = { time: { min: 1, max: times.length, step: 1, value: timeStart, label: 'Stopwatch', labels: times.map(t => `${t} s`) } };
+  const bottomPad = record ? 11.8 : 6.0;
+  const contentEnd = lens ? 36.2 : 20.5;
   // `lens` adds the tube's contents as molecules under it, and their key (`gas-tube-lens.js`).
   return {
-    id, kind: 'tube', label: 'Tube', at: { ...at }, size: { w, h: 9.5 + 5.4 + 6.5 + (lens ? LENS_H + 4.6 : 0) + (record ? 12.0 : 6.8) }, dials,
+    id, kind: 'tube', label: 'Tube', at: { ...at }, size: { w, h: Math.round((contentEnd + bottomPad + 5.4) * 10) / 10 }, dials,
     ...(record ? { runLabel } : { noRun: true }),
-    props: { ends, times, length, rowPitch: 7.2, tickLabels: true, dialsBelow: true, ...(lens ? { lens: true } : {}), ...(hideUntilCommit ? { hideUntilCommit } : {}), ...(gate ? { gate } : {}), ...(gateMsg ? { gateMsg } : {}) }
+    props: { ends, times, length, rowPitch: 9.2, bottomPad, tickLabels: true, dialsBelow: true, ...(lens ? { lens: true } : {}), ...(hideUntilCommit ? { hideUntilCommit } : {}), ...(gate ? { gate } : {}), ...(gateMsg ? { gateMsg } : {}) }
   };
 }
 

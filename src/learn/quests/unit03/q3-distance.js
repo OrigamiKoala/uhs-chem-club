@@ -90,8 +90,10 @@ export const STAGES = [
     prompt: 'What is the bond energy of one mole of H–Cl bonds?',
     widget: { type: 'table', label: 'The bench' },
     table: bondsTable({
+      bounds: { w: 120, h: 72 },
+      layout: 'as-drawn',
       fixtures: [wells('w', [row('a', 'H-Cl', 'Pair', 250)], {
-        at: { x: 67, y: 35 }, size: { w: 130, h: 64 }, dmax: 330, top: 12, pitch: 9, margin: 10, discs: true, grab: 6,
+        at: { x: 58, y: 34 }, size: { w: 110, h: 62 }, dmax: 330, top: 12, pitch: 9, margin: 10, discs: true, grab: 6,
         marker: { id: 'depth', label: 'Bond energy', max: 1000, step: 10 }, plot: { y0: 29, foot: 9 }
       })]
     }),
@@ -123,6 +125,7 @@ export const STAGES = [
     title: 'More Pairs',
     prompt: 'Would a triple bond between two carbons be shorter or longer than a single bond?',
     cards: GUESSES,
+    preview: 'cc-bonds',
     hints: [
       'Read all three predictions before you pick one.',
       'Shared electrons sit between the two nuclei, attracting both nuclei toward the center.',
@@ -146,10 +149,12 @@ export const STAGES = [
     },
     widget: { type: 'table', label: 'The bench' },
     table: bondsTable({
-      pieces: [tagAt('a', 'Pair A', 'C#C', 20), tagAt('b', 'Pair B', 'C-C', 50), tagAt('c', 'Pair C', 'C=C', 80)],
-      zones: { rail: RAIL(['a', 'b', 'c'], ['c', 'b', 'a'], 'Shortest bond', 'Longest bond') },
+      bounds: { w: 128, h: 80 },
+      layout: 'as-drawn',
+      pieces: [tagAt('a', 'Pair A', 'C#C', 28), tagAt('b', 'Pair B', 'C-C', 64), tagAt('c', 'Pair C', 'C=C', 100)],
+      zones: { rail: { id: 'rail', at: { x: 64, y: 13 }, size: { w: 116, h: 12 }, first: 'Shortest bond', last: 'Longest bond', items: ['a', 'b', 'c'], start: ['c', 'b', 'a'] } },
       fixtures: [wells('w', [row('a', 'C#C', 'Pair A', 240), row('b', 'C-C', 'Pair B', 240), row('c', 'C=C', 'Pair C', 240)], {
-        at: { x: 66, y: 28 }, size: { w: 126, h: 50 }, dmax: 260, top: 8, pitch: 8, margin: 6, discs: 'rows', icon: 0.028, plot: { y0: 31, foot: 8 }
+        at: { x: 64, y: 48 }, size: { w: 118, h: 50 }, dmax: 260, top: 8, pitch: 8, margin: 6, discs: 'rows', icon: 0.028, plot: { y0: 31, foot: 8 }
       })]
     }),
     hints: [
@@ -190,13 +195,15 @@ export const STAGES = [
     prompt: 'How do these three ionic solids rank from lowest to highest melting point?',
     widget: { type: 'table', label: 'The bench' },
     table: bondsTable({
+      bounds: { w: 114, h: 72 },
+      layout: 'as-drawn',
       pieces: [
-        saltPiece('a', 'NaCl', 'NaCl', { x: 24, y: 56 }),
-        saltPiece('b', 'KCl', 'KCl', { x: 56, y: 56 }),
-        saltPiece('c', 'MgO', 'MgO', { x: 88, y: 56 })
+        saltPiece('a', 'NaCl', 'NaCl', { x: 24, y: 15 }),
+        saltPiece('b', 'KCl', 'KCl', { x: 57, y: 15 }),
+        saltPiece('c', 'MgO', 'MgO', { x: 90, y: 15 })
       ],
-      zones: { rail: { id: 'rail', at: { x: 56, y: 56 }, size: { w: 104, h: 16 }, first: 'Melts lowest', last: 'Melts highest', items: ['a', 'b', 'c'], start: ['a', 'c', 'b'] } },
-      fixtures: [hotplate('hp', { x: 49, y: 19 }, { w: 92, h: 32, max: 3000 })]
+      zones: { rail: { id: 'rail', at: { x: 57, y: 15 }, size: { w: 104, h: 16 }, first: 'Melts lowest', last: 'Melts highest', labelsBelow: true, items: ['a', 'b', 'c'], start: ['a', 'c', 'b'] } },
+      fixtures: [hotplate('hp', { x: 57, y: 47 }, { w: 102, h: 36, max: 3000 })]
     }),
     hints: [
       'Drag each salt onto the hotplate and raise the heat dial until it melts.',
@@ -229,13 +236,15 @@ export const STAGES = [
     prompt: 'How do these four ionic solids rank from weakest to strongest attraction?',
     widget: { type: 'table', label: 'The bench' },
     table: bondsTable({
+      bounds: { w: 114, h: 66 },
+      layout: 'as-drawn',
       pieces: [
-        saltPiece('a', 'NaCl', 'NaCl', { x: 22, y: 56 }),
-        saltPiece('b', 'KCl', 'KCl', { x: 52, y: 56 }),
-        saltPiece('c', 'MgO', 'MgO', { x: 82, y: 56 }),
-        saltPiece('d', 'NaF', 'NaF', { x: 112, y: 56 })
+        saltPiece('a', 'NaCl', 'NaCl', { x: 18, y: 16 }),
+        saltPiece('b', 'KCl', 'KCl', { x: 44, y: 16 }),
+        saltPiece('c', 'MgO', 'MgO', { x: 70, y: 16 }),
+        saltPiece('d', 'NaF', 'NaF', { x: 96, y: 16 })
       ],
-      zones: { rail: { id: 'rail', at: { x: 67, y: 56 }, size: { w: 130, h: 16 }, first: 'Weakest attraction', last: 'Strongest attraction', items: ['a', 'b', 'c', 'd'], start: ['a', 'c', 'b', 'd'] } }
+      zones: { rail: { id: 'rail', at: { x: 57, y: 48 }, size: { w: 106, h: 20 }, first: 'Weakest attraction', last: 'Strongest attraction', items: ['a', 'b', 'c', 'd'], start: [] } }
     }),
     hints: [
       'Each card prints its ion charges and the distance between ion centers; arrange the cards on the rail.',
@@ -261,9 +270,7 @@ export const STAGES = [
 ];
 
 /** How-to lines printed on the plate (`table/notes.js` places each block clear of everything else on the table). */
-const NOTES = {
-  1: ['Energy is in kilojoules per mole of bonds (kJ/mol);', 'distance is in picometers (pm).']
-};
+const NOTES = {};
 applyNotes(STAGES, NOTES);
 
 /* ------------------------------------------------------------------
@@ -297,7 +304,7 @@ export const DEBRIEF = {
 const hand = (row, value, fixture = 'w') => ({ setDial: { fixture, dial: row, value } });
 const to = (piece, index) => ({ place: { piece, to: `rail:${index}` } });
 const heat = value => ({ setDial: { fixture: 'hp', dial: 'heat', value } });
-const onPlate = (id, i) => ({ place: { piece: id, to: `free:${[20, 49, 78][i]},26` } });
+const onPlate = (id, i) => ({ place: { piece: id, to: `free:${[24, 57, 90][i]},55` } });
 const guess = id => ({ place: { piece: id, to: 'slot:guess' } });
 
 /** The bench state that solves each stage, in order. Checked by verify:learn and verify:table. */
