@@ -64,6 +64,40 @@
 
 ![alt text](image-32.png) E and D are the same molecule...
 
+![alt text](image-33.png) For these sorts of benches, I want to clearly see the molecules so I can easily see what is actually in the solution during and after the titration.
+
+![alt text](image-34.png) In general for all Verdigris quests, the pH meter should not have a thing sticking out of its left side, since I always put it underneath the tank - the pH meter should have a thing sticking upward into the tanks. Also in general, the molecules should be large enough for me to clearly see them for all Verdigris benches (the solution should not be transparent but also should be clear enough for me to easily see the molecules). Remove the "Sodium Fluoride close up", there should only be one NaF tank and I should be able to see the molecules. 
+
+![alt text](image-35.png) This explainer doesn't clearly explain why this is the case for the four different substances or why ions would react with water (e.g. NH3 is a much stronger base than Cl-, so NH3 would be protonated and thus the solution would be slightly acidic). I should also see a visual animation for each substance.
+
+![alt text](image-36.png) Again for this stage, similar to the similar pH one earlier, I want to see a mathematical explanation.
+
+![alt text](image-37.png) I want to see a mathematical step by step work through.
+
+![alt text](image-38.png) Make this question easier - keep the concentrations the same.
+
+![alt text](image-39.png) For this bench's tour, tell me which button to press to release base. I should be able to press and hold - right now, I can only press and it will release 1 mL. I should be able to hold to release continuously. Also, the tour should say that phenolpthalein turns pink at the endpoint, when the solution has been neutralized. 
+
+![alt text](image-40.png) Remove the "pink" label on the bottom left. Make sure the solution (liquid) changes the appropriate color.
+
+![alt text](image-41.png) The little thing moving over looks like half a circle - it should be two spheres attached together (OH-). The animation looks really weird - it ends with a half-orange circle. Please fix these animation issues and make sure the OH- molecule clearly attaches to the H+ molecule and they form water, which then vanishes.
+
+![alt text](image-42.png) When I click the button I see the H+ and OH- merge, but then they just turn into H+ again. (Uncaught TypeError: Failed to execute 'writeBuffer' on 'GPUQueue': parameter 1 is not of type 'GPUBuffer'.
+    at renderer._renderObjectDirect (renderer.js:459:27)
+
+chunk-ZWJU4TIY.js?v=1beeb780:315 THREE.WebGPURenderer: Uncaptured WebGPU GPUValidationError: [Buffer "bindingBuffer3863_render_(vertex,fragment,compute)"] used in submit while destroyed.
+ - While calling [Queue].Submit([[CommandBuffer from CommandEncoder "renderContext_4"]])) Also, I can't see the glass or liquid.
+
+ ![alt text](image-43.png) Remove the "Formula" display - just mention in the prompt text "Remember, H2SO4 releases 2 H+ each!"
+
+
+
+
+
+
+
+
+
 
 
 
