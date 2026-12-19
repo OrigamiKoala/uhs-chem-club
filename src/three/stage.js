@@ -15,7 +15,7 @@ import { createRenderer, warmCompile, uploadTextures, isWebGPUTier, installSmoot
 import { CLUSTERED_LIMITS } from "./lamp-pool.js";
 import { PostEffects } from "./gpu/post.js";
 import { noteHitchCause, hitchFrame } from "./hitch-log.js";
-import { newResWindow, paceStep, computeBaseDpr, targetFrameMs } from "./res-pace.js";
+import { newResWindow, paceStep, computeBaseDpr, targetFrameMs, keptTouchDpr, keepTouchDpr } from "./res-pace.js";
 import { CameraRig, SHIP_ANCHORS } from "./camera-rig.js";
 import { ShipInterior } from "./ship.js";
 import { SHIP_BOUNDS, shipCeilingHeight } from "./ship-rooms.js";
@@ -82,6 +82,8 @@ const EREBUS_EXPOSURE = 0.82;
 const FRAME_MS = 1000 / 60;
 /** A refresh this close to due is drawn: vsync timestamps jitter. */
 const FRAME_SLACK_MS = 2;
+/** How often a refused landscape lock is asked for again on a touch device (syncWorldOrientation). */
+const ORIENTATION_RETRY_MS = 3000;
 
 /**
  * EACH WORLD'S CODE IS FETCHED WHEN THE PLAYER FIRST GOES THERE, NOT WITH THE PAGE.
@@ -705,6 +707,10 @@ class Stage {
    * for the rest of the visit. Back aboard ship it is full resolution again.
    * The first five seconds on a planet are not judged: that is textures
    * uploading, not the machine.
+   *
+   * ON A PHONE A WORLD'S STEP IS KEPT (res-pace.js keptTouchDpr): the next
+   * visit lands at that ratio, so the resize happens as the player arrives
+   * rather than a few seconds into the walk, every visit.
    */
   paceResolution(delta, onPlanet) {
     if (!this.renderer || !this.baseDpr) return;
@@ -714,9 +720,17 @@ class Stage {
       this.resWindow = null;
       return;
     }
-    const w = this.resWindow || (this.resWindow = newResWindow());
-    const next = paceStep(w, delta, this.worldDpr, base);
-    if (next !== null) this.setWorldDpr(next);
+    const world = this.isTouch ? this.activeWorld?.scene?.name || null : null;
+    if (!this.resWindow) {
+      this.resWindow = newResWindow();
+      const kept = keptTouchDpr(world, base);
+      if (kept !== null && kept < this.worldDpr) this.setWorldDpr(kept);
+    }
+    const next = paceStep(this.resWindow, delta, this.worldDpr, base);
+    if (next !== null) {
+      this.setWorldDpr(next);
+      if (world) keepTouchDpr(world, next);
+    }
   }
 
   setWorldDpr(v) {
@@ -977,7 +991,9 @@ class Stage {
       // When the loading plate is up, it stays up until the programs are linked,
       // so the first frame on the ground does not stall waiting for them. Every object, not only what the
       // ship's camera happens to face, a slice at a time (gpu/renderer.js warmCompile).
-      holdLoading(warmCompile(r, world.scene, this.camera).catch(() => {}));
+      // On a phone what is hidden now (a lead's item, a symptom, a part that shows later) is built too: there one
+      // shader build in the frame it first appears is a visible stall mid-walk.
+      holdLoading(warmCompile(r, world.scene, this.camera, world.scene, { hidden: Boolean(this.isTouch) }).catch(() => {}));
       // The voyage draws the world plainly on the way down and the post effects draw it once the player is on
       // the ground, and the two are different builds. Before 2026-12-12 only the pass's was made, so every material
       // in the world was built on the frames of the descent, all at once, and the whole computer stalled while the
@@ -1511,8 +1527,19 @@ class Stage {
    */
   syncWorldOrientation() {
     if (!this.isTouch) return;
-    // Maintain landscape lock on mobile touch screens
-    gameMode.lockLandscape();
+    // Maintain landscape lock on mobile touch screens. Each ask goes to the browser (and is refused outside
+    // fullscreen), so it is not repeated five times a second: once held, it is asked again only after leaving
+    // fullscreen (which drops it); while refused, every ORIENTATION_RETRY_MS.
+    const now = typeof performance !== "undefined" ? performance.now() : Date.now();
+    if (this._landscapeHeld || now < (this._landscapeRetryAt || 0)) return;
+    this._landscapeRetryAt = now + ORIENTATION_RETRY_MS;
+    if (!this._landscapeWatch && typeof document !== "undefined") {
+      this._landscapeWatch = true;
+      const drop = () => { this._landscapeHeld = false; this._landscapeRetryAt = 0; };
+      document.addEventListener("fullscreenchange", drop);
+      document.addEventListener("webkitfullscreenchange", drop);
+    }
+    Promise.resolve(gameMode.lockLandscape()).then(ok => { this._landscapeHeld = Boolean(ok); }, () => {});
   }
 
   /**
@@ -1896,13 +1923,12 @@ class Stage {
     const time = this.clock.getElapsed();
     this.syncTouchControls(now);
     this.syncCrew();
-    // Only judge resolution pacing when running at full 60 fps, never during intentional idle/modal throttling.
-    if (frameMs <= FRAME_MS + 0.5) {
-      this.paceResolution(delta, Boolean(
-        this.activeWorld && (this.mode === "world" ||
-          (this.mode === "quest" && this.activeQuestViewer?.inWorld))
-      ));
-    }
+    // Only judge resolution pacing when running at full 60 fps, never during intentional idle/modal throttling
+    // (a delta of 0 is not judged); a phone's kept ratio is still put on as it arrives.
+    this.paceResolution(frameMs <= FRAME_MS + 0.5 ? delta : 0, Boolean(
+      this.activeWorld && (this.mode === "world" ||
+        (this.mode === "quest" && this.activeQuestViewer?.inWorld))
+    ));
     if (this.camera) {
       this._lastCamPos.copy(this.camera.position);
       this._lastCamQuat.copy(this.camera.quaternion);

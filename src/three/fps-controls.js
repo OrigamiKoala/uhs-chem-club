@@ -164,21 +164,28 @@ export class FpsControls {
       document.body.appendChild(el);
     }
     this.promptEl = el;
+    this.promptText = null;
+    this.promptVisible = el.style.display !== "none";
   }
 
+  // Called every frame while walking: the element is written only when what it shows changes (a write, even of the
+  // same text, makes the browser restyle the page that frame).
   showPrompt(text) {
     if (this.promptEl) {
       // The stick layer's interact key is engraved E, the same legend the prompt
       // carries, so there is nothing to rewrite on a phone any more.
-      this.promptEl.textContent = text;
-      this.promptEl.style.display = "block";
+      if (this.promptText !== text) {
+        this.promptEl.textContent = text;
+        this.promptText = text;
+      }
+      if (!this.promptVisible) this.promptEl.style.display = "block";
       this.promptVisible = true;
     }
   }
 
   hidePrompt() {
     if (this.promptEl) {
-      this.promptEl.style.display = "none";
+      if (this.promptVisible !== false) this.promptEl.style.display = "none";
       this.promptVisible = false;
     }
   }

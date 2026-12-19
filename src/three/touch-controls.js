@@ -37,6 +37,38 @@ const BLOCKING = [
 /** The quest frame's own containers, which do not block the walk at a built bench. */
 const BENCH_FRAME = '.screen-container, .lq';
 
+/*
+ * IS AN OVERLAY UP? ASKED FIVE TIMES A SECOND, ANSWERED FROM THE PAGE ONLY WHEN THE PAGE CHANGED.
+ * The full answer (`overlayBlockingNow`) measures elements (`getClientRects`, `getComputedStyle`), which makes the
+ * browser restyle and lay out the whole page there and then. While walking, the sticks and the aim prompt are
+ * rewritten every frame, so the page was always out of date and each check paid for a full layout: on a phone, a
+ * stall several times a second. Now a MutationObserver notes when anything else on the page changes (a class, a
+ * style, an element added or taken away), and the full answer is worked out again only then, on a resize, and every
+ * OVERLAY_RECHECK_MS in case a transition alone hid something. The sticks' own layer, the prompt and the moving
+ * in-world panels (their per-frame transforms) do not count as a change.
+ */
+const OVERLAY_RECHECK_MS = 2000;
+const IGNORED = '.touch-controls, #fps-interact-prompt';
+const overlay = { observer: null, dirty: true, last: false, at: -Infinity };
+
+function watchOverlays() {
+  if (overlay.observer || typeof MutationObserver === 'undefined' || typeof document === 'undefined' || !document.body) return;
+  overlay.observer = new MutationObserver((records) => {
+    if (overlay.dirty) return;
+    for (const r of records) {
+      const el = r.target.nodeType === 1 ? r.target : r.target.parentElement;
+      if (el?.closest?.(IGNORED)) continue;
+      if (r.attributeName === 'style' && el?.closest?.('#world-ui-layer')) continue;
+      overlay.dirty = true;
+      return;
+    }
+  });
+  overlay.observer.observe(document.body, {
+    subtree: true, childList: true, attributes: true, attributeFilter: ['class', 'style', 'hidden']
+  });
+  window.addEventListener('resize', () => { overlay.dirty = true; });
+}
+
 export class TouchControls {
   constructor(fpsControls) {
     this.fps = fpsControls;
@@ -126,6 +158,9 @@ export class TouchControls {
     // and so a pointerup always arrives rather than a cancel.
     try { zoneEl.setPointerCapture(e.pointerId); } catch (err) {}
     z.pointerId = e.pointerId;
+    // Kept for the drag: the zone does not move under the finger, and measuring it on every move (right after the
+    // knob was moved) made the browser lay the page out again on each one.
+    z.rect = { left: rect.left, top: rect.top };
     z.origin = { x: e.clientX - rect.left, y: e.clientY - rect.top };
     z.ring.style.left = `${z.origin.x}px`;
     z.ring.style.top = `${z.origin.y}px`;
@@ -138,7 +173,7 @@ export class TouchControls {
     const name = this.pointers.get(e.pointerId);
     if (!name) return;
     const z = this.zones[name];
-    const rect = z.el.getBoundingClientRect();
+    const rect = z.rect || z.el.getBoundingClientRect();
     let dx = (e.clientX - rect.left) - z.origin.x;
     let dy = (e.clientY - rect.top) - z.origin.y;
 
@@ -159,6 +194,7 @@ export class TouchControls {
     const z = this.zones[name];
     try { z.el.releasePointerCapture(e.pointerId); } catch (err) {}
     z.pointerId = null;
+    z.rect = null;
     this.homeRing(z);
     this.applyStick(name, 0, 0);
   }
@@ -239,8 +275,19 @@ export class TouchControls {
     return true;
   }
 
-  /** True when a full-screen overlay is up and the walk is not the foreground. */
-  static overlayBlocking() {
+  /** True when a full-screen overlay is up and the walk is not the foreground (re-measured only after a change). */
+  static overlayBlocking(now = (typeof performance !== 'undefined' ? performance.now() : Date.now())) {
+    watchOverlays();
+    if (!overlay.observer) return TouchControls.overlayBlockingNow();
+    if (!overlay.dirty && now - overlay.at < OVERLAY_RECHECK_MS) return overlay.last;
+    overlay.dirty = false;
+    overlay.at = now;
+    overlay.last = TouchControls.overlayBlockingNow();
+    return overlay.last;
+  }
+
+  /** The full answer, measured from the page. */
+  static overlayBlockingNow() {
     if (typeof document === 'undefined') return false;
     const modal = document.getElementById('modal-container');
     if (modal && !modal.classList.contains('hidden') && modal.childElementCount > 0) return true;

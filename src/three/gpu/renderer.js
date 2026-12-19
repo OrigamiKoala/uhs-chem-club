@@ -359,7 +359,8 @@ export function releaseLeftoverTarget(renderer) {
  *
  * On the stage's renderer, for draws to the screen (or to the post effects' scene pass, which is the screen's
  * picture), now:
- * - Pipelines are created with `createRenderPipelineAsync`, at most MAX_PIPELINES_IN_FLIGHT at a time. Until its
+ * - Pipelines are created with `createRenderPipelineAsync` (on a phone's WebGL 2, linked in parallel and polled:
+ *   `linksOffFrame`), at most MAX_PIPELINES_IN_FLIGHT at a time. Until its
  *   pipeline is ready an object is not drawn (three's own `isReady` check). It appears a few frames later instead
  *   of the screen stopping. When that many are already compiling, a new object waits for a later frame.
  * - Shader builds share a budget of BUILD_MS_PER_FRAME a frame. Once a frame has spent it, an object whose build
@@ -375,10 +376,24 @@ export function releaseLeftoverTarget(renderer) {
  * Everything already warmed (warmCompile, under the loading plate) is unaffected: its builds and pipelines exist.
  */
 const BUILD_MS_PER_FRAME = 4;
+
+/**
+ * CAN A NEW PIPELINE BE MADE WITHOUT HOLDING THE FRAME? On WebGPU, always (`createRenderPipelineAsync`). On WebGL 2
+ * a program is linked by the driver, and three then reads its link status at once, which makes the main thread wait
+ * for the whole link: on a phone that is tens of milliseconds a shader, and a prop, a lead item or a crew member
+ * first coming into view mid-walk froze the screen for it. With `KHR_parallel_shader_compile` (Chrome and Safari on
+ * phones) three can instead poll for the link to finish, as `compileAsync` already does, so on a touch device the
+ * object simply appears a frame or two later. Desktop WebGL 2 keeps three's own blocking link.
+ */
+export function linksOffFrame(backend, touch = isTouchPrimary()) {
+  if (!backend) return false;
+  if (backend.isWebGPUBackend) return true;
+  return Boolean(touch && backend.parallel);
+}
 const MAX_PIPELINES_IN_FLIGHT = 4;
 const _now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
 
-export function installSmoothDraws(renderer) {
+export function installSmoothDraws(renderer, { touch = isTouchPrimary() } = {}) {
   const nodes = renderer?._nodes, pipelines = renderer?._pipelines, objects = renderer?._objects, backend = renderer?.backend;
   if (!nodes || !pipelines || !objects || !backend || renderer.userData.smooth) return renderer?.userData?.smooth || null;
   const st = { inFrame: false, buildMs: 0, inFlight: 0, deferred: 0, lastDeferred: 0 };
@@ -423,7 +438,7 @@ export function installSmoothDraws(renderer) {
     return draw(renderObject, info);
   };
 
-  if (backend.isWebGPUBackend) {
+  if (linksOffFrame(backend, touch)) {
     const create = backend.createRenderPipeline.bind(backend);
     backend.createRenderPipeline = (renderObject, promises) => {
       if (promises !== null || drawingShown || !smooth()) {
@@ -530,7 +545,8 @@ const isDrawn = o => o.isMesh || o.isPoints || o.isLine || o.isSprite;
  *
  * This builds every visible object under `root` (default: the whole scene) as part of `scene`, whatever the camera
  * sees, `slice` objects at a time, so the main thread is never held for long. Objects hidden on purpose stay unbuilt,
- * as before. Resolves when every build and pipeline is ready.
+ * as before, unless `{ hidden: true }` (a phone, where one shader build in the frame is a visible stall: stage.js
+ * warmWorld). Resolves when every build and pipeline is ready.
  *
  * WHICH BUILD. With the post effects on, a scene is drawn into their pass, and a build for the pass is not a build
  * for the screen (other targets, the occlusion context). Built for the pass by default; `{ screen: true }` builds
@@ -579,7 +595,7 @@ export function warmCompile(renderer, scene, camera, root = scene, opts = {}) {
   });
 }
 
-async function warmCompileNow(renderer, scene, camera, root, { slice = 64, screen = false } = {}) {
+async function warmCompileNow(renderer, scene, camera, root, { slice = 64, screen = false, hidden = false } = {}) {
   if (!renderer?.compileAsync || !scene) return;
   // Before the backend is up compileAsync awaits it first, and the scene would be put back before it was read.
   if (renderer._initialized === false) await renderer.init();
@@ -592,7 +608,7 @@ async function warmCompileNow(renderer, scene, camera, root, { slice = 64, scree
   // What to build: drawn objects under root whose own chain up to root is visible.
   const targets = [];
   const walk = (o) => {
-    if (!o.visible && o !== root) return;
+    if (!o.visible && o !== root && !hidden) return;
     if (isDrawn(o)) targets.push(o);
     for (const c of o.children) walk(c);
   };
@@ -615,14 +631,18 @@ async function warmCompileNow(renderer, scene, camera, root, { slice = 64, scree
       const keep = new Set();
       for (const o of batch) for (let a = o; a; a = a.parent) keep.add(a);
       if (borrowed) scene.add(borrowed);
-      const hidden = [];
+      const hiddenNow = [];
       const culled = [];
+      const shownNow = [];
       root.visible = true;
       scene.traverse((o) => {
         if (keep.has(o) || !isDrawn(o) || !o.visible) return;
         o.visible = false;
-        hidden.push(o);
+        hiddenNow.push(o);
       });
+      // `hidden`: what is hidden now (a lead's item, a symptom, a part that shows later) is built as well, shown just
+      // for the projection, so it does not build in the frame it first appears.
+      if (hidden) for (const o of keep) if (!o.visible) { o.visible = true; shownNow.push(o); }
       for (const o of batch) if (o.frustumCulled) { o.frustumCulled = false; culled.push(o); }
       // compileAsync projects and builds synchronously before its first await, so the scene is put back at once.
       const leavePass = (usePost ? renderer.userData.enterPostPass(scene, _warmSize) : null) || (() => {});
@@ -643,7 +663,8 @@ async function warmCompileNow(renderer, scene, camera, root, { slice = 64, scree
             mip: renderer.getActiveMipmapLevel?.() ?? 0
           };
         }
-        for (const o of hidden) o.visible = true;
+        for (const o of hiddenNow) o.visible = true;
+        for (const o of shownNow) o.visible = false;
         for (const o of culled) o.frustumCulled = true;
         root.visible = rootWasVisible;
         if (borrowed) scene.remove(borrowed);

@@ -65,8 +65,41 @@ export function paceStep(w, delta, cur, base) {
   w.n = 0;
   w.late = 0;
   if (w.cool > 0 || !slow) return null;
-  const floor = base >= 1.5 ? 1 : Math.min(base, 0.8);
+  const floor = paceFloor(base);
   if (cur <= floor) return null;
   w.cool = COOL_S;
   return Math.max(floor, cur - STEP);
+}
+
+/** The lowest ratio paceStep steps down to from `base`. */
+export function paceFloor(base) {
+  return base >= 1.5 ? 1 : Math.min(base, 0.8);
+}
+
+/**
+ * A PHONE STEPS DOWN ONCE PER WORLD, NOT ONCE PER VISIT. Each step is a canvas resize, which on a phone is a freeze of
+ * its own, and it came a few seconds into every walk on the same world (the window refilled on each landing). On a
+ * touch device the ratio a world settled at is kept (`TOUCH_DPR_KEY`, per world) and put on the canvas as the player
+ * arrives, so later visits start there and the walk is not interrupted. Desktop is not paced this way.
+ */
+export const TOUCH_DPR_KEY = 'avalon_touch_dpr';
+
+function readKept(store) {
+  try { return JSON.parse(store?.getItem(TOUCH_DPR_KEY) || '{}') || {}; } catch (e) { return {}; }
+}
+
+/** The ratio kept for `world` on this device, held between `base` and its floor; null when none is kept. */
+export function keptTouchDpr(world, base, store = globalThis.localStorage) {
+  if (!world || !(base > 0)) return null;
+  const v = Number(readKept(store)[world]);
+  if (!(v > 0)) return null;
+  return Math.min(base, Math.max(paceFloor(base), v));
+}
+
+/** Keep `ratio` as where `world` settled on this device. */
+export function keepTouchDpr(world, ratio, store = globalThis.localStorage) {
+  if (!world || !(ratio > 0) || !store) return;
+  const all = readKept(store);
+  all[world] = ratio;
+  try { store.setItem(TOUCH_DPR_KEY, JSON.stringify(all)); } catch (e) { /* private mode: not kept */ }
 }
