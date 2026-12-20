@@ -40,6 +40,8 @@ export function collviewFixture(id, at, {
       label: 'Pair',
       labels: pairs.map(p => p.label)
     };
+    // The pair is picked by tapping its name in a row above the chamber (`pairRow`), not with a dial.
+    hidden.push('pair');
   }
   if (tapZones) {
     dials.zone = {
@@ -86,30 +88,10 @@ function runCollview(state, fid) {
   return { msg: `${f.props.title} played.` };
 }
 
-function drawArrow(ctx, F, x1, y1, x2, y2, col) {
-  ctx.strokeStyle = col;
-  ctx.fillStyle = col;
-  ctx.lineWidth = Math.max(1.5, F.len(0.28));
-  ctx.beginPath();
-  ctx.moveTo(F.x(x1), F.y(y1));
-  ctx.lineTo(F.x(x2), F.y(y2));
-  ctx.stroke();
-  const ang = Math.atan2(y2 - y1, x2 - x1);
-  const hs = 1.4;
-  ctx.beginPath();
-  ctx.moveTo(F.x(x2), F.y(y2));
-  ctx.lineTo(F.x(x2 - hs * Math.cos(ang - 0.5)), F.y(y2 - hs * Math.sin(ang - 0.5)));
-  ctx.lineTo(F.x(x2 - hs * Math.cos(ang + 0.5)), F.y(y2 - hs * Math.sin(ang + 0.5)));
-  ctx.closePath();
-  ctx.fill();
-  ctx.lineWidth = 1;
-}
-
-
 /* ------------------------------------------------------------------ collisions drawn as atoms and bonds */
 
 const ATOM_R = 1.6;
-const BOND = 3.1;
+const BOND = 4.2; // longer than two radii, so a bond shows as a stick between the balls
 const W_INK = '#e8e2d4';
 const lerp = (a, b, u) => a + (b - a) * Math.max(0, Math.min(1, u));
 const ease = u => { const v = Math.max(0, Math.min(1, u)); return v * v * (3 - 2 * v); };
@@ -118,8 +100,8 @@ const ease = u => { const v = Math.max(0, Math.min(1, u)); return v * v * (3 - 2
  * The atoms and bonds of a slow-motion collision at progress t (0..1; contact at 0.5), centred on (0, 0):
  *   'swap'    A–B meets C. If it reacts, the A–B bond stretches and breaks while B–C forms (both drawn dashed while they change); A leaves
  *             alone and B–C leaves together. If not, A–B is squeezed, springs back, and both bounce away unchanged.
- *   'orient'  two molecules, each with a ringed reactive end. Lined up, the ringed ends join and the old bond on the left breaks;
- *             turned away, the ring meets nothing and both bounce.
+ *   'orient'  two molecules, each with an amber reactive end. Lined up, the amber ends join and the old bond on the left breaks;
+ *             turned away, the amber end meets nothing and both bounce.
  *   'join'    A + A: the two touch and a bond forms between them; they leave as one molecule.
  * Bonds: [i, j, dashed]. `status` names what the picture shows.
  */
@@ -179,11 +161,11 @@ export function collisionScene(kind, t, { reacts = true, fast = true, same = tru
         b.length = 0;
         if (mid < 1) b.push([0, 1, true], [1, 2, true], [2, 3, false]);
         else b.push([1, 2, false], [2, 3, false]);
-        status = mid < 1 ? 'Old bond breaking' : 'Reactive ends met: reacted';
+        status = mid < 1 ? 'Old bond breaking' : 'Reacted';
       } else {
         const back = aft * 11;
         dX -= back; aX -= back; cX += back; eX += back;
-        status = 'Reactive ends missed: bounced';
+        status = 'Bounced apart';
       }
     }
     atoms.push({ x: dX, y: 0, r: ATOM_R, col: B_COL }, { x: aX, y: 0, r: ATOM_R, col: AMBER, ring: true }, { x: cX, y: cY, r: ATOM_R, col: AMBER, ring: true }, { x: eX, y: eY, r: ATOM_R, col: B_COL });
@@ -211,21 +193,26 @@ function drawScene(ctx, F, sc, cx, cy) {
   for (const a of sc.atoms) {
     ctx.fillStyle = a.col;
     ctx.beginPath(); ctx.arc(F.x(cx + a.x), F.y(cy + a.y), Math.max(4, F.len(a.r)), 0, Math.PI * 2); ctx.fill();
-    if (a.ring) {
-      ctx.strokeStyle = '#ffe066'; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.arc(F.x(cx + a.x), F.y(cy + a.y), Math.max(5, F.len(a.r + 0.6)), 0, Math.PI * 2); ctx.stroke();
-      ctx.lineWidth = 1;
-    }
   }
+}
+
+/** The row of pair names to tap, above the chamber, when there is more than one pair. */
+function pairRow(f) {
+  const pairs = f.props.pairs || [];
+  if (pairs.length < 2) return [];
+  const x0 = 3; const x1 = f.size.w - 3; const gap = 1.2;
+  const cw = (x1 - x0 - gap * (pairs.length - 1)) / pairs.length;
+  return pairs.map((pr, i) => ({ label: pr.label, value: i + 1, x0: x0 + i * (cw + gap), x1: x0 + i * (cw + gap) + cw, y0: 5.0, y1: 10.4 }));
 }
 
 function collGeom(f) {
   const p = f.props;
   const hasDials = Object.keys(f.dials || {}).filter(d => !(p.hidden || []).includes(d)).length > 0;
-  const topY = hasDials ? 15.0 : 5.4;
+  const topY = hasDials ? 15.0 : pairRow(f).length ? 12.0 : 5.4;
   const bx = 3;
   const by = topY;
-  const bw = f.size.w - 6;
+  // In the energy test the collision-energy gauge stands beside the chamber, on the plate, not inside its glass.
+  const bw = f.size.w - 6 - (p.mode === 'energy' ? 12 : 0);
   const bh = Math.max(12, f.size.h - topY - 8.6);
   return { bx, by, bw, bh };
 }
@@ -237,6 +224,16 @@ function paintCollview(ctx0, f, state, b) {
   const { bx, by, bw, bh } = collGeom(f);
 
   say(ctx, p.title, F.x(2), F.y(2.6), F.size(2.2, 5.6), { color: TEXT, weight: 700, maxW: F.len(f.size.w - 4) });
+  for (const c of pairRow(f)) {
+    const on = Math.round(f.dials.pair?.value ?? 1) === c.value;
+    ctx.fillStyle = on ? 'rgba(229,155,36,0.28)' : 'rgba(255,255,255,0.04)';
+    ctx.fillRect(F.x(c.x0), F.y(c.y0), F.len(c.x1 - c.x0), F.len(c.y1 - c.y0));
+    ctx.strokeStyle = on ? AMBER : 'rgba(255,255,255,0.18)';
+    ctx.lineWidth = on ? 2 : 1;
+    ctx.strokeRect(F.x(c.x0), F.y(c.y0), F.len(c.x1 - c.x0), F.len(c.y1 - c.y0));
+    ctx.lineWidth = 1;
+    say(ctx, c.label, F.x((c.x0 + c.x1) / 2), F.y((c.y0 + c.y1) / 2), F.size(2.0, 5.4), { align: 'center', color: on ? AMBER : TEXT, weight: 700 });
+  }
 
   ctx.fillStyle = '#11161e';
   ctx.fillRect(F.x(bx), F.y(by), F.len(bw), F.len(bh));
@@ -245,7 +242,10 @@ function paintCollview(ctx0, f, state, b) {
 
   let prog = 0;
   const playStart = b.scope === '3d' ? playStart3d : playStartFlat;
-  const dur = p.mode === 'surface' ? 2.4 : 1.8;
+  // A slow pair covers the same distance at under half the speed, so its clip runs longer: the speed difference is seen, not labelled.
+  const shown = p.pairs[Math.max(0, Math.min(p.pairs.length - 1, Math.round(f.dials.pair?.value ?? 1) - 1))] || {};
+  const slow = p.mode === 'energy' && !(shown.fast ?? ((shown.speed ?? 1) >= 0.8));
+  const dur = p.mode === 'surface' ? 2.4 : slow ? 4.2 : 1.8;
   if (p.ran) {
     const key = `${f.id}:${p.runSeq}`;
     let rec = playStart.get(f.id);
@@ -263,40 +263,30 @@ function paintCollview(ctx0, f, state, b) {
     const idx = Math.max(0, Math.min(p.pairs.length - 1, Math.round(f.dials.pair?.value ?? 1) - 1));
     const pair = p.pairs[idx] || { label: 'Pair', speed: 1, reacts: true, locked: false };
     const isFast = pair.fast ?? (pair.speed >= 0.8);
-    const trackW = bw - 14;
-    const midX = bx + trackW / 2;
+    const midX = bx + bw / 2;
     const midY = by + bh * 0.48;
-    const speedLen = isFast ? 11 : 4.5;
     const t = pair.locked || !p.ran ? 0 : prog;
     const sc = collisionScene('swap', t, { reacts: Boolean(pair.reacts), fast: isFast });
-    if (t < 0.5) {
-      drawArrow(ctx, F, midX + sc.atoms[1].x + 2.2, midY, midX + sc.atoms[1].x + 2.2 + speedLen, midY, AMBER);
-      drawArrow(ctx, F, midX + sc.atoms[2].x - 2.2, midY, midX + sc.atoms[2].x - 2.2 - speedLen, midY, AMBER);
-    }
     if (!b.bodies) drawScene(ctx, F, sc, midX, midY);
 
-    // Ea energy bar on the right side of the chamber: how hard this pair hits, against the activation energy.
-    const gx = bx + bw - 10;
-    const gy = by + 3;
-    const gh = bh - 7;
-    ctx.fillStyle = '#1b222c';
+    // The collision-energy gauge beside the chamber: how hard this pair hits, against the activation energy.
+    const gx = bx + bw + 3.2;
+    const gy = by + 1;
+    const gh = bh - 4;
+    ctx.fillStyle = '#3a4352';
     ctx.fillRect(F.x(gx), F.y(gy), F.len(5.5), F.len(gh));
     const fillH = gh * (isFast ? 0.85 : 0.35);
     ctx.fillStyle = isFast ? REACT_COL : A_COL;
     ctx.fillRect(F.x(gx), F.y(gy + gh - fillH), F.len(5.5), F.len(fillH));
     const eaY = gy + gh * 0.35;
-    ctx.strokeStyle = AMBER;
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(F.x(gx - 1.5), F.y(eaY));
-    ctx.lineTo(F.x(gx + 7.0), F.y(eaY));
-    ctx.stroke();
-    ctx.lineWidth = 1;
-    say(ctx, 'Ea', F.x(gx + 2.8), F.y(eaY - 1.4), F.size(1.6, 4.4), { align: 'center', color: AMBER, weight: 700 });
-    say(ctx, 'Collision energy', F.x(gx + 2.8), F.y(gy + gh + 2.4), F.size(1.5, 4.2), { align: 'center', color: DIM });
+    // The activation-energy mark across the gauge, drawn as a thin bar so it stays a flat mark at 3D On.
+    ctx.fillStyle = AMBER;
+    ctx.fillRect(F.x(gx - 1.5), F.y(eaY - 0.25), F.len(8.5), Math.max(2, F.len(0.5)));
+    say(ctx, '$E_a$', F.x(gx + 2.8), F.y(eaY - 1.6), F.size(1.8, 5), { align: 'center', color: AMBER, weight: 700 });
+    say(ctx, 'Energy', F.x(gx + 2.8), F.y(gy + gh + 2.2), F.size(1.6, 4.4), { align: 'center', color: TEXT });
 
     const status = pair.locked ? 'Sort before testing' : !p.ran ? 'Press "Play"' : t < 0.5 ? 'Approaching...' : sc.status;
-    say(ctx, `${pair.label} · ${status}`, F.x(midX), F.y(by + bh - 2.0), F.size(1.9, 5.0), { align: 'center', color: TEXT, weight: 700 });
+    say(ctx, `${pair.label} · ${status}`, F.x(midX), F.y(by + bh + 2.6), F.size(1.9, 5.0), { align: 'center', color: TEXT, weight: 700 });
   } else if (p.mode === 'orientation') {
     const idx = Math.max(0, Math.min(p.pairs.length - 1, Math.round(f.dials.pair?.value ?? 1) - 1));
     const pair = p.pairs[idx] || { label: 'Head-on', angle: 0, reacts: true };
@@ -305,34 +295,26 @@ function paintCollview(ctx0, f, state, b) {
     const midY = by + bh * 0.48;
     const t = p.ran ? prog : 0;
     const sc = collisionScene('orient', t, { reacts: aligned });
-    if (t < 0.5) {
-      drawArrow(ctx, F, midX + sc.atoms[0].x + 2.4, midY + 4.2, midX + sc.atoms[0].x + 10.4, midY + 4.2, AMBER);
-      drawArrow(ctx, F, midX + sc.atoms[3].x - 2.4, midY + 4.2, midX + sc.atoms[3].x - 10.4, midY + 4.2, AMBER);
-    }
     if (!b.bodies) drawScene(ctx, F, sc, midX, midY);
-    say(ctx, 'Ring = reactive end', F.x(bx + 2), F.y(by + 2.4), F.size(1.6, 4.4), { color: '#ffe066' });
     const msg = !p.ran ? `${pair.label} · Press "Play"` : t < 0.5 ? `${pair.label} · Approaching...` : `${pair.label} · ${sc.status}`;
-    say(ctx, msg, F.x(midX), F.y(by + bh - 2.0), F.size(1.85, 4.8), { align: 'center', color: TEXT, weight: 700 });
+    say(ctx, msg, F.x(midX), F.y(by + bh + 2.6), F.size(1.85, 4.8), { align: 'center', color: TEXT, weight: 700 });
   } else if (p.mode === 'elementary') {
     const pair = p.pairs[0] || {};
     const aLbl = pair.aLabel || 'A';
     const bLbl = pair.bLabel || 'A';
-    const prodLbl = pair.prodLabel || 'B formed';
-    const preLbl = pair.preLabel || `1 ${aLbl} + 1 ${bLbl}`;
+    const prodLbl = pair.prodLabel || 'B';
     const midX = bx + bw / 2;
     const midY = by + bh * 0.5;
     const t = p.ran ? prog : 0;
     const sc = collisionScene('join', t, { same: aLbl === bLbl });
-    if (t < 0.5) {
-      drawArrow(ctx, F, midX + sc.atoms[0].x + 2.4, midY, midX + sc.atoms[0].x + 9.5, midY, AMBER);
-      drawArrow(ctx, F, midX + sc.atoms[1].x - 2.4, midY, midX + sc.atoms[1].x - 9.5, midY, AMBER);
-    }
     if (!b.bodies) drawScene(ctx, F, sc, midX, midY);
+    // One name per particle, under it (a sphere standing up at 3D On would hide a name above it): the two A, then the B they make.
     if (t < 0.5) {
-      say(ctx, aLbl, F.x(midX + sc.atoms[0].x), F.y(midY - 3.6), F.size(1.9, 5.0), { align: 'center', color: TEXT, weight: 700 });
-      say(ctx, bLbl, F.x(midX + sc.atoms[1].x), F.y(midY - 3.6), F.size(1.9, 5.0), { align: 'center', color: TEXT, weight: 700 });
+      say(ctx, aLbl, F.x(midX + sc.atoms[0].x), F.y(midY + 4.2), F.size(1.9, 5.0), { align: 'center', color: TEXT, weight: 700 });
+      say(ctx, bLbl, F.x(midX + sc.atoms[1].x), F.y(midY + 4.2), F.size(1.9, 5.0), { align: 'center', color: TEXT, weight: 700 });
+    } else if (t >= 0.75) {
+      say(ctx, prodLbl, F.x(midX + (sc.atoms[0].x + sc.atoms[1].x) / 2), F.y(midY + 4.2), F.size(1.9, 5.0), { align: 'center', color: TEXT, weight: 700 });
     }
-    say(ctx, t >= 0.75 ? prodLbl : preLbl, F.x(midX), F.y(by + bh - 2.0), F.size(1.9, 5.0), { align: 'center', color: TEXT, weight: 700 });
   } else if (p.mode === 'surface') {
     const ySurf = by + bh * 0.44;
     ctx.fillStyle = CAT_SURF;
@@ -354,11 +336,18 @@ function paintCollview(ctx0, f, state, b) {
       });
     }
 
-    // 3-row metal atom lattice
-    const rowYs = [ySurf + 2.4, ySurf + (bh - (ySurf - by)) * 0.48, ySurf + (bh - (ySurf - by)) * 0.80];
+    // 3-row metal atom lattice. Each row sits inside one tap zone (the top row in the zone named for it, the two below it in
+    // the next), never on a zone's edge, and the atoms keep to the right of the zone names so no name is drawn under an atom.
+    const zoneMid = (k, fallback) => { const z = p.tapZones?.[k]; return z ? by + ((z.y0 + z.y1) / 2) * bh : fallback; };
+    const deep = p.tapZones?.[2];
+    const rowYs = deep
+      ? [zoneMid(1, ySurf + 2.4), by + (deep.y0 + (deep.y1 - deep.y0) * 0.3) * bh, by + (deep.y0 + (deep.y1 - deep.y0) * 0.75) * bh]
+      : [ySurf + 2.4, ySurf + (bh - (ySurf - by)) * 0.48, ySurf + (bh - (ySurf - by)) * 0.80];
+    const latX0 = p.tapZones ? bx + bw * 0.36 : bx + 6;
+    const latX1 = bx + bw - 6;
     rowYs.forEach((ry, rIdx) => {
-      for (let i = 0; i < 9; i++) {
-        const ax = bx + 6 + (rIdx % 2 ? 2.5 : 0) + i * ((bw - 14) / 8);
+      for (let i = 0; i < 7; i++) {
+        const ax = latX0 + (rIdx % 2 ? (latX1 - latX0) / 12 : 0) + i * ((latX1 - latX0) / 7);
         ctx.fillStyle = rIdx === 0 ? '#c4ceda' : '#8c96a4';
         ctx.beginPath(); ctx.arc(F.x(ax), F.y(ry), Math.max(2.6, F.len(1.15)), 0, Math.PI * 2); ctx.fill();
       }
@@ -367,23 +356,23 @@ function paintCollview(ctx0, f, state, b) {
     // Gas molecule landing on surface, stretching its bond, splitting into product atoms leaving
     const t = p.ran ? prog : 0;
     const mx = bx + bw * 0.58;
-    const landY = ySurf - 2.0;
+    // It lands on the top row of metal atoms.
+    const landY = rowYs[0] - 2.9;
     const startY = by + 4.2;
     let my = startY;
     let stretch = 1.6;
-    let stateMsg = p.ran ? 'Landing...' : 'Press "Play"';
+    // No running caption: what happens (it lands, the bond stretches, the atoms leave) is the answer, and the picture shows it.
+    const stateMsg = p.ran ? '' : 'Press "Play"';
     if (t > 0 && t < 0.30) {
       my = startY + (t / 0.30) * (landY - startY);
     } else if (t >= 0.30 && t < 0.72) {
       my = landY;
       const k = (t - 0.30) / 0.42;
       stretch = 1.6 + k * 3.4;
-      stateMsg = 'Bond stretches on surface';
     } else if (t >= 0.72) {
       const k = (t - 0.72) / 0.28;
       my = landY - k * (landY - startY);
       stretch = 5.0 + k * 2.5;
-      stateMsg = 'Products leave';
     }
     // Bond rod (solid before stretch, dashed while stretching, gone after split)
     if (t < 0.72) {
@@ -402,22 +391,23 @@ function paintCollview(ctx0, f, state, b) {
     ctx.fillStyle = t >= 0.72 ? REACT_COL : B_COL;
     ctx.beginPath(); ctx.arc(F.x(mx + stretch), F.y(my), Math.max(3.5, F.len(1.7)), 0, Math.PI * 2); ctx.fill();
 
-    say(ctx, stateMsg, F.x(bx + bw - 2), F.y(by + 3.2), F.size(1.75, 4.6), { align: 'right', color: t >= 0.30 ? AMBER : DIM, weight: 700 });
+    if (stateMsg) say(ctx, stateMsg, F.x(bx + bw - 2), F.y(by + 3.2), F.size(1.75, 4.6), { align: 'right', color: DIM, weight: 700 });
   }
 }
 
 function collviewTapZones(f) {
   const p = f.props;
-  if (!p.tapZones) return [];
+  const row = pairRow(f).map(c => ({ x0: c.x0, x1: c.x1, y0: c.y0, y1: c.y1, dial: 'pair', value: c.value }));
+  if (!p.tapZones) return row;
   const { bx, by, bw, bh } = collGeom(f);
-  return p.tapZones.map((z, idx) => ({
+  return row.concat(p.tapZones.map((z, idx) => ({
     x0: bx,
     x1: bx + bw,
     y0: by + z.y0 * bh,
     y1: by + z.y1 * bh,
     dial: 'zone',
     value: idx + 1
-  }));
+  })));
 }
 
 registerFixture('collview', {

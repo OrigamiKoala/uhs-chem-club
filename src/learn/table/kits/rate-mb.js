@@ -36,31 +36,33 @@ export function mbhistFixture(id, at, {
     at: { ...at },
     size: { w, h },
     noRun: true,
+    // Temperature is a quantity to slide through and watch: the bars and the particles change at every step, not only at the ends.
     dials: {
       T: {
-        min: 1,
-        max: Ts.length,
-        step: 1,
-        value: 1,
-        label: 'Temperature',
-        labels: Ts.map(t => `${t} K`)
+        min: Ts[0],
+        max: Ts[Ts.length - 1],
+        step: 5,
+        value: Ts[0],
+        label: 'Temperature _ K'
       }
     },
-    props: { title, Ts, Ea, eMax, showParticles, showGhost, top: 8.2, tickLabels: true }
+    props: { title, Ts, Ea, eMax, showParticles, showGhost, top: 8.2 }
   };
 }
 
 function paintMB(ctx, f, state, b) {
   const F = frameOf(b);
   const p = f.props;
-  const idx = Math.max(0, Math.min(p.Ts.length - 1, Math.round(f.dials.T?.value ?? 1) - 1));
-  const T = p.Ts[idx];
+  const T0 = p.Ts[0]; const T1 = p.Ts[p.Ts.length - 1];
+  const T = Math.max(T0, Math.min(T1, Math.round(f.dials.T?.value ?? T0)));
+  const warmer = T > T0;
   const mb = planMB({ T, Ea: p.Ea, eMax: p.eMax, nBins: 36 });
 
-  say(ctx, `${p.title} · ${T} K`, F.x(2), F.y(2.6), F.size(2.1, 5.6), { color: TEXT, weight: 700, maxW: F.len(f.size.w * 0.56) });
-  say(ctx, `≥ Ea: ${mb.percentAbove.toFixed(2)}%`, F.x(f.size.w - 2), F.y(2.6), F.size(2.3, 6.0), { align: 'right', color: AMBER, weight: 700 });
+  say(ctx, p.title, F.x(2), F.y(2.6), F.size(2.1, 5.6), { color: TEXT, weight: 700, maxW: F.len(f.size.w * 0.5) });
+  say(ctx, `Past $E_a$: ${mb.percentAbove.toFixed(2)}%`, F.x(f.size.w - 2), F.y(2.6), F.size(2.3, 6.0), { align: 'right', color: AMBER, weight: 700 });
 
-  const gy = 16.2;
+  // Below the dial, with room for the particle box's glass to stand up at 3D On without reaching the dial's words.
+  const gy = 18.4;
   const gh = f.size.h - gy - 5.2;
 
   // A box of 60 particles from the same spread: each keeps its place in the line-up, so warming speeds every one of them up, and the
@@ -88,8 +90,6 @@ function paintMB(ctx, f, state, b) {
       W.arc(F.x(px0 + 0.2 + r + x), F.y(gy + 0.2 + r + y), Math.max(1.8, F.len(r)), 0, Math.PI * 2);
       W.fill();
     });
-    say(ctx, `${N_PARTS} particles`, F.x(px0 + pw / 2), F.y(gy + gh + 2.8), F.size(1.6, 4.4), { align: 'center', color: TEXT });
-    say(ctx, 'amber: ≥ Ea', F.x(px0 + pw / 2), F.y(gy - 1.2), F.size(1.6, 4.4), { align: 'center', color: ABOVE_COL });
     gx = px0 + pw + 4.5;
   }
 
@@ -104,13 +104,13 @@ function paintMB(ctx, f, state, b) {
   const bw = gw / mb.bins.length;
 
   // Optional 300 K ghost bars when comparing two temperatures
-  if (p.showGhost && idx > 0) {
+  if (p.showGhost && warmer) {
     ctx.fillStyle = 'rgba(130, 155, 185, 0.22)';
     baseMb.bins.forEach((bin, i) => {
       const bh = (bin.density / maxD) * gh * 0.88;
       ctx.fillRect(F.x(gx + i * bw), F.y(gy + gh - bh), Math.max(1, F.len(bw - 0.3)), F.len(bh));
     });
-    say(ctx, `${p.Ts[0]} K: ${baseMb.percentAbove.toFixed(2)}%`, F.x(gx + gw - 1), F.y(gy + 5.6), F.size(1.7, 4.6), { align: 'right', color: DIM });
+    say(ctx, `Past $E_a$ at ${p.Ts[0]} K: ${baseMb.percentAbove.toFixed(2)}%`, F.x(gx + gw - 1), F.y(gy + 5.6), F.size(1.85, 4.8), { align: 'right', color: TEXT });
   }
 
   mb.bins.forEach((bin, i) => {
@@ -130,7 +130,7 @@ function paintMB(ctx, f, state, b) {
   ctx.lineTo(F.x(eaX), F.y(gy + gh));
   ctx.stroke();
   ctx.lineWidth = 1;
-  say(ctx, `Ea = ${p.Ea} kJ/mol`, F.x(eaX + 1.2), F.y(gy + 2.6), F.size(1.85, 4.8), { color: AMBER, weight: 700 });
+  say(ctx, `$E_a = ${p.Ea}$ $\\frac{\\text{kJ}}{\\text{mol}}$`, F.x(eaX + 1.2), F.y(gy + 2.6), F.size(1.85, 4.8), { color: AMBER, weight: 700 });
 
   ctx.strokeStyle = '#8a96a6';
   ctx.beginPath();
@@ -140,7 +140,7 @@ function paintMB(ctx, f, state, b) {
   ctx.stroke();
 
   say(ctx, '0', F.x(gx), F.y(gy + gh + 2.8), F.size(1.6, 4.4), { color: DIM });
-  say(ctx, 'Kinetic energy (kJ/mol)', F.x(gx + gw / 2), F.y(gy + gh + 2.8), F.size(1.75, 4.6), { align: 'center', color: TEXT });
+  say(ctx, 'Kinetic energy, $\\frac{\\text{kJ}}{\\text{mol}}$', F.x(gx + gw / 2), F.y(gy + gh + 2.8), F.size(1.75, 4.6), { align: 'center', color: TEXT });
   say(ctx, `${p.eMax}`, F.x(gx + gw), F.y(gy + gh + 2.8), F.size(1.6, 4.4), { align: 'right', color: DIM });
 }
 

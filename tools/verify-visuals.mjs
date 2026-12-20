@@ -117,10 +117,9 @@ const ENTRIES = [
   { unit: 'unit11', quest: 'q4-collide', stage: 2, fixture: 'view', script: [{ run: 'view' }], later: 1, turn: [{ setDial: { fixture: 'view', dial: 'pair', value: 2 } }, { run: 'view' }] },
   { unit: 'unit11', quest: 'q4-collide', stage: 3, fixture: 'view', script: [{ run: 'view' }], later: 1, turn: [{ setDial: { fixture: 'view', dial: 'pair', value: 2 } }, { run: 'view' }] },
   { unit: 'unit11', quest: 'q5-steps', stage: 4, fixture: 'view', script: [{ run: 'view' }], later: 1 },
-  { unit: 'unit11', quest: 'q4-collide', stage: 4, fixture: 'mb', script: [], turn: [{ setDial: { fixture: 'mb', dial: 'T', value: 3 } }] },
+  { unit: 'unit11', quest: 'q4-collide', stage: 4, fixture: 'mb', script: [], turn: [{ setDial: { fixture: 'mb', dial: 'T', value: 360 } }] },
   { unit: 'unit11', quest: 'q4-collide', stage: 5, fixture: 'prof', script: [], keeps: 1, turn: [{ setDial: { fixture: 'prof', dial: 'progress', value: 45 } }] },
-  { unit: 'unit11', quest: 'q5-steps', stage: 7, fixture: 'prof', script: [], keeps: 1 },
-  { unit: 'unit11', quest: 'q6-shortcut', stage: 3, fixture: 'prof', script: [], keeps: 1 },
+  // q5 s7 and q6 s3 profiles are read for their levels (`noProgress`): they carry no particle close-up, so they hold no picture to audit.
   { unit: 'unit03', quest: 'q7-polarity', stage: 1, piece: 'c', skin: 'unit03' },
   { unit: 'unit03', quest: 'q2-lattice', stage: 4, piece: 'w4', skin: 'unit03', script: [{ place: { piece: 'w4', to: 'free:49,26' } }, { setDial: { fixture: 'hp', dial: 'heat', value: 2000 } }] },
   // Brinewire "why" pass (2026-12-09): the strip's surface, charge in the beakers, both surfaces with forward and reverse, the electron

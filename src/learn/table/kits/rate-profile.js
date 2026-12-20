@@ -29,6 +29,7 @@ export function kprofileFixture(id, at, {
   noProgress = false,
   tapZones = null,
   closeUp = null,
+  axisMax = null, // a shared top for the energy axis, when two profiles stand side by side to be compared by eye
   w = 96,
   h = 44
 } = {}) {
@@ -43,6 +44,8 @@ export function kprofileFixture(id, at, {
       label: 'Progress',
       labels: ['Start', '', '', '', '', '', '', '', '', '', 'Peak', '', '', '', '', '', '', '', '', '', 'End']
     };
+    // The ball is dragged along the curve itself; a second control for the same thing would only be in the way.
+    hidden.push('progress');
   }
   if (tapZones) {
     dials.zone = {
@@ -75,6 +78,7 @@ export function kprofileFixture(id, at, {
       noProgress,
       tapZones,
       closeUp,
+      axisMax,
       hidden,
       top: 8.2
     }
@@ -115,13 +119,17 @@ function evalProfile(p, u, useCat = false) {
   return p.products;
 }
 
-/** Whether the profile carries its molecule close-up: wide fixtures only (two narrow profiles side by side keep the whole width). */
-const hasCloseUp = f => f.props.closeUp ?? f.size.w >= 90;
+/**
+ * Whether the profile carries its molecule close-up: wide fixtures only (two narrow profiles side by side keep the whole width),
+ * and only where the student moves the point along the path. A profile read for its levels (`noProgress`) has no point to
+ * follow, so "At this point" would be one fixed picture beside the graph.
+ */
+const hasCloseUp = f => f.props.closeUp ?? (f.size.w >= 90 && !f.props.noProgress);
 const CLOSE_W = 22;
 
 function profileGeom(f) {
   const p = f.props;
-  const gy = p.noProgress ? 7.2 : 14.8;
+  const gy = 7.2; // no visible dial row: the progress ball is dragged on the curve
   const gx = 12;
   const gw = f.size.w - 16 - (hasCloseUp(f) ? CLOSE_W + 3 : 0);
   const gh = Math.max(10, f.size.h - gy - 5.2);
@@ -138,14 +146,17 @@ function paintKprofile(ctx, f, state, b) {
   const uBall = (f.dials.progress?.value ?? 0) / 100;
   const eBall = evalProfile(p, uBall, false);
   if (hasBall) {
-    say(ctx, `E = ${Math.round(eBall)} kJ/mol`, F.x(f.size.w - 2), F.y(2.6), F.size(2.1, 5.4), { align: 'right', color: AMBER, weight: 700 });
+    say(ctx, `$E = ${Math.round(eBall)}$ $\\frac{\\text{kJ}}{\\text{mol}}$`, F.x(gx + gw), F.y(2.6), F.size(2.1, 5.4), { align: 'right', color: AMBER, weight: 700 });
   }
 
   const allE = [p.reactants, p.ts, p.products, ...(p.valley != null ? [p.valley, p.ts2] : []), ...(p.catTs != null ? [p.catTs] : [])];
-  const eMin = Math.max(0, Math.min(...allE) - 10);
-  const eMax = Math.max(...allE) + 14;
+  // Round ends for the axis, with room under the lowest level for the words written below it.
+  const eMin = p.axisMax != null ? 0 : Math.max(0, Math.floor((Math.min(...allE) - 16) / 10) * 10);
+  const eMax = p.axisMax ?? Math.ceil((Math.max(...allE) + 12) / 20) * 20;
   const toX = u => gx + u * gw;
-  const toY = e => gy + gh - ((e - eMin) / (eMax - eMin)) * gh;
+  // A strip under the lowest energy keeps the words written below the lowest level off the axis.
+  const padB = 3.4;
+  const toY = e => gy + gh - padB - ((e - eMin) / (eMax - eMin)) * (gh - padB);
 
   ctx.fillStyle = '#141922';
   ctx.fillRect(F.x(gx), F.y(gy), F.len(gw), F.len(gh));
@@ -158,8 +169,11 @@ function paintKprofile(ctx, f, state, b) {
   ctx.stroke();
 
   say(ctx, `${Math.round(eMax)}`, F.x(gx - 1.0), F.y(gy + 1.4), F.size(1.55, 4.3), { align: 'right', color: DIM });
-  say(ctx, `${Math.round(eMin)}`, F.x(gx - 1.0), F.y(gy + gh), F.size(1.55, 4.3), { align: 'right', color: DIM });
-  say(ctx, 'kJ/mol', F.x(gx - 1.0), F.y(gy + gh * 0.5), F.size(1.5, 4.2), { align: 'right', color: DIM });
+  say(ctx, `${Math.round(eMin)}`, F.x(gx - 1.0), F.y(toY(eMin)), F.size(1.55, 4.3), { align: 'right', color: DIM });
+  // The axis unit sits at the top of the axis, beside its top number, clear of the level labels on the left. With tap
+  // zones across the plot it goes under the top number instead, outside the plot, so the first zone's name is not drawn over it.
+  if (p.tapZones) say(ctx, '$\\frac{\\text{kJ}}{\\text{mol}}$', F.x(gx - 1.0), F.y(gy + 4.6), F.size(1.6, 4.4), { align: 'right', color: DIM });
+  else say(ctx, '$\\frac{\\text{kJ}}{\\text{mol}}$', F.x(gx + 1.0), F.y(gy + 1.8), F.size(1.6, 4.4), { color: DIM });
 
   if (p.tapZones) {
     const chosen = Math.round(f.dials.zone?.value ?? 0);
@@ -193,15 +207,17 @@ function paintKprofile(ctx, f, state, b) {
     say(ctx, label, F.x(toX(uAlign)), F.y(y + dy), F.size(1.9, 5.0), { align, color, weight: 700 });
   };
 
+  // Each level is named in words. The start and end levels are written under their lines, where the curve never runs (it climbs away from
+  // the reactants and comes down onto the products from above), and clear of the ball resting at the start.
   if (p.showLevels) {
-    drawLevel(p.reactants, `R: ${p.reactants}`, 0.02, TEXT, -1.3);
-    drawLevel(p.products, `P: ${p.products}`, 0.98, TEXT, -1.3);
+    drawLevel(p.reactants, `Reactants ${p.reactants}`, 0.05, TEXT, 2.2);
+    drawLevel(p.products, `Products ${p.products}`, 0.98, TEXT, 2.2);
     if (p.valley == null) {
-      drawLevel(p.ts, `TS: ${p.ts}`, 0.45, AMBER, -1.4);
+      drawLevel(p.ts, `Peak ${p.ts}`, 0.45, AMBER, -1.4);
     } else {
-      drawLevel(p.ts, `TS1: ${p.ts}`, 0.28, AMBER, -1.4);
-      drawLevel(p.valley, `I: ${p.valley}`, 0.52, '#88e060', 2.4);
-      drawLevel(p.ts2, `TS2: ${p.ts2}`, 0.76, AMBER, -1.4);
+      drawLevel(p.ts, `Peak 1: ${p.ts}`, 0.28, AMBER, -1.4);
+      drawLevel(p.valley, `Intermediate ${p.valley}`, 0.52, '#88e060', 2.4);
+      drawLevel(p.ts2, `Peak 2: ${p.ts2}`, 0.76, AMBER, -1.4);
     }
   }
 
@@ -377,7 +393,7 @@ function kprofileTapZones(f) {
     }));
   }
   if (!p.noProgress && f.dials?.progress) {
-    return [{ x0: gx, x1: gx + gw, y0: gy, y1: gy + gh, dial: 'progress', drag: true, axis: 'x' }];
+    return [{ x0: gx, x1: gx + gw, y0: gy, y1: gy + gh, dial: 'progress', drag: { axis: 'x', x0: gx, x1: gx + gw } }];
   }
   return [];
 }

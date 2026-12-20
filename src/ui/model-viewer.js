@@ -25,6 +25,7 @@ import { mountShapeExplainer } from './shape-explainer.js';
 import { mountHybridExplainer } from './hybrid-explainer.js';
 import { mountElectronegativityExplainer } from './electronegativity-explainer.js';
 import { mountBellowsExplainer } from './bellows-explainers.js';
+import { mountQuicklightAnim } from './quicklight-anims.js';
 
 export { mountDebriefOrbitalViewer };
 
@@ -1110,6 +1111,16 @@ export function mountModel(host, spec) {
   wrap.innerHTML = `<div class="lq-model-view"></div>${caption ? `<p class="lq-model-caption">${caption}</p>` : ''}`;
   host.appendChild(wrap);
   const view = wrap.querySelector('.lq-model-view');
+
+  if (parts.quicklightScene) {
+    const stop = mountQuicklightAnim(view, parts.quicklightScene, still);
+    return {
+      dispose() {
+        stop();
+        wrap.remove();
+      }
+    };
+  }
 
   if (parts.bellowsScene) {
     const stop = mountBellowsExplainer(view, parts.bellowsScene, still);

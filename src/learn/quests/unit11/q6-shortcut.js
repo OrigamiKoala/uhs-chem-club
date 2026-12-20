@@ -74,7 +74,7 @@ export const STAGES = [
       fixtures: [
         rateLeadFixture('lead', { x: 44, y: 28 }, {
           scene: 'catalyst',
-          title: 'No dust vs yellow dust',
+          title: '',
           w: 74,
           h: 40
         })
@@ -84,9 +84,9 @@ export const STAGES = [
       }
     }),
     hints: [
-      'Compare the two vessels in the preview; the yellow rings are the added dust.',
-      'Notice whether the yellow rings get used up while blue product forms faster.',
-      'Think about which part of an energy profile controls reaction speed.'
+      'Compare the two vessels; the large yellow balls are the dust.',
+      'Count the dust grains: product forms faster, yet the dust is still all there.',
+      'On the energy profiles from the collision bench, which part decided how many collisions react?'
     ],
     check(state) {
       const card = Object.values(state.table.pieces).find(p => p.zone === 'slot:ans');
@@ -113,12 +113,12 @@ export const STAGES = [
     widget,
     table: rateTable({
       pieces: [
-        stmt('unchanged', 'Unchanged', { x: 120, y: 10 }),
-        stmt('usedUp', 'Used up', { x: 120, y: 24 }),
-        stmt('doubled', 'Doubled', { x: 120, y: 38 })
+        stmt('unchanged', 'Unchanged', { x: 18, y: 57 }),
+        stmt('usedUp', 'Used up', { x: 56, y: 57 }),
+        stmt('doubled', 'Doubled', { x: 94, y: 57 })
       ],
       fixtures: [
-        kvesselFixture('v1', { x: 26, y: 28 }, {
+        kvesselFixture('v1', { x: 38, y: 27 }, {
           title: 'No catalyst',
           order: 1,
           k: 0.03,
@@ -126,29 +126,30 @@ export const STAGES = [
           tMax: 40,
           showCounts: true,
           catalystCount: 0,
-          w: 42,
-          h: 42
+          w: 70,
+          h: 40
         }),
-        kvesselFixture('v2', { x: 71, y: 28 }, {
-          title: 'With 6 catalyst',
+        kvesselFixture('v2', { x: 112, y: 27 }, {
+          title: 'With catalyst',
           order: 1,
           k: 0.12,
           a0: 1.0,
           tMax: 40,
           showCounts: true,
           catalystCount: 6,
-          w: 42,
-          h: 42
+          w: 70,
+          h: 40
         })
       ],
       zones: {
-        slots: [{ id: 'ans', label: 'Answer', at: { x: 120, y: 52 }, size: { w: 44, h: 12 } }]
+        // The cards and the slot are hidden behind the choice bar; they sit under the vessels so nothing overlaps.
+        slots: [{ id: 'ans', label: 'Answer', at: { x: 128, y: 57 }, size: { w: 26, h: 10 } }]
       }
     }),
     hints: [
-      'Look at the Catalyst counter under "With 6 catalyst" as the run finishes.',
-      'Compare the Catalyst counter at the start and at the end of the run.',
-      'Watch whether any catalyst rings permanently disappear during the run.'
+      'Watch the large yellow catalyst particles in the "With catalyst" vessel while it runs.',
+      'Compare the Catalyst count before you press "Run" and after the run ends.',
+      'Each A that lands on a catalyst particle leaves as B; check whether the catalyst particle is still there afterwards.'
     ],
     check(state) {
       if (!state.table.fixtures.v1.props.ran || !state.table.fixtures.v2.props.ran) {
@@ -156,14 +157,15 @@ export const STAGES = [
       }
       const card = Object.values(state.table.pieces).find(p => p.zone === 'slot:ans');
       if (!card) return { ok: false, notYet: true, msg: 'Choose an answer.' };
-      if (card.id === 'usedUp') return { ok: false, msg: 'Check the Catalyst counter under Vessel 2 at the start and at the end.' };
-      if (card.id === 'doubled') return { ok: false, msg: 'Catalyst particles are given back unchanged, not newly created.' };
+      if (card.id === 'usedUp') return { ok: false, msg: 'Compare the Catalyst count in the "With catalyst" vessel before and after the run.' };
+      if (card.id === 'doubled') return { ok: false, msg: 'Watch one catalyst particle: an A lands on it and leaves as B. Does a second catalyst particle ever appear?' };
       return { ok: true };
     },
     reward: {
       log: 'Catalyst amount is unchanged at the end of the reaction.',
-      title: 'Regenerated, Not Consumed',
-      body: 'The catalyst participates in a step and comes right back out, so all 6 particles remain when the run finishes.'
+      title: 'Not Used Up',
+      model: { type: 'quicklight-scene', scene: 'cat-hold' },
+      body: 'Each A is held on a catalyst particle and leaves as B, and the catalyst particle is free to take the next A. All 6 are still there at the end.'
     }
   },
 
@@ -181,12 +183,13 @@ export const STAGES = [
     table: rateTable({
       fixtures: [
         kprofileFixture('prof', { x: 75, y: 28 }, {
-          title: 'Uncatalyzed vs catalyzed (kJ/mol)',
+          title: 'Uncatalyzed vs catalyzed',
           reactants: 40,
           ts: 110,
           catTs: 70,
           products: 15,
           noProgress: true,
+          closeUp: false,
           tapZones: [
             { id: 'rp', label: 'Reactants level', x0: 0.0, x1: 0.26 },
             { id: 'cat', label: 'Activation barrier', x0: 0.30, x1: 0.66 },
@@ -198,30 +201,31 @@ export const STAGES = [
       ]
     }),
     hints: [
-      'Compare the solid curve with the dashed green catalyzed curve.',
+      'Compare the solid curve with the dashed catalyzed curve.',
       'Check the reactant level, the product level, and the peak height on both curves.',
-      'Both paths share the same start and end; see which feature moves.'
+      'Both curves start and end at the same height; find where they part.'
     ],
     check(state) {
       const z = Math.round(state.table.fixtures.prof?.dials?.zone?.value ?? 4);
       if (z === 4) return { ok: false, notYet: true, msg: 'Tap the part of the energy profile that changes with the catalyst.' };
-      if (z === 1) return { ok: false, msg: 'The starting reactants level (R: 40) is identical with or without a catalyst.' };
-      if (z === 3) return { ok: false, msg: 'The products level (P: 15) and energy released are unchanged by a catalyst.' };
+      if (z === 1) return { ok: false, msg: 'Both curves start at Reactants 40, so the catalyst does not change the reactants level.' };
+      if (z === 3) return { ok: false, msg: 'Both curves end at Products 15, so the catalyst does not change the products level or the energy released.' };
       return { ok: true };
     },
     reward: {
-      log: 'A catalyst lowers $E_a$ without changing R, P, or $\\Delta H$.',
+      log: 'A catalyst lowers $E_a$ without changing the reactants, the products, or $\\Delta H$.',
       title: 'Lower Barrier, Same Energy Released',
+      model: { type: 'quicklight-scene', scene: 'low-hill' },
       get body() {
         const g = recall(QUEST_KEY);
         const tail = g === 'shortcut'
           ? ' Your prediction matched.'
           : g === 'usedUp'
-            ? ' Reactant energy stayed at 40 — only the peak dropped.'
+            ? ' The reactants stayed at 40; only the peak dropped.'
             : g === 'warms'
-              ? ' Product energy stayed at 15 — only the peak dropped.'
+              ? ' The products stayed at 15; only the peak dropped.'
               : '';
-        return `The catalyst lowers the peak from 110 to $70\\text{ kJ}/\\text{mol}$ while leaving reactants and products unchanged.${tail}`;
+        return `The catalyst lowers the peak from 110 to $70\\,\\frac{\\text{kJ}}{\\text{mol}}$. The reactants and products stay where they were.${tail}`;
       }
     }
   },
@@ -244,13 +248,12 @@ export const STAGES = [
         stmt('O3', '$\\ce{O3}$', { x: 118, y: 42 })
       ],
       fixtures: [
-        plaqueFixture('mech', 'Catalyzed breakdown', { x: 48, y: 15 }, [
-          'Step 1: $\\ce{Cl + O3 -> ClO + O2}$',
-          'Step 2: $\\ce{ClO + O -> Cl + O2}$',
-          'Overall: $\\ce{O3 + O -> 2 O2}$'
-        ], { w: 78 }),
+        // The two steps are listed on the viewer, lit in turn as they play; the plate holds only what they add up to.
+        plaqueFixture('mech', 'Overall reaction', { x: 48, y: 20 }, [
+          '$\\ce{O3 + O -> 2 O2}$'
+        ], { w: 88 }),
         // The two steps played as collisions, atom by atom (`rate-steps.js`): which species exist, and when.
-        stepsFixture('viewer', { x: 48, y: 54 }, { mech: 'clo3', w: 88, h: 42 })
+        stepsFixture('viewer', { x: 48, y: 52 }, { mech: 'clo3', w: 88, h: 46 })
       ],
       zones: {
         slots: [{ id: 'ans', label: 'Answer', at: { x: 118, y: 60 }, size: { w: 46, h: 12 } }]
@@ -259,19 +262,19 @@ export const STAGES = [
     hints: [
       'Check which species each step uses up and which it produces.',
       'A catalyst goes in during Step 1 and comes back out in Step 2.',
-      'Look for the species missing from the overall equation that is used in Step 1.'
+      'Of the two species that cancel out of the overall equation, which one is there before Step 1 starts?'
     ],
     check(state) {
       const card = Object.values(state.table.pieces).find(p => p.zone === 'slot:ans');
       if (!card) return { ok: false, notYet: true, msg: 'Choose an answer.' };
       if (card.id === 'ClO') return { ok: false, msg: '$\\ce{ClO}$ is made in Step 1 and used up in Step 2, which makes it an intermediate, not a catalyst.' };
-      if (card.id === 'O3') return { ok: false, msg: '$\\ce{O3}$ is consumed permanently to form $\\ce{O2}$.' };
+      if (card.id === 'O3') return { ok: false, msg: '$\\ce{O3}$ is used up in Step 1 and never made again, so it stays in the overall equation as a reactant.' };
       return { ok: true };
     },
     reward: {
       log: '$\\ce{Cl}$ is the catalyst; $\\ce{ClO}$ is the intermediate.',
       title: 'Spotting the Catalyst',
-      body: '$\\ce{Cl}$ enters Step 1 and is regenerated in Step 2, so $\\ce{Cl}$ is the catalyst. $\\ce{ClO}$ is made in Step 1 and used in Step 2, so it is the intermediate.'
+      body: '$\\ce{Cl}$ goes into Step 1 and comes back out of Step 2, so it is the catalyst. $\\ce{ClO}$ is made in Step 1 and used up in Step 2, so it is the intermediate.'
     }
   },
 
@@ -283,7 +286,7 @@ export const STAGES = [
       speaker: SPEAKER,
       body: 'Some catalysts are solid metals instead of powders mixed into a gas. Watch where the gas molecule lands and breaks apart.'
     },
-    prompt: 'Where do gas molecules stick to the surface and react on a solid catalyst?',
+    prompt: 'Where does the gas molecule react on a solid catalyst?',
     widget,
     table: rateTable({
       fixtures: [
@@ -301,9 +304,9 @@ export const STAGES = [
       ]
     }),
     hints: [
-      'Watch where the gas molecule lands and its bond stretches in the solid-catalyst chamber.',
-      'Gas molecules cannot reach deep inside the solid metal.',
-      'Look at where the gas can touch the solid and weaken its bond.'
+      'Press "Play" and follow the gas molecule from start to end.',
+      'Notice where the molecule is when its two atoms start to pull apart.',
+      'A reaction needs particles to touch, so which metal atoms can a gas molecule reach?'
     ],
     check(state) {
       if (!state.table.fixtures.view.props.ran) {
@@ -311,13 +314,14 @@ export const STAGES = [
       }
       const z = Math.round(state.table.fixtures.view?.dials?.zone?.value ?? 4);
       if (z === 4) return { ok: false, notYet: true, msg: 'Tap the region where the gas molecule lands and reacts.' };
-      if (z === 1) return { ok: false, msg: 'In the gas phase above, the bond stays intact until it reaches the metal.' };
-      if (z === 3) return { ok: false, msg: 'Deep inside the solid metal is blocked off from the gas.' };
+      if (z === 1) return { ok: false, msg: 'Watch the molecule in the gas above: its two atoms stay together until it reaches the metal.' };
+      if (z === 3) return { ok: false, msg: 'The molecule never gets past the top row of metal atoms. Where does it stop?' };
       return { ok: true };
     },
     reward: {
       log: 'Gas molecules adsorb onto the solid catalyst surface.',
       title: 'Surface Catalysis',
+      model: { type: 'quicklight-scene', scene: 'surface' },
       body: 'Gas molecules stick to (adsorb onto) the exposed surface of a solid catalyst, weakening their bonds so products can form and leave.'
     }
   }

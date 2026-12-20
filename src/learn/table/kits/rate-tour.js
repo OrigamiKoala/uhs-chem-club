@@ -20,8 +20,8 @@ const FIXTURES = {
       }
       if (p.pick) return 'Press "Run" on each vessel to trace its product curve, then tap the vessel you want (or tap the choice plate).';
       if (p.tapZones) return 'Press "Run" to trace the reactant curve as it drops, then tap one of the three time ranges below the axis.';
-      if (p.twoStepDial) return 'Switch the "Step speeds" dial between both presets and press "Run" on each to see how fast product P forms.';
-      if (p.changeDial) return 'Try each setting on the "Change" dial and press "Run" to compare its curve with the dashed baseline.';
+      if (p.twoStepDial) return 'Tap one setting in the row above the vessel and press "Run", then tap the other and run again. Compare how fast product P forms.';
+      if (p.changeDial) return 'Tap one change in the row above the vessel and press "Run". Its curve is drawn beside the dashed curve of the unchanged reaction. Try each change in turn.';
       if (p.logTo && visibleDials.length > 1) return 'Change one concentration dial at a time and press "Run" after each change to compare rows in the log.';
       if (p.logTo) return 'Set the concentration dial and press "Run", then change it and press "Run" again to compare rows in the log.';
       if (p.showCounts && p.catalystCount != null) return 'Press "Run" on both vessels and watch the particle counts and catalyst count underneath.';
@@ -38,7 +38,7 @@ const FIXTURES = {
       const s = f.props?.scene;
       if (s === 'rates') return 'This curve is one reaction making product. Picture a faster reaction that makes the same total amount, then choose your prediction.';
       if (s === 'collide') return 'Watch the reactant particles bumping inside the chamber, then choose your prediction.';
-      if (s === 'catalyst') return 'Compare the vessel with no dust to the one with yellow dust rings, then choose your prediction.';
+      if (s === 'catalyst') return 'Compare how fast product forms in the vessel with no dust and the one with yellow dust, then choose your prediction.';
       return 'Watch the preview, then choose your prediction.';
     }
   },
@@ -63,14 +63,14 @@ const FIXTURES = {
     text: (f) => {
       const multi = (f.props?.datasets || []).length > 1;
       return multi
-        ? 'Pick a reaction (R1, R2, or R3), then switch the Plot dial through [A], ln[A], and 1/[A] to see which one lines up with the dashed straightedge.'
-        : 'Switch the Plot dial through [A], ln[A], and 1/[A] to see which plot lines up with the dashed straightedge.';
+        ? 'Tap a reaction, then tap each kind of plot. The dashed line is a straightedge from the first point to the last: on a straight plot, every point sits on it.'
+        : 'Tap each kind of plot. The dashed line is a straightedge from the first point to the last: on a straight plot, every point sits on it.';
     }
   },
   'rate:arrplot': {
-    title: 'ln k vs 1/T',
+    title: 'Arrhenius plot',
     dials: false,
-    text: 'Read the two marked points and the rise/run triangle to find the slope −Ea / R.'
+    text: 'Each point is one temperature. The dashed triangle shows how far $\\ln k$ rises (up) and $\\frac{1}{T}$ changes (across) between the two points; the slope is the rise divided by that change.'
   },
   'rate:collview': {
     title: 'Collision view',
@@ -78,15 +78,15 @@ const FIXTURES = {
     text: (f) => {
       const mode = f.props?.mode;
       if (mode === 'surface') return 'Press "Play" to watch the gas molecule land on the solid, stretch, and react, then tap where it happens.';
-      if (mode === 'energy') return 'Switch the "Pair" dial between Slow and Fast and press "Play" to compare each pair\'s energy with the Ea bar.';
-      if (mode === 'orientation') return 'Switch the "Pair" dial between Sideways and Head-on and press "Play" to see whether the reactive ends meet.';
+      if (mode === 'energy') return 'Tap a pair and press "Play". The bar on the right shows how hard that pair hits, against the line marked $E_a$.';
+      if (mode === 'orientation') return 'Tap a pair and press "Play". The amber atom on each molecule is the end that can form a new bond.';
       return 'Press "Play" to watch the colliding particles meet and react.';
     }
   },
   'rate:mbhist': {
     title: 'Energy spread',
     dials: false,
-    text: 'Tap or slide the Temperature dial to see how the share of particles past the Ea line changes.'
+    text: 'Slide the Temperature dial and watch the bars. Each bar is how many particles have that much energy; the amber bars are past the $E_a$ line, and the amber particles in the box are those same fast ones.'
   },
   'rate:kprofile': {
     title: 'Energy profile',
@@ -95,7 +95,7 @@ const FIXTURES = {
       const p = f.props || {};
       if (p.tapZones) return 'Compare the solid curve and the dashed catalyzed curve, then tap the part of the profile that changes.';
       if (p.noProgress) return 'Read the energy levels on the dashed lines straight off the profile.';
-      return 'Drag the ball along the hill (or slide "Progress") to read the energy at the start and at the peak.';
+      return 'Drag the ball along the hill. The energy at the ball shows at the top right, and the box beside the graph shows the molecules at that point.';
     }
   },
   'rate:stack': {

@@ -137,12 +137,12 @@ export const STAGES = [
       const pick = Math.round(t.fixtures.pick.dials.value.value);
       if (pick === 3) return { ok: false, notYet: true, msg: 'Tap the vessel with the higher reaction rate.' };
       if (pick === 1) {
-        return { ok: false, msg: 'Compare the two curves: one vessel reaches $0.40\\text{ mol}/\\text{L}$ much earlier with a steeper climb.' };
+        return { ok: false, msg: 'Compare the two curves: one vessel reaches $0.40\\,\\frac{\\text{mol}}{\\text{L}}$ much earlier with a steeper climb.' };
       }
       return { ok: true };
     },
     reward: {
-      log: 'Vessel 2 climbed more steeply to $0.40\\text{ mol}/\\text{L}$.',
+      log: 'Vessel 2 climbed more steeply to $0.40\\,\\frac{\\text{mol}}{\\text{L}}$.',
       title: 'Reaction Rate',
       get body() {
         const g = recall(QUEST_KEY);
@@ -166,10 +166,10 @@ export const STAGES = [
       speaker: SPEAKER,
       body: 'Average reaction rate is the change in concentration divided by time. The unit $\\frac{\\text{mol}}{\\text{L}\\cdot\\text{s}}$ means moles per liter, per second.',
       worked: {
-        find: 'the average rate when a reactant drops from 0.40 to 0.10 mol/L in 20 s',
+        find: 'the average rate when a reactant drops from 0.40 to 0.10 $\\frac{\\text{mol}}{\\text{L}}$ in 20 s',
         steps: [
           { tex: '\\text{average rate} = \\frac{\\text{change in concentration}}{\\text{change in time}}', say: 'Rate is how much the concentration changes for each second that passes.' },
-          { tex: '\\text{change} = \\hl{0.40} - \\hl{0.10} = \\hl{0.30\\text{ mol}/\\text{L}}', say: 'Take the start minus the end, so a reactant being used up gives a positive rate.' },
+          { tex: '\\text{change} = \\hl{0.40} - \\hl{0.10} = \\hl{0.30\\,\\frac{\\text{mol}}{\\text{L}}}', say: 'Take the start minus the end, so a reactant being used up gives a positive rate.' },
           { tex: '\\text{average rate} = \\frac{\\hl{0.30}}{\\hl{20\\text{ s}}}', say: 'Divide by the time it took.' },
           { tex: '\\text{average rate} = \\hl{0.015\\,\\frac{\\text{mol}}{\\text{L}\\cdot\\text{s}}}', say: 'The unit reads "moles per liter, each second".' }
         ]
@@ -211,22 +211,22 @@ export const STAGES = [
       if (Number.isNaN(val)) return { ok: false, notYet: true, msg: 'Type the average rate in $\\frac{\\text{mol}}{\\text{L}\\cdot\\text{s}}$.' };
       if (Math.abs(val - AVG_RATE) <= 0.002) return { ok: true };
       if (Math.abs(val - 0.40) <= 0.02) {
-        return { ok: false, msg: '$0.40\\text{ mol}/\\text{L}$ is the drop over all 10 s. A rate is the drop in each single second.' };
+        return { ok: false, msg: '$0.40\\,\\frac{\\text{mol}}{\\text{L}}$ is the drop over all 10 s. A rate is the drop in each single second.' };
       }
       if (Math.abs(val - 0.02) <= 0.002) {
-        return { ok: false, msg: '$0.020\\,\\frac{\\text{mol}}{\\text{L}\\cdot\\text{s}}$ over 10 s would only drop the concentration by $0.20\\text{ mol}/\\text{L}$, not $0.40\\text{ mol}/\\text{L}$.' };
+        return { ok: false, msg: '$0.020\\,\\frac{\\text{mol}}{\\text{L}\\cdot\\text{s}}$ over 10 s would only drop the concentration by $0.20\\,\\frac{\\text{mol}}{\\text{L}}$, not $0.40\\,\\frac{\\text{mol}}{\\text{L}}$.' };
       }
-      return { ok: false, msg: `At ${val} $\\frac{\\text{mol}}{\\text{L}\\cdot\\text{s}}$ over 10 s, concentration would fall by ${(val * 10).toFixed(2)} $\\text{mol}/\\text{L}$ instead of $0.40\\text{ mol}/\\text{L}$.` };
+      return { ok: false, msg: `At ${val} $\\frac{\\text{mol}}{\\text{L}\\cdot\\text{s}}$ over 10 s, concentration would fall by ${(val * 10).toFixed(2)} $\\frac{\\text{mol}}{\\text{L}}$ instead of $0.40\\,\\frac{\\text{mol}}{\\text{L}}$.` };
     },
     reward: {
       log: 'Measured average rate $= 0.04\\,\\frac{\\text{mol}}{\\text{L}\\cdot\\text{s}}$ over 10 s.',
       title: 'Average Rate',
-      body: 'Concentration dropped by $0.40\\text{ mol}/\\text{L}$ over 10 s, giving an average rate of $0.04\\,\\frac{\\text{mol}}{\\text{L}\\cdot\\text{s}}$.',
+      body: 'Concentration dropped by $0.40\\,\\frac{\\text{mol}}{\\text{L}}$ over 10 s, giving an average rate of $0.04\\,\\frac{\\text{mol}}{\\text{L}\\cdot\\text{s}}$.',
       math: {
-        find: 'the average rate over the first 10 s, from 0.60 to 0.20 mol/L',
+        find: 'the average rate over the first 10 s, from 0.60 to 0.20 $\\frac{\\text{mol}}{\\text{L}}$',
         steps: [
           { tex: '\\text{average rate} = \\frac{\\text{change in concentration}}{\\text{change in time}}', say: 'Rate is how much the concentration changes for each second that passes.' },
-          { tex: '\\text{change} = \\hl{0.60} - \\hl{0.20} = \\hl{0.40\\text{ mol}/\\text{L}}', say: 'Take the start minus the end, so a reactant being used up gives a positive rate.' },
+          { tex: '\\text{change} = \\hl{0.60} - \\hl{0.20} = \\hl{0.40\\,\\frac{\\text{mol}}{\\text{L}}}', say: 'Take the start minus the end, so a reactant being used up gives a positive rate.' },
           { tex: '\\text{average rate} = \\frac{\\hl{0.40}}{\\hl{10\\text{ s}}}', say: 'Divide by the time it took.' },
           { tex: '\\text{average rate} = \\hl{0.040\\,\\frac{\\text{mol}}{\\text{L}\\cdot\\text{s}}}', say: 'The unit reads "moles per liter, each second".' }
         ]
@@ -283,7 +283,8 @@ export const STAGES = [
     reward: {
       log: 'Fastest at 0-5 s where most reactant remains.',
       title: 'Rate Over Time',
-      body: 'The curve is steepest at the start, when the most reactant is present. As reactant gets used up, the curve flattens and the reaction slows down.'
+      body: 'The curve is steepest at the start, when the most reactant is present. As reactant gets used up, the curve flattens and the reaction slows down.',
+      model: { type: 'quicklight-scene', scene: 'thinning' }
     }
   },
 
@@ -341,7 +342,8 @@ export const STAGES = [
     reward: {
       log: 'For $\\ce{2 A -> B}$, A is consumed twice as fast as B forms.',
       title: 'Stoichiometry and Rate',
-      body: 'Two A particles are used for every B formed, so A disappears twice as fast as B appears.'
+      body: 'Two A particles are used for every B formed, so A disappears twice as fast as B appears.',
+      model: { type: 'quicklight-scene', scene: 'two-for-one' }
     }
   },
 
@@ -360,7 +362,7 @@ export const STAGES = [
       ],
       fixtures: [
         kvesselFixture('v1', { x: 38, y: 28 }, {
-          title: 'Compare to baseline',
+          title: 'Vessel',
           order: 1,
           k: 0.08,
           a0: 0.40,
@@ -380,11 +382,12 @@ export const STAGES = [
       ],
       zones: {
         trays: [
-          { id: 'faster', label: 'Faster', at: { x: 130, y: 20 }, size: { w: 38, h: 26 }, cellH: 8 },
-          { id: 'slower', label: 'Slower', at: { x: 130, y: 48 }, size: { w: 38, h: 14 }, cellH: 8 }
+          { id: 'faster', label: 'Faster', at: { x: 130, y: 21 }, size: { w: 38, h: 32 }, cell: 38, cellH: 10.4, padY: 0.5 },
+          { id: 'slower', label: 'Slower', at: { x: 130, y: 53 }, size: { w: 38, h: 21.4 }, cell: 38, cellH: 10.4, padY: 0.3 }
         ]
       }
-    }),
+      // The recorder strip parks at the bottom left, under the vessel, clear of the Slower tray in its usual corner.
+    }, { recorder: { at: { x: 4, y: 61.6 }, size: { w: 5, h: 3.4 } } }),
     hints: [
       'Compare each setting\'s curve against the dashed baseline curve on the graph.',
       'Check which settings climb steeper than the baseline and which climb flatter.',
@@ -413,7 +416,8 @@ export const STAGES = [
     reward: {
       log: 'More A, hotter T, and powdered solid speed the reaction; larger vessel slows it.',
       title: 'Factors Affecting Rate',
-      body: 'More A, a hotter vessel and powdered solid climbed steeper: more particles hit the solid each second, and when hot more of those hits react. A larger vessel spread them out, so fewer hit.'
+      body: 'More A, a hotter vessel and powdered solid climbed steeper: more particles hit the solid each second, and when hot more of those hits react. A larger vessel spread them out, so fewer hit.',
+      model: { type: 'quicklight-scene', scene: 'lump-powder' }
     }
   },
 
@@ -423,7 +427,7 @@ export const STAGES = [
     title: 'Rate of Each Substance',
     briefing: {
       speaker: SPEAKER,
-      body: 'Each substance changes at a speed set by its number in the equation. $\\ce{N2}$ is not tracked here, so watch the counts of $\\ce{H2}$ used and $\\ce{NH3}$ formed.',
+      body: 'Each substance is used or made at a speed set by its coefficient, the number in front of it in the equation. $\\ce{N2}$ is not tracked here, so watch the counts of $\\ce{H2}$ used and $\\ce{NH3}$ formed.',
       worked: {
         find: 'how fast B forms in $\\ce{2 A -> B}$ while A is used at $0.040\\,\\frac{\\text{mol}}{\\text{L}\\cdot\\text{s}}$',
         steps: [
@@ -441,7 +445,7 @@ export const STAGES = [
       pieces: [],
       fixtures: [
         kvesselFixture('v1', { x: 75, y: 28 }, {
-          title: 'H₂ and NH₃',
+          title: '$\\ce{H2}$ and $\\ce{NH3}$',
           equation: '3 H₂ → 2 NH₃',
           order: 1,
           k: 0.08,

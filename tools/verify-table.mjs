@@ -1399,7 +1399,8 @@ console.log('\nModels — what a reward card shows is built from its own counts\
         const total = (m.type === 'atom' ? [m] : m.items).reduce((a, it) => a + it.p + it.n, 0);
         if (parts.spheres.length !== total) fail(`${label}: the nucleus shows ${parts.spheres.length} particles, not ${total}`);
       }
-      if (!MP.captionOf(m)) fail(`${label}: the reward model has no words under it`);
+      // An explainer animation (Quicklight's) carries no words, in it or under it: the reward card above it says what it shows.
+      if (m.type !== 'quicklight-scene' && !MP.captionOf(m)) fail(`${label}: the reward model has no words under it`);
     });
   }
   if (failures === before) ok(`${n} reward models: each builds, and its particles and electrons are the counts it was given`);

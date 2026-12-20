@@ -6,12 +6,12 @@
 import { PLATE_COLORS } from '../../engine/plates.js';
 import { planKineticsRun, planTwoStepRun, planInitialRate } from '../../engine/ratedata.js';
 import { registerFixture, shapesOff } from './rate-registry.js';
-import { say, frameOf } from './matter-draw.js';
-import { simFor, simTally, SIM, INK } from './rate-sim.js';
+import { say, frameOf, ceText } from './matter-draw.js';
+import { simFor, simTally, simStart, simStep, SIM, INK } from './rate-sim.js';
 
 const A_COL = '#f0a030';
 const B_COL = '#5cc8f0';
-const I_COL = '#88e060';
+const I_COL = '#c89be0'; // violet: a blue product seen through the amber glass reads green, so the intermediate is not green
 const CAT_COL = '#ffe066';
 const DIM = PLATE_COLORS.dim;
 const DUST = PLATE_COLORS.dust;
@@ -115,6 +115,10 @@ export function kvesselFixture(id, at, {
     hidden.push('zone');
   }
 
+  // The change is picked by tapping its name in the row above the vessel (`changeRow`), so its dial is never drawn.
+  if (changeDial) hidden.push('change');
+  // The step-speed presets are tapped the same way (`changeRow`), every option a cell.
+  if (twoStepDial) hidden.push('stepSpeed');
   const visDials = Object.keys(dials).filter(d => !hidden.includes(d)).length;
   const noTickLabels = Boolean(changeDial && changeDial.options.length > 3);
 
@@ -205,6 +209,17 @@ function activeRunParams(f) {
   return { isTwoStep: false, data: planKineticsRun({ order, k, a0, tMax, stoich }) };
 }
 
+/**
+ * The top of a two-step graph: the highest product or intermediate any preset reaches, rounded up to a whole 0.2, so both presets
+ * are drawn on one axis and no curve runs off its top.
+ */
+function twoStepMax(p) {
+  const sets = p.twoStepDial ? p.twoStepDial.presets.map(pr => ({ ...p.twoStep, ...pr })) : [p.twoStep];
+  let top = 0.4;
+  for (const ts of sets) for (const pt of planTwoStepRun({ ...ts, tMax: p.tMax }).points) top = Math.max(top, pt.P, pt.I);
+  return Math.ceil(top / 0.2 - 1e-6) * 0.2;
+}
+
 function runKvessel(state, fid) {
   const f = state.fixtures[fid];
   if (!f) return null;
@@ -240,7 +255,7 @@ function runKvessel(state, fid) {
 function vesselGeom(f) {
   const p = f.props;
   const visDials = Object.keys(f.dials || {}).filter(d => !(p.hidden || []).includes(d)).length;
-  const topY = visDials === 0 ? 5.2 : visDials === 1 ? 15.0 : 8.2 + (visDials - 1) * 8.2 + 6.4;
+  const topY = (visDials === 0 ? 7.6 : visDials === 1 ? 17.4 : 8.2 + (visDials - 1) * 8.2 + 8.8) + (p.changeDial || p.twoStepDial ? 9.4 : 0);
   const bottomPad = f.noRun ? 5.0 : 8.6;
   const winX = 2.5;
   // The feed bench has no curve (its window follows the dials, not a run): the window takes the whole width.
@@ -262,7 +277,20 @@ function paintKvessel(ctx, f, state, b) {
   // Title & equation
   say(ctx, p.title, F.x(2), F.y(2.6), F.size(2.3, 5.8), { color: TEXT, weight: 700, maxW: F.len(f.size.w * 0.56) });
   if (p.equation) {
-    say(ctx, p.equation, F.x(f.size.w - 2), F.y(2.6), F.size(2.1, 5.4), { align: 'right', color: AMBER, weight: 700, maxW: F.len(f.size.w * 0.44) });
+    say(ctx, ceText(p.equation), F.x(f.size.w - 2), F.y(2.6), F.size(2.1, 5.4), { align: 'right', color: AMBER, weight: 700, maxW: F.len(f.size.w * 0.44) });
+  }
+
+  if (p.changeDial || p.twoStepDial) {
+    for (const c of changeRow(f)) {
+      const on = Math.round(f.dials[c.dial]?.value ?? 1) === c.value;
+      ctx.fillStyle = on ? 'rgba(229,155,36,0.22)' : 'rgba(255,255,255,0.05)';
+      ctx.fillRect(F.x(c.x0), F.y(c.y0), F.len(c.x1 - c.x0), F.len(c.y1 - c.y0));
+      ctx.strokeStyle = on ? AMBER : '#5d6878';
+      ctx.lineWidth = on ? 2 : 1;
+      ctx.strokeRect(F.x(c.x0), F.y(c.y0), F.len(c.x1 - c.x0), F.len(c.y1 - c.y0));
+      ctx.lineWidth = 1;
+      say(ctx, c.label, F.x((c.x0 + c.x1) / 2), F.y((c.y0 + c.y1) / 2 + 0.7), F.size(1.6, 4.4), { align: 'center', color: on ? AMBER : TEXT, weight: 700, maxW: F.len(c.x1 - c.x0 - 0.8) });
+    }
   }
 
   const { isTwoStep, data } = activeRunParams(f);
@@ -291,9 +319,9 @@ function paintKvessel(ctx, f, state, b) {
   if (p.showCounts) {
     const aLbl = p.speciesLabels?.a || 'A';
     const bLbl = p.speciesLabels?.b || 'B';
-    say(ctx, `${aLbl} used: ${sim.s.used}`, F.x(winX), F.y(countY), cSize, { color: AMBER, weight: 700, maxW: cMaxW });
+    say(ctx, `${ceText(aLbl)} used: ${sim.s.used}`, F.x(winX), F.y(countY), cSize, { color: AMBER, weight: 700, maxW: cMaxW });
     countY += 2.4;
-    say(ctx, `${bLbl} made: ${sim.s.made}`, F.x(winX), F.y(countY), cSize, { color: AMBER, weight: 700, maxW: cMaxW });
+    say(ctx, `${ceText(bLbl)} made: ${sim.s.made}`, F.x(winX), F.y(countY), cSize, { color: AMBER, weight: 700, maxW: cMaxW });
     countY += 2.4;
   }
   if (p.catalystCount > 0) {
@@ -301,14 +329,15 @@ function paintKvessel(ctx, f, state, b) {
     say(ctx, `Catalyst: ${n}`, F.x(winX), F.y(countY), cSize, { color: CAT_COL, weight: 700, maxW: cMaxW });
     countY += 2.4;
   }
-  const key = keyOf(sim.spec, p);
+  // At 3D On the pre-equilibrium particles stand up as their own molecules (`rate-vessels.js`), so the colour key is left off.
+  const key = b.bodies && sim.spec.kind === 'preeq' ? [] : keyOf(sim.spec, p);
   const perRow = p.concDials ? key.length : 2;
   for (let r = 0; r < key.length; r += perRow) {
     key.slice(r, r + perRow).forEach(([ink, label], c) => {
       const kx = winX + c * (winW + 1) / perRow;
       ctx.fillStyle = ink;
       ctx.fillRect(F.x(kx), F.y(countY - 1.5), F.len(1.4), F.len(1.4));
-      say(ctx, label, F.x(kx + 2.0), F.y(countY), cSize, { color: TEXT, maxW: F.len((winW + 1) / perRow - 2.2) });
+      say(ctx, ceText(label), F.x(kx + 2.0), F.y(countY), cSize, { color: TEXT, maxW: F.len((winW + 1) / perRow - 2.2) });
     });
     countY += 2.4;
   }
@@ -339,7 +368,7 @@ function paintKvessel(ctx, f, state, b) {
   ctx.stroke();
 
   const axisTMax = p.extendTo ? Math.max(p.tMax, p.extendTo) : p.tMax;
-  const maxY = Math.max(p.a0, p.stoich ? p.a0 * (p.stoich.b / p.stoich.a) : p.a0, 0.4);
+  const maxY = p.twoStep ? twoStepMax(p) : Math.max(p.a0, p.stoich ? p.a0 * (p.stoich.b / p.stoich.a) : p.a0, 0.4);
   const toX = t => gx + (t / axisTMax) * gw;
   const toY = v => gy + gh - Math.min(1, Math.max(0, v / maxY)) * gh;
 
@@ -349,11 +378,14 @@ function paintKvessel(ctx, f, state, b) {
   // With tap zones the zone names (time ranges) stand under the axis instead of the time ticks.
   if (!p.tapZones) {
     say(ctx, `0`, F.x(gx), F.y(gy + gh + 2.5), F.size(1.6, 4.4), { color: DIM });
-    say(ctx, `${Math.round(axisTMax / 2)} s`, F.x(gx + gw * 0.5), F.y(gy + gh + 2.5), F.size(1.6, 4.4), { align: 'center', color: DIM });
+    // The middle tick only when it falls on a whole second.
+    if (axisTMax % 2 === 0) say(ctx, `${axisTMax / 2} s`, F.x(gx + gw * 0.5), F.y(gy + gh + 2.5), F.size(1.6, 4.4), { align: 'center', color: DIM });
     say(ctx, `${axisTMax} s`, F.x(gx + gw), F.y(gy + gh + 2.5), F.size(1.65, 4.5), { align: 'right', color: TEXT });
   }
-  const yTitle = p.mode === 'product' ? 'Product (mol/L)' : p.mode === 'reactant' ? 'Reactant (mol/L)' : 'mol/L';
-  say(ctx, yTitle, F.x(gx + 0.8), F.y(gy + 1.8), F.size(1.6, 4.4), { color: TEXT });
+  const UNIT = '$\\frac{\\text{mol}}{\\text{L}}$';
+  const yTitle = p.mode === 'product' ? `Product, ${UNIT}` : p.mode === 'reactant' ? `Reactant, ${UNIT}` : UNIT;
+  // Above the plot, so no curve (a falling one starts at the top left) runs through it.
+  say(ctx, yTitle, F.x(gx + 0.8), F.y(gy - 1.7), F.size(2.0, 5.6), { color: TEXT });
 
   // Tap zones: faint full-height columns, named under the axis, so the curve inside each stays in plain view.
   if (p.tapZones) {
@@ -416,15 +448,21 @@ function paintKvessel(ctx, f, state, b) {
       drawCurve(pt => pt.P, B_COL);
       const aLbl = p.speciesLabels?.a || 'A';
       const bLbl = p.speciesLabels?.b || 'B';
-      say(ctx, `— ${aLbl}`, F.x(gx + gw - 1), F.y(gy + 1.8), F.size(1.65, 4.5), { align: 'right', color: A_COL, weight: 700 });
-      say(ctx, `— ${bLbl}`, F.x(gx + gw - 1), F.y(gy + 4.0), F.size(1.65, 4.5), { align: 'right', color: B_COL, weight: 700 });
+      say(ctx, `— ${ceText(aLbl)}`, F.x(gx + gw - 1), F.y(gy + 1.8), F.size(1.65, 4.5), { align: 'right', color: A_COL, weight: 700 });
+      say(ctx, `— ${ceText(bLbl)}`, F.x(gx + gw - 1), F.y(gy + 4.0), F.size(1.65, 4.5), { align: 'right', color: B_COL, weight: 700 });
     } else if (p.mode === 'twostep') {
       drawCurve(pt => pt.P, B_COL);
       drawCurve(pt => pt.I, I_COL);
-      const pLbl = p.speciesLabels?.b || 'Product P';
-      const iLbl = p.speciesLabels?.i || 'Interm. I';
-      say(ctx, `— ${pLbl}`, F.x(gx + gw - 1), F.y(gy + 1.8), F.size(1.65, 4.5), { align: 'right', color: B_COL, weight: 700 });
-      say(ctx, `— ${iLbl}`, F.x(gx + gw - 1), F.y(gy + 4.0), F.size(1.65, 4.5), { align: 'right', color: I_COL, weight: 700 });
+      // Each curve is named at its tip, in its own colour (no legend); the two names are kept apart when the tips meet.
+      const tip = pts[curIdx];
+      let yP = toY(tip.P); let yI = toY(tip.I);
+      // Both names stay inside the plot: the lower one sits clear of the time axis, the upper one at least a line above it.
+      const lowP = yP >= yI; let lo = Math.min(Math.max(yP, yI), gy + gh - 1.2); let hi = Math.min(yP, yI);
+      if (lo - hi < 2.4) hi = lo - 2.4;
+      if (lowP) { yP = lo; yI = hi; } else { yI = lo; yP = hi; }
+      const tx = Math.min(toX(tip.t) + 1.0, gx + gw - 4.5);
+      say(ctx, ceText(p.speciesLabels?.b || 'P'), F.x(tx), F.y(yP + 0.6), F.size(1.8, 4.8), { align: 'left', color: B_COL, weight: 700 });
+      say(ctx, ceText(p.speciesLabels?.i || 'I'), F.x(tx), F.y(yI + 0.6), F.size(1.8, 4.8), { align: 'left', color: I_COL, weight: 700 });
     }
 
     // Optional dashed unmeasured extension beyond tMax (e.g. q3 stage 6)
@@ -450,7 +488,8 @@ function paintKvessel(ctx, f, state, b) {
 
     // Half-life markers with fraction labels
     if (p.halfLives && data.halfLives.length && frac >= 0.99) {
-      const fracLabels = p.hideThirdFrac ? ['½ left', '¼ left', '? left'] : ['½ left', '¼ left', '⅛ left'];
+      const FR = n => `$\\frac{1}{${n}}$ left`;
+      const fracLabels = p.hideThirdFrac ? [FR(2), FR(4), '? left'] : [FR(2), FR(4), FR(8)];
       let prevT = 0;
       data.halfLives.forEach((hl, idx) => {
         const hx = toX(hl.t);
@@ -470,7 +509,7 @@ function paintKvessel(ctx, f, state, b) {
         const dt = Math.round(hl.t - prevT);
         say(ctx, `${dt} s`, F.x((toX(prevT) + hx) / 2), F.y(gy + 3.0), F.size(1.85, 4.8), { align: 'center', color: AMBER, weight: 700 });
         if (fracLabels[idx]) {
-          say(ctx, fracLabels[idx], F.x(gx + 1.0), F.y(hy - 0.8), F.size(1.5, 4.2), { color: AMBER });
+          say(ctx, fracLabels[idx], F.x(gx + 1.0), F.y(hy - 1.6), F.size(2.0, 5.6), { color: AMBER });
         }
         prevT = hl.t;
       });
@@ -498,18 +537,34 @@ function paintKvessel(ctx, f, state, b) {
   }
 }
 
+/**
+ * The row of names above the vessel. A change row has one cell per option after the first (the first is the unchanged baseline);
+ * a step-speed row has one cell per preset.
+ */
+function changeRow(f) {
+  const p = f.props;
+  if (!p.changeDial && !p.twoStepDial) return [];
+  const step = !p.changeDial;
+  const opts = step ? p.twoStepDial.options : p.changeDial.options.slice(1);
+  const x0 = 2.5; const x1 = f.size.w - 2.5; const gap = 1.2;
+  const n = opts.length;
+  const cw = (x1 - x0 - gap * (n - 1)) / n;
+  return opts.map((label, i) => ({ label, value: step ? i + 1 : i + 2, dial: step ? 'stepSpeed' : 'change', x0: x0 + i * (cw + gap), x1: x0 + i * (cw + gap) + cw, y0: 4.6, y1: 9.4 }));
+}
+
 function kvesselTapZones(f) {
   const p = f.props;
-  if (!p.tapZones) return [];
+  const row = changeRow(f).map(c => ({ x0: c.x0, x1: c.x1, y0: c.y0, y1: c.y1, dial: c.dial, value: c.value }));
+  if (!p.tapZones) return row;
   const { gx, gy, gw, gh } = vesselGeom(f);
-  return p.tapZones.map((z, idx) => ({
+  return row.concat(p.tapZones.map((z, idx) => ({
     x0: gx + z.x0 * gw,
     x1: gx + z.x1 * gw,
     y0: gy,
     y1: gy + gh + 3.6,
     dial: 'zone',
     value: idx + 1
-  }));
+  })));
 }
 
 registerFixture('kvessel', {
@@ -522,7 +577,6 @@ registerFixture('kvessel', {
 
 /* ------------------------------------------------------------------ the particle window */
 
-const FLASH_COL = '#f2d98a';
 
 /** Draw the simulation `sim` with its box's corner at (x0, y0), table units. */
 function paintSim(W, F, sim, x0, y0) {
@@ -541,13 +595,7 @@ function paintSim(W, F, sim, x0, y0) {
     W.fillStyle = ink;
     W.beginPath(); W.arc(X(q.x), Y(q.y), R(q.held ? q.r * 0.8 : q.r), 0, Math.PI * 2); W.fill();
     W.globalAlpha = 1;
-    if (q.flash > 0 && !q.held) {
-      W.strokeStyle = FLASH_COL;
-      W.globalAlpha = Math.min(1, q.flash / SIM.FLASH);
-      W.lineWidth = Math.max(1.2, F.len(0.22));
-      W.beginPath(); W.arc(X(q.x), Y(q.y), R(q.r * 1.7), 0, Math.PI * 2); W.stroke();
-      W.globalAlpha = 1; W.lineWidth = 1;
-    }
+    // A particle that has just reacted is shown by its new colour alone: no ring is drawn round it (it stood up in 3D as a hoop).
   }
   for (const q of s.parts) {
     if (q.kind !== 'CAT') continue;
@@ -615,16 +663,35 @@ export function rateLeadFixture(id, at, { scene = 'rates', title = 'Preview', w 
   };
 }
 
+/** The lead's own particle box: no reactions are due, so the particles only move and bounce. */
+const LEAD_COLLIDE = { kind: 'one', n0: 14, partners: 0, rule: 'pair', zoom: 1, speed: SIM.SPEED * 0.8, solid: null, cats: 0, a: 1, b: 1, targets: () => ({ e1: 0, e2: 0 }), play: SIM.PLAY, sig: 'lead-collide' };
+const LEAD_MEMO = new Map();
+function leadSim(f, b, bw, bh, spec) {
+  const key = `${f.id}|${b.scope || b.sk || 'flat'}`;
+  const sig = `${spec.sig}|${bw.toFixed(2)}|${bh.toFixed(2)}`;
+  let m = LEAD_MEMO.get(key);
+  if (!m || m.sig !== sig) { m = { sig, s: simStart(spec, bw, bh, 7), clock: b.clock || 0 }; LEAD_MEMO.set(key, m); }
+  let dt = (b.clock || 0) - m.clock;
+  if (dt < -0.5) { m.clock = b.clock || 0; dt = 0; }
+  if (dt > 0) {
+    m.clock = b.clock || 0;
+    dt = Math.min(dt, 0.25);
+    while (dt > 1e-9) { const h = Math.min(SIM.DT, dt); dt -= h; simStep(m.s, spec, h, null); }
+  }
+  return m.s;
+}
+
 function paintRateLead(ctx, f, state, b) {
   const W = b.bodies ? shapesOff(ctx) : ctx;
   const F = frameOf(b);
   const p = f.props;
-  say(ctx, p.title, F.x(2), F.y(2.6), F.size(2.2, 5.6), { color: TEXT, weight: 700 });
+  if (p.title) say(ctx, p.title, F.x(2), F.y(2.6), F.size(2.2, 5.6), { color: TEXT, weight: 700 });
 
   const gx = 5;
-  const gy = 6.0;
+  // At 3D On the particle box stands up as a glass tank, whose top edge rises toward the title: the box starts lower to leave room.
+  const gy = p.scene === 'collide' ? 9.0 : 6.0;
   const gw = f.size.w - 10;
-  const gh = f.size.h - 10.5;
+  const gh = f.size.h - gy - 4.5;
   const phase = (b.clock * 0.42) % 1;
 
   if (p.scene === 'rates') {
@@ -658,17 +725,16 @@ function paintRateLead(ctx, f, state, b) {
     say(ctx, 'Product', F.x(gx + 1.2), F.y(gy + 2.0), F.size(1.9, 5.0), { color: TEXT, weight: 700 });
     say(ctx, 'Time', F.x(gx + gw), F.y(gy + gh + 2.8), F.size(1.9, 5.0), { align: 'right', color: TEXT, weight: 700 });
   } else if (p.scene === 'collide') {
-    say(ctx, 'Reactant particles', F.x(f.size.w - 2), F.y(2.6), F.size(1.85, 4.8), { align: 'right', color: DIM, weight: 700 });
+    // The real particle model before any reaction: the particles bounce off the walls and off each other.
     W.fillStyle = '#0e1116';
     W.fillRect(F.x(gx), F.y(gy), F.len(gw), F.len(gh));
     W.strokeStyle = '#7e8c9e';
     W.strokeRect(F.x(gx), F.y(gy), F.len(gw), F.len(gh));
-    for (let i = 0; i < 16; i++) {
-      const px = gx + 2 + ((hash01(i, 11) * (gw - 4) + b.clock * 9 * (hash01(i, 12) - 0.5)) % (gw - 4) + (gw - 4)) % (gw - 4);
-      const py = gy + 2 + ((hash01(i, 13) * (gh - 4) + b.clock * 9 * (hash01(i, 14) - 0.5)) % (gh - 4) + (gh - 4)) % (gh - 4);
+    const s0 = leadSim(f, b, gw, gh, LEAD_COLLIDE);
+    for (const q of s0.parts) {
       W.fillStyle = A_COL;
       W.beginPath();
-      W.arc(F.x(px), F.y(py), Math.max(2.6, F.len(0.8)), 0, Math.PI * 2);
+      W.arc(F.x(gx + q.x), F.y(gy + q.y), Math.max(2.6, F.len(q.r)), 0, Math.PI * 2);
       W.fill();
     }
   } else if (p.scene === 'catalyst') {
@@ -693,12 +759,11 @@ function paintRateLead(ctx, f, state, b) {
         for (let c = 0; c < 5; c++) {
           const px = bx + 3 + ((hash01(c, 31) * (cw - 6) + b.clock * 2.5 * (hash01(c, 32) - 0.5)) % (cw - 6) + (cw - 6)) % (cw - 6);
           const py = gy + 5.2 + ((hash01(c, 33) * (gh - 8) + b.clock * 2.5 * (hash01(c, 34) - 0.5)) % (gh - 8) + (gh - 8)) % (gh - 8);
-          W.strokeStyle = CAT_COL;
-          W.lineWidth = 2.4;
+          // Dust grains are solid yellow balls (at 3D On they stand up as spheres in the tank, so 2D draws them the same way).
+          W.fillStyle = CAT_COL;
           W.beginPath();
           W.arc(F.x(px), F.y(py), Math.max(3.4, F.len(1.1)), 0, Math.PI * 2);
-          W.stroke();
-          W.lineWidth = 1;
+          W.fill();
         }
       }
     };

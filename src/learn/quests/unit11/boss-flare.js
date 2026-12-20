@@ -73,10 +73,9 @@ export const STAGES = [
           mode: 'reactant',
           freezeAt: 1,
           noRun: true,
-          readout: '5 s: 0.50  ·  15 s: 0.20 mol/L',
           markedPoints: [
-            { t: p1.t1, v: p1.c1, label: '5 s: 0.50 mol/L' },
-            { t: p1.t2, v: p1.c2, label: '15 s: 0.20 mol/L' }
+            { t: p1.t1, v: p1.c1, label: '5 s: 0.50 $\\frac{\\text{mol}}{\\text{L}}$' },
+            { t: p1.t2, v: p1.c2, label: '15 s: 0.20 $\\frac{\\text{mol}}{\\text{L}}$' }
           ],
           w: 104,
           h: 44
@@ -87,7 +86,7 @@ export const STAGES = [
     encounter: {
       species: 'the flare',
       act: 'Measure Surge',
-      intent: 'The Flare vents fuel from $0.50\\text{ mol}/\\text{L}$ at 5 s to $0.20\\text{ mol}/\\text{L}$ at 15 s.'
+      intent: 'The Flare vents fuel from $0.50\\,\\frac{\\text{mol}}{\\text{L}}$ at 5 s to $0.20\\,\\frac{\\text{mol}}{\\text{L}}$ at 15 s.'
     },
     hints: [
       'Find the two marked points on the curve.',
@@ -97,7 +96,7 @@ export const STAGES = [
     check(state) {
       const val = entryNumber(state.table, 'rate');
       if (Number.isNaN(val)) return { ok: false, notYet: true, msg: 'Enter the average rate in $\\frac{\\text{mol}}{\\text{L}\\cdot\\text{s}}$.' };
-      if (Math.abs(val - 0.30) < 0.01) return { ok: false, msg: '$0.30\\text{ mol}/\\text{L}$ is the total drop, not divided by the 10 s interval.' };
+      if (Math.abs(val - 0.30) < 0.01) return { ok: false, msg: '$0.30\\,\\frac{\\text{mol}}{\\text{L}}$ is the total drop, not divided by the 10 s interval.' };
       if (Math.abs(val - 0.02) < 0.002) return { ok: false, msg: 'Dividing by 15 s uses the clock reading instead of the 10 s span from 5 s to 15 s.' };
       if (Math.abs(val - p1.answer) > 0.002) return { ok: false, msg: 'Divide the concentration drop between 5 s and 15 s by the time elapsed.' };
       return { ok: true };
@@ -105,7 +104,7 @@ export const STAGES = [
     reward: {
       log: 'Phase 1 surge rate $= 0.030\\,\\frac{\\text{mol}}{\\text{L}\\cdot\\text{s}}$.',
       title: 'Surge Measured',
-      body: 'From 5 s to 15 s, concentration fell by $0.30\\text{ mol}/\\text{L}$ in 10 s, giving $0.030\\,\\frac{\\text{mol}}{\\text{L}\\cdot\\text{s}}$.'
+      body: 'From 5 s to 15 s, concentration fell by $0.30\\,\\frac{\\text{mol}}{\\text{L}}$ in 10 s, giving $0.030\\,\\frac{\\text{mol}}{\\text{L}\\cdot\\text{s}}$.'
     }
   },
 
@@ -210,12 +209,12 @@ export const STAGES = [
     id: 'p4-barrier',
     title: 'Phase 4 · Ignition Barrier',
     prompt: 'What is the forward activation energy of the flare ignition?',
-    entry: { id: 'ea', label: 'Forward $E_a$', unit: '$\\text{kJ}/\\text{mol}$' },
+    entry: { id: 'ea', label: 'Forward $E_a$', unit: '$\\frac{\\text{kJ}}{\\text{mol}}$' },
     widget,
     table: rateTable({
       fixtures: [
         kprofileFixture('prof', { x: 60, y: 32 }, {
-          title: `${p4.species} (kJ/mol)`,
+          title: `${p4.species}`,
           reactants: p4.reactants,
           ts: p4.ts,
           products: p4.products,
@@ -229,7 +228,7 @@ export const STAGES = [
     encounter: {
       species: 'the flare',
       act: 'Measure Barrier',
-      intent: 'The Flare holds reactants at $35\\text{ kJ}/\\text{mol}$ behind a $115\\text{ kJ}/\\text{mol}$ peak.'
+      intent: 'The Flare holds reactants at $35\\,\\frac{\\text{kJ}}{\\text{mol}}$ behind a $115\\,\\frac{\\text{kJ}}{\\text{mol}}$ peak.'
     },
     hints: [
       'Read the reactants level and the peak level from the dashed lines.',
@@ -238,16 +237,16 @@ export const STAGES = [
     ],
     check(state) {
       const val = entryNumber(state.table, 'ea');
-      if (Number.isNaN(val)) return { ok: false, notYet: true, msg: 'Enter the forward activation energy in $\\text{kJ}/\\text{mol}$.' };
-      if (Math.abs(val - 100) < 0.5) return { ok: false, msg: '$100\\text{ kJ}/\\text{mol}$ is the reverse climb from the products level up to the peak.' };
-      if (Math.abs(val - 115) < 0.5) return { ok: false, msg: '$115\\text{ kJ}/\\text{mol}$ is the peak height from zero; start from the reactants level instead.' };
+      if (Number.isNaN(val)) return { ok: false, notYet: true, msg: 'Enter the forward activation energy in $\\frac{\\text{kJ}}{\\text{mol}}$.' };
+      if (Math.abs(val - 100) < 0.5) return { ok: false, msg: '$100\\,\\frac{\\text{kJ}}{\\text{mol}}$ is the reverse climb from the products level up to the peak.' };
+      if (Math.abs(val - 115) < 0.5) return { ok: false, msg: '$115\\,\\frac{\\text{kJ}}{\\text{mol}}$ is the peak height from zero; start from the reactants level instead.' };
       if (Math.abs(val - p4.answer) > 0.5) return { ok: false, msg: 'Compare the reactants level and the transition state peak on the profile.' };
       return { ok: true };
     },
     reward: {
-      log: 'Phase 4 forward $E_a = 80\\text{ kJ}/\\text{mol}$.',
+      log: 'Phase 4 forward $E_a = 80\\,\\frac{\\text{kJ}}{\\text{mol}}$.',
       title: 'Barrier Measured',
-      body: 'Climbing from reactants at $35\\text{ kJ}/\\text{mol}$ to the peak at $115\\text{ kJ}/\\text{mol}$ requires $80\\text{ kJ}/\\text{mol}$.'
+      body: 'Climbing from reactants at $35\\,\\frac{\\text{kJ}}{\\text{mol}}$ to the peak at $115\\,\\frac{\\text{kJ}}{\\text{mol}}$ requires $80\\,\\frac{\\text{kJ}}{\\text{mol}}$.'
     }
   },
 

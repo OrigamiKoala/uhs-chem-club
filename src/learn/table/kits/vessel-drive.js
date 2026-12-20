@@ -20,6 +20,7 @@
  *       extra({ room, unit, clock })  more particles the picture draws as something other than dots (a heap of squares), in glass
  *                              coordinates: [{ key?, colour?, r?, pos, spin }]
  *       tint                   true: a molecule keeps the dot's colour over its own (a temperature ink)
+ *       ink(colour)            the colour a plain ball takes in 3D for a dot of this colour (an ink that shifts under the warm lamps)
  *       rings                  true: a ring drawn with no dot in it is a particle too (a plain ball)
  *       heightM                the glass's height in metres (for a container the bench builds to a size of its own)
  *       glass                  false: no glass (the bench stands its own container there)
@@ -181,8 +182,10 @@ export function drivenDress({ windows, read = null, rest = null }) {
         if (!rec.unit) {
           let dr = 0; let mr = 0; let n = 0;
           for (const d of mine) { const k = w.species?.(d); if (k) { dr += d.r; mr += molecule(k).radius; n++; } }
-          const fitU = Math.min(room.top - room.floor, (room.half ? 2 * Math.min(...room.half) : 2 * room.radiusAt(room.top / 2))) * 0.095;
-          rec.unit = n ? Math.min(fitU, (1.85 * (dr / n) * s) / (mr / n)) : fitU;
+          // `molScale` (default 1) lets a window with few, sparse particles draw its molecules larger than its flat dots.
+          const ms = w.molScale || 1;
+          const fitU = Math.min(room.top - room.floor, (room.half ? 2 * Math.min(...room.half) : 2 * room.radiusAt(room.top / 2))) * 0.095 * ms;
+          rec.unit = n ? Math.min(fitU, (1.85 * ms * (dr / n) * s) / (mr / n)) : fitU;
         }
         const x0 = box.x0 + w.x; const y0 = box.y0 + w.y; const cx = x0 + w.w / 2; const cy = y0 + w.h / 2;
         const depth = room.half ? room.half[1] : room.radiusAt((room.floor + room.top) / 2);
@@ -198,7 +201,7 @@ export function drivenDress({ windows, read = null, rest = null }) {
             const lim = w.liquid?.level != null && !onFloor ? w.liquid.level : 1;
             pos = [(d.x - cx) * s, room.floor + (room.top - room.floor) * hgt * lim + (onFloor ? d.r * s : 0), (d.y - cy) * s];
           }
-          return { key, colour: hexOf(d.color, d.alpha), r: Math.max(0.0035, d.r * s * 0.85), pos, spin: w.spin ? w.spin(d) : 0.6, solvent: Boolean(w.solvent?.(d)), mark: Boolean(d.mark), tint: w.tint ? hexOf(d.color, 1) : null, label: d.label || '' };
+          return { key, colour: hexOf(w.ink ? w.ink(d.color) : d.color, d.alpha), r: Math.max(0.0035, d.r * s * 0.85), pos, spin: w.spin ? w.spin(d) : 0.6, solvent: Boolean(w.solvent?.(d)), mark: Boolean(d.mark), tint: w.tint ? hexOf(d.color, 1) : null, label: d.label || '' };
         });
         if (w.extra) list.push(...w.extra({ room, unit: rec.unit, clock: st.clock }));
         v.drive(list, st.clock, { unit: rec.unit, liquid: w.liquid, sealed: w.sealed, piston: w.piston, atomLabels: Boolean(w.atomLabels) });

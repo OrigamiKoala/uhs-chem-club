@@ -29,7 +29,7 @@ import { planKineticsRun, planTwoStepRun } from '../../engine/ratedata.js';
 export const SIM = Object.freeze({ R: 0.6, SPEED: 16, DT: 1 / 120, PLAY: 8, TALLY: 2, HOLD: 0.45, FLASH: 0.45, BACK: 1.4, FEED_TALLY: 10 });
 
 export const INK = Object.freeze({
-  A: '#f0a030', B: '#5cc8f0', I: '#88e060', O: '#c8bfae', CAT: '#ffe066', SOLID: '#9e845c',
+  A: '#f0a030', B: '#5cc8f0', I: '#c89be0', O: '#c8bfae', CAT: '#ffe066', SOLID: '#9e845c',
   FA: '#f0a030', FB: '#8fb2e6', FC: '#c89be0', FP: '#6fd0b0'
 });
 

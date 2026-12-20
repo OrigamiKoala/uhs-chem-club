@@ -75,6 +75,8 @@ export const STAGES = [
           target: TARGET_SUM,
           hideSum: true,
           neutralSum: true,
+          hideTarget: true,
+          title: 'Sum of the stack',
           w: 44,
           h: 44
         })
@@ -93,7 +95,7 @@ export const STAGES = [
     check(state) {
       const r = stackRead(state.table, 'wanted');
       if (r.empty) return { ok: false, notYet: true, msg: 'Move step cards into "The stack".' };
-      if (!r.matches) return { ok: false, msg: 'Something is still left over. Try putting both cards in the stack.' };
+      if (!r.matches) return { ok: false, msg: 'The sum shows only part of the path. The overall reaction is what all the steps do together.' };
       return { ok: true };
     },
     reward: {
@@ -121,13 +123,12 @@ export const STAGES = [
         stmt('CO', '$\\ce{CO}$', { x: 118, y: 42 })
       ],
       fixtures: [
-        plaqueFixture('steps', 'Two-step path', { x: 48, y: 15 }, [
-          'Step 1: $\\ce{NO2 + NO2 -> NO3 + NO}$',
-          'Step 2: $\\ce{NO3 + CO -> NO2 + CO2}$',
-          'Overall: $\\ce{NO2 + CO -> NO + CO2}$'
-        ], { w: 78 }),
+        // The steps are printed in the viewer (lit as they play), so the plaque holds only the overall equation.
+        plaqueFixture('steps', 'Overall reaction', { x: 48, y: 20 }, [
+          '$\\ce{NO2 + CO -> NO + CO2}$'
+        ], { w: 88 }),
         // The two steps played as collisions, atom by atom (`rate-steps.js`): which species exist, and when.
-        stepsFixture('viewer', { x: 48, y: 54 }, { mech: 'no2co', w: 88, h: 42 })
+        stepsFixture('viewer', { x: 48, y: 52 }, { mech: 'no2co', w: 88, h: 46 })
       ],
       zones: {
         slots: [{ id: 'ans', label: 'Answer', at: { x: 118, y: 60 }, size: { w: 46, h: 12 } }]
@@ -141,8 +142,8 @@ export const STAGES = [
     check(state) {
       const card = Object.values(state.table.pieces).find(p => p.zone === 'slot:ans');
       if (!card) return { ok: false, notYet: true, msg: 'Choose an answer.' };
-      if (card.id === 'NO2') return { ok: false, msg: '$\\ce{NO2}$ is a starting reactant in the overall equation, not something created only in Step 1.' };
-      if (card.id === 'CO') return { ok: false, msg: '$\\ce{CO}$ is a starting reactant in the overall equation.' };
+      if (card.id === 'NO2') return { ok: false, msg: '$\\ce{NO2}$ is there before Step 1 starts and is still in the overall equation, so it does not cancel out.' };
+      if (card.id === 'CO') return { ok: false, msg: '$\\ce{CO}$ is there from the start and is still in the overall equation, so it does not cancel out.' };
       return { ok: true };
     },
     reward: {
@@ -176,10 +177,11 @@ export const STAGES = [
           twoStep: { mode: 'seq', k1f: 0.02, k1r: 0, k2: 0.5, a0: 1.0, b0: 0 },
           twoStepDial: {
             label: 'Step speeds',
-            options: ['Slow 1, Fast 2', 'Fast 1, Slow 2'],
+            options: ['Slow 1, Fast 2', 'Fast 1, Slow 2', 'Fast 1, Fast 2'],
             presets: [
               { label: 'Slow 1, Fast 2', k1f: 0.02, k2: 0.5 },
-              { label: 'Fast 1, Slow 2', k1f: 0.5, k2: 0.02 }
+              { label: 'Fast 1, Slow 2', k1f: 0.5, k2: 0.02 },
+              { label: 'Fast 1, Fast 2', k1f: 0.5, k2: 0.5 }
             ]
           },
           tMax: 60,
@@ -192,8 +194,8 @@ export const STAGES = [
       }
     }),
     hints: [
-      'Compare how fast product P climbs in both step-speed presets.',
-      'Watch how fast product P forms in both runs, and whether intermediate I builds up.',
+      'Run all three settings and compare how fast product P climbs in each.',
+      'Find the runs where P forms slowly, and what those runs have in common.',
       'Just like a bucket line, the whole reaction can only finish as fast as its bottleneck.'
     ],
     check(state) {
@@ -202,14 +204,14 @@ export const STAGES = [
       }
       const card = Object.values(state.table.pieces).find(p => p.zone === 'slot:ans');
       if (!card) return { ok: false, notYet: true, msg: 'Choose an answer.' };
-      if (card.id === 'fast') return { ok: false, msg: 'Making one step fast still leaves product P waiting on the slow step.' };
-      if (card.id === 'equal') return { ok: false, msg: 'Look at the two runs: changing which step is slow changes how much intermediate builds up, while product P still waits on the slow step.' };
+      if (card.id === 'fast' || card.id === 'equal') return { ok: false, msg: 'Compare the runs: does P form faster when you speed up a step that was already fast, or only when you speed up the slow one?' };
       return { ok: true };
     },
     reward: {
       log: 'The slowest step is the rate-determining step.',
       title: 'Rate-Determining Step',
-      body: 'The slowest step is the bottleneck that controls the overall speed. Chemists call it the rate-determining step.'
+      body: 'The slowest step is the bottleneck that controls the overall speed. Chemists call it the rate-determining step.',
+      model: { type: 'quicklight-scene', scene: 'slow-step' }
     }
   },
 
@@ -226,10 +228,10 @@ export const STAGES = [
     table: rateTable({
       fixtures: [
         collviewFixture('view', { x: 42, y: 28 }, {
-          title: 'Elementary step: 2 A → B',
+          title: 'Elementary step: $\\ce{2A -> B}$',
           mode: 'elementary',
           pairs: [
-            { label: '2 A collide', aLabel: 'A', bLabel: 'A', preLabel: '1 A + 1 A', prodLabel: 'B formed', speed: 1.0, angle: 0, reacts: true }
+            { label: '2 A collide', aLabel: 'A', bLabel: 'A', prodLabel: 'B', speed: 1.0, angle: 0, reacts: true }
           ],
           w: 70,
           h: 44
@@ -257,7 +259,7 @@ export const STAGES = [
     reward: {
       log: 'Elementary step $\\ce{2 A -> B}$ has $\\text{rate} = k[\\ce{A}]^2$.',
       title: 'Elementary Rate Law',
-      body: 'For a single elementary step, the order matches the number of colliding particles. Two colliding A particles give $\\text{rate} = k[\\ce{A}]^2$.'
+      body: 'Two A must meet in this one collision. Double $[\\ce{A}]$ and A–A meetings happen four times as often, as on the rate-law bench, so $\\text{rate} = k[\\ce{A}]^2$.'
     }
   },
 
@@ -268,21 +270,20 @@ export const STAGES = [
     choice: { slot: 'ans', options: ['m1', 'm2', 'm3'] },
     briefing: {
       speaker: SPEAKER,
-      body: 'A valid mechanism must add up to the overall equation, and its slow step\'s colliding particles must match the measured rate law.'
+      body: 'A mechanism is the list of elementary steps a reaction goes through. A valid one adds up to the overall equation, and the particles colliding in its slow step match the measured rate law.'
     },
     prompt: 'Which mechanism matches the measured rate law?',
     widget,
     table: rateTable({
       pieces: [
-        stmt('m1', '1 (slow): $\\ce{2 NO2 -> NO3 + NO}$; 2 (fast): $\\ce{NO3 + CO -> NO2 + CO2}$', { x: 112, y: 10 }),
-        stmt('m2', 'Single slow step: $\\ce{NO2 + CO -> NO + CO2}$', { x: 112, y: 24 }),
-        stmt('m3', '1 (slow): $\\ce{NO2 + CO -> NO3 + C}$; 2 (fast): $\\ce{NO3 + C -> NO + CO2}$', { x: 112, y: 38 })
+        stmt('m1', 'Slow $\\ce{2 NO2 -> NO3 + NO}$, then fast $\\ce{NO3 + CO -> NO2 + CO2}$', { x: 112, y: 10 }),
+        stmt('m2', 'One slow step: $\\ce{NO2 + CO -> NO + CO2}$', { x: 112, y: 24 }),
+        stmt('m3', 'Fast $\\ce{2 NO2 -> NO3 + NO}$, then slow $\\ce{NO3 + CO -> NO2 + CO2}$', { x: 112, y: 38 })
       ],
       fixtures: [
         plaqueFixture('obs', 'Lab measurements', { x: 38, y: 28 }, [
           'Overall: $\\ce{NO2 + CO -> NO + CO2}$',
-          'Measured: $\\text{rate} = k[\\ce{NO2}]^2$',
-          'Changing $[\\ce{CO}]$ has zero effect'
+          'Measured: $\\text{rate} = k[\\ce{NO2}]^2$'
         ], { w: 66 })
       ],
       zones: {
@@ -297,13 +298,14 @@ export const STAGES = [
     check(state) {
       const card = Object.values(state.table.pieces).find(p => p.zone === 'slot:ans');
       if (!card) return { ok: false, notYet: true, msg: 'Choose a mechanism.' };
-      if (card.id === 'm2' || card.id === 'm3') return { ok: false, msg: 'A slow step with $\\ce{NO2 + CO}$ would give $\\text{rate} = k[\\ce{NO2}][\\ce{CO}]$, which depends on $[\\ce{CO}]$.' };
+      if (card.id === 'm2') return { ok: false, msg: 'A slow step where $\\ce{NO2}$ meets $\\ce{CO}$ would give $\\text{rate} = k[\\ce{NO2}][\\ce{CO}]$. Compare that with the measured rate law.' };
+      if (card.id === 'm3') return { ok: false, msg: 'Here the slow step is the second one, where $\\ce{CO}$ collides, so $[\\ce{CO}]$ would be in the rate law. Compare that with the measured rate law.' };
       return { ok: true };
     },
     reward: {
       log: 'Only a slow $2\\text{ }\\ce{NO2}$ step gives $\\text{rate} = k[\\ce{NO2}]^2$.',
       title: 'Matching Rate Laws',
-      body: 'Only a slow $2\\text{ }\\ce{NO2}$ step gives $\\text{rate} = k[\\ce{NO2}]^2$ without $[\\ce{CO}]$. A valid mechanism must match both the overall equation and the measured rate law.'
+      body: 'Only a slow step where two $\\ce{NO2}$ meet gives $\\text{rate} = k[\\ce{NO2}]^2$. $\\ce{CO}$ joins later, in the fast step, so how much $\\ce{CO}$ there is does not change the rate.'
     }
   },
 
@@ -320,26 +322,31 @@ export const STAGES = [
     widget,
     table: rateTable({
       fixtures: [
-        kvesselFixture('v1', { x: 44, y: 28 }, {
+        kvesselFixture('v1', { x: 44, y: 24 }, {
           title: 'Pre-equilibrium run',
           mode: 'twostep',
           speciesLabels: { a: 'NO', i: 'N₂O₂', o: 'O₂', b: 'NO₂' },
           twoStep: { mode: 'preeq', k1f: 0.4, k1r: 0.3, k2: 0.04, a0: 1.0, b0: 1.0 },
           tMax: 60,
           w: 76,
-          h: 44
+          h: 36
         }),
-        rateboardFixture('board', { x: 118, y: 28 }, {
+        rateboardFixture('board', { x: 118, y: 24 }, {
           title: 'Overall rate law',
           species: ['NO', 'O₂'],
           maxOrder: 2,
           w: 56,
-          h: 38
-        })
+          h: 34
+        }),
+        // The two steps stay on the bench after the briefing closes.
+        plaqueFixture('mech', 'Mechanism', { x: 75, y: 54 }, [
+          'Step 1, fast both ways: $\\ce{2 NO <=> N2O2}$',
+          'Step 2, slow: $\\ce{N2O2 + O2 -> 2 NO2}$'
+        ], { w: 100 })
       ]
     }),
     hints: [
-      'Look at how $\\ce{N2O2}$ and $\\ce{NO2}$ change over time on the graph.',
+      'Find the slow step on the Mechanism plate and the particles that collide in it.',
       'The slow step sets the rate, but intermediate $\\ce{N2O2}$ cannot appear in the final rate law.',
       'Swap $\\ce{N2O2}$ for the $2\\text{ }\\ce{NO}$ that make it in Step 1, then count the $\\ce{NO}$ and $\\ce{O2}$.'
     ],
@@ -356,7 +363,18 @@ export const STAGES = [
     reward: {
       log: 'Overall $\\text{rate} = k[\\ce{NO}]^2[\\ce{O2}]$.',
       title: 'Pre-Equilibrium Rate Law',
-      body: 'The slow step uses $\\ce{N2O2}$ and $\\ce{O2}$, and Step 1 ties $[\\ce{N2O2}]$ to $[\\ce{NO}]^2$, giving $\\text{rate} = k[\\ce{NO}]^2[\\ce{O2}]$. Intermediates never appear in the overall rate law.'
+      body: 'The slow step uses $\\ce{N2O2}$ and $\\ce{O2}$, and Step 1 ties $[\\ce{N2O2}]$ to $[\\ce{NO}]^2$, giving $\\text{rate} = k[\\ce{NO}]^2[\\ce{O2}]$.',
+      math: {
+        find: 'the overall rate law, using only $\\ce{NO}$ and $\\ce{O2}$',
+        key: [['k_2', 'the rate constant of the slow step'], ['K', 'the equilibrium constant of the fast step']],
+        steps: [
+          { tex: '\\text{rate} = k_2[\\ce{N2O2}][\\ce{O2}]', say: 'The slow step sets the rate. One $\\ce{N2O2}$ and one $\\ce{O2}$ collide in it.' },
+          { tex: '\\hl{K} = \\frac{[\\ce{N2O2}]}{[\\ce{NO}]^2}', say: 'Step 1 runs both ways fast enough to stay at equilibrium, so its $K$ holds.' },
+          { tex: '[\\ce{N2O2}] = \\hl{K[\\ce{NO}]^2}', say: 'Multiply both sides by $[\\ce{NO}]^2$ to get $[\\ce{N2O2}]$ alone.' },
+          { tex: '\\text{rate} = k_2 \\hl{K[\\ce{NO}]^2}[\\ce{O2}]', say: 'Put that in place of $[\\ce{N2O2}]$, the intermediate the lab cannot measure.' },
+          { tex: '\\text{rate} = \\hl{k}[\\ce{NO}]^2[\\ce{O2}]', say: 'Two constants multiplied are one constant, $k = k_2 K$.' }
+        ]
+      }
     }
   },
 
@@ -369,18 +387,20 @@ export const STAGES = [
       body: 'On a two-step energy profile, each hill is one step. A taller climb means a slower step, and the valley between them holds the intermediate.'
     },
     prompt: 'What is the activation energy of the step that sets the overall rate?',
-    entry: { id: 'ea_rds', label: '$E_a$ of slow step', unit: '$\\text{kJ}/\\text{mol}$' },
+    entry: { id: 'ea_rds', label: '$E_a$ of slow step', unit: '$\\frac{\\text{kJ}}{\\text{mol}}$' },
     widget,
     table: rateTable({
       fixtures: [
         kprofileFixture('prof', { x: 75, y: 28 }, {
-          title: 'Two-step energy profile (kJ/mol)',
+          title: 'Two-step energy profile',
           reactants: 30,
           ts: 95,
           valley: 55,
           ts2: 75,
           products: 15,
           noProgress: true,
+          // The close-up plays one A–B + C swap, which is not this two-step path: the profile is read on its own.
+          closeUp: false,
           w: 104,
           h: 44
         })
@@ -393,16 +413,16 @@ export const STAGES = [
     ],
     check(state) {
       const val = entryNumber(state.table, 'ea_rds');
-      if (Number.isNaN(val)) return { ok: false, notYet: true, msg: 'Type the activation energy in $\\text{kJ}/\\text{mol}$.' };
+      if (Number.isNaN(val)) return { ok: false, notYet: true, msg: 'Type the activation energy in $\\frac{\\text{kJ}}{\\text{mol}}$.' };
       if (Math.abs(val - 65) <= 0.5) return { ok: true };
       if (Math.abs(val - 20) <= 0.5) return { ok: false, msg: 'That is the climb of the second step; compare it with the climb of the first.' };
-      if (Math.abs(val - 95) <= 0.5) return { ok: false, msg: 'The first peak is at $95\\text{ kJ}/\\text{mol}$, but Step 1 starts at the reactants level (30), not at zero.' };
+      if (Math.abs(val - 95) <= 0.5) return { ok: false, msg: 'The first peak is at $95\\,\\frac{\\text{kJ}}{\\text{mol}}$, but Step 1 starts at the reactants level (30), not at zero.' };
       return { ok: false, msg: 'Check the climb of each step: from where it starts to where its own peak is.' };
     },
     reward: {
-      log: 'Slow step $E_a = 95 - 30 = 65\\text{ kJ}/\\text{mol}$.',
+      log: 'Slow step $E_a = 95 - 30 = 65\\,\\frac{\\text{kJ}}{\\text{mol}}$.',
       title: 'Two-Step Profile',
-      body: 'Step 1 climbs $65\\text{ kJ}/\\text{mol}$ (30 to 95) while Step 2 climbs $20\\text{ kJ}/\\text{mol}$ (55 to 75), so Step 1 is the rate-determining step.'
+      body: 'Step 1 climbs $65\\,\\frac{\\text{kJ}}{\\text{mol}}$ (30 to 95) while Step 2 climbs $20\\,\\frac{\\text{kJ}}{\\text{mol}}$ (55 to 75), so Step 1 is the rate-determining step.'
     }
   }
 ];

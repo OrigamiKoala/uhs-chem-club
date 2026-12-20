@@ -655,13 +655,17 @@ function paintStack(ctx, f, state, b) {
     say(ctx, `${lhs} →`, F.x(2), F.y(y - 1.9), size, { ...o, maxW });
     say(ctx, rhs, F.x(2), F.y(y + 1.9), size, { ...o, maxW });
   };
-  line(p.targetText[0], p.targetText[1], 9.6, { color: DUST, weight: 600 });
-  ctx.strokeStyle = DIM;
-  ctx.beginPath(); ctx.moveTo(F.x(2), F.y(13.6)); ctx.lineTo(F.x(f.size.w - (p.ladder ? 16 : 2)), F.y(13.6)); ctx.stroke();
-  if (r.empty) say(ctx, 'nothing stacked', F.x(2), F.y(18.0), size, { color: DIM, maxW });
+  // With `hideTarget` the wanted equation is the question: only the stack's own sum is printed, in its place.
+  const sumY = p.hideTarget ? 9.6 : 18.0;
+  if (!p.hideTarget) {
+    line(p.targetText[0], p.targetText[1], 9.6, { color: DUST, weight: 600 });
+    ctx.strokeStyle = DIM;
+    ctx.beginPath(); ctx.moveTo(F.x(2), F.y(13.6)); ctx.lineTo(F.x(f.size.w - (p.ladder ? 16 : 2)), F.y(13.6)); ctx.stroke();
+  }
+  if (r.empty) say(ctx, 'nothing stacked', F.x(2), F.y(sumY), size, { color: DIM, maxW });
   else {
     const sumCol = p.neutralSum ? PLATE_COLORS.text : PHOS;
-    line(fmtSide(r.lhs) || '—', fmtSide(r.rhs) || '—', 18.0, { color: sumCol, weight: 700 });
+    line(fmtSide(r.lhs) || '—', fmtSide(r.rhs) || '—', sumY, { color: sumCol, weight: 700 });
   }
   paintStackStrip(ctx, F, f, r, b.clock > 0 ? b.clock : 0);
   if (!p.hideSum) say(ctx, `${p.symbol || 'ΔH'} ${r.empty ? '—' : signedKJ(r.dH)} kJ`, F.x(f.size.w - 2), F.y(f.size.h - 3.2), F.size(2.9, 6.5), { align: 'right', weight: 700, color: AMBER });

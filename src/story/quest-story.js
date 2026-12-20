@@ -261,9 +261,10 @@ export const QUEST_STORY = {
     role: 'Direct Clue',
     mystery: 'Two lines burn the same fuel, yet one tower finished much sooner and overheated. What was different?',
     beats: [
-      { to: 0.35, say: 'Both vessels ended at 0.40 mol/L of product, yet Vessel 2 climbed steeper and finished sooner.' },
-      { to: 0.70, say: 'Every run starts steepest and slows as reactant runs low. For 2 A → B, A drops twice as fast as B rises.' },
-      { to: 0.95, say: 'More A, higher temperature, and powdered solid speed up a reaction; a larger vessel slows it down.' }
+      { to: 0.24, say: 'Both vessels ended at $0.40\\,\\frac{\\text{mol}}{\\text{L}}$ of product, yet Vessel 2 climbed steeper and finished sooner.' },
+      { to: 0.48, say: 'Every run starts fastest. As the reactant is used up, reactions come less often and the curve flattens.' },
+      { to: 0.72, say: 'In $\\ce{2A -> B}$, two A are used for every B made, so A drops twice as fast as B rises.' },
+      { to: 0.96, say: 'More A, higher temperature and a powdered solid speed up a reaction. A powder leaves far more of the solid open to hits.' }
     ],
     pin: 'The tower flared because the same fuel burned faster, releasing its heat all at once.'
   },
@@ -272,9 +273,9 @@ export const QUEST_STORY = {
     role: 'Direct Clue',
     mystery: 'Three feeds (A, B, and C) pour into the overheating tank. Which of them change how fast it burns?',
     beats: [
-      { to: 0.35, say: 'Doubling A doubled the initial rate, doubling B made it four times as fast, and doubling C changed nothing.' },
-      { to: 0.70, say: 'Those measured powers give rate = k[A][B]², showing that equation numbers do not have to match the rate law.' },
-      { to: 0.95, say: 'With k = 2.0 from runs 1 and 2, the rate law predicted 0.036 mol/(L·s) for run 3.' }
+      { to: 0.32, say: 'Twice the A gave twice as many reactions each second, so the rate doubled. The order in A is 1.' },
+      { to: 0.64, say: 'B reacts when two B meet. Twice the B gave about four times the meetings, so the order in B is 2.' },
+      { to: 0.96, say: 'Twice the C changed nothing, so the order in C is 0 and C drops out: $\\text{rate} = k[\\ce{A}][\\ce{B}]^2$. Only measuring found this; the equation did not.' }
     ],
     pin: 'Only feeds A and B change the rate; feed C makes no difference.'
   },
@@ -283,9 +284,9 @@ export const QUEST_STORY = {
     role: 'Direct Clue',
     mystery: 'The fuel in the tank breaks down over time. Does it take the same time to lose each half of what is left?',
     beats: [
-      { to: 0.35, say: 'In the first-order tank, losing the first half took 20 s and losing the next half also took 20 s.' },
-      { to: 0.70, say: 'Equal halving times match a straight ln[A] plot. A straight [A] plot is zero order, and a straight 1/[A] plot is second order.' },
-      { to: 0.95, say: 'Only first-order reactions have a constant half-life. In second-order reactions, each halving takes longer.' }
+      { to: 0.32, say: 'In the first-order tank, half of what was left reacted every 20 s. That fixed time is the half-life.' },
+      { to: 0.64, say: 'Each halving lowers $\\ln[\\ce{A}]$ by the same 0.693, so a first-order reaction plots as a straight $\\ln[\\ce{A}]$ line.' },
+      { to: 0.96, say: 'In a second-order reaction each halving takes twice as long, because fewer particles left meet far less often.' }
     ],
     pin: 'Yes. It loses half in equal times (first order), so the half-life stays constant.'
   },
@@ -294,9 +295,10 @@ export const QUEST_STORY = {
     role: 'Direct Clue',
     mystery: 'Why does cold fuel sit safely while hot fuel burns?',
     beats: [
-      { to: 0.35, say: 'Particles react only when they collide with at least the activation energy and with their reactive ends lined up.' },
-      { to: 0.70, say: 'Warming leaves the activation energy hill in the same place, while moving a larger share of particles past it.' },
-      { to: 0.95, say: 'The transition state sits at the top of the hill, and a lower hill always forms product faster.' }
+      { to: 0.24, say: 'The slow pair bounced apart. Only a collision with at least the activation energy, $E_a$, broke the old bond.' },
+      { to: 0.48, say: 'At the same speed, only the pair whose reactive ends met head-on reacted.' },
+      { to: 0.72, say: 'Warming from 300 K to 360 K left $E_a$ where it was and pushed about twice as many particles past it.' },
+      { to: 0.96, say: 'Of two paths from the same start, the lower hill made product faster, even though the other path ended lower.' }
     ],
     pin: 'Cold fuel sits safely because few collisions clear the energy hill; warming lifts more over.'
   },
@@ -305,9 +307,9 @@ export const QUEST_STORY = {
     role: 'Direct Clue',
     mystery: 'The fuel burns in several steps, one after another. Which step decides how fast the whole burn goes?',
     beats: [
-      { to: 0.35, say: 'Elementary steps add up to the overall equation, and intermediates like NO₃ cancel out between steps.' },
-      { to: 0.70, say: 'The slowest step sets the overall speed, and its colliding particles give the measured rate law.' },
-      { to: 0.95, say: 'On a two-step energy profile, the tallest climb marks the slowest step and the valley holds the intermediate.' }
+      { to: 0.35, say: 'Two $\\ce{NO2}$ made $\\ce{NO3}$, and the next collision used it up. Added together, the steps give the overall equation.' },
+      { to: 0.70, say: 'The whole reaction can go no faster than its slowest step, so that step\'s collision sets the rate law.' },
+      { to: 0.95, say: 'Each hill is one step. Few particles get over the tall first hill, and each one that does crosses the low second hill at once.' }
     ],
     pin: 'The slowest step sets the pace of the whole burn.'
   },
@@ -316,9 +318,9 @@ export const QUEST_STORY = {
     role: 'Direct Clue',
     mystery: 'Yellow dust in the vents makes the fuel burn faster. What is it doing?',
     beats: [
-      { to: 0.35, say: 'A catalyst speeds up a reaction by opening a new path with a lower activation energy hill.' },
-      { to: 0.70, say: 'All six catalyst particles remained at the end, and the start and end energy levels did not change.' },
-      { to: 0.95, say: 'A catalyst enters one step and comes back in the next. Solid catalysts work on their exposed surface.' }
+      { to: 0.35, say: 'The catalyst gives the reaction a lower hill. More particles have enough energy to get over it, so the reaction speeds up.' },
+      { to: 0.70, say: 'Each reactant particle is held on a catalyst particle and leaves as product. The catalyst is free again, so none of it is used up.' },
+      { to: 0.95, say: 'A solid catalyst works where the gas touches it: the top layer of its atoms.' }
     ],
     pin: 'The yellow dust is a catalyst: it lowers the energy hill and comes back unchanged.'
   },
@@ -327,9 +329,11 @@ export const QUEST_STORY = {
     role: 'Boss Payoff',
     mystery: 'Someone tampered with Quicklight\'s fuel to make the tower run away. What drove the flare, and who is behind it?',
     beats: [
-      { to: 0.35, say: 'The tower surged at 0.030 mol/(L·s), and the feed manifold followed rate = k[A]²[B].' },
-      { to: 0.70, say: 'Four 12 s half-lives left 0.0625 of the fuel core behind an 80 kJ/mol ignition hill.' },
-      { to: 0.95, say: 'Fast 2 X ⇌ X₂ followed by slow X₂ + Y → Z matched rate = k[X]²[Y] and shut the flare down.' }
+      { to: 0.19, say: 'The vent gas fell from $0.50$ to $0.20\\,\\frac{\\text{mol}}{\\text{L}}$ in 10 s, a rate of $0.030\\,\\frac{\\text{mol}}{\\text{L}\\cdot\\text{s}}$.' },
+      { to: 0.38, say: 'Doubling A made the feed four times as fast and doubling B made it twice as fast, so $\\text{rate} = k[\\ce{A}]^2[\\ce{B}]$.' },
+      { to: 0.57, say: 'Half the core reacted every 12 s, so after four half-lives $\\frac{1}{16}$ of it was left.' },
+      { to: 0.76, say: 'To ignite, the fuel had to climb an $80\\,\\frac{\\text{kJ}}{\\text{mol}}$ hill.' },
+      { to: 0.95, say: 'A fast step $\\ce{2X <=> X2}$, then a slow step $\\ce{X2 + Y -> Z}$, gives $\\text{rate} = k[\\ce{X}]^2[\\ce{Y}]$. That mechanism shut the flare down.' }
     ],
     pin: 'The yellow dust was a catalyst, which is also the callsign of the Fifth Guild\'s leader.'
   },

@@ -514,15 +514,16 @@ export function ledgerFixture(id, at, { broken, formed, hideNet = false, hideTot
 
 /**
  * The stack: the cards lying in `tray` are added, and the equation they leave is printed under the one wanted. `target` is
- * `{ lhs, rhs }` (lists of `[coefficient, species]`); `hideSum` leaves the stack's ΔH off the plate. `ladder: { lo, hi }` (kJ) draws an energy
+ * `{ lhs, rhs }` (lists of `[coefficient, species]`); `hideSum` leaves the stack's ΔH off the plate; `hideTarget` keeps the wanted
+ * equation off it too, when finding that equation is the stage's question (the check still compares against it). `ladder: { lo, hi }` (kJ) draws an energy
  * ladder down the right edge: one step per card, each as tall as that card's ΔH as it stands, so two routes are seen to end level and a
  * flipped card is seen to climb.
  */
-export function stackFixture(id, at, { tray, target, hideSum = false, neutralSum = false, w = 44, h = 30, title = 'Wanted, and the stack', symbol = 'ΔH', ladder = null } = {}) {
+export function stackFixture(id, at, { tray, target, hideSum = false, neutralSum = false, hideTarget = false, w = 44, h = 30, title = 'Wanted, and the stack', symbol = 'ΔH', ladder = null } = {}) {
   const fmt = side => side.map(([n, s]) => `${n === 1 ? '' : n === 0.5 ? '½' : `${n} `}${s}`).join(' + ');
   return {
     id, kind: 'stack', label: title, at: { ...at }, size: { w, h }, noRun: true, dials: {},
-    props: { tray, target: targetMap(target.lhs, target.rhs), targetText: [fmt(target.lhs), fmt(target.rhs)], hideSum, neutralSum, symbol, ...(ladder ? { ladder } : {}) }
+    props: { tray, target: targetMap(target.lhs, target.rhs), targetText: [fmt(target.lhs), fmt(target.rhs)], hideSum, neutralSum, hideTarget, symbol, ...(ladder ? { ladder } : {}) }
   };
 }
 

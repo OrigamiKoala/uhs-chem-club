@@ -5,6 +5,22 @@
 
 import { planKineticsRun, planMB } from '../learn/engine/ratedata.js';
 import { C, text, ground, win, ease } from './story-kit.js';
+import { paintQuicklightAnim } from './quicklight-anims.js';
+
+/**
+ * A debrief that replays the quest's animations, one per beat: `tos` are the beats' `to` values in `quest-story.js`.
+ * The beat being shown (or travelled to) is the first whose `to` the scene time has not passed.
+ */
+function beatScene(names, tos) {
+  return (ctx, w, h, t, clock = 0) => {
+    ground(ctx, w, h);
+    let i = tos.findIndex(to => t <= to + 1e-6);
+    if (i < 0) i = tos.length - 1;
+    const from = i === 0 ? 0 : tos[i - 1];
+    const u = Math.max(0, Math.min(1, (t - from) / Math.max(1e-6, tos[i] - from)));
+    paintQuicklightAnim(ctx, names[i], { x: 60, y: 60, w: w - 120, h: h - 120 }, { clock, u });
+  };
+}
 
 function drawCurve(ctx, x0, y0, w, h, pts, tMax, yMax, prog, col, getter = pt => pt.P, dashed = false) {
   ctx.save();
@@ -153,93 +169,12 @@ function rateCollide(ctx, w, h, t) {
   text(ctx, 'Kinetic energy (kJ/mol)', gx + gw / 2, gy + gh + 34, { size: 18, color: C.dust, align: 'center' });
 }
 
-function rateSteps(ctx, w, h, t) {
-  ground(ctx, w, h);
-  const gx = 150, gy = 130, gw = 660, gh = 290;
-  drawAxes(ctx, gx, gy, gw, gh);
-  const segs = [[0, 30], [0.28, 95], [0.52, 55], [0.76, 75], [1, 15]];
-  const eval2 = u => {
-    for (let i = 0; i < segs.length - 1; i++) {
-      const [u0, e0] = segs[i]; const [u1, e1] = segs[i + 1];
-      if (u <= u1 || i === segs.length - 2) {
-        const s = Math.max(0, Math.min(1, (u - u0) / (u1 - u0)));
-        return e0 + (e1 - e0) * (0.5 - 0.5 * Math.cos(Math.PI * s));
-      }
-    }
-    return 15;
-  };
-  const toX = u => gx + u * gw;
-  const toY = e => gy + gh - ((e - 5) / 105) * gh;
-  const p = ease(win(t, 0, 0.45));
-  ctx.strokeStyle = '#5cc8f0';
-  ctx.lineWidth = 3.5;
-  ctx.beginPath();
-  for (let i = 0; i <= Math.round(60 * p); i++) {
-    const u = i / 60;
-    const x = toX(u); const y = toY(eval2(u));
-    if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-  }
-  ctx.stroke();
-  text(ctx, 'Step 1 (slow · 65 kJ/mol)', toX(0.28), toY(95) - 18, { size: 20, color: C.amber, align: 'center', weight: 700 });
-  text(ctx, 'Intermediate', toX(0.52), toY(55) + 32, { size: 18, color: '#88e060', align: 'center', weight: 700 });
-  text(ctx, 'Step 2 (fast)', toX(0.76), toY(75) - 18, { size: 18, color: C.dim, align: 'center' });
-}
-
-function rateShortcut(ctx, w, h, t) {
-  ground(ctx, w, h);
-  const gx = 150, gy = 130, gw = 660, gh = 290;
-  drawAxes(ctx, gx, gy, gw, gh);
-  const eval1 = (u, peak) => {
-    if (u <= 0.45) return 40 + (peak - 40) * (0.5 - 0.5 * Math.cos(Math.PI * (u / 0.45)));
-    return peak + (15 - peak) * (0.5 - 0.5 * Math.cos(Math.PI * ((u - 0.45) / 0.55)));
-  };
-  const toX = u => gx + u * gw;
-  const toY = e => gy + gh - ((e - 5) / 120) * gh;
-  const p = ease(win(t, 0, 0.4));
-  ctx.strokeStyle = '#5cc8f0';
-  ctx.lineWidth = 3.5;
-  ctx.beginPath();
-  for (let i = 0; i <= 60; i++) {
-    const u = i / 60;
-    if (i === 0) ctx.moveTo(toX(u), toY(eval1(u, 110))); else ctx.lineTo(toX(u), toY(eval1(u, 110)));
-  }
-  ctx.stroke();
-  ctx.save();
-  ctx.strokeStyle = '#88e060';
-  ctx.lineWidth = 3.5;
-  ctx.setLineDash([8, 6]);
-  ctx.beginPath();
-  for (let i = 0; i <= Math.round(60 * p); i++) {
-    const u = i / 60;
-    if (i === 0) ctx.moveTo(toX(u), toY(eval1(u, 70))); else ctx.lineTo(toX(u), toY(eval1(u, 70)));
-  }
-  ctx.stroke();
-  ctx.restore();
-  text(ctx, 'Uncatalyzed (110)', toX(0.45), toY(110) - 16, { size: 20, color: '#5cc8f0', align: 'center', weight: 700 });
-  text(ctx, 'Catalyzed shortcut (70)', toX(0.45), toY(70) + 32, { size: 20, color: '#88e060', align: 'center', weight: 700 });
-  text(ctx, 'Same start & end', toX(0.95), toY(15) - 16, { size: 18, color: C.text, align: 'right' });
-}
-
-function rateFlare(ctx, w, h, t) {
-  ground(ctx, w, h);
-  const gx = 150, gy = 135, gw = 660, gh = 280;
-  drawAxes(ctx, gx, gy, gw, gh);
-  const surge = planKineticsRun({ order: 1, k: 0.14, a0: 0.80, tMax: 30 });
-  const calm = planKineticsRun({ order: 1, k: 0.04, a0: 0.80, tMax: 30 });
-  const p = ease(win(t, 0, 0.45));
-  drawCurve(ctx, gx, gy, gw, gh, surge.points, 30, 0.85, p, C.amber, pt => pt.A, true);
-  drawCurve(ctx, gx, gy, gw, gh, calm.points, 30, 0.85, p, '#5cc8f0', pt => pt.A);
-  text(ctx, 'THE FLARE · STABILIZED', gx + gw / 2, gy - 22, { size: 24, color: C.amber, align: 'center', weight: 700 });
-  text(ctx, 'Catalyzed surge (rate = k[X]²[Y])', gx + 20, gy + 38, { size: 19, color: C.amber, weight: 700 });
-  text(ctx, 'Controlled burn', gx + 420, gy + 130, { size: 19, color: '#5cc8f0', weight: 700 });
-}
-
 export const QUICKLIGHT_SCENES = {
-  'rate-watch': rateWatch,
-  'rate-law': rateLaw,
-  'rate-time': rateTime,
-  'rate-collide': rateCollide,
-  'rate-steps': rateSteps,
-  'rate-shortcut': rateShortcut,
-  'rate-flare': rateFlare
+  'rate-watch': beatScene(['steeper', 'thinning', 'two-for-one', 'lump-powder'], [0.24, 0.48, 0.72, 0.96]),
+  'rate-law': beatScene(['order-one', 'order-two', 'order-zero'], [0.32, 0.64, 0.96]),
+  'rate-time': beatScene(['halving', 'ln-straight', 'halving-second'], [0.32, 0.64, 0.96]),
+  'rate-collide': beatScene(['energy', 'facing', 'warming', 'two-paths'], [0.24, 0.48, 0.72, 0.96]),
+  'rate-steps': beatScene(['steps-sum', 'slow-step', 'two-hills'], [0.35, 0.70, 0.95]),
+  'rate-shortcut': beatScene(['low-hill', 'cat-hold', 'surface'], [0.35, 0.70, 0.95]),
+  'rate-flare': beatScene(['thinning', 'order-two', 'halving', 'hill', 'slow-step'], [0.19, 0.38, 0.57, 0.76, 0.95])
 };

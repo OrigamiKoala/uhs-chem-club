@@ -142,6 +142,9 @@ export function gasParts(spec) {
 
 /** The parts of any model spec, side by side where it lists several atoms. */
 export function modelParts(spec) {
+  if (spec.type === 'quicklight-scene') {
+    return { spheres: [{ pos: [0, 0, 0], r: 0.4, color: '#e59b24', kind: 'core' }], bonds: [], rings: [], electrons: [], radius: 2, quicklightScene: spec };
+  }
   if (spec.type === 'bellows-scene') {
     return { spheres: [{ pos: [0, 0, 0], r: 0.4, color: '#e59b24', kind: 'core' }], bonds: [], rings: [], electrons: [], radius: 2, bellowsScene: spec };
   }
@@ -212,6 +215,8 @@ export function modelParts(spec) {
 /** The words under a model: the spec's own caption, else the counts it was built from. */
 export function captionOf(spec) {
   if (spec.caption) return spec.caption;
+  // A Quicklight animation carries no words, under it or in it.
+  if (spec.type === 'quicklight-scene') return '';
   if (spec.type === 'gas') return spec.boxes.map(b => `${b.label ? `${b.label}: ` : ''}${b.parts.map(p => `${p.n} ${p.kind}`).join(' and ')}`).join('. ') + '.';
   const emberWords = emberCaption(spec);
   if (emberWords) return emberWords;

@@ -1,5 +1,5 @@
 /**
- * kits/rate-plotter.js — Data plotter (`plotter`) with [A], ln[A], 1/[A] modes and straightedge fit
+ * kits/rate-plotter.js — Data plotter (`plotter`): tap a reaction and a plot ([A], ln[A] or 1/[A]) and see whether the points follow the dashed straightedge
  * for Quicklight (unit11, q3-time).
  */
 
@@ -15,7 +15,8 @@ const TEXT = PLATE_COLORS.text;
 const LINE_COL = '#6f8fb0';
 
 const MODES = ['A', 'lnA', 'invA'];
-const MODE_LABELS = ['[A] vs t', 'ln[A] vs t', '1/[A] vs t'];
+// The plot and the reaction are picked by tapping a cell in a row above the graph (the dials keep the value, with no control).
+const MODE_CELLS = ['$[\\ce{A}]$', '$\\ln[\\ce{A}]$', '$\\frac{1}{[\\ce{A}]}$'];
 
 export function plotterFixture(id, at, {
   title = 'Data plotter',
@@ -43,7 +44,6 @@ export function plotterFixture(id, at, {
       labels: datasets.map(d => d.label)
     };
   }
-  const hasTwo = datasets.length > 1;
   return {
     id,
     kind: 'plotter',
@@ -52,8 +52,25 @@ export function plotterFixture(id, at, {
     size: { w, h },
     noRun: true,
     dials,
-    props: { title, datasets, top: 8.2, rowPitch: hasTwo ? 8.6 : 6.0, tickLabels: true }
+    props: { title, datasets, hidden: Object.keys(dials) }
   };
+}
+
+/** The tap rows: reactions first (when there are several), then the three plots. */
+function plotterCells(f) {
+  const p = f.props;
+  const rows = [];
+  if ((p.datasets || []).length > 1) rows.push({ dial: 'rxn', labels: p.datasets.map(d => d.label) });
+  rows.push({ dial: 'plot', labels: MODE_CELLS });
+  const x0 = 2.5; const x1 = f.size.w - 2.5; const gap = 1.2;
+  const cells = [];
+  rows.forEach((row, r) => {
+    const n = row.labels.length;
+    const cw = (x1 - x0 - gap * (n - 1)) / n;
+    const y0 = 5.2 + r * 7.2;
+    row.labels.forEach((label, i) => cells.push({ dial: row.dial, value: i + 1, label, x0: x0 + i * (cw + gap), x1: x0 + i * (cw + gap) + cw, y0, y1: y0 + 6.0 }));
+  });
+  return cells;
 }
 
 function paintPlotter(ctx, f, state, b) {
@@ -65,8 +82,17 @@ function paintPlotter(ctx, f, state, b) {
   const mode = MODES[modeIdx];
   const hasTwo = (p.datasets || []).length > 1;
 
-  say(ctx, `${p.title}${ds ? ` · ${ds.label}` : ''}`, F.x(2), F.y(2.5), F.size(2.1, 5.6), { color: TEXT, weight: 700, maxW: F.len(f.size.w * 0.6) });
-  say(ctx, MODE_LABELS[modeIdx], F.x(f.size.w - 2), F.y(2.5), F.size(2.0, 5.4), { align: 'right', color: AMBER, weight: 700 });
+  say(ctx, p.title, F.x(2), F.y(2.5), F.size(2.1, 5.6), { color: TEXT, weight: 700, maxW: F.len(f.size.w * 0.6) });
+  for (const c of plotterCells(f)) {
+    const on = Math.round(f.dials[c.dial]?.value ?? 1) === c.value;
+    ctx.fillStyle = on ? 'rgba(229,155,36,0.28)' : 'rgba(255,255,255,0.04)';
+    ctx.fillRect(F.x(c.x0), F.y(c.y0), F.len(c.x1 - c.x0), F.len(c.y1 - c.y0));
+    ctx.strokeStyle = on ? AMBER : 'rgba(255,255,255,0.18)';
+    ctx.lineWidth = on ? 2 : 1;
+    ctx.strokeRect(F.x(c.x0), F.y(c.y0), F.len(c.x1 - c.x0), F.len(c.y1 - c.y0));
+    ctx.lineWidth = 1;
+    say(ctx, c.label, F.x((c.x0 + c.x1) / 2), F.y((c.y0 + c.y1) / 2), F.size(2.2, 5.8), { align: 'center', color: on ? AMBER : DUST, weight: 700, maxW: F.len(c.x1 - c.x0 - 1) });
+  }
 
   if (!ds || !ds.points?.length) return;
   const tr = planPlotTransform(ds.points, mode);
@@ -80,7 +106,7 @@ function paintPlotter(ctx, f, state, b) {
   yMax += pad;
 
   const gx = 11.5;
-  const gy = hasTwo ? 22.8 : 15.6;
+  const gy = hasTwo ? 22.4 : 15.2;
   const gw = f.size.w - 15;
   const gh = Math.max(10, f.size.h - gy - 5.2);
 
@@ -135,17 +161,19 @@ function paintPlotter(ctx, f, state, b) {
   });
 
   say(ctx, `Time (0–${Math.round(tMax)} s)`, F.x(gx + gw), F.y(gy + gh + 2.8), F.size(1.7, 4.6), { align: 'right', color: TEXT });
-  say(ctx, 'dashed = straightedge', F.x(gx + 0.8), F.y(gy + gh + 2.8), F.size(1.6, 4.4), { color: AMBER });
 }
 
-registerFixture('plotter', { paint: paintPlotter });
+registerFixture('plotter', {
+  paint: paintPlotter,
+  tapZones: f => plotterCells(f).map(c => ({ x0: c.x0, x1: c.x1, y0: c.y0, y1: c.y1, dial: c.dial, value: c.value }))
+});
 
 /** Two measurements on a ln k against 1/T graph, joined by their straight line (the Arrhenius plot). */
 export function arrplotFixture(id, at, {
-  title = 'ln k against 1/T',
+  title = '$\\ln\\,k$ against $\\frac{1}{T}$',
   pts = [],
-  xLabel = '1/T (10⁻³ per K)',
-  yLabel = 'ln k',
+  xLabel = '$\\frac{1}{T}$ in $10^{-3}$ per K',
+  yLabel = '$\\ln\\,k$',
   w = 70,
   h = 44
 } = {}) {
@@ -185,7 +213,7 @@ function paintArrplot(ctx, f, state, b) {
     const dY = (c.y - a.y).toFixed(1);
     const dX = (c.x - a.x).toFixed(2);
     say(ctx, `rise ${Number(dY) >= 0 ? '+' : ''}${dY}`, F.x(cx - 1.5), F.y((ay + cy) / 2), F.size(1.65, 4.5), { align: 'right', color: '#5cc8f0', weight: 700 });
-    say(ctx, `run ${dX} × 10⁻³`, F.x((ax + cx) / 2), F.y(ay + 2.6), F.size(1.65, 4.5), { align: 'center', color: '#5cc8f0', weight: 700 });
+    say(ctx, `run $${dX} \\times 10^{-3}$`, F.x((ax + cx) / 2), F.y(ay + 2.6), F.size(1.65, 4.5), { align: 'center', color: '#5cc8f0', weight: 700 });
   }
 
   ctx.strokeStyle = AMBER; ctx.lineWidth = Math.max(2, F.len(0.35));

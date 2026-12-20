@@ -231,6 +231,8 @@ const SPECIAL = {
   },
   C2H4: () => { const m = new Mol(); const a = m.add('C'); const b = m.attach(a, 'C', [1, 0, 0], 2); m.fillH(a, 4, { sp2: true, twist: 90 }); m.fillH(b, 4, { sp2: true, twist: 90 }); return m; },
   C2H2: () => { const m = new Mol(); const a = m.add('C'); const b = m.attach(a, 'C', [1, 0, 0], 3); m.attach(a, 'H', [-1, 0, 0]); m.attach(b, 'H', [1, 0, 0]); return m; },
+  // The NO dimer, O=N–N=O, planar with both O on one side (cis).
+  N2O2: () => { const m = new Mol(); const a = m.add('N'); const b = m.attach(a, 'N', [1, 0, 0]); m.attach(a, 'O', [-0.5, 0.866, 0], 2); m.attach(b, 'O', [0.5, 0.866, 0], 2); return m; },
   H2O2: () => { const m = new Mol(); const a = m.add('O'); const b = m.attach(a, 'O', [1, 0, 0]); m.fillH(a, 2, { twist: 0 }); m.fillH(b, 2, { twist: 111 }); return m; },
   CH3COOH: () => acid(false), 'CH3COO-': () => acid(true), HCOOH: () => {
     const m = new Mol(); const c = m.add('C'); const [d1, d2, d3] = m.freeDirs(c, 3, { sp2: true });

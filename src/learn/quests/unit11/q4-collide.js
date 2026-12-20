@@ -31,7 +31,7 @@ const MB_300 = planMB({ T: 300, Ea: 12, eMax: 24, nBins: 36 });
 const MB_360 = planMB({ T: 360, Ea: 12, eMax: 24, nBins: 36 });
 const MB_FACTOR = MB_360.percentAbove / MB_300.percentAbove;
 /** Symbols for the Arrhenius math explainers of stage 9 (`ui/math-explainer.js`). */
-const EA_KEY = [['E_a', 'activation energy'], ['R', 'gas constant, $8.314\\text{ J/(mol}\\cdot\\text{K)}$'], ['T', 'temperature, in K']];
+const EA_KEY = [['E_a', 'activation energy'], ['R', 'gas constant, $8.314\\,\\frac{\\text{J}}{\\text{mol}\\cdot\\text{K}}$'], ['T', 'temperature, in K']];
 
 export const meta = { stageCount: 9 };
 
@@ -106,7 +106,7 @@ export const STAGES = [
     reward: {
       log: 'Prediction locked for the collision tests.',
       title: 'Prediction Locked',
-      body: 'Prediction locked. The next stages slow collisions down so you can see why some react and others bounce off.'
+      body: 'The next stages slow single collisions down so you can watch what happens in each one.'
     }
   },
 
@@ -170,7 +170,8 @@ export const STAGES = [
         const g = recall(QUEST_KEY);
         const tail = g === 'all' ? ' Not every collision reacts — slow ones bounce off.' : '';
         return `A collision must reach the activation energy ($E_a$) before old bonds can stretch and break.${tail}`;
-      }
+      },
+      model: { type: 'quicklight-scene', scene: 'energy' }
     }
   },
 
@@ -179,6 +180,10 @@ export const STAGES = [
     id: 's3-orientation',
     title: 'Geometry Matters',
     choice: { slot: 'ans', options: ['orient', 'lowerEa', 'hotter'] },
+    briefing: {
+      speaker: SPEAKER,
+      body: 'The amber atom on each molecule is its reactive end: the atom that can form the new bond.'
+    },
     prompt: 'Why does only one of these equal-speed pairs react?',
     widget,
     table: rateTable({
@@ -204,8 +209,8 @@ export const STAGES = [
       }
     }),
     hints: [
-      'Look at the ringed reactive ends of both molecules as they meet.',
-      'Watch whether the ringed reactive ends touch on impact.',
+      'Look at the amber atoms of both molecules as they meet.',
+      'Watch whether the two amber atoms touch on impact.',
       'Both pairs have the same molecules and speed; only how they line up differs.'
     ],
     check(state) {
@@ -221,7 +226,8 @@ export const STAGES = [
     reward: {
       log: 'Orientation determines whether reactive atoms meet.',
       title: 'Collision Orientation',
-      body: 'Molecules must line up so their ringed reactive ends meet. Sideways hits bounce apart without reacting.'
+      body: 'Molecules must line up so their reactive ends meet. Sideways hits bounce apart without reacting.',
+      model: { type: 'quicklight-scene', scene: 'facing' }
     }
   },
 
@@ -257,21 +263,22 @@ export const STAGES = [
       }
     }),
     hints: [
-      'Watch the $E_a = 12\\text{ kJ}/\\text{mol}$ line and the amber bars to its right as temperature rises.',
+      'Watch the $E_a = 12\\,\\frac{\\text{kJ}}{\\text{mol}}$ line and the amber bars to its right as temperature rises.',
       'Compare the percentage past $E_a$ at 300 K, 330 K, and 360 K.',
       'Check how the amber share changes with temperature, and whether the $E_a$ line moves.'
     ],
     check(state) {
       const card = Object.values(state.table.pieces).find(p => p.zone === 'slot:ans');
       if (!card) return { ok: false, notYet: true, msg: 'Choose an answer.' };
-      if (card.id === 'eaDrops') return { ok: false, msg: 'The $E_a$ line stays fixed at $12\\text{ kJ}/\\text{mol}$ at every temperature.' };
+      if (card.id === 'eaDrops') return { ok: false, msg: 'The $E_a$ line stays fixed at $12\\,\\frac{\\text{kJ}}{\\text{mol}}$ at every temperature.' };
       if (card.id === 'all') return { ok: false, msg: `At 360 K, most particles are still below $E_a$ (only ${MB_360.percentAbove.toFixed(2)}% are above).` };
       return { ok: true };
     },
     reward: {
       log: 'Higher $T$ shifts more particles past the fixed $E_a$ threshold.',
       title: 'More Particles Past $E_a$',
-      body: 'Raising temperature leaves the $E_a$ line fixed at $12\\text{ kJ}/\\text{mol}$, while shifting a larger share of particles past it.'
+      body: 'Raising temperature leaves the $E_a$ line fixed at $12\\,\\frac{\\text{kJ}}{\\text{mol}}$, while shifting a larger share of particles past it.',
+      model: { type: 'quicklight-scene', scene: 'warming' }
     }
   },
 
@@ -284,7 +291,7 @@ export const STAGES = [
       body: 'This curve is an energy profile, a hill whose height is the $E_a$ barrier from before. The peak at the top is the transition state.'
     },
     prompt: 'How much energy must the reactants gain to reach the top of the hill?',
-    entry: { id: 'ea_fwd', label: 'Forward $E_a$', unit: '$\\text{kJ}/\\text{mol}$' },
+    entry: { id: 'ea_fwd', label: 'Forward $E_a$', unit: '$\\frac{\\text{kJ}}{\\text{mol}}$' },
     widget,
     table: rateTable({
       fixtures: [
@@ -306,16 +313,24 @@ export const STAGES = [
     ],
     check(state) {
       const val = entryNumber(state.table, 'ea_fwd');
-      if (Number.isNaN(val)) return { ok: false, notYet: true, msg: 'Type the activation energy in $\\text{kJ}/\\text{mol}$.' };
+      if (Number.isNaN(val)) return { ok: false, notYet: true, msg: 'Type the activation energy in $\\frac{\\text{kJ}}{\\text{mol}}$.' };
       if (Math.abs(val - 70) <= 0.5) return { ok: true };
-      if (Math.abs(val - 110) <= 0.5) return { ok: false, msg: 'The top is at $110\\text{ kJ}/\\text{mol}$, but the reactants start above zero.' };
-      if (Math.abs(val - 40) <= 0.5) return { ok: false, msg: '$40\\text{ kJ}/\\text{mol}$ is where the reactants start, not how far they must climb.' };
+      if (Math.abs(val - 110) <= 0.5) return { ok: false, msg: 'The top is at $110\\,\\frac{\\text{kJ}}{\\text{mol}}$, but the reactants start above zero.' };
+      if (Math.abs(val - 40) <= 0.5) return { ok: false, msg: '$40\\,\\frac{\\text{kJ}}{\\text{mol}}$ is where the reactants start, not how far they must climb.' };
       return { ok: false, msg: 'Compare the start level and the top of the hill.' };
     },
     reward: {
-      log: 'Forward $E_a = 110 - 40 = 70\\text{ kJ}/\\text{mol}$.',
+      log: 'Forward $E_a = 110 - 40 = 70\\,\\frac{\\text{kJ}}{\\text{mol}}$.',
       title: 'Activation Energy',
-      body: 'The transition state peak is at $110\\text{ kJ}/\\text{mol}$ and the reactants start at $40\\text{ kJ}/\\text{mol}$, so they must climb $70\\text{ kJ}/\\text{mol}$.'
+      body: 'The transition state peak is at $110\\,\\frac{\\text{kJ}}{\\text{mol}}$ and the reactants start at $40\\,\\frac{\\text{kJ}}{\\text{mol}}$, so they must climb $70\\,\\frac{\\text{kJ}}{\\text{mol}}$.',
+      math: {
+        find: 'the forward activation energy: the climb from the reactants to the peak',
+        steps: [
+          { tex: 'E_a = E_{\\text{peak}} - E_{\\text{reactants}}', say: 'The barrier is how far the reactants climb, so start from their level, not from zero.' },
+          { tex: 'E_a = \\hl{110} - \\hl{40}', say: 'Read the peak and the reactant level off the dashed lines.' },
+          { tex: 'E_a = \\hl{70\\,\\frac{\\text{kJ}}{\\text{mol}}}', say: 'Subtract. Where the products end plays no part in the forward climb.' }
+        ]
+      }
     }
   },
 
@@ -327,21 +342,21 @@ export const STAGES = [
       speaker: SPEAKER,
       body: 'The reverse reaction starts from the products and climbs back up to the same peak.',
       worked: {
-        find: 'the forward barrier: reactants at 20, peak at 70, products at 5 kJ/mol',
+        find: 'the forward barrier: reactants at 20, peak at 70, products at 5 $\\frac{\\text{kJ}}{\\text{mol}}$',
         steps: [
           { tex: 'E_a = E_{\\text{peak}} - E_{\\text{start}}', say: 'Activation energy is the climb from where the reaction starts up to the peak.' },
           { tex: 'E_a = \\hl{70} - \\hl{20}', say: 'Going forward, the reaction starts from the reactants at 20.' },
-          { tex: 'E_a = \\hl{50\\text{ kJ}/\\text{mol}}', say: 'Subtract. The products at 5 play no part in the forward climb.' }
+          { tex: 'E_a = \\hl{50\\,\\frac{\\text{kJ}}{\\text{mol}}}', say: 'Subtract. The products at 5 play no part in the forward climb.' }
         ]
       }
     },
     prompt: 'What is the activation energy for the reverse reaction?',
-    entry: { id: 'ea_rev', label: 'Reverse $E_a$', unit: '$\\text{kJ}/\\text{mol}$' },
+    entry: { id: 'ea_rev', label: 'Reverse $E_a$', unit: '$\\frac{\\text{kJ}}{\\text{mol}}$' },
     widget,
     table: rateTable({
       fixtures: [
         kprofileFixture('prof', { x: 75, y: 28 }, {
-          title: 'Energy profile (kJ/mol)',
+          title: 'Energy profile',
           reactants: 30,
           ts: 95,
           products: 15,
@@ -358,23 +373,23 @@ export const STAGES = [
     ],
     check(state) {
       const val = entryNumber(state.table, 'ea_rev');
-      if (Number.isNaN(val)) return { ok: false, notYet: true, msg: 'Enter the reverse activation energy in $\\text{kJ}/\\text{mol}$.' };
-      if (Math.abs(val - 65) < 0.5) return { ok: false, msg: '$65\\text{ kJ}/\\text{mol}$ is the forward climb from the reactants. The reverse reaction starts from the products.' };
-      if (Math.abs(val - 15) < 0.5) return { ok: false, msg: '$15\\text{ kJ}/\\text{mol}$ is where the products sit, not the climb up to the peak.' };
-      if (Math.abs(val - 95) < 0.5) return { ok: false, msg: '$95\\text{ kJ}/\\text{mol}$ is the peak height from zero, not the climb from products.' };
+      if (Number.isNaN(val)) return { ok: false, notYet: true, msg: 'Enter the reverse activation energy in $\\frac{\\text{kJ}}{\\text{mol}}$.' };
+      if (Math.abs(val - 65) < 0.5) return { ok: false, msg: '$65\\,\\frac{\\text{kJ}}{\\text{mol}}$ is the forward climb from the reactants. The reverse reaction starts from the products.' };
+      if (Math.abs(val - 15) < 0.5) return { ok: false, msg: '$15\\,\\frac{\\text{kJ}}{\\text{mol}}$ is where the products sit, not the climb up to the peak.' };
+      if (Math.abs(val - 95) < 0.5) return { ok: false, msg: '$95\\,\\frac{\\text{kJ}}{\\text{mol}}$ is the peak height from zero, not the climb from products.' };
       if (Math.abs(val - 80) > 0.5) return { ok: false, msg: 'The reverse climb starts at the products level and ends at the top; check both on the profile.' };
       return { ok: true };
     },
     reward: {
-      log: 'Reverse $E_a = 95 - 15 = 80\\text{ kJ}/\\text{mol}$.',
+      log: 'Reverse $E_a = 95 - 15 = 80\\,\\frac{\\text{kJ}}{\\text{mol}}$.',
       title: 'Reverse Barrier',
-      body: 'Products sit at $15\\text{ kJ}/\\text{mol}$ and the peak is at $95\\text{ kJ}/\\text{mol}$, so the reverse climb is $80\\text{ kJ}/\\text{mol}$. Even reactions that release energy still have a barrier in reverse.',
+      body: 'Products sit at $15\\,\\frac{\\text{kJ}}{\\text{mol}}$ and the peak is at $95\\,\\frac{\\text{kJ}}{\\text{mol}}$, so the reverse climb is $80\\,\\frac{\\text{kJ}}{\\text{mol}}$. The reverse climb is the longer one here because the products sit lower than the reactants.',
       math: {
         find: 'the activation energy of the reverse reaction',
         steps: [
           { tex: 'E_{a,\\,\\text{reverse}} = E_{\\text{peak}} - E_{\\text{products}}', say: 'Run backwards, the reaction starts from the products and climbs to the same peak.' },
           { tex: 'E_{a,\\,\\text{reverse}} = \\hl{95} - \\hl{15}', say: 'The peak is at 95 and the products sit at 15.' },
-          { tex: 'E_{a,\\,\\text{reverse}} = \\hl{80\\text{ kJ}/\\text{mol}}', say: 'Subtract.' }
+          { tex: 'E_{a,\\,\\text{reverse}} = \\hl{80\\,\\frac{\\text{kJ}}{\\text{mol}}}', say: 'Subtract.' }
         ]
       }
     }
@@ -387,7 +402,7 @@ export const STAGES = [
     choice: { slot: 'ans', options: ['pathA', 'pathB'] },
     briefing: {
       speaker: SPEAKER,
-      body: 'Two competing paths start from the same reactant at $40\\text{ kJ}/\\text{mol}$. Ending lower in energy does not mean a path is faster.'
+      body: 'The same reactant, at $40\\,\\frac{\\text{kJ}}{\\text{mol}}$, can react by two different paths. Each path has its own hill.'
     },
     prompt: 'Which path forms product faster?',
     widget,
@@ -398,7 +413,8 @@ export const STAGES = [
       ],
       fixtures: [
         kprofileFixture('profA', { x: 40, y: 20 }, {
-          title: 'Path A (kJ/mol)',
+          title: 'Path A',
+          axisMax: 120,
           reactants: 40,
           ts: 75,
           products: 25,
@@ -407,7 +423,8 @@ export const STAGES = [
           h: 34
         }),
         kprofileFixture('profB', { x: 110, y: 20 }, {
-          title: 'Path B (kJ/mol)',
+          title: 'Path B',
+          axisMax: 120,
           reactants: 40,
           ts: 105,
           products: 10,
@@ -421,7 +438,7 @@ export const STAGES = [
       }
     }),
     hints: [
-      'Compare how high each path climbs above the $40\\text{ kJ}/\\text{mol}$ starting level.',
+      'Compare how high each path climbs above the $40\\,\\frac{\\text{kJ}}{\\text{mol}}$ starting level.',
       'Speed depends on the height of the hill to climb, not on how low the product ends.',
       'A lower activation hill lets more collisions cross each second.'
     ],
@@ -432,9 +449,10 @@ export const STAGES = [
       return { ok: true };
     },
     reward: {
-      log: 'Path A is faster because its $E_a$ ($35\\text{ kJ}/\\text{mol}$) is lower.',
+      log: 'Path A is faster because its $E_a$ ($35\\,\\frac{\\text{kJ}}{\\text{mol}}$) is lower.',
       title: 'Lower Hill Wins',
-      body: 'Path A has a lower activation hill (35 vs $65\\text{ kJ}/\\text{mol}$), so it forms product faster even though Path B ends lower in energy.'
+      body: 'Path A has a lower activation hill (35 vs $65\\,\\frac{\\text{kJ}}{\\text{mol}}$), so it forms product faster even though Path B ends lower in energy.',
+      model: { type: 'quicklight-scene', scene: 'two-paths' }
     }
   },
 
@@ -506,20 +524,20 @@ export const STAGES = [
     beyondAp: true,
     briefing: {
       speaker: SPEAKER,
-      body: 'Plotting $\\ln k$ against $\\frac{1}{T}$ gives a straight line with slope $-\\frac{E_a}{R}$, where $R = 8.314\\,\\frac{\\text{J}}{\\text{mol}\\cdot\\text{K}}$. Divide $\\text{J}/\\text{mol}$ by 1000 to get $\\text{kJ}/\\text{mol}$.',
+      body: 'Plotting $\\ln k$ against $\\frac{1}{T}$ gives a straight line with slope $-\\frac{E_a}{R}$, where $R = 8.314\\,\\frac{\\text{J}}{\\text{mol}\\cdot\\text{K}}$. Divide $\\frac{\\text{J}}{\\text{mol}}$ by 1000 to get $\\frac{\\text{kJ}}{\\text{mol}}$.',
       worked: {
         find: '$E_a$ of another reaction, whose Arrhenius plot has a slope of $-6000\\text{ K}$',
         key: EA_KEY,
         steps: [
           { tex: '\\text{slope} = -\\frac{E_a}{R}', say: 'The line of $\\ln k$ against $\\frac{1}{T}$ has this slope.' },
           { tex: '\\hl{E_a = -\\text{slope} \\times R}', say: 'To get $E_a$ alone, multiply both sides by $-R$.' },
-          { tex: 'E_a = -(\\hl{-6000\\text{ K}})(\\hl{8.314\\text{ J/(mol}\\cdot\\text{K)}})', say: 'Put in the slope and $R$. Kelvin cancels.' },
-          { tex: 'E_a = \\hl{49{,}884\\text{ J/mol}} \\approx \\hl{49.9\\text{ kJ}/\\text{mol}}', say: 'The two minus signs make a plus. Divide by 1000 for kJ.' }
+          { tex: 'E_a = -(\\hl{-6000\\text{ K}})(\\hl{8.314\\,\\frac{\\text{J}}{\\text{mol}\\cdot\\text{K}}})', say: 'Put in the slope and $R$. Kelvin cancels.' },
+          { tex: 'E_a = \\hl{49{,}884\\,\\frac{\\text{J}}{\\text{mol}}} \\approx \\hl{49.9\\,\\frac{\\text{kJ}}{\\text{mol}}}', say: 'The two minus signs make a plus. Divide by 1000 for kJ.' }
         ]
       }
     },
-    prompt: 'What is the activation energy of this reaction, in $\\text{kJ}/\\text{mol}$?',
-    entry: { id: 'ea_arr', label: 'Activation energy', unit: '$\\text{kJ}/\\text{mol}$' },
+    prompt: 'What is the activation energy of this reaction, in $\\frac{\\text{kJ}}{\\text{mol}}$?',
+    entry: { id: 'ea_arr', label: 'Activation energy', unit: '$\\frac{\\text{kJ}}{\\text{mol}}$' },
     widget,
     table: rateTable({
       fixtures: [
@@ -536,29 +554,29 @@ export const STAGES = [
     hints: [
       'Read the two points on the graph; the $\\frac{1}{T}$ axis is in units of $10^{-3}$ per K.',
       'Slope is the change in $\\ln k$ divided by the change in $\\frac{1}{T}$.',
-      'Because $\\text{slope} = -\\frac{E_a}{R}$, multiplying the positive slope by $R$ gives $E_a$ in $\\text{J}/\\text{mol}$.'
+      'Because $\\text{slope} = -\\frac{E_a}{R}$, multiplying the slope by $-R$ gives $E_a$ in $\\frac{\\text{J}}{\\text{mol}}$.'
     ],
     check(state) {
       const val = entryNumber(state.table, 'ea_arr');
-      if (Number.isNaN(val)) return { ok: false, notYet: true, msg: 'Type the activation energy in $\\text{kJ}/\\text{mol}$.' };
+      if (Number.isNaN(val)) return { ok: false, notYet: true, msg: 'Type the activation energy in $\\frac{\\text{kJ}}{\\text{mol}}$.' };
       if (Math.abs(val - 74.8) <= 3) return { ok: true };
-      if (Math.abs(val - 74800) <= 3000) return { ok: false, msg: 'That is in $\\text{J}/\\text{mol}$; the field is in $\\text{kJ}/\\text{mol}$.' };
+      if (Math.abs(val - 74800) <= 3000) return { ok: false, msg: 'That is in $\\frac{\\text{J}}{\\text{mol}}$; the field is in $\\frac{\\text{kJ}}{\\text{mol}}$.' };
       if (Math.abs(val - 9) <= 0.5) return { ok: false, msg: 'That is the change in $\\ln k$; the slope divides it by the change in $\\frac{1}{T}$, then $R$ converts it to energy.' };
       if (val < 0) return { ok: false, msg: 'An activation energy is a climb, so it is positive.' };
       return { ok: false, msg: 'Check the slope: the change in $\\ln k$ over the change in $\\frac{1}{T}$, then multiply by $R$.' };
     },
     reward: {
-      log: '$E_a = 9000\\text{ K} \\times 8.314 = 75\\text{ kJ}/\\text{mol}$.',
+      log: '$E_a = 9000\\text{ K} \\times 8.314 = 75\\,\\frac{\\text{kJ}}{\\text{mol}}$.',
       title: 'Arrhenius Slope',
-      body: 'The slope is $-9000\\text{ K}$, so $E_a \\approx 75\\text{ kJ}/\\text{mol}$.',
+      body: 'The slope is $-9000\\text{ K}$, so $E_a \\approx 75\\,\\frac{\\text{kJ}}{\\text{mol}}$.',
       math: {
         find: 'the activation energy of this reaction from its two points',
         key: EA_KEY,
         steps: [
           { tex: '\\text{slope} = \\frac{\\text{change in } \\ln k}{\\text{change in } \\frac{1}{T}}', say: 'Slope is rise over run on the graph.' },
-          { tex: '\\text{slope} = \\frac{\\hl{+0.9}}{\\hl{-0.10 \\times 10^{-3}\\text{ 1/K}}} = \\hl{-9000\\text{ K}}', say: '$\\ln k$ rose 0.9 while $\\frac{1}{T}$ fell $0.10 \\times 10^{-3}$, so the slope is negative.' },
+          { tex: '\\text{slope} = \\frac{\\hl{+0.9}}{\\hl{-0.10 \\times 10^{-3}\\,\\frac{1}{\\text{K}}}} = \\hl{-9000\\text{ K}}', say: '$\\ln k$ rose 0.9 while $\\frac{1}{T}$ fell $0.10 \\times 10^{-3}$, so the slope is negative.' },
           { tex: 'E_a = -\\text{slope} \\times R = -(\\hl{-9000})(\\hl{8.314})', say: 'Same rearranged rule as the example.' },
-          { tex: 'E_a = \\hl{74{,}826\\text{ J/mol}} \\approx \\hl{75\\text{ kJ}/\\text{mol}}', say: 'Multiply, then divide by 1000 for kJ.' }
+          { tex: 'E_a = \\hl{74{,}826\\,\\frac{\\text{J}}{\\text{mol}}} \\approx \\hl{75\\,\\frac{\\text{kJ}}{\\text{mol}}}', say: 'Multiply, then divide by 1000 for kJ.' }
         ]
       }
     }
@@ -573,7 +591,7 @@ export const SOLUTIONS = [
   [put('few', 'slot:ans')],
   [runFx('view'), put('below', 'slot:ans')],
   [dial('view', 'pair', 2), runFx('view'), put('orient', 'slot:ans')],
-  [dial('mb', 'T', 3), put('more', 'slot:ans')],
+  [dial('mb', 'T', 360), put('more', 'slot:ans')],
   [{ type: { entry: 'ea_fwd', value: '70' } }],
   [{ type: { entry: 'ea_rev', value: '80' } }],
   [put('pathA', 'slot:ans')],

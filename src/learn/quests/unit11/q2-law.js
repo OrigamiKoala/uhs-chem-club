@@ -41,7 +41,7 @@ export const STAGES = [
     choice: { slot: 'ans', options: ['same', 'double', 'four', 'half'] },
     briefing: {
       speaker: SPEAKER,
-      body: 'The three feeds are A, B, and C, and brackets like $[\\ce{A}]$ mean concentration in $\\text{mol}/\\text{L}$. Initial rate is the reaction speed at the very start, before reactant runs low.'
+      body: 'The three feeds are A, B, and C, and brackets like $[\\ce{A}]$ mean concentration in $\\frac{\\text{mol}}{\\text{L}}$. Initial rate is the reaction speed at the very start, before reactant runs low.'
     },
     prompt: 'When the concentration of feed A doubles, what happens to the initial rate?',
     widget,
@@ -97,7 +97,8 @@ export const STAGES = [
     reward: {
       log: 'Doubling $[\\ce{A}]$ doubled the initial rate.',
       title: 'Doubling $[\\ce{A}]$',
-      body: 'Doubling $[\\ce{A}]$ doubled the initial rate, so rate rises in step with $[\\ce{A}]$.'
+      body: 'Doubling $[\\ce{A}]$ doubled the initial rate, so rate rises in step with $[\\ce{A}]$.',
+      model: { type: 'quicklight-scene', scene: 'order-one' }
     }
   },
 
@@ -109,11 +110,11 @@ export const STAGES = [
     widget,
     table: rateTable({
       pieces: [
-        stmt('B', 'Doubling B', { x: 30, y: 53 }),
-        stmt('C', 'Doubling C', { x: 64, y: 53 })
+        stmt('B', 'Doubling B', { x: 30, y: 56 }),
+        stmt('C', 'Doubling C', { x: 66, y: 56 })
       ],
       fixtures: [
-        kvesselFixture('v1', { x: 29, y: 25 }, {
+        kvesselFixture('v1', { x: 29, y: 24 }, {
           title: 'Feeds B and C',
           equation: 'A + 2 B + C → P',
           order: 1,
@@ -121,7 +122,7 @@ export const STAGES = [
           a0: 0.40,
           tMax: 20,
           w: 52,
-          h: 46,
+          h: 44,
           logTo: 'log',
           tally: true,
           feedRule: 'abb',
@@ -132,18 +133,18 @@ export const STAGES = [
           },
           concRateLaw: { k: 1.0, orders: { B: 2, C: 0 } }
         }),
-        rateslogFixture('log', { x: 80, y: 25 }, {
+        rateslogFixture('log', { x: 80, y: 24 }, {
           title: 'Initial-rates log',
           species: ['B', 'C'],
           w: 44,
-          h: 46
+          h: 44
         })
       ],
       zones: {
         trays: [
-          { id: 'same', label: 'No change', at: { x: 129, y: 12 }, size: { w: 38, h: 13 }, cellH: 8 },
-          { id: 'double', label: 'Doubles', at: { x: 129, y: 31 }, size: { w: 38, h: 13 }, cellH: 8 },
-          { id: 'four', label: 'Four times', at: { x: 129, y: 50 }, size: { w: 38, h: 13 }, cellH: 8 }
+          { id: 'same', label: 'No change', at: { x: 129, y: 12 }, size: { w: 38, h: 13 }, cell: 38, cellH: 12 },
+          { id: 'double', label: 'Doubles', at: { x: 129, y: 31 }, size: { w: 38, h: 13 }, cell: 38, cellH: 12 },
+          { id: 'four', label: 'Four times', at: { x: 129, y: 50 }, size: { w: 38, h: 13 }, cell: 38, cellH: 12 }
         ]
       }
     }),
@@ -174,7 +175,8 @@ export const STAGES = [
     reward: {
       log: 'Doubling B quadrupled the rate; doubling C had no effect.',
       title: 'Measured Effects',
-      body: 'Doubling B made the rate four times as fast ($2^2 = 4$), while doubling C changed nothing. Only testing the feeds reveals this.'
+      body: 'Doubling B made the rate four times as fast, while doubling C changed nothing. The rate depends on how often two B particles meet, and twice the B gives about four times the meetings.',
+      model: { type: 'quicklight-scene', scene: 'order-two' }
     }
   },
 
@@ -225,7 +227,7 @@ export const STAGES = [
       const o1 = Math.round(d.o1.value);
       const o2 = Math.round(d.o2.value);
       if (o0 === 0 && o1 === 0 && o2 === 0) {
-        return { ok: false, notYet: true, msg: 'Set the order dials on the rate-law board.' };
+        return { ok: false, notYet: true, msg: 'Tap an order for each feed on the rate-law board.' };
       }
       if (o0 !== 1 || o1 !== 2 || o2 !== 0) {
         return { ok: false, msg: 'At least one order does not match the log. Pick two rows where only one feed changes and check how much the rate scales.' };
@@ -235,7 +237,17 @@ export const STAGES = [
     reward: {
       log: 'Rate law $= k[\\ce{A}][\\ce{B}]^2$; orders 1, 2, 0.',
       title: 'Rate Law & Orders',
-      body: 'The rate law is $\\text{rate} = k[\\ce{A}][\\ce{B}]^2$: first order in A, second order in B, zero order in C, with rate constant $k$.'
+      body: 'The rate law is $\\text{rate} = k[\\ce{A}][\\ce{B}]^2$: first order in A, second order in B, zero order in C, with rate constant $k$.',
+      math: {
+        find: 'the order of B, from rows 2 and 3 of the log',
+        key: [['b', 'the order of B: the power on $[\\ce{B}]$ in the rate law']],
+        steps: [
+          { tex: '\\frac{\\text{rate}_3}{\\text{rate}_2} = \\frac{k[\\ce{A}][\\ce{B}]_3^{\\,b}}{k[\\ce{A}][\\ce{B}]_2^{\\,b}}', say: 'Divide row 3 by row 2. Only $[\\ce{B}]$ changed between them, so $k$ and $[\\ce{A}]$ cancel.' },
+          { tex: '\\frac{\\hl{0.040}}{\\hl{0.010}} = \\left(\\frac{\\hl{0.20}}{\\hl{0.10}}\\right)^{b}', say: 'Put in the two rates and the two concentrations of B.' },
+          { tex: '\\hl{4} = \\hl{2}^{\\,b}', say: 'Doubling B made the rate four times as fast.' },
+          { tex: 'b = \\hl{2}', say: 'Two to the power 2 is 4, so the order in B is 2. The same steps give 1 for A and 0 for C.' }
+        ]
+      }
     }
   },
 
@@ -264,9 +276,9 @@ export const STAGES = [
       pieces: [],
       fixtures: [
         rateslogFixture('log', { x: 75, y: 28 }, {
-          title: '2 NO + O₂ → 2 NO₂',
+          title: '$\\ce{2NO + O2 -> 2NO2}$',
           species: ['NO', 'O₂'],
-          rateLawText: 'rate = k[NO]²[O₂]',
+          rateLawText: '$\\text{rate} = k[\\ce{NO}]^2[\\ce{O2}]$',
           w: 96,
           h: 40,
           initialRows: [
@@ -309,10 +321,6 @@ export const STAGES = [
   {
     id: 's5-predict-rate',
     title: 'A Run Not Made',
-    briefing: {
-      speaker: SPEAKER,
-      body: 'Use the rate law at the top of the log with run 3\'s concentrations to predict its rate.'
-    },
     prompt: 'What will the rate be in run 3?',
     entry: { id: 'rate', label: 'Run 3 rate', unit: '$\\frac{\\text{mol}}{\\text{L}\\cdot\\text{s}}$' },
     widget,
@@ -320,9 +328,9 @@ export const STAGES = [
       pieces: [],
       fixtures: [
         rateslogFixture('log', { x: 75, y: 28 }, {
-          title: '2 NO + O₂ → 2 NO₂',
+          title: '$\\ce{2NO + O2 -> 2NO2}$',
           species: ['NO', 'O₂'],
-          rateLawText: 'rate = 2.0 [NO]²[O₂]',
+          rateLawText: '$\\text{rate} = 2.0\\,[\\ce{NO}]^2[\\ce{O2}]$',
           w: 96,
           h: 42,
           initialRows: [
@@ -349,12 +357,21 @@ export const STAGES = [
       if (Math.abs(val - 0.018) <= 0.002) {
         return { ok: false, msg: '0.018 uses $[\\ce{O2}] = 0.10$ instead of 0.20.' };
       }
-      return { ok: false, msg: `${val} $\\frac{\\text{mol}}{\\text{L}\\cdot\\text{s}}$ does not match $2.0 \\times 0.30^2 \\times 0.20$.` };
+      return { ok: false, msg: `${val} $\\frac{\\text{mol}}{\\text{L}\\cdot\\text{s}}$ is not what the rate law gives for run 3. Check that you used run 3's row, not row 1 or 2.` };
     },
     reward: {
       log: 'Predicted run 3 rate $= 0.036\\,\\frac{\\text{mol}}{\\text{L}\\cdot\\text{s}}$.',
       title: 'Predicting a Rate',
-      body: 'With $k = 2.0$, run 3 gives $0.036\\,\\frac{\\text{mol}}{\\text{L}\\cdot\\text{s}}$. A rate law lets you predict rates for runs you have not measured yet.'
+      body: 'With $k = 2.0$, run 3 gives $0.036\\,\\frac{\\text{mol}}{\\text{L}\\cdot\\text{s}}$. A rate law lets you predict rates for runs you have not measured yet.',
+      math: {
+        find: 'the initial rate of run 3',
+        steps: [
+          { tex: '\\text{rate} = 2.0\\,[\\ce{NO}]^2[\\ce{O2}]', say: 'Start from the rate law at the top of the log.' },
+          { tex: '\\text{rate} = 2.0 \\times \\hl{0.30}^2 \\times \\hl{0.20}', say: 'Put in run 3: $[\\ce{NO}] = 0.30$ and $[\\ce{O2}] = 0.20$.' },
+          { tex: '\\text{rate} = 2.0 \\times \\hl{0.090} \\times 0.20', say: 'Square first: $0.30 \\times 0.30 = 0.090$.' },
+          { tex: '\\text{rate} = \\hl{0.036\\,\\frac{\\text{mol}}{\\text{L}\\cdot\\text{s}}}', say: 'Multiply the three numbers.' }
+        ]
+      }
     }
   }
 ];

@@ -58,7 +58,7 @@ export const STAGES = [
     id: 's1-half-life',
     title: 'Half, Then Half Again',
     choice: { slot: 'ans', options: ['longer', 'same', 'shorter'] },
-    prompt: 'How does the time to lose the second half compare with the time to lose the first half?',
+    prompt: 'How does the time for the second halving of A compare with the first?',
     widget,
     table: rateTable({
       pieces: [
@@ -105,7 +105,8 @@ export const STAGES = [
     reward: {
       log: 'First and second halvings both took 20 s.',
       title: 'Half-Life',
-      body: 'Both halvings took 20 s. That repeating time gap is the reaction\'s half-life.'
+      body: 'Both halvings took 20 s. That repeating time gap is the reaction\'s half-life.',
+      model: { type: 'quicklight-scene', scene: 'halving' }
     }
   },
 
@@ -115,7 +116,7 @@ export const STAGES = [
     title: 'After Three Half-Lives',
     briefing: {
       speaker: SPEAKER,
-      body: 'Each half-life cuts the remaining reactant in half: $\\frac{1}{2}$ (0.50) after one, $\\frac{1}{4}$ (0.25) after two. You can type a decimal or a fraction (like 1/4).'
+      body: 'A half-life is the time it takes for half of what is left to react. Type your answer as a decimal or a fraction (like 1/4).'
     },
     prompt: 'What fraction of the reactant is left after three half-lives?',
     entry: { id: 'frac', label: 'Fraction left', unit: '' },
@@ -124,7 +125,7 @@ export const STAGES = [
       pieces: [],
       fixtures: [
         kvesselFixture('v1', { x: 75, y: 28 }, {
-          title: 'Fuel decay · half-life = 20 s',
+          title: 'Fuel decay',
           rule: 'self',
           order: 1,
           k: K_20,
@@ -156,12 +157,20 @@ export const STAGES = [
       if (Math.abs(val - 0.333) <= 0.02) {
         return { ok: false, msg: 'Each half-life multiplies the remaining amount by $\\frac{1}{2}$, not $\\frac{1}{3}$.' };
       }
-      return { ok: false, msg: 'Count three halvings from 1: $\\frac{1}{2}$ after one, $\\frac{1}{4}$ after two, then halve once more.' };
+      return { ok: false, msg: 'Each half-life halves what is left, not the starting amount. Start from 1 and halve it three times.' };
     },
     reward: {
       log: 'Fraction left after 3 half-lives $= 0.125$ ($\\frac{1}{8}$).',
       title: 'Repeated Halving',
-      body: 'After three half-lives, $\\frac{1}{2} \\times \\frac{1}{2} \\times \\frac{1}{2} = 0.125$ ($\\frac{1}{8}$) remains. Each half-life cuts what is left in half.'
+      body: 'After three half-lives, $\\frac{1}{8}$ (0.125) remains. Each half-life cuts what is left in half.',
+      math: {
+        find: 'the fraction of the reactant left after three half-lives',
+        steps: [
+          { tex: '1 \\times \\hl{\\tfrac{1}{2}} = \\tfrac{1}{2}', say: 'Start with all of it. The first half-life leaves half.' },
+          { tex: '\\tfrac{1}{2} \\times \\hl{\\tfrac{1}{2}} = \\tfrac{1}{4}', say: 'The second half-life halves what is left, not the starting amount.' },
+          { tex: '\\tfrac{1}{4} \\times \\hl{\\tfrac{1}{2}} = \\hl{\\tfrac{1}{8}}', say: 'The third halves it again: one eighth, or 0.125, is left.' }
+        ]
+      }
     }
   },
 
@@ -209,7 +218,16 @@ export const STAGES = [
     reward: {
       log: '$\\ln[\\ce{A}]$ vs time is straight for $\\ce{N2O5}$.',
       title: 'First-Order Plot',
-      body: '$\\ln[\\ce{A}]$ versus time is a straight line. That is the signature of a first-order reaction.'
+      body: '$\\ln[\\ce{A}]$ versus time is a straight line. That is the signature of a first-order reaction.',
+      math: {
+        find: 'why $\\ln[\\ce{A}]$ falls in a straight line when the half-life stays the same',
+        steps: [
+          { tex: '\\ln 0.80 = -0.22', say: 'At the start, $[\\ce{A}] = 0.80$.' },
+          { tex: '\\ln 0.40 = \\hl{-0.92}', say: 'After one half-life (20 s), $[\\ce{A}]$ has halved. Its ln dropped by 0.69.' },
+          { tex: '\\ln 0.20 = \\hl{-1.61}', say: 'After the next 20 s it halved again, and its ln dropped by 0.69 again.' },
+          { tex: '\\ln\\left(\\tfrac{x}{2}\\right) = \\ln x - \\hl{0.693}', say: 'Halving any amount lowers its ln by the same 0.693. Equal drops in equal times make a straight line.' }
+        ]
+      }
     }
   },
 
@@ -230,7 +248,7 @@ export const STAGES = [
         stmt('R3', 'R3', { x: 92, y: 46 })
       ],
       fixtures: [
-        plotterFixture('plot', { x: 38, y: 28 }, {
+        plotterFixture('plot', { x: 38, y: 32 }, {
           title: 'Plotter',
           datasets: [
             { label: 'R1', points: R1_PTS },
@@ -238,14 +256,14 @@ export const STAGES = [
             { label: 'R3', points: R3_PTS }
           ],
           w: 68,
-          h: 44
+          h: 54
         })
       ],
       zones: {
         trays: [
-          { id: 'zero', label: 'Zero order', at: { x: 130, y: 12 }, size: { w: 36, h: 13 }, cellH: 8 },
-          { id: 'first', label: 'First order', at: { x: 130, y: 31 }, size: { w: 36, h: 13 }, cellH: 8 },
-          { id: 'second', label: 'Second order', at: { x: 130, y: 50 }, size: { w: 36, h: 13 }, cellH: 8 }
+          { id: 'zero', label: 'Zero order', at: { x: 130, y: 12 }, size: { w: 36, h: 13 }, cell: 36, cellH: 12 },
+          { id: 'first', label: 'First order', at: { x: 130, y: 31 }, size: { w: 36, h: 13 }, cell: 36, cellH: 12 },
+          { id: 'second', label: 'Second order', at: { x: 130, y: 50 }, size: { w: 36, h: 13 }, cell: 36, cellH: 12 }
         ]
       }
     }),
@@ -278,18 +296,18 @@ export const STAGES = [
     briefing: {
       speaker: SPEAKER,
       see: 'ln-halving',
-      body: 'For a first-order reaction, $k = \\frac{0.693}{t_{1/2}}$, where $0.693$ is $\\ln 2$: halving any amount always lowers its $\\ln$ by the same $0.693$. The unit $1/\\text{s}$ means "per second".',
+      body: 'For a first-order reaction, $k = \\frac{0.693}{t_{1/2}}$, where $0.693$ is $\\ln 2$: halving any amount always lowers its $\\ln$ by the same $0.693$. The unit $\\frac{1}{\\text{s}}$ means "per second".',
       worked: {
         find: '$k$ for a first-order reaction with a 10 s half-life',
         steps: [
           { tex: 'k = \\frac{0.693}{t_{1/2}}', say: 'For a first-order reaction, $k$ and the half-life are linked by this rule.' },
           { tex: 'k = \\frac{0.693}{\\hl{10\\text{ s}}}', say: 'Put in the half-life.' },
-          { tex: 'k = \\hl{0.0693\\text{ }1/\\text{s}}', say: 'Divide. Seconds on the bottom make the unit "per second".' }
+          { tex: 'k = \\hl{0.0693\\,\\frac{1}{\\text{s}}}', say: 'Divide. Seconds on the bottom make the unit "per second".' }
         ]
       }
     },
-    prompt: 'What is $k$ for this first-order reaction, in $1/\\text{s}$?',
-    entry: { id: 'k', label: 'Rate constant $k$', unit: '$1/\\text{s}$' },
+    prompt: 'What is $k$ for this first-order reaction, in $\\frac{1}{\\text{s}}$?',
+    entry: { id: 'k', label: 'Rate constant $k$', unit: '$\\frac{1}{\\text{s}}$' },
     widget,
     table: rateTable({
       pieces: [],
@@ -303,7 +321,6 @@ export const STAGES = [
           tMax: 35,
           mode: 'reactant',
           halfLives: true,
-          readout: 'Half-life = 15 s',
           freezeAt: 1,
           noRun: true,
           w: 80,
@@ -320,7 +337,7 @@ export const STAGES = [
     ],
     check(state) {
       const val = entryNumber(state.table, 'k');
-      if (Number.isNaN(val)) return { ok: false, notYet: true, msg: 'Type the rate constant $k$ in $1/\\text{s}$.' };
+      if (Number.isNaN(val)) return { ok: false, notYet: true, msg: 'Type the rate constant $k$ in $\\frac{1}{\\text{s}}$.' };
       if (Math.abs(val - K_5) <= 0.002) return { ok: true };
       if (Math.abs(val - 0.693 * T_HALF_5) <= 0.5) {
         return { ok: false, msg: 'A longer half-life means a smaller $k$. Check which way to rearrange $t_{1/2} = \\frac{0.693}{k}$.' };
@@ -328,18 +345,18 @@ export const STAGES = [
       if (Math.abs(val - T_HALF_5 / 0.693) <= 1.0) {
         return { ok: false, msg: 'That flips the ratio upside down; check how $t_{1/2} = \\frac{0.693}{k}$ rearranges for $k$.' };
       }
-      return { ok: false, msg: `${val} $1/\\text{s}$ gives a half-life of ${(0.693 / val).toFixed(1)} s, not 15 s.` };
+      return { ok: false, msg: `${val} $\\frac{1}{\\text{s}}$ gives a half-life of ${(0.693 / val).toFixed(1)} s, not 15 s.` };
     },
     reward: {
-      log: '$k = \\frac{0.693}{15} = 0.0462\\text{ }1/\\text{s}$.',
+      log: '$k = \\frac{0.693}{15} = 0.0462\\text{ }\\frac{1}{\\text{s}}$.',
       title: 'Half-Life and $k$',
-      body: 'A 15 s half-life gives $k = 0.0462\\text{ }1/\\text{s}$. Shorter half-lives always mean larger $k$.',
+      body: 'A 15 s half-life gives $k = 0.0462\\text{ }\\frac{1}{\\text{s}}$. Shorter half-lives always mean larger $k$.',
       math: {
         find: '$k$ for this reaction, whose half-life is 15 s',
         steps: [
           { tex: 'k = \\frac{0.693}{t_{1/2}}', say: 'Same rule as the example.' },
           { tex: 'k = \\frac{0.693}{\\hl{15\\text{ s}}}', say: 'Put in the half-life.' },
-          { tex: 'k = \\hl{0.0462\\text{ }1/\\text{s}}', say: 'Divide. Seconds on the bottom make the unit "per second".' }
+          { tex: 'k = \\hl{0.0462\\text{ }\\frac{1}{\\text{s}}}', say: 'Divide. Seconds on the bottom make the unit "per second".' }
         ]
       }
     }
@@ -352,21 +369,21 @@ export const STAGES = [
     beyondAp: true,
     briefing: {
       speaker: SPEAKER,
-      body: 'The straight $\\ln[\\ce{A}]$ line has slope $-k$, which gives $\\ln[\\ce{A}] = \\ln[\\ce{A}]_0 - kt$, where $[\\ce{A}]_0$ is the starting concentration.',
+      body: 'The straight $\\ln[\\ce{A}]$ line drops by $k$ every second. After $t$ seconds it has dropped by $kt$, so $\\ln[\\ce{A}] = \\ln[\\ce{A}]_0 - kt$, where $[\\ce{A}]_0$ is the starting concentration.',
       worked: {
-        find: '$[\\ce{A}]$ after 10 s in a run starting at 0.50 mol/L with $k = 0.10\\text{ }1/\\text{s}$',
+        find: '$[\\ce{A}]$ after 10 s in a run starting at $0.50\\,\\frac{\\text{mol}}{\\text{L}}$ with $k = 0.10\\text{ }\\frac{1}{\\text{s}}$',
         key: [['[\\ce{A}]_0', 'starting concentration'], ['k', 'rate constant, per second'], ['t', 'time, in s'], ['\\ln', 'natural log; $e^{x}$ (the exp key) undoes it']],
         steps: [
           { tex: '\\ln[\\ce{A}] = \\ln[\\ce{A}]_0 - kt', say: 'The straight $\\ln[\\ce{A}]$ line starts at $\\ln[\\ce{A}]_0$ and drops by $k$ every second.' },
           { tex: '\\ln[\\ce{A}] = \\ln(\\hl{0.50}) - (\\hl{0.10})(\\hl{10})', say: 'Put in the start, $k$ and the time.' },
           { tex: '\\ln[\\ce{A}] = \\hl{-0.693} - \\hl{1.0} = \\hl{-1.693}', say: 'The calculator gives $\\ln 0.50 = -0.693$. Multiply $kt$, then subtract.' },
           { tex: '[\\ce{A}] = e^{\\hl{-1.693}}', say: 'To undo $\\ln$, raise $e$ to each side: $e^{\\ln x}$ is just $x$.' },
-          { tex: '[\\ce{A}] = \\hl{0.18\\text{ mol}/\\text{L}}', say: 'Use the calculator\'s exp key.' }
+          { tex: '[\\ce{A}] = \\hl{0.18\\,\\frac{\\text{mol}}{\\text{L}}}', say: 'Use the calculator\'s exp key.' }
         ]
       }
     },
-    prompt: 'How much reactant is left after 40 s, in $\\text{mol}/\\text{L}$?',
-    entry: { id: 'left', label: 'Reactant left', unit: '$\\text{mol}/\\text{L}$' },
+    prompt: 'How much reactant is left after 40 s, in $\\frac{\\text{mol}}{\\text{L}}$?',
+    entry: { id: 'left', label: 'Reactant left', unit: '$\\frac{\\text{mol}}{\\text{L}}$' },
     widget,
     table: rateTable({
       pieces: [],
@@ -385,27 +402,27 @@ export const STAGES = [
           w: 80,
           h: 40
         }),
-        plaqueFixture('eq', 'The run', { x: 118, y: 28 }, ['$[\\ce{A}]_0 = 0.80\\text{ mol}/\\text{L}$', '$k = 0.0462\\text{ }1/\\text{s}$'], { w: 46 })
+        plaqueFixture('eq', 'The run', { x: 118, y: 28 }, ['$[\\ce{A}]_0 = 0.80\\,\\frac{\\text{mol}}{\\text{L}}$', '$k = 0.0462\\text{ }\\frac{1}{\\text{s}}$'], { w: 46 })
       ],
       zones: {}
     }),
     hints: [
       'The solid curve stops at 30 s, so 40 s lies on the dashed extension.',
       'Estimate first: 40 s is between two half-lives (30 s) and three half-lives (45 s).',
-      'Because 40 s lies between 30 s and 45 s, $[\\ce{A}]$ must fall between 0.20 and $0.10\\text{ mol}/\\text{L}$.'
+      'Because 40 s lies between 30 s and 45 s, $[\\ce{A}]$ must fall between 0.20 and $0.10\\,\\frac{\\text{mol}}{\\text{L}}$.'
     ],
     check(state) {
       const val = entryNumber(state.table, 'left');
-      if (Number.isNaN(val)) return { ok: false, notYet: true, msg: 'Type the concentration left in $\\text{mol}/\\text{L}$.' };
+      if (Number.isNaN(val)) return { ok: false, notYet: true, msg: 'Type the concentration left in $\\frac{\\text{mol}}{\\text{L}}$.' };
       if (Math.abs(val - A_40) <= 0.006) return { ok: true };
-      if (val >= 0.2) return { ok: false, msg: 'At 30 s (two half-lives), $0.20\\text{ mol}/\\text{L}$ is left. At 40 s, less must remain.' };
-      if (val < 0.1) return { ok: false, msg: 'At 45 s (three half-lives), $0.10\\text{ mol}/\\text{L}$ is left. At 40 s, more must remain.' };
-      return { ok: false, msg: 'That is in the right range (between 0.10 and $0.20\\text{ mol}/\\text{L}$), so double-check your $\\ln[\\ce{A}] = \\ln[\\ce{A}]_0 - kt$ math.' };
+      if (val >= 0.2) return { ok: false, msg: 'At 30 s (two half-lives), $0.20\\,\\frac{\\text{mol}}{\\text{L}}$ is left. At 40 s, less must remain.' };
+      if (val < 0.1) return { ok: false, msg: 'At 45 s (three half-lives), $0.10\\,\\frac{\\text{mol}}{\\text{L}}$ is left. At 40 s, more must remain.' };
+      return { ok: false, msg: 'That is in the right range (between 0.10 and $0.20\\,\\frac{\\text{mol}}{\\text{L}}$), so double-check your $\\ln[\\ce{A}] = \\ln[\\ce{A}]_0 - kt$ math.' };
     },
     reward: {
-      log: '$[\\ce{A}]$ after 40 s $= 0.80 \\times e^{-0.0462 \\times 40} = 0.126\\text{ mol}/\\text{L}$.',
+      log: '$[\\ce{A}]$ after 40 s $= 0.80 \\times e^{-0.0462 \\times 40} = 0.126\\,\\frac{\\text{mol}}{\\text{L}}$.',
       title: 'Integrated Rate Law',
-      body: 'About $0.126\\text{ mol}/\\text{L}$ remains, right between 0.20 at two half-lives and 0.10 at three. The integrated rate law works for any time.',
+      body: 'About $0.126\\,\\frac{\\text{mol}}{\\text{L}}$ remains, right between 0.20 at two half-lives and 0.10 at three. The integrated rate law works for any time.',
       math: {
         find: 'the reactant left after 40 s',
         key: [['[\\ce{A}]_0', 'starting concentration'], ['k', 'rate constant, per second'], ['t', 'time, in s'], ['\\ln', 'natural log; $e^{x}$ (the exp key) undoes it']],
@@ -414,7 +431,7 @@ export const STAGES = [
           { tex: '\\ln[\\ce{A}] = \\ln(\\hl{0.80}) - (\\hl{0.0462})(\\hl{40})', say: 'Put in the start, $k$ and the time.' },
           { tex: '\\ln[\\ce{A}] = \\hl{-0.223} - \\hl{1.848} = \\hl{-2.071}', say: 'The calculator gives $\\ln 0.80 = -0.223$. Multiply $kt$, then subtract.' },
           { tex: '[\\ce{A}] = e^{\\hl{-2.071}}', say: 'To undo $\\ln$, raise $e$ to each side: $e^{\\ln x}$ is just $x$.' },
-          { tex: '[\\ce{A}] = \\hl{0.126\\text{ mol}/\\text{L}}', say: 'Use the calculator\'s exp key.' }
+          { tex: '[\\ce{A}] = \\hl{0.126\\,\\frac{\\text{mol}}{\\text{L}}}', say: 'Use the calculator\'s exp key.' }
         ]
       }
     }
@@ -425,7 +442,7 @@ export const STAGES = [
     id: 's7-second-order-halves',
     title: 'A Second-Order Reaction',
     choice: { slot: 'ans', options: ['longer', 'same', 'shorter'] },
-    prompt: 'For this second-order reaction (straight $\\frac{1}{[\\ce{A}]}$ plot), how does the second halving time compare with the first?',
+    prompt: 'For this second-order reaction, how does the time for the second halving compare with the first?',
     widget,
     table: rateTable({
       pieces: [
@@ -463,14 +480,15 @@ export const STAGES = [
       }
       const card = Object.values(state.table.pieces).find(p => p.zone === 'slot:ans');
       if (!card) return { ok: false, notYet: true, msg: 'Choose an answer.' };
-      if (card.id === 'same') return { ok: false, msg: 'The markers show 20 s for the first halving and a different time for the second.' };
+      if (card.id === 'same') return { ok: false, msg: 'Read the two times marked above the curve: they are not equal.' };
       if (card.id === 'shorter') return { ok: false, msg: 'The second halving spans more seconds on the axis than the first.' };
       return { ok: true };
     },
     reward: {
       log: 'Second-order halvings: 20 s, then 40 s.',
       title: 'Second-Order Half-Life',
-      body: 'The second halving took twice as long (40 s vs 20 s) because less reactant means far fewer collisions. Only first-order reactions have a constant half-life.'
+      body: 'The second halving took twice as long (40 s vs 20 s) because less reactant means far fewer collisions. Only first-order reactions have a constant half-life.',
+      model: { type: 'quicklight-scene', scene: 'halving-second' }
     }
   }
 ];

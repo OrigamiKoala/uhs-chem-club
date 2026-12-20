@@ -26,7 +26,8 @@ const hash = i => { let x = (i + 1) * 2654435761 % 4294967296; x = ((x ^ (x >>> 
 const KINDS = {
   kvessel: { tank: true, tankOnly: true, tankK: 0.20 },
   lead: { tank: true, tankOnly: true, tankK: 0.18 },
-  collview: { tank: true, rest: true, big: 1.5, lines: true, tankK: 0.16 },
+  // Only the bonds inside the chamber are beaded; the energy gauge beside it stays a flat bar with its line.
+  collview: { tank: true, rest: true, big: 1.5, lines: true, linesInTank: true, tankK: 0.16 },
   // Only the particle box stands up (the histogram beside it is a graph and stays flat).
   mbhist: { tank: true, tankOnly: true, tankK: 0.32, tankColor: '#121720', noFilms: true },
   // Only the close-up of the molecule on the hill stands up; the energy profile stays a flat graph.
@@ -176,7 +177,7 @@ export function rateDress(handler, kindName) {
           const hh = Math.max(0.004, r.h * s);
           setM(cols, ci, pl.x, ground + 0.004 + hh / 2, pl.z - 0.8 * s, Math.max(0.003, r.w * s * 0.92), hh, 1.6 * s);
           cols.setColorAt(ci, colorOf(r.color, 1)); ci++;
-        } else if (!dark && a > 0 && r.w * r.h > 12) {
+        } else if (!dark && a > 0 && (r.w * r.h > 12 || Math.max(r.w, r.h) >= 6)) {
           // A highlight region (a tap zone, a surface band): a thin slab on the plate.
           const pl = where(r.x + r.w / 2, r.y + r.h / 2);
           if (fi < 30) { setM(films, fi, pl.x, ground + 0.005, pl.z, r.w * s, 0.003, r.h * s); films.setColorAt(fi, colorOf(r.color, 1)); fi++; }

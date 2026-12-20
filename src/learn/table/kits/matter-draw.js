@@ -247,3 +247,16 @@ export function paintFixture(ctx, f, state, b) {
 }
 
 export { contentTop };
+
+/**
+ * A chemical formula or equation written in plain text or Unicode (`3 H₂ → 2 NH₃`), typeset as `\ce{...}` so it draws like
+ * every other formula. Text that already holds `$` is left alone; a label with no formula in it ("Product P") is too.
+ */
+const SUBS = { '₀': '0', '₁': '1', '₂': '2', '₃': '3', '₄': '4', '₅': '5', '₆': '6', '₇': '7', '₈': '8', '₉': '9' };
+export function ceText(text) {
+  const t = String(text ?? '');
+  if (!t || t.includes('$')) return t;
+  if (!/[₀-₉→⇌]|^[A-Z][a-z]?\d*(\s|$)/.test(t)) return t;
+  const plain = t.replace(/[₀-₉]/g, c => SUBS[c]).replace(/→/g, '->').replace(/⇌/g, '<=>');
+  return `$\\ce{${plain}}$`;
+}

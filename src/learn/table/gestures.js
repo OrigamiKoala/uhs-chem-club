@@ -643,7 +643,9 @@ export class TableGestures {
 
   /** A zone followed by a drag: the pointer's height in the zone sets the dial (a piston: high is a large volume). */
   tapDrag(g, u) {
-    const z = g.z; const dr = z.drag;
+    const z = g.z;
+    // `drag: true` (no settings) is a drag across the whole zone: without this a piston drag with no `scale` would set the dial to NaN.
+    const dr = typeof z.drag === 'object' ? z.drag : { axis: 'x', x0: z.x0, x1: z.x1 };
     const id = z.fixture || g.fixture;
     const d = this.state.fixtures[id]?.dials?.[z.dial];
     if (!d) return;
