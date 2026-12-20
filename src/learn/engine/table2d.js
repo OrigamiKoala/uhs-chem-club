@@ -354,10 +354,14 @@ export function drawTable(ctx, w, h, state, view = {}) {
           for (let i = 0; i <= n; i++) {
             const tx = X(d.x0 + (i / n) * (d.x1 - d.x0));
             ctx.beginPath();
-            ctx.moveTo(tx, Y(d.y) + sc * 1.1);
-            ctx.lineTo(tx, Y(d.y) + sc * 2.4);
+            // The tick stops short of the number under it (drawn 3.9 below the track), so the two never touch.
+            ctx.moveTo(tx, Y(d.y) + sc * 1.0);
+            ctx.lineTo(tx, Y(d.y) + sc * 2.0);
             ctx.stroke();
-            if (showTicks && labelled.has(i)) {
+            // On the built table (`controls: false`) the knob is a cylinder about 2.6 units across resting on its tick, so it covers the
+            // number under it: that one is left out there, and the dial's line above already names the setting it stands at.
+            const underKnob = view.controls === false && i === curIdx;
+            if (showTicks && labelled.has(i) && !underKnob) {
               const raw = rawOf(i);
               if (raw) {
                 const align = i === 0 ? 'left' : i === n ? 'right' : 'center';
