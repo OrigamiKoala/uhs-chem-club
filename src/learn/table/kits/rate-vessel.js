@@ -161,6 +161,8 @@ export function kvesselFixture(id, at, {
       feedRule,
       feedHold,
       hidden,
+      // The Run key sits under the particle window, clear of the graph's time labels.
+      ...(noRun ? {} : { runRect: { x0: 2.5, x1: 2.5 + Math.max(9, runLabel.length * 1.9 + 3), y0: h - 6, y1: h - 1.5 } }),
       top: 8.2,
       rowPitch: visDials > 1 ? 8.2 : 6.0,
       tickLabels: !noTickLabels,
@@ -344,27 +346,31 @@ function paintKvessel(ctx, f, state, b) {
   say(ctx, `${maxY.toFixed(2)}`, F.x(gx - 1.0), F.y(gy + 1.4), F.size(1.65, 4.5), { align: 'right', color: TEXT });
   say(ctx, `${(maxY / 2).toFixed(2)}`, F.x(gx - 1.0), F.y(gy + gh * 0.5 + 0.6), F.size(1.5, 4.2), { align: 'right', color: DIM });
   say(ctx, `0`, F.x(gx - 1.0), F.y(gy + gh), F.size(1.65, 4.5), { align: 'right', color: TEXT });
-  say(ctx, `0`, F.x(gx), F.y(gy + gh + 2.5), F.size(1.6, 4.4), { color: DIM });
-  say(ctx, `${Math.round(axisTMax / 2)} s`, F.x(gx + gw * 0.5), F.y(gy + gh + 2.5), F.size(1.6, 4.4), { align: 'center', color: DIM });
-  say(ctx, `${axisTMax} s`, F.x(gx + gw), F.y(gy + gh + 2.5), F.size(1.65, 4.5), { align: 'right', color: TEXT });
+  // With tap zones the zone names (time ranges) stand under the axis instead of the time ticks.
+  if (!p.tapZones) {
+    say(ctx, `0`, F.x(gx), F.y(gy + gh + 2.5), F.size(1.6, 4.4), { color: DIM });
+    say(ctx, `${Math.round(axisTMax / 2)} s`, F.x(gx + gw * 0.5), F.y(gy + gh + 2.5), F.size(1.6, 4.4), { align: 'center', color: DIM });
+    say(ctx, `${axisTMax} s`, F.x(gx + gw), F.y(gy + gh + 2.5), F.size(1.65, 4.5), { align: 'right', color: TEXT });
+  }
   const yTitle = p.mode === 'product' ? 'Product (mol/L)' : p.mode === 'reactant' ? 'Reactant (mol/L)' : 'mol/L';
   say(ctx, yTitle, F.x(gx + 0.8), F.y(gy + 1.8), F.size(1.6, 4.4), { color: TEXT });
 
-  // Tap zones drawn as thin bottom bands so the curve stays completely uncovered
+  // Tap zones: faint full-height columns, named under the axis, so the curve inside each stays in plain view.
   if (p.tapZones) {
     const chosen = Math.round(f.dials.zone?.value ?? 0);
-    const bandH = Math.min(6.5, gh * 0.30);
     p.tapZones.forEach((z, idx) => {
       const zx0 = gx + z.x0 * gw;
       const zx1 = gx + z.x1 * gw;
       const isChosen = chosen === idx + 1;
-      ctx.fillStyle = isChosen ? 'rgba(229,155,36,0.28)' : 'rgba(255,255,255,0.06)';
-      ctx.fillRect(F.x(zx0), F.y(gy + gh - bandH), F.len(zx1 - zx0), F.len(bandH));
-      ctx.strokeStyle = isChosen ? AMBER : '#8a96a6';
-      ctx.lineWidth = isChosen ? 2 : 1;
-      ctx.strokeRect(F.x(zx0), F.y(gy + gh - bandH), F.len(zx1 - zx0), F.len(bandH));
-      ctx.lineWidth = 1;
-      say(ctx, z.label, F.x((zx0 + zx1) / 2), F.y(gy + gh - bandH / 2 + 0.7), F.size(1.85, 4.8), { align: 'center', color: isChosen ? AMBER : TEXT, weight: 700 });
+      ctx.fillStyle = isChosen ? 'rgba(229,155,36,0.16)' : 'rgba(255,255,255,0.04)';
+      ctx.fillRect(F.x(zx0), F.y(gy), F.len(zx1 - zx0), F.len(gh));
+      if (isChosen) {
+        ctx.strokeStyle = AMBER;
+        ctx.lineWidth = 2;
+        ctx.strokeRect(F.x(zx0), F.y(gy), F.len(zx1 - zx0), F.len(gh));
+        ctx.lineWidth = 1;
+      }
+      say(ctx, z.label, F.x((zx0 + zx1) / 2), F.y(gy + gh + 2.6), F.size(1.85, 4.8), { align: 'center', color: isChosen ? AMBER : TEXT, weight: 700 });
     });
   }
 
@@ -500,7 +506,7 @@ function kvesselTapZones(f) {
     x0: gx + z.x0 * gw,
     x1: gx + z.x1 * gw,
     y0: gy,
-    y1: gy + gh,
+    y1: gy + gh + 3.6,
     dial: 'zone',
     value: idx + 1
   }));
@@ -588,9 +594,9 @@ function tallyLines(spec, t, now) {
     const span = now < SIM.FEED_TALLY ? `first ${Math.max(1, Math.ceil(now))} s` : `last ${SIM.FEED_TALLY} s`;
     return [{ text: `Reactions in the ${span}: ${t.react}` }];
   }
-  if (spec.rule === 'self') return [{ text: `Reacted: ${t.react}` }, { text: `in the last ${SIM.TALLY} s`, dim: true }];
+  if (spec.rule === 'self') return [{ text: `Reactions: ${t.react}` }, { text: `in the last ${SIM.TALLY} s`, dim: true }];
   const n = spec.rule === 'surface' ? t.solid : spec.rule === 'pair' ? t.meet : t.hit + t.meet;
-  return [{ text: `${TALLY_LABEL[spec.rule] || 'Collisions'}: ${n}` }, { text: `Reacted: ${t.react}` }, { text: `in the last ${SIM.TALLY} s`, dim: true }];
+  return [{ text: `${TALLY_LABEL[spec.rule] || 'Collisions'}: ${n}` }, { text: `Reactions: ${t.react}` }, { text: `in the last ${SIM.TALLY} s`, dim: true }];
 }
 
 /**
@@ -649,7 +655,6 @@ function paintRateLead(ctx, f, state, b) {
       ctx.lineWidth = 1;
     };
     drawLeadCurve(2.6, B_COL);
-    say(ctx, 'Sample reaction', F.x(gx + gw * 0.48), F.y(gy + gh * 0.42), F.size(1.85, 4.8), { color: B_COL, weight: 700 });
     say(ctx, 'Product', F.x(gx + 1.2), F.y(gy + 2.0), F.size(1.9, 5.0), { color: TEXT, weight: 700 });
     say(ctx, 'Time', F.x(gx + gw), F.y(gy + gh + 2.8), F.size(1.9, 5.0), { align: 'right', color: TEXT, weight: 700 });
   } else if (p.scene === 'collide') {

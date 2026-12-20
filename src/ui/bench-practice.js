@@ -64,7 +64,7 @@ export function runBenchPractice(worldId, questId) {
       showModal(`
         <div class="quest-modal-head lq-modal-head">
           <div>
-            <div class="eyebrow lit">${esc(q.questTitle)}</div>
+            <div class="eyebrow lit">${renderMath(q.questTitle)}</div>
             <h2 id="bp-title" class="section-title">Practice</h2>
           </div>
           <div class="bp-head-right">

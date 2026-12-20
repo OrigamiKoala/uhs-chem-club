@@ -24,6 +24,7 @@
  */
 
 import { mulberry32, hashString } from '../learn/drills.js';
+import { stripMath } from './math-strip.js';
 
 export const GALAXY_W = 1000;
 export const GALAXY_H = 700;
@@ -1230,7 +1231,7 @@ export function mountGalaxyMap(root, opts) {
       <p class="galaxy-plate-line">${escHtml(n.line)}</p>
       ${moons.length ? `
         <div class="galaxy-plate-moons" aria-label="${escHtml(n.progressText || '')}">
-          ${moons.map(q => `<i class="gx-moon ${q.done ? 'done' : q.live ? 'live' : ''}" title="${escHtml(q.title || '')}${q.beyondAp ? ' (Beyond AP)' : ''}"></i>`).join('')}
+          ${moons.map(q => `<i class="gx-moon ${q.done ? 'done' : q.live ? 'live' : ''}" title="${escHtml(stripMath(q.title || ''))}${q.beyondAp ? ' (Beyond AP)' : ''}"></i>`).join('')}
         </div>` : ''}
       <div class="eyebrow galaxy-plate-count">${escHtml(n.progressText || '')}</div>
       <div class="galaxy-plate-actions">

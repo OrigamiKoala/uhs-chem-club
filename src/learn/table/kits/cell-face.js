@@ -230,7 +230,6 @@ function paintSwap(ctx, f, state, b) {
   }
   const anyTake = cases.some(c => c.ions?.some(i => i.takes));
   const any = cases.some(c => !c.empty);
-  line(ctx, F, 'Slowed down and enlarged.', 2, yy + 3.2, F.size(1.8, 6), { color: DIM, maxW: f.size.w * 0.5, alt: ['Slowed, enlarged.', 'Enlarged.'] });
   if (any) line(ctx, F, `Electrons passed: ${anyTake ? total : 0}`, f.size.w - 2, yy + 3.2, sz, { align: 'right', color: TEXT, weight: 700 });
 }
 
@@ -327,7 +326,6 @@ function paintPlate(ctx, f, state, b) {
   const ky = box.y + box.h + 2.6;
   if (run.sealed) {
     line(ctx, F, `Each ${ionLab} takes ${n} electrons to become one atom.`, 2, ky, sz, { color: TEXT, weight: 700, maxW: f.size.w - 4 });
-    line(ctx, F, 'Slowed down and enlarged.', 2, ky + 3.4, F.size(1.8, 6), { color: DIM, maxW: f.size.w - 4 });
     return;
   }
   if (run.idle) { line(ctx, F, 'Run the supply to watch the plate.', 2, ky, sz, { color: DUST, maxW: f.size.w - 4 }); return; }
@@ -415,7 +413,6 @@ function paintFour(ctx, f, state, b) {
   const pw = (f.size.w - 4 - gap * 3) / 4;
   const top = 4.6; const ph = f.size.h - top - 5;
   FOUR.forEach((w, i) => paintFourPanel(ctx, F, b, { x: 2 + i * (pw + gap), y: top, w: pw, h: ph }, w, clock));
-  line(ctx, F, 'Slowed down and enlarged. Each particle shows its charge.', 2, top + ph + 2.4, F.size(1.8, 6), { color: DIM, maxW: f.size.w - 4 });
 }
 
 /* ------------------------------------------------------------------ the fixture */

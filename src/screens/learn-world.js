@@ -149,7 +149,7 @@ function renderWorkedListHtml(items, { compact = false } = {}) {
             <span class="${compact ? 'learn-site-body' : 'learn-quest-body'}">
               <span class="${compact ? 'learn-site-title' : 'learn-quest-title'}">${renderMath(wk.title)}</span>
               <span class="${compact ? 'learn-site-line' : 'learn-quest-line'}">
-                ${esc(meta)}<span class="learn-worked-done" data-worked-done="${esc(wk.id)}"${done ? '' : ' hidden'}> · Done</span>
+                ${renderMath(meta)}<span class="learn-worked-done" data-worked-done="${esc(wk.id)}"${done ? '' : ' hidden'}> · Done</span>
               </span>
             </span>
             <span class="learn-row-action">
@@ -297,7 +297,7 @@ export function renderLearnWorld(container, params = {}) {
         art: '/art/crucible.jpg',
         artAlt: '',
         title: esc(world.world),
-        subtitle: `${esc(world.unit)} · ${esc(world.title)}${prog.liveTotal ? ` · ${prog.questsComplete}/${prog.liveTotal}` : ''}`,
+        subtitle: `${esc(world.unit)} · ${renderMath(world.title)}${prog.liveTotal ? ` · ${prog.questsComplete}/${prog.liveTotal}` : ''}`,
         actions: `
           ${practiceKey(world, 'btn-secondary learn-head-link')}
           <a href="#/learn" class="btn-secondary learn-head-link" style="text-decoration: none;">All Worlds</a>
@@ -363,7 +363,7 @@ function renderWalkHud(container, world, { openSite = null, controls = '' } = {}
         <div class="learn-walk-top">
           <div class="learn-walk-id">
             <span class="learn-walk-name">${esc(world.world)}</span>
-            <span class="learn-walk-topic">${esc(world.unit)} · ${esc(world.title)}</span>
+            <span class="learn-walk-topic">${esc(world.unit)} · ${renderMath(world.title)}</span>
           </div>
           <div class="learn-walk-top-right">
             <span class="learn-walk-count">${prog.questsComplete}/${total}</span>
@@ -391,7 +391,7 @@ function renderWalkHud(container, world, { openSite = null, controls = '' } = {}
         <div class="terminal-header learn-sites-head">
           <div class="learn-sites-title-block">
             <h2 id="learn-sites-popup-title" class="section-title learn-sites-heading">${esc(world.world)}</h2>
-            <span class="learn-sites-sub">${esc(world.unit)} · ${esc(world.title)}${world.beyondAp ? ' · Beyond AP' : ''}</span>
+            <span class="learn-sites-sub">${esc(world.unit)} · ${renderMath(world.title)}${world.beyondAp ? ' · Beyond AP' : ''}</span>
           </div>
           <div class="learn-sites-head-actions">
             ${total ? `<span class="learn-sites-count">${prog.questsComplete}/${total}</span>` : ''}

@@ -21,6 +21,7 @@
  */
 
 import { esc } from '../../ui/layout.js';
+import { renderMath } from '../../ui/math.js';
 import { activeBenchViewer, setEncounterSource } from './bench-host.js';
 import {
   COUNTER_DELAY_MS, planFoe, portraitSvg, newFight, afterMiss, afterWin
@@ -189,8 +190,8 @@ export class Encounter {
       return `
         <li class="lq-foe-one" data-foe="${esc(foe.id)}" data-pose="${esc(pose)}">
           ${portraitSvg(enc.species, pose, got)}
-          <span class="lq-foe-name">${esc(foe.label)}</span>
-          ${pack && got?.line ? `<span class="lq-foe-cap">${esc(got.line)}</span>` : ''}
+          <span class="lq-foe-name">${renderMath(foe.label)}</span>
+          ${pack && got?.line ? `<span class="lq-foe-cap">${renderMath(got.line)}</span>` : ''}
         </li>`;
     }).join('');
 
@@ -214,7 +215,7 @@ export class Encounter {
         </span>
       </div>
       <ul class="lq-foe-row">${foes}</ul>
-      <p class="lq-foe-line" role="status" aria-live="polite">${esc(this.line)}</p>
+      <p class="lq-foe-line" role="status" aria-live="polite">${renderMath(this.line)}</p>
     `;
   }
 

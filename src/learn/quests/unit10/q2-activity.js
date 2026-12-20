@@ -152,7 +152,15 @@ export const STAGES = [
       return {
         log: 'One solution coated both of the other strips.',
         title: 'Displacement',
-        body: `Both ${nm(most.got[0])} and ${nm(most.got[1])} were coated in the ${solutionOf(most.ion)}. The strip's atoms entered solution as ions while silver took their place: this is displacement.`
+        body: `Both ${nm(most.got[0])} and ${nm(most.got[1])} were coated in the ${solutionOf(most.ion)}. The strip's atoms entered solution as ions while silver took their place: this is displacement.`,
+        model: {
+          type: 'atoms',
+          items: [
+            { p: 47, n: 61, charge: 1, label: 'Ag⁺' },
+            { p: 47, n: 61, label: 'Ag' }
+          ],
+          caption: 'Left: a silver ion in the solution. Right: the same ion after taking one electron from the strip, now a silver atom on it.'
+        }
       };
     }
   },
@@ -269,7 +277,7 @@ export const STAGES = [
     check(state) {
       const t = state.table;
       const v = dialValue(t, 'pick');
-      if (v === 5) return { ok: false, notYet: true, msg: 'Choose what happened on the answer dial first.' };
+      if (v === 5) return { ok: false, notYet: true, msg: 'Choose what happened first.' };
       if (v === 2) return { ok: true };
       const res = triedIn({ fixtures: t.fixtures, pieces: t.pieces }, 'dip', bid(S4_METALS, 'zn'), 'cu');
       if (!res) return { ok: false, msg: `Dip the copper strip in the ${solutionOf('zn')} first.` };
@@ -375,7 +383,15 @@ export const STAGES = [
       return {
         log: 'The nails wired to more active metals stayed clean.',
         title: 'Sacrificial Anode',
-        body: `The nails wired to ${list(p.map(nm))} stayed clean: a more active partner gives up electrons instead of iron, acting as a sacrificial anode.`
+        body: `The nails wired to ${list(p.map(nm))} stayed clean: a more active partner gives up electrons instead of iron, so the partner is used up in its place. A metal that corrodes to protect another is a sacrificial anode.`,
+        model: {
+          type: 'atoms',
+          items: [
+            { p: 12, n: 12, label: 'Mg' },
+            { p: 12, n: 12, charge: 2, label: 'Mg²⁺' }
+          ],
+          caption: 'Left: a magnesium atom. Right: the atom after losing two electrons. The more active partner loses its electrons first, so the iron keeps its own.'
+        }
       };
     }
   },

@@ -11,7 +11,7 @@
 
 import { stage } from '../three/stage.js';
 import { pageHeader, esc } from '../ui/layout.js';
-import { renderMath } from '../ui/math.js';
+import { renderMath, stripMath } from '../ui/math.js';
 import { WORLDS } from '../learn/curriculum.js';
 import { worldStatus, worldProgress, isQuestComplete, nextQuest, currentWorld, trackProgress } from '../learn/progress.js';
 import { practiceKey, bindPracticeKeys } from './learn-world.js';
@@ -81,7 +81,7 @@ export function renderLearn(container) {
                   ${w.quests.map(q => {
                     const built = q.status === 'live';
                     const done = built && isQuestComplete(q);
-                    return `<span class="learn-pip ${done ? 'done' : built ? 'built' : ''}" title="${esc(q.title)}${q.beyondAp ? ' (Beyond AP)' : ''}"></span>`;
+                    return `<span class="learn-pip ${done ? 'done' : built ? 'built' : ''}" title="${esc(stripMath(q.title))}${q.beyondAp ? ' (Beyond AP)' : ''}"></span>`;
                   }).join('')}
                 </div>
                 <div class="eyebrow learn-world-count">

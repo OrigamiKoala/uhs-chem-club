@@ -180,7 +180,16 @@ export const STAGES = [
       return {
         log: 'The cell voltage came from the gap between two readings.',
         title: 'Cell Voltage',
-        body: `$E^\\circ_{\\text{cell}} = ${fmt(E('ag'), 2)} - (${fmt(E('mg'), 2)}) = ${fmt(want, 2)}\\text{ V}$. The higher reading is the cathode and the lower one is the anode.`
+        body: `$E^\\circ_{\\text{cell}} = ${fmt(E('ag'), 2)} - (${fmt(E('mg'), 2)}) = ${fmt(want, 2)}\\text{ V}$. The higher reading is the cathode and the lower one is the anode.`,
+        math: {
+          find: 'the voltage of a magnesium–silver cell',
+          key: [['E^\\circ_{\\text{cell}}', 'cell voltage, in V'], ['E^\\circ_{\\text{cathode}}', 'reading of the metal whose ions gain electrons'], ['E^\\circ_{\\text{anode}}', 'reading of the metal that loses electrons']],
+          steps: [
+            { tex: `E^\\circ_{\\text{Ag}} = \\hl{+${fmt(E('ag'), 2)}\\text{ V}}, \\qquad E^\\circ_{\\text{Mg}} = \\hl{${fmt(E('mg'), 2)}\\text{ V}}`, say: 'Read each metal\'s potential from the board.' },
+            { tex: 'E^\\circ_{\\text{cell}} = \\hl{E^\\circ_{\\text{cathode}} - E^\\circ_{\\text{anode}}}', say: 'The cell voltage is the gap between the two readings: the higher one minus the lower one.' },
+            { tex: `E^\\circ_{\\text{cell}} = ${fmt(E('ag'), 2)} - (${fmt(E('mg'), 2)}) = \\hl{${fmt(want, 2)}\\text{ V}}`, say: 'Subtracting a negative number adds its size, so the gap is the two sizes added together.' }
+          ]
+        }
       };
     }
   },
@@ -290,7 +299,7 @@ export const STAGES = [
     ],
     check(state) {
       const v = dialValue(state.table, 'pick');
-      if (v === 5) return { ok: false, notYet: true, msg: 'Choose an answer on the dial first.' };
+      if (v === 5) return { ok: false, notYet: true, msg: 'Choose an answer first.' };
       if (v === 1) return { ok: true };
       const r = rigRead({ fixtures: state.table.fixtures }, 'rig');
       if (r.rows.length < 2) return { ok: false, msg: 'Run the cell at both 1× and 2× settings so you can compare them.' };

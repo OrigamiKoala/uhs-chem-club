@@ -5,6 +5,7 @@
 import { session, levelProgress, levelTitle } from "../session.js";
 import { stage } from "../three/stage.js";
 import { esc } from "../ui/layout.js";
+import { stripMath } from "../ui/math-strip.js";
 import { TOTAL_STAGES, TOTAL_QUEST_XP } from "../quest3d/evaluator.js";
 import { tierManager } from "../three/tier.js";
 import { openCampaignStoryModal, openWorldStoryModal } from "../story/story-modal.js";
@@ -108,7 +109,7 @@ export function renderBridge(container) {
       const active = !done && resumeQuest && resumeQuest.id === q.id;
       return {
         cls: done ? "is-done" : active ? "is-active" : "",
-        title: `${q.title}${done ? " · Complete" : active ? " · Next" : ""}`
+        title: `${stripMath(q.title)}${done ? " · Complete" : active ? " · Next" : ""}`
       };
     });
     const learnHref = resumeWorld ? `#/learn/${esc(resumeWorld.id)}` : "#/learn";

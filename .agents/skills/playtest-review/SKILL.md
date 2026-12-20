@@ -7,9 +7,11 @@ description: Play an Avalon Learn world (or one quest, or the ship and its scree
 
 The owner audits Avalon by playing it: walking the world, opening every bench, reading every tour step,
 doing every stage with their own hands, watching every explainer and Vess debrief, and writing down each
-thing that made them stop. Their notes are in `docs/feedback.md`, `docs/feedback-11-01.md`,
-`docs/feedback-11-15.md`, `docs/feedback-11-18.md` and `docs/feedback-11-21.md`. This skill does the same
-job at the same depth so the owner's next audit finds less.
+thing that made them stop. Their open notes are the `docs/feedback-*.md` files in `docs/` (with their
+screenshots, `image-N.png`, beside them); finished ones are moved to `docs/archive/<date>/` (all audits
+up to 12-10 are in `docs/archive/2026-12-09/feedback/`, `docs/archive/2026-12-10/feedback-12-10-2/` and
+`docs/archive/2026-12-14/feedback-12-10-3/`). This skill does the same job at the same depth so the
+owner's next audit finds less.
 
 The standard is one sentence from the first audit: **figuring out the game must never be harder than
 learning the chemistry.** Any idiot should be able to play it. The audience is 12 to 17 and has never taken
@@ -100,11 +102,15 @@ and its Case Pin) is still checked in full.
 - **Every part of the quest counts.** Opening scene, question card, prompt, tour (every step, and its
   pointer animation), the bench itself, each instrument, hints, miss messages, reward card, explainer
   animation, Vess debrief, cutscenes, and the world and ship around them.
-- **Read the open feedback first.** Skim the latest `docs/feedback-*.md` and its plan in `docs/plans/`
-  for the area you are reviewing. Do not repeat a note that is already written down and still open; do
-  check that items marked done are actually fixed, and report any that are not as "still" items. Bench
-  layouts changed after some screenshots (see the warning in `docs/feedback-11-21.md`), so judge what is on
-  screen now.
+- **Read the open feedback first.** Skim the `docs/feedback-*.md` files in `docs/` and any plan in
+  `docs/plans/` for the area you are reviewing. Do not repeat a note that is already written down and
+  still open. Do check that archived notes for this world are actually fixed, and report any that are
+  not as "still" items: the owner's notes come back (z-fighting on the ship pad, "Watch first" cards,
+  rings round molecules, dials) and a returning defect is worth more than a new one. Bench layouts
+  change after screenshots are taken, so judge what is on screen now.
+- **Keep the console open.** Read `read_console_messages` (errors only) after every stage and after every
+  animation. Quote any error in the note for the stage where it appeared; the owner pastes them too
+  (a WebGPU `writeBuffer` error once made an animation undo itself).
 
 ## Setup
 
@@ -134,7 +140,11 @@ Do these in order and note as you go, not at the end.
    in `docs/feedback-11-21.md` is the model failure.)
 2. **Read the prompt before touching anything.** Can you say, in your own words, what you are being asked
    to find, and what the words in it mean? Every unfamiliar word, made-up name, or term used before it was
-   introduced is a note.
+   introduced is a note. Does the prompt hold every fact you need (a ratio such as "2 OH⁻ per
+   Ba(OH)₂", an assumption such as "it breaks apart completely")? A fact printed only somewhere on the
+   bench, or nowhere, is a note: it belongs in the prompt. Are the numbers friendly enough to see the
+   pattern (300 K and 600 K, not 293 K; K of 4 and 10)? Is it a reaction whose answer an earlier stage
+   already gave away?
 3. **Watch the tour, step by step.** For each step: does the text match what the pointer does? Does the
    pointer show the real gesture on the real object (not, say, dragging a sample into the answer tray when
    the text is about a lens)? Does the highlight cover the whole thing it is about? Is the order the order
@@ -147,34 +157,91 @@ Do these in order and note as you go, not at the end.
    glitching edges, 2D pictures showing under 3D ones, objects that do not look like what they are called.
    Is there an "Answer" label where the answer goes? Is anything on the bench (a colour, a label, a
    reading, a word like "unchanged") a giveaway?
+   **Count the words on the bench.** The owner's limit is about six words outside the prompt: one name
+   per object, numbers beside bars, nothing else. Every legend, descriptor, caption, "close-up" copy of a
+   display, second or third display showing the same thing, "Watch first" card, ring or circle round a
+   molecule, motion streak, dotted reference line, 3D projection under a bar, or coloured square nobody
+   explained is a note. Atoms carry their element on the sphere; no legend.
+   **Look at the molecules.** Molecules are always 3D ball-and-stick with real shapes (water bent the
+   right way, OH⁻ two joined spheres), big enough to read their labels, few enough to follow (about four
+   per window when one particle's move is the point), spaced so a moving particle is never hidden behind
+   another. The solution is neither clear glass nor opaque. Spheres mean atoms only, never "a mole" or "an
+   amount". Containers, burettes, jars and probes look like real lab glass, sit where they are used (the
+   pH probe points up into the tank, the burette hangs over the flask with its button on it), and are 3D
+   objects, not cards of jars.
 5. **Use every instrument.** Drag and click each piece. Does something visibly happen on the model, not
    only a number or tiny text? Can you pick a piece back up and move it elsewhere? Can you undo a mistake?
    Do dials drag smoothly? Does a meter ever move? Does a control get blocked by another piece? Could you
    reach the answer without this instrument (then it is busywork or useless)?
+   **Question every dial.** The owner dislikes dials as answer inputs: a pick among a few options should
+   be a direct choice (a choice beside Submit, clicking the object, yes/no), a number should be typed or
+   set with up/down arrows on each digit, and placing a card on the slot should itself be the answer.
+   Note any dial that only picks an option, any "Mark" dial, and any stage where you set a dial *and*
+   place a card. A dial is right only for a quantity you slide through and watch change live (it must
+   move smoothly over the whole range). A dispense button should pour while held, not in fixed steps.
+   **Is the gesture the chemistry?** Moving a proton should mean dragging it to the molecule until it
+   snaps on, not onto a holder; testing a vessel should mean setting the vessel on the plate.
+   **Watch each animation from start to end.** Nothing moves until you press Run or Heat (placing a card
+   must not start it, and the vessel stays empty until then). Products must not flash in before the
+   animation, molecules must not teleport, vanish, fall apart into loose atoms, or whizz around faster
+   than a liquid allows, a reaction must end, and the end state must stay (not revert). A gas rises as a
+   pale cloud with its molecules inside; a precipitate forms a lump, not a line or a colour-sorted heap.
 6. **Solve it honestly.** Commit your prediction where there is one. Before the right answer, submit one
    plausible wrong one and read the miss message: does it tell you why? Open the hints in order. Then
    solve. Note any stage where you had to guess, where the evidence did not decide it, where the stage
    repeats an earlier one, or where it asks you to do busywork that teaches nothing.
+   **Check the answer set itself.** Read every option: two options that say the same thing (or two
+   cards showing the same molecule) are a note. Check the accepted answer against the evidence; the owner
+   has found keys that were simply wrong. Check that each miss message uses the prompt's numbers (a miss
+   that says 1 kg when the prompt says 2 kg) and does not give the answer away. A predict stage must be
+   predictable from what came before, and must be about the stage right after it; otherwise it goes.
 7. **Watch the reward card and explainer to the end.** Is it an animation (no buttons to press)? Does it
    show one idea at a time, with no text or labels inside the animation unless they are needed (angles
    should be labelled)? Does it show the mechanism itself (a photon striking metal and an electron leaving,
    protons added and the atom shrinking)? Is it the same as an earlier explainer? Does it fit the window
    without scrolling? Is the motion slow enough to follow and count? Would 3D help here, or is a spinning
-   3D model getting in the way?
+   3D model getting in the way? Molecules in an explainer are 3D ball-and-stick, never plain spheres, and
+   comparisons keep the molecule count fixed (dilution: same acid molecules, more water). Does it end
+   cleanly, with no half-drawn shape left on screen?
+   **Is there a derivation where there should be one?** When a stage uses a formula or a shortcut
+   (pH + pOH = 14, a $K_a$ approximation, squaring K when coefficients double), the owner wants the math
+   worked step by step under the reward (`reward.math`) and, for rearrangements, an animation of the terms
+   moving (the coefficient floating up to become the exponent). Check that math reads as typeset LaTeX
+   with stacked fractions: a `÷`, a slashed fraction, raw `$...$`, odd exponents or unrendered `\ce` are
+   notes everywhere (bench, tour, reward, debrief).
 8. **Read the Vess debrief.** One idea at a time, little text, plain words, visuals where they help. Flag
    jargon, story asides that confuse, mentions of mysteries the student has not met, and statements that
-   overgeneralise ("atoms form three bonds").
+   overgeneralise ("atoms form three bonds"). The debrief should replay the quest's key animations, one
+   idea per slide, with no text inside the visuals.
 9. **After the quest, step back.** Did it explain *why*, not only *what*? Is something the quest needs
    never taught, or taught after it is used? Is a stage missing (an exception, a comparison, a
    prerequisite), or should two stages merge, swap or go? Do the predict stages sit right before the stage
    that tests them? Does the quest close the mystery it opened?
+   The owner's most frequent large notes are about this step:
+   - **A rule is stated but never shown.** A phenomenon stage must be followed by a stage that shows why
+     at the particle level. A tour or reward that *tells* a rule ("negative ΔG favours products") the
+     student could have discovered on a simple bench is a note.
+   - **A missing first step.** Before an equation is used, the student must have seen it (acid ionizing
+     in water, both with $\ce{H3O+}$ and with $\ce{H+}$, and the simplification named). A new constant
+     is tied back to the one it extends ("$K_a$ is K for this reaction"; the ICE table from Teeter). A
+     variable such as x gets its own stage before it is used. A worked, guided example comes before the
+     student does a procedure alone (balancing equations). An idea last seen several worlds ago gets a
+     refresher.
+   - **Wrong world.** An idea used before its home world (collisions before Quicklight, K before Teeter,
+     acids before Verdigris), or beyond the course (polymers), is a note. So is a quest that only works
+     after a later one (gas identification before the reactions it needs).
+   - **Scientifically wrong.** A distinction or stage that is false (molarity "counts formula units, not
+     ions") is a note to remove, not to reword.
 
 Also note anything wrong outside the bench as you pass it: the ship, the star map, doors, the navbar, the
 Practice screen, the glossary, NPCs, terrain textures, the lander on its pad, and whether the bench UI goes
-away when you leave the bench.
+away when you leave the bench. Read each world's opening scene and NPC lines for repetition (the same
+fact said twice) and for darkness, check corner buttons line up with each other, and check the health
+bar does not sit on the question.
 
 `references/lenses.md` lists what the owner has flagged before, grouped by kind, with examples. Read it
-before you start; it is the clearest picture of what the owner notices.
+before you start; it is the clearest picture of what the owner notices. Its last sections (dials, clutter,
+molecules, math, broken animations, scope) are the kinds the owner has flagged most since late November.
 
 ## Writing the feedback file
 
@@ -207,13 +274,19 @@ Rules for each note:
   When there is no obvious fix, say what the fix must achieve ("find a better way to show when each
   sample melts").
 - **Say when it applies more widely**: "Same for every bench in this quest" or "everywhere across the
-  Learn worlds". Do not repeat the same note on every stage.
+  Learn worlds". Do not repeat the same note on every stage. When the same defect shows on three or more
+  benches of a kit, write one "In general, for this kit across <world>" note naming them, as the owner
+  does.
+- **Give the replacement words** when the note is about wording: the owner writes the exact sentence they
+  want ("Just ask 'How do we separate the ions?'", "Say 'Nearly all ionized' and 'Partially ionized'").
+  Do the same, in plain standard English.
 - **One problem per note**, a few sentences at most. Plain words; the owner dislikes jargon in notes too.
 - **No praise, no summaries of what works, no severity scores.** The file is a to-do list. Close each world
   with "In general" notes about the whole quest or world if there are any.
-- If you saved screenshots (some browser setups can), put them in `docs/images/playtest-<date>/` and
-  embed them as the owner does. Otherwise the location line is enough; do not describe a screenshot you
-  did not take.
+- If you saved screenshots, put them in `docs/images/playtest-<date>/` and embed them as the owner does
+  (`![alt text](...)` at the start of the note). `node tools/bench-shots.mjs <outdir> <unit>/<quest>[:stages]`
+  saves stage screenshots headlessly when the browser pane cannot. Otherwise the location line is enough;
+  do not describe a screenshot you did not take.
 
 At the top, list what you played and what you did not check (3D Off, phone width, hint rungs skipped,
 stages skipped with `__lqStage`). Then report to the user: the file path, how many notes per world, and
@@ -222,5 +295,5 @@ the few notes that block play outright (a stage that cannot be passed, a control
 ## Depth to aim for
 
 The owner's audits run to roughly one note per stage plus several per quest on tours, explainers and
-debriefs: 40 to 80 notes for a world. If you finish a world with ten, you skimmed. Go back to the
+debriefs: 40 to 80 notes for a world (Teeter on 12-10 drew about 55, Verdigris on 12-16 about 45). If you finish a world with ten, you skimmed. Go back to the
 stages you passed fastest; those are usually where the answer was given away or the step was busywork.

@@ -60,7 +60,7 @@ export const STAGES = [
     id: 'p1-rate',
     title: 'Phase 1 · Tower Surge',
     prompt: 'What is the average rate of consumption between 5 s and 15 s?',
-    entry: { id: 'rate', label: 'Average rate (5–15 s)', unit: '$\\text{mol}/(\\text{L}\\cdot\\text{s})$' },
+    entry: { id: 'rate', label: 'Average rate (5–15 s)', unit: '$\\frac{\\text{mol}}{\\text{L}\\cdot\\text{s}}$' },
     widget,
     table: rateTable({
       fixtures: [
@@ -96,16 +96,16 @@ export const STAGES = [
     ],
     check(state) {
       const val = entryNumber(state.table, 'rate');
-      if (Number.isNaN(val)) return { ok: false, notYet: true, msg: 'Enter the average rate in $\\text{mol}/(\\text{L}\\cdot\\text{s})$.' };
+      if (Number.isNaN(val)) return { ok: false, notYet: true, msg: 'Enter the average rate in $\\frac{\\text{mol}}{\\text{L}\\cdot\\text{s}}$.' };
       if (Math.abs(val - 0.30) < 0.01) return { ok: false, msg: '$0.30\\text{ mol}/\\text{L}$ is the total drop, not divided by the 10 s interval.' };
       if (Math.abs(val - 0.02) < 0.002) return { ok: false, msg: 'Dividing by 15 s uses the clock reading instead of the 10 s span from 5 s to 15 s.' };
       if (Math.abs(val - p1.answer) > 0.002) return { ok: false, msg: 'Divide the concentration drop between 5 s and 15 s by the time elapsed.' };
       return { ok: true };
     },
     reward: {
-      log: 'Phase 1 surge rate $= 0.030\\text{ mol}/(\\text{L}\\cdot\\text{s})$.',
+      log: 'Phase 1 surge rate $= 0.030\\,\\frac{\\text{mol}}{\\text{L}\\cdot\\text{s}}$.',
       title: 'Surge Measured',
-      body: 'From 5 s to 15 s, concentration fell by $0.30\\text{ mol}/\\text{L}$ in 10 s, giving $0.030\\text{ mol}/(\\text{L}\\cdot\\text{s})$.'
+      body: 'From 5 s to 15 s, concentration fell by $0.30\\text{ mol}/\\text{L}$ in 10 s, giving $0.030\\,\\frac{\\text{mol}}{\\text{L}\\cdot\\text{s}}$.'
     }
   },
 

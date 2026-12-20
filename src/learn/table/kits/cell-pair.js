@@ -363,10 +363,8 @@ function paintPair(ctx, f, state, b) {
       ? `1 ${METALS[ca].symbol} (${fmt(METALS[ca].M, 1)} u) lands per ${METALS[an].symbol} (${fmt(METALS[an].M, 1)} u) lost.`
       : `Each ${METALS[an].symbol} that leaves sends ${METALS[an].n} e⁻ over.`;
     line(ctx, F, txt, 2, y, F.size(1.9, 6), { color: TEXT, weight: 700, maxW: f.size.w - 4, alt: [short] });
-    line(ctx, F, 'Slowed down and enlarged.', 2, y + 3.2, F.size(1.8, 6), { color: DIM, maxW: f.size.w - 4 });
     return;
   }
-  line(ctx, F, 'Slowed down and enlarged.', 2, y, F.size(1.8, 6), { color: DIM, maxW: f.size.w - 4 });
 }
 
 registerFixture('cellpair', { paint: paintPair, live: () => true, flat3d: true });

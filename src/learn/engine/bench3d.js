@@ -952,6 +952,19 @@ export class BenchViewer3D {
 
     const canvas = (typeof document !== 'undefined') ? document.getElementById('webgl-canvas') : null;
     this._pointerTarget = (this.inWorld && canvas) ? canvas : this.domElement;
+    // A FINGER DRAGS, IT DOES NOT PAN. Without `touch-action: none` on the element
+    // the press lands on, a phone browser (iOS Safari above all) reads the first few
+    // pixels of a drag as the start of a page pan and sends `pointercancel`: a tap
+    // still picks a piece up, but the drag dies as soon as the finger moves. Set on
+    // the glass and the bench's own element, never on the body, whose panels scroll.
+    this._touchActionSaved = [];
+    for (const el of new Set([canvas, this._pointerTarget, this.domElement])) {
+      const doc = typeof document !== 'undefined' ? document : null;
+      if (!el || !el.style || (doc && (el === doc.body || el === doc.documentElement))) continue;
+      this._touchActionSaved.push({ el, touchAction: el.style.touchAction, callout: el.style.webkitTouchCallout });
+      el.style.touchAction = 'none';
+      el.style.webkitTouchCallout = 'none';
+    }
     if (this._pointerTarget) {
       this._pointerTarget.addEventListener('pointerdown', this._onPointerDown);
       this._pointerTarget.addEventListener('wheel', this._onWheel, { passive: false });
@@ -1594,6 +1607,11 @@ export class BenchViewer3D {
     this.readingsSnap = null;
     this.keyGroups = [];
     this.onKeyPress = null;
+    for (const t of this._touchActionSaved || []) {
+      t.el.style.touchAction = t.touchAction || '';
+      t.el.style.webkitTouchCallout = t.callout || '';
+    }
+    this._touchActionSaved = [];
     if (this._pointerTarget) {
       this._pointerTarget.removeEventListener('pointerdown', this._onPointerDown);
       this._pointerTarget.removeEventListener('wheel', this._onWheel);

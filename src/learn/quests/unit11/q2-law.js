@@ -245,7 +245,7 @@ export const STAGES = [
     title: 'Finding $k$',
     briefing: {
       speaker: SPEAKER,
-      body: 'Plug any row from the log into the rate law to solve for $k$ (use the calculator if helpful). Its units, $\\text{L}^2/(\\text{mol}^2\\cdot\\text{s})$, make the rate come out in $\\text{mol}/(\\text{L}\\cdot\\text{s})$.',
+      body: 'Plug any row from the log into the rate law to solve for $k$ (use the calculator if helpful). Its units, $\\frac{\\text{L}^2}{\\text{mol}^2\\cdot\\text{s}}$, make the rate come out in $\\frac{\\text{mol}}{\\text{L}\\cdot\\text{s}}$.',
       worked: {
         find: '$k$ in another reaction, where one row gives $0.020 = k \\times 0.10 \\times 0.20^2$',
         steps: [
@@ -258,7 +258,7 @@ export const STAGES = [
       }
     },
     prompt: 'What is the rate constant $k$ for this reaction?',
-    entry: { id: 'k', label: 'Rate constant $k$', unit: '$\\text{L}^2/(\\text{mol}^2\\cdot\\text{s})$' },
+    entry: { id: 'k', label: 'Rate constant $k$', unit: '$\\frac{\\text{L}^2}{\\text{mol}^2\\cdot\\text{s}}$' },
     widget,
     table: rateTable({
       pieces: [],
@@ -287,19 +287,19 @@ export const STAGES = [
       if (Number.isNaN(val)) return { ok: false, notYet: true, msg: 'Type the value of $k$.' };
       if (Math.abs(val - K_NO) <= 0.05) return { ok: true };
       const r1 = val * 0.10 * 0.10 * 0.10;
-      return { ok: false, msg: `With $k = ${val}$, row 1 gives ${r1.toFixed(5)} $\\text{mol}/(\\text{L}\\cdot\\text{s})$, not 0.0020.` };
+      return { ok: false, msg: `With $k = ${val}$, row 1 gives ${r1.toFixed(5)} $\\frac{\\text{mol}}{\\text{L}\\cdot\\text{s}}$, not 0.0020.` };
     },
     reward: {
-      log: 'Rate constant $k = 2.0\\text{ L}^2/(\\text{mol}^2\\cdot\\text{s})$.',
+      log: 'Rate constant $k = 2.0\\,\\frac{\\text{L}^2}{\\text{mol}^2\\cdot\\text{s}}$.',
       title: 'Rate Constant $k$',
-      body: 'Row 1 gives $k = 2.0\\text{ L}^2/(\\text{mol}^2\\cdot\\text{s})$, and row 2 gives the exact same $k$.',
+      body: 'Row 1 gives $k = 2.0\\,\\frac{\\text{L}^2}{\\text{mol}^2\\cdot\\text{s}}$, and row 2 gives the exact same $k$.',
       math: {
         find: 'the rate constant $k$ from row 1 of the log',
         steps: [
           { tex: '\\text{rate} = k[\\ce{NO}]^2[\\ce{O2}]', say: 'Start from the rate law you found.' },
           { tex: '\\hl{0.0020} = k \\times \\hl{0.10}^2 \\times \\hl{0.10}', say: 'Put in row 1: the rate and both concentrations.' },
           { tex: '0.0020 = k \\times \\hl{0.0010}', say: 'Square, then multiply: $0.010 \\times 0.10 = 0.0010$.' },
-          { tex: 'k = \\frac{0.0020}{\\hl{0.0010}} = \\hl{2.0\\text{ L}^2/(\\text{mol}^2\\cdot\\text{s})}', say: 'Divide both sides by 0.0010 to get $k$ alone.' }
+          { tex: 'k = \\frac{0.0020}{\\hl{0.0010}} = \\hl{2.0\\,\\frac{\\text{L}^2}{\\text{mol}^2\\cdot\\text{s}}}', say: 'Divide both sides by 0.0010 to get $k$ alone.' }
         ]
       }
     }
@@ -314,7 +314,7 @@ export const STAGES = [
       body: 'Use the rate law at the top of the log with run 3\'s concentrations to predict its rate.'
     },
     prompt: 'What will the rate be in run 3?',
-    entry: { id: 'rate', label: 'Run 3 rate', unit: '$\\text{mol}/(\\text{L}\\cdot\\text{s})$' },
+    entry: { id: 'rate', label: 'Run 3 rate', unit: '$\\frac{\\text{mol}}{\\text{L}\\cdot\\text{s}}$' },
     widget,
     table: rateTable({
       pieces: [],
@@ -349,12 +349,12 @@ export const STAGES = [
       if (Math.abs(val - 0.018) <= 0.002) {
         return { ok: false, msg: '0.018 uses $[\\ce{O2}] = 0.10$ instead of 0.20.' };
       }
-      return { ok: false, msg: `${val} $\\text{mol}/(\\text{L}\\cdot\\text{s})$ does not match $2.0 \\times 0.30^2 \\times 0.20$.` };
+      return { ok: false, msg: `${val} $\\frac{\\text{mol}}{\\text{L}\\cdot\\text{s}}$ does not match $2.0 \\times 0.30^2 \\times 0.20$.` };
     },
     reward: {
-      log: 'Predicted run 3 rate $= 0.036\\text{ mol}/(\\text{L}\\cdot\\text{s})$.',
+      log: 'Predicted run 3 rate $= 0.036\\,\\frac{\\text{mol}}{\\text{L}\\cdot\\text{s}}$.',
       title: 'Predicting a Rate',
-      body: 'With $k = 2.0$, run 3 gives $0.036\\text{ mol}/(\\text{L}\\cdot\\text{s})$. A rate law lets you predict rates for runs you have not measured yet.'
+      body: 'With $k = 2.0$, run 3 gives $0.036\\,\\frac{\\text{mol}}{\\text{L}\\cdot\\text{s}}$. A rate law lets you predict rates for runs you have not measured yet.'
     }
   }
 ];

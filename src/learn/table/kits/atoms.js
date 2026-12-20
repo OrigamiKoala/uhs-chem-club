@@ -96,7 +96,12 @@ const TINT_OF = {
 const INK = { bone: '#2b2620', sand: '#2b2316', pale: '#1d1a16', iron: '#dcd6cc', rust: '#e8dccb' };
 
 /** The innermost shell holds two and every shell after it holds eight (the join bench's own rule). */
+// Silver is drawn with its real shells (2, 8, 18, 18, 1): filling the 8-electron third shell, as the caps below do for the lighter
+// metals, would leave its outer shell with 11 electrons and hide that silver loses just one.
+const REAL_SHELLS = { 47: [2, 8, 18, 18, 1] };
+
 export function shellsFor(z) {
+  if (REAL_SHELLS[z]) return REAL_SHELLS[z].slice();
   const caps = [2, 8, 8, 18];
   const out = [];
   let left = z;

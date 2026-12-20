@@ -10,6 +10,7 @@ import { stage } from '../three/stage.js';
 import { getWorld } from '../learn/curriculum.js';
 import { closeLineCard } from './npc-card.js';
 import { esc } from './layout.js';
+import { renderMath } from './math.js';
 
 let open = null;   // { root, mounted, onHash }
 
@@ -44,7 +45,7 @@ export async function openFieldCheck({ checkId, worldId, title, onPass }) {
       <button type="button" class="btn-secondary learn-host-back m-tap" data-leave>Leave</button>
       <div class="learn-host-id">
         <span class="eyebrow">${esc(world?.world || '')}</span>
-        <span class="learn-host-title">${esc(title)}</span>
+        <span class="learn-host-title">${renderMath(title)}</span>
       </div>
     </div>
     <div class="learn-quest-mount"></div>

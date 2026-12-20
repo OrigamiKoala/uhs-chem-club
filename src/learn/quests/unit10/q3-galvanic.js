@@ -65,7 +65,7 @@ const GUESS = {
   steady: 'A steady current',
   brief: 'A brief current that dies',
   none: 'No current at all',
-  thick: 'A steady current that grows'
+  thick: 'A current that grows stronger'
 };
 
 /* ---------------------------------------------------------------- what each stage puts on the table (inputs; every figure shown is the planner's) */
@@ -231,7 +231,7 @@ export const STAGES = [
     check(state) {
       const t = state.table;
       const a = Math.round(t.fixtures.scene.dials.m0.value); const b = Math.round(t.fixtures.scene.dials.m1.value);
-      if (!a || !b) return { ok: false, notYet: true, msg: 'Tap each strip on the Model to mark it.' };
+      if (!a || !b) return { ok: false, notYet: true, msg: 'Choose anode or cathode for each strip.' };
       const roles = sides(S4.left, S4.right);
       const want = { left: roles.left === 'anode' ? 1 : 2, right: roles.right === 'anode' ? 1 : 2 };
       if (a === want.left && b === want.right) return { ok: true };
@@ -248,7 +248,15 @@ export const STAGES = [
       return {
         log: 'Atoms left one strip as ions and ions joined the other as atoms.',
         title: 'Anode and Cathode',
-        body: `${A.name[0].toUpperCase()}${A.name.slice(1)} atoms left as ${A.ion} ions at the anode, while ${C.ion} ions plated as atoms at the cathode. A cell that runs on its own like this is a galvanic cell.`
+        body: `${A.name[0].toUpperCase()}${A.name.slice(1)} atoms left as ${A.ion} ions at the anode, while ${C.ion} ions plated as atoms at the cathode. A cell that runs on its own like this is a galvanic cell.`,
+        model: {
+          type: 'atoms',
+          items: [
+            { p: 29, n: 34, charge: 2, label: 'Cu²⁺' },
+            { p: 29, n: 34, label: 'Cu' }
+          ],
+          caption: 'Left: a copper(II) ion. Right: the same ion after taking two electrons at the cathode, now a copper atom.'
+        }
       };
     }
   },
@@ -340,7 +348,19 @@ export const STAGES = [
       return {
         log: 'The anode lost mass and the cathode gained mass.',
         title: 'Mass Follows the Atoms',
-        body: `The ${METALS[S6.right].symbol} strip gained ${fmt(dr, 2)} g while the ${METALS[S6.left].symbol} strip lost ${fmt(-dl, 2)} g (copper atoms are heavier than iron atoms). Atoms leave the anode and plate onto the cathode, so the cathode gains mass.`
+        body: `The ${METALS[S6.right].symbol} strip gained ${fmt(dr, 2)} g while the ${METALS[S6.left].symbol} strip lost ${fmt(-dl, 2)} g (copper atoms are heavier than iron atoms). Atoms leave the anode and plate onto the cathode, so the cathode gains mass.`,
+        math: (() => {
+          const L = METALS[S6.left]; const R = METALS[S6.right];
+          const mol = 1 / R.n; // moles of atoms moved by one mole of electrons
+          return {
+            find: `how much mass each strip changes for every 1 mol of electrons that flows`,
+            steps: [
+              { tex: `\\text{atoms moved} = \\frac{1\\text{ mol } \\ce{e-}}{${R.n}\\text{ electrons per atom}} = \\hl{${fmt(mol, 1)}\\text{ mol}}`, say: `Each atom moves ${R.n} electrons, so 1 mole of electrons moves half a mole of atoms off one strip and onto the other.` },
+              { tex: `\\text{gained by ${R.symbol}} = (${fmt(mol, 1)}\\text{ mol})(${fmt(R.M, 1)}\\text{ g/mol}) = \\hl{${fmt(mol * R.M, 1)}\\text{ g}}`, say: `Multiply the moles of ${R.name} atoms plated by the mass of one mole.` },
+              { tex: `\\text{lost by ${L.symbol}} = (${fmt(mol, 1)}\\text{ mol})(${fmt(L.M, 1)}\\text{ g/mol}) = \\hl{${fmt(mol * L.M, 1)}\\text{ g}}`, say: `The same number of ${L.name} atoms dissolves, at their own mass per mole.` }
+            ]
+          };
+        })()
       };
     }
   },
@@ -358,7 +378,7 @@ export const STAGES = [
       const at = [[24, 33], [50, 33], [76, 33], [102, 33], [37, 45], [63, 45], [89, 45]];
       return cellTable({
         pieces: order.map((k, i) => chip(`k${k}`, chips[k], { x: at[i][0], y: at[i][1] })),
-        fixtures: [plaqueFixture('plate', 'The zinc–copper cell', { x: 74, y: 14 }, ['Zinc strip in $\\ce{Zn^{2+}}$ solution, copper strip in $\\ce{Cu^{2+}}$ solution.', 'Use one bar | between a solid and its ions; two bars || for the salt bridge.'], { w: 138 })],
+        fixtures: [plaqueFixture('plate', 'The zinc–copper cell', { x: 74, y: 14 }, ['Zinc strip in $\\ce{Zn^{2+}}$ solution, copper strip in $\\ce{Cu^{2+}}$ solution.', 'Read it from anode to cathode.'], { w: 138 })],
         zones: { rail: { at: { x: 74, y: 78 }, size: { w: 138, h: 12 }, first: 'Left end', last: 'Right end', items: [], start: [], slots: 7 } }
       }, { w: 148, h: 92 });
     })(),

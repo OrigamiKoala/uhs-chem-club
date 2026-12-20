@@ -15,6 +15,7 @@ import { api } from '../api.js';
 import { stage } from '../three/stage.js';
 import { tierManager } from '../three/tier.js';
 import { esc } from '../ui/layout.js';
+import { renderMath } from '../ui/math.js';
 import { getWorld, getQuest, loadQuestModule, ARENAS } from '../learn/curriculum.js';
 import {
   isWorldOpen, isQuestOpen, isQuestComplete, questProgress,
@@ -72,7 +73,7 @@ function shell({ world, quest, body, inWorld, overWorld }) {
         <a href="#/learn/${esc(world.id)}" class="btn-secondary learn-host-back m-tap" style="text-decoration: none;">Leave Bench</a>
         <div class="learn-host-id">
           <span class="eyebrow">${esc(world.world)} · ${esc(world.unit)}</span>
-          <span class="learn-host-title">${esc(quest.title)}</span>
+          <span class="learn-host-title">${renderMath(quest.title)}</span>
           ${(quest.beyondAp || world.beyondAp) ? '<span class="tag tag-dim" style="font-size: var(--fs-label); padding: 1px 5px; margin-left: 0.5rem;">Beyond AP</span>' : ''}
         </div>
       </div>
@@ -85,8 +86,8 @@ function shell({ world, quest, body, inWorld, overWorld }) {
 function buildPlate(world, quest) {
   return `
     <section class="glass-panel learn-build-plate">
-      <h2 class="section-title">${esc(quest.title)}</h2>
-      <p class="page-sub">${esc(quest.line)}</p>
+      <h2 class="section-title">${renderMath(quest.title)}</h2>
+      <p class="page-sub">${renderMath(quest.line)}</p>
       <div class="learn-build-note">
         <span>Coming soon.</span>
       </div>
@@ -257,7 +258,7 @@ export function renderLearnQuest(container, params = {}) {
         const [wid, qid] = String(key).split('/');
         const w = getWorld(wid);
         const q = w && getQuest(wid, qid);
-        return q ? `<a href="#/learn/${esc(wid)}/${esc(qid)}">${esc(w.world)} &middot; ${esc(q.title)}</a>` : '';
+        return q ? `<a href="#/learn/${esc(wid)}/${esc(qid)}">${esc(w.world)} &middot; ${renderMath(q.title)}</a>` : '';
       })
       .filter(Boolean);
     if (builds.length) {

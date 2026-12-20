@@ -265,7 +265,15 @@ export const STAGES = [
       return {
         log: 'The cell voltage came from the gap between two readings.',
         title: 'A Gap Again',
-        body: `Silver read ${voltText(METALS.ag.E0)} V and iron ${voltText(METALS.fe.E0)} V, so $E^\\circ_{\\text{cell}} = ${voltText(METALS.ag.E0)} - (${voltText(METALS.fe.E0)}) = ${fmt(P3_WANT, 2)}\\text{ V}$. Silver took the electrons and iron gave them.`
+        body: `Silver read ${voltText(METALS.ag.E0)} V and iron ${voltText(METALS.fe.E0)} V, so $E^\\circ_{\\text{cell}} = ${voltText(METALS.ag.E0)} - (${voltText(METALS.fe.E0)}) = ${fmt(P3_WANT, 2)}\\text{ V}$. Silver took the electrons and iron gave them.`,
+        math: {
+          find: 'the voltage of an iron–silver cell',
+          steps: [
+            { tex: `E^\\circ_{\\text{Ag}} = \\hl{+${voltText(METALS.ag.E0)}\\text{ V}}, \\qquad E^\\circ_{\\text{Fe}} = \\hl{${voltText(METALS.fe.E0)}\\text{ V}}`, say: 'Read each metal\'s potential from the board.' },
+            { tex: 'E^\\circ_{\\text{cell}} = \\hl{E^\\circ_{\\text{cathode}} - E^\\circ_{\\text{anode}}}', say: 'The higher reading is the cathode; the lower one is the anode.' },
+            { tex: `E^\\circ_{\\text{cell}} = ${voltText(METALS.ag.E0)} - (${voltText(METALS.fe.E0)}) = \\hl{${fmt(P3_WANT, 2)}\\text{ V}}`, say: 'Subtract the lower reading from the higher one.' }
+          ]
+        }
       };
     }
   },
@@ -361,7 +369,17 @@ export const STAGES = [
       return {
         log: 'The plated copper mass followed the charge, the electrons per atom, and copper\'s molar mass.',
         title: 'The Mass Follows the Charge',
-        body: `$${fmt(P5.I, 2)}\\text{ A} \\times ${t}\\text{ s} = ${fmt(q, 0)}\\text{ C}$ ($${fmt(mol, 4)}\\text{ mol }\\ce{e-}$). At $2\\text{ }\\ce{e-}$ per copper atom, that plates $${fmt(mol / 2, 4)}\\text{ mol} \\times 63.5\\text{ g}/\\text{mol} = ${fmt(faradayMass(P5.I, t, 'cu'), 2)}\\text{ g}$ of pure copper.`
+        body: `$${fmt(P5.I, 2)}\\text{ A} \\times ${t}\\text{ s} = ${fmt(q, 0)}\\text{ C}$ ($${fmt(mol, 4)}\\text{ mol }\\ce{e-}$). At $2\\text{ }\\ce{e-}$ per copper atom, that plates $${fmt(mol / 2, 4)}\\text{ mol} \\times 63.5\\text{ g}/\\text{mol} = ${fmt(faradayMass(P5.I, t, 'cu'), 2)}\\text{ g}$ of pure copper.`,
+        math: {
+          find: `the grams of copper plated by ${fmt(P5.I, 2)} A for ${fmt(P5.minutes, 1)} minutes`,
+          steps: [
+            { tex: `t = (${fmt(P5.minutes, 1)}\\text{ min})(60\\text{ s/min}) = \\hl{${t}\\text{ s}}`, say: 'Amperes count coulombs each second, so the time must be in seconds.' },
+            { tex: `q = I \\times t = (\\hl{${fmt(P5.I, 2)}\\text{ A}})(\\hl{${t}\\text{ s}}) = \\hl{${fmt(q, 0)}\\text{ C}}`, say: 'Current times time is the charge that flowed.' },
+            { tex: `\\text{mol } e^- = \\frac{\\hl{${fmt(q, 0)}}}{\\hl{96{,}485}} = \\hl{${fmt(mol, 4)}\\text{ mol}}`, say: 'Divide by the coulombs in one mole of electrons.' },
+            { tex: `\\text{mol Cu} = \\frac{${fmt(mol, 4)}}{\\hl{2}} = \\hl{${fmt(mol / 2, 4)}\\text{ mol}}`, say: 'Each copper ion takes 2 electrons, so there are half as many copper atoms.' },
+            { tex: `\\text{mass} = (\\hl{${fmt(mol / 2, 4)}\\text{ mol}})(\\hl{63.5\\text{ g/mol}}) = \\hl{${fmt(faradayMass(P5.I, t, 'cu'), 2)}\\text{ g}}`, say: 'Turn moles into grams with copper\'s molar mass.' }
+          ]
+        }
       };
     }
   }

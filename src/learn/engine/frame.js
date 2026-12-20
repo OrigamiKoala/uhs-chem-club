@@ -125,12 +125,15 @@ function compactBins(root) {
     const ids = new Map();
     rows[0].querySelectorAll('.lq-bin-key').forEach(key => {
       const bin = key.dataset.bin;
-      const label = key.querySelector('.lq-bin-label')?.textContent.trim();
-      const note = key.querySelector('.lq-bin-note')?.textContent.trim();
-      if (!bin || !label || !note || ids.has(bin)) return;
+      // The quest's own rendered markup is copied, not its text: a label or note holding a formula keeps its KaTeX.
+      const labelEl = key.querySelector('.lq-bin-label');
+      const noteEl = key.querySelector('.lq-bin-note');
+      const label = labelEl?.innerHTML.trim();
+      const note = noteEl?.innerHTML.trim();
+      if (!bin || !labelEl?.textContent.trim() || !noteEl?.textContent.trim() || ids.has(bin)) return;
       const id = `lq-bin-legend-${++legendSeq}`;
       ids.set(bin, id);
-      lines.push(`<div class="lq-bin-legend-line" id="${id}"><dt>${esc(label)}</dt><dd>${esc(note)}</dd></div>`);
+      lines.push(`<div class="lq-bin-legend-line" id="${id}"><dt>${label}</dt><dd>${note}</dd></div>`);
     });
     if (!lines.length) return;
     list.insertAdjacentHTML('beforebegin', `<dl class="lq-bin-legend">${lines.join('')}</dl>`);
@@ -218,10 +221,13 @@ export const PANEL_LAYOUT = {
 };
 
 /** At most `n` sentences of `text`; a briefing is a line or two, never a manual. */
-function clampSentences(text, n) {
+export function clampSentences(text, n) {
   // A sentence ends at a stop followed by a space: the point in "1.5 L" or "8.31" does not end one.
-  const parts = String(text || '').trim().split(/(?<=[.!?]["')\]]*)\s+/);
-  return parts.slice(0, n).join(' ').trim();
+  // Math (`$...$`) is set aside first, so a stop inside a formula never cuts it in half.
+  const held = [];
+  const plain = String(text || '').trim().replace(/\$\$[\s\S]+?\$\$|\$[^$]+\$/g, m => `\u0000${held.push(m) - 1}\u0000`);
+  const parts = plain.split(/(?<=[.!?]["')\]]*)\s+/);
+  return parts.slice(0, n).join(' ').trim().replace(/\u0000(\d+)\u0000/g, (_, i) => held[Number(i)]);
 }
 
 export class LearnFrame {
@@ -1031,11 +1037,10 @@ export class LearnFrame {
     nameSteppers(this.el.widget);
   }
   setReadout(html) {
+    // A reading is a line or two: the caller clamps the text BEFORE rendering it
+    // (`stagerunner.js` `readout`). Clamping here would rebuild each line from its
+    // textContent and throw the rendered formulas away.
     this.el.readout.innerHTML = html;
-    // A reading is a line or two; the card as a whole stays within four sentences.
-    this.el.readout.querySelectorAll('.lq-readout-line').forEach(p => {
-      p.textContent = clampSentences(p.textContent, 2);
-    });
   }
 
   setCommitEnabled(on) {
@@ -1261,7 +1266,7 @@ export class LearnFrame {
   hintTermButton(text) {
     const g = glossaryFor(this.currentQuestId());
     const t = g?.terms.find(x => x.re.test(text));
-    return t ? ` <button type="button" class="btn-chip" data-act="glossary" data-term="${esc(t.id)}">Glossary: ${esc(t.term)}</button>` : '';
+    return t ? ` <button type="button" class="btn-chip" data-act="glossary" data-term="${esc(t.id)}">Glossary: ${renderMath(t.term)}</button>` : '';
   }
 
   /**
@@ -1751,7 +1756,7 @@ export class LearnFrame {
         <h2 id="lq-primer-title" class="section-title">Primer</h2>
         <button type="button" class="btn-chip" data-lq-close aria-label="Close dialog">Close</button>
       </div>
-      <div class="lq-primers">${list.map((p, k) => `<section data-primer="${k}"><h3>${esc(p.title)}</h3>${p.html}</section>`).join('')}</div>
+      <div class="lq-primers">${list.map((p, k) => `<section data-primer="${k}"><h3>${renderMath(p.title)}</h3>${p.html}</section>`).join('')}</div>
     `, { labelledBy: 'lq-primer-title' });
     list.forEach((p, k) => { const root = document.querySelector(`[data-primer="${k}"]`); if (root) p.wire(root); });
     document.querySelectorAll('[data-lq-close]').forEach(btn => btn.addEventListener('click', () => closeModal()));

@@ -51,7 +51,7 @@ export function renderFieldManualModal(sessionState = {}, activeFilter = 'all') 
               <div class="field-manual-term-card unearned">
                 <div style="display: flex; justify-content: space-between; margin-bottom: 0.4rem;">
                   <span class="term-blank"></span>
-                  <span class="tag" style="font-size: var(--fs-label);">${esc(t.stageLabel)}</span>
+                  <span class="tag" style="font-size: var(--fs-label);">${renderMath(t.stageLabel)}</span>
                 </div>
                 <div style="font-family: var(--font-mono); font-size: var(--fs-caption); color: var(--text-muted); font-style: italic;">
                   Complete this stage to unlock.
@@ -66,7 +66,7 @@ export function renderFieldManualModal(sessionState = {}, activeFilter = 'all') 
                 <span style="font-family: var(--font-display); font-size: var(--fs-body-sm); font-weight: 700; color: var(--accent-amber); letter-spacing: 0.08em; text-transform: uppercase;">
                   ${renderMath(t.term)}
                 </span>
-                <span class="tag live" style="font-size: var(--fs-label);">${esc(t.stageLabel)}</span>
+                <span class="tag live" style="font-size: var(--fs-label);">${renderMath(t.stageLabel)}</span>
               </div>
               <div style="font-family: var(--font-mono); font-size: var(--fs-caption); font-weight: 600; color: var(--text-bright); margin-bottom: 0.3rem;">
                 ${renderMath(t.title)}

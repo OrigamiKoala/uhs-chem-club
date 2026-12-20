@@ -64,8 +64,6 @@ const rateCount = {
       if (rank[k] < made) disc(ctx, x, y, 8.5, '#e59b24');
       else disc(ctx, x, y, 8.5, '#6b625a');
     }
-    disc(ctx, bx + 18, by + bh + 26, 7, '#e59b24');
-    label(ctx, '= 0.01 mol of product', bx + 32, by + bh + 27, { size: 15, align: 'left' });
     readout(ctx, 490, 96, `t = ${tSec.toFixed(1)} s`, { size: 22 });
     readout(ctx, 490, 156, `${(made * 0.01).toFixed(2)} mol/L`, { size: 22, color: C.amber, edge: C.amber });
     // One cell per second, lit as each second's 0.05 mol/L arrives.
@@ -74,8 +72,7 @@ const rateCount = {
       ctx.fillStyle = done ? 'rgba(229,155,36,0.55)' : '#100f0c'; ctx.fillRect(x, 200, 20, 20);
       ctx.strokeStyle = C.steel; ctx.lineWidth = 1; ctx.strokeRect(x + 0.5, 200.5, 19, 19);
     }
-    label(ctx, '+0.05 mol/L each second', 490, 238, { size: 15 });
-    alpha(ctx, ph(p, 0.9, 1), () => readout(ctx, 490, 280, '0.05 mol/(L·s)', { size: 22, color: C.amber, edge: C.amber }));
+    alpha(ctx, ph(p, 0.9, 1), () => readout(ctx, 490, 270, '+0.05 mol/L each second', { size: 20, color: C.amber, edge: C.amber }));
   }
 };
 

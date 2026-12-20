@@ -34,7 +34,7 @@
  * Its `choice` mirrors the prediction token, so a prediction is still a choice.
  */
 
-import { LearnFrame, toolNotes } from './frame.js';
+import { LearnFrame, toolNotes, clampSentences } from './frame.js';
 import { resolveEncounter } from './foes.js';
 import { dialMarkup, bindDial, paintDial } from './dial.js';
 import { railMarkup, bindRail } from './railview.js';
@@ -342,7 +342,7 @@ export function createRunner(container, ctx, cfg) {
       frame.setReadout(`
         <div class="lq-readout-card lq-readout-idle">
           <div class="lq-readout-head">${renderMath(opts.idleHead || 'Bench // standby')}</div>
-          <p class="lq-readout-line">${renderMath(opts.idle || '')}</p>
+          <p class="lq-readout-line">${renderMath(clampSentences(opts.idle || '', 2))}</p>
         </div>
       `);
       return;
@@ -351,7 +351,7 @@ export function createRunner(container, ctx, cfg) {
       <div class="lq-readout-card">
         <div class="lq-readout-head">${renderMath(head)}</div>
         ${opts.code ? `<div class="lq-readout-code">${renderMath(opts.code)}</div>` : ''}
-        <p class="lq-readout-line">${renderMath(body)}</p>
+        <p class="lq-readout-line">${renderMath(clampSentences(body, 2))}</p>
       </div>
     `);
   }
@@ -374,7 +374,7 @@ export function createRunner(container, ctx, cfg) {
       const show = v => (w.type === 'decimal' ? roundTo(v, step).toFixed(Math.max(0, (String(step).split('.')[1] || '').length)) : String(v));
       frame.setWidget(`
         <div class="lq-answer">
-          <span class="form-label">${esc(w.label)}</span>
+          <span class="form-label">${renderMath(w.label)}</span>
           <div class="lq-number">
             <button type="button" class="btn-secondary quest-btn-sm" data-num="-1" aria-label="Lower">&minus;</button>
             <span class="lq-number-value" aria-live="polite">${show(state[key])}</span>

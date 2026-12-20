@@ -35,7 +35,7 @@ const glass = drivenDress({
     const species = speciesOf(f);
     const wet = inWater(f);
     return found.map(w => ({
-      ...w, view: 'top', shape: 'tank', height: Math.min(10, w.h * 0.6), sealed: !wet, liquid: wet ? { level: 0.85 } : null,
+      ...w, view: 'top', shape: 'tank', height: Math.min(5, w.h * 0.3), sealed: !wet, liquid: wet ? { level: 0.85 } : null,
       species, rings: true, spin: d => (String(d.color).toLowerCase() === SOLID_COL ? 0 : wet ? 0.6 : 1.8),
       // The solid's particles (a lump or a powder) rest on the vessel's floor.
       floorDots: d => String(d.color).toLowerCase() === SOLID_COL

@@ -125,7 +125,6 @@ const ENTRIES = [
   { unit: 'unit03', quest: 'q2-lattice', stage: 4, piece: 'w4', skin: 'unit03', script: [{ place: { piece: 'w4', to: 'free:49,26' } }, { setDial: { fixture: 'hp', dial: 'heat', value: 2000 } }] },
   // Brinewire "why" pass (2026-12-09): the strip's surface, charge in the beakers, both surfaces with forward and reverse, the electron
   // ladder, electrons counted against atoms, the four reactions, permanganate taken apart (`docs/teaching-pass/brinewire-why-audit.md`).
-  { unit: 'unit10', quest: 'q1-halves', stage: 1, fixture: 'close', later: 3 },
   { unit: 'unit10', quest: 'q1-halves', stage: 3, fixture: 'close', later: 3 },
   { unit: 'unit10', quest: 'q1-halves', stage: 5, fixture: 'close', later: 3 },
   { unit: 'unit10', quest: 'q1-halves', stage: 6, fixture: 'close', later: 3 },

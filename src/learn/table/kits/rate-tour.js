@@ -36,7 +36,7 @@ const FIXTURES = {
     dials: false,
     text: (f) => {
       const s = f.props?.scene;
-      if (s === 'rates') return 'The vertical axis shows how much product has formed and the horizontal axis shows time. Then choose your prediction.';
+      if (s === 'rates') return 'This curve is one reaction making product. Picture a faster reaction that makes the same total amount, then choose your prediction.';
       if (s === 'collide') return 'Watch the reactant particles bumping inside the chamber, then choose your prediction.';
       if (s === 'catalyst') return 'Compare the vessel with no dust to the one with yellow dust rings, then choose your prediction.';
       return 'Watch the preview, then choose your prediction.';

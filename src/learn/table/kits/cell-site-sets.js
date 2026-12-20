@@ -1,7 +1,7 @@
 /**
  * kits/cell-site-sets.js — the sites of each stage whose answer is given to the particles (`cell-sites.js` says what a site is).
  *   ledger   electron slots either side of a metal strip, and atom copies on it: the two half-reaction cards are set by tapping them
- *   q1marks  the four kinds of particle of a displacement: tap to read the oxidation number before and after, tap again to mark a change
+ *   q1marks  the four kinds of particle of a displacement, each showing its oxidation number before and after: one tap marks a change
  *   nails    one iron nail per beaker: tap the nails that stay clean
  */
 import { SPECIES } from '../../engine/celldata.js';
@@ -15,15 +15,16 @@ const val = (state, fid, dial) => Math.round(state.fixtures[fid]?.dials?.[dial]?
 siteSets.ledger = (state, scene) => {
   const [donor, acceptor] = ledgerOrder(state, scene.props.watch);
   const out = [];
-  [[donor, 0.24], [acceptor, 0.76]].forEach(([fid, sx]) => {
+  [[donor, 0.25], [acceptor, 0.75]].forEach(([fid, sx]) => {
     const f = state.fixtures[fid];
     if (!f) return;
     const free = f.props.free || [];
     const left = free.find(c => c.kind === 'e' && c.side === 'left'); const right = free.find(c => c.kind === 'e' && c.side === 'right');
     if (left && right) {
-      [[left, -0.16, 'in'], [right, 0.04, 'out']].forEach(([c, dx, word]) => {
+      const step = left.max > 4 ? 0.04 : 0.06;
+      [[left, -(0.04 + (left.max - 1) * step), 'in'], [right, 0.04, 'out']].forEach(([c, dx, word]) => {
         const cur = val(state, fid, c.dial);
-        for (let j = 0; j < c.max; j++) out.push({ id: `${fid}:${c.side}:${j}`, x: sx + dx + j * 0.04, y: 0.41, r: 0.016, on: cur > j, label: '−', color: AMBER, act: { type: 'count', fixture: fid, dial: c.dial, index: j } });
+        for (let j = 0; j < c.max; j++) out.push({ id: `${fid}:${c.side}:${j}`, x: sx + dx + j * step, y: 0.41, r: 0.016, on: cur > j, label: '−', color: AMBER, act: { type: 'count', fixture: fid, dial: c.dial, index: j } });
         out.push({ id: `${fid}:${c.side}:t`, x: sx + dx + 0.06, y: 0.465, r: 0, text: word });
       });
     }
@@ -42,8 +43,8 @@ const MARK_PARTS = [['zinc', 'Zn'], ['copper', 'Cu²⁺'], ['sulfur', 'S'], ['ox
 siteSets.q1marks = (state, scene) => MARK_PARTS.map(([card, sym], i) => {
   const v = val(state, scene.id, `m${i}`);
   const r = cardReading(card);
-  const tag = v === 2 ? `${oxText(r.before)}→${oxText(r.after)} CHANGED` : v === 1 ? `${oxText(r.before)}→${oxText(r.after)} (same)` : 'tap to read';
-  return { id: `m${i}`, x: 0.12 + i * 0.25, y: 0.42, r: 0.036, on: v >= 1, label: sym, color: v === 2 ? AMBER : GREY, read: tag, ring: v === 2, act: { type: 'cycle', fixture: scene.id, dial: `m${i}`, n: 3 } };
+  const tag = `${oxText(r.before)}→${oxText(r.after)}${v ? ' CHANGED' : ''}`;
+  return { id: `m${i}`, x: 0.12 + i * 0.25, y: 0.42, r: 0.036, on: v >= 1, label: sym, color: v ? AMBER : GREY, read: tag, ring: Boolean(v), act: { type: 'cycle', fixture: scene.id, dial: `m${i}`, n: 2 } };
 });
 export const MARK_CARDS = MARK_PARTS.map(([c]) => c);
 
@@ -70,11 +71,11 @@ siteSets.sides = (state, scene) => {
   return xs.map((x, i) => ({ id: `side${i}`, x, y: 0.43, r: 0.032, on: cur === map[i], label: labels[i] || '', color: AMBER, read: cur === map[i] ? 'chosen' : 'tap', ring: cur === map[i], act: { type: 'pick', fixture: sel, dial, value: map[i] } }));
 };
 
-/** Two strips, each tapped until it says whether atoms leave it or join it. */
-siteSets.marks2 = (state, scene) => [0, 1].map(i => {
+/** Two strips, each given its role by tapping "Anode" or "Cathode" beside it (dial 1 = anode, 2 = cathode). */
+siteSets.marks2 = (state, scene) => [0, 1].flatMap(i => [1, 2].map(k => {
   const v = val(state, scene.id, `m${i}`);
-  return { id: `m${i}`, x: i ? 0.76 : 0.24, y: 0.43, r: 0.032, on: v > 0, label: i ? 'Right' : 'Left', color: v === 1 ? AMBER : '#6aa3b8', read: v === 1 ? 'anode (leave)' : v === 2 ? 'cathode (join)' : '1× anode · 2× cathode', ring: v > 0, act: { type: 'cycle', fixture: scene.id, dial: `m${i}`, n: 3 } };
-});
+  return { id: `m${i}${k}`, x: (i ? 0.76 : 0.24) + (k === 1 ? -0.11 : 0.11), y: 0.43, r: 0.034, on: v === k, label: k === 1 ? 'Anode' : 'Cathode', color: AMBER, ring: v === k, read: v === k ? 'chosen' : '', act: { type: 'pick', fixture: scene.id, dial: `m${i}`, value: k } };
+}));
 
 /** `q1-halves` stage 5: the strip metal or the ion of each beaker, tapped for the one that gives up electrons. */
 siteSets.q1gives = (state, scene) => {

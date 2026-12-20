@@ -9,7 +9,7 @@
 
 import { showModal, closeModal } from './modal.js';
 import { createTransmissionElement } from './transmission.js';
-import { esc } from './layout.js';
+import { renderMath } from './math.js';
 
 export function showCaseOpen({ mystery, title = '' }) {
   return new Promise(resolve => {
@@ -19,7 +19,7 @@ export function showCaseOpen({ mystery, title = '' }) {
     const modal = showModal(`
       <div class="quest-modal-head lq-modal-head">
         <div>
-          ${title ? `<div class="eyebrow lit">${esc(title)}</div>` : ''}
+          ${title ? `<div class="eyebrow lit">${renderMath(title)}</div>` : ''}
           <h2 id="case-open-title" class="section-title">The question</h2>
         </div>
       </div>

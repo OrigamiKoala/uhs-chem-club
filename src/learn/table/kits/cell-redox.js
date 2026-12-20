@@ -88,7 +88,6 @@ function paintBeaker(ctx, f, state, b) {
       put(ctx, SPECIES[q.id].text, cx, cy, F.size(2.1, 6.2), { color: q.kind === 'atom' ? '#16140f' : q.kind === 'ion' ? TEXT : DUST, weight: 700, maxW: r * 1.9 });
     }
   }
-  put(ctx, 'Solid discs are atoms, rings are ions.', F.x(f.size.w / 2), F.y(f.size.h - 3.4), F.size(2.2, 6.2), { color: DUST });
 }
 
 /** Low glass dishes round the two windows at `3D On`. */

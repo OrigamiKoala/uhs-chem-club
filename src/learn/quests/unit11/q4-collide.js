@@ -506,7 +506,7 @@ export const STAGES = [
     beyondAp: true,
     briefing: {
       speaker: SPEAKER,
-      body: 'Plotting $\\ln k$ against $\\frac{1}{T}$ gives a straight line with slope $-\\frac{E_a}{R}$, where $R = 8.314\\text{ J}/(\\text{mol}\\cdot\\text{K})$. Divide $\\text{J}/\\text{mol}$ by 1000 to get $\\text{kJ}/\\text{mol}$.',
+      body: 'Plotting $\\ln k$ against $\\frac{1}{T}$ gives a straight line with slope $-\\frac{E_a}{R}$, where $R = 8.314\\,\\frac{\\text{J}}{\\text{mol}\\cdot\\text{K}}$. Divide $\\text{J}/\\text{mol}$ by 1000 to get $\\text{kJ}/\\text{mol}$.',
       worked: {
         find: '$E_a$ of another reaction, whose Arrhenius plot has a slope of $-6000\\text{ K}$',
         key: EA_KEY,

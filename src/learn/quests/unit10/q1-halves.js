@@ -92,14 +92,13 @@ export const STAGES = [
     title: 'Before and After',
     briefing: {
       speaker: SPEAKER,
-      see: 'redox-transfer',
-      parts: [{ title: 'Electrons Move', see: 'redox-transfer', body: 'When zinc meets copper ions, electrons move from the zinc atoms to the copper ions.' }, { title: 'Oxidation Number', body: 'An oxidation number tracks the electrons an atom has lost (+) or gained (−): a neutral atom is 0, and a one-atom ion equals its charge. Copper(II) is $\\ce{Cu^{2+}}$, so +2.' }],
+      parts: [{ title: 'Zinc in Copper Sulfate', body: 'A zinc strip is placed in a solution of copper(II) sulfate, which holds copper ions $\\ce{Cu^{2+}}$ and sulfate ions $\\ce{SO4^{2-}}$.' }, { title: 'Oxidation Number', body: 'An oxidation number tracks the electrons an atom has lost (+) or gained (−): a neutral atom is 0, and a one-atom ion equals its charge. Copper(II) is $\\ce{Cu^{2+}}$, so +2.' }],
       body: 'An oxidation number tracks the electrons an atom has lost (+) or gained (−): a neutral atom is 0, and a one-atom ion equals its charge.'
     },
     prompt: 'Which particles ($\\ce{Zn}$, $\\ce{Cu^{2+}}$, $\\ce{S}$, $\\ce{O}$) change oxidation number in this reaction?',
     widget,
-    // The answer is given to the particles: each of the four kinds in the beaker is tapped to read its oxidation number before and after
-    // (a grey sphere), and tapped again to mark a change (amber). The marks are hidden dials of the model (`own`, below).
+    // The answer is given to the particles: each of the four kinds in the beaker always shows its oxidation number before and after, and one
+    // tap marks it as changed (amber). The marks are hidden dials of the model (`own`, below).
     table: cellTable({
       fixtures: [beakerFixture('beaker', { x: 57, y: 31 }, 'zncu', { title: 'Zinc in copper(II) sulfate' })]
     }, { w: 114, h: 60 }),
@@ -111,17 +110,15 @@ export const STAGES = [
     check(state) {
       const f = state.table.fixtures.scene;
       const vals = S1_CARDS.map((c, i) => Math.round(f.dials[`m${i}`].value));
-      if (vals.some(v => !v)) return { ok: false, notYet: true, msg: 'Tap every particle on the Model to read it first.' };
+      if (!vals.some(Boolean)) return { ok: false, notYet: true, msg: 'Tap the particles whose number changes.' };
       for (let i = 0; i < S1_CARDS.length; i++) {
         const c = S1_CARDS[i];
         const changed = cardChanged(c);
-        if (vals[i] === (changed ? 2 : 1)) continue;
+        if (vals[i] === (changed ? 1 : 0)) continue;
         const r = cardReading(c);
         return {
           ok: false,
-          msg: changed
-            ? `${CARDS[c].short} reads ${oxText(r.before)} before and ${oxText(r.after)} after, so it changed—tap it again to mark CHANGED.`
-            : `${CARDS[c].short} reads ${oxText(r.before)} before and ${oxText(r.after)} after, so it did not change—tap it to clear the CHANGED mark.`
+          msg: `${CARDS[c].short} reads ${oxText(r.before)} before and ${oxText(r.after)} after. Compare those two numbers.`
         };
       }
       return { ok: true };
@@ -219,7 +216,15 @@ export const STAGES = [
       return {
         log: 'The zinc half lost two electrons and the copper half gained two.',
         title: 'Half-Reactions',
-        body: `${verdict} electrons went to the copper ions: ${equationText(zn.left, zn.right, zn.eLeft, zn.eRight)} (oxidation) and ${equationText(cu.left, cu.right, cu.eLeft, cu.eRight)} (reduction). Together they form a redox reaction.`
+        body: `${verdict} electrons went to the copper ions: ${equationText(zn.left, zn.right, zn.eLeft, zn.eRight)} (oxidation) and ${equationText(cu.left, cu.right, cu.eLeft, cu.eRight)} (reduction). Together they form a redox reaction.`,
+        model: {
+          type: 'atoms',
+          items: [
+            { p: 30, n: 35, label: 'Zn' },
+            { p: 30, n: 35, charge: 2, label: 'Zn²⁺' }
+          ],
+          caption: 'Left: a zinc atom. Right: the same atom after losing its two outer electrons. A copper(II) ion gains two electrons the opposite way.'
+        }
       };
     }
   },
@@ -255,7 +260,15 @@ export const STAGES = [
       return {
         log: 'Aluminum and copper balanced when each half was scaled to match electrons.',
         title: 'Matching Electrons',
-        body: `Scaling aluminum by ${m.a} and copper by ${m.b} matches ${m.electrons} electrons on both sides: ${equationText(o.left, o.right)}.`
+        body: `Scaling aluminum by ${m.a} and copper by ${m.b} matches ${m.electrons} electrons on both sides: ${equationText(o.left, o.right)}.`,
+        math: {
+          find: 'how many times each half-reaction must run so the electrons lost equal the electrons gained',
+          steps: [
+            { tex: `\\ce{Al} \\text{ loses } \\hl{${al.eRight}}\\,\\ce{e-}, \\qquad \\ce{Cu^{2+}} \\text{ gains } \\hl{${cu.eLeft}}\\,\\ce{e-}`, say: 'Read how many electrons one run of each half moves.' },
+            { tex: `\\text{smallest shared multiple of } ${al.eRight} \\text{ and } ${cu.eLeft} = \\hl{${m.electrons}}`, say: 'Electrons cannot be left over, so both halves must move the same total. Pick the smallest number both counts divide into.' },
+            { tex: `\\text{Al: } \\hl{${m.a}} \\times ${al.eRight} = ${m.electrons}, \\qquad \\text{Cu: } \\hl{${m.b}} \\times ${cu.eLeft} = ${m.electrons}`, say: `Run aluminum ${m.a} times and copper ${m.b} times. Each side now moves ${m.electrons} electrons.` }
+          ]
+        }
       };
     }
   },
@@ -345,7 +358,17 @@ export const STAGES = [
       return {
         log: 'Water, hydrogen ions and electrons balanced the permanganate half-reaction.',
         title: 'Balancing in Acid',
-        body: `${equationText(h.left, h.right, h.eLeft, h.eRight)}. In acid, balance oxygen with $\\ce{H2O}$, hydrogen with $\\ce{H+}$, and charge with electrons.`
+        body: `${equationText(h.left, h.right, h.eLeft, h.eRight)}. In acid, balance oxygen with $\\ce{H2O}$, hydrogen with $\\ce{H+}$, and charge with electrons.`,
+        math: {
+          find: 'the numbers of $\\ce{H2O}$, $\\ce{H+}$ and electrons that balance the permanganate half-reaction',
+          steps: [
+            { tex: '\\ce{MnO4- -> Mn^{2+}}', say: 'Manganese is already 1 on each side. Oxygen is not: 4 on the left, 0 on the right.' },
+            { tex: `\\ce{MnO4- -> Mn^{2+}} + \\hl{${h.right.H2O}}\\ce{H2O}`, say: 'Add water to the right side to carry the 4 oxygen atoms.' },
+            { tex: `\\hl{${h.left['H+']}}\\ce{H+} + \\ce{MnO4- -> Mn^{2+} + ${h.right.H2O} H2O}`, say: `${h.right.H2O} water molecules hold ${h.right.H2O * 2} hydrogen atoms, so add ${h.left['H+']} $\\ce{H+}$ to the left.` },
+            { tex: `\\text{charge: left } (${h.left['H+']})(+1) + (-1) = \\hl{+${h.left['H+'] - 1}}, \\quad \\text{right } +2`, say: 'Now compare the total charge on each side.' },
+            { tex: `\\ce{${h.left['H+']} H+ + MnO4-} + \\hl{${h.eLeft}}\\ce{e-} \\ce{-> Mn^{2+} + ${h.right.H2O} H2O}`, say: `Add ${h.eLeft} electrons (each is −1) to the left: $+${h.left['H+'] - 1} - ${h.eLeft} = +2$, which matches the right.` }
+          ]
+        }
       };
     }
   },
@@ -381,7 +404,15 @@ export const STAGES = [
       return {
         log: 'Five iron(II) ions matched one permanganate ion.',
         title: 'The Overall Equation',
-        body: `${m.electrons} $\\ce{e-}$ on each side cancel out: ${equationText(o.left, o.right)}. Both sides have total charge +${o.charge.left}.`
+        body: `${m.electrons} $\\ce{e-}$ on each side cancel out: ${equationText(o.left, o.right)}. Both sides have total charge +${o.charge.left}.`,
+        math: {
+          find: 'how many iron(II) ions react with one permanganate ion',
+          steps: [
+            { tex: `\\ce{MnO4-} \\text{ gains } \\hl{${mn.eLeft}}\\,\\ce{e-}, \\qquad \\ce{Fe^{2+}} \\text{ loses } \\hl{${fe.eRight}}\\,\\ce{e-}`, say: 'Read the electrons from each half-reaction.' },
+            { tex: `${m.a} \\times ${mn.eLeft} = ${m.a * mn.eLeft}, \\qquad \\hl{${m.b}} \\times ${fe.eRight} = ${m.b * fe.eRight}`, say: `One permanganate takes ${mn.eLeft} electrons, and each iron(II) gives only ${fe.eRight}, so run the iron half ${m.b} times.` },
+            { tex: `\\hl{${m.electrons}}\\ce{e-}\\text{ on the left } = \\hl{${m.electrons}}\\ce{e-}\\text{ on the right}`, say: 'The electrons are equal, so they cancel and the overall equation has none.' }
+          ]
+        }
       };
     }
   },
@@ -439,9 +470,9 @@ export const STAGES = [
 
 /** Every stage gets its mechanism view (3D at 3D On, flat otherwise); predict stages get a lead-in. */
 attachScenes(STAGES, {
-  compact: [], inside: [], demos: { 1: 'zn-in-cu' },
+  compact: [0], inside: [], demos: { 1: 'zn-in-cu' },
   own: {
-    0: { sitesKey: 'q1marks', dials: Object.fromEntries(S1_CARDS.map((c, i) => [`m${i}`, { min: 0, max: 2, step: 1, value: 0, label: `Mark ${i + 1}` }])) },
+    0: { sitesKey: 'q1marks', dials: Object.fromEntries(S1_CARDS.map((c, i) => [`m${i}`, { min: 0, max: 1, step: 1, value: 0, label: `${c} changed` }])) },
     2: { sitesKey: 'ledger' }, 3: { sitesKey: 'ledger' }, 6: { sitesKey: 'ledger' },
     4: { sitesKey: 'q1gives', extra: { specName: 'two-displace' }, dials: { g1: { min: 0, max: 2, step: 1, value: 0, label: 'First beaker' }, g2: { min: 0, max: 2, step: 1, value: 0, label: 'Second beaker' } } },
     7: { sitesKey: 'q1redox', extra: { specName: 'four-reactions' }, dials: Object.fromEntries(S8_CARDS.map((c, i) => [`r${i}`, { min: 0, max: 1, step: 1, value: 0, label: `Reaction ${'ABCD'[i]}` }])) }
@@ -454,7 +485,7 @@ export const DEBRIEF = {
 };
 
 export const SOLUTIONS = [
-  S1_CARDS.map((c, i) => dial('scene', `m${i}`, cardChanged(c) ? 2 : 1)),
+  S1_CARDS.map((c, i) => (cardChanged(c) ? dial('scene', `m${i}`, 1) : null)).filter(Boolean),
   [put('same', 'slot:guess')],
   [dial('hz', 'eR', 2), dial('hc', 'eL', 2)],
   [dial('ha', 'k', matchedHalves(HALF.al(), HALF.cu()).a), dial('hb', 'k', matchedHalves(HALF.al(), HALF.cu()).b)],
@@ -468,7 +499,7 @@ export const SOLUTIONS = [
 ];
 
 export const MISSES = [
-  S1_CARDS.map((c, i) => dial('scene', `m${i}`, c === 'sulfur' || cardChanged(c) ? 2 : 1)),
+  S1_CARDS.map((c, i) => (c === 'sulfur' || cardChanged(c) ? dial('scene', `m${i}`, 1) : null)).filter(Boolean),
   [],
   [dial('hz', 'eR', 1), dial('hc', 'eL', 2)],
   [],
@@ -497,7 +528,6 @@ export const CHECKS = { S1_CARDS, S5_CARDS, S5_SLOT, S8_CARDS, S6_ROWS, GUESS };
 
 /* The why-pass (`docs/teaching-pass/brinewire-why-audit.md`): the particle-scale cause of each stage, played beside the bench. */
 attachCloseUps(STAGES, {
-  0: () => faceFixture('close', ORIGIN, { of: 'beaker' }),
   2: () => faceFixture('close', ORIGIN, { fixed: [{ metal: 'zn', ion: 'cu' }] }),
   4: () => faceFixture('close', ORIGIN, { of: ['b1', 'b2'], w: 96, h: 48 }),
   5: () => mno4Fixture('close', ORIGIN, { of: 'hm', h: 40 }),

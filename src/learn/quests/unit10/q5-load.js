@@ -145,7 +145,7 @@ export const STAGES = [
     hints: [
       'Look at the voltmeter and both ion windows as the cell runs down to 0 V.',
       'Watch the tin and lead ion counts as the voltage drops to zero.',
-      'If both ions are still in the beakers at 0 V, tap both on the Model.'
+      'At 0 V, count how many tin ions and how many lead ions each window still shows.'
     ],
     check(state) {
       const d = state.table.fixtures.scene.dials;
@@ -188,7 +188,7 @@ export const STAGES = [
     ],
     check(state) {
       const v = dialValue(state.table, 'pick');
-      if (v === 4) return { ok: false, notYet: true, msg: 'Choose an answer on the dial first.' };
+      if (v === 4) return { ok: false, notYet: true, msg: 'Choose an answer first.' };
       if (v === 2) return { ok: true };
       const r = readsOf(state.table);
       if (r.rows.length < 2) return { ok: false, msg: 'Run the cell at both zinc concentrations so you can compare them.' };
@@ -212,7 +212,7 @@ export const STAGES = [
     choice: { slot: 'reason', options: ['out', 'equal', 'eq'] },
     briefing: {
       speaker: SPEAKER,
-      body: 'The reaction quotient, $Q$, is the same ratio as $K$ (here $\\frac{\\ce{Sn^{2+}}}{\\ce{Pb^{2+}}}$) taken at any moment, not only at equilibrium. $K$ is that ratio when the cell has stopped.'
+      body: 'The reaction quotient, $Q$, is the same ratio as $K$ (here $\\frac{\\ce{Sn^{2+}}}{\\ce{Pb^{2+}}}$) taken at any moment, not only at equilibrium.'
     },
     prompt: 'Why does the cell\'s voltage reach zero?',
     widget,
@@ -246,7 +246,15 @@ export const STAGES = [
       return {
         log: 'The ratio of ions matched $K$ when the cell reached zero.',
         title: 'Reaction Quotient',
-        body: `$\\frac{${e.nAnode}}{${e.nCathode}} = ${fmt(e.nAnode / e.nCathode, 1)}$, matching $K = ${fmt(b.K, 1)}$. A cell reaches equilibrium (0 V) when $Q$ catches up to $K$.`
+        body: `$\\frac{${e.nAnode}}{${e.nCathode}} = ${fmt(e.nAnode / e.nCathode, 1)}$, matching $K = ${fmt(b.K, 1)}$. A cell reaches equilibrium (0 V) when $Q$ catches up to $K$.`,
+        math: {
+          find: 'why the voltage is 0 V when the cell stops',
+          steps: [
+            { tex: `Q = \\frac{\\ce{Sn^{2+}}}{\\ce{Pb^{2+}}} = \\frac{\\hl{${e.nAnode}}}{\\hl{${e.nCathode}}} = \\hl{${fmt(e.nAnode / e.nCathode, 1)}}`, say: 'Count the ions in each window and put the product (tin) on top.' },
+            { tex: `K = \\hl{${fmt(b.K, 1)}}`, say: 'This is the value of $Q$ at equilibrium, printed on the plate.' },
+            { tex: `Q = K \\;\\Rightarrow\\; \\hl{E = 0\\text{ V}}`, say: 'Once $Q$ has caught up to $K$, the reaction has no push left in either direction, so no current flows.' }
+          ]
+        }
       };
     }
   },

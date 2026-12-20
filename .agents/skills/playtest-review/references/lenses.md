@@ -1,6 +1,7 @@
 # What the owner notices
 
-Drawn from the owner's audits (`docs/feedback.md` through `docs/feedback-11-21.md`). Each heading is a
+Drawn from the owner's audits, 11-01 to 12-16 (open ones in `docs/feedback-*.md`, older ones under
+`docs/archive/<date>/`). Each heading is a
 kind of problem; each bullet is a real note, shortened. Use these to calibrate what counts as a note. They
 are examples, not a checklist to tick: new kinds of problems are welcome.
 
@@ -21,6 +22,25 @@ are examples, not a checklist to tick: new kinds of problems are welcome.
 - Rephrase to the plain version: "Would a triple bond between two carbons be shorter or longer than a
   single bond?"; "KE_electron = E_photon − W"; "If there are 72 grams of water and each mole weighs 18
   grams, then there are 4 moles of water."
+- Questions should be short and plain: "How do we separate the ions?"; "How do we measure how reactive
+  acids are?"; "When the barrier is removed, where will the four particles end up?"
+- Bad grammar and words used in odd senses: "the grammar sucks"; "you can't 'boil much higher', but you
+  can 'boil at a higher temperature'"; "measures that count of arrangements" gives a "just trust me bro"
+  vibe. Precise does not mean full of jargon.
+- Euphemism instead of the real word: "Carry the jar" (say "Heat the water"), "settle" (say "Run"),
+  "Larger"/"Smaller" for scaling a reaction (say "Duplicate"/"Remove", or "Double reaction"), "SPREAD"
+  for entropy, entropy going "up"/"down" (say "increases"/"decreases"), "balance counts more atoms" (say
+  "so the mass increases"), "known base", "reading", "recipe". Don't dance round words everyone knows:
+  just say "density".
+- Unexplained abbreviations and half-labels: "exp" (say it means $e^x$), "electroneg" (say "EN", and show
+  which atom it belongs to), "extra O", "on", "Nearly all ___" (say "Nearly all ionized").
+- Never call anything "simple", "easy" or "the simplest case": it discourages a student who is stuck.
+- Answer a yes/no question directly: "No, this is not possible."
+- The premise must be physically meaningful: samples can't be "exothermic" (dissolving is); there is no
+  such thing as "the heat of a shaft"; an opening "contradiction" must puzzle someone who knows no
+  chemistry yet. Audit every opening question in a world for this.
+- Rename UI to say what it is: "What you may use" became "Helpful Information"; "Case Board" became a
+  "Briefing" button in the navbar.
 
 ## 2. Cannot operate it
 
@@ -32,6 +52,9 @@ are examples, not a checklist to tick: new kinds of problems are welcome.
 - A control blocked by another piece (cannot turn the dial with the conductivity meter in the way).
 - Calculator "Use value" fills "4.8e14" into a "___e14" box instead of "4.8".
 - Unclear how to submit; leaving the bench leaves the stage bars on screen and the nav buttons dead.
+- A stage that cannot be passed at all (12-15: the second proton-transfer stage).
+- The scientific calculator must sit above the 3D bench so dragging it never tilts the bench.
+- The tour must name the button to press ("which button releases base?").
 - Instruments whose use is a mystery: "I have no clue how to operate it", "I have no clue what the needle
   does", "I can't figure out how to use the protractor intuitively" (clicking three atoms is better).
 
@@ -42,6 +65,8 @@ are examples, not a checklist to tick: new kinds of problems are welcome.
   the scale shows the element name.
 - Matching colours of the plates under the atoms let you sort without thinking.
 - Lines turn golden when right ("lines on the strip that fall on the line ___").
+- Miss messages that give the answer away ("Please check all error messages").
+- A worked case or later stage that reuses a reaction whose K the student already knows.
 
 ## 4. Busywork, duplicates, useless tools
 
@@ -52,6 +77,10 @@ are examples, not a checklist to tick: new kinds of problems are welcome.
   intercept, or a line through the points without saying what a line of best fit is.
 - Several detectors would be simpler than moving one detector around.
 - Separate windows where a button beside the existing one would do ("Read element" next to "Tip Sample").
+- Irrelevant pieces on the bench: an Argon card, butane, the probe, water and hexane, BaSO₄ in a
+  problem about something else, iron in a water stage. Remove what the stage does not use.
+- A predict stage the student has no way to predict, or one unrelated to the stage after it.
+- A "Check" button where the ledger could update by itself.
 
 ## 5. Layout and looks
 
@@ -69,6 +98,14 @@ are examples, not a checklist to tick: new kinds of problems are welcome.
 - Superscripts that render oddly ("Mg 2+" should show a real superscript).
 - Ordering that fights intuition: sort lowest to highest left to right; a heater dial that gets colder to
   the right.
+- Place the dial or slider below the tank or display it drives, never over it.
+- A value label should travel with what it labels (the number rides on top of the growing bar; the
+  temperature readout slides with the line).
+- The selected item gets a full box, four sides, not two lines.
+- The bench is too far away and everything is too small; bring it closer rather than shrinking text.
+- Scenes too dark to see (every Kettle intro), and corner buttons of different heights.
+- Z-fighting keeps returning: the ship pad in every world, jar and bottle bottoms, tray sides, building
+  edges, cliff edges. Check each one every audit.
 
 ## 6. Nothing visibly happens / the picture is wrong
 
@@ -82,6 +119,10 @@ are examples, not a checklist to tick: new kinds of problems are welcome.
   lone pairs that look like atoms; electrons printed on a 2D picture under moving ones.
 - Use 3D where the idea is spatial (prediction cards as 3D models in mid-air, standing waves traced in 3D
   round the ring) and keep flat things flat (the Tallow lens display).
+- Show the reaction happening, not just its result: powder poured into a flask, ions bumping and some
+  settling out, a flame and then CO₂ and water molecules; electrons visibly moving in a redox stage
+  instead of "2 electrons moved".
+- Lights or labels saying "a reaction happened" are not enough without the 3D reaction itself.
 
 ## 7. Explainers (reward animations)
 
@@ -94,6 +135,11 @@ are examples, not a checklist to tick: new kinds of problems are welcome.
 - Remove a spinning 3D model that adds nothing; remove an explainer that repeats the last one.
 - Fit the window without scrolling; slow down and exaggerate the key motion (highlight the moving
   electrons).
+- Asked for repeatedly: an explainer for each substance compared (four acids, each with four molecules,
+  HCl losing all four protons, HF two, acetic acid one); 3D molecules, not spheres; the same number of
+  molecules in each sample; at most one short label ("HCl" and the pHs).
+- Explain with the real cause: acid strength through the stabilised conjugate base (resonance, EN of the
+  atom holding the H, with an arrow to that atom), not a bare "EN" number.
 
 ## 8. Tours
 
@@ -107,7 +153,14 @@ are examples, not a checklist to tick: new kinds of problems are welcome.
   where a gesture would mislead or give away the answer.
 - No "how to submit" tours, and no tour for a gesture already taught; keep tours for the first time a
   student drags a dial, moves a card and so on.
-- Explain unfamiliar lab equipment and procedures; never assume lab experience.
+- Explain unfamiliar lab equipment and procedures; never assume lab experience (what phenolphthalein
+  does, how to use a burette, what 1 atm is).
+- The pointer drags a card that cannot be moved, or the card glitches while dragged.
+- A tour that issues commands ("divide by 1000") instead of the reason ("the units must match: put
+  TΔS in kJ").
+- A tour that crams several new ideas into one step, or leans on an idea not met yet (isomers before
+  any molecule was shown converting).
+- Fractions in a tour must render as fractions.
 
 ## 9. Debriefs and story
 
@@ -118,6 +171,10 @@ are examples, not a checklist to tick: new kinds of problems are welcome.
 - Remove lines that overgeneralise or mislead (every atom forms a set number of bonds).
 - The quest must actually resolve its mystery (it never said ionic bonds are much stronger than covalent
   ones, so the mystery made no sense).
+- NPC intros that say the same thing twice.
+- Math in a debrief laid out with stacked fractions, never division signs.
+- The debrief replays the quest's explainer animations (the K rearrangements, Le Chatelier shifts), with
+  no text in the visuals; one slide per idea (one per reaction type).
 
 ## 10. Order and coverage
 
@@ -131,6 +188,18 @@ are examples, not a checklist to tick: new kinds of problems are welcome.
 - Stages that make you guess ("I have no clue at what point each sample becomes molten") need a better
   way in, not a hint.
 - Split a stage that does two things (predict a number, then confirm); merge or remove thin ones.
+- Every rule needs its why: "if a stage doesn't [explain why], introduce another stage after it that
+  does." Amorphous solids softening over a range; why the heating curve is flat; why ions react with
+  water.
+- Discover, don't be told: theoretical vs actual yield should be predicted, then measured, then turned
+  into percent yield in a third stage; the sign of ΔG should come from a bench, not the tour.
+- Introduce before use: reverse reactions before equilibrium; "let x react" and each species' change one
+  at a time before an ICE stage; what "neutral" means before a stage about it; spectator ions; standard
+  state before enthalpy of formation; G before spontaneity; state functions before Hess-style formulas;
+  the law of large numbers before claiming entropy never falls.
+- Guided worked example first: balancing equations step by step, with rules of thumb, before free
+  balancing.
+- Ask by factor before by value: "By what factor is the pressure multiplied?" teaches the proportion.
 
 ## 11. Screens and chrome
 
@@ -142,3 +211,71 @@ are examples, not a checklist to tick: new kinds of problems are welcome.
 - Signs and doors must read correctly from the side you see them.
 - Worked problems and drills get the whole screen (black backdrop, large text, calculator), not a small
   window over the 3D world.
+
+## 12. Dials and answer inputs
+
+- "I don't like dial inputs." Replace a dial that only picks among options with a direct choice: yes/no
+  beside Submit, clicking the option, clicking a panel of labels then the item.
+- Numbers: up/down arrows above and below each digit, or a typed short answer; never a crowded dial.
+- When the card on the slot is the answer, there should be nothing else to set ("I shouldn't have to move
+  a dial and place the card on the slot").
+- Remove dials that ask which hydrogen to "Mark"; let the student watch the pair move instead.
+- A dial is right for a quantity you sweep and watch (temperature, pH): it must slide smoothly between
+  the ends and the model must change as it moves.
+- Hold-to-pour buttons, not taps that add a fixed 1 mL; no increment dial.
+
+## 13. Clutter on the bench
+
+- "Six words maximum": remove labels and descriptors, keep the numbers next to bars.
+- "Watch first" cards and their tours: always removed.
+- Rings, circles and yellow halos round molecules (Mirrowen, Teeter, Kettle): always removed; pulsing
+  or doubled rings are worse.
+- Motion streaks, trajectory sticks, 2D shadow discs under spheres, 3D projections on bars, dotted 5%
+  lines and their labels, unexplained red/green squares, a tiny graph in a corner.
+- Duplicate views: three displays where one would do, two containers where one would do, a "close-up"
+  beside the real tank, a 2D picture beside the 3D one.
+- One number is enough when one number is the point (% ionized).
+- Labels on the atoms themselves; no legends.
+
+## 14. Molecules and motion
+
+- Every molecule in 3D, ball-and-stick, never a flat 2D drawing ("NEVER have a 2D molecule
+  representation"). Spheres alone are atoms, so don't use them for moles or amounts (use crates, or
+  cards reading "[butane]").
+- Big enough to read; few enough to follow (four per window); far enough apart that a transferred proton
+  is seen crossing, not lost behind an atom.
+- Molecules move as one piece: atoms never drift off their bonds, backbones travel with their atoms.
+- States of matter readable from motion alone: a solid barely moving, a liquid sliding, a gas flying,
+  inside visible container walls; no labels needed.
+- Realistic speeds (no whizzing in a liquid), real shapes (water not an upside-down V; OH⁻ as two joined
+  spheres), real objects (chromatography inks as bands, a sand heap in the filter funnel).
+
+## 15. Broken animations and state
+
+- Starts too early: things move or appear the moment a card is placed, before Run or Heat.
+- Out of order: water appears before the pour; products flash in, vanish, then animate.
+- Never ends: a reaction that runs forever; gas that keeps pouring out.
+- Undoes itself: H⁺ and OH⁻ merge, then turn back into H⁺ (a console error was behind it).
+- Teleporting, vanishing or frozen particles; molecules shrinking into nothing instead of rising as a gas.
+- Ends on a broken frame (a half-orange circle left on screen).
+- The liquid does not change colour when the indicator does; the glass or liquid cannot be seen.
+
+## 16. Math, notation and derivations
+
+- Show the derivation, step by step, under the reward: pH + pOH = 14; the $K_a$ approximation and what
+  was assumed; % ionization falling on dilution; salt pH.
+- Animate rearrangements: $\ce{H2 + I2 -> 2HI}$ turning into the K expression term by term, the 2 rising
+  to an exponent; K inverted when the reaction is reversed; K squared when coefficients double (with
+  friendly numbers, K = 4 and 10).
+- Tie each new constant to K: "$K_a$ is the K for this reaction"; $K_b$ likewise.
+- LaTeX that did not render, odd-looking exponents, slashed fractions, `÷`: always notes.
+
+## 17. Wrong answers in the content
+
+- Duplicate options: "the first and last answer choices are the same"; "E and D are the same molecule";
+  "two of these four options are literally the same".
+- A wrong answer key ("the given answer is 'More'").
+- A miss message that contradicts the prompt (1 kg vs 2 kg).
+- A stage or statement that is scientifically wrong (molarity counting formula units only): remove it.
+- Content outside its world or the course: polymers; Kp before it is needed; collision theory before
+  Quicklight; K in a reaction-types quest.

@@ -101,7 +101,7 @@ export const STAGES = [
     hints: [
       'Look at the zinc strip\'s mass change after running the supply at each dial setting.',
       'Compare the zinc strip across runs at each setting of both dials.',
-      'To reverse the 1.10 V cell, the supply must beat 1.10 V and send electrons into zinc.'
+      'A supply weaker than the cell\'s own 1.10 V cannot reverse it, so try both directions above 1.10 V and compare the zinc strip\'s mass.'
     ],
     check(state) {
       const r = bench(state.table);
@@ -116,7 +116,15 @@ export const STAGES = [
       return {
         log: 'A supply stronger than the cell turned zinc ions back into zinc.',
         title: 'Electrolysis',
-        body: `At 1.5 V zinc gained ${fmt(win.zn * 1000, 1)} mg; at 0.5 V it lost ${fmt(-lose.zn * 1000, 1)} mg. Using a power supply to drive a reaction backwards is electrolysis (an electrolytic cell).`
+        body: `At 1.5 V zinc gained ${fmt(win.zn * 1000, 1)} mg; at 0.5 V it lost ${fmt(-lose.zn * 1000, 1)} mg. Using a power supply to drive a reaction backwards is electrolysis (an electrolytic cell).`,
+        model: {
+          type: 'atoms',
+          items: [
+            { p: 30, n: 35, charge: 2, label: 'Zn²⁺' },
+            { p: 30, n: 35, label: 'Zn' }
+          ],
+          caption: 'Left: a zinc ion. Right: the ion after the supply pushes two electrons onto it, now a zinc atom.'
+        }
       };
     }
   },
@@ -152,7 +160,17 @@ export const STAGES = [
       return {
         log: 'Sodium formed where electrons were sent in.',
         title: 'Cathode and Anode',
-        body: 'Sodium ions gained electrons at the cathode, and chloride ions lost them at the anode. In every cell, reduction happens at the cathode and oxidation at the anode.'
+        body: 'Sodium ions gained electrons at the cathode, and chloride ions lost them at the anode. In every cell, reduction happens at the cathode and oxidation at the anode.',
+        model: {
+          type: 'atoms',
+          items: [
+            { p: 11, n: 12, charge: 1, label: 'Na⁺' },
+            { p: 11, n: 12, label: 'Na' },
+            { p: 17, n: 18, charge: -1, label: 'Cl⁻' },
+            { p: 17, n: 18, label: 'Cl' }
+          ],
+          caption: 'At the cathode a sodium ion takes one electron and becomes a sodium atom. At the anode a chloride ion gives one electron away and becomes a chlorine atom.'
+        }
       };
     }
   },
@@ -194,7 +212,15 @@ export const STAGES = [
       return {
         log: 'The mass of silver followed the current and the time together.',
         title: 'The Coulomb',
-        body: `The charges were ${rows[0]}, ${rows[1]}, and ${rows[2]} (amperes × seconds). The silver plated grew in direct proportion to the charge passed.`
+        body: `The charges were ${rows[0]}, ${rows[1]}, and ${rows[2]} (amperes × seconds). The silver plated grew in direct proportion to the charge passed.`,
+        math: {
+          find: 'the charge each trial passed, in coulombs',
+          key: [['q', 'charge, in coulombs (C)'], ['I', 'current, in amperes (A)'], ['t', 'time, in seconds (s)']],
+          steps: [
+            { tex: 'q = I \\times t', say: 'One ampere is one coulomb each second, so current times time is the charge that flowed.' },
+            ...S3_RUNS.map((r, i) => ({ tex: `\\text{Trial ${i + 1}: } q = (\\hl{${r.I}\\text{ A}})(\\hl{${r.t}\\text{ s}}) = \\hl{${fmt(charge(r.I, r.t), 0)}\\text{ C}}`, say: i === 0 ? 'Multiply the amperes by the seconds.' : 'Same steps for this trial.' }))
+          ]
+        }
       };
     }
   },
@@ -354,7 +380,7 @@ export const STAGES = [
       return {
         log: 'The gas at the anode depended on what was in the cell.',
         title: 'What Forms',
-        body: `Water gave ${fmt(c.water.cathode.mL, 1)} mL $\\ce{H2}$ and ${fmt(c.water.anode.mL, 1)} mL $\\ce{O2}$; brine gave ${fmt(c.brine.cathode.mL, 1)} mL each of $\\ce{H2}$ and $\\ce{Cl2}$. Oxygen forms slowly (overpotential), so chloride ions react instead.`
+        body: `Water gave ${fmt(c.water.cathode.mL, 1)} mL $\\ce{H2}$ and ${fmt(c.water.anode.mL, 1)} mL $\\ce{O2}$; brine gave ${fmt(c.brine.cathode.mL, 1)} mL each of $\\ce{H2}$ and $\\ce{Cl2}$. At the brine's anode, chloride ions give up electrons more readily than water does, so chlorine forms instead of oxygen.`
       };
     }
   },
@@ -401,7 +427,16 @@ export const STAGES = [
       return {
         log: 'The mass on the plate gave the current that made it.',
         title: "Faraday's Law Backwards",
-        body: `${fmt(g, 3)} g of nickel is ${fmt(mol, 5)} mol, needing ${fmt(mol * 2, 5)} mol of electrons (${fmt(mol * 2 * 96485, 0)} C). Over ${S8.t} s that is ${fmt(currentFor('ni', g, S8.t), 2)} A—Faraday's law works in reverse too.`
+        body: `${fmt(g, 3)} g of nickel is ${fmt(mol, 5)} mol, needing ${fmt(mol * 2, 5)} mol of electrons (${fmt(mol * 2 * 96485, 0)} C). Over ${S8.t} s that is ${fmt(currentFor('ni', g, S8.t), 2)} A—Faraday's law works in reverse too.`,
+        math: {
+          find: `the current that plated ${fmt(g, 3)} g of nickel in ${S8.t} s`,
+          steps: [
+            { tex: `\\text{mol Ni} = \\frac{\\hl{${fmt(g, 3)}\\text{ g}}}{\\hl{${fmt(METALS.ni.M, 1)}\\text{ g/mol}}} = \\hl{${fmt(mol, 5)}\\text{ mol}}`, say: 'Start from the mass on the balance and turn it into moles of nickel.' },
+            { tex: `\\text{mol } e^- = (${fmt(mol, 5)})(\\hl{2}) = \\hl{${fmt(mol * 2, 5)}\\text{ mol}}`, say: 'Each $\\ce{Ni^{2+}}$ took 2 electrons, so there were twice as many moles of electrons.' },
+            { tex: `q = (${fmt(mol * 2, 5)}\\text{ mol})(\\hl{96{,}485\\text{ C/mol}}) = \\hl{${fmt(mol * 2 * 96485, 0)}\\text{ C}}`, say: 'Multiply by the coulombs in a mole of electrons to get the charge.' },
+            { tex: `I = \\frac{q}{t} = \\frac{\\hl{${fmt(mol * 2 * 96485, 0)}\\text{ C}}}{\\hl{${S8.t}\\text{ s}}} = \\hl{${fmt(currentFor('ni', g, S8.t), 2)}\\text{ A}}`, say: 'Charge divided by time is the current.' }
+          ]
+        }
       };
     }
   }

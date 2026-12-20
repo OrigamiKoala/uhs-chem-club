@@ -1854,6 +1854,16 @@ for (const [bossName, bossModule, bossRoom] of [['boss-hopper', 'unit01/boss-hop
   if (failures === before) ok(`Kettle's foundry holds the bay's volumes clear, has nothing between the camera and the plate and a room behind it at ${LEAN_VIEWPORTS.length} viewports (${rays} rays), one lit lamp over the plate, a table dressed from its own materials; a heap of hundreds is one instanced body, and so is a spectrum's strip`);
 }
 
+// A finger on a phone drags a piece, it does not pan the page: the glass a bench reads presses from must carry
+// `touch-action: none` while the bench is up, or iOS Safari cancels every drag a few pixels in (a tap still works).
+{
+  const fs = await import('node:fs');
+  const src = fs.readFileSync(new URL('../src/learn/engine/bench3d.js', import.meta.url), 'utf8');
+  const bind = src.slice(src.indexOf('bindEvents() {'), src.indexOf('addGrabbable(spec) {'));
+  if (/touchAction\s*=\s*'none'/.test(bind) && /new Set\(\[canvas,/.test(bind)) ok('bench input: the glass takes touch-action: none while a bench is up, so a finger drags instead of panning');
+  else fail('bench input: bench3d.js bindEvents no longer sets touch-action: none on the stage canvas; phone drags will be cancelled');
+}
+
 console.log(`\n${failures === 0 ? 'BENCHES OK' : failures + ' PROBLEM(S) FOUND'}`);
 process.exit(failures === 0 ? 0 : 1);
 

@@ -16,6 +16,7 @@ import { world3dFor } from '../learn/worlds3d.js';
 import { isQuestComplete, isQuestOpen, nextQuest, questStatus } from '../learn/progress.js';
 import { openLineCard } from '../ui/npc-card.js';
 import erebusData from '../three/world-data/erebus.json' with { type: 'json' };
+import { stripMath } from '../ui/math-strip.js';
 
 /** True when this Learn world (or 'erebus') has a baked map to walk. */
 export function hasPixelWorld(worldId) {
@@ -69,10 +70,10 @@ export function mountLearnWorldWalk(host, world, { openBench }) {
     for (const q of world.quests) {
       const site = w3d?.siteForQuest(q.id);
       if (site && site.built !== false) {
-        benches.push({ quest: q, site, at: xz(site.approachPos || site.pos), plate: xz(site.pos), label: site.label });
+        benches.push({ quest: q, site, at: xz(site.approachPos || site.pos), plate: xz(site.pos), label: stripMath(site.label) });
       } else if (q.arena === 'boss' && data.arena?.player) {
         const p = xz(data.arena.player);
-        benches.push({ quest: q, site: null, at: p, plate: p, label: q.title });
+        benches.push({ quest: q, site: null, at: p, plate: p, label: stripMath(q.title) });
       }
     }
 

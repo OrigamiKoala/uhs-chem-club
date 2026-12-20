@@ -11,6 +11,9 @@
  *   4. Every `$...$` across Learn banks (`src/learn/bank/**`) and Learn quests/glossaries renders
  *      without `.katex-error` and without overly wide single unbreakable `.katex-base` chunks.
  *   5. No `.choice-option` / `.drill-opt` flex button embeds raw `${renderMath(...)}` unwrapped.
+ *   6. No element is rebuilt from its own textContent (that flattens rendered formulas), and the sentence clamp keeps
+ *      `$...$` whole.
+ *   7. Learn screens show content fields (titles, lines, labels, terms) through renderMath, never esc().
  */
 
 import fs from 'node:fs';
@@ -151,6 +154,48 @@ for (const rel of flexBtnFiles) {
     if (topLevel.includes('${renderMath(')) {
       fail(`${rel}: raw \${renderMath(...)} placed directly inside flex .choice-option/.drill-opt button without a wrapper <span>`);
     }
+  }
+}
+
+// 6. Rendered math is never rebuilt from its own text. Setting an element's textContent from its textContent (a clamp, a
+//    trim) turns every KaTeX formula inside it into flat glyphs, so phones, which show the DOM readout, lost the formatting.
+const rebuildRe = /(\w[\w.]*)\.textContent\s*=\s*\w+\(\s*\1\.textContent/g;
+for (const rel of ['src/learn/engine/frame.js', 'src/learn/engine/stagerunner.js', 'src/ui/transmission.js', 'src/ui/math-explainer.js']) {
+  const src = fs.readFileSync(path.join(root, rel), 'utf8');
+  if (rebuildRe.test(src)) fail(`${rel}: an element's textContent is rebuilt from its own textContent; clamp the source string before renderMath instead`);
+  rebuildRe.lastIndex = 0;
+}
+// 7. Content shown as text on a Learn screen goes through renderMath, never esc(): esc() prints `$K$` as typed. Quest titles,
+//    hint chips, widget labels and foe lines all did, which is what showed raw LaTeX on a phone. Attributes are exempt (they
+//    take stripMath), and so are the few fields that are never content: a button's own label, a unit number, a boss's name.
+{
+  const learnFiles = [
+    ...fs.readdirSync(path.join(root, 'src/screens')).filter(f => /^(learn.*|drills)\.js$/.test(f)).map(f => 'src/screens/' + f),
+    ...['bench-practice', 'case-open', 'field-check', 'math-explainer', 'worked-problem', 'transmission', 'field-manual'].map(f => `src/ui/${f}.js`),
+    ...fs.readdirSync(path.join(root, 'src/learn/engine')).filter(f => f.endsWith('.js')).map(f => 'src/learn/engine/' + f)
+  ].filter(f => fs.existsSync(path.join(root, f)));
+  const sinkRe = /\$\{esc\(([\w.?]*?(?:[tT]itle|\.line|\.term|[lL]abel|meta|\.name|\.desc|\.body|\.text|\.unit|\.gloss|caption|heading))\)\}/g;
+  const exempt = new Set(['commitLabel', 'w.unit', 'world.unit', 'this.name', 't.label']);
+  for (const rel of learnFiles) {
+    const src = fs.readFileSync(path.join(root, rel), 'utf8');
+    let m;
+    while ((m = sinkRe.exec(src))) {
+      if (exempt.has(m[1])) continue;
+      if (/[\w-]+="[^"<>]*$/.test(src.slice(Math.max(0, m.index - 60), m.index))) continue;
+      fail(`${rel}:${src.slice(0, m.index).split('\n').length}: ${m[0]} prints LaTeX raw; use renderMath (or stripMath inside an attribute)`);
+    }
+  }
+}
+
+// The sentence clamp used on briefings and readouts must never cut a formula in half.
+{
+  const frameSrc = fs.readFileSync(path.join(root, 'src/learn/engine/frame.js'), 'utf8');
+  const fn = frameSrc.match(/export function clampSentences[\s\S]*?\n}\n/);
+  if (!fn) fail('src/learn/engine/frame.js: clampSentences not found');
+  else {
+    const clamp = new Function(`${fn[0].replace('export ', '')}; return clampSentences;`)();
+    const got = clamp('Heat $q = 1.5. x$ rises. Second. Third.', 2);
+    if (got !== 'Heat $q = 1.5. x$ rises. Second.') fail(`clampSentences cut a formula: got "${got}"`);
   }
 }
 

@@ -36,7 +36,7 @@ const GUESS_LABELS = {
 };
 
 // Stage 2: both end at 0.40 mol/L; Vessel 2 reaches it much faster (k = 0.25 vs 0.08).
-const V1 = { order: 1, k: 0.08, a0: 0.40, tMax: 30 };
+const V1 = { order: 1, k: 0.13, a0: 0.40, tMax: 30 };
 const V2 = { order: 1, k: 0.25, a0: 0.40, tMax: 30 };
 
 // Stage 3: average rate over first 10 s: 0.60 -> 0.20 mol/L => 0.040 mol/(L·s).
@@ -106,7 +106,7 @@ export const STAGES = [
     briefing: {
       speaker: SPEAKER,
       see: 'rate-count',
-      body: 'Reaction rate is how much product appears each second, measured in moles per liter per second ($\\text{mol}/(\\text{L}\\cdot\\text{s})$).'
+      body: 'Reaction rate is how much product appears each second. It is measured in moles per liter per second: $\\dfrac{\\text{mol}}{\\text{L}\\cdot\\text{s}}$.'
     },
     get prompt() {
       const g = recall(QUEST_KEY);
@@ -164,19 +164,19 @@ export const STAGES = [
     title: 'Putting a Number on It',
     briefing: {
       speaker: SPEAKER,
-      body: 'Average reaction rate is the change in concentration divided by time. The unit $\\text{mol}/(\\text{L}\\cdot\\text{s})$ means moles per liter, per second.',
+      body: 'Average reaction rate is the change in concentration divided by time. The unit $\\frac{\\text{mol}}{\\text{L}\\cdot\\text{s}}$ means moles per liter, per second.',
       worked: {
         find: 'the average rate when a reactant drops from 0.40 to 0.10 mol/L in 20 s',
         steps: [
           { tex: '\\text{average rate} = \\frac{\\text{change in concentration}}{\\text{change in time}}', say: 'Rate is how much the concentration changes for each second that passes.' },
           { tex: '\\text{change} = \\hl{0.40} - \\hl{0.10} = \\hl{0.30\\text{ mol}/\\text{L}}', say: 'Take the start minus the end, so a reactant being used up gives a positive rate.' },
           { tex: '\\text{average rate} = \\frac{\\hl{0.30}}{\\hl{20\\text{ s}}}', say: 'Divide by the time it took.' },
-          { tex: '\\text{average rate} = \\hl{0.015\\text{ mol}/(\\text{L}\\cdot\\text{s})}', say: 'The unit reads "moles per liter, each second".' }
+          { tex: '\\text{average rate} = \\hl{0.015\\,\\frac{\\text{mol}}{\\text{L}\\cdot\\text{s}}}', say: 'The unit reads "moles per liter, each second".' }
         ]
       }
     },
-    prompt: 'What is the average rate of this reaction over the first 10 seconds, in $\\text{mol}/(\\text{L}\\cdot\\text{s})$?',
-    entry: { id: 'rate', label: 'Average rate', unit: '$\\text{mol}/(\\text{L}\\cdot\\text{s})$' },
+    prompt: 'What is the average rate of this reaction over the first 10 seconds, in $\\frac{\\text{mol}}{\\text{L}\\cdot\\text{s}}$?',
+    entry: { id: 'rate', label: 'Average rate', unit: '$\\frac{\\text{mol}}{\\text{L}\\cdot\\text{s}}$' },
     widget,
     table: rateTable({
       pieces: [],
@@ -188,7 +188,6 @@ export const STAGES = [
           a0: 0.60,
           tMax: 15,
           mode: 'reactant',
-          readout: '0 s: 0.60  ·  10 s: 0.20',
           w: 112,
           h: 42,
           markedPoints: [
@@ -200,7 +199,7 @@ export const STAGES = [
       zones: {}
     }),
     hints: [
-      'Look at the two marked points on the curve and the readout at the top right.',
+      'Look at the two marked points on the curve after the run.',
       'Find how much the reactant concentration dropped from 0 s to 10 s.',
       'Divide that drop by the 10 s time span.'
     ],
@@ -209,27 +208,27 @@ export const STAGES = [
         return { ok: false, notYet: true, msg: 'Press "Run" on the vessel to trace the curve first.' };
       }
       const val = entryNumber(state.table, 'rate');
-      if (Number.isNaN(val)) return { ok: false, notYet: true, msg: 'Type the average rate in $\\text{mol}/(\\text{L}\\cdot\\text{s})$.' };
+      if (Number.isNaN(val)) return { ok: false, notYet: true, msg: 'Type the average rate in $\\frac{\\text{mol}}{\\text{L}\\cdot\\text{s}}$.' };
       if (Math.abs(val - AVG_RATE) <= 0.002) return { ok: true };
       if (Math.abs(val - 0.40) <= 0.02) {
-        return { ok: false, msg: '$0.40\\text{ mol}/\\text{L}$ is the total drop over 10 s. Divide by 10 s to get the rate per second.' };
+        return { ok: false, msg: '$0.40\\text{ mol}/\\text{L}$ is the drop over all 10 s. A rate is the drop in each single second.' };
       }
       if (Math.abs(val - 0.02) <= 0.002) {
-        return { ok: false, msg: '$0.020\\text{ mol}/(\\text{L}\\cdot\\text{s})$ over 10 s would only drop the concentration by $0.20\\text{ mol}/\\text{L}$, not $0.40\\text{ mol}/\\text{L}$.' };
+        return { ok: false, msg: '$0.020\\,\\frac{\\text{mol}}{\\text{L}\\cdot\\text{s}}$ over 10 s would only drop the concentration by $0.20\\text{ mol}/\\text{L}$, not $0.40\\text{ mol}/\\text{L}$.' };
       }
-      return { ok: false, msg: `At ${val} $\\text{mol}/(\\text{L}\\cdot\\text{s})$ over 10 s, concentration would fall by ${(val * 10).toFixed(2)} $\\text{mol}/\\text{L}$ instead of $0.40\\text{ mol}/\\text{L}$.` };
+      return { ok: false, msg: `At ${val} $\\frac{\\text{mol}}{\\text{L}\\cdot\\text{s}}$ over 10 s, concentration would fall by ${(val * 10).toFixed(2)} $\\text{mol}/\\text{L}$ instead of $0.40\\text{ mol}/\\text{L}$.` };
     },
     reward: {
-      log: 'Measured average rate $= 0.04\\text{ mol}/(\\text{L}\\cdot\\text{s})$ over 10 s.',
+      log: 'Measured average rate $= 0.04\\,\\frac{\\text{mol}}{\\text{L}\\cdot\\text{s}}$ over 10 s.',
       title: 'Average Rate',
-      body: 'Concentration dropped by $0.40\\text{ mol}/\\text{L}$ over 10 s, giving an average rate of $0.04\\text{ mol}/(\\text{L}\\cdot\\text{s})$.',
+      body: 'Concentration dropped by $0.40\\text{ mol}/\\text{L}$ over 10 s, giving an average rate of $0.04\\,\\frac{\\text{mol}}{\\text{L}\\cdot\\text{s}}$.',
       math: {
         find: 'the average rate over the first 10 s, from 0.60 to 0.20 mol/L',
         steps: [
           { tex: '\\text{average rate} = \\frac{\\text{change in concentration}}{\\text{change in time}}', say: 'Rate is how much the concentration changes for each second that passes.' },
           { tex: '\\text{change} = \\hl{0.60} - \\hl{0.20} = \\hl{0.40\\text{ mol}/\\text{L}}', say: 'Take the start minus the end, so a reactant being used up gives a positive rate.' },
           { tex: '\\text{average rate} = \\frac{\\hl{0.40}}{\\hl{10\\text{ s}}}', say: 'Divide by the time it took.' },
-          { tex: '\\text{average rate} = \\hl{0.040\\text{ mol}/(\\text{L}\\cdot\\text{s})}', say: 'The unit reads "moles per liter, each second".' }
+          { tex: '\\text{average rate} = \\hl{0.040\\,\\frac{\\text{mol}}{\\text{L}\\cdot\\text{s}}}', say: 'The unit reads "moles per liter, each second".' }
         ]
       }
     }
@@ -249,7 +248,7 @@ export const STAGES = [
       pieces: [],
       fixtures: [
         kvesselFixture('v1', { x: 75, y: 28 }, {
-          title: 'Reactant decay',
+          title: 'Reactant A',
           order: 1,
           k: 0.12,
           a0: 0.80,
@@ -295,7 +294,7 @@ export const STAGES = [
     choice: { slot: 'ans', options: ['same', 'twice', 'half'] },
     briefing: {
       speaker: SPEAKER,
-      body: 'In $\\ce{2 A -> B}$, two particles of A react to make each particle of B.'
+      body: 'Each particle in this vessel is one A or one B. The counts under the vessel say how many A have been used and how many B made so far.'
     },
     prompt: 'For $\\ce{2 A -> B}$, how fast is A used up compared to how fast B forms?',
     widget,
@@ -426,17 +425,17 @@ export const STAGES = [
       speaker: SPEAKER,
       body: 'Each substance changes at a speed set by its number in the equation. $\\ce{N2}$ is not tracked here, so watch the counts of $\\ce{H2}$ used and $\\ce{NH3}$ formed.',
       worked: {
-        find: 'how fast B forms in $\\ce{2 A -> B}$ while A is used at $0.040\\text{ mol}/(\\text{L}\\cdot\\text{s})$',
+        find: 'how fast B forms in $\\ce{2 A -> B}$ while A is used at $0.040\\,\\frac{\\text{mol}}{\\text{L}\\cdot\\text{s}}$',
         steps: [
           { tex: '\\frac{\\text{rate of B}}{\\text{rate of A}} = \\frac{\\text{coefficient of B}}{\\text{coefficient of A}}', say: 'The equation says how many of each are used and made together, so their speeds keep the same ratio.' },
           { tex: '\\frac{\\text{rate of B}}{\\hl{0.040}} = \\frac{\\hl{1}}{\\hl{2}}', say: 'Two A make one B. Put in the rate of A.' },
           { tex: '\\text{rate of B} = \\hl{0.040 \\times \\tfrac{1}{2}}', say: 'Multiply both sides by 0.040 to get the rate of B by itself.' },
-          { tex: '\\text{rate of B} = \\hl{0.020\\text{ mol}/(\\text{L}\\cdot\\text{s})}', say: 'B forms at half the speed A is used.' }
+          { tex: '\\text{rate of B} = \\hl{0.020\\,\\frac{\\text{mol}}{\\text{L}\\cdot\\text{s}}}', say: 'B forms at half the speed A is used.' }
         ]
       }
     },
-    prompt: 'In $\\ce{N2 + 3 H2 -> 2 NH3}$, how fast does $\\ce{NH3}$ form while $\\ce{H2}$ is used at $0.060\\text{ mol}/(\\text{L}\\cdot\\text{s})$?',
-    entry: { id: 'rate_b', label: 'Rate $\\ce{NH3}$ forms', unit: '$\\text{mol}/(\\text{L}\\cdot\\text{s})$' },
+    prompt: 'In $\\ce{N2 + 3 H2 -> 2 NH3}$, how fast does $\\ce{NH3}$ form while $\\ce{H2}$ is used at $0.060\\,\\frac{\\text{mol}}{\\text{L}\\cdot\\text{s}}$?',
+    entry: { id: 'rate_b', label: 'Rate $\\ce{NH3}$ forms', unit: '$\\frac{\\text{mol}}{\\text{L}\\cdot\\text{s}}$' },
     widget,
     table: rateTable({
       pieces: [],
@@ -468,23 +467,23 @@ export const STAGES = [
         return { ok: false, notYet: true, msg: 'Press "Run" to see the counts first.' };
       }
       const val = entryNumber(state.table, 'rate_b');
-      if (Number.isNaN(val)) return { ok: false, notYet: true, msg: 'Type the rate in $\\text{mol}/(\\text{L}\\cdot\\text{s})$.' };
+      if (Number.isNaN(val)) return { ok: false, notYet: true, msg: 'Type the rate in $\\frac{\\text{mol}}{\\text{L}\\cdot\\text{s}}$.' };
       if (Math.abs(val - 0.04) <= 0.0015) return { ok: true };
       if (Math.abs(val - 0.06) <= 0.0015) return { ok: false, msg: 'Fewer $\\ce{NH3}$ form than $\\ce{H2}$ are used, so their rates cannot be equal.' };
-      if (val > 0.06) return { ok: false, msg: '$\\ce{NH3}$ forms more slowly than $\\ce{H2}$ is used, so the rate must be below $0.060\\text{ mol}/(\\text{L}\\cdot\\text{s})$.' };
+      if (val > 0.06) return { ok: false, msg: '$\\ce{NH3}$ forms more slowly than $\\ce{H2}$ is used, so the rate must be below $0.060\\,\\frac{\\text{mol}}{\\text{L}\\cdot\\text{s}}$.' };
       return { ok: false, msg: 'Use the equation ratio: 2 $\\ce{NH3}$ form for every 3 $\\ce{H2}$ used.' };
     },
     reward: {
-      log: '$\\ce{NH3}$ forms at $0.060 \\times \\frac{2}{3} = 0.040\\text{ mol}/(\\text{L}\\cdot\\text{s})$.',
+      log: '$\\ce{NH3}$ forms at $0.060 \\times \\frac{2}{3} = 0.040\\,\\frac{\\text{mol}}{\\text{L}\\cdot\\text{s}}$.',
       title: 'Rates and Coefficients',
-      body: 'For every 3 $\\ce{H2}$ used, 2 $\\ce{NH3}$ form, so $\\ce{NH3}$ forms at two thirds the rate of $\\ce{H2}$: $0.040\\text{ mol}/(\\text{L}\\cdot\\text{s})$.',
+      body: 'For every 3 $\\ce{H2}$ used, 2 $\\ce{NH3}$ form, so $\\ce{NH3}$ forms at two thirds the rate of $\\ce{H2}$: $0.040\\,\\frac{\\text{mol}}{\\text{L}\\cdot\\text{s}}$.',
       math: {
-        find: 'how fast $\\ce{NH3}$ forms while $\\ce{H2}$ is used at $0.060\\text{ mol}/(\\text{L}\\cdot\\text{s})$',
+        find: 'how fast $\\ce{NH3}$ forms while $\\ce{H2}$ is used at $0.060\\,\\frac{\\text{mol}}{\\text{L}\\cdot\\text{s}}$',
         steps: [
           { tex: '\\frac{\\text{rate of }\\ce{NH3}}{\\text{rate of }\\ce{H2}} = \\frac{\\text{coefficient of }\\ce{NH3}}{\\text{coefficient of }\\ce{H2}}', say: 'Same rule as the example: the speeds keep the ratio of the coefficients.' },
           { tex: '\\frac{\\text{rate of }\\ce{NH3}}{\\hl{0.060}} = \\frac{\\hl{2}}{\\hl{3}}', say: 'In $\\ce{N2 + 3 H2 -> 2 NH3}$, every 3 $\\ce{H2}$ used make 2 $\\ce{NH3}$.' },
           { tex: '\\text{rate of }\\ce{NH3} = \\hl{0.060 \\times \\tfrac{2}{3}}', say: 'Multiply both sides by 0.060.' },
-          { tex: '\\text{rate of }\\ce{NH3} = \\hl{0.040\\text{ mol}/(\\text{L}\\cdot\\text{s})}', say: 'Two thirds of 0.060.' }
+          { tex: '\\text{rate of }\\ce{NH3} = \\hl{0.040\\,\\frac{\\text{mol}}{\\text{L}\\cdot\\text{s}}}', say: 'Two thirds of 0.060.' }
         ]
       }
     }
