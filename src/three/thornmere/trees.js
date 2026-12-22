@@ -82,21 +82,29 @@ export function growTree({ seed = 1, h = 32, rb = 1.1, alive = true, boughs = 15
   const r = rng(seed), wood = fresh(), leaf = fresh(), beard = fresh();
   const lean = r() * 6.28, bend = h * (alive ? 0.02 : 0.05), top = alive ? 1 : 0.62 + r() * 0.3, C = cardL ?? h * 0.075;
   const stemAt = t => V(Math.cos(lean) * bend * Math.sin(t * 2.4) + (noise3(t * 5, 1, 2, seed) - 0.5) * h * 0.02, t * h, Math.sin(lean) * bend * Math.sin(t * 2.4) + (noise3(3, t * 5, 2, seed) - 0.5) * h * 0.02);
-  const thick = t => rb * (0.05 + 0.95 * Math.pow(1 - t, alive ? 0.85 : 0.7));
+  const thick = t => rb * (0.05 + 0.95 * Math.pow(1 - t, alive ? 0.85 : 0.92));
   const ts = Array.from({ length: steps + 1 }, (_, j) => Math.pow(j / steps, 1.5) * top);
   // The foot: flutes that spread into the tar like the folds of a curtain, no two alike.
   const flute = a => { const n = noise3(Math.cos(a) * 2.3 + 4, 0.5, Math.sin(a) * 2.3, seed ^ 0x31); return Math.pow(1 - Math.abs(2 * n - 1), 1.4); };
   tube(wood, ts.map(stemAt), seg, (j, a) => {
     const t = ts[j], y = t * h, f = flute(a), foot = Math.exp(-y / (rb * 1.9));
     let k = thick(t) * (1 + (f - 0.5) * (0.16 + 0.5 * Math.exp(-y / (rb * 5)))) + rb * foot * (0.55 + f * 1.1);
-    if (!alive && j === steps) k *= 0.25;
+    if (!alive && j === steps) k *= 0.8 + 0.3 * noise3(Math.cos(a) * 3, 9, Math.sin(a) * 3, seed);
     return k;
   }, (j, a) => Math.min(1, (0.58 + 0.42 * flute(a)) * (0.55 + 0.45 * smooth(0, 0.06, ts[j]))));
 
-  const crown = V(0, h * 0.74, 0), n = alive ? boughs : Math.round(boughs * 0.6);
+  // Snapped off, not sharpened: long splinters stand up out of the break, tallest on one side.
+  if (!alive) {
+    const c = stemAt(top), k = thick(top), q = seg > 12 ? 13 : 6, side = r() * 6.28;
+    for (let i = 0; i < q; i++) {
+      const a = i / q * 6.283 + r() * 0.3, L = k * (0.5 + 2.6 * Math.pow(0.5 + 0.5 * Math.cos(a - side), 2) * r() + r() * 0.8), x = Math.cos(a) * k * 0.72, z = Math.sin(a) * k * 0.72;
+      tube(wood, [V(c.x + x, c.y - k * 0.5, c.z + z), V(c.x + x * 0.96, c.y + L * 0.5, c.z + z * 0.96), V(c.x + x * 0.9, c.y + L, c.z + z * 0.9)], 4, j => k * [0.36, 0.2, 0.015][j], () => 0.75);
+    }
+  }
+  const crown = V(0, h * 0.74, 0), n = alive ? boughs : Math.round(boughs * 0.95);
   for (let i = 0; i < n; i++) {
     const u = (i + 0.3 + r() * 0.5) / n, t = (alive ? 0.4 : 0.34) + u * (top - (alive ? 0.42 : 0.4)), a = i * 2.39996 + r() * 0.7;
-    const whole = alive || r() < 0.55, L = h * (alive ? 0.09 + 0.17 * Math.sin(Math.PI * Math.min(1, u * 0.9 + 0.16)) : 0.06 + 0.12 * r()) * (0.8 + r() * 0.4);
+    const whole = alive || r() < 0.72, L = h * (alive ? 0.09 + 0.17 * Math.sin(Math.PI * Math.min(1, u * 0.9 + 0.16)) : 0.07 + 0.15 * r()) * (0.8 + r() * 0.4);
     const rise = alive ? 0.45 - u * 0.1 + r() * 0.25 : 0.2 + r() * 0.5, from = stemAt(t), pts = [], N = 6;
     // Out and up, then level, the tip tired and hanging.
     for (let j = 0; j <= N; j++) { const s = j / N, w = (noise3(i * 3.1, s * 3, 1, seed) - 0.5) * 0.5; pts.push(V(from.x + Math.cos(a + w * s) * L * s, from.y + L * (rise * s - 0.5 * rise * s * s * 1.3) + (noise3(s * 4, i * 2.3, 7, seed) - 0.5) * L * 0.1, from.z + Math.sin(a + w * s) * L * s)); }
@@ -157,7 +165,7 @@ const FAR = { seg: 9, steps: 7, boughs: 11, subs: 3, spots: 2, twigs: false };
 /** The trees there are; each stands in many places, turned and stretched. `far` ones carry fewer, larger cards. */
 const KINDS = {
   oldA: { seed: 11, h: 34, rb: 1.25 }, oldB: { seed: 29, h: 29, rb: 1.0, moss: 0.75 }, oldC: { seed: 53, h: 38, rb: 1.5, moss: 0.35 },
-  deadA: { seed: 71, h: 27, rb: 0.95, alive: false, moss: 0.35 }, deadB: { seed: 97, h: 32, rb: 1.2, alive: false, moss: 0.2 },
+  deadA: { seed: 71, h: 27, rb: 0.85, alive: false, moss: 0.35 }, deadB: { seed: 97, h: 32, rb: 1.0, alive: false, moss: 0.2 },
   // The giant beyond the gate: one tree, five times the rest.
   giant: { seed: 131, h: 150, rb: 9.5, boughs: 40, subs: 9, spots: 4, card: 7.5, seg: 40, steps: 30, moss: 0.6 }
 };
@@ -204,17 +212,17 @@ export class Forest {
     }
     return this.grown.get(key);
   }
-  /** Trees at `places` [{ kind, x, y, z, s = 1, turn, tall = 1, far }] as one group of instanced meshes. */
+  /** Trees at `places` [{ kind, x, y, z, s = 1, turn, tall = 1, far, tilt }] as one group of instanced meshes; `tilt` [x, z] the metres its top leans for each metre up. */
   stand(places, name = 'forest') {
     const g = new THREE.Group(); g.name = name; g.userData.phys = 'ambient';
-    const sets = new Map(), m = new THREE.Matrix4(), q = new THREE.Quaternion();
+    const sets = new Map(), m = new THREE.Matrix4(), q = new THREE.Quaternion(), turned = new THREE.Quaternion();
     for (const p of places) { const k = `${p.kind}:${Boolean(p.far)}`; if (!sets.has(k)) sets.set(k, []); sets.get(k).push(p); }
     for (const list of sets.values()) {
       const t = this.tree(list[0].kind, Boolean(list[0].far));
       for (const [geo, mat, part] of [[t.wood, this.mats.wood, null], [t.leaf, t.alive ? this.mats.leaf : this.mats.limbs, t.alive ? 'leaf' : 'limbs'], [t.beard, this.mats.beard, 'beard']]) {
         if (!geo) continue;
         const mesh = new THREE.InstancedMesh(geo, mat, list.length);
-        list.forEach((p, i) => mesh.setMatrixAt(i, m.compose(V(p.x, p.y, p.z), q.setFromAxisAngle(UP, p.turn || 0), V(p.s ?? 1, (p.s ?? 1) * (p.tall ?? 1), p.s ?? 1))));
+        list.forEach((p, i) => mesh.setMatrixAt(i, m.compose(V(p.x, p.y, p.z), p.tilt ? q.setFromUnitVectors(UP, V(p.tilt[0], 1, p.tilt[1]).normalize()).multiply(turned.setFromAxisAngle(UP, p.turn || 0)) : q.setFromAxisAngle(UP, p.turn || 0), V(p.s ?? 1, (p.s ?? 1) * (p.tall ?? 1), p.s ?? 1))));
         mesh.computeBoundingSphere(); mesh.computeBoundingBox?.();
         mesh.castShadow = this.cast && !list[0].far; mesh.receiveShadow = false;
         mesh.userData.noMerge = true; mesh.userData.phys = 'ambient'; mesh.userData.noWeather = true;

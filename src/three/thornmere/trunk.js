@@ -237,8 +237,8 @@ export function tornEnd({ r, thick = 0.8, reach = 2.4, seed = 1, cols = 170, row
   }
   const W = rows + 1, S = (cols + 1) * W;
   for (let side = 0; side < 2; side++) for (let i = 0; i < cols; i++) for (let j = 0; j < rows; j++) {
-    const a = side * S + i * W + j, b = a + W; if (side) idx.push(a, b, a + 1, b, b + 1, a + 1); else idx.push(a, a + 1, b, b, a + 1, b + 1);
+    const a = side * S + i * W + j, b = a + W; if (side) idx.push(a, a + 1, b, b, a + 1, b + 1); else idx.push(a, b, a + 1, b, b + 1, a + 1);
   }
-  for (let i = 0; i < cols; i++) { const a = i * W + rows, b = a + W; idx.push(a, S + a, b, b, S + a, S + b); }
+  for (let i = 0; i < cols; i++) { const a = i * W + rows, b = a + W; idx.push(a, b, S + a, b, S + b, S + a); }
   return finish(pos, uv, col, idx);
 }

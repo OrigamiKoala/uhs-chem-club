@@ -39,20 +39,18 @@ const BODIES = {
   grove(ctx, g, r) {
     const { M } = ctx;
     const trees = [];
-    for (let i = 0; i < 26; i++) { const a = i * 2.399, d = 6 + 8 * Math.sqrt(i); trees.push({ kind: LIVING[i % 3], x: Math.cos(a) * d, y: TAR_LEVEL - 0.6, z: Math.sin(a) * d, s: 0.85 + r() * 0.4, tall: 0.9 + r() * 0.25, turn: r() * 6.28 }); }
+    for (let i = 0; i < 26; i++) { const a = i * 2.399, d = 6 + 8 * Math.sqrt(i); trees.push({ kind: LIVING[i % 3], x: Math.cos(a) * d, y: TAR_LEVEL - 2, z: Math.sin(a) * d, s: 0.85 + r() * 0.4, tall: 0.9 + r() * 0.25, turn: r() * 6.28 }); }
     g.add(ctx.forest.stand(trees, 'grove-trees'));
     for (let i = 0; i < 14; i++) { const a = i * 2.399, d = 9 + 9 * Math.sqrt(i); if (i % 3 === 0) cyl(ctx, g, 2.4, 2.5, 0.5, M.rusted, Math.cos(a) * d, 2.4, Math.sin(a) * d, 18, no); }
   },
   pools(ctx, g, r) {
-    const { M } = ctx;
+    const trees = [];
     // Each pair leans the same way by the same amount, one the other's twin across still tar.
     for (let i = 0; i < 9; i++) {
-      const a = i * 2.399 + 0.4, d = 13 + 9.6 * Math.sqrt(i), x = Math.cos(a) * d, z = Math.sin(a) * d, h = 17 + r() * 9, lean = 5 + r() * 4, seed = Math.floor(r() * 9999), c = Math.cos(a + 1.57), s = Math.sin(a + 1.57);
-      for (const q of [-1, 1]) {
-        g.add(limb(ctx, [x + c * q * 5.4, TAR_LEVEL - 1, z + s * q * 5.4], [x + c * q * (5.4 - lean), h, z + s * q * (5.4 - lean)], 1.25, 0.5, M.barkV, { seed, broken: 1.4, flare: 0.4, cols: 12, rows: 6, depth: 0.14 }));
-        g.add(limb(ctx, [x + c * q * (5.4 - lean * 0.6), h * 0.6, z + s * q * (5.4 - lean * 0.6)], [x + c * q * (9.5 - lean * 0.6), h * 0.78, z + s * q * (9.5 - lean * 0.6)], 0.34, 0.12, M.barkDarkV, { seed: seed + 1, cols: 7, rows: 3 }));
-      }
+      const a = i * 2.399 + 0.4, d = 13 + 9.6 * Math.sqrt(i), x = Math.cos(a) * d, z = Math.sin(a) * d, h = 19 + r() * 10, lean = (5.5 + r() * 4) / h, turn = r() * 6.28, c = Math.cos(a + 1.57), s = Math.sin(a + 1.57);
+      for (const q of [-1, 1]) trees.push({ kind: DEAD[i % 2], x: x + c * q * 5.4, y: TAR_LEVEL - 1, z: z + s * q * 5.4, s: h / 27, turn: turn + (q > 0 ? Math.PI : 0), tilt: [-c * q * lean, -s * q * lean] });
     }
+    g.add(ctx.forest.stand(trees, 'leaning-pairs'));
   },
   rings(ctx, g, r) {
     const { M } = ctx;

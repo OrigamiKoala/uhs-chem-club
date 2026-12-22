@@ -281,7 +281,7 @@ export class ThornmereWorld {
       loadWood(t => queueTextureUploads(this.renderer, [t]), this.renderer?.getMaxAnisotropy?.() || 8);
       for (const m of [M.bark, M.barkV, M.barkDark, M.barkDarkV, M.root, M.rootV]) woodLook(m, { moss: 1, patch: 0.6, wet: 0.4 });
       woodLook(M.treeBark, { moss: 0.9, patch: 0.4, wet: 0.35 });
-      for (const m of [M.barkShell, M.barkShellV]) woodLook(m, { moss: 0.35, patch: 0.3, wet: 0.5 });
+      for (const m of [M.barkShell, M.barkShellV]) woodLook(m, { moss: 0.35, patch: 0.3, wet: 0.12 });
       for (const m of [M.timber, M.timberDark]) woodLook(m, { moss: 0.7, patch: 0, wet: 0.45 });
     }
     // THE TAR LINE (thornmere/grime.js): whatever stands in the lake is black and glossy where the tar has crept up it.

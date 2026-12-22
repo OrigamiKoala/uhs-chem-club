@@ -308,13 +308,13 @@ export function buildFallenTrunk(w) {
   const R = 7.4; const z0 = CZ - 8.4; const z1 = CZ + 9.0; const len = z1 - z0;
   // A hollow trunk lying along the mound: its shell arches overhead from one side of the floor to the other; the far end is whole.
   // Its bark is furrowed outside and its heartwood rough inside (trunk.js `furrowCylinder`); both baked darker in the furrows.
-  const shell = k.add(g, furrowCylinder(new THREE.CylinderGeometry(R, R * 1.06, len, 160, 12, true, -Math.PI / 2, Math.PI), { seed: 0x501, sign: -1, depth: 0.06, shade: 0.8, fadeFoot: true }), M.barkShellV, [0, 0, (z0 + z1) / 2], [-Math.PI / 2, 0, 0]);
+  const shell = k.add(g, furrowCylinder(new THREE.CylinderGeometry(R, R * 1.06, len, 160, 12, true, -Math.PI / 2, Math.PI), { seed: 0x501, sign: -1, depth: 0.13, shade: 0.72, fadeFoot: true }), M.barkShellV, [0, 0, (z0 + z1) / 2], [-Math.PI / 2, 0, 0]);
   shell.userData.openShell = true;
   const outer = k.add(g, furrowCylinder(new THREE.CylinderGeometry(R + 0.8, R * 1.06 + 0.8, len, 180, 12, true, -Math.PI / 2, Math.PI), { seed: 0x502, depth: 0.12, inward: true, fadeFoot: true }), M.barkDarkV, [0, 0, (z0 + z1) / 2], [-Math.PI / 2, 0, 0]);
   outer.userData.openShell = true;
   // Its butt end, closed; the broken end is a ragged ring of shell with the way in through it.
   k.add(g, furrowCylinder(new THREE.CylinderGeometry(R * 1.06 + 0.8, R * 1.06 + 0.8, 0.9, 120, 1, false, -Math.PI / 2, Math.PI), { seed: 0x503, depth: 0.1, inward: true, fadeFoot: true }), M.barkDarkV, [0, 0, z0 - 0.4], [-Math.PI / 2, 0, 0]);
-  const torn = k.add(g, tornEnd({ r: R, thick: 0.8, seed: 0x504 }), M.barkDarkV, [0, 0, z1 - 0.05]);
+  const torn = k.add(g, tornEnd({ r: R * 1.06, thick: 0.8, seed: 0x504 }), M.barkDarkV, [0, 0, z1 - 0.05]);
   torn.userData.openShell = true;
   // What came away when it fell lies to either side of the way in.
   for (const s of [-1, 1]) {

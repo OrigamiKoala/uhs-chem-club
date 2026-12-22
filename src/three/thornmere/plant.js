@@ -236,6 +236,9 @@ export function buildVista(ctx) {
   // West: a trunk fallen across two far mounds, and a cone of pitch with a seep.
   for (const z of [-30, 60]) { const m = part(ctx, new THREE.SphereGeometry(26, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), M.pitch, -318, TAR_LEVEL - 4, z); m.scale.y = 0.42; g.add(m); }
   g.add(limb(ctx, [-320, 9.5, -44], [-314, 11.5, 74], 7, 5.8, M.barkV, { seed: 0x7d0, broken: 3, cols: 28, rows: 20, depth: 0.4 }));
+  // Its boughs, snapped short, and the plate of roots it was torn up with.
+  for (let i = 0; i < 9; i++) { const f = 0.1 + i * 0.095, x = -320 + 6 * f, z = -44 + 118 * f, a = i * 2.4, L = 5 + r() * 7; g.add(limb(ctx, [x + Math.cos(a) * 4, 10 + Math.abs(Math.sin(a)) * 5, z], [x + Math.cos(a) * (6 + L * 0.7), 14 + Math.abs(Math.sin(a)) * (4 + L), z + L * 0.8], 1.3, 0.35, M.barkDarkV, { seed: 0x7e5 + i, cols: 9, rows: 4, broken: 1 })); }
+  for (let i = 0; i < 15; i++) { const a = i / 15 * 6.283 + r() * 0.3, L = 7 + r() * 6; g.add(limb(ctx, [-320, 9.5, -42], [-320 + Math.cos(a) * L, 9.5 + Math.sin(a) * L, -47 - r() * 5], 1.9, 0.3, M.barkDarkV, { seed: 0x7f5 + i, cols: 9, rows: 4 })); }
   // The cone eroded: its flanks slump and gully (ember/kit `roughLathe`).
   const cone = part(ctx, roughLathe([[46, -17], [36, -13.5], [27, -9], [19, -3], [13, 3], [8.5, 9], [5.5, 13.5], [3.5, 16.2], [0, 17]], 40, 0x7e1, 0.26), M.pitch, -296, TAR_LEVEL + 16, -196);
   g.add(cone);
