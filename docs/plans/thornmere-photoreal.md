@@ -35,8 +35,8 @@ Kept as they are: the walk, the doors, the benches, the plan files, 3D Off.
 - [x] Rooms, pad, ATV, gate, tracks, Channels
 - [x] The tar works brought in and dressed
 - [x] Optimize; measure against the baseline
-- [x] Bakes, pixel map, docs, checks (one failure left, see Open)
-- [ ] Merge back: waits for the owner
+- [x] Bakes, pixel map, docs, checks
+- [x] Merged back into `3d` on the owner's word
 
 ## Measured (2026-12-22, this Mac, desktop WebGPU)
 
@@ -62,8 +62,8 @@ tar's reflection, and from the reflection whatever would be a few dots in it. Fi
 **Phones and browsers without WebGPU** get the ground, sky, trees and rooms, but no reflections in the tar, no plants or stones, no tree shadows, and full trees only within
 35 m. From the spawn: 238 draws and 734k triangles (313 and 571k before the pass). Seen in phone-sized stills; not tried on a real phone.
 
-## Open
+## Settled and known
 
 - Settled: the owner raised the triangle limits on 2026-12-22 to 850k in the swamp and 530k in a region (measured: 806k and 501k).
-- `verify:docs` and `verify:design` fail in this worktree for reasons outside it: `PRODUCT.md`'s counts (already corrected in the main copy), and files git does not track.
-- Not merged into `3d`: waits for the owner.
+- `verify:design` and part of `verify:docs` fail in this worktree only: they read files git does not track (`.impeccable`, `assets-src/`, `tools/bake-previews/`).
+- Merged into `3d` on 2026-12-22, on the owner's word.
