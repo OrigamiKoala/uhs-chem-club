@@ -25,8 +25,9 @@ import { buildBayBench } from '../bench-bay.js';
 import { HOST_PLAN, ROOM } from './site-plan.js';
 import { REGION_HOSTS } from './map-plan.js';
 import { chamferBoxGeometry, turnedGeometry } from '../kettle/kit.js';
-import { stumpWall, trunkGeometry, rootGeometry, furrowCylinder } from './trunk.js';
-import { noise3 } from '../ember/kit.js';
+import { stumpWall, trunkGeometry, rootGeometry, furrowCylinder, tornEnd } from './trunk.js';
+import { scaleGeometry } from './plant.js';
+import { noise3, rng } from '../ember/kit.js';
 import { alongGrain } from './grain.js';
 
 const LAMP = 0xffdebb;
@@ -313,11 +314,12 @@ export function buildFallenTrunk(w) {
   outer.userData.openShell = true;
   // Its butt end, closed; the broken end is a ragged ring of shell with the way in through it.
   k.add(g, furrowCylinder(new THREE.CylinderGeometry(R * 1.06 + 0.8, R * 1.06 + 0.8, 0.9, 120, 1, false, -Math.PI / 2, Math.PI), { seed: 0x503, depth: 0.1, inward: true, fadeFoot: true }), M.barkDarkV, [0, 0, z0 - 0.4], [-Math.PI / 2, 0, 0]);
-  for (let i = 0; i < 9; i++) {
-    const a = (i / 8) * Math.PI;
-    const x = -Math.cos(a) * (R + 0.4); const y = Math.sin(a) * (R + 0.4);
-    if (Math.abs(x) < 2.4 && y < 4.9) continue;
-    k.box(g, [1.9, 1.9 + jag(i) * 1.6, 0.8], i % 2 ? M.bark : M.barkDark, [x, y - 0.3, z1 + 0.2], [0, 0, Math.PI / 2 - a]);
+  const torn = k.add(g, tornEnd({ r: R, thick: 0.8, seed: 0x504 }), M.barkDarkV, [0, 0, z1 - 0.05]);
+  torn.userData.openShell = true;
+  // What came away when it fell lies to either side of the way in.
+  for (const s of [-1, 1]) {
+    k.add(g, trunkGeometry(0.42, 0.5, 5.4, { seed: 0x505 + s, broken: 0.7, flare: 0, bottom: true }), M.barkV, [s * 5.7, 0.4, z1 + 0.35], [0.05, 0.06 * s, Math.PI / 2]);
+    k.add(g, trunkGeometry(0.34, 0.42, 4.4, { seed: 0x509 + s, broken: 0.6, flare: 0, bottom: true }), M.barkDarkV, [s * 6.0, 1.08, z1 + 0.2], [-0.04, -0.09 * s, Math.PI / 2 + 0.03 * s]);
   }
   for (let z = z0; z <= z1 + 0.01; z += 1.25) for (const s of [-1, 1]) h.colliders.push({ lx: s * (R - 0.1), lz: z, r: 0.8 });
   for (let x = -R + 1; x <= R - 1; x += 1.25) h.colliders.push({ lx: x, lz: z0 + 0.2, r: 0.8 });
@@ -349,14 +351,20 @@ export function buildPlateWorks(w) {
     k.add(g, trunkGeometry(2.3, 2.76, 6.2, { seed: s > 0 ? 0x61 : 0x62, flare: 0, depth: 0.12 }), M.barkV, [s * (R + 1.2), 3.0, CZ]);
     h.colliders.push({ lx: s * (R + 1.2), lz: CZ, r: 2.9 });
   }
-  k.box(g, [2 * R + 6.4, 0.42, 2 * R + 2.4], M.armour, [0, 6.75, CZ], [0.075, 0, 0]);
+  k.box(g, [2 * R + 6.4, 0.3, 2 * R + 2.4], M.rusted, [0, 6.81, CZ], [0.075, 0, 0]);
+  // Cast ribs under it, along and across, as a plate that size has to have.
+  for (const x of [-9, -5.4, -1.8, 1.8, 5.4, 9]) k.box(g, [0.16, 0.34, 2 * R + 2.1], M.darkSteel, [x, 6.5, CZ], [0.075, 0, 0]);
+  for (const z of [-8, -4, 0, 4, 8]) k.box(g, [2 * R + 6.1, 0.22, 0.14], M.darkSteel, [0, 6.56 - z * 0.075, CZ + z], [0.075, 0, 0]);
+  const rnd = rng(0x606);
   // Plates racked on edge make the walls: a rack down each side and one across the back, with the way in at the front.
   const rack = (x0, z0, x1, z1, n) => {
     const dx = (x1 - x0) / (n - 1); const dz = (z1 - z0) / (n - 1);
     const yaw = Math.atan2(dx, dz);
     for (let i = 0; i < n; i++) {
       const x = x0 + dx * i; const z = z0 + dz * i;
-      k.box(g, [0.34, 5.4 + jag(i + n) * 0.6, 1.95], i % 3 ? M.armour : M.armourDark, [x, 2.75, z], [0, yaw + 0.12 * (jag(i) - 0.5), 0]);
+      // A scale of the fortress stood on its straight edge, its bow to the room or away from it.
+      const flip = jag(i, 3) < 0.5, m = scaleGeometry(2.1, 5.3 + jag(i + n) * 0.6, rnd, 0.09); m.rotateZ(Math.PI); m.rotateY(yaw + Math.PI / 2 + (flip ? Math.PI : 0) + 0.12 * (jag(i) - 0.5));
+      k.add(g, m, [M.rusted, M.darkSteel, M.armourDark][Math.floor(jag(i + n, 5) * 3)], [x, -0.05, z]);
       h.colliders.push({ lx: x, lz: z, r: 0.95 });
     }
     k.strut(g, [x0, 5.3, z0], [x1, 5.3, z1], 0.08, M.darkSteel, 6);

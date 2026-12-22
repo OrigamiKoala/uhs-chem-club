@@ -15,7 +15,8 @@
 import * as THREE from 'three';
 import { texture, screenUV, vec2 } from 'three/tsl';
 import { WebGPUCoordinateSystem } from 'three';
-import { markPacedTarget } from './renderer.js';
+import { CubeRenderTarget, PMREMGenerator } from 'three/webgpu';
+import { markPacedTarget, drawsSettled } from './renderer.js';
 
 const _size = new THREE.Vector2(), _q = new THREE.Vector4(), _clip = new THREE.Vector4(), _plane = new THREE.Plane(), _up = new THREE.Vector3(0, 1, 0);
 const _pos = new THREE.Vector3(), _dir = new THREE.Vector3(), _look = new THREE.Vector3(), _frustum = new THREE.Frustum(), _mat = new THREE.Matrix4();
@@ -95,4 +96,51 @@ export class LevelMirror {
   }
 
   dispose() { this.target.dispose(); this.dull.dispose(); }
+}
+
+/**
+ * The surroundings as they are seen from one place, photographed once into the six faces of a cube: what a polished thing that stands there shows.
+ * `draw` takes one face a frame, goes round again until every shader it asked for has been built, and then rests for good (`done`).
+ */
+export class StillMirror {
+  constructor({ at, size = 512, hide = () => [], near = 0.1, far = 700 }) {
+    Object.assign(this, { at, hide, face: 0, round: 0, done: false });
+    this.target = new CubeRenderTarget(size, { type: THREE.HalfFloatType, generateMipmaps: false });
+    markPacedTarget(this.target);
+    this.camera = new THREE.CubeCamera(near, far, this.target);
+    this.camera.position.copy(at);
+  }
+
+  /** The finished picture, ready to be an `envMap`. */
+  get texture() { return this.blurred?.texture; }
+
+  draw(renderer, scene) {
+    if (this.done || !renderer) return false;
+    const c = this.camera;
+    if (c.coordinateSystem !== renderer.coordinateSystem) { c.coordinateSystem = renderer.coordinateSystem; c.updateCoordinateSystem(); }
+    c.updateMatrixWorld(true);
+    const hidden = this.hide().filter(o => o && o.visible); for (const o of hidden) o.visible = false;
+    const rt = renderer.getRenderTarget(), face = renderer.getActiveCubeFace(), level = renderer.getActiveMipmapLevel(), mrt = renderer.getMRT(), ctx = renderer.contextNode, clear = renderer.autoClear;
+    try {
+      renderer.setMRT(null);
+      if (renderer.userData?.defaultContextNode) renderer.contextNode = renderer.userData.defaultContextNode;
+      renderer.autoClear = true;
+      renderer.setRenderTarget(this.target, this.face, 0);
+      renderer.render(scene, c.children[this.face]);
+      // The last face of the last round: blurred for rough surfaces here, between frames (three would do it inside the frame's own pass, at its targets).
+      if (this.face === 5 && (this.calm >= 1 && drawsSettled(renderer) || this.round >= 40)) {
+        const gen = new PMREMGenerator(renderer); this.blurred = gen.fromCubemap(this.target.texture); gen.dispose(); this.done = true;
+      }
+    } finally {
+      renderer.setRenderTarget(rt, face, level); renderer.setMRT(mrt); renderer.contextNode = ctx; renderer.autoClear = clear;
+      for (const o of hidden) o.visible = true;
+    }
+    if (this.done) { this.target.dispose(); return true; }
+    if (++this.face < 6) return false;
+    this.face = 0; this.round++;
+    this.calm = drawsSettled(renderer) ? (this.calm || 0) + 1 : 0;
+    return false;
+  }
+
+  dispose() { this.target.dispose(); this.blurred?.dispose(); }
 }

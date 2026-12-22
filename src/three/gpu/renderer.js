@@ -451,16 +451,45 @@ export function installSmoothDraws(renderer, { touch = isTouchPrimary() } = {}) 
 
   if (linksOffFrame(backend, touch)) {
     const create = backend.createRenderPipeline.bind(backend);
+    // A pipeline made off the frame can fail (three now and then binds one against a stale layout), and three never tries again: what it was
+    // for would stay unseen for good. So it is dropped from the cache, and every material that was given it is built afresh (`isReady`
+    // finds them, since materials with the same shader share one), three times at most.
+    const again = new WeakMap(), remaking = new Set(), isReady = pipelines.isReady.bind(pipelines);
+    pipelines.isReady = (renderObject) => {
+      if (st.broken && renderObject.pipeline && backend.get(renderObject.pipeline).error) {
+        const m = renderObject.material, n = again.get(m) || 0;
+        if (n < 3 && !remaking.has(m)) {
+          again.set(m, n + 1); remaking.add(m); st.remade = (st.remade || 0) + 1;
+          console.warn(`shader for "${m.name || m.type}" failed to build; building it again (${n + 1})`);
+          // After this frame: nothing is thrown away while it is being drawn.
+          Promise.resolve().then(() => { remaking.delete(m); m.dispatchEvent({ type: 'dispose' }); });
+        }
+        return false;
+      }
+      return isReady(renderObject);
+    };
+    const remake = (pipeline) => {
+      if (!backend.get(pipeline).error) return;
+      st.broken = true;
+      if (pipelines.caches?.get(pipeline.cacheKey) === pipeline) pipelines.caches.delete(pipeline.cacheKey);
+    };
     backend.createRenderPipeline = (renderObject, promises) => {
-      if (promises !== null || drawingShown || !smooth()) {
-        if (promises === null && st.inFrame) noteHitchCause(`pipeline built blocking (${liveShadow() ? 'shadow' : toDisplay(renderer) ? 'screen' : 'offscreen'})`);
+      if (promises !== null) {
+        const from = promises.length, { pipeline } = renderObject;
+        create(renderObject, promises);
+        if (pipeline && promises.length > from) Promise.all(promises.slice(from)).then(() => remake(pipeline));
+        return undefined;
+      }
+      if (drawingShown || !smooth()) {
+        if (st.inFrame) noteHitchCause(`pipeline built blocking (${liveShadow() ? 'shadow' : toDisplay(renderer) ? 'screen' : 'offscreen'})`);
         return create(renderObject, promises);
       }
       const list = [];
+      const { pipeline } = renderObject;
       create(renderObject, list);
       if (!list.length) return undefined;
       st.inFlight++;
-      Promise.all(list).finally(() => { st.inFlight--; });
+      Promise.all(list).finally(() => { st.inFlight--; if (pipeline) remake(pipeline); });
       return undefined;
     };
   }

@@ -32,12 +32,12 @@ import { woodLook, loadWood } from './thornmere/wood-look.js';
 import { wornLook, wearAll, padLook } from './thornmere/worn-look.js';
 import { Undergrowth } from './thornmere/undergrowth.js';
 import { Forest, leafNoise, loadLeaves } from './thornmere/trees.js';
-import { LevelMirror } from './gpu/mirror.js';
+import { LevelMirror, StillMirror } from './gpu/mirror.js';
 import {
   createTmSkyDome, createTmLights, followTmShadow, createTmEnvironment, tmSkyUniforms, followCamera, TMSKY, LAMPS_UP, loadSky, mistFog
 } from './thornmere/atmosphere.js';
 import { makeThornmereField, buildGround, mapGround } from './thornmere/terrain.js';
-import { TAR_LEVEL, coverBoxes, HOST_PLAN, routeTo as swampRoute } from './thornmere/site-plan.js';
+import { TAR_LEVEL, coverBoxes, HOST_PLAN, ROOM, hostToWorld, routeTo as swampRoute } from './thornmere/site-plan.js';
 import { BOUNDS, shoreColliders, wayTo, regionAt } from './thornmere/map-plan.js';
 import { trackRuts } from './thornmere/ruts.js';
 import { Country } from './thornmere/country.js';
@@ -436,10 +436,25 @@ export class ThornmereWorld {
     if (real) {
       this.mirror.hide = () => [tar, ...this.unmirrored];
       tar.material = this.own(tarMaterial({ mirror: this.mirror, skin: this.tarSkin }));
-      this.scene.userData.beforeDraw = (renderer, camera, step = 0) => { leafNoise.value = 0; this.mirror.draw(renderer, this.scene, camera); leafNoise.value = step; };
+      this.scene.userData.beforeDraw = (renderer, camera, step = 0) => { leafNoise.value = 0; this.mirror.draw(renderer, this.scene, camera); this.lookInVault(renderer, camera); leafNoise.value = step; };
     }
     this.scene.add(tar);
     if (!real) this.scene.add(buildPools(this.ctx));
+  }
+
+  /** The polished plates in the mirror vault (site 3) show the place round them, photographed once when the player first comes near. */
+  lookInVault(renderer, camera) {
+    if (this.vault?.done) return;
+    const plan = HOST_PLAN['site-3'];
+    if (Math.hypot(camera.position.x - plan.centre[0], camera.position.z - plan.centre[1]) > 34) return;
+    if (!this.vault) {
+      const [x, z] = hostToWorld(plan, 1.6, ROOM.cz - 4.2), panes = [];
+      this.scene.traverse(o => { if (o.isMesh && o.material === this.M.mirror) panes.push(o); });
+      this.vault = this.own(new StillMirror({ at: new THREE.Vector3(x, this.getTerrainHeight(x, z) + 1.9, z), hide: () => panes }));
+    }
+    if (!this.vault.draw(renderer, this.scene)) return;
+    Object.assign(this.M.mirror, { envMap: this.vault.texture, envMapIntensity: 1, roughness: 0.03 });
+    this.M.mirror.needsUpdate = true;
   }
 
   /** The far country: merged once, apart from the pump beams, which nod. */

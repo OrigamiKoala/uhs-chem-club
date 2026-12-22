@@ -14,6 +14,9 @@ import { setPriority } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { createServer } from 'vite';
 import base from '../vite.config.js';
+import { HOST_PLAN, ROOM } from '../src/three/thornmere/site-plan.js';
+import { REGION_HOSTS } from '../src/three/thornmere/map-plan.js';
+import { groundHeight } from '../src/three/thornmere/map-plan.js';
 const { chromium } = createRequire(import.meta.url)('playwright');
 try { setPriority(10); } catch { /* not allowed: run as is */ }
 
@@ -24,6 +27,11 @@ export const VIEWS = {
   trunk: [16, -36, 1.6, 4, -46, 7], grove: [-48, -48, 1.6, -80, -90, 5], tar: [22, 48, 1.5, 60, 10, 0], over: [60, 92, '@34', 0, 0, 0],
   room1: [-35, 33, 1.6, -40, 27, 3.4], room3: [38, 20, 1.6, 45, 23, 3], track: [-52, 74, 1.6, -90, 70, 1], channels: [-128, 128, 1.7, -160, 128, 1]
 };
+// Every room of Thornmere, from just inside its door (in1..) and from the path up to it (out1..): the swamp's six are 1 to 6, the Channels' follow.
+[...Object.values(HOST_PLAN), ...Object.values(REGION_HOSTS)].forEach((p, i) => {
+  const y = groundHeight(...p.centre), at = lz => [p.pos[0] + p.face[0] * lz, p.pos[1] + p.face[1] * lz], side = (lz, lx) => [at(lz)[0] + lx * p.face[1], at(lz)[1] - lx * p.face[0]];
+  VIEWS[`in${i + 1}`] = [...side(ROOM.cz + 5.6, 1.6), 1.6, ...at(-6), y + 1.9]; VIEWS[`out${i + 1}`] = [...side(ROOM.cz + 15.5, 2), 1.7, ...at(0), y + 3];
+});
 const args = process.argv.slice(2);
 const flag = (k, d) => { const a = args.find(s => s === `--${k}` || s.startsWith(`--${k}=`)); return a ? (a.includes('=') ? a.slice(a.indexOf('=') + 1) : true) : d; };
 const [out, ...names] = args.filter(a => !a.startsWith('--'));
@@ -46,6 +54,11 @@ try {
   let broke = null; const failed = new Promise(r => { broke = r; });
   page.on('pageerror', e => { broke('error'); say(`pageerror ${String(e.stack || e).slice(0, 600)}`); });
   page.on('console', m => { if (['error', 'warning'].includes(m.type())) say(`${m.type()} ${m.text().slice(0, 700)}`); });
+  // --break=40,90: the 40th and the 90th shader built off the frame fail, to see that what they are for is built again.
+  if (flag('break')) await page.addInitScript(list => {
+    let n = 0; const at = new Set(list), P = globalThis.GPUDevice?.prototype, make = P?.createRenderPipelineAsync; if (!make) return;
+    P.createRenderPipelineAsync = function (d) { return at.has(++n) ? Promise.reject(new Error(`broken on purpose: ${n}`)) : make.call(this, d); };
+  }, String(flag('break')).split(',').map(Number));
   await page.goto(url + (flag('keep') ? `?${flag('keep')}` : '')); await page.waitForTimeout(1200);
   await page.evaluate(async () => {
     const { session } = await import('/src/session.js'); const { WORLDS } = await import('/src/learn/curriculum.js');
@@ -71,13 +84,15 @@ try {
       cam.position.set(x, y, z); cam.lookAt(tx, ty, tz); cam.updateMatrixWorld(); w.country.thinAt = null; if (w.undergrowth) w.undergrowth.at = null; c?.basePosition.copy(cam.position);
       await new Promise(r => setTimeout(r, 700));
       // Until twelve frames running have drawn all they were asked to (nothing still waiting for its shader).
-      { const { drawsSettled } = await import('/src/three/gpu/renderer.js'); const end = performance.now() + 15000; let calm = 0; while (calm < 12 && performance.now() < end) { await new Promise(requestAnimationFrame); calm = drawsSettled(S.renderer) ? calm + 1 : 0; } if (calm < 12) console.log('error: shaders still building'); }
+      { const { drawsSettled } = await import('/src/three/gpu/renderer.js'); const end = performance.now() + 30000, plate = () => document.querySelector('.loading-screen')?.classList.contains('is-active'); let calm = 0; while (calm < 12 && performance.now() < end) { await new Promise(requestAnimationFrame); calm = !plate() && drawsSettled(S.renderer) && (!w.vault || w.vault.done) && [...w.country.regions.values()].every(r => !r.region.built || Math.hypot(x - r.region.x, z - r.region.z) > 110 || r.shown && r.near.visible) ? calm + 1 : 0; } if (calm < 12) console.warn('shaders still building'); }
       const r = { drawCalls: 0, triangles: 0 }; const frames = [];
       for (let i = 0; i < 8; i++) { await new Promise(requestAnimationFrame); const n = S.renderer.info.render; if (n.drawCalls > r.drawCalls) { r.drawCalls = n.drawCalls; r.triangles = n.triangles; } }
       if (ms) { let t = performance.now(); for (let i = 0; i < 60; i++) { await new Promise(requestAnimationFrame); const n = performance.now(); frames.push(n - t); t = n; } }
       frames.sort((a, b) => a - b);
-      return { draws: r.drawCalls, tris: r.triangles, ms: frames[30], p95: frames[57] };
+      return { remade: S.renderer.userData.smooth?.remade || 0, draws: r.drawCalls, tris: r.triangles, ms: frames[30], p95: frames[57] };
     }, { x, z, h, tx, tz, ty, find, ms: Boolean(flag('ms')) });
+    // --eval=...  an expression of `w` (the world) and `S` (the stage), printed at each view.
+    if (flag('eval')) console.log(name, JSON.stringify(await page.evaluate(({ e, find }) => new Function('w', 'S', `return ${e}`)((0, eval)(find), window.__avalonStage), { e: flag('eval'), find }).catch(e => String(e.message).slice(0, 200))));
     // --pick=0.3,0.6;...  what stands at those places on the screen (0..1 from the left and the top): names, material, colour, distance.
     if (flag('pick')) console.log(await page.evaluate(async ({ pts, find }) => {
       const THREE = await import('/node_modules/.vite/deps/three.js').catch(() => null) || await import('three'); const w = (0, eval)(find), cam = window.__avalonStage.camera, out = [];
@@ -91,7 +106,7 @@ try {
       return out.join('\n');
     }, { pts: String(flag('pick')).split(';').map(p => p.split(',').map(Number)), find }).catch(e => `pick failed ${e.message.slice(0, 200)}`));
     await page.screenshot({ path: `${out}/${name}.jpg`, type: 'jpeg', quality: 90 });
-    console.log(name.padEnd(10), 'draws', info.draws, 'k tris', Math.round((info.tris || 0) / 1000), info.ms ? `frame ${info.ms.toFixed(1)} ms, p95 ${info.p95.toFixed(1)}` : '');
+    console.log(name.padEnd(10), 'draws', info.draws, 'k tris', Math.round((info.tris || 0) / 1000), info.remade ? `built again ${info.remade}` : '', info.ms ? `frame ${info.ms.toFixed(1)} ms, p95 ${info.p95.toFixed(1)}` : '');
   }
 } catch (e) { console.log('failed', e.stack); await done(1); }
 await done(0);

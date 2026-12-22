@@ -222,3 +222,23 @@ export function furrowCylinder(geo, { seed = 1, sign = 1, depth = 0.14, shade = 
   geo.computeBoundingSphere();
   return geo;
 }
+
+/**
+ * The torn end of a hollow trunk lying along z: from the shell's edge (radius `r` inside, `r + thick` outside, the upper half of a ring) splinters
+ * run on by up to `reach` metres, thinning to nothing. Laid with its root at z 0, pointing along +z.
+ */
+export function tornEnd({ r, thick = 0.8, reach = 2.4, seed = 1, cols = 170, rows = 7 }) {
+  const pos = [], uv = [], col = [], idx = [];
+  const far = a => { const u = a * r; return 0.25 + reach * (0.55 * noise3(u * 0.35, 1.3, 0, seed) ** 1.6 + 0.45 * noise3(u * 1.5, 7.1, 0, seed + 1) ** 2 + 0.28 * noise3(u * 5.5, 3.7, 0, seed + 2) ** 3); };
+  for (let side = 0; side < 2; side++) for (let i = 0; i <= cols; i++) for (let j = 0; j <= rows; j++) {
+    const a = Math.PI * i / cols, t = j / rows, L = far(a), z = L * t, ridge = noise3(a * r * 2.2, z * 0.25, side * 5, seed + 3) - 0.5;
+    const mid = r + thick * 0.62, half = thick / 2 * (1 - t) ** 0.7 + 0.015, R = mid - thick * 0.12 * (1 - t) + (side ? half : -half) + ridge * 0.16 * (1 - t * 0.6);
+    pos.push(-Math.cos(a) * R, Math.sin(a) * R, z); uv.push(a * r, z); const c = 0.55 + 0.4 * (ridge + 0.5); col.push(c, c, c);
+  }
+  const W = rows + 1, S = (cols + 1) * W;
+  for (let side = 0; side < 2; side++) for (let i = 0; i < cols; i++) for (let j = 0; j < rows; j++) {
+    const a = side * S + i * W + j, b = a + W; if (side) idx.push(a, b, a + 1, b, b + 1, a + 1); else idx.push(a, a + 1, b, b, a + 1, b + 1);
+  }
+  for (let i = 0; i < cols; i++) { const a = i * W + rows, b = a + W; idx.push(a, S + a, b, b, S + a, S + b); }
+  return finish(pos, uv, col, idx);
+}
