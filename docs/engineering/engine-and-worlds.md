@@ -1020,9 +1020,14 @@ Every world's fixed scenery is lit partly from a bake, so the sun's live shadow 
 `src/three/daylight.js`, run once per world from `stage.warmWorld`. Every world lit its scenery from the sky twice: by its environment map (its own sky dome in a cube) and by a HemisphereLight whose sky colour stood for the same sky, so a face in shade got nearly as much light as a face in sun (a sun-to-sky ratio of about 1 to 2; a clear day outdoors is about 5). That is why faces in sun and shade read as one flat tone however the single numbers were nudged.
 
 - **Measured, not guessed:** a white matte upward square lit by the environment map alone is drawn into a 4x4 float target and read back (`measureSky`): the map's share of the sky light. The hemisphere's and the sun's shares come from their colours and intensities.
-- **The double is taken out of the hemisphere's sky colour** until the sun-to-sky ratio (a face square to the sun against a face looking up) meets the world's `RATIO` (by weather: 5 clear, 3 to 3.5 hazy or veiled, 1.8 overcast Thornmere; Lanternfall has no sun and is left as built). Its ground colour, the bounce off sunlit ground, is kept. If the map alone is still too bright, the sun is raised (at most 1.6 times) rather than the map dimmed, so metal still reflects the sky the player sees.
+- **The double is taken out of the hemisphere's sky colour** until the sun-to-sky ratio (a face square to the sun against a face looking up) meets the world's `RATIO` (by weather: 4 to 5 clear, 3 to 3.5 hazy or veiled, 1.5 Ligar's dusk, 1.1 overcast Thornmere; Lanternfall has no sun and is left as built). Its ground colour, the bounce off sunlit ground, is kept. If the map alone is still too bright, the sun is raised (at most 1.6 times) rather than the map dimmed, so metal still reflects the sky the player sees.
 - **Exposure:** `world.daylight.gain` (read by `stage.exposureFor` and `enterLearnWorld`) gives back part of what shade lost, and lowers the exposure where a raised sun would make a sunlit face more than 10% brighter than before. Only light intensities and colours change (uniforms): nothing is rebuilt. Failure leaves the lights as built.
 - **Checked by `verify:daylight`:** every world but Lanternfall has a ratio; built headlessly with the map's share at 0.12, 0.3 and 0.6, each reaches its ratio (or the sun's cap with the hemisphere's sky at its floor), keeps its ground colour, has a gain in [0.75, 1.3] and a sunlit face no more than 10% brighter; stage.js applies the gain. `--plant` (balance skipped) fails it.
+
+- **Ligar and Thornmere relit (2026-12-22):** Ligar was an amber sun at ratio 5 on stone that is already warm: shade went black and the rest
+  orange. Its sun is now a pale warm white, its sky and dust greyer, its fill cool. Thornmere's overcast was lit like dusk: sky, sun, fill, bounce,
+  exposure and every room lamp (`LAMP_GAIN`, `thornmere/stations.js`) are up. In `thornmere/cover.js` a roofed room keeps 22% of the sky, the outside
+  of a square mask's walls keeps the day, and the fallen trunk's and plate works' masks are turned to their rooms.
 
 ## Shader builds under WebGPURenderer (2026-12-11)
 

@@ -34,7 +34,6 @@ import { RenderTarget } from 'three/webgpu';
 /** Sun-to-sky ratio by world: a face square to the sun against a face looking straight up at the sky alone. */
 export const RATIO = Object.freeze({
   // Clear air, a strong sun.
-  ligar: 5.0,        // low amber sun, dim sky, black stone
   bellows: 5.0,      // above the cloud sea, high white sun, deep sky
   quicklight: 4.5,
   ember: 4.0,
@@ -43,13 +42,14 @@ export const RATIO = Object.freeze({
   cinderhalo: 4.0,
   // Haze, dust or a veil over the sun: softer shade.
   erebus: 3.5,       // dust-reddened low sun
+  ligar: 1.5,        // the sun is 11 degrees up, dimmed by its long way through the dust, under a sky still bright
   mirrowen: 3.5,     // low morning sun through pale haze
   kettle: 3.5,
   tallow: 3.0,       // the veil softens the sun
   verdigris: 3.0,    // damp sky
   lodestone: 3.0,    // low red sun near the horizon
   // Overcast: most of the light is the cloud itself.
-  thornmere: 1.8
+  thornmere: 1.1
   // lanternfall: no sun, an aurora sky; left as built.
 });
 

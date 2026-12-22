@@ -1,4 +1,7 @@
-/** One stage of each kind: pick, rank, choice, a choice between drawings, number, one-step arrows, two-step arrows, and arrows on a skeletal drawing. */
+/**
+ * One stage of each kind: pick, rank, choice, a choice between drawings, number, one-step arrows, two-step arrows, and arrows on a skeletal
+ * drawing. The last two show what a scene can be told: hide something until it is answered, and mark whole molecules, stacked, with tags.
+ */
 const HYDROXIDE = '[OH-]';
 
 export default {
@@ -103,6 +106,26 @@ export default {
       hints: ['Look at the oxygen that carries the charge.', 'Compare the bonds to the two oxygens.', 'If a pair on one oxygen becomes a bond, the carbon has to give up a pair on its other side.'],
       reward: { text: 'Only electrons moved, and every atom stayed where it was. The real ion is between the two drawings, with the charge shared equally.' },
       slips: [{ payload: { arrows: [{ from: 'a.O2:lp', to: 'a.C2-a.O2' }] } }, { payload: { arrows: [{ from: 'a.O2:lp', to: 'a.O1' }] } }]
+    },
+    {
+      idea: 'pairs', title: 'Pairs Out of Sight', kind: 'pick', touch: ['atom'], hide: ['hydrogens', 'pairs', 'charges', 'map'], lobes: true,
+      mols: { a: 'NC=O' },
+      prompt: 'Mark both atoms that hold lone pairs.',
+      answer: { sites: ['a.N1', 'a.O1'] },
+      misses: [{ when: { site: 'a.C1' }, msg: 'All four of that carbon\'s outer electrons are in its bonds.' }],
+      hints: ['Look at the atoms that are not carbon.', 'Compare how many outer electrons each brings with how many it shares.', 'Electrons an atom brings and does not share stay on it in pairs.'],
+      reward: { text: 'Nitrogen keeps one pair and oxygen keeps two. Carbon has none left.' },
+      slips: [{ payload: { sites: ['a.C1', 'a.O1'] } }, { payload: { sites: ['a.O1'] } }]
+    },
+    {
+      idea: 'poles', title: 'Order the Molecules', kind: 'rank', touch: ['molecule'], stack: true, tags: { a: 'A', b: 'B', c: 'C' }, tagsAfter: { a: '$\\mathrm{p}K_\\mathrm{a}$ 1', b: '2', c: '3' }, cloud: false,
+      mols: { a: 'CCC', b: 'CCO', c: 'OCCO' },
+      prompt: 'Tap the molecules in order, from the fewest oxygen atoms to the most.',
+      answer: { sites: ['a.C1', 'b.C1', 'c.O1'] },
+      misses: [{ when: { first: 'c.O1' }, msg: 'That molecule has an oxygen at both ends.' }, { when: { first: 'b.C1' }, msg: 'That molecule has one oxygen. Another has none.' }],
+      hints: ['Look for the letter O.', 'Compare how many each molecule has.', 'Start from the molecule with none.'],
+      reward: { text: 'Each molecule holds one more oxygen than the last.' },
+      slips: [{ payload: { sites: ['c.O1', 'b.C1', 'a.C1'] } }, { payload: { sites: ['b.C1', 'a.C1', 'c.O1'] } }]
     }
   ]
 };

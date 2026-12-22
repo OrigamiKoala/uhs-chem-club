@@ -49,7 +49,7 @@ const SHIP_EXPOSURE = 1.28;
 const TALLOW_EXPOSURE = 0.98;   // realism pass 2026-11-26: the ambient is less flat, so the pan needs a little more
 // Ligar is black stone at dusk: almost nothing bounces off it and the sun is on
 // the horizon, so it takes MORE exposure than the salt pan rather than less.
-const LIGAR_EXPOSURE = 1.16;
+const LIGAR_EXPOSURE = 1.26;
 // Lanternfall is a night of ice under an aurora: pale surfaces catch what little light
 // there is, so it sits a touch above the salt pan's exposure.
 const LANTERNFALL_EXPOSURE = 1.12;
@@ -73,7 +73,8 @@ const BRINEWIRE_EXPOSURE = 0.9;
 // Quicklight is dark storm-belt basalt under an electric indigo sky: dim ground, so it sits near Lanternfall.
 const QUICKLIGHT_EXPOSURE = 1.12;
 const LODESTONE_EXPOSURE = 1.2;
-const THORNMERE_EXPOSURE = 1.05;
+// Thornmere is dark pitch and bark under a bright overcast: full daylight, but the ground gives little of it back, so it takes more exposure.
+const THORNMERE_EXPOSURE = 1.2;
 // Cinder Halo is black cinder under an ash dusk: dim ground and a low sun, so it sits near Lodestone.
 const CINDERHALO_EXPOSURE = 1.12;
 // Erebus is a bright desert under a low sun: its sky and sand are lit to real

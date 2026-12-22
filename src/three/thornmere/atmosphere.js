@@ -14,14 +14,14 @@ export { followErShadow as followTmShadow, followCamera } from '../ember/atmosph
 export const THORNMERE_SUN = new THREE.Vector3(-0.3, 0.62, 0.72).normalize();
 
 export const TMSKY = {
-  zenith: new THREE.Color('#4b4f4e'),
-  upper: new THREE.Color('#6f736f'),
-  horizon: new THREE.Color('#b4b3a6'),
-  haze: new THREE.Color('#8f9087'),
-  ground: new THREE.Color('#2a2b28'),
+  zenith: new THREE.Color('#7e8485'),
+  upper: new THREE.Color('#a3a7a5'),
+  horizon: new THREE.Color('#cccabf'),
+  haze: new THREE.Color('#b3b3aa'),
+  ground: new THREE.Color('#45443f'),
   sunGlow: new THREE.Color('#d8d2bc'),
-  veilLit: new THREE.Color('#a9a89c'),
-  veilBody: new THREE.Color('#55584f')
+  veilLit: new THREE.Color('#c6c5bb'),
+  veilBody: new THREE.Color('#6f7472')
 };
 
 export const tmSkyUniforms = uniforms({
@@ -141,7 +141,7 @@ export function createTmSkyDome(radius = 900) {
 export function createTmLights({ shadows }) {
   // The realism pass: more of the light comes from the sun's side of the overcast and less from all round, so forms have a lit and
   // a shaded side; the bounce is the dark brown of the pitch it comes off.
-  const key = new THREE.DirectionalLight(new THREE.Color('#ddd8c8'), 1.65);
+  const key = new THREE.DirectionalLight(new THREE.Color('#ebe7dc'), 3.3);
   key.position.copy(THORNMERE_SUN).multiplyScalar(240);
   key.castShadow = Boolean(shadows);
   if (shadows) {
@@ -152,7 +152,7 @@ export function createTmLights({ shadows }) {
     key.shadow.normalBias = 0.05;
     key.shadow.radius = 2;
   }
-  const hemi = new THREE.HemisphereLight(new THREE.Color('#959994'), new THREE.Color('#2a2620'), 1.02);
+  const hemi = new THREE.HemisphereLight(new THREE.Color('#c3c8c6'), new THREE.Color('#7a7064'), 2.7);
   return { key, hemi };
 }
 
@@ -163,7 +163,7 @@ export function createTmEnvironment(renderer) {
   envScene.add(dome);
   const floor = new THREE.Mesh(
     new THREE.CircleGeometry(95, 32),
-    new THREE.MeshBasicMaterial({ color: new THREE.Color('#22201c') })
+    new THREE.MeshBasicMaterial({ color: new THREE.Color('#3a3630') })
   );
   floor.rotation.x = -Math.PI / 2;
   floor.position.y = -2;

@@ -12,7 +12,9 @@
 
 import * as THREE from 'three';
 import { REGIONS, REGION_HOSTS, landHeight } from './map-plan.js';
-import { HOST_PLAN, ROOM, TAR_LEVEL } from './site-plan.js';
+import { HOST_PLAN, ROOM, TAR_LEVEL, HALLS, yardOf, yardToWorld } from './site-plan.js';
+import { TOWERS } from './works/lake.js';
+import { mergeStatic } from '../materials/pbr-kit.js';
 import { shapes } from './plant.js';
 import { rootGeometry } from './trunk.js';
 import { rng, part } from '../ember/kit.js';
@@ -30,19 +32,23 @@ function wholeTree(ctx, g, x, z, h, rb, r) {
     for (let k = i % 2; k < 2; k++) { const f = 0.62 + k * 0.38, m = part(ctx, crown(2.9 + r() * 1.6, seed + i * 3 + k), M.moss, x + Math.cos(a) * L * f, y0 + (2.5 + k) * f + 0.8, z + Math.sin(a) * L * f); m.rotation.y = a; g.add(m); }
   }
 }
-/** A ragged mass of moss and twig: a lumpy shell, flattened, hanging in points below. */
+/** A bough's end hung with moss: some sixty narrow curtains falling from a loose dome of twigs, each its own length, light showing between. */
 function crown(R, seed) {
-  const r = rng(seed), g = new THREE.SphereGeometry(R, 8, 5), p = g.attributes.position;
-  const ph = [r() * 9, r() * 9, r() * 9];
-  for (let i = 0; i < p.count; i++) {
-    const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
-    const n = 1 + 0.2 * Math.sin(x * 2.1 / R * 2 + ph[0]) * Math.cos(z * 2.6 / R * 2 + ph[1]) + 0.13 * Math.sin((x + z) * 5 / R + ph[2]);
-    const hang = y < 0 ? 0.55 + 0.4 * Math.max(0, Math.sin(x * 9 / R + ph[1]) * Math.sin(z * 8 / R + ph[0])) : 0.5;
-    p.setXYZ(i, x * n, y * hang * n, z * n);
+  const r = rng(seed), pos = [], nor = [], uv = [], idx = [], n = 62;
+  for (let i = 0; i < n; i++) {
+    const a = i * 2.39996 + r() * 0.5, d = R * Math.sqrt((i + 0.5) / n) * (0.85 + r() * 0.35), x = Math.cos(a) * d, z = Math.sin(a) * d;
+    const y = 0.5 * R * Math.sqrt(Math.max(0, 1 - (d / (R * 1.2)) ** 2)) + (r() - 0.5) * 0.5, L = R * (0.3 + 0.62 * r() * r() + 0.2 * r()), w = 0.16 + 0.34 * r();
+    const t = a + (r() - 0.5) * 2.6, c = Math.cos(t), q = Math.sin(t), out = 0.35 + r() * 0.4, b = pos.length / 3;
+    // Three points down: where it hangs from, where it is widest, its tip; the whole leaning a little out.
+    for (const [k, f, h] of [[0.5, 0, 0], [-0.5, 0, 0], [1, 0.12, 0.36], [-0.8, 0.1, 0.42], [0.1 * (r() - 0.5), 0.16, 1]]) {
+      pos.push(x + c * w * k + Math.cos(a) * out * f, y - L * h, z + q * w * k + Math.sin(a) * out * f);
+      nor.push(Math.cos(a) * 0.6, 0.75 - h * 0.5, Math.sin(a) * 0.6); uv.push(k * w, h * L);
+    }
+    idx.push(b, b + 1, b + 2, b + 1, b + 3, b + 2, b + 2, b + 3, b + 4);
   }
-  // The seam's two edges are pushed alike, so it stays closed.
-  g.computeVertexNormals();
-  const uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, p.getX(i) / 3, (p.getZ(i) + p.getY(i)) / 3);
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx);
+  g.normalizeNormals();
   return g;
 }
 
@@ -134,4 +140,25 @@ export function buildSwampOutlines(ctx) {
     box(ctx, g, 3.6, 3.4, 0.3, M.pitch, x + fx * (R + 0.72), y + 1.7, z + fz * (R + 0.72), no).rotation.y = Math.atan2(fx, fz);
     return { o: g, x, z };
   });
+}
+
+/** The tar works round those rooms, seen from another region: its halls, chimneys, towers and tanks, one dark shape. */
+export function buildWorksOutline(ctx) {
+  const { M } = ctx, g = new THREE.Group(); g.name = 'outline-works'; g.userData.phys = 'ambient';
+  const block = (x, z, y, w, h, d, yaw = 0) => { box(ctx, g, w, h, d, M.barkDark, x, y + h / 2, z, no).rotation.y = yaw; };
+  const stack = (x, z, y, r, h, k = 0.7, seg = 12) => cyl(ctx, g, r * k, r, h, M.barkDark, x, y + h / 2, z, seg, no);
+  for (const [id, h, rise] of [['engine', 5.6, 2.8], ['store', 4.6, 2.5]]) {
+    const q = yardOf(id), [x0, x1, z0, z1] = HALLS[id], [x, z] = yardToWorld(q, (x0 + x1) / 2, (z0 + z1) / 2);
+    block(x, z, q.top, x1 - x0, h, z1 - z0, q.yaw);
+    const roof = cyl(ctx, g, 0.05, (x1 - x0) / 2 + 0.7, rise, M.barkDark, x, q.top + h + rise / 2, z, 4, no); void roof;
+  }
+  const e = yardOf('engine'), k = yardOf('kilns');
+  stack(...yardToWorld(e, -4.25, -11.4), TAR_LEVEL, 1.4, e.top - TAR_LEVEL + 24, 0.62); stack(...yardToWorld(k, 0, -10), TAR_LEVEL, 0.95, k.top - TAR_LEVEL + 14.2, 0.76, 6);
+  for (const s of [-1, 1]) stack(...yardToWorld(k, s * 4.3, -4.2), k.top, 2.6, 3.9, 0.4);
+  for (const [x, z, r, h] of [[-4.6, -1.6, 1.6, 26], [0.2, -2.2, 1.25, 20.5], [4.1, -1.8, 1, 15.5], [11.4, 3.2, 0.24, 29]]) stack(TOWERS[0] + x, TOWERS[1] + z, TAR_LEVEL + 1.2, r, h, 1);
+  block(TOWERS[0], TOWERS[1], TAR_LEVEL + 1, 16, 0.6, 11.6);
+  stack(28.5, 44.2, TAR_LEVEL, 3.6, 6, 0.9); stack(-24, -44.4, TAR_LEVEL, 2.6, 6, 0.9);
+  for (const id of ['plates', 'quay']) { const q = yardOf(id); block(q.x, q.z, q.top + 5.4, 14, 1.1, 1, q.yaw); for (const s of [-1, 1]) block(...yardToWorld(q, s * 6.8, 0), q.top, 0.4, 5.6, 2, q.yaw); }
+  mergeStatic(g); g.userData.noMerge = true;
+  return g;
 }

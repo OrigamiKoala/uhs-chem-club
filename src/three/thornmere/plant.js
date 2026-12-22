@@ -14,6 +14,7 @@ import { REGIONS, trackAt } from './map-plan.js';
 import { mergeStatic } from '../materials/pbr-kit.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { trunkGeometry } from './trunk.js';
+import { alongGrain } from './grain.js';
 
 export { buildLampPost, buildLandingPad } from '../ember/plant.js';
 /** The shapes everything outside a room is built from (`trackside.js` and `outlines.js` use them too). */
@@ -30,7 +31,9 @@ const cyl = (ctx, g, rt, rb, h, mat, x, y, z, seg = 12, cast = true) => {
 };
 const box = (ctx, g, w, h, d, mat, x, y, z, cast = true) => {
   const s = seedOf(x, y, z);
-  const m = part(ctx, chamferBoxGeometry(w, h, d, Math.min(0.04, Math.min(w, h, d) * 0.16), [s * 7.3, s * 3.1]), mat, x, y, z, { cast });
+  const geo = chamferBoxGeometry(w, h, d, Math.min(0.04, Math.min(w, h, d) * 0.16), [s * 7.3, s * 3.1]);
+  if (mat === ctx.M.timber || mat === ctx.M.timberDark) alongGrain(geo, [w, h, d], { seed: Math.floor(s * 9973) });
+  const m = part(ctx, geo, mat, x, y, z, { cast });
   g.add(m); return m;
 };
 /** A standing trunk (furrowed, flared, broken or sawn), its origin at the middle of its height as a stock cylinder's. */

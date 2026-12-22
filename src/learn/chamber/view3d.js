@@ -7,9 +7,9 @@
 import * as THREE from 'three';
 import { MarchingCubes } from 'three/examples/jsm/objects/MarchingCubes.js';
 import { pieces } from './chem.js';
-import { LONE_OUT } from './scene.js';
+import { LONE_OUT, LOBE_R, unseen, capsulesOf } from './scene.js';
 import { FOV_DEG } from './eye.js';
-import { ballOf, STICK, PAIR, sticksOf, dotsOf, chargeRgb } from './look.js';
+import { ballOf, STICK, PAIR, LOBE, LOBE_ALPHA, sticksOf, dotsOf, chargeRgb } from './look.js';
 
 const UP = new THREE.Vector3(0, 1, 0);
 const GRID = 34;
@@ -30,7 +30,8 @@ export class View3D {
     this.stick = new THREE.MeshStandardMaterial({ color: STICK, roughness: 0.5, metalness: 0.1 });
     this.pair = new THREE.MeshStandardMaterial({ color: PAIR, roughness: 0.35, emissive: PAIR, emissiveIntensity: 0.18 });
     this.skin = new THREE.MeshStandardMaterial({ vertexColors: true, transparent: true, opacity: 0.42, roughness: 0.55, depthWrite: false, side: THREE.FrontSide });
-    this.balls = []; this.rods = []; this.dots = []; this.clouds = [];
+    this.lobe = new THREE.MeshStandardMaterial({ color: LOBE, transparent: true, opacity: LOBE_ALPHA, roughness: 0.6, depthWrite: false }); this.capsule = new THREE.CapsuleGeometry(LOBE_R, 1, 8, 20);
+    this.balls = []; this.rods = []; this.dots = []; this.clouds = []; this.lobes = [];
     this.cloudOn = true; this.cloudK = 1;
   }
 
@@ -46,11 +47,14 @@ export class View3D {
 
   setScene(scene, { cloud = true } = {}) {
     this.molecule = scene; const flat = !scene || scene.drawing;
-    for (const m of [...this.balls, ...this.rods, ...this.dots]) m.visible = false;
+    for (const m of [...this.balls, ...this.rods, ...this.dots, ...this.lobes]) m.visible = false;
     for (const c of this.clouds) c.visible = false;
     if (flat) return;
-    this.pose(scene.graph, scene.p, scene.graph.bonds, scene.lone);
-    this.hasCloud = cloud; if (cloud) this.wrap(scene);
+    this.pose(scene.graph, scene.p, scene.graph.bonds.filter(b => !unseen(scene, b.a) && !unseen(scene, b.b)), scene.lone);
+    scene.graph.atoms.forEach((_, n) => { if (unseen(scene, n)) this.balls[n].visible = false; });
+    const a = new THREE.Vector3(); const d = new THREE.Vector3(); let k = 0;
+    for (const l of scene.lobes || []) for (const c of capsulesOf(scene.p, l)) { const m = this.take(this.lobes, k++, this.capsule, this.lobe); a.fromArray(c.from); d.fromArray(c.to).sub(a); m.renderOrder = 3; m.position.copy(a).addScaledVector(d, 0.5); m.scale.set(1, d.length(), 1); m.quaternion.setFromUnitVectors(UP, d.normalize()); }
+    this.hasCloud = cloud && !scene.off?.has('map'); if (this.hasCloud) this.wrap(scene);
   }
 
   pose(graph, p, bonds, lone) {
@@ -71,6 +75,7 @@ export class View3D {
 
   /** One moment of a reaction. The charge map fades while atoms are between places and is drawn again for the product. */
   setFrame(from, frame) {
+    for (const m of this.lobes) m.visible = false;
     this.pose(from.graph, frame.p, frame.bonds, []);
     this.cloudK = Math.max(0, 1 - frame.k * 6);
   }
@@ -114,8 +119,8 @@ export class View3D {
   }
 
   dispose() {
-    this.onTick = null; this.ball.dispose(); this.rod.dispose();
-    for (const m of [...this.mats.values(), this.stick, this.pair, this.skin]) m.dispose();
+    this.onTick = null; this.ball.dispose(); this.rod.dispose(); this.capsule.dispose();
+    for (const m of [...this.mats.values(), this.stick, this.pair, this.skin, this.lobe]) m.dispose();
     for (const c of this.clouds) c.geometry.dispose();
   }
 }

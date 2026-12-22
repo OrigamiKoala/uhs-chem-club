@@ -15,6 +15,8 @@ export const inkOn = el => (['H', 'F', 'S', 'P', 'B', 'Si'].includes(el) ? '#161
 export const STICK = '#8f8b84';
 export const PAIR = '#f2ead6';
 export const STICK_R = 0.085;
+/** A pi bond's electrons: neither red nor blue, which mean charge. */
+export const LOBE = '#d8c08a'; export const LOBE_ALPHA = 0.5;
 
 const NEG = [214, 62, 58]; const MID = [176, 170, 160]; const POS = [58, 128, 196];
 /** The bar of the charge key, in the map's own three colors. */
@@ -41,7 +43,8 @@ export function sticksOf(graph, p, bond) {
     const k = neighbours(graph, bond.a).find(n => n !== bond.b); const j = neighbours(graph, bond.b).find(n => n !== bond.a);
     const other = k !== undefined ? at(k).map((v, i) => v - a[i]) : j !== undefined ? at(j).map((v, i) => v - b[i]) : [0, 1, 0];
     side = cross(cross(u, other), u); let m = Math.hypot(...side);
-    if (m < 0.05) { side = cross(u, Math.abs(u[1]) < 0.9 ? [0, 1, 0] : [1, 0, 0]); m = Math.hypot(...side); }
+    // Nothing bends off a straight end, so its lines are spread across the opening view and not behind one another.
+    if (m < 0.15) { side = cross(u, Math.abs(u[2]) < 0.9 ? [0, 0, 1] : [1, 0, 0]); m = Math.hypot(...side); }
     side = side.map(v => v / m);
   }
   const open = Math.min(1, Math.max(0, o - 1)); const gap = 0.2;

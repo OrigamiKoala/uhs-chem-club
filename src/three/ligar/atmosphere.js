@@ -2,7 +2,7 @@
  * atmosphere.js — Ligar's sky, sun, air, and everything on the horizon.
  *
  * THE LOOK. A basalt province at dusk. The sun is eleven degrees up in the
- * west-south-west and going, dust-reddened to amber, with no hard disc — what
+ * west-south-west and going, dust-warmed to pale gold, with no hard disc — what
  * a sun this low through this much dust makes is a broad white-gold smoulder
  * with a wide skirt. The opposite sky shows what every real dusk shows and a
  * toy never does: the EARTH'S SHADOW, a slate band lying on the eastern
@@ -49,20 +49,20 @@ export const LIGAR_SUN = new THREE.Vector3(
 /** Where the volcano stands on the horizon (azimuth, radians, atan(z, x)). */
 const VOLCANO_AZ = THREE.MathUtils.degToRad(-58);
 
-/** Linear colours of the sky model. Smoke and ember, never navy. */
+/** Linear colours of the sky model. Smoke grey with a pale warm sunset side: never navy, never saturated orange. */
 export const LSKY = {
-  zenith: new THREE.Color('#2f2c31'),
-  upper: new THREE.Color('#5b4b47'),
-  horizon: new THREE.Color('#9a7358'),
-  haze: new THREE.Color('#86695a'),
-  ground: new THREE.Color('#2a2421'),
-  sunGlow: new THREE.Color('#f09a52'),
-  sun: new THREE.Color('#ffe2b4'),
-  belt: new THREE.Color('#b98479'),
-  shadow: new THREE.Color('#4e4a52'),
-  cloudLit: new THREE.Color('#ee9d5c'),
-  cloudBody: new THREE.Color('#4a3d3d'),
-  rock: new THREE.Color('#5c4a40'),
+  zenith: new THREE.Color('#565a66'),
+  upper: new THREE.Color('#857f82'),
+  horizon: new THREE.Color('#b09c8c'),
+  haze: new THREE.Color('#a39388'),
+  ground: new THREE.Color('#3d3936'),
+  sunGlow: new THREE.Color('#dca474'),
+  sun: new THREE.Color('#ffecd2'),
+  belt: new THREE.Color('#b99b98'),
+  shadow: new THREE.Color('#6b6a74'),
+  cloudLit: new THREE.Color('#e0b48f'),
+  cloudBody: new THREE.Color('#6e686b'),
+  rock: new THREE.Color('#5e544d'),
   rockShade: new THREE.Color('#2b2729'),
   plume: new THREE.Color('#6f5f5c')
 };
@@ -117,7 +117,7 @@ export const lgAir = Fn(([d]) => {
   const col = mix(U.uLHorizon, U.uLUpper, smoothstep(0.0, 0.3, pow(hp, 0.7))).toVar();
   col.assign(mix(col, U.uLZenith, smoothstep(0.22, 0.95, hp)));
   // The sunward horizon burns; the far horizon is cooler and paler.
-  col.assign(mix(col, col.mul(vec3(1.18, 0.98, 0.82)), sunward.mul(float(1.0).sub(smoothstep(0.0, 0.5, hp)))));
+  col.assign(mix(col, col.mul(vec3(1.1, 0.99, 0.9)), sunward.mul(float(1.0).sub(smoothstep(0.0, 0.5, hp)))));
   // Dust lying on the horizon everywhere.
   col.assign(mix(col, U.uLHaze, exp(abs(h).mul(-18.0)).mul(0.55)));
   // The sun: a white-gold smoulder with a skirt the width of the sky.
@@ -272,7 +272,7 @@ export const lgSky = Fn(([d]) => {
     const q = d.xz.div(d.y.add(0.2)).mul(0.6).toVar();
     const fib = lFbm3(vec2(q.x.mul(0.3).add(q.y.mul(0.2)), q.y.mul(3.0).sub(q.x.mul(0.9))).add(U.uLTime.mul(0.002)));
     const ci = smoothstep(0.58, 0.8, fib).mul(smoothstep(0.15, 0.5, d.y));
-    col.assign(mix(col, vec3(0.95, 0.62, 0.52).mul(U.uLGain).mul(sunward.mul(0.5).add(0.5)), ci.mul(0.25)));
+    col.assign(mix(col, vec3(0.86, 0.7, 0.62).mul(U.uLGain).mul(sunward.mul(0.5).add(0.5)), ci.mul(0.25)));
   });
 
   // The sun itself: no disc, a white-hot smoulder behind the dust.
@@ -496,12 +496,13 @@ export function createLigarCelestials() {
 }
 
 /**
- * The lights. The sun is low, amber and hard; the sky fill is dim and warm,
- * and the ground term is nearly black, because black stone throws almost
- * nothing back.
+ * The lights. The sun is low and a pale warm white: the stone, rust and dust are
+ * warm already, and an amber sun on them turned everything one orange. The sky
+ * fill is a cool grey strong enough that a face in shade still shows its
+ * surface (daylight.js, ratio 1.5), and the bounce off the ground is weaker.
  */
 export function createLigarLights({ shadows }) {
-  const sun = new THREE.DirectionalLight(new THREE.Color('#ffc08a'), 3.3);
+  const sun = new THREE.DirectionalLight(new THREE.Color('#ffdfc0'), 2.9);
   sun.position.copy(LIGAR_SUN).multiplyScalar(200);
   sun.castShadow = Boolean(shadows);
   if (shadows) {
@@ -515,7 +516,7 @@ export function createLigarLights({ shadows }) {
     sun.shadow.normalBias = 0.06;
     sun.shadow.radius = 2;
   }
-  const hemi = new THREE.HemisphereLight(new THREE.Color('#8f7f7c'), new THREE.Color('#2b2522'), 0.95);
+  const hemi = new THREE.HemisphereLight(new THREE.Color('#b4b6bf'), new THREE.Color('#7a7067'), 2.6);
   return { sun, hemi };
 }
 

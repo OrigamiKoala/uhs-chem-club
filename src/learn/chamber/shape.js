@@ -95,12 +95,30 @@ function springsOf(g, { planar = false, hold = null } = {}) {
       pull.push([x, y, Math.hypot(along, across), conj ? 3 : ring ? 40 : 16]); near.add(key(x, y));
     }));
   }
+  // Two double bonds on one atom stand square to each other, so the groups on the two far ends do too.
+  if (!planar) for (let n = 0; n < N; n++) {
+    const ends = g.bonds.filter(b => b.order === 2 && (b.a === n || b.b === n)).map(b => (b.a === n ? b.b : b.a)); if (sn[n] !== 2 || ends.length !== 2 || ends.some(k => sn[k] !== 3)) continue;
+    const [l, r] = ends; const L = len(n, l) + len(n, r);
+    for (const x of neighbours(g, l)) for (const y of neighbours(g, r)) { if (x === n || y === n) continue; const dx = len(l, x); const dy = len(r, y); pull.push([x, y, Math.hypot(L + (dx + dy) / 2, Math.sin(60 * RAD) * Math.hypot(dx, dy)), 16]); near.add(key(x, y)); }
+  }
+  // Along a chain of single bonds the heavy atoms stand as far apart as they can, so a chain opens out and does not curl up on itself.
+  const open = new Map();
+  if (!planar) for (const b of g.bonds) {
+    if (b.order !== 1 || sn[b.a] < 3 || sn[b.b] < 3 || (sn[b.a] === 3 && sn[b.b] === 3) || rings.some(k => k.includes(b.a) && k.includes(b.b))) continue;
+    for (const x of neighbours(g, b.a)) for (const y of neighbours(g, b.b)) {
+      if (x === b.b || y === b.a || x === y || g.atoms[x].el === 'H' || g.atoms[y].el === 'H') continue;
+      // On a flat end only the chain opens out; the other group there takes what is left.
+      if ((sn[b.a] === 3 && bondBetween(g, b.a, x).order === 2) || (sn[b.b] === 3 && bondBetween(g, b.b, y).order === 2)) continue;
+      const dx = len(b.a, x); const dy = len(b.b, y); const ta = (sn[b.a] === 3 ? 60 : 70.5) * RAD; const tb = (sn[b.b] === 3 ? 60 : 70.5) * RAD; open.set(key(x, y), Math.hypot(len(b.a, b.b) + dx * Math.cos(ta) + dy * Math.cos(tb), dx * Math.sin(ta) + dy * Math.sin(tb)));
+    }
+  }
   const at = pieces(g).at;
   for (let a = 0; a < N; a++) for (let b = a + 1; b < N; b++) {
     if (near.has(key(a, b))) continue;
     if (planar) { push.push([a, b, 2.7, at[a] === at[b] ? 0.5 : 3]); continue; }
     const r = vdw(g.atoms[a].el) + vdw(g.atoms[b].el);
     if (at[a] !== at[b]) push.push([a, b, r + 0.55, 3]); else push.push([a, b, r, 1.1]);
+    if (open.has(key(a, b))) push.push([a, b, open.get(key(a, b)), 0.12]);
   }
   if (!planar) {
     for (let n = 0; n < N; n++) {
@@ -180,8 +198,27 @@ function relax(S, p, { steps, planar = false, jiggle = 0, rand = null }) {
 }
 const seeded = s => () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
 
+/** A drawing's first guess: the longest chain laid out in a zigzag, its branches turned away from it. Rings are left to the springs. */
+function zigzag(g) {
+  const N = g.atoms.length; const p = new Float64Array(N * 3); const nb = n => neighbours(g, n);
+  const far = s => { const d = new Map([[s, 0]]); const q = [s]; for (const n of q) for (const k of nb(n)) if (!d.has(k)) { d.set(k, d.get(n) + 1); q.push(k); } return { d, last: q[q.length - 1] }; };
+  const done = new Set(); let left = 0;
+  const depth = (n, from, seen) => 1 + Math.max(0, ...nb(n).filter(k => k !== from && !seen.has(k)).map(k => depth(k, n, new Set([...seen, k]))));
+  for (let s = 0; s < N; s++) {
+    if (done.has(s)) continue; const start = far(far(s).last).last; done.add(start); p[start * 3] = left;
+    const stack = [[start, -1, Math.PI / 6, 1]];
+    while (stack.length) {
+      const [n, from, dir, side] = stack.pop(); const kids = nb(n).filter(k => k !== from && !done.has(k)); kids.sort((a, b) => depth(b, n, new Set([n, b])) - depth(a, n, new Set([n, a])));
+      const straight = (g.atoms[n].full ?? 3) === 2 && kids.length === 1; const turns = from < 0 ? [0, 120, 240, 180] : straight ? [0] : kids.length > 2 ? [0, 90, -90] : [-60 * side, 60 * side];
+      kids.forEach((k, i) => { const a = dir + (turns[i] ?? 0) * RAD; done.add(k); p[k * 3] = p[n * 3] + Math.cos(a); p[k * 3 + 1] = p[n * 3 + 1] + Math.sin(a); left = Math.max(left, p[k * 3] + 3); stack.push([k, n, a, straight || from < 0 ? side : i === 0 ? -side : side]); });
+    }
+  }
+  return p;
+}
+
 function best(g, S, { tries, steps, planar }) {
   const N = g.atoms.length; let win = null;
+  if (planar) { const p = zigzag(g); win = { E: relax(S, p, { steps, planar }), p }; }
   for (let t = 0; t < tries; t++) {
     const rand = seeded(977 + t * 7919);
     const p = new Float64Array(N * 3);
@@ -198,7 +235,7 @@ function best(g, S, { tries, steps, planar }) {
       }
     }
     const E = relax(S, p, { steps, planar, jiggle: 0.12, rand });
-    if (!win || E < win.E - 1e-6) win = { E, p };
+    if (!win || E < win.E - (planar ? 0.02 : 1e-6)) win = { E, p };
   }
   return win;
 }

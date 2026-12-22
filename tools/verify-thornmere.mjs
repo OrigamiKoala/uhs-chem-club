@@ -102,7 +102,7 @@ console.log('\nThornmere — the world built in Node\n');
   }
   {
     // A gate's pole hangs on its posts and turns with them: it is measured square to them, in section 6.
-    const hits = findOverlaps(w.scene, { tolerance: 0.06, label: owner => owner.name || `${owner.type}#${owner.id}`, skip: o => /-pole$/.test(o.name) });
+    const hits = findOverlaps(w.scene, { tolerance: 0.06, turned: true, label: owner => owner.name || `${owner.type}#${owner.id}`, skip: o => /-pole$/.test(o.name) });
     const pairs = new Map();
     for (const h of hits) { const k = [h.a, h.b].sort().join(' <-> '); if (!pairs.has(k) || pairs.get(k).depth < h.depth) pairs.set(k, h); }
     check(pairs.size === 0, `no two bodies share space — ${meshes} meshes measured`,

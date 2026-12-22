@@ -27,8 +27,11 @@ import { REGION_HOSTS } from './map-plan.js';
 import { chamferBoxGeometry, turnedGeometry } from '../kettle/kit.js';
 import { stumpWall, trunkGeometry, rootGeometry, furrowCylinder } from './trunk.js';
 import { noise3 } from '../ember/kit.js';
+import { alongGrain } from './grain.js';
 
-const LAMP = 0xe8a440;
+const LAMP = 0xffdebb;
+/** Every room's lamps, together: a room is roofed off from the day, so its lamps have to light the walls and floor bright enough to read. */
+const LAMP_GAIN = 4;
 const UP = new THREE.Vector3(0, 1, 0);
 const CZ = ROOM.cz;
 
@@ -79,7 +82,8 @@ export function kitFor(w) {
     return m;
   };
   const add = (g, geo, mat, p, rot = null, shadow = true) => { const m = place(new THREE.Mesh(own(geo), mat), p, rot, shadow); g.add(m); return m; };
-  const box = (g, s, mat, p, rot = null, shadow = true) => add(g, boxGeo(...s, p), mat, p, rot, shadow);
+  // Sawn timber keeps its grain along its length (grain.js).
+  const box = (g, s, mat, p, rot = null, shadow = true) => add(g, mat === M.timber || mat === M.timberDark ? alongGrain(boxGeo(...s, p), s, { seed: Math.floor(seedOf(p) * 9973) }) : boxGeo(...s, p), mat, p, rot, shadow);
   const cyl = (g, [rt, rb, h, seg = 14], mat, p, rot = null, shadow = true) => add(g, cylGeo(rt, rb, h, seg, p), mat, p, rot, shadow);
   const strut = (g, a, b, r, mat, seg = 8) => {
     const va = new THREE.Vector3(...a), vb = new THREE.Vector3(...b);
@@ -103,7 +107,7 @@ export function kitFor(w) {
   const lamp = (g, x, y, z, { intensity = 9, distance = 14 } = {}) => {
     const mark = new THREE.Object3D();
     mark.position.set(x, y, z);
-    mark.userData.lamp = { color: LAMP, intensity, distance, decay: 1.7 };
+    mark.userData.lamp = { color: LAMP, intensity: intensity * LAMP_GAIN, distance: distance + 4, decay: 1.7 };
     g.add(mark);
     w.lamps.push(mark);
     box(g, [0.34, 0.12, 0.2], M.lantern, [x, y + 0.1, z], null, false);

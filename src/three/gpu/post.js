@@ -108,6 +108,19 @@ function follow(proxy, cam) {
   proxy.projectionMatrixInverse.copy(cam.projectionMatrixInverse);
 }
 
+/**
+ * Some cameras look off centre (`camera.setViewOffset`: the chamber keeps its molecule clear of the card). TRAA rebuilds the projection for
+ * its jitter and used to drop that shift, which left the 3D picture in the middle and everything drawn over it somewhere else. `shift` is
+ * the drawing camera's own offset, and the jitter goes on top of it. Returns whether it changed.
+ */
+function keepShift(chain, cam) {
+  const v = cam.view?.enabled ? cam.view : null; const w = chain.shift;
+  const same = v ? Boolean(w) && ['fullWidth', 'fullHeight', 'offsetX', 'offsetY', 'width', 'height'].every(k => v[k] === w[k]) : !w;
+  if (!same) chain.shift = v ? { ...v } : null;
+  chain.camera.view = chain.shift ? { ...chain.shift } : null;
+  return !same;
+}
+
 function makeChain(renderer, scene) {
   const camera = new THREE.PerspectiveCamera();
   camera.matrixAutoUpdate = false;
@@ -187,7 +200,7 @@ function makeChain(renderer, scene) {
   const chain = {
     scene, camera, scenePass, aoPass, aoBlurH, aoBlurV, aa, aoOn, pipeline,
     lastFrame: -10, lastW: 0, lastH: 0, stillFrames: 0, aoTick: 0, skipAo: false,
-    lastPos: new THREE.Vector3(), lastQuat: new THREE.Quaternion()
+    lastPos: new THREE.Vector3(), lastQuat: new THREE.Quaternion(), shift: null
   };
   // While the camera is stationary and settled, skip re-running GTAO and its two bilateral blur passes on
   // intermediate frames, reusing the last denoised occlusion texture (which is exact for all static geometry).
@@ -201,16 +214,22 @@ function makeChain(renderer, scene) {
   // Dampen sub-pixel jitter to +-0.25 px while moving/settling and lock it off once stationary so edges and
   // half-res GTAO never flicker like z-fighting when standing still.
   aa.setViewOffset = function (width, height) {
+    const v = chain.shift;
+    this.camera.view = v ? { ...v } : null;
     this.camera.updateProjectionMatrix();
     this._originalProjectionMatrix.copy(this.camera.projectionMatrix);
     this._velocityNode?.setProjectionMatrix(this._originalProjectionMatrix);
     if (chain.stillFrames >= JITTER_SETTLE_FRAMES) return;
     const j = JITTER_OFFSETS[this._jitterIndex % JITTER_OFFSETS.length];
-    this.camera.setViewOffset(
-      width, height,
-      (j[0] - 0.5) * JITTER_SCALE, (j[1] - 0.5) * JITTER_SCALE,
-      width, height
-    );
+    const jx = (j[0] - 0.5) * JITTER_SCALE; const jy = (j[1] - 0.5) * JITTER_SCALE;
+    // A shift is in the drawing camera's own units (CSS pixels), so the jitter is put into those.
+    if (v) this.camera.setViewOffset(v.fullWidth, v.fullHeight, v.offsetX + jx * v.width / width, v.offsetY + jy * v.height / height, v.width, v.height);
+    else this.camera.setViewOffset(width, height, jx, jy, width, height);
+  };
+  const clearJitter = aa.clearViewOffset;
+  aa.clearViewOffset = function () {
+    clearJitter.call(this);
+    if (chain.shift) { this.camera.view = { ...chain.shift }; this.camera.updateProjectionMatrix(); }
   };
   return chain;
 }
@@ -269,6 +288,7 @@ export class PostEffects {
     try {
       camera.updateMatrixWorld();
       follow(c.camera, camera);
+      keepShift(c, camera);
       c.aoOn.value = 0;
       c.skipAo = false;
       c.pipeline.render();
@@ -285,7 +305,7 @@ export class PostEffects {
     if (!c) return false;
     camera.updateMatrixWorld();
     follow(c.camera, camera);
-    this.keepHistoryHonest(c, drawFrame);
+    this.keepHistoryHonest(c, drawFrame, keepShift(c, camera));
     c.pipeline.render();
     return true;
   }
@@ -302,13 +322,13 @@ export class PostEffects {
    * callback including refreshes skipped by `skipRefresh` on 90/120/144 Hz displays and on every `compileAsync`
    * slice — comparing against `renderer.info.frame` falsely treated every skipped refresh as a camera cut).
    */
-  keepHistoryHonest(c, drawFrame = this.renderer.info.frame) {
+  keepHistoryHonest(c, drawFrame = this.renderer.info.frame, shifted = false) {
     c.camera.matrixWorld.decompose(_pos, _quat, _scl);
     this.renderer.getDrawingBufferSize?.(_size);
     const resized = _size.width !== c.lastW || _size.height !== c.lastH;
     const posMoveSq = _pos.distanceToSquared(c.lastPos);
     const turnRad = _quat.angleTo(c.lastQuat);
-    const moved = posMoveSq > STILL_STEP_M * STILL_STEP_M || turnRad > STILL_TURN_RAD;
+    const moved = shifted || posMoveSq > STILL_STEP_M * STILL_STEP_M || turnRad > STILL_TURN_RAD;
     const cut = c.lastFrame !== drawFrame - 1 ||
       posMoveSq > MAX_STEP_M * MAX_STEP_M ||
       turnRad > MAX_TURN_RAD;

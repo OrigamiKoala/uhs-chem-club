@@ -9,7 +9,8 @@
  */
 import { siteOf, siteId, sameSite } from './chem.js';
 import { ballOf, inkOn, PAIR } from './look.js';
-import { ease, letterSide } from './scene.js';
+import { ease, letterSide, unseen } from './scene.js';
+import { drawMathText } from '../../ui/math-canvas.js';
 import { paintModel, paintDrawing } from './view2d.js';
 
 const AMBER = '#f5b742'; const BONE = '#fbf9f5'; const DARK = '#080708'; const RED = '#e05a55';
@@ -43,6 +44,7 @@ export class Touch {
   /** The site under a point. A pair or a bond in front of an atom wins over the atom behind it. */
   hit(pt, wide = 0) {
     if (!this.scene || !this.mode) return null;
+    if (this.kinds?.includes('molecule')) return wholeAt(this.scene, this.eye, pt, wide);
     let win = null;
     for (const s of this.scene.sites) {
       if (this.kinds && !this.kinds.includes(s.kind)) continue;
@@ -117,7 +119,8 @@ export class Touch {
     if (this.shakeT > 0) x.translate(Math.sin(this.shakeT * 60) * 5 * this.shakeT / 0.4, 0);
     if (S.drawing) paintDrawing(x, E, S); else if (this.flat) paintModel(x, E, S, { frame: this.frame, cloud: this.cloud });
     if (!S.drawing) this.letters(x);
-    const ring = (id, col, w) => { const q = this.spot(id); if (!q) return; const r = q.kind === 'atom' ? Math.max(11, (S.drawing ? 0.3 : ballOf(S.graph.atoms[q.a].el)[1] + 0.07) * q.s) : Math.max(9, 0.24 * q.s); x.strokeStyle = DARK; x.lineWidth = w + 2.5; x.beginPath(); x.arc(q.x, q.y, r, 0, TAU); x.stroke(); x.strokeStyle = col; x.lineWidth = w; x.stroke(); };
+    const whole = this.kinds?.includes('molecule');
+    const ring = (id, col, w) => { if (whole) { frameRound(x, boxOf(S, E, id), col, w); return; } const q = this.spot(id); if (!q) return; const r = q.kind === 'atom' ? Math.max(11, (S.drawing ? 0.3 : ballOf(S.graph.atoms[q.a].el)[1] + 0.07) * q.s) : Math.max(9, 0.24 * q.s); x.strokeStyle = DARK; x.lineWidth = w + 2.5; x.beginPath(); x.arc(q.x, q.y, r, 0, TAU); x.stroke(); x.strokeStyle = col; x.lineWidth = w; x.stroke(); };
     if (!this.frame) {
       if (this.over && !this.locked) ring(this.over, BONE, 1.5);
       if (this.armed) ring(this.armed, AMBER, 2.5);
@@ -127,7 +130,7 @@ export class Touch {
     const fade = this.frame ? Math.max(0, 1 - this.frame.t * 1.6) : 1;
     for (const a of this.arrows) this.drawArrow(x, this.curve(a), fade);
     if (this.drag?.moved && !this.drag.turn) { const t = this.over && this.over !== this.drag.from ? this.spot(this.over) : { ...this.drag.at, s: 1 }; this.drawArrow(x, this.curve({ from: this.drag.from }, t), 0.75); }
-    this.badges(x);
+    this.badges(x); if (!this.frame && S.tags) this.tags(x);
     if (this.frame) for (const a of this.arrows) { const c = this.curve(a); if (c) this.pairAt(x, c, ease(Math.min(1, this.frame.t / 0.6)), Math.min(1, (1 - this.frame.t) * 4)); }
   }
 
@@ -147,16 +150,38 @@ export class Touch {
   letters(x) {
     const g = this.scene.graph; const p = this.frame ? this.frame.p : this.scene.p; const q = g.atoms.map((A, n) => ({ ...this.eye.project([p[n * 3], p[n * 3 + 1], p[n * 3 + 2]]), r: ballOf(A.el)[1] })); this.spots = q;
     x.textAlign = 'center'; x.textBaseline = 'middle';
-    g.atoms.forEach((A, n) => { const s = q[n]; if (q.some((o, k) => k !== n && o.depth < s.depth - 0.1 && Math.hypot(o.x - s.x, o.y - s.y) < o.r * o.s * 0.9)) return; const size = s.r * s.s * (A.el.length > 1 ? 0.95 : 1.12); if (size < 7) return; x.font = `700 ${size}px Quantico, sans-serif`; x.fillStyle = inkOn(A.el); x.fillText(A.el, s.x, s.y + size * 0.05); });
+    const gone = n => !this.frame && unseen(this.scene, n);
+    g.atoms.forEach((A, n) => { if (gone(n)) return; const s = q[n]; if (q.some((o, k) => k !== n && !gone(k) && o.depth < s.depth - 0.1 && Math.hypot(o.x - s.x, o.y - s.y) < o.r * o.s * 0.9)) return; const size = s.r * s.s * (A.el.length > 1 ? 0.95 : 1.12); if (size < 7) return; x.font = `700 ${size}px Quantico, sans-serif`; x.fillStyle = inkOn(A.el); x.fillText(A.el, s.x, s.y + size * 0.05); });
   }
   badges(x) { if (!this.frame) paintCharges(x, this.eye, this.scene, this.spots); }
-  number(x, id, k) { const q = this.spot(id); if (!q) return; const r = 10; const d = Math.max(14, 0.42 * q.s); const X = q.x + d * 0.75; const Y = q.y - d * 0.75; x.beginPath(); x.arc(X, Y, r, 0, TAU); x.fillStyle = AMBER; x.fill(); x.fillStyle = DARK; x.font = '700 13px Quantico, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(String(k), X, Y + 1); }
+  /** The line under each molecule; beside it where the next molecule down leaves no room (a phone held sideways). */
+  tags(x) {
+    const S = this.scene; const boxes = new Map(); for (const A of S.graph.atoms) if (!boxes.has(A.mol)) boxes.set(A.mol, boxOf(S, this.eye, A.id));
+    const room = b => Math.min(...[...boxes.values()].filter(o => o !== b && o.t > b.t + 4 && o.l < b.r && o.r > b.l).map(o => o.t - b.b), Infinity);
+    const beside = Object.keys(S.tags).some(m => room(boxes.get(m)) < 34);
+    for (const [mol, text] of Object.entries(S.tags)) { const b = boxes.get(mol); drawMathText(x, text, beside ? b.r + 14 : (b.l + b.r) / 2, beside ? (b.t + b.b) / 2 + 4 : b.b + 15, { size: 15, weight: 600, color: BONE, align: beside ? 'left' : 'center' }); }
+  }
+  number(x, id, k) { const q = this.spot(id); if (!q) return; const r = 10; const d = Math.max(14, 0.42 * q.s); const b = this.kinds?.includes('molecule') ? boxOf(this.scene, this.eye, id) : null; const X = b ? b.r : q.x + d * 0.75; const Y = b ? b.t : q.y - d * 0.75; x.beginPath(); x.arc(X, Y, r, 0, TAU); x.fillStyle = AMBER; x.fill(); x.fillStyle = DARK; x.font = '700 13px Quantico, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(String(k), X, Y + 1); }
 
   dispose() { this.offs.forEach(f => f()); this.canvas.remove(); }
 }
+/** The part of the glass a whole molecule covers, from any one of its atoms. */
+export function boxOf(scene, eye, id) {
+  const mol = scene.graph.atoms.find(A => A.id === id)?.mol; const b = { l: Infinity, t: Infinity, r: -Infinity, b: -Infinity };
+  for (const s of scene.sites) { if (scene.graph.atoms[s.a].mol !== mol) continue; const q = eye.project(s.at); const r = (scene.drawing ? 0.34 : s.kind === 'atom' ? ballOf(scene.graph.atoms[s.a].el)[1] + 0.1 : 0.15) * q.s; b.l = Math.min(b.l, q.x - r); b.r = Math.max(b.r, q.x + r); b.t = Math.min(b.t, q.y - r); b.b = Math.max(b.b, q.y + r); }
+  return b;
+}
+/** The molecule under a point, named by its first atom. Where two overlap, the one whose middle is nearer. */
+function wholeAt(scene, eye, pt, wide) {
+  let win = null; const seen = new Set();
+  for (const A of scene.graph.atoms) { if (seen.has(A.mol)) continue; seen.add(A.mol); const b = boxOf(scene, eye, A.id); const m = 6 + wide; if (pt.x < b.l - m || pt.x > b.r + m || pt.y < b.t - m || pt.y > b.b + m) continue; const d = Math.hypot((pt.x - (b.l + b.r) / 2) / (b.r - b.l), (pt.y - (b.t + b.b) / 2) / (b.b - b.t)); if (!win || d < win.d) win = { d, id: A.id }; }
+  return win?.id || null;
+}
+function frameRound(x, b, col, w) { for (const [c, k] of [[DARK, w + 2.5], [col, w]]) { x.strokeStyle = c; x.lineWidth = k; x.strokeRect(b.l - 4, b.t - 4, b.r - b.l + 8, b.b - b.t + 8); } }
 function along([a, m, b], t) { const k = 1 - t; return [0, 1].map(d => k * k * a[d] + 2 * k * t * m[d] + t * t * b[d]); }
 /** A formal charge, beside its atom in the widest gap between its bonds, its lone pairs and its letters. */
 export function paintCharges(x, eye, S, spots = []) {
+  if (S.off?.has('charges')) return;
   const g = S.graph; const spot = n => (S.drawing ? eye.project(S.place.get(n)) : spots[n]);
   g.atoms.forEach((A, n) => {
     if (!A.q || (S.drawing && !S.place.has(n))) return; const s = spot(n); const way = o => Math.atan2(o.y - s.y, o.x - s.x);

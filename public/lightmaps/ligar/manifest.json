@@ -20,7 +20,7 @@
       0.50558
     ],
     "softDeg": 0.85,
-    "sunToSky": 9.397
+    "sunToSky": 1.85
   },
   "hash": "304950:4a295b19:4ed1b765",
   "groundHash": "69744:5b1093be:cb469714",
@@ -29,16 +29,16 @@
   "mean": {
     "sun": 0.738,
     "sky": 0.927,
-    "bounce": 0.073
+    "bounce": 0.026
   },
-  "bytes": 1376773,
+  "bytes": 1134039,
   "command": "node tools/bake-lightmaps.mjs ligar",
   "probes": {
     "version": 7,
     "file": "probes.png",
     "n": 147,
     "layers": 9,
-    "cell": 1.4965986394557824,
+    "cell": 1.496599,
     "bias": 0.8,
     "layerHeights": [
       0.4,
@@ -64,8 +64,8 @@
       "neutral": 0,
       "facesBeyondSheets": 2170
     },
-    "mean": 0.953,
+    "mean": 0.954,
     "min": 0.2,
-    "bytes": 612348
+    "bytes": 441664
   }
 }

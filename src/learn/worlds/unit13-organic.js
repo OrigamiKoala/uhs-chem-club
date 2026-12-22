@@ -35,7 +35,8 @@ export const UNIT_13 = {
         { id: 'acids', title: 'Acids and Bases', stages: 10 },
         { id: 'boss', title: 'The Bogwalker', stages: 5, boss: true, station: 5 }
       ]),
-      status: 'draft'
+      status: 'live',
+      module: () => import('../sites/s1-basics/index.js')
     },
     {
       ...site('s2-nucleophiles', 'Nucleophilic Attacks', 'Follow electron pairs as one group replaces another, or leaves a double bond behind.', [

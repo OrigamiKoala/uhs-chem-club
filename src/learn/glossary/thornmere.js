@@ -6,10 +6,12 @@
  * at its first use. Thornmere uses the real words of organic chemistry (nucleophile, leaving group, carbocation, enolate).
  */
 
+import { S1_TERMS } from '../sites/s1-basics/terms.js';
+
 export const QUESTS = ['s1-basics', 's2-nucleophiles', 's3-groups', 's4-stereo', 's5-rings', 's6-spectra', 's7-biochem', 'boss-carapace'];
 
 /** One line per site as it is built: `...S1_TERMS`. */
-export const TERMS = [];
+export const TERMS = [...S1_TERMS];
 
 /**
  * The big names each site must teach, by section: what chemists call the groups, ions and reactions a student goes on using. Each is a term in
@@ -86,4 +88,11 @@ export const BANNED = [
 ];
 
 /** Recaps a stage offers (`engine/primers.js`), keyed `<site id>:<stage>`: 'fourbonds', 'imforces', 'acidbase', 'pairmove'. */
-export const NEEDS = {};
+export const NEEDS = {
+  's1-basics:1': ['fourbonds'],
+  's1-basics:2': ['fourbonds'],
+  's1-basics:3': ['fourbonds'],
+  's1-basics:30': ['imforces'],
+  's1-basics:31': ['imforces'],
+  's1-basics:32': ['imforces']
+};

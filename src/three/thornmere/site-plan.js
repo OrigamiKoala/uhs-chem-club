@@ -7,7 +7,8 @@
  * make a zigzag chain with two side branches (M3 off M2, M6 off M5). There is ONE height field (`height`) and one floor: a roof is a body.
  *
  * Six mounds carry one room each (a hollow stump, a still, a root vault, a pit, a fallen trunk, a plate works), with a station built into
- * it; M0 is the landing and M7 the ground in front of the Fifth's gate. The six are the stations of the first site (`s1-basics`): a site is
+ * it, and beside each of the six a shelf of pitch carries a yard or a hall of the tar works (`YARDS`, built by `works/`); M0 is the
+ * landing and M7 the ground in front of the Fifth's gate. The six are the stations of the first site (`s1-basics`): a site is
  * worked at stations, each named by a key (`src/learn/chamber/stations.js`). Sites 2 to 7 get regions of their own around this swamp
  * (`docs/plans/thornmere-mega-world.md`).
  */
@@ -46,6 +47,38 @@ export const PAD_RISE = 0.06;
 /** Bench 4's floor is dished into its mound: `PIT.depth` lower at the middle, rising to the mound top between `r0` and `r1` metres out. */
 export const PIT = Object.freeze({ mound: 'M4', depth: 0.9, r0: 9.6, r1: 12.6 });
 
+/**
+ * The yards of the tar works: a level shelf beside each working mound, away from every ridge, at the mound's own height. `out` points from
+ * the mound to the shelf, `YARD_OUT` metres; `hw` and `hd` are half its width and half its depth. A yard's frame has its origin in the
+ * middle of the shelf, +z toward the mound and +x to the right of someone coming out of it.
+ */
+export const YARD_OUT = 22;
+const YARD_FALL = 3.2;
+const YARDS_RAW = [
+  ['pans', 'M1', [-0.3, -0.95], 6.5, 8.5],
+  ['engine', 'M2', [0.707, -0.707], 8, 8.5],
+  ['quay', 'M3', [0, -1], 8.5, 8.5],
+  ['kilns', 'M4', [-0.95, -0.3], 7.5, 8.5],
+  ['store', 'M5', [0, -1], 7.5, 8.5],
+  ['plates', 'M6', [0.3, -0.95], 8.5, 8.5]
+];
+export const YARDS = Object.freeze(YARDS_RAW.map(([id, mound, dir, hw, hd]) => {
+  const m = MOUNDS[mound]; const L = Math.hypot(...dir); const out = [dir[0] / L, dir[1] / L];
+  return Object.freeze({ id, mound, out, hw, hd, x: m.x + out[0] * YARD_OUT, z: m.z + out[1] * YARD_OUT, top: m.top, yaw: Math.atan2(-out[0], -out[1]) });
+}));
+export const yardOf = id => YARDS.find(y => y.id === id);
+/** A point of a yard's frame in the world. */
+export const yardToWorld = (q, lx, lz) => [q.x - lx * q.out[1] - lz * q.out[0], q.z + lx * q.out[0] - lz * q.out[1]];
+/** The two halls that are walked into, as boxes in their yards' frames: [x0, x1, z0, z1, height of the wall]. */
+export const HALLS = Object.freeze({ engine: [-6.6, 6.6, -7.6, 5.2, 5.6], store: [-6.2, 6.2, -7.4, 5.2, 4.6] });
+
+function yardHeight(q, x, z) {
+  const dx = x - q.x; const dz = z - q.z;
+  if (dx * dx + dz * dz > 260) return LAKE_BED;
+  const lx = -dx * q.out[1] + dz * q.out[0]; const lz = -dx * q.out[0] - dz * q.out[1];
+  return lerp(q.top, LAKE_BED, smooth(0, YARD_FALL, Math.hypot(Math.max(0, Math.abs(lx) - q.hw), Math.max(0, Math.abs(lz) - q.hd))));
+}
+
 function moundHeight(m, x, z) {
   const d = Math.hypot(x - m.x, z - m.z);
   return lerp(m.top, LAKE_BED, smooth(m.r - EDGE_IN, m.r + EDGE_OUT, d));
@@ -58,11 +91,12 @@ function ridgeHeight(a, b, x, z) {
   return lerp(crest, LAKE_BED, smooth(RIDGE_HALF, RIDGE_HALF + RIDGE_FALL, d));
 }
 
-/** The ground's height at (x, z): the highest of every mound and ridge there, the lake bed elsewhere. */
+/** The ground's height at (x, z): the highest of every mound, ridge and yard there, the lake bed elsewhere. */
 export function height(x, z) {
   let y = LAKE_BED;
   for (const m of Object.values(MOUNDS)) y = Math.max(y, moundHeight(m, x, z));
   for (const [a, b] of RIDGES) y = Math.max(y, ridgeHeight(MOUNDS[a], MOUNDS[b], x, z));
+  for (const q of YARDS) y = Math.max(y, yardHeight(q, x, z));
   const pm = MOUNDS[PIT.mound];
   const pd = Math.hypot(x - pm.x, z - pm.z);
   if (pd < PIT.r1) y -= PIT.depth * (1 - smooth(PIT.r0, PIT.r1, pd));
@@ -137,13 +171,19 @@ export function hostToWorld(plan, lx, lz) {
   return [plan.pos[0] + lx * fz + lz * fx, plan.pos[1] - lx * fx + lz * fz];
 }
 
-/** The boxes inside which the sun and the sky are taken away (one per room), in world coordinates. */
+/** The boxes inside which the sun and the sky are taken away, in world coordinates: one per room, then one per hall of the works. A hall's
+ *  box is square to its yard, so it carries `yaw`, its turn about its own middle. */
 export function coverBoxes() {
-  return Object.values(HOST_PLAN).map(p => {
+  const rooms = Object.values(HOST_PLAN).map(p => {
     const y = height(p.centre[0], p.centre[1]);
     const r = ROOM.r + 0.2;
     return { min: [p.centre[0] - r, y - 0.5, p.centre[1] - r], max: [p.centre[0] + r, y + 9, p.centre[1] + r] };
   });
+  const halls = Object.entries(HALLS).map(([id, [x0, x1, z0, z1, h]]) => {
+    const q = yardOf(id); const [cx, cz] = yardToWorld(q, (x0 + x1) / 2, (z0 + z1) / 2); const hx = (x1 - x0) / 2 - 1.2; const hz = (z1 - z0) / 2 - 1.2;
+    return { min: [cx - hx, q.top - 0.5, cz - hz], max: [cx + hx, q.top + h + 1, cz + hz], yaw: q.yaw };
+  });
+  return [...rooms, ...halls];
 }
 
 export const SPAWN = Object.freeze([0, 1.6, 46]);
