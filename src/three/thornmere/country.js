@@ -22,6 +22,7 @@ import { REGIONS, GATES, TRACK_SOLIDS, REGION_HOSTS, atGate, offGround, groundHe
 import { ROOM } from './site-plan.js';
 import { groundSteps, buildGround, finishNow } from './terrain.js';
 import { buildTrackside, signMaterial } from './trackside.js';
+import { LAMPS_UP } from './atmosphere.js';
 import { buildOutline, buildSwampOutlines, buildWorksOutline } from './outlines.js';
 import { Shop, mergeSteps } from './region-kit.js';
 import { buildChannels } from './regions/channels.js';
@@ -243,7 +244,7 @@ export class Country {
       if (w.siteDone?.get(site.questId)) w.setSiteComplete(site.questId, true);
     }
     w._aimTargets = null;
-    shop.lamps.slice(0, LAMP_SLOTS).forEach((mark, i) => { const l = this.slots?.[i]; if (l) Object.assign(l, { ...mark.userData.lamp, color: new THREE.Color(mark.userData.lamp.color), position: mark.getWorldPosition(new THREE.Vector3()) }); });
+    shop.lamps.slice(0, LAMP_SLOTS).forEach((mark, i) => { const l = this.slots?.[i]; if (l) Object.assign(l, { ...mark.userData.lamp, intensity: mark.userData.lamp.intensity * LAMPS_UP, color: new THREE.Color(mark.userData.lamp.color), position: mark.getWorldPosition(new THREE.Vector3()) }); });
     w.cover.set(this.coverFor(region.id));
     yield;
     near.traverse(o => { if (o.geometry && !o.geometry.attributes.uv1 && o.geometry.attributes.uv && [].concat(o.material).some(m => m?.aoMap)) enableAO(o.geometry); });

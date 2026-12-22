@@ -49,7 +49,7 @@ export const RATIO = Object.freeze({
   verdigris: 3.0,    // damp sky
   lodestone: 3.0,    // low red sun near the horizon
   // Overcast: most of the light is the cloud itself.
-  thornmere: 1.1
+  thornmere: 1.9
   // lanternfall: no sun, an aurora sky; left as built.
 });
 

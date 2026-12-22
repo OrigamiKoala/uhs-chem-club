@@ -33,6 +33,8 @@ export const TMSKY = {
   horizon: new THREE.Color(0.66, 0.70, 0.78),
   ground: new THREE.Color('#1d1b18')
 };
+/** The lamps against a sky at its true strength: the exposure came down for the day, and a lit room must not. */
+export const LAMPS_UP = 2.6;
 export const tmSkyUniforms = uniforms({ uTmTime: 0, uTmMist: 1 });
 
 /* ------------------------------------------------------------------ the photographed sky */
@@ -89,7 +91,7 @@ export const skyLight = (d, level = 0) => {
  * between the eye and a surface is that density added up along the line, which has a closed form. It is the colour of the sky behind it low
  * down in that direction, so the far country fades into the very sky it stands against, brighter toward the sun.
  */
-const AIR = 0.0014, LOW = 0.0042, RISE = 4.2;
+const AIR = 0.0014, LOW = 0.0032, RISE = 4.2;
 const mistAmount = Fn(([p]) => {
   const ray = p.sub(cameraPosition).toVar(), L = length(ray).toVar();
   const y0 = cameraPosition.y.sub(TAR_LEVEL).max(0.0).div(RISE), y1 = p.y.sub(TAR_LEVEL).max(0.0).div(RISE);

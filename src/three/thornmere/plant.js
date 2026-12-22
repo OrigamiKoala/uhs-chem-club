@@ -56,6 +56,24 @@ function limb(ctx, a, b, r0, r1, mat, opts = {}) {
   return m;
 }
 
+/** One scale: straight across the top, round at the foot, bowed outward, its rim turned back; four bolts along the top. Hangs from its origin. */
+function scaleGeometry(w, h, r) {
+  const n = 8, m = 9, pos = [], uv = [], idx = [], u0 = r() * 3, v0 = r() * 3;
+  const edge = t => (t < 0.62 ? 1 : Math.sqrt(Math.max(0, 1 - ((t - 0.62) / 0.38) ** 2)));
+  for (let side = 0; side < 2; side++) for (let j = 0; j <= m; j++) for (let i = 0; i <= n; i++) {
+    const t = 1 - (1 - j / m) ** 1.5, k = i / n * 2 - 1, x = k * w / 2 * Math.max(0.02, edge(t)), y = -t * h, rim = Math.max(Math.abs(k), t) ** 9;
+    const z = 0.17 * (1 - k * k) + 0.05 * Math.sin(t * 3) - 0.05 * rim - side * 0.045;
+    pos.push(x, y, z); uv.push(u0 + x, v0 + y);
+  }
+  const Q = (n + 1) * (m + 1);
+  for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) { const a = j * (n + 1) + i, b = a + 1, c = a + n + 1, d = c + 1; idx.push(a, c, b, b, c, d, Q + a, Q + b, Q + c, Q + b, Q + d, Q + c); }
+  const rimAt = []; for (let j = 0; j <= m; j++) rimAt.push(j * (n + 1)); for (let i = 1; i <= n; i++) rimAt.push(m * (n + 1) + i); for (let j = m - 1; j >= 0; j--) rimAt.push(j * (n + 1) + n);
+  for (let i = 0; i < rimAt.length - 1; i++) { const a = rimAt[i], b = rimAt[i + 1]; idx.push(a, Q + a, b, b, Q + a, Q + b); }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx); g.computeVertexNormals();
+  return g;
+}
+
 /**
  * The gate of the Fifth's fortress, standing across the back of the last mound: two towers of stump, and between them a wall hung with
  * overlapping plates of armour, the Carapace. Its origin is the middle of the wall's foot; it faces +z.
@@ -68,16 +86,14 @@ export function buildCarapaceGate(ctx) {
     cyl(ctx, g, 3.0, 2.6, 1.2, M.darkSteel, s * 11.5, 13.4, 0, 12);
   }
   box(ctx, g, 20, 10.5, 1.6, M.barkDark, 0, 5.25, -0.6);
-  // The plates: four courses, each overlapping the one below like scales.
-  for (let row = 0; row < 4; row++) {
-    for (let i = 0; i < 6; i++) {
-      const x = -8.3 + i * 3.32 + (row % 2 ? 1.2 : 0);
-      if (Math.abs(x) > 9.4) continue;
-      // Each plate hung a little out of true, as cast plates are.
-      const j = Math.sin((row * 7 + i) * 12.9898) * 43758.5453 % 1;
-      const p = box(ctx, g, 3.1 - Math.abs(j) * 0.12, 3.0, 0.32, (i + row) % 3 ? M.armour : M.armourDark, x, 1.6 + row * 2.45, 0.42 + row * 0.02);
-      p.rotation.set(-0.09 + j * 0.02, 0, j * 0.025);
-    }
+  // The plates: scales of cast iron, each a shield as wide as a door, hung in courses from the top down so that every one laps the two below it.
+  const r = rng(0x5ca1e);
+  const W = 1.62, H = 1.9, rows = 8;
+  for (let row = 0; row < rows; row++) for (let i = 0; i < 13; i++) {
+    const x = (i - 6) * W * 0.93 + (row % 2 ? W * 0.465 : 0); if (Math.abs(x) > 9.6) continue;
+    const p = part(ctx, scaleGeometry(W * (0.97 + r() * 0.06), H * (0.96 + r() * 0.08), r), r() < 0.55 ? M.rusted : r() < 0.6 ? M.darkSteel : M.armourDark, x, 10.55 - (rows - 1 - row) * 1.24, 0.33 + r() * 0.03);
+    p.rotation.set(-0.13 - r() * 0.05, (r() - 0.5) * 0.04, (r() - 0.5) * 0.06);
+    g.add(p);
   }
   box(ctx, g, 21, 0.7, 2.2, M.darkSteel, 0, 10.8, -0.5);
   g.userData.colliders = [];
@@ -208,9 +224,13 @@ export function buildVista(ctx) {
 
   // North: the fortress beyond the gate, in the pocket of open tar inside the ring, and the living giant over it.
   const G = MOUNDS.M7;
-  box(ctx, g, 58, 24, 26, M.barkDark, G.x, 11, -110, false);
-  for (let i = 0; i < 4; i++) box(ctx, g, 13.4, 19, 1.2, i % 2 ? M.armour : M.armourDark, G.x - 21 + i * 14, 12.5, -96.2, false);
-  for (const sx of [-31, 31]) tree(ctx, g, 6, 7.5, 34, M.barkV, G.x + sx, 16, -109, { seed: 0x7a0 + sx, broken: 4, flare: 0.25, cols: 32, rows: 10, depth: 0.4 }, false);
+  // Its walls are the stumps of trees as old as the giant, grown into one another, two deep; iron hoops hold the front ones.
+  for (let i = 0; i < 17; i++) {
+    const back = i % 2, x = -30 + i * 3.75 + (r() - 0.5), h = (back ? 27 : 20) + r() * 7, rb = 3.5 + r() * 1.2, z = back ? -112 - r() * 3 : -104 - r() * 2;
+    tree(ctx, g, rb * 0.82, rb, h, r() < 0.5 ? M.barkV : M.barkDarkV, G.x + x, h / 2 - 1.5, z, { seed: 0x7a0 + i, broken: 3 + r() * 3, flare: 0.3, cols: 40, rows: 14, depth: 0.35 }, false);
+    if (!back && i % 4 === 0) for (const y of [6, 13]) cyl(ctx, g, rb * 1.02, rb * 1.06, 0.5, M.rusted, G.x + x, y, z, 24, false);
+  }
+  for (const sx of [-31, 31]) tree(ctx, g, 6, 7.5, 34, M.barkV, G.x + sx, 16, -109, { seed: 0x7d0 + sx, broken: 5, flare: 0.3, cols: 54, rows: 18, depth: 0.5 }, false);
   g.add(ctx.forest.stand([{ kind: 'giant', x: G.x + 30, y: TAR_LEVEL - 2, z: -232 }], 'the-giant'));
 
   // West: a trunk fallen across two far mounds, and a cone of pitch with a seep.

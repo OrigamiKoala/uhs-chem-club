@@ -80,7 +80,7 @@ function done(o) {
  */
 export function growTree({ seed = 1, h = 32, rb = 1.1, alive = true, boughs = 15, subs = 6, spots = 3, card: cardL = null, seg = 22, steps = 16, twigs = true, moss = 0.5 } = {}) {
   const r = rng(seed), wood = fresh(), leaf = fresh(), beard = fresh();
-  const lean = r() * 6.28, bend = h * (alive ? 0.02 : 0.05), top = alive ? 1 : 0.62 + r() * 0.3, C = cardL ?? h * 0.085;
+  const lean = r() * 6.28, bend = h * (alive ? 0.02 : 0.05), top = alive ? 1 : 0.62 + r() * 0.3, C = cardL ?? h * 0.075;
   const stemAt = t => V(Math.cos(lean) * bend * Math.sin(t * 2.4) + (noise3(t * 5, 1, 2, seed) - 0.5) * h * 0.02, t * h, Math.sin(lean) * bend * Math.sin(t * 2.4) + (noise3(3, t * 5, 2, seed) - 0.5) * h * 0.02);
   const thick = t => rb * (0.05 + 0.95 * Math.pow(1 - t, alive ? 0.85 : 0.7));
   const ts = Array.from({ length: steps + 1 }, (_, j) => Math.pow(j / steps, 1.5) * top);
@@ -152,7 +152,7 @@ export function leafMaterial({ size = 1024, through = 0.12, tone = 0xffffff, rou
 
 /* ------------------------------------------------------------------ the forest */
 
-const NEAR = { seg: 22, steps: 16, boughs: 16, subs: 6, spots: 3 };
+const NEAR = { seg: 22, steps: 16, boughs: 18, subs: 6, spots: 4 };
 const FAR = { seg: 9, steps: 7, boughs: 11, subs: 3, spots: 2, twigs: false };
 /** The trees there are; each stands in many places, turned and stretched. `far` ones carry fewer, larger cards. */
 const KINDS = {
@@ -163,6 +163,18 @@ const KINDS = {
 };
 export const LIVING = ['oldA', 'oldB', 'oldC'], DEAD = ['deadA', 'deadB'];
 
+const LEAVES = { leaf: 'spray', limbs: 'limbs', beard: 'beard' };
+const pictures = {};
+let leafLoad = null;
+/** The pictures of leaf, twig and moss: asked for before the world opens (`prepare`), so that no tree is seen bare. One that does not come leaves its cards out. */
+export function loadLeaves() {
+  if (typeof document === 'undefined' || typeof fetch !== 'function') return Promise.resolve();
+  return leafLoad ||= Promise.all(Object.entries(LEAVES).map(([k, file]) => new Promise(done => loadImageTexture(`/textures/thornmere/real/${file}.webp`, t => {
+    t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;
+    pictures[k] = t; done();
+  }, () => done()))));
+}
+
 export class Forest {
   /** `mats`: { wood } (the bark, vertex coloured); `own` keeps what is made for disposal; `cast` whether near ones throw shadows. */
   constructor({ wood, own = x => x, cast = false, aniso = 4, onTexture = null }) {
@@ -170,14 +182,18 @@ export class Forest {
     this.mats = { wood, leaf: own(leafMaterial()), limbs: own(leafMaterial({ through: 0, rough: 0.9, tone: 0xb9ada0 })), beard: own(leafMaterial({ through: 0.16, tone: 0xe9ecdc, rough: 0.95 })) };
     this.waiting = { leaf: [], limbs: [], beard: [] };
     if (typeof document === 'undefined') return;
-    for (const [k, file] of [['leaf', 'spray'], ['limbs', 'limbs'], ['beard', 'beard']]) loadImageTexture(`/textures/thornmere/real/${file}.webp`, t => {
-      t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.anisotropy = aniso;
-      own(t); onTexture?.(t);
-      this.mats[k].map = t; this.mats[k].needsUpdate = true;
-      // A card without its picture is a grey square, so none is shown until it has one.
-      for (const m of this.waiting[k]) m.visible = true;
-      this.waiting[k] = null;
-    }, () => {});
+    const hang = () => {
+      for (const k of Object.keys(LEAVES)) {
+        const t = pictures[k]; if (!t || !this.waiting[k]) continue;
+        t.anisotropy = aniso; onTexture?.(t);
+        this.mats[k].map = t; this.mats[k].needsUpdate = true;
+        // A card without its picture is a grey square, so none is shown until it has one.
+        for (const m of this.waiting[k]) m.visible = true;
+        this.waiting[k] = null;
+      }
+    };
+    hang();
+    if (Object.values(this.waiting).some(Boolean)) loadLeaves().then(hang);
   }
   tree(kind, far) {
     const key = `${kind}:${far}`;

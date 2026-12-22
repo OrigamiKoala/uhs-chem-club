@@ -48,7 +48,7 @@ export function tarMaterial({ mirror, skin }) {
       const seen = mirror.light(vec2(k.g.x.mul(0.10), k.g.y.mul(0.22)), mix(float(0.4), float(3.2), k.set));
       const band = k.n1.mul(9).add(k.n2.mul(5));
       const film = vec3(cos(band), cos(band.add(2.1)), cos(band.add(4.2))).mul(0.10).mul(smoothstep(0.5, 0.75, k.n2)).mul(float(1).sub(k.set)).add(1);
-      return seen.mul(k.F).mul(mix(vec3(0.86, 0.82, 0.76), vec3(0.46, 0.43, 0.39), k.set)).mul(film).mul(float(1).sub(k.leaves));
+      return seen.mul(k.F).mul(mix(vec3(0.66, 0.63, 0.59), vec3(0.32, 0.30, 0.27), k.set)).mul(film).mul(float(1).sub(k.leaves));
     }
   });
   return m;

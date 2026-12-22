@@ -181,8 +181,9 @@ export function buildTappedStump(w) {
   }
   // The broken crown closing it overhead, ragged at the top, its underside the dark heartwood seen from inside.
   k.add(g, trunkGeometry(1.2, R + 0.2, 3.6, { seed: 0x52, broken: 0.9, flare: 0, bottom: true }), M.barkDarkV, [0, 7.4, CZ]);
-  // The door's lintel: a slab of bark across the gap.
-  k.box(g, [4.6, 1.6, 1.1], M.bark, [0, 5.6, CZ + R]);
+  // The door's lintel: a trunk laid across the gap, its ends let into the wall, and a second, thinner, on top of it.
+  k.add(g, trunkGeometry(0.66, 0.74, 4.7, { seed: 0x57, flare: 0, bottom: true }), M.barkV, [0, 5.5, CZ + R], [0, 0, Math.PI / 2]);
+  k.add(g, trunkGeometry(0.42, 0.5, 4.3, { seed: 0x58, flare: 0, bottom: true }), M.barkDarkV, [0.1, 6.5, CZ + R - 0.1], [0, 0.04, Math.PI / 2]);
   // Tapping: three spouts in the back wall run pitch into pails on a timber shelf; a settling tank beside them.
   const zb = CZ - R + 0.9;
   k.box(g, [5.4, 0.12, 0.9], M.timber, [0, 0.9, zb + 0.5]);

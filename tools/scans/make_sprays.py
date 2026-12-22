@@ -35,8 +35,8 @@ def spray(seed, bare):
             for i in range(3 if depth else 6, len(pts), 2 if depth else 3):
                 h = math.atan2(pts[i][1] - pts[i - 1][1], pts[i][0] - pts[i - 1][0])
                 for q in (-1, 1):
-                    if r.random() < 0.5: leaves.append((pts[i], h + q * r.uniform(0.35, 1.15), r.uniform(0.06, 0.11)))
-            leaves.append((pts[-1], a, 0.10))
+                    if r.random() < 0.44: leaves.append((pts[i], h + q * r.uniform(0.35, 1.15), r.uniform(0.05, 0.085)))
+            leaves.append((pts[-1], a, 0.08))
         r.shuffle(leaves)
         for k, ((x, y), a, size) in enumerate(leaves):
             leaf = r.choice(cuts); W = int(C * size); leaf = leaf.resize((W, max(4, int(leaf.height * W / leaf.width))), Image.LANCZOS)

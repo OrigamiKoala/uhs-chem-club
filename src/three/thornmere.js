@@ -29,11 +29,12 @@ import { tarLine } from './thornmere/grime.js';
 import { groundLook, loadGround } from './thornmere/ground-look.js';
 import { tarMaterial } from './thornmere/tar-look.js';
 import { woodLook, loadWood } from './thornmere/wood-look.js';
+import { wornLook, wearAll, padLook } from './thornmere/worn-look.js';
 import { Undergrowth } from './thornmere/undergrowth.js';
-import { Forest, leafNoise } from './thornmere/trees.js';
+import { Forest, leafNoise, loadLeaves } from './thornmere/trees.js';
 import { LevelMirror } from './gpu/mirror.js';
 import {
-  createTmSkyDome, createTmLights, followTmShadow, createTmEnvironment, tmSkyUniforms, followCamera, TMSKY, loadSky, mistFog
+  createTmSkyDome, createTmLights, followTmShadow, createTmEnvironment, tmSkyUniforms, followCamera, TMSKY, LAMPS_UP, loadSky, mistFog
 } from './thornmere/atmosphere.js';
 import { makeThornmereField, buildGround, mapGround } from './thornmere/terrain.js';
 import { TAR_LEVEL, coverBoxes, HOST_PLAN, routeTo as swampRoute } from './thornmere/site-plan.js';
@@ -80,7 +81,7 @@ const SELF_TURNED = new Set(['lamp-post', 'landing-pad']);
 const SHADOW_FOLLOW_STEP = 2;
 
 /** What must be here before the world is built (`stage.loadWorld` waits for it). */
-export const prepare = () => loadSky();
+export const prepare = () => Promise.all([loadSky(), loadLeaves()]);
 
 const BUILDERS = {
   'carapace-gate': buildCarapaceGate
@@ -144,6 +145,8 @@ export class ThornmereWorld {
     this.vehicle = new Atv(this);
     // The people who work here, walking their rounds (`npc/attach.js`, `src/npc/crews/thornmere.js`).
     this.crew = attachCrew(this, 'thornmere');
+    // Plain paint gets its years (worn-look.js): the ATV here, the intro's props .
+    if (this.mirror) { wearAll(this.vehicle.group, { mud: 0.8, chips: 0.45, low: 0.8 }); wearAll(this.mystery?.group, { mud: 0.6, chips: 0.5, low: 0.5 }); }
   }
 
   own(...objs) {
@@ -265,12 +268,12 @@ export class ThornmereWorld {
     // Its edge is feathered (vertex alpha), so the crust shows through the shallows.
     M.pool = std({ color: 0x1a1c1e, roughness: 0.03, metalness: 0.0, transparent: true, opacity: 0.8, vertexColors: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
     M.pool.envMapIntensity = 2.0;
-    M.mirror = std({ color: 0xc4c8cc, roughness: 0.06, metalness: 1.0 });
+    M.mirror = std({ color: 0xc4c8cc, roughness: 0.06, metalness: 1.0, envMapIntensity: 0.4 });
     M.amber = std({ color: 0xd98a2b, roughness: 0.45, metalness: 0.25 });
     M.glass = std({ color: 0xd5dfe8, roughness: 0.08, metalness: 0, transparent: true, opacity: 0.32, depthWrite: false });
     M.glassDark = std({ color: 0x0f1216, roughness: 0.18, metalness: 0.2 });
-    M.case = std({ color: 0xe6e8ee, roughness: 0.48, metalness: 0.25 });
-    M.caseDark = std({ color: 0x262b33, roughness: 0.55, metalness: 0.4 });
+    M.case = wornLook(std({ color: 0xaeb0a8, roughness: 0.5, metalness: 0.15 }), { mud: 0.35, chips: 0.12, low: 0.2 });
+    M.caseDark = wornLook(std({ color: 0x262b33, roughness: 0.55, metalness: 0.4 }), { mud: 0.35, chips: 0.5, low: 0.2 });
     M.lantern = std({ color: 0x5c4a34, emissive: FILAMENT, emissiveIntensity: 1.4, roughness: 0.6 });
 
     // YEARS OF RAIN (wood-look.js): moss on what faces up or away from the sun, a second bark, dark runs. Sawn timber carries less of it.
@@ -302,7 +305,7 @@ export class ThornmereWorld {
     for (const m of new Set(Object.values(M))) {
       this.own(m);
       // Inside a room the sun and the sky do not reach: every lit material carries the cover mask.
-      if (m !== M.lantern && m !== M.ember && m !== M.daylit) this.cover.apply(m);
+      if (m !== M.lantern && m !== M.ember && m !== M.daylit && m !== M.mirror) this.cover.apply(m);
       for (const t of m.userData?.surfaceMaps || []) this.own(t);
     }
     this.M = M;
@@ -469,7 +472,7 @@ export class ThornmereWorld {
       node.position.set(lm.pos[0], lm.asset === 'landing-pad' ? 0 : y, lm.pos[2]);
       if (!SELF_TURNED.has(lm.asset)) node.rotation.y = lm.rotY || 0;
       node.name = `${lm.asset}@${lm.pos[0]},${lm.pos[2]}`;
-      if (lm.asset === 'landing-pad') node.userData.phys = 'ground';
+      if (lm.asset === 'landing-pad') { node.userData.phys = 'ground'; if (this.t4) node.traverse(o => { if (o.material?.map?.isCanvasTexture) padLook(o.material); }); }
       this.scene.add(node);
       this.landmarkNodes.push({ lm, node });
       if (node.userData.animate) this.animated.push(node);
@@ -596,7 +599,7 @@ export class ThornmereWorld {
     this.lampPool = new LampPool(this.scene, 3, { renderer: this.renderer });
     this.scene.updateMatrixWorld(true);
     for (const mark of this.lamps) {
-      this.lampPool.add({ ...mark.userData.lamp, position: mark.getWorldPosition(new THREE.Vector3()) });
+      this.lampPool.add({ ...mark.userData.lamp, intensity: mark.userData.lamp.intensity * LAMPS_UP, position: mark.getWorldPosition(new THREE.Vector3()) });
     }
     this.country.holdLamps(this.lampPool);
   }

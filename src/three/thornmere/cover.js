@@ -87,7 +87,7 @@ export function createCover(count = 8, fall = 1.4) {
         setup() { k = null; },
         // The sun is taken out of a covered fragment; the sky's fill (hemisphere and environment) mostly so.
         direct: (c, light) => (light && light.isDirectionalLight ? c.mul(float(1.0).sub(K())) : c),
-        indirect: () => { const s = float(1.0).sub(K().mul(0.78)); return { diffuse: s, specular: s }; }
+        indirect: () => { const s = float(1.0).sub(K().mul(0.6)); return { diffuse: s, specular: s }; }
       });
     }
   };

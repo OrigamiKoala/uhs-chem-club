@@ -69,13 +69,27 @@ try {
       if (c) { c.enabled = false; c.update = () => {}; }
       if (Math.hypot(x, z) > 110) w.settle?.(x, z);
       cam.position.set(x, y, z); cam.lookAt(tx, ty, tz); cam.updateMatrixWorld(); w.country.thinAt = null; if (w.undergrowth) w.undergrowth.at = null; c?.basePosition.copy(cam.position);
-      await new Promise(r => setTimeout(r, 1000));
+      await new Promise(r => setTimeout(r, 700));
+      // Until twelve frames running have drawn all they were asked to (nothing still waiting for its shader).
+      { const { drawsSettled } = await import('/src/three/gpu/renderer.js'); const end = performance.now() + 15000; let calm = 0; while (calm < 12 && performance.now() < end) { await new Promise(requestAnimationFrame); calm = drawsSettled(S.renderer) ? calm + 1 : 0; } if (calm < 12) console.log('error: shaders still building'); }
       const r = { drawCalls: 0, triangles: 0 }; const frames = [];
       for (let i = 0; i < 8; i++) { await new Promise(requestAnimationFrame); const n = S.renderer.info.render; if (n.drawCalls > r.drawCalls) { r.drawCalls = n.drawCalls; r.triangles = n.triangles; } }
       if (ms) { let t = performance.now(); for (let i = 0; i < 60; i++) { await new Promise(requestAnimationFrame); const n = performance.now(); frames.push(n - t); t = n; } }
       frames.sort((a, b) => a - b);
       return { draws: r.drawCalls, tris: r.triangles, ms: frames[30], p95: frames[57] };
     }, { x, z, h, tx, tz, ty, find, ms: Boolean(flag('ms')) });
+    // --pick=0.3,0.6;...  what stands at those places on the screen (0..1 from the left and the top): names, material, colour, distance.
+    if (flag('pick')) console.log(await page.evaluate(async ({ pts, find }) => {
+      const THREE = await import('/node_modules/.vite/deps/three.js').catch(() => null) || await import('three'); const w = (0, eval)(find), cam = window.__avalonStage.camera, out = [];
+      for (const [x, y] of pts) {
+        const ray = new THREE.Raycaster(); ray.setFromCamera(new THREE.Vector2(x * 2 - 1, 1 - y * 2), cam);
+        const seen = o => { for (let k = o; k; k = k.parent) if (!k.visible) return false; return true; };
+        const h = ray.intersectObjects(w.scene.children, true).find(i => i.object.name !== 'thornmere-sky' && seen(i.object)); if (!h) { out.push('nothing'); continue; }
+        const names = []; for (let k = h.object; k; k = k.parent) names.push(k.name || k.type); const m = [].concat(h.object.material)[0], key = Object.entries(w.M || {}).find(([, v]) => v === m)?.[0];
+        out.push(`${x},${y}: ${names.join(' < ')} | ${key || m.name || m.type} #${m.color?.getHexString()} | ${h.distance.toFixed(1)} m at ${h.point.toArray().map(v => v.toFixed(1))}`);
+      }
+      return out.join('\n');
+    }, { pts: String(flag('pick')).split(';').map(p => p.split(',').map(Number)), find }).catch(e => `pick failed ${e.message.slice(0, 200)}`));
     await page.screenshot({ path: `${out}/${name}.jpg`, type: 'jpeg', quality: 90 });
     console.log(name.padEnd(10), 'draws', info.draws, 'k tris', Math.round((info.tris || 0) / 1000), info.ms ? `frame ${info.ms.toFixed(1)} ms, p95 ${info.p95.toFixed(1)}` : '');
   }
