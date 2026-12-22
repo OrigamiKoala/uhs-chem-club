@@ -3,8 +3,8 @@
  * from the lake and tapped from the stump, boiled apart in the towers by the engine house's steam, cast, barrelled, stored and shipped; wood is
  * baked in the kilns; armour is cut and sent to the Carapace's gate.
  *
- * Every piece is its own group (the overlap check measures between them). `gatherWorks` then brings them together for drawing: bodies by
- * thirds of the map, detail by yard, the detail shown only near the player.
+ * Every piece is its own group (the overlap check measures between them). `gatherWorks` then brings them together for drawing: bodies and
+ * small parts apart, each in a north and a south half, the small parts shown only when the player is near some of them.
  */
 
 import * as THREE from 'three';
@@ -15,6 +15,10 @@ import { PLANT, bridges } from './lake.js';
 
 /** How far off a piece's rails, rivets and tools are still drawn. */
 export const DETAIL_FAR = 34;
+/** How far off the beam engine is drawn and turns: it stands inside its hall, seen only through the doors. */
+export const ENGINE_FAR = 45;
+/** The plant is drawn in two halves, split here. */
+const LOT_Z = -34;
 
 export function buildWorks(w) {
   const pieces = [buildPans, buildEngineHouse, buildQuay, buildKilns, buildStore, buildPlateYard, ...GALLERIES, ...PLANT].map(make => make(w));
@@ -23,26 +27,38 @@ export function buildWorks(w) {
   return pieces;
 }
 
-/** Merge the pieces for drawing. Returns what `country.js` thins: `{ hulls, details: [{ o, x, z, r }] }`. */
+/** Merge the pieces for drawing. Returns what `country.js` thins: `{ hulls, details: [{ o, near: [{ x, z, r }] }], movers: [{ o, x, z }] }`. */
 export function gatherWorks(w, pieces) {
   w.scene.updateMatrixWorld(true);
-  const lots = new Map(), details = [], c = new THREE.Vector3(), box = new THREE.Box3();
-  const lotOf = z => (z < -34 ? 'north' : z < 6 ? 'middle' : 'south');
+  const lots = new Map(), box = new THREE.Box3(), c = new THREE.Vector3();
+  const lot = (kind, z) => {
+    const name = `works-${z < LOT_Z ? 'north' : 'south'}-${kind}`;
+    if (!lots.has(name)) { const o = new THREE.Group(); o.name = name; o.userData.works = true; w.scene.add(o); lots.set(name, { kind, o, near: [] }); }
+    return lots.get(name);
+  };
+  // One material a moving part, and two barks between them all: each spared material is a draw spared.
+  const wear = (o, mat) => o.traverse(m => { if (m.isMesh) m.material = mat; });
+  for (const p of pieces) p.g.traverse(m => { if (m.material === w.M.bark) m.material = w.M.barkDarkV; else if (m.material === w.M.glassDark) m.material = w.M.pitch; });
+  const always = new Set([w.M.lantern, w.M.ember, w.M.brass, w.M.sack, w.M.glassDark, w.M.copper, w.M.pitch, w.M.case]);
   for (const p of pieces) {
-    box.setFromObject(p.d); 
+    box.setFromObject(p.d);
     if (!box.isEmpty()) {
-      const r = Math.hypot(box.max.x - box.min.x, box.max.z - box.min.z) / 2; box.getCenter(c);
-      w.scene.attach(p.d); mergeStatic(p.d, { keep: ['color'] }); p.d.userData.noMerge = true; p.d.userData.works = true;
-      p.d.traverse(o => { if (o.isMesh) o.castShadow = false; });
-      details.push({ o: p.d, x: c.x, z: c.z, r });
+      const q = lot('detail', p.g.position.z); box.getCenter(c);
+      q.near.push({ x: c.x, z: c.z, r: Math.hypot(box.max.x - box.min.x, box.max.z - box.min.z) / 2 });
+      // What shines, and the handful of small parts whose material the bodies already carry, are drawn with the bodies: no extra draw.
+      const small = []; p.d.traverse(m => { if (m.isMesh && always.has(m.material)) small.push(m); });
+      for (const m of small) p.g.attach(m);
+      q.o.attach(p.d);
     }
-    const lot = lotOf(p.g.position.z);
-    if (!lots.has(lot)) { const g = new THREE.Group(); g.name = `works-${lot}`; w.scene.add(g); lots.set(lot, g); }
-    const g = lots.get(lot);
-    for (const m of p.movers) w.scene.attach(m);
-    g.attach(p.g);
+    // A moving part is one thing: its own pieces never move against each other.
+    for (const m of p.movers) { w.scene.attach(m); m.userData.noMerge = false; wear(m, m.name === 'engine-beam' ? w.M.rusted : m.name === 'engine-flywheel' ? w.M.darkSteel : w.M.steel); mergeStatic(m, { keep: ['color'] }); m.userData.noMerge = true; }
+    lot('hull', p.g.position.z).o.attach(p.g);
   }
-  const hulls = [];
-  for (const g of lots.values()) { mergeStatic(g, { keep: ['color'] }); g.userData.works = true; g.traverse(o => { if (o.isMesh) { o.userData.phys = 'works'; hulls.push(o); } }); }
-  return { hulls, details, movers: pieces.flatMap(p => p.movers) };
+  const hulls = [], details = [];
+  for (const { kind, o, near } of lots.values()) {
+    mergeStatic(o, { keep: ['color'] });
+    if (kind === 'detail') { o.userData.noMerge = true; o.traverse(m => { if (m.isMesh) m.castShadow = false; }); details.push({ o, near }); }
+    else o.traverse(m => { if (m.isMesh) { m.userData.phys = 'works'; hulls.push(m); } });
+  }
+  return { hulls, details, movers: pieces.flatMap(p => p.movers.map(o => ({ o, x: p.g.position.x, z: p.g.position.z }))) };
 }

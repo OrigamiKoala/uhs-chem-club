@@ -186,6 +186,28 @@ console.log('\nThornmere — the world built in Node\n');
   check(lowest > PLAN.TAR_LEVEL + 0.05, `nowhere a player can stand is in the tar (lowest ground reached ${lowest.toFixed(2)} m, tar at ${PLAN.TAR_LEVEL})`, `the walk reaches ground at ${lowest.toFixed(2)} m, under the tar`);
   check(edge === 0, 'the walk never reaches the edge of the map', `${edge} reachable cells lie on the map's edge`);
   check((w.shore || []).length > 600, `the shore is a chain of ${(w.shore || []).length} colliders`, 'the shore is open');
+  // The tar works between the rooms (`works/`): its yards and its two halls are places to walk about in, and it opens no new way across the tar.
+  {
+    const free = (id, [x0, x1, z0, z1]) => { const y = PLAN.yardOf(id); let n = 0; for (let x = x0; x <= x1; x += 0.5) for (let z = z0; z <= z1; z += 0.5) if (reach(...PLAN.yardToWorld(y, x, z))) n += 0.25; return n; };
+    const yards = PLAN.YARDS.map(y => [y.id, free(y.id, [-y.hw, y.hw, -y.hd, y.hd])]);
+    check(yards.every(([, m]) => m > 40), `all ${yards.length} yards of the works can be walked about in (${yards.map(([id, m]) => `${id} ${Math.round(m)} m²`).join(', ')})`, `yards with too little open floor: ${yards.filter(([, m]) => m <= 40).map(([id, m]) => `${id} ${Math.round(m)} m²`).join(', ')}`);
+    const halls = Object.entries(PLAN.HALLS).map(([id, [x0, x1, z0, z1]]) => [id, free(id, [x0 + 0.6, x1 - 0.6, z0 + 0.6, z1 - 0.6])]);
+    check(halls.every(([, m]) => m > 25), `both halls can be entered (${halls.map(([id, m]) => `${id} ${Math.round(m)} m²`).join(', ')} of open floor)`, `a hall has no open floor: ${halls.map(([id, m]) => `${id} ${Math.round(m)} m²`).join(', ')}`);
+    // With the ridges taken away, every mound is an island: no yard touches a neighbour.
+    const ridge = (x, z) => PLAN.RIDGES.some(([a, b]) => { const A = PLAN.MOUNDS[a], C = PLAN.MOUNDS[b], dx = C.x - A.x, dz = C.z - A.z, t = Math.max(0, Math.min(1, ((x - A.x) * dx + (z - A.z) * dz) / (dx * dx + dz * dz))); return Math.hypot(x - A.x - t * dx, z - A.z - t * dz) < PLAN.RIDGE_HALF + PLAN.RIDGE_FALL && Object.values(PLAN.MOUNDS).every(m => Math.hypot(x - m.x, z - m.z) > m.r); });
+    const land = new Map(); for (const [x, z] of cells) if (Math.abs(x) < PLAN.BOUND && Math.abs(z) < PLAN.BOUND && PLAN.walkable(x, z) && !ridge(x, z)) land.set(`${x},${z}`, [x, z]);
+    const joined = [];
+    for (const [id, m] of Object.entries(PLAN.MOUNDS)) {
+      const at0 = [...land.values()].find(([x, z]) => Math.hypot(x - m.x, z - m.z) < m.r * 0.8); if (!at0) continue;
+      const been = new Set([`${at0}`]), todo = [at0];
+      while (todo.length) { const [x, z] = todo.pop(); for (const [dx, dz] of [[STEP, 0], [-STEP, 0], [0, STEP], [0, -STEP]]) { const k = `${x + dx},${z + dz}`; if (land.has(k) && !been.has(k)) { been.add(k); todo.push([x + dx, z + dz]); } } }
+      for (const [other, o] of Object.entries(PLAN.MOUNDS)) if (other > id && [...been].some(k => { const [x, z] = k.split(',').map(Number); return Math.hypot(x - o.x, z - o.z) < o.r * 0.6; })) joined.push(`${id}-${other}`);
+    }
+    check(joined.length === 0, 'the yards open no second way between mounds: without the ridges each is an island', `mounds joined by something other than a ridge: ${joined.join(', ')}`);
+    // One number that is not a number in a shape makes the whole merged body vanish on some machines.
+    const broken = new Set(); w.scene.traverse(o => { for (const [n, a] of Object.entries(o.geometry?.attributes || {})) if (a.array?.some?.(v => !Number.isFinite(v))) broken.add(`${o.parent?.name || o.type} ${n}`); });
+    check(broken.size === 0, 'every shape is made of real numbers', `shapes hold numbers that are not numbers: ${[...broken].join(', ')}`);
+  }
   // Every step of the guide's way to a bench is walkable ground, door included.
   {
     const off = [];

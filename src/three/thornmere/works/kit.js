@@ -23,7 +23,14 @@ export const TAU = Math.PI * 2;
 export const jit = (i, s = 1) => { const v = Math.sin(i * 12.9898 * s + 4.1) * 43758.5453; return v - Math.floor(v); };
 
 export function worksKit(w) {
-  const k = kitFor(w); const { M } = w;
+  const base = kitFor(w); const { M } = w;
+  // three lays one picture once round a ring or a ball, whatever its size; here it is laid in metres, like everything else.
+  const inMetres = geo => {
+    const q = geo.parameters, uv = geo.attributes?.uv, [a, b] = geo.type === 'TorusGeometry' ? [q.arc * q.radius, TAU * q.tube] : geo.type === 'SphereGeometry' ? [q.phiLength * q.radius, q.thetaLength * q.radius] : [0, 0];
+    if (a) for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * a, uv.getY(i) * b);
+    return geo;
+  };
+  const k = { ...base, add: (g, geo, ...rest) => base.add(g, inMetres(geo), ...rest) };
   const off = p => { const s = jit(p[0] * 1.7 + p[1] * 3.1 + p[2] * 5.3); return [s * 7.3, s * 3.1]; };
   const wooden = new Set([M.timber, M.timberDark]), rolled = new Set([M.steel, M.darkSteel, M.rusted]);
   const seedAt = p => Math.floor(jit(p[0] * 1.7 + p[1] * 3.1 + p[2] * 5.3) * 9973);
@@ -148,7 +155,7 @@ export function worksKit(w) {
   const tank = (g, d, p, { r, h, mat = M.steel, band = M.darkSteel, courses = 3, seg = 40, lid = true }) => {
     const [x, y, z] = p, hc = h / courses;
     turned(g, Array.from({ length: courses }, (_, i) => [[r + (i % 2 ? 0 : 0.022), i * hc], [r + (i % 2 ? 0 : 0.022), (i + 1) * hc]]).flat(), mat, p, seg, true, 0.012);
-    for (let i = 0; i <= courses; i++) { bar(g, [x, y + Math.min(h - 0.13, Math.max(0, i * hc - 0.065)), z], [x, y + Math.min(h, Math.max(0.13, i * hc + 0.065)), z], r + 0.04, band, { seg }); for (const e of [-0.035, 0.035]) rivetRing(d, [x, y + Math.min(h - 0.065, Math.max(0.065, i * hc)) + e, z], r + 0.038, Math.round(r * 15), 0.021, band); }
+    for (let i = 0; i <= courses; i++) { bar(g, [x, y + Math.min(h - 0.13, Math.max(0, i * hc - 0.065)), z], [x, y + Math.min(h, Math.max(0.13, i * hc + 0.065)), z], r + 0.04, band, { seg }); for (const e of [-0.035, 0.035]) rivetRing(d, [x, y + Math.min(h - 0.065, Math.max(0.065, i * hc)) + e, z], r + 0.038, Math.round(r * 10), 0.024, band); }
     if (lid) { turned(g, [[r + 0.1, h], [r + 0.1, h + 0.05], [r * 0.5, h + r * 0.17], [0.34, h + r * 0.27], [0.34, h + r * 0.27 + 0.16], [0.4, h + r * 0.27 + 0.16], [0.4, h + r * 0.27 + 0.22], [0, h + r * 0.27 + 0.25]], band, p, seg); rivetRing(d, [x, y + h + r * 0.27 + 0.19, z], 0.4, 12, 0.02, mat); }
   };
   /** A tank cut from a hollow trunk and hooped with iron. */
@@ -158,11 +165,11 @@ export function worksKit(w) {
     for (let i = -3; i <= 3; i++) { const x = (i / 3.5) * r; board(g, [r * 0.28, 0.1, 2 * Math.sqrt(Math.max(0.05, r * r - x * x)) + 0.24], i % 2 ? M.timber : M.timberDark, [p[0] + x, p[1] + h + 0.06, p[2]]); }
   };
   /** A cask: bellied staves, two hoops, a head let in at each end. */
-  const CASK = [0, 0.16, 0.34, 0.5, 0.66, 0.84, 1].map(t => [t, 1 - 0.14 * (2 * t - 1) ** 2]);
+  const CASK = [0, 0.22, 0.5, 0.78, 1].map(t => [t, 1 - 0.14 * (2 * t - 1) ** 2]);
   const cask = (g, p, { r = 0.38, h = 0.98, rot = null, mat = M.timber, cast = true } = {}) => {
     const b = new THREE.Group(); b.position.set(...p); if (rot) b.rotation.set(...rot); g.add(b);
-    turned(b, [[0, -h / 2 + 0.05], [r * 0.8, -h / 2 + 0.05], ...CASK.map(([t, f]) => [r * f, (t - 0.5) * h]), [r * 0.8, h / 2 - 0.05], [0, h / 2 - 0.05]], mat, [0, 0, 0], 18, cast);
-    for (const t of [0.1, 0.3, 0.7, 0.9]) bar(b, [0, (t - 0.5) * h - 0.035, 0], [0, (t - 0.5) * h + 0.035, 0], r * (1 - 0.14 * (2 * t - 1) ** 2) + 0.012, M.rusted, { seg: 18 });
+    turned(b, [[0, -h / 2 + 0.05], [r * 0.8, -h / 2 + 0.05], ...CASK.map(([t, f]) => [r * f, (t - 0.5) * h]), [r * 0.8, h / 2 - 0.05], [0, h / 2 - 0.05]], mat, [0, 0, 0], 16, cast);
+    for (const t of [0.1, 0.3, 0.7, 0.9]) bar(b, [0, (t - 0.5) * h - 0.035, 0], [0, (t - 0.5) * h + 0.035, 0], r * (1 - 0.14 * (2 * t - 1) ** 2) + 0.012, M.rusted, { seg: 16 });
     return b;
   };
   const crate = (g, [sx, sy, sz], p, yaw = 0) => {
@@ -187,7 +194,7 @@ export function worksKit(w) {
   const ladder = (g, p, h, yaw = 0, mat = M.darkSteel) => {
     const b = new THREE.Group(); b.position.set(...p); b.rotation.y = yaw; g.add(b);
     for (const s of [-0.22, 0.22]) board(b, [0.05, h, 0.035], mat, [s, h / 2, 0], null, false);
-    for (let y = 0.3; y < h; y += 0.34) board(b, [0.42, 0.028, 0.028], mat, [0, y, 0], null, false);
+    for (let y = 0.3; y < h; y += 0.34) bar(b, [-0.21, y, 0], [0.21, y, 0], 0.013, mat, { seg: 5 });
   };
   /** A ring of grating round a column, with its rail. */
   const gallery = (g, d, [x, y, z], r0, r1, { rails = true, mat = M.darkSteel } = {}) => {
@@ -204,7 +211,7 @@ export function worksKit(w) {
   /** A dial facing +z of its own frame. */
   const gauge = (g, p, yaw = 0, r = 0.12) => {
     const b = new THREE.Group(); b.position.set(...p); b.rotation.y = yaw; g.add(b); const face = [Math.PI / 2, 0, 0];
-    disc(b, [r, r, 0.07, 16], M.brass, [0, 0, 0.035], face); disc(b, [r * 0.84, r * 0.84, 0.012, 16], M.case, [0, 0, 0.074], face); board(b, [0.012, r * 0.72, 0.006], M.pitch, [r * 0.16, r * 0.2, 0.084], [0, 0, -0.7], false);
+    disc(b, [r, r, 0.07, 16], M.brass, [0, 0, 0.035], face); disc(b, [r * 0.84, r * 0.84, 0.012, 16], M.case, [0, 0, 0.074], face); const turn = -1.5 + 2.1 * jit(p[0] * 3.1 + p[1] * 5.7, 4); board(b, [0.012, r * 0.72, 0.006], M.pitch, [-Math.sin(turn) * r * 0.22, Math.cos(turn) * r * 0.22, 0.084], [0, 0, turn], false);
   };
   /** A lantern that only glows; the ones that light the ground are `k.lamp`. */
   const lantern = (g, [x, y, z], hang = 0.3) => {

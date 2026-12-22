@@ -7,6 +7,8 @@ import { findOverlaps } from '../overlap.mjs';
 
 /** What the world may cost to draw from any one place, 15 percent over what the swamp alone cost before the regions (186 draws, 267k). */
 export const BUDGET = Object.freeze({ draws: 213, tris: 307000 });
+/** ... and from within the swamp, where the tar works of site 1 stands round the rooms (the owner raised it there only). */
+export const SWAMP_BUDGET = Object.freeze({ draws: 260, tris: 600000 });
 const STEP_MS = 8;
 
 const MAP = await import('../../../src/three/thornmere/map-plan.js');
@@ -238,8 +240,13 @@ export async function runCountryChecks({ THREE, World, data, check, SHAPE, only 
       consolidateStatic(world.scene, { keep: ['color'] });
       at.thin(new THREE.Vector3(...data.spawn.pos));
       const cost = () => { let draws = 0, tris = 0; world.scene.traverseVisible(o => { if (!o.isMesh) return; draws++; tris += (o.geometry.index?.count ?? o.geometry.attributes.position.count) / 3 * (o.isInstancedMesh ? o.count : 1); }); return { draws, tris: Math.round(tris) }; };
-      const swamp = cost();
-      check(swamp.draws <= BUDGET.draws && swamp.tris <= BUDGET.tris, `from the swamp the world draws ${swamp.draws} things, ${Math.round(swamp.tris / 1000)}k triangles (at most ${BUDGET.draws}, ${BUDGET.tris / 1000}k)`);
+      const swamp = { draws: 0, tris: 0 }, spots = [[data.spawn.pos[0], data.spawn.pos[2]], ...Object.values(PLAN.MOUNDS).map(m => [m.x, m.z]), ...PLAN.YARDS.map(y => [y.x, y.z])];
+      for (const [x, z] of spots) { at.thinAt = null; at.thin(new THREE.Vector3(x, 5, z)); const c = cost(); swamp.draws = Math.max(swamp.draws, c.draws); swamp.tris = Math.max(swamp.tris, c.tris); }
+      check(swamp.draws <= SWAMP_BUDGET.draws && swamp.tris <= SWAMP_BUDGET.tris, `from the spawn, every mound and every yard the swamp never draws more than ${swamp.draws} things, ${Math.round(swamp.tris / 1000)}k triangles (at most ${SWAMP_BUDGET.draws}, ${SWAMP_BUDGET.tris / 1000}k)`);
+      at.thinAt = null; at.thin(new THREE.Vector3(...data.spawn.pos)); const near = !at.worksFar.visible && world.worksDrawn.hulls.every(h => h.visible);
+      at.thinAt = null; at.thin(new THREE.Vector3(region.x, 5, region.z)); const gone = at.worksFar.visible && ![...world.worksDrawn.hulls, ...world.worksDrawn.movers.map(m => m.o), ...world.worksDrawn.details.map(q => q.o)].some(h => h.visible);
+      check(near && gone, 'the tar works stands whole in the swamp and is one low shape from a region', `the tar works is not swapped for its far shape (whole near: ${near}, gone far: ${gone})`);
+      at.thinAt = null; at.thin(new THREE.Vector3(...data.spawn.pos));
       const sizeBefore = world.scene.children.length, anchors = world.benchAnchors.size;
       let best = null, made = [], freed = 0, left = null;
       for (let run = 0; run < 3; run++) {

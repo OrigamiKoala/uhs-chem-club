@@ -21,6 +21,9 @@ route. `three/` persistent WebGL stage (`stage.js`; modes `ship|world|quest`), s
 stands molecules against each other, `grade.js` compares answers through the molecule's symmetry. One `eye.js` projection serves the 3D view
 (`view3d.js`), the 3D Off painter (`view2d.js`) and touch (`touch.js`), so what is drawn is what is graded. `chamber.js` runs the stages;
 `stations.js` cuts a site into sections worked at stations (`s1-basics@3`). A new answer form is added with `addKind` and `addPanel`.
+A stage can leave out what it asks about (`hide: ['hydrogens', 'pairs', 'charges', 'map']`, shown again once it is answered), take whole molecules
+as picks (`touch: ['molecule']`), stand them one above another (`stack`), print a value beside each (`tags`, `tagsAfter`), draw pi bonds as lobes
+(`lobes`) and give a molecule its own opening view (`{ smiles, folds, tilt }`).
 `verify:chamber` plays every stage by touch; `verify:sites` opens, saves and reopens a site through the game's own pages.
 
 **API proxy (`api/[...route].js`):** scrypt derivation, rate limits, salt cache, 60 s public cache, and
@@ -518,6 +521,15 @@ Cards that do anything else on the bench (go in an instrument, get tested, compl
   its outline at 122 m, and frees it past 205 m. Traps: a region's group is `walkThrough`, because its own walk grid is read against its
   own ground and the world's grid would take that ground for a wall; a region's lamps go into slots the pool holds from the start, since
   the light count may not change. `thornmere/atv.js` is the ATV: `fps-controls.js` hands it the keys, sticks and camera while it is ridden.
+- **The tar works (2026-12-22, `thornmere/works/`).** One plant built round the six rooms: six yards on shoulders of the mounds (`site-plan.js` `YARDS`;
+  two of them hold halls to walk into, `HALLS`), seven galleries over the ridges, and towers, tanks, a dredger, a cableway and pipe bridges out on the tar.
+  `works/kit.js` is the builder: `Piece` holds a body (`g`), its small parts (`d`), what moves and its colliders, all discs. `gatherWorks` merges the
+  bodies and the small parts into a north and a south half; `country.js` draws the small parts within 34 m, the beam engine within 45 m, and the whole as one
+  outline from beyond 140 m. The swamp may cost 260 draws and 600k triangles, a region 213 and 307k. Traps: textures are laid in metres, so
+  a ring or a ball needs its uvs scaled (`inMetres`) and horizontal timber its grain turned (`grain.js`); a hall needs its cover box turned with it
+  (`cover.js` takes a yaw); a slanted leg needs a collider along its low part or a player stands under it; the overlap check needs
+  `turned: true` for parts set at an angle, or their upright boxes clash. Four photo packs are borrowed from other worlds (listed in
+  `public/textures/thornmere/LICENSE.md`).
 - **Cinder Halo realism pass (2026-11-28, `docs/archive/2026-12-09/plans/realism-cinderhalo.md`).** A user of `texture-pack.js`
   (`CinderHaloWorld.initPacks`, three Poly Haven packs in `public/textures/cinderhalo/`, 1.8 MB, T4 only, graded by
   `tools/textures/prep_cinderhalo.py`). Reuse pattern for a terrain with planar uvs on steep walls: call Ember's
@@ -1046,6 +1058,7 @@ Every world's fixed scenery is lit partly from a bake, so the sun's live shadow 
 ## Post effects: TRAA and GTAO (2026-12-12)
 
 `gpu/post.js`, switched on in `stage.applyTierSettings` for the shadows' group: desktop T4 (`tierAtLeast("T4") && !isTouchPrimary()`). It draws the learn worlds, Erebus, the ship walk and the Charge Gardens chamber; the voyage's fly-down (several scenes over one another) stays a plain draw with MSAA (drawing it through the pass would switch the screen between 0 and 4 samples within a frame, which re-allocates the canvas's buffers each time).
+TRAA jitters the camera through its view offset, so it puts back one the caller had set (`camera.setViewOffset`: the chamber shifts its molecule clear of the panel with it); `verify:shaders` holds that.
 
 - **On by default where it can run.** `applyTierSettings` turns the chain on at 3D On on a desktop WebGPU machine (`this.post` exists only on the WebGPU tier). It was switched off on 2026-12-12 for its cost and switched back on the same day with that cost cut: what is slow is made cheaper here, not turned off. `verify:shaders` fails if the stage sets it off.
 - **One scene pass, one draw of the scene, three targets:** colour, the view-space normal after the normal map (8 bits a channel), and each pixel's motion (velocity). No MSAA in the pass (TRAA replaces it); the renderer keeps MSAA for the plain draws. Transparent things must not overwrite the solid surface's normal and motion behind them; until 2026-12-12 the pass drew the whole scene a second time for them (a second walk of every object and a second load and store of every full-screen target, each frame). Now the normal and motion targets blend as each material does (`MaterialBlending` on the MRT), and a material that blends writes zero, alpha zero, to them (`blendsInto`, `gpu/post.js`), which normal, additive and premultiplied blending all turn into "keep what is there". No material in `src/` uses multiply, subtractive or custom blending, which would not.

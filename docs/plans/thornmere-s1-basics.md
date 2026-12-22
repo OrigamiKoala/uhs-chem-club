@@ -16,9 +16,12 @@ Brief: `docs/prompts/thornmere-site.md`. Ideas and counts: `docs/plans/thornmere
 - [x] Chamber: `hide`, whole-molecule picks, `stack`, `tags`, pi lobes
 - [x] Sections: bonds, skeletons, shapes, polarity, resonance, acids, boss
 - [x] Terms, practice problems (18 terms, 12 problems)
-- [ ] Whole site read twice (as a beginner, as a chemist)
-- [ ] The works: plan, build, colliders, lamps, crew, checks
-- [ ] Live, layout, light bake, pixel map, docs, full verify, stills looked at
+- [x] Whole site read twice (as a beginner, as a chemist)
+- [x] The works: plan, build, colliders, lamps, crew, checks
+- [x] Live, layout, light bake (the swamp's and the Channels'), pixel map, docs, full verify, stills looked at (2026-12-22)
+
+Measured in the swamp, from the spawn, every mound and every yard: at most 260 draws and 589k triangles (limit 260 and 600k), so there is no
+room for another draw in the middle without taking one out. No person has played the site or walked the works yet.
 
 ## What the chamber needs that it does not have
 

@@ -13,6 +13,7 @@
 import * as THREE from 'three';
 import { REGIONS, REGION_HOSTS, landHeight } from './map-plan.js';
 import { HOST_PLAN, ROOM, TAR_LEVEL, HALLS, yardOf, yardToWorld } from './site-plan.js';
+import { chamferBoxGeometry, turnedGeometry } from '../kettle/kit.js';
 import { TOWERS } from './works/lake.js';
 import { mergeStatic } from '../materials/pbr-kit.js';
 import { shapes } from './plant.js';
@@ -121,12 +122,12 @@ export function buildSwampOutlines(ctx) {
 /** The tar works round those rooms, seen from another region: its halls, chimneys, towers and tanks, one dark shape. */
 export function buildWorksOutline(ctx) {
   const { M } = ctx, g = new THREE.Group(); g.name = 'outline-works'; g.userData.phys = 'ambient';
-  const block = (x, z, y, w, h, d, yaw = 0) => { box(ctx, g, w, h, d, M.barkDark, x, y + h / 2, z, no).rotation.y = yaw; };
-  const stack = (x, z, y, r, h, k = 0.7, seg = 12) => cyl(ctx, g, r * k, r, h, M.barkDark, x, y + h / 2, z, seg, no);
+  const block = (x, z, y, w, h, d, yaw = 0) => { const m = part(ctx, chamferBoxGeometry(w, h, d, 0), M.barkDark, x, y + h / 2, z); m.rotation.y = yaw; g.add(m); };
+  const stack = (x, z, y, r, h, k = 0.7, seg = 9) => g.add(part(ctx, turnedGeometry(r * k, r, h, seg), M.barkDark, x, y + h / 2, z));
   for (const [id, h, rise] of [['engine', 5.6, 2.8], ['store', 4.6, 2.5]]) {
     const q = yardOf(id), [x0, x1, z0, z1] = HALLS[id], [x, z] = yardToWorld(q, (x0 + x1) / 2, (z0 + z1) / 2);
     block(x, z, q.top, x1 - x0, h, z1 - z0, q.yaw);
-    const roof = cyl(ctx, g, 0.05, (x1 - x0) / 2 + 0.7, rise, M.barkDark, x, q.top + h + rise / 2, z, 4, no); void roof;
+    stack(x, z, q.top + h, (x1 - x0) / 2 + 0.7, rise, 0.05, 4);
   }
   const e = yardOf('engine'), k = yardOf('kilns');
   stack(...yardToWorld(e, -4.25, -11.4), TAR_LEVEL, 1.4, e.top - TAR_LEVEL + 24, 0.62); stack(...yardToWorld(k, 0, -10), TAR_LEVEL, 0.95, k.top - TAR_LEVEL + 14.2, 0.76, 6);

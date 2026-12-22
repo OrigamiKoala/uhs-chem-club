@@ -48,7 +48,7 @@ export function buildPans(w) {
   K.run(g, [[-3.7, 3.05, -4.4], [-3.7, 3.32, -4.4], [-3.7, 3.32, -7.4]], 0.17, M.copper, { every: 1.4 });
   K.cyl(g, [0.3, 0.36, 10.5, 14], M.darkSteel, [-3.7, 5.1, -7.6]); K.disc(g, [0.44, 0.3, 0.22, 14], M.rusted, [-3.7, 10.4, -7.6]);
   for (const y of [2.6, 5.4, 8.2]) K.disc(g, [0.37, 0.37, 0.12, 14], M.rusted, [-3.7, y, -7.6]);
-  for (const [x, z] of [[-6.3, -5.6], [-1.2, -8.4], [-5.8, -9.4]]) K.bar(g, [-3.7, 8.2, -7.6], [x, P.ground(x, z), z], 0.018, M.darkSteel, { seg: 4 });
+  for (const [x, z] of [[-6.3, -5.6], [-1.2, -8.4], [-5.8, -9.4]]) { K.bar(g, [-3.7, 8.2, -7.6], [x, P.ground(x, z), z], 0.018, M.darkSteel, { seg: 5 }); P.bar([x, z], [x + (-3.7 - x) * 0.3, z + (-7.6 - z) * 0.3], 0.3); }
   P.stop(-3.7, -7.6, 0.5);
   // The right pan is open, and skimmed by a carriage that runs on its two edges.
   for (const e of [-1, 1]) { K.board(g, [0.07, 0.07, 8.2], M.steel, [3.7 + e * 1.36, 1.27, -1.4]); for (const z of [-3.4, -2.2]) K.disc(g, [0.16, 0.16, 0.07, 12], M.darkSteel, [3.7 + e * 1.36, 1.46, z], [0, 0, Math.PI / 2]); K.spar(g, [3.7 + e * 1.36, 1.5, -3.4], [3.7 + e * 1.36, 1.5, -2.2], [0.1, 0.12], M.timber); K.spar(g, [3.7 + e * 1.36, 1.5, -2.8], [3.7 + e * 1.36, 2.5, -2.8], [0.1, 0.1], M.timber); }
@@ -66,7 +66,8 @@ export function buildPans(w) {
   // Tar oil from the kilns comes in over the bridge, to thin the left pan.
   K.run(g, [[-7.1, 2.42, -9.2], [-4.7, 2.42, -9.2], [-4.7, 2.42, -6.3], [-4.7, 0.5, -6.3], [-4.7, 0.5, -5.4]], 0.11, M.copper, { every: 2.2 }); P.stop(-4.7, -6.3, 0.35);
   // Tools leaning where they were left.
-  for (const [x, z, a] of [[-1.62, 1.4, 0.16], [-1.62, 0.9, 0.12], [2.1, 2.1, -0.12]]) { K.bar(d, [x, 0.02, z], [x + a, 2.0, z], 0.022, M.timber); K.board(d, [0.3, 0.2, 0.03], M.darkSteel, [x, 0.12, z], null, false); }
+  // Their feet stand on the hearth's kerb side, their handles rest on the pan's lip (1.27 m up) and reach over it.
+  for (const [x, z, a] of [[-1.72, 1.5, -0.66], [-1.78, 0.95, -0.6], [1.72, 1.6, 0.6]]) { const t = Math.atan2(a, 1.27); K.bar(d, [x + a * 0.05, 0.08, z], [x + a * 1.38, 1.75, z], 0.02, M.timber); K.board(d, [0.03, 0.3, 0.24], M.darkSteel, [x + a * 0.08, 0.14, z], [0, 0, -t], false); }
   for (const [x, z] of [[5.7, 3.9], [5.0, 4.5], [-5.8, 4.3]]) { K.cask(g, [x, 0.49, z]); P.stop(x, z, 0.45); }
   K.lamp(g, -3.7, 2.6, 0.6, { intensity: 7, distance: 13 }); K.lantern(d, [3.7, 2.28, -2.8], 0.1); K.lantern(d, [0, 2.4, 5.2], 0.1);
   return P;
@@ -85,9 +86,9 @@ export function buildEngineHouse(w) {
     K.wall(g, { w: D - 2 * t, h: H, t, holes: bays.map(([a, b]) => [a, b, 1.7, 4.5]) }, M.brickwork, [s * (x1 - t / 2), 0, cz], Math.PI / 2);
     // Piers between the windows, a stone sill under each, iron glazing bars and dark old glass.
     for (const z of [-5.4, -1.9, 1.9, 5.4]) K.box(g, [0.3, H - 0.3, 0.7], M.brickwork, [s * (x1 + 0.14), (H - 0.3) / 2, cz + z]);
-    for (const [a, b] of bays) { const z = cz + (a + b) / 2; K.box(g, [0.3, 0.16, b - a + 0.3], M.concrete, [s * (x1 + 0.06), 1.62, z]); K.board(g, [0.02, 2.7, b - a], M.glassDark, [s * (x1 - t / 2), 3.02, z], null, false); for (const e of [-0.27, 0.27]) K.board(d, [0.06, 2.8, 0.05], M.darkSteel, [s * (x1 - t / 2), 3.05, z + e], null, false); for (const y of [2.3, 2.95, 3.6]) K.board(d, [0.06, 0.05, b - a], M.darkSteel, [s * (x1 - t / 2), y, z], null, false); }
+    for (const [a, b] of bays) { const z = cz + (a + b) / 2; K.box(g, [0.3, 0.16, b - a + 0.3], M.concrete, [s * (x1 + 0.06), 1.62, z]); K.board(g, [0.02, 2.9, b - a], M.glassDark, [s * (x1 - t / 2 + 0.012), 3.12, z], null, false); K.board(g, [0.01, 2.9, b - a], M.daylit, [s * (x1 - t / 2 - 0.012), 3.12, z], null, false); for (const e of [-0.27, 0.27]) K.board(d, [0.06, 2.8, 0.05], M.darkSteel, [s * (x1 - t / 2), 3.05, z + e], null, false); for (const y of [2.3, 2.95, 3.6]) K.board(d, [0.06, 0.05, b - a], M.darkSteel, [s * (x1 - t / 2), y, z], null, false); }
   }
-  for (const x of [1.75, 4.35]) { K.board(g, [1.5, 2.3, 0.02], M.glassDark, [x, 3.5, z0 + t / 2], null, false); K.box(g, [1.8, 0.16, 0.3], M.concrete, [x, 2.32, z0 - 0.06]); }
+  for (const x of [1.75, 4.35]) { K.board(g, [1.5, 2.5, 0.02], M.glassDark, [x, 3.6, z0 + t / 2 - 0.012], null, false); K.board(g, [1.5, 2.5, 0.01], M.daylit, [x, 3.6, z0 + t / 2 + 0.012], null, false); for (const e of [-0.25, 0.25]) K.board(d, [0.05, 2.4, 0.07], M.darkSteel, [x + e, 3.6, z0 + t / 2], null, false); for (const y of [3.0, 3.6, 4.2]) K.board(d, [1.5, 0.05, 0.07], M.darkSteel, [x, y, z0 + t / 2], null, false); K.box(g, [1.8, 0.16, 0.3], M.concrete, [x, 2.32, z0 - 0.06]); }
   for (let i = 0; i < 6; i++) K.board(g, [1.66, 0.05, 0.3], M.timberDark, [0, 5.9 + i * 0.22, z1 - t / 2], [0.6, 0, 0], false);
   K.box(g, [W + 0.5, 0.32, 0.24], M.concrete, [0, 0.1, z0 - 0.1]); for (const s of [-1, 1]) { K.box(g, [0.24, 0.32, D + 0.2], M.concrete, [s * (x1 + 0.1), 0.1, cz]); K.box(g, [4.6, 0.32, 0.24], M.concrete, [s * 4.6, 0.1, z1 + 0.1]); }
   K.box(g, [5.2, 0.42, 0.74], M.timberDark, [0, 4.3, z1 - t / 2]);
@@ -139,7 +140,7 @@ export function buildEngineHouse(w) {
   K.bar(rods[0], [0, -0.85, 0], [0, 0.85, 0], 0.055, M.steel, { seg: 10 }); K.disc(rods[0], [0.12, 0.12, 0.22, 10], M.brass, [0, 0.85, 0], [0, 0, Math.PI / 2]);
   K.bar(rods[1], [0, 0, 0], [0, rod, 0], 0.07, M.steel, { seg: 10 }); for (const y of [0, rod]) K.disc(rods[1], [0.14, 0.14, 0.22, 10], M.brass, [0, y, 0], [0, 0, Math.PI / 2]);
   const wheel = P.mover('engine-flywheel', [ex, cy, pz + arm]); const wx = 1.0;
-  K.add(wheel, new THREE.TorusGeometry(1.32, 0.11, 8, 40), M.darkSteel, [wx, 0, 0], [0, Math.PI / 2, 0]); K.disc(wheel, [0.26, 0.26, 0.34, 14], M.darkSteel, [wx, 0, 0], [0, 0, Math.PI / 2]);
+  K.turned(wheel, [[1.22, -0.09], [1.42, -0.1], [1.42, 0.1], [1.22, 0.09], [1.22, -0.09]], M.darkSteel, [wx, 0, 0], 48).rotation.z = Math.PI / 2; K.disc(wheel, [0.26, 0.26, 0.34, 14], M.darkSteel, [wx, 0, 0], [0, 0, Math.PI / 2]);
   for (let i = 0; i < 6; i++) { const a = (i / 6) * TAU; K.spar(wheel, [wx, Math.sin(a) * 0.2, Math.cos(a) * 0.2], [wx, Math.sin(a) * 1.28, Math.cos(a) * 1.28], [0.1, 0.1], M.darkSteel); }
   K.bar(wheel, [0.2, 0, 0], [1.75, 0, 0], 0.08, M.steel, { seg: 10 }); K.box(wheel, [0.12, 0.2, throwR + 0.3], M.steel, [0.24, 0, throwR / 2]); K.bar(wheel, [-0.12, 0, throwR], [0.24, 0, throwR], 0.07, M.brass, { seg: 8 });
   for (const x of [0.6, 1.55]) { K.box(g, [0.24, cy - 0.44, 0.7], M.darkSteel, [ex + x, 0.34 + (cy - 0.44) / 2, pz + arm]); K.disc(g, [0.17, 0.17, 0.2, 14], M.brass, [ex + x, cy, pz + arm], [0, 0, Math.PI / 2]); }
@@ -224,7 +225,7 @@ export function buildKilns(w) {
     for (let i = 0; i < 7; i++) { const a = -2.2 + i * 0.73; if (Math.abs(a) < 0.5) continue; K.box(d, [0.16, 0.14, 0.2], M.darkSteel, [x + Math.sin(a) * (R + 0.06), 1.12, z + Math.cos(a) * (R + 0.06)], [0, a, 0], false); }
     // Its vapour is drawn off through copper to a cooling barrel; its smoke goes by a brick flue to the chimney.
     K.run(g, [[x, 3.0, z - R * 0.72], [x, 3.75, z - R * 0.72], [x - s * 2.6, 3.75, z - R * 0.72], [x - s * 2.6, 1.9, z - R * 0.72]], 0.1, M.copper, { every: 1.5 });
-    K.spar(g, [x - s * 1.4, 0.35, z - 2.9], [s * 0.6, 0.35, -9.0], [1.0, 0.9], M.brickwork);
+    K.spar(g, [x - s * 1.4, 0.35, z - 2.9], [s * 0.6, 0.35, -9.0], [1.0, 0.9], M.brickwork); P.bar([x - s * 1.4, z - 2.9], [s * 0.6, -9.0], 0.62);
     P.stop(x, z, R + 0.22).stop(x, z + R + 0.1, 0.95).stop(x - 0.5, z + R + 0.1, 0.6).stop(x + 0.5, z + R + 0.1, 0.6);
   }
   K.tun(g, [0, 0, -6.05], { r: 1.0, h: 1.9, seed: 0xa1, cols: 22, rows: 5 }); K.run(g, [[0, 0.5, -5.0], [0, 0.5, -4.6], [0, 0.28, -4.6]], 0.045, M.brass, { every: 9 }); K.disc(g, [0.26, 0.2, 0.3, 12], M.rusted, [0, 0.15, -4.55]); K.disc(d, [0.22, 0.22, 0.02, 12], M.pitch, [0, 0.29, -4.55]); P.stop(0, -6.05, 1.2).stop(0, -4.6, 0.35);
@@ -240,8 +241,10 @@ export function buildKilns(w) {
   K.disc(g, [0.4, 0.44, 0.55, 12], M.bark, [2.6, 0.27, 3.4], null, true); K.board(d, [0.05, 0.75, 0.05], M.timber, [2.72, 0.86, 3.4], [0, 0, -0.5], false); K.board(d, [0.24, 0.2, 0.04], M.steel, [2.62, 0.62, 3.4], [0, 0, -0.5], false); for (let i = 0; i < 6; i++) K.disc(d, [0.09, 0.11, 0.5, 6], M.timber, [2.6 + Math.sin(i * 1.3) * 0.8, 0.09, 3.4 + Math.cos(i * 1.3) * 0.7], [Math.PI / 2, i, 0]); P.stop(2.6, 3.4, 0.55);
   // Charcoal: a heap raked out to cool, sacks of it.
   K.add(g, roughLathe([[1.75, 0], [1.4, 0.35], [0.95, 0.75], [0.5, 1.1], [0, 1.28]], 22, 0xc41, 0.14), M.char, [-5.3, -0.02, 2.3]); P.stop(-5.3, 2.3, 1.7);
-  for (let i = 0; i < 110; i++) { const a = i * 2.4, q = Math.sqrt((i + 0.5) / 110) * 1.95, h = Math.max(0.05, 1.3 * (1 - q / 1.8) ** 0.9), L = 0.16 + jit(i, 2) * 0.34, r = 0.035 + jit(i, 3) * 0.06; K.disc(g, [r * 0.9, r, L, 7], M.char, [-5.3 + Math.sin(a) * q, h + r * 0.6, 2.3 + Math.cos(a) * q], [Math.PI / 2 + (jit(i, 4) - 0.5) * 1.1, jit(i, 5) * 6, (jit(i, 6) - 0.5) * 0.8], i % 3 === 0); }
-  for (let i = 0; i < 5; i++) { const s = K.add(g, new THREE.SphereGeometry(0.36, 14, 10), M.sack, [-6.5 + (i % 3) * 0.66, 0.4 + Math.floor(i / 3) * 0.55, 4.9 + (i % 2) * 0.14]); s.scale.set(0.9, 1.15, 0.7); } P.bar([-6.6, 4.95], [-5.0, 4.95], 0.5);
+  for (let i = 0; i < 110; i++) { const a = i * 2.4, q = Math.sqrt((i + 0.5) / 110) * 1.95, h = Math.max(0.05, 1.3 * Math.max(0, 1 - q / 1.8) ** 0.9), L = 0.16 + jit(i, 2) * 0.34, r = 0.035 + jit(i, 3) * 0.06; K.disc(g, [r * 0.9, r, L, 6], M.char, [-5.3 + Math.sin(a) * q, h + r * 0.6, 2.3 + Math.cos(a) * q], [Math.PI / 2 + (jit(i, 4) - 0.5) * 1.1, jit(i, 5) * 6, (jit(i, 6) - 0.5) * 0.8], i % 3 === 0); }
+  const sack = (x, y, z, a, lie) => { const b = K.turned(g, [[0, 0], [0.24, 0.0], [0.31, 0.08], [0.33, 0.24], [0.31, 0.44], [0.25, 0.6], [0.12, 0.69], [0.055, 0.72], [0.05, 0.75], [0.12, 0.84], [0.1, 0.85], [0, 0.78]], M.sack, [x, y, z], 22, true, 0.055); b.scale.set(1, 1, 0.74); b.rotation.set(lie ? 1.45 : (jit(x) - 0.5) * 0.16, a, 0, 'YXZ'); };
+  for (let i = 0; i < 3; i++) sack(-6.5 + i * 0.64, 0, 4.9 + (i % 2) * 0.12, i * 0.5 - 0.4, false); sack(-6.45, 0.94, 4.72, 0.15, true); sack(-5.5, 0.2, 4.1, 1.3, true); P.stop(-5.3, 4.2, 0.5);
+  P.bar([-6.6, 4.95], [-5.0, 4.95], 0.5);
   K.track(g, d, [0, 7.2], [0, -2.6]); const c = [0, 0.4];
   for (const e of [-0.5, 0.5]) for (const z of [-0.5, 0.5]) K.disc(g, [0.2, 0.2, 0.08, 14], M.darkSteel, [c[0] + e, 0.3, c[1] + z], [0, 0, Math.PI / 2]);
   K.box(g, [1.3, 0.12, 1.7], M.timberDark, [c[0], 0.52, c[1]]); for (const e of [-1, 1]) { K.board(g, [0.05, 0.55, 1.7], M.rusted, [c[0] + e * 0.66, 0.84, c[1]], [0, 0, -e * 0.1]); K.board(g, [1.3, 0.55, 0.05], M.rusted, [c[0], 0.84, c[1] + e * 0.83]); } K.logs(g, [0, 0.58, 0.4], 4, 2, 1.5, 0.15, 9); P.block(-0.8, 0.8, -0.6, 1.4, 0.45);
@@ -285,7 +288,7 @@ export function buildStore(w) {
   K.spar(g, [0, 4.3, z0 + 2.4], [0, 4.3, z0 - 2.6], [0.2, 0.26], M.timberDark); K.disc(g, [0.18, 0.18, 0.12, 12], M.rusted, [0, 4.0, z0 - 2.3], [0, 0, Math.PI / 2]); for (const e of [-0.07, 0.07]) K.bar(g, [e, 3.95, z0 - 2.3], [e, 1.7, z0 - 2.3], 0.014, M.darkSteel, { seg: 4 }); K.cask(g, [0, 1.1, z0 - 2.3]);
   // The jetty: a small deck on piles below the door, and a punt.
   const J = new THREE.Group(); J.position.set(0, 0, z0 - 3.4); g.add(J); K.deck(J, d, 5, 3.6, 0, { step: 2.1, foot: tar - 1.2 }); const N = new THREE.Group(); N.position.set(0, 0, z0 - 3.4); d.add(N); K.rail(N, [[-2.4, 0, 1.6], [-2.4, 0, -1.7], [-0.9, 0, -1.7]]); K.rail(N, [[0.9, 0, -1.7], [2.4, 0, -1.7], [2.4, 0, 1.6]]); K.ladder(N, [0, tar, -1.86], -tar + 0.1, Math.PI);
-  P.bar([-1.3, z0 - 0.35], [1.3, z0 - 0.35], 0.4);
+  P.bar([-1.3, z0 - 0.35], [1.3, z0 - 0.35], 0.4).bar([-2.9, z0 - 1.55], [2.9, z0 - 1.55], 0.45).bar([-2.9, z0 - 1.55], [-2.9, z0 - 2.8], 0.45).bar([2.9, z0 - 1.55], [2.9, z0 - 2.8], 0.45);
   const boat = new THREE.Group(); boat.position.set(0.6, tar, z0 - 6.7); boat.rotation.set(0.01, 1.35, 0.03); g.add(boat); for (let i = 0; i < 3; i++) K.board(boat, [0.42, 0.06, 3.6], M.timber, [-0.43 + i * 0.43, 0.08, 0]); for (const s of [-1, 1]) { K.board(boat, [0.05, 0.42, 3.7], M.timberDark, [s * 0.72, 0.26, 0], [0, 0, -s * 0.24]); K.board(boat, [1.5, 0.42, 0.05], M.timberDark, [0, 0.27, s * 1.84], [s * 0.2, 0, 0]); } K.board(boat, [1.4, 0.05, 0.3], M.timberDark, [0, 0.38, 0.6]);
   // The cooper's corner: a bench, a cask half raised with its staves still splayed, hoops on the wall.
   const cx = -4.7, c = 3.3; K.box(g, [0.8, 0.1, 2.0], M.timber, [-5.4, 0.85, c]); for (const z of [c - 0.8, c + 0.8]) K.board(g, [0.7, 0.8, 0.1], M.timberDark, [-5.4, 0.4, z]); P.block(-5.9, -4.95, c - 1.1, c + 1.1, 0.4);

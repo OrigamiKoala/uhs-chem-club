@@ -42,7 +42,7 @@ import { Country } from './thornmere/country.js';
 import { Atv } from './thornmere/atv.js';
 import { createCover } from './thornmere/cover.js';
 import { buildLampPost, buildLandingPad, buildCarapaceGate, buildTar, buildPools, buildVista } from './thornmere/plant.js';
-import { yawPoint } from './ember/kit.js';
+import { yawPoint, noise3 } from './ember/kit.js';
 import { HOST_BUILDERS } from './thornmere/stations.js';
 import { buildWorks, gatherWorks } from './thornmere/works/index.js';
 import { LampPool } from './lamp-pool.js';
@@ -53,14 +53,25 @@ import { attachCrew } from './npc/attach.js';
 const FILAMENT = 0xe8a440;
 /** Coals: lumps with cold tops, and between them a glow from deep red to yellow. 64 by 64, tiling, half a metre across. */
 function emberMap() {
-  const N = 64, px = new Uint8Array(N * N * 4), pts = Array.from({ length: 26 }, (_, i) => { const h = k => { const v = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return v - Math.floor(v); }; return [h(1) * N, h(2) * N, h(3)]; });
+  const N = 64, px = new Uint8Array(N * N * 4), pts = Array.from({ length: 44 }, (_, i) => { const h = k => { const v = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return v - Math.floor(v); }; return [h(1) * N, h(2) * N, h(3)]; });
   for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
     let a = 1e9, b = 1e9, heat = 0;
     for (const [u, v, h] of pts) { const dx = Math.min(Math.abs(x - u), N - Math.abs(x - u)), dy = Math.min(Math.abs(y - v), N - Math.abs(y - v)), d = Math.hypot(dx, dy); if (d < a) { b = a; a = d; heat = h; } else if (d < b) b = d; }
-    const gap = Math.max(0, 1 - (b - a) / 3.4), k = Math.min(1, gap * gap * 0.95 + heat * heat * 0.4), i = (y * N + x) * 4;
+    const lit = Math.max(0, Math.min(1, noise3(x * 0.11, y * 0.11, 5, 3) * 2.2 - 0.5)), gap = Math.max(0, 1 - (b - a) / 2.6), k = Math.min(1, (gap * gap * 0.75 + heat * heat * heat * 0.8) * lit * (0.7 + 0.6 * noise3(x * 0.6, y * 0.6, 8, 3))), i = (y * N + x) * 4;
     px.set([255 * Math.min(1, k * 1.25), 255 * Math.max(0, k - 0.18) * 0.62, 255 * Math.max(0, k - 0.62) * 0.35, 255], i);
   }
   const t = new THREE.DataTexture(px, N, N); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(2, 2); t.colorSpace = THREE.SRGBColorSpace; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.needsUpdate = true;
+  return t;
+}
+
+/** Dirty glass with the sky behind it: 64 by 64, soot gathered at the edges and run down from the top. */
+function paneMap() {
+  const N = 64, px = new Uint8Array(N * N * 4);
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    const n = noise3(x * 0.16, y * 0.05, 1, 7) * 0.5 + noise3(x * 0.45, y * 0.3, 2, 9) * 0.3 + noise3(x * 0.06, y * 0.07, 3, 5) * 0.4, k = 255 * Math.max(0.12, Math.min(1, 0.3 + n * 0.8));
+    px.set([k * 0.97, k, k * 0.97, 255], (y * N + x) * 4);
+  }
+  const t = new THREE.DataTexture(px, N, N); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(0.6, 0.35); t.colorSpace = THREE.SRGBColorSpace; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.needsUpdate = true;
   return t;
 }
 
@@ -216,7 +227,11 @@ export class ThornmereWorld {
     M.brick = M.brickwork;
     M.sheet = buildMaterial(ribbedSheet({ size: texSize(512), seed: 67, paint: '#77766e', rust: '#6e4630', weather: 0.7 }), { repeat: 1 / 1.8, roughness: 1.0 });
     // Rope and sacking: coarse, dry, no two lengths one tone.
-    M.sack = std({ color: 0x6f6149, roughness: 1, metalness: 0 });
+    M.sack = bark(['#30291f', '#5d503c', '#786a51'], 37, 1 / 0.3);
+    M.sack.normalScale.set(0.8, 0.8);
+    // Old panes seen from inside a hall, with the day behind them: soot-streaked, brighter in the middle of each.
+    M.daylit = std({ color: 0x0c0d0d, roughness: 0.35, metalness: 0, emissive: 0xb4bab6, emissiveIntensity: 0.85 });
+    M.daylit.emissiveMap = this.own(paneMap());
     // The tar: near black, glossy in its folds and dulled where dust and skin lie on it (thornmere-textures `tarSkin`, a 24 m tile
     // over a disc 1800 m across).
     const skin = this.tarSkin = tarSkin({ size: texSize(512), seed: 41 });
@@ -281,7 +296,7 @@ export class ThornmereWorld {
     for (const m of new Set(Object.values(M))) {
       this.own(m);
       // Inside a room the sun and the sky do not reach: every lit material carries the cover mask.
-      if (m !== M.lantern && m !== M.ember) this.cover.apply(m);
+      if (m !== M.lantern && m !== M.ember && m !== M.daylit) this.cover.apply(m);
       for (const t of m.userData?.surfaceMaps || []) this.own(t);
     }
     this.M = M;

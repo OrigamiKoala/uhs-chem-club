@@ -112,7 +112,7 @@ export default {
       hints: ['Look at the two numbers, one for the acid before and one for the acid after.', 'Compare which of the two acids gives up its proton more readily.', 'Protons collect where they are given up least readily.'],
       reward: {
         text: 'The new acid is far weaker, so it hardly gives the proton back.',
-        math: { find: 'how strongly the reaction goes one way', key: undefined, steps: [{ tex: '10.6 - (-7) = 17.6', say: 'Subtract the number of the acid before from the number of the acid after.' }, { tex: 'K = \\hl{10^{17.6}}', say: 'Each step is a factor of 10. This is the equilibrium constant, and it lies far on the side of the products.' }] }
+        math: { find: 'how strongly the reaction goes one way', steps: [{ tex: '10.6 - (-7) = 17.6', say: 'Subtract the number of the acid before from the number of the acid after.' }, { tex: 'K = \\hl{10^{17.6}}', say: 'Each step is a factor of 10. This is the equilibrium constant, and it lies far on the side of the products.' }] }
       },
       slips: [{ payload: { choice: 'half' } }, { payload: { choice: 'left' } }]
     },

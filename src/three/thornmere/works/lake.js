@@ -58,8 +58,9 @@ export function towers(w) {
 }
 
 /* Three vats cut from hollow trunks, hooped, on one deck; the oldest storage in the works. */
+const TRUNKS = [28.9, 42.7, 0.55];
 export function trunkTanks(w) {
-  const { P, K, M, g, d } = afloat(w, 'trunk-tanks', 28.5, 44.2, 0.55); const Y = 1.2; K.deck(g, d, 9.4, 8.2, Y, { step: 2.6, foot: BED + 0.2 });
+  const { P, K, M, g, d } = afloat(w, 'trunk-tanks', ...TRUNKS); const Y = 1.2; K.deck(g, d, 9.4, 8.2, Y, { step: 2.6, foot: BED + 0.2 });
   for (const [x, z, r, h, s] of [[-2.35, -1.7, 1.95, 5.4, 0x31], [2.3, -1.75, 1.75, 4.6, 0x32], [0.1, 2.05, 1.7, 5.0, 0x33]]) { K.tun(g, [x, Y, z], { r, h, seed: s, hoops: 5, cols: 40, rows: 10 }); K.ladder(d, [x + (r * 1.04 + 0.22) * Math.sign(x || 1), Y, z], h + 0.6, Math.PI / 2 * Math.sign(x || 1)); }
   K.run(g, [[-2.3, Y + 0.75, 0.2], [-2.3, Y + 0.75, 0.85], [-4.2, Y + 0.75, 0.85], [-4.2, Y + 2.7, 0.85], [-4.2, Y + 2.7, -4.6]], 0.13, M.copper, { every: 2 }); K.run(g, [[1.5, Y + 0.75, 3.55], [3.6, Y + 0.75, 3.55], [3.6, Y + 0.75, 0.1], [2.4, Y + 0.75, -0.0]], 0.11, M.rusted, { every: 2 }); K.valve(d, [-3.2, Y + 0.75, 0.85], 0.13); K.valve(d, [3.6, Y + 0.75, 1.8], 0.11);
   K.rail(d, [[-4.5, Y, 3.9], [4.5, Y, 3.9], [4.5, Y, -3.9], [-3.6, Y, -3.9]]); for (const [x, z] of [[-3.7, 3.2], [-2.9, 3.4], [-3.4, 2.4]]) K.cask(g, [x, Y + 0.49, z]); K.crate(g, [0.9, 0.7, 0.8], [3.7, Y, 2.9], 0.3);
@@ -125,7 +126,7 @@ export function bridges(w) {
   { const [x, z] = yardToWorld(eng, 3.05, -9.6); add('bridge-steam', [[x, 5.0, z], [T[0] - 8.45, 5.3, T[1] + 4.6]], { pipes: [[-0.3, 0.2, 'steel'], [0.25, 0.14, 'copper']] }); }
   { const [x, z] = shoulder('M5', 24, -32, 17); add('bridge-still', [[T[0] - 8.6, 5.5, T[1] + 2.9], [x, 6.6, z]], { land: [false, true] }); }
   { const [x, z] = yardToWorld(quay, 8.0, -9.7); add('bridge-quay', [[T[0] + 8.6, 5.6, T[1] + 1.2], [x, 5.4, -17], [x, 4.4, z]], { pipes: [[0, 0.16, 'copper'], [0.42, 0.12, 'rusted']] }); }
-  { const [x, z] = shoulder('M3', 31, 39.5, 16.4), [a, b] = put(28.5, 44.2, 0.55, -4.2, -4.95); add('bridge-vats', [[a, 3.55, b], [x, 4.6, z]], { pipes: [[0, 0.15, 'copper']], land: [false, true], every: 9 }); }
+  { const [x, z] = shoulder('M3', 31, 39.5, 16.4), [a, b] = put(...TRUNKS, -4.2, -5.12); add('bridge-vats', [[a, 3.55, b], [x, 4.6, z]], { pipes: [[0, 0.15, 'copper']], land: [false, true], every: 9 }); }
   { const [a, b] = yardToWorld(pans, -7.4, -9.2), [x, z] = yardToWorld(kilns, -9.0, -1.0); add('bridge-kilns', [[a, 3.6, b], [x, 5.4, z]], { pipes: [[0, 0.16, 'rusted'], [0.4, 0.11, 'copper']] }); }
   { const [x, z] = shoulder('M6', -28, -44, 16.4), [a, b] = put(...TANKS, -1.6, -2.7); add('bridge-plates', [[a, 7.66, b], [x, 7.4, z]], { pipes: [[0, 0.14, 'copper']], land: [false, true], every: 4 }); }
   return out;

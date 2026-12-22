@@ -25,7 +25,7 @@ import { buildTrackside, signMaterial } from './trackside.js';
 import { buildOutline, buildSwampOutlines, buildWorksOutline } from './outlines.js';
 import { Shop, mergeSteps } from './region-kit.js';
 import { buildChannels } from './regions/channels.js';
-import { DETAIL_FAR } from './works/index.js';
+import { DETAIL_FAR, ENGINE_FAR } from './works/index.js';
 
 export const NEAR = 150;
 /** ... it takes its outline's place from here in: early enough that it has long been built, far enough that the change is a shade in the haze. */
@@ -399,8 +399,8 @@ export class Country {
     if (works) {
       this.worksFar.visible = far;
       for (const o of works.hulls) if (o.visible === far) o.visible = !far;
-      for (const m of works.movers) if (m.visible === far) m.visible = !far;
-      for (const q of works.details) { const show = !far && Math.hypot(eye.x - q.x, eye.z - q.z) - q.r < DETAIL_FAR + (q.o.visible ? 5 : 0); if (q.o.visible !== show) q.o.visible = show; }
+      for (const m of works.movers) { const show = Math.hypot(eye.x - m.x, eye.z - m.z) < ENGINE_FAR + (m.o.visible ? 5 : 0); if (m.o.visible !== show) m.o.visible = show; }
+      for (const q of works.details) { const reach = DETAIL_FAR + (q.o.visible ? 5 : 0), show = !far && q.near.some(n => Math.hypot(eye.x - n.x, eye.z - n.z) - n.r < reach); if (q.o.visible !== show) q.o.visible = show; }
     }
     for (const r of this.roomFar) { const d = Math.hypot(eye.x - r.x, eye.z - r.z); r.o.visible = d > (r.o.visible ? FAR_ROOM - 5 : FAR_ROOM); }
     for (const h of this.hazed) h.o.visible = Math.hypot(eye.x - h.x, eye.z - h.z) < (h.o.visible ? FAR_HAZE + 6 : FAR_HAZE);

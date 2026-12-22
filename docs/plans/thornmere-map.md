@@ -44,6 +44,7 @@ This file is the working record of phase 1. A session that is cut off resumes fr
 | --- | --- | --- | --- |
 | Drawn in the swamp, from the pad | 186 draws, 267k triangles | 171, 249k | 213, 307k |
 | Drawn in the Channels, the most of 20 places along its tracks | - | 211, 307k | 213, 307k |
+| In the swamp, the most from the spawn, every mound and every yard, with the tar works of site 1 (the owner raised this limit for the middle only) | - | 260, 589k | 260, 600k |
 | On the track between the two (30 to 60 m before the gate), everything in the scene | - | 209, 390k | (none set) |
 | The same, only what faces the camera, worst direction | - | about 95, 271k | (none set) |
 | Longest step while a region is built | - | 3.5 ms | 8 ms |
