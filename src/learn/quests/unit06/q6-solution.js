@@ -131,10 +131,11 @@ export const STAGES = [
       prompt: 'Which powders dissolve in water?',
       widget,
       table: matterTable({
-        bounds: { w: 150, h: 72 },
+        bounds: { w: 144, h: 76 },
+        recorder: { at: { x: 141.4, y: 1.9 }, size: { w: 5, h: 3.4 } },
         pieces: cards,
         fixtures: [fl.fixture],
-        zones: { slots: [fl.mouth], trays: [tray('spread', 'Dissolves', 94, 34, 17, 'apart'), tray('lumps', 'Does not dissolve', 131, 34, 17, 'together')] }
+        zones: { slots: [fl.mouth], trays: [tray('spread', 'Dissolves', 92, 32, 17, 'apart'), tray('lumps', 'Does not dissolve', 126, 32, 17, 'together')] }
       }),
       hints: [
         'Drag each sample into the flask, watch the particle window, then sort the sample into a tray.',
@@ -163,8 +164,8 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 2 */
   (() => {
-    const fl = flaskFixture('flask', 2, 2, { pan: true, fills: FILLS, fillStart: 1 });
-    const plate = plaqueFixture('mass', 'Molar mass', { x: 120, y: 14 }, [STUFF.NaCl.name, `${SOLUTES.NaCl.M} g per mole`], { w: 46 });
+    const fl = flaskFixture('flask', 4, 2, { pan: true, fills: FILLS, fillStart: 1 });
+    const plate = plaqueFixture('mass', 'Molar mass', { x: 82, y: 66 }, [STUFF.NaCl.name, `${SOLUTES.NaCl.M} g per mole`], { w: 54 });
     return {
       id: 's2-molarity',
       title: 'Salt in a Flask',
@@ -185,8 +186,10 @@ export const STAGES = [
       entry: { id: 'm', label: 'Moles per liter', unit: 'mol/L' },
       widget,
       table: matterTable({
-        bounds: { w: 150, h: 72 },
-        pieces: [sample('salt', 'NaCl', 'Salt', cardAt(0), { grams: SALT_G })],
+        bounds: { w: 122, h: 76 },
+        layout: 'as-drawn',
+        recorder: { at: { x: 119.4, y: 1.9 }, size: { w: 5, h: 3.4 } },
+        pieces: [sample('salt', 'NaCl', 'Salt', { x: 24, y: 65 }, { grams: SALT_G })],
         fixtures: [fl.fixture, plate],
         zones: { slots: [fl.mouth, fl.pan] }
       }),
@@ -228,11 +231,11 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 3 */
   (() => {
-    const fl = flaskFixture('flask', 2, 2, {
+    const fl = flaskFixture('flask', 21, 2, {
       dilute: { startM: STOCK_M, startVol: START_VOL, stepVol: STEP_VOL, maxPours: MAX_POURS, sub: 'NaCl' },
       showM: true
     });
-    const plate = plaqueFixture('target', 'Target', { x: 110, y: 18 }, [`Start: ${START_VOL} mL of ${STOCK_M.toFixed(2)} M`, `Target: ${WANT_M.toFixed(3)} M`], { w: 46 });
+    const plate = plaqueFixture('target', 'Target', { x: 57, y: 65 }, [`Start: ${START_VOL} mL of ${STOCK_M.toFixed(2)} M`, `Target: ${WANT_M.toFixed(3)} M`], { w: 108 });
     return {
       id: 's3-dilute',
       title: 'Diluting a Solution',
@@ -240,7 +243,9 @@ export const STAGES = [
       entry: { id: 'ml', label: 'Water to add', unit: 'mL' },
       widget,
       table: matterTable({
-        bounds: { w: 150, h: 72 },
+        bounds: { w: 114, h: 74 },
+        layout: 'as-drawn',
+        recorder: { at: { x: 111.4, y: 1.9 }, size: { w: 5, h: 3.4 } },
         pieces: [],
         fixtures: [fl.fixture, plate],
         zones: {}
@@ -280,14 +285,16 @@ export const STAGES = [
     prompt: 'If you dissolve 0.100 mol each of salt, calcium chloride, and sugar, which puts the most particles in water?',
     widget,
     table: matterTable({
+      bounds: { w: 130, h: 74 },
+      recorder: { at: { x: 127.4, y: 1.9 }, size: { w: 5, h: 3.4 } },
       pieces: [
-        note('same', 'All three put the same number in', { x: 30, y: 18 }),
-        note('salt', 'Table salt ($\\ce{NaCl}$)', { x: 74, y: 18 }),
-        note('cacl2', 'Calcium chloride ($\\ce{CaCl2}$)', { x: 30, y: 38 }),
-        note('sugar', 'Sugar ($\\ce{C12H22O11}$)', { x: 74, y: 38 })
+        note('same', 'All three put the same number in', { x: 24, y: 9 }),
+        note('salt', 'Table salt ($\\ce{NaCl}$)', { x: 68, y: 9 }),
+        note('cacl2', 'Calcium chloride ($\\ce{CaCl2}$)', { x: 24, y: 62 }),
+        note('sugar', 'Sugar ($\\ce{C12H22O11}$)', { x: 68, y: 62 })
       ],
-      fixtures: [],
-      zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 124, y: 28 }, size: { w: 40, h: 15 } }] }
+      fixtures: [mleadFixture('lead', { x: 46, y: 36 }, { scene: 'water', w: 64, h: 34, title: 'Watch first' })],
+      zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 110, y: 36 }, size: { w: 36, h: 14 } }] }
     }),
     hints: [
       'Read all four predictions before you pick one.',
@@ -312,7 +319,7 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 5 */
   (() => {
-    const fl = flaskFixture('flask', 2, 2, { volume: FIVE_ML });
+    const fl = flaskFixture('flask', 4, 2, { volume: FIVE_ML });
     const subs = [['nacl', 'NaCl', 'Table salt'], ['cacl2', 'CaCl2', 'Calcium chloride'], ['sugar', 'sugar', 'Sugar']];
     return {
       id: 's5-ions',
@@ -321,8 +328,9 @@ export const STAGES = [
       entry: { id: 'n', label: 'Moles of particles', unit: 'mol' },
       widget,
       table: matterTable({
-        bounds: { w: 150, h: 72 },
-        pieces: subs.map(([id, sub, label], i) => sample(id, sub, label, cardAt(i), { moles: MOLES, units: 4, shown: '0.100 mol' })),
+        bounds: { w: 100, h: 64 },
+        recorder: { at: { x: 97.4, y: 1.9 }, size: { w: 5, h: 3.4 } },
+        pieces: subs.map(([id, sub, label], i) => sample(id, sub, label, { x: 88, y: 12 + i * 20 }, { moles: MOLES, units: 4, shown: '0.100 mol' })),
         fixtures: [fl.fixture],
         zones: { slots: [fl.mouth] }
       }),
@@ -402,21 +410,24 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 7 */
   (() => {
-    const fl = flaskFixture('flask', 2, 2, { volume: 250, count: true });
+    const fl = flaskFixture('flask', 24, 2, { volume: 250, count: true });
     const subNames = { NaCl: 'table salt ($\\ce{NaCl}$)', sugar: 'sugar', CaCl2: '$\\ce{CaCl2}$' };
-    const cards = SEALED.map((s, i) => sample(s.id, s.sub, s.label, cardAt(i), { made: true, grams: s.grams, mL: s.mL, units: unitsFor(s.M), shown: subNames[s.sub] }));
+    const pos = [{ x: 24, y: 66 }, { x: 60, y: 66 }, { x: 96, y: 66 }];
+    const cards = SEALED.map((s, i) => sample(s.id, s.sub, s.label, pos[i], { made: true, grams: s.grams, mL: s.mL, units: unitsFor(s.M), shown: subNames[s.sub] }));
     return {
       id: 's8-sealed',
       title: 'Three Sealed Flasks',
       prompt: 'With 12 dissolved particles in every drop, order the flasks from fewest moles of original solute dissolved to most.',
       widget,
       table: matterTable({
-        bounds: { w: 150, h: 72 },
+        bounds: { w: 122, h: 78 },
+        layout: 'as-drawn',
+        recorder: { at: { x: 119.4, y: 1.9 }, size: { w: 5, h: 3.4 } },
         pieces: cards,
         fixtures: [fl.fixture],
         zones: {
           slots: [fl.mouth],
-          rail: { at: { x: 110, y: 34 }, size: { w: 74, h: 16 }, labelLift: 3.2, first: 'Fewest solute moles', last: 'Most solute moles', items: SEALED.map(s => s.id) }
+          rail: { at: { x: 61, y: 66 }, size: { w: 112, h: 16 }, labelLift: 3.2, first: 'Fewest solute moles', last: 'Most solute moles', items: SEALED.map(s => s.id) }
         }
       }),
       hints: [

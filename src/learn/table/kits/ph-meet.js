@@ -30,7 +30,7 @@ const WIN_TOP = 6.5;
 const GROW = Math.cbrt(10);
 
 /** The simulation's constants, in table units and seconds. */
-export const MEET = Object.freeze({ N: 14, R: 0.55, CONTACT: 1.15, SPEED: 9, TURN: 5, SPLIT: 0.16, COOL: 0.45, HOP: 0.35, DT: 1 / 60, WINDOW: 10 });
+export const MEET = Object.freeze({ N: 14, R: 0.55, CONTACT: 1.15, SPEED: 2.5, TURN: 5, SPLIT: 0.16, COOL: 0.45, HOP: 0.35, DT: 1 / 60, WINDOW: 10 });
 
 /** A fresh box: every molecule whole, spread over the box by a fixed seed. */
 export function meetStart(seed = 7) {

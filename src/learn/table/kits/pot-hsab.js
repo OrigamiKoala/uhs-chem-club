@@ -170,8 +170,9 @@ registerFixture('hsabprobe', {
 
 export function wellsFixture(id, at, { w = 58, h = null, cat1 = null, cat2 = null, reagent = null, reagents = null, label = 'Reaction Wells', dials = {}, runLabel = 'Mix', autoRun = false } = {}) {
   const hasDial = Object.keys(dials).length > 0;
-  const wellTop = hasDial ? contentTop(1) + 3.4 : 6.2;
-  const height = h ?? (hasDial ? 42 : 31);
+  const wellTop = 3.2;
+  const wellBottom = hasDial ? 17.5 : 8.0;
+  const height = h ?? (hasDial ? 44 : 33);
   return {
     fixture: {
       id,
@@ -181,7 +182,10 @@ export function wellsFixture(id, at, { w = 58, h = null, cat1 = null, cat2 = nul
       size: { w, h: height },
       runLabel,
       dials,
-      props: { cat1, cat2, reagent, reagents, autoRun, wellTop, ...(hasDial ? { grab: { reagent: 3.4 }, dialIndent: 5 } : {}) }
+      props: {
+        hideLabel: true, cat1, cat2, reagent, reagents, autoRun, wellTop, wellBottom,
+        ...(hasDial ? { dialsBelow: true, grab: { reagent: 3.4 }, dialIndent: 5, runRect: { x0: w / 2 - 6, x1: w / 2 + 6, y0: height - 5.6, y1: height - 1.2 } } : {})
+      }
     },
     slots: [],
     size: { w, h: height }
@@ -200,10 +204,7 @@ function drawWell(ctx, F, x, y, w, h, cat, an, ran, sc, b3d = false) {
   ctx.lineWidth = 1;
   ctx.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
 
-  if (!cat) {
-    say(ctx, 'Empty well', x + w / 2, y + h / 2, F.size(1.7, 5.2), { align: 'center', color: DIM });
-    return;
-  }
+  if (!cat) return;
 
   // Solution label below the beaker (no text under the beaker, no "Ready to mix", no outcome spoiler).
   const solLabel = `${ionText(cat)} solution`;
@@ -240,8 +241,9 @@ function paintWells(ctx, f, state, b) {
   const an = r.reagent || f.props?.reagent || null;
 
   const wellTop = f.props?.wellTop ?? 6.2;
+  const wellBottom = f.props?.wellBottom ?? 7.5;
   const ww = (f.size.w - 8) / 2 * sc;
-  const wh = Math.max(14, f.size.h - wellTop - 7.5) * sc;
+  const wh = Math.max(14, f.size.h - wellTop - wellBottom) * sc;
   // While the 3D wells are still pouring and reacting, what they show waits for them.
   const shownRan = r.ran && !pourBusy(f.id);
   drawWell(ctx, F, F.x(3), F.y(wellTop), ww, wh, cat1, an, shownRan, sc, Boolean(b.bodies));
@@ -258,8 +260,9 @@ const ionSpecies = id => `${IONS[id].f} ${Math.abs(IONS[id].q)}${IONS[id].q > 0 
 function wellsVessels(f, state) {
   const r = wellsRead(state, f.id);
   const wellTop = f.props?.wellTop ?? 6.2;
+  const wellBottom = f.props?.wellBottom ?? 7.5;
   const ww = (f.size.w - 8) / 2;
-  const wh = Math.max(14, f.size.h - wellTop - 7.5);
+  const wh = Math.max(14, f.size.h - wellTop - wellBottom);
   const dia = Math.min(ww - 4, wh - 6.5);
   // Each well holds its metal ion in water; Mix pours the reagent in from a bottle set down beside it (the first well's on its left,
   // the second's on its right, so the two never cross).

@@ -284,7 +284,7 @@ function paintGlass(ctx, F, r, gx, gy, gw, gh, b3d = false) {
   ctx.strokeStyle = STEEL; ctx.lineWidth = 2;
   ctx.strokeRect(Math.round(F.x(gx)) + 0.5, Math.round(F.y(gy)) + 0.5, Math.round(F.len(gw)), Math.round(F.len(gh)));
   ctx.lineWidth = 1;
-  say(ctx, r.ran ? (solid && !r.filtered ? 'CLOUDY' : 'CLEAR') : r.ready ? 'READY' : 'EMPTY', F.x(gx + gw / 2), F.y(gy + gh + 2.4), F.size(2.1, 6), { align: 'center', color: r.ran ? AMBER : DIM, weight: 700 });
+  if (r.ran) say(ctx, solid && !r.filtered ? 'CLOUDY' : 'CLEAR', F.x(gx + gw / 2), F.y(gy + gh + 2.4), F.size(2.1, 6), { align: 'center', color: AMBER, weight: 700 });
 }
 
 function paintKey(ctx, F, items, x, y, w) {
@@ -496,9 +496,6 @@ function paintIonPot(ctx, f, state, b) {
     const jb = [...Array(o.units.b * sb.nCat).fill(r.B.cat), ...Array(o.units.b * sb.nAn).fill(r.B.an)];
     scatter(`${r.sig}|a`, ja.length, wx + 0.6, py + 5, half - 1.2, 13.4, 4.6).forEach((q, i) => discOf(ctx, F.x(q.x), F.y(q.y), F.len(2.25), ja[i], true));
     scatter(`${r.sig}|b`, jb.length, wx + half + 0.6, py + 5, half - 1.2, 13.4, 4.6).forEach((q, i) => discOf(ctx, F.x(q.x), F.y(q.y), F.len(2.25), jb[i], true));
-    const keyItems = [...new Set([...ja, ...jb])].map(ion => ({ ion }));
-    if (o.water) keyItems.push({ water: true });
-    paintKey(ctx, F, keyItems, wx + 1, py + 20.4, PANEL.w - 1.5);
     if (r.ran) {
       if (solid && !r.filtered) {
         ctx.strokeStyle = DIM; ctx.beginPath(); ctx.moveTo(F.x(ax + 0.6), F.y(py + 18.7)); ctx.lineTo(F.x(ax + PANEL.w - 0.6), F.y(py + 18.7)); ctx.stroke();
@@ -509,11 +506,7 @@ function paintIonPot(ctx, f, state, b) {
       for (const q of S.parts) {
         if (q.water) paintWater(ctx, F.x(q.x), F.y(q.y), F.len(2.1)); else discOf(ctx, F.x(q.x), F.y(q.y), F.len(q.r ?? 2.25), q.ion, true);
       }
-    } else {
-      say(ctx, 'press Mix', F.x(ax + PANEL.w / 2), F.y(py + 12), F.size(2.1, 6), { align: 'center', color: DIM });
     }
-  } else {
-    say(ctx, 'no jars', F.x(wx + PANEL.w / 2), F.y(py + 12), F.size(2.1, 6), { align: 'center', color: DIM });
   }
   if (p.lamp) {
     const lx = ax + PANEL.w + 2;
@@ -639,7 +632,7 @@ function paintFilter(ctx, f, state, b) {
     const rnd = seededRng(`${r.pot.sig}|paper`);
     for (let i = 0; i < 26; i++) { ctx.beginPath(); ctx.arc(F.x(gx + 1.5 + rnd() * (gw - 3)), F.y(gy + 1.4 + rnd() * (gh - 2.8)), F.len(0.6), 0, Math.PI * 2); ctx.fill(); }
   }
-  say(ctx, r.done ? 'SOLID ON PAPER' : 'PAPER', F.x(f.size.w / 2), F.y(gy + gh + 2.3), F.size(2.1, 6), { align: 'center', color: r.done ? AMBER : DIM, weight: 700, maxW: F.len(f.size.w - 3) });
+  if (r.done) say(ctx, 'SOLID ON PAPER', F.x(f.size.w / 2), F.y(gy + gh + 2.3), F.size(2.1, 6), { align: 'center', color: AMBER, weight: 700, maxW: F.len(f.size.w - 3) });
 }
 
 function runFilter(state, fid) {

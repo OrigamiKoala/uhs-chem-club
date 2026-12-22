@@ -39,12 +39,14 @@ const widget = { type: 'table', label: 'The bench' };
 
 export function toolNoteFor() { return null; }
 
-const frame = (id, x, geom, metal, q) => cplxFixture(id, { x, y: 19 }, { metal, q, geom, mode: 'cycle', palette: ['nh3', 'cl'], title: `Model ${id}`, w: 46, h: 34, tilt: 62 });
+const frame = (id, x, geom, metal, q) => cplxFixture(id, { x, y: 24 }, { metal, q, geom, mode: 'cycle', palette: ['nh3', 'cl'], title: `Model ${id}`, w: 39, h: 40, tilt: 62 });
+
+const NONE_YET = 'No two models have been compared yet.';
 
 /** What the comparisons on the table have shown, in words, for a refusal. */
 function matchWords(t, ids) {
   const said = ids.map(id => [id, matchRead(t, id)]).filter(([, r]) => r);
-  if (!said.length) return 'No two models have been compared yet.';
+  if (!said.length) return NONE_YET;
   return said.map(([id, r]) => `${t.fixtures[id].props.b} against ${t.fixtures[id].props.a}: ${r.same ? 'the same' : 'different'}`).join('; ') + '.';
 }
 
@@ -66,13 +68,13 @@ export const STAGES = [
     table: lodeTable({
       pieces: [],
       fixtures: [
-        cplxFixture('cx', { x: 50, y: 31 }, { metal: 'Co', q: 3, geom: 'oct', mode: 'ring6', turn: true, turnStart: 3, title: '$\\ce{Co^{3+}}$ and six $\\ce{NH3}$', w: 92, h: 56 }),
-        lchoiceFixture('pick', 'The shape', { x: 124, y: 30 }, { list: true, w: 46, options: ['A flat hexagon', 'Four in a square, one above & below', 'Five in a ring, one on top'] })
+        cplxFixture('cx', { x: 61, y: 27 }, { metal: 'Co', q: 3, geom: 'oct', mode: 'ring6', turn: true, turnStart: 3, title: '$\\ce{Co^{3+}}$ and six $\\ce{NH3}$', w: 114, h: 46 }),
+        lchoiceFixture('pick', 'The shape', { x: 61, y: 65 }, { list: true, w: 114, options: ['A flat hexagon', 'Four in a square, one above & below', 'Five in a ring, one on top'] })
       ]
-    }),
+    }, { w: 122, h: 82 }),
     hints: [
-      'Watch the ligands settle out of the flat ring and view the settled shape from the side.',
-      'Watch how the ligands move out of the flat ring and inspect the shape from the side.',
+      'Press "Release", then turn the view to Edge-on.',
+      'Count the ligands in the middle plane, above it, and below it.',
       'Repelling ligands move as far apart from each other as 3D space allows.'
     ],
     check(state) {
@@ -86,7 +88,8 @@ export const STAGES = [
     reward: {
       log: 'Six ligands make an octahedron.',
       title: 'Octahedron',
-      body: 'Four ligands form a square around the ion with one above and one below, all 90° apart. This shape is an octahedron, and it keeps six ligands further apart than a flat ring.'
+      body: 'Four ligands form a square around the ion with one above and one below, all 90° apart. This shape is an octahedron, and it keeps six ligands further apart than a flat ring.',
+      model: { type: 'complex', metal: 'Co', geom: 'oct', ligands: ['nh3', 'nh3', 'nh3', 'nh3', 'nh3', 'nh3'], caption: '$\\ce{[Co(NH3)6]^{3+}}$: four ligands in a square, one above, one below.' }
     }
   },
 
@@ -99,14 +102,14 @@ export const STAGES = [
     table: lodeTable({
       pieces: [],
       fixtures: [
-        pickOf(cplxFixture('zn', { x: 38, y: 26 }, { metal: 'Zn', q: 2, geom: 'tet', mode: 'show', start: ['nh3', 'nh3', 'nh3', 'nh3'], turn: true, title: '$\\ce{Zn^{2+}}$ with four $\\ce{NH3}$', w: 66, h: 48 }), 1),
-        pickOf(cplxFixture('pt', { x: 112, y: 26 }, { metal: 'Pt', q: 2, geom: 'sq', mode: 'show', start: ['nh3', 'nh3', 'nh3', 'nh3'], turn: true, title: '$\\ce{Pt^{2+}}$ with four $\\ce{NH3}$', w: 66, h: 48 }), 2),
-        lchoiceFixture('pick', 'All four in one plane', { x: 75, y: 57 }, { options: ['Zn²⁺', 'Pt²⁺'], w: 50 })
+        pickOf(cplxFixture('zn', { x: 34, y: 30 }, { metal: 'Zn', q: 2, geom: 'tet', mode: 'show', start: ['nh3', 'nh3', 'nh3', 'nh3'], turn: true, title: '$\\ce{Zn^{2+}}$ with four $\\ce{NH3}$', w: 60, h: 52 }), 1),
+        pickOf(cplxFixture('pt', { x: 98, y: 30 }, { metal: 'Pt', q: 2, geom: 'sq', mode: 'show', start: ['nh3', 'nh3', 'nh3', 'nh3'], turn: true, title: '$\\ce{Pt^{2+}}$ with four $\\ce{NH3}$', w: 60, h: 52 }), 2),
+        lchoiceFixture('pick', 'All four in one plane', { x: 66, y: 66 }, { options: ['Zn²⁺', 'Pt²⁺'], w: 68 })
       ]
-    }),
+    }, { w: 132, h: 76 }),
     hints: [
-      'Inspect both complexes from the side to see whether all four ligands lie in one plane.',
-      'View each model edge-on to see whether all four ligands line up.',
+      'Turn both complexes to Edge-on.',
+      'Compare where the four ligands sit against the ion in each: level with it, or above and below it?',
       'A completely flat shape looks like a single straight line when viewed edge-on.'
     ],
     check(state) {
@@ -118,7 +121,8 @@ export const STAGES = [
     reward: {
       log: '$\\ce{Pt^{2+}}$ holds four in a square.',
       title: 'Square Planar',
-      body: 'Four ligands usually spread $109.5^\\circ$ apart in a tetrahedron, like $\\ce{Zn^{2+}}$. The four around $\\ce{Pt^{2+}}$ lie flat in a square (square planar), as with some $d^8$ ions.'
+      body: 'Four ligands usually spread $109.5^\\circ$ apart in a tetrahedron, like $\\ce{Zn^{2+}}$. The four around $\\ce{Pt^{2+}}$ lie flat in a square (square planar).',
+      model: { type: 'complexes', items: [{ metal: 'Zn', geom: 'tet', ligands: ['nh3', 'nh3', 'nh3', 'nh3'] }, { metal: 'Pt', geom: 'sq', ligands: ['nh3', 'nh3', 'nh3', 'nh3'] }], caption: 'Left: $\\ce{[Zn(NH3)4]^{2+}}$, a tetrahedron. Right: $\\ce{[Pt(NH3)4]^{2+}}$, a flat square.' }
     }
   },
 
@@ -132,14 +136,15 @@ export const STAGES = [
     prompt: 'How many different ways can two $\\ce{NH3}$ and two $\\ce{Cl-}$ be arranged in a flat square around $\\ce{Pt^{2+}}$?',
     widget,
     table: lodeTable({
+      layout: 'as-drawn',
       pieces: [
-        note('g-1', 'One: every arrangement is just a rotated copy', { x: 32, y: 14 }),
-        note('g-2', 'Two: the $\\ce{Cl-}$ ions are side by side or across from each other', { x: 32, y: 33 }),
-        note('g-6', 'Six: one for every way to pick two corners', { x: 32, y: 52 })
+        note('g-1', 'One: every arrangement is just a rotated copy', { x: 34, y: 52 }),
+        note('g-2', 'Two: the $\\ce{Cl-}$ ions are side by side or across from each other', { x: 102, y: 52 }),
+        note('g-6', 'Six: one for every way to pick two corners', { x: 34, y: 66 })
       ],
-      fixtures: [lodeLeadFixture('lead', { x: 112, y: 44 }, { scene: 'sq-turn', title: 'Rotating a square', w: 62, h: 30 })],
-      zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 112, y: 14 }, size: { w: 54, h: 18 } }] }
-    }),
+      fixtures: [lodeLeadFixture('lead', { x: 68, y: 23 }, { scene: 'sq-turn', title: 'Rotating a square', w: 126, h: 42 })],
+      zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 102, y: 66 }, size: { w: 44, h: 10 } }] }
+    }, { w: 136, h: 78 }),
     hints: [
       'Watch the clip rotate a square with four identical ligands.',
       'There are six ways to pick two of four corners, but rotating the square turns some into others.',
@@ -168,24 +173,25 @@ export const STAGES = [
       table: lodeTable({
         pieces: [],
         fixtures: [
-          frame('A', 25, 'sq', 'Pt', 2), frame('B', 75, 'sq', 'Pt', 2), frame('C', 125, 'sq', 'Pt', 2),
-          matchFixture('mAB', { x: 50, y: 44 }, { a: 'A', b: 'B', geom: 'sq', need: { nh3: 2, cl: 2 }, w: 48, h: 13 }),
-          matchFixture('mAC', { x: 100, y: 44 }, { a: 'A', b: 'C', geom: 'sq', need: { nh3: 2, cl: 2 }, w: 48, h: 13 }),
-          lchoiceFixture('pick', 'Different arrangements', { x: 40, y: 57.5 }, { row: true, w: 60, options: ['1', '2', '3', '6'] })
+          frame('A', 23.5, 'sq', 'Pt', 2), frame('B', 65, 'sq', 'Pt', 2), frame('C', 106.5, 'sq', 'Pt', 2),
+          matchFixture('mAB', { x: 34, y: 53 }, { a: 'A', b: 'B', geom: 'sq', need: { nh3: 2, cl: 2 }, w: 58, h: 13 }),
+          matchFixture('mAC', { x: 96, y: 53 }, { a: 'A', b: 'C', geom: 'sq', need: { nh3: 2, cl: 2 }, w: 58, h: 13 }),
+          lchoiceFixture('pick', 'Different arrangements', { x: 65, y: 69 }, { row: true, w: 120, options: ['1', '2', '3', '6'] })
         ]
-      }),
+      }, { w: 130, h: 80 }),
       hints: [
-        'Build two $\\ce{NH3}$ and two $\\ce{Cl-}$ on the models and test whether rotation can match them.',
-        'Check which arrangements cannot be rotated or flipped to match each other.',
-        'Compare whether the two $\\ce{Cl-}$ ligands sit side by side or across from each other.'
+        'Build two $\\ce{NH3}$ and two $\\ce{Cl-}$ on each model, then press "Turn B to Fit A".',
+        'Count only the arrangements that no turn or flip can match to another.',
+        'Look at where the two $\\ce{Cl-}$ sit on each model: side by side, or across from each other.'
       ],
       check(state) {
         const t = state.table;
         const c = chosen(t, 'pick');
         if (!c) return { ok: false, notYet: true, msg: 'Tap the number of distinct arrangements you found.' };
-        if (c === '2') return { ok: true };
         const w = matchWords(t, ['mAB', 'mAC']);
-        return { ok: false, msg: w === 'No two models have been compared yet.' ? w : `${w} Check whether any third arrangement is truly different from the first two.` };
+        if (w === NONE_YET) return { ok: false, notYet: true, msg: 'Build two models and press "Turn B to Fit A" before you answer.' };
+        if (c === '2') return { ok: true };
+        return { ok: false, msg: `${w} Check whether any third arrangement is truly different from the first two.` };
       },
       get reward() {
         const g = guess();
@@ -193,7 +199,8 @@ export const STAGES = [
         return {
           log: 'Two isomers: cis and trans.',
           title: 'Cis and Trans',
-          body: `There are two isomers${g ? (right ? ', matching your prediction' : `, not ${g}`) : ''}: the two $\\ce{Cl-}$ ions sit side by side (cis) or across from each other (trans). Any other placement rotates into one of those two.`
+          body: `There are two isomers${g ? (right ? ', matching your prediction' : `, not ${g}`) : ''}: the two $\\ce{Cl-}$ ions sit side by side (cis) or across from each other (trans). Any other placement rotates into one of those two.`,
+          model: { type: 'complexes', items: [{ metal: 'Pt', geom: 'sq', ligands: ['cl', 'cl', 'nh3', 'nh3'] }, { metal: 'Pt', geom: 'sq', ligands: ['cl', 'nh3', 'cl', 'nh3'] }], caption: 'Left: cis, the two $\\ce{Cl-}$ side by side. Right: trans, the two across from each other.' }
         };
       }
     };
@@ -208,28 +215,31 @@ export const STAGES = [
     table: lodeTable({
       pieces: [],
       fixtures: [
-        cplxFixture('A', { x: 37, y: 20 }, { metal: 'Co', q: 3, geom: 'oct', mode: 'cycle', palette: ['nh3', 'cl'], title: 'Model A', w: 70, h: 38, tilt: 32 }),
-        cplxFixture('B', { x: 112, y: 20 }, { metal: 'Co', q: 3, geom: 'oct', mode: 'cycle', palette: ['nh3', 'cl'], title: 'Model B', w: 70, h: 38, tilt: 32 }),
-        matchFixture('mAB', { x: 40, y: 47.5 }, { a: 'A', b: 'B', geom: 'oct', need: { nh3: 4, cl: 2 }, w: 70, h: 13 }),
-        lchoiceFixture('pick', 'Different arrangements', { x: 112, y: 47.5 }, { row: true, w: 60, options: ['1', '2', '3', '15'] })
+        cplxFixture('A', { x: 34, y: 28 }, { metal: 'Co', q: 3, geom: 'oct', mode: 'cycle', palette: ['nh3', 'cl'], title: 'Model A', w: 60, h: 48, tilt: 32 }),
+        cplxFixture('B', { x: 98, y: 28 }, { metal: 'Co', q: 3, geom: 'oct', mode: 'cycle', palette: ['nh3', 'cl'], title: 'Model B', w: 60, h: 48, tilt: 32 }),
+        matchFixture('mAB', { x: 34, y: 63 }, { a: 'A', b: 'B', geom: 'oct', need: { nh3: 4, cl: 2 }, w: 60, h: 14 }),
+        lchoiceFixture('pick', 'Different arrangements', { x: 98, y: 63 }, { row: true, w: 60, options: ['1', '2', '3', '15'] })
       ]
-    }),
+    }, { w: 132, h: 75 }),
     hints: [
-      'Build four $\\ce{NH3}$ and two $\\ce{Cl-}$ on both models and check whether rotation can match them.',
-      'Try placing the two $\\ce{Cl-}$ ligands at different angles around the center and compare.',
+      'Build four $\\ce{NH3}$ and two $\\ce{Cl-}$ on both models, then press "Turn B to Fit A".',
+      'Move the second $\\ce{Cl-}$ on Model B to a new place and compare again.',
       'Any two spots on an octahedron are either side by side ($90^\\circ$) or directly opposite ($180^\\circ$).'
     ],
     check(state) {
       const t = state.table;
       const c = chosen(t, 'pick');
       if (!c) return { ok: false, notYet: true, msg: 'Tap the number of distinct arrangements you found.' };
+      const w = matchWords(t, ['mAB']);
+      if (w === NONE_YET) return { ok: false, notYet: true, msg: 'Build both models and press "Turn B to Fit A" before you answer.' };
       if (c === '2') return { ok: true };
-      return { ok: false, msg: matchWords(t, ['mAB']) };
+      return { ok: false, msg: `${w} Try a placement of the two $\\ce{Cl-}$ that you have not compared yet.` };
     },
     reward: {
       log: 'Two isomers around the octahedron.',
       title: 'Octahedral Isomers',
-      body: 'There are two isomers: cis ($\\ce{Cl-}$ ions $90^\\circ$ apart) and trans ($\\ce{Cl-}$ ions $180^\\circ$ apart). Every other placement rotates into one of these two.'
+      body: 'There are two isomers: cis ($\\ce{Cl-}$ ions $90^\\circ$ apart) and trans ($\\ce{Cl-}$ ions $180^\\circ$ apart). Every other placement rotates into one of these two.',
+      model: { type: 'complexes', items: [{ metal: 'Co', geom: 'oct', ligands: ['cl', 'nh3', 'cl', 'nh3', 'nh3', 'nh3'] }, { metal: 'Co', geom: 'oct', ligands: ['cl', 'cl', 'nh3', 'nh3', 'nh3', 'nh3'] }], caption: 'Left: cis, the two $\\ce{Cl-}$ $90^\\circ$ apart. Right: trans, $180^\\circ$ apart.' }
     }
   },
 
@@ -242,11 +252,11 @@ export const STAGES = [
     widget,
     table: lodeTable({
       pieces: [],
-      fixtures: SEALED.map((m, i) => cplxFixture(`m${m.id}`, { x: 20 + i * 37, y: 31 }, { metal: 'Pt', q: 2, geom: 'sq', mode: 'show', start: m.arr, turn: true, turnStart: 2, mark: true, title: `Model ${m.id}`, w: 35, h: 52, yaw: m.yaw, tilt: m.tilt }))
-    }),
+      fixtures: SEALED.map((m, i) => cplxFixture(`m${m.id}`, { x: i % 2 ? 98 : 34, y: i < 2 ? 21 : 59 }, { metal: 'Pt', q: 2, geom: 'sq', mode: 'show', start: m.arr, turn: true, turnStart: 5, mark: true, title: `Model ${m.id}`, w: 60, h: 36, yaw: m.yaw, tilt: m.tilt }))
+    }, { w: 132, h: 80 }),
     hints: [
-      'View each model from above to see whether its two $\\ce{Cl-}$ ligands sit side by side or opposite.',
-      'Check where the two $\\ce{Cl-}$ ligands sit once you look straight down from above.',
+      'Turn each model to Above.',
+      'Find the two $\\ce{Cl-}$ on each model: is there an $\\ce{NH3}$ between them, or are they next to each other?',
       'In the trans isomer, the two matching ligands sit directly across from each other.'
     ],
     check(state) {
@@ -255,8 +265,7 @@ export const STAGES = [
       if (!marked.length) return { ok: false, notYet: true, msg: 'Tap the models you want to select.' };
       const wrong = SEALED.find(m => (cisTrans('sq', m.arr, 'cl') === 'trans') !== marked.includes(m));
       if (!wrong) return { ok: true };
-      const on = marked.includes(wrong);
-      return { ok: false, msg: on ? `Viewed from above, Model ${wrong.id} has its two $\\ce{Cl-}$ ions side by side.` : `Viewed from above, Model ${wrong.id} has its two $\\ce{Cl-}$ ions across from each other.` };
+      return { ok: false, msg: `Look again at Model ${wrong.id} from above: where are its two $\\ce{Cl-}$?` };
     },
     reward: {
       log: 'B and D are trans.',

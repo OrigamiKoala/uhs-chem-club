@@ -9,11 +9,10 @@
  *   1  PREDICT: rank HF, HCl and HBr (no instrument)
  *   2  TEST: race the three; bond length and energy are printed                         -> conjugate base
  *   3  CH4, NH3, H2O, HF: the atom that holds the hydrogen, with its electronegativity
- *   4  HClO to HClO4: extra oxygen atoms                                                -> inductive effect
+ *   4  HClO to HClO4: more oxygen atoms share the charge                                -> resonance
  *   5  ethanol, acetic acid, formic acid                                                 (resonance, from Ligar)
- *   6  acetic acid and its chlorinated forms
- *   7  rank four bases against one acid                                                  (strong acid, weak base)
- *   8  sealed: five unlabelled acids
+ *   6  rank four bases against one acid                                                  (strong acid, weak base)
+ *   7  sealed: five unlabelled acids
  *
  * The race prints no pKa; every count is the planner's. This quest pays no XP and never reaches Standings.
  */
@@ -26,8 +25,7 @@ import { raceCount, raceOrder } from '../../engine/phdata.js';
 export const meta = { stageCount: 7 };
 
 export const VOCABULARY = [
-  { term: /\bconjugate bases?\b/i, introducedAt: 2 },
-  { term: /\binductive effect\b/i, introducedAt: 4 }
+  { term: /\bresonance\b/i, introducedAt: 5 }
 ];
 
 export const BUILDS_ON = ['unit03/q5-resonance', 'unit03/q7-polarity', 'unit09/q3-weak'];
@@ -46,17 +44,17 @@ const WEAK = 'Weakest acid';
 const STRONG = 'Strongest acid';
 
 /** The cards of each stage: [acid id, structure facts]. Facts are structure only. */
-const S2 = [['hf', ['smallest atom (F)', 'tightest H–F bond']], ['hcl', ['middle atom (Cl)', 'medium H–Cl bond']], ['hbr', ['largest atom (Br)', 'loosest H–Br bond']]];
-const S3 = [['ch4', ['on carbon', 'electroneg. 2.55']], ['nh3', ['on nitrogen', 'electroneg. 3.04']], ['h2o', ['on oxygen', 'electroneg. 3.44']], ['hf', ['on fluorine', 'electroneg. 3.98']]];
-const S4 = [['hclo', ['H–O–Cl', 'extra O: 0']], ['hclo2', ['H–O–Cl', 'extra O: 1']], ['hclo3', ['H–O–Cl', 'extra O: 2']], ['hclo4', ['H–O–Cl', 'extra O: 3']]];
-const S5 = [['ethanol', ['1 O holds charge', 'no C=O']], ['acetic', ['2 O share charge', 'has C=O']], ['formic', ['2 O share charge', 'smaller H–C=O']]];
+const S2 = [['hf', ['smallest F atom']], ['hcl', ['medium Cl atom']], ['hbr', ['largest Br atom']]];
+const S3 = [['ch4', ['EN of C: 2.55']], ['nh3', ['EN of N: 3.04']], ['h2o', ['EN of O: 3.44']], ['hf', ['EN of F: 3.98']]];
+const S4 = [['hclo', []], ['hclo2', []], ['hclo3', []], ['hclo4', []]];
+const S5 = [['ethanol', ['no C=O']], ['acetic', ['has C=O']], ['formic', ['has C=O']]];
 const S6 = [['hcl', 'left by HCl'], ['hf', 'left by HF'], ['hclo', 'left by HClO'], ['h2o', 'left by H₂O']];
 const S7 = [
-  { id: 'x1', label: 'A', acid: 'acetic', rows: ['CH₃C(=O)–OH', '2 O share charge'] },
-  { id: 'x2', label: 'B', acid: 'nh3', rows: ['H–NH₂', 'electroneg. 3.04'] },
-  { id: 'x3', label: 'C', acid: 'hbr', rows: ['H–Br', 'largest Br atom'] },
-  { id: 'x4', label: 'D', acid: 'hclo3', rows: ['H–O–Cl', 'extra O: 2'] },
-  { id: 'x5', label: 'E', acid: 'hclo', rows: ['H–O–Cl', 'extra O: 0'] }
+  { id: 'x1', label: 'A', acid: 'acetic', rows: [] },
+  { id: 'x2', label: 'B', acid: 'nh3', rows: ['EN of N: 3.04'] },
+  { id: 'x3', label: 'C', acid: 'hbr', rows: ['largest Br atom'] },
+  { id: 'x4', label: 'D', acid: 'hclo3', rows: [] },
+  { id: 'x5', label: 'E', acid: 'hclo', rows: [] }
 ];
 
 /** The rank each stage wants: ids of cards, weakest acid first (stages 2-5, 7); weakest base first (stage 6). */
@@ -95,7 +93,7 @@ function rankMiss(t, order, rank) {
   const a = t.pieces[order[k - 1]]; const b = t.pieces[order[k]];
   if (!a || !b) return { ok: false, msg: 'Check the order of the cards on the rail.' };
   const sits = `${a.label} sits left of ${b.label}.`;
-  if (!t.fixtures?.[RF]) return { ok: false, msg: `${sits} Compare their structure facts and shaded base drawings to reorder them.` };
+  if (!t.fixtures?.[RF]) return { ok: false, msg: `${sits} Compare their structures to reorder them.` };
   if (t.pieces[order[0]].props.face === 'base') {
     const ref = Object.values(t.pieces).find(p => p.id === 'ref');
     const says = c => { const l = raceRead({ fixtures: t.fixtures, pieces: t.pieces, recorder: t.recorder }, RF).log.find(x => x.a === ref.id && x.b === c.id); return l ? `${nameAcid(ref)} with ${c.label}: ${l.n} of 100 protons ended on the base` : null; };
@@ -134,9 +132,9 @@ export const STAGES = [
     prompt: 'Order the three hydrogen halides $\\ce{HF}$, $\\ce{HCl}$ and $\\ce{HBr}$ from weakest acid to strongest.',
     widget,
     table: phTable({
-      pieces: [['hf', 'HF'], ['hcl', 'HCl'], ['hbr', 'HBr']].map(([id], i) => acidCard(id, id, { x: 24 + i * 36, y: 16 }, { conj: true })),
-      zones: { rail: { at: { x: 60, y: 46 }, size: { w: 112, h: 16 }, first: WEAK, last: STRONG, items: [], start: [] } }
-    }, { w: 120, h: 66 }),
+      pieces: [['hf', 'HF'], ['hcl', 'HCl'], ['hbr', 'HBr']].map(([id], i) => acidCard(id, id, { x: 20 + i * 28, y: 14 })),
+      zones: { rail: { at: { x: 48, y: 42 }, size: { w: 88, h: 18 }, labelLift: 3.2, first: WEAK, last: STRONG, items: [], start: [] } }
+    }, { w: 96, h: 56 }),
     hints: [
       'Arrange all three cards on the rail—predictions are ungraded.',
       'Compare the three halogens $\\ce{F}$, $\\ce{Cl}$, and $\\ce{Br}$.',
@@ -161,7 +159,7 @@ export const STAGES = [
   {
     id: 's2-halides',
     title: 'Racing the Halides',
-    briefing: 'In a race, two acids compete to donate protons; the stronger acid gives up more protons. Each card also shows the conjugate base left behind.',
+    briefing: 'When an acid loses its proton, what is left is its conjugate base: $\\ce{HF}$ leaves $\\ce{F-}$. In the race, an acid and another acid’s conjugate base compete for 100 protons; the stronger acid loses more of them.',
     get prompt() { return guessLine('Order $\\ce{HF}$, $\\ce{HCl}$ and $\\ce{HBr}$ from weakest acid to strongest.', recall(QUEST_KEY)); },
     widget,
     table: raceTable(cardsOf(S2), ['hcl', 'hf', 'hbr']),
@@ -177,7 +175,8 @@ export const STAGES = [
       return {
         log: '$\\ce{HBr}$ gave up protons most readily, then $\\ce{HCl}$, then $\\ce{HF}$.',
         title: 'Halogen Size',
-        body: `${verdict}$\\ce{HBr}$ gave up protons most easily (96 of 100), then $\\ce{HCl}$, then $\\ce{HF}$ (0 of 100). The bigger the halogen, the better its conjugate base spreads charge and the stronger the acid.`
+        body: `${verdict}Down the group the halogen atom gets bigger: its bond to H is longer and weaker, and its conjugate base spreads the negative charge over more space, so the acid is stronger.`,
+        model: { type: 'verdigris-scene', scene: 'halide-size' }
       };
     }
   },
@@ -186,40 +185,42 @@ export const STAGES = [
   {
     id: 's3-period',
     title: 'Across a Row',
-    briefing: 'Electronegativity measures how strongly an atom pulls on the electrons it shares.',
+    briefing: 'Electronegativity (EN) measures how strongly an atom pulls the electrons it shares in a bond. Each card gives the EN of the atom the hydrogen is bonded to.',
     prompt: 'Order $\\ce{CH4}$, $\\ce{NH3}$, $\\ce{H2O}$ and $\\ce{HF}$ from weakest acid to strongest.',
     widget,
     table: raceTable(cardsOf(S3, 20), ['nh3', 'hf', 'ch4', 'h2o']),
     hints: [
       RACE_HINT1,
-      'Compare the races with the electronegativity printed on each card.',
-      'Across a row the atom holding the proton grows more electronegative, so ask what that does to the bond to the proton.'
+      'Compare the races with the EN printed on each card.',
+      'When the proton leaves, the atom it was bonded to keeps both bonding electrons; ask which atom holds that extra negative charge best.'
     ],
     check: rankCheck(3),
     reward: {
       log: 'Across a row, the more electronegative atom made the stronger acid.',
       title: 'Electronegativity',
-      body: 'From $\\ce{CH4}$ to $\\ce{HF}$, the atom holding hydrogen is more electronegative, so its conjugate base holds negative charge better and the acid is stronger.'
+      body: 'From $\\ce{CH4}$ to $\\ce{HF}$ the atom holding H is more electronegative. It keeps the bonding electrons when the proton leaves and holds that negative charge better, so its conjugate base is more stable and the acid stronger.',
+      model: { type: 'verdigris-scene', scene: 'en-stabilize' }
     }
   },
 
   /* ---------------------------------------------------------------- 4 */
   {
     id: 's4-oxygens',
-    title: 'Extra Oxygens',
+    title: 'More Oxygens',
     prompt: 'Order these four acids of chlorine (with 1, 2, 3 or 4 oxygen atoms) from weakest to strongest.',
     widget,
     table: raceTable(cardsOf(S4, 20), ['hclo3', 'hclo', 'hclo4', 'hclo2']),
     hints: [
       RACE_HINT1,
-      'Compare the races with the number of extra oxygen atoms printed on each card.',
-      'Each extra oxygen pulls electron density away from the $\\ce{O-H}$ bond, so ask what that does to the proton.'
+      'Compare the races with the number of oxygen atoms drawn on each card.',
+      'Once the proton has left, count how many oxygen atoms the conjugate base can spread its negative charge over.'
     ],
     check: rankCheck(4),
     reward: {
       log: 'Each extra oxygen made a stronger acid.',
-      title: 'The Inductive Effect',
-      body: 'Every extra oxygen on the chlorine pulls charge toward itself through the bonds, so the conjugate base holds its charge better and the acid is stronger. That pull is the inductive effect.'
+      title: 'Sharing the Charge',
+      body: 'In $\\ce{ClO-}$ the negative charge sits on one oxygen. In $\\ce{ClO4-}$ it is shared by all four, so each carries a quarter of it. A more spread charge makes a more stable base and a stronger acid.',
+      model: { type: 'verdigris-scene', scene: 'oxyacid-delocalize' }
     }
   },
 
@@ -233,20 +234,21 @@ export const STAGES = [
     table: raceTable(cardsOf(S5, 30), ['acetic', 'ethanol', 'formic']),
     hints: [
       RACE_HINT1,
-      'Compare the races with whether two oxygens share the charge on each card.',
+      'Compare the races with whether each structure has a C=O double bond next to the O–H group.',
       'Ask over how many atoms the negative charge left behind can spread in each conjugate base.'
     ],
     check: rankCheck(5),
     reward: {
       log: 'Both two-oxygen acids beat ethanol.',
       title: 'Resonance',
-      body: 'When acetic or formic acid donates its proton, two oxygens share the charge by resonance. Ethanol keeps it on one oxygen, so it is by far the weakest.'
+      body: 'After acetic or formic acid donates its proton, two oxygens share the charge by resonance; ethanol keeps it all on one. Acetic acid’s $\\ce{CH3}$ group gives electrons toward that charge, so it is slightly weaker than formic acid.',
+      model: { type: 'verdigris-scene', scene: 'carboxylate-share' }
     }
   },
 
   /* ---------------------------------------------------------------- 6 */
   (() => {
-    const ref = acidCard('ref', 'acetic', { x: 0, y: 0 }, { rows: ['CH₃C(=O)–OH'] });
+    const ref = acidCard('ref', 'acetic', { x: 0, y: 0 });
     ref.zone = `slot:${RF}.a`;
     const bases = S6.map(([id, row], i) => acidCard(id, id, { x: 20 + i * 25, y: 91 }, { face: 'base', rows: [row] }));
     return {
@@ -266,7 +268,8 @@ export const STAGES = [
         return {
           log: 'The stronger the acid, the weaker the base it leaves.',
           title: 'Strong Acid, Weak Base',
-          body: `$\\ce{Cl-}$, left by the strongest acid, took ${lo} of 100 protons from acetic acid, and $\\ce{OH-}$, left by the weakest, took ${hi}. The stronger an acid, the weaker its conjugate base.`
+          body: `$\\ce{Cl-}$, left by the strongest acid, took ${lo} of 100 protons from acetic acid, and $\\ce{OH-}$, left by the weakest, took ${hi}. The stronger an acid, the weaker its conjugate base.`,
+          model: { type: 'verdigris-scene', scene: 'base-grip' }
         };
       }
     };
@@ -283,11 +286,11 @@ export const STAGES = [
     prompt: 'Order these five acids from weakest to strongest.',
     widget,
     table: phTable({
-      pieces: S7.map((c, i) => acidCard(c.id, c.acid, { x: 18 + i * 27, y: 18 }, { rows: c.rows, label: c.label, anon: true })),
-      zones: { rail: { at: { x: 72, y: 60 }, size: { w: 136, h: 18 }, first: WEAK, last: STRONG, items: [], start: [] } }
-    }, { w: 144, h: 80 }),
+      pieces: S7.map((c, i) => acidCard(c.id, c.acid, { x: 16 + i * 26, y: 16 }, { rows: c.rows, label: c.label, anon: true })),
+      zones: { rail: { at: { x: 68, y: 54 }, size: { w: 130, h: 20 }, labelLift: 3.2, first: WEAK, last: STRONG, items: [], start: [] } }
+    }, { w: 136, h: 72 }),
     hints: [
-      'Compare the structure facts and the shaded base drawing on each card.',
+      'Compare the structural diagrams and labels on each card.',
       'Look at the atom holding the hydrogen, any extra oxygens, and whether the charge spreads over two oxygens.',
       'Combine all four clues: atom size, electronegativity, extra oxygens, and resonance.'
     ],
@@ -295,7 +298,7 @@ export const STAGES = [
     reward: {
       log: 'Bond size, electronegativity, extra oxygen and resonance each changed how strong the acid is.',
       title: 'What Sets Strength',
-      body: 'An acid is stronger when its conjugate base stabilizes negative charge better—through a larger atom, higher electronegativity, extra oxygens, or resonance.'
+      body: 'An acid is stronger when its conjugate base holds the negative charge better: on a larger atom, on a more electronegative atom, or spread over more oxygens by resonance.'
     }
   }
 ];

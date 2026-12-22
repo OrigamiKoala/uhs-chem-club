@@ -246,8 +246,8 @@ function paintCurrent(ctx, F, py, r) {
       ctx.fillStyle = AMBER;
       ctx.fillRect(F.x(px + 3.2), F.y(y + 0.8), F.len(4.6), F.len(2.4));
     }
-    const status = on === true ? 'CONDUCTS' : on === false ? 'DOES NOT CONDUCT' : '—';
-    say(ctx, status, F.x(px + PANEL.w - 3.6), F.y(y + 2.0), F.size(2.0, 6), { align: 'right', color: on === true ? AMBER : DUST, weight: 700 });
+    const status = on === true ? 'CONDUCTS' : on === false ? 'DOES NOT CONDUCT' : '';
+    if (status) say(ctx, status, F.x(px + PANEL.w - 3.6), F.y(y + 2.0), F.size(2.0, 6), { align: 'right', color: on === true ? AMBER : DUST, weight: 700 });
   }
 }
 
@@ -296,13 +296,6 @@ function paintTester(ctx, f, state, b) {
     else if (r.test === 'strike') paintStrike(ctx, F, py, r, glide(`${b.scope || ''}hit:${f.id}:${r.item?.id}:${r.item?.props.strike || ''}`, 1, b.clock || 0, { dur: 0.7 }));
     else if (r.test === 'current') paintCurrent(ctx, F, py, r);
   }
-  // What the dial's test does, and nothing the reading says.
-  const note = f.props.hideFooter ? ''
-    : f.props.view === 'window' ? 'PARTICLES IN THE SAMPLE'
-      : r.test === 'melt' ? `HEATED ${fmtT(f.props.T0)} TO ${fmtT(f.props.maxT)} °C`
-        : r.test === 'strike' ? 'ONE HAMMER BLOW'
-          : r.test === 'current' ? 'CONDUCTIVITY TEST' : '';
-  if (note) say(ctx, note, F.x(3), F.y(f.size.h - 3.6), F.size(2.4, 6), { color: DIM, maxW: f.props.view === 'window' ? F.len(f.size.w - 6) : F.len(f.size.w - 20) });
   void TEXT;
 }
 

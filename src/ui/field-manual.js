@@ -6,8 +6,8 @@
 import { esc } from './layout.js';
 import { renderMath } from './math.js';
 
-export { FIELD_MANUAL_TERMS, isTermEarned, getFieldManualStats } from './field-manual-terms.js';
-import { FIELD_MANUAL_TERMS, isTermEarned, getFieldManualStats } from './field-manual-terms.js';
+export { FIELD_MANUAL_TERMS, manualTermsFor, isTermEarned, getFieldManualStats } from './field-manual-terms.js';
+import { manualTermsFor, isTermEarned, getFieldManualStats } from './field-manual-terms.js';
 
 /**
  * Renders the Field Manual overlay HTML markup.
@@ -15,7 +15,7 @@ import { FIELD_MANUAL_TERMS, isTermEarned, getFieldManualStats } from './field-m
 export function renderFieldManualModal(sessionState = {}, activeFilter = 'all') {
   const stats = getFieldManualStats(sessionState);
 
-  const filtered = FIELD_MANUAL_TERMS.filter(t => {
+  const filtered = manualTermsFor(sessionState).filter(t => {
     if (activeFilter === 'all') return true;
     return t.road === activeFilter;
   });
@@ -34,7 +34,7 @@ export function renderFieldManualModal(sessionState = {}, activeFilter = 'all') 
 
       <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
         <button type="button" class="btn-chip fm-filter-btn ${activeFilter === 'all' ? 'active' : ''}" data-filter="all">All (${stats.earned}/${stats.total})</button>
-        <button type="button" class="btn-chip fm-filter-btn ${activeFilter === 'campaign' ? 'active' : ''}" data-filter="campaign">Campaign (${stats.byRoad.campaign.earned}/${stats.byRoad.campaign.total})</button>
+${stats.byRoad.campaign.total ? `<button type="button" class="btn-chip fm-filter-btn ${activeFilter === 'campaign' ? 'active' : ''}" data-filter="campaign">Campaign (${stats.byRoad.campaign.earned}/${stats.byRoad.campaign.total})</button>` : ''}
         <button type="button" class="btn-chip fm-filter-btn ${activeFilter === 'unit01' ? 'active' : ''}" data-filter="unit01">Tallow (${stats.byRoad.unit01.earned}/${stats.byRoad.unit01.total})</button>
         <button type="button" class="btn-chip fm-filter-btn ${activeFilter === 'unit02' ? 'active' : ''}" data-filter="unit02">Lanternfall (${stats.byRoad.unit02.earned}/${stats.byRoad.unit02.total})</button>
         <button type="button" class="btn-chip fm-filter-btn ${activeFilter === 'unit03' ? 'active' : ''}" data-filter="unit03">Ligar (${stats.byRoad.unit03.earned}/${stats.byRoad.unit03.total})</button>
@@ -74,11 +74,11 @@ export function renderFieldManualModal(sessionState = {}, activeFilter = 'all') 
               <div style="font-family: var(--font-mono); font-size: var(--fs-caption); color: var(--text-secondary); line-height: 1.45; margin-bottom: 0.75rem;">
                 ${renderMath(t.body)}
               </div>
-              <div style="text-align: right;">
+              ${t.route ? `<div style="text-align: right;">
                 <a href="${t.route}" class="btn-secondary fm-revisit-link" style="font-size: var(--fs-label); padding: 4px 10px; text-decoration: none;">
                   Revisit Stage
                 </a>
-              </div>
+              </div>` : ''}
             </div>
           `;
         }).join('')}

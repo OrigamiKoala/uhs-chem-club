@@ -75,7 +75,7 @@ const name = id => METALS[id].name;
 
 /** The table state's supply bench `sup`, read. */
 const bench = t => supplyRead(t, 'sup');
-const ref = lines => plaqueFixture('plate', 'Helpful Information', { x: 140, y: 24 }, lines, { w: 58 });
+const ref = lines => plaqueFixture('plate', 'Helpful Information', { x: 148, y: 18 }, lines, { w: 80 });
 const FARADAY_LINE = '1 mol of electrons carries 96,485 C';
 const MOLAR_LINES = ['Molar masses in $\\text{g}/\\text{mol}$:', 'Ni 58.7 · Cu 63.5 · Zn 65.4 · Ag 107.9'];
 
@@ -97,7 +97,7 @@ export const STAGES = [
     briefing: { speaker: SPEAKER, body: 'A power supply sends electrons into whichever strip you choose. Plating means coating solid metal from the solution onto a strip.' },
     prompt: 'Which way must the power supply send electrons for zinc to plate onto the zinc strip?',
     widget,
-    table: cellTable({ fixtures: [supplyFixture('sup', { x: 64, y: 40 }, 'zncu').fixture] }, { w: 128, h: 82 }),
+    table: cellTable({ fixtures: [supplyFixture('sup', { x: 63, y: 41 }, 'zncu').fixture] }, { w: 202, h: 126 }),
     hints: [
       'Look at the zinc strip\'s mass change after running the supply at each dial setting.',
       'Compare the zinc strip across runs at each setting of both dials.',
@@ -139,9 +139,9 @@ export const STAGES = [
     table: cellTable({
       fixtures: [
         supplyFixture('sup', { x: 54, y: 38 }, 'melt').fixture,
-        hideDials(selectorFixture('pick', 'Sodium forms at', { x: 136, y: 38 }, { options: ['the left electrode', 'the right electrode', ' '], start: 3, w: 60, list: true }))
+        hideDials(selectorFixture('pick', 'Sodium forms at', { x: 148, y: 16 }, { options: ['the left electrode', 'the right electrode', ' '], start: 3, w: 78, list: true }))
       ]
-    }, { w: 172, h: 76 }),
+    }, { w: 190, h: 118 }),
     hints: [
       'Look at where silvery sodium forms and where pale green gas collects after pressing Run.',
       'Compare where the silvery liquid forms with the electrode the electrons were sent into.',
@@ -183,10 +183,10 @@ export const STAGES = [
     prompt: 'Which trial passes the least charge, and which the most?',
     widget,
     table: cellTable({
-      pieces: S3_RUNS.map((r, i) => tag(`r${i + 1}`, `${r.I} A, ${r.t} s`, { x: 24 + i * 35, y: 70 })),
-      fixtures: [supplyFixture('sup', { x: 59, y: 32 }, 'plate', { metal: 'ag', solution: 'Silver nitrate solution', runs: S3_RUNS }).fixture],
-      zones: { rail: { at: { x: 59, y: 90 }, size: { w: 104, h: 12 }, first: 'Least charge', last: 'Most charge', items: [], start: [], slots: 3 } }
-    }, { w: 118, h: 102 }),
+      pieces: S3_RUNS.map((r, i) => tag(`r${i + 1}`, `${r.I} A, ${r.t} s`, { x: 42 + i * 54, y: 72 })),
+      fixtures: [supplyFixture('sup', { x: 58, y: 32 }, 'plate', { metal: 'ag', solution: 'Silver nitrate solution', runs: S3_RUNS }).fixture],
+      zones: { rail: { at: { x: 96, y: 96 }, size: { w: 184, h: 12 }, first: 'Least charge', last: 'Most charge', items: [], start: [], slots: 3 } }
+    }, { w: 192, h: 110 }),
     hints: [
       'Look at the silver mass plated and the current and time for each of the three runs.',
       'Compare the mass of silver each run put on the plate with the current and the time it used.',
@@ -248,10 +248,10 @@ export const STAGES = [
     entry: { id: 'g', label: 'Copper plated', unit: 'g' },
     table: cellTable({
       fixtures: [
-        supplyFixture('sup', { x: 52, y: 36 }, 'plate', { metal: 'cu', solution: 'Copper(II) sulfate solution', half: 'Cu²⁺ + 2 e⁻ → Cu', currents: [1, 2], times: [30, 60], counter: true }).fixture,
+        supplyFixture('sup', { x: 53, y: 37 }, 'plate', { metal: 'cu', solution: 'Copper(II) sulfate solution', half: 'Cu²⁺ + 2 e⁻ → Cu', currents: [1, 2], times: [30, 60], counter: true }).fixture,
         ref([FARADAY_LINE, ...MOLAR_LINES])
       ]
-    }, { w: 172, h: 72 }),
+    }, { w: 192, h: 116 }),
     hints: [
       'Look at the half-reaction line on the cell, the Helpful Information plate, and the prompt\'s current and time.',
       'Compare how the plated mass changes with the current and with the time across the runs.',
@@ -308,12 +308,12 @@ export const STAGES = [
     prompt: 'How many zinc–copper cells in a chain does it take to split water?',
     widget,
     table: (() => {
-      const s = supplyFixture('sup', { x: 62, y: 28 }, 'water', { cells: 3 });
+      const s = supplyFixture('sup', { x: 62, y: 29 }, 'water', { cells: 3 });
       return cellTable({
         pieces: [packPiece('p1', { x: 26, y: 68 }), packPiece('p2', { x: 62, y: 68 }), packPiece('p3', { x: 98, y: 68 })],
         fixtures: [s.fixture],
         zones: { slots: s.slots }
-      }, { w: 124, h: 90 });
+      }, { w: 196, h: 118 });
     })(),
     hints: [
       'Look at the chain\'s total voltage and the gas tubes after pressing Run.',
@@ -348,13 +348,13 @@ export const STAGES = [
     prompt: 'Which gas ($\\ce{H2}$, $\\ce{O2}$ or $\\ce{Cl2}$) collects in each of the four tubes?',
     widget,
     table: (() => {
-      const s = supplyFixture('sup', { x: 68, y: 40 }, 'compare', S7);
+      const s = supplyFixture('sup', { x: 67, y: 40 }, 'compare', S7);
       const cards = [['h1', 'H₂'], ['h2', 'H₂'], ['o1', 'O₂'], ['o2', 'O₂'], ['cl', 'Cl₂']];
       return cellTable({
-        pieces: cards.map(([id, label], i) => gasPiece(id, label, { x: 18 + i * 26, y: 96 })),
+        pieces: cards.map(([id, label], i) => gasPiece(id, label, { x: 16 + i * 25, y: 96 })),
         fixtures: [s.fixture],
         zones: { slots: s.slots }
-      }, { w: 140, h: 108 });
+      }, { w: 194, h: 116 });
     })(),
     hints: [
       'Look at the gas volume and test description under each of the four tubes after pressing Run.',
@@ -393,12 +393,12 @@ export const STAGES = [
     widget,
     entry: { id: 'i', label: 'Current', unit: 'A' },
     table: (() => {
-      const s = supplyFixture('sup', { x: 52, y: 30 }, 'weigh', { metal: S8.metal, solution: 'Nickel(II) sulfate solution', half: 'Ni²⁺ + 2 e⁻ → Ni', I: S8.I, t: S8.t });
+      const s = supplyFixture('sup', { x: 53, y: 30 }, 'weigh', { metal: S8.metal, solution: 'Nickel(II) sulfate solution', half: 'Ni²⁺ + 2 e⁻ → Ni', I: S8.I, t: S8.t });
       return cellTable({
-        pieces: [platePiece('plate-x', { x: 36, y: 74 })],
-        fixtures: [s.fixture, plaqueFixture('plate', 'Helpful Information', { x: 140, y: 24 }, [FARADAY_LINE, ...MOLAR_LINES], { w: 58 })],
+        pieces: [platePiece('plate-x', { x: 53, y: 68 })],
+        fixtures: [s.fixture, plaqueFixture('plate', 'Helpful Information', { x: 146, y: 20 }, [FARADAY_LINE, ...MOLAR_LINES], { w: 76 })],
         zones: { slots: s.slots }
-      }, { w: 172, h: 90 });
+      }, { w: 186, h: 118 });
     })(),
     hints: [
       'Look at the mass gained on the balance, the plating time, and the half-reaction line.',
@@ -443,7 +443,16 @@ export const STAGES = [
 ];
 
 /** Every stage gets its mechanism view (3D at 3D On, flat otherwise); predict stages get a lead-in. */
-attachScenes(STAGES, { compact: [2, 5], demos: {}, own: { 1: { sitesKey: 'sides', extra: { pickMap: [1, 2], siteX: [0.36, 0.64], siteLabels: ['Left', 'Right'] } } } });
+attachScenes(STAGES, {
+  skip: [2, 5], demos: {},
+  own: {
+    0: { rect: { x: 63, y: 102, w: 120, h: 42 } },
+    1: { rect: { x: 148, y: 52, w: 78, h: 40 }, sitesKey: 'sides', extra: { pickMap: [1, 2], siteX: [0.36, 0.64], siteLabels: ['Left', 'Right'] } },
+    3: { rect: { x: 53, y: 93, w: 100, h: 38 } },
+    4: { rect: { x: 62, y: 98, w: 118, h: 32 } },
+    6: { rect: { x: 146, y: 56, w: 76, h: 36 } }
+  }
+});
 
 export const DEBRIEF = {
   title: 'Electrolysis',
@@ -489,11 +498,11 @@ export const CHECKS = { S3_RUNS, S3_WANT, S4, S7, S8, TOL_G, TOL_A, RUN_SECONDS,
 
 /* The why-pass (`docs/teaching-pass/brinewire-why-audit.md`): the particle-scale cause of each stage, played beside the bench. */
 attachCloseUps(STAGES, {
-  0: () => ladderFixture('close', ORIGIN, { of: 'sup', empty: null }),
-  1: () => pairFixture('close', ORIGIN, { of: 'sup', title: 'Close-up: the two electrodes' }),
-  2: () => faceFixture('close', ORIGIN, { mode: 'plate', of: 'sup', h: 40 }),
-  3: () => faceFixture('close', ORIGIN, { mode: 'plate', of: 'sup', h: 40 }),
-  4: () => ladderFixture('close', ORIGIN, { of: 'sup' }),
-  5: () => pairFixture('close', ORIGIN, { of: 'sup', title: 'Close-up: the anodes' }),
-  6: () => faceFixture('close', ORIGIN, { mode: 'plate', of: 'sup', h: 40 })
+  0: () => ladderFixture('close', { x: 162, y: 61 }, { of: 'sup', empty: null, w: 70, h: 114 }),
+  1: () => pairFixture('close', { x: 94, y: 94 }, { of: 'sup', w: 182, h: 36, title: 'Close-up: the two electrodes' }),
+  2: () => faceFixture('close', { x: 152, y: 32 }, { mode: 'plate', of: 'sup', w: 72, h: 58 }),
+  3: () => faceFixture('close', { x: 148, y: 74 }, { mode: 'plate', of: 'sup', w: 80, h: 72 }),
+  4: () => ladderFixture('close', { x: 160, y: 58 }, { of: 'sup', w: 68, h: 110 }),
+  5: () => pairFixture('close', { x: 163, y: 54 }, { of: 'sup', w: 56, h: 100, title: 'Close-up: the anodes' }),
+  6: () => faceFixture('close', { x: 92, y: 96 }, { mode: 'plate', of: 'sup', w: 178, h: 32 })
 });

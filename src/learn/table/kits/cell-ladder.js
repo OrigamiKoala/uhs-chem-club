@@ -90,7 +90,6 @@ export function ladderRead(state, f) {
         const ran = Boolean(r.now);
         const each = cellE0('cu', 'zn');
         if (k > 0) lifts.push({ under: 'o2', over: 'h', by: Array(k).fill(each), reaches: k * each > COUPLES.o2.E0 + 1e-9, tag: `${k} cell${k > 1 ? 's' : ''}`, ran });
-        note = 'To split water, lift electrons from H₂O to H⁺.';
       }
     }
   });
@@ -103,7 +102,7 @@ function paintLadder(ctx, f, state, b) {
   const clock = b.clock || 0;
   const r = ladderRead(state, f);
   const sz = F.size(2.0, 6);
-  const box = { x: 2, y: 4.4, w: f.size.w - 4, h: f.size.h - 12 };
+  const box = { x: 2, y: 4.4, w: f.size.w - 4, h: f.size.h - 9.2 };
   windowBox(ctx, F, box.x, box.y, box.w, box.h, '#14130f');
   const Y = E => box.y + 2 + ((E - E_TOP) / (E_BOT - E_TOP)) * (box.h - 4);
   // the axis: higher electron energy at the top
@@ -111,12 +110,12 @@ function paintLadder(ctx, f, state, b) {
   ctx.strokeStyle = DIM; ctx.lineWidth = 1;
   ctx.beginPath(); ctx.moveTo(F.x(ax), F.y(box.y + box.h - 1.2)); ctx.lineTo(F.x(ax), F.y(box.y + 1.2)); ctx.stroke();
   ctx.beginPath(); ctx.moveTo(F.x(ax - 0.9), F.y(box.y + 2.4)); ctx.lineTo(F.x(ax), F.y(box.y + 1.2)); ctx.lineTo(F.x(ax + 0.9), F.y(box.y + 2.4)); ctx.stroke();
-  line(ctx, F, 'Electron energy: higher is up', box.x + 0.4, box.y - 1.8, sz, { color: TEXT, weight: 700, maxW: box.w - 0.8, alt: ['Electron energy: up', 'Energy: up'] });
+  line(ctx, F, 'Electron energy', box.x + 0.4, box.y - 1.8, sz, { color: TEXT, weight: 700, maxW: box.w - 0.8, alt: ['Energy'] });
   // the shelf names' column, as wide as the longest name at this scale
   const nameOf = sh => `${sh.label}  ${sh.E > 0 ? '+' : sh.E < 0 ? '−' : ''}${fmt(Math.abs(sh.E), 2)} V`;
   const labW = Math.max(14, ...r.shelves.map(sh => (nameOf(sh).length * F.size(1.9, 6) * 0.6) / F.len(1) + 1.2));
   const sx0 = ax + 2; const sx1 = box.x + box.w - 1.2;
-  if (!r.shelves.length) { line(ctx, F, p.empty || 'Nothing on the bench yet.', box.x + box.w / 2, box.y + box.h / 2, sz, { align: 'center', maxW: box.w - 4 }); return; }
+  if (!r.shelves.length) return;
   for (const s of r.shelves) {
     const y = Y(s.E);
     ctx.fillStyle = s.ink; ctx.fillRect(F.x(sx0 + labW), F.y(y) - Math.max(1, F.len(0.3)), F.len(sx1 - sx0 - labW), Math.max(2, F.len(0.6)));
@@ -202,7 +201,7 @@ function paintLadder(ctx, f, state, b) {
   let first = parts.join('   ');
   if (p.energy && kj) first = `${kj.n} mol e⁻, same drop: ${Math.round(kj.kJ)} kJ`;
   if (first) line(ctx, F, first, 2, foot, small, { color: E_INK, weight: 700, maxW: f.size.w - 4 });
-  line(ctx, F, r.note || 'Electrons only drop; the drop is the voltage.', 2, foot + (first ? 3.2 : 0), small, { color: DUST, maxW: f.size.w - 4, alt: r.note ? [] : ['Electrons only drop; drop = voltage.', 'Drop = voltage.'] });
+  if (r.note) line(ctx, F, r.note, 2, foot + (first ? 3.2 : 0), small, { color: DUST, maxW: f.size.w - 4 });
 }
 
 const METAL_E = (r, id) => r.shelves.find(s => s.id === id)?.E ?? 0;
@@ -214,4 +213,4 @@ export function ladderFixture(id, at, { of, w = 80, h = 50, drop = true, energy 
   return { id, kind: 'cellladder', label: title, at: { ...at }, size: { w, h }, noRun: true, dials: {}, props: { of, drop, energy, empty } };
 }
 
-addTourText({ 'cell:cellladder': { title: 'Electron ladder', dials: false, text: 'Where electrons sit in energy, and how far they drop.' } }, {});
+addTourText({ 'cell:cellladder': { title: 'Electron ladder', dials: false, text: 'Where electrons sit in energy; their drop in volts is voltage.' } }, {});

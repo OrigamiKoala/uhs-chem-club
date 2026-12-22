@@ -203,7 +203,7 @@ export function buildStarmapRoom(ship) {
   cone.position.y = 0.96 + 0.18;
 
   const PLATE_Y = 2.25;
-  const qTex = createQuestHoloTexture(0, 20, '');
+  const qTex = createQuestHoloTexture();
   ship.starmapHoloMat = new THREE.MeshBasicMaterial({
     map: qTex, transparent: true, opacity: 0.94, side: THREE.DoubleSide
   });

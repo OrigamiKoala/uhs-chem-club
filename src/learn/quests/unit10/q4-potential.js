@@ -113,10 +113,10 @@ export const STAGES = [
     prompt: 'What is the order of the four metals from lowest $E^\\circ$ to highest?',
     widget,
     table: boardTable(
-      S1_METALS.map((m, i) => electrodePiece(`e-${m}`, m, { x: 112 + (i % 2) * 34, y: 10 + Math.floor(i / 2) * 20 })),
+      S1_METALS.map((m, i) => electrodePiece(`e-${m}`, m, { x: 24 + i * 38, y: 69 })),
       {
-        w: 176, h: 108,
-        zones: { rail: { at: { x: 88, y: 98 }, size: { w: 150, h: 12 }, first: 'Lowest reading', last: 'Highest reading', items: [], start: [], slots: 4 } }
+        w: 168, h: 104,
+        zones: { rail: { at: { x: 84, y: 92 }, size: { w: 158, h: 12 }, first: 'Lowest reading', last: 'Highest reading', items: [], start: [], slots: 4 } }
       }
     ),
     hints: [
@@ -155,7 +155,7 @@ export const STAGES = [
     prompt: 'What is the voltage, in volts, of a cell made from magnesium and silver?',
     widget,
     entry: { id: 'e', label: 'Cell voltage', unit: 'V' },
-    table: boardTable([electrodePiece('e-mg', 'mg', { x: 118, y: 12 }), electrodePiece('e-ag', 'ag', { x: 118, y: 32 })], { w: 150, h: 64 }),
+    table: boardTable([electrodePiece('e-mg', 'mg', { x: 26, y: 76 }), electrodePiece('e-ag', 'ag', { x: 70, y: 76 })], { w: 166, h: 92 }),
     hints: [
       'Look at the two readings logged on the board for magnesium and silver.',
       'Compare the two readings: the cell takes its voltage from how far apart they are.',
@@ -204,7 +204,7 @@ export const STAGES = [
       const rigs = S3_CELLS.map(([id, l, r, name], i) => rigFixture(id, { x: 26 + (i % 2) * 52, y: 26 + Math.floor(i / 2) * 50 }, { left: l, right: r, title: name, markable: true }));
       const gate = { anyFixtureDial: { ids: S3_CELLS.map(([id]) => id), dial: 'mark', start: 0 } };
       for (const r of rigs) { r.props.gate = gate; r.props.gateMsg = 'Tap the lamp of each cell you predict will light first, then press "Run".'; }
-      return cellTable({ fixtures: rigs }, { w: 104, h: 104 });
+      return cellTable({ fixtures: rigs }, { w: 186, h: 104 });
     })(),
     hints: [
       'Look at which metal stands on each side of the four cells, then check each voltmeter and lamp.',
@@ -245,15 +245,13 @@ export const STAGES = [
     widget,
     table: cellTable({
       pieces: [
-        tag('st1', '$\\ce{Zn + Cu^{2+} -> Zn^{2+} + Cu}$ reads 1.10 V', { x: 40, y: 14 }),
-        tag('st2', '$\\ce{2 Zn + 2 Cu^{2+} -> 2 Zn^{2+} + 2 Cu}$ reads ?', { x: 112, y: 14 }),
-        note('same', GUESS.same, { x: 30, y: 34 }),
-        note('double', GUESS.double, { x: 80, y: 34 }),
-        note('half', GUESS.half, { x: 30, y: 54 }),
-        note('zero', GUESS.zero, { x: 80, y: 54 })
+        note('same', GUESS.same, { x: 26, y: 10 }),
+        note('double', GUESS.double, { x: 76, y: 10 }),
+        note('half', GUESS.half, { x: 26, y: 29 }),
+        note('zero', GUESS.zero, { x: 76, y: 29 })
       ],
-      zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 132, y: 44 }, size: { w: 46, h: 16 } }] }
-    }, { w: 160, h: 66 }),
+      zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 132, y: 20 }, size: { w: 46, h: 16 } }] }
+    }, { w: 160, h: 106 }),
     hints: [
       'Look at the two equations on the bench.',
       'Think about whether voltage measures energy per electron or total energy.',
@@ -282,15 +280,15 @@ export const STAGES = [
     get prompt() { return guessLine('When twice as much zinc reacts, what changes: voltage, energy released, or both?', recall(QUEST_KEY)); },
     widget,
     table: (() => {
-      const r = rigFixture('rig', { x: 40, y: 49 }, { left: 'zn', right: 'cu', energy: true, equation: true, scalable: true, w: 76 });
+      const r = rigFixture('rig', { x: 41, y: 49 }, { left: 'zn', right: 'cu', energy: true, equation: true, scalable: true, w: 76 });
       return cellTable({
         fixtures: [
           r,
-          selectorFixture('pick', 'What changes', { x: 122, y: 49 }, {
-            options: ['Voltage the same, energy doubles', 'Voltage and energy both double', 'Voltage doubles, energy the same', 'Neither changes', ' '], start: 5, w: 64, list: true
+          selectorFixture('pick', 'What changes', { x: 125, y: 21 }, {
+            options: ['Voltage the same, energy doubles', 'Voltage and energy both double', 'Voltage doubles, energy the same', 'Neither changes', ' '], start: 5, w: 84, list: true
           })
         ]
-      }, { w: 164, h: 98 });
+      }, { w: 170, h: 98 });
     })(),
     hints: [
       'Look at the voltage and energy lines logged on the cell at 1× and 2×.',
@@ -341,10 +339,10 @@ export const STAGES = [
     entry: { id: 'kj', label: 'Energy released', unit: 'kJ' },
     table: cellTable({
       fixtures: [
-        rigFixture('rig', { x: 48, y: 42 }, { left: S6.anode, right: S6.cathode, equation: true, w: 70, title: 'Magnesium with copper' }),
-        plaqueFixture('plate', 'Helpful Information', { x: 126, y: 42 }, ['1 mol $\\ce{e-}$ carries 96,485 C', '1 V = 1 J per coulomb'], { w: 52 })
+        rigFixture('rig', { x: 38, y: 44 }, { left: S6.anode, right: S6.cathode, equation: true, w: 70, title: 'Magnesium with copper' }),
+        plaqueFixture('plate', 'Helpful Information', { x: 116, y: 16 }, ['1 mol $\\ce{e-}$ carries 96,485 C', '1 V = 1 J per coulomb'], { w: 74 })
       ]
-    }, { w: 164, h: 84 }),
+    }, { w: 156, h: 88 }),
     hints: [
       'Look at the cell\'s voltage after pressing Run, the balanced equation, and the Helpful Information plate.',
       'Read the voltage on the meter and note $n = 2$ from the equation.',
@@ -411,10 +409,10 @@ export const STAGES = [
     entry: { id: 'logk', label: '$\\log K$', unit: '' },
     table: cellTable({
       fixtures: [
-        rigFixture('rig', { x: 48, y: 42 }, { left: S7.anode, right: S7.cathode, equation: true, w: 70, title: 'Zinc with silver' }),
-        plaqueFixture('plate', 'Helpful Information', { x: 126, y: 42 }, ['$\\log K = \\frac{n E^\\circ}{0.0592}$'], { w: 52 })
+        rigFixture('rig', { x: 38, y: 44 }, { left: S7.anode, right: S7.cathode, equation: true, w: 70, title: 'Zinc with silver' }),
+        plaqueFixture('plate', 'Helpful Information', { x: 116, y: 16 }, ['$\\log K = \\frac{n E^\\circ}{0.0592}$'], { w: 74 })
       ]
-    }, { w: 164, h: 84 }),
+    }, { w: 156, h: 88 }),
     hints: [
       'Look at the cell\'s voltage after pressing Run, the balanced equation, and the Helpful Information plate.',
       'Compare the charges on the ions in the printed equation to see how many electrons it moves.',
@@ -454,7 +452,13 @@ export const STAGES = [
 ];
 
 /** Every stage gets its mechanism view (3D at 3D On, flat otherwise); predict stages get a lead-in. */
-attachScenes(STAGES, { compact: [1, 2], skip: [0], demos: { 3: 'running' } });
+attachScenes(STAGES, {
+  skip: [0, 1, 2, 4, 5], demos: { 3: 'running' },
+  own: {
+    3: { rect: { x: 80, y: 72, w: 154, h: 60 } },
+    6: { rect: { x: 116, y: 58, w: 74, h: 52 } }
+  }
+});
 
 /** The zinc–copper cell at a setting, from the rig's own planner (stage 5 reward). */
 function rigAtZnCu(scale) {
@@ -507,9 +511,9 @@ export const CHECKS = { S1_METALS, S1_WANT, S3_CELLS, S6, S7, TOL_V, GUESS };
 
 /* The why-pass (`docs/teaching-pass/brinewire-why-audit.md`): the particle-scale cause of each stage, played beside the bench. */
 attachCloseUps(STAGES, {
-  0: () => ladderFixture('close', ORIGIN, { of: 'board' }),
-  1: () => ladderFixture('close', ORIGIN, { of: 'board', drop: false, w: 40, h: 58 }),
-  2: () => ladderFixture('close', ORIGIN, { of: ['ra', 'rb', 'rc', 'rd'] }),
-  4: () => ladderFixture('close', ORIGIN, { of: 'rig', energy: true }),
-  5: () => ladderFixture('close', ORIGIN, { of: 'rig' })
+  0: () => ladderFixture('close', { x: 131, y: 31 }, { of: 'board', w: 68, h: 56 }),
+  1: () => ladderFixture('close', { x: 130, y: 44 }, { of: 'board', drop: false, w: 64, h: 82 }),
+  2: () => ladderFixture('close', { x: 145, y: 50 }, { of: ['ra', 'rb', 'rc', 'rd'], w: 74, h: 96 }),
+  4: () => ladderFixture('close', { x: 124, y: 67 }, { of: 'rig', energy: true, w: 82, h: 48 }),
+  5: () => ladderFixture('close', { x: 115, y: 56 }, { of: 'rig', w: 72, h: 48 })
 });

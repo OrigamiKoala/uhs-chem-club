@@ -11,6 +11,8 @@
  */
 
 import { tierAtLeast } from '../three/tier.js';
+import { getQuest } from './curriculum.js';
+import { benchFor } from './chamber/stations.js';
 import tallowData from '../three/world-data/tallow.json' with { type: 'json' };
 import ligarData from '../three/world-data/ligar.json' with { type: 'json' };
 import lanternfallData from '../three/world-data/lanternfall.json' with { type: 'json' };
@@ -267,8 +269,11 @@ const WORLDS_3D = {
     enter(stage, siteId = null, playerPos = null, lookAtPos = null) {
       stage.enterThornmereScene(siteId, playerPos, lookAtPos);
     },
+    /** The station for a key (`s1-basics@3`), or for a site's plain id the station its next section is worked at. */
     siteForQuest(questId) {
-      return thornmereData.sites.find(s => s.questId === questId) || null;
+      const at = key => thornmereData.sites.find(s => s.questId === key) || null;
+      const quest = getQuest('unit13', questId);
+      return at(questId) || (quest?.sections ? at(benchFor(quest)) : null);
     },
     syncProgress(stage, isComplete) {
       for (const site of thornmereData.sites) {

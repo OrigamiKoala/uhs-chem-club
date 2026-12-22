@@ -67,22 +67,22 @@ export const STAGES = [
     widget,
     table: rateTable({
       pieces: [
-        stmt('shortcut', 'It lowers the energy hill', { x: 114, y: 10 }),
-        stmt('usedUp', 'It adds energy to the reactants', { x: 114, y: 24 }),
-        stmt('warms', 'It lowers the product energy', { x: 114, y: 38 })
+        stmt('shortcut', 'It lowers the energy hill', { x: 20, y: 75 }),
+        stmt('usedUp', 'It adds energy to the reactants', { x: 56, y: 75 }),
+        stmt('warms', 'It lowers the product energy', { x: 92, y: 75 })
       ],
       fixtures: [
-        rateLeadFixture('lead', { x: 44, y: 28 }, {
+        rateLeadFixture('lead', { x: 74, y: 35 }, {
           scene: 'catalyst',
           title: '',
-          w: 74,
-          h: 40
+          w: 120,
+          h: 64
         })
       ],
       zones: {
-        slots: [{ id: 'ans', label: 'My prediction', at: { x: 114, y: 52 }, size: { w: 46, h: 12 } }]
+        slots: [{ id: 'ans', label: 'My prediction', at: { x: 129, y: 75 }, size: { w: 34, h: 10 } }]
       }
-    }),
+    }, { w: 148, h: 88, recorder: { at: { x: 4, y: 85.5 }, size: { w: 5, h: 3.4 } } }),
     hints: [
       'Compare the two vessels; the large yellow balls are the dust.',
       'Count the dust grains: product forms faster, yet the dust is still all there.',
@@ -113,12 +113,12 @@ export const STAGES = [
     widget,
     table: rateTable({
       pieces: [
-        stmt('unchanged', 'Unchanged', { x: 18, y: 57 }),
-        stmt('usedUp', 'Used up', { x: 56, y: 57 }),
-        stmt('doubled', 'Doubled', { x: 94, y: 57 })
+        stmt('unchanged', 'Unchanged', { x: 20, y: 75 }),
+        stmt('usedUp', 'Used up', { x: 56, y: 75 }),
+        stmt('doubled', 'Doubled', { x: 92, y: 75 })
       ],
       fixtures: [
-        kvesselFixture('v1', { x: 38, y: 27 }, {
+        kvesselFixture('v1', { x: 40, y: 35 }, {
           title: 'No catalyst',
           order: 1,
           k: 0.03,
@@ -126,10 +126,10 @@ export const STAGES = [
           tMax: 40,
           showCounts: true,
           catalystCount: 0,
-          w: 70,
-          h: 40
+          w: 66,
+          h: 64
         }),
-        kvesselFixture('v2', { x: 112, y: 27 }, {
+        kvesselFixture('v2', { x: 108, y: 35 }, {
           title: 'With catalyst',
           order: 1,
           k: 0.12,
@@ -137,15 +137,15 @@ export const STAGES = [
           tMax: 40,
           showCounts: true,
           catalystCount: 6,
-          w: 70,
-          h: 40
+          w: 66,
+          h: 64
         })
       ],
       zones: {
         // The cards and the slot are hidden behind the choice bar; they sit under the vessels so nothing overlaps.
-        slots: [{ id: 'ans', label: 'Answer', at: { x: 128, y: 57 }, size: { w: 26, h: 10 } }]
+        slots: [{ id: 'ans', label: 'Answer', at: { x: 129, y: 75 }, size: { w: 34, h: 10 } }]
       }
-    }),
+    }, { w: 148, h: 88, recorder: { at: { x: 4, y: 85.5 }, size: { w: 5, h: 3.4 } } }),
     hints: [
       'Watch the large yellow catalyst particles in the "With catalyst" vessel while it runs.',
       'Compare the Catalyst count before you press "Run" and after the run ends.',
@@ -182,8 +182,8 @@ export const STAGES = [
     widget,
     table: rateTable({
       fixtures: [
-        kprofileFixture('prof', { x: 75, y: 28 }, {
-          title: 'Uncatalyzed vs catalyzed',
+        kprofileFixture('prof', { x: 58, y: 34 }, {
+          title: '',
           reactants: 40,
           ts: 110,
           catTs: 70,
@@ -195,11 +195,11 @@ export const STAGES = [
             { id: 'cat', label: 'Activation barrier', x0: 0.30, x1: 0.66 },
             { id: 'end', label: 'Products level', x0: 0.72, x1: 1.0 }
           ],
-          w: 104,
-          h: 44
+          w: 108,
+          h: 62
         })
       ]
-    }),
+    }, { w: 116, h: 70 }),
     hints: [
       'Compare the solid curve with the dashed catalyzed curve.',
       'Check the reactant level, the product level, and the peak height on both curves.',
@@ -243,22 +243,22 @@ export const STAGES = [
     widget,
     table: rateTable({
       pieces: [
-        stmt('Cl', '$\\ce{Cl}$', { x: 118, y: 14 }),
-        stmt('ClO', '$\\ce{ClO}$', { x: 118, y: 28 }),
-        stmt('O3', '$\\ce{O3}$', { x: 118, y: 42 })
+        stmt('Cl', '$\\ce{Cl}$', { x: 20, y: 77 }),
+        stmt('ClO', '$\\ce{ClO}$', { x: 56, y: 77 }),
+        stmt('O3', '$\\ce{O3}$', { x: 92, y: 77 })
       ],
       fixtures: [
         // The two steps are listed on the viewer, lit in turn as they play; the plate holds only what they add up to.
-        plaqueFixture('mech', 'Overall reaction', { x: 48, y: 20 }, [
+        plaqueFixture('mech', 'Overall reaction', { x: 74, y: 10 }, [
           '$\\ce{O3 + O -> 2 O2}$'
-        ], { w: 88 }),
+        ], { w: 120 }),
         // The two steps played as collisions, atom by atom (`rate-steps.js`): which species exist, and when.
-        stepsFixture('viewer', { x: 48, y: 52 }, { mech: 'clo3', w: 88, h: 46 })
+        stepsFixture('viewer', { x: 74, y: 44 }, { mech: 'clo3', w: 120, h: 50 })
       ],
       zones: {
-        slots: [{ id: 'ans', label: 'Answer', at: { x: 118, y: 60 }, size: { w: 46, h: 12 } }]
+        slots: [{ id: 'ans', label: 'Answer', at: { x: 129, y: 77 }, size: { w: 34, h: 10 } }]
       }
-    }, { w: 148, h: 80 }),
+    }, { w: 148, h: 90, recorder: { at: { x: 4, y: 87.5 }, size: { w: 5, h: 3.4 } } }),
     hints: [
       'Check which species each step uses up and which it produces.',
       'A catalyst goes in during Step 1 and comes back out in Step 2.',
@@ -290,19 +290,19 @@ export const STAGES = [
     widget,
     table: rateTable({
       fixtures: [
-        collviewFixture('view', { x: 75, y: 28 }, {
-          title: 'Solid catalyst',
+        collviewFixture('view', { x: 58, y: 34 }, {
+          title: '',
           mode: 'surface',
           tapZones: [
             { id: 'gas', label: 'Gas above', y0: 0.0, y1: 0.44 },
             { id: 'surf', label: 'Top layer of solid', y0: 0.45, y1: 0.72 },
             { id: 'bulk', label: 'Deep inside solid', y0: 0.73, y1: 1.0 }
           ],
-          w: 96,
-          h: 46
+          w: 108,
+          h: 62
         })
       ]
-    }),
+    }, { w: 116, h: 70 }),
     hints: [
       'Press "Play" and follow the gas molecule from start to end.',
       'Notice where the molecule is when its two atoms start to pull apart.',

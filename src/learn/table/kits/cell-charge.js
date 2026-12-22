@@ -129,7 +129,7 @@ function paintCharge(ctx, f, state, b) {
     line(ctx, F, bridged ? 'Salt tube' : r.link === 'rod' ? 'Glass rod' : 'Second wire', (bx0 + bx1) / 2, by - 3.6, F.size(1.8, 6), { color: DUST, align: 'center' });
   }
   void clamp; void wander; void sides;
-  const msg = !r.ran ? 'Run the cell to watch the ions.' : stuck ? 'Electrons stopped.' : '';
+  const msg = stuck ? 'Electrons stopped.' : '';
   if (msg) line(ctx, F, msg, f.size.w / 2, top + bh + 5.2, F.size(1.9, 6), { color: stuck ? E_INK : DUST, align: 'center', weight: 700 });
   void DIM;
 }
@@ -141,4 +141,4 @@ export function chargeFixture(id, at, { of, w = 84, h = 40, title = 'Close-up: c
   return { id, kind: 'cellcharge', label: title, at: { ...at }, size: { w, h }, noRun: true, dials: {}, props: { of } };
 }
 
-addTourText({ 'cell:cellcharge': { title: 'Close-up', dials: false, text: 'Every ion in the two beakers, with its charge.' } }, {});
+addTourText({ 'cell:cellcharge': { title: 'Close-up', dials: false, text: 'Every ion in both beakers with its charge; press Run to watch.' } }, {});

@@ -411,7 +411,7 @@ export const SPECIES = {
 
   'the coil': {
     name: 'The Coil',
-    counter: 'Trial missed: the reading does not match what the sorting magnet shows.',
+    counter: 'Trial missed: the Coil holds its field.',
     knockback: 'Knocked back. The Coil hums louder, but your bench readings remain.',
     hit: 'The Coil\'s field drops as another complex is accounted for.',
     lines: {

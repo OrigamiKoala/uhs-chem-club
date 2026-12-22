@@ -166,8 +166,11 @@ export async function buildLiveDemo(table, step) {
   const steps = [];
   let at = 0.85;
 
+  // A kit may keep some pieces out of its demos (`kit.tourKeepsOut`, kinds): a sample whose reading answers the stage (Lodestone's vials:
+  // the magnet's pull, the dark band) is never loaded and measured by the Tour, only pointed at.
+  const keptOut = new Set(kit?.tourKeepsOut || []);
   const findDraggable = (accepts) => Object.values(table.pieces || {}).find(p =>
-    !p.hidden && !p.fixed && !p.props?.scratch && (!accepts || accepts.includes(p.kind))
+    !p.hidden && !p.fixed && !p.props?.scratch && !keptOut.has(p.kind) && (!accepts || accepts.includes(p.kind))
   );
 
   if (step.fx && table.fixtures?.[step.fx]) {
@@ -295,7 +298,13 @@ export async function buildLiveDemo(table, step) {
       at += 1.5;
     }
   } else if (step.pc && table.pieces?.[step.pc]) {
-    const p = table.pieces[step.pc];
+    let p = table.pieces[step.pc];
+    if (keptOut.has(p.kind)) return null;
+    if (p.fixed && !p.props?.markable) {
+      const alt = Object.values(table.pieces || {}).find(q => !q.hidden && !q.fixed && !q.props?.scratch && q.kind === p.kind && !keptOut.has(q.kind));
+      if (!alt) return null;
+      p = alt;
+    }
     if (p.kind === 'tag') {
       const tray = Object.values(table.zones?.trays || {}).find(z => `tray:${z.id}` !== p.zone && (!z.accepts || z.accepts.includes(p.kind)));
       if (tray) {

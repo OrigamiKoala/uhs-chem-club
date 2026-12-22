@@ -8,6 +8,7 @@
 
 import { PLATE_COLORS } from '../../engine/plates.js';
 import { registerFixture, shapesOff } from './rate-registry.js';
+import { printsTitle } from '../layout.js';
 import { say, frameOf } from './matter-draw.js';
 
 const DIM = PLATE_COLORS.dim;
@@ -129,7 +130,8 @@ const CLOSE_W = 22;
 
 function profileGeom(f) {
   const p = f.props;
-  const gy = 7.2; // no visible dial row: the progress ball is dragged on the curve
+  const hasTop = printsTitle(f, { own: true }) || (!p.noProgress && Boolean(f.dials?.progress));
+  const gy = hasTop ? 7.2 : 3.8; // no visible dial row: the progress ball is dragged on the curve
   const gx = 12;
   const gw = f.size.w - 16 - (hasCloseUp(f) ? CLOSE_W + 3 : 0);
   const gh = Math.max(10, f.size.h - gy - 5.2);
@@ -140,7 +142,9 @@ function paintKprofile(ctx, f, state, b) {
   const F = frameOf(b);
   const p = f.props;
   const { gx, gy, gw, gh, cx, cw } = profileGeom(f);
-  say(ctx, p.title, F.x(2), F.y(2.6), F.size(2.2, 5.6), { color: TEXT, weight: 700, maxW: F.len(f.size.w * 0.62) });
+  if (printsTitle(f, { own: true })) {
+    say(ctx, p.title, F.x(2), F.y(2.6), F.size(2.2, 5.6), { color: TEXT, weight: 700, maxW: F.len(f.size.w * 0.62) });
+  }
 
   const hasBall = !p.noProgress && Boolean(f.dials.progress);
   const uBall = (f.dials.progress?.value ?? 0) / 100;
@@ -376,7 +380,6 @@ function paintCloseUp(ctx, F, b, p, u, x0, y0, w, h) {
     }
     if (rows.length > 1) say(ctx, cat ? 'On catalyst' : 'No catalyst', F.x(x0 + 1), F.y(y0 + k * rh + 2.2 + (k ? 0.4 : 0)), F.size(1.5, 4.2), { color: DIM, maxW: F.len(w - 2) });
   });
-  say(ctx, 'At this point', F.x(x0 + w / 2), F.y(y0 + h + 2.8), F.size(1.6, 4.4), { align: 'center', color: TEXT });
 }
 
 function kprofileTapZones(f) {

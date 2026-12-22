@@ -14,19 +14,17 @@ import './heat-tour.js';
 const FIXTURES = {
   'ph:phflask': {
     title: 'Flask', dials: false,
-    text: 'Each flask shows 200 particles. Drag the meter onto a flask to read its pH.'
+    text: 'The window shows a few of the particles dissolved in this flask.'
   },
   'ph:phrig': {
     title: 'Expression board', dials: false,
-    text: 'Cards on the same side of the line multiply; top is divided by bottom.'
+    text: 'Drag values onto the top or bottom to form an expression.'
   }
 };
 
 const PIECES = {
-  phmeter: ['pH meter', 'Drag onto a flask to read its pH.'],
-  phtile: ['Cards', 'Drag a card into a slot on the board.'],
-  'ph:tag': ['Name cards', 'Drag a card to its place.'],
-  'ph:note': ['Cards', 'Drag a card to its place.']
+  phmeter: ['pH meter', 'Drag the meter into the seat under a flask to read its pH.'],
+  // Cards get no step: dragging a card into a slot is taught in the first world, and a single pick is made from the choice bar.
 };
 
 addTourText(FIXTURES, PIECES);

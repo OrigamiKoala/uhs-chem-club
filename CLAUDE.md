@@ -11,14 +11,14 @@ Avalon is an interactive chemistry learning game and molecular simulator for mid
 - `docs/teaching-pass/README.md` & `PROGRESS.md` — Teaching pass standard and status.
 - `.agents/skills/quest-builder/SKILL.md` — Side quest (Contract) builder (`docs/quests/`).
 - `.agents/skills/playtest-review/SKILL.md` — Browser playtest audit workflow (`docs/feedback*.md`).
-- `docs/prompts/bench-cleanup-world.md` — Per-world brief for stripping filler text and re-laying out benches.
+- `docs/prompts/` — Briefs for a fresh agent: one Thornmere site (`thornmere-site.md`), its map and ATV (`thornmere-map-atv.md`), and stripping filler text from a world's benches (`bench-cleanup-world.md`).
 - `docs/story/bible.md` & `docs/archive/2026-12-13/AP-coverage-audit.md` — Lore and AP Chemistry alignment.
 
 ## Codebase Map
 
 - `src/main.js` — App bootstrapper (stage, HUD, hash router).
 - `src/learn/` — Learn track: `curriculum.js`, quests, tabletop engine (`engine/`, `table/`, `table/kits/`), glossary (`glossary/`), and practice banks (`bank/`).
-- `src/quest3d/` — Charge Gardens chamber (Quest 1 / competition campaign).
+- `src/learn/chamber/` & `src/learn/sites/` — The chamber (molecules worked by hand: arrows, picks, ranks) and Thornmere's sites, one folder each (`_template/` shows every stage kind). Plan: `docs/plans/thornmere-mega-world.md`.
 - `src/three/` — Persistent WebGL stage (`stage.js`), 3D worlds, NPC runtime (`npc/`), and mystery intros (`mystery/`).
 - `src/npc/` — Pure NPC crew data, sim, talk, and world intro/symptom definitions.
 - `src/story/` — Fifth Guild mystery data (`saga.js`, `quest-story.js`, `lore.js`, `story-modal.js`).
@@ -45,11 +45,11 @@ Full rules in `PRODUCT.md`. Non-negotiables:
 - **3D & performance:** No physical overlaps (`tools/lib/overlap.mjs`, 0.06 m tolerance). Never lock pointer. Clustered lighting (`ClusteredLighting`, `src/three/lamp-pool.js`) on the desktop WebGPU tier (`tierAtLeast("T4") && isWebGPUTier(renderer)`); fixed pooled `PointLight`s only on WebGL 2 and phones. Merge static props; keep shadows resting when idle (`shadow-pace.js`); no `backdrop-filter` over live canvas; DPR capped 1.5; warm worlds/crews before first frame.
 - **First load:** worlds and screens load on demand (`stage.loadWorld`, `WORLD_MODULES`; router `screen()`); only the star map and voyage HUD ship in the first script. `verify:split` holds it. Measure with `node tools/perf-load.mjs --build`.
 - **WebGPU smoothness:** No frame waits for a shader: the stage renderer goes through `installSmoothDraws` (`gpu/renderer.js`) and new scenes are pre-built with `warmCompile`. TRAA + GTAO stay on at desktop WebGPU; make them cheaper, never switch them off. Only the stage owns a WebGPU device (viewers use `createRendererNow`). `verify:shaders` holds all three.
-- **UI lifecycle:** `mountConsole` must be the final statement in Charge Gardens stage render.
+- **Chamber sites:** a stage names its molecules in SMILES and everything else is worked out from them; never script a product or a shape. Most stages are practice: each idea is worked at least three times on different molecules, never the same one twice. Big names (enolate, carbocation, ketone) are taught, up to three a section (`BIG_NAMES`); single molecules are drawn and rarely named (`tools/lib/site-rules.mjs`). `verify:chamber` plays every stage, `verify:sites` opens and saves a site.
 
 ## Keeping the 3D Off pixel game in step
 
-At 3D Off the ship, star map, Learn worlds and Erebus ring are a pixel game (`src/pixel/`, details in `docs/engineering/engine-and-worlds.md`). Its maps are baked from the 3D code, so **every change to the 3D game must be carried over in the same change**:
+At 3D Off the ship, star map, and Learn worlds are a pixel game (Erebus has a map too, unused while no side quest is open) (`src/pixel/`, details in `docs/engineering/engine-and-worlds.md`). Its maps are baked from the 3D code, so **every change to the 3D game must be carried over in the same change**:
 
 - **Any edit to a world, the ship or Erebus under `src/three/`** (layout, props, terrain, materials, `world-data/*.json`, a bench's position): re-bake with `node tools/gen-pixel-maps.mjs <key>` (all places: no key; `--png` writes previews to `tools/pixel-previews/` to look at). Keys are in `src/pixel/places.js`. Commit the changed `src/pixel/maps/*.json`.
 - **Walking speed:** the 3D walk (`fps-controls.js`) and the pixel walks (`ship-deck.js`, `world-walk.js`) move together; `verify:pixel` holds their floors.

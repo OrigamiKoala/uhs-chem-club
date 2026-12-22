@@ -59,10 +59,11 @@ export async function checkVerdigrisQ4({ ok, fail }) {
     paintScene('race-pairs', ctx, 960, 540, tt, 0);
     return out;
   };
-  const b1 = grab(0.26); const b2 = grab(0.52);
-  holds(b1.includes('0 of 100 reached the base') && b1.includes('100 of 100 reached the base'), 'story beat 1 does not draw 0 and 100 of 100');
-  holds(b2.includes('96 of 100 reached the base') && b2.includes('4 of 100 reached the base'), 'story beat 2 does not draw 96 and 4 of 100');
-  holds(/all 100/.test(st.beats[0].say) && /96 of 100/.test(st.beats[1].say) && /only 4/.test(st.beats[1].say), 'a line of Vess quotes a number the scene does not draw');
-  ok('q4-structure story: the counts Vess quotes are the counts the scene draws');
+  // Each slide draws the acids its line is about, and only those (the picture once ran a slide ahead of the words).
+  const slides = [[0.2, ['F', 'Cl', 'Br']], [0.45, ['C', 'N', 'O', 'F']], [0.7, ['Cl', 'O']], [0.9, ['C', 'O', 'H']]];
+  slides.forEach(([tt, want], i) => { const got = grab(tt); for (const a of want) holds(got.includes(a), `story slide ${i + 1} does not draw a ${a} atom`); });
+  holds(!grab(0.7).includes('Br') && !grab(0.9).includes('Cl'), 'a story slide draws an acid its line does not name');
+  holds(st.beats.length === 4, 'the story does not have one slide per reason');
+  ok('q4-structure story: each slide draws the acids its line names');
   return bad;
 }

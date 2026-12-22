@@ -357,7 +357,7 @@ function paintGCard(ctx, p, state, o) {
     return;
   }
   say(ctx, p.label, box.x0 + 1.3 * sc, box.y0 + 1.9 * sc, Math.max(5.8, 1.8 * sc), { weight: 700, maxW: box.w - 2 * sc });
-  const px = box.x0 + 2 * sc; const py = box.y0 + 4.2 * sc; const pw = box.w - 4 * sc; const ph = box.h - 7.2 * sc;
+  const px = box.x0 + 2 * sc; const py = box.y0 + 4.2 * sc; const pw = box.w - 4 * sc; const ph = box.h - 5.6 * sc;
   const dG = T => dH - (T * dS) / 1000;
   const lo = Math.min(dG(Tmin), dG(Tmax), 0); const hi = Math.max(dG(Tmin), dG(Tmax), 0);
   const span = Math.max(1e-6, hi - lo);
@@ -374,7 +374,6 @@ function paintGCard(ctx, p, state, o) {
   }
   ctx.strokeStyle = PHOS; ctx.lineWidth = Math.max(1.3, sc * 0.3);
   ctx.beginPath(); ctx.moveTo(X(Tmin), Y(dG(Tmin))); ctx.lineTo(X(Tmax), Y(dG(Tmax))); ctx.stroke(); ctx.lineWidth = 1;
-  say(ctx, 'ΔG against T', box.x0 + box.w / 2, box.y0 + box.h - 1.6 * sc, Math.max(5.5, 1.5 * sc), { align: 'center', color: DUST });
   // A ball runs along the line from cold to hot and back: it is green where it is below zero (the change runs by itself) and orange above.
   if (o.clock > 0) {
     const t = o.clock * 0.18 + p.id.length * 0.13;
@@ -662,8 +661,7 @@ function paintStack(ctx, f, state, b) {
     ctx.strokeStyle = DIM;
     ctx.beginPath(); ctx.moveTo(F.x(2), F.y(13.6)); ctx.lineTo(F.x(f.size.w - (p.ladder ? 16 : 2)), F.y(13.6)); ctx.stroke();
   }
-  if (r.empty) say(ctx, 'nothing stacked', F.x(2), F.y(sumY), size, { color: DIM, maxW });
-  else {
+  if (!r.empty) {
     const sumCol = p.neutralSum ? PLATE_COLORS.text : PHOS;
     line(fmtSide(r.lhs) || '—', fmtSide(r.rhs) || '—', sumY, { color: sumCol, weight: 700 });
   }
@@ -1063,7 +1061,10 @@ function paintPlaque(ctx, f, state, b) {
   const F = frameOf(b);
   const bars = f.props.bars;
   const textW = bars ? f.size.w * 0.56 : f.size.w - 4;
-  (f.props.lines || []).forEach((line, i) => say(ctx, line, F.x(2.2), F.y(8.4 + i * 3.8), F.size(2.7, 6.5), { color: DUST, maxW: F.len(textW) }));
+  const lines = f.props.lines || [];
+  const step = 3.8;
+  const y0 = f.props.hideLabel ? Math.max(4.8, (f.size.h - (lines.length - 1) * step) / 2) : 8.4;
+  lines.forEach((line, i) => say(ctx, line, F.x(2.2), F.y(y0 + i * step), F.size(2.7, 6.5), { color: DUST, maxW: F.len(textW) }));
   if (bars) {
     const TdS = (bars.T * bars.dS) / 1000;
     drawCompBars(ctx, F, b, f.size.w * 0.6, 7.5, f.size.w * 0.36, f.size.h - 12, bars.dH, TdS);

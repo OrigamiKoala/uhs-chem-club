@@ -124,6 +124,9 @@ const K_READABLE = 0.75;
  * 'scene'): the close-up draws the same vessel's particles and, in addition, the cause, so nothing is lost.
  */
 export function withClose(table, fx) {
+  if (fx.at && (fx.at.x !== 0 || fx.at.y !== 0)) {
+    return { ...table, fixtures: [...(table.fixtures || []), fx] };
+  }
   let best = place(table, fx);
   // a model with dials is answered on, so it stays
   const scene = (table.fixtures || []).find(f => f.kind === 'cellscene' && f.id === 'scene' && !Object.keys(f.dials || {}).length);

@@ -14,6 +14,8 @@
  *   6. No element is rebuilt from its own textContent (that flattens rendered formulas), and the sentence clamp keeps
  *      `$...$` whole.
  *   7. Learn screens show content fields (titles, lines, labels, terms) through renderMath, never esc().
+ *   8. No reward card is over 40 words, and the frame prints rewards and briefings whole (a sentence clamp once hid the last
+ *      sentence of five reward cards without a word to anyone).
  */
 
 import fs from 'node:fs';
@@ -183,6 +185,27 @@ for (const rel of ['src/learn/engine/frame.js', 'src/learn/engine/stagerunner.js
       if (exempt.has(m[1])) continue;
       if (/[\w-]+="[^"<>]*$/.test(src.slice(Math.max(0, m.index - 60), m.index))) continue;
       fail(`${rel}:${src.slice(0, m.index).split('\n').length}: ${m[0]} prints LaTeX raw; use renderMath (or stripMath inside an attribute)`);
+    }
+  }
+}
+
+// 8. Rewards and briefings are printed whole, and rewards are short because they are written short.
+{
+  const frameSrc = fs.readFileSync(path.join(root, 'src/learn/engine/frame.js'), 'utf8');
+  if (/clampSentences\((?:reward|st)\./.test(frameSrc)) fail('src/learn/engine/frame.js: a reward or briefing is cut to a number of sentences; print it whole');
+  const noop = () => {};
+  const kept = new Map();
+  globalThis.localStorage ??= { getItem: k => kept.get(k) ?? null, setItem: (k, v) => kept.set(k, String(v)), removeItem: k => kept.delete(k) };
+  globalThis.window ??= { addEventListener: noop, removeEventListener: noop, matchMedia: () => ({ matches: false, addEventListener: noop }), location: { hash: '' }, devicePixelRatio: 1 };
+  const questDir = path.join(root, 'src/learn/quests');
+  const plainWords = s => String(s).replace(/\$[^$]+\$/g, 'x').trim().split(/\s+/).length;
+  for (const unit of fs.readdirSync(questDir).filter(d => /^unit\d+$/.test(d))) {
+    for (const f of fs.readdirSync(path.join(questDir, unit)).filter(f => f.endsWith('.js'))) {
+      const { STAGES = [] } = await import(path.join(questDir, unit, f));
+      STAGES.forEach((st, i) => {
+        const n = plainWords(st.reward?.body || '');
+        if (n > 40) fail(`${unit}/${f} stage ${i + 1}: the reward is ${n} words (40 at most)`);
+      });
     }
   }
 }

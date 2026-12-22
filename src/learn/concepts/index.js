@@ -18,13 +18,12 @@ import { SCENES_LIGHT } from './scenes-light.js';
 import { SCENES_ENERGY } from './scenes-energy.js';
 import { SCENES_REACT } from './scenes-react.js';
 import { SCENES_PHYSICAL } from './scenes-physical.js';
-import { SCENES_ORGANIC } from './scenes-organic.js';
 
 export const LOGICAL_W = 640;
 export const LOGICAL_H = 360;
 
 /** id -> { dur: seconds of motion before the hold, alt: one plain sentence saying what the picture shows, paint(ctx, p, clock) }. */
-export const CONCEPTS = { ...SCENES_MATTER, ...SCENES_LIGHT, ...SCENES_ENERGY, ...SCENES_REACT, ...SCENES_PHYSICAL, ...SCENES_ORGANIC };
+export const CONCEPTS = { ...SCENES_MATTER, ...SCENES_LIGHT, ...SCENES_ENERGY, ...SCENES_REACT, ...SCENES_PHYSICAL };
 
 export const hasConcept = id => typeof id === 'string' && Object.prototype.hasOwnProperty.call(CONCEPTS, id);
 

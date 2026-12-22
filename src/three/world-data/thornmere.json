@@ -131,7 +131,7 @@
   "sites": [
     {
       "id": "site-1",
-      "questId": "q1-chains",
+      "questId": "s1-basics@1",
       "stage": 1,
       "pos": [
         -38.71,
@@ -153,10 +153,10 @@
         1.6,
         41.03
       ],
-      "label": "Bench 1 - Alkanes",
+      "label": "Station 1 - Bonds",
       "structure": "tapped-stump",
       "mound": "M1",
-      "built": true,
+      "built": false,
       "route": [
         [
           0,
@@ -187,7 +187,7 @@
     },
     {
       "id": "site-2",
-      "questId": "q2-unsat",
+      "questId": "s1-basics@2",
       "stage": 2,
       "pos": [
         0.85,
@@ -209,10 +209,10 @@
         1.6,
         14.33
       ],
-      "label": "Bench 2 - Double Bonds",
+      "label": "Station 2 - Skeletons",
       "structure": "tar-still",
       "mound": "M2",
-      "built": true,
+      "built": false,
       "route": [
         [
           0,
@@ -267,7 +267,7 @@
     },
     {
       "id": "site-3",
-      "questId": "q3-isomers",
+      "questId": "s1-basics@3",
       "stage": 3,
       "pos": [
         42.93,
@@ -289,10 +289,10 @@
         1.6,
         16.45
       ],
-      "label": "Bench 3 - Isomers",
+      "label": "Station 3 - Shapes",
       "structure": "mirror-vault",
       "mound": "M3",
-      "built": true,
+      "built": false,
       "route": [
         [
           0,
@@ -383,7 +383,7 @@
     },
     {
       "id": "site-4",
-      "questId": "q4-groups",
+      "questId": "s1-basics@4",
       "stage": 4,
       "pos": [
         -34.77,
@@ -405,10 +405,10 @@
         1.6,
         -12.08
       ],
-      "label": "Bench 4 - Functional Groups",
+      "label": "Station 4 - Polarity",
       "structure": "wood-acid-pit",
       "mound": "M4",
-      "built": true,
+      "built": false,
       "route": [
         [
           0,
@@ -487,7 +487,7 @@
     },
     {
       "id": "site-5",
-      "questId": "q5-reactions",
+      "questId": "s1-basics@5",
       "stage": 5,
       "pos": [
         4.87,
@@ -509,10 +509,10 @@
         1.6,
         -36.18
       ],
-      "label": "Bench 5 - Organic Reactions",
+      "label": "Station 5 - Resonance",
       "structure": "fallen-trunk",
       "mound": "M5",
-      "built": true,
+      "built": false,
       "route": [
         [
           0,
@@ -615,7 +615,7 @@
     },
     {
       "id": "site-6",
-      "questId": "q6-polymers",
+      "questId": "s1-basics@6",
       "stage": 6,
       "pos": [
         -42.93,
@@ -637,10 +637,10 @@
         1.6,
         -56.32
       ],
-      "label": "Bench 6 - Polymers",
+      "label": "Station 6 - Acids",
       "structure": "plate-works",
       "mound": "M6",
-      "built": true,
+      "built": false,
       "route": [
         [
           0,

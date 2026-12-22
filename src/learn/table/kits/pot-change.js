@@ -346,10 +346,7 @@ function paintChangePot(ctx, f, state, b) {
   say(ctx, 'BEFORE', F.x(px + 1.5), F.y(py + 2.0), F.size(2.0, 6.2), { color: DIM });
   say(ctx, 'AFTER', F.x(midx + 1.5), F.y(py + 2.0), F.size(2.0, 6.2), { color: DIM });
   const plan = r.plan;
-  if (!plan) {
-    say(ctx, 'nothing in the vessel', F.x(px + pw / 2), F.y(py + ph / 2), F.size(2.1, 6.2), { align: 'center', color: DIM });
-    return;
-  }
+  if (!plan) return;
   const rowStep = p.seat ? 5.6 : 4.8;
   const rowY = i => py + (p.seat ? 6.4 : 5.6) + i * rowStep;
   const left = [...plan.before];
@@ -358,8 +355,6 @@ function paintChangePot(ctx, f, state, b) {
   if (r.ran) {
     const right = [...plan.after, ...plan.escaped];
     right.forEach((it, i) => row(ctx, F, it, r.unit, midx + 1.5, px + pw - 1.5, rowY(i), size, it.from === 'escaped', i > 0 ? '+ ' : ''));
-  } else {
-    say(ctx, r.running ? 'reacting' : 'press Run', F.x(midx + pw / 4), F.y(py + ph / 2), F.size(2.1, 6.2), { align: 'center', color: DIM });
   }
   const foot = py + ph - 1.7;
   const bits = [];

@@ -36,7 +36,7 @@ export const SLIPS = { 4: [10.5, 21.1, 3, 8, 5.27], 5: [0.186, 219000, 1.73, 931
 export const STAGES = [
   /* ---------------------------------------------------------------- 1: The Vented Cans */
   (() => {
-    const R = ncountFixture('rig', { x: 88, y: 34 }, { w: 76, h: 44 });
+    const R = ncountFixture('rig', { x: 70, y: 28 }, { w: 48, h: 52 });
     return {
       id: 'p1-cans',
       title: 'Phase 1 · The Vented Cans',
@@ -44,14 +44,15 @@ export const STAGES = [
       prompt: 'Which of the three vented cans holds a radioactive sample?',
       widget,
       table: nukeTable({
+        layout: 'as-drawn',
         pieces: [
-          nsrc('can-a', 'oreFe', { x: 12, y: 10 }, { text: 'Can A', temp: 300 }),
-          nsrc('can-b', 'oreFe', { x: 12, y: 26 }, { text: 'Can B', temp: 20 }),
-          nsrc('can-c', 'oreU', { x: 12, y: 42 }, { text: 'Can C', temp: -40 })
+          nsrc('can-a', 'oreFe', { x: 13, y: 12 }, { text: 'Can A', temp: 300 }),
+          nsrc('can-b', 'oreFe', { x: 13, y: 28 }, { text: 'Can B', temp: 20 }),
+          nsrc('can-c', 'oreU', { x: 13, y: 44 }, { text: 'Can C', temp: -40 })
         ],
         fixtures: [R.fixture],
-        zones: { slots: [R.slot, { id: 'hot', label: 'Answer: radioactive', at: { x: 39, y: 52 }, size: { w: 22, h: 12 } }] }
-      }),
+        zones: { slots: [R.slot, { id: 'hot', label: 'Answer: radioactive', at: { x: 70, y: 60 }, size: { w: 48, h: 11 } }] }
+      }, { w: 120, h: 72 }),
       foes: FOE,
       encounter: { species: 'the core', act: 'Find Sample', intent: 'The Core hides its radioactive sample among cans at three temperatures.' },
       hints: [
@@ -67,13 +68,13 @@ export const STAGES = [
         if (card.id === 'can-c') return { ok: true };
         return { ok: false, msg: `${card.label} counted ${commas(c)}, about the same as background.` };
       },
-      reward: { log: 'Phase 1: the frozen can, C, is the radioactive one.', title: 'Found Frozen', body: 'Can C, the frozen one, counted far above background. Cold does not slow nuclear decay.' }
+      reward: { log: 'Phase 1: the frozen can, C, is the radioactive one.', title: 'Found Frozen', model: { type: 'cinderhalo-scene', scene: 'ice-can' }, body: 'Can C, the frozen one, counted far above background. Cold does not slow nuclear decay.' }
     };
   })(),
 
   /* ---------------------------------------------------------------- 2: The Leaking Cask */
   (() => {
-    const R = ncountFixture('rig', { x: 76, y: 30 }, { shields: true, w: 56, h: 40 });
+    const R = ncountFixture('rig', { x: 70, y: 22 }, { shields: true, w: 50, h: 40 });
     return {
       id: 'p2-cask',
       title: 'Phase 2 · The Leaking Cask',
@@ -81,12 +82,12 @@ export const STAGES = [
       widget,
       table: nukeTable({
         pieces: [
-          nsrc('cask', 'co60', { x: 12, y: 8 }, { text: 'The cask' }),
-          nshield('sh-paper', 'paper', { x: 12, y: 24 }), nshield('sh-al', 'aluminium', { x: 12, y: 40 }), nshield('sh-pb', 'lead', { x: 12, y: 56 })
+          nsrc('cask', 'co60', { x: 13, y: 12 }, { text: 'The cask' }),
+          nshield('sh-paper', 'paper', { x: 13, y: 28 }), nshield('sh-al', 'aluminium', { x: 13, y: 44 }), nshield('sh-pb', 'lead', { x: 13, y: 60 })
         ],
-        fixtures: [R.fixture, nchoiceFixture('ans', 'The cask gives off', { x: 122, y: 46 }, { options: ['Alpha and gamma', 'Beta and gamma', 'Beta only'], w: 34 })],
+        fixtures: [R.fixture, nchoiceFixture('ans', 'The cask gives off', { x: 74, y: 58 }, { options: ['Alpha and gamma', 'Beta and gamma', 'Beta only'], w: 94 })],
         zones: { slots: [R.slot, R.shieldSlot] }
-      }),
+      }, { w: 124, h: 74 }),
       foes: FOE,
       encounter: { species: 'the core', act: 'Seal Cask', intent: 'The Core\'s fuel cask leaks through its lid.' },
       hints: [
@@ -106,7 +107,7 @@ export const STAGES = [
         if (pick === 1) return { ok: false, msg: n('open') != null && n('paper') != null ? `Paper only changed the count from ${commas(n('open'))} to ${commas(n('paper'))}, so there is no alpha.` : 'Count the cask open and behind paper first.' };
         return { ok: false, msg: n('aluminium') != null ? `Behind aluminum, the cask still counted ${commas(n('aluminium'))}, so something passes aluminum.` : 'Count the cask behind aluminum first.' };
       },
-      reward: { log: 'Phase 2: the cask gives off beta and gamma.', title: 'Cask Identified', body: 'Beta and gamma: paper barely changed the count, aluminum blocked the beta particles, and thick lead slowed the gamma rays.' }
+      reward: { log: 'Phase 2: the cask gives off beta and gamma.', title: 'Cask Identified', model: { type: 'cinderhalo-scene', scene: 'mixed-bg' }, body: 'Beta and gamma: paper barely changed the count, aluminum blocked the beta particles, and thick lead slowed the gamma rays.' }
     };
   })(),
 
@@ -119,14 +120,14 @@ export const STAGES = [
     table: nukeTable({
       pieces: [],
       fixtures: [
-        nnucFixture('nuc', { x: 34, y: 34 }, { Z: 11, N: 13, mode: 'beta', hideAfter: true, w: 62, h: 50, title: 'Sodium-24' }),
-        nchartFixture('chart', { x: 96, y: 37 }, { z: [9, 14], n: [10, 15], marks: [{ Z: 11, N: 13, label: '' }], eq: { parent: { Z: 11, A: 24 }, particle: { A: 0, Z: '−1', sym: 'e' } }, w: 60, h: 48 })
+        nnucFixture('nuc', { x: 26, y: 37 }, { Z: 11, N: 13, mode: 'beta', hideAfter: true, w: 46, h: 68, title: 'Sodium-24' }),
+        nchartFixture('chart', { x: 75, y: 37 }, { z: [9, 14], n: [10, 15], marks: [{ Z: 11, N: 13, label: '' }], eq: { parent: { Z: 11, A: 24 }, particle: { A: 0, Z: '−1', sym: 'e' } }, w: 48, h: 68 })
       ]
-    }),
+    }, { w: 126, h: 74 }),
     foes: FOE,
     encounter: { species: 'the core', act: 'Drain Coolant', intent: 'Neutrons from the Core turned its sodium coolant radioactive.' },
     hints: [
-      'Look at the ringed particle inside sodium-24 and the equation beneath the chart.',
+      'Look at the bright particle inside sodium-24 and the equation beneath the chart.',
       'Watch which particle changes and count the protons before and after.',
       'A beta particle carries $-1$ charge and zero mass number, so balance both numbers.'
     ],
@@ -138,7 +139,18 @@ export const STAGES = [
       if (pk.Z + pk.N !== 24) return { ok: false, msg: `The mass numbers do not balance: left is 24, right adds to ${pk.Z + pk.N}.` };
       return { ok: false, msg: `The atomic numbers do not balance: left is 11, right adds to ${pk.Z - 1}.` };
     },
-    reward: { log: 'Phase 3: sodium-24 becomes magnesium-24.', title: 'Coolant Drained', body: 'Magnesium-24: a neutron turned into a proton, keeping the mass number at 24 and raising the atomic number to 12.' }
+    reward: { log: 'Phase 3: sodium-24 becomes magnesium-24.', title: 'Coolant Drained',
+      math: {
+        find: 'the nucleus formed when sodium-24 gives off a beta particle',
+        key: [['A', 'mass number: protons + neutrons'], ['Z', 'atomic number: protons']],
+        steps: [
+          { tex: '\\ce{^{24}_{11}Na ->} {}^{A}_{Z}\\text{X} + \\ce{^{0}_{-1}e}', say: 'The beta particle is an electron: mass number 0, charge −1.' },
+          { tex: '24 = A + 0 \\;\\Rightarrow\\; A = \\hl{24}', say: 'The top numbers must match, so the mass number stays the same.' },
+          { tex: '11 = Z + (-1) \\;\\Rightarrow\\; Z = \\hl{12}', say: 'The bottom numbers must match, so the atomic number rises by 1.' },
+          { tex: '\\ce{^{24}_{11}Na ->} \\hl{\\ce{^{24}_{12}Mg}} + \\ce{^{0}_{-1}e}', say: 'Atomic number 12 is magnesium.' }
+        ]
+      },
+      body: 'Magnesium-24: a neutron turned into a proton, keeping the mass number at 24 and raising the atomic number to 12.' }
   },
 
   /* ---------------------------------------------------------------- 4: The Burned-Out Source */
@@ -151,10 +163,10 @@ export const STAGES = [
     table: nukeTable({
       pieces: [],
       fixtures: [
-        ndecayFixture('grid', { x: 60, y: 34 }, { grids: [{ N0: 256, seed: 19, label: 'Cobalt-60' }], half: 5.27, unit: 'year', step: 1, bigStep: 5, max: 20, plot: 'count', rate: 3200, title: 'The source', parent: 'cobalt-60', daughter: 'nickel-60', emit: 'beta', w: 110, h: 56 }),
-        plaqueFixture('ref', 'Cobalt-60', { x: 136, y: 46 }, ['$t_{1/2} = 5.27\\text{ years}$'], { w: 24 })
+        ndecayFixture('grid', { x: 48, y: 37 }, { grids: [{ N0: 256, seed: 19, label: 'Cobalt-60' }], half: 5.27, unit: 'year', step: 1, bigStep: 5, max: 20, plot: 'count', rate: 3200, title: 'The source', parent: 'cobalt-60', daughter: 'nickel-60', emit: 'beta', w: 90, h: 68 }),
+        plaqueFixture('ref', 'Cobalt-60', { x: 108, y: 48 }, ['$t_{1/2} = 5.27\\text{ years}$'], { w: 24 })
       ]
-    }),
+    }, { w: 122, h: 74 }),
     foes: FOE,
     encounter: { species: 'the core', act: 'Time Source', intent: 'The Core runs its sensors on a cobalt-60 source that is decaying.' },
     hints: [
@@ -168,7 +180,16 @@ export const STAGES = [
       if (v >= 15.5 && v <= 16.1) return { ok: true };
       return { ok: false, msg: `After ${v} years, the source would count ${commas(3200 * Math.pow(2, -v / 5.27))} per minute.` };
     },
-    reward: { log: 'Phase 4: 3,200 to 400 in three half-lives, 15.8 years.', title: 'Three Half-Lives', body: '15.8 years: 3,200 halves three times (1,600, 800, 400), taking three half-lives of 5.27 years.' }
+    reward: { log: 'Phase 4: 3,200 to 400 in three half-lives, 15.8 years.', title: 'Three Half-Lives',
+      math: {
+        find: 'the years for cobalt-60 to drop from 3,200 to 400 counts per minute',
+        steps: [
+          { tex: '3200 \\xrightarrow{\\text{halve}} 1600 \\xrightarrow{\\text{halve}} 800 \\xrightarrow{\\text{halve}} 400', say: 'Halve the starting count until it reaches 400.' },
+          { tex: '\\text{half-lives} = \\hl{3}', say: 'Count the halvings. Each one takes one half-life.' },
+          { tex: '\\text{time} = \\hl{3} \\times 5.27\\text{ years} \\approx \\hl{15.8\\text{ years}}', say: 'Multiply by the length of one half-life.' }
+        ]
+      },
+      body: '15.8 years: 3,200 halves three times (1,600, 800, 400), taking three half-lives of 5.27 years.' }
   },
 
   /* ---------------------------------------------------------------- 5: The Core Itself */
@@ -181,10 +202,10 @@ export const STAGES = [
     table: nukeTable({
       pieces: [],
       fixtures: [
-        nscaleFixture('scale', { x: 60, y: 31 }, { left: 'U235-fuel', right: 'U235-split', leftLabel: 'Uranium-235 + a neutron', rightLabel: 'Barium + krypton + 3 neutrons', showDiff: true, w: 108, h: 46 }),
-        plaqueFixture('ref', 'Mass as energy', { x: 135, y: 42 }, ['$1\\text{ u} = 931.5\\text{ MeV}$'], { w: 26 })
+        nscaleFixture('scale', { x: 48, y: 37 }, { left: 'U235-fuel', right: 'U235-split', leftLabel: 'Uranium-235 + a neutron', rightLabel: 'Barium + krypton + 3 neutrons', showDiff: true, w: 90, h: 66 }),
+        plaqueFixture('ref', 'Mass as energy', { x: 108, y: 48 }, ['$1\\text{ u} = 931.5\\text{ MeV}$'], { w: 24 })
       ]
-    }),
+    }, { w: 122, h: 74 }),
     foes: FOE,
     encounter: { species: 'the core', act: 'Shut Down', intent: 'The Core splits uranium with its rods drawn out.' },
     hints: [
@@ -200,7 +221,16 @@ export const STAGES = [
       if (v > 10000) return { ok: false, msg: 'That converts an entire pan\'s mass into energy, not just the missing mass.' };
       return { ok: false, msg: `${v} MeV equals ${(v / 931.5).toFixed(4)} u; check the mass difference on the balance.` };
     },
-    reward: { log: 'Phase 5: one fission gives out 173 MeV.', title: 'One Fission', body: 'About 173 MeV: each uranium-235 fission loses 0.186 u of mass, converting it directly into energy.' }
+    reward: { log: 'Phase 5: one fission gives out 173 MeV.', title: 'One Fission',
+      math: {
+        find: 'the energy released when one uranium-235 nucleus splits',
+        steps: [
+          { tex: '\\text{missing mass} = m_{\\text{before}} - m_{\\text{after}} = 0.186\\text{ u}', say: 'The balance shows how much lighter the pieces are.' },
+          { tex: 'E = 0.186\\text{ u} \\times \\hl{\\frac{931.5\\text{ MeV}}{1\\text{ u}}}', say: 'Every 1 u of missing mass becomes 931.5 MeV of energy.' },
+          { tex: 'E \\approx \\hl{173\\text{ MeV}}', say: 'Multiply. The u cancels, leaving MeV.' }
+        ]
+      },
+      body: 'About 173 MeV: each uranium-235 fission loses 0.186 u of mass, converting it directly into energy.' }
   }
 ];
 

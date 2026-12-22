@@ -107,7 +107,16 @@ export const STAGES = [
       prompt: 'At what total heat added (kJ) does this ice finish melting at 0 °C?',
       widget,
       table: matterTable({
-        fixtures: [rec, markerFixture('mk', 'Answer (kJ)', { x: 126, y: 14 }, { min: 0, max: 10, step: 0.5, start: 0, unit: 'kJ' })]
+        bounds: { w: 112, h: 72 },
+        layout: 'as-drawn',
+        recorder: { at: { x: 109.4, y: 1.9 }, size: { w: 5, h: 3.4 } },
+        fixtures: [
+          heatCurveFixture('rec', { x: 56, y: 28 }, {
+            title: 'Ice · 18.0 g', T0: -20, phase0: 'solid', pulses: [1, 3, 8], pulseStart: 1, window: false, cursor: 'mk',
+            plot: { xMin: 0, xMax: 10, yMin: -30, yMax: 40, xStep: 2, yStep: 10 }
+          }),
+          markerFixture('mk', 'Answer (kJ)', { x: 56, y: 63 }, { min: 0, max: 10, step: 0.5, start: 0, unit: 'kJ', w: 84 })
+        ]
       }),
       hints: [
         'Press "Heat" to trace the curve, then set the Answer dial to where the flat line ends.',
@@ -143,13 +152,15 @@ export const STAGES = [
     prompt: 'Where did the added heat go while the ice stayed at 0 °C?',
     widget,
     table: matterTable({
+      bounds: { w: 112, h: 74 },
+      recorder: { at: { x: 109.4, y: 1.9 }, size: { w: 5, h: 3.4 } },
       pieces: [
-        note('lost', 'It leaks out of the cup into the air', { x: 30, y: 16 }),
-        note('apart', 'It frees the molecules from each other', { x: 74, y: 16 }),
-        note('other', 'It warms the cup walls instead of the ice', { x: 52, y: 36 })
+        note('lost', 'It leaks out of the cup into the air', { x: 28, y: 9 }),
+        note('apart', 'It frees the molecules from each other', { x: 84, y: 9 }),
+        note('other', 'It warms the cup walls instead of the ice', { x: 28, y: 62 })
       ],
-      fixtures: [],
-      zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 124, y: 26 }, size: { w: 40, h: 15 } }] }
+      fixtures: [mleadFixture('lead', { x: 56, y: 36 }, { scene: 'ice-melt', w: 64, h: 34, title: 'Watch first' })],
+      zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 84, y: 61 }, size: { w: 40, h: 14 } }] }
     }),
     hints: [
       'Pick the prediction you think is most likely.',
@@ -183,7 +194,7 @@ export const STAGES = [
       title: 'Twelve Molecules',
       prompt: 'Where does the heat go while the temperature stays flat as the 12 molecules are heated?',
       widget,
-      table: matterTable({ fixtures: [rec] }),
+      table: matterTable({ bounds: { w: 104, h: 58 }, recorder: { at: { x: 101.4, y: 1.9 }, size: { w: 5, h: 3.4 } }, fixtures: [rec] }),
       hints: [
         'Use the "Heat per press" dial and "Heat" button, and watch the particle window.',
         'Compare the particle window with the thermometer while the curve is flat and while it climbs.',
@@ -220,7 +231,18 @@ export const STAGES = [
       prompt: 'How many kilojoules of heat does it take to melt 36.0 g of ice at 0 °C?',
       entry: { id: 'kj', label: 'Heat to melt', unit: 'kJ' },
       widget,
-      table: matterTable({ fixtures: [rec, plaqueFixture('ref', 'Helpful Information', { x: 126, y: 14 }, ['1 mol of water = 18.0 g', '36.0 g = 2.00 mol'], { w: 44 })] }),
+      table: matterTable({
+        bounds: { w: 112, h: 74 },
+        layout: 'as-drawn',
+        recorder: { at: { x: 109.4, y: 1.9 }, size: { w: 5, h: 3.4 } },
+        fixtures: [
+          heatCurveFixture('rec', { x: 56, y: 28 }, {
+            title: 'Ice at 0 °C · 18.0 g', T0: 0, phase0: 'solid', pulses: [1, 2, 4], pulseStart: 2, window: true,
+            plot: { xMin: 0, xMax: 10, yMin: -10, yMax: 40, xStep: 2, yStep: 10 }
+          }),
+          plaqueFixture('ref', 'Helpful Information', { x: 56, y: 65 }, ['1 mol of water = 18.0 g', '36.0 g = 2.00 mol'], { w: 72 })
+        ]
+      }),
       hints: [
         'Use the "Heat" button to melt the 18.0 g cup of ice, then enter your answer below.',
         'Check how much heat melted the 18.0 g (1.00 mol) cup of ice on the heating curve.',
@@ -267,9 +289,18 @@ export const STAGES = [
       entry: { id: 'kj', label: 'Heat needed', unit: 'kJ' },
       widget,
       table: matterTable({
-        fixtures: [rec, plaqueFixture('ref', 'Helpful Information', { x: 126, y: 18 }, [
-          'Water: $4.184\\text{ J/(g}\\cdot{}^\\circ\\text{C)}$', 'Boiling: $40.65\\text{ kJ/mol}$', '1 mol of water is 18.0 g'
-        ], { w: 44 })]
+        bounds: { w: 118, h: 76 },
+        layout: 'as-drawn',
+        recorder: { at: { x: 115.4, y: 1.9 }, size: { w: 5, h: 3.4 } },
+        fixtures: [
+          heatCurveFixture('rec', { x: 59, y: 28 }, {
+            title: 'Water at 0 °C · 18.0 g', T0: 0, phase0: 'liquid', pulses: [4, 12, 40], pulseStart: 2, window: true, showHeat: false,
+            plot: { xMin: 0, xMax: 60, yMin: -10, yMax: 120, xStep: 10, yStep: 20 }
+          }),
+          plaqueFixture('ref', 'Helpful Information', { x: 59, y: 65 }, [
+            'Water: $4.184\\text{ J/(g}\\cdot{}^\\circ\\text{C)}$', 'Boiling: $40.65\\text{ kJ/mol}$', '1 mol of water is 18.0 g'
+          ], { w: 80 })
+        ]
       }),
       hints: [
         'Use the heating curve to trace the path, the plate for the constants, and the field below for your answer.',
@@ -302,15 +333,15 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 6 */
   (() => {
-    const cool = coolerFixture('cooler', { x: 51, y: 26 });
+    const cool = coolerFixture('cooler', { x: 52, y: 26 });
     const cards = [
-      sampleCard('w100', 'Water 100 °C', { x: 20, y: 59 }, { grams: 1, T: 100, phase: 'liquid' }),
-      sampleCard('s100', 'Steam 100 °C', { x: 44, y: 59 }, { grams: 1, T: 100, phase: 'gas' })
+      sampleCard('w100', 'Water 100 °C', { x: 38, y: 62 }, { grams: 1, T: 100, phase: 'liquid' }),
+      sampleCard('s100', 'Steam 100 °C', { x: 66, y: 62 }, { grams: 1, T: 100, phase: 'gas' })
     ];
     const choices = [
-      stmt('condense', 'Steam releases extra heat when it condenses into liquid', { x: 126, y: 8 }),
-      stmt('cool', 'Liquid water releases more heat as it cools to body temperature', { x: 126, y: 22 }),
-      stmt('hotter', 'Steam starts at a higher temperature than the water', { x: 126, y: 36 })
+      stmt('condense', 'Steam releases extra heat when it condenses into liquid', { x: 123, y: 10 }),
+      stmt('cool', 'Liquid water releases more heat as it cools to body temperature', { x: 123, y: 26 }),
+      stmt('hotter', 'Steam starts at a higher temperature than the water', { x: 123, y: 42 })
     ];
     return {
       id: 's6-burn',
@@ -320,10 +351,11 @@ export const STAGES = [
       prompt: 'After cooling both 100 °C samples to 37 °C, what explains the difference in the heat they release?',
       widget,
       table: matterTable({
-        bounds: { w: 150, h: 72 },
+        bounds: { w: 146, h: 78 },
+        recorder: { at: { x: 143.4, y: 1.9 }, size: { w: 5, h: 3.4 } },
         pieces: [...cards, ...choices],
         fixtures: [cool.fixture],
-        zones: { slots: [cool.slot, { id: 'answer', label: 'Explanation', at: { x: 126, y: 50 }, size: { w: 38, h: 14 } }] }
+        zones: { slots: [cool.slot, { id: 'answer', label: 'Explanation', at: { x: 123, y: 58 }, size: { w: 38, h: 14 } }] }
       }),
       hints: [
         'Put each sample card in the cooler and press "Cool", then choose an explanation.',
@@ -359,7 +391,9 @@ export const STAGES = [
       prompt: 'At which pressure does warming ice turn straight into vapor without ever forming liquid water?',
       widget,
       table: matterTable({
-        fixtures: [map, plaqueFixture('exam', 'Water\'s states', { x: 126, y: 14 }, ['Phase diagrams map state', 'by pressure & temperature.'], { w: 46 })]
+        bounds: { w: 104, h: 58 },
+        recorder: { at: { x: 101.4, y: 1.9 }, size: { w: 5, h: 3.4 } },
+        fixtures: [map]
       }),
       hints: [
         'Pick a pressure on the "Pressure" dial and press "Heat" to test it.',

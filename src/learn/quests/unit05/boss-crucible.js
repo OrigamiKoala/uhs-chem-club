@@ -53,7 +53,7 @@ const NH3 = bondEnthalpySum(
 const T_SEAL = crossingTemperature(176, 160); // 1100
 const DS_STEAM = 2 * FORMATION_TABLE['H2(g)'].S0 + FORMATION_TABLE['O2(g)'].S0 - 2 * FORMATION_TABLE['H2O(g)'].S0; // +89.0
 
-const STACK_TRAY = { id: 'stack', label: '', at: { x: 76, y: 25 }, size: { w: 52, h: 26 }, cell: 50, cellH: 13 };
+const STACK_TRAY = { id: 'stack', label: '', at: { x: 78, y: 40 }, size: { w: 50, h: 62 }, cell: 48, cellH: 13 };
 
 /** The reward card of each stage: the idea just worked out, named. No new word is introduced here. */
 const S0 = id => FORMATION_TABLE[id].S0;
@@ -72,7 +72,7 @@ const STAGE_REWARDS = [
 export const STAGES = [
   /* ---------------------------------------------------------------- 1 */
   (() => {
-    const c = cupFixture('jacket', { x: 30, y: 32 }, { title: 'Cooling jacket · 500 g', water: 500, T0: 20, joules: Math.round(JACKET_KJ * 1000) });
+    const c = cupFixture('jacket', { x: 27, y: 32 }, { title: 'Cooling jacket · 500 g', water: 500, T0: 20, joules: Math.round(JACKET_KJ * 1000) });
     return {
       id: 'p1-jacket',
       title: 'Phase 1 · The Jacket',
@@ -80,9 +80,10 @@ export const STAGES = [
       entry: { id: 'kj', label: 'Heat absorbed', unit: 'kJ' },
       widget,
       table: heatTable({
+        bounds: { w: 112, h: 64 },
         fixtures: [
           c.fixture,
-          plaqueFixture('ref', 'Reference', { x: 88, y: 24 }, ['$q = C \\Delta T \\quad (C = m c)$', '$c$ of water $= 4.184\\text{ J/(g}\\cdot{}^\\circ\\text{C)}$', '1 kJ = 1,000 J'], { w: 54 })
+          plaqueFixture('ref', 'Reference', { x: 80, y: 42 }, ['$q = C \\Delta T \\quad (C = m c)$', '$c$ of water $= 4.184\\text{ J/(g}\\cdot{}^\\circ\\text{C)}$', '1 kJ = 1,000 J'], { w: 54, h: 32 })
         ],
         zones: { slots: [c.slot] }
       }),
@@ -119,18 +120,19 @@ export const STAGES = [
       entry: { id: 'dH', label: 'Estimated $\\Delta H$', unit: 'kJ' },
       widget,
       table: heatTable({
+        bounds: { w: 108, h: 64 },
         pieces: [
           { ...bondChip('nn', 'N≡N', { x: 17, y: 16 }, { note: 'nitrogen' }), zone: 'tray:broken' },
           { ...bondChip('hh', 'H-H', { x: 17, y: 30 }, { count: 3, note: 'hydrogen' }), zone: 'tray:broken' },
           { ...bondChip('nh', 'N-H', { x: 17, y: 44 }, { count: 6, note: 'ammonia' }), zone: 'tray:formed' }
         ],
         fixtures: [
-          ledgerFixture('ledger', { x: 102, y: 32 }, { broken: 'broken', formed: 'formed', hideNet: true, w: 48, title: '$\\ce{N2 + 3 H2 -> 2 NH3}$' })
+          ledgerFixture('ledger', { x: 75, y: 42 }, { broken: 'broken', formed: 'formed', hideNet: true, w: 54, h: 32, title: '$\\ce{N2 + 3 H2 -> 2 NH3}$' })
         ],
         zones: {
           trays: [
-            { id: 'broken', label: 'Broken', at: { x: 56, y: 20 }, size: { w: 32, h: 26 }, cell: 28, cellH: 13 },
-            { id: 'formed', label: 'Formed', at: { x: 56, y: 50 }, size: { w: 32, h: 16 }, cell: 28, cellH: 13 }
+            { id: 'broken', label: 'Broken', at: { x: 22, y: 18 }, size: { w: 32, h: 27 }, cell: 28, cellH: 13 },
+            { id: 'formed', label: 'Formed', at: { x: 22, y: 50 }, size: { w: 32, h: 18 }, cell: 28, cellH: 13 }
           ]
         }
       }),
@@ -168,13 +170,14 @@ export const STAGES = [
       prompt: 'Which steps, flipped as needed, add up to $\\ce{Fe2O3(s) -> 2 Fe(s) + 1.5 O2(g)}$?',
       widget,
       table: heatTable({
+        bounds: { w: 146, h: 78 },
         pieces: [
-          eqn('c1', { x: 25.5, y: 15 }, [[1, S], [3, CO]], [[2, FE], [3, CO2]], -24.8),
-          eqn('c2', { x: 25.5, y: 31 }, [[3, CO], [1.5, O2]], [[3, CO2]], -849.0),
-          eqn('c3', { x: 25.5, y: 47 }, [[1, 'C(s)'], [1, O2]], [[1, CO2]], -393.5)
+          eqn('c1', { x: 26, y: 16 }, [[1, S], [3, CO]], [[2, FE], [3, CO2]], -24.8),
+          eqn('c2', { x: 26, y: 36 }, [[3, CO], [1.5, O2]], [[3, CO2]], -849.0),
+          eqn('c3', { x: 26, y: 56 }, [[1, 'C(s)'], [1, O2]], [[1, CO2]], -393.5)
         ],
         fixtures: [
-          stackFixture('wanted', { x: 124, y: 42 }, { tray: 'stack', target: { lhs: [[1, S]], rhs: [[2, FE], [1.5, O2]] }, hideSum: true, title: '', w: 44, h: 34, ladder: { lo: -900, hi: 900 } })
+          stackFixture('wanted', { x: 125, y: 49 }, { tray: 'stack', target: { lhs: [[1, S]], rhs: [[2, FE], [1.5, O2]] }, hideSum: true, title: '', w: 38, h: 46, ladder: { lo: -900, hi: 900 } })
         ],
         zones: { trays: [STACK_TRAY] }
       }),
@@ -212,9 +215,10 @@ export const STAGES = [
       entry: { id: 'dS', label: 'Entropy change $\\Delta S$', unit: '$\\text{J/(mol}\\cdot\\text{K)}$' },
       widget,
       table: heatTable({
+        bounds: { w: 118, h: 66 },
         fixtures: [
-          plaqueFixture('s0', 'Standard entropy at 298 K, $\\text{J/(mol}\\cdot\\text{K)}$', { x: 46, y: 34 }, [`$\\ce{H2O(g)}$    ${s0('H2O(g)')}`, `$\\ce{H2(g)}$    ${s0('H2(g)')}`, `$\\ce{O2(g)}$    ${s0('O2(g)')}`], { w: 70 }),
-          rxnFixture('atoms', { x: 103, y: 38 }, { lhs: [[2, 'H₂O']], rhs: [[2, 'H₂'], [1, 'O₂']], w: 42, h: 28 })
+          plaqueFixture('s0', 'Standard entropy at 298 K, $\\text{J/(mol}\\cdot\\text{K)}$', { x: 34, y: 34 }, [`$\\ce{H2O(g)}$    ${s0('H2O(g)')}`, `$\\ce{H2(g)}$    ${s0('H2(g)')}`, `$\\ce{O2(g)}$    ${s0('O2(g)')}`], { w: 60, h: 50 }),
+          rxnFixture('atoms', { x: 91, y: 44 }, { lhs: [[2, 'H₂O']], rhs: [[2, 'H₂'], [1, 'O₂']], w: 46, h: 34 })
         ]
       }),
       foes: CRUCIBLE_FOE,
@@ -252,9 +256,10 @@ export const STAGES = [
       entry: { id: 'T', label: 'The seal breaks down above', unit: 'K' },
       widget,
       table: heatTable({
+        bounds: { w: 122, h: 68 },
         fixtures: [
-          plotFixture('plot', { x: 38, y: 30 }, { dH: 176, dS: 160, Ts: [600, 800, 1000, 1200, 1400], tempStart: 2, hideCrossing: true, bars: true, title: 'Limestone seal' }),
-          plaqueFixture('ref', 'The reaction', { x: 98, y: 28 }, ['$\\ce{CaCO3(s) -> CaO(s) + CO2(g)}$', '$\\Delta H \\approx +176\\text{ kJ}$', '$\\Delta S \\approx +160\\text{ J/(mol}\\cdot\\text{K)}$', '$\\Delta G = \\Delta H - T\\Delta S$', '1 kJ = 1,000 J'], { w: 52 })
+          plotFixture('plot', { x: 34, y: 34 }, { dH: 176, dS: 160, Ts: [600, 800, 1000, 1200, 1400], tempStart: 2, hideCrossing: true, bars: true, title: 'Limestone seal', w: 60, h: 56 }),
+          plaqueFixture('ref', 'The reaction', { x: 93, y: 44 }, ['$\\ce{CaCO3(s) -> CaO(s) + CO2(g)}$', '$\\Delta H \\approx +176\\text{ kJ}$', '$\\Delta S \\approx +160\\text{ J/(mol}\\cdot\\text{K)}$', '$\\Delta G = \\Delta H - T\\Delta S$', '1 kJ = 1,000 J'], { w: 50, h: 36 })
         ]
       }),
       foes: CRUCIBLE_FOE,

@@ -118,56 +118,22 @@ export const SITE_TOUR_STEPS = [
     section: 'starmap',
     route: '#/starmap',
     title: 'Star Map: Story Worlds',
-    text: 'This is the Star Map. Under Story, pick any of the fourteen chemistry worlds to fly there and work its lab benches.',
+    text: 'This is the Star Map. Pick a chemistry world to fly there and work its lab benches.',
     prepare: () => {
       const term = document.querySelector('.starmap-terminal');
       if (term) term.style.display = '';
-      document.querySelector('[data-map-tab="learn"]')?.click();
     },
     target: () => firstVisible([
       '[data-map-panel="learn"] .galaxy-canvas',
       '[data-map-panel="learn"] .px-starmap',
       '[data-map-panel="learn"] .map-learn-row',
-      '[data-map-panel="learn"]',
-      '.map-tabs'
+      '[data-map-panel="learn"]'
     ]),
     pointerPath: rect => [
       { x: rect.left + rect.width * 0.28, y: rect.top + rect.height * 0.55 },
       { x: rect.left + rect.width * 0.54, y: rect.top + rect.height * 0.42, press: true },
       { x: rect.left + rect.width * 0.74, y: rect.top + rect.height * 0.58 }
     ]
-  },
-  {
-    id: 'starmap-contracts',
-    section: 'starmap',
-    route: '#/starmap',
-    title: 'Star Map: Contracts',
-    text: 'Switch to Contracts for The Charge Gardens. It is built for beginners and awards XP as you clear stages.',
-    prepare: () => {
-      const term = document.querySelector('.starmap-terminal');
-      if (term) term.style.display = '';
-      document.querySelector('[data-map-tab="sectors"]')?.click();
-    },
-    target: () => firstVisible([
-      '[data-map-panel="sectors"] .glass-panel',
-      '[data-map-panel="sectors"] .sector-card',
-      '[data-map-panel="sectors"]',
-      '.map-tabs'
-    ]),
-    pointerPath: rect => {
-      const btn = firstVisible(['#launch-sector1-btn', '[data-map-panel="sectors"] .btn-primary']);
-      if (btn) {
-        const b = btn.getBoundingClientRect();
-        return [
-          { x: rect.left + rect.width * 0.35, y: rect.top + rect.height * 0.35 },
-          { x: b.left + b.width * 0.5, y: b.top + b.height * 0.5, press: true }
-        ];
-      }
-      return [
-        { x: rect.left + rect.width * 0.3, y: rect.top + rect.height * 0.4 },
-        { x: rect.left + rect.width * 0.55, y: rect.top + rect.height * 0.72, press: true }
-      ];
-    }
   },
   {
     id: 'learn-road',

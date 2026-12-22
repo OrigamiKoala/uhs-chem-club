@@ -394,8 +394,7 @@ function paintBalance(ctx, F, f, R, top) {
   const read = R.grams;
   ctx.strokeStyle = STEEL; ctx.lineWidth = 2;
   ctx.beginPath(); ctx.moveTo(F.x(1.5), F.y(top + 22)); ctx.lineTo(F.x(20.5), F.y(top + 22)); ctx.stroke(); ctx.lineWidth = 1;
-  say(ctx, 'BALANCE', F.x(2), F.y(top + 25.4), F.size(2.0, 6), { color: DIM });
-  say(ctx, read != null ? `${read < 10 ? read.toFixed(2) : read.toFixed(1)} g` : '—', F.x(2), F.y(top + 30.8), F.size(3.6, 8), { color: read != null ? AMBER : DUST, weight: 700, maxW: F.len(21) });
+  if (read != null) say(ctx, `${read < 10 ? read.toFixed(2) : read.toFixed(1)} g`, F.x(2), F.y(top + 28.4), F.size(3.6, 8), { color: AMBER, weight: 700, maxW: F.len(21) });
 }
 
 function paintFlaskFixture(ctx, f, state, b) {

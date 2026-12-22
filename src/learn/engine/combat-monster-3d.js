@@ -742,16 +742,25 @@ export class CombatMonster3D {
   applyTint(wound, flash, tele) {
     const pulse = 0.65 + 0.35 * Math.sin(this.elapsed * 6);
     const ember = wound * 0.55 * pulse;
+    // Once it is dispersed its lamps go out over a second and a half, flickering as they die: the machine powers down.
+    const power = this.alive === false ? Math.max(0, 1 - (this.throesT || 0) / 1.5) * (0.7 + 0.3 * Math.sin(this.elapsed * 40)) : 1;
     for (const m of this.materials) {
       if (!m.emissive) continue;
       const ud = m.userData;
       if (!ud.baseEm) ud.baseEm = { c: m.emissive.clone(), i: m.emissiveIntensity };
       if (!ud.baseColor && m.color) ud.baseColor = m.color.clone();
       const b = ud.baseEm;
+      // The wound's ember and the wind-up's heat show in the lit parts (lenses, seams, coils). Plain metal only darkens: lit
+      // all over, a hurt body washed out to one flat orange shape.
+      const lit = b.i > 0 && b.c.r + b.c.g + b.c.b > 0.05;
+      const e = lit ? ember * power : 0;
+      const w = lit ? tele : tele * 0.2;
+      const f = lit ? flash : flash * 0.45;
+      const k = b.i * (lit ? power : 1);
       m.emissive.setRGB(
-        b.c.r * b.i + ember * 0.8 + flash * 0.65 + tele * 0.75,
-        b.c.g * b.i + ember * 0.3 + flash * 0.32 + tele * 0.14,
-        b.c.b * b.i + ember * 0.08 + flash * 0.08 + tele * 0.06
+        b.c.r * k + e * 0.8 + f * 0.65 + w * 0.75,
+        b.c.g * k + e * 0.3 + f * 0.32 + w * 0.14,
+        b.c.b * k + e * 0.08 + f * 0.08 + w * 0.06
       );
       m.emissiveIntensity = 1;
       if (ud.baseColor) m.color.copy(ud.baseColor).lerp(CHAR, wound * 0.5);

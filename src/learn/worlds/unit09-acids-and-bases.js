@@ -40,7 +40,7 @@ export const UNIT_09 = {
       title: 'pH and pOH',
       line: 'The Fifth reports one number for the marsh; find what pH actually measures.',
       arena: 'bench',
-      stageCount: 9,
+      stageCount: 8,
       status: 'live',
       module: () => import('../quests/unit09/q2-scale.js')
     },

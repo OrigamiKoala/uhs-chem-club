@@ -20,7 +20,7 @@
 
 import { createRunner, stateFromScript } from '../../engine/stagerunner.js';
 import { remember, recall } from '../../engine/predict.js';
-import { matterTable, note, whereIs } from '../../table/kits/matter.js';
+import { matterTable, note, whereIs, mleadFixture } from '../../table/kits/matter.js';
 import { softenFixture } from '../../table/kits/matter-soften.js';
 import { reasonCard } from '../../table/kits/matter-reasons.js';
 import { solidCard, solidTestFixture, cardRows } from '../../table/kits/matter-tester.js';
@@ -82,27 +82,33 @@ const S6 = [
    ------------------------------------------------------------------ */
 
 /** Five sample cards in two rows, top right. */
-const CARD_AT = [{ x: 86, y: 14 }, { x: 110, y: 14 }, { x: 134, y: 14 }, { x: 86, y: 35.5 }, { x: 110, y: 35.5 }];
+const CARD_AT = [{ x: 84, y: 14 }, { x: 107, y: 14 }, { x: 130, y: 14 }, { x: 84, y: 36 }, { x: 107, y: 36 }];
 /** Four sample cards clear of the wider window+trace tester. */
-const CARD_AT_4 = [{ x: 112, y: 14 }, { x: 136, y: 14 }, { x: 112, y: 35.5 }, { x: 136, y: 35.5 }];
+const CARD_AT_4 = [{ x: 110, y: 14 }, { x: 133, y: 14 }, { x: 110, y: 36 }, { x: 133, y: 36 }];
+/** Four sample cards clear of the standard 68-wide tester. */
+const CARD_AT_STD4 = [{ x: 88, y: 14 }, { x: 112, y: 14 }, { x: 88, y: 36 }, { x: 112, y: 36 }];
+/** Three sample cards clear of the standard 68-wide tester. */
+const CARD_AT_3 = [{ x: 86, y: 14 }, { x: 110, y: 14 }, { x: 98, y: 36 }];
 
 /** A row of trays across the foot of the table. */
-function trayRow(defs) {
+function trayRow(defs, bw = 144, y = 64) {
   const n = defs.length;
-  const w = n === 2 ? 70 : n === 4 ? 33 : 27;
-  const pitch = n === 2 ? 74 : n === 4 ? 36 : 29;
-  const x0 = n === 2 ? 3 : n === 4 ? 3 : 2.5;
-  return defs.map(([id, label, view], i) => ({ id, label, ...(view ? { view } : {}), at: { x: x0 + i * pitch + w / 2, y: 61 }, size: { w, h: 21 }, cell: 23.2, cellH: 19 }));
+  const gap = n === 5 ? 1.5 : 3;
+  const x0 = 3;
+  const w = Math.floor(((bw - x0 * 2 - gap * (n - 1)) / n) * 10) / 10;
+  const pitch = w + gap;
+  const cell = n === 2 ? Math.min(22, Math.floor((w / 3) * 10) / 10) : 23.2;
+  return defs.map(([id, label, view], i) => ({ id, label, ...(view ? { view } : {}), at: { x: x0 + i * pitch + w / 2, y }, size: { w, h: 22 }, cell, cellH: 19 }));
 }
 
-function benchTable(items, tester, trays, cardPos = CARD_AT, { showStruct = false } = {}) {
+function benchTable(items, tester, trays, cardPos = CARD_AT, { showStruct = false, w = 144, h = 78 } = {}) {
   const cards = items.map((s, i) => solidCard(s.id, s.solid, s.label ?? s.id, cardPos[i], showStruct ? { props: { solid: s.solid, showStruct: true } } : {}));
   return matterTable({
-    bounds: { w: 150, h: 72 },
-    recorder: { at: { x: 147.4, y: 2.4 }, size: { w: 5, h: 3.4 } },
+    bounds: { w, h },
+    recorder: { at: { x: w - 2.6, y: 2.4 }, size: { w: 5, h: 3.4 } },
     pieces: cards,
     fixtures: [tester.fixture],
-    zones: { slots: [tester.slot], trays: trayRow(trays) }
+    zones: { slots: [tester.slot], trays: trayRow(trays, w, h - 14) }
   });
 }
 
@@ -192,13 +198,15 @@ export const STAGES = [
     prompt: 'Quartz and glass are both made of silicon and oxygen—how will each behave when heated?',
     widget,
     table: matterTable({
+      bounds: { w: 112, h: 74 },
+      recorder: { at: { x: 109.4, y: 1.9 }, size: { w: 5, h: 3.4 } },
       pieces: [
-        note('alike', 'Both melt at one sharp temperature', { x: 30, y: 16 }),
-        note('differ', 'Quartz melts sharply; glass softens gradually', { x: 74, y: 16 }),
-        note('higher', 'Glass melts at a higher sharp temperature', { x: 52, y: 36 })
+        note('alike', 'Both melt at one sharp temperature', { x: 28, y: 9 }),
+        note('differ', 'Quartz melts sharply; glass softens gradually', { x: 84, y: 9 }),
+        note('higher', 'Glass melts at a higher sharp temperature', { x: 28, y: 62 })
       ],
-      fixtures: [],
-      zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 124, y: 26 }, size: { w: 40, h: 15 } }] }
+      fixtures: [mleadFixture('lead', { x: 56, y: 36 }, { scene: 'crystal-glass', w: 64, h: 34, title: 'Watch first' })],
+      zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 84, y: 61 }, size: { w: 40, h: 14 } }] }
     }),
     hints: [
       'Read all three predictions before you pick one.',
@@ -235,7 +243,7 @@ export const STAGES = [
           : 'Which solids melt at one sharp temperature and which soften over a range?';
       },
       widget,
-      table: benchTable(S3, tester, [['one', 'Melts at one temperature'], ['range', 'Softens over a range']], CARD_AT_4),
+      table: benchTable(S3, tester, [['one', 'Melts at one temperature'], ['range', 'Softens over a range']], CARD_AT_4, { w: 146, h: 78 }),
       hints: [
         'Heat each sample in the tester with "Heat", then sort them into the two trays.',
         'Compare each sample\'s 3D particle arrangement with how its stiffness curve drops as it heats up.',
@@ -257,9 +265,9 @@ export const STAGES = [
   /* ---------------------------------------------------------------- 4 */
   (() => {
     const choices = [
-      note('same', 'In a crystal, every bond sits in the same repeating arrangement and gives way at the same temperature; in glass, irregular bonds vary in strength and give way gradually', { x: 46, y: 16 }, { w: 78 }),
-      note('atoms', 'Glass contains heavier atoms that take longer to warm up than quartz', { x: 46, y: 38 }, { w: 78 }),
-      note('weak', 'Glass has no chemical bonds at all, only loose atoms', { x: 46, y: 58 }, { w: 78 })
+      note('same', 'In a crystal, every bond sits in the same repeating arrangement and gives way at the same temperature; in glass, irregular bonds vary in strength and give way gradually', { x: 36, y: 57 }, { w: 64 }),
+      note('atoms', 'Glass contains heavier atoms that take longer to warm up than quartz', { x: 106, y: 57 }, { w: 64 }),
+      note('weak', 'Glass has no chemical bonds at all, only loose atoms', { x: 36, y: 78 }, { w: 64 })
     ];
     return {
       id: 's3b-why-amorphous',
@@ -268,10 +276,12 @@ export const STAGES = [
       prompt: 'Why does crystalline quartz melt at one sharp temperature while amorphous glass softens over a range?',
       widget,
       table: matterTable({
-        bounds: { w: 150, h: 72 },
+        bounds: { w: 146, h: 88 },
+        layout: 'as-drawn',
+        recorder: { at: { x: 143.4, y: 1.9 }, size: { w: 5, h: 3.4 } },
         pieces: choices,
-        fixtures: [softenFixture('warm', { x: 118, y: 25 })],
-        zones: { slots: [{ id: 'why', label: 'Why they differ', at: { x: 118, y: 59 }, size: { w: 46, h: 14 } }] }
+        fixtures: [softenFixture('warm', { x: 73, y: 24 }, { w: 80, h: 44 })],
+        zones: { slots: [{ id: 'why', label: 'Why they differ', at: { x: 106, y: 75 }, size: { w: 46, h: 14 } }] }
       }),
       hints: [
         'Step the Heater dial up and count the links still holding in each panel.',
@@ -298,11 +308,11 @@ export const STAGES = [
   (() => {
     const cell = cellFixture('cell', { x: 35, y: 23 });
     const samples = [
-      liquidCard('ice', 'H2O', 'ice', { x: 14, y: 54 }, { shown: '0 °C', phase: 'ice' }),
-      liquidCard('water', 'H2O', 'water', { x: 38, y: 54 }, { shown: '0 °C', phase: 'water' })
+      liquidCard('ice', 'H2O', 'ice', { x: 18, y: 56 }, { shown: '0 °C', phase: 'ice' }),
+      liquidCard('water', 'H2O', 'water', { x: 42, y: 56 }, { shown: '0 °C', phase: 'water' })
     ];
-    const pics = [packCard('pa', 'A', { x: 70, y: 54 }, 'packed'), packCard('pb', 'B', { x: 100, y: 54 }, 'open')];
-    const tray = (id, label, x) => ({ id, label, at: { x, y: 26 }, size: { w: 30, h: 36 }, cell: 26, cellH: 21, single: true });
+    const pics = [packCard('pa', 'A', { x: 76, y: 56 }, 'packed'), packCard('pb', 'B', { x: 108, y: 56 }, 'open')];
+    const tray = (id, label, x) => ({ id, label, at: { x, y: 25 }, size: { w: 28, h: 36 }, cell: 26, cellH: 21, single: true });
     return {
       id: 's3c-ice-density',
       title: 'Why Ice Floats',
@@ -310,9 +320,11 @@ export const STAGES = [
       prompt: 'Which 3D molecular arrangement is crystalline ice, and which is liquid water at 0 °C?',
       widget,
       table: matterTable({
+        bounds: { w: 134, h: 72 },
+        recorder: { at: { x: 131.4, y: 1.9 }, size: { w: 5, h: 3.4 } },
         pieces: [...samples, ...pics],
         fixtures: [cell.fixture],
-        zones: { slots: [cell.slot], trays: [tray('ice', 'Ice', 94), tray('water', 'Liquid water', 128)] }
+        zones: { slots: [cell.slot], trays: [tray('ice', 'Ice', 86), tray('water', 'Liquid water', 118)] }
       }),
       hints: [
         'Weigh both equal-volume samples in the box, then drag each 3D molecule box into its matching tray.',
@@ -340,14 +352,14 @@ export const STAGES = [
   /* ---------------------------------------------------------------- 6 */
   (() => {
     const cards = [
-      reasonCard('metal', 'Free-moving sea of electrons lets charge flow even while solid', { x: 28, y: 58 }, 'sea'),
-      reasonCard('ionic', 'Charged ions are locked in place when solid, but move freely once melted', { x: 76, y: 58 }, 'ions'),
-      reasonCard('molnet', 'No free electrons or ions—all charges stay bound in neutral molecules or covalent bonds', { x: 124, y: 58 }, 'bound')
+      reasonCard('metal', 'Free-moving sea of electrons lets charge flow even while solid', { x: 25, y: 60 }, 'sea'),
+      reasonCard('ionic', 'Charged ions are locked in place when solid, but move freely once melted', { x: 71, y: 60 }, 'ions'),
+      reasonCard('molnet', 'No free electrons or ions—all charges stay bound in neutral molecules or covalent bonds', { x: 117, y: 60 }, 'bound')
     ];
     const tRow = [
-      { id: 'both', label: 'Metallic (conducts solid & molten)', at: { x: 28, y: 22 }, size: { w: 44, h: 28 }, cell: 42, cellH: 23, single: true },
-      { id: 'molten', label: 'Ionic (conducts molten only)', at: { x: 76, y: 22 }, size: { w: 44, h: 28 }, cell: 42, cellH: 23, single: true },
-      { id: 'neither', label: 'Molecular / Network (never conducts)', at: { x: 124, y: 22 }, size: { w: 44, h: 28 }, cell: 42, cellH: 23, single: true }
+      { id: 'both', label: 'Metallic (conducts solid & molten)', at: { x: 25, y: 24 }, size: { w: 44, h: 28 }, cell: 42, cellH: 23, single: true },
+      { id: 'molten', label: 'Ionic (conducts molten only)', at: { x: 71, y: 24 }, size: { w: 44, h: 28 }, cell: 42, cellH: 23, single: true },
+      { id: 'neither', label: 'Molecular / Network (never conducts)', at: { x: 117, y: 24 }, size: { w: 44, h: 28 }, cell: 42, cellH: 23, single: true }
     ];
     const want = { metal: 'both', ionic: 'molten', molnet: 'neither' };
     return {
@@ -356,7 +368,7 @@ export const STAGES = [
       briefing: 'Before identifying unknown solids, review the four main solid types—metallic, ionic, covalent network, and molecular—and why each behaves the way it does.',
       prompt: 'Match each particle-level reason to the kind of solid whose conductivity it explains.',
       widget,
-      table: matterTable({ bounds: { w: 152, h: 74 }, pieces: cards, fixtures: [], zones: { trays: tRow } }),
+      table: matterTable({ bounds: { w: 148, h: 80 }, recorder: { at: { x: 145.4, y: 1.9 }, size: { w: 5, h: 3.4 } }, pieces: cards, fixtures: [], zones: { trays: tRow } }),
       hints: [
         'Drag each particle-level explanation card into the matching solid type tray.',
         'Electricity flows only when charged particles (electrons or ions) are free to move.',
@@ -430,7 +442,7 @@ export const STAGES = [
       },
       prompt: 'What kind of solid is each sealed sample?',
       widget,
-      table: benchTable(S4, tester, [['metallic', 'Metallic'], ['ionic', 'Ionic'], ['network', 'Network'], ['molecular', 'Molecular']]),
+      table: benchTable(S4, tester, [['metallic', 'Metallic'], ['ionic', 'Ionic'], ['network', 'Network'], ['molecular', 'Molecular']], CARD_AT_STD4, { w: 134, h: 76 }),
       hints: [
         'Drag a sample into the tester, pick Melt, Strike, or Current on the Mode dial, and press "Test".',
         'Compare the melt trace, the 3D hammer result, and whether each sample conducts electricity cold or molten.',
@@ -448,7 +460,7 @@ export const STAGES = [
   /* ---------------------------------------------------------------- 9 */
   (() => {
     const tester = solidTestFixture('tester', { x: 39, y: 23.5 }, { tests: ['melt'], view: 'trace', w: 74, title: 'Melt & Trace Viewer' });
-    const cardPos5 = [{ x: 89, y: 14 }, { x: 113, y: 14 }, { x: 137, y: 14 }, { x: 89, y: 35.5 }, { x: 113, y: 35.5 }];
+    const cardPos5 = [{ x: 88, y: 14 }, { x: 111, y: 14 }, { x: 134, y: 14 }, { x: 88, y: 36 }, { x: 111, y: 36 }];
     const cards5 = S5.map((s, i) => solidCard(s.id, s.solid, s.label ?? s.id, cardPos5[i], {
       props: {
         solid: s.solid,
@@ -462,11 +474,11 @@ export const STAGES = [
       prompt: 'What kind of solid is each of X1 to X5?',
       widget,
       table: matterTable({
-        bounds: { w: 150, h: 72 },
-        recorder: { at: { x: 147.4, y: 2.4 }, size: { w: 5, h: 3.4 } },
+        bounds: { w: 146, h: 78 },
+        recorder: { at: { x: 143.4, y: 2.4 }, size: { w: 5, h: 3.4 } },
         pieces: cards5,
         fixtures: [tester.fixture],
-        zones: { slots: [tester.slot], trays: trayRow([['metallic', 'Metallic'], ['ionic', 'Ionic'], ['network', 'Network'], ['molecular', 'Molecular'], ['amorphous', 'Amorphous (glass)']]) }
+        zones: { slots: [tester.slot], trays: trayRow([['metallic', 'Metallic'], ['ionic', 'Ionic'], ['network', 'Network'], ['molecular', 'Molecular'], ['amorphous', 'Amorphous (glass)']], 146, 64) }
       }),
       hints: [
         'Read the hammer and conductivity records on each card, then heat the look-alike samples in the viewer.',
@@ -496,7 +508,7 @@ export const STAGES = [
       },
       prompt: 'Which samples are separate chains or separate molecules, and which are cross-linked chains?',
       widget,
-      table: benchTable(S6, tester, [['chains', 'Separate chains'], ['crosslink', 'Cross-linked chains']], CARD_AT, { showStruct: true }),
+      table: benchTable(S6, tester, [['chains', 'Separate chains'], ['crosslink', 'Cross-linked chains']], CARD_AT_3, { showStruct: true, w: 128, h: 76 }),
       hints: [
         'Heat and strike each sample in the tester, then sort them into trays.',
         'Compare whether each sample softens and flattens or stays rigid and shatters.',

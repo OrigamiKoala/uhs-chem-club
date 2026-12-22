@@ -104,7 +104,8 @@ function seenFromAbove(o) {
   if (!o.isMesh || o.isSkinnedMesh || !o.geometry?.attributes?.position) return false;
   for (let p = o; p; p = p.parent) {
     if (p.visible === false) return false;
-    if (p.userData?.phys === 'ambient') return false;
+    // (`onMap`: ambience that is still part of the place seen from above, such as Teeter's pans of coloured brine)
+    if (p.userData?.phys === 'ambient' && !p.userData.onMap) return false;
     if (p.name === 'crew' || /^(npc[:-]|lead-prop|guide-arrow)/.test(p.name || '')) return false;
     if (p !== o && SKIP_NAME.test(p.name || '')) return false;
   }

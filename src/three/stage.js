@@ -26,6 +26,8 @@ import { buildWalkGrid } from "./walk-grid.js";
 import { pickAimTarget, learnWorldAimTargets } from "./aim-target.js";
 import { TouchControls } from "./touch-controls.js";
 import { session } from "../session.js";
+import { currentWorld, worldProgress, nextQuest } from "../learn/progress.js";
+import { stripMath } from "../ui/math-strip.js";
 import { ShipLightPool } from "./ship-lighting.js";
 import { soundscape } from "../audio/soundscape.js";
 import { gameMode } from "../game-mode.js";
@@ -300,17 +302,14 @@ class Stage {
     // Sync in-world 3D displays with session state
     const syncShipDisplays = () => {
       if (!this.shipInterior) return;
-      const prog = (session.progress || []).find(p => p.quest_id === "q1");
-      let reached = prog && typeof prog.stage_reached === "number" ? Number(prog.stage_reached) : 0;
-      try {
-        const local = parseInt(localStorage.getItem("avalon_q1_stage_reached"), 10);
-        if (!isNaN(local)) reached = Math.max(reached, local);
-      } catch (e) {}
-
+      const world = currentWorld();
+      const prog = worldProgress(world);
+      const next = nextQuest(world);
       const questData = {
-        cleared: Math.min(reached, 20),
-        total: 20,
-        transmission: reached >= 20 ? "SECTOR 01 COMPLETE" : `PYLON ${reached + 1} AWAITS CONNECTION`
+        title: world?.world || "Star map",
+        cleared: prog.questsComplete,
+        total: prog.liveTotal,
+        next: next ? `NEXT: ${stripMath(next.title)}` : ""
       };
 
       const standingsData = {

@@ -6,6 +6,7 @@
 
 import { PLATE_COLORS } from '../../engine/plates.js';
 import { registerFixture, shapesOff } from './rate-registry.js';
+import { printsTitle } from '../layout.js';
 import { say, frameOf } from './matter-draw.js';
 
 const A_COL = '#f0a030';
@@ -202,13 +203,15 @@ function pairRow(f) {
   if (pairs.length < 2) return [];
   const x0 = 3; const x1 = f.size.w - 3; const gap = 1.2;
   const cw = (x1 - x0 - gap * (pairs.length - 1)) / pairs.length;
-  return pairs.map((pr, i) => ({ label: pr.label, value: i + 1, x0: x0 + i * (cw + gap), x1: x0 + i * (cw + gap) + cw, y0: 5.0, y1: 10.4 }));
+  const y0 = printsTitle(f, { own: true }) ? 5.0 : 2.2;
+  return pairs.map((pr, i) => ({ label: pr.label, value: i + 1, x0: x0 + i * (cw + gap), x1: x0 + i * (cw + gap) + cw, y0, y1: y0 + 5.4 }));
 }
 
 function collGeom(f) {
   const p = f.props;
   const hasDials = Object.keys(f.dials || {}).filter(d => !(p.hidden || []).includes(d)).length > 0;
-  const topY = hasDials ? 15.0 : pairRow(f).length ? 12.0 : 5.4;
+  const showT = printsTitle(f, { own: true });
+  const topY = hasDials ? 15.0 : pairRow(f).length ? (showT ? 12.0 : 9.2) : (showT ? 5.4 : 2.8);
   const bx = 3;
   const by = topY;
   // In the energy test the collision-energy gauge stands beside the chamber, on the plate, not inside its glass.
@@ -223,7 +226,9 @@ function paintCollview(ctx0, f, state, b) {
   const p = f.props;
   const { bx, by, bw, bh } = collGeom(f);
 
-  say(ctx, p.title, F.x(2), F.y(2.6), F.size(2.2, 5.6), { color: TEXT, weight: 700, maxW: F.len(f.size.w - 4) });
+  if (printsTitle(f, { own: true })) {
+    say(ctx, p.title, F.x(2), F.y(2.6), F.size(2.2, 5.6), { color: TEXT, weight: 700, maxW: F.len(f.size.w - 4) });
+  }
   for (const c of pairRow(f)) {
     const on = Math.round(f.dials.pair?.value ?? 1) === c.value;
     ctx.fillStyle = on ? 'rgba(229,155,36,0.28)' : 'rgba(255,255,255,0.04)';
@@ -285,8 +290,8 @@ function paintCollview(ctx0, f, state, b) {
     say(ctx, '$E_a$', F.x(gx + 2.8), F.y(eaY - 1.6), F.size(1.8, 5), { align: 'center', color: AMBER, weight: 700 });
     say(ctx, 'Energy', F.x(gx + 2.8), F.y(gy + gh + 2.2), F.size(1.6, 4.4), { align: 'center', color: TEXT });
 
-    const status = pair.locked ? 'Sort before testing' : !p.ran ? 'Press "Play"' : t < 0.5 ? 'Approaching...' : sc.status;
-    say(ctx, `${pair.label} · ${status}`, F.x(midX), F.y(by + bh + 2.6), F.size(1.9, 5.0), { align: 'center', color: TEXT, weight: 700 });
+    const status = pair.locked ? 'Sort before testing' : p.ran && t >= 0.5 ? sc.status : '';
+    if (status) say(ctx, status, F.x(midX), F.y(by + bh + 2.6), F.size(1.9, 5.0), { align: 'center', color: TEXT, weight: 700 });
   } else if (p.mode === 'orientation') {
     const idx = Math.max(0, Math.min(p.pairs.length - 1, Math.round(f.dials.pair?.value ?? 1) - 1));
     const pair = p.pairs[idx] || { label: 'Head-on', angle: 0, reacts: true };
@@ -296,8 +301,9 @@ function paintCollview(ctx0, f, state, b) {
     const t = p.ran ? prog : 0;
     const sc = collisionScene('orient', t, { reacts: aligned });
     if (!b.bodies) drawScene(ctx, F, sc, midX, midY);
-    const msg = !p.ran ? `${pair.label} · Press "Play"` : t < 0.5 ? `${pair.label} · Approaching...` : `${pair.label} · ${sc.status}`;
-    say(ctx, msg, F.x(midX), F.y(by + bh + 2.6), F.size(1.85, 4.8), { align: 'center', color: TEXT, weight: 700 });
+    if (p.ran && t >= 0.5 && sc.status) {
+      say(ctx, sc.status, F.x(midX), F.y(by + bh + 2.6), F.size(1.85, 4.8), { align: 'center', color: TEXT, weight: 700 });
+    }
   } else if (p.mode === 'elementary') {
     const pair = p.pairs[0] || {};
     const aLbl = pair.aLabel || 'A';
@@ -361,8 +367,6 @@ function paintCollview(ctx0, f, state, b) {
     const startY = by + 4.2;
     let my = startY;
     let stretch = 1.6;
-    // No running caption: what happens (it lands, the bond stretches, the atoms leave) is the answer, and the picture shows it.
-    const stateMsg = p.ran ? '' : 'Press "Play"';
     if (t > 0 && t < 0.30) {
       my = startY + (t / 0.30) * (landY - startY);
     } else if (t >= 0.30 && t < 0.72) {
@@ -390,8 +394,6 @@ function paintCollview(ctx0, f, state, b) {
     ctx.beginPath(); ctx.arc(F.x(mx - stretch), F.y(my), Math.max(3.5, F.len(1.7)), 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = t >= 0.72 ? REACT_COL : B_COL;
     ctx.beginPath(); ctx.arc(F.x(mx + stretch), F.y(my), Math.max(3.5, F.len(1.7)), 0, Math.PI * 2); ctx.fill();
-
-    if (stateMsg) say(ctx, stateMsg, F.x(bx + bw - 2), F.y(by + 3.2), F.size(1.75, 4.6), { align: 'right', color: DIM, weight: 700 });
   }
 }
 

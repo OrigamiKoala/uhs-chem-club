@@ -64,9 +64,9 @@ const FORM_OPTIONS = [' ', `Takes in ${HH} kJ/mol`, `Takes in ${HH / 2} kJ/mol`,
 const FORM_RIGHT = FORM_OPTIONS.length;
 
 /** The two trays and the ledger over them that the methane stage uses. */
-const trays = (x = 68) => [
-  { id: 'broken', label: 'Broken', at: { x, y: 19 }, size: { w: 62, h: 25 }, cell: 29, cellH: 12 },
-  { id: 'formed', label: 'Formed', at: { x, y: 49 }, size: { w: 62, h: 25 }, cell: 29, cellH: 12 }
+const trays = (x = 64) => [
+  { id: 'broken', label: 'Broken', at: { x, y: 20 }, size: { w: 60, h: 25 }, cell: 29, cellH: 12 },
+  { id: 'formed', label: 'Formed', at: { x, y: 52 }, size: { w: 60, h: 25 }, cell: 29, cellH: 12 }
 ];
 
 const CH4_CHIPS = [
@@ -88,13 +88,14 @@ export const STAGES = [
     prompt: 'When two bonded hydrogen atoms are pulled apart, does that absorb energy or release energy?',
     widget,
     table: heatTable({
+      bounds: { w: 122, h: 68 },
       pieces: [
-        note('in', 'Absorbs energy', { x: 24, y: 16 }),
-        note('out', 'Releases energy', { x: 70, y: 16 }),
-        note('none', 'Needs no energy', { x: 116, y: 16 })
+        note('in', 'Absorbs energy', { x: 25, y: 11 }),
+        note('out', 'Releases energy', { x: 71, y: 11 }),
+        note('none', 'Needs no energy', { x: 96, y: 31 })
       ],
-      fixtures: [leadFixture('lead', { x: 36, y: 44 }, { scene: 'bond', w: 62, h: 30 })],
-      zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 114, y: 46 }, size: { w: 48, h: 20 } }] }
+      fixtures: [leadFixture('lead', { x: 37, y: 42 }, { scene: 'bond', w: 66, h: 42 })],
+      zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 96, y: 52 }, size: { w: 44, h: 18 } }] }
     }),
     hints: [
       'Think about what holds two bonded hydrogen atoms together.',
@@ -125,9 +126,10 @@ export const STAGES = [
     prompt: 'The meter shows pulling the bond apart: what is the energy change when the two free H atoms bond again?',
     widget,
     table: heatTable({
+      bounds: { w: 120, h: 64 },
       fixtures: [
-        wellFixture('crank', { x: 34, y: 30 }, { bond: 'H-H', atoms: ['H', 'H'], bondLabel: 'H–H', title: 'H–H bond', pullLabel: 'Pull' }),
-        selectorFixture('after', 'When the atoms bond again', { x: 114, y: 32 }, { options: FORM_OPTIONS, start: 1, w: 60, list: true, hideDial: true })
+        wellFixture('crank', { x: 30, y: 32 }, { bond: 'H-H', atoms: ['H', 'H'], bondLabel: 'H–H', title: 'H–H bond', pullLabel: 'Pull', w: 52, h: 48 }),
+        selectorFixture('after', 'When the atoms bond again', { x: 88, y: 32 }, { options: FORM_OPTIONS, start: 1, w: 56, list: true, hideDial: true })
       ]
     }),
     hints: [
@@ -159,12 +161,13 @@ export const STAGES = [
     prompt: 'Which bonds break and which form when methane burns, and how many of each?',
     widget,
     table: heatTable({
-      pieces: CH4_CHIPS.map(([id, bond, count, noteText], i) => bondChip(id, bond, { x: 17, y: 14 + i * 13 }, { note: noteText })),
+      bounds: { w: 142, h: 76 },
+      pieces: CH4_CHIPS.map(([id, bond, count, noteText], i) => bondChip(id, bond, { x: 16, y: 12 + i * 14 }, { note: noteText })),
       fixtures: [
-        ledgerFixture('ledger', { x: 124, y: 13 }, { broken: 'broken', formed: 'formed', hideNet: true, w: 48, title: '$\\ce{CH4 + 2 O2 -> CO2 + 2 H2O}$' }),
-        rxnFixture('atoms', { x: 122, y: 44 }, { lhs: [[1, 'CH₄'], [2, 'O₂']], rhs: [[1, 'CO₂'], [2, 'H₂O']], dH: -802, bath: true, w: 44, h: 38, title: 'The reaction in water' })
+        ledgerFixture('ledger', { x: 118, y: 15 }, { broken: 'broken', formed: 'formed', hideNet: true, w: 44, title: '$\\ce{CH4 + 2 O2 -> CO2 + 2 H2O}$' }),
+        rxnFixture('atoms', { x: 118, y: 48 }, { lhs: [[1, 'CH₄'], [2, 'O₂']], rhs: [[1, 'CO₂'], [2, 'H₂O']], dH: -802, bath: true, w: 44, h: 38, title: 'The reaction in water' })
       ],
-      zones: { trays: trays(68) }
+      zones: { trays: trays(64) }
     }),
     hints: [
       'Check the equation on the bond table and the molecule name on each bond card.',
@@ -206,13 +209,14 @@ export const STAGES = [
     prompt: 'Nitrogen ($\\ce{N#N}$) and oxygen ($\\ce{O=O}$) have very strong bonds, so will forming nitric oxide ($\\ce{NO}$) warm or cool the bath?',
     widget,
     table: heatTable({
+      bounds: { w: 122, h: 68 },
       pieces: [
-        note('warm', 'Warms the bath', { x: 24, y: 16 }),
-        note('cool', 'Cools the bath', { x: 70, y: 16 }),
-        note('same', 'No temperature change', { x: 116, y: 16 })
+        note('warm', 'Warms the bath', { x: 25, y: 11 }),
+        note('cool', 'Cools the bath', { x: 71, y: 11 }),
+        note('same', 'No temperature change', { x: 96, y: 31 })
       ],
-      fixtures: [leadFixture('lead', { x: 36, y: 44 }, { scene: 'air', w: 62, h: 30 })],
-      zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 114, y: 46 }, size: { w: 48, h: 20 } }] }
+      fixtures: [leadFixture('lead', { x: 37, y: 42 }, { scene: 'air', w: 66, h: 42 })],
+      zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 96, y: 52 }, size: { w: 44, h: 18 } }] }
     }),
     hints: [
       'Watch the clip showing nitrogen and oxygen molecules held together by strong bonds.',
@@ -244,24 +248,25 @@ export const STAGES = [
     prompt: 'In $\\ce{N2 + O2 -> 2 NO}$, does breaking the old bonds cost more energy than forming the new ones releases?',
     widget,
     table: heatTable({
+      bounds: { w: 132, h: 76 },
       pieces: [
         { ...bondChip('nn', 'N≡N', { x: 17, y: 16 }, { note: 'nitrogen' }), zone: 'tray:broken' },
         { ...bondChip('oo', 'O=O', { x: 17, y: 30 }, { note: 'oxygen' }), zone: 'tray:broken' },
         { ...bondChip('no', 'N=O', { x: 17, y: 44 }, { count: 2, dH: 631, note: 'nitric oxide' }), zone: 'tray:formed' },
-        tag('warm', 'Warms the bath', { x: 82, y: 56 }),
-        tag('cool', 'Cools the bath', { x: 108, y: 56 }),
-        tag('same', 'No temperature change', { x: 134, y: 56 })
+        tag('warm', 'Warms the bath', { x: 18, y: 66 }),
+        tag('cool', 'Cools the bath', { x: 46, y: 66 }),
+        tag('same', 'No temperature change', { x: 74, y: 66 })
       ],
       fixtures: [
-        ledgerFixture('ledger', { x: 91, y: 13 }, { broken: 'broken', formed: 'formed', hideNet: true, hideTotalsUntilCommit: true, gate: { slot: 'answer' }, w: 44, title: '$\\ce{N2 + O2 -> 2 NO}$' }),
-        rxnFixture('atoms', { x: 131, y: 26 }, { lhs: [[1, 'N₂'], [1, 'O₂']], rhs: [[2, 'NO']], dH: 181, bath: true, gate: { slot: 'answer' }, w: 34, h: 44, title: 'The reaction in water' })
+        ledgerFixture('ledger', { x: 96, y: 14 }, { broken: 'broken', formed: 'formed', hideNet: true, hideTotalsUntilCommit: true, gate: { slot: 'answer' }, w: 62, title: '$\\ce{N2 + O2 -> 2 NO}$' }),
+        rxnFixture('atoms', { x: 96, y: 42 }, { lhs: [[1, 'N₂'], [1, 'O₂']], rhs: [[2, 'NO']], dH: 181, bath: true, gate: { slot: 'answer' }, w: 62, h: 28, title: 'The reaction in water' })
       ],
       zones: {
         trays: [
-          { id: 'broken', label: 'Broken', at: { x: 36, y: 19 }, size: { w: 56, h: 25 }, cell: 27, cellH: 12 },
-          { id: 'formed', label: 'Formed', at: { x: 36, y: 49 }, size: { w: 56, h: 25 }, cell: 27, cellH: 12 }
+          { id: 'broken', label: 'Broken', at: { x: 32, y: 17 }, size: { w: 56, h: 24 }, cell: 27, cellH: 12 },
+          { id: 'formed', label: 'Formed', at: { x: 32, y: 46 }, size: { w: 56, h: 24 }, cell: 27, cellH: 12 }
         ],
-        slots: [{ id: 'answer', label: 'My answer', at: { x: 91, y: 34 }, size: { w: 34, h: 14 } }]
+        slots: [{ id: 'answer', label: 'My answer', at: { x: 108, y: 65 }, size: { w: 32, h: 12 } }]
       }
     }),
     hints: [
@@ -293,17 +298,18 @@ export const STAGES = [
     entry: { id: 'dH', label: 'Estimated $\\Delta H$', unit: 'kJ' },
     widget,
     table: heatTable({
+      bounds: { w: 142, h: 76 },
       pieces: [
-        bondChip('hh', 'H-H', { x: 17, y: 16 }, { note: 'hydrogen' }),
-        bondChip('cc', 'Cl-Cl', { x: 17, y: 30 }, { note: 'chlorine' }),
-        bondChip('hc', 'H-Cl', { x: 17, y: 44 }, { note: 'hydrogen chloride' })
+        bondChip('hh', 'H-H', { x: 16, y: 16 }, { note: 'hydrogen' }),
+        bondChip('cc', 'Cl-Cl', { x: 16, y: 32 }, { note: 'chlorine' }),
+        bondChip('hc', 'H-Cl', { x: 16, y: 48 }, { note: 'hydrogen chloride' })
       ],
       fixtures: [
-        ledgerFixture('ledger', { x: 124, y: 13 }, { broken: 'broken', formed: 'formed', hideNet: true, w: 48, title: '$\\ce{H2 + Cl2 -> 2 HCl}$' }),
-        rxnFixture('atoms', { x: 122, y: 44 }, { lhs: [[1, 'H₂'], [1, 'Cl₂']], rhs: [[2, 'HCl']], dH: -184, bath: true, w: 44, h: 38, title: 'The reaction in water' })
+        ledgerFixture('ledger', { x: 118, y: 15 }, { broken: 'broken', formed: 'formed', hideNet: true, w: 44, title: '$\\ce{H2 + Cl2 -> 2 HCl}$' }),
+        rxnFixture('atoms', { x: 118, y: 48 }, { lhs: [[1, 'H₂'], [1, 'Cl₂']], rhs: [[2, 'HCl']], dH: -184, bath: true, w: 44, h: 38, title: 'The reaction in water' })
       ],
       zones: {
-        trays: trays(68)
+        trays: trays(64)
       }
     }),
     hints: [

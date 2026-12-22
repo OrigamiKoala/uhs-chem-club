@@ -1,14 +1,13 @@
 /**
- * bridge.js — Command Bridge (2D two-road hub; 3D T4 uses the in-world helm)
+ * bridge.js — Command Bridge (the 2D hub; 3D T4 uses the in-world helm)
  */
 
 import { session, levelProgress, levelTitle } from "../session.js";
 import { stage } from "../three/stage.js";
 import { esc } from "../ui/layout.js";
 import { stripMath } from "../ui/math-strip.js";
-import { TOTAL_STAGES, TOTAL_QUEST_XP } from "../quest3d/evaluator.js";
 import { tierManager } from "../three/tier.js";
-import { openCampaignStoryModal, openWorldStoryModal } from "../story/story-modal.js";
+import { openCampaignStoryModal } from "../story/story-modal.js";
 import { currentWorld, worldProgress, nextQuest, isQuestComplete } from "../learn/progress.js";
 import { mountShipDeck } from "../pixel/ship-deck.js";
 import { startSiteTour } from "../ui/site-tour.js";
@@ -31,16 +30,6 @@ export function renderBridge(container) {
 
   if (stage.cameraRig && tierManager.currentTier !== "T4") {
     stage.cameraRig.moveTo("bridge");
-  }
-
-  function stagesCleared() {
-    const prog = (session.progress || []).find(p => p.quest_id === "q1");
-    let reached = prog && typeof prog.stage_reached === "number" ? Number(prog.stage_reached) : 0;
-    try {
-      const local = parseInt(localStorage.getItem("avalon_q1_stage_reached"), 10);
-      if (!isNaN(local)) reached = Math.max(reached, local);
-    } catch (e) { }
-    return Math.max(0, Math.min(reached, TOTAL_STAGES));
   }
 
   // 3D Off: the Avalon is walked as a pixel deck (`src/pixel/ship-deck.js`); this panel opens from the
@@ -99,7 +88,6 @@ export function renderBridge(container) {
     const prog = levelProgress(session.xp || 0);
     const guildName = t.name || t.team_id || "Unassigned";
 
-    // Road 1: Learn (study track — no XP)
     const resumeWorld = currentWorld();
     const learnProg = worldProgress(resumeWorld);
     const resumeQuest = resumeWorld ? nextQuest(resumeWorld) : null;
@@ -123,22 +111,6 @@ export function renderBridge(container) {
     const learnSub = resumeWorld
       ? `Unit ${resumeWorld.code} · ${resumeQuest ? resumeQuest.title : resumeWorld.title}`
       : "AP Chemistry worlds";
-
-    // Road 2: The Charge Gardens (competition quest)
-    const cleared = stagesCleared();
-    const isComplete = cleared >= TOTAL_STAGES;
-    const currentPylonNum = Math.min(cleared + 1, TOTAL_STAGES);
-    const campaignCells = [];
-    for (let i = 0; i < TOTAL_STAGES; i++) {
-      const done = i < cleared;
-      const active = !isComplete && i === cleared;
-      const milestone = i === 6 || i === 9 || i === 19;
-      campaignCells.push({
-        cls: `${done ? "is-done" : active ? "is-active" : ""}${milestone ? " is-milestone" : ""}`.trim(),
-        title: `Stage ${i + 1}${done ? " · Cleared" : active ? " · Next" : ""}`
-      });
-    }
-    const campaignCta = isComplete ? "Replay" : cleared > 0 ? `Stage ${currentPylonNum}` : "Start";
 
     const condClass = activeEv?.polarity === "bad" ? "danger" : activeEv?.polarity === "good" ? "live" : "";
 
@@ -177,37 +149,9 @@ export function renderBridge(container) {
               <a href="#/learn" class="btn-secondary m-tap">All Worlds</a>
             </div>
           </section>
-
-          <section class="plate bridge-road">
-            <div class="bridge-road-head">
-              <h2 class="section-title">The Charge Gardens</h2>
-              ${isComplete
-                ? '<span class="tag live">Complete</span>'
-                : `<span class="bridge-count">${cleared} / ${TOTAL_STAGES}</span>`}
-            </div>
-            <p class="bridge-road-sub">${TOTAL_QUEST_XP} XP · Contract</p>
-            ${renderTrack(campaignCells, `${cleared} of ${TOTAL_STAGES} stages cleared`, "bridge-track-dense")}
-            <div class="bridge-road-actions">
-              <a href="#/quest" class="btn-secondary bridge-road-cta bridge-quest-cta m-tap">${campaignCta}</a>
-            </div>
-          </section>
         </div>
       </div>
     `;
-
-    panel.querySelector(".bridge-quest-cta")?.addEventListener("click", async (e) => {
-      e.preventDefault();
-      if (!stage.canVoyage?.("erebus")) {
-        openWorldStoryModal("erebus", {
-          isPreLaunch: true,
-          onLaunch: () => {
-            window.location.hash = "#/quest";
-          }
-        });
-        return;
-      }
-      window.location.hash = "#/quest";
-    });
 
     panel.querySelector("#bridge-story-dossier-btn")?.addEventListener("click", () => {
       openCampaignStoryModal();

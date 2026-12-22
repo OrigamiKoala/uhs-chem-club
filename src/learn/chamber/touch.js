@@ -1,0 +1,169 @@
+/**
+ * chamber/touch.js — The canvas over the chamber: it takes every touch and draws everything a student adds (arrows, rings, numbers), plus the
+ * letters and charges on the atoms. It is the same at 3D On and 3D Off; at 3D Off, and for skeletal drawings, the molecule is painted here too.
+ *
+ *   arrows  drag from a pair to where it goes, or tap one then the other. Tap an arrow to take it away.
+ *   pick    tap a place to mark it, tap again to unmark it.
+ *   rank    tap places in order; tapping a marked one takes it out.
+ *   anywhere else: drag to turn the model, two fingers or the wheel to come closer.
+ */
+import { siteOf, siteId, sameSite } from './chem.js';
+import { ballOf, inkOn, PAIR } from './look.js';
+import { ease, letterSide } from './scene.js';
+import { paintModel, paintDrawing } from './view2d.js';
+
+const AMBER = '#f5b742'; const BONE = '#fbf9f5'; const DARK = '#080708'; const RED = '#e05a55';
+const TAU = Math.PI * 2;
+
+export class Touch {
+  constructor(host, eye, { flat }) {
+    this.eye = eye; this.flat = flat; this.scene = null; this.mode = null; this.kinds = null; this.locked = true;
+    this.arrows = []; this.sites = []; this.armed = null; this.over = null; this.drag = null; this.frame = null; this.cloud = true;
+    this.onChange = () => {}; this.dirty = true; this.fingers = new Map(); this.shakeT = 0;
+    const c = this.canvas = document.createElement('canvas'); c.className = 'ch-glass'; c.tabIndex = 0; c.setAttribute('role', 'application'); c.setAttribute('aria-label', 'Molecule view');
+    host.appendChild(c); this.ctx = c.getContext('2d');
+    const on = (el, ev, f, o) => { el.addEventListener(ev, f, o); (this.offs ||= []).push(() => el.removeEventListener(ev, f, o)); };
+    on(c, 'pointerdown', e => this.down(e)); on(window, 'pointermove', e => this.move(e)); on(window, 'pointerup', e => this.up(e)); on(window, 'pointercancel', e => this.cancel(e));
+    on(c, 'wheel', e => { e.preventDefault(); this.eye.scale(Math.exp(-e.deltaY * 0.0012)); this.dirty = true; }, { passive: false });
+    on(c, 'contextmenu', e => e.preventDefault());
+    on(c, 'keydown', e => { const t = { ArrowLeft: [-0.2, 0], ArrowRight: [0.2, 0], ArrowUp: [0, -0.2], ArrowDown: [0, 0.2] }[e.key]; if (t) { e.preventDefault(); this.eye.turn(...t); this.dirty = true; } });
+  }
+
+  /** `mode` is 'arrows' | 'pick' | 'rank' | null. `kinds`: which sites answer a touch. `one`: a pick replaces the one before. */
+  set(scene, { mode = null, kinds = null, one = false } = {}) { this.scene = scene; this.mode = mode; this.kinds = kinds; this.one = one; this.clear(true); this.frame = null; this.dirty = true; }
+  clear(quiet = false) { this.arrows = []; this.sites = []; this.armed = null; this.drag = null; this.dirty = true; if (!quiet) this.changed(); }
+  changed() { this.dirty = true; this.onChange(this.payload()); }
+  payload() { return this.mode === 'arrows' ? { arrows: this.arrows.map(a => ({ ...a })) } : { sites: [...this.sites] }; }
+  shake() { this.shakeT = 0.4; this.dirty = true; }
+
+  /* ---------------------------------------------------------------- touch */
+
+  where(e) { const r = this.canvas.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
+
+  /** The site under a point. A pair or a bond in front of an atom wins over the atom behind it. */
+  hit(pt, wide = 0) {
+    if (!this.scene || !this.mode) return null;
+    let win = null;
+    for (const s of this.scene.sites) {
+      if (this.kinds && !this.kinds.includes(s.kind)) continue;
+      const q = this.eye.project(s.at); const d = Math.hypot(q.x - pt.x, q.y - pt.y);
+      const own = s.kind === 'atom' ? (this.scene.drawing ? 0.24 : ballOf(this.scene.graph.atoms[s.a].el)[1]) * q.s : s.kind === 'lp' ? 0.22 * q.s : 0.2 * q.s;
+      const reach = Math.max(own, s.kind === 'atom' ? 12 : 11) + wide; if (d > reach) continue;
+      const score = d / reach + (q.depth - this.eye.dist) * 0.12; if (!win || score < win.score) win = { score, id: s.id };
+    }
+    return win?.id || null;
+  }
+  arrowAt(pt) {
+    for (let k = this.arrows.length - 1; k >= 0; k--) { const c = this.curve(this.arrows[k]); if (!c) continue; for (let t = 0.1; t <= 1; t += 0.05) { const q = along(c, t); if (Math.hypot(q[0] - pt.x, q[1] - pt.y) < 12) return k; } }
+    return -1;
+  }
+
+  down(e) {
+    this.canvas.focus?.({ preventScroll: true }); this.fingers.set(e.pointerId, this.where(e)); this.canvas.setPointerCapture?.(e.pointerId);
+    if (this.fingers.size === 2) { this.drag = null; const [a, b] = [...this.fingers.values()]; this.pinch = Math.hypot(a.x - b.x, a.y - b.y); return; }
+    if (this.fingers.size > 2) return;
+    const pt = this.where(e); const site = this.locked || e.button === 2 ? null : this.hit(pt, e.pointerType === 'touch' ? 8 : 0);
+    this.drag = { from: site, start: pt, at: pt, moved: false, turn: !(site && this.mode === 'arrows'), touch: e.pointerType === 'touch' };
+  }
+  move(e) {
+    const pt = this.where(e);
+    if (this.fingers.has(e.pointerId)) {
+      const was = this.fingers.get(e.pointerId); this.fingers.set(e.pointerId, pt);
+      if (this.fingers.size === 2) { const [a, b] = [...this.fingers.values()]; const d = Math.hypot(a.x - b.x, a.y - b.y); if (this.pinch > 0) this.eye.scale(d / this.pinch); this.pinch = d; this.eye.turn((pt.x - was.x) * 0.004, (pt.y - was.y) * 0.004); this.dirty = true; return; }
+    }
+    const g = this.drag;
+    if (!g) { const o = this.locked ? null : this.hit(pt); if (o !== this.over) { this.over = o; this.canvas.style.cursor = o ? 'pointer' : 'grab'; this.dirty = true; } return; }
+    if (!g.moved && Math.hypot(pt.x - g.start.x, pt.y - g.start.y) > (g.touch ? 9 : 5)) g.moved = true;
+    if (!g.moved) return;
+    if (g.turn) this.eye.turn((pt.x - g.at.x) * 0.0085, (pt.y - g.at.y) * 0.0085); else this.over = this.hit(pt, g.touch ? 10 : 4);
+    g.at = pt; this.dirty = true;
+  }
+  up(e) {
+    const g = this.drag; const pt = this.where(e); this.fingers.delete(e.pointerId); if (this.fingers.size) return; this.drag = null; this.pinch = 0; this.dirty = true;
+    if (!g || this.locked) return;
+    if (g.moved) { if (!g.turn) { const to = this.hit(pt, g.touch ? 10 : 4); if (to && to !== g.from) this.addArrow(g.from, to); this.armed = null; } return; }
+    if (this.mode === 'arrows') {
+      if (this.armed && g.from) { if (this.armed !== g.from) this.addArrow(this.armed, g.from); this.armed = null; return; }
+      if (g.from) { this.armed = g.from; return; }
+      this.armed = null; const k = this.arrowAt(pt); if (k >= 0) { this.arrows.splice(k, 1); this.changed(); }
+    } else if (g.from) {
+      const k = this.sites.findIndex(s => sameSite(this.scene.graph, s, g.from));
+      if (k >= 0) this.sites.splice(k, 1); else if (this.one) this.sites = [g.from]; else this.sites.push(g.from);
+      this.changed();
+    }
+  }
+  cancel(e) { this.fingers.delete(e.pointerId); this.drag = null; this.dirty = true; }
+  addArrow(from, to) { const g = this.scene.graph; const id = x => siteId(g, siteOf(g, x)); if (this.arrows.some(a => id(a.from) === id(from) && id(a.to) === id(to))) return; this.arrows.push({ from, to }); this.changed(); }
+
+  /* ---------------------------------------------------------------- paint */
+
+  spot(id) { const g = this.scene.graph; const k = siteId(g, siteOf(g, id)); const s = this.scene.sites.find(x => x.id === k); return s ? { ...this.eye.project(s.at), kind: s.kind, a: s.a } : null; }
+  /** An arrow's curve on the glass: three points, bowed away from the middle of the scene, stopping short of the atom it points at. */
+  curve(w, free = null) {
+    const a = this.spot(w.from); const b = free || this.spot(w.to); if (!a || !b) return null;
+    const dx = b.x - a.x; const dy = b.y - a.y; const L = Math.hypot(dx, dy) || 1; const [cx, cy] = this.eye.centre; const n = [-dy / L, dx / L]; const m = [(a.x + b.x) / 2, (a.y + b.y) / 2];
+    const s = (m[0] - cx) * n[0] + (m[1] - cy) * n[1] > 0 ? 1 : (m[0] - cx) * n[0] + (m[1] - cy) * n[1] < -1 ? -1 : (n[1] < 0 ? 1 : -1); const bow = Math.max(26, L * 0.36);
+    const mid = [m[0] + n[0] * bow * s, m[1] + n[1] * bow * s]; const back = b.kind === 'atom' ? (this.scene.drawing ? 0.26 : ballOf(this.scene.graph.atoms[b.a].el)[1] + 0.05) * b.s : b.kind === 'bond' ? 0.13 * b.s : 0;
+    const e = [b.x - mid[0], b.y - mid[1]]; const E = Math.hypot(...e) || 1; return [[a.x, a.y], mid, [b.x - e[0] / E * back, b.y - e[1] / E * back]];
+  }
+
+  resize(W, H) { const d = Math.min(1.5, window.devicePixelRatio || 1); const w = Math.round(W * d); const h = Math.round(H * d); if (this.canvas.width !== w || this.canvas.height !== h) { this.canvas.width = w; this.canvas.height = h; this.dirty = true; } this.dpr = d; }
+
+  paint(dt) {
+    if (this.shakeT > 0) { this.shakeT -= dt; this.dirty = true; }
+    if (!this.dirty || !this.dpr) return;
+    this.dirty = false; const x = this.ctx; const E = this.eye; const S = this.scene;
+    x.setTransform(this.dpr, 0, 0, this.dpr, 0, 0); x.clearRect(0, 0, E.W, E.H); if (!S) return;
+    if (this.shakeT > 0) x.translate(Math.sin(this.shakeT * 60) * 5 * this.shakeT / 0.4, 0);
+    if (S.drawing) paintDrawing(x, E, S); else if (this.flat) paintModel(x, E, S, { frame: this.frame, cloud: this.cloud });
+    if (!S.drawing) this.letters(x);
+    const ring = (id, col, w) => { const q = this.spot(id); if (!q) return; const r = q.kind === 'atom' ? Math.max(11, (S.drawing ? 0.3 : ballOf(S.graph.atoms[q.a].el)[1] + 0.07) * q.s) : Math.max(9, 0.24 * q.s); x.strokeStyle = DARK; x.lineWidth = w + 2.5; x.beginPath(); x.arc(q.x, q.y, r, 0, TAU); x.stroke(); x.strokeStyle = col; x.lineWidth = w; x.stroke(); };
+    if (!this.frame) {
+      if (this.over && !this.locked) ring(this.over, BONE, 1.5);
+      if (this.armed) ring(this.armed, AMBER, 2.5);
+      if (this.drag?.moved && !this.drag.turn) ring(this.drag.from, AMBER, 2.5);
+      this.sites.forEach((id, k) => { ring(id, AMBER, 2.5); if (this.mode === 'rank') this.number(x, id, k + 1); });
+    }
+    const fade = this.frame ? Math.max(0, 1 - this.frame.t * 1.6) : 1;
+    for (const a of this.arrows) this.drawArrow(x, this.curve(a), fade);
+    if (this.drag?.moved && !this.drag.turn) { const t = this.over && this.over !== this.drag.from ? this.spot(this.over) : { ...this.drag.at, s: 1 }; this.drawArrow(x, this.curve({ from: this.drag.from }, t), 0.75); }
+    this.badges(x);
+    if (this.frame) for (const a of this.arrows) { const c = this.curve(a); if (c) this.pairAt(x, c, ease(Math.min(1, this.frame.t / 0.6)), Math.min(1, (1 - this.frame.t) * 4)); }
+  }
+
+  /** Two electrons on their way along an arrow. */
+  pairAt(x, c, t, alpha) { const p = along(c, t); const q = along(c, Math.min(1, t + 0.02)); const L = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1; const n = [-(q[1] - p[1]) / L, (q[0] - p[0]) / L]; x.globalAlpha = alpha; for (const s of [-5, 5]) { x.beginPath(); x.arc(p[0] + n[0] * s, p[1] + n[1] * s, 4.2, 0, TAU); x.fillStyle = DARK; x.fill(); x.beginPath(); x.arc(p[0] + n[0] * s, p[1] + n[1] * s, 3, 0, TAU); x.fillStyle = PAIR; x.fill(); } x.globalAlpha = 1; }
+  drawArrow(x, c, alpha = 1) {
+    if (!c || alpha <= 0) return; const [a, m, b] = c; const e = [b[0] - m[0], b[1] - m[1]]; const L = Math.hypot(...e) || 1; const u = [e[0] / L, e[1] / L]; const h = 13; const base = [b[0] - u[0] * h * 0.8, b[1] - u[1] * h * 0.8];
+    x.globalAlpha = alpha; x.lineCap = 'round'; x.lineJoin = 'round';
+    for (const [col, w, g] of [[DARK, 7, 2.5], [AMBER, 3.2, 0]]) {
+      x.strokeStyle = col; x.fillStyle = col; x.lineWidth = w; x.beginPath(); x.moveTo(...a); x.quadraticCurveTo(...m, ...base); x.stroke();
+      x.beginPath(); x.moveTo(b[0] + u[0] * g, b[1] + u[1] * g); x.lineTo(b[0] - u[0] * h - u[1] * (h * 0.55 + g), b[1] - u[1] * h + u[0] * (h * 0.55 + g)); x.lineTo(b[0] - u[0] * h + u[1] * (h * 0.55 + g), b[1] - u[1] * h - u[0] * (h * 0.55 + g)); x.closePath(); x.fill();
+    }
+    x.globalAlpha = 1;
+  }
+
+  /** Each atom's symbol, unless a nearer atom is in front of it. */
+  letters(x) {
+    const g = this.scene.graph; const p = this.frame ? this.frame.p : this.scene.p; const q = g.atoms.map((A, n) => ({ ...this.eye.project([p[n * 3], p[n * 3 + 1], p[n * 3 + 2]]), r: ballOf(A.el)[1] })); this.spots = q;
+    x.textAlign = 'center'; x.textBaseline = 'middle';
+    g.atoms.forEach((A, n) => { const s = q[n]; if (q.some((o, k) => k !== n && o.depth < s.depth - 0.1 && Math.hypot(o.x - s.x, o.y - s.y) < o.r * o.s * 0.9)) return; const size = s.r * s.s * (A.el.length > 1 ? 0.95 : 1.12); if (size < 7) return; x.font = `700 ${size}px Quantico, sans-serif`; x.fillStyle = inkOn(A.el); x.fillText(A.el, s.x, s.y + size * 0.05); });
+  }
+  badges(x) { if (!this.frame) paintCharges(x, this.eye, this.scene, this.spots); }
+  number(x, id, k) { const q = this.spot(id); if (!q) return; const r = 10; const d = Math.max(14, 0.42 * q.s); const X = q.x + d * 0.75; const Y = q.y - d * 0.75; x.beginPath(); x.arc(X, Y, r, 0, TAU); x.fillStyle = AMBER; x.fill(); x.fillStyle = DARK; x.font = '700 13px Quantico, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(String(k), X, Y + 1); }
+
+  dispose() { this.offs.forEach(f => f()); this.canvas.remove(); }
+}
+function along([a, m, b], t) { const k = 1 - t; return [0, 1].map(d => k * k * a[d] + 2 * k * t * m[d] + t * t * b[d]); }
+/** A formal charge, beside its atom in the widest gap between its bonds, its lone pairs and its letters. */
+export function paintCharges(x, eye, S, spots = []) {
+  const g = S.graph; const spot = n => (S.drawing ? eye.project(S.place.get(n)) : spots[n]);
+  g.atoms.forEach((A, n) => {
+    if (!A.q || (S.drawing && !S.place.has(n))) return; const s = spot(n); const way = o => Math.atan2(o.y - s.y, o.x - s.x);
+    const used = (S.drawing ? S.bonds : g.bonds).filter(b => b.a === n || b.b === n).map(b => way(spot(b.a === n ? b.b : b.a))); for (const l of S.sites) if (l.kind === 'lp' && l.a === n) { const q = eye.project(l.at); if (Math.hypot(q.x - s.x, q.y - s.y) > 0.3 * s.s * (S.drawing ? 0.5 : 1)) used.push(way(q)); }
+    if (S.drawing) { const side = letterSide(g, S.place, S.bonds, n); if (side) used.push(side > 0 ? 0 : Math.PI); }
+    let best = { d: -1, t: -0.8 }; for (let k = 0; k < 32; k++) { const t = -0.8 + k / 32 * TAU; const d = Math.min(9, ...used.map(u => Math.abs(Math.atan2(Math.sin(t - u), Math.cos(t - u))))); if (d > best.d + 1e-3) best = { d, t }; }
+    const r = Math.max(8, Math.min(13, 0.2 * s.s)); const d = (S.drawing ? 0.28 : ballOf(A.el)[1]) * s.s + r * (S.drawing ? 1.15 : 0.9); const X = s.x + Math.cos(best.t + 0.3) * d; const Y = s.y + Math.sin(best.t + 0.3) * d;
+    x.beginPath(); x.arc(X, Y, r, 0, TAU); x.fillStyle = DARK; x.fill(); x.strokeStyle = A.q < 0 ? RED : '#5aa9cf'; x.lineWidth = 1.5; x.stroke(); x.fillStyle = BONE; x.font = `700 ${r * 1.25}px Quantico, sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(`${Math.abs(A.q) > 1 ? Math.abs(A.q) : ''}${A.q < 0 ? '\u2212' : '+'}`, X, Y + 1);
+  });
+}

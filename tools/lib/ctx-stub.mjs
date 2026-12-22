@@ -11,7 +11,7 @@
  */
 
 export function makeCtx(w, h) {
-  const stats = { calls: 0, text: [], maxX: 0, maxY: 0, nan: 0 };
+  const stats = { calls: 0, text: [], textEntries: [], maxX: 0, maxY: 0, nan: 0 };
   const note = (x, y) => {
     if (Number.isNaN(x) || Number.isNaN(y)) stats.nan++;
     if (Number.isFinite(x)) stats.maxX = Math.max(stats.maxX, Math.abs(x));
@@ -34,7 +34,11 @@ export function makeCtx(w, h) {
       if (draws.has(prop)) {
         return (...args) => {
           stats.calls++;
-          if (prop === 'fillText' || prop === 'strokeText') stats.text.push(String(args[0]));
+          if (prop === 'fillText' || prop === 'strokeText') {
+            const s = String(args[0]);
+            stats.text.push(s);
+            stats.textEntries.push({ text: s, fillStyle: target.fillStyle });
+          }
           const nums = args.filter(a => typeof a === 'number');
           for (let i = 0; i + 1 < nums.length; i += 2) note(nums[i], nums[i + 1]);
           for (const n of nums) if (Number.isNaN(n)) stats.nan++;

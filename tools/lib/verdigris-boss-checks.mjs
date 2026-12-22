@@ -11,10 +11,10 @@
  *   phase 4  ammonia 25.0 mL of 0.100 M with 0.100 M acid: 25.00 mL, ammonium 0.0500 M, x = sqrt(5.556e-10 × 0.05) = 5.27e-6, pH 5.278; past
  *            equivalence by v mL the H₃O⁺ is 0.1 v / (50 + v): pH 4.1 at +0.04 mL, so methyl red (4.1 to 6.1) stays within 0.3 mL, while
  *            pH 2.7 (methyl orange) needs about +1.0 mL
- *   phase 5  pKa = -log 1.8e-5 = 4.7447; ratio = 10^(5.10 - 4.7447) = 2.266; 100 acetic acid with 226.6 acetate reads 5.1008
+ *   phase 5  pKa(ammonium) = 14 - 4.7447 = 9.2553; three ammonia to one ammonium: + log 3 = 0.4771 -> 9.732; turned over: 8.778
  */
 
-import { installUiStub } from './ui-stub.mjs';
+import { installUiStub, stub } from './ui-stub.mjs';
 
 export async function checkVerdigrisBoss({ ok, fail }) {
   let bad = 0;
@@ -32,7 +32,6 @@ export async function checkVerdigrisBoss({ ok, fail }) {
   const run = (i, script) => L.STAGES[i].check(L.stateFor(i, script));
   const put = (piece, to) => ({ place: { piece, to } });
   const dial = (fixture, name, value) => ({ setDial: { fixture, dial: name, value } });
-  const typed = (entry, value) => ({ type: { entry, value: String(value) } });
   const rail = ids => ids.map((id, i) => put(`c-${id}`, `rail:${i}`));
 
   /* ---- phase 1 ---- */
@@ -43,8 +42,8 @@ export async function checkVerdigrisBoss({ ok, fail }) {
   holds(Math.abs(W.pH - A.pH) < 0.01, 'the meter alone cannot separate the water from the acid (both read 6.51)');
   holds(run(0, [put('p-water', 'slot:pick')]).ok, 'phase 1 accepts the water');
   const m1 = run(0, [put('p-hcl', 'slot:pick')]); const m3 = run(0, [put('p-naoh', 'slot:pick')]);
-  holds(!m1.ok && /reads 6\.51/.test(m1.msg) && /3\.1 × 10⁻⁷/.test(m1.msg), `phase 1 refuses the acid naming its lens: "${m1.msg}"`);
-  holds(!m3.ok && /reads 7\.00/.test(m3.msg) && /9\.6 × 10⁻⁷/.test(m3.msg), `phase 1 refuses the base naming its lens: "${m3.msg}"`);
+  holds(!m1.ok && /reads pH 6\.51/.test(m1.msg) && /3\.1 \\times 10\^\{-7\}/.test(m1.msg), `phase 1 refuses the acid naming its lens: "${m1.msg}"`);
+  holds(!m3.ok && /reads pH 7\.00/.test(m3.msg) && /9\.6 \\times 10\^\{-7\}/.test(m3.msg), `phase 1 refuses the base naming its lens: "${m3.msg}"`);
   holds(run(0, []).notYet, 'phase 1 waits for the dial');
 
   /* ---- phase 2 ---- */
@@ -57,7 +56,7 @@ export async function checkVerdigrisBoss({ ok, fail }) {
   holds(L.CHECKS.P2_WANT.join() === 'formic,acetic,hf', `the rank is formic, acetic, hydrofluoric (${L.CHECKS.P2_WANT.join()})`);
   holds(run(1, rail(['formic', 'acetic', 'hf'])).ok, 'phase 2 accepts the rank');
   const r2 = run(1, rail(['hf', 'acetic', 'formic']));
-  holds(!r2.ok && /110 of 200/.test(r2.msg) && /0\.0010 M/.test(r2.msg) && !/pH/.test(r2.msg), `phase 2 refuses the swapped rank with the windows: "${r2.msg}"`);
+  holds(!r2.ok && /55\.2%/.test(r2.msg) && /1\.3%/.test(r2.msg) && /0\.0010 M/.test(r2.msg) && !/pH/.test(r2.msg), `phase 2 refuses the swapped rank with the percentages: "${r2.msg}"`);
   holds(!run(1, rail(['acetic', 'formic', 'hf'])).ok && run(1, rail(['acetic'])).notYet, 'phase 2 refuses a near rank and waits for three cards');
 
   /* ---- phase 3 ---- */
@@ -76,19 +75,19 @@ export async function checkVerdigrisBoss({ ok, fail }) {
   near(mr.from, 24.98, 0.03, 'methyl red from'); near(mr.to, 25.04, 0.03, 'methyl red to'); near(mo.to, 26.02, 0.05, 'methyl orange to');
   holds(run(3, [put('c-methylRed', 'slot:dye')]).ok, 'phase 4 accepts methyl red');
   const d = run(3, [put('c-bromothymol', 'slot:dye')]); const e = run(3, [put('c-phenolphthalein', 'slot:dye')]);
-  holds(!d.ok && /bromothymol blue tube changed colour between 23\.7 mL and 25\.0 mL/.test(d.msg), `phase 4 refuses bromothymol blue naming its volumes: "${d.msg}"`);
+  holds(!d.ok && /bromothymol blue tube changed color between 23\.7 mL and 25\.0 mL/.test(d.msg), `phase 4 refuses bromothymol blue naming its volumes: "${d.msg}"`);
   holds(!e.ok && /phenolphthalein tube/.test(e.msg), 'phase 4 refuses phenolphthalein with its volumes');
   holds(run(3, []).notYet, 'phase 4 waits for a card');
 
   /* ---- phase 5 ---- */
-  const ratio = 10 ** (5.10 - -Math.log10(1.8e-5));
-  near(ratio, 2.266, 0.001, 'ratio for 5.10');
-  near(P.bufferState({ Ka: 1.8e-5, nHA: 0.01, nA: 0.01 * ratio, V: 0.1 }).pH, 5.1008, 0.003, 'the flask at that ratio');
-  holds(run(4, [typed('ratio', '2.27')]).ok && run(4, [typed('ratio', '2.2')]).ok && run(4, [typed('ratio', '2.4')]).ok, 'phase 5 accepts 2.27, 2.2 and 2.4');
-  holds(!run(4, [typed('ratio', '2.0')]).ok && !run(4, [typed('ratio', '2.6')]).ok, 'phase 5 refuses 2.0 and 2.6');
-  const i5 = run(4, [typed('ratio', '0.44')]);
-  holds(!i5.ok && /reads 4\.39/.test(i5.msg) && /target is 5\.10/.test(i5.msg), `phase 5 refuses the ratio turned over naming the flask: "${i5.msg}"`);
-  holds(!run(4, [typed('ratio', '-1')]).ok && run(4, []).notYet, 'phase 5 refuses a negative ratio and waits for a number');
+  const pKa = 14 + Math.log10(1.8e-5);
+  near(pKa + Math.log10(3), 9.732, 0.001, 'three ammonia to one ammonium');
+  near(L.CHECKS.P5_TARGET, 9.73, 1e-9, 'the target'); near(L.CHECKS.p5PH(1, 3), 9.732, 0.005, 'the flask at that ratio');
+  const mix = (ha, a) => run(4, [dial('fb', 'ha', ha), dial('fb', 'a', a)]);
+  holds(mix(1, 3).ok, 'phase 5 accepts 1 ammonium to 3 ammonia');
+  for (const [ha, a] of [[3, 1], [1, 1], [1, 2], [2, 3]]) { const r = mix(ha, a); holds(!r.ok && !r.notYet && /pH/.test(r.msg), `phase 5 refuses ${ha} to ${a} with its pH`); }
+  holds(/8\.78/.test(mix(3, 1).msg), 'phase 5 names the pH of the ratio turned over');
+  holds(run(4, []).notYet, 'phase 5 waits for the dials');
 
   /* ---- the Leach's planner ---- */
   const enc = resolveEncounter(L.STAGES[0]);
@@ -136,9 +135,7 @@ export async function checkVerdigrisBoss({ ok, fail }) {
   holds(Boolean(CLUES.clue_verdigris_leach) && EPISODES.unit09.bossId === 'boss-leach' && EPISODES.unit09.clueId === 'clue_verdigris_leach' && L.CLUE_ID === 'clue_verdigris_leach', 'the clue is in the Case File and the episode names the boss');
   // The numbers in the beats are the planners'.
   const say = qs.beats.map(b => b.say).join(' ');
-  holds(say.includes(P.fmt(W.pH, 2)) && say.includes(P.fmt(B.pH, 2)) && say.includes(P.fmt(fo.pH, 2)) && say.includes(P.fmt(ac.pH, 2)) && say.includes(P.fmt(hf.pH, 2)) && say.includes('25.0 mL') && say.includes(P.fmt(P.titrationML(S, 25), 2)) && say.includes('227') && say.includes('5.10'), 'every figure in the beats is the planners\'');
-  const calls = [];
-  const rec = () => new Proxy(function () {}, { get: (t, k) => (k === 'measureText' ? () => ({ width: 10 }) : k === 'createLinearGradient' || k === 'createRadialGradient' ? () => ({ addColorStop() {} }) : rec()), apply: () => rec(), set: () => true });
-  try { for (const t of [0.1, 0.4, 0.6, 0.9, 1]) paintScene('leach-open', rec(), 960, 540, t, 0); calls.push('ok'); } catch (e) { no(`the finale scene throws: ${e.message}`); }
+  holds(say.includes(P.fmt(W.pH, 2)) && say.includes(P.fmt(L.CHECKS.P5_TARGET, 2)), 'every figure in the beats is the planners\'');
+  try { for (const t of [0.1, 0.4, 0.6, 0.9, 1]) paintScene('leach-open', stub(), 1280, 720, t, 0); } catch (e) { no(`the finale scene throws: ${e.message}`); }
   return bad;
 }

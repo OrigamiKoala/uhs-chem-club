@@ -6,6 +6,5 @@ addTourText({
     title: 'Particle window', dials: false,
     text: 'Press Pour and watch where the hydrogens go.'
   }
-}, {
-  phchip: ['Formula cards', 'Drag a card into a slot.']
 });
+// Formula cards get no step: dragging a card into a slot is taught in the first world.

@@ -10,7 +10,7 @@
  *   2  the weak acids     rank three acids that differ in strength and in strength of flask by pH      (bench 3, the windows)
  *   3  the salts          sort three salt solutions into acidic, neutral and basic                    (bench 5, the meter)
  *   4  the burette        pick the dye for a base titrated with an acid                                (bench 6, the dyes)
- *   5  the mixing flask   type the ratio of acetate to acetic acid that gives pH 5.10                  (bench 7, Henderson-Hasselbalch)
+ *   5  the mixing flask   set the ammonium and ammonia that give pH 9.73                               (bench 7, Henderson-Hasselbalch)
  *
  * The fight keeps every rule a bench stage keeps. A phase prompt states the objective and never the route. A hint rung is one sentence and
  * never the answer; rung 1 names the control. A refusal names what the table shows, never the rule. Nothing blocks a correct commit. A
@@ -22,15 +22,14 @@
  * files the Case File clue `clue_verdigris_leach`. The boss pays no XP.
  */
 
-import { createRunner, stateFromScript, entryNumber } from '../../engine/stagerunner.js';
+import { createRunner, stateFromScript } from '../../engine/stagerunner.js';
 import { session } from '../../../session.js';
 import {
-  phTable, selectorFixture, plaqueFixture, note, tag, pieceIn, dialValue, flaskFixture, scaleFlask, scaleMeter, buretteFixture, buretteRead, mixFixture,
-  flaskSol, windowOf, concText, strengthText
+  phTable, plaqueFixture, tag, pieceIn, flaskFixture, scaleFlask, scaleMeter, buretteFixture, curveFixture, mixFixture, mixRead, flaskSol, concText
 } from '../../table/kits/ph.js';
 import { meterPiece } from '../../table/kits/ph.js';
 import {
-  ACIDS, BASES, INDICATORS, scaleSolution, bufferState, ratioForPH, pOf, fmt, sci, titrationML, equivalenceML, indicatorWindowML,
+  BASES, INDICATORS, scaleSolution, bufferState, pOf, fmt, sciTex, titrationML, equivalenceML, indicatorWindowML,
   indicatorEndsAtEquivalence
 } from '../../engine/phdata.js';
 import { markFights } from '../../table/near.js';
@@ -54,7 +53,6 @@ const widget = { type: 'table', label: 'The bench' };
 
 const put = (piece, to) => ({ place: { piece, to } });
 const dial = (fixture, name, value) => ({ setDial: { fixture, dial: name, value } });
-const typed = (entry, value) => ({ type: { entry, value: String(value) } });
 const within = (v, want, tol) => Math.abs(v - want) <= tol;
 const mL1 = v => (Math.round(v * 10) / 10).toFixed(1);
 
@@ -72,20 +70,20 @@ const P1_FLASKS = [
 const P1_PICK = 2;
 const p1Sol = f => scaleSolution(f.solute);
 
-// Phase 2: three weak acids at different strengths. The meter reads the first flask only.
+// Phase 2: three weak acids at different strengths, and no meter: the pH comes from the concentration and the percent ionized.
 const P2_FLASKS = [
-  { key: 'acetic', name: 'Acetic acid', solute: { id: 'acetic', c: 0.10 }, meter: true },
-  { key: 'hf', name: 'Hydrofluoric acid', solute: { id: 'hf', c: 0.0010 }, meter: false },
-  { key: 'formic', name: 'Formic acid', solute: { id: 'formic', c: 0.050 }, meter: false }
+  { key: 'acetic', name: 'Acetic acid', solute: { id: 'acetic', c: 0.10 } },
+  { key: 'hf', name: 'Hydrofluoric acid', solute: { id: 'hf', c: 0.0010 } },
+  { key: 'formic', name: 'Formic acid', solute: { id: 'formic', c: 0.050 } }
 ];
 const p2PH = f => flaskSol({ solute: f.solute }).pH;
 const P2_WANT = [...P2_FLASKS].sort((a, b) => p2PH(a) - p2PH(b)).map(f => f.key);
 
 // Phase 3: three new salts.
 const P3_SALTS = [
-  { key: 'nh4no3', solute: { id: 'nh4', c: 0.20 }, name: 'Ammonium nitrate' },
-  { key: 'na2co3', solute: { id: 'carbonate', c: 0.10 }, name: 'Sodium carbonate' },
-  { key: 'kcl', solute: { id: 'kcl', c: 0.10 }, name: 'Potassium chloride' }
+  { key: 'nh4no3', solute: { id: 'nh4', c: 0.20 }, name: 'Ammonium nitrate', ions: ['NH4+', 'NO3-'] },
+  { key: 'na2co3', solute: { id: 'carbonate', c: 0.10 }, name: 'Sodium carbonate', ions: ['Na+', 'CO3-2'] },
+  { key: 'kcl', solute: { id: 'kcl', c: 0.10 }, name: 'Potassium chloride', ions: ['K+', 'Cl-'] }
 ];
 const KINDS = ['acidic', 'neutral', 'basic'];
 const kindOf = pH => (pH < 6.995 ? 0 : pH > 7.005 ? 2 : 1);
@@ -96,14 +94,13 @@ const P4_SPEC = { analyte: { type: 'weakBase', Kb: BASES.nh3.Kb }, c0: 0.100, V0
 const DYES = ['methylOrange', 'methylRed', 'bromothymol', 'phenolphthalein'];
 const P4_RIGHT = DYES.filter(id => indicatorEndsAtEquivalence(P4_SPEC, INDICATORS[id]));
 
-// Phase 5: a buffer of acetic acid and acetate for a pH of 5.10.
-const U = 1e-4;
-const KA = ACIDS.acetic.Ka;
-const P5_TARGET = 5.10;
-const P5_REF = [{ ha: 100, a: 100 }, { ha: 10, a: 100 }];
-const P5_TOL = 0.03;
-const p5PH = (ha, a) => bufferState({ Ka: KA, nHA: ha * U, nA: a * U, V: 0.1 }).pH;
-const P5_PKA = pOf(KA);
+// Phase 5: ammonium and ammonia, 1 to 3.
+const P5_KA = 1e-14 / BASES.nh3.Kb;
+const P5_PKA = pOf(P5_KA);
+const P5_MIX = { ha: 1, a: 3 };
+const P5_TARGET = Math.round((P5_PKA + Math.log10(3)) * 100) / 100;
+const P5_TOL = 0.05;
+const p5PH = (ha, a) => bufferState({ Ka: P5_KA, nHA: ha * 1e-2, nA: a * 1e-2, V: 0.1 }).pH;
 
 /* ------------------------------------------------------------------
    THE FIVE PHASES
@@ -124,7 +121,7 @@ export const STAGES = [
     prompt: 'Which flask is neutral?',
     widget,
     table: (() => {
-      const f = P1_FLASKS.map((x, i) => flaskAt(scaleFlask, `f${i + 1}`, 23 + i * 44, 2, { solute: x.solute, label: x.label, w: 42, window: 44, legend: false, lens: true, lensOnMeter: true }));
+      const f = P1_FLASKS.map((x, i) => flaskAt(scaleFlask, `f${i + 1}`, 23 + i * 44, 2, { solute: x.solute, label: x.label, w: 42, window: 38, legend: false, lens: true, lensOnMeter: true }));
       return phTable({
         pieces: [
           scaleMeter('meter', { x: 146, y: 54 }, 'pH'),
@@ -143,9 +140,9 @@ export const STAGES = [
       intent: 'The Leach holds three flasks up to its meter, each at a temperature of its own.'
     },
     hints: [
-      'Look at each flask’s pH and ion counter ($\\ce{H3O+}$ vs $\\ce{OH-}$).',
-      'Compare each flask’s $\\ce{H3O+}$ and $\\ce{OH-}$ concentrations on the ion counter.',
-      'Neutral means $[\\ce{H3O+}]$ equals $[\\ce{OH-}]$, even when temperature shifts pH away from 7.'
+      'Set the meter under each flask and read everything it shows.',
+      'Compare the $\\ce{H3O+}$ and the $\\ce{OH-}$ in each flask with each other.',
+      'Remember what neutral means in terms of $\\ce{H3O+}$ and $\\ce{OH-}$, and that $K_w$ changes with temperature.'
     ],
     check(state) {
       const c = pieceIn(state.table, 'pick');
@@ -153,14 +150,22 @@ export const STAGES = [
       if (c.id === 'p-water') return { ok: true };
       const idx = c.id === 'p-hcl' ? 0 : 2;
       const f = P1_FLASKS[idx]; const s = p1Sol(f);
-      return { ok: false, msg: `The ${f.name} flask reads ${fmt(s.pH, 2)}, with ${sci(s.h, 2)} M $\\ce{H3O+}$ and ${sci(s.oh, 2)} M $\\ce{OH-}$.` };
+      return { ok: false, msg: `The ${f.name} flask reads pH ${fmt(s.pH, 2)}, with $${sciTex(s.h, 2)}\\text{ M}$ $\\ce{H3O+}$ and $${sciTex(s.oh, 2)}\\text{ M}$ $\\ce{OH-}$.` };
     },
     get reward() {
       const w = p1Sol(P1_FLASKS[1]); const b = p1Sol(P1_FLASKS[2]);
       return {
         log: 'Only the warm water held equal $\\ce{H3O+}$ and $\\ce{OH-}$.',
         title: 'Neutral Is Equal Amounts',
-        body: `Both warm water and the dilute acid read pH ${fmt(w.pH, 2)}, while the warm base read ${fmt(b.pH, 2)}, yet only warm water held equal $\\ce{H3O+}$ and $\\ce{OH-}$. Neutral means equal ions, not pH 7.`
+        body: `The base read pH ${fmt(b.pH, 2)} but held more $\\ce{OH-}$ than $\\ce{H3O+}$. The warm water read ${fmt(w.pH, 2)} and held the same of each, so it is the neutral one.`,
+        math: {
+          find: 'The pH of neutral water at 60 °C.',
+          steps: [
+            { tex: `K_w = [\\ce{H3O+}][\\ce{OH-}] = ${sciTex(w.h * w.oh, 2)}`, say: 'Warmer water ionizes more, so $K_w$ is larger than it is at 25 °C.' },
+            { tex: `[\\ce{H3O+}] = \\sqrt{${sciTex(w.h * w.oh, 2)}} = \\hl{${sciTex(w.h, 2)}\\text{ M}}`, say: 'In neutral water the two are equal, so each is the square root of $K_w$.' },
+            { tex: `\\text{pH} = -\\log(${sciTex(w.h, 2)}) = \\hl{${fmt(w.pH, 2)}}`, say: 'At this temperature neutral is below 7.' }
+          ]
+        }
       };
     }
   },
@@ -169,18 +174,17 @@ export const STAGES = [
   {
     id: 'p2-acids',
     title: 'Phase 2 · The Three Acids',
-    prompt: 'Order these three acid solutions from lowest pH to highest pH.',
+    prompt: 'Without a meter, which of these acid solutions has the lowest pH, and which the highest?',
     widget,
     table: (() => {
-      const f = P2_FLASKS.map((x, i) => flaskAt(flaskFixture, `f${i + 1}`, 24 + i * 46, 2, { solute: x.solute, label: x.name, w: 44, window: 18, meter: x.meter, showCount: true }));
+      const f = P2_FLASKS.map((x, i) => flaskAt(flaskFixture, `f${i + 1}`, 24 + i * 47, 2, { solute: x.solute, label: `${x.name}, ${concText(x.solute.c)}`, w: 45, window: 28, meter: false, units: 8, cols: 4, showPct: true }));
       return phTable({
         pieces: [
-          meterPiece('meter', { x: 116, y: 42 }),
-          ...P2_FLASKS.map((x, i) => tag(`c-${x.key}`, x.name, { x: 28 + i * 42, y: 84 }))
+          ...P2_FLASKS.map((x, i) => tag(`c-${x.key}`, x.name, { x: 28 + i * 44, y: 80 }))
         ],
         fixtures: f.map(x => x.fixture),
-        zones: { slots: f.map(x => x.slot).filter(Boolean), rail: { at: { x: 70, y: 61 }, size: { w: 136, h: 14 }, first: 'Lowest pH', last: 'Highest pH', items: [], start: [] } }
-      }, { w: 166, h: 94 });
+        zones: { slots: f.map(x => x.slot).filter(Boolean), rail: { at: { x: 72, y: 60 }, size: { w: 138, h: 14 }, first: 'Lowest pH', last: 'Highest pH', items: [], start: [] } }
+      }, { w: 166, h: 90 });
     })(),
     foes: LEACH_FOE,
     encounter: {
@@ -189,9 +193,9 @@ export const STAGES = [
       intent: 'The Leach draws three acids from three vats, each at a concentration of its own.'
     },
     hints: [
-      'Look at each flask’s concentration and ionized count in its window.',
-      'Compare both the concentration and the fraction ionized in each flask.',
-      'Lower pH means higher $[\\ce{H3O+}]$, which depends on concentration times fraction ionized.'
+      'Read the concentration and the percent ionized of each flask.',
+      'Work out how much $\\ce{H3O+}$ each acid makes from those two numbers.',
+      'Multiply the concentration by the percent ionized; the most $\\ce{H3O+}$ gives the lowest pH.'
     ],
     check(state) {
       const order = state.table.zones.rail.order.map(id => id.slice(2));
@@ -201,15 +205,25 @@ export const STAGES = [
       const k = order.findIndex((id, i) => i > 0 && rank(order[i - 1]) > rank(id));
       if (k < 1) return { ok: false, msg: 'Check the order of the cards on the rail.' };
       const f = key => P2_FLASKS.find(x => x.key === key);
-      const say = key => { const x = f(key); const w = windowOf({ solute: x.solute }); return `${x.name.toLowerCase()} has ${w.ionized} of ${w.units} ionized at ${concText(x.solute.c)}`; };
+      const say = key => { const x = f(key); return `${x.name.toLowerCase()} is ${flaskSol({ solute: x.solute }).percent.toFixed(1)}% ionized at ${concText(x.solute.c)}`; };
       return { ok: false, msg: `${f(order[k - 1]).name} sits left of ${f(order[k]).name.toLowerCase()}: ${say(order[k - 1])}, while ${say(order[k])}.` };
     },
     get reward() {
       const p = Object.fromEntries(P2_FLASKS.map(x => [x.key, fmt(p2PH(x), 2)]));
       return {
-        log: 'The most dilute acid had the largest share of ions, not the lowest pH.',
-        title: 'Concentration vs. Share Ionized',
-        body: `Formic acid is pH ${p.formic}, acetic acid ${p.acetic}, and hydrofluoric acid ${p.hf}. $\\ce{HF}$ had the largest share of molecules split into ions, but it was the most dilute, so it made the least $\\ce{H3O+}$ overall.`
+        log: 'The acid with the largest share ionized did not have the lowest pH.',
+        title: 'How Much, Not What Share',
+        body: `Formic acid reads ${p.formic}, acetic acid ${p.acetic} and hydrofluoric acid ${p.hf}. More than half of the $\\ce{HF}$ is ionized, but there is so little of it that it makes the least $\\ce{H3O+}$.`,
+        math: {
+          find: 'The $\\ce{H3O+}$ each acid makes, and its pH.',
+          steps: P2_WANT.map((key, k) => {
+            const x = P2_FLASKS.find(q => q.key === key); const pc = flaskSol({ solute: x.solute }).percent; const c = x.solute.c;
+            return {
+              tex: `${c === 0.1 ? '0.10' : c === 0.05 ? '0.050' : '0.0010'}\\text{ M} \\times ${(pc / 100).toFixed(pc < 10 ? 3 : 2)} = \\hl{${sciTex(c * pc / 100, 2)}\\text{ M}},\\quad \\text{pH} = \\hl{${p[key]}}`,
+              say: ['Formic acid: concentration times the share ionized gives $[\\ce{H3O+}]$.', 'Acetic acid has twice the concentration but a smaller share ionized.', 'Hydrofluoric acid has the largest share, taken from a very small concentration.'][k]
+            };
+          })
+        }
       };
     }
   },
@@ -221,14 +235,15 @@ export const STAGES = [
     prompt: 'Which salt solutions are acidic, which neutral and which basic?',
     widget,
     table: (() => {
-      const probe = flaskFixture('p', { x: 0, y: 0 }, { solute: P3_SALTS[0].solute, w: 40, window: 12, legend: false, waterNote: false, units: 120, cols: 12, meter: true });
-      const fl = P3_SALTS.map((s, i) => flaskFixture(`f${i + 1}`, { x: 22 + i * 44, y: 2 + probe.size.h / 2 }, { solute: s.solute, label: s.name, w: 40, window: 12, legend: false, waterNote: false, units: 120, cols: 12, meter: true }));
-      const trays = [['acidic', 'Acidic', 23], ['neutral', 'Neutral', 68], ['basic', 'Basic', 113]].map(([id, label, x]) => ({ id, label, at: { x, y: 78 }, size: { w: 42, h: 28 }, cell: 40, cellH: 10 }));
+      const o = x => ({ solute: x.solute, label: x.name, w: 40, window: 24, ions: x.ions });
+      const probe = flaskFixture('p', { x: 0, y: 0 }, o(P3_SALTS[0]));
+      const fl = P3_SALTS.map((x, i) => flaskFixture(`f${i + 1}`, { x: 22 + i * 44, y: 2 + probe.size.h / 2 }, o(x)));
+      const trays = [['acidic', 'Acidic', 23], ['neutral', 'Neutral', 68], ['basic', 'Basic', 113]].map(([id, label, x]) => ({ id, label, at: { x, y: 92 }, size: { w: 42, h: 38 }, cell: 40, cellH: 13.5, padY: 0.6 }));
       return phTable({
-        pieces: [meterPiece('meter', { x: 158, y: 36 }), ...P3_SALTS.map((s, i) => tag(`c-${s.key}`, s.name, { x: 22 + i * 44, y: 50 }))],
-        fixtures: [...fl.map(f => f.fixture), plaqueFixture('parents', 'Strong acids and bases', { x: 158, y: 74 }, ['Acids: $\\ce{HCl}$, $\\ce{HNO3}$', 'Bases: $\\ce{NaOH}$, $\\ce{KOH}$'], { w: 44 })],
+        pieces: [meterPiece('meter', { x: 158, y: 34 }), ...P3_SALTS.map((s, i) => tag(`c-${s.key}`, s.name, { x: 22 + i * 44, y: 62 }))],
+        fixtures: [...fl.map(f => f.fixture), plaqueFixture('parents', 'Strong acids and bases', { x: 158, y: 92 }, ['Acids: $\\ce{HCl}$, $\\ce{HNO3}$', 'Bases: $\\ce{NaOH}$, $\\ce{KOH}$'], { w: 44 })],
         zones: { trays, slots: fl.filter(f => f.slot).map(f => f.slot) }
-      }, { w: 184, h: 98 });
+      }, { w: 184, h: 112 });
     })(),
     foes: LEACH_FOE,
     encounter: {
@@ -256,8 +271,9 @@ export const STAGES = [
       const p = Object.fromEntries(P3_SALTS.map(s => [s.key, fmt(p3PH(s), 2)]));
         return {
           log: 'Ammonium nitrate read acidic and sodium carbonate read basic.',
-          title: 'Salts of Weak Acids and Bases',
-          body: `Ammonium nitrate is acidic (${p.nh4no3}), sodium carbonate is basic (${p.na2co3}), and potassium chloride is neutral (${p.kcl}). Only ions that came from a weak acid or a weak base react with water.`
+          title: 'Which Ion Reacts',
+          body: `$\\ce{NH4+}$ gives $\\ce{H+}$ to water, so ammonium nitrate reads ${p.nh4no3}. $\\ce{CO3^{2-}}$ takes $\\ce{H+}$ from water, so sodium carbonate reads ${p.na2co3}. Neither ion of potassium chloride does either: ${p.kcl}.`,
+          model: { type: 'verdigris-scene', scene: 'give-take' }
         };
       }
     },
@@ -272,12 +288,13 @@ export const STAGES = [
     table: phTable({
       pieces: DYES.map((id, i) => tag(`c-${id}`, INDICATORS[id].name[0].toUpperCase() + INDICATORS[id].name.slice(1), { x: 30 + (i % 2) * 34, y: 14 + Math.floor(i / 2) * 20 })),
       fixtures: [
-        buretteFixture('bur', { x: 64, y: 45 }, {
-          samples: [{ title: 'Ammonia', sub: ['25.0 mL, 0.10 M', 'tube: hydrochloric acid'], ...P4_SPEC, meter: true }], cap: 40, rack: DYES, w: 124, h: 86
-        })
+        buretteFixture('bur', { x: 41, y: 45 }, {
+          samples: [{ title: 'Ammonia', sub: '25.0 mL, 0.100 M', ...P4_SPEC }], titrant: '$0.100\\text{ M}$ $\\ce{HCl}$', cap: 40, rack: DYES, rackBelow: true
+        }),
+        curveFixture('curve', { x: 125, y: 57 }, { burette: 'bur', series: [{ sample: 0, name: 'Ammonia' }], xMax: 40, mark: true, w: 84, h: 62 })
       ],
       zones: { slots: [{ id: 'dye', label: 'Answer', at: { x: 96, y: 24 }, size: { w: 28, h: 14 } }] }
-    }, { w: 152, h: 90 }),
+    }, { w: 170, h: 90 }),
     foes: LEACH_FOE,
     encounter: {
       species: 'the leach',
@@ -295,15 +312,16 @@ export const STAGES = [
       const id = card.id.slice(2);
       if (P4_RIGHT.includes(id)) return { ok: true };
       const w = indicatorWindowML(P4_SPEC, INDICATORS[id]);
-      return { ok: false, msg: `The ${INDICATORS[id].name} tube changed colour between ${mL1(w.from)} mL and ${mL1(w.to)} mL.` };
+      return { ok: false, msg: `The ${INDICATORS[id].name} tube changed color between ${mL1(w.from)} mL and ${mL1(w.to)} mL.` };
     },
     get reward() {
       const eq = equivalenceML(P4_SPEC);
       const pH = titrationML(P4_SPEC, eq);
       return {
-        log: 'Methyl red turned over at the steep fall.',
+        log: 'Methyl red changed color at the steep fall.',
         title: 'An Indicator for a Base',
-        body: `Ammonia reached equivalence at ${mL1(eq)} mL and pH ${fmt(pH, 2)}. Methyl red changes color right through that pH, making it the right indicator.`
+        body: `Ammonia reached equivalence at ${mL1(eq)} mL and pH ${fmt(pH, 2)}. The $\\ce{NH4+}$ left in the flask makes it acidic, so the right indicator is one that changes below 7: methyl red.`,
+        model: { type: 'verdigris-scene', scene: 'ammonium-water' }
       };
     }
   },
@@ -312,41 +330,46 @@ export const STAGES = [
   {
     id: 'p5-ratio',
     title: 'Phase 5 · The Mixing Flask',
-    prompt: `What ratio of acetate to acetic acid gives a pH of ${fmt(P5_TARGET, 2)}?`,
+    prompt: `How much ammonium and ammonia make a buffer of pH ${fmt(P5_TARGET, 2)}?`,
     widget,
-    entry: { id: 'ratio', label: 'Acetate per acetic acid', unit: '' },
-    table: (() => {
-      const a = flaskAt(mixFixture, 'f1', 29, 2, { title: '100 acetic acid, 100 acetate', ...P5_REF[0], pour: false, w: 54, rows: 12 });
-      const b = flaskAt(mixFixture, 'f2', 87, 2, { title: '10 acetic acid, 100 acetate', ...P5_REF[1], pour: false, w: 54, rows: 12 });
-      return phTable({
-        fixtures: [a.fixture, b.fixture, plaqueFixture('plate', 'Acetic acid', { x: 58, y: 69 }, [`$\\text{p}K_a = ${fmt(P5_PKA, 2)}$`, `Target pH ${fmt(P5_TARGET, 2)}`, '$\\text{pH} = \\text{p}K_a + \\log(\\text{ratio})$'], { w: 112 })]
-      }, { w: 140, h: 84 });
-    })(),
+    table: phTable({
+      fixtures: [flaskAt(mixFixture, 'fb', 62, 2, {
+        title: 'Ammonium and ammonia', build: true, pour: false, meter: false, Ka: P5_KA, acid: 'NH4+', base: 'NH3', names: ['Ammonium', 'Ammonia'], pKa: `$\\text{p}K_a = ${fmt(P5_PKA, 2)}$`
+      }).fixture]
+    }, { w: 150, h: 94 }),
     foes: LEACH_FOE,
     encounter: {
       species: 'the leach',
-      act: 'Commit Ratio',
-      intent: 'The Leach mixes acid and salt in a flask and wants it held at one pH.'
+      act: 'Commit Mixture',
+      intent: 'The Leach empties its last flask and wants it held at one pH.'
     },
     hints: [
-      'Look at the $\\text{p}K_a$ and target pH on the plate alongside the two reference flasks.',
-      'Compare the target pH with the $\\text{p}K_a$ to see whether you need more acetate or more acetic acid.',
-      'Subtract $\\text{p}K_a$ from the target pH, then raise 10 to that power to get the ratio.'
+      'Look at the $\\text{p}K_a$ on the flask and the pH you need.',
+      'Decide from those two numbers which of the two there must be more of.',
+      'Subtract the $\\text{p}K_a$ from the target, then raise 10 to that power to get ammonia over ammonium.'
     ],
     check(state) {
-      const v = entryNumber(state.table, 'ratio');
-      if (!Number.isFinite(v)) return { ok: false, notYet: true, msg: 'Type a number in the field.' };
-      if (!(v > 0)) return { ok: false, msg: 'A ratio of concentrations must be greater than zero.' };
-      const got = p5PH(100, 100 * v);
+      const m = mixRead(state.table, 'fb');
+      if (!m.ha0 && !m.a0) return { ok: false, notYet: true, msg: 'Set both dials first.' };
+      if (!m.ha0 || !m.a0) return { ok: false, msg: `With only ${m.ha0 ? 'ammonium' : 'ammonia'} in it, the flask is not a buffer.` };
+      const got = p5PH(m.ha0, m.a0);
       if (within(got, P5_TARGET, P5_TOL + 1e-9)) return { ok: true };
-      return { ok: false, msg: `A flask with ratio ${v} ($\\frac{\\text{acetate}}{\\text{acetic acid}}$) reads ${fmt(got, 2)}, and the target is ${fmt(P5_TARGET, 2)}.` };
+      return { ok: false, msg: `${m.ha0} ammonium and ${m.a0} ammonia make pH ${fmt(got, 2)}.` };
     },
     get reward() {
-      const r = ratioForPH(P5_PKA, P5_TARGET);
+      const d = P5_TARGET - Math.round(P5_PKA * 100) / 100;
       return {
-        log: 'The ratio came from the distance above the $\\text{p}K_a$.',
+        log: 'Three ammonia for every ammonium held the target pH.',
         title: 'A Buffer to Order',
-        body: `pH ${fmt(P5_TARGET, 2)} is ${fmt(P5_TARGET - P5_PKA, 2)} above the $\\text{p}K_a$, so the acetate-to-acetic-acid ratio is $10^{${fmt(P5_TARGET - P5_PKA, 2)}} = ${fmt(r, 2)}$.`
+        body: `pH ${fmt(P5_TARGET, 2)} is above the $\\text{p}K_a$, so the flask needs more base than acid: 3 ammonia for every 1 ammonium.`,
+        math: {
+          find: `The ratio of ammonia to ammonium that gives pH ${fmt(P5_TARGET, 2)}.`,
+          steps: [
+            { tex: `${fmt(P5_TARGET, 2)} = ${fmt(P5_PKA, 2)} + \\log\\frac{[\\ce{NH3}]}{[\\ce{NH4+}]}`, say: 'Ammonia is the base, so it goes on top.' },
+            { tex: `\\log\\frac{[\\ce{NH3}]}{[\\ce{NH4+}]} = \\hl{${fmt(d, 2)}}`, say: 'Subtract the $\\text{p}K_a$ from both sides.' },
+            { tex: `\\frac{[\\ce{NH3}]}{[\\ce{NH4+}]} = 10^{${fmt(d, 2)}} = \\hl{3.0}`, say: 'Raise 10 to that power. There are 3 ammonia for every ammonium.' }
+          ]
+        }
       };
     }
   }
@@ -383,10 +406,10 @@ const rail = order => order.map((id, i) => put(`c-${id}`, `rail:${i}`));
 
 export const SOLUTIONS = [
   [put('meter', 'slot:f1.seat'), put('meter', 'slot:f2.seat'), put('p-water', 'slot:pick')],
-  [put('meter', 'slot:f1.seat'), ...rail(P2_WANT)],
+  [...rail(P2_WANT)],
   [put('c-nh4no3', 'tray:acidic'), put('c-na2co3', 'tray:basic'), put('c-kcl', 'tray:neutral')],
   [{ run: 'bur' }, put('c-methylRed', 'slot:dye')],
-  [typed('ratio', '2.27')]
+  [dial('fb', 'ha', 1), dial('fb', 'a', 3)]
 ];
 
 /** A plausible wrong answer per phase. Each must be refused, and must say why. */
@@ -395,7 +418,7 @@ export const MISSES = [
   [...rail(['hf', 'acetic', 'formic'])],
   [put('meter', 'slot:f1.seat'), put('c-nh4no3', 'tray:neutral'), put('c-na2co3', 'tray:basic'), put('c-kcl', 'tray:neutral')],
   [{ run: 'bur' }, put('c-bromothymol', 'slot:dye')],
-  [typed('ratio', '0.44')]
+  [dial('fb', 'ha', 3), dial('fb', 'a', 1)]
 ];
 
 function blankState() { return {}; }
@@ -426,6 +449,6 @@ export function mount(container, ctx) {
 }
 
 /* Exported for `verify:learn`, which holds every graded figure to the real tables. */
-export const CHECKS = { P1_FLASKS, P1_PICK, P2_FLASKS, P2_WANT, P3_SALTS, P4_SPEC, DYES, P4_RIGHT, P5_TARGET, P5_REF, P5_TOL, strengthText };
+export const CHECKS = { P1_FLASKS, P1_PICK, P2_FLASKS, P2_WANT, P3_SALTS, P4_SPEC, DYES, P4_RIGHT, P5_TARGET, P5_MIX, P5_TOL, p5PH };
 
 markFights(STAGES);

@@ -17,11 +17,12 @@ import { roundedSlab } from '../../engine/table-props.js';
 import { registerFixture, registerPiece } from './ph-registry.js';
 import { frameOf } from './matter-draw.js';
 import { put, ball, dot, H_INK, OH_INK, ACID_INK, BASE_INK, ionText } from './ph-flask.js';
-import { pieceIn, cellGrid, ionizedCells, UNITS } from './ph-read.js';
-import { scaleSolution, STRONG_BASES, ACIDS, fmt, sci } from '../../engine/phdata.js';
+import { pieceIn, cellGrid, ionizedCells } from './ph-read.js';
+import { scaleSolution, STRONG_BASES, ACIDS, fmt, sci, sciTex } from '../../engine/phdata.js';
 import { withDial } from './ph-replay.js';
 import { windowAt, shuffle, scratch, wobble } from '../../engine/phmotion.js';
 import { WATER_INK } from './ph-pour.js';
+import { speciesKey } from '../../engine/molecules3d.js';
 import './ph-scale-tour.js';
 
 const DUST = PLATE_COLORS.dust;
@@ -29,7 +30,7 @@ const DIM = PLATE_COLORS.dim;
 const STEEL = PLATE_COLORS.steel;
 const AMBER = PLATE_COLORS.amber;
 const TEXT = PLATE_COLORS.text;
-const WIN_TOP = 11;
+const WIN_TOP = 15;
 const CATION_INK = '#8c8376';
 
 /** A strength as the flask prints it: 0.10 M, or 3.2 × 10⁻⁴ M below a thousandth. */
@@ -38,7 +39,9 @@ export const strengthText = c => (c < 1e-3 ? `${sci(c, 2)} M` : `${Number(c).toP
 /** The flask's solute at the temperature its dial stands on. */
 export function liveSolute(f) {
   const p = f.props;
-  const T = p.temps ? p.temps[Math.round(f.dials.T.value) - 1] ?? p.temps[0] : p.solute.T ?? 25;
+  const T = p.tempRange
+    ? Number(f.dials.T?.value ?? p.tempRange[0])
+    : p.temps ? p.temps[Math.round(f.dials.T.value) - 1] ?? p.temps[0] : p.solute.T ?? 25;
   // A flask that can be diluted: each step adds water to make the concentration a tenth.
   const steps = p.dilute ? Math.round(f.dials.steps.value) : 0;
   return { ...p.solute, c: p.solute.c * Math.pow(0.1, steps), T };
@@ -79,7 +82,7 @@ const seatFlask = (p, state) => {
   return m && state.fixtures[m[1]]?.kind === 'phscale' ? state.fixtures[m[1]] : null;
 };
 const valueOf = (meter, fl) => { const s = solOf(fl); return meter.props.scale === 'pOH' ? s.pOH : s.pH; };
-const nameOf = meter => (meter.props.scale === 'pOH' ? 'pOH (OH⁻)' : 'pH meter');
+const nameOf = meter => (meter.props.scale === 'pOH' ? 'pOH meter' : 'pH meter');
 
 /** The meter laid in a scale flask's seat (or both seats if `twoMeters`) and what it reads. */
 export function scaleMeterRead(state, fid) {
@@ -112,8 +115,8 @@ function pieceMeter3d(p, state, c) {
   rim.position.y = H; rim.castShadow = true; g.add(rim);
   const face = new THREE.Mesh(new THREE.PlaneGeometry(hw * 2 * 0.9, hh * 2 * 0.84), c.face());
   face.rotation.x = -Math.PI / 2; face.position.y = H + 0.0068; face.receiveShadow = true; g.add(face);
-  const probe = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.004, hw * 1.1, 10), m.labBrass);
-  probe.rotation.z = Math.PI / 2; probe.position.set(-hw - hw * 0.5, 0.008, 0); probe.castShadow = true; g.add(probe);
+  const probe = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.004, hh * 1.15, 10), m.labBrass);
+  probe.rotation.x = Math.PI / 2; probe.position.set(0, 0.008, -hh - hh * 0.52); probe.castShadow = true; g.add(probe);
   g.userData.height = H + 0.007;
   return g;
 }
@@ -156,9 +159,9 @@ function paintSample(ctx, F, f, x, y, w, clock) {
     const site = (i * 389) % SAMPLE_DOTS;
     const m = wobble(site, clock);
     const gx = x + 0.5 + ((site % cols) + 0.5 + m.wx) * ((w - 1) / cols); const gy = y + 0.5 + ((Math.floor(site / cols) + 0.5 + m.wy) * ((hh - 1) / rows));
-    dot(ctx, F.x(gx), F.y(gy), Math.max(0.7, F.len(0.28)), H_INK);
+    dot(ctx, F.x(gx), F.y(gy), Math.max(0.9, F.len(n > 100 ? 0.32 : 0.6)), H_INK);
   }
-  put(ctx, `H₃O⁺ in a fixed sample: ${n}`, F.x(x), F.y(y + hh + 2.6), F.size(2.3, 6.8), { align: 'left', color: TEXT, weight: 700 });
+  put(ctx, `$\\ce{H3O+}$ in a fixed sample: ${n}`, F.x(x + w), F.y(y + hh + 2.9), F.size(3.2, 8.4), { align: 'right', color: AMBER, weight: 700 });
 }
 
 function paintScale(ctx, f, state, b) {
@@ -166,17 +169,15 @@ function paintScale(ctx, f, state, b) {
   const p = f.props;
   const w = f.size.w;
   const cVal = liveSolute(f).c ?? 0;
-  const cStr = p.sealed ? 'concentration hidden'
-    : p.solute.id === 'water' ? 'pure water'
+  const cStr = p.sealed ? ''
+    : p.solute.id === 'water' ? ''
     : p.forceSci ? `${sci(cVal, 2)} M`
     : strengthText(cVal);
-  put(ctx, cStr, F.x(2), F.y(8.2), F.size(2.6, 7.0), { align: 'left', color: p.sealed ? DIM : TEXT, weight: 700, maxW: F.len(w - 4) });
+  if (cStr) put(ctx, cStr, F.x(2), F.y(8.2), F.size(3.3, 8.2), { align: 'left', color: p.sealed ? DIM : '#f6f0e4', weight: 700, maxW: F.len(w - 4) });
   const win = scaleWindow(f);
   const sp = speciesOfScale(f);
-  if (sp.n > 1 && !p.sealed) {
-    put(ctx, `${sp.n} OH⁻ per ${ionText(sp.whole.name)}`, F.x(w - 2), F.y(8.2), F.size(2.1, 6.4), { align: 'right', color: AMBER, weight: 700 });
-  }
   const x = 2; const y = WIN_TOP; const ww = w - 4; const wh = p.wh;
+  if (wh > 0) {
   ctx.fillStyle = '#1c1a16'; ctx.fillRect(F.x(x), F.y(y), F.len(ww), F.len(wh));
   ctx.strokeStyle = STEEL; ctx.strokeRect(Math.round(F.x(x)) + 0.5, Math.round(F.y(y)) + 0.5, Math.round(F.len(ww)), Math.round(F.len(wh)));
   const cells = cellGrid(win.units, p.cols, x + 0.6, y + 0.6, ww - 1.2, wh - 1.2);
@@ -187,24 +188,27 @@ function paintScale(ctx, f, state, b) {
     const cx = c.x + m.wx * c.cw * 0.5; const cy = c.y + m.wy * c.ch * 0.5;
     const R = Math.min(c.cw, c.ch) * 0.44;
     const sep = m.dir === 1 ? m.p : m.dir === -1 ? 1 - m.p : (m.ion ? 1 : 0);
-    if (sep <= 0.001) { ball(ctx, F.x(cx), F.y(cy), Math.max(1.4, F.len(R)), sp.whole.ink, sp.whole.name); return; }
+    if (sep <= 0.001) { ball(ctx, F.x(cx), F.y(cy), Math.max(1.4, F.len(R)), sp.whole.ink, sp.whole.name, i * 4); return; }
     const full = sp.n === 2 ? 0.46 : 0.62;
     const r = Math.max(1.2, F.len(R * (1 - (1 - full) * sep)));
     const gap = r * (sp.n === 2 ? 1.9 : 0.95) * sep;
-    ball(ctx, F.x(cx) - gap, F.y(cy), r, sep > 0.5 ? sp.parts[0].ink : sp.whole.ink, sep > 0.5 ? sp.parts[0].name : sp.whole.name);
-    for (let k = 0; k < sp.n; k++) ball(ctx, F.x(cx) + (sp.n === 2 ? k * 1.9 * r * sep : gap), F.y(cy), r, sep > 0.5 ? sp.parts[1].ink : sp.whole.ink, sep > 0.5 ? sp.parts[1].name : sp.whole.name);
+    ball(ctx, F.x(cx) - gap, F.y(cy), r, sep > 0.5 ? sp.parts[0].ink : sp.whole.ink, sep > 0.5 ? sp.parts[0].name : sp.whole.name, i * 4 + 1);
+    for (let k = 0; k < sp.n; k++) ball(ctx, F.x(cx) + (sp.n === 2 ? k * 1.9 * r * sep : gap), F.y(cy), r, sep > 0.5 ? sp.parts[1].ink : sp.whole.ink, sep > 0.5 ? sp.parts[1].name : sp.whole.name, i * 4 + 2 + k);
   });
+  }
   let ly = WIN_TOP + wh + 3;
-  if (p.dilute) paintSample(ctx, F, f, 2, WIN_TOP + wh + 3, w - 4, b.clock || 0);
+  const hasSample = Boolean(p.dilute && p.showSample !== false);
+  if (hasSample) paintSample(ctx, F, f, 2, WIN_TOP + wh + 3, w - 4, b.clock || 0);
   // Legends removed across Verdigris: species are labeled directly on the particles.
-  if (p.dilute) ly += SAMPLE_H;
+  if (hasSample) ly += SAMPLE_H;
   if (p.lens) {
     const m = scaleMeterRead(state, f.id);
-    const showLens = !p.lensOnMeter || m.meter || (p.noted && Object.keys(p.noted).length > 0) || (p.temps && f.dials.T?.value > 1);
+    const warmed = (p.tempRange && f.dials.T?.value > p.tempRange[0]) || (p.temps && f.dials.T?.value > 1);
+    const showLens = !p.lensOnMeter || m.meter || (p.noted && Object.keys(p.noted).length > 0) || warmed;
     if (showLens) {
       const s = win.sol;
-      put(ctx, `H₃O⁺ ${sci(s.h, 2)} M`, F.x(2), F.y(ly + 1.5), F.size(2.2, 6.4), { align: 'left', color: AMBER, weight: 700, maxW: F.len(ww) });
-      put(ctx, `OH⁻ ${sci(s.oh, 2)} M`, F.x(2), F.y(ly + 5), F.size(2.2, 6.4), { align: 'left', color: AMBER, weight: 700, maxW: F.len(ww) });
+      put(ctx, `$[\\ce{H3O+}] = ${sciTex(s.h, 2)}\\text{ M}$`, F.x(2), F.y(ly + 1.5), F.size(2.4, 6.8), { align: 'left', color: AMBER, weight: 700, maxW: F.len(ww) });
+      put(ctx, `$[\\ce{OH-}] = ${sciTex(s.oh, 2)}\\text{ M}$`, F.x(2), F.y(ly + 5.2), F.size(2.4, 6.8), { align: 'left', color: AMBER, weight: 700, maxW: F.len(ww) });
     }
   }
   if (p.seat) {
@@ -239,10 +243,21 @@ function run(state, fid) {
   return { x: n + 1, y: Math.round(scaleSolution(liveSolute(next)).pH * 100) / 100, label: fid, dials: { [fid]: { steps: n + 1 } } };
 }
 
+function inkSpeciesScale(f) {
+  const sp = speciesOfScale(f);
+  const map = new Map([[sp.whole.ink.toLowerCase(), sp.whole.name], ...sp.parts.map(x => [x.ink.toLowerCase(), x.name])]);
+  return d => { const n = map.get(String(d.color).toLowerCase()); return n ? speciesKey(n) : null; };
+}
+
 const stepsReplay = { count: f => (f.props.dilute ? Math.round(f.dials.steps.value) : 0), at: (f, i) => withDial(f, 'steps', i) };
-registerFixture('phscale', { replay: stepsReplay, demo: (f, t) => (f.props.dilute ? { dials: { steps: Math.floor(t / 1.4) % (f.dials.steps.max + 1) } } : null), bodies3d: true, paint: paintScale, settle, run, dress3d: dressScale, live: () => true });
+// Four formula units a window: the molecules are drawn large (`molScale`) so each one's atoms and label can be read.
+registerFixture('phscale', {
+  // The fixed sample is a count (1000, 100, 10, 1): every ion is drawn, so it stands as one small sphere each, never as a few large molecules in glass.
+  noGlass: f => Boolean(f.props.dilute) && !f.props.wh,
+  glass: () => ({ molScale: 12, height: 4, capFrac: 0.9, midHeight: true }), replay: stepsReplay, demo: (f, t) => (f.props.dilute ? { dials: { steps: Math.floor(t / 1.4) % (f.dials.steps.max + 1) } } : null), bodies3d: true, paint: paintScale, inkSpecies: inkSpeciesScale, settle, run, dress3d: dressScale, live: () => true });
 
 function dressScale(f, state, c) {
+  if (!f.props.wh) return null;
   const { THREE: T, scale: s, toPlate, box } = c;
   const group = new T.Group();
   const w = f.size.w - 4; const h = f.props.wh;
@@ -266,12 +281,15 @@ function dressScale(f, state, c) {
  * `legend: false`, `temps: [25, 50]` (a temperature dial of those settings), `lens` (print the measured H₃O⁺ and OH⁻), `sealed` (name and
  * strength not printed). Returns `{ fixture, slot, size }`.
  */
-export function scaleFlask(id, at, { solute, label, w = 44, window = 16, meter = true, twoMeters = false, legend = true, temps = null, lens = false, lensOnMeter = false, forceSci = false, sealed = false, dilute = 0, units = UNITS, cols = 20 } = {}) {
+export function scaleFlask(id, at, { solute, label, w = 44, window = 16, meter = true, twoMeters = false, legend = true, temps = null, tempRange = null, lens = false, lensOnMeter = false, forceSci = false, sealed = false, dilute = 0, showSample = undefined, units = 4, cols = 2 } = {}) {
+  // Four formula units a window, large enough to read (the owner's rule for every Verdigris window). `window: 0` leaves the window out.
   const wh = window;
-  const lensRows = (lens ? 8.0 : 0) + (dilute ? SAMPLE_H : 0);
-  const dialTop = temps ? WIN_TOP + wh + 3 + lensRows + 6 : null;
+  const keepSample = showSample !== undefined ? Boolean(showSample && dilute) : Boolean(dilute);
+  const hasTemp = Boolean(tempRange || temps);
+  const lensRows = (lens ? 8.5 : 0) + (keepSample ? SAMPLE_H : 0);
+  const dialTop = hasTemp ? WIN_TOP + wh + 3 + lensRows + 6 : null;
   const seatH = meter ? 12.5 : 0;
-  const belowDial = temps ? dialTop + 5 : WIN_TOP + wh + 2.5 + lensRows;
+  const belowDial = hasTemp ? dialTop + 5 : WIN_TOP + wh + 2.5 + lensRows;
   const h = Math.round((belowDial + (meter ? 3 + seatH : 1.5)) * 10) / 10;
   const x0 = at.x - w / 2; const y0 = at.y - h / 2;
   // When Dilute key sits at bottom-right, shift meter seat left so it never covers the Dilute key.
@@ -279,13 +297,15 @@ export function scaleFlask(id, at, { solute, label, w = 44, window = 16, meter =
   const seatRel = { x: twoMeters ? 2 + seatW / 2 : (dilute ? 2 + seatW / 2 : w / 2), y: h - 1.2 - seatH / 2, w: seatW, h: seatH };
   const slot = meter ? { id: `${id}.seat`, label: ' ', at: { x: x0 + seatRel.x, y: y0 + seatRel.y }, size: { w: seatRel.w, h: seatRel.h } } : null;
   const slot2 = meter && twoMeters ? { id: `${id}.seat2`, label: ' ', at: { x: x0 + w - 2 - seatW / 2, y: y0 + seatRel.y }, size: { w: seatW, h: seatH } } : null;
-  const dials = temps
-    ? { T: { min: 1, max: temps.length, step: 1, value: 1, label: 'Temperature', labels: temps.map(t => `${t} °C`) } }
-    : dilute ? { steps: { min: 0, max: dilute, step: 1, value: 0, label: 'Dilutions' } } : { x: { min: 0, max: 1, step: 1, value: 0, label: 'Flask' } };
+  const dials = tempRange
+    ? { T: { min: tempRange[0], max: tempRange[1], step: 0.5, value: tempRange[0], label: 'Temperature _ °C' } }
+    : temps
+      ? { T: { min: 1, max: temps.length, step: 1, value: 1, label: 'Temperature', labels: temps.map(t => `${t} °C`) } }
+      : dilute ? { steps: { min: 0, max: dilute, step: 1, value: 0, label: 'Dilutions' } } : { x: { min: 0, max: 1, step: 1, value: 0, label: 'Flask' } };
   return {
     fixture: {
       id, kind: 'phscale', label: sealed ? 'Sealed flask' : (label ?? solute.id), at: { ...at }, size: { w, h }, ...(dilute ? { runLabel: 'Dilute' } : { noRun: true }), dials,
-      props: { ...(temps ? { top: dialTop, margin: 7.5 } : { hidden: [dilute ? 'steps' : 'x'] }), dilute: dilute || 0, backdrop: true, solute: { ...solute }, units, cols, wh, legend, lens, lensOnMeter, forceSci, sealed, temps, seat: slot ? slot.id : null, seat2: slot2 ? slot2.id : null, seatRel, noted: null }
+      props: { ...(hasTemp ? { top: dialTop, margin: 7.5 } : { hidden: [dilute ? 'steps' : 'x'] }), dilute: dilute || 0, showSample: keepSample, backdrop: true, solute: { ...solute }, units, cols, wh, legend, lens, lensOnMeter, forceSci, sealed, temps, tempRange, seat: slot ? slot.id : null, seat2: slot2 ? slot2.id : null, seatRel, noted: null }
     },
     slot,
     ...(slot2 ? { slot2, slots: [slot, slot2] } : {}),

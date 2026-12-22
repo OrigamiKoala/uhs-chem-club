@@ -327,7 +327,7 @@ export function createCrtScreenTexture(title = 'TELEMETRY', type = 'amber') {
 
     ctx.font = '11px monospace';
     ctx.fillStyle = primaryColor;
-    ctx.fillText('SYS: AVALON-HELM   ORBIT: EREBUS', 16, 205);
+    ctx.fillText('SYS: AVALON-HELM', 16, 205);
     ctx.fillText('VECTOR: 044-STABLE WARP: STANDBY', 16, 224);
   }
 
@@ -454,9 +454,9 @@ function closeRectUv(x, y, w, h, texW, texH, padPx = 10) {
 }
 
 /**
- * Creates 3D Holographic mission projection texture for Star Map holo-table
+ * The plate over the star map table: the world the player is on, how many of its benches are finished, and the next one.
  */
-export function createQuestHoloTexture(cleared = 0, total = 20, transmission = '') {
+export function createQuestHoloTexture({ title = 'Star map', cleared = 0, total = 0, next = '' } = {}) {
   const canvas = document.createElement('canvas');
   canvas.width = 512;
   canvas.height = 256;
@@ -503,9 +503,9 @@ export function createQuestHoloTexture(cleared = 0, total = 20, transmission = '
   // Title
   ctx.font = 'bold 22px sans-serif';
   ctx.fillStyle = '#e8e0d0';
-  ctx.fillText('EREBUS · THE CHARGE GARDENS', 24, 58);
+  ctx.fillText(String(title).toUpperCase(), 24, 58);
 
-  // Status & Pylon progress
+  // Benches finished on this world
   ctx.strokeStyle = '#2e2a26';
   ctx.beginPath();
   ctx.moveTo(24, 80);
@@ -514,23 +514,21 @@ export function createQuestHoloTexture(cleared = 0, total = 20, transmission = '
 
   ctx.font = 'bold 15px monospace';
   ctx.fillStyle = cleared >= total ? '#6f8f3f' : '#d99423';
-  ctx.fillText(`${cleared} / ${total} RESTORED`, 24, 114);
+  if (total) ctx.fillText(`${cleared} / ${total} BENCHES COMPLETE`, 24, 114);
 
-  // Mini pylon bar
+  // One bar a bench
   const barW = 464;
-  const step = barW / total;
+  const step = barW / Math.max(1, total);
   for (let i = 0; i < total; i++) {
     const isLit = i < cleared;
     ctx.fillStyle = isLit ? '#6f8f3f' : '#2a2724';
     ctx.fillRect(24 + i * step + 1, 130, step - 3, 12);
   }
 
-  // Transmission excerpt
-  const msg = transmission || 'Pylons await connection. Check gauges before committing.';
-  ctx.font = 'italic 13px monospace';
+  // What is next there
+  ctx.font = '13px monospace';
   ctx.fillStyle = '#8f8678';
-  const truncated = msg.length > 58 ? msg.slice(0, 56) + '…' : msg;
-  ctx.fillText(`VESS: "${truncated}"`, 24, 186);
+  ctx.fillText(next.length > 58 ? next.slice(0, 56) + '…' : next, 24, 186);
 
   const texture = new THREE.CanvasTexture(canvas);
   texture.userData.closeRect = closeRectUv(badgeX, badgeY, badgeW, badgeH, 512, 256);

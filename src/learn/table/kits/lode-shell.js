@@ -14,8 +14,7 @@
  */
 
 import { registerFixture, registerPiece } from './lode-registry.js';
-import { C, frameOf, say, title, orbital, glide, since, paintPick, fixed, ionName, signed, pairPush } from './lode-draw.js';
-import { dressPairs } from './lode-pairs-3d.js';
+import { C, frameOf, say, title, orbital, glide, since, paintPick, fixed, ionName, ionTex, signed, pairPush } from './lode-draw.js';
 import { liveDress } from './lode-3d.js';
 import { atomScene, paintAtom, atomDress } from './lode-atom.js';
 import * as THREE from 'three';
@@ -84,12 +83,10 @@ function paintDshell(ctx, f, state, b) {
   const r = dshellRead(state, f.id);
   const g = geometry(f);
   title(ctx, f, F, b);
-  if (!r.el && f.props.load) {
-    say(ctx, 'No atom loaded', F.x(g.bx), F.y(f.size.h / 2), F.size(2.1, 6.5), { color: C.dim });
-    return;
-  }
+  if (!r.el && f.props.load) return;
   const charge = r.charge ?? 0;
-  const shownCharge = glide(`${f.id}:q`, b, charge, f.props.mode === 'remove' ? charge : 0, 1.2);
+  // Keyed by the atom and how this bench started it, so a new stage or a newly loaded card starts settled, not gliding from the last one.
+  const shownCharge = glide(`${f.id}:${r.el}:${f.props.loadedFrom || ''}:${(f.props.startOcc || []).join('')}:q`, b, charge, f.props.mode === 'remove' ? charge : 0, 1.2);
   const L = levelsAt(f, shownCharge);
   // The energy arrow up the left side.
   ctx.strokeStyle = C.steel; ctx.fillStyle = C.steel;
@@ -125,12 +122,12 @@ function paintDshell(ctx, f, state, b) {
   const right = F.x(f.size.w - 2.2 - (f.props.atom ? ATOM_W : 0));
   if (!f.props.hideCount) {
     const nm = cap(ELEMENTS[r.el].name);
-    const line = f.props.mode === 'remove' ? `${nm}: charge ${signed(charge)}` : f.props.mode === 'build' ? `Electrons: ${r.n} of ${ELEMENTS[r.el].s + ELEMENTS[r.el].d}` : nm;
+    const line = f.props.mode === 'remove' ? `Charge: ${signed(charge)}` : f.props.mode === 'build' ? `${r.n} of ${ELEMENTS[r.el].s + ELEMENTS[r.el].d}` : nm;
     say(ctx, line, right, F.y(3.2), F.size(2.6, 8), { align: 'right', color: C.text, weight: 600, maxW: F.len(f.size.w * 0.45) });
   }
   // The result of the last test, while the boxes are as they were tested.
   if (test) {
-    const words = test.lowest ? 'Lowest energy' : `${test.moves.length} electron${test.moves.length > 1 ? 's' : ''} can move lower (follow arcs)`;
+    const words = test.lowest ? 'Lowest energy' : `${test.moves.length} electron${test.moves.length > 1 ? 's' : ''} could sit lower: follow the arcs`;
     const runW = Math.max(9, 'Test Energy'.length * 1.9 + 3);
     say(ctx, words, F.x(g.lx + 1), F.y(f.size.h - 3.6), F.size(2.0, 6.5), { color: test.lowest ? C.phosphor : C.amber, weight: 600, maxW: F.len(f.size.w - runW - 6 - g.lx - (f.props.atom ? 4 : 0)) });
   }
@@ -151,7 +148,7 @@ function paintIons(ctx, f, F, el) {
   qs.forEach((q, k) => {
     const io = ionOf(el, q);
     const y = 11.5 + k * 10.5;
-    say(ctx, ionName(el, q), F.x(x0), F.y(y + 2.2), F.size(2.2, 7), { color: C.text, weight: 700, sans: true });
+    say(ctx, ionTex(el, q), F.x(x0), F.y(y + 2.2), F.size(2.2, 7), { color: C.text, weight: 700, sans: true });
     orbital(ctx, F, x0 + 8, y, 4, 4.4, io.s, { colour: C.s4 });
     fillLevel(5, io.d).forEach((n, i) => orbital(ctx, F, x0 + 13.5 + i * 4.6, y, 4, 4.4, n, { colour: C.d3 }));
     if (k === qs.length - 1) {
@@ -242,8 +239,9 @@ export function iestripRead(state, id) {
 
 const stripGeom = f => {
   const lk = Math.min(1.5, Math.max(1, f.size.h / 36));
-  const top = 8; const bottom = f.size.h - 9;
-  const bx0 = 6 + 22 * lk; const bx1 = f.size.w - 2.5 - (f.props.atom ? ATOM_W : 0);
+  // The bars start low enough that the unit over the axis stays clear of the title; a sealed strip has no ladder on its left.
+  const top = 10; const bottom = f.size.h - 9;
+  const bx0 = f.props.sealed ? 8 : 6 + 22 * lk; const bx1 = f.size.w - 2.5 - (f.props.atom ? ATOM_W : 0);
   const bw = (bx1 - bx0) / f.props.n;
   return { lk, top, bottom, bx0, bx1, bw };
 };
@@ -269,7 +267,7 @@ export function nextFromD(el, q0, removed) {
   return a.findIndex((v, i) => v !== z[i]);
 }
 
-/** Where the strip's small ladder stands, table units from the fixture's corner (shared with the 3D electrons, `lode-pairs-3d.js`). */
+/** Where the strip's small ladder stands, table units from the fixture's corner . */
 export function ladderGeom(f) {
   const lk = stripGeom(f).lk;
   return { lx: 2.5, lk, bs: 3.1 * lk, pitch: 3.6 * lk, bhh: 3.8 * lk, yD: 9 * lk, x0: 2.5 + 4.2 * lk };
@@ -287,14 +285,10 @@ function paintStrip(ctx, f, state, b) {
   const lx = 2.5; const lk = g.lk; const bs = 3.1 * lk; const pitch = 3.6 * lk; const bhh = 3.8 * lk;
   const yD = 9 * lk; const yS = yD + 7 * lk; const yP = f.size.h - 15;
   // A sealed strip shows no ladder: the atom's own electrons would name it.
-  if (p.sealed) {
-    const leftW = F.len(Math.max(12, g.bx0 - lx - 3));
-    say(ctx, 'Sealed atom:', F.x(lx), F.y(yS - 2), F.size(1.9, 6.2), { color: C.dim, maxW: leftW });
-    say(ctx, 'costs only', F.x(lx), F.y(yS + 2), F.size(1.9, 6.2), { color: C.dim, maxW: leftW });
-  } else {
+  if (!p.sealed) {
     say(ctx, '3d', F.x(lx), F.y(yD + bhh / 2), F.size(2.1 * lk, 6.5), { color: C.d3, weight: 700 });
-    // With `pairs`: a pair in one orbital trembles apart, and the orbital that gives up the next electron is lit. At 3D On these
-    // electrons stand up over the ladder (`lode-pairs-3d.js`), and the screen under them keeps only the row's name (`b.skipD`).
+    // With `pairs`: a pair in one orbital trembles apart, and the orbital that gives up the next electron is lit. Drawn flat at every
+    // setting: an orbital box diagram is notation, like the ladder's.
     const next = p.pairs ? nextFromD(p.el, p.q0, p.removed) : -1;
     const clk = b.clock || 0;
     if (!b.skipD) left.d.forEach((v, i) => orbital(ctx, F, lx + 4.2 * lk + i * pitch, yD, bs, bhh, v, { colour: C.d3, lit: i === next, spread: p.pairs ? pairPush(v, bs, clk, i) : 0 }));
@@ -302,7 +296,7 @@ function paintStrip(ctx, f, state, b) {
     orbital(ctx, F, lx + 4.2 * lk, yS, bs, bhh, left.s, { colour: C.s4 });
     say(ctx, '3p', F.x(lx), F.y(yP + bhh / 2), F.size(2.1 * lk, 6.5), { color: C.p3, weight: 700 });
     left.p.forEach((v, i) => orbital(ctx, F, lx + 4.2 * lk + i * pitch, yP, bs, bhh, v, { colour: C.p3 }));
-    say(ctx, 'inner shell', F.x(lx), F.y(yP + bhh + 2.2), F.size(1.8, 6), { color: C.p3 });
+    if (p.n > 1) say(ctx, 'inner shell', F.x(lx), F.y(yP + bhh + 2.2), F.size(1.8, 6), { color: C.p3 });
   }
   // The electron just removed, rising out of the ladder.
   glide(`${f.id}:rm`, b, 0, p.removed, 0.16);
@@ -329,10 +323,9 @@ function paintStrip(ctx, f, state, b) {
     ctx.fillRect(F.x(x), F.y(g.bottom - hh * grow), F.len(g.bw * 0.7), F.len(hh * grow));
     if (grow >= 1) say(ctx, Math.round(v).toLocaleString('en-US'), F.x(x + g.bw * 0.35), F.y(g.bottom - hh - 1.6), F.size(Math.min(2.2, g.bw * 0.26), 6), { align: 'center', color: C.text, maxW: F.len(g.bw * 1.05) });
     if (p.n > 1) say(ctx, String(i + 1), F.x(x + g.bw * 0.35), F.y(g.bottom + 2), F.size(2, 6.2), { align: 'center', color: C.dust });
-    else say(ctx, `${ionName(p.el, p.q0)} → ${ionName(p.el, p.q0 + 1)}`, F.x(x + g.bw * 0.35), F.y(g.bottom + 2.4), F.size(1.9, 6.5), { align: 'center', color: C.dust, sans: true });
+    else say(ctx, `${ionTex(p.el, p.q0)} → ${ionTex(p.el, p.q0 + 1)}`, F.x(x + g.bw * 0.35), F.y(g.bottom + 2.4), F.size(1.9, 6.5), { align: 'center', color: C.dust, sans: true });
   });
-  if (p.n > 1) say(ctx, 'electron removed', F.x(g.bx0), F.y(g.bottom + 5), F.size(1.9, 6.2), { color: C.dust });
-  if (!r.removed) say(ctx, 'Press "Remove an Electron"', F.x((g.bx0 + g.bx1) / 2), F.y((g.top + g.bottom) / 2), F.size(1.9, 6.2), { align: 'center', color: C.dim, maxW: F.len(g.bx1 - g.bx0 - 2) });
+  if (p.n > 1 && f.size.w >= 76) say(ctx, 'electron removed', F.x(g.bx0), F.y(g.bottom + 5), F.size(1.9, 6.2), { color: C.dust, maxW: F.len(Math.max(12, f.size.w - 38 - g.bx0)) });
   // The mark: where the player says the cost jumps.
   if (r.mark > 0) {
     const x = g.bx0 + r.mark * g.bw;
@@ -372,7 +365,6 @@ function runStrip(state, fid) {
 }
 
 function dressStrip(f, state, c) {
-  if (f.props.pairs) return dressPairs(f, state, c, paintStrip);
   const screen = liveDress({ paint: paintStrip })(f, state, c);
   return f.props.atom ? withAtom(c, screen, atomDress(THREE, f, state, c, fx => stripScene(fx), atomBox)) : screen;
 }
@@ -424,7 +416,7 @@ function paintChoice(ctx, f, state, b) {
     return;
   }
   say(ctx, f.label, F.x(2), F.y(2.8), F.size(1.9, 6.2), { color: C.dust, maxW: F.len(f.size.w - 4) });
-  say(ctx, text || 'Tap your choice', F.x(2), F.y(6.4), F.size(2.3, 7), { color: text ? C.amber : C.dim, weight: 700, maxW: F.len(f.size.w - 4) });
+  if (text) say(ctx, text, F.x(2), F.y(6.4), F.size(2.3, 7), { color: C.amber, weight: 700, maxW: F.len(f.size.w - 4) });
 }
 registerFixture('lchoice', { paint: paintChoice });
 

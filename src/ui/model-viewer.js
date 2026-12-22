@@ -26,6 +26,9 @@ import { mountHybridExplainer } from './hybrid-explainer.js';
 import { mountElectronegativityExplainer } from './electronegativity-explainer.js';
 import { mountBellowsExplainer } from './bellows-explainers.js';
 import { mountQuicklightAnim } from './quicklight-anims.js';
+import { mountLodestoneAnim } from './lodestone-anims.js';
+import { mountCinderhaloAnim } from './cinderhalo-anims.js';
+import { mountVerdigrisAnim } from './verdigris-anims.js';
 
 export { mountDebriefOrbitalViewer };
 
@@ -1114,6 +1117,36 @@ export function mountModel(host, spec) {
 
   if (parts.quicklightScene) {
     const stop = mountQuicklightAnim(view, parts.quicklightScene, still);
+    return {
+      dispose() {
+        stop();
+        wrap.remove();
+      }
+    };
+  }
+
+  if (parts.lodestoneScene) {
+    const stop = mountLodestoneAnim(view, parts.lodestoneScene, still);
+    return {
+      dispose() {
+        stop();
+        wrap.remove();
+      }
+    };
+  }
+
+  if (parts.cinderhaloScene) {
+    const stop = mountCinderhaloAnim(view, parts.cinderhaloScene, still);
+    return {
+      dispose() {
+        stop();
+        wrap.remove();
+      }
+    };
+  }
+
+  if (parts.verdigrisScene) {
+    const stop = mountVerdigrisAnim(view, parts.verdigrisScene, still);
     return {
       dispose() {
         stop();

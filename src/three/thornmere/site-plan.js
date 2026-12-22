@@ -6,8 +6,10 @@
  * mound tops and the ridge crests and nothing else: everything lower is tar, closed by a chain of colliders along every shore. The mounds
  * make a zigzag chain with two side branches (M3 off M2, M6 off M5). There is ONE height field (`height`) and one floor: a roof is a body.
  *
- * Six mounds carry one room each (a hollow stump, a still, a root vault, a pit, a fallen trunk, a plate works), with a Learn bench built
- * into it; M0 is the landing and M7 the ground in front of the Fifth's gate.
+ * Six mounds carry one room each (a hollow stump, a still, a root vault, a pit, a fallen trunk, a plate works), with a station built into
+ * it; M0 is the landing and M7 the ground in front of the Fifth's gate. The six are the stations of the first site (`s1-basics`): a site is
+ * worked at stations, each named by a key (`src/learn/chamber/stations.js`). Sites 2 to 7 get regions of their own around this swamp
+ * (`docs/plans/thornmere-mega-world.md`).
  */
 
 export const TAR_LEVEL = -0.35;
@@ -112,12 +114,12 @@ const toward = (from, to) => { const dx = to.x - from.x; const dz = to.z - from.
  * the room's centre is the mound's centre, and the plate stands `ROOM.cz` behind it.
  */
 const HOSTS = [
-  ['site-1', 'q1-chains', 'Bench 1 - Alkanes', 'tapped-stump', 'M1', 'M0', 'THM-01', 'shelf'],
-  ['site-2', 'q2-unsat', 'Bench 2 - Double Bonds', 'tar-still', 'M2', 'M1', 'THM-02', 'deck'],
-  ['site-3', 'q3-isomers', 'Bench 3 - Isomers', 'mirror-vault', 'M3', 'M2', 'THM-03', 'desk'],
-  ['site-4', 'q4-groups', 'Bench 4 - Functional Groups', 'wood-acid-pit', 'M4', 'M2', 'THM-04', 'shelf'],
-  ['site-5', 'q5-reactions', 'Bench 5 - Organic Reactions', 'fallen-trunk', 'M5', 'M4', 'THM-05', 'deck'],
-  ['site-6', 'q6-polymers', 'Bench 6 - Polymers', 'plate-works', 'M6', 'M5', 'THM-06', 'desk']
+  ['site-1', 's1-basics@1', 'Station 1 - Bonds', 'tapped-stump', 'M1', 'M0', 'THM-01', 'shelf'],
+  ['site-2', 's1-basics@2', 'Station 2 - Skeletons', 'tar-still', 'M2', 'M1', 'THM-02', 'deck'],
+  ['site-3', 's1-basics@3', 'Station 3 - Shapes', 'mirror-vault', 'M3', 'M2', 'THM-03', 'desk'],
+  ['site-4', 's1-basics@4', 'Station 4 - Polarity', 'wood-acid-pit', 'M4', 'M2', 'THM-04', 'shelf'],
+  ['site-5', 's1-basics@5', 'Station 5 - Resonance', 'fallen-trunk', 'M5', 'M4', 'THM-05', 'deck'],
+  ['site-6', 's1-basics@6', 'Station 6 - Acids', 'plate-works', 'M6', 'M5', 'THM-06', 'desk']
 ];
 export const HOST_PLAN = Object.freeze(Object.fromEntries(HOSTS.map(([id, questId, label, structure, mound, from, plate, skin], i) => {
   const m = MOUNDS[mound];

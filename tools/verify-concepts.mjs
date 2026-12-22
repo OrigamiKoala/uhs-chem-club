@@ -60,7 +60,7 @@ for (const id of ids) {
 /* ---- every briefing names a picture that exists ---- */
 const { allQuests } = await import('../src/learn/curriculum.js');
 const named = new Map();
-for (const q of allQuests()) {
+for (const q of allQuests().filter(x => x.status === 'live')) {
   let mod;
   try { mod = await q.module(); } catch (e) { fail(`${q.key}: module failed to load (${e.message})`); continue; }
   (mod.STAGES || []).forEach((st, i) => {

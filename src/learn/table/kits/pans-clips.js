@@ -42,63 +42,61 @@ function sceneReact(ctx, F, f, clock) {
   const hist = historyOf(sys);
   const span = p.span ?? 40;
   const t = (p.from ?? 0) + Math.floor(progress(clock, span / (p.speed ?? 6)) * span);
-  const ww = Math.min(w * 0.46, h - 11);
-  box(ctx, F, 2, 8, ww, ww);
+  const ww = Math.min(w * 0.46, h - 6);
+  const top = (h - ww) / 2;
+  box(ctx, F, 2, top, ww, ww);
   const cols = 8; const rows = Math.ceil(sys.n / cols); const cw = ww / cols; const ch = ww / rows;
   for (let i = 0; i < sys.n; i++) {
     const d = driftOf(i, clock);
-    const cx = 2 + (i % cols + 0.5) * cw + d.dx * cw * 0.2; const cy = 8 + (Math.floor(i / cols) + 0.5) * ch + d.dy * ch * 0.2;
+    const cx = 2 + (i % cols + 0.5) * cw + d.dx * cw * 0.2; const cy = top + (Math.floor(i / cols) + 0.5) * ch + d.dy * ch * 0.2;
     dot(ctx, F, cx, cy, Math.min(cw, ch) * 0.26, stateOfParticle(hist, i, t) ? B_INK : A_INK);
   }
   // The graph so far: A and B against time; the time axis spans the whole clip, so the curve is drawn as far as the clip has gone.
   const gx = 2 + ww + 3; const gw = w - gx - 2;
-  box(ctx, F, gx, 8, gw, ww);
+  box(ctx, F, gx, top, gw, ww);
   const from = p.from ?? 0;
-  const X = k => gx + ((k - from) / span) * gw; const Y = v => 8 + ww - (v / sys.n) * ww;
+  const X = k => gx + ((k - from) / span) * gw; const Y = v => top + ww - (v / sys.n) * ww;
   for (const [pick, ink] of [[k => sys.n - hist.b[k], A_INK], [k => hist.b[k], B_INK]]) {
     ctx.strokeStyle = ink; ctx.lineWidth = Math.max(1.4, F.len(0.3)); ctx.beginPath();
     for (let k = from; k <= t; k++) { const px = F.x(X(k)); const py = F.y(Y(pick(k))); if (k === from) ctx.moveTo(px, py); else ctx.lineTo(px, py); }
     ctx.stroke(); ctx.lineWidth = 1;
   }
-  say(ctx, `time ${t}`, F.x(2), F.y(h - 2.6), F.size(2.3, 5.8), { color: DUST, weight: 700 });
 }
 
 function sceneGasAdd(ctx, F, f, clock) {
   const { w, h } = f.size;
-  const bw = w - 4; const bh = h - 13;
-  box(ctx, F, 2, 8, bw, bh);
+  const bw = w - 4; const bh = h - 6;
+  box(ctx, F, 2, 3, bw, bh);
   const kinds = [[6, '#6f8fb0'], [14, '#a8a090'], [4, '#c0652b']];
   let k = 0;
   for (const [n, ink] of kinds) for (let j = 0; j < n; j++, k++) {
     const d = driftOf(k, clock, 3.1);
-    dot(ctx, F, 2 + bw * (0.5 + d.dx * 0.46 * (0.4 + (j % 5) * 0.14)), 8 + bh * (0.5 + d.dy * 0.44 * (0.4 + (j % 4) * 0.15)), 0.9, ink);
+    dot(ctx, F, 2 + bw * (0.5 + d.dx * 0.46 * (0.4 + (j % 5) * 0.14)), 3 + bh * (0.5 + d.dy * 0.44 * (0.4 + (j % 4) * 0.15)), 0.9, ink);
   }
   const added = Math.round(progress(clock, 5) * 10);
   for (let j = 0; j < added; j++, k++) {
     const d = driftOf(k + 50, clock, 3.1);
-    dot(ctx, F, 2 + bw * (0.5 + d.dx * 0.46), 8 + bh * (0.5 + d.dy * 0.44), 0.9, GREY);
+    dot(ctx, F, 2 + bw * (0.5 + d.dx * 0.46), 3 + bh * (0.5 + d.dy * 0.44), 0.9, GREY);
   }
-  say(ctx, `grey gas added: ${added}`, F.x(2), F.y(h - 2.6), F.size(2.3, 5.8), { color: DUST, weight: 700 });
-  say(ctx, 'same volume', F.x(w - 2), F.y(h - 2.6), F.size(2.2, 5.6), { color: DIM, align: 'right' });
 }
 
 function sceneDissolve(ctx, F, f, clock) {
   const { w, h } = f.size;
-  const bw = w - 4; const bh = h - 10;
-  box(ctx, F, 2, 8, bw, bh);
-  ctx.fillStyle = '#1b2227'; ctx.fillRect(F.x(2.6), F.y(10.5), F.len(bw - 1.2), F.len(bh - 3.1));
+  const bw = w - 4; const bh = h - 6;
+  box(ctx, F, 2, 3, bw, bh);
+  ctx.fillStyle = '#1b2227'; ctx.fillRect(F.x(2.6), F.y(5.5), F.len(bw - 1.2), F.len(bh - 3.1));
   const n = 14;
   for (let i = 0; i < n; i++) {
     const u = clock ? Math.max(0, Math.min(1, (Math.sin(clock * 0.7 + i * 1.9) + 0.3) / 1.1)) : (i % 2 ? 0.8 : 0);
     const hx = 4.2 + (i % 7) * ((bw - 4.4) / 7);
-    const hy = 8 + bh - 2.0 - Math.floor(i / 7) * 2.2;
+    const hy = 3 + bh - 2.0 - Math.floor(i / 7) * 2.2;
     const isCat = i % 2 === 0;
     if (u < 0.25) {
       dot(ctx, F, hx, hy, 0.95, isCat ? A_INK : B_INK);
     } else {
       const d = driftOf(i + 70, clock, 1.5);
       const y = hy - u * (bh * 0.56) + d.dy * 1.4;
-      dot(ctx, F, hx + d.dx * 2.0, Math.max(12, Math.min(hy - 1, y)), 0.95, isCat ? A_INK : B_INK);
+      dot(ctx, F, hx + d.dx * 2.0, Math.max(7, Math.min(hy - 1, y)), 0.95, isCat ? A_INK : B_INK);
     }
   }
 }
@@ -109,9 +107,9 @@ function sceneHill(ctx, F, f, clock) {
   const dG = f.props.dG ?? -4;
   const RT = 8.314 * 298.15 / 1000;
   const pProd = 1 / (1 + Math.exp(dG / RT));
-  const bw = w - 4; const bh = h - 13;
-  box(ctx, F, 2, 8, bw, bh);
-  const wellY = side => (side === 0 ? 8 + bh * 0.5 : 8 + bh * Math.min(0.85, Math.max(0.2, 0.5 + dG / 20)));
+  const bw = w - 4; const bh = h - 9;
+  box(ctx, F, 2, 3, bw, bh);
+  const wellY = side => (side === 0 ? 3 + bh * 0.5 : 3 + bh * Math.min(0.85, Math.max(0.2, 0.5 + dG / 20)));
   // The two floors, drawn as short rules at each well's depth.
   for (const side of [0, 1]) {
     const x0 = 2 + bw * (side ? 0.56 : 0.08); const x1 = x0 + bw * 0.34;
@@ -141,7 +139,7 @@ registerFixture('clip', { paint: paintClip, live: () => true });
 
 /** A lead-in clip: `scene` is one of react, gasadd, dissolve, hill; the rest of `props` is that scene's own. */
 export function clipFixture(id, at, scene, { title = 'Demonstration', w = 44, h = 32, ...props } = {}) {
-  return { id, kind: 'clip', label: title, at: { ...at }, size: { w, h }, noRun: true, dials: {}, props: { scene, ...props } };
+  return { id, kind: 'clip', label: title, at: { ...at }, size: { w, h }, noRun: true, dials: {}, props: { hideLabel: true, scene, ...props } };
 }
 
 /* ------------------------------------------------------------------ the gas box */

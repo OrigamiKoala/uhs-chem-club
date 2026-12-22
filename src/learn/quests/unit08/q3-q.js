@@ -70,10 +70,10 @@ const S6 = [
 
 /* ---------------------------------------------------------------- layout */
 
-const TABLE_H = 72;
+const TABLE = { w: 124, h: 72 };
 const TV_AT = { x: 62, y: 22 };
 const SEAT_AT = { x: 62 - 59 + 14.5, y: 22 - 20 + 22 };
-const cardAt = i => ({ x: 18 + i * 28, y: 58 });
+const cardAt = i => ({ x: 24 + i * 38, y: 58 });
 
 const vessel = (system, q, extra = {}) => testVessel('tv', TV_AT, { system, q, rates: false, ...extra });
 const cardOf = (system, c, i, extra = {}) => mixCard(c.id, c.label, cardAt(i), system, c.amounts, extra);
@@ -108,7 +108,7 @@ const guessLine = (sentence, guesses, key) => {
 const dial = (fixture, name, value) => ({ setDial: { fixture, dial: name, value } });
 const put = (piece, to) => ({ place: { piece, to } });
 
-const wayDial = options => selectorFixture('dir', 'Which way it moves', { x: 62, y: 56 }, { options: [...options, ' '], start: options.length + 1, w: 66, list: true });
+const wayDial = options => selectorFixture('dir', 'Which way it moves', { x: 62, y: 58 }, { options: [...options, ' '], start: options.length + 1, w: 86, list: true });
 
 const stageCards = (system, cards, extra = {}) => ({
   pieces: cards.map((c, i) => cardOf(system, c, i)),
@@ -131,7 +131,7 @@ export const STAGES = [
       pieces: S1.map((c, i) => cardOf('butane', c, i)),
       fixtures: [vessel('butane', true).fixture],
       zones: { slots: [vessel('butane', true).seat] }
-    }, { h: TABLE_H }),
+    }, TABLE),
     hints: [
       'Look at where the $Q$ marker lands relative to the $K$ line for each mixture.',
       'Compare the $Q$ marker against the $K$ line for each mixture.',
@@ -157,18 +157,18 @@ export const STAGES = [
     widget,
     table: pansTable({
       pieces: [
-        mixCard('m-click', 'Starting Mixture', { x: 42, y: 22 }, 'butane', CLICK_MIX, { fixed: true }),
-        note('more', GUESS_CLICK.more, { x: 28, y: 48 }),
-        note('stay', GUESS_CLICK.stay, { x: 78, y: 48 }),
-        note('back', GUESS_CLICK.back, { x: 28, y: 68 }),
-        note('all', GUESS_CLICK.all, { x: 78, y: 68 })
+        mixCard('m-click', 'Starting Mixture', { x: 18, y: 21 }, 'butane', CLICK_MIX, { fixed: true }),
+        note('more', GUESS_CLICK.more, { x: 24, y: 48 }),
+        note('stay', GUESS_CLICK.stay, { x: 70, y: 48 }),
+        note('back', GUESS_CLICK.back, { x: 24, y: 66 }),
+        note('all', GUESS_CLICK.all, { x: 70, y: 66 })
       ],
       fixtures: [
-        plaqueFixture('k-note', 'butane ⇌ isobutane', { x: 92, y: 22 }, [`$K = ${fmtNum(BUT.K, 2)}$`], { w: 46 }),
-        clipFixture('clip', { x: 124, y: 58 }, 'react', { title: 'Settling vessel', b0: 40, kf: 0.1, kr: 0.05, seed: 3, span: 30, h: 24, w: 38 })
+        plaqueFixture('k-note', 'butane ⇌ isobutane', { x: 58, y: 21 }, [`$K = ${fmtNum(BUT.K, 2)}$`], { w: 48 }),
+        clipFixture('clip', { x: 114, y: 21 }, 'react', { title: 'Settling vessel', b0: 40, kf: 0.1, kr: 0.05, seed: 3, span: 30, h: 34, w: 58 })
       ],
-      zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 134, y: 22 }, size: { w: 24, h: 12 } }] }
-    }, { h: 82 }),
+      zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 116, y: 56 }, size: { w: 46, h: 16 } }] }
+    }, { w: 146, h: 78 }),
     hints: [
       'Look at the butane and isobutane amounts on the Mixture card and the $K = 2.0$ card.',
       'Compare $\\frac{\\text{isobutane}}{\\text{butane}}$ on the mixture card against $K = 2.0$.',
@@ -200,7 +200,7 @@ export const STAGES = [
       pieces: [seated('butane', 'c-click', 'Mixture', CLICK_MIX)],
       fixtures: [vessel('butane', true).fixture, wayDial(['Toward butane', 'Toward isobutane', 'Stays as it is'])],
       zones: { slots: [vessel('butane', true).seat] }
-    }, { h: 78 }),
+    }, { w: 124, h: 76 }),
     hints: [
       'Look at the $Q$ marker relative to $K$ and watch the butane and isobutane bars as the vessel runs.',
       'Watch which bar rises, which falls, and which way the $Q$ marker moves.',
@@ -232,7 +232,7 @@ export const STAGES = [
     title: 'Which Makes More Isobutane',
     prompt: 'Which mixture will make more isobutane?',
     widget,
-    table: pansTable(stageCards('butane', S4, { noRun: true }), { h: TABLE_H }),
+    table: pansTable(stageCards('butane', S4, { noRun: true }), TABLE),
     hints: [
       'Look at where the $Q$ marker lands against $K$ for each of the three mixtures.',
       'Compare $Q$ and $K$ for all three mixtures.',
@@ -256,7 +256,7 @@ export const STAGES = [
     },
     prompt: 'Which mixture will make more $\\ce{NO2}$?',
     widget,
-    table: pansTable(stageCards('n2o4', S5), { h: TABLE_H }),
+    table: pansTable(stageCards('n2o4', S5), TABLE),
     hints: [
       'Place each mixture card in the test vessel and check where $Q$ lands against $K$.',
       'Compare the $Q$ marker against the $K$ line for the two mixtures that have equal pressures.',
@@ -275,9 +275,9 @@ export const STAGES = [
   /* ---------------------------------------------------------------- 6 */
   (() => {
     const slots = [
-      { id: 'go-p', label: 'Makes more product', at: { x: 124, y: 14 }, size: { w: 42, h: 17 } },
-      { id: 'go-r', label: 'Makes more reactant', at: { x: 124, y: 40 }, size: { w: 42, h: 17 } },
-      { id: 'stay', label: 'Does not change', at: { x: 124, y: 66 }, size: { w: 42, h: 17 } }
+      { id: 'go-p', label: 'Makes more product', at: { x: 100, y: 13 }, size: { w: 40, h: 17 } },
+      { id: 'go-r', label: 'Makes more reactant', at: { x: 100, y: 36 }, size: { w: 40, h: 17 } },
+      { id: 'stay', label: 'Does not change', at: { x: 100, y: 59 }, size: { w: 40, h: 17 } }
     ];
     const WAY = { 'go-p': 'forward', 'go-r': 'reverse', stay: 'none' };
     return {
@@ -286,14 +286,14 @@ export const STAGES = [
       prompt: 'Which way will each sealed mixture react (find $Q$ with the calculator)?',
       widget,
       table: pansTable({
-        pieces: S6.map((c, i) => mixCard(c.id, c.label, { x: 20 + i * 28, y: 52 }, 'so3', c.amounts)),
+        pieces: S6.map((c, i) => mixCard(c.id, c.label, { x: 15 + i * 25, y: 50 }, 'so3', c.amounts)),
         fixtures: [
-          plaqueFixture('eq', SO.eq, { x: 48, y: 18 }, [
+          plaqueFixture('eq', SO.eq, { x: 40, y: 16 }, [
             `$K = ${fmtNum(SO.K, 3)}$ (at ${SO.T} K)`
-          ], { w: 76 })
+          ], { w: 74 })
         ],
         zones: { slots }
-      }, { h: 82 }),
+      }, { w: 122, h: 72 }),
       hints: [
         'Look at the amounts on each mixture card and the $Q$ formula on the plate.',
         'Square both $\\ce{SO3}$ and $\\ce{SO2}$ in $Q = \\frac{\\ce{SO3}^2}{\\ce{SO2}^2 \\cdot \\ce{O2}}$.',

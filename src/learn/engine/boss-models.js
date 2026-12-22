@@ -14,6 +14,7 @@
  *   the recipe golem   Kettle          a furnace vessel on four pipe legs with valve knees, a hopper head, pipe arms and valve-wheel fists
  *   the tipper         Teeter          a beam pump grown huge: a lattice beam on a pivot, a salt pan hung from each end, a dial over the pivot
  *   the leach          Verdigris       a sump pump: a volute casing on braced legs, five intake vats, two jointed intake hoses for arms
+ *   the coil           Lodestone       a horseshoe electromagnet on a slewing mast and tracked sled, copper-wound legs, two lifting-magnet jibs
  *   the clamp          Brinewire       a drain clamp on a pylon: a lattice mast on a sled, five cells ringed round its back, two jointed arms ending in clamp jaws
  *   the carapace       Thornmere       a crawler under rows of linked polymer plates laid like scales, on six jointed legs, with two shears
  *   the core           Cinder Halo     a squat reactor vessel on four braced legs, a head of control-rod drives, two grapples of bent rods
@@ -1802,6 +1803,122 @@ function buildFlare(monster) {
 }
 
 
+/* ======================================================================
+   THE COIL
+   The canyon's sorting magnet: a horseshoe electromagnet on a slewing mast, its two iron legs wound thick with copper, the gap
+   between its poles faintly hot; a tracked sled under it, a transformer cabinet behind, and two lifting-magnet jibs that swing
+   their discs down like fists. Steel cover plates over the mast come off as it is hurt.
+   ====================================================================== */
+function buildCoil(monster) {
+  const k = new Kit(monster);
+  const iron = k.plate(0x3a3e45);
+  const darkIron = k.plate(0x23262b);
+  const steel = k.plate(0x5d6670);
+  const rust = k.plate(0x6e4630);
+  const copper = k.std(0xb06a3c, { rough: 0.38, metal: 0.92 });
+  const rubber = k.std(0x17181a, { rough: 0.95, metal: 0 });
+  const lacquer = k.std(0x4a3a22, { rough: 0.6, metal: 0.3 });
+  const bright = k.std(0xb9bcb6, { rough: 0.3, metal: 0.9 });
+  const gap = k.glow(AMBER, 1.4);
+  const seam = k.glow(AMBER, 0.7);
+
+  // Tracked sled: two crawler tracks under a deck plate, bolted.
+  const sled = k.node(monster.group, 0, 0, 0);
+  for (const sx of [-1, 1]) {
+    k.box(sled, 0.7, 0.55, 3.1, rubber, sx * 1.35, 0.3, 0, 0, 0, 0, 0.2);
+    for (const z of [-1.1, -0.37, 0.37, 1.1]) k.cyl(sled, 0.2, 0.2, 0.74, 12, darkIron, sx * 1.35, 0.3, z, 0, 0, Math.PI / 2);
+  }
+  k.box(sled, 2.4, 0.3, 2.6, darkIron, 0, 0.7, 0);
+  k.bolts(sled, [-0.9, -0.3, 0.3, 0.9].map(x => [x, 0.7, 1.31]), 0.05, bright, [0, 0, 1]);
+
+  // The slewing ring and everything that turns on it.
+  k.cyl(sled, 1.05, 1.15, 0.24, 24, steel, 0, 0.97, 0);
+  const body = k.node(sled, 0, 1.09, 0);
+  k.cyl(body, 0.95, 0.95, 0.12, 24, iron, 0, 0.06, 0);
+
+  // Mast: two box columns braced in an X, front and back.
+  for (const sx of [-1, 1]) k.box(body, 0.32, 2.7, 0.42, iron, sx * 0.62, 1.47, 0);
+  for (const z of [-0.18, 0.18]) {
+    k.beam(body, [-0.62, 0.4, z], [0.62, 2.5, z], 0.1, 0.08, steel);
+    k.beam(body, [0.62, 0.4, z], [-0.62, 2.5, z], 0.1, 0.08, steel);
+  }
+  k.box(body, 1.6, 0.26, 0.5, darkIron, 0, 2.85, 0);
+
+  // Transformer cabinet at the back, with cooling fins and a warm seam along its door.
+  k.box(body, 1.3, 1.3, 0.7, lacquer, 0, 1.1, -0.75);
+  for (let i = 0; i < 7; i++) k.box(body, 0.04, 1.1, 0.22, darkIron, -0.54 + i * 0.18, 1.1, -1.18);
+  k.box(body, 1.0, 0.03, 0.02, seam, 0, 1.55, -0.39);
+
+  // The head: an iron horseshoe, opening down, on a yoke at the mast top.
+  const head = k.node(body, 0, 3.55, 0.2);
+  const horse = new THREE.TorusGeometry(0.62, 0.22, 10, 26, Math.PI);
+  k.mesh(head, horse, iron, 0, 0, 0);
+  const coils = [];
+  for (const sx of [-1, 1]) {
+    // Each leg runs down from the arch to a squared pole piece.
+    k.cyl(head, 0.22, 0.22, 0.7, 14, iron, sx * 0.62, -0.35, 0);
+    k.box(head, 0.5, 0.2, 0.5, darkIron, sx * 0.62, -0.78, 0);
+    // Copper windings: tight turns stacked up the leg, the coil's own colour, with a faint heat line between turns.
+    const leg = k.node(head, sx * 0.62, -0.36, 0);
+    for (let i = 0; i < 6; i++) k.torus(leg, 0.27, 0.055, copper, 0, -0.27 + i * 0.105, 0, Math.PI / 2, 0, 0, 6, 20);
+    k.cyl(leg, 0.29, 0.29, 0.6, 18, seam, 0, -0.01, 0, 0, 0, 0, true);
+    coils.push(leg);
+  }
+  // The field between the poles: a thin hot bar across the gap, the one bright thing on the body.
+  const field = k.box(head, 0.7, 0.05, 0.05, gap, 0, -0.8, 0.12);
+  k.bolts(head, [[-0.62, -0.78, 0.26], [0.62, -0.78, 0.26]], 0.05, bright, [0, 0, 1]);
+
+  // Two lifting-magnet jibs: a shoulder on each side of the mast top, a boom, a cable drop and a disc magnet for a fist.
+  const arms = [-1, 1].map(sx => {
+    const shoulder = k.node(body, sx * 0.95, 2.8, 0.1);
+    k.cyl(shoulder, 0.24, 0.24, 0.36, 14, darkIron, 0, 0, 0, 0, 0, Math.PI / 2);
+    const upper = k.node(shoulder, sx * 0.2, 0, 0);
+    k.beam(upper, [0, 0, 0], [0, -1.1, 0.35], 0.18, 0.18, steel);
+    const elbow = k.node(upper, 0, -1.1, 0.35);
+    k.cyl(elbow, 0.16, 0.16, 0.3, 12, darkIron, 0, 0, 0, 0, 0, Math.PI / 2);
+    const wrist = k.node(elbow, 0, -0.75, 0.1);
+    k.beam(wrist, [0, 0.75, -0.1], [0, 0.05, 0], 0.12, 0.12, iron);
+    // The disc magnet: an iron drum with a copper coil cap and a hot ring round its face.
+    k.cyl(wrist, 0.42, 0.46, 0.24, 22, darkIron, 0, -0.12, 0);
+    k.cyl(wrist, 0.3, 0.34, 0.1, 22, copper, 0, 0.05, 0);
+    k.torus(wrist, 0.3, 0.025, seam, 0, -0.245, 0, Math.PI / 2, 0, 0, 6, 24);
+    return { sx, shoulder, elbow, wrist };
+  });
+  monster.muzzle = k.node(head, 0, -0.85, 0.2);
+
+  // Steel cover plates over the mast front, struck off as it is wounded, exposing the bracing behind.
+  for (const [x, y, at] of [[-0.35, 0.8, 0.3], [0.35, 0.8, 0.55], [-0.35, 1.9, 0.75], [0.35, 1.9, 0.9]]) {
+    const pl = k.box(body, 0.66, 0.95, 0.06, at > 0.6 ? steel : rust, x, y, 0.27, 0, 0, 0, 0.015);
+    monster.armour(pl, at);
+  }
+
+  return {
+    update(s) {
+      const { up, down } = attackPose(s);
+      const idle = s.calm ? 0 : 1;
+      const t = s.t || 0;
+      for (const a of arms) {
+        const ph = a.sx * 0.9;
+        a.shoulder.rotation.x = -0.25 - 1.2 * up + 0.7 * down + idle * Math.sin(t * 0.8 + ph) * 0.07 + 0.2 * s.wound;
+        a.shoulder.rotation.z = a.sx * (0.12 + 0.25 * s.roar) + idle * Math.sin(t * 0.55 + ph) * 0.04;
+        a.elbow.rotation.x = -0.3 + 0.7 * up - 0.9 * down + idle * Math.sin(t * 1.1 + ph) * 0.08;
+        a.wrist.rotation.x = 0.25 * up - 0.3 * down;
+      }
+      // The head leans in to wind up and dips as it is hurt; the windings hum (a fine shiver), harder when it rears.
+      head.rotation.x = -0.25 * up + 0.2 * down + 0.15 * s.wound;
+      head.rotation.y = idle * Math.sin(t * 0.45) * 0.12;
+      const hum = (idle + s.roar) * 0.004;
+      coils.forEach((c, i) => { c.position.x = (i ? 0.62 : -0.62) + Math.sin(t * 50 + i) * hum; });
+      field.scale.x = 1 + 0.15 * Math.sin(t * 7) * (1 - s.wound) + 0.4 * s.roar;
+      body.rotation.y = idle * Math.sin(t * 0.3) * 0.1;
+      body.rotation.z = -0.05 * s.wound + Math.sin(t * 26) * 0.006 * (idle + s.hurt);
+      sled.position.y = -clamp01(s.throes) * 0.3;
+      body.position.y = 1.09 - clamp01(s.throes) * 0.15;
+    }
+  };
+}
+
+
 function buildCarapace(monster) {
   const k = new Kit(monster);
   const resin = k.plate(0x2f2a24, { rough: 0.9, metal: 0.15 });
@@ -1965,7 +2082,7 @@ const BUILDERS = {
   'the leach': buildLeach,
   'the clamp': buildClamp,
   'the flare': buildFlare,
-  'the coil': buildFlare,
+  'the coil': buildCoil,
   'the carapace': buildCarapace,
   'the core': buildCore
 };

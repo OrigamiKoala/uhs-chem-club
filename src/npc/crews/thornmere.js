@@ -79,12 +79,7 @@ export const CREW = Object.freeze([
         ['The Fifth Guild\'s outpost armor is made of super-tough plastic. I tried slicing a scrap piece and bent my knife blade.'],
         ['I test the swamp pools for natural oils and black tar, which the Fifth Guild hauls into their plant every night.'],
         ['Flammable swamp gas bubbles up wherever you step, so keep open flames far away from the mud.']
-      ],
-      afterBench: {
-        'q1-chains': [
-          ['Now that you tested the swamp tar\'s carbon chains, you can see what raw material they use to build that plastic armor.']
-        ]
-      }
+      ]
     }
   },
   {

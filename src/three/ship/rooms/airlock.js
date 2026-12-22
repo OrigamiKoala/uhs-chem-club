@@ -431,8 +431,8 @@ export function buildAirlockRoom(ship) {
   });
 
   ship.interactiveTerminals.push({
-    id: 'airlock', name: room.name, pos: [3.4, 1.6, -6.6], route: '#/quest',
-    prompt: 'AIRLOCK: DISEMBARK TO EREBUS (CHARGE GARDENS)',
+    id: 'airlock', name: room.name, pos: [3.4, 1.6, -6.6], route: '#/contracts',
+    prompt: 'AIRLOCK: CONTRACT BOARD',
     // The hatch in its surround, header to deck.
     aim: [aimBoxFromBounds(4.9, 5.6, 0, 2.96, -7.65, -5.55)]
   });

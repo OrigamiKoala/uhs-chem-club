@@ -62,13 +62,13 @@ export const STAGES = [
     widget,
     table: rateTable({
       pieces: [
-        stmt('longer', 'Longer', { x: 22, y: 53 }),
-        stmt('same', 'The same', { x: 56, y: 53 }),
-        stmt('shorter', 'Shorter', { x: 90, y: 53 })
+        stmt('longer', 'Longer', { x: 20, y: 75 }),
+        stmt('same', 'The same', { x: 56, y: 75 }),
+        stmt('shorter', 'Shorter', { x: 92, y: 75 })
       ],
       fixtures: [
-        kvesselFixture('v1', { x: 50, y: 23 }, {
-          title: 'Fuel breakdown',
+        kvesselFixture('v1', { x: 74, y: 35 }, {
+          title: '',
           equation: 'A → products',
           rule: 'self',
           tally: true,
@@ -78,14 +78,14 @@ export const STAGES = [
           tMax: 45,
           mode: 'reactant',
           halfLives: true,
-          w: 88,
-          h: 36
+          w: 120,
+          h: 64
         })
       ],
       zones: {
-        slots: [{ id: 'ans', label: 'Answer', at: { x: 126, y: 23 }, size: { w: 38, h: 14 } }]
+        slots: [{ id: 'ans', label: 'Answer', at: { x: 129, y: 75 }, size: { w: 34, h: 10 } }]
       }
-    }),
+    }, { w: 148, h: 88, recorder: { at: { x: 4, y: 85.5 }, size: { w: 5, h: 3.4 } } }),
     hints: [
       'Look at the amber time intervals marked above the decay curve.',
       'Compare the time for the first halving with the time for the second.',
@@ -124,8 +124,8 @@ export const STAGES = [
     table: rateTable({
       pieces: [],
       fixtures: [
-        kvesselFixture('v1', { x: 75, y: 28 }, {
-          title: 'Fuel decay',
+        kvesselFixture('v1', { x: 58, y: 34 }, {
+          title: '',
           rule: 'self',
           order: 1,
           k: K_20,
@@ -136,12 +136,12 @@ export const STAGES = [
           hideThirdFrac: true,
           freezeAt: 1,
           noRun: true,
-          w: 106,
-          h: 40
+          w: 108,
+          h: 62
         })
       ],
       zones: {}
-    }),
+    }, { w: 116, h: 70 }),
     hints: [
       'Look at the three dotted half-life markers on the curve.',
       'Each half-life cuts what is left in half again.',
@@ -187,22 +187,22 @@ export const STAGES = [
     widget,
     table: rateTable({
       pieces: [
-        stmt('A', '$[\\ce{A}]$ vs $t$', { x: 22, y: 53 }),
-        stmt('lnA', '$\\ln[\\ce{A}]$ vs $t$', { x: 56, y: 53 }),
-        stmt('invA', '$\\frac{1}{[\\ce{A}]}$ vs $t$', { x: 90, y: 53 })
+        stmt('A', '$[\\ce{A}]$ vs $t$', { x: 20, y: 75 }),
+        stmt('lnA', '$\\ln[\\ce{A}]$ vs $t$', { x: 56, y: 75 }),
+        stmt('invA', '$\\frac{1}{[\\ce{A}]}$ vs $t$', { x: 92, y: 75 })
       ],
       fixtures: [
-        plotterFixture('plot', { x: 50, y: 23 }, {
-          title: 'Fuel readings',
+        plotterFixture('plot', { x: 74, y: 35 }, {
+          title: '',
           datasets: [{ label: 'Fuel', points: N2O5_POINTS }],
-          w: 88,
-          h: 36
+          w: 120,
+          h: 64
         })
       ],
       zones: {
-        slots: [{ id: 'ans', label: 'Answer', at: { x: 126, y: 23 }, size: { w: 38, h: 14 } }]
+        slots: [{ id: 'ans', label: 'Answer', at: { x: 129, y: 75 }, size: { w: 34, h: 10 } }]
       }
-    }),
+    }, { w: 148, h: 88, recorder: { at: { x: 4, y: 85.5 }, size: { w: 5, h: 3.4 } } }),
     hints: [
       'Look at how the data points line up against the dashed amber straightedge on each plot.',
       'Find the plot where every point sits right on the dashed line.',
@@ -243,30 +243,30 @@ export const STAGES = [
     widget,
     table: rateTable({
       pieces: [
-        stmt('R1', 'R1', { x: 92, y: 14 }),
-        stmt('R2', 'R2', { x: 92, y: 30 }),
-        stmt('R3', 'R3', { x: 92, y: 46 })
+        stmt('R1', 'R1', { x: 86, y: 18 }),
+        stmt('R2', 'R2', { x: 86, y: 40 }),
+        stmt('R3', 'R3', { x: 86, y: 62 })
       ],
       fixtures: [
-        plotterFixture('plot', { x: 38, y: 32 }, {
-          title: 'Plotter',
+        plotterFixture('plot', { x: 35, y: 40 }, {
+          title: '',
           datasets: [
             { label: 'R1', points: R1_PTS },
             { label: 'R2', points: R2_PTS },
             { label: 'R3', points: R3_PTS }
           ],
-          w: 68,
-          h: 54
+          w: 64,
+          h: 72
         })
       ],
       zones: {
         trays: [
-          { id: 'zero', label: 'Zero order', at: { x: 130, y: 12 }, size: { w: 36, h: 13 }, cell: 36, cellH: 12 },
-          { id: 'first', label: 'First order', at: { x: 130, y: 31 }, size: { w: 36, h: 13 }, cell: 36, cellH: 12 },
-          { id: 'second', label: 'Second order', at: { x: 130, y: 50 }, size: { w: 36, h: 13 }, cell: 36, cellH: 12 }
+          { id: 'zero', label: 'Zero order', at: { x: 123, y: 18 }, size: { w: 36, h: 15 }, cell: 36, cellH: 12 },
+          { id: 'first', label: 'First order', at: { x: 123, y: 40 }, size: { w: 36, h: 15 }, cell: 36, cellH: 12 },
+          { id: 'second', label: 'Second order', at: { x: 123, y: 62 }, size: { w: 36, h: 15 }, cell: 36, cellH: 12 }
         ]
       }
-    }),
+    }, { w: 144, h: 82, recorder: { at: { x: 86, y: 77 }, size: { w: 5, h: 3.4 } } }),
     hints: [
       'Look at which plot ($[\\ce{A}]$, $\\ln[\\ce{A}]$, or $\\frac{1}{[\\ce{A}]}$) sits straight on the dashed line for each reaction.',
       'Match each reaction\'s straight plot to its order: $[\\ce{A}]$ is zero, $\\ln[\\ce{A}]$ is first, $\\frac{1}{[\\ce{A}]}$ is second.',
@@ -312,8 +312,8 @@ export const STAGES = [
     table: rateTable({
       pieces: [],
       fixtures: [
-        kvesselFixture('v1', { x: 48, y: 28 }, {
-          title: 'First-order decay',
+        kvesselFixture('v1', { x: 58, y: 29 }, {
+          title: '',
           rule: 'self',
           order: 1,
           k: Math.LN2 / T_HALF_5,
@@ -323,13 +323,13 @@ export const STAGES = [
           halfLives: true,
           freezeAt: 1,
           noRun: true,
-          w: 80,
-          h: 40
+          w: 108,
+          h: 50
         }),
-        plaqueFixture('eq', 'First-order half-life', { x: 118, y: 28 }, ['$t_{1/2} = \\frac{0.693}{k}$'], { w: 46 })
+        plaqueFixture('eq', 'First-order half-life', { x: 58, y: 63 }, ['$t_{1/2} = \\frac{0.693}{k}$'], { w: 108 })
       ],
       zones: {}
-    }),
+    }, { w: 116, h: 74 }),
     hints: [
       'Read the half-life from the curve markers.',
       'Rearrange $t_{1/2} = \\frac{0.693}{k}$ on the plate to solve for $k$.',
@@ -388,8 +388,8 @@ export const STAGES = [
     table: rateTable({
       pieces: [],
       fixtures: [
-        kvesselFixture('v1', { x: 48, y: 28 }, {
-          title: 'First-order decay',
+        kvesselFixture('v1', { x: 58, y: 28 }, {
+          title: '',
           rule: 'self',
           order: 1,
           k: K_5,
@@ -399,13 +399,13 @@ export const STAGES = [
           mode: 'reactant',
           freezeAt: 1,
           noRun: true,
-          w: 80,
-          h: 40
+          w: 108,
+          h: 48
         }),
-        plaqueFixture('eq', 'The run', { x: 118, y: 28 }, ['$[\\ce{A}]_0 = 0.80\\,\\frac{\\text{mol}}{\\text{L}}$', '$k = 0.0462\\text{ }\\frac{1}{\\text{s}}$'], { w: 46 })
+        plaqueFixture('eq', 'The run', { x: 58, y: 62 }, ['$[\\ce{A}]_0 = 0.80\\,\\frac{\\text{mol}}{\\text{L}}$', '$k = 0.0462\\text{ }\\frac{1}{\\text{s}}$'], { w: 108 })
       ],
       zones: {}
-    }),
+    }, { w: 116, h: 76 }),
     hints: [
       'The solid curve stops at 30 s, so 40 s lies on the dashed extension.',
       'Estimate first: 40 s is between two half-lives (30 s) and three half-lives (45 s).',
@@ -446,13 +446,13 @@ export const STAGES = [
     widget,
     table: rateTable({
       pieces: [
-        stmt('longer', 'Longer', { x: 22, y: 53 }),
-        stmt('same', 'The same', { x: 56, y: 53 }),
-        stmt('shorter', 'Shorter', { x: 90, y: 53 })
+        stmt('longer', 'Longer', { x: 20, y: 75 }),
+        stmt('same', 'The same', { x: 56, y: 75 }),
+        stmt('shorter', 'Shorter', { x: 92, y: 75 })
       ],
       fixtures: [
-        kvesselFixture('v1', { x: 50, y: 23 }, {
-          title: 'Second-order decay',
+        kvesselFixture('v1', { x: 74, y: 35 }, {
+          title: '',
           equation: '2 NO₂ → 2 NO + O₂',
           tally: true,
           order: 2,
@@ -461,14 +461,14 @@ export const STAGES = [
           tMax: 70,
           mode: 'reactant',
           halfLives: true,
-          w: 88,
-          h: 36
+          w: 120,
+          h: 64
         })
       ],
       zones: {
-        slots: [{ id: 'ans', label: 'Answer', at: { x: 126, y: 23 }, size: { w: 38, h: 14 } }]
+        slots: [{ id: 'ans', label: 'Answer', at: { x: 129, y: 75 }, size: { w: 34, h: 10 } }]
       }
-    }),
+    }, { w: 148, h: 88, recorder: { at: { x: 4, y: 85.5 }, size: { w: 5, h: 3.4 } } }),
     hints: [
       'Look at the two amber halving-time intervals marked above the curve.',
       'Compare this with the first-order reaction, where both halvings took the same time.',

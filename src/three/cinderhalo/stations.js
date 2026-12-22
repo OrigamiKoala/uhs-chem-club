@@ -31,6 +31,8 @@ import { HOST_PLAN, CELL } from './site-plan.js';
 import { chamferBoxGeometry, turnedGeometry } from '../kettle/kit.js';
 
 const LAMP = 0xe8a440;
+/** The work lamp over a plate: near-white, so a grey neutron reads grey and a rust proton rust (the amber lamps alone turned both rust). */
+const WORK_LAMP = 0xfff1de;
 const UP = new THREE.Vector3(0, 1, 0);
 const { inner: IN, wall: WT, door: DOOR, vest: V } = CELL;
 
@@ -96,10 +98,10 @@ function kitFor(w) {
   };
   /** A box spanning x0..x1, y0..y1, z0..z1 in the host frame. */
   const span = (g, x0, x1, y0, y1, z0, z1, mat, shadow = true) => box(g, [Math.abs(x1 - x0), y1 - y0, Math.abs(z1 - z0)], mat, [(x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2], null, shadow);
-  const lamp = (g, x, y, z, { intensity = 9, distance = 14, drop = 0.7 } = {}) => {
+  const lamp = (g, x, y, z, { intensity = 9, distance = 14, drop = 0.7, color = LAMP } = {}) => {
     const mark = new THREE.Object3D();
     mark.position.set(x, y, z);
-    mark.userData.lamp = { color: LAMP, intensity, distance, decay: 1.7 };
+    mark.userData.lamp = { color, intensity, distance, decay: 1.7 };
     g.add(mark);
     w.lamps.push(mark);
     box(g, [0.34, 0.12, 0.2], M.lantern, [x, y + 0.1, z], null, false);
@@ -187,7 +189,9 @@ function start(w, siteId, name) {
   g.add(bench.group);
   return { k, M: w.M, g, bench, plan, colliders: [{ lx: 0, lz: 0, hw: 2.4, hd: 0.65 }] };
 }
-const finish = h => ({ group: h.g, bench: h.bench, benchLocal: [0, 0, 0], colliders: h.colliders });
+/** The end of every cell: the work lamp over the plate, then what the world needs to know of it. */
+const finish = h => { h.k.lamp(h.g, 0.9, 3.5, 1.2, { color: WORK_LAMP, intensity: 20, distance: 9, drop: 0.8 }); return done(h); };
+const done = h => ({ group: h.g, bench: h.bench, benchLocal: [0, 0, 0], colliders: h.colliders });
 
 /** A slab roof over the whole cell at `y`, `t` thick. */
 const slab = (h, y, t, mat) => h.k.span(h.g, IN.x0 - WT, IN.x1 + WT, y, y + t, IN.z0 - WT, IN.z1 + WT, mat);

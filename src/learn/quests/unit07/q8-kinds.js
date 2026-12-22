@@ -130,6 +130,7 @@ const S8_NAMES = [
    HELPERS
    ------------------------------------------------------------------ */
 
+const tbl = (spec, w, h, rec) => potTable({ ...spec, bounds: { w, h }, recorder: { at: rec || { x: w - 3, y: 2.5 }, size: { w: 5, h: 3.4 } } });
 const trayOf = (t, id) => (t.pieces[id]?.zone || '').replace(/^tray:/, '') || null;
 const slotOf = (t, id) => (t.pieces[id]?.zone || '').replace(/^slot:/, '') || null;
 const ranVessel = (t, fid, vesselId) => t.recorder.rows.some(r => r.label === `${fid}|${vesselId}`);
@@ -159,7 +160,7 @@ const trayZone = (trays, at0, step, size) => trays.map((tr, i) => ({ id: tr.id, 
 export const STAGES = [
   /* ---------------------------------------------------------------- 1 */
   (() => {
-    const w = windowFixture('win', { x: 47, y: 23.5 }, { mode: 'pieces', slot: true, w: 90, picture: 24, cases: S1_POTS, title: 'Particle view' });
+    const w = windowFixture('win', { x: 42, y: 23.5 }, { mode: 'pieces', slot: true, w: 80, picture: 26, cases: S1_POTS, title: 'Particle view' });
     return {
       id: 's1-pieces',
       title: 'Join or Split',
@@ -169,14 +170,14 @@ export const STAGES = [
       },
       prompt: 'Put each vessel in a tray: synthesis (joins into one), decomposition (splits into several), or neither.',
       widget,
-      table: potTable({
-        pieces: S1_POTS.map((p, i) => kvessel(p.id, p.name, { x: 10.5 + i * 17.5, y: 54.5 }, { eq: p.eq })),
+      table: tbl({
+        pieces: S1_POTS.map((p, i) => kvessel(p.id, p.name, { x: 10.5 + i * 17.5, y: 63 }, { eq: p.eq })),
         fixtures: [w.fixture],
         zones: {
           slots: [w.slot],
-          trays: trayZone(S1_TRAYS, { x: 129, y: 12.5 }, 18.5, { w: 36, h: 13.5, cell: 17.5, cellH: 12 })
+          trays: trayZone(S1_TRAYS, { x: 104, y: 12 }, 17.5, { w: 36, h: 13, cell: 17.5, cellH: 12 })
         }
-      }),
+      }, 124, 72, { x: 121, y: 69.5 }),
       hints: [
         'Place each vessel on the test plate and press Run to see what happens inside.',
         'Compare how many different substances stand on the left of the particle view with how many stand on the right.',
@@ -204,23 +205,23 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 2 */
   (() => {
-    const b = burnerFixture('burn', { x: 48, y: 23 });
+    const b = burnerFixture('burn', { x: 44, y: 22 }, { w: 84, h: 38 });
     return {
       id: 's2-burn',
       title: 'Burn a Fuel',
       prompt: 'When methane burns in oxygen, what products come out?',
       widget,
-      table: potTable({
+      table: tbl({
         pieces: [
-          jar('fuel', 'Methane', { x: 106, y: 23 }, { species: FUEL, mol: 1 }),
-          ...BURN_FILES.map((f, i) => tag(f.id, f.label, { x: 15 + i * 28, y: 54.5 }))
+          jar('fuel', 'Methane', { x: 104, y: 12 }, { species: FUEL, mol: 1 }),
+          ...BURN_FILES.map((f, i) => tag(f.id, f.label, { x: 24 + (i % 2) * 38, y: 49 + Math.floor(i / 2) * 13.5 }))
         ],
         fixtures: [b.fixture],
         zones: {
           slots: [...b.slots],
-          trays: [{ id: 'made', label: 'Made by the burning', at: { x: 133, y: 29 }, size: { w: 28, h: 42 }, cell: 26, cellH: 12 }]
+          trays: [{ id: 'made', label: 'Made by the burning', at: { x: 104, y: 46 }, size: { w: 28, h: 38 }, cell: 26, cellH: 12 }]
         }
-      }),
+      }, 122, 70),
       hints: [
         'Place the methane jar on the fuel seat and press Burn to watch the reaction inside the glass vessel.',
         'Watch what molecules fly around and what collects on the glass after the flame.',
@@ -249,7 +250,7 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 3 */
   (() => {
-    const w = windowFixture('win', { x: 49, y: 22.5 }, { mode: 'proton', slot: true, cases: S3_POTS, title: 'Particle view' });
+    const w = windowFixture('win', { x: 41, y: 23 }, { mode: 'proton', slot: true, w: 78, cases: S3_POTS, title: 'Particle view' });
     return {
       id: 's3-proton',
       title: 'A Proton Moves',
@@ -259,14 +260,14 @@ export const STAGES = [
       },
       prompt: 'In which reactions does a proton ($\\ce{H+}$) move from one molecule to another (acid-base)?',
       widget,
-      table: potTable({
-        pieces: S3_POTS.map((p, i) => kvessel(p.id, p.name, { x: 12 + i * 19.5, y: 54.5 }, { eq: p.eq })),
+      table: tbl({
+        pieces: S3_POTS.map((p, i) => kvessel(p.id, p.name, { x: 11 + i * 19, y: 62 }, { eq: p.eq })),
         fixtures: [w.fixture],
         zones: {
           slots: [w.slot],
-          trays: trayZone(S3_TRAYS, { x: 129, y: 17.5 }, 27.5, { w: 42, h: 19, cell: 19, cellH: 13 })
+          trays: trayZone(S3_TRAYS, { x: 103, y: 14.5 }, 25.5, { w: 38, h: 18.5, cell: 18, cellH: 13 })
         }
-      }),
+      }, 124, 72, { x: 121, y: 69.5 }),
       hints: [
         'Place each vessel on the test plate and press Run to see where hydrogen (H) moves.',
         'Check whether an $\\ce{H+}$ leaves one molecule and joins a different molecule after the reaction.',
@@ -296,7 +297,7 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 4 */
   (() => {
-    const w = windowFixture('win', { x: 44, y: 26 }, { mode: 'electrons', cases: [{ name: 'Zinc strip', eq: S4_EQ }], title: 'Particle view' });
+    const w = windowFixture('win', { x: 41, y: 24 }, { mode: 'electrons', w: 78, cases: [{ name: 'Zinc strip', eq: S4_EQ }], title: 'Particle view' });
     return {
       id: 's4-electrons',
       title: 'Zinc in Copper Sulfate',
@@ -306,16 +307,16 @@ export const STAGES = [
       },
       prompt: 'Which particle loses electrons (is oxidized) and which gains electrons (is reduced)?',
       widget,
-      table: potTable({
-        pieces: S4_PARTS.map((p, i) => tag(p.id, p.label, { x: 14 + i * 28, y: 57.6 })),
+      table: tbl({
+        pieces: S4_PARTS.map((p, i) => tag(p.id, p.label, { x: 18 + i * 28, y: 57 })),
         fixtures: [w],
         zones: {
           slots: [
-            { id: 'gave', label: 'Oxidized', at: { x: 122, y: 16 }, size: { w: 30, h: 14 } },
-            { id: 'took', label: 'Reduced', at: { x: 122, y: 40 }, size: { w: 30, h: 14 } }
+            { id: 'gave', label: 'Oxidized', at: { x: 99, y: 16 }, size: { w: 30, h: 14 } },
+            { id: 'took', label: 'Reduced', at: { x: 99, y: 40 }, size: { w: 30, h: 14 } }
           ]
         }
-      }),
+      }, 118, 66),
       hints: [
         'Press Run and watch which atom the orange electron dots leave and which atom they land on.',
         'Check which atom starts with the electrons and loses them, and which ion gains them.',
@@ -343,7 +344,7 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 5 */
   (() => {
-    const walk = oxwalkFixture('walk', { x: 46, y: 29 }, { species: 'CO2', charge: 0, unknown: 'C', title: 'Step-by-step example: $\\ce{CO2}$' });
+    const walk = oxwalkFixture('walk', { x: 52, y: 24 }, { species: 'CO2', charge: 0, unknown: 'C', title: 'Step-by-step example: $\\ce{CO2}$', w: 98, h: 42 });
     return {
       id: 's5-ox-neutral',
       title: 'Oxidation Numbers: Molecules',
@@ -354,13 +355,13 @@ export const STAGES = [
       prompt: 'What is the oxidation number of sulfur in $\\ce{SO3}$?',
       entry: { id: 'on', label: 'Oxidation number of $\\ce{S}$', unit: '' },
       widget,
-      table: potTable({
+      table: tbl({
         fixtures: [
           walk,
-          plaqueFixture('rules', 'Oxidation number rules', { x: 122, y: 22 }, ['A lone atom: 0', 'Oxygen: $-2$', 'Hydrogen: $+1$', 'Sum = overall charge'], { w: 48 })
+          plaqueFixture('rules', 'Oxidation number rules', { x: 52, y: 55 }, ['A lone atom: 0 · Oxygen: $-2$ · Hydrogen: $+1$', 'Sum of oxidation numbers = overall charge'], { w: 98 })
         ],
         zones: { slots: [] }
-      }),
+      }, 106, 66, { x: 103, y: 2.5 }),
       hints: [
         'Click "Next step" on the $\\ce{CO2}$ example to see how each oxygen is set to $-2$ and the unknown atom is solved.',
         '$\\ce{SO3}$ is a neutral molecule, so sulfur plus three oxygens must add up to 0.',
@@ -383,7 +384,7 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 6 */
   (() => {
-    const walk = oxwalkFixture('walk', { x: 46, y: 29 }, { species: 'NO3', charge: -1, unknown: 'N', title: 'Step-by-step example: $\\ce{NO3-}$' });
+    const walk = oxwalkFixture('walk', { x: 52, y: 24 }, { species: 'NO3', charge: -1, unknown: 'N', title: 'Step-by-step example: $\\ce{NO3-}$', w: 98, h: 42 });
     return {
       id: 's6-ox-ion',
       title: 'Oxidation Numbers: Ions',
@@ -394,13 +395,13 @@ export const STAGES = [
       prompt: 'What is the oxidation number of manganese in $\\ce{MnO4-}$?',
       entry: { id: 'on', label: 'Oxidation number of $\\ce{Mn}$', unit: '' },
       widget,
-      table: potTable({
+      table: tbl({
         fixtures: [
           walk,
-          plaqueFixture('rules', 'Oxidation number rules', { x: 122, y: 22 }, ['A lone atom: 0', 'Oxygen: $-2$', 'Hydrogen: $+1$', 'Sum = overall charge'], { w: 48 })
+          plaqueFixture('rules', 'Oxidation number rules', { x: 52, y: 55 }, ['A lone atom: 0 · Oxygen: $-2$ · Hydrogen: $+1$', 'Sum of oxidation numbers = overall charge'], { w: 98 })
         ],
         zones: { slots: [] }
-      }),
+      }, 106, 66, { x: 103, y: 2.5 }),
       hints: [
         'Walk through steps 1–4 on $\\ce{NO3-}$ to see how the $-1$ charge changes the total.',
         '$\\ce{MnO4-}$ has four oxygens (each $-2$) and an overall charge of $-1$.',
@@ -423,19 +424,19 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 7 */
   (() => {
-    const rows = S7_CARDS.map((c, i) => ({ card: c.id, x: i < 3 ? 27.5 : 78.5, y: 12 + (i % 3) * 16 }));
-    const board = kboardFixture('board', { x: 53, y: 31 }, { rows, w: 102, h: 56 });
-    const look = lookFixture('look', { x: 127, y: 31 }, { w: 42, h: 56 });
+    const rows = S7_CARDS.map((c, i) => ({ card: c.id, x: 32, y: 11 + i * 13.5 }));
+    const board = kboardFixture('board', { x: 32, y: 39 }, { rows, w: 60, h: 72 });
+    const look = lookFixture('look', { x: 88, y: 39 }, { w: 46, h: 72 });
     return {
       id: 's7-sort',
       title: 'The Furnace Log',
       prompt: 'Label each reaction with its reaction type(s) — one reaction can have more than one type.',
       widget,
-      table: potTable({
+      table: tbl({
         pieces: S7_CARDS.map((c, i) => rxn(c.id, c.eq, { x: rows[i].x, y: rows[i].y })),
         fixtures: [board, look],
         zones: { slots: [] }
-      }),
+      }, 116, 78, { x: 113, y: 2.5 }),
       hints: [
         'Click a reaction type on the right panel, then click every reaction card that fits it.',
         'Check each equation under all five reaction types: synthesis, decomposition, combustion, acid-base, and redox.',
@@ -466,7 +467,7 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 8 */
   (() => {
-    const g = gasrigFixture('rig', { x: 36, y: 17.0 }, { w: 68 });
+    const g = gasrigFixture('rig', { x: 33, y: 17.5 }, { w: 62 });
     return {
       id: 's8-gases',
       title: 'Three Gas Jars',
@@ -476,25 +477,25 @@ export const STAGES = [
       },
       prompt: 'Which gas is in each sample jar?',
       widget,
-      table: potTable({
+      table: tbl({
         pieces: [
-          ...S8_SAMPLES.map((s, i) => gjar(s.id, s.name, { x: 14 + i * 22, y: 56.5 }, { gas: [s.gas] })),
-          ...S8_NAMES.map((n, i) => tag(n.id, n.label, { x: 94, y: 9.5 + i * 14 }))
+          ...S8_SAMPLES.map((s, i) => gjar(s.id, s.name, { x: 12 + i * 21, y: 60 }, { gas: [s.gas] })),
+          ...S8_NAMES.map((n, i) => tag(n.id, n.label, { x: 80, y: 11 + i * 15.5 }))
         ],
         fixtures: [
           g.fixture,
-          plaqueFixture('guide', 'Gas test guide', { x: 36, y: 41.5 }, [
+          plaqueFixture('guide', 'Gas test guide', { x: 33, y: 42.5 }, [
             '$\\ce{O2}$: relights glowing · $\\ce{H2}$: pops lit',
             '$\\ce{CO2}$: clouds limewater · $\\ce{N2}$: no change'
-          ], { w: 68 })
+          ], { w: 62 })
         ],
         zones: {
           slots: [
             g.slot,
-            ...S8_SAMPLES.map((s, i) => ({ id: `n${s.id}`, label: s.name, at: { x: 131, y: 11.5 + i * 17.5 }, size: { w: 28, h: 12 } }))
+            ...S8_SAMPLES.map((s, i) => ({ id: `n${s.id}`, label: s.name, at: { x: 110, y: 14 + i * 20 }, size: { w: 26, h: 12 } }))
           ]
         }
-      }),
+      }, 126, 70, { x: 123, y: 67.5 }),
       hints: [
         'Place each sample jar on the gas tester seat and press Test to run all four tests at once.',
         'Compare each jar\'s test results with the Gas test guide.',

@@ -139,7 +139,6 @@ function paintBubble(ctx, f, state, b) {
   };
   bar(top + 6, 'PUSH OUT: VAPOUR', r.vp, WATER_INK);
   bar(top + 13, 'PUSH IN: AIR, VIA WATER', r.P, AIR_INK);
-  say(ctx, 'Both pushes act on the bubble wall.', F.x(wx), F.y(top + 20), F.size(1.35, 5), { color: DIM, maxW: F.len(ww) });
   say(ctx, r.lives ? 'THE BUBBLE GROWS AND RISES' : 'THE BUBBLE IS CRUSHED SHUT', F.x(wx), F.y(f.size.h - 4.2), F.size(1.5, 5.4), { color: DUST, weight: 700, maxW: F.len(ww) });
 }
 

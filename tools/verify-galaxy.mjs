@@ -22,13 +22,13 @@ const G = await import('../src/ui/galaxy-map.js');
 const { WORLDS } = await import('../src/learn/curriculum.js');
 const { EPISODES } = await import('../src/story/saga.js');
 
-const list = [{ id: 'erebus', act: 'act1' }, ...WORLDS.map(w => ({ id: w.id, act: EPISODES[w.id]?.act || 'act1' }))];
+const list = WORLDS.map(w => ({ id: w.id, act: EPISODES[w.id]?.act || 'act1' }));
 const systems = G.layoutSystems(list);
 const lanes = G.layoutLanes(systems);
 
 /* ---- layout ---- */
 {
-  systems.length === 15 ? ok('15 systems: Erebus and the fourteen Learn worlds') : fail(`expected 15 systems, got ${systems.length}`);
+  systems.length === 14 ? ok('14 systems, one a Learn world') : fail(`expected 14 systems, got ${systems.length}`);
   lanes.length === systems.length - 1 ? ok('one jump lane between each pair on the road') : fail('lane count wrong');
 
   let min = Infinity;
@@ -100,15 +100,15 @@ for (const [w, h] of [[340, 280], [960, 560]]) {
   const nodes = systems.map((s, i) => {
     const w = WORLDS.find(x => x.id === s.id);
     return {
-      ...s, code: w ? w.code : 'SEC 01', name: w ? w.world : 'Erebus', place: w ? w.place : 'Desert world',
+      ...s, code: w.code, name: w.world, place: w.place,
       state: states[i % 4],
-      quests: (w ? w.quests : [{ id: 'x' }]).map((q, n) => ({ done: n % 2 === 0, live: true }))
+      quests: w.quests.map((q, n) => ({ done: n % 2 === 0, live: true }))
     };
   });
   for (const [w, h, label] of [[340, 280, 'phone'], [960, 560, 'wide']]) {
     const fit = G.fitScale(w, h);
     const p4 = G.planetPos(systems[4], 1234);
-    const p14 = G.planetPos(systems[14], 1234);
+    const p14 = G.planetPos(systems[13], 1234);
     for (const [vlabel, view] of [
       ['whole map', { k: fit, cx: G.GALAXY_W / 2, cy: G.GALAXY_H / 2 }],
       ['zoomed in', G.clampView({ k: fit * 4.2, cx: p4.x, cy: p4.y }, w, h)],
@@ -170,8 +170,7 @@ for (const [w, h] of [[340, 280], [960, 560]]) {
 /* ---- the screen wires it, and it cannot pay XP ---- */
 {
   const star = fs.readFileSync(path.join(root, 'src/screens/starmap.js'), 'utf8');
-  /mountGalaxyMap/.test(star) && /galaxyPanel\(\)/.test(star) ? ok('the star map screen mounts the chart') : fail('starmap.js does not mount the chart');
-  /tabRow\("learn"\)/.test(star) ? ok('the Story tab (the chart) is the one that opens') : fail('the chart is not the default tab');
+  /mountGalaxyMap/.test(star) && /data-galaxy-root/.test(star) ? ok('the star map screen mounts the chart') : fail('starmap.js does not mount the chart');
   for (const f of ['src/ui/galaxy-map.js']) {
     const src = fs.readFileSync(path.join(root, f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
     /addXp|gradeStage|completeQuest|recordProgress|api\.|session\./.test(src) ? fail(`${f} reads or writes game state`) : ok(`${f} reads no game state of its own`);

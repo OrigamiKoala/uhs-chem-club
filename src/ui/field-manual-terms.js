@@ -7,14 +7,13 @@
  */
 
 export const FIELD_MANUAL_TERMS = [
-  // --- Campaign (Charge Gardens of Erebus) ---
+  // --- Campaign (the Charge Gardens of Erebus, archived): shown only to a player who earned them (`manualTermsFor`) ---
   {
     id: 'camp_0',
     term: 'Opposites Attract',
     road: 'campaign',
     stageLabel: 'Pylon 1',
     stageIndex: 0,
-    route: '#/quest',
     title: 'Opposite Charges Pull Together',
     body: 'Regions with extra negative charge (red) naturally pull toward hungry positive spots (blue) to link together and form a chemical bond.'
   },
@@ -24,7 +23,6 @@ export const FIELD_MANUAL_TERMS = [
     road: 'campaign',
     stageLabel: 'Pylon 2',
     stageIndex: 1,
-    route: '#/quest',
     title: 'Pushing Out Old Connections',
     body: 'Atoms can only hold so many bonds at once. When a new piece snaps on, it bumps an attached piece out so there is enough room.'
   },
@@ -34,7 +32,6 @@ export const FIELD_MANUAL_TERMS = [
     road: 'campaign',
     stageLabel: 'Pylon 3',
     stageIndex: 2,
-    route: '#/quest',
     title: 'Charge Givers and Receivers',
     body: 'Red spots have spare negative charge to share; blue spots are hungry positive centers looking for a partner.'
   },
@@ -44,7 +41,6 @@ export const FIELD_MANUAL_TERMS = [
     road: 'campaign',
     stageLabel: 'Pylon 4',
     stageIndex: 3,
-    route: '#/quest',
     title: 'Atoms Take Up 3D Space',
     body: 'Atoms have physical size. Big neighboring groups can crowd around a reactive spot and physically block incoming pieces from reaching it.'
   },
@@ -54,7 +50,6 @@ export const FIELD_MANUAL_TERMS = [
     road: 'campaign',
     stageLabel: 'Pylon 5',
     stageIndex: 4,
-    route: '#/quest',
     title: 'Choosing the Unblocked Route',
     body: 'When a molecule has several hungry spots, an incoming piece naturally heads for the one with a clear, uncrowded path.'
   },
@@ -64,7 +59,6 @@ export const FIELD_MANUAL_TERMS = [
     road: 'campaign',
     stageLabel: 'Pylon 6',
     stageIndex: 5,
-    route: '#/quest',
     title: 'Vacant Spots Are Super Hungry',
     body: 'When an attached piece breaks off and leaves an empty bond slot behind, the vacant center becomes strongly positive and eagerly pulls in a new partner.'
   },
@@ -74,7 +68,6 @@ export const FIELD_MANUAL_TERMS = [
     road: 'campaign',
     stageLabel: 'Pylon 7',
     stageIndex: 6,
-    route: '#/quest',
     title: 'Hopping Along a Chain',
     body: 'Tiny, light pieces like hydrogen can easily hop between partner atoms, trading places in quick step-by-step handoffs.'
   },
@@ -84,7 +77,6 @@ export const FIELD_MANUAL_TERMS = [
     road: 'campaign',
     stageLabel: 'Pylon 11',
     stageIndex: 10,
-    route: '#/quest',
     title: 'Pushing In as One Leaves',
     body: 'In single-step reactions, the incoming piece connects from the open back side at the exact moment the old piece pops free.'
   },
@@ -94,7 +86,6 @@ export const FIELD_MANUAL_TERMS = [
     road: 'campaign',
     stageLabel: 'Pylon 19',
     stageIndex: 18,
-    route: '#/quest',
     title: 'Leaving First to Open a Seat',
     body: 'When a center is packed with big groups, the old piece must drift away first to clear an empty seat before a new piece can land.'
   },
@@ -734,6 +725,11 @@ export function isTermEarned(term, sessionState = {}) {
   return false;
 }
 
+/** The terms this player's Manual holds: every Learn term, and the archived campaign's only where already earned. */
+export function manualTermsFor(sessionState = {}) {
+  return FIELD_MANUAL_TERMS.filter(t => t.road !== 'campaign' || isTermEarned(t, sessionState));
+}
+
 /**
  * Computes logged term stats for the player.
  */
@@ -749,7 +745,8 @@ export function getFieldManualStats(sessionState = {}) {
     unit06: { total: 0, earned: 0 }
   };
 
-  for (const t of FIELD_MANUAL_TERMS) {
+  const terms = manualTermsFor(sessionState);
+  for (const t of terms) {
     const r = byRoad[t.road] || byRoad.campaign;
     r.total++;
     if (isTermEarned(t, sessionState)) {
@@ -759,7 +756,7 @@ export function getFieldManualStats(sessionState = {}) {
   }
 
   return {
-    total: FIELD_MANUAL_TERMS.length,
+    total: terms.length,
     earned: earnedCount,
     byRoad
   };

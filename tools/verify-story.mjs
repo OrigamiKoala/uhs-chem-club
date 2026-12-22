@@ -7,7 +7,7 @@
  *   - Spine beats ordering and <= 2 sentence transmissions
  *   - Episode data for built worlds
  *   - Boss debrief clue wiring
- *   - Quest 1 contract debrief clue wiring
+ *   - every beat's bosses, clues and contracts can be earned in the live game
  *   - Max 2 sentences per transmission rule across story spine
  *   - Quest story animations (Vess's debrief over a scene): beats, filed line, vocabulary, every scene paints
  *
@@ -37,7 +37,6 @@ globalThis.document = globalThis.document || {
 };
 
 const { ACTS, CLUES, SPINE_BEATS, EPISODES, isBeatUnlocked } = await import('../src/story/saga.js');
-const { QUEST1_STORY } = await import('../src/story/quest1.js');
 const { WORLDS } = await import('../src/learn/curriculum.js');
 
 const bossHopper = await import('../src/learn/quests/unit01/boss-hopper.js');
@@ -173,20 +172,26 @@ for (const b of bossModules) {
 }
 ok('all boss debriefs award registered case file clues');
 
-// 6. Quest 1 contract debrief clue wiring
-if (!QUEST1_STORY.debrief?.clueAward) {
-  fail('Quest 1 debrief missing clueAward');
-} else if (!CLUES[QUEST1_STORY.debrief.clueAward]) {
-  fail(`Quest 1 debrief awards unknown clue "${QUEST1_STORY.debrief.clueAward}"`);
-} else {
-  ok(`Quest 1 debrief awards registered clue "${QUEST1_STORY.debrief.clueAward}"`);
+// 6. Every beat can be reached: what it asks for is won in a quest a player can open today
+{
+  const { WORLDS: chart } = await import('../src/learn/curriculum.js');
+  const live = key => { const [w, q] = key.split('/'); return chart.find(x => x.id === w)?.quests.find(x => x.id === q)?.status === 'live'; };
+  let shut = 0;
+  for (const beat of SPINE_BEATS) {
+    for (const b of beat.prereq?.bosses || []) if (!live(b)) { shut++; fail(`${beat.id} waits for ${b}, which nobody can play`); }
+    for (const c of beat.prereq?.clues || []) {
+      const ep = Object.values(EPISODES).find(e => e.clueId === c);
+      if (CLUES[c]?.retired || !ep || !live(`${ep.worldId}/${ep.bossId}`)) { shut++; fail(`${beat.id} waits for ${c}, which nobody can find`); }
+    }
+    for (const c of beat.prereq?.contracts || []) { shut++; fail(`${beat.id} waits for the side quest ${c}, and none is open`); }
+  }
+  if (!shut) ok('every beat asks only for bosses and clues that can be won today');
 }
 
 // 7. Beat unlock simulation
 const testState = {
   bosses: ['unit01/boss-hopper', 'unit03/boss-warden'],
-  contracts: ['contract_erebus_01'],
-  clues: ['clue_erebus_mark', 'clue_tallow_slag']
+  clues: ['clue_tallow_slag']
 };
 if (!isBeatUnlocked(SPINE_BEATS[0], testState)) fail('beat 1 failed to unlock with fulfilled prereqs');
 if (!isBeatUnlocked(SPINE_BEATS[1], testState)) fail('beat 2 failed to unlock with fulfilled prereqs');
@@ -325,10 +330,15 @@ ok('spine beat prerequisite unlock logic validated');
   for (const q of WORLDS.find(w => w.id === 'unit10').quests) if (q.module && !QUEST_STORY[`unit10/${q.id}`]) fail(`unit10/${q.id} has no story animation`);
   // Lodestone too: every built quest of unit12 has its one animation.
   for (const q of WORLDS.find(w => w.id === 'unit12').quests) if (q.module && !QUEST_STORY[`unit12/${q.id}`]) fail(`unit12/${q.id} has no story animation`);
-  // Thornmere too: every built quest of unit13 has its one animation.
-  for (const q of WORLDS.find(w => w.id === 'unit13').quests) if (q.module && !QUEST_STORY[`unit13/${q.id}`]) fail(`unit13/${q.id} has no story animation`);
+  // Thornmere's sites are played in the chamber, which has no bench screen to run a story animation on.
   // Cinder Halo too: every built quest of unit14 has its one animation.
   for (const q of WORLDS.find(w => w.id === 'unit14').quests) if (q.module && !QUEST_STORY[`unit14/${q.id}`]) fail(`unit14/${q.id} has no story animation`);
+  // A line rests a hair before its beat ends: at the exact end many painters already draw the next line's picture.
+  {
+    const { readFileSync } = await import('node:fs');
+    const src = readFileSync(new URL('../src/ui/story-anim.js', import.meta.url), 'utf8');
+    if (!/sceneT < 1 \? Math\.max\(0, sceneT - REST_EPS\) : sceneT/.test(src)) fail('story-anim.js no longer rests before a beat ends (REST_EPS): the picture runs one line ahead of the words');
+  }
   if (Object.keys(QUEST_STORY).length === played) ok(`${played} story animations: one per quest, valid role, 3 to 5 lines of Vess, short Case Pin on clue/fix/boss quests, and every scene paints at every line`);
 }
 

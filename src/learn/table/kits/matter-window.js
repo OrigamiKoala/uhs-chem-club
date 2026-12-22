@@ -340,11 +340,10 @@ function paintWindow(ctx, f, state, b) {
   ctx.strokeStyle = STEEL;
   ctx.strokeRect(Math.round(F.x(CELL.x0)) + 0.5, Math.round(F.y(CELL.y0)) + 0.5, Math.round(F.len(CELL.w)), Math.round(F.len(CELL.h)));
   // What the reader has named, one line for every temperature it was pressed at.
-  say(ctx, 'ANALYZER', F.x(3), F.y(36.2), F.size(1.9, 6), { color: DUST, weight: 700 });
   const rows = r.jar ? Object.entries(r.reads).map(([T, n]) => [Number(T), n]).sort((a, c) => a[0] - c[0]) : [];
   rows.slice(0, 3).forEach(([T, n], i) => {
     const here = T === r.T;
-    say(ctx, `${degC(T)}  ${n}`, F.x(3), F.y(39.0 + i * 3.4), F.size(2.3, 6), { color: here ? AMBER : DUST, weight: here ? 700 : 500, maxW: F.len(27) });
+    say(ctx, `${degC(T)}  ${n}`, F.x(3), F.y(36.6 + i * 3.4), F.size(2.3, 6), { color: here ? AMBER : DUST, weight: here ? 700 : 500, maxW: F.len(27) });
   });
 }
 
@@ -390,7 +389,7 @@ function paintScale(ctx, f, state, b) {
   const F = frameOf(b);
   const r = scaleRead(state, f.id);
   say(ctx, 'MASS', F.x(31), F.y(11.5), F.size(2.0, 6), { color: DIM, weight: 700 });
-  say(ctx, r.weighed ? `${fmtMass(r.value)} g` : '0 g', F.x(31), F.y(17.5), F.size(4.4, 9), { color: r.weighed ? AMBER : DUST, weight: 700 });
+  if (r.weighed) say(ctx, `${fmtMass(r.value)} g`, F.x(31), F.y(17.5), F.size(4.4, 9), { color: AMBER, weight: 700 });
   (f.props.lines || []).forEach((ln, i) => say(ctx, ln, F.x(31), F.y(24.5 + i * 3.6), F.size(2.4, 6), { color: DUST, maxW: F.len(f.size.w - 33) }));
 }
 

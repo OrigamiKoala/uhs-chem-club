@@ -84,7 +84,8 @@ const chipAt = (id, label, x, y) => chip(id, label, { x, y });
 const trayOf = (id, label, x, y, cols, rows, cell = 14, cellH = cell) => ({ id, label, at: { x, y }, size: { w: cols * cell, h: rows * cellH }, cell, cellH });
 const inTray = (c, tray) => ({ ...c, zone: `tray:${tray}` });
 /** The tray a stage's cards lie in at the start: three across, two down. */
-const cardsTray = (n = 'Cards') => trayOf('cards', n, 115, 18, 3, 2, 19, 12.6);
+const tbl = (spec, w, h, rec) => potTable({ ...spec, bounds: { w, h }, recorder: { at: rec || { x: w - 3, y: 2.5 }, size: { w: 5, h: 3.4 } } });
+const cardsTray = (n = 'Cards', x = 96, y = 18) => trayOf('cards', n, x, y, 3, 2, 19, 12.6);
 
 /* ------------------------------------------------------------------
    THE EIGHT STAGES
@@ -102,11 +103,18 @@ export const STAGES = [
     },
     prompt: 'Which formula do you expect for an ionic compound of $\\ce{Mg^{2+}}$ and $\\ce{Cl-}$?',
     widget,
-    table: potTable({
-      pieces: Object.entries(GUESS).map(([id, label], i) => tagAt(id, label, 20 + (i % 3) * 30, 14 + Math.floor(i / 3) * 16)),
-      fixtures: [plaqueFixture('ions', 'The two ions', { x: 116, y: 12 }, ['$\\ce{Mg^{2+}}$ and $\\ce{Cl-}$'], { w: 40 })],
-      zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 116, y: 40 }, size: { w: 42, h: 17 } }] }
-    }),
+    table: tbl({
+      pieces: [
+        ...Object.entries(GUESS).map(([id, label], i) => tagAt(id, label, 18 + (i % 3) * 32, 46 + Math.floor(i / 3) * 14)),
+        { ...ionChip('show_mg', 'Mg', { x: 0, y: 0 }), zone: 'tray:show', fixed: true },
+        { ...ionChip('show_cl', 'Cl', { x: 0, y: 0 }), zone: 'tray:show', fixed: true }
+      ],
+      fixtures: [plaqueFixture('ions', 'The two ions', { x: 30, y: 11 }, ['$\\ce{Mg^{2+}}$ and $\\ce{Cl-}$'], { w: 50 })],
+      zones: {
+        trays: [{ id: 'show', label: ' ', at: { x: 30, y: 28 }, size: { w: 34, h: 14 }, cell: 16, cellH: 14 }],
+        slots: [{ id: 'guess', label: 'My prediction', at: { x: 96, y: 18 }, size: { w: 40, h: 14 } }]
+      }
+    }, 122, 66, { x: 58, y: 2.5 }),
     hints: [
       'Read the five formulas, then look at the two ions on the plate.',
       'Think about how $\\ce{Mg^{2+}}$ and $\\ce{Cl-}$ might combine into one formula.',
@@ -139,11 +147,11 @@ export const STAGES = [
         return `${guess}What is the smallest group of $\\ce{Mg^{2+}}$ and $\\ce{Cl-}$ ions with zero total charge?`;
       },
       widget,
-      table: potTable({
+      table: tbl({
         pieces: chips,
-        fixtures: [needleFixture('needle', { x: 138, y: 36 }, { tray: 'cell' })],
-        zones: { trays: [trayOf('bin', 'Ions', 32, 36, 4, 2), trayOf('cell', 'Tray', 94, 36, 4, 2)] }
-      }),
+        fixtures: [needleFixture('needle', { x: 82, y: 37 }, { tray: 'cell', w: 38, h: 38 })],
+        zones: { trays: [trayOf('bin', 'Ions', 30, 20, 4, 2), trayOf('cell', 'Tray', 30, 54, 4, 2)] }
+      }, 104, 70),
       hints: [
         'Watch what the charge meter does each time you add an ion to the tray.',
         'Compare the total positive charge from $\\ce{Mg^{2+}}$ with the total negative charge from $\\ce{Cl-}$.',
@@ -174,7 +182,7 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 3 */
   (() => {
-    const lab = labelerFixture('lab', { x: 114, y: 45 }, { parts: [null, null], slotW: 28, slotH: 13.5, gap: 2.5, title: 'Label' });
+    const lab = labelerFixture('lab', { x: 60, y: 34 }, { parts: [null, null], slotW: 28, slotH: 11.5, gap: 2.5, pad: 1.5, title: 'Label' });
     const names = ['sodium', 'magnesium', 'chlorine', 'chloride', 'oxygen', 'oxide'];
     return {
       id: 's3-ide',
@@ -185,15 +193,16 @@ export const STAGES = [
       },
       prompt: 'What is the compound of $\\ce{Mg^{2+}}$ and $\\ce{O^{2-}}$ called?',
       widget,
-      table: potTable({
+      table: tbl({
+        layout: 'as-drawn',
         pieces: [
           { ...ionChip('mg', 'Mg', { x: 0, y: 0 }), zone: 'tray:cell', fixed: true },
           { ...ionChip('ox', 'O', { x: 0, y: 0 }), zone: 'tray:cell', fixed: true },
-          ...names.map((n, i) => tagAt(`w_${n}`, n, 14 + (i % 3) * 26, 40 + Math.floor(i / 3) * 14))
+          ...names.map((n, i) => tagAt(`w_${n}`, n, 26 + (i % 3) * 34, 52 + Math.floor(i / 3) * 13))
         ],
-        fixtures: [lab.fixture, plaqueFixture('example', 'Example', { x: 114, y: 13 }, ['$\\ce{K+}$ with $\\ce{Br-}$ is called', 'potassium bromide'], { w: 52 })],
-        zones: { trays: [trayOf('cell', 'Tray', 28, 18, 2, 1)], slots: lab.slots }
-      }),
+        fixtures: [lab.fixture, plaqueFixture('example', 'Example', { x: 74, y: 14 }, ['$\\ce{K+}$ with $\\ce{Br-}$ is called', 'potassium bromide'], { w: 66 })],
+        zones: { trays: [trayOf('cell', 'Tray', 20, 14, 2, 1)], slots: lab.slots }
+      }, 120, 72),
       hints: [
         'Look at the name cards, the example plate and the label slots.',
         'Compare the ions in the tray with the example on the plate.',
@@ -217,8 +226,8 @@ export const STAGES = [
   (() => {
     const A = groupIons(FE_A); const B = groupIons(FE_B);
     const mk = (prefix, ions, tray) => ions.map((ion, i) => ({ ...ionChip(`${prefix}${i + 1}`, ion, { x: 0, y: 0 }, { hide: ion.startsWith('Fe') }), zone: `tray:${tray}`, fixed: true }));
-    const la = labelerFixture('la', { x: 111, y: 12 }, { parts: ['iron(', null, ') oxide'], slotW: 22, slotH: 10, gap: 0.4, pad: 1.5, title: 'Label A' });
-    const lb = labelerFixture('lb', { x: 111, y: 36 }, { parts: ['iron(', null, ') oxide'], slotW: 22, slotH: 10, gap: 0.4, pad: 1.5, title: 'Label B' });
+    const la = labelerFixture('la', { x: 92, y: 13 }, { parts: ['iron(', null, ') oxide'], slotW: 19, slotH: 10, gap: 0.4, pad: 1.5, title: 'Label A' });
+    const lb = labelerFixture('lb', { x: 92, y: 37 }, { parts: ['iron(', null, ') oxide'], slotW: 19, slotH: 10, gap: 0.4, pad: 1.5, title: 'Label B' });
     const numerals = ['I', 'II', 'III', 'IV'];
     return {
       id: 's4-numeral',
@@ -229,17 +238,17 @@ export const STAGES = [
       },
       prompt: 'What is the iron oxide in each tray called?',
       widget,
-      table: potTable({
+      table: tbl({
         pieces: [
           ...mk('a', A, 'ca'), ...mk('b', B, 'cb'),
-          ...numerals.map((n, i) => chipAt(`n${n}`, `(${n})`, 82 + i * 19.5, 53))
+          ...numerals.map((n, i) => chipAt(`n${n}`, `(${n})`, 56 + i * 19.5, 61))
         ],
         fixtures: [
-          needleFixture('na', { x: 50, y: 13 }, { tray: 'ca' }), needleFixture('nb', { x: 60, y: 42 }, { tray: 'cb' }),
+          needleFixture('na', { x: 52, y: 14 }, { tray: 'ca', w: 22, h: 21 }), needleFixture('nb', { x: 56, y: 40 }, { tray: 'cb', w: 22, h: 22 }),
           la.fixture, lb.fixture
         ],
-        zones: { trays: [trayOf('ca', 'Tray A', 20, 13, 2, 1), trayOf('cb', 'Tray B', 24, 42, 3, 2)], slots: [...la.slots, ...lb.slots] }
-      }),
+        zones: { trays: [trayOf('ca', 'Tray A', 22, 14, 2, 1), trayOf('cb', 'Tray B', 22, 43, 3, 2)], slots: [...la.slots, ...lb.slots] }
+      }, 126, 70),
       hints: [
         'Look at the numeral cards, the oxide ions in each tray, and the charge meters.',
         'Each charge meter reads 0, so the iron ions balance the total charge of the $\\ce{O^{2-}}$ ions in that tray.',
@@ -274,8 +283,8 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 5 */
   (() => {
-    const win = windowFixture('win', { x: 40, y: 17 }, { mode: 'salt', w: 76, h: 32 });
-    const fm = labelerFixture('fm', { x: 95, y: 47 }, { parts: [null, null, null, null, null], slotW: 19, slotH: 10.5, pad: 2.5, title: 'Formula', strip: true });
+    const win = windowFixture('win', { x: 34, y: 20 }, { mode: 'salt', w: 64, h: 35 });
+    const fm = labelerFixture('fm', { x: 74, y: 54 }, { parts: [null, null, null, null, null], slotW: 16, slotH: 10.5, pad: 2, title: 'Formula', strip: true });
     const toks = ['Ca', 'NO₃', '(', ')', '₂', '₃'];
     return {
       id: 's5-dissolve',
@@ -286,15 +295,15 @@ export const STAGES = [
       },
       prompt: 'What is the formula of the compound in Sample B?',
       widget,
-      table: potTable({
+      table: tbl({
         pieces: [
-          crate('cra', 'Sample A', { x: 14, y: 41 }, { content: { type: 'salt', ...SALT_A, charges: 'none' } }),
-          crate('crb', 'Sample B', { x: 14, y: 55 }, { content: { type: 'salt', ...SALT_B, charges: 'none' } }),
+          crate('cra', 'Sample A', { x: 12, y: 46 }, { content: { type: 'salt', ...SALT_A, charges: 'none' } }),
+          crate('crb', 'Sample B', { x: 12, y: 61 }, { content: { type: 'salt', ...SALT_B, charges: 'none' } }),
           ...toks.map((n, i) => inTray(chipAt(`f_${i}`, n, 0, 0), 'cards'))
         ],
         fixtures: [win.fixture, fm.fixture],
-        zones: { trays: [cardsTray()], slots: [win.slot, ...fm.slots] }
-      }),
+        zones: { trays: [cardsTray('Cards', 97, 20)], slots: [win.slot, ...fm.slots] }
+      }, 128, 72),
       hints: [
         'Look at Sample A and Sample B in the particle view.',
         'Compare the ions in Sample A with Sample B, and notice which atoms stay joined together.',
@@ -322,8 +331,8 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 6 */
   (() => {
-    const win = windowFixture('win', { x: 34, y: 17 }, { mode: 'molecule', w: 64, h: 32 });
-    const lab = labelerFixture('lab', { x: 67, y: 47 }, { parts: [null, 'nitrogen', null, 'oxide'], slotW: 22, slotH: 10.5, pad: 3, title: 'Label' });
+    const win = windowFixture('win', { x: 33, y: 20 }, { mode: 'molecule', w: 62, h: 35 });
+    const lab = labelerFixture('lab', { x: 56, y: 54 }, { parts: [null, 'nitrogen', null, 'oxide'], slotW: 16, slotH: 10.5, pad: 2, title: 'Label' });
     const nums = ['mono', 'di', 'tri', 'tetra', 'penta'];
     return {
       id: 's6-prefix',
@@ -335,15 +344,15 @@ export const STAGES = [
       },
       prompt: 'What is the compound in Sample B called?',
       widget,
-      table: potTable({
+      table: tbl({
         pieces: [
-          crate('cra', 'Sample A', { x: 14, y: 41 }, { shown: nameMolecular(MOL_A), content: { type: 'molecule', formula: MOL_A } }),
-          crate('crb', 'Sample B', { x: 14, y: 55 }, { content: { type: 'molecule', formula: MOL_B } }),
+          crate('cra', 'Sample A', { x: 11, y: 46 }, { shown: nameMolecular(MOL_A), content: { type: 'molecule', formula: MOL_A } }),
+          crate('crb', 'Sample B', { x: 11, y: 61 }, { content: { type: 'molecule', formula: MOL_B } }),
           ...nums.map((n, i) => inTray(chipAt(`p_${n}`, n, 0, 0), 'cards'))
         ],
-        fixtures: [win.fixture, lab.fixture, plaqueFixture('counts', 'Prefixes', { x: 128, y: 41 }, ['mono 1 · di 2 · tri 3', 'tetra 4 · penta 5'], { w: 40 })],
-        zones: { trays: [cardsTray()], slots: [win.slot, ...lab.slots] }
-      }),
+        fixtures: [win.fixture, lab.fixture, plaqueFixture('counts', 'Prefixes', { x: 110, y: 54 }, ['mono 1 · di 2 · tri 3', 'tetra 4 · penta 5'], { w: 34 })],
+        zones: { trays: [cardsTray('Cards', 96, 20)], slots: [win.slot, ...lab.slots] }
+      }, 130, 72),
       hints: [
         'Look at each sample in the particle view, then at the prefix cards.',
         'Compare the atoms drawn in the particle view with the prefix plate.',
@@ -369,8 +378,8 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 7 */
   (() => {
-    const la = labelerFixture('aa', { x: 26, y: 32 }, { parts: [null, 'acid'], title: 'Label A', pad: 2, slotH: 12.5 });
-    const lb = labelerFixture('ab', { x: 76, y: 32 }, { parts: [null, 'acid'], title: 'Label B', pad: 2, slotH: 12.5 });
+    const la = labelerFixture('aa', { x: 28, y: 38 }, { parts: [null, 'acid'], title: 'Label A', pad: 2, slotW: 26, slotH: 12 });
+    const lb = labelerFixture('ab', { x: 78, y: 38 }, { parts: [null, 'acid'], title: 'Label B', pad: 2, slotW: 26, slotH: 12 });
     const names = ['hydrochloric', 'nitric', 'hydrochloride', 'hydronitric'];
     return {
       id: 's7-acid',
@@ -381,15 +390,15 @@ export const STAGES = [
       },
       prompt: 'What is the acid made of the ions in each tray called?',
       widget,
-      table: potTable({
+      table: tbl({
         pieces: [
           { ...ionChip('ha', 'H', { x: 0, y: 0 }), zone: 'tray:ca', fixed: true }, { ...ionChip('cl', 'Cl', { x: 0, y: 0 }), zone: 'tray:ca', fixed: true },
           { ...ionChip('hb', 'H', { x: 0, y: 0 }), zone: 'tray:cb', fixed: true }, { ...ionChip('no', 'NO3', { x: 0, y: 0 }), zone: 'tray:cb', fixed: true },
-          ...names.map((n, i) => tagAt(`a_${n}`, n, 18 + i * 31, 51))
+          ...names.map((n, i) => tagAt(`a_${n}`, n, 16 + i * 28.5, 58))
         ],
-        fixtures: [la.fixture, lb.fixture, plaqueFixture('ex', 'Ion names & examples', { x: 124, y: 20 }, ['$\\ce{Cl-}$ chloride · $\\ce{NO3-}$ nitrate', '$\\ce{HBr}$: hydrobromic acid', '$\\ce{H2SO4}$: sulfuric acid'], { w: 48 })],
-        zones: { trays: [trayOf('ca', 'Tray A', 26, 12, 2, 1), trayOf('cb', 'Tray B', 76, 12, 2, 1)], slots: [...la.slots, ...lb.slots] }
-      }),
+        fixtures: [la.fixture, lb.fixture, plaqueFixture('ex', 'Ion names & examples', { x: 92, y: 14 }, ['$\\ce{Cl-}$ chloride · $\\ce{NO3-}$ nitrate', '$\\ce{HBr}$: hydrobromic acid', '$\\ce{H2SO4}$: sulfuric acid'], { w: 48 })],
+        zones: { trays: [trayOf('ca', 'Tray A', 18, 14, 2, 1), trayOf('cb', 'Tray B', 50, 14, 2, 1)], slots: [...la.slots, ...lb.slots] }
+      }, 118, 68, { x: 115, y: 65.5 }),
       hints: [
         'Look at the ions in each tray and the examples on the plate.',
         'Match each tray\'s negative ion to its name on the plate and check its ending (-ide or -ate).',
@@ -414,22 +423,22 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 8 */
   (() => {
-    const win = windowFixture('win', { x: 40, y: 17 }, { mode: 'salt', w: 76, h: 32 });
-    const lab = labelerFixture('lab', { x: 82, y: 47 }, { parts: [null, null, null], slotW: 22, slotH: 10.5, pad: 3, title: 'Label' });
+    const win = windowFixture('win', { x: 34, y: 20 }, { mode: 'salt', w: 64, h: 35 });
+    const lab = labelerFixture('lab', { x: 56, y: 54 }, { parts: [null, null, null], slotW: 18, slotH: 10.5, pad: 2.5, title: 'Label' });
     const toks = ['iron', 'copper', '(II)', '(III)', 'sulfate', 'nitrate'];
     return {
       id: 's8-sealed',
       title: 'The Unmarked Drum',
       prompt: 'What is the compound in the unmarked drum called?',
       widget,
-      table: potTable({
+      table: tbl({
         pieces: [
-          crate('crx', 'Drum', { x: 14, y: 46 }, { content: { type: 'salt', ...SEALED, hide: [SEALED.cat] } }),
+          crate('crx', 'Drum', { x: 12, y: 54 }, { content: { type: 'salt', ...SEALED, hide: [SEALED.cat] } }),
           ...toks.map((n, i) => inTray(chipAt(`k_${i}`, n, 0, 0), 'cards'))
         ],
-        fixtures: [win.fixture, lab.fixture, plaqueFixture('names', 'Ion names', { x: 135, y: 47 }, ['$\\ce{NO3-}$ nitrate', '$\\ce{SO4^{2-}}$ sulfate'], { w: 28 })],
-        zones: { trays: [cardsTray()], slots: [win.slot, ...lab.slots] }
-      }),
+        fixtures: [win.fixture, lab.fixture, plaqueFixture('names', 'Ion names', { x: 110, y: 54 }, ['$\\ce{NO3-}$ nitrate', '$\\ce{SO4^{2-}}$ sulfate'], { w: 28 })],
+        zones: { trays: [cardsTray('Cards', 97, 20)], slots: [win.slot, ...lab.slots] }
+      }, 128, 72),
       hints: [
         'Look at the dissolved drum in the particle view and the ion-name plate.',
         'Count the iron ions and the polyatomic ions in the water, and check the charge printed on each.',

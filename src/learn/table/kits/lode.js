@@ -47,6 +47,7 @@ export const LODE_KIT = {
   run,
   tapZones: (f, state) => fixtureHandler(f.kind)?.tapZones?.(f, state) || [],
   replay: () => {},
+  tourKeepsOut: ['vial'],
   onMiss: () => {},
   live: state => Object.values(state.fixtures || {}).some(f => fixtureHandler(f.kind)?.live?.(f, state)),
   paintPiece,

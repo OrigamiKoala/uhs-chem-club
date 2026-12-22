@@ -20,7 +20,12 @@
  *   teeter/terrace-plan.js  the terraces, the stair, the dikes, the rooms, the pans, the cover, the way: pure data
  *   teeter/terrain.js       the ground mesh, the masonry (walls, kerbs, the stair, every room's shell), the brine
  *   teeter/stations.js      the eight hosts (host-plan.js says which room each furnishes)
- *   teeter/plant.js         the pumps, the spring house, the stair's lamps, the falls, the drying floor, the far country
+ *   teeter/plant.js         the pumps, the spring house, the stair's lamps, the falls, the river; the list of builders
+ *   teeter/aqueduct.js      the brine aqueduct (z -50) and its head tower        teeter/thornworks.js  the thorn works, its wheel
+ *   teeter/incline.js       the water-balance incline (z 52), winding house, salt barn      teeter/mills.js  the sail mills
+ *   teeter/cascade.js       the flowstone pools above the shelf                  teeter/valley.js      the ponds, the horizon
+ *   teeter/dressing.js      portals, buttresses, sluices, launders, carts, stores, the drying salt
+ *   teeter/assembly.js      the builder those share: hundreds of parts, one mesh per material per square
  *   teeter/atmosphere.js    the sky, the sun, the environment
  * laid out by `tools/gen-teeter-layout.mjs`. (The first build, two columns of hosts either side of a causeway on a flat
  * field of pans, is in `archive/2026-11-16/site-teeter/`.)
@@ -35,7 +40,7 @@ import * as THREE from 'three';
 import teeterData from './world-data/teeter.json' with { type: 'json' };
 import { tierAtLeast } from './tier.js';
 import { platedMetal, buildMaterial, enableAO, texSize, mergeStatic, consolidateStatic, addWorldVariation } from './materials/pbr-kit.js';
-import { panCrust, saltSlab, brineRipple, weatheredBoards } from './materials/teeter-textures.js';
+import { panCrust, saltSlab, brineRipple, weatheredBoards, saltGrain, firedClay, limewash, flowstone, thornPack, sailcloth } from './materials/teeter-textures.js';
 import { brickwork } from './materials/kettle-textures.js';
 import { loadTexturePack, dressFromPack, packsAvailable } from './materials/texture-pack.js';
 import { grimed } from './teeter/grime.js';
@@ -53,6 +58,9 @@ import { LampPool } from './lamp-pool.js';
 import { paceShadow, holdShadowUntilAsked } from './shadow-pace.js';
 import { attachCrew } from './npc/attach.js';
 
+/** Masonry too light to be worth cutting into small squares: one mesh covers a wider one. */
+const COARSE = new Set(['salt', 'bund', 'rail', 'timber', 'brick', 'steel', 'roof', 'vault']);
+
 /** Landmarks that are round, or turn themselves: their group is never turned. */
 const SELF_TURNED = new Set(['lamp-post', 'landing-pad']);
 
@@ -60,7 +68,7 @@ const SELF_TURNED = new Set(['lamp-post', 'landing-pad']);
 const SHADOW_FOLLOW_STEP = 2;
 
 /** The masonry is merged by material over squares this size, so frustum culling still has pieces to cull. */
-const MASONRY_SQUARE = 40;
+const MASONRY_SQUARE = 64;
 
 export class TeeterWorld {
   constructor(renderer = null) {
@@ -189,10 +197,32 @@ export class TeeterWorld {
     };
     M.timber = boards(0xc8bfae, 5);
     M.timberDark = boards(0x8a7e6c, 6);
-    M.brushwood = std({ color: 0x4d4436, roughness: 1.0, metalness: 0 });
     M.salt = std({ color: 0xece9de, roughness: 0.95, metalness: 0 });
     M.saltWhite = std({ color: 0xf3f1e8, roughness: 0.9, metalness: 0 });
-    M.sack = std({ color: 0xd9d3c0, roughness: 0.95, metalness: 0 });
+    // THE GREAT WORKS (aqueduct, thorn works, incline, mills, flowstone): `tinted` ones take a colour on every part.
+    const made = (tex, tile, color = 0xffffff, { tinted = false, both = false, env = 0.6 } = {}) => {
+      const m = buildMaterial(tex, { repeat: 1 / tile, roughness: 1.0 });
+      m.color = new THREE.Color(color);
+      m.vertexColors = tinted;
+      if (both) m.side = THREE.DoubleSide;
+      m.envMapIntensity = env;
+      return m;
+    };
+    M.saltPile = made(saltGrain({ seed: 61 }), 1.5, 0xffffff, { both: true, env: 1.15 });
+    M.tileRoof = made(firedClay({ seed: 67 }), 1.2, 0xffffff, { tinted: true, both: true });
+    M.lime = made(limewash({ seed: 71 }), 3, 0xf6f1e6);
+    M.flowstone = made(flowstone({ seed: 73 }), 2, 0xffffff, { tinted: true, both: true, env: 0.8 });
+    M.flowstoneTooth = M.saltPile;
+    M.thorn = made(thornPack({ seed: 79 }), 1.6, 0xffffff, { tinted: true, both: true, env: 1.0 });
+    M.thorn.aoMapIntensity = 0.5;
+    M.canvas = made(sailcloth({ seed: 83 }), 0.7, 0xffffff, { tinted: true, both: true });
+    M.sack = made(sailcloth({ seed: 84 }), 0.35, 0xdccfb4);
+    M.redLead = metal('#b9553a', '#8a6f5e', '#75432c', 131, 0.35, 2);
+    // Water a palm deep over white stone: its colour is painted on (pale at the rim, deep in the middle); it is nearly a mirror.
+    M.pond = std({ color: 0xffffff, roughness: 0.42, metalness: 0, vertexColors: true, envMapIntensity: 0.5 });
+    M.crag = made(flowstone({ size: texSize(256), seed: 75 }), 3, 0xd9c7a6, { tinted: true });
+    M.scrub = std({ color: 0xffffff, roughness: 1, metalness: 0, vertexColors: true, side: THREE.DoubleSide, envMapIntensity: 0.5 });
+    M.poolWater = std({ color: 0xffffff, roughness: 0.08, metalness: 0, vertexColors: true, envMapIntensity: 1.1 });
     M.paper = std({ color: 0xe9e3d2, roughness: 0.9, metalness: 0 });
     M.board = std({ color: 0x2c3230, roughness: 0.85, metalness: 0 });
     M.brass = std({ color: 0xb08d4c, roughness: 0.42, metalness: 0.9 });
@@ -205,15 +235,18 @@ export class TeeterWorld {
     M.paintRed = std({ color: 0x8e2f22, roughness: 0.65, metalness: 0.1 });
     M.paint2 = std({ color: 0xe8e2d4, roughness: 0.6, metalness: 0 });
     // Brine is still, grey-green and glossy: in a room's culvert or tank (opaque), and over every pan (translucent).
-    // A warm grey tint takes the ripple map's blue out: the pans read as brine over pale crust, not as a pool.
     M.brine = buildMaterial(brineRipple({ size: texSize(256), seed: 9 }), { repeat: 1, roughness: 0.14 });
     M.brine.color = new THREE.Color(0xd8d6c8);
     M.brine.envMapIntensity = 1.3;
     M.panWater = buildMaterial(brineRipple({ size: texSize(256), seed: 19 }), { repeat: 1, roughness: 0.12 });
-    M.panWater.color = new THREE.Color(0xe8dfcc);
-    M.panWater.envMapIntensity = 1.0;
+    // Each pan's own colour is on its vertices (`terrain.js` brineColour): how ripe its brine is. The ripple is a breath on it.
+    M.panWater.map = null;
+    M.panWater.vertexColors = true;
+    M.panWater.normalScale.set(0.11, 0.11);
+    M.panWater.color = new THREE.Color(0xffffff);
+    M.panWater.envMapIntensity = 0.9;
     M.panWater.transparent = true;
-    M.panWater.opacity = 0.62;
+    M.panWater.opacity = 0.84;
     M.panWater.depthWrite = false;
     M.river = std({ color: 0x5d6a66, roughness: 0.1, metalness: 0, envMapIntensity: 1.1 });
     M.glass = std({ color: 0xd5dfe2, roughness: 0.08, metalness: 0, transparent: true, opacity: 0.3, depthWrite: false });
@@ -349,7 +382,7 @@ export class TeeterWorld {
 
     // THE MASONRY, merged by material over 40 m squares: walls, kerbs, the stair, the rooms' shells, the pans' bunds.
     const lists = buildMasonry(this.plan);
-    const mat = { wall: this.M.wallG, coping: this.M.coping, kerb: this.M.kerbG, bund: this.M.bundG, flags: this.M.flags, vault: this.M.vaultG, timber: this.M.timber, steel: this.M.darkSteel, brick: this.M.brick, roof: this.M.roofSheet, rail: this.M.timberDark };
+    const mat = { wall: this.M.wallG, coping: this.M.coping, kerb: this.M.kerbG, bund: this.M.bundG, flags: this.M.flags, vault: this.M.vaultG, timber: this.M.timber, steel: this.M.darkSteel, brick: this.M.brick, roof: this.M.timberDark, rail: this.M.timberDark, salt: this.M.saltPile };
     const masonry = new THREE.Group();
     masonry.name = 'terraces';
     masonry.userData.phys = 'ground';
@@ -359,7 +392,8 @@ export class TeeterWorld {
       for (const g of list) {
         g.computeBoundingBox();
         const c = g.boundingBox.getCenter(new THREE.Vector3());
-        const sk = `${Math.floor(c.x / MASONRY_SQUARE)},${Math.floor(c.z / MASONRY_SQUARE)}`;
+        const sq = COARSE.has(key) ? MASONRY_SQUARE * 2.5 : MASONRY_SQUARE;
+        const sk = `${Math.floor(c.x / sq)},${Math.floor(c.z / sq)}`;
         if (!squares.has(sk)) squares.set(sk, []);
         squares.get(sk).push(g);
       }
@@ -368,7 +402,7 @@ export class TeeterWorld {
         if (!geo) continue;
         const m = new THREE.Mesh(this.own(geo), mat[key]);
         m.name = `masonry:${key}@${sk}`;
-        m.castShadow = this.t4 && key !== 'bund' && key !== 'flags';
+        m.castShadow = this.t4 && key !== 'bund' && key !== 'flags' && key !== 'salt';
         m.receiveShadow = this.t4;
         masonry.add(m);
       }
@@ -381,6 +415,7 @@ export class TeeterWorld {
     brine.name = 'teeter-brine';
     brine.renderOrder = 2;
     brine.userData.phys = 'ambient';
+    brine.userData.onMap = true;
     brine.userData.noMerge = true;
     brine.userData.noWeather = true;
     this.scene.add(brine);

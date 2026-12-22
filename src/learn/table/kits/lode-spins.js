@@ -85,10 +85,6 @@ export function paintSpins(ctx, F, b, box, scene, on, below) {
     for (const f of [0.14, 0.5, 0.86]) { const y = F.y(box.y + box.h * f); ctx.beginPath(); ctx.moveTo(F.x(box.x), y); ctx.lineTo(F.x(box.x + box.w), y); ctx.stroke(); }
     ctx.setLineDash([]);
   }
-  if (scene.ions.length) {
-    say(ctx, 'in the tube, magnified', F.x(below.x), F.y(below.y), F.size(1.55, 5.5), { align: 'center', color: C.dust, maxW: F.len(below.w) });
-    say(ctx, 'turning drawn far stronger than real', F.x(below.x), F.y(below.y + 2.5), F.size(1.45, 5.5), { align: 'center', color: C.dim, maxW: F.len(below.w) });
-  }
   if (solid) return;
   ctx.save(); ctx.beginPath(); ctx.rect(F.x(box.x), F.y(box.y), F.len(box.w), F.len(box.h)); ctx.clip();
   const w = Math.max(1.4, F.len(0.22));

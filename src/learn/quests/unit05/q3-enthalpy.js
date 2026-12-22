@@ -80,7 +80,7 @@ const perMole = id => `${FUELS[id].name[0].toUpperCase()}${FUELS[id].name.slice(
 export const STAGES = [
   /* ---------------------------------------------------------------- 1 */
   (() => {
-    const c = cupFixture('cup', { x: 28, y: 31 }, { title: 'Bath · 200 g', water: 200, T0: 20, showHeat: true });
+    const c = cupFixture('cup', { x: 26, y: 30 }, { title: 'Bath · 200 g', water: 200, T0: 20, showHeat: true });
     return {
       id: 's1-chart',
       title: 'Heat per Mole',
@@ -92,11 +92,13 @@ export const STAGES = [
       prompt: 'What is the enthalpy change ($\\Delta H$) for one mole of this hot-pack powder?',
       widget,
       table: heatTable({
-        pieces: [charge('powder', 'Hot-pack powder', { x: 74, y: 20 }, POWDER)],
+        bounds: { w: 112, h: 60 },
+        layout: 'as-drawn',
+        pieces: [charge('powder', 'Hot-pack powder', { x: 82, y: 50 }, POWDER)],
         fixtures: [
           c.fixture,
-          shelvesFixture('chart', { x: 120, y: 30 }, {
-            reactants: 'Powder before', products: 'Powder after', dH: 0, scale: 320, hideValue: true, hideVerdict: true, title: 'Energy diagram', afterStart: 5,
+          shelvesFixture('chart', { x: 82, y: 24 }, {
+            reactants: 'Powder before', products: 'Powder after', dH: 0, scale: 320, hideValue: true, hideVerdict: true, title: 'Energy diagram', afterStart: 5, w: 54, h: 36,
             build: { afterList: AFTER, labels: AFTER.map(v => (v === 0 ? 'Level' : `${v > 0 ? '+' : '−'}${Math.abs(v)} kJ/mol`)), label: 'ΔH' }
           })
         ],
@@ -128,7 +130,7 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 2 */
   (() => {
-    const c = cupFixture('cup', { x: 28, y: 31 }, { title: 'Bath · 200 g', water: 200, T0: 20, showHeat: true, molesList: SCALE_MOLES });
+    const c = cupFixture('cup', { x: 27, y: 28 }, { title: 'Bath · 200 g', water: 200, T0: 20, showHeat: true, molesList: SCALE_MOLES });
     return {
       id: 's2-scale',
       title: 'More Powder, More Heat',
@@ -137,7 +139,8 @@ export const STAGES = [
       entry: { id: 'kj', label: 'Heat released', unit: 'kJ' },
       widget,
       table: heatTable({
-        pieces: [charge('powder', 'Hot-pack powder', { x: 74, y: 20 }, { ...POWDER, shown: '$\\Delta H = -160\\text{ kJ/mol}$' })],
+        bounds: { w: 82, h: 54 },
+        pieces: [charge('powder', 'Hot-pack powder', { x: 66, y: 28 }, { ...POWDER, shown: '$\\Delta H = -160\\text{ kJ/mol}$' })],
         fixtures: [
           c.fixture,
         ],
@@ -167,7 +170,7 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 3 */
   (() => {
-    const c = cupFixture('cup', { x: 28, y: 31 }, { title: 'Bath · 400 g', water: FINAL_BATH, T0: FINAL_T0, molesList: FINAL_MOLES });
+    const c = cupFixture('cup', { x: 26, y: 31 }, { title: 'Bath · 400 g', water: FINAL_BATH, T0: FINAL_T0, molesList: FINAL_MOLES });
     return {
       id: 's6-final',
       title: 'Predicting a Temperature',
@@ -176,16 +179,15 @@ export const STAGES = [
       entry: { id: 't', label: 'Final temperature', unit: '°C' },
       widget,
       table: heatTable({
-        pieces: [charge('powder', 'Hot-pack powder', { x: 74, y: 20 }, { ...POWDER, shown: '$\\Delta H = -160\\text{ kJ/mol}$' })],
+        bounds: { w: 112, h: 62 },
+        pieces: [charge('powder', 'Hot-pack powder', { x: 82, y: 45 }, { ...POWDER, shown: '$\\Delta H = -160\\text{ kJ/mol}$' })],
         fixtures: [
           c.fixture,
-          plaqueFixture('ref', 'Reference', { x: 118, y: 24 }, [
-            'Bath starts at 20.0 °C',
-            '$\\Delta H = -160\\text{ kJ/mol}$',
+          plaqueFixture('ref', 'Reference', { x: 82, y: 21 }, [
             '$q = n \\Delta H$',
             '$q = m c \\Delta T$',
             '$c$ of water $= 4.184\\text{ J/(g}\\cdot{}^\\circ\\text{C)}$'
-          ], { w: 54 })
+          ], { w: 54, h: 24 })
         ],
         zones: { slots: [c.slot] }
       }),
@@ -225,15 +227,16 @@ export const STAGES = [
     entry: { id: 'kj', label: 'Heat released', unit: 'kJ' },
     widget,
     table: heatTable({
+      bounds: { w: 126, h: 68 },
       pieces: [],
       fixtures: [
-        plaqueFixture('eq', 'Burning hydrogen', { x: 48, y: 28 }, [
+        plaqueFixture('eq', 'Burning hydrogen', { x: 35, y: 34 }, [
           '$\\ce{2 H2(g) + O2(g) -> 2 H2O(l)}$',
           `$\\Delta H = ${EQN_DH}\\text{ kJ}$`,
-          'Sample to burn: 6.0 g of $\\ce{H2}$',
+          'Sample: 6.0 g of $\\ce{H2}$',
           'Molar mass of $\\ce{H2} = 2.0\\text{ g/mol}$'
-        ], { w: 78 }),
-        rxnFixture('atoms', { x: 120, y: 28 }, { lhs: [[2, 'H₂'], [1, 'O₂']], rhs: [[2, 'H₂O']], dH: EQN_DH, w: 54, h: 34 })
+        ], { w: 62, h: 50 }),
+        rxnFixture('atoms', { x: 96, y: 34 }, { lhs: [[2, 'H₂'], [1, 'O₂']], rhs: [[2, 'H₂O']], dH: EQN_DH, w: 52, h: 50 })
       ]
     }),
     hints: [
@@ -265,14 +268,15 @@ export const STAGES = [
     prompt: 'Which fuel releases the most heat per gram burned?',
     widget,
     table: heatTable({
+      bounds: { w: 124, h: 76 },
       pieces: [
-        note('hydrogen', perMole('hydrogen'), { x: 24, y: 14 }),
-        note('methane', perMole('methane'), { x: 70, y: 14 }),
-        note('methanol', perMole('methanol'), { x: 24, y: 34 }),
-        note('carbon', perMole('carbon'), { x: 70, y: 34 })
+        note('hydrogen', perMole('hydrogen'), { x: 26, y: 11 }),
+        note('methane', perMole('methane'), { x: 72, y: 11 }),
+        note('methanol', perMole('methanol'), { x: 98, y: 29 }),
+        note('carbon', perMole('carbon'), { x: 98, y: 47 })
       ],
-      fixtures: [leadFixture('lead', { x: 122, y: 48 }, { scene: 'react', lhs: [[1, 'C₂H₅OH'], [3, 'O₂']], rhs: [[2, 'CO₂'], [3, 'H₂O']], dH: -1367, w: 40, h: 26 })],
-      zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 122, y: 20 }, size: { w: 46, h: 18 } }] }
+      fixtures: [leadFixture('lead', { x: 38, y: 46 }, { scene: 'react', lhs: [[1, 'C₂H₅OH'], [3, 'O₂']], rhs: [[2, 'CO₂'], [3, 'H₂O']], dH: -1367, w: 68, h: 46 })],
+      zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 98, y: 63 }, size: { w: 44, h: 12 } }] }
     }),
     hints: [
       'Consider which fuel packs the most heat into each gram of mass.',
@@ -297,7 +301,7 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 6 */
   (() => {
-    const c = cupFixture('cup', { x: 28, y: 31 }, {
+    const c = cupFixture('cup', { x: 27, y: 25 }, {
       title: 'Water tank · 10,000 g',
       water: TANK,
       T0: 20,
@@ -312,12 +316,14 @@ export const STAGES = [
       prompt: 'Rank the four fuels from least heat to most heat when 10 g of each burns.',
       widget,
       table: heatTable({
+        bounds: { w: 112, h: 72 },
+        layout: 'as-drawn',
         // A tin bumped out of the cup's mouth comes to rest on the strip below the rail.
-        pieces: FUEL_IDS.map((id, i) => tin(id, { x: 66 + i * 24, y: 54 })),
-        fixtures: [c.fixture, plaqueFixture('key', 'Dots on each sample', { x: 104, y: 13 }, ['One dot: $\\frac{1}{4}$ mol of molecules', '(about $1.5 \\times 10^{23}$ of them)'], { w: 60 })],
+        pieces: FUEL_IDS.map((id, i) => tin(id, { x: 18 + i * 25, y: 60 })),
+        fixtures: [c.fixture, plaqueFixture('key', 'Reference', { x: 82, y: 25 }, ['One dot $= \\frac{1}{4}\\text{ mol}$', '($\\approx 1.5 \\times 10^{23}$ molecules)'], { w: 50, h: 30 })],
         zones: {
           slots: [c.slot],
-          rail: { at: { x: 104, y: 34 }, size: { w: 88, h: 16 }, first: 'Least heat', last: 'Most heat', items: FUEL_IDS, start: ['methane', 'hydrogen', 'methanol', 'carbon'] }
+          rail: { at: { x: 56, y: 60 }, size: { w: 100, h: 18 }, first: 'Least heat', last: 'Most heat', items: FUEL_IDS, start: ['methane', 'hydrogen', 'methanol', 'carbon'] }
         }
       }),
       hints: [

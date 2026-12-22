@@ -67,17 +67,17 @@ export const STAGES = [
     widget,
     table: rateTable({
       pieces: [
-        stmt('steeper', 'It climbs more steeply', { x: 90, y: 14 }),
-        stmt('higher', 'It ends higher', { x: 90, y: 30 }),
-        stmt('later', 'It starts later', { x: 90, y: 46 })
+        stmt('steeper', 'It climbs more steeply', { x: 20, y: 75 }),
+        stmt('higher', 'It ends higher', { x: 56, y: 75 }),
+        stmt('later', 'It starts later', { x: 92, y: 75 })
       ],
       fixtures: [
-        rateLeadFixture('clip', { x: 37, y: 27 }, { scene: 'rates', title: 'Product over time', w: 66, h: 34 })
+        rateLeadFixture('clip', { x: 74, y: 35 }, { scene: 'rates', title: '', w: 120, h: 64 })
       ],
       zones: {
-        slots: [{ id: 'guess', label: 'My prediction', at: { x: 129, y: 30 }, size: { w: 36, h: 14 } }]
+        slots: [{ id: 'guess', label: 'My prediction', at: { x: 129, y: 75 }, size: { w: 34, h: 10 } }]
       }
-    }),
+    }, { w: 148, h: 88, recorder: { at: { x: 4, y: 85.5 }, size: { w: 5, h: 3.4 } } }),
     hints: [
       'Look at the axes on the preview graph: product on the vertical axis and time on the horizontal axis.',
       'Think about what changes on a product-vs-time graph when the same total product forms sooner.',
@@ -118,12 +118,12 @@ export const STAGES = [
     table: rateTable({
       pieces: [],
       fixtures: [
-        pickable(kvesselFixture('v1', { x: 38, y: 24 }, { ...V1, title: 'Vessel 1', w: 64, h: 38 }), 1, 'pick'),
-        pickable(kvesselFixture('v2', { x: 110, y: 24 }, { ...V2, title: 'Vessel 2', w: 64, h: 38 }), 2, 'pick'),
-        choiceFixture('pick', 'Higher rate', { x: 74, y: 53 }, { options: ['Vessel 1', 'Vessel 2', ' '] })
+        pickable(kvesselFixture('v1', { x: 34, y: 32 }, { ...V1, title: 'Vessel 1', w: 60, h: 56 }), 1, 'pick'),
+        pickable(kvesselFixture('v2', { x: 98, y: 32 }, { ...V2, title: 'Vessel 2', w: 60, h: 56 }), 2, 'pick'),
+        choiceFixture('pick', 'Higher rate', { x: 66, y: 69 }, { options: ['Vessel 1', 'Vessel 2', ' '], w: 56 })
       ],
       zones: {}
-    }),
+    }, { w: 132, h: 78 }),
     hints: [
       'Look at the two product curves after running both vessels.',
       'Compare how steeply the two product curves climb.',
@@ -181,15 +181,15 @@ export const STAGES = [
     table: rateTable({
       pieces: [],
       fixtures: [
-        kvesselFixture('v1', { x: 75, y: 28 }, {
-          title: 'Reactant A',
+        kvesselFixture('v1', { x: 58, y: 34 }, {
+          title: '',
           order: 1,
           k: Math.log(3) / 10,
           a0: 0.60,
           tMax: 15,
           mode: 'reactant',
-          w: 112,
-          h: 42,
+          w: 108,
+          h: 62,
           markedPoints: [
             { t: 0, v: 0.60, label: '(0 s, 0.60)', dx: 2, dy: 2 },
             { t: 10, v: 0.20, label: '(10 s, 0.20)', dx: 2, dy: -2 }
@@ -197,7 +197,7 @@ export const STAGES = [
         })
       ],
       zones: {}
-    }),
+    }, { w: 116, h: 70 }),
     hints: [
       'Look at the two marked points on the curve after the run.',
       'Find how much the reactant concentration dropped from 0 s to 10 s.',
@@ -247,16 +247,16 @@ export const STAGES = [
     table: rateTable({
       pieces: [],
       fixtures: [
-        kvesselFixture('v1', { x: 75, y: 28 }, {
-          title: 'Reactant A',
+        kvesselFixture('v1', { x: 58, y: 34 }, {
+          title: '',
           order: 1,
           k: 0.12,
           a0: 0.80,
           tMax: 30,
           mode: 'reactant',
           tally: true,
-          w: 112,
-          h: 42,
+          w: 108,
+          h: 62,
           tapZones: [
             { x0: 0.0, x1: 0.22, label: '0-5 s' },
             { x0: 0.34, x1: 0.56, label: '10-15 s' },
@@ -265,7 +265,7 @@ export const STAGES = [
         })
       ],
       zones: {}
-    }),
+    }, { w: 116, h: 70 }),
     hints: [
       'Look at how steeply the reactant curve drops in each of the three time ranges.',
       'Compare how steep the curve is at the start versus the end.',
@@ -301,13 +301,13 @@ export const STAGES = [
     widget,
     table: rateTable({
       pieces: [
-        stmt('same', 'The same', { x: 90, y: 14 }),
-        stmt('twice', 'Twice as fast', { x: 90, y: 30 }),
-        stmt('half', 'Half as fast', { x: 90, y: 46 })
+        stmt('same', 'The same', { x: 20, y: 75 }),
+        stmt('twice', 'Twice as fast', { x: 56, y: 75 }),
+        stmt('half', 'Half as fast', { x: 92, y: 75 })
       ],
       fixtures: [
-        kvesselFixture('v1', { x: 37, y: 28 }, {
-          title: 'Reaction',
+        kvesselFixture('v1', { x: 74, y: 35 }, {
+          title: '',
           equation: '2 A → B',
           order: 1,
           k: 0.08,
@@ -316,14 +316,14 @@ export const STAGES = [
           stoich: { a: 2, b: 1 },
           mode: 'both',
           showCounts: true,
-          w: 66,
-          h: 42
+          w: 120,
+          h: 64
         })
       ],
       zones: {
-        slots: [{ id: 'ans', label: 'Answer', at: { x: 129, y: 30 }, size: { w: 36, h: 14 } }]
+        slots: [{ id: 'ans', label: 'Answer', at: { x: 129, y: 75 }, size: { w: 34, h: 10 } }]
       }
-    }),
+    }, { w: 148, h: 88, recorder: { at: { x: 4, y: 85.5 }, size: { w: 5, h: 3.4 } } }),
     hints: [
       'Look at the counts of A used and B formed underneath the vessel.',
       'Compare how many A particles disappear for each B particle that appears.',
@@ -355,21 +355,21 @@ export const STAGES = [
     widget,
     table: rateTable({
       pieces: [
-        stmt('moreA', 'More A', { x: 92, y: 10 }),
-        stmt('hotter', 'Hotter', { x: 92, y: 24 }),
-        stmt('powder', 'Powdered solid', { x: 92, y: 38 }),
-        stmt('bigger', 'Larger vessel', { x: 92, y: 52 })
+        stmt('moreA', 'More A', { x: 85, y: 13 }),
+        stmt('hotter', 'Hotter', { x: 85, y: 27 }),
+        stmt('powder', 'Powdered solid', { x: 85, y: 41 }),
+        stmt('bigger', 'Larger vessel', { x: 85, y: 55 })
       ],
       fixtures: [
-        kvesselFixture('v1', { x: 38, y: 28 }, {
-          title: 'Vessel',
+        kvesselFixture('v1', { x: 34, y: 41 }, {
+          title: '',
           order: 1,
           k: 0.08,
           a0: 0.40,
           tMax: 30,
           mode: 'product',
-          w: 66,
-          h: 48,
+          w: 62,
+          h: 72,
           baseline: { order: 1, k: 0.08, a0: 0.40 },
           tally: true,
           play: 10,
@@ -382,12 +382,11 @@ export const STAGES = [
       ],
       zones: {
         trays: [
-          { id: 'faster', label: 'Faster', at: { x: 130, y: 21 }, size: { w: 38, h: 32 }, cell: 38, cellH: 10.4, padY: 0.5 },
-          { id: 'slower', label: 'Slower', at: { x: 130, y: 53 }, size: { w: 38, h: 21.4 }, cell: 38, cellH: 10.4, padY: 0.3 }
+          { id: 'faster', label: 'Faster', at: { x: 123, y: 27 }, size: { w: 36, h: 36 }, cell: 36, cellH: 10.6, padY: 0.5 },
+          { id: 'slower', label: 'Slower', at: { x: 123, y: 64 }, size: { w: 36, h: 22 }, cell: 36, cellH: 10.6, padY: 0.3 }
         ]
       }
-      // The recorder strip parks at the bottom left, under the vessel, clear of the Slower tray in its usual corner.
-    }, { recorder: { at: { x: 4, y: 61.6 }, size: { w: 5, h: 3.4 } } }),
+    }, { w: 144, h: 82, recorder: { at: { x: 85, y: 76 }, size: { w: 5, h: 3.4 } } }),
     hints: [
       'Compare each setting\'s curve against the dashed baseline curve on the graph.',
       'Check which settings climb steeper than the baseline and which climb flatter.',
@@ -444,8 +443,8 @@ export const STAGES = [
     table: rateTable({
       pieces: [],
       fixtures: [
-        kvesselFixture('v1', { x: 75, y: 28 }, {
-          title: '$\\ce{H2}$ and $\\ce{NH3}$',
+        kvesselFixture('v1', { x: 58, y: 34 }, {
+          title: '',
           equation: '3 H₂ → 2 NH₃',
           order: 1,
           k: 0.08,
@@ -455,12 +454,12 @@ export const STAGES = [
           speciesLabels: { a: 'H₂', b: 'NH₃' },
           mode: 'both',
           showCounts: true,
-          w: 112,
-          h: 42
+          w: 108,
+          h: 62
         })
       ],
       zones: {}
-    }),
+    }, { w: 116, h: 70 }),
     hints: [
       'Look at the counts of $\\ce{H2}$ used and $\\ce{NH3}$ formed underneath the vessel.',
       'For every 3 $\\ce{H2}$ used, only 2 $\\ce{NH3}$ form.',

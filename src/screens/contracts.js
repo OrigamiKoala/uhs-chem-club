@@ -2,53 +2,24 @@
  * contracts.js — Contract Board (Guild Requisitions & Side Expeditions).
  *
  * Diegetic job board posted by the Four Guilds.
- * Features Sector 01 (The Charge Gardens of Erebus) and future contracts.
+ * No side quest is open: the Charge Gardens is retired (`archive/2026-12-21/erebus-quest/`). To post one, add its card here with a status
+ * other than 'locked' and an `actionUrl`.
  */
 
-import { session, levelProgress, levelTitle } from '../session.js';
+import { session } from '../session.js';
 import { stage } from '../three/stage.js';
 import { tierManager } from '../three/tier.js';
-import { pageHeader, statRow, esc } from '../ui/layout.js';
-import { TOTAL_STAGES, TOTAL_QUEST_XP } from '../quest3d/evaluator.js';
-import { QUEST1_STORY } from '../story/quest1.js';
+import { pageHeader, esc } from '../ui/layout.js';
 
 export function renderContracts(container) {
   if (stage.cameraRig && tierManager.currentTier !== 'T4') {
-    stage.cameraRig.moveTo('starmap');
+    stage.cameraRig.moveTo('airlock');
   }
 
   const isT4 = tierManager.currentTier === 'T4';
   const canPlay = Boolean(session.token && session.player);
 
-  function stagesCleared() {
-    const prog = (session.progress || []).find(p => p.quest_id === 'q1');
-    let reached = prog && typeof prog.stage_reached === 'number' ? Number(prog.stage_reached) : 0;
-    try {
-      const local = parseInt(localStorage.getItem('avalon_q1_stage_reached'), 10);
-      if (!isNaN(local)) reached = Math.max(reached, local);
-    } catch (e) {}
-    return Math.max(0, Math.min(reached, TOTAL_STAGES));
-  }
-
-  const cleared = stagesCleared();
-  const isComplete = cleared >= TOTAL_STAGES;
-  const currentPylon = Math.min(cleared + 1, TOTAL_STAGES);
-
   const CONTRACTS = [
-    {
-      id: 'contract_erebus_01',
-      code: 'CON-01',
-      title: 'The Charge Gardens of Erebus',
-      type: 'Industrial Grid Restoration',
-      issuer: 'Imperial Survey Board',
-      status: isComplete ? 'complete' : cleared > 0 ? 'underway' : 'open',
-      statusLabel: isComplete ? 'Complete' : cleared > 0 ? `${cleared}/${TOTAL_STAGES}` : 'Open',
-      summary: 'Re-align 20 pylon resonance coils across the Charge Gardens.',
-      payout: `${TOTAL_QUEST_XP} XP`,
-      stages: TOTAL_STAGES,
-      actionUrl: '#/quest',
-      actionLabel: isComplete ? 'Replay' : cleared > 0 ? `Stage ${currentPylon}` : 'Start'
-    },
     {
       id: 'contract_siphon_02',
       code: 'CON-02',

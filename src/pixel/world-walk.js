@@ -13,7 +13,8 @@ import { PixelCrew } from './crew.js';
 import { marker, shipSprite } from './sprites.js';
 import { placeLabels } from './font.js';
 import { world3dFor } from '../learn/worlds3d.js';
-import { isQuestComplete, isQuestOpen, nextQuest, questStatus } from '../learn/progress.js';
+import { isQuestComplete } from '../learn/progress.js';
+import { benchKeys, benchFor, benchStatus, nextBench, sealedLine } from '../learn/chamber/stations.js';
 import { openLineCard } from '../ui/npc-card.js';
 import erebusData from '../three/world-data/erebus.json' with { type: 'json' };
 import { stripMath } from '../ui/math-strip.js';
@@ -67,13 +68,13 @@ export function mountLearnWorldWalk(host, world, { openBench }) {
 
   return mountWhenLoaded(host, key, place => {
     const benches = [];
-    for (const q of world.quests) {
-      const site = w3d?.siteForQuest(q.id);
+    for (const q of world.quests) for (const bench of benchKeys(q)) {
+      const site = w3d?.siteForQuest(bench);
       if (site && site.built !== false) {
-        benches.push({ quest: q, site, at: xz(site.approachPos || site.pos), plate: xz(site.pos), label: stripMath(site.label) });
+        benches.push({ quest: q, key: bench, site, at: xz(site.approachPos || site.pos), plate: xz(site.pos), label: stripMath(site.label) });
       } else if (q.arena === 'boss' && data.arena?.player) {
         const p = xz(data.arena.player);
-        benches.push({ quest: q, site: null, at: p, plate: p, label: stripMath(q.title) });
+        benches.push({ quest: q, key: bench, site: null, at: p, plate: p, label: stripMath(q.title) });
       }
     }
 
@@ -85,7 +86,9 @@ export function mountLearnWorldWalk(host, world, { openBench }) {
     const crew = new PixelCrew(place, key, data);
     crew.syncCarry();
 
-    const sealedLine = b => {
+    const shutLine = b => {
+      const station = sealedLine(world, b.key);
+      if (station) return station;
       if (b.quest.arena === 'boss') return `Opens once every bench on ${world.world} is finished.`;
       const prev = world.quests.slice(0, b.quest.index).reverse().find(q => q.status === 'live' && !q.optional && !isQuestComplete(q));
       const prevBench = prev && benches.find(x => x.quest.id === prev.id);
@@ -93,12 +96,12 @@ export function mountLearnWorldWalk(host, world, { openBench }) {
     };
 
     const open = b => {
-      if (!isQuestOpen(world, b.quest) && !isQuestComplete(b.quest)) {
-        openLineCard({ name: b.label, role: 'Sealed', lines: [sealedLine(b)] });
+      if (!['open', 'complete'].includes(benchStatus(world, b.key))) {
+        openLineCard({ name: b.label, role: 'Sealed', lines: [shutLine(b)] });
         return;
       }
       if (b.site) { try { sessionStorage.setItem(LAST_SITE, b.site.id); } catch (e) { /* private mode */ } }
-      openBench(b.quest.id);
+      openBench(b.key);
     };
 
     const benchTargets = benches.map(b => ({
@@ -121,24 +124,24 @@ export function mountLearnWorldWalk(host, world, { openBench }) {
         const out = crew.sprites();
         // Parked on the pad: 36 × 42 pixels is about 9 × 10 m at 4 pixels a metre, inside a 10 m pad.
         if (pad) out.push({ x: pad[0], z: pad[1] + 5, img: shipSprite(2) });
-        const next = nextQuest(world);
+        const next = nextBench(world);
         for (const b of benches) {
-          const st = questStatus(world, b.quest);
+          const st = benchStatus(world, b.key);
           let img = null;
           if (st === 'complete') img = marker('tick');
-          else if (next && b.quest.id === next.id) { if (Math.floor(t / 700) % 2 === 0) img = marker('lamp'); }
+          else if (next && b.key === next) { if (Math.floor(t / 700) % 2 === 0) img = marker('lamp'); }
           else if (st === 'locked') img = marker('lock');
           if (img) out.push({ x: b.plate[0], z: b.plate[1], img, lift: 10, layer: 2 });
         }
         return out;
       },
       labels: () => {
-        const next = nextQuest(world);
-        return names.map(l => ({ ...l, color: l.b ? (next && l.b.quest.id === next.id ? '#f5b742' : '#dcd6cc') : '#cca56e' }));
+        const next = nextBench(world);
+        return names.map(l => ({ ...l, color: l.b ? (next && l.b.key === next ? '#f5b742' : '#dcd6cc') : '#cca56e' }));
       },
       guide: () => {
-        const next = nextQuest(world);
-        const b = next && benches.find(x => x.quest.id === next.id);
+        const next = nextBench(world);
+        const b = next && benches.find(x => x.key === next);
         return b ? { x: b.plate[0], z: b.plate[1] } : null;
       },
       update: (dt, player) => crew.update(dt, player),
@@ -147,7 +150,8 @@ export function mountLearnWorldWalk(host, world, { openBench }) {
 
     /** Stand the player at a bench (for the Quests list) and open it. */
     game.openFromList = questId => {
-      const b = benches.find(x => x.quest.id === questId);
+      const q = world.quests.find(x => x.id === questId);
+      const b = benches.find(x => x.key === (q ? benchFor(q) : questId));
       if (!b) return false;
       game.teleport(b.at[0], b.at[1], 'up');
       open(b);

@@ -35,7 +35,7 @@ function paintChoice(ctx, f, state, b) {
   const i = Math.round(f.dials.value.value) - 1;
   const text = (f.props.options[i] ?? '').trim();
   const sz = F.size(2.6, 6.4);
-  if (!f.props.plates) say(ctx, text || f.props.placeholder || 'tap to choose', F.x(2), F.y(f.size.h - 2.4), sz, { color: text ? AMBER : DUST, weight: 700, maxW: F.len(f.size.w - 4) });
+  if (!f.props.plates && text) say(ctx, text, F.x(2), F.y(f.size.h - 2.4), sz, { color: AMBER, weight: 700, maxW: F.len(f.size.w - 4) });
   if (f.props.plates) {
     const n = f.props.plates.length; const cw = f.size.w / n;
     f.props.plates.forEach((v, k) => {

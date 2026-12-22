@@ -684,7 +684,7 @@ export function mountQuicklightAnim(view, spec, still = false) {
   const canvas = document.createElement('canvas');
   canvas.width = 960;
   canvas.height = 420;
-  canvas.style.cssText = 'display:block;width:100%;height:auto;max-height:220px;object-fit:contain;background:#0d0c0a;border:1px solid var(--plate-500);';
+  canvas.style.cssText = 'display:block;width:100%;height:100%;box-sizing:border-box;object-fit:contain;background:#0d0c0a;border:1px solid var(--plate-500);';
   view.appendChild(canvas);
   const ctx = canvas.getContext('2d');
   const box = { x: 30, y: 30, w: 900, h: 360 };

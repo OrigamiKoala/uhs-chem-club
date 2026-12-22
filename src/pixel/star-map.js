@@ -64,7 +64,7 @@ function dotLine(ctx, ax, ay, bx, by, color, gap = 2) {
 }
 
 /**
- * Mount in `root`. `nodes` as `screens/starmap.js` builds them (road order, Erebus first); `currentId` the
+ * Mount in `root`. `nodes` as `screens/starmap.js` builds them (road order); `currentId` the
  * world the player is working on; `onAction(id, node)` runs an action that has no `href`.
  */
 export function mountPixelStarMap(root, { nodes: raw, currentId = null, onAction, reducedMotion = false }) {

@@ -1,10 +1,9 @@
 /**
  * kits/ph-pairs.js — the water close-up, registered on the ph kit (`ph-registry.js`). Verdigris's `q1-handover` 6 and `q2-scale` 6 and 8.
  *
- *   SWAP   (`mode: 'swap'`) forty water molecules jiggling. Now and then one hands a proton (drawn as a small pale sphere in flight) to the
+ *   SWAP   (`mode: 'swap'`) four water molecules jiggling. Now and then one hands a proton (drawn as a small pale sphere in flight) to the
  *          water beside it: on landing the giver is OH⁻ and the taker H₃O⁺, both at once. The two drift apart a little, come back, and the
- *          proton goes home. Two such pairs come and go out of step, so the window holds 0, 1 or 2 of each, always as many of one as the
- *          other. The bench states that the view is sped up and crowded, and how rare a pair really is (1 molecule in 5.5 × 10⁸ at 25 °C).
+ *          proton goes home, so the window holds 0 or 1 of each, always as many of one as the other.
  *   COUNT  (`mode: 'count'`, `of: <scale flask id>`) the ions of that flask at a stated scale, one sphere per `unit` mol/L, with the water
  *          molecules left out: the acid's H₃O⁺ in one tint, water's own H₃O⁺ in another, and OH⁻. Water's own pairs are always one H₃O⁺ and
  *          one OH⁻, so those two counts are always equal. It follows the flask's dials (dilutions, temperature).
@@ -18,7 +17,7 @@ import { registerFixture } from './ph-registry.js';
 import { frameOf } from './matter-draw.js';
 import { put, ball, H_INK, OH_INK, ionText } from './ph-flask.js';
 import { scaleRead, liveSolute } from './ph-scale.js';
-import { WATER_INK } from './ph-pour.js';
+import { WATER_INK, SITES as H_SITES, site, atoms } from './ph-pour.js';
 import { waterIons, WATER_MOLAR, sci } from '../../engine/phdata.js';
 import { addTourText } from '../tour.js';
 
@@ -33,18 +32,19 @@ const WIN_TOP = 6.5;
 
 /* ------------------------------------------------------------------ swap: water handing protons to water */
 
-const COLS = 10;
-const ROWS = 4;
+// Four water molecules in a row, large enough to see each one's atoms, so the one hand-over is easy to follow.
+const COLS = 4;
+const ROWS = 1;
 const PERIOD = 6;
 const hash = i => { let x = Math.imul(i + 1, 2654435761) >>> 0; x = Math.imul(x ^ (x >>> 15), 2246822519) >>> 0; return (x % 10000) / 10000; };
 const ease = p => p * p * (3 - 2 * p);
 
-/** One track of hand-overs at time t: which two molecules, and where in the cycle. Track k uses rows 2k and 2k+1. */
+/** One track of hand-overs at time t: which two neighbouring molecules, and where in the cycle. */
 function track(k, t) {
   const off = k * PERIOD / 2 + 0.7;
   const n = Math.floor((t + off) / PERIOD);
   const u = (t + off) - n * PERIOD;
-  const row = 2 * k + (hash(n * 7 + k) < 0.5 ? 0 : 1);
+  const row = 0;
   const col = Math.floor(hash(n * 13 + k * 5 + 3) * (COLS - 1));
   const flip = hash(n * 29 + k) < 0.5;
   const a = row * COLS + col; const b = a + 1;
@@ -62,18 +62,21 @@ export function swapScene(t) {
   const kind = Array(COLS * ROWS).fill('w');
   const nudge = Array(COLS * ROWS).fill(0);
   const flying = [];
+  // Who each ion's partner is, so the window can draw the moved proton on the side facing it.
+  const partner = Array(COLS * ROWS).fill(null);
   let ions = 0;
-  for (let k = 0; k < 2; k++) {
+  for (let k = 0; k < 1; k++) {
     const tr = track(k, t);
     const dir = tr.taker > tr.giver ? 1 : -1;
     if (tr.phase === 'ions') {
       kind[tr.giver] = 'OH'; kind[tr.taker] = 'H3O'; ions++;
+      partner[tr.giver] = tr.taker; partner[tr.taker] = tr.giver;
       const apart = Math.sin(Math.PI * tr.p) * 0.42;
       nudge[tr.giver] = -dir * apart; nudge[tr.taker] = dir * apart;
     } else if (tr.phase === 'out') flying.push({ from: tr.giver, to: tr.taker, p: ease(tr.p) });
     else if (tr.phase === 'home') flying.push({ from: tr.taker, to: tr.giver, p: ease(tr.p) });
   }
-  return { kind, nudge, flying, h3o: ions, oh: ions };
+  return { kind, nudge, flying, partner, h3o: ions, oh: ions };
 }
 
 /** The real share of molecules that are H₃O⁺ in pure water at 25 °C, as "1 in N". */
@@ -84,24 +87,30 @@ const INK = { w: WATER_INK, OH: OH_INK, H3O: H_INK };
 function paintSwap(ctx, F, f, x, y, ww, wh, clock) {
   const sc = swapScene(clock);
   const cw = (ww - 1.2) / COLS; const ch = (wh - 1.2) / ROWS;
-  const R = Math.min(cw, ch) * 0.36;
+  const R = F.len(Math.min(cw * 0.2, ch * 0.26));
   const at = i => {
     const c = i % COLS; const r = Math.floor(i / COLS);
-    const jx = Math.sin(clock * 2.3 + i * 1.7) * 0.07 + sc.nudge[i];
-    const jy = Math.cos(clock * 1.9 + i * 2.3) * 0.07;
-    return { x: x + 0.6 + (c + 0.5 + jx) * cw, y: y + 0.6 + (r + 0.5 + jy) * ch };
+    const jx = Math.sin(clock * 2.3 + i * 1.7) * 0.04 + sc.nudge[i] * 0.5;
+    const jy = Math.cos(clock * 1.9 + i * 2.3) * 0.04;
+    return { x: F.x(x + 0.6 + (c + 0.5 + jx) * cw), y: F.y(y + 0.6 + (r + 0.55 + jy) * ch) };
   };
-  const LBL = { w: 'H₂O', H: 'H₃O⁺', OH: 'OH⁻' };
+  // Each molecule as atoms: O with its hydrogens. A proton leaves from the side facing its neighbour and lands on the neighbour's near side.
+  const giving = new Map(sc.flying.map(fl => [fl.from, fl.to]));
   for (let i = 0; i < COLS * ROWS; i++) {
-    const q = at(i);
-    // An ion is drawn a little larger than a water so the pair stands out in the crowd.
-    ball(ctx, F.x(q.x), F.y(q.y), Math.max(1.4, F.len(sc.kind[i] === 'w' ? R : R * 1.18)), INK[sc.kind[i]], LBL[sc.kind[i]]);
+    const q = at(i); const k = sc.kind[i];
+    const mate = sc.partner[i] ?? giving.get(i);
+    let sites = H_SITES.water;
+    if (k === 'H3O') sites = [-150, -30, mate < i ? 150 : 30];
+    else if (k === 'OH' || giving.has(i)) sites = [mate > i ? -150 : -30];
+    atoms(ctx, F, q.x, q.y, R, k === 'H3O' ? H_INK : k === 'OH' ? OH_INK : WATER_INK, sites, [], { el: 'O' });
   }
   for (const fl of sc.flying) {
     const a = at(fl.from); const b = at(fl.to);
-    // The proton arcs toward the middle of the window, so it never leaves the glass.
-    const hop = Math.sin(Math.PI * fl.p) * ch * 0.35 * (Math.floor(fl.from / COLS) < ROWS / 2 ? -1 : 1);
-    ball(ctx, F.x(a.x + (b.x - a.x) * fl.p), F.y(a.y + (b.y - a.y) * fl.p - hop), Math.max(1, F.len(R * 0.34)), PROTON_INK, 'H⁺');
+    const right = fl.to > fl.from;
+    const from = site(a.x, a.y, R, right ? -30 : -150);
+    const to = site(b.x, b.y, R, right ? 150 : 30);
+    const u = fl.p;
+    ball(ctx, from[0] + (to[0] - from[0]) * u, from[1] + (to[1] - from[1]) * u - Math.sin(Math.PI * u) * R * 0.9, R * 0.34, PROTON_INK, 'H⁺');
   }
   return sc;
 }
@@ -168,8 +177,7 @@ function paintPairs(ctx, f, state, b) {
   const size = F.size(2.2, 6.4);
   let ly = y + wh + 2.8;
   if (p.mode === 'swap') {
-    const sc = paintSwap(ctx, F, f, x, y, ww, wh, clock);
-    put(ctx, `H₃O⁺ ${sc.h3o}   OH⁻ ${sc.oh}`, F.x(w - 2), F.y(ly), size, { align: 'right', color: TEXT, weight: 700 });
+    paintSwap(ctx, F, f, x, y, ww, wh, clock);
     return;
   }
   const r = paintCount(ctx, F, f, state, x, y, ww, wh, clock);
@@ -188,6 +196,8 @@ registerFixture('phpairs', {
   paint: paintPairs,
   inkSpecies,
   glass: f => ({ tint: f.props.mode === 'count' }),
+  // The swap close-up draws four waters atom by atom, like the pour window, so each hydrogen can be followed.
+  noGlass: f => f.props.mode === 'swap',
   live: () => true
 });
 
@@ -207,6 +217,8 @@ export function pairsFixture(id, at, { mode = 'swap', of = null, unit = 1e-8, ac
 addTourText({
   'ph:phpairs': {
     title: 'Water close-up', dials: false,
-    text: 'Watch the ions in this close-up. The line under it gives its scale.'
+    text: f => (f.props.mode === 'swap'
+      ? 'Now and then one water molecule gives a proton to another: one $\\ce{H3O+}$ and one $\\ce{OH-}$.'
+      : 'Watch the ions in this close-up. The line under it gives its scale.')
   }
 }, {});

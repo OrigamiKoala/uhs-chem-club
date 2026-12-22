@@ -441,22 +441,8 @@ function paintWindow(ctx, f, state, b) {
     const k = ((t % CYCLE) + CYCLE) % CYCLE;
     if (p.rings && k < 1.2) for (const m of left) drawRings(ctx, F, m.f, m.cx, m.cy, m.u);
     if (p.rings && k >= SETTLED) for (const m of right) drawRings(ctx, F, m.f, m.cx, m.cy, m.u);
-    note = [scene.spare ? 'Ringed atoms: no place' : '', scene.hollow ? 'Hollow places: no atom' : ''].filter(Boolean);
   }
-  const els = [];
-  for (const g of [...r.before, ...r.after]) if (!g.sealed) for (const a of shapeOf(g.f)) if (!els.includes(a.el)) els.push(a.el);
-  els.forEach((el, i) => {
-    const x = 4.5 + i * 7.5;
-    ctx.beginPath(); ctx.arc(F.x(x), F.y(h - 3.4), Math.max(3, F.len(1.1)), 0, Math.PI * 2); ctx.fillStyle = INK[el]; ctx.fill();
-    say(ctx, el, F.x(x + 2.0), F.y(h - 3.4), F.size(2.4, 7.2), { color: DUST, weight: 700 });
-  });
-  const legendEnd = 4.5 + els.length * 7.5;
-  if (note.length) {
-    const fs = F.size(1.7, 5.6);
-    // Two notes stand one above the other in the strip under the picture.
-    note.forEach((n, i) => say(ctx, n, F.x(w - 3), F.y(h - 3.4) + (i - (note.length - 1) / 2) * fs * 1.05, fs, { align: 'right', color: AMBER, maxW: F.len(w - 4 - legendEnd) }));
-  }
-  else if (p.pot) say(ctx, 'fixed picture', F.x(w - 3), F.y(h - 3.4), F.size(2.1, 6.5), { align: 'right', color: DIM });
+  void note;
 }
 
 /** Whether a window plays its reaction as atoms regrouping: not a states window, not one with a sealed bag, and only up to the cap. */
@@ -511,8 +497,8 @@ registerFixture('eqwindow', { paint: paintWindow, dress3d: dressWindow });
    ------------------------------------------------------------------ */
 
 /** The ledger: one row per kind of atom (or per group when `groups` lists them), always updating automatically. */
-export function ledgerFixture(id, at, { board, groups = null, rows = 3, lex = 1, w = 68, title = 'Atom ledger' } = {}) {
-  const h = R1(Math.min(27, 11.4 + rows * 4.1));
+export function ledgerFixture(id, at, { board, groups = null, rows = 3, lex = 1, w = 68, h: hOpt = null, title = 'Atom ledger' } = {}) {
+  const h = hOpt ?? R1(Math.min(27, 11.4 + rows * 4.1));
   return {
     id, kind: 'eqledger', label: groups ? 'Ledger' : title, at: { ...at }, size: { w, h }, dials: {},
     noRun: true,
@@ -621,25 +607,53 @@ registerPiece('statetile', {
  * The board with its window and ledger, laid out on the 150 x 64 table: the board on the left, the window above the ledger on the right.
  * Returns the fixtures (and the board's state slots, when it has states). `ledger` is `'atoms'`, `'groups'` or false.
  */
-export function eqBench({ eq, dialed = 'all', start = {}, sub = null, states = false, sealed = [], lex = 0, ledger = 'atoms', pot = null, phases = false, rings = false, boardTitle = 'Board', groups = ['Ca', 'H', 'OH', 'PO4'], coefMax = 6 } = {}) {
+export function eqBench({ eq, dialed = 'all', start = {}, sub = null, states = false, sealed = [], lex = 0, ledger = 'atoms', pot = null, phases = false, rings = false, boardTitle = 'Board', groups = ['Ca', 'H', 'OH', 'PO4'], coefMax = 6, fight = false } = {}) {
   const base = parseEquation(eq);
   const all = [...base.lhs, ...base.rhs];
   const slotIds = states ? all.map((_, i) => `bd.s${i}`) : null;
-  const board = boardFixture('bd', { x: 39, y: 20 }, { eq, dialed, start, sub, states: slotIds, sealed, lex, title: boardTitle, coefMax });
-  board.at.y = R1(2.5 + board.size.h / 2);
-  const winH = ledger ? 32 : 44;
-  const win = windowFixture('win', { x: 113, y: R1(2.5 + winH / 2) }, pot ? { pot, rings, phases, h: winH } : { board: 'bd', phases, rings, h: winH });
-  const fixtures = [board, win];
-  if (ledger) {
+  if (fight) {
+    // Keep the top-right corner clear for the foe (`FOE_PAD`).
+    const board = boardFixture('bd', { x: 43, y: 18 }, { eq, dialed, start, sub, states: slotIds, sealed, lex, title: boardTitle, w: 82, coefMax });
+    board.at.y = R1(2 + board.size.h / 2);
+    const botTop = R1(board.at.y + board.size.h / 2 + 2);
+    const botH = 34;
+    const win = windowFixture('win', { x: 38, y: R1(botTop + botH / 2) }, pot ? { pot, rings, phases, w: 72, h: botH } : { board: 'bd', phases, rings, w: 72, h: botH });
     const rows = ledger === 'groups' ? groups.length : atomLedger(base).rows.length;
-    const led = ledgerFixture('led', { x: 113, y: 0 }, { board: 'bd', groups: ledger === 'groups' ? groups : null, rows, lex });
-    led.at.y = R1(36 + led.size.h / 2);
-    fixtures.push(led);
+    const led = ledgerFixture('led', { x: 97, y: R1(botTop + botH / 2) }, { board: 'bd', groups: ledger === 'groups' ? groups : null, rows, lex, w: 42, h: botH });
+    return { board, fixtures: [board, win, led], slots: [], boardId: 'bd', winId: 'win', ledId: 'led', bounds: { w: 120, h: R1(botTop + botH + 2) } };
   }
-  const slots = states
-    ? all.map((s, i) => ({ id: slotIds[i], label: pretty(s.f), at: { x: 11 + i * 19.5, y: R1(board.at.y + board.size.h / 2 + 11) }, size: { w: 18, h: 12.5 } }))
-    : [];
-  return { board, fixtures, slots, boardId: 'bd', winId: 'win', ledId: 'led' };
+  const W = sub ? 124 : states ? 120 : 108;
+  const board = boardFixture('bd', { x: 2 + W / 2, y: 16 }, { eq, dialed, start, sub, states: slotIds, sealed, lex, title: boardTitle, w: W, coefMax });
+  board.at.y = R1(2 + board.size.h / 2);
+  const bdBot = R1(board.at.y + board.size.h / 2);
+  if (states) {
+    const slotY = R1(bdBot + 7.5);
+    const step = W / all.length;
+    const slots = all.map((s, i) => ({ id: slotIds[i], label: pretty(s.f), at: { x: R1(2 + step * (i + 0.5)), y: slotY }, size: { w: 20, h: 11.5 } }));
+    const winTop = R1(slotY + 11.5);
+    const winH = 30;
+    const win = windowFixture('win', { x: 2 + 40, y: R1(winTop + winH / 2) }, { board: 'bd', phases, rings, w: 80, h: winH });
+    return { board, fixtures: [board, win], slots, boardId: 'bd', winId: 'win', ledId: 'led', bounds: { w: W + 4, h: R1(winTop + winH + 2) }, tileOrigin: { x: 93, y: R1(winTop + 8) } };
+  }
+  const botTop = R1(bdBot + 2);
+  if (ledger) {
+    const ledW = ledger === 'groups' ? 48 : 42;
+    const winW = W - ledW - 2;
+    const botH = sub ? 30 : 34;
+    const win = windowFixture('win', { x: R1(2 + winW / 2), y: R1(botTop + botH / 2) }, pot ? { pot, rings, phases, w: winW, h: botH } : { board: 'bd', phases, rings, w: winW, h: botH });
+    const rows = ledger === 'groups' ? groups.length : atomLedger(base).rows.length;
+    const led = ledgerFixture('led', { x: R1(2 + winW + 2 + ledW / 2), y: R1(botTop + botH / 2) }, { board: 'bd', groups: ledger === 'groups' ? groups : null, rows, lex, w: ledW, h: botH });
+    return { board, fixtures: [board, win, led], slots: [], boardId: 'bd', winId: 'win', ledId: 'led', bounds: { w: W + 4, h: R1(botTop + botH + 2) } };
+  }
+  const winW = 62;
+  const botH = 38;
+  const win = windowFixture('win', { x: R1(2 + winW / 2), y: R1(botTop + botH / 2) }, pot ? { pot, rings, phases, w: winW, h: botH } : { board: 'bd', phases, rings, w: winW, h: botH });
+  return {
+    board, fixtures: [board, win], slots: [], boardId: 'bd', winId: 'win', ledId: 'led',
+    bounds: { w: W + 4, h: R1(botTop + botH + 2) },
+    sideAt: { x: R1(2 + winW + 2 + (W - winW - 2) / 2), y: R1(botTop + botH / 2) },
+    sideW: W - winW - 2
+  };
 }
 
 /* ------------------------------------------------------------------
@@ -656,7 +670,7 @@ addTourText({
     title: 'Particle view', dials: false,
     text: f => (f.props.pot
       ? 'Shows the molecules before and after the change.'
-      : 'Draws the molecules before and after as set on the board.')
+      : 'Draws the molecules before and after as set on the board. Ringed atoms have no place on the product side; hollow outlines are missing atoms.')
   },
   'pot:eqledger': {
     title: 'Atom ledger', dials: false,

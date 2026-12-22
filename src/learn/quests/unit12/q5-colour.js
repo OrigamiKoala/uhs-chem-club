@@ -20,7 +20,7 @@
 import { createRunner, stateFromScript, entryNumber } from '../../engine/stagerunner.js';
 import { remember, recall } from '../../engine/predict.js';
 import { lodeTable, specFixture, specRead, wheelFixture, cfieldFixture, cfieldRead, dsplitFixture, dsplitRead, vial, note, plaqueFixture, lodeLeadFixture } from '../../table/kits/lode.js';
-import { COMPLEXES, BANDS, photonKJ, photonJ } from '../../engine/lodedata.js';
+import { COMPLEXES, BANDS, photonKJ, ceOf } from '../../engine/lodedata.js';
 
 export const meta = { stageCount: 8 };
 
@@ -34,7 +34,7 @@ export const BUILDS_ON = ['unit12/q4-shapes', 'unit02/q2-photon'];
 
 const SPEAKER = 'Vess';
 const QUEST_KEY = 'unit12/q5-colour';
-const GUESS = { 'g-same': 'the same gap', 'g-change': 'a wider gap' };
+const GUESS = { 'g-same': 'the same gap', 'g-change': 'a changed gap' };
 const widget = { type: 'table', label: 'The bench' };
 const name = id => BANDS.find(b => b.id === id)?.name.toLowerCase();
 
@@ -46,11 +46,17 @@ const GAP_KJ = photonKJ(GAP_NM);
 const WORKED_NM = 500;
 
 /**
- * A d-orbital gap from the wavelength it absorbs, one move per line (`ui/math-explainer.js`): titanium's 500 nm in the worked case,
- * copper-ammonia's band on the reward card. The figures are `photonJ` / `photonKJ`, the same the grader uses.
+ * One photon's energy and a mole's, worked with the constants the bench prints (6.63, 3.00, 6.02), rounding the photon to three figures as a
+ * student does: 600 nm gives $3.32 \times 10^{-19}$ J and 199,864 J/mol, so 200 kJ/mol. The grader takes anything within 3 kJ/mol.
  */
+const shownJ19 = nm => Math.round((6.63 * 3.00 * 100) / nm * 100 + 1e-6) / 100;
+const shownJmol = nm => Math.round(shownJ19(nm) * 6.02 * 1e4);
+const shownKJ = nm => Math.round(shownJmol(nm) / 1000);
+
+/** A d-orbital gap from the wavelength it absorbs, one move per line (`ui/math-explainer.js`): titanium's 500 nm in the worked case,
+ *  copper-ammonia's band on the reward card. */
 function gapMath(find, nm) {
-  const j = photonJ(nm); const kj = photonKJ(nm);
+  const j = shownJ19(nm) * 1e-19; const kj = shownJmol(nm) / 1000;
   return {
     find,
     key: [['h', 'Planck\'s constant, $6.63 \\times 10^{-34}\\text{ J}\\cdot\\text{s}$'], ['c', 'speed of light, $3.00 \\times 10^8\\text{ m/s}$'], ['\\lambda', 'wavelength, in m']],
@@ -60,7 +66,7 @@ function gapMath(find, nm) {
       { tex: `E = \\frac{(\\hl{6.63 \\times 10^{-34}})(\\hl{3.00 \\times 10^{8}})}{\\hl{${nm} \\times 10^{-9}}}`, say: 'Put in $h$, $c$ and the wavelength.' },
       { tex: `E \\approx \\hl{${(j * 1e19).toFixed(2)} \\times 10^{-19}\\text{ J}}`, say: 'Multiply the top, then divide by the bottom, typing each power of ten into the calculator as written.' },
       { tex: `E_{\\text{mole}} = (\\hl{${(j * 1e19).toFixed(2)} \\times 10^{-19}\\text{ J}})(\\hl{6.02 \\times 10^{23}})`, say: 'A mole of photons is $6.02 \\times 10^{23}$ of them, so multiply one photon\'s energy by that.' },
-      { tex: `E_{\\text{mole}} \\approx \\hl{${Math.round(kj * 1000).toLocaleString('en-US').replace(/,/g, '{,}')}\\text{ J/mol}} \\approx \\hl{${Math.round(kj)}\\text{ kJ/mol}}`, say: 'Divide by 1000 to turn joules into kilojoules.' }
+      { tex: `E_{\\text{mole}} \\approx \\hl{${Math.round(kj * 1000).toLocaleString('en-US').replace(/,/g, '{,}')}\\text{ J/mol}} \\approx \\hl{${shownKJ(nm)}\\text{ kJ/mol}}`, say: 'Divide by 1000 to turn joules into kilojoules.' }
     ]
   };
 }
@@ -68,27 +74,27 @@ function gapMath(find, nm) {
 export const STAGES = [
   /* ---------------------------------------------------------------- 1 */
   (() => {
-    const S = specFixture('spec', { x: 72, y: 27 }, { w: 100, h: 46, taps: true });
+    const S = specFixture('spec', { x: 62, y: 37 }, { w: 84, h: 62, taps: true });
     return {
       id: 's1-blue',
       title: 'What Blue Absorbs',
-      briefing: { speaker: SPEAKER, body: 'White light contains every color of the rainbow. Drop the blue copper(II) vial in Sample to see which colors pass through and which are absorbed.' },
+      briefing: { speaker: SPEAKER, body: 'White light contains every color of the rainbow. Drop the blue copper(II) vial in the holder to see which colors pass through and which are absorbed.' },
       prompt: 'Which color of light does the blue copper(II) solution absorb?',
       widget,
       table: lodeTable({
-        pieces: [vial('v-cu', 'cu-aq', { x: 10, y: 50 })],
-        fixtures: [S.fixture, wheelFixture('wheel', { x: 138, y: 24 }, { size: 22 })],
+        pieces: [vial('v-cu', 'cu-aq', { x: 12, y: 58 })],
+        fixtures: [S.fixture, wheelFixture('wheel', { x: 120, y: 37 }, { size: 26 })],
         zones: { slots: [S.slot] }
-      }),
+      }, { w: 136, h: 76 }),
       hints: [
-        'Look for the dark region on the light strip once the vial is in Sample.',
+        'Look for the dark region on the light strip once the vial is in the holder.',
         'Compare the dark region on the strip with the six colors of white light.',
         'The color you see is what passes through, which sits directly opposite the absorbed color on the color wheel.'
       ],
       check(state) {
         const r = specRead(state.table, 'spec');
         if (!r.chosen) return { ok: false, notYet: true, msg: 'Tap a color on the strip.' };
-        if (!r.complex) return { ok: false, msg: 'Drop the vial into the Sample slot first.' };
+        if (!r.complex) return { ok: false, msg: 'Drop the vial into the holder first.' };
         if (r.chosen === 'orange' || r.chosen === 'red') return { ok: true };
         return { ok: false, msg: `The strip shows ${name(r.chosen)} light still passing through the sample.` };
       },
@@ -107,10 +113,10 @@ export const STAGES = [
     briefing: { speaker: SPEAKER, see: 'crystal-field', body: 'Color comes from an energy gap that opens when six ligands approach along the axes and split the five d orbitals. Drag "Ligands" toward Bonded to see which two orbitals rise.' },
     prompt: 'Which two d orbitals rise in energy as six ligands approach along the axes?',
     widget,
-    table: lodeTable({ pieces: [], fixtures: [cfieldFixture('cf', { x: 75, y: 31 }, { w: 146, h: 56 })] }),
+    table: lodeTable({ pieces: [], fixtures: [cfieldFixture('cf', { x: 70, y: 40 }, { w: 132, h: 72 })] }, { w: 140, h: 80 }),
     hints: [
       'Watch which orbitals have lobes pointing straight at the incoming ligands along the axes.',
-      'Compare where each orbital\'s lobes point relative to the blue ligand lone pairs.',
+      'Compare where each orbital\'s lobes point relative to the pale ligand lone pairs.',
       'Orbitals whose lobes point straight at the incoming lone pairs feel the most repulsion and rise in energy.'
     ],
     check(state) {
@@ -130,14 +136,14 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 3 */
   (() => {
-    const D = dsplitFixture('ds', { x: 75, y: 31 }, { mode: 'ruler', cx: 'ti-aq', w: 122, h: 56, title: '$\\ce{Ti^{3+}}$ in water: its one $d$ electron and the gap' });
+    const D = dsplitFixture('ds', { x: 62, y: 37 }, { mode: 'ruler', cx: 'ti-aq', w: 116, h: 66, title: '$\\ce{Ti^{3+}}$ in water' });
     return {
       id: 's3-photon',
       title: 'Gap Meets Light',
       briefing: { speaker: SPEAKER, body: 'Light travels in energy packets called photons, with violet carrying the most energy and red the least. A complex absorbs a photon only when its energy matches the d-orbital gap.' },
       prompt: 'Which color of light has photons that match titanium\'s d-orbital gap?',
       widget,
-      table: lodeTable({ pieces: [], fixtures: [D.fixture] }),
+      table: lodeTable({ pieces: [], fixtures: [D.fixture] }, { w: 124, h: 74 }),
       hints: [
         'Follow the dashed gap line across to the color bars.',
         'Compare the height of the dashed gap line with the height of each color bar.',
@@ -153,7 +159,8 @@ export const STAGES = [
       reward: {
         log: 'Green light matches titanium\'s gap.',
         title: 'Light That Fits the Gap',
-        body: 'Green photons match the gap energy, so green light is absorbed. The red and violet light left behind makes the solution look purple.'
+        body: 'Green photons match the gap energy, so green light is absorbed. The red and violet light left behind makes the solution look purple.',
+        model: { type: 'lodestone-scene', scene: 'photon-lift' }
       }
     };
   })(),
@@ -164,16 +171,17 @@ export const STAGES = [
     title: 'Same Copper, New Ligand',
     choice: { slot: 'guess', options: ['g-same', 'g-change'] },
     predict: true,
-    prompt: 'When ammonia replaces water around $\\ce{Cu^{2+}}$, does the $d$-orbital gap stay the same or widen?',
+    prompt: 'When ammonia replaces water around $\\ce{Cu^{2+}}$, does the $d$-orbital gap stay the same or change?',
     widget,
     table: lodeTable({
+      layout: 'as-drawn',
       pieces: [
-        note('g-same', 'Stays the same (copper sets the gap)', { x: 32, y: 20 }),
-        note('g-change', 'Widens (ammonia splits the d orbitals more)', { x: 32, y: 44 })
+        note('g-same', 'Stays the same (copper sets the gap)', { x: 34, y: 52 }),
+        note('g-change', 'Changes (ammonia splits the d orbitals differently)', { x: 102, y: 52 })
       ],
-      fixtures: [lodeLeadFixture('lead', { x: 112, y: 44 }, { scene: 'metal-colours', title: 'Two metals in water', w: 62, h: 30 })],
-      zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 112, y: 14 }, size: { w: 54, h: 18 } }] }
-    }),
+      fixtures: [lodeLeadFixture('lead', { x: 68, y: 23 }, { scene: 'metal-colours', title: 'Two metal ions in water', w: 126, h: 42 })],
+      zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 68, y: 66 }, size: { w: 44, h: 10 } }] }
+    }, { w: 136, h: 78 }),
     hints: [
       'Watch the clip showing two different metal ions in water.',
       'A complex\'s color depends on the energy gap a d electron jumps across.',
@@ -193,27 +201,27 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 5 */
   (() => {
-    const S = specFixture('spec', { x: 78, y: 29 }, { w: 120, h: 50, taps: true, ammonia: true, gap: true });
+    const S = specFixture('spec', { x: 74, y: 37 }, { w: 100, h: 64, taps: true, ammonia: true, gap: true });
     const guess = () => GUESS[recall(QUEST_KEY)];
     return {
       id: 's5-band',
       title: 'The Band Moves',
       briefing: { speaker: SPEAKER, body: 'The dark band on the strip marks the color a solution absorbs, and its place matches the d-orbital gap. Light toward violet carries more energy per photon; light toward red carries less.' },
-      get prompt() { const g = guess(); return `After adding ammonia, which color is no longer absorbed and lights back up${g ? ` (you predicted ${g})` : ''}?`; },
+      get prompt() { const g = guess(); return `After adding ammonia, which color does the solution stop absorbing${g ? ` (you predicted ${g})` : ''}?`; },
       widget,
-      table: lodeTable({ pieces: [vial('v-cu', 'cu-aq', { x: 9, y: 54 })], fixtures: [S.fixture], zones: { slots: [S.slot] } }),
+      table: lodeTable({ pieces: [vial('v-cu', 'cu-aq', { x: 16, y: 59 })], fixtures: [S.fixture], zones: { slots: [S.slot] } }, { w: 128, h: 74 }),
       hints: [
         'Compare the light strip before and after pressing "Add Ammonia".',
-        'Notice which color stays dark and which color lights back up as the gap widens.',
+        'Look at red and orange before and after.',
         'A wider gap absorbs higher-energy light nearer violet, letting lower-energy red light pass through.'
       ],
       check(state) {
         const r = specRead(state.table, 'spec');
         if (!r.chosen) return { ok: false, notYet: true, msg: 'Tap a color on the strip.' };
-        if (!r.complex) return { ok: false, msg: 'Drop the vial into the Sample slot first.' };
+        if (!r.complex) return { ok: false, msg: 'Drop the vial into the holder first.' };
         if (!r.added) return { ok: false, msg: 'Press "Add Ammonia" first.' };
         if (r.chosen === 'red') return { ok: true };
-        if (r.chosen === 'orange') return { ok: false, msg: 'Orange is still dark after adding ammonia. Look for the color that lit back up.' };
+        if (r.chosen === 'orange') return { ok: false, msg: 'Orange is still dark after adding ammonia. Compare each dark color before and after.' };
         return { ok: false, msg: `${name(r.chosen)} light was already passing through before you added ammonia.` };
       },
       get reward() {
@@ -222,7 +230,8 @@ export const STAGES = [
         return {
           log: 'Ammonia widened the gap; red now passes through.',
           title: 'Ligands Set the Color',
-          body: `Red lights back up while orange stays dark${g ? (right ? ', matching your prediction' : `, not ${g}`) : ''}. Ammonia widens the d-orbital gap compared with water, so the complex absorbs higher-energy orange light instead of red.`
+          body: `Red now passes while orange stays dark, so the gap changed${g ? (right ? ', as you predicted' : ` (you predicted ${g})`) : ''}. Ammonia widens the d-orbital gap compared with water, so the complex absorbs higher-energy orange light instead of red.`,
+          model: { type: 'lodestone-scene', scene: 'gap-widen' }
         };
       }
     };
@@ -230,7 +239,7 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 6 */
   (() => {
-    const S = specFixture('spec', { x: 52, y: 25 }, { w: 100, h: 46, fixed: 'cu-nh3', gap: true, cursor: true, title: 'Copper(II) with ammonia' });
+    const S = specFixture('spec', { x: 61, y: 28 }, { w: 112, h: 48, fixed: 'cu-nh3', gap: true, cursor: true, title: 'Copper(II) with ammonia' });
     const wKJ = photonKJ(WORKED_NM);
     return {
       id: 's6-kj',
@@ -247,27 +256,27 @@ export const STAGES = [
         pieces: [],
         fixtures: [
           S.fixture,
-          plaqueFixture('k', 'Constants', { x: 126, y: 24 }, ['$h = 6.63 \\times 10^{-34}\\text{ J}\\cdot\\text{s}$', '$c = 3.00 \\times 10^8\\text{ m/s}$', '$N_A = 6.02 \\times 10^{23}\\text{ mol}^{-1}$', '$1\\text{ nm} = 10^{-9}\\text{ m}$'], { w: 42 })
+          plaqueFixture('k', 'Constants', { x: 61, y: 65 }, ['$h = 6.63 \\times 10^{-34}\\text{ J}\\cdot\\text{s}$ · $c = 3.00 \\times 10^8\\text{ m/s}$', '$N_A = 6.02 \\times 10^{23}\\text{ mol}^{-1}$ · $1\\text{ nm} = 10^{-9}\\text{ m}$'], { w: 112 })
         ]
-      }),
+      }, { w: 122, h: 76 }),
       hints: [
-        'Read the wavelength at the center of the dark band, then enter your calculated gap.',
-        'Follow the same steps as the worked $500\\text{ nm}$ titanium example above.',
+        'The dark band\'s middle wavelength is printed under the strip.',
+        'Follow the same steps as the worked $500\\text{ nm}$ titanium example in the briefing (TOUR).',
         'Compute $E = \\frac{hc}{\\lambda}$ with $\\lambda$ in meters, multiply by Avogadro\'s number, and divide by $1000$ to convert $\\text{J}$ to $\\text{kJ}$.'
       ],
       check(state) {
         const v = entryNumber(state.table, 'kj');
         if (!(v > 0)) return { ok: false, notYet: true, msg: 'Enter the gap in $\\text{kJ/mol}$.' };
-        if (Math.abs(v - GAP_KJ) <= 3) return { ok: true };
+        if (Math.abs(v - GAP_KJ) <= 3 || Math.abs(v - shownKJ(GAP_NM)) <= 3) return { ok: true };
         if (Math.abs(v - GAP_KJ * 1000) <= 3000) return { ok: false, msg: `${v} is in $\\text{J/mol}$, not $\\text{kJ/mol}$. Divide by $1000$.` };
         if (v < 1e-10) return { ok: false, msg: `${v} is the energy of a single photon. Multiply by Avogadro's number to get a mole.` };
         if (Math.abs(v - wKJ) <= 3) return { ok: false, msg: `$${v}\\text{ kJ/mol}$ is titanium's $500\\text{ nm}$ gap. Read the copper-ammonia band at $${GAP_NM}\\text{ nm}$.` };
         return { ok: false, msg: `A gap of $${v}\\text{ kJ/mol}$ corresponds to $${Math.round(119627 / v)}\\text{ nm}$, but this dark band is at $${GAP_NM}\\text{ nm}$.` };
       },
       reward: {
-        log: 'Copper-ammonia gap: $199\\text{ kJ/mol}$.',
+        log: `Copper-ammonia gap: $${shownKJ(GAP_NM)}\\text{ kJ/mol}$.`,
         title: 'Gap From Wavelength',
-        body: `One $${GAP_NM}\\text{ nm}$ photon carries $${(photonJ(GAP_NM) * 1e19).toFixed(2)} \\times 10^{-19}\\text{ J}$, or $${Math.round(GAP_KJ)}\\text{ kJ/mol}$. That is wider than copper in water, though narrower than titanium's $500\\text{ nm}$ gap.`,
+        body: `One $${GAP_NM}\\text{ nm}$ photon carries $${shownJ19(GAP_NM).toFixed(2)} \\times 10^{-19}\\text{ J}$, or $${shownKJ(GAP_NM)}\\text{ kJ/mol}$. That is wider than copper in water, though narrower than titanium's $500\\text{ nm}$ gap.`,
         math: gapMath(`the copper-ammonia gap from its ${GAP_NM} nm band, in kJ/mol`, GAP_NM)
       }
     };
@@ -275,7 +284,7 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 7 */
   (() => {
-    const D = dsplitFixture('ds', { x: 68, y: 20 }, { mode: 'vial', w: 84, h: 38, title: 'd electrons and the light' });
+    const D = dsplitFixture('ds', { x: 77, y: 26 }, { mode: 'vial', w: 104, h: 44, title: 'd electrons and the light' });
     const ids = ['sc-aq', 'ti-aq', 'cu-aq', 'zn-aq'];
     const COLOURLESS = new Set(['sc-aq', 'zn-aq']);
     return {
@@ -285,16 +294,16 @@ export const STAGES = [
       prompt: 'Sort these four metal ions into colored and colorless solutions.',
       widget,
       table: lodeTable({
-        pieces: ids.map((id, i) => vial(`v-${id}`, id, { x: 8 + i * 14, y: 55 }, { sealedTint: true, name: COMPLEXES[id].formula.replace(/\[(\w+)\(H₂O\)₆\]/, '$1') })),
+        pieces: ids.map((id, i) => vial(`v-${id}`, id, { x: 9 + i * 14, y: 62 }, { sealedTint: true, name: ceOf(COMPLEXES[id].formula.replace(/\[(\w+)\(H₂O\)₆\]/, '$1')) })),
         fixtures: [D.fixture],
         zones: {
           slots: [D.slot],
           trays: [
-            { id: 'coloured', label: 'Colored', at: { x: 81, y: 55 }, size: { w: 40, h: 18 }, cell: 10, cellH: 18 },
-            { id: 'clear', label: 'Colorless', at: { x: 125, y: 55 }, size: { w: 40, h: 18 }, cell: 10, cellH: 18 }
+            { id: 'coloured', label: 'Colored', at: { x: 80, y: 62 }, size: { w: 30, h: 18 }, cell: 10, cellH: 18 },
+            { id: 'clear', label: 'Colorless', at: { x: 114, y: 62 }, size: { w: 30, h: 18 }, cell: 10, cellH: 18 }
           ]
         }
-      }),
+      }, { w: 134, h: 78 }),
       hints: [
         'Inspect each vial on the ladder to see whether a d electron can jump across the gap.',
         'Check whether the ion has both an electron in the lower level and an empty spot in the upper level.',
@@ -307,12 +316,13 @@ export const STAGES = [
         const wrong = ids.find(id => (t.pieces[`v-${id}`].zone === 'tray:clear') !== COLOURLESS.has(id));
         if (!wrong) return { ok: true };
         const c = COMPLEXES[wrong];
-        return { ok: false, msg: `Test ${c.formula} in Sample with "Shine Light" to see whether an electron can jump the gap.` };
+        return { ok: false, msg: `Put ${ceOf(c.formula)} in the holder and press "Shine Light": can any of its electrons move up into an empty upper place?` };
       },
       reward: {
         log: '$\\ce{Sc^{3+}}$ and $\\ce{Zn^{2+}}$ are colorless.',
         title: 'Nothing to Lift',
-        body: '$\\ce{Sc^{3+}}$ has no $d$ electrons to lift and $\\ce{Zn^{2+}}$ has no empty upper spots to lift into, so neither absorbs visible light. $\\ce{Ti^{3+}}$ and $\\ce{Cu^{2+}}$ are colored.'
+        body: '$\\ce{Sc^{3+}}$ has no $d$ electrons to lift and $\\ce{Zn^{2+}}$ has no empty upper spots to lift into, so neither absorbs visible light. $\\ce{Ti^{3+}}$ and $\\ce{Cu^{2+}}$ are colored.',
+        model: { type: 'lodestone-scene', scene: 'no-lift' }
       }
     };
   })(),
@@ -324,13 +334,13 @@ export const STAGES = [
     prompt: 'Which of these two cobalt(III) drums has the wider d-orbital gap?',
     widget,
     table: lodeTable({
-      pieces: [vial('v-y', 'co-nh3', { x: 22, y: 30 }, { name: 'Drum 1' }), vial('v-g', 'co-f', { x: 44, y: 30 }, { name: 'Drum 2' })],
+      pieces: [vial('v-y', 'co-nh3', { x: 58, y: 44 }, { name: 'Drum 1' }), vial('v-g', 'co-f', { x: 74, y: 44 }, { name: 'Drum 2' })],
       fixtures: [
-        wheelFixture('wheel', { x: 84, y: 24 }, { size: 32 }),
-        plaqueFixture('e', 'Photon energy', { x: 128, y: 22 }, ['violet: the most', 'blue, green, yellow', 'orange, red: the least'], { w: 38 })
+        wheelFixture('wheel', { x: 26, y: 31 }, { size: 46 }),
+        plaqueFixture('e', 'Photon energy', { x: 78, y: 16 }, ['violet: the most', 'blue, green, yellow', 'orange, red: the least'], { w: 52 })
       ],
-      zones: { slots: [{ id: 'answer', label: 'Answer: wider gap', at: { x: 33, y: 50 }, size: { w: 26, h: 18 } }] }
-    }),
+      zones: { slots: [{ id: 'answer', label: 'Wider gap', at: { x: 94, y: 44 }, size: { w: 22, h: 18 } }] }
+    }, { w: 108, h: 62 }),
     hints: [
       'Note each drum\'s color, then check the color wheel and photon energy plate.',
       'Use the opposite side of the wheel to find which color each drum absorbs.',
@@ -345,7 +355,8 @@ export const STAGES = [
     reward: {
       log: 'The yellow-orange drum has the wider gap.',
       title: 'Color Reads the Gap',
-      body: 'Drum 1 looks yellow-orange because it absorbs higher-energy blue light, while Drum 2 looks green because it absorbs lower-energy red light. Drum 1 has the wider gap.'
+      body: 'Drum 1 looks yellow-orange because it absorbs higher-energy blue light, while Drum 2 looks green because it absorbs lower-energy red light. Drum 1 has the wider gap.',
+      model: { type: 'lodestone-scene', scene: 'two-gaps' }
     }
   }
 ];
@@ -366,7 +377,7 @@ export const SOLUTIONS = [
   [dial('ds', 'band', band('green'))],
   [put('g-same', 'slot:guess')],
   [put('v-cu', 'slot:spec.holder'), { run: 'spec' }, dial('spec', 'band', band('red'))],
-  [{ type: { entry: 'kj', value: '199' } }],
+  [{ type: { entry: 'kj', value: '200' } }],
   [put('v-sc-aq', 'tray:clear'), put('v-ti-aq', 'tray:coloured'), put('v-cu-aq', 'tray:coloured'), put('v-zn-aq', 'tray:clear')],
   [put('v-y', 'slot:answer')]
 ];
@@ -377,7 +388,7 @@ export const MISSES = [
   [dial('ds', 'band', band('red'))],
   [],
   [put('v-cu', 'slot:spec.holder'), { run: 'spec' }, dial('spec', 'band', band('orange'))],
-  [{ type: { entry: 'kj', value: '199400' } }],
+  [{ type: { entry: 'kj', value: '199864' } }],
   [put('v-sc-aq', 'tray:clear'), put('v-ti-aq', 'tray:coloured'), put('v-cu-aq', 'tray:coloured'), put('v-zn-aq', 'tray:coloured')],
   [put('v-g', 'slot:answer')]
 ];

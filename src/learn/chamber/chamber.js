@@ -1,0 +1,292 @@
+/**
+ * chamber/chamber.js — Runs a section of a site: one stage at a time over one molecule view.
+ *
+ * It takes a site's data (`site.js`) and does the rest: lead cards, the prompt, touch, hints, grading, the reaction the student's own arrows
+ * cause, the reward, a boss's Integrity, and what has been cleared. It pays no XP. `mountChamber(container, ctx, SITE)` is what a site's
+ * `mount` returns; `ctx` comes from `screens/learn-quest.js`, or from any screen that wants one stage (`screens/demo.js`).
+ *
+ * A site's own kinds of answer register their grading with `addKind` (`grade.js`) and their controls with `addPanel` here.
+ */
+import { esc } from '../../ui/layout.js';
+import { renderMath, stripMath } from '../../ui/math.js';
+import { mountMathExplainer } from '../../ui/math-explainer.js';
+import { showModal, closeModal } from '../../ui/modal.js';
+import { soundscape } from '../../audio/soundscape.js';
+import { tierManager } from '../../three/tier.js';
+import { glossaryFor, needsFor } from '../glossary/index.js';
+import { PRIMERS } from '../engine/primers.js';
+import { BossHud } from '../engine/boss-hud.js';
+import { Eye } from './eye.js';
+import { Touch } from './touch.js';
+import { grade, stepsOf } from './grade.js';
+import { between } from './scene.js';
+import { KEY_BAR } from './look.js';
+import { paintThumbs, THUMB } from './thumb.js';
+import { stagesOf, openScene, hasScene, advance, adopt, runSteps, playOf } from './site.js';
+
+const STEP_SECONDS = 2.4;
+const INTEGRITY = 3;
+const TIPS = {
+  arrows: 'Drag from an electron pair (two dots, or a bond) to where it goes. Tap an arrow to remove it.',
+  pick: 'Tap a place to mark it. Tap again to unmark it.',
+  rank: 'Tap the places in order, first to last.'
+};
+/** Prose with `**word**` for a term met for the first time. */
+const rich = t => renderMath(t).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+const calm = () => { try { return localStorage.getItem('avalon_motion_pref') === 'true' || window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
+const TOUCHED = { arrows: ['atom', 'lp', 'bond'], pick: ['atom', 'lp', 'bond'], rank: ['atom', 'lp', 'bond'] };
+
+/* ------------------------------------------------------------------ panels */
+
+const PANELS = new Map();
+/**
+ * Controls for a kind of answer that is not given on the molecule: factory(host, stage, onChange) -> { payload(), clear(), lock(on), dispose?() }.
+ * `area: 'glass'` gives it a panel beside the molecule instead of a place in the card.
+ */
+export function addPanel(kind, factory, { area = 'card' } = {}) { PANELS.set(kind, { factory, area }); }
+
+addPanel('choice', (host, stage, onChange) => {
+  let picked = null;
+  const drawn = Boolean(stage.options[0].mols); const face = (o, k) => (drawn ? `<canvas width="${THUMB.w}" height="${THUMB.h}" role="img" aria-label="Drawing ${k + 1}"></canvas>` : `<span>${renderMath(o.label)}</span>`);
+  host.innerHTML = `<div class="ch-options${drawn ? ' is-drawn' : ''}" role="radiogroup">${stage.options.map((o, k) => `<button type="button" class="choice-option" role="radio" aria-checked="false" data-id="${esc(o.id)}">${face(o, k)}</button>`).join('')}</div>`;
+  const keys = [...host.querySelectorAll('.choice-option')]; if (drawn) paintThumbs([...host.querySelectorAll('canvas')], stage.options);
+  const show = () => keys.forEach(k => { const on = k.dataset.id === picked; k.classList.toggle('selected', on); k.setAttribute('aria-checked', String(on)); });
+  keys.forEach(k => k.addEventListener('click', () => { picked = k.dataset.id; show(); onChange(); }));
+  return { payload: () => ({ choice: picked }), clear() { picked = null; show(); }, lock(on) { keys.forEach(k => { k.disabled = on; }); } };
+});
+addPanel('number', (host, stage, onChange) => {
+  host.innerHTML = `<label class="ch-number"><input type="text" inputmode="decimal" autocomplete="off" class="form-input" aria-label="Your answer"><span>${stage.unit ? renderMath(stage.unit) : ''}</span></label>`;
+  const box = host.querySelector('input'); box.addEventListener('input', onChange);
+  return { payload: () => { const t = box.value.trim().replace(/\u2212/g, '-').replace(/,/g, ''); return { value: t === '' ? NaN : Number(t) }; }, clear() { box.value = ''; }, lock(on) { box.disabled = on; } };
+});
+
+/* ------------------------------------------------------------------ the chamber */
+
+/**
+ * @param {HTMLElement} container
+ * @param {{ quest, stage, done: Set<number>, initialStage?: number, reportStage(n), reportComplete(), exit(), onStageChange?(n), where?(sectionIndex), finish?: { label, go } }} ctx
+ * @param {object} SITE
+ */
+export function mountChamber(container, ctx, SITE) {
+  const all = stagesOf(SITE); const done = ctx.done || new Set(); const flat3 = !tierManager.is3D() || !ctx.stage; const off = [];
+  const chart = ctx.quest?.sections || []; const rungs = new Map(); const eye = new Eye();
+  let at = null; let phase = 'work'; let card = 0; let step = 0; let scene = null; let start = null; let lastScenes = null; let panel = null; let play = null; let boss = null; let dead = false; let raf = 0; let view = null; let clock = 0; let cloudOn = true; let math = null;
+
+  container.innerHTML = `
+    <div class="ch-root">
+      <div class="ch-view" data-view></div>
+      <div class="ch-panel hidden" data-panel></div>
+      <div class="quest-hud-overlay ch-hud">
+        <div class="quest-hud-top">
+          <div class="quest-nav-cluster">
+            <button type="button" class="btn-secondary quest-btn-sm" data-do="leave">Leave</button>
+            <button type="button" class="btn-secondary quest-btn-sm" data-do="prev" aria-label="Previous stage">Back</button>
+            <button type="button" class="btn-secondary quest-btn-sm" data-do="next" aria-label="Next stage">Next</button>
+            <span class="stage-counter" data-count></span>
+            <div class="stage-pill-track" data-dots></div>
+          </div>
+          <div class="colormap-legend" data-key><div class="ch-key-words"><span class="ch-neg">Electron-rich</span><span class="ch-pos">Electron-poor</span></div><div class="ch-key-bar" style="background: ${KEY_BAR}"></div></div>
+        </div>
+        <div class="stage-card-wrap">
+          <div class="stage-dock-bar hidden" data-dock><button type="button" class="btn-secondary quest-btn-sm stage-reopen-btn" data-do="show">Question</button><button type="button" class="btn-primary quest-btn-sm" data-do="go2">Submit</button></div>
+          <div class="stage-prompt-card" data-card>
+            <div class="stage-header"><div class="stage-title" data-title></div><button type="button" class="btn-secondary quest-btn-sm" data-do="hide">Hide</button></div>
+            <div class="stage-instruction" data-text aria-live="polite"></div>
+            <div data-answer></div>
+            <div class="stage-tip" data-tip></div>
+            <div data-say aria-live="polite"></div>
+            <div data-hints></div>
+            <div data-math></div>
+            <div class="stage-toolbar"><div class="stage-toolbar-left" data-tools></div><div class="stage-toolbar-right"><button type="button" class="btn-primary quest-btn-sm" data-do="go">Submit</button></div></div>
+          </div>
+        </div>
+      </div>
+    </div>`;
+  const q = s => container.querySelector(s); const el = n => q(`[data-${n}]`); const key = n => q(`[data-do="${n}"]`);
+  const touch = new Touch(el('view'), eye, { flat: flat3 });
+
+  const section = () => all[at].sectionIndex; const mates = () => all.filter(s => s.sectionIndex === section());
+  const isBoss = () => Boolean(chart[section()]?.boss); const cleared = n => done.has(n); const furthest = () => { const m = mates(); const k = m.findIndex(s => !cleared(s.n)); return k < 0 ? m.length - 1 : k; };
+
+  /* ---------------------------------------------------------------- view */
+
+  /** The part of the glass no panel covers. */
+  function openBox() {
+    const r = touch.canvas.getBoundingClientRect(); const W = r.width || window.innerWidth; const H = r.height || window.innerHeight; let l = 0; let t = 0; let R = W; let b = H;
+    const seen = s => { const e = q(s); if (!e || e.classList.contains('hidden')) return null; const k = e.getBoundingClientRect(); return k.width > 1 && k.height > 1 ? { l: k.left - r.left, t: k.top - r.top, r: k.right - r.left, b: k.bottom - r.top, w: k.width } : null; };
+    const top = seen('.quest-hud-top'); if (top) t = top.b;
+    const c = seen('[data-card]') || seen('[data-dock]'); if (c) { if (c.w > W * 0.55) b = Math.min(b, c.t); else if (c.b - c.t > H * 0.2) l = Math.max(l, c.r); }
+    const p = seen('[data-panel]'); if (p) { if (p.w > W * 0.7) t = Math.max(t, p.b); else R = Math.min(R, p.l); }
+    if (R - l < 120) { l = 0; R = W; } if (b - t < 120) { t = Math.min(t, H * 0.2); b = Math.max(b, H * 0.6); }
+    return { W, H, box: { x: l + 10, y: t + 10, w: R - l - 20, h: b - t - 20 } };
+  }
+  let boxAge = 1;
+  function tick(dt) {
+    if (dead) return; boxAge += dt;
+    if (boxAge > 0.15) { boxAge = 0; const { W, H, box } = openBox(); touch.resize(W, H); const was = JSON.stringify([eye.W, eye.H, eye.want]); eye.setGlass(W, H, box); if (was !== JSON.stringify([W, H, box])) touch.dirty = true; }
+    if (eye.step(dt)) touch.dirty = true;
+    if (play) {
+      play.t += dt / play.seconds; const t = Math.min(1, play.t); const f = scene.drawing ? { t, k: 0, p: null } : { ...between(play.from, play.to, t), t };
+      touch.frame = f; touch.dirty = true; if (view && !scene.drawing) view.setFrame(scene, f);
+      if (play.t >= 1) { const end = play.end; play = null; touch.frame = null; end(); }
+    }
+    touch.paint(dt);
+  }
+
+  function show(next, opts = {}) {
+    scene = next; el('key').classList.toggle('hidden', !scene || scene.drawing || opts.cloud === false);
+    touch.cloud = cloudOn && opts.cloud !== false; touch.set(scene, opts); touch.eye.fixed = Boolean(scene?.drawing);
+    view?.setScene(scene, { cloud: opts.cloud !== false }); view?.setCloud(cloudOn);
+  }
+  /** Run steps from the scene on the glass, one after another, then `then`. */
+  function run(steps, opts, then) {
+    if (!steps.length || !scene) { then?.(); return; }
+    const [arrows, ...rest] = steps; const to = advance(scene, arrows); if (to.error) { console.error(`Chamber: ${to.error}`); then?.(); return; }
+    touch.locked = true; touch.arrows = arrows.map(a => ({ ...a })); touch.dirty = true;
+    play = { t: 0, seconds: calm() ? 0.05 : STEP_SECONDS, from: scene, to, end() { show(to, opts); touch.locked = true; soundscape.playBondSnap?.(); run(rest, opts, then); } };
+  }
+
+  /* ---------------------------------------------------------------- stage */
+
+  const lead = () => all[at].lead || [];
+  function load(n, { skipLead = false } = {}) {
+    if (n < 0 || n >= all.length) return;
+    const from = at === null ? -1 : section(); at = n; step = 0; play = null; card = 0; ctx.onStageChange?.(n);
+    if (from !== section()) enter();
+    phase = !skipLead && lead().length && !cleared(n) ? 'lead' : 'work'; el('card').classList.remove('hidden'); el('dock').classList.add('hidden'); fill();
+  }
+  /** Coming to a section: a boss brings its health plate and a fresh rig. */
+  function enter() {
+    boss?.hud.dispose(); boss = null; if (!isBoss()) return;
+    const total = mates().length; boss = { left: INTEGRITY, hud: new BossHud({ name: chart[section()].title, maxHp: total * 100, total, integrity: INTEGRITY }) }; boss.hud.setPhase(0, total); boss.hud.setRig(INTEGRITY, INTEGRITY); boss.hud.showIntro();
+  }
+
+  /** Draw the card and the glass for where things stand. */
+  function fill() {
+    const S = all[at]; const m = mates(); panel?.dispose?.(); panel = null; math?.dispose(); math = null; el('answer').innerHTML = ''; el('panel').innerHTML = ''; el('panel').classList.add('hidden'); el('math').innerHTML = ''; say();
+    el('count').innerHTML = `${esc(stripMath(chart[section()]?.title || SITE.title || ''))} <strong>${S.inSection + 1}</strong>/${m.length}`;
+    const free = !boss; el('dots').classList.toggle('hidden', m.length < 2);
+    el('dots').innerHTML = m.map((s, k) => { const ok = free && k <= furthest(); return `<button type="button" class="stage-dot${cleared(s.n) ? ' completed' : ''}${s.n === at ? ' active' : ''}${ok ? ' clickable' : ''}" data-to="${s.n}" ${ok ? '' : 'disabled'} aria-label="Stage ${k + 1}"${s.n === at ? ' aria-current="step"' : ''}></button>`; }).join('');
+    key('prev').disabled = !free || S.inSection === 0; key('next').disabled = !free || S.inSection >= furthest(); for (const k of ['prev', 'next']) key(k).classList.toggle('hidden', m.length < 2);
+    if (phase === 'lead') { fillLead(); return; }
+    el('title').textContent = stripMath(S.title); el('text').innerHTML = renderMath(S.prompt); el('tip').textContent = TIPS[S.kind] && !learned(S.kind) ? TIPS[S.kind] : '';
+    start = openScene(S); eye.home(); lastScenes = null; frameFor(S); show(start, optsOf(S)); touch.locked = false;
+    const P = PANELS.get(S.kind); if (P) { const host = P.area === 'glass' ? el('panel') : el('answer'); if (P.area === 'glass') host.classList.remove('hidden'); panel = P.factory(host, S, () => say()); }
+    touch.onChange = () => say(); tools(); hints(); label('Submit'); key('go').disabled = false; key('go2').disabled = false;
+  }
+  const optsOf = S => ({ mode: TOUCHED[S.kind] ? S.kind : null, kinds: S.touch || TOUCHED[S.kind], one: S.one, cloud: S.cloud });
+  /** Stand back far enough for every scene this stage will show, so nothing drifts off the glass when a molecule leaves. */
+  function frameFor(spec, steps = playOf(spec)) { const first = openScene(spec); if (!first) return; const list = spec.after?.mols ? [first] : runSteps(first, steps); eye.frame(list.error ? [first] : list, { fixed: Boolean(first.drawing) }); touch.dirty = true; }
+  const learned = k => { try { return sessionStorage.getItem(`avalon_chamber_${k}`) === '1'; } catch (e) { return false; } };
+
+  function fillLead() {
+    const c = lead()[card]; const S = all[at]; const spec = hasScene(c) ? c : null; el('title').textContent = stripMath(S.title); el('text').innerHTML = rich(c.text); el('tip').textContent = ''; el('hints').innerHTML = '';
+    eye.home(); if (spec) { frameFor(spec, c.play || []); show(openScene(spec), { cloud: c.cloud }); } else show(null);
+    touch.locked = true; label(card < lead().length - 1 ? 'Next' : 'Start'); key('go').disabled = key('go2').disabled = false;
+    el('tools').innerHTML = `${card > 0 ? '<button type="button" class="btn-secondary quest-btn-sm" data-do="lead-back">Back</button>' : ''}${c.play ? '<button type="button" class="btn-secondary quest-btn-sm" data-do="lead-play">Play again</button>' : ''}`;
+    if (c.play) run(c.play, { cloud: c.cloud });
+  }
+
+  function tools() {
+    const S = all[at]; const has = glossaryFor(ctx.quest?.id)?.terms.length; const primer = needsFor(ctx.quest?.id, at + 1).length; const b = (d, t, x = '') => `<button type="button" class="btn-secondary quest-btn-sm" data-do="${d}"${x}>${t}</button>`;
+    el('tools').innerHTML = phase === 'done'
+      ? (lastScenes ? b('replay', 'Play again') : '')
+      : [S.hints?.length ? b('hint', '') : '', TOUCHED[S.kind] || panel ? b('clear', 'Clear') : '', lead().length ? b('lead', 'Lesson') : '', primer ? b('primer', 'Primer') : '', has ? b('terms', 'Glossary') : '', scene && !scene.drawing && S.cloud !== false ? b('cloud', 'Charge map', ` aria-pressed="${cloudOn}"`) : ''].join('');
+    hints();
+  }
+  function hints() {
+    const S = all[at]; const n = rungs.get(at) || 0; const list = S.hints || []; const k = key('hint');
+    if (k) { k.textContent = n < list.length ? `Hint ${n + 1}/${list.length}` : 'No hints left'; k.disabled = n >= list.length; }
+    el('hints').innerHTML = phase === 'work' && n ? `<div class="hint-banner">${list.slice(0, n).map((t, i) => `<div class="hint-rung${i === n - 1 ? ' fresh' : ''}"><span class="hint-rung-text">${rich(t)}</span></div>`).join('')}</div>` : '';
+  }
+  const label = t => { key('go').textContent = t; key('go2').textContent = t; };
+  function say(kind = null, title = '', body = '') { el('say').innerHTML = kind ? `<div class="stage-error-banner${kind === 'good' ? ' stage-success-banner' : kind === 'soft' ? ' soft' : ''}"><div class="banner-content">${title ? `<div class="banner-title">${esc(title)}</div>` : ''}<div class="banner-body">${rich(body)}</div></div></div>` : ''; }
+
+  /* ---------------------------------------------------------------- answering */
+
+  const payload = () => panel ? { ...touch.payload(), ...panel.payload() } : touch.payload();
+  function submit() {
+    const S = all[at]; const p = payload(); const v = grade(S, scene, p, step);
+    if (v.notYet) { say('soft', '', v.msg); reopen(); return; }
+    if (!v.ok) { miss(v.msg); return; }
+    say(); try { if (TOUCHED[S.kind]) sessionStorage.setItem(`avalon_chamber_${S.kind}`, '1'); } catch (e) { /* the tip shows again */ }
+    phase = 'busy'; touch.locked = true; panel?.lock(true); key('go').disabled = key('go2').disabled = true;
+    if (S.kind === 'arrows') {
+      const mine = adopt(S, scene, p.arrows, step); if (mine.scene !== scene) { scene = mine.scene; touch.scene = scene; }
+      if (!lastScenes) lastScenes = { scene, steps: [] }; lastScenes.steps.push(mine.arrows);
+      run([mine.arrows], { cloud: S.cloud }, () => {
+        step += 1; if (step < stepsOf(S)) { phase = 'work'; show(scene, optsOf(S)); touch.locked = false; key('go').disabled = key('go2').disabled = false; say('good', `Step ${step} of ${stepsOf(S)}`, 'The molecule has changed. Draw what happens next.'); reopen(); } else win();
+      });
+    } else if (S.after) {
+      const open = S.after.mols ? openScene(S.after) : scene; if (S.after.mols) frameFor(S.after, S.after.play || []); show(open, { cloud: S.cloud }); lastScenes = { scene: open, steps: S.after.play || [] }; run(lastScenes.steps, { cloud: S.cloud }, win);
+    } else win();
+  }
+  function miss(msg) {
+    soundscape.playMissBuzzer?.(); touch.shake(); const c = el('card'); c.classList.remove('error-state'); void c.offsetWidth; c.classList.add('error-state'); reopen();
+    if (!boss) { say('bad', 'Not yet', msg); return; }
+    boss.left -= 1; boss.hud.setRig(boss.left, INTEGRITY, { hit: true });
+    if (boss.left > 0) { say('bad', 'Not yet', msg); return; }
+    // Out of Integrity: the trial starts over from its first phase. Hints already opened stay open.
+    const first = mates()[0].n; boss.left = INTEGRITY; boss.hud.setRig(INTEGRITY, INTEGRITY); boss.hud.setHp(boss.hud.maxHp); boss.hud.setPhase(0, mates().length); load(first, { skipLead: true }); say('bad', 'Integrity lost', `${msg} The trial starts again from its first phase.`);
+  }
+  function win() {
+    const S = all[at]; const m = mates(); const lastHere = S.inSection === m.length - 1; phase = 'done'; touch.locked = true; soundscape.playPylonWake?.();
+    if (boss) { boss.hud.hit(); boss.hud.setHp((m.length - S.inSection - 1) * 100); if (lastHere) { boss.hud.defeat(); m.forEach(s => clear(s.n)); } else boss.hud.setPhase(S.inSection + 1, m.length); } else clear(at);
+    if (done.size >= all.length) ctx.reportComplete?.();
+    el('text').innerHTML = renderMath(S.prompt); el('tip').textContent = ''; el('hints').innerHTML = ''; say('good', '', S.reward?.text || ''); if (S.reward?.math) math = mountMathExplainer(el('math'), S.reward.math);
+    tools(); label(lastHere ? endOf().label : 'Next'); key('go').disabled = key('go2').disabled = false; reopen(); key('go').focus({ preventScroll: true });
+    if (!boss) el('dots').querySelector(`[data-to="${at}"]`)?.classList.add('completed');
+  }
+  function clear(n) { if (done.has(n)) return; done.add(n); ctx.reportStage?.(n); }
+  /** What the last key of a section does: on to the next section if it is worked here, else back outside. */
+  function endOf() {
+    if (ctx.finish) return ctx.finish; const here = section(); const next = chart[here + 1]; const spot = k => chart[k]?.station ?? k;
+    return next && spot(here + 1) === spot(here) ? { label: 'Next section', go: () => load(all.find(s => s.sectionIndex === here + 1).n) } : { label: 'Leave station', go: () => ctx.exit?.() };
+  }
+  function go() {
+    if (phase === 'busy') return; const S = all[at]; // a replay or a lead card's run is cut short
+    if (phase === 'lead') { play = null; touch.frame = null; if (card < lead().length - 1) { card += 1; fillLead(); } else { phase = 'work'; fill(); } return; }
+    if (phase === 'done') { if (S.inSection < mates().length - 1) load(at + 1); else endOf().go(); return; }
+    submit();
+  }
+  function reopen() { el('card').classList.remove('hidden'); el('dock').classList.add('hidden'); boxAge = 1; }
+
+  function terms() {
+    const list = [...(glossaryFor(ctx.quest?.id)?.terms || [])].sort((a, b) => a.term.localeCompare(b.term));
+    showModal(`<div class="quest-modal-head lq-modal-head" style="display: flex; justify-content: space-between; align-items: center;"><h2 id="ch-terms" class="section-title">Glossary</h2><button type="button" class="btn-chip" data-ch-close>Close</button></div><dl class="lq-glossary">${list.map(t => `<div class="lq-glossary-entry"><dt class="lq-glossary-term">${renderMath(t.term)}</dt><dd class="lq-glossary-def">${renderMath(t.gloss)}</dd></div>`).join('')}</dl>`, { labelledBy: 'ch-terms' });
+    document.querySelector('[data-ch-close]')?.addEventListener('click', () => closeModal());
+  }
+  function primers() {
+    const list = needsFor(ctx.quest?.id, at + 1).map(i => PRIMERS[i]).filter(Boolean); if (!list.length) return;
+    showModal(`<div class="quest-modal-head lq-modal-head" style="display: flex; justify-content: space-between; align-items: center;"><h2 id="ch-primer" class="section-title">Primer</h2><button type="button" class="btn-chip" data-ch-close>Close</button></div><div class="lq-primers">${list.map((p, k) => `<section data-primer="${k}"><h3>${renderMath(p.title)}</h3>${p.html}</section>`).join('')}</div>`, { labelledBy: 'ch-primer' });
+    list.forEach((p, k) => { const root = document.querySelector(`[data-primer="${k}"]`); if (root) p.wire(root); }); document.querySelector('[data-ch-close]')?.addEventListener('click', () => closeModal());
+  }
+
+  const DO = {
+    leave: () => ctx.exit?.(), prev: () => load(at - 1), next: () => load(at + 1), go, go2: go,
+    hide() { el('card').classList.add('hidden'); el('dock').classList.remove('hidden'); boxAge = 1; }, show: reopen,
+    hint() { rungs.set(at, Math.min((rungs.get(at) || 0) + 1, all[at].hints.length)); hints(); boxAge = 1; }, clear() { touch.clear(); panel?.clear(); say(); }, terms, primer: primers,
+    cloud() { cloudOn = !cloudOn; touch.cloud = cloudOn; touch.dirty = true; view?.setCloud(cloudOn); key('cloud').setAttribute('aria-pressed', String(cloudOn)); },
+    lead() { phase = 'lead'; card = 0; fill(); }, 'lead-back'() { play = null; touch.frame = null; card -= 1; fillLead(); }, 'lead-play'() { if (!play) fillLead(); },
+    replay() { if (play || !lastScenes) return; const o = { cloud: all[at].cloud }; show(lastScenes.scene, o); run(lastScenes.steps, o); }
+  };
+  container.addEventListener('click', onClick);
+  function onClick(e) { const d = e.target.closest('[data-do]'); if (d && !d.disabled) { soundscape.playCrtTick?.(); DO[d.dataset.do]?.(); return; } const t = e.target.closest('[data-to]'); if (t && !t.disabled) load(Number(t.dataset.to)); }
+  function onKey(e) { if (e.key === 'Enter' && e.target?.matches?.('.ch-number input')) go(); }
+  container.addEventListener('keydown', onKey); off.push(() => { container.removeEventListener('click', onClick); container.removeEventListener('keydown', onKey); });
+
+  const from = Math.max(0, Math.min(all.length - 1, ctx.initialStage || 0));
+  const ready = (flat3 ? Promise.resolve() : import('./view3d.js').then(({ View3D }) => { if (dead) return; view = new View3D(eye); view.onTick = tick; view.setScene(scene, { cloud: all[at].cloud !== false }); ctx.stage.setQuestScene(view); }));
+  load(isBossAt(from) ? all.find(s => s.sectionIndex === all[from].sectionIndex).n : from);
+  function isBossAt(n) { return Boolean(chart[all[n].sectionIndex]?.boss); }
+  const loop = t => { if (dead) return; const dt = Math.min(0.05, clock ? (t - clock) / 1000 : 0.016); clock = t; if (!view) tick(dt); raf = requestAnimationFrame(loop); }; raf = requestAnimationFrame(loop);
+  // Development only: open any stage of the site (1-based).
+  if (typeof window !== 'undefined' && import.meta.env?.DEV) window.__lqStage = n => { if (!dead) load(n - 1, { skipLead: true }); };
+
+  return {
+    ready,
+    /** For `verify:chamber`, which works the stages by touch. */
+    test: { touch, panel: () => panel },
+    dispose() { dead = true; cancelAnimationFrame(raf); off.forEach(f => f()); boss?.hud.dispose(); panel?.dispose?.(); math?.dispose(); touch.dispose(); container.innerHTML = ''; }
+  };
+}

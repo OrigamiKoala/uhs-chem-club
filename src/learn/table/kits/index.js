@@ -32,6 +32,5 @@ import './ph.js';
 import './cell.js';
 import './rate.js';
 import './lode.js';
-import './thorn.js';
 import './nuke.js';
 import './solid-claims.js';

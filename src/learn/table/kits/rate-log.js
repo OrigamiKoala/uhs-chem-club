@@ -5,6 +5,7 @@
 
 import { PLATE_COLORS } from '../../engine/plates.js';
 import { registerFixture } from './rate-registry.js';
+import { printsTitle } from '../layout.js';
 import { say, frameOf } from './matter-draw.js';
 
 const DIM = PLATE_COLORS.dim;
@@ -48,13 +49,12 @@ function formatRate(val) {
 function paintRatesLog(ctx, f, state, b) {
   const F = frameOf(b);
   const p = f.props;
-  say(ctx, p.title, F.x(2), F.y(2.6), F.size(2.2, 5.8), { color: TEXT, weight: 700, maxW: F.len(f.size.w - 4) });
+  const showT = printsTitle(f, { own: true });
+  if (showT) say(ctx, p.title, F.x(2), F.y(2.6), F.size(2.2, 5.8), { color: TEXT, weight: 700, maxW: F.len(f.size.w - 4) });
   const hasLaw = Boolean(p.rateLawText);
   if (hasLaw) {
-    say(ctx, p.rateLawText, F.x(f.size.w / 2), F.y(6.2), F.size(2.3, 6.0), { align: 'center', color: AMBER, weight: 700, maxW: F.len(f.size.w - 4) });
+    say(ctx, p.rateLawText, F.x(f.size.w / 2), F.y(showT ? 6.4 : 3.2), F.size(2.3, 6.0), { align: 'center', color: AMBER, weight: 700, maxW: F.len(f.size.w - 4) });
   }
-  const unitY = hasLaw ? 9.4 : 6.0;
-  say(ctx, 'Concentrations in $\\frac{\\text{mol}}{\\text{L}}$, rates in $\\frac{\\text{mol}}{\\text{L}\\cdot\\text{s}}$', F.x(f.size.w - 2), F.y(unitY), F.size(1.7, 4.8), { align: 'right', color: DUST });
 
   // Species names may be written as Unicode (`O₂`) in the row keys; the header typesets them.
   const cols = ['#', ...p.species.map(s => `$[\\ce{${s.replace(/₂/g, '2').replace(/₃/g, '3')}}]$`), 'Rate'];
@@ -66,7 +66,7 @@ function paintRatesLog(ctx, f, state, b) {
     if (i <= p.species.length) return 2 + numW + (i - 0.5) * spW;
     return 2 + numW + p.species.length * spW + rateW * 0.5;
   };
-  const hy = hasLaw ? 12.6 : 9.4;
+  const hy = (showT ? 6.8 : 3.8) + (hasLaw ? 4.4 : 0);
 
   cols.forEach((c, i) => {
     say(ctx, c, F.x(colCenter(i)), F.y(hy), F.size(1.85, 5.0), { align: 'center', color: TEXT, weight: 700 });
@@ -78,10 +78,7 @@ function paintRatesLog(ctx, f, state, b) {
   ctx.stroke();
 
   const rows = p.rows || [];
-  if (rows.length === 0) {
-    say(ctx, 'Press "Run" to log runs', F.x(f.size.w / 2), F.y(f.size.h / 2 + 4), F.size(1.9, 5.0), { align: 'center', color: DIM });
-    return;
-  }
+  if (rows.length === 0) return;
 
   const rowH = Math.min(5.6, (f.size.h - hy - 4.5) / Math.max(1, rows.length));
   rows.forEach((row, rIdx) => {
@@ -141,9 +138,9 @@ export function rateboardFixture(id, at, {
 function boardCells(f) {
   const p = f.props;
   const n = p.maxOrder + 1;
-  const lx = 15; const x1 = f.size.w - 3; const gap = 1.4;
+  const lx = 11.5; const x1 = f.size.w - 3; const gap = 1.4;
   const cw = (x1 - lx - gap * (n - 1)) / n;
-  const top = 7.5; const avail = f.size.h - 10.5 - top; const pitch = avail / p.species.length;
+  const top = printsTitle(f, { own: true }) ? 7.5 : 3.5; const avail = f.size.h - 10.5 - top; const pitch = avail / p.species.length;
   const cells = [];
   p.species.forEach((sp, r) => {
     for (let o = 0; o < n; o++) {
@@ -156,7 +153,7 @@ function boardCells(f) {
 function paintRateBoard(ctx, f, state, b) {
   const F = frameOf(b);
   const p = f.props;
-  say(ctx, p.title, F.x(2), F.y(2.5), F.size(2.1, 5.4), { color: TEXT, weight: 700 });
+  if (printsTitle(f, { own: true })) say(ctx, p.title, F.x(2), F.y(2.5), F.size(2.1, 5.4), { color: TEXT, weight: 700 });
   // An order of 0 drops the factor (anything to the power 0 is 1); an order of 1 is written without its exponent.
   const parts = p.species.map((sp, idx) => {
     const ord = Math.round(f.dials[`o${idx}`]?.value ?? 0);
@@ -171,7 +168,7 @@ function paintRateBoard(ctx, f, state, b) {
     ctx.lineWidth = on ? 2 : 1;
     ctx.strokeRect(F.x(c.x0), F.y(c.y0), F.len(c.x1 - c.x0), F.len(c.y1 - c.y0));
     say(ctx, `${c.value}`, F.x((c.x0 + c.x1) / 2), F.y((c.y0 + c.y1) / 2), F.size(2.6, 6.4), { align: 'center', color: on ? AMBER : TEXT, weight: 700 });
-    if (c.value === 0) say(ctx, `Order of $[\\ce{${c.sp}}]$`, F.x(2), F.y((c.y0 + c.y1) / 2), F.size(1.9, 5), { color: TEXT, weight: 700, maxW: F.len(12.4) });
+    if (c.value === 0) say(ctx, `$[\\ce{${c.sp}}]$`, F.x(2), F.y((c.y0 + c.y1) / 2), F.size(2.0, 5.2), { color: TEXT, weight: 700, maxW: F.len(9.0) });
   }
   const expr = `$\\text{rate} = k${parts.join('')}$`;
   say(ctx, expr, F.x(f.size.w / 2), F.y(f.size.h - 4.5), F.size(2.4, 6.2), { align: 'center', color: AMBER, weight: 700, maxW: F.len(f.size.w - 4) });

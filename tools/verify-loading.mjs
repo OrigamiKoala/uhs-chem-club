@@ -33,8 +33,6 @@ const LEDGER = {
   'src/learn/worlds3d.js': [14, 'w3d.enter wrappers; only called from route renders listed here'],
   'src/screens/learn-world.js': [3, 'route render (router plate) and the Quests list jump on the world already in view'],
   'src/screens/learn-quest.js': [4, 'route render: router plate; bench module held with holdLoading'],
-  'src/screens/quest.js': [3, 'route render (router plate); deployChamber wraps runWithLoading'],
-  'src/screens/demo.js': [1, 'route render: router plate'],
   'src/three/voyage.js': [1, '_prepare: reached from router onLaunch (runWithLoading) or the queued request (runWithLoading)'],
   'src/three/stage.js': [18, 'enter*Scene bodies call worldFor; builtWorld only reads; _setupWebGL at boot (boot plate) and on 3D On (runWithLoading)']
 };

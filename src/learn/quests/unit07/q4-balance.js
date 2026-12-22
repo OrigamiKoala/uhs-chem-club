@@ -81,6 +81,7 @@ const GUESS = { chg: 'Change the small number in $\\ce{H2O}$', front: 'Put a num
    HELPERS
    ------------------------------------------------------------------ */
 
+const tbl = (spec, bounds, rec) => potTable({ ...spec, bounds, recorder: { at: rec || { x: bounds.w - 3, y: 2.5 }, size: { w: 5, h: 3.4 } } });
 const board = t => boardRead(t, 'bd');
 const untouched = r => r.coefs.every(n => n === 1) && !Object.keys(r.subs).length;
 const rowOf = (rows) => rows.find(r => r.left !== r.right);
@@ -110,7 +111,7 @@ export const STAGES = [
       },
       prompt: 'In $\\ce{H2 + O2 -> H2O}$, how many oxygen atoms appear before and after the arrow?',
       widget,
-      table: potTable({ fixtures: [...b.fixtures, tallyFixture('tally', { x: 39, y: 40 })], zones: { slots: [] } }),
+      table: tbl({ fixtures: [...b.fixtures, tallyFixture('tally', b.sideAt, { w: b.sideW })], zones: { slots: [] } }, b.bounds),
       hints: [
         'Look at the equation board, the particle view, and the two dials on the tally.',
         'Count the oxygen atoms on the left of the particle view, then on the right.',
@@ -139,11 +140,11 @@ export const STAGES = [
     predict: true,
     prompt: 'How can you make the oxygen atoms match on both sides of $\\ce{H2 + O2 -> H2O}$?',
     widget,
-    table: potTable({
-      pieces: Object.entries(GUESS).map(([id, label], i) => stmt(id, label, { x: 24 + (i % 2) * 44, y: 12 + Math.floor(i / 2) * 18 })),
-      fixtures: [plaqueFixture('eq', 'Equation', { x: 116, y: 12 }, ['$\\ce{H2 + O2 -> H2O}$'], { w: 50 })],
-      zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 116, y: 38 }, size: { w: 42, h: 16 } }] }
-    }),
+    table: tbl({
+      pieces: Object.entries(GUESS).map(([id, label], i) => stmt(id, label, { x: 24 + (i % 2) * 44, y: 38 + Math.floor(i / 2) * 18 })),
+      fixtures: [plaqueFixture('eq', 'Equation', { x: 32, y: 14 }, ['$\\ce{H2 + O2 -> H2O}$'], { w: 56 })],
+      zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 96, y: 18 }, size: { w: 42, h: 16 } }] }
+    }, { w: 122, h: 68 }, { x: 64, y: 2.5 }),
     hints: [
       'Look at the three cards and the equation on the plate.',
       'Think about what each option would do to the substances in the equation.',
@@ -182,7 +183,7 @@ export const STAGES = [
         return `${pre}Which coefficients give both sides the same number of each atom?`;
       },
       widget,
-      table: potTable({ fixtures: b.fixtures, zones: { slots: [] } }),
+      table: tbl({ fixtures: b.fixtures, zones: { slots: [] } }, b.bounds),
       hints: [
         'Look at the equation board, the atom ledger, and the particle view.',
         'Click + or − above and below a coefficient box, then compare the two columns of the ledger and the particle view.',
@@ -228,7 +229,7 @@ export const STAGES = [
       },
       prompt: 'In $\\ce{CH4 + O2 -> CO2 + H2O}$, what coefficient of $\\ce{H2O}$ makes hydrogen match on both sides?',
       widget,
-      table: potTable({ fixtures: b.fixtures, zones: { slots: [] } }),
+      table: tbl({ fixtures: b.fixtures, zones: { slots: [] } }, b.bounds),
       hints: [
         'Look at the H row in the atom ledger and the + / − buttons on $\\ce{H2O}$.',
         'Count the hydrogen atoms in $1\\,\\ce{CH4}$ on the left, then raise $\\ce{H2O}$ until the right side has the same number.',
@@ -263,7 +264,7 @@ export const STAGES = [
       },
       prompt: 'In $\\ce{CH4 + O2 -> CO2 + 2 H2O}$, what coefficient of $\\ce{O2}$ makes oxygen match on both sides?',
       widget,
-      table: potTable({ fixtures: b.fixtures, zones: { slots: [] } }),
+      table: tbl({ fixtures: b.fixtures, zones: { slots: [] } }, b.bounds),
       hints: [
         'Look at the O row in the atom ledger and the + / − buttons on $\\ce{O2}$.',
         'Count the total oxygen atoms on the right across $\\ce{CO2}$ and $\\ce{2 H2O}$, then raise $\\ce{O2}$ to match.',
@@ -292,7 +293,7 @@ export const STAGES = [
       title: 'The Furnace Equation',
       prompt: 'Which balanced equation matches the reaction shown in the particle view?',
       widget,
-      table: potTable({ fixtures: b.fixtures, zones: { slots: [] } }),
+      table: tbl({ fixtures: b.fixtures, zones: { slots: [] } }, b.bounds),
       hints: [
         'Look at the particle view before and after the reaction and at the atom ledger.',
         'Compare what the particle view shows before the reaction with what it shows after, one substance at a time.',
@@ -329,11 +330,11 @@ export const STAGES = [
       title: 'Which State',
       prompt: 'In $\\ce{2 Na + 2 H2O -> 2 NaOH + H2}$, what physical state is each substance in?',
       widget,
-      table: potTable({
-        pieces: order.map((s, i) => stateTile(`t_${s}`, s, { x: 11 + i * 19.5, y: 54 })),
+      table: tbl({
+        pieces: order.map((s, i) => stateTile(`t_${s}`, s, { x: b.tileOrigin.x + (i % 2) * 18, y: b.tileOrigin.y + Math.floor(i / 2) * 15 })),
         fixtures: b.fixtures,
         zones: { slots: b.slots }
-      }),
+      }, b.bounds),
       hints: [
         'Look at how each substance\'s particles are arranged in the 3D particle view.',
         'Compare whether each substance is packed in an ordered solid lattice, jumbled as a liquid, dissolved in water, or spread far apart as a gas.',
@@ -368,7 +369,7 @@ export const STAGES = [
       title: 'Propane',
       prompt: 'Which coefficients balance propane burning in oxygen ($\\ce{C3H8 + O2 -> CO2 + H2O}$)?',
       widget,
-      table: potTable({ fixtures: b.fixtures, zones: { slots: [] } }),
+      table: tbl({ fixtures: b.fixtures, zones: { slots: [] } }, b.bounds),
       hints: [
         'Look at the carbon, hydrogen, and oxygen atoms on each side of the particle view.',
         'Start with the largest species ($\\ce{C3H8}$) at 1, then balance carbon and hydrogen before setting $\\ce{O2}$ last.',
@@ -401,7 +402,7 @@ export const STAGES = [
       },
       prompt: 'Counting each polyatomic ion ($\\ce{OH}$, $\\ce{PO4}$) as one unit that does not split apart, which coefficients balance this equation?',
       widget,
-      table: potTable({ fixtures: b.fixtures, zones: { slots: [] } }),
+      table: tbl({ fixtures: b.fixtures, zones: { slots: [] } }, b.bounds),
       hints: [
         'Compare the Reactants and Products columns of the ledger for each atom and polyatomic ion.',
         'Look at $\\ce{Ca}$ and the intact $\\ce{PO4}$ polyatomic ion first, since each appears in only one substance on each side.',
@@ -430,7 +431,7 @@ export const STAGES = [
       title: 'Sealed Bags',
       prompt: 'What is the formula of the substance in each sealed bag?',
       widget,
-      table: potTable({ fixtures: [...b.fixtures, formulaFixture('fm', { x: 39, y: 45 }, { elements: ['P', 'O'] })], zones: { slots: [] } }),
+      table: tbl({ fixtures: [...b.fixtures, formulaFixture('fm', b.sideAt, { elements: ['P', 'O'], w: b.sideW })], zones: { slots: [] } }, b.bounds),
       hints: [
         'Look at how many P and O atoms go in on the left, and how many sealed bags come out on the right.',
         'Count each kind of atom on the left of the particle view, then count how many sealed bags are on the right.',

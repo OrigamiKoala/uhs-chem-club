@@ -218,16 +218,26 @@ export function createVessel(THREE, { own = m => m, mats = {}, shape = 'beaker',
   const surface = new THREE.Mesh(new THREE.BufferGeometry(), surfaceMat);
   surface.renderOrder = 2; surface.visible = false;
   group.add(liquid, surface);
-  let liquidSig = '';
+  let liquidLevelSig = '';
+  let liquidLookSig = '';
+  // `deep`: a strongly coloured solution (copper(II) with ammonia, pink indicator): denser, and lit faintly by its own colour so warm lamps do not wash it out.
+  // Plain water and pale solutions stay clear so molecules inside read clearly.
+  let liquidDeep = false;
   const setLiquid = (levelY, tint, cloudy) => {
-    const sig = `${levelY.toFixed(4)}|${tint}|${cloudy}`;
-    if (sig === liquidSig) return;
-    liquidSig = sig;
+    const levelSig = levelY.toFixed(4);
+    const lookSig = `${tint}|${cloudy}|${liquidDeep}`;
+    if (levelSig === liquidLevelSig && lookSig === liquidLookSig) return;
     const on = levelY > floor + 0.001;
     liquid.visible = on; surface.visible = on;
-    if (!on) return;
+    liquidLookSig = lookSig;
+    if (!on) { liquidLevelSig = levelSig; return; }
     liquidMat.color.set(tint); surfaceMat.color.set(tint);
-    liquidMat.opacity = cloudy ? 0.55 : 0.26; surfaceMat.opacity = cloudy ? 0.62 : 0.34;
+    liquidMat.opacity = cloudy ? 0.55 : liquidDeep ? 0.62 : 0.2;
+    surfaceMat.opacity = cloudy ? 0.62 : liquidDeep ? 0.7 : 0.26;
+    liquidMat.emissive.set(liquidDeep ? tint : 0x000000); liquidMat.emissiveIntensity = liquidDeep ? 0.32 : 0;
+    surfaceMat.emissive.set(liquidDeep ? tint : 0x000000); surfaceMat.emissiveIntensity = liquidDeep ? 0.32 : 0;
+    if (levelSig === liquidLevelSig) return;
+    liquidLevelSig = levelSig;
     liquid.geometry.dispose(); surface.geometry.dispose();
     if (box) {
       liquid.geometry = new THREE.BoxGeometry(2 * hw * 0.995, levelY - floor, 2 * hd * 0.995);
@@ -319,20 +329,21 @@ export function createVessel(THREE, { own = m => m, mats = {}, shape = 'beaker',
     const key = `${text}|${bg}|${fg}|${border}`;
     if (labelTex.has(key)) return labelTex.get(key);
     if (typeof document === 'undefined') return null;
+    const W = 384, H = 144;
     const cv = document.createElement('canvas');
-    const x = sharpCanvas(cv, 384, 144);
+    const x = sharpCanvas(cv, W, H);
     if (!x) return null;
-    x.clearRect(0, 0, cv.width, cv.height);
+    x.clearRect(0, 0, W, H);
     x.fillStyle = bg;
-    x.fillRect(10, 10, cv.width - 20, cv.height - 20);
+    x.fillRect(10, 10, W - 20, H - 20);
     x.strokeStyle = border;
     x.lineWidth = 7;
-    x.strokeRect(10, 10, cv.width - 20, cv.height - 20);
+    x.strokeRect(10, 10, W - 20, H - 20);
     const fs = text.length > 8 ? 50 : text.length > 6 ? 58 : text.length > 4 ? 68 : 80;
     x.font = `700 ${fs}px Quantico, "JetBrains Mono", monospace`;
     x.textAlign = 'center'; x.textBaseline = 'middle';
     x.fillStyle = fg;
-    x.fillText(text, cv.width / 2, cv.height / 2 + 2, cv.width - 36);
+    x.fillText(text, W / 2, H / 2 + 2, W - 36);
     const tex = own(new THREE.CanvasTexture(cv));
     tex.anisotropy = TEXT_ANISO;
     tex.colorSpace = THREE.SRGBColorSpace;
@@ -800,7 +811,9 @@ export function createVessel(THREE, { own = m => m, mats = {}, shape = 'beaker',
     if (labelByType && labelByType.size) {
       const placed = [];
       for (const item of labelByType.values()) {
-        const lw = clamp(Math.max(innerMin * 0.54, item.rWorld * 2.9), 0.038, Math.max(0.06, innerMin * 0.82));
+        const lw = st.driven
+          ? clamp(Math.max(innerMin * 0.62, item.rWorld * 3.4), 0.044, Math.max(0.085, innerMin * 0.95))
+          : clamp(Math.max(innerMin * 0.54, item.rWorld * 2.9), 0.038, Math.max(0.06, innerMin * 0.82));
         const lh = lw * 0.375;
         placed.push({
           ...item,
@@ -854,7 +867,7 @@ export function createVessel(THREE, { own = m => m, mats = {}, shape = 'beaker',
           labelGroup.add(sp);
         }
         if (sp.material.map !== tex) { sp.material.map = tex; sp.material.needsUpdate = true; }
-        const sz = clamp(item.r * 1.9, 0.011, 0.032);
+        const sz = clamp(item.r * 2.2, 0.015, 0.040);
         sp.scale.set(sz, sz, 1);
         sp.position.set(item.x, item.y + item.r * 0.12, item.z);
         sp.visible = true;
@@ -1009,7 +1022,7 @@ export function createVessel(THREE, { own = m => m, mats = {}, shape = 'beaker',
    *   contents  [{ f, phase: 's'|'l'|'aq'|'g', n, escape? }]   what is in the glass now
    *   before    the same, for what it held before a reaction; with `play: true` the change from before to contents is played
    *   sig       a label for this set-up; a new label is a new set-up (scatter afresh), the same label keeps every particle where it is
-   *   liquid    { tint, level (0..1 of the inside height), cloudy }  or null; a pure liquid with no `level` fills to fit its molecules
+   *   liquid    { tint, level (0..1 of the inside height), cloudy, deep }  or null; a pure liquid with no `level` fills to fit its molecules
    *   sealed    true puts on the lid or stopper
    *   solvent   false: no water molecules drawn in a solution
  *   tempC     the contents' temperature: warmer particles move faster (20 °C is the base pace)
@@ -1044,6 +1057,7 @@ export function createVessel(THREE, { own = m => m, mats = {}, shape = 'beaker',
     const lv = levelFor(spec, [...nowDescs, ...(spec.before ? describe(spec.before) : [])], st.u);
     st.liquidTint = spec.liquid?.tint || WATER_TINT;
     st.cloudy = Boolean(spec.liquid?.cloudy);
+    liquidDeep = Boolean(spec.liquid?.deep);
     // A pour under way keeps its own level (it is rising); only a new set-up or a still glass takes the bench's level at once.
     if (fresh || !showing()) { st.level = lv; st.levelTarget = lv; setLiquid(st.level, st.liquidTint, st.cloudy); } else st.levelTarget = lv;
     const contentSig = JSON.stringify([spec.contents, spec.solvent, st.style]);
@@ -1440,12 +1454,14 @@ export function createVessel(THREE, { own = m => m, mats = {}, shape = 'beaker',
   function drive(list, clock = 0, look = {}) {
     st.driven = true;
     st.atomLabels = Boolean(look.atomLabels);
+    if (look.showLabels != null) st.showLabels = Boolean(look.showLabels);
     st.pending = null;
     st.sealed = Boolean(look.sealed); lid.visible = st.sealed;
     setPiston(look.piston);
     if (look.unit) st.u = look.unit;
     const lv = look.liquid?.level != null ? floor + clamp(look.liquid.level, 0, 0.95) * (top - floor) : floor;
     st.level = lv;
+    liquidDeep = Boolean(look.liquid?.deep);
     setLiquid(lv, look.liquid?.tint || WATER_TINT, Boolean(look.liquid?.cloudy));
     const parts = st.parts;
     parts.length = Math.min(parts.length, list.length);
@@ -1455,7 +1471,7 @@ export function createVessel(THREE, { own = m => m, mats = {}, shape = 'beaker',
       p.mol = e.key ? molecule(e.key) : plainMol(e.colour || '#b8afa0', Math.max(0.05, (e.r || 0.004) / st.u));
       p.key = p.mol.key; p.label = e.label || ''; p.solvent = Boolean(e.solvent); p.phase = e.phase || 'l'; p.mark = Boolean(e.mark); p.tint = e.key && e.tint ? e.tint : null;
       p.pos = fit([...e.pos], p.mol.radius * st.u * 0.7);
-      const a = (i * 2.399963) % TAU; const w = e.spin ?? 0.6;
+      const a = ((e.id != null ? e.id : i) * 2.399963) % TAU; const w = e.spin ?? 0.6;
       euler.set(a + clock * w * 0.7, a * 1.7 + clock * w, a * 0.6 + clock * w * 0.4);
       p.quat.setFromEuler(euler);
     });

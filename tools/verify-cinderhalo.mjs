@@ -311,5 +311,60 @@ console.log('\nCinder Halo — the world built in Node\n');
   check(run.status === 0, 'the close-ups hold to the stages and the physics they show (verify-cinderhalo-why)', `verify-cinderhalo-why failed:\n${(run.stdout || '').split('\n').filter(l => /FAIL/.test(l)).join('\n')}${run.stderr || ''}`);
 }
 
+// What the 2026-12-21 playtest found, so it cannot come back (`docs/feedback-2026-12-21-playtest-2.md`).
+{
+  const ANIMS = await import('../src/ui/cinderhalo-anims.js');
+  const { CINDERHALO_SLIDES } = await import('../src/ui/story-scenes-cinderhalo.js');
+  const { QUEST_STORY } = await import('../src/story/quest-story.js');
+  const { stateFromScript } = await import('../src/learn/engine/stagerunner.js');
+  const mods = await Promise.all(UNIT_14.quests.map(async q => [q.id, await import(`../src/learn/quests/unit14/${q.id}.js`)]));
+  // 1. Every graded stage explains itself after the solve: an animation or worked math.
+  const bare = []; const words = []; const used = new Set();
+  for (const [id, mod] of mods) mod.STAGES.forEach((st, i) => {
+    const r = st.reward;
+    if (r.model) used.add(r.model.scene);
+    if (!st.predict && !r.model && !r.math) bare.push(`${id}:${i + 1}`);
+    const said = JSON.stringify([st.briefing, st.prompt, st.hints, st.table, r]);
+    for (const bad of ['ringed', 'Watch first', 'epulsion and hold']) if (said.includes(bad)) words.push(`${id}:${i + 1} says "${bad}"`);
+    if (new Set(st.hints).size !== st.hints.length) words.push(`${id}:${i + 1} repeats a hint`);
+  });
+  check(bare.length === 0, 'every graded stage has an animation or worked math under its reward', `no explainer under the reward of: ${bare.join(', ')}`);
+  check(words.length === 0, 'no stage names a ring that is not drawn or repeats a hint', words.join('; '));
+  // 2. The animations carry no words, run through their whole loop, and are all in use.
+  for (const s of Object.values(CINDERHALO_SLIDES)) for (const [, a] of s) used.add(a);
+  let lettered = 0; const broken = [];
+  const grad = { addColorStop() {} };
+  const pen = new Proxy({ globalAlpha: 1 }, { get: (o, k) => (k in o ? o[k] : /^create/.test(String(k)) ? () => grad : /Text$/.test(String(k)) ? () => { lettered++; } : (...a) => { if (a.some(v => typeof v === 'number' && !Number.isFinite(v))) throw new Error(`${String(k)}(${a.join(', ')})`); }), set: (o, k, v) => { o[k] = v; return true; } });
+  for (const name of Object.keys(ANIMS.CINDERHALO_ANIMS)) {
+    try { for (let t = 0; t < 14; t += 0.37) ANIMS.paintCinderhaloAnim(pen, name, { x: 0, y: 0, w: 900, h: 360 }, { clock: t }); } catch (err) { broken.push(`${name}: ${err.message}`); }
+  }
+  check(broken.length === 0 && lettered === 0, `${Object.keys(ANIMS.CINDERHALO_ANIMS).length} explainer animations play through with no words in them`, `${broken.join('; ')}${lettered ? ` ${lettered} words drawn` : ''}`);
+  const lost = [...used].filter(a => !ANIMS.CINDERHALO_ANIMS[a]); const idle = Object.keys(ANIMS.CINDERHALO_ANIMS).filter(a => !used.has(a));
+  check(!lost.length && !idle.length, 'every animation named exists and every animation is used', `missing: ${lost.join(', ')}; unused: ${idle.join(', ')}`);
+  // 3. Each debrief slide changes with its beat.
+  const off = mods.filter(([id]) => { const st = QUEST_STORY[`unit14/${id}`]; const s = CINDERHALO_SLIDES[st.scene]; return !s || st.beats.some((b, i) => b.to !== s[i][0]); }).map(([id]) => id);
+  check(off.length === 0, "the debriefs' pictures change with their beats", `slides out of step with the beats: ${off.join(', ')}`);
+  // Each slide's animation plays from its own start, not from wherever the debrief's clock has got to.
+  const { CINDERHALO_SCENES } = await import('../src/ui/story-scenes-cinderhalo.js');
+  const strokes = run => { const log = []; const ctx = new Proxy({}, { get: (o, k) => (k in o ? o[k] : k === 'canvas' ? { width: 960, height: 540 } : (...a) => { log.push(`${String(k)}(${a.map(v => (typeof v === 'number' ? v.toFixed(2) : typeof v)).join()})`); return { addColorStop() {}, width: 10 }; }), set: (o, k, v) => { o[k] = v; return true; } }); run(ctx, () => { log.length = 0; }); return log.join('|'); };
+  const mid = [];
+  for (const [id, slides] of Object.entries(CINDERHALO_SLIDES)) {
+    const t = slides[1][0] - 1e-3; const paintAt = CINDERHALO_SCENES[id];
+    const late = strokes((ctx, clear) => { paintAt(ctx, 960, 540, 0.1, 1); paintAt(ctx, 960, 540, t, 9.3); clear(); paintAt(ctx, 960, 540, t, 10.3); });
+    const soon = strokes((ctx, clear) => { paintAt(ctx, 960, 540, 0.1, 1); paintAt(ctx, 960, 540, t, 3.1); clear(); paintAt(ctx, 960, 540, t, 4.1); });
+    if (late !== soon) mid.push(id);
+  }
+  check(mid.length === 0, 'every debrief slide opens at the start of its animation', `a debrief slide opens partway through its animation: ${mid.join(', ')}`);
+  // Particles that were first drawn after the scene was compiled once stayed plain white: the buffer their colour is in must exist from the start.
+  const shared = readFileSync(join(root, 'src/learn/table/kits/lantern-scene.js'), 'utf8').match(/const make = \(geo, mat, n\) => \{[\s\S]*?return m;/)?.[0] || '';
+  check(/m\.setColorAt\(0,/.test(shared), 'the shared scene makes its colour buffers before the first frame', 'lantern-scene.js makes a mesh with no colour buffer: its particles turn white');
+  // 4. An answer is not taken before the bench was used to find it.
+  const q6 = mods.find(([id]) => id === 'q6-shortfall')[1];
+  const lone = q6.STAGES[1].check(stateFromScript(q6.STAGES[1], [{ setDial: { fixture: 'scale', dial: 'np', value: 1 } }, ...q6.SOLUTIONS[1].slice(-1)]));
+  check(!lone.ok, 'q6 stage 2 needs helium-4\'s own two protons and two neutrons on the pan', 'q6 stage 2 passes with one proton on the pan');
+  const chainSt = q6.STAGES[5]; const early = chainSt.check(stateFromScript(chainSt, [q6.SOLUTIONS[5][0], q6.SOLUTIONS[5].at(-1)]));
+  check(!early.ok, 'q6 stage 6 needs the answer tried in the chamber', 'q6 stage 6 passes without the rods ever set to the answer');
+}
+
 console.log(failures === 0 ? '\nALL CINDER HALO CHECKS PASSED' : `\n${failures} FAILURE(S)`);
 process.exit(failures === 0 ? 0 : 1);

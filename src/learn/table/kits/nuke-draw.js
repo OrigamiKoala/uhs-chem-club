@@ -7,13 +7,29 @@
  * particles and their trails ochre, beta pale, gamma a thin wavy line. Amber is a signal (a key that is on), never a surface.
  */
 
-import { C as THORN_C, frameOf, say, title, foot, progress, ease, lerp, clamp } from './thorn-draw.js';
+import { C as THORN_C, frameOf, say, title as thornTitle, foot, progress, ease, lerp, clamp } from './thorn-draw.js';
 import { scatter } from '../../engine/nucdata.js';
 
-export { frameOf, say, title, foot, progress, ease, lerp, clamp };
+export { frameOf, say, foot, progress, ease, lerp, clamp };
+
+/** Generic Cinder Halo instrument names suppressed unless `props.showLabel` is set. */
+const NUKE_INSTRUMENT_NAMES = new Set([
+  'Counter', 'Counter, with charged plates', 'Counter, with a shield slot',
+  'Chart of nuclides', 'Chain chamber', 'Balance (ready to weigh)', 'The curve',
+  'Inside the shield', 'Left pan, close up', 'Inside the nucleus',
+  'Ore atoms, close up', 'Repulsion and strong force', 'Clip', 'One uranium nucleus', 'One uranium-235 nucleus', 'Binding energy per nucleon'
+]);
+
+export function title(ctx, f, F, b, text) {
+  if (text == null && !f.props?.showLabel && NUKE_INSTRUMENT_NAMES.has(String(f.label ?? '').trim())) return;
+  thornTitle(ctx, f, F, b, text);
+}
 
 export const C = Object.freeze({
   ...THORN_C,
+  // Brighter than Thornmere's: these plates stand in roofed cells, where the shared greys sank into the plate.
+  dust: '#d6ccbb',
+  dim: '#a99f90',
   proton: '#d96b38',
   protonRim: '#f08c5a',
   neutron: '#9e988c',
@@ -128,6 +144,18 @@ export function nucSym(ctx, F, x, y, A, Z, sym, size = 2.4, o = {}) {
   say(ctx, sym, F.x(x) + wNum + 1, F.y(y), s, { align: 'left', color, weight: 700, sans: true });
   ctx.font = `700 ${s}px "Quantico", sans-serif`;
   return (wNum + 1 + ctx.measureText(sym).width) / (F.len(1) || 1);
+}
+
+/**
+ * Where a body made of balls sits in a window y0..y1 (fixture units), `half` the room each side of its middle. Flat, it fills the window.
+ * Stood up at 3D On (`stand`) it rises off the plate and the leaning eye sees it higher up the plate than its foot, so it is set lower and
+ * a little smaller: it then stays inside its window and off the words.
+ */
+export function bodyIn(y0, y1, half, stand = false) {
+  const h = y1 - y0;
+  if (!stand) return { cy: (y0 + y1) / 2, R: Math.min(h / 2, half) };
+  const R = Math.min(h / 2.7, half);
+  return { cy: y0 + (h - 2.7 * R) / 2 + 2.4 * R, R };
 }
 
 /** Thousands with a comma: 1860 → "1,860". */

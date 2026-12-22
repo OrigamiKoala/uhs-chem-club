@@ -252,7 +252,7 @@ export class ShipInterior {
   updateDisplays(questData = {}, standingsData = {}, inventoryData = {}) {
     if (this.starmapHoloMat) {
       const q = questData;
-      const newQTex = createQuestHoloTexture(q.cleared || 0, q.total || 20, q.transmission || '');
+      const newQTex = createQuestHoloTexture(q);
       this.starmapHoloMat.map?.dispose();
       this.starmapHoloMat.map = newQTex;
       this.starmapHoloMat.needsUpdate = true;

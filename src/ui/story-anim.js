@@ -16,6 +16,9 @@ import { createTransmissionElement } from './transmission.js';
 import { soundscape } from '../audio/soundscape.js';
 import { session } from '../session.js';
 
+/** How far before its beat's end a resting line's picture is taken. */
+export const REST_EPS = 1e-4;
+
 /** True when this quest ends on an animation. */
 export function hasStory(key) {
   return Boolean(storyFor(key));
@@ -81,7 +84,9 @@ export function playQuestStory(key) {
     fit();
 
     const draw = (now, clock) => {
-      try { paintScene(story.scene, ctx, canvas.width, canvas.height, sceneT, clock); } catch (err) { /* a bad frame never stops the lines */ }
+      // A line rests exactly on its beat's end, which many painters read as the start of the next picture (`t < 0.28`), so rest a hair before it.
+      const t = sceneT < 1 ? Math.max(0, sceneT - REST_EPS) : sceneT;
+      try { paintScene(story.scene, ctx, canvas.width, canvas.height, t, clock); } catch (err) { /* a bad frame never stops the lines */ }
     };
 
     const close = () => {

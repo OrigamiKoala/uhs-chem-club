@@ -143,6 +143,7 @@ if (has('guest')) {
     s.player = { ...(s.player || {}), team_id: 'T1', player_id: 'guest' };
     s.setFlag?.('story_onboarding_completed', true);
     s.saveSession?.();
+    window.__skipVoyage = true;
   });
   // A fresh page, as a returning guest would open it (shader caches are warm now: this measures the world, not the boot).
   await cdp.send('Profiler.start');

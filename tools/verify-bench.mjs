@@ -1182,6 +1182,7 @@ console.log('The foes — spoil standing in the wells\n');
  */
 {
   console.log('\nthe real table stages, leaned in');
+  const CHOICE = await import('../src/learn/table/choice.js');
   const MODEL = await import('../src/learn/table/model.js');
   const SNAP = await import('../src/learn/table/snap.js');
   const LAYOUT = await import('../src/learn/table/layout.js');
@@ -1279,7 +1280,7 @@ console.log('The foes — spoil standing in the wells\n');
         const camera0 = new THREE.PerspectiveCamera(FOV, vw0 / vh0, 0.05, 80);
         const bench = new Table3D(null, { skin: unit, world: frameOf(camera0), onAction: () => {}, room: roomId });
         const camera = standalone ? bench.camera : camera0;
-        const state = MODEL.createTable(spec, stage.title);
+        const state = CHOICE.viewOf(CHOICE.attachChoice(MODEL.createTable(spec, stage.title), stage.choice, label));
         let builtOk = true;
         try { bench.setState(state); } catch (e) { fail(`${label} @ ${LEAN_VIEWPORTS[0][0]}: building the built table faulted — ${e.stack?.split('\n').slice(0, 3).join(' ')}`); builtOk = false; }
         if (builtOk) {
@@ -1358,10 +1359,10 @@ console.log('The foes — spoil standing in the wells\n');
       setGlass(1920, 1080);
       for (const mode of ['drag', 'tap']) {
         const camera0 = new THREE.PerspectiveCamera(FOV, 16 / 9, 0.05, 80);
-        let st = MODEL.createTable(spec, stage.title);
-        const b2 = new Table3D(null, { skin: unit, world: frameOf(camera0), onAction: a => { st = MODEL.apply(st, a); b2.setState(st); b2.settle(); }, room: roomId });
+        let st = CHOICE.attachChoice(MODEL.createTable(spec, stage.title), stage.choice, label);
+        const b2 = new Table3D(null, { skin: unit, world: frameOf(camera0), onAction: a => { st = MODEL.apply(st, a); b2.setState(CHOICE.viewOf(st)); b2.settle(); }, room: roomId });
         const camera = standalone ? b2.camera : camera0;
-        b2.setState(st);
+        b2.setState(CHOICE.viewOf(st));
         b2.settleLean();
         camera.updateMatrixWorld(true);
         let id = 40;
@@ -1398,6 +1399,9 @@ console.log('The foes — spoil standing in the wells\n');
           for (const step of script) {
             const verb = Object.keys(step)[0];
             const arg = step[verb];
+            // An answer on the choice bar is a press of its button, never a drag on the table.
+            const option = verb === 'predict' ? arg : verb === 'place' ? arg.piece : null;
+            if (option && CHOICE.choiceOf(st)?.options.some(o => o.id === option)) { b2.onAction(CHOICE.pickAction(st, option)); continue; }
             let piece = null, to = null;
             if (verb === 'place' && arg.to !== undefined) { piece = arg.piece ?? st.carry.held; to = arg.to; }
             else if (verb === 'join') { piece = arg[0]; to = `piece:${arg[1]}`; }
@@ -1417,7 +1421,9 @@ console.log('The foes — spoil standing in the wells\n');
               const d = st.fixtures[arg.fixture].dials[arg.dial];
               tap({ x: t.x0 + (arg.value - d.min) / (d.max - d.min) * (t.x1 - t.x0), y: t.y });
             } else if (verb === 'run') {
-              const r = LAYOUT.fixtureLayout(st.fixtures[typeof arg === 'string' ? arg : arg.fixture]).run;
+              const lay = LAYOUT.fixtureLayout(st.fixtures[typeof arg === 'string' ? arg : arg.fixture]);
+              // A second key beside Run (`props.keys`, "Pour base") sends its own action: the script's press is on that key.
+              const r = lay.keys?.find(k => JSON.stringify(k.action) === JSON.stringify(step)) || lay.run;
               tap({ x: (r.x0 + r.x1) / 2, y: (r.y0 + r.y1) / 2 });
             } else if (verb === 'fetch') {
               // Where the world has the point, the player walks to it and presses [E]; here that is the point itself.

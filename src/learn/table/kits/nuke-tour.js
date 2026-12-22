@@ -13,19 +13,19 @@ const FIXTURES = {
     key: f => (f.props?.housing ? 'fx_ncount_housing' : f.props?.temps ? 'fx_ncount_temps' : f.props?.plates ? 'fx_ncount_plates' : f.props?.shields ? 'fx_ncount_shields' : 'fx_ncount'),
     dials: false,
     text: f => {
-      if (f.props?.housing) return 'Press "Count" with the housing open, then press "Lead Housing" to cover the tube with lead and count again.';
+      if (f.props?.housing) return 'Lead stops most radiation. Press "Count" with the housing open, then press "Lead Housing" to surround the tube with lead and count again.';
       if (f.props?.temps) return 'Drag the ore into the Sample slot, pick each temperature (−40, 20, 300 °C), and press "Count" at each setting.';
-      if (f.props?.plates) return 'Two charged plates sit above and below the beam. Drag a source into the Sample slot and press "Run" to watch which way its tracks bend.';
+      if (f.props?.plates) return 'Drag a source into the Sample slot and press "Run". The plates pull on anything charged, so its track bends.';
       if (f.props?.shields) return 'Drag a source into the Sample slot and a shield into the Shield slot, then press "Count" to see what gets through.';
       return 'Place a sample on the left and count every track reaching the tube on the right. Drag a card into the Sample slot and press "Count" for a one-minute reading.';
     }
   },
   'nuke:nnuc': {
-    title: f => (f.props?.follow ? 'Repulsion and hold' : 'Nucleus view'),
+    title: f => (f.props?.follow ? 'Repulsion and strong force' : 'Nucleus view'),
     key: f => (f.props?.follow ? 'fx_nnuc_follow' : 'fx_nnuc'),
     dials: false,
     text: f => (f.props?.follow
-      ? 'Tap a column on the chart to compare proton repulsion against the strong nuclear force holding the nucleus together.'
+      ? 'The nucleus you tapped on the chart. Thin links are repulsion between protons, and thick links are the strong force between touching neighbours. The bars compare the two.'
       : 'Shows a nucleus as rust protons (positive, setting the element) and grey neutrons. Press "Watch the Nucleus" to see what leaves or changes. Not to scale.')
   },
   'nuke:nchart': {
@@ -41,8 +41,8 @@ const FIXTURES = {
     }
   },
   'nuke:nlead': {
-    title: 'Comparison clip', dials: false,
-    text: 'Watch the short looping comparison, then choose your prediction. Predictions are never graded.'
+    title: 'Before you predict', dials: false,
+    text: 'What earlier benches showed, on a loop. Pick what you expect to happen next; predictions are never graded.'
   },
   'nuke:ndrum': {
     title: 'Sealed drums', dials: false,
@@ -54,7 +54,7 @@ const FIXTURES = {
     dials: false,
     text: f => (f.props?.rate != null
       ? 'Tap "Wait" to advance the clock and watch the count rate fall on the graph, or tap "Back" to step back.'
-      : 'A grid of radioactive nuclei: bright dots have not decayed yet, dark dots have. Tap "Wait" to advance the clock and "Back" to step back.')
+      : 'A grid of radioactive nuclei: bright dots have not decayed yet, dark dots have (with only a few nuclei, counts would jump randomly). Tap "Wait" to advance the clock and "Back" to step back.')
   },
   'nuke:nscale': {
     title: 'Balance', dials: false,
@@ -77,6 +77,22 @@ const FIXTURES = {
   'nuke:ntissue': {
     title: 'Tissue strip', dials: false,
     text: 'A strip of living cells with a source at the left end. Tap Alpha, Beta, or Gamma to compare each trail and count how many molecules it breaks.'
+  },
+  'nuke:nheat': {
+    title: 'Atoms close-up', dials: false,
+    text: 'Close-up of the sample\'s atoms (nuclei drawn ~2,000× enlarged and sped up). Watch atom motion versus nuclear decay as temperature changes.'
+  },
+  'nuke:nstop': {
+    title: 'Shield close-up', dials: false,
+    text: 'Close-up inside the shield (not to scale). Place a source and a shield on the counter to watch each particle ionize shield atoms and lose energy.'
+  },
+  'nuke:njoin': {
+    title: 'Left pan close-up', dials: false,
+    text: 'Close-up of the left pan. Load 2 protons and 2 neutrons to see a gamma ray leave when they bind into helium-4 and return when pulled apart.'
+  },
+  'nuke:nnbr': {
+    title: 'Nucleus close-up', dials: false,
+    text: 'Close-up of the nucleus tapped on the curve (drawn shrunk so the inside shows). Watch touching neighbors and proton repulsion.'
   }
 };
 

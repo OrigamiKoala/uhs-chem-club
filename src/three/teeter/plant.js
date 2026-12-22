@@ -1,6 +1,6 @@
 /**
  * teeter/plant.js — What works on the terraces besides the rooms: the beam pumps, the spring house and its lade, the
- * stair's lamps, the brine falling from pan to pan, the salt drying on the floor, and the far country.
+ * stair's lamps, the brine falling from pan to pan, the brine main and the river. The big works have files of their own.
  *
  * Each builder in `PLANT_BUILDERS` takes the world and returns a Group in the WORLD frame (or null), with
  * `userData.colliders` in the world frame where a player could touch it (discs `{ x, z, r }`, boxes `{ minX, maxX,
@@ -14,8 +14,17 @@ import * as THREE from 'three';
 import { part, between, rockGeometry, rng } from '../ember/kit.js';
 import { kitFor } from '../kettle/kit.js';
 import {
-  LEVEL, FACE, WALL_T, PAN, STAIR, RAMP_L, SHELF, FLOOR4, ARENA, ROOMS, PUMP_PIERS, shaftOf, land
+  LEVEL, FACE, PAN, STAIR, RAMP_L, SHELF, ROOMS, PUMP_PIERS, shaftOf, land
 } from './terrace-plan.js';
+import { relief } from './terrain.js';
+import { Assembly, gableRoof, saltDrape } from './assembly.js';
+import { buildAqueduct } from './aqueduct.js';
+import { buildThornWorks } from './thornworks.js';
+import { buildIncline, dressedArch } from './incline.js';
+import { buildMills } from './mills.js';
+import { buildCascade } from './cascade.js';
+import { buildDressing, buildDoorLamps, FALLS } from './dressing.js';
+import { buildValley } from './valley.js';
 
 export { buildLampPost, buildLandingPad } from '../ember/plant.js';
 
@@ -42,28 +51,52 @@ export function buildBeamPump(ctx, { seed = 1, pier = true, rod: rodLen = 1.9 } 
     cyl(ctx, g, 0.24, 0.28, 1.3, M.clad, H, 0.95, 0, 16);
     cyl(ctx, g, 0.32, 0.32, 0.12, M.darkSteel, H, 1.62, 0, 16);
   }
-  box(ctx, g, 3.2, 0.12, 2.0, M.darkSteel, 0, y0 + 0.06, 0);
-  for (const sz of [-1, 1]) {
-    for (const sx of [-1, 1]) g.add(between(ctx, [sx * 1.3, y0 + 0.1, sz * 0.85], [0, y0 + PY - 1.1, sz * 0.5], 0.09, M.steel, 8));
-    g.add(part(ctx, new THREE.BoxGeometry(0.5, 0.4, 0.2), M.darkSteel, 0, y0 + PY - 1.1, sz * 0.5, { cast: true }));
-  }
-  g.add(between(ctx, [-1.3, y0 + 1.0, 0.85], [-1.3, y0 + 1.0, -0.85], 0.05, M.darkSteel, 6));
-  g.add(between(ctx, [1.3, y0 + 1.0, 0.85], [1.3, y0 + 1.0, -0.85], 0.05, M.darkSteel, 6));
   const PYa = y0 + PY - 0.9;
+  // The frame: a cast sole, two A-frames of squared timber with iron shoes, their cross-braces, a rung ladder, the bearings.
+  const A = new Assembly(ctx, `pump-frame-${seed}`, { cell: 1e6 });
+  A.span('castIron', -1.6, 1.6, y0, y0 + 0.14, -1.0, 1.0, { c: 0.02 });
+  for (const sz of [-1, 1]) {
+    for (const sx of [-1, 1]) {
+      A.beam('timber', [sx * 1.35, y0 + 0.14, sz * 0.82], [sx * 0.12, PYa - 0.2, sz * 0.46], 0.2, { c: 0.015 });
+      A.box('castIron', [0.36, 0.3, 0.32], [sx * 1.32, y0 + 0.26, sz * 0.81], { c: 0.02 });
+    }
+    A.beam('timberDark', [-0.98, y0 + 0.95, sz * 0.74], [0.98, y0 + 0.95, sz * 0.74], 0.12);
+    A.beam('timberDark', [-0.5, y0 + 1.72, sz * 0.63], [0.5, y0 + 1.72, sz * 0.63], 0.11);
+    A.box('castIron', [0.56, 0.44, 0.24], [0, PYa - 0.02, sz * 0.46], { c: 0.04 });
+    A.cyl('castIron', 0.13, 0.13, 0.3, 14, [0, PYa, sz * 0.52], { rot: [Math.PI / 2, 0, 0] });
+  }
+  for (const sx of [-1, 1]) { A.beam('darkSteel', [sx * 1.3, y0 + 0.4, -0.78], [sx * 0.72, y0 + 1.5, 0.66], 0.045); A.beam('darkSteel', [sx * 1.3, y0 + 0.4, 0.78], [sx * 0.72, y0 + 1.5, -0.66], 0.045); }
+  for (let i = 0; i < 5; i++) A.rod('darkSteel', [-1.18 + i * 0.19, y0 + 0.5 + i * 0.36, 0.86 - i * 0.055], [-1.18 + i * 0.19, y0 + 0.5 + i * 0.36, 1.1 - i * 0.055], 0.018, 5);
+  if (pier) for (let i = 0; i < 6; i++) saltDrape(A, [-1.7 + i * 0.6, y0, 1.21], [-1.1 + i * 0.6, y0, 1.21], [0, 0, 1], 0.6, seed * 10 + i, { step: 0.12, out: 0.07 });
+  g.add(A.done());
 
-  const beam = new THREE.Group();
+  // The beam: two cast plates, deep at the pivot and drawn in to the ends, bolted together; an arched head each end,
+  // the chain hanging from its rim; on the other end a caged weight of stone.
+  const B = new Assembly(ctx, `pump-beam-${seed}`, { cell: 1e6 });
+  const deep = t => 0.17 + 0.3 * Math.sqrt(Math.max(0, 1 - t * t)), web = [];
+  for (let i = 0; i <= 16; i++) { const t = -1 + i / 8; web.push([t * (H - 0.3), -deep(t)]); }
+  for (let i = 16; i >= 0; i--) { const t = -1 + i / 8; web.push([t * (H - 0.3), deep(t) * 0.8]); }
+  const eye = (cx, w, h) => Array.from({ length: 14 }, (_, i) => [cx + Math.cos(i / 14 * 6.2832) * w, Math.sin(i / 14 * 6.2832) * h]);
+  for (const sz of [-1, 1]) {
+    B.slab('castIron', web, 0.05, [0, 0, sz * 0.17], { holes: [eye(-1.05, 0.55, 0.2), eye(1.05, 0.55, 0.2), eye(-2.25, 0.36, 0.13), eye(2.25, 0.36, 0.13)] });
+    for (const t of [-2.75, -1.68, -0.42, 0.42, 1.68, 2.75]) B.cyl('castIron', 0.035, 0.035, 0.42, 6, [t, 0, 0], { rot: [Math.PI / 2, 0, 0] });
+  }
+  B.cyl('castIron', 0.1, 0.1, 1.34, 14, [0, 0, 0], { rot: [Math.PI / 2, 0, 0] });
+  B.cyl('castIron', 0.3, 0.3, 0.46, 18, [0, 0, 0], { rot: [Math.PI / 2, 0, 0], bevel: 0.03 });
+  for (const e of [-1, 1]) {
+    const head = Array.from({ length: 9 }, (_, i) => { const a = (i / 8 - 0.5) * 0.44; return [e * Math.cos(a) * H, Math.sin(a) * H]; });
+    B.slab('timberDark', [...head, [e * (H - 0.55), 0.24], [e * (H - 0.55), -0.24]], 0.26, [0, 0, 0]);
+  }
+  for (let r = 0; r < 4; r++) B.box('masonry', [0.86 - r * 0.05, 0.2, 0.56], [-H + 0.35, -0.98 + r * 0.21, 0], { c: 0.03 });
+  for (const sx of [-0.46, 0.46]) for (const sz of [-0.31, 0.31]) B.beam('castIron', [-H + 0.35 + sx, -1.12, sz], [-H + 0.35 + sx * 0.7, 0.2, sz * 0.6], [0.06, 0.03]);
+  B.box('castIron', [1.0, 0.05, 0.68], [-H + 0.35, -1.12, 0]);
+  const beam = B.mover();
   beam.position.set(0, PYa, 0);
-  beam.userData.noMerge = true;
-  beam.add(part(ctx, new THREE.BoxGeometry(2 * H, 0.3, 0.46), M.rusted, 0, 0, 0, { cast: true }));
-  const pin = part(ctx, new THREE.CylinderGeometry(0.16, 0.16, 1.3, 14), M.darkSteel, 0, 0, 0, { cast: true });
-  pin.rotation.x = Math.PI / 2;
-  beam.add(pin);
-  beam.add(part(ctx, new THREE.BoxGeometry(1.0, 0.95, 0.7), M.darkSteel, -H + 0.1, -0.62, 0, { cast: true }));
-  beam.add(part(ctx, new THREE.BoxGeometry(0.5, 0.9, 0.34), M.rusted, H - 0.12, -0.1, 0, { cast: true }));
   g.add(beam);
   const rod = new THREE.Group();
   rod.userData.noMerge = true;
   rod.add(part(ctx, new THREE.CylinderGeometry(0.045, 0.045, rodLen, 8), M.steel, 0, -rodLen / 2, 0));
+  rod.add(part(ctx, new THREE.CylinderGeometry(0.08, 0.08, 0.22, 10), M.darkSteel, 0, -0.1, 0));
   g.add(rod);
   const phase = seed * 1.7;
   const set = (a) => {
@@ -114,12 +147,23 @@ function buildSpring(w) {
   g.name = 'spring-house';
   const y = LEVEL[0];
   const x0 = 86.5, x1 = 94.5, z0 = -33, z1 = -26.2;
-  k.slab(g, [x1 - x0, 3.4, z1 - z0], M.masonry, [(x0 + x1) / 2, y + 1.7, (z0 + z1) / 2], { tile: 2.4 });
-  // A pitched stone-slab roof, ridge east and west.
-  for (const sgn of [-1, 1]) {
-    const r = k.box(g, [x1 - x0 + 0.6, 0.16, 4.0], M.roofSheet, [(x0 + x1) / 2, y + 3.95, (z0 + z1) / 2 + sgn * 1.75]);
-    r.rotation.x = -sgn * 0.3;
-  }
+  // Coursed walls on a plinth, long-and-short quoins, a dressed door to the shelf, a barred window each side of it, tiles.
+  const A = new Assembly(w, 'spring-walls');
+  const mx = (x0 + x1) / 2, mz = (z0 + z1) / 2, e = y + 3.7;
+  A.span('masonry', x0, x1, y - 0.4, e, z0, z1, { c: 0.03 });
+  A.span('coping', x0 - 0.14, x1 + 0.14, y - 0.3, y + 0.4, z0 - 0.14, z1 + 0.14, { c: 0.05 });
+  A.span('coping', x0 - 0.18, x1 + 0.18, e - 0.28, e, z0 - 0.18, z1 + 0.18, { c: 0.05 });
+  for (const x of [x0, x1]) for (const z of [z0, z1]) for (let i = 0; i < 7; i++) { const l = i % 2; A.box('coping', [l ? 0.86 : 0.54, 0.41, l ? 0.54 : 0.86], [x + (x === x0 ? 1 : -1) * (l ? 0.37 : 0.21), y + 0.62 + i * 0.43, z + (z === z0 ? 1 : -1) * (l ? 0.21 : 0.37)], { c: 0.03 }); }
+  A.at(mx, y + 0.4, z1, 0, () => { dressedArch(A, 1.3, 1.9, 0, { sill: false, dark: 'paintBlue', bars: false }); A.box('darkSteel', [1.1, 0.09, 0.05], [0, 0.45, 0.06]); A.box('darkSteel', [1.1, 0.09, 0.05], [0, 1.7, 0.06]); });
+  for (const s of [-1, 1]) A.at(mx + s * 2.5, y + 1.4, z1, 0, () => dressedArch(A, 0.9, 1.0, 0));
+  gableRoof(A, x0, x1, z0, z1, e, 2.1, { axis: 'x', over: 0.55 });
+  for (const x of [x0 + 0.15, x1 - 0.15]) A.slab('masonry', [[-(z1 - z0) / 2, 0], [(z1 - z0) / 2, 0], [0, 1.98]], 0.3, [x, e, mz], { ry: Math.PI / 2 });
+  // The louvred cupola on the ridge, and the salt that has wept from the walls.
+  A.span('timber', mx - 0.6, mx + 0.6, e + 1.5, e + 2.9, mz - 0.6, mz + 0.6, { c: 0.02 });
+  for (let i = 0; i < 4; i++) for (const s of [-1, 1]) { A.box('timberDark', [0.9, 0.14, 0.03], [mx, e + 2.15 + i * 0.18, mz + s * 0.62], { rot: [s * 0.5, 0, 0] }); A.box('timberDark', [0.03, 0.14, 0.9], [mx + s * 0.62, e + 2.15 + i * 0.18, mz], { rot: [0, 0, -s * 0.5] }); }
+  gableRoof(A, mx - 0.6, mx + 0.6, mz - 0.6, mz + 0.6, e + 2.9, 0.5, { axis: 'x', over: 0.2, tails: false });
+  saltDrape(A, [x0 - 0.15, y + 0.42, z0 + 1], [x0 - 0.15, y + 0.42, z1 - 0.5], [-1, 0, 0], 0.5, 3);
+  g.add(A.done());
   // The outflow through the west end, and the lade: a stone trough on the ground with brine in it, to the pans.
   const lz = -25.2;
   k.box(g, [1.2, 0.8, 1.0], M.masonry, [x0 - 0.6, y + 0.4, lz]);
@@ -178,8 +222,7 @@ function buildFalls(w) {
   g.name = 'brine-falls';
   g.userData.movers = [];
   const mat = fallMaterial(w);
-  const spots = [[1, 62], [2, -52], [3, 70], [4, -58], [1, -96], [3, -86], [2, 96]];
-  for (const [wall, z] of spots) {
+  for (const [wall, z] of FALLS) {
     const F = FACE[wall], top = LEVEL[wall - 1] + 0.1, foot = LEVEL[wall];
     k.box(g, [0.5, 0.18, 0.9], M.masonry, [F - 0.2, top + 0.02, z]);
     const sheet = new THREE.Mesh(w.own(new THREE.PlaneGeometry(0.7, top - foot - 0.3)), mat);
@@ -195,47 +238,10 @@ function buildFalls(w) {
   return g;
 }
 
-/** Salt drying on the floor: three raked heaps along the parapet, a barrow by them. */
-function buildDryingFloor(w) {
-  const g = new THREE.Group();
-  g.name = 'drying-floor';
-  const cols = [];
-  [[-61.3, 6, 0.62], [-61.0, 17, 0.72], [-61.5, 27.5, 0.58]].forEach(([x, z, s], i) => {
-    const heap = part(w.ctx, rockGeometry(3.2 * s, 140 + i, { squash: 0.55, rough: 0.1 }), w.M.saltWhite, x, LEVEL[4], z, { cast: true });
-    heap.rotation.y = i * 1.3;
-    g.add(heap);
-    cols.push({ x, z, r: 2.8 * s });
-  });
-  const k = kitFor(w);
-  const bx = -58.6, bz = 11.5;
-  k.box(g, [0.8, 0.45, 1.3], w.M.timber, [bx, LEVEL[4] + 0.55, bz]);
-  k.cyl(g, [0.22, 0.22, 0.08, 14], w.M.darkSteel, [bx, LEVEL[4] + 0.22, bz + 0.75], [0, 0, Math.PI / 2]);
-  for (const s of [-1, 1]) k.box(g, [0.05, 0.05, 1.2], w.M.timber, [bx + s * 0.3, LEVEL[4] + 0.6, bz - 1.0]);
-  cols.push({ x: bx, z: bz, r: 1.0 });
-  g.userData.colliders = cols;
-  void ARENA; void FLOOR4;
-  return g;
-}
-
 /* ================================================================== the far country */
 
-/** The ground height at a far point (the plan's land). */
-const ground = (x, z) => land(x, z);
-
-/** North: a graduation tower on the spur, a long timber frame stacked with brushwood that the brine trickles down. */
-function graduationTower(w, g) {
-  const k = kitFor(w), M = w.M;
-  const x0 = -30, x1 = 40, z = -196;
-  const y = Math.max(ground(x0, z), ground(x1, z), ground((x0 + x1) / 2, z)) - 0.5;
-  const len = x1 - x0;
-  k.box(g, [len, 11, 3.2], M.brushwood, [(x0 + x1) / 2, y + 6.5, z], null, false);
-  for (let i = 0; i <= Math.round(len / 4); i++) {
-    const x = x0 + i * 4;
-    for (const s of [-1, 1]) k.box(g, [0.3, 13, 0.3], M.timber, [x, y + 6.5, z + s * 1.9], null, false);
-  }
-  k.box(g, [len + 1, 0.5, 4.4], M.timber, [(x0 + x1) / 2, y + 13.2, z], null, false);
-  k.box(g, [len + 1, 0.6, 5.0], M.roofSheet, [(x0 + x1) / 2, y + 13.8, z], null, false);
-}
+/** The ground height at a far point AS DRAWN: the plan's land and the relief `terrain.js` lays on it. */
+const ground = (x, z) => land(x, z) + relief(x, z);
 
 /** South: the brine main, a pipe on A-trestles coming down the south spur to the valley. */
 function brineMain(w, g) {
@@ -270,27 +276,19 @@ function river(w, g) {
   g.add(new THREE.Mesh(w.own(geo), w.M.river));
 }
 
-/** East: the cistern house at the head of the gully above the spring, where the brine is caught. */
-function cisternHouse(w, g) {
-  const k = kitFor(w), M = w.M;
-  const x = 205, z = 6, y = ground(x, z) - 0.4;
-  k.box(g, [12, 5, 8], M.masonry, [x, y + 2.5, z], null, false);
-  k.box(g, [13, 0.4, 9], M.roofSheet, [x, y + 5.2, z], null, false);
-  k.box(g, [6, 3, 6], M.masonry, [x - 9, y + 1.5, z + 2], null, false);
-}
-
 function buildFarCountry(w) {
   const g = new THREE.Group();
   g.name = 'far-country';
   g.userData.phys = 'ambient';
-  graduationTower(w, g);
   brineMain(w, g);
   river(w, g);
-  cisternHouse(w, g);
   g.userData.colliders = [];
   return g;
 }
 
-export const PLANT_BUILDERS = [buildPumps, buildSpring, buildStairLamps, buildFalls, buildDryingFloor, buildFarCountry];
+export const PLANT_BUILDERS = [
+  buildPumps, buildSpring, buildStairLamps, buildFalls, buildDressing, buildDoorLamps, buildMills,
+  buildAqueduct, buildThornWorks, buildIncline, buildCascade, buildValley, buildFarCountry
+];
 
-void WALL_T; void rng; void cyl;
+void rng;

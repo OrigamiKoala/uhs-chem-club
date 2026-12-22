@@ -191,10 +191,11 @@ function paintFace(ctx, F, b, box, face, clock, seed) {
   const water = { x: box.x + 0.6, y: box.y + 0.6, w: box.w - 1.2, h: Math.max(2, top - box.y - 2.2) };
   const live = [];
   face.events.forEach((ev, k) => events(clock, ev.rate, seed + 13 * k, ev.kind === 'o2gas' ? LIFE * 2 : LIFE).forEach(e => live.push({ ...e, ev, col: Math.floor(e.h(1) * cols) })));
-  for (let c = 0; c < cols; c++) dot(ctx, F, b, x0 + c * step, faceY + step * 0.95, R_ATOM, mInk);
+  const mSym = m === 'pt' ? '' : (METALS[m]?.symbol || '');
+  for (let c = 0; c < cols; c++) dot(ctx, F, b, x0 + c * step, faceY + step * 0.95, R_ATOM, mInk, mSym);
   for (let c = 0; c < cols; c++) {
     if (live.some(e => e.ev.kind === 'leave' && e.col === c && e.g > 0.25)) continue;
-    dot(ctx, F, b, x0 + c * step, faceY, R_ATOM, mInk);
+    dot(ctx, F, b, x0 + c * step, faceY, R_ATOM, mInk, mSym);
   }
   let k = 0;
   for (const q of face.loose || []) {
@@ -279,7 +280,7 @@ function paintPair(ctx, f, state, b) {
   const sz = F.size(2.0, 6);
   const gap = r.anodes ? 4 : 10;
   const top = 9;
-  const foot = (r.rates ? 11 : r.counts ? 7.6 : 5.4) + 3.2;
+  const foot = r.rates ? 9.6 : r.counts ? 5.6 : 2.4;
   const fw = (f.size.w - 4 - gap) / 2; const fh = f.size.h - top - foot;
   const A = { x: 2, y: top, w: fw, h: fh }; const B = { x: 2 + fw + gap, y: top, w: fw, h: fh };
   paintFace(ctx, F, b, A, r.left, clock, 31);
@@ -296,7 +297,6 @@ function paintPair(ctx, f, state, b) {
       ctx.fillStyle = '#100f0c'; ctx.fillRect(F.x(mx - 3), F.y(yTop - 1.6), F.len(6), F.len(3.2));
       ctx.strokeStyle = TEXT; ctx.lineWidth = Math.max(1.2, F.len(0.35));
       ctx.beginPath(); ctx.moveTo(F.x(mx - 0.7), F.y(yTop - 1.5)); ctx.lineTo(F.x(mx - 0.7), F.y(yTop + 1.5)); ctx.moveTo(F.x(mx + 0.7), F.y(yTop - 0.8)); ctx.lineTo(F.x(mx + 0.7), F.y(yTop + 0.8)); ctx.stroke(); ctx.lineWidth = 1;
-      line(ctx, F, 'Supply', mx + 3.6, yTop, F.size(1.8, 6), { color: DUST });
     }
     // electrons along the wire at the net rate, in its direction
     const lens = pts.slice(1).map((q, i) => Math.hypot(q[0] - pts[i][0], q[1] - pts[i][1]));
@@ -314,30 +314,8 @@ function paintPair(ctx, f, state, b) {
     } else if (r.rates) line(ctx, F, 'no net flow', f.size.w / 2, 1.6, F.size(1.8, 6), { color: DIM, align: 'center' });
   }
   let y = top + fh + 2.6;
-  // the key: every kind of particle drawn, by its own ink (at 3D On the particles carry no labels)
-  {
-    const entries = [];
-    const add = (ink, name) => { if (ink && !entries.some(e => e.name === name)) entries.push({ ink, name }); };
-    for (const face of [r.left, r.right]) {
-      add(METAL[face.metal] || '#9a9690', face.metal === 'pt' ? 'electrode' : `${METALS[face.metal].symbol} atom`);
-      for (const q of face.loose || []) { const l = LOOSE[q.id]; add(l ? l.ink : ION[q.id], l ? l.label : ionLab(q.id)); }
-      for (const ev of face.events) {
-        if (ev.ion) add(ION[ev.ion], ionLab(ev.ion));
-        if (ev.kind === 'o2') { add(O_INK, 'O₂'); add(ION.oh, 'OH⁻'); }
-        if (ev.kind === 'cl2') add('#a8c47a', 'Cl₂');
-        if (ev.kind === 'o2gas') add(O_INK, 'O₂');
-        if (ev.kind === 'na') add(METAL.na, 'Na metal');
-      }
-    }
-    add(E_INK, 'electron');
-    let x = 2;
-    for (const e of entries) {
-      if (x + 4 + e.name.length * (sz * 0.6) / F.len(1) > f.size.w - 2) break;
-      x += key(ctx, F, x, y, e.ink, e.name, sz);
-    }
-    y += 3.2;
-  }
-  if (r.idle) { line(ctx, F, r.idle, 2, y, sz, { color: DUST, maxW: f.size.w - 4, alt: [r.idle.replace(/ with the salt tube| a week/, ''), r.idle.replace(/ (with the salt tube|a week) to watch .*$| to watch .*$/, '.')] }); return; }
+  void key;
+  if (r.idle) return;
   if (r.rates) {
     const { fw: a, rv: c } = r.rates;
     const lw = 15; const bx = 2 + lw; const bw = f.size.w - lw - 6;
@@ -349,7 +327,6 @@ function paintPair(ctx, f, state, b) {
       if (len > 0.05) { ctx.fillStyle = ink; ctx.fillRect(F.x(bx), F.y(yy - 0.8), Math.max(1.5, F.len(len)), Math.max(2, F.len(1.6))); }
       else if (i === 1 && r.rates.logRatio > 2.6) line(ctx, F, `1 for every 10^${Math.round(r.rates.logRatio)} forward: too rare to draw`, bx + 0.6, yy, F.size(1.8, 6), { color: DIM, maxW: bw - 1, alt: [`1 per 10^${Math.round(r.rates.logRatio)} forward: too rare to draw`, `1 per 10^${Math.round(r.rates.logRatio)}: too rare to draw`] });
     });
-    line(ctx, F, 'Equal rates: no net flow, 0 V.', 2, y + 6.4, F.size(1.8, 6), { color: DIM, maxW: f.size.w - 4 });
     return;
   }
   if (r.counts) {
@@ -374,5 +351,5 @@ export function pairFixture(id, at, { of, w = 84, h = 44, count = false, mass = 
   return { id, kind: 'cellpair', label: title, at: { ...at }, size: { w, h }, noRun: true, dials: {}, props: { of, count, mass } };
 }
 
-addTourText({ 'cell:cellpair': { title: 'Close-up', dials: false, text: 'Both electrode surfaces, enlarged and slowed down.' } }, {});
+addTourText({ 'cell:cellpair': { title: 'Close-up', dials: false, text: 'Both electrode surfaces, enlarged and slowed; amber dots are electrons.' } }, {});
 void STEEL; void hash; void chargeText;

@@ -108,14 +108,14 @@ export const STAGES = [
     widget,
     table: pansTable({
       pieces: [
-        note('none', GUESS.none, { x: 30, y: 14 }),
-        note('little', GUESS.little, { x: 78, y: 14 }),
-        note('even', GUESS.even, { x: 30, y: 36 }),
-        note('most', GUESS.most, { x: 78, y: 36 })
+        note('none', GUESS.none, { x: 24, y: 10 }),
+        note('little', GUESS.little, { x: 70, y: 10 }),
+        note('even', GUESS.even, { x: 24, y: 27 }),
+        note('most', GUESS.most, { x: 70, y: 27 })
       ],
-      fixtures: [clipFixture('clip', { x: 124, y: 55 }, 'hill', { title: '$\\Delta G^\\circ$ and the wells', dG: -4, h: 32 })],
-      zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 124, y: 24 }, size: { w: 46, h: 16 } }] }
-    }, { h: 78 }),
+      fixtures: [clipFixture('clip', { x: 71, y: 58 }, 'hill', { title: '$\\Delta G^\\circ$ and the wells', dG: -4, w: 92, h: 40 })],
+      zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 118, y: 18 }, size: { w: 44, h: 16 } }] }
+    }, { w: 142, h: 80 }),
     hints: [
       'Look at the two-well animation and notice what negative vs positive $\\Delta G^\\circ$ means.',
       'Think about what a positive $\\Delta G^\\circ$ means for how much product forms.',
@@ -148,17 +148,17 @@ export const STAGES = [
     widget,
     table: pansTable({
       pieces: [
-        tag('tm3', CARD_LABEL.tm3, { x: 38, y: 66 }),
-        tag('t8', CARD_LABEL.t8, { x: 75, y: 66 }),
-        tag('t2', CARD_LABEL.t2, { x: 112, y: 66 })
+        tag('tm3', CARD_LABEL.tm3, { x: 24, y: 71 }),
+        tag('t8', CARD_LABEL.t8, { x: 71, y: 71 }),
+        tag('t2', CARD_LABEL.t2, { x: 118, y: 71 })
       ],
       fixtures: [
-        ...PANS2.map((p, i) => kbarsFixture(p.id, { x: 24 + i * 50, y: 23 }, { title: `Vessel ${i + 1}`, sys: MODEL_PAN, cols: [{ dG: p.dG }], w: 44, h: 42 }))
+        ...PANS2.map((p, i) => kbarsFixture(p.id, { x: 24 + i * 47, y: 25 }, { title: `Vessel ${i + 1}`, sys: MODEL_PAN, cols: [{ dG: p.dG }], w: 44, h: 46 }))
       ],
       zones: {
-        slots: PANS2.map((p, i) => ({ id: `s${i + 1}`, label: `Vessel ${i + 1} card`, at: { x: 24 + i * 50, y: 51 }, size: { w: 28, h: 9 } }))
+        slots: PANS2.map((p, i) => ({ id: `s${i + 1}`, label: `Vessel ${i + 1} card`, at: { x: 24 + i * 47, y: 55 }, size: { w: 28, h: 9 } }))
       }
-    }, { h: 74 }),
+    }, { w: 142, h: 80 }),
     hints: [
       'Press "Run" on all three vessels and compare how much product forms in each.',
       'Rank the three vessels from most product to least product.',
@@ -209,11 +209,11 @@ export const STAGES = [
     widget,
     table: pansTable({
       fixtures: [
-        kbarsFixture('a', { x: 26, y: 25 }, { title: 'Vessel A', sys: MODEL_PAN, cols: [{ dG: K_PANS[0] }], showDG: true }),
-        kbarsFixture('b', { x: 76, y: 25 }, { title: 'Vessel B', sys: MODEL_PAN, cols: [{ dG: K_PANS[1] }], showDG: true }),
-        plaqueFixture('given', 'Given', { x: 126, y: 18 }, ['$K = e^{-\\Delta G^\\circ / RT}$', '$R = 8.314\\text{ J/(mol}\\cdot\\text{K)}$', `$T = ${T_BENCH}\\text{ K}$`], { w: 46 })
+        kbarsFixture('a', { x: 30, y: 26 }, { title: 'Vessel A', sys: MODEL_PAN, cols: [{ dG: K_PANS[0] }], showDG: true, w: 50, h: 48 }),
+        kbarsFixture('b', { x: 84, y: 26 }, { title: 'Vessel B', sys: MODEL_PAN, cols: [{ dG: K_PANS[1] }], showDG: true, w: 50, h: 48 }),
+        plaqueFixture('given', 'Given', { x: 57, y: 65 }, ['$K = e^{-\\Delta G^\\circ / RT}$', '$R = 8.314\\text{ J/(mol}\\cdot\\text{K)}$', `$T = ${T_BENCH}\\text{ K}$`], { w: 96 })
       ]
-    }),
+    }, { w: 114, h: 78 }),
     hints: [
       'Look at the Given plate ($K = \\exp\\!\\left(-\\frac{\\Delta G^\\circ}{RT}\\right)$) and check the units of $\\Delta G^\\circ$ and $R$.',
       'Convert $-10.0\\text{ kJ/mol}$ to $-10{,}000\\text{ J/mol}$ first so the units match $R = 8.314\\text{ J/(mol}\\cdot\\text{K)}$.',
@@ -256,10 +256,10 @@ export const STAGES = [
     widget,
     table: pansTable({
       fixtures: [
-        ...SALT_ORDER.map((id, i) => pickable(pullsFixture(`s${i + 1}`, { x: 24 + i * 50, y: 21 }, { title: `Salt ${i + 1}: ${DISSOLVE[id].name}`, change: { dH: DISSOLVE[id].dH, dS: DISSOLVE[id].dS }, range: SALT_RANGE }), i + 1)),
-        choiceFixture('pick', 'Negative $\\Delta G$ ($\\Delta H - T\\Delta S$)', { x: 75, y: 52 }, { options: ['Salt 1', 'Salt 2', 'Salt 3', ' '], start: 4, w: 56, placeholder: 'tap a salt' })
+        ...SALT_ORDER.map((id, i) => pickable(pullsFixture(`s${i + 1}`, [{ x: 31, y: 19 }, { x: 93, y: 19 }, { x: 31, y: 56 }][i], { title: `Salt ${i + 1}: ${DISSOLVE[id].name}`, change: { dH: DISSOLVE[id].dH, dS: DISSOLVE[id].dS }, range: SALT_RANGE, w: 58, h: 34 }), i + 1)),
+        choiceFixture('pick', 'Negative $\\Delta G$ ($\\Delta H - T\\Delta S$)', { x: 93, y: 56 }, { options: ['Salt 1', 'Salt 2', 'Salt 3', ' '], start: 4, w: 58 })
       ]
-    }),
+    }, { w: 124, h: 75 }),
     hints: [
       'Look at the $\\Delta H$ and $T\\Delta S$ bars on each of the three salt panels.',
       'Use $\\Delta G = \\Delta H - T\\Delta S$ to check which salt gives a negative result.',
@@ -291,15 +291,15 @@ export const STAGES = [
     widget,
     table: pansTable({
       pieces: [
-        note('cw2', 'Dissolving only happens when it releases heat', { x: 26, y: 60 }),
-        note('cw1', '$T\\Delta S$ is larger than the heat absorbed ($\\Delta H$)', { x: 76, y: 60 }),
-        note('cw3', 'The salt dissolved without absorbing any heat', { x: 126, y: 60 })
+        note('cw2', 'Dissolving only happens when it releases heat', { x: 24, y: 63 }),
+        note('cw1', '$T\\Delta S$ is larger than the heat absorbed ($\\Delta H$)', { x: 71, y: 63 }),
+        note('cw3', 'The salt dissolved without absorbing any heat', { x: 118, y: 63 })
       ],
       fixtures: [
-        pullsFixture('cup', { x: 42, y: 24 }, { title: 'Salt in water', change: { dH: DISSOLVE.nh4cl.dH, dS: DISSOLVE.nh4cl.dS }, range: SALT_RANGE, water: PACK, w: 80, h: 36 })
+        pullsFixture('cup', { x: 46, y: 25 }, { title: 'Salt in water', change: { dH: DISSOLVE.nh4cl.dH, dS: DISSOLVE.nh4cl.dS }, range: SALT_RANGE, water: PACK, w: 88, h: 42 })
       ],
-      zones: { slots: [{ id: 'why', label: 'What the beaker shows', at: { x: 122, y: 22 }, size: { w: 46, h: 16 } }] }
-    }, { h: 72 }),
+      zones: { slots: [{ id: 'why', label: 'What the beaker shows', at: { x: 116, y: 25 }, size: { w: 44, h: 16 } }] }
+    }, { w: 142, h: 76 }),
     hints: [
       'Look at the thermometer, the salt on the bottom, and the $\\Delta H$ and $T\\Delta S$ bars after running.',
       'Compare the $\\Delta H$ and $T\\Delta S$ bars with the thermometer drop and the remaining salt.',
@@ -331,16 +331,16 @@ export const STAGES = [
     widget,
     table: pansTable({
       pieces: [
-        eqn('g6p', { x: 25.5, y: 10 }, COUPLE.g6p.lhs, COUPLE.g6p.rhs, COUPLE.g6p.dG, { symbol: 'ΔG°' }),
-        eqn('pcr', { x: 25.5, y: 23 }, COUPLE.pcr.lhs, COUPLE.pcr.rhs, COUPLE.pcr.dG, { symbol: 'ΔG°' }),
-        eqn('atp', { x: 25.5, y: 36 }, COUPLE.atp.lhs, COUPLE.atp.rhs, COUPLE.atp.dG, { symbol: 'ΔG°' })
+        eqn('g6p', { x: 26, y: 11 }, COUPLE.g6p.lhs, COUPLE.g6p.rhs, COUPLE.g6p.dG, { symbol: 'ΔG°' }),
+        eqn('pcr', { x: 26, y: 25 }, COUPLE.pcr.lhs, COUPLE.pcr.rhs, COUPLE.pcr.dG, { symbol: 'ΔG°' }),
+        eqn('atp', { x: 26, y: 39 }, COUPLE.atp.lhs, COUPLE.atp.rhs, COUPLE.atp.dG, { symbol: 'ΔG°' })
       ],
       fixtures: [
-        stackFixture('wanted', { x: 126, y: 32 }, { tray: 'stack', target: { lhs: [[1, 'glucose'], [1, 'ATP']], rhs: [[1, 'glucose-6-phosphate'], [1, 'ADP']] }, w: 48, h: 48, symbol: 'ΔG°', ladder: { lo: -35, hi: 20 } }),
-        plaqueFixture('ph', 'Given', { x: 26, y: 58 }, ['$\\Delta G^\\circ$ at pH 7 and 298 K', '$\\text{P}_i$ is phosphate'], { w: 44 })
+        stackFixture('wanted', { x: 123, y: 39 }, { tray: 'stack', target: { lhs: [[1, 'glucose'], [1, 'ATP']], rhs: [[1, 'glucose-6-phosphate'], [1, 'ADP']] }, w: 48, h: 56, symbol: 'ΔG°', ladder: { lo: -35, hi: 20 } }),
+        plaqueFixture('ph', 'Given', { x: 26, y: 60 }, ['$\\Delta G^\\circ$ at pH 7 and 298 K', '$\\text{P}_i$ is phosphate'], { w: 46 })
       ],
-      zones: { trays: [{ id: 'stack', label: 'The stack', at: { x: 76, y: 33 }, size: { w: 50, h: 52 }, cell: 48, cellH: 13 }] }
-    }, { h: 78 }),
+      zones: { trays: [{ id: 'stack', label: 'The stack', at: { x: 74, y: 39 }, size: { w: 46, h: 56 }, cell: 45, cellH: 13 }] }
+    }, { w: 148, h: 82 }),
     hints: [
       'Look at the substances on each reaction card and the target equation on the right.',
       'Pick two cards whose shared substances (like $\\text{P}_i$ and $\\ce{H2O}$) sit on opposite sides so they cancel.',
@@ -371,10 +371,10 @@ export const STAGES = [
     widget,
     table: pansTable({
       fixtures: [
-        ...REACTIONS8.map((c, i) => pickable(pullsFixture(`x${i + 1}`, { x: 24 + i * 50, y: 21 }, { title: `Reaction ${i + 1}`, change: c, range: [-50, 70] }), i + 1)),
-        choiceFixture('pick', 'Most product', { x: 75, y: 52 }, { options: ['Reaction 1', 'Reaction 2', 'Reaction 3', ' '], start: 4, w: 56, placeholder: 'tap a reaction' })
+        ...REACTIONS8.map((c, i) => pickable(pullsFixture(`x${i + 1}`, [{ x: 31, y: 19 }, { x: 93, y: 19 }, { x: 31, y: 56 }][i], { title: `Reaction ${i + 1}`, change: c, range: [-50, 70], w: 58, h: 34 }), i + 1)),
+        choiceFixture('pick', 'Most product', { x: 93, y: 56 }, { options: ['Reaction 1', 'Reaction 2', 'Reaction 3', ' '], start: 4, w: 58 })
       ]
-    }),
+    }, { w: 124, h: 75 }),
     hints: [
       'Look at both the $\\Delta H$ and $T\\Delta S$ bars on each of the three reactions.',
       'Compare both bars together ($\\Delta H - T\\Delta S$), not $\\Delta H$ alone.',

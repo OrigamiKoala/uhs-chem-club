@@ -29,6 +29,7 @@ const noop = () => {};
 globalThis.window = globalThis.window || { addEventListener: noop, removeEventListener: noop, location: { hash: '' }, matchMedia: () => ({ matches: false }) };
 
 const D = await import('../src/learn/drills.js');
+const { rightCount } = await import('./lib/bank-check.mjs');
 
 /* ---- the pool ---- */
 const worlds = D.drillWorlds();
@@ -158,8 +159,8 @@ const all = await D.loadPool('all');
   let benchWorlds = 0;
   for (const w of worlds) {
     const quests = w.quests.filter(q => q.status === 'live');
-    const withPair = quests.filter(q => B.benchProblems(w, q.id).length === 2).length;
-    withPair === quests.length ? benchWorlds++ : fail(`world ${w.id}: ${quests.length - withPair} bench(es) without two problems`);
+    const withPair = quests.filter(q => rightCount(q, B.benchProblems(w, q.id).length)).length;
+    withPair === quests.length ? benchWorlds++ : fail(`world ${w.id}: ${quests.length - withPair} bench(es) without their problems (two; 12 to 20 for a chamber site)`);
   }
   benchWorlds === worlds.length ? ok(`every built bench in ${benchWorlds} worlds has its two problems in the pool`) : null;
   const ids = D.worldQuestionIds(worlds[0]);

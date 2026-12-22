@@ -65,13 +65,13 @@ const FAIR = PANS.findIndex(p => p.pct < 5) + 1;
 
 /* ------------------------------------------------------------------ layout */
 
-const BOARD_AT = { x: 43, y: 26 };
-const BARS_AT = { x: 116, y: 26 };
+const BOARD_AT = { x: 42, y: 26.5 };
+const BARS_AT = { x: 114, y: 26.5 };
 const startLine = init => `start: ${Object.entries(init).map(([n, v]) => `${conc(v)} M ${n}`).join(', ')}`;
-const plaque = (lines, at = { x: 115, y: 60 }, w = 56, id = 'plate', title = 'Vessel') => plaqueFixture(id, title, at, lines, { w });
+const plaque = (lines, at = { x: 72.5, y: 66 }, w = 120, id = 'plate', title = 'Vessel') => plaqueFixture(id, title, at, lines, { w });
 
-function boardWith(species, { lay = false } = {}) {
-  const { fixture, slots } = boardFixture('board', BOARD_AT, { species });
+function boardWith(species, { lay = false, at = BOARD_AT } = {}) {
+  const { fixture, slots } = boardFixture('board', at, { species });
   const chips = lay ? species.map((s, i) => changeChip(`c${i + 1}`, s.nu, { ...slots[i].at }, { zone: `slot:${slots[i].id}` })) : [];
   return { fixture, slots, chips };
 }
@@ -85,7 +85,7 @@ function aboveBelow(v, want, name) {
 const guessKey = () => { const g = recall(QUEST_KEY); return g && GUESS[g] ? g : null; };
 
 const S1_COLS = iceColumns(HI.species, HI_1);
-const S1_CHIPS_AT = [16, 38, 60, 82, 104].map(x => ({ x, y: 62 }));
+const S1_CHIPS_AT = [24, 48, 72, 96, 120].map(x => ({ x, y: 66 }));
 
 export const STAGES = [
   /* ---------------------------------------------------------------- 1 */
@@ -101,16 +101,16 @@ export const STAGES = [
     widget,
     table: pansTable({
       pieces: [
-        note('mx', '$-x$', { x: 28, y: 60 }),
-        note('px', '$+x$', { x: 78, y: 60 }),
-        note('p2x', '$+2x$', { x: 28, y: 80 }),
-        note('m2x', '$-2x$', { x: 78, y: 80 })
+        note('mx', '$-x$', { x: 26, y: 60 }),
+        note('px', '$+x$', { x: 76, y: 60 }),
+        note('p2x', '$+2x$', { x: 26, y: 76 }),
+        note('m2x', '$-2x$', { x: 76, y: 76 })
       ],
       fixtures: [
-        barsFixture('bars', { x: 54, y: 26 }, { species: S1_COLS, K: HI.K, max: 2, title: 'H₂ + I₂ ⇌ 2 HI', w: 96, h: 42 })
+        barsFixture('bars', { x: 52, y: 27 }, { species: S1_COLS, K: HI.K, max: 2, title: 'H₂ + I₂ ⇌ 2 HI', w: 100, h: 48 })
       ],
-      zones: { slots: [{ id: 'ans', label: 'Change in HI', at: { x: 128, y: 26 }, size: { w: 36, h: 14 } }] }
-    }, { h: 92 }),
+      zones: { slots: [{ id: 'ans', label: 'Change in HI', at: { x: 122, y: 27 }, size: { w: 34, h: 14 } }] }
+    }, { w: 142, h: 86 }),
     hints: [
       'Press "Run" and compare how much the $\\ce{HI}$ bar rises versus how much $\\ce{H2}$ falls.',
       'Look at the coefficient 2 in front of $\\ce{HI}$ in $\\ce{H2 + I2 <=> 2 HI}$.',
@@ -148,9 +148,9 @@ export const STAGES = [
           changeChip('k1', -1, S1_CHIPS_AT[0]), changeChip('k2', -1, S1_CHIPS_AT[1]), changeChip('k3', 1, S1_CHIPS_AT[2]),
           changeChip('k4', 2, S1_CHIPS_AT[3]), changeChip('k5', -2, S1_CHIPS_AT[4])
         ],
-        fixtures: [b.fixture, barsFixture('bars', BARS_AT, { species: S1_COLS, K: HI.K, max: 2, title: 'Vessel' })],
+        fixtures: [b.fixture, barsFixture('bars', BARS_AT, { species: S1_COLS, K: HI.K, max: 2, title: 'Vessel', w: 58, h: 49 })],
         zones: { slots: b.slots }
-      }, TALL),
+      }, { w: 145, h: 78 }),
       hints: [
         'Press "Run" and look at how each bar moves from its dotted starting outline.',
         'Compare how much the $\\ce{HI}$ bar rose with how much the $\\ce{H2}$ and $\\ce{I2}$ bars fell.',
@@ -210,15 +210,15 @@ export const STAGES = [
         pieces: b.chips,
         fixtures: [
           b.fixture,
-          barsFixture('bars', BARS_AT, { species: S1_COLS, K: HI.K, max: 2, title: 'Vessel' }),
+          barsFixture('bars', BARS_AT, { species: S1_COLS, K: HI.K, max: 2, title: 'Vessel', w: 58, h: 49 }),
           plaque([
             '$K = \\frac{[\\ce{HI}]^2}{[\\ce{H2}][\\ce{I2}]} = \\frac{(2x)^2}{(1.0 - x)^2} = 54$',
             'Take square root: $\\frac{2x}{1.0 - x} = \\sqrt{54}$'
-          ], { x: 43, y: 62 }, 78, 'steps', 'Setup'),
-          plaque([`$\\ce{H2 + I2 <=> 2 HI}$`, `$K = ${HI.K}$`, startLine(HI_1)], { x: 116, y: 62 }, 56)
+          ], { x: 42, y: 66 }, 80, 'steps', 'Setup'),
+          plaque([`$\\ce{H2 + I2 <=> 2 HI}$`, `$K = ${HI.K}$`, startLine(HI_1)], { x: 114, y: 66 }, 58)
         ],
         zones: { slots: b.slots }
-      }, { h: 78 }),
+      }, { w: 145, h: 84 }),
       hints: [
         'Look at the Equilibrium row of the ICE table and the $K$ setup below it.',
         'Set up $K = \\frac{(2x)^2}{(1.0 - x)^2} = 54$, then solve for $x$.',
@@ -265,10 +265,10 @@ export const STAGES = [
     prompt: 'How much of 1.0 M $\\ce{N2O4}$ turns into $\\ce{NO2}$ when $K = 0.0059$ for $\\ce{N2O4 <=> 2 NO2}$?',
     widget,
     table: pansTable({
-      pieces: [note('half', GUESS.half, { x: 30, y: 14 }), note('few', GUESS.few, { x: 78, y: 14 }), note('most', GUESS.most, { x: 30, y: 36 }), note('none', GUESS.none, { x: 78, y: 36 })],
-      fixtures: [clipFixture('clip', { x: 124, y: 55 }, 'react', { title: 'A reaction starting', kf: 0.02, kr: 0.2, seed: 7, span: 36, h: 32 })],
-      zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 124, y: 24 }, size: { w: 46, h: 16 } }] }
-    }, { h: 78 }),
+      pieces: [note('half', GUESS.half, { x: 24, y: 10 }), note('few', GUESS.few, { x: 70, y: 10 }), note('most', GUESS.most, { x: 24, y: 27 }), note('none', GUESS.none, { x: 70, y: 27 })],
+      fixtures: [clipFixture('clip', { x: 71, y: 58 }, 'react', { title: 'A reaction starting', kf: 0.02, kr: 0.2, seed: 7, span: 36, w: 92, h: 40 })],
+      zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 118, y: 18 }, size: { w: 44, h: 16 } }] }
+    }, { w: 142, h: 80 }),
     hints: [
       'Look at the equation $\\ce{N2O4 <=> 2 NO2}$ and its $K$ value of 0.0059.',
       'Compare $K = 0.0059$ with 1 to picture how much product might form.',
@@ -292,7 +292,7 @@ export const STAGES = [
   /* ---------------------------------------------------------------- 5 */
   (() => {
     const cols = iceColumns(N2.species, N2_START);
-    const b = boardWith(cols, { lay: true });
+    const b = boardWith(cols, { lay: true, at: { x: 32, y: 26.5 } });
     return {
       id: 's4-small',
       title: 'A Small $K$',
@@ -308,9 +308,9 @@ export const STAGES = [
       widget,
       table: pansTable({
         pieces: b.chips,
-        fixtures: [b.fixture, barsFixture('bars', BARS_AT, { species: cols, K: N2.K, max: 1, title: 'Vessel' }), plaque([`$\\ce{N2O4 <=> 2 NO2} \\cdot K = \\frac{[\\ce{NO2}]^2}{[\\ce{N2O4}]}$`, `$K = ${N2.K.toFixed(4)}$`, startLine(N2_START)])],
+        fixtures: [b.fixture, barsFixture('bars', { x: 94, y: 26.5 }, { species: cols, K: N2.K, max: 1, title: 'Vessel', w: 58, h: 49 }), plaque([`$\\ce{N2O4 <=> 2 NO2} \\cdot K = \\frac{[\\ce{NO2}]^2}{[\\ce{N2O4}]}$`, `$K = ${N2.K.toFixed(4)}$`, startLine(N2_START)], { x: 63, y: 65 }, 118)],
         zones: { slots: b.slots }
-      }, TALL),
+      }, { w: 126, h: 78, recorder: { at: { x: 122.5, y: 53 }, size: { w: 5, h: 3.4 } } }),
       hints: [
         'Look at the Equilibrium row of the ICE table and how close the $\\ce{N2O4}$ bar stays to its start.',
         'Notice how close the equilibrium $\\ce{N2O4}$ bar stays to its dotted starting outline.',
@@ -344,13 +344,13 @@ export const STAGES = [
     widget,
     table: pansTable({
       fixtures: [
-        ...PANS.map((p, i) => pickable(barsFixture(`bars${i + 1}`, { x: 25 + i * 50, y: 25 }, {
-          species: iceColumns(RP_SPECIES, { Reactant: p.start }), K: p.K, max: p.start, title: `Vessel ${i + 1}`, w: 48, h: 42,
+        ...PANS.map((p, i) => pickable(barsFixture(`bars${i + 1}`, { x: 24 + i * 47, y: 28 }, {
+          species: iceColumns(RP_SPECIES, { Reactant: p.start }), K: p.K, max: p.start, title: `Vessel ${i + 1}`, w: 44, h: 50,
           info: `K ${p.K}, start ${conc(p.start)} M`
         }), i + 1)),
-        choiceFixture('pick', 'Fair on', { x: 75, y: 58 }, { options: ['Vessel 1', 'Vessel 2', 'Vessel 3', ' '], start: 4, w: 56 })
+        choiceFixture('pick', 'Fair on', { x: 71, y: 66 }, { options: ['Vessel 1', 'Vessel 2', 'Vessel 3', ' '], start: 4, w: 72 })
       ]
-    }, { h: 70 }),
+    }, { w: 142, h: 78 }),
     hints: [
       'Press "Run" on each vessel and compare how far the Reactant bar drops from its dotted outline.',
       'Check which vessel loses almost none of its starting Reactant (under 5%).',
@@ -382,9 +382,9 @@ export const STAGES = [
       widget,
       table: pansTable({
         pieces: b.chips,
-        fixtures: [b.fixture, barsFixture('bars', BARS_AT, { species: cols, K: HBR.K, max: 1, reads: ['HBr'], title: 'Vessel' }), plaque(['$\\ce{H2 + Br2 <=> 2 HBr}$', startLine(HBR_START)])],
+        fixtures: [b.fixture, barsFixture('bars', BARS_AT, { species: cols, K: HBR.K, max: 1, reads: ['HBr'], title: 'Vessel', w: 58, h: 49 }), plaque(['$\\ce{H2 + Br2 <=> 2 HBr}$', startLine(HBR_START)])],
         zones: { slots: b.slots }
-      }, TALL),
+      }, { w: 145, h: 80 }),
       hints: [
         'Press "Run" to read the equilibrium $\\ce{HBr}$ concentration on the vessel.',
         'Set the equilibrium $[\\ce{HBr}]$ equal to $2x$ on the ICE table to find $x$.',

@@ -100,8 +100,8 @@ export const STAGES = [
     // The answer is given to the particles: each of the four kinds in the beaker always shows its oxidation number before and after, and one
     // tap marks it as changed (amber). The marks are hidden dials of the model (`own`, below).
     table: cellTable({
-      fixtures: [beakerFixture('beaker', { x: 57, y: 31 }, 'zncu', { title: 'Zinc in copper(II) sulfate' })]
-    }, { w: 114, h: 60 }),
+      fixtures: [beakerFixture('beaker', { x: 74, y: 30 }, 'zncu', { title: 'Zinc in copper(II) sulfate' })]
+    }, { w: 148, h: 92 }),
     hints: [
       'Look at each particle\'s before and after oxidation numbers on the Model.',
       'Compare each particle\'s before and after numbers on the Model to see which ones change.',
@@ -144,13 +144,13 @@ export const STAGES = [
     widget,
     table: cellTable({
       pieces: [
-        note('free', GUESS.free, { x: 30, y: 12 }),
-        note('gone', GUESS.gone, { x: 80, y: 12 }),
-        note('same', GUESS.same, { x: 30, y: 32 }),
-        note('fewer', GUESS.fewer, { x: 80, y: 32 })
+        note('free', GUESS.free, { x: 26, y: 10 }),
+        note('gone', GUESS.gone, { x: 76, y: 10 }),
+        note('same', GUESS.same, { x: 26, y: 29 }),
+        note('fewer', GUESS.fewer, { x: 76, y: 29 })
       ],
-      zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 132, y: 22 }, size: { w: 46, h: 16 } }] }
-    }, { w: 160, h: 48 }),
+      zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 132, y: 20 }, size: { w: 46, h: 16 } }] }
+    }, { w: 160, h: 106 }),
     hints: [
       'Look at the zinc strip and the copper(II) ions in the beaker.',
       'Consider what particles are present to interact with the electrons zinc loses.',
@@ -181,16 +181,16 @@ export const STAGES = [
     widget,
     table: cellTable({
       fixtures: [
-        ledgerFixture('hz', { x: 44, y: 24 }, {
-          title: 'Zinc half', base: bare(HALF.zn()), rows: ['charge'], w: 70, hide: true,
+        ledgerFixture('hz', { x: 42, y: 23 }, {
+          title: 'Zinc half', base: bare(HALF.zn()), rows: ['charge'], w: 74, hide: true,
           free: [{ dial: 'eL', kind: 'e', side: 'left', max: 4 }, { dial: 'eR', kind: 'e', side: 'right', max: 4 }]
         }),
-        ledgerFixture('hc', { x: 128, y: 24 }, {
-          title: 'Copper half', base: bare(HALF.cu()), rows: ['charge'], w: 70, hide: true,
+        ledgerFixture('hc', { x: 122, y: 23 }, {
+          title: 'Copper half', base: bare(HALF.cu()), rows: ['charge'], w: 74, hide: true,
           free: [{ dial: 'eL', kind: 'e', side: 'left', max: 4 }, { dial: 'eR', kind: 'e', side: 'right', max: 4 }]
         })
       ]
-    }, { w: 172, h: 50 }),
+    }, { w: 164, h: 96 }),
     hints: [
       'Look at the charge row on each half-reaction card and the amber electron dots on the Model.',
       'Compare the charge on the left and on the right of the arrow for the zinc card and for the copper card.',
@@ -237,11 +237,11 @@ export const STAGES = [
     widget,
     table: cellTable({
       fixtures: [
-        ledgerFixture('ha', { x: 40, y: 22 }, { title: 'Aluminum half', base: HALF.al(), mult: 4, w: 70, hide: true }),
-        ledgerFixture('hb', { x: 122, y: 22 }, { title: 'Copper half', base: HALF.cu(), mult: 4, w: 70, hide: true }),
-        tallyFixture('tl', { x: 81, y: 56 }, ['ha', 'hb'])
+        ledgerFixture('ha', { x: 41, y: 17 }, { title: 'Aluminum half', base: HALF.al(), mult: 4, w: 74, hide: true }),
+        ledgerFixture('hb', { x: 121, y: 17 }, { title: 'Copper half', base: HALF.cu(), mult: 4, w: 74, hide: true }),
+        tallyFixture('tl', { x: 81, y: 38 }, ['ha', 'hb'])
       ]
-    }, { w: 162, h: 72 }),
+    }, { w: 162, h: 96 }),
     hints: [
       'Look at the Electron tally and the multiplier circles over each strip on the Model.',
       'Compare the electrons given (3 per $\\ce{Al}$) with the electrons taken (2 per $\\ce{Cu^{2+}}$).',
@@ -286,10 +286,10 @@ export const STAGES = [
     // The answer is given to the particles: in each beaker, the metal or its ion is tapped (hidden dials `g1`, `g2` of the model: 1 metal, 2 ion).
     table: cellTable({
       fixtures: [
-        beakerFixture('b1', { x: 57, y: 31 }, 'cuag', { title: 'Copper in silver nitrate' }),
-        beakerFixture('b2', { x: 57, y: 91 }, 'mgfe', { title: 'Magnesium in iron(II) sulfate' })
+        beakerFixture('b1', { x: 56, y: 30 }, 'cuag', { title: 'Copper in silver nitrate' }),
+        beakerFixture('b2', { x: 166, y: 30 }, 'mgfe', { title: 'Magnesium in iron(II) sulfate' })
       ]
-    }, { w: 114, h: 122 }),
+    }, { w: 222, h: 126 }),
     hints: [
       'Look at the Before and After windows for both beakers on the Model.',
       'Compare each particle\'s Before and After oxidation numbers on the Model.',
@@ -327,8 +327,8 @@ export const STAGES = [
     widget,
     table: cellTable({
       fixtures: [
-        ledgerFixture('hm', { x: 48, y: 41 }, {
-          title: 'Permanganate half', base: { left: { MnO4: 1 }, right: { 'Mn2+': 1 }, eLeft: 0, eRight: 0 }, rows: S6_ROWS, w: 82,
+        ledgerFixture('hm', { x: 46, y: 50 }, {
+          title: 'Permanganate half', base: { left: { MnO4: 1 }, right: { 'Mn2+': 1 }, eLeft: 0, eRight: 0 }, rows: S6_ROWS, w: 84,
           free: [
             { dial: 'hL', kind: 'sp', species: 'H+', side: 'left', max: 10 },
             { dial: 'hR', kind: 'sp', species: 'H+', side: 'right', max: 10 },
@@ -337,10 +337,9 @@ export const STAGES = [
             { dial: 'eL', kind: 'e', side: 'left', max: 6 },
             { dial: 'eR', kind: 'e', side: 'right', max: 6 }
           ]
-        }),
-        plaqueFixture('plate', 'The solution', { x: 118, y: 20 }, ['Acidic solution.', '$\\ce{H+}$ ions and $\\ce{H2O}$ are available.'], { w: 52 })
+        })
       ]
-    }, { w: 150, h: 84 }),
+    }, { w: 176, h: 100 }),
     hints: [
       'Look at the four count rows (Mn, O, H, charge) on the permanganate card.',
       'Compare the left count with the right count in each row of the card, one row at a time.',
@@ -381,11 +380,11 @@ export const STAGES = [
     widget,
     table: cellTable({
       fixtures: [
-        ledgerFixture('hm', { x: 46, y: 22 }, { title: 'Permanganate half', base: HALF.mn(), mult: 3, w: 80, hide: true }),
-        ledgerFixture('hf', { x: 140, y: 22 }, { title: 'Iron(II) half', base: HALF.fe(), mult: 6, w: 80, hide: true }),
-        tallyFixture('tl', { x: 93, y: 56 }, ['hm', 'hf'])
+        ledgerFixture('hm', { x: 45, y: 17 }, { title: 'Permanganate half', base: HALF.mn(), mult: 3, w: 80, hide: true }),
+        ledgerFixture('hf', { x: 131, y: 17 }, { title: 'Iron(II) half', base: HALF.fe(), mult: 6, w: 80, hide: true }),
+        tallyFixture('tl', { x: 88, y: 38 }, ['hm', 'hf'])
       ]
-    }, { w: 186, h: 72 }),
+    }, { w: 176, h: 100 }),
     hints: [
       'Look at the Electron tally and the number of electrons on each half-reaction card.',
       'Compare the electrons needed by one permanganate ion with the electrons given by iron(II).',
@@ -426,14 +425,14 @@ export const STAGES = [
     // Four sealed beakers side by side in the model; tapping one marks its reaction as redox (hidden dials `r0` to `r3`).
     table: cellTable({
       fixtures: [
-        plaqueFixture('eqs', 'The four reactions', { x: 75, y: 15 }, [
+        plaqueFixture('eqs', 'The four reactions', { x: 84, y: 15 }, [
           'A: $\\ce{Zn + CuSO4 -> ZnSO4 + Cu}$',
           'B: $\\ce{AgNO3 + NaCl -> AgCl + NaNO3}$',
           'C: $\\ce{Mg + 2 HCl -> MgCl2 + H2}$',
           'D: $\\ce{NaOH + HCl -> NaCl + H2O}$'
-        ], { w: 144 })
+        ], { w: 160 })
       ]
-    }, { w: 150, h: 38 }),
+    }, { w: 168, h: 108 }),
     hints: [
       'Look at the four equations above the Model for any pure element (0) becoming an ion or compound.',
       'Check each element\'s Before and After oxidation numbers in each reaction.',
@@ -470,12 +469,16 @@ export const STAGES = [
 
 /** Every stage gets its mechanism view (3D at 3D On, flat otherwise); predict stages get a lead-in. */
 attachScenes(STAGES, {
-  compact: [0], inside: [], demos: { 1: 'zn-in-cu' },
+  demos: { 1: 'zn-in-cu' },
   own: {
-    0: { sitesKey: 'q1marks', dials: Object.fromEntries(S1_CARDS.map((c, i) => [`m${i}`, { min: 0, max: 1, step: 1, value: 0, label: `${c} changed` }])) },
-    2: { sitesKey: 'ledger' }, 3: { sitesKey: 'ledger' }, 6: { sitesKey: 'ledger' },
-    4: { sitesKey: 'q1gives', extra: { specName: 'two-displace' }, dials: { g1: { min: 0, max: 2, step: 1, value: 0, label: 'First beaker' }, g2: { min: 0, max: 2, step: 1, value: 0, label: 'Second beaker' } } },
-    7: { sitesKey: 'q1redox', extra: { specName: 'four-reactions' }, dials: Object.fromEntries(S8_CARDS.map((c, i) => [`r${i}`, { min: 0, max: 1, step: 1, value: 0, label: `Reaction ${'ABCD'[i]}` }])) }
+    0: { rect: { x: 74, y: 74, w: 140, h: 30 }, sitesKey: 'q1marks', dials: Object.fromEntries(S1_CARDS.map((c, i) => [`m${i}`, { min: 0, max: 1, step: 1, value: 0, label: `${c} changed` }])) },
+    1: { rect: { x: 80, y: 72, w: 154, h: 60 } },
+    2: { rect: { x: 42, y: 70, w: 74, h: 44 }, sitesKey: 'ledger' },
+    3: { rect: { x: 81, y: 71, w: 154, h: 46 }, sitesKey: 'ledger' },
+    4: { rect: { x: 56, y: 92, w: 104, h: 56 }, sitesKey: 'q1gives', extra: { specName: 'two-displace' }, dials: { g1: { min: 0, max: 2, step: 1, value: 0, label: 'First beaker' }, g2: { min: 0, max: 2, step: 1, value: 0, label: 'Second beaker' } } },
+    5: { rect: { x: 132, y: 74, w: 80, h: 42 } },
+    6: { rect: { x: 88, y: 73, w: 166, h: 50 }, sitesKey: 'ledger' },
+    7: { rect: { x: 84, y: 48, w: 160, h: 34 }, sitesKey: 'q1redox', extra: { specName: 'four-reactions' }, dials: Object.fromEntries(S8_CARDS.map((c, i) => [`r${i}`, { min: 0, max: 1, step: 1, value: 0, label: `Reaction ${'ABCD'[i]}` }])) }
   }
 });
 
@@ -528,8 +531,8 @@ export const CHECKS = { S1_CARDS, S5_CARDS, S5_SLOT, S8_CARDS, S6_ROWS, GUESS };
 
 /* The why-pass (`docs/teaching-pass/brinewire-why-audit.md`): the particle-scale cause of each stage, played beside the bench. */
 attachCloseUps(STAGES, {
-  2: () => faceFixture('close', ORIGIN, { fixed: [{ metal: 'zn', ion: 'cu' }] }),
-  4: () => faceFixture('close', ORIGIN, { of: ['b1', 'b2'], w: 96, h: 48 }),
-  5: () => mno4Fixture('close', ORIGIN, { of: 'hm', h: 40 }),
-  7: () => faceFixture('close', ORIGIN, { mode: 'four', w: 112, h: 40, title: 'Close-up: the four reactions' })
+  2: () => faceFixture('close', { x: 122, y: 68 }, { fixed: [{ metal: 'zn', ion: 'cu' }], w: 74, h: 42 }),
+  4: () => faceFixture('close', { x: 166, y: 92 }, { of: ['b1', 'b2'], w: 104, h: 56 }),
+  5: () => mno4Fixture('close', { x: 132, y: 27 }, { of: 'hm', w: 80, h: 44 }),
+  7: () => faceFixture('close', { x: 84, y: 85 }, { mode: 'four', w: 160, h: 34, title: 'Close-up: the four reactions' })
 });

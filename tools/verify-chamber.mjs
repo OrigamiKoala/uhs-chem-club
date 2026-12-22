@@ -1,0 +1,218 @@
+#!/usr/bin/env node
+/**
+ * verify-chamber.mjs — Every stage of every chamber site is real chemistry, says why a wrong answer is wrong, and can be played to its end.
+ *
+ *   node tools/verify-chamber.mjs [site id]        one site, or every site with a module, the template and the demo
+ *
+ *   1. ENGINE   structures, shapes and arrows against values typed in here (bond angles, a chair, inversion, conserved charge)
+ *   2. CHART    a live site's sections and stage counts match its entry in `worlds/unit13-organic.js`
+ *   3. WORDS    prompt, hints, reward and lead cards keep to the limits; no banned word (`glossary/thornmere.js`)
+ *   3b. RULES   each idea is practiced on different molecules and comes back later, no stage is a copy, and molecule names are few
+ *               (`lib/site-rules.mjs`)
+ *   4. STAGES   the answer is accepted, each slip is refused with a reason of its own, every scene is a possible molecule with no two atoms
+ *               in one place, and each place the answer needs can be touched on a laptop and on a phone
+ *   5. 3D ON    the model is built for every scene, and each place falls on the same spot of the glass as at 3D Off
+ *   6. PLAY     the real chamber is mounted on a small document and every stage is worked with real touches and real key presses
+ */
+import { readdirSync, existsSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { installMiniDom, setBox } from './lib/mini-dom.mjs';
+
+const { document, frame } = installMiniDom(); document.compatMode = 'CSS1Compat';
+const root = fileURLToPath(new URL('..', import.meta.url));
+const only = process.argv[2] || null;
+const bad = []; let count = 0; let where = '';
+const ok = (yes, msg) => { count++; if (!yes) bad.push(`${where}${msg}`); return yes; };
+
+const chem = await import('../src/learn/chamber/chem.js');
+const shape = await import('../src/learn/chamber/shape.js');
+const sc = await import('../src/learn/chamber/scene.js');
+const { grade, solutionOf, stepsOf, kindOf } = await import('../src/learn/chamber/grade.js');
+const site = await import('../src/learn/chamber/site.js');
+const { Eye } = await import('../src/learn/chamber/eye.js');
+const { Touch } = await import('../src/learn/chamber/touch.js');
+const { practiceFaults, nameFaults, namesIn, moleculeKey } = await import('./lib/site-rules.mjs');
+const { TERMS, QUESTS, BANNED, BIG_NAMES } = await import('../src/learn/glossary/thornmere.js');
+const { getWorld } = await import('../src/learn/curriculum.js');
+const { isMathSpec, mathText } = await import('../src/ui/math-explainer.js');
+const { View3D } = await import('../src/learn/chamber/view3d.js');
+const THREE = await import('three');
+const { tierManager } = await import('../src/three/tier.js');
+
+const at = (p, n) => [p[n * 3], p[n * 3 + 1], p[n * 3 + 2]]; const sub = (a, b) => a.map((v, k) => v - b[k]); const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const dist = (p, a, b) => Math.hypot(...sub(at(p, a), at(p, b)));
+const angle = (p, a, b, c) => { const u = sub(at(p, a), at(p, b)); const v = sub(at(p, c), at(p, b)); return Math.acos(Math.max(-1, Math.min(1, dot(u, v) / Math.hypot(...u) / Math.hypot(...v)))) * 180 / Math.PI; };
+
+/* ------------------------------------------------------------------ 1. engine */
+{
+  where = 'engine: ';
+  const mol = s => sc.molecule(s); const id = (g, x) => chem.indexOf(g, x);
+  for (const [s, f] of [['C', '\\ce{CH4}'], ['CC(=O)O', '\\ce{C2H4O2}'], ['C1=CC=CC=C1', '\\ce{C6H6}'], ['C[N+](C)(C)C', '\\ce{C4H12N^{+}}'], ['OS(=O)(=O)O', '\\ce{H2O4S}'], ['OC[C@H]1O[C@@H](O)[C@H](O)[C@@H](O)[C@@H]1O', '\\ce{C6H12O6}']]) ok(chem.formulaTex(chem.parseSmiles(s)) === f, `${s} should be ${f}, got ${chem.formulaTex(chem.parseSmiles(s))}`);
+  for (const [s, a, b, c, want] of [['C', 'C1h1', 'C1', 'C1h2', 109.5], ['C=C', 'C1h1', 'C1', 'C1h2', 120], ['C#C', 'C1h1', 'C1', 'C2', 180], ['C1CC1', 'C1', 'C2', 'C3', 60], ['O', 'O1h1', 'O1', 'O1h2', 109.5], ['CC(=O)N', 'C2', 'N1', 'N1h1', 120]]) { const { g, p } = mol(s); const got = angle(p, id(g, a), id(g, b), id(g, c)); ok(Math.abs(got - want) < 6, `${s}: angle ${a}-${b}-${c} is ${got.toFixed(0)}, expected about ${want}`); }
+  { const { g, p } = mol('C1CCCCC1'); const r = shape.ringsOf(g)[0]; const n = r.map((k, i) => { const a = at(p, k); const b = at(p, r[(i + 1) % 6]); const c = at(p, r[(i + 2) % 6]); const d = at(p, r[(i + 3) % 6]); const X = (u, w) => [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]]; const n1 = X(sub(b, a), sub(c, b)); const n2 = X(sub(c, b), sub(d, c)); return Math.acos(dot(n1, n2) / Math.hypot(...n1) / Math.hypot(...n2)) * 180 / Math.PI; }); ok(n.every(t => t > 45 && t < 68), `cyclohexane is not a chair: turns ${n.map(t => t.toFixed(0))}`); }
+  { const { g, p } = mol('C1=CC=CC=C1'); const flat = Math.max(...g.atoms.map((_, n) => Math.abs(p[n * 3 + 2]))); ok(flat < 0.15, `benzene is not flat: ${flat.toFixed(2)} angstrom out of its plane`); }
+  for (const s of ['[C@](F)(Cl)(Br)[H]', '[C@@](F)(Cl)(Br)[H]', 'N[C@@H](C)C(=O)O', 'N[C@H](C)C(=O)O']) { const { g, p } = mol(s); g.atoms.forEach(A => { if (A.chir) ok((shape.volume(p, A.order) > 0) === (A.chir === '@'), `${s}: ${A.id} came out as the other mirror form`); }); }
+  { // A group pushed from behind turns the center over; nothing scripts it.
+    const s = sc.buildScene({ mols: { nu: '[OH-]', sub: '[C@](C)([H])(CC)Br' }, place: { nu: { atom: 'nu.O1', to: 'sub.C1', away: 'sub.Br1' } } }); const c = id(s.graph, 'sub.C1'); const br = id(s.graph, 'sub.Br1'); const o = id(s.graph, 'nu.O1'); const rest = chem.neighbours(s.graph, c).filter(k => k !== br);
+    ok(angle(s.p, o, c, br) > 170, 'the pair does not come in line behind the bond that breaks'); const r = sc.react(s, [{ from: 'nu.O1:lp', to: 'sub.C1' }, { from: 'sub.C1-sub.Br1', to: 'sub.Br1' }]);
+    ok(!r.error && Math.sign(shape.volume(s.p, [...rest, br])) === -Math.sign(shape.volume(r.p, [...rest, o])), 'substitution from behind does not turn the center over'); ok(r.graph.atoms.reduce((q, A) => q + A.q, 0) === -1, 'charge is not conserved'); }
+  for (const [arrows, re] of [[[{ from: 'nu.O1:lp', to: 'sub.C1' }], /five|5 electron pairs/], [[{ from: 'nu.O1', to: 'sub.C1' }], /starts at an electron pair/], [[{ from: 'nu.O1:lp', to: 'sub.C1h1' }], /hydrogen with two bonds/]]) { const s = sc.buildScene({ mols: { nu: '[OH-]', sub: 'CBr' }, place: { nu: { atom: 'nu.O1', to: 'sub.C1' } } }); ok(re.test(chem.applyArrows(s.graph, arrows).error || ''), `impossible arrows ${JSON.stringify(arrows)} are allowed or explained wrongly`); }
+  { const g = chem.parseSmiles('CC(C)Br'); const f = s => chem.fingerprint(g, { sites: [s] }); ok(f('C1h1') === f('C3h2') && f('C1h1') !== f('C2h1') && f('C1') === f('C3'), 'symmetric places are told apart, or different ones are not'); }
+  for (const s of ['c1ccccc1', 'C(', 'C1CC', 'CX', 'C(C)(C)(C)(C)C']) { let threw = false; try { chem.parseSmiles(s); } catch (e) { threw = true; } ok(threw, `"${s}" should be refused`); }
+  { const d = sc.buildDrawing({ mols: { m: 'C[C@H](O)CC' } }); ok(d.wedges.length === 1, 'a stereocenter is drawn without a wedge'); }
+}
+
+/* ------------------------------------------------------------------ 3b. the rules catch what they are for */
+{
+  where = 'rules: ';
+  for (const [a, b, same] of [['CCO', 'OCC', true], ['C[C@H](O)F', 'C[C@@H](O)F', false], ['C[C@H](O)F', 'F[C@@H](O)C', true], ['CCO', 'CCCO', false]]) ok((moleculeKey(a) === moleculeKey(b)) === same, `${a} and ${b} are taken for ${same ? 'different molecules' : 'one molecule'}`);
+  for (const [t, n] of [['Which carbon in 2-methylpropan-1-ol is poorest?', 1], ['The benzyl cation forms.', 1], ['Acetone and butanoic acid', 2], ['Formal charge on a pyramidal center, method, together, cyclic, something', 0], ['The carbon beside oxygen loses the pair.', 0]]) ok(namesIn(t).length === n, `finds ${namesIn(t).length} names in "${t}", not ${n}: ${namesIn(t).join(', ')}`);
+  const st = (idea, a, more = {}) => ({ idea, mols: { a }, prompt: 'Which atom has a lone pair?', ...more }); const make = (secs, more = {}) => ({ id: 'x', ideas: { p: 'one', q: 'two' }, sections: secs.map((stages, k) => ({ id: `s${k}`, stages })), ...more });
+  const good = make([[st('p', 'CO'), st('p', 'CN'), st('p', 'CCO')], [st('q', 'CF'), st('p', 'CS'), st('q', 'CCl'), st('q', 'CBr')], [st('p', 'CCN'), st('q', 'CCF')]]); const run = S => practiceFaults(S, site.stagesOf(S));
+  ok(run(good).length === 0, `a sound site is refused: ${run(good).join('; ')}`);
+  for (const [what, re, S] of [
+    ['a copy', /same idea and same molecules/, make([[st('p', 'CO'), st('p', 'CN'), st('p', 'OC')], [st('q', 'CF'), st('p', 'CS'), st('q', 'CCl')], [st('q', 'CCF')]])],
+    ['an idea met twice', /"q" is worked in 2/, make([[st('p', 'CO'), st('p', 'CN'), st('p', 'CCO')], [st('q', 'CF'), st('p', 'CS')], [st('q', 'CCF')]])],
+    ['a section that looks back at nothing', /brings back no idea/, make([[st('p', 'CO'), st('p', 'CN'), st('p', 'CCO')], [st('q', 'CF'), st('q', 'CCl')], [st('q', 'CCF')]])],
+    ['a new idea in the boss', /boss brings in a new idea/, make([[st('p', 'CO'), st('p', 'CN'), st('p', 'CCO')], [st('p', 'CF')], [st('q', 'CCF'), st('q', 'CCl'), st('q', 'CBr')]])],
+    ['two stages running on one molecule', /same molecules as the stage before/, make([[st('p', 'CO'), st('p', 'CN'), st('p', 'CCO')], [st('q', 'CS'), st('p', 'CS'), st('q', 'CCl')], [st('q', 'CCF')]])]
+  ]) ok(run(S).some(f => re.test(f)), `${what} is let through`);
+  const texts = s => [s.prompt, ...(s.lead || []).map(c => c.text)]; const named = (S, o) => nameFaults(S, site.stagesOf(S), texts, o); const say = w => ({ prompt: `Which atom of ${w} has a lone pair?` }); const card = { lead: [{ text: 'This is **acetone**.', mols: { m: 'CC(=O)C' } }] };
+  ok(named(good).length === 0, 'a site with no names is refused'); ok(named(make([[st('p', 'CO', say('methanol'))]])).some(f => /never taught, "methanol"/.test(f)), 'a name nobody taught is let through');
+  ok(named(make([[st('p', 'CO', { ...say('acetone'), ...card }), st('p', 'CN', say('acetone')), st('p', 'CS', say('acetone'))]], { names: ['acetone'] })).length === 0, 'a name taught on a card and used is refused');
+  ok(named(make([[st('p', 'CO', say('acetone'))]], { names: ['acetone'] })).length === 2, 'a name taught off its card and used once is let through');
+}
+
+{ // The big names: each belongs to a real section, no more than three to one, and a site that leaves one out is caught.
+  where = 'big names: '; const w13 = getWorld('unit13'); const all = Object.values(BIG_NAMES).flatMap(x => Object.values(x).flat()); ok(new Set(all).size === all.length, 'one is listed twice');
+  for (const [id, secs] of Object.entries(BIG_NAMES)) for (const [sec, list] of Object.entries(secs)) { ok(w13.quests.find(x => x.id === id)?.sections?.some(s => s.id === sec), `${id} has no section "${sec}"`); ok(list.length <= 3, `${id} ${sec} has ${list.length}; three at the most`); }
+  const S = { id: 'x', sections: [{ id: 'a', stages: [{}] }, { id: 'b', stages: [{}] }] }; const at = stage => [{ term: 'enolate', quest: 'x', stage, re: /enolates?/i }]; const n = terms => nameFaults(S, site.stagesOf(S), () => [], { terms, big: { a: ['enolate'] } }).length;
+  ok(n(at(1)) === 0, 'a big name taught in its section is refused'); ok(n([]) === 1, 'a big name left out is let through'); ok(n(at(2)) === 1, 'a big name taught too late is let through');
+}
+
+/* ------------------------------------------------------------------ the sites */
+
+const world = getWorld('unit13'); const jobs = [];
+for (const quest of world.quests.filter(x => x.arena === 'chamber')) {
+  const file = `${root}src/learn/sites/${quest.id}/index.js`; const built = existsSync(file); where = `${quest.id}: `;
+  ok(quest.stageCount === quest.sections.reduce((n, s) => n + s.stages, 0), 'stageCount is not the sum of its sections'); ok(quest.stageCount >= 50 && quest.stageCount <= 62, `${quest.stageCount} stages; a site has 50 to 62`);
+  ok(quest.sections[quest.sections.length - 1].boss, 'the last section is not the boss'); ok((quest.status === 'live') <= built, 'live in the chart with no src/learn/sites module');
+  if (built) jobs.push({ mod: await import(file), chart: quest, draft: quest.status !== 'live' });
+}
+{ const t = await import('../src/learn/sites/_template/index.js'); jobs.push({ mod: t, chart: t.CHART, template: true }); }
+if (existsSync(`${root}src/learn/chamber/demo-site.js`)) { const d = await import('../src/learn/chamber/demo-site.js'); jobs.push({ mod: d, chart: d.CHART, template: true }); }
+for (const d of readdirSync(`${root}src/learn/sites`, { withFileTypes: true })) if (d.isDirectory() && d.name !== '_template') ok(world.quests.some(x => x.id === d.name), `src/learn/sites/${d.name} is in no chart`);
+
+const plain = s => String(s || '').replace(/\*\*/g, '').replace(/\$[^$]*\$/g, 'x'); const words = s => plain(s).trim().split(/\s+/).filter(w => /\w/.test(w)).length;
+const sentences = s => (plain(s).trim().match(/[.?!](?=\s|$)/g) || []).length;
+
+const GLASS = [['laptop', 1440, 900, { x: 460, y: 130, w: 960, h: 750 }], ['phone', 390, 844, { x: 10, y: 170, w: 370, h: 330 }]];
+/** Can the place be hit where it is drawn, at the opening view or after a turn a student would make? */
+function touchable(scene, stage, id) {
+  const s = scene.sites.find(k => k.id === chem.siteId(scene.graph, chem.siteOf(scene.graph, id))); if (!s) return 'is not in the scene';
+  for (const [name, W, H, box] of GLASS) {
+    const eye = new Eye(); eye.setGlass(W, H, box); eye.frame([scene], { fixed: Boolean(scene.drawing) }); let hit = false;
+    for (const yaw of scene.drawing ? [0] : [0, 0.6, -0.6, 1.2, -1.2, 2.4, 3.1]) for (const pitch of scene.drawing ? [0] : [0, 0.6, -0.6, 1.2]) { eye.yaw = yaw; eye.pitch = pitch; const q = eye.project(s.at); if (Touch.prototype.hit.call({ scene, eye, mode: stage.kind, kinds: stage.touch }, q, 0) === s.id && q.x > 0 && q.x < W && q.y > 0 && q.y < H) { hit = true; break; } }
+    if (!hit) return `cannot be touched on a ${name}`;
+  }
+  return null;
+}
+function soundScene(scene, name) {
+  const g = scene.graph; for (const f of chem.faultsOf(g)) ok(false, `${name}: ${f}`); if (scene.drawing) { const q = [...scene.place.values()]; for (let a = 0; a < q.length; a++) for (let b = a + 1; b < q.length; b++) ok(Math.hypot(q[a][0] - q[b][0], q[a][1] - q[b][1]) > 0.55, `${name}: two atoms of the drawing sit on each other`); return; }
+  for (const b of g.bonds) { const e = Math.abs(dist(scene.p, b.a, b.b) - shape.bondLength(g.atoms[b.a].el, g.atoms[b.b].el, b.order)); ok(e < 0.2, `${name}: bond ${g.atoms[b.a].id}-${g.atoms[b.b].id} is off by ${e.toFixed(2)} angstrom`); }
+  for (let a = 0; a < g.atoms.length; a++) for (let b = a + 1; b < g.atoms.length; b++) if (!chem.bondBetween(g, a, b)) { const near = dist(scene.p, a, b); ok(near > 1.35, `${name}: ${g.atoms[a].id} and ${g.atoms[b].id} are ${near.toFixed(2)} angstrom apart`); }
+}
+
+/* ------------------------------------------------------------------ 5. 3D on */
+
+const eye3 = new Eye(); eye3.setGlass(...GLASS[0].slice(1)); const view3 = new View3D(eye3);
+/** Build a scene at 3D On and compare where its atoms land with where the touch layer thinks they are. */
+function builds(scene, name) {
+  if (scene.drawing) return; eye3.home(); eye3.frame([scene]); eye3.yaw = 0.5; eye3.pitch = -0.4; view3.setScene(scene); view3.update(0); view3.scene.updateMatrixWorld(true); let off = 0;
+  for (const s of scene.sites) { const v = new THREE.Vector3(...s.at).applyMatrix4(view3.root.matrixWorld).project(view3.camera); const q = eye3.project(s.at); off = Math.max(off, Math.hypot((v.x + 1) / 2 * eye3.W - q.x, (1 - v.y) / 2 * eye3.H - q.y)); }
+  ok(off < 1.5, `${name}: 3D On and 3D Off differ by ${off.toFixed(1)} px`); const n = chem.pieces(scene.graph).count; for (let k = 0; k < n; k++) { const c = view3.clouds[k]; ok(c.count > 200, `${name}: molecule ${k + 1} has no charge map`); ok(c.count < 23000 * 3, `${name}: the charge map of molecule ${k + 1} is cut off at its triangle limit`); const p = c.geometry.attributes.position.array; let far = 0; for (let i = 0; i < c.count * 3; i++) far = Math.max(far, Math.abs(p[i])); ok(far < 0.96, `${name}: the charge map of molecule ${k + 1} is cut by its box`); }
+}
+
+/** Every string a stage prints. */
+const textOf = s => [s.title, s.prompt, ...(s.hints || []), s.reward?.text, mathText(s.reward?.math), ...(s.lead || []).map(c => c.text), ...(s.options || []).map(o => o.label), ...(s.misses || []).map(m => m.msg)].filter(Boolean);
+const taught = []; const upTo = id => { const k = QUESTS.indexOf(id); return TERMS.filter(t => k < 0 || QUESTS.indexOf(t.quest) <= k); };
+
+let played = 0;
+for (const { mod, chart, template } of jobs) {
+  if (only && chart.id !== only) { taught.push(...(mod.SITE.names || [])); continue; }
+  const S = mod.SITE; where = `${chart.id}: `;
+  ok(typeof mod.mount === 'function', 'exports no mount'); if (!mod.CHART || mod.meta) ok(mod.meta?.stageCount === site.stagesOf(S).length, 'exports no meta.stageCount, or a wrong one'); ok(S.sections.length === chart.sections.length && S.sections.every((s, i) => s.id === chart.sections[i].id), 'sections are not the chart\'s, in its order');
+  S.sections.forEach((s, i) => ok(s.stages.length === chart.sections[i]?.stages, `section ${s.id} has ${s.stages.length} stages; the chart says ${chart.sections[i]?.stages}`));
+  const stages = site.stagesOf(S); const told = stages.filter(s => s.kind === 'choice' || s.kind === 'number').length; if (!template) ok(told <= stages.length * 0.35, `${told} of ${stages.length} stages are a choice or a number; at least two thirds are answered on the molecule`);
+  if (!template) for (const f of practiceFaults(S, stages)) ok(false, f); for (const f of nameFaults(S, stages, textOf, { terms: upTo(chart.id), known: taught, big: BIG_NAMES[chart.id] })) ok(false, f); taught.push(...(S.names || []));
+  for (const stage of stages) {
+    where = `${chart.id} ${stage.sectionId} ${stage.inSection + 1} (${stage.title}): `;
+    ok(kindOf(stage.kind), `no kind "${stage.kind}"`); if (!kindOf(stage.kind)) continue;
+    ok(stage.title && words(stage.title) <= 6, 'title is over 6 words'); ok(words(stage.prompt) <= 25 && words(stage.prompt) > 2, `prompt is ${words(stage.prompt)} words (25 at most)`); ok((stage.hints || []).length === 3, 'needs three hints'); for (const h of stage.hints || []) ok(sentences(h) === 1 && words(h) <= 25, `hint is not one sentence of 25 words at most: "${h}"`);
+    ok(stage.reward?.text && words(stage.reward.text) <= 40, `reward is ${words(stage.reward?.text)} words (40 at most)`); if (stage.reward?.math) ok(isMathSpec(stage.reward.math), 'reward.math is not a math explainer');
+    for (const c of stage.lead || []) ok(c.text && words(c.text) <= 45, `a lead card is ${words(c.text)} words (45 at most)`);
+    const text = textOf(stage);
+    for (const t of text) { ok(!/!/.test(plain(t)), `has an exclamation mark: "${t}"`); ok(!/[\u2014]/.test(t), `has a long dash: "${t}"`); for (const b of BANNED) if (b.re.test(plain(t)) && !(b.except || []).includes(chart.id)) ok(false, `"${plain(t).match(b.re)[0]}" (${b.why}; use ${b.use}): "${t}"`); }
+    if (stage.kind === 'choice') { ok(stage.options?.length >= 2 && stage.options.some(o => o.id === stage.answer.choice), 'its answer is not one of its options'); const right = stage.options.find(o => o.id === stage.answer.choice)?.label?.toLowerCase(); for (const h of stage.hints || []) ok(!right || !h.toLowerCase().includes(right), `a hint says the answer: "${h}"`); }
+    if (stage.options) {
+      const drawn = stage.options.filter(o => o.mols).length; ok(drawn === 0 || drawn === stage.options.length, 'some options are drawn and some are words');
+      ok(new Set(stage.options.map(o => (o.mols ? Object.values(o.mols).map(moleculeKey).sort().join('+') : o.label))).size === stage.options.length, 'two options are the same'); if (drawn) for (const o of stage.options) try { soundScene(sc.buildDrawing({ mols: o.mols }), `option ${o.id}`); } catch (e) { ok(false, `option ${o.id}: ${e.message}`); }
+    }
+
+    let scenes = [null];
+    try {
+      const open = site.openScene(stage); const after = stage.after ? (stage.after.mols ? site.openScene(stage.after) : open) : null;
+      if (open) { const run = stage.kind === 'arrows' ? site.runSteps(open, stage.answer.steps) : [open]; if (!ok(!run.error, `its own arrows fail: ${run.error}`)) continue; scenes = run; }
+      if (after) { const run = site.runSteps(after, stage.after.play || []); if (ok(!run.error, `after: ${run.error}`)) run.forEach((s, k) => soundScene(s, `after scene ${k + 1}`)); }
+      for (const [k, c] of (stage.lead || []).entries()) { if (!site.hasScene(c)) { ok(!c.play, `lead card ${k + 1} plays arrows with no molecule`); continue; } const run = site.runSteps(site.openScene(c), c.play || []); if (ok(!run.error, `lead card ${k + 1}: ${run.error}`)) run.forEach((s, j) => soundScene(s, `lead card ${k + 1} scene ${j + 1}`)); if (c.play && stage.kind === 'arrows') ok(JSON.stringify(c.mols) !== JSON.stringify(stage.mols), `lead card ${k + 1} plays this stage's own answer`); }
+    } catch (e) { ok(false, e.message); continue; }
+    scenes.forEach((s, k) => { if (s) { soundScene(s, `scene ${k + 1}`); if (stage.cloud !== false) builds(s, `scene ${k + 1}`); } });
+    for (let k = 0; k < stepsOf(stage); k++) {
+      const v = grade(stage, scenes[k], solutionOf(stage, k), k); ok(v.ok, `its own answer is refused at step ${k + 1}: ${v.msg}`); const ids = stage.kind === 'arrows' ? stage.answer.steps[k].flatMap(a => [a.from, a.to]) : stage.answer.sites || [];
+      if (scenes[k]) for (const s of ids) { const why = touchable(scenes[k], { ...stage, touch: stage.touch || ['atom', 'lp', 'bond'] }, s); ok(!why, `${s} ${why}`); }
+    }
+    if (!stage.predict) { ok((stage.slips || []).length >= 2, 'needs two slips (likely wrong answers) or more'); for (const slip of stage.slips || []) { const v = grade(stage, scenes[slip.step || 0], slip.payload, slip.step || 0); ok(!v.ok && !v.notYet, `a slip is accepted or not graded: ${JSON.stringify(slip.payload)}`); ok(!v.generic, `a slip only gets the plain line; give it a miss of its own: ${JSON.stringify(slip.payload)}`); } }
+  }
+  play(mod, chart);
+}
+
+/* ------------------------------------------------------------------ 6. play */
+
+/** Work the whole site in the real chamber: every stage by touch, a wrong answer first, and a boss lost once on the way. */
+function play(mod, chart) {
+  const S = mod.SITE; const stages = site.stagesOf(S); tierManager.currentTier = 'T1';
+  for (const [name, W, H] of GLASS) {
+    setBox(W, H); const host = document.createElement('div'); document.body.appendChild(host); const reported = []; let complete = 0; let left = 0; const done = new Set();
+    const ctx = { quest: chart, stage: null, done, initialStage: 0, reportStage: n => reported.push(n), reportComplete: () => { complete++; }, exit: () => { left++; }, finish: null };
+    where = `${chart.id} played on a ${name}: `; let game = mod.mount(host, ctx); const say = () => host.querySelector('[data-say]').textContent; const press = d => { const k = host.querySelector(`[data-do="${d}"]`); if (!k) throw new Error(`no "${d}" key`); k.click(); };
+    const settle = () => { for (let k = 0; k < 600 && (k < 4 || host.querySelector('[data-do="go"]').disabled); k++) frame(1 / 30); };
+    try {
+      for (let n = 0; n < stages.length; n++) {
+        const stage = stages[n]; where = `${chart.id} played on a ${name}, ${stage.sectionId} ${stage.inSection + 1}: `; settle();
+        for (let k = 0; k < (stage.lead || []).length; k++) { ok(host.querySelector('[data-text]').textContent.length > 5, 'an empty lead card'); press('go'); settle(); }
+        for (let h = 0; h < 3; h++) press('hint'); ok(host.querySelectorAll('.hint-rung').length === 3, 'three hints do not show'); press('go'); ok(say().length > 5, 'Submit with nothing marked says nothing');
+        const enter = payload => { const g = game.test; const T = g.touch; if (payload.arrows) for (const a of payload.arrows) { T.armed = null; tap(T, a.from); tap(T, a.to); } else if (payload.sites) for (const s of payload.sites) tap(T, s); else if (payload.choice) host.querySelector(`[data-id="${payload.choice}"]`).click(); else if (payload.value !== undefined) { const i = host.querySelector('.ch-number input'); i.value = String(payload.value); i.fire('input'); } else g.panel()?.set?.(payload); };
+        const slip = (stage.slips || []).find(s => !s.step); if (slip) { enter(slip.payload); press('go'); ok(/bad|Not yet|Integrity/.test(say()) || say().length > 10, 'a wrong answer gets no reason'); press('clear'); }
+        for (let k = 0; k < stepsOf(stage); k++) { enter(solutionOf(stage, k)); press('go'); settle(); ok(host.querySelector('[data-say]').querySelector('.stage-success-banner'), `the right answer is not taken at step ${k + 1}: "${say()}"`); }
+        if (stage.after || stage.kind === 'arrows') { press('replay'); settle(); } const last = stage.inSection === S.sections[stage.sectionIndex].stages.length - 1;
+        if (last && n < stages.length - 1 && host.querySelector('[data-do="go"]').textContent === 'Leave station') { const was = left; press('go'); ok(left === was + 1, 'Leave station does not leave'); game.dispose(); game = mod.mount(host, { ...ctx, initialStage: n + 1 }); } else if (n < stages.length - 1) press('go');
+        played++;
+      }
+      where = `${chart.id} played on a ${name}: `; ok(done.size === stages.length && new Set(reported).size === stages.length, `${reported.length} of ${stages.length} stages were saved`); ok(complete >= 1, 'the finished site was not saved as complete');
+      // A boss: three misses send it back to its first phase and save nothing.
+      const b = chart.sections.findIndex(s => s.boss); if (b >= 0) { game.dispose(); done.clear(); reported.length = 0; const first = stages.find(s => s.sectionIndex === b); game = mod.mount(host, { ...ctx, initialStage: first.n }); settle(); if (!first.lead) { const g = game.test; for (let k = 0; k < 3; k++) { press('clear'); const p = first.slips[0].payload; if (p.arrows) p.arrows.forEach(a => { tap(g.touch, a.from); tap(g.touch, a.to); }); else if (p.sites) p.sites.forEach(s => tap(g.touch, s)); else break; press('go'); if (k === 2) ok(/Integrity lost/.test(say()), 'three misses do not end the trial'); } ok(reported.length === 0, 'a lost trial saved a phase'); } }
+      const c = host.querySelector('.ch-glass')?.ctx?.stats; ok(c?.calls > 40, `the chamber draws nothing (${c?.calls} calls)`); ok(!c?.nan, 'the chamber draws at a place that is not a number');
+    } catch (e) { ok(false, `${e.stack?.split('\n').slice(0, 3).join(' ')}`); }
+    game.dispose(); host.remove(); ok(document.querySelectorAll('.boss-hud').length === 0, 'a boss plate is left behind');
+  }
+}
+/** A finger down and up on a place, turning the model first if the place is hidden from here. */
+function tap(T, id) {
+  const E = T.eye; const s = T.scene.sites.find(k => k.id === chem.siteId(T.scene.graph, chem.siteOf(T.scene.graph, id))); if (!s) throw new Error(`no place "${id}" on the glass`);
+  for (const yaw of T.scene.drawing ? [0] : [0, 0.6, -0.6, 1.2, -1.2, 2.4, 3.1]) for (const pitch of T.scene.drawing ? [0] : [0, 0.6, -0.6, 1.2]) { E.yaw = E.toYaw = yaw; E.pitch = E.toPitch = pitch; const q = E.project(s.at); if (T.hit(q) !== s.id) continue; const e = { clientX: q.x, clientY: q.y, pointerId: 1, pointerType: 'mouse', button: 0 }; T.canvas.fire('pointerdown', e); T.canvas.fire('pointerup', e); return; }
+  throw new Error(`"${id}" cannot be touched`);
+}
+
+if (bad.length) { console.error(`verify:chamber: ${bad.length} of ${count} checks failed\n`); for (const b of bad.slice(0, 60)) console.error(`  ${b}`); if (bad.length > 60) console.error(`  and ${bad.length - 60} more`); process.exit(1); }
+console.log(`verify:chamber: ${count} checks passed; ${played} stages played by touch (laptop and phone).`);
+process.exit(0);

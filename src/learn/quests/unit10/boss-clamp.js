@@ -127,15 +127,15 @@ export const STAGES = [
     prompt: 'Which of iron, nickel, tin and silver loses electrons most easily, and which least?',
     widget,
     table: (() => {
-      const d = dipFixture('dip', { x: 64, y: 33 }, { beakers: P1_METALS.map((ion, i) => ({ id: `b${i}`, ion })) });
+      const d = dipFixture('dip', { x: 64, y: 32 }, { beakers: P1_METALS.map((ion, i) => ({ id: `b${i}`, ion })) });
       return cellTable({
-        pieces: P1_METALS.map((m, i) => stripPiece(`s-${m}`, m, { x: 19 + i * 30, y: 71 }, i === 0 ? {} : { caption: null })),
+        pieces: P1_METALS.map((m, i) => stripPiece(`s-${m}`, m, { x: 20 + i * 30, y: 70 }, i === 0 ? {} : { caption: null })),
         fixtures: [d.fixture],
         zones: {
           slots: d.slots,
-          rail: { at: { x: 88, y: 108 }, size: { w: 150, h: 12 }, first: 'Gives most readily', last: 'Gives least readily', items: [], start: [], slots: 4 }
+          rail: { at: { x: 89, y: 94 }, size: { w: 170, h: 12 }, first: 'Gives most readily', last: 'Gives least readily', items: [], start: [], slots: 4 }
         }
-      }, { w: 204, h: 122 });
+      }, { w: 178, h: 108 });
     })(),
     foes: CLAMP_FOE,
     encounter: {
@@ -184,10 +184,10 @@ export const STAGES = [
       return cellTable({
         fixtures: [
           g.fixture,
-          hideDials(selectorFixture('pick', 'The anode is', { x: 120, y: 52 }, { options: ['The left strip', 'The right strip', ' '], start: 3, w: 52, list: true }))
+          hideDials(selectorFixture('pick', 'The anode is', { x: 132, y: 38 }, { options: ['The left strip', 'The right strip', ' '], start: 3, w: 84, list: true }))
         ],
         zones: { slots: g.slots }
-      }, { w: 184, h: 100 });
+      }, { w: 178, h: 100 });
     })(),
     foes: CLAMP_FOE,
     encounter: {
@@ -230,10 +230,10 @@ export const STAGES = [
     table: (() => {
       const b = boardFixture('board', { x: 48, y: 31 });
       return cellTable({
-        pieces: [electrodePiece('e-ag', 'ag', { x: 120, y: 14 }), electrodePiece('e-fe', 'fe', { x: 120, y: 34 })],
+        pieces: [electrodePiece('e-ag', 'ag', { x: 112, y: 34 }), electrodePiece('e-fe', 'fe', { x: 112, y: 52 })],
         fixtures: [b.fixture],
         zones: { slots: [b.slot] }
-      }, { w: 176, h: 64 });
+      }, { w: 154, h: 94 });
     })(),
     foes: CLAMP_FOE,
     encounter: {
@@ -286,10 +286,10 @@ export const STAGES = [
     widget,
     table: cellTable({
       fixtures: [
-        ccFixture('cc', { x: 50, y: 34 }, { ...P4, names: ['Left', 'Right'], title: 'Zinc cell' }),
-        hideDials(selectorFixture('pick', 'Electrons leave', { x: 120, y: 56 }, { options: ['the left electrode', 'the right electrode', ' '], start: 3, w: 56, list: true }))
+        ccFixture('cc', { x: 49, y: 36 }, { ...P4, names: ['Left', 'Right'], title: 'Zinc cell' }),
+        hideDials(selectorFixture('pick', 'Electrons leave', { x: 138, y: 42 }, { options: ['the left electrode', 'the right electrode', ' '], start: 3, w: 76, list: true }))
       ]
-    }, { w: 176, h: 80 }),
+    }, { w: 180, h: 110 }),
     foes: CLAMP_FOE,
     encounter: {
       species: 'the clamp',
@@ -328,10 +328,10 @@ export const STAGES = [
     widget,
     entry: { id: 'g', label: 'Copper plated', unit: 'g' },
     table: (() => {
-      const s = supplyFixture('sup', { x: 52, y: 36 }, 'plate', { metal: P5.metal, solution: 'Copper(II) sulfate pool', half: 'Cu²⁺ + 2 e⁻ → Cu', currents: [1, 2], times: [30, 60], counter: true });
+      const s = supplyFixture('sup', { x: 53, y: 38 }, 'plate', { metal: P5.metal, solution: 'Copper(II) sulfate pool', half: 'Cu²⁺ + 2 e⁻ → Cu', currents: [1, 2], times: [30, 60], counter: true });
       return cellTable({
-        fixtures: [s.fixture, plaqueFixture('plate', 'Helpful Information', { x: 140, y: 52 }, [FARADAY_LINE, ...MOLAR_LINES], { w: 58 })]
-      }, { w: 172, h: 84 });
+        fixtures: [s.fixture, plaqueFixture('plate', 'Helpful Information', { x: 144, y: 44 }, [FARADAY_LINE, ...MOLAR_LINES], { w: 74 })]
+      }, { w: 184, h: 114 });
     })(),
     foes: CLAMP_FOE,
     encounter: {
@@ -387,10 +387,13 @@ export const STAGES = [
 
 /** Every stage gets its mechanism view (3D at 3D On, flat otherwise); predict stages get a lead-in. */
 attachScenes(STAGES, {
-  demos: {}, placement: 'below', inside: [0], skip: [2], foe: true,
+  demos: {}, foe: true,
   own: {
-    1: { sitesKey: 'sides', extra: { pickMap: [1, 2], siteLabels: ['Left (Ag)', 'Right (Mg)'] } },
-    3: { sitesKey: 'sides', extra: { pickMap: [1, 2], siteLabels: ['Left (0.010 M)', 'Right (1.0 M)'] } }
+    0: { rect: { x: 152, y: 56, w: 46, h: 52 } },
+    1: { rect: { x: 132, y: 74, w: 84, h: 42 }, sitesKey: 'sides', extra: { pickMap: [1, 2], siteLabels: ['Left (Ag)', 'Right (Mg)'] } },
+    2: { rect: { x: 76, y: 77, w: 144, h: 30 } },
+    3: { rect: { x: 89, y: 90, w: 172, h: 36 }, sitesKey: 'sides', extra: { pickMap: [1, 2], siteLabels: ['Left (0.010 M)', 'Right (1.0 M)'] } },
+    4: { rect: { x: 92, y: 94, w: 178, h: 36 } }
   }
 });
 

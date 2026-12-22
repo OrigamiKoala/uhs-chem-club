@@ -234,7 +234,7 @@ function paintProbe(ctx, f, state, b) {
   }
   const y = f.size.h - 3.6;
   say(ctx, p.mode === 'ion' ? 'ENERGY RELEASED, PER MOLE' : 'ENERGY TO SEPARATE ONE MOLE', F.x(3), F.y(y - 4.2), F.size(1.9, 5.8), { color: DIM });
-  say(ctx, r.pulled ? `${fmtKJ(r.value)} kJ` : r.item ? '—' : '', F.x(3), F.y(y), F.size(3.4, 8), { color: r.pulled ? AMBER : DUST, weight: 700 });
+  if (r.pulled) say(ctx, `${fmtKJ(r.value)} kJ`, F.x(3), F.y(y), F.size(3.4, 8), { color: AMBER, weight: 700 });
 }
 
 export function paintFixture(ctx, f, state, b) {

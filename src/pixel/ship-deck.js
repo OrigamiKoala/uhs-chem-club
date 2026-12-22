@@ -21,7 +21,7 @@ export const STATIONS = Object.freeze([
   { id: 'quarters', at: [-3.2, -1.0], label: 'Open your quarters and logs', name: 'Quarters', route: '#/quarters' },
   { id: 'cargo', at: [3.3, -1.0], label: 'Open the cargo hold', name: 'Cargo', route: '#/inventory' },
   { id: 'comms', at: [-3.3, -6.3], label: 'Open comms and briefing', name: 'Comms', route: '#/casefile' },
-  { id: 'airlock', at: [3.4, -6.6], label: 'Disembark to Erebus (the Charge Gardens)', name: 'Airlock', route: '#/quest' }
+  { id: 'airlock', at: [3.4, -6.6], label: 'Open the contract board in the airlock', name: 'Airlock', route: '#/contracts' }
 ]);
 
 /** How close (metres from the terminal) the player must stand for [E] to work it. */

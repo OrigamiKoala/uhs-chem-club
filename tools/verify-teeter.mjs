@@ -54,7 +54,7 @@ import { checkTeeterQ4 } from './lib/teeter-q4-checks.mjs';
 import { checkTeeterQ5 } from './lib/teeter-q5-checks.mjs';
 import { checkTeeterBoss } from './lib/teeter-boss-checks.mjs';
 import { HOST_PLAN, LANE, APPROACH, hostExtent, toWorld } from '../src/three/teeter/host-plan.js';
-import { makeTerracePlan, WALK, ARENA, LEVEL, FACE, WALL_T, ROOMS, SPAWN, PAN, STAIR } from '../src/three/teeter/terrace-plan.js';
+import { makeTerracePlan, WALK, ARENA, LEVEL, FACE, WALL_T, ROOMS, SPAWN, PAN, STAIR, land } from '../src/three/teeter/terrace-plan.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const world = JSON.parse(readFileSync(join(root, 'src/three/world-data/teeter.json'), 'utf8'));
@@ -182,7 +182,7 @@ const PLAN_QUESTS = ['q1-both', 'q2-k', 'q3-q', 'q4-properties', 'q5-ice', 'q6-l
 
   const strings = [world.name, world.place, world.oneLine, ...world.sites.map(s => s.label)];
   check(!strings.some(s => /\p{Extended_Pictographic}/u.test(s)), 'the world is emoji-free', 'emoji in a player-facing string');
-  const lettered = ['teeter.js', 'teeter/terrain.js', 'teeter/stations.js', 'teeter/plant.js', 'teeter/terrace-plan.js'].filter(f => /placard\s*\(/.test(readFileSync(join(root, 'src/three', f), 'utf8')));
+  const lettered = ['teeter.js', 'teeter/terrain.js', 'teeter/stations.js', 'teeter/plant.js', 'teeter/terrace-plan.js', 'teeter/assembly.js', 'teeter/aqueduct.js', 'teeter/thornworks.js', 'teeter/incline.js', 'teeter/mills.js', 'teeter/cascade.js', 'teeter/dressing.js', 'teeter/valley.js', 'teeter/fittings.js'].filter(f => /placard\s*\(/.test(readFileSync(join(root, 'src/three', f), 'utf8')));
   check(lettered.length === 0, 'no sign stands on the terraces (no module letters a placard)', `placards in: ${lettered.join(', ')}`);
 
   const sp = world.spawn.pos;
@@ -260,6 +260,7 @@ const PLAN_QUESTS = ['q1-both', 'q2-k', 'q3-q', 'q4-properties', 'q5-ice', 'q6-l
 
     /* NOTHING IS BURIED. */
     {
+      const { relief } = await import('../src/three/teeter/terrain.js');
       const buried = [];
       const EXEMPT = new Set(['ground', 'ambient']);
       const tagOf = o => { for (let n = o; n; n = n.parent) if (n.userData?.phys) return n.userData.phys; return null; };
@@ -267,7 +268,8 @@ const PLAN_QUESTS = ['q1-both', 'q2-k', 'q3-q', 'q4-properties', 'q5-ice', 'q6-l
       const test = (box, o) => {
         if (box.isEmpty() || box.getSize(new THREE.Vector3()).lengthSq() < 1e-8) return;
         const c = box.getCenter(new THREE.Vector3());
-        const ground = built.getTerrainHeight(c.x, c.z);
+        // Beyond the shelf the drawn hill is carved (the cascade's gully), below the height the walk would use there.
+        const ground = Math.min(built.getTerrainHeight(c.x, c.z), land(c.x, c.z) + relief(c.x, c.z));
         if (box.max.y < ground - 0.3 && buried.length < 10) buried.push(`${ownerName(o)}: a part at (${c.x.toFixed(1)}, ${c.y.toFixed(1)}, ${c.z.toFixed(1)}) tops out at ${box.max.y.toFixed(2)}u, under ground at ${ground.toFixed(2)}u`);
       };
       built.scene.traverse(o => {
@@ -278,6 +280,67 @@ const PLAN_QUESTS = ['q1-both', 'q2-k', 'q3-q', 'q4-properties', 'q5-ice', 'q6-l
         test(o.geometry.boundingBox.clone().applyMatrix4(o.matrixWorld), o);
       });
       check(buried.length === 0, 'no body is buried under the floor it stands on', `bodies buried under the ground:\n         ${buried.join('\n         ')}`);
+    }
+
+    /* NOTHING HANGS IN THE AIR (a part a hand from a terrace wall is bolted to it): from every part of the great works a chain of touching parts reaches the drawn ground or a wall. */
+    {
+      const { relief } = await import('../src/three/teeter/terrain.js');
+      const WORKS = /^(aqueduct|thorn-works|incline|sail-mills?|dressing|spring|flowstone)/;
+      const parts = [];
+      built.scene.updateMatrixWorld(true);
+      for (const top of built.scene.children) top.traverse(o => {
+        if (!o.userData.partBoxes?.length) return;
+        const works = WORKS.test(top.name);
+        if (!works && top.name !== 'terraces') return;
+        for (const pb of o.userData.partBoxes) parts.push({ box: pb.clone().applyMatrix4(o.matrixWorld).expandByScalar(0.06), name: top.name, held: !works });
+      });
+      const up = parts.map((_, i) => i), find = i => { while (up[i] !== i) i = up[i] = up[up[i]]; return i; };
+      const grid = new Map(), CELL = 6;
+      parts.forEach((p, i) => {
+        const b = p.box;
+        if (!p.held) for (const x of [b.min.x - 0.2, b.min.x, (b.min.x + b.max.x) / 2, b.max.x, b.max.x + 1.1]) for (const z of [b.min.z, (b.min.z + b.max.z) / 2, b.max.z]) if (b.min.y <= Math.max(built.getTerrainHeight(x, z), land(x, z)) + relief(x, z) + 0.06) p.held = true;
+        for (let gx = Math.floor(b.min.x / CELL); gx <= Math.floor(b.max.x / CELL); gx++) for (let gz = Math.floor(b.min.z / CELL); gz <= Math.floor(b.max.z / CELL); gz++) {
+          const k = `${gx},${gz}`;
+          if (!grid.has(k)) grid.set(k, []);
+          for (const q of grid.get(k)) if (parts[q].box.intersectsBox(b)) up[find(q)] = find(i);
+          grid.get(k).push(i);
+        }
+      });
+      const held = new Set(parts.map((p, i) => (p.held ? find(i) : -1)));
+      const loose = new Map();
+      parts.forEach((p, i) => { const r = find(i); if (!held.has(r) && !loose.has(r)) loose.set(r, `${p.name}: a part at (${p.box.getCenter(new THREE.Vector3()).toArray().map(v => v.toFixed(1)).join(', ')}) touches nothing that stands on the ground`); });
+      check(parts.length > 500 && loose.size === 0, `nothing hangs in the air: ${parts.length} parts of the great works, each held up from the ground`, `${parts.length} parts, ${loose.size} loose:\n         ${[...loose.values()].slice(0, 30).join('\n         ')}`);
+    }
+
+    /* THE AVALON'S BERTH. The landing is solved from the walk's colliders, which know nothing of what is overhead or drawn without one. */
+    {
+      const X = await import('../src/three/ship-exterior.js');
+      const { MysterySite } = await import('../src/three/mystery/site.js');
+      const w = new TeeterWorld(null);
+      for (const c of new MysterySite(w, 'teeter').colliders) w.colliders.push(c);
+      const L = X.solveLanding(w, X.landingPrefsFor(w)), pad = w.data.landmarks.find(l => l.asset === 'landing-pad').pos;
+      check(Math.hypot(L.x - pad[0], L.z - pad[2]) < 14, `the Avalon lands on its pad's side of the shelf (${L.x.toFixed(1)}, ${L.z.toFixed(1)})`, `something with a collider has pushed the landing to (${L.x.toFixed(1)}, ${L.z.toFixed(1)}), ${Math.hypot(L.x - pad[0], L.z - pad[2]).toFixed(0)} m from the pad`);
+      const hull = X.shipWorldColliders(L).filter(b => b.minX !== undefined).map(b => new THREE.Box3(new THREE.Vector3(b.minX, LEVEL[0] + 0.4, b.minZ), new THREE.Vector3(b.maxX, LEVEL[0] + 9, b.maxZ)));
+      const met = [];
+      built.scene.traverse(o => { if (o.userData.partBoxes?.length) for (const pb of o.userData.partBoxes) { const b = pb.clone().applyMatrix4(o.matrixWorld); if (hull.some(h => h.intersectsBox(b)) && met.length < 8) met.push(`${o.name || o.parent?.name} at (${b.getCenter(new THREE.Vector3()).toArray().map(v => v.toFixed(1)).join(', ')})`); } });
+      check(hull.length > 0 && met.length === 0, 'nothing of the works stands in the parked ship', `drawn through the parked ship: ${met.join('; ')}`);
+    }
+
+    /* A HOUSE'S ROOF IS IN DAYLIGHT: no cover box (which takes the sky's light away) reaches its tiles. */
+    {
+      const dark = [];
+      const cover = plan.coverSpec().boxes;
+      for (const r of ROOMS.filter(q => q.ridge)) {
+        const v = plan.roomById.get(r.id).vol.rect, L = LEVEL[r.wall], mid = (v.minZ + v.maxZ) / 2;
+        // The roof's underside over a point (`roofUnder` in stations.js), which its tiles lie on.
+        const under = (x, z) => (r.shell === 'gable'
+          ? r.ridge - (r.ridge - r.top) * Math.abs(z - mid) / ((v.maxZ - v.minZ) / 2 + 1)
+          : r.top + (r.ridge - r.top) * ((x - (v.minX - WALL_T - 0.4)) / (v.maxX + 1 - (v.minX - WALL_T - 0.4)))) + L + 0.05;
+        const over = cover.filter(b => b.id.startsWith(r.id));
+        if (over.length < 2) dark.push(`${r.id}: no cover box of its own`);
+        for (const b of over) for (const x of [b.min[0], b.max[0]]) for (const z of [b.min[2], b.max[2]]) if (b.max[1] > under(x, z) + 0.12) dark.push(`${b.id} stands ${(b.max[1] - under(x, z)).toFixed(2)} m through ${r.id}'s roof at (${x.toFixed(1)}, ${z.toFixed(1)})`);
+      }
+      check(dark.length === 0, 'no cover box reaches a house\'s tiles', dark.join('; '));
     }
 
     /* ONLY LAMPS ARE LIT. */
@@ -443,7 +506,7 @@ const PLAN_QUESTS = ['q1-both', 'q2-k', 'q3-q', 'q4-properties', 'q5-ice', 'q6-l
       }
       const gland = LEVEL[r6.wall] + PUMP_GLAND;
       check(lo >= gland + 0.04 && lo <= gland + 0.12 && hi > LEVEL[r6.wall - 1], `the pump's rod works ${(lo - gland).toFixed(2)} m over the barrel's gland at the bottom of its stroke and up out of the shaft at the top`, `the rod's stroke runs ${lo.toFixed(2)} to ${hi.toFixed(2)}, the gland is at ${gland.toFixed(2)}`);
-      check(built.movers.length >= 6, `${built.movers.length} things move: four beam pumps, the gauge chamber's trough, the falls' brine`, `only ${built.movers.length} movers`);
+      check(built.movers.length >= 6, `${built.movers.length} things move: the pumps, the mills, the wheel, the cars and their sheaves, the balance, the clock, the flywheel, the trough, the falls`, `only ${built.movers.length} movers`);
     }
 
     /* EVERY BENCH HOST HOLDS THE BAY, and the leaned-in view from each (plan bench-tabletop.md section 2.6). */

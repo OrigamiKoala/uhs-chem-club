@@ -60,10 +60,11 @@ export const STAGES = [
     prompt: 'Does a helium-4 nucleus have more, less, or the same mass as its four separate parts?',
     widget,
     table: nukeTable({
-      pieces: [note('g-more', 'More mass than its parts', { x: 32, y: 14 }), note('g-same', 'Same mass as its parts', { x: 32, y: 33 }), note('g-less', 'Less mass than its parts', { x: 32, y: 52 })],
-      fixtures: [nscaleFixture('scale', { x: 112, y: 44 }, { left: null, right: null, leftLabel: '4 separate parts', rightLabel: 'Helium-4 nucleus', w: 66, h: 32, title: 'Balance (ready to weigh)' })],
-      zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 112, y: 14 }, size: { w: 46, h: 14 } }] }
-    }),
+      layout: 'as-drawn',
+      pieces: [note('g-more', 'More mass than its parts', { x: 16, y: 56 }), note('g-same', 'Same mass as its parts', { x: 42, y: 56 }), note('g-less', 'Less mass than its parts', { x: 68, y: 56 })],
+      fixtures: [nscaleFixture('scale', { x: 54, y: 33 }, { left: 'He4-parts', right: 'He4', hideMass: true, leftLabel: '4 separate parts', rightLabel: 'Helium-4 nucleus', w: 102, h: 62 })],
+      zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 94, y: 56 }, size: { w: 24, h: 11 } }] }
+    }, { w: 108, h: 66 }),
     hints: [
       'There is no wrong prediction, so choose how you expect helium-4 to compare with its four parts.',
       'Compare the four separate nucleons on the left pan with the bound helium-4 nucleus on the right.',
@@ -86,17 +87,17 @@ export const STAGES = [
     return {
       id: 's2-balance',
       title: 'The Balance',
-      briefing: { speaker: SPEAKER, body: 'Nuclear masses are measured in atomic mass units (u): 1 u is about the mass of one proton or one neutron.' },
+      briefing: { speaker: SPEAKER, body: 'Nuclear masses are measured in atomic mass units (u): 1 u is about the mass of one proton or one neutron. A helium-4 nucleus is 2 protons and 2 neutrons bound together.' },
       get prompt() { const g = guess(); return `Does a helium-4 nucleus have the same mass as its separate protons and neutrons?${g ? ` You predicted ${g}.` : ''}`; },
       widget,
       table: nukeTable({
         pieces: [],
         fixtures: [
-          nscaleFixture('scale', { x: 44, y: 31 }, { build: true, right: 'He4', rightLabel: 'Helium-4 nucleus', showDiff: true, w: 84, h: 50 }),
-          njoinFixture('join', { x: 117, y: 17 }, { of: 'scale', w: 60, h: 30 }),
-          nchoiceFixture('ans', 'The nucleus has', { x: 117, y: 48 }, { options: ['Same mass', 'More mass', 'Less mass'], w: 46 })
+          nscaleFixture('scale', { x: 39, y: 37 }, { build: true, right: 'He4', rightLabel: 'Helium-4 nucleus', showDiff: true, w: 72, h: 70 }),
+          njoinFixture('join', { x: 98, y: 20 }, { of: 'scale', w: 42, h: 36 }),
+          nchoiceFixture('ans', 'The nucleus has', { x: 98, y: 56 }, { options: ['Same mass', 'More mass', 'Less mass'], w: 42 })
         ]
-      }),
+      }, { w: 122, h: 74 }),
       hints: [
         'Look at the two pan readings once the left pan holds 2 protons and 2 neutrons.',
         'Compare the two pan readings down to the last decimal place.',
@@ -107,6 +108,8 @@ export const STAGES = [
         if (!pick) return { ok: false, notYet: true, msg: 'Tap one of the three choices.' };
         const r = scaleRead(state.table, 'scale');
         if (r.left == null) return { ok: false, notYet: true, msg: 'Load protons and neutrons onto the left pan first.' };
+        const D = state.table.fixtures.scale.dials;
+        if (D.np.value !== 2 || D.nn.value !== 2) return { ok: false, notYet: true, msg: 'Helium-4 is 2 protons and 2 neutrons, so load exactly those on the left pan.' };
         if (pick === 3) return { ok: true };
         return { ok: false, msg: `The left pan reads ${r.left.toFixed(3)} u and the helium-4 nucleus reads ${r.right.toFixed(3)} u.` };
       },
@@ -115,6 +118,7 @@ export const STAGES = [
         return {
           log: 'Helium-4 weighs 0.0304 u less than its parts.',
           title: 'Mass Defect',
+          model: { type: 'cinderhalo-scene', scene: 'join-mass' },
           body: `Less mass.${g ? ` You predicted ${g}.` : ''} Helium-4 has 0.0304 u less mass than its separate parts, and that missing mass is its mass defect.`
         };
       }
@@ -145,11 +149,11 @@ export const STAGES = [
     table: nukeTable({
       pieces: [],
       fixtures: [
-        nscaleFixture('scale', { x: 44, y: 31 }, { left: 'He4-parts', right: 'He4', leftLabel: '2 protons + 2 neutrons', rightLabel: 'Helium-4 nucleus', showDiff: true, w: 84, h: 50 }),
-        njoinFixture('join', { x: 117, y: 17 }, { of: 'scale', w: 60, h: 30 }),
-        plaqueFixture('ref', 'Mass as energy', { x: 117, y: 46 }, ['$1\\text{ u} = 931.5\\text{ MeV}$'], { w: 34 })
+        nscaleFixture('scale', { x: 39, y: 37 }, { left: 'He4-parts', right: 'He4', leftLabel: '2 protons + 2 neutrons', rightLabel: 'Helium-4 nucleus', showDiff: true, w: 72, h: 70 }),
+        njoinFixture('join', { x: 98, y: 25 }, { of: 'scale', w: 42, h: 46 }),
+        plaqueFixture('ref', 'Mass as energy', { x: 98, y: 60 }, ['$1\\text{ u} = 931.5\\text{ MeV}$'], { w: 42 })
       ]
-    }),
+    }, { w: 122, h: 74 }),
     hints: [
       'Look at the two pan masses and their difference on the balance.',
       'Find how much mass is missing when the parts combine into helium-4.',
@@ -185,7 +189,7 @@ export const STAGES = [
     briefing: { speaker: SPEAKER, body: 'Binding energy per nucleon is a nucleus\'s total binding energy divided by its protons and neutrons. Higher on the curve means more tightly held.' },
     prompt: 'Which nucleus holds each of its protons and neutrons most tightly?',
     widget,
-    table: nukeTable({ pieces: [], fixtures: [ncurveFixture('curve', { x: 49, y: 31 }, { w: 92, h: 58 }), nnbrFixture('inside', { x: 123, y: 31 }, { of: 'curve', w: 50, h: 58 })] }),
+    table: nukeTable({ pieces: [], fixtures: [ncurveFixture('curve', { x: 40, y: 36 }, { w: 74, h: 68 }), nnbrFixture('inside', { x: 98, y: 36 }, { of: 'curve', w: 38, h: 68 })] }, { w: 120, h: 72 }),
     hints: [
       'Look along the binding-energy curve for where the points reach their greatest height.',
       'Compare the heights of points across the entire curve.',
@@ -197,7 +201,7 @@ export const STAGES = [
       if (p.name === 'Fe-56' || p.name === 'Ni-62') return { ok: true };
       return { ok: false, msg: `${longName(p.name)} is at ${be1(p.name)} MeV per nucleon, but a higher point sits on the curve.` };
     },
-    reward: { log: 'Iron-56 and nickel-62 top the curve at 8.8 MeV.', title: 'Binding Energy per Nucleon', body: 'Iron-56 and nickel-62 peak at 8.8 MeV per nucleon. Nuclei near iron are the most tightly bound, with higher binding energy per nucleon than lighter or heavier nuclei.' }
+    reward: { log: 'Iron-56 and nickel-62 top the curve at 8.8 MeV.', title: 'Binding Energy per Nucleon', model: { type: 'cinderhalo-scene', scene: 'pull-apart' }, body: 'Iron-56 and nickel-62 peak at 8.8 MeV per nucleon. Nuclei near iron are the most tightly bound, with higher binding energy per nucleon than lighter or heavier nuclei.' }
   },
 
   /* ---------------------------------------------------------------- 5 */
@@ -210,11 +214,11 @@ export const STAGES = [
     table: nukeTable({
       pieces: [],
       fixtures: [
-        nchainFixture('chamber', { x: 42, y: 17 }, { mode: 'split', w: 80, h: 32 }),
-        nscaleFixture('scale', { x: 42, y: 48 }, { left: 'U235-fuel', right: 'U235-split', leftLabel: 'Before', rightLabel: 'After', hideRightUntil: 'chamber', showDiff: true, w: 80, h: 30, title: 'Balance' }),
-        nchoiceFixture('ans', 'Splitting it', { x: 118, y: 32 }, { options: ['Absorbs energy', 'Releases energy'], w: 54 })
+        nchainFixture('chamber', { x: 41, y: 19 }, { mode: 'split', w: 76, h: 34 }),
+        nscaleFixture('scale', { x: 41, y: 55 }, { left: 'U235-fuel', right: 'U235-split', leftLabel: 'Before', rightLabel: 'After', hideRightUntil: 'chamber', showDiff: true, w: 76, h: 34, title: 'Balance' }),
+        nchoiceFixture('ans', 'Splitting it', { x: 100, y: 37 }, { options: ['Absorbs energy', 'Releases energy'], w: 38 })
       ]
-    }),
+    }, { w: 122, h: 74 }),
     hints: [
       'Look at the balance readings before and after the uranium-235 nucleus splits.',
       'Compare total mass before the split with total mass after it.',
@@ -227,7 +231,7 @@ export const STAGES = [
       if (pick === 2) return { ok: true };
       return { ok: false, msg: 'After the split, the products have 0.186 u less mass (235.867 u vs. 236.053 u); ask where that missing mass went.' };
     },
-    reward: { log: 'Fission of uranium-235: 0.186 u less (about 173 MeV).', title: 'Fission', body: 'Releases energy: the pieces have 0.186 u less mass, releasing about 173 MeV. A heavy nucleus splitting into two lighter ones is fission.' }
+    reward: { log: 'Fission of uranium-235: 0.186 u less (about 173 MeV).', title: 'Fission', model: { type: 'cinderhalo-scene', scene: 'fission' }, body: 'Releases energy: the pieces have 0.186 u less mass, releasing about 173 MeV. A heavy nucleus splitting into two lighter ones is fission.' }
   },
 
   /* ---------------------------------------------------------------- 6 */
@@ -240,23 +244,24 @@ export const STAGES = [
     table: nukeTable({
       pieces: [],
       fixtures: [
-        nchainFixture('chamber', { x: 56, y: 31 }, { mode: 'chain', w: 110, h: 56 }),
-        nchoiceFixture('ans', 'Absorbed (of 3)', { x: 132, y: 32 }, { options: ['0', '1', '2', '3'], w: 32 })
+        nchainFixture('chamber', { x: 44, y: 36 }, { mode: 'chain', w: 82, h: 68 }),
+        nchoiceFixture('ans', 'Absorbed (of 3)', { x: 102, y: 36 }, { options: ['0', '1', '2', '3'], w: 30 })
       ]
-    }),
+    }, { w: 120, h: 72 }),
     hints: [
-      'Look at how the number of fissions changes across four generations at each rod setting.',
-      'Watch how the number of fissions changes from generation to generation at each setting.',
+      'Look at the number of fissions under each generation in the chamber.',
+      'Compare those numbers from left to right at each rod setting.',
       'A steady reaction keeps exactly 1 fission in every generation.'
     ],
     check(state) {
       const pick = chosenIndex(state.table, 'ans');
       if (!pick) return { ok: false, notYet: true, msg: 'Tap one of the four choices.' };
       if (!chainRead(state.table, 'chamber').fired) return { ok: false, notYet: true, msg: 'Fire a neutron into the chain chamber first to watch the generations.' };
+      if (pick === 3 && chainRead(state.table, 'chamber').absorbed !== 2) return { ok: false, notYet: true, msg: 'Set the rods to your answer and fire a neutron to test it.' };
       if (pick === 3) return { ok: true };
       return { ok: false, msg: ['With 0 absorbed, each generation tripled: 1, 3, 9, 27.', 'With 1 absorbed, each generation doubled: 1, 2, 4, 8.', '', 'With all 3 absorbed, the reaction stopped after 1 fission.'][pick - 1] };
     },
-    reward: { log: 'Two of three absorbed: one fission causes one more.', title: 'Chain Reaction', body: 'Two absorbed: each fission triggers exactly one more (1, 1, 1, 1). Self-sustaining fissions form a chain reaction, and a steady one is critical.' }
+    reward: { log: 'Two of three absorbed: one fission causes one more.', title: 'Chain Reaction', model: { type: 'cinderhalo-scene', scene: 'chain' }, body: 'Two absorbed: each fission triggers exactly one more (1, 1, 1, 1). Self-sustaining fissions form a chain reaction, and a steady one is critical.' }
   },
 
   /* ---------------------------------------------------------------- 7 */
@@ -268,11 +273,11 @@ export const STAGES = [
     table: nukeTable({
       pieces: [],
       fixtures: [
-        nscaleFixture('scale', { x: 42, y: 16 }, { left: 'H2-pair', right: 'He4', leftLabel: 'Two hydrogen-2 nuclei', rightLabel: 'Helium-4 nucleus', showDiff: true, w: 80, h: 30 }),
-        ncurveFixture('curve', { x: 42, y: 48 }, { marks: [{ name: 'H-2' }, { name: 'He-4' }], all: false, w: 80, h: 32, title: 'The curve' }),
-        nchoiceFixture('ans', 'Energy is released by', { x: 118, y: 32 }, { options: ['Splitting helium-4', 'Joining them'], w: 54 })
+        nscaleFixture('scale', { x: 41, y: 19 }, { left: 'H2-pair', right: 'He4', leftLabel: 'Two hydrogen-2 nuclei', rightLabel: 'Helium-4 nucleus', showDiff: true, w: 76, h: 34 }),
+        ncurveFixture('curve', { x: 41, y: 55 }, { marks: [{ name: 'H-2' }, { name: 'He-4' }], all: false, w: 76, h: 34, title: 'The curve' }),
+        nchoiceFixture('ans', 'Energy is released by', { x: 100, y: 37 }, { options: ['Splitting helium-4', 'Joining them'], w: 38 })
       ]
-    }),
+    }, { w: 122, h: 74 }),
     hints: [
       'Look at both pans of the balance and the two nuclei on the binding-energy curve.',
       'Check which side has less mass and which nucleus sits higher on the curve.',
@@ -284,7 +289,7 @@ export const STAGES = [
       if (pick === 2) return { ok: true };
       return { ok: false, msg: 'Helium-4 has 0.0256 u less mass than two hydrogen-2 nuclei (4.002 u vs. 4.027 u); ask which direction loses mass.' };
     },
-    reward: { log: 'Joining hydrogen-2 into helium-4 gives 0.0256 u out.', title: 'Fusion', body: 'Joining them: helium-4 has 0.0256 u less mass and sits higher on the curve. Light nuclei combining into a heavier one is fusion.' }
+    reward: { log: 'Joining hydrogen-2 into helium-4 gives 0.0256 u out.', title: 'Fusion', model: { type: 'cinderhalo-scene', scene: 'fusion' }, body: 'Joining them: helium-4 has 0.0256 u less mass and sits higher on the curve. Light nuclei combining into a heavier one is fusion.' }
   }
 ];
 

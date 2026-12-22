@@ -64,7 +64,7 @@ export const STAGES = [
     widget,
     table: rateTable({
       fixtures: [
-        kvesselFixture('v1', { x: 62, y: 32 }, {
+        kvesselFixture('v1', { x: 50, y: 36 }, {
           title: p1.species,
           order: 1,
           k: 0.09,
@@ -77,11 +77,11 @@ export const STAGES = [
             { t: p1.t1, v: p1.c1, label: '5 s: 0.50 $\\frac{\\text{mol}}{\\text{L}}$' },
             { t: p1.t2, v: p1.c2, label: '15 s: 0.20 $\\frac{\\text{mol}}{\\text{L}}$' }
           ],
-          w: 104,
-          h: 44
+          w: 94,
+          h: 64
         })
       ]
-    }),
+    }, { w: 124, h: 72 }),
     foes: FLARE_FOE,
     encounter: {
       species: 'the flare',
@@ -116,22 +116,22 @@ export const STAGES = [
     widget,
     table: rateTable({
       fixtures: [
-        rateslogFixture('log', { x: 37, y: 32 }, {
+        rateslogFixture('log', { x: 31, y: 38 }, {
           title: p2.species,
           species: ['A', 'B'],
           initialRows: p2.rows,
-          w: 64,
-          h: 42
+          w: 56,
+          h: 68
         }),
-        rateboardFixture('board', { x: 100, y: 41 }, {
-          title: 'Rate law',
+        rateboardFixture('board', { x: 86, y: 38 }, {
+          title: '',
           species: ['A', 'B'],
           maxOrder: 2,
-          w: 52,
-          h: 36
+          w: 50,
+          h: 68
         })
       ]
-    }),
+    }, { w: 136, h: 76 }),
     foes: FLARE_FOE,
     encounter: {
       species: 'the flare',
@@ -171,13 +171,13 @@ export const STAGES = [
     widget,
     table: rateTable({
       fixtures: [
-        plaqueFixture('core', 'Fuel core decay', { x: 60, y: 32 }, [
+        plaqueFixture('core', 'Fuel core decay', { x: 49, y: 34 }, [
           'First-order breakdown',
           `Half-life = ${p3.tHalf} s`,
           'Elapsed time = 48 s'
-        ], { w: 92 })
+        ], { w: 92, h: 58 })
       ]
-    }),
+    }, { w: 120, h: 68 }),
     foes: FLARE_FOE,
     encounter: {
       species: 'the flare',
@@ -213,17 +213,17 @@ export const STAGES = [
     widget,
     table: rateTable({
       fixtures: [
-        kprofileFixture('prof', { x: 60, y: 32 }, {
+        kprofileFixture('prof', { x: 50, y: 36 }, {
           title: `${p4.species}`,
           reactants: p4.reactants,
           ts: p4.ts,
           products: p4.products,
           noProgress: true,
-          w: 96,
-          h: 44
+          w: 94,
+          h: 64
         })
       ]
-    }),
+    }, { w: 124, h: 72 }),
     foes: FLARE_FOE,
     encounter: {
       species: 'the flare',
@@ -259,21 +259,21 @@ export const STAGES = [
     widget,
     table: rateTable({
       pieces: [
-        stmt('mech1', '1 (slow): $\\ce{X + Y -> XY}$; 2 (fast): $\\ce{XY + X -> Z}$', { x: 96, y: 8 }),
-        stmt('mech2', '1 (fast): $\\ce{2 X <=> X2}$; 2 (slow): $\\ce{X2 + Y -> Z}$', { x: 96, y: 23 }),
-        stmt('mech3', '1 (slow): $\\ce{X + X -> X2}$; 2 (fast): $\\ce{X2 + Y -> Z}$', { x: 96, y: 38 }),
-        stmt('mech4', '1 (fast): $\\ce{2 Y <=> Y2}$; 2 (slow): $\\ce{X + Y2 -> Z}$', { x: 96, y: 53 })
+        stmt('mech1', '1 (slow): $\\ce{X + Y -> XY}$; 2 (fast): $\\ce{XY + X -> Z}$', { x: 20, y: 67 }),
+        stmt('mech2', '1 (fast): $\\ce{2 X <=> X2}$; 2 (slow): $\\ce{X2 + Y -> Z}$', { x: 56, y: 67 }),
+        stmt('mech3', '1 (slow): $\\ce{X + X -> X2}$; 2 (fast): $\\ce{X2 + Y -> Z}$', { x: 92, y: 67 }),
+        stmt('mech4', '1 (fast): $\\ce{2 Y <=> Y2}$; 2 (slow): $\\ce{X + Y2 -> Z}$', { x: 128, y: 67 })
       ],
       fixtures: [
-        plaqueFixture('obs', p5.species, { x: 34, y: 20 }, [
+        plaqueFixture('obs', p5.species, { x: 60, y: 32 }, [
           `Measured: ${p5.measuredLaw}`,
           'Overall: $\\ce{2 X + Y -> Z}$'
-        ], { w: 56 })
+        ], { w: 112, h: 54 })
       ],
       zones: {
-        slots: [{ id: 'ans', label: 'Answer', at: { x: 34, y: 48 }, size: { w: 54, h: 12 } }]
+        slots: [{ id: 'ans', label: 'Answer', at: { x: 74, y: 79 }, size: { w: 36, h: 10 } }]
       }
-    }),
+    }, { w: 148, h: 90, recorder: { at: { x: 4, y: 87.5 }, size: { w: 5, h: 3.4 } } }),
     foes: FLARE_FOE,
     encounter: {
       species: 'the flare',

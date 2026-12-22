@@ -9,7 +9,7 @@
  * Why canvas and not the 3D chamber: the whole point of this instrument is the
  * walk down through scales — a solid lump becoming grit becoming separate pieces.
  * That is a 2D reveal, it runs identically on every graphics tier, and it holds up
- * at 375 px. The containment chamber in `src/quest3d/` stays where it belongs.
+ * at 375 px.
  *
  * Aesthetic contract (CLAUDE.md §4, §8): the field is a phosphor aperture on a
  * recessed plate. Pieces are dust-coloured — bone, sand, iron, rust — never a

@@ -3,12 +3,12 @@
  *
  * The separation hall in Cinder Halo's fourth crater, on the nuke kit. Eight stages and ONE click: the belief that a stable nucleus holds
  * as many neutrons as protons. The chart answers it: the stable squares bend above that line as nuclei grow, and the nucleus view shows
- * why (every proton pushes on every other, while the strong nuclear force holds only touching nucleons, so a big nucleus needs extra
+ * why (every proton repels every other, while the strong nuclear force holds only touching nucleons, so a big nucleus needs extra
  * neutrons). The rest of the bench reads the band: a nucleus off it decays toward it, by the move the chart's legend draws.
  *
  *   1  the stable squares up to calcium                               -> about equal: the band of stability
  *   2  PREDICT: lead-208, 82 protons: more, as many or fewer neutrons?
- *   3  TEST: the whole band, with pushes and holds drawn              -> more; the strong nuclear force
+ *   3  TEST: the whole band, with both forces drawn                   -> more; the strong nuclear force
  *   4  carbon-14, above the band                                      -> beta decay
  *   5  oxygen-15, below the band                                      -> positron emission
  *   6  polonium-210, past the band's end                              -> alpha decay
@@ -48,7 +48,7 @@ function moveStage({ id, title, prompt, briefing = null, Z, N, label, z, n, answ
   return {
     id, title, prompt, widget,
     ...(briefing ? { briefing: { speaker: SPEAKER, body: briefing } } : {}),
-    table: nukeTable({ pieces: [], fixtures: [nchartFixture('chart', { x: 74, y: 31 }, { z, n, band: true, line: true, mode: 'move', marks: [{ Z, N, label }], preview: true, w: 142, h: 60 })] }),
+    table: nukeTable({ pieces: [], fixtures: [nchartFixture('chart', { x: 59, y: 36 }, { z, n, band: true, line: true, mode: 'move', marks: [{ Z, N, label }], preview: true, w: 112, h: 68 })] }, { w: 118, h: 72 }),
     hints,
     check(state) {
       const mv = chartMove(state.table, 'chart');
@@ -72,10 +72,10 @@ export const STAGES = [
     table: nukeTable({
       pieces: [],
       fixtures: [
-        nchartFixture('chart', { x: 52, y: 31 }, { z: [1, 20], n: [0, 28], band: true, line: true, mode: 'columns', w: 100, h: 60 }),
-        nchoiceFixture('ans', 'Neutrons compared with protons', { x: 126, y: 32 }, { options: ['About equal', 'About twice as many', 'Fewer'], w: 42 })
+        nchartFixture('chart', { x: 40, y: 36 }, { z: [1, 20], n: [0, 28], band: true, line: true, mode: 'columns', w: 74, h: 68 }),
+        nchoiceFixture('ans', 'Neutrons compared with protons', { x: 98, y: 36 }, { options: ['About equal', 'About twice as many', 'Fewer'], w: 38 })
       ]
-    }),
+    }, { w: 120, h: 72 }),
     hints: [
       'Look at the amber stable squares and the dashed equal-number line on the chart.',
       'Compare where the filled squares sit relative to the dashed equal-number line.',
@@ -90,7 +90,7 @@ export const STAGES = [
       if (pick === 2) return { ok: false, msg: 'Stable calcium has 20 protons and 20 neutrons, not twice as many.' };
       return { ok: false, msg: 'Every filled square up to calcium sits on or just above the dashed line.' };
     },
-    reward: { log: 'Up to calcium, stable nuclei hold about as many neutrons as protons.', title: 'Band of Stability', body: 'About equal: the filled squares sit on or just above the line. Together, all stable nuclei form the band of stability.' }
+    reward: { log: 'Up to calcium, stable nuclei hold about as many neutrons as protons.', title: 'Band of Stability', model: { type: 'cinderhalo-scene', scene: 'pairs-light' }, body: 'About equal: the filled squares sit on or just above the line. Together, all stable nuclei form the band of stability.' }
   },
 
   /* ---------------------------------------------------------------- 2 */
@@ -102,14 +102,15 @@ export const STAGES = [
     prompt: 'With 82 protons, do you expect stable lead to have more, fewer, or the same number of neutrons?',
     widget,
     table: nukeTable({
+      layout: 'as-drawn',
       pieces: [
-        note('g-same', 'Same as protons', { x: 34, y: 14 }),
-        note('g-more', 'More than protons', { x: 34, y: 33 }),
-        note('g-fewer', 'Fewer than protons', { x: 34, y: 52 })
+        note('g-same', 'Same as protons', { x: 16, y: 56 }),
+        note('g-more', 'More than protons', { x: 42, y: 56 }),
+        note('g-fewer', 'Fewer than protons', { x: 68, y: 56 })
       ],
-      fixtures: [],
-      zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 112, y: 30 }, size: { w: 46, h: 16 } }] }
-    }),
+      fixtures: [nchartFixture('chart', { x: 54, y: 33 }, { z: [1, 20], n: [0, 28], band: true, line: true, mode: 'pick', reading: false, w: 102, h: 62 })],
+      zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 94, y: 56 }, size: { w: 24, h: 11 } }] }
+    }, { w: 108, h: 66 }),
     hints: [
       'There is no wrong prediction, so choose what you expect for lead\'s 82 protons.',
       'Compare lead\'s size (82 protons) with the light elements up to calcium you just saw.',
@@ -138,13 +139,13 @@ export const STAGES = [
       table: nukeTable({
         pieces: [],
         fixtures: [
-          nchartFixture('chart', { x: 52, y: 31 }, { z: [1, 83], n: [0, 127], band: true, line: true, mode: 'columns', w: 100, h: 60 }),
-          nnucFixture('nuc', { x: 126, y: 16 }, { follow: 'chart', w: 46, h: 31, title: 'Repulsion and hold' }),
-          nchoiceFixture('ans', 'Stable heavy nuclei hold', { x: 124, y: 48 }, { options: ['More neutrons', 'The same number', 'Fewer neutrons'], w: 42 })
+          nchartFixture('chart', { x: 40, y: 37 }, { z: [1, 83], n: [0, 127], band: true, line: true, mode: 'columns', w: 74, h: 70 }),
+          nnucFixture('nuc', { x: 100, y: 21 }, { follow: 'chart', w: 42, h: 38, title: 'Repulsion and strong force' }),
+          nchoiceFixture('ans', 'Stable heavy nuclei hold', { x: 100, y: 57 }, { options: ['More neutrons', 'The same number', 'Fewer neutrons'], w: 42 })
         ]
-      }),
+      }, { w: 124, h: 74 }),
       hints: [
-        'Look at where the amber band sits for heavy elements and watch the repulsion and hold bars.',
+        'Look at where the amber band sits for heavy elements and watch the repulsion and strong force bars.',
         'Notice where the amber band bends relative to the dashed line for heavy elements.',
         'Neutrons add strong-force attraction without adding electrical repulsion, so ask what heavy nuclei need more of.'
       ],
@@ -160,6 +161,7 @@ export const STAGES = [
         return {
           log: 'Heavy stable nuclei hold more neutrons than protons.',
           title: 'Strong Nuclear Force',
+          model: { type: 'cinderhalo-scene', scene: 'repel-hold' },
           body: `More neutrons.${g ? ` You predicted ${g}.` : ''} The band bends upward because extra neutrons add strong nuclear force attraction without adding proton repulsion.`
         };
       }
@@ -172,13 +174,13 @@ export const STAGES = [
     title: 'Too Many Neutrons',
     briefing: 'Each decay moves a nucleus on the chart: alpha removes 2 protons and 2 neutrons, beta turns a neutron into a proton, and positron emission turns a proton into a neutron. Unstable nuclei decay toward the filled amber squares.',
     prompt: 'Which decay moves carbon-14 from above the band of stability onto the band?',
-    Z: 6, N: 8, label: 'Carbon-14', z: [1, 10], n: [0, 12], answer: 'beta',
+    Z: 6, N: 8, label: 'Carbon-14', z: [2, 11], n: [3, 11], answer: 'beta',
     hints: [
       'Look at where carbon-14 sits relative to the filled amber squares.',
       'Compare carbon-14\'s neutron count with the stable carbon isotopes in its column.',
       'Pick the decay whose arrow lands on a filled amber square.'
     ],
-    reward: { log: 'Carbon-14 decays by beta decay onto nitrogen-14.', title: 'Above the Band', body: 'Beta decay: a neutron turns into a proton, moving carbon-14 onto stable nitrogen-14.' }
+    reward: { log: 'Carbon-14 decays by beta decay onto nitrogen-14.', title: 'Above the Band', model: { type: 'cinderhalo-scene', scene: 'move-beta' }, body: 'Beta decay: a neutron turns into a proton, moving carbon-14 onto stable nitrogen-14.' }
   }),
 
   /* ---------------------------------------------------------------- 5 */
@@ -186,13 +188,13 @@ export const STAGES = [
     id: 's5-below',
     title: 'Too Few Neutrons',
     prompt: 'Which decay moves oxygen-15 from below the band of stability onto the band?',
-    Z: 8, N: 7, label: 'Oxygen-15', z: [1, 10], n: [0, 12], answer: 'positron',
+    Z: 8, N: 7, label: 'Oxygen-15', z: [2, 11], n: [3, 11], answer: 'positron',
     hints: [
       'Look at where oxygen-15 sits relative to the filled amber squares.',
       'Compare oxygen-15\'s neutron count with the stable oxygen isotopes in its column.',
       'Pick the decay whose arrow lands on a filled amber square.'
     ],
-    reward: { log: 'Oxygen-15 decays by positron emission onto nitrogen-15.', title: 'Below the Band', body: 'Positron emission: a proton turns into a neutron, moving oxygen-15 onto stable nitrogen-15.' }
+    reward: { log: 'Oxygen-15 decays by positron emission onto nitrogen-15.', title: 'Below the Band', model: { type: 'cinderhalo-scene', scene: 'move-positron' }, body: 'Positron emission: a proton turns into a neutron, moving oxygen-15 onto stable nitrogen-15.' }
   }),
 
   /* ---------------------------------------------------------------- 6 */
@@ -201,13 +203,13 @@ export const STAGES = [
     title: 'Past Lead',
     briefing: 'No nucleus with more than 83 protons is stable. Nuclei past the dashed line must lose protons to reach the band.',
     prompt: 'With 84 protons past the end of the band, which decay brings polonium-210 onto the band?',
-    Z: 84, N: 126, label: 'Polonium-210', z: [76, 90], n: [118, 132], answer: 'alpha',
+    Z: 84, N: 126, label: 'Polonium-210', z: [78, 88], n: [120, 130], answer: 'alpha',
     hints: [
       'Look at polonium-210 past the 83-proton line relative to the filled amber squares.',
       'Compare how many protons each decay removes.',
       'Pick the decay whose arrow lands on a filled amber square.'
     ],
-    reward: { log: 'Polonium-210 decays by alpha decay onto lead-206.', title: 'Past the End', body: 'Alpha decay: it removes 2 protons and 2 neutrons at once, landing on stable lead-206.' }
+    reward: { log: 'Polonium-210 decays by alpha decay onto lead-206.', title: 'Past the End', model: { type: 'cinderhalo-scene', scene: 'move-alpha' }, body: 'Alpha decay: it removes 2 protons and 2 neutrons at once, landing on stable lead-206.' }
   }),
 
   /* ---------------------------------------------------------------- 7 */
@@ -231,7 +233,7 @@ export const STAGES = [
     prompt: 'What is the neutron-to-proton ratio of stable gold-197?',
     widget,
     entry: { id: 'ratio', label: 'Neutrons per proton', unit: '' },
-    table: nukeTable({ pieces: [], fixtures: [nchartFixture('chart', { x: 74, y: 31 }, { z: [70, 83], n: [112, 124], band: true, line: false, mode: 'pick', marks: [{ Z: 79, N: 118, label: 'Gold-197' }], w: 140, h: 60 })] }),
+    table: nukeTable({ pieces: [], fixtures: [nchartFixture('chart', { x: 59, y: 36 }, { z: [70, 83], n: [112, 124], band: true, line: false, mode: 'pick', marks: [{ Z: 79, N: 118, label: 'Gold-197' }], w: 112, h: 68 })] }, { w: 118, h: 72 }),
     hints: [
       'Look at gold-197\'s proton and neutron counts on the chart.',
       'Set up a division comparing the neutrons to the protons.',

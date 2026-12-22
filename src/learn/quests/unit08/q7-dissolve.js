@@ -100,10 +100,10 @@ export const STAGES = [
     widget,
     table: pansTable({
       fixtures: [
-        beakerFixture('jar', { x: 40, y: 27 }, { salt: S1_SALT, scoops: true, title: '$\\ce{CaF2}$ in water' }),
-        surfaceFixture('face', { x: 112, y: 27 }, { of: 'jar', h: 43 })
+        beakerFixture('jar', { x: 62, y: 23 }, { salt: S1_SALT, scoops: true, w: 118, title: '$\\ce{CaF2}$ in water' }),
+        surfaceFixture('face', { x: 62, y: 63 }, { of: 'jar', w: 118, h: 32 })
       ]
-    }),
+    }, { w: 124, h: 82, recorder: { at: { x: 121.4, y: 80.5 }, size: { w: 4, h: 2.4 } } }),
     hints: [
       'Look at the two ion meters, the beaker floor and the close-up of the crystal after each scoop.',
       'Watch the two ion meters and the solid collecting on the bottom after each scoop.',
@@ -132,10 +132,10 @@ export const STAGES = [
     widget,
     table: pansTable({
       fixtures: [
-        beakerFixture('jar', { x: 40, y: 27 }, { salt: S2_SALT, total: 2.5 * s0(S2_SALT), title: '$\\ce{Ag2CrO4}$ in water' }),
-        kspFormFixture('form', { x: 112, y: 27 }, { salt: S2_SALT })
+        beakerFixture('jar', { x: 66, y: 21 }, { salt: S2_SALT, total: 2.5 * s0(S2_SALT), w: 124, title: '$\\ce{Ag2CrO4}$ in water' }),
+        kspFormFixture('form', { x: 66, y: 65 }, { salt: S2_SALT, w: 124 })
       ]
-    }),
+    }, { w: 132, h: 90, recorder: { at: { x: 130, y: 87.5 }, size: { w: 3.4, h: 3.4 } } }),
     hints: [
       'Look at the dissolving equation on the beaker and which substances have ion meters.',
       'Check the equation on the beaker and notice which substances have concentration meters.',
@@ -170,9 +170,9 @@ export const STAGES = [
     widget,
     table: pansTable({
       fixtures: [
-        plaqueFixture('ksp', '$K_{sp}$ at 25 °C', { x: 75, y: 26 }, ['$\\ce{AgCl(s) <=> Ag+ + Cl-}$', `$K_{sp} = ${sci(ksp(S3_ASK))}$`], { w: 72 })
+        plaqueFixture('ksp', '$K_{sp}$ at 25 °C', { x: 42, y: 24 }, ['$\\ce{AgCl(s) <=> Ag+ + Cl-}$', `$K_{sp} = ${sci(ksp(S3_ASK))}$`], { w: 72, h: 38 })
       ]
-    }),
+    }, { w: 84, h: 48 }),
     hints: [
       'Write the dissolving equation $\\ce{AgCl(s) <=> Ag+ + Cl-}$ and its $K_{sp}$ expression.',
       'Each mole of $\\ce{AgCl}$ that dissolves gives one mole of $\\ce{Ag+}$ and one mole of $\\ce{Cl-}$, so $K_{sp} = s^2$.',
@@ -204,16 +204,16 @@ export const STAGES = [
     widget,
     table: pansTable({
       pieces: [
-        note('agcl', GUESS.agcl, { x: 30, y: 14 }),
-        note('ag2', GUESS.ag2, { x: 78, y: 14 }),
-        note('same', GUESS.same, { x: 126, y: 14 })
+        note('agcl', GUESS.agcl, { x: 24, y: 12 }),
+        note('ag2', GUESS.ag2, { x: 71, y: 12 }),
+        note('same', GUESS.same, { x: 118, y: 12 })
       ],
       fixtures: [
-        clipFixture('clip', { x: 78, y: 45 }, 'dissolve', { title: 'A solid in water', w: 34 }),
-        plaqueFixture('ksp', '$K_{sp}$ at 25 °C', { x: 32, y: 42 }, [`$\\ce{AgCl}$   ${sci(ksp('AgCl'))}`, `$\\ce{Ag2CrO4}$   ${sci(ksp('Ag2CrO4'))}`], { w: 54 })
+        clipFixture('clip', { x: 78, y: 48 }, 'dissolve', { title: 'A solid in water', w: 42, h: 38 }),
+        plaqueFixture('ksp', '$K_{sp}$ at 25 °C', { x: 28, y: 48 }, [`$\\ce{AgCl}$   ${sci(ksp('AgCl'))}`, `$\\ce{Ag2CrO4}$   ${sci(ksp('Ag2CrO4'))}`], { w: 50, h: 30 })
       ],
-      zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 122, y: 42 }, size: { w: 42, h: 14 } }] }
-    }),
+      zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 120, y: 48 }, size: { w: 38, h: 16 } }] }
+    }, { w: 142, h: 78 }),
     hints: [
       'Look at both $K_{sp}$ values on the plate and notice their chemical formulas.',
       'Compare the number of ions each formula splits into.',
@@ -249,11 +249,11 @@ export const STAGES = [
       widget,
       table: pansTable({
         fixtures: [
-          pickable(beakerFixture('agcl', { x: 40, y: 25 }, { salt: 'AgCl', total: t, ref, showDissolved: true, title: '$\\ce{AgCl}$ in water' }), 1),
-          pickable(beakerFixture('ag2', { x: 112, y: 25 }, { salt: 'Ag2CrO4', total: t, ref, showDissolved: true, title: '$\\ce{Ag2CrO4}$ in water' }), 2),
-          choiceFixture('pick', 'Holds more dissolved', { x: 75, y: 60 }, { same: 3, options: ['AgCl', 'Ag₂CrO₄', 'The same', ' '], start: 4, placeholder: 'tap a beaker' })
+          pickable(beakerFixture('agcl', { x: 36, y: 26 }, { salt: 'AgCl', total: t, ref, showDissolved: true, w: 68, title: '$\\ce{AgCl}$ in water' }), 1),
+          pickable(beakerFixture('ag2', { x: 106, y: 26 }, { salt: 'Ag2CrO4', total: t, ref, showDissolved: true, w: 68, title: '$\\ce{Ag2CrO4}$ in water' }), 2),
+          choiceFixture('pick', 'Holds more dissolved', { x: 71, y: 66 }, { same: 3, options: ['AgCl', 'Ag₂CrO₄', 'The same', ' '], start: 4, w: 76 })
         ]
-      }, { h: 70 }),
+      }, { w: 142, h: 78 }),
       hints: [
         'Look at the "Dissolved salt" line on both beakers.',
         'Compare the "Dissolved salt" reading (in mol/L) on both beakers.',
@@ -292,20 +292,20 @@ export const STAGES = [
     widget,
     table: pansTable({
       pieces: [
-        note('more', 'More $\\ce{BaSO4}$ dissolves', { x: 112, y: 11 }),
-        note('solid', 'Some $\\ce{BaSO4}$ comes out as solid', { x: 112, y: 29 }),
-        note('same', 'Nothing changes', { x: 112, y: 47 })
+        note('more', 'More $\\ce{BaSO4}$ dissolves', { x: 114, y: 12 }),
+        note('solid', 'Some $\\ce{BaSO4}$ comes out as solid', { x: 114, y: 30 }),
+        note('same', 'Nothing changes', { x: 114, y: 48 })
       ],
       fixtures: [
-        beakerFixture('b', { x: 42, y: 28 }, {
-          salt: 'BaSO4', total: S6_TOTAL, showDissolved: true,
+        beakerFixture('b', { x: 43, y: 27 }, {
+          salt: 'BaSO4', total: S6_TOTAL, showDissolved: true, w: 78,
           common: { ion: 'anion', list: S6_LIST, label: 'Sulfate added', labels: S6_LABELS },
           title: 'Saturated $\\ce{BaSO4}$'
         }),
-        surfaceFixture('face', { x: 42, y: 74 }, { of: 'b', h: 40 })
+        surfaceFixture('face', { x: 43, y: 73 }, { of: 'b', w: 78, h: 38 })
       ],
-      zones: { slots: [{ id: 'ans', label: 'What happens', at: { x: 112, y: 66 }, size: { w: 46, h: 14 } }] }
-    }, { h: 96 }),
+      zones: { slots: [{ id: 'ans', label: 'What happens', at: { x: 114, y: 68 }, size: { w: 46, h: 14 } }] }
+    }, { w: 142, h: 94 }),
     hints: [
       'Look at the $\\ce{Ba^{2+}}$ meter, "Dissolved salt", the solid on the bottom and the crystal close-up as sulfate is added.',
       'Watch the $\\ce{Ba^{2+}}$ meter, "Dissolved salt", and the solid on the bottom as you add sulfate.',
@@ -329,8 +329,8 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 7 */
   (() => {
-    const jar = (i, x) => beakerFixture(`m${i + 1}`, { x, y: 18 }, {
-      salt: 'PbI2', total: 0, cat0: S7_MIX[i].cat, an0: S7_MIX[i].an, gauge: false, tallies: false, compact: true, title: `Mix ${i + 1}`
+    const jar = (i, x) => beakerFixture(`m${i + 1}`, { x, y: 19 }, {
+      salt: 'PbI2', total: 0, cat0: S7_MIX[i].cat, an0: S7_MIX[i].an, gauge: false, tallies: false, compact: true, w: 44, title: `Mix ${i + 1}`
     });
     const Q = i => read('PbI2', 0, S7_MIX[i].cat, S7_MIX[i].an).Q;
     return {
@@ -340,11 +340,11 @@ export const STAGES = [
       widget,
       table: pansTable({
         fixtures: [
-          pickable(jar(0, 26), 1), pickable(jar(1, 75), 2), pickable(jar(2, 124), 3),
-          plaqueFixture('ksp', '$K_{sp}$ at 25 °C', { x: 75, y: 49 }, [`$\\ce{PbI2}$   ${sci(ksp('PbI2'))}`, '$Q = [\\ce{Pb^{2+}}][\\ce{I-}]^2$'], { w: 54 }),
-          choiceFixture('pick', 'Forms a precipitate', { x: 75, y: 68 }, { options: ['Mix 1', 'Mix 2', 'Mix 3', ' '], start: 4, placeholder: 'tap a beaker' })
+          pickable(jar(0, 24), 1), pickable(jar(1, 71), 2), pickable(jar(2, 118), 3),
+          plaqueFixture('ksp', '$K_{sp}$ at 25 °C', { x: 71, y: 47 }, [`$\\ce{PbI2}$   ${sci(ksp('PbI2'))}`, '$Q = [\\ce{Pb^{2+}}][\\ce{I-}]^2$'], { w: 72, h: 18 }),
+          choiceFixture('pick', 'Forms a precipitate', { x: 71, y: 67 }, { options: ['Mix 1', 'Mix 2', 'Mix 3', ' '], start: 4, w: 72 })
         ]
-      }, { h: 80 }),
+      }, { w: 142, h: 78 }),
       hints: [
         'Look at the $[\\ce{Pb^{2+}}]$ and $[\\ce{I-}]$ readings on each beaker alongside $K_{sp}$ on the plate.',
         'Use $Q = [\\ce{Pb^{2+}}][\\ce{I-}]^2$ with the two ion concentrations on each beaker.',

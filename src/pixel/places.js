@@ -23,7 +23,7 @@ export const PLACES = Object.freeze({
   ember: { kind: 'world', worldId: 'unit05', module: 'ember', className: 'EmberReachWorld', cell: 0.5, sources: worldSources('ember') },
   mirrowen: { kind: 'world', worldId: 'unit06', module: 'mirrowen', className: 'MirrowenWorld', cell: 0.5, sources: worldSources('mirrowen') },
   kettle: { kind: 'world', worldId: 'unit07', module: 'kettle', className: 'KettleWorld', cell: 0.5, sources: worldSources('kettle') },
-  teeter: { kind: 'world', worldId: 'unit08', module: 'teeter', className: 'TeeterWorld', cell: 0.5, sources: worldSources('teeter') },
+  teeter: { kind: 'world', worldId: 'unit08', module: 'teeter', className: 'TeeterWorld', cell: 0.5, colours: 56, sources: worldSources('teeter') },
   verdigris: { kind: 'world', worldId: 'unit09', module: 'verdigris', className: 'VerdigrisWorld', cell: 0.5, sources: worldSources('verdigris') },
   brinewire: { kind: 'world', worldId: 'unit10', module: 'brinewire', className: 'BrinewireWorld', cell: 0.5, sources: worldSources('brinewire') },
   quicklight: { kind: 'world', worldId: 'unit11', module: 'quicklight', className: 'QuicklightWorld', cell: 0.5, sources: worldSources('quicklight') },

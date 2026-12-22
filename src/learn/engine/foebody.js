@@ -104,7 +104,7 @@ export function buildBasaltWarden(foe) {
   group.name = `warden:${foe.id}`;
   const rng = makeRng(hashStr(`warden:${foe.id}`));
 
-  const shadow = contactShadow(0.18);
+  const shadow = contactShadow(0.13);
   group.add(shadow);
 
   const owned = [];
@@ -269,7 +269,7 @@ export function buildRecipeGolem(foe) {
   const group = new THREE.Group();
   group.name = `golem:${foe.id}`;
 
-  const shadow = contactShadow(0.18);
+  const shadow = contactShadow(0.13);
   group.add(shadow);
 
   const owned = [];
@@ -325,8 +325,8 @@ export function buildRecipeGolem(foe) {
   ventMesh.position.set(0, bodyH + bodyR + 0.02, 0);
   rig.add(ventMesh);
 
-  const hit = hitTarget(0.18, 0.18);
-  hit.position.y = 0.09;
+  const hit = hitTarget(0.13, 0.16);
+  hit.position.y = 0.08;
   group.add(hit);
 
   const body = {
@@ -335,7 +335,7 @@ export function buildRecipeGolem(foe) {
     pose: 'idle', since: 0, gone: false,
     plan: null, lunge: 0, still: false, t: 0,
     phase: (hashStr(foe.id) % 628) / 100,
-    reach: 0.18,
+    reach: 0.14,
     look: 0,
     baseX: 0, baseY: 0, baseZ: 0,
 
@@ -367,6 +367,8 @@ export function buildRecipeGolem(foe) {
         group.position.y = body.baseY - f * 0.01;
         rig.scale.set(1 + f * 0.25, Math.max(0.001, 1 - f * 0.96), 1 + f * 0.25);
         if (f >= 0.99) { body.gone = true; group.visible = false; }
+      } else {
+        group.position.y = body.baseY;
       }
       body.write(reduced ? 0 : body.t);
     },
@@ -527,7 +529,7 @@ export function buildHopper(foe) {
   const chitin = boilerMaterial();
   const blade = brassMaterial();
 
-  const shadow = contactShadow(0.18);
+  const shadow = contactShadow(0.13);
   group.add(shadow);
 
   const rig = new THREE.Group();
@@ -621,7 +623,7 @@ export function buildLanternEater(foe) {
   const shadowMat = new THREE.MeshStandardMaterial({ color: 0x18181c, roughness: 0.7, metalness: 0.2 });
   const wingMat = new THREE.MeshStandardMaterial({ color: 0x222228, roughness: 0.5, metalness: 0.4, side: THREE.DoubleSide });
 
-  const shadow = contactShadow(0.18);
+  const shadow = contactShadow(0.13);
   group.add(shadow);
 
   const rig = new THREE.Group();
@@ -1265,28 +1267,30 @@ export function buildClamp(foe) {
 export function buildFlare(foe) {
   const group = new THREE.Group();
   group.name = `flare:${foe.id}`;
+  const rig = new THREE.Group();
+  group.add(rig);
   const dark = new THREE.MeshStandardMaterial({ color: 0x262930, roughness: 0.72, metalness: 0.55 });
   const copper = new THREE.MeshStandardMaterial({ color: 0x9b5a2e, roughness: 0.48, metalness: 0.65 });
   const glow = new THREE.MeshStandardMaterial({ color: 0xff9b38, emissive: 0xff6a1a, emissiveIntensity: 1.5, roughness: 0.3 });
 
   const base = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.065, 0.025, 10), dark);
   base.position.y = 0.0125;
-  group.add(base);
+  rig.add(base);
 
   const stack = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.036, 0.11, 10), dark);
   stack.position.y = 0.075;
-  group.add(stack);
+  rig.add(stack);
 
   const ring = new THREE.Mesh(new THREE.TorusGeometry(0.04, 0.004, 6, 18), copper);
   ring.rotation.x = Math.PI / 2;
   ring.position.y = 0.08;
-  group.add(ring);
+  rig.add(ring);
 
   const flame = new THREE.Mesh(new THREE.ConeGeometry(0.028, 0.042, 8), glow);
   flame.position.y = 0.145;
-  group.add(flame);
+  rig.add(flame);
 
-  const hit = hitTarget(0.14, 0.14);
+  const hit = hitTarget(0.12, 0.14);
   hit.position.y = 0.07;
   group.add(hit);
 
@@ -1309,7 +1313,8 @@ export function buildFlare(foe) {
     hitPlayer() { this.lunge = 1; },
     snap() {
       group.visible = !this.gone;
-      group.scale.set(1, 1, 1);
+      rig.scale.set(1, 1, 1);
+      group.position.y = this.baseY;
       this.write(0);
     },
     update(dt, reduced, bearing = 0) {
@@ -1321,8 +1326,11 @@ export function buildFlare(foe) {
       if (this.pose === 'dispersed') {
         const f = Math.min(1, this.since / 2.2);
         group.position.y = this.baseY - f * 0.01;
-        group.scale.set(1 + f * 0.35, Math.max(0.001, 1 - f * 0.95), 1 + f * 0.35);
+        rig.scale.set(1 + f * 0.35, Math.max(0.001, 1 - f * 0.95), 1 + f * 0.35);
         if (f >= 0.99) { this.gone = true; group.visible = false; }
+      } else {
+        group.position.y = this.baseY;
+        rig.scale.set(1, 1, 1);
       }
       this.write(reduced ? 0 : this.t);
     },

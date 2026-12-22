@@ -66,13 +66,14 @@ export const STAGES = [
     prompt: 'Like a cold pack, this salt absorbs heat as it dissolves, so will it dissolve on its own at room temperature?',
     widget,
     table: heatTable({
+      bounds: { w: 122, h: 68 },
       pieces: [
-        note('on', 'It dissolves on its own', { x: 24, y: 16 }),
-        note('off', 'It stays solid', { x: 70, y: 16 }),
-        note('warm', 'Only if heated', { x: 116, y: 16 })
+        note('on', 'It dissolves on its own', { x: 25, y: 11 }),
+        note('off', 'It stays solid', { x: 71, y: 11 }),
+        note('warm', 'Only if heated', { x: 96, y: 31 })
       ],
-      fixtures: [leadFixture('lead', { x: 36, y: 44 }, { scene: 'salt', w: 62, h: 30 })],
-      zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 114, y: 46 }, size: { w: 48, h: 20 } }] }
+      fixtures: [leadFixture('lead', { x: 37, y: 42 }, { scene: 'salt', w: 66, h: 42 })],
+      zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 96, y: 52 }, size: { w: 44, h: 18 } }] }
     }),
     hints: [
       'Watch the solid crystal sitting in the water.',
@@ -108,20 +109,19 @@ export const STAGES = [
     prompt: 'When $\\Delta G = \\Delta H - T\\Delta S$ is calculated for a process, which sign of $\\Delta G$ means the process is spontaneous?',
     widget,
     table: heatTable({
+      bounds: { w: 128, h: 76 },
       pieces: [
-        note('neg', 'Negative ($\\Delta G < 0$)', { x: 112, y: 14 }),
-        note('pos', 'Positive ($\\Delta G > 0$)', { x: 112, y: 31 }),
-        note('zero', 'Always zero ($\\Delta G = 0$)', { x: 112, y: 48 })
+        note('neg', 'Negative ($\\Delta G < 0$)', { x: 102, y: 11 }),
+        note('pos', 'Positive ($\\Delta G > 0$)', { x: 102, y: 29 }),
+        note('zero', 'Always zero ($\\Delta G = 0$)', { x: 102, y: 47 })
       ],
       fixtures: [
-        plaqueFixture('gdef', 'Gibbs Free Energy ($G$)', { x: 38, y: 10.4 }, [
-          '$\\Delta G = \\Delta H - T\\Delta S$',
-          'Releasing heat ($-\\Delta H$) and gaining entropy ($+\\Delta S$)',
-          'both push $\\Delta G$ below zero.'
-        ], { w: 68 }),
-        waysFixture('ways', { x: 38, y: 33.5 }, { dH: SALT.dH, dS: SALT.dS, system: 'salt', T: 298, w: 68, h: 25, title: 'Cold-pack salt dissolving at 298 K' })
+        plaqueFixture('gdef', 'Gibbs Free Energy ($G$)', { x: 39, y: 12 }, [
+          '$\\Delta G = \\Delta H - T\\Delta S$'
+        ], { w: 72, h: 16 }),
+        waysFixture('ways', { x: 39, y: 42 }, { dH: SALT.dH, dS: SALT.dS, system: 'salt', T: 298, w: 72, h: 38, title: 'Cold-pack salt dissolving at 298 K' })
       ],
-      zones: { slots: [{ id: 'answer', label: 'Spontaneous when', at: { x: 38, y: 53 }, size: { w: 48, h: 12 } }] }
+      zones: { slots: [{ id: 'answer', label: 'Spontaneous when', at: { x: 102, y: 63 }, size: { w: 44, h: 12 } }] }
     }),
     hints: [
       'Read $\\Delta G = \\Delta H - T\\Delta S$ on the plaque on the left.',
@@ -152,16 +152,15 @@ export const STAGES = [
     prompt: 'At what temperature does the salt switch from staying solid to dissolving on its own?',
     widget,
     table: heatTable({
+      bounds: { w: 130, h: 70 },
       fixtures: [
-        plotFixture('plot', { x: 44, y: 30 }, { dH: SALT.dH, dS: SALT.dS, Ts: SALT.Ts, tempStart: 1, hideCrossing: true, hideDG: true, bars: true, words: true, title: 'Cold-pack salt in water', w: 68 }),
-        plaqueFixture('key', 'Free energy balance', { x: 118, y: 15 }, [
-          'HEAT ($\\Delta H$): heat absorbed',
-          'ENTROPY ($T\\Delta S$): $T \\times$ entropy gained',
+        plotFixture('plot', { x: 36, y: 35 }, { dH: SALT.dH, dS: SALT.dS, Ts: SALT.Ts, tempStart: 1, hideCrossing: true, hideDG: true, bars: true, words: true, title: 'Cold-pack salt in water', w: 64, h: 60 }),
+        plaqueFixture('key', 'Reference', { x: 99, y: 16 }, [
+          'HEAT ($\\Delta H$)   ENTROPY ($T\\Delta S$)',
           'NET ($\\Delta G = \\Delta H - T\\Delta S$)',
-          'Kelvin: $\\text{K} = {}^\\circ\\text{C} + 273$',
-          'Below zero: spontaneous'
-        ], { w: 58 }),
-        waysFixture('ways', { x: 116.5, y: 47 }, { dH: SALT.dH, dS: SALT.dS, system: 'salt', follows: 'plot', Ts: SALT.Ts, w: 55, h: 32, title: 'Arrangements on both sides' })
+          '$\\text{K} = {}^\\circ\\text{C} + 273$   Below 0: spontaneous'
+        ], { w: 56, h: 22 }),
+        waysFixture('ways', { x: 99, y: 47 }, { dH: SALT.dH, dS: SALT.dS, system: 'salt', follows: 'plot', Ts: SALT.Ts, w: 56, h: 36 })
       ]
     }),
     hints: [
@@ -194,18 +193,19 @@ export const STAGES = [
     prompt: 'At which temperatures is each kind of change spontaneous?',
     widget,
     table: heatTable({
+      bounds: { w: 140, h: 76 },
       pieces: [
-        gCard('both-help', 'Heat out, entropy increases', { x: 20, y: 14 }, { dH: -40, dS: 100 }),
-        gCard('both-oppose', 'Heat in, entropy decreases', { x: 54, y: 14 }, { dH: 40, dS: -100 }),
-        gCard('high-t', 'Heat in, entropy increases', { x: 88, y: 14 }, { dH: 40, dS: 100 }),
-        gCard('low-t', 'Heat out, entropy decreases', { x: 122, y: 14 }, { dH: -40, dS: -100 })
+        gCard('both-help', 'Heat out, entropy increases', { x: 19, y: 16 }, { dH: -40, dS: 100 }),
+        gCard('both-oppose', 'Heat in, entropy decreases', { x: 53, y: 16 }, { dH: 40, dS: -100 }),
+        gCard('high-t', 'Heat in, entropy increases', { x: 87, y: 16 }, { dH: 40, dS: 100 }),
+        gCard('low-t', 'Heat out, entropy decreases', { x: 121, y: 16 }, { dH: -40, dS: -100 })
       ],
       zones: {
         trays: [
-          { id: 'always', label: 'At every temperature', labelBelow: true, at: { x: 20, y: 45 }, size: { w: 32, h: 22 }, cell: 31, cellH: 22 },
-          { id: 'never', label: 'At no temperature', labelBelow: true, at: { x: 54, y: 45 }, size: { w: 32, h: 22 }, cell: 31, cellH: 22 },
-          { id: 'high', label: 'Only when hot', labelBelow: true, at: { x: 88, y: 45 }, size: { w: 32, h: 22 }, cell: 31, cellH: 22 },
-          { id: 'low', label: 'Only when cold', labelBelow: true, at: { x: 122, y: 45 }, size: { w: 32, h: 22 }, cell: 31, cellH: 22 }
+          { id: 'always', label: 'At every temperature', labelBelow: true, at: { x: 19, y: 52 }, size: { w: 32, h: 26 }, cell: 31, cellH: 22 },
+          { id: 'never', label: 'At no temperature', labelBelow: true, at: { x: 53, y: 52 }, size: { w: 32, h: 26 }, cell: 31, cellH: 22 },
+          { id: 'high', label: 'Only when hot', labelBelow: true, at: { x: 87, y: 52 }, size: { w: 32, h: 26 }, cell: 31, cellH: 22 },
+          { id: 'low', label: 'Only when cold', labelBelow: true, at: { x: 121, y: 52 }, size: { w: 32, h: 26 }, cell: 31, cellH: 22 }
         ]
       }
     }),
@@ -252,13 +252,14 @@ export const STAGES = [
     entry: { id: 'dg', label: '$\\Delta G$ at 298 K', unit: 'kJ' },
     widget,
     table: heatTable({
+      bounds: { w: 122, h: 66 },
       fixtures: [
-        plaqueFixture('facts', '$\\ce{N2 + 3 H2 -> 2 NH3}$', { x: 48, y: 27 }, [
+        plaqueFixture('facts', '$\\ce{N2 + 3 H2 -> 2 NH3}$', { x: 33, y: 33 }, [
           '$\\Delta H = -92\\text{ kJ}$',
           '$\\Delta S = -199\\text{ J/(mol}\\cdot\\text{K)}$',
           '$T = 298\\text{ K}$'
-        ], { w: 72 }),
-        rxnFixture('atoms', { x: 121, y: 28 }, { lhs: [[1, 'N₂'], [3, 'H₂']], rhs: [[2, 'NH₃']], dH: -92, w: 50, h: 34 })
+        ], { w: 58, h: 48 }),
+        rxnFixture('atoms', { x: 92, y: 33 }, { lhs: [[1, 'N₂'], [3, 'H₂']], rhs: [[2, 'NH₃']], dH: -92, w: 52, h: 48 })
       ]
     }),
     hints: [
@@ -301,10 +302,11 @@ export const STAGES = [
     entry: { id: 'T', label: 'Ice starts to melt at', unit: 'K' },
     widget,
     table: heatTable({
+      bounds: { w: 130, h: 70 },
       fixtures: [
-        plotFixture('plot', { x: 44, y: 30 }, { dH: ICE.dH, dS: ICE.dS, Ts: ICE.Ts, tempStart: 1, hideCrossing: true, title: 'Melting ice', w: 64 }),
-        plaqueFixture('facts', 'Melting ice', { x: 118, y: 18 }, ['$\\Delta H = +6.01\\text{ kJ}$', '$\\Delta S = +22.0\\text{ J/(mol}\\cdot\\text{K)}$', 'At $\\Delta G = 0$: $T = \\frac{\\Delta H}{\\Delta S}$'], { w: 54 }),
-        waysFixture('ways', { x: 116.5, y: 46.5 }, { dH: ICE.dH, dS: ICE.dS, system: 'ice', follows: 'plot', Ts: ICE.Ts, w: 55, h: 32, title: 'Arrangements on both sides' })
+        plotFixture('plot', { x: 36, y: 35 }, { dH: ICE.dH, dS: ICE.dS, Ts: ICE.Ts, tempStart: 1, hideCrossing: true, title: 'Melting ice', w: 64, h: 60 }),
+        plaqueFixture('facts', 'Reference', { x: 99, y: 16 }, ['$\\Delta H = +6.01\\text{ kJ}$', '$\\Delta S = +22.0\\text{ J/(mol}\\cdot\\text{K)}$', 'At $\\Delta G = 0$: $T = \\frac{\\Delta H}{\\Delta S}$'], { w: 56, h: 22 }),
+        waysFixture('ways', { x: 99, y: 47 }, { dH: ICE.dH, dS: ICE.dS, system: 'ice', follows: 'plot', Ts: ICE.Ts, w: 56, h: 36 })
       ]
     }),
     hints: [
@@ -353,15 +355,16 @@ export const STAGES = [
     entry: { id: 'dgf', label: '$\\Delta G^\\circ$ at 298 K', unit: 'kJ' },
     widget,
     table: heatTable({
+      bounds: { w: 132, h: 70 },
       fixtures: [
-        plaqueFixture('facts', 'Standard free energy of formation, $\\Delta G^\\circ_f$ (298 K)', { x: 48, y: 27 }, [
+        plaqueFixture('facts', 'Standard free energy of formation, $\\Delta G^\\circ_f$ (298 K)', { x: 40, y: 35 }, [
           `$\\ce{CH4(g)}$: ${DGF('CH4(g)')} kJ/mol`,
           `$\\ce{O2(g)}$: ${DGF('O2(g)')} kJ/mol (standard state)`,
           `$\\ce{CO2(g)}$: ${DGF('CO2(g)')} kJ/mol`,
           `$\\ce{H2O(l)}$: ${DGF('H2O(l)')} kJ/mol`,
           '$\\Delta G^\\circ_{\\text{rxn}} = \\sum \\Delta G^\\circ_f(\\text{products}) - \\sum \\Delta G^\\circ_f(\\text{reactants})$'
-        ], { w: 86 }),
-        rxnFixture('atoms', { x: 121, y: 28 }, { lhs: [[1, 'CH₄'], [2, 'O₂']], rhs: [[1, 'CO₂'], [2, 'H₂O']], dH: -890, w: 50, h: 34 })
+        ], { w: 72, h: 52 }),
+        rxnFixture('atoms', { x: 104, y: 35 }, { lhs: [[1, 'CH₄'], [2, 'O₂']], rhs: [[1, 'CO₂'], [2, 'H₂O']], dH: -890, w: 48, h: 52 })
       ]
     }),
     hints: [

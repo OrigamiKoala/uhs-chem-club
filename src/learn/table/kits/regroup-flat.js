@@ -105,7 +105,7 @@ export function regroupScene(before, after, t, { appear = false } = {}) {
  * Draw a scene. `X`, `Y` map the caller's units to pixels and `L` a length; `ink(el)` an atom's colour; `ring` the colour of the rings
  * round a marked atom and an atom with no place.
  */
-export function paintRegroup(ctx, scene, { X, Y, L, ink, ring, edge = '#0c0b09' }) {
+export function paintRegroup(ctx, scene, { X, Y, L, ink, ring, edge = '#0c0b09', symbols = false }) {
   ctx.save();
   ctx.lineWidth = 1; ctx.strokeStyle = ring; ctx.setLineDash?.([2.5, 2]);
   for (const h of scene.hollows) { ctx.beginPath(); ctx.arc(X(h.x), Y(h.y), Math.max(1.2, L(h.r)), 0, Math.PI * 2); ctx.stroke(); }
@@ -114,10 +114,17 @@ export function paintRegroup(ctx, scene, { X, Y, L, ink, ring, edge = '#0c0b09' 
     if (a.alpha != null && a.alpha < 0.02) continue;
     ctx.globalAlpha = a.alpha ?? 1;
     const r = Math.max(1.2, L(a.r));
-    ctx.beginPath(); ctx.arc(X(a.x), Y(a.y), r, 0, Math.PI * 2);
+    const ax = X(a.x); const ay = Y(a.y);
+    ctx.beginPath(); ctx.arc(ax, ay, r, 0, Math.PI * 2);
     ctx.fillStyle = ink(a.el); ctx.fill();
     ctx.strokeStyle = edge; ctx.lineWidth = 0.6; ctx.stroke();
-    if (a.mark || a.spare) { ctx.strokeStyle = ring; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(X(a.x), Y(a.y), r + 2, 0, Math.PI * 2); ctx.stroke(); }
+    if (symbols && r >= 4.2 && a.el) {
+      ctx.font = `700 ${Math.max(5.5, r * 1.08)}px "JetBrains Mono", "Quantico", monospace`;
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = '#0f0e0b';
+      ctx.fillText(a.el, ax, ay, r * 1.8);
+    }
+    if (a.mark || a.spare) { ctx.strokeStyle = ring; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(ax, ay, r + 2, 0, Math.PI * 2); ctx.stroke(); }
   }
   ctx.globalAlpha = 1;
   ctx.restore();

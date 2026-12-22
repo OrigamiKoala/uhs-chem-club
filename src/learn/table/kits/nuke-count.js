@@ -107,7 +107,8 @@ function rigKeys(f) {
 
 /** The window's geometry, in fixture units. */
 function windowOf(f) {
-  const wx = 2; const wy = 7.2; const ww = f.size.w - 4; const wh = f.size.h - 15.5;
+  const hasTop = Boolean(f.props.temps || f.props.housing || f.props.showLabel);
+  const wx = 2; const wy = hasTop ? 7.2 : 2.8; const ww = f.size.w - 4; const wh = f.size.h - wy - 8.2;
   return { wx, wy, ww, wh, sx: wx + 3, sw: 13, tubeX: wx + ww - 13, tubeW: 10, shieldX: wx + ww * 0.52, cy: wy + wh / 2 };
 }
 const SHIELD_T = { open: 0, paper: 0.35, aluminium: 1.6, lead: 4.2 };
@@ -136,16 +137,15 @@ function atomAt(W, grams, temp, clock, k) {
   };
 }
 
-/** Atoms of the sample: balls shaking faster the hotter it is; an atom whose nucleus has just fired is ringed, the ring widening as it fades. */
+/** Atoms of the sample: balls shaking faster the hotter it is; an atom whose nucleus has just fired is lit, and fades back. */
 function sampleShapes(out, W, src, grams, temp, clock, fired) {
   const S = SOURCES[src];
   const { n } = sampleGrid(grams);
   const c = S && Object.keys(S.lines).length ? '#9a8260' : '#736d64';
   for (let k = 0; k < n; k++) {
     const a = atomAt(W, grams, temp, clock, k);
-    out.push({ t: 'ball', x: a.x, y: a.y, r: a.r, c, z: 0 });
     const age = fired.get(k);
-    if (age != null) out.push({ t: 'ring', x: a.x, y: a.y, r: a.r * (1.4 + age * 3), c: fadeTo(C.amber, age / 0.35), w: 0.22, z: a.r });
+    out.push({ t: 'ball', x: a.x, y: a.y, r: a.r, c: age != null ? fadeTo('#ffd27a', age / 0.35, c) : c, z: 0 });
   }
 }
 
@@ -315,28 +315,21 @@ function paintRig(ctx, f, state, b) {
   box(ctx, F, W.tubeX, W.cy - 4.5, W.tubeW, 9, '#2b2925', C.dust);
   box(ctx, F, W.tubeX - 0.6, W.cy - 3.2, 0.6, 6.4, '#5c5446', null);
   say(ctx, 'Tube', F.x(W.tubeX + W.tubeW / 2), F.y(W.cy), F.size(1.7, 6.5), { align: 'center', color: C.dust });
-  // The sample and its tracks, once it has been run: each track leaves the atom that fired it, which is ringed as it does. At 3D On the
+  // The sample and its tracks, once it has been run: each track leaves the atom that fired it, which lights as it does. At 3D On the
   // plate keeps the words and the dress stands the particles up.
   const k = p.last.n ? progress(`${f.id}:count`, b, p.last.n, 3) : 0;
   paintScene(ctx, F, b, rigShapes(f, state, b.clock || 0, k));
   if (r.card) {
-    say(ctx, 'Atoms', F.x(W.sx + W.sw / 2), F.y(W.wy + 1.8), F.size(1.5, 6), { align: 'center', color: C.dust });
     if (p.temps) say(ctx, `${signed(temp)} °C`, F.x(W.sx + W.sw / 2), F.y(W.wy + W.wh + 1.8), F.size(1.8, 7), { align: 'center', color: C.amber, weight: 700 });
-  } else {
-    say(ctx, 'No sample', F.x(W.sx + W.sw / 2), F.y(W.cy), F.size(1.7, 6.5), { align: 'center', color: C.dim });
   }
   // The foot line: what the last count read.
   const right = Math.max(10, f.runLabel.length * 2.0 + 4) + 3;
   const sameSetting = p.last.n && p.last.shield === r.shield && p.last.temp === temp && p.last.housed === housedOf(f) && (p.last.card || null) === (r.card?.id || null);
-  if (p.plates) {
-    if (!r.card) foot(ctx, f, F, 'Lay a sample card in the Sample slot', C.dust, right);
-    else if (!showing) foot(ctx, f, F, `Press "${f.runLabel}"`, C.dust, right);
-    else foot(ctx, f, F, 'Watch where the tracks go between the plates', C.text, right);
-  } else if (sameSetting) {
-    const emptyTag = !r.card && !p.housing ? 'No sample in slot (background): ' : '';
+  if (!p.plates && sameSetting) {
+    const emptyTag = !r.card && !p.housing ? 'Background: ' : '';
     const col = !r.card && !p.housing ? C.amber : (k < 1 ? C.dust : C.text);
-    foot(ctx, f, F, k < 1 ? `${emptyTag}Counting: ${commas(p.last.count * k)}` : `${emptyTag}${commas(p.last.count)} counts in one minute`, col, right);
-  } else foot(ctx, f, F, `Press "${f.runLabel}" to count for one minute`, C.dust, right);
+    foot(ctx, f, F, k < 1 ? `${emptyTag}Counting: ${commas(p.last.count * k)}` : `${emptyTag}${commas(p.last.count)} counts/min`, col, right);
+  }
 }
 
 /** The window stood up at 3D On: the same scene, the count's progress timed from the moment the key was pressed. */
@@ -358,47 +351,49 @@ registerFixture('ncount', {
 export const NCARD_RECT = Object.freeze({ hw: 10, hh: 5.2 });
 
 /** A sample card: `src` a SOURCES key; `text` what the card says (a letter, a name); `grams` for ores; `temp` a printed temperature. */
-export const nsrc = (id, src, at, { text = null, grams = null, temp = null, hideLast = false, sub = null } = {}) => ({
-  id, kind: 'nsrc', label: text || SOURCES[src]?.name || src, at: { ...at }, props: { src, ...(grams ? { grams } : {}), ...(temp != null ? { temp } : {}), ...(hideLast ? { hideLast: true } : {}), ...(sub ? { sub } : {}), text }
+export const nsrc = (id, src, at, { text = null, grams = null, temp = null, hideLast = false } = {}) => ({
+  id, kind: 'nsrc', label: text || SOURCES[src]?.name || src, at: { ...at }, props: { src, ...(grams ? { grams } : {}), ...(temp != null ? { temp } : {}), ...(hideLast ? { hideLast: true } : {}), text }
 });
 /** A shield card. */
 export const nshield = (id, shield, at) => ({ id, kind: 'nshield', label: `${SHIELDS[shield].name}, ${SHIELDS[shield].thick}`, at: { ...at }, props: { shield } });
 
-function paintCard(ctx, p, o, top, sub, subColor) {
+function paintCard(ctx, p, o, top, subs) {
   const { x, y, sc, lit } = o;
   const w = NCARD_RECT.hw * 2 * sc; const h = NCARD_RECT.hh * 2 * sc;
   ctx.fillStyle = '#2a2620'; ctx.fillRect(x - w / 2, y - h / 2, w, h);
   ctx.strokeStyle = lit ? C.amber : C.dust; ctx.lineWidth = lit ? 2 : 1; ctx.strokeRect(x - w / 2 + 0.5, y - h / 2 + 0.5, w - 1, h - 1); ctx.lineWidth = 1;
-  say(ctx, top, x, y - (sub ? h * 0.19 : 0), Math.max(9, 2.7 * sc), { align: 'center', weight: 700, sans: true, maxW: w - 4 });
-  if (sub) say(ctx, sub, x, y + h * 0.25, Math.max(8, 2.2 * sc), { align: 'center', color: subColor, weight: 600, maxW: w - 4 });
+  // The name, then one reading a line: a temperature and a count side by side ran off the card.
+  const ys = [[0], [-0.19, 0.24], [-0.29, 0.05, 0.33]][subs.length];
+  const size = subs.length > 1 ? 2.25 : 2.7;
+  say(ctx, top, x, y + h * ys[0], Math.max(9, size * sc), { align: 'center', weight: 700, sans: true, maxW: w - 4 });
+  subs.forEach((s, i) => say(ctx, s, x, y + h * ys[i + 1], Math.max(8, 2.25 * sc), { align: 'center', color: C.text, weight: 600, sans: true, maxW: w - 4 }));
 }
+/** The readings a card carries under its name: its temperature, then its last count. */
 const cardSub = (p, state) => {
   const parts = [];
-  if (p.props.sub) parts.push(p.props.sub);
   if (p.props.temp != null) parts.push(`${signed(p.props.temp)} °C`);
   else if (state && p.zone?.startsWith('slot:')) {
     const rig = Object.values(state.fixtures || {}).find(f => f.kind === 'ncount' && f.props?.temps && `slot:${f.props.slot}` === p.zone);
     if (rig) parts.push(`${signed(tempOf(rig))} °C`);
   }
   if (p.props.last != null && !p.props.hideLast) parts.push(`${commas(p.props.last)}/min`);
-  return parts.join(' · ');
+  return parts;
 };
 registerPiece('nsrc', {
   kind: { r: 7.2, rect: NCARD_RECT, nojoin: true },
   paint(ctx, p, state, o) {
-    const sub = cardSub(p, state);
-    paintCard(ctx, p, o, p.label, sub, (p.props.last != null && !p.props.hideLast) || p.props.temp != null ? C.amber : C.dust);
+    paintCard(ctx, p, o, p.label, cardSub(p, state));
   },
   faceKey: (p, state) => {
     const rig = state && p.zone?.startsWith('slot:') ? Object.values(state.fixtures || {}).find(f => f.kind === 'ncount' && f.props?.temps && `slot:${f.props.slot}` === p.zone) : null;
-    return `nsrc:${p.label}:${p.props.sub ?? ''}:${p.props.temp ?? (rig ? tempOf(rig) : '')}:${p.props.hideLast ? '' : (p.props.last ?? '')}`;
+    return `nsrc:${p.label}:${p.props.temp ?? (rig ? tempOf(rig) : '')}:${p.props.hideLast ? '' : (p.props.last ?? '')}`;
   },
   printed: p => p.label
 });
 registerPiece('nshield', {
   kind: { r: 7.2, rect: NCARD_RECT, nojoin: true },
   paint(ctx, p, state, o) {
-    paintCard(ctx, p, o, SHIELDS[p.props.shield].name, SHIELDS[p.props.shield].thick, C.dust);
+    paintCard(ctx, p, o, SHIELDS[p.props.shield].name, [SHIELDS[p.props.shield].thick]);
     const { x, y, sc } = o; const w = NCARD_RECT.hw * 2 * sc; const h = NCARD_RECT.hh * 2 * sc;
     ctx.fillStyle = C.shield[p.props.shield]; ctx.fillRect(x - w / 2 + 2, y - h / 2 + 2, Math.max(2, sc * 0.9), h - 4);
   },
@@ -436,12 +431,12 @@ function paintDrums(ctx, f, state, b) {
     for (let r = 1; r < 3; r++) box(ctx, F, dx - 0.3, dy + r * dh / 3, dw + 0.6, 0.9, '#6c685f');
     say(ctx, d.name, F.x(dx + dw / 2), F.y(dy + dh * 0.5), F.size(1.7, 6.5), { align: 'center', color: on ? C.amber : C.text, weight: 700, maxW: F.len(dw - 1) });
     say(ctx, `${d.temp} °C`, F.x((z.x0 + z.x1) / 2), F.y(z.y1 - 4.2), F.size(2.1, 7.5), { align: 'center', color: d.hot ? C.amber : C.text, weight: 700 });
-    say(ctx, `O₂ ${d.o2}`, F.x((z.x0 + z.x1) / 2), F.y(z.y1 - 1.0), F.size(1.8, 6.5), { align: 'center', color: C.dust });
+    say(ctx, `Oxygen ${d.o2}`, F.x((z.x0 + z.x1) / 2), F.y(z.y1 - 1.0), F.size(2.0, 7.5), { align: 'center', color: C.text });
   });
   // The window: the inside of the wall of the drum tapped, enlarged.
   const wx = 3 + p.drums.length * 21 + 2; const wy = 7.5; const ww = f.size.w - wx - 2.5; const wh = f.size.h - 11;
   box(ctx, F, wx, wy, ww, wh, C.win, C.steel);
-  if (!look) { say(ctx, 'Tap a drum to look inside its wall', F.x(wx + ww / 2), F.y(wy + wh / 2), F.size(1.8, 6.5), { align: 'center', color: C.dim, maxW: F.len(ww - 2) }); return; }
+  if (!look) return;
   const d = p.drums[look - 1];
   const clock = b.clock || 0;
   // Ore on the left, steel wall on the right; atoms of the steel drawn as a grid.
@@ -451,7 +446,7 @@ function paintDrums(ctx, f, state, b) {
   say(ctx, 'Ore', F.x(wx + 2), F.y(wy + 2.4), F.size(1.7, 6.2), { color: C.dust, weight: 600 });
   say(ctx, 'Steel wall', F.x(ore + 1.5), F.y(wy + 2.4), F.size(1.7, 6.2), { color: C.dust, weight: 600 });
   const cols = 6; const rows = 5;
-  const gx = (wx + ww - ore - 3) / cols; const gy = (wh - 7) / rows;
+  const gx = (wx + ww - ore - 3) / cols; const gy = (wh - 6) / rows;
   // Where tracks stop inside the steel, the atoms nearby are shaken noticeably harder.
   const stops = [];
   if (d.hot) for (let i = 0; i < 4; i++) {
@@ -472,14 +467,7 @@ function paintDrums(ctx, f, state, b) {
       ctx.strokeStyle = C.amber; ctx.lineWidth = 2.2;
       ctx.beginPath(); ctx.moveTo(F.x(wx + 2.5), F.y(s.y)); ctx.lineTo(F.x(lerp(wx + 2.5, s.x, k)), F.y(s.y)); ctx.stroke(); ctx.lineWidth = 1;
     }
-    if (s.t > 0.5 && s.t < 1.15) {
-      const ring = (s.t - 0.5) / 0.65;
-      ctx.strokeStyle = C.amber; ctx.globalAlpha = 1 - ring; ctx.lineWidth = 1.6;
-      ctx.beginPath(); ctx.arc(F.x(s.x), F.y(s.y), F.len(1 + ring * 3.5), 0, Math.PI * 2); ctx.stroke();
-      ctx.globalAlpha = 1; ctx.lineWidth = 1;
-    }
   }
-  say(ctx, d.hot ? 'Tracks stop in steel → atoms shake faster' : 'No radiation tracks · steel atoms stay slow', F.x(wx + ww / 2), F.y(wy + wh - 2.2), F.size(1.7, 6.2), { align: 'center', color: d.hot ? C.amber : C.dim, maxW: F.len(ww - 2) });
 }
 registerFixture('ndrum', {
   paint: paintDrums,
@@ -525,7 +513,7 @@ function paintTissue(ctx, f, state, b) {
   // The source, at the strip's left end (label above so it never overlaps the foot line).
   ctx.fillStyle = C.amber; ctx.beginPath(); ctx.arc(F.x(4.5), F.y(y0 + rows * ch / 2), Math.max(3, F.len(1.6)), 0, Math.PI * 2); ctx.fill();
   say(ctx, 'Source', F.x(4.5), F.y(y0 - 1.6), F.size(1.6, 6.2), { align: 'center', color: C.dust });
-  if (!pick) { foot(ctx, f, F, 'Pick a radiation to see its trail', C.dust); return; }
+  if (!pick) return;
   const kind = TISSUE[pick - 1];
   const k = progress(`${f.id}:kind`, b, pick, 2.2);
   const cy = y0 + rows * ch / 2;

@@ -153,6 +153,23 @@ body.touch-primary:not(.touch-walking) #fps-interact-prompt { display: none !imp
   .lq-tkeys .lq-tool { min-height: 38px; }
   .lq-tdock .lq-actions .lq-commit { padding-left: 14px; padding-right: 14px; }
   .lq-tmsg { max-height: 46vh; }
+  /* A reward with a picture or worked math stays between the strip and the dock (choice bar included), and the picture fits whole. */
+  .lq-tmsg:has(.lq-model),
+  .lq-tmsg:has(.lq-mathx) { max-height: calc(100dvh - 165px); }
+  .lq-tmsg .lq-model-view { height: min(200px, calc(100dvh - 255px)); }
+  /* Worked math scrolls under its own Next step key, which stays in reach; the newest step comes to rest above it. */
+  .lq-tmsg .lq-mathx-keys { position: sticky; bottom: -6px; background: var(--plate-100); }
+  .lq-tmsg .lq-mathx-step { scroll-margin-bottom: 60px; }
+
+  /* The boss plate shrinks to its bar and marks in the empty corner beside the bench, clear of the table and the reward card. */
+  body.bench-deployed .boss-hud,
+  body.bench-leaning .boss-hud {
+    top: 46px;
+    right: max(8px, env(safe-area-inset-right));
+    width: 150px;
+    padding: 5px 8px;
+  }
+  .boss-hud .boss-hud-top { display: none; }
 
   /* ---------------------------------------------------------------
      DIALOGS — bounded to the glass, scrolling inside themselves.

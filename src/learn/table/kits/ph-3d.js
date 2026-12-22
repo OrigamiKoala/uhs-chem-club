@@ -41,7 +41,9 @@ export function bodiesDress(f, state, c, paint, keep = null) {
   const { THREE, scale: s, toPlate, box } = c;
   const group = new THREE.Group();
   group.name = 'ph-bodies';
+  // A window of a few big atoms gets rounder spheres than one of hundreds of dots.
   const geo = new THREE.SphereGeometry(1, 10, 7);
+  const round = new THREE.SphereGeometry(1, 28, 18);
   // The host's own steel, whitened and softened so instance colours read brightly against Verdigris's dark plate.
   const mat = c.mats.labSteel.clone();
   mat.color = new THREE.Color(0xffffff);
@@ -133,6 +135,7 @@ export function bodiesDress(f, state, c, paint, keep = null) {
     }
     for (let k = li; k < labelPool.length; k++) labelPool[k].visible = false;
     mesh.count = n;
+    mesh.geometry = n <= 160 ? round : geo;
     mesh.instanceMatrix.needsUpdate = true;
     if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
   };

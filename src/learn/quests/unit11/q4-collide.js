@@ -73,22 +73,22 @@ export const STAGES = [
     widget,
     table: rateTable({
       pieces: [
-        stmt('all', 'All of them', { x: 112, y: 10 }),
-        stmt('half', 'About half', { x: 112, y: 24 }),
-        stmt('few', 'A small share', { x: 112, y: 38 })
+        stmt('all', 'All of them', { x: 20, y: 75 }),
+        stmt('half', 'About half', { x: 56, y: 75 }),
+        stmt('few', 'A small share', { x: 92, y: 75 })
       ],
       fixtures: [
-        rateLeadFixture('lead', { x: 42, y: 28 }, {
+        rateLeadFixture('lead', { x: 74, y: 35 }, {
           scene: 'collide',
-          title: 'Collision preview',
-          w: 70,
-          h: 38
+          title: '',
+          w: 120,
+          h: 64
         })
       ],
       zones: {
-        slots: [{ id: 'ans', label: 'My prediction', at: { x: 112, y: 52 }, size: { w: 46, h: 12 } }]
+        slots: [{ id: 'ans', label: 'My prediction', at: { x: 129, y: 75 }, size: { w: 34, h: 10 } }]
       }
-    }),
+    }, { w: 148, h: 88, recorder: { at: { x: 4, y: 85.5 }, size: { w: 5, h: 3.4 } } }),
     hints: [
       'Watch the reactant particles moving and bumping inside the chamber.',
       'Think about whether every bump between reactants is strong enough and lined up to react.',
@@ -128,26 +128,26 @@ export const STAGES = [
     widget,
     table: rateTable({
       pieces: [
-        stmt('below', 'Below activation energy', { x: 114, y: 10 }),
-        stmt('angle', 'Wrong collision angle', { x: 114, y: 24 }),
-        stmt('count', 'Particles are too heavy', { x: 114, y: 38 })
+        stmt('below', 'Below activation energy', { x: 20, y: 75 }),
+        stmt('angle', 'Wrong collision angle', { x: 56, y: 75 }),
+        stmt('count', 'Particles are too heavy', { x: 92, y: 75 })
       ],
       fixtures: [
-        collviewFixture('view', { x: 44, y: 28 }, {
-          title: 'Speed test',
+        collviewFixture('view', { x: 74, y: 35 }, {
+          title: '',
           mode: 'energy',
           pairs: [
             { label: 'Slow', speed: 0.4, angle: 0, reacts: false, note: 'Too slow: bounces apart' },
             { label: 'Fast', speed: 1.0, angle: 0, reacts: true, note: 'Above Ea: bonds rearrange' }
           ],
-          w: 76,
-          h: 44
+          w: 120,
+          h: 64
         })
       ],
       zones: {
-        slots: [{ id: 'ans', label: 'Answer', at: { x: 114, y: 52 }, size: { w: 46, h: 12 } }]
+        slots: [{ id: 'ans', label: 'Answer', at: { x: 129, y: 75 }, size: { w: 34, h: 10 } }]
       }
-    }),
+    }, { w: 148, h: 88, recorder: { at: { x: 4, y: 85.5 }, size: { w: 5, h: 3.4 } } }),
     hints: [
       'Compare each pair\'s energy bar on the right against the amber $E_a$ line.',
       'Watch which pair reaches the $E_a$ line and which stays below it.',
@@ -188,26 +188,26 @@ export const STAGES = [
     widget,
     table: rateTable({
       pieces: [
-        stmt('orient', 'Only one pair is lined up', { x: 114, y: 10 }),
-        stmt('lowerEa', 'One pair has a different bond', { x: 114, y: 24 }),
-        stmt('hotter', 'One pair is heavier', { x: 114, y: 38 })
+        stmt('orient', 'Only one pair is lined up', { x: 20, y: 75 }),
+        stmt('lowerEa', 'One pair has a different bond', { x: 56, y: 75 }),
+        stmt('hotter', 'One pair is heavier', { x: 92, y: 75 })
       ],
       fixtures: [
-        collviewFixture('view', { x: 44, y: 28 }, {
-          title: 'Angle test',
+        collviewFixture('view', { x: 74, y: 35 }, {
+          title: '',
           mode: 'orientation',
           pairs: [
             { label: 'Sideways', speed: 1.0, angle: 90, reacts: false, note: 'Reactive ends miss' },
             { label: 'Head-on', speed: 1.0, angle: 0, reacts: true, note: 'Reactive ends meet' }
           ],
-          w: 76,
-          h: 44
+          w: 120,
+          h: 64
         })
       ],
       zones: {
-        slots: [{ id: 'ans', label: 'Answer', at: { x: 114, y: 52 }, size: { w: 46, h: 12 } }]
+        slots: [{ id: 'ans', label: 'Answer', at: { x: 129, y: 75 }, size: { w: 34, h: 10 } }]
       }
-    }),
+    }, { w: 148, h: 88, recorder: { at: { x: 4, y: 85.5 }, size: { w: 5, h: 3.4 } } }),
     hints: [
       'Look at the amber atoms of both molecules as they meet.',
       'Watch whether the two amber atoms touch on impact.',
@@ -244,24 +244,24 @@ export const STAGES = [
     widget,
     table: rateTable({
       pieces: [
-        stmt('more', 'More particles clear $E_a$', { x: 118, y: 10 }),
-        stmt('eaDrops', '$E_a$ itself drops with $T$', { x: 118, y: 24 }),
-        stmt('all', 'Every particle clears $E_a$', { x: 118, y: 38 })
+        stmt('more', 'More particles clear $E_a$', { x: 20, y: 75 }),
+        stmt('eaDrops', '$E_a$ itself drops with $T$', { x: 56, y: 75 }),
+        stmt('all', 'Every particle clears $E_a$', { x: 92, y: 75 })
       ],
       fixtures: [
-        mbhistFixture('mb', { x: 48, y: 28 }, {
-          title: 'Energy spread',
+        mbhistFixture('mb', { x: 74, y: 35 }, {
+          title: '',
           Ts: [300, 330, 360],
           Ea: 12,
           eMax: 24,
-          w: 84,
-          h: 44
+          w: 120,
+          h: 64
         })
       ],
       zones: {
-        slots: [{ id: 'ans', label: 'Answer', at: { x: 118, y: 52 }, size: { w: 46, h: 12 } }]
+        slots: [{ id: 'ans', label: 'Answer', at: { x: 129, y: 75 }, size: { w: 34, h: 10 } }]
       }
-    }),
+    }, { w: 148, h: 88, recorder: { at: { x: 4, y: 85.5 }, size: { w: 5, h: 3.4 } } }),
     hints: [
       'Watch the $E_a = 12\\,\\frac{\\text{kJ}}{\\text{mol}}$ line and the amber bars to its right as temperature rises.',
       'Compare the percentage past $E_a$ at 300 K, 330 K, and 360 K.',
@@ -295,17 +295,17 @@ export const STAGES = [
     widget,
     table: rateTable({
       fixtures: [
-        kprofileFixture('prof', { x: 75, y: 28 }, {
-          title: 'Energy profile',
+        kprofileFixture('prof', { x: 58, y: 34 }, {
+          title: '',
           reactants: 40,
           ts: 110,
           products: 10,
           showLevels: true,
-          w: 104,
-          h: 44
+          w: 108,
+          h: 62
         })
       ]
-    }),
+    }, { w: 116, h: 70 }),
     hints: [
       'Look at the dashed energy levels at the start (reactants) and at the top (transition state).',
       'Compare the starting reactant energy with the peak energy (transition state).',
@@ -355,17 +355,17 @@ export const STAGES = [
     widget,
     table: rateTable({
       fixtures: [
-        kprofileFixture('prof', { x: 75, y: 28 }, {
-          title: 'Energy profile',
+        kprofileFixture('prof', { x: 58, y: 34 }, {
+          title: '',
           reactants: 30,
           ts: 95,
           products: 15,
           noProgress: true,
-          w: 104,
-          h: 44
+          w: 108,
+          h: 62
         })
       ]
-    }),
+    }, { w: 116, h: 70 }),
     hints: [
       'Read the product level and the peak level from the dashed lines.',
       'The reverse reaction starts at the products and climbs to the same peak.',
@@ -408,35 +408,35 @@ export const STAGES = [
     widget,
     table: rateTable({
       pieces: [
-        stmt('pathA', 'Path A', { x: 28, y: 49 }),
-        stmt('pathB', 'Path B', { x: 122, y: 49 })
+        stmt('pathA', 'Path A', { x: 24, y: 70 }),
+        stmt('pathB', 'Path B', { x: 108, y: 70 })
       ],
       fixtures: [
-        kprofileFixture('profA', { x: 40, y: 20 }, {
+        kprofileFixture('profA', { x: 34, y: 32 }, {
           title: 'Path A',
           axisMax: 120,
           reactants: 40,
           ts: 75,
           products: 25,
           noProgress: true,
-          w: 64,
-          h: 34
+          w: 60,
+          h: 56
         }),
-        kprofileFixture('profB', { x: 110, y: 20 }, {
+        kprofileFixture('profB', { x: 98, y: 32 }, {
           title: 'Path B',
           axisMax: 120,
           reactants: 40,
           ts: 105,
           products: 10,
           noProgress: true,
-          w: 64,
-          h: 34
+          w: 60,
+          h: 56
         })
       ],
       zones: {
-        slots: [{ id: 'ans', label: 'Answer', at: { x: 75, y: 49 }, size: { w: 42, h: 12 } }]
+        slots: [{ id: 'ans', label: 'Answer', at: { x: 66, y: 70 }, size: { w: 36, h: 10 } }]
       }
-    }),
+    }, { w: 132, h: 82, recorder: { at: { x: 4, y: 79.5 }, size: { w: 5, h: 3.4 } } }),
     hints: [
       'Compare how high each path climbs above the $40\\,\\frac{\\text{kJ}}{\\text{mol}}$ starting level.',
       'Speed depends on the height of the hill to climb, not on how low the product ends.',
@@ -477,17 +477,17 @@ export const STAGES = [
     widget,
     table: rateTable({
       fixtures: [
-        mbhistFixture('mb', { x: 75, y: 28 }, {
-          title: 'Energy spread',
+        mbhistFixture('mb', { x: 58, y: 34 }, {
+          title: '',
           Ts: [300, 360],
           Ea: 12,
           eMax: 24,
           showGhost: true,
-          w: 104,
-          h: 44
+          w: 108,
+          h: 62
         })
       ]
-    }),
+    }, { w: 116, h: 70 }),
     hints: [
       'Look at the percentage past $E_a$ at 300 K and at 360 K.',
       'The rate scales directly with the share of collisions past $E_a$.',
@@ -541,16 +541,17 @@ export const STAGES = [
     widget,
     table: rateTable({
       fixtures: [
-        arrplotFixture('arr', { x: 75, y: 28 }, {
+        arrplotFixture('arr', { x: 58, y: 34 }, {
+          title: '',
           pts: [
             { x: 3.33, y: -6.0, label: '(3.33, −6.0)' },
             { x: 3.23, y: -5.1, label: '(3.23, −5.1)' }
           ],
-          w: 104,
-          h: 44
+          w: 108,
+          h: 62
         })
       ]
-    }),
+    }, { w: 116, h: 70 }),
     hints: [
       'Read the two points on the graph; the $\\frac{1}{T}$ axis is in units of $10^{-3}$ per K.',
       'Slope is the change in $\\ln k$ divided by the change in $\\frac{1}{T}$.',

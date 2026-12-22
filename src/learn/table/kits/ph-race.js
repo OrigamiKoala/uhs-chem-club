@@ -42,8 +42,8 @@ export const nameBase = c => (c.props.anon ? `base of ${c.label}` : RACE[c.props
 const baseShort = c => (c.props.anon ? `base ${c.label}` : RACE[c.props.acid].base);
 
 /** An acid card. `rows` are the structure facts printed under the formula (strings). */
-export const acidCard = (id, acid, at, { rows = [], face = 'acid', label = null, anon = false, conj = true } = {}) => ({
-  id, kind: 'phacid', label: label ?? (face === 'base' ? RACE[acid].base : RACE[acid].acid), at, props: { acid, rows, face, anon, conj }
+export const acidCard = (id, acid, at, { rows = [], face = 'acid', label = null, anon = false, conj = false, struct = face !== 'base' } = {}) => ({
+  id, kind: 'phacid', label: label ?? (face === 'base' ? RACE[acid].base : RACE[acid].acid), at, props: { acid, rows, face, anon, conj, struct }
 });
 
 export const CONJ_STYLE = {
@@ -96,12 +96,91 @@ function drawConjBase(ctx, p, box, sc, ox, flat = false) {
   put(ctx, ionText(tag), ox + 4.8 * sc, cy + 0.1 * sc, Math.max(7.2, 2.0 * sc), { color: '#e5dfd3', maxW: 9 * sc });
 }
 
+/** Draw a straight-line structural diagram on an acid card (no arcs/ellipses so 3D On stays flatShapes === 0). */
+function paintStructure(ctx, acid, cx, cy, sc) {
+  const ln = (x1, y1, x2, y2, w = 0.28, col = '#cfc7b8') => {
+    ctx.strokeStyle = col;
+    ctx.lineWidth = Math.max(0.8, w * sc);
+    ctx.beginPath();
+    ctx.moveTo(cx + x1 * sc, cy + y1 * sc);
+    ctx.lineTo(cx + x2 * sc, cy + y2 * sc);
+    ctx.stroke();
+  };
+  const lbl = (s, x, y, sz = 2.05, col = '#e8e1d5') => put(ctx, s, cx + x * sc, cy + y * sc, Math.max(6.2, sz * sc), { color: col, weight: 700 });
+  const dbl = (x1, y1, x2, y2, nx, ny, d = 0.34, col = '#e59b24') => {
+    ln(x1 + nx * d, y1 + ny * d, x2 + nx * d, y2 + ny * d, 0.24, col);
+    ln(x1 - nx * d, y1 - ny * d, x2 - nx * d, y2 - ny * d, 0.24, col);
+  };
+  if (acid === 'hf' || acid === 'hcl' || acid === 'hbr') {
+    const half = acid === 'hf' ? 2.1 : acid === 'hcl' ? 3.9 : 5.7;
+    const atom = acid === 'hf' ? 'F' : acid === 'hcl' ? 'Cl' : 'Br';
+    lbl('H', -half - 1.3, 0, 2.2);
+    ln(-half, 0, half, 0, 0.34, acid === 'hbr' ? '#d98a4a' : '#cfc7b8');
+    lbl(atom, half + 1.5, 0, 2.2, '#e59b24');
+    return;
+  }
+  if (acid === 'ch4' || acid === 'nh3' || acid === 'h2o') {
+    const atom = acid === 'ch4' ? 'C' : acid === 'nh3' ? 'N' : 'O';
+    lbl('H', -4.2, 0, 2.2);
+    ln(-2.9, 0, 2.0, 0, 0.3, '#cfc7b8');
+    // Straight arrowhead pointing from H toward the more electronegative atom
+    ln(0.5, -0.8, 1.9, 0, 0.26, '#e59b24');
+    ln(0.5, 0.8, 1.9, 0, 0.26, '#e59b24');
+    lbl(atom, 3.6, 0, 2.2, '#e59b24');
+    return;
+  }
+  if (acid === 'hclo' || acid === 'hclo2' || acid === 'hclo3' || acid === 'hclo4') {
+    const extra = acid === 'hclo' ? 0 : acid === 'hclo2' ? 1 : acid === 'hclo3' ? 2 : 3;
+    lbl('H', -6.8, 0.2, 1.95);
+    ln(-5.6, 0.2, -3.7, 0.2, 0.24);
+    lbl('O', -2.5, 0.2, 1.95, '#d89b72');
+    ln(-1.2, 0.2, 1.1, 0.2, 0.26);
+    lbl('Cl', 2.5, 0.2, 1.95, '#b6cf82');
+    if (extra >= 1) { dbl(2.5, -1.2, 2.5, -3.0, 1, 0, 0.26); lbl('O', 2.5, -4.1, 1.8, '#e59b24'); }
+    if (extra >= 2) { dbl(2.5, 1.5, 2.5, 3.2, 1, 0, 0.26); lbl('O', 2.5, 4.2, 1.8, '#e59b24'); }
+    if (extra >= 3) { dbl(4.0, 0.2, 5.8, 0.2, 0, 1, 0.26); lbl('O', 7.1, 0.2, 1.8, '#e59b24'); }
+    return;
+  }
+  if (acid === 'ethanol') {
+    lbl('C₂H₅', -5.4, 0.4, 1.75);
+    ln(-2.3, 0.4, 0.2, 0.4, 0.26);
+    lbl('O', 1.6, 0.4, 1.95, '#d89b72');
+    ln(2.9, 0.4, 4.9, 0.4, 0.26);
+    lbl('H', 6.1, 0.4, 1.95);
+    return;
+  }
+  if (acid === 'acetic' || acid === 'formic') {
+    const left = acid === 'acetic' ? 'CH₃' : 'H';
+    lbl(left, -6.2, 0.8, 1.75);
+    ln(-3.7, 0.8, -1.7, 0.8, 0.24);
+    lbl('C', -0.4, 0.8, 1.95);
+    dbl(-0.4, -0.5, -0.4, -2.5, 1, 0, 0.25);
+    lbl('O', -0.4, -3.6, 1.85, '#e59b24');
+    ln(0.9, 0.8, 2.7, 0.8, 0.24);
+    lbl('O', 4.0, 0.8, 1.95, '#d89b72');
+    ln(5.2, 0.8, 6.7, 0.8, 0.24);
+    lbl('H', 7.8, 0.8, 1.9);
+  }
+}
+
+/** An acid card laid in a race's base place turns over: it shows the base the acid leaves once its proton is gone. */
+const inBasePlace = p => p.props.face !== 'base' && /^slot:.+\.b$/.test(p.zone || '');
+
 function paintCard(ctx, p, state, o) {
   const box = slab(ctx, o, CARD, '#24201a');
-  const sc = o.sc; const rows = p.props.rows || [];
-  const big = ionText(p.label);
-  put(ctx, big, o.x, box.y0 + (rows.length ? 4.0 : 8.5) * sc, Math.max(10, Math.min(3.7 * sc, (box.w - 1.2 * sc) / (Math.max(2, big.length) * 0.56))), { weight: 700, color: '#f4efe6', maxW: box.w - 1 * sc });
-  rows.slice(0, 2).forEach((r, i) => put(ctx, ionText(r), o.x, box.y0 + (8.2 + i * 3.3) * sc, Math.max(8.2, 2.25 * sc), { color: '#e5dfd3', weight: 600, maxW: box.w - 1 * sc }));
+  const sc = o.sc;
+  const turned = inBasePlace(p);
+  const rows = turned ? [`from ${nameAcid(p)}`] : (p.props.rows || []);
+  const hasStruct = !turned && p.props.struct !== false && p.props.face !== 'base' && Boolean(p.props.acid);
+  const big = ionText(turned ? baseShort(p) : p.label);
+  if (hasStruct) {
+    put(ctx, big, o.x, box.y0 + 3.4 * sc, Math.max(9.5, Math.min(3.5 * sc, (box.w - 1.2 * sc) / (Math.max(2, big.length) * 0.56))), { weight: 700, color: '#f4efe6', maxW: box.w - 1 * sc });
+    paintStructure(ctx, p.props.acid, o.x, box.y0 + (rows.length ? 10.2 : 11.4) * sc, sc);
+    rows.slice(0, 1).forEach(r => put(ctx, ionText(r), o.x, box.y0 + 16.4 * sc, Math.max(7.8, 2.1 * sc), { color: '#e5dfd3', weight: 600, maxW: box.w - 1 * sc }));
+  } else {
+    put(ctx, big, o.x, box.y0 + (rows.length ? 4.4 : 8.5) * sc, Math.max(10, Math.min(3.7 * sc, (box.w - 1.2 * sc) / (Math.max(2, big.length) * 0.56))), { weight: 700, color: '#f4efe6', maxW: box.w - 1 * sc });
+    rows.slice(0, 2).forEach((r, i) => put(ctx, ionText(r), o.x, box.y0 + (9.0 + i * 3.4) * sc, Math.max(8.2, 2.25 * sc), { color: '#e5dfd3', weight: 600, maxW: box.w - 1 * sc }));
+  }
   drawConjBase(ctx, p, box, sc, o.x, Boolean(o.flat));
 }
 
@@ -109,7 +188,7 @@ registerPiece('phacid', {
   kind: { r: 9, rect: CARD, nojoin: true },
   paint: paintCard,
   piece3d: (p, state, c) => buildAcidCard(p, c),
-  faceKey: p => `phacid|${p.label}|${(p.props.rows || []).join('/')}|${p.props.conj !== false ? p.props.acid : 'plain'}|${p.props.anon ? 1 : 0}`,
+  faceKey: p => `phacid|${inBasePlace(p) ? 'base|' : ''}${p.label}|${(p.props.rows || []).join('/')}|${p.props.conj !== false ? p.props.acid : 'plain'}|${p.props.struct !== false ? p.props.acid : 'no'}|${p.props.anon ? 1 : 0}`,
   printed: p => ionText(p.label)
 });
 
@@ -149,11 +228,8 @@ function paintRace(ctx, f, state, bx) {
   const landedAt = k => (k / Math.max(1, total)) * STAGGER + FLIGHT;
   let landed = 0; for (let k = 0; k < total; k++) if (el >= landedAt(k)) landed++;
   const sz = (k, m = 6) => F.size(k, m);
-  put(ctx, 'Acid', F.x(COL.a), F.y(6.8), sz(2.6, 7), { color: TEXT, weight: 700 });
-  const baseMode = Object.values(state.pieces || {}).some(p => p.kind === 'phacid' && p.props?.face === 'base');
-  put(ctx, baseMode ? 'Base' : 'Base left', F.x(COL.b), F.y(6.8), sz(2.6, 7), { color: TEXT, weight: 700, maxW: F.len(46) });
-  if (r.a) put(ctx, ionText(nameAcid(r.a)), F.x(COL.a), F.y(30), sz(2.9, 7.5), { color: TEXT, weight: 700, maxW: F.len(40) });
-  if (r.b) put(ctx, ionText(nameBase(r.b)), F.x(COL.b), F.y(30), sz(2.9, 7.5), { color: TEXT, weight: 700, maxW: F.len(40) });
+  put(ctx, 'Acid', F.x(COL.a), F.y(4.4), sz(2.6, 7), { color: TEXT, weight: 700 });
+  put(ctx, 'Base', F.x(COL.b), F.y(4.4), sz(2.6, 7), { color: TEXT, weight: 700, maxW: F.len(46) });
   const ready = r.a && r.b;
   const n = key ? landed : 0;
   const seeds = [3, 11];
@@ -206,7 +282,8 @@ export function raceParts(id, at, { title = 'Proton race' } = {}) {
   return {
     fixture: {
       id, kind: 'phrace', label: title, runLabel: 'Race', at: { ...at }, size: { w: W, h: H }, dials: {},
-      props: { backdrop: true, slotA, slotB }
+      // Race stands between the two places, where the hands already are.
+      props: { backdrop: true, slotA, slotB, runRect: { x0: 39.5, x1: 54.5, y0: 15.5, y1: 23.5 } }
     },
     slots: [slot(slotA, COL.a), slot(slotB, COL.b)],
     size: { w: W, h: H }

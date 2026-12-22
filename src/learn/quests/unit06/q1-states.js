@@ -51,10 +51,10 @@ export function toolNoteFor() { return null; }
 const widget = { type: 'table', label: 'The bench' };
 const QUEST_KEY = 'unit06/q1-states';
 const GUESS_LABEL = { break: 'the bonds in each molecule break', whole: 'each molecule stays whole', melts: 'each molecule itself melts' };
-const BOUNDS = { w: 150, h: 72 };
+const BOUNDS = { w: 116, h: 74 };
 /** The paper strip is parked in the top right corner: nothing on this bench prints on it. */
-const STRIP = { at: { x: 147.4, y: 1.9 }, size: { w: 5, h: 3.4 } };
-const PRESS_AT = { x: 47, y: 22 };
+const STRIP = { at: { x: 113.4, y: 1.9 }, size: { w: 5, h: 3.4 } };
+const PRESS_AT = { x: 47, y: 23 };
 const SLOT = 'slot:press.well';
 const WSLOT = 'slot:window.well';
 const PSLOT = 'slot:scale.pan';
@@ -133,8 +133,8 @@ export const STAGES = [
   /* ---------------------------------------------------------------- 1 */
   (() => {
     const press = pressFixture('press', PRESS_AT);
-    const jars = jarsAt(S1_JARS.map(j => ({ id: j.id, label: j.label, props: STATE_JARS[j.state] })));
-    const trays = Object.entries(S1_TRAY_LABEL).map(([id, label], i) => tray(id, label, 80 + i * 27, 60, 26, 22, 26, 22, id === 'fill' ? 'spread' : id, true));
+    const jars = S1_JARS.map((j, i) => jarCard(j.id, j.label, { x: 104, y: 13 + i * 22 }, STATE_JARS[j.state]));
+    const trays = Object.entries(S1_TRAY_LABEL).map(([id, label], i) => tray(id, label, 17 + i * 29, 60, 26, 22, 26, 22, id === 'fill' ? 'spread' : id, true));
     const want = Object.fromEntries(S1_JARS.map(j => [j.id, S1_TRAY[j.state]]));
     return {
       id: 's1-jars',
@@ -159,16 +159,16 @@ export const STAGES = [
   /* ---------------------------------------------------------------- 2 */
   (() => {
     const press = pressFixture('press', PRESS_AT);
-    const jars = S2_JARS.map((j, i) => jarCard(j.id, j.label, { x: 16 + i * 26, y: 54 }, STATE_JARS[j.state]));
+    const jars = S2_JARS.map((j, i) => jarCard(j.id, j.label, { x: 16 + i * 28, y: 55 }, STATE_JARS[j.state]));
     const boxes = S2_BOXES.map((b, i) => boxCard(b.id, b.label, { x: 16 + i * 28, y: 75 }, b.state, b.seed));
-    const trays = [1, 2, 3].map((n, i) => tray(`pair${n}`, `Pair ${n}`, 129, 18 + i * 26, 54, 21, 26, 20));
+    const trays = [1, 2, 3].map((n, i) => tray(`pair${n}`, `Pair ${n}`, 121, 17 + i * 26, 50, 21, 24, 20));
     return {
       id: 's2-boxes',
       title: 'Molecules in the Jars',
       briefing: { speaker: SPEAKER, body: 'A molecule is a group of atoms joined by bonds, moving together as one unit. Pair each jar with the molecule picture that matches it.' },
       prompt: 'Pair each jar with its matching molecule picture.',
       widget,
-      table: matterTable({ bounds: { w: 164, h: 86 }, recorder: STRIP, pieces: [...jars, ...boxes], fixtures: [press.fixture], zones: { slots: [press.slot], trays } }),
+      table: matterTable({ bounds: { w: 148, h: 86 }, recorder: { at: { x: 145.4, y: 1.9 }, size: { w: 5, h: 3.4 } }, pieces: [...jars, ...boxes], fixtures: [press.fixture], zones: { slots: [press.slot], trays } }),
       hints: [
         'Test each jar in the piston and tank, then drag each jar and its matching molecule picture into the same Pair box.',
         'Compare how closely the molecules are packed in each picture and whether they stay in fixed spots.',
@@ -210,13 +210,15 @@ export const STAGES = [
     prompt: 'What happens to water molecules when ice melts into liquid and boils into steam?',
     widget,
     table: matterTable({
+      bounds: { w: 112, h: 74 },
+      recorder: { at: { x: 109.4, y: 1.9 }, size: { w: 5, h: 3.4 } },
       pieces: [
-        note('break', 'The bonds inside each molecule break and the atoms drift apart', { x: 30, y: 14 }),
-        note('whole', 'Each molecule stays intact and the molecules move farther apart', { x: 74, y: 14 }),
-        note('melts', 'Each molecule softens and expands into a larger blob', { x: 30, y: 34 })
+        note('break', 'The bonds inside each molecule break and the atoms drift apart', { x: 28, y: 9 }),
+        note('whole', 'Each molecule stays intact and the molecules move farther apart', { x: 84, y: 9 }),
+        note('melts', 'Each molecule softens and expands into a larger blob', { x: 28, y: 62 })
       ],
-      fixtures: [mleadFixture('lead', { x: 117, y: 52 }, { scene: 'water-heat', w: 44, h: 24, title: 'Water heating' })],
-      zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 124, y: 24 }, size: { w: 40, h: 15 } }] }
+      fixtures: [mleadFixture('lead', { x: 56, y: 36 }, { scene: 'water-heat', w: 64, h: 34, title: 'Watch first' })],
+      zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 84, y: 61 }, size: { w: 40, h: 14 } }] }
     }),
     hints: [
       'Read all three predictions before you pick one.',
@@ -241,10 +243,10 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 4 */
   (() => {
-    const win = windowFixture('window', { x: 38, y: 26 }, { Ts: HEATER_TEST, title: 'Analyzer' });
-    const jars = [jarCard('ja', 'Ice', { x: 12, y: 63 }, { sample: 'H2O' }), jarCard('jd', 'Split water', { x: 36, y: 63 }, { sample: 'H2O', split: true, T: 20 })];
-    const changes = [tag('melt', 'Ice melts', { x: 86, y: 50 }), tag('boil', 'Water boils', { x: 124, y: 50 }), tag('split', 'Electricity splits water', { x: 105, y: 65 })];
-    const trays = [tray('same', 'Same molecule', 94, 24, 30, 34, 28, 12), tray('new', 'Different molecules', 128, 24, 30, 34, 28, 12)];
+    const win = windowFixture('window', { x: 38, y: 27 }, { Ts: HEATER_TEST, title: 'Analyzer' });
+    const jars = [jarCard('ja', 'Ice', { x: 22, y: 63 }, { sample: 'H2O' }), jarCard('jd', 'Split water', { x: 50, y: 63 }, { sample: 'H2O', split: true, T: 20 })];
+    const changes = [tag('melt', 'Ice melts', { x: 90, y: 50 }), tag('boil', 'Water boils', { x: 120, y: 50 }), tag('split', 'Electricity splits water', { x: 105, y: 65 })];
+    const trays = [tray('same', 'Same molecule', 90, 24, 27, 34, 26, 12), tray('new', 'Different molecules', 120, 24, 27, 34, 26, 12)];
     return {
       id: 's4-reader',
       title: 'The Analyzer',
@@ -256,7 +258,7 @@ export const STAGES = [
           : 'Which of these changes leave the water molecule intact?';
       },
       widget,
-      table: matterTable({ bounds: { w: 150, h: 74 }, recorder: STRIP, pieces: [...jars, ...changes], fixtures: [win.fixture], zones: { slots: [win.slot], trays } }),
+      table: matterTable({ bounds: { w: 136, h: 74 }, recorder: { at: { x: 133.4, y: 1.9 }, size: { w: 5, h: 3.4 } }, pieces: [...jars, ...changes], fixtures: [win.fixture], zones: { slots: [win.slot], trays } }),
       hints: [
         'Put a jar in the analyzer, turn the "Heater" dial, and press "Read Molecule" at each temperature.',
         'Compare what the analyzer reads for the heated ice jar with what it reads for the split water jar.',
@@ -291,9 +293,9 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 5 */
   (() => {
-    const win = windowFixture('window', { x: 38, y: 26 }, { Ts: HEATER_LOOSE, title: 'Analyzer' });
-    const jars = [jarCard('ja', 'Ice', { x: 24, y: 63 }, { sample: 'H2O' })];
-    const cards = Object.entries(S5_CARDS).map(([id, label], i) => stmt(id, label, { x: 94, y: 12 + i * 16 }));
+    const win = windowFixture('window', { x: 38, y: 27 }, { Ts: HEATER_LOOSE, title: 'Analyzer' });
+    const jars = [jarCard('ja', 'Ice', { x: 38, y: 63 }, { sample: 'H2O' })];
+    const cards = Object.entries(S5_CARDS).map(([id, label], i) => stmt(id, label, { x: 97, y: 10 + i * 16 }));
     return {
       id: 's5-forces',
       title: 'What Holds the Ice',
@@ -306,8 +308,8 @@ export const STAGES = [
       prompt: 'What holds the water molecules of ice in their fixed places?',
       widget,
       table: matterTable({
-        bounds: { w: 150, h: 74 }, recorder: STRIP, pieces: [...jars, ...cards], fixtures: [win.fixture],
-        zones: { slots: [win.slot, { id: 'holds', label: 'Holds the ice', at: { x: 131, y: 26 }, size: { w: 35, h: 14 } }] }
+        bounds: { w: 120, h: 74 }, recorder: { at: { x: 117.4, y: 1.9 }, size: { w: 5, h: 3.4 } }, pieces: [...jars, ...cards], fixtures: [win.fixture],
+        zones: { slots: [win.slot, { id: 'holds', label: 'Holds the ice', at: { x: 97, y: 60 }, size: { w: 35, h: 14 } }] }
       }),
       hints: [
         'Heat the ice jar in the analyzer and press "Read Molecule" at −10 °C and 5 °C.',
@@ -337,8 +339,9 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 6 */
   (() => {
-    const sc = scaleFixture('scale', { x: 33, y: 22 }, { lines: ['EACH JAR HOLDS 1.00 L', 'OF WATER'] });
-    const jars = S6_JARS.map((j, i) => jarCard(j.id, j.label, { x: 12.2 + i * 21.2, y: 60 }, { sample: 'H2O', state: j.state, T: S6_STATE_AT[j.state], showMols: true }));
+    const sc = scaleFixture('scale', { x: 61, y: 22 }, { lines: ['EACH JAR HOLDS 1.00 L', 'OF WATER'] });
+    const pos = [{ x: 24, y: 60 }, { x: 61, y: 60 }, { x: 98, y: 60 }];
+    const jars = S6_JARS.map((j, i) => jarCard(j.id, j.label, pos[i], { sample: 'H2O', state: j.state, T: S6_STATE_AT[j.state], showMols: true }));
     return {
       id: 's6-room',
       title: 'Density of Three States',
@@ -346,8 +349,8 @@ export const STAGES = [
       prompt: 'Order the three jars of equal size from most dense to least dense.',
       widget,
       table: matterTable({
-        bounds: BOUNDS, recorder: STRIP, pieces: jars, fixtures: [sc.fixture],
-        zones: { slots: [sc.slot], rail: { at: { x: 107, y: 34 }, size: { w: 84, h: 16 }, first: 'Most dense', last: 'Least dense', items: jars.map(j => j.id) } }
+        bounds: { w: 122, h: 72 }, layout: 'as-drawn', recorder: { at: { x: 119.4, y: 1.9 }, size: { w: 5, h: 3.4 } }, pieces: jars, fixtures: [sc.fixture],
+        zones: { slots: [sc.slot], rail: { at: { x: 61, y: 60 }, size: { w: 110, h: 16 }, first: 'Most dense', last: 'Least dense', items: jars.map(j => j.id) } }
       }),
       hints: [
         'Weigh each jar on the balance, then place the jars in order along the rail.',
@@ -376,15 +379,15 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 7 */
   (() => {
-    const sc = scaleFixture('scale', { x: 33, y: 22 }, { lines: ['EACH JAR HOLDS 1.00 L'] });
-    const jars = [jarCard('jw', 'Water', { x: 84, y: 22 }, { sample: 'H2O', state: 'liquid', T: 0 }), jarCard('js', 'Steam', { x: 112, y: 22 }, { sample: 'H2O', state: 'gas', T: 100 })];
+    const sc = scaleFixture('scale', { x: 32, y: 23 }, { lines: ['EACH JAR HOLDS 1.00 L'] });
+    const jars = [jarCard('jw', 'Water', { x: 74, y: 13 }, { sample: 'H2O', state: 'liquid', T: 0 }), jarCard('js', 'Steam', { x: 74, y: 34 }, { sample: 'H2O', state: 'gas', T: 100 })];
     return {
       id: 's7-count',
       title: 'Water and Steam',
       prompt: 'How many times more molecules are in the liquid water jar than in the steam jar?',
       entry: { id: 'times', label: 'Times as many', unit: '×' },
       widget,
-      table: matterTable({ bounds: BOUNDS, recorder: STRIP, pieces: jars, fixtures: [sc.fixture], zones: { slots: [sc.slot] } }),
+      table: matterTable({ bounds: { w: 86, h: 48 }, recorder: { at: { x: 83.4, y: 1.9 }, size: { w: 5, h: 3.4 } }, pieces: jars, fixtures: [sc.fixture], zones: { slots: [sc.slot] } }),
       hints: [
         'Weigh both jars on the balance, then enter your answer in the field at the bottom.',
         'Both jars are of equal size and hold the same kind of molecule, so compare their masses.',

@@ -207,8 +207,7 @@ function paintWater(ctx, f, state, b, F, r, T) {
     tube(ctx, F, x - 3.2, T + 4, 6.4, 13, mL / 10, '#c9c3b4');
     put(ctx, r.now ? `${fmt(mL, 1)} mL` : '', F.x(x), F.y(T + 31), size(F, 2.2, 6.2), { color: AMBER, weight: 700, maxW: F.len(13) });
   });
-  put(ctx, 'Model: gas forms once the voltage is high enough', F.x(4), F.y(f.size.h - 7.8), size(F, 1.9, 5.6), { align: 'left', color: DUST, maxW: F.len(bx - 8) });
-  put(ctx, 'Cell: water with a little sulfuric acid', F.x(4), F.y(f.size.h - 3.6), size(F, 1.9, 5.6), { align: 'left', color: DUST, maxW: F.len(bx - 8) });
+  put(ctx, 'Cell: water with a little sulfuric acid', F.x(4), F.y(f.size.h - 4.4), size(F, 1.9, 5.6), { align: 'left', color: DUST, maxW: F.len(bx - 8) });
 }
 
 const GAS_LOOK = { 'H₂': ['#c9c3b4', 'burns with a pop'], 'O₂': ['#c9c3b4', 'relights a splint'], 'Cl₂': ['#9fb04a', 'pale green, bleaches'] };

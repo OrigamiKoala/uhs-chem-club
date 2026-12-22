@@ -25,7 +25,7 @@ addTourText({
   'cell:cellgalv': { title: 'Cell', dials: false, text: (f) => rigText(f) },
   'cell:cellgalvplot': {
     title: 'Current plot', dials: false,
-    text: 'The plot draws the current, in amperes, against the seconds of each run, up to the second the run has reached. Every run adds a line in a new colour, and the key under the plot says what was in the cell for that run.'
+    text: 'The plot draws the current, in amperes, against the seconds of each run, up to the second the run has reached. Every run adds a line in a new colour, and the key under the plot says what was in the cell for that run. Without a bridge, a real cell\'s current would fall to a tiny trickle rather than exactly zero.'
   },
   'cell:cellgalvbal': {
     title: 'Balance', dials: false,

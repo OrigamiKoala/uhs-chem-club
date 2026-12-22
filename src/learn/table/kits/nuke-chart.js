@@ -10,7 +10,7 @@
  *   move     the legend's keys are the answer; the move chosen is drawn from the first mark (unless `preview: false`)
  */
 
-import { stable, stableOf, symbolOf, nameOf, stepOf, DECAY } from '../../engine/nucdata.js';
+import { stable, stableOf, symbolOf, nameOf, stepOf } from '../../engine/nucdata.js';
 import { registerFixture } from './nuke-registry.js';
 import { C, frameOf, say, title, foot, box, key, keyRow, nucSym } from './nuke-draw.js';
 import { chartDims, chartPick, chartMove, walkAt, MOVES } from './nuke-chart-read.js';
@@ -32,25 +32,20 @@ export function nchartFixture(id, at, { z, n, band = false, line = false, marks 
 /** The geometry of the grid inside the fixture, in fixture units. */
 function gridOf(f) {
   const d = chartDims(f);
-  const right = f.props.legend ? 32 : 2.5;
-  const top = 8.0; const bottom = f.props.eq || f.props.mode === 'walk' ? 13 : 10; const left = 8.5;
+  const side = f.props.legend || f.props.mode === 'walk';
+  const right = side ? 40 : 2.5;
+  const top = 5.2; const bottom = f.props.eq ? 14 : side ? 11 : 12.5; const left = 8.5;
   const gw = f.size.w - left - right; const gh = f.size.h - top - bottom;
   const cell = Math.min(gw / d.cols, gh / d.rows);
   const x0 = left + (gw - cell * d.cols) / 2; const y0 = top + (gh - cell * d.rows) / 2;
   return { ...d, cell, x0, y0, X: Z => x0 + (Z - d.z0) * cell, Y: N => y0 + (d.n1 - N) * cell };
 }
-const legendKeys = f => {
-  const x0 = f.size.w - 30; const out = [];
-  ['Alpha', 'Beta', 'Positron'].forEach((t, i) => out.push({ x0, x1: f.size.w - 2, y0: 9.5 + i * 10, y1: 9.5 + i * 10 + 8.5, value: i + 1, text: t }));
-  return out;
-};
+/** The column of keys beside the chart: where it starts, so the chart and its keys stand together in the middle of the plate. */
+const sideX = f => { const G = gridOf(f); return Math.min(f.size.w - 34, G.x0 + G.cols * G.cell + 11.5); };
+const legendKeys = f => { const x0 = sideX(f); return ['Alpha', 'Beta', 'Positron'].map((text, i) => ({ x0, x1: x0 + 31, y0: 7 + i * 14.5, y1: 7 + i * 14.5 + 12.5, value: i + 1, text })); };
 const walkKeys = f => {
-  const labels = ['Alpha', '+2 Alpha', 'Beta', '+2 Beta'];
-  const dials = ['na', 'na', 'nb', 'nb'];
-  const steps = [1, 2, 1, 2];
-  const zs = keyRow(labels, 0, f.size.h - 11.6, { h: 5, per: 1.5, pad: 1.8, gap: 1.0 });
-  const width = zs[zs.length - 1].x1;
-  return zs.map((z, i) => ({ ...z, x0: z.x0 + f.size.w - width - 2, x1: z.x1 + f.size.w - width - 2, dial: dials[i], step: steps[i], text: labels[i] }));
+  const x0 = sideX(f);
+  return [['Alpha', 'na', 1], ['+2 Alpha', 'na', 2], ['Beta', 'nb', 1], ['+2 Beta', 'nb', 2]].map(([text, dial, step], i) => ({ x0, x1: x0 + 28, y0: 6 + i * 9.4, y1: 6 + i * 9.4 + 8, dial, step, text }));
 };
 
 function zones(f) {
@@ -81,6 +76,7 @@ function paintChart(ctx, f, state, b) {
   const p = f.props;
   title(ctx, f, F, b);
   const G = gridOf(f);
+  const edge = G.x0 + G.cols * G.cell;
   const big = G.cell >= 4.2;
   // Shade region past Z = 83 when showing the band beyond bismuth.
   if (p.band && G.z1 > 83 && G.z0 <= 83) {
@@ -107,14 +103,14 @@ function paintChart(ctx, f, state, b) {
     ctx.strokeStyle = C.protonRim; ctx.lineWidth = 1.6; ctx.setLineDash?.([4, 3]);
     ctx.beginPath(); ctx.moveTo(F.x(ex), F.y(G.y0)); ctx.lineTo(F.x(ex), F.y(G.y0 + G.rows * G.cell)); ctx.stroke();
     ctx.setLineDash?.([]); ctx.lineWidth = 1;
-    say(ctx, 'No stable nuclei beyond 83', F.x(ex + 0.8), F.y(G.y0 + 2.2), F.size(1.7, 7), { color: C.protonRim, weight: 700, maxW: F.len(G.x0 + G.cols * G.cell - ex - 1) });
+    say(ctx, 'No stable nuclei beyond 83', F.x(G.x0 + G.cols * G.cell), F.y(G.y0 - 2), F.size(1.8, 7.5), { align: 'right', color: C.protonRim, weight: 700 });
   }
   // Axes: protons along the bottom, neutrons up the left.
   const every = Math.max(1, Math.ceil(9 / G.cell));
   for (let Z = G.z0; Z <= G.z1; Z += every) say(ctx, String(Z), F.x(G.X(Z) + G.cell / 2), F.y(G.y0 + G.rows * G.cell + 2.2), F.size(2.0, 9), { align: 'center', color: C.dust, weight: 600 });
   for (let N = G.n0; N <= G.n1; N += every) say(ctx, String(N), F.x(G.x0 - 1.0), F.y(G.Y(N) + G.cell / 2), F.size(2.0, 9), { align: 'right', color: C.dust, weight: 600 });
-  say(ctx, 'Protons →', F.x(G.x0 + G.cols * G.cell), F.y(G.y0 + G.rows * G.cell + 5.2), F.size(2.0, 9), { align: 'right', color: C.text, weight: 600 });
-  say(ctx, 'Neutrons ↑', F.x(1.2), F.y(G.y0 - 1.8), F.size(2.0, 9), { align: 'left', color: C.text, weight: 600 });
+  say(ctx, 'Protons →', F.x(G.x0 + G.cols * G.cell), F.y(G.y0 + G.rows * G.cell + 5.0), F.size(2.0, 9), { align: 'right', color: C.text, weight: 600 });
+  say(ctx, 'Neutrons ↑', F.x(Math.max(1.2, G.x0 - 8)), F.y(G.y0 - 1.8), F.size(2.0, 9), { align: 'left', color: C.text, weight: 600 });
   // Protons equal neutrons.
   if (p.line) {
     const lo = Math.max(G.z0, G.n0); const hi = Math.min(G.z1 + 1, G.n1 + 1);
@@ -122,9 +118,13 @@ function paintChart(ctx, f, state, b) {
       ctx.strokeStyle = '#9aa3ab'; ctx.lineWidth = 1.4; ctx.setLineDash?.([4, 3]);
       ctx.beginPath(); ctx.moveTo(F.x(G.X(lo)), F.y(G.Y(lo) + G.cell)); ctx.lineTo(F.x(G.X(hi)), F.y(G.Y(hi) + G.cell)); ctx.stroke();
       ctx.setLineDash?.([]); ctx.lineWidth = 1;
-      const lx = Math.min(G.x0 + G.cols * G.cell - 1.5, G.X(hi) - 1);
-      const ly = Math.max(G.y0 + 3, Math.min(G.y0 + G.rows * G.cell - 2, G.Y(hi) + G.cell + 2.6));
-      say(ctx, 'protons = neutrons', F.x(lx), F.y(ly), F.size(1.8, 8), { align: 'right', color: '#b8c2cc', maxW: F.len(G.cols * G.cell * 0.7) });
+      // The label never lies on a square: a chart with symbols in its squares carries it over its top right corner, where the line ends; a fine
+      // one in the empty corner under the line, as far below the line's end as the words are long.
+      const fs = F.size(1.9, 8); const words = 'protons = neutrons';
+      ctx.font = `500 ${fs}px "JetBrains Mono", "Quantico", monospace`;
+      const wide = ctx.measureText(words).width / (F.len(1) || 1);
+      if (big) say(ctx, words, F.x(edge), F.y(G.y0 - 2), fs, { align: 'right', color: '#c6d0da' });
+      else say(ctx, words, F.x(edge - 1), F.y(Math.min(G.y0 + G.rows * G.cell - 2, G.Y(hi) + G.cell + wide + 2.5)), fs, { align: 'right', color: '#c6d0da' });
     }
   }
   // Marks.
@@ -132,7 +132,17 @@ function paintChart(ctx, f, state, b) {
     if (m.Z < G.z0 || m.Z > G.z1 || m.N < G.n0 || m.N > G.n1) continue;
     const x = G.X(m.Z); const y = G.Y(m.N);
     ctx.strokeStyle = C.e; ctx.lineWidth = 2.2; ctx.strokeRect(F.x(x) + 1, F.y(y) + 1, F.len(G.cell) - 2, F.len(G.cell) - 2); ctx.lineWidth = 1;
-    if (m.label) say(ctx, m.label, F.x(x + G.cell + 0.8), F.y(y + G.cell / 2), F.size(1.9, 7.5), { color: C.e, weight: 700 });
+    // A square that carries its own symbol needs no tab, which would cover the squares beside it.
+    if (m.label && !big) {
+      const fs = F.size(2.0, 8);
+      ctx.font = `700 ${fs}px "JetBrains Mono", "Quantico", monospace`;
+      const w = ctx.measureText(m.label).width / (F.len(1) || 1) + 1.4;
+      // On its own dark tab, clear of the squares round it: above the mark, or below it on the top row.
+      const walk = f.props.mode === 'walk';
+      const lx = walk && m.N < 130 ? x + G.cell + 0.8 : Math.max(G.x0, Math.min(x + G.cell / 2 - w / 2, edge - w)); const ly = walk && m.N < 130 ? y + 0.2 : y - 3.6 > 1 ? y - 3.6 : y + G.cell + 0.6;
+      box(ctx, F, lx, ly, w, 3, C.win, C.e);
+      say(ctx, m.label, F.x(lx + w / 2), F.y(ly + 1.5), fs, { align: 'center', color: C.e, weight: 700 });
+    }
   }
   // The walk.
   if (p.mode === 'walk') {
@@ -144,27 +154,29 @@ function paintChart(ctx, f, state, b) {
     const inside = W.Z >= G.z0 && W.Z <= G.z1 && W.N >= G.n0 && W.N <= G.n1;
     if (inside) { ctx.fillStyle = C.amber; ctx.beginPath(); ctx.arc(F.x(G.X(W.Z) + G.cell / 2), F.y(G.Y(W.N) + G.cell / 2), Math.max(3.5, F.len(G.cell * 0.42)), 0, Math.PI * 2); ctx.fill(); }
     for (const z of walkKeys(f)) key(ctx, F, z, z.text);
-    say(ctx, inside ? `Marker: ${nameOf(W.Z)}-${W.Z + W.N}` : 'The marker has left the chart', F.x(2.2), F.y(f.size.h - 9.2), F.size(1.9, 7), { color: inside ? C.text : C.amber, weight: 600, maxW: F.len(f.size.w - 32) });
-    foot(ctx, f, F, `${W.alphas} alpha and ${W.betas} beta step${W.betas === 1 ? '' : 's'}`, C.dust, 28);
+    const kx = walkKeys(f)[0].x0; const y0 = 47;
+    say(ctx, inside ? `${nameOf(W.Z)[0].toUpperCase()}${nameOf(W.Z).slice(1)}-${W.Z + W.N}` : 'Off the chart', F.x(kx), F.y(y0), F.size(2.5, 9), { color: C.amber, weight: 700, maxW: F.len(34) });
+    say(ctx, `${W.alphas} alpha`, F.x(kx), F.y(y0 + 4.6), F.size(2.2, 8), { color: C.text, weight: 600 });
+    say(ctx, `${W.betas} beta`, F.x(kx), F.y(y0 + 8.4), F.size(2.2, 8), { color: C.text, weight: 600 });
   }
   // The legend of moves: each a key with its arrow drawn clearly, and a live preview arrow on the chart when tapped.
   if (p.legend) {
     const mv = chartMove(state, f.id);
-    say(ctx, 'Moves on the chart', F.x(f.size.w - 30), F.y(7.4), F.size(1.8, 7), { color: C.dust, weight: 600 });
     legendKeys(f).forEach((z, i) => {
       const on = mv === MOVES[i];
       key(ctx, F, { ...z, x1: z.x1 }, '', on);
       const s = stepOf(MOVES[i]);
-      const cx = z.x0 + 5.8; const cy = (z.y0 + z.y1) / 2; const u = 2.0;
-      arrow(ctx, F, cx, cy, cx + s.dZ * u, cy - s.dN * u, on ? C.amber : C.text);
-      say(ctx, z.text, F.x(z.x0 + 11.5), F.y(cy), F.size(2.0, 7.5), { color: on ? C.amber : C.text, weight: on ? 700 : 600 });
+      const cx = z.x0 + 6.5; const cy = (z.y0 + z.y1) / 2; const u = Math.min(6 / Math.hypot(s.dZ, s.dN), 4.2);
+      arrow(ctx, F, cx - s.dZ * u / 2, cy + s.dN * u / 2, cx + s.dZ * u / 2, cy - s.dN * u / 2, on ? C.amber : C.text);
+      say(ctx, z.text, F.x(z.x0 + 13.5), F.y(cy), F.size(2.4, 9), { color: on ? C.amber : C.text, weight: on ? 700 : 600 });
     });
     const from = p.marks[0];
     if (mv && from) {
       const s = stepOf(mv);
       const to = { Z: from.Z + s.dZ, N: from.N + s.dN };
-      arrow(ctx, F, G.X(from.Z) + G.cell / 2, G.Y(from.N) + G.cell / 2, G.X(to.Z) + G.cell / 2, G.Y(to.N) + G.cell / 2);
-      foot(ctx, f, F, `${DECAY[mv].name}: ${nameOf(from.Z)}-${from.Z + from.N} → ${nameOf(to.Z)}-${to.Z + to.N}`, C.amber, 32);
+      arrow(ctx, F, G.X(from.Z) + G.cell / 2, G.Y(from.N) + G.cell / 2, G.X(to.Z) + G.cell / 2, G.Y(to.N) + G.cell / 2, '#f4efe2');
+      const kx = legendKeys(f)[0].x0; const land = `${nameOf(to.Z)[0].toUpperCase()}${nameOf(to.Z).slice(1)}-${to.Z + to.N}`;
+      say(ctx, land, F.x(kx), F.y(54), F.size(2.5, 9), { color: C.amber, weight: 700, maxW: F.len(32) });
     }
   }
   // The square picked: outlined; its reading; the equation.
@@ -180,14 +192,13 @@ function paintChart(ctx, f, state, b) {
     let text;
     if (p.mode === 'columns') {
       const st = stableOf(pk.Z).map(A => A - pk.Z);
-      text = st.length ? `${nameOf(pk.Z)}, ${pk.Z} protons: stable with ${st.length === 1 ? st[0] : `${st.slice(0, -1).join(', ')} or ${st[st.length - 1]}`} neutrons` : `${nameOf(pk.Z)}, ${pk.Z} protons: none stable`;
-    } else text = `${nameOf(pk.Z)}-${pk.Z + pk.N}: ${pk.Z} protons, ${pk.N} neutrons${p.band ? (stable(pk.Z, pk.N) ? ', stable' : ', not stable') : ''}`;
+      text = st.length ? `${nameOf(pk.Z)[0].toUpperCase()}${nameOf(pk.Z).slice(1)}, ${pk.Z} protons: stable with ${st.length === 1 ? st[0] : `${st.slice(0, -1).join(', ')} or ${st[st.length - 1]}`} neutrons` : `${nameOf(pk.Z)[0].toUpperCase()}${nameOf(pk.Z).slice(1)}, ${pk.Z} protons: none stable`;
+    } else text = `${nameOf(pk.Z)[0].toUpperCase()}${nameOf(pk.Z).slice(1)}-${pk.Z + pk.N}: ${pk.Z} protons, ${pk.N} neutrons${p.band ? (stable(pk.Z, pk.N) ? ', stable' : ', not stable') : ''}`;
     if (!p.eq && !p.legend) foot(ctx, f, F, text, C.amber);
-    else if (!p.eq) say(ctx, text, F.x(2.2), F.y(f.size.h - 7.2), F.size(1.8, 6.2), { color: C.amber, maxW: F.len(f.size.w - 32) });
   }
   if (p.eq) {
     // parent → ? + particle (or particle in front for capture), the unknown written in from the pick.
-    const y = f.size.h - 4.2; let x = 3;
+    const y = f.size.h - 4.0; let x = 3;
     const P = p.eq.parent;
     x += nucSym(ctx, F, x, y, P.A, P.Z, symbolOf(P.Z), 2.4) + 1.2;
     if (p.eq.capture) { say(ctx, '+', F.x(x), F.y(y), F.size(2.4, 7), { sans: true }); x += 2.4; x += nucSym(ctx, F, x, y, 0, '−1', 'e', 2.4) + 1.2; }

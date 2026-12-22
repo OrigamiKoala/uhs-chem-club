@@ -66,27 +66,27 @@ export const STAGES = [
     widget,
     table: rateTable({
       pieces: [
-        eqn('e1', { x: 25, y: 18 }, [[2, 'NO₂']], [[1, 'NO₃'], [1, 'NO']], 0, { hideDH: true }),
-        eqn('e2', { x: 25, y: 38 }, [[1, 'NO₃'], [1, 'CO']], [[1, 'NO₂'], [1, 'CO₂']], 0, { hideDH: true })
+        eqn('e1', { x: 31, y: 61 }, [[2, 'NO₂']], [[1, 'NO₃'], [1, 'NO']], 0, { hideDH: true }),
+        eqn('e2', { x: 89, y: 61 }, [[1, 'NO₃'], [1, 'CO']], [[1, 'NO₂'], [1, 'CO₂']], 0, { hideDH: true })
       ],
       fixtures: [
-        stackFixture('wanted', { x: 126, y: 28 }, {
+        stackFixture('wanted', { x: 89, y: 29 }, {
           tray: 'stack',
           target: TARGET_SUM,
           hideSum: true,
           neutralSum: true,
           hideTarget: true,
           title: 'Sum of the stack',
-          w: 44,
-          h: 44
+          w: 54,
+          h: 46
         })
       ],
       zones: {
         trays: [
-          { id: 'stack', label: 'The stack', at: { x: 76, y: 30 }, size: { w: 48, h: 46 }, cell: 46, cellH: 14 }
+          { id: 'stack', label: 'The stack', at: { x: 31, y: 29 }, size: { w: 54, h: 46 }, cell: 50, cellH: 14 }
         ]
       }
-    }),
+    }, { w: 120, h: 72, recorder: { at: { x: 60, y: 69.5 }, size: { w: 5, h: 3.4 } } }),
     hints: [
       'Look at which substances appear on the right of Step 1 and on the left of Step 2.',
       'Anything made on the right of Step 1 and used on the left of Step 2 cancels out.',
@@ -118,22 +118,22 @@ export const STAGES = [
     widget,
     table: rateTable({
       pieces: [
-        stmt('NO3', '$\\ce{NO3}$', { x: 118, y: 14 }),
-        stmt('NO2', '$\\ce{NO2}$', { x: 118, y: 28 }),
-        stmt('CO', '$\\ce{CO}$', { x: 118, y: 42 })
+        stmt('NO3', '$\\ce{NO3}$', { x: 20, y: 77 }),
+        stmt('NO2', '$\\ce{NO2}$', { x: 56, y: 77 }),
+        stmt('CO', '$\\ce{CO}$', { x: 92, y: 77 })
       ],
       fixtures: [
         // The steps are printed in the viewer (lit as they play), so the plaque holds only the overall equation.
-        plaqueFixture('steps', 'Overall reaction', { x: 48, y: 20 }, [
+        plaqueFixture('steps', 'Overall reaction', { x: 74, y: 10 }, [
           '$\\ce{NO2 + CO -> NO + CO2}$'
-        ], { w: 88 }),
+        ], { w: 120 }),
         // The two steps played as collisions, atom by atom (`rate-steps.js`): which species exist, and when.
-        stepsFixture('viewer', { x: 48, y: 52 }, { mech: 'no2co', w: 88, h: 46 })
+        stepsFixture('viewer', { x: 74, y: 44 }, { mech: 'no2co', w: 120, h: 50 })
       ],
       zones: {
-        slots: [{ id: 'ans', label: 'Answer', at: { x: 118, y: 60 }, size: { w: 46, h: 12 } }]
+        slots: [{ id: 'ans', label: 'Answer', at: { x: 129, y: 77 }, size: { w: 34, h: 10 } }]
       }
-    }, { w: 148, h: 80 }),
+    }, { w: 148, h: 90, recorder: { at: { x: 4, y: 87.5 }, size: { w: 5, h: 3.4 } } }),
     hints: [
       'Compare the two steps with the overall equation on the plate.',
       'Look for a substance that appears in the steps but is missing from the overall equation.',
@@ -166,13 +166,13 @@ export const STAGES = [
     widget,
     table: rateTable({
       pieces: [
-        stmt('slow', 'The slower step', { x: 118, y: 10 }),
-        stmt('fast', 'The faster step', { x: 118, y: 24 }),
-        stmt('equal', 'Both steps equally', { x: 118, y: 38 })
+        stmt('slow', 'The slower step', { x: 20, y: 75 }),
+        stmt('fast', 'The faster step', { x: 56, y: 75 }),
+        stmt('equal', 'Both steps equally', { x: 92, y: 75 })
       ],
       fixtures: [
-        kvesselFixture('v1', { x: 48, y: 28 }, {
-          title: 'Two-step vessel',
+        kvesselFixture('v1', { x: 74, y: 35 }, {
+          title: '',
           mode: 'twostep',
           twoStep: { mode: 'seq', k1f: 0.02, k1r: 0, k2: 0.5, a0: 1.0, b0: 0 },
           twoStepDial: {
@@ -185,14 +185,14 @@ export const STAGES = [
             ]
           },
           tMax: 60,
-          w: 84,
-          h: 44
+          w: 120,
+          h: 64
         })
       ],
       zones: {
-        slots: [{ id: 'ans', label: 'Answer', at: { x: 118, y: 52 }, size: { w: 46, h: 12 } }]
+        slots: [{ id: 'ans', label: 'Answer', at: { x: 129, y: 75 }, size: { w: 34, h: 10 } }]
       }
-    }),
+    }, { w: 148, h: 88, recorder: { at: { x: 4, y: 85.5 }, size: { w: 5, h: 3.4 } } }),
     hints: [
       'Run all three settings and compare how fast product P climbs in each.',
       'Find the runs where P forms slowly, and what those runs have in common.',
@@ -227,24 +227,24 @@ export const STAGES = [
     widget,
     table: rateTable({
       fixtures: [
-        collviewFixture('view', { x: 42, y: 28 }, {
-          title: 'Elementary step: $\\ce{2A -> B}$',
+        collviewFixture('view', { x: 58, y: 24 }, {
+          title: '$\\ce{2 A -> B}$',
           mode: 'elementary',
           pairs: [
             { label: '2 A collide', aLabel: 'A', bLabel: 'A', prodLabel: 'B', speed: 1.0, angle: 0, reacts: true }
           ],
-          w: 70,
-          h: 44
+          w: 108,
+          h: 42
         }),
-        rateboardFixture('board', { x: 114, y: 28 }, {
-          title: 'Elementary rate law',
+        rateboardFixture('board', { x: 58, y: 57 }, {
+          title: '',
           species: ['A'],
           maxOrder: 2,
-          w: 54,
-          h: 30
+          w: 108,
+          h: 20
         })
       ]
-    }),
+    }, { w: 116, h: 72 }),
     hints: [
       'Watch how many A particles collide in this single elementary step.',
       'When two A particles must meet, doubling $[\\ce{A}]$ makes collisions four times as frequent.',
@@ -276,20 +276,20 @@ export const STAGES = [
     widget,
     table: rateTable({
       pieces: [
-        stmt('m1', 'Slow $\\ce{2 NO2 -> NO3 + NO}$, then fast $\\ce{NO3 + CO -> NO2 + CO2}$', { x: 112, y: 10 }),
-        stmt('m2', 'One slow step: $\\ce{NO2 + CO -> NO + CO2}$', { x: 112, y: 24 }),
-        stmt('m3', 'Fast $\\ce{2 NO2 -> NO3 + NO}$, then slow $\\ce{NO3 + CO -> NO2 + CO2}$', { x: 112, y: 38 })
+        stmt('m1', 'Slow $\\ce{2 NO2 -> NO3 + NO}$, then fast $\\ce{NO3 + CO -> NO2 + CO2}$', { x: 20, y: 75 }),
+        stmt('m2', 'One slow step: $\\ce{NO2 + CO -> NO + CO2}$', { x: 56, y: 75 }),
+        stmt('m3', 'Fast $\\ce{2 NO2 -> NO3 + NO}$, then slow $\\ce{NO3 + CO -> NO2 + CO2}$', { x: 92, y: 75 })
       ],
       fixtures: [
-        plaqueFixture('obs', 'Lab measurements', { x: 38, y: 28 }, [
+        plaqueFixture('obs', 'Lab measurements', { x: 74, y: 35 }, [
           'Overall: $\\ce{NO2 + CO -> NO + CO2}$',
           'Measured: $\\text{rate} = k[\\ce{NO2}]^2$'
-        ], { w: 66 })
+        ], { w: 112, h: 56 })
       ],
       zones: {
-        slots: [{ id: 'ans', label: 'Answer', at: { x: 112, y: 52 }, size: { w: 60, h: 12 } }]
+        slots: [{ id: 'ans', label: 'Answer', at: { x: 129, y: 75 }, size: { w: 34, h: 10 } }]
       }
-    }),
+    }, { w: 148, h: 88, recorder: { at: { x: 4, y: 85.5 }, size: { w: 5, h: 3.4 } } }),
     hints: [
       'Find the slow step in each candidate mechanism.',
       'Check the plate: which reactant appears in the rate law, and to what power?',
@@ -322,29 +322,29 @@ export const STAGES = [
     widget,
     table: rateTable({
       fixtures: [
-        kvesselFixture('v1', { x: 44, y: 24 }, {
-          title: 'Pre-equilibrium run',
+        kvesselFixture('v1', { x: 37, y: 29 }, {
+          title: '',
           mode: 'twostep',
           speciesLabels: { a: 'NO', i: 'N₂O₂', o: 'O₂', b: 'NO₂' },
           twoStep: { mode: 'preeq', k1f: 0.4, k1r: 0.3, k2: 0.04, a0: 1.0, b0: 1.0 },
           tMax: 60,
-          w: 76,
-          h: 36
+          w: 66,
+          h: 50
         }),
-        rateboardFixture('board', { x: 118, y: 24 }, {
-          title: 'Overall rate law',
+        rateboardFixture('board', { x: 99, y: 29 }, {
+          title: '',
           species: ['NO', 'O₂'],
           maxOrder: 2,
-          w: 56,
-          h: 34
+          w: 54,
+          h: 50
         }),
         // The two steps stay on the bench after the briefing closes.
-        plaqueFixture('mech', 'Mechanism', { x: 75, y: 54 }, [
+        plaqueFixture('mech', 'Mechanism', { x: 65, y: 65 }, [
           'Step 1, fast both ways: $\\ce{2 NO <=> N2O2}$',
           'Step 2, slow: $\\ce{N2O2 + O2 -> 2 NO2}$'
-        ], { w: 100 })
+        ], { w: 122 })
       ]
-    }),
+    }, { w: 130, h: 78 }),
     hints: [
       'Find the slow step on the Mechanism plate and the particles that collide in it.',
       'The slow step sets the rate, but intermediate $\\ce{N2O2}$ cannot appear in the final rate law.',
@@ -391,8 +391,8 @@ export const STAGES = [
     widget,
     table: rateTable({
       fixtures: [
-        kprofileFixture('prof', { x: 75, y: 28 }, {
-          title: 'Two-step energy profile',
+        kprofileFixture('prof', { x: 58, y: 34 }, {
+          title: '',
           reactants: 30,
           ts: 95,
           valley: 55,
@@ -401,11 +401,11 @@ export const STAGES = [
           noProgress: true,
           // The close-up plays one A–B + C swap, which is not this two-step path: the profile is read on its own.
           closeUp: false,
-          w: 104,
-          h: 44
+          w: 108,
+          h: 62
         })
       ]
-    }),
+    }, { w: 116, h: 70 }),
     hints: [
       'Read the energy of each peak and the valley between them.',
       'Each step climbs from the level right before it to its own peak.',

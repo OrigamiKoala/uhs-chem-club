@@ -19,6 +19,7 @@ import { mulberry32 } from './plates.js';
 import { ligarParts, ligarCaption, LIGAR_MOLECULES } from './model-parts-ligar.js';
 import { emberModelParts, emberCaption } from './model-parts-ember.js';
 import { LANTERNFALL_MODELS, lanternfallCaption } from './model-parts-lanternfall.js';
+import { lodestoneModelParts } from './model-parts-lodestone.js';
 
 /** Display colours, in the plate's weathered palette. */
 const COLOR = { H: '#d8d2c4', C: '#4a4640', O: '#a0522d', Na: '#cfc8b8', Cl: '#c9b66a', proton: '#d99423', neutron: '#8c8376', electron: '#dcd6cc', bond: '#8c8376', ring: '#544e46' };
@@ -145,6 +146,16 @@ export function modelParts(spec) {
   if (spec.type === 'quicklight-scene') {
     return { spheres: [{ pos: [0, 0, 0], r: 0.4, color: '#e59b24', kind: 'core' }], bonds: [], rings: [], electrons: [], radius: 2, quicklightScene: spec };
   }
+  if (spec.type === 'cinderhalo-scene') {
+    return { spheres: [{ pos: [0, 0, 0], r: 0.4, color: '#e59b24', kind: 'core' }], bonds: [], rings: [], electrons: [], radius: 2, cinderhaloScene: spec };
+  }
+  if (spec.type === 'lodestone-scene') {
+    return { spheres: [{ pos: [0, 0, 0], r: 0.4, color: '#e59b24', kind: 'core' }], bonds: [], rings: [], electrons: [], radius: 2, lodestoneScene: spec };
+  }
+  if (spec.type === 'verdigris-scene') {
+    return { spheres: [{ pos: [0, 0, 0], r: 0.4, color: '#e59b24', kind: 'core' }], bonds: [], rings: [], electrons: [], radius: 2, verdigrisScene: spec };
+  }
+  if (spec.type === 'complex' || spec.type === 'complexes') return lodestoneModelParts(spec);
   if (spec.type === 'bellows-scene') {
     return { spheres: [{ pos: [0, 0, 0], r: 0.4, color: '#e59b24', kind: 'core' }], bonds: [], rings: [], electrons: [], radius: 2, bellowsScene: spec };
   }
@@ -216,7 +227,7 @@ export function modelParts(spec) {
 export function captionOf(spec) {
   if (spec.caption) return spec.caption;
   // A Quicklight animation carries no words, under it or in it.
-  if (spec.type === 'quicklight-scene') return '';
+  if (spec.type === 'quicklight-scene' || spec.type === 'lodestone-scene' || spec.type === 'verdigris-scene' || spec.type === 'cinderhalo-scene') return '';
   if (spec.type === 'gas') return spec.boxes.map(b => `${b.label ? `${b.label}: ` : ''}${b.parts.map(p => `${p.n} ${p.kind}`).join(' and ')}`).join('. ') + '.';
   const emberWords = emberCaption(spec);
   if (emberWords) return emberWords;

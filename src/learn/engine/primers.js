@@ -131,7 +131,7 @@ export const PRIMERS = {
       });
     }
   },
-  /* Thornmere (unit13): the recaps its benches assume, from Ligar and from the Charge Gardens. */
+  /* Organic chemistry's recaps, from Ligar and Verdigris: for the Thornmere sites (`NEEDS` in `glossary/thornmere.js`). */
   fourbonds: {
     title: 'Covalent bonds and carbon',
     html: `<p>A covalent bond is a pair of electrons shared between two atoms, drawn as a line. Carbon has four outer electrons and forms four bonds; hydrogen forms one. Slide how many of a carbon's bonds connect to other carbons.</p>

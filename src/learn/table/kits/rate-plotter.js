@@ -6,6 +6,7 @@
 import { PLATE_COLORS } from '../../engine/plates.js';
 import { planPlotTransform } from '../../engine/ratedata.js';
 import { registerFixture } from './rate-registry.js';
+import { printsTitle } from '../layout.js';
 import { say, frameOf } from './matter-draw.js';
 
 const DIM = PLATE_COLORS.dim;
@@ -63,11 +64,12 @@ function plotterCells(f) {
   if ((p.datasets || []).length > 1) rows.push({ dial: 'rxn', labels: p.datasets.map(d => d.label) });
   rows.push({ dial: 'plot', labels: MODE_CELLS });
   const x0 = 2.5; const x1 = f.size.w - 2.5; const gap = 1.2;
+  const baseY = printsTitle(f, { own: true }) ? 5.2 : 2.2;
   const cells = [];
   rows.forEach((row, r) => {
     const n = row.labels.length;
     const cw = (x1 - x0 - gap * (n - 1)) / n;
-    const y0 = 5.2 + r * 7.2;
+    const y0 = baseY + r * 7.2;
     row.labels.forEach((label, i) => cells.push({ dial: row.dial, value: i + 1, label, x0: x0 + i * (cw + gap), x1: x0 + i * (cw + gap) + cw, y0, y1: y0 + 6.0 }));
   });
   return cells;
@@ -81,8 +83,9 @@ function paintPlotter(ctx, f, state, b) {
   const ds = p.datasets[rxnIdx];
   const mode = MODES[modeIdx];
   const hasTwo = (p.datasets || []).length > 1;
+  const showT = printsTitle(f, { own: true });
 
-  say(ctx, p.title, F.x(2), F.y(2.5), F.size(2.1, 5.6), { color: TEXT, weight: 700, maxW: F.len(f.size.w * 0.6) });
+  if (showT) say(ctx, p.title, F.x(2), F.y(2.5), F.size(2.1, 5.6), { color: TEXT, weight: 700, maxW: F.len(f.size.w * 0.6) });
   for (const c of plotterCells(f)) {
     const on = Math.round(f.dials[c.dial]?.value ?? 1) === c.value;
     ctx.fillStyle = on ? 'rgba(229,155,36,0.28)' : 'rgba(255,255,255,0.04)';
@@ -106,7 +109,7 @@ function paintPlotter(ctx, f, state, b) {
   yMax += pad;
 
   const gx = 11.5;
-  const gy = hasTwo ? 22.4 : 15.2;
+  const gy = (showT ? 15.2 : 12.2) + (hasTwo ? 7.2 : 0);
   const gw = f.size.w - 15;
   const gh = Math.max(10, f.size.h - gy - 5.2);
 
@@ -183,9 +186,10 @@ export function arrplotFixture(id, at, {
 function paintArrplot(ctx, f, state, b) {
   const F = frameOf(b);
   const p = f.props;
-  say(ctx, p.title, F.x(2), F.y(2.5), F.size(2.2, 5.6), { color: TEXT, weight: 700, maxW: F.len(f.size.w - 4) });
+  const showT = printsTitle(f, { own: true });
+  if (showT) say(ctx, p.title, F.x(2), F.y(2.5), F.size(2.2, 5.6), { color: TEXT, weight: 700, maxW: F.len(f.size.w - 4) });
   if (!p.pts.length) return;
-  const gx = 14; const gy = 8.5; const gw = f.size.w - 20; const gh = f.size.h - 15.5;
+  const gx = 14; const gy = showT ? 8.5 : 4.5; const gw = f.size.w - 20; const gh = f.size.h - gy - 7.0;
   const xs = p.pts.map(q => q.x); const ys = p.pts.map(q => q.y);
   const xMin = Math.min(...xs); const xMax = Math.max(...xs); const yMin = Math.min(...ys); const yMax = Math.max(...ys);
   const toX = x => gx + 0.14 * gw + ((x - xMin) / (xMax - xMin || 1)) * gw * 0.72;

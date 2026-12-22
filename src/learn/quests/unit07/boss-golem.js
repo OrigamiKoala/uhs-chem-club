@@ -58,7 +58,8 @@ const GOLEM_DRUM = { cat: 'Cu2', an: 'NO3' };
 const DRUM_TOKS = ['iron', 'copper', '(II)', '(III)', 'sulfate', 'nitrate'];
 const trayOf = (id, label, x, y, cols, rows, cell = 14, cellH = cell) => ({ id, label, at: { x, y }, size: { w: cols * cell, h: rows * cellH }, cell, cellH });
 const inTray = (c, tray) => ({ ...c, zone: `tray:${tray}` });
-const cardsTray = (n = 'Cards') => trayOf('cards', n, 98, 16, 3, 2, 19, 12.6);
+const tbl = (spec, w, h, rec) => potTable({ ...spec, bounds: { w, h }, recorder: { at: rec || { x: w - 3, y: h - 2.5 }, size: { w: 5, h: 3.4 } } });
+const cardsTray = (n = 'Cards', x = 94, y = 39) => trayOf('cards', n, x, y, 3, 2, 19, 12.6);
 
 /* Phase 3: ethane burning (2 C2H6 + 7 O2 -> 4 CO2 + 6 H2O). */
 const EQ_ETHANE = 'C2H6 + O2 -> CO2 + H2O';
@@ -94,23 +95,25 @@ export const STAGES = [
     prompt: 'How many sodium chloride units can the golem build from these two supplies?',
     widget: { type: 'table', label: 'The bench' },
     table: heapTable({
+      bounds: { w: 114, h: 66 },
+      recorder: { at: { x: 96, y: 31 }, size: { w: 5, h: 3.4 } },
       pieces: [
-        ...[['na1', 'Na'], ['cl1', 'Cl'], ['na2', 'Na'], ['cl2', 'Cl']].map(([id, el], i) => atomAt(id, el, 10 + i * 12, 31))
+        ...[['na1', 'Na'], ['cl1', 'Cl'], ['na2', 'Na'], ['cl2', 'Cl']].map(([id, el], i) => atomAt(id, el, 14 + i * 14, 33))
       ],
       zones: {
         containers: [
-          heap('heap-na', 'Sodium supply', 'Na', 9, { x: 17, y: 14 }),
-          heap('heap-cl', 'Chlorine supply', 'Cl', 14, { x: 49, y: 14 }),
-          product('made', 'Built', { x: 80, y: 14 }, 16, { w: 28, h: 20 }),
-          dock('dock', 'Unit pattern', { x: 17, y: 51 })
+          heap('heap-na', 'Sodium supply', 'Na', 9, { x: 16, y: 15 }),
+          heap('heap-cl', 'Chlorine supply', 'Cl', 14, { x: 45, y: 15 }),
+          product('made', 'Built', { x: 74, y: 15 }, 16, { w: 28, h: 20 }),
+          dock('dock', 'Unit pattern', { x: 18, y: 53 }, { w: 30, h: 18 })
         ]
       },
       fixtures: [
         {
-          id: 'maker', kind: 'maker', label: 'Maker', runLabel: 'Make Unit', at: { x: 54, y: 50 }, size: { w: 36, h: 20 },
+          id: 'maker', kind: 'maker', label: 'Maker', runLabel: 'Make Unit', at: { x: 54, y: 52 }, size: { w: 36, h: 20 },
           props: { dock: 'container:dock', heaps: { Na: 'heap-na', Cl: 'heap-cl' }, product: 'made' }
         },
-        { id: 'tally', kind: 'tally', label: 'Tally', at: { x: 98, y: 50 }, size: { w: 40, h: 18 }, noRun: true, dials: { n: { min: 0, max: 14, step: 1, value: 0, label: 'Units built' } }, props: { tickLabels: true, dialIndent: 5.5, grab: { n: 3.4 } } }
+        { id: 'tally', kind: 'tally', label: 'Tally', at: { x: 94, y: 52 }, size: { w: 38, h: 20 }, noRun: true, dials: { n: { min: 0, max: 14, step: 1, value: 0, label: 'Units built' } }, props: { tickLabels: true, dialIndent: 5.5, grab: { n: 3.4 } } }
       ]
     }),
     foes: GOLEM_FOE,
@@ -141,21 +144,21 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- Phase 2 */
   (() => {
-    const win = saltWindowFixture('win', { x: 35, y: 16 }, { mode: 'salt', w: 66, h: 30 });
-    const lab = labelerFixture('lab', { x: 58, y: 49 }, { parts: [null, null, null], slotW: 22, slotH: 10.5, pad: 3, title: 'Label' });
+    const win = saltWindowFixture('win', { x: 34, y: 18 }, { mode: 'salt', w: 64, h: 32 });
+    const lab = labelerFixture('lab', { x: 54, y: 56 }, { parts: [null, null, null], slotW: 18, slotH: 10.5, pad: 2.5, title: 'Label' });
     return {
       id: 'phase2',
       title: "The Golem's Label",
       prompt: "What is the compound in the golem's drum called?",
       widget,
-      table: potTable({
+      table: tbl({
         pieces: [
-          crate('crx', 'Drum', { x: 10, y: 49 }, { content: { type: 'salt', ...GOLEM_DRUM, hide: [GOLEM_DRUM.cat] } }),
+          crate('crx', 'Drum', { x: 11, y: 56 }, { content: { type: 'salt', ...GOLEM_DRUM, hide: [GOLEM_DRUM.cat] } }),
           ...DRUM_TOKS.map((n, i) => inTray(chip(`k_${i}`, n, { x: 0, y: 0 }), 'cards'))
         ],
-        fixtures: [win.fixture, lab.fixture, plaqueFixture('names', 'Ion names', { x: 133, y: 44 }, ['$\\ce{NO3-}$ nitrate', '$\\ce{SO4^{2-}}$ sulfate', '(II)/(III) = metal charge'], { w: 32 })],
-        zones: { trays: [cardsTray()], slots: [win.slot, ...lab.slots] }
-      }),
+        fixtures: [win.fixture, lab.fixture, plaqueFixture('names', 'Ion names', { x: 106, y: 61 }, ['$\\ce{NO3-}$ nitrate', '$\\ce{SO4^{2-}}$ sulfate', '(II)/(III) = metal charge'], { w: 32 })],
+        zones: { trays: [cardsTray('Cards', 94, 37)], slots: [win.slot, ...lab.slots] }
+      }, 126, 72, { x: 69, y: 2.5 }),
       foes: GOLEM_FOE,
       encounter: { species: 'recipe golem', act: 'Seal Drum', intent: 'The golem stamps a blank drum and sets it on the belt.' },
       hints: [
@@ -183,13 +186,13 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- Phase 3 */
   (() => {
-    const b = eqBench({ eq: EQ_ETHANE, dialed: 'all', lex: 2, ledger: 'atoms', boardTitle: 'Equation', coefMax: 8 });
+    const b = eqBench({ eq: EQ_ETHANE, dialed: 'all', lex: 2, ledger: 'atoms', boardTitle: 'Equation', coefMax: 8, fight: true });
     return {
       id: 'phase3',
       title: "The Golem's Board",
       prompt: "Which coefficients balance the ethane fuel equation on the golem's board?",
       widget,
-      table: potTable({ fixtures: b.fixtures, zones: { slots: [] } }, { w: 175 }),
+      table: tbl({ fixtures: b.fixtures, zones: { slots: [] } }, b.bounds.w, b.bounds.h, { x: 87, y: 2.5 }),
       foes: GOLEM_FOE,
       encounter: { species: 'recipe golem', act: 'Set Dials', intent: 'The golem resets the equation dials on its furnace.' },
       hints: [
@@ -214,26 +217,26 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- Phase 4 */
   (() => {
-    const r = reactorFixture('pot', { x: 44, y: 24 }, { eq: EQ_THERMITE, seats: 2, out: 'Fe', yieldFrac: GOLEM_KEEPS, window: false, title: 'Furnace' });
-    const b = weighFixture('bal', { x: 105, y: 24 });
+    const r = reactorFixture('pot', { x: 36, y: 25 }, { eq: EQ_THERMITE, seats: 2, out: 'Fe', yieldFrac: GOLEM_KEEPS, window: false, title: 'Furnace', w: 68 });
+    const b = weighFixture('bal', { x: 96, y: 45 }, { w: 36 });
     return {
       id: 'phase4',
       title: 'What the Furnace Kept',
       prompt: 'What is the percent yield of iron from this thermite furnace?',
       entry: { id: 'pct', label: 'Percent made', unit: '%' },
       widget,
-      table: potTable({
+      table: tbl({
         pieces: [
-          jar('ore', 'Iron ore', { x: 96, y: 54 }, { species: 'Fe2O3', grams: ORE_G, shown: `${ORE_G.toFixed(1)} g` }),
-          jar('al', 'Aluminum', { x: 117, y: 54 }, { species: 'Al', grams: AL_G, shown: `${AL_G.toFixed(1)} g` }),
-          jar('catch', 'Catch jar', { x: 138, y: 54 }, { catchFor: 'Fe' })
+          jar('ore', 'Iron ore', { x: 82, y: 68 }, { species: 'Fe2O3', grams: ORE_G, shown: `${ORE_G.toFixed(1)} g` }),
+          jar('al', 'Aluminum', { x: 100, y: 68 }, { species: 'Al', grams: AL_G, shown: `${AL_G.toFixed(1)} g` }),
+          jar('catch', 'Catch jar', { x: 118, y: 68 }, { catchFor: 'Fe' })
         ],
         fixtures: [
           r.fixture, b.fixture,
-          plaqueFixture('eq', 'Equation and listed masses', { x: 44, y: 56 }, ['$\\ce{Fe2O3 + 2 Al -> Al2O3 + 2 Fe}$', '$\\ce{Fe2O3}$ 159.6 · $\\ce{Al}$ 27.0 · $\\ce{Fe}$ 55.8 g/mol'], { w: 76 })
+          plaqueFixture('eq', 'Equation and listed masses', { x: 36, y: 63 }, ['$\\ce{Fe2O3 + 2 Al -> Al2O3 + 2 Fe}$', '$\\ce{Fe2O3}$ 159.6 · $\\ce{Al}$ 27.0 · $\\ce{Fe}$ 55.8 g/mol'], { w: 68 })
         ],
         zones: { slots: [...r.slots, b.slot] }
-      }),
+      }, 128, 76, { x: 74, y: 2.5 }),
       foes: GOLEM_FOE,
       encounter: { species: 'recipe golem', act: 'Charge Furnace', intent: 'The golem feeds its furnace from two supply trays.' },
       hints: [
@@ -260,25 +263,25 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- Phase 5 */
   (() => {
-    const r = reactorFixture('pot', { x: 44, y: 24 }, { eq: EQ_ORE, seats: 1, plenty: ['CO'], out: 'Fe', window: false, title: 'Furnace' });
-    const b = weighFixture('bal', { x: 105, y: 24 });
+    const r = reactorFixture('pot', { x: 36, y: 25 }, { eq: EQ_ORE, seats: 1, plenty: ['CO'], out: 'Fe', window: false, title: 'Furnace', w: 68 });
+    const b = weighFixture('bal', { x: 96, y: 45 }, { w: 36 });
     return {
       id: 'phase5',
       title: 'The Ledger',
       prompt: `What is the most iron, in tons, that ${LEDGER.oreTons.toFixed(1)} tons of ore can give?`,
       entry: { id: 't', label: 'Iron possible', unit: 't' },
       widget,
-      table: potTable({
+      table: tbl({
         pieces: [
-          jar('ore', 'Iron ore', { x: 104, y: 54 }, { species: 'Fe2O3', grams: ORE_G, shown: `${ORE_G.toFixed(1)} g` }),
-          jar('catch', 'Catch jar', { x: 128, y: 54 }, { catchFor: 'Fe' })
+          jar('ore', 'Iron ore', { x: 87, y: 68 }, { species: 'Fe2O3', grams: ORE_G, shown: `${ORE_G.toFixed(1)} g` }),
+          jar('catch', 'Catch jar', { x: 108, y: 68 }, { catchFor: 'Fe' })
         ],
         fixtures: [
           r.fixture, b.fixture,
-          plaqueFixture('led', 'The golem\'s ledger', { x: 44, y: 55 }, [`Ore in: ${LEDGER.oreTons.toFixed(1)} t · Claimed out: ${LEDGER.claimTons.toFixed(1)} t`, '$\\ce{Fe2O3 + 3 CO -> 2 Fe + 3 CO2}$ · 1 g bench = 1 t foundry'], { w: 80 })
+          plaqueFixture('led', 'The golem\'s ledger', { x: 36, y: 63 }, [`Ore in: ${LEDGER.oreTons.toFixed(1)} t · Claimed out: ${LEDGER.claimTons.toFixed(1)} t`, '$\\ce{Fe2O3 + 3 CO -> 2 Fe + 3 CO2}$ · 1 g bench = 1 t foundry'], { w: 68 })
         ],
         zones: { slots: [...r.slots, b.slot] }
-      }),
+      }, 122, 76, { x: 74, y: 2.5 }),
       foes: GOLEM_FOE,
       encounter: { species: 'recipe golem', act: 'Log Output', intent: 'The golem writes its output into the ledger.' },
       hints: [

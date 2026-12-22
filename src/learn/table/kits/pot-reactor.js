@@ -212,9 +212,11 @@ function paintReactor(ctx, f, state, b) {
       say(ctx, `${t} L`, tx, F.y(gy + gh + 3.2), F.size(2.0, 6.2), { align: 'center', color: DUST });
     }
     say(ctx, 'Gas volume', F.x(gx + gw), F.y(gy - 2.2), F.size(2.0, 6.2), { align: 'right', color: DUST });
-    const gasText = read.ran && read.gas ? (gasProg > 0.001 ? `${L.toFixed(2)} L` : 'heating...') : 'not run';
-    say(ctx, gasText, F.x(gx), F.y(gy - 2.2), F.size(2.8, 7), { color: read.ran && gasProg > 0.001 ? AMBER : DIM, weight: 700 });
-    say(ctx, `${pretty(p.gas.species)} collected at ${p.gas.tC} °C, ${p.gas.atm.toFixed(2)} atm`, F.x(px + 1.5), F.y(py + ph - 1.8), F.size(1.9, 5.8), { color: DIM, maxW: F.len(pw - 3) });
+    if (read.ran && read.gas) {
+      const gasText = gasProg > 0.001 ? `${L.toFixed(2)} L` : 'heating...';
+      say(ctx, gasText, F.x(gx), F.y(gy - 2.2), F.size(2.8, 7), { color: gasProg > 0.001 ? AMBER : DIM, weight: 700 });
+    }
+    say(ctx, `${pretty(p.gas.species)} · ${p.gas.tC} °C, ${p.gas.atm.toFixed(2)} atm`, F.x(px + 1.5), F.y(py + ph - 1.8), F.size(1.9, 5.8), { color: DIM, maxW: F.len(pw - 3) });
     return;
   }
   if (!p.window && p.yieldView) {
@@ -233,10 +235,8 @@ function paintReactor(ctx, f, state, b) {
       }
       ctx.globalAlpha = 1;
       const leftovers = Object.entries(r.plan?.left || {}).filter(([, m]) => m > 1e-4).map(([sp]) => pretty(sp));
-      const status = leftovers.length ? `DONE · leftover ${leftovers.join(', ')}` : `DONE · ${p.outSpecies ? pretty(p.outSpecies) + ' collected' : 'reacted'}`;
-      say(ctx, status, F.x(px + pw / 2), F.y(py + ph / 2 - 1.4), F.size(2.5, 6.8), { align: 'center', color: AMBER, weight: 700, maxW: F.len(pw - 4) });
-    } else {
-      say(ctx, running ? 'REACTING' : r.fed ? 'READY' : 'EMPTY', F.x(px + pw / 2), F.y(py + ph / 2 - 1.2), F.size(3, 7.5), { align: 'center', color: DIM, weight: 700 });
+      const status = leftovers.length ? `leftover ${leftovers.join(', ')}` : (p.outSpecies ? `${pretty(p.outSpecies)} collected` : '');
+      if (status) say(ctx, status, F.x(px + pw / 2), F.y(py + ph / 2 - 1.4), F.size(2.5, 6.8), { align: 'center', color: AMBER, weight: 700, maxW: F.len(pw - 4) });
     }
     return;
   }
@@ -255,14 +255,8 @@ function paintReactor(ctx, f, state, b) {
         ...Object.entries(r.plan.made)
       ];
       right.forEach(([sp, mol], i) => row(ctx, F, pretty(sp), mol, p.unitMol, inkOfSpecies(sp), midx + 1.5, px + pw - 1.5, py + 6.4 + i * 6, size, asCrates));
-    } else if (!r.ran) {
-      say(ctx, running ? 'reacting' : r.fed ? 'press Run' : 'nothing fed', F.x(midx + pw / 4), F.y(py + ph / 2), F.size(2.1, 6), { align: 'center', color: DIM });
     }
-  } else if (!r.ran) {
-    say(ctx, running ? 'reacting' : r.fed ? 'press Run' : 'nothing fed', F.x(midx + pw / 4), F.y(py + ph / 2), F.size(2.1, 6), { align: 'center', color: DIM });
   }
-  const unitNote = asCrates ? `1 crate = ${p.unitMol} mol` : `1 molecule each`;
-  say(ctx, unitNote, F.x(px + pw - 1.5), F.y(py + ph - 1.8), F.size(1.8, 5.6), { align: 'right', color: DIM });
 }
 
 /** The key: a catch jar (if the pot has one) is filled; every run is filed under its set-up so the pot knows it has been run. */
@@ -456,8 +450,10 @@ registerFixture('weigh', { paint: paintWeigh });
 const REACTOR_TEXT = f => {
   const p = f.props;
   const btn = f.runLabel || 'Run';
-  return p.ins?.length ? `Put the jars in the vessel and press "${btn}" to react them.`
-    : `Set the dial and press "${btn}" to run the reaction.`;
+  const unit = p.window ? (p.unitKind === 'molecule' ? ' Each particle stands for 1 molecule.' : ` Each crate stands for ${p.unitMol} mol.`) : '';
+  const yv = p.yieldView ? ' Grey balls show iron (1/20 of the iron fed each); red balls show oxygen leaving as CO₂.' : '';
+  return (p.ins?.length ? `Put the jars in the vessel and press "${btn}" to react them.`
+    : `Set the dial and press "${btn}" to run the reaction.`) + unit + yv;
 };
 
 addTourText({

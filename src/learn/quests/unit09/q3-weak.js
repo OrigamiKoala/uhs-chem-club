@@ -26,9 +26,9 @@ import { createRunner, stateFromScript, entryNumber } from '../../engine/stageru
 import { remember, recall } from '../../engine/predict.js';
 import {
   phTable, selectorFixture, plaqueFixture, pourFixture, note, tag, pieceIn, dialValue, flaskFixture, meterPiece, rigParts, tile,
-  rigRead, steady, readingsText, numText, flaskSol, windowOf, concText, meetFixture
+  rigRead, steady, readingsText, numText, flaskSol, windowOf, concText
 } from '../../table/kits/ph.js';
-import { ACIDS, BASES, KW25, fmt, sci, pOf } from '../../engine/phdata.js';
+import { ACIDS, BASES, KW25, fmt, sciTex, pOf } from '../../engine/phdata.js';
 
 export const meta = { stageCount: 8 };
 
@@ -97,8 +97,8 @@ const S2_SOLUTES = [HCL, ACETIC, HF];
 const S2_IDS = ['f1', 'f2', 'f3'];
 const FLASK_W = 44;
 const TRAYS = [
-  { id: 'all', label: 'Nearly all gave protons', at: { x: 36, y: 78 }, size: { w: 66, h: 28 }, cell: 28, cellH: 13 },
-  { id: 'some', label: 'Only a few gave protons', at: { x: 106, y: 78 }, size: { w: 66, h: 28 }, cell: 28, cellH: 13 }
+  { id: 'all', label: 'Nearly all ionized', at: { x: 36, y: 84 }, size: { w: 66, h: 16 }, cell: 28, cellH: 13 },
+  { id: 'some', label: 'Partially ionized', at: { x: 106, y: 84 }, size: { w: 66, h: 16 }, cell: 28, cellH: 13 }
 ];
 const S6_CARDS = {
   larger: 'A higher percent ionizes',
@@ -108,32 +108,32 @@ const S6_CARDS = {
 
 /** Three flasks in a row, each with a seat for the meter. */
 function threeFlasks(solutes) {
-  const fl = solutes.map((s, i) => flaskAt(S2_IDS[i], S2_X[i], 2, { solute: s, label: NAMES[s.id], w: FLASK_W, window: 26, showCount: true }));
+  const fl = solutes.map((s, i) => flaskAt(S2_IDS[i], S2_X[i], 2, { solute: s, label: NAMES[s.id], w: FLASK_W, window: 36, showCount: true }));
   return { fixtures: fl.map(f => f.fixture), slots: fl.map(f => f.slot) };
 }
 
-/** The rig stages: three flasks across the top, the rig under them with its columns beneath the flasks, tiles in a column at the right. */
+/** The rig stages: three flasks across the top-right, tiles neatly in the top-left corner, the rig under them. */
 const RIG_AT_X = 76;
 function rigTable(solutes, tiles, { top = 2, bottom = 2 } = {}) {
-  const rig = rigParts('rig', { x: RIG_AT_X, y: 68 }, {
+  const rig = rigParts('rig', { x: RIG_AT_X, y: 70 }, {
     cols: solutes.map((s, i) => ({ flask: S2_IDS[i], title: concText(s.c) })), top, bottom, h: 38
   });
   const x0 = RIG_AT_X - rig.size.w / 2 + rig.lw;
-  const fl = solutes.map((s, i) => flaskAt(S2_IDS[i], x0 + 35 * (i + 0.5), 2, { solute: s, label: NAMES[s.id], w: 35, window: 30, meter: false, showPct: true }));
+  const fl = solutes.map((s, i) => flaskAt(S2_IDS[i], x0 + 35 * (i + 0.5), 2, { solute: s, label: `${concText(s.c)} ${NAMES[s.id].toLowerCase()}`, w: 35, window: 30, meter: false, conc: false }));
   return phTable({
-    pieces: tiles.map(([key, label], i) => tile(`t-${key}`, key, label, { x: 160, y: 20 + i * 22 })),
+    pieces: tiles.map(([key, label], i) => tile(`t-${key}`, key, label, i < 2 ? { x: 12 + i * 21, y: 14 } : { x: 22, y: 34 })),
     fixtures: [...fl.map(f => f.fixture), rig.fixture],
     zones: { slots: rig.slots }
-  }, { w: 172, h: 92 });
+  }, { w: 152, h: 94 });
 }
 
 /** The rig stages' check: something laid, and the readings the same on every flask without the number being 1 whatever the flask. */
-function rigCheck(state) {
+function rigCheck(state, what = 'flasks') {
   const r = rigRead(state.table, 'rig');
   if (!r.laid) return { ok: false, notYet: true, msg: 'Place a card on the expression board.' };
   if (steady(r.readings) && Math.abs(r.readings[0] - 1) > 0.02) return { ok: true };
   if (steady(r.readings)) return { ok: false, msg: `The board reads ${readingsText(r.readings)} on every column because the top and bottom represent equal amounts.` };
-  return { ok: false, msg: `The board reads ${readingsText(r.readings)} across the three flasks—those values are not equal yet.` };
+  return { ok: false, msg: `The board reads ${readingsText(r.readings)} across the three ${what}; they are not all the same.` };
 }
 
 export const STAGES = [
@@ -154,9 +154,9 @@ export const STAGES = [
         note('higher', GUESS.higher, { x: 26, y: 36 }),
         note('seven', GUESS.seven, { x: 78, y: 36 })
       ],
-      fixtures: [pourFixture('clip', { x: 63, y: 38 }, { scene: 'acid', solute: HCL, label: 'Acid before measuring', w: 118, window: 44, loop: false, pour: false, hideProducts: true })],
+      fixtures: [pourFixture('clip', { x: 63, y: 36 }, { scene: 'acid', solute: HCL, label: 'Hydrochloric acid in water', w: 118, window: 54, loop: false, pour: false, hideProducts: true })],
       zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 63, y: 56 }, size: { w: 38, h: 14 } }] }
-    }, { w: 126, h: 76 }),
+    }, { w: 126, h: 72 }),
     leadIn: true,
     hints: [
       'Read all four options—predictions are ungraded.',
@@ -224,7 +224,8 @@ export const STAGES = [
       return {
         log: 'Hydrochloric acid ionized nearly fully; acetic and hydrofluoric acids only in part.',
         title: 'Weak and Strong Acids',
-        body: `${verdict}$\\ce{HCl}$ is a strong acid (all ionized); acetic and hydrofluoric are each a weak acid (only a few ionized).`
+        body: `${verdict}$\\ce{HCl}$ is a strong acid (all ionized); acetic and hydrofluoric are each a weak acid (only a few ionized).`,
+        model: { type: 'verdigris-scene', scene: 'acid-ionization' }
       };
     }
   },
@@ -235,18 +236,18 @@ export const STAGES = [
     title: 'How Much Ionized',
     briefing: {
       speaker: 'Vess',
-      body: 'Percent ionization is the percentage of acid molecules that donated a proton (for example, 3 out of 200 is 1.5%).'
+      body: 'Percent ionization is the share of the acid molecules that have donated a proton, as a percent: if 6 of every 200 have, it is $\\frac{6}{200} \\times 100\\% = 3\\%$.'
     },
     prompt: 'What percent of the acetic acid in this flask is ionized?',
     widget,
     entry: { id: 'pct', label: 'Percent ionized', unit: '%' },
     table: (() => {
-      const f = flaskAt('f1', 35, 2, { solute: ACETIC, label: NAMES.acetic, w: 64, window: 30 });
+      const f = flaskAt('f1', 37, 2, { solute: ACETIC, label: NAMES.acetic, w: 68, window: 32 });
       return phTable({
-        pieces: [meterPiece('meter', { x: 84, y: 32 })],
+        pieces: [meterPiece('meter', { x: 86, y: 32 })],
         fixtures: [f.fixture],
         zones: { slots: [f.slot] }
-      }, { w: 100, h: 62 });
+      }, { w: 100, h: 66 });
     })(),
     hints: [
       'Look at the flask’s starting concentration and its pH reading.',
@@ -269,7 +270,15 @@ export const STAGES = [
       return {
         log: 'About 1.3 percent of the acetic acid had ionized.',
         title: 'Percent Ionization',
-        body: `A pH of ${fmt(s.pH, 2)} gives ${sci(s.h, 2)} M $\\ce{H3O+}$ out of ${concText(ACETIC.c)} acid, so ${fmt(s.percent, 1)} percent is ionized.`
+        body: `A pH of ${fmt(s.pH, 2)} gives $${sciTex(s.h, 2)}\\text{ M}$ $\\ce{H3O+}$ out of ${concText(ACETIC.c)} acid, so ${fmt(s.percent, 1)} percent is ionized.`,
+        math: {
+          find: 'the percent of 0.10 M acetic acid that is ionized',
+          steps: [
+            { tex: `[\\ce{H3O+}] = 10^{-${fmt(s.pH, 2)}} = ${sciTex(s.h, 2)}\\text{ M}`, say: 'Undo the pH to get the hydronium concentration.' },
+            { tex: '\\hl{\\ce{CH3COOH + H2O -> H3O+ + CH3COO-}}', say: 'Each acid molecule that ionizes makes one $\\ce{H3O+}$, so the hydronium counts the ionized acid.' },
+            { tex: `\\%\\text{ ionized} = \\frac{${sciTex(s.h, 2)}}{0.10} \\times 100\\% = \\hl{${fmt(s.percent, 1)}\\%}`, say: 'Divide the ionized amount by the acid you started with and turn the fraction into a percent.' }
+          ]
+        }
       };
     }
   },
@@ -278,6 +287,10 @@ export const STAGES = [
   {
     id: 's4-ka',
     title: 'The Steady Ratio',
+    briefing: {
+      speaker: 'Vess',
+      body: 'Acetic acid ionizes in water: $\\ce{CH3COOH + H2O <=> H3O+ + CH3COO-}$, often shortened to $\\ce{CH3COOH <=> H+ + CH3COO-}$. Find which ratio stays constant.'
+    },
     prompt: 'Which ratio of concentrations is the same for all three acetic acid flasks?',
     widget,
     table: rigTable(ACETIC_C, [['H', 'H₃O⁺'], ['A', 'CH₃COO⁻'], ['HA', 'CH₃COOH']]),
@@ -292,7 +305,17 @@ export const STAGES = [
       return {
         log: '$\\ce{H3O+}$ times $\\ce{CH3COO-}$ over $\\ce{CH3COOH}$ held at one number.',
         title: 'The Acid Constant',
-        body: `$\\frac{[\\ce{H3O+}][\\ce{CH3COO-}]}{[\\ce{CH3COOH}]}$ stayed at ${sci(Ka, 2)} in all three flasks, even though the percent ionized changed. That constant is the acid dissociation constant, $K_a$.`
+        body: `This ratio stayed at $${sciTex(Ka, 2)}$ in all three flasks. It is the equilibrium constant $K$ for the acid ionizing, called $K_a$.`,
+        math: {
+          find: 'where the steady ratio comes from',
+          key: [['K_a', 'the acid ionization constant: $K$ for an acid giving its proton to water']],
+          steps: [
+            { tex: '\\ce{CH3COOH + H2O <=> H3O+ + CH3COO-}', say: 'The acid ionizing is an equilibrium, so it has a constant $K$ like the reactions in Teeter.' },
+            { tex: 'K = \\hl{\\frac{[\\ce{H3O+}][\\ce{CH3COO-}]}{[\\ce{CH3COOH}]}}', say: 'Products over reactants. Water is left out: it is the liquid the acid is dissolved in, and its amount hardly changes.' },
+            { tex: `K_a = \\frac{(1.33 \\times 10^{-3})^2}{0.10 - 0.00133} = \\hl{${sciTex(Ka, 2)}}`, say: 'In the 0.10 M flask, $\\ce{H3O+}$ and $\\ce{CH3COO-}$ are both $1.33 \\times 10^{-3}$ M and the rest of the acid is still whole.' },
+            { tex: `K_a = \\hl{${sciTex(Ka, 2)} \\text{ in every flask}}`, say: 'Any acetic acid solution settles where this ratio has this value. A small $K_a$ means the acid ionizes only a little.' }
+          ]
+        }
       };
     }
   },
@@ -303,15 +326,27 @@ export const STAGES = [
     title: 'Finding pH from $K_a$',
     briefing: {
       speaker: 'Vess',
-      body: '$K_a$, the acid ionization constant, is the steady ratio $\\frac{[\\ce{H3O+}][\\ce{CH3COO-}]}{[\\ce{CH3COOH}]}$ from the last stage. Each ionized acetic acid molecule makes one $\\ce{H3O+}$ and one $\\ce{CH3COO-}$, so $[\\ce{H3O+}] = \\sqrt{K_a \\times \\text{concentration}}$.'
+      body: 'Track Initial, Change, and Equilibrium (an ICE table): let $x$ be the amount of acid that ionizes per liter, making $x$ of $\\ce{H3O+}$ and $x$ of $\\ce{CH3COO-}$.',
+      worked: {
+        title: 'Worked example: pH of 0.20 M acetic acid',
+        find: 'Find the pH of 0.20 M acetic acid ($K_a = 1.8 \\times 10^{-5}$).',
+        steps: [
+          { tex: '\\begin{array}{r|ccc} & \\ce{CH3COOH} & \\ce{H3O+} & \\ce{CH3COO-} \\\\ \\hline \\text{I} & 0.20 & 0 & 0 \\\\ \\text{C} & -x & +x & +x \\\\ \\text{E} & 0.20 - x & x & x \\end{array}', say: 'An ICE table, as in Teeter: the acid starts at 0.20 M with no ions; $x$ per liter ionizes, which makes $x$ of each ion.' },
+          { tex: 'K_a = \\frac{[\\ce{H3O+}][\\ce{CH3COO-}]}{[\\ce{CH3COOH}]} = \\hl{\\frac{x \\cdot x}{0.20 - x}}', say: 'Put the equilibrium row into the $K_a$ expression.' },
+          { tex: '\\hl{1.8 \\times 10^{-5}} \\approx \\frac{x^2}{\\hl{0.20}}', say: 'Because $K_a$ is tiny, so little acid ionizes that $x$ is far smaller than 0.20, and $0.20 - x \\approx 0.20$.' },
+          { tex: 'x^2 = \\hl{3.6 \\times 10^{-6}}', say: 'Multiply both sides by 0.20 to isolate $x^2$.' },
+          { tex: 'x = \\sqrt{3.6 \\times 10^{-6}} = \\hl{1.9 \\times 10^{-3}\\text{ M}}', say: 'Take the square root to find $[\\ce{H3O+}]$. It is under 1% of 0.20 M, so the approximation holds.' },
+          { tex: '\\text{pH} = -\\log(1.9 \\times 10^{-3}) = \\hl{2.72}', say: 'Take the negative base-10 logarithm to convert $[\\ce{H3O+}]$ to pH.' }
+        ]
+      }
     },
     prompt: 'What is the pH of 0.15 M acetic acid, to two decimal places?',
     widget,
     entry: { id: 'ph', label: 'pH', unit: '' },
     table: (() => {
-      const f = flaskAt('f1', 35, 3, { solute: HARD, label: NAMES.acetic, w: 64, window: 46, meter: false, showCount: true });
+      const f = flaskAt('f1', 38, 2, { solute: HARD, label: NAMES.acetic, w: 72, window: 46, meter: false, showCount: true });
       return phTable({
-        fixtures: [f.fixture, plaqueFixture('plate', 'Acetic acid', { x: 94, y: 33 }, ['$K_a$', sci(ACIDS.acetic.Ka, 2)], { w: 44 })]
+        fixtures: [f.fixture, plaqueFixture('plate', 'Acetic acid', { x: 96, y: 33 }, [`$K_a = ${sciTex(ACIDS.acetic.Ka, 2)}$`], { w: 40 })]
       }, { w: 118, h: 66 });
     })(),
     hints: [
@@ -338,7 +373,17 @@ export const STAGES = [
       return {
         log: 'The constant gave the pH of a concentration no flask showed.',
         title: 'A New Concentration',
-        body: `With $[\\ce{H3O+}] = \\sqrt{K_a \\times 0.15}$, $[\\ce{H3O+}]$ is ${sci(s.h, 2)} M and the pH is ${fmt(s.pH, 2)}.`
+        body: `Only about 1 percent of the acid ionizes, so $[\\ce{H3O+}]$ is $${sciTex(s.h, 2)}\\text{ M}$ and the pH is ${fmt(s.pH, 2)}.`,
+        math: {
+          find: 'pH of 0.15 M acetic acid ($K_a = 1.8 \\times 10^{-5}$)',
+          steps: [
+            { tex: '\\begin{array}{r|ccc} & \\ce{CH3COOH} & \\ce{H3O+} & \\ce{CH3COO-} \\\\ \\hline \\text{I} & 0.15 & 0 & 0 \\\\ \\text{C} & -x & +x & +x \\\\ \\text{E} & 0.15 - x & x & x \\end{array}', say: 'The ICE table: the acid starts at 0.15 M with no ions, and $x$ per liter ionizes.' },
+            { tex: 'K_a = \\frac{x \\cdot x}{0.15 - x} \\approx \\hl{\\frac{x^2}{0.15}}', say: 'Put the equilibrium row into $K_a$. So little acid ionizes that $0.15 - x$ is almost exactly 0.15.' },
+            { tex: 'x^2 = (1.8 \\times 10^{-5})(0.15) = \\hl{2.7 \\times 10^{-6}}', say: 'Multiply $K_a$ by the starting concentration 0.15 M.' },
+            { tex: 'x = \\sqrt{2.7 \\times 10^{-6}} = \\hl{1.64 \\times 10^{-3}\\text{ M}}', say: 'Take the square root to get $[\\ce{H3O+}]$ (about 1.1% of 0.15 M, so the approximation holds).' },
+            { tex: '\\text{pH} = -\\log(1.64 \\times 10^{-3}) = \\hl{2.79}', say: 'Convert $[\\ce{H3O+}]$ to pH (the exact solver gives 2.79 too).' }
+          ]
+        }
       };
     }
   },
@@ -351,39 +396,49 @@ export const STAGES = [
     prompt: 'What happens to the percent of acetic acid ionized as you dilute it?',
     widget,
     table: (() => {
-      const f = flaskAt('f1', 32, 3, { solute: ACETIC_C[0], label: NAMES.acetic, w: 58, window: 44, dilute: 2, showPct: true });
+      // The percent ionized is the one reading this stage needs, so the flask prints it and no meter is laid out.
+      const f = flaskAt('f1', 56, 3, { solute: ACETIC_C[0], label: NAMES.acetic, w: 106, window: 40, dilute: 2, showPct: true, meter: false });
       return phTable({
         pieces: [
-          meterPiece('meter', { x: 104, y: 74 }),
-          note('larger', S6_CARDS.larger, { x: 64, y: 16 }),
-          note('smaller', S6_CARDS.smaller, { x: 118, y: 16 }),
-          note('same', S6_CARDS.same, { x: 64, y: 38 })
+          note('larger', S6_CARDS.larger, { x: 26, y: 12 }),
+          note('smaller', S6_CARDS.smaller, { x: 74, y: 12 }),
+          note('same', S6_CARDS.same, { x: 26, y: 32 })
         ],
-        // Why the share moves: the same molecules splitting and meeting again, spread out by each Dilute (`ph-meet.js`).
-        fixtures: [f.fixture, meetFixture('meet', { x: 104, y: 34 }, { of: 'f1', w: 78, wh: 44 })],
-        zones: { slots: [f.slot, { id: 'ans', label: 'Answer', at: { x: 124, y: 34 }, size: { w: 36, h: 16 } }] }
-      }, { w: 146, h: 84 });
+        fixtures: [f.fixture],
+        zones: { slots: [{ id: 'ans', label: 'Answer', at: { x: 74, y: 32 }, size: { w: 34, h: 14 } }] }
+      }, { w: 135, h: 75 });
     })(),
     hints: [
-      'Watch the percent ionized and the particle window as the acid is diluted.',
-      'Compare the percent ionized on the flask before and after diluting.',
-      'In the close-up, compare how often molecules split with how often ions meet and rejoin, before and after a Dilute.'
+      'Press Dilute and watch the percent ionized printed on the flask.',
+      'Compare the percent ionized at 0.10 M with the percent after each press of Dilute.',
+      'Check whether the percent went up or down each time water was added.'
     ],
     check(state) {
       const n = Math.round(dialValue(state.table, 'f1', 'steps'));
-      if (n < 2) return { ok: false, notYet: true, msg: 'Dilute twice and compare the flask windows.' };
+      if (n < 2) return { ok: false, notYet: true, msg: 'Press Dilute twice and compare the percent ionized.' };
       const card = pieceIn(state.table, 'ans');
       if (!card) return { ok: false, notYet: true, msg: 'Place an answer card in the slot.' };
       if (card.id === 'larger') return { ok: true };
-      const w = windowOf({ solute: { ...ACETIC_C[0], c: ACETIC_C[0].c * Math.pow(0.1, n) } });
-      return { ok: false, msg: `At 0.10 M the window showed 3 of 200 molecules ionized; after ${n} dilutions it shows ${w.ionized} of 200.` };
+      const pNow = flaskSol({ solute: { ...ACETIC_C[0], c: ACETIC_C[0].c * Math.pow(0.1, n) } }).percent;
+      const p0 = flaskSol({ solute: ACETIC_C[0] }).percent;
+      return { ok: false, msg: `The flask read ${fmt(p0, 1)}% ionized at 0.10 M and reads ${fmt(pNow, 1)}% after ${n} dilutions.` };
     },
     get reward() {
       const p = ACETIC_C.map(s => fmt(flaskSol({ solute: s }).percent, 1));
       return {
         log: 'A higher percent of the acid ionized in the more dilute flasks.',
         title: 'Dilution',
-        body: `Diluting raises the percent ionized: ${p[0]} percent, ${p[1]} percent, and ${p[2]} percent. Even though the pH rises, a larger fraction of the molecules ionize.`
+        body: `Diluting raised the percent ionized from ${p[0]} to ${p[1]} to ${p[2]} percent: there is less acid in the flask, but a larger share of it ionizes.`,
+        math: {
+          find: 'why diluting acetic acid raises the percent ionized',
+          steps: [
+            { tex: 'Q = \\frac{[\\ce{H3O+}][\\ce{CH3COO-}]}{[\\ce{CH3COOH}]} = K_a', say: 'Before the water is added, the flask is at equilibrium: $Q$, the same ratio worked out from the concentrations right now, equals $K_a$.' },
+            { tex: 'Q = \\frac{\\frac{1}{10}[\\ce{H3O+}] \\cdot \\frac{1}{10}[\\ce{CH3COO-}]}{\\frac{1}{10}[\\ce{CH3COOH}]} = \\hl{\\frac{K_a}{10}}', say: 'Adding water until the volume is ten times larger makes every concentration a tenth. Two tenths multiply on top and only one divides below.' },
+            { tex: '\\hl{Q < K_a \\;\\Rightarrow\\; \\ce{CH3COOH + H2O -> H3O+ + CH3COO-}}', say: 'As in Teeter, when $Q$ is below $K$ the reaction runs forward until they match again, so more of the acid ionizes.' },
+            { tex: '\\%\\text{ ionized} = \\frac{[\\ce{H3O+}]}{c} \\times 100\\% \\approx \\hl{\\sqrt{\\frac{K_a}{c}} \\times 100\\%}', say: 'With $[\\ce{H3O+}] \\approx \\sqrt{K_a c}$ from the last stage, the starting concentration $c$ ends up under the square root, below the line.' },
+            { tex: '0.10\\text{ M} \\rightarrow \\hl{1.3\\%},\\quad 0.010\\text{ M} \\rightarrow \\hl{4.2\\%},\\quad 0.0010\\text{ M} \\rightarrow \\hl{12.5\\%}', say: 'Each tenfold dilution raises the share about $\\sqrt{10} \\approx 3$ times. At 0.0010 M so much ionizes that the shortcut is off and the full calculation gives 12.5%.' }
+          ]
+        }
       };
     }
   },
@@ -392,6 +447,10 @@ export const STAGES = [
   {
     id: 's7-kb',
     title: 'The Base Constant',
+    briefing: {
+      speaker: 'Vess',
+      body: 'Ammonia reacts with water: $\\ce{NH3 + H2O <=> NH4+ + OH-}$. Find which ratio of products to reactant stays constant.'
+    },
     prompt: 'Which ratio is the same for all three ammonia flasks?',
     widget,
     table: rigTable(NH3_C, [['OH', 'OH⁻'], ['BH', 'NH₄⁺'], ['B', 'NH₃']]),
@@ -405,7 +464,16 @@ export const STAGES = [
       return {
         log: '$\\ce{NH4+}$ times $\\ce{OH-}$ over $\\ce{NH3}$ held at one number.',
         title: 'The Base Constant',
-        body: `$\\frac{[\\ce{NH4+}][\\ce{OH-}]}{[\\ce{NH3}]}$ stayed at ${sci(BASES.nh3.Kb, 2)} in all three flasks. That constant is the base dissociation constant, $K_b$.`
+        body: `This ratio stayed at $${sciTex(BASES.nh3.Kb, 2)}$ in all three flasks. It is the equilibrium constant $K$ for a base taking a proton from water, called $K_b$.`,
+        math: {
+          find: 'where the steady ratio for ammonia comes from',
+          key: [['K_b', 'the base ionization constant: $K$ for a base taking a proton from water']],
+          steps: [
+            { tex: '\\ce{NH3 + H2O <=> NH4+ + OH-}', say: 'Ammonia takes a proton from water. This is an equilibrium, so it has a constant $K$.' },
+            { tex: 'K_b = \\hl{\\frac{[\\ce{NH4+}][\\ce{OH-}]}{[\\ce{NH3}]}}', say: 'Products over reactants, with water left out as for $K_a$: it is the liquid everything is dissolved in.' },
+            { tex: `K_b = \\hl{${sciTex(BASES.nh3.Kb, 2)}}`, say: 'The same number in every flask, and small, so only a little of the ammonia reacts.' }
+          ]
+        }
       };
     }
   },
@@ -417,25 +485,34 @@ export const STAGES = [
     prompt: 'Which combination of $K_a$ and $K_b$ is the same for every acid and its conjugate base?',
     widget,
     table: (() => {
-      const rig = rigParts('rig', { x: 76, y: 30 }, {
-        cols: PAIRS.map(p => ({ values: { Ka: p.Ka, Kb: p.Kb }, title: p.title, lines: [`Ka ${sci(p.Ka, 2)}`, `Kb ${sci(p.Kb, 2)}`] })), h: 52
+      const rig = rigParts('rig', { x: 76, y: 29 }, {
+        cols: PAIRS.map(p => ({ values: { Ka: p.Ka, Kb: p.Kb }, title: p.title, lines: [`$K_a = ${sciTex(p.Ka, 2)}$`, `$K_b = ${sciTex(p.Kb, 2)}$`] })), h: 52
       });
       return phTable({
-        pieces: [tile('t-Ka', 'Ka', 'Ka', { x: 60, y: 68 }), tile('t-Kb', 'Kb', 'Kb', { x: 92, y: 68 })],
+        pieces: [tile('t-Ka', 'Ka', '$K_a$', { x: 60, y: 65 }), tile('t-Kb', 'Kb', '$K_b$', { x: 92, y: 65 })],
         fixtures: [rig.fixture],
         zones: { slots: rig.slots }
-      }, { w: 152, h: 80 });
+      }, { w: 152, h: 74 });
     })(),
     hints: [
       'Look at the $K_a$ and $K_b$ values printed in each column on the expression board.',
       'Compare the three numbers the expression board prints for each pair.',
       'Look for an arrangement where a larger $K_a$ pairs with a smaller $K_b$ to give one constant.'
     ],
-    check: rigCheck,
+    check: state => rigCheck(state, 'pairs'),
     reward: {
       log: '$K_a$ times $K_b$ came to one number for every pair.',
       title: '$K_a$ Times $K_b$',
-      body: `$K_a \\times K_b$ equals ${sci(KW25, 2)}—the same $K_w$ as for water. For any conjugate acid–base pair, $K_a \\times K_b = K_w$.`
+      body: `$K_a \\times K_b$ came to $${sciTex(KW25, 2)}$ for every pair: the same $K_w$ as for water. For any acid and its conjugate base, $K_a \\times K_b = K_w$.`,
+      math: {
+        find: 'why $K_a \\times K_b$ is the same for every pair',
+        steps: [
+          { tex: 'K_a = \\frac{[\\ce{H3O+}][\\ce{A-}]}{[\\ce{HA}]}', say: '$\\ce{HA}$ stands for any weak acid and $\\ce{A-}$ for its conjugate base.' },
+          { tex: 'K_b = \\hl{\\frac{[\\ce{HA}][\\ce{OH-}]}{[\\ce{A-}]}}', say: 'The conjugate base takes a proton from water: $\\ce{A- + H2O <=> HA + OH-}$.' },
+          { tex: 'K_a \\times K_b = \\hl{\\frac{[\\ce{H3O+}]\\cancel{[\\ce{A-}]}}{\\cancel{[\\ce{HA}]}} \\times \\frac{\\cancel{[\\ce{HA}]}[\\ce{OH-}]}{\\cancel{[\\ce{A-}]}}}', say: 'Multiply the two. The acid and its base each appear once on top and once below, so they cancel.' },
+          { tex: `K_a \\times K_b = [\\ce{H3O+}][\\ce{OH-}] = K_w = \\hl{${sciTex(KW25, 2)}}`, say: 'What is left is water’s own constant, so the product is the same whichever acid you start from.' }
+        ]
+      }
     }
   }
 ];

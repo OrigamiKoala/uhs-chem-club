@@ -98,7 +98,6 @@ export function paintYield(ctx, f, r, b, P) {
     }
     ctx.globalAlpha = 1;
   }
-  say(ctx, `Grey: 1/${S.total} of the iron fed. Red: oxygen, leaving as CO₂. Lost iron drawn split evenly; only the loss is measured.`, F.x(P.px + 1.5), F.y(P.py + P.ph - 3.9), F.size(1.35, 5), { color: DIM, maxW: F.len(P.pw - 3) });
 }
 
 /** The atoms as balls over the panel, and the slag as a dark slab. */

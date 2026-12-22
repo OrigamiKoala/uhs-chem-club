@@ -93,6 +93,15 @@ export function sci(v, sig = 2) {
   return `${(m + 1e-12).toFixed(sig - 1)} × 10${sup}`;
 }
 
+/** The same number as LaTeX (no dollar signs): "2.4 \\times 10^{-3}"; zero prints as "0". */
+export function sciTex(v, sig = 2) {
+  if (!v) return '0';
+  let e = Math.floor(Math.log10(Math.abs(v)) + 1e-12);
+  let m = v / 10 ** e;
+  if (Number((m + 1e-12).toFixed(sig - 1)) >= 10) { e += 1; m = v / 10 ** e; }
+  return `${(m + 1e-12).toFixed(sig - 1)} \\times 10^{${e}}`;
+}
+
 /* ------------------------------------------------------------------ one solution, one species set */
 
 /**

@@ -117,8 +117,9 @@ export class TableGestures {
    */
   tableChanged(fresh = false) {
     const g = this.gesture;
-    const dragging = g && (g.kind === 'dial' || g.kind === 'joystick' || (g.kind === 'tap' && g.z?.drag));
+    const dragging = g && (g.kind === 'dial' || g.kind === 'joystick' || (g.kind === 'tap' && g.z?.drag) || (g.kind === 'run' && g.heldRan));
     if (dragging && !fresh && this.state?.fixtures?.[g.fixture]) return;
+    if (fresh) this.stopHold();
     this.gesture = null;
     clearGlide();
   }
@@ -153,7 +154,8 @@ export class TableGestures {
       // A piece in the hand is taken again only on the piece itself: a target beside it (the next rung of a ladder, a slot a
       // hair's breadth away) must be tappable, and the generous reach that makes a piece easy to grab would swallow it.
       const isOrbitPiece = Boolean(p.zone && (s.zones.trays[p.zone.replace(/^tray:/, '')]?.orbit || s.zones.trays[p.zone.replace(/^tray:/, '')]?.spot));
-      const generous = (s.carry.held === p.id || (s.carry.held && isOrbitPiece)) ? 1 : GRAB_REACH;
+      // Nothing can be put ON a `nojoin` piece, so while another is held its extra reach would only steal the tap from the seat beside it.
+      const generous = (s.carry.held === p.id || (s.carry.held && (isOrbitPiece || kit.kinds?.[p.kind]?.nojoin))) ? 1 : GRAB_REACH;
       const reach = (s.carry.held && isOrbitPiece)
         ? radiusOf(kit, p) * 0.7
         : Math.max(radiusOf(kit, p) * generous, this.view.pxToUnits(GRAB_MIN_PX));

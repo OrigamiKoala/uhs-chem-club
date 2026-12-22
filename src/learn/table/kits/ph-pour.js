@@ -31,7 +31,7 @@ export const HYD_INK = '#9b9384';
 export const TAG_INK = '#f4f0e6';
 export const PAIR_INK = '#ffd257';
 const F_INK = '#9ab373';
-export const POUR_UNITS = 8;
+export const POUR_UNITS = 4;
 const WIN_TOP = 19.2;
 const winTopOf = p => (p.timeline ? 9.2 : (p.strength ? 10.5 : 8.5));
 const HOP = 1.6;
@@ -70,27 +70,52 @@ export function pourRead(state, fid) {
 
 /* ------------------------------------------------------------------ one molecule */
 
-/** Where the n hydrogens of a molecule sit about its centre (shared by the drawing and by a proton in flight). */
-function hSites(cx, cy, R, n, angle = -Math.PI / 2) {
-  const hr = R * 0.34; const d = R + hr * 0.85; const k = Math.max(n, 1);
-  return Array.from({ length: n }, (_, i) => { const a = angle + (Math.PI * 2 * i) / k + (n === 1 ? Math.PI * 0.3 : 0); return [cx + Math.cos(a) * d, cy + Math.sin(a) * d]; });
+/* Where the hydrogens of each molecule sit, in degrees on the plate (0 = toward +x, 90 = toward the player). Water is bent (104.5°) with both
+   hydrogens on the far side, a V seen from above, so neither hides behind the oxygen; a proton that arrives lands on the side facing the
+   molecule it came from, and the hydrogens already there keep their places, so nothing jumps when the transfer lands. */
+export const SITES = {
+  water: [-150, -30],          // H₂O: the V, opened a little so neither hydrogen hides behind O at 3D On
+  h3o: [-150, -30, 150],       // H₃O⁺: water's two, and the one from the acid on its left
+  oh: [-30],                   // OH⁻: the hydrogen water kept
+  acidH: [-25],                // HA: its one proton, facing the water on its right
+  nh3: [-125, 35, 145],        // NH₃ (none straight behind N, where 3D would hide it)
+  nh4: [-125, 35, 145, -40],   // NH₄⁺: NH₃'s three, and the one from water on its right
+  lewisN: [130, 180, 230]      // NH₃ with its lone pair turned toward boron on its right
+};
+const RAD = Math.PI / 180;
+const HR = 0.34;
+/** The point at `deg` on a molecule of core radius R, at bond length (`reach` adds the radius of an atom in between, as on HNO₃). */
+export function site(cx, cy, R, deg, reach = 0) {
+  const d = R + R * HR * 0.85 + reach;
+  return [cx + Math.cos(deg * RAD) * d, cy + Math.sin(deg * RAD) * d];
+}
+/** Default sites for n hydrogens about a core (evenly spread), for anything not in SITES. */
+function evenSites(n) {
+  if (n === 2) return SITES.water;
+  if (n === 1) return SITES.acidH;
+  return Array.from({ length: n }, (_, i) => -90 + (360 * i) / n);
 }
 const ease = u => u * u * (3 - 2 * u);
+const lerpN = (a, b, u) => a + (b - a) * u;
 
-function atoms(ctx, F, cx, cy, R, core, n, tags, extra = {}) {
-  const hr = R * 0.34;
-  const d = R + hr * 0.85;
-  const pos = [];
-  const k = Math.max(n, 1);
-  for (let i = 0; i < n; i++) {
-    const a = (extra.angle ?? -Math.PI / 2) + (Math.PI * 2 * i) / k + (n === 1 ? Math.PI * 0.3 : 0);
-    pos.push([cx + Math.cos(a) * d, cy + Math.sin(a) * d]);
+/** A molecule: its core (or, for NO₃, a nitrogen with three oxygens), its hydrogens at `sites`, the tagged ones white. Returns where each H is. */
+export function atoms(ctx, F, cx, cy, R, core, sites, tags, extra = {}) {
+  const hr = R * HR;
+  let reach = 0;
+  if (extra.el === 'NO₃') {
+    // Nitrate as atoms: N in the middle, three O round it; a hydrogen sits on the O that faces it.
+    const oR = R * 0.5; const oD = R * 0.92;
+    for (const a of [-36, 84, 204]) ball(ctx, cx + Math.cos(a * RAD) * oD, cy + Math.sin(a * RAD) * oD, oR, core, 'O');
+    ball(ctx, cx, cy, R * 0.55, core, 'N');
+    reach = oD + oR - R;
   }
+  const pos = sites.map(deg => site(cx, cy, R, deg, reach));
   pos.forEach(([x, y], i) => ball(ctx, x, y, hr, tags[i] ? TAG_INK : HYD_INK, 'H'));
-  ball(ctx, cx, cy, R, core, extra.el || '');
+  if (extra.el !== 'NO₃') ball(ctx, cx, cy, R, core, extra.el || '');
   if (extra.pair) {
-    const pr = Math.max(2.6, R * 0.34);
-    for (const dx of [-0.45, 0.45]) ball(ctx, cx + dx * R, cy - R * 1.12, pr, PAIR_INK);
+    // The lone pair: two small gold dots on nitrogen's right, toward boron.
+    const pr = R * 0.17;
+    for (const dy of [-0.24, 0.24]) ball(ctx, cx + R * 1.2, cy + dy * R, pr, PAIR_INK);
   }
   return pos;
 }
@@ -118,71 +143,75 @@ function paintWindow(ctx, F, f, state, x, y, w, h, b = {}) {
     : p.loop ? Math.min(1, (clock % (HOP + 2.4)) / HOP) : r.poured ? Math.min(1, (clock - t0) / HOP) : 0;
   const goneArr = [...gone];
   cells.forEach((c, i) => {
-    const R = F.len(Math.min(c.cw * 0.2, c.ch * 0.3));
-    const wob = (k, sp) => Math.sin(clock * sp + i * 2.4 + k) * c.cw * 0.03;
-    const lx = F.x(c.x - c.cw * 0.22 + wob(0, 1.7)); const rx = F.x(c.x + c.cw * 0.22 + wob(2, 1.3)); const cy = F.y(c.y + wob(4, 1.9));
-    // In timeline "After" (stage 3), the reaction has completed across the reacting pairs; in "During" (stage 2), the first reacting pair is already NH4+ & OH- while others are actively transferring H+.
+    const R = F.len(Math.min(c.cw * 0.15, c.ch * 0.23));
+    const wob = (k, sp) => Math.sin(clock * sp + i * 2.4 + k) * c.cw * 0.025;
+    const lx = F.x(c.x - c.cw * 0.27 + wob(0, 1.7)); const rx = F.x(c.x + c.cw * 0.27 + wob(2, 1.3)); const cy = F.y(c.y + wob(4, 1.9));
+    // In timeline "After" (stage 3), the reaction has completed across the reacting pairs; in "During" (stage 2), animate the proton transfer clearly.
     const inReaction = p.timeline ? (timelineStage === 3 ? true : gone.has(i)) : gone.has(i);
+    const preDone = goneArr.length > 1 && i === goneArr[0];
     const cellDone = p.timeline
-      ? (timelineStage === 3 || (timelineStage === 2 && (i === goneArr[0] || (inReaction && hop >= 1))))
+      ? (timelineStage === 3 || (timelineStage === 2 && (preDone || (inReaction && hop >= 1))))
       : (activePoured && inReaction && hop >= 1);
     const flying = p.timeline
-      ? (timelineStage === 2 && inReaction && i !== goneArr[0] && hop < 1 && p.scene !== 'lewis')
+      ? (timelineStage === 2 && inReaction && !preDone && hop < 1 && p.scene !== 'lewis')
       : (activePoured && inReaction && hop < 1 && p.scene !== 'lewis');
+    const tagS = r.mark === 'solute'; const tagW = r.mark === 'water';
+    // Where the base's hydrogens sit before and after it takes one (the new one last, on the side facing the water).
+    const baseBefore = hs === 3 ? SITES.nh3 : evenSites(hs);
+    const baseAfter = hs === 3 ? SITES.nh4 : [...baseBefore, -40];
     if (flying) {
-      // The proton leaves one molecule and crosses to the other; the two ends are drawn without it.
-      const tag = p.scene === 'acid' ? r.mark === 'solute' : r.mark === 'water';
+      // The proton leaves one molecule and crosses through open space to the other, landing where it will stay.
+      const tag = p.scene === 'acid' ? tagS : tagW;
       const u = ease(hop);
-      const waterFirst = p.scene === 'base';
-      const from = waterFirst ? hSites(rx, cy, R, 2, -Math.PI / 2)[0] : hSites(lx, cy, R, 1)[0];
-      const to = waterFirst ? hSites(lx, cy, R, hs + 1)[hs] : hSites(rx, cy, R, 3, -Math.PI / 2)[2];
+      let from; let to;
       if (p.scene === 'acid') {
-        atoms(ctx, F, lx, cy, R, ACID_INK, 0, [], { el: solEl });
-        atoms(ctx, F, rx, cy, R, WATER_INK, 2, [r.mark === 'water', r.mark === 'water'], { el: 'O' });
+        atoms(ctx, F, lx, cy, R, ACID_INK, [], [], { el: solEl });
+        atoms(ctx, F, rx, cy, R, WATER_INK, SITES.water, [tagW, tagW], { el: 'O' });
+        from = site(lx, cy, R, SITES.acidH[0], solEl === 'NO₃' ? R * 0.42 : 0); to = site(rx, cy, R, SITES.h3o[2]);
       } else {
-        const sh = Array(hs).fill(r.mark === 'solute');
-        atoms(ctx, F, lx, cy, R, BASE_INK, hs, sh, { el: solEl });
-        atoms(ctx, F, rx, cy, R, WATER_INK, 1, [r.mark === 'water'], { el: 'O' });
+        atoms(ctx, F, lx, cy, R, BASE_INK, baseBefore, Array(hs).fill(tagS), { el: solEl });
+        atoms(ctx, F, rx, cy, R, WATER_INK, SITES.oh, [tagW], { el: 'O' });
+        from = site(rx, cy, R, SITES.water[0]); to = site(lx, cy, R, baseAfter[baseAfter.length - 1]);
       }
-      ball(ctx, from[0] + (to[0] - from[0]) * u, from[1] + (to[1] - from[1]) * u - Math.sin(u * Math.PI) * R * 0.8, R * 0.34, tag ? TAG_INK : HYD_INK, 'H⁺');
+      ball(ctx, from[0] + (to[0] - from[0]) * u, from[1] + (to[1] - from[1]) * u - Math.sin(u * Math.PI) * R * 0.9, R * HR, tag ? TAG_INK : HYD_INK, 'H⁺');
       return;
     }
-    const tagS = r.mark === 'solute'; const tagW = r.mark === 'water';
     if (p.scene === 'acid') {
       if (!cellDone) {
-        atoms(ctx, F, lx, cy, R, ACID_INK, 1, [tagS], { el: solEl });
-        atoms(ctx, F, rx, cy, R, WATER_INK, 2, [tagW, tagW], { angle: -Math.PI / 2, el: 'O' });
+        atoms(ctx, F, lx, cy, R, ACID_INK, SITES.acidH, [tagS], { el: solEl });
+        atoms(ctx, F, rx, cy, R, WATER_INK, SITES.water, [tagW, tagW], { el: 'O' });
       } else {
-        atoms(ctx, F, lx, cy, R, BASE_INK, 0, [], { el: solEl });
-        atoms(ctx, F, rx, cy, R, H_INK, 3, [tagW, tagW, tagS], { el: 'O' });
+        atoms(ctx, F, lx, cy, R, BASE_INK, [], [], { el: solEl });
+        atoms(ctx, F, rx, cy, R, H_INK, SITES.h3o, [tagW, tagW, tagS], { el: 'O' });
       }
     } else if (p.scene === 'base') {
       const sh = Array(hs).fill(tagS);
       if (!cellDone) {
-        atoms(ctx, F, lx, cy, R, BASE_INK, hs, sh, { el: solEl });
-        atoms(ctx, F, rx, cy, R, WATER_INK, 2, [tagW, tagW], { el: 'O' });
+        atoms(ctx, F, lx, cy, R, BASE_INK, baseBefore, sh, { el: solEl });
+        atoms(ctx, F, rx, cy, R, WATER_INK, SITES.water, [tagW, tagW], { el: 'O' });
       } else {
-        atoms(ctx, F, lx, cy, R, ACID_INK, hs + 1, [...sh, tagW], { el: solEl });
-        atoms(ctx, F, rx, cy, R, OH_INK, 1, [tagW], { el: 'O' });
+        atoms(ctx, F, lx, cy, R, ACID_INK, baseAfter, [...sh, tagW], { el: solEl });
+        atoms(ctx, F, rx, cy, R, OH_INK, SITES.oh, [tagW], { el: 'O' });
       }
     } else {
       const sh = Array(hs).fill(tagS);
       const pairOn = r.mark === 'pair';
-      const u = r.poured && gone.has(i) ? ease(hop) : 0;
-      const lx2 = F.x(c.x - c.cw * (0.22 - 0.10 * u)); const rx2 = F.x(c.x + c.cw * (0.22 - 0.10 * u));
-      atoms(ctx, F, lx2, cy, R, BASE_INK, hs, sh, { pair: pairOn && !r.poured, angle: Math.PI / 2, el: solEl });
+      const reacts = r.poured && gone.has(i);
+      const u = reacts ? ease(hop) : 0;
+      const lx2 = F.x(c.x - c.cw * (0.24 - 0.07 * u)); const rx2 = F.x(c.x + c.cw * (0.24 - 0.07 * u));
+      atoms(ctx, F, lx2, cy, R, BASE_INK, SITES.lewisN, sh, { pair: pairOn && !reacts, el: solEl });
       if (cellDone) {
         ctx.strokeStyle = DUST; ctx.lineWidth = Math.max(1.2, F.len(0.32));
         ctx.beginPath(); ctx.moveTo(lx2 + R, cy); ctx.lineTo(rx2 - R, cy); ctx.stroke(); ctx.lineWidth = 1;
       }
       ball(ctx, rx2, cy, R, ACID_INK, 'B');
-      for (let k = 0; k < 3; k++) { const a = Math.PI / 2 + 0.9 * (k - 1) + Math.PI / 2; ball(ctx, rx2 + Math.cos(a) * R * 1.45, cy + Math.sin(a) * R * 1.45, R * 0.42, F_INK, 'F'); }
-      if (pairOn && r.poured && gone.has(i)) {
-        // Visibly carry the lone pair from nitrogen to the bond between nitrogen and boron.
-        const pr = Math.max(2.6, R * 0.34);
-        const px = lx2 + ((lx2 + rx2) / 2 - lx2) * u;
-        const py = (cy - R * 1.12) * (1 - u) + cy * u;
-        for (const d of [-0.36, 0.36]) ball(ctx, px + d * R * (1 - u), py + d * R * u, pr, PAIR_INK);
+      // BF₃ is flat with its three fluorines 120° apart: one points away from nitrogen, two flank the side nitrogen approaches.
+      for (const a of [0, 120, 240]) ball(ctx, rx2 + Math.cos(a * RAD) * R * 1.45, cy + Math.sin(a * RAD) * R * 1.45, R * 0.42, F_INK, 'F');
+      if (pairOn && reacts) {
+        // The lone pair travels from nitrogen's right to the middle of the new N–B bond.
+        const pr = R * 0.17;
+        const px = lerpN(lx2 + R * 1.2, (lx2 + rx2) / 2, u);
+        for (const dy of [-0.24, 0.24]) ball(ctx, px, cy + dy * R, pr, PAIR_INK);
       }
     }
   });
@@ -249,32 +278,31 @@ function dressPour(f, state, c) {
  * A pour window. `scene`: 'acid' (solute an ACIDS id), 'base' (a BASES id) or 'lewis'. `solute`: `{ id, c }`. `mark`: 'free' (the Mark dial
  * is on the plate) or a mark id that is set and hidden. Returns the fixture and its size.
  */
-export function pourFixture(id, at, { scene, solute = null, label = 'Particle window', w = 100, window = 34, mark = 'free', cols = 4, units = POUR_UNITS, loop = false, hideProducts = false, hideConc = false, runLabel = 'Pour', pour = true, timeline = false } = {}) {
+export function pourFixture(id, at, { scene, solute = null, label = 'Particle window', w = 100, window = 34, mark = 'free', cols = 2, units = POUR_UNITS, loop = false, hideProducts = false, hideConc = false, runLabel = 'Pour', pour = true, timeline = false, still = false } = {}) {
+  // `still`: the molecules as they are before anything happens, with no Pour (a prediction stage shows only this).
   const nm = sceneNames({ scene, solute });
   const marks = scene === 'lewis' ? ['off', 'solute', 'pair'] : ['off', 'solute', 'water'];
   const labels = scene === 'lewis' ? ['Off', `${nm.solute} H`, 'Lone pairs'] : ['Off', `${nm.solute} H`, 'Water H'];
-  const hidden = mark !== 'free' || timeline;
-  const start = mark !== 'free' ? marks.indexOf(mark) + 1 : 1;
-  const hasMark = !hidden && !loop;
-  const hasRun = !loop && pour && !timeline;
+  const chosenMark = mark !== 'free' ? mark : (scene === 'lewis' ? 'pair' : scene === 'acid' ? 'solute' : 'water');
+  const start = Math.max(1, marks.indexOf(chosenMark) + 1);
+  const hasMark = false;
+  const hasRun = !loop && pour && !timeline && !still;
   const strength = scene === 'lewis' || hideConc || timeline ? '' : `${concText(solute.c)} ${nm.solute}`;
   const winTop = timeline ? 9.2 : (strength ? 10.5 : 8.5);
   const h = timeline
     ? Math.round((winTop + window + 15.5) * 10) / 10
-    : hasMark
-      ? Math.round((winTop + window + (hasRun ? 19.5 : 14.5)) * 10) / 10
-      : Math.round((winTop + window + (hasRun ? 9.5 : 4.5)) * 10) / 10;
+    : Math.round((winTop + window + (hasRun ? 9.5 : 4.5)) * 10) / 10;
   const dials = {
     mark: { min: 1, max: 3, step: 1, value: start, label: 'Mark', labels },
-    poured: { min: 0, max: 1, step: 1, value: loop || !pour ? 1 : 0, label: 'Poured' },
+    poured: { min: 0, max: 1, step: 1, value: still ? 0 : loop || !pour ? 1 : 0, label: 'Poured' },
     ...(timeline ? { stage: { min: 1, max: 3, step: 1, value: 1, label: '_', labels: ['Before', 'During', 'After'] } } : {})
   };
   return {
-    id, kind: 'phpour', label, at: { ...at }, size: { w, h }, ...(loop || !pour || timeline ? { noRun: true } : { runLabel }),
+    id, kind: 'phpour', label, at: { ...at }, size: { w, h }, ...(loop || !pour || timeline || still ? { noRun: true } : { runLabel }),
     dials,
     props: {
-      hidden: hidden || loop ? ['mark', 'poured'] : ['poured'],
-      ...(timeline ? { dialsBelow: true, noDialHeader: true, timeline: true } : hasMark ? { dialsBelow: true, bottomPad: hasRun ? 12.5 : 7.8 } : {}),
+      hidden: ['mark', 'poured'],
+      ...(timeline ? { dialsBelow: true, noDialHeader: true, timeline: true } : {}),
       margin: timeline ? 12 : 8.5, loop, backdrop: true, scene, solute: solute ? { ...solute } : null, units, cols, wh: window, marks, hideProducts,
       strength
     }

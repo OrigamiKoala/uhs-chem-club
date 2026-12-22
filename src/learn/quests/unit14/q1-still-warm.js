@@ -49,7 +49,7 @@ let lastS6 = { one: 1850 };
 export function toolNoteFor() { return null; }
 
 const inSlot = (state, slot) => Object.values(state.table.pieces).find(p => p.zone === `slot:${slot}`) || null;
-const RIG_AT = { x: 98, y: 30 };
+const RIG_AT = { x: 82, y: 35 };
 
 /** Slips a student makes on stage 6 (typed), each refused with a reason (`verify:cinderhalo`). */
 export const SLIPS = { 6: [1860, 3696, 3720, 7440, 18600, 1840] };
@@ -57,7 +57,7 @@ export const SLIPS = { 6: [1860, 3696, 3720, 7440, 18600, 1840] };
 export const STAGES = [
   /* ---------------------------------------------------------------- 1 */
   (() => {
-    const R = ncountFixture('rig', RIG_AT);
+    const R = ncountFixture('rig', RIG_AT, { w: 68, h: 64 });
     return {
       id: 's1-ore',
       title: 'The Clicking Ore',
@@ -65,14 +65,15 @@ export const STAGES = [
       prompt: 'Which ore sample gives off its own radiation?',
       widget,
       table: nukeTable({
+        layout: 'as-drawn',
         pieces: [
-          nsrc('ore-a', 'oreU', { x: 12, y: 9 }, { text: 'Ore A' }),
-          nsrc('ore-b', 'oreFe', { x: 12, y: 24 }, { text: 'Ore B' }),
-          nsrc('ore-c', 'oreFe', { x: 12, y: 39 }, { text: 'Ore C' })
+          nsrc('ore-a', 'oreU', { x: 14, y: 12 }, { text: 'Ore A' }),
+          nsrc('ore-b', 'oreFe', { x: 14, y: 27 }, { text: 'Ore B' }),
+          nsrc('ore-c', 'oreFe', { x: 14, y: 42 }, { text: 'Ore C' })
         ],
         fixtures: [R.fixture],
-        zones: { slots: [R.slot, { id: 'gives', label: 'Answer: radioactive', at: { x: 24, y: 52 }, size: { w: 40, h: 11 } }] }
-      }),
+        zones: { slots: [R.slot, { id: 'gives', label: 'Answer: radioactive', at: { x: 25, y: 57 }, size: { w: 40, h: 11 } }] }
+      }, { w: 118, h: 70 }),
       hints: [
         'Check the counter reading with no sample and with each ore sample.',
         'Compare each ore\'s count with the empty slot\'s count.',
@@ -94,6 +95,7 @@ export const STAGES = [
       reward: {
         log: 'Ore A counted far above the empty slot: radioactive.',
         title: 'Radioactive',
+        model: { type: 'cinderhalo-scene', scene: 'ore-tracks' },
         body: 'Ore A counted far above the empty slot, while Ore B and Ore C matched it. A material that gives off radiation on its own is radioactive.'
       }
     };
@@ -101,7 +103,7 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 2 */
   (() => {
-    const R = ncountFixture('rig', RIG_AT, { housing: true });
+    const R = ncountFixture('rig', { x: 58, y: 20 }, { housing: true, w: 110, h: 36 });
     return {
       id: 's2-background',
       title: 'Clicks From Nowhere',
@@ -109,8 +111,8 @@ export const STAGES = [
       widget,
       table: nukeTable({
         pieces: [],
-        fixtures: [R.fixture, nchoiceFixture('ans', 'It comes from', { x: 25, y: 32 }, { options: ['The counter\'s own tube', 'Rock, air, and space around it', 'The ore in the drums'], w: 46 })]
-      }),
+        fixtures: [R.fixture, nchoiceFixture('ans', 'It comes from', { x: 58, y: 54.5 }, { options: ['The counter\'s own tube', 'Rock, air, and space around it', 'The ore in the drums'], w: 110 })]
+      }, { w: 116, h: 70 }),
       hints: [
         'Look at the counter reading and incoming tracks both with the tube open and with lead around it.',
         'Compare the two counts and notice where the tracks enter the window from.',
@@ -133,6 +135,7 @@ export const STAGES = [
         return {
           log: `Lead round the tube cut the count from ${lastS2.open} to ${lastS2.shut}.`,
           title: 'Background Radiation',
+          model: { type: 'cinderhalo-scene', scene: 'lead-housing' },
           body: `Lead dropped the count from ${lastS2.open} to ${lastS2.shut}, showing most counts came from outside. Rock, air, and space produce this steady background radiation, which every measurement includes.`
         };
       }
@@ -148,11 +151,11 @@ export const STAGES = [
     table: nukeTable({
       pieces: [],
       fixtures: [
-        nnucFixture('nuc', { x: 46, y: 31 }, { Z: 92, N: 146, mode: 'alpha', w: 84, h: 50, title: 'One uranium nucleus' }),
-        plaqueFixture('ref', 'Atomic numbers', { x: 122, y: 16 }, ['88 Radium', '89 Actinium', '90 Thorium', '91 Protactinium', '92 Uranium'], { w: 44 }),
-        nchoiceFixture('ans', 'Afterwards it is', { x: 122, y: 48 }, { options: ['Still uranium', 'Thorium', 'A lighter kind of uranium'], w: 44 })
+        nnucFixture('nuc', { x: 37, y: 37 }, { Z: 92, N: 146, mode: 'alpha', w: 68, h: 68, title: 'One uranium nucleus' }),
+        plaqueFixture('ref', 'Atomic numbers', { x: 96, y: 20 }, ['88 Radium', '89 Actinium', '90 Thorium', '91 Protactinium', '92 Uranium'], { w: 44 }),
+        nchoiceFixture('ans', 'Afterwards it is', { x: 96, y: 56 }, { options: ['Still uranium', 'Thorium', 'A lighter kind of uranium'], w: 44 })
       ]
-    }),
+    }, { w: 122, h: 74 }),
     hints: [
       'Look at the proton and neutron counts of the uranium nucleus before and after it decays.',
       'Match the number of protons left in the nucleus to the atomic numbers list.',
@@ -169,6 +172,7 @@ export const STAGES = [
     reward: {
       log: 'Uranium-238 lost 2 protons and 2 neutrons: thorium.',
       title: 'Radioactive Decay',
+      model: { type: 'cinderhalo-scene', scene: 'alpha-out' },
       body: 'Thorium: the nucleus lost 2 protons (leaving 90) and 2 neutrons, and proton count sets the element. When a nucleus changes on its own and gives off radiation, that is radioactive decay.'
     }
   },
@@ -182,14 +186,15 @@ export const STAGES = [
     prompt: 'If you chill the ore from 20 °C to −40 °C, what do you expect its one-minute count to do?',
     widget,
     table: nukeTable({
+      layout: 'as-drawn',
       pieces: [
-        note('g-falls', 'Drop sharply', { x: 30, y: 14 }),
-        note('g-same', 'Stay about the same', { x: 30, y: 33 }),
-        note('g-rises', 'Rise', { x: 30, y: 52 })
+        note('g-falls', 'Drop sharply', { x: 16, y: 58 }),
+        note('g-same', 'Stay about the same', { x: 46, y: 58 }),
+        note('g-rises', 'Rise', { x: 70, y: 58 })
       ],
-      fixtures: [nleadFixture('lead', { x: 112, y: 43 }, { scene: 'fizz', title: 'Chemical reaction comparison', caption: 'A chemical reaction slows down in the cold. Does radioactive ore do the same?', w: 72, h: 36 })],
-      zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 112, y: 12 }, size: { w: 46, h: 14 } }] }
-    }),
+      fixtures: [nleadFixture('lead', { x: 56, y: 34 }, { scene: 'fizz', w: 106, h: 62 })],
+      zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 95, y: 58 }, size: { w: 26, h: 11 } }] }
+    }, { w: 112, h: 68 }),
     hints: [
       'There is no wrong prediction, so choose what you expect the counter to show.',
       'Compare how cooling affects the fizzing tablet with what you saw inside the uranium nucleus.',
@@ -208,7 +213,7 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 5 */
   (() => {
-    const R = ncountFixture('rig', { x: 104, y: 19 }, { temps: [-40, 20, 300], w: 84, h: 34 });
+    const R = ncountFixture('rig', { x: 83, y: 22 }, { temps: [-40, 20, 300], w: 76, h: 38 });
     const guess = () => GUESS[recall(QUEST_KEY)];
     return {
       id: 's5-cold',
@@ -216,10 +221,10 @@ export const STAGES = [
       get prompt() { const g = guess(); return `Does chilling the ore change how often its nuclei decay?${g ? ` You predicted ${g}.` : ''}`; },
       widget,
       table: nukeTable({
-        pieces: [nsrc('ore', 'oreU', { x: 12, y: 12 }, { text: 'Uranium ore' })],
-        fixtures: [R.fixture, nheatFixture('heat', { x: 104, y: 50 }, { of: 'rig', w: 84, h: 24 }), nchoiceFixture('ans', 'Chilled, the count', { x: 21, y: 44 }, { options: ['Drops', 'Stays the same', 'Rises'], w: 36 })],
+        pieces: [nsrc('ore', 'oreU', { x: 13, y: 22 }, { text: 'Uranium ore' })],
+        fixtures: [R.fixture, nheatFixture('heat', { x: 83, y: 57 }, { of: 'rig', w: 76, h: 28 }), nchoiceFixture('ans', 'Chilled, the count', { x: 22, y: 56 }, { options: ['Drops', 'Stays the same', 'Rises'], w: 38 })],
         zones: { slots: [R.slot] }
-      }),
+      }, { w: 124, h: 74 }),
       hints: [
         'Check the ore\'s count rate at −40 °C, 20 °C, and 300 °C.',
         'Compare two counts at the same temperature to see normal variation, then compare across temperatures.',
@@ -241,6 +246,7 @@ export const STAGES = [
         return {
           log: 'The ore counted the same at −40, 20 and 300 °C.',
           title: 'The Nucleus Does Not Feel It',
+          model: { type: 'cinderhalo-scene', scene: 'cold-hot' },
           body: `It stays the same.${g ? ` You predicted ${g}.` : ''} Cold slowed the atoms down, but the nuclei kept decaying at the same rate because temperature does not reach inside the nucleus.`
         };
       }
@@ -249,7 +255,7 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 6 */
   (() => {
-    const R = ncountFixture('rig', RIG_AT);
+    const R = ncountFixture('rig', { x: 80, y: 34 }, { w: 68, h: 62 });
     return {
       id: 's6-twice',
       title: 'Twice the Ore',
@@ -258,14 +264,15 @@ export const STAGES = [
       widget,
       entry: { id: 'count', label: 'Counts per minute (5 g)', unit: '' },
       table: nukeTable({
+        layout: 'as-drawn',
         pieces: [
-          nsrc('g1', 'oreU', { x: 12, y: 10 }, { text: '1 g ore', grams: 1 }),
-          nsrc('g2', 'oreU', { x: 12, y: 26 }, { text: '2 g ore', grams: 2 }),
-          nsrc('g3', 'oreU', { x: 12, y: 42 }, { text: '3 g ore', grams: 3 })
+          nsrc('g1', 'oreU', { x: 13, y: 14 }, { text: '1 g ore', grams: 1 }),
+          nsrc('g2', 'oreU', { x: 13, y: 34 }, { text: '2 g ore', grams: 2 }),
+          nsrc('g3', 'oreU', { x: 13, y: 54 }, { text: '3 g ore', grams: 3 })
         ],
         fixtures: [R.fixture],
         zones: { slots: [R.slot] }
-      }),
+      }, { w: 116, h: 68 }),
       hints: [
         'Look at how the count rate changes from 1 g to 2 g to 3 g of ore.',
         'Compare the 2 g and 3 g count rates with the 1 g count rate.',
@@ -291,7 +298,15 @@ export const STAGES = [
         return {
           log: `Five grams: about ${commas(est)} counts a minute.`,
           title: 'Count Rate',
-          body: `About ${commas(est)} counts per minute: five times as many nuclei means five times as many decays. Count rate scales directly with the number of radioactive nuclei.`
+      math: {
+        find: 'the counts per minute from 5 g of ore',
+        steps: [
+          { tex: `\\text{1 g} \\rightarrow ${lastS6.one}\\text{ counts per minute}`, say: 'Start with what your counter read for one gram.' },
+          { tex: '\\text{5 g} = \\hl{5} \\times \\text{1 g}', say: 'Five grams hold five times as many radioactive nuclei, so five times as many decay each minute.' },
+          { tex: `\\text{count rate} = \\hl{5} \\times ${lastS6.one} \\approx \\hl{${est}}\\text{ counts per minute}`, say: 'Multiply, then round, because every count varies a little.' }
+        ]
+      },
+      body: `About ${commas(est)} counts per minute: five times as many nuclei means five times as many decays. Count rate scales directly with the number of radioactive nuclei.`
         };
       }
     };
@@ -306,10 +321,10 @@ export const STAGES = [
     table: nukeTable({
       pieces: [],
       fixtures: [
-        ndrumFixture('drums', { x: 41, y: 30 }, { drums: [{ name: 'Uranium ore', temp: 34, o2: '21 %', hot: true }, { name: 'Iron ore', temp: 9, o2: '21 %', hot: false }], w: 78, h: 50, title: 'Sealed 12 days ago' }),
-        nchoiceFixture('ans', 'It stays warm because', { x: 114, y: 32 }, { options: ['The ore is slowly burning in the trapped air', 'It kept its heat from the deep mine below', 'Radiation stopping in the drum heats its atoms'], w: 66 })
+        ndrumFixture('drums', { x: 59, y: 21 }, { drums: [{ name: 'Uranium ore', temp: 34, o2: '21 %', hot: true }, { name: 'Iron ore', temp: 9, o2: '21 %', hot: false }], w: 112, h: 38, title: 'Sealed 12 days ago' }),
+        nchoiceFixture('ans', 'It stays warm because', { x: 59, y: 56 }, { options: ['The ore is slowly burning in the trapped air', 'It kept its heat from the deep mine below', 'Radiation stopping in the drum heats its atoms'], w: 112 })
       ]
-    }),
+    }, { w: 118, h: 72 }),
     hints: [
       'Look inside the steel wall of both the uranium drum and the iron drum.',
       'Compare what hits the steel atoms in each drum and how fast those atoms vibrate.',
@@ -327,27 +342,29 @@ export const STAGES = [
     reward: {
       log: 'Radiation stopped in the drum warms it.',
       title: 'Warm From Within',
+      model: { type: 'cinderhalo-scene', scene: 'heat-wall' },
       body: 'Radiation stops inside the steel wall and transfers its energy to the drum\'s atoms, heating them up. The drum stays warm as long as its nuclei keep decaying.'
     }
   },
 
   /* ---------------------------------------------------------------- 8 */
   (() => {
-    const R = ncountFixture('rig', RIG_AT);
+    const R = ncountFixture('rig', RIG_AT, { w: 68, h: 64 });
     return {
       id: 's8-drums',
       title: 'The Sealed Drums',
       prompt: 'Which of these three freshly sealed drums near warm pipes holds radioactive ore?',
       widget,
       table: nukeTable({
+        layout: 'as-drawn',
         pieces: [
-          nsrc('drum-a', 'oreFe', { x: 12, y: 10 }, { text: 'Drum A', temp: 62, sub: 'Fresh' }),
-          nsrc('drum-b', 'oreU', { x: 12, y: 26 }, { text: 'Drum B', temp: 9, sub: 'Fresh' }),
-          nsrc('drum-c', 'oreFe', { x: 12, y: 42 }, { text: 'Drum C', temp: 30, sub: 'Fresh' })
+          nsrc('drum-a', 'oreFe', { x: 14, y: 12 }, { text: 'Drum A', temp: 62 }),
+          nsrc('drum-b', 'oreU', { x: 14, y: 27 }, { text: 'Drum B', temp: 9 }),
+          nsrc('drum-c', 'oreFe', { x: 14, y: 42 }, { text: 'Drum C', temp: 30 })
         ],
         fixtures: [R.fixture],
-        zones: { slots: [R.slot, { id: 'ore', label: 'Answer: radioactive', at: { x: 38, y: 52 }, size: { w: 24, h: 11 } }] }
-      }),
+        zones: { slots: [R.slot, { id: 'ore', label: 'Answer: radioactive', at: { x: 25, y: 57 }, size: { w: 40, h: 11 } }] }
+      }, { w: 118, h: 70 }),
       hints: [
         'Look at each drum\'s count rate rather than its temperature.',
         'Compare each drum\'s count with the empty-slot background count.',
@@ -364,6 +381,7 @@ export const STAGES = [
       reward: {
         log: 'Drum B, the cold one, holds the uranium ore.',
         title: 'Count, Not Warmth',
+        model: { type: 'cinderhalo-scene', scene: 'warm-cold' },
         body: 'Drum B: pipes can warm any drum, and a freshly sealed radioactive drum has not warmed up yet. Only a count above background proves radioactive ore.'
       }
     };

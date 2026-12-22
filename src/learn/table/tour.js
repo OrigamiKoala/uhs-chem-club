@@ -153,8 +153,7 @@ const SKIP_PIECES = new Set([
   'token', 'model', 'guess', 'stmt', 'note', 'tag', 'chip', 'num', 'card',
   'matter:stmt', 'matter:mol', 'cell:tag', 'cell:note', 'cell:chip',
   'heat:stmt', 'heat:tag', 'heat:note', 'heat:chip', 'heat:num', 'heat:gcard', 'heat:shift', 'heat:phase', 'heat:shelf',
-  'ph:tag', 'ph:note',
-  'thorn:tcard'
+  'ph:tag', 'ph:note'
 ]);
 
 /**
@@ -207,8 +206,10 @@ export function tourSteps(table, { intro = '', speaker = 'Vess', worked = null, 
   const hasFixture = kind => Object.values(table.fixtures || {}).some(f => f.kind === kind);
   const hasPiece = kind => Object.values(table.pieces || {}).some(p => !p.hidden && p.kind === kind);
   const allPieces = Object.values(table.pieces || {}).filter(p => !p.props?.scratch && !p.hidden);
+  const movableFirst = [...allPieces.filter(p => !p.fixed), ...allPieces.filter(p => p.fixed)];
   const seen = new Set();
-  for (const p of allPieces) {
+  for (const p of movableFirst) {
+    if (p.fixed && !p.props?.markable && allPieces.every(q => q.kind !== p.kind || q.fixed)) continue;
     let kind = p.kind;
     const own = PIECE[`${kit}:${kind}`];
     if (own) kind = `${kit}:${kind}`;

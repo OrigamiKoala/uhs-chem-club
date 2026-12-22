@@ -63,17 +63,17 @@ const result = m => (typeof m === 'string' ? { ok: false, msg: m } : { ok: false
 export const STAGES = [
   /* ---------------------------------------------------------------- 1 */
   (() => {
-    const L = dshellFixture('ladder', { x: 75, y: 31 }, { mode: 'build', el: 'V', test: true, title: 'Vanadium' });
+    const L = dshellFixture('ladder', { x: 61, y: 36 }, { mode: 'build', el: 'V', test: true, title: 'Vanadium', w: 112, h: 64 });
     return {
       id: 's1-vanadium',
       title: 'Vanadium',
       briefing: { speaker: SPEAKER, body: 'Vanadium has five outer electrons beyond its full inner shells. In a neutral atom, 4s sits lower in energy than the five equal-energy 3d orbitals, and each orbital holds up to two electrons.' },
       prompt: 'Which orbitals hold vanadium\'s five outer electrons at the lowest energy?',
       widget,
-      table: lodeTable({ pieces: [], fixtures: [L.fixture] }),
+      table: lodeTable({ pieces: [], fixtures: [L.fixture] }, { w: 122, h: 72 }),
       hints: [
-        'Start with the 4s box below 3d, then place the remaining electrons in the five 3d boxes.',
-        'Compare the energy of placing an electron in an empty 3d orbital versus pairing it up.',
+        'Press Test Energy: its arcs show any electron that could sit lower.',
+        'Compare an electron alone in an empty 3d orbital with one sharing an orbital.',
         'Electrons in the same orbital repel each other, so filling an empty orbital of the same energy costs less.'
       ],
       check(state) {
@@ -85,24 +85,25 @@ export const STAGES = [
       reward: {
         log: 'Vanadium is $4s^2\\,3d^3$, with three unpaired electrons.',
         title: 'One Per Orbital',
-        body: 'Two electrons fill $4s$, and three go into separate $3d$ orbitals. Because electrons in the same orbital repel each other, $3d$ orbitals fill singly before pairing.'
+        body: 'Two electrons fill $4s$ and three take separate $3d$ orbitals, written $4s^2\\,3d^3$: each small number counts the electrons in that level. Electrons sharing an orbital repel, so $3d$ fills singly first.',
+        model: { type: 'lodestone-scene', scene: 'pair-repel' }
       }
     };
   })(),
 
   /* ---------------------------------------------------------------- 2 */
   (() => {
-    const L = dshellFixture('ladder', { x: 75, y: 31 }, { mode: 'build', el: 'Fe', title: 'Iron' });
+    const L = dshellFixture('ladder', { x: 61, y: 36 }, { mode: 'build', el: 'Fe', title: 'Iron', w: 112, h: 64 });
     return {
       id: 's2-iron',
       title: 'Iron',
       prompt: 'Which orbitals hold iron\'s eight outer electrons at the lowest energy?',
       widget,
-      table: lodeTable({ pieces: [], fixtures: [L.fixture] }),
+      table: lodeTable({ pieces: [], fixtures: [L.fixture] }, { w: 122, h: 72 }),
       hints: [
-        'Fill the lower 4s box first, then place the remaining electrons in the five 3d boxes.',
-        'Count how many electrons remain for 3d after 4s is full, and compare that with the five 3d orbitals.',
-        'Follow the same rule as vanadium: put one electron in each 3d orbital before pairing any.'
+        'Count iron\'s eight electrons against the boxes on the ladder.',
+        'After 4s is full and each 3d orbital holds one, count the electrons left over.',
+        'A leftover electron has to share an orbital, as vanadium showed: singly first, then pairs.'
       ],
       check(state) {
         const r = dshellRead(state.table, 'ladder');
@@ -127,14 +128,15 @@ export const STAGES = [
     prompt: 'When iron loses two electrons to become $\\ce{Fe^{2+}}$, which two leave?',
     widget,
     table: lodeTable({
+      layout: 'as-drawn',
       pieces: [
-        note('g-3d', 'The last two added (two from 3d)', { x: 32, y: 14 }),
-        note('g-4s', 'The two in 4s', { x: 32, y: 33 }),
-        note('g-one', 'One from 4s and one from 3d', { x: 32, y: 52 })
+        note('g-3d', 'The last two added (two from 3d)', { x: 34, y: 52 }),
+        note('g-4s', 'The two in 4s', { x: 102, y: 52 }),
+        note('g-one', 'One from 4s and one from 3d', { x: 34, y: 66 })
       ],
-      fixtures: [lodeLeadFixture('lead', { x: 112, y: 44 }, { scene: 'fill-fe', title: 'Neutral iron', w: 62, h: 30 })],
-      zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 112, y: 14 }, size: { w: 54, h: 18 } }] }
-    }),
+      fixtures: [lodeLeadFixture('lead', { x: 68, y: 23 }, { scene: 'fill-fe', title: 'Neutral iron', w: 126, h: 42 })],
+      zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 102, y: 66 }, size: { w: 44, h: 10 } }] }
+    }, { w: 136, h: 78 }),
     hints: [
       'Watch the clip to see the order in which iron\'s electrons filled.',
       'Electrons leave most easily from the highest-energy level.',
@@ -154,14 +156,14 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 4 */
   (() => {
-    const L = dshellFixture('ladder', { x: 75, y: 31 }, { mode: 'remove', el: 'Fe', test: true, title: 'Iron, losing electrons', atom: true, w: 146 });
+    const L = dshellFixture('ladder', { x: 61, y: 36 }, { mode: 'remove', el: 'Fe', test: true, title: 'Iron', w: 112, h: 64 });
     const guess = () => GUESS[recall(QUEST_KEY)];
     return {
       id: 's4-fe2',
       title: 'Making $\\ce{Fe^{2+}}$',
       get prompt() { const g = guess(); return `Which two electrons leave iron to form $\\ce{Fe^{2+}}$${g ? ` (you predicted ${g})` : ''}?`; },
       widget,
-      table: lodeTable({ pieces: [], fixtures: [L.fixture] }),
+      table: lodeTable({ pieces: [], fixtures: [L.fixture] }, { w: 122, h: 72 }),
       hints: [
         'Watch 4s and 3d trade places as soon as the charge reaches +1.',
         'Compare the heights of 4s and 3d once iron is positively charged.',
@@ -179,7 +181,8 @@ export const STAGES = [
         return {
           log: '$\\ce{Fe^{2+}}$ is $3d^6$ because the two $4s$ electrons leave first.',
           title: '4s Leaves First',
-          body: `Both $4s$ electrons leave first because $3d$ drops below $4s$ once iron becomes an ion. $\\ce{Fe^{2+}}$ is $3d^6$${g ? (right ? ', matching your prediction' : `, not ${g}`) : ''}.`
+          body: `Both $4s$ electrons leave first because $3d$ drops below $4s$ once iron becomes an ion. $\\ce{Fe^{2+}}$ is $3d^6$${g ? (right ? ', matching your prediction' : `, not ${g}`) : ''}.`,
+          model: { type: 'lodestone-scene', scene: 'ion-reorder' }
         };
       }
     };
@@ -187,13 +190,13 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 5 */
   (() => {
-    const L = dshellFixture('ladder', { x: 75, y: 31 }, { mode: 'remove', el: 'Co', title: 'Cobalt, losing electrons', atom: true, w: 146 });
+    const L = dshellFixture('ladder', { x: 61, y: 36 }, { mode: 'remove', el: 'Co', title: 'Cobalt', w: 112, h: 64 });
     return {
       id: 's5-co3',
       title: 'Cobalt(III)',
       prompt: 'Which three electrons leave cobalt to form cobalt(III), $\\ce{Co^{3+}}$ (the Roman numeral III means $+3$)?',
       widget,
-      table: lodeTable({ pieces: [], fixtures: [L.fixture] }),
+      table: lodeTable({ pieces: [], fixtures: [L.fixture] }, { w: 122, h: 72 }),
       hints: [
         'Watch which level moves highest as cobalt takes on a positive charge.',
         'After 4s is empty, look for a 3d orbital that holds a pair of electrons.',
@@ -209,29 +212,30 @@ export const STAGES = [
       reward: {
         log: '$\\ce{Co^{3+}}$ is $3d^6$.',
         title: 'Then From 3d',
-        body: 'Both $4s$ electrons leave first, followed by one electron from $3d$. That leaves $\\ce{Co^{3+}}$ with six $3d$ electrons ($3d^6$), the same as $\\ce{Fe^{2+}}$.'
+        body: 'Both $4s$ electrons leave first, then one $3d$ electron: the one sharing an orbital, pushed by its partner. That leaves $\\ce{Co^{3+}}$ with six $3d$ electrons ($3d^6$), like $\\ce{Fe^{2+}}$.',
+        model: { type: 'lodestone-scene', scene: 'pair-leaves' }
       }
     };
   })(),
 
   /* ---------------------------------------------------------------- 6 */
   (() => {
-    const L = dshellFixture('ladder', { x: 106, y: 29 }, { mode: 'remove', load: true, title: 'Ladder', w: 80, h: 44 });
+    const L = dshellFixture('ladder', { x: 82, y: 29 }, { mode: 'remove', load: true, title: 'Ladder', w: 80, h: 52, slotAt: { x: 31, y: 40 } });
     return {
       id: 's6-drum',
       title: 'The Sealed Drum',
-      prompt: 'Which metal forms a 3+ ion with five 3d electrons?',
+      prompt: 'Which metal forms an ion of charge $+3$ with five $3d$ electrons?',
       widget,
       table: lodeTable({
-        pieces: ['Mn', 'Fe', 'Co', 'Ni'].map((el, i) => elemCard(`el-${el}`, el, { x: 10 + i * 14, y: 56 })),
+        pieces: ['Mn', 'Fe', 'Co', 'Ni'].map((el, i) => elemCard(`el-${el}`, el, { x: 26 + i * 24, y: 64 })),
         fixtures: [
           L.fixture,
-          plaqueFixture('drum', 'The sealed drum', { x: 22, y: 14 }, ['A $3+$ ion', 'Five $3d$ electrons'], { w: 38 })
+          plaqueFixture('drum', 'The sealed drum', { x: 21, y: 15 }, ['Charge $+3$', 'Five $3d$ electrons'], { w: 38 })
         ],
-        zones: { slots: [L.slot, { id: 'answer', label: 'Answer: drum metal', at: { x: 22, y: 36 }, size: { w: 26, h: 14 } }] }
-      }),
+        zones: { slots: [L.slot, { id: 'answer', label: 'Drum metal', at: { x: 11, y: 40 }, size: { w: 18, h: 14 } }] }
+      }, { w: 124, h: 74 }),
       hints: [
-        'Inspect each metal on "Load an atom" after removing three electrons.',
+        'Place each metal card on the square at left, then remove three electrons.',
         'Compare how many 3d electrons remain with the five listed on the drum.',
         'Work backward from the ion: give back the three lost electrons in the order the atom would hold them.'
       ],
@@ -239,7 +243,7 @@ export const STAGES = [
         const card = Object.values(state.table.pieces).find(p => p.zone === 'slot:answer');
         if (!card) return { ok: false, notYet: true, msg: 'Place a metal card in the drum\'s slot.' };
         if (card.props.el === 'Fe') return { ok: true };
-        return { ok: false, msg: `Test ${ELEMENTS[card.props.el].name} on "Load an atom" by removing three electrons and counting how many remain in 3d.` };
+        return { ok: false, msg: `Place ${ELEMENTS[card.props.el].name} on the square at left, remove three electrons, and count how many stay in 3d.` };
       },
       reward: {
         log: 'The drum holds $\\ce{Fe^{3+}}$.',

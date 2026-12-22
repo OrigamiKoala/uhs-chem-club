@@ -17,7 +17,7 @@
 
 import { SOURCES, scatter, tracksOf, ELEMENTS, nameOf } from '../../engine/nucdata.js';
 import { registerFixture } from './nuke-registry.js';
-import { C, frameOf, say, title, foot, box, clamp, lerp, ease, commas } from './nuke-draw.js';
+import { C, frameOf, say, title, foot, box, clamp, lerp, ease, commas, bodyIn } from './nuke-draw.js';
 import { paintScene, sceneDress, memOf, since, rng } from './lantern-scene.js';
 import { countRead } from './nuke-count.js';
 import { scaleRead, curvePick } from './nuke-scale.js';
@@ -25,7 +25,7 @@ import { nucleusOf, turned } from './nuke-pack.js';
 
 const TAU = Math.PI * 2;
 const hash01 = key => scatter(key) * 0.5 + 0.5;
-const windowOf = f => ({ x0: 2, y0: 6, x1: f.size.w - 2, y1: f.size.h - 6.5 });
+const windowOf = f => ({ x0: 2, y0: 2.2, x1: f.size.w - 2, y1: f.size.h - 6.0 });
 /** The recessed window a close-up plays in (a flat panel: it stays on the plate at both settings). */
 function well(ctx, F, W) { box(ctx, F, W.x0, W.y0, W.x1 - W.x0, W.y1 - W.y0, C.win, '#2e2a26'); }
 const sortBalls = list => { const balls = list.filter(s => s.t === 'ball').sort((a, b) => (a.z || 0) - (b.z || 0)); return [...list.filter(s => s.t !== 'ball'), ...balls]; };
@@ -149,16 +149,15 @@ function paintHeat(ctx, f, state, b) {
   const F = frameOf(b);
   const W = windowOf(f);
   title(ctx, f, F, b);
-  say(ctx, 'nuclei ~2,000× too big; sped up', F.x(f.size.w - 2.2), F.y(3.2), F.size(1.5, 6), { align: 'right', color: C.dim, maxW: F.len(f.size.w * 0.42) });
   well(ctx, F, W);
   const s = heatRead(state, f);
-  if (!s.src) { foot(ctx, f, F, 'Lay the ore in the counter\'s Sample slot', C.dust); return; }
+  if (!s.src) return;
   const mem = memOf(f, b);
   const t = b.clock || 0;
   const list = heatScene(f, state, t, mem);
   paintScene(ctx, F, b, list);
   const tally = heatTally(mem.heat, t, s.active);
-  foot(ctx, f, F, `Last 10 s: ${tally.bumps} bump${tally.bumps === 1 ? '' : 's'} between atoms · ${tally.decays} nucleus decay${tally.decays === 1 ? '' : 's'}`, C.text);
+  foot(ctx, f, F, `In 10 s: ${tally.bumps} bump${tally.bumps === 1 ? '' : 's'}, ${tally.decays} decay${tally.decays === 1 ? '' : 's'}`, C.text);
 }
 registerFixture('nheat', { paint: paintHeat, live: () => true, dress3d: (f, state, c) => sceneDress(f, state, c, heatScene, { caps: { glass: HEAT_ATOMS + 2 } }) });
 
@@ -188,7 +187,7 @@ export function stopRead(state, f) {
   const r = countRead(state, f.props.of);
   return { src: r.card?.props?.src || null, shield: r.shield, key: `${r.card?.props?.src || ''}|${r.shield}` };
 }
-const stopWindow = f => ({ x0: 2, y0: 6, x1: f.size.w - 2, y1: f.size.h - 9.5 });
+const stopWindow = f => ({ x0: 2, y0: 2.2, x1: f.size.w - 2, y1: f.size.h - 9.0 });
 function stopGeom(f, shield) {
   const W = stopWindow(f);
   const S = SLAB[shield];
@@ -284,11 +283,10 @@ export function stopScene(f, state, t, mem) {
   const hit = new Map(plan.ions.filter(o => o.t <= u).map(o => [`${o.col}:${o.row}`, o]));
   for (let c = 0; c < G.S.cols; c++) for (let r = 0; r < G.rows; r++) {
     const p = atomXY(G, c, r);
-    out.push({ t: 'ball', x: p.x, y: p.y, r: G.r, c: G.S.c });
     const o = hit.get(`${c}:${r}`);
+    out.push({ t: 'ball', x: p.x, y: p.y, r: G.r, c: o ? C.amber : G.S.c });
     if (o) {
-      // An ion: ringed, and the electron pulled off it flies away.
-      out.push({ t: 'ring', x: p.x, y: p.y, r: G.r * 1.5, c: C.amber, w: 0.12 });
+      // An ion, lit amber: the electron pulled off it flies away.
       const age = u - o.t;
       if (age < 1.2) {
         const dir = r <= plan.row ? -1 : 1;
@@ -314,11 +312,9 @@ function paintStop(ctx, f, state, b) {
   const F = frameOf(b);
   const W = stopWindow(f);
   title(ctx, f, F, b);
-  say(ctx, 'not to scale', F.x(W.x1), F.y(W.y1 + 1.6), F.size(1.5, 6), { align: 'right', color: C.dim });
   well(ctx, F, W);
   const s = stopRead(state, f);
-  if (!s.src) { foot(ctx, f, F, 'Lay a source in the Sample slot', C.dust); return; }
-  if (s.shield === 'open') { foot(ctx, f, F, 'Lay a shield in the Shield slot', C.dust); return; }
+  if (!s.src || s.shield === 'open') return;
   const mem = memOf(f, b);
   const t = b.clock || 0;
   paintScene(ctx, F, b, stopScene(f, state, t, mem));
@@ -347,7 +343,7 @@ export function joinRead(state, f) {
   return { p, n, whole: p === 2 && n === 2 };
 }
 /** Where the four parts sit: apart (spread across the window) and joined (packed, touching). */
-const joinWindow = f => ({ x0: 2, y0: 6, x1: f.size.w - 2, y1: f.size.h - 9.5 });
+const joinWindow = f => ({ x0: 2, y0: 2.2, x1: f.size.w - 2, y1: f.size.h - 2.2 });
 function joinGeom(f, count) {
   const W = joinWindow(f);
   const cx = (W.x0 + W.x1) / 2 - (W.x1 - W.x0) * 0.12; const cy = (W.y0 + W.y1) / 2;
@@ -397,14 +393,7 @@ function paintJoin(ctx, f, state, b) {
   const W = joinWindow(f);
   title(ctx, f, F, b);
   well(ctx, F, W);
-  const s = joinRead(state, f);
   paintScene(ctx, F, b, joinScene(f, state, b.clock || 0));
-  if (!s.p && !s.n) foot(ctx, f, F, 'The left pan is empty', C.dust);
-  else if (!s.whole) foot(ctx, f, F, 'Helium-4 is 2 protons and 2 neutrons', C.dust);
-  else {
-    say(ctx, 'Joining: a gamma ray leaves', F.x(2.2), F.y(f.size.h - 6.4), F.size(2.0, 7), { color: C.text, weight: 600, maxW: F.len(f.size.w - 4.4) });
-    foot(ctx, f, F, 'Parting: one must come back in', C.text);
-  }
 }
 registerFixture('njoin', { paint: paintJoin, live: () => true, dress3d: (f, state, c) => sceneDress(f, state, c, (fx, st, t) => joinScene(fx, st, t)) });
 
@@ -453,13 +442,13 @@ export function nbrRead(state, f) {
   const mean = nuc.touch.reduce((q, l) => q + l.length, 0) / nuc.A;
   return { name: pick.name, Z, A: pick.A, nuc, mean };
 }
-const nbrGeom = f => { const W = { x0: 2, y0: 6, x1: f.size.w - 2, y1: f.size.h - 16 }; return { W, cx: (W.x0 + W.x1) / 2, cy: (W.y0 + W.y1) / 2, fit: Math.min(W.x1 - W.x0, W.y1 - W.y0) / 2 - 1.2 }; };
+const nbrGeom = (f, stand = false) => { const W = { x0: 2, y0: 2.2, x1: f.size.w - 2, y1: f.size.h - 10 }; const { cy, R } = bodyIn(W.y0 + 4, W.y1 - 0.8, ((W.x1 - W.x0) / 2 - 1.2) * (stand ? 0.76 : 1), stand); return { W, cx: (W.x0 + W.x1) / 2 - (stand ? 1.5 : 0), cy, fit: R }; };
 function nbrLit(r, t) { const order = litOrder(r.nuc); return order[Math.floor(t / LIT_STEP) % order.length]; }
 
-export function nbrScene(f, state, t) {
+export function nbrScene(f, state, t, mem = {}) {
   const r = nbrRead(state, f);
   if (!r) return [];
-  const G = nbrGeom(f);
+  const G = nbrGeom(f, Boolean(mem.stand));
   return nucleusShapes(r.nuc, { cx: G.cx, cy: G.cy, fit: G.fit, t, lit: nbrLit(r, t) });
 }
 function paintNbr(ctx, f, state, b) {
@@ -468,16 +457,14 @@ function paintNbr(ctx, f, state, b) {
   title(ctx, f, F, b);
   box(ctx, F, G.W.x0, G.W.y0, G.W.x1 - G.W.x0, G.W.y1 - G.W.y0, C.win, '#2e2a26');
   const r = nbrRead(state, f);
-  if (!r) { say(ctx, 'Tap a point on the curve', F.x(f.size.w / 2), F.y(G.cy), F.size(1.9, 7), { align: 'center', color: C.dim, maxW: F.len(f.size.w - 6) }); return; }
+  if (!r) return;
   const t = b.clock || 0;
-  paintScene(ctx, F, b, nbrScene(f, state, t));
+  paintScene(ctx, F, b, nbrScene(f, state, t, { stand: Boolean(b.bodies) }));
   const lit = nbrLit(r, t);
-  const y0 = G.W.y1 + 2.4;
-  say(ctx, `${nameOf(r.Z)[0].toUpperCase()}${nameOf(r.Z).slice(1)}-${r.A}, drawn shrunk`, F.x(2.2), F.y(y0), F.size(1.7, 6.2), { color: C.dust, maxW: F.len(f.size.w - 4) });
-  say(ctx, `Lit one touches ${r.nuc.touch[lit].length} of at most 12`, F.x(2.2), F.y(y0 + 2.8), F.size(1.8, 6.5), { color: C.amber, weight: 600, maxW: F.len(f.size.w - 4) });
-  say(ctx, `Touching, on average: ${r.mean.toFixed(1)}`, F.x(2.2), F.y(y0 + 5.6), F.size(1.8, 6.5), { color: C.text, weight: 600, maxW: F.len(f.size.w - 4) });
-  foot(ctx, f, F, r.Z > 1 ? `Each proton is pushed by ${r.Z - 1} other${r.Z - 1 === 1 ? '' : 's'}` : 'One proton: nothing pushes it', C.text);
+  say(ctx, `${nameOf(r.Z)[0].toUpperCase()}${nameOf(r.Z).slice(1)}-${r.A}`, F.x(3.2), F.y(4.8), F.size(2.1, 8), { color: C.text, weight: 700 });
+  say(ctx, `Lit one touches ${r.nuc.touch[lit].length}`, F.x(2.2), F.y(f.size.h - 7), F.size(1.9, 7), { color: C.text, weight: 600, maxW: F.len(f.size.w - 4) });
+  foot(ctx, f, F, `Average: ${r.mean.toFixed(1)}`, C.text);
 }
-registerFixture('nnbr', { paint: paintNbr, live: () => true, dress3d: (f, state, c) => sceneDress(f, state, c, (fx, st, t) => nbrScene(fx, st, t), { caps: { ball: 250 } }) });
+registerFixture('nnbr', { paint: paintNbr, live: () => true, dress3d: (f, state, c) => sceneDress(f, state, c, (fx, st, t, mem) => nbrScene(fx, st, t, mem), { caps: { ball: 250 } }) });
 
 export { commas };

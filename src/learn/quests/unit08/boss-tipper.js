@@ -99,8 +99,8 @@ const conc = v => v.toFixed(2);
    LAYOUT HELPERS (copied from the benches the phases come from)
    ------------------------------------------------------------------ */
 
-const TV_AT = { x: 62, y: 22 };
-const cardAt = i => ({ x: 18 + i * 28, y: 58 });
+const TV_AT = { x: 61, y: 24 };
+const cardAt = i => ({ x: 24 + i * 37, y: 60 });
 const p3Vessel = testVessel('tv', TV_AT, { system: 'butane', q: true, noRun: true });
 
 /* ------------------------------------------------------------------
@@ -117,10 +117,10 @@ export const STAGES = [
     widget,
     table: pansTable({
       fixtures: [
-        ...P1_PANS.map((p, i) => pickable(panFixture(p.id, { x: 24 + i * 50, y: 46 }, { kf: p.kf, kr: p.kr, b0: 0, seed: p.seed, start: P1_RUN, title: p.title, aName: 'Butane', bName: 'Isobutane', window: false, w: 44, h: 40 }), i + 1)),
-        choiceFixture('pick', 'Reached equilibrium', { x: 40, y: 11 }, { options: ['Vessel 1', 'Vessel 2', 'Vessel 3', ' '], start: 4, w: 56, placeholder: 'tap a vessel' })
+        ...P1_PANS.map((p, i) => pickable(panFixture(p.id, { x: 24 + i * 47, y: 49 }, { kf: p.kf, kr: p.kr, b0: 0, seed: p.seed, start: P1_RUN, title: p.title, aName: 'Butane', bName: 'Isobutane', window: false, w: 44, h: 46 }), i + 1)),
+        choiceFixture('pick', 'Reached equilibrium', { x: 46, y: 12 }, { options: ['Vessel 1', 'Vessel 2', 'Vessel 3', ' '], start: 4, w: 68 })
       ]
-    }, { h: 74 }),
+    }, { w: 142, h: 78 }),
     foes: TIPPER_FOE,
     encounter: {
       species: 'the tipper',
@@ -159,8 +159,8 @@ export const STAGES = [
     widget,
     entry: { id: 'k', label: '$K$', unit: '' },
     table: pansTable({
-      fixtures: [ratioVessel('pans', { x: 38, y: 22 }, { system: 'so3', pans: P2_PAN, settled: true, w: 70, titles: ['The vessel at equilibrium'] })]
-    }, { h: 46 }),
+      fixtures: [ratioVessel('pans', { x: 45, y: 31 }, { system: 'so3', pans: P2_PAN, settled: true, w: 84, h: 48, titles: ['Equilibrium'] })]
+    }, { w: 112, h: 60 }),
     foes: TIPPER_FOE,
     encounter: {
       species: 'the tipper',
@@ -200,7 +200,7 @@ export const STAGES = [
       pieces: P3_MIX.map((c, i) => mixCard(c.id, c.label, cardAt(i), 'butane', c.amounts)),
       fixtures: [p3Vessel.fixture],
       zones: { slots: [p3Vessel.seat] }
-    }, { h: 72 }),
+    }, { w: 144, h: 78 }),
     foes: TIPPER_FOE,
     encounter: {
       species: 'the tipper',
@@ -235,10 +235,10 @@ export const STAGES = [
     widget,
     table: pansTable({
       fixtures: [
-        stressVessel('v', { x: 52, y: 30 }, { ...P4, touch: true, answer: { target: 'ans', watch: 'NO2', higher: 1, same: 3, lower: 2 }, dials: { vol: { ...P4_VOL, value: P4_VOL.max } } }),
-        choiceFixture('ans', '$\\ce{NO2}$ amount', { x: 127, y: 40 }, { options: P4_OPTIONS, start: 4, w: 44, plates: [1, 2, 3] })
+        stressVessel('v', { x: 52, y: 31 }, { ...P4, touch: true, answer: { target: 'ans', watch: 'NO2', higher: 1, same: 3, lower: 2 }, dials: { vol: { ...P4_VOL, value: P4_VOL.max } } }),
+        choiceFixture('ans', '$\\ce{NO2}$ amount', { x: 52, y: 70 }, { options: P4_OPTIONS, start: 4, w: 96, plates: [1, 2, 3] })
       ]
-    }),
+    }, { w: 126, h: 78 }),
     foes: TIPPER_FOE,
     encounter: {
       species: 'the tipper',
@@ -276,10 +276,10 @@ export const STAGES = [
     entry: { id: 'hi', label: '$\\ce{HI}$ at equilibrium', unit: 'M' },
     table: pansTable({
       fixtures: [
-        barsFixture('bars', { x: 42, y: 28 }, { species: iceColumns(HI.species, P5_START), K: HI.K, max: 1.5, title: 'Vessel', w: 62, h: 42 }),
-        plaqueFixture('plate', 'Vessel', { x: 116, y: 40 }, ['$\\ce{H2 + I2 <=> 2 HI}$', `$K = ${HI.K}$ at ${HI.T} K`, `start: ${conc(P5_START['H₂'])} M $\\ce{H2}$, ${conc(P5_START['I₂'])} M $\\ce{I2}$`], { w: 62 })
+        barsFixture('bars', { x: 52, y: 25 }, { species: iceColumns(HI.species, P5_START), K: HI.K, max: 1.5, title: 'Vessel', w: 100, h: 46 }),
+        plaqueFixture('plate', 'Vessel', { x: 52, y: 62 }, ['$\\ce{H2 + I2 <=> 2 HI}$', `$K = ${HI.K}$ at ${HI.T} K`, `start: ${conc(P5_START['H₂'])} M $\\ce{H2}$, ${conc(P5_START['I₂'])} M $\\ce{I2}$`], { w: 100, h: 20 })
       ]
-    }),
+    }, { w: 126, h: 76 }),
     foes: TIPPER_FOE,
     encounter: {
       species: 'the tipper',

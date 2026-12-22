@@ -124,13 +124,13 @@ export const STAGES = [
     table: (() => {
       const d = rack(S1_METALS, { x: 49, y: 33 });
       return cellTable({
-        pieces: strips(S1_METALS, { x: 20, y: 76 }, 36, { row: true, caption: false }),
+        pieces: strips(S1_METALS, { x: 19, y: 76 }, 30, { row: true, caption: false }),
         fixtures: [
           tapBeakers(d.fixture, S1_METALS.length),
-          readout(selectorFixture('pick', 'Answer', { x: 140, y: 36 }, { options: [...S1_METALS.map(solutionOf), ' '], start: 4, w: 54, list: true }))
+          readout(selectorFixture('pick', 'Answer', { x: 134, y: 20 }, { options: [...S1_METALS.map(solutionOf), ' '], start: 4, w: 66, list: true }))
         ],
         zones: { slots: d.slots }
-      }, { w: 176, h: 92 });
+      }, { w: 170, h: 96 });
     })(),
     hints: [
       'Look at each strip after dipping it in the three solutions to see which beaker coats the others.',
@@ -173,15 +173,15 @@ export const STAGES = [
     prompt: 'What is the order of these metals from the one that loses electrons most easily to least?',
     widget,
     table: (() => {
-      const d = rack(S2_METALS, { x: 64, y: 33 });
+      const d = rack(S2_METALS, { x: 64, y: 31 });
       return cellTable({
-        pieces: strips(S2_METALS, { x: 19, y: 71 }, 30, { row: true }),
+        pieces: strips(S2_METALS, { x: 34, y: 67 }, 36, { row: true, caption: false }),
         fixtures: [d.fixture],
         zones: {
           slots: d.slots,
-          rail: { at: { x: 88, y: 108 }, size: { w: 150, h: 12 }, first: 'Loses most readily', last: 'Loses least readily', items: [], start: [], slots: 4 }
+          rail: { at: { x: 98, y: 86 }, size: { w: 188, h: 12 }, first: 'Loses most readily', last: 'Loses least readily', items: [], start: [], slots: 4 }
         }
-      }, { w: 200, h: 122 });
+      }, { w: 196, h: 98 });
     })(),
     hints: [
       'Look at the marks kept on each beaker after dipping the four strips.',
@@ -222,15 +222,13 @@ export const STAGES = [
     widget,
     table: cellTable({
       pieces: [
-        tag('st1', 'Zinc strip in copper solution: coated with copper', { x: 40, y: 14 }),
-        tag('st2', 'Copper strip in zinc solution: ?', { x: 112, y: 14 }),
-        note('coat', GUESS.coat, { x: 30, y: 34 }),
-        note('clean', GUESS.clean, { x: 80, y: 34 }),
-        note('dissolve', GUESS.dissolve, { x: 30, y: 54 }),
-        note('swap', GUESS.swap, { x: 80, y: 54 })
+        note('coat', GUESS.coat, { x: 26, y: 10 }),
+        note('clean', GUESS.clean, { x: 76, y: 10 }),
+        note('dissolve', GUESS.dissolve, { x: 26, y: 29 }),
+        note('swap', GUESS.swap, { x: 76, y: 29 })
       ],
-      zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 132, y: 44 }, size: { w: 46, h: 16 } }] }
-    }, { w: 160, h: 66 }),
+      zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 132, y: 20 }, size: { w: 46, h: 16 } }] }
+    }, { w: 160, h: 106 }),
     hints: [
       'Look at the two beaker setups on the bench.',
       'Think about which metal gave electrons to the other in the first beaker.',
@@ -259,15 +257,15 @@ export const STAGES = [
     get prompt() { return guessLine('What happens when the copper strip sits in the zinc solution?', recall(QUEST_KEY)); },
     widget,
     table: (() => {
-      const d = rack(S4_METALS, { x: 34, y: 33 });
+      const d = rack(S4_METALS, { x: 35, y: 32 });
       return cellTable({
-        pieces: strips(S4_METALS, { x: 82, y: 18 }, 22),
+        pieces: strips(S4_METALS, { x: 20, y: 74 }, 30, { row: true, caption: false }),
         fixtures: [
           d.fixture,
-          selectorFixture('pick', 'What happens', { x: 122, y: 36 }, { options: [GUESS.coat, GUESS.clean, GUESS.dissolve, GUESS.swap, ' '], start: 5, w: 52, list: true })
+          selectorFixture('pick', 'What happens', { x: 112, y: 21 }, { options: [GUESS.coat, GUESS.clean, GUESS.dissolve, GUESS.swap, ' '], start: 5, w: 78, list: true })
         ],
         zones: { slots: d.slots }
-      }, { w: 150, h: 68 });
+      }, { w: 156, h: 92 });
     })(),
     hints: [
       'Look closely at the copper strip in the zinc solution after dipping it.',
@@ -302,18 +300,18 @@ export const STAGES = [
     prompt: 'Where does hydrogen ($\\ce{H2}$) fall among these five metals, from the one that loses electrons most easily to least?',
     widget,
     table: (() => {
-      const d = rack(['acid', 'zn', 'fe', 'cu', 'ag'], { x: 79, y: 33 });
+      const d = rack(['acid', 'zn', 'fe', 'cu', 'ag'], { x: 79, y: 31 });
       return cellTable({
         pieces: [
-          ...strips(S5_METALS, { x: 18, y: 72 }, 34, { row: true, caption: false }),
-          hydrogenPiece('r-h', { x: 177, y: 72 })
+          ...strips(S5_METALS, { x: 18, y: 69 }, 31, { row: true, caption: false }),
+          hydrogenPiece('r-h', { x: 176, y: 69 })
         ],
         fixtures: [d.fixture],
         zones: {
           slots: d.slots,
-          rail: { at: { x: 88, y: 114 }, size: { w: 150, h: 12 }, first: 'Loses most readily', last: 'Loses least readily', items: [], start: [], slots: 6 }
+          rail: { at: { x: 96, y: 92 }, size: { w: 180, h: 12 }, first: 'Loses most readily', last: 'Loses least readily', items: [], start: [], slots: 6 }
         }
-      }, { w: 192, h: 128 });
+      }, { w: 194, h: 134 });
     })(),
     hints: [
       'Look at which strips form gas bubbles in the acid beaker and which get coated in the metal-ion beakers.',
@@ -357,10 +355,10 @@ export const STAGES = [
     prompt: 'Which iron nails stay free of rust when wired to their partner metal?',
     widget,
     table: (() => {
-      const n = nailsFixture('nails', { x: 64, y: 31 }, { partners: S6_PARTNERS });
+      const n = nailsFixture('nails', { x: 65, y: 30 }, { partners: S6_PARTNERS });
       return cellTable({
         fixtures: [n]
-      }, { w: 132, h: 66 });
+      }, { w: 220, h: 122 });
     })(),
     hints: [
       'Look at each iron nail after leaving them for a week to see which ones stay free of blue spots.',
@@ -403,18 +401,18 @@ export const STAGES = [
     prompt: 'Where does metal X fall among zinc, iron, lead and copper?',
     widget,
     table: (() => {
-      const d = rack(S7_KNOWN, { x: 64, y: 33 });
+      const d = rack(S7_KNOWN, { x: 64, y: 31 });
       return cellTable({
         pieces: [
-          stripPiece('s-x', S7_X, { x: 148, y: 22 }, { sealed: true }),
+          stripPiece('s-x', S7_X, { x: 164, y: 70 }, { sealed: true }),
           ...S7_KNOWN.map((m, i) => stripPiece(`s-${m}`, m, { x: 30 + i * 36, y: 70 }, { caption: null }))
         ],
         fixtures: [d.fixture],
         zones: {
           slots: d.slots,
-          rail: { at: { x: 88, y: 92 }, size: { w: 150, h: 12 }, first: 'Loses most readily', last: 'Loses least readily', items: S7_KNOWN.map(m => `s-${m}`), start: S7_KNOWN.map(m => `s-${m}`), slots: 5 }
+          rail: { at: { x: 100, y: 92 }, size: { w: 188, h: 12 }, first: 'Loses most readily', last: 'Loses least readily', items: S7_KNOWN.map(m => `s-${m}`), start: S7_KNOWN.map(m => `s-${m}`), slots: 5 }
         }
-      }, { w: 176, h: 108 });
+      }, { w: 202, h: 106 });
     })(),
     hints: [
       'Look at which solutions coat strip X and which leave it clean.',
@@ -453,12 +451,12 @@ export const STAGES = [
     prompt: 'Which metal removes copper(II) ions from solution but leaves iron(II) ions alone?',
     widget,
     table: (() => {
-      const d = rack(S8_STRIPS.map(() => 'mix'), { x: 64, y: 33 });
+      const d = rack(S8_STRIPS.map(() => 'mix'), { x: 64, y: 32 });
       return cellTable({
-        pieces: strips(S8_STRIPS, { x: 19, y: 71 }, 30, { row: true, caption: false }),
+        pieces: strips(S8_STRIPS, { x: 20, y: 76 }, 30, { row: true, caption: false }),
         fixtures: [d.fixture],
-        zones: { slots: [...d.slots, { id: 'answer', label: 'Answer', at: { x: 64, y: 96 }, size: { w: 30, h: 12 } }] }
-      }, { w: 176, h: 112 });
+        zones: { slots: [...d.slots, { id: 'answer', label: 'Answer', at: { x: 161, y: 76 }, size: { w: 46, h: 14 } }] }
+      }, { w: 196, h: 102 });
     })(),
     hints: [
       'Look at both the coating on each strip and which ion dots disappear from its beaker.',
@@ -488,8 +486,11 @@ export const STAGES = [
 
 /** Every stage gets its mechanism view (3D at 3D On, flat otherwise); predict stages get a lead-in. */
 attachScenes(STAGES, {
-  compact: [6], inside: [1, 4, 7], demos: { 2: 'zn-in-cu' },
-  own: { 5: { sitesKey: 'nails', dials: Object.fromEntries(S6_PARTNERS.map((m, i) => [`n${i}`, { min: 0, max: 1, step: 1, value: 0, label: `Nail ${i + 1}` }])) } }
+  skip: [0, 1, 3, 4, 6, 7], demos: { 2: 'zn-in-cu' },
+  own: {
+    2: { rect: { x: 80, y: 72, w: 154, h: 60 } },
+    5: { rect: { x: 110, y: 90, w: 214, h: 54 }, sitesKey: 'nails', dials: Object.fromEntries(S6_PARTNERS.map((m, i) => [`n${i}`, { min: 0, max: 1, step: 1, value: 0, label: `Nail ${i + 1}` }])) }
+  }
 });
 
 export const DEBRIEF = {
@@ -547,11 +548,11 @@ export const CHECKS = { S1_METALS, S1_ANSWER, S2_METALS, S2_WANT, S4_METALS, S5_
 
 /* The why-pass (`docs/teaching-pass/brinewire-why-audit.md`): the particle-scale cause of each stage, played beside the bench. */
 attachCloseUps(STAGES, {
-  0: () => faceFixture('close', ORIGIN, { of: 'dip' }),
-  1: () => faceFixture('close', ORIGIN, { of: 'dip' }),
-  3: () => faceFixture('close', ORIGIN, { of: 'dip' }),
-  4: () => faceFixture('close', ORIGIN, { of: 'dip' }),
-  5: () => pairFixture('close', ORIGIN, { of: 'nails', title: 'Close-up: a nail and its partner' }),
-  6: () => faceFixture('close', ORIGIN, { of: 'dip' }),
-  7: () => faceFixture('close', ORIGIN, { of: 'dip' })
+  0: () => faceFixture('close', { x: 134, y: 66 }, { of: 'dip', w: 66, h: 50 }),
+  1: () => faceFixture('close', { x: 161, y: 31 }, { of: 'dip', w: 66, h: 60 }),
+  3: () => faceFixture('close', { x: 112, y: 63 }, { of: 'dip', w: 78, h: 44 }),
+  4: () => faceFixture('close', { x: 96, y: 117 }, { of: 'dip', w: 180, h: 24 }),
+  5: () => pairFixture('close', { x: 174, y: 30 }, { of: 'nails', w: 86, h: 56, title: 'Close-up: a nail and its partner' }),
+  6: () => faceFixture('close', { x: 164, y: 32 }, { of: 'dip', w: 68, h: 60 }),
+  7: () => faceFixture('close', { x: 161, y: 32 }, { of: 'dip', w: 64, h: 60 })
 });

@@ -77,7 +77,9 @@ function parseChem(src) {
     const ch = s[i];
     if (ch === '^' || ch === '_') {
       const isSup = ch === '^';
-      const g = readGroup(s, i + 1);
+      // mhchem reads an unbraced charge whole: `SO4^2-` is SO₄²⁻.
+      const bare = isSup ? /^([0-9]*[+-])/.exec(s.slice(i + 1)) : null;
+      const g = bare ? { content: bare[1], next: i + 1 + bare[1].length } : readGroup(s, i + 1);
       const subNodes = [{ type: 'text', text: g.content.replace(/-/g, '−'), italic: false }];
       const prev = nodes[nodes.length - 1];
       if (prev && prev.type === 'script') {
@@ -92,7 +94,7 @@ function parseChem(src) {
       continue;
     }
     // Trailing + or - after an element/paren/digit (not surrounded by spaces) is an ionic charge
-    if ((ch === '+' || ch === '-') && prevWasAtomOrClose && (i + 1 >= s.length || /[\s,.;:)\]]/.test(s[i + 1]))) {
+    if ((ch === '+' || ch === '-') && prevWasAtomOrClose && (i + 1 >= s.length || /[\s,.;:)\](]/.test(s[i + 1]))) {
       const charge = ch === '-' ? '−' : '+';
       const prev = nodes[nodes.length - 1];
       const supNodes = [{ type: 'text', text: charge, italic: false }];
@@ -106,24 +108,11 @@ function parseChem(src) {
       prevWasAtomOrClose = false;
       continue;
     }
-    // Digits immediately after an element letter or closing paren/bracket are subscripts,
-    // UNLESS followed immediately by + or - (which makes them a charge like 2+ or 3-).
+    // Digits immediately after an element letter or closing paren/bracket are subscripts, as in mhchem (the DOM's renderer): a sign
+    // after them is a charge of one, so `NH4+` is NH₄⁺ and `NO3-` is NO₃⁻. A larger charge is written with a caret: `Fe^{2+}`, `SO4^2-`.
     if (/[0-9]/.test(ch) && prevWasAtomOrClose) {
       let j = i;
       while (j < s.length && /[0-9]/.test(s[j])) j++;
-      if (j < s.length && (s[j] === '+' || s[j] === '-') && (j + 1 >= s.length || /[\s,.;:)\]]/.test(s[j + 1]))) {
-        const charge = s.slice(i, j) + (s[j] === '-' ? '−' : '+');
-        const prev = nodes[nodes.length - 1];
-        const supNodes = [{ type: 'text', text: charge, italic: false }];
-        if (prev && prev.type === 'script') prev.sup = supNodes;
-        else if (prev) {
-          nodes.pop();
-          nodes.push({ type: 'script', base: prev, sup: supNodes, sub: null });
-        }
-        i = j + 1;
-        prevWasAtomOrClose = false;
-        continue;
-      }
       const digits = s.slice(i, j);
       const prev = nodes[nodes.length - 1];
       const subNodes = [{ type: 'text', text: digits, italic: false }];

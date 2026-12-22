@@ -166,14 +166,15 @@ const WATER = '#6f8fb0';
 /** A text label that faces the camera (a proxy container's name). */
 function nameSprite(text, own, width) {
   if (typeof document === 'undefined') return null;
+  const W = 320, H = 112;
   const cv = document.createElement('canvas');
-  const x = sharpCanvas(cv, 320, 112);
+  const x = sharpCanvas(cv, W, H);
   if (!x) return null;
-  x.fillStyle = 'rgba(16,14,11,0.94)'; x.fillRect(8, 8, cv.width - 16, cv.height - 16);
-  x.strokeStyle = '#d8a24a'; x.lineWidth = 6; x.strokeRect(8, 8, cv.width - 16, cv.height - 16);
+  x.fillStyle = 'rgba(16,14,11,0.94)'; x.fillRect(8, 8, W - 16, H - 16);
+  x.strokeStyle = '#d8a24a'; x.lineWidth = 6; x.strokeRect(8, 8, W - 16, H - 16);
   x.font = `700 ${text.length > 10 ? 40 : 52}px Quantico, "JetBrains Mono", monospace`;
   x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#f5f0e6';
-  x.fillText(text, cv.width / 2, cv.height / 2 + 2, cv.width - 30);
+  x.fillText(text, W / 2, H / 2 + 2, W - 30);
   const tex = own(new THREE.CanvasTexture(cv));
   tex.anisotropy = TEXT_ANISO;
   tex.colorSpace = THREE.SRGBColorSpace;

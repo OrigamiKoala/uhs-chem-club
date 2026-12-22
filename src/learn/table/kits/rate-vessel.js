@@ -6,6 +6,7 @@
 import { PLATE_COLORS } from '../../engine/plates.js';
 import { planKineticsRun, planTwoStepRun, planInitialRate } from '../../engine/ratedata.js';
 import { registerFixture, shapesOff } from './rate-registry.js';
+import { printsTitle } from '../layout.js';
 import { say, frameOf, ceText } from './matter-draw.js';
 import { simFor, simTally, simStart, simStep, SIM, INK } from './rate-sim.js';
 
@@ -255,12 +256,13 @@ function runKvessel(state, fid) {
 function vesselGeom(f) {
   const p = f.props;
   const visDials = Object.keys(f.dials || {}).filter(d => !(p.hidden || []).includes(d)).length;
-  const topY = (visDials === 0 ? 7.6 : visDials === 1 ? 17.4 : 8.2 + (visDials - 1) * 8.2 + 8.8) + (p.changeDial || p.twoStepDial ? 9.4 : 0);
+  const hasHead = printsTitle(f, { own: true }) || Boolean(p.equation);
+  const topY = (visDials === 0 ? (hasHead ? 7.6 : 6.0) : visDials === 1 ? 17.4 : 8.2 + (visDials - 1) * 8.2 + 8.8) + (p.changeDial || p.twoStepDial ? (hasHead ? 9.4 : 6.4) : 0);
   const bottomPad = f.noRun ? 5.0 : 8.6;
   const winX = 2.5;
   // The feed bench has no curve (its window follows the dials, not a run): the window takes the whole width.
   const winW = p.concDials ? f.size.w - 5 : Math.min(18.5, f.size.w * 0.27);
-  const countH = keyRows(p) * 2.4 + (p.showCounts ? 4.8 : 0) + (p.catalystCount > 0 ? 2.4 : 0) + (p.tally ? tallyLineCount(p) * 2.4 : 0);
+  const countH = (p.showCounts ? 4.8 : 0) + (p.catalystCount > 0 ? 2.4 : 0) + (p.tally ? tallyLineCount(p) * 2.4 : 0);
   const winH = Math.max(8, f.size.h - topY - bottomPad - countH);
   const gx = winX + winW + 6.2;
   const gy = topY + 0.4;
@@ -275,7 +277,9 @@ function paintKvessel(ctx, f, state, b) {
   const { topY, winX, winW, winH, gx, gy, gw, gh } = vesselGeom(f);
 
   // Title & equation
-  say(ctx, p.title, F.x(2), F.y(2.6), F.size(2.3, 5.8), { color: TEXT, weight: 700, maxW: F.len(f.size.w * 0.56) });
+  if (printsTitle(f, { own: true })) {
+    say(ctx, p.title, F.x(2), F.y(2.6), F.size(2.3, 5.8), { color: TEXT, weight: 700, maxW: F.len(f.size.w * 0.56) });
+  }
   if (p.equation) {
     say(ctx, ceText(p.equation), F.x(f.size.w - 2), F.y(2.6), F.size(2.1, 5.4), { align: 'right', color: AMBER, weight: 700, maxW: F.len(f.size.w * 0.44) });
   }
@@ -327,18 +331,6 @@ function paintKvessel(ctx, f, state, b) {
   if (p.catalystCount > 0) {
     const n = sim.s.parts.filter(q => q.kind === 'CAT').length;
     say(ctx, `Catalyst: ${n}`, F.x(winX), F.y(countY), cSize, { color: CAT_COL, weight: 700, maxW: cMaxW });
-    countY += 2.4;
-  }
-  // At 3D On the pre-equilibrium particles stand up as their own molecules (`rate-vessels.js`), so the colour key is left off.
-  const key = b.bodies && sim.spec.kind === 'preeq' ? [] : keyOf(sim.spec, p);
-  const perRow = p.concDials ? key.length : 2;
-  for (let r = 0; r < key.length; r += perRow) {
-    key.slice(r, r + perRow).forEach(([ink, label], c) => {
-      const kx = winX + c * (winW + 1) / perRow;
-      ctx.fillStyle = ink;
-      ctx.fillRect(F.x(kx), F.y(countY - 1.5), F.len(1.4), F.len(1.4));
-      say(ctx, ceText(label), F.x(kx + 2.0), F.y(countY), cSize, { color: TEXT, maxW: F.len((winW + 1) / perRow - 2.2) });
-    });
     countY += 2.4;
   }
   if (p.tally) {
@@ -421,7 +413,6 @@ function paintKvessel(ctx, f, state, b) {
     ctx.stroke();
     ctx.setLineDash([]);
     ctx.lineWidth = 1;
-    say(ctx, 'dashed = baseline', F.x(gx + gw - 1), F.y(gy + 1.8), F.size(1.5, 4.2), { align: 'right', color: '#c2cedc' });
   }
 
   // Active curve up to curIdx
@@ -483,7 +474,6 @@ function paintKvessel(ctx, f, state, b) {
       ctx.stroke();
       ctx.setLineDash([]);
       ctx.lineWidth = 1;
-      say(ctx, 'not measured', F.x(toX((p.tMax + p.extendTo) / 2)), F.y(gy + gh - 2.2), F.size(1.45, 4.0), { align: 'center', color: DIM });
     }
 
     // Half-life markers with fraction labels
@@ -527,8 +517,6 @@ function paintKvessel(ctx, f, state, b) {
         say(ctx, mp.label, F.x(mx + (mp.dx ?? 1.4)), F.y(my + (mp.dy ?? -1.8)), F.size(1.9, 5.0), { align: mp.align || 'left', color: AMBER, weight: 700 });
       });
     }
-  } else {
-    say(ctx, `Press "${f.runLabel || 'Run'}"`, F.x(gx + gw / 2), F.y(gy + gh / 2), F.size(2.1, 5.4), { align: 'center', color: TEXT });
   }
 
   // Optional large readout strip in top-right of graph
@@ -549,7 +537,9 @@ function changeRow(f) {
   const x0 = 2.5; const x1 = f.size.w - 2.5; const gap = 1.2;
   const n = opts.length;
   const cw = (x1 - x0 - gap * (n - 1)) / n;
-  return opts.map((label, i) => ({ label, value: step ? i + 1 : i + 2, dial: step ? 'stepSpeed' : 'change', x0: x0 + i * (cw + gap), x1: x0 + i * (cw + gap) + cw, y0: 4.6, y1: 9.4 }));
+  const hasHead = printsTitle(f, { own: true }) || Boolean(p.equation);
+  const y0 = hasHead ? 4.6 : 1.8;
+  return opts.map((label, i) => ({ label, value: step ? i + 1 : i + 2, dial: step ? 'stepSpeed' : 'change', x0: x0 + i * (cw + gap), x1: x0 + i * (cw + gap) + cw, y0, y1: y0 + 4.8 }));
 }
 
 function kvesselTapZones(f) {
@@ -613,38 +603,20 @@ function paintSim(W, F, sim, x0, y0) {
   }
 }
 
-/** A key under the window, for vessels whose particles are not the two named by the curve's own legend. */
-function keyOf(spec, p) {
-  const L = p.speciesLabels || {};
-  if (spec.kind === 'feed') {
-    const joins = spec.slowRule !== 'self';
-    return [...Object.keys(spec.counts).map(sp => [INK[`F${sp}`], sp]), ...(joins ? [[INK.I, 'Joined']] : []), [INK.FP, 'Product']];
-  }
-  if (spec.kind === 'preeq') return [[INK.A, L.a || 'A'], [INK.I, L.i || 'I'], [INK.O, L.o || 'O'], [INK.B, L.b || 'P']];
-  return [];
-}
-function keyRows(p) {
-  if (p.concDials) return 1;
-  if (p.twoStep && p.twoStep.mode !== 'seq') return 2;
-  return 0;
-}
-
 const TALLY_LABEL = { surface: 'Hits on solid', pair: 'A meets A', hit: 'Collisions', cat: 'Catalyst contacts' };
 
 function tallyLineCount(p) {
-  return p.concDials ? 1 : p.rule === 'self' ? 2 : 3;
+  return p.concDials ? 1 : p.rule === 'self' ? 1 : 2;
 }
 
 /** The tally under the window: what the motion did over the last few seconds. */
-function tallyLines(spec, t, now) {
+function tallyLines(spec, t) {
   if (spec.kind === 'feed') {
-    // Until the window has run a full span since the last dial change, say how long it has been counting.
-    const span = now < SIM.FEED_TALLY ? `first ${Math.max(1, Math.ceil(now))} s` : `last ${SIM.FEED_TALLY} s`;
-    return [{ text: `Reactions in the ${span}: ${t.react}` }];
+    return [{ text: `Reactions: ${t.react}` }];
   }
-  if (spec.rule === 'self') return [{ text: `Reactions: ${t.react}` }, { text: `in the last ${SIM.TALLY} s`, dim: true }];
+  if (spec.rule === 'self') return [{ text: `Reactions: ${t.react}` }];
   const n = spec.rule === 'surface' ? t.solid : spec.rule === 'pair' ? t.meet : t.hit + t.meet;
-  return [{ text: `${TALLY_LABEL[spec.rule] || 'Collisions'}: ${n}` }, { text: `Reactions: ${t.react}` }, { text: `in the last ${SIM.TALLY} s`, dim: true }];
+  return [{ text: `${TALLY_LABEL[spec.rule] || 'Collisions'}: ${n}` }, { text: `Reactions: ${t.react}` }];
 }
 
 /**
@@ -685,11 +657,12 @@ function paintRateLead(ctx, f, state, b) {
   const W = b.bodies ? shapesOff(ctx) : ctx;
   const F = frameOf(b);
   const p = f.props;
-  if (p.title) say(ctx, p.title, F.x(2), F.y(2.6), F.size(2.2, 5.6), { color: TEXT, weight: 700 });
+  const showT = printsTitle(f, { own: true });
+  if (showT) say(ctx, p.title, F.x(2), F.y(2.6), F.size(2.2, 5.6), { color: TEXT, weight: 700 });
 
   const gx = 5;
   // At 3D On the particle box stands up as a glass tank, whose top edge rises toward the title: the box starts lower to leave room.
-  const gy = p.scene === 'collide' ? 9.0 : 6.0;
+  const gy = p.scene === 'collide' ? (showT ? 9.0 : 5.5) : (showT ? 6.0 : 3.2);
   const gw = f.size.w - 10;
   const gh = f.size.h - gy - 4.5;
   const phase = (b.clock * 0.42) % 1;
@@ -814,7 +787,7 @@ function paintChoice(ctx, f, state, b) {
   const text = (f.props.options[i] ?? '').trim();
   const sz = F.size(2.6, 6.4);
   say(ctx, f.label, F.x(2), F.y(3), F.size(2.2, 5.8), { color: DIM, maxW: F.len(f.size.w - 4) });
-  if (!f.props.plates) say(ctx, text || 'tap a vessel or here', F.x(2), F.y(f.size.h - 2.6), sz, { color: text ? AMBER : DIM, weight: 700, maxW: F.len(f.size.w - 4) });
+  if (!f.props.plates && text) say(ctx, text, F.x(2), F.y(f.size.h - 2.6), sz, { color: AMBER, weight: 700, maxW: F.len(f.size.w - 4) });
   if (f.props.plates) {
     const n = f.props.plates.length;
     const cw = f.size.w / n;

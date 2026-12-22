@@ -74,9 +74,11 @@ function installSprite(material, geometry) {
   material.setupVertex = pointsSetupVertex;
   if (material.vertexColors && geometry.getAttribute('color')) {
     const c = geometry.getAttribute('color');
+    // With a map, `materialColor` is already colour times texture, a vec4; without one it is the bare colour, a vec3.
+    const base = material.map ? materialColor : vec4(materialColor, 1.0);
     material.colorNode = c.itemSize === 4
-      ? vec4(materialColor, 1.0).mul(pointAttribute('color', 'vec4'))
-      : vec4(materialColor.mul(pointAttribute('color', 'vec3')), 1.0);
+      ? base.mul(pointAttribute('color', 'vec4'))
+      : base.mul(vec4(pointAttribute('color', 'vec3'), 1.0));
   }
 }
 

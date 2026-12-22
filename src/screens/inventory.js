@@ -87,8 +87,7 @@ export function renderInventory(container) {
         ${inventory.length === 0 ? `
           ${emptyState({
             title: 'No items',
-            body: 'Complete stages to earn items.',
-            action: '<a href="#/quest" class="btn-primary" style="text-decoration: none;">Stages</a>'
+            body: 'Side quests pay in items. None is open yet.'
           })}
         ` : `
           <div class="m-grid-1 inv-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.25rem;">

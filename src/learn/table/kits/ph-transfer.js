@@ -43,10 +43,18 @@ function coreEl(label) {
   return f.replace(/^H[₀-₉0-9]*/, '').replace(/[⁺⁻+-]+$/, '') || f;
 }
 
-/** Where a molecule's own transferable H⁺ starts (bonded on its outer-upper shoulder). */
-const ownProtonOffset = i => (i === 0 ? { dx: -BOND * 0.86, dy: -BOND * 0.62 } : { dx: BOND * 0.86, dy: -BOND * 0.62 });
-/** Where an incoming H⁺ snaps onto molecule `i` (bonded on its inner-lower shoulder, clear of its own proton's grab radius). */
-const takeOffset = i => (i === 0 ? { dx: BOND * 0.92, dy: BOND * 0.52 } : { dx: -BOND * 0.92, dy: BOND * 0.52 });
+/* Where things sit on each particle, in degrees (0 = toward +x, 90 = toward the player), for the left particle; the right one is its mirror.
+   Nothing sits straight behind a core (between about -60° and -120°), where the core would hide it at 3D On. The particle's own proton is
+   on its outer side, the seat for an incoming proton on its inner side, and its other hydrogens on the near side between them. */
+const OWN_DEG = 168;
+const TAKE_DEG = 18;
+const OTHER_DEG = { 0: [], 1: [95], 2: [62, 122], 3: [55, 105, -40] };
+const mirror = (i, deg) => (i === 0 ? deg : 180 - deg);
+const at = (deg, d = BOND) => ({ dx: Math.cos((deg * Math.PI) / 180) * d, dy: Math.sin((deg * Math.PI) / 180) * d });
+/** Where a molecule's own transferable H⁺ starts. */
+const ownProtonOffset = i => at(mirror(i, OWN_DEG));
+/** Where an incoming H⁺ snaps onto molecule `i`. */
+const takeOffset = i => at(mirror(i, TAKE_DEG));
 
 /** Where each proton is: `moves` = [{ from, to }] for protons sitting in a particle's seat, and which particles gave and took. */
 export function transferRead(state, fid) {
@@ -74,11 +82,12 @@ function drawMol(ctx, F, m, i, state, clock, fromRead, demoU, f) {
   const x = cx + wb.wx * 0.5; const y = CORE_Y + wb.wy * 0.5;
   ball(ctx, F.x(x), F.y(y), F.len(R), changed ? m.ink2 : m.ink, coreEl(m.label));
   const n = Math.max(0, m.hs - (m.gives ? 1 : 0));
-  for (let k = 0; k < n; k++) {
-    const a = ((35 + (n === 1 ? 55 : (110 * k) / (n - 1))) * Math.PI) / 180;
+  const others = OTHER_DEG[n] || Array.from({ length: n }, (_, k) => 40 + (100 * k) / Math.max(1, n - 1));
+  others.forEach((deg, k) => {
+    const o = at(mirror(i, deg));
     const w2 = wobble(i * 7 + k + 1, clock);
-    ball(ctx, F.x(x + Math.cos(a) * BOND + w2.wx * 0.35), F.y(y + Math.sin(a) * BOND + w2.wy * 0.35), F.len(HR), HYD_INK, 'H');
-  }
+    ball(ctx, F.x(x + o.dx + w2.wx * 0.35), F.y(y + o.dy + w2.wy * 0.35), F.len(HR), HYD_INK, 'H');
+  });
   const name = f.props?.keepNames ? m.label : (gave ? m.lost : took ? m.gained : (demoU != null && demoU >= 1 && m.key === fromRead.demoFrom) ? m.lost : (demoU != null && demoU >= 1 && m.key === fromRead.demoTo) ? m.gained : m.label);
   put(ctx, ionText(name), F.x(cx), F.y(38), F.size(2.9, 7.2), { color: changed ? AMBER : TEXT, weight: 700, maxW: F.len(COL - 2) });
 }
@@ -203,7 +212,7 @@ registerPiece('phproton', {
  * The bench for a stage. Returns `{ fixture, slots, pieces, size }`: add the slots to `zones.slots` and the pieces to `pieces`.
  * `mols`: [{ key, label, ink, ink2, hs, gives, lost, gained }]; `goal`: { from, to }.
  */
-export function transferParts(id, at, { mols, goal, title = 'Proton bench', keepNames = true }) {
+export function transferParts(id, at, { mols, goal, title = 'Proton bench', keepNames = false }) {
   const W = mols.length * COL + 8;
   const x0 = at.x - W / 2; const y0 = at.y - H / 2;
   const slots = mols.map((m, i) => {

@@ -1744,6 +1744,7 @@
   align-items: center;
   justify-content: center;
   text-align: center;
+  white-space: nowrap;
   font-size: var(--fs-label);
   padding: 5px 8px;
   min-height: 30px;
@@ -2293,6 +2294,11 @@
   align-items: center !important;
   gap: 0.75rem !important;
 }
+
+/* The answer column is narrow: a stage that asks for a number gets its field on a line of its own, above the keys. */
+.learn-quest-2d .lq-actions:has(.lq-entry) { flex-wrap: wrap !important; }
+.learn-quest-2d .lq-actions .lq-entry { flex: 1 0 100%; margin-right: 0; }
+.learn-quest-2d .lq-actions .lq-entry-input { flex: 1 1 auto; min-width: 0; }
 
 .learn-quest-2d .lq-actions .lq-commit {
   flex: 1 1 auto !important;
@@ -3974,7 +3980,7 @@ body.bench-deployed .modal-container.modal-fullscreen-practice .modal-card {
 .lq-mathx-step + .lq-mathx-step { border-top: 1px solid var(--plate-400, var(--plate-500)); }
 .lq-mathx-step.is-new { opacity: 1; }
 .lq-mathx-eq { max-width: 100%; overflow-x: auto; color: var(--text-bright); }
-.lq-mathx-eq .katex-display { margin: 0.15em 0; }
+.lq-mathx-eq .katex-display { margin: 0; padding: 0.35em 0 0.25em; }
 .lq-mathx-say { margin: 0 0 0.15rem; font-size: var(--fs-small); line-height: 1.4; color: var(--text-primary); }
 .lq-mathx-keys { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; padding: 0.4rem 0.7rem; border-top: 1px solid var(--plate-500); }
 .lq-mathx-count { font-family: var(--font-mono); font-size: var(--fs-small); color: var(--text-muted); }
@@ -4077,10 +4083,13 @@ body.bench-deployed .modal-container.modal-fullscreen-practice .modal-card {
 
 .boss-hud-foot {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
+  gap: 4px 14px;
   margin-top: 5px;
 }
+.boss-hud-label { font-size: var(--fs-label); letter-spacing: 0.08em; color: var(--text-muted); margin-right: 6px; }
 .boss-hud-hp {
   font-size: var(--fs-label);
   letter-spacing: 0.1em;
@@ -4746,10 +4755,12 @@ body.bench-deployed .modal-container.modal-fullscreen-practice .modal-card {
   -webkit-backdrop-filter: none !important;
 }
 .lq-tstrip .lq-lamp {
+  flex: 0 0 auto;
   min-width: 22px;
   height: 22px;
   min-height: 22px;
   padding: 0 3px;
+  white-space: nowrap;
   font-size: var(--fs-label);
   display: flex !important;
   align-items: center !important;
@@ -4853,6 +4864,15 @@ body.bench-leaning .boss-hud {
   transform: none;
   width: min(260px, calc(100vw - 24px));
 }
+/* The narrow plate stacks its two rows (phases left, rig integrity), each label left and its marks right, so neither runs off the edge. */
+body.bench-deployed .boss-hud-foot,
+body.bench-leaning .boss-hud-foot { flex-direction: column; align-items: stretch; }
+body.bench-deployed .boss-hud-foot > span,
+body.bench-leaning .boss-hud-foot > span,
+body.bench-deployed .boss-hud-lamps,
+body.bench-leaning .boss-hud-lamps { display: flex; width: 100%; align-items: center; }
+body.bench-deployed .boss-hud-label,
+body.bench-leaning .boss-hud-label { margin-right: auto; }
 body.bench-deployed .boss-hud.hit,
 body.bench-leaning .boss-hud.hit {
   animation-name: boss-rig-kick;

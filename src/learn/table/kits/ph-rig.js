@@ -60,7 +60,8 @@ registerFixture('phrig', { paint: paintRig });
  * its columns share their pitch (`pitch`) and its left column (`lw`) holds the places.
  */
 export function rigParts(id, at, { cols, top = 2, bottom = 2, pitch = 35, lw = null, h = 28, title = 'Expression board' } = {}) {
-  const left = lw ?? Math.max(top, bottom) * TILE_PITCH + 3;
+  // A gap after the last place, so a raised card never stands over the first column's words at 3D On.
+  const left = lw ?? Math.max(top, bottom) * TILE_PITCH + 6;
   const w = Math.round((left + cols.length * pitch + 1.5) * 10) / 10;
   const x0 = at.x - w / 2; const y0 = at.y - h / 2;
   const lineY = h / 2 + 2.5;

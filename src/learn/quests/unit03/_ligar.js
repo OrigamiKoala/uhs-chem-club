@@ -30,11 +30,18 @@ const ROW = { 2: [24, 64], 3: [17, 50, 83], 4: [16, 42, 68, 94] };
  * @param {{title:string, body:string}} o.reward
  */
 export function predictStage({ key, title, prompt, cards, preview = null, hints, reward, briefing = null }) {
-  void preview;
   const is3d = cards.some(c => c[3]);
   const slot = slotFor(cards.length);
   const xs = ROW[cards.length];
   const bounds = cards.length === 2 ? { w: 88, h: 54 } : { w: 100, h: 60 };
+  const pieces = cards.map(([id, wording, lines, model3d], i) => {
+    const card = guessCard(id, wording, lines, { x: xs[i], y: 14 });
+    if (model3d) card.props = { ...card.props, model3d };
+    return card;
+  });
+  if (preview && !is3d) {
+    pieces.push(previewBox('preview', preview, { x: bounds.w / 2, y: bounds.h / 2 }));
+  }
   return {
     title,
     ...(briefing ? { briefing } : {}),
@@ -46,11 +53,7 @@ export function predictStage({ key, title, prompt, cards, preview = null, hints,
     table: bondsTable({
       bounds,
       layout: 'as-drawn',
-      pieces: cards.map(([id, wording, lines, model3d], i) => {
-        const card = guessCard(id, wording, lines, { x: xs[i], y: 14 });
-        if (model3d) card.props = { ...card.props, model3d };
-        return card;
-      }),
+      pieces,
       zones: { slots: [slot] }
     }),
     hints,

@@ -34,7 +34,7 @@ export const ION_R = 1.05;
 /** Where the lens lies inside a spectrometer `f` (units from its corner), or null when it has none. */
 export function lensBox(f, stripX1) {
   if (!f.props.lens) return null;
-  const h = Math.max(8, Math.min(14, f.size.h - 34));
+  const h = Math.max(8, Math.min(22, f.size.h - 32));
   return { x: 1.6, y: 5.6, w: stripX1 - 1.6, h };
 }
 
@@ -102,9 +102,6 @@ export function paintLens(ctx, F, b, box, scene, hasSample) {
   const solid = b.bodies || b.scope === '3d-live';
   ctx.fillStyle = C.win; ctx.fillRect(F.x(box.x), F.y(box.y), F.len(box.w), F.len(box.h));
   ctx.strokeStyle = C.steel; ctx.strokeRect(Math.round(F.x(box.x)) + 0.5, Math.round(F.y(box.y)) + 0.5, Math.round(F.len(box.w)), Math.round(F.len(box.h)));
-  // Its name on the title's row, at its right end, so the window holds only particles.
-  say(ctx, 'The sample, magnified', F.x(box.x + box.w), F.y(3.2), F.size(1.7, 6), { align: 'right', color: C.dust, maxW: F.len(box.w * 0.42) });
-  if (!hasSample) say(ctx, 'No sample', F.x(box.x + box.w / 2), F.y(box.y + box.h / 2), F.size(1.8, 6), { align: 'center', color: C.dim });
   if (!hasSample || solid) return;
   ctx.save(); ctx.beginPath(); ctx.rect(F.x(box.x), F.y(box.y), F.len(box.w), F.len(box.h)); ctx.clip();
   for (const p of scene.photons) wave(ctx, F, p);

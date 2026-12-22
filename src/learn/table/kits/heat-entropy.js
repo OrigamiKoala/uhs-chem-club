@@ -72,8 +72,8 @@ export const AMP = 0.24;
 export const FREEZE_GRID = Object.freeze({ cols: 6, rows: 4 });
 export function freezeLayout(f) {
   const h = f.size.h;
-  const x0 = 4; const x1 = Math.round(f.size.w * 0.52); const y0 = TOP + 2; const y1 = h - 5;
-  const pitch = Math.min((x1 - x0) / FREEZE_GRID.cols, (y1 - y0) / FREEZE_GRID.rows);
+  const x0 = 5; const x1 = Math.round(f.size.w * 0.66); const y0 = TOP + 7; const y1 = h - 4;
+  const pitch = Math.min((x1 - x0) / FREEZE_GRID.cols, (y1 - y0) / FREEZE_GRID.rows, 5.6);
   return { x0, y0, x1, y1, pitch, site: (c, r) => ({ x: x0 + (c + 0.5) * pitch, y: y0 + (r + 0.5) * pitch }) };
 }
 
@@ -144,7 +144,6 @@ export function paintSpread(ctx, f, state, b) {
     });
     ctx.stroke();
   }
-  say(ctx, 'Motion slowed so it can be followed.', F.x(R.x1), F.y(f.size.h - 2.4), F.size(1.45, 5.2), { color: DIM, align: 'right', maxW: F.len(f.size.w - 6) });
 }
 
 export function paintFreeze(ctx, f, state, b) {
@@ -174,15 +173,9 @@ export function paintFreeze(ctx, f, state, b) {
       ctx.beginPath(); ctx.arc(F.x(s.x + d[0] * amp), F.y(s.y + d[1] * amp), F.len(L.pitch * 0.17), 0, Math.PI * 2); ctx.fill();
     }
   }
-  const wx = L.x1 + 4;
+  const wx = L.x1 + 3;
   const ww = f.size.w - wx - 3;
-  say(ctx, `${Math.round(shownT)} K`, F.x(wx), F.y(TOP + 3), F.size(3.2, 8), { color: AMBER, weight: 700 });
-  const words = T === 0
-    ? ['EVERY ATOM AT REST', 'ON ITS OWN SITE']
-    : ['EACH ATOM SHAKES', 'ABOUT ITS OWN SITE;', 'RING: HOW FAR IT GOES'];
-  words.forEach((w, k) => say(ctx, w, F.x(wx), F.y(TOP + 9 + k * 3.6), F.size(1.6, 5.4), { color: DUST, maxW: F.len(ww) }));
-  say(ctx, 'Drawn still at 0 K: a real crystal keeps a tiny', F.x(wx), F.y(f.size.h - 6.4), F.size(1.35, 5), { color: DIM, maxW: F.len(ww) });
-  say(ctx, 'zero-point quiver, in its one lowest state.', F.x(wx), F.y(f.size.h - 3.6), F.size(1.35, 5), { color: DIM, maxW: F.len(ww) });
+  say(ctx, `${Math.round(shownT)} K`, F.x(wx + ww / 2), F.y((L.y0 + L.y1) / 2), F.size(4.0, 9), { color: AMBER, weight: 700, align: 'center', maxW: F.len(ww) });
 }
 
 /* ------------------------------------------------------------------ fixtures */

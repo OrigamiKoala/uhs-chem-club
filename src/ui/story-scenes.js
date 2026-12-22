@@ -30,13 +30,9 @@ import { BRINEWIRE_Q5_SCENES } from './story-scenes-brinewire-q5.js';
 import { BRINEWIRE_BOSS_SCENES } from './story-scenes-brinewire-boss.js';
 import { QUICKLIGHT_SCENES } from './story-scenes-quicklight.js';
 import { LODESTONE_SCENES } from './story-scenes-lodestone.js';
-import { THORNMERE_SCENES } from './story-scenes-thornmere.js';
 import { CINDERHALO_SCENES } from './story-scenes-cinderhalo.js';
 import { VERDIGRIS_Q4Q5_SCENES } from './story-scenes-verdigris-q4q5.js';
-import { VERDIGRIS_TITRATE_SCENES } from './story-scenes-verdigris-titrate.js';
 import { VERDIGRIS_Q1Q2_SCENES } from './story-scenes-verdigris-q1q2.js';
-import { VERDIGRIS_BUFFER_SCENES } from './story-scenes-verdigris-buffer.js';
-import { VERDIGRIS_CAPACITY_SCENES } from './story-scenes-verdigris-capacity.js';
 import { VERDIGRIS_BOSS_SCENES } from './story-scenes-verdigris-boss.js';
 import { FINALE_SCENES } from './story-scenes-finales.js';
 import {
@@ -1351,13 +1347,9 @@ export const SCENES = {
   ...legacy(BRINEWIRE_BOSS_SCENES),
   ...legacy(QUICKLIGHT_SCENES),
   ...legacy(LODESTONE_SCENES),
-  ...legacy(THORNMERE_SCENES),
   ...legacy(CINDERHALO_SCENES),
   ...legacy(VERDIGRIS_Q4Q5_SCENES),
-  ...legacy(VERDIGRIS_TITRATE_SCENES),
   ...legacy(VERDIGRIS_Q1Q2_SCENES),
-  ...legacy(VERDIGRIS_BUFFER_SCENES),
-  ...legacy(VERDIGRIS_CAPACITY_SCENES),
   ...legacy(VERDIGRIS_BOSS_SCENES),
   // The boss finales and two benches redrawn on the kit; they replace the same ids above.
   ...FINALE_SCENES

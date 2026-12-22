@@ -12,19 +12,16 @@ note and the code disagree, the code wins and this file should be fixed.
 `tryVoyage`; leaving a quest calls `disposeLearnQuest()`). `session.js` (token, guest mode, player, XP, flags, learn
 state; the only XP curve: 45·(N−1)², cap level 12). `guest.js` (intercepts calls in guest mode, mocks account routes locally from localStorage without Sheet traffic). `api.js` thin POST wrapper. `sync.js` +
 `shared/statemerge.js`. `ui/` (`layout.js` `pageHeader` — every screen builds its header from it;
-`modal.js`, `toast.js`, `transmission.js`, `cinematic.js`, `galaxy-map.js`). `story/` (`quest1.js` single
-source for Quest 1 narrative, `saga.js`, `lore.js`, `story-modal.js`). `screens/` one render function per
+`modal.js`, `toast.js`, `transmission.js`, `cinematic.js`, `galaxy-map.js`). `story/` (`saga.js`, `lore.js`, `story-modal.js`). `screens/` one render function per
 route. `three/` persistent WebGL stage (`stage.js`; modes `ship|world|quest`), ship, worlds, voyage.
-`quest3d/` Charge Gardens chamber. `fallback2d/` DOM-only Tier 1. `learn/` the Learn track.
+`fallback2d/` DOM-only Tier 1. `learn/` the Learn track.
 
-**Quest 1 data:** `src/quest3d/evaluator.js` owns copy and answers (`STAGE_CONFIGS` geometry/anchors/
-tolerance/reaction; `STAGE_COPY` shape/prompt/3 hints/scans/`concept`/`chem`). Bundled configs are
-authoritative; backend `scene_config` is transport only. Grading is local at 0 ms; the server call is
-fire-and-forget. `concept` (controls; `conceptTiming:'intro'` only on stages 1 and 11) vs `chem`
-(chemistry after the solve; physical intuition, no college jargon). Loop = scan → compare → commit;
-`diagnoseMiss` names the physics for all wrong pairings. Reactions must be chemically honest (valence,
-face-on approach, backside displacement ≥160°, H transfer ≥140°); `verify:geometry` and `verify:quest`
-enforce it, including that the scanner never lies and no withheld vocabulary appears.
+**The chamber (`src/learn/chamber/`, 2026-12-21).** Thornmere's sites and `#/demo` are played in it. A stage names its molecules in SMILES;
+`chem.js` works out hydrogens, lone pairs, formal charges and what an arrow does to the bonds, `shape.js` relaxes a 3D shape, `scene.js`
+stands molecules against each other, `grade.js` compares answers through the molecule's symmetry. One `eye.js` projection serves the 3D view
+(`view3d.js`), the 3D Off painter (`view2d.js`) and touch (`touch.js`), so what is drawn is what is graded. `chamber.js` runs the stages;
+`stations.js` cuts a site into sections worked at stations (`s1-basics@3`). A new answer form is added with `addKind` and `addPanel`.
+`verify:chamber` plays every stage by touch; `verify:sites` opens, saves and reopens a site through the game's own pages.
 
 **API proxy (`api/[...route].js`):** scrypt derivation, rate limits, salt cache, 60 s public cache, and
 `localDevHandler` (full in-memory mock when `APPS_SCRIPT_URL` unset; `localTotalXp` must match
@@ -42,7 +39,7 @@ orbitals, trends), Ligar (bonding), Bellows (gases), Ember Reach, Mirrowen, Kett
 Brinewire, Quicklight, Lodestone, Thornmere, Cinder Halo. Built: Tallow (6 benches + `boss-hopper`),
 Lanternfall (10 + `boss-eater`), Ligar (9 + `boss-warden`), Bellows (6 + `boss-compressor`), Ember Reach
 (7 + `boss-crucible`), Kettle (`q1-recipe` + `boss-golem`; no walkable world, so at T4 its bench builds its
-own room); later worlds are listed in `PRODUCT.md` (Thornmere, organic chemistry, 6 benches + `boss-carapace`, on the thorn kit; Cinder Halo, nuclear chemistry, 6 benches + `boss-core`, on the nuke kit). Tallow, Lanternfall, Ligar, Bellows and Ember Reach are walkable at T4 (`learn/worlds3d.js`). **Every built world is open from the start**; inside a world quest N opens
+own room); later worlds are listed in `PRODUCT.md` (Thornmere, organic chemistry, is being rebuilt as seven chamber sites; Cinder Halo, nuclear chemistry, 6 benches + `boss-core`, on the nuke kit). Tallow, Lanternfall, Ligar, Bellows and Ember Reach are walkable at T4 (`learn/worlds3d.js`). **Every built world is open from the start**; inside a world quest N opens
 when N−1 is complete; charted (unbuilt) quests don't hold anything shut. World `status` is derived (`live`
 iff a quest has a module). Plans: `docs/archive/2026-11-26/plans/learn-track.md`, `learn-quests.md`, `docs/archive/2026-12-09/plans/world-plans.md`, and per-world records.
 `docs/archive/2026-11-06/passes/bench-integration.md` (benches fold into each world's equipment, Ligar gets a mine) is complete across all five walkable worlds: P0 (shared groundwork), P1 (Tallow re-laid, six hosts), P2/P3 (Ligar: four surface hosts, two hills, a mine of five chambers), P4 (Lanternfall: nine hosts in an aurora expedition's camp), P5 (Bellows: six hosts on the plant, the ring gantries gone), P6 (Ember Reach: seven hosts in the geothermal field, the shelters gone), and P7/T7 (records and retirement of all legacy 3D instruments). `docs/archive/2026-11-06/passes/bench-tabletop.md` is complete: every quest across all units is an open tabletop (drag, snap, pour, arrange, predict-then-test, T4 field fetches) graded on what is on the table, leaning in over the plate in 3D.
@@ -298,7 +295,7 @@ iff a quest has a module). Plans: `docs/archive/2026-11-26/plans/learn-track.md`
   under, lifted into an expansion loop over the lane north) to a railed rim over a lava lake. The Crucible is
   fought in front of the loop (`BOSS_ARENA_SPOTS` = the JSON's `arena`). Round props are never turned as a
   group (`SELF_TURNED`); the lava lake (`M.magma`) is the one emissive surface that is not a lamp.
-- **Gating of copy:** the guide modal (`quest-guide.js`, `QUEST_GUIDE`/`getQuestScience`) is archived in `archive/retired-2026-10-22/` and nothing reads it; don't duplicate its copy into prompts. Erebus quests are out of scope until Learn work is finished.
+- **Gating of copy:** the guide modal (`quest-guide.js`, `QUEST_GUIDE`/`getQuestScience`) is archived in `archive/retired-2026-10-22/` and nothing reads it; don't duplicate its copy into prompts.
 
 **Mirrowen's kit and benches (2026-10-30; spec and build record `docs/archive/2026-11-26/plans/mirrowen-world.md`, audit `docs/archive/2026-12-13/mirrowen-audit.md`).** The matter kit (`table/kits/matter.js`) extends the heat kit (`...HEAT_KIT`, so the cup, plaque, marker, selector, phase box, rail and the note, tag, stmt, num, chip, shift cards are the heat kit's) and adds the molecule card `mol` and the probe in `matter-draw.js`; every other instrument is registered by its bench's own file through `matter-registry.js` (`registerFixture(kind, {paint, run, dress3d, settle})`, `registerPiece(kind, {kind, paint, faceKey, piece3d, printed})`): `matter-window.js` (press and tank, window, balance, jars, molecule boxes: q1), `matter-vapour.js` (flask, surface plate, equal boxes, jar: q3), `matter-tester.js` (solid tester, solids: q4), `matter-curve.js` (heating curve, cooler, phase map: q5), `matter-flask.js` (the flask bench and `sample` card: q6), `matter-strip.js` (strip, filter, still, boiler, plan: q7). Data is `engine/matterdata.js` (the CRC enthalpies of vaporization, hydration enthalpies, Antoine fits, water's phase data, the chromatography model) and one `matterdata-<name>.js` per bench. `q2-grip` stages and `boss-undertow` are the only places the probe is used; the boss phases rebuild a bench's table with a new case. `table3d.js` gives Mirrowen's mat (skin `unit06`) more of its own light (0.62 against 0.34), because its hosts stand in a cold grey light. Traps: a card prints one row per line of text (name, mass, reading); a tray's `cellH` must be a card tall and the table taller where it is not (`bounds: { w: 150, h: 72 }`); a rail beside a tall fixture lies a label below it; add an epsilon before `toFixed` on a value ending in 5; `LEAKS` in `tools/lib/mirrowen/<quest>.mjs` are 1-based and apply to every refusal, and a tray label quoted in a refusal is not a leak. Both the chromatography strip and the still are simulations and say so on the bench.
 
@@ -581,10 +578,16 @@ Cards that do anything else on the bench (go in an instrument, get tested, compl
   `terrain.js` draws the ground on a grid with a vertex row on every step line, leaves a hole over every roofed volume (a vertex on a hole's rim takes the land's height), and builds the masonry
   (terrace walls, kerbs, the stair's walls, the pans' bunds, every room's floor, walls and roof by `shell`) as `phys: 'ground'` meshes merged by material per 40 m square. A room's roof top is the
   pans' floor above it; the two weir houses (`gable`, `mono`) stand up through the pans. `stations.js` furnishes one room per bench (`host-plan.js` derives the plate from the room, facing west);
-  `plant.js` holds the beam pumps (one over room 6's shaft, its rod working the barrel in the room), the spring house and lade, the stair's lamps, the brine falls, the drying floor's heaps and the far
-  country. Cover: every room and passage is a box (`sky` 0.3 and 0.45 kept), the sun comes in through each door's first 2.5 m (`openings`). The Tipper is fought on the drying floor
+  `plant.js` holds the beam pumps (one over room 6's shaft, its rod working the barrel in the room), the spring house and lade, the stair's lamps, the brine falls and the far
+  country. Cover: every room and passage is a box (`sky` 0.3 and 0.45 kept), a weir house's stopping at its eaves with a narrower one in the roof space, the sun comes in through each door's first 2.5 m (`openings`). The Tipper is fought on the drying floor
   (`BOSS_ARENA_SPOTS['boss-tipper']`). Traps met: a fixture placed from the room's middle (the pump shaft) landed over the plate, which also stands across the middle; a pan test in plan view counted
   the rooms under the pans as brine; a low sun cannot come down a roof shaft (it lands 17 m away), so rooms take their sun through the door.
+  **The grand works (2026-12-21, `docs/plans/teeter-grand-works.md`):** art only, no change to the walk. `teeter/assembly.js` (`Assembly`) merges a structure's parts to one mesh per material per square and keeps
+  each part's box for the overlap check; `cell` of 1000 or more is one square (a cell line through the origin split small things in four), and `ground` drops parts wholly under the drawn hill. Files: `aqueduct.js`,
+  `thornworks.js` (the graduation tower, its overshot wheel), `incline.js` (viaduct, winding house, salt barn, two cars that pass), `mills.js` (`MILLS` in the plan; each stands on a pier cut out of the pans),
+  `cascade.js` (flowstone pools in the gully behind the shelf), `dressing.js` (portals, buttresses, salt, tiled weir roofs), `valley.js` (the horizon), `fittings.js` (each room's own back-wall piece). Drawn ground
+  is `land + relief`: anything set on the hill uses both. Brine takes its colour from `ripeness` (vertex colours; `onMap` lets the pixel bake draw it). **The Avalon's berth:** nothing with a collider in x 70 to 88,
+  z -19 to 28, or `solveLanding` parks the ship elsewhere. `verify:teeter` holds the berth, that every part is held up from the ground, and that no cover box reaches a house's tiles (that drew them black).
 - **Verdigris** (`unit09`, `three/verdigris.js` + `verdigris/`, `tools/gen-verdigris-layout.mjs`, `tools/verify-verdigris.mjs`; site rebuilt 2026-11-16, `docs/archive/2026-11-26/plans/verdigris-world.md` section 8): A DROWNED
   FORT IN A REED SWAMP. `verdigris/fort-plan.js` (pure data on `lib/workings.js`) declares the walk as volumes and the doorways as LINKED PAIRS (`link(a, b, ...)`): two linked volumes must share a wall and
   the opening is the span they share, so a declaration that does not meet fails `problems()`. Kinds: `deck` (open: the landing stage, every plank run and junction, the ramps up to tower doors, the bridge,
@@ -860,20 +863,19 @@ thirteen after it (`unit02`–`unit14`), 84 in all, each world with one side tas
   twice on a world. Across worlds: unique member ids, names and task ids, one task per world; no XP calls; every body 1.5–2.0 m, binding
   every clip it plays with its ankles on the ground through a walk.
 
-## Quest 1 — Charge Gardens of Erebus (20 stages, 650 XP; 715 with bonuses)
+## Erebus
 
-Arrows from red giver to blue receiver; stages 1–7 one arrow, 8–10 three molecules, 11–20 two ordered
-arrows. Briefing modal auto-shows only on stages 1, 5, 8, 11 (`AUTO_MODAL_STAGES`). Touch: `touch-action:
-none`, single-pointer drags. `playReaction` never strands the player. Concept cards appear after solve.
-Epilogue (`QUEST1_EPILOGUE`) is duplicated in `Quests.gs`, the proxy and `quest.js`.
+The Charge Gardens quest was archived on 2026-12-21 (`archive/2026-12-21/README.md`). Its world, baked light, pixel map, briefing
+and cutscene stay in the code for a future side quest; no route leads there. `#/quest` goes to `#/contracts`. The server and the proxy still
+hold Quest 1's stage data and XP, so players keep what they earned.
 
 ## Player journey
 
-`#/` landing (with "Continue as Guest") → `#/demo` (stage 1, no account) → `#/register` or `#/login` ("Continue as Guest" for local-only play) → `#/onboarding` (a player with a guild slot
-never sees the picker) → `#/bridge` → `#/quest`, `#/leaderboard`, `#/inventory`, `#/quarters`,
+`#/` landing (with "Continue as Guest") → `#/demo` (two stages, no account) → `#/register` or `#/login` ("Continue as Guest" for local-only play) → `#/onboarding` (a player with a guild slot
+never sees the picker) → `#/bridge` → `#/leaderboard`, `#/inventory`, `#/quarters`,
 `#/settings`, `#/admin`, `#/learn…`, `#/drills`, `#/casefile`, `#/contracts`, `#/crew/:id`. Nav labels
-match page titles: BRIDGE, STAR MAP, LEARN, STANDINGS, INVENTORY, CREW. Star Map has Story (galaxy chart,
-`ui/galaxy-map.js`, draws only what it's handed) and Contracts tabs. A world's plate and list row carry
+match page titles: BRIDGE, STAR MAP, LEARN, STANDINGS, INVENTORY, CREW. The Star Map is the galaxy chart
+(`ui/galaxy-map.js`, draws only what it's handed) with links to Practice, Briefing, Contracts and the Prologue. A world's plate and list row carry
 one key, `Enter` (no world name, Briefing, Drills, Zoom To or Whole Map; those live inside the world).
 
 ## Progression and story
@@ -976,7 +978,7 @@ Fourth round (2026-11-06): `gestures.js` has a `tap` hit for TAP ZONES (`props.t
 
 ## Cinder Halo notes
 
-- `unit14` (Nuclear Chemistry, 6 benches + `boss-core`, 53 stages) runs on the `nuke` kit (`src/learn/table/kits/nuke*.js`): a registry (`nuke-registry.js`, kinds prefixed `n`), one file per instrument family (`nuke-count.js` counter rig, drums, tissue strip; `nuke-nuc.js` nucleus view; `nuke-chart.js` + `nuke-chart-read.js` chart of nuclides; `nuke-decay.js` decaying sample; `nuke-scale.js` balance, binding-energy curve, chain chamber; `nuke-choice.js` answer list and lead clips) and Thornmere's drawing helpers (`nuke-draw.js` re-exports `thorn-draw.js`). Every number comes from `src/learn/engine/nucdata.js`, held to source values by `tools/lib/cinderhalo/data-checks.mjs`. Every fixture gets `liveDress` at 3D On.
+- `unit14` (Nuclear Chemistry, 6 benches + `boss-core`, 47 stages) runs on the `nuke` kit (`src/learn/table/kits/nuke*.js`): a registry (`nuke-registry.js`, kinds prefixed `n`), one file per instrument family (`nuke-count.js` counter rig, drums, tissue strip; `nuke-nuc.js` nucleus view; `nuke-chart.js` + `nuke-chart-read.js` chart of nuclides; `nuke-decay.js` decaying sample; `nuke-scale.js` balance, binding-energy curve, chain chamber; `nuke-choice.js` answer list and lead clips) and Thornmere's drawing helpers (`nuke-draw.js` re-exports `thorn-draw.js`). Every number comes from `src/learn/engine/nucdata.js`, held to source values by `tools/lib/cinderhalo/data-checks.mjs`. Every fixture gets `liveDress` at 3D On. Rewards play wordless animations from `src/ui/cinderhalo-anims.js` (`reward.model: { type: 'cinderhalo-scene', scene }`), and the Vess debriefs replay the same ones (`src/ui/story-scenes-cinderhalo.js`).
 - Site: `src/three/cinderhalo.js` and `cinderhalo/` (`site-plan.js` is the one declaration: crater floors, cuttings, the min-of-walls height field, wall colliders on every cell touching the walk, the six cells, cover boxes, routes through each dog-leg). Layout from `tools/gen-cinderhalo-layout.mjs`; checks `tools/verify-cinderhalo.mjs` on the shared `tools/lib/world-shape-checks.mjs`; cover from the shared `src/three/lib/cover.js`. Cells face along the axes so their box colliders stay boxes and their cover boxes are exact.
 - Traps: a rig with a shield slot stacks two slots, which need 19 units between centres for the first label; the counter's scatter is seeded by the run number, so two counts of one setting differ and a miss must quote the card's kept count, never a fixed number; `nchartFixture` `columns` mode picks an element and reports its heaviest stable nucleus; a partial `TorusGeometry` reports a bounding box far larger than its arc (use an open cylinder segment); the world's `spawn` is `{ pos, lookAt }` as `stage.js` reads it (Thornmere's JSON holds a bare array).
 
@@ -1083,7 +1085,7 @@ stayed up for up to 10 s.
   worlds, all alike) to a dynamic `import()`. `stage.loadWorld(key)` fetches one (cached promise, retried after a
   failure), and `worldFor(key)` builds only a world whose code has arrived. Without it, `worldFor` returns null and
   starts the fetch. The router waits for it under the loading plate: `_routeNeeds` loads the world for a walkable
-  `#/learn/...` route at 3D On and Erebus for `#/quest` at T4. A voyage starts fetching its destination when the
+  `#/learn/...` route at 3D On. A voyage starts fetching its destination when the
   briefing opens and launches after it arrives (`tryVoyage`). Worlds are never fetched ahead.
 - **Screens load on demand** through `screen()` in `router.js`; `_drawRoute` waits for the module under the plate.
   Exceptions: the star map is in the first script so it never waits, and so is the voyage HUD. A signed-in player's other
@@ -1112,7 +1114,7 @@ stayed up for up to 10 s.
 
 ## The pixel game at 3D Off (2026-12-08)
 
-At 3D Off (tier `T1`) the ship, the star map, every Learn world and the Erebus chamber ring are a top-down pixel game instead of pages and lists. The WebGL stage draws nothing there. Each screen is one low-resolution canvas scaled up by a whole number with `image-rendering: pixelated`; a frame is one `drawImage` of the pre-painted map plus a handful of small sprites and names, drawn at most 60 times a second (30 made walking judder at large scales), and the loop stops when the tab is hidden or the screen is left. `tier.js` sets `body.pixel-mode`, and `src/styles/pixel.css` restyles the rest of the app to match (pixel stars instead of the photo backdrop, Silkscreen headings at `--fs-pixel` / `--fs-pixel-lg`, 2px edges with hard offset shadows, flat bevelled keys). Benches keep their own 2D layout under that restyle.
+At 3D Off (tier `T1`) the ship, the star map and every Learn world are a top-down pixel game instead of pages and lists. The WebGL stage draws nothing there. Each screen is one low-resolution canvas scaled up by a whole number with `image-rendering: pixelated`; a frame is one `drawImage` of the pre-painted map plus a handful of small sprites and names, drawn at most 60 times a second (30 made walking judder at large scales), and the loop stops when the tab is hidden or the screen is left. `tier.js` sets `body.pixel-mode`, and `src/styles/pixel.css` restyles the rest of the app to match (pixel stars instead of the photo backdrop, Silkscreen headings at `--fs-pixel` / `--fs-pixel-lg`, 2px edges with hard offset shadows, flat bevelled keys). Benches keep their own 2D layout under that restyle.
 
 - **Maps are baked from the 3D worlds, not drawn by hand.** `node tools/gen-pixel-maps.mjs [key] [--png]` builds each 3D world headlessly in Node (the same DOM shim as `verify:walk`) and rasterises a top-down cutaway: the highest surface below a cut height (2.3 m on worlds, 1.3 m on the ship), lit from the north-west, coloured from material colours and texture means. The walk mask is the 3D walk's own flood fill from the spawn, so the pixel map is walkable exactly where the 3D world is. The output is `src/pixel/maps/<key>.json`: a 40-colour palette plus run-length cells (worlds 0.5 m per cell, ship 0.25 m) and a hash of every `src/three/` file the place is built from, following its imports (`tools/lib/pixel-source.mjs`). `--png` writes previews to `tools/pixel-previews/` (git-ignored). **Re-bake after changing a world's layout or `world-data/*.json`**; `verify:pixel` fails on a stale hash.
 - **Readable at a glance** (`map-data.js` `paintPixels`, at runtime, so no re-bake): what you can stand on is drawn as clean floor (aboard: titanium plates with a seam every metre), anything that blocks you is darker (darkened further where needed so the floor is at least 1.5 times as bright), wall faces north of the floor are lit and other edges get a dark rim. Names are drawn in the 3 × 5 font: consoles and compartments aboard, short bench names (`Bench 7`, full name in the prompt), pylon numbers, the Avalon on its pad. `font.js` `placeLabels` nudges names up or down so none overlap each other or a console. When something is in reach, the prompt at the bottom names it.

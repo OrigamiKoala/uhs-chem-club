@@ -100,16 +100,13 @@ export const STAGES = [
     widget,
     table: cellTable({
       pieces: [
-        tag('st1', '$\\ce{Zn}$ in $\\ce{ZnSO4}$', { x: 26, y: 14 }),
-        tag('st2', 'joined by a wire', { x: 78, y: 14 }),
-        tag('st3', '$\\ce{Cu}$ in $\\ce{CuSO4}$', { x: 130, y: 14 }),
-        note('steady', GUESS.steady, { x: 30, y: 34 }),
-        note('brief', GUESS.brief, { x: 80, y: 34 }),
-        note('none', GUESS.none, { x: 30, y: 54 }),
-        note('thick', GUESS.thick, { x: 80, y: 54 })
+        note('steady', GUESS.steady, { x: 26, y: 10 }),
+        note('brief', GUESS.brief, { x: 76, y: 10 }),
+        note('none', GUESS.none, { x: 26, y: 29 }),
+        note('thick', GUESS.thick, { x: 76, y: 29 })
       ],
-      zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 132, y: 44 }, size: { w: 46, h: 16 } }] }
-    }, { w: 160, h: 66 }),
+      zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 132, y: 20 }, size: { w: 46, h: 16 } }] }
+    }, { w: 160, h: 106 }),
     hints: [
       'Look at the two beakers and the wire connecting them.',
       'Think about what happens to the electric charge in each beaker as electrons move through the wire.',
@@ -138,13 +135,13 @@ export const STAGES = [
     get prompt() { return guessLine('Which piece between the beakers keeps the current flowing?', recall(QUEST_KEY)); },
     widget,
     table: (() => {
-      const g = galvFixture('rig', { x: 44, y: 46 }, { left: 'zn', right: 'cu', link: 'seat', wire2: true, plot: true });
-      const p = plotFixture('plot', { x: 131, y: 38 }, { rig: 'rig', yMax: 0.6, yTick: 0.2 });
+      const g = galvFixture('rig', { x: 44, y: 44 }, { left: 'zn', right: 'cu', link: 'seat', wire2: true, plot: true });
+      const p = plotFixture('plot', { x: 132, y: 34 }, { rig: 'rig', yMax: 0.6, yTick: 0.2 });
       return cellTable({
-        pieces: [toolPiece('tube', 'tube', { x: 28, y: 100 }), toolPiece('rod', 'rod', { x: 88, y: 100 }), toolPiece('wire', 'wire', { x: 148, y: 100 })],
+        pieces: [toolPiece('tube', 'tube', { x: 18, y: 97 }), toolPiece('rod', 'rod', { x: 46, y: 97 }), toolPiece('wire', 'wire', { x: 74, y: 97 })],
         fixtures: [g.fixture, p],
         zones: { slots: g.slots }
-      }, { w: 176, h: 116 });
+      }, { w: 178, h: 108 });
     })(),
     hints: [
       'Look at the current plot after testing each connector between the beakers.',
@@ -179,7 +176,7 @@ export const STAGES = [
     widget,
     table: (() => {
       const rigs = S3_CELLS.map(([id, l, r, name], i) => galvFixture(id, { x: 31 + i * 61, y: 48 }, { left: l, right: r, compact: true, says: true, title: name }));
-      return cellTable({ fixtures: rigs.map(g => g.fixture) }, { w: 184, h: 100 });
+      return cellTable({ fixtures: rigs.map(g => g.fixture) }, { w: 266, h: 146 });
     })(),
     hints: [
       'Look at the ammeter needle and its LEFT/RIGHT label on each of the three cells.',
@@ -217,11 +214,11 @@ export const STAGES = [
     prompt: 'Which strip is the anode and which is the cathode?',
     widget,
     table: (() => {
-      const g = galvFixture('rig', { x: 44, y: 52 }, { ...S4, link: 'fixed', ammeter: false, windows: 'metal' });
+      const g = galvFixture('rig', { x: 44, y: 50 }, { ...S4, link: 'fixed', ammeter: false, windows: 'metal' });
       return cellTable({
         fixtures: [g.fixture],
         zones: { slots: g.slots }
-      }, { w: 120, h: 104 });
+      }, { w: 188, h: 102 });
     })(),
     hints: [
       'Look at the ion and strip-atom counts under each beaker before and after pressing Run.',
@@ -268,14 +265,14 @@ export const STAGES = [
     prompt: 'Toward which beaker do the negative ions in the salt bridge move?',
     widget,
     table: (() => {
-      const g = galvFixture('rig', { x: 44, y: 54 }, { ...S5, link: 'fixed', ammeter: false, windows: 'full', bridgeWindow: true });
+      const g = galvFixture('rig', { x: 44, y: 53 }, { ...S5, link: 'fixed', ammeter: false, windows: 'full', bridgeWindow: true });
       return cellTable({
         fixtures: [
           g.fixture,
-          hideDials(selectorFixture('pick', 'Negative ions move', { x: 134, y: 50 }, { options: ['Toward the anode beaker', 'Toward the cathode beaker', ' '], start: 3, w: 64, list: true }))
+          hideDials(selectorFixture('pick', 'Negative ions move', { x: 138, y: 15 }, { options: ['Toward the anode beaker', 'Toward the cathode beaker', ' '], start: 3, w: 94, list: true }))
         ],
         zones: { slots: g.slots }
-      }, { w: 176, h: 108 });
+      }, { w: 188, h: 108 });
     })(),
     hints: [
       'Look at the ion counts in each beaker and the moving ions inside the salt bridge.',
@@ -312,16 +309,16 @@ export const STAGES = [
     prompt: 'Which strip gains mass while the cell runs?',
     widget,
     table: (() => {
-      const g = galvFixture('rig', { x: 48, y: 46 }, { left: S6.left, right: S6.right, link: 'fixed', ammeter: false, strips: true, minutes: true });
-      const bal = balanceFixture('bal', { x: 122, y: 46 });
+      const g = galvFixture('rig', { x: 44, y: 45 }, { left: S6.left, right: S6.right, link: 'fixed', ammeter: false, strips: true, minutes: true });
+      const bal = balanceFixture('bal', { x: 111, y: 45 });
       return cellTable({
         pieces: [
-          stripPiece(S6.left, S6.left, { x: 34, y: 98 }, { m0: S6.m0[S6.left] }),
-          stripPiece(S6.right, S6.right, { x: 94, y: 98 }, { m0: S6.m0[S6.right] })
+          stripPiece(S6.left, S6.left, { x: 34, y: 100 }, { m0: S6.m0[S6.left] }),
+          stripPiece(S6.right, S6.right, { x: 94, y: 100 }, { m0: S6.m0[S6.right] })
         ],
         fixtures: [g.fixture, bal.fixture],
         zones: { slots: [...g.slots, bal.slot] }
-      }, { w: 152, h: 112 });
+      }, { w: 206, h: 116 });
     })(),
     hints: [
       'Look at each strip\'s mass on the balance list before and after running the cell.',
@@ -375,12 +372,12 @@ export const STAGES = [
     table: (() => {
       const chips = notationChips('zn', 'cu');
       const order = [4, 0, 6, 2, 5, 1, 3];
-      const at = [[24, 33], [50, 33], [76, 33], [102, 33], [37, 45], [63, 45], [89, 45]];
+      const at = Array.from({ length: 7 }, (_, i) => [15 + i * 20, 36]);
       return cellTable({
         pieces: order.map((k, i) => chip(`k${k}`, chips[k], { x: at[i][0], y: at[i][1] })),
-        fixtures: [plaqueFixture('plate', 'The zinc–copper cell', { x: 74, y: 14 }, ['Zinc strip in $\\ce{Zn^{2+}}$ solution, copper strip in $\\ce{Cu^{2+}}$ solution.', 'Read it from anode to cathode.'], { w: 138 })],
-        zones: { rail: { at: { x: 74, y: 78 }, size: { w: 138, h: 12 }, first: 'Left end', last: 'Right end', items: [], start: [], slots: 7 } }
-      }, { w: 148, h: 92 });
+        fixtures: [plaqueFixture('plate', 'The zinc–copper cell', { x: 75, y: 13 }, ['Zinc strip in $\\ce{Zn^{2+}}$ solution, copper strip in $\\ce{Cu^{2+}}$ solution.', 'Read it from anode to cathode.'], { w: 144 })],
+        zones: { rail: { at: { x: 75, y: 86 }, size: { w: 144, h: 12 }, first: 'Left end', last: 'Right end', items: [], start: [], slots: 7 } }
+      }, { w: 150, h: 98 });
     })(),
     hints: [
       'Look at the cell plaque and the Left end / Right end labels on the rail.',
@@ -414,18 +411,18 @@ export const STAGES = [
     prompt: 'Which strip in the sealed cell is the anode?',
     widget,
     table: (() => {
-      const g = galvFixture('rig', { x: 44, y: 52 }, { left: S8.left, right: S8.right, link: 'fixed', ammeter: true, strips: true, sealed: true, minutes: true });
-      const bal = balanceFixture('bal', { x: 110, y: 52 });
+      const g = galvFixture('rig', { x: 44, y: 50 }, { left: S8.left, right: S8.right, link: 'fixed', ammeter: true, strips: true, sealed: true, minutes: true });
+      const bal = balanceFixture('bal', { x: 110, y: 46 });
       return cellTable({
         pieces: [
-          stripPiece('sa', S8.left, { x: 30, y: 108 }, { label: 'Strip A', sealed: true, m0: S8.m0 }),
-          stripPiece('sb', S8.right, { x: 90, y: 108 }, { label: 'Strip B', sealed: true, m0: S8.m0 }),
-          note('ansA', 'Strip A is the anode', { x: 158, y: 34 }),
-          note('ansB', 'Strip B is the anode', { x: 158, y: 56 })
+          stripPiece('sa', S8.left, { x: 110, y: 98 }, { label: 'Strip A', sealed: true, m0: S8.m0 }),
+          stripPiece('sb', S8.right, { x: 156, y: 98 }, { label: 'Strip B', sealed: true, m0: S8.m0 }),
+          note('ansA', 'Strip A is the anode', { x: 162, y: 20 }),
+          note('ansB', 'Strip B is the anode', { x: 162, y: 42 })
         ],
         fixtures: [g.fixture, bal.fixture],
-        zones: { slots: [...g.slots, bal.slot, { id: 'ans', label: 'Answer', at: { x: 158, y: 82 }, size: { w: 46, h: 16 }, single: true }] }
-      }, { w: 184, h: 122 });
+        zones: { slots: [...g.slots, bal.slot, { id: 'ans', label: 'Answer', at: { x: 162, y: 68 }, size: { w: 46, h: 16 }, single: true }] }
+      }, { w: 188, h: 110 });
     })(),
     hints: [
       'Look at the ammeter needle after running the cell (or check each strip\'s mass on the balance).',
@@ -459,18 +456,22 @@ export const STAGES = [
 
 /** Every stage gets its mechanism view (3D at 3D On, flat otherwise); predict stages get a lead-in. */
 attachScenes(STAGES, {
-  compact: [1, 5], skip: [7], inside: [6], demos: { 0: 'unwired', 6: 'running' },
+  skip: [1, 7], demos: { 0: 'unwired', 6: 'running' },
   own: {
-    3: { sitesKey: 'marks2', dials: { m0: { min: 0, max: 2, step: 1, value: 0, label: 'Left strip' }, m1: { min: 0, max: 2, step: 1, value: 0, label: 'Right strip' } } },
+    0: { rect: { x: 80, y: 72, w: 154, h: 60 } },
+    2: { rect: { x: 93, y: 121, w: 180, h: 44 } },
+    3: { rect: { x: 138, y: 26, w: 94, h: 46 }, sitesKey: 'marks2', dials: { m0: { min: 0, max: 2, step: 1, value: 0, label: 'Left strip' }, m1: { min: 0, max: 2, step: 1, value: 0, label: 'Right strip' } } },
     // the bridge question: the beaker the negative ions move toward, named by its role
     4: {
+      rect: { x: 138, y: 48, w: 94, h: 34 },
       sitesKey: 'sides',
       extra: {
         pickMap: [sides(S5.left, S5.right).left === 'anode' ? 1 : 2, sides(S5.left, S5.right).left === 'anode' ? 2 : 1],
         siteLabels: [sides(S5.left, S5.right).left === 'anode' ? 'Anode' : 'Cathode', sides(S5.left, S5.right).right === 'anode' ? 'Anode' : 'Cathode']
       }
     },
-    5: { sitesKey: 'sides', dials: { p: { min: 0, max: 2, step: 1, value: 0, label: 'Gained mass' } }, extra: { targetDial: 'p', pickMap: [1, 2], siteLabels: [`${METALS[S6.left].symbol} strip`, `${METALS[S6.right].symbol} strip`] } }
+    5: { rect: { x: 170, y: 28, w: 66, h: 48 }, sitesKey: 'sides', dials: { p: { min: 0, max: 2, step: 1, value: 0, label: 'Gained mass' } }, extra: { targetDial: 'p', pickMap: [1, 2], siteLabels: [`${METALS[S6.left].symbol} strip`, `${METALS[S6.right].symbol} strip`] } },
+    6: { rect: { x: 75, y: 60, w: 144, h: 30 } }
   }
 });
 
@@ -527,9 +528,9 @@ export const CHECKS = { S3_CELLS, S4, S5, S6, S8, GUESS, stripMass };
 
 /* The why-pass (`docs/teaching-pass/brinewire-why-audit.md`): the particle-scale cause of each stage, played beside the bench. */
 attachCloseUps(STAGES, {
-  1: () => chargeFixture('close', ORIGIN, { of: 'rig' }),
-  2: () => ladderFixture('close', ORIGIN, { of: ['ra', 'rb', 'rc'], empty: 'Run a cell to see its electrons drop.' }),
-  3: () => pairFixture('close', ORIGIN, { of: 'rig', count: true }),
-  4: () => chargeFixture('close', ORIGIN, { of: 'rig' }),
-  5: () => pairFixture('close', ORIGIN, { of: 'rig', count: true, mass: true })
+  1: () => chargeFixture('close', { x: 132, y: 85 }, { of: 'rig', w: 84, h: 34 }),
+  2: () => ladderFixture('close', { x: 226, y: 71 }, { of: ['ra', 'rb', 'rc'], w: 74, h: 136 }),
+  3: () => pairFixture('close', { x: 138, y: 74 }, { of: 'rig', w: 94, h: 44, count: true }),
+  4: () => chargeFixture('close', { x: 138, y: 85 }, { of: 'rig', w: 94, h: 34 }),
+  5: () => pairFixture('close', { x: 170, y: 82 }, { of: 'rig', w: 66, h: 52, count: true, mass: true })
 });

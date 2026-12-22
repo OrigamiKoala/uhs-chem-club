@@ -53,7 +53,7 @@ siteSets.nails = (state, scene) => {
   return Array.from({ length: n }, (_, i) => {
     const v = val(state, scene.id, `n${i}`);
     const cx = 0.04 + (i + 0.5) * (0.92 / n);
-    return { id: `n${i}`, x: cx - 0.07, y: 0.43, r: 0.028, on: v === 1, label: 'Fe', color: v === 1 ? AMBER : '#6aa3b8', read: v === 1 ? 'protected' : 'tap if clean', ring: v === 1, act: { type: 'cycle', fixture: scene.id, dial: `n${i}`, n: 2 } };
+    return { id: `n${i}`, x: cx - 0.07, y: 0.43, r: 0.028, on: v === 1, label: 'Fe', color: v === 1 ? AMBER : '#6aa3b8', read: v === 1 ? 'protected' : '', ring: v === 1, act: { type: 'cycle', fixture: scene.id, dial: `n${i}`, n: 2 } };
   });
 };
 
@@ -68,7 +68,7 @@ siteSets.sides = (state, scene) => {
   const map = scene.props.pickMap || [1, 2]; const xs = scene.props.siteX || [0.24, 0.76];
   const cur = val(state, sel, dial);
   const labels = scene.props.siteLabels || (xs.length === 2 ? ['Left', 'Right'] : xs.map((_, i) => `#${i + 1}`));
-  return xs.map((x, i) => ({ id: `side${i}`, x, y: 0.43, r: 0.032, on: cur === map[i], label: labels[i] || '', color: AMBER, read: cur === map[i] ? 'chosen' : 'tap', ring: cur === map[i], act: { type: 'pick', fixture: sel, dial, value: map[i] } }));
+  return xs.map((x, i) => ({ id: `side${i}`, x, y: 0.43, r: 0.032, on: cur === map[i], label: labels[i] || '', color: AMBER, read: cur === map[i] ? 'chosen' : '', ring: cur === map[i], act: { type: 'pick', fixture: sel, dial, value: map[i] } }));
 };
 
 /** Two strips, each given its role by tapping "Anode" or "Cathode" beside it (dial 1 = anode, 2 = cathode). */
@@ -89,11 +89,11 @@ siteSets.q1gives = (state, scene) => {
 /** `q1-halves` stage 8: a vessel tapped to mark its reaction as redox. */
 siteSets.q1redox = (state, scene) => [0, 1, 2, 3].map(i => {
   const v = val(state, scene.id, `r${i}`);
-  return { id: `r${i}`, x: 0.125 + i * 0.25, y: 0.43, r: 0.034, on: v === 1, label: 'ABCD'[i], color: AMBER, ring: v === 1, read: v === 1 ? 'redox' : 'tap', act: { type: 'cycle', fixture: scene.id, dial: `r${i}`, n: 2 } };
+  return { id: `r${i}`, x: 0.125 + i * 0.25, y: 0.43, r: 0.034, on: v === 1, label: 'ABCD'[i], color: AMBER, ring: v === 1, read: v === 1 ? 'redox' : '', act: { type: 'cycle', fixture: scene.id, dial: `r${i}`, n: 2 } };
 });
 
 /** `q5-load` stage 2: the two kinds of ion, each tapped while it is still there when the voltmeter reads zero. */
 siteSets.ionsLeft = (state, scene) => [0, 1].map(i => {
   const v = val(state, scene.id, `t${i}`);
-  return { id: `ion${i}`, x: i ? 0.76 : 0.24, y: 0.43, r: 0.034, on: v === 1, label: i ? 'Pb²⁺' : 'Sn²⁺', color: AMBER, ring: v === 1, read: v === 1 ? 'still there' : 'tap if left', act: { type: 'cycle', fixture: scene.id, dial: `t${i}`, n: 2 } };
+  return { id: `ion${i}`, x: i ? 0.76 : 0.24, y: 0.43, r: 0.034, on: v === 1, label: i ? 'Pb²⁺' : 'Sn²⁺', color: AMBER, ring: v === 1, read: v === 1 ? 'still there' : '', act: { type: 'cycle', fixture: scene.id, dial: `t${i}`, n: 2 } };
 });

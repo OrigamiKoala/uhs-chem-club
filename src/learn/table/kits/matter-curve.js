@@ -376,7 +376,7 @@ function paintCooler(ctx, f, state, b) {
   // Positive heat released (kJ): negate trace q so cooling reads cleanly left-to-right from 0 kJ upward.
   const posTrace = r.trace.map(pt => ({ ...pt, q: -pt.q }));
   say(ctx, 'HEAT RELEASED', F.x(3), F.y(27.2), F.size(1.9, 6), { color: DIM, maxW: F.len(36) });
-  say(ctx, r.cooled ? `${round(r.gave, 2).toFixed(2)} kJ` : r.item ? '—' : '', F.x(3), F.y(31.2), F.size(3.2, 8), { color: r.cooled ? AMBER : DUST, weight: 700 });
+  if (r.cooled) say(ctx, `${round(r.gave, 2).toFixed(2)} kJ`, F.x(3), F.y(31.2), F.size(3.2, 8), { color: AMBER, weight: 700 });
   // Small 3D molecule window showing steam condensing into liquid water (or liquid water slowing down as it cools).
   const wx = 3; const wy = 34.8; const ww = 31; const wh = 11.4;
   ctx.fillStyle = '#100f0c'; ctx.fillRect(F.x(wx), F.y(wy), F.len(ww), F.len(wh));
@@ -438,17 +438,14 @@ function paintPhaseMap(ctx, f, state, b) {
     ctx.beginPath(); ctx.arc(m.X(c.T), m.Y(c.P), Math.max(2, F.len(0.5)), 0, Math.PI * 2); ctx.fill();
   }
   // The list at the left: the states the last sweep went through, and between which temperatures.
-  say(ctx, 'LAST SWEEP', F.x(3), F.y(top + 2.2), F.size(1.9, 6), { color: DIM });
-  if (!r.last) {
-    say(ctx, 'none yet', F.x(3), F.y(top + 6.8), F.size(2.2, 6.2), { color: DUST });
-  } else {
+  if (r.last) {
+    say(ctx, 'LAST SWEEP', F.x(3), F.y(top + 2.2), F.size(1.9, 6), { color: DIM });
     r.last.stages.forEach((st, i) => {
       const y = top + 6.8 + i * 6.4;
       say(ctx, st.phase, F.x(3), F.y(y), F.size(2.4, 6.2), { color: PHASE_INK[st.phase], weight: 700 });
       say(ctx, `${minus(Math.round(st.from))} to ${minus(Math.round(st.to))} °C`, F.x(3), F.y(y + 2.8), F.size(1.9, 6), { color: DUST, maxW: F.len(36) });
     });
   }
-  say(ctx, `${pressureText(r.pressure)} SET`, F.x(3), F.y(f.size.h - 3.4), F.size(2.2, 6.2), { color: DUST, weight: 700 });
 }
 
 /* ------------------------------------------------------------------

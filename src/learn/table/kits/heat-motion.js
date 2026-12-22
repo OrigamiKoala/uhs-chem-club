@@ -91,6 +91,8 @@ export function glide(key, clock, from, target, dur = GLIDE_S) {
   let m = memory.get(key);
   if (!m) { m = { from: restart ? from : target, target, t0: restart ? clock : -1e9, restart: false }; memory.set(key, m); }
   if (m.restart) { m.restart = false; m.from = from; m.t0 = clock; m.target = target; }
+  // A clock earlier than the change began is another table's (a Tour demo draws the same fixture ids on its own clock): settle there.
+  if (clock < m.t0 - 0.05) { m.from = target; m.target = target; m.t0 = -1e9; }
   if (Math.abs(m.target - target) > 1e-9) {
     const nowShown = lerp(m.from, m.target, ease((clock - m.t0) / dur));
     m.from = nowShown; m.target = target; m.t0 = clock;

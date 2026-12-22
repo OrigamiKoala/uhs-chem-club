@@ -22,7 +22,10 @@ import { lensBox, lensScene, paintLens, lensDress } from './lode-lens.js';
 import { liveDress } from './lode-3d.js';
 import * as THREE from 'three';
 import { C, frameOf, say, title, orbital, glide, since, paintPick, pairPush } from './lode-draw.js';
-import { COMPLEXES, BANDS, COMPLEMENT, photonKJ, splitLevels, GAPS, PAIR_KJ, fillSplit, testEnergy, unpaired, total, fillLevel } from '../../engine/lodedata.js';
+import { COMPLEXES, BANDS, COMPLEMENT, photonKJ, splitLevels, GAPS, PAIR_KJ, fillSplit, testEnergy, unpaired, total, fillLevel, ceOf } from '../../engine/lodedata.js';
+
+/** How brightly a colour-coded model part glows in its own colour, so the canyon's warm light cannot turn its hue (blue to olive). */
+export const LODE_GLOW = 0.32;
 
 const seated = (state, slot) => (slot ? Object.values(state.pieces).find(p => !p.hidden && p.zone === `slot:${slot}`) || null : null);
 const bandE = b => ({ lo: photonKJ(b.hi), hi: photonKJ(b.lo) });
@@ -30,7 +33,7 @@ const bandE = b => ({ lo: photonKJ(b.hi), hi: photonKJ(b.lo) });
 /* ================================================================== vial */
 
 export const VIAL_RECT = Object.freeze({ hw: 4.6, hh: 7.2 });
-export const vial = (id, cx, at, props = {}) => ({ id, kind: 'vial', label: props.name || COMPLEXES[cx].formula, at: { ...at }, props: { cx, ...props } });
+export const vial = (id, cx, at, props = {}) => ({ id, kind: 'vial', label: props.name || ceOf(COMPLEXES[cx].formula), at: { ...at }, props: { cx, ...props } });
 
 registerPiece('vial', {
   kind: { r: 6.4, rect: VIAL_RECT },
@@ -44,15 +47,18 @@ registerPiece('vial', {
     ctx.beginPath(); ctx.moveTo(x - w / 2, y - h * 0.5); ctx.lineTo(x - w / 2, y + h * 0.42); ctx.quadraticCurveTo(x, y + h * 0.62, x + w / 2, y + h * 0.42); ctx.lineTo(x + w / 2, y - h * 0.5); ctx.stroke();
     ctx.lineWidth = 1;
     const lbl = p.props.name || c.formula;
-    const lblSize = Math.max(8, 2.15 * sc);
-    const lblW = Math.min(VIAL_RECT.hw * 2 * sc * 1.65, Math.max(w * 1.4, lbl.length * lblSize * 0.62 + 6));
+    const lblSize = Math.max(8, 2.0 * sc);
+    const plain = lbl.replace(/\$|\\ce\{|[{}^]/g, '');
+    const lblW = Math.min(VIAL_RECT.hw * 2 * sc * 1.65, Math.max(w * 1.4, plain.length * lblSize * 0.62 + 6));
     ctx.fillStyle = 'rgba(16,15,12,0.82)';
-    ctx.fillRect(x - lblW / 2, y - h * 0.66 - lblSize * 0.6, lblW, lblSize * 1.2);
-    say(ctx, lbl, x, y - h * 0.66, lblSize, { align: 'center', color: C.text, weight: 700, sans: true, maxW: lblW - 2 });
+    // The label stands over the tube's mouth, inside the piece's face (higher, its top would be cut off).
+    const ly = y - h * 0.56;
+    ctx.fillRect(x - lblW / 2, ly - lblSize * 0.6, lblW, lblSize * 1.2);
+    say(ctx, p.props.name ? lbl : ceOf(lbl), x, ly, lblSize, { align: 'center', color: C.text, weight: 700, sans: true, maxW: lblW - 2 });
     if (p.props.pull != null) say(ctx, `pull ${p.props.pull}`, x, y + h * 0.78, Math.max(7.5, 1.75 * sc), { align: 'center', color: C.amber, weight: 700 });
   },
   faceKey: p => `vial:${p.props.cx}:${p.props.pull ?? ''}:${p.props.name || ''}`,
-  printed: p => p.props.name || COMPLEXES[p.props.cx].formula
+  printed: p => p.props.name || ceOf(COMPLEXES[p.props.cx].formula)
 });
 
 /* ================================================================== spec */
@@ -62,14 +68,14 @@ registerPiece('vial', {
  * small ladder; `cursor` prints the wavelength at the middle of the dark band; `sealed` covers the strip. `fixed` a complex held in the
  * holder with no vial piece.
  */
-export function specFixture(id, at, { w = 100, h = 44, taps = false, ammonia = false, gap = false, cursor = false, sealed = false, fixed = null, lens = !fixed && !sealed, title: ttl = 'Lamp, sample and prism' } = {}) {
+export function specFixture(id, at, { w = 100, h = 44, taps = false, ammonia = false, gap = false, cursor = false, sealed = false, fixed = null, hideTint = false, lens = !fixed && !sealed, title: ttl = 'Lamp, sample and prism' } = {}) {
   const dials = taps ? { band: { min: 0, max: 6, step: 1, value: 0, label: 'Color' } } : {};
   const slotId = `${id}.holder`;
   const x0 = at.x - w / 2; const y0 = at.y - h / 2;
   return {
     fixture: {
       id, kind: 'spec', label: ttl, at: { ...at }, size: { w, h }, dials, ...(ammonia ? { runLabel: 'Add Ammonia' } : { noRun: true }),
-      props: { hidden: Object.keys(dials), slot: fixed ? null : slotId, fixed, gap, cursor, sealed, lens, ammonia: Boolean(ammonia), added: false, tapBands: taps }
+      props: { hidden: Object.keys(dials), slot: fixed ? null : slotId, fixed, hideTint, gap, cursor, sealed, lens, ammonia: Boolean(ammonia), added: false, tapBands: taps }
     },
     slot: fixed ? null : { id: slotId, label: 'Sample', at: { x: x0 - 8, y: y0 + h / 2 }, size: { w: 13, h: 18 } }
   };
@@ -91,8 +97,9 @@ const stripGeom = f => {
   const x1 = f.size.w - (f.props.gap ? 26 : 4);
   // With the lens (the sample magnified, `lode-lens.js`) across the top, the strip sits below it.
   const lb = lensBox(f, x1);
-  const y0 = lb ? lb.y + lb.h + 4.6 : 14;
-  return { x0: f.props.fixed ? 34 : 14, x1, y0, y1: y0 + 10 };
+  const sh = Math.min(14, Math.max(10, f.size.h * 0.22));
+  const y0 = lb ? lb.y + lb.h + 4.6 : Math.max(14, (f.size.h - sh - 8) * 0.5);
+  return { x0: f.props.fixed ? 34 : 14, x1, y0, y1: y0 + sh };
 };
 
 function paintSpec(ctx, f, state, b) {
@@ -101,24 +108,23 @@ function paintSpec(ctx, f, state, b) {
   const r = specRead(state, f.id);
   title(ctx, f, F, b);
   // The lamp shines white light through the sample (in the holder on the left, or held here) and on into the prism.
-  const ly = 16 + 9;
+  const g = stripGeom(f);
+  const ly = (g.y0 + g.y1) / 2;
   if (p.fixed) {
     ctx.fillStyle = '#e9e1cc'; ctx.beginPath(); ctx.arc(F.x(6), F.y(ly), F.len(2.6), 0, Math.PI * 2); ctx.fill();
-    say(ctx, 'white lamp', F.x(6), F.y(ly + 5), F.size(1.7, 6), { align: 'center', color: C.dust });
     ctx.strokeStyle = 'rgba(233,225,204,0.7)'; ctx.lineWidth = Math.max(2, F.len(0.9));
     ctx.beginPath(); ctx.moveTo(F.x(9), F.y(ly)); ctx.lineTo(F.x(16), F.y(ly)); ctx.stroke(); ctx.lineWidth = 1;
-  } else if (!p.lens) say(ctx, 'white light through the sample', F.x(2.2), F.y(f.size.h - 3.4), F.size(1.7, 6), { color: C.dim });
-  if (p.fixed) {
-    ctx.fillStyle = r.complex.tint; ctx.globalAlpha = 0.85; ctx.fillRect(F.x(16), F.y(ly - 6), F.len(10), F.len(12)); ctx.globalAlpha = 1;
-    say(ctx, r.complex.formula, F.x(21), F.y(ly + 9), F.size(1.7, 6), { align: 'center', color: C.text, sans: true });
   }
-  const g = stripGeom(f);
+  if (p.fixed) {
+    ctx.fillStyle = p.hideTint ? '#8a857a' : r.complex.tint; ctx.globalAlpha = 0.85; ctx.fillRect(F.x(16), F.y(ly - 6), F.len(10), F.len(12)); ctx.globalAlpha = 1;
+    say(ctx, ceOf(r.complex.formula), F.x(21), F.y(ly + 9), F.size(1.9, 6.5), { align: 'center', color: C.text });
+  }
   // The sample, magnified: photons crossing the complex ions, the matching ones taken up.
   const lb = lensBox(f, g.x1);
   if (lb) paintLens(ctx, F, b, lb, lensScene(lb, r.cx, b.clock, glide(`${f.id}:nh3`, b, p.added ? 1 : 0, p.added ? 1 : 0, 1.2)), Boolean(r.complex));
   // What gets through: the beam from the holder to the prism, tinted by the solution.
   if (r.complex) {
-    ctx.strokeStyle = r.complex.tint; ctx.lineWidth = Math.max(2, F.len(0.9));
+    ctx.strokeStyle = p.hideTint ? '#c8c2b4' : r.complex.tint; ctx.lineWidth = Math.max(2, F.len(0.9));
     ctx.beginPath(); ctx.moveTo(F.x(p.fixed ? 28 : 1), F.y(p.fixed ? ly : (g.y0 + g.y1) / 2)); ctx.lineTo(F.x(g.x0 - 1), F.y((g.y0 + g.y1) / 2)); ctx.stroke(); ctx.lineWidth = 1;
   }
   // The strip, violet to red.
@@ -140,8 +146,6 @@ function paintSpec(ctx, f, state, b) {
     });
     say(ctx, '400 nm', F.x(g.x0), F.y(g.y1 + 5.2), F.size(1.5, 5.5), { color: C.dim });
     say(ctx, '700 nm', F.x(g.x1), F.y(g.y1 + 5.2), F.size(1.5, 5.5), { align: 'right', color: C.dim });
-    if (r.complex && r.nm > 700 && g.y1 + 9.4 < f.size.h) say(ctx, 'absorbs orange and red', F.x(g.x1), F.y(g.y1 + 8.2), F.size(1.7, 6), { align: 'right', color: C.dust });
-    if (!r.complex) say(ctx, 'Put a sample in the holder', F.x((g.x0 + g.x1) / 2), F.y((g.y0 + g.y1) / 2), F.size(1.9, 6.2), { align: 'center', color: C.text });
     if (p.cursor && r.complex && r.nm && r.nm <= 700) {
       const x = g.x0 + ((r.nm - 400) / 300) * (g.x1 - g.x0);
       ctx.strokeStyle = C.text; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(F.x(x), F.y(g.y0 - 1)); ctx.lineTo(F.x(x), F.y(g.y1 + 1)); ctx.stroke(); ctx.lineWidth = 1;
@@ -221,7 +225,6 @@ function paintWheel(ctx, f, state, b) {
     const am = (a0 + a1) / 2;
     say(ctx, band.name, F.x(G.cx + Math.cos(am) * G.R * 0.64), F.y(G.cy + Math.sin(am) * G.R * 0.64), F.size(1.6, 6), { align: 'center', color: '#14100c', weight: 700 });
   });
-  say(ctx, 'opposite colors are complementary', F.x(f.size.w / 2), F.y(f.size.h - 1.8), F.size(1.45, 5.5), { align: 'center', color: C.dim, maxW: F.len(f.size.w - 2) });
 }
 
 function wheelTaps(f) {
@@ -239,16 +242,16 @@ registerFixture('wheel', { paint: paintWheel, tapZones: wheelTaps });
 /* ================================================================== cfield */
 
 const ORBITALS = [
-  { id: 'xy', name: 'dxy', plane: 'x and y', lobes: 'between', points: false },
-  { id: 'x2y2', name: 'dx²−y²', plane: 'x and y', lobes: 'on', points: true },
-  { id: 'z2', name: 'dz²', plane: 'x and z', lobes: 'z', points: true },
-  { id: 'xz', name: 'dxz', plane: 'x and z', lobes: 'between', points: false },
-  { id: 'yz', name: 'dyz', plane: 'y and z', lobes: 'between', points: false }
+  { id: 'xy', name: 'dxy', tex: '$d_{xy}$', plane: 'x and y', lobes: 'between', points: false },
+  { id: 'x2y2', name: 'dx²−y²', tex: '$d_{x^2-y^2}$', plane: 'x and y', lobes: 'on', points: true },
+  { id: 'z2', name: 'dz²', tex: '$d_{z^2}$', plane: 'x and z', lobes: 'z', points: true },
+  { id: 'xz', name: 'dxz', tex: '$d_{xz}$', plane: 'x and z', lobes: 'between', points: false },
+  { id: 'yz', name: 'dyz', tex: '$d_{yz}$', plane: 'y and z', lobes: 'between', points: false }
 ];
 export const CF_ORBITALS = ORBITALS;
 
-export function cfieldFixture(id, at, { w = 140, h = 52, title: ttl = 'The five d orbitals of Ti³⁺ and six ligands' } = {}) {
-  const dials = { near: { min: 0, max: 4, step: 1, value: 0, label: 'Ligands', labels: ['Far', 'Closer', 'Near', 'Close', 'Bonded'] } };
+export function cfieldFixture(id, at, { w = 140, h = 52, title: ttl = 'The five $d$ orbitals of $\\ce{Ti^{3+}}$ and six ligands' } = {}) {
+  const dials = { near: { min: 0, max: 4, step: 1, value: 0, label: 'Ligands', labels: ['Far', 'Approaching', 'Near', 'Very near', 'Bonded'] } };
   const hidden = [];
   ORBITALS.forEach((_, i) => { dials[`o${i}`] = { min: 0, max: 1, step: 1, value: 0, label: `Orbital ${i + 1}` }; hidden.push(`o${i}`); });
   return { id, kind: 'cfield', label: ttl, at: { ...at }, size: { w, h }, dials, noRun: true, props: { hidden, top: 10.5 } };
@@ -256,16 +259,36 @@ export function cfieldFixture(id, at, { w = 140, h = 52, title: ttl = 'The five 
 export const cfieldRead = (state, id) => { const f = state.fixtures[id]; return { near: Math.round(f.dials.near.value), marked: ORBITALS.filter((_, i) => Math.round(f.dials[`o${i}`].value) === 1).map(o => o.id) }; };
 
 function cfGeom(f) {
-  const top = 18; const ladderW = 24; const iw = (f.size.w - ladderW - 6) / 5;
-  return { top, iw, ih: f.size.h - top - 7, ladderX: f.size.w - ladderW - 1, ladderW };
+  const top = 13; const iw = (f.size.w - 4) / 5;
+  return { top, iw, ih: f.size.h - top - 3 };
+}
+
+/** Lone pairs of the ligands: a pale colour of their own, so they never read as part of an orbital's blue lobes. */
+const LP_COL = '#e6dcc4';
+
+/**
+ * Each orbital's own energy, drawn at its panel's right edge: a dashed line where all five start (ligands far) and a bar that rises for
+ * an orbital pointing at the ligands and sinks for one pointing between them, as far as the dial has brought them in.
+ */
+function energyMark(ctx, F, o, x0, y0, w, h, near, marked) {
+  const x = x0 + w - 4.2; const mid = y0 + h * 0.48; const span = h * 0.34;
+  ctx.strokeStyle = C.steel; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(F.x(x + 1.6), F.y(mid + span)); ctx.lineTo(F.x(x + 1.6), F.y(mid - span)); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(F.x(x + 1.6) - 3, F.y(mid - span) + 4); ctx.lineTo(F.x(x + 1.6), F.y(mid - span)); ctx.lineTo(F.x(x + 1.6) + 3, F.y(mid - span) + 4); ctx.stroke();
+  ctx.setLineDash([2, 2]); ctx.strokeStyle = C.dim;
+  ctx.beginPath(); ctx.moveTo(F.x(x), F.y(mid)); ctx.lineTo(F.x(x + 3.2), F.y(mid)); ctx.stroke(); ctx.setLineDash([]);
+  const y = mid - (o.points ? 0.6 : -0.4) * span * (near / 4);
+  ctx.strokeStyle = marked ? C.amber : C.d3; ctx.lineWidth = Math.max(2.4, F.len(0.7));
+  ctx.beginPath(); ctx.moveTo(F.x(x - 0.4), F.y(y)); ctx.lineTo(F.x(x + 3.6), F.y(y)); ctx.stroke(); ctx.lineWidth = 1;
 }
 
 /** One orbital in its plane: two or four lobes, the axes, and the ligands' lone pairs on the axes at the distance the dial sets. */
 function drawOrbital(ctx, F, o, x0, y0, w, h, near, marked, flat3d) {
-  const cx = F.x(x0 + w / 2); const cy = F.y(y0 + h / 2 - 1); const R = F.len(Math.min(w, h) * 0.3);
+  const cx = F.x(x0 + (w - 4) / 2); const cy = F.y(y0 + h / 2 - 1); const R = F.len(Math.min(w - 5, h) * 0.28);
+  energyMark(ctx, F, o, x0, y0, w, h, near, marked);
   if (flat3d) {
-    // At 3D On the lobes and lone pairs stand up in the dress; the plate keeps the name.
-    say(ctx, o.name, cx, F.y(y0 + h - 3.2), F.size(2.1, 7), { align: 'center', color: marked ? C.amber : C.text, weight: 700, sans: true });
+    // At 3D On the lobes and lone pairs stand up in the dress; the plate keeps the name and the orbital's energy.
+    say(ctx, o.tex, F.x(x0 + (w - 4) / 2), F.y(y0 + h - 2.6), F.size(2.3, 7.5), { align: 'center', color: marked ? C.amber : C.text, weight: 700 });
     return;
   }
   ctx.strokeStyle = C.dim; ctx.beginPath(); ctx.moveTo(cx - R * 1.6, cy); ctx.lineTo(cx + R * 1.6, cy); ctx.moveTo(cx, cy - R * 1.6); ctx.lineTo(cx, cy + R * 1.6); ctx.stroke();
@@ -281,11 +304,9 @@ function drawOrbital(ctx, F, o, x0, y0, w, h, near, marked, flat3d) {
   // Lone pairs on the four axes drawn in this plane.
   const d = R * (2.2 - near * 0.24);
   for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
-    ctx.fillStyle = C.nIn; ctx.beginPath(); ctx.arc(cx + dx * d, cy + dy * d, Math.max(2.4, F.len(0.85)), 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = '#d8e4f0'; ctx.stroke();
+    ctx.fillStyle = LP_COL; ctx.beginPath(); ctx.arc(cx + dx * d, cy + dy * d, Math.max(2.4, F.len(0.85)), 0, Math.PI * 2); ctx.fill();
   }
-  say(ctx, o.name, cx, F.y(y0 + h - 3.2), F.size(2.1, 7), { align: 'center', color: marked ? C.amber : C.text, weight: 700, sans: true });
-  say(ctx, `drawn in ${o.plane}`, cx, F.y(y0 + h - 0.6), F.size(1.5, 5.5), { align: 'center', color: C.dim });
+  say(ctx, o.tex, F.x(x0 + (w - 4) / 2), F.y(y0 + h - 2.6), F.size(2.3, 7.5), { align: 'center', color: marked ? C.amber : C.text, weight: 700 });
 }
 
 function paintCfield(ctx, f, state, b) {
@@ -298,18 +319,6 @@ function paintCfield(ctx, f, state, b) {
     ctx.strokeStyle = r.marked.includes(o.id) ? C.amber : C.rim; ctx.strokeRect(Math.round(F.x(x0 + 0.4)) + 0.5, Math.round(F.y(G.top)) + 0.5, Math.round(F.len(G.iw - 0.8)), Math.round(F.len(G.ih)));
     drawOrbital(ctx, F, o, x0, G.top, G.iw, G.ih, near, r.marked.includes(o.id), Boolean(b.bodies || b.scope === '3d-live'));
   });
-  // The ladder: the five levels, unlabelled; as the ligands close in, two rise and three fall.
-  const lx = G.ladderX; const mid = G.top + G.ih / 2; const spread = near * 2.6;
-  say(ctx, 'Energy of each', F.x(lx), F.y(G.top - 1.5), F.size(1.6, 6), { color: C.dust });
-  say(ctx, 'orbital', F.x(lx), F.y(G.top + 1.2), F.size(1.6, 6), { color: C.dust });
-  const up = [0, 1].map(k => ({ y: mid - spread * 0.6 * 1.6, x: lx + 2 + k * 9 }));
-  const down = [0, 1, 2].map(k => ({ y: mid + spread * 0.4 * 1.6, x: lx + 1 + k * 6.6 }));
-  ctx.strokeStyle = C.d3; ctx.lineWidth = 2.4;
-  for (const l of up) { ctx.beginPath(); ctx.moveTo(F.x(l.x), F.y(l.y)); ctx.lineTo(F.x(l.x + 7.5), F.y(l.y)); ctx.stroke(); }
-  for (const l of down) { ctx.beginPath(); ctx.moveTo(F.x(l.x), F.y(l.y)); ctx.lineTo(F.x(l.x + 5.4), F.y(l.y)); ctx.stroke(); }
-  ctx.lineWidth = 1;
-  if (r.near > 0) { ctx.strokeStyle = C.amber; ctx.setLineDash([2, 2]); ctx.beginPath(); ctx.moveTo(F.x(lx + 21), F.y(up[0].y)); ctx.lineTo(F.x(lx + 21), F.y(down[0].y)); ctx.stroke(); ctx.setLineDash([]); }
-  say(ctx, 'Tap an orbital to mark it', F.x(2.2), F.y(f.size.h - 3), F.size(1.8, 6), { color: C.dim });
 }
 
 function cfieldTaps(f) {
@@ -327,16 +336,18 @@ function dressCfield(f, state, c) {
   const { scale: s, toPlate, box: fbox, own, ground } = c;
   const orb = new THREE.Group(); orb.name = 'lode-dorbitals';
   const lobeGeo = own(new THREE.SphereGeometry(1, 20, 14));
-  const lobeMat = own(new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.5, transparent: true, opacity: 0.62, depthWrite: false }));
-  const lobes = new THREE.InstancedMesh(lobeGeo, lobeMat, 24);
+  // The canyon's warm light turns a plain blue olive: each lobe colour also glows a little in itself, so blue reads blue (`LODE_GLOW`).
+  const lobeMat = col => own(new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: LODE_GLOW, roughness: 0.5, transparent: true, opacity: 0.7, depthWrite: false }));
+  const lobes = new THREE.InstancedMesh(lobeGeo, lobeMat(C.d3), 24);
+  const lobesMarked = new THREE.InstancedMesh(lobeGeo, lobeMat(C.amber), 24);
   const ringGeo = own(new THREE.TorusGeometry(1, 0.22, 10, 32));
-  const ring = new THREE.Mesh(ringGeo, own(new THREE.MeshStandardMaterial({ color: C.d3, roughness: 0.5, transparent: true, opacity: 0.62, depthWrite: false })));
-  const lp = new THREE.InstancedMesh(own(new THREE.SphereGeometry(1, 12, 9)), own(new THREE.MeshStandardMaterial({ color: C.nIn, roughness: 0.35, emissive: '#1c2836', emissiveIntensity: 0.4 })), 30);
+  const ring = new THREE.Mesh(ringGeo, lobeMat(C.d3));
+  const ringMarked = lobeMat(C.amber); const ringPlain = ring.material;
+  const lp = new THREE.InstancedMesh(own(new THREE.SphereGeometry(1, 12, 9)), own(new THREE.MeshStandardMaterial({ color: LP_COL, roughness: 0.35, emissive: LP_COL, emissiveIntensity: 0.25 })), 30);
   const nuc = new THREE.InstancedMesh(own(new THREE.SphereGeometry(1, 12, 9)), own(new THREE.MeshStandardMaterial({ color: C.metal, roughness: 0.4, metalness: 0.3 })), 5);
   const axes = new THREE.InstancedMesh(own(new THREE.CylinderGeometry(1, 1, 1, 6)), own(new THREE.MeshStandardMaterial({ color: '#8a8174', roughness: 0.7 })), 15);
-  for (const m of [lobes, lp, nuc, axes]) { m.frustumCulled = false; m.count = 0; orb.add(m); }
+  for (const m of [lobes, lobesMarked, lp, nuc, axes]) { m.frustumCulled = false; m.count = 0; orb.add(m); }
   ring.visible = false; orb.add(ring);
-  const blue = new THREE.Color(C.d3); const amber = new THREE.Color(C.amber);
   const tmp = new THREE.Object3D(); const Y = new THREE.Vector3(0, 1, 0); const X = new THREE.Vector3(1, 0, 0);
   // Orbital frame → world: x across, y into the table (world +z), z up (world +y).
   const W = (x, y, z) => new THREE.Vector3(x, z, y);
@@ -353,12 +364,12 @@ function dressCfield(f, state, c) {
     const r = cfieldRead(st, fx.id); const G = cfGeom(fx);
     if (held) nearShown = r.near; // under reduced motion (or before the clock runs) the lone pairs jump to the dial
     if (nearShown == null) nearShown = r.near;
-    const R = Math.min(G.iw, G.ih) * 0.18; // neighbours' side lone pairs stay apart at "Far"
+    const R = Math.min(G.iw - 5, G.ih) * 0.17; // neighbours' side lone pairs stay apart at "Far"
     const lift = R * 2.3 + 1.2;
-    const n = { l: 0, p: 0, c: 0, a: 0 };
+    const n = { l: 0, m: 0, p: 0, c: 0, a: 0 };
     ring.visible = false;
     ORBITALS.forEach((o, i) => {
-      const p = toPlate({ x: fbox.x0 + 2 + i * G.iw + G.iw / 2, y: fbox.y0 + G.top + G.ih / 2 - 1 });
+      const p = toPlate({ x: fbox.x0 + 2 + i * G.iw + (G.iw - 4) / 2, y: fbox.y0 + G.top + G.ih / 2 - 1 });
       const mid = new THREE.Vector3(p.x, ground + lift * s, p.z);
       const marked = r.marked.includes(o.id);
       tmp.quaternion.identity(); tmp.position.copy(mid); tmp.scale.setScalar(0.45 * s); tmp.updateMatrix(); nuc.setMatrixAt(n.c++, tmp.matrix);
@@ -368,11 +379,11 @@ function dressCfield(f, state, c) {
       const len = (o.lobes === 'z' ? 1.25 : 1.1) * R; const wid = (o.lobes === 'z' ? 0.3 : 0.28) * R;
       for (const d of lobeDirs[o.id]) {
         tmp.position.copy(mid).addScaledVector(d, len * 0.55 * s); tmp.quaternion.setFromUnitVectors(X, d); tmp.scale.set(len * 0.5 * s, wid * s, wid * s); tmp.updateMatrix();
-        lobes.setMatrixAt(n.l, tmp.matrix); lobes.setColorAt(n.l, marked ? amber : blue); n.l++;
+        if (marked) lobesMarked.setMatrixAt(n.m++, tmp.matrix); else lobes.setMatrixAt(n.l++, tmp.matrix);
       }
       if (o.lobes === 'z') {
         ring.visible = true; ring.position.copy(mid); ring.rotation.set(Math.PI / 2, 0, 0); ring.scale.setScalar(R * 0.55 * s);
-        ring.material.color.copy(marked ? amber : blue);
+        ring.material = marked ? ringMarked : ringPlain;
       }
       const dist = R * (2.2 - nearShown * 0.24);
       AX.forEach((d, k) => {
@@ -380,9 +391,8 @@ function dressCfield(f, state, c) {
         tmp.position.copy(mid).addScaledVector(d, (dist + j) * s); tmp.quaternion.identity(); tmp.scale.setScalar(0.32 * R * s); tmp.updateMatrix(); lp.setMatrixAt(n.p++, tmp.matrix);
       });
     });
-    lobes.count = n.l; lp.count = n.p; nuc.count = n.c; axes.count = n.a;
-    for (const m of [lobes, lp, nuc, axes]) m.instanceMatrix.needsUpdate = true;
-    if (lobes.instanceColor) lobes.instanceColor.needsUpdate = true;
+    lobes.count = n.l; lobesMarked.count = n.m; lp.count = n.p; nuc.count = n.c; axes.count = n.a;
+    for (const m of [lobes, lobesMarked, lp, nuc, axes]) m.instanceMatrix.needsUpdate = true;
   };
   render();
   const g = new THREE.Group(); g.add(screen, orb);
@@ -409,10 +419,11 @@ registerFixture('cfield', { paint: paintCfield, tapZones: cfieldTaps, live: () =
  * fixed complex and a ruler of photon energies to tap) | 'vial' (a slot loads a vial's complex; "Shine Light"). `gap` kJ/mol, or `gapDial`
  * with narrow and wide; `count` the d electrons, or `countDial` options; `pair` draws the pairing cost; `cx` a complex for ruler mode.
  */
-export function dsplitFixture(id, at, { mode = 'build', gap = GAPS.wide, gapDial = false, count = 6, countDial = null, pair = false, cx = null, w = 76, h = 50, title: ttl = 'd orbitals split by six ligands' } = {}) {
+export function dsplitFixture(id, at, { mode = 'build', gap = GAPS.wide, gapDial = false, count = 6, countDial = null, fromSlot = null, pair = false, cx = null, w = 76, h = 50, title: ttl = 'd orbitals split by six ligands' } = {}) {
   const dials = {}; const hidden = [];
   if (countDial) dials.count = { min: 1, max: countDial.length, step: 1, value: 1, label: 'd electrons', labels: countDial.map(String) };
-  if (gapDial) dials.gap = { min: 1, max: 2, step: 1, value: 1, label: 'Gap', labels: ['Narrow', 'Wide'] };
+  // The gap has two settings, so it is two buttons ("Narrow gap", "Wide gap") on the row a dial would take, not a dial.
+  if (gapDial) { dials.gap = { min: 1, max: 2, step: 1, value: 1, label: 'Gap', labels: ['Narrow', 'Wide'] }; hidden.push('gap'); }
   if (mode === 'build') for (let i = 0; i < 5; i++) { dials[`b${i}`] = { min: 0, max: 2, step: 1, value: 0, label: `Orbital ${i + 1}` }; hidden.push(`b${i}`); }
   if (mode === 'ruler') { dials.band = { min: 0, max: 6, step: 1, value: 0, label: 'Color' }; hidden.push('band'); }
   const runLabel = mode === 'build' ? 'Test Energy' : mode === 'fill' ? 'Fill Lowest' : mode === 'vial' ? 'Shine Light' : null;
@@ -422,20 +433,25 @@ export function dsplitFixture(id, at, { mode = 'build', gap = GAPS.wide, gapDial
   return {
     fixture: {
       id, kind: 'dsplit', label: ttl, at: { ...at }, size: { w, h }, dials, ...(runLabel ? { runLabel } : { noRun: true }),
-      props: { mode, gap, gapDial, count, countDial, pair, cx, hidden, slot: mode === 'vial' ? slotId : null, test: null, filled: null, shone: null, ...(hasVisibleDials ? { top: 9.0, rowPitch: 7.4 } : {}) }
+      props: { mode, gap, gapDial, count, countDial, fromSlot, pair, cx, hidden, slot: mode === 'vial' ? slotId : null, test: null, filled: null, shone: null, ...(hasVisibleDials ? { top: 9.0, rowPitch: 7.4 } : {}) }
     },
     slot: mode === 'vial' ? { id: slotId, label: 'Sample', at: { x: x0 - 9, y: y0 + h / 2 }, size: { w: 13, h: 18 } } : null
   };
 }
 
+/** A ruler's gap: the photon energy at the middle of the colour the complex absorbs, so the gap line runs through one bar, not along an edge. */
+const rulerGap = cx => photonKJ(BANDS.find(b => b.id === COMPLEXES[cx].absorb[0])?.nm ?? COMPLEXES[cx].nm);
 const gapOf = f => (f.props.gapDial ? (Math.round(f.dials.gap.value) === 2 ? GAPS.wide : GAPS.narrow) : f.props.gap);
 const countOf = f => (f.props.countDial ? f.props.countDial[Math.round(f.dials.count.value) - 1] : f.props.count);
+/** With `fromSlot`: the vial seated there, whose ion's d electrons the ladder fills (none when the slot is empty). */
+const slotVial = (state, f) => (f.props.fromSlot ? seated(state, f.props.fromSlot) : null);
 
 /** What the split ladder holds: the boxes (t2g then eg), its gap and count, and the last test or fill. */
 export function dsplitRead(state, id) {
   const f = state.fixtures[id];
   const p = f.props;
   let occ; let cxId = p.cx; let d = countOf(f);
+  if (p.fromSlot) { const v = slotVial(state, f); cxId = v ? v.props.cx : null; d = cxId ? COMPLEXES[cxId].d : 0; }
   if (p.mode === 'build') occ = Array.from({ length: 5 }, (_, i) => Math.round(f.dials[`b${i}`].value));
   else if (p.mode === 'vial') {
     const v = seated(state, p.slot); cxId = v ? v.props.cx : null; d = cxId ? COMPLEXES[cxId].d : 0;
@@ -445,11 +461,11 @@ export function dsplitRead(state, id) {
     occ = p.filled && p.filled.key === key ? p.filled.occ : [0, 0, 0, 0, 0];
   }
   const band = f.dials.band ? BANDS[Math.round(f.dials.band.value) - 1]?.id || null : null;
-  return { occ, n: total(occ), unpaired: unpaired(occ), gap: p.mode === 'ruler' ? photonKJ(COMPLEXES[cxId].nm) : gapOf(f), count: d, cx: cxId, band, test: p.test, filled: p.filled, shone: p.shone };
+  return { occ, n: total(occ), unpaired: unpaired(occ), gap: p.mode === 'ruler' ? rulerGap(cxId) : gapOf(f), count: d, cx: cxId, band, test: p.test, filled: p.filled, shone: p.shone };
 }
 
 function dsGeom(f) {
-  const nDials = Object.keys(f.dials).filter(n => !f.props.hidden.includes(n)).length;
+  const nDials = Object.keys(f.dials).filter(n => !f.props.hidden.includes(n)).length + (f.props.gapDial ? 1 : 0);
   const top = nDials ? 9.0 + (nDials - 1) * 7.4 + 5.4 : 9.5;
   const bottom = f.size.h - (nDials >= 2 ? 6.5 : 8);
   const bw = 7; const gapX = 2;
@@ -485,6 +501,8 @@ function fillShown(f, r, b) {
   const steps = fillSteps(r.count, r.gap);
   const t = b.clock == null ? Infinity : since(`${f.id}:fill`, b);
   if (!Number.isFinite(t) || t >= steps.length * FILL_STEP) return { occ: r.filled.occ, box: -1, t: 2, choice: null };
+  // A clock before the fill began (a tour demo's own clock, a replay) shows the ladder empty, about to fill.
+  if (t < 0 || !steps.length) return { occ: [0, 0, 0, 0, 0], box: -1, t: 0, choice: null };
   const k = Math.min(steps.length - 1, Math.floor(t / FILL_STEP));
   const s = steps[k];
   const u = (t - k * FILL_STEP) / FILL_STEP;
@@ -499,7 +517,19 @@ function paintDsplit(ctx, f, state, b) {
   const r = dsplitRead(state, f.id);
   title(ctx, f, F, b);
   const G = dsGeom(f);
-  if (p.mode === 'vial' && !r.cx) { say(ctx, 'Load a sample', F.x(f.size.w / 2), F.y((G.top + G.bottom) / 2), F.size(2, 6.5), { align: 'center', color: C.dim }); return; }
+  if (p.gapDial) {
+    // The two gap buttons, on the row under the dial: the one in force lit.
+    const wide = Math.round(f.dials.gap.value) === 2;
+    gapButtons(f).forEach(k => {
+      const on = (k.value === 2) === wide;
+      ctx.fillStyle = on ? '#3a2c16' : '#1c1a16'; ctx.fillRect(F.x(k.x0), F.y(k.y0), F.len(k.x1 - k.x0), F.len(k.y1 - k.y0));
+      ctx.strokeStyle = on ? C.amber : C.steel; ctx.lineWidth = on ? 2 : 1;
+      ctx.strokeRect(F.x(k.x0), F.y(k.y0), F.len(k.x1 - k.x0), F.len(k.y1 - k.y0)); ctx.lineWidth = 1;
+      say(ctx, k.word, F.x((k.x0 + k.x1) / 2), F.y((k.y0 + k.y1) / 2), F.size(1.9, 6.5), { align: 'center', color: on ? C.amber : C.dust, weight: 700, sans: true, maxW: F.len(k.x1 - k.x0 - 1) });
+    });
+  }
+  if (p.fromSlot && !r.cx) return;
+  if (p.mode === 'vial' && !r.cx) return;
   // Energy scale: the gap is drawn to scale, 0.09 units per kJ/mol at most, fitted to the height.
   const span = Math.max(2.5, G.bottom - G.top - G.bh * 2 - 1.2);
   const k = Math.max(0.012, Math.min(0.09, span / 320));
@@ -529,19 +559,22 @@ function paintDsplit(ctx, f, state, b) {
   const gx = G.lowerX + 3 * (G.bw + G.gapX) + 2;
   ctx.strokeStyle = C.amber; ctx.setLineDash([2, 2]);
   ctx.beginPath(); ctx.moveTo(F.x(gx), F.y(yLow)); ctx.lineTo(F.x(gx), F.y(yUp + G.bh)); ctx.stroke(); ctx.setLineDash([]);
-  if (p.mode !== 'ruler' || p.showGap) say(ctx, `gap ${Math.round(r.gap)} kJ/mol`, F.x(gx + 1.5), F.y((yLow + yUp + G.bh) / 2), F.size(1.9, 6.2), { color: C.amber, weight: 700 });
-  else say(ctx, 'gap', F.x(gx + 1.5), F.y((yLow + yUp + G.bh) / 2), F.size(1.9, 6.2), { color: C.amber, weight: 700 });
-  // The pairing cost, drawn to the same scale.
+  const numbered = p.mode === 'build' || p.mode === 'fill';
+  // The pairing cost, drawn to the same scale right beside the gap so the two heights compare at a glance; each label stands at the
+  // top of what it measures.
+  const px = gx + 2.2;
   if (p.pair) {
-    const px = gx + 20;
     ctx.fillStyle = C.p3; ctx.fillRect(F.x(px), F.y(yLow - PAIR_KJ * k), F.len(3), F.len(PAIR_KJ * k));
-    say(ctx, `pairing cost ${PAIR_KJ} kJ/mol`, F.x(px + 4), F.y(yLow - PAIR_KJ * k / 2), F.size(1.8, 6.2), { color: C.text, maxW: F.len(f.size.w - px - 5) });
+    say(ctx, `pairing cost ${PAIR_KJ} kJ/mol`, F.x(px + 4), F.y(yLow - PAIR_KJ * k), F.size(1.8, 6.2), { color: C.text, maxW: F.len(f.size.w - px - 5) });
   }
+  const gapWords = numbered ? `gap ${Math.round(r.gap)} kJ/mol` : 'gap';
+  if (p.pair) say(ctx, gapWords, F.x(px + 4), F.y(yUp + G.bh), F.size(1.9, 6.2), { color: C.amber, weight: 700, maxW: F.len(f.size.w - px - 5) });
+  else say(ctx, gapWords, F.x(gx + 1.5), F.y((yLow + yUp + G.bh) / 2), F.size(1.9, 6.2), { color: C.amber, weight: 700, maxW: F.len(Math.max(8, f.size.w - gx - 2.5)) });
   if (fill && fill.choice && fill.t < 1.6) {
     // Right of the ladder, above the gap's own label: the two prices this electron chose between, the one it took in amber.
-    const word = (text, on, y) => say(ctx, text, F.x(gx + 1.5), F.y(y), F.size(1.7, 6), { color: on ? C.amber : C.dim, weight: on ? 700 : 500, maxW: F.len(f.size.w - gx - 3.5) });
-    word(`pair: ${PAIR_KJ} kJ/mol`, fill.choice === 'pair', G.top + 0.6);
-    word(`cross: ${Math.round(r.gap)} kJ/mol`, fill.choice === 'cross', G.top + 3.2);
+    const word = (text, on, x) => say(ctx, text, F.x(x), F.y(f.size.h - 3.4), F.size(1.8, 6.2), { color: on ? C.amber : C.dim, weight: on ? 700 : 500, maxW: F.len(f.size.w / 2 - 3) });
+    word(`pair: ${PAIR_KJ} kJ/mol`, fill.choice === 'pair', 2.2);
+    word(`cross the gap: ${Math.round(r.gap)} kJ/mol`, fill.choice === 'cross', f.size.w / 2);
   }
   // Test Energy's moves.
   if (test && !test.lowest) {
@@ -555,12 +588,11 @@ function paintDsplit(ctx, f, state, b) {
   }
   const foot = f.size.h - 3.4;
   if (test) say(ctx, test.lowest ? 'Lowest energy' : `${test.moves.length} electron${test.moves.length > 1 ? 's' : ''} can move lower`, F.x(2.2), F.y(foot), F.size(2, 6.5), { color: test.lowest ? C.phosphor : C.amber, weight: 600, maxW: F.len(f.size.w * 0.55) });
-  if (p.mode === 'build') say(ctx, `Electrons: ${r.n} of ${r.count}`, F.x(f.size.w - 2.2), F.y(G.top - 1), F.size(2, 6.5), { align: 'right', color: C.text, weight: 600 });
-  if (p.mode === 'fill' && !r.filled?.occ) say(ctx, 'Press "Fill Lowest"', F.x(G.lowerX), F.y(foot), F.size(1.9, 6.2), { color: C.dim });
+  if (p.mode === 'build') say(ctx, `${r.n} of ${r.count}`, F.x(f.size.w - 2.2), F.y(G.top - 1), F.size(2, 6.5), { align: 'right', color: C.text, weight: 600 });
   // The ruler: one bar per colour, spanning the energies of that colour's photons, to the same scale.
   if (p.mode === 'ruler') {
     const rx = gx + 20; const bw = (f.size.w - rx - 3) / 6;
-    say(ctx, 'Photon energy by color', F.x(rx), F.y(G.top - 1), F.size(1.7, 6), { color: C.dust });
+    say(ctx, 'Photon energy', F.x(rx), F.y(G.top - 1), F.size(1.7, 6), { color: C.dust });
     BANDS.forEach((band, i) => {
       const e = bandE(band);
       const x = rx + i * bw;
@@ -590,12 +622,21 @@ function paintDsplit(ctx, f, state, b) {
       ctx.fillStyle = C.amber; ctx.beginPath(); ctx.arc(F.x(ax + (zx - ax) * ph), F.y(yLow + G.bh / 2 + (yUp - yLow) * ph), Math.max(2.2, F.len(0.7)), 0, Math.PI * 2); ctx.fill();
     }
   }
-  if (p.mode === 'vial' && r.cx) say(ctx, `${COMPLEXES[r.cx].formula}: ${r.count} d electron${r.count === 1 ? '' : 's'}`, F.x(f.size.w - 2.2), F.y(G.top - 1), F.size(1.9, 6.2), { align: 'right', color: C.text, weight: 600, sans: true, maxW: F.len(f.size.w * 0.6) });
+  if (p.mode === 'vial' && r.cx) say(ctx, `${ceOf(COMPLEXES[r.cx].formula)}: ${r.count} $d$ electron${r.count === 1 ? '' : 's'}`, F.x(f.size.w - 2.2), F.y((G.top + G.bottom) / 2), F.size(2, 6.5), { align: 'right', color: C.text, weight: 600, maxW: F.len(f.size.w - gx - 4) });
+}
+
+/** The two gap buttons' boxes, table units in the fixture, on the row under the "d electrons" dial (or the first row without one). */
+function gapButtons(f) {
+  const row = f.props.countDial ? 1 : 0;
+  const y = 9.0 + row * 7.4;
+  const half = (f.size.w - 6) / 2;
+  return [{ value: 1, word: 'Narrow gap' }, { value: 2, word: 'Wide gap' }].map((k, i) => ({ ...k, x0: 2.5 + i * (half + 1), x1: 2.5 + i * (half + 1) + half, y0: y - 2.6, y1: y + 2.6 }));
 }
 
 function dsplitTaps(f, state) {
   const p = f.props;
   const G = dsGeom(f);
+  if (p.gapDial) return gapButtons(f).map(k => ({ x0: k.x0, x1: k.x1, y0: k.y0, y1: k.y1, dial: 'gap', value: k.value }));
   if (p.mode === 'build') {
     const out = [];
     for (let i = 0; i < 3; i++) out.push({ x0: G.lowerX + i * (G.bw + G.gapX) - 0.4, x1: G.lowerX + i * (G.bw + G.gapX) + G.bw + 0.4, y0: G.bottom - G.bh - 1, y1: G.bottom + 0.6, dial: `b${i}`, step: 1, wrap: true });
@@ -621,6 +662,7 @@ function runDsplit(state, fid) {
     p.test = { key: r.occ.join(), lowest: t.lowest, moves: t.moves };
     return { stamp: {} };
   }
+  if (p.mode === 'fill' && p.fromSlot && !r.cx) return { noop: 'There is no vial on the magnet balance.' };
   if (p.mode === 'fill') { p.filled = { key: `${r.count}|${r.gap}`, occ: fillSplit(r.count, r.gap), seq: (p.filled?.seq || 0) + 1 }; return { stamp: {} }; }
   if (p.mode === 'vial') { if (!r.cx) return { noop: 'There is no sample on the ladder.' }; p.shone = { cx: r.cx }; return { stamp: {} }; }
   return null;

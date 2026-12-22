@@ -13,6 +13,12 @@ recruits. So it has two jobs that pull against each other, and the whole skill i
 - **The puzzle is real chemistry.** The rule the player works out with their hands is a true rule of how
   matter behaves. After each solve they are told the name chemists use for what they just did.
 
+> **Since 2026-12-21** Quest 1's client code and checks are in `archive/2026-12-21/erebus-quest/`, at the same paths below that folder. Read
+> `src/quest3d/`, `src/screens/quest.js`, `src/story/quest1.js`, `tools/verify-stages.mjs`, `tools/verify-geometry.mjs` and
+> `tools/verify-console.mjs` there. `verify:quest`, `verify:geometry` and `verify:console` no longer run. The server still holds Quest 1's
+> data, and the world of Erebus is still live code with no quest in it, so a new side quest may be set there. No side quest is open, so the
+> next one is the only one on the Contracts board.
+
 Quest 1, The Charge Gardens of Erebus, is the model: the player drags an arrow from a red cloud to a blue
 spot on a 3D molecule. They are doing organic reaction mechanisms and are never told so until a stage is
 solved. Read `references/erebus-anatomy.md` before designing anything; it says how Erebus is built and
@@ -109,9 +115,8 @@ stage that is the previous stage again with different numbers.
 The campaign is hardwired to one quest, `q1`, in the client, the proxy, the server and the checks. The
 first side quest built with this skill has to generalise that. `references/erebus-anatomy.md` lists every
 hardwired place and the target shape (a contract registry, one source for stage data, a generated server
-file). Do this before building the game, run every existing campaign check (`verify:quest`,
-`verify:flows`, `verify:sync`, `verify:story`, `verify:console`, `verify:progression`) and confirm Erebus
-still passes untouched. On later runs this step is "add one registry entry".
+file). Do this before building the game, run every existing campaign check (`verify:flows`,
+`verify:sync`, `verify:story`, `verify:progression`) and confirm they still pass untouched. On later runs this step is "add one registry entry".
 
 ### 4. Vertical slice: three stages, end to end
 
@@ -151,11 +156,11 @@ You cannot play it, so audit by reading and by script:
 - Read every string the player can see against the withheld-vocabulary list and against the stage's
   answer. Does a prompt or hint rung 1 or 2 give the move away? Does any word appear before it was given?
 - Hold each stage to the fun test in `references/game-design.md`.
-- Run, each on its own: `verify:quest`, `verify:<questId>` (yours), `verify:flows`, `verify:sync`,
+- Run, each on its own: `verify:<questId>` (yours), `verify:flows`, `verify:sync`,
   `verify:story`, `verify:docs`, `verify:progression`, `verify:galaxy`, `verify:voyage`, `verify:normals`,
   `verify:<world>` (yours), and `node tools/perf-worlds.mjs`. All green, or each failure reported with why
   it is not yours.
-- Update `PRODUCT.md` (the "At launch the competition is Quest 1 only" sentence in the Two roads
+- Update `PRODUCT.md` (the "No side quest is open today" sentence in the Two roads
   paragraph, the Campaign bullet, counts, and the "Not established" line if this run settled any of it;
   add a pitfall row for anything new this quest taught), `CLAUDE.md` (architecture and commands, kept
   short), `docs/engineering/engine-and-worlds.md` (a section for the quest and its world), and finish the

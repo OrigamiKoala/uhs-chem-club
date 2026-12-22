@@ -49,10 +49,10 @@ const C = 'C(s)'; const O2 = 'O₂(g)'; const CO = 'CO(g)'; const CO2 = 'CO₂(g
 const H2 = 'H₂(g)'; const H2O = 'H₂O(l)'; const CH4 = 'CH₄(g)'; const CA = 'Ca(s)'; const CAO = 'CaO(s)'; const CACO3 = 'CaCO₃(s)';
 
 /** Where the loose cards stand, the stack's tray, and its readout on every stack stage. */
-const CARD_AT = i => ({ x: 25.5, y: 10 + i * 13 });
-const STACK_TRAY = { id: 'stack', label: '', at: { x: 78, y: 33 }, size: { w: 52, h: 52 }, cell: 50, cellH: 13 };
+const CARD_AT = i => ({ x: 26, y: 16 + i * 20 });
+const STACK_TRAY = { id: 'stack', label: '', at: { x: 78, y: 40 }, size: { w: 50, h: 68 }, cell: 48, cellH: 13 };
 /** The stack with its energy ladder (hideSum hides the live ΔH total on puzzle stages until Submit). */
-const stackAt = (target, ladder) => stackFixture('wanted', { x: 128, y: 27 }, { tray: 'stack', target, hideSum: true, title: '', w: 44, h: 44, ladder });
+const stackAt = (target, ladder) => stackFixture('wanted', { x: 127, y: 40 }, { tray: 'stack', target, hideSum: true, title: '', w: 44, h: 68, ladder });
 
 /** A stage whose answer is the stack itself: refuse an empty or mismatched stack by what the stack prints. */
 function stackAnswer(state) {
@@ -77,13 +77,14 @@ export const STAGES = [
     prompt: 'Carbon can burn to $\\ce{CO2}$ in one step or via $\\ce{CO}$ in two steps: which route releases more total heat?',
     widget,
     table: heatTable({
+      bounds: { w: 122, h: 68 },
       pieces: [
-        note('one', 'The one-step route', { x: 24, y: 16 }),
-        note('two', 'The two-step route', { x: 70, y: 16 }),
-        note('same', 'Both release the same', { x: 116, y: 16 })
+        note('one', 'The one-step route', { x: 25, y: 11 }),
+        note('two', 'The two-step route', { x: 71, y: 11 }),
+        note('same', 'Both release the same', { x: 96, y: 31 })
       ],
-      fixtures: [leadFixture('lead', { x: 36, y: 44 }, { scene: 'routes', w: 62, h: 30 })],
-      zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 114, y: 46 }, size: { w: 48, h: 20 } }] }
+      fixtures: [leadFixture('lead', { x: 37, y: 42 }, { scene: 'routes', w: 66, h: 42 })],
+      zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 96, y: 52 }, size: { w: 44, h: 18 } }] }
     }),
     hints: [
       'One route goes straight from carbon to $\\ce{CO2}$, while the other stops at $\\ce{CO}$ first.',
@@ -119,19 +120,20 @@ export const STAGES = [
     table: (() => {
       const target = { lhs: [[1, C], [1, O2]], rhs: [[1, CO2]] };
       return heatTable({
+        bounds: { w: 150, h: 80 },
         pieces: [
           eqn('a1', CARD_AT(0), [[1, C], [1, O2]], [[1, CO2]], -393.5),
           eqn('b1', CARD_AT(1), [[1, C], [0.5, O2]], [[1, CO]], -110.5),
           eqn('b2', CARD_AT(2), [[1, CO], [0.5, O2]], [[1, CO2]], -283.0)
         ],
         fixtures: [
-          stackFixture('routeA', { x: 128, y: 17 }, { tray: 'routeA', target, hideSum: false, w: 44, h: 27, title: 'Route A', ladder: { lo: -420, hi: 30 } }),
-          stackFixture('routeB', { x: 128, y: 46 }, { tray: 'routeB', target, hideSum: false, w: 44, h: 27, title: 'Route B', ladder: { lo: -420, hi: 30 } })
+          stackFixture('routeA', { x: 127, y: 20 }, { tray: 'routeA', target, hideSum: false, w: 44, h: 34, title: 'Route A', ladder: { lo: -420, hi: 30 } }),
+          stackFixture('routeB', { x: 127, y: 56 }, { tray: 'routeB', target, hideSum: false, w: 44, h: 34, title: 'Route B', ladder: { lo: -420, hi: 30 } })
         ],
         zones: {
           trays: [
-            { id: 'routeA', label: 'Route A', at: { x: 78, y: 17 }, size: { w: 52, h: 14 }, cell: 50, cellH: 13 },
-            { id: 'routeB', label: 'Route B', at: { x: 78, y: 47 }, size: { w: 52, h: 27 }, cell: 50, cellH: 13 }
+            { id: 'routeA', label: 'Route A', at: { x: 78, y: 20 }, size: { w: 50, h: 20 }, cell: 48, cellH: 13 },
+            { id: 'routeB', label: 'Route B', at: { x: 78, y: 56 }, size: { w: 50, h: 36 }, cell: 48, cellH: 13 }
           ]
         }
       });
@@ -169,6 +171,7 @@ export const STAGES = [
     prompt: 'Which steps, flipped or duplicated as needed, add up to $\\ce{C(s) + 2 H2(g) -> CH4(g)}$?',
     widget,
     table: heatTable({
+      bounds: { w: 150, h: 80 },
       pieces: [
         eqn('c1', CARD_AT(0), [[1, C], [1, O2]], [[1, CO2]], -393.5),
         eqn('c2', CARD_AT(1), [[1, H2], [0.5, O2]], [[1, H2O]], -285.8),
@@ -201,18 +204,19 @@ export const STAGES = [
     prompt: 'Sort each substance: is it an element in its standard state ($\\Delta H^\\circ_f = 0$) or a compound?',
     widget,
     table: heatTable({
+      bounds: { w: 128, h: 70 },
       pieces: [
-        tag('o2', '$\\ce{O2(g)}$', { x: 24, y: 16 }),
-        tag('co2', '$\\ce{CO2(g)}$', { x: 24, y: 31 }),
-        tag('c', '$\\ce{C(s)}$ graphite', { x: 24, y: 46 }),
-        tag('h2o', '$\\ce{H2O(l)}$', { x: 54, y: 16 }),
-        tag('ca', '$\\ce{Ca(s)}$', { x: 54, y: 31 }),
-        tag('caco3', '$\\ce{CaCO3(s)}$', { x: 54, y: 46 })
+        tag('o2', '$\\ce{O2(g)}$', { x: 17, y: 14 }),
+        tag('co2', '$\\ce{CO2(g)}$', { x: 17, y: 32 }),
+        tag('c', '$\\ce{C(s)}$ graphite', { x: 17, y: 50 }),
+        tag('h2o', '$\\ce{H2O(l)}$', { x: 45, y: 14 }),
+        tag('ca', '$\\ce{Ca(s)}$', { x: 45, y: 32 }),
+        tag('caco3', '$\\ce{CaCO3(s)}$', { x: 45, y: 50 })
       ],
       zones: {
         trays: [
-          { id: 'elem', label: 'Element in standard state ($\\Delta H^\\circ_f = 0$)', labelBelow: true, at: { x: 112, y: 16 }, size: { w: 62, h: 20 }, cell: 20, cellH: 10 },
-          { id: 'comp', label: 'Compound (formed from elements)', labelBelow: true, at: { x: 112, y: 45 }, size: { w: 62, h: 20 }, cell: 20, cellH: 10 }
+          { id: 'elem', label: 'Element in standard state ($\\Delta H^\\circ_f = 0$)', labelBelow: true, at: { x: 93, y: 18 }, size: { w: 62, h: 20 }, cell: 20, cellH: 10 },
+          { id: 'comp', label: 'Compound (formed from elements)', labelBelow: true, at: { x: 93, y: 48 }, size: { w: 62, h: 20 }, cell: 20, cellH: 10 }
         ]
       }
     }),
@@ -248,6 +252,7 @@ export const STAGES = [
     prompt: 'Which formation steps, flipped as needed, add up to $\\ce{CaCO3(s) -> CaO(s) + CO2(g)}$?',
     widget,
     table: heatTable({
+      bounds: { w: 150, h: 80 },
       pieces: [
         eqn('f1', CARD_AT(0), [[1, CA], [1, C], [1.5, O2]], [[1, CACO3]], FORMATION_TABLE['CaCO3(s)'].dHf),
         eqn('f2', CARD_AT(1), [[1, CA], [0.5, O2]], [[1, CAO]], FORMATION_TABLE['CaO(s)'].dHf),
@@ -281,17 +286,18 @@ export const STAGES = [
     entry: { id: 'dh', label: 'Reaction $\\Delta H^\\circ$', unit: 'kJ' },
     widget,
     table: heatTable({
+      bounds: { w: 94, h: 58 },
       fixtures: [
-        plaqueFixture('eq', 'Target Heating Reaction', { x: 46, y: 28 }, [
+        plaqueFixture('eq', 'Target Reaction', { x: 47, y: 14 }, [
           '$\\ce{CH4(g) + 2 O2(g) -> CO2(g) + 2 H2O(l)}$',
           '$\\Delta H^\\circ_{\\text{rxn}} = \\sum \\Delta H^\\circ_f(\\text{products}) - \\sum \\Delta H^\\circ_f(\\text{reactants})$'
-        ], { w: 74 }),
-        plaqueFixture('tbl', 'Standard Enthalpies of Formation ($\\Delta H^\\circ_f$)', { x: 116, y: 28 }, [
+        ], { w: 86, h: 18 }),
+        plaqueFixture('tbl', 'Standard Enthalpies of Formation ($\\Delta H^\\circ_f$)', { x: 47, y: 39 }, [
           '$\\ce{CH4(g)}$:  $-74.8\\text{ kJ/mol}$',
           '$\\ce{O2(g)}$:    $0.0\\text{ kJ/mol}$  (standard state)',
           '$\\ce{CO2(g)}$:  $-393.5\\text{ kJ/mol}$',
           '$\\ce{H2O(l)}$:  $-285.8\\text{ kJ/mol}$'
-        ], { w: 62 })
+        ], { w: 86, h: 26 })
       ]
     }),
     hints: [

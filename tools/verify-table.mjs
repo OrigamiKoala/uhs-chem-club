@@ -165,8 +165,14 @@ function checkTableStage(label, stage, solution, misses) {
   for (const k of authoredKeys(spec)) fail(`${label}: the declaration authors an outcome at ${k}; a join is the kit's planner, never data`);
 
   // Layout: on the table, zones apart.
+  // Everything below about where things stand and what is drawn is asked of the table the player sees (`choice.js` `viewOf`):
+  // the cards of a choice stage are picked from the bar over Submit, so they and their slot are not on the bench.
+  t0 = CHOICE.attachChoice(t0, stage.choice, label);
+  const seen0 = CHOICE.viewOf(t0);
+  const onBar = new Set(CHOICE.choiceOf(t0)?.options.map(o => o.id) || []);
   const { w, h } = t0.bounds;
-  for (const p of Object.values(t0.pieces)) {
+  for (const p of Object.values(seen0.pieces)) {
+    if (onBar.has(p.id)) continue;
     const r = REG.radiusOf(kit, p);
     if (p.at.x - r < 0 || p.at.y - r < 0 || p.at.x + r > w || p.at.y + r > h) fail(`${label}: piece ${p.id} starts off the table`);
     // A loose Lewis board's empty joint is hidden until two atoms bond across it (`atoms.js` `settleLooseSlates`).
@@ -174,10 +180,10 @@ function checkTableStage(label, stage, solution, misses) {
   }
   const rects = [
     // An orbit is a round place round a fixed middle: the middle stands on it by design (the `backdrop` flag).
-    ...Object.values(t0.zones.trays).map(z => [`tray ${z.id}`, SNAP.rectOf(z, SNAP.SIZES.tray), Boolean(z.orbit)]),
-    ...Object.values(t0.zones.slots).map(z => [`slot ${z.id}`, SNAP.rectOf(z, SNAP.SIZES.slot)]),
-    ...Object.values(t0.zones.containers).map(z => [`container ${z.id}`, SNAP.rectOf(z, SNAP.SIZES.container)]),
-    ...(t0.zones.rail ? [['the rail', SNAP.rectOf(t0.zones.rail, SNAP.SIZES.rail)]] : []),
+    ...Object.values(seen0.zones.trays).map(z => [`tray ${z.id}`, SNAP.rectOf(z, SNAP.SIZES.tray), Boolean(z.orbit)]),
+    ...Object.values(seen0.zones.slots).map(z => [`slot ${z.id}`, SNAP.rectOf(z, SNAP.SIZES.slot)]),
+    ...Object.values(seen0.zones.containers).map(z => [`container ${z.id}`, SNAP.rectOf(z, SNAP.SIZES.container)]),
+    ...(seen0.zones.rail ? [['the rail', SNAP.rectOf(seen0.zones.rail, SNAP.SIZES.rail)]] : []),
     ['the recorder strip', SNAP.rectOf(t0.recorder.box, { w: 30, h: 18 })],
     // A fixture that is `props.backdrop` is a surface things stand on (an atom's plate, a mixing bowl's, a frame of sockets):
     // pieces start on it and zones lie in it. It must still be wholly on the table and keep clear of every other fixture.
@@ -185,7 +191,7 @@ function checkTableStage(label, stage, solution, misses) {
     ...Object.values(t0.fetch).filter(z => z.at).map(z => [`site plate ${z.id}`, SNAP.rectOf(z, SNAP.SIZES.site)])
   ];
   // A piece that starts loose starts on open table: clear of every zone and of its neighbours.
-  const loose = Object.values(t0.pieces).filter(p => !p.zone && !p.hidden);
+  const loose = Object.values(seen0.pieces).filter(p => !onBar.has(p.id)).filter(p => !p.zone && !p.hidden);
   for (const p of loose) {
     for (const [name, r, backdrop] of rects) {
       // A fixed piece stands ON a fixture by design (the atoms of a slate stand on its board), and a middle stands on its orbit.
@@ -220,7 +226,7 @@ function checkTableStage(label, stage, solution, misses) {
   if (label.includes(' stage ')) {
     const questKey = label.split(' stage ')[0];
     const legacy = LAYOUT_LEGACY.has(questKey);
-    const problems = auditTable(t0, kit, {});
+    const problems = auditTable(seen0, kit, {});
     if (!legacy) for (const m of problems) fail(`${label}: layout — ${m}`);
     if (legacy && !problems.length) layoutClean.add(questKey);
     if (legacy && problems.length) layoutDirty.add(questKey);
@@ -232,7 +238,7 @@ function checkTableStage(label, stage, solution, misses) {
     const pad = LAYOUT.foePadOf(t0.bounds);
     const hits = r => r.x0 < pad.rect.x1 && pad.rect.x0 < r.x1 && r.y0 < pad.rect.y1 && pad.rect.y0 < r.y1;
     for (const [name, r] of rects) if (hits(r)) fail(`${label}: ${name} stands in the foe's corner`);
-    for (const p of Object.values(t0.pieces)) {
+    for (const p of Object.values(seen0.pieces).filter(p => !onBar.has(p.id))) {
       const r = REG.radiusOf(kit, p);
       if (hits({ x0: p.at.x - r, x1: p.at.x + r, y0: p.at.y - r, y1: p.at.y + r })) fail(`${label}: piece ${p.id} stands in the foe's corner`);
     }
@@ -403,7 +409,7 @@ function checkTableStage(label, stage, solution, misses) {
 
   // The picture draws, at phone size and at bench size, start and end.
   for (const [w2, h2] of [[340, 204], [667, 375]]) {
-    for (const [name, st] of [['start', t0], ['end', ends.direct]]) {
+    for (const [name, st] of [['start', seen0], ['end', CHOICE.viewOf(ends.direct)]]) {
       const ctx = makeCtx(w2, h2);
       drawTable(ctx, w2, h2, st, { shown: Object.fromEntries(Object.values(st.pieces).map(p => [p.id, p.at])) });
       if (!ctx.stats.calls) fail(`${label}: the ${name} table draws nothing at ${w2}x${h2}`);
@@ -414,8 +420,10 @@ function checkTableStage(label, stage, solution, misses) {
         const printed = kit.printed ? kit.printed(p, st) : String(p.label);
         if (!printed) continue;
         const drawnDirect = ctx.stats.text.includes(printed);
-        const norm = s => s.replace(/[−-]/g, '-').replace(/[()/]/g, '').replace(/\s+/g, '');
-        const drawnMath = !drawnDirect && printed.includes('$')
+        // A formula is typeset digit by digit (`drawMathText`), so a name written with small digits is read back as its plain letters.
+        const SMALL = '₀₁₂₃₄₅₆₇₈₉⁰¹²³⁴⁵⁶⁷⁸⁹₊₋⁺⁻'; const FULL = '01234567890123456789+-+-';
+        const norm = s => [...s].map(ch => (SMALL.includes(ch) ? FULL[[...SMALL].indexOf(ch)] : ch)).join('').replace(/[−–—-]/g, '-').replace(/[()/]/g, '').replace(/\s+/g, '');
+        const drawnMath = !drawnDirect && (printed.includes('$') || [...printed].some(ch => ch === '−' || SMALL.includes(ch)))
           && norm(ctx.stats.text.join('')).includes(norm(stripMath(printed)));
         if (!drawnDirect && !drawnMath) fail(`${label}: piece "${p.label}" is not drawn at ${w2}x${h2}`);
       }
@@ -426,7 +434,7 @@ function checkTableStage(label, stage, solution, misses) {
   // owes no hit size (it still may not overlap anything, below). An electron is drawn at particle scale (14 px)
   // and grabbed by gestures' generous reach.
   for (const p of Object.values(t0.pieces)) {
-    if (p.fixed) continue;
+    if (p.fixed || onBar.has(p.id)) continue;
     const px = REG.radiusOf(kit, p) * 2 * (340 / w);
     const minPx = p.kind === 'electron' ? 14 : 28;
     if (px < minPx) fail(`${label}: piece ${p.id} is ${px.toFixed(0)} px across at 340 px, under ${minPx}`);
@@ -440,15 +448,21 @@ function driveView(table, script, mode) {
   let state = table;
   const view = new Table2D(stub(), {
     tools: table.tools,
-    onAction: a => { state = MODEL.apply(state, a); view.setState(state); view.settle(); }
+    onAction: a => { state = MODEL.apply(state, a); view.setState(CHOICE.viewOf(state)); view.settle(); }
   });
-  view.setState(state);
+  view.setState(CHOICE.viewOf(state));
   view.settle();
   const kit = REG.getKit(table.kit);
   const tap = p => { view.pointerDown(p); view.pointerUp(p); };
   for (const step of script) {
     const verb = Object.keys(step)[0];
     const arg = step[verb];
+    // An answer on the choice bar is a press of its button, never a drag on the table.
+    const option = verb === 'predict' ? arg : verb === 'place' ? arg.piece : null;
+    if (option && CHOICE.choiceOf(state)?.options.some(o => o.id === option)) {
+      state = MODEL.apply(state, CHOICE.pickAction(state, option)); view.setState(CHOICE.viewOf(state)); view.settle();
+      continue;
+    }
     let piece = null;
     let to = null;
     if (verb === 'place' && arg.to !== undefined) { piece = arg.piece ?? state.carry.held; to = arg.to; }
@@ -498,7 +512,9 @@ function driveView(table, script, mode) {
       view.pointerDown({ x, y: d.track.y });
       view.pointerUp({ x, y: d.track.y });
     } else if (verb === 'run') {
-      const lay = fixtureRun(state.fixtures[typeof arg === 'string' ? arg : arg.fixture]);
+      // A second key beside Run (`props.keys`, "Pour base") sends its own action: the script's press is on that key.
+      const whole = fixtureLayout(state.fixtures[typeof arg === 'string' ? arg : arg.fixture]);
+      const lay = whole.keys?.find(k => JSON.stringify(k.action) === JSON.stringify(step)) || whole.run;
       const mid = { x: (lay.x0 + lay.x1) / 2, y: (lay.y0 + lay.y1) / 2 };
       view.pointerDown(mid);
       view.pointerUp(mid);
@@ -542,7 +558,6 @@ function dialTrack(fixture, name) {
   const lay = fixtureLayout(fixture);
   return { track: lay.dials.find(x => x.name === name), def: fixture.dials[name] };
 }
-function fixtureRun(fixture) { return fixtureLayout(fixture).run; }
 
 console.log('Tabletop — the pipeline on its throwaway stage\n');
 FIX.registerTestKit();
@@ -842,7 +857,8 @@ function driveRailWidget(w, start, want, hand) {
 
 console.log('\nOrder rails — drag into place, never tap in sequence\n');
 const quests = allQuests();
-const live = quests.filter(q => q.status === 'live');
+// A chamber site has no tabletop: `verify:chamber` works its stages.
+const live = quests.filter(q => q.status === 'live' && q.arena !== 'chamber');
 const mods = new Map();
 for (const q of live) mods.set(q.key, await q.module());
 
@@ -1380,6 +1396,8 @@ console.log('\nModels — what a reward card shows is built from its own counts\
 {
   const before = failures;
   const MP = await import('../src/learn/engine/model-parts.js');
+  const CINDERHALO_SCENES = new Set(Object.keys((await import('../src/ui/cinderhalo-anims.js')).CINDERHALO_ANIMS));
+  const LODESTONE_SCENES = new Set(Object.keys((await import('../src/ui/lodestone-anims.js')).LODESTONE_ANIMS));
   let n = 0;
   for (const [key, mod] of mods) {
     mod.STAGES.forEach((st, i) => {
@@ -1399,8 +1417,10 @@ console.log('\nModels — what a reward card shows is built from its own counts\
         const total = (m.type === 'atom' ? [m] : m.items).reduce((a, it) => a + it.p + it.n, 0);
         if (parts.spheres.length !== total) fail(`${label}: the nucleus shows ${parts.spheres.length} particles, not ${total}`);
       }
-      // An explainer animation (Quicklight's) carries no words, in it or under it: the reward card above it says what it shows.
-      if (m.type !== 'quicklight-scene' && !MP.captionOf(m)) fail(`${label}: the reward model has no words under it`);
+      // An explainer animation (Quicklight's, Lodestone's) carries no words, in it or under it: the reward card above it says what it shows.
+      if (m.type === 'lodestone-scene' && !LODESTONE_SCENES.has(m.scene)) fail(`${label}: there is no Lodestone animation named "${m.scene}" (\`ui/lodestone-anims.js\`)`);
+      if (m.type === 'cinderhalo-scene' && !CINDERHALO_SCENES.has(m.scene)) fail(`${label}: there is no Cinder Halo animation named "${m.scene}" (\`ui/cinderhalo-anims.js\`)`);
+      if (m.type !== 'quicklight-scene' && m.type !== 'cinderhalo-scene' && m.type !== 'lodestone-scene' && m.type !== 'verdigris-scene' && !MP.captionOf(m)) fail(`${label}: the reward model has no words under it`);
     });
   }
   if (failures === before) ok(`${n} reward models: each builds, and its particles and electrons are the counts it was given`);

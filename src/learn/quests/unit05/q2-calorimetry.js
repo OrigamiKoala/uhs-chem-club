@@ -104,13 +104,14 @@ export const STAGES = [
     prompt: 'With the same heat added to 100 g of water and 100 g of iron, which reaches a higher temperature?',
     widget,
     table: heatTable({
+      bounds: { w: 122, h: 68 },
       pieces: [
-        note('water', 'Water warms up more', { x: 24, y: 16 }),
-        note('iron', 'Iron warms up more', { x: 70, y: 16 }),
-        note('same', 'Both warm up the same', { x: 116, y: 16 })
+        note('water', 'Water warms up more', { x: 25, y: 11 }),
+        note('iron', 'Iron warms up more', { x: 71, y: 11 }),
+        note('same', 'Both warm up the same', { x: 96, y: 31 })
       ],
-      fixtures: [leadFixture('lead', { x: 36, y: 44 }, { scene: 'heater', w: 62, h: 30 })],
-      zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 114, y: 46 }, size: { w: 48, h: 20 } }] }
+      fixtures: [leadFixture('lead', { x: 37, y: 42 }, { scene: 'heater', w: 66, h: 42 })],
+      zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 96, y: 52 }, size: { w: 44, h: 18 } }] }
     }),
     hints: [
       'Watch the clip: identical heaters warm water on the left and iron on the right.',
@@ -135,8 +136,8 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 2 */
   (() => {
-    const w = cupFixture('water', { x: 28, y: 33 }, { title: 'Water · 100 g', water: 100, T0: 20, joules: Q_WATER, showHeat: true });
-    const i = cupFixture('iron', { x: 84, y: 33 }, { title: 'Iron · 100 g', water: 100, c: IRON_C, T0: 20, joulesList: [112, 225, 449, 898, 2092], joulesStart: 5, showHeat: true });
+    const w = cupFixture('water', { x: 27, y: 29 }, { title: 'Water · 100 g', water: 100, T0: 20, joules: Q_WATER, showHeat: true });
+    const i = cupFixture('iron', { x: 79, y: 29 }, { title: 'Iron · 100 g', water: 100, c: IRON_C, T0: 20, joulesList: [112, 225, 449, 898, 2092], joulesStart: 5, showHeat: true });
     return {
       id: 's2-test',
       title: 'Equal Rises',
@@ -147,7 +148,7 @@ export const STAGES = [
       },
       prompt: 'The water rose 5.0 °C using 2,092 J, so how much heat does the iron need for the same rise?',
       widget,
-      table: heatTable({ fixtures: [w.fixture, i.fixture], zones: { slots: [w.slot, i.slot] } }),
+      table: heatTable({ bounds: { w: 106, h: 58 }, fixtures: [w.fixture, i.fixture], zones: { slots: [w.slot, i.slot] } }),
       hints: [
         'Compare RISE and HEAT on both panels, then adjust the "Heater" dial on the iron panel to match the water\'s RISE.',
         'At 449 J the iron rises twice as much as the water, so compare how much heat gives half that rise.',
@@ -169,7 +170,7 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 3 */
   (() => {
-    const w = cupFixture('water', { x: 30, y: 32 }, { title: `Water bath · ${BATH_3} g`, water: BATH_3, T0: 20, joules: Q_BATH });
+    const w = cupFixture('water', { x: 27, y: 31 }, { title: `Water bath · ${BATH_3} g`, water: BATH_3, T0: 20, joules: Q_BATH });
     return {
       id: 's3-equation',
       title: 'The Heat Equation',
@@ -193,15 +194,15 @@ export const STAGES = [
       entry: { id: 'joules', label: 'Heat absorbed', unit: 'J' },
       widget,
       table: heatTable({
+        bounds: { w: 110, h: 62 },
         fixtures: [
           w.fixture,
-          plaqueFixture('ref', 'Reference', { x: 106, y: 19 }, [
-            '$q = C \\Delta T$',
-            '$C = m c$',
+          plaqueFixture('ref', 'Reference', { x: 80, y: 31 }, [
+            '$q = C \\Delta T \\quad (C = m c)$',
             '$q$: heat (J)   $C$: heat capacity ($\\text{J/}^\\circ\\text{C}$)',
             '$m$: mass (g)   $\\Delta T$: temp change (°C)',
             '$c$ of water $= 4.184\\text{ J/(g}\\cdot{}^\\circ\\text{C)}$'
-          ], { w: 68 }),
+          ], { w: 52, h: 43.5 }),
         ],
         zones: { slots: [w.slot] }
       }),
@@ -238,7 +239,7 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 4 */
   (() => {
-    const a = cupFixture('cup', { x: 28, y: 33 }, { title: `Bath · ${BATH_4} g`, water: BATH_4, T0: 21 });
+    const a = cupFixture('cup', { x: 27, y: 31 }, { title: `Bath · ${BATH_4} g`, water: BATH_4, T0: 21 });
     return {
       id: 's5-reaction',
       title: 'Catching a Reaction',
@@ -247,15 +248,15 @@ export const STAGES = [
       entry: { id: 'joules', label: 'Heat released', unit: 'J' },
       widget,
       table: heatTable({
-        pieces: [charge('mix', 'Acid and base mix', { x: 76, y: 20 }, { ...MIX, shown: '' })],
+        bounds: { w: 112, h: 62 },
+        pieces: [charge('mix', 'Acid and base mix', { x: 82, y: 45 }, { ...MIX, shown: '' })],
         fixtures: [
           a.fixture,
-          plaqueFixture('ref', 'Reference', { x: 118, y: 18 }, [
+          plaqueFixture('ref', 'Reference', { x: 82, y: 21 }, [
             FORMULA,
-            'Heat released by reaction',
-            '= heat absorbed by bath',
+            'Heat released = heat absorbed by bath',
             '$c$ of water $= 4.184\\text{ J/(g}\\cdot{}^\\circ\\text{C)}$'
-          ], { w: 52 }),
+          ], { w: 52, h: 24 }),
         ],
         zones: { slots: [a.slot] }
       }),
@@ -283,7 +284,7 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 5 */
   (() => {
-    const a = cupFixture('cup', { x: 28, y: 33 }, { title: 'Bath · 100 g', water: 100, T0: 20 });
+    const a = cupFixture('cup', { x: 27, y: 27 }, { title: 'Bath · 100 g', water: 100, T0: 20 });
     const names = [['al', 'Aluminium'], ['fe', 'Iron'], ['cu', 'Copper'], ['ag', 'Silver']];
     return {
       id: 's4-fitting',
@@ -293,22 +294,21 @@ export const STAGES = [
       prompt: 'Which metal is the hot pipe fitting made of?',
       widget,
       table: heatTable({
+        bounds: { w: 116, h: 72 },
         pieces: [
-          block('fitting', 'Pipe fitting', { x: 76, y: 20 }, { ...FITTING, mass: '50.0 g' }),
-          ...names.map(([id, label], k) => tag(id, label, { x: 70 + (k % 2) * 28, y: 44 + Math.floor(k / 2) * 13 }))
+          block('fitting', 'Pipe fitting', { x: 96, y: 45 }, { ...FITTING, mass: '50.0 g' }),
+          ...names.map(([id, label], k) => tag(id, label, { x: 17 + k * 28, y: 62 }))
         ],
         fixtures: [
           a.fixture,
-          plaqueFixture('ref', 'Reference', { x: 122, y: 20 }, [
-            FORMULA,
-            'so $c = \\frac{q}{m \\Delta T}$',
-            'Heat into water = heat out of metal',
+          plaqueFixture('ref', 'Reference', { x: 83, y: 20 }, [
+            `${FORMULA},  $c = \\frac{q}{m \\Delta T}$`,
             '$c$ of water $= 4.184\\text{ J/(g}\\cdot{}^\\circ\\text{C)}$',
             'Aluminium: 0.897   Iron: 0.449',
             'Copper: 0.385   Silver: 0.235'
-          ], { w: 52 })
+          ], { w: 56, h: 28 })
         ],
-        zones: { slots: [a.slot, { id: 'answer', label: 'The fitting is', at: { x: 130, y: 46 }, size: { w: 30, h: 14 } }] }
+        zones: { slots: [a.slot, { id: 'answer', label: 'The fitting is', at: { x: 64, y: 45 }, size: { w: 28, h: 12 } }] }
       }),
       hints: [
         'Drop the fitting into the cup, then read how much the bath warmed and how much the fitting cooled.',
@@ -341,7 +341,8 @@ export const STAGES = [
     entry: { id: 'jg', label: 'Heat of fusion', unit: 'J/g' },
     widget,
     table: heatTable({
-      fixtures: [curveFixture('heating', { x: 62, y: 30 }, { ...MELT, w: 100, h: 44, readout: 'both', title: 'Heating 10.0 g of ice' })]
+      bounds: { w: 108, h: 62 },
+      fixtures: [curveFixture('heating', { x: 54, y: 31 }, { ...MELT, w: 100, h: 52, readout: 'both', title: 'Heating 10.0 g of ice' })]
     }),
     hints: [
       'Slide the Burner dial and note the heat added when melting begins at 0 °C (~418 J) and when the last ice melts (~3,758 J).',
@@ -374,15 +375,16 @@ export const STAGES = [
     entry: { id: 'kj', label: 'Heat needed', unit: 'kJ' },
     widget,
     table: heatTable({
+      bounds: { w: 124, h: 66 },
       fixtures: [
-        plaqueFixture('ref', 'Reference', { x: 35, y: 28 }, [
+        plaqueFixture('ref', 'Reference', { x: 26, y: 33 }, [
           FORMULA,
-          'Heat of fusion of ice: 334 J/g',
+          'Heat of fusion (ice): 334 J/g',
           'Heat of vaporization: 2,260 J/g',
           '$c$ of water $= 4.184\\text{ J/(g}\\cdot{}^\\circ\\text{C)}$',
           '1 kJ = 1,000 J'
-        ], { w: 62 }),
-        curveFixture('heating', { x: 109, y: 30 }, { m: 10, from: 0, to: 100, w: 76, h: 42, readout: 'temp', title: 'Heating 10.0 g of ice' })
+        ], { w: 46, h: 56 }),
+        curveFixture('heating', { x: 87, y: 33 }, { m: 10, from: 0, to: 100, w: 68, h: 56, readout: 'temp', title: 'Heating 10.0 g of ice' })
       ]
     }),
     hints: [

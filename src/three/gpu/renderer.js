@@ -108,6 +108,13 @@ const STRONG_INTEL_RE = /\b(arc|iris|xe)\b/i;
 const WEAK_MOBILE_GPU_RE = /\b(mali|powervr|vivante|adreno\s*[3456]\d\d)\b/i;
 
 const webgpuProbeCache = new Map();
+/** How many textures one shader may read on this machine's WebGPU adapter (set by the probe; WebGPU's own default is 16). */
+let sampledTextures = 16;
+/**
+ * A baked, shadowed, clustered-light ground reads 17 or more textures in one shader, one past WebGPU's default of 16: its pipeline was
+ * refused and the ground went undrawn. The device is asked for up to 32, never more than the adapter has (asking past it fails).
+ */
+export const deviceLimits = () => (sampledTextures > 16 ? { maxSampledTexturesPerShaderStage: Math.min(32, sampledTextures) } : {});
 
 let webgl2 = null;
 /** Can this browser make a WebGL 2 context? (Asked once.) */
@@ -180,6 +187,7 @@ export async function probePreferWebGPU({ powerPreference = 'high-performance' }
   try {
     const adapter = await navigator.gpu.requestAdapter({ powerPreference });
     ok = !isWeakWebGPUAdapter(adapter);
+    sampledTextures = adapter?.limits?.maxSampledTexturesPerShaderStage || 16;
   } catch (e) {
     ok = false;
   }
@@ -198,7 +206,7 @@ export async function createRenderer(opts = {}) {
   if (typeof forceWebGL !== 'boolean') {
     const preferWebGPU = await probePreferWebGPU({ powerPreference: opts.powerPreference || 'high-performance' });
     forceWebGL = !preferWebGPU;
-  }
+  } else if (!forceWebGL) await probePreferWebGPU({ powerPreference: opts.powerPreference || 'high-performance' }); // the device's limits
   // When desktop WebGPU uses PostEffects (TRAA), the scene is already anti-aliased temporally and the final
   // draw is a flat full-screen quad; keeping swapchain MSAA on allocates 4x color+depth targets and resolves
   // them every frame for no visual gain. WebGL 2 fallback has no TRAA and keeps MSAA.
@@ -229,7 +237,7 @@ export function createRendererNow({
   // no warm-up, and two devices fighting over one GPU process while a modal was open over a world. They are small
   // still-or-spinning scenes that use nothing WebGPU-only, and they were plain WebGL viewers before the port.
   const useWebGL = typeof forceWebGL === 'boolean' ? forceWebGL : hasWebGL2();
-  const renderer = new WebGPURenderer({ canvas, antialias, alpha, powerPreference, outputBufferType, forceWebGL: useWebGL });
+  const renderer = new WebGPURenderer({ canvas, antialias, alpha, powerPreference, outputBufferType, forceWebGL: useWebGL, ...(useWebGL ? {} : { requiredLimits: deviceLimits() }) });
   renderer.userData = { inlineOutput: { toneMapping: mapping }, defaultContextNode: renderer.contextNode };
   renderer.toneMapping = THREE.NoToneMapping;
   renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
@@ -461,6 +469,19 @@ export function installSmoothDraws(renderer, { touch = isTouchPrimary() } = {}) 
     const sf = nbs && pipelines.programs.fragment.get(nbs.fragmentShader);
     return Boolean(sv && sf && pipelines.caches.has(pipelines._getRenderCacheKey(ro, sv, sf)));
   };
+
+  const bindings = renderer._bindings;
+  if (bindings && typeof bindings.deleteForRender === 'function' && !bindings._guardedSmoothDispose) {
+    const origDelete = bindings.deleteForRender.bind(bindings);
+    bindings.deleteForRender = (renderObject) => {
+      if (!bindings.has(renderObject) || bindings.get(renderObject).initialized !== true) {
+        bindings.delete(renderObject);
+        return;
+      }
+      return origDelete(renderObject);
+    };
+    bindings._guardedSmoothDispose = true;
+  }
 
   const direct = renderer._renderObjectDirect;
   renderer._renderObjectDirect = function (object, material, scene, camera, lightsNode, group, clippingContext, passId) {

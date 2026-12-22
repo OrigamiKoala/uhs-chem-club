@@ -71,6 +71,7 @@ await page.evaluate(async mode => {
   session.saveLearn?.();
   session.saveSession?.();
   session.setGfxTier?.(mode === 'off' ? 'T1' : 'T4', true);
+  window.__skipVoyage = true;
 }, MODE);
 
 /** Close the briefing card and any tour bubble. */
@@ -102,10 +103,15 @@ async function settled(timeout) {
 for (const t of targets) {
   const [qpath, st] = t.split(':');
   const [unit, qid] = qpath.split('/');
-  await page.goto(`${BASE}#/learn/${unit}/${qid}`);
-  await page.reload();
+  // Travel directly to the bench, bypassing pre-flight briefing modal, voyage flight, and full page reload.
+  await page.evaluate(({ unit, qid }) => {
+    window.__prevLqRunner = window.__lqRunner || null;
+    window.__skipVoyage = true;
+    if (window.__goDirect) window.__goDirect(`${unit}/${qid}`);
+    else window.location.hash = `#/learn/${unit}/${qid}`;
+  }, { unit, qid });
   try {
-    await page.waitForSelector('.lq-tstrip, .lq-prompt', { timeout: 60000 });
+    await page.waitForFunction(() => window.__lqRunner && window.__lqRunner !== window.__prevLqRunner && document.querySelector('.lq-tstrip, .lq-prompt'), null, { timeout: 60000, polling: 200 });
   } catch {
     console.log('  no bench', t);
     await page.screenshot({ path: `${out}/${unit}-${qid}-FAIL.png` });

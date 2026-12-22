@@ -5,7 +5,7 @@
  *
  * The notebook stores only IDS (`session.notebook`, synced to the Sheet), and
  * this file turns an id back into the words. Nothing here is copied from the
- * story files: an entry is a lookup into `saga.js` or `quest1.js`, so
+ * story files: an entry is a lookup into `saga.js`, so
  * correcting a line of story corrects it in every player's notebook, and a
  * notebook can never show a line the game did not.
  *
@@ -15,16 +15,12 @@
  *   world-end:<worldId>     how that world's fight ended, and what the Case File made of it
  *   clue:<clueId>           a piece of evidence
  *   spine:<beatId>          a Vess transmission aboard the Avalon
- *   erebus:contract         the Charge Gardens contract
- *   erebus:pylon:<stage>    the transmission that opens a pylon
- *   erebus:milestone:<stage>
- *   erebus:debrief:<n>      a section of the contract debrief
  *   crew:<taskId>           a crew member's old side task, returned (`src/npc/leads.js` `leadForTask`)
  *   lead:<leadId>           a side lead, done: its field note (`src/npc/leads/<world>.js`)
+ * An id of a retired quest (`erebus:...`) names nothing any more and is left out of the notebook.
  */
 
 import { ACTS, CLUES, SPINE_BEATS, CAMPAIGN_STORY, EPISODES } from './saga.js';
-import { QUEST1_STORY } from './quest1.js';
 import { ALL_LEADS, leadForTask } from '../npc/leads.js';
 
 export const LORE_KINDS = {
@@ -36,7 +32,7 @@ export const LORE_KINDS = {
   fieldnote: 'Field note'
 };
 
-/** Story order: the prologue, then the acts, then the Erebus contract's own log. */
+/** Story order: the prologue, then the acts. */
 const ACT_ORDER = ['prologue', ...ACTS.map(a => a.id)];
 
 export function actTitle(actId) {
@@ -137,43 +133,6 @@ export function getLore(id) {
     };
   }
 
-  if (kind === 'erebus') {
-    const base = [ACT_ORDER.indexOf('act1'), -1];
-    if (a === 'contract') {
-      const br = QUEST1_STORY.briefing;
-      return {
-        id, kind: 'contract', act: 'act1', worldId: 'erebus', sort: [...base, 10],
-        title: QUEST1_STORY.contract.title, speaker: br.speaker, text: br.message,
-        source: `${br.contractor} · ${br.subtitle}`
-      };
-    }
-    if (a === 'pylon') {
-      const stageNo = Number(b);
-      const p = QUEST1_STORY.pylons[stageNo - 1];
-      if (!p || !p.transmission) return null;
-      return {
-        id, kind: 'transmission', act: 'act1', worldId: 'erebus', sort: [...base, 20 + stageNo],
-        title: `Pylon ${stageNo}`, speaker: 'Vess', text: p.transmission,
-        source: `Erebus · Pylon ${stageNo}`
-      };
-    }
-    if (a === 'milestone') {
-      const m = QUEST1_STORY.milestones[b];
-      if (!m) return null;
-      return {
-        id, kind: 'transmission', act: 'act1', worldId: 'erebus', sort: [...base, 20 + Number(b) + 0.5],
-        title: `Pylon ${b} Online`, speaker: 'Ship', text: m.line, source: `Erebus · Pylon ${b}`
-      };
-    }
-    if (a === 'debrief') {
-      const sec = (QUEST1_STORY.debrief.sections || [])[Number(b)];
-      if (!sec) return null;
-      return {
-        id, kind: 'outcome', act: 'act1', worldId: 'erebus', sort: [...base, 60 + Number(b)],
-        title: sec.title, speaker: sec.speaker || 'Vess', text: sec.text, source: 'Erebus · Contract debrief'
-      };
-    }
-  }
   return null;
 }
 
@@ -188,10 +147,6 @@ export function allLoreIds() {
   }
   Object.keys(CLUES).forEach(c => ids.push(`clue:${c}`));
   SPINE_BEATS.forEach(b => ids.push(`spine:${b.id}`));
-  ids.push('erebus:contract');
-  QUEST1_STORY.pylons.forEach((p, i) => { if (p.transmission) ids.push(`erebus:pylon:${i + 1}`); });
-  Object.keys(QUEST1_STORY.milestones).forEach(m => ids.push(`erebus:milestone:${m}`));
-  (QUEST1_STORY.debrief.sections || []).forEach((_, i) => ids.push(`erebus:debrief:${i}`));
   for (const lead of Object.values(ALL_LEADS)) {
     if (lead.fromTask && lead.taskNote) ids.push(`crew:${lead.fromTask}`);
     if (lead.note) ids.push(`lead:${lead.id}`);

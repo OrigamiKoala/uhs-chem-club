@@ -274,8 +274,6 @@ function paintNails(ctx, f, state, b) {
     }
     put(ctx, METALS[p.metal].name === 'tin' ? 'Tin' : METALS[p.metal].name[0].toUpperCase() + METALS[p.metal].name.slice(1), F.x(cx), F.y(top + 24.5), F.size(2.6, 6.8), { color: TEXT, weight: 700, maxW: F.len(U.col - 2) });
   }
-  put(ctx, 'Each nail is wired to the metal named under its beaker.', F.x(2), F.y(top + 30), F.size(2.1, 6.0), { align: 'left', color: DUST, maxW: F.len(f.size.w - 38) });
-  put(ctx, 'Blue spots show where the iron is dissolving.', F.x(2), F.y(top + 33.6), F.size(2.1, 6.0), { align: 'left', color: DUST, maxW: F.len(f.size.w - 38) });
 }
 
 function runNails(state, fid) {

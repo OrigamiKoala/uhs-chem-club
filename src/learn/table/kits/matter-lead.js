@@ -31,7 +31,7 @@ const dot = (ctx, F, x, y, r, color) => { ctx.fillStyle = color; ctx.beginPath()
 function paintLeadClip(ctx, f, state, b) {
   const F = frameOf(b);
   const t = b.clock || 0;
-  const w = f.size.w; const h = f.size.h; const top = 6;
+  const w = f.size.w; const h = f.size.h; const top = 3;
   const box = (x, y, bw, bh) => { ctx.strokeStyle = DIM; ctx.lineWidth = 1; ctx.strokeRect(Math.round(F.x(x)) + 0.5, Math.round(F.y(y)) + 0.5, Math.round(F.len(bw)), Math.round(F.len(bh))); };
   const scene = f.props.scene;
   if (scene === 'water-heat') {
@@ -71,7 +71,6 @@ function paintLeadClip(ctx, f, state, b) {
     ctx.strokeStyle = AMBER; ctx.lineWidth = Math.max(1, F.len(0.45 * (1 - apart * 0.7)));
     ctx.beginPath(); ctx.moveTo(F.x(cx - gap + ax), F.y(cy + ay)); ctx.lineTo(F.x(cx + gap + bx), F.y(cy + by)); ctx.stroke(); ctx.lineWidth = 1;
     dot(ctx, F, cx - gap + ax, cy + ay, 2.4, '#7a98b8'); dot(ctx, F, cx + gap + bx, cy + by, 2.4, '#7a98b8');
-    say(ctx, 'Pulling two molecules apart takes energy', F.x(cx), F.y(h - 5), F.size(1.8, 5.8), { align: 'center', color: DUST, maxW: F.len(w - 10) });
     return;
   }
   if (scene === 'sealed') {
@@ -96,8 +95,6 @@ function paintLeadClip(ctx, f, state, b) {
     box(8, top, w - 16, h - top - 3);
     ctx.strokeStyle = DUST; ctx.setLineDash([2, 1.5]);
     ctx.beginPath(); ctx.moveTo(F.x(8), F.y(meshY)); ctx.lineTo(F.x(w - 8), F.y(meshY)); ctx.stroke(); ctx.setLineDash([]);
-    say(ctx, 'FILTER PAPER', F.x(w / 2), F.y(meshY - 1.5), F.size(1.7, 5.5), { align: 'center', color: DUST });
-    say(ctx, 'CLEAN CUP', F.x(w / 2), F.y(h - 5), F.size(1.7, 5.5), { align: 'center', color: DIM });
     for (let i = 0; i < 10; i++) {
       const k = (t * (0.14 + 0.06 * h01(i, 1)) + h01(i, 2)) % 1;
       dot(ctx, F, 14 + (w - 28) * h01(i, 3), top + 1.5 + k * (meshY - top - 3), 0.85, i % 3 === 0 ? '#d8c49a' : '#7fb2d9');
@@ -111,7 +108,35 @@ function paintLeadClip(ctx, f, state, b) {
       const [dx, dy] = slideAt(i, t, 0.9, 1.0);
       dot(ctx, F, 14 + (i % 4) * ((w - 28) / 3) + dx, top + 8 + Math.floor(i / 4) * 5 + dy, 0.9, '#7fb2d9');
     }
-    say(ctx, '500 mL WATER', F.x(w / 2), F.y(h - 5), F.size(1.7, 5.5), { align: 'center', color: DUST });
+    return;
+  }
+  if (scene === 'crystal-glass') {
+    const pw = (w - 9) / 2; const ph = h - top - 3;
+    for (let k = 0; k < 2; k++) {
+      const x0 = 3 + k * (pw + 3);
+      box(x0, top, pw, ph);
+      for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) {
+        const i = k * 12 + r * 4 + c;
+        const [dx, dy] = shakeAt(i, t, 0.28, 1.1);
+        const jx = k === 1 ? (h01(i, 7) - 0.5) * 3.6 : 0;
+        const jy = k === 1 ? (h01(i, 9) - 0.5) * 3.0 : 0;
+        const cx = x0 + (c + 0.5) * (pw / 4) + jx + dx;
+        const cy = top + (r + 0.5) * (ph / 3) + jy + dy;
+        dot(ctx, F, cx, cy, 1.05, k === 0 ? '#a8b8c8' : '#c8a882');
+      }
+    }
+    return;
+  }
+  if (scene === 'ice-melt') {
+    box(4, top, w - 8, h - top - 5);
+    const bx = 8; const by = top + 3; const bw = w - 16; const bh = h - top - 11;
+    for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) {
+      const i = r * 4 + c;
+      const [dx, dy] = shakeAt(i, t, 0.45, 1.4);
+      paintGlyph(ctx, 'H2O', F.x(bx + (c + 0.5) * (bw / 4) + dx), F.y(by + (r + 0.5) * (bh / 3) + dy), F.len(1.6));
+    }
+    ctx.strokeStyle = AMBER; ctx.lineWidth = Math.max(1.5, F.len(0.5));
+    ctx.beginPath(); ctx.moveTo(F.x(10), F.y(h - 3)); ctx.lineTo(F.x(w - 10), F.y(h - 3)); ctx.stroke(); ctx.lineWidth = 1;
     return;
   }
   say(ctx, '', 0, 0, 6);

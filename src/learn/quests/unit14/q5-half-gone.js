@@ -20,7 +20,7 @@
 
 import { createRunner, stateFromScript, entryNumber } from '../../engine/stagerunner.js';
 import { remember, recall } from '../../engine/predict.js';
-import { nukeTable, ndecayFixture, decayRead, nchoiceFixture, chosenIndex, note, plaqueFixture } from '../../table/kits/nuke.js';
+import { nukeTable, ndecayFixture, decayRead, nchoiceFixture, chosenIndex, nleadFixture, note, plaqueFixture } from '../../table/kits/nuke.js';
 import { commas } from '../../table/kits/nuke-draw.js';
 import { C14_LIVING } from '../../engine/nucdata.js';
 
@@ -57,7 +57,7 @@ export const STAGES = [
     briefing: { speaker: SPEAKER, body: 'Each radioactive nucleus has the same chance of decaying on any day, regardless of its age. The grid shows 256 iodine-131 nuclei on one clock.' },
     prompt: 'On which day have half of the iodine-131 nuclei decayed?',
     widget,
-    table: nukeTable({ pieces: [], fixtures: [iodine({ bigStep: 4 })] }),
+    table: nukeTable({ pieces: [], fixtures: [iodine({ bigStep: 4, at: { x: 59, y: 36 }, w: 112, h: 68 })] }, { w: 118, h: 72 }),
     hints: [
       'Look at the remaining count under the iodine-131 grid as the clock advances.',
       'Watch the remaining count under the grid compared with the starting 256.',
@@ -69,7 +69,7 @@ export const STAGES = [
       if (r.t === 8) return { ok: true };
       return { ok: false, msg: `On day ${r.t}, ${r.left[0]} of 256 nuclei remain (${r.left[0] > 128 ? 'more' : 'less'} than half, 128).` };
     },
-    reward: { log: 'Iodine-131: 128 of 256 left after 8 days.', title: 'Half-Life', body: 'Eight days: 128 of 256 nuclei remain. The time it takes for half of a radioactive sample to decay is its half-life.' }
+    reward: { log: 'Iodine-131: 128 of 256 left after 8 days.', title: 'Half-Life', model: { type: 'cinderhalo-scene', scene: 'halve-1' }, body: 'Eight days: 128 of 256 nuclei remain. The time it takes for half of a radioactive sample to decay is its half-life.' }
   },
 
   /* ---------------------------------------------------------------- 2 */
@@ -81,10 +81,11 @@ export const STAGES = [
     prompt: 'If half of the iodine-131 remains after 8 days, how much do you expect remains after 16 days?',
     widget,
     table: nukeTable({
-      pieces: [note('g-none', 'None', { x: 34, y: 14 }), note('g-quarter', 'A quarter', { x: 34, y: 33 }), note('g-half', 'Still half', { x: 34, y: 52 })],
-      fixtures: [],
-      zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 112, y: 30 }, size: { w: 46, h: 16 } }] }
-    }),
+      layout: 'as-drawn',
+      pieces: [note('g-none', 'None', { x: 16, y: 56 }), note('g-quarter', 'A quarter', { x: 42, y: 56 }), note('g-half', 'Still half', { x: 68, y: 56 })],
+      fixtures: [nleadFixture('lead', { x: 54, y: 33 }, { scene: 'half', w: 102, h: 62 })],
+      zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 94, y: 56 }, size: { w: 24, h: 11 } }] }
+    }, { w: 108, h: 66 }),
     hints: [
       'There is no wrong prediction, so choose how much iodine-131 you expect after 16 days.',
       'Remember that half of the 256 nuclei decayed during the first 8 days.',
@@ -109,7 +110,7 @@ export const STAGES = [
       title: 'Sixteen Days',
       get prompt() { const g = guess(); return `How much iodine-131 remains after 16 days?${g ? ` You predicted ${g}.` : ''}`; },
       widget,
-      table: nukeTable({ pieces: [], fixtures: [iodine({ bigStep: 8, w: 108, at: { x: 56, y: 31 } }), nchoiceFixture('ans', 'After 16 days', { x: 131, y: 32 }, { options: ['None (0 of 256)', 'A quarter (64 of 256)', 'A half (128 of 256)'], w: 34 })] }),
+      table: nukeTable({ pieces: [], fixtures: [iodine({ bigStep: 8, w: 114, h: 41, at: { x: 61, y: 22.5 } }), nchoiceFixture('ans', 'After 16 days', { x: 61, y: 58.5 }, { options: ['None (0 of 256)', 'A quarter (64 of 256)', 'A half (128 of 256)'], w: 114 })] }, { w: 122, h: 74 }),
       hints: [
         'Look at the remaining nuclei in the grid and on the graph at day 16.',
         'Compare how many nuclei remain at day 16 with day 8.',
@@ -128,7 +129,8 @@ export const STAGES = [
         return {
           log: 'Iodine-131: 64 of 256 left after 16 days.',
           title: 'Half Again',
-          body: `A quarter.${g ? ` You predicted ${g}.` : ''} Each half-life halves whatever remains, so the amount gets smaller without reaching zero in any whole number of half-lives.`
+          model: { type: 'cinderhalo-scene', scene: 'halve-2' },
+          body: `A quarter.${g ? ` You predicted ${g}.` : ''} Each half-life halves whatever is left, not the starting amount: 256 becomes 128, then 64.`
         };
       }
     };
@@ -143,10 +145,10 @@ export const STAGES = [
     table: nukeTable({
       pieces: [],
       fixtures: [
-        ndecayFixture('grid', { x: 60, y: 31 }, { grids: [{ N0: 256, seed: 7, label: '256' }, { N0: 64, seed: 11, label: '64' }], half: I131, unit: 'day', bigStep: 8, max: 24, plot: 'count', title: 'Iodine-131, two samples', parent: 'iodine-131', daughter: 'xenon-131', emit: 'beta' }),
-        nchoiceFixture('ans', 'Takes longer', { x: 134, y: 32 }, { options: ['The 256 sample', 'The 64 sample', 'Both take the same time'], w: 28 })
+        ndecayFixture('grid', { x: 61, y: 22.5 }, { grids: [{ N0: 256, seed: 7, label: '256' }, { N0: 64, seed: 11, label: '64' }], half: I131, unit: 'day', bigStep: 8, max: 24, plot: 'count', title: 'Iodine-131, two samples', parent: 'iodine-131', daughter: 'xenon-131', emit: 'beta', w: 114, h: 41 }),
+        nchoiceFixture('ans', 'Takes longer', { x: 61, y: 58.5 }, { options: ['The 256 sample', 'The 64 sample', 'Both take the same time'], w: 114 })
       ]
-    }),
+    }, { w: 122, h: 74 }),
     hints: [
       'Look at both grids and the fraction-left graph as the clock reaches day 8.',
       'Check which day each grid drops to half its starting nuclei.',
@@ -160,7 +162,7 @@ export const STAGES = [
       if (pick === 3) return { ok: true };
       return { ok: false, msg: 'On day 8, the large grid dropped to 128 of 256 and the small grid dropped to 32 of 64: both halved together.' };
     },
-    reward: { log: 'Both samples halve in 8 days.', title: 'The Same Half-Life', body: 'Both take 8 days. Half-life depends only on the isotope, not on how much sample you start with.' }
+    reward: { log: 'Both samples halve in 8 days.', title: 'The Same Half-Life', model: { type: 'cinderhalo-scene', scene: 'two-samples' }, body: 'Both take 8 days. Half-life depends only on the isotope, not on how much sample you start with.' }
   },
 
   /* ---------------------------------------------------------------- 5 */
@@ -184,7 +186,7 @@ export const STAGES = [
     prompt: 'What is the rate constant $k$ of iodine-131, in per day?',
     widget,
     entry: { id: 'k', label: '$k$, per day', unit: '' },
-    table: nukeTable({ pieces: [], fixtures: [iodine({ bigStep: 8, plot: 'count', w: 112 }), plaqueFixture('ref', 'Rate constant', { x: 134, y: 20 }, ['$t_{1/2} = \\frac{0.693}{k}$'], { w: 28 })] }),
+    table: nukeTable({ pieces: [], fixtures: [iodine({ bigStep: 8, plot: 'count', w: 112, h: 52, at: { x: 59, y: 28 } }), plaqueFixture('ref', 'Rate constant', { x: 59, y: 63 }, ['$t_{1/2} = \\frac{0.693}{k}$'], { w: 112 })] }, { w: 118, h: 72 }),
     hints: [
       'Look at iodine-131\'s half-life on the grid and the formula on the plate.',
       'Use the formula on the plate to solve for $k$.',
@@ -236,10 +238,10 @@ export const STAGES = [
     table: nukeTable({
       pieces: [],
       fixtures: [
-        ndecayFixture('grid', { x: 58, y: 31 }, { grids: [{ N0: 256, seed: 5, label: 'Carbon-14 in charred wood' }], half: 5730, unit: 'year', step: 1000, bigStep: 5, max: 24000, plot: 'count', rate: C14_LIVING, rateUnit: 'per minute per gram', rateDp: 1, title: 'Carbon-14 after death', parent: 'carbon-14', daughter: 'nitrogen-14', emit: 'beta', w: 110 }),
-        plaqueFixture('ref', 'Crater wood', { x: 134, y: 24 }, ['Now: $1.9\\text{ /min/g}$', 'Living: $15.3\\text{ /min/g}$', '$t_{1/2}: 5{,}730\\text{ years}$'], { w: 32 })
+        ndecayFixture('grid', { x: 59, y: 26 }, { grids: [{ N0: 256, seed: 5, label: 'Carbon-14 in charred wood' }], half: 5730, unit: 'year', step: 5730, max: 22920, plot: 'count', rate: C14_LIVING, rateUnit: 'per minute per gram', rateDp: 1, title: 'Carbon-14', parent: 'carbon-14', daughter: 'nitrogen-14', emit: 'beta', w: 112, h: 48 }),
+        plaqueFixture('ref', 'Crater wood', { x: 59, y: 61 }, ['Now 1.9, living 15.3 per minute per gram'], { w: 112 })
       ]
-    }),
+    }, { w: 118, h: 72 }),
     hints: [
       'Look at the carbon-14 count rate on the clock as it drops toward 1.9 per minute per gram.',
       'Count how many times 15.3 must be halved to reach 1.9.',
@@ -273,11 +275,11 @@ export const STAGES = [
     table: nukeTable({
       pieces: [],
       fixtures: [
-        ndecayFixture('grid', { x: 50, y: 31 }, { grids: [{ N0: 256, seed: 13, label: 'The vial' }], half: 6.01, unit: 'hour', step: 1, bigStep: 6, max: 18, plot: 'count', rate: 1600, title: 'The sealed vial', parent: 'not yet decayed', daughter: 'decayed', emit: null, w: 96 }),
-        plaqueFixture('ref', 'Half-lives', { x: 124, y: 15 }, ['Fluorine-18: 1.8 hours', 'Technetium-99m: 6.0 hours', 'Iodine-131: 8.0 days'], { w: 46 }),
-        nchoiceFixture('ans', 'The vial holds', { x: 124, y: 46 }, { options: ['Iodine-131', 'Technetium-99m', 'Fluorine-18'], w: 44 })
+        ndecayFixture('grid', { x: 62, y: 22 }, { grids: [{ N0: 256, seed: 13, label: 'The vial' }], half: 6.01, unit: 'hour', step: 1, bigStep: 6, max: 18, plot: 'count', rate: 1600, title: 'The sealed vial', parent: 'not yet decayed', daughter: 'decayed', emit: null, w: 118, h: 40 }),
+        plaqueFixture('ref', 'Half-lives', { x: 32, y: 58 }, ['Fluorine-18: 1.8 hours', 'Technetium-99m: 6.0 hours', 'Iodine-131: 8.0 days'], { w: 57 }),
+        nchoiceFixture('ans', 'The vial holds', { x: 92, y: 58 }, { options: ['Iodine-131', 'Technetium-99m', 'Fluorine-18'], w: 57 })
       ]
-    }),
+    }, { w: 124, h: 74 }),
     hints: [
       'Look at how fast the sealed vial\'s count rate drops on the graph.',
       'Find how many hours it takes the count rate to drop from 1,600 to 800.',
@@ -291,7 +293,7 @@ export const STAGES = [
       if (pick === 2) return { ok: true };
       return { ok: false, msg: pick === 3 ? 'In 2 hours, the count rate only dropped from 1,600 to about 1,270, not half.' : 'In 6 hours, the count rate already halved to 800, far faster than 8 days.' };
     },
-    reward: { log: 'The vial halves every 6 hours: technetium-99m.', title: 'Its Own Signature', body: 'Technetium-99m: the count rate halved every 6 hours. Every isotope has its own half-life, which helps identify it.' }
+    reward: { log: 'The vial halves every 6 hours: technetium-99m.', title: 'Its Own Signature', model: { type: 'cinderhalo-scene', scene: 'vial-match' }, body: 'Technetium-99m: the count rate halved every 6 hours. Every isotope has its own half-life, which helps identify it.' }
   }
 ];
 
@@ -313,7 +315,7 @@ export const SOLUTIONS = [
   [...clock(16), choose(2)],
   [...clock(8), choose(3)],
   [...clock(8), typed('k', 0.0866)],
-  [...clock(17), typed('age', 17190)],
+  [...clock(3), typed('age', 17190)],
   [...clock(6), choose(2)]
 ];
 
@@ -323,7 +325,7 @@ export const MISSES = [
   [...clock(16), choose(1)],
   [...clock(8), choose(1)],
   [...clock(8), typed('k', 5.55)],
-  [...clock(12), typed('age', 11460)],
+  [...clock(2), typed('age', 11460)],
   [...clock(6), choose(3)]
 ];
 

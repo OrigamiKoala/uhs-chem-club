@@ -56,7 +56,9 @@ export const CLUES = {
     source: 'Erebus · Tower 20',
     name: 'Triangle Mark',
     summary: 'An unknown triangle mark stamped inside a sabotaged shield tower.',
-    note: 'None of the Four Guilds use this mark. Someone new cut all twenty shield towers on purpose.'
+    note: 'None of the Four Guilds use this mark. Someone new cut all twenty shield towers on purpose.',
+    /** Its side quest is archived, so nobody new can find it: the case board shows it only to a player who already did. */
+    retired: true
   },
   clue_tallow_slag: {
     id: 'clue_tallow_slag',
@@ -188,10 +190,7 @@ export const SPINE_BEATS = [
     act: 'act1',
     order: 2,
     title: 'The Council Says Stop',
-    prereq: {
-      bosses: ['unit01/boss-hopper', 'unit03/boss-warden'],
-      contracts: ['contract_erebus_01']
-    },
+    prereq: { bosses: ['unit01/boss-hopper', 'unit03/boss-warden'] },
     speaker: 'Council Officer',
     transmission: 'Stop looking into the Fifth Guild and ignore the rumors. Stay on your normal route.',
     onScreen: 'The message cuts to static. Vess locks the case log so nobody can erase it.'
@@ -221,9 +220,10 @@ export const SPINE_BEATS = [
     act: 'act4',
     order: 5,
     title: 'The Trail Ends at Cinder Halo',
-    prereq: { clues: ['clue_brinewire_clamp', 'clue_lodestone_coil', 'clue_thornmere_carapace'] },
+    // The Carapace's lead plate (`clue_thornmere_carapace`) joins this list when Thornmere's finale is built; nobody could win it before then.
+    prereq: { clues: ['clue_brinewire_clamp', 'clue_lodestone_coil'] },
     speaker: 'Vess',
-    transmission: 'Every copper wire, sorted drum, and lead plate leads straight to Cinder Halo. Whatever runs there needs lead to block nuclear radiation.',
+    transmission: 'Every copper wire and sorted drum leads straight to Cinder Halo. Whatever runs there is hot enough to set off our radiation alarms from orbit.',
     onScreen: 'The star map locks onto Cinder Halo as radiation warnings flash.'
   }
 ];
@@ -248,6 +248,7 @@ export const CAMPAIGN_STORY = [
 ];
 
 export const EPISODES = {
+  // No route goes to Erebus while no side quest is set there; its world and this briefing are kept for the next one.
   erebus: {
     worldId: 'erebus',
     worldName: 'Erebus',

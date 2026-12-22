@@ -47,6 +47,7 @@ export function say(ctx, text, x, y, size, o = {}) {
 /** Where the painted content of a fixture begins (below its row of dials). */
 export const topOf = (f, lay) => (lay.dials.length ? lay.dials.reduce((a, d) => Math.max(a, d.y), 0) - lay.box.y0 + 4.2 : 4.4);
 
+/** Generic instrument titles in the lode kit that only name the instrument and carry no content. */
 /** An instrument's title: not printed when it only names the instrument (`layout.js` `printsTitle`). */
 export function title(ctx, f, F, b, text) {
   if (text == null && !printsTitle(f, { own: true })) return;
@@ -98,4 +99,6 @@ export function paintPick(ctx, f, state, b) {
 export const fixed = (v, n = 0) => (Math.round((v + Math.sign(v) * 1e-9) * 10 ** n) / 10 ** n).toFixed(n);
 export const signed = q => (q > 0 ? `+${q}` : q < 0 ? `−${-q}` : '0');
 export const supNum = q => { const m = { 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹' }; return String(Math.abs(q)).split('').map(c => m[c]).join(''); };
+/** An ion's symbol as LaTeX, for drawing (`say` sets it): Fe³⁺ as $\\ce{Fe^{3+}}$. */
+export const ionTex = (el, q) => (q ? `$\\ce{${el}^{${Math.abs(q) === 1 ? '' : Math.abs(q)}${q > 0 ? '+' : '-'}}}$` : el);
 export const ionName = (el, q) => (q ? `${el}${q === 1 ? '' : supNum(q)}${q > 0 ? '⁺' : '⁻'}` : el);

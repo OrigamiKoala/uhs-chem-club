@@ -124,14 +124,6 @@ export const STAGE_STORY = {
   'q5-colour': { 1: 'Use each drum\'s color to identify what is inside with the labels gone.' },
   'q6-spin': { 1: 'Find out why the sorting magnet pulls some drums and ignores others.' },
 
-  /* ---- Unit 13 — Thornmere (Organic Chemistry): swamp outpost wrapped in plastic armor over lead ---- */
-  'q1-chains': { 1: 'Test the black swamp tar the Fifth pumps into their factory.' },
-  'q2-unsat': { 1: 'See what the Fifth\'s heater turns the swamp tar into.' },
-  'q3-isomers': { 1: 'Find the difference between two drums that share one formula.' },
-  'q4-groups': { 1: 'Identify the clear liquid eating through its storage drum.' },
-  'q5-reactions': { 1: 'See how the Fifth joins those two liquids into armor links.' },
-  'q6-polymers': { 1: 'Find the weak link in the fortress\'s plastic armor plates.' },
-
   /* ---- Unit 14 — Cinder Halo (Nuclear Chemistry): ancient nuclear reactor running hot with no fuel line ---- */
   'q1-still-warm': { 1: 'Find out why the Fifth\'s ore drums stay warm in freezing air.' },
   'q2-what-comes-off': { 1: 'Find what blocks the rays leaking through the drum walls.' },

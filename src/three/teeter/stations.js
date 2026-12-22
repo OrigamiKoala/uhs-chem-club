@@ -25,6 +25,8 @@
  * ONLY LAMPS ARE LIT. A host hangs its room's lamps (`lampMark`s the world pools); nothing here owns a PointLight.
  * NO SIGN STANDS ON THE TERRACES. Nothing here carries lettering.
  *
+ * What makes each room its own (the balance, the gauge board, the clock, the flywheel, the model) is in `fittings.js`.
+ *
  * @returns {{ group, bench, benchLocal, colliders, movers }} `colliders` are host-local discs `{ lx, lz, r }` and boxes
  *   `{ lx, lz, hw, hd }`; the world turns them to its own frame. `movers` have `update(t)`.
  */
@@ -35,6 +37,8 @@ import { HOST_PLAN, hostExtent, toHost } from './host-plan.js';
 import { ROOMS, FACE, WALL_T, LEVEL, shaftOf } from './terrace-plan.js';
 import { kitFor } from '../kettle/kit.js';
 import { PUMP_GLAND } from './plant.js';
+import { Assembly, sackGeometry } from './assembly.js';
+import { FITTINGS, stack } from './fittings.js';
 
 /* ----------------------------------------------------------------- the bench */
 
@@ -94,7 +98,7 @@ export function buildTtBench(ctx, { kind = 'pan', plate = 'TTR-01', skin = 'deck
 /* --------------------------------------------------------------- start and finish */
 
 /** A room's lamp: hung from the roof on a rod. */
-const ROOM_LAMP = { intensity: 9, distance: 12 };
+const ROOM_LAMP = { intensity: 15, distance: 15 };
 
 /** The underside of a room's roof over a host-frame point, as a height over the floor. */
 function roofUnder(room, plan, lx, lz) {
@@ -140,13 +144,19 @@ function start(w, siteId, name) {
   const hang = (x, z, y = 3.5, opts = ROOM_LAMP) => k.pendant(g, x, y, z, Math.min(topAt(x, z), 9) - 0.05, opts);
   const solid = (lx, lz, hw, hd) => colliders.push({ lx, lz, hw, hd });
   const round = (lx, lz, r) => colliders.push({ lx, lz, r });
-  return { k, M: w.M, g, bench, colliders, movers, room: box, hang, solid, round, w, plan, level: LEVEL[room.wall] };
+  const A = new Assembly(w, `${name}-fittings`, { cell: 1000 });
+  return { k, A, siteId, M: w.M, g, bench, colliders, movers, room: box, hang, solid, round, w, plan, level: LEVEL[room.wall] };
 }
 
 /** The lamp over the plate, one by the door, and the host handed back. */
 const finish = (h, y = 3.5) => {
   h.hang(0, -0.3, y);
   h.hang(0, h.room.z1 - 2.2, Math.min(3.3, h.room.topAt(0, h.room.z1 - 2.2) - 0.6));
+  // A bracket lamp each side of the back wall, so the room's end is lit and its piece can be seen.
+  for (const s of [-1, 1]) { const x = s * (h.room.x1 - 1.6); h.k.bracketLamp(h.g, x, Math.min(3.0, h.room.topAt(x, h.room.z0) - 0.7), h.room.z0, [0, 0.45], { intensity: 9, distance: 10 }); }
+  FITTINGS[h.siteId]?.(h, h.A);
+  const f = h.A.done();
+  h.g.add(f);
   return { group: h.g, bench: h.bench, benchLocal: [0, 0, 0], colliders: h.colliders, movers: h.movers };
 };
 
@@ -160,12 +170,7 @@ const drum = (h, x, z, mat, y = 0) => {
 
 /** A pallet of sacks, stacked crosswise in `rows`. */
 function sacks(h, x, z, rows = 4) {
-  const { k, g, M } = h;
-  k.box(g, [1.6, 0.14, 1.2], M.timber, [x, 0.07, z]);
-  for (let r = 0; r < rows; r++) for (let i = 0; i < 2; i++) {
-    const turned = r % 2;
-    k.box(g, turned ? [0.72, 0.2, 0.5] : [0.5, 0.2, 0.72], M.sack, [x + (turned ? 0 : -0.36 + i * 0.72), 0.25 + r * 0.2, z + (turned ? -0.27 + i * 0.54 : 0)]);
-  }
+  stack(h.A, x, z, rows);
   h.solid(x, z, 0.8, 0.6);
 }
 
@@ -263,7 +268,7 @@ function weighHouse(w) {
   k.box(g, [0.1, 0.1, 2.6], M.castIron, [yx, yy, yz + 0.4]);
   k.box(g, [0.18, 0.24, 0.16], M.castIron, [yx, yy - 0.2, yz + 1.4]);
   k.box(g, [0.03, 0.4, 0.03], M.darkSteel, [yx, yy - 0.25, yz - 0.7]);
-  k.box(g, [0.5, 0.7, 0.4], M.sack, [yx, yy - 0.8, yz - 0.7]);
+  h.A.geo('sack', sackGeometry(0.52, 0.44, 0.74).rotateX(Math.PI / 2), new THREE.Matrix4().makeTranslation(yx, yy - 0.82, yz - 0.7));
   // Nobody walks under a hanging load: a rope rail round the steelyard's floor (its posts are the collider's corners).
   for (const [ox, oz] of [[-0.6, -1.1], [0.6, -1.1], [-0.6, 1.9], [0.6, 1.9]]) k.box(g, [0.06, 1.0, 0.06], M.timberDark, [yx + ox, 0.5, yz + oz]);
   for (const ox of [-0.6, 0.6]) k.box(g, [0.03, 0.03, 3.0], M.rubber, [yx + ox, 0.95, yz + 0.4], null, false);

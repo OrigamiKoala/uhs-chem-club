@@ -140,7 +140,7 @@ export async function checkVerdigrisQ3({ ok, fail }) {
   /* ---- stage 6: the dial and card ---- */
   { const D2 = [{ run: 'f1' }, { run: 'f1' }]; const one = run(5, [{ run: 'f1' }, put('larger', 'slot:ans')]);
     const wrongCard = run(5, [...D2, put('smaller', 'slot:ans')]);
-    holds(run(5, [...D2, put('larger', 'slot:ans')]).ok && one.notYet && !wrongCard.ok && /\d+ of 200/.test(wrongCard.msg) && run(5, []).notYet, 'stage 6: requires two dilutions and the right card'); }
+    holds(run(5, [...D2, put('larger', 'slot:ans')]).ok && one.notYet && !wrongCard.ok && /1\.3%/.test(wrongCard.msg) && /12\.5%/.test(wrongCard.msg) && run(5, []).notYet, 'stage 6: requires two dilutions and the right card'); }
   holds(run(5, []).notYet, 'stage 6 does not wait for the dial');
   ok('q3-weak stage 6: rises is right, the others are refused for the windows');
 
@@ -176,11 +176,11 @@ export async function checkVerdigrisQ3({ ok, fail }) {
   /* ---- the rewards print what was worked out ---- */
   const body = i => Q.STAGES[i].reward.body;
   holds(/2\.88/.test(body(2)) && /1\.3 percent/.test(body(2)), 'stage 3 reward misses 2.88 or 1.3 percent');
-  holds(/1\.8 × 10⁻⁵/.test(body(3)), 'stage 4 reward misses 1.8 × 10⁻⁵');
-  holds(/2\.79/.test(body(4)) && /1\.6 × 10⁻³/.test(body(4)), 'stage 5 reward misses 2.79 or 1.6 × 10⁻³');
-  holds(/1\.3 percent/.test(body(5)) && /4\.2 percent/.test(body(5)) && /12\.5 percent/.test(body(5)), 'stage 6 reward misses 1.3, 4.2 or 12.5 percent');
-  holds(/1\.8 × 10⁻⁵/.test(body(6)), 'stage 7 reward misses 1.8 × 10⁻⁵');
-  holds(/1\.0 × 10⁻¹⁴/.test(body(7)), 'stage 8 reward misses 1.0 × 10⁻¹⁴');
+  holds(/1\.8 \\times 10\^\{-5\}/.test(body(3)), 'stage 4 reward misses 1.8 × 10⁻⁵');
+  holds(/2\.79/.test(body(4)) && /1\.6 \\times 10\^\{-3\}/.test(body(4)), 'stage 5 reward misses 2.79 or 1.6 × 10⁻³');
+  holds(/1\.3 to 4\.2 to 12\.5 percent/.test(body(5)), 'stage 6 reward misses 1.3, 4.2 or 12.5 percent');
+  holds(/1\.8 \\times 10\^\{-5\}/.test(body(6)), 'stage 7 reward misses 1.8 × 10⁻⁵');
+  holds(/1\.0 \\times 10\^\{-14\}/.test(body(7)), 'stage 8 reward misses 1.0 × 10⁻¹⁴');
   ok('q3-weak rewards: the figures printed are the ones worked by hand');
 
   /* ---- the story animation: the numbers in Vess's lines are the numbers the scene draws ---- */
@@ -192,11 +192,13 @@ export async function checkVerdigrisQ3({ ok, fail }) {
     return out;
   };
   const one = grab(0.26); const two2 = grab(0.54); const three = grab(0.76); const four = grab(0.94);
-  holds(one.includes('200 of 200 have handed over a proton') && one.includes('3 of 200 have handed over a proton') && one.includes('pH 1.00') && one.includes('pH 2.88'), 'story beat 1 does not draw 200 and 3 of 200 and the pH 1.00 and 2.88');
-  holds(['3 of 200', '8 of 200', '25 of 200'].every(s => two2.some(x => x.startsWith(s))), 'story beat 2 does not draw 3, 8 and 25 of 200');
-  holds(three.filter(x => x === '1.80 × 10⁻⁵').length === 3, 'story beat 3 does not draw 1.80 × 10⁻⁵ three times');
-  holds(four.filter(x => x === '1.0 × 10⁻¹⁴').length === 3, 'story beat 4 does not draw 1.0 × 10⁻¹⁴ three times');
-  holds(/1\.00 against 2\.88/.test(st.beats[0].say) && /3 of 200 units at 0\.10 M, 8 at 0\.010 M and 25 at 0\.0010 M/.test(st.beats[1].say) && /1\.0 × 10⁻¹⁴/.test(st.beats[3].say), 'a line of Vess quotes a number the scene does not draw');
+  holds(one.includes('pH 1.00') && one.includes('pH 2.88') && /200200/.test(one.join('')) && /3200pH 2\.88/.test(one.join('')), 'story beat 1 does not draw 200 and 3 of 200 and the pH 1.00 and 2.88');
+  holds(['3200pH', '8200pH', '25200pH'].every(s => two2.join('').includes(s)), 'story beat 2 does not draw 3, 8 and 25 of 200');
+  const t3 = three.join('');
+  const t4 = four.join('');
+  holds((t3.match(/1\.80/g) || []).length >= 3 && (t3.match(/[−-]5/g) || []).length >= 3, 'story beat 3 does not draw 1.80 × 10⁻⁵ three times');
+  holds((t4.match(/1\.0/g) || []).length >= 3 && (t4.match(/[−-]14/g) || []).length >= 3, 'story beat 4 does not draw 1.0 × 10⁻¹⁴ three times');
+  holds(/1\.00 against 2\.88/.test(st.beats[0].say) && /3 of 200 molecules at 0\.10 M, 8 at 0\.010 M and 25 at 0\.0010 M/.test(st.beats[1].say) && /1\.0 \\times 10\^\{-14\}/.test(st.beats[3].say), 'a line of Vess quotes a number the scene does not draw');
   ok('q3-weak story: every number Vess quotes is drawn from the same windows, species and constants');
 
   /* ---- no refusal carries the rule a stage is asking for (the pitfall ledger: a miss names what the table shows, never the reasoning) ---- */

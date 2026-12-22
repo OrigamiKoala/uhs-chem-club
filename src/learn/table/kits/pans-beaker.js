@@ -292,7 +292,7 @@ function paintForm(ctx, f, state, b) {
     const ex = cx + 6.8;
     const active = s.set > 0;
     // Substance bracket term
-    say(ctx, `[${s.text}]`, F.x(cx - 2.2), F.y(24.5), F.size(2.3, 5.8), { align: 'center', weight: 700, color: active ? '#f2ece0' : DIM, maxW: F.len(cw - 4.5) });
+    say(ctx, `[${s.text}]`, F.x(cx - 2.6), F.y(24.5), F.size(2.1, 5.4), { align: 'center', weight: 700, color: active ? '#f2ece0' : DIM, maxW: F.len(cw - 4.0) });
     // Exponent number with clickable ▲ above and ▼ below
     say(ctx, String(s.set), F.x(ex), F.y(22.5), F.size(3.0, 7.2), { align: 'center', weight: 700, color: active ? AMBER : DIM });
     // Up arrow button

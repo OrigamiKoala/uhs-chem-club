@@ -204,7 +204,7 @@ const expectedRoutes = [
   '#/inventory',
   '#/casefile',
   '#/settings',
-  '#/quest'
+  '#/contracts'
 ];
 const boundRoutes = Object.keys(SHIP_GRAPH.routeBinding).sort();
 assert(

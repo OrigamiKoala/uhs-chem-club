@@ -253,10 +253,7 @@ function paintWindow(ctx, f, state, b) {
   const px = 28; const py = f.props.top - 0.6; const pw = f.size.w - px - 3; const ph = f.size.h - py - 9;
   ctx.fillStyle = '#100f0c'; ctx.fillRect(F.x(px), F.y(py), F.len(pw), F.len(ph));
   ctx.strokeStyle = STEEL; ctx.strokeRect(Math.round(F.x(px)) + 0.5, Math.round(F.y(py)) + 0.5, Math.round(F.len(pw)), Math.round(F.len(ph)));
-  if (!r.item || !r.content || !r.ran) {
-    say(ctx, r.item ? `press ${f.runLabel}` : 'no crate on the seat', F.x(px + pw / 2), F.y(py + ph / 2), F.size(2.2, 6.2), { align: 'center', color: DIM });
-    return;
-  }
+  if (!r.item || !r.content || !r.ran) return;
   const c = r.content;
   if (c.type === 'molecule') {
     const m = moleculeAtoms(c.formula);

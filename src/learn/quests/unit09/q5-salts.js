@@ -1,8 +1,8 @@
 /**
  * Unit 9 · Bench 5 — Neutralization and Salts (q5-salts)
  *
- * Verdigris's salt bench, on the ph kit: the MIXING FLASK (`table/kits/ph-mix.js`: a flask, a jug and a window of 100 units that turn
- * green as they are used up), the pH meter and the flask of the first bench. ONE click: "neutralization always ends at pH 7; salts are
+ * Verdigris's salt bench, on the ph kit: the MIXING FLASK (`table/kits/ph-mix.js`: one window in which each pour's ions
+ * take or give a proton, atom by atom), the pH meter and the flask of the first bench. ONE click: "neutralization always ends at pH 7; salts are
  * neutral". Every pH is `phdata.js` (the charge-balance solver for a pour, the exact weak acid and base solutions for a salt flask).
  *
  *   1  strong acid + strong base used up: acidic, neutral or basic?
@@ -20,9 +20,9 @@
 import { createRunner, stateFromScript, entryNumber } from '../../engine/stagerunner.js';
 import { remember, recall } from '../../engine/predict.js';
 import {
-  phTable, selectorFixture, plaqueFixture, note, tag, pieceIn, dialValue, flaskFixture, meterPiece, neutParts, mixOf, flaskSol, concText, hydroFixture, reactFixture
+  phTable, selectorFixture, plaqueFixture, note, tag, pieceIn, dialValue, flaskFixture, meterPiece, neutParts, mixOf, flaskSol, concText
 } from '../../table/kits/ph.js';
-import { ACIDS, fmt, sci, titrationPH } from '../../engine/phdata.js';
+import { ACIDS, fmt, sciTex, titrationPH } from '../../engine/phdata.js';
 
 export const meta = { stageCount: 7 };
 
@@ -36,7 +36,7 @@ export function toolNoteFor() { return null; }
 
 const widget = { type: 'table', label: 'The bench' };
 const QUEST_KEY = 'unit09/q5-salts';
-const GUESS = { seven: 'Exactly 7', above: 'Above 7', below: 'Below 7', fourteen: 'About 4' };
+const GUESS = { seven: 'Exactly 7', above: 'Above 7', below: 'Below 7' };
 const guessLine = (sentence, g) => (g && GUESS[g] ? `You predicted "${GUESS[g]}". ${sentence}` : sentence);
 const TOL_PH = 0.03;
 const KINDS = ['Acidic', 'Neutral', 'Basic'];
@@ -44,16 +44,19 @@ const KINDS = ['Acidic', 'Neutral', 'Basic'];
 /* ---------------------------------------------------------------- what each stage's flask holds (inputs; every figure shown is the planner's) */
 
 const MIX = (type, id, c) => ({ type, id, c, V: 50, ct: 0.10, step: 10, max: 6 });
-const S1 = { mix: MIX('strongAcid', 'hcl', 0.10), name: 'Hydrochloric acid', reagent: 'sodium hydroxide', kind: 'acid' };
-const S3 = { mix: MIX('weakAcid', 'acetic', 0.10), name: 'Acetic acid', reagent: 'sodium hydroxide', kind: 'acid' };
-const S4 = { mix: MIX('weakBase', 'nh3', 0.10), name: 'Ammonia', reagent: 'hydrochloric acid', kind: 'base' };
-const S6 = { mix: { type: 'strongAcid', id: 'hcl', c: 0.10, V: 30, ct: 0.10, step: 20, max: 1 }, name: '30.0 mL of 0.10 M HCl', reagent: 'sodium hydroxide', kind: 'acid' };
+const S1 = { mix: MIX('strongAcid', 'hcl', 0.10), name: '$\\ce{HCl}$', reagent: '$\\ce{NaOH}$', left: ['$\\ce{H3O+}$ ion', '$\\ce{H3O+}$ ions'], extra: '$\\ce{OH-}$' };
+const S3 = { mix: MIX('weakAcid', 'acetic', 0.10), name: 'acetic acid', reagent: '$\\ce{NaOH}$', left: ['acetic acid molecule', 'acetic acid molecules'], extra: '$\\ce{OH-}$' };
+const S4 = { mix: MIX('weakBase', 'nh3', 0.10), name: 'ammonia', reagent: '$\\ce{HCl}$', left: ['ammonia molecule', 'ammonia molecules'], extra: '$\\ce{H3O+}$' };
+// 30 mL and 20 mL of the same strength: three places in the window against two ions poured.
+const S6 = { mix: { type: 'strongAcid', id: 'hcl', c: 0.10, V: 30, ct: 0.10, step: 20, max: 1 }, name: '$\\ce{HCl}$', reagent: '$\\ce{NaOH}$', units: 3 };
+const UNITS = 5;
 const EQUAL_K = 5;
+// `ions`: what each salt is in water, as `ph-atoms.js` draws it.
 const SALTS = [
-  { key: 'nacl', solute: { id: 'nacl', c: 0.10 }, name: 'Sodium chloride' },
-  { key: 'naf', solute: { id: 'fluoride', c: 0.10 }, name: 'Sodium fluoride' },
-  { key: 'nh4cl', solute: { id: 'nh4', c: 0.10 }, name: 'Ammonium chloride' },
-  { key: 'kno3', solute: { id: 'kno3', c: 0.10 }, name: 'Potassium nitrate' }
+  { key: 'nacl', solute: { id: 'nacl', c: 0.10 }, name: 'Sodium chloride', ions: ['Na+', 'Cl-'] },
+  { key: 'naf', solute: { id: 'fluoride', c: 0.10 }, name: 'Sodium fluoride', ions: ['Na+', 'F-'] },
+  { key: 'nh4cl', solute: { id: 'nh4', c: 0.10 }, name: 'Ammonium chloride', ions: ['NH4+', 'Cl-'] },
+  { key: 'kno3', solute: { id: 'kno3', c: 0.10 }, name: 'Potassium nitrate', ions: ['K+', 'NO3-'] }
 ];
 const ACETATE = { id: 'acetate', c: 0.10 };
 
@@ -63,61 +66,60 @@ const kindOf = pH => (pH < 6.995 ? 0 : pH > 7.005 ? 2 : 1);
 const mixAfter = (spec, k) => mixOf({ props: { neut: spec.mix }, dials: { poured: { value: k } } });
 
 function neut(spec, at, o = {}) {
-  return neutParts('mix', at, { ...spec, ...o });
+  const { mix, name, reagent, units = UNITS } = spec;
+  return neutParts('mix', at, { mix, name, reagent, units, ...o });
 }
+const NEUT_W = 140;
+/** A table that holds one mixing flask. */
+const mixTable = (spec, o) => {
+  const m = neut(spec, { x: 0, y: 0 }, o);
+  m.fixture.at = { x: 5 + m.size.w / 2, y: 3 + m.size.h / 2 };
+  return phTable({ fixtures: [m.fixture] }, { w: m.size.w + 10, h: m.size.h + 6 });
+};
 
 /* ---------------------------------------------------------------- the three "pour until nothing is left" stages */
 
-function pourStage({ id, title, spec, prompt, hints, wantKind, reward, lens = null }) {
-  const m = neut(spec, { x: 40, y: 33 });
+function pourStage({ id, title, spec, prompt, hints, reward }) {
   const eq = mixAfter(spec, EQUAL_K);
-  const what = spec.kind === 'base' ? 'base' : 'acid';
   return {
     id, title, prompt, widget,
-    table: lens
-      ? phTable({
-          pieces: [meterPiece('meter', { x: 40, y: 74 })],
-          fixtures: [
-            m.fixture,
-            reactFixture('react', { x: 120, y: 23 }, { of: 'mix', type: spec.mix.type, w: 76, wh: 26 }),
-            hydroFixture('lens', { x: 120, y: 66 }, { of: 'mix', w: 76, wh: 26, ...lens })
-          ],
-          zones: { slots: [m.slot] }
-        }, { w: 162, h: 90 })
-      : phTable({
-          pieces: [meterPiece('meter', { x: 78, y: 74 })],
-          fixtures: [
-            m.fixture,
-            reactFixture('react', { x: 114, y: 33 }, { of: 'mix', type: spec.mix.type, w: 68, wh: 46 })
-          ],
-          zones: { slots: [m.slot] }
-        }, { w: 150, h: 84 }),
+    table: mixTable(spec, { title }),
     hints,
-    // The graded answer is the flask itself: poured to the first pour at which the window shows none of the analyte left.
+    // The graded answer is the flask itself: poured to the first pour at which none of what it held is left.
     check(state) {
       const k = Math.round(dialValue(state.table, 'mix', 'poured'));
-      if (k === 0) return { ok: false, notYet: true, msg: 'Press "Pour" to add reagent first.' };
+      if (k === 0) return { ok: false, notYet: true, msg: 'Press "Pour" first.' };
       if (k === EQUAL_K) return { ok: true };
-      const now = mixAfter(spec, k);
-      if (k < EQUAL_K) return { ok: false, msg: `After ${now.mL} mL, ${now.left} ${what} units are still left in the flask.` };
-      return { ok: false, msg: `All the ${what} was already used up at ${eq.mL} mL; you added ${now.mL - eq.mL} mL of extra ${spec.reagent}.` };
+      const now = mixAfter(spec, k); const n = UNITS - k;
+      if (k < EQUAL_K) return { ok: false, msg: `After ${now.mL} mL, ${n} ${spec.left[n === 1 ? 0 : 1]} ${n === 1 ? 'is' : 'are'} still left in the flask.` };
+      return { ok: false, msg: `Nothing was left to use up after ${eq.mL} mL. The last ${now.mL - eq.mL} mL only added extra ${spec.extra}.` };
     },
     ...(reward ? { reward } : {})
   };
 }
 
-const POUR_HINT = 'Watch the remaining units in the window and the pH meter after each pour.';
-
 export const STAGES = [
   /* ---------------------------------------------------------------- 1 */
   pourStage({
-    id: 's1-strong', title: 'Acid Used Up', spec: S1, wantKind: 1,
-    prompt: 'Which pour of sodium hydroxide exactly neutralizes the hydrochloric acid?',
-    hints: [POUR_HINT, 'Watch the window and the pH meter after each pour.', 'Stop at the first pour where the window shows no acid left.'],
+    id: 's1-strong', title: 'Strong Acid, Strong Base', spec: S1,
+    prompt: 'How much $\\ce{NaOH}$ neutralizes this $\\ce{HCl}$, using up all of the acid with no base left over?',
+    hints: [
+      'Look at the $\\ce{H3O+}$ ions in the window.',
+      'Compare the number of $\\ce{OH-}$ ions each pour brings with the number of $\\ce{H3O+}$ ions still there.',
+      'Each $\\ce{OH-}$ takes one proton, so stop when every $\\ce{H3O+}$ has met one.'
+    ],
     reward: {
       log: 'The flask read 7.00 with the acid used up.',
-      title: 'Strong Acid, Strong Base',
-      get body() { return `pH ${fmt(mixAfter(S1, EQUAL_K).pH, 2)} — $\\ce{Na+}$ and $\\ce{Cl-}$ do not react with water, so the solution is neutral. When acid and base use each other up, that is neutralization.`; }
+      title: 'Neutralization',
+      get body() { return `Every $\\ce{H3O+}$ gave a proton to an $\\ce{OH-}$, and both became water. Only $\\ce{Na+}$ and $\\ce{Cl-}$ are left, and neither reacts with water, so the pH is ${fmt(mixAfter(S1, EQUAL_K).pH, 2)}.`; },
+      math: {
+        find: 'The volume of 0.10 M $\\ce{NaOH}$ that neutralizes 50 mL of 0.10 M $\\ce{HCl}$',
+        steps: [
+          { tex: '\\ce{H3O+ + OH- -> 2H2O}', say: 'One $\\ce{OH-}$ uses up one $\\ce{H3O+}$, so the moles of base must equal the moles of acid.' },
+          { tex: '0.050\\text{ L} \\times 0.10\\,\\tfrac{\\text{mol}}{\\text{L}} = \\hl{0.0050\\text{ mol}}', say: 'Multiply the volume of $\\ce{HCl}$ by its concentration to get the moles of acid.' },
+          { tex: '\\frac{0.0050\\text{ mol}}{0.10\\,\\frac{\\text{mol}}{\\text{L}}} = 0.050\\text{ L} = \\hl{50\\text{ mL}}', say: 'Divide the same number of moles by the concentration of $\\ce{NaOH}$ to get its volume.' }
+        ]
+      }
     }
   }),
 
@@ -125,28 +127,28 @@ export const STAGES = [
   {
     id: 's2-predict',
     title: 'What Will It Read?',
-    choice: { slot: 'guess', options: ['seven', 'above', 'below', 'fourteen'] },
+    choice: { slot: 'guess', options: ['seven', 'above', 'below'] },
     predict: true,
     noTour: true,
-    prompt: 'What will the pH be when acetic acid and sodium hydroxide are mixed in equal amounts, with none left over?',
+    prompt: 'What will the pH be once $\\ce{NaOH}$ has used up all of this acetic acid, a weak acid?',
     widget,
     table: (() => {
-      const preview = neut(S3, { x: 56, y: 34 }, { w: 104, meter: false, pour: false, title: 'Acetic acid + NaOH jug' });
+      const m = neut(S3, { x: 5 + NEUT_W / 2, y: 0 }, { pour: false, pH: false, waiting: true, title: 'Equal amounts, before they react' });
+      m.fixture.at.y = 3 + m.size.h / 2;
       return phTable({
         pieces: [
-          note('seven', GUESS.seven, { x: 26, y: 12 }),
-          note('above', GUESS.above, { x: 80, y: 12 }),
-          note('below', GUESS.below, { x: 26, y: 34 }),
-          note('fourteen', GUESS.fourteen, { x: 80, y: 34 })
+          note('seven', GUESS.seven, { x: 24, y: 24 }),
+          note('above', GUESS.above, { x: 64, y: 24 }),
+          note('below', GUESS.below, { x: 104, y: 24 })
         ],
-        fixtures: [preview.fixture],
-        zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 56, y: 54 }, size: { w: 36, h: 14 } }] }
-      }, { w: 112, h: 68 });
+        fixtures: [m.fixture],
+        zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 75, y: 48 }, size: { w: 32, h: 14 } }] }
+      }, { w: NEUT_W + 10, h: m.size.h + 6 });
     })(),
     hints: [
-      'Read all four options—predictions are ungraded.',
-      'Think about what is left in the flask once acetic acid and sodium hydroxide react.',
-      'Choose the outcome you want to test when you pour next.'
+      'Look at what each acetic acid molecule and each $\\ce{OH-}$ will become.',
+      'Compare the ion left by acetic acid with $\\ce{Cl-}$, the ion left by $\\ce{HCl}$.',
+      'Think about what the conjugate base of a weak acid can do to water.'
     ],
     check(state) {
       const card = pieceIn(state.table, 'guess');
@@ -157,17 +159,21 @@ export const STAGES = [
       const card = pieceIn(state.table, 'guess');
       if (card) remember(QUEST_KEY, card.id);
     },
-    reward: { log: 'Prediction locked in.', title: 'Prediction Recorded', body: 'Next, pour sodium hydroxide into acetic acid until all the acid is used up.' }
+    reward: { log: 'Prediction locked in.', title: 'Prediction Recorded', body: 'Next, pour $\\ce{NaOH}$ into the acetic acid and read the pH when all of it is used up.' }
   },
 
   /* ---------------------------------------------------------------- 3 */
   (() => {
+    const ask = 'How much $\\ce{NaOH}$ neutralizes this acetic acid, and what pH does it leave?';
     const st = pourStage({
-      id: 's3-weak-acid', title: 'Acetic Acid Used Up', spec: S3, wantKind: 2, lens: { ion: 'acetate', c: 0.05, spectator: 'Na⁺' },
-      prompt: 'Which pour of sodium hydroxide exactly neutralizes the acetic acid?',
-      hints: [POUR_HINT, 'Check the pH meter when the window shows no acid left—compare it with pH 7.', 'Think about what the acetate ion left behind does in water.']
+      id: 's3-weak-acid', title: 'Weak Acid, Strong Base', spec: S3, prompt: ask,
+      hints: [
+        'Look at the acetic acid molecules in the window.',
+        'Compare the number of $\\ce{OH-}$ ions poured with the number of acetic acid molecules still there.',
+        'Go by the molecules in the window, because the pH does not have to be 7 when the acid is used up.'
+      ]
     });
-    Object.defineProperty(st, 'prompt', { get() { return guessLine('Which pour of sodium hydroxide exactly neutralizes the acetic acid?', recall(QUEST_KEY)); }, enumerable: true });
+    Object.defineProperty(st, 'prompt', { get() { return guessLine(ask, recall(QUEST_KEY)); }, enumerable: true });
     Object.defineProperty(st, 'reward', {
       enumerable: true,
       get() {
@@ -176,7 +182,8 @@ export const STAGES = [
         return {
           log: 'The flask read 8.72 with the acid used up.',
           title: 'Salt Hydrolysis',
-          body: `${v}Acetate is a weak base: it takes protons from water, making the salt basic (salt hydrolysis).`
+          body: `${v}Acetate is a weak base. A few acetate ions take a proton from water and leave $\\ce{OH-}$ behind, which makes the solution basic. This is salt hydrolysis.`,
+          model: { type: 'verdigris-scene', scene: 'acetate-water' }
         };
       }
     });
@@ -185,39 +192,44 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 4 */
   pourStage({
-    id: 's4-weak-base', title: 'Ammonia Used Up', spec: S4, wantKind: 0, lens: { ion: 'nh4', c: 0.05, spectator: 'Cl⁻' },
-    prompt: 'Which pour of hydrochloric acid exactly neutralizes the ammonia?',
-    hints: [POUR_HINT, 'Check the pH meter when the window shows no base left—compare it with pH 7.', 'Think about what the ammonium ion formed from ammonia does in water.'],
+    id: 's4-weak-base', title: 'Weak Base, Strong Acid', spec: S4,
+    prompt: 'How much $\\ce{HCl}$ neutralizes this ammonia, a weak base, and what pH does it leave?',
+    hints: [
+      'Look at the ammonia molecules in the window.',
+      'Compare the number of $\\ce{H3O+}$ ions poured with the number of ammonia molecules still there.',
+      'Each ammonia takes one proton, so stop when none is left without one.'
+    ],
     reward: {
       log: 'The flask read 5.28 with the base used up.',
-      title: 'Acidic Salt',
-      get body() { return `Ammonium ($\\ce{NH4+}$) donates a proton back to water, making the solution acidic at pH ${fmt(mixAfter(S4, EQUAL_K).pH, 2)}.`; }
+      title: 'An Acidic Salt',
+      get body() { return `$\\ce{NH4+}$ is the conjugate acid of a weak base. A few $\\ce{NH4+}$ ions give a proton to water and make $\\ce{H3O+}$, so the solution is acidic: pH ${fmt(mixAfter(S4, EQUAL_K).pH, 2)}.`; },
+      model: { type: 'verdigris-scene', scene: 'ammonium-water' }
     }
   }),
 
   /* ---------------------------------------------------------------- 5 */
   (() => {
     const X = [20, 58, 96, 134];
-    const probe = flaskFixture('f0', { x: 0, y: 0 }, { solute: SALTS[0].solute, w: 36, window: 12, legend: false, waterNote: false, units: 120, cols: 12 });
-    const fl = SALTS.map((s, i) => flaskFixture(`f${i + 1}`, { x: X[i], y: 2 + probe.size.h / 2 }, { solute: s.solute, label: s.name, w: 36, window: 12, legend: false, waterNote: false, units: 120, cols: 12, meter: i < 2 }));
-    const trays = [['acidic', 'Acidic', 26], ['neutral', 'Neutral', 78], ['basic', 'Basic', 130]].map(([id, label, x]) => ({ id, label, at: { x, y: 86 }, size: { w: 48, h: 28 }, cell: 26, cellH: 13 }));
+    const probe = flaskFixture('f0', { x: 0, y: 0 }, { solute: SALTS[0].solute, w: 36, window: 22, ions: SALTS[0].ions });
+    const bare = flaskFixture('f0', { x: 0, y: 0 }, { solute: SALTS[0].solute, w: 36, window: 22, ions: SALTS[0].ions, meter: false });
+    const fl = SALTS.map((s, i) => flaskFixture(`f${i + 1}`, { x: X[i], y: 2 + (i < 2 ? probe : bare).size.h / 2 }, { solute: s.solute, label: s.name, w: 36, window: 22, ions: s.ions, meter: i < 2 }));
+    const trays = [['acidic', 'Acidic', 26], ['neutral', 'Neutral', 77], ['basic', 'Basic', 128]].map(([id, label, x]) => ({ id, label, at: { x, y: 95 }, size: { w: 48, h: 38 }, cell: 26, cellH: 13 }));
     return {
       id: 's5-sort',
       title: 'Four Salts',
       prompt: 'Which salt solutions are acidic, which neutral and which basic?',
       widget,
       table: phTable({
-        pieces: [meterPiece('meter', { x: 172, y: 10 }), ...SALTS.map((s, i) => tag(`c-${s.key}`, s.name, { x: 172, y: 32 + i * 19 }))],
+        pieces: [meterPiece('meter', { x: 170, y: 12 }), ...SALTS.map((s, i) => tag(`c-${s.key}`, s.name, { x: 170, y: 34 + i * 19 }))],
         fixtures: [
-          ...fl.map(f => f.fixture), plaqueFixture('parents', 'Strong acids and bases', { x: 39, y: 54 }, ['$\\ce{HCl}$, $\\ce{HNO3}$ · $\\ce{NaOH}$, $\\ce{KOH}$'], { w: 74 }),
-          // A metered salt close up (sodium fluoride): F⁻ now and then takes a proton from water; Na⁺ never does. The unmetered two get none.
-          hydroFixture('lens', { x: 116, y: 50 }, { ion: 'fluoride', c: 0.10, spectator: 'Na⁺', w: 72, wh: 14, label: 'Sodium fluoride close-up' })
+          ...fl.map(f => f.fixture),
+          plaqueFixture('parents', 'Strong acids and bases', { x: 77, y: 63 }, ['$\\ce{HCl}$, $\\ce{HNO3}$ · $\\ce{NaOH}$, $\\ce{KOH}$'], { w: 96 })
         ],
         zones: { trays, slots: fl.filter(f => f.slot).map(f => f.slot) }
-      }, { w: 190, h: 104 }),
+      }, { w: 186, h: 116 }),
       hints: [
-        'Look at the plate of strong acids and bases and the pH readings on the first two flasks.',
-        'Compare the two flasks you measured with the other two using the ions on the plate.',
+        'Measure the first two flasks and look at the plate of strong acids and bases.',
+        'Compare each ion in a flask with the plate to see whether it came from a strong acid or base.',
         'Ions that came from a strong acid or a strong base leave water neutral; an ion that came from a weak acid or weak base shifts the pH.'
       ],
       check(state) {
@@ -228,7 +240,7 @@ export const STAGES = [
           const s = SALTS[i];
           const pH = flaskPHOf(s.solute);
           if (where[s.key] === `tray:${['acidic', 'neutral', 'basic'][kindOf(pH)]}`) continue;
-          return { ok: false, msg: `The meter on ${s.name.toLowerCase()} reads ${fmt(pH, 2)}.` };
+          return { ok: false, msg: `A 0.10 M ${s.name.toLowerCase()} solution reads ${fmt(pH, 2)}.` };
         }
         return { ok: true };
       },
@@ -237,7 +249,8 @@ export const STAGES = [
         return {
           log: 'Sodium fluoride read basic and ammonium chloride read acidic.',
           title: 'Which Ions React',
-          body: `$\\ce{NaCl}$ and $\\ce{KNO3}$ are neutral (${p.nacl}); $\\ce{NaF}$ is basic (${p.naf}) and $\\ce{NH4Cl}$ is acidic (${p.nh4cl}). Ions from weak acids or bases react with water.`
+          body: `$\\ce{Na+}$, $\\ce{K+}$, $\\ce{Cl-}$ and $\\ce{NO3-}$ come from strong acids and bases and leave water alone (pH ${p.nacl}). $\\ce{F-}$ takes $\\ce{H+}$ from water (${p.naf}); $\\ce{NH4+}$ gives $\\ce{H+}$ to water (${p.nh4cl}).`,
+          model: { type: 'verdigris-scene', scene: 'four-salts' }
         };
       }
     };
@@ -245,35 +258,45 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 6 */
   (() => {
-    const m = neut(S6, { x: 52, y: 33 }, { w: 96, poured: 1, meter: false, pour: false });
     return {
       id: 's6-excess',
       title: 'Acid Left Over',
-      prompt: 'After 20 mL of 0.10 M $\\ce{NaOH}$ is added to 30 mL of 0.10 M $\\ce{HCl}$, what is the pH?',
+      prompt: 'What is the pH after 20 mL of 0.10 M $\\ce{NaOH}$ is poured into 30 mL of 0.10 M $\\ce{HCl}$?',
       widget,
       entry: { id: 'ph', label: 'pH', unit: '' },
-      table: phTable({ fixtures: [m.fixture] }, { w: 104, h: 66 }),
+      table: mixTable(S6, { pH: false, w: 116, window: 46, title: 'Mixing flask' }),
       hints: [
-        'Look at the grey acid units remaining in the window and the total volume.',
-        'Compare the acid units still grey in the window with the ones that were used up.',
-        'Find the moles of acid left over, divide by the total volume (50 mL), and take $-\\log[\\ce{H3O+}]$.'
+        'Pour the $\\ce{NaOH}$ and look at how much of the $\\ce{H3O+}$ is left.',
+        'Compare the moles of $\\ce{H3O+}$ at the start with the moles of $\\ce{OH-}$ poured in.',
+        'Divide the moles of $\\ce{H3O+}$ left over by the total volume of both solutions, then take $-\\log$.'
       ],
       check(state) {
         const v = entryNumber(state.table, 'ph');
         if (!Number.isFinite(v)) return { ok: false, notYet: true, msg: 'Type a number in the field.' };
         const r = mixAfter(S6, 1);
         if (Math.abs(v - r.pH) <= TOL_PH) return { ok: true };
-        const win = `The window shows ${r.left} of 100 acid units left`;
-        if (Math.abs(v - 7) <= 0.1) return { ok: false, msg: `${win}; a pH of 7.00 would mean none was left.` };
-        if (Math.abs(v - 1) <= 0.05) return { ok: false, msg: `${win}; pH 1.00 is for undiluted 0.10 M $\\ce{HCl}$ before neutralization.` };
-        return { ok: false, msg: `${win}, which does not give pH ${fmt(v, 2)}.` };
+        const win = '1 of every 3 $\\ce{H3O+}$ ions is left over';
+        if (Math.abs(v - 7) <= 0.1) return { ok: false, msg: `${win}; pH 7.00 would mean none was left.` };
+        if (Math.abs(v - 1) <= 0.05) return { ok: false, msg: `${win}; pH 1.00 is the $\\ce{HCl}$ before any $\\ce{NaOH}$ is poured.` };
+        if (Math.abs(v - 1.48) <= 0.03) return { ok: false, msg: `pH 1.48 is the leftover $\\ce{H3O+}$ in 30 mL, but the flask now holds both solutions.` };
+        return { ok: false, msg: `${win}, in both volumes together. That does not give pH ${fmt(v, 2)}.` };
       },
       get reward() {
         const r = mixAfter(S6, 1);
         return {
           log: 'The acid left over decided the pH.',
           title: 'Excess Decides',
-          body: `10 mL of 0.10 M $\\ce{HCl}$ is left over in 50.0 mL total (0.020 M $\\ce{H3O+}$), giving pH ${fmt(r.pH, 2)}. Excess acid or base sets the pH.`
+          body: `The $\\ce{OH-}$ ran out first, so the $\\ce{H3O+}$ left over sets the pH: ${fmt(r.pH, 2)}. Whichever is in excess, the acid or the base, decides.`,
+          math: {
+            find: 'The pH of 20 mL of 0.10 M $\\ce{NaOH}$ in 30 mL of 0.10 M $\\ce{HCl}$',
+            steps: [
+              { tex: '\\text{moles of }\\ce{H3O+} = 0.030 \\times 0.10 = \\hl{0.0030\\text{ mol}}', say: 'Multiply the volume in liters by the concentration to get the moles of acid.' },
+              { tex: '\\text{moles of }\\ce{OH-} = 0.020 \\times 0.10 = \\hl{0.0020\\text{ mol}}', say: 'Do the same for the base.' },
+              { tex: '0.0030 - 0.0020 = \\hl{0.0010\\text{ mol}}', say: 'Each $\\ce{OH-}$ uses up one $\\ce{H3O+}$, so subtract to find the $\\ce{H3O+}$ left over.' },
+              { tex: '[\\ce{H3O+}] = \\frac{0.0010\\text{ mol}}{0.030\\text{ L} + 0.020\\text{ L}} = \\hl{0.020\\text{ M}}', say: 'The leftover $\\ce{H3O+}$ is spread through both solutions, so divide by the total volume.' },
+              { tex: '\\text{pH} = -\\log(0.020) = \\hl{1.70}', say: 'Take the negative logarithm of the concentration.' }
+            ]
+          }
         };
       }
     };
@@ -281,19 +304,29 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 7 */
   (() => {
-    const f = flaskFixture('f1', { x: 33, y: 0 }, { solute: ACETATE, label: 'Sodium acetate', w: 60, window: 46, meter: false });
-    const f2 = flaskFixture('f1', { x: 33, y: 3 + f.size.h / 2 }, { solute: ACETATE, label: 'Sodium acetate', w: 60, window: 46, meter: false });
+    const f2 = flaskFixture('f1', { x: 37, y: 2 + 60.5 / 2 }, { solute: ACETATE, label: 'Sodium acetate', w: 68, window: 45, ions: ['Na+', 'CH3COO-'], meter: false });
     return {
       id: 's7-acetate',
       title: 'Finding a Salt’s pH',
       briefing: {
         speaker: 'Vess',
-        body: 'Acetate is a weak base: use its $K_b$ on the plate to find $[\\ce{OH-}] = \\sqrt{K_b \\times \\text{concentration}}$, then pOH, then $\\text{pH} = 14 - \\text{pOH}$.'
+        body: 'A salt’s pH is found like the pH of a weak base: its ion takes $\\ce{H+}$ from water, and $K_b$ says how much $\\ce{OH-}$ that makes. Here is fluoride.',
+        worked: {
+          title: 'Worked example: pH of 0.20 M NaF',
+          find: 'Find the pH of 0.20 M $\\ce{NaF}$ ($K_a(\\ce{HF}) = 6.8 \\times 10^{-4}$).',
+          steps: [
+            { tex: 'K_b = \\frac{K_w}{K_a} = \\frac{1.0 \\times 10^{-14}}{6.8 \\times 10^{-4}} = \\hl{1.5 \\times 10^{-11}}', say: 'Find $K_b$ for fluoride from $K_a$ of its conjugate acid HF.' },
+            { tex: 'K_b = \\frac{[\\ce{HF}][\\ce{OH-}]}{[\\ce{F-}]} = \\frac{x^2}{0.20 - x} \\approx \\frac{x^2}{\\hl{0.20}}', say: 'In $\\ce{F- + H2O <=> HF + OH-}$, call the $\\ce{OH-}$ made $x$. It is tiny next to 0.20, so drop it from the bottom.' },
+            { tex: 'x^2 = (1.5 \\times 10^{-11})(0.20) = \\hl{3.0 \\times 10^{-12}}', say: 'Multiply $K_b$ by the starting fluoride concentration 0.20 M.' },
+            { tex: 'x = [\\ce{OH-}] = \\sqrt{3.0 \\times 10^{-12}} = \\hl{1.7 \\times 10^{-6}\\text{ M}}', say: 'Take the square root to find $[\\ce{OH-}]$ (far under 5% of 0.20 M).' },
+            { tex: '\\text{pOH} = -\\log(1.7 \\times 10^{-6}) = \\hl{5.77},\\quad \\text{pH} = 14 - 5.77 = \\hl{8.23}', say: 'Convert $[\\ce{OH-}]$ to pOH, then subtract from 14 to get pH.' }
+          ]
+        }
       },
       prompt: 'What is the pH of 0.10 M sodium acetate (to two decimal places)?',
       widget,
       entry: { id: 'ph', label: 'pH', unit: '' },
-      table: phTable({ fixtures: [f2.fixture, plaqueFixture('plate', 'Acetate ($\\ce{CH3COO-}$)', { x: 93, y: 33 }, [`Acetic acid $K_a =$ ${sci(ACIDS.acetic.Ka, 2)}`, `Acetate $K_b = \\frac{K_w}{K_a} = 5.6 \\times 10^{-10}$`], { w: 52 })] }, { w: 122, h: 68 }),
+      table: phTable({ fixtures: [f2.fixture, plaqueFixture('plate', 'Acetate ($\\ce{CH3COO-}$)', { x: 100, y: 33 }, [`Acetic acid $K_a = ${sciTex(ACIDS.acetic.Ka, 2)}$`, `Acetate $K_b = \\frac{K_w}{K_a} = 5.6 \\times 10^{-10}$`], { w: 50 })] }, { w: 128, h: 68 }),
       hints: [
         'Look at the acetate concentration on the flask and the $K_b$ value on the plate.',
         'With $[\\ce{OH-}] = \\sqrt{K_b \\times 0.10}$, take $-\\log$ to get pOH.',
@@ -313,7 +346,17 @@ export const STAGES = [
         return {
           log: 'The constant for acetate gave the pH of the salt.',
           title: 'pH of a Salt',
-          body: `Using $[\\ce{OH-}] = \\sqrt{K_b \\times 0.10}$ gives ${sci(s.oh, 2)} M $\\ce{OH-}$, pOH ${fmt(s.pOH, 2)}, and pH ${fmt(s.pH, 2)}.`
+          body: `Acetate makes only $${sciTex(s.oh, 2)}$ M $\\ce{OH-}$, but that is enough to bring the pH to ${fmt(s.pH, 2)}.`,
+          math: {
+            find: 'pH of 0.10 M sodium acetate',
+            steps: [
+              { tex: 'K_b = \\frac{1.0 \\times 10^{-14}}{1.8 \\times 10^{-5}} = \\hl{5.6 \\times 10^{-10}}', say: 'Find $K_b$ for acetate from $K_a$ of acetic acid.' },
+              { tex: 'K_b = \\frac{[\\ce{CH3COOH}][\\ce{OH-}]}{[\\ce{CH3COO-}]} \\approx \\frac{x^2}{\\hl{0.10}}', say: 'Each acetate that takes $\\ce{H+}$ from water makes one $\\ce{CH3COOH}$ and one $\\ce{OH-}$, so call both $x$.' },
+              { tex: 'x^2 = (5.6 \\times 10^{-10})(0.10) = \\hl{5.6 \\times 10^{-11}}', say: 'Multiply both sides by 0.10.' },
+              { tex: '[\\ce{OH-}] = \\sqrt{5.56 \\times 10^{-11}} = \\hl{7.45 \\times 10^{-6}\\text{ M}}', say: 'Take the square root to get $[\\ce{OH-}]$ (using unrounded $K_b = 5.56 \\times 10^{-10}$).' },
+              { tex: '\\text{pOH} = -\\log(7.45 \\times 10^{-6}) = \\hl{5.13},\\quad \\text{pH} = 14 - 5.13 = \\hl{8.87}', say: 'Convert $[\\ce{OH-}]$ to pOH and subtract from 14 to get pH 8.87.' }
+            ]
+          }
         };
       }
     };
@@ -327,13 +370,12 @@ export const DEBRIEF = {
 
 const put = (piece, to) => ({ place: { piece, to } });
 const pours = n => Array.from({ length: n }, () => ({ run: 'mix' }));
-const seat = 'slot:mix.seat';
 
 export const SOLUTIONS = [
-  [put('meter', seat), ...pours(EQUAL_K)],
+  [...pours(EQUAL_K)],
   [put('seven', 'slot:guess')],
-  [put('meter', seat), ...pours(EQUAL_K)],
-  [put('meter', seat), ...pours(EQUAL_K)],
+  [...pours(EQUAL_K)],
+  [...pours(EQUAL_K)],
   [put('c-nacl', 'tray:neutral'), put('c-naf', 'tray:basic'), put('c-nh4cl', 'tray:acidic'), put('c-kno3', 'tray:neutral')],
   [{ type: { entry: 'ph', value: '1.70' } }],
   [{ type: { entry: 'ph', value: '8.87' } }]

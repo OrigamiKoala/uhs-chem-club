@@ -187,6 +187,7 @@ export const DESTINATIONS = {
       atmo: '#b27a4c', atmoStrength: 0.5, seed: [5.1, 0.4, 2.2]
     }
   },
+  // No route asks for a flight here while no side quest is set on Erebus.
   erebus: {
     key: 'erebus', name: 'Erebus', hash: '#/quest',
     descent: 'Descending into the basin',

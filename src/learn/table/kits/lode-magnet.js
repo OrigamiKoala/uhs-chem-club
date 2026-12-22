@@ -89,8 +89,6 @@ function paintMagnet(ctx, f, state, b) {
     ctx.lineWidth = measured && r.pull > 0 ? 2 : 1.3;
     ctx.strokeRect(F.x(cx - tw / 2), F.y(ty), F.len(tw), F.len(th));
     ctx.lineWidth = 1;
-  } else {
-    say(ctx, 'Load a vial', F.x(cx), F.y(cy + 9), F.size(1.8, 6.5), { align: 'center', color: C.dim });
   }
   // Between the poles, over the tube's lower end: what is in the tube, magnified (`lode-spins.js`).
   const win = spinsBox(cx, cy, poleGap, poleH);
@@ -114,7 +112,6 @@ function paintMagnet(ctx, f, state, b) {
   const maxFoot = F.len(Math.max(18, f.size.w - 25));
   if (!open) say(ctx, p.gate.msg || 'Complete the step first', F.x(2.2), F.y(foot), F.size(1.75, 6), { color: C.dim, maxW: maxFoot });
   else if (measured) say(ctx, r.pull > 0 ? 'Pulled toward poles' : 'No pull', F.x(2.2), F.y(foot), F.size(1.85, 6.2), { color: r.pull > 0 ? C.amber : C.phosphor, weight: 600, maxW: maxFoot });
-  else if (r.vial) say(ctx, 'Press "Switch On"', F.x(2.2), F.y(foot), F.size(1.8, 6), { color: C.dim, maxW: maxFoot });
 }
 
 function runMagnet(state, fid) {

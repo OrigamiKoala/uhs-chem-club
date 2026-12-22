@@ -44,7 +44,7 @@ function caseOf(state, src) {
     return { metal, ions: [{ id: ion, takes: ion === 'h' ? givesHydrogen(metal) : displaces(metal, ion) }], gas: ion === 'h' && givesHydrogen(metal), spectator: ion === 'ag' ? 'no3' : ion === 'h' ? 'cl' : 'so4', title: `${METALS[metal].name[0].toUpperCase()}${METALS[metal].name.slice(1)} in ${ionLabel(ion)}` };
   }
   const f = state.fixtures?.[src.of];
-  if (!f) return { empty: 'No strip.' };
+  if (!f) return { empty: true };
   if (f.kind === 'cellredox') {
     const w = WINDOWS[f.props.reaction];
     return caseOf(state, { fixed: { metal: symToId(w.strip), ion: symToId(w.coat) } });
@@ -57,7 +57,7 @@ function caseOf(state, src) {
     if (row) { m = row.now.id; sealed = Boolean(row.now.piece.props.sealed); }
     else {
       row = [...rows].reverse().find(r => r.tried.length);
-      if (!row) return { empty: 'Dip a strip to look at its surface.' };
+      if (!row) return { empty: true };
       m = row.tried[row.tried.length - 1].id;
       sealed = Boolean(state.pieces?.[`s-${m}`]?.props?.sealed || Object.values(state.pieces || {}).find(pc => pc.props?.metal === m)?.props?.sealed);
     }
@@ -68,7 +68,7 @@ function caseOf(state, src) {
     if (bk === 'mix') return { metal: m, sealed, ions: ['cu', 'fe'].map(id => ({ id, takes: res.coats.includes(id) })), gas: false, spectator: 'so4', title: `${name} in Cu²⁺ and Fe²⁺` };
     return { metal: m, sealed, ions: [{ id: bk, takes: res.coats.includes(bk) }], gas: false, spectator: bk === 'ag' ? 'no3' : 'so4', title: `${name} in ${METALS[bk].ion}` };
   }
-  return { empty: 'No strip.' };
+  return { empty: true };
 }
 
 /** Electrons passed so far by a stream of hand-offs (`rate` a second, `per` electrons each), counted from the table's clock. */
@@ -90,7 +90,7 @@ function paintSwapPanel(ctx, F, b, box, cs, clock, seed) {
   windowBox(ctx, F, box.x, box.y, box.w, box.h);
   const sz = F.size(2.0, 6);
   line(ctx, F, cs.title || '', box.x + 0.8, box.y - 1.8, sz, { color: TEXT, weight: 700, maxW: box.w - 1 });
-  if (cs.empty) { line(ctx, F, cs.empty, box.x + box.w / 2, box.y + box.h / 2, sz, { align: 'center', maxW: box.w - 3, alt: ['Dip a strip to see it up close.', 'Dip a strip.'] }); return { passed: 0 }; }
+  if (cs.empty) return { passed: 0 };
   const m = cs.metal; const sealed = cs.sealed;
   const mInk = sealed ? '#8a8780' : METAL[m];
   const step = R_ATOM * 2.15;
@@ -108,13 +108,15 @@ function paintSwapPanel(ctx, F, b, box, cs, clock, seed) {
   bouncers.forEach((ion, k) => events(clock, RATE_BOUNCE / Math.max(1, bouncers.length), seed + 50 + 10 * k, LIFE_BOUNCE).forEach(e => live.push({ ...e, ion, kind: 'bounce', col: Math.floor(e.h(1) * cols) })));
   const busy = new Set();
   // the strip: a back row, and the surface row whose atoms can leave
-  for (let c = 0; c < cols; c++) dot(ctx, F, b, x0 + c * step, faceY + step * 0.95, R_ATOM, mInk);
+  const mSym = sealed ? 'X' : METALS[m].symbol;
+  const coatSym = takers.length && takers[0].id !== 'h' ? METALS[takers[0].id].symbol : '';
+  for (let c = 0; c < cols; c++) dot(ctx, F, b, x0 + c * step, faceY + step * 0.95, R_ATOM, mInk, mSym);
   for (let c = 0; c < cols; c++) {
     const leaving = live.find(e => (e.kind === 'take' || e.kind === 'gas') && c === e.col && e.g > 0.42);
     if (leaving) continue;
     const coated = coatInk && hash(c, seed + 99) < coatShare;
-    dot(ctx, F, b, x0 + c * step, faceY, R_ATOM, coated ? coatInk : mInk);
-    if (coated) dot(ctx, F, b, x0 + c * step, faceY - step * 0.92, R_ATOM, coatInk);
+    dot(ctx, F, b, x0 + c * step, faceY, R_ATOM, coated ? coatInk : mInk, coated ? coatSym : mSym);
+    if (coated) dot(ctx, F, b, x0 + c * step, faceY - step * 0.92, R_ATOM, coatInk, coatSym);
   }
   // loose ions in the water: the solution's own, the strip's ions it has given, and spectators
   const loose = [];
@@ -196,45 +198,17 @@ function paintSwap(ctx, f, state, b) {
   const top = 4.6;
   const sz = F.size(2.0, 6);
   const cases = srcs.map(src => caseOf(state, src));
-  // the key: every kind of particle in the panels, by its own ink; then how many electrons have passed
-  const entries = [];
-  const add = (ink, name) => { if (!entries.some(e => e.name === name)) entries.push({ ink, name }); };
-  for (const cs of cases) {
-    if (cs.empty) continue;
-    add(cs.sealed ? '#8a8780' : METAL[cs.metal], `${cs.sealed ? 'X' : METALS[cs.metal].symbol} atom`);
-    for (const ion of cs.ions) {
-      add(ION[ion.id], ionLabel(ion.id));
-      if (ion.takes && ion.id !== 'h') add(METAL[ion.id], `${METALS[ion.id].symbol} atom`);
-    }
-    if (cs.ions.some(i => i.takes)) add(ION[cs.metal] || '#9aa3b8', ionLabel(cs.metal, cs.sealed));
-    if (cs.gas) add('#e8e2d6', 'H₂');
-    add(SPECTATOR[cs.spectator].ink, SPECTATOR[cs.spectator].label);
-  }
-  add(E_INK, 'electron');
-  // lay the key out first, so the panels leave room for as many rows as it wraps to at this scale
-  let keyRows = 1; let rx = 2;
-  for (const e of entries) {
-    const need = 4 + e.name.length * (sz * 0.6) / F.len(1);
-    if (rx + need > f.size.w - 2) { rx = 2; keyRows++; }
-    rx += need;
-  }
-  const ph = Math.max(8, Math.min(f.size.h - top - swapFoot(n), f.size.h - top - (2.6 + 3.2 * keyRows + 1.6)));
+  const any = cases.some(c => !c.empty);
+  const ph = Math.max(8, f.size.h - top - (any ? 5.6 : 2.4));
   let total = 0;
   cases.forEach((cs, i) => { total += paintSwapPanel(ctx, F, b, { x: 2 + i * (pw + gap), y: top, w: pw, h: ph }, cs, clock, 17 + i * 101).passed; });
-  const ky = top + ph + 2.6;
-  let x = 2; let yy = ky;
-  for (const e of entries) {
-    const need = 4 + e.name.length * (sz * 0.6) / F.len(1);
-    if (x + need > f.size.w - 2) { x = 2; yy += 3.2; }
-    x += key(ctx, F, x, yy, e.ink, e.name, sz);
-  }
   const anyTake = cases.some(c => c.ions?.some(i => i.takes));
-  const any = cases.some(c => !c.empty);
-  if (any) line(ctx, F, `Electrons passed: ${anyTake ? total : 0}`, f.size.w - 2, yy + 3.2, sz, { align: 'right', color: TEXT, weight: 700 });
+  if (any) line(ctx, F, `Electrons passed: ${anyTake ? total : 0}`, f.size.w - 2, top + ph + 2.8, sz, { align: 'right', color: TEXT, weight: 700 });
+  void key;
 }
 
-/** The rows the swap key needs for a fixture: one for each source, one more for the line under them. */
-export const swapFoot = n => 8.2 + 3.2 * Math.max(0, n - 1) + 3.2;
+/** The foot space the swap panel needs under the window. */
+export const swapFoot = () => 5.6;
 
 /* ------------------------------------------------------------------ plate: electrons counted against atoms */
 
@@ -274,14 +248,14 @@ function paintPlate(ctx, f, state, b) {
   const clock = b.clock || 0;
   const run = plateRun(state, f, clock);
   const sz = F.size(2.0, 6);
-  const box = { x: 2, y: 4.6, w: f.size.w - 4, h: f.size.h - 13.4 };
+  const box = { x: 2, y: 4.6, w: f.size.w - 4, h: f.size.h - 10 };
   windowBox(ctx, F, box.x, box.y, box.w, box.h);
   if (!run) return;
   const m = run.metal; const n = run.n;
   const mInk = run.sealed ? '#8a8780' : METAL[m];
   const ionInk = run.sealed ? '#9aa3b8' : ION[m];
   const ionLab = run.sealed ? `?${chargeText(n)}` : METALS[m].ion;
-  line(ctx, F, run.sealed ? 'Plate X, the cathode' : `The cathode, plating ${METALS[m].name}`, box.x + 0.8, box.y - 1.8, sz, { color: TEXT, weight: 700, maxW: box.w - 1 });
+  line(ctx, F, run.sealed ? 'Plate X' : `${METALS[m].name[0].toUpperCase()}${METALS[m].name.slice(1)} cathode`, box.x + 0.8, box.y - 1.8, sz, { color: TEXT, weight: 700, maxW: box.w - 1 });
   const step = R_ATOM * 2.15;
   const cols = Math.max(5, Math.floor((box.w - 9) / step));
   const x0 = box.x + 7 + step / 2;
@@ -301,7 +275,7 @@ function paintPlate(ctx, f, state, b) {
   const shown = run.sealed ? Math.floor(t * run.rate / n) % (cols * 2) : done;
   for (let a = 0; a < Math.min(shown, cols * 2); a++) {
     const c = a % cols; const layer = Math.floor(a / cols);
-    dot(ctx, F, b, x0 + c * step, top - layer * step * 0.95, R_ATOM, mInk);
+    dot(ctx, F, b, x0 + c * step, top - layer * step * 0.95, R_ATOM, mInk, run.sealed ? '?' : METALS[m].symbol);
   }
   // loose ions waiting in the water
   for (let i = 0; i < 6; i++) { const p = wander(i, 911, clock, water, 1.4, R_ION); dot(ctx, F, b, p.x, p.y, R_ION, ionInk, ionLab); }
@@ -324,15 +298,9 @@ function paintPlate(ctx, f, state, b) {
     dot(ctx, F, b, path[i][0] + (path[i + 1][0] - path[i][0]) * u, path[i][1] + (path[i + 1][1] - path[i][1]) * u, 0.5, E_INK);
   }
   const ky = box.y + box.h + 2.6;
-  if (run.sealed) {
-    line(ctx, F, `Each ${ionLab} takes ${n} electrons to become one atom.`, 2, ky, sz, { color: TEXT, weight: 700, maxW: f.size.w - 4 });
-    return;
-  }
-  if (run.idle) { line(ctx, F, 'Run the supply to watch the plate.', 2, ky, sz, { color: DUST, maxW: f.size.w - 4 }); return; }
+  if (run.sealed || run.idle) return;
   line(ctx, F, `Electrons in: ${sent}`, 2, ky, sz, { color: E_INK, weight: 700 });
   line(ctx, F, `${METALS[m].symbol} atoms made: ${done}`, f.size.w / 2, ky, sz, { color: TEXT, weight: 700 });
-  const each = run.unitC * 6.241509e18;
-  line(ctx, F, `Sped up. One dot stands for ${run.unitC < 10 ? run.unitC.toFixed(1) : Math.round(run.unitC)} C (${each.toExponential(1).replace('e+', ' × 10^')} electrons).`, 2, ky + 3.4, F.size(1.8, 6), { color: DIM, maxW: f.size.w - 4 });
 }
 
 /* ------------------------------------------------------------------ four: the four sealed reactions, particle by particle */
@@ -433,4 +401,4 @@ export function faceFixture(id, at, { mode = 'swap', of = null, fixed = null, w 
   return { id, kind: 'cellface', label: title, at: { ...at }, size: { w, h }, noRun: true, dials: {}, props: { mode, of, fixed } };
 }
 
-addTourText({ 'cell:cellface': { title: 'Close-up', dials: false, text: 'The surface of the metal, enlarged and slowed down.' } }, {});
+addTourText({ 'cell:cellface': { title: 'Close-up', dials: false, text: 'Metal surface, enlarged and slowed; amber dots are electrons.' } }, {});

@@ -26,7 +26,7 @@ const UNITS = 5; const GRAINS = 5;
 const h01 = (i, k) => { let a = Math.imul((i + 1) * 7919 + (k + 1) * 104729, 0x45d9f3b); a = Math.imul(a ^ (a >>> 16), 0x45d9f3b); return ((a ^ (a >>> 16)) >>> 0) / 4294967296; };
 const tri = u => { const m = ((u % 2) + 2) % 2; return m < 1 ? m : 2 - m; };
 
-export const lensOf = f => ({ x0: 3, y0: 7.5, x1: Math.round(f.size.w * 0.56), y1: f.size.h - 6.5 });
+export const lensOf = f => ({ x0: 3, y0: 4.5, x1: Math.round(f.size.w * 0.56), y1: f.size.h - 4.5 });
 
 /** Every atom and grain at `t`: `[x, y, kind]`, the calcium atoms listed so they can be ringed. */
 export function grainScene(B, t) {
@@ -59,22 +59,19 @@ function paintGrains(ctx, f, state, b) {
       if (k === 'Ca') { ctx.strokeStyle = AMBER; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(F.x(x), F.y(y), F.len(R.Ca + 0.5), 0, Math.PI * 2); ctx.stroke(); }
     }
   }
-  say(ctx, 'A HANDFUL OF LIMESTONE', F.x(B.x0), F.y(5.4), F.size(1.5, 5.2), { color: DUST, weight: 700 });
-  say(ctx, 'Not your sample’s share of grains.', F.x(B.x0), F.y(f.size.h - 3.6), F.size(1.35, 5), { color: DIM, maxW: F.len(B.x1 - B.x0) });
   // One formula unit's mass, split into its calcium and the rest.
   const x0 = B.x1 + 3; const w = f.size.w - x0 - 3;
   const mCa = molarMass('Ca'); const mU = molarMass('CaCO3');
-  say(ctx, 'ONE CaCO₃ UNIT', F.x(x0), F.y(B.y0 + 1.4), F.size(1.5, 5.2), { color: DUST, weight: 700 });
-  ctx.strokeStyle = STEEL; ctx.strokeRect(Math.round(F.x(x0)) + 0.5, Math.round(F.y(B.y0 + 3.4)) + 0.5, Math.round(F.len(w)), Math.round(F.len(3)));
-  ctx.fillStyle = INK.Ca; ctx.fillRect(F.x(x0), F.y(B.y0 + 3.4), F.len(w * mCa / mU), F.len(3));
-  ctx.fillStyle = INK.O; ctx.globalAlpha = 0.6; ctx.fillRect(F.x(x0 + w * mCa / mU), F.y(B.y0 + 3.4), F.len(w * (1 - mCa / mU)), F.len(3)); ctx.globalAlpha = 1;
-  say(ctx, `Ca ${mCa.toFixed(1)} u`, F.x(x0), F.y(B.y0 + 8.4), F.size(1.4, 5.2), { color: INK.Ca });
-  say(ctx, `of ${mU.toFixed(1)} u`, F.x(x0 + w), F.y(B.y0 + 8.4), F.size(1.4, 5.2), { color: DUST, align: 'right' });
-  ['Every Ca atom came in', 'one whole CaCO₃ unit.', 'Grains: mass, no Ca.'].forEach((t, i) => say(ctx, t, F.x(x0), F.y(B.y0 + 12.6 + i * 3.2), F.size(1.4, 5.2), { color: DUST, maxW: F.len(w) }));
+  say(ctx, 'ONE CaCO₃ UNIT', F.x(x0), F.y(B.y0 + 2.4), F.size(1.7, 5.6), { color: DUST, weight: 700 });
+  ctx.strokeStyle = STEEL; ctx.strokeRect(Math.round(F.x(x0)) + 0.5, Math.round(F.y(B.y0 + 5.2)) + 0.5, Math.round(F.len(w)), Math.round(F.len(3.8)));
+  ctx.fillStyle = INK.Ca; ctx.fillRect(F.x(x0), F.y(B.y0 + 5.2), F.len(w * mCa / mU), F.len(3.8));
+  ctx.fillStyle = INK.O; ctx.globalAlpha = 0.6; ctx.fillRect(F.x(x0 + w * mCa / mU), F.y(B.y0 + 5.2), F.len(w * (1 - mCa / mU)), F.len(3.8)); ctx.globalAlpha = 1;
+  say(ctx, `Ca ${mCa.toFixed(1)} u`, F.x(x0), F.y(B.y0 + 11.4), F.size(1.6, 5.4), { color: INK.Ca });
+  say(ctx, `of ${mU.toFixed(1)} u`, F.x(x0 + w), F.y(B.y0 + 11.4), F.size(1.6, 5.4), { color: DUST, align: 'right' });
 }
 
 export function grainsFixture(id, at, { w = 64, h = 30, title = 'Where the calcium sits' } = {}) {
-  return { id, kind: 'grains', label: title, at: { ...at }, size: { w, h }, noRun: true, dials: {}, props: {} };
+  return { id, kind: 'grains', label: title, at: { ...at }, size: { w, h }, noRun: true, dials: {}, props: { hideLabel: true } };
 }
 
 function dressGrains(f, state, c) {
@@ -118,4 +115,4 @@ function dressGrains(f, state, c) {
 }
 
 registerFixture('grains', { paint: paintGrains, dress3d: dressGrains });
-addTourText({ 'pot:grains': { title: 'Where the calcium sits', dials: false, text: 'Calcium atoms are ringed. Each sits in one CaCO₃ unit; grains hold none.' } }, {});
+addTourText({ 'pot:grains': { title: 'Where the calcium sits', dials: false, text: 'Ringed calcium atoms each belong to one whole CaCO₃ unit; the loose grains add mass with no calcium (illustrative only, not your sample’s share).' } }, {});

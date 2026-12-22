@@ -3,17 +3,17 @@
  *
  * Moved from Kettle into Verdigris right before Titration Curves (`q6-titrate`), so students learn acids, bases, concentration,
  * and neutralization before titrating. Uses the pot titration glassware (`table/kits/pot-titrate.js`: vertical 3D burette hanging
- * directly above the flask, hold-to-dispense stopcock button at 0.5 mL per tick) and the microscopic indicator lens (`pot-indlens.js`).
+ * directly above the flask, hold-to-dispense stopcock button at 0.5 mL per tick) and its particle window (`ph-flask-window.js`).
  * Every reading comes from `reactdata-titrate.js` / `reactdata.js` `titrate`; nothing on the table is authored.
  *
- *   1  PREDICT: how much 0.250 M NaOH does 25.0 mL of 0.100 M HCl take?
+ *   1  PREDICT: how much 0.100 M NaOH does 25.0 mL of 0.100 M HCl take?
  *   2  TEST: titrate with phenolphthalein until pink                                  -> titration, burette, indicator
  *   3  stop where the particle view shows no H+ or OH- left over                      -> equivalence point
  *   4  unknown HCl: titrate, then type its concentration                              -> moles of base = moles of acid
  *   5  unknown H2SO4: type its concentration                                          -> two H+ for each H2SO4
- *   6  MICROSCOPIC 1: watch the lens — why does an indicator change color?            -> HIn loses H+ to become In-
- *   7  MICROSCOPIC 2: methyl orange dye view — does it hold H+ tightly or loosely?    -> why indicators switch at different points
- *   8  APPLY: does methyl orange change color before, at, or after equivalence?       -> endpoint
+ *   6  watch the indicator's molecules: why does it change color?                     -> HIn loses H+ to become In-
+ *   7  does methyl orange change color before, at, or after equivalence?              -> endpoint
+ *   8  APPLY: which of the two indicators suits this titration?                       -> the endpoint should sit at equivalence
  *
  * This quest pays no XP, writes no Submission and never reaches Standings.
  */
@@ -22,7 +22,6 @@ import { createRunner, stateFromScript, entryNumber } from '../../engine/stageru
 import { remember, recall } from '../../engine/predict.js';
 import { potTable, stmt, chip, plaqueFixture, fixed } from '../../table/kits/pot.js';
 import { titratorFixture, titratorRead, indicatorCard, BURETTE_STEP_ML } from '../../table/kits/pot-titrate.js';
-import { lensFixture } from '../../table/kits/pot-indlens.js';
 import {
   flaskAt, equivalenceMl, endpointMl, acidMolarity, acidMoles
 } from '../../engine/reactdata-titrate.js';
@@ -34,7 +33,7 @@ export const VOCABULARY = [
   { term: /\bburette\b/i, introducedAt: 2 },
   { term: /\bindicator\b/i, introducedAt: 2 },
   { term: /\bequivalence point\b/i, introducedAt: 3 },
-  { term: /\bendpoint\b/i, introducedAt: 8 }
+  { term: /\bendpoint\b/i, introducedAt: 7 }
 ];
 
 /** Builds on Verdigris's proton transfer, pH/concentration, and neutralization benches. */
@@ -50,7 +49,7 @@ const QUEST_KEY = 'unit09/q9-titrate';
    THE CASES (every figure is worked from the volumes and strengths below)
    ------------------------------------------------------------------ */
 
-const SYS2 = { acid: { M: 0.1, mL: 25, nH: 1 }, base: { M: 0.25, nOH: 1 } };      // stages 1, 2, 6: 10.0 mL eq, 10.5 mL pink
+const SYS2 = { acid: { M: 0.1, mL: 25, nH: 1 }, base: { M: 0.1, nOH: 1 } };       // stages 1, 2, 6: 25.0 mL eq, 25.5 mL pink
 const SYS3 = { acid: { M: 0.2, mL: 25, nH: 1 }, base: { M: 0.25, nOH: 1 } };      // stage 3: 20.0 mL eq
 const SYS4 = { acid: { M: 0.18, mL: 25, nH: 1 }, base: { M: 0.2, nOH: 1 } };      // stage 4: unknown HCl
 const SYS5 = { acid: { M: 0.072, mL: 25, nH: 2 }, base: { M: 0.1, nOH: 1 } };     // stage 5: unknown H2SO4
@@ -60,19 +59,17 @@ const STEP = BURETTE_STEP_ML;
 const PH = 'phenolphthalein';
 const MO = 'methyl orange';
 
-const GUESS = { v5: '5.0 mL', v10: '10.0 mL', v25: '25.0 mL', v62: '62.5 mL' };
-const GUESS_VALUE = { v5: 5.0, v10: 10.0, v25: 25.0, v62: 62.5 };
+const GUESS = { v10: '10.0 mL', v12: '12.5 mL', v25: '25.0 mL', v50: '50.0 mL' };
+const GUESS_VALUE = { v10: 10.0, v12: 12.5, v25: 25.0, v50: 50.0 };
 const EQ2 = equivalenceMl(SYS2);
 const END2 = endpointMl(SYS2, PH, STEP);
 const EQ3 = equivalenceMl(SYS3);
-const UNIT3 = 0.00025;
 const ANS4 = SYS4.acid.M;
 const ANS5 = SYS5.acid.M;
 const END4 = endpointMl(SYS4, PH, STEP);
 const END5 = endpointMl(SYS5, PH, STEP);
 const EQ6 = equivalenceMl(SYS6);
 const END6 = endpointMl(SYS6, MO, STEP);
-const UNIT6 = 0.00002;
 
 /* ------------------------------------------------------------------
    HELPERS
@@ -92,103 +89,100 @@ function firstChange(t, fid) {
 
 function missMsg(t, fid, shown, unit) {
   const r = titratorRead(t, fid);
-  if (!r.rows.length) return { ok: false, msg: 'Hold the burette stopcock button to titrate the flask first.' };
   const seen = firstChange(t, fid);
-  const tail = seen == null ? 'the flask has not changed color yet.' : 'check the volume added where the flask first changed color.';
-  return { ok: false, msg: `${shown} ${unit} does not match the burette: ${tail}` };
+  const tail = seen == null ? 'The flask has not changed color yet.' : 'Check the volume at which the flask first turned pink.';
+  return { ok: false, msg: `${shown} ${unit} does not match the burette. ${tail}` };
 }
 
 /* ------------------------------------------------------------------
    THE EIGHT STAGES
    ------------------------------------------------------------------ */
+const HCL = '$\\ce{HCl}$'; const NAOH = '$\\ce{NaOH}$';
+const START = { ok: false, notYet: true, msg: `Hold the burette button to add ${NAOH} first.` };
+const NO_DYE = { ok: false, notYet: true, msg: 'Put an indicator in the flask first.' };
+const cardIn = (t, slot) => Object.values(t.pieces).find(p => p.zone === `slot:${slot}`);
+
 export const STAGES = [
   /* ---------------------------------------------------------------- 1 */
   {
     id: 's1-predict',
     title: 'How Much Base',
-    choice: { slot: 'guess', options: ['v5', 'v10', 'v25', 'v62'] },
+    choice: { slot: 'guess', options: ['v10', 'v12', 'v25', 'v50'] },
     predict: true,
     briefing: {
       title: 'Neutralizing an Acid',
-      body: '$\\ce{NaOH}$ releases $\\ce{OH-}$ ions that neutralize an acid\'s $\\ce{H+}$ ions in a 1:1 ratio. Concentration ($\\text{mol}/\\text{L}$) tells how many moles are dissolved in each liter.'
+      body: 'Each $\\ce{OH-}$ from $\\ce{NaOH}$ neutralizes one $\\ce{H+}$ from the acid. Concentration in $\\text{M}$ (moles per liter) tells how many of them each liter holds.'
     },
-    prompt: 'How much 0.250 M $\\ce{NaOH}$ do you expect will neutralize 25.0 mL of 0.100 M $\\ce{HCl}$?',
+    prompt: 'How much $0.100\\text{ M}$ $\\ce{NaOH}$ do you expect will neutralize 25.0 mL of $0.100\\text{ M}$ $\\ce{HCl}$?',
     widget,
     table: tableOf({
-      pieces: Object.entries(GUESS).map(([id, label], i) => stmt(id, label, { x: 20 + (i % 2) * 36, y: 40 + Math.floor(i / 2) * 16 })),
-      fixtures: [plaqueFixture('facts', 'Solutions', { x: 56, y: 14 }, [
-        'Flask: 25.0 mL of 0.100 M $\\ce{HCl}$ (acid)', 'Base to add: 0.250 M $\\ce{NaOH}$', '1 mol $\\ce{NaOH}$ neutralizes 1 mol $\\ce{HCl}$.'
-      ], { w: 80 })],
-      zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 92, y: 46 }, size: { w: 32, h: 14 } }] }
-    }, 112, 66),
+      pieces: Object.entries(GUESS).map(([id, label], i) => stmt(id, label, { x: 22 + (i % 2) * 34, y: 14 + Math.floor(i / 2) * 16 })),
+      fixtures: [plaqueFixture('facts', 'Solutions', { x: 46, y: 24 }, [
+        'Flask: 25.0 mL of $0.100\\text{ M}$ $\\ce{HCl}$', 'Burette: $0.100\\text{ M}$ $\\ce{NaOH}$'
+      ], { w: 84 })],
+      zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 46, y: 36 }, size: { w: 32, h: 14 } }] }
+    }, 92, 50),
     hints: [
-      'Compare the concentration of $\\ce{NaOH}$ with the $\\ce{HCl}$ in the flask.',
-      'The $\\ce{NaOH}$ is 2.5 times as concentrated as the $\\ce{HCl}$.',
-      'Choose a prediction; the next stage tests it.'
+      'Compare the concentrations of the two solutions.',
+      'Ask how many $\\ce{OH-}$ it takes to neutralize one $\\ce{H+}$.',
+      'Think about how many moles 1 mL of each solution holds.'
     ],
     check(state) {
-      const card = Object.values(state.table.pieces).find(p => p.zone === 'slot:guess');
-      if (!card) return { ok: false, notYet: true, msg: 'Choose a prediction.' };
+      if (!cardIn(state.table, 'guess')) return { ok: false, notYet: true, msg: 'Choose a prediction.' };
       return { ok: true };
     },
     onClear(state) {
-      const card = Object.values(state.table.pieces).find(p => p.zone === 'slot:guess');
+      const card = cardIn(state.table, 'guess');
       if (card) remember(QUEST_KEY, card.id);
     },
     reward: {
       log: 'Prediction locked in.',
       title: 'Now Test It',
-      body: 'Next, add $\\ce{NaOH}$ to the $\\ce{HCl}$ flask and measure the volume it takes.'
+      body: 'Next, add $\\ce{NaOH}$ to the $\\ce{HCl}$ and measure the volume it takes.'
     }
   },
 
   /* ---------------------------------------------------------------- 2 */
   (() => {
-    const t = titratorFixture('tit', { x: 29, y: 31 }, { sys: SYS2, baseName: 'NaOH (base)', acidName: 'HCl (acid)' });
+    const t = titratorFixture('tit', { x: 29, y: 31 }, { sys: SYS2, acidName: `$0.100\\text{ M}$ ${HCL}` });
     return {
       id: 's2-colour',
       title: 'Using the Burette',
       briefing: {
         speaker: SPEAKER,
-        body: 'An indicator is a dye that changes color when acid is used up: phenolphthalein is colorless in acid and pink in base. A burette hangs above the flask and releases measured base when you hold its stopcock button.'
+        body: 'You cannot see acid run out, so we add an indicator: phenolphthalein, a dye that is colorless in acid and pink in base. The burette, the tall tube, measures the base you add.'
       },
       get prompt() {
         const g = recall(QUEST_KEY);
         const guess = g && GUESS[g] ? `You predicted ${GUESS[g]}. ` : '';
-        return `${guess}Add phenolphthalein to the flask, then hold the burette button until it turns pink.`;
+        return `${guess}With phenolphthalein in the flask, how much $\\ce{NaOH}$ does it take to first turn it pink?`;
       },
       widget,
       table: tableOf({
-        pieces: [indicatorCard('ph', PH, { x: 66, y: 12 })],
-        fixtures: [
-          t.fixture,
-          plaqueFixture('facts', 'Flask', { x: 98, y: 14 }, [
-            '25.0 mL of 0.100 M $\\ce{HCl}$'
-          ], { w: 38 }),
-          lensFixture('lens', { x: 88, y: 44 }, { of: 'tit', w: 56, h: 34 })
-        ],
+        pieces: [indicatorCard('ph', PH, { x: 73, y: 31 })],
+        fixtures: [t.fixture],
         zones: { slots: [...t.slots] }
-      }, 122, 66),
+      }, 90, 62),
       hints: [
-        'Drag the Phenolphthalein dropper onto the Indicator slot beside the flask.',
-        'Press and hold the Hold button on the burette stopcock to drip $\\ce{NaOH}$ into the flask; lift to stop.',
-        'Stop as soon as the flask turns pink (press Undo if you overshoot).'
+        'Put the phenolphthalein in the slot beside the flask.',
+        'Hold the burette button to pour, and watch the color of the flask.',
+        'Let go when it turns pink, then use Undo to check that the pour before was still colorless.'
       ],
       check(state) {
         const r = titratorRead(state.table, 'tit');
-        if (!r.rows.length) return { ok: false, notYet: true, msg: 'Hold the burette button to add $\\ce{NaOH}$ to the flask first.' };
-        if (!r.indicator) return { ok: false, msg: `No indicator is in the flask yet (${fixed(r.vMl, 1)} mL added).` };
-        if (r.colour === 'colourless') return { ok: false, msg: `The flask is still colorless at ${fixed(r.vMl, 1)} mL added.` };
-        if (r.vMl > END2 + 1.0) return { ok: false, msg: `Overshot: the flask turned pink before ${fixed(r.vMl, 1)} mL — press Undo to step back.` };
+        if (!r.rows.length) return START;
+        if (!r.indicator) return NO_DYE;
+        if (r.colour === 'colourless') return { ok: false, msg: `The flask is still colorless at ${fixed(r.vMl, 1)} mL.` };
+        if (r.vMl > END2 + 1.0) return { ok: false, msg: `The flask was already pink before ${fixed(r.vMl, 1)} mL. Press Undo to step back.` };
         return { ok: true };
       },
       get reward() {
         const g = recall(QUEST_KEY);
         const verdict = g && GUESS_VALUE[g] != null ? `You predicted ${GUESS[g]}. ` : '';
         return {
-          log: `The flask turned pink at ${fixed(END2, 1)} mL added.`,
+          log: `The flask turned pink at ${fixed(END2, 1)} mL.`,
           title: 'Titration',
-          body: `${verdict}The phenolphthalein indicator turned pink at ${fixed(END2, 1)} mL on the burette — just past the exact 10.0 mL match, because a tiny extra drop of base flips it pink.`
+          body: `${verdict}The acid was used up at 25.0 mL, and the next drops from the burette turned the indicator pink. Measuring a solution this way is called titration.`
         };
       }
     };
@@ -196,245 +190,280 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 3 */
   (() => {
-    const t = titratorFixture('tit', { x: 50, y: 32 }, { sys: SYS3, window: true, unit: UNIT3, indicator: false, baseName: 'NaOH (base)', acidName: 'HCl (acid)' });
+    const t = titratorFixture('tit', { x: 58, y: 35 }, { sys: SYS3, window: true, winW: 60, h: 66, places: 4, indicator: false, acidName: `$0.200\\text{ M}$ ${HCL}` });
     return {
       id: 's3-equal',
       title: 'Equivalence Point',
-      prompt: 'Hold the burette button until no $\\ce{H+}$ is left in the flask, with no $\\ce{OH-}$ left over.',
+      briefing: {
+        speaker: SPEAKER,
+        body: 'The window shows a few of the particles in the flask. In water, each $\\ce{H+}$ from the acid is carried by a water molecule as $\\ce{H3O+}$.'
+      },
+      prompt: 'What volume of $\\ce{NaOH}$ uses up all the $\\ce{H3O+}$, with no $\\ce{OH-}$ left over?',
       widget,
-      table: tableOf({
-        fixtures: [t.fixture, plaqueFixture('facts', 'Flask', { x: 112, y: 60 }, ['25.0 mL', '0.200 M $\\ce{HCl}$'], { w: 26 })],
-        zones: { slots: [...t.slots] }
-      }, 128, 72),
+      table: tableOf({ fixtures: [t.fixture], zones: { slots: [...t.slots] } }, 116, 70),
       hints: [
-        'Watch the $\\ce{H+}$ circles in the particle window as you hold the burette button.',
-        'Release the button as $\\ce{H+}$ gets low, then tap 0.5 mL at a time.',
-        'Stop when all $\\ce{H+}$ circles are gone and no $\\ce{OH-}$ circles appear (use Undo if you overshoot).'
+        'Watch what each $\\ce{OH-}$ does when it reaches an $\\ce{H3O+}$.',
+        'Pour in short taps when only one $\\ce{H3O+}$ is left.',
+        'If an $\\ce{OH-}$ stays in the window, too much base went in, so press Undo.'
       ],
       check(state) {
         const r = titratorRead(state.table, 'tit');
-        if (!r.rows.length) return { ok: false, notYet: true, msg: 'Hold the burette button to add $\\ce{NaOH}$ to the flask first.' };
+        if (!r.rows.length) return START;
         if (within(r.vMl, EQ3, 0.01)) return { ok: true };
-        const n = Math.round((r.flask.acidLeft || r.flask.baseLeft) / UNIT3);
         return r.flask.acidLeft > 0
-          ? { ok: false, msg: `The particle view still shows ${n} circles of $\\ce{H+}$ at ${fixed(r.vMl, 1)} mL.` }
-          : { ok: false, msg: `Too far: ${n} circles of $\\ce{OH-}$ are left over at ${fixed(r.vMl, 1)} mL — press Undo to step back.` };
+          ? { ok: false, msg: `At ${fixed(r.vMl, 1)} mL, the window still shows $\\ce{H3O+}$.` }
+          : { ok: false, msg: `At ${fixed(r.vMl, 1)} mL, $\\ce{OH-}$ is left over. Press Undo to step back.` };
       },
       reward: {
         log: `${fixed(EQ3, 1)} mL of $\\ce{NaOH}$ used up the $\\ce{HCl}$.`,
         title: 'Equivalence Point',
-        body: 'At 20.0 mL, no $\\ce{H+}$ or $\\ce{OH-}$ is left over. That is the equivalence point: the moles of added base exactly equal the moles of acid in the flask.'
+        body: 'At 20.0 mL, every $\\ce{H3O+}$ had met one $\\ce{OH-}$ and none was left over. This is the equivalence point: the moles of base added equal the moles of acid.',
+        math: {
+          find: 'Moles of $\\ce{HCl}$ in the flask and of $\\ce{NaOH}$ added at the equivalence point.',
+          steps: [
+            { tex: '\\text{moles} = \\text{concentration} \\times \\text{volume in liters}', say: 'Concentration is moles in each liter, so multiply by the liters.' },
+            { tex: '0.200\\text{ M} \\times 0.0250\\text{ L} = \\hl{0.00500\\text{ mol }\\ce{HCl}}', say: 'The flask held 25.0 mL, which is 0.0250 L.' },
+            { tex: '0.250\\text{ M} \\times 0.0200\\text{ L} = \\hl{0.00500\\text{ mol }\\ce{NaOH}}', say: 'The burette added 20.0 mL. The two amounts are equal.' }
+          ]
+        }
       }
     };
   })(),
 
   /* ---------------------------------------------------------------- 4 */
   (() => {
-    const t = titratorFixture('tit', { x: 50, y: 32 }, { sys: SYS4, window: true, amounts: false, baseName: 'NaOH (base)', acidName: 'HCl (acid)' });
+    const t = titratorFixture('tit', { x: 29, y: 31 }, { sys: SYS4, acidName: HCL });
     return {
       id: 's4-unknown',
       title: 'Unknown $\\ce{HCl}$',
       briefing: {
         speaker: SPEAKER,
-        body: 'At the equivalence point, moles of $\\ce{OH-}$ added equal moles of $\\ce{H+}$ in the flask. Multiply the burette volume (in L) by the $\\ce{NaOH}$ concentration to find moles.'
+        body: 'Now the acid is the unknown. When the flask turns pink, the moles of $\\ce{NaOH}$ added are nearly equal to the moles of $\\ce{HCl}$ in the flask.',
+        worked: {
+          find: 'The concentration of 10.0 mL of $\\ce{HCl}$ that needs 20.0 mL of $0.100\\text{ M}$ $\\ce{NaOH}$.',
+          steps: [
+            { tex: '0.100\\text{ M} \\times 0.0200\\text{ L} = 0.00200\\text{ mol }\\ce{NaOH}', say: 'Multiply the concentration of the base by the liters added.' },
+            { tex: '\\hl{0.00200\\text{ mol }\\ce{HCl}}', say: 'One $\\ce{NaOH}$ neutralizes one $\\ce{HCl}$, so the moles are equal.' },
+            { tex: '\\frac{0.00200\\text{ mol}}{0.0100\\text{ L}} = \\hl{0.200\\text{ M}}', say: 'Divide by the liters of acid in the flask.' }
+          ]
+        }
       },
-      prompt: 'What is the concentration of the $\\ce{HCl}$ in the flask, in $\\text{mol}/\\text{L}$?',
-      entry: { id: 'M', label: 'Concentration', unit: '$\\text{mol}/\\text{L}$' },
+      prompt: 'What is the concentration of the $\\ce{HCl}$ in the flask, in $\\text{M}$?',
+      entry: { id: 'M', label: 'Concentration', unit: '$\\text{M}$' },
       widget,
       table: tableOf({
-        pieces: [indicatorCard('ph', PH, { x: 109, y: 52 })],
+        pieces: [indicatorCard('ph', PH, { x: 73, y: 31 })],
         fixtures: [t.fixture],
         zones: { slots: [...t.slots] }
-      }, 122, 66),
+      }, 90, 62),
       hints: [
-        'Add phenolphthalein, then dispense $\\ce{NaOH}$ until the flask first turns pink.',
-        'Multiply the burette volume (in L) by $0.200\\text{ mol}/\\text{L}$ to get moles of $\\ce{NaOH}$ = moles of $\\ce{HCl}$.',
-        'Divide moles of $\\ce{HCl}$ by the flask volume (0.0250 L) to get concentration in $\\text{mol}/\\text{L}$.'
+        'Find the volume of $\\ce{NaOH}$ at which the flask first turns pink.',
+        'Use that volume, in liters, to find the moles of $\\ce{NaOH}$ added.',
+        'The flask held the same number of moles of $\\ce{HCl}$, dissolved in 25.0 mL.'
       ],
       check(state) {
         const t2 = state.table;
         const v = typedValue(t2, 'M');
-        if (!(v > 0)) return { ok: false, notYet: true, msg: 'Type the concentration in $\\text{mol}/\\text{L}$.' };
-        if (!titratorRead(t2, 'tit').rows.length) return { ok: false, notYet: true, msg: 'Hold the burette button to titrate the flask first.' };
+        if (!(v > 0)) return { ok: false, notYet: true, msg: 'Type the concentration in $\\text{M}$.' };
+        if (!titratorRead(t2, 'tit').rows.length) return START;
         if (within(v, ANS4, 0.006)) return { ok: true };
-        return missMsg(t2, 'tit', fixed(v, 3), '$\\text{mol}/\\text{L}$');
+        return missMsg(t2, 'tit', fixed(v, 3), '$\\text{M}$');
       },
       reward: {
-        log: 'The $\\ce{HCl}$ is $0.180\\text{ mol}/\\text{L}$.',
+        log: 'The $\\ce{HCl}$ is $0.180\\text{ M}$.',
         title: 'Counting Acid by Base',
-        body: 'The indicator turned pink at 23.0 mL (just past the 22.5 mL equivalence point). $0.0225\\text{ L} \\times 0.200\\text{ mol}/\\text{L} = 0.00450\\text{ mol }\\ce{HCl}$ in $0.0250\\text{ L} = 0.180\\text{ mol}/\\text{L}$.'
+        body: 'The flask turned pink at 23.0 mL, just past the equivalence point at 22.5 mL. The volume of base told you how much acid was there.',
+        math: {
+          find: 'The concentration of the $\\ce{HCl}$.',
+          steps: [
+            { tex: '0.200\\text{ M} \\times 0.0225\\text{ L} = 0.00450\\text{ mol }\\ce{NaOH}', say: 'Multiply the concentration of the base by the liters added at equivalence.' },
+            { tex: '\\hl{0.00450\\text{ mol }\\ce{HCl}}', say: 'One $\\ce{NaOH}$ neutralizes one $\\ce{HCl}$, so the moles are equal.' },
+            { tex: '\\frac{0.00450\\text{ mol}}{0.0250\\text{ L}} = \\hl{0.180\\text{ M}}', say: 'Divide by the 25.0 mL of acid that held them.' },
+            { tex: '\\frac{0.200\\text{ M} \\times 0.0230\\text{ L}}{0.0250\\text{ L}} = \\hl{0.184\\text{ M}}', say: 'Using the pink reading, 23.0 mL, gives nearly the same answer.' }
+          ]
+        }
       }
     };
   })(),
 
   /* ---------------------------------------------------------------- 5 */
   (() => {
-    const t = titratorFixture('tit', { x: 50, y: 32 }, { sys: SYS5, window: true, amounts: false, baseName: 'NaOH (base)', acidName: 'H₂SO₄ (acid)' });
+    const t = titratorFixture('tit', { x: 57, y: 38 }, { sys: SYS5, window: true, winW: 58, h: 72, places: 4, acidName: '$\\ce{H2SO4}$' });
     return {
       id: 's5-sulfuric',
       title: 'Sulfuric Acid',
-      prompt: 'What is the concentration of the sulfuric acid ($\\ce{H2SO4}$) in the flask, in $\\text{mol}/\\text{L}$?',
-      entry: { id: 'M', label: 'Concentration', unit: '$\\text{mol}/\\text{L}$' },
+      prompt: 'What is the concentration of the $\\ce{H2SO4}$ in the flask, in $\\text{M}$, if each $\\ce{H2SO4}$ releases 2 $\\ce{H+}$?',
+      entry: { id: 'M', label: 'Concentration', unit: '$\\text{M}$' },
       widget,
       table: tableOf({
-        pieces: [indicatorCard('ph', PH, { x: 115, y: 52 })],
-        fixtures: [t.fixture, plaqueFixture('facts', 'Formula', { x: 115, y: 14 }, ['$\\ce{H2SO4}$ releases', 'two $\\ce{H+}$ each.'], { w: 32 })],
+        pieces: [indicatorCard('ph', PH, { x: 126, y: 38 })],
+        fixtures: [t.fixture],
         zones: { slots: [...t.slots] }
-      }, 134, 72),
+      }, 140, 76),
       hints: [
-        'Add phenolphthalein and dispense $\\ce{NaOH}$ until the flask turns pink.',
-        'Each $\\ce{H2SO4}$ molecule releases two $\\ce{H+}$ ions, so it takes two moles of $\\ce{NaOH}$ per mole of $\\ce{H2SO4}$.',
-        'Find moles of $\\ce{NaOH}$ added, divide by 2 to get moles of $\\ce{H2SO4}$, then divide by 0.0250 L.'
+        'Find the volume of $\\ce{NaOH}$ at which the flask first turns pink.',
+        'In the window, count the $\\ce{H3O+}$ for each $\\ce{SO4^{2-}}$, the ion $\\ce{H2SO4}$ leaves behind.',
+        'The moles of $\\ce{NaOH}$ equal the moles of $\\ce{H+}$, which is not the same as the moles of $\\ce{H2SO4}$.'
       ],
       check(state) {
         const t2 = state.table;
         const v = typedValue(t2, 'M');
-        if (!(v > 0)) return { ok: false, notYet: true, msg: 'Type the concentration in $\\text{mol}/\\text{L}$.' };
-        if (!titratorRead(t2, 'tit').rows.length) return { ok: false, notYet: true, msg: 'Hold the burette button to titrate the flask first.' };
+        if (!(v > 0)) return { ok: false, notYet: true, msg: 'Type the concentration in $\\text{M}$.' };
+        if (!titratorRead(t2, 'tit').rows.length) return START;
         if (within(v, ANS5, 0.0025)) return { ok: true };
-        return missMsg(t2, 'tit', fixed(v, 3), '$\\text{mol}/\\text{L}$');
+        if (within(v, ANS5 * 2, 0.005)) return { ok: false, msg: `${fixed(v, 3)} $\\text{M}$ is the concentration of $\\ce{H+}$. The question asks about $\\ce{H2SO4}$.` };
+        return missMsg(t2, 'tit', fixed(v, 3), '$\\text{M}$');
       },
       reward: {
-        log: 'The sulfuric acid is $0.0720\\text{ mol}/\\text{L}$.',
+        log: 'The $\\ce{H2SO4}$ is $0.0720\\text{ M}$.',
         title: 'Two $\\ce{H+}$ for One Acid',
-        body: 'The flask turned pink at 36.5 mL (just past the 36.0 mL equivalence point). $0.00360\\text{ mol }\\ce{OH-}$ neutralizes half as many moles of $\\ce{H2SO4}$ ($0.00180\\text{ mol}$ in $0.0250\\text{ L}$): $0.0720\\text{ mol}/\\text{L}$.'
+        body: 'The flask turned pink at 36.5 mL, just past the equivalence point at 36.0 mL. Each $\\ce{H2SO4}$ needed two $\\ce{OH-}$.',
+        math: {
+          find: 'The concentration of the $\\ce{H2SO4}$.',
+          steps: [
+            { tex: '0.100\\text{ M} \\times 0.0360\\text{ L} = 0.00360\\text{ mol }\\ce{OH-}', say: 'Multiply the concentration of the base by the liters added at equivalence.' },
+            { tex: '\\hl{0.00360\\text{ mol }\\ce{H+}}', say: 'One $\\ce{OH-}$ neutralizes one $\\ce{H+}$, so the moles are equal.' },
+            { tex: '\\frac{0.00360\\text{ mol }\\ce{H+}}{2} = \\hl{0.00180\\text{ mol }\\ce{H2SO4}}', say: 'Each $\\ce{H2SO4}$ released two $\\ce{H+}$, so there is half as much acid.' },
+            { tex: '\\frac{0.00180\\text{ mol}}{0.0250\\text{ L}} = \\hl{0.0720\\text{ M}}', say: 'Divide by the 25.0 mL of acid that held it.' }
+          ]
+        }
       }
     };
   })(),
 
   /* ---------------------------------------------------------------- 6 */
   (() => {
-    const t = titratorFixture('tit', { x: 29, y: 31 }, { sys: SYS2, baseName: 'NaOH (base)', acidName: 'HCl (acid)' });
+    const t = titratorFixture('tit', { x: 58, y: 36 }, { sys: SYS2, window: true, winW: 60, h: 68, places: 3, dyes: 2, acidName: `$0.100\\text{ M}$ ${HCL}` });
     return {
       id: 's6-ind-micro',
       title: 'How Indicators Change Color',
-      choice: { slot: 'cause', options: ['lose', 'gain', 'base'] },
+      choice: { slot: 'cause', options: ['gain', 'lose', 'base'] },
       briefing: {
         speaker: SPEAKER,
-        body: 'An indicator molecule ($\\ce{HIn}$) is itself a weak acid. With its $\\ce{H+}$ attached ($\\ce{HIn}$) it has one color; when its $\\ce{H+}$ is pulled off ($\\ce{In-}$), its structure shifts and it shows a different color.'
+        body: 'An indicator is a weak acid, written $\\ce{HIn}$: $\\ce{H}$ is the hydrogen it can give away and $\\ce{In}$ is the rest of the molecule. The window draws only the end that holds the $\\ce{H}$.'
       },
-      prompt: 'What makes phenolphthalein turn pink when you titrate past the color change?',
+      prompt: 'What makes phenolphthalein ($\\ce{HIn}$) turn pink?',
       widget,
       table: tableOf({
         pieces: [
-          indicatorCard('ph', PH, { x: 66, y: 14 }),
-          chip('lose', '$\\ce{OH-}$ pulls $\\ce{H+}$ off $\\ce{HIn}$', { x: 94, y: 8 }),
-          chip('gain', '$\\ce{HIn}$ gains an $\\ce{H+}$', { x: 94, y: 22 }),
-          chip('base', '$\\ce{NaOH}$ is pink', { x: 118, y: 8 })
+          indicatorCard('ph', PH, { x: 128, y: 36 }),
+          chip('gain', '$\\ce{HIn}$ gains an $\\ce{H+}$', { x: 30, y: 36 }),
+          chip('lose', '$\\ce{HIn}$ loses its $\\ce{H+}$ to $\\ce{OH-}$', { x: 60, y: 36 }),
+          chip('base', '$\\ce{NaOH}$ is pink', { x: 90, y: 36 })
         ],
-        fixtures: [
-          t.fixture,
-          lensFixture('lens', { x: 88, y: 50 }, { of: 'tit', w: 56, h: 34 })
-        ],
-        zones: { slots: [...t.slots, { id: 'cause', label: 'Why it turns pink', at: { x: 118, y: 22 }, size: { w: 20, h: 10 } }] }
-      }, 132, 72),
+        fixtures: [t.fixture],
+        zones: { slots: [...t.slots, { id: 'cause', label: 'Why it turns pink', at: { x: 110, y: 36 }, size: { w: 20, h: 10 } }] }
+      }, 142, 72),
       hints: [
-        'Add phenolphthalein and dispense $\\ce{NaOH}$ until the flask turns pink while watching the particle view.',
-        'Notice what happens to the tiny white $\\ce{H+}$ dot attached to each $\\ce{HIn}$ molecule once all the $\\ce{H3O+}$ is gone.',
-        'Choose the answer that matches what $\\ce{OH-}$ does to $\\ce{HIn}$ in the particle view.'
+        'Add phenolphthalein, pour until the flask turns pink, and watch the $\\ce{HIn}$ molecules.',
+        'Compare what $\\ce{OH-}$ meets while $\\ce{H3O+}$ is left with what it meets afterward.',
+        'Look at which atom is missing from each $\\ce{HIn}$ once its ring is pink.'
       ],
       check(state) {
         const t2 = state.table;
         const r = titratorRead(t2, 'tit');
-        if (!r.indicator) return { ok: false, notYet: true, msg: 'Add phenolphthalein to the flask first.' };
-        if (r.colour === 'colourless') return { ok: false, notYet: true, msg: 'Dispense $\\ce{NaOH}$ until the flask turns pink so you can see the change in the particle view.' };
-        const card = Object.values(t2.pieces).find(p => p.zone === 'slot:cause');
-        if (!card) return { ok: false, notYet: true, msg: 'Place a card in the answer slot.' };
-        if (card.id !== 'lose') return { ok: false, msg: 'Watch the indicator molecules in the particle view: the white $\\ce{H+}$ dot leaves $\\ce{HIn}$ to form pink $\\ce{In-}$.' };
+        if (!r.indicator) return NO_DYE;
+        if (r.colour === 'colourless') return { ok: false, notYet: true, msg: 'Pour until the flask turns pink, so you can see what changes in the window.' };
+        const card = cardIn(t2, 'cause');
+        if (!card) return { ok: false, notYet: true, msg: 'Choose an answer.' };
+        if (card.id === 'gain') return { ok: false, msg: 'Count the $\\ce{H}$ atoms on each indicator molecule before and after the flask turns pink.' };
+        if (card.id === 'base') return { ok: false, msg: '$\\ce{NaOH}$ went in from the first drop, and the flask stayed colorless.' };
         return { ok: true };
       },
       reward: {
-        log: 'Phenolphthalein turns pink when $\\ce{OH-}$ pulls $\\ce{H+}$ off $\\ce{HIn}$ to leave $\\ce{In-}$.',
+        log: 'Phenolphthalein turns pink when it loses its $\\ce{H+}$ to $\\ce{OH-}$.',
         title: 'Two Forms, Two Colors',
-        body: 'In acid, plenty of $\\ce{H3O+}$ keeps phenolphthalein as colorless $\\ce{HIn}$. Once $\\ce{H3O+}$ is used up, $\\ce{OH-}$ pulls $\\ce{H+}$ off $\\ce{HIn}$ to form pink $\\ce{In-}$ — that proton loss is the color change.'
+        body: 'While $\\ce{H3O+}$ was left, $\\ce{OH-}$ took $\\ce{H+}$ from it. Once it was gone, $\\ce{OH-}$ took $\\ce{H+}$ from colorless $\\ce{HIn}$, leaving pink $\\ce{In-}$.',
+        model: { type: 'verdigris-scene', scene: 'dye-turns' }
       }
     };
   })(),
 
   /* ---------------------------------------------------------------- 7 */
   (() => {
-    const t = titratorFixture('tit', { x: 50, y: 32 }, { sys: SYS6, window: true, unit: UNIT6, acidName: 'HCl (acid)', baseName: 'NaOH (base)', dye: true });
+    const t = titratorFixture('tit', { x: 58, y: 36 }, { sys: SYS6, window: true, winW: 60, h: 68, places: 3, dyes: 2, acidName: `$0.0200\\text{ M}$ ${HCL}` });
     return {
       id: 's7-ind-switch',
-      title: 'Tight vs Loose Hold on $\\ce{H+}$',
-      choice: { slot: 'hold', options: ['loosely', 'tightly'] },
+      title: 'Endpoint',
+      choice: { slot: 'when', options: ['before', 'at', 'after'] },
       briefing: {
         speaker: SPEAKER,
-        body: 'Different indicators hold onto their $\\ce{H+}$ with different tightness. A dye that holds $\\ce{H+}$ tightly waits until $\\ce{H+}$ is gone; a dye that holds $\\ce{H+}$ loosely lets go even while some $\\ce{H+}$ is still left.'
+        body: 'Methyl orange is another indicator. It is red with its $\\ce{H+}$ and yellow without it, and it looks orange when some molecules have lost theirs.'
       },
-      prompt: 'When you titrate with methyl orange until it turns yellow, does it hold $\\ce{H+}$ tightly or loosely?',
+      prompt: 'Does methyl orange start to change color before, at, or after the equivalence point?',
       widget,
       table: tableOf({
         pieces: [
-          indicatorCard('mo', MO, { x: 112, y: 14 }),
-          chip('loosely', 'Loosely', { x: 112, y: 34 }),
-          chip('tightly', 'Tightly', { x: 112, y: 48 })
+          indicatorCard('mo', MO, { x: 128, y: 36 }),
+          chip('before', 'Before', { x: 30, y: 36 }),
+          chip('at', 'At', { x: 60, y: 36 }),
+          chip('after', 'After', { x: 90, y: 36 })
         ],
         fixtures: [t.fixture],
-        zones: { slots: [...t.slots, { id: 'hold', label: 'Holds $\\ce{H+}$', at: { x: 112, y: 62 }, size: { w: 22, h: 10 } }] }
-      }, 126, 72),
+        zones: { slots: [...t.slots, { id: 'when', label: 'Color change', at: { x: 110, y: 36 }, size: { w: 20, h: 10 } }] }
+      }, 142, 72),
       hints: [
-        'Add methyl orange and hold the burette button until the flask and dye molecules turn yellow.',
-        'Look at the $\\ce{H+}$ circles in the window at the moment the methyl orange molecules lose their $\\ce{H+}$ and turn yellow.',
-        'If methyl orange loses its $\\ce{H+}$ while $\\ce{H+}$ is still in the flask, it holds onto $\\ce{H+}$ loosely.'
+        'Add methyl orange, pour, and stop when the flask first changes color.',
+        'Look in the window for $\\ce{H3O+}$ at that moment.',
+        'The equivalence point is where the last $\\ce{H3O+}$ is used up.'
       ],
       check(state) {
         const t2 = state.table;
         const r = titratorRead(t2, 'tit');
-        if (!r.indicator) return { ok: false, notYet: true, msg: 'Add methyl orange to the flask first.' };
-        if (r.vMl < END6) return { ok: false, notYet: true, msg: `Keep dispensing $\\ce{NaOH}$ until methyl orange changes color (still ${r.colour} at ${fixed(r.vMl, 1)} mL).` };
-        const card = Object.values(t2.pieces).find(p => p.zone === 'slot:hold');
+        if (!r.indicator) return NO_DYE;
+        if (r.vMl < END6) return { ok: false, notYet: true, msg: `At ${fixed(r.vMl, 1)} mL the flask is still red. Keep pouring until its color changes.` };
+        const card = cardIn(t2, 'when');
         if (!card) return { ok: false, notYet: true, msg: 'Choose an answer.' };
-        if (card.id !== 'loosely') return { ok: false, msg: 'Look at the particle window when methyl orange turned yellow: $\\ce{H+}$ was still present in the flask.' };
+        if (card.id !== 'before') return { ok: false, msg: `The color first changed at ${fixed(END6, 1)} mL. Use Undo to see what the window showed there.` };
         return { ok: true };
       },
       reward: {
-        log: 'Methyl orange holds $\\ce{H+}$ loosely and loses it while $\\ce{H+}$ is still left.',
-        title: 'Why Indicators Differ',
-        body: 'Methyl orange holds its $\\ce{H+}$ loosely, so its molecules let go of $\\ce{H+}$ and turn yellow even while $\\ce{H+}$ is still left in the flask — before all the acid is neutralized.'
+        log: 'Methyl orange changed color before the equivalence point.',
+        title: 'Endpoint',
+        body: 'The volume where an indicator changes color is the endpoint. Methyl orange holds its $\\ce{H+}$ loosely, so its endpoint came at 23.5 mL, while $\\ce{H3O+}$ was still left.'
       }
     };
   })(),
 
   /* ---------------------------------------------------------------- 8 */
   (() => {
-    const t = titratorFixture('tit', { x: 50, y: 32 }, { sys: SYS6, window: true, unit: UNIT6, acidName: 'HCl (acid)', baseName: 'NaOH (base)', dye: true });
+    const t = titratorFixture('tit', { x: 58, y: 36 }, { sys: SYS6, window: true, winW: 60, h: 68, places: 3, dyes: 2, acidName: `$0.0200\\text{ M}$ ${HCL}` });
     return {
       id: 's8-endpoint',
-      title: 'Endpoint vs Equivalence',
-      choice: { slot: 'when', options: ['before', 'at', 'after'] },
-      prompt: 'Does methyl orange change color before, at, or after the equivalence point (no $\\ce{H+}$ left)?',
+      title: 'Choosing an Indicator',
+      choice: { slot: 'best', options: ['c-mo', 'c-ph'] },
+      prompt: 'Which indicator changes color closest to the equivalence point of this $\\ce{HCl}$?',
       widget,
       table: tableOf({
         pieces: [
-          indicatorCard('mo', MO, { x: 112, y: 14 }),
-          chip('before', 'Before', { x: 112, y: 31 }),
-          chip('at', 'At', { x: 112, y: 46 }),
-          chip('after', 'After', { x: 112, y: 61 })
+          indicatorCard('mo', MO, { x: 128, y: 22 }),
+          indicatorCard('ph', PH, { x: 128, y: 50 }),
+          chip('c-mo', 'Methyl orange', { x: 30, y: 36 }),
+          chip('c-ph', 'Phenolphthalein', { x: 60, y: 36 })
         ],
         fixtures: [t.fixture],
-        zones: { slots: [...t.slots, { id: 'when', label: 'Color change', at: { x: 112, y: 74 }, size: { w: 22, h: 10 } }] }
-      }, 130, 84),
+        zones: { slots: [...t.slots, { id: 'best', label: 'Best indicator', at: { x: 100, y: 36 }, size: { w: 20, h: 10 } }] }
+      }, 142, 72),
       hints: [
-        'Watch the flask color and the $\\ce{H+}$ circles in the window together as you dispense $\\ce{NaOH}$.',
-        'Compare the volume where methyl orange turns yellow with the volume where no $\\ce{H+}$ is left.',
-        'Because methyl orange holds $\\ce{H+}$ loosely, it switches while $\\ce{H+}$ is still left in the flask.'
+        'Pour until the last $\\ce{H3O+}$ is used up, and note the volume.',
+        'Try each indicator in turn and note the volume at which its color first changes.',
+        'Compare how far each of those volumes is from the equivalence point.'
       ],
       check(state) {
         const t2 = state.table;
         const r = titratorRead(t2, 'tit');
-        if (!r.rows.length) return { ok: false, notYet: true, msg: 'Hold the burette button to add $\\ce{NaOH}$ first.' };
-        if (!r.indicator) return { ok: false, msg: 'Put the methyl orange dropper in the Indicator slot.' };
-        if (r.vMl < END6) return { ok: false, notYet: true, msg: `Keep adding $\\ce{NaOH}$ until the indicator changes color (at ${fixed(r.vMl, 1)} mL it has not changed yet).` };
-        const card = Object.values(t2.pieces).find(p => p.zone === 'slot:when');
-        if (!card) return { ok: false, notYet: true, msg: 'Choose an answer.' };
-        if (card.id !== 'before') return { ok: false, msg: 'Check the $\\ce{H+}$ circles at the volume where methyl orange changed color.' };
+        if (!r.rows.length) return START;
+        if (!r.indicator) return NO_DYE;
+        const card = cardIn(t2, 'best');
+        if (!card) return { ok: false, notYet: true, msg: 'Choose an indicator.' };
+        if (card.id !== 'c-ph') return { ok: false, msg: `Methyl orange starts to change at ${fixed(END6, 1)} mL, and ${NAOH} uses up the acid at ${fixed(EQ6, 1)} mL. Test the other indicator too.` };
         return { ok: true };
       },
       reward: {
-        log: 'Methyl orange changed color before the equivalence point.',
-        title: 'Endpoint',
-        body: 'Where an indicator changes color is the endpoint. Because methyl orange lets go of $\\ce{H+}$ easily, its endpoint happened before the equivalence point; a good indicator matches its endpoint to the equivalence point.'
+        log: 'Phenolphthalein changed color closest to the equivalence point.',
+        title: 'A Good Indicator',
+        body: 'Phenolphthalein turned pink at 25.5 mL, right after the equivalence point at 25.0 mL. It holds its $\\ce{H+}$ tightly, so it lets go only when no $\\ce{H3O+}$ is left.',
+        model: { type: 'verdigris-scene', scene: 'dye-compare' }
       }
     };
   })()
@@ -448,7 +477,7 @@ export const DEBRIEF = {
   sections: [
     {
       heading: 'What You Found',
-      body: 'A titration measures an unknown acid using the volume of base needed to reach the equivalence point. An indicator changes color when its molecules lose or gain $\\ce{H+}$; its endpoint only matches the equivalence point when the dye holds $\\ce{H+}$ tightly enough.'
+      body: 'A titration measures an acid by the volume of base that uses it up. A good indicator changes color right after the equivalence point.'
     }
   ]
 };
@@ -464,14 +493,14 @@ const times = (n, a) => Array.from({ length: n }, () => a);
 const ticks = ml => Math.round(ml / STEP);
 
 export const SOLUTIONS = [
-  [put('v10', 'slot:guess')],
+  [put('v25', 'slot:guess')],
   [put('ph', 'slot:tit.mouth'), ...times(ticks(END2), run('tit'))],
   [...times(ticks(EQ3), run('tit'))],
   [put('ph', 'slot:tit.mouth'), ...times(ticks(END4), run('tit')), typed('M', '0.18')],
   [put('ph', 'slot:tit.mouth'), ...times(ticks(END5), run('tit')), typed('M', '0.072')],
   [put('ph', 'slot:tit.mouth'), ...times(ticks(END2), run('tit')), put('lose', 'slot:cause')],
-  [put('mo', 'slot:tit.mouth'), ...times(ticks(END6), run('tit')), put('loosely', 'slot:hold')],
-  [put('mo', 'slot:tit.mouth'), ...times(ticks(END6), run('tit')), put('before', 'slot:when')]
+  [put('mo', 'slot:tit.mouth'), ...times(ticks(END6), run('tit')), put('before', 'slot:when')],
+  [put('ph', 'slot:tit.mouth'), ...times(ticks(END2), run('tit')), put('c-ph', 'slot:best')]
 ];
 
 /** A plausible wrong answer per stage. Each must be refused, and must say why. */
@@ -482,8 +511,8 @@ export const MISSES = [
   [put('ph', 'slot:tit.mouth'), ...times(ticks(END4), run('tit')), typed('M', '0.2')],
   [put('ph', 'slot:tit.mouth'), ...times(ticks(END5), run('tit')), typed('M', '0.146')],
   [put('ph', 'slot:tit.mouth'), ...times(ticks(END2), run('tit')), put('gain', 'slot:cause')],
-  [put('mo', 'slot:tit.mouth'), ...times(ticks(END6), run('tit')), put('tightly', 'slot:hold')],
-  [put('mo', 'slot:tit.mouth'), ...times(ticks(END6), run('tit')), put('at', 'slot:when')]
+  [put('mo', 'slot:tit.mouth'), ...times(ticks(END6), run('tit')), put('at', 'slot:when')],
+  [put('mo', 'slot:tit.mouth'), ...times(ticks(END6), run('tit')), put('c-mo', 'slot:best')]
 ];
 
 function blankState() { return {}; }
@@ -508,7 +537,7 @@ export function mount(container, ctx) {
 
 /* Exported for `verify:learn`, which holds every graded figure to the real tables. */
 export const CHECKS = {
-  SYS2, SYS3, SYS4, SYS5, SYS6, GUESS_VALUE, UNIT3, UNIT6, STEP,
+  SYS2, SYS3, SYS4, SYS5, SYS6, GUESS_VALUE, STEP,
   answers: {
     eq2: EQ2, end2: END2, eq3: EQ3, conc4: ANS4, conc5: ANS5, eq6: EQ6, end6: END6,
     fromReading4: acidMolarity(SYS4.base, endpointMl(SYS4, PH, STEP), SYS4.acid.mL, 1)

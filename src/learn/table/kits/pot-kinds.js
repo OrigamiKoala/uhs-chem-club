@@ -267,10 +267,7 @@ function paintWindow(ctx, f, state, b) {
   ctx.strokeStyle = STEEL; ctx.strokeRect(Math.round(F.x(px)) + 0.5, Math.round(F.y(top)) + 0.5, Math.round(F.len(pw)), Math.round(F.len(ph)));
   const mid = px + pw / 2;
   const cy = top + ph * 0.46;
-  if (p.seat && !r.vessel) {
-    say(ctx, 'Place a vessel on the test plate', F.x(mid), F.y(cy), F.size(2.3, 6.4), { align: 'center', color: DIM, maxW: F.len(pw - 6) });
-    return;
-  }
+  if (p.seat && !r.vessel) return;
   ctx.strokeStyle = STEEL; ctx.beginPath(); ctx.moveTo(F.x(mid), F.y(top + 1)); ctx.lineTo(F.x(mid), F.y(top + ph - 1)); ctx.stroke();
   say(ctx, 'BEFORE', F.x(px + 1.5), F.y(top + 2.2), F.size(2, 6), { color: DIM });
   say(ctx, 'AFTER', F.x(mid + 1.5), F.y(top + 2.2), F.size(2, 6), { color: DIM });
@@ -279,7 +276,6 @@ function paintWindow(ctx, f, state, b) {
   const mark = r.proton ? { f: r.proton.donor, copy: 0, atom: donorAtom(r.proton.donor) } : null;
   if (!r.ran) {
     drawSide(ctx, F, r.eq.lhs, px + 1, mid - 1, cy, mark);
-    say(ctx, 'press Run', F.x(mid + pw / 4), F.y(cy), F.size(2.2, 6), { align: 'center', color: DIM });
     return;
   }
   // Run: the left side's atoms come apart and regroup into the right side's molecules.
@@ -348,7 +344,6 @@ function paintElectrons(ctx, F, f, r, px, mid, pw, top, ph, clock = 0) {
         drawDot(p.x + Math.cos(a) * F.len(4.0), p.y + Math.sin(a) * F.len(4.0));
       }
     });
-    say(ctx, 'press Run', F.x(mid + pw / 4), F.y(cy), F.size(2.2, 6), { align: 'center', color: DIM });
     return;
   }
 
@@ -545,8 +540,7 @@ function paintGjar(ctx, p, state, o) {
   ctx.strokeRect(Math.round(bx) + 0.5, Math.round(by) + 0.5, Math.round(bw), Math.round(bh));
   if (p.props.filled) { ctx.fillStyle = '#8a948a'; ctx.globalAlpha = 0.28; ctx.fillRect(bx + 1, by + 1, bw - 2, bh - 2); ctx.globalAlpha = 1; }
   ctx.fillStyle = STEEL; ctx.fillRect(bx - 0.4 * sc, by - 0.9 * sc, bw + 0.8 * sc, 0.9 * sc);
-  say(ctx, p.label, o.x, box.y0 + box.h - 5.1 * sc, Math.max(6.2, 1.95 * sc), { align: 'center', weight: 700, maxW: box.w - 1.4 * sc });
-  say(ctx, p.props.empty ? 'empty' : 'gas', o.x, box.y0 + box.h - 2.6 * sc, Math.max(5.8, 1.8 * sc), { align: 'center', color: DUST, maxW: box.w - 1.4 * sc });
+  say(ctx, p.label, o.x, box.y0 + box.h - 3.6 * sc, Math.max(6.2, 2.0 * sc), { align: 'center', weight: 700, maxW: box.w - 1.4 * sc });
 }
 
 registerPiece('gjar', {
@@ -666,20 +660,16 @@ function paintBurner(ctx, f, state, b) {
   ctx.strokeStyle = STEEL;
   ctx.strokeRect(Math.round(F.x(rx)) + 0.5, Math.round(F.y(vy)) + 0.5, Math.round(F.len(rw)), Math.round(F.len(vh)));
 
-  say(ctx, 'IN VESSEL', F.x(rx + 2), F.y(vy + 2.6), F.size(1.85, 5.8), { color: DIM });
   if (!r.fuel) {
     say(ctx, 'O₂ gas', F.x(rx + 2), F.y(vy + 7.5), F.size(2.1, 6.2), { color: DUST, weight: 600 });
-    say(ctx, 'Add fuel jar', F.x(rx + 2), F.y(vy + 13), F.size(1.9, 5.8), { color: DIM });
   } else if (!r.ran) {
     say(ctx, 'CH₄ (methane)', F.x(rx + 2), F.y(vy + 7.5), F.size(2.1, 6.2), { color: TEXT, weight: 700, maxW: F.len(rw - 4) });
     say(ctx, '+ O₂ (oxygen)', F.x(rx + 2), F.y(vy + 12.2), F.size(2.1, 6.2), { color: DUST, weight: 600, maxW: F.len(rw - 4) });
-    say(ctx, 'Press Burn', F.x(rx + 2), F.y(vy + 18.5), F.size(1.95, 6), { color: AMBER, weight: 700 });
   } else {
     say(ctx, 'CO₂ gas', F.x(rx + 2), F.y(vy + 7.5), F.size(2.2, 6.4), { color: AMBER, weight: 700, maxW: F.len(rw - 4) });
     say(ctx, '+ H₂O (water)', F.x(rx + 2), F.y(vy + 12.5), F.size(2.2, 6.4), { color: AMBER, weight: 700, maxW: F.len(rw - 4) });
     say(ctx, 'CH₄ + 2 O₂ → CO₂ + 2 H₂O', F.x(rx + 2), F.y(vy + 19.2), F.size(1.75, 5.6), { color: DUST, maxW: F.len(rw - 3.5) });
   }
-  say(ctx, 'SUPPLIED: oxygen (O₂)', F.x(3.5), F.y(h - 3.2), F.size(1.85, 5.8), { color: DIM });
 }
 
 function runBurner(state, fid) {
@@ -921,7 +911,7 @@ function paintRig(ctx, f, state, b) {
   for (const t of GAS_TEST_ORDER) {
     const res = r.shown[t];
     say(ctx, GAS_TESTS[t].label, F.x(24), F.y(y), F.size(2.0, 5.8), { color: res ? TEXT : DUST, weight: res ? 700 : 500 });
-    say(ctx, res ? res.text : 'not tested', F.x(w - 2.5), F.y(y), F.size(2.0, 5.8), { align: 'right', color: res ? AMBER : DIM, weight: res ? 700 : 500, maxW: F.len(w - 42) });
+    if (res) say(ctx, res.text, F.x(w - 2.5), F.y(y), F.size(2.0, 5.8), { align: 'right', color: AMBER, weight: 700, maxW: F.len(w - 42) });
     y += 4.0;
   }
 }
@@ -1053,7 +1043,7 @@ function paintBoard(ctx, f, state, b) {
     const cardMarks = bd.marks[row.card] || {};
     const badges = KINDS.filter(k => cardMarks[k]).map(k => KIND_LABEL[k]).join(' · ');
     const lit = cardMarks[bd.look];
-    say(ctx, badges || 'none labeled', F.x(dx + 1.2), F.y(dy), F.size(2.0, 6.4), { color: lit ? AMBER : badges ? DUST : DIM, weight: badges ? 700 : 500, maxW: F.len(48.5) });
+    if (badges) say(ctx, badges, F.x(dx + 1.2), F.y(dy), F.size(2.0, 6.4), { color: lit ? AMBER : DUST, weight: 700, maxW: F.len(48.5) });
   }
 }
 

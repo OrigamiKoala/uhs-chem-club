@@ -3,8 +3,7 @@
  *
  * The host does four things and nothing else: check the gating, load the quest's
  * game module, give it a container and a context, and record what it reports.
- * Everything a player sees inside the frame belongs to the quest module — each
- * Learn quest is a game, built the way the Charge Gardens was built.
+ * Everything a player sees inside the frame belongs to the quest module.
  *
  * The host is also the wall between the Learn track and the campaign's XP rails.
  * It records stages and completions through `learn/progress.js` and the learn
@@ -18,9 +17,10 @@ import { esc } from '../ui/layout.js';
 import { renderMath } from '../ui/math.js';
 import { getWorld, getQuest, loadQuestModule, ARENAS } from '../learn/curriculum.js';
 import {
-  isWorldOpen, isQuestOpen, isQuestComplete, questProgress,
+  isWorldOpen, isQuestOpen, isQuestComplete, questProgress, questRecord,
   markStage, markQuestComplete
 } from '../learn/progress.js';
+import { parseKey, benchStatus, benchFor, isBenchComplete, stationStart } from '../learn/chamber/stations.js';
 import { canWalk, world3dFor } from '../learn/worlds3d.js';
 import { setBenchSite } from '../learn/engine/bench-host.js';
 import { benchIsBuilt } from '../learn/engine/instruments.js';
@@ -104,7 +104,10 @@ export function renderLearnQuest(container, params = {}) {
     return;
   }
 
-  const quest = getQuest(world.id, params.questId);
+  // A chamber site is opened at one of its stations (`s1-basics@3`); its plain id means the station its next section is worked at.
+  const key = parseKey(params.questId);
+  const quest = getQuest(world.id, key.questId);
+  const chamber = quest?.arena === 'chamber';
   if (!quest || !isWorldOpen(world)) {
     window.location.hash = `#/learn/${world.id}`;
     return;
@@ -113,6 +116,11 @@ export function renderLearnQuest(container, params = {}) {
   // A quest that is sealed behind the one before it is never mounted. The world
   // screen is the only place that decides what a player may open.
   if (!isQuestOpen(world, quest) && !isQuestComplete(quest)) {
+    window.location.hash = `#/learn/${world.id}`;
+    return;
+  }
+  const bench = chamber ? (key.station === null ? benchFor(quest) : params.questId) : quest.id;
+  if (chamber && !['open', 'complete'].includes(benchStatus(world, bench))) {
     window.location.hash = `#/learn/${world.id}`;
     return;
   }
@@ -144,10 +152,11 @@ export function renderLearnQuest(container, params = {}) {
       setBenchSite(quest.id);
       bossArena = new BossArena(stage, bossSpot);
     } else {
-      const site = w3d?.siteForQuest(quest.id);
+      const site = w3d?.siteForQuest(bench);
       if (site) {
         w3d.enter(stage, site.id);
-        setBenchSite(quest.id);
+        // The chamber fills the glass, so nothing is deployed onto the station's own bench.
+        setBenchSite(chamber ? null : quest.id);
         // Remembered so that stepping back out of the bench returns the player to
         // the site rather than to the pad they landed on.
         try { sessionStorage.setItem('avalon_learn_last_site', site.id); } catch (e) {}
@@ -156,10 +165,7 @@ export function renderLearnQuest(container, params = {}) {
         setBenchSite(null);
       }
     }
-    w3d.syncProgress(stage, qid => {
-      const q = world.quests.find(x => x.id === qid);
-      return q ? isQuestComplete(q) : false;
-    });
+    w3d.syncProgress(stage, k => isBenchComplete(world, k));
     // A DRAWN bench brings a page, not a scene: there is nothing in the world
     // to stand at, so the walk goes down or W would step off the bench. A BUILT
     // bench is a real object on real ground, and the player keeps their feet —
@@ -179,7 +185,9 @@ export function renderLearnQuest(container, params = {}) {
     else document.body.classList.remove('bench-deployed');
   }
 
-  container.innerHTML = shell({ world, quest, body: '', inWorld: false, overWorld: walkable });
+  container.innerHTML = chamber && quest.status === 'live'
+    ? `<div class="screen-container m-screen m-learn-quest m-chamber" data-world="${esc(world.id)}"><div id="learn-quest-mount"></div></div>`
+    : shell({ world, quest, body: '', inWorld: false, overWorld: walkable });
   const mountPoint = container.querySelector('#learn-quest-mount');
 
   if (quest.status !== 'live') {
@@ -219,6 +227,12 @@ export function renderLearnQuest(container, params = {}) {
       window.location.hash = `#/learn/${world.id}`;
     }
   };
+
+  if (chamber) {
+    ctx.stage = tierManager.is3D() && stage.canvas ? stage : null;
+    ctx.done = new Set(prog.complete ? Array.from({ length: quest.stageCount }, (_, i) => i) : questRecord(world.id, quest.id).stages);
+    ctx.initialStage = params.initialStage ?? stationStart(quest, parseKey(bench).station);
+  }
 
   const token = {};
   const was3D = tierManager.is3D();
@@ -268,7 +282,8 @@ export function renderLearnQuest(container, params = {}) {
     try {
       active.mounted = mod.mount(mountPoint, ctx) || null;
       const extra = bossArena?.monster?.group ? [bossArena.monster.group] : [];
-      return stage.warmActiveQuest?.(extra);
+      // A chamber fetches its 3D view after it is mounted; the loading plate waits for it.
+      return Promise.resolve(active.mounted?.ready).then(() => stage.warmActiveQuest?.(extra));
     } catch (err) {
       console.error(`Learn quest "${quest.key}" failed to mount:`, err);
       mountPoint.innerHTML = failed();

@@ -24,6 +24,7 @@
  *       rings                  true: a ring drawn with no dot in it is a particle too (a plain ball)
  *       heightM                the glass's height in metres (for a container the bench builds to a size of its own)
  *       glass                  false: no glass (the bench stands its own container there)
+ *       spread                 top view only: true pushes overlapping molecules apart
  *       piston                 the height of a piston plate, a share of the glass's inside (side view: the painter's piston)
  *     }]
  *     read(f, state, box, clock) -> dots   the painter's dots, table units (default: every filled circle the kit's painter draws)
@@ -100,7 +101,7 @@ export function recordDots(paint, f, state, box, clock, out = null) {
   const ctx = new Proxy({}, {
     get(_, k) {
       switch (k) {
-        case '__ball': return (x, y, r, ink, label = '') => dots.push({ x: x / SC, y: y / SC, r: r / SC, color: ink, alpha: 1, label });
+        case '__ball': return (x, y, r, ink, label = '', id = null) => dots.push({ x: x / SC, y: y / SC, r: r / SC, color: ink, alpha: 1, label, id });
         case 'arc': return (x, y, r, a0 = 0, a1 = Math.PI * 2) => { pending = Math.abs(a1 - a0) >= Math.PI * 1.9 ? { x: x / SC, y: y / SC, r: r / SC } : null; };
         case 'beginPath': return () => { pending = null; };
         case 'fill': return () => { if (pending) dots.push({ ...pending, color: st.fillStyle, alpha: st.globalAlpha }); };
@@ -123,6 +124,26 @@ export function recordDots(paint, f, state, box, clock, out = null) {
   }
   dots.rings = rings.filter(r => r.free);
   return dots;
+}
+
+/** Push overlapping molecules apart across the glass (top view), each by half the overlap, and keep them inside the walls. */
+function spreadApart(list, unit, room) {
+  const rs = list.map(e => (e.key ? molecule(e.key).radius * unit : e.r));
+  const [hw, hd] = room.half || [room.radiusAt(room.top / 2), room.radiusAt(room.top / 2)];
+  for (let pass = 0; pass < 6; pass++) {
+    for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) {
+      const a = list[i].pos; const b = list[j].pos;
+      const dx = b[0] - a[0]; const dz = b[2] - a[2];
+      const d = Math.hypot(dx, dz); const want = (rs[i] + rs[j]) * 0.95;
+      if (d >= want) continue;
+      const k = (want - d) / 2; const nx = d > 1e-6 ? dx / d : 1; const nz = d > 1e-6 ? dz / d : 0;
+      a[0] -= nx * k; a[2] -= nz * k; b[0] += nx * k; b[2] += nz * k;
+    }
+    list.forEach((e, i) => {
+      e.pos[0] = Math.max(-hw + rs[i], Math.min(hw - rs[i], e.pos[0]));
+      e.pos[2] = Math.max(-hd + rs[i], Math.min(hd - rs[i], e.pos[2]));
+    });
+  }
 }
 
 export function drivenDress({ windows, read = null, rest = null }) {
@@ -177,34 +198,77 @@ export function drivenDress({ windows, read = null, rest = null }) {
         if (!rec.v.group.visible) continue;
         const w = rec.win; const v = rec.v; const room = v.room;
         // A window that takes rings (`rings: true`) stands a ring with no dot in it as a plain ball (a sample's particle drawn hollow).
-        const mine = [...dots, ...(w.rings ? loose : [])].filter(d => inWin(w, d) && d.alpha >= 0.15);
-        // One scale for the glass: a molecule about as big as the dot it stands for (a little bigger, since it has room in depth).
-        if (!rec.unit) {
+        const allMine = [...dots, ...(w.rings ? loose : [])].filter(d => inWin(w, d) && d.alpha >= 0.15);
+        // Optional deterministic species-preserving subsampling (`w.maxDots`) keeps dense 200-cell grids readable in 3D without altering counts in 2D.
+        let mine = allMine;
+        if (w.maxDots && allMine.length > w.maxDots) {
+          const groups = new Map();
+          for (const d of allMine) {
+            const gk = `${d.color}|${d.label || ''}`;
+            let arr = groups.get(gk);
+            if (!arr) { arr = []; groups.set(gk, arr); }
+            arr.push(d);
+          }
+          const entries = [...groups.values()].map(arr => arr.slice().sort((a, b) => (a.id ?? 0) - (b.id ?? 0)));
+          const alloc = entries.map(arr => {
+            const raw = (arr.length / allMine.length) * w.maxDots;
+            return { arr, take: Math.min(arr.length, Math.max(1, Math.floor(raw))), frac: raw - Math.floor(raw) };
+          });
+          let used = alloc.reduce((a, x) => a + x.take, 0);
+          while (used > w.maxDots) {
+            const drop = alloc.filter(x => x.take > 1).sort((a, b) => a.frac - b.frac)[0];
+            if (!drop) break;
+            drop.take--; used--;
+          }
+          while (used < w.maxDots) {
+            const add = alloc.filter(x => x.take < x.arr.length).sort((a, b) => b.frac - a.frac)[0];
+            if (!add) break;
+            add.take++; add.frac = -1; used++;
+          }
+          mine = [];
+          for (const { arr, take } of alloc) {
+            for (let k = 0; k < take; k++) {
+              const idx = Math.floor((k * arr.length) / take);
+              mine.push(arr[idx]);
+            }
+          }
+        }
+        // One scale for the glass: a molecule about as big as the dot it stands for (larger when `molScale` > 1), clamped inside the glass walls.
+        const maxMolR = mine.reduce((m, d) => { const k = w.species?.(d); return k ? Math.max(m, molecule(k).radius) : m; }, 0);
+        if (!rec.unit || rec.maxMolR !== maxMolR) {
           let dr = 0; let mr = 0; let n = 0;
           for (const d of mine) { const k = w.species?.(d); if (k) { dr += d.r; mr += molecule(k).radius; n++; } }
-          // `molScale` (default 1) lets a window with few, sparse particles draw its molecules larger than its flat dots.
           const ms = w.molScale || 1;
-          const fitU = Math.min(room.top - room.floor, (room.half ? 2 * Math.min(...room.half) : 2 * room.radiusAt(room.top / 2))) * 0.095 * ms;
-          rec.unit = n ? Math.min(fitU, (1.85 * ms * (dr / n) * s) / (mr / n)) : fitU;
+          const roomSpan = Math.min(room.top - room.floor, room.half ? 2 * Math.min(...room.half) : 2 * room.radiusAt(room.top / 2));
+          const fitU = roomSpan * 0.095 * ms;
+          const uRaw = n ? Math.min(fitU, (1.85 * ms * (dr / n) * s) / (mr / n)) : fitU;
+          // `capFrac`: the largest molecule radius as a share of the glass's room (bigger for a window of only a few molecules).
+          const capR = roomSpan * (w.capFrac || 0.36);
+          rec.unit = maxMolR > 0 ? Math.min(uRaw, capR / maxMolR) : uRaw;
+          rec.maxMolR = maxMolR;
         }
         const x0 = box.x0 + w.x; const y0 = box.y0 + w.y; const cx = x0 + w.w / 2; const cy = y0 + w.h / 2;
         const depth = room.half ? room.half[1] : room.radiusAt((room.floor + room.top) / 2);
         const list = mine.map((d, i) => {
+          const hid = d.id != null ? d.id : i;
           const key = w.species?.(d) || null;
           let pos;
           if (rec.side) {
             const up = (y0 + w.h - d.y) / w.h;
-            pos = [(d.x - cx) * s, room.floor + up * (room.top - room.floor), (hash(i) * 2 - 1) * depth * 0.75];
+            pos = [(d.x - cx) * s, room.floor + up * (room.top - room.floor), (hash(hid) * 2 - 1) * depth * 0.75];
           } else {
             const onFloor = w.floorDots?.(d);
-            const hgt = onFloor ? 0 : 0.15 + 0.7 * hash(i);
+            // `midHeight`: every molecule floats at half depth, so large ones never cross the floor or the surface.
+            const hgt = onFloor ? 0 : w.midHeight ? 0.5 : 0.15 + 0.7 * hash(hid);
             const lim = w.liquid?.level != null && !onFloor ? w.liquid.level : 1;
             pos = [(d.x - cx) * s, room.floor + (room.top - room.floor) * hgt * lim + (onFloor ? d.r * s : 0), (d.y - cy) * s];
           }
-          return { key, colour: hexOf(w.ink ? w.ink(d.color) : d.color, d.alpha), r: Math.max(0.0035, d.r * s * 0.85), pos, spin: w.spin ? w.spin(d) : 0.6, solvent: Boolean(w.solvent?.(d)), mark: Boolean(d.mark), tint: w.tint ? hexOf(d.color, 1) : null, label: d.label || '' };
+          const baseR = Math.max(0.0035, d.r * s * (w.dotScale || 0.85));
+          return { id: hid, key, colour: hexOf(w.ink ? w.ink(d.color) : d.color, d.alpha), r: baseR, pos, spin: w.spin ? w.spin(d) : 0.6, solvent: Boolean(w.solvent?.(d)), mark: Boolean(d.mark), tint: w.tint ? hexOf(d.color, 1) : null, label: d.label || '' };
         });
+        if (w.spread) spreadApart(list, rec.unit, room);
         if (w.extra) list.push(...w.extra({ room, unit: rec.unit, clock: st.clock }));
-        v.drive(list, st.clock, { unit: rec.unit, liquid: w.liquid, sealed: w.sealed, piston: w.piston, atomLabels: Boolean(w.atomLabels) });
+        v.drive(list, st.clock, { unit: rec.unit, liquid: w.liquid, sealed: w.sealed, piston: w.piston, atomLabels: Boolean(w.atomLabels), showLabels: Boolean(w.showLabels) });
       }
     };
 

@@ -56,9 +56,7 @@ function fileUnlockedTransmissions(saga) {
   const bosses = Object.entries(session.learn || {})
     .filter(([k, v]) => k !== 'saga' && v && v.completedAt)
     .map(([k]) => k);
-  const contracts = (session.progress || []).some(p => p.quest_id === 'q1' && p.completed_at)
-    ? ['contract_erebus_01'] : [];
-  const state = { bosses, contracts, clues: saga.clues || [] };
+  const state = { bosses, clues: saga.clues || [] };
   for (const beat of SPINE_BEATS) {
     if (isBeatUnlocked(beat, state)) session.recordSagaBeat(beat.id);
   }
@@ -79,7 +77,7 @@ export function renderCaseFile(container) {
   const foundLoreIds = session.getNotebook();
   const foundLore = loreEntries(foundLoreIds);
 
-  const allClues = Object.values(CLUES);
+  const allClues = Object.values(CLUES).filter(c => !c.retired || collectedClueIds.has(c.id));
 
   // Prologue lines the player has seen
   const prologueEntries = foundLore.filter(e => e.act === 'prologue');
@@ -105,7 +103,7 @@ export function renderCaseFile(container) {
     }
   }
 
-  // World briefings, Erebus transmissions, and aftermath notes the player has seen, grouped by Act
+  // World briefings and aftermath notes the player has seen, grouped by Act
   // (Exclude 'evidence' and 'transmission' spine beats since those render directly in their dedicated slots above.)
   const seenNotesByAct = new Map(ACTS.map(a => [a.id, []]));
   for (const entry of foundLore) {
@@ -147,7 +145,7 @@ export function renderCaseFile(container) {
     const actPins = earnedPinsByAct.get(act.id) || [];
     const actMessages = SPINE_BEATS.filter(b => b.act === act.id && seenBeatIds.has(b.id));
     const actSeenNotes = seenNotesByAct.get(act.id) || [];
-    const actWorldClues = actClues.filter(c => c.id !== 'clue_erebus_mark');
+    const actWorldClues = actClues.filter(c => !c.retired);
     const solved = actWorldClues.length > 0 && actWorldClues.every(c => collectedClueIds.has(c.id));
 
     return `

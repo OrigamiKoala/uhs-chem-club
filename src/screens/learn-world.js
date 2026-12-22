@@ -11,6 +11,7 @@ import { benchWorked, worldDeepWorked, deepRefs } from '../learn/bank.js';
 import { openWorkedProblem, isWorkedDone } from '../ui/worked-open.js';
 import { worldProgress, questStatus, questProgress, nextQuest, isQuestComplete } from '../learn/progress.js';
 import { canWalk, world3dFor } from '../learn/worlds3d.js';
+import { isBenchComplete, benchKeys, benchStatus, sealedLine, sectionsOf, sectionProgress, parseKey } from '../learn/chamber/stations.js';
 import { openWorldPractice, worldHasPractice, practiceOfferedFlag } from '../learn/practice.js';
 import { openWorldStoryModal } from '../story/story-modal.js';
 import { session } from '../session.js';
@@ -46,6 +47,8 @@ function installSiteListener() {
     const worldId = parts[1];
     if (!canWalk(worldId)) return;
     if (site.built === false) return;
+    const shut = sealedLine(getWorld(worldId), site.questId);
+    if (shut) { showToast(shut, 'info'); return; }
     openSiteWithIntro(worldId, site);
   });
 }
@@ -216,7 +219,17 @@ function bindWorkedKeys(root, worked, { before, after } = {}) {
   });
 }
 
-function renderQuestRowHtml(world, q, nextId, { compact = false } = {}) {
+/** A site's stations under its row: each opens where its sections stand, and a shut one is greyed out. */
+function stationKeysHtml(world, q, openCls) {
+  return `<span class="learn-station-keys">${benchKeys(q).map(key => {
+    const here = sectionsOf(q).filter(s => s.station === parseKey(key).station);
+    const n = here.reduce((t, s) => { const p = sectionProgress(q, s.index); return [t[0] + p.cleared, t[1] + p.total]; }, [0, 0]);
+    const words = `${here.map(s => renderMath(s.title)).join(', ')} <span class="learn-quest-prog">${n[0]}/${n[1]}</span>`;
+    return benchStatus(world, key) === 'locked' ? `<span class="learn-station-key is-shut">${words}</span>` : `<a class="learn-station-key${openCls} m-tap" href="#/learn/${esc(world.id)}/${esc(key)}" data-quest-id="${esc(key)}">${words}</a>`;
+  }).join('')}</span>`;
+}
+
+export function renderQuestRowHtml(world, q, nextId, { compact = false } = {}) {
   const st = questStatus(world, q);
   const qp = questProgress(q);
   const enterable = st === 'open' || st === 'complete';
@@ -235,6 +248,7 @@ function renderQuestRowHtml(world, q, nextId, { compact = false } = {}) {
           ${renderMath(q.title)}${q.beyondAp ? ' <span class="tag tag-dim learn-tag-xs">Beyond AP</span>' : ''}
         </span>
         <span class="${compact ? 'learn-site-line' : 'learn-quest-line'}">${renderMath(q.line)}${progNote ? `<span class="learn-quest-prog">${progNote}</span>` : ''}</span>
+        ${enterable && q.sections ? stationKeysHtml(world, q, openCls) : ''}
       </span>
       <span class="learn-row-action">
         ${enterable
@@ -260,10 +274,7 @@ export function renderLearnWorld(container, params = {}) {
     const flewIn = Boolean(stage.consumeVoyageArrival?.());
     w3d.enter(stage, flewIn ? null : (fromQuest || null));
     sessionStorage.removeItem('avalon_learn_last_site');
-    w3d.syncProgress(stage, questId => {
-      const q = world.quests.find(x => x.id === questId);
-      return q ? isQuestComplete(q) : false;
-    });
+    w3d.syncProgress(stage, key => isBenchComplete(world, key));
     const nq = nextQuest(world) || world.quests[0];
     const targetSite = nq ? w3d.siteForQuest(nq.id) : null;
     if (targetSite) {
@@ -374,7 +385,6 @@ function renderWalkHud(container, world, { openSite = null, controls = '' } = {}
         <div class="learn-walk-keys">
           <button type="button" class="btn-secondary quest-btn-sm learn-sites-trigger m-tap" id="learn-sites-trigger">Quests</button>
           ${practiceKey(world)}
-          <a href="#/learn" class="btn-secondary quest-btn-sm learn-walk-back" style="text-decoration: none;">All Worlds</a>
         </div>
         ${controls ? `<p class="px-controls">${esc(controls)}</p>` : ''}
       </div>

@@ -8,7 +8,7 @@ import { addTourText } from '../tour.js';
 addTourText({
   'cell:cellsupply': {
     title: 'Supply bench', dials: true,
-    text: 'A power supply is wired to a cell, a pair of electrodes in a liquid. Set the dials where there are dials, then press "Run" to switch the supply on for the time printed on the bench. A readout shows what the run did: the current, the mass a strip or plate gained or lost on the balance, the charge that passed, or the gas that gathered in a collector tube. Where several runs can be made, each one stays listed so that you can compare them. Where cells are seated in a chain, the chain\'s voltage is read off live. Where a seat is drawn under a tube or on a balance, lay the card or plate there.'
+    text: 'A power supply is wired to a cell, a pair of electrodes in a liquid. Set the dials where there are dials, then press "Run" to switch the supply on for the time printed on the bench. A readout shows what the run did: the current, the mass a strip or plate gained or lost on the balance, the charge that passed, or the gas that gathered in a collector tube. Where several runs can be made, each one stays listed so that you can compare them. Where cells are seated in a chain, the chain\'s voltage is read off live, and gas forms once the voltage is high enough. Where a seat is drawn under a tube or on a balance, lay the card or plate there.'
   }
 }, {
   cellsupplypack: ['Cell on a bar', 'A zinc and copper cell with its voltage printed on it. Drag it into a seat in the chain, or tap it and then tap the seat. Cells in the chain are joined one after another, so the chain\'s voltage is read off at the top.'],

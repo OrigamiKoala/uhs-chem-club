@@ -1,12 +1,10 @@
-/**
- * kits/ph-buffer-tour.js — the Tour words of the mixing flask (Verdigris, buffer benches). Three beats: what it is, what to do, what it tells you.
- */
+/** kits/ph-buffer-tour.js — the Tour words of the mixing flask (Verdigris, buffer benches). */
 
 import { addTourText } from '../tour.js';
 
-addTourText({
-  'ph:phmix': {
-    title: 'Mixing flask', dials: false,
-    text: 'Press Pour at the bottom right to add acid or base.'
-  }
-}, {});
+const TEXT = f => (f.props.build
+  ? 'Slide the dials to set how much of each substance the flask holds.'
+  : f.noRun ? 'The window shows the molecules dissolved in this flask.'
+    : 'Press a Pour key and watch what the added $\\ce{H3O+}$ or $\\ce{OH-}$ does.');
+
+addTourText({ 'ph:phmix': { title: 'Mixing flask', dials: false, text: TEXT } }, {});

@@ -47,36 +47,36 @@ export const STAGES = [
     widget,
     table: rateTable({
       pieces: [
-        stmt('same', 'No change', { x: 18, y: 53 }),
-        stmt('double', 'Doubles', { x: 52, y: 53 }),
-        stmt('four', 'Four times', { x: 86, y: 53 }),
-        stmt('half', 'Halves', { x: 120, y: 53 })
+        stmt('same', 'No change', { x: 20, y: 62 }),
+        stmt('double', 'Doubles', { x: 56, y: 62 }),
+        stmt('four', 'Four times', { x: 92, y: 62 }),
+        stmt('half', 'Halves', { x: 128, y: 62 })
       ],
       fixtures: [
-        kvesselFixture('v1', { x: 28, y: 24 }, {
+        kvesselFixture('v1', { x: 44, y: 29 }, {
           title: 'Feed A',
           order: 1,
           k: 0.05,
           a0: 0.40,
           tMax: 20,
-          w: 50,
-          h: 44,
+          w: 56,
+          h: 52,
           logTo: 'log',
           tally: true,
           concDials: { A: { values: [0.10, 0.20, 0.40], start: 1 } },
           concRateLaw: { k: 0.05, orders: { A: 1 } }
         }),
-        rateslogFixture('log', { x: 78, y: 24 }, {
-          title: 'Initial-rates log',
+        rateslogFixture('log', { x: 104, y: 29 }, {
+          title: '',
           species: ['A'],
-          w: 44,
-          h: 44
+          w: 56,
+          h: 52
         })
       ],
       zones: {
-        slots: [{ id: 'ans', label: 'Answer', at: { x: 128, y: 22 }, size: { w: 38, h: 14 } }]
+        slots: [{ id: 'ans', label: 'Answer', at: { x: 74, y: 74 }, size: { w: 36, h: 10 } }]
       }
-    }),
+    }, { w: 148, h: 86, recorder: { at: { x: 4, y: 83.5 }, size: { w: 5, h: 3.4 } } }),
     hints: [
       'Look at the Rate column in the Initial-rates log for two different $[\\ce{A}]$ rows.',
       'Compare the two initial rates in the log when $[\\ce{A}]$ doubles.',
@@ -110,19 +110,19 @@ export const STAGES = [
     widget,
     table: rateTable({
       pieces: [
-        stmt('B', 'Doubling B', { x: 30, y: 56 }),
-        stmt('C', 'Doubling C', { x: 66, y: 56 })
+        stmt('B', 'Doubling B', { x: 27, y: 73 }),
+        stmt('C', 'Doubling C', { x: 78, y: 73 })
       ],
       fixtures: [
-        kvesselFixture('v1', { x: 29, y: 24 }, {
-          title: 'Feeds B and C',
+        kvesselFixture('v1', { x: 27, y: 34 }, {
+          title: '',
           equation: 'A + 2 B + C → P',
           order: 1,
           k: 0.10,
           a0: 0.40,
           tMax: 20,
-          w: 52,
-          h: 44,
+          w: 50,
+          h: 60,
           logTo: 'log',
           tally: true,
           feedRule: 'abb',
@@ -133,21 +133,21 @@ export const STAGES = [
           },
           concRateLaw: { k: 1.0, orders: { B: 2, C: 0 } }
         }),
-        rateslogFixture('log', { x: 80, y: 24 }, {
-          title: 'Initial-rates log',
+        rateslogFixture('log', { x: 78, y: 34 }, {
+          title: '',
           species: ['B', 'C'],
-          w: 44,
-          h: 44
+          w: 46,
+          h: 60
         })
       ],
       zones: {
         trays: [
-          { id: 'same', label: 'No change', at: { x: 129, y: 12 }, size: { w: 38, h: 13 }, cell: 38, cellH: 12 },
-          { id: 'double', label: 'Doubles', at: { x: 129, y: 31 }, size: { w: 38, h: 13 }, cell: 38, cellH: 12 },
-          { id: 'four', label: 'Four times', at: { x: 129, y: 50 }, size: { w: 38, h: 13 }, cell: 38, cellH: 12 }
+          { id: 'same', label: 'No change', at: { x: 123, y: 15 }, size: { w: 38, h: 15 }, cell: 38, cellH: 12 },
+          { id: 'double', label: 'Doubles', at: { x: 123, y: 36 }, size: { w: 38, h: 15 }, cell: 38, cellH: 12 },
+          { id: 'four', label: 'Four times', at: { x: 123, y: 57 }, size: { w: 38, h: 15 }, cell: 38, cellH: 12 }
         ]
       }
-    }),
+    }, { w: 144, h: 84, recorder: { at: { x: 123, y: 78 }, size: { w: 5, h: 3.4 } } }),
     hints: [
       'Look at two rows in the log where only one feed concentration changed.',
       'Compare each new row in the log with the baseline row.',
@@ -194,11 +194,11 @@ export const STAGES = [
     table: rateTable({
       pieces: [],
       fixtures: [
-        rateslogFixture('log', { x: 40, y: 30 }, {
-          title: 'Measured log',
+        rateslogFixture('log', { x: 33, y: 35 }, {
+          title: '',
           species: ['A', 'B', 'C'],
-          w: 66,
-          h: 44,
+          w: 58,
+          h: 62,
           initialRows: [
             { A: 0.10, B: 0.10, C: 0.10, rate: 0.005 },
             { A: 0.20, B: 0.10, C: 0.10, rate: 0.010 },
@@ -206,16 +206,16 @@ export const STAGES = [
             { A: 0.20, B: 0.20, C: 0.20, rate: 0.040 }
           ]
         }),
-        rateboardFixture('board', { x: 112, y: 30 }, {
-          title: 'Rate-law board',
+        rateboardFixture('board', { x: 93, y: 35 }, {
+          title: '',
           species: ['A', 'B', 'C'],
           maxOrder: 2,
-          w: 68,
-          h: 44
+          w: 58,
+          h: 62
         })
       ],
       zones: {}
-    }),
+    }, { w: 126, h: 72 }),
     hints: [
       'Look at pairs of rows in the measured log where only one feed concentration changes.',
       'Compare how many times larger the rate gets when a single feed doubles.',
@@ -275,12 +275,12 @@ export const STAGES = [
     table: rateTable({
       pieces: [],
       fixtures: [
-        rateslogFixture('log', { x: 75, y: 28 }, {
+        rateslogFixture('log', { x: 56, y: 33 }, {
           title: '$\\ce{2NO + O2 -> 2NO2}$',
           species: ['NO', 'O₂'],
           rateLawText: '$\\text{rate} = k[\\ce{NO}]^2[\\ce{O2}]$',
-          w: 96,
-          h: 40,
+          w: 104,
+          h: 60,
           initialRows: [
             { NO: 0.10, 'O₂': 0.10, rate: 0.0020 },
             { NO: 0.20, 'O₂': 0.10, rate: 0.0080 }
@@ -288,7 +288,7 @@ export const STAGES = [
         })
       ],
       zones: {}
-    }),
+    }, { w: 112, h: 68 }),
     hints: [
       'Read row 1\'s concentrations and initial rate from the log.',
       'Square $[\\ce{NO}]$ first, then multiply by $[\\ce{O2}]$.',
@@ -327,12 +327,12 @@ export const STAGES = [
     table: rateTable({
       pieces: [],
       fixtures: [
-        rateslogFixture('log', { x: 75, y: 28 }, {
+        rateslogFixture('log', { x: 56, y: 33 }, {
           title: '$\\ce{2NO + O2 -> 2NO2}$',
           species: ['NO', 'O₂'],
           rateLawText: '$\\text{rate} = 2.0\\,[\\ce{NO}]^2[\\ce{O2}]$',
-          w: 96,
-          h: 42,
+          w: 104,
+          h: 60,
           initialRows: [
             { NO: 0.10, 'O₂': 0.10, rate: 0.0020 },
             { NO: 0.20, 'O₂': 0.10, rate: 0.0080 },
@@ -341,7 +341,7 @@ export const STAGES = [
         })
       ],
       zones: {}
-    }),
+    }, { w: 112, h: 68 }),
     hints: [
       'Read the rate law at the top of the log and run 3\'s concentrations.',
       'Remember that $[\\ce{NO}]$ is squared while $[\\ce{O2}]$ is to the first power.',

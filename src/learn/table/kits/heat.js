@@ -382,8 +382,11 @@ export const HEAT_KIT = {
 registerKit(HEAT_KIT);
 
 /** A stage's declaration with the heat kit's defaults: the kit, the bounds, a parked recorder strip. */
-export function heatTable(spec, { w = HEAT_BOUNDS.w, recorder = null } = {}) {
-  return { kit: HEAT_KIT_ID, bounds: { w, h: HEAT_BOUNDS.h }, tools: [], recorder: recorder || { ...HEAT_RECORDER }, ...spec };
+export function heatTable(spec, { w = HEAT_BOUNDS.w, h = HEAT_BOUNDS.h, recorder = null } = {}) {
+  const bw = spec.bounds?.w ?? w;
+  const bh = spec.bounds?.h ?? h;
+  const rec = recorder || { at: { x: bw - 2.6, y: bh - 2.4 }, size: { w: 5, h: 3.4 } };
+  return { kit: HEAT_KIT_ID, bounds: { w: bw, h: bh }, tools: [], recorder: rec, ...spec };
 }
 
 /* ------------------------------------------------------------------
@@ -474,34 +477,34 @@ export function cupFixture(id, at, o = {}) {
  * player set the after shelf with a dial, or `dir` to let them swap the sides (Reverse). `scale` is the ΔH a full-height step stands for.
  */
 export function shelvesFixture(id, at, o = {}) {
-  const { reactants = '', products = '', dH = 0, scale = null, hideValue = false, hideVerdict = false, build = null, dir = false, reverse = false, levels = null, title = 'Energy shelves', w = 44, afterStart = 3, record = false, runLabel = 'Record' } = o;
+  const { reactants = '', products = '', dH = 0, scale = null, hideValue = false, hideVerdict = false, build = null, dir = false, reverse = false, levels = null, title = 'Energy shelves', w = 44, h = null, afterStart = 3, record = false, runLabel = 'Record' } = o;
   const dials = {};
   if (build) dials.after = { min: 1, max: build.afterList.length, step: 1, value: afterStart, label: build.label || 'After shelf', labels: build.labels };
   if (dir) dials.dir = { min: 1, max: 2, step: 1, value: 1, label: 'Direction', labels: ['Forward', 'Reverse'] };
   const top = contentTop(nDials(dials));
   return {
-    id, kind: 'shelves', label: title, at: { ...at }, size: { w, h: Math.round((top + 24) * 10) / 10 }, dials, ...(record ? { runLabel } : { noRun: true }),
+    id, kind: 'shelves', label: title, at: { ...at }, size: { w, h: h ?? Math.round((top + 24) * 10) / 10 }, dials, ...(record ? { runLabel } : { noRun: true }),
     props: { reactantsLabel: reactants, productsLabel: products, dH, ...(scale ? { scale } : {}), hideValue, hideVerdict, ...(build ? { afterList: build.afterList } : {}), ...(levels ? { levels } : {}), reverse }
   };
 }
 
 /** A bond in its well, and the crank that pulls it (or lets it fall back, `forming`). */
 export function wellFixture(id, at, o = {}) {
-  const { bond, atoms = ['', ''], D = null, forming = false, hideCost = false, pullLabel = 'Crank', title = 'Bond crank', w = 46, bondLabel = '', record = false, runLabel = 'Let go' } = o;
+  const { bond, atoms = ['', ''], D = null, forming = false, hideCost = false, pullLabel = 'Crank', title = 'Bond crank', w = 46, h = null, bondLabel = '', record = false, runLabel = 'Let go' } = o;
   const names = forming
     ? ['Free atoms', 'Falling in', 'Closer', 'Closer still', 'Nearly bonded', 'Almost bonded', 'Bonded']
     : ['Bonded', 'Pulled a little', 'Pulled further', 'Further still', 'Nearly free', 'Almost free', 'Free atoms'];
   return {
-    id, kind: 'well', label: title, at: { ...at }, size: { w, h: Math.round((contentTop(1) + 24) * 10) / 10 },
+    id, kind: 'well', label: title, at: { ...at }, size: { w, h: h ?? Math.round((contentTop(1) + 24) * 10) / 10 },
     dials: { pull: { min: 1, max: 7, step: 1, value: 1, label: forming ? 'Fall' : pullLabel, labels: names } }, ...(record ? { runLabel } : { noRun: true }),
     props: { which: bond, atoms, ...(D != null ? { D } : {}), forming, hideCost, bondLabel }
   };
 }
 
 /** A ledger: the totals of the chips lying in the `broken` and `formed` trays. */
-export function ledgerFixture(id, at, { broken, formed, hideNet = false, hideTotals = false, hideTotalsUntilCommit = false, hideNetUntilCommit = false, gate = null, w = 60, title = 'Bond ledger' } = {}) {
+export function ledgerFixture(id, at, { broken, formed, hideNet = false, hideTotals = false, hideTotalsUntilCommit = false, hideNetUntilCommit = false, gate = null, w = 60, h = 22, title = 'Bond ledger' } = {}) {
   return {
-    id, kind: 'ledger', label: title, at: { ...at }, size: { w, h: 22 }, noRun: true, dials: {},
+    id, kind: 'ledger', label: title, at: { ...at }, size: { w, h }, noRun: true, dials: {},
     props: {
       broken, formed, hideNet,
       ...(hideTotals ? { hideTotals } : {}),
@@ -523,7 +526,7 @@ export function stackFixture(id, at, { tray, target, hideSum = false, neutralSum
   const fmt = side => side.map(([n, s]) => `${n === 1 ? '' : n === 0.5 ? '½' : `${n} `}${s}`).join(' + ');
   return {
     id, kind: 'stack', label: title, at: { ...at }, size: { w, h }, noRun: true, dials: {},
-    props: { tray, target: targetMap(target.lhs, target.rhs), targetText: [fmt(target.lhs), fmt(target.rhs)], hideSum, neutralSum, hideTarget, symbol, ...(ladder ? { ladder } : {}) }
+    props: { tray, target: targetMap(target.lhs, target.rhs), targetText: [fmt(target.lhs), fmt(target.rhs)], hideSum, neutralSum, hideTarget, symbol, ...(!title ? { hideLabel: true } : {}), ...(ladder ? { ladder } : {}) }
   };
 }
 
@@ -549,15 +552,15 @@ export function cellsFixture(id, at, { cells = 8, leftCells = 4, particles = 2, 
 }
 
 /** A chamber that is shaken: each Shake puts the particles randomly into the boxes, and the board tallies how many landed in the left box. */
-export function chamberFixture(id, at, { cells = 2, particles = 4, title = 'Chamber', runLabel = 'Shake', w = 74 } = {}) {
-  return { id, kind: 'chamber', label: title, at: { ...at }, size: { w, h: 42 }, dials: {}, runLabel, props: { cells, particles } };
+export function chamberFixture(id, at, { cells = 2, particles = 4, title = 'Chamber', runLabel = 'Shake', w = 74, h = 42 } = {}) {
+  return { id, kind: 'chamber', label: title, at: { ...at }, size: { w, h }, dials: {}, runLabel, props: { cells, particles } };
 }
 
 /** The plot of ΔG against temperature for a reaction of the given ΔH (kJ/mol) and ΔS (J/(mol·K)), and the dial that walks along it. */
 export function plotFixture(id, at, o = {}) {
-  const { dH, dS, Ts, tempStart = 1, hideDG = false, hideTug = false, hideCrossing = true, title = 'Free energy', w = 60, record = false, runLabel = 'Record', eq = '', words = false, bars = false } = o;
+  const { dH, dS, Ts, tempStart = 1, hideDG = false, hideTug = false, hideCrossing = true, title = 'Free energy', w = 60, h = null, record = false, runLabel = 'Record', eq = '', words = false, bars = false } = o;
   return {
-    id, kind: 'plot', label: title, at: { ...at }, size: { w, h: Math.round((contentTop(1) + 28) * 10) / 10 },
+    id, kind: 'plot', label: title, at: { ...at }, size: { w, h: h ?? Math.round((contentTop(1) + 28) * 10) / 10 },
     dials: { temp: { min: 1, max: Ts.length, step: 1, value: tempStart, label: 'Temperature', labels: Ts.map(() => ' ') } },
     ...(record ? { runLabel } : { noRun: true }),
     props: { dH, dS, Ts, hideDG, hideTug, hideCrossing, eq, words, bars }
@@ -577,14 +580,14 @@ export function gibbsBarsFixture(id, title, at, { dH, dS, T, w = 52, h = 44 } = 
  * particles stepping down an energy ladder, and bars of the arrangements each gains or loses. `follows`: a plot whose temperature dial the
  * view follows (its `Ts` are the plot's); else it stands at `T` kelvin. `system`: 'salt' or 'ice'.
  */
-export function waysFixture(id, at, { dH, dS, system = 'salt', follows = null, T = 298, Ts = null, w = 56, h = 30, title = 'Arrangements on both sides' } = {}) {
-  return { id, kind: 'ways', label: title, at: { ...at }, size: { w, h }, noRun: true, dials: {}, props: { dH, dS, system, follows, T, ...(Ts ? { Ts } : {}) } };
+export function waysFixture(id, at, { dH, dS, system = 'salt', follows = null, T = 298, Ts = null, w = 56, h = 30, title = 'Arrangements on both sides', hideLabel = title === 'Arrangements on both sides' } = {}) {
+  return { id, kind: 'ways', label: title, at: { ...at }, size: { w, h }, noRun: true, dials: {}, props: { dH, dS, system, follows, T, ...(hideLabel ? { hideLabel: true } : {}), ...(Ts ? { Ts } : {}) } };
 }
 
 /** A sample that is warmed without changing phase: a dial of temperatures in °C, and what warming it does to its entropy. */
-export function warmFixture(id, at, { Ts, m = 100, c = 4.184, hideS = false, title = 'Warm sample', w = 46, record = true, runLabel = 'Record' } = {}) {
+export function warmFixture(id, at, { Ts, m = 100, c = 4.184, hideS = false, title = 'Warm sample', w = 46, h = null, record = true, runLabel = 'Record' } = {}) {
   return {
-    id, kind: 'warm', label: title, at: { ...at }, size: { w, h: Math.round((contentTop(1) + 22) * 10) / 10 },
+    id, kind: 'warm', label: title, at: { ...at }, size: { w, h: h ?? Math.round((contentTop(1) + 22) * 10) / 10 },
     dials: { temp: { min: 1, max: Ts.length, step: 1, value: 1, label: 'Heater', labels: Ts.map(T => `${T} °C`) } },
     ...(record ? { runLabel } : { noRun: true }),
     props: { Ts, m, c, hideS }
@@ -595,8 +598,8 @@ export function warmFixture(id, at, { Ts, m = 100, c = 4.184, hideS = false, tit
  * The atoms of the blocks listed: each block's particles in a named box under the block, shaking harder the warmer it is. Joined
  * blocks stand wall to wall, and a change in motion starts at the shared wall and spreads. `blocks` are piece ids; the picture reads the same planner (`blockRead`) the thermometers do.
  */
-export function latticeFixture(id, at, { blocks, w = 140, h = 22, title = 'Particles in the blocks' } = {}) {
-  return { id, kind: 'lattice', label: title, at: { ...at }, size: { w, h }, noRun: true, dials: {}, props: { blocks: blocks.slice() } };
+export function latticeFixture(id, at, { blocks, w = 140, h = 22, title = 'Particles in the blocks', hideLabel = title === 'Particles in the blocks' } = {}) {
+  return { id, kind: 'lattice', label: title, at: { ...at }, size: { w, h }, noRun: true, dials: {}, props: { blocks: blocks.slice(), ...(hideLabel ? { hideLabel: true } : {}) } };
 }
 
 /**
@@ -609,8 +612,8 @@ export function latticeFixture(id, at, { blocks, w = 140, h = 22, title = 'Parti
  * breaks (and come away slower) and are struck by each new molecule as its bond forms (and come away faster). `gate`: until the answer is
  * placed only the reactants stand.
  */
-export function rxnFixture(id, at, { lhs, rhs, dH = 0, w = 60, h = 30, title = 'Reaction, atom by atom', bath = false, gate = null } = {}) {
-  return { id, kind: 'rxn', label: title, at: { ...at }, size: { w, h }, noRun: true, dials: {}, props: { lhs, rhs, dH, ...(bath ? { bath } : {}), ...(gate ? { gate } : {}) } };
+export function rxnFixture(id, at, { lhs, rhs, dH = 0, w = 60, h = 30, title = 'Reaction, atom by atom', bath = false, gate = null, hideLabel = (title === 'Reaction, atom by atom' || title === 'The reaction in water') } = {}) {
+  return { id, kind: 'rxn', label: title, at: { ...at }, size: { w, h }, noRun: true, dials: {}, props: { lhs, rhs, dH, ...(hideLabel ? { hideLabel: true } : {}), ...(bath ? { bath } : {}), ...(gate ? { gate } : {}) } };
 }
 
 /**
@@ -633,8 +636,8 @@ export function leadFixture(id, at, { scene, lhs = null, rhs = null, dH = 0, asy
 }
 
 /** A printed reference: lines of text on a plate. */
-export function plaqueFixture(id, label, at, lines, { w = 44, bars = null } = {}) {
-  return { id, kind: 'plaque', label, at: { ...at }, size: { w, h: Math.max(8.4 + lines.length * 3.8, bars ? 34 : 0) }, noRun: true, dials: {}, props: { lines: lines.slice(), ...(bars ? { bars } : {}) } };
+export function plaqueFixture(id, label, at, lines, { w = 44, h = 0, bars = null, hideLabel = (label === 'Reference') } = {}) {
+  return { id, kind: 'plaque', label, at: { ...at }, size: { w, h: Math.max(h, (hideLabel ? 4.8 : 8.4) + lines.length * 3.8, bars ? 34 : 0) }, noRun: true, dials: {}, props: { lines: lines.slice(), ...(hideLabel ? { hideLabel: true } : {}), ...(bars ? { bars } : {}) } };
 }
 
 /** A number to set: a marker the player sets to what they have read. */

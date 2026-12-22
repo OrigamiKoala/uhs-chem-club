@@ -66,13 +66,14 @@ export const STAGES = [
     prompt: 'When the barrier is removed, where will the four particles end up?',
     widget,
     table: heatTable({
+      bounds: { w: 122, h: 68 },
       pieces: [
-        note('left', 'All in the left box', { x: 24, y: 16 }),
-        note('spread', 'Spread across both boxes', { x: 70, y: 16 }),
-        note('right', 'All in the right box', { x: 116, y: 16 })
+        note('left', 'All in the left box', { x: 25, y: 11 }),
+        note('spread', 'Spread across both boxes', { x: 71, y: 11 }),
+        note('right', 'All in the right box', { x: 96, y: 31 })
       ],
-      fixtures: [leadFixture('lead', { x: 36, y: 44 }, { scene: 'shut', w: 62, h: 30 })],
-      zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 114, y: 46 }, size: { w: 48, h: 20 } }] }
+      fixtures: [leadFixture('lead', { x: 37, y: 42 }, { scene: 'shut', w: 66, h: 42 })],
+      zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 96, y: 52 }, size: { w: 44, h: 18 } }] }
     }),
     hints: [
       'Watch the four particles bouncing inside the left side behind the glass barrier.',
@@ -107,13 +108,14 @@ export const STAGES = [
     prompt: 'After many shakes, where are the four particles found most often?',
     widget,
     table: heatTable({
+      bounds: { w: 124, h: 68 },
       pieces: [
-        tag('left', 'All in the left box', { x: 84, y: 57.4 }),
-        tag('spread', 'Spread across both boxes', { x: 110, y: 57.4 }),
-        tag('right', 'All in the right box', { x: 136, y: 57.4 })
+        tag('left', 'All in the left box', { x: 105, y: 12 }),
+        tag('spread', 'Spread across both boxes', { x: 105, y: 26 }),
+        tag('right', 'All in the right box', { x: 105, y: 40 })
       ],
-      fixtures: [chamberFixture('chamber', { x: 45, y: 27 }, { cells: 2, particles: 4, title: 'Two boxes (left and right)' })],
-      zones: { slots: [{ id: 'answer', label: 'Most often', at: { x: 118, y: 28 }, size: { w: 36, h: 14 } }] }
+      fixtures: [chamberFixture('chamber', { x: 44, y: 31 }, { cells: 2, particles: 4, title: 'Two boxes (left and right)', w: 80, h: 50 })],
+      zones: { slots: [{ id: 'answer', label: 'Most often', at: { x: 105, y: 55 }, size: { w: 32, h: 12 } }] }
     }),
     hints: [
       'Press "Shake" at least 10 times and watch the overall bar chart build up across all shakes.',
@@ -150,23 +152,23 @@ export const STAGES = [
     prompt: 'As the number of particles grows to real-world scales, what happens to the distribution?',
     widget,
     table: heatTable({
+      bounds: { w: 128, h: 76 },
       pieces: [
-        note('center', 'Concentrates sharply at an even split', { x: 112, y: 14 }),
-        note('flat', 'Stays wide so all-left happens often', { x: 112, y: 31 }),
-        note('corner', 'Shifts so all particles gather in one box', { x: 112, y: 48 })
+        note('center', 'Concentrates sharply at an even split', { x: 102, y: 11 }),
+        note('flat', 'Stays wide so all-left happens often', { x: 102, y: 29 }),
+        note('corner', 'Shifts so all particles gather in one box', { x: 102, y: 47 })
       ],
-      bounds: { w: 150, h: 84 },
       fixtures: [
-        spreadFixture('spread', { x: 38, y: 22 }),
-        plaqueFixture('scale', 'Chance all particles land on the left', { x: 38, y: 61 }, [
+        spreadFixture('spread', { x: 39, y: 23 }, { w: 72, h: 40 }),
+        plaqueFixture('scale', 'Chance all particles land on the left', { x: 39, y: 59 }, [
           '4 particles:   1 in 16',
           '10 particles:  1 in 1,024',
           '20 particles:  1 in 1,048,576',
           '1 mole of gas: 1 in $2^{6 \\times 10^{23}}$',
           '(never happens in the age of the universe)'
-        ], { w: 68 })
+        ], { w: 72, h: 28 })
       ],
-      zones: { slots: [{ id: 'answer', label: 'At real-world scales', at: { x: 112, y: 70 }, size: { w: 48, h: 14 } }] }
+      zones: { slots: [{ id: 'answer', label: 'At real-world scales', at: { x: 102, y: 63 }, size: { w: 44, h: 12 } }] }
     }),
     hints: [
       'Turn the Particles dial from 4 up to 200 and watch how far the trace swings away from half.',
@@ -194,16 +196,17 @@ export const STAGES = [
     prompt: 'Which changes increase entropy, and which decrease it?',
     widget,
     table: heatTable({
+      bounds: { w: 148, h: 80 },
       pieces: [
-        shiftCard('melt', 'Ice melting', { x: 22, y: 13 }, { before: [['solid', 4]], after: [['liquid', 4]] }),
-        shiftCard('lime', '$\\ce{CaCO3 -> CaO + CO2}$', { x: 58, y: 13 }, { before: [['solid', 2]], after: [['solid', 2], ['gas', 2]] }),
-        shiftCard('haber', '$\\ce{N2 + 3 H2 -> 2 NH3}$', { x: 94, y: 13 }, { before: [['gas', 4]], after: [['gas', 2]] }),
-        shiftCard('dew', 'Steam condensing', { x: 130, y: 13 }, { before: [['gas', 4]], after: [['liquid', 4]] })
+        shiftCard('melt', 'Ice melting', { x: 20, y: 14 }, { before: [['solid', 4]], after: [['liquid', 4]] }),
+        shiftCard('lime', '$\\ce{CaCO3 -> CaO + CO2}$', { x: 56, y: 14 }, { before: [['solid', 2]], after: [['solid', 2], ['gas', 2]] }),
+        shiftCard('haber', '$\\ce{N2 + 3 H2 -> 2 NH3}$', { x: 92, y: 14 }, { before: [['gas', 4]], after: [['gas', 2]] }),
+        shiftCard('dew', 'Steam condensing', { x: 128, y: 14 }, { before: [['gas', 4]], after: [['liquid', 4]] })
       ],
       zones: {
         trays: [
-          { id: 'more', label: 'Entropy increases', labelBelow: true, at: { x: 37, y: 44 }, size: { w: 72, h: 22 }, cell: 35, cellH: 21 },
-          { id: 'fewer', label: 'Entropy decreases', labelBelow: true, at: { x: 113, y: 44 }, size: { w: 72, h: 22 }, cell: 35, cellH: 21 }
+          { id: 'more', label: 'Entropy increases', labelBelow: true, at: { x: 38, y: 54 }, size: { w: 70, h: 32 }, cell: 35, cellH: 21 },
+          { id: 'fewer', label: 'Entropy decreases', labelBelow: true, at: { x: 110, y: 54 }, size: { w: 70, h: 32 }, cell: 35, cellH: 21 }
         ]
       }
     }),
@@ -247,15 +250,16 @@ export const STAGES = [
     prompt: 'Why does a warmer sample have higher entropy, even with no change of phase?',
     widget,
     table: heatTable({
+      bounds: { w: 124, h: 70 },
       pieces: [
-        note('levels', 'More energy levels become accessible', { x: 112, y: 14 }),
-        note('fewer', 'Particles are forced into one energy level', { x: 112, y: 31 }),
-        note('same', 'Temperature does not affect entropy', { x: 112, y: 48 })
+        note('levels', 'More energy levels become accessible', { x: 98, y: 14 }),
+        note('fewer', 'Particles are forced into one energy level', { x: 98, y: 34 }),
+        note('same', 'Temperature does not affect entropy', { x: 98, y: 54 })
       ],
       fixtures: [
-        warmFixture('warmer', { x: 38, y: 20 }, { Ts: [10, 30, 50, 70, 90], title: 'Warming liquid water', w: 62, record: false })
+        warmFixture('warmer', { x: 38, y: 25 }, { Ts: [10, 30, 50, 70, 90], title: 'Warming liquid water', w: 68, h: 42, record: false })
       ],
-      zones: { slots: [{ id: 'answer', label: 'Why warming increases $S$', at: { x: 38, y: 46 }, size: { w: 48, h: 14 } }] }
+      zones: { slots: [{ id: 'answer', label: 'Why warming increases $S$', at: { x: 38, y: 57 }, size: { w: 48, h: 12 } }] }
     }),
     hints: [
       'Turn the Heater dial up and watch both the particle speed and the entropy gained readout.',
@@ -284,13 +288,14 @@ export const STAGES = [
     prompt: 'Rank the four boxes from lowest entropy to highest entropy.',
     widget,
     table: heatTable({
+      bounds: { w: 118, h: 64 },
       pieces: [
         phaseCard('ice', 'Ice', { x: 0, y: 0 }, 'solid', {}, -10),
         phaseCard('cold', 'Cold water', { x: 0, y: 0 }, 'liquid', {}, 10),
         phaseCard('hot', 'Hot water', { x: 0, y: 0 }, 'liquid', {}, 80),
         phaseCard('steam', 'Steam', { x: 0, y: 0 }, 'gas', {}, 110)
       ],
-      zones: { rail: { at: { x: 75, y: 36 }, size: { w: 134, h: 26 }, first: 'Lowest entropy', last: 'Highest entropy', items: ['ice', 'cold', 'hot', 'steam'], start: ['hot', 'steam', 'ice', 'cold'] } }
+      zones: { rail: { at: { x: 59, y: 34 }, size: { w: 110, h: 48 }, first: 'Lowest entropy', last: 'Highest entropy', items: ['ice', 'cold', 'hot', 'steam'], start: ['hot', 'steam', 'ice', 'cold'] } }
     }),
     hints: [
       'Watch how tightly the particles are packed and how fast they move in each box.',
@@ -328,13 +333,14 @@ export const STAGES = [
     prompt: 'What is the entropy of a perfect crystal cooled to 0 K?',
     widget,
     table: heatTable({
+      bounds: { w: 128, h: 76 },
       pieces: [
-        note('zero', 'Exactly $0\\text{ J/(mol}\\cdot\\text{K)}$', { x: 28, y: 10 }),
-        note('neg', 'A negative number', { x: 75, y: 10 }),
-        note('same', 'Different for every element', { x: 122, y: 10 })
+        note('zero', 'Exactly $0\\text{ J/(mol}\\cdot\\text{K)}$', { x: 103, y: 11 }),
+        note('neg', 'A negative number', { x: 103, y: 29 }),
+        note('same', 'Different for every element', { x: 103, y: 47 })
       ],
-      fixtures: [freezeFixture('crystal', { x: 42, y: 41 })],
-      zones: { slots: [{ id: 'answer', label: 'Entropy at 0 K', at: { x: 116, y: 44 }, size: { w: 50, h: 20 } }] }
+      fixtures: [freezeFixture('crystal', { x: 40, y: 32 }, { w: 74, h: 52 })],
+      zones: { slots: [{ id: 'answer', label: 'Entropy at 0 K', at: { x: 103, y: 63 }, size: { w: 44, h: 12 } }] }
     }),
     hints: [
       'Turn the Cool to dial down to 0 K and watch how far each atom swings from its site.',
@@ -366,19 +372,20 @@ export const STAGES = [
     prompt: 'Following the path from reactants down to 0 K and back up to products, what is $\\Delta S^\\circ$ for a reaction?',
     widget,
     table: heatTable({
+      bounds: { w: 124, h: 70 },
       pieces: [
-        note('pmr', '$\\sum S^\\circ(\\text{products}) - \\sum S^\\circ(\\text{reactants})$', { x: 112, y: 14 }),
-        note('rmp', '$\\sum S^\\circ(\\text{reactants}) - \\sum S^\\circ(\\text{products})$', { x: 112, y: 31 }),
-        note('sum', '$\\sum S^\\circ(\\text{products}) + \\sum S^\\circ(\\text{reactants})$', { x: 112, y: 48 })
+        note('pmr', '$\\sum S^\\circ(\\text{products}) - \\sum S^\\circ(\\text{reactants})$', { x: 98, y: 14 }),
+        note('rmp', '$\\sum S^\\circ(\\text{reactants}) - \\sum S^\\circ(\\text{products})$', { x: 98, y: 34 }),
+        note('sum', '$\\sum S^\\circ(\\text{products}) + \\sum S^\\circ(\\text{reactants})$', { x: 98, y: 54 })
       ],
       fixtures: [
         plaqueFixture('path', 'The 0 K Detour (State Function)', { x: 38, y: 24 }, [
           '1. Cool reactants to 0 K:  $-\\sum S^\\circ(\\text{reactants})$',
           '2. Rearrange at 0 K:       $0$  (Nernst theorem)',
           '3. Warm products to 298 K: $+\\sum S^\\circ(\\text{products})$'
-        ], { w: 68 })
+        ], { w: 68, h: 36 })
       ],
-      zones: { slots: [{ id: 'answer', label: 'Total $\\Delta S^\\circ_{\\text{rxn}}$', at: { x: 38, y: 51 }, size: { w: 50, h: 16 } }] }
+      zones: { slots: [{ id: 'answer', label: 'Total $\\Delta S^\\circ_{\\text{rxn}}$', at: { x: 38, y: 55 }, size: { w: 48, h: 12 } }] }
     }),
     hints: [
       'Read the three steps on the plaque: cooling reactants removes their entropy, reacting at 0 K adds 0, and warming products adds their entropy.',
@@ -423,13 +430,14 @@ export const STAGES = [
     entry: { id: 'dS', label: 'Entropy change $\\Delta S^\\circ$', unit: '$\\text{J/(mol}\\cdot\\text{K)}$' },
     widget,
     table: heatTable({
+      bounds: { w: 122, h: 66 },
       fixtures: [
-        plaqueFixture('s0', 'Standard entropy $S^\\circ$, $\\text{J/(mol}\\cdot\\text{K)}$', { x: 46, y: 30 }, [
+        plaqueFixture('s0', 'Standard entropy $S^\\circ$, $\\text{J/(mol}\\cdot\\text{K)}$', { x: 33, y: 33 }, [
           `$\\ce{CaCO3(s)}$    ${S0('CaCO3(s)')}`,
           `$\\ce{CaO(s)}$    ${S0('CaO(s)')}`,
           `$\\ce{CO2(g)}$    ${S0('CO2(g)')}`
-        ], { w: 72 }),
-        rxnFixture('atoms', { x: 116, y: 30 }, { lhs: [[1, 'CaCO₃']], rhs: [[1, 'CaO'], [1, 'CO₂']], w: 52, h: 34 })
+        ], { w: 58, h: 48 }),
+        rxnFixture('atoms', { x: 92, y: 33 }, { lhs: [[1, 'CaCO₃']], rhs: [[1, 'CaO'], [1, 'CO₂']], w: 52, h: 48 })
       ]
     }),
     hints: [

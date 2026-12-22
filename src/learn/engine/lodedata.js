@@ -223,18 +223,35 @@ export const COMPLEXES = Object.freeze({
 });
 
 /** How hard the magnet pulls a sample with `n` unpaired electrons: n(n + 2), the spin-only moment squared (0 for none). */
+/**
+ * A formula written with Unicode sub- and superscripts ("[Cu(H₂O)₆]²⁺") as inline LaTeX for `\ce` ("$\ce{[Cu(H2O)6]^{2+}}$"), so the
+ * canvas and the DOM set it as typeset chemistry instead of spaced Unicode.
+ */
+const SUB = { '₀': '0', '₁': '1', '₂': '2', '₃': '3', '₄': '4', '₅': '5', '₆': '6', '₇': '7', '₈': '8', '₉': '9' };
+const SUP = { '⁰': '0', '¹': '1', '²': '2', '³': '3', '⁴': '4', '⁵': '5', '⁶': '6', '⁷': '7', '⁸': '8', '⁹': '9', '⁺': '+', '⁻': '-', '−': '-' };
+export function ceOf(formula) {
+  let out = ''; let sup = '';
+  for (const ch of String(formula)) {
+    if (SUP[ch] != null) { sup += SUP[ch]; continue; }
+    if (sup) { out += `^{${sup}}`; sup = ''; }
+    out += SUB[ch] ?? ch;
+  }
+  if (sup) out += `^{${sup}}`;
+  return `$\\ce{${out}}$`;
+}
+
 export const pull = n => n * (n + 2);
 
 /* ------------------------------------------------------------------ ligands and complex ions */
 
 /** Ligands: charge, the places each takes, its size class (how many fit round a first-row ion), its symbol. */
 export const LIGANDS = Object.freeze({
-  h2o: { sym: 'H₂O', q: 0, places: 1, fit: 6, donor: 'O' },
-  nh3: { sym: 'NH₃', q: 0, places: 1, fit: 6, donor: 'N' },
-  cl: { sym: 'Cl−', q: -1, places: 1, fit: 4, donor: 'Cl' },
-  cn: { sym: 'CN−', q: -1, places: 1, fit: 6, donor: 'C' },
-  f: { sym: 'F−', q: -1, places: 1, fit: 6, donor: 'F' },
-  en: { sym: 'en', q: 0, places: 2, fit: 6, donor: 'N' }
+  h2o: { sym: 'H₂O', tex: '$\\ce{H2O}$', q: 0, places: 1, fit: 6, donor: 'O' },
+  nh3: { sym: 'NH₃', tex: '$\\ce{NH3}$', q: 0, places: 1, fit: 6, donor: 'N' },
+  cl: { sym: 'Cl−', tex: '$\\ce{Cl-}$', q: -1, places: 1, fit: 4, donor: 'Cl' },
+  cn: { sym: 'CN−', tex: '$\\ce{CN-}$', q: -1, places: 1, fit: 6, donor: 'C' },
+  f: { sym: 'F−', tex: '$\\ce{F-}$', q: -1, places: 1, fit: 6, donor: 'F' },
+  en: { sym: 'en', tex: 'en', q: 0, places: 2, fit: 6, donor: 'N' }
 });
 
 /** Charge of a metal ion of charge `q` with ligands `ids` (one id per ligand). */

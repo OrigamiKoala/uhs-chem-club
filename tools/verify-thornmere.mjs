@@ -2,8 +2,8 @@
 /**
  * verify:thornmere — Thornmere (unit13, organic chemistry).
  *
- *   1  the planners (`tools/lib/thornmere/data-checks.mjs`): formulas, isomer identity, tests, pair places, mirror turns, scenes, arrows
- *   2  the benches: stage counts, text rules (prompt, briefing, hints, reward), every refused arrow has a reason, glossary and bank in step
+ *   1  the drawing data Cinder Halo shares with it (`tools/lib/thornmere/data-checks.mjs`)
+ *   2  the sites' stages are `verify:chamber`'s job, not this file's
  *   3  the site's declarations: the plan, the layout file, the arena spot
  *   4  the world built in Node and measured: bodies that share space, buried bodies, only lamps lit, the shore closed, a walk from the
  *      spawn to every bench and the gate that never enters the tar
@@ -13,7 +13,6 @@
  */
 
 import { readFileSync, existsSync } from 'node:fs';
-import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 
@@ -29,87 +28,20 @@ const { covered } = await import('../src/three/thornmere/cover.js');
 const { BOSS_ARENA_SPOTS } = await import('../src/learn/engine/boss-arena.js');
 const { runThornDataChecks } = await import('./lib/thornmere/data-checks.mjs');
 const { UNIT_13 } = await import('../src/learn/worlds/unit13-organic.js');
-const GLOSS = await import('../src/learn/glossary/thornmere.js');
-await import('../src/learn/table/kits/index.js');
-const MODEL = await import('../src/learn/table/model.js');
-const { sceneOf, judgeArrow } = await import('../src/learn/engine/thorndata.js');
+const { parseKey, sectionsOf } = await import('../src/learn/chamber/stations.js');
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const worldData = JSON.parse(readFileSync(join(root, 'src/three/world-data/thornmere.json'), 'utf8'));
-const bank = JSON.parse(readFileSync(join(root, 'src/learn/bank/unit13.json'), 'utf8'));
 
 let failures = 0;
 const ok = msg => console.log(`  ok   ${msg}`);
 const fail = msg => { failures++; console.log(`  FAIL ${msg}`); };
 const check = (cond, okMsg, failMsg) => (cond ? ok(okMsg) : fail(failMsg || okMsg));
 const dist = (a, b) => Math.hypot(a[0] - b[0], a[2] - b[2]);
-const words = s => String(s).trim().split(/\s+/).filter(Boolean).length;
-const sentences = s => String(s).split(/(?<=[.?])\s+/).filter(x => x.trim()).length;
 
 /* ------------------------------------------------------------ 1. planners */
 console.log('Thornmere — planners\n');
 runThornDataChecks({ ok, fail });
-
-/* ------------------------------------------------------------ 2. benches */
-console.log('\nThornmere — benches\n');
-{
-  const before = failures;
-  let stages = 0; let built = 0;
-  for (const q of UNIT_13.quests) {
-    if (!q.module) continue;
-    built++;
-    const mod = await q.module();
-    const key = `unit13/${q.id}`;
-    const boss = q.arena === 'boss';
-    if (mod.STAGES.length !== q.stageCount || mod.meta.stageCount !== q.stageCount) fail(`${key}: ${mod.STAGES.length} stages, the chart says ${q.stageCount}`);
-    if (!boss && (mod.STAGES.length < 6 || mod.STAGES.length > 8)) fail(`${key}: a bench has 6 to 8 stages`);
-    if (boss && mod.STAGES.length !== 5) fail(`${key}: a boss has five phases`);
-    if (!GLOSS.QUESTS.includes(q.id)) fail(`${key}: not in the glossary's quest list`);
-    if (!bank.bench[q.id] || bank.bench[q.id].problems.length !== 2) fail(`${key}: the bank needs exactly two problems for it`);
-    mod.STAGES.forEach((st, i) => {
-      stages++;
-      const at = `${key} stage ${i + 1}`;
-      const prompt = String(st.prompt);
-      if (words(prompt.replace(/ You predicted .*$/, '')) > 25) fail(`${at}: the prompt is over 25 words`);
-      if (/!/.test(prompt)) fail(`${at}: the prompt has an exclamation mark`);
-      if (/^(Set|Type|Lay|Drag|Tap|Press)\b/.test(prompt)) fail(`${at}: the prompt is an operation, not a question`);
-      if (!Array.isArray(st.hints) || st.hints.length !== 3) fail(`${at}: needs exactly three hints`);
-      for (const h of st.hints || []) if (sentences(h) !== 1) fail(`${at}: a hint is not one sentence: "${h}"`);
-      if (st.briefing && sentences(st.briefing.body) > 2) fail(`${at}: the briefing is over two sentences`);
-      const reward = st.reward;
-      if (!reward || words(reward.body) > 40) fail(`${at}: the reward is over 40 words (${reward ? words(reward.body) : 0})`);
-      if (reward && sentences(reward.body) > 2) fail(`${at}: the reward is over two sentences`);
-      for (const text of [prompt, ...(st.hints || []), reward?.body || '', st.briefing?.body || '']) {
-        for (const b of GLOSS.BANNED) if (b.re.test(text)) fail(`${at}: uses "${text.match(b.re)[0]}" (${b.why}); use ${b.use}`);
-      }
-      // The scripted miss is refused with words; the scripted solution passes.
-      const t0 = MODEL.createTable(st.table, st.title);
-      const play = script => { let cur = t0; for (const step of script) for (const a of MODEL.expandStep(cur, step, 'direct')) cur = MODEL.apply(cur, a); return cur; };
-      if (!st.predict) {
-        const miss = st.check({ table: play(mod.MISSES[i]) });
-        if (miss.ok || !miss.msg) fail(`${at}: the scripted miss is not refused with a reason`);
-        if (miss.msg && reward && reward.title && miss.msg.includes(reward.title)) fail(`${at}: the miss names the reward`);
-      }
-      if (!st.check({ table: play(mod.SOLUTIONS[i]) }).ok) fail(`${at}: the scripted solution is refused`);
-    });
-    // Every arrow a student is likely to draw wrongly is refused, with a reason that is not the generic one alone.
-    for (const [n, slips] of Object.entries(mod.SLIPS || {})) {
-      const view = mod.ARROW_VIEWS[n];
-      const S = sceneOf(view.props.scene);
-      for (const [src, dst] of slips) {
-        const j = judgeArrow(S, src || view.props.arrow.srcFixed, dst || view.props.arrow.dstFixed, view.props.arrow.right, view.props.arrow.wrongs || []);
-        if (j.ok || !j.msg) fail(`${key} stage ${n}: the arrow ${src} to ${dst} is not refused with a reason`);
-      }
-    }
-    // Every term the glossary gives this quest is said by the stage it names.
-    for (const t of GLOSS.TERMS.filter(x => x.quest === q.id)) {
-      const st = mod.STAGES[t.stage - 1];
-      const said = st && [st.briefing?.body, st.reward?.body, st.prompt].some(x => x && t.re.test(String(x)));
-      if (!said) fail(`${key}: the glossary says stage ${t.stage} first uses "${t.term}", and it does not`);
-    }
-  }
-  if (failures === before) ok(`${built} built quest(s), ${stages} stages: counts, prompts, briefings, hints, rewards, banned words, scripted misses and solutions, refused arrows, glossary stages`);
-}
 
 /* ------------------------------------------------------------ 3. declarations */
 console.log(`\nThornmere — the site as declared\n`);
@@ -119,9 +51,10 @@ console.log(`\nThornmere — the site as declared\n`);
     const plan = PLAN.HOST_PLAN[s.id];
     if (!plan || plan.structure !== s.structure || plan.questId !== s.questId || plan.label !== s.label) { clashes.push(`${s.id}: does not match the plan`); continue; }
     if (Math.hypot(s.pos[0] - plan.pos[0], s.pos[2] - plan.pos[1]) > 0.02) clashes.push(`${s.id}: stands off its planned place (re-run tools/gen-thornmere-layout.mjs)`);
-    if (Boolean(s.built) !== existsSync(join(root, 'src/learn/quests/unit13', `${s.questId}.js`))) clashes.push(`${s.id}: built is ${s.built} but the quest module ${s.built ? 'is missing' : 'exists'} (re-run tools/gen-thornmere-layout.mjs)`);
-    const chart = UNIT_13.quests.find(q => q.id === s.questId);
-    if (!chart) clashes.push(`${s.id}: ${s.questId} is not on the chart`);
+    if (Boolean(s.built) !== existsSync(join(root, 'src/learn/sites', s.questId.split('@')[0], 'index.js'))) clashes.push(`${s.id}: built is ${s.built} but the site's module ${s.built ? 'is missing' : 'exists'} (re-run tools/gen-thornmere-layout.mjs)`);
+    const { questId, station } = parseKey(s.questId);
+    const chart = UNIT_13.quests.find(q => q.id === questId);
+    if (!chart || station === null || !sectionsOf(chart).some(x => x.station === station)) clashes.push(`${s.id}: ${s.questId} is not a station on the chart`);
   }
   check(clashes.length === 0, `all ${worldData.sites.length} sites match the plan and say truly whether their bench is built`, clashes.join('; '));
   const L = worldData.landmarks; const hit = [];
@@ -310,12 +243,6 @@ console.log('\nThornmere — the world built in Node\n');
     check(dark.length === 0 && posts.length >= PLAN.RIDGES.length * 2, `${posts.length} lamp posts: one at each end of every ridge and one by every door`, `no lamp post near the door of ${dark.join(', ')}`);
   }
   w.dispose();
-}
-
-{
-  // The particle-scale causes the why-audit built (docs/teaching-pass/thornmere-why-audit.md).
-  const run = spawnSync(process.execPath, [join(root, 'tools', 'verify-thornmere-why.mjs')], { encoding: 'utf8' });
-  check(run.status === 0, 'the particle-scale causes are drawn (verify-thornmere-why)', `verify-thornmere-why failed:\n${(run.stdout || '').split('\n').filter(l => /FAIL/.test(l)).join('\n')}${run.stderr || ''}`);
 }
 
 console.log(failures === 0 ? '\nALL THORNMERE CHECKS PASSED' : `\n${failures} FAILURE(S)`);

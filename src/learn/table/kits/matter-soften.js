@@ -118,14 +118,13 @@ function paintSoften(ctx, f, state, b) {
     for (const a of s.atoms) { const p = at(a); dot(ctx, F, p[0], p[1], pitch * 0.15, SI_INK); }
   });
   say(ctx, `${T} °C`, F.x(f.size.w - 3), F.y(top - 0.4), F.size(1.9, 6), { color: AMBER, weight: 700, align: 'right' });
-  say(ctx, 'Simplified: each Si–O–Si link drawn letting go at one temperature.', F.x(3), F.y(f.size.h - 2.2), F.size(1.3, 5), { color: DIM, maxW: F.len(f.size.w - 6) });
 }
 
 export function softenFixture(id, at, { w = 60, h = 46, title = 'Quartz and glass, warmed together' } = {}) {
   return {
     id, kind: 'soften', label: title, at: { ...at }, size: { w, h }, noRun: true,
     dials: { heat: { min: 1, max: SOFTEN_TS.length, step: 1, value: 1, label: 'Heater', labels: SOFTEN_TS.map(T => `${T} °C`) } },
-    props: { noTickLabels: true }
+    props: { noTickLabels: true, hideLabel: true }
   };
 }
 

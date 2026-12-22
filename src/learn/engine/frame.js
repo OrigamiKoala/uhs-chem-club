@@ -220,7 +220,10 @@ export const PANEL_LAYOUT = {
   }
 };
 
-/** At most `n` sentences of `text`; a briefing is a line or two, never a manual. */
+/**
+ * At most `n` sentences of `text`, for a bench readout. Never use it on a reward or a briefing: a sentence it drops is one the
+ * student never sees and the writer never hears about. Those are kept short where they are written (`verify:math`, check 8).
+ */
 export function clampSentences(text, n) {
   // A sentence ends at a stop followed by a space: the point in "1.5 L" or "8.31" does not end one.
   // Math (`$...$`) is set aside first, so a stop inside a formula never cuts it in half.
@@ -1144,7 +1147,7 @@ export class LearnFrame {
     const hideTitle = this.isPredictStage() || reward.title === 'Prediction';
     this.el.widget.innerHTML = `
       <div class="lq-reward">
-        <p class="lq-reward-body">${hideTitle ? '' : `<strong>${renderMath(reward.title)}.</strong> `}${renderMath(clampSentences(reward.body, 2))}</p>
+        <p class="lq-reward-body">${hideTitle ? '' : `<strong>${renderMath(reward.title)}.</strong> `}${renderMath(reward.body)}</p>
       </div>
     `;
     this.el.actions.innerHTML = `
@@ -1468,7 +1471,7 @@ export class LearnFrame {
             ${steps.length > 1 ? `<span class="tag live">${i + 1} / ${steps.length}</span>` : ''}
           </div>
           ${this.conceptMarkup(st)}
-          <p class="lq-brief-text">${escSuper(clampSentences(st.desc, 4))}</p>
+          <p class="lq-brief-text">${escSuper(st.desc)}</p>
           ${st.math ? '<div class="lq-mathx-slot"></div>' : ''}
           <div class="debrief-controls-left lq-modal-keys">
             ${steps.length > 1 ? `<button type="button" class="btn-secondary" data-tour="back" ${i === 0 ? 'disabled' : ''}>Back</button>` : ''}

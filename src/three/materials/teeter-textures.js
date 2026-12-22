@@ -134,3 +134,85 @@ export function weatheredBoards(opts = {}) {
     return c;
   }, { aoRadius: S >> 7, aoStrength: 1.1, normalStrength: 2.2 });
 }
+
+/** Raked salt: coarse white grain in soft clots, grey in the hollows, a few damp patches. One tile is 1.5 m. */
+export function saltGrain(opts = {}) {
+  const { size = texSize(512), seed = 61 } = opts;
+  const S = size, sd = hashStr(`grain${seed}`);
+  const height = heightField(S, (u, v) => {
+    const clot = worley(u * 14, v * 14, 14, sd), grain = worley(u * 60, v * 60, 60, sd ^ 0x31);
+    return 0.4 + (0.6 - clot.f1) * 0.05 + (0.5 - grain.f1) * 0.13 + (fbm(u * 5, v * 5, { octaves: 3, period: 5, seed: sd }) - 0.5) * 0.3;
+  });
+  const [lo, hi, damp] = [hex('#c9c6bd'), hex('#fbfaf5'), hex('#d9cdb8')];
+  return surface(S, height, (h, u, v, rough) => {
+    let c = mix(lo, hi, clamp01((h - 0.25) * 2.4));
+    const d = clamp01((fbm(u * 4, v * 4, { octaves: 3, period: 4, seed: sd ^ 0x77 }) - 0.56) * 4);
+    c = mix(c, damp, d * 0.55);
+    rough(0.95 - d * 0.35);
+    return c;
+  }, { aoRadius: S >> 6, aoStrength: 0.55, normalStrength: 1.0 });
+}
+
+/** Fired clay, for roof tiles: fine pitting, lichen in pale rings, streaks of soot and salt. One tile is 1.2 m. */
+export function firedClay(opts = {}) {
+  const { size = texSize(256), seed = 67 } = opts;
+  const S = size, sd = hashStr(`clay${seed}`);
+  const height = heightField(S, (u, v) => 0.6 - Math.max(0, 0.22 - worley(u * 30, v * 30, 30, sd).f1) * 1.2 + (fbm(u * 12, v * 12, { octaves: 4, period: 12, seed: sd }) - 0.5) * 0.2);
+  const [lo, hi, lichen] = [hex('#8d4c30'), hex('#c47a50'), hex('#cfc7a6')];
+  return surface(S, height, (h, u, v, rough) => {
+    let c = mix(lo, hi, clamp01(fbm(u * 6, v * 6, { octaves: 3, period: 6, seed: sd ^ 3 }) * 1.3 - 0.15));
+    const w = worley(u * 7, v * 7, 7, sd ^ 0x55);
+    c = mix(c, lichen, w.id > 0.62 ? clamp01((0.3 - w.f1) * 5) * 0.7 : 0);
+    rough(0.9 - h * 0.08);
+    return c;
+  }, { aoRadius: S >> 7, normalStrength: 1.8 });
+}
+
+/** Limewash over rough plaster: many coats, trowel swells, hairline cracks, rusty weeps. One tile is 3 m. */
+export function limewash(opts = {}) {
+  const { size = texSize(512), seed = 71 } = opts;
+  const S = size, sd = hashStr(`lime${seed}`);
+  const height = heightField(S, (u, v) => 0.55 + (fbm(u * 6, v * 9, { octaves: 5, period: 3, seed: sd }) - 0.5) * 0.4 - Math.max(0, 1 - worley(u * 5, v * 5, 5, sd).border * 70) * 0.22);
+  const [lo, hi, weep] = [hex('#cfc8b8'), hex('#f4f0e4'), hex('#b99a72')];
+  return surface(S, height, (h, u, v, rough) => {
+    let c = mix(lo, hi, clamp01((h - 0.2) * 2));
+    c = mix(c, weep, clamp01((fbm(u * 22, v * 2, { octaves: 3, period: 2, seed: sd ^ 9 }) - 0.6) * 4) * 0.4);
+    rough(0.92);
+    return c;
+  }, { aoRadius: S >> 6, normalStrength: 1.8 });
+}
+
+/** Flowstone: travertine laid down in fine wavy ribs one over the next, sugary and wet. One tile is 2 m. */
+export function flowstone(opts = {}) {
+  const { size = texSize(512), seed = 73 } = opts;
+  const S = size, sd = hashStr(`flow${seed}`);
+  const height = heightField(S, (u, v) => {
+    const warp = (fbm(u * 4, v * 4, { octaves: 3, period: 4, seed: sd }) - 0.5) * 0.12;
+    const rib = Math.abs(Math.sin((v + warp * 2.2) * Math.PI * 14)), run = fbm(u * 26, v * 3, { octaves: 4, period: 13, seed: sd ^ 4 });
+    return 0.4 + rib * 0.09 + (run - 0.5) * 0.55 + (fbm(u * 40, v * 40, { octaves: 2, period: 40, seed: sd ^ 6 }) - 0.5) * 0.14;
+  });
+  const [lo, hi] = [hex('#d6cdb8'), hex('#ffffff')];
+  return surface(S, height, (h, u, v, rough) => { rough(0.62 - (h - 0.4) * 0.3); return mix(lo, hi, clamp01((h - 0.2) * 2.4)); }, { aoRadius: S >> 6, normalStrength: 1.7 });
+}
+
+/** Packed blackthorn seen end on and side on: crossing twigs with black gaps. One tile is 1.6 m. */
+export function thornPack(opts = {}) {
+  const { size = texSize(512), seed = 79 } = opts;
+  const S = size, sd = hashStr(`thorn${seed}`);
+  const twig = (u, v, n, k, s) => { const w = fbm(u * 6, v * 6, { octaves: 2, period: 6, seed: sd ^ s }) * 0.25; const q = ((v + w) * n + Math.round(k) * u) % 1; return 1 - Math.min(1, Math.abs(((q + 1) % 1) - 0.5) * 5); };
+  const height = heightField(S, (u, v) => Math.max(0.12, 0.92 * twig(u, v, 23, 5, 1), 0.75 * twig(u, v, 19, -6, 2), 0.6 * twig(u, v, 13, 13, 3), 0.5 * twig(v, u, 17, 4, 4)));
+  const [gap, bark, tip] = [hex('#3a2e22'), hex('#8a7056'), hex('#c4ae90')];
+  return surface(S, height, (h, u, v, rough) => { rough(0.97); return h < 0.4 ? mix(gap, bark, h / 0.4) : mix(bark, tip, clamp01((h - 0.4) * 1.7)); }, { aoRadius: S >> 6, aoStrength: 1.8, normalStrength: 3.0 });
+}
+
+/** Sailcloth and sacking: an over-and-under weave with slubs, stitched at every breadth. One tile is 0.7 m. */
+export function sailcloth(opts = {}) {
+  const { size = texSize(256), seed = 83 } = opts;
+  const S = size, sd = hashStr(`cloth${seed}`);
+  const height = heightField(S, (u, v) => {
+    const a = Math.sin(u * Math.PI * 2 * 32), b = Math.sin(v * Math.PI * 2 * 32);
+    return 0.5 + a * b * 0.16 + (fbm(u * 8, v * 40, { octaves: 2, period: 8, seed: sd }) - 0.5) * 0.2 - (Math.abs(u - 0.5) < 0.008 ? 0.2 : 0);
+  });
+  const [lo, hi] = [hex('#b9ab90'), hex('#f1e7d2')];
+  return surface(S, height, (h, u, v, rough) => { rough(0.95); return mix(lo, hi, clamp01(h * 1.2 - 0.05 + (fbm(u * 3, v * 3, { octaves: 3, period: 3, seed: sd ^ 5 }) - 0.5) * 0.7)); }, { aoRadius: 3, normalStrength: 1.4 });
+}

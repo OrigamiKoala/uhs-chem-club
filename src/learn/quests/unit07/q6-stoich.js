@@ -111,6 +111,7 @@ const PURITY_PCT = (SAMPLE_CA_PCT / PURE_CA_PCT) * 100;
    HELPERS
    ------------------------------------------------------------------ */
 
+const tbl = (spec, w, h, rec) => potTable({ ...spec, bounds: { w, h }, recorder: { at: rec || { x: w - 3, y: 2.5 }, size: { w: 5, h: 3.4 } } });
 function runsOf(t, fid) {
   return t.recorder.rows.filter(r => r.label.startsWith(`${fid}|`)).map(r => ({ fed: r.x, out: r.y }));
 }
@@ -122,11 +123,11 @@ const weighed = (t, fid) => { const r = weighRead(t, fid); return r.item ? r.gra
 const GUESS = { g2: '2.0 g', g4: '4.0 g', g18: '18 g', g36: '36 g', g72: '72 g' };
 const GUESS_VALUE = { g2: 2.0, g4: 4.0, g18: 18, g36: 36, g72: 72 };
 const GUESS_POS = [
-  { x: 24, y: 12 },
-  { x: 62, y: 12 },
-  { x: 24, y: 28 },
-  { x: 62, y: 28 },
-  { x: 43, y: 44 }
+  { x: 22, y: 38 },
+  { x: 60, y: 38 },
+  { x: 98, y: 38 },
+  { x: 41, y: 55 },
+  { x: 79, y: 55 }
 ];
 
 /* ------------------------------------------------------------------
@@ -141,12 +142,12 @@ export const STAGES = [
     predict: true,
     prompt: 'How many grams of water do you expect from 4.0 g of hydrogen with plenty of oxygen (guess now, test next)?',
     widget,
-    table: potTable({
+    table: tbl({
       layout: 'as-drawn',
       pieces: Object.entries(GUESS).map(([id, label], i) => stmt(id, label, GUESS_POS[i])),
-      fixtures: [plaqueFixture('eq', 'Equation', { x: 116, y: 12 }, ['$\\ce{2 H2 + O2 -> 2 H2O}$'], { w: 50 })],
-      zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 116, y: 38 }, size: { w: 36, h: 14 } }] }
-    }),
+      fixtures: [plaqueFixture('eq', 'Equation', { x: 32, y: 14 }, ['$\\ce{2 H2 + O2 -> 2 H2O}$'], { w: 54 })],
+      zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 94, y: 16 }, size: { w: 36, h: 14 } }] }
+    }, 118, 66, { x: 62, y: 2.5 }),
     hints: [
       'Look at the equation $\\ce{2 H2 + O2 -> 2 H2O}$ and the five mass cards.',
       'Think about how much water 4.0 g of hydrogen might produce when oxygen is plentiful.',
@@ -170,10 +171,10 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 2 */
   (() => {
-    const r = reactorFixture('pot', { x: 47, y: 26 }, {
-      eq: EQ_WATER, pour: { species: 'H2', unit: 'g', list: H2_DIAL }, pourLabel: 'Hydrogen fed', plenty: ['O2'], out: 'H2O', window: false, title: 'Reaction vessel'
+    const r = reactorFixture('pot', { x: 36, y: 32 }, {
+      eq: EQ_WATER, pour: { species: 'H2', unit: 'g', list: H2_DIAL }, pourLabel: 'Hydrogen fed', plenty: ['O2'], out: 'H2O', window: false, title: 'Reaction vessel', w: 68
     });
-    const b = weighFixture('bal', { x: 112, y: 38 });
+    const b = weighFixture('bal', { x: 94, y: 42 }, { w: 42 });
     return {
       id: 's2-grams',
       title: 'Weigh the Water',
@@ -184,11 +185,11 @@ export const STAGES = [
       },
       entry: { id: 'g', label: 'Water made', unit: 'g' },
       widget,
-      table: potTable({
+      table: tbl({
         pieces: [jar('catch', 'Jar', { x: 0, y: 0 }, { catchFor: 'H2O', rxnJar: true }, { zone: 'slot:pot.out' })],
-        fixtures: [r.fixture, b.fixture, plaqueFixture('eq', 'Equation', { x: 121, y: 10 }, ['$\\ce{2 H2 + O2 -> 2 H2O}$'], { w: 52 })],
+        fixtures: [r.fixture, b.fixture, plaqueFixture('eq', 'Equation', { x: 94, y: 12 }, ['$\\ce{2 H2 + O2 -> 2 H2O}$'], { w: 42 })],
         zones: { slots: [...r.slots, b.slot] }
-      }),
+      }, 118, 64, { x: 115, y: 61.5 }),
       hints: [
         'Run the reaction in the jar, then drag the jar onto the balance to weigh the water made.',
         'Compare the grams of hydrogen fed on the dial with the grams of water weighed on the balance at each setting.',
@@ -218,8 +219,8 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 3 */
   (() => {
-    const r = reactorFixture('pot', { x: 47, y: 29 }, {
-      eq: EQ_AMMONIA, pour: { species: 'H2', unit: 'H₂', list: H2_MOLES }, pourLabel: 'H₂ molecules', plenty: ['N2'], unitMol: 1, unitKind: 'molecule', window: true, title: 'Reaction vessel'
+    const r = reactorFixture('pot', { x: 56, y: 47.5 }, {
+      eq: EQ_AMMONIA, pour: { species: 'H2', unit: 'H₂', list: H2_MOLES }, pourLabel: 'H₂ molecules', plenty: ['N2'], unitMol: 1, unitKind: 'molecule', window: true, title: 'Reaction vessel', w: 104
     });
     return {
       id: 's3-recipe',
@@ -231,10 +232,10 @@ export const STAGES = [
       prompt: `How many $\\ce{NH3}$ molecules does ${H2_ASKED_MOL} molecules of $\\ce{H2}$ make with plenty of $\\ce{N2}$?`,
       entry: { id: 'n', label: '$\\ce{NH3}$ molecules', unit: '' },
       widget,
-      table: potTable({
-        fixtures: [r.fixture, plaqueFixture('eq', 'Recipe (molecules)', { x: 121, y: 12 }, ['$\\ce{N2 + 3 H2 -> 2 NH3}$', '$\\ce{1 N2 + 3 H2 -> 2 NH3}$', '$\\ce{2 N2 + 6 H2 -> 4 NH3}$'], { w: 54 })],
+      table: tbl({
+        fixtures: [r.fixture, plaqueFixture('eq', 'Recipe (molecules)', { x: 56, y: 11 }, ['$\\ce{N2 + 3 H2 -> 2 NH3}$', '$\\ce{1 N2 + 3 H2 -> 2 NH3}$', '$\\ce{2 N2 + 6 H2 -> 4 NH3}$'], { w: 104 })],
         zones: { slots: [] }
-      }),
+      }, 114, 75, { x: 111, y: 72.5 }),
       hints: [
         'Compare the $\\ce{H2}$ molecules in the Before flask with the $\\ce{NH3}$ molecules in the After flask.',
         'Try 3, 6, and 9 molecules of $\\ce{H2}$ and notice how the number of $\\ce{NH3}$ molecules scales up.',
@@ -260,8 +261,8 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 4 */
   (() => {
-    const r = reactorFixture('pot', { x: 47, y: 29 }, {
-      eq: EQ_AMMONIA, pour: { species: 'H2', unit: 'mol', list: H2_MOLES }, pourLabel: 'Hydrogen fed', plenty: ['N2'], unitMol: 1, unitKind: 'mol', window: true, title: 'Reaction vessel'
+    const r = reactorFixture('pot', { x: 58, y: 52 }, {
+      eq: EQ_AMMONIA, pour: { species: 'H2', unit: 'mol', list: H2_MOLES }, pourLabel: 'Hydrogen fed', plenty: ['N2'], unitMol: 1, unitKind: 'mol', window: true, title: 'Reaction vessel', w: 108
     });
     return {
       id: 's4-moles',
@@ -273,10 +274,10 @@ export const STAGES = [
       prompt: `With each crate holding 1 mole ($6.022 \\times 10^{23}$ molecules), how many moles of ammonia does ${H2_ASKED_MOL} mol of hydrogen make?`,
       entry: { id: 'mol', label: 'Ammonia made', unit: 'mol' },
       widget,
-      table: potTable({
-        fixtures: [r.fixture, plaqueFixture('eq', 'Scaling the same ratio', { x: 121, y: 14 }, ['$\\ce{N2 + 3 H2 -> 2 NH3}$', '1 + 3 → 2 molecules', '2 + 6 → 4 molecules', '1 + 3 → 2 moles (crates)'], { w: 54 })],
+      table: tbl({
+        fixtures: [r.fixture, plaqueFixture('eq', 'Scaling the same ratio', { x: 58, y: 13 }, ['$\\ce{N2 + 3 H2 -> 2 NH3}$', '1 + 3 → 2 molecules', '2 + 6 → 4 molecules', '1 + 3 → 2 moles (crates)'], { w: 108 })],
         zones: { slots: [] }
-      }),
+      }, 118, 80, { x: 115, y: 77.5 }),
       hints: [
         'Compare the $\\ce{H2}$ crates before the reaction with the $\\ce{NH3}$ crates after it.',
         'Notice that the number of crates scales in the exact same $3 : 2$ pattern as individual molecules did.',
@@ -302,8 +303,8 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 5 */
   (() => {
-    const r = reactorFixture('pot', { x: 47, y: 24 }, { eq: EQ_SALT, seats: 1, plenty: ['Na'], out: 'NaCl', window: false, title: 'Reaction vessel' });
-    const b = weighFixture('bal', { x: 112, y: 44.5 });
+    const r = reactorFixture('pot', { x: 36, y: 23 }, { eq: EQ_SALT, seats: 1, plenty: ['Na'], out: 'NaCl', window: false, title: 'Reaction vessel', w: 68 });
+    const b = weighFixture('bal', { x: 95, y: 46 }, { w: 44 });
     return {
       id: 's5-gramsgrams',
       title: 'Grams to Grams',
@@ -314,17 +315,17 @@ export const STAGES = [
       prompt: `How many grams of salt does ${CL2_ASKED.toFixed(1)} g of chlorine make?`,
       entry: { id: 'g', label: 'Salt made', unit: 'g' },
       widget,
-      table: potTable({
+      table: tbl({
         pieces: [
-          jar('cl2', 'Chlorine', { x: 14, y: 55 }, { species: 'Cl2', grams: CL2_TRIAL, shown: `${CL2_TRIAL.toFixed(1)} g` }),
+          jar('cl2', 'Chlorine', { x: 36, y: 55 }, { species: 'Cl2', grams: CL2_TRIAL, shown: `${CL2_TRIAL.toFixed(1)} g` }),
           jar('catch', 'Jar', { x: 0, y: 0 }, { catchFor: 'NaCl', rxnJar: true }, { zone: 'slot:pot.out' })
         ],
         fixtures: [
           r.fixture, b.fixture,
-          plaqueFixture('eq', 'Equation and listed masses', { x: 121, y: 12 }, ['$\\ce{2 Na + Cl2 -> 2 NaCl}$', '$\\ce{Na}$: $23.0\\text{ g/mol}$', '$\\ce{Cl2}$: $71.0\\text{ g/mol}$', '$\\ce{NaCl}$: $58.5\\text{ g/mol}$'], { w: 56 })
+          plaqueFixture('eq', 'Equation and listed masses', { x: 95, y: 14 }, ['$\\ce{2 Na + Cl2 -> 2 NaCl}$', '$\\ce{Na}$: $23.0\\text{ g/mol}$', '$\\ce{Cl2}$: $71.0\\text{ g/mol}$', '$\\ce{NaCl}$: $58.5\\text{ g/mol}$'], { w: 44 })
         ],
         zones: { slots: [...r.slots, b.slot] }
-      }),
+      }, 120, 66, { x: 117, y: 63.5 }),
       hints: [
         'Look at the molar masses on the plaque and compare them with the 21.3 g of chlorine asked.',
         'Find the moles of $\\ce{Cl2}$ first, using its molar mass on the plaque.',
@@ -357,21 +358,23 @@ export const STAGES = [
     entry: { id: 'made', label: 'Water molecules', unit: '' },
     widget,
     table: heapTable({
+      bounds: { w: 114, h: 66 },
+      recorder: { at: { x: 111, y: 2.5 }, size: { w: 5, h: 3.4 } },
       pieces: [
-        ...['h1', 'h2', 'h3'].map((id, i) => atomAt(id, 'H', 10 + i * 12, 33)),
-        ...['o1', 'o2'].map((id, i) => atomAt(id, 'O', 48 + i * 12, 33))
+        ...['h1', 'h2', 'h3'].map((id, i) => atomAt(id, 'H', 16 + i * 14, 34)),
+        ...['o1', 'o2'].map((id, i) => atomAt(id, 'O', 64 + i * 14, 34))
       ],
       zones: {
         containers: [
-          heap('heap-h', 'Hydrogen supply', 'H', 18, { x: 17, y: 17 }),
-          heap('heap-o', 'Oxygen supply', 'O', 11, { x: 49, y: 17 }),
-          product('made', 'Water built', { x: 92, y: 18 }, 24),
-          dock('dock', 'Molecule to copy', { x: 24, y: 53 }, { w: 28, h: 16 })
+          heap('heap-h', 'Hydrogen supply', 'H', 18, { x: 18, y: 16 }),
+          heap('heap-o', 'Oxygen supply', 'O', 11, { x: 49, y: 16 }),
+          product('made', 'Water built', { x: 88, y: 17 }, 24, { w: 40, h: 24 }),
+          dock('dock', 'Molecule to copy', { x: 24, y: 54 }, { w: 38, h: 18 })
         ]
       },
       fixtures: [
         {
-          id: 'maker', kind: 'maker', label: 'Maker', runLabel: 'Make Molecule', at: { x: 76, y: 52 }, size: { w: 38, h: 18 },
+          id: 'maker', kind: 'maker', label: 'Maker', runLabel: 'Make Molecule', at: { x: 78, y: 53 }, size: { w: 50, h: 20 },
           props: { dock: 'container:dock', heaps: { H: 'heap-h', O: 'heap-o' }, product: 'made' }
         }
       ]
@@ -400,8 +403,8 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 7 */
   (() => {
-    const r = reactorFixture('pot', { x: 47, y: 24 }, { eq: EQ_WATER, seats: 2, out: 'H2O', window: false, title: 'Reaction vessel' });
-    const b = weighFixture('bal', { x: 112, y: 40 });
+    const r = reactorFixture('pot', { x: 36, y: 23 }, { eq: EQ_WATER, seats: 2, out: 'H2O', window: false, title: 'Reaction vessel', w: 68 });
+    const b = weighFixture('bal', { x: 95, y: 45 }, { w: 44 });
     return {
       id: 's7-excess',
       title: 'What Is Left Over',
@@ -412,18 +415,18 @@ export const STAGES = [
       prompt: 'How many grams of hydrogen are left over when the vessel has made all the water it can?',
       entry: { id: 'g', label: 'Hydrogen left', unit: 'g' },
       widget,
-      table: potTable({
+      table: tbl({
         pieces: [
-          jar('h2', 'Hydrogen', { x: 14, y: 55 }, { species: 'H2', grams: S6.H2, shown: `${S6.H2.toFixed(1)} g` }),
-          jar('o2', 'Oxygen', { x: 36, y: 55 }, { species: 'O2', grams: S6.O2, shown: `${S6.O2.toFixed(1)} g` }),
+          jar('h2', 'Hydrogen', { x: 24, y: 55 }, { species: 'H2', grams: S6.H2, shown: `${S6.H2.toFixed(1)} g` }),
+          jar('o2', 'Oxygen', { x: 48, y: 55 }, { species: 'O2', grams: S6.O2, shown: `${S6.O2.toFixed(1)} g` }),
           jar('catch', 'Jar', { x: 0, y: 0 }, { catchFor: 'H2O', rxnJar: true }, { zone: 'slot:pot.out' })
         ],
         fixtures: [
           r.fixture, b.fixture,
-          plaqueFixture('eq', 'Equation and listed masses', { x: 121, y: 11 }, ['$\\ce{2 H2 + O2 -> 2 H2O}$', '$\\ce{H2}$: $2.0\\text{ g/mol}$', '$\\ce{O2}$: $32.0\\text{ g/mol}$'], { w: 52 })
+          plaqueFixture('eq', 'Equation and listed masses', { x: 95, y: 13 }, ['$\\ce{2 H2 + O2 -> 2 H2O}$', '$\\ce{H2}$: $2.0\\text{ g/mol}$', '$\\ce{O2}$: $32.0\\text{ g/mol}$'], { w: 44 })
         ],
         zones: { slots: [...r.slots, b.slot] }
-      }),
+      }, 120, 66, { x: 117, y: 63.5 }),
       hints: [
         'Compare the starting masses of $\\ce{H2}$ and $\\ce{O2}$ using their molar masses on the plaque.',
         'Convert both 12.0 g $\\ce{H2}$ and 64.0 g $\\ce{O2}$ to moles, then check which one runs out first.',
@@ -447,8 +450,8 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 8 */
   (() => {
-    const r = reactorFixture('pot', { x: 47, y: 29 }, {
-      eq: EQ_LIME, seats: 1, gas: { species: 'CO2', ...GAS, maxL: 3 }, window: false, title: 'Reaction vessel', runLabel: 'Heat'
+    const r = reactorFixture('pot', { x: 36, y: 29 }, {
+      eq: EQ_LIME, seats: 1, gas: { species: 'CO2', ...GAS, maxL: 3 }, window: false, title: 'Reaction vessel', runLabel: 'Heat', w: 68
     });
     return {
       id: 's8-gas',
@@ -457,15 +460,15 @@ export const STAGES = [
       prompt: `How many liters of carbon dioxide does ${LIME_ASKED.toFixed(1)} g of limestone give at room temperature (25 °C) and normal air pressure (1.00 atm)?`,
       entry: { id: 'L', label: 'Gas volume', unit: 'L' },
       widget,
-      table: potTable({
-        pieces: [jar('lime', 'Limestone', { x: 141, y: 34 }, { species: 'CaCO3', grams: LIME_TRIAL, shown: `${LIME_TRIAL.toFixed(1)} g` })],
+      table: tbl({
+        pieces: [jar('lime', 'Limestone', { x: 36, y: 64 }, { species: 'CaCO3', grams: LIME_TRIAL, shown: `${LIME_TRIAL.toFixed(1)} g` })],
         fixtures: [
           r.fixture,
-          gasLensFixture('gases', { x: 112, y: 48 }, { w: 40 }),
-          plaqueFixture('eq', 'Equation and molar volume', { x: 121, y: 12 }, ['$\\ce{CaCO3 -> CaO + CO2}$', '$\\ce{CaCO3}$: $100.1\\text{ g/mol}$', 'Room temp (25 °C), normal pressure (1.00 atm): 1 mol gas = 24.5 L'], { w: 58 })
+          gasLensFixture('gases', { x: 97, y: 52 }, { w: 48, h: 30 }),
+          plaqueFixture('eq', 'Equation and molar volume', { x: 97, y: 15 }, ['$\\ce{CaCO3 -> CaO + CO2}$', '$\\ce{CaCO3}$: $100.1\\text{ g/mol}$', '25 °C, 1.00 atm: 1 mol gas = 24.5 L'], { w: 48 })
         ],
         zones: { slots: [...r.slots] }
-      }),
+      }, 124, 72, { x: 121, y: 69.5 }),
       hints: [
         'Look at the molar mass of $\\ce{CaCO3}$ and the volume of 1 mol of gas on the plaque.',
         'Compare the moles in 50.0 g of $\\ce{CaCO3}$ with the $1:1$ ratio to $\\ce{CO2}$ in the equation.',
@@ -496,10 +499,10 @@ export const STAGES = [
       prompt: `How many grams of iron should ${ORE_G.toFixed(1)} g of iron ore ($\\ce{Fe2O3}$) make according to the balanced equation?`,
       entry: { id: 'g', label: 'Expected iron', unit: 'g' },
       widget,
-      table: potTable({
+      table: tbl({
         pieces: [],
         fixtures: [
-          plaqueFixture('eq', 'Equation and listed masses', { x: 88, y: 18 }, [
+          plaqueFixture('eq', 'Equation and listed masses', { x: 38, y: 21 }, [
             '$\\ce{Fe2O3 + 3 CO -> 2 Fe + 3 CO2}$',
             `Ore fed: ${ORE_G.toFixed(1)} g $\\ce{Fe2O3}$ (plenty of $\\ce{CO}$)`,
             '$\\ce{Fe2O3}$: $159.6\\text{ g/mol}$',
@@ -507,7 +510,7 @@ export const STAGES = [
           ], { w: 68 })
         ],
         zones: { slots: [] }
-      }),
+      }, 76, 42, { x: 73, y: 39.5 }),
       hints: [
         'Look at the starting mass of $\\ce{Fe2O3}$ and the molar masses on the plaque.',
         'Find how many moles of $\\ce{Fe2O3}$ are in 79.8 g, then use the $1\\,\\ce{Fe2O3} : 2\\,\\ce{Fe}$ ratio.',
@@ -529,25 +532,25 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 10 */
   (() => {
-    const r = reactorFixture('pot', { x: 47, y: 26.5 }, { eq: EQ_ORE, seats: 1, plenty: ['CO'], out: 'Fe', yieldFrac: FURNACE, window: false, title: 'Furnace', yieldView: { label: 'Fe₂O₃', perUnit: 2, n: 10 } });
-    const b = weighFixture('bal', { x: 112, y: 40 });
+    const r = reactorFixture('pot', { x: 36, y: 26 }, { eq: EQ_ORE, seats: 1, plenty: ['CO'], out: 'Fe', yieldFrac: FURNACE, window: false, title: 'Furnace', yieldView: { label: 'Fe₂O₃', perUnit: 2, n: 10 }, w: 68 });
+    const b = weighFixture('bal', { x: 95, y: 44 }, { w: 44 });
     return {
       id: 's10-yield-actual',
       title: 'Run the Furnace',
       prompt: 'The equation predicted 55.8 g of iron: how much does the furnace actually make from 79.8 g of ore?',
       entry: { id: 'g', label: 'Actual iron', unit: 'g' },
       widget,
-      table: potTable({
+      table: tbl({
         pieces: [
-          jar('ore', 'Iron ore', { x: 139, y: 52 }, { species: 'Fe2O3', grams: ORE_G, shown: `${ORE_G.toFixed(1)} g` }),
+          jar('ore', 'Iron ore', { x: 36, y: 59 }, { species: 'Fe2O3', grams: ORE_G, shown: `${ORE_G.toFixed(1)} g` }),
           jar('catch', 'Jar', { x: 0, y: 0 }, { catchFor: 'Fe', rxnJar: true }, { zone: 'slot:pot.out' })
         ],
         fixtures: [
           r.fixture, b.fixture,
-          plaqueFixture('eq', 'Predicted iron', { x: 121, y: 11 }, ['$\\ce{Fe2O3 + 3 CO -> 2 Fe + 3 CO2}$', 'Equation predicted: 55.8 g $\\ce{Fe}$'], { w: 56 })
+          plaqueFixture('eq', 'Predicted iron', { x: 95, y: 12 }, ['$\\ce{Fe2O3 + 3 CO -> 2 Fe + 3 CO2}$', 'Equation predicted: 55.8 g $\\ce{Fe}$'], { w: 44 })
         ],
         zones: { slots: [...r.slots, b.slot] }
-      }),
+      }, 120, 68, { x: 117, y: 65.5 }),
       hints: [
         'Place the 79.8 g iron ore jar in the furnace, press Run, and watch where the iron atoms go.',
         'Drag the jar from the furnace onto the balance to measure the iron produced.',
@@ -583,17 +586,17 @@ export const STAGES = [
       prompt: 'What is the percent yield when the furnace actually makes 34.6 g of iron out of the 55.8 g predicted?',
       entry: { id: 'pct', label: 'Percent yield', unit: '%' },
       widget,
-      table: potTable({
+      table: tbl({
         pieces: [],
         fixtures: [
-          plaqueFixture('eq', 'Furnace results', { x: 88, y: 18 }, [
+          plaqueFixture('eq', 'Furnace results', { x: 37, y: 21 }, [
             `Ore fed: ${ORE_G.toFixed(1)} g $\\ce{Fe2O3}$`,
             `Theoretical yield (equation): ${FE_POSSIBLE.toFixed(1)} g $\\ce{Fe}$`,
             `Actual yield (furnace): ${FE_MADE.toFixed(1)} g $\\ce{Fe}$`
-          ], { w: 68 })
+          ], { w: 66 })
         ],
         zones: { slots: [] }
-      }),
+      }, 74, 42, { x: 71, y: 39.5 }),
       hints: [
         'Compare the actual yield (34.6 g) with the theoretical yield (55.8 g) on the plaque.',
         'Find what fraction of the 55.8 g maximum the furnace actually produced.',
@@ -625,19 +628,19 @@ export const STAGES = [
       prompt: 'How many grams of pure $\\ce{CaCO3}$ are in a 100.0 g sample of impure limestone that contains 24.0% calcium (24.0 g $\\ce{Ca}$)?',
       entry: { id: 'g', label: 'Pure $\\ce{CaCO3}$', unit: 'g' },
       widget,
-      table: potTable({
+      table: tbl({
         pieces: [],
         fixtures: [
-          plaqueFixture('eq', '100.0 g limestone sample', { x: 88, y: 18 }, [
+          plaqueFixture('eq', '100.0 g limestone sample', { x: 43, y: 15 }, [
             'Pretend sample: 100.0 g impure limestone',
             'Calcium measured: 24.0% → 24.0 g $\\ce{Ca}$ (impurities have no $\\ce{Ca}$)',
             '$\\ce{Ca}$: $40.08\\text{ g/mol}$   ·   $\\ce{CaCO3}$: $100.09\\text{ g/mol}$',
             '1 mol $\\ce{CaCO3}$ contains 1 mol $\\ce{Ca}$'
-          ], { w: 76 }),
-          grainsFixture('grains', { x: 88, y: 47 })
+          ], { w: 78 }),
+          grainsFixture('grains', { x: 43, y: 44 }, { w: 78, h: 28 })
         ],
         zones: { slots: [] }
-      }),
+      }, 90, 60, { x: 87, y: 2.5 }),
       hints: [
         'Start with the 24.0 g of calcium inside the 100.0 g sample.',
         'Divide 24.0 g of $\\ce{Ca}$ by $\\ce{Ca}$\'s molar mass (40.08 g/mol) to find moles of $\\ce{Ca}$ — which equals moles of $\\ce{CaCO3}$.',
@@ -665,18 +668,18 @@ export const STAGES = [
       prompt: 'If a new limestone sample measures 32.0% calcium (impurities have no $\\ce{Ca}$), pretend you have 100.0 g — what percent is pure $\\ce{CaCO3}$?',
       entry: { id: 'pct', label: 'Sample purity', unit: '%' },
       widget,
-      table: potTable({
+      table: tbl({
         pieces: [],
         fixtures: [
-          plaqueFixture('eq', 'Elemental analysis and molar masses', { x: 88, y: 18 }, [
+          plaqueFixture('eq', 'Elemental analysis and molar masses', { x: 43, y: 14 }, [
             'Sample: 32.0% $\\ce{Ca}$ (impurities have no $\\ce{Ca}$)',
             '$\\ce{Ca}$: $40.08\\text{ g/mol}$   ·   $\\ce{CaCO3}$: $100.09\\text{ g/mol}$',
             '1 mol $\\ce{CaCO3}$ contains 1 mol $\\ce{Ca}$'
-          ], { w: 72 }),
-          grainsFixture('grains', { x: 88, y: 46 })
+          ], { w: 78 }),
+          grainsFixture('grains', { x: 43, y: 42 }, { w: 78, h: 28 })
         ],
         zones: { slots: [] }
-      }),
+      }, 90, 58, { x: 87, y: 2.5 }),
       hints: [
         'Pretend you have 100.0 g of the limestone sample, so 32.0% calcium means 32.0 g of $\\ce{Ca}$.',
         'Convert 32.0 g of $\\ce{Ca}$ to moles using 40.08 g/mol — that equals the moles of pure $\\ce{CaCO3}$.',

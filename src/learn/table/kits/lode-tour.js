@@ -12,8 +12,8 @@ const FIXTURES = {
     text: f => (f.props?.mode === 'remove'
       ? (f.noRun ? 'Tap an orbital box to remove electrons until the ion reaches the target charge.' : 'Tap an orbital box to remove electrons, then press "Test Energy" to check.')
       : f.props?.mode === 'show'
-        ? 'Drop an element card on "Load an atom" to inspect its orbitals.'
-        : (f.noRun ? 'Tap an orbital box to add or remove electrons.' : 'Tap an orbital box to add or remove electrons, then press "Test Energy" to check.'))
+        ? 'Drop an element card on the square beside the ladder to see its orbitals.'
+        : (f.noRun ? 'Each arrow is one electron; two in one box point opposite ways. Tap a box to add or remove one.' : 'Each arrow is one electron; two in one box point opposite ways. Tap a box to add or remove one, then press "Test Energy".'))
   },
   'lode:iestrip': {
     title: 'Ionization strip', dials: false,
@@ -31,9 +31,9 @@ const FIXTURES = {
     text: f => {
       const m = f.props?.mode;
       if (m === 'bond') return 'Press "Bond" and watch the colored electrons, then pick which electrons formed the bond.';
-      if (m === 'ring6') return 'Press "Release", then drag the "Turn" dial to inspect the settled shape.';
+      if (m === 'ring6') return 'Press "Release" to watch the ligands push apart (arrows show the push), then drag the "Turn" dial to inspect the settled shape.';
       if (m === 'supply') return 'Press the "Add" button until no more ligands can bond.';
-      if (m === 'cycle') return 'Tap the dotted rings around the ion to switch ligands.';
+      if (m === 'cycle') return 'Tap an empty place around the ion to put a ligand there; tap it again to change which ligand it is.';
       if (f.props?.mark) return 'Drag each "Turn" dial to "Above", then tap models to select them.';
       return 'Drag the "Turn" dial to rotate the complex.';
     }
@@ -45,10 +45,10 @@ const FIXTURES = {
   'lode:spec': {
     title: 'Prism & strip', dials: false,
     text: f => (f.props?.ammonia
-      ? 'Drop the vial in Sample, press "Add Ammonia", then tap a color on the strip.'
+      ? 'Drop the vial in the holder, press "Add Ammonia", then tap a color on the strip.'
       : f.props?.tapBands
-        ? 'Drop the vial in Sample, then tap the dark absorbed color on the strip.'
-        : 'Drop a vial in Sample to see which colors it absorbs.')
+        ? 'Drop the vial in the holder, then tap the dark absorbed color on the strip.'
+        : 'Drop a vial in the holder to see which colors it absorbs.')
   },
   'lode:wheel': {
     title: 'Color wheel', dials: false,
@@ -65,22 +65,26 @@ const FIXTURES = {
     text: f => {
       const m = f.props?.mode;
       if (m === 'ruler') return 'Tap the color bar whose photon energy matches the dashed gap line.';
-      if (m === 'build') return 'Tap orbital boxes to place electrons, then press "Test Energy".';
-      if (m === 'fill') return 'Set the dials and press "Fill Lowest" to see how the d electrons arrange themselves.';
-      if (m === 'vial') return 'Drop a vial in Sample and press "Shine Light" to see if an electron can jump the gap.';
+      if (m === 'build') return 'Each arrow is one electron. Tap orbital boxes to place electrons, then press "Test Energy".';
+      if (m === 'fill') {
+        if (f.props?.fromSlot) return 'Put a vial on the magnet balance, then press "Fill Lowest" to see how its ion\'s d electrons arrange themselves.';
+        const set = [f.props?.countDial ? 'set the number of d electrons' : '', f.props?.gapDial ? 'pick a gap' : ''].filter(Boolean).join(' and ');
+        return `${set ? `${set[0].toUpperCase()}${set.slice(1)}, then press` : 'Press'} "Fill Lowest" to see how the d electrons arrange themselves.`;
+      }
+      if (m === 'vial') return 'Drop a vial in the holder and press "Shine Light" to see if an electron can jump the gap.';
       return 'Inspect the split d orbitals.';
     }
   },
   'lode:lodelead': null,
   'lode:magnet': {
     title: 'Magnet balance', dials: false,
-    text: 'Drag a vial into Sample and press "Switch On" to measure its magnetic pull.'
+    text: 'Drag a vial into the holder between the poles and press "Switch On" to measure its pull.'
   }
 };
 
 const PIECES = {
-  'lode:vial': ['Sample vials', 'Drag a vial into a Sample slot to test it.'],
-  'lode:elem': ['Element cards', 'Drag a card onto "Load an atom" to inspect it.']
+  'lode:vial': ['Sample vials', 'Drag a vial into a holder to test it.'],
+  'lode:elem': ['Element cards', 'Drag a card onto the square beside the ladder to see its electrons.']
 };
 
 addTourText(FIXTURES, PIECES);

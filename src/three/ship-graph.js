@@ -234,6 +234,6 @@ export const SHIP_GRAPH = {
     '#/inventory': 'cargo',
     '#/casefile': 'comms',
     '#/settings': 'cockpit',
-    '#/quest': 'airlock'
+    '#/contracts': 'airlock'
   }
 };

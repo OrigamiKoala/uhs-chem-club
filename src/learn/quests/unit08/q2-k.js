@@ -72,23 +72,22 @@ const levelPans = Ks => Ks.map(K => ({ start: { R: 1 }, K }));
 
 /* ---------------------------------------------------------------- shared pieces of a stage */
 
-const X_TILES = 137;
-const tileAt = i => ({ x: X_TILES, y: 9 + i * 13.5 });
-const TABLE_H = 72;
-const PANS_AT = { x: 62, y: 25.5 };
-const RIG_AT = { x: 62, y: 64 };
-/** The ratio-board stages: the vessels carry their two rates, so the board stands lower. */
-const RIG_TABLE_H = 80;
+const X_TILES = 129;
+const tileAt = i => ({ x: X_TILES, y: 10 + i * 14 });
+const PANS_AT = { x: 61, y: 22 };
+const RIG_AT = { x: 61, y: 59 };
+/** The ratio-board stages: the vessels sit directly over the ratio board, tiles in one right column. */
+const RIG_TABLE = { w: 138, h: 76 };
 
 /** The vessels, the ratio board and its concentration cards. */
-function rigTable(system, pans, tiles, { top = 1, bottom = 1, more = [], h = RIG_TABLE_H } = {}) {
+function rigTable(system, pans, tiles, { top = 1, bottom = 1, more = [], w = RIG_TABLE.w, h = RIG_TABLE.h } = {}) {
   const rig = rigParts('rig', RIG_AT, { vsl: 'pans', top, bottom });
   const vessel = vesselFixture('pans', PANS_AT, { system, pans, rates: false });
   return pansTable({
     pieces: tiles.map(([sp, p], i) => tile(`t-${sp}${p}`, system, sp, p, tileAt(i))),
     fixtures: [vessel, rig.fixture, ...more],
     zones: { slots: rig.slots }
-  }, { h });
+  }, { w, h });
 }
 
 /** What the ratio board reads on the three vessels, as a sentence. */
@@ -122,17 +121,17 @@ export const STAGES = [
     widget,
     table: pansTable({
       pieces: [
-        tag('st1', 'Vessel 1: only butane', { x: 30, y: 12 }),
-        tag('st2', 'Vessel 2: only isobutane', { x: 76, y: 12 }),
-        tag('st3', 'Vessel 3: equal butane & isobutane', { x: 122, y: 12 }),
-        note('equal', GUESS.equal, { x: 30, y: 36 }),
-        note('same', GUESS.same, { x: 78, y: 36 }),
-        note('diff', GUESS.diff, { x: 30, y: 58 }),
-        note('gone', GUESS.gone, { x: 78, y: 58 })
+        tag('st1', 'Vessel 1: only butane', { x: 24, y: 8 }),
+        tag('st2', 'Vessel 2: only isobutane', { x: 71, y: 8 }),
+        tag('st3', 'Vessel 3: equal mix', { x: 118, y: 8 }),
+        note('equal', GUESS.equal, { x: 24, y: 62 }),
+        note('same', GUESS.same, { x: 70, y: 62 }),
+        note('diff', GUESS.diff, { x: 24, y: 78 }),
+        note('gone', GUESS.gone, { x: 70, y: 78 })
       ],
-      fixtures: [clipFixture('clip', { x: 126, y: 30 }, 'react', { title: 'A reaction starting', kf: 0.12, kr: 0.03, seed: 9, span: 36, h: 22, w: 40 })],
-      zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 126, y: 57 }, size: { w: 46, h: 16 } }] }
-    }, { h: TABLE_H }),
+      fixtures: [clipFixture('clip', { x: 71, y: 34 }, 'react', { title: 'A reaction starting', kf: 0.12, kr: 0.03, seed: 9, span: 36, h: 34, w: 96 })],
+      zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 118, y: 70 }, size: { w: 44, h: 16 } }] }
+    }, { w: 142, h: 88 }),
     hints: [
       'Read the starting-amount cards for all three vessels.',
       'Compare how each vessel starts and picture where its amounts might level off.',
@@ -254,8 +253,8 @@ export const STAGES = [
     widget,
     entry: { id: 'k', label: '$K$', unit: '' },
     table: pansTable({
-      fixtures: [vesselFixture('pans', { x: 38, y: 22 }, { system: 'n2o4', pans: NO_PAN, settled: true, w: 70, titles: ['The vessel at equilibrium'] })]
-    }, { h: 46 }),
+      fixtures: [vesselFixture('pans', { x: 47, y: 26 }, { system: 'n2o4', pans: NO_PAN, settled: true, w: 88, h: 46, titles: ['Equilibrium'] })]
+    }, { w: 94, h: 54 }),
     hints: [
       'Read the pressure of $\\ce{NO2}$ and $\\ce{N2O4}$ from the bars and check the equation beside them.',
       'Divide the product pressure by the reactant pressure raised to its coefficient.',
@@ -299,10 +298,10 @@ export const STAGES = [
     widget,
     table: pansTable({
       fixtures: [
-        pickColumns(vesselFixture('pans', PANS_AT, { system: 'rp', pans: levelPans(K_BIG), lw: 12, legend: false, rates: false })),
-        choiceFixture('pick', 'Nearly all product', { x: 62, y: 58 }, { options: ['Vessel 1', 'Vessel 2', 'Vessel 3', 'Vessel 4', ' '], start: 5, w: 60 })
+        pickColumns(vesselFixture('pans', { x: 66, y: 27 }, { system: 'rp', pans: levelPans(K_BIG), lw: 12, legend: false, rates: false, w: 126, h: 48 })),
+        choiceFixture('pick', 'Nearly all product', { x: 66, y: 64 }, { options: ['Vessel 1', 'Vessel 2', 'Vessel 3', 'Vessel 4', ' '], start: 5, w: 72 })
       ]
-    }, { h: 68 }),
+    }, { w: 132, h: 74 }),
     hints: [
       'Look at the Reactant and Product bars in all four vessels at equilibrium.',
       'Compare how much Reactant is left in each vessel at equilibrium.',
@@ -332,10 +331,10 @@ export const STAGES = [
     widget,
     table: pansTable({
       fixtures: [
-        pickColumns(vesselFixture('pans', PANS_AT, { system: 'rp', pans: levelPans(K_SMALL), lw: 12, legend: false, showK: true, noRun: true, rates: false })),
-        choiceFixture('pick', 'Makes the least Product', { x: 62, y: 58 }, { options: ['Vessel 1', 'Vessel 2', 'Vessel 3', 'Vessel 4', ' '], start: 5, w: 60 })
+        pickColumns(vesselFixture('pans', { x: 66, y: 27 }, { system: 'rp', pans: levelPans(K_SMALL), lw: 12, legend: false, showK: true, noRun: true, rates: false, w: 126, h: 48 })),
+        choiceFixture('pick', 'Makes the least Product', { x: 66, y: 64 }, { options: ['Vessel 1', 'Vessel 2', 'Vessel 3', 'Vessel 4', ' '], start: 5, w: 72 })
       ]
-    }, { h: 68 }),
+    }, { w: 132, h: 74 }),
     hints: [
       'Look at the $K$ value printed on each of the four vessels.',
       'Find the $K$ that is smallest compared with 1.',

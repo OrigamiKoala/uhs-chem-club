@@ -1,0 +1,450 @@
+{
+  "world": "unit13",
+  "end": [],
+  "bench": {
+    "q1-chains": {
+      "problems": [
+        {
+          "id": "q1-chains#b1",
+          "quest": "q1-chains",
+          "question": "An alkane chain has eight carbons and single bonds only. How many hydrogen atoms does it hold?",
+          "options": [
+            {
+              "id": "a",
+              "label": "18"
+            },
+            {
+              "id": "b",
+              "label": "16"
+            },
+            {
+              "id": "c",
+              "label": "32"
+            },
+            {
+              "id": "d",
+              "label": "17"
+            }
+          ],
+          "answer": "a",
+          "explanation": "Two hydrogens for each of the eight carbons is 16, plus one extra at each end: 16 + 2 = 18, giving $\\ce{C8H18}$."
+        },
+        {
+          "id": "q1-chains#b2",
+          "quest": "q1-chains",
+          "question": "A skeletal formula is an unbranched zigzag line with four corners and two ends. Which molecule is it?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Hexane"
+            },
+            {
+              "id": "b",
+              "label": "Butane"
+            },
+            {
+              "id": "c",
+              "label": "Pentane"
+            },
+            {
+              "id": "d",
+              "label": "Cyclohexane"
+            }
+          ],
+          "answer": "a",
+          "explanation": "Every corner and end represents one carbon, so four corners and two ends make six carbons in one straight chain: hexane."
+        }
+      ],
+      "worked": {
+        "id": "q1-chains#w",
+        "quest": "q1-chains",
+        "title": "Hydrogens on a long chain",
+        "setup": "A wax molecule is a single-bond alkane chain of 25 carbons. Find how many hydrogen atoms it holds.",
+        "steps": [
+          {
+            "say": "How many hydrogens do the 25 carbons hold at two each?",
+            "kind": "number",
+            "answer": 50,
+            "unit": "",
+            "calc": "2 * 25",
+            "hint": "Every carbon in the chain holds at least two hydrogens.",
+            "explain": "$2 \\times 25$ = 50."
+          },
+          {
+            "say": "How many extra hydrogens do the two end carbons hold combined?",
+            "kind": "number",
+            "answer": 2,
+            "unit": "",
+            "calc": "1 + 1",
+            "hint": "Each end carbon is only bonded to one other carbon.",
+            "explain": "Each end carbon holds one extra hydrogen: 1 + 1 = 2."
+          },
+          {
+            "say": "How many hydrogen atoms does the chain hold in total?",
+            "kind": "number",
+            "answer": 52,
+            "unit": "",
+            "calc": "2 * 25 + 2",
+            "hint": "Add the two counts together.",
+            "explain": "50 + 2 = 52, so the wax is $\\ce{C25H52}$."
+          },
+          {
+            "say": "If those same 25 carbons close into a single ring, how many hydrogens do they hold?",
+            "kind": "number",
+            "answer": 50,
+            "unit": "",
+            "calc": "2 * 25 + 2 - 2",
+            "hint": "Closing a ring forms one new carbon–carbon bond, costing each end carbon one hydrogen.",
+            "explain": "52 − 2 = 50."
+          }
+        ],
+        "finish": "An alkane chain of n carbons holds 2n + 2 hydrogens, and closing it into a ring removes two."
+      }
+    },
+    "q2-unsat": {
+      "problems": [
+        {
+          "id": "q2-unsat#b1",
+          "quest": "q2-unsat",
+          "question": "A four-carbon chain has one carbon–carbon double bond and no ring. How many hydrogen atoms does it hold?",
+          "options": [
+            {
+              "id": "a",
+              "label": "8"
+            },
+            {
+              "id": "b",
+              "label": "10"
+            },
+            {
+              "id": "c",
+              "label": "6"
+            },
+            {
+              "id": "d",
+              "label": "12"
+            }
+          ],
+          "answer": "a",
+          "explanation": "A four-carbon alkane holds $2 \\times 4$ + 2 = 10 hydrogens. Adding one double bond uses an extra bond on each of two carbons, removing two hydrogens: 8."
+        },
+        {
+          "id": "q2-unsat#b2",
+          "quest": "q2-unsat",
+          "question": "Hydrogen chloride (H–Cl) adds to ethene. Which electron pair moves first, and where does it go?",
+          "options": [
+            {
+              "id": "a",
+              "label": "The double bond's second pair moves to the hydrogen of H–Cl"
+            },
+            {
+              "id": "b",
+              "label": "The double bond's second pair moves to the chlorine"
+            },
+            {
+              "id": "c",
+              "label": "A lone pair on chlorine moves to a carbon of ethene"
+            },
+            {
+              "id": "d",
+              "label": "A C–H bond pair moves to the hydrogen of H–Cl"
+            }
+          ],
+          "answer": "a",
+          "explanation": "Chlorine pulls the H–Cl electrons toward itself, leaving hydrogen electron-poor. Ethene's exposed second pair is electron-rich and moves to that hydrogen."
+        }
+      ]
+    },
+    "q3-isomers": {
+      "problems": [
+        {
+          "id": "q3-isomers#b1",
+          "quest": "q3-isomers",
+          "question": "Hexane ($\\ce{C6H14}$) and 2-methylpentane ($\\ce{C6H14}$) are structural isomers. Which one boils at a higher temperature?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Hexane"
+            },
+            {
+              "id": "b",
+              "label": "2-Methylpentane"
+            },
+            {
+              "id": "c",
+              "label": "They boil at the same temperature"
+            }
+          ],
+          "answer": "a",
+          "explanation": "Unbranched hexane chains touch neighbors over more surface area, creating stronger attractions that take more heat to break. Hexane boils at $68.7^\\circ\\text{C}$, while 2-methylpentane boils at $60.3^\\circ\\text{C}$."
+        },
+        {
+          "id": "q3-isomers#b2",
+          "quest": "q3-isomers",
+          "question": "Which of these molecules is chiral?",
+          "options": [
+            {
+              "id": "a",
+              "label": "2-Bromobutane, $\\ce{CH3}$–CHBr–$\\ce{CH2}$–$\\ce{CH3}$"
+            },
+            {
+              "id": "b",
+              "label": "2-Bromopropane, $\\ce{CH3}$–CHBr–$\\ce{CH3}$"
+            },
+            {
+              "id": "c",
+              "label": "Bromomethane, $\\ce{CH3Br}$"
+            },
+            {
+              "id": "d",
+              "label": "1,1-Dibromoethane, $\\ce{CH3}$–$\\ce{CHBr2}$"
+            }
+          ],
+          "answer": "a",
+          "explanation": "Carbon 2 of 2-bromobutane holds four different groups (H, Br, $\\ce{CH3}$, and $\\ce{CH2CH3}$), so its mirror image cannot be rotated to match it. Every other choice has at least two identical groups on that carbon."
+        }
+      ]
+    },
+    "q4-groups": {
+      "problems": [
+        {
+          "id": "q4-groups#b1",
+          "quest": "q4-groups",
+          "question": "Propan-1-ol ($\\ce{CH3CH2CH2OH}$) and methoxyethane ($\\ce{CH3OCH2CH3}$) share the same formula. Which boils higher, and why?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Propan-1-ol, because its –OH forms hydrogen bonds with neighboring molecules"
+            },
+            {
+              "id": "b",
+              "label": "Methoxyethane, because its oxygen sits in the middle of the chain"
+            },
+            {
+              "id": "c",
+              "label": "They boil at the same temperature because they have the same formula"
+            },
+            {
+              "id": "d",
+              "label": "Propan-1-ol, because it is heavier"
+            }
+          ],
+          "answer": "a",
+          "explanation": "Only propan-1-ol has a hydrogen bonded to oxygen, allowing strong hydrogen bonds between molecules. It boils at $97^\\circ\\text{C}$ compared with $7^\\circ\\text{C}$ for methoxyethane, even though both have the same mass."
+        },
+        {
+          "id": "q4-groups#b2",
+          "quest": "q4-groups",
+          "question": "Methanoic acid (HCOOH) is dissolved in water. Which hydrogen leaves as a proton?",
+          "options": [
+            {
+              "id": "a",
+              "label": "The hydrogen bonded to oxygen"
+            },
+            {
+              "id": "b",
+              "label": "The hydrogen bonded to carbon"
+            },
+            {
+              "id": "c",
+              "label": "Neither, because –OH makes water basic"
+            }
+          ],
+          "answer": "a",
+          "explanation": "Oxygen pulls the O–H electrons tightly, and the negative charge left on –$\\ce{COO-}$ is shared evenly across both oxygens, so that proton leaves easily. The C–H bond is shared nearly evenly and stays intact."
+        }
+      ]
+    },
+    "q5-reactions": {
+      "problems": [
+        {
+          "id": "q5-reactions#b1",
+          "quest": "q5-reactions",
+          "question": "A hydroxide ion meets chloromethane ($\\ce{CH3Cl}$). Which atom does hydroxide's spare electron pair move to?",
+          "options": [
+            {
+              "id": "a",
+              "label": "The carbon"
+            },
+            {
+              "id": "b",
+              "label": "The chlorine"
+            },
+            {
+              "id": "c",
+              "label": "A hydrogen"
+            }
+          ],
+          "answer": "a",
+          "explanation": "Chlorine pulls the C–Cl electrons away from carbon, leaving carbon electron-poor. Hydroxide's pair moves to carbon while chlorine leaves with the C–Cl pair as $\\ce{Cl-}$, completing a substitution."
+        },
+        {
+          "id": "q5-reactions#b2",
+          "quest": "q5-reactions",
+          "question": "Methanol and ethanoic acid react and release water. What kind of reaction is this, and what product forms?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Condensation, forming an ester"
+            },
+            {
+              "id": "b",
+              "label": "Addition, forming an alkene"
+            },
+            {
+              "id": "c",
+              "label": "Hydrolysis, forming an alcohol"
+            },
+            {
+              "id": "d",
+              "label": "Substitution, forming a carboxylic acid"
+            }
+          ],
+          "answer": "a",
+          "explanation": "The two molecules join through a new C–O bond while releasing water, making it a condensation reaction. The product (methyl ethanoate) is an ester."
+        }
+      ]
+    },
+    "q6-polymers": {
+      "problems": [
+        {
+          "id": "q6-polymers#b1",
+          "quest": "q6-polymers",
+          "question": "Poly(propene) is made from propene ($\\ce{CH2}$=CH–$\\ce{CH3}$). What does each repeating unit in the polymer chain look like?",
+          "options": [
+            {
+              "id": "a",
+              "label": "–$\\ce{CH2}$–$\\ce{CH(CH3)}$–, connected by single bonds"
+            },
+            {
+              "id": "b",
+              "label": "–CH=$\\ce{C(CH3)}$–, keeping its double bond"
+            },
+            {
+              "id": "c",
+              "label": "–$\\ce{CH2}$–$\\ce{CH2}$–$\\ce{CH2}$–"
+            }
+          ],
+          "answer": "a",
+          "explanation": "Each double bond's second pair opens to bond with the next monomer, turning every double bond into single bonds: –$\\ce{CH2}$–$\\ce{CH(CH3)}$–, with nothing left over."
+        },
+        {
+          "id": "q6-polymers#b2",
+          "quest": "q6-polymers",
+          "question": "A protein chain is built from 120 amino acids linked end to end. How many water molecules were released as it formed?",
+          "options": [
+            {
+              "id": "a",
+              "label": "119"
+            },
+            {
+              "id": "b",
+              "label": "120"
+            },
+            {
+              "id": "c",
+              "label": "60"
+            },
+            {
+              "id": "d",
+              "label": "240"
+            }
+          ],
+          "answer": "a",
+          "explanation": "Each amide link releases one water molecule, and 120 amino acids in a row are connected by 119 links."
+        }
+      ],
+      "worked": {
+        "id": "q6-polymers#w",
+        "quest": "q6-polymers",
+        "title": "Water from a condensation chain",
+        "setup": "A nylon chain is built from 800 two-ended monomers linked end to end. Find how many water molecules were released, and how many links hydrolysis must break to separate every monomer.",
+        "steps": [
+          {
+            "say": "How many links connect 800 monomers in a row?",
+            "kind": "number",
+            "answer": 799,
+            "unit": "",
+            "calc": "800 - 1",
+            "hint": "A chain always has one fewer link than monomers.",
+            "explain": "800 − 1 = 799 links."
+          },
+          {
+            "say": "How many water molecules were released?",
+            "kind": "number",
+            "answer": 799,
+            "unit": "",
+            "calc": "800 - 1",
+            "hint": "Each link releases one water molecule.",
+            "explain": "One per link: 799."
+          },
+          {
+            "say": "How many water molecules must hydrolysis add back to separate all 800 monomers?",
+            "kind": "number",
+            "answer": 799,
+            "unit": "",
+            "calc": "800 - 1",
+            "hint": "Hydrolysis adds one water molecule back across every link it breaks.",
+            "explain": "All 799 links must be broken, taking 799 waters."
+          },
+          {
+            "say": "If the chain had 1600 monomers instead, how many water molecules would it release?",
+            "kind": "number",
+            "answer": 1599,
+            "unit": "",
+            "calc": "1600 - 1",
+            "hint": "Count the links between 1600 monomers.",
+            "explain": "1600 − 1 = 1599 links and 1599 water molecules."
+          }
+        ],
+        "finish": "A condensation polymer of n monomers has n − 1 links and releases n − 1 water molecules."
+      }
+    },
+    "boss-carapace": {
+      "problems": [
+        {
+          "id": "boss-carapace#b1",
+          "quest": "boss-carapace",
+          "question": "Nylon is held together by amide links formed when water left. Which reagent breaks nylon back into monomers?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Hydroxide ions in water, which add water back across each link"
+            },
+            {
+              "id": "b",
+              "label": "Bromine water, which adds across double bonds"
+            },
+            {
+              "id": "c",
+              "label": "Hydrogen gas, which adds across double bonds"
+            }
+          ],
+          "answer": "a",
+          "explanation": "Amide links are built by condensation (losing water), so hydrolysis reverses them: hydroxide moves to the C=O carbon and breaks the C–N bond. Nylon has no carbon–carbon double bonds for bromine or hydrogen to react with."
+        },
+        {
+          "id": "boss-carapace#b2",
+          "quest": "boss-carapace",
+          "question": "A hydrocarbon has the formula $\\ce{C6H12}$ and leaves bromine water orange. What is it?",
+          "options": [
+            {
+              "id": "a",
+              "label": "A six-carbon ring, cyclohexane"
+            },
+            {
+              "id": "b",
+              "label": "An alkene with one double bond"
+            },
+            {
+              "id": "c",
+              "label": "A six-carbon alkane chain"
+            }
+          ],
+          "answer": "a",
+          "explanation": "$\\ce{C6H12}$ has two fewer hydrogens than hexane ($\\ce{C6H14}$), so it must have either a ring or a double bond. Because it left bromine water orange, it has no double bond, so it must be a ring."
+        }
+      ]
+    }
+  }
+}

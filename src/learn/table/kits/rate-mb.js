@@ -6,6 +6,7 @@
 import { PLATE_COLORS } from '../../engine/plates.js';
 import { planMB, mbQuantiles } from '../../engine/ratedata.js';
 import { registerFixture, shapesOff } from './rate-registry.js';
+import { printsTitle } from '../layout.js';
 import { say, frameOf } from './matter-draw.js';
 
 const DIM = PLATE_COLORS.dim;
@@ -58,7 +59,7 @@ function paintMB(ctx, f, state, b) {
   const warmer = T > T0;
   const mb = planMB({ T, Ea: p.Ea, eMax: p.eMax, nBins: 36 });
 
-  say(ctx, p.title, F.x(2), F.y(2.6), F.size(2.1, 5.6), { color: TEXT, weight: 700, maxW: F.len(f.size.w * 0.5) });
+  if (printsTitle(f, { own: true })) say(ctx, p.title, F.x(2), F.y(2.6), F.size(2.1, 5.6), { color: TEXT, weight: 700, maxW: F.len(f.size.w * 0.5) });
   say(ctx, `Past $E_a$: ${mb.percentAbove.toFixed(2)}%`, F.x(f.size.w - 2), F.y(2.6), F.size(2.3, 6.0), { align: 'right', color: AMBER, weight: 700 });
 
   // Below the dial, with room for the particle box's glass to stand up at 3D On without reaching the dial's words.

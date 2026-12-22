@@ -1,0 +1,7 @@
+  { unit: 'unit13', quest: 'q3-isomers', stage: 3, fixture: 'rig', script: [{ place: { piece: 'c-dmp', to: 'slot:rig.holder' } }], turn: [{ place: { piece: 'c-dmp', to: 'rail:0' } }, { place: { piece: 'c-pent', to: 'slot:rig.holder' } }, { run: 'rig' }] },
+  // Thornmere "why" pass (2026-12-10): the twist and mirror models standing up in space, the hydrogen bond's bare hydrogen and lone pair
+  // (`docs/teaching-pass/thornmere-why-audit.md`). The board's electrons and the pH window's shared pair are notation on live screens.
+  { unit: 'unit13', quest: 'q3-isomers', stage: 4, fixture: 'rig', script: [{ place: { piece: 'c-12', to: 'slot:rig.holder' } }, { run: 'rig' }], turn: [{ place: { piece: 'c-12', to: 'rail:0' } }, { place: { piece: 'c-ane', to: 'slot:rig.holder' } }, { run: 'rig' }] },
+  { unit: 'unit13', quest: 'q3-isomers', stage: 6, fixture: 'mirror', script: [], turn: [{ run: 'mirror' }] },
+  { unit: 'unit13', quest: 'q3-isomers', stage: 7, fixture: 'mirror', script: [{ place: { piece: 'c-cle', to: 'slot:mirror.holder' } }], turn: [{ run: 'mirror' }] },
+  { unit: 'unit13', quest: 'q4-groups', stage: 1, fixture: 'rig', script: [{ place: { piece: 'c-eth', to: 'slot:rig.holder' } }], turn: [{ place: { piece: 'c-eth', to: 'rail:0' } }, { place: { piece: 'c-mom', to: 'slot:rig.holder' } }] },

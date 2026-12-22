@@ -38,20 +38,17 @@ import './ph-strip.js';
 import './ph-solid.js';
 import './ph-transfer.js';
 import './ph-pairs.js';
-import './ph-hydro.js';
 import './ph-meet.js';
-import './ph-react.js';
 import './ph-titr.js';
-import './ph-ind.js';
 
 export const PH_KIT_ID = 'ph';
 export const PH_BOUNDS = HEAT_BOUNDS;
 
-function run(state, fid) {
+function run(state, fid, arg) {
   const f = state.fixtures[fid];
   if (!f || f.noRun) return null;
   const h = fixtureHandler(f.kind);
-  if (h?.run) return h.run(state, fid);
+  if (h?.run) return h.run(state, fid, arg);
   return HEAT_KIT.run(state, fid);
 }
 
@@ -90,7 +87,7 @@ const piece3d = (p, state, c) => {
  * In a flask the spheres are the molecules and ions its legend names. Left as spheres over the plate: the instruments whose spheres are the
  * atoms of one drawn molecule (pour, transfer) or marks on a strip, burette or rig.
  */
-const GLASS_KINDS = new Set(['phflask', 'phmix', 'phneut', 'phrace', 'phscale', 'phsolid', 'phpairs', 'phhydro', 'phmeet', 'phreact', 'phtitr', 'phind']);
+const GLASS_KINDS = new Set(['phflask', 'phrace', 'phscale', 'phpairs', 'phmeet']);
 
 /** The species each ink of a flask's window stands for, from its own legend (`windowSpecies`). */
 function inkSpecies(f) {
@@ -103,17 +100,34 @@ function inkSpecies(f) {
   return d => { const n = map.get(String(d.color).toLowerCase()); return n ? speciesKey(n) : null; };
 }
 
+const DENSE_GLASS = new Set(['phflask', 'phscale']);
 const glassDress = h => drivenDress({
   windows: (f, state, found) => {
     const species = inkSpecies(f);
-    return found.map(w => ({ ...w, view: 'top', shape: 'tank', height: Math.min(w.h * 0.28, 4.4), liquid: { level: 0.94 }, species, spin: () => 0.5, atomLabels: true, ...(h.glass?.(f) || {}) }));
+    const dense = DENSE_GLASS.has(f.kind);
+    return found.map(w => ({
+      ...w,
+      view: 'top',
+      shape: 'tank',
+      // A low tank: a tall one hides the name and strength printed behind its far wall.
+      height: Math.min(w.h * 0.38, dense ? 2.8 : 6.2),
+      liquid: { level: 0.90, tint: '#9cb6c8' },
+      species,
+      spin: () => 0.5,
+      showLabels: true,
+      atomLabels: true,
+      molScale: dense ? 4.2 : 1.55,
+      ...(dense ? { maxDots: 28, dotScale: 1.55 } : {}),
+      ...(h.glass?.(f) || {})
+    }));
   },
   rest: (f, state, c, outside) => bodiesDress(f, state, c, paintHandler(h, '3d'), outside)
 });
 
 const dress3d = (f, state, c) => {
   const h = fixtureHandler(f.kind);
-  if (GLASS_KINDS.has(f.kind) && hasBodies(h, f)) return glassDress(h)(f, state, c);
+  // A fixture may draw some of its windows as atoms over the plate instead of molecules in glass (`noGlass`).
+  if (GLASS_KINDS.has(f.kind) && hasBodies(h, f) && !h.noGlass?.(f)) return glassDress(h)(f, state, c);
   const base = h?.dress3d ? h.dress3d(f, state, c) : HEAT_KIT.dress3d(f, state, c);
   if (!hasBodies(h, f)) return base;
   const bodies = bodiesDress(f, state, c, paintHandler(h, '3d'));
@@ -166,7 +180,7 @@ export * from './heat.js';
 export * from './ph-read.js';
 export { flaskFixture, meterPiece } from './ph-flask.js';
 export { rigParts, tile } from './ph-rig.js';
-export { buretteFixture, buretteRead, POUR_LABELS } from './ph-burette.js';
+export { buretteFixture, buretteRead } from './ph-burette.js';
 export { curveFixture, curveRows } from './ph-curve.js';
 export { scaleFlask, scaleMeter, scaleWindow, scaleRead, scaleMeterRead, strengthText } from './ph-scale.js';
 export { pourFixture, pourRead, sceneNames, formulaChip } from './ph-pour.js';
@@ -175,10 +189,7 @@ export { neutParts } from './ph-mix.js';
 export { mixFixture, mixRead, U as MIX_UNIT } from './ph-buffer.js';
 export { stripFixture, stripRead } from './ph-strip.js';
 export { transferParts, transferRead, takeSlot } from './ph-transfer.js';
-export { solidFixture, solidRead, solidAfter, saturatedSpheres } from './ph-solid.js';
+export { solidFixture, solidRead, solidAfter } from './ph-solid.js';
 export { pairsFixture, swapScene, countRead } from './ph-pairs.js';
-export { hydroFixture, hydroScene, hydroRarity } from './ph-hydro.js';
 export { meetFixture, meetStart, meetStep, meetTally, MEET } from './ph-meet.js';
-export { reactFixture, reactCounts } from './ph-react.js';
 export { titrFixture, titrCounts } from './ph-titr.js';
-export { indFixture, indRead } from './ph-ind.js';

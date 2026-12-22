@@ -33,7 +33,7 @@ const KINDS = await imp('src/learn/table/kits/pot-kinds.js');
 const ION = await imp('src/learn/table/kits/pot-ionic.js');
 const TIT = await imp('src/learn/table/kits/pot-titrate.js');
 const GAS = await imp('src/learn/table/kits/pot-gaslens.js');
-const { flaskAt, acidMoles } = await imp('src/learn/engine/reactdata-titrate.js');
+const { flaskAt } = await imp('src/learn/engine/reactdata-titrate.js');
 const { oxNumbers } = await imp('src/learn/engine/reactdata-kinds.js');
 const { VALENCE } = await imp('src/learn/engine/lewis.js');
 
@@ -122,35 +122,21 @@ const settle = (before, after) => regroupScene(mols(before), mols(after), SETTLE
 {
   const mod = await imp('src/learn/quests/unit09/q9-titrate.js');
   const bad = []; let presses = 0;
-  mod.STAGES.forEach(st => {
+  mod.STAGES.forEach((st, i) => {
     for (const f of Object.values(st.table?.fixtures || {})) {
       if (f.kind !== 'titrator' || !f.props.window || f.props.mode === 'perm') continue;
-      const p = f.props; let v = 0;
-      if (p.amounts === false) {
-        // A close-up: H⁺ in view exactly while acid is left, OH⁻ in view exactly once base is left over, whatever the presses.
-        const rows = [];
-        for (const step of [10, 5, 5, 2, 1, 0.5, 0.5, 0.5, 5, 10]) {
-          if (v + step > 50) break;
-          v += step; rows.push({ x: v });
-          const c = TIT.closeUp(p, rows); const fl = flaskAt(p.sys, v);
-          if ((c.rest.h > 0) !== (fl.acidLeft > 1e-12) || (c.rest.o > 0) !== (fl.baseLeft > 1e-12) || c.hA < 0) bad.push(`${st.id} close-up at ${v} mL: ${c.rest.h} H⁺ and ${c.rest.o} OH⁻ in view`);
-          presses++;
-        }
-        continue;
+      let was = { reacted: 0, spare: 0 };
+      for (let n = 1; n <= 100; n += 3) {
+        const t = mod.stateFor(i, Array.from({ length: n }, () => ({ run: f.id }))).table;
+        const w = TIT.titratorWindow(t, t.fixtures[f.id]); const fl = flaskAt(f.props.sys, TIT.titratorRead(t, f.id).vMl);
+        // H⁺ in view exactly while acid is left, OH⁻ over exactly once base is, and neither count ever goes back.
+        if ((w.reacted < f.props.places) !== (fl.acidLeft > 1e-9) || (w.spare > 0) !== (fl.baseLeft > 1e-9)) bad.push(`${st.id} after ${n} presses: ${w.reacted} of ${f.props.places} used up, ${w.spare} OH⁻ over`);
+        if (w.reacted < was.reacted || w.spare < was.spare) bad.push(`${st.id} after ${n} presses: a count went back`);
+        was = w; presses++;
       }
-      for (const step of [5, 5, 2, 1, 0.5, 0.5, 10, 5, 10]) {
-        const a = flaskAt(p.sys, v); const b = flaskAt(p.sys, v + step);
-        const met = TIT.pieces(b.acidLeft / p.unit, a.acidLeft / p.unit).reduce((s, q) => s + q.b - q.a, 0);
-        const spare = TIT.pieces(a.baseLeft / p.unit, b.baseLeft / p.unit).reduce((s, q) => s + q.b - q.a, 0);
-        const dripped = (p.sys.base.M * (p.sys.base.nOH || 1) * step) / 1000 / p.unit;
-        if (Math.abs(met + spare - dripped) > 1e-6) bad.push(`${st.id} at ${v + step} mL: ${met.toFixed(3)} met + ${spare.toFixed(3)} left ≠ ${dripped.toFixed(3)} dripped`);
-        presses++; v += step;
-        if (v + 10 > 50) break;
-      }
-      if (p.sys.acid.nH === 2 && Math.abs(acidMoles(p.sys) / p.unit / 2 - Math.round(acidMoles(p.sys) / p.unit / 2)) > 1e-6) bad.push(`${st.id}: an odd number of H⁺ circles for an acid that gives two`);
     }
   });
-  check(!bad.length && presses > 0, `${presses} presses: every OH⁻ circle that drips in meets an H⁺ circle or stays, and nothing else changes`, bad.join('; '));
+  check(!bad.length && presses > 0, `${presses} titration windows show H⁺ while acid is left and OH⁻ once base is left over`, bad.join('; '));
 }
 
 /* ------------------------------------------------ the gas cylinders */

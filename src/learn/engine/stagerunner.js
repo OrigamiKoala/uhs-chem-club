@@ -148,6 +148,8 @@ export function createRunner(container, ctx, cfg) {
   let cleared = ctx.isComplete ? STAGES.length : ctx.stagesCleared;
   let state = null;
   let busy = false;
+  // Set once this visit's answer is accepted: the choice bar then stops taking picks, so the marked answer stays the one graded.
+  let answered = false;
   let disposed = false;
   let dialTeardowns = [];
   let railTeardown = null;
@@ -184,6 +186,7 @@ export function createRunner(container, ctx, cfg) {
 
   function loadStage(i) {
     index = i;
+    answered = false;
     ctx.onStageChange?.(i);
     history = [];
     holdBase = null;
@@ -270,6 +273,7 @@ export function createRunner(container, ctx, cfg) {
       return;
     }
     frame.clearBanner();
+    answered = true;
     if (index + 1 > cleared) {
       cleared = index + 1;
       ctx.reportStage(index);
@@ -600,6 +604,7 @@ export function createRunner(container, ctx, cfg) {
   function showChoice() {
     const c = STAGES[index]?.widget?.type === 'table' ? choiceOf(state?.table) : null;
     frame.setChoice?.(c, id => {
+      if (answered) return;
       const action = state?.table && pickAction(state.table, id);
       if (action) { runner.clack(); act(action); }
     });
@@ -684,6 +689,7 @@ export function createRunner(container, ctx, cfg) {
     frame.setTableMode(false);
     cfg.onDispose?.();
     frame.dispose();
+    if (typeof window !== 'undefined' && window.__lqRunner?.frame === frame) delete window.__lqRunner;
   }
 
   globalThis.__LQ_TEST__?.runner?.(runner);
@@ -696,7 +702,20 @@ export function createRunner(container, ctx, cfg) {
    * runner would fault on the first stage of every quest.
    */
   runner.start = () => { if (!disposed) loadStage(index); };
-  // Development only: open any stage of the bench in front of you (`__lqStage(n)`, 1-based) to look at its table.
-  if (import.meta.env?.DEV && typeof window !== 'undefined') window.__lqStage = n => { if (!disposed) loadStage(n - 1); };
+  // Development / automation only: open any stage (`__lqStage(n)`, 1-based) or drive the active stage (`__lqRunner`).
+  if ((import.meta.env?.DEV || (typeof navigator !== 'undefined' && navigator.webdriver)) && typeof window !== 'undefined') {
+    window.__lqStage = n => { if (!disposed) loadStage(n - 1); };
+    window.__lqRunner = {
+      loadStage: n => { if (!disposed) loadStage(n); },
+      act: action => { if (!disposed) act(action); },
+      submit: () => { if (!disposed) submit(); },
+      next: () => { if (!disposed) next(); },
+      setState: patch => { if (!disposed) { Object.assign(state, patch); renderWidget(); syncTabletop(STAGES[index]); } },
+      state: () => state,
+      stage: () => STAGES[index],
+      index: () => index,
+      frame
+    };
+  }
   return runner;
 }

@@ -82,13 +82,15 @@ export const STAGES = [
     prompt: 'If you pour salty water through filter paper into a clean cup, what ends up in the cup?',
     widget,
     table: matterTable({
+      bounds: { w: 112, h: 74 },
+      recorder: { at: { x: 109.4, y: 1.9 }, size: { w: 5, h: 3.4 } },
       pieces: [
-        note('clean', 'Clean water, with the salt left on the paper', { x: 30, y: 18 }),
-        note('same', 'Salty water, just as salty as before', { x: 30, y: 38 }),
-        note('less', 'Water that is less salty than before', { x: 74, y: 18 })
+        note('clean', 'Clean water, with the salt left on the paper', { x: 28, y: 9 }),
+        note('same', 'Salty water, just as salty as before', { x: 84, y: 9 }),
+        note('less', 'Water that is less salty than before', { x: 28, y: 62 })
       ],
-      fixtures: [],
-      zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 124, y: 28 }, size: { w: 40, h: 15 } }] }
+      fixtures: [mleadFixture('lead', { x: 56, y: 36 }, { scene: 'sieve', w: 64, h: 34, title: 'Watch first' })],
+      zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 84, y: 61 }, size: { w: 40, h: 14 } }] }
     }),
     hints: [
       'Read all three predictions before you pick one.',
@@ -166,7 +168,7 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 3 */
   (() => {
-    const strip = stripFixture('strip', { x: 32, y: 31 });
+    const strip = stripFixture('strip', { x: 32, y: 30 });
     return {
       id: 's3-rf',
       title: 'Black Ink',
@@ -175,7 +177,9 @@ export const STAGES = [
       entry: { id: 'rf', label: '$R_f$ (0 to 1)', unit: '' },
       widget,
       table: matterTable({
-        pieces: [inkCard('ink', { x: 102, y: 30 })],
+        bounds: { w: 88, h: 60 },
+        recorder: { at: { x: 85.4, y: 1.9 }, size: { w: 5, h: 3.4 } },
+        pieces: [inkCard('ink', { x: 74, y: 30 })],
         fixtures: [strip.fixture],
         zones: { slots: [strip.slot] }
       }),
@@ -204,19 +208,23 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 4 */
   (() => {
-    const strip = stripFixture('strip', { x: 40, y: 32 }, { solvents: ['water', 'hexane'], polarNote: true });
-    const cards = ['yellow', 'red', 'blue'].map((d, i) => dyeCard(d, d, { x: 96 + i * 22, y: 56 }));
+    const strip = stripFixture('strip', { x: 62, y: 30 }, { solvents: ['water', 'hexane'], polarNote: true });
+    const dpos = [{ x: 26, y: 74 }, { x: 62, y: 74 }, { x: 98, y: 74 }];
+    const cards = ['yellow', 'red', 'blue'].map((d, i) => dyeCard(d, d, dpos[i]));
     return {
       id: 's4-solvent',
       title: 'Another Liquid',
       prompt: 'In hexane and acetone, order the three dyes from least distance traveled to farthest.',
       widget,
       table: matterTable({
+        bounds: { w: 124, h: 86 },
+        layout: 'as-drawn',
+        recorder: { at: { x: 121.4, y: 1.9 }, size: { w: 5, h: 3.4 } },
         pieces: [inkCard('ink', { ...strip.slot.at }, { ran: { water: FRONT_CM } }, { zone: `slot:${strip.slotId}` }), ...cards],
         fixtures: [strip.fixture],
         zones: {
           slots: [strip.slot],
-          rail: { at: { x: 112, y: 34 }, size: { w: 70, h: 16 }, labelLift: 3.2, first: 'Traveled least', last: 'Traveled farthest', items: cards.map(c => c.id) }
+          rail: { at: { x: 62, y: 74 }, size: { w: 114, h: 16 }, labelLift: 3.2, first: 'Traveled least', last: 'Traveled farthest', items: cards.map(c => c.id) }
         }
       }),
       hints: [
@@ -246,19 +254,23 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 5 */
   (() => {
-    const strip = stripFixture('strip', { x: 40, y: 32 }, { solvents: ['water', 'hexane'], polarNote: true });
-    const cards = ['blue', 'yellow', 'red'].map((d, i) => dyeCard(d, d, { x: 96 + i * 22, y: 56 }));
+    const strip = stripFixture('strip', { x: 62, y: 30 }, { solvents: ['water', 'hexane'], polarNote: true });
+    const dpos = [{ x: 26, y: 74 }, { x: 62, y: 74 }, { x: 98, y: 74 }];
+    const cards = ['blue', 'yellow', 'red'].map((d, i) => dyeCard(d, d, dpos[i]));
     return {
       id: 's5-polarity',
       title: 'Why Dyes Separate',
       prompt: 'Given that paper is polar, compare both strips and order the three dyes from least polar to most polar.',
       widget,
       table: matterTable({
+        bounds: { w: 124, h: 86 },
+        layout: 'as-drawn',
+        recorder: { at: { x: 121.4, y: 1.9 }, size: { w: 5, h: 3.4 } },
         pieces: [inkCard('ink', { ...strip.slot.at }, { ran: { water: FRONT_CM, hexane: FRONT_CM } }, { zone: `slot:${strip.slotId}` }), ...cards],
         fixtures: [strip.fixture],
         zones: {
           slots: [strip.slot],
-          rail: { at: { x: 112, y: 34 }, size: { w: 70, h: 16 }, labelLift: 3.2, first: 'Least polar', last: 'Most polar', items: cards.map(c => c.id) }
+          rail: { at: { x: 62, y: 74 }, size: { w: 114, h: 16 }, labelLift: 3.2, first: 'Least polar', last: 'Most polar', items: cards.map(c => c.id) }
         }
       }),
       hints: [
@@ -286,17 +298,21 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 6 */
   (() => {
-    const still = stillFixture('still', { x: 41, y: 32 });
-    const cards = [['acetone', 'acetone'], ['ethanol', 'ethanol'], ['h2o', 'H2O']].map(([id, sub], i) => molCard(id, sub, STILL_NAME[sub], { x: 96 + i * 22, y: 56 }));
+    const still = stillFixture('still', { x: 63, y: 28 });
+    const spos = [{ x: 26, y: 73 }, { x: 63, y: 73 }, { x: 100, y: 73 }];
+    const cards = [['acetone', 'acetone'], ['ethanol', 'ethanol'], ['h2o', 'H2O']].map(([id, sub], i) => molCard(id, sub, STILL_NAME[sub], spos[i]));
     return {
       id: 's5-still',
       title: 'Three Liquids',
       prompt: 'Order the three liquids from the first to boil off in the still to the last.',
       widget,
       table: matterTable({
+        bounds: { w: 126, h: 85 },
+        layout: 'as-drawn',
+        recorder: { at: { x: 123.4, y: 1.9 }, size: { w: 5, h: 3.4 } },
         pieces: cards,
         fixtures: [still.fixture],
-        zones: { rail: { at: { x: 117, y: 34 }, size: { w: 62, h: 16 }, labelLift: 3.2, first: 'Boils off first', last: 'Boils off last', items: cards.map(c => c.id) } }
+        zones: { rail: { at: { x: 63, y: 73 }, size: { w: 116, h: 16 }, labelLift: 3.2, first: 'Boils off first', last: 'Boils off last', items: cards.map(c => c.id) } }
       }),
       hints: [
         'Press "Boil & Collect" until all three vials fill, then order the liquids on the rail.',
@@ -327,8 +343,8 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 7 */
   (() => {
-    const boil = boilerFixture('boil', { x: 42, y: 30 });
-    const cards = [soluteCard('sugar', 'sugar', { x: 110, y: 12 }), soluteCard('nacl', 'NaCl', { x: 110, y: 32 }), soluteCard('cacl2', 'CaCl2', { x: 110, y: 52 })];
+    const boil = boilerFixture('boil', { x: 43, y: 30 });
+    const cards = [soluteCard('sugar', 'sugar', { x: 97, y: 11 }), soluteCard('nacl', 'NaCl', { x: 97, y: 30 }), soluteCard('cacl2', 'CaCl2', { x: 97, y: 49 })];
     return {
       id: 's6-colligative',
       title: 'A Salted Flask',
@@ -339,7 +355,7 @@ export const STAGES = [
       prompt: 'How many degrees above 100 °C does 1.00 kg of water boil when 2.00 mol of $\\ce{CaCl2}$ is dissolved in it?',
       entry: { id: 'rise', label: 'Rise in boiling point', unit: '°C' },
       widget,
-      table: matterTable({ pieces: cards, fixtures: [boil.fixture], zones: { slots: [boil.slot] } }),
+      table: matterTable({ bounds: { w: 108, h: 62 }, recorder: { at: { x: 105.4, y: 1.9 }, size: { w: 5, h: 3.4 } }, pieces: cards, fixtures: [boil.fixture], zones: { slots: [boil.slot] } }),
       hints: [
         'Drag a solute card into the boiling flask, set the "Dissolved" dial to 0.50 mol and 1.00 mol, and press "Boil".',
         'Notice how doubling the dissolved moles from 0.50 mol to 1.00 mol doubles the boiling-point rise above 100 °C.',
@@ -366,17 +382,19 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 8 */
   (() => {
-    const card = (id, step, x) => tag(id, STEP_LABEL[step], { x, y: 52 }, { props: { step } });
-    const cards = [card('s-strip', 'strip', 38), card('s-boil', 'boil', 75), card('s-filter', 'filter', 112)];
+    const card = (id, step, x) => tag(id, STEP_LABEL[step], { x, y: 42 }, { props: { step } });
+    const cards = [card('s-strip', 'strip', 22), card('s-boil', 'boil', 48), card('s-filter', 'filter', 74)];
     return {
       id: 's7-plan',
       title: 'Sand, Salt and Water',
       prompt: 'Which steps, in what order, separate a mixture of sand, salt, and water into three pure parts?',
       widget,
       table: matterTable({
+        bounds: { w: 96, h: 54 },
+        recorder: { at: { x: 93.4, y: 1.9 }, size: { w: 5, h: 3.4 } },
         pieces: cards,
         fixtures: [],
-        zones: { rail: { at: { x: 75, y: 24 }, size: { w: 100, h: 16 }, first: 'First step', last: 'Last step', items: [] } }
+        zones: { rail: { at: { x: 48, y: 20 }, size: { w: 88, h: 16 }, first: 'First step', last: 'Last step', items: [] } }
       }),
       hints: [
         'Drag the needed step cards onto the rail in order, then press Submit.',

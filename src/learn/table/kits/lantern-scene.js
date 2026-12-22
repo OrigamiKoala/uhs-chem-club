@@ -91,8 +91,12 @@ export function paintScene(ctx, F, b, shapes) {
   for (const s of list) {
     if (s.t !== 'ball') continue;
     ctx.fillStyle = s.c;
-    ctx.beginPath(); ctx.arc(F.x(s.x), F.y(s.y), Math.max(1.2, F.len(s.r)), 0, TAU); ctx.fill();
+    const r = Math.max(1.2, F.len(s.r));
+    ctx.beginPath(); ctx.arc(F.x(s.x), F.y(s.y), r, 0, TAU); ctx.fill();
+    // Touching balls of one colour ran together into a patch: a dark edge keeps each one countable.
+    if (r >= 4) { ctx.strokeStyle = 'rgba(18,15,12,0.6)'; ctx.lineWidth = Math.min(1.5, r * 0.14); ctx.stroke(); }
   }
+  ctx.lineWidth = 1;
 }
 
 /** A flat painter's memory for a scene, one per fixture and view. */
@@ -118,6 +122,8 @@ export function sceneDress(f, state, c, scene, { lift = 0.006, caps = {} } = {})
     const m = new THREE.InstancedMesh(own(geo), mat, n);
     m.instanceMatrix.setUsage?.(THREE.DynamicDrawUsage);
     m.count = 0; m.frustumCulled = false;
+    // The colour buffer must exist before the first frame: a scene that opens with none of these was compiled without one, and stayed white.
+    m.setColorAt(0, new THREE.Color(0xffffff));
     group.add(m);
     return m;
   };
@@ -134,7 +140,7 @@ export function sceneDress(f, state, c, scene, { lift = 0.006, caps = {} } = {})
   const col = new THREE.Color();
   const base = ground + lift;
   const at = (x, y, z = 0, out = P) => { const p = toPlate({ x: box.x0 + x, y: box.y0 + y }); return out.set(p.x, base + z * s, p.z); };
-  let F = f; let ST = state; let t = 0; const mem = {};
+  let F = f; let ST = state; let t = 0; const mem = { stand: true };
   const lay = () => {
     const list = flatten(scene(F, ST, t, mem) || []);
     const n = { ball: 0, seg: 0, ring: 0, disc: 0, glass: 0 };

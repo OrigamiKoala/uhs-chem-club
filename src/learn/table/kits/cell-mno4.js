@@ -45,9 +45,9 @@ function paintMno4(ctx, f, state, b) {
   const r = mno4Read(state, f);
   if (!r) return;
   const sz = F.size(2.0, 6);
-  const box = { x: 2, y: 4.6, w: f.size.w - 4, h: f.size.h - 11 };
+  const box = { x: 2, y: 4.6, w: f.size.w - 4, h: f.size.h - 8.2 };
   windowBox(ctx, F, box.x, box.y, box.w, box.h);
-  line(ctx, F, 'One permanganate ion in acid, as the card is set', box.x + 0.6, box.y - 1.8, sz, { color: TEXT, weight: 700, maxW: box.w - 1 });
+  line(ctx, F, 'Permanganate in acid', box.x + 0.6, box.y - 1.8, sz, { color: TEXT, weight: 700, maxW: box.w - 1 });
   const u = (clock % PERIOD) / PERIOD;
   const p1 = ease(clamp(u / 0.25));            // H⁺ come to the oxygens
   const p2 = ease(clamp((u - 0.3) / 0.25));    // waters leave
@@ -118,7 +118,6 @@ function paintMno4(ctx, f, state, b) {
   if (r.ghostW) left.push(`${r.ghostW} H₂O with no O`);
   const tail = left.length ? `Left over: ${left.join(', ')}.` : 'Nothing left over.';
   line(ctx, F, `End: ${formula(r.k, r.charge)}. ${tail}`, 2, fy, sz, { color: left.length ? E_INK : DUST, weight: 700, maxW: f.size.w - 4 });
-  line(ctx, F, 'The card asks for Mn²⁺ with nothing left over.', 2, fy + 3.2, F.size(1.8, 6), { color: DIM, maxW: f.size.w - 4 });
 }
 
 registerFixture('cellmno4', { paint: paintMno4, live: () => true, flat3d: true });

@@ -39,7 +39,7 @@ function speciesOf(f) {
 // The tank's top edge leans up the plate toward the camera, so a tall tank covers the title above its window. It is no
 // taller than the room between the title and the window allows (and lower still under a row of settings).
 function tankHeight(f, w) {
-  const base = f.props?.changeDial || f.props?.twoStepDial || f.props?.twoStep?.mode === 'preeq' ? 5.5 : 7.5;
+  const base = f.props?.changeDial || f.props?.twoStepDial || f.props?.twoStep?.mode === 'preeq' || Object.keys(f.props?.concDials || {}).length > 1 ? 5.0 : 7.5;
   const top = (f.at?.y ?? 0) - (f.size?.h ?? 0) / 2;
   const room = w.y - top - 3.4;
   return Math.max(3.2, Math.min(base, w.h * 0.42, f.kind === 'lead' ? base : room * 1.1));

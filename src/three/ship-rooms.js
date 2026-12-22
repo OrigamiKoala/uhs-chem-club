@@ -100,7 +100,7 @@ export const ROOMS = {
   },
   airlock: {
     name: 'AIRLOCK', minX: 1.15, maxX: 5.6, minZ: -7.8, maxZ: -5.4,
-    ceil: CEIL.room, centre: [3.375, -6.6], route: '#/quest'
+    ceil: CEIL.room, centre: [3.375, -6.6], route: '#/contracts'
   },
   furnace: {
     name: 'ENGINE ROOM', minX: -5.6, maxX: 5.6, minZ: -11.0, maxZ: -7.8,

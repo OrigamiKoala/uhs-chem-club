@@ -104,16 +104,16 @@ const said = jar => {
 export const STAGES = [
   /* ---------------------------------------------------------------- 1 */
   (() => {
-    const press = pressFixture('press', { x: 47, y: 22 });
-    const spots = [{ x: 106, y: 12 }, { x: 106, y: 34 }, { x: 128, y: 34 }];
+    const press = pressFixture('press', { x: 47, y: 23 });
+    const spots = [{ x: 104, y: 13 }, { x: 104, y: 34 }, { x: 127, y: 34 }];
     const jars = P1_JARS.map((j, i) => jarCard(j.id, j.label, spots[i], { sample: j.sample, T: j.T }));
-    const trays = ['solid', 'liquid', 'gas'].map((id, i) => ({ id, label: STATE_LABEL[id], at: { x: 27 + i * 48, y: 60 }, size: { w: 46, h: 24 }, cell: 23, cellH: 22, single: true, view: { solid: 'lump', liquid: 'pool', gas: 'spread' }[id] }));
+    const trays = ['solid', 'liquid', 'gas'].map((id, i) => ({ id, label: STATE_LABEL[id], at: { x: 24 + i * 46, y: 62 }, size: { w: 42, h: 24 }, cell: 23, cellH: 22, single: true, view: { solid: 'lump', liquid: 'pool', gas: 'spread' }[id] }));
     return {
       id: 'p1-hold',
       title: 'Phase 1 · The Hold',
       prompt: 'Three new sealed substances (not water): use the piston and tank to sort which is solid, liquid, and gas.',
       widget,
-      table: matterTable({ bounds: { w: 150, h: 72 }, recorder: { at: { x: 147.4, y: 45 }, size: { w: 5, h: 3.4 } }, pieces: jars, fixtures: [press.fixture], zones: { slots: [press.slot], trays } }),
+      table: matterTable({ bounds: { w: 140, h: 76 }, recorder: { at: { x: 137.4, y: 45 }, size: { w: 5, h: 3.4 } }, pieces: jars, fixtures: [press.fixture], zones: { slots: [press.slot], trays } }),
       foes: UNDERTOW_FOE,
       encounter: {
         species: 'the undertow',
@@ -146,12 +146,12 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 2 */
   (() => {
-    const probe = probeFixture('probe', { x: 34, y: 23 }, { accepts: ['ether'] });
+    const probe = probeFixture('probe', { x: 32, y: 21 }, { accepts: ['ether'] });
     const names = { ether: 'diethyl ether', acetone: 'acetone', ethanol: 'ethanol', H2O: 'water' };
     const struct = { ether: '$\\ce{C2H5OC2H5}$', acetone: '$\\ce{CH3COCH3}$', ethanol: '$\\ce{C2H5OH}$', H2O: '$\\ce{H2O}$' };
     const mass = id => `${SUBSTANCES[id].M.toFixed(1)} g/mol`;
     const subOf = id => (id === 'h2o' ? 'H2O' : id);
-    const at = P2.map((_, i) => ({ x: 70 + i * 22, y: 54 }));
+    const at = [{ x: 24, y: 59 }, { x: 50, y: 59 }, { x: 76, y: 59 }, { x: 102, y: 59 }];
     const cards = P2.map((s, i) => molCard(idOf(s), s, names[s], at[i], { dipoles: SUBSTANCES[s].polar, shown: `${struct[s]} · ${mass(s)}` }));
     return {
       id: 'p2-siphons',
@@ -159,9 +159,12 @@ export const STAGES = [
       prompt: 'Which liquid needs the least heat to separate a mole and which the most?',
       widget,
       table: matterTable({
+        bounds: { w: 126, h: 72 },
+        layout: 'as-drawn',
+        recorder: { at: { x: 123.4, y: 45 }, size: { w: 5, h: 3.4 } },
         pieces: cards,
         fixtures: [probe.fixture],
-        zones: { slots: [probe.slot], rail: { at: { x: 107, y: 34 }, size: { w: 84, h: 16 }, labelLift: 3.2, first: 'Needs least heat', last: 'Needs most heat', items: cards.map(c => c.id), start: ['h2o', 'ether', 'ethanol', 'acetone'] } }
+        zones: { slots: [probe.slot], rail: { at: { x: 63, y: 59 }, size: { w: 116, h: 16 }, labelLift: 3.2, first: 'Needs least heat', last: 'Needs most heat', items: cards.map(c => c.id), start: ['h2o', 'ether', 'ethanol', 'acetone'] } }
       }),
       foes: UNDERTOW_FOE,
       encounter: {
@@ -194,15 +197,15 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 3 */
   (() => {
-    const flask = vapourFlask('flask', { x: 52, y: 30 }, { temps: HEATER_STEPS, outsides: OUTSIDE_STEPS, plot: true, w: 98 });
-    const card = liquidCard('eth', 'ethanol', 'ethanol', { x: 112, y: 46 });
+    const flask = vapourFlask('flask', { x: 51, y: 31 }, { temps: HEATER_STEPS, outsides: OUTSIDE_STEPS, plot: true, w: 98 });
+    const card = liquidCard('eth', 'ethanol', 'ethanol', { x: 112, y: 42 });
     return {
       id: 'p3-vent',
       title: 'Phase 3 · The Vent',
       prompt: `At what temperature does ethanol boil when the outside pressure is ${MOUNTAIN_KPA} kPa?`,
       entry: { id: 'bp', label: 'Ethanol boils at', unit: '°C' },
       widget,
-      table: matterTable({ pieces: [card], fixtures: [flask.fixture], zones: { slots: [flask.slot] } }),
+      table: matterTable({ bounds: { w: 124, h: 66 }, recorder: { at: { x: 121.4, y: 45 }, size: { w: 5, h: 3.4 } }, pieces: [card], fixtures: [flask.fixture], zones: { slots: [flask.slot] } }),
       foes: UNDERTOW_FOE,
       encounter: {
         species: 'the undertow',
@@ -231,7 +234,7 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 4 */
   (() => {
-    const rec = heatCurveFixture('rec', { x: 51, y: 29 }, {
+    const rec = heatCurveFixture('rec', { x: 52, y: 28 }, {
       grams: P4_G, T0: 0, phase0: 'solid', title: 'Ice at 0 °C · 54.0 g', pulses: [4, 12, 40], pulseStart: 2, window: true, showHeat: false,
       plot: { xMin: 0, xMax: 45, yMin: -20, yMax: 120, xStep: 5, yStep: 20 }
     });
@@ -242,9 +245,12 @@ export const STAGES = [
       entry: { id: 'kj', label: 'Heat needed', unit: 'kJ' },
       widget,
       table: matterTable({
-        fixtures: [rec, plaqueFixture('ref', 'Helpful Information', { x: 126, y: 40 }, [
+        bounds: { w: 126, h: 76 },
+        layout: 'as-drawn',
+        recorder: { at: { x: 123.4, y: 45 }, size: { w: 5, h: 3.4 } },
+        fixtures: [rec, plaqueFixture('ref', 'Helpful Information', { x: 52, y: 65 }, [
           'Water: $4.184\\text{ J/(g}\\cdot{}^\\circ\\text{C)}$', 'Melting: $6.01\\text{ kJ/mol}$', '1 mol of water is 18.0 g'
-        ], { w: 44 })]
+        ], { w: 80 })]
       }),
       foes: UNDERTOW_FOE,
       encounter: {
@@ -274,7 +280,7 @@ export const STAGES = [
   /* ---------------------------------------------------------------- 5 */
   (() => {
     const fl = solutionFlask('flask', 2, 2, { stocks: P5.stocks, volume: P5.flask, showM: true });
-    const plate = plaqueFixture('target', 'Target', { x: 118, y: 44 }, [`${P5.flask} mL of ${P5.wantM.toFixed(3)} M`], { w: 44 });
+    const plate = plaqueFixture('target', 'Target', { x: 92, y: 55 }, [`${P5.flask} mL of ${P5.wantM.toFixed(3)} M`], { w: 44 });
     return {
       id: 'p5-dose',
       title: 'Phase 5 · The Dose',
@@ -282,8 +288,10 @@ export const STAGES = [
       entry: { id: 'ml', label: 'Stock needed', unit: 'mL' },
       widget,
       table: matterTable({
-        bounds: { w: 150, h: 72 },
-        pieces: [sample('stock', 'NaCl', 'Stock', { x: 108, y: 18 }, { made: true, stock: true, M: P5.stockM, shown: `${P5.stockM.toFixed(2)} M` })],
+        bounds: { w: 118, h: 66 },
+        layout: 'as-drawn',
+        recorder: { at: { x: 115.4, y: 45 }, size: { w: 5, h: 3.4 } },
+        pieces: [sample('stock', 'NaCl', 'Stock', { x: 92, y: 34 }, { made: true, stock: true, M: P5.stockM, shown: `${P5.stockM.toFixed(2)} M` })],
         fixtures: [fl.fixture, plate],
         zones: { slots: [fl.mouth] }
       }),

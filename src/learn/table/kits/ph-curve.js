@@ -3,8 +3,8 @@
  *
  *   CURVE  a flat plot of pH (up) against the mL poured (across). It draws only the readings the burette has written on the paper strip
  *          (`ph-burette.js`: label "<burette>|<flask>"), a dot for each pour joined by straight lines, so a stretch that was poured in one
- *          big measure is a straight line and a curve holds nothing the player did not pour. With `mark` it carries a volume mark the
- *          player sets (a vertical line on the volume axis); with `log` it lists the latest readings beside the plot.
+ *          big measure is a straight line and a curve holds nothing the player did not pour. With `mark` it carries a marker the
+ *          player slides along the volume axis, and prints the pH that was recorded there.
  *
  * A THIN WRAPPER: the points are the recorder's rows, which are the planner's pH at the volume poured. Flat at 3D On and Off alike.
  */
@@ -22,7 +22,6 @@ const DIM = PLATE_COLORS.dim;
 const STEEL = PLATE_COLORS.steel;
 const AMBER = PLATE_COLORS.amber;
 export const CURVE_INKS = Object.freeze(['#dcd6cc', '#78a142']);
-const LOG_W = 27;
 
 /** The readings of one flask of a burette, in the order they were poured. */
 export const curveRows = (state, bid, k) => state.recorder.rows.filter(r => r.label === `${bid}|${k}`);
@@ -30,8 +29,8 @@ export const curveRows = (state, bid, k) => state.recorder.rows.filter(r => r.la
 /** The plot's rectangle inside the fixture (table units from its top left). */
 export function plotRect(f) {
   const p = f.props;
-  const top = p.mark ? 18 : 10;
-  const x0 = 9; const x1 = f.size.w - 3 - (p.log ? LOG_W : 0);
+  const top = p.mark ? 21 : 10;
+  const x0 = 9; const x1 = f.size.w - 3;
   return { x0, x1, y0: top, y1: f.size.h - 11.5, w: x1 - x0, h: f.size.h - 11.5 - top };
 }
 
@@ -61,34 +60,27 @@ function paintCurve(ctx, f, state, b) {
     rows.forEach((r, i) => { const px = F.x(X(r.x)); const py = F.y(Y(r.y)); if (i) ctx.lineTo(px, py); else ctx.moveTo(px, py); });
     ctx.stroke(); ctx.lineWidth = 1;
     ctx.fillStyle = ink;
-    for (const r of rows) { ctx.beginPath(); ctx.arc(F.x(X(r.x)), F.y(Y(r.y)), Math.max(2.2, F.len(0.75)), 0, Math.PI * 2); ctx.fill(); }
-    if (p.series.length > 1) {
-      const lx = R.x0 + 2 + k * 32; const ly = R.y0 + 2.8;
-      ctx.fillStyle = ink; ctx.fillRect(F.x(lx), F.y(ly) - 3.5, 7, 7);
-      put(ctx, ionText(s.name), F.x(lx + 2.0), F.y(ly), F.size(2.5, 7.2), { align: 'left', color: '#f0eae0', weight: 700 });
-    }
+    for (const r of rows) { ctx.beginPath(); ctx.arc(F.x(X(r.x)), F.y(Y(r.y)), Math.max(1.4, F.len(0.5)), 0, Math.PI * 2); ctx.fill(); }
   });
   if (p.mark) {
     const m = f.dials.mark.value;
     if (m > 0) {
       ctx.strokeStyle = AMBER; ctx.lineWidth = Math.max(1.8, F.len(0.45));
       ctx.beginPath(); ctx.moveTo(F.x(X(m)), F.y(R.y0)); ctx.lineTo(F.x(X(m)), F.y(R.y1)); ctx.stroke(); ctx.lineWidth = 1;
+      // What was recorded at the marker, in each curve's own ink.
+      put(ctx, `${mlText(m)} mL`, F.x(R.x0 + 3), F.y(R.y0 - 3.4), F.size(3, 7.4), { align: 'left', color: AMBER, weight: 700 });
+      all.forEach(({ rows }, k) => {
+        const q = rows.find(r => Math.abs(r.x - m) < 0.05);
+        if (q && all.length === 1) put(ctx, `pH ${fmt(q.y, 2)}`, F.x(R.x0 + 24), F.y(R.y0 - 3.4), F.size(3, 7.4), { align: 'left', color: CURVE_INKS[0], weight: 700 });
+      });
     }
   }
-  if (p.log) {
-    const lx = f.size.w - LOG_W + 1;
-    put(ctx, 'mL', F.x(lx + 1), F.y(R.y0 + 1.6), F.size(2.2, 6.6), { align: 'left', color: DUST, weight: 700 });
-    all.forEach(({ s }, k) => put(ctx, ionText(s.short || s.name), F.x(lx + 11 + k * 8), F.y(R.y0 + 1.6), F.size(2.1, 6.4), { align: 'left', color: CURVE_INKS[k % 2], weight: 700, maxW: F.len(8) }));
-    const n = Math.floor((R.h - 4) / 3.8);
-    const base = all[0].rows;
-    const first = Math.max(0, base.length - n);
-    base.slice(first).forEach((r, i) => {
-      const y = R.y0 + 5.8 + i * 3.8;
-      put(ctx, mlText(r.x), F.x(lx + 1), F.y(y), F.size(2.3, 6.8), { align: 'left', color: '#f0eae0' });
-      all.forEach(({ rows }, k) => {
-        const q = rows[first + i];
-        if (q) put(ctx, fmt(q.y, 2), F.x(lx + 11 + k * 8), F.y(y), F.size(2.3, 6.8), { align: 'left', color: CURVE_INKS[k % 2], weight: 600 });
-      });
+  // Two curves: each one's name in its own ink above the plot, with the pH recorded at the marker beside it.
+  if (all.length > 1) {
+    const m = p.mark ? f.dials.mark.value : 0;
+    all.forEach(({ s, rows }, k) => {
+      const q = m > 0 ? rows.find(r => Math.abs(r.x - m) < 0.05) : null;
+      put(ctx, `${s.name}${q ? ` ${fmt(q.y, 2)}` : ''}`, F.x(R.x0 + 20 + k * 30), F.y(R.y0 - 3.4), F.size(2.9, 7.2), { align: 'left', color: CURVE_INKS[k], weight: 700, maxW: F.len(k ? R.w - 50 : 29) });
     });
   }
 }
@@ -97,12 +89,12 @@ registerFixture('phcurve', { paint: paintCurve });
 
 /**
  * The plotter. `burette`: the burette fixture's id; `series`: [{ sample, name, short? }] (flasks to draw, in ink order); `xMax` the mL the
- * axis runs to; `mark: true` adds the volume mark dial; `log: true` the list of readings. At least 36 by 22 units of plot.
+ * axis runs to; `mark: true` adds the marker. At least 36 by 22 units of plot.
  */
-export function curveFixture(id, at, { burette, series, xMax = 50, xTick = 10, mark = false, markStep = 0.5, log = false, w = 96, h = 64, title = 'Curve' } = {}) {
+export function curveFixture(id, at, { burette, series, xMax = 50, xTick = 10, mark = false, markStep = 0.5, w = 96, h = 64, title = 'Curve' } = {}) {
   return {
     id, kind: 'phcurve', label: title, at: { ...at }, size: { w, h }, noRun: true,
-    dials: mark ? { mark: { min: 0, max: xMax, step: markStep, value: 0, label: 'Mark at (mL)' } } : {},
-    props: { backdrop: true, burette, series, xMax, xTick, mark, log }
+    dials: mark ? { mark: { min: 0, max: xMax, step: markStep, value: 0, label: 'Marker' } } : {},
+    props: { backdrop: true, burette, series, xMax, xTick, mark }
   };
 }

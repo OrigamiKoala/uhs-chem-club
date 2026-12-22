@@ -1,5 +1,7 @@
 # Erebus anatomy: how Quest 1 is built, and how a second quest fits beside it
 
+> The client files and checks named here moved to `archive/2026-12-21/erebus-quest/` on 2026-12-21, at the same paths below that folder.
+
 Contents: 1. What the player does · 2. Files · 3. Stage data · 4. Grading and XP · 5. Answers the server
 can grade · 6. Story data and copy rules · 7. Where `q1` is hardwired · 8. Target shape for side quests ·
 9. Checks

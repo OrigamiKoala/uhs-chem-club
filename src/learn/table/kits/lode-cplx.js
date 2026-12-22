@@ -43,27 +43,38 @@ export function project([x, y, z], tilt = 25, yaw = 28) {
   return { x: x1, y: -up, depth };
 }
 
-/** A ligand at (px, py) pixels: its donor atom as a shaded disc, its formula pushed radially outward so it never sits on bonds or the metal. */
+/** How each ligand is drawn round its donor atom: its hydrogens (as angles from the outward direction, in degrees) and, for an ion, its charge. */
+const BUILD = { h2o: { h: [-52, 52] }, nh3: { h: [-62, 0, 62] }, en: { h: [] }, cl: { h: [], ion: '$\\ce{Cl-}$' }, cn: { h: [], ion: '$\\ce{CN-}$' }, f: { h: [], ion: '$\\ce{F-}$' } };
+
+/** A lit ball. */
+function shadedBall(ctx, x, y, r, ink) {
+  const g = ctx.createRadialGradient ? ctx.createRadialGradient(x - r * 0.35, y - r * 0.35, r * 0.1, x, y, r) : null;
+  if (g && g.addColorStop) { g.addColorStop(0, '#f0e6d4'); g.addColorStop(0.35, ink); g.addColorStop(1, '#1a1814'); ctx.fillStyle = g; } else ctx.fillStyle = ink;
+  ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+}
+
+/**
+ * A ligand at (px, py) pixels, ball-and-stick: its donor atom with its hydrogens on the side away from the metal (water bent, ammonia a
+ * three-legged pyramid seen from the side), so the molecule is told by its shape and needs no formula. An ion carries its charge beside it,
+ * pushed outward so it never sits on bonds or the metal: the charge is what the charge benches count.
+ */
 function drawLigand(ctx, px, py, r0, id, { dim = false, label = true, size = 10, out = null, inside = null } = {}) {
   const L = LIGANDS[id];
   const r = r0 * (SIZE[id] || 1);
+  const m = out ? Math.hypot(out[0], out[1]) : 0;
+  const ux = m > 0.01 ? out[0] / m : 0; const uy = m > 0.01 ? out[1] / m : 1;
   ctx.globalAlpha = dim ? 0.45 : 1;
-  const g = ctx.createRadialGradient ? ctx.createRadialGradient(px - r * 0.35, py - r * 0.35, r * 0.1, px, py, r) : null;
-  if (g && g.addColorStop) { g.addColorStop(0, '#f0e6d4'); g.addColorStop(0.35, DONOR_INK[L.donor]); g.addColorStop(1, '#1a1814'); ctx.fillStyle = g; } else ctx.fillStyle = DONOR_INK[L.donor];
-  ctx.beginPath(); ctx.arc(px, py, r, 0, Math.PI * 2); ctx.fill();
-  if (inside) say(ctx, inside, px, py, Math.max(6, size * 0.9), { align: 'center', color: '#100f0c', weight: 800, sans: true });
-  if (label) {
-    let lx = px; let ly = py + r + size * 0.85;
-    if (out) {
-      const m = Math.hypot(out[0], out[1]);
-      if (m > 0.01) {
-        const ux = out[0] / m; const uy = out[1] / m;
-        lx = px + ux * (r + size * 1.15);
-        ly = py + uy * (r + size * 0.9);
-      }
-    }
-    say(ctx, L.sym, lx, ly, size, { align: 'center', color: C.text, weight: 700, sans: true });
+  const build = BUILD[id] || { h: [] };
+  for (const deg of build.h) {
+    const a = Math.atan2(uy, ux) + (deg * Math.PI) / 180;
+    const hx = px + Math.cos(a) * r * 1.3; const hy = py + Math.sin(a) * r * 1.3;
+    ctx.strokeStyle = '#8a8174'; ctx.lineWidth = Math.max(1.5, r * 0.22);
+    ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(hx, hy); ctx.stroke(); ctx.lineWidth = 1;
+    shadedBall(ctx, hx, hy, r * 0.5, '#e8e2d4');
   }
+  shadedBall(ctx, px, py, r, DONOR_INK[L.donor]);
+  if (inside) say(ctx, inside, px, py, Math.max(6, size * 0.9), { align: 'center', color: '#100f0c', weight: 800, sans: true });
+  if (label && build.ion) say(ctx, build.ion, px + ux * (r + size * 1.3), py + uy * (r + size * 1.0), size, { align: 'center', color: C.text, weight: 700 });
   ctx.globalAlpha = 1;
 }
 
@@ -120,7 +131,6 @@ function paintBeaker(ctx, f, state, b) {
   const wx = 36; const wy = 6; const ww = f.size.w - wx - 3; const wh = f.size.h - 15;
   ctx.fillStyle = C.win; ctx.fillRect(F.x(wx), F.y(wy), F.len(ww), F.len(wh));
   ctx.strokeStyle = C.steel; ctx.strokeRect(Math.round(F.x(wx)) + 0.5, Math.round(F.y(wy)) + 0.5, Math.round(F.len(ww)), Math.round(F.len(wh)));
-  say(ctx, 'One copper ion, magnified', F.x(wx + 1.5), F.y(wy + 2.6), F.size(1.7, 5.8), { color: C.dim });
   const cx = F.x(wx + ww / 2); const cy = F.y(wy + wh / 2 + 1.5); const R = F.len(Math.min(ww * 0.42, wh * 0.4));
   const order = [0, 2, 1, 3, 4, 5];
   const pts = OCT_DIRS.map(d => project(d, 22, 30));
@@ -129,7 +139,7 @@ function paintBeaker(ctx, f, state, b) {
   const ligAt = i => { const k = order.indexOf(i); return k < 4 && k < g - 0.5 ? 'nh3' : 'h2o'; };
   const swapGlow = i => { const k = order.indexOf(i); return k < 4 && Math.abs(g - (k + 1)) < 0.5 && g < k + 1; };
   for (const d of back) { const P = { x: cx + d.q.x * R, y: cy + d.q.y * R }; bondLine(ctx, { x: cx, y: cy }, P); drawLigand(ctx, P.x, P.y, F.len(2.9), ligAt(d.i), { dim: swapGlow(d.i), size: F.size(2, 6.5), out: [P.x - cx, P.y - cy] }); }
-  drawMetal(ctx, cx, cy, F.len(3.8), 'Cu²⁺', F.size(2, 7));
+  drawMetal(ctx, cx, cy, F.len(3.8), '$\\ce{Cu^{2+}}$', F.size(2, 7));
   for (const d of front) { const P = { x: cx + d.q.x * R, y: cy + d.q.y * R }; bondLine(ctx, { x: cx, y: cy }, P); drawLigand(ctx, P.x, P.y, F.len(2.9), ligAt(d.i), { dim: swapGlow(d.i), size: F.size(2, 6.5), out: [P.x - cx, P.y - cy] }); }
 }
 
@@ -153,7 +163,7 @@ function beakerVessels(f) {
   const k = Math.round(mix * 4);
   const ion = k ? `Cu(NH3)${k}(H2O)${6 - k} 2+` : 'Cu(H2O)6 2+';
   const fh = f.size.h - 15;
-  return [{ key: 'flask', shape: 'flask', x: 5 + 13, y: 9 + fh * 0.62, w: 18, d: 18, h: Math.min(22, fh), liquid: { level: 0.5, tint }, solvent: false, sig: 'flask', contents: [{ f: ion, phase: 'aq', n: 4 }] }];
+  return [{ key: 'flask', shape: 'flask', x: 5 + 13, y: 9 + fh * 0.62, w: 18, d: 18, h: Math.min(22, fh), liquid: { level: 0.5, tint, deep: true }, solvent: false, sig: 'flask', contents: [{ f: ion, phase: 'aq', n: 4 }] }];
 }
 const flaskDress = vesselDress(beakerVessels);
 
@@ -282,7 +292,7 @@ function paintCplx(ctx, f, state, b) {
   title(ctx, f, F, b);
   const G = geomOf(f);
   const cx = F.x(G.cx); const cy = F.y(G.cy); const R = F.len(G.R);
-  const metalText = p.label || `${p.metal}${p.q === 1 ? '⁺' : p.q === 2 ? '²⁺' : p.q === 3 ? '³⁺' : ''}`;
+  const metalText = p.label || `$\\ce{${p.metal}${p.q ? `^{${p.q > 1 ? p.q : ''}+}` : ''}}$`;
   if (p.mode === 'bond') { paintBond(ctx, f, F, b, G); return; }
   const P = placesOf(f, b, state);
   const order = P.map((q, i) => ({ q, i })).sort((u, v) => u.q.depth - v.q.depth);
@@ -295,10 +305,11 @@ function paintCplx(ctx, f, state, b) {
     const id = r.arr[i];
     if (id) {
       bondLine(ctx, { x: cx, y: cy }, pos, Math.max(2, F.len(0.5)));
-      drawLigand(ctx, pos.x, pos.y, lr, id, { size: ls, out: [pos.x - cx, pos.y - cy], label: !chelate, inside: chelate ? 'N' : null });
+      drawLigand(ctx, pos.x, pos.y, lr, id, { size: ls, out: [pos.x - cx, pos.y - cy], label: !chelate });
     } else if (p.mode === 'cycle') {
-      ctx.strokeStyle = '#d4c9b4'; ctx.lineWidth = 1.8; ctx.setLineDash([3, 3]);
-      ctx.beginPath(); ctx.arc(pos.x, pos.y, Math.max(lr, F.len(2.5)), 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]); ctx.lineWidth = 1;
+      // An empty place: a faint ghost of a ligand, on a faint bond, to be tapped.
+      ctx.globalAlpha = 0.22; bondLine(ctx, { x: cx, y: cy }, pos, Math.max(2, F.len(0.5)));
+      shadedBall(ctx, pos.x, pos.y, Math.max(lr, F.len(2.5)), '#a89f90'); ctx.globalAlpha = 1;
     }
     if (p.mode === 'ring6' && !id) drawLigand(ctx, pos.x, pos.y, lr, 'nh3', { size: ls, out: [pos.x - cx, pos.y - cy] });
   };
@@ -316,13 +327,14 @@ function paintCplx(ctx, f, state, b) {
       const a = P[ord[k]]; const c2 = P[ord[k + 1]];
       const mx = cx + (a.x + c2.x) * R * 0.95; const my = cy + (a.y + c2.y) * R * 0.95;
       ctx.beginPath(); ctx.moveTo(cx + a.x * R, cy + a.y * R); ctx.quadraticCurveTo(mx, my, cx + c2.x * R, cy + c2.y * R); ctx.stroke();
-      say(ctx, 'en', mx, my, F.size(1.9, 6.5), { align: 'center', color: C.amber, weight: 700, sans: true });
+      // Its two carbons on the backbone (H₂N–CH₂–CH₂–NH₂, hydrogens left out).
+      const ax = cx + a.x * R; const ay = cy + a.y * R; const zx = cx + c2.x * R; const zy = cy + c2.y * R;
+      for (const t of [0.36, 0.64]) shadedBall(ctx, (1 - t) * (1 - t) * ax + 2 * t * (1 - t) * mx + t * t * zx, (1 - t) * (1 - t) * ay + 2 * t * (1 - t) * my + t * t * zy, lr * 0.62, DONOR_INK.C);
     }
     ctx.lineWidth = 1;
   }
   drawMetal(ctx, cx, cy, F.len(Math.max(3.4, G.R * 0.27)), metalText, F.size(2.1, 7));
   for (const d of order) drawAt(d.i, true);
-  if (p.mode === 'ring6' && !p.released) say(ctx, 'Held in a flat ring', F.x(2.2), F.y(f.size.h - 3.4), F.size(1.9, 6.2), { color: C.dim });
   // Each ligand's push from the other five (the part along its sphere), as an arrow from the ligand; it shrinks to nothing as they balance.
   if (p.mode === 'ring6' && p.released && !b.skipModel) {
     for (const q of P) {
@@ -335,27 +347,40 @@ function paintCplx(ctx, f, state, b) {
       const x0 = cx + q.x * R + ux * lr * 1.15; const y0 = cy + q.y * R + uy * lr * 1.15;
       pushArrow(ctx, x0, y0, x0 + ux * along, y0 + uy * along, Math.max(1.6, F.len(0.4)));
     }
-    if (P.some(q => q.pushLen >= 0.02)) say(ctx, 'Arrows: each ligand\'s push from the other five', F.x(2.2), F.y(f.size.h - 3.4), F.size(1.8, 6), { color: C.amber, maxW: F.len(f.size.w * 0.62) });
   }
-  // Molecules that found no space: pushed off, unbonded, on the right.
+  // A molecule that found no space: it drifts in toward the ion, is shoved by the ligands already there, and drifts back out, unbonded.
   if (p.mode === 'supply') {
     for (let k = 0; k < r.extra; k++) {
-      const t = Math.min(1, since(`${f.id}:x${k}`, b) / 0.8);
       glide(`${f.id}:x${k}`, b, 1, 1, 0.8);
-      drawLigand(ctx, F.x(f.size.w - 6), F.y(G.top + 6 + k * 8) - (1 - t) * 0, lr, p.lig, { dim: true, size: ls });
+      const t = Math.min(1, since(`${f.id}:x${k}`, b) / 2.4);
+      const restX = F.x(f.size.w - 6); const restY = F.y(G.top + 6 + k * 8);
+      const nearX = cx + R * 0.95; const nearY = cy - R * 0.35;
+      const goIn = Math.min(1, t / 0.45); const goOut = Math.max(0, (t - 0.55) / 0.45);
+      const e = u => u * u * (3 - 2 * u);
+      const jolt = t > 0.45 && t < 0.55 ? Math.sin((t - 0.45) * 60) * lr * 0.25 : 0;
+      const x = t < 0.55 ? restX + (nearX - restX) * e(goIn) + jolt : nearX + (restX - nearX) * e(goOut);
+      const y = t < 0.55 ? restY + (nearY - restY) * e(goIn) : nearY + (restY - nearY) * e(goOut);
+      if (chelate) {
+        // An en that found no room: its two nitrogens and the carbons between them.
+        const dx = lr * 1.6;
+        ctx.globalAlpha = 0.55; ctx.strokeStyle = '#dfd0a8'; ctx.lineWidth = Math.max(3, F.len(0.95));
+        ctx.beginPath(); ctx.moveTo(x - dx, y); ctx.quadraticCurveTo(x, y + dx * 1.1, x + dx, y); ctx.stroke(); ctx.lineWidth = 1;
+        shadedBall(ctx, x - dx * 0.4, y + dx * 0.5, lr * 0.62, DONOR_INK.C); shadedBall(ctx, x + dx * 0.4, y + dx * 0.5, lr * 0.62, DONOR_INK.C);
+        shadedBall(ctx, x - dx, y, lr, DONOR_INK.N); shadedBall(ctx, x + dx, y, lr, DONOR_INK.N);
+        ctx.globalAlpha = 1;
+      } else drawLigand(ctx, x, y, lr, p.lig, { dim: true, size: ls, out: [1, -0.4] });
     }
-    if (r.extra) say(ctx, 'No space: not bonded', F.x(f.size.w - 2.2), F.y(f.size.h - 3.2), F.size(1.8, 6), { align: 'right', color: C.amber });
     // The supply key.
     const k = supplyKey(f);
     ctx.fillStyle = '#2a2620'; ctx.fillRect(F.x(k.x0), F.y(k.y0), F.len(k.x1 - k.x0), F.len(k.y1 - k.y0));
     ctx.strokeStyle = C.amber; ctx.strokeRect(Math.round(F.x(k.x0)) + 0.5, Math.round(F.y(k.y0)) + 0.5, Math.round(F.len(k.x1 - k.x0)), Math.round(F.len(k.y1 - k.y0)));
-    say(ctx, `Add ${LIGANDS[p.lig].sym}`, F.x((k.x0 + k.x1) / 2), F.y((k.y0 + k.y1) / 2), F.size(2.1, 7), { align: 'center', color: C.amber, weight: 700, sans: true });
+    say(ctx, `Add ${LIGANDS[p.lig].tex}`, F.x((k.x0 + k.x1) / 2), F.y((k.y0 + k.y1) / 2), F.size(2.1, 7), { align: 'center', color: C.amber, weight: 700, sans: true });
   }
   if (p.mark) {
     const on = Math.round(f.dials.mark.value) === 1;
     ctx.strokeStyle = on ? C.amber : C.dim; ctx.lineWidth = on ? 2.5 : 1; if (!on) ctx.setLineDash([2, 3]);
     ctx.strokeRect(F.x(0.6), F.y(0.6), F.len(f.size.w - 1.2), F.len(f.size.h - 1.2)); ctx.setLineDash([]); ctx.lineWidth = 1;
-    say(ctx, on ? 'Marked' : 'Tap to mark', F.x(f.size.w - 2.2), F.y(f.size.h - 3.2), F.size(1.9, 6.2), { align: 'right', color: on ? C.amber : C.dim, weight: 700 });
+    if (on) say(ctx, 'Marked', F.x(f.size.w - 2.2), F.y(f.size.h - 3.2), F.size(1.9, 6.2), { align: 'right', color: on ? C.amber : C.dim, weight: 700 });
   }
   if (p.meter) {
     say(ctx, `Overall charge: ${signed(r.charge)}`, F.x(f.size.w - 2.2), F.y(f.size.h - 3.4), F.size(2.2, 7), { align: 'right', color: C.amber, weight: 700 });
@@ -371,7 +396,7 @@ function paintBond(ctx, f, F, b, G) {
   const g = glide(`${f.id}:bond`, b, p.bonded ? 1 : 0, p.bonded ? 1 : 0, 1.8);
   const cx = F.x(G.cx - G.R * 0.7); const cy = F.y(G.cy);
   const cuR = F.len(7);
-  drawMetal(ctx, cx, cy, cuR, 'Cu²⁺', F.size(2.0, 7));
+  drawMetal(ctx, cx, cy, cuR, '$\\ce{Cu^{2+}}$', F.size(2.0, 7));
   // Copper's nine 3d electrons, round the ion.
   for (let i = 0; i < 9; i++) {
     // Spread over the side away from the ammonia, so the gap holds only the bond's own electrons.
@@ -451,14 +476,13 @@ function paintMatch(ctx, f, state, b) {
   const B = state.fixtures[p.b] ? cplxRead(state, p.b).arr : [];
   const key = `${A.join()}|${B.join()}`;
   glide(`${f.id}:turn`, b, res?.seq || 0, res?.seq || 0, 4);
-  say(ctx, `Model ${p.b} against model ${p.a}`, F.x(2.2), F.y(3.2), F.size(2.1, 7), { color: C.dust, weight: 600, maxW: F.len(f.size.w - 4) });
   if (!res || res.key !== key) {
-    say(ctx, res ? 'A model has changed: press again' : 'Press the key below', F.x(2.2), F.y(7.4), F.size(2, 6.5), { color: C.dim, maxW: F.len(f.size.w - 4) });
+    if (res) say(ctx, 'Changed: press again', F.x(2.2), F.y(4.5), F.size(2, 6.5), { color: C.dim, maxW: F.len(f.size.w - 4) });
     return;
   }
   const playing = since(`${f.id}:turn`, b) < 1.4;
-  const words = playing ? `Turning model ${p.b}…` : res.m ? `The same: a turn lays ${p.b} on ${p.a}` : `Different: no turn or flip fits`;
-  say(ctx, words, F.x(2.2), F.y(7.4), F.size(2.1, 7), { color: playing ? C.dust : res.m ? C.phosphor : C.amber, weight: 700, maxW: F.len(f.size.w - 4) });
+  const words = playing ? `Turning ${p.b}…` : res.m ? `Same: ${p.b} fits ${p.a}` : `Different: no turn fits`;
+  say(ctx, words, F.x(2.2), F.y(4.5), F.size(2.1, 7), { color: playing ? C.dust : res.m ? C.phosphor : C.amber, weight: 700, maxW: F.len(f.size.w - 4) });
 }
 
 function countLigands(arr) {

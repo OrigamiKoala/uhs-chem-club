@@ -28,7 +28,7 @@ export const TERMS = [
   { id: 'burette', term: 'burette', gloss: 'a tall glass tube marked in milliliters for adding a measured volume of solution', quest: 'q9-titrate', stage: 2, re: /\bburettes?\b/i },
   { id: 'indicator', term: 'indicator', gloss: 'a dye that changes color when its molecules lose or gain a proton ($\\ce{H+}$)', quest: 'q9-titrate', stage: 2, re: /\b(indicator|dye)s?\b/i },
   { id: 'equivalence', term: 'equivalence point', gloss: 'the moment the added base has exactly used up the acid', quest: 'q9-titrate', stage: 3, re: /\bequivalence point\b/i },
-  { id: 'endpoint', term: 'endpoint', gloss: 'the point in a titration where the indicator changes color', quest: 'q9-titrate', stage: 8, re: /\bendpoint\b/i },
+  { id: 'endpoint', term: 'endpoint', gloss: 'the point in a titration where the indicator changes color', quest: 'q9-titrate', stage: 7, re: /\bendpoint\b/i },
   { id: 'pka', term: '$\\text{p}K_a$', gloss: 'the negative logarithm of $K_a$; the pH where half the acid is ionized', quest: 'q6-titrate', stage: 4, re: /\bpKa\b/ },
   { id: 'buffer', term: 'buffer', gloss: 'a mixture of a weak acid and its conjugate base that keeps the pH almost steady', quest: 'q7-buffer', stage: 1, re: /\bbuffers?\b/i }
 ];
@@ -49,7 +49,7 @@ export const NEEDS = {
   'q2-scale:2': ['log'],
   'q2-scale:3': ['log'],
   'q2-scale:5': ['log'],
-  'q2-scale:9': ['log'],
+  'q2-scale:8': ['log'],
   'q3-weak:3': ['log'],
   'q3-weak:4': ['ratio'],
   'q3-weak:5': ['log', 'ratio'],

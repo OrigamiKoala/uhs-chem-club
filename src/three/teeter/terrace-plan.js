@@ -190,6 +190,20 @@ export const PUMP_PIERS = [
 /** A pump pier's footprint among the pans. */
 export const pumpPier = p => ({ minX: p.x - 2.0, maxX: p.x + 5.6, minZ: p.z - 1.6, maxZ: p.z + 1.6 });
 
+/**
+ * The sail mills (`mills.js`), each on a square pier among the pans: which terrace it stands on, its middle, its scale.
+ * They keep clear of the rooms' roofs, the aqueduct (z -50) and the incline (z 48 to 56).
+ */
+export const MILLS = [
+  { terrace: 0, x: 54.2, z: -20.5, s: 1.12 },
+  { terrace: 1, x: 24, z: -34, s: 1.0 },
+  { terrace: 3, x: -31, z: -35, s: 1.0 },
+  { terrace: 1, x: 24.5, z: 75, s: 1.1 },
+  { terrace: 2, x: -4.5, z: 69, s: 0.95 },
+  { terrace: 3, x: -32, z: 84, s: 1.0 }
+];
+export const millPier = m => ({ minX: m.x - 4.4 * m.s, maxX: m.x + 4.4 * m.s, minZ: m.z - 4.4 * m.s, maxZ: m.z + 4.4 * m.s });
+
 /* ================================================================== the volumes */
 
 const rect = (minX, maxX, minZ, maxZ) => ({ minX, maxX, minZ, maxZ });
@@ -300,6 +314,7 @@ export function makeTerracePlan() {
     // The pump over room 6 stands on a pier among the pans, round the shaft's mouth.
     for (const r of rooms) if (r.shaft) cut.push(shaftPier(r));
     for (const p of PUMP_PIERS) cut.push(pumpPier(p));
+    for (const m of MILLS) cut.push(millPier(m));
     const hits = (a) => cut.some(c => a.minX < c.maxX && a.maxX > c.minX && a.minZ < c.maxZ && a.maxZ > c.minZ);
     const DIK = 0.6;
     for (let k = 0; k < LEVEL.length - 1; k++) {
@@ -350,10 +365,20 @@ export function makeTerracePlan() {
     const boxes = [];
     for (const v of roofed) {
       const r = v.rect;
-      const top = v.kind === 'room' ? v.room.ridge ?? v.room.top : DOOR.top;
       const sky = v.kind === 'room' ? v.room.sky : DOOR_SKY;
       const lo = v.floor.y0;
-      boxes.push({ id: v.id, min: [r.minX - 0.05, lo - 0.3, r.minZ - 0.05], max: [r.maxX + 0.05, lo + top + 0.3, r.maxZ + 0.05], sky });
+      // A weir house stands out among the pans: a box up to its RIDGE reached out through both slopes and drew the outside
+      // of its roof black. Its room's box stops at the eaves, and a second one fills the middle of the roof space, under the tiles.
+      const house = v.kind === 'room' && v.room.ridge;
+      const top = v.kind === 'room' ? v.room.top + (house ? -0.05 : 0.3) : DOOR.top + 0.3;
+      boxes.push({ id: v.id, min: [r.minX - 0.05, lo - 0.3, r.minZ - 0.05], max: [r.maxX + 0.05, lo + top, r.maxZ + 0.05], sky });
+      if (house) {
+        const rise = v.room.ridge - v.room.top, w = r.maxX - r.minX, d = r.maxZ - r.minZ;
+        const loft = v.room.shell === 'gable'
+          ? { min: [r.minX, lo + top, r.minZ + d * 0.27], max: [r.maxX, lo + v.room.top + rise * 0.42, r.maxZ - d * 0.27] }
+          : { min: [r.minX + w * 0.55, lo + top, r.minZ], max: [r.maxX, lo + v.room.top + rise * 0.45, r.maxZ] };
+        boxes.push({ id: `${v.id}-loft`, ...loft, sky });
+      }
     }
     const openings = [];
     for (const r of rooms) {

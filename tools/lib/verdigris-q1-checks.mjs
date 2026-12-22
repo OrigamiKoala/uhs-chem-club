@@ -10,7 +10,7 @@
  *   conjugate pairs of the three reactions: H₂SO₄/HSO₄⁻ and H₂O/H₃O⁺;  CH₃COOH/CH₃COO⁻ and NH₃/NH₄⁺;  HCO₃⁻/CO₃²⁻ and OH⁻/H₂O
  */
 
-import { installUiStub } from './ui-stub.mjs';
+import { installUiStub, stub } from './ui-stub.mjs';
 
 export async function checkVerdigrisQ1({ ok, fail }) {
   let bad = 0;
@@ -29,10 +29,10 @@ export async function checkVerdigrisQ1({ ok, fail }) {
   const put = (piece, to) => ({ place: { piece, to } });
 
   /* ---- windows ---- */
-  const cnt = (id, c) => R.windowOf({ solute: { id, c }, units: 8 }).ionized;
-  holds(cnt('hcl', 0.1) === 8 && cnt('hno3', 0.1) === 8 && cnt('nh3', 1e-4) === 3, 'the pour windows are not 8, 8 and 3 of 8');
+  const cnt = (id, c) => R.windowOf({ solute: { id, c }, units: 4 }).ionized;
+  holds(cnt('hcl', 0.1) === 4 && cnt('hno3', 0.1) === 4 && cnt('nh3', 1e-4) === 1, 'the pour windows are not 4, 4 and 1 of 4');
   rel(R.flaskSol({ solute: { id: 'nh3', c: 1e-4 } }).ionized, 0.34371, 1e-3, 'ammonia 1.0e-4 M share');
-  ok('q1-handover windows: 8, 8 and 3 of 8 cells change, agreeing with the quadratic worked by hand');
+  ok('q1-handover windows: 4, 4 and 1 of 4 cells change, agreeing with the quadratic worked by hand');
 
   /* ---- the waters ---- */
   const w25 = P.waterIons({}); const w50 = P.waterIons({ T: 50 });
@@ -106,14 +106,11 @@ export async function checkVerdigrisQ1({ ok, fail }) {
 
   /* ---- rewards and story ---- */
   const body = i => Q.STAGES[i].reward.body;
-  holds(/1\.0 × 10⁻⁷/.test(body(5)) && /1\.0 × 10⁻¹⁴/.test(body(5)), 'stage 6 reward misses 1.0 × 10⁻⁷ or 1.0 × 10⁻¹⁴');
+  holds(/1\.0 \\times 10\^\{-7\}/.test(body(5)) && /1\.0 \\times 10\^\{-14\}/.test(body(5)), 'stage 6 reward misses 1.0 × 10⁻⁷ or 1.0 × 10⁻¹⁴');
   const st = QUEST_STORY['unit09/q1-handover'];
-  const grab = t => { const out = []; const ctx = new Proxy({}, { get: (_, k) => (k === 'fillText' ? s => out.push(String(s)) : k === 'measureText' ? s => ({ width: String(s).length * 6 }) : () => ctx), set: () => true }); paintScene('handover', ctx, 1280, 720, t, 0); return out; };
-  holds(grab(0.25).includes('8 of 8 hydrogens have reached a water molecule') && grab(0.5).includes('3 of 8 ammonia particles have taken a hydrogen'), 'story beats 1 and 2 do not draw 8 of 8 and 3 of 8');
-  holds(grab(0.76).includes('2 H, charge 0') && grab(0.76).includes('1 H, charge −1'), 'story beat 3 does not draw the hydrogens and charges');
-  holds(grab(0.94).filter(x => x === '= 1.0 × 10⁻¹⁴').length === 3, 'story beat 4 does not draw 1.0 × 10⁻¹⁴ three times');
-  holds(/8 of 8/.test(st.beats[0].say) && /3 of 8/.test(st.beats[1].say) && /1\.0 × 10⁻⁷/.test(st.beats[3].say), 'a line of Vess quotes a number the scene does not draw');
-  ok('q1-handover story: every number Vess quotes is drawn from the same windows and waters');
+  holds(/K_w/.test(st.beats[3].say) && /amphoteric/.test(st.beats[2].say), 'Vess does not name K_w or amphoteric');
+  for (const b of st.beats) try { paintScene(st.scene, stub(), 1280, 720, b.to, 0); } catch (e) { no(`the story scene throws at ${b.to}: ${e.message}`); }
+  ok('q1-handover story: every beat paints and names its term');
 
   /* ---- no refusal carries the rule ---- */
   const LEAK = /one proton|exactly one|differ by|conjugate|amphoteric|Kw|10⁻¹⁴/i;

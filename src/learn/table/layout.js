@@ -46,7 +46,12 @@ export const INSTRUMENT_NAMES = new Set([
   'Lead-in', 'Inside the flask', 'Inside the heated water', 'Bond pull dial', 'Energy test', 'Energy of the pair', 'Vessels', 'Shelf',
   'Reaction close-up', 'Flask close-up', 'Dye close-up', 'Acid molecules close-up', 'Ions close-up', 'Water close-up', 'Salt ion close-up',
   'Close-up', 'Cell under load', 'Signs of a reaction', 'Wall hits, one particle count', 'Particles drifting at random',
-  'Two boxes (left and right)', 'BEACON ATOM', 'ORBITAL SLICE'
+  'Two boxes (left and right)', 'BEACON ATOM', 'ORBITAL SLICE',
+  'Cylinder and piston', 'One particle', 'Reference gauge',
+  'Ladder', 'Atom', 'Atom and its ions', 'Lamp, sample and prism', 'Color wheel',
+  'd electrons and the light', 'Magnet balance', 'Fill Lowest', 'Test arrangements',
+  'Neighboring ions', 'Rotating a square', 'Two metal ions in water',
+  'Energy ladder', 'd orbitals split by six ligands'
 ]);
 /** Is this fixture's title one that is printed (see `INSTRUMENT_NAMES`)? `own`: asked by a kit that prints the title itself (and set
  * `hideLabel` so the table does not print it twice). */
@@ -137,7 +142,9 @@ export function labelLines(state, kind, zone) {
   const r = rectOf(zone, kind === 'slot' ? SIZES.slot : kind === 'container' ? SIZES.container : SIZES.tray);
   if (!printsZoneLabel(zone)) return [];
   if (kind === 'slot') {
-    return zone.label?.trim() ? [{ x: r.x0 + r.w / 2, baseline: r.y1 + LABEL.slotBelow, align: 'center', text: zone.label, size: fitSize(zone.label, Math.max(r.w, 22)) }] : [];
+    // `labelAbove`: the word heads a column of slots instead of naming the one slot under it.
+    const base = zone.labelAbove ? r.y0 - LABEL.above - 1.6 : r.y1 + LABEL.slotBelow;
+    return zone.label?.trim() ? [{ x: r.x0 + r.w / 2, baseline: base, align: 'center', text: zone.label, size: fitSize(zone.label, Math.max(r.w, 22)) }] : [];
   }
   const out = [];
   if (zone.label?.trim()) {

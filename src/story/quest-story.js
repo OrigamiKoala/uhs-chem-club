@@ -50,7 +50,7 @@ export const QUEST_STORY = {
     role: 'Direct Clue',
     mystery: 'The reactor slag holds metals nobody loaded in, like thorium and lead. Where did they come from?',
     beats: [
-      { to: 0.32, say: 'Uranium-238 lost 2 protons and 2 neutrons, balancing both numbers: 238 = 234 + 4 and 92 = 90 + 2.' },
+      { to: 0.32, say: 'Uranium-238 lost 2 protons and 2 neutrons, balancing both numbers: $238 = 234 + 4$ and $92 = 90 + 2$.' },
       { to: 0.65, say: 'In beta decay, a neutron turned into a proton, changing thorium-234 into protactinium-234 with the same mass number.' },
       { to: 0.96, say: 'Eight alpha decays and six beta decays stepped uranium-238 all the way down to lead-206.' }
     ],
@@ -100,95 +100,17 @@ export const QUEST_STORY = {
     ],
     pin: 'Nuclear decay and fission change elements, not alchemy; the Fifth\'s reactor is now under control.'
   },
-  /* ---- Thornmere: what is the Fifth's armor made of, and where can it be cut? ---- */
-  'unit13/q1-chains': {
-    scene: 'thorn-chains',
-    role: 'Direct Clue',
-    mystery: 'Black tar is dragged from the swamp to the Fifth\'s plant every night. What carbon-and-hydrogen chains is the tar made of?',
-    beats: [
-      { to: 0.32, say: 'Two carbons held six hydrogens: each carbon used one of its four bonds on the other and three on hydrogens.' },
-      { to: 0.66, say: 'Adding a third carbon replaced one hydrogen and brought three of its own, so the chain gained two hydrogens.' },
-      { to: 0.96, say: 'When hexane\'s two ends joined into a ring, each end gave up a hydrogen, leaving twelve hydrogens.' }
-    ],
-    pin: 'The swamp tar is alkanes: chains and rings of carbon and hydrogen atoms.'
-  },
-  'unit13/q2-unsat': {
-    scene: 'thorn-unsat',
-    role: 'Direct Clue',
-    mystery: 'The Fifth Guild heats the swamp tar to crack its chains into double-bonded molecules. How do those double bonds react?',
-    beats: [
-      { to: 0.32, say: 'Bromine used the double bond\'s second pair and attached to both carbons, turning the orange bromine water clear.' },
-      { to: 0.66, say: 'With H–Br, the double bond\'s second pair moved to the hydrogen atom, and bromine left carrying the shared pair.' },
-      { to: 0.96, say: 'That bromide ion then bonded to the other carbon, completing an addition reaction with nothing left over.' }
-    ],
-    pin: 'The heater turns the tar into double-bonded molecules that can link together.'
-  },
-  'unit13/q3-isomers': {
-    scene: 'thorn-isomers',
-    role: 'Direct Clue',
-    mystery: 'Two drums carry the same formula, but only one of them builds armor. How can they differ?',
-    beats: [
-      { to: 0.32, say: 'Butane and 2-methylpropane have the same atoms connected in a different order, making two distinct molecules with one formula.' },
-      { to: 0.66, say: 'A double bond cannot rotate, so placing two chlorines on the same side or opposite sides makes two different molecules.' },
-      { to: 0.96, say: 'No rotation could match CHFClBr to its mirror image. Four different groups around one carbon make it chiral.' }
-    ],
-    pin: 'The drums hold the same atoms in different orders, sides, or mirror forms.'
-  },
-  'unit13/q4-groups': {
-    scene: 'thorn-groups',
-    role: 'Direct Clue',
-    mystery: 'One drum\'s liquid is eating through steel, while the other drum is safe. What small group of atoms makes them behave so differently?',
-    beats: [
-      { to: 0.32, say: 'Ethanol\'s –OH group attracts the molecules next to it, so it boils much higher than methoxymethane despite having the same formula.' },
-      { to: 0.66, say: 'Ethanoic acid gave a proton to water, and the negative charge it left behind spread evenly across two oxygens.' },
-      { to: 0.96, say: 'Methylamine\'s nitrogen pulled a proton away from water, showing that an amine acts as a base.' }
-    ],
-    pin: 'The corrosive drum holds a carboxylic acid, which eats steel; the safe drum holds alcohol.'
-  },
-  'unit13/q5-reactions': {
-    scene: 'thorn-reactions',
-    role: 'Direct Clue',
-    mystery: 'The Fifth joins that acid and an alcohol into links for its armor. How is each link made, and what could undo it?',
-    beats: [
-      { to: 0.32, say: 'Hydroxide moved to the electron-poor carbon next to bromine, swapping places with bromine in a substitution.' },
-      { to: 0.66, say: 'Ethanol\'s oxygen bonded to the acid\'s C=O carbon and released a water molecule, joining them into an ester.' },
-      { to: 0.96, say: 'Hydroxide moved to that same carbon and split the ester back apart. Adding water back, helped by hydroxide, reverses the link.' }
-    ],
-    pin: 'Each armor link forms by releasing water, so water and hydroxide break it.'
-  },
-  'unit13/q6-polymers': {
-    scene: 'thorn-polymers',
-    role: 'Station Fix',
-    mystery: 'The outpost\'s plastic armor shrugs off an axe and a torch. Where is its weak point?',
-    beats: [
-      { to: 0.32, say: 'Each monomer opened its double bond to link with the next, building a long chain of single bonds with no leftover pieces.' },
-      { to: 0.66, say: 'Two-ended monomers joined by releasing one water molecule at each link, so four monomers released three waters.' },
-      { to: 0.96, say: 'Glycine molecules joined the same way through nitrogen and C=O carbons, forming the amide links found in proteins.' }
-    ],
-    pin: 'The armor breaks at its chemical links, and hydroxide cuts right through them.'
-  },
-  'unit13/boss-carapace': {
-    scene: 'thorn-carapace',
-    role: 'Boss Payoff',
-    mystery: 'The armor is sealed by a crawler of wax, seams, and plastic plates. How do we strip it to see what is underneath?',
-    beats: [
-      { to: 0.32, say: 'The wax was C₃₀H₆₂, and the seam sample that turned bromine water clear held the double bond.' },
-      { to: 0.66, say: 'The chiral sample\'s second carbon held four different groups, and the link\'s C=O carbon was the electron-poor site.' },
-      { to: 0.96, say: 'Hydroxide moved to that carbon and broke every amide link, peeling the plastic armor off to reveal heavy lead shielding underneath.' }
-    ],
-    pin: 'Hydrolysis unlinked the plastic armor, revealing heavy lead plates underneath.'
-  },
   /* ---- Quicklight: why are the storm-belt cracking towers spiking? ---- */
   'unit12/q1-dblock': {
     scene: 'lode-dblock',
     role: 'Direct Clue',
     mystery: 'The Fifth\'s manifest calls every drum iron salt, yet one sealed drum holds a 3+ ion with five 3d electrons. Which metal is it?',
     beats: [
-      { to: 0.34, say: 'Neutral iron fills 4s first, then places six electrons into 3d: five singly, then one pair.' },
-      { to: 0.7, say: 'Once iron carries a positive charge, 3d drops below 4s, so the two 4s electrons leave first to form Fe²⁺.' },
-      { to: 0.97, say: 'Removing one 3d electron leaves Fe³⁺ (iron(III)) with five 3d electrons, matching the sealed drum.' }
+      { to: 0.34, say: 'Neutral iron fills $4s$ first, then places six electrons into $3d$: five singly, then one pair.' },
+      { to: 0.7, say: 'Once iron carries a positive charge, $3d$ drops below $4s$, so the two $4s$ electrons leave first to form $\\ce{Fe^{2+}}$.' },
+      { to: 0.97, say: 'Removing one $3d$ electron leaves $\\ce{Fe^{3+}}$ (iron(III)) with five $3d$ electrons, matching the sealed drum.' }
     ],
-    pin: 'Iron loses 4s before 3d, leaving Fe³⁺ with five 3d electrons: the drum holds iron(III).'
+    pin: 'Iron loses $4s$ before $3d$, leaving $\\ce{Fe^{3+}}$ with five $3d$ electrons: the drum holds iron(III).'
   },
   'unit12/q2-charges': {
     scene: 'lode-charges',
@@ -196,10 +118,10 @@ export const QUEST_STORY = {
     mystery: 'Two drums of the same metal are marked +2 and +3. Can one metal form both?',
     beats: [
       { to: 0.32, say: 'Calcium loses two outer electrons at low energy, but the third comes from the inner shell and takes four times as much energy.' },
-      { to: 0.64, say: 'Manganese climbs in steady steps through seven outer electrons, letting it form oxidation states from +2 to +7.' },
-      { to: 0.95, say: 'Fe²⁺ loses its next electron for 2,957 kJ/mol, less than Mn²⁺\'s 3,248, because its paired 3d electron is repelled by its partner.' }
+      { to: 0.64, say: 'Manganese climbs in steady steps through seven outer electrons, letting it form oxidation states from $+2$ to $+7$.' },
+      { to: 0.95, say: '$\\ce{Fe^{2+}}$ loses its next electron for $2{,}957\\text{ kJ/mol}$, less than $\\ce{Mn^{2+}}$\'s $3{,}248$, because its paired $3d$ electron is repelled by its partner.' }
     ],
-    pin: 'Yes: 4s and 3d electrons leave in steady steps, so iron forms both Fe²⁺ and Fe³⁺.'
+    pin: 'Yes: $4s$ and $3d$ electrons leave in steady steps, so iron forms both $\\ce{Fe^{2+}}$ and $\\ce{Fe^{3+}}$.'
   },
   'unit12/q3-complex': {
     scene: 'lode-complex',
@@ -207,8 +129,8 @@ export const QUEST_STORY = {
     mystery: 'Ammonia spilled into a pale blue copper drum and turned it deep blue. What did ammonia do to the copper ions?',
     beats: [
       { to: 0.3, say: 'Ammonia replaced four water molecules around each copper(II) ion, turning the pale blue solution deep blue.' },
-      { to: 0.62, say: 'Copper kept all nine 3d electrons, while each nitrogen donated its lone pair to form a coordinate bond.' },
-      { to: 0.95, say: 'Coordination number counts bonded donor atoms: six H₂O on Fe³⁺, four larger Cl⁻ on Cu²⁺, and three two-bond en ligands on Ni²⁺.' }
+      { to: 0.62, say: 'Copper kept all nine $3d$ electrons, while each nitrogen donated its lone pair to form a coordinate bond.' },
+      { to: 0.95, say: 'Coordination number counts bonded donor atoms: six $\\ce{H2O}$ on $\\ce{Fe^{3+}}$, four larger $\\ce{Cl-}$ on $\\ce{Cu^{2+}}$, and three two-bond en ligands on $\\ce{Ni^{2+}}$.' }
     ],
     pin: 'Ammonia bonded as a ligand around each copper ion, forming a deep blue complex ion.'
   },
@@ -217,8 +139,8 @@ export const QUEST_STORY = {
     role: 'Direct Clue',
     mystery: 'Two drums share one formula but behave differently. How can one formula be two different substances?',
     beats: [
-      { to: 0.3, say: 'Six ligands spread 90° apart into an octahedron; four form a tetrahedron or, on Pt²⁺, a flat square.' },
-      { to: 0.62, say: 'Around Pt²⁺, two NH₃ and two Cl⁻ formed two distinct isomers that no rotation or flip could match.' },
+      { to: 0.3, say: 'Six ligands spread $90^\\circ$ apart into an octahedron; four form a tetrahedron or, on $\\ce{Pt^{2+}}$, a flat square.' },
+      { to: 0.62, say: 'Around $\\ce{Pt^{2+}}$, two $\\ce{NH3}$ and two $\\ce{Cl-}$ formed two distinct isomers that no rotation or flip could match.' },
       { to: 0.95, say: 'With the two chloride ions side by side the isomer is cis; across from each other it is trans.' }
     ],
     pin: 'The same atoms arranged differently in 3D form different substances called isomers (cis and trans).'
@@ -230,9 +152,9 @@ export const QUEST_STORY = {
     beats: [
       { to: 0.3, say: 'The blue copper solution absorbed orange and red from white light, so the remaining light looked blue.' },
       { to: 0.62, say: 'Six ligands split the five d orbitals into two levels; a photon is absorbed only when its energy lifts a d electron across that gap.' },
-      { to: 0.95, say: 'Swapping water for ammonia widened the gap to 199 kJ/mol, so the complex absorbed higher-energy orange light and let red pass through.' }
+      { to: 0.95, say: 'Swapping water for ammonia widened the gap, so the complex absorbed higher-energy orange light instead of red, and let red pass through.' }
     ],
-    pin: 'Yes: a complex\'s color reveals its d-orbital gap and ligands, while d⁰ and d¹⁰ stay colorless.'
+    pin: 'Yes: color shows the d-orbital gap; ions with no or full d orbitals stay colorless.'
   },
   'unit12/q6-spin': {
     scene: 'lode-spin',
@@ -250,9 +172,9 @@ export const QUEST_STORY = {
     role: 'Boss Payoff',
     mystery: 'The sorting magnet sorts every metal drum in the canyon by charge, color, and pull. Can you shut it down?',
     beats: [
-      { to: 0.35, say: 'Stripping Mn to Mn²⁺ (3d⁵) and reading vanadium\'s +5 ionization jump broke the Coil\'s first two locks.' },
-      { to: 0.70, say: 'Adding ligand charges gave [Co(NH₃)₅Cl]²⁺ (+2), and blue absorption matched [Co(NH₃)₆]³⁺ to its orange color.' },
-      { to: 0.95, say: 'High-spin [Fe(H₂O)₆]³⁺ (five unpaired electrons) pulled far harder than low-spin [Fe(CN)₆]³⁻, powering down the Coil.' }
+      { to: 0.35, say: 'Manganese lost both $4s$ electrons to become $\\ce{Mn^{2+}}$, and the sealed metal\'s ionization jump after five electrons showed vanadium reaches $+5$.' },
+      { to: 0.70, say: 'Adding the ligands\' charges to cobalt\'s gave $\\ce{[Co(NH3)5Cl]^{2+}}$ a charge of $+2$, and a complex absorbing blue looks orange.' },
+      { to: 0.95, say: '$\\ce{[Fe(H2O)6]^{3+}}$ (narrow gap, five unpaired electrons) pulled far harder than $\\ce{[Fe(CN)6]^{3-}}$, whose electrons paired across the wide gap.' }
     ],
     pin: 'Every drum is identified by d electrons, ligands, color, and pull; the Coil is shut down.'
   },
@@ -430,50 +352,49 @@ export const QUEST_STORY = {
   'unit09/q2-scale': {
     scene: 'scale',
     role: 'Direct Clue',
-    mystery: 'The acid meters on the marsh tanks read numbers only a few steps apart. How much more acidic is a tank one step lower?',
+    mystery: 'How do we measure how reactive acids are?',
     beats: [
-      { to: 0.26, say: 'Each tenfold dilution of hydrochloric acid raised the pH by 1: 1.00, 2.00, 3.00. Each step down on the pH scale is ten times more acidic.' },
+      { to: 0.26, say: 'Each tenfold dilution of hydrochloric acid raised the pH by 1: 1.00, 2.00, 3.00. Each step down on the pH scale means ten times more $\\ce{H3O+}$.' },
       { to: 0.52, say: 'On sodium hydroxide, pOH measures hydroxide the way pH measures hydronium. At 25 °C the two always add up to 14.00.' },
-      { to: 0.78, say: 'Diluting 1.0 × 10⁻⁶ M hydrochloric acid gave pH 6.00, 6.79, 6.98 and 7.00. Water’s own hydronium ions keep the pH from rising past 7.' },
-      { to: 0.94, say: 'Water at 50 °C reads 6.63 yet still holds equal H₃O⁺ and OH⁻. Neutral means equal amounts of both ions, which equals pH 7 only at 25 °C.' }
+      { to: 0.78, say: 'Diluting $1.0 \\times 10^{-6}\\text{ M}$ hydrochloric acid gave pH 6.00, 6.79, 6.98 and 7.00. Water’s own hydronium ions keep the pH from rising past 7.' },
+      { to: 0.94, say: 'Water at 50 °C reads 6.63 yet still holds equal $\\ce{H3O+}$ and $\\ce{OH-}$. Neutral means equal amounts of both ions, which is pH 7 only at 25 °C.' }
     ],
-    pin: 'Each pH step is a tenfold change in acidity.'
+    pin: 'pH measures how much $\\ce{H3O+}$ an acid makes; each pH step is a tenfold change.'
   },
   'unit09/q1-handover': {
     scene: 'handover',
     role: 'Direct Clue',
-    mystery: 'The runoff from the Fifth\'s plant is eating through the fort\'s pipes. What is it doing to the water it reaches?',
+    mystery: 'Runoff from the Fifth Guild\'s ore plant is eating through the fort\'s pipes. What does it do to the water it reaches?',
     beats: [
-      { to: 0.26, say: 'When HCl meets water, 8 of 8 hydrogens leave as protons and join water molecules to make hydronium. A proton donor like HCl is a Brønsted-Lowry acid.' },
-      { to: 0.52, say: 'Ammonia has no OH group, yet it took a proton from water in 3 of 8 pairs. A proton acceptor is a Brønsted-Lowry base.' },
-      { to: 0.78, say: 'An acid and what it leaves behind differ by one proton, forming a conjugate pair. Water acts as both acid and base, so it is amphoteric.' },
-      { to: 0.94, say: 'Even pure water forms a few ions—1.0 × 10⁻⁷ mol/L of each. Multiplied together, they give Kw = 1.0 × 10⁻¹⁴ at 25 °C.' }
+      { to: 0.26, say: 'Every $\\ce{HCl}$ handed its hydrogen, as a proton, to a water molecule, making hydronium ($\\ce{H3O+}$). A proton donor is a Brønsted–Lowry acid.' },
+      { to: 0.52, say: 'Ammonia has no $\\ce{OH-}$, yet it took a proton from water, leaving $\\ce{OH-}$ behind. A proton acceptor is a Brønsted–Lowry base.' },
+      { to: 0.78, say: 'Take one proton off an acid and what is left is its conjugate base. Water gave a proton here and took one before, so it is amphoteric.' },
+      { to: 0.94, say: 'Even pure water does this to itself now and then. The two ions it makes always multiply to the same number, $K_w$.' }
     ],
     pin: 'The runoff donates protons to the water: it is acid waste.'
   },
   'unit09/q8-capacity': {
-    scene: 'capacity-limit',
+    scene: 'capacity',
     role: 'Station Fix',
-    mystery: 'How does pH shift a buffer\'s two forms, and how much acid can the fort\'s buffer take before failing?',
+    mystery: 'The buffer in the fort’s tank cannot last forever. How much acid can it take before it fails?',
     beats: [
-      { to: 0.26, say: 'At pH 3 the strip showed 98 acetic acid to 2 acetate, and at pH 6 it showed 5 to 95. An acid keeps its H⁺ below its pKa and loses its H⁺ above it.' },
-      { to: 0.5, say: 'The same pour moved the 0.010 M buffer from 4.75 to 4.27 and the 0.10 M buffer only from 4.74 to 4.70. Buffer capacity grows with concentration.' },
-      { to: 0.76, say: 'Flask 1 held 40 particles of acetate and each pour used 5. After 8 pours its acetate was nearly used up (2 left) and the pH dropped from 4.75 to 3.05.' },
-      { to: 0.94, say: 'One pour of 10 acid particles dissolved 5 units of magnesium hydroxide, because acid reacts with its OH⁻, but none of the silver chloride. Salts whose ions react with acid dissolve more in acid.' }
+      { to: 0.33, say: 'At a low pH acetate picks up $\\ce{H+}$, and at a high pH acetic acid loses it. The two are equal when the pH is the $\\text{p}K_a$.' },
+      { to: 0.66, say: 'The same acid went into both buffers. The small one ran out of acetate, so the $\\ce{H3O+}$ stayed, while the large one still had acetate left.' },
+      { to: 0.94, say: '$\\ce{OH-}$ in a solid takes $\\ce{H+}$, so acid dissolves $\\ce{Mg(OH)2}$. $\\ce{Cl-}$ does not, so $\\ce{AgCl}$ stays solid.' }
     ],
-    pin: 'The larger buffer holds 120 particles of acetate—about 24 pours before protection fails.'
+    pin: 'It can take 0.60 mol of acid before its acetate is gone.'
   },
   'unit09/q7-buffer': {
-    scene: 'buffer-catch',
+    scene: 'buffers',
     role: 'Station Fix',
-    mystery: 'Acid from the marsh keeps splashing into the fort\'s drinking water. What can we add to keep the water steady?',
+    mystery: 'Acid from the marsh keeps splashing into the fort’s drinking water. What can we add to keep the water steady?',
     beats: [
-      { to: 0.28, say: 'The same pour of acid dropped plain water from 7.00 to 2.04, while the mixture moved only from 4.74 to 4.66. A weak acid with its conjugate base is a buffer.' },
-      { to: 0.52, say: 'In the buffer, acetate caught the added acid: acetate fell from 100 particles to 90 and acetic acid rose from 100 to 110.' },
-      { to: 0.76, say: 'Added base works the other way: acetic acid fell from 100 to 90 and acetate rose to 110, so the pH rose only from 4.74 to 4.83.' },
-      { to: 0.94, say: 'Buffer pH equals pKa + log(acetate ÷ acetic acid): 100 to 100 reads 4.74, 150 to 50 reads 5.22, and 100 to 10 reads 5.74.' }
+      { to: 0.26, say: 'In plain water the added $\\ce{H3O+}$ had nothing to react with, so the pH fell a lot. In the buffer, acetate took its $\\ce{H+}$.' },
+      { to: 0.5, say: 'A buffer holds a weak acid and its conjugate base. The base takes $\\ce{H+}$ from added acid, and the acid gives $\\ce{H+}$ to added base.' },
+      { to: 0.76, say: 'You also made a buffer from acetic acid alone. $\\ce{OH-}$ turned half of it into acetate, and with equal amounts the pH was the $\\text{p}K_a$.' },
+      { to: 0.94, say: 'Ammonium and ammonia do the same two jobs, but near pH 9.26. The $\\text{p}K_a$ of the acid sets the pH a buffer holds.' }
     ],
-    pin: 'A weak acid with its conjugate base holds intake pH steady against acid and base.'
+    pin: 'A weak acid with its conjugate base keeps the water’s pH steady.'
   },
   'unit09/q3-weak': {
     scene: 'weak-windows',
@@ -481,46 +402,47 @@ export const QUEST_STORY = {
     mystery: 'Two waste tanks hold the same amount of acid, yet one eats through steel and the other barely stains it. Why?',
     beats: [
       { to: 0.26, say: 'At the same 0.10 M concentration, hydrochloric acid donated every proton while acetic acid donated only a few: pH 1.00 against 2.88.' },
-      { to: 0.54, say: 'Diluting acetic acid causes a larger fraction of it to ionize: 3 of 200 units at 0.10 M, 8 at 0.010 M and 25 at 0.0010 M.' },
-      { to: 0.76, say: '[H₃O⁺][CH₃COO⁻] ÷ [CH₃COOH] equals the same constant Ka in every flask, at every concentration.' },
-      { to: 0.94, say: 'For any conjugate acid–base pair, Ka × Kb = 1.0 × 10⁻¹⁴, so a larger Ka always means a smaller Kb.' }
+      { to: 0.54, say: 'Diluting acetic acid makes a larger share of it ionize: 3 of 200 molecules at 0.10 M, 8 at 0.010 M and 25 at 0.0010 M.' },
+      { to: 0.76, say: '$\\frac{[\\ce{H3O+}][\\ce{CH3COO-}]}{[\\ce{CH3COOH}]}$ equals the same constant $K_a$ in every flask, at every concentration.' },
+      { to: 0.94, say: 'For any acid and its conjugate base, $K_a \\times K_b = 1.0 \\times 10^{-14}$, so a larger $K_a$ always means a smaller $K_b$.' }
     ],
     pin: 'The harsh tank holds a strong acid (ionizes completely); weak acids ionize only partly.'
   },
   'unit09/q6-titrate': {
-    scene: 'titration-reads',
+    scene: 'titration-curves',
     role: 'Station Fix',
     mystery: 'The worst waste tank must be neutralized exactly. How much base does it take?',
     beats: [
-      { to: 0.28, say: 'Adding base to 25.0 mL of hydrochloric acid raised the pH slowly until it jumped steeply through 7.00 at 25.0 mL. That jump is the equivalence point.' },
-      { to: 0.54, say: 'Acetic acid took the same 25.0 mL of base, yet its equivalence point was pH 8.72 instead of 7.00. Equivalence pH depends on the acid.' },
-      { to: 0.78, say: 'Halfway to equivalence, the pH (4.75 for acetic acid, 3.75 for formic acid) matched each acid’s pKa (4.74 and 3.74). That is the half-equivalence point.' },
-      { to: 0.94, say: 'Sulfurous acid jumped steeply twice, at 10.0 mL and 20.0 mL. A polyprotic acid gives up its protons one at a time.' }
+      { to: 0.2, say: 'The pH climbs slowly while $\\ce{H3O+}$ is left, then jumps when the last of it is gone. The volume at the jump is exactly enough base.' },
+      { to: 0.4, say: 'Acetic acid needed the same volume, but its flask read 8.72 at the jump. The acetate left behind takes $\\ce{H+}$ from water and makes $\\ce{OH-}$.' },
+      { to: 0.6, say: 'Halfway to the jump there is as much acetate as acetic acid. At that point the pH equals the $\\text{p}K_a$, so a curve can tell you the $K_a$ of an acid.' },
+      { to: 0.8, say: 'Sulfurous acid is polyprotic. It gives up one $\\ce{H+}$ and then a second, so its curve jumps twice.' },
+      { to: 0.95, say: 'Ammonia is a base, so adding acid makes its curve fall instead. It ends below 7, because $\\ce{NH4+}$ gives $\\ce{H+}$ to water.' }
     ],
-    pin: 'The pH curve pinpointed neutralization: 25.0 mL of 0.100 M base for 25.0 mL acid.'
+    pin: 'Pour base until the pH jumps: that volume is exactly enough.'
   },
   'unit09/q4-structure': {
     scene: 'race-pairs',
     role: 'Direct Clue',
     mystery: 'Why does one tank\'s acid eat through steel faster than another\'s?',
     beats: [
-      { to: 0.28, say: 'In the proton race, HF kept all 100 protons against chloride, while HCl gave all 100 to fluoride. Across a row, electronegativity wins; down a column, atom size wins.' },
-      { to: 0.54, say: 'HBr gave 96 of 100 protons to chloride (while HCl gave only 4 to bromide). Down a column, the larger atom stabilizes negative charge better, making a stronger acid.' },
-      { to: 0.78, say: 'Each extra oxygen on chlorine pulls electron density through the bonds (the inductive effect), stabilizing the conjugate base and strengthening the acid.' },
-      { to: 0.94, say: 'Resonance spreads acetate’s negative charge across two oxygens, making acetic acid far stronger than ethanol.' }
+      { to: 0.28, say: 'From $\\ce{HF}$ to $\\ce{HCl}$ to $\\ce{HBr}$ the halogen gets bigger. Its bond to H is weaker and its conjugate base spreads the negative charge over more space, so the acid is stronger.' },
+      { to: 0.54, say: 'From $\\ce{CH4}$ to $\\ce{HF}$ the atom holding H is more electronegative. It holds the negative charge better after the proton leaves, so the acid is stronger.' },
+      { to: 0.78, say: 'In $\\ce{ClO-}$ one oxygen carries the whole negative charge. In $\\ce{ClO4-}$ four oxygens share it, so $\\ce{HClO4}$ is far stronger than $\\ce{HClO}$.' },
+      { to: 0.94, say: 'Acetate shares its charge between two oxygens by resonance; the base left by ethanol keeps it on one. Acetic acid is the stronger acid.' }
     ],
-    pin: 'An acid is stronger when its conjugate base stabilizes negative charge better.'
+    pin: 'The faster acid is stronger: its conjugate base holds the negative charge better.'
   },
   'unit09/q5-salts': {
     scene: 'salt-reads',
     role: 'Station Fix',
     mystery: 'The worst waste tank has been neutralized. Is its water safe now?',
     beats: [
-      { to: 0.3, say: 'Neutralization ended at pH 7.00 only when both acid and base were strong. Acetic acid with NaOH ended at 8.72, and ammonia with HCl ended at 5.28.' },
-      { to: 0.62, say: 'Sodium chloride read 7.00, sodium fluoride 8.09, and ammonium chloride 5.13. Ions from weak acids or bases react with water; ions from strong ones do not.' },
-      { to: 0.94, say: 'When acid or base is left over, the excess sets the pH. After 20.0 mL of base met 30.0 mL of acid, 33 of 100 acid units remained and the flask read 1.70.' }
+      { to: 0.32, say: 'With the acid and base all used up, only a salt is left. $\\ce{NaCl}$ read 7.00, but sodium acetate read 8.72 and $\\ce{NH4Cl}$ read 5.28, because acetate takes $\\ce{H+}$ from water and $\\ce{NH4+}$ gives it.' },
+      { to: 0.64, say: 'Ions from strong acids and bases leave water alone. An ion from a weak acid makes the water basic, and an ion from a weak base makes it acidic.' },
+      { to: 0.94, say: 'If one runs out first, the other sets the pH. Two $\\ce{OH-}$ could use up only two of every three $\\ce{H3O+}$, so the flask read 1.70, which is still strongly acidic.' }
     ],
-    pin: 'Not always: neutralizing the waste tank\'s weak acid still leaves a basic salt behind.'
+    pin: 'Not always: it is neutral only if both were strong and neither was left over.'
   },
   /* ---- Verdigris: the Fifth called the marsh water acid and measured nothing ---- */
   'unit09/boss-leach': {
@@ -528,13 +450,13 @@ export const QUEST_STORY = {
     role: 'Boss Payoff',
     mystery: 'The Leach labels all five intake vats "acid" without measuring them. What is really in each vat?',
     beats: [
-      { to: 0.20, say: 'At 60 °C, water splits into more ions so neutral water reads pH 6.51 with equal H₃O⁺ and OH⁻, while a dilute base at 60 °C reads 7.00 with far more OH⁻.' },
-      { to: 0.40, say: 'Formic acid read 2.54, acetic acid 2.88, and hydrofluoric acid 3.26. The pH depended on total H₃O⁺ made, not just the share of molecules split.' },
-      { to: 0.60, say: 'Ammonium nitrate read 4.98 (acidic), potassium chloride 7.00 (neutral), and sodium carbonate 11.65 (basic). Only ions from weak parents react with water.' },
-      { to: 0.80, say: 'Ammonia reached equivalence at 25.0 mL of acid and pH 5.28. Methyl red changed color right across that jump, while the other indicators did not.' },
-      { to: 0.94, say: '100 acetic acid particles with 227 acetate particles read pH 5.10. Choosing the buffer ratio sets the target pH.' }
+      { to: 0.20, say: 'The first vat was neutral. At 60 °C, water with equal $\\ce{H3O+}$ and $\\ce{OH-}$ reads pH 6.51, not 7.' },
+      { to: 0.40, say: 'The second vat held weak acids. The one with the most $\\ce{H3O+}$ had the lowest pH, and that depends on both the concentration and the share ionized.' },
+      { to: 0.60, say: 'The third vat held salts. $\\ce{NH4+}$ gives $\\ce{H+}$ to water and makes it acidic, while $\\ce{CO3^{2-}}$ takes $\\ce{H+}$ from water and makes it basic.' },
+      { to: 0.80, say: 'The fourth vat was ammonia, a base. Methyl red changes color where its pH drops, which is below 7 because $\\ce{NH4+}$ is left.' },
+      { to: 0.94, say: 'The last was a buffer. With 3 ammonia for every ammonium it holds pH 9.73, so it is basic too.' }
     ],
-    pin: 'Each vat differed: warm neutral water, weak acids, reactive salts, ammonia, and a 2.27:1 buffer.'
+    pin: 'Only one vat held just acid; the others held water, salts, a base and a buffer.'
   },
   /* ---- Teeter: is a pan the Fifth calls finished really finished? ---- */
   'unit08/boss-tipper': {
@@ -987,16 +909,16 @@ export const QUEST_STORY = {
     pin: 'No, this is not possible. 40 tons of ore make at most 28 tons of iron.'
   },
   'unit09/q9-titrate': {
-    scene: 'burette-count',
+    scene: 'titration',
     role: 'Station Fix',
     mystery: 'A marsh sample holds an acid of unknown concentration. How can we measure it?',
     beats: [
-      { to: 0.24, say: 'A burette adds a known base to the acid in measured amounts. Its reading tracks the volume added.' },
-      { to: 0.5, say: 'Each mole of OH⁻ neutralizes one mole of H⁺ — so an acid like H₂SO₄ that releases two H⁺ needs twice as much base.' },
-      { to: 0.74, say: 'An indicator changes color when its molecules lose H⁺. Where it changes is the endpoint; a good indicator matches its endpoint to the equivalence point.' },
-      { to: 0.95, say: 'Dividing the moles of acid neutralized by the acid\'s volume in liters gives its concentration: 0.180 mol/L for the sample.' }
+      { to: 0.24, say: 'Each $\\ce{OH-}$ from the burette takes one $\\ce{H+}$ from one $\\ce{H3O+}$. When the acid is exactly used up, the flask is at its equivalence point.' },
+      { to: 0.5, say: 'Each $\\ce{H2SO4}$ releases two $\\ce{H+}$, so it needs twice as much base as $\\ce{HCl}$ of the same concentration.' },
+      { to: 0.74, say: 'An indicator changes color when it loses its $\\ce{H+}$. Methyl orange loses it while $\\ce{H3O+}$ is still left, phenolphthalein only when it is gone.' },
+      { to: 0.95, say: 'The base used gives the moles of acid. Divide by the volume of acid to get its concentration.' }
     ],
-    pin: 'Titration showed the marsh HCl sample is 0.180 mol/L.'
+    pin: 'Add base of known concentration until the acid is used up: the sample is $0.180\\text{ M}$.'
   },
   'unit07/q8-kinds': {
     scene: 'furnace-log',

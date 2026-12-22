@@ -62,9 +62,9 @@ const imfRank = id => {
 const mass = id => `${SUBSTANCES[id].M.toFixed(SUBSTANCES[id].M < 100 ? 1 : 0)} g/mol`;
 /** A row of `n` cards along the bottom of the table. */
 const at = (n, y = 54, x0 = 24, pitch = 22) => Array.from({ length: n }, (_, i) => ({ x: x0 + i * pitch, y }));
-/** Where a card returns to when the flask is given another: a shelf at the right, clear of the bottom rail. */
-const shelf = n => Array.from({ length: n }, (_, i) => ({ x: 104 + (i % 2) * 24, y: 12 + Math.floor(i / 2) * 22 }));
-const RAIL = (n, first, last) => ({ at: { x: 75, y: 60 }, size: { w: Math.min(138, 28 * n + 10), h: 16 }, labelLift: 3.2, first, last });
+/** Where a card returns to when the flask is given another: along the bottom rail. */
+const shelf = n => Array.from({ length: n }, (_, i) => ({ x: 65 + (i - (n - 1) / 2) * 26, y: 63 }));
+const RAIL = (n, first, last) => ({ at: { x: 65, y: 63 }, size: { w: 118, h: 16 }, labelLift: 3.2, first, last });
 
 /* ------------------------------------------------------------------
    THE FIGURES THE STAGES GRADE AGAINST (each recomputed in tools/lib/mirrowen/q3-boil.mjs from the CRC)
@@ -142,12 +142,12 @@ const kj = v => (v < 1 ? (v + 1e-9).toFixed(2) : (v + 1e-9).toFixed(1));
 export const STAGES = [
   /* ---------------------------------------------------------------- 1 */
   (() => {
-    const flask = flaskFixture('flask', { x: 46, y: 23 });
-    const ether = liquidCard('ether', 'ether', 'ether', { x: 18, y: 54 }, { shown: imfRank('ether') });
+    const flask = flaskFixture('flask', { x: 44, y: 23 });
+    const ether = liquidCard('ether', 'ether', 'ether', { x: 44, y: 54 }, { shown: imfRank('ether') });
     const choices = [
-      stmt('none', 'Going from liquid to vapor only', { x: 122, y: 8 }),
-      stmt('more', 'Going from vapor to liquid only', { x: 122, y: 22 }),
-      stmt('equal', 'Both at the same rate', { x: 122, y: 36 })
+      stmt('none', 'Going from liquid to vapor only', { x: 108, y: 10 }),
+      stmt('more', 'Going from vapor to liquid only', { x: 108, y: 26 }),
+      stmt('equal', 'Both at the same rate', { x: 108, y: 42 })
     ];
     return {
       id: 's1-equilibrium',
@@ -160,10 +160,11 @@ export const STAGES = [
       prompt: 'When the pressure stops rising, what are the molecules at the liquid surface doing?',
       widget,
       table: matterTable({
-        bounds: { w: 150, h: 72 },
+        bounds: { w: 132, h: 72 },
+        recorder: { at: { x: 129.4, y: 1.9 }, size: { w: 5, h: 3.4 } },
         pieces: [ether, ...choices],
         fixtures: [flask.fixture],
-        zones: { slots: [flask.slot, { id: 'answer', label: 'At steady pressure', at: { x: 122, y: 52 }, size: { w: 42, h: 15 } }] }
+        zones: { slots: [flask.slot, { id: 'answer', label: 'At steady pressure', at: { x: 108, y: 58 }, size: { w: 40, h: 14 } }] }
       }),
       hints: [
         'Put ether in the flask and press "Settle", then choose an answer.',
@@ -189,7 +190,7 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 2 */
   (() => {
-    const flask = flaskFixture('flask', { x: 41, y: 23 });
+    const flask = flaskFixture('flask', { x: 65, y: 23 });
     const pos = shelf(3);
     const cards = S2_LIQ.map((s, i) => liquidCard(idOf(s), s, SUBSTANCES[s].name.replace('diethyl ', ''), pos[i], { shown: imfRank(s) }));
     return {
@@ -199,7 +200,9 @@ export const STAGES = [
       prompt: 'Order the three liquids from lowest vapor pressure to highest.',
       widget,
       table: matterTable({
-        bounds: { w: 150, h: 72 },
+        bounds: { w: 130, h: 76 },
+        layout: 'as-drawn',
+        recorder: { at: { x: 127.4, y: 1.9 }, size: { w: 5, h: 3.4 } },
         pieces: cards,
         fixtures: [flask.fixture],
         zones: { slots: [flask.slot], rail: { ...RAIL(3, 'Lowest vapor pressure', 'Highest vapor pressure'), items: cards.map(c => c.id) } }
@@ -220,7 +223,7 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 3 */
   (() => {
-    const flask = flaskFixture('flask', { x: 41, y: 23 });
+    const flask = flaskFixture('flask', { x: 65, y: 23 });
     const pos = shelf(4);
     const cards = S3.map((s, i) => liquidCard(s.id, s.sub, s.label, pos[i], { shown: `${s.T} °C`, T: s.T }));
     return {
@@ -229,7 +232,9 @@ export const STAGES = [
       prompt: 'Order the four water samples from lowest vapor pressure to highest.',
       widget,
       table: matterTable({
-        bounds: { w: 150, h: 72 },
+        bounds: { w: 130, h: 76 },
+        layout: 'as-drawn',
+        recorder: { at: { x: 127.4, y: 1.9 }, size: { w: 5, h: 3.4 } },
         pieces: cards,
         fixtures: [flask.fixture],
         zones: { slots: [flask.slot], rail: { ...RAIL(4, 'Lowest vapor pressure', 'Highest vapor pressure'), items: cards.map(c => c.id) } }
@@ -258,13 +263,15 @@ export const STAGES = [
     prompt: `On a mountain where air pressure is lower (${MOUNTAIN_KPA} kPa instead of 101 kPa), will water boil below, above, or at 100 °C?`,
     widget,
     table: matterTable({
+      bounds: { w: 112, h: 74 },
+      recorder: { at: { x: 109.4, y: 1.9 }, size: { w: 5, h: 3.4 } },
       pieces: [
-        note('always', 'It still boils at 100 °C', { x: 30, y: 16 }),
-        note('lower', 'It boils below 100 °C', { x: 74, y: 16 }),
-        note('higher', 'It boils above 100 °C', { x: 52, y: 36 })
+        note('always', 'It still boils at 100 °C', { x: 28, y: 9 }),
+        note('lower', 'It boils below 100 °C', { x: 84, y: 9 }),
+        note('higher', 'It boils above 100 °C', { x: 28, y: 62 })
       ],
-      fixtures: [],
-      zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 124, y: 26 }, size: { w: 40, h: 15 } }] }
+      fixtures: [mleadFixture('lead', { x: 56, y: 36 }, { scene: 'sealed', w: 64, h: 34, title: 'Watch first' })],
+      zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 84, y: 61 }, size: { w: 40, h: 14 } }] }
     }),
     hints: [
       'Read all three predictions before you pick one.',
@@ -289,8 +296,8 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 5 */
   (() => {
-    const flask = flaskFixture('flask', { x: 52, y: 30 }, { temps: HEATER_STEPS, outsides: OUTSIDE_STEPS, plot: true, w: 98 });
-    const water = liquidCard('h2o', 'H2O', 'water', { x: 128, y: 28 }, { shown: imfRank('H2O') });
+    const flask = flaskFixture('flask', { x: 51, y: 31 }, { temps: HEATER_STEPS, outsides: OUTSIDE_STEPS, plot: true, w: 98 });
+    const water = liquidCard('h2o', 'H2O', 'water', { x: 112, y: 31 }, { shown: imfRank('H2O') });
     return {
       id: 's5-boil',
       title: 'Where It Boils',
@@ -302,7 +309,7 @@ export const STAGES = [
       },
       entry: { id: 'bp', label: 'Water boils at', unit: '°C' },
       widget,
-      table: matterTable({ pieces: [water], fixtures: [flask.fixture], zones: { slots: [flask.slot] } }),
+      table: matterTable({ bounds: { w: 124, h: 66 }, recorder: { at: { x: 121.4, y: 1.9 }, size: { w: 5, h: 3.4 } }, pieces: [water], fixtures: [flask.fixture], zones: { slots: [flask.slot] } }),
       hints: [
         'Put water in the flask, set the Outside pressure dial to 65 kPa, step the Heater dial, and press "Settle".',
         'Watch the plotted vapor pressure curve against the 65 kPa outside pressure line, and notice when boiling starts.',
@@ -330,9 +337,9 @@ export const STAGES = [
   /* ---------------------------------------------------------------- 6 */
   (() => {
     const choices = [
-      note('match', 'Vapor bubbles can form as soon as vapor pressure reaches outside air pressure—a lower target is reached at a lower temperature', { x: 44, y: 16 }, { w: 72 }),
-      note('weaker', 'Water molecules have weaker hydrogen bonds at high altitude', { x: 44, y: 36 }, { w: 72 }),
-      note('hotter', 'Heaters transfer more energy on a mountain than at sea level', { x: 44, y: 56 }, { w: 72 })
+      note('match', 'Vapor bubbles can form as soon as vapor pressure reaches outside air pressure—a lower target is reached at a lower temperature', { x: 36, y: 57 }, { w: 64 }),
+      note('weaker', 'Water molecules have weaker hydrogen bonds at high altitude', { x: 106, y: 57 }, { w: 64 }),
+      note('hotter', 'Heaters transfer more energy on a mountain than at sea level', { x: 36, y: 78 }, { w: 64 })
     ];
     return {
       id: 's5b-why-boil',
@@ -341,10 +348,12 @@ export const STAGES = [
       prompt: 'Why did water boil at a lower temperature when the outside air pressure was 65 kPa?',
       widget,
       table: matterTable({
-        bounds: { w: 150, h: 72 },
+        bounds: { w: 146, h: 88 },
+        layout: 'as-drawn',
+        recorder: { at: { x: 143.4, y: 1.9 }, size: { w: 5, h: 3.4 } },
         pieces: choices,
-        fixtures: [bubbleFixture('inside', { x: 116, y: 25 })],
-        zones: { slots: [{ id: 'why', label: 'Why it boils lower', at: { x: 116, y: 60 }, size: { w: 48, h: 14 } }] }
+        fixtures: [bubbleFixture('inside', { x: 73, y: 24 }, { w: 80, h: 44 })],
+        zones: { slots: [{ id: 'why', label: 'Why it boils lower', at: { x: 106, y: 75 }, size: { w: 46, h: 14 } }] }
       }),
       hints: [
         'Set the Outside air dial to each pressure and step the Water dial up until the bubble lives.',
@@ -369,8 +378,8 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 7 */
   (() => {
-    const probe = probeFixture('probe', { x: 34, y: 22 });
-    const pos = [{ x: 82, y: 12 }, { x: 108, y: 12 }, { x: 82, y: 34 }, { x: 108, y: 34 }];
+    const probe = probeFixture('probe', { x: 60, y: 21 });
+    const pos = [{ x: 24, y: 59 }, { x: 48, y: 59 }, { x: 72, y: 59 }, { x: 96, y: 59 }];
     const names = { C4H10: 'butane', C5H12: 'n-pentane', acetone: 'acetone', H2O: 'water' };
     const cards = S6.map((s, i) => molCard(idOf(s), s, names[s], pos[i], { dipoles: SUBSTANCES[s].polar, shown: imfRank(s) }));
     return {
@@ -380,10 +389,12 @@ export const STAGES = [
       prompt: 'Order the four liquids from lowest boiling point to highest.',
       widget,
       table: matterTable({
-        bounds: { w: 150, h: 74 },
+        bounds: { w: 120, h: 70 },
+        layout: 'as-drawn',
+        recorder: { at: { x: 117.4, y: 1.9 }, size: { w: 5, h: 3.4 } },
         pieces: cards,
         fixtures: [probe.fixture],
-        zones: { slots: [probe.slot], rail: { at: { x: 75, y: 60 }, size: { w: 118, h: 16 }, labelLift: 3.2, first: 'Lowest boiling point', last: 'Highest boiling point', items: cards.map(c => c.id) } }
+        zones: { slots: [probe.slot], rail: { at: { x: 60, y: 59 }, size: { w: 110, h: 16 }, labelLift: 3.2, first: 'Lowest boiling point', last: 'Highest boiling point', items: cards.map(c => c.id) } }
       }),
       hints: [
         'Separate each liquid in the probe, then order them on the rail.',
@@ -415,8 +426,8 @@ export const STAGES = [
   /* ---------------------------------------------------------------- 8 */
   (() => {
     const plate = surfaceFixture('plate', { x: 38, y: 23 });
-    const answer = selectorFixture('answer', 'Highest surface tension', { x: 118, y: 24 }, { options: S7_OPTIONS, start: S7_OPTIONS.length, w: 46 });
-    const pos = at(3);
+    const answer = selectorFixture('answer', 'Highest surface tension', { x: 100, y: 23 }, { options: S7_OPTIONS, start: S7_OPTIONS.length, w: 46 });
+    const pos = at(3, 55, 36, 26);
     const names = { H2O: 'water', ethanol: 'ethanol', hexane: 'hexane' };
     const cards = S7.map((s, i) => liquidCard(idOf(s), s, names[s], pos[i], { shown: imfRank(s) }));
     return {
@@ -425,7 +436,7 @@ export const STAGES = [
       briefing: { speaker: SPEAKER, body: 'Surface tension measures how much a liquid\'s surface resists being stretched or broken. It is read in mN/m, millinewtons for each metre of surface edge, and a higher reading means stronger surface tension.' },
       prompt: 'Which of the three liquids has the highest surface tension?',
       widget,
-      table: matterTable({ pieces: cards, fixtures: [plate.fixture, answer], zones: { slots: [plate.slot] } }),
+      table: matterTable({ bounds: { w: 126, h: 68 }, recorder: { at: { x: 123.4, y: 1.9 }, size: { w: 5, h: 3.4 } }, pieces: cards, fixtures: [plate.fixture, answer], zones: { slots: [plate.slot] } }),
       hints: [
         'Test each liquid on the plate with "Test", then set the answer dial.',
         'Compare the surface tension reading (mN/m) for each liquid on the surface plate.',

@@ -7,7 +7,7 @@
  * plate and the keys; it holds no state the session does not.
  *
  * WHAT IT SHOWS
- *   The rim to the core. The Avalon's home sector, Erebus, sits on the outer rim
+ *   The rim to the core. Tallow, where the road starts, sits on the outer rim,
  *   and the road spirals inward world by world to Cinder Halo, the reactor at
  *   the galaxy's core. Jump lanes join each world to the next on the road;
  *   dust is tinted by the act that world belongs to. A world lit amber is open,
@@ -92,7 +92,7 @@ export function lookFor(id) {
  * Place the worlds across multiple scattered star systems (no central core or track).
  * Stars and planets are placed at deterministic random positions without animation.
  *
- * @param {Array<{id:string, act?:string}>} list  road order, Erebus first
+ * @param {Array<{id:string, act?:string}>} list  road order
  * @returns {Array<{id:string, index:number, x:number, y:number, act:string, system:object, orbitR:number, orbitSpeed:number, orbitPhase:number}>}
  */
 const SYSTEM_COUNTS = [3, 2, 3, 2, 3, 2]; // 6 star systems, 15 worlds total
@@ -1097,7 +1097,7 @@ function escHtml(s) {
  * @param {HTMLElement} root
  * @param {object} opts
  *   nodes   [{ id, code, name, place, line, state, quests:[{done,live}], progressText,
- *              act, actions: [{ label, href?, id?, primary? }] }]  — road order, Erebus first
+ *              act, actions: [{ label, href?, id?, primary? }] }]  — road order
  *   acts    [{ id, label }]
  *   selectedId  initial selection
  *   reducedMotion

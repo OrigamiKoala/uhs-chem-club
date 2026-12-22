@@ -130,7 +130,7 @@ function paintPlot(ctx, F, f, r, x, y, w, h) {
     }
     ctx.lineWidth = 1;
     ctx.setLineDash([]); ctx.globalAlpha = 1;
-    say(ctx, 'dashed: Stage 1', F.x(x + w) - 3, F.y(y + h) - sz * 0.7, sz, { color: DUST, align: 'right' });
+    say(ctx, p.ghost.label ?? 'dashed: Stage 2', F.x(x + w) - 3, F.y(y + h) - sz * 0.7, sz, { color: DUST, align: 'right' });
   }
   draw(t => n - r.hist.b[t], A_INK);
   draw(t => r.hist.b[t], B_INK);

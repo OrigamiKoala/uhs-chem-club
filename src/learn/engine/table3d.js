@@ -580,12 +580,15 @@ export class Table3D extends BenchViewer3D {
         const cap = buildKey(kw, kd, { capMat: this.kitMats.brass || this.kitMats.enamelDark });
         cap.position.set(rp.x, DECK_TOP, rp.z);
         this.fixtureRoot.add(cap);
+        // The key's word is lit from within its own print, so it reads in a dark room: the one thing on a fixture that must be found.
+        const face = this.plaque(key.label, Math.max(180, Math.round((key.x1 - key.x0) * 18)), 78, { bg: '#3d2a12', fg: '#ffe0a6', size: 38 });
         const label = new THREE.Mesh(
           new THREE.PlaneGeometry(kw * 0.92, kd * 0.8),
           this.mine(new THREE.MeshStandardMaterial({
-            map: this.plaque(key.label, Math.max(180, Math.round((key.x1 - key.x0) * 18)), 78, { bg: '#3d2a12', border: '#e59b24', fg: '#f6d598' }),
-            emissive: new THREE.Color('#2a1a06'),
-            emissiveIntensity: 0.45,
+            map: face,
+            emissive: new THREE.Color('#ffffff'),
+            emissiveMap: face,
+            emissiveIntensity: 0.7,
             roughness: 0.6,
             metalness: 0.1
           }))
@@ -678,14 +681,14 @@ export class Table3D extends BenchViewer3D {
 
   /** An engraved legend as a texture, kept by its text. */
   plaque(text, w, h, o = {}) {
-    const key = `${text}|${w}|${h}|${o.dim ? 1 : 0}|${o.bg || ''}`;
+    const key = `${text}|${w}|${h}|${o.dim ? 1 : 0}|${o.bg || ''}|${o.fg || ''}|${o.size || ''}`;
     let tex = this.plaques.get(key);
     if (!tex) {
       // A margin round the words in step with the face (a word set to the very edge of a card reads as spilling off it), and a
       // starting size a short word is not blown up past: two lines of a card's face, not one word filling it.
       tex = engravedPlaque(text, {
         w, h, size: o.size || Math.round(h * 0.3), align: 'middle', pad: Math.max(6, Math.round(Math.min(w, h) * 0.14)), tracking: 1,
-        color: o.dim ? '#7a7264' : '#dcd6cc', bg: o.bg || '#16140f'
+        color: o.fg || (o.dim ? '#7a7264' : '#dcd6cc'), bg: o.bg || '#16140f'
       });
       this.plaques.set(key, tex);
     }

@@ -117,3 +117,6 @@ Audit baseline: `node tools/bench-layout-report.mjs unit09 --text` and headless 
 - [x] Re-lay out q6–q9 & boss-leach (all 37 stages `shape: ok`, 0 bare tables)
 - [x] After-shots & visual inspection (3D On all 75 stages + 17-stage 3D Off sample)
 - [x] Layout floors, verify suite, build
+- [x] Playtest pass 2026-12-21 (`docs/feedback-2026-12-21-playtest.md`): molecule windows redrawn, dials replaced by choices, math and animation explainers on every quest, debriefs rebuilt
+- [x] Post-playtest re-layout pass 2026-12-21: restored all 74 stages of `unit09` to `shape: ok` (0 `too wide`, 0 `too deep`, 0 bare tables), added `w` override to `ph-buffer.js`, `h`/`rackBelow` to `ph-burette.js`, `pour`/`winW`/`h` to `pot-titrate.js`, and fixed all 39 stages whose layout regressed after the playtest pass (q1 s4,s6; q2 s1,s4,s6,s8; q3 s3,s4,s5,s7,s8; q4 s1,s7; q5 s2,s5,s6,s7; q6 s5–s8; q7 s3,s4,s6,s7,s8; q8 s1,s4–s8; q9 s1–s8; boss s2–s4).
+- [x] Post-playtest after-shots inspection, layout floor update, full verify & build

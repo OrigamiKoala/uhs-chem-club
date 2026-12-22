@@ -140,8 +140,6 @@ function paintRun(ctx, f, state, b) {
     put(ctx, String(r.now.nAnode), F.x(p.lx + WIN.w / 2), F.y(ny + 4.2), F.size(3.4, 8), { color: AMBER, weight: 700 });
     put(ctx, String(r.now.nCathode), F.x(p.rx + WIN.w / 2), F.y(ny + 4.2), F.size(3.4, 8), { color: AMBER, weight: 700 });
   }
-  put(ctx, `Started at 50 dots each (${concLabel(p.cAnode0)})`, F.x(p.lx), F.y(ny + 9.4), F.size(2.3, 6.8), { align: 'left', color: '#d8d0c4' });
-  put(ctx, 'Each dot is a group of ions (blue = left, orange = right)', F.x(p.lx), F.y(ny + 13.2), F.size(2.3, 6.8), { align: 'left', color: '#d8d0c4' });
   // The plot of voltage against time, painted only to the tick reached.
   const Pr = p.plot;
   ctx.fillStyle = '#100f0c'; ctx.fillRect(F.x(Pr.x0), F.y(Pr.y0), F.len(Pr.w), F.len(Pr.h));
@@ -234,7 +232,7 @@ function paintRead(ctx, f, state, b) {
   ctx.beginPath(); ctx.moveTo(F.x(p.lx + CUP.w - 2), F.y(cy + CUP.h * 0.5)); ctx.lineTo(F.x(p.lx + CUP.w - 2), F.y(cy - 1)); ctx.lineTo(F.x(p.rx + 2), F.y(cy - 1)); ctx.lineTo(F.x(p.rx + 2), F.y(cy + CUP.h * 0.5)); ctx.stroke();
   ctx.lineWidth = 1;
   const wired = p.wired;
-  meterBox(ctx, F, m, wired ? 'right against left' : 'Not connected', wired && r.now ? `${voltText(r.now.V)} V` : '—', wired && !!r.now);
+  meterBox(ctx, F, m, wired ? '' : 'Not connected', wired && r.now ? `${voltText(r.now.V)} V` : '—', wired && !!r.now);
   put(ctx, L.symbol, F.x(p.lx + CUP.w / 2), F.y(cy + CUP.h + 2.6), F.size(2.8, 7), { color: TEXT, weight: 700 });
   put(ctx, R.symbol, F.x(p.rx + CUP.w / 2), F.y(cy + CUP.h + 2.6), F.size(2.8, 7), { color: TEXT, weight: 700 });
   put(ctx, `${L.ion} ${concLabel(r.aC)}`, F.x(p.lx + CUP.w / 2), F.y(cy + CUP.h + 5.8), F.size(1.9, 5.6), { color: DUST, maxW: F.len(CUP.w + 8) });

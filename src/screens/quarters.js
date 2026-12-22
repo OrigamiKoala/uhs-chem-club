@@ -10,8 +10,7 @@ import { pageHeader, esc } from '../ui/layout.js';
 import { tierManager } from '../three/tier.js';
 import { checkDisplayName } from './register.js';
 import { BACKGROUNDS } from '../story/trinkets.js';
-import { QUEST1_STORY } from '../story/quest1.js';
-import { STAGE_CONFIGS } from '../quest3d/evaluator.js';
+import { getFieldManualStats } from '../ui/field-manual-terms.js';
 import { heldRequisitions, nextLevelRequisition } from '../progression/requisitions.js';
 import { ALL_COMMENDATIONS, COMMENDATIONS_BY_ID } from '../progression/commendations.js';
 import { renderCommendationPlate } from '../ui/commendation-plate.js';
@@ -34,19 +33,9 @@ export function renderQuarters(container) {
   const lvl = session.level || 1;
   const userLoadout = session.loadout || { nameplate: 'default', title: '', pinnedPlates: [] };
   const pinnedPlates = Array.isArray(userLoadout.pinnedPlates) ? userLoadout.pinnedPlates : [];
-  const cleanCount = (session.cleanStages || []).length;
+  const manual = getFieldManualStats(session);
 
-  let clearedCount = 0;
-  try {
-    const saved = parseInt(localStorage.getItem('avalon_q1_stage_reached'), 10);
-    if (!isNaN(saved) && saved >= 0) clearedCount = saved;
-  } catch (e) {}
-  const prog = (session.progress || []).find(pr => pr.quest_id === 'q1');
-  if (prog && typeof prog.stage_reached === 'number') {
-    clearedCount = Math.max(clearedCount, prog.stage_reached);
-  }
-
-  // Commendations grouped by road
+  // Commendations grouped by road. The campaign's quest is archived, so its badges are shown only to a player who holds them.
   const roads = ['campaign', 'craft', 'learn', 'crew', 'season'];
   const earnedCommendations = session.checkCommendations() || session.commendations || [];
 
@@ -70,7 +59,7 @@ export function renderQuarters(container) {
     title: 'Profile',
     actions: `
       <div style="display: flex; gap: 0.5rem; align-items: center;">
-        <button type="button" id="btn-open-field-manual" class="btn-secondary" style="font-size: var(--fs-small); padding: 6px 12px;">Field Manual (${cleanCount}/20)</button>
+        <button type="button" id="btn-open-field-manual" class="btn-secondary" style="font-size: var(--fs-small); padding: 6px 12px;">Field Manual (${manual.earned}/${manual.total})</button>
         <a href="#/settings" class="btn-secondary" style="text-decoration: none;">Settings</a>
       </div>
     `
@@ -82,7 +71,7 @@ export function renderQuarters(container) {
 
       ${isT4 ? `
         <div style="margin-bottom: 1rem; text-align: right;">
-          <button type="button" id="btn-open-field-manual-t4" class="btn-secondary" style="font-size: var(--fs-caption); padding: 5px 12px;">Open Field Manual (${cleanCount}/20)</button>
+          <button type="button" id="btn-open-field-manual-t4" class="btn-secondary" style="font-size: var(--fs-caption); padding: 5px 12px;">Open Field Manual (${manual.earned}/${manual.total})</button>
         </div>
       ` : ''}
 
@@ -188,7 +177,7 @@ export function renderQuarters(container) {
 
         <div style="display: flex; flex-direction: column; gap: 1.25rem; margin-top: 1rem;">
           ${roads.map(road => {
-            const roadComms = ALL_COMMENDATIONS.filter(c => c.road === road);
+            const roadComms = ALL_COMMENDATIONS.filter(c => c.road === road && (road !== 'campaign' || earnedCommendations.includes(c.id)));
             if (roadComms.length === 0) return '';
             return `
               <div>
@@ -219,41 +208,6 @@ export function renderQuarters(container) {
         </div>
       </div>
 
-      <!-- Section: Progress -->
-      <div class="glass-panel quarters-section" style="padding: 1.25rem;">
-        <div class="m-head" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
-          <h2 class="section-title" style="margin: 0;">Progress</h2>
-          <span class="tag live">${clearedCount} / 20 Cleared</span>
-        </div>
-        ${clearedCount === 0 ? `
-          <div style="font-family: var(--font-mono); font-size: var(--fs-small); color: var(--text-muted); padding: 1rem 0;">
-            No stages completed yet.
-          </div>
-        ` : `
-          <div style="display: flex; flex-direction: column; gap: 0.75rem;">
-            ${Array.from({ length: Math.min(clearedCount, 20) }, (_, i) => {
-              const pylon = QUEST1_STORY.pylons[i];
-              const cfg = STAGE_CONFIGS[i] || {};
-              const isClean = (session.cleanStages || []).includes(i);
-              return `
-                <div class="mission-log-entry" style="padding: 0.75rem 1rem; background: var(--plate-200); border: 1px solid var(--border-durasteel); border-left: 2px solid ${isClean ? 'var(--accent-gold)' : 'var(--accent-green)'};">
-                  <div class="m-head" style="display: flex; justify-content: space-between; margin-bottom: 0.25rem;">
-                    <span style="font-family: var(--font-display); font-size: var(--fs-detail); font-weight: 600; color: var(--text-bright);">
-                      Stage ${i + 1} · ${esc(cfg.title || ('Stage ' + (i + 1)))}
-                    </span>
-                    <span class="tag ${isClean ? 'warn' : 'live'}" style="font-size: var(--fs-label);">
-                      ${isClean ? '★ CLEAN RUN' : 'CLEARED'}
-                    </span>
-                  </div>
-                  <div style="font-family: var(--font-mono); font-size: var(--fs-caption); color: var(--accent-gold);">
-                    ${esc(pylon?.onClear || '')}
-                  </div>
-                </div>
-              `;
-            }).join('')}
-          </div>
-        `}
-      </div>
     </div>
   `;
 

@@ -97,13 +97,14 @@ function sortCheck(t, truth) {
    LAYOUT SHARED BY THE STAGES
    ------------------------------------------------------------------ */
 
-const POT_AT = { x: 36, y: 32 };
-const POT_W = 70;
+const tbl = (spec, w, h, rec) => potTable({ ...spec, bounds: { w, h }, recorder: { at: rec || { x: w - 3, y: 2.5 }, size: { w: 5, h: 3.4 } } });
+const POT_AT = { x: 30, y: 33 };
+const POT_W = 56;
 const TRAY_CELL = { cell: 21, cellH: 14 };
 
 const NEW_TRAYS = [
-  { id: 'same', label: 'Physical change', at: { x: 92.5, y: 24 }, size: { w: 37, h: 31 }, cell: 18, cellH: 14.5 },
-  { id: 'new', label: 'Chemical change', at: { x: 131, y: 24 }, size: { w: 37, h: 31 }, cell: 18, cellH: 14.5 }
+  { id: 'same', label: 'Physical change', at: { x: 74, y: 21 }, size: { w: 24, h: 30 }, cell: 20, cellH: 14.5 },
+  { id: 'new', label: 'Chemical change', at: { x: 101, y: 21 }, size: { w: 24, h: 30 }, cell: 20, cellH: 14.5 }
 ];
 
 const J = (id, at, caseId, name, shownLine, extra) => cjar(id, name, at, caseId, { shown: shownLine }, extra);
@@ -136,11 +137,11 @@ export const STAGES = [
       },
       prompt: 'Which of these changes are physical, and which are chemical?',
       widget,
-      table: potTable({
-        pieces: [JARS.ice({ x: 82, y: 49 }), JARS.sugarwater({ x: 101, y: 49 }), JARS.sugarheat({ x: 120, y: 49 }), JARS.wool({ x: 139, y: 49 })],
+      table: tbl({
+        pieces: [JARS.ice({ x: 74, y: 45 }), JARS.sugarwater({ x: 98, y: 45 }), JARS.sugarheat({ x: 74, y: 59 }), JARS.wool({ x: 98, y: 59 })],
         fixtures: [pot.fixture],
         zones: { slots: [...pot.slots], trays: NEW_TRAYS }
-      }),
+      }, 116, 68),
       hints: [
         'Look at the substances in the particle view before and after each change.',
         'Compare the particles in the particle view before the change with the particles after it.',
@@ -169,7 +170,7 @@ export const STAGES = [
   /* ---------------------------------------------------------------- 2 */
   (() => {
     const pot = changePotFixture('pot', POT_AT, { w: POT_W });
-    const lamps = evidenceFixture('lamps', 'pot', { x: 108, y: 12 }, { grid: true });
+    const lamps = evidenceFixture('lamps', 'pot', { x: 88, y: 17 }, { w: 50 });
     return {
       id: 's2-lamp',
       title: 'A Sign Is Not Proof',
@@ -180,11 +181,11 @@ export const STAGES = [
       },
       prompt: 'Which change gives a sign of a reaction without making a new substance?',
       widget,
-      table: potTable({
-        pieces: [JARS.dryice({ x: 82, y: 31.5 }), JARS.wood({ x: 101, y: 31.5 }), JARS.wool({ x: 82, y: 45.5 }), JARS.sugarwater({ x: 101, y: 45.5 })],
+      table: tbl({
+        pieces: [JARS.dryice({ x: 69, y: 41 }), JARS.wood({ x: 87, y: 41 }), JARS.wool({ x: 69, y: 56 }), JARS.sugarwater({ x: 87, y: 56 })],
         fixtures: [pot.fixture, lamps],
-        zones: { slots: [...pot.slots, { id: 'pick', label: 'My pick', at: { x: 130, y: 40 }, size: { w: 24, h: 16 } }] }
-      }),
+        zones: { slots: [...pot.slots, { id: 'pick', label: 'My pick', at: { x: 106, y: 48 }, size: { w: 20, h: 16 } }] }
+      }, 118, 68, { x: 115, y: 65.5 }),
       hints: [
         'Look at the Signs of a reaction panel and the particles before and after.',
         'Compare which signs light up with whether the particle view shows a new substance.',
@@ -216,11 +217,13 @@ export const STAGES = [
     predict: true,
     prompt: 'When steel wool burns in an open vessel, will the mass be greater, the same, or less?',
     widget,
-    table: potTable({
-      pieces: [chip('more', GUESS.more, { x: 40, y: 52 }), chip('same', GUESS.same, { x: 62, y: 52 }), chip('less', GUESS.less, { x: 84, y: 52 })],
-      fixtures: [plaqueFixture('what', 'The vessel (OPEN)', { x: 62, y: 13 }, ['LID OPEN TO THE AIR', 'Steel wool, 55.8 g'], { w: 54 })],
-      zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 62, y: 32 }, size: { w: 42, h: 17 } }] }
-    }),
+    table: tbl({
+      pieces: [
+        chip('more', GUESS.more, { x: 74, y: 44 }), chip('same', GUESS.same, { x: 96, y: 44 }), chip('less', GUESS.less, { x: 96, y: 56 })
+      ],
+      fixtures: [plaqueFixture('what', 'The vessel (OPEN)', { x: 32, y: 18 }, ['LID OPEN TO THE AIR', 'Steel wool, 55.8 g'], { w: 54 })],
+      zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 94, y: 16 }, size: { w: 40, h: 14 } }] }
+    }, 120, 64, { x: 62, y: 2.5 }),
     hints: [
       'Read all three predictions before you pick one.',
       'Think about what burning does to the steel wool and what an open lid lets in or out.',
@@ -244,8 +247,8 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 4 */
   (() => {
-    const pot = changePotFixture('pot', POT_AT, { w: POT_W, hideAir: true });
-    const bal = potScaleFixture('bal', 'pot', { x: 90, y: 13 });
+    const pot = changePotFixture('pot', { x: 34, y: 31 }, { w: 64, hideAir: true });
+    const bal = potScaleFixture('bal', 'pot', { x: 86, y: 18 });
     return {
       id: 's4-open',
       title: 'Burn It Open',
@@ -256,16 +259,16 @@ export const STAGES = [
         return `${guess}Where did the extra mass come from when the steel wool burned?`;
       },
       widget,
-      table: potTable({
+      table: tbl({
         pieces: [
-          JARS.wool({ x: 128, y: 13 }),
-          chip('air', '$\\ce{O2}$ from air', { x: 84, y: 48 }),
-          chip('heat', 'Heat added', { x: 106, y: 48 }),
-          chip('none', 'Nothing added', { x: 128, y: 48 })
+          JARS.wool({ x: 84, y: 44 }),
+          chip('air', '$\\ce{O2}$ from air', { x: 120, y: 32 }),
+          chip('heat', 'Heat added', { x: 120, y: 47 }),
+          chip('none', 'Nothing added', { x: 120, y: 62 })
         ],
         fixtures: [pot.fixture, bal],
-        zones: { slots: [...pot.slots, { id: 'ans', label: 'Cause', at: { x: 106, y: 31 }, size: { w: 38, h: 12 } }] }
-      }),
+        zones: { slots: [...pot.slots, { id: 'ans', label: 'Cause', at: { x: 120, y: 12 }, size: { w: 30, h: 12 } }] }
+      }, 136, 72, { x: 100, y: 2.5 }),
       hints: [
         'Look at the balance before and after the burn and at the particle view.',
         'Compare the mass on the balance before and after burning with the particles shown before and after.',
@@ -297,25 +300,25 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 5 */
   (() => {
-    const pot = changePotFixture('pot', { x: 33, y: 31 }, { w: 62 });
-    const bal = potScaleFixture('bal', 'pot', { x: 78, y: 11 }, { w: 24 });
+    const pot = changePotFixture('pot', { x: 30, y: 33 }, { w: 56 });
+    const bal = potScaleFixture('bal', 'pot', { x: 88, y: 11 }, { w: 52 });
     const truth = { wool: 'heavier', magnesium: 'heavier', wood: 'lighter' };
     return {
       id: 's5-lighter',
       title: 'Heavier or Lighter',
       prompt: 'Which reactions make an open vessel gain mass and which make it lose mass?',
       widget,
-      table: potTable({
-        pieces: [JARS.wool({ x: 101, y: 11 }), JARS.magnesium({ x: 120, y: 11 }), JARS.wood({ x: 139, y: 11 })],
+      table: tbl({
+        pieces: [JARS.wool({ x: 70, y: 28 }), JARS.magnesium({ x: 88, y: 28 }), JARS.wood({ x: 106, y: 28 })],
         fixtures: [pot.fixture, bal],
         zones: {
           slots: [...pot.slots],
           trays: [
-            { id: 'heavier', label: 'Gains mass: gas in', at: { x: 89, y: 44 }, size: { w: 37, h: 27 }, cell: 18, cellH: 13.4 },
-            { id: 'lighter', label: 'Loses mass: gas out', at: { x: 128, y: 44 }, size: { w: 37, h: 27 }, cell: 18, cellH: 13.4 }
+            { id: 'heavier', label: 'Gains mass: gas in', at: { x: 74, y: 52 }, size: { w: 25, h: 28 }, cell: 20, cellH: 13.5 },
+            { id: 'lighter', label: 'Loses mass: gas out', at: { x: 102, y: 52 }, size: { w: 25, h: 28 }, cell: 20, cellH: 13.5 }
           ]
         }
-      }),
+      }, 116, 68, { x: 113, y: 28 }),
       hints: [
         'Look at the balance before and after each reaction and at any gas entering or leaving.',
         'Compare the balance before and after, and check whether gas enters from the air or leaves the vessel.',
@@ -343,18 +346,18 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 6 */
   (() => {
-    const pot = changePotFixture('pot', { x: 36, y: 32 }, { caseId: 'wool', lid: 'dial', lidStart: 2, amounts: { label: 'Steel wool', ...WOOL_DIAL }, unit: 0.15, w: POT_W });
-    const bal = potScaleFixture('bal', 'pot', { x: 96, y: 15 });
+    const pot = changePotFixture('pot', { x: 36, y: 32 }, { caseId: 'wool', lid: 'dial', lidStart: 2, amounts: { label: 'Steel wool', ...WOOL_DIAL }, unit: 0.15, w: 68 });
+    const bal = potScaleFixture('bal', 'pot', { x: 90, y: 32 });
     return {
       id: 's6-sealed',
       title: 'A Sealed Vessel',
       prompt: `What is the mass inside a sealed vessel after ${ASKED_IRON.toFixed(1)} g of steel wool burns with ${ASKED_OXYGEN.toFixed(1)} g of oxygen?`,
       entry: { id: 'g', label: 'Vessel after', unit: 'g' },
       widget,
-      table: potTable({
+      table: tbl({
         fixtures: [pot.fixture, bal],
         zones: { slots: [] }
-      }),
+      }, 110, 64),
       hints: [
         'Look at the balance before and after a burn when the lid is set to Sealed.',
         'Compare the balance before and after each burn when the lid is sealed.',

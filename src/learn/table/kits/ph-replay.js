@@ -70,5 +70,4 @@ export function replayMark(ctx, b, step, n) {
   ctx.strokeStyle = PLATE_COLORS.amber; ctx.lineWidth = 2;
   ctx.strokeRect(b.X(box.x0) + 1, b.Y(box.y0) + 1, b.X(box.x1) - b.X(box.x0) - 2, b.Y(box.y1) - b.Y(box.y0) - 2);
   ctx.lineWidth = 1;
-  put(ctx, `Replay ${step} / ${n}`, b.X(box.x1) - 6, b.Y(box.y0) + 8, Math.max(8, b.sc * 2.2), { align: 'right', color: PLATE_COLORS.amber, weight: 700 });
 }

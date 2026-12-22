@@ -6,8 +6,8 @@ import { addTourText } from '../tour.js';
 addTourText({
   'ph:phrace': {
     title: 'Proton race', dials: false,
-    text: 'Put an acid on the left and a base on the right, then press Race.'
+    text: 'Place two acids, press Race, and see how many protons the left one loses.'
   }
 }, {
-  phacid: ['Acid cards', 'Drag each acid onto the line from weakest to strongest.']
+  phacid: ['Acid cards', 'Drag a card into the race to test it, then onto the line.']
 });

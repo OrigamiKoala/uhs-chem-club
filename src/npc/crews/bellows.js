@@ -148,7 +148,7 @@ export const TASKS = Object.freeze({
       'Check the north edge near where the shuttles land. It is a small steel tag.'
     ],
     thanks: [
-      'There is a triangle stamped right into the steel, just like the mark left on Erebus.',
+      'There is a triangle stamped right into the steel, and none of the Four Guilds use that mark.',
       'That proves the Fifth Guild brought that warm cylinder here themselves.'
     ],
     note: {

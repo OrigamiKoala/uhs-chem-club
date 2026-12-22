@@ -18,19 +18,18 @@
  */
 
 import { createRunner, stateFromScript, entryNumber } from '../../engine/stagerunner.js';
-import { remember, recall } from '../../engine/predict.js';
 import {
-  phTable, selectorFixture, note, tag, pieceIn, dialValue, scaleFlask, scaleMeter, scaleWindow, scaleRead, strengthText, pairsFixture
+  phTable, selectorFixture, note, tag, pieceIn, dialValue, scaleFlask, scaleMeter, scaleWindow, scaleRead, strengthText
 } from '../../table/kits/ph.js';
-import { scaleSolution, waterIons, sci, fmt, pOf } from '../../engine/phdata.js';
+import { scaleSolution, waterIons, sci, fmt, pOf, sciTex } from '../../engine/phdata.js';
 
-export const meta = { stageCount: 9 };
+export const meta = { stageCount: 8 };
 
 export const VOCABULARY = [
   { term: /\bpH\b/, introducedAt: 1 },
   { term: /\bpOH\b/, introducedAt: 4 },
   { term: /\bstrong bases?\b/i, introducedAt: 5 },
-  { term: /\bneutral\b/i, introducedAt: 8 }
+  { term: /\bneutral\b/i, introducedAt: 7 }
 ];
 
 /** The proton words of the first bench (hydronium, acid, base) are used on the flasks. */
@@ -39,14 +38,6 @@ export const BUILDS_ON = ['unit09/q1-handover'];
 export function toolNoteFor() { return null; }
 
 const widget = { type: 'table', label: 'The bench' };
-const QUEST_KEY = 'unit09/q2-scale';
-const GUESS = {
-  seven: 'The pH is exactly 7.00',
-  above: 'The pH is above 7',
-  below: 'The pH is below 7',
-  zero: 'The pH depends on the container'
-};
-const guessLine = (sentence, g) => (g && GUESS[g] ? `You predicted "${GUESS[g]}". ${sentence}` : sentence);
 const dial = (fixture, name, value) => ({ setDial: { fixture, dial: name, value } });
 const put = (piece, to) => ({ place: { piece, to } });
 const typed = (entry, value) => ({ type: { entry, value } });
@@ -65,7 +56,6 @@ const S5_REF = [NAOH(0.1), NAOH(0.01)];
 const S5_ASK = { id: 'baoh2', c: 0.025 };
 const S6 = [1e-6, 1e-7, 1e-8, 1e-9].map(HCL);
 const WATER = { id: 'water', c: 0 };
-const TEMPS = [25, 50];
 const S9 = HCL(2.4e-3);
 const FLASK_X = [24, 72, 120];
 
@@ -101,23 +91,24 @@ export const STAGES = [
     prompt: 'As you dilute the acid one tenfold step at a time, what happens to the pH meter reading?',
     widget,
     table: (() => {
-      const f = flaskAt('f1', 45, 3, { solute: S1[0], label: 'Hydrochloric acid', w: 84, window: 20, dilute: 3 });
+      // No particle window: every HCl stays ionized as it is diluted, so only the fixed sample's count changes.
+      const f = flaskAt('f1', 42, 2, { solute: S1[0], label: 'Hydrochloric acid', w: 78, window: 0, dilute: 3 });
       return phTable({
         pieces: [
-          scaleMeter('meter', { x: 104, y: 36 }, 'pH'),
+          scaleMeter('meter', { x: 96, y: 28 }, 'pH'),
           tag('rises1', S1_CARDS.rises1, { x: 24, y: 16 }),
           tag('falls1', S1_CARDS.falls1, { x: 64, y: 16 }),
           tag('halves', S1_CARDS.halves, { x: 24, y: 36 }),
           tag('rises10', S1_CARDS.rises10, { x: 64, y: 36 })
         ],
         fixtures: [f.fixture],
-        zones: { slots: [f.slot, { id: 'ans', label: 'Answer', at: { x: 104, y: 18 }, size: { w: 20, h: 12 } }] }
-      }, { w: 120, h: 72 });
+        zones: { slots: [f.slot, { id: 'ans', label: 'Answer', at: { x: 96, y: 18 }, size: { w: 20, h: 12 } }] }
+      }, { w: 112, h: 56 });
     })(),
     hints: [
-      'Watch the pH meter and the $\\ce{H3O+}$ sample count after each tenfold dilution.',
-      'Compare the pH reading after each tenfold dilution.',
-      'Watch how much the pH changes each time the $\\ce{H3O+}$ drops by a factor of ten.'
+      'Put the meter in the seat and read it after each press of Dilute.',
+      'Compare how much the reading changes with how much the $\\ce{H3O+}$ count changes at each press.',
+      'The count falls to a tenth at every press; see what the meter does over one such step.'
     ],
     check(state) {
       const n = Math.round(dialValue(state.table, 'f1', 'steps'));
@@ -125,12 +116,25 @@ export const STAGES = [
       const card = pieceIn(state.table, 'ans');
       if (!card) return { ok: false, notYet: true, msg: 'Place an answer card in the slot.' };
       if (card.id === 'rises1') return { ok: true };
-      return { ok: false, msg: 'The pH went from 1.00 to 2.00 to 3.00. How much did it change per dilution?' };
+      return { ok: false, msg: {
+        falls1: 'Read the meter before and after one press of Dilute: did its number go up or down?',
+        halves: 'Halving would take the reading from 1.00 to 0.50. Compare that with what the meter showed.',
+        rises10: 'The $\\ce{H3O+}$ count fell tenfold, but read how far the meter number itself moved.'
+      }[card.id] };
     },
     reward: {
       log: 'Each tenfold dilution raised the pH by 1.',
       title: 'The pH Scale',
-      body: 'Each tenfold dilution leaves a tenth of the $\\ce{H3O+}$ and raises the pH by 1. One step on the pH scale is a factor of ten.'
+      body: 'Each tenfold dilution leaves a tenth of the $\\ce{H3O+}$ and raises the pH by 1. One step on the pH scale is a factor of ten.',
+      math: {
+        find: 'why a tenth as much $\\ce{H3O+}$ adds exactly 1 to the pH',
+        key: [['[\\ce{H3O+}]', 'the concentration of $\\ce{H3O+}$, in mol/L']],
+        steps: [
+          { tex: '[\\ce{H3O+}] = 0.10 = 10^{-1} \\;\\Rightarrow\\; \\text{pH} = 1', say: 'Write the concentration as a power of ten. The pH is that power with its minus sign dropped.' },
+          { tex: '10^{-1} \\times \\tfrac{1}{10} = 10^{-2} \\;\\Rightarrow\\; \\text{pH} = \\hl{2}', say: 'Diluting tenfold multiplies by one tenth, which takes one more off the power. The pH goes up by 1.' },
+          { tex: '\\text{pH} = \\hl{-\\log[\\ce{H3O+}]}', say: 'The log of a number is the power of ten that makes it, so this one line says the same thing for any concentration.' }
+        ]
+      }
     }
   },
 
@@ -148,7 +152,7 @@ export const STAGES = [
         pieces: [scaleMeter('meter', { x: FLASK_X[2], y: 73 }, 'pH')],
         fixtures: [...ref.map(x => x.fixture), ask.fixture],
         zones: { slots: ref.map(x => x.slot) }
-      }, { w: 144, h: 82 });
+      }, { w: 144, h: 84 });
     })(),
     hints: [
       'Look at the concentration labels on the first two flasks and their pH readings.',
@@ -160,13 +164,22 @@ export const STAGES = [
       if (!Number.isFinite(v)) return { ok: false, notYet: true, msg: 'Type a number in the field.' };
       const x = ph(S2_POW_ASK);
       if (near(v, x, 0.02)) return { ok: true };
-      if (v < 0) return { ok: false, msg: 'Read each flask with the meter first; the pH values are positive.' };
-      return { ok: false, msg: 'Read each flask with the meter and see how the pH moves.' };
+      if (v < 0) return { ok: false, msg: 'The meter reads a positive number on both flasks. The pH drops the minus sign of the power of ten.' };
+      if (near(v, 1e-5, 1e-5) || v > 14) return { ok: false, msg: 'That is the concentration itself. The pH is a small number like the meter readings.' };
+      return { ok: false, msg: 'Compare each meter reading with the power of ten on that flask\u2019s label, then use the same rule on $10^{-5}$.' };
     },
     reward: {
       log: 'For a power of ten, the pH equals the positive exponent.',
       title: 'Powers of Ten',
-      body: '5.00. For a pure power of ten ($1.0 \\times 10^{-n}\\text{ M}$), the pH is $n$: $1.0 \\times 10^{-5}\\text{ M }\\ce{HCl}$ has pH 5.00.'
+      body: '5.00. For a pure power of ten ($1.0 \\times 10^{-n}\\text{ M}$), the pH is $n$: $1.0 \\times 10^{-5}\\text{ M }\\ce{HCl}$ has pH 5.00.',
+      math: {
+        find: 'the pH of $1.0 \\times 10^{-5}\\text{ M}$ hydrochloric acid',
+        steps: [
+          { tex: '\\ce{HCl + H2O -> H3O+ + Cl-}', say: 'Every HCl gives one $\\ce{H3O+}$, so the $\\ce{H3O+}$ concentration equals the acid\u2019s.' },
+          { tex: '[\\ce{H3O+}] = \\hl{1.0 \\times 10^{-5}}', say: 'So the hydronium is $10^{-5}$ mol/L.' },
+          { tex: '\\text{pH} = -\\log(10^{-5}) = -(-5) = \\hl{5.00}', say: 'The log of a power of ten is its power. The minus sign in the pH formula makes it positive.' }
+        ]
+      }
     }
   },
 
@@ -176,8 +189,11 @@ export const STAGES = [
     title: 'Between the Flasks',
     briefing: {
       speaker: 'Vess',
-      parts: [{ title: 'Logarithms', see: 'log-scale', body: 'The logarithm ($\\log$) of a number is the power of ten that makes it: $\\log 1000 = 3$ and $\\log 0.001 = -3$. A number between two powers of ten has a log between them, so $\\log 0.0005$ lies between $-4$ and $-3$.' }, { title: 'pH Between the Steps', body: 'For a concentration between two powers of ten, the calculator\'s log key gives $\\text{pH} = -\\log[\\ce{H3O+}]$.' }],
-      body: 'For a concentration between two powers of ten, the calculator\'s log key gives $\\text{pH} = -\\log[\\ce{H3O+}]$.'
+      parts: [
+        { title: 'Logarithms', see: 'log-scale', body: 'The base-10 logarithm ($\\log$) asks what power of 10 gives a number: $\\log(1000) = 3$ and $\\log(0.001) = -3$. Numbers between two powers of 10 have logarithms between those whole numbers, so $\\log(0.0005)$ sits between $-4$ and $-3$.' },
+        { title: 'pH Between the Steps', body: 'The pH is the log of the $\\ce{H3O+}$ concentration with its sign changed: $\\text{pH} = -\\log[\\ce{H3O+}]$. When the concentration falls between two powers of 10, find its log with the calculator\u2019s log key.' }
+      ],
+      body: 'The pH is the log of the $\\ce{H3O+}$ concentration with its sign changed: $\\text{pH} = -\\log[\\ce{H3O+}]$. When the concentration falls between two powers of 10, find its log with the calculator\u2019s log key.'
     },
     prompt: 'What is the pH of $3.2 \\times 10^{-4}\\text{ M}$ hydrochloric acid (to two decimal places)?',
     widget,
@@ -189,7 +205,7 @@ export const STAGES = [
         pieces: [scaleMeter('meter', { x: FLASK_X[2], y: 73 }, 'pH')],
         fixtures: [...ref.map(x => x.fixture), ask.fixture],
         zones: { slots: ref.map(x => x.slot) }
-      }, { w: 144, h: 82 });
+      }, { w: 144, h: 84 });
     })(),
     hints: [
       'Look at the concentration on the third flask compared with the two metered flasks beside it.',
@@ -215,7 +231,16 @@ export const STAGES = [
       return {
         log: 'A concentration between the flasks gave a pH between their readings.',
         title: 'Reading a Concentration',
-        body: `$\\text{pH} = -\\log(3.2 \\times 10^{-4}) = ${fmt(s.pH, 2)}$, right between pH ${fmt(ph(S3_REF[0]), 2)} and ${fmt(ph(S3_REF[1]), 2)}.`
+        body: `$\\text{pH} = -\\log(3.2 \\times 10^{-4}) = ${fmt(s.pH, 2)}$, right between pH ${fmt(ph(S3_REF[0]), 2)} and ${fmt(ph(S3_REF[1]), 2)}.`,
+        math: {
+          find: 'the pH of $3.2 \\times 10^{-4}\\text{ M}$ acid, and why it lands between 3 and 4',
+          steps: [
+            { tex: '\\text{pH} = -\\log(3.2 \\times 10^{-4})', say: 'Put the concentration into the pH formula.' },
+            { tex: '\\log(3.2 \\times 10^{-4}) = \\hl{\\log 3.2 + \\log 10^{-4}}', say: 'The log of a product is the sum of the logs, so the number and its power of ten can be taken one at a time.' },
+            { tex: '= 0.51 + (-4) = \\hl{-3.49}', say: 'The power of ten gives $-4$. The 3.2 adds a part of one step, 0.51, because 3.2 lies between 1 and 10.' },
+            { tex: `\\text{pH} = -(-3.49) = \\hl{${fmt(s.pH, 2)}}`, say: 'Flip the sign. The 0.51 is why the pH falls between the two whole-number flasks.' }
+          ]
+        }
       };
     }
   },
@@ -226,19 +251,19 @@ export const STAGES = [
     title: 'Two Meters',
     briefing: {
       speaker: 'Vess',
-      body: 'The pOH meter measures $\\ce{OH-}$ the same way the pH meter measures $\\ce{H3O+}$.'
+      body: 'pOH is the same scale used for $\\ce{OH-}$: $\\text{pOH} = -\\log[\\ce{OH-}]$. The pOH meter reads it the way the pH meter reads $\\ce{H3O+}$.'
     },
     prompt: 'What do the pH and the pOH of a solution add up to?',
     widget,
     entry: { id: 'sum', label: '$\\text{pH} + \\text{pOH}$', unit: '' },
     table: (() => {
-      const xs = [26, 75, 124];
-      const f = S4.map((s, i) => flaskAt(`f${i + 1}`, xs[i], 2, { solute: s, label: 'Sodium hydroxide', w: 46, window: 38, twoMeters: true }));
+      const xs = [26, 76, 126];
+      const f = S4.map((s, i) => flaskAt(`f${i + 1}`, xs[i], 2, { solute: s, label: 'Sodium hydroxide', w: 48, window: 30, twoMeters: true }));
       return phTable({
-        pieces: [scaleMeter('meter', { x: 60, y: 78 }, 'pH', { caption: '' }), scaleMeter('meterOH', { x: 90, y: 78 }, 'pOH', { caption: '' })],
+        pieces: [scaleMeter('meter', { x: 60, y: 76 }, 'pH', { caption: '' }), scaleMeter('meterOH', { x: 92, y: 76 }, 'pOH', { caption: '' })],
         fixtures: f.map(x => x.fixture),
         zones: { slots: f.flatMap(x => x.slots) }
-      }, { w: 150, h: 86 });
+      }, { w: 152, h: 86 });
     })(),
     hints: [
       'Look at the pH and pOH readings on the same sodium hydroxide flask.',
@@ -252,15 +277,28 @@ export const STAGES = [
       const v = entryNumber(t, 'sum');
       if (!Number.isFinite(v)) return { ok: false, notYet: true, msg: 'Type a number in the field.' };
       if (near(v, 14, 0.05)) return { ok: true };
-      const s = scaleSolution(S4[0]);
-      return { ok: false, msg: `On the 0.10 M flask the pH meter reads ${fmt(s.pH, 2)} and the pOH meter reads ${fmt(s.pOH, 2)}; they do not add to ${fmt(v, 2)}.` };
+      return { ok: false, msg: `Put both meters on one flask and add the two numbers they show. Do the same on another flask: the sums should match, and neither is ${fmt(v, 2)}.` };
     },
     get reward() {
       const s = scaleSolution(S4[0]);
       return {
         log: 'pH and pOH added to 14 in every flask.',
         title: 'pOH',
-        body: `${fmt(s.pH + s.pOH, 0)}. In every flask at 25 °C, $\\text{pH} + \\text{pOH} = 14$ (from $K_w = 10^{-14}$).`
+        body: `${fmt(s.pH + s.pOH, 0)}. In every flask at 25 °C, $\\text{pH} + \\text{pOH} = 14$ (from $K_w = 10^{-14}$).`,
+        math: {
+          find: 'why $\\text{pH} + \\text{pOH} = 14$ at $25\\,^{\\circ}\\text{C}$',
+          key: [
+            ['K_w', 'water ion product, $1.0 \\times 10^{-14}$'],
+            ['\\text{pH}', '$-\\log[\\ce{H3O+}]$'],
+            ['\\text{pOH}', '$-\\log[\\ce{OH-}]$']
+          ],
+          steps: [
+            { tex: '[\\ce{H3O+}][\\ce{OH-}] = 1.0 \\times 10^{-14}', say: 'Start from water’s ion product $K_w$ at $25\\,^{\\circ}\\text{C}$.' },
+            { tex: '\\hl{-\\log}\\!\\left([\\ce{H3O+}][\\ce{OH-}]\\right) = \\hl{-\\log}(1.0 \\times 10^{-14})', say: 'Take $-\\log$ of both sides to turn concentrations into pH-style numbers.' },
+            { tex: '\\hl{-\\log[\\ce{H3O+}] + (-\\log[\\ce{OH-}])} = \\hl{14}', say: 'Split the product with $\\log(ab) = \\log a + \\log b$, and evaluate $-\\log(10^{-14}) = 14$.' },
+            { tex: '\\hl{\\text{pH} + \\text{pOH}} = 14', say: 'Substitute the definitions of $\\text{pH}$ and $\\text{pOH}$ to get their sum.' }
+          ]
+        }
       };
     }
   },
@@ -269,17 +307,17 @@ export const STAGES = [
   {
     id: 's4-typed',
     title: 'Two Hydroxides Each',
-    prompt: 'What is the pH of 0.025 M barium hydroxide, $\\ce{Ba(OH)2}$, to two decimal places?',
+    prompt: 'Assuming 0.025 M $\\ce{Ba(OH)2}$ splits completely into $\\ce{Ba^{2+}}$ and two $\\ce{OH-}$ ions, what is its pH (to two decimal places)?',
     widget,
     entry: { id: 'ph', label: 'pH', unit: '' },
     table: (() => {
       const ref = S5_REF.map((s, i) => flaskAt(`f${i + 1}`, FLASK_X[i], 2, { solute: s, label: 'Sodium hydroxide', window: 48 }));
-      const ask = flaskAt('f3', FLASK_X[2], 2, { solute: S5_ASK, label: 'Barium hydroxide, Ba(OH)₂', window: 48, meter: false });
+      const ask = flaskAt('f3', FLASK_X[2], 2, { solute: S5_ASK, label: 'Barium hydroxide, $\\ce{Ba(OH)2}$', window: 48, meter: false });
       return phTable({
         pieces: [scaleMeter('meter', { x: FLASK_X[2], y: 73 }, 'pH')],
         fixtures: [...ref.map(x => x.fixture), ask.fixture],
         zones: { slots: ref.map(x => x.slot) }
-      }, { w: 144, h: 82 });
+      }, { w: 144, h: 84 });
     })(),
     hints: [
       'Look at the formula $\\ce{Ba(OH)2}$ and the ion window of the barium hydroxide flask.',
@@ -301,7 +339,16 @@ export const STAGES = [
       return {
         log: 'Barium hydroxide gave two hydroxides per formula unit.',
         title: 'Strong Bases',
-        body: `0.025 M $\\ce{Ba(OH)2}$ gives ${fmt(2 * S5_ASK.c, 3)} M $\\ce{OH-}$: pOH ${fmt(s.pOH, 2)}, pH ${fmt(s.pH, 2)}. A base that releases all of its hydroxide ions is a strong base.`
+        body: `0.025 M $\\ce{Ba(OH)2}$ gives ${fmt(2 * S5_ASK.c, 3)} M $\\ce{OH-}$: pOH ${fmt(s.pOH, 2)}, pH ${fmt(s.pH, 2)}. A base that releases all of its hydroxide ions is a strong base.`,
+        math: {
+          find: 'the pH of 0.025 M $\\ce{Ba(OH)2}$',
+          steps: [
+            { tex: '\\ce{Ba(OH)2 -> Ba^{2+} + 2OH-}', say: 'Each formula unit splits into one barium ion and two hydroxide ions.' },
+            { tex: `[\\ce{OH-}] = 2 \\times 0.025 = \\hl{${fmt(2 * S5_ASK.c, 3)}\\text{ M}}`, say: 'Two hydroxides per unit doubles the concentration on the label.' },
+            { tex: `\\text{pOH} = -\\log(${fmt(2 * S5_ASK.c, 3)}) = \\hl{${fmt(s.pOH, 2)}}`, say: 'pOH comes from the hydroxide concentration the way pH comes from hydronium.' },
+            { tex: `\\text{pH} = 14 - ${fmt(s.pOH, 2)} = \\hl{${fmt(s.pH, 2)}}`, say: 'pH and pOH add to 14, so subtract.' }
+          ]
+        }
       };
     }
   },
@@ -314,18 +361,18 @@ export const STAGES = [
     prompt: 'What happens to the pH of hydrochloric acid as you keep diluting it?',
     widget,
     table: (() => {
-      const f = flaskAt('f1', 33, 3, { solute: S6[0], label: 'Hydrochloric acid', w: 60, window: 30, dilute: 3 });
+      // No particle window: four acid units would look the same at every dilution, which hides what the meter shows.
+      const f = flaskAt('f1', 39, 3, { solute: S6[0], label: 'Hydrochloric acid', w: 72, window: 0, dilute: 3, showSample: false });
       return phTable({
         pieces: [
-          scaleMeter('meter', { x: 106, y: 72 }, 'pH'),
-          note('past7', S6_CARDS.past7, { x: 64, y: 16 }),
-          note('near7', S6_CARDS.near7, { x: 118, y: 16 }),
-          note('near14', S6_CARDS.near14, { x: 64, y: 38 })
+          scaleMeter('meter', { x: 87, y: 20 }, 'pH'),
+          note('past7', S6_CARDS.past7, { x: 26, y: 14 }),
+          note('near7', S6_CARDS.near7, { x: 70, y: 14 }),
+          note('near14', S6_CARDS.near14, { x: 26, y: 30 })
         ],
-        // The flask's ions at a stated scale, following its dilutions: the acid's H₃O⁺ and water's own (each with an OH⁻) in two tints.
-        fixtures: [f.fixture, pairsFixture('ions', { x: 106, y: 33 }, { mode: 'count', of: 'f1', unit: 1e-8, acid: true, w: 78, wh: 42, label: 'Ions close-up' })],
-        zones: { slots: [f.slot, { id: 'ans', label: 'Answer', at: { x: 126, y: 36 }, size: { w: 36, h: 16 } }] }
-      }, { w: 148, h: 84 });
+        fixtures: [f.fixture],
+        zones: { slots: [f.slot, { id: 'ans', label: 'Answer', at: { x: 70, y: 30 }, size: { w: 28, h: 14 } }] }
+      }, { w: 98, h: 48 });
     })(),
     hints: [
       'Watch the pH reading as the acid concentration drops past $1.0 \\times 10^{-7}\\text{ M}$.',
@@ -338,104 +385,85 @@ export const STAGES = [
       const card = pieceIn(state.table, 'ans');
       if (!card) return { ok: false, notYet: true, msg: 'Place an answer card in the slot.' };
       if (card.id === 'near7') return { ok: true };
-      return { ok: false, msg: `After three dilutions the ${sci(S6[3].c, 2)} M flask reads ${fmt(ph(S6[3]), 2)}, not 9.00.` };
+      if (card.id === 'past7') return { ok: false, msg: 'Steady rising would mean one more pH unit at every press. Read the meter after each press and compare the jumps.' };
+      return { ok: false, msg: 'Diluting leaves less acid, never more, so the pH cannot turn back. Read the last two meter readings.' };
     },
     get reward() {
       return {
         log: 'The pH of diluted acid stopped at 7.',
         title: 'Water’s Own $\\ce{H3O+}$',
-        body: `Pure water supplies ${sci(waterIons({}).h, 2)} $\\text{mol}/\\text{L}$ of $\\ce{H3O+}$ (pH 7), so ${sci(S6[3].c, 2)} M $\\ce{HCl}$ reads ${fmt(ph(S6[3]), 2)}, not 9.00.`
+        body: `Pure water supplies $${sciTex(waterIons({}).h, 2)}\\text{ mol}/\\text{L}$ of $\\ce{H3O+}$ (pH 7), so $${sciTex(S6[3].c, 2)}\\text{ M}$ $\\ce{HCl}$ reads ${fmt(ph(S6[3]), 2)}, not 9.00.`,
+        math: {
+          find: 'why $1.0 \\times 10^{-9}\\text{ M}$ HCl does not have pH 9',
+          steps: [
+            { tex: '[\\ce{H3O+}]_{\\text{acid}} = 1.0 \\times 10^{-9}', say: 'The acid gives this much hydronium on its own.' },
+            { tex: '[\\ce{H3O+}]_{\\text{water}} \\approx \\hl{1.0 \\times 10^{-7}}', say: 'Water\u2019s own self-ionization gives a hundred times more than that.' },
+            { tex: '[\\ce{H3O+}] \\approx 1.0 \\times 10^{-7} + 0.01 \\times 10^{-7} \\approx \\hl{1.0 \\times 10^{-7}}', say: 'Add the two sources. The acid\u2019s share is too small to change the total much.' },
+            { tex: `\\text{pH} \\approx -\\log(1.0 \\times 10^{-7}) = \\hl{${fmt(ph(S6[3]), 2)}}`, say: 'So the pH stays near 7, the pH of pure water. Diluting an acid can bring it close to 7 but never past it.' }
+          ]
+        }
       };
     }
   },
 
   /* ---------------------------------------------------------------- 7 */
   {
-    id: 's6-predict',
-    title: 'Warm Water',
-    choice: { slot: 'guess', options: ['seven', 'above', 'below', 'zero'] },
-    predict: true,
-    noTour: true,
-    prompt: 'Which best describes the pH of pure water after it is warmed to 50 °C?',
-    widget,
-    table: phTable({
-      pieces: [
-        note('seven', GUESS.seven, { x: 26, y: 14 }),
-        note('above', GUESS.above, { x: 78, y: 14 }),
-        note('below', GUESS.below, { x: 26, y: 36 }),
-        note('zero', GUESS.zero, { x: 78, y: 36 })
-      ],
-      // The lead-in: pure water at 25 °C, a few units handing a proton over and taking it back, with no control.
-      fixtures: [flaskAt('clip', 62, 3, { solute: WATER, label: 'Pure water, 25 °C', w: 116, window: 44, meter: false, legend: false }).fixture],
-      zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 62, y: 52 }, size: { w: 36, h: 14 } }] }
-    }, { w: 124, h: 66 }),
-    leadIn: true,
-    hints: [
-      'Read all four options—predictions are ungraded.',
-      'Think about what the pH of pure water measures.',
-      'Choose the outcome you want to test when the water is warmed next.'
-    ],
-    check(state) {
-      const card = pieceIn(state.table, 'guess');
-      if (!card) return { ok: false, notYet: true, msg: 'Choose a prediction.' };
-      return { ok: true };
-    },
-    onClear(state) {
-      const card = pieceIn(state.table, 'guess');
-      if (card) remember(QUEST_KEY, card.id);
-    },
-    reward: { log: 'Prediction locked in.', title: 'Prediction Recorded', body: 'Next, warm the pure water and measure its pH.' }
-  },
-
-  /* ---------------------------------------------------------------- 8 */
-  {
     id: 's7-warm',
     title: 'Warming the Water',
     choice: { slot: 'pick', options: ['p-acidic', 'p-neutral', 'p-basic'] },
-    get prompt() { return guessLine('Is pure water at 50 °C acidic, neutral or basic?', recall(QUEST_KEY)); },
+    briefing: {
+      speaker: 'Vess',
+      body: 'A solution is neutral when $[\\ce{H3O+}] = [\\ce{OH-}]$, which means $\\text{pH} = \\text{pOH}$. Warm the pure water and watch both meters.'
+    },
+    prompt: 'Is pure water at 50 °C acidic, neutral, or basic?',
     widget,
     table: (() => {
-      const f = flaskAt('f1', 33, 3, { solute: WATER, label: 'Pure water', w: 60, window: 28, temps: TEMPS, lens: true, lensOnMeter: true });
+      const f = flaskAt('f1', 59, 3, { solute: WATER, label: 'Pure water', w: 112, window: 26, tempRange: [25, 50], twoMeters: true });
       return phTable({
         pieces: [
-          scaleMeter('meter', { x: 105, y: 72 }, 'pH'),
-          tag('p-acidic', 'Acidic', { x: 72, y: 18 }),
-          tag('p-neutral', 'Neutral', { x: 102, y: 18 }),
-          tag('p-basic', 'Basic', { x: 132, y: 18 })
+          scaleMeter('meter', { x: 130, y: 26 }, 'pH'),
+          scaleMeter('meterOH', { x: 130, y: 54 }, 'pOH'),
+          tag('p-acidic', 'Acidic', { x: 18, y: 12 }),
+          tag('p-neutral', 'Neutral', { x: 48, y: 12 }),
+          tag('p-basic', 'Basic', { x: 78, y: 12 })
         ],
-        fixtures: [
-          f.fixture,
-          // The water's own ions at a stated scale, following the temperature dial: each pair that comes apart is one H₃O⁺ and one OH⁻.
-          pairsFixture('ions', { x: 105, y: 33 }, { mode: 'count', of: 'f1', unit: 1e-8, w: 76, wh: 42, label: 'Ions close-up' })
-        ],
-        zones: { slots: [f.slot, { id: 'pick', label: 'Neutral = equal H₃O⁺ & OH⁻', at: { x: 106, y: 38 }, size: { w: 20, h: 12 } }] }
-      }, { w: 146, h: 84 });
+        fixtures: [f.fixture],
+        zones: { slots: [...f.slots, { id: 'pick', label: 'Answer', at: { x: 48, y: 30 }, size: { w: 20, h: 12 } }] }
+      }, { w: 144, h: 82 });
     })(),
     hints: [
-      'Look at the $\\ce{H3O+}$ and $\\ce{OH-}$ concentrations on the ion counter at 50 °C.',
-      'Compare the amounts of $\\ce{H3O+}$ and $\\ce{OH-}$ that the counter shows at 25 °C and 50 °C.',
-      'Neutral means equal $\\ce{H3O+}$ and $\\ce{OH-}$, whatever the pH number reads.'
+      'Put both meters under the flask and turn the temperature up to 50 °C.',
+      'Compare the pH reading with the pOH reading at 50 °C.',
+      'Neutral means pH equals pOH (equal $\\ce{H3O+}$ and $\\ce{OH-}$), whatever the number is.'
     ],
     check(state) {
       const c = pieceIn(state.table, 'pick');
       if (!c) return { ok: false, notYet: true, msg: 'Choose an answer.' };
       if (c.id === 'p-neutral') return { ok: true };
-      const w = waterIons({ T: 50 });
-      return { ok: false, msg: `At 50 °C the counter shows ${sci(w.h, 2)} $\\text{mol}/\\text{L}$ of $\\ce{H3O+}$ and ${sci(w.oh, 2)} $\\text{mol}/\\text{L}$ of $\\ce{OH-}$.` };
+      if (c.id === 'p-acidic') return { ok: false, msg: 'The pH fell below 7, but read the pOH meter too. Acidic would need the pH to be lower than the pOH.' };
+      return { ok: false, msg: 'Basic would need more $\\ce{OH-}$ than $\\ce{H3O+}$, so the pOH would read lower than the pH. Compare the two meters at 50 °C.' };
     },
     get reward() {
-      const g = recall(QUEST_KEY);
       const s = scaleSolution({ id: 'water', T: 50 });
-      const verdict = g === 'below' ? 'Your prediction was right. ' : g ? 'Not what you predicted. ' : '';
       return {
         log: 'Warm water is neutral at a pH below 7.',
         title: 'Neutral Is Not Always 7',
-        body: `${verdict}At 50 °C pure water reads ${fmt(s.pH, 2)} yet still has equal $\\ce{H3O+}$ and $\\ce{OH-}$, so it is neutral. $K_w$ rises with temperature, so neutral equals pH 7 only at 25 °C.`
+        body: `At 50 °C pure water reads pH ${fmt(s.pH, 2)} and pOH ${fmt(s.pOH, 2)}—still equal $\\ce{H3O+}$ and $\\ce{OH-}$, so it is neutral. Neutral equals pH 7 only at 25 °C.`,
+        math: {
+          find: 'the pH of neutral water at 50 °C',
+          key: [['K_w', 'water\u2019s ion product, which grows as water warms']],
+          steps: [
+            { tex: '\\ce{2H2O <=> H3O+ + OH-}', say: 'Each water that gives away a proton makes one $\\ce{H3O+}$ and one $\\ce{OH-}$, so pure water always has equal amounts.' },
+            { tex: `K_w(50\\,^{\\circ}\\text{C}) = [\\ce{H3O+}][\\ce{OH-}] = \\hl{${sciTex(s.h * s.oh, 2)}}`, say: 'Warming makes more water molecules split this way, so $K_w$ is larger than $1.0 \\times 10^{-14}$.' },
+            { tex: `[\\ce{H3O+}] = \\sqrt{K_w} = \\hl{${sciTex(s.h, 2)}}`, say: 'The two concentrations are equal, so each is the square root of $K_w$.' },
+            { tex: `\\text{pH} = -\\log(${sciTex(s.h, 2)}) = ${fmt(s.pH, 2)} = \\hl{\\text{pOH}}`, say: 'Both numbers drop below 7 together. They are still equal, so the water is still neutral.' }
+          ]
+        }
       };
     }
   },
 
-  /* ---------------------------------------------------------------- 9 */
+  /* ---------------------------------------------------------------- 8 */
   {
     id: 's8-sealed',
     title: 'Sealed Flask',
@@ -447,17 +475,17 @@ export const STAGES = [
     widget,
     entry: { id: 'h', label: '$\\ce{H3O+}$ (e.g. 2.0e-3)', unit: 'M' },
     table: (() => {
-      const f = flaskAt('f1', 35, 3, { solute: S9, w: 64, window: 30, sealed: true });
+      const f = flaskAt('f1', 37, 2, { solute: S9, w: 68, window: 30, sealed: true });
       return phTable({
-        pieces: [scaleMeter('meter', { x: 84, y: 33 }, 'pH')],
+        pieces: [scaleMeter('meter', { x: 86, y: 32 }, 'pH')],
         fixtures: [f.fixture],
         zones: { slots: [f.slot] }
-      }, { w: 100, h: 64 });
+      }, { w: 100, h: 66 });
     })(),
     hints: [
       'Look at the sealed flask’s pH reading on the meter first.',
       'Compare the meter reading with the powers of ten on earlier flasks.',
-      'Undoing the log turns the pH back into a power of ten: a pH between 3 and 4 means a concentration between $10^{-4}$ and $10^{-3}$.'
+      'Undoing the log turns the pH back into a power of ten: a pH between 2 and 3 means a concentration between $10^{-3}$ and $10^{-2}$.'
     ],
     check(state) {
       const v = entryNumber(state.table, 'h');
@@ -467,14 +495,23 @@ export const STAGES = [
       if (near(v, s.pH, 0.05)) return { ok: false, msg: `${fmt(s.pH, 2)} is the number the meter shows; find $[\\ce{H3O+}]$ in $\\text{mol}/\\text{L}$.` };
       if (v >= 1) return { ok: false, msg: 'At 1 M or higher, pH would be 0 or negative.' };
       if (v <= 0) return { ok: false, msg: 'Concentration must be greater than zero.' };
-      return { ok: false, msg: `A concentration of ${sci(v, 2)} M would give pH ${fmt(pOf(v), 2)}, but the meter reads ${fmt(s.pH, 2)}.` };
+      return { ok: false, msg: `A concentration of $${sciTex(v, 2)}\\text{ M}$ would give pH ${fmt(pOf(v), 2)}, but the meter reads ${fmt(s.pH, 2)}.` };
     },
     get reward() {
       const s = scaleSolution(S9);
       return {
         log: 'A pH reading was turned back into a concentration.',
         title: 'Back From the Scale',
-        body: `${sci(s.h, 2)} $\\text{mol}/\\text{L}$. A pH of ${fmt(s.pH, 2)} gives $[\\ce{H3O+}] = 10^{-${fmt(s.pH, 2)}}$, the concentration of hydrochloric acid in the sealed flask.`
+        body: `$${sciTex(s.h, 2)}\\text{ mol}/\\text{L}$. A pH of ${fmt(s.pH, 2)} gives $[\\ce{H3O+}] = 10^{-${fmt(s.pH, 2)}}$, the concentration of hydrochloric acid in the sealed flask.`,
+        math: {
+          find: `the $\\ce{H3O+}$ concentration from a pH of ${fmt(s.pH, 2)}`,
+          steps: [
+            { tex: '\\text{pH} = -\\log[\\ce{H3O+}]', say: 'Start from the definition of pH.' },
+            { tex: `\\log[\\ce{H3O+}] = \\hl{-${fmt(s.pH, 2)}}`, say: 'Multiply both sides by $-1$.' },
+            { tex: `[\\ce{H3O+}] = \\hl{10^{-${fmt(s.pH, 2)}}}`, say: 'A log is a power of ten, so raising 10 to both sides undoes it.' },
+            { tex: `10^{-${fmt(s.pH, 2)}} = \\hl{${sciTex(s.h, 2)}\\text{ M}}`, say: 'Work out the power with the calculator\u2019s $10^x$ key.' }
+          ]
+        }
       };
     }
   }
@@ -495,8 +532,7 @@ export const SOLUTIONS = [
   [put('meter', seat(1)), put('meterOH', 'slot:f1.seat2'), put('meter', seat(2)), put('meterOH', 'slot:f2.seat2'), typed('sum', '14')],
   [put('meter', seat(1)), typed('ph', '12.70')],
   [put('meter', seat(1)), { run: 'f1' }, { run: 'f1' }, { run: 'f1' }, put('near7', 'slot:ans')],
-  [put('below', 'slot:guess')],
-  [dial('f1', 'T', 2), put('meter', seat(1)), put('p-neutral', 'slot:pick')],
+  [dial('f1', 'T', 50), put('meter', seat(1)), put('meterOH', 'slot:f1.seat2'), put('p-neutral', 'slot:pick')],
   [put('meter', seat(1)), typed('h', '2.4e-3')]
 ];
 
@@ -507,8 +543,7 @@ export const MISSES = [
   [typed('sum', '7')],
   [typed('ph', '12.40')],
   [put('meter', seat(1)), { run: 'f1' }, { run: 'f1' }, put('past7', 'slot:ans')],
-  [],
-  [dial('f1', 'T', 2), put('p-acidic', 'slot:pick')],
+  [dial('f1', 'T', 50), put('p-acidic', 'slot:pick')],
   [put('meter', seat(1)), typed('h', '2.62')]
 ];
 
@@ -527,4 +562,4 @@ export function mount(container, ctx) {
   return { dispose: () => runner.dispose() };
 }
 
-export const CHECKS = { S1, S2_REF: S3_REF, S2_ASK: S3_ASK, S3: S4, S4_REF: S5_REF, S4_ASK: S5_ASK, S5: S6, S8: S9, GUESS, TEMPS, scaleWindow, scaleRead, strengthText };
+export const CHECKS = { S1, S2_REF: S3_REF, S2_ASK: S3_ASK, S3: S4, S4_REF: S5_REF, S4_ASK: S5_ASK, S5: S6, S8: S9, scaleWindow, scaleRead, strengthText };

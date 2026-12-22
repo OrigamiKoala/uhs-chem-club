@@ -200,6 +200,7 @@ export function createTable(spec, seedKey = '') {
       ...(t.row ? { row: t.row } : {}),
       ...(t.accepts ? { accepts: t.accepts.slice() } : {}),
       ...(t.invisible ? { invisible: true } : {}),
+      ...(t.labelAbove ? { labelAbove: true } : {}),
       ...(t.snapPad != null ? { snapPad: t.snapPad } : {})
     };
   }
@@ -267,7 +268,7 @@ export function createTable(spec, seedKey = '') {
     }
     const order = z.rail.start || startArrangement(items, seedKey);
     s.zones.rail.order = order.slice();
-    for (const id of order) s.pieces[id].zone = 'rail';
+    for (const id of order) { s.pieces[id].zone = 'rail'; s.pieces[id].railHome = true; }
     relayout(s, 'rail');
   }
 
@@ -337,6 +338,20 @@ function relayout(s, key) {
       s.pieces[c].at = layoutIn(zone, fallback, n++, members.length);
     }
   }
+}
+
+/**
+ * A piece pushed out of a slot or single tray by another goes back where it belongs: a piece that started on the rail rejoins the rail at
+ * its end (its first coordinates may now hold another piece), any other to its home place and home tray.
+ */
+function sendHome(s, o) {
+  if (o.railHome && s.zones.rail) {
+    o.zone = 'rail';
+    if (!s.zones.rail.order.includes(o.id)) s.zones.rail.order.push(o.id);
+    relayout(s, 'rail');
+    return;
+  }
+  o.zone = o.homeZone || null; o.at = { ...o.home };
 }
 
 function leaveZone(s, id) {
@@ -484,7 +499,8 @@ const HANDLERS = {
   run(s, kit, arg) {
     const id = typeof arg === 'string' ? arg : arg?.fixture;
     if (!s.fixtures[id]) return fail('no such fixture');
-    const row = kit.run(s, id);
+    // A fixture with more than one key says in the action which was pressed (`{run: {fixture, ...}}`).
+    const row = kit.run(s, id, arg);
     if (s.prediction?.token) s.prediction.tested = true;
     // A run that could not be done says why (`noop`): a sample tipped twice, a scale with nothing on it.
     if (row?.noop) return fail(row.noop);
@@ -704,7 +720,7 @@ function drop(s, kit, id, t) {
     const zone = t.kind === 'tray' ? s.zones.trays[t.id] : s.zones.containers[t.id];
     if (zone?.single) {
       for (const o of Object.values(s.pieces)) {
-        if (o.zone === key && o.id !== id) { o.zone = o.homeZone || null; o.at = { ...o.home }; }
+        if (o.zone === key && o.id !== id) sendHome(s, o);
       }
     }
     const group = clusterOf(s, id);
@@ -719,7 +735,7 @@ function drop(s, kit, id, t) {
     leaveZone(s, id);
     if (s.zones.slots[t.id].row) return fileIntoRow(s, id, s.zones.slots[t.id]);
     for (const o of Object.values(s.pieces)) {
-      if (o.zone === key && o.id !== id) { o.zone = o.homeZone || null; o.at = { ...o.home }; }
+      if (o.zone === key && o.id !== id) sendHome(s, o);
     }
     p.zone = key;
     relayout(s, key);

@@ -49,13 +49,14 @@ and its Case Pin) is still checked in full.
 
 ## Fast ways in (use them, they are allowed)
 
-- Go to a bench by URL: mark every earlier quest complete (see Setup), set
-  `location.hash = '#/learn/<unitNN>/<questId>'` and reload. Benches then take 20 to 30 s to build; wait.
+- **Travel directly to any bench (bypassing pre-flight animation, flight, landing, and walking):** mark
+  every live quest complete (see Setup) and run `window.__goDirect('<unitNN>/<questId>')` (or set
+  `window.__skipVoyage = true; location.hash = '#/learn/<unitNN>/<questId>'`, or open
+  `/?direct=1#/learn/<unitNN>/<questId>`). This skips the pre-flight story modal, flight animation, and
+  walking without reloading the page, so switching between benches on the same world is near-instant.
 - Onboarding: join a guild, then hold the oath button with real timed pointer events, not a quick click:
   dispatch `pointerdown` on the "Confirm" button, wait 3.5 s, dispatch `pointerup`. Then press
   "Mission briefing" and its Continue buttons.
-- Getting off the ship after a flight: `(await import('/src/three/stage.js')).stage.voyage.disembark()`
-  works when the walk to the airlock is not what is being reviewed. Say so in the file.
 - Stage buttons and tour buttons are plain `<button>`s: read their text with `document.body.innerText`
   or loop over `button` elements in `javascript_tool` to read every tour step quickly.
 - A drag on empty table tilts the bench camera. Drag from card and handle centres; reload to reset.
@@ -64,8 +65,9 @@ and its Case Pin) is still checked in full.
 
 ## How a full run actually goes (learned on the Mirrowen run; follow it)
 
-1. **Checklist, then loop.** For each quest in curriculum order: reload by URL, wait for the bench, read the
-   question card, press Start, press TOUR and read every step (loop over buttons in `javascript_exec`
+1. **Checklist, then loop.** For each quest in curriculum order: travel directly to the bench with
+   `window.__goDirect('<unitNN>/<questId>')` (bypassing pre-flight and travel), wait for the bench to settle,
+   read the question card, press Start, press TOUR and read every step (loop over buttons in `javascript_exec`
    to read all steps at once, then also look at the pointer animation with two or three screenshots),
    then play stage 1 to the end, press "Next stage", and repeat for every stage in order. Finish with the
    reward card, explainer and Vess debrief (click Next through every slide, screenshot each at 0.7 scale).
@@ -119,14 +121,17 @@ and its Case Pin) is still checked in full.
 2. Continue as Guest and finish onboarding (join a guild, hold the oath button, Mission Briefing). If it
    loops, run `(await import('/src/session.js')).session.player.team_id = 'fire'` and reload.
 3. Choose how to reach the work:
-   - **A whole world (the default when a world is named):** play it in order the way a student would. Mark
-     every quest of earlier worlds complete so the world is open, fly there from the ship, watch the
-     arrival cutscene, walk to each bench, and play its quests in curriculum order (`src/learn/curriculum.js`).
-   - **One quest or bench:** mark every live quest complete with
-     `session.markLearnQuestComplete(w.id, q.id)` for each quest in `WORLDS` (it must persist; setting
-     `session.learn` in memory is lost on reload), set `location.hash = '#/learn/<unitNN>/<questId>'`, and
-     **reload**. Changing the hash without a reload on the ship starts a flight instead.
+   - **A whole world or one quest/bench (default):** mark every live quest complete with
+     `session.markLearnQuestComplete(w.id, q.id)` for each quest in `WORLDS` (so it persists), set
+     `window.__skipVoyage = true`, and travel directly to each bench in curriculum order with
+     `window.__goDirect('<unitNN>/<questId>')` (or open `/?direct=1#/learn/<unitNN>/<questId>`). This
+     bypasses the pre-flight briefing modal, flight animation, landing, and walking between benches.
+   - **Only when explicitly reviewing the ship, voyage, or world walk:** leave `window.__skipVoyage` unset,
+     fly from the ship, watch the arrival cutscene, and walk the world.
    - `window.__lqStage(n)` opens stage n of the open bench, for returning to a stage or skipping a broken one.
+   - `node tools/bench-extract.mjs <outdir> <unit>/<quest>[:stages]` extracts all static bench text (tours,
+     hints, miss messages, rewards) plus before-solve, after-solve, and math/visual explainer screenshots
+     headlessly, bypassing pre-flight and travel.
 4. Use screenshots for anything visual (layout, overlap, darkness, z-fighting, animation); use
    `get_page_text` / `read_page` to quote text exactly. Take several screenshots through an animation;
    one frame hides motion problems.

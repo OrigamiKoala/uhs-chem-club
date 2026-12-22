@@ -13,7 +13,8 @@ import { HOST_PLAN, MOUNDS, RIDGES, ROOM, APPROACH, SPAWN, PAD, ARENA, EDGE_IN, 
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const round = n => Math.round(n * 100) / 100;
-const questExists = id => existsSync(join(root, 'src/learn/quests/unit13', `${id}.js`));
+/** A station is built once its site has a module (`s1-basics@3` -> src/learn/sites/s1-basics). */
+const siteExists = key => existsSync(join(root, 'src/learn/sites', key.split('@')[0], 'index.js'));
 
 const sites = Object.entries(HOST_PLAN).map(([id, plan]) => {
   const ap = hostToWorld(plan, 0, APPROACH);
@@ -29,7 +30,7 @@ const sites = Object.entries(HOST_PLAN).map(([id, plan]) => {
     label: plan.label,
     structure: plan.structure,
     mound: plan.mound,
-    built: questExists(plan.questId),
+    built: siteExists(plan.questId),
     route: routeTo(id).map(p => p.map(round)),
     flat: { x: plan.centre[0], z: plan.centre[1], r: MOUNDS[plan.mound].r - EDGE_IN }
   };

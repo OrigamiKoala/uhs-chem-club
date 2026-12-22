@@ -69,6 +69,7 @@ const STAYED = POOL.filter(id => !LEFT_ONCE.has(id));
    HELPERS
    ------------------------------------------------------------------ */
 
+const tbl = (spec, w, h, rec) => potTable({ ...spec, bounds: { w, h }, recorder: { at: rec || { x: w - 3, y: 2.5 }, size: { w: 5, h: 3.4 } } });
 const live = p => !p.hidden;
 /** The ions standing in a tray, as counts. */
 function ionsIn(t, tray) {
@@ -106,8 +107,8 @@ const GUESS_RIGHT = 'gspec';
 export const STAGES = [
   /* ---------------------------------------------------------------- 1 */
   (() => {
-    const p = ionPotFixture('pot', { x: 46, y: 26 }, { window: true });
-    const f = filterFixture('filter', { x: 104, y: 17 }, { pot: 'pot' });
+    const p = ionPotFixture('pot', { x: 45, y: 25 }, { window: true });
+    const f = filterFixture('filter', { x: 104, y: 16 }, { pot: 'pot' });
     return {
       id: 's1-cloud',
       title: 'Two Clear Solutions',
@@ -117,14 +118,14 @@ export const STAGES = [
       },
       prompt: 'Mix the two solutions and filter them — what do you find on the paper?',
       widget,
-      table: potTable({
+      table: tbl({
         pieces: [
-          solutionJar('pb', { x: 135, y: 12 }, { ...LEAD[0] }),
-          solutionJar('ki', { x: 135, y: 34 }, { ...LEAD[1] })
+          solutionJar('pb', { x: 104, y: 39 }, { ...LEAD[0] }),
+          solutionJar('ki', { x: 104, y: 55 }, { ...LEAD[1] })
         ],
         fixtures: [p.fixture, f],
         zones: { slots: p.slots }
-      }),
+      }, 120, 66),
       hints: [
         'Watch what happens inside the flask when the two clear solutions meet.',
         'Watch the flask and the filter paper before and after each step.',
@@ -153,11 +154,11 @@ export const STAGES = [
     predict: true,
     prompt: 'Which ions stay dissolved in the water after the precipitate settles?',
     widget,
-    table: potTable({
-      pieces: Object.entries(GUESS).map(([id, label], i) => stmt(id, label, { x: 24 + (i % 2) * 38, y: 10 + Math.floor(i / 2) * 16 })),
-      fixtures: [plaqueFixture('ions', 'Ions in the two bottles', { x: 118, y: 12 }, ['Lead(II) nitrate: $\\ce{Pb^{2+}}$, $\\ce{NO3-}$', 'Potassium iodide: $\\ce{K+}$, $\\ce{I-}$'], { w: 46 })],
-      zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 118, y: 36 }, size: { w: 42, h: 16 } }] }
-    }),
+    table: tbl({
+      pieces: Object.entries(GUESS).map(([id, label], i) => stmt(id, label, { x: 22 + (i % 3) * 40, y: 38 + Math.floor(i / 3) * 18 })),
+      fixtures: [plaqueFixture('ions', 'Ions in the two bottles', { x: 34, y: 14 }, ['Lead(II) nitrate: $\\ce{Pb^{2+}}$, $\\ce{NO3-}$', 'Potassium iodide: $\\ce{K+}$, $\\ce{I-}$'], { w: 56 })],
+      zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 96, y: 16 }, size: { w: 42, h: 16 } }] }
+    }, 124, 68, { x: 64, y: 2.5 }),
     hints: [
       'Think about which ions from $\\ce{Pb^{2+}}$, $\\ce{NO3-}$, $\\ce{K+}$, and $\\ce{I-}$ joined to make the yellow solid.',
       'Think about which of the four ions formed the yellow precipitate, and which could stay dissolved.',
@@ -192,14 +193,14 @@ export const STAGES = [
         return `${guess}Which ions are still dissolved in the water after mixing?`;
       },
       widget,
-      table: potTable({
+      table: tbl({
         pieces: [
           ...jarsSeated(LEAD, ['pb', 'ki']),
-          ...pucks([['pPb', 'Pb2'], ['pNO3', 'NO3'], ['pK', 'K'], ['pI', 'I']], 57, 14, 20)
+          ...pucks([['pPb', 'Pb2'], ['pNO3', 'NO3'], ['pK', 'K'], ['pI', 'I']], 58, 22, 22)
         ],
         fixtures: [p.fixture],
-        zones: { slots: p.slots, trays: [trayAt('water', 'Still in the water', { x: 122, y: 26 }, { w: 34, h: 30 })] }
-      }),
+        zones: { slots: p.slots, trays: [trayAt('water', 'Still in the water', { x: 107, y: 26 }, { w: 30, h: 36 })] }
+      }, 124, 68),
       hints: [
         'Compare the ions dissolved before mixing with the ions still dissolved after mixing.',
         'Look at which ions stay moving freely in the liquid instead of clumping at the bottom of the flask.',
@@ -236,11 +237,11 @@ export const STAGES = [
       title: 'Four Mixtures',
       prompt: 'Test all four mixtures — which ions stay dissolved in every single one?',
       widget,
-      table: potTable({
-        pieces: pucks(POOL.map(id => [`p${id}`, id]), 57, 10, 14.5),
+      table: tbl({
+        pieces: pucks(POOL.map(id => [`p${id}`, id]), 61, 12, 14.5),
         fixtures: [p.fixture],
-        zones: { slots: p.slots, trays: [trayAt('stayed', 'Stayed every time', { x: 121, y: 22 }, { w: 56, h: 30 })] }
-      }),
+        zones: { slots: p.slots, trays: [{ id: 'stayed', label: 'Stayed every time', at: { x: 108, y: 26 }, size: { w: 32, h: 42 }, cell: 15, cellH: 13 }] }
+      }, 126, 72),
       hints: [
         'Use the Mixture dial to test all four pairs and watch the flasks after each mix.',
         'For each mixture, notice which ions stay dissolved in the water and which settle to the bottom as a solid.',
@@ -278,19 +279,19 @@ export const STAGES = [
       title: 'Clear and Still Reacting',
       prompt: 'Nothing turns cloudy when $\\ce{HCl}$ and $\\ce{NaOH}$ mix — which ions reacted and what new molecule formed?',
       widget,
-      table: potTable({
+      table: tbl({
         pieces: [
           ...jarsSeated(ACID, ['hcl', 'naoh'], { names: ['hydrochloric acid', null] }),
-          ...pucks([['pH', 'H'], ['pOH', 'OH'], ['pNa', 'Na'], ['pCl', 'Cl']], 57.5, 12, 20),
-          formulaChip('fH2O', 'H2O', 'l', { x: 108, y: 52 }),
-          formulaChip('fNaCl', 'NaCl', 'aq', { x: 132, y: 52 })
+          ...pucks([['pH', 'H'], ['pOH', 'OH'], ['pNa', 'Na'], ['pCl', 'Cl']], 59, 12, 17),
+          formulaChip('fH2O', 'H2O', 'l', { x: 88, y: 59 }),
+          formulaChip('fNaCl', 'NaCl', 'aq', { x: 112, y: 59 })
         ],
         fixtures: [p.fixture],
         zones: {
-          slots: [...p.slots, { id: 'formed', label: '→ Formed', at: { x: 122, y: 36 }, size: { w: 26, h: 12 } }],
-          trays: [trayAt('reacted', 'Ions that reacted', { x: 122, y: 15 }, { w: 36, h: 20 })]
+          slots: [...p.slots, { id: 'formed', label: '→ Formed', at: { x: 107, y: 40 }, size: { w: 28, h: 12 } }],
+          trays: [trayAt('reacted', 'Ions that reacted', { x: 107, y: 17 }, { w: 32, h: 24 })]
         }
-      }),
+      }, 126, 70),
       hints: [
         'Compare the ions dissolved before mixing with the particles in the flask after mixing.',
         'Notice which two ions disappear after mixing and what new molecule appears in their place.',
@@ -330,24 +331,24 @@ export const STAGES = [
       },
       prompt: 'Build the complete ionic equation for mixing silver nitrate and potassium bromide.',
       widget,
-      table: potTable({
+      table: tbl({
         pieces: [
           ...jarsSeated(SEALED, ['jar1', 'jar2']),
-          ...pucks([['pAg', 'Ag'], ['pBr', 'Br'], ['pK1', 'K'], ['pK2', 'K'], ['pN1', 'NO3'], ['pN2', 'NO3']], 57.5, 10, 14),
-          formulaChip('fAgBr', 'AgBr', 's', { x: 98, y: 57.5 }),
-          formulaChip('fKNO3', 'KNO3', 'aq', { x: 118.5, y: 57.5 }),
-          formulaChip('fAgNO3', 'AgNO3', 'aq', { x: 139, y: 57.5 })
+          ...pucks([['pAg', 'Ag'], ['pBr', 'Br'], ['pK1', 'K'], ['pK2', 'K'], ['pN1', 'NO3'], ['pN2', 'NO3']], 55, 10, 14),
+          formulaChip('fAgBr', 'AgBr', 's', { x: 20, y: 67 }),
+          formulaChip('fKNO3', 'KNO3', 'aq', { x: 45, y: 67 }),
+          formulaChip('fAgNO3', 'AgNO3', 'aq', { x: 70, y: 67 })
         ],
         fixtures: [p.fixture],
         zones: {
           slots: p.slots,
           trays: [
-            { id: 'before', label: 'Before mixing', at: { x: 105, y: 19 }, size: { w: 30, h: 24 }, cell: 13, cellH: 11 },
-            { id: 'after', label: 'After mixing', at: { x: 136, y: 19 }, size: { w: 26, h: 24 }, cell: 12, cellH: 11 },
-            { id: 'solid', label: 'Solid formed', at: { x: 135, y: 44 }, size: { w: 24, h: 12 }, cell: 24, cellH: 12 }
+            { id: 'before', label: 'Before mixing', at: { x: 107, y: 17 }, size: { w: 32, h: 20 }, cell: 14, cellH: 9.5 },
+            { id: 'after', label: 'After mixing', at: { x: 107, y: 42 }, size: { w: 32, h: 18 }, cell: 14, cellH: 8.8 },
+            { id: 'solid', label: 'Solid formed', at: { x: 107, y: 63 }, size: { w: 28, h: 12 }, cell: 26, cellH: 12 }
           ]
         }
-      }),
+      }, 126, 75, { x: 123, y: 72.5 }),
       hints: [
         'Compare the dissolved ions in the Before flask with what stays dissolved and what settles in the After flask.',
         'Every dissolved ion goes in a tray, and the ions packed on the bottom are written as one solid formula.',
@@ -388,20 +389,21 @@ export const STAGES = [
       },
       prompt: 'Build the net ionic equation for mixing lead(II) nitrate and potassium iodide.',
       widget,
-      table: potTable({
+      table: tbl({
+        layout: 'as-drawn',
         pieces: [
           ...jarsSeated(LEAD, ['pb', 'ki']),
-          ...pucks([['pPb', 'Pb2'], ['pN1', 'NO3'], ['pN2', 'NO3'], ['pK1', 'K'], ['pK2', 'K'], ['pI1', 'I'], ['pI2', 'I']], 57.5, 8, 12.8),
-          formulaChip('fPbI2', 'PbI2', 's', { x: 99, y: 46 }),
-          formulaChip('fKNO3', 'KNO3', 's', { x: 119.5, y: 46 }),
-          formulaChip('fPbNO3', 'Pb(NO3)2', 's', { x: 140, y: 46 })
+          ...pucks([['pPb', 'Pb2'], ['pN1', 'NO3'], ['pN2', 'NO3'], ['pK1', 'K'], ['pK2', 'K'], ['pI1', 'I'], ['pI2', 'I']], 55, 8, 12.8),
+          formulaChip('fPbI2', 'PbI2', 's', { x: 18, y: 68 }),
+          formulaChip('fKNO3', 'KNO3', 's', { x: 46, y: 68 }),
+          formulaChip('fPbNO3', 'Pb(NO3)2', 's', { x: 74, y: 68 })
         ],
         fixtures: [p.fixture],
         zones: {
-          slots: [...p.slots, { id: 'solid', label: '→ Solid formed', at: { x: 119, y: 28 }, size: { w: 26, h: 12 } }],
-          trays: [trayAt('reacted', 'Ions that reacted', { x: 119, y: 12 }, { w: 56, h: 14 })]
+          slots: [...p.slots, { id: 'solid', label: '→ Solid formed', at: { x: 109, y: 39 }, size: { w: 28, h: 12 } }],
+          trays: [trayAt('reacted', 'Ions that reacted', { x: 109, y: 17 }, { w: 32, h: 24 })]
         }
-      }),
+      }, 128, 75),
       hints: [
         'Compare the Before and After flasks to see which ions stay dissolved and unchanged and which settle into the solid.',
         'Count how many of each ion leave the water to form the solid at the bottom.',

@@ -96,7 +96,7 @@ function paintRig(ctx, f, state, b) {
   ctx.fillStyle = lit ? '#ffd166' : '#26231d';
   ctx.beginPath(); ctx.arc(F.x(lamp.x), F.y(lamp.y), Math.max(4, F.len(2.4)), 0, Math.PI * 2); ctx.fill();
   ctx.strokeStyle = lit ? AMBER : '#a8a095'; ctx.lineWidth = lit ? 2 : 1.2; ctx.stroke(); ctx.lineWidth = 1;
-  put(ctx, lit ? 'LIT' : (r.now ? 'OFF' : 'Lamp'), F.x(lamp.x), F.y(lamp.y + 4.4), F.size(2.2, 6.4), { color: lit ? AMBER : '#d4ccc0', weight: 700 });
+  if (r.now) put(ctx, lit ? 'LIT' : 'OFF', F.x(lamp.x), F.y(lamp.y + 4.4), F.size(2.2, 6.4), { color: lit ? AMBER : '#d4ccc0', weight: 700 });
   if (r.now) put(ctx, 'RAN', F.x(m.x + m.w / 2), F.y(m.y + m.h + 2.6), F.size(2.0, 6.0), { color: '#8bd478', weight: 700 });
   if (p.markable) {
     const on = Math.round(f.dials.mark?.value ?? 0) === 1;
@@ -108,7 +108,6 @@ function paintRig(ctx, f, state, b) {
   put(ctx, R.symbol, F.x(rx + cup.w / 2), F.y(cy + cup.h + 2.6), F.size(2.8, 7), { color: TEXT, weight: 700 });
   put(ctx, `${L.ion} 1.00 M`, F.x(lx + cup.w / 2), F.y(cy + cup.h + 5.8), F.size(1.9, 5.6), { color: DUST, maxW: F.len(cup.w + 8) });
   put(ctx, `${R.ion} 1.00 M`, F.x(rx + cup.w / 2), F.y(cy + cup.h + 5.8), F.size(1.9, 5.6), { color: DUST, maxW: F.len(cup.w + 8) });
-  put(ctx, 'right against left', F.x(m.x + m.w / 2), F.y(m.y - 2.2), F.size(1.9, 5.6), { color: DUST });
   // The written equation, the energy counter and the settings run so far.
   if (p.equation) {
     const e = r.rows.length && r.last ? rigAt(f, r.last).eqn : rigAt(f, r.scale).eqn;

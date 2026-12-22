@@ -60,7 +60,7 @@ function starredChanges(r) {
 }
 
 const predictCard = (id, at) => note(id, GUESS[id], at);
-const compact = { window: false, h: 42, w: 46, rates: true };
+const compact = { window: false, h: 44, w: 54, rates: true };
 const BUTANE_NAMES = { aName: 'butane', bName: 'isobutane' };
 
 export const STAGES = [
@@ -77,12 +77,12 @@ export const STAGES = [
     prompt: 'Can isobutane turn back into butane?',
     widget,
     table: pansTable({
-      pieces: [note('yes', 'Yes', { x: 30, y: 74 }), note('no', 'No', { x: 82, y: 74 })],
+      pieces: [note('yes', 'Yes', { x: 30, y: 73 }), note('no', 'No', { x: 80, y: 73 })],
       fixtures: [
-        panFixture('pan', { x: 52, y: 31 }, { ...P_LEVEL, b0: 48, seed: 7, rates: true, tallies: false, title: 'Vessel: isobutane (47 °C)', ...BUTANE_NAMES })
+        panFixture('pan', { x: 54, y: 33 }, { ...P_LEVEL, b0: 48, seed: 7, rates: true, tallies: false, w: 104, h: 48, title: 'Isobutane (47 °C)', ...BUTANE_NAMES })
       ],
-      zones: { slots: [{ id: 'ans', label: 'Answer', at: { x: 126, y: 24 }, size: { w: 40, h: 14 } }] }
-    }, { h: 86 }),
+      zones: { slots: [{ id: 'ans', label: 'Answer', at: { x: 124, y: 33 }, size: { w: 32, h: 14 } }] }
+    }, { w: 142, h: 82 }),
     hints: [
       'Press Run and watch the blue isobutane particles and the orange butane curve.',
       'Check whether orange butane particles appear from the blue isobutane.',
@@ -112,12 +112,12 @@ export const STAGES = [
     prompt: 'Does all the butane turn into isobutane?',
     widget,
     table: pansTable({
-      pieces: [note('yes', 'Yes', { x: 30, y: 74 }), note('no', 'No', { x: 82, y: 74 })],
+      pieces: [note('yes', 'Yes', { x: 30, y: 73 }), note('no', 'No', { x: 80, y: 73 })],
       fixtures: [
-        panFixture('pan', { x: 52, y: 31 }, { ...P_LEVEL, b0: 0, seed: 11, rates: true, tallies: false, title: 'Vessel: butane alone (47 °C)', ...BUTANE_NAMES })
+        panFixture('pan', { x: 54, y: 33 }, { ...P_LEVEL, b0: 0, seed: 11, rates: true, tallies: false, w: 104, h: 48, title: 'Butane (47 °C)', ...BUTANE_NAMES })
       ],
-      zones: { slots: [{ id: 'ans', label: 'Answer', at: { x: 126, y: 24 }, size: { w: 40, h: 14 } }] }
-    }, { h: 86 }),
+      zones: { slots: [{ id: 'ans', label: 'Answer', at: { x: 124, y: 33 }, size: { w: 32, h: 14 } }] }
+    }, { w: 142, h: 82 }),
     hints: [
       'Watch the orange butane and blue isobutane lines until both flatten.',
       'Check whether the orange butane line drops to zero or levels off above zero.',
@@ -149,10 +149,10 @@ export const STAGES = [
     prompt: 'Once the graph is flat, what are the particles in the vessel doing?',
     widget,
     table: pansTable({
-      pieces: [predictCard('stopped', { x: 30, y: 14 }), predictCard('allB', { x: 78, y: 14 }), predictCard('both', { x: 30, y: 36 }), predictCard('oneway', { x: 78, y: 36 })],
-      fixtures: [clipFixture('clip', { x: 124, y: 55 }, 'react', { title: 'A reaction starting', kf: 0.08, kr: 0.04, seed: 5, span: 36, h: 32 })],
-      zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 124, y: 24 }, size: { w: 46, h: 16 } }] }
-    }, { h: 78 }),
+      pieces: [predictCard('stopped', { x: 24, y: 10 }), predictCard('allB', { x: 70, y: 10 }), predictCard('both', { x: 24, y: 27 }), predictCard('oneway', { x: 70, y: 27 })],
+      fixtures: [clipFixture('clip', { x: 71, y: 58 }, 'react', { title: 'A reaction starting', kf: 0.08, kr: 0.04, seed: 5, span: 36, w: 92, h: 40 })],
+      zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 118, y: 18 }, size: { w: 44, h: 16 } }] }
+    }, { w: 142, h: 80 }),
     hints: [
       'Look at the flat part of the graph after the amounts stop changing.',
       'Compare the steady totals with what individual particles might still be doing.',
@@ -185,12 +185,12 @@ export const STAGES = [
     },
     widget,
     table: pansTable({
-      pieces: [note('stopped', 'Nothing changes', { x: 30, y: 74 }), note('both', 'Both changes go on', { x: 82, y: 74 })],
+      pieces: [note('stopped', 'Nothing changes', { x: 30, y: 73 }), note('both', 'Both changes go on', { x: 80, y: 73 })],
       fixtures: [
-        panFixture('pan', { x: 52, y: 31 }, { ...P_LEVEL, b0: 0, seed: 23, start: 100, tracer: true, rates: true, tallies: false, title: 'Settled vessel, eight particles starred', ...BUTANE_NAMES })
+        panFixture('pan', { x: 54, y: 33 }, { ...P_LEVEL, b0: 0, seed: 23, start: 100, tracer: true, rates: true, tallies: false, w: 104, h: 48, title: 'Settled (8 starred)', ...BUTANE_NAMES })
       ],
-      zones: { slots: [{ id: 'verdict', label: 'What is happening', at: { x: 126, y: 24 }, size: { w: 40, h: 14 } }] }
-    }, { h: 86 }),
+      zones: { slots: [{ id: 'verdict', label: 'What is happening', at: { x: 124, y: 33 }, size: { w: 32, h: 14 } }] }
+    }, { w: 142, h: 82 }),
     hints: [
       'Press Run and watch the eight particles marked with stars inside the vessel.',
       'Notice whether the starred particles stay one color or keep switching back and forth.',
@@ -222,12 +222,12 @@ export const STAGES = [
     prompt: 'Starting with only isobutane, does the vessel reach equilibrium with more, less, or the same butane as Stage 2 (dashed line)?',
     widget,
     table: pansTable({
-      pieces: [note('less', 'Less', { x: 26, y: 74 }), note('same', 'Same', { x: 76, y: 74 }), note('more', 'More', { x: 126, y: 74 })],
+      pieces: [note('less', 'Less', { x: 24, y: 73 }), note('same', 'Same', { x: 71, y: 73 }), note('more', 'More', { x: 118, y: 73 })],
       fixtures: [
-        panFixture('pan', { x: 52, y: 31 }, { ...P_LEVEL, b0: 48, seed: 31, rates: true, tallies: false, title: 'Vessel: isobutane alone (47 °C)', ghost: { b0: 0, seed: 11 }, ...BUTANE_NAMES })
+        panFixture('pan', { x: 54, y: 33 }, { ...P_LEVEL, b0: 48, seed: 31, rates: true, tallies: false, w: 104, h: 48, title: 'Isobutane (47 °C)', ghost: { b0: 0, seed: 11 }, ...BUTANE_NAMES })
       ],
-      zones: { slots: [{ id: 'ans', label: 'Compared to dashed', at: { x: 126, y: 24 }, size: { w: 40, h: 14 } }] }
-    }, { h: 86 }),
+      zones: { slots: [{ id: 'ans', label: 'Compared to dashed', at: { x: 124, y: 33 }, size: { w: 32, h: 14 } }] }
+    }, { w: 142, h: 82 }),
     hints: [
       'Look at the dashed Stage 2 lines alongside the solid lines for this vessel.',
       'Compare where the solid orange butane line flattens against the dashed orange line.',
@@ -263,16 +263,16 @@ export const STAGES = [
     widget,
     table: pansTable({
       pieces: [
-        note('c-equal', 'Reactant and product always end up in equal amounts', { x: 26, y: 70 }),
-        note('c-both', 'Particles keep changing in both directions', { x: 76, y: 70 }),
-        note('c-agree', 'In each vessel, forward and reverse reactions happen at about the same rate', { x: 126, y: 70 })
+        note('c-equal', 'Reactant and product always end up in equal amounts', { x: 24, y: 71 }),
+        note('c-both', 'Particles keep changing in both directions', { x: 72, y: 71 }),
+        note('c-agree', 'In each vessel, forward and reverse reactions happen at about the same rate', { x: 120, y: 71 })
       ],
       fixtures: [
-        panFixture('p1', { x: 52, y: 31 }, { ...P_LEVEL, b0: 0, seed: 41, start: 100, title: 'Vessel 1', ...BUTANE_NAMES, ...compact }),
-        panFixture('p2', { x: 102, y: 31 }, { kf: 0.1, kr: 0.1, b0: 0, seed: 42, start: 100, title: 'Vessel 2', aName: 'R', bName: 'P', ...compact })
+        panFixture('p1', { x: 30, y: 31 }, { ...P_LEVEL, b0: 0, seed: 41, start: 100, title: 'Vessel 1', ...BUTANE_NAMES, ...compact }),
+        panFixture('p2', { x: 88, y: 31 }, { kf: 0.1, kr: 0.1, b0: 0, seed: 42, start: 100, title: 'Vessel 2', aName: 'R', bName: 'P', ...compact })
       ],
-      zones: { slots: [{ id: 'false', label: 'Not true', at: { x: 138, y: 31 }, size: { w: 20, h: 10 } }] }
-    }, { h: 82 }),
+      zones: { slots: [{ id: 'false', label: 'Not true', at: { x: 130, y: 31 }, size: { w: 20, h: 10 } }] }
+    }, { w: 144, h: 82 }),
     hints: [
       'Compare where the orange and blue lines level off in Vessel 1 and Vessel 2.',
       'Check whether the two lines end at the same height in Vessel 1, and compare the rates below.',
@@ -303,18 +303,18 @@ export const STAGES = [
     prompt: 'Which arrow describes how each vessel reacts?',
     widget,
     table: pansTable({
-      pieces: [arrowCard('one', 'Reactant $\\to$ Product', { x: 124, y: 16 }), arrowCard('two', 'Reactant $\\rightleftharpoons$ Product', { x: 124, y: 36 })],
+      pieces: [arrowCard('one', 'Reactant $\\to$ Product', { x: 128, y: 20 }), arrowCard('two', 'Reactant $\\rightleftharpoons$ Product', { x: 128, y: 40 })],
       fixtures: [
-        panFixture('p1', { x: 28, y: 31 }, { kf: 0.1, kr: 0, b0: 0, seed: 52, start: 30, title: 'Vessel 1', aName: 'R', bName: 'P', ...compact }),
-        panFixture('p2', { x: 78, y: 31 }, { ...P_LEVEL, b0: 0, seed: 51, start: 30, title: 'Vessel 2', aName: 'R', bName: 'P', ...compact })
+        panFixture('p1', { x: 29, y: 30 }, { kf: 0.1, kr: 0, b0: 0, seed: 52, start: 30, title: 'Vessel 1', aName: 'R', bName: 'P', ...compact }),
+        panFixture('p2', { x: 85, y: 30 }, { ...P_LEVEL, b0: 0, seed: 51, start: 30, title: 'Vessel 2', aName: 'R', bName: 'P', ...compact })
       ],
       zones: {
         slots: [
-          { id: 'l1', label: 'Vessel 1 is written', at: { x: 28, y: 70 }, size: { w: 34, h: 14 } },
-          { id: 'l2', label: 'Vessel 2 is written', at: { x: 78, y: 70 }, size: { w: 34, h: 14 } }
+          { id: 'l1', label: 'Vessel 1 is written', at: { x: 29, y: 71 }, size: { w: 34, h: 14 } },
+          { id: 'l2', label: 'Vessel 2 is written', at: { x: 85, y: 71 }, size: { w: 34, h: 14 } }
         ]
       }
-    }, { h: 82 }),
+    }, { w: 146, h: 84 }),
     hints: [
       'Check the $\\text{P} \\to \\text{R}$ count under each graph to see whether product turns back into reactant.',
       'See which vessel uses up all its reactant and which keeps both reactant and product.',

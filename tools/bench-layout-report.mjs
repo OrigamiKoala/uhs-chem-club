@@ -32,8 +32,10 @@ const SNAP = await import('../src/learn/table/snap.js');
 const { usedRect, pieceRect } = await import('../src/learn/table/audit.js');
 const { labelRects } = await import('../src/learn/table/layout.js');
 const { getKit } = await import('../src/learn/table/kits/index.js');
-const { viewOf } = await import('../src/learn/table/choice.js');
+const { attachChoice, viewOf } = await import('../src/learn/table/choice.js');
+const { isParkedRecorder } = await import('../src/learn/table/recorder.js');
 const { drawTable } = await import('../src/learn/engine/table2d.js');
+const { MAT } = await import('../src/learn/engine/table-surface.js');
 const { LEAN } = await import('../src/learn/engine/lean.js');
 
 const args = process.argv.slice(2);
@@ -55,6 +57,7 @@ function rects(view, kit) {
   if (view.zones.rail) out.push(SNAP.rectOf(view.zones.rail, SNAP.SIZES.rail));
   for (const f of Object.values(view.fixtures)) out.push(SNAP.rectOf(f, SNAP.SIZES.fixture));
   for (const f of Object.values(view.fetch)) if (f.at) out.push(SNAP.rectOf(f, SNAP.SIZES.site));
+  if (view.recorder && !isParkedRecorder(view.recorder)) out.push(SNAP.rectOf(view.recorder.box, { w: 30, h: 18 }));
   for (const p of Object.values(view.pieces)) if (!p.hidden) out.push(pieceRect(kit, p));
   return out;
 }
@@ -82,7 +85,10 @@ for (const q of allQuests().filter(q => q.status === 'live')) {
     if (typeof spec === 'function') { try { spec = spec(); } catch { spec = null; } }
     if (!spec || typeof spec !== 'object') { row.note = st.widget?.type ? `no table (${st.widget.type})` : 'no table'; rows.push(row); return; }
     let t;
-    try { t = MODEL.createTable(spec, st.title); } catch (e) { row.note = `does not build: ${e.message}`; rows.push(row); return; }
+    try {
+      t = MODEL.createTable(spec, st.title);
+      if (st.choice) attachChoice(t, st.choice, `${q.key} s${i + 1}`);
+    } catch (e) { row.note = `does not build: ${e.message}`; rows.push(row); return; }
     const kit = getKit(t.kit);
     const view = viewOf(t);
     const rs = rects(view, kit);
@@ -100,8 +106,11 @@ for (const q of allQuests().filter(q => q.status === 'live')) {
     row.shape = apparent > g * 1.15 ? 'too wide' : apparent < g / 1.15 ? 'too deep' : 'ok';
     const ctx = makeCtx(1024, 512);
     try { drawTable(ctx, 1024, Math.round(1024 * t.bounds.h / t.bounds.w), view, { look: 'mat', shown: Object.fromEntries(Object.values(view.pieces).map(p => [p.id, p.at])) }); } catch (e) { row.note = `does not draw: ${e.message}`; }
-    // The mat prints each word twice (its shadow, then the word): count it once.
-    const strings = ctx.stats.text.map(s => s.trim()).filter((s, k, a) => s && s !== a[k - 1]);
+    // The mat prints each stencil word twice (a shadow pass in MAT.shadow, then the ink pass): skip the shadow pass.
+    const strings = ctx.stats.textEntries
+      .filter(e => e.fillStyle !== MAT.shadow)
+      .map(e => e.text.trim())
+      .filter(Boolean);
     row.words = strings.join(' ').split(/\s+/).filter(Boolean).length;
     if (showText) row.text = strings;
     row.score = row.empty ? 0 : row.fill * row.screen;

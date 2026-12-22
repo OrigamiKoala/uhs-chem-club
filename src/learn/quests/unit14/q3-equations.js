@@ -53,10 +53,10 @@ function decayTable({ Z, N, mode, z, n, particle, capture = false, meta: m = fal
   return nukeTable({
     pieces: [],
     fixtures: [
-      nnucFixture('nuc', { x: 35, y: 31 }, { Z, N, mode, hideAfter: true, meta: m, w: 66, h: 54, title: nucTitle }),
-      nchartFixture('chart', { x: 110, y: 31 }, { z, n, marks: [{ Z, N, label: '' }], eq: { parent: { Z, A: parentA || Z + N }, particle, capture }, w: 78, h: 60 })
+      nnucFixture('nuc', { x: 31, y: 37 }, { Z, N, mode, hideAfter: true, meta: m, w: 56, h: 68, title: nucTitle }),
+      nchartFixture('chart', { x: 93, y: 37 }, { z, n, marks: [{ Z, N, label: '' }], eq: { parent: { Z, A: parentA || Z + N }, particle, capture }, w: 64, h: 68 })
     ]
-  });
+  }, { w: 128, h: 74 });
 }
 
 /** The refusal for a square that does not balance: which of the two numbers fails, as the equation under the chart shows it. */
@@ -100,6 +100,16 @@ export const STAGES = [
     reward: {
       log: 'Uranium-238 to thorium-234 and an alpha particle.',
       title: 'Nuclear Equation',
+      math: {
+        find: 'the nucleus left when uranium-238 gives off an alpha particle',
+        key: [['A', 'mass number: protons + neutrons'], ['Z', 'atomic number: protons']],
+        steps: [
+          { tex: '\\ce{^{238}_{92}U ->} {}^{A}_{Z}\\text{X} + \\ce{^{4}_{2}He}', say: 'Uranium is on the left. The unknown nucleus X and the alpha particle are on the right.' },
+          { tex: '238 = A + 4 \\;\\Rightarrow\\; A = \\hl{234}', say: 'The top numbers on both sides must match, so 4 of the 238 left with the alpha particle.' },
+          { tex: '92 = Z + 2 \\;\\Rightarrow\\; Z = \\hl{90}', say: 'The bottom numbers must match too, so 2 of the 92 protons left.' },
+          { tex: '\\ce{^{238}_{92}U ->} \\hl{\\ce{^{234}_{90}Th}} + \\ce{^{4}_{2}He}', say: 'Atomic number 90 is thorium.' }
+        ]
+      },
       body: 'Thorium-234: $238 = 234 + 4$ and $92 = 90 + 2$. An equation where both mass numbers and atomic numbers balance on each side is a nuclear equation.'
     }
   },
@@ -113,14 +123,15 @@ export const STAGES = [
     prompt: 'When thorium-234 (90 protons) ejects one electron, how many protons will it have left?',
     widget,
     table: nukeTable({
+      layout: 'as-drawn',
       pieces: [
-        note('g-down', 'Drops by 1, to 89', { x: 32, y: 14 }),
-        note('g-same', 'Stays at 90', { x: 32, y: 33 }),
-        note('g-up', 'Rises by 1, to 91', { x: 32, y: 52 })
+        note('g-down', 'Drops by 1, to 89', { x: 16, y: 57 }),
+        note('g-same', 'Stays at 90', { x: 42, y: 57 }),
+        note('g-up', 'Rises by 1, to 91', { x: 68, y: 57 })
       ],
-      fixtures: [nnucFixture('nuc', { x: 112, y: 44 }, { Z: 90, N: 144, mode: null, w: 56, h: 32, title: 'Thorium-234 (90 protons)' })],
-      zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 112, y: 14 }, size: { w: 46, h: 15 } }] }
-    }),
+      fixtures: [nnucFixture('nuc', { x: 54, y: 33 }, { Z: 90, N: 144, mode: null, w: 102, h: 62, title: 'Thorium-234' })],
+      zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 94, y: 57 }, size: { w: 24, h: 11 } }] }
+    }, { w: 108, h: 66 }),
     hints: [
       'There is no wrong prediction, so choose the proton count you expect after the electron leaves.',
       'Compare what happened to the proton count in alpha decay with what leaves here.',
@@ -148,7 +159,7 @@ export const STAGES = [
       widget,
       table: decayTable({ Z: 90, N: 144, mode: 'beta', z: [88, 93], n: [140, 145], particle: BETA, nucTitle: 'Thorium-234' }),
       hints: [
-        'Watch the ringed particle inside the thorium-234 nucleus as the electron leaves.',
+        'Watch the bright particle inside the thorium-234 nucleus as the electron leaves.',
         'Compare the proton and neutron counts before and after decay.',
         'A beta particle has charge $-1$ and zero mass number, so balance both numbers accordingly.'
       ],
@@ -165,6 +176,7 @@ export const STAGES = [
         return {
           log: 'Thorium-234 to protactinium-234 and a beta particle.',
           title: 'A Neutron Becomes a Proton',
+          model: { type: 'cinderhalo-scene', scene: 'beta' },
           body: `Protactinium-234.${g ? ` You predicted: ${g}.` : ''} A neutron turned into a proton as the electron left, raising the atomic number to 91 while keeping the mass number at 234.`
         };
       }
@@ -180,7 +192,7 @@ export const STAGES = [
     widget,
     table: decayTable({ Z: 9, N: 9, mode: 'positron', z: [6, 10], n: [7, 11], particle: POSITRON, nucTitle: 'Fluorine-18' }),
     hints: [
-      'Watch the ringed particle inside fluorine-18 as the positron leaves.',
+      'Watch the bright particle inside fluorine-18 as the positron leaves.',
       'Compare the proton and neutron counts before and after the positron leaves.',
       'A positron has charge $+1$ and zero mass number, so balance both numbers accordingly.'
     ],
@@ -188,6 +200,7 @@ export const STAGES = [
     reward: {
       log: 'Fluorine-18 to oxygen-18 and a positron.',
       title: 'Positron Emission',
+      model: { type: 'cinderhalo-scene', scene: 'positron' },
       body: 'Oxygen-18: a proton turned into a neutron, dropping the atomic number to 8 while keeping the mass number at 18. This is positron emission.'
     }
   },
@@ -201,7 +214,7 @@ export const STAGES = [
     widget,
     table: decayTable({ Z: 4, N: 3, mode: 'capture', z: [2, 6], n: [2, 6], particle: null, capture: true, nucTitle: 'Beryllium-7' }),
     hints: [
-      'Watch the ringed particle inside beryllium-7 when the inner electron enters.',
+      'Watch the bright particle inside beryllium-7 when the inner electron enters.',
       'Compare the proton and neutron counts before and after the electron is captured.',
       'An electron on the left side adds $-1$ to the left-side atomic number total.'
     ],
@@ -209,6 +222,7 @@ export const STAGES = [
     reward: {
       log: 'Beryllium-7 captured an electron: lithium-7.',
       title: 'Electron Capture',
+      model: { type: 'cinderhalo-scene', scene: 'capture' },
       body: 'Lithium-7: the captured electron turned a proton into a neutron without ejecting a particle. This is electron capture.'
     }
   },
@@ -233,7 +247,7 @@ export const STAGES = [
       if (pk.Z === 43 && pk.N === 56) return { ok: true };
       return { ok: false, msg: `That is ${nameOf(pk.Z)}-${pk.Z + pk.N}, but a gamma ray carries away no protons or neutrons.` };
     },
-    reward: { log: 'Technetium-99m to technetium-99 and a gamma ray.', title: 'Same Square', body: 'Technetium-99, the same square: a gamma ray carries energy only, so neither protons nor neutrons change. The nucleus drops to lower energy.' }
+    reward: { log: 'Technetium-99m to technetium-99 and a gamma ray.', title: 'Same Square', model: { type: 'cinderhalo-scene', scene: 'gamma-drop' }, body: 'Technetium-99, the same square: a gamma ray carries energy only, so neither protons nor neutrons change. The nucleus drops to lower energy.' }
   },
 
   /* ---------------------------------------------------------------- 7 */
@@ -258,8 +272,8 @@ export const STAGES = [
     widget,
     table: nukeTable({
       pieces: [],
-      fixtures: [nchartFixture('chart', { x: 75, y: 31 }, { z: [80, 93], n: [122, 147], mode: 'walk', start: { Z: 92, N: 146 }, marks: [{ Z: 92, N: 146, label: 'Uranium-238' }, { Z: 82, N: 124, label: 'Lead-206' }], w: 144, h: 62 })]
-    }),
+      fixtures: [nchartFixture('chart', { x: 59, y: 36 }, { z: [80, 93], n: [122, 147], mode: 'walk', start: { Z: 92, N: 146 }, marks: [{ Z: 92, N: 146, label: 'Uranium-238' }, { Z: 82, N: 124, label: 'Lead-206' }], w: 112, h: 68 })]
+    }, { w: 118, h: 72 }),
     hints: [
       'Look at the starting uranium-238 square and target lead-206 square on the chart.',
       'Compare how alpha and beta steps change the mass number and proton count.',

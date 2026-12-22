@@ -3,8 +3,7 @@
  *
  * ORGANIZATION ONLY. This file says what exists, what order it comes in and where
  * to find the code for it. It holds no chemistry, no prompts and no answers: each
- * Learn quest is its own playable game module, built the way the Charge Gardens
- * was built, and it owns its own content.
+ * Learn quest is its own playable game module, and it owns its own content.
  *
  * Pure data and pure functions — imported by the browser, by the API proxy and by
  * `npm run verify:learn`, so it must never touch the DOM, three.js or localStorage.
@@ -23,6 +22,7 @@
  * it in WORLD_MODULES below.
  * TO BUILD A QUEST: write its game module under `src/learn/quests/`, point the
  * quest's `module` at it and flip `status` to 'live'. See quests/_template.js.
+ * TO BUILD A SITE (Thornmere, `arena: 'chamber'`): see worlds/unit13-organic.js and sites/_template/.
  */
 
 import { UNIT_01 } from './worlds/unit01-atoms.js';
@@ -48,12 +48,12 @@ const WORLD_MODULES = [
 /**
  * How a quest is played. This is a label for the player and a contract for the
  * builder, not an engine: every quest module mounts itself (see quests/_template.js).
- *   chamber — the 3D containment chamber, like the Charge Gardens
+ *   chamber — a molecule to work by hand, in sections of stages (`chamber/`)
  *   bench   — a 3D workbench: glassware, balances, instruments
  *   field   — out on the surface of the world
  */
 export const ARENAS = {
-  chamber: { id: 'chamber', label: 'Containment chamber' },
+  chamber: { id: 'chamber', label: 'Chamber' },
   bench: { id: 'bench', label: 'Lab bench' },
   field: { id: 'field', label: 'Field survey' },
   boss: { id: 'boss', label: 'Boss encounter' }

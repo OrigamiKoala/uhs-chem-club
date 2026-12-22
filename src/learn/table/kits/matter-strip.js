@@ -342,7 +342,7 @@ function paintStill(ctx, f, state, b) {
   for (let i = 1; i <= COLUMN_STAGES; i++) seg(ctx, F, 33.5, top + 3.2 + i * 6.3, 39.5, top + 3.2 + i * 6.3, DIM);
   seg(ctx, F, 36.5, top + 28.7, 36.5, top + 31.5, STEEL);
   const last = r.done[r.done.length - 1];
-  word(ctx, F, last ? `VAPOR ${last.T.toFixed(1)} °C` : 'VAPOR —', 28, top + 33.8, 2.0, { color: last ? AMBER : DIM, weight: 700, maxW: 24 });
+  if (last) word(ctx, F, `VAPOR ${last.T.toFixed(1)} °C`, 28, top + 33.8, 2.0, { color: AMBER, weight: 700, maxW: 24 });
 
   // The three collection vials: ten color-coded slices per vial, filling smoothly as each vial is collected.
   [0, 1, 2].forEach(i => {
@@ -475,7 +475,6 @@ function paintPlan(ctx, f, state, b) {
   PLAN_PARTS.forEach((k, i) => { rect(ctx, F, 3 + i * 14, top + 4.2, 2, 2, PLAN_INK[k]); word(ctx, F, k, 6 + i * 14, top + 5.2, 2.0, { color: DUST, maxW: 10 }); });
   if (!revealed) {
     seg(ctx, F, 3, top + 8.8, 57, top + 8.8, DIM);
-    word(ctx, F, 'Order the steps on the rail, then press Submit.', 3, top + 14, 2.2, { color: DUST, maxW: 54 });
     return;
   }
   [['ON THE PAPER', 'paper'], ['IN THE FLASK', 'flask'], ['IN THE RECEIVER', 'receiver']].forEach(([label, key], i) => {

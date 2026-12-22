@@ -112,8 +112,6 @@ function paintAmmeter(ctx, F, p, I) {
   const cx = p.cx; const y = p.ay; const w = p.boxW;
   ctx.fillStyle = '#100f0c'; ctx.fillRect(F.x(cx - w / 2), F.y(y), F.len(w), F.len(19));
   ctx.strokeStyle = STEEL; ctx.strokeRect(Math.round(F.x(cx - w / 2)) + 0.5, Math.round(F.y(y)) + 0.5, Math.round(F.len(w)), Math.round(F.len(19)));
-  put(ctx, 'Ammeter: the needle points', F.x(cx), F.y(y + 2.4), F.size(2.1, 6), { color: DUST, maxW: F.len(w - 2) });
-  put(ctx, 'the way electrons move', F.x(cx), F.y(y + 5.1), F.size(2.1, 6), { color: DUST, maxW: F.len(w - 2) });
   const px = cx; const py = y + 17.4; const R = 8.4;
   ctx.strokeStyle = DIM; ctx.lineWidth = Math.max(1, F.len(0.3));
   for (let a = -60; a <= 60; a += 30) {
@@ -399,8 +397,6 @@ function paintPlot(ctx, f, state, b) {
     ctx.fillStyle = ink; ctx.fillRect(F.x(2.4), F.y(keyY + i * 3.3) - 3, 6, 6);
     put(ctx, `Run ${q.k}: ${LINK_WORDS[q.link]}${q.w2 ? ', second wire' : ''}`, F.x(6.4), F.y(keyY + i * 3.3), F.size(2.3, 6.8), { align: 'left', color: DUST, maxW: F.len(f.size.w - 9) });
   });
-  put(ctx, 'Simplified: a real cell\'s current would', F.x(2.4), F.y(f.size.h - 5.4), F.size(2.0, 5.8), { align: 'left', color: DIM, maxW: F.len(f.size.w - 4) });
-  put(ctx, 'fall to a small trickle, not exactly zero.', F.x(2.4), F.y(f.size.h - 2.6), F.size(2.0, 5.8), { align: 'left', color: DIM, maxW: F.len(f.size.w - 4) });
 }
 
 registerFixture('cellgalvplot', { paint: paintPlot });

@@ -47,6 +47,7 @@ const QUEST_KEY = 'unit07/q9-hsab';
    HELPERS
    ------------------------------------------------------------------ */
 
+const tbl = (spec, w, h, rec) => potTable({ ...spec, bounds: { w, h }, recorder: { at: rec || { x: w - 3, y: 2.5 }, size: { w: 5, h: 3.4 } } });
 const live = p => !p.hidden;
 const seatedInSlot = (t, slot) => Object.values(t.pieces || {}).find(p => live(p) && p.zone === `slot:${slot}`) || null;
 const inTray = (t, tray) => Object.values(t.pieces || {}).filter(p => live(p) && p.zone === `tray:${tray}`);
@@ -59,7 +60,7 @@ const trayAt = (id, label, at, size) => ({ id, label, at, size, cell: size.cell 
 export const STAGES = [
   /* -------------------------------------------------------------- 1 */
   (() => {
-    const p = probeFixture('probe', { x: 75, y: 24 });
+    const p = probeFixture('probe', { x: 60, y: 22 }, { w: 48, h: 32 });
     return {
       id: 's1-probe',
       title: 'Hard and Soft',
@@ -80,22 +81,22 @@ export const STAGES = [
         title: 'Hard and Soft Ions',
         body: 'An ion whose electron cloud keeps its shape is a hard ion; one whose cloud stretches out of shape is a soft ion. Small ions hold electrons tightly and are usually hard, while large ions are usually soft.'
       },
-      table: potTable({
+      table: tbl({
         fixtures: [p.fixture],
         pieces: [
-          hsabIon('ca', 'Ca', { x: 50, y: 55 }),
-          hsabIon('ag', 'Ag', { x: 67, y: 55 }),
-          hsabIon('f', 'F', { x: 84, y: 55 }),
-          hsabIon('i', 'I', { x: 101, y: 55 })
+          hsabIon('ca', 'Ca', { x: 30, y: 54 }),
+          hsabIon('ag', 'Ag', { x: 50, y: 54 }),
+          hsabIon('f', 'F', { x: 70, y: 54 }),
+          hsabIon('i', 'I', { x: 90, y: 54 })
         ],
         zones: {
           slots: p.slots,
           trays: [
-            trayAt('hard', 'Hard: keeps its shape', { x: 22, y: 25 }, { w: 34, h: 30 }),
-            trayAt('soft', 'Soft: pulls out of shape', { x: 126, y: 25 }, { w: 34, h: 30 })
+            trayAt('hard', 'Hard: keeps its shape', { x: 17, y: 22 }, { w: 28, h: 32 }),
+            trayAt('soft', 'Soft: pulls out of shape', { x: 101, y: 22 }, { w: 28, h: 32 })
           ]
         }
-      }),
+      }, 122, 66, { x: 119, y: 63.5 }),
       check(state) {
         const t = state.table;
         const hard = inTray(t, 'hard').map(p => p.props.ion);
@@ -124,8 +125,8 @@ export const STAGES = [
 
   /* -------------------------------------------------------------- 2 */
   (() => {
-    const w = wellsFixture('wells', { x: 75, y: 24 }, {
-      w: 58, label: 'Test Wells',
+    const w = wellsFixture('wells', { x: 64, y: 25 }, {
+      w: 54, label: 'Test Wells',
       cat1: 'Ca', cat2: 'Ag', reagents: ['F', 'I'],
       dials: { reagent: { min: 1, max: 2, step: 1, value: 1, label: 'Reagent', labels: ['Fluoride (F⁻)', 'Iodide (I⁻)'] } }
     });
@@ -144,22 +145,22 @@ export const STAGES = [
         title: 'Hard-Hard and Soft-Soft Pairs',
         body: 'Hard $\\ce{Ca^{2+}}$ paired with hard $\\ce{F-}$ to form a solid, and soft $\\ce{Ag+}$ paired with soft $\\ce{I-}$ to form a solid. The mismatched pairs stayed dissolved.'
       },
-      table: potTable({
+      table: tbl({
         fixtures: [w.fixture],
         pieces: [
-          hsabCard('pair_caf', '$\\ce{Ca^{2+}}$ with $\\ce{F-}$', { x: 30, y: 55 }, { cat: 'Ca', an: 'F' }),
-          hsabCard('pair_cai', '$\\ce{Ca^{2+}}$ with $\\ce{I-}$', { x: 60, y: 55 }, { cat: 'Ca', an: 'I' }),
-          hsabCard('pair_agf', '$\\ce{Ag+}$ with $\\ce{F-}$', { x: 90, y: 55 }, { cat: 'Ag', an: 'F' }),
-          hsabCard('pair_agi', '$\\ce{Ag+}$ with $\\ce{I-}$', { x: 120, y: 55 }, { cat: 'Ag', an: 'I' })
+          hsabCard('pair_caf', '$\\ce{Ca^{2+}}$ with $\\ce{F-}$', { x: 22, y: 60 }, { cat: 'Ca', an: 'F' }),
+          hsabCard('pair_cai', '$\\ce{Ca^{2+}}$ with $\\ce{I-}$', { x: 50, y: 60 }, { cat: 'Ca', an: 'I' }),
+          hsabCard('pair_agf', '$\\ce{Ag+}$ with $\\ce{F-}$', { x: 78, y: 60 }, { cat: 'Ag', an: 'F' }),
+          hsabCard('pair_agi', '$\\ce{Ag+}$ with $\\ce{I-}$', { x: 106, y: 60 }, { cat: 'Ag', an: 'I' })
         ],
         zones: {
           slots: w.slots,
           trays: [
-            trayAt('solid', 'Forms solid precipitate', { x: 22, y: 25 }, { w: 32, h: 30 }),
-            trayAt('dissolved', 'Stays in water (aq)', { x: 128, y: 25 }, { w: 32, h: 30 })
+            trayAt('solid', 'Forms solid precipitate', { x: 17, y: 26 }, { w: 28, h: 38 }),
+            trayAt('dissolved', 'Stays in water (aq)', { x: 108, y: 26 }, { w: 28, h: 38 })
           ]
         }
-      }),
+      }, 126, 70, { x: 123, y: 67.5 }),
       check(state) {
         const t = state.table;
         const solid = inTray(t, 'solid').map(p => p.id);
@@ -182,7 +183,7 @@ export const STAGES = [
 
   /* -------------------------------------------------------------- 3 */
   (() => {
-    const b = bondViewerFixture('bonds', { x: 75, y: 22 });
+    const b = bondViewerFixture('bonds', { x: 50, y: 21 }, { w: 84, h: 36 });
     return {
       id: 's3-bonds',
       title: 'What Holds Each Solid',
@@ -198,17 +199,17 @@ export const STAGES = [
         title: 'What Holds Each Solid',
         body: 'Hard ions ($\\ce{Ca^{2+}}$ and $\\ce{F-}$) stay as separate charged spheres held by electrical attraction. Soft ions ($\\ce{Ag+}$ and $\\ce{I-}$) are held by attraction plus electron sharing where their soft clouds overlap.'
       },
-      table: potTable({
+      table: tbl({
         layout: 'as-drawn',
         fixtures: [b.fixture],
         pieces: [
-          hsabChip('chip_ionic', 'Attraction between opposite charges', { x: 42, y: 52 }, { type: 'ionic' }),
-          hsabChip('chip_covalent', 'Attraction with shared overlapping clouds', { x: 108, y: 52 }, { type: 'covalent' })
+          hsabChip('chip_ionic', 'Attraction between opposite charges', { x: 26, y: 50 }, { type: 'ionic' }),
+          hsabChip('chip_covalent', 'Attraction with shared overlapping clouds', { x: 74, y: 50 }, { type: 'covalent' })
         ],
         zones: {
           slots: b.slots
         }
-      }),
+      }, 100, 60),
       check(state) {
         const t = state.table;
         const s1 = seatedInSlot(t, 'bonds.1');
@@ -244,24 +245,25 @@ export const STAGES = [
       title: 'Now Test It',
       body: 'Next, mix $\\ce{Ag+}$ and $\\ce{Ca^{2+}}$ with sulfide in the wells to test your prediction.'
     },
-    table: potTable({
+    table: tbl({
+      layout: 'as-drawn',
       fixtures: [
-        plaqueFixture('plk', 'Sulfide', { x: 75, y: 11 }, [
+        plaqueFixture('plk', 'Sulfide', { x: 55, y: 11 }, [
           'Sulfide ($\\ce{S^{2-}}$) is a large ion.'
-        ])
+        ], { w: 76 })
       ],
       pieces: [
-        hsabCard('g_ag', 'Only $\\ce{Ag+}$', { x: 21, y: 53 }, { guess: 'ag' }),
-        hsabCard('g_ca', 'Only $\\ce{Ca^{2+}}$', { x: 57, y: 53 }, { guess: 'ca' }),
-        hsabCard('g_both', 'Both', { x: 93, y: 53 }, { guess: 'both' }),
-        hsabCard('g_neither', 'Neither', { x: 129, y: 53 }, { guess: 'neither' })
+        hsabCard('g_ag', 'Only $\\ce{Ag+}$', { x: 16, y: 51 }, { guess: 'ag' }),
+        hsabCard('g_ca', 'Only $\\ce{Ca^{2+}}$', { x: 42, y: 51 }, { guess: 'ca' }),
+        hsabCard('g_both', 'Both', { x: 68, y: 51 }, { guess: 'both' }),
+        hsabCard('g_neither', 'Neither', { x: 94, y: 51 }, { guess: 'neither' })
       ],
       zones: {
         trays: [
-          { ...trayAt('choice', 'Your Prediction', { x: 75, y: 34 }, { w: 52, h: 12 }), single: true }
+          { ...trayAt('choice', 'Your Prediction', { x: 55, y: 31 }, { w: 56, h: 12 }), single: true }
         ]
       }
-    }),
+    }, 110, 62),
     onClear(state) {
       const card = inTray(state.table, 'choice')[0];
       if (card) remember(QUEST_KEY, card.props.guess);
@@ -275,8 +277,8 @@ export const STAGES = [
 
   /* -------------------------------------------------------------- 5 */
   (() => {
-    const w = wellsFixture('wells', { x: 52, y: 24 }, {
-      w: 58, label: 'Sulfide Reaction Wells',
+    const w = wellsFixture('wells', { x: 33, y: 22 }, {
+      w: 58, h: 36, label: 'Sulfide Reaction Wells',
       cat1: 'Ag', cat2: 'Ca', reagent: 'S'
     });
     return {
@@ -303,19 +305,20 @@ export const STAGES = [
           body: `${verdict}Soft $\\ce{Ag+}$ formed black $\\ce{Ag2S}$ with soft $\\ce{S^{2-}}$, while hard $\\ce{Ca^{2+}}$ stayed dissolved.`
         };
       },
-      table: potTable({
+      table: tbl({
+        layout: 'as-drawn',
         fixtures: [w.fixture],
         pieces: [
-          hsabChip('chip_ag2s', '$\\ce{Ag2S(s)}$', { x: 35, y: 54 }, { formula: 'Ag2S' }),
-          hsabChip('chip_cas', '$\\ce{CaS(s)}$', { x: 95, y: 54 }, { formula: 'CaS' })
+          hsabChip('chip_ag2s', '$\\ce{Ag2S(s)}$', { x: 30, y: 52 }, { formula: 'Ag2S' }),
+          hsabChip('chip_cas', '$\\ce{CaS(s)}$', { x: 74, y: 52 }, { formula: 'CaS' })
         ],
         zones: {
           slots: w.slots,
           trays: [
-            { ...trayAt('collector', 'Precipitated solid', { x: 122, y: 24 }, { w: 40, h: 24 }), single: true }
+            { ...trayAt('collector', 'Precipitated solid', { x: 84, y: 24 }, { w: 36, h: 32 }), single: true }
           ]
         }
-      }),
+      }, 106, 62, { x: 103, y: 59.5 }),
       check(state) {
         const t = state.table;
         const r = wellsRead(state, 'wells');
@@ -334,7 +337,7 @@ export const STAGES = [
 
   /* -------------------------------------------------------------- 6 */
   (() => {
-    const w = wellsFixture('wells', { x: 52, y: 24 }, {
+    const w = wellsFixture('wells', { x: 33, y: 25 }, {
       w: 58, label: 'Wastewater Wells',
       cat1: 'Pb2', cat2: 'Mg', reagents: ['F', 'S'],
       dials: { reagent: { min: 1, max: 2, step: 1, value: 1, label: 'Reagent', labels: ['Fluoride (F⁻)', 'Sulfide (S²⁻)'] } }
@@ -358,19 +361,20 @@ export const STAGES = [
         title: 'Separating Metals',
         body: 'Soft sulfide precipitated soft $\\ce{Pb^{2+}}$ while leaving hard $\\ce{Mg^{2+}}$ dissolved. Hard-soft pairing is a useful guide, though it has exceptions.'
       },
-      table: potTable({
+      table: tbl({
+        layout: 'as-drawn',
         fixtures: [w.fixture],
         pieces: [
-          hsabCard('card_fluoride', 'Sodium fluoride ($\\ce{F-}$)', { x: 35, y: 54 }, { reagent: 'F' }),
-          hsabCard('card_sulfide', 'Sodium sulfide ($\\ce{S^{2-}}$)', { x: 95, y: 54 }, { reagent: 'S' })
+          hsabCard('card_fluoride', 'Sodium fluoride ($\\ce{F-}$)', { x: 30, y: 58 }, { reagent: 'F' }),
+          hsabCard('card_sulfide', 'Sodium sulfide ($\\ce{S^{2-}}$)', { x: 74, y: 58 }, { reagent: 'S' })
         ],
         zones: {
           slots: w.slots,
           trays: [
-            { ...trayAt('reagent_choice', 'Selected Reagent', { x: 122, y: 24 }, { w: 40, h: 24 }), single: true }
+            { ...trayAt('reagent_choice', 'Selected Reagent', { x: 84, y: 27 }, { w: 36, h: 38 }), single: true }
           ]
         }
-      }),
+      }, 106, 66, { x: 103, y: 63.5 }),
       check(state) {
         const t = state.table;
         const r = wellsRead(state, 'wells');

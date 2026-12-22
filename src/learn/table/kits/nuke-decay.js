@@ -128,44 +128,53 @@ function paintDecay(ctx, f, state, b) {
   });
   // The clock and (counter mode) the count rate.
   const clock = `${commas(t)} ${plural(t, p.unit)}`;
-  foot(ctx, f, F, p.rate != null ? `${clock} · count rate ${fmtRate(f, rateAt(f, t))} ${p.rateUnit}` : `Clock: ${clock}. With only a few nuclei, the numbers would jump around.`, C.text);
+  foot(ctx, f, F, p.rate != null ? `${clock} · ${fmtRate(f, rateAt(f, t))} ${p.rateUnit}` : clock, C.text);
   if (!p.plot) return;
-  // The plot: what is left (fraction left when comparing two sample sizes, so both share the same curve), or ln of it.
-  const px0 = 2.5 + p.grids.length * (gW + 3) + 6; const px1 = f.size.w - 3; const py0 = 9; const py1 = f.size.h - 11;
-  box(ctx, F, px0, py0, px1 - px0, py1 - py0, null, C.dim);
+  // The plot: what is left (the fraction left when comparing two sample sizes, so both share one curve), or ln of it.
+  const px0 = 2.5 + p.grids.length * (gW + 3) + 9; const px1 = f.size.w - 3; const py0 = 12.6; const py1 = f.size.h - 9.5;
   const N0 = p.grids[0].N0;
   const fracMode = p.grids.length > 1 && p.plot !== 'ln' && p.rate == null;
-  const yOf = (n, gN0 = N0) => {
-    if (p.plot === 'ln') return py1 - (Math.log(Math.max(n, 1)) / Math.log(N0)) * (py1 - py0);
-    if (fracMode) return py1 - (n / gN0) * (py1 - py0);
-    const top = p.rate != null ? p.rate : N0;
-    return py1 - (n / top) * (py1 - py0);
-  };
+  const ln = p.plot === 'ln';
+  const top = fracMode ? 1 : p.rate != null ? p.rate : N0;
+  const yOf = v => (ln ? py1 - (Math.log(Math.max(v, 1)) / Math.log(N0)) * (py1 - py0) : py1 - (v / top) * (py1 - py0));
   const xOf = tt => px0 + (tt / p.max) * (px1 - px0);
-  say(ctx, p.plot === 'ln' ? 'ln(nuclei left)' : fracMode ? 'Fraction left (0 to 1)' : p.rate != null ? 'Count rate' : 'Nuclei left', F.x(px0 + 0.8), F.y(py0 + 1.8), F.size(1.7, 6.5), { color: C.dust });
-  if (p.parent && p.daughter) {
-    // The key: which nuclei are still the parent and which have become the daughter.
-    const ky = py0 + 1.8; const kx = px1 - 1;
-    say(ctx, p.daughter, F.x(kx), F.y(ky + 2.6), F.size(1.6, 6.2), { align: 'right', color: C.text });
-    say(ctx, p.parent, F.x(kx), F.y(ky), F.size(1.6, 6.2), { align: 'right', color: C.text });
-    ctx.font = `500 ${F.size(1.6, 6.2)}px "JetBrains Mono", monospace`;
-    const wD = ctx.measureText(p.daughter).width / (F.len(1) || 1); const wP = ctx.measureText(p.parent).width / (F.len(1) || 1);
-    // Colour swatches, square: a key on the plot, which stays flat at both settings.
-    const sw = Math.max(4, F.len(1.4));
-    ctx.fillStyle = C.alpha; ctx.fillRect(F.x(kx - wP - 1.4) - sw / 2, F.y(ky) - sw / 2, sw, sw);
-    ctx.fillStyle = DAUGHTER; ctx.fillRect(F.x(kx - wD - 1.4) - sw / 2, F.y(ky + 2.6) - sw / 2, sw, sw);
+  box(ctx, F, px0, py0, px1 - px0, py1 - py0, C.win, C.dust);
+  const line = (x0, y0, x1, y1, c, w = 1) => { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(F.x(x0), F.y(y0)); ctx.lineTo(F.x(x1), F.y(y1)); ctx.stroke(); ctx.lineWidth = 1; };
+  // A line and its number at each quarter of the start, so a height can be read off.
+  if (!ln) for (const q of [0, 0.25, 0.5, 0.75, 1]) {
+    if (q > 0 && q < 1) line(px0, yOf(q * top), px1, yOf(q * top), '#4a443b');
+    const v = q * top; const word = fracMode ? (q === 0 || q === 1 ? String(q) : String(q)) : p.rateDp ? v.toFixed(p.rateDp) : commas(v);
+    say(ctx, word, F.x(px0 - 0.9), F.y(yOf(v)), F.size(1.75, 7), { align: 'right', color: C.dust, maxW: F.len(8) });
   }
-  say(ctx, `${p.unit[0].toUpperCase()}${p.unit.slice(1)}s →`, F.x(px1), F.y(py1 + 2.2), F.size(1.7, 6.5), { align: 'right', color: C.dust });
-  say(ctx, '0', F.x(px0), F.y(py1 + 2.2), F.size(1.6, 6), { color: C.dim });
-  say(ctx, commas(p.max), F.x(px1 - 9), F.y(py1 + 2.2), F.size(1.6, 6), { align: 'right', color: C.dim });
+  // Whole numbers along the bottom: quarters of the run, or thirds when quarters are not whole.
+  const parts = Number.isInteger(p.max / 4) ? 4 : 3; const every = p.max / parts;
+  for (let i = 0; i <= parts; i++) {
+    const tt = every * i;
+    if (i > 0 && i < parts) line(xOf(tt), py0, xOf(tt), py1, '#332e28');
+    say(ctx, commas(tt), F.x(xOf(tt)), F.y(py1 + 2.2), F.size(1.75, 7), { align: i === parts ? 'right' : 'center', color: C.dust });
+  }
+  say(ctx, ln ? 'ln(nuclei left)' : fracMode ? 'Fraction left' : p.rate != null ? 'Count rate' : 'Nuclei left', F.x(px0), F.y(py0 - 1.9), F.size(1.9, 7.5), { color: C.text, weight: 600 });
+  say(ctx, `${p.unit[0].toUpperCase()}${p.unit.slice(1)}s →`, F.x(px1), F.y(py1 + 5.6), F.size(1.9, 7.5), { align: 'right', color: C.text, weight: 600 });
+  // What each colour of the grid is, under the grid's own count.
+  if (p.parent && p.daughter) {
+    const ky = f.size.h - 3.2; const sw = Math.max(5, F.len(1.5)); let kx = px1;
+    ctx.font = `600 ${F.size(1.8, 7)}px "JetBrains Mono", monospace`;
+    for (const [word, c] of [[p.daughter, DAUGHTER], [p.parent, C.alpha]]) {
+      const wide = ctx.measureText(word).width / (F.len(1) || 1);
+      say(ctx, word, F.x(kx - 13), F.y(ky), F.size(1.8, 7), { align: 'right', color: C.text, weight: 600 });
+      ctx.fillStyle = c; ctx.fillRect(F.x(kx - 13 - wide - 1.5) - sw / 2, F.y(ky) - sw / 2, sw, sw);
+      kx -= wide + 5;
+    }
+  }
+  // What has been seen so far, joined point to point; nothing is drawn ahead of the clock.
   p.grids.forEach((G, gi) => {
     const times = decayTimes(G.N0, p.half, G.seed ?? 7);
-    ctx.fillStyle = gi ? C.e : C.amber;
+    const at = s => { const v = p.rate != null ? rateAt(f, s * p.step) : gridLeft(times, s * p.step); return [xOf(s * p.step), clamp(yOf(fracMode ? v / G.N0 : v), py0, py1)]; };
+    const c = gi ? C.e : C.amber;
+    for (let s = 1; s <= steps; s++) line(...at(s - 1), ...at(s), c, gi ? 1.4 : 2.6);
     for (let s = 0; s <= steps; s++) {
-      const tt = s * p.step;
-      const v = p.rate != null ? rateAt(f, tt) : gridLeft(times, tt);
-      const y = yOf(v, G.N0);
-      ctx.fillRect(F.x(xOf(tt)) - (gi ? 1.2 : 2.0), F.y(clamp(y, py0, py1)) - (gi ? 1.2 : 2.0), gi ? 2.4 : 4, gi ? 2.4 : 4);
+      const [x, y] = at(s); const r = s === steps ? Math.max(5, F.len(1.0)) : Math.max(2.6, F.len(0.5));
+      ctx.fillStyle = c; ctx.beginPath(); ctx.arc(F.x(x), F.y(y), gi ? r * 0.6 : r, 0, Math.PI * 2); ctx.fill();
     }
   });
 }

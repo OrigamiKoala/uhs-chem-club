@@ -66,7 +66,6 @@ export function gasScene(f, t) {
 function paintGasLens(ctx, f, state, b) {
   const F = frameOf(b);
   const t = b.clock > 0 ? b.clock : 0;
-  say(ctx, 'Same count · 25 °C · 1.00 atm', F.x(3), F.y(8.0), F.size(1.5, 5.2), { color: DUST, maxW: F.len(f.size.w - 6) });
   for (const B of barrels(f)) {
     say(ctx, GASES[B.gas].sym, F.x(3), F.y((B.y0 + B.y1) / 2), F.size(2.2, 6.5), { color: DUST, weight: 700 });
     if (b.bodies) continue;
@@ -82,7 +81,6 @@ function paintGasLens(ctx, f, state, b) {
       ctx.fillStyle = INK[el]; ctx.beginPath(); ctx.arc(F.x(x), F.y(y), Math.max(0.9, F.len(r)), 0, Math.PI * 2); ctx.fill();
     }
   }
-  say(ctx, 'Molecules and gaps to scale', F.x(3), F.y(f.size.h - 2.6), F.size(1.35, 5), { color: DIM, maxW: F.len(f.size.w - 6) });
 }
 
 /** The cylinders: `gases` are two `GASES` keys. */
@@ -123,4 +121,4 @@ function dressGasLens(f, state, c) {
 }
 
 registerFixture('gaslens', { paint: paintGasLens, dress3d: dressGasLens });
-addTourText({ 'pot:gaslens': { title: 'Two gases', dials: false, text: 'The same number of molecules of each gas, at the same temperature and pressure. Compare where the pistons stand.' } }, {});
+addTourText({ 'pot:gaslens': { title: 'Two gases', dials: false, text: 'The same number of molecules of each gas at 25 °C and 1.00 atm, with molecules and gaps to scale. Compare where the pistons stand.' } }, {});

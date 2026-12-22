@@ -521,6 +521,7 @@ export class BossArena {
     this.pending = n;
 
     const strike = (i, point) => {
+      if (this.pending <= 0) return; // landed already, by the fallback below
       const final = i === n - 1;
       const part = final ? Math.max(0, this.hp - target) : Math.min(Math.round(dmg / n), Math.max(0, this.hp - target));
       this.hp = Math.max(target, this.hp - part);
@@ -532,7 +533,7 @@ export class BossArena {
         this.fx.hitBurst(point, { scale: final ? 1.5 : 1 });
         if (final) this.fx.addTrauma(last ? 0.5 : 0.35);
       }
-      this.pending--;
+      this.pending = Math.max(0, this.pending - 1);
       if (final && last) this.beginDefeat();
     };
 
@@ -540,6 +541,11 @@ export class BossArena {
       const interval = last ? 0.2 : 0.17;
       // The head comes up first, so the bolts leave a view that already has the boss in it; then they fly.
       const turn = this.reduced ? 0 : 0.34;
+      // A bolt that never lands (its frame skipped, the boss out of view) must not leave the fight stuck with blows pending: the
+      // health bar would then never move again. Whatever has not landed by then lands at once.
+      this.after(turn + n * interval + 2.5, () => {
+        while (this.pending > 0 && !this.disposed && this.monster) strike(n - this.pending, null);
+      });
       this.gaze(turn + n * interval + (last ? 3.2 : 1.7), last ? { outS: 1.0 } : {});
       this.after(turn, () => {
         if (this.disposed || !this.fx || !this.monster) return;

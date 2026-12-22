@@ -102,14 +102,13 @@ export const STAGES = [
     widget,
     table: cellTable({
       pieces: [
-        tag('st1', 'Tin and lead cell, equal ions in each beaker', { x: 76, y: 14 }),
-        note('tin', GUESS.tin, { x: 36, y: 34 }),
-        note('lead', GUESS.lead, { x: 100, y: 34 }),
-        note('empty', GUESS.empty, { x: 36, y: 56 }),
-        note('both', GUESS.both, { x: 100, y: 56 })
+        note('tin', GUESS.tin, { x: 26, y: 10 }),
+        note('lead', GUESS.lead, { x: 76, y: 10 }),
+        note('empty', GUESS.empty, { x: 26, y: 29 }),
+        note('both', GUESS.both, { x: 76, y: 29 })
       ],
-      zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 158, y: 45 }, size: { w: 46, h: 16 } }] }
-    }, { w: 186, h: 70 }),
+      zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 132, y: 20 }, size: { w: 46, h: 16 } }] }
+    }, { w: 160, h: 106 }),
     hints: [
       'Look at the tin-and-lead cell setup on the bench.',
       'Think about what happens to both ion counts as the battery powers the lamp.',
@@ -139,9 +138,9 @@ export const STAGES = [
     widget,
     table: cellTable({
       fixtures: [
-        loadFixture('load', { x: 84, y: 40 }, { ...TL })
+        loadFixture('load', { x: 78, y: 39 }, { ...TL })
       ]
-    }, { w: 176, h: 76 }),
+    }, { w: 224, h: 120 }),
     hints: [
       'Look at the voltmeter and both ion windows as the cell runs down to 0 V.',
       'Watch the tin and lead ion counts as the voltage drops to zero.',
@@ -177,10 +176,10 @@ export const STAGES = [
     widget,
     table: cellTable({
       fixtures: [
-        readFixture('rig', { x: 40, y: 40 }, { left: 'zn', right: 'cu', aC: 0.01, cC: 1, aDial: true, aLabel: 'Zn²⁺' }),
-        selectorFixture('pick', 'The voltage', { x: 112, y: 40 }, { options: ['rises', 'falls', 'stays the same', ' '], start: 4, w: 56, list: true })
+        readFixture('rig', { x: 41, y: 44 }, { left: 'zn', right: 'cu', aC: 0.01, cC: 1, aDial: true, aLabel: 'Zn²⁺' }),
+        selectorFixture('pick', 'The voltage', { x: 125, y: 19 }, { options: ['rises', 'falls', 'stays the same', ' '], start: 4, w: 84, list: true })
       ]
-    }, { w: 150, h: 84 }),
+    }, { w: 170, h: 96 }),
     hints: [
       'Look at the voltage log on the cell at 0.010 M and at 1.0 M zinc ions.',
       'Compare the two lines kept on the cell: the zinc concentration and the voltage beside it.',
@@ -218,16 +217,16 @@ export const STAGES = [
     widget,
     table: cellTable({
       fixtures: [
-        loadFixture('load', { x: 76, y: 38 }, { ...TL, counts: true, tick: LOAD.maxTick }),
-        plaqueFixture('plate', 'Ion ratio limit', { x: 174, y: 18 }, ['$Q = \\frac{\\ce{Sn^{2+}}}{\\ce{Pb^{2+}}}$', `Balance ratio $K = ${fmt(balanceOf(TL.cathode, TL.anode, START).K, 1)}$`], { w: 42 })
+        loadFixture('load', { x: 77, y: 39 }, { ...TL, counts: true, tick: LOAD.maxTick }),
+        plaqueFixture('plate', 'Ion ratio limit', { x: 179, y: 16 }, ['$Q = \\frac{\\ce{Sn^{2+}}}{\\ce{Pb^{2+}}}$', `Balance ratio $K = ${fmt(balanceOf(TL.cathode, TL.anode, START).K, 1)}$`], { w: 46 })
       ],
       pieces: [
-        note('out', 'The reactant ions ran out', { x: 33, y: 85 }),
-        note('equal', 'The two kinds of ion became equal', { x: 98, y: 85 }),
-        note('eq', 'The cell reached balance ($Q$ matched $K$)', { x: 163, y: 85 })
+        note('out', 'The reactant ions ran out', { x: 26, y: 88 }),
+        note('equal', 'The two kinds of ion became equal', { x: 74, y: 88 }),
+        note('eq', 'The cell reached balance ($Q$ matched $K$)', { x: 50, y: 108 })
       ],
-      zones: { slots: [{ id: 'reason', label: 'Why it stopped', at: { x: 174, y: 50 }, size: { w: 42, h: 15 }, single: true }] }
-    }, { w: 196, h: 96 }),
+      zones: { slots: [{ id: 'reason', label: 'Why it stopped', at: { x: 179, y: 52 }, size: { w: 46, h: 15 }, single: true }] }
+    }, { w: 204, h: 122 }),
     hints: [
       'Look at the tin and lead ion counts under the beakers and the $K$ value on the plate.',
       'Compare the ratio of tin ions to lead ions under the windows with the $K$ value on the plate.',
@@ -268,10 +267,10 @@ export const STAGES = [
     widget,
     table: cellTable({
       fixtures: [
-        ccFixture('cc', { x: 50, y: 34 }, { ...S5, names: ['Left', 'Right'] }),
-        hideDials(selectorFixture('pick', 'Electrons leave', { x: 128, y: 34 }, { options: ['the electrode in the 1.0 M beaker', 'the electrode in the 0.010 M beaker', ' '], start: 3, w: 68, list: true }))
+        ccFixture('cc', { x: 49, y: 35 }, { ...S5, names: ['Left', 'Right'] }),
+        hideDials(selectorFixture('pick', 'Electrons leave', { x: 140, y: 17 }, { options: ['the electrode in the 1.0 M beaker', 'the electrode in the 0.010 M beaker', ' '], start: 3, w: 84, list: true }))
       ]
-    }, { w: 176, h: 72 }),
+    }, { w: 186, h: 112 }),
     hints: [
       'Look at the ammeter needle and the concentration printed under each beaker after pressing Run.',
       'Compare the side the ammeter pointer swings toward with the concentration printed under each beaker.',
@@ -319,10 +318,10 @@ export const STAGES = [
     entry: { id: 'v', label: 'Cell voltage', unit: 'V' },
     table: cellTable({
       fixtures: [
-        readFixture('rig', { x: 40, y: 32 }, { left: 'zn', right: 'cu', aC: S6.aC, cC: S6.cC, wired: false }),
-        plaqueFixture('plate', 'Helpful Information', { x: 116, y: 32 }, ['$E^\\circ$ of this cell: 1.10 V', '$E = E^\\circ - \\frac{0.0592}{n}\\log Q$', '$Q = \\frac{\\text{products}}{\\text{reactants}}$, ions only'], { w: 66 })
+        readFixture('rig', { x: 41, y: 34 }, { left: 'zn', right: 'cu', aC: S6.aC, cC: S6.cC, wired: false }),
+        plaqueFixture('plate', 'Helpful Information', { x: 120, y: 24 }, ['$E^\\circ$ of this cell: 1.10 V', '$E = E^\\circ - \\frac{0.0592}{n}\\log Q$', '$Q = \\frac{\\text{products}}{\\text{reactants}}$, ions only'], { w: 76 })
       ]
-    }, { w: 156, h: 66 }),
+    }, { w: 162, h: 102 }),
     hints: [
       'Look at the concentrations under the two beakers and the Helpful Information plate (open the calculator if needed).',
       'Compare the charges on the two ions and the two concentrations with the equation on the plate.',
@@ -374,13 +373,13 @@ export const STAGES = [
     prompt: 'What is the order of these three cells from lowest voltage to highest?',
     widget,
     table: (() => {
-      const fixtures = S7_CELLS.map(([fid, , name, a, c], i) => readFixture(fid, { x: 32 + i * 56, y: 30 }, { left: 'zn', right: 'cu', aC: a, cC: c, w: 50, title: name }));
+      const fixtures = S7_CELLS.map(([fid, , name, a, c], i) => readFixture(fid, { x: 31 + i * 57, y: 29 }, { left: 'zn', right: 'cu', aC: a, cC: c, w: 52, title: name }));
       for (const f of fixtures) { f.props.gate = { railFull: S7_CELLS.length }; f.props.gateMsg = 'Order all three cans on the rail first, then press "Run".'; }
       return cellTable({
         fixtures,
-        pieces: S7_CELLS.map(([, cid, name], i) => canPiece(cid, name, { x: 32 + i * 28, y: 70 })),
-        zones: { rail: { at: { x: 88, y: 92 }, size: { w: 150, h: 12 }, first: 'Lowest voltage', last: 'Highest voltage', items: [], start: [], slots: 3 } }
-      }, { w: 176, h: 106 });
+        pieces: S7_CELLS.map(([, cid, name], i) => canPiece(cid, name, { x: 24 + i * 28, y: 70 })),
+        zones: { rail: { at: { x: 52, y: 96 }, size: { w: 96, h: 12 }, first: 'Lowest voltage', last: 'Highest voltage', items: [], start: [], slots: 3 } }
+      }, { w: 176, h: 114 });
     })(),
     hints: [
       'Look at the $\\ce{Zn^{2+}}$ and $\\ce{Cu^{2+}}$ concentrations under each of the three cells.',
@@ -414,10 +413,14 @@ export const STAGES = [
 
 /** Every stage gets its mechanism view (3D at 3D On, flat otherwise); predict stages get a lead-in. */
 attachScenes(STAGES, {
+  skip: [2, 3, 6], demos: { 0: 'sn-pb-running' },
   own: {
-    1: { sitesKey: 'ionsLeft', dials: { t0: { min: 0, max: 1, step: 1, value: 0, label: 'Tin ions' }, t1: { min: 0, max: 1, step: 1, value: 0, label: 'Lead ions' } } },
-    4: { sitesKey: 'sides', extra: { pickMap: [1, 2], siteLabels: ['1.0 M', '0.010 M'] } }
-  }, compact: [6], demos: { 0: 'sn-pb-running' } });
+    0: { rect: { x: 80, y: 72, w: 154, h: 60 } },
+    1: { rect: { x: 188, y: 39, w: 64, h: 74 }, sitesKey: 'ionsLeft', dials: { t0: { min: 0, max: 1, step: 1, value: 0, label: 'Tin ions' }, t1: { min: 0, max: 1, step: 1, value: 0, label: 'Lead ions' } } },
+    4: { rect: { x: 140, y: 49, w: 84, h: 36 }, sitesKey: 'sides', extra: { pickMap: [1, 2], siteLabels: ['1.0 M', '0.010 M'] } },
+    5: { rect: { x: 81, y: 84, w: 156, h: 34 } }
+  }
+});
 
 export const DEBRIEF = {
   title: 'Under Load',
@@ -463,9 +466,9 @@ export const CHECKS = { TL, START, S5, S6, S7_CELLS, S7_WANT, TOL_V, GUESS };
 
 /* The why-pass (`docs/teaching-pass/brinewire-why-audit.md`): the particle-scale cause of each stage, played beside the bench. */
 attachCloseUps(STAGES, {
-  1: () => pairFixture('close', ORIGIN, { of: 'load', h: 50 }),
-  2: () => pairFixture('close', ORIGIN, { of: 'rig', h: 50 }),
-  3: () => pairFixture('close', ORIGIN, { of: 'load', h: 50 }),
-  4: () => pairFixture('close', ORIGIN, { of: 'cc', h: 50 }),
-  6: () => pairFixture('close', ORIGIN, { of: ['fa', 'fb', 'fc'], h: 50 })
+  1: () => pairFixture('close', { x: 112, y: 96 }, { of: 'load', w: 216, h: 36 }),
+  2: () => pairFixture('close', { x: 125, y: 65 }, { of: 'rig', w: 84, h: 52 }),
+  3: () => pairFixture('close', { x: 150, y: 97 }, { of: 'load', w: 98, h: 36 }),
+  4: () => pairFixture('close', { x: 92, y: 88 }, { of: 'cc', w: 178, h: 36 }),
+  6: () => pairFixture('close', { x: 138, y: 86 }, { of: ['fa', 'fb', 'fc'], w: 70, h: 46 })
 });

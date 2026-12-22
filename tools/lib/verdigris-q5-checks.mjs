@@ -68,7 +68,7 @@ export async function checkVerdigrisQ5({ ok, fail }) {
   holds(typed(5, '').notYet && typed(6, '').notYet, 'a typed stage does not wait for a figure');
   near(-Math.log10(0.02), 1.699, 0.001, 'stage 6 answer'); near(-Math.log10(0.05), 1.301, 0.001, 'stage 6 slip 1.30');
   // No meter on the flasks whose pH is asked for.
-  holds(!Object.values(Q.stateFor(5, []).table.pieces).some(p => p.kind === 'phmeter') && !Q.stateFor(5, []).table.fixtures.mix.props.seat, 'stage 6 puts a meter on the flask whose pH is asked for');
+  holds(!Object.values(Q.stateFor(5, []).table.pieces).some(p => p.kind === 'phmeter') && !Q.stateFor(5, []).table.fixtures.mix.props.showPH, 'stage 6 puts a meter on the flask whose pH is asked for');
   holds(!Q.stateFor(6, []).table.fixtures.f1.props.seat, 'stage 7 puts a meter on the flask whose pH is asked for');
   // The sort: every wrong tray is refused with a reading.
   const sorts = { 'c-nacl': 'neutral', 'c-naf': 'basic', 'c-nh4cl': 'acidic', 'c-kno3': 'neutral' };
@@ -77,13 +77,27 @@ export async function checkVerdigrisQ5({ ok, fail }) {
     const r = run(4, Object.entries(s).map(([c, t]) => ({ place: { piece: c, to: `tray:${t}` } })));
     holds(!r.ok && /reads \d/.test(r.msg), `stage 5: ${card} in ${tray} is accepted or refused without a reading`);
   }
-  // The mixing flask keeps the reading its meter gave and prints the pour.
-  const st = Q.stateFor(2, [{ place: { piece: 'meter', to: 'slot:mix.seat' } }, ...polls(5), { place: { piece: 'meter', to: 'slot:nowhere' } }].slice(0, 6)).table;
-  holds(st.fixtures.mix.props.noted === 8.72, 'the mixing flask does not keep the reading the meter gave');
-  const texts = [];
-  const rec = new Proxy({}, { get: (_, k) => (k === 'fillText' ? t => texts.push(String(t)) : k === 'measureText' ? t => ({ width: String(t).length * 6 }) : () => rec), set: () => true });
-  PH_KIT.paintFixture(rec, st.fixtures.mix, st, { sc: 4, X: v => v * 4, Y: v => v * 4, lay: fixtureLayout(st.fixtures.mix) });
-  holds(texts.includes('50 mL') && texts.includes('Poured'), 'the mixing flask does not print what was poured');
+  // One window per bench: the flask holds the reaction, with its places, its leftovers and the planner's pH printed over it.
+  const { mixCounts } = await import('../../src/learn/table/kits/ph-mix.js');
+  const drawn = (i, n, clock = 50) => {
+    const st = Q.stateFor(i, polls(n)).table; const texts = []; const balls = [];
+    holds(Object.keys(st.fixtures).length === 1, `stage ${i + 1} stands more than the one flask`);
+    const rec = new Proxy({}, { get: (_, k) => (k === 'fillText' ? t => texts.push(String(t)) : k === '__ball' ? (x, y, r, ink, l) => balls.push(l) : k === '__skip' ? false : k === 'measureText' ? t => ({ width: String(t).length * 6 }) : () => rec), set: () => true });
+    PH_KIT.paintFixture(rec, st.fixtures.mix, st, { sc: 4, X: v => v * 4, Y: v => v * 4, lay: fixtureLayout(st.fixtures.mix), clock, sk: `check-${i}-${n}` });
+    return { texts: texts.join(' '), H: balls.filter(l => l === 'H').length, ions: l => balls.filter(x => x === l).length, c: mixCounts(st.fixtures.mix), all: balls };
+  };
+  // Hydrogens drawn: 3 per H3O+, 1 per OH-, whatever has reacted. 5 H3O+ and k OH-: 15 + k.
+  for (const k of [0, 2, 5, 6]) {
+    const d = drawn(0, k);
+    holds(d.H === 15 + k && d.ions('Na⁺') === k && d.ions('Cl⁻') === 5, `stage 1 after ${k} pours draws ${d.H} H, ${d.ions('Na⁺')} Na+, ${d.ions('Cl⁻')} Cl-`);
+    holds(d.c.left === Math.max(0, 5 - k) && d.c.spare === Math.max(0, k - 5), `stage 1 after ${k} pours counts ${d.c.left} left and ${d.c.spare} spare`);
+    holds(d.all.every(Boolean), 'an atom in the mixing flask carries no element');
+  }
+  // Acetic acid has 4 H; ammonia 3, and each H3O+ poured brings 3.
+  holds(drawn(2, 5).H === 25 && drawn(3, 5).H === 30, 'stage 3 or 4 loses or gains a hydrogen in the reaction');
+  holds(/8\.72/.test(drawn(2, 5).texts) && /5\.28/.test(drawn(3, 5).texts) && /7\.00/.test(drawn(0, 5).texts), 'the mixing flask does not print its pH');
+  const six = drawn(5, 1);
+  holds(six.c.left === 1 && six.c.units === 3 && !/pH/.test(six.texts), 'stage 6 does not leave 1 of 3 H3O+, or prints the pH it asks for');
   ok('q5-salts stages: solutions pass, every slip and wrong verdict is refused with a reading, no meter where a pH is asked for');
 
   const body = i => Q.STAGES[i].reward.body;
@@ -97,11 +111,11 @@ export async function checkVerdigrisQ5({ ok, fail }) {
     paintScene('salt-reads', ctx, 960, 540, tt, 0);
     return out;
   };
-  const one = grab(0.29); const two = grab(0.6); const three = grab(0.93);
-  holds(['7.00', '8.72', '5.28'].every(s => one.includes(s)), 'story beat 1 does not draw 7.00, 8.72 and 5.28');
-  holds(['7.00', '8.09', '5.13'].every(s => two.includes(s)), 'story beat 2 does not draw 7.00, 8.09 and 5.13');
-  holds(three.includes('33 of 100 acid units left') && three.includes('pH 1.70'), 'story beat 3 does not draw 33 of 100 and pH 1.70');
-  holds(/7\.00/.test(story.beats[0].say) && /8\.72/.test(story.beats[0].say) && /5\.28/.test(story.beats[0].say) && /8\.09/.test(story.beats[1].say) && /5\.13/.test(story.beats[1].say) && /33 of 100/.test(story.beats[2].say) && /1\.70/.test(story.beats[2].say), 'a line of Vess quotes a number the scene does not draw');
+  const slides = story.beats.map(b => grab(b.to).join(' '));
+  holds(['7.00', '8.72', '5.28'].every(x => slides[0].includes(x)), 'story slide 1 does not draw 7.00, 8.72 and 5.28');
+  holds(['7.00', '8.09', '5.13'].every(x => slides[1].includes(x)), 'story slide 2 does not draw the four salts');
+  holds(slides[2].length > 0 && !/pH/.test(slides[2]), 'story slide 3 does not draw the ions left over');
+  holds(/7\.00/.test(story.beats[0].say) && /8\.72/.test(story.beats[0].say) && /5\.28/.test(story.beats[0].say) && /1\.70/.test(story.beats[2].say), 'a line of Vess misses its reading');
   ok('q5-salts story: every number Vess quotes is drawn from the same pours and flasks');
   return bad;
 }

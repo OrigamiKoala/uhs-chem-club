@@ -66,13 +66,14 @@ export const STAGES = [
     prompt: 'Which two blocks reach thermal equilibrium at 50 °C?',
     widget,
     table: heatTable({
+      bounds: { w: 110, h: 62 },
       pieces: [
-        block('a', 'Block A', { x: 20, y: 24 }, { m: 100, c: FE, T: 80, mat: 'Fe' }),
-        block('b', 'Block B', { x: 52, y: 24 }, { m: 100, c: FE, T: 20, mat: 'Fe' }),
-        block('c', 'Block C', { x: 84, y: 24 }, { m: 100, c: FE, T: 60, mat: 'Fe' }),
-        block('d', 'Block D', { x: 116, y: 24 }, { m: 100, c: FE, T: 30, mat: 'Fe' })
+        block('a', 'Block A', { x: 16, y: 11 }, { m: 100, c: FE, T: 80, mat: 'Fe' }),
+        block('b', 'Block B', { x: 42, y: 11 }, { m: 100, c: FE, T: 20, mat: 'Fe' }),
+        block('c', 'Block C', { x: 68, y: 11 }, { m: 100, c: FE, T: 60, mat: 'Fe' }),
+        block('d', 'Block D', { x: 94, y: 11 }, { m: 100, c: FE, T: 30, mat: 'Fe' })
       ],
-      fixtures: [latticeFixture('atoms', { x: 70, y: 48 }, { blocks: ['a', 'b', 'c', 'd'], w: 128, h: 20 })]
+      fixtures: [latticeFixture('atoms', { x: 55, y: 39 }, { blocks: ['a', 'b', 'c', 'd'], w: 102, h: 34 })]
     }),
     hints: [
       'Check the thermometer on each block and the matching particle box directly below it.',
@@ -111,13 +112,14 @@ export const STAGES = [
     prompt: 'Which warms a frozen pipe valve more: a welding spark or a warm water tank?',
     widget,
     table: heatTable({
+      bounds: { w: 122, h: 68 },
       pieces: [
-        note('spark', 'Welding spark: 1200 °C, tiny speck of iron', { x: 24, y: 16 }),
-        note('tank', 'Warm tank: 40 °C, full tank of water', { x: 70, y: 16 }),
-        note('same', 'Both warm the valve the same', { x: 116, y: 16 })
+        note('spark', 'Welding spark: 1200 °C, tiny speck of iron', { x: 25, y: 11 }),
+        note('tank', 'Warm tank: 40 °C, full tank of water', { x: 71, y: 11 }),
+        note('same', 'Both warm the valve the same', { x: 96, y: 31 })
       ],
-      fixtures: [leadFixture('lead', { x: 36, y: 44 }, { scene: 'meet', asymmetric: true, w: 62, h: 30 })],
-      zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 114, y: 46 }, size: { w: 48, h: 20 } }] }
+      fixtures: [leadFixture('lead', { x: 37, y: 42 }, { scene: 'meet', asymmetric: true, w: 66, h: 42 })],
+      zones: { slots: [{ id: 'guess', label: 'My prediction', at: { x: 96, y: 52 }, size: { w: 44, h: 18 } }] }
     }),
     hints: [
       'Notice both numbers on each card: the temperature and the amount of material.',
@@ -148,15 +150,16 @@ export const STAGES = [
     prompt: 'Which source warms the frozen valve more: the welding spark or the warm tank?',
     widget,
     table: heatTable({
+      bounds: { w: 112, h: 72 },
       pieces: [
-        block('spark', 'Welding spark', { x: 24, y: 12 }, { m: 0.001, c: FE, T: 1200, mat: 'Fe', mass: '0.001 g iron' }),
-        block('tank', 'Warm tank', { x: 126, y: 12 }, { m: 2000, c: WATER, T: 40, mat: 'H₂O', mass: '2000 g water' }),
-        block('valve', 'Frozen valve', { x: 75, y: 12 }, { m: 500, c: FE, T: 0, mat: 'Fe', mass: '500 g iron' }),
-        tag('pick-spark', 'Welding spark', { x: 24, y: 55 }),
-        tag('pick-tank', 'Warm tank', { x: 54, y: 55 })
+        block('spark', 'Welding spark', { x: 22, y: 11 }, { m: 0.001, c: FE, T: 1200, mat: 'Fe', mass: '0.001 g iron' }),
+        block('tank', 'Warm tank', { x: 90, y: 11 }, { m: 2000, c: WATER, T: 40, mat: 'H₂O', mass: '2000 g water' }),
+        block('valve', 'Frozen valve', { x: 56, y: 11 }, { m: 500, c: FE, T: 0, mat: 'Fe', mass: '500 g iron' }),
+        tag('pick-spark', 'Welding spark', { x: 22, y: 61 }),
+        tag('pick-tank', 'Warm tank', { x: 54, y: 61 })
       ],
-      fixtures: [latticeFixture('atoms', { x: 75, y: 31 }, { blocks: ['spark', 'valve', 'tank'], w: 122, h: 15, gate: { slot: 'answer' }, gateMsg: 'Place your answer in the slot before joining the blocks.' })],
-      zones: { slots: [{ id: 'answer', label: 'My answer', at: { x: 118, y: 53 }, size: { w: 32, h: 12 } }] }
+      fixtures: [latticeFixture('atoms', { x: 56, y: 37 }, { blocks: ['spark', 'valve', 'tank'], w: 98, h: 34, gate: { slot: 'answer' }, gateMsg: 'Place your answer in the slot before joining the blocks.' })],
+      zones: { slots: [{ id: 'answer', label: 'My answer', at: { x: 88, y: 61 }, size: { w: 32, h: 12 } }] }
     }),
     hints: [
       'Check the thermometer on the frozen valve and the particle boxes under the spark and the tank.',
@@ -181,7 +184,7 @@ export const STAGES = [
 
   /* ---------------------------------------------------------------- 4 */
   (() => {
-    const c = cupFixture('cup', { x: 30, y: 32 }, { title: 'Cup', boundary: true, water: 100, T0: 22 });
+    const c = cupFixture('cup', { x: 27, y: 25 }, { title: 'Cup', boundary: true, water: 100, T0: 22 });
     return {
       id: 's4-tins',
       title: 'Warmers, Packs, and Tablets',
@@ -193,18 +196,19 @@ export const STAGES = [
       prompt: 'Which processes are exothermic and which are endothermic?',
       widget,
       table: heatTable({
+        bounds: { w: 110, h: 76 },
         pieces: [
-          charge('warmer', 'Hand warmer', { x: 64, y: 18 }, { moles: 0.04, dH: -165, shown: '' }),
-          charge('cold', 'Cold pack', { x: 86, y: 18 }, { moles: 0.08, dH: 26, shown: '' }),
-          charge('fizz', 'Fizzing tablet', { x: 64, y: 40 }, { moles: 0.05, dH: 28, shown: '' }),
-          charge('lime', 'Quicklime', { x: 86, y: 40 }, { moles: 0.05, dH: -65, shown: '' })
+          charge('warmer', 'Hand warmer', { x: 68, y: 16 }, { moles: 0.04, dH: -165, shown: '' }),
+          charge('cold', 'Cold pack', { x: 92, y: 16 }, { moles: 0.08, dH: 26, shown: '' }),
+          charge('fizz', 'Fizzing tablet', { x: 68, y: 34 }, { moles: 0.05, dH: 28, shown: '' }),
+          charge('lime', 'Quicklime', { x: 92, y: 34 }, { moles: 0.05, dH: -65, shown: '' })
         ],
         fixtures: [c.fixture],
         zones: {
           slots: [c.slot],
           trays: [
-            { id: 'out', label: 'Exothermic', labelBelow: true, at: { x: 124, y: 15 }, size: { w: 48, h: 20 }, cell: 22, cellH: 11 },
-            { id: 'in', label: 'Endothermic', labelBelow: true, at: { x: 124, y: 44 }, size: { w: 48, h: 20 }, cell: 22, cellH: 11 }
+            { id: 'out', label: 'Exothermic', labelBelow: true, at: { x: 28, y: 60 }, size: { w: 48, h: 18 }, cell: 22, cellH: 11 },
+            { id: 'in', label: 'Endothermic', labelBelow: true, at: { x: 82, y: 60 }, size: { w: 48, h: 18 }, cell: 22, cellH: 11 }
           ]
         }
       }),

@@ -155,7 +155,7 @@ console.log('\nthe star map\n');
 {
   const G = await import('../src/ui/galaxy-map.js');
   const { EPISODES } = await import('../src/story/saga.js');
-  const list = [{ id: 'erebus', act: 'act1', name: 'Erebus' }, ...WORLDS.map(w => ({ id: w.id, act: EPISODES[w.id]?.act || 'act1', name: w.world }))];
+  const list = WORLDS.map(w => ({ id: w.id, act: EPISODES[w.id]?.act || 'act1', name: w.world }));
   const a = G.layoutSystems(list, 'avalon-pixel'), b = G.layoutSystems(list, 'avalon-pixel');
   check(a.every((n, i) => n.x === b[i].x && n.y === b[i].y), 'the layout is the same on every visit');
   for (const W of [320, 360, 480]) {
@@ -303,7 +303,6 @@ console.log('\nwiring\n');
     ['screens/bridge.js', 'mountShipDeck'],
     ['screens/starmap.js', 'mountPixelStarMap'],
     ['screens/learn-world.js', 'mountLearnWorldWalk'],
-    ['screens/quest.js', 'mountErebusWalk'],
     ['three/tier.js', "'pixel-mode'"]
   ];
   for (const [file, name] of wired) check(readFileSync(src(file), 'utf8').includes(name), `${file} uses ${name}`);

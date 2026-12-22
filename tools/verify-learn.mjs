@@ -1717,7 +1717,8 @@ async function checkDrawn(q, mod) {
       }
     }
     for (const q of quests) {
-      if (!q.module || q.key.includes('/boss-')) continue;
+      // A chamber site opens on lead cards of its own.
+      if (!q.module || q.key.includes('/boss-') || q.arena === 'chamber') continue;
       const id = q.key.replace(/^.*\//, '');
       if (!STAGE_STORY[id] || !Object.keys(STAGE_STORY[id]).length) {
         // Not every bench needs a stake; the ones with none say so by name, so a new bench cannot slip through unread.
@@ -1860,7 +1861,7 @@ if (failures === copyFailures) ok('copy is emoji-free and within length');
     {
       const t0 = tableOf(1);
       holds(q3.STAGES[1].predict === true && !Object.values(t0.fixtures).length && !t0.tools.length, 'unit03/q3-distance stage 2: the predict stage shows an instrument');
-      holds(['further', 'same', 'closer'].every(id => t0.pieces[id]?.kind === 'guess') && Object.keys(t0.pieces).length === 3, 'unit03/q3-distance stage 2: the guesses are the three cards and nothing else');
+      holds(['further', 'same', 'closer'].every(id => t0.pieces[id]?.kind === 'guess') && Object.values(t0.pieces).filter(p => p.kind !== 'preview').length === 3, 'unit03/q3-distance stage 2: the guesses are the three cards and nothing else');
     }
     // 3. the more pairs, the shorter the bond and the lower the curve: the true answer is the opposite of the wrong card
     {
@@ -1937,7 +1938,7 @@ if (failures === copyFailures) ok('copy is emoji-free and within length');
       {
         const t0 = tableOf(4);
         holds(q4.STAGES[4].predict === true && !Object.values(t0.fixtures).length && !t0.tools.length, 'unit03/q4-dots stage 5: the predict stage shows an instrument');
-        holds(['one', 'two', 'three'].every(id => t0.pieces[id]?.kind === 'guess') && Object.keys(t0.pieces).length === 3, 'unit03/q4-dots stage 5: the guesses are the three cards and nothing else');
+        holds(['one', 'two', 'three'].every(id => t0.pieces[id]?.kind === 'guess') && Object.values(t0.pieces).filter(p => p.kind !== 'preview').length === 3, 'unit03/q4-dots stage 5: the guesses are the three cards and nothing else');
         holds(!lit('CO2', drawing({ '0-1': 1, '1-2': 1 }, { 0: 3, 2: 3 })), 'unit03/q4-dots stage 6: carbon dioxide with a single bond to each oxygen lights every lamp');
       }
       // Stages 1-3 count off the shell pictures: the dial's answer is the outer ring the table draws.
@@ -2010,7 +2011,7 @@ if (failures === copyFailures) ok('copy is emoji-free and within length');
       {
         const t0 = tableOf(0);
         holds(q5.STAGES[0].predict === true && !Object.values(t0.fixtures).length && !t0.tools.length, 'unit03/q5-resonance stage 1: the predict stage shows an instrument');
-        holds(['double', 'same', 'single'].every(id => t0.pieces[id]?.kind === 'guess') && Object.keys(t0.pieces).length === 3, 'unit03/q5-resonance stage 1: the guesses are the three cards and nothing else');
+        holds(['double', 'same', 'single'].every(id => t0.pieces[id]?.kind === 'guess') && Object.values(t0.pieces).filter(p => p.kind !== 'preview').length === 3, 'unit03/q5-resonance stage 1: the guesses are the three cards and nothing else');
       }
       // 2. ozone's drawing says one double bond and one single; the gauge reads the molecule, and both bonds are the same length
       {
@@ -2067,7 +2068,7 @@ if (failures === copyFailures) ok('copy is emoji-free and within length');
     {
       const t0 = TABLE.createTable(q6.STAGES[1].table, q6.STAGES[1].title);
       holds(q6.STAGES[1].predict === true && !Object.values(t0.fixtures).length && !t0.tools.length, 'unit03/q6-shape stage 2: the predict stage shows an instrument');
-      holds(['cross', 'solid', 'triangle'].every(id => t0.pieces[id]?.kind === 'guess') && Object.keys(t0.pieces).length === 3, 'unit03/q6-shape stage 2: the guesses are the three cards and nothing else');
+      holds(['cross', 'solid', 'triangle'].every(id => t0.pieces[id]?.kind === 'guess') && Object.values(t0.pieces).filter(p => p.kind !== 'preview').length === 3, 'unit03/q6-shape stage 2: the guesses are the three cards and nothing else');
       const four = planDomains(RIG_MOLECULES.CH4.arms);
       const [va, vb, vc] = four.vectors.map(v => v.v);
       const triple = va[0] * (vb[1] * vc[2] - vb[2] * vc[1]) - va[1] * (vb[0] * vc[2] - vb[2] * vc[0]) + va[2] * (vb[0] * vc[1] - vb[1] * vc[0]);
@@ -2131,7 +2132,7 @@ if (failures === copyFailures) ok('copy is emoji-free and within length');
     {
       const t0 = start(2);
       holds(q7.STAGES[2].predict === true && !Object.values(t0.fixtures).length && !t0.tools.length, 'unit03/q7-polarity stage 2: the predict stage shows an instrument');
-      holds(['turns', 'stays'].every(id => t0.pieces[id]?.kind === 'guess') && Object.keys(t0.pieces).length === 2, 'unit03/q7-polarity stage 2: the guesses are the two cards and nothing else');
+      holds(['turns', 'stays'].every(id => t0.pieces[id]?.kind === 'guess') && Object.values(t0.pieces).filter(p => p.kind !== 'preview').length === 2, 'unit03/q7-polarity stage 2: the guesses are the two cards and nothing else');
       same(polar('CO2'), false, 'unit03/q7-polarity stage 2 (carbon dioxide does not turn)');
       holds(planDipole('CO2').arrows.every(a => Math.abs(a.d) > 0.8), 'unit03/q7-polarity stage 2: carbon dioxide\'s bonds are not strongly polar');
     }
@@ -2171,7 +2172,7 @@ if (failures === copyFailures) ok('copy is emoji-free and within length');
     {
       const t0 = start(0);
       holds(q8.STAGES[0].predict === true && !Object.values(t0.fixtures).length && !t0.tools.length, 'unit03/q8-hybrid stage 1: the predict stage shows an instrument');
-      holds(['four', 'three', 'two'].every(id => t0.pieces[id]?.kind === 'guess') && Object.keys(t0.pieces).length === 3, 'unit03/q8-hybrid stage 1: the guesses are the three cards and nothing else');
+      holds(['four', 'three', 'two'].every(id => t0.pieces[id]?.kind === 'guess') && Object.values(t0.pieces).filter(p => p.kind !== 'preview').length === 3, 'unit03/q8-hybrid stage 1: the guesses are the three cards and nothing else');
     }
     // 2. carbon as it stands has two single electrons, so it takes two hydrogen atoms and refuses a third; methane has four arms
     {
@@ -2257,7 +2258,7 @@ if (failures === copyFailures) ok('copy is emoji-free and within length');
     {
       const t0 = start(0);
       holds(q9.STAGES[0].predict === true && !Object.values(t0.fixtures).length && !t0.tools.length, 'unit03/q9-orbitals stage 1: the predict stage shows an instrument');
-      holds(['pulled', 'nothing', 'pushed'].every(id => t0.pieces[id]?.kind === 'guess') && Object.keys(t0.pieces).length === 3, 'unit03/q9-orbitals stage 1: the guesses are the three cards and nothing else');
+      holds(['pulled', 'nothing', 'pushed'].every(id => t0.pieces[id]?.kind === 'guess') && Object.values(t0.pieces).filter(p => p.kind !== 'preview').length === 3, 'unit03/q9-orbitals stage 1: the guesses are the three cards and nothing else');
     }
     // 2. the magnet reads the REAL molecule: two of the four gases are pulled, two are not
     {
@@ -3451,7 +3452,7 @@ if (failures === copyFailures) ok('copy is emoji-free and within length');
     {
       const t0 = start(0);
       holds(mod.STAGES[0].predict === true && !Object.values(t0.fixtures).length && !t0.tools.length, 'unit03/q1-joins stage 1: the predict stage shows an instrument');
-      holds(['hold', 'apart', 'merge'].every(id => t0.pieces[id]?.kind === 'guess') && Object.keys(t0.pieces).length === 3, 'unit03/q1-joins stage 1: the guesses are the three cards and nothing else');
+      holds(['hold', 'apart', 'merge'].every(id => t0.pieces[id]?.kind === 'guess') && Object.values(t0.pieces).filter(p => p.kind !== 'preview').length === 3, 'unit03/q1-joins stage 1: the guesses are the three cards and nothing else');
       // The pair the guess is about really does hold, by the planner, and the argon pair really does not.
       holds(plan('H', 'H').type !== 'none' && plan('Ar', 'H').type === 'none' && plan('Ne', 'Ne').type === 'none', 'unit03/q1-joins stage 1: the hydrogen pair, the argon pair and the neon pair are not the three cases the quest teaches');
     }
@@ -3549,7 +3550,7 @@ if (failures === copyFailures) ok('copy is emoji-free and within length');
     {
       const t0 = start(0);
       holds(q2.STAGES[0].predict === true && !Object.values(t0.fixtures).length && !t0.tools.length, 'unit03/q2-lattice stage 1: the predict stage shows an instrument');
-      holds(['lights', 'dark', 'never'].every(id => t0.pieces[id]?.kind === 'guess') && Object.keys(t0.pieces).length === 3, 'unit03/q2-lattice stage 1: the guesses are the three cards and nothing else');
+      holds(['lights', 'dark', 'never'].every(id => t0.pieces[id]?.kind === 'guess') && Object.values(t0.pieces).filter(p => p.kind !== 'preview').length === 3, 'unit03/q2-lattice stage 1: the guesses are the three cards and nothing else');
       // What the guess is about: cold salt does NOT pass a current, molten salt does.
       const salt = B.declOf(q2.STAGES[1].table.pieces.find(p => p.id === 's1'));
       same([JB.conductionOf(salt, false), JB.conductionOf(salt, true)], [false, true], 'unit03/q2-lattice stage 1 (cold salt is dark, molten salt lights the lamp)');

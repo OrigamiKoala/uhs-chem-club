@@ -29,6 +29,8 @@
 import { radiusOf } from './kits/registry.js';
 import { SIZES, rectOf, CELL } from './snap.js';
 import { cardHalf, labelRects, noteRect, captionRect } from './layout.js';
+import { isParkedRecorder } from './recorder.js';
+import { viewOf } from './choice.js';
 
 /** A hand's gap, in table units, kept between a loose piece and anything else it could be taken for. */
 export const GAP = 0;
@@ -64,6 +66,7 @@ export function usedRect(state, kit, { pad = 10, minW = 70, minH = 34, extra = [
   if (state.zones.rail) { add(rectOf(state.zones.rail, SIZES.rail)); labelRects(state, 'rail', state.zones.rail).forEach(add); }
   for (const f of Object.values(state.fixtures)) add(rectOf(f, SIZES.fixture));
   for (const f of Object.values(state.fetch)) if (f.at) add(rectOf(f, SIZES.site));
+  if (state.recorder && !isParkedRecorder(state.recorder)) add(rectOf(state.recorder.box, { w: 30, h: 18 }));
   for (const n of state.notes || []) add(noteRect(n));
   for (const p of Object.values(state.pieces)) {
     if (p.hidden) continue;
@@ -89,6 +92,7 @@ export function usedRect(state, kit, { pad = 10, minW = 70, minH = 34, extra = [
  * the ratchet is not yet held to (every label strip and note, and the gap between pieces).
  */
 export function auditTable(state, kit, opts = {}) {
+  state = viewOf(state);
   const out = [];
   const { w, h } = state.bounds;
   const items = [];   // { name, r, kind: 'zone'|'label'|'fixture'|'note'|'strip'|'site', backdrop? }
