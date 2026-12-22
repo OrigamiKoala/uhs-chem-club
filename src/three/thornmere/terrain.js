@@ -158,8 +158,11 @@ export function mapGround(x, z) {
   if (y < TAR_LEVEL) return [24, 23, 25];
   const slope = Math.hypot(landHeight(x + 0.5, z) - landHeight(x - 0.5, z), landHeight(x, z + 0.5) - landHeight(x, z - 0.5));
   const t = trackAt(x, z);
-  if (t && t.d < TRACK_HALF && Math.abs(y - t.y) < 0.12) return (Math.abs(t.d - 0.8) < 0.3 ? [0.2, 0.165, 0.12] : [0.43, 0.36, 0.26]).map(srgb);
-  return groundTint(x, z, y, slope, t && t.d < 8 ? t : null).map(v => srgb(v * 0.62));
+  if (t && t.d < TRACK_HALF && Math.abs(y - t.y) < 0.12) return (Math.abs(t.d - 0.8) < 0.3 ? [0.1, 0.078, 0.058] : [0.24, 0.19, 0.135]).map(srgb);
+  // The tint gives light and dark; the colour is that of what lies there (ground-look.js): brown mud, fallen leaves, moss.
+  const tint = groundTint(x, z, y, slope, t && t.d < 8 ? t : null), k = (tint[0] * 0.3 + tint[1] * 0.6 + tint[2] * 0.1) / 0.27, [moss, litter] = groundCover(x, z, y);
+  const c = mix3(mix3([0.135, 0.102, 0.074], [0.15, 0.086, 0.045], litter * 0.7), [0.088, 0.118, 0.04], moss * 0.85);
+  return c.map(v => srgb(v * (0.35 + 0.65 * k)));
 }
 
 /** Half the swamp's own square; squares of the grid beyond it belong to the tracks' piece or to a region. */

@@ -304,6 +304,30 @@ console.log('\nphone: nothing stalls the walk');
     check(made.length === 1 && Array.isArray(made[0]), 'a phone\'s first sight of something new links its program in parallel (no blocking link in the frame)');
   }
 
+  // 2b. A pipeline that fails off the frame is dropped from three's cache and its material built again, three times at most (a wall of
+  //     Thornmere was missing for good, 2026-12-22: three itself never tries again).
+  {
+    const kept = new Map(), data = new Map(), caches = new Map(); let disposed = 0;
+    const of = o => { if (!data.has(o)) data.set(o, {}); return data.get(o); };
+    const fake = {
+      userData: {}, _compilationPromises: null, _currentRenderContext: {}, getRenderTarget: () => null,
+      _nodes: { nodeBuilderCache: kept, getForRender: () => ({}) }, _objects: { get: o => o.ro },
+      _pipelines: { get: ro => ro.pd, caches, isReady: ro => !of(ro.pipeline).error },
+      backend: { isWebGPUBackend: true, get: of, draw() {}, createRenderPipeline(ro, promises) { promises?.push(Promise.resolve().then(() => { of(ro.pipeline).error = ro.bad; })); } },
+      _renderObjectDirect() {}
+    };
+    const st = installSmoothDraws(fake, { touch: false }), say = console.warn; console.warn = () => {};
+    const material = { name: 'wall', type: 'm', dispatchEvent: e => { if (e.type === 'dispose') disposed++; } };
+    const go = async bad => { const ro = { material, bad, pipeline: { cacheKey: 'k' }, pd: {} }; caches.set('k', ro.pipeline); fake.backend.createRenderPipeline(ro, []); await new Promise(r => setTimeout(r, 0)); const ready = fake._pipelines.isReady(ro); await new Promise(r => setTimeout(r, 0)); return ready; };
+    const good = await go(false), clean = disposed === 0 && caches.has('k');
+    check(good && clean, 'a pipeline that builds is kept, and its material left alone');
+    const ready = await go(true);
+    check(!ready && disposed === 1 && !caches.has('k'), 'a pipeline that fails leaves the cache and its material is built again', `ready ${ready}, rebuilt ${disposed}, still cached ${caches.has('k')}`);
+    for (let i = 0; i < 6; i++) await go(true);
+    check(disposed === 3 && st.remade === 3, 'one that goes on failing is tried three times, not for ever', `tried ${disposed} times`);
+    console.warn = say;
+  }
+
   // 3. On a phone the world's warm-up builds what is hidden too (a lead's item, a symptom), so it does not build in
   //    the frame it first shows; it is hidden again afterwards. Off a phone hidden things stay unbuilt.
   for (const hidden of [true, false]) {

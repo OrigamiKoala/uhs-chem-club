@@ -118,7 +118,8 @@ export function stumpWall({ r, thick, a0, a1, y0 = -0.3, top, seed = 1, capStart
 export function trunkGeometry(rt, rb, h, { seed = 1, broken = 0, flare = 0.35, flareH = null, rows = null, cols = null, depth = 0.14, bottom = false } = {}) {
   const out = { pos: [], uv: [], col: [], idx: [] };
   const rm = (rt + rb) / 2;
-  cols = cols ?? Math.max(12, Math.min(64, Math.round((Math.PI * 2 * rm) / 0.35)));
+  cols = cols ?? Math.max(24, Math.min(64, Math.round((Math.PI * 2 * rm) / 0.35)));
+  if (rm > 0.3) cols = Math.max(18, cols); // fewer, and a thick log's cut end shows its corners
   const R = rows ?? Math.max(6, Math.min(40, Math.round(h / 0.45)));
   const fh = flareH ?? Math.min(h * 0.3, Math.max(0.8, rb * 0.9));
   const y0 = -h / 2;

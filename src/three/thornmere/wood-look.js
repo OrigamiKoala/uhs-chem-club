@@ -14,7 +14,7 @@ import { TAR_LEVEL } from './site-plan.js';
 import { THORNMERE_SUN } from './atmosphere.js';
 
 const plain = new THREE.DataTexture(new Uint8Array([104, 92, 78, 255]), 1, 1);
-plain.colorSpace = THREE.SRGBColorSpace; plain.needsUpdate = true;
+plain.colorSpace = THREE.SRGBColorSpace; plain.magFilter = plain.minFilter = THREE.LinearFilter; plain.needsUpdate = true;
 const other = texture(plain);
 let asked = false;
 export function loadWood(onTexture = null, aniso = 8) {

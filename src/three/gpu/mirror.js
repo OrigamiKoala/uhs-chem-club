@@ -30,7 +30,7 @@ export class LevelMirror {
     markPacedTarget(this.target);
     this.camera = new THREE.PerspectiveCamera();
     // What a surface reads while the mirror itself is being drawn (a puddle seen in the lake): a picture cannot be read and drawn into at once.
-    this.dull = new THREE.DataTexture(new Uint8Array([150, 156, 166, 255]), 1, 1); this.dull.needsUpdate = true;
+    this.dull = new THREE.DataTexture(new Uint8Array([150, 156, 166, 255]), 1, 1); this.dull.magFilter = this.dull.minFilter = THREE.LinearFilter; this.dull.needsUpdate = true;
     this.node = texture(this.target.texture);
     this.seenBy = uniform(new THREE.Matrix4()); // the view the picture was drawn from
     this.level = uniform(y);

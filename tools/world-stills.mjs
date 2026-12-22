@@ -7,6 +7,7 @@
  *   node tools/world-stills.mjs <outdir> [view ...] [--size=1600x900] [--dpr=1] [--ms]      (views: names in VIEWS, or name:x,z,h,tx,tz,ty)
  *   `h` is the eye's height over the ground, `@y` an absolute height. `--ms` also times a run of frames at each view; `--passes` reads the GPU's own clock for each pass; `--cost`
  *   draws frames back to back and waits for the GPU, so the time is what a frame costs, not what the screen's 60 a second allows.
+ *   `--phone` is a phone held sideways: touch, a small screen and the lighter world a phone gets.
  *   `--keep=url` loads extra query, e.g. --keep=gates=open
  */
 import { createRequire } from 'node:module';
@@ -36,7 +37,7 @@ export const VIEWS = {
 const args = process.argv.slice(2);
 const flag = (k, d) => { const a = args.find(s => s === `--${k}` || s.startsWith(`--${k}=`)); return a ? (a.includes('=') ? a.slice(a.indexOf('=') + 1) : true) : d; };
 const [out, ...names] = args.filter(a => !a.startsWith('--'));
-const [W, H] = String(flag('size', '1600x900')).split('x').map(Number);
+const [W, H] = String(flag('size', flag('phone') ? '844x390' : '1600x900')).split('x').map(Number);
 const views = (names.length ? names : Object.keys(VIEWS)).map(v => {
   if (!v.includes(':')) return [v, VIEWS[v]];
   const [n, r] = v.split(':'); return [n, r.split(',').map(s => (s.startsWith('@') ? s : Number(s)))];
@@ -50,7 +51,7 @@ const browser = await chromium.launch({ headless: true, args: ['--use-angle=meta
 const done = async code => { await browser.close().catch(() => {}); await server.close().catch(() => {}); process.exit(code); };
 process.on('SIGINT', () => done(1)); process.on('SIGTERM', () => done(1));
 try {
-  const page = await (await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: Number(flag('dpr', 1)) })).newPage();
+  const page = await (await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: Number(flag('dpr', flag('phone') ? 2 : 1)), ...(flag('phone') ? { hasTouch: true, isMobile: true } : {}) })).newPage();
   const seen = new Set(); const say = s => { if (!seen.has(s)) { seen.add(s); console.log(s); } };
   let broke = null; const failed = new Promise(r => { broke = r; });
   page.on('pageerror', e => { broke('error'); say(`pageerror ${String(e.stack || e).slice(0, 600)}`); });

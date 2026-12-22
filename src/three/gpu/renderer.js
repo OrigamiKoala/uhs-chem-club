@@ -454,8 +454,8 @@ export function installSmoothDraws(renderer, { touch = isTouchPrimary() } = {}) 
     // A pipeline made off the frame can fail (three now and then binds one against a stale layout), and three never tries again: what it was
     // for would stay unseen for good. So it is dropped from the cache, and every material that was given it is built afresh (`isReady`
     // finds them, since materials with the same shader share one), three times at most.
-    const again = new WeakMap(), remaking = new Set(), isReady = pipelines.isReady.bind(pipelines);
-    pipelines.isReady = (renderObject) => {
+    const again = new WeakMap(), remaking = new Set(), isReady = pipelines.isReady?.bind(pipelines);
+    if (isReady) pipelines.isReady = (renderObject) => {
       if (st.broken && renderObject.pipeline && backend.get(renderObject.pipeline).error) {
         const m = renderObject.material, n = again.get(m) || 0;
         if (n < 3 && !remaking.has(m)) {
@@ -469,7 +469,7 @@ export function installSmoothDraws(renderer, { touch = isTouchPrimary() } = {}) 
       return isReady(renderObject);
     };
     const remake = (pipeline) => {
-      if (!backend.get(pipeline).error) return;
+      if (!isReady || !backend.get(pipeline)?.error) return;
       st.broken = true;
       if (pipelines.caches?.get(pipeline.cacheKey) === pipeline) pipelines.caches.delete(pipeline.cacheKey);
     };

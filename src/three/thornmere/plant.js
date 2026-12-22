@@ -58,7 +58,7 @@ function limb(ctx, a, b, r0, r1, mat, opts = {}) {
 
 /** One scale: straight across the top, round at the foot, bowed outward, its rim turned back; four bolts along the top. Hangs from its origin. */
 export function scaleGeometry(w, h, r, thick = 0.045) {
-  const n = 8, m = 11, pos = [], uv = [], idx = [], u0 = r() * 3, v0 = r() * 3;
+  const n = 6, m = 7, pos = [], uv = [], idx = [], u0 = r() * 3, v0 = r() * 3;
   const edge = t => (t < 0.62 ? 1 : Math.sqrt(Math.max(0, 1 - ((t - 0.62) / 0.38) ** 2)));
   for (let side = 0; side < 2; side++) for (let j = 0; j <= m; j++) for (let i = 0; i <= n; i++) {
     const t = 1 - (1 - j / m) ** 2.2, k = i / n * 2 - 1, x = k * w / 2 * Math.max(0.02, edge(t)), y = -t * h, rim = Math.max(Math.abs(k), t) ** 9;

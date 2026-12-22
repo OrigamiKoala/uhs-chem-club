@@ -110,7 +110,8 @@ export function growTree({ seed = 1, h = 32, rb = 1.1, alive = true, boughs = 15
     // Out and up, then level, the tip tired and hanging.
     for (let j = 0; j <= N; j++) { const s = j / N, w = (noise3(i * 3.1, s * 3, 1, seed) - 0.5) * 0.5; pts.push(V(from.x + Math.cos(a + w * s) * L * s, from.y + L * (rise * s - 0.5 * rise * s * s * 1.3) + (noise3(s * 4, i * 2.3, 7, seed) - 0.5) * L * 0.1, from.z + Math.sin(a + w * s) * L * s)); }
     const br = thick(t) * (0.3 + r() * 0.12) + 0.02 * rb;
-    tube(wood, pts, seg > 12 ? 7 : 4, j => br * (1 - 0.82 * j / N), () => 0.86);
+    // From afar a bough is three sides and three spans.
+    if (seg > 12) tube(wood, pts, 7, j => br * (1 - 0.82 * j / N), () => 0.86); else tube(wood, pts.filter((_, j) => j % 2 === 0), 3, j => br * (1 - 0.82 * j * 2 / N), () => 0.86);
     const tip = s => { const x = s * N, j = Math.min(N - 1, Math.floor(x)); return pts[j].clone().lerp(pts[j + 1], x - j); };
     if (r() < moss) for (let k = 0; k < 2 + subs / 2; k++) hang(beard, tip(0.2 + r() * 0.75), r() * 3.14, C * (0.5 + r() * 0.8), C * (0.28 + r() * 0.2), Math.floor(r() * 4), crown);
     if (!whole) continue;
@@ -123,8 +124,8 @@ export function growTree({ seed = 1, h = 32, rb = 1.1, alive = true, boughs = 15
         const f = (k + 0.7) / spots, at = p0.clone().lerp(p1, Math.min(1, f)), side = k === spots - 1 ? 0 : (k % 2 ? 1 : -1) * 0.8;
         const dd = d.clone().applyAxisAngle(UP, side + (r() - 0.5) * 0.5); dd.y += (r() - 0.45) * 0.45; dd.normalize();
         const cell = Math.floor(r() * 4), cu = (cell % 2) / 2, cv = (cell >> 1) / 2, L1 = C * (0.75 + r() * 0.55);
-        card(leaf, at, dd, L1, L1, (r() - 0.5) * 1.3, cu, cv, 0.5, 0.5, crown, 0.1 + r() * 0.14);
-        if (alive) card(leaf, at, dd, L1 * 0.9, L1 * 0.9, 1.57 + (r() - 0.5) * 0.9, 0.5 - cu, cv, 0.5, 0.5, crown, 0.16);
+        card(leaf, at, dd, L1, L1, (r() - 0.5) * 1.3, cu, cv, 0.5, 0.5, crown, 0.1 + r() * 0.14, seg > 12 ? 2 : 1);
+        if (alive) card(leaf, at, dd, L1 * 0.9, L1 * 0.9, 1.57 + (r() - 0.5) * 0.9, 0.5 - cu, cv, 0.5, 0.5, crown, 0.16, seg > 12 ? 2 : 1);
         if (r() < moss * 0.3) hang(beard, at, r() * 3.14, C * (0.4 + r() * 0.9), C * (0.24 + r() * 0.22), Math.floor(r() * 4), crown);
       }
     }
@@ -162,7 +163,7 @@ export function leafMaterial({ size = 1024, through = 0.12, tone = 0xffffff, rou
 /* ------------------------------------------------------------------ the forest */
 
 const NEAR = { seg: 22, steps: 16, boughs: 18, subs: 6, spots: 4 };
-const FAR = { seg: 9, steps: 7, boughs: 11, subs: 3, spots: 2, twigs: false };
+const FAR = { seg: 7, steps: 6, boughs: 11, subs: 3, spots: 2, twigs: false };
 /** The trees there are; each stands in many places, turned and stretched. `far` ones carry fewer, larger cards. */
 const KINDS = {
   oldA: { seed: 11, h: 34, rb: 1.25 }, oldB: { seed: 29, h: 29, rb: 1.0, moss: 0.75 }, oldC: { seed: 53, h: 38, rb: 1.5, moss: 0.35 },
@@ -275,7 +276,7 @@ export class Forest {
       for (const t of trees) {
         if (!up.get(t.g)) continue;
         const d = t.d, far = kind !== 'giant' && d > this.full ? 1 : 0;
-        if (d > CASTS && !sight.sees(t.x, t.y, t.z, t.r)) continue;
+        if (d > (this.cast ? CASTS : 0) && !sight.sees(t.x, t.y, t.z, t.r)) continue;
         for (const mesh of lods[far]) mesh.instanceMatrix.array.set(t.m, n[far] * 16);
         n[far]++;
       }

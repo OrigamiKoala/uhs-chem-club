@@ -35,9 +35,9 @@ export function logGate(w) {
   const { P, K, M, H } = over(w, 'M0', 'M1', 'log-gate'); const { g, d } = P; const zs = along(H, 3, 0.55);
   zs.forEach((z, i) => {
     const y = clear(P, z, 4.5);
-    for (const s of [-1, 1]) { const f = foot(P, s * OUT, z), h = y + 0.25 - f; K.add(g, trunkGeometry(0.3, 0.4, h, { seed: 40 + i * 2 + s, flare: 0.25, flareH: 0.8, cols: 16, rows: 7, depth: 0.1 }), M.barkV, [s * OUT, f + h / 2, z]); P.stop(s * OUT, z, 0.5); const br = [[s * (OUT - 0.1), y - 1.45, z], [s * (OUT - 0.75), y - 0.75, z], [s * (OUT - 1.55), y - 0.05, z]]; K.add(g, rootGeometry(br, 0.14, 0.12, { seed: i + 3 + s, seg: 9, steps: 6 }), M.barkV, [0, 0, 0]); K.coil(d, [s * OUT, y - 0.3, z], 0.4); }
-    K.add(g, trunkGeometry(0.26, 0.3, 2 * OUT + 1.6, { seed: 60 + i, flare: 0, cols: 14, rows: 9, depth: 0.1, bottom: true }), M.barkV, [0, y + 0.2, z], [0, 0, Math.PI / 2]);
-    K.add(g, trunkGeometry(0.17, 0.2, 1.5, { seed: 70 + i, flare: 0, cols: 11, rows: 4, depth: 0.08 }), M.barkV, [0, y + 1.1, z]);
+    for (const s of [-1, 1]) { const f = foot(P, s * OUT, z), h = y + 0.25 - f; K.add(g, trunkGeometry(0.3, 0.4, h, { seed: 40 + i * 2 + s, flare: 0.25, flareH: 0.8, cols: 22, rows: 7, depth: 0.1 }), M.barkV, [s * OUT, f + h / 2, z]); P.stop(s * OUT, z, 0.5); const br = [[s * (OUT - 0.1), y - 1.45, z], [s * (OUT - 0.75), y - 0.75, z], [s * (OUT - 1.55), y - 0.05, z]]; K.add(g, rootGeometry(br, 0.14, 0.12, { seed: i + 3 + s, seg: 9, steps: 6 }), M.barkV, [0, 0, 0]); K.coil(d, [s * OUT, y - 0.3, z], 0.4); }
+    K.add(g, trunkGeometry(0.26, 0.3, 2 * OUT + 1.6, { seed: 60 + i, flare: 0, cols: 20, rows: 9, depth: 0.1, bottom: true }), M.barkV, [0, y + 0.2, z], [0, 0, Math.PI / 2]);
+    K.add(g, trunkGeometry(0.17, 0.2, 1.5, { seed: 70 + i, flare: 0, cols: 16, rows: 4, depth: 0.08 }), M.barkV, [0, y + 1.1, z]);
   });
   const y = z => clear(P, z, 4.5) + 0.2;
   for (const s of [-1, 1]) K.add(g, rootGeometry(zs.map(z => [s * (OUT + 0.25), y(z) + 0.4, z]).map((p, i) => (i === 0 ? [p[0], p[1], p[2] - 0.7] : i === 2 ? [p[0], p[1], p[2] + 0.7] : p)), 0.19, 0.16, { seed: 80 + s, seg: 10, steps: 10 }), M.barkV, [0, 0, 0]);

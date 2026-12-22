@@ -314,7 +314,7 @@ export function buildFallenTrunk(w) {
   outer.userData.openShell = true;
   // Its butt end, closed; the broken end is a ragged ring of shell with the way in through it.
   k.add(g, furrowCylinder(new THREE.CylinderGeometry(R * 1.06 + 0.8, R * 1.06 + 0.8, 0.9, 120, 1, false, -Math.PI / 2, Math.PI), { seed: 0x503, depth: 0.1, inward: true, fadeFoot: true }), M.barkDarkV, [0, 0, z0 - 0.4], [-Math.PI / 2, 0, 0]);
-  const torn = k.add(g, tornEnd({ r: R * 1.06, thick: 0.8, seed: 0x504 }), M.barkDarkV, [0, 0, z1 - 0.05]);
+  const torn = k.add(g, tornEnd({ r: R * 1.05, thick: 0.8, reach: 2, seed: 0x504 }), M.barkDarkV, [0, 0, z1 - 0.05]);
   torn.userData.openShell = true;
   // What came away when it fell lies to either side of the way in.
   for (const s of [-1, 1]) {

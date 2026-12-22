@@ -34,6 +34,7 @@ import { Sight } from './thornmere/cull.js';
 import { Undergrowth } from './thornmere/undergrowth.js';
 import { Forest, leafNoise, loadLeaves } from './thornmere/trees.js';
 import { LevelMirror, StillMirror } from './gpu/mirror.js';
+import { isWebGPUTier } from './gpu/renderer.js';
 import {
   createTmSkyDome, createTmLights, followTmShadow, createTmEnvironment, tmSkyUniforms, followCamera, TMSKY, LAMPS_UP, loadSky, mistFog
 } from './thornmere/atmosphere.js';
@@ -412,7 +413,9 @@ export class ThornmereWorld {
     // With a renderer the ground is the photographs (ground-look.js), laid by world position; the drawn crust is for the phone and the checks.
     const real = Boolean(this.renderer) && this.t4;
     // The lake mirrors what stands round it: the scene drawn once more from under it, before each frame (stage.js `draw`).
-    if (real) this.mirror = new LevelMirror({ y: TAR_LEVEL, scale: 0.42, every: 2, least: 0.012 });
+    // A phone, or a browser without WebGPU, keeps the ground, sky and trees, but no mirror, no undergrowth, and full trees only close by.
+    const rich = real && isWebGPUTier(this.renderer);
+    if (rich) this.mirror = new LevelMirror({ y: TAR_LEVEL, scale: 0.42, every: 2, least: 0.012 });
     if (real) loadGround(t => queueTextureUploads(this.renderer, [t]), aniso);
     const make = (coloured, scale, look) => {
       const m = real ? new THREE.MeshStandardMaterial({ roughness: 1, metalness: 0 }) : buildMaterial(crust, { repeat: 1, roughness: 1.0 });
@@ -442,7 +445,7 @@ export class ThornmereWorld {
     this.terrainMesh.receiveShadow = this.t4;
     this.scene.add(this.terrainMesh);
     const tar = buildTar(this.ctx);
-    if (real) {
+    if (rich) {
       this.mirror.hide = () => [tar, ...this.unmirrored];
       tar.material = this.own(tarMaterial({ mirror: this.mirror, skin: this.tarSkin }));
       this.scene.userData.beforeDraw = (renderer, camera, step = 0) => { leafNoise.value = 0; this.seen(camera); this.mirror.draw(renderer, this.scene, camera); this.lookInVault(renderer, camera); leafNoise.value = step; };
@@ -479,7 +482,7 @@ export class ThornmereWorld {
   /** The far country: merged once, apart from the pump beams, which nod. */
   initVista() {
     // Every whole tree in Thornmere, near or far, is an instance of one of a few grown ones (trees.js).
-    this.forest = new Forest({ wood: this.M.treeBark, woodFar: this.M.treeBarkFar, own: (...o) => this.own(...o), cast: this.t4, ...(this.t4 ? {} : { full: 0 }), onTexture: this.renderer ? t => queueTextureUploads(this.renderer, [t]) : null });
+    this.forest = new Forest({ wood: this.M.treeBark, woodFar: this.M.treeBarkFar, own: (...o) => this.own(...o), cast: Boolean(this.mirror), ...(this.mirror ? {} : { full: this.t4 && this.renderer ? 35 : 0 }), onTexture: this.renderer ? t => queueTextureUploads(this.renderer, [t]) : null });
     const { group, movers } = buildVista(this.ctx);
     mergeStatic(group, { keep: ['color'] });
     group.userData.noMerge = true;
