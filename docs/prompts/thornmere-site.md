@@ -76,7 +76,10 @@ new idea by cutting practice.
   length, a ring, a second group that distracts, a case where the usual answer fails. Then mix ideas, so the student also has to see which applies.
 - **Teach the big names.** Show the thing, give its name on a lead card, and use the name from then on. Do not talk round it: once taught, it is
   "the enolate", not "the ion with the charge beside the carbonyl".
-- **Draw single molecules, do not name them.** Write "this molecule", "the carbon beside oxygen", "the ring". When molecules are the answers, give drawings:
+- **Draw single molecules, do not name them.** Write "this molecule", "the carbon beside oxygen", "the ring". For a molecule
+  or a group that needs describing, draw it in the sentence: `$\\smiles{CC(=O)C}$`, or `$\\smiles{*C(=O)O*}$` for a piece, with `*` where it joins the
+  rest. Give a big name with its piece the first time: "An **ester** holds $\\smiles{*C(=O)O*}$." Skip it where the glass already shows the thing.
+  When molecules are the answers, give drawings:
   `options: [{ id, mols: { a: 'CCO' } }]`. A section teaches at most one molecule name (listed in `SITE.names`, on a lead card with its drawing) and
   three new terms, big names included, and only what at least three stages will use. Never ask for a molecule's name. Small ions and reagents (hydroxide, bromide) may be
   named once they have been shown. The names in the plan are for you.
@@ -89,7 +92,7 @@ new idea by cutting practice.
   them in `slips`, so the check proves each gets its own reason.
 - **Reward:** 40 words at most. It names what just happened and why. It never brings in a new idea.
 - **Numbers** (a $\mathrm{p}K_\mathrm{a}$, a shift, a wavenumber) carry their source in a comment. If you are not sure of one, look it up.
-- **Formulas** are LaTeX: `$\\ce{CH3Br}$`.
+- **Formulas** of small ions and reagents are LaTeX: `$\\ce{NaOH}$`. Structures are drawings: `$\\smiles{CBr}$`.
 
 ## Known pitfalls
 

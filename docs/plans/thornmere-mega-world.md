@@ -80,8 +80,11 @@ A region is shut until its site opens. The gate across its track says which site
   copy. A practice stage never explains its idea again, so the student has to recall it. It has a lead card only for a fact the new molecule needs.
 - **Big names are taught; single molecules are drawn.** The student learns what chemists call the groups, ions and reactions they will keep
   meeting: enolate, carbocation, ketone, aldol reaction. Section 4 lists them. Each is taught when the thing itself is on the screen, then used
-  from there on, so the word replaces a longer description. For a single molecule, text says "this molecule" or "the carbon beside oxygen". Answers to choose between are drawings
-  (`options: [{ id, mols }]`). A section teaches at most three big names or other new terms, and one molecule name. A molecule's name is taught on a lead card next to its
+  from there on, so the word replaces a longer description. For a single molecule, text says "this molecule" or "the carbon beside oxygen", or draws it in the sentence.
+- **Drawings in the text.** `$\\smiles{CC(=O)C}$` in any text of a site or its practice problems shows a small drawing in the line; the student never
+  sees the SMILES. `*` marks where a piece joins the rest: `$\\smiles{*C(=O)O*}$` is the ester group. Use it for a molecule that is not on the glass, or
+  for a group the text points at, as many and as large as the explanation needs.
+- **Answers and names.** Molecules to choose between are drawings (`options: [{ id, mols }]`). A section teaches at most three big names or other new terms, and one molecule name. A molecule's name is taught on a lead card next to its
   drawing, and only if at least three stages will use it. No stage asks the student to name a molecule.
 - **What must be known first** comes as lead cards before the stage, one at a time, each over a molecule that shows it.
 - **3D Off** draws the same scene through the same camera, so the two modes always show and grade the same thing.

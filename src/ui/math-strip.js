@@ -21,6 +21,7 @@ export function stripMath(str) {
   if (s.indexOf('$') === -1) return s;
   return s.replace(MATH_RE, (_, disp, inl) => {
     let t = (disp ?? inl ?? '').trim();
+    if (t.startsWith('\\smiles{')) return t.includes('*') ? 'this group' : 'this molecule';
     t = t
       .replace(/\\ce\{([^}]*)\}/g, '$1')
       .replace(/\\text\{([^}]*)\}/g, '$1')

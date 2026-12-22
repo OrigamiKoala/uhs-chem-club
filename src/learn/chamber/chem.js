@@ -15,6 +15,8 @@
 
 /** en: Pauling electronegativity. outer: outer electrons. pairs: the most electron pairs it holds. r: covalent radius (angstrom). */
 export const ELEMENTS = Object.freeze({
+  /** Where a piece is cut from its molecule: `*` in SMILES. For drawings in text only; `verify:chamber` keeps it off the glass. */
+  R: { name: 'the rest of the molecule', en: 2.55, outer: 1, pairs: 1, bonds: 1, r: 0.76 },
   H: { name: 'hydrogen', en: 2.20, outer: 1, pairs: 1, bonds: 1, r: 0.31 },
   Li: { name: 'lithium', en: 0.98, outer: 1, pairs: 4, bonds: 1, r: 1.28 },
   B: { name: 'boron', en: 2.04, outer: 3, pairs: 4, bonds: 3, r: 0.84 },
@@ -72,6 +74,7 @@ export function parseSmiles(smiles) {
     else if (c === ')') { if (!stack.length) bad('a bracket closes that never opened'); prev = stack.pop(); i++; }
     else if (c === '.') { prev = -1; order = 0; i++; }
     else if (ORDER[c]) { order = ORDER[c]; i++; }
+    else if (c === '*') { add('R', 0, 0); i++; }
     else if (c === '/' || c === '\\') { dir = c; i++; }
     else if (/\d/.test(c) || c === '%') {
       const key = c === '%' ? smiles.slice(i + 1, i + 3) : c; i += c === '%' ? 3 : 1;

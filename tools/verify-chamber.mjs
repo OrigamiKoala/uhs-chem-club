@@ -14,7 +14,7 @@
  *   5. 3D ON    the model is built for every scene, and each place falls on the same spot of the glass as at 3D Off
  *   6. PLAY     the real chamber is mounted on a small document and every stage is worked with real touches and real key presses
  */
-import { readdirSync, existsSync } from 'node:fs';
+import { readdirSync, existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { installMiniDom, setBox } from './lib/mini-dom.mjs';
 
@@ -31,6 +31,7 @@ const { grade, solutionOf, stepsOf, kindOf } = await import('../src/learn/chambe
 const site = await import('../src/learn/chamber/site.js');
 const { Eye } = await import('../src/learn/chamber/eye.js');
 const { Touch } = await import('../src/learn/chamber/touch.js');
+const { smilesIn, smilesSvg } = await import('../src/ui/molecule-text.js'); const { renderMath, stripMath } = await import('../src/ui/math.js');
 const { practiceFaults, nameFaults, namesIn, moleculeKey } = await import('./lib/site-rules.mjs');
 const { TERMS, QUESTS, BANNED, BIG_NAMES } = await import('../src/learn/glossary/thornmere.js');
 const { getWorld } = await import('../src/learn/curriculum.js');
@@ -59,7 +60,19 @@ const angle = (p, a, b, c) => { const u = sub(at(p, a), at(p, b)); const v = sub
   for (const [arrows, re] of [[[{ from: 'nu.O1:lp', to: 'sub.C1' }], /five|5 electron pairs/], [[{ from: 'nu.O1', to: 'sub.C1' }], /starts at an electron pair/], [[{ from: 'nu.O1:lp', to: 'sub.C1h1' }], /hydrogen with two bonds/]]) { const s = sc.buildScene({ mols: { nu: '[OH-]', sub: 'CBr' }, place: { nu: { atom: 'nu.O1', to: 'sub.C1' } } }); ok(re.test(chem.applyArrows(s.graph, arrows).error || ''), `impossible arrows ${JSON.stringify(arrows)} are allowed or explained wrongly`); }
   { const g = chem.parseSmiles('CC(C)Br'); const f = s => chem.fingerprint(g, { sites: [s] }); ok(f('C1h1') === f('C3h2') && f('C1h1') !== f('C2h1') && f('C1') === f('C3'), 'symmetric places are told apart, or different ones are not'); }
   for (const s of ['c1ccccc1', 'C(', 'C1CC', 'CX', 'C(C)(C)(C)(C)C']) { let threw = false; try { chem.parseSmiles(s); } catch (e) { threw = true; } ok(threw, `"${s}" should be refused`); }
+  { // A drawing bends where the molecule does, and the two forms of a double bond look different.
+    const spots = s => [...sc.buildDrawing({ mols: { m: s } }).place.values()]; const bend = (s, n) => { const q = spots(s).flat(); return angle(q, n - 1, n, n + 1); }; const ends = s => { const q = spots(s); return Math.hypot(q[0][0] - q[3][0], q[0][1] - q[3][1]); };
+    for (const [s, n, want] of [['CC=O', 1, 120], ['CC=CC', 1, 120], ['C[CH+]C', 1, 120], ['CC=CC=C', 3, 120], ['CC#CC', 1, 180], ['C=C=C', 1, 180]]) ok(Math.abs(bend(s, n) - want) < 6, `${s} is drawn with a bend of ${bend(s, n).toFixed(0)} degrees, not ${want}`);
+    ok(ends('C/C=C/C') - ends('C/C=C\\C') > 0.4, 'the two forms of a double bond are drawn alike'); }
   { const d = sc.buildDrawing({ mols: { m: 'C[C@H](O)CC' } }); ok(d.wedges.length === 1, 'a stereocenter is drawn without a wedge'); }
+}
+
+/* ------------------------------------------------------------------ molecules drawn in a line of text */
+{
+  where = 'inline drawing: '; const html = renderMath('Compare $\\smiles{CC(=O)[O-]}$ with $\\smiles{*C(=O)O*}$.'); ok((html.match(/<svg/g) || []).length === 2 && !/smiles|katex/.test(html), 'text prints the SMILES, not a drawing'); ok(stripMath('In $\\smiles{CO}$, which atom?') === 'In this molecule, which atom?', 'a screen reader is given the SMILES');
+  // Every one in the project can be drawn, and none is in text a bench paints on a canvas.
+  const walk = d => readdirSync(d, { withFileTypes: true }).flatMap(e => (e.isDirectory() ? walk(`${d}/${e.name}`) : /\.(js|json)$/.test(e.name) ? [`${d}/${e.name}`] : []));
+  for (const f of walk(`${root}src`)) { if (/src\/ui\/(math|math-strip|molecule-text)\.js$/.test(f)) continue; const t = readFileSync(f, 'utf8'); if (!t.includes('\\smiles{')) continue; const short = f.slice(root.length); ok(/src\/learn\/(sites|chamber|glossary)\/|bank\/unit13/.test(short), `${short} uses \\smiles, which only Thornmere's text and practice can show`); for (const m of t.matchAll(/\\smiles\{([^{}]+)\}/g)) { const s = m[1].replace(/\\\\/g, '\\'); try { const svg = smilesSvg(s); ok(!/NaN|undefined/.test(svg), `${short}: "${s}" draws badly`); } catch (e) { ok(false, `${short}: ${e.message}`); } } }
 }
 
 /* ------------------------------------------------------------------ 3b. the rules catch what they are for */
@@ -118,7 +131,7 @@ function touchable(scene, stage, id) {
   return null;
 }
 function soundScene(scene, name) {
-  const g = scene.graph; for (const f of chem.faultsOf(g)) ok(false, `${name}: ${f}`); if (scene.drawing) { const q = [...scene.place.values()]; for (let a = 0; a < q.length; a++) for (let b = a + 1; b < q.length; b++) ok(Math.hypot(q[a][0] - q[b][0], q[a][1] - q[b][1]) > 0.55, `${name}: two atoms of the drawing sit on each other`); return; }
+  const g = scene.graph; for (const f of chem.faultsOf(g)) ok(false, `${name}: ${f}`); ok(!g.atoms.some(A => A.el === 'R'), `${name}: "*" is for drawings in text; the glass shows whole molecules`); if (scene.drawing) { const q = [...scene.place.values()]; for (let a = 0; a < q.length; a++) for (let b = a + 1; b < q.length; b++) ok(Math.hypot(q[a][0] - q[b][0], q[a][1] - q[b][1]) > 0.55, `${name}: two atoms of the drawing sit on each other`); return; }
   for (const b of g.bonds) { const e = Math.abs(dist(scene.p, b.a, b.b) - shape.bondLength(g.atoms[b.a].el, g.atoms[b.b].el, b.order)); ok(e < 0.2, `${name}: bond ${g.atoms[b.a].id}-${g.atoms[b.b].id} is off by ${e.toFixed(2)} angstrom`); }
   for (let a = 0; a < g.atoms.length; a++) for (let b = a + 1; b < g.atoms.length; b++) if (!chem.bondBetween(g, a, b)) { const near = dist(scene.p, a, b); ok(near > 1.35, `${name}: ${g.atoms[a].id} and ${g.atoms[b].id} are ${near.toFixed(2)} angstrom apart`); }
 }
@@ -151,7 +164,9 @@ for (const { mod, chart, template } of jobs) {
     ok(stage.title && words(stage.title) <= 6, 'title is over 6 words'); ok(words(stage.prompt) <= 25 && words(stage.prompt) > 2, `prompt is ${words(stage.prompt)} words (25 at most)`); ok((stage.hints || []).length === 3, 'needs three hints'); for (const h of stage.hints || []) ok(sentences(h) === 1 && words(h) <= 25, `hint is not one sentence of 25 words at most: "${h}"`);
     ok(stage.reward?.text && words(stage.reward.text) <= 40, `reward is ${words(stage.reward?.text)} words (40 at most)`); if (stage.reward?.math) ok(isMathSpec(stage.reward.math), 'reward.math is not a math explainer');
     for (const c of stage.lead || []) ok(c.text && words(c.text) <= 45, `a lead card is ${words(c.text)} words (45 at most)`);
-    const text = textOf(stage);
+    const text = textOf(stage); ok(!smilesIn(stage.title).length, 'its title holds a drawing');
+    for (const t of text) for (const s of smilesIn(t)) try { smilesSvg(s); } catch (e) { ok(false, `"${s}": ${e.message}`); }
+    { const right = stage.options?.find(o => o.id === stage.answer?.choice)?.mols; const key = right && Object.values(right).map(moleculeKey); if (key) for (const t of [stage.prompt, ...(stage.hints || [])]) ok(!smilesIn(t).some(s => key.includes(moleculeKey(s))), `the answer is drawn in "${t}"`); }
     for (const t of text) { ok(!/!/.test(plain(t)), `has an exclamation mark: "${t}"`); ok(!/[\u2014]/.test(t), `has a long dash: "${t}"`); for (const b of BANNED) if (b.re.test(plain(t)) && !(b.except || []).includes(chart.id)) ok(false, `"${plain(t).match(b.re)[0]}" (${b.why}; use ${b.use}): "${t}"`); }
     if (stage.kind === 'choice') { ok(stage.options?.length >= 2 && stage.options.some(o => o.id === stage.answer.choice), 'its answer is not one of its options'); const right = stage.options.find(o => o.id === stage.answer.choice)?.label?.toLowerCase(); for (const h of stage.hints || []) ok(!right || !h.toLowerCase().includes(right), `a hint says the answer: "${h}"`); }
     if (stage.options) {

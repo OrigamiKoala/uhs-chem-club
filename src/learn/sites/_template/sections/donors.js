@@ -49,7 +49,7 @@ export default {
       prompt: 'In which molecule is one carbon short of electrons?',
       options: [{ id: 'a', mols: { a: 'CCCC' } }, { id: 'b', mols: { b: 'CCCF' } }, { id: 'c', mols: { c: 'CC(C)C' } }],
       answer: { choice: 'b' },
-      misses: [{ when: { choice: 'a' }, msg: 'Every bond in that chain joins carbon to carbon or hydrogen, which pull almost equally.' }, { when: { choice: 'c' }, msg: 'The branch changes the shape. Look for an atom that pulls harder than carbon.' }],
+      misses: [{ when: { choice: 'a' }, msg: 'Every bond in that chain joins carbon to carbon or hydrogen, which pull almost equally.' }, { when: { choice: 'c' }, msg: 'The $\\smiles{*C}$ branch changes the shape only. Look for an atom that pulls harder than carbon.' }],
       hints: ['Look for an atom that is not carbon.', 'Compare how hard the two atoms of each bond pull.', 'A carbon loses electrons only to an atom that pulls harder.'],
       reward: { text: 'Fluorine pulls the shared pair towards itself, so the carbon it is joined to is short of electrons.' },
       slips: [{ payload: { choice: 'a' } }, { payload: { choice: 'c' } }]

@@ -6,6 +6,8 @@
  * rendered equations and chemical formulas inherit the exact font, size, color,
  * and background of the surrounding Avalon UI.
  *
+ * `$\\smiles{...}$` is a molecule or a piece of one, drawn in the line (`molecule-text.js`).
+ *
  * Pure JS (no CSS imports) so Node verifiers (`verify:learn`, `verify:table`)
  * can import it directly without a bundler.
  */
@@ -13,6 +15,7 @@
 import katex from 'katex';
 import 'katex/contrib/mhchem';
 import { esc } from './layout.js';
+import { SMILES_TEX, smilesSvg } from './molecule-text.js';
 
 const SUP_MAP = {
   '⁰': '0', '¹': '1', '²': '2', '³': '3', '⁴': '4',
@@ -171,8 +174,8 @@ export function renderLatexRaw(tex, displayMode = false) {
   if (hit !== undefined) return hit;
   let html;
   try {
-    const src = displayMode ? tex : expandBreakableCe(tex);
-    html = katex.renderToString(src, displayMode ? KATEX_OPTS_DISPLAY : KATEX_OPTS_INLINE);
+    const drawn = SMILES_TEX.exec(tex); const src = displayMode ? tex : expandBreakableCe(tex);
+    html = drawn ? smilesSvg(drawn[1].trim()) : katex.renderToString(src, displayMode ? KATEX_OPTS_DISPLAY : KATEX_OPTS_INLINE);
   } catch {
     html = escPlain(tex);
   }

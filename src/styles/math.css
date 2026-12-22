@@ -102,3 +102,19 @@
 .lq-pick .katex {
   vertical-align: baseline;
 }
+
+/* A molecule drawn in a line of text (`src/ui/molecule-text.js`): sized in em, in the ink of the words round it. */
+.mol-inline {
+  display: inline-block;
+  vertical-align: middle;
+  margin: 0.1em 0.15em;
+  max-width: 100%;
+  height: auto; /* from the viewBox, so a wide drawing shrinks whole on a phone */
+  overflow: visible;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 0.09;
+  stroke-linecap: round;
+}
+.mol-inline .mol-solid { fill: currentColor; stroke: none; }
+.mol-inline text { fill: currentColor; stroke: none; font-family: var(--font-main), sans-serif; font-weight: 700; text-anchor: middle; }

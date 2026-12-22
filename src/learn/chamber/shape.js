@@ -61,7 +61,8 @@ function springsOf(g, { planar = false, hold = null } = {}) {
   const near = new Set(); const key = (a, b) => (a < b ? a * N + b : b * N + a);
   const len = (a, b) => (planar ? 1 : bondLength(g.atoms[a].el, g.atoms[b].el, bondBetween(g, a, b)?.order || 1));
   const rings = ringsOf(g);
-  const sn = g.atoms.map((_, n) => stericNumber(g, n));
+  // A skeletal drawing has lost its hydrogens, so each atom carries the count it had with them (`flat`).
+  const sn = g.atoms.map((A, n) => A.full ?? stericNumber(g, n));
   for (const b of g.bonds) { pull.push([b.a, b.b, len(b.a, b.b), 60]); near.add(key(b.a, b.b)); }
   for (let n = 0; n < N; n++) {
     const nb = neighbours(g, n);
