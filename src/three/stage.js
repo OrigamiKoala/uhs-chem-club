@@ -987,6 +987,13 @@ class Stage {
       }).catch(() => {}));
     }
     if (world?.scene && r?.compileAsync) {
+      // Part of a world built while the player walks it (Thornmere's regions) asks for its shaders and textures here before it is drawn;
+      // `arriving` when the player is about to stand in it, and then the loading plate waits for them.
+      world.warmPart = (root, arriving) => {
+        const done = warmCompile(r, world.scene, this.camera, root, { hidden: true, slice: 8, priority: arriving }).then(() => uploadTextures(r, root)).catch(() => {});
+        if (arriving) holdLoading(done);
+        return done;
+      };
       // When the loading plate is up, it stays up until the programs are linked,
       // so the first frame on the ground does not stall waiting for them. Every object, not only what the
       // ship's camera happens to face, a slice at a time (gpu/renderer.js warmCompile).
@@ -1082,11 +1089,26 @@ class Stage {
       this.fpsControls.setMode(
         "world",
         (x, z) => world.getTerrainHeight(x, z),
-        learn ? { minX: -100, maxX: 100, minZ: -100, maxZ: 100 } : { minX: -85, maxX: 85, minZ: -85, maxZ: 85 },
+        learn ? this.boundsOf(world) : { minX: -85, maxX: 85, minZ: -85, maxZ: 85 },
         this.worldColliders(world)
       );
-      this.fpsControls?.setWalkGrid(this.walkGridFor(world));
+      this.takeGround(world);
     }
+  }
+
+  /** How far a Learn world may be walked: 100 m each way, unless the world says otherwise. */
+  boundsOf(world) {
+    return world?.bounds || { minX: -100, maxX: 100, minZ: -100, maxZ: 100 };
+  }
+
+  /** What a world adds to the walk after `setMode`: its drawn solids, its own answer to where a body may not be, and its vehicle. */
+  takeGround(world) {
+    const c = this.fpsControls;
+    if (!c) return;
+    c.setWalkGrid(this.walkGridFor(world));
+    c.offLimits = world?.offLimits || null;
+    c.vehicle = world?.vehicle || null;
+    if (c.vehicle) c.vehicle.controls = c;
   }
 
   /**
@@ -1330,6 +1352,9 @@ class Stage {
       return this.activeQuestViewer.aimedInteraction?.(origin, dir, this._deployedWorld) || null;
     }
 
+    const ride = this.mode === "world" ? this.activeWorld?.vehicle : null;
+    if (ride?.riding) return { prompt: ride.prompt, act: () => ride.dismount() };
+
     const shipTarget = this.mode === "world" ? this.voyage?.parkedAimTarget(this.activeWorld) : null;
     if (shipTarget) {
       const hit = pickAimTarget(origin, dir, [shipTarget]);
@@ -1343,8 +1368,10 @@ class Stage {
 
     if (this.mode === "world" && this.isLearnWorld(this.activeWorld)) {
       const crew = this.activeWorld.crew;
-      const targets = crew ? [...learnWorldAimTargets(this.activeWorld, origin.y), ...crew.aimTargets(origin)] : learnWorldAimTargets(this.activeWorld, origin.y);
+      const own = this.activeWorld.aimTargets?.() || [];
+      const targets = [...learnWorldAimTargets(this.activeWorld, origin.y), ...own, ...(crew ? crew.aimTargets(origin) : [])];
       const hit = pickAimTarget(origin, dir, targets);
+      if (hit?.kind === "note") return { prompt: hit.prompt, act: hit.act };
       if (crew && (hit?.kind === "npc" || hit?.kind === "npc-lead")) return crew.interaction(hit);
       if (hit?.kind === "site") {
         const site = hit.site;
@@ -1442,6 +1469,9 @@ class Stage {
     if (world.scene?.name) this.voyage?.ensureParkedOnWorld(world.scene.name, world);
 
     world.scene.add(this.camera);
+    // A world built in parts as it is walked has the part a bench stands in ready before the player is stood at it.
+    const wanted = focusSiteId ? world.data.sites.find(s => s.id === focusSiteId) : null;
+    world.settle?.(playerPos?.[0] ?? wanted?.pos[0] ?? world.data.spawn?.pos?.[0] ?? 0, playerPos?.[2] ?? wanted?.pos[2] ?? world.data.spawn?.pos?.[2] ?? 0);
 
     if (this._arrivalHold === world && !focusSiteId && !playerPos) {
       // Walked here down the Avalon's ramp: they are already standing on it.
@@ -1449,10 +1479,10 @@ class Stage {
       this.fpsControls?.setMode(
         "world",
         (x, z) => world.getTerrainHeight(x, z),
-        { minX: -100, maxX: 100, minZ: -100, maxZ: 100 },
+        this.boundsOf(world),
         this.worldColliders(world)
       );
-      this.fpsControls?.setWalkGrid(this.walkGridFor(world));
+      this.takeGround(world);
       return;
     }
     this._arrivalHold = null;
@@ -1510,10 +1540,10 @@ class Stage {
       this.fpsControls.setMode(
         "world",
         (x, z) => world.getTerrainHeight(x, z),
-        { minX: -100, maxX: 100, minZ: -100, maxZ: 100 },
+        this.boundsOf(world),
         this.worldColliders(world)
       );
-      this.fpsControls?.setWalkGrid(this.walkGridFor(world));
+      this.takeGround(world);
     }
   }
 
@@ -1607,6 +1637,11 @@ class Stage {
   /** Light a Thornmere site's indicator when its quest is finished. */
   setThornmereSiteComplete(questId, complete) {
     if (this.thornmereWorld) this.thornmereWorld.setSiteComplete(questId, complete);
+  }
+
+  /** Which of Thornmere's gates are up, and what the shut ones say. */
+  setThornmereGates(state) {
+    if (this.thornmereWorld) this.thornmereWorld.setGates(state);
   }
 
   /** Light a Cinder Halo site's indicator when its quest is finished. */

@@ -10,6 +10,10 @@
  *   5  the shape the site must hold (`docs/plans/thornmere-world.md` section 6.8): bench ground spans 3 m or more, at least two thirds
  *      of the benches housed, no bench on another world's coordinates, not one circle, not two columns, at most two plates in view from
  *      the spawn, one floor, every room at least 11.2 by 11 m with 4.4 m over the plate, every room covered and lit by its own lamps
+ *   6  the country round it (`tools/lib/thornmere/country-checks.mjs`): tracks, gates, regions that come and go, the ATV driven
+ *
+ * The parts take a while and need nothing from each other, so each can be run alone and the suite runs them side by side:
+ *   node tools/verify-thornmere.mjs [swamp|tracks|region|drive|cost]     (no name: all of them, one after another)
  */
 
 import { readFileSync, existsSync } from 'node:fs';
@@ -23,6 +27,8 @@ const THREE = await import('three');
 const PLAN = await import('../src/three/thornmere/site-plan.js');
 const { ThornmereWorld } = await import('../src/three/thornmere.js');
 const { findOverlaps } = await import('./lib/overlap.mjs');
+const MAP = await import('../src/three/thornmere/map-plan.js');
+const { runCountryChecks } = await import('./lib/thornmere/country-checks.mjs');
 const SHAPE = await import('./lib/thornmere/shape-checks.mjs');
 const { covered } = await import('../src/three/thornmere/cover.js');
 const { BOSS_ARENA_SPOTS } = await import('../src/learn/engine/boss-arena.js');
@@ -31,7 +37,9 @@ const { UNIT_13 } = await import('../src/learn/worlds/unit13-organic.js');
 const { parseKey, sectionsOf } = await import('../src/learn/chamber/stations.js');
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const worldData = JSON.parse(readFileSync(join(root, 'src/three/world-data/thornmere.json'), 'utf8'));
+const wholeData = JSON.parse(readFileSync(join(root, 'src/three/world-data/thornmere.json'), 'utf8'));
+/** The swamp's own stations; the regions' stand only while their region does (section 6). */
+const worldData = { ...wholeData, sites: wholeData.sites.filter(s => !s.region) };
 
 let failures = 0;
 const ok = msg => console.log(`  ok   ${msg}`);
@@ -39,6 +47,8 @@ const fail = msg => { failures++; console.log(`  FAIL ${msg}`); };
 const check = (cond, okMsg, failMsg) => (cond ? ok(okMsg) : fail(failMsg || okMsg));
 const dist = (a, b) => Math.hypot(a[0] - b[0], a[2] - b[2]);
 
+const only = process.argv[2] || null;
+if (!only || only === 'swamp') {
 /* ------------------------------------------------------------ 1. planners */
 console.log('Thornmere — planners\n');
 runThornDataChecks({ ok, fail });
@@ -47,8 +57,8 @@ runThornDataChecks({ ok, fail });
 console.log(`\nThornmere — the site as declared\n`);
 {
   const clashes = [];
-  for (const s of worldData.sites) {
-    const plan = PLAN.HOST_PLAN[s.id];
+  for (const s of wholeData.sites) {
+    const plan = PLAN.HOST_PLAN[s.id] || MAP.REGION_HOSTS[s.id];
     if (!plan || plan.structure !== s.structure || plan.questId !== s.questId || plan.label !== s.label) { clashes.push(`${s.id}: does not match the plan`); continue; }
     if (Math.hypot(s.pos[0] - plan.pos[0], s.pos[2] - plan.pos[1]) > 0.02) clashes.push(`${s.id}: stands off its planned place (re-run tools/gen-thornmere-layout.mjs)`);
     if (Boolean(s.built) !== existsSync(join(root, 'src/learn/sites', s.questId.split('@')[0], 'index.js'))) clashes.push(`${s.id}: built is ${s.built} but the site's module ${s.built ? 'is missing' : 'exists'} (re-run tools/gen-thornmere-layout.mjs)`);
@@ -56,7 +66,7 @@ console.log(`\nThornmere — the site as declared\n`);
     const chart = UNIT_13.quests.find(q => q.id === questId);
     if (!chart || station === null || !sectionsOf(chart).some(x => x.station === station)) clashes.push(`${s.id}: ${s.questId} is not a station on the chart`);
   }
-  check(clashes.length === 0, `all ${worldData.sites.length} sites match the plan and say truly whether their bench is built`, clashes.join('; '));
+  check(clashes.length === 0, `all ${wholeData.sites.length} sites match the plan and say truly whether their bench is built`, clashes.join('; '));
   const L = worldData.landmarks; const hit = [];
   for (let i = 0; i < L.length; i++) for (let j = i + 1; j < L.length; j++) if (dist(L[i].pos, L[j].pos) < (L[i].radius || 1) + (L[j].radius || 1)) hit.push(`${L[i].asset} and ${L[j].asset}`);
   check(hit.length === 0, `${L.length} landmarks, every footprint disjoint`, `landmark overlaps: ${hit.join('; ')}`);
@@ -82,17 +92,17 @@ console.log('\nThornmere — the world built in Node\n');
   const built = new Set(w.landmarkNodes.map(n => n.lm.asset));
   const declared = new Set(worldData.landmarks.map(l => l.asset));
   check([...declared].every(a => built.has(a)), `every declared landmark kind is built (${[...declared].join(', ')})`, `declared but not built: ${[...declared].filter(a => !built.has(a)).join(', ')}`);
-  w.terrainMesh.geometry.computeBoundingBox();
-  const tb = w.terrainMesh.geometry.boundingBox;
-  check(Math.min(-tb.min.x, tb.max.x, -tb.min.z, tb.max.z) > 800, 'the ground runs to the horizon on every side');
+  const tar = new THREE.Box3().setFromObject(w.scene.getObjectByName('tar'));
+  check(Math.min(-tar.min.x, tar.max.x, -tar.min.z, tar.max.z) > 800, 'the tar runs to the horizon on every side');
   // The mesh is the height field: sample it at its own vertices.
   {
     const pos = w.terrainMesh.geometry.attributes.position; let worst = 0;
-    for (let i = 0; i < pos.count; i += 97) worst = Math.max(worst, Math.abs(pos.getY(i) - w.getTerrainHeight(pos.getX(i), pos.getZ(i))));
+    for (let i = 0; i < pos.count; i += 97) worst = Math.max(worst, Math.abs(pos.getY(i) - w.field.land(pos.getX(i), pos.getZ(i))));
     check(worst < 1e-4, 'the drawn ground is the one height field the walk stands on', `the drawn ground is off the height field by ${worst.toFixed(3)} m`);
   }
   {
-    const hits = findOverlaps(w.scene, { tolerance: 0.06, label: owner => owner.name || `${owner.type}#${owner.id}` });
+    // A gate's pole hangs on its posts and turns with them: it is measured square to them, in section 6.
+    const hits = findOverlaps(w.scene, { tolerance: 0.06, label: owner => owner.name || `${owner.type}#${owner.id}`, skip: o => /-pole$/.test(o.name) });
     const pairs = new Map();
     for (const h of hits) { const k = [h.a, h.b].sort().join(' <-> '); if (!pairs.has(k) || pairs.get(k).depth < h.depth) pairs.set(k, h); }
     check(pairs.size === 0, `no two bodies share space — ${meshes} meshes measured`,
@@ -140,11 +150,15 @@ console.log('\nThornmere — the world built in Node\n');
   }
   check(hostErrors === 0, `all ${worldData.sites.length} hosts have anchors and toggle cleanly`);
 
-  // The walk: flood fill on a half-metre grid from the spawn, with the player's radius.
+  // The walk: flood fill on a half-metre grid from the spawn, with the player's radius, over the whole map with every gate shut.
   const R = 0.25;
-  const blocked = (x, z) => w.colliders.some(c => (c.radius !== undefined ? Math.hypot(x - c.x, z - c.z) < c.radius + R : x > c.minX - R && x < c.maxX + R && z > c.minZ - R && z < c.maxZ + R));
-  const STEP = 0.5; const N = Math.round((2 * PLAN.BOUND) / STEP);
-  const at = i => -PLAN.BOUND + i * STEP; const ix = v => Math.round((v + PLAN.BOUND) / STEP);
+  const discs = new Map();
+  for (const c of w.colliders) for (let i = Math.floor((c.x - c.radius - R) / 4); i <= Math.floor((c.x + c.radius + R) / 4); i++) for (let j = Math.floor((c.z - c.radius - R) / 4); j <= Math.floor((c.z + c.radius + R) / 4); j++) { const k = `${i},${j}`; if (!discs.has(k)) discs.set(k, []); discs.get(k).push(c); }
+  check(w.colliders.every(c => c.radius !== undefined), 'every collider of the swamp is a disc');
+  const blocked = (x, z) => (discs.get(`${Math.floor(x / 4)},${Math.floor(z / 4)}`) || []).some(c => Math.hypot(x - c.x, z - c.z) < c.radius + R) || w.offLimits(x, z, R);
+  const B = MAP.MAP_BOUND;
+  const STEP = 0.5; const N = Math.round((2 * B) / STEP);
+  const at = i => -B + i * STEP; const ix = v => Math.round((v + B) / STEP);
   const seen = new Uint8Array((N + 1) * (N + 1));
   const sp = worldData.spawn?.pos;
   check(Array.isArray(sp) && sp.length === 3 && Array.isArray(worldData.spawn?.lookAt) && worldData.spawn.lookAt.length === 3, 'spawn has { pos, lookAt } for stage.enterLearnWorld', `bad spawn: ${JSON.stringify(worldData.spawn)}`);
@@ -176,7 +190,7 @@ console.log('\nThornmere — the world built in Node\n');
   {
     const off = [];
     for (const s of worldData.sites) {
-      const pts = s.route;
+      const pts = PLAN.routeTo(s.id);
       for (let k = 0; k < pts.length - 1; k++) {
         const [ax, az] = pts[k]; const [bx, bz] = pts[k + 1];
         const n = Math.ceil(Math.hypot(bx - ax, bz - az) / 1.0);
@@ -188,27 +202,28 @@ console.log('\nThornmere — the world built in Node\n');
 
   /* ---------------------------------------------------------- 5. the shape */
   console.log('\nThornmere — the shape the site holds\n');
-  const span = SHAPE.benchGroundSpan(w);
+  const sw = Object.create(w, { data: { value: { ...w.data, sites: worldData.sites } } });
+  const span = SHAPE.benchGroundSpan(sw);
   check(span.span >= 3, `bench ground spans ${span.span.toFixed(2)} m (${span.lo.toFixed(2)} to ${span.hi.toFixed(2)})`, `bench ground spans only ${span.span.toFixed(2)} m`);
-  const H = SHAPE.housing(THREE, w);
+  const H = SHAPE.housing(THREE, sw);
   const housed = H.filter(h => h.housed).length;
   check(housed * 3 >= H.length * 2, `${housed} of ${H.length} benches are housed (${H.map(h => `${h.roof ? 'R' : '-'}${h.closed}`).join(' ')})`, `only ${housed} of ${H.length} benches are housed`);
   check(H.every(h => h.closed >= 3), 'every bench stands in a working that closes at least three directions');
-  check(!SHAPE.onOneCircle(w), 'the benches are not on one circle', 'the benches stand on one circle');
-  check(!SHAPE.inTwoColumns(w), 'the benches are not in two columns', 'the benches stand in two columns');
-  const clones = SHAPE.clonedCoordinates(w);
+  check(!SHAPE.onOneCircle(sw), 'the benches are not on one circle', 'the benches stand on one circle');
+  check(!SHAPE.inTwoColumns(sw), 'the benches are not in two columns', 'the benches stand in two columns');
+  const clones = SHAPE.clonedCoordinates(sw);
   check(clones.length === 0, 'no bench stands on another world\'s coordinates', `benches on another world's coordinates: ${clones.join(', ')}`);
-  const inView = SHAPE.platesInView(THREE, w);
+  const inView = SHAPE.platesInView(THREE, sw);
   check(inView.length <= 2, `${inView.length} plate(s) in view from the spawn${inView.length ? ` (${inView.join(', ')})` : ''}`, `${inView.length} plates are in view from the spawn`);
   {
     // One floor: nothing lower than 2 m over any ground a player can reach, apart from the benches themselves and machines' own parts
     // that the colliders already keep the player out from under.
-    const low = SHAPE.lowOverhead(THREE, w, cells.filter((_, k) => k % 3 === 0), { low: 2.0 });
+    const low = SHAPE.lowOverhead(THREE, sw, cells.filter(([x, z], k) => k % 3 === 0 && Math.abs(x) < 95 && Math.abs(z) < 95), { low: 2.0 });
     check(low.length === 0, 'one floor: nothing hangs lower than 2 m over ground a player can reach', `${low.length} reachable places lie under a body lower than 2 m, first at (${low[0]?.join(', ')})`);
   }
   {
     // A room's size, measured from inside: across the plate, front to back, and over the plate's front edge.
-    const bodies = SHAPE.bodiesOf(w).filter(o => { for (let n = o; n; n = n.parent) if (n.userData?.phys === 'ground' || n.userData?.phys === 'ambient') return false; return true; });
+    const bodies = SHAPE.bodiesOf(sw).filter(o => { for (let n = o; n; n = n.parent) if (n.userData?.phys === 'ground' || n.userData?.phys === 'ambient') return false; return true; });
     const ray = new THREE.Raycaster();
     const small = []; const unlit = []; const uncovered = [];
     for (const s of worldData.sites) {
@@ -244,6 +259,10 @@ console.log('\nThornmere — the world built in Node\n');
   }
   w.dispose();
 }
+
+}
+
+await runCountryChecks({ THREE, World: ThornmereWorld, data: wholeData, check, SHAPE, only });
 
 console.log(failures === 0 ? '\nALL THORNMERE CHECKS PASSED' : `\n${failures} FAILURE(S)`);
 process.exit(failures === 0 ? 0 : 1);

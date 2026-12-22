@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /**
  * gen-thornmere-layout.mjs — Lays out Thornmere's mounds and writes `src/three/world-data/thornmere.json` from the one plan in
- * `src/three/thornmere/site-plan.js`. Deterministic: there is nothing random in it.
+ * `src/three/thornmere/site-plan.js`, with the stations of the regions round them (`map-plan.js`). Deterministic: there is nothing random in it.
+ * A region's station carries `region`, the site it belongs to; its bench stands only while the region is built.
  *
  * Run: node tools/gen-thornmere-layout.mjs
  */
@@ -9,14 +10,15 @@
 import { writeFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
-import { HOST_PLAN, MOUNDS, RIDGES, ROOM, APPROACH, SPAWN, PAD, ARENA, EDGE_IN, hostToWorld, height, walkable, routeTo } from '../src/three/thornmere/site-plan.js';
+import { HOST_PLAN, MOUNDS, RIDGES, ROOM, APPROACH, SPAWN, PAD, ARENA, EDGE_IN, hostToWorld, height, walkable } from '../src/three/thornmere/site-plan.js';
+import { REGION_HOSTS, trackAt, TRACK_HALF } from '../src/three/thornmere/map-plan.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const round = n => Math.round(n * 100) / 100;
 /** A station is built once its site has a module (`s1-basics@3` -> src/learn/sites/s1-basics). */
 const siteExists = key => existsSync(join(root, 'src/learn/sites', key.split('@')[0], 'index.js'));
 
-const sites = Object.entries(HOST_PLAN).map(([id, plan]) => {
+const sites = Object.entries({ ...HOST_PLAN, ...REGION_HOSTS }).map(([id, plan]) => {
   const ap = hostToWorld(plan, 0, APPROACH);
   const exitLook = hostToWorld(plan, 0, APPROACH + 12);
   return {
@@ -29,16 +31,17 @@ const sites = Object.entries(HOST_PLAN).map(([id, plan]) => {
     exitLookAt: [round(exitLook[0]), 1.6, round(exitLook[1])],
     label: plan.label,
     structure: plan.structure,
-    mound: plan.mound,
+    ...(plan.region ? { region: plan.region } : { mound: plan.mound }),
     built: siteExists(plan.questId),
-    route: routeTo(id).map(p => p.map(round)),
-    flat: { x: plan.centre[0], z: plan.centre[1], r: MOUNDS[plan.mound].r - EDGE_IN }
+    flat: { x: round(plan.centre[0]), z: round(plan.centre[1]), r: plan.region ? 10 : MOUNDS[plan.mound].r - EDGE_IN }
   };
 });
 
 const landmarks = [];
 const lamp = (x, z) => {
   if (!walkable(x, z)) throw new Error(`a lamp post at ${x}, ${z} stands in the tar`);
+  // The tracks start on the pad's own mound; nothing stands within a metre and a half of one.
+  const t = trackAt(x, z); if (t && t.d < TRACK_HALF + 1.5) throw new Error(`a lamp post at ${x}, ${z} stands ${t.d.toFixed(1)} m from the middle of a track`);
   landmarks.push({ asset: 'lamp-post', pos: [round(x), 0, round(z)], rotY: 0, radius: 0.6 });
 };
 landmarks.push({ asset: 'landing-pad', pos: [PAD[0], 0, PAD[1]], rotY: 0, radius: 10 });

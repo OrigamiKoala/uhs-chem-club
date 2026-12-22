@@ -11,7 +11,7 @@
  * leave the live one: `live casters` / `live k tris` are what the live shadow map still re-draws, `static casters`
  * what was drawn once. `lightmap KB` is the world's ground.png, `probes KB` its probes.png (the scenery's probe grid). `--no-bake` reports every caster as live.
  *
- *   node tools/perf-worlds.mjs [world ...] [-v] [--props]
+ *   node tools/perf-worlds.mjs [world ...] [-v] [--props] [--at=x,z]   (`--at`: where the player stands, on a world built in parts)
  */
 import { installDomShim } from './lib/dom-shim.mjs';
 installDomShim({ tier: 'T4' });
@@ -58,6 +58,13 @@ for (const [name, [path, cls]] of Object.entries(WORLDS)) {
     const was = count();
     consolidateStatic(scene);
     if (count() !== was) throw new Error(`${name}: consolidateStatic changed the triangle count (${was} -> ${count()})`);
+  }
+  // A world that leaves out what is far off (`country.thin`) is measured from where a player stands: `--at x,z`, or its spawn.
+  // A region that is built when neared is built first.
+  if (world.country) {
+    const [x, z] = (process.argv.find(a => /^--at=/.test(a))?.slice(5).split(',').map(Number)) || [world.data.spawn.pos[0], world.data.spawn.pos[2]];
+    world.country.settle(x, z);
+    world.country.thin(new THREE.Vector3(x, 5, z));
   }
   scene.updateMatrixWorld(true);
 

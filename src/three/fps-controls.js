@@ -120,6 +120,10 @@ export class FpsControls {
     this.radialColliders = []; // [{ x, z, radius }]
     // What the drawn scene puts at body height (`walk-grid.js`): everything solid that nobody listed.
     this.walkGrid = null;
+    // A world may answer for itself where a body may not be (`offLimits(x, z, r)`), and may have a vehicle: an object with `riding`,
+    // `drive(dt, controls)` and `turnLook(yaw, pitch)`. While it is ridden it has the frame and the look in place of the walk.
+    this.offLimits = null;
+    this.vehicle = null;
     this.onInteract = null; // Callback for [E] / click on interactive target
     // [X] is owned by stage.js's window-level keydown handler. A second handler
     // here toggled the holograms twice per press — open and shut in one frame,
@@ -151,6 +155,11 @@ export class FpsControls {
       el.style.bottom = "80px";
       el.style.left = "50%";
       el.style.transform = "translateX(-50%)";
+      // As wide as its line, up to the screen: without this a long one wraps at half of it.
+      el.style.width = "max-content";
+      el.style.maxWidth = "min(92vw, 44rem)";
+      el.style.boxSizing = "border-box";
+      el.style.textAlign = "center";
       el.style.padding = "6px 14px";
       el.style.background = "rgba(18, 20, 24, 0.88)";
       el.style.border = "1px solid #d99423";
@@ -308,6 +317,7 @@ export class FpsControls {
 
   /** Turn by yaw/pitch in radians, clamped so the horizon never inverts. */
   rotate(yaw, pitch) {
+    if (this.vehicle?.riding) { this.vehicle.turnLook(yaw, pitch); return; }
     this.euler.setFromQuaternion(this.camera.quaternion);
 
     this.euler.y -= yaw;
@@ -374,7 +384,7 @@ export class FpsControls {
 
   /** Jump, from the Space key or the touch layer's JUMP key. */
   requestJump() {
-    if (!this.enabled || !this.isGrounded) return;
+    if (!this.enabled || !this.isGrounded || this.vehicle?.riding) return;
     this.verticalVelocity = this.jumpSpeed;
     this.isGrounded = false;
   }
@@ -503,6 +513,8 @@ export class FpsControls {
     this.mode = mode;
     // The last place's drawn solids are not this one's; the stage hands over the new map after this call.
     this.walkGrid = null;
+    this.offLimits = null;
+    this.vehicle = null;
     this.terrainHeightFn = terrainFn;
     this.ceilingHeightFn = ceilingFn;
     this.boundaryBounds = bounds;
@@ -531,7 +543,7 @@ export class FpsControls {
       const dx = x - c.x, dz = z - c.z, m = c.radius + r;
       if (dx * dx + dz * dz < m * m) return true;
     }
-    return false;
+    return Boolean(this.offLimits?.(x, z, r));
   }
 
   resolveBoxCollisions(pos) {
@@ -616,6 +628,12 @@ export class FpsControls {
 
     const dt = Math.min(delta, 0.1);
     this.totalTime += dt;
+
+    if (this.vehicle?.riding) {
+      this.trauma = Math.max(0, this.trauma - dt * 1.6);
+      this.vehicle.drive(dt, this);
+      return;
+    }
 
     // Sync basePosition and orientation with camera if teleported or uninitialized
     if (!this.hasBasePosition || (!this.holdBase && this.camera.position.distanceTo(this.basePosition) > 1.2)) {

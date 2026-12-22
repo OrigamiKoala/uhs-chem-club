@@ -266,8 +266,8 @@ export function buildWalkGrid(scene, ground, bounds, { cell = 0.1, skip = null, 
     return !(box.max.y < gMin + FLUSH - slack || box.min.y > gMax + hi + slack);
   };
 
-  // Work items: one per mesh instance, so a slice boundary never splits a triangle.
-  let mi = 0, inst = 0, current = null, onlyFloor = false;
+  // Work items: one per mesh instance, picked up again at triangle `from` when a slice ends inside a large one.
+  let mi = 0, inst = 0, from = 0, current = null, onlyFloor = false;
   const work = deadline => {
     while (mi < meshes.length) {
       const o = meshes[mi];
@@ -275,18 +275,19 @@ export function buildWalkGrid(scene, ground, bounds, { cell = 0.1, skip = null, 
       if (inst >= count) { mi++; inst = 0; continue; }
       m.copy(o.matrixWorld);
       if (o.isInstancedMesh) { o.getMatrixAt(inst, im); m.multiply(im); }
-      inst++;
       current = o;
       onlyFloor = o === terrain;
-      if (!meshNear(o, m)) continue;
+      if (from === 0 && !meshNear(o, m)) { inst++; continue; }
       const pos = o.geometry.attributes.position, idx = o.geometry.index;
       const n = idx ? idx.count : pos.count;
-      for (let t = 0; t + 2 < n; t += 3) {
+      for (let t = from; t + 2 < n; t += 3) {
+        if (t > from && t % 768 === 0 && performance.now() > deadline) { from = t; return false; }
         a.fromBufferAttribute(pos, idx ? idx.getX(t) : t).applyMatrix4(m);
         b.fromBufferAttribute(pos, idx ? idx.getX(t + 1) : t + 1).applyMatrix4(m);
         c.fromBufferAttribute(pos, idx ? idx.getX(t + 2) : t + 2).applyMatrix4(m);
         triangle(a.x, a.y, a.z, b.x, b.y, b.z, c.x, c.y, c.z);
       }
+      inst++; from = 0;
       if (performance.now() > deadline) return false;
     }
     return true;

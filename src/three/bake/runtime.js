@@ -22,6 +22,12 @@
  *      It is data, read at every tier (no shadow map needed). Benches and crew read it too, so they sit in the same
  *      light as the scenery round them; they are never baked INTO it.
  *
+ *   5. A SECOND PAGE, for a world whose far parts are built as the player nears them (`world.country`, Thornmere). The
+ *      world's own bake covers its square; the part being visited has a bake of its own over its own square
+ *      (`public/lightmaps/<world>-<part>/`), and every fragment reads whichever square it lies deeper in, blending over
+ *      8 m where they meet. `bake.page` brings a part's page in and out, `bake.laid`/`dropped` give the near sun map its
+ *      casters. A world without parts compiles without any of it.
+ *
  * Nothing here runs without a renderer (the Node checks), and nothing fails dark: until the lightmap has loaded,
  * or if it never does, the ground reads a neutral texel (fully lit, full sky, no bounce), which is the live
  * lighting it had before; the probe grid reads 1 (the live light unchanged) until it has loaded, and outside its
@@ -131,6 +137,27 @@ export function installBake(world, renderer, key, { mapSize = 2048, check = fals
     tiltCap: uniform(-1).setGroup(renderGroup) // under 0: no cap, unless the manifest names one (probes.js, PROBE_TILT_CAP)
   };
   const probeTexture = texture(neutralTexture([128, 128, 128, 255]));
+  // The second page: its square, how far it is brought in (0..1), and the same readings as the first.
+  const paged = Boolean(world.country);
+  const B = paged ? {
+    on: uniform(0).setGroup(renderGroup),
+    lmTexture: texture(neutralTexture()),
+    probeTexture: texture(neutralTexture([128, 128, 128, 255])),
+    P: {
+      on: uniform(0).setGroup(renderGroup),
+      origin: uniform(new THREE.Vector2(S.minX, S.minZ)).setGroup(renderGroup),
+      size: uniform(new THREE.Vector2(sq, sq)).setGroup(renderGroup),
+      hMin: uniform(0).setGroup(renderGroup),
+      hRange: uniform(1).setGroup(renderGroup),
+      tiltCap: uniform(-1).setGroup(renderGroup)
+    }
+  } : null;
+  /** How much of the second page a point at world xz reads: all of it where it lies deeper in that square than in the first. */
+  const pageWeight = xz => {
+    const inset = (origin, size) => { const t = xz.sub(origin); return min(min(t.x, size.x.sub(t.x)), min(t.y, size.y.sub(t.y))); };
+    const b = inset(B.P.origin, B.P.size);
+    return clamp(b.sub(max(inset(P.origin, P.size), 0.0)).div(8.0).add(0.5), 0.0, 1.0).mul(select(b.greaterThan(0.0), float(1.0), float(0.0))).mul(B.on);
+  };
 
   // Shadow maps run only where the renderer has them on (desktop T4); elsewhere only the ground lightmap applies.
   const casters = sun.castShadow && renderer.shadowMap?.enabled ? statics.filter(o => o.castShadow) : [];
@@ -199,7 +226,10 @@ export function installBake(world, renderer, key, { mapSize = 2048, check = fals
     const inside = uv.x.greaterThan(0.0).and(uv.x.lessThan(1.0)).and(uv.y.greaterThan(0.0)).and(uv.y.lessThan(1.0))
       .and(surfaceNormalWorld().y.greaterThan(0.6));
     const t = lmTexture.sample(uv);
-    return select(inside, vec4(t.rgb, 1.0), vec4(1.0, 1.0, 0.0, 0.0));
+    const own = select(inside, vec4(t.rgb, 1.0), vec4(1.0, 1.0, 0.0, 0.0));
+    if (!B) return own;
+    const other = B.lmTexture.sample(positionWorld.xz.sub(B.P.origin).div(B.P.size));
+    return mix(own, vec4(other.rgb, 1.0), pageWeight(positionWorld.xz).mul(select(surfaceNormalWorld().y.greaterThan(0.6), float(1.0), float(0.0))));
   })();
 
   // The probe grid's RGB ratio for this fragment (`probes.js`; `sampleProbes` there is the same reading on the CPU):
@@ -207,7 +237,7 @@ export function installBake(world, renderer, key, { mapSize = 2048, check = fals
   // its height above the column's ground, the six axis ratios blended by the normal's squared components, times the
   // probe's tint. 1 until the grid loads, and fading to 1 at the square's edge and above the top layer.
   const N = PROBE_N, K = PROBE_LAYERS, COLS = 3, ROWS = K + 1;
-  const probeRatio = () => Fn(() => {
+  const readGrid = (P, probeTexture) => {
     const out = vec3(1.0).toVar();
     // The side being drawn: a two-sided sheet's back face reads the air on its own side, as the cover mask does.
     const n = surfaceNormalWorld().mul(faceDirection).toVar();
@@ -242,6 +272,13 @@ export function installBake(world, renderer, key, { mapSize = 2048, check = fals
       const tg = float(1.0).sub(tr.mul(LUM[0])).sub(tb.mul(LUM[2])).div(LUM[1]);
       out.assign(mix(vec3(1.0), vec3(tr, tg, tb).mul(L), fade));
     });
+    return out;
+  };
+  const probeRatio = () => Fn(() => {
+    if (!B) return readGrid(P, probeTexture);
+    const w = pageWeight(positionWorld.xz).toVar(), out = vec3(1.0).toVar();
+    If(w.lessThan(1.0), () => { out.assign(readGrid(P, probeTexture)); });
+    If(w.greaterThan(0.0), () => { out.assign(mix(out, readGrid(B.P, B.probeTexture), w)); });
     return out;
   })();
 
@@ -339,7 +376,7 @@ export function installBake(world, renderer, key, { mapSize = 2048, check = fals
       cancelWarm();
       try {
         if (!quiet) noteHitchCause('near sun map redraw');
-        drawNearMap(renderer, scene, casterSet, nearRt, near, pos, NR);
+        drawNearMap(renderer, scene, casterSet, nearRt, near, pos, NR, paged);
         at = { x: pos.x, z: pos.z };
         NR.centre.value.set(pos.x, pos.z);
         NR.on.value = 1;
@@ -363,9 +400,15 @@ export function installBake(world, renderer, key, { mapSize = 2048, check = fals
     const sp = world.data?.spawn?.pos;
     bake.warmNear(sp ? { x: sp[0], z: sp[2] } : { x: 0, z: 0 });
     scene.userData.bakeFollow = camera => bake.follow?.(camera.getWorldPosition(_eye));
+    if (paged) {
+      // A part laid later: its still scenery casts into the near map like the rest, and no longer live.
+      bake.laid = root => { const add = staticMeshes(root, root).filter(o => o.castShadow); for (const o of add) { o.castShadow = false; casterSet.add(o); } root.userData.bakeCasters = add; };
+      bake.dropped = root => { for (const o of root.userData.bakeCasters || []) casterSet.delete(o); root.userData.bakeCasters = null; };
+      bake.redraw = () => { at = null; };
+    }
   }
-  const loadData = file => new Promise((resolve, reject) => {
-    loadImageTexture(base + file, t => {
+  const loadData = (file, dir = base) => new Promise((resolve, reject) => {
+    loadImageTexture(dir + file, t => {
       t.colorSpace = THREE.NoColorSpace;
       t.generateMipmaps = false;
       t.minFilter = THREE.LinearFilter;
@@ -375,6 +418,36 @@ export function installBake(world, renderer, key, { mapSize = 2048, check = fals
       resolve(t);
     }, reject, { flipY: false });
   });
+  if (B) {
+    const pages = new Map(); let shown = null, wanted = null;
+    const fetchPage = k => {
+      const dir = `${import.meta.env?.BASE_URL || '/'}lightmaps/${k}/`;
+      const page = { ready: null };
+      pages.set(k, page);
+      fetch(dir + 'manifest.json').then(r => (r.ok ? r.json() : Promise.reject(new Error(`no bake for ${k}`)))).then(async man => {
+        if (hasProbes && (man.probes?.version !== PROBE_VERSION || man.probes.n !== PROBE_N || man.probes.layers !== PROBE_LAYERS)) throw new Error('no probe grid of this layout');
+        const [ground, probes] = await Promise.all([loadData('ground.png', dir), hasProbes ? loadData(man.probes.file, dir) : null]);
+        page.ready = { man, ground, probes };
+      }).catch(e => console.warn(`baked light for ${k} not loaded; that part keeps live lighting:`, e?.message || e));
+      return page;
+    };
+    /** Each frame: the part whose page should be read (null: none). One page goes out before the next comes in. */
+    bake.page = (k, dt) => {
+      wanted = k;
+      if (k && !pages.has(k)) fetchPage(k);
+      if (shown !== wanted) {
+        B.on.value = Math.max(0, B.on.value - dt / 0.5);
+        const next = wanted ? pages.get(wanted).ready : null;
+        if (B.on.value > 0 || (wanted && !next)) return;
+        shown = wanted;
+        if (!next) return;
+        const q = next.man.square, pm = next.man.probes;
+        B.P.origin.value.set(q.minX, q.minZ); B.P.size.value.set(q.maxX - q.minX, q.maxZ - q.minZ);
+        B.lmTexture.value = next.ground;
+        if (next.probes) { B.P.hMin.value = pm.hMin; B.P.hRange.value = pm.hMax - pm.hMin; B.P.tiltCap.value = pm.tiltCap ?? -1; B.probeTexture.value = next.probes; B.P.on.value = 1; }
+      } else if (shown && B.on.value < 1) B.on.value = Math.min(1, B.on.value + dt / 0.5);
+    };
+  }
   if (groundMeshes.length || hasProbes) {
     const manifest = fetch(base + 'manifest.json').then(r => (r.ok ? r.json() : Promise.reject(new Error(`no bake for ${key}`))));
     if (groundMeshes.length) {
@@ -560,15 +633,17 @@ function nearFrame(frame0, radius, size) {
     }
   }
   const tx = (2 * hw) / size, ty = (2 * hh) / size;
-  return { cam, radius, hw, hh, tx, ty, texel: Math.max(tx, ty), yMid: (frame0.yMin + frame0.yMax) / 2 };
+  return { cam, radius, hw, hh, tx, ty, texel: Math.max(tx, ty), yMid: (frame0.yMin + frame0.yMax) / 2, near: cam.near, far: cam.far, depth: -o.z };
 }
 
 /** Redraw the near map round `pos`. */
-function drawNearMap(renderer, scene, casters, rt, near, pos, NR) {
+function drawNearMap(renderer, scene, casters, rt, near, pos, NR, roams = false) {
   const { cam, hw, hh, tx, ty } = near;
   const c = new THREE.Vector3(pos.x, near.yMid, pos.z).applyMatrix4(cam.matrixWorldInverse);
   const cx = Math.round(c.x / tx) * tx, cy = Math.round(c.y / ty) * ty;
   Object.assign(cam, { left: cx - hw, right: cx + hw, bottom: cy - hh, top: cy + hh });
+  // A world that runs on past the square: the same depth range, moved to where the player is.
+  if (roams) { const d = -c.z - near.depth; cam.near = near.near + d; cam.far = near.far + d; }
   cam.updateProjectionMatrix();
   drawDepth(renderer, scene, casters, rt, cam);
   shadowMatrix(cam, NR.matrix.value);

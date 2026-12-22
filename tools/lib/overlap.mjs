@@ -212,15 +212,17 @@ export function findBayIntrusions(root, frame, volumes, { skip = null, tolerance
 
 /**
  * @param {THREE.Object3D} root the scene
- * @param {{tolerance?: number, minVolume?: number, label?: Function}} opts
+ * @param {{tolerance?: number, minVolume?: number, label?: Function, frame?: THREE.Matrix4, skip?: Function}} opts as `collectBoxes` has them
  * @returns {Array<{a: string, b: string, depth: number, at: number[]}>}
  */
 export function findOverlaps(root, {
   tolerance = 0.06,
   minVolume = 1e-5,
-  label = null
+  label = null,
+  frame = null,
+  skip = null
 } = {}) {
-  const boxes = collectBoxes(root, { tolerance, minVolume, label });
+  const boxes = collectBoxes(root, { tolerance, minVolume, label, frame, skip });
 
   // Uniform grid broad phase: at ~500 boxes over a 240 m world a quadratic
   // sweep is affordable, but this file is also aimed at the ship and at

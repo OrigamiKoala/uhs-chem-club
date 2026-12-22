@@ -54,6 +54,17 @@ export function clearLine(place, open, ax, az, bx, bz) {
   return true;
 }
 
+/** A place's search arrays, kept between searches (a big map's are 13 MB): only the cells the last one touched are wiped. */
+const boards = new WeakMap();
+function boardOf(place) {
+  let b = boards.get(place);
+  if (!b) {
+    const n = place.w * place.h;
+    boards.set(place, b = { cost: new Float64Array(n).fill(Infinity), from: new Int32Array(n).fill(-1), done: new Uint8Array(n), touched: [] });
+  }
+  return b;
+}
+
 /**
  * The walk from (ax, az) to (bx, bz) as a list of [x, z] points (the start left out), or null.
  * `maxNodes` caps the search so one impossible request cannot stall a frame.
@@ -66,9 +77,10 @@ export function findPath(place, ax, az, bx, bz, { closed = null, maxNodes = Infi
   if (s === g) return [[bx, bz]];
   const gi = g % w, gj = (g / w) | 0;
   // Float64: a float32 cost rounds up on storing, so an equal cost reads as an improvement and the search never settles.
-  const cost = new Float64Array(w * h).fill(Infinity);
-  const from = new Int32Array(w * h).fill(-1);
-  const done = new Uint8Array(w * h);
+  const { cost, from, done, touched } = boardOf(place);
+  for (const k of touched) { cost[k] = Infinity; from[k] = -1; done[k] = 0; }
+  touched.length = 0;
+  touched.push(s);
   const heap = new Heap();
   cost[s] = 0;
   heap.push(s, 0);
@@ -89,6 +101,7 @@ export function findPath(place, ax, az, bx, bz, { closed = null, maxNodes = Infi
       if (di && dj && (!open(j * w + ni) || !open(nj * w + i))) continue;
       const nc = cost[k] + c;
       if (nc >= cost[nk]) continue;
+      if (cost[nk] === Infinity) touched.push(nk);
       cost[nk] = nc;
       from[nk] = k;
       // A little greedy (x 1.2): far fewer cells searched on a long walk, for a path at most a fifth longer.

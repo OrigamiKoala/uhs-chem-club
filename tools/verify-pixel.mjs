@@ -15,6 +15,8 @@
  *      smallest chart a phone draws; every world name is in the bitmap font.
  *   6. CHEAP BY CONSTRUCTION: nothing `src/pixel/` imports (statically) reaches three.js, and every sprite
  *      grid is rectangular.
+ *      Thornmere's tracks, gates and ATV: every station of every finished region is reached on foot and all but the last steps by ATV
+ *      with the gates open, none with them shut; the ATV waits and is brought back where it fits; the way there keeps to the walk.
  *   7. WIRED: the four screens that become the pixel game at 3D Off still mount it.
  *
  *   npm run verify:pixel
@@ -207,10 +209,53 @@ console.log('\ncost\n');
   const grids = [];
   for (const [face, rows] of Object.entries(SPRITE_GRIDS.BODY)) grids.push([`body ${face}`, rows]);
   for (const [face, frames] of Object.entries(SPRITE_GRIDS.STRIDE)) frames.forEach((rows, i) => grids.push([`stride ${face} ${i}`, rows, SPRITE_GRIDS.BODY[face][0].length]));
+  for (const [face, rows] of Object.entries(SPRITE_GRIDS.ATV)) grids.push([`ATV ${face}`, rows]);
   for (const [name, rows] of Object.entries(SPRITE_GRIDS.MARK)) grids.push([`marker ${name}`, rows]);
   grids.push(['ship', SPRITE_GRIDS.SHIP_ROWS]);
   const ragged = grids.filter(([, rows, w]) => rows.some(r => r.length !== (w || rows[0].length))).map(([n]) => n);
   check(!ragged.length, `every sprite grid is rectangular (${grids.length})${ragged.length ? ': not ' + ragged.join(', ') : ''}`);
+}
+
+/* ------------------------------------------------------------------ Thornmere's country */
+console.log('\nThornmere: tracks, gates and the ATV\n');
+if (places.thornmere) {
+  const { thornmereMap } = await import('../src/pixel/thornmere.js');
+  const { GATES, REGIONS, RIDE, trackAt } = await import('../src/three/thornmere/map-plan.js');
+  const raw = readFileSync(src('pixel/maps/thornmere.json'), 'utf8');
+  const { data } = world3dFor('unit13');
+  const gatesAt = open => Object.fromEntries(REGIONS.map(r => [r.id, { open, line: 'SHUT' }]));
+  const wide = decodePlace(JSON.parse(raw)), shut = decodePlace(JSON.parse(raw));
+  const on = thornmereMap(wide, gatesAt(true)), off = thornmereMap(shut, gatesAt(false));
+  const spawn = xz(data.spawn.pos);
+  const out = data.sites.filter(s => s.region), at = s => xz(s.approachPos);
+  check(out.length === 6 * REGIONS.filter(r => r.built).length, `every finished region has its six stations on the map (${out.length})`);
+  const walks = (place, s, from = spawn) => { const g = place.nearestWalkable(...at(s), 2.6); return g && findPath(place, ...from, ...g); };
+  const lost = data.sites.filter(s => !walks(wide, s)).map(s => s.id);
+  check(!lost.length, `every station (${data.sites.length}) is reached on foot with the gates open${lost.length ? ': not ' + lost.join(', ') : ''}`);
+  const loose = out.filter(s => walks(shut, s)).map(s => s.id);
+  check(!loose.length, `no region station is reached with its gate shut${loose.length ? ': ' + loose.join(', ') : ''}`);
+  const { ride } = on;
+  check(ride.fits(ride.x, ride.z) && Math.hypot(ride.x - spawn[0], ride.z - spawn[1]) < 20, 'the ATV waits on the pad, where it fits');
+  const been = new Uint8Array(wide.w * wide.h), todo = [wide.cellAt(ride.x, ride.z)]; been[todo[0]] = 1;
+  while (todo.length) { const k = todo.pop(); for (const n of [k + 1, k - 1, k + wide.w, k - wide.w]) if (!been[n] && !ride.closed(n)) { been[n] = 1; todo.push(n); } }
+  const drives = s => { const [x, z] = at(s); for (let u = -24; u <= 24; u += wide.cell) for (let v = -24; v <= 24; v += wide.cell) if (Math.hypot(u, v) <= 24 && been[wide.cellAt(x + u, z + v)]) return true; return false; };
+  const stuck = out.filter(s => !drives(s)).map(s => s.id);
+  check(!stuck.length, `the ATV gets within a short walk of every region station${stuck.length ? ': not ' + stuck.join(', ') : ''}`);
+  // Driven by the clock the game drives it by: up to speed on the track, a walk's pace off it.
+  const p = { x: GATES[0].x, z: GATES[0].z, face: 'up' };
+  let v = 0; for (let i = 0; i < 180; i++) v = ride.speed(1 / 60, true, p);
+  const track = v; for (let i = 0; i < 180; i++) v = ride.speed(1 / 60, true, { x: 0, z: 46 });
+  check(track === RIDE.track && (trackAt(0, 46)?.d < 3.4 || v === RIDE.off), `it goes at the 3D ATV's speeds (${track} m/s on a track, ${v} off)`);
+  const alone = { x: out[0].approachPos[0], z: out[0].approachPos[2] }; ride.on = false; ride.update(0, alone);
+  const d = Math.hypot(ride.x - alone.x, ride.z - alone.z);
+  check(d > 40 && d < 90 && ride.fits(ride.x, ride.z), `left far behind, it is brought to a track near the player, out of view (${d.toFixed(0)} m off)`);
+  const adrift = data.sites.filter(s => { const g = on.toward(s.id, { x: spawn[0], z: spawn[1] }); return !g || !withinReach(wide, g.x, g.z, 1.5); }).map(s => s.id);
+  check(!adrift.length, `the chevron points along the walk to every station${adrift.length ? ': not ' + adrift.join(', ') : ''}`);
+  check(off.targets().filter(t => !t.act && t.label === 'SHUT').length === GATES.length, `every shut gate says what opens it (${GATES.length})`);
+  // Painted in pieces it is the same picture as painted whole.
+  const a = paintPixels(wide, 2, { i0: 128, j0: 700, i1: 256, j1: 828 }), b = paintPixels(wide, 2, { i0: 100, j0: 690, i1: 300, j1: 840 });
+  let odd = 0; for (let y = 0; y < a.height; y++) for (let x = 0; x < a.width; x++) if (a.data[(y * a.width + x) * 4] !== b.data[((y + 20) * b.width + x + 56) * 4]) odd++;
+  check(odd === 0, 'a piece of the map is painted the same whichever piece it is part of');
 }
 
 /* ------------------------------------------------------------------ 7. readable and quick */
@@ -256,6 +301,13 @@ console.log('\nreadable and quick\n');
       const site = w3d.siteForQuest(q.id);
       if (site && site.built !== false) raw.push({ x: site.pos[0], z: site.pos[2], text: shortName(site.label), lift: 22 });
       else if (q.arena === 'boss' && w3d.data?.arena?.player) { const p = xz(w3d.data.arena.player); raw.push({ x: p[0], z: p[1], text: shortName(q.title), lift: 22 }); }
+    }
+    // Thornmere's stations are held to it before they open, with the names its gates carry.
+    if (w.id === 'unit13') {
+      raw.length = 0;
+      for (const s of w3d.data.sites) raw.push({ x: s.pos[0], z: s.pos[2], text: shortName(s.label), lift: 22 });
+      const { GATES, regionOf } = await import('../src/three/thornmere/map-plan.js');
+      for (const g of GATES) raw.push({ x: g.x, z: g.z, text: regionOf(g.region).name, lift: 16 });
     }
     const labels = placeLabels(raw, 4);
     const miss = missingIn(labels.map(l => l.text));

@@ -23,6 +23,7 @@
 import * as THREE from 'three';
 import { buildBayBench } from '../bench-bay.js';
 import { HOST_PLAN, ROOM } from './site-plan.js';
+import { REGION_HOSTS } from './map-plan.js';
 import { chamferBoxGeometry, turnedGeometry } from '../kettle/kit.js';
 import { stumpWall, trunkGeometry, rootGeometry, furrowCylinder } from './trunk.js';
 import { noise3 } from '../ember/kit.js';
@@ -56,7 +57,8 @@ function buildTmBench(ctx, { plate, skin }) {
 
 /* --------------------------------------------------------------- the parts kit */
 
-function kitFor(w) {
+/** The parts a room is built from. `w` is the world, or a region's stand-in for it ({ M, t4, own, lamps, ctx }). */
+export function kitFor(w) {
   const own = (...o) => w.own(...o);
   const { M, t4 } = w;
   // BUILT SHAPES (the realism pass): every box chamfered and every cylinder bevelled at the rims, uvs in metres with a seeded offset
@@ -121,7 +123,7 @@ const inDoor = (i, n, open) => { const k = (i + n / 2) % n; return Math.min(k, n
  * A wall of `n` pieces round the room, with a doorway toward +z. `make(i, at)` builds one piece; each piece gets two colliders so the
  * chain has no gap. Returns the colliders.
  */
-function ring(n, r, open, make, pad = 0) {
+export function ring(n, r, open, make, pad = 0) {
   const colliders = [];
   const half = (Math.PI * r) / n;
   for (let i = 0; i < n; i++) {
@@ -133,20 +135,20 @@ function ring(n, r, open, make, pad = 0) {
   return colliders;
 }
 
-function start(w, siteId, name) {
+export function start(w, siteId, name) {
   const k = kitFor(w);
-  const plan = HOST_PLAN[siteId];
+  const plan = HOST_PLAN[siteId] || REGION_HOSTS[siteId];
   const g = new THREE.Group();
   g.name = name;
   const bench = buildTmBench(w.ctx, { plate: plan.plate, skin: plan.skin });
   g.add(bench.group);
   return { k, M: w.M, g, bench, colliders: [{ lx: 0, lz: 0, hw: 2.4, hd: 0.65 }] };
 }
-const finish = h => ({ group: h.g, bench: h.bench, benchLocal: [0, 0, 0], colliders: h.colliders });
+export const finish = h => ({ group: h.g, bench: h.bench, benchLocal: [0, 0, 0], colliders: h.colliders });
 
 const smoothstep = (a, b, t) => { const x = Math.max(0, Math.min(1, (t - a) / (b - a))); return x * x * (3 - 2 * x); };
 /** A deterministic unevenness for piece `i`: 0 to 1. */
-const jag = (i, s = 1) => { const v = Math.sin(i * 12.9898 * s + 4.1) * 43758.5453; return v - Math.floor(v); };
+export const jag = (i, s = 1) => { const v = Math.sin(i * 12.9898 * s + 4.1) * 43758.5453; return v - Math.floor(v); };
 
 /* ------------------------------------------------------------------------ 1: the tapped stump */
 

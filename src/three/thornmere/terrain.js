@@ -6,11 +6,17 @@
  * mound tops, and pale where the root ridges carry the walk from mound to mound. The colour is painted per vertex from the height and
  * from which piece of the plan the point belongs to, with two scales of noise so no patch repeats; the steep flanks, which show the
  * mound in section, are banded by height (flow layers of pitch).
+ *
+ * ONLY WHAT STANDS ABOVE THE TAR IS DRAWN. The tar is opaque, so the lake's bed under it is left out: a square of the grid is kept only if
+ * one of its corners reaches the tar. The map is cut into pieces that share their edges exactly (`PIECES`): the swamp, the tracks beyond
+ * it, and each region, near (1 m squares) and far (4 m). `groundSteps` builds a piece a few rows at a time, so a region can be laid
+ * without a stall. Every vertex carries `rut`, its distance from the middle of the nearest track (`ruts.js` draws the wheel ruts from it).
  */
 
 import * as THREE from 'three';
 import { fbm2, buildRibbon, buildDisc } from '../ember/terrain.js';
-import { height, MOUNDS, RIDGES, TAR_LEVEL, LAKE_BED, EDGE_IN, RIDGE_HALF, PAD_R, PAD_RISE, HOST_PLAN, ROOM } from './site-plan.js';
+import { MOUNDS, RIDGES, TAR_LEVEL, LAKE_BED, EDGE_IN, RIDGE_HALF, PAD_R, PAD_RISE, HOST_PLAN, ROOM } from './site-plan.js';
+import { groundHeight, landHeight, trackAt, TRACK_HALF, regionAt, REGIONS, REGION_HOSTS, TRACK_CLEAR, MAP_BOUND } from './map-plan.js';
 
 export { buildRibbon, buildDisc };
 
@@ -18,15 +24,7 @@ const smooth = (a, b, t) => { const x = Math.max(0, Math.min(1, (t - a) / (b - a
 const mix3 = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
 
 export function makeThornmereField() {
-  return { height, PAD_TOP: MOUNDS.M0.top + PAD_RISE, PAD_R };
-}
-
-function axisLines(core = 104, step = 1, reach = 900) {
-  const pos = [];
-  for (let v = 0; v <= core; v += step) pos.push(v);
-  let v = core, s = 2;
-  while (v < reach) { s *= 1.25; v = Math.min(reach, v + s); pos.push(v); }
-  return [...pos.slice(1).reverse().map(p => -p), ...pos];
+  return { height: groundHeight, land: landHeight, PAD_TOP: MOUNDS.M0.top + PAD_RISE, PAD_R };
 }
 
 const TINT = {
@@ -37,12 +35,14 @@ const TINT = {
   top: [0.3, 0.27, 0.22],
   moss: [0.24, 0.27, 0.17],
   root: [0.42, 0.36, 0.27],
-  worn: [0.36, 0.33, 0.28]
+  worn: [0.36, 0.33, 0.28],
+  track: [0.33, 0.29, 0.23]
 };
 
 /** How near a point is to the line of a ridge crest (1 on the line, 0 beyond its half-width). */
 function onRidge(x, z) {
   let k = 0;
+  if (!swampside(x, z)) return 0;
   for (const [a, b] of RIDGES) {
     const A = MOUNDS[a]; const B = MOUNDS[b];
     const dx = B.x - A.x; const dz = B.z - A.z; const L2 = dx * dx + dz * dz;
@@ -52,8 +52,10 @@ function onRidge(x, z) {
   }
   return k;
 }
+const swampside = (x, z) => Math.abs(x) < 80 && Math.abs(z) < 104;
 function onTop(x, z) {
   let k = 0;
+  if (!swampside(x, z)) return 0;
   for (const m of Object.values(MOUNDS)) k = Math.max(k, 1 - smooth(m.r - EDGE_IN - 1.5, m.r - EDGE_IN + 1, Math.hypot(x - m.x, z - m.z)));
   return k;
 }
@@ -64,10 +66,11 @@ function onTop(x, z) {
  * room centres, so it lies where the walls are; the doorway (toward `face`) is left open.
  */
 const WALLED = { 'tapped-stump': [ROOM.r + 0.55, 0.36, 0.22], 'tar-still': [ROOM.r + 0.5, 0.34, 0.22], 'wood-acid-pit': [ROOM.r + 0.45, 0.28, 0.25], 'mirror-vault': [ROOM.r + 0.9, 0.3, 0.86] };
+const SHADED = [...Object.values(HOST_PLAN), ...Object.values(REGION_HOSTS)];
 function contactShade(x, z) {
   let k = 1;
-  for (const plan of Object.values(HOST_PLAN)) {
-    const w = WALLED[plan.structure];
+  for (const plan of SHADED) {
+    const w = WALLED[plan.structure] || (plan.region ? [ROOM.r + 0.6, 0.3, 0.3] : null);
     if (!w) continue;
     const [R, depth, door] = w;
     const dx = x - plan.centre[0], dz = z - plan.centre[1];
@@ -82,56 +85,109 @@ function contactShade(x, z) {
   return k;
 }
 
-function groundTint(x, z, y) {
+/** `slope` is how steep the ground is (rise over run), `t` the nearest track (or null). */
+function groundTint(x, z, y, slope, t) {
   if (y <= LAKE_BED + 0.05) return TINT.bed;
   const above = y - TAR_LEVEL;
+  // Level ground away from the mounds (a region's banks, a causeway) is top as well; its cut faces are flank.
+  const reg = regionAt(x, z, 8);
+  const top = Math.max(onTop(x, z), reg || t ? (1 - smooth(0.22, 0.6, slope)) * smooth(0.35, 0.9, above) : 0);
   let c = mix3(TINT.wet, TINT.flank, smooth(0.05, 0.9, above));
   // Flow layers show on the flanks.
   const band = 0.5 + 0.5 * Math.sin(y * 9 + fbm2(x * 0.07, z * 0.07, 31, 2) * 6);
-  c = mix3(c, TINT.band, band * 0.5 * (1 - onTop(x, z)) * smooth(0.2, 0.8, above));
-  const top = onTop(x, z);
-  let t = mix3(TINT.top, TINT.moss, Math.max(0, fbm2(x * 0.06, z * 0.06, 53, 3) - 0.5) * 1.6);
-  t = mix3(t, TINT.worn, Math.max(0, fbm2(x * 0.22, z * 0.22, 71, 2) - 0.55) * 1.5);
-  c = mix3(c, t, top);
+  c = mix3(c, TINT.band, band * 0.5 * (1 - top) * smooth(0.2, 0.8, above));
+  let tt = mix3(TINT.top, TINT.moss, Math.max(0, fbm2(x * 0.06, z * 0.06, 53, 3) - 0.5) * 1.6);
+  tt = mix3(tt, TINT.worn, Math.max(0, fbm2(x * 0.22, z * 0.22, 71, 2) - 0.55) * 1.5);
+  c = mix3(c, tt, top);
   const ridge = onRidge(x, z) * smooth(0.2, 0.6, above);
-  c = mix3(c, mix3(TINT.root, TINT.worn, fbm2(x * 0.3, z * 0.3, 17, 2)), ridge * 0.85);
+  if (ridge > 0) c = mix3(c, mix3(TINT.root, TINT.worn, fbm2(x * 0.3, z * 0.3, 17, 2)), ridge * 0.85);
+  // The track: rolled paler, its edge lost in the crust over a metre or so.
+  if (t) c = mix3(c, TINT.track, (1 - smooth(1.8, 3.6, t.d + (fbm2(x * 0.5, z * 0.5, 23, 2) - 0.5) * 1.4)) * top * 0.75);
   const shade = contactShade(x, z);
   return [c[0] * shade, c[1] * shade, c[2] * shade];
 }
 
-export function buildThornmereTerrainGeometry() {
-  const axis = axisLines();
-  const n = axis.length;
-  const positions = new Float32Array(n * n * 3);
-  const uvs = new Float32Array(n * n * 2);
-  const colors = new Float32Array(n * n * 3);
-  const TILE = 7;
-  for (let j = 0; j < n; j++) {
-    for (let i = 0; i < n; i++) {
-      const x = axis[i], z = axis[j], k = j * n + i;
-      const y = height(x, z);
-      positions.set([x, y, z], k * 3);
-      uvs.set([x / TILE, z / TILE], k * 2);
-      colors.set(groundTint(x, z, y), k * 3);
-    }
+/** The ground's colour seen from above, for the flat map (sRGB 0..255): the drawn ground's own, with the tracks' ruts and the tar round it. */
+export function mapGround(x, z) {
+  const y = landHeight(x, z), srgb = v => 255 * (v <= 0.0031308 ? v * 12.92 : 1.055 * v ** (1 / 2.4) - 0.055);
+  if (y < TAR_LEVEL) return [24, 23, 25];
+  const slope = Math.hypot(landHeight(x + 0.5, z) - landHeight(x - 0.5, z), landHeight(x, z + 0.5) - landHeight(x, z - 0.5));
+  const t = trackAt(x, z);
+  if (t && t.d < TRACK_HALF && Math.abs(y - t.y) < 0.12) return (Math.abs(t.d - 0.8) < 0.3 ? [0.2, 0.165, 0.12] : [0.43, 0.36, 0.26]).map(srgb);
+  return groundTint(x, z, y, slope, t && t.d < 8 ? t : null).map(v => srgb(v * 0.62));
+}
+
+/** Half the swamp's own square; squares of the grid beyond it belong to the tracks' piece or to a region. */
+export const SWAMP_HALF = 104;
+/** A finished region's ground is its own out to this far from its middle; an unfinished one is only ever seen from outside its gate. */
+const regionReach = r => (r.plan ? 72 : 62);
+const ownerAt = (x, z) => {
+  for (const r of REGIONS) if (Math.hypot(x - r.x, z - r.z) < regionReach(r)) return r.key;
+  return Math.abs(x) < SWAMP_HALF && Math.abs(z) < SWAMP_HALF ? 'swamp' : 'tracks';
+};
+/** The box a piece lies in, on whole metres. */
+function boxOf(piece) {
+  if (piece === 'swamp') return [-SWAMP_HALF, SWAMP_HALF, -SWAMP_HALF, SWAMP_HALF];
+  const r = REGIONS.find(q => q.key === piece);
+  return r ? [r.x - 72, r.x + 72, r.z - 72, r.z + 72] : [-MAP_BOUND, MAP_BOUND, -MAP_BOUND, MAP_BOUND];
+}
+
+/**
+ * Build one piece of the ground, `rows` rows of squares at a time: yields between slices and returns the geometry. `step` is the
+ * square's side (1 near, 4 for a region seen from afar).
+ */
+export function* groundSteps(piece, { step = 1, rows = 6 } = {}) {
+  const [x0, x1, z0, z1] = boxOf(piece);
+  const ni = Math.round((x1 - x0) / step), nj = Math.round((z1 - z0) / step);
+  const W = ni + 3;
+  // Heights on the grid and one line beyond it on every side, for the slopes at the edge.
+  const H = new Float32Array(W * (nj + 3));
+  for (let j = -1; j <= nj + 1; j++) {
+    for (let i = -1; i <= ni + 1; i++) H[(j + 1) * W + i + 1] = landHeight(x0 + i * step, z0 + j * step);
+    if ((j + 1) % rows === rows - 1) yield;
   }
-  const index = new Uint32Array((n - 1) * (n - 1) * 6);
-  let p = 0;
-  for (let j = 0; j < n - 1; j++) {
-    for (let i = 0; i < n - 1; i++) {
-      const a = j * n + i, b = a + 1, c = a + n, d = c + 1;
-      index[p++] = a; index[p++] = c; index[p++] = b;
-      index[p++] = b; index[p++] = c; index[p++] = d;
+  const at = (i, j) => H[(j + 1) * W + i + 1];
+  const ids = new Int32Array((ni + 1) * (nj + 1)).fill(-1);
+  const pos = [], nor = [], uvs = [], col = [], rut = [], idx = [];
+  const TILE = 7;
+  const vertex = (i, j) => {
+    const k = j * (ni + 1) + i;
+    if (ids[k] >= 0) return ids[k];
+    const x = x0 + i * step, z = z0 + j * step, y = at(i, j);
+    const sx = (at(i + 1, j) - at(i - 1, j)) / (2 * step), sz = (at(i, j + 1) - at(i, j - 1)) / (2 * step);
+    const L = Math.hypot(sx, 1, sz);
+    const t = trackAt(x, z);
+    pos.push(x, y, z);
+    nor.push(-sx / L, 1 / L, -sz / L);
+    uvs.push(x / TILE, z / TILE);
+    col.push(...groundTint(x, z, y, Math.hypot(sx, sz), t && t.d < 8 ? t : null));
+    // No ruts where a stream has been cut through the track's bed (a bridge carries it there), nor on the shoulder.
+    rut.push(t && t.d < TRACK_CLEAR && Math.abs(y - t.y) < 0.12 ? t.d : 12);
+    return (ids[k] = pos.length / 3 - 1);
+  };
+  for (let j = 0; j < nj; j++) {
+    for (let i = 0; i < ni; i++) {
+      if (Math.max(at(i, j), at(i + 1, j), at(i, j + 1), at(i + 1, j + 1)) < TAR_LEVEL) continue;
+      if (ownerAt(x0 + (i + 0.5) * step, z0 + (j + 0.5) * step) !== piece) continue;
+      const a = vertex(i, j), b = vertex(i + 1, j), c = vertex(i, j + 1), d = vertex(i + 1, j + 1);
+      idx.push(a, c, b, b, c, d);
     }
+    if (j % rows === rows - 1) yield;
   }
   const geo = new THREE.BufferGeometry();
-  geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-  geo.setAttribute('uv', new THREE.BufferAttribute(uvs, 2));
-  geo.setAttribute('uv1', new THREE.BufferAttribute(uvs.slice(), 2));
-  geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
-  geo.setIndex(new THREE.BufferAttribute(index, 1));
-  geo.computeVertexNormals();
+  const f32 = (a, n) => new THREE.BufferAttribute(new Float32Array(a), n);
+  geo.setAttribute('position', f32(pos, 3));
+  geo.setAttribute('normal', f32(nor, 3));
+  geo.setAttribute('uv', f32(uvs, 2));
+  geo.setAttribute('uv1', f32(uvs, 2));
+  geo.setAttribute('color', f32(col, 3));
+  geo.setAttribute('rut', f32(rut, 1));
+  geo.setIndex(new THREE.BufferAttribute(new Uint32Array(idx), 1));
   geo.computeBoundingBox();
   geo.computeBoundingSphere();
   return geo;
 }
+
+/** Run a stepped build to its end at once. */
+export function finishNow(steps) { let r; do r = steps.next(); while (!r.done); return r.value; }
+export const buildGround = (piece, opts) => finishNow(groundSteps(piece, opts));

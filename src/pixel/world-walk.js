@@ -12,12 +12,13 @@ import { placeForWorld } from './places.js';
 import { PixelCrew } from './crew.js';
 import { marker, shipSprite } from './sprites.js';
 import { placeLabels } from './font.js';
-import { world3dFor } from '../learn/worlds3d.js';
+import { world3dFor, thornmereGates } from '../learn/worlds3d.js';
 import { isQuestComplete } from '../learn/progress.js';
 import { benchKeys, benchFor, benchStatus, nextBench, sealedLine } from '../learn/chamber/stations.js';
 import { openLineCard } from '../ui/npc-card.js';
 import erebusData from '../three/world-data/erebus.json' with { type: 'json' };
 import { stripMath } from '../ui/math-strip.js';
+import { thornmereMap } from './thornmere.js';
 
 /** True when this Learn world (or 'erebus') has a baked map to walk. */
 export function hasPixelWorld(worldId) {
@@ -83,6 +84,7 @@ export function mountLearnWorldWalk(host, world, { openBench }) {
     const back = fromSite && benches.find(b => b.site?.id === fromSite);
     if (back) { spawn = back.at; face = 'up'; }
     const pad = padOf(data);
+    const country = key === 'thornmere' ? thornmereMap(place, thornmereGates()) : null;
     const crew = new PixelCrew(place, key, data);
     crew.syncCarry();
 
@@ -113,15 +115,18 @@ export function mountLearnWorldWalk(host, world, { openBench }) {
     // Bench names over the benches (the prompt gives the full name), and the ship's on the pad; 4 px a metre.
     const names = placeLabels([
       ...benches.map(b => ({ x: b.plate[0], z: b.plate[1], text: shortName(b.label), lift: 22, b })),
-      ...(pad ? [{ x: pad[0], z: pad[1] + 5, text: 'Avalon', lift: 46 }] : [])
+      ...(pad ? [{ x: pad[0], z: pad[1] + 5, text: 'Avalon', lift: 46 }] : []),
+      ...(country ? country.names : [])
     ], 4);
 
     const game = mountPixelGame(host, {
       place, cellPx: 2, spawn, face, speed: 9, runSpeed: 15,
       ariaLabel: `${world.world}. Arrow keys or WASD walk, E works at the bench in front of you.`,
-      targets: () => [...benchTargets, ...padTarget, ...crew.targets()],
+      ride: country?.ride,
+      targets: () => [...benchTargets, ...padTarget, ...crew.targets(), ...(country ? country.targets() : [])],
       sprites: t => {
         const out = crew.sprites();
+        if (country) out.push(...country.sprites());
         // Parked on the pad: 36 × 42 pixels is about 9 × 10 m at 4 pixels a metre, inside a 10 m pad.
         if (pad) out.push({ x: pad[0], z: pad[1] + 5, img: shipSprite(2) });
         const next = nextBench(world);
@@ -142,6 +147,7 @@ export function mountLearnWorldWalk(host, world, { openBench }) {
       guide: () => {
         const next = nextBench(world);
         const b = next && benches.find(x => x.key === next);
+        if (b?.site && country) return country.toward(b.site.id, country.ride.player);
         return b ? { x: b.plate[0], z: b.plate[1] } : null;
       },
       update: (dt, player) => crew.update(dt, player),
@@ -153,7 +159,7 @@ export function mountLearnWorldWalk(host, world, { openBench }) {
       const q = world.quests.find(x => x.id === questId);
       const b = benches.find(x => x.key === (q ? benchFor(q) : questId));
       if (!b) return false;
-      game.teleport(b.at[0], b.at[1], 'up');
+      if (!country?.shutIn(b.site)) game.teleport(b.at[0], b.at[1], 'up');
       open(b);
       return true;
     };

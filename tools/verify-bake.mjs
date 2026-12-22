@@ -53,6 +53,7 @@ for (const name of worlds) {
   if (!fs.existsSync(manPath)) { fail(`${name}: not baked: run ${redo}`); continue; }
   const man = JSON.parse(fs.readFileSync(manPath, 'utf8'));
   if (man.version !== BAKE_VERSION) fail(`${name}: baked by bake version ${man.version}, now ${BAKE_VERSION}: run ${redo}`);
+  if (JSON.stringify(man.square) !== JSON.stringify(s.square)) fail(`${name}: baked over another square: run ${redo}`);
   if (man.hash !== s.hash) fail(`${name}: static scenery changed since the bake (${man.hash} -> ${s.hash}): run ${redo}`);
   if (man.groundHash !== s.groundHash) fail(`${name}: ground changed since the bake: run ${redo}`);
   const pngPath = path.join(dir, 'ground.png');
@@ -123,8 +124,8 @@ function checkProbes(name, dir, man, s, redo) {
   if (!(P.hMax > P.hMin)) fail(`${name}: probe ground heights ${P.hMin}..${P.hMax} are not a range`);
   // Neutral where the grid does not reach: outside the square, and above its top (`probeFade`).
   const one = v => v.every(x => Math.abs(x - 1) < 1e-9);
-  if (!one(sampleProbes(img.rgb, P, [BAKE_SQUARE.maxX + 5, 0, 0], [1, 0, 0]))) fail(`${name}: the probe grid is not 1 outside the square`);
-  if (!one(sampleProbes(img.rgb, P, [0, P.hMax + PROBE_TOP + PROBE_TOP_FADE + 2, 0], [0, 1, 0]))) fail(`${name}: the probe grid is not 1 above its top`);
+  if (!one(sampleProbes(img.rgb, P, [s.square.maxX + 5, 0, (s.square.minZ + s.square.maxZ) / 2], [1, 0, 0], s.square))) fail(`${name}: the probe grid is not 1 outside the square`);
+  if (!one(sampleProbes(img.rgb, P, [(s.square.minX + s.square.maxX) / 2, P.hMax + PROBE_TOP + PROBE_TOP_FADE + 2, (s.square.minZ + s.square.maxZ) / 2], [0, 1, 0], s.square))) fail(`${name}: the probe grid is not 1 above its top`);
 }
 
 if (failures.length) {

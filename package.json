@@ -40,7 +40,7 @@
     "verify:lodestone": "node tools/verify-lodestone.mjs",
     "verify:chamber": "node tools/verify-chamber.mjs",
     "verify:sites": "node tools/verify-sites.mjs",
-    "verify:thornmere": "node tools/verify-thornmere.mjs",
+    "verify:thornmere": "node tools/verify-thornmere.mjs swamp && node tools/verify-thornmere.mjs tracks && node tools/verify-thornmere.mjs region && node tools/verify-thornmere.mjs drive && node tools/verify-thornmere.mjs cost",
     "verify:cinderhalo": "node tools/verify-cinderhalo.mjs",
     "verify:teaching": "node tools/verify-teaching.mjs && node tools/verify-teaching-verdigris.mjs && node tools/verify-teaching-teeter.mjs && node tools/verify-teaching-ember.mjs && node tools/verify-teaching-mirrowen.mjs",
     "verify:ember": "node tools/verify-ember.mjs",

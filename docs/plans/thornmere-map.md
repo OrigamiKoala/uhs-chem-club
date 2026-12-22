@@ -1,0 +1,68 @@
+# Thornmere's larger map and the ATV: progress
+
+Brief: `docs/prompts/thornmere-map-atv.md`. Regions and stages: `docs/plans/thornmere-mega-world.md` sections 2 and 4.
+This file is the working record of phase 1. A session that is cut off resumes from here.
+
+**Parts**
+
+| Part | What | State |
+| --- | --- | --- |
+| `core` | Larger ground, tracks, gates, ATV, building regions as the player nears them, pixel map, and the Channels finished | Built 2026-12-22. The owner drives it before the next region starts |
+| `s3-groups` | The Tapped Grove | Not started |
+| `s4-stereo` | The Still Pools | Not started |
+| `s5-rings` | The Root Rings | Not started |
+| `s6-spectra` | The High Snags | Not started |
+| `s7-biochem` | The Green Mire | Not started |
+
+## How `core` is built
+
+- **One plan.** `src/three/thornmere/site-plan.js` is still the swamp. `src/three/thornmere/map-plan.js` is everything round it: bounds,
+  regions, tracks, gates, the blended ground (`groundHeight`, `landHeight`), what blocks a body (`offGround`), and the ways the guide
+  follows. A finished region has its own plan file (`regions/channels-plan.js`) that `map-plan.js` reads. The world, the walk, the ATV, the
+  pixel map and the checks all read these.
+- **Regions** are 190 m from the middle, 62 m in radius: south-west, west, north-west, north, north-east, east.
+- **Tracks** leave the pad's mound west and east, keep to causeways of their own in the tar, and never cross a mound or a ridge.
+- **Off the ground.** The swamp keeps its chain of shore discs, opened only where a track leaves the pad's mound. Everywhere else the plan
+  itself says where a body may stand, so thousands of discs are not needed.
+- **Coming and going.** A region is built in steps of a few milliseconds when the player nears it, and freed when they are far. Until then a
+  cheap outline of the same ground stands in the haze. The swamp's rooms are swapped for outlines from inside a region.
+
+## Steps
+
+- [x] Plan layer: bounds, regions, tracks, gates, ground, ways
+- [x] World, stage and walk: bounds, off-ground test, track ground and furniture, gates
+- [x] Region streaming, outlines, far country moved out of the way
+- [x] The Channels
+- [x] The ATV
+- [x] Baked light for the region
+- [x] Pixel map: larger place, gates, ATV
+- [x] Checks, bakes, measurements, docs
+
+## Measured (2026-12-22)
+
+| What | Before | Now | Limit |
+| --- | --- | --- | --- |
+| Drawn in the swamp, from the pad | 186 draws, 267k triangles | 171, 249k | 213, 307k |
+| Drawn in the Channels, the most of 20 places along its tracks | - | 211, 307k | 213, 307k |
+| On the track between the two (30 to 60 m before the gate), everything in the scene | - | 209, 390k | (none set) |
+| The same, only what faces the camera, worst direction | - | about 95, 271k | (none set) |
+| Longest step while a region is built | - | 3.5 ms | 8 ms |
+| First script, minified and compressed, the changed files | - | +0.7 KB | should not grow |
+
+On the way in, the swamp's near rooms and the whole region are both close enough to be drawn in full. The camera never faces both.
+
+## What a new region needs
+
+1. Its plan: `src/three/thornmere/regions/<key>-plan.js` (ground, stations, walks, bridges), named in `REGIONS` in `map-plan.js`. Setting `plan`
+   makes it `built`: its gate can open and every check below holds it.
+2. Its builder: `regions/<key>.js`, a generator that yields between small pieces of work, using `region-kit.js`.
+3. Its page of baked light: a line in `BAKE_WORLDS` (`tools/lib/bake-scene.mjs`) and in `PROBE_WORLDS` (`src/three/bake/probes.js`).
+4. Then: `node tools/gen-thornmere-layout.mjs`, `node tools/bake-lightmaps.mjs thornmere thornmere-<key>`,
+   `node tools/gen-pixel-maps.mjs thornmere`, `npm run verify`.
+
+`verify:thornmere` section 6, `verify:pixel`, `verify:walk`, `verify:shaders` (lamps) and `verify:bake` cover it without changes.
+
+## Trying it before the sites open
+
+Every site is still a draft, so every gate is shut. On the dev server, `http://localhost:3000/?gates=open#/learn/unit13` opens the gates of
+finished regions (3D and 3D Off). A production build ignores it.

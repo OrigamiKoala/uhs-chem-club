@@ -174,7 +174,7 @@ export function platesInView(world, THREE, eye) {
  * `{ minX, maxX, minZ, maxZ }`) and the drawn solids the walk reads from the scene, with the player's own radius.
  * @returns {{ reached: number, ledges: string[], reachable: (x, z, within) => boolean, cells: number[][], blocked: (x, z) => boolean }}
  */
-export function flood(world, { bound = 100, cell = 0.5, radius = 0.25, step = 0.6, spawn = null } = {}) {
+export function flood(world, { bound = world.bounds?.maxX || 100, cell = 0.5, radius = 0.25, step = 0.6, spawn = null } = {}) {
   const MIN = -bound, N = Math.round(bound * 2 / cell), BUCK = 4;
   const discs = new Map(), boxes = [];
   const bkey = (i, j) => i * 4096 + j;
@@ -199,7 +199,7 @@ export function flood(world, { bound = 100, cell = 0.5, radius = 0.25, step = 0.
   // The drawn solids the walk holds the player off too (`src/three/walk-grid.js`), built as the stage builds them.
   const grid = walkGridOf(world);
   const blocked = (x, z) => {
-    if (grid.blocks(x, z, radius)) return true;
+    if (grid.blocks(x, z, radius) || world.offLimits?.(x, z, radius)) return true;
     const k = bkey(Math.floor(x / BUCK), Math.floor(z / BUCK));
     if ((discs.get(k) || []).some(c => Math.hypot(x - c.x, z - c.z) < c.radius + radius)) return true;
     return (boxGrid.get(k) || []).some(b => x > b.minX - radius && x < b.maxX + radius && z > b.minZ - radius && z < b.maxZ + radius);

@@ -6,10 +6,15 @@
  * Learn bench built into it. Everything lower than the shore is tar, closed by a chain of colliders. Ground, rooms and shore all come
  * from the one plan in `thornmere/site-plan.js`.
  *
+ * Round the swamp stand the regions of sites 2 to 7, joined to it and to each other by tracks (`thornmere/map-plan.js`); they are built as
+ * the player nears them (`thornmere/country.js`), and an ATV on the pad drives between them (`thornmere/atv.js`).
+ *
  * Implements the walkable Learn world contract:
  *   scene, data, colliders, terrainMesh, hasFarTerrain, lampPool,
  *   getTerrainHeight(x, z), benchAnchor(questId), setBenchDeployed(questId, on),
  *   setSiteComplete(questId, complete), update(delta, cameraPos), dispose()
+ * and, because it is larger than the others, what the stage asks of a world that has them:
+ *   bounds, offLimits(x, z, r), vehicle, aimTargets(), settle(x, z)
  */
 
 import * as THREE from 'three';
@@ -23,8 +28,12 @@ import { tarLine } from './thornmere/grime.js';
 import {
   createTmSkyDome, createTmLights, followTmShadow, createTmEnvironment, tmSkyUniforms, followCamera, TMSKY
 } from './thornmere/atmosphere.js';
-import { makeThornmereField, buildThornmereTerrainGeometry } from './thornmere/terrain.js';
-import { shoreColliders, coverBoxes, HOST_PLAN } from './thornmere/site-plan.js';
+import { makeThornmereField, buildGround, mapGround } from './thornmere/terrain.js';
+import { coverBoxes, HOST_PLAN, routeTo as swampRoute } from './thornmere/site-plan.js';
+import { BOUNDS, shoreColliders, wayTo, regionAt } from './thornmere/map-plan.js';
+import { trackRuts } from './thornmere/ruts.js';
+import { Country } from './thornmere/country.js';
+import { Atv } from './thornmere/atv.js';
 import { createCover } from './thornmere/cover.js';
 import { buildLampPost, buildLandingPad, buildCarapaceGate, buildTar, buildPools, buildVista } from './thornmere/plant.js';
 import { yawPoint } from './ember/kit.js';
@@ -60,12 +69,15 @@ export class ThornmereWorld {
     this.t4 = tierAtLeast('T4');
 
     this.field = makeThornmereField();
-    this.cover = createCover(8);
+    this.cover = createCover(12);
     this.coverBoxes = coverBoxes();
     // The realism pass: the round rooms' masks are round (cover.js `round`), a little inside their walls, so the outside of a stump
     // or a ring of piles is lit by the day and only the room within is dark. The fallen trunk and the plate works keep their boxes.
     const ROUND = { 'tapped-stump': 7.5, 'tar-still': 7.5, 'wood-acid-pit': 7.4, 'mirror-vault': 7.9 };
-    this.cover.set(this.coverBoxes.map((b, i) => ({ ...b, round: ROUND[Object.values(HOST_PLAN)[i].structure] || 0 })));
+    this.swampCover = this.coverBoxes.map((b, i) => ({ ...b, round: ROUND[Object.values(HOST_PLAN)[i].structure] || 0 }));
+    this.cover.set(this.swampCover);
+    this.siteDone = new Map();
+    this.bounds = BOUNDS;
 
     this.initMaterials();
     this.initLighting();
@@ -75,11 +87,14 @@ export class ThornmereWorld {
     this.initLandmarks();
     this.initHosts();
     this.initVista();
+    this.country = new Country(this);
+    this.offLimits = this.country.blocks;
     this.initLampPool();
     this.bakeStatics();
     this.buildColliders();
     this.enableAmbientOcclusion();
     this.initPacks();
+    this.vehicle = new Atv(this);
     // The people who work here, walking their rounds (`npc/attach.js`, `src/npc/crews/thornmere.js`).
     this.crew = attachCrew(this, 'thornmere');
   }
@@ -164,9 +179,20 @@ export class ThornmereWorld {
     M.pitch = std({ color: 0x141312, roughness: 0.35, metalness: 0.1 });
     // The tar: near black, glossy in its folds and dulled where dust and skin lie on it (thornmere-textures `tarSkin`, a 24 m tile
     // over a disc 1800 m across).
-    M.tar = buildMaterial(tarSkin({ size: texSize(512), seed: 41 }), { repeat: 1800 / 24, roughness: 1.0 });
+    const skin = tarSkin({ size: texSize(512), seed: 41 });
+    M.tar = buildMaterial(skin, { repeat: 1800 / 24, roughness: 1.0 });
     M.tar.normalScale.set(0.22, 0.22);
     M.tar.envMapIntensity = 1.1;
+    // The same tar where it stands in a pond, and where it moves (regions/channels.js): smaller folds, drawn out along the flow, and maps of
+    // its own so that they can slide.
+    M.tarPond = buildMaterial(skin, { repeat: 1, roughness: 1.0 });
+    M.flow = buildMaterial(skin, { repeat: 1, roughness: 0.85 });
+    for (const t of M.flow.userData.surfaceMaps) t.repeat.set(2.4, 0.9);
+    M.flow.normalScale.set(0.75, 0.55); M.tarPond.normalScale.set(0.3, 0.3);
+    M.flow.envMapIntensity = M.tarPond.envMapIntensity = 1.25;
+    // Hanging moss and the shelves of fungus of the green side; the pitch as rock, cut or dug (the ground's own crust, without its ruts).
+    M.moss = std({ color: 0x4a4b30, roughness: 1, metalness: 0, side: THREE.DoubleSide });
+    M.fungus = std({ color: 0x9a7c52, roughness: 0.8, metalness: 0 });
     // Rainwater lying in the hollows of the crust: dark, still, a mirror (thornmere/plant.js `buildPools`).
     // Its edge is feathered (vertex alpha), so the crust shows through the shallows.
     M.pool = std({ color: 0x1a1c1e, roughness: 0.03, metalness: 0.0, transparent: true, opacity: 0.8, vertexColors: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
@@ -187,6 +213,8 @@ export class ThornmereWorld {
     for (const m of [M.timber, M.timberDark]) addWorldVariation(m, { scale: 5, strength: 0.12, roughShift: 0.1, antiTile: 0 });
     for (const m of [M.armour, M.armourDark, M.steel, M.darkSteel, M.rusted]) addWorldVariation(m, { scale: 5, strength: 0.12, roughShift: 0.12, antiTile: 0, streaks: 0.12 });
     addWorldVariation(M.concrete, { scale: 6, strength: 0.12, roughShift: 0.08, antiTile: 0.5 });
+    for (const m of [M.flow, M.tarPond]) addWorldVariation(m, { scale: 14, strength: 0.2, roughShift: 0.14, antiTile: 0 });
+    addWorldVariation(M.moss, { scale: 1.6, strength: 0.4, roughShift: 0.05, antiTile: 0 });
     addWorldVariation(M.tar, { scale: 60, strength: 0.25, roughShift: 0.16, antiTile: 0.9 });
 
     for (const m of new Set(Object.values(M))) {
@@ -212,7 +240,7 @@ export class ThornmereWorld {
     const sc = (photo, repeat) => (1 / photo) / repeat;
     const barkO = (rep, grey) => [{ scale: sc(2.15, rep), normalScale: 1.25, aoIntensity: 0.9 }, grey];
     const plan = {
-      ground: [[this.terrainMesh?.material, { scale: sc(2.0, 1 / 7), normalScale: 1.0, aoIntensity: 0.7 }, 0xffffff]],
+      ground: [this.groundMaterial, M.bank, M.pitchRock].map(m => [m, { scale: sc(2.0, 1 / 7), normalScale: 1.0, aoIntensity: 0.7 }, m === M.pitchRock ? 0x5a5044 : 0xffffff]),
       bark: [
         [M.bark, ...barkO(1 / 2.15, 0xe2d8cc)], [M.barkV, ...barkO(1 / 2.15, 0xe2d8cc)],
         [M.barkDark, ...barkO(1 / 2.15, 0xa69a8e)], [M.barkDarkV, ...barkO(1 / 2.15, 0xa69a8e)]
@@ -276,21 +304,29 @@ export class ThornmereWorld {
 
   initTerrain() {
     const aniso = this.renderer?.getMaxAnisotropy?.() || 8;
-    const pitch = buildMaterial(crackedPitch({ size: texSize(512), seed: 23 }), { repeat: 1, roughness: 1.0 });
-    pitch.vertexColors = true;
-    pitch.normalScale.set(1.3, 1.3);
-    pitch.envMapIntensity = 0.5;
-    // The foot of every mound is wet black pitch where the lake meets it; the crust drifts in tone over the mound tops.
+    const crust = crackedPitch({ size: texSize(512), seed: 23 });
+    const make = (coloured, scale) => {
+      const m = buildMaterial(crust, { repeat: 1, roughness: 1.0 });
+      m.vertexColors = coloured;
+      m.normalScale.set(1.3, 1.3);
+      m.envMapIntensity = 0.5;
+      addWorldVariation(m, { scale, strength: 0.14, roughShift: 0.1, antiTile: 0.6 });
+      this.cover.apply(m);
+      for (const t of m.userData.surfaceMaps || []) { t.anisotropy = aniso; this.own(t); }
+      return this.own(m);
+    };
+    // The foot of every mound is wet black pitch where the lake meets it; the crust drifts in tone over the mound tops; the tracks are
+    // rolled into it (ruts.js).
+    const pitch = this.groundMaterial = make(true, 9);
     tarLine(pitch, { reach: 0.55, dark: 0.55, gloss: 0.1 });
-    addWorldVariation(pitch, { scale: 9, strength: 0.14, roughShift: 0.1, antiTile: 0.6 });
-    this.cover.apply(pitch);
-    for (const t of pitch.userData.surfaceMaps || []) { t.anisotropy = aniso; this.own(t); }
-    this.own(pitch);
+    trackRuts(pitch);
+    this.M.bank = make(true, 4);
+    this.M.pitchRock = make(false, 6);
+    this.M.pitchRock.color.setHex(0x5a5044);
 
-    const geo = this.own(buildThornmereTerrainGeometry());
+    const geo = this.own(buildGround('swamp'));
     this.terrainMesh = new THREE.Mesh(geo, pitch);
     this.terrainMesh.name = 'thornmere-ground';
-    this.terrainMesh.frustumCulled = false;
     this.terrainMesh.userData.phys = 'ground';
     this.terrainMesh.userData.noWeather = true;
     this.terrainMesh.receiveShadow = this.t4;
@@ -305,6 +341,7 @@ export class ThornmereWorld {
     mergeStatic(group, { keep: ['color'] });
     group.userData.noMerge = true;
     this.scene.add(group);
+    this.vista = group;
     this.vistaMovers = movers;
   }
 
@@ -340,7 +377,7 @@ export class ThornmereWorld {
   }
 
   initHosts() {
-    for (const site of this.data.sites) {
+    for (const site of this.data.sites.filter(s => !s.region)) {
       const build = HOST_BUILDERS[site.id];
       if (!build) continue;
       const host = build(this);
@@ -385,6 +422,7 @@ export class ThornmereWorld {
   }
 
   setBenchDeployed(questId, deployed) {
+    if (deployed) this.vehicle?.halt();
     const anchor = this.benchAnchors.get(questId);
     if (anchor?.dormant) anchor.dormant.visible = !deployed;
     if (anchor) {
@@ -399,14 +437,17 @@ export class ThornmereWorld {
   }
 
   /**
-   * The guide's way to a bench from where the player stands: the plan's route (ridge, round the mound's edge, in through the door),
-   * joined at the point of it nearest the player, so the arrow never points across the tar or through a wall.
+   * The guide's way to a bench from where the player stands. Inside the swamp it is the plan's route (ridge, round the mound's edge, in
+   * through the door), joined at the point of it nearest the player, so the arrow never points across the tar or through a wall. To or
+   * from anywhere else it is the shortest way along the paths and tracks (`map-plan.js` `wayTo`).
    */
   routeTo(siteId, fromPos, toPos = null) {
     const site = this.data.sites.find(s => s.id === siteId);
-    if (!site?.route) return null;
+    if (!site) return null;
     const from = Array.isArray(fromPos) ? fromPos : [fromPos.x, fromPos.z];
-    const R = site.route;
+    const end = way => { if (way && toPos) way[way.length - 1] = [toPos[0], toPos[toPos.length - 1]]; return way; };
+    const R = site.region ? null : swampRoute(siteId);
+    if (!R) return end(wayTo(siteId, from));
     let best = { d: Infinity, i: 0, p: R[0] };
     for (let i = 0; i < R.length - 1; i++) {
       const [ax, az] = R[i]; const [bx, bz] = R[i + 1];
@@ -416,12 +457,29 @@ export class ThornmereWorld {
       const d = Math.hypot(from[0] - p[0], from[1] - p[1]);
       if (d < best.d) best = { d, i, p };
     }
-    const way = [[from[0], from[1]], best.p, ...R.slice(best.i + 1)];
-    if (toPos) way[way.length - 1] = [toPos[0], toPos[toPos.length - 1]];
-    return way;
+    // Off the swamp's own ground (a track, a region) the straight line to its path would cross tar.
+    if (best.d > 26 || regionAt(from[0], from[1], 0)) return end(wayTo(siteId, from));
+    return end([[from[0], from[1]], best.p, ...R.slice(best.i + 1)]);
   }
 
+  /** What [E] can do out here besides the benches: a shut gate's notice, and the ATV. */
+  aimTargets() { return [...this.country.aimTargets(), ...this.vehicle.aimTargets()]; }
+  setGates(state) { this.country.setGates(state); }
+
+  /** For the flat map's baker: every finished region laid and drawn, its gates open, and the ATV (which moves) taken off the ground. */
+  layForMap() {
+    this.vehicle.group.visible = false;
+    for (const d of this.vehicle.discs) this.colliders.splice(this.colliders.indexOf(d), 1);
+    this.setGates(Object.fromEntries([...this.country.regions.keys()].map(id => [id, { open: true, line: '' }])));
+    for (const s of this.country.regions.values()) if (s.region.built) { for (const _ of this.country.lay(s)) void _; this.country.reveal(s, true); }
+  }
+  mapGround(x, z) { return mapGround(x, z); }
+  /** Someone is about to be stood at (x, z): what is there must be there. */
+  settle(x, z) { this.vehicle?.halt(); this.country.settle(x, z); }
+
   setSiteComplete(questId, complete) {
+    // Kept for a region that is not built now: its lamps are set when it is.
+    this.siteDone.set(questId, complete);
     const marker = this.siteMarkers.get(questId);
     if (!marker?.indicator) return;
     marker.indicator.material.emissiveIntensity = complete ? 1.7 : 0;
@@ -434,6 +492,7 @@ export class ThornmereWorld {
     for (const mark of this.lamps) {
       this.lampPool.add({ ...mark.userData.lamp, position: mark.getWorldPosition(new THREE.Vector3()) });
     }
+    this.country.holdLamps(this.lampPool);
   }
 
   bakeStatics() {
@@ -449,6 +508,11 @@ export class ThornmereWorld {
       bake(dormant);
       dormant.userData.noMerge = true;
     }
+    // Twenty lamp posts are one thing to draw, not eighty.
+    const posts = new THREE.Group();
+    posts.name = 'lamp-posts';
+    for (const { lm, node } of this.landmarkNodes) if (lm.asset === 'lamp-post') posts.add(node);
+    this.scene.add(posts);
     for (const node of [...this.scene.children]) {
       if (!node.isGroup || node.userData.partBoxes || node.userData.noMerge || node.userData.phys) continue;
       bake(node);
@@ -482,6 +546,8 @@ export class ThornmereWorld {
     for (const node of this.animated) node.userData.animate(this.elapsed);
     for (const b of this.vistaMovers || []) b.rotation.x = Math.sin(this.elapsed * 0.5 + b.userData.phase) * 0.22;
     if (cameraPos) {
+      this.country.update(delta, cameraPos);
+      this.vehicle.update(delta, cameraPos);
       followCamera(this.sky, cameraPos);
       const moved = followTmShadow(this.keyLight, cameraPos, SHADOW_FOLLOW_STEP);
       paceShadow(this.keyLight, moved, { live: this.benchesOpen > 0 && this.benchMoving !== false, every: 30 });
@@ -492,6 +558,8 @@ export class ThornmereWorld {
 
   dispose() {
     this._disposed = true;
+    this.vehicle.dispose();
+    this.country.dispose();
     this.crew?.dispose();
     this.crew = null;
     this.envTarget?.dispose();

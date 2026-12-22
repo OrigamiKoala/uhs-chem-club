@@ -32,6 +32,8 @@ const { PLACES } = await import('../src/pixel/places.js');
 
 const args = process.argv.slice(2);
 const pick = args.filter(a => !a.startsWith('-'));
+const odd = args.find(a => a.startsWith('-') && a !== '--png') || pick.find(k => !PLACES[k]);
+if (odd) { console.error(`unknown option or place "${odd}"\nnode tools/gen-pixel-maps.mjs [${Object.keys(PLACES).join(' | ')} ...] [--png]`); process.exit(2); }
 const wantPng = args.includes('--png');
 const OUT = new URL('../src/pixel/maps/', import.meta.url);
 const PREV = new URL('./pixel-previews/', import.meta.url);
@@ -331,8 +333,10 @@ async function bake(key, place) {
   } else {
     const mod = await import(`../src/three/${place.module}.js`);
     built = new mod[place.className](null);
+    // (Thornmere lays its regions as the player nears them: here, all of them at once.)
+    built.layForMap?.();
     root = built.scene;
-    bounds = { minX: -100, maxX: 100, minZ: -100, maxZ: 100 };
+    bounds = built.bounds || { minX: -100, maxX: 100, minZ: -100, maxZ: 100 };
     const sp = Array.isArray(built.data.spawn) ? built.data.spawn : built.data.spawn.pos;
     spawn = sp;
     const grid = walkGridOf(built);
@@ -343,7 +347,7 @@ async function bake(key, place) {
 
   const cell = place.cell;
   const terrain = built.terrainMesh || null;
-  const r = rasterTop(root, bounds, cell, floorFn, cut, { skip: o => o === terrain || (terrain && o.parent === terrain) });
+  const r = rasterTop(root, bounds, cell, floorFn, cut, { skip: o => o === terrain || (terrain && o.parent === terrain) || (built.mapGround && o.material === terrain.material) });
 
   // Walkable cells: the 3D walk's own flood from the spawn.
   const NI = r.NI, NJ = r.NJ;
@@ -363,7 +367,7 @@ async function bake(key, place) {
     }
   } else {
     const f = flood(built, { cell, spawn });
-    // `flood` works on its own ±100 m grid at the same cell: read it back cell by cell.
+    // `flood` works on its own grid over the same ground at the same cell: read it back cell by cell.
     for (let i = 0; i < NI; i++) for (let j = 0; j < NJ; j++) {
       const x = bounds.minX + (i + 0.5) * cell, z = bounds.minZ + (j + 0.5) * cell;
       walk[i * NJ + j] = f.reachable(x, z, cell * 0.49) ? 1 : 0;
@@ -382,7 +386,7 @@ async function bake(key, place) {
       const fx = r.floorAt[Math.min(NI - 1, i + 1) * NJ + j] - r.floorAt[Math.max(0, i - 1) * NJ + j];
       const fz = r.floorAt[i * NJ + Math.min(NJ - 1, j + 1)] - r.floorAt[i * NJ + Math.max(0, j - 1)];
       const slope = (-fx * 0.45 - fz * 0.55) / (2 * cell);
-      rgb = groundRgb.map(v => v * clamp(0.9 + slope * 0.5, 0.55, 1.2));
+      rgb = (built.mapGround?.(bounds.minX + (i + 0.5) * cell, bounds.minZ + (j + 0.5) * cell) || groundRgb).map(v => v * clamp(0.9 + slope * 0.5, 0.55, 1.2));
     }
     // Relief: a cell whose north-west neighbour stands well above it lies in that neighbour's shadow.
     const h = Math.max(r.top[k], fl);

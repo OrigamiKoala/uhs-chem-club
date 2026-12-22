@@ -100,7 +100,8 @@ export function pickAimTarget(origin, dir, candidates, { blockers = [], slack = 
  */
 export function learnWorldAimTargets(world, eyeY) {
   if (!world._aimTargets) {
-    world._aimTargets = world.data.sites.map(site => {
+    // A station of a region that is not built now has no bench to point at.
+    world._aimTargets = world.data.sites.filter(site => !site.region || world.benchAnchor?.(site.questId)).map(site => {
       const a = world.benchAnchor?.(site.questId);
       // The plate is 4.8 x 1.3 along the bench's own x; the cased instrument
       // stands about a metre above it.

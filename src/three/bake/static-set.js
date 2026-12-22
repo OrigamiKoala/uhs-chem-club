@@ -17,24 +17,27 @@ import * as THREE from 'three';
 
 /** The square every world is walked inside (the pixel maps' bounds), with a margin for shadows cast into it. */
 export const BAKE_SQUARE = Object.freeze({ minX: -110, maxX: 110, minZ: -110, maxZ: 110 });
+/** The square of a part of a world that is baked on its own: this far each way from its middle. */
+export const PART_HALF = 80;
+export const partSquare = ({ x, z }) => ({ minX: x - PART_HALF, maxX: x + PART_HALF, minZ: z - PART_HALF, maxZ: z + PART_HALF });
 
-/** True when `o` or any ancestor keeps it live. */
-export function isLive(o) {
+/** True when `o` or any ancestor (up to `root`, when only a part of the world is asked about) keeps it live. */
+export function isLive(o, root = null) {
   if (!o.isMesh || o.isInstancedMesh || o.isSkinnedMesh || o.isPointSprites || o.isSprite) return true;
   if (o.userData.phys === 'ambient') return true;
   const mats = Array.isArray(o.material) ? o.material : [o.material];
   if (!mats[0] || mats.some(m => !m || m.transparent || m.visible === false)) return true;
-  for (let n = o; n; n = n.parent) {
+  for (let n = o; n && n !== root; n = n.parent) {
     const u = n.userData;
     if (u.bench || u.mover || u.noMerge || u.noBake || !n.visible) return true;
   }
   return false;
 }
 
-/** The static meshes of a built world, in traversal order. */
-export function staticMeshes(scene) {
+/** The static meshes of a built world, in traversal order; or of one part of it, `root`, that the world lays and drops as a whole. */
+export function staticMeshes(scene, root = null) {
   const out = [];
-  scene.traverse(o => { if (o.isMesh && !isLive(o)) out.push(o); });
+  scene.traverse(o => { if (o.isMesh && !isLive(o, root)) out.push(o); });
   return out;
 }
 

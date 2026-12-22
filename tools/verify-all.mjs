@@ -42,7 +42,8 @@ const PRIORITY = new Map([
   ['verify:quicklight', 6], ['verify:thornmere', 7], ['verify:lodestone', 8],
   ['verify:table', 9], ['verify:learn', 10]
 ]);
-jobs.sort((a, b) => (PRIORITY.get(a.name) ?? 99) - (PRIORITY.get(b.name) ?? 99));
+const rank = job => PRIORITY.get(job.name) ?? PRIORITY.get(job.name.split('#')[0]) ?? 99;
+jobs.sort((a, b) => rank(a) - rank(b));
 
 function runCommand(cmd) {
   return new Promise(resolve => {

@@ -53,6 +53,7 @@ At 3D Off the ship, star map, and Learn worlds are a pixel game (Erebus has a ma
 
 - **Any edit to a world, the ship or Erebus under `src/three/`** (layout, props, terrain, materials, `world-data/*.json`, a bench's position): re-bake with `node tools/gen-pixel-maps.mjs <key>` (all places: no key; `--png` writes previews to `tools/pixel-previews/` to look at). Keys are in `src/pixel/places.js`. Commit the changed `src/pixel/maps/*.json`.
 - **Walking speed:** the 3D walk (`fps-controls.js`) and the pixel walks (`ship-deck.js`, `world-walk.js`) move together; `verify:pixel` holds their floors.
+- **Thornmere's tracks, gates and ATV:** both games read `src/three/thornmere/map-plan.js`; a new region or a moved track needs only a re-bake.
 - **New Learn world:** add it to `PLACES` in `src/pixel/places.js` (`worldId`, `module`, `className`, `sources`), bake it, and make sure its name only uses letters in `src/pixel/font.js`. Benches, the boss arena, the landing pad, the crew and the planet's look are read from the world's own data; nothing else needs listing.
 - **New or moved bench, crew member, post or lead:** nothing to add by hand. Re-bake if the 3D layout moved, then run the check below; it fails if a bench or crew spot can't be walked to or a crew route has no path.
 - **New or moved ship terminal:** update `STATIONS` in `src/pixel/ship-deck.js` (spot, route, prompt label and the short name drawn on the deck) to match `interactiveTerminals` in `src/three/ship.js`, then re-bake `ship`.

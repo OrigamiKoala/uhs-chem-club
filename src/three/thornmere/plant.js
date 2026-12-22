@@ -10,10 +10,14 @@ import * as THREE from 'three';
 import { part, rng, roughLathe } from '../ember/kit.js';
 import { chamferBoxGeometry, turnedGeometry } from '../kettle/kit.js';
 import { MOUNDS, TAR_LEVEL, EDGE_IN, HOST_PLAN, ROOM, PAD, PAD_R } from './site-plan.js';
+import { REGIONS, trackAt } from './map-plan.js';
+import { mergeStatic } from '../materials/pbr-kit.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { trunkGeometry } from './trunk.js';
 
 export { buildLampPost, buildLandingPad } from '../ember/plant.js';
+/** The shapes everything outside a room is built from (`trackside.js` and `outlines.js` use them too). */
+export const shapes = { cyl: (...a) => cyl(...a), box: (...a) => box(...a), tree: (...a) => tree(...a), limb: (...a) => limb(...a), between: (...a) => between(...a) };
 
 // BUILT SHAPES (the realism pass): boxes chamfered and cylinders bevelled, uvs in metres (Kettle's kit geometry), so the photographed
 // bark and plate lie at their real size here as on the rooms. Wood that stands as a tree is `trunkGeometry`: furrowed, flared, broken.
@@ -147,10 +151,11 @@ export function buildPools(ctx) {
 
 /**
  * The far country, one landmark to each quarter, all beyond the walk and none of it solid (`phys: 'ambient'`):
- *   north  the drowned forest: bare snags standing in the tar to the horizon
+ *   south  the drowned forest: bare snags standing in the tar to the horizon
  *   east   a line of pump towers on stilts, their beams nodding
- *   south  the fortress behind the gate, plated, and one living giant over it
+ *   north  the fortress behind the gate, plated, and one living giant over it
  *   west   a trunk fallen across two far mounds, and a cone of pitch with a seep down its side
+ * All of it stands clear of the regions and their tracks (`map-plan.js`): the nearest is beyond the ring, or between two tracks.
  * Returns the group and the beams that move.
  */
 export function buildVista(ctx) {
@@ -161,54 +166,60 @@ export function buildVista(ctx) {
   const r = rng(0x7402);
   const movers = [];
 
-  // North: snags. Tapered, leaning a little, a few with a broken limb.
+  // Is there open tar for `pad` metres round here: no region, no track?
+  const open = (x, z, pad) => REGIONS.every(q => Math.hypot(x - q.x, z - q.z) > q.r + 12 + pad) && !trackAt(x, z);
+  // Snags. Tapered, leaning a little, a few with a broken limb: thick to the south, and a scatter beyond the ring all the way round.
   for (let i = 0; i < 46; i++) {
-    const x = -260 + r() * 520; const z = 130 + r() * 330;
+    let x = -260 + r() * 520, z = 130 + r() * 330;
+    if (i >= 30) { const a = r() * Math.PI * 2, d = 285 + r() * 90; x = Math.sin(a) * d; z = Math.cos(a) * d; }
+    if (!open(x, z, 8)) { r(); r(); continue; }
     const h = 38 + r() * 34; const rb = 2.2 + r() * 2.4;
-    const t = tree(ctx, g, rb * 0.25, rb, h, r() < 0.5 ? M.barkV : M.barkDarkV, x, TAR_LEVEL + h / 2 - 1, z, { seed: 0x700 + i, broken: 2 + rb, flare: 0.5, cols: 16, rows: 10, depth: 0.3 }, false);
+    const t = tree(ctx, g, rb * 0.25, rb, h, r() < 0.5 ? M.barkV : M.barkDarkV, x, TAR_LEVEL + h / 2 - 1, z, { seed: 0x700 + i, broken: 2 + rb, flare: 0.5, cols: 12, rows: 8, depth: 0.3 }, false);
     t.rotation.set((r() - 0.5) * 0.12, r() * 6, (r() - 0.5) * 0.12);
     if (r() < 0.45) g.add(limb(ctx, [x, TAR_LEVEL + h * 0.55, z], [x + (r() - 0.5) * 16, TAR_LEVEL + h * 0.55 + 7 + r() * 5, z + (r() - 0.5) * 16], rb * 0.3, rb * 0.12, M.barkDarkV, { seed: 0x780 + i, broken: 0.8, cols: 8, rows: 4 }));
   }
   // A few nearer snags either side of the walk, still out of reach.
-  for (const [x, z, h] of [[-84, 96, 30], [78, 104, 36], [-100, 6, 28], [96, -8, 33], [-98, -96, 31], [86, 78, 27]]) {
-    const t = tree(ctx, g, 0.7, 2.6, h, M.barkV, x, TAR_LEVEL + h / 2 - 1, z, { seed: Math.round(x * 7 + z), broken: 3.5, flare: 0.55, cols: 24, rows: 16, depth: 0.25 }, false);
+  for (const [x, z, h] of [[-34, 128, 30], [78, 104, 36], [-118, 44, 28], [118, 46, 33], [-100, -40, 31], [86, 78, 27], [126, -48, 30], [34, -146, 32], [-30, -156, 27]]) {
+    if (!open(x, z, 0)) continue;
+    const t = tree(ctx, g, 0.7, 2.6, h, M.barkV, x, TAR_LEVEL + h / 2 - 1, z, { seed: Math.round(x * 7 + z), broken: 3.5, flare: 0.55, cols: 18, rows: 12, depth: 0.25 }, false);
     t.rotation.z = (r() - 0.5) * 0.1;
   }
 
   // East: pump towers on stilts in a line, each with a walking beam.
   for (let i = 0; i < 6; i++) {
-    const x = 150 + i * 14; const z = -120 + i * 46;
+    const x = 292 + (i % 2) * 16; const z = -150 + i * 52;
     for (const [sx, sz] of [[-3, -3], [3, -3], [3, 3], [-3, 3]]) g.add(between(ctx, [x + sx, TAR_LEVEL - 1, z + sz], [x + sx * 0.5, 9, z + sz * 0.5], 0.3, M.darkSteel, 5));
     box(ctx, g, 7, 0.5, 7, M.rusted, x, 9.2, z, false);
     g.add(between(ctx, [x, 9.4, z], [x, 15, z], 0.35, M.darkSteel, 6));
     const beam = new THREE.Group();
     beam.position.set(x, 15, z);
     beam.add(part(ctx, chamferBoxGeometry(0.7, 0.9, 13, 0.04, [i * 1.7, i * 0.9]), M.rusted, 0, 0, 0));
-    beam.add(part(ctx, chamferBoxGeometry(1.1, 2.6, 1.4, 0.04, [i * 2.3, i * 1.1]), M.darkSteel, 0, -0.9, 6));
+    beam.add(part(ctx, chamferBoxGeometry(1.1, 2.6, 1.4, 0.04, [i * 2.3, i * 1.1]), M.rusted, 0, -0.9, 6));
+    mergeStatic(beam);
     beam.userData.noMerge = true;
     beam.userData.phase = i * 1.3;
     g.add(beam);
     movers.push(beam);
   }
 
-  // South: the fortress beyond the gate, and the living giant over it.
+  // North: the fortress beyond the gate, in the pocket of open tar inside the ring, and the living giant over it.
   const G = MOUNDS.M7;
-  box(ctx, g, 150, 26, 30, M.barkDark, G.x + 10, 12, -150, false);
-  for (let i = 0; i < 9; i++) box(ctx, g, 15, 20, 1.2, i % 2 ? M.armour : M.armourDark, G.x - 56 + i * 16.4, 13, -134.2, false);
-  for (const sx of [-70, 88]) tree(ctx, g, 9, 11, 40, M.barkV, G.x + sx, 19, -148, { seed: 0x7a0 + sx, broken: 4, flare: 0.25, cols: 32, rows: 10, depth: 0.4 }, false);
-  tree(ctx, g, 9, 16, 150, M.barkV, G.x + 30, 72, -230, { seed: 0x7b0, flare: 0.6, cols: 40, rows: 24, depth: 0.6 }, false);
+  box(ctx, g, 58, 24, 26, M.barkDark, G.x, 11, -110, false);
+  for (let i = 0; i < 4; i++) box(ctx, g, 13.4, 19, 1.2, i % 2 ? M.armour : M.armourDark, G.x - 21 + i * 14, 12.5, -96.2, false);
+  for (const sx of [-31, 31]) tree(ctx, g, 6, 7.5, 34, M.barkV, G.x + sx, 16, -109, { seed: 0x7a0 + sx, broken: 4, flare: 0.25, cols: 32, rows: 10, depth: 0.4 }, false);
+  tree(ctx, g, 9, 16, 150, M.barkV, G.x + 30, 72, -232, { seed: 0x7b0, flare: 0.6, cols: 40, rows: 24, depth: 0.6 }, false);
   for (let i = 0; i < 7; i++) {
     const a = (i / 7) * Math.PI * 2;
-    g.add(limb(ctx, [G.x + 30, 120, -230], [G.x + 30 + Math.cos(a) * 70, 150 + (i % 3) * 12, -230 + Math.sin(a) * 70], 5, 2, M.barkDarkV, { seed: 0x7c0 + i, cols: 12, rows: 8, depth: 0.3 }));
+    g.add(limb(ctx, [G.x + 30, 120, -232], [G.x + 30 + Math.cos(a) * 70, 150 + (i % 3) * 12, -232 + Math.sin(a) * 70], 5, 2, M.barkDarkV, { seed: 0x7c0 + i, cols: 12, rows: 8, depth: 0.3 }));
   }
 
   // West: a trunk fallen across two far mounds, and a cone of pitch with a seep.
-  for (const z of [-30, 60]) { const m = part(ctx, new THREE.SphereGeometry(26, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), M.pitch, -190, TAR_LEVEL - 4, z); m.scale.y = 0.42; g.add(m); }
-  g.add(limb(ctx, [-192, 9.5, -44], [-186, 11.5, 74], 7, 5.8, M.barkV, { seed: 0x7d0, broken: 3, cols: 28, rows: 20, depth: 0.4 }));
+  for (const z of [-30, 60]) { const m = part(ctx, new THREE.SphereGeometry(26, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), M.pitch, -318, TAR_LEVEL - 4, z); m.scale.y = 0.42; g.add(m); }
+  g.add(limb(ctx, [-320, 9.5, -44], [-314, 11.5, 74], 7, 5.8, M.barkV, { seed: 0x7d0, broken: 3, cols: 28, rows: 20, depth: 0.4 }));
   // The cone eroded: its flanks slump and gully (ember/kit `roughLathe`).
-  const cone = part(ctx, roughLathe([[46, -17], [36, -13.5], [27, -9], [19, -3], [13, 3], [8.5, 9], [5.5, 13.5], [3.5, 16.2], [0, 17]], 40, 0x7e1, 0.26), M.pitch, -230, TAR_LEVEL + 16, -150);
+  const cone = part(ctx, roughLathe([[46, -17], [36, -13.5], [27, -9], [19, -3], [13, 3], [8.5, 9], [5.5, 13.5], [3.5, 16.2], [0, 17]], 40, 0x7e1, 0.26), M.pitch, -296, TAR_LEVEL + 16, -196);
   g.add(cone);
   cone.rotation.y = 0.4;
-  g.add(between(ctx, [-228, TAR_LEVEL + 33, -148], [-204, TAR_LEVEL + 1, -128], 1.6, M.tar, 6));
+  g.add(between(ctx, [-294, TAR_LEVEL + 33, -194], [-270, TAR_LEVEL + 1, -174], 1.6, M.tar, 6));
   return { group: g, movers };
 }

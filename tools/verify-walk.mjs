@@ -251,6 +251,7 @@ for (const [name, cls] of Object.entries(WORLDS)) {
   console.log(`\n${name}\n`);
   const mod = await import(`../src/three/${name}.js`);
   const w = new mod[cls](null);
+  w.layForMap?.();
   const t0 = performance.now();
   const grid = walkGridOf(w);
   const ms = performance.now() - t0;

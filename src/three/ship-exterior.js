@@ -1108,7 +1108,8 @@ export function solveLanding(world, { prefer, faceToward, bounds = 96 } = {}) {
 export function landingPrefsFor(world) {
   const pad = world.data?.landmarks?.find(l => l.asset === 'landing-pad');
   if (pad) {
-    const sites = world.data.sites || [];
+    // The benches round the pad: not those of a part of the world that is built only when neared (Thornmere's regions).
+    const sites = (world.data.sites || []).filter(v => !v.region);
     const cx = sites.reduce((s, v) => s + v.pos[0], 0) / Math.max(1, sites.length);
     const cz = sites.reduce((s, v) => s + v.pos[2], 0) / Math.max(1, sites.length);
     return { prefer: { x: pad.pos[0], z: pad.pos[2] }, faceToward: { x: cx, z: cz } };

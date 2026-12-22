@@ -6,7 +6,7 @@
 import { installDomShim } from './dom-shim.mjs';
 installDomShim({ tier: 'T4' });
 const THREE = await import('three');
-const { staticMeshes, isGround, worldTriangles, triangleHash, BAKE_SQUARE } = await import('../../src/three/bake/static-set.js');
+const { staticMeshes, isGround, worldTriangles, triangleHash, BAKE_SQUARE, partSquare } = await import('../../src/three/bake/static-set.js');
 
 export const BAKE_WORLDS = {
   erebus: ['../../src/three/world.js', 'WorldScene'],
@@ -23,7 +23,9 @@ export const BAKE_WORLDS = {
   quicklight: ['../../src/three/quicklight.js', 'QuicklightWorld'],
   lodestone: ['../../src/three/lodestone.js', 'LodestoneWorld'],
   thornmere: ['../../src/three/thornmere.js', 'ThornmereWorld'],
-  cinderhalo: ['../../src/three/cinderhalo.js', 'CinderHaloWorld']
+  cinderhalo: ['../../src/three/cinderhalo.js', 'CinderHaloWorld'],
+  // A region of Thornmere, laid as the game lays it and baked over its own square: one entry for each that is built.
+  'thornmere-channels': ['../../src/three/thornmere.js', 'ThornmereWorld', 's2-nucleophiles']
 };
 
 /** Bump when the bake's method or the manifest's meaning changes, so old bakes are reported stale. */
@@ -73,18 +75,25 @@ export function lightsOf(scene) {
 
 /** Build `name` headlessly and take what the bake needs. */
 export async function bakeScene(name) {
-  const [file, cls] = BAKE_WORLDS[name];
+  const [file, cls, part] = BAKE_WORLDS[name];
   const mod = await import(file);
   const world = new mod[cls](null);
   const scene = world.scene;
+  let square = BAKE_SQUARE, laid = null;
+  if (part) {
+    const s = world.country.regions.get(part);
+    for (const _ of world.country.lay(s)) void _;
+    world.country.reveal(s, true);
+    laid = s.near; square = partSquare(s.region);
+  }
   scene.updateMatrixWorld(true);
-  const meshes = staticMeshes(scene);
+  const meshes = part ? [...staticMeshes(scene), ...staticMeshes(laid, laid)] : staticMeshes(scene);
   const ground = meshes.filter(isGround);
   // Occluders, mesh by mesh, with an albedo per triangle for the bounce: the material's colour, darker under a map
   // (a painted texture's mean is well under its colour's), held to what real surfaces reflect.
   const parts = [], albedos = [], colours = [];
   for (const m of meshes) {
-    const t = worldTriangles([m], { square: BAKE_SQUARE, margin: OCCLUDER_MARGIN });
+    const t = worldTriangles([m], { square, margin: OCCLUDER_MARGIN });
     if (!t.length) continue;
     const mat = Array.isArray(m.material) ? m.material[0] : m.material;
     const a = Math.min(0.85, Math.max(0.05, (mat.color ? lum(mat.color) : 0.5) * (mat.map ? 0.6 : 1)));
@@ -100,14 +109,14 @@ export async function bakeScene(name) {
     occ.set(p, o); albedoRgb.set(colours[i], o / 3); o += p.length;
     albedo.set(albedos[i], q); q += albedos[i].length;
   });
-  const groundTris = worldTriangles(ground, { square: BAKE_SQUARE, margin: 2 });
+  const groundTris = worldTriangles(ground, { square, margin: 2 });
   // The ground's colour per triangle, for the probes' open-plain reference (what a lone wall on this ground gets).
-  const groundParts = ground.map(m => fillRGB(worldTriangles([m], { square: BAKE_SQUARE, margin: 2 }).length / 9, albedoRGB(m, true)));
+  const groundParts = ground.map(m => fillRGB(worldTriangles([m], { square, margin: 2 }).length / 9, albedoRGB(m, true)));
   const groundAlbedo = new Float32Array(groundTris.length / 3);
   groundParts.reduce((at, c) => (groundAlbedo.set(c, at), at + c.length), 0);
   const { sun, hemi } = lightsOf(scene);
   return {
-    world, scene, meshes, ground, occ, albedo, albedoRgb, groundTris, groundAlbedo, sun, hemi, cover: coverBoxesOf(world),
+    world, scene, square, meshes, ground, occ, albedo, albedoRgb, groundTris, groundAlbedo, sun, hemi, cover: part ? coverBoxesOf({ coverBoxes: world.country.coverFor(part) }) : coverBoxesOf(world),
     hash: triangleHash(occ),
     groundHash: triangleHash(groundTris)
   };

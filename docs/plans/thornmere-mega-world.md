@@ -8,7 +8,7 @@ a small boss at the end of each and the Carapace at the end of the world. Keep t
 | Phase | What | State |
 | --- | --- | --- |
 | 0 | Archive the old Thornmere quests and the Erebus quest; build the chamber, the site list, stations, routes, saving and checks | Done 2026-12-21 |
-| 1 | The larger map and the ATV (`docs/prompts/thornmere-map-atv.md`): first `core`, with the Channels finished as the example; the owner drives it; then the other five regions, one session each | Next |
+| 1 | The larger map and the ATV (`docs/prompts/thornmere-map-atv.md`): first `core`, with the Channels finished as the example; the owner drives it; then the other five regions, one session each | `core` built 2026-12-22, waiting for the owner's drive (`thornmere-map.md`) |
 | 2 | Site 1, The Basics (`docs/prompts/thornmere-site.md`, `{site}` = `s1-basics`). The owner plays it before any other site starts | Not started |
 | 3 | Sites 2 to 7, one fresh session each, in order | Not started |
 | 4 | The finale: the Carapace, and a body in the chamber for each small boss | Not started |
@@ -32,13 +32,13 @@ Until site 1 is live the star map shows Thornmere as "Coming soon". The swamp ca
 
 ## 2. The map
 
-Thornmere is one tar swamp under one grey sky. The part that is built is 192 m across, and its six rooms are site 1's stations. Phase 1 adds
+Thornmere is one tar swamp under one grey sky. The middle is 192 m across, and its six rooms are site 1's stations. Phase 1 adds
 six more parts of the same swamp round it. Each part has its own shape of ground and one sight that no other part has.
 
 | Site | Part of the swamp | What makes it different | Stages | Small boss |
 | --- | --- | --- | --- | --- |
 | 1 The Basics | **The Mounds** (built), middle | Open tar, with rooms on mounds of hardened pitch | 59 | The Bogwalker |
-| 2 Nucleophilic Attacks | **The Channels**, south-west | The tar moves here: slow, narrow streams between high pitch banks, crossed by log bridges and held by timber sluices | 58 | The Flanker |
+| 2 Nucleophilic Attacks | **The Channels** (built), south-west | The tar moves here: slow, narrow streams between high pitch banks, crossed by log bridges and held by timber sluices | 58 | The Flanker |
 | 3 Functional Groups | **The Tapped Grove**, west | The only place the giant trees are still whole, standing close together. Each trunk is collared and tapped, with spouts, buckets and sorted barrels at its foot | 60 | The Sorter |
 | 4 Stereochemistry | **The Still Pools**, north-west | Tar so flat that it reflects. Leaning trunks stand in pairs and meet their reflections | 59 | The Twin |
 | 5 Rings | **The Root Rings**, north | The largest trees rotted away and left their roots: round walls, one inside another, that the track winds through | 57 | The Knot |

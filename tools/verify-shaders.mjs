@@ -871,6 +871,13 @@ function checkClusteredLights(name, world) {
     for (const b of sources) if (a.position.distanceTo(b.position) <= b.distance) c++;
     if (c > maxOverlap) maxOverlap = c;
   }
+  // A region built as the player nears it hangs its own lamps in the pool's spare places.
+  for (const s of world.country?.regions.values() || []) {
+    if (!s.region.built) continue;
+    world.country.settle(s.region.x, s.region.z);
+    for (const a of sources) maxOverlap = Math.max(maxOverlap, sources.filter(b => a.position.distanceTo(b.position) <= b.distance).length);
+    if (s.shop.lamps.length > world.country.slots.length) fail(`${name}: ${s.region.name} has ${s.shop.lamps.length} lamps for ${world.country.slots.length} places`);
+  }
   if (maxOverlap > CLUSTERED_LIMITS.maxLightsPerCluster) {
     fail(`${name}: ${maxOverlap} overlapping lamps at densest spot exceed maxLightsPerCluster (${CLUSTERED_LIMITS.maxLightsPerCluster})`);
   }

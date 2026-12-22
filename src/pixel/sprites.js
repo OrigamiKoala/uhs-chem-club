@@ -249,6 +249,56 @@ export function marker(name) {
   return c;
 }
 
+/* ------------------------------------------------------------------ Thornmere's ATV */
+
+/* Slots: T tyre, K tyre's tread, B body, D its shaded side, S seat, M steel, Y lamp, R rack. */
+const ATV = {
+  down: [
+    '..RRRRRRRR..',
+    '..RMRMMRMR..',
+    'MM..SSSS..MM',
+    '.MBBSSSSBBM.',
+    'TTBBBSSBBBTT',
+    'TKBBBBBBBBKT',
+    'TTYYDBBDYYTT',
+    'TKYYDMMDYYKT',
+    'TT..DMMD..TT',
+    'TT........TT'
+  ],
+  up: [
+    'MM...BB...MM',
+    '.MBBBBBBBBM.',
+    'TTBBSSSSBBTT',
+    'TKBBSSSSBBKT',
+    'TTBBSSSSBBTT',
+    'TKRRRRRRRRKT',
+    'TTRMRMMRMRTT',
+    'TKDDDDDDDDKT',
+    'TT..DMMD..TT',
+    'TT........TT'
+  ],
+  side: [
+    '...........MM.',
+    '...........M..',
+    'RRRR.SSSS.BBB.',
+    '.MM.SSSSSBBBBY',
+    'BBBBBBBBBBBBBY',
+    '.TTTBDDDDBTTT.',
+    'TTKTTDMMDTTKTT',
+    'TKMKTDDDDTKMKT',
+    'TTKTT....TTKTT',
+    '.TTT......TTT.'
+  ]
+};
+const ATV_PAL = { T: '#1d1c1e', K: '#35332f', B: '#7a5a3a', D: '#4b3826', S: '#2c2a2b', M: '#8c8f94', Y: '#f2c46a', R: '#5b5e63' };
+const atvCache = new Map();
+/** The ATV facing 'down' | 'up' | 'left' | 'right'. */
+export function atvSprite(face) {
+  let c = atvCache.get(face);
+  if (!c) { c = paintGrid(ATV[face === 'left' || face === 'right' ? 'side' : face], ATV_PAL, { flip: face === 'left' }); atvCache.set(face, c); }
+  return c;
+}
+
 /* ------------------------------------------------------------------ the Avalon, seen from above */
 
 const SHIP_ROWS = [
@@ -315,4 +365,4 @@ export function shipHeading(dx, dy) {
 }
 
 /** The raw grids, for `verify:pixel` (every row of a sprite the same width). */
-export const SPRITE_GRIDS = Object.freeze({ BODY, STRIDE, MARK, SHIP_ROWS });
+export const SPRITE_GRIDS = Object.freeze({ BODY, STRIDE, MARK, ATV, SHIP_ROWS });

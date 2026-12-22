@@ -101,13 +101,31 @@ export function platesInView(THREE, world) {
  */
 export function lowOverhead(THREE, world, cells, { low = 2.0, allow = () => false } = {}) {
   const bodies = bodiesOf(world).filter(o => { for (let n = o; n; n = n.parent) if (n.userData?.phys === 'ground') return false; return true; });
-  const ray = new THREE.Raycaster();
-  ray.far = low;
+  // The bodies' triangles are sorted by the metre of floor they hang over, so a cell is asked only about those above it.
+  const asked = cells.filter(([x, z]) => !allow(x, z)).map(([x, z]) => [x, z, world.getTerrainHeight(x, z) + 0.05]);
+  const key = (i, j) => (i + 4096) * 8192 + j + 4096, over = new Map();
+  let least = Infinity, most = -Infinity;
+  for (const [x, z, y] of asked) { over.set(key(Math.floor(x), Math.floor(z)), []); least = Math.min(least, y); most = Math.max(most, y + low); }
+  const m = new THREE.Matrix4(), im = new THREE.Matrix4();
+  for (const o of bodies) {
+    const pos = o.geometry.attributes.position, idx = o.geometry.index, n = idx ? idx.count : pos.count;
+    for (let inst = 0; inst < (o.isInstancedMesh ? o.count : 1); inst++) {
+      m.copy(o.matrixWorld); if (o.isInstancedMesh) { o.getMatrixAt(inst, im); m.multiply(im); }
+      const side = [].concat(o.material)[0].side, flip = (m.determinant() < 0) !== (side === THREE.BackSide);
+      const P = Array.from({ length: pos.count }, (_, i) => new THREE.Vector3().fromBufferAttribute(pos, i).applyMatrix4(m));
+      for (let t = 0; t + 2 < n; t += 3) {
+        const a = P[idx ? idx.getX(t) : t], b = P[idx ? idx.getX(t + 1) : t + 1], c = P[idx ? idx.getX(t + 2) : t + 2];
+        if (Math.max(a.y, b.y, c.y) < least || Math.min(a.y, b.y, c.y) > most) continue;
+        const tri = [a, flip ? c : b, flip ? b : c, side !== THREE.DoubleSide];
+        for (let i = Math.floor(Math.min(a.x, b.x, c.x)); i <= Math.floor(Math.max(a.x, b.x, c.x)); i++) for (let j = Math.floor(Math.min(a.z, b.z, c.z)); j <= Math.floor(Math.max(a.z, b.z, c.z)); j++) over.get(key(i, j))?.push(tri);
+      }
+    }
+  }
+  const ray = new THREE.Ray(new THREE.Vector3(), new THREE.Vector3(0, 1, 0)), hit = new THREE.Vector3();
   const out = [];
-  for (const [x, z] of cells) {
-    if (allow(x, z)) continue;
-    ray.set(new THREE.Vector3(x, world.getTerrainHeight(x, z) + 0.05, z), new THREE.Vector3(0, 1, 0));
-    if (ray.intersectObjects(bodies, false).length) out.push([x, z]);
+  for (const [x, z, y] of asked) {
+    ray.origin.set(x, y, z);
+    if (over.get(key(Math.floor(x), Math.floor(z))).some(([a, b, c, cull]) => ray.intersectTriangle(a, b, c, cull, hit) && hit.y - y <= low)) out.push([x, z]);
   }
   return out;
 }

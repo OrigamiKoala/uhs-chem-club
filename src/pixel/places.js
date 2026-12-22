@@ -28,7 +28,7 @@ export const PLACES = Object.freeze({
   brinewire: { kind: 'world', worldId: 'unit10', module: 'brinewire', className: 'BrinewireWorld', cell: 0.5, sources: worldSources('brinewire') },
   quicklight: { kind: 'world', worldId: 'unit11', module: 'quicklight', className: 'QuicklightWorld', cell: 0.5, sources: worldSources('quicklight') },
   lodestone: { kind: 'world', worldId: 'unit12', module: 'lodestone', className: 'LodestoneWorld', cell: 0.5, sources: worldSources('lodestone') },
-  thornmere: { kind: 'world', worldId: 'unit13', module: 'thornmere', className: 'ThornmereWorld', cell: 0.5, sources: worldSources('thornmere') },
+  thornmere: { kind: 'world', worldId: 'unit13', module: 'thornmere', className: 'ThornmereWorld', cell: 0.5, colours: 56, sources: worldSources('thornmere') },
   cinderhalo: { kind: 'world', worldId: 'unit14', module: 'cinderhalo', className: 'CinderHaloWorld', cell: 0.5, sources: worldSources('cinderhalo') }
 });
 

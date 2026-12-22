@@ -41,7 +41,8 @@ import { BAKE_SQUARE } from './static-set.js';
 export const PROBE_WORLDS = Object.freeze([
   'tallow', 'lanternfall', 'ligar', 'bellows', 'ember', 'mirrowen', 'kettle',
   'teeter', 'verdigris', 'brinewire', 'quicklight', 'lodestone', 'thornmere', 'cinderhalo',
-  'erebus'
+  'erebus',
+  'thornmere-channels'
 ]);
 
 /** Bump when the probes' method or encoding changes (`verify:bake` then reports every probe bake stale). */

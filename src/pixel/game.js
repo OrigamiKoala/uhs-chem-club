@@ -2,7 +2,7 @@
  * game.js — The 3D Off walking game: one low-resolution canvas, a baked place, the player and whatever
  * the caller stands on it (crew, bench lamps, items).
  *
- * COST. The place is painted once (`map-data.js` `paintPlace`); a frame is one `drawImage` of the part in
+ * COST. The place is painted once (`map-data.js` `mapPicture`; a very large one in pieces, as they come into view); a frame is one `drawImage` of the part in
  * view plus a few dozen small sprites, on a canvas of roughly 320 × 240 pixels that CSS scales up by a
  * whole number with no smoothing. The loop draws at most 60 frames a second (fewer makes a walk judder at
  * large scales) and stops when the page is hidden or the canvas leaves the page. There is no WebGL in it.
@@ -16,7 +16,9 @@
  *   place, cellPx        the decoded place and the pixels per cell it is painted at
  *   spawn [x, z], face   where the player starts
  *   speed, runSpeed      metres a second
- *   targets()            [{ x, z, reach, label, act }]: what [E] can use, read every frame
+ *   targets()            [{ x, z, reach, label, act }]: what [E] can use, read every frame; one with no `act`
+ *                        only says its label
+ *   ride                 a vehicle (`thornmere.js`): while `on`, it sets the speed, where there is room, and what is drawn
  *   sprites()            [{ x, z, img, lift?, layer? }]: what stands on the map besides the player
  *   labels(t)            [{ x, z, text, color?, lift? }]: names drawn on the map in the pixel font, centred
  *                        `lift` pixels above the point
@@ -24,7 +26,7 @@
  *   update(dt, player)   step anything that moves (the crew)
  *   onKey(e)             first look at a key the game would not use itself
  */
-import { paintPlace } from './map-data.js';
+import { mapPicture } from './map-data.js';
 import { findPath } from './path.js';
 import { personFrame, PLAYER_LOOK, faceOf, marker } from './sprites.js';
 import { drawText, textWidth } from './font.js';
@@ -89,11 +91,14 @@ export function mountPixelGame(root, opts) {
   const promptBtn = wrap.querySelector('.px-prompt');
   const stickEl = wrap.querySelector('.px-stick');
   const ctx = canvas.getContext('2d', { alpha: false });
-  const mapCanvas = paintPlace(place, cellPx);
+  const mapCanvas = mapPicture(place, cellPx);
+  const ride = opts.ride || null;
   const pxPerM = cellPx / place.cell;
 
   const start = place.nearestWalkable(opts.spawn[0], opts.spawn[1]) || [place.spawn[0], place.spawn[1]];
   const player = { x: start[0], z: start[1], face: opts.face || 'up', moving: false, step: 0, walkMs: 0, running: false };
+
+  if (ride) ride.player = player;
 
   let W = 320, H = 200, scale = 1;
   let disposed = false;
@@ -136,10 +141,11 @@ export function mountPixelGame(root, opts) {
 
   /* ---------------------------------------------------------------- moving */
 
+  const room = (x, z) => (ride?.on ? ride.fits(x, z) : place.walkable(x, z));
   function tryMove(dx, dz) {
     let moved = false;
-    if (dx && place.walkable(player.x + dx, player.z)) { player.x += dx; moved = true; }
-    if (dz && place.walkable(player.x, player.z + dz)) { player.z += dz; moved = true; }
+    if (dx && room(player.x + dx, player.z)) { player.x += dx; moved = true; }
+    if (dz && room(player.x, player.z + dz)) { player.z += dz; moved = true; }
     return moved;
   }
 
@@ -150,7 +156,7 @@ export function mountPixelGame(root, opts) {
     if (keys.has('up')) dz -= 1;
     if (keys.has('down')) dz += 1;
     if (stick && (Math.abs(stick.dx) > 0.2 || Math.abs(stick.dy) > 0.2)) { dx = stick.dx; dz = stick.dy; }
-    const v = (keys.has('run') ? runSpeed : speed) * dt;
+    const v = (ride?.on ? ride.speed(dt, Boolean(dx || dz || path?.length), player) : keys.has('run') ? runSpeed : speed) * dt;
     if (dx || dz) {
       path = null; pendingAct = null;
       const l = Math.hypot(dx, dz);
@@ -189,9 +195,9 @@ export function mountPixelGame(root, opts) {
 
   /** Walk to (x, z) on foot; `then` is a target to use on arriving. */
   function walkTo(x, z, then = null) {
-    const at = place.nearestWalkable(x, z, 6);
+    const at = ride?.on ? ride.nearest(x, z) : place.nearestWalkable(x, z, 6);
     if (!at) return false;
-    const p = findPath(place, player.x, player.z, at[0], at[1]);
+    const p = findPath(place, player.x, player.z, at[0], at[1], ride?.on ? { closed: ride.closed } : {});
     if (!p) return false;
     path = p;
     pendingAct = then;
@@ -201,6 +207,7 @@ export function mountPixelGame(root, opts) {
   /* ---------------------------------------------------------------- targets */
 
   function nearest() {
+    if (ride?.on) return { label: ride.label(), act: () => { path = null; ride.off(player); } };
     let best = null, bd = Infinity;
     for (const t of opts.targets?.() || []) {
       const d = Math.hypot(t.x - player.x, t.z - player.z);
@@ -211,7 +218,7 @@ export function mountPixelGame(root, opts) {
 
   function syncPrompt() {
     near = nearest();
-    const text = near ? (touch ? near.label : `[E] ${near.label}`) : '';
+    const text = near ? (touch || !near.act ? near.label : `[E] ${near.label}`) : '';
     if (text === shown) return;
     shown = text;
     promptBtn.hidden = !near;
@@ -221,7 +228,7 @@ export function mountPixelGame(root, opts) {
   function use() {
     if (isLineCardOpen()) { advanceLineCard(); return; }
     const t = near || nearest();
-    if (t) t.act();
+    t?.act?.();
   }
 
   promptBtn.addEventListener('click', () => { use(); canvas.focus({ preventScroll: true }); });
@@ -270,7 +277,8 @@ export function mountPixelGame(root, opts) {
     const [wx, wz] = toWorld(sx, sy);
     // A tap on something usable walks there and uses it.
     let hit = null, hd = Infinity;
-    for (const t of opts.targets?.() || []) {
+    for (const t of (ride?.on ? [] : opts.targets?.()) || []) {
+      if (!t.act) continue;
       const d = Math.hypot((t.hitX ?? t.x) - wx, (t.hitZ ?? t.z) - wz);
       if (d < Math.max(1.6, 14 / pxPerM) && d < hd) { hd = d; hit = t; }
     }
@@ -344,11 +352,12 @@ export function mountPixelGame(root, opts) {
     ctx.fillRect(0, 0, W, H);
     const sx0 = Math.max(0, camX), sy0 = Math.max(0, camY);
     const sw = Math.min(mapCanvas.width - sx0, W - Math.max(0, -camX)), sh = Math.min(mapCanvas.height - sy0, H - Math.max(0, -camY));
-    if (sw > 0 && sh > 0) ctx.drawImage(mapCanvas, sx0, sy0, sw, sh, Math.max(0, -camX), Math.max(0, -camY), sw, sh);
+    if (sw > 0 && sh > 0) mapCanvas.draw(ctx, sx0, sy0, sw, sh, Math.max(0, -camX), Math.max(0, -camY));
 
     const list = (opts.sprites?.(t) || []).slice();
     const frame = player.moving ? 1 + (Math.floor(player.walkMs / (player.running ? STRIDE_MS.run : STRIDE_MS.walk)) % 2) : 0;
-    list.push({ x: player.x, z: player.z, img: personFrame('player', PLAYER_LOOK, player.face, frame), person: true });
+    if (ride?.on) list.push(...ride.riding(player));
+    else list.push({ x: player.x, z: player.z, img: personFrame('player', PLAYER_LOOK, player.face, frame), person: true });
     list.sort((a, b) => (a.layer || 0) - (b.layer || 0) || a.z - b.z);
     for (const s of list) {
       const [x, y] = toScreen(s.x, s.z);
@@ -381,6 +390,7 @@ export function mountPixelGame(root, opts) {
     if (!busy) steer(dt);
     player.running = keys.has('run');
     player.walkMs = player.moving ? player.walkMs + dt * 1000 : 0;
+    ride?.update(dt, player);
     opts.update?.(dt, player);
     if (acc >= FRAME_MS) {
       acc = 0;

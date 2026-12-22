@@ -28,10 +28,10 @@ import path from 'node:path';
 import os from 'node:os';
 import { Worker } from 'node:worker_threads';
 import { fileURLToPath } from 'node:url';
-import { bakeScene, BAKE_WORLDS, BAKE_SQUARE, BAKE_VERSION, sunDirection, sunToSky } from './lib/bake-scene.mjs';
+import { bakeScene, BAKE_WORLDS, BAKE_VERSION, sunDirection, sunToSky } from './lib/bake-scene.mjs';
 import { encodePNG } from './lib/png.mjs';
 import {
-  PROBE_WORLDS, PROBE_TILT_CAP, PROBE_N, PROBE_LAYERS, PROBE_CELL, PROBE_BIAS, ATLAS_W, ATLAS_H, LUM, encodeRatio, atlasIndex, layerHeight, PROBE_VERSION
+  PROBE_WORLDS, PROBE_TILT_CAP, PROBE_N, PROBE_LAYERS, PROBE_BIAS, ATLAS_W, ATLAS_H, LUM, encodeRatio, atlasIndex, layerHeight, PROBE_VERSION
 } from '../src/three/bake/probes.js';
 
 const THREE = await import('three');
@@ -40,6 +40,9 @@ const { MeshBVH } = await import('three-mesh-bvh');
 const here = path.dirname(fileURLToPath(import.meta.url));
 const args = process.argv.slice(2);
 const opt = (name, def) => { const i = args.indexOf(name); return i >= 0 ? Number(args[i + 1]) : def; };
+// With no world named every world is baked over, so an option it does not know stops it.
+const odd = args.find(a => a.startsWith('-') && !['--size', '--threads', '--only', '--rays'].includes(a));
+if (odd) { console.error(`unknown option "${odd}"\nnode tools/bake-lightmaps.mjs [world ...] [--size 1024] [--threads 8] [--only ground|probes] [--rays 192]`); process.exit(2); }
 const SIZE = opt('--size', 1024);
 const THREADS = opt('--threads', Math.max(1, os.cpus().length));
 const ONLY = (() => { const i = args.indexOf('--only'); return i >= 0 ? args[i + 1] : null; })();
@@ -99,7 +102,7 @@ async function bakeGround(name, s, dir, t0) {
   const S = sunToSky(s.sun, s.hemi);
   const occ = serialize(s.occ);
   const ground = serialize(s.groundTris);
-  const params = { N: SIZE, square: BAKE_SQUARE, L: L.toArray(), softDeg, S, sunRays: 12, skyRays: 36, cover: s.cover };
+  const params = { N: SIZE, square: s.square, L: L.toArray(), softDeg, S, sunRays: 12, skyRays: 36, cover: s.cover };
   const rgb = new Uint8Array(SIZE * SIZE * 3);
   await runWorkers('lib/bake-worker.mjs', { occ, ground, albedo: s.albedo, params }, ({ rows, out }) => {
     rows.forEach((j, r) => rgb.set(out.subarray(r * SIZE * 3, (r + 1) * SIZE * 3), j * SIZE * 3));
@@ -113,7 +116,7 @@ async function bakeGround(name, s, dir, t0) {
   const manifest = {
     version: BAKE_VERSION,
     world: name,
-    square: BAKE_SQUARE,
+    square: s.square,
     size: SIZE,
     channels: { r: 'sun visibility', g: 'sky visibility', b: 'bounce, share of open sky' },
     sun: { direction: L.toArray().map(v => +v.toFixed(5)), softDeg: +softDeg.toFixed(2), sunToSky: +S.toFixed(3) },
@@ -140,7 +143,7 @@ async function bakeProbes(name, s, dir) {
   const N = PROBE_N, K = PROBE_LAYERS;
   const occ = serialize(s.occ);
   const ground = serialize(s.groundTris);
-  const params = { square: BAKE_SQUARE, L: sunDirection(s.sun).toArray(), S: sunToSky(s.sun, s.hemi), rays: PROBE_RAYS, cover: s.cover };
+  const params = { square: s.square, L: sunDirection(s.sun).toArray(), S: sunToSky(s.sun, s.hemi), rays: PROBE_RAYS, cover: s.cover };
   const ratio = new Float32Array(N * N * K * 18);
   const state = new Uint8Array(N * N * K);
   const height = new Float32Array(N * N);
@@ -242,7 +245,7 @@ async function bakeProbes(name, s, dir) {
   const info = {
     version: PROBE_VERSION,
     file: 'probes.png',
-    n: N, layers: K, cell: PROBE_CELL, bias: PROBE_BIAS,
+    n: N, layers: K, cell: +((s.square.maxX - s.square.minX) / N).toFixed(6), bias: PROBE_BIAS,
     layerHeights: Array.from({ length: K }, (_, k) => +layerHeight(k).toFixed(3)),
     hMin: +hMin.toFixed(3), hMax: +hMax.toFixed(3),
     ...(PROBE_TILT_CAP[name] != null ? { tiltCap: PROBE_TILT_CAP[name] } : {}),
