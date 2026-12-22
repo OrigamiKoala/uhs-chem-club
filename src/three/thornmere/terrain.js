@@ -17,6 +17,7 @@
 import * as THREE from 'three';
 import { fbm2, buildRibbon, buildDisc } from '../ember/terrain.js';
 import { MOUNDS, RIDGES, TAR_LEVEL, LAKE_BED, EDGE_IN, RIDGE_HALF, PAD, PAD_R, PAD_RISE, HOST_PLAN, ROOM, YARDS, HALLS, routeTo } from './site-plan.js';
+import { noise3 } from '../ember/kit.js';
 import { groundHeight, landHeight, trackAt, TRACK_HALF, regionAt, REGIONS, REGION_HOSTS, TRACK_CLEAR, MAP_BOUND } from './map-plan.js';
 
 export { buildRibbon, buildDisc };
@@ -115,6 +116,13 @@ export function wearAt(x, z, t = trackAt(x, z)) {
   }
   return k;
 }
+/** What lies on the mud at (x, z): how much moss and how much litter, each 0 to 1, by drifts some metres across. Moss keeps off the ways and the tar. */
+export function groundCover(x, z, y, wear = wearAt(x, z)) {
+  const above = y - TAR_LEVEL, a = noise3(x * 0.055, 0.5, z * 0.055, 71), b = noise3(x * 0.21, 0.5, z * 0.21, 73), c = noise3(x * 0.6, 0.5, z * 0.6, 79);
+  const moss = smooth(0.4, 0.6, a * 0.55 + b * 0.3 + c * 0.15) * (1 - smooth(0.1, 0.5, wear + (c - 0.5) * 0.3)) * smooth(0.3, 1.0, above + b * 0.4);
+  const litter = smooth(0.42, 0.62, b * 0.55 + c * 0.45) * (1 - wear * 0.75) * smooth(0.25, 0.8, above);
+  return [moss, litter];
+}
 /** 1 where a roof keeps the rain off the floor (a room, a hall): no puddles there. */
 export function roofedAt(x, z) {
   for (const p of SHADED) if (Math.hypot(x - p.centre[0], z - p.centre[1]) < ROOM.r + 0.8) return 1;
@@ -200,7 +208,8 @@ export function* groundSteps(piece, { step = 1, rows = 6 } = {}) {
     // What the ground is made of is the material's business (ground-look.js); the mesh only says how shaded it is by the walls on it.
     const shade = contactShade(x, z);
     col.push(shade, shade, shade);
-    wear.push(wearAt(x, z, t), roofedAt(x, z));
+    const trod = wearAt(x, z, t);
+    wear.push(trod, roofedAt(x, z), ...groundCover(x, z, y, trod));
     // No ruts where a stream has been cut through the track's bed (a bridge carries it there), nor on the shoulder.
     const on = t && t.d < TRACK_CLEAR && Math.abs(y - t.y) < 0.12;
     rut.push(on ? t.d : 12, on ? t.d * t.left : 12);
@@ -223,7 +232,7 @@ export function* groundSteps(piece, { step = 1, rows = 6 } = {}) {
   geo.setAttribute('uv1', f32(uvs, 2));
   geo.setAttribute('color', f32(col, 3));
   geo.setAttribute('rut', f32(rut, 2));
-  geo.setAttribute('wear', f32(wear, 2));
+  geo.setAttribute('wear', f32(wear, 4));
   geo.setIndex(new THREE.BufferAttribute(new Uint32Array(idx), 1));
   geo.computeBoundingBox();
   geo.computeBoundingSphere();

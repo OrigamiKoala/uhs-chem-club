@@ -27,13 +27,14 @@ export function loadWood(onTexture = null, aniso = 8) {
   }, () => {});
 }
 
-/** `moss` how much it may carry (0 none), `patch` how much of the second bark shows, `wet` how dark the runs are. */
-export function woodLook(material, { moss = 1, patch = 0.6, wet = 0.4 } = {}) {
+/** `moss` how much it may carry (0 none), `patch` how much of the second bark shows, `wet` how dark the runs are; `atlas`: the uvs are a
+ * scan's own, not metres, so moss is laid by place in the world. */
+export function woodLook(material, { moss = 1, patch = 0.6, wet = 0.4, atlas = false } = {}) {
   if (!material || material.userData.woodLook) return material;
   material.userData.woodLook = true;
   let made = null;
   const look = () => made || (made = (() => {
-    const w = positionWorld, N = surfaceNormalWorld().toVar(), m = uv().toVar();
+    const w = positionWorld, N = surfaceNormalWorld().toVar(), m = (atlas ? w.xz.add(w.y.mul(vec2(0.61, 0.53))) : uv()).toVar();
     const flat = w.xz.add(w.y.mul(vec2(0.37, -0.29)));
     const n1 = noise127(flat.mul(0.55)).toVar(), n2 = noise127(flat.mul(2.3).add(11)).toVar(), n3 = noise127(flat.mul(8.7).add(3)).toVar();
     const above = w.y.sub(TAR_LEVEL).toVar();
@@ -47,7 +48,7 @@ export function woodLook(material, { moss = 1, patch = 0.6, wet = 0.4 } = {}) {
   })());
   addPatch(material, {
     key: 'woodlook',
-    share: `${moss}:${patch}:${wet}`,
+    share: `${moss}:${patch}:${wet}:${atlas}`,
     setup() { made = null; },
     color: c => {
       const k = look();

@@ -86,15 +86,14 @@ export function groundLook(material, { lift = 1, moss = 1, litter = 1, rain = tr
     const p = mix(w.xz, side, turned).toVar();
     const n0 = noise127(w.xz.mul(0.045)).toVar(), n1 = noise127(w.xz.mul(0.19).add(17)).toVar(), n2 = noise127(w.xz.mul(0.83).add(5)).toVar(), n3 = noise127(w.xz.mul(3.1)).toVar();
     const k = smoothstep(0.4, 0.6, n1.mul(0.6).add(n2.mul(0.4)));
-    const trod = optionalAttribute('wear', 'vec2', vec2(0.35, 0)).toVar(), wear = trod.x;
+    const trod = optionalAttribute('wear', 'vec4', vec4(0.35, 0, smoothstep(0.4, 0.62, n0), smoothstep(0.42, 0.62, n1))).toVar(), wear = trod.x;
     const above = w.y.sub(TAR_LEVEL).toVar();
     const M = layer('mud', p, k), L = layer('litter', p, k), G = layer('moss', p, k);
     // How much of each would like to lie here.
-    const wantL = smoothstep(0.42, 0.66, n1.mul(0.55).add(n2.mul(0.45)).add(n0.mul(0.12)))
-      .mul(float(1).sub(wear.mul(0.75))).mul(smoothstep(0.25, 0.8, above)).mul(litter);
-    const wantG = smoothstep(0.36, 0.6, n0.mul(0.62).add(n2.mul(0.28)).add(n3.mul(0.1)))
-      .mul(float(1).sub(smoothstep(0.12, 0.55, wear.add(n2.sub(0.5).mul(0.3)))))
-      .mul(smoothstep(0.3, 1.0, above.add(n1.mul(0.4)))).mul(smoothstep(0.5, 0.75, up)).mul(moss);
+    // The plan's drifts (terrain.js `groundCover`, which the grass grows by as well), their edges broken up by the finer noise.
+    const ragged = n2.sub(0.5).mul(0.5).add(n3.sub(0.5).mul(0.35));
+    const wantL = smoothstep(0.2, 0.75, trod.w.add(ragged)).mul(litter);
+    const wantG = smoothstep(0.25, 0.75, trod.z.add(ragged)).mul(smoothstep(0.02, 0.12, trod.z)).mul(smoothstep(0.5, 0.75, up)).mul(moss);
     const SHARP = 0.22;
     const wM = M.h.mul(0.55).add(0.35).toVar(), wL = L.h.mul(0.35).add(wantL.mul(1.25)).sub(0.12).toVar(), wG = G.h.mul(0.45).add(wantG.mul(1.45)).sub(0.12).toVar();
     const top = max(wM, max(wL, wG)).sub(SHARP).toVar();

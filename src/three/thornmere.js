@@ -29,6 +29,7 @@ import { tarLine } from './thornmere/grime.js';
 import { groundLook, loadGround } from './thornmere/ground-look.js';
 import { tarMaterial } from './thornmere/tar-look.js';
 import { woodLook, loadWood } from './thornmere/wood-look.js';
+import { Undergrowth } from './thornmere/undergrowth.js';
 import { Forest, leafNoise } from './thornmere/trees.js';
 import { LevelMirror } from './gpu/mirror.js';
 import {
@@ -132,6 +133,11 @@ export class ThornmereWorld {
     this.offLimits = this.country.blocks;
     this.initLampPool();
     this.bakeStatics();
+    // What grows and lies on the ground (thornmere/undergrowth.js): fetched after the world stands, and left out of the tar's mirror.
+    if (this.mirror) {
+      this.undergrowth = new Undergrowth(this, { own: (...o) => this.own(...o), aniso: 4, onTexture: t => queueTextureUploads(this.renderer, [t]) });
+      this.unmirrored.push(this.undergrowth.group);
+    }
     this.buildColliders();
     this.enableAmbientOcclusion();
     this.initPacks();
@@ -651,6 +657,7 @@ export class ThornmereWorld {
     for (const b of this.vistaMovers || []) b.rotation.x = Math.sin(this.elapsed * 0.5 + b.userData.phase) * 0.22;
     if (cameraPos) {
       this.country.update(delta, cameraPos);
+      this.undergrowth?.update(cameraPos);
       this.vehicle.update(delta, cameraPos);
       followCamera(this.sky, cameraPos);
       const moved = followTmShadow(this.keyLight, cameraPos, SHADOW_FOLLOW_STEP);

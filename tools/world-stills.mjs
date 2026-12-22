@@ -59,7 +59,7 @@ try {
   const came = await Promise.race([page.waitForFunction(`!!(${find})`, null, { timeout: 60000 }).then(() => 'world', () => 'none'), failed]);
   if (came !== 'world') { console.log('no world'); await done(1); }
   await page.waitForFunction(() => { const l = document.querySelector('.loading-screen'); return !l || !l.classList.contains('is-active') || getComputedStyle(l).opacity === '0'; }, null, { timeout: 90000 }).catch(() => console.log('still loading'));
-  await page.waitForFunction(`!(${find}).loading`, null, { timeout: 40000 }).catch(() => console.log('models still loading'));
+  await page.waitForFunction(`(w => !w.loading && (!w.undergrowth || w.undergrowth.ready))(${find})`, null, { timeout: 40000 }).catch(() => console.log('models still loading'));
   await page.waitForTimeout(2500);
   await page.addStyleTag({ content: 'body > *:not(canvas):not(:has(canvas)) { visibility: hidden !important; }' }).catch(() => {});
   for (const [name, [x, z, h, tx, tz, ty]] of views) {
@@ -68,7 +68,7 @@ try {
       const y = typeof h === 'string' ? Number(h.slice(1)) : w.getTerrainHeight(x, z) + h; const cam = S.camera;
       if (c) { c.enabled = false; c.update = () => {}; }
       if (Math.hypot(x, z) > 110) w.settle?.(x, z);
-      cam.position.set(x, y, z); cam.lookAt(tx, ty, tz); cam.updateMatrixWorld(); w.country.thinAt = null; c?.basePosition.copy(cam.position);
+      cam.position.set(x, y, z); cam.lookAt(tx, ty, tz); cam.updateMatrixWorld(); w.country.thinAt = null; if (w.undergrowth) w.undergrowth.at = null; c?.basePosition.copy(cam.position);
       await new Promise(r => setTimeout(r, 1000));
       const r = { drawCalls: 0, triangles: 0 }; const frames = [];
       for (let i = 0; i < 8; i++) { await new Promise(requestAnimationFrame); const n = S.renderer.info.render; if (n.drawCalls > r.drawCalls) { r.drawCalls = n.drawCalls; r.triangles = n.triangles; } }

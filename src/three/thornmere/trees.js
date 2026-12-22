@@ -137,13 +137,13 @@ const cover = (c, size) => {
   return vec4(c.rgb, step(float(0.47).add(n.sub(0.5).mul(2).mul(wide)), c.a.mul(1.08)));
 };
 /** Leaf and hanging moss: lit by the crown's own normal on both faces, with a little of the sky coming through from behind. */
-export function leafMaterial({ size = 1024, through = 0.12, tone = 0xffffff, rough = 0.78 } = {}) {
-  const m = new THREE.MeshStandardMaterial({ color: tone, roughness: rough, metalness: 0, side: THREE.DoubleSide, alphaTest: 0.5, vertexColors: true });
+export function leafMaterial({ size = 1024, through = 0.12, tone = 0xffffff, rough = 0.78, baked = true } = {}) {
+  const m = new THREE.MeshStandardMaterial({ color: tone, roughness: rough, metalness: 0, side: THREE.DoubleSide, alphaTest: 0.5, vertexColors: baked });
   let base = null;
   addPatch(m, {
-    key: 'leaf', share: `${size}:${through}`,
+    key: 'leaf', share: `${size}:${through}:${baked}`,
     setup() { base = null; },
-    color: c => { const k = noise127(positionWorld.xz.mul(0.09)).mul(0.3).add(noise127(positionWorld.xz.mul(0.8).add(positionWorld.y)).mul(0.25)).add(0.36); const v = cover(c, size); base = v.rgb.mul(vec3(k, k.mul(0.96).add(0.03), k.mul(0.9))).toVar(); return vec4(base, v.a); },
+    color: c => { const k = noise127(positionWorld.xz.mul(0.09)).mul(0.3).add(noise127(positionWorld.xz.mul(0.8).add(positionWorld.y)).mul(0.25)).add(baked ? 0.36 : 0.45); const v = cover(c, size); base = v.rgb.mul(vec3(k, k.mul(0.96).add(0.03), k.mul(0.9))).toVar(); return vec4(base, v.a); },
     normal: () => normalize(normalViewGeometry),
     emissive: e => { const V = normalize(positionWorld.sub(cameraPosition)); return base ? e.add(base.mul(float(through).add(clamp(dot(V, vec3(THORNMERE_SUN.x, THORNMERE_SUN.y, THORNMERE_SUN.z)), 0, 1).pow(4).mul(through * 6)))) : e; }
   });
