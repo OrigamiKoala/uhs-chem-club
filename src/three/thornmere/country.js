@@ -11,7 +11,8 @@
  * beside a track, and against what a built region holds. The swamp's own colliders are untouched.
  *
  * FAR THINGS ARE NOT DRAWN. A room of the swamp is swapped for its stand-in beyond `FAR_ROOM`, what stands along a track is left out beyond
- * `FAR_PROP`, and a region beyond `FAR_HAZE`.
+ * `FAR_PROP`, and a region beyond `FAR_HAZE`. The tar works round the rooms stands whole while the player is anywhere in the swamp, its small
+ * parts only near them; from beyond `FAR_SWAMP` it is one low shape (`outlines.js`).
  */
 
 import * as THREE from 'three';
@@ -21,9 +22,10 @@ import { REGIONS, GATES, TRACK_SOLIDS, REGION_HOSTS, atGate, offGround, groundHe
 import { ROOM } from './site-plan.js';
 import { groundSteps, buildGround, finishNow } from './terrain.js';
 import { buildTrackside, signMaterial } from './trackside.js';
-import { buildOutline, buildSwampOutlines } from './outlines.js';
+import { buildOutline, buildSwampOutlines, buildWorksOutline } from './outlines.js';
 import { Shop, mergeSteps } from './region-kit.js';
 import { buildChannels } from './regions/channels.js';
+import { DETAIL_FAR, ENGINE_FAR } from './works/index.js';
 
 export const NEAR = 150;
 /** ... it takes its outline's place from here in: early enough that it has long been built, far enough that the change is a shade in the haze. */
@@ -119,6 +121,9 @@ export class Country {
     // Each room of the swamp has a stand-in for when it is far off, and the swamp's ground a coarser one for when all of it is.
     this.roomFar = buildSwampOutlines(world.ctx);
     for (const r of this.roomFar) { mergeStatic(r.o, { keep: ['color'] }); r.o.userData.noMerge = true; r.o.visible = false; world.scene.add(r.o); }
+    this.worksFar = buildWorksOutline(world.ctx);
+    this.worksFar.visible = false;
+    world.scene.add(this.worksFar);
     this.swampFar = this.groundMesh(world.own(buildGround('swamp', { step: 3 })), 'far-ground-swamp');
     this.swampFar.visible = false;
     world.scene.add(this.swampFar);
@@ -390,6 +395,13 @@ export class Country {
     if (!this.props) this.props = this.listProps();
     const far = Math.hypot(eye.x - 2, eye.z + 16) > (this.swampIsFar ? FAR_SWAMP - 8 : FAR_SWAMP);
     if (far !== this.swampIsFar) { this.swampIsFar = far; this.swampFar.visible = far; w.terrainMesh.visible = !far; }
+    const works = w.worksDrawn;
+    if (works) {
+      this.worksFar.visible = far;
+      for (const o of works.hulls) if (o.visible === far) o.visible = !far;
+      for (const m of works.movers) { const show = Math.hypot(eye.x - m.x, eye.z - m.z) < ENGINE_FAR + (m.o.visible ? 5 : 0); if (m.o.visible !== show) m.o.visible = show; }
+      for (const q of works.details) { const reach = DETAIL_FAR + (q.o.visible ? 5 : 0), show = !far && q.near.some(n => Math.hypot(eye.x - n.x, eye.z - n.z) - n.r < reach); if (q.o.visible !== show) q.o.visible = show; }
+    }
     for (const r of this.roomFar) { const d = Math.hypot(eye.x - r.x, eye.z - r.z); r.o.visible = d > (r.o.visible ? FAR_ROOM - 5 : FAR_ROOM); }
     for (const h of this.hazed) h.o.visible = Math.hypot(eye.x - h.x, eye.z - h.z) < (h.o.visible ? FAR_HAZE + 6 : FAR_HAZE);
     for (const p of this.props) {
@@ -414,7 +426,7 @@ export class Country {
     const keep = new Set([w.terrainMesh, this.ground, w.sky, this.swampFar]);
     w.scene.updateMatrixWorld(true);
     const take = o => {
-      if (!o.visible || keep.has(o) || o.isLight || o.userData.phys === 'ambient' || o.userData.region || o.name === 'crew' || o.userData.keepNear) return;
+      if (!o.visible || keep.has(o) || o.isLight || o.userData.phys === 'ambient' || o.userData.region || o.name === 'crew' || o.userData.keepNear || o.userData.works || o.userData.phys === 'works' || o === this.worksFar) return;
       const b = new THREE.Box3().setFromObject(o);
       if (b.isEmpty() || o.name === 'pools') return;
       b.getCenter(c);

@@ -26,3 +26,8 @@ Downloaded 2026-11-28 at 1K and re-encoded as JPEG (quality 70–80) by `tools/t
   B = metalness (kept for `plate` and `rust`, zeroed for the rest).
 
 Total: 2.5 MB (18 files), fetched only at 3D On (T4).
+
+## Borrowed from other worlds
+
+The tar works also uses packs that other worlds already ship, all CC0; sources and authors are in each folder's own file:
+`verdigris/brick`, `brinewire/roof`, `kettle/concrete` and `lanternfall/plate`. Nothing is copied here.

@@ -717,6 +717,13 @@ const { PostEffects, enterScenePass, JITTER_SETTLE_FRAMES } = await import('../s
       fail('PostEffects TRAA setViewOffset kept jittering after camera settled (causes standing-still edge flicker)');
     }
     chain.aa.clearViewOffset();
+    // A camera that looks off centre (the chamber, beside its card) keeps its shift: moving, settled, and after the frame.
+    const off = new THREE.PerspectiveCamera(34, 1280 / 720, 0.1, 200); off.setViewOffset(1280, 720, -210, 60, 1280, 720); off.updateMatrixWorld();
+    const wide = () => Math.max(...chain.camera.projectionMatrix.elements.map((v, i) => Math.abs(v - off.projectionMatrix.elements[i])));
+    const draw = chain.pipeline.render; const seen = [];
+    chain.pipeline.render = () => { chain.aa.setViewOffset(2560, 1440); seen.push(wide()); chain.aa.clearViewOffset(); seen.push(wide()); };
+    post.enabled = true; for (let k = 1; k < JITTER_SETTLE_FRAMES + 4; k++) post.render(chain.scene, off, k); chain.pipeline.render = draw;
+    if (seen.some(d => d > 0.001)) fail(`gpu/post.js drops or bends a camera's own view offset (off by ${Math.max(...seen).toFixed(3)}): the chamber's 3D molecule would stand apart from its letters and touch places`);
     post.dispose();
   }
 }

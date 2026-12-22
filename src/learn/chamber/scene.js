@@ -8,6 +8,12 @@
  *   place: { nu: { atom: 'nu.O1', to: 'sub.C1' } }                    a flat target is met on its face, a hydrogen in line with its bond
  *   place: { ene: { atom: 'ene.C1-ene.C2', to: 'acid.H1' } }          a double bond meets the target with its face
  *   options: gap (angstroms between the two, 2.9), side (1 or -1, which face), aside: true (just stood next to the others)
+ *
+ * What else a scene can be told, in a stage or a lead card (`furnish`):
+ *   stack: true                 molecules one under another, the first on top, each at its own best view (three abreast are too small on a phone)
+ *   hide: [...HIDEABLE]         left off the glass until the stage is answered: a model that shows its dots has already said where they are
+ *   tags: { a: 'text' }         a line under a molecule (LaTeX allowed); `tagsAfter` on a stage takes its place once it is answered
+ *   lobes: true                 every pi bond drawn as it lies: electrons on both sides of the line between its atoms
  */
 import { parseSmiles, mergeGraphs, lonePairs, neighbours, partialCharges, siteOf, siteId, bondBetween, applyArrows, indexOf } from './chem.js';
 import { embed, settle, flat, stericNumber } from './shape.js';
@@ -51,8 +57,8 @@ function wayIn(g, p, id, rule) {
 }
 
 /** Compile a stage's `mols` and `place` into a scene. */
-export function buildScene({ mols, place = {}, shared = [], turn = null }) {
-  const names = Object.keys(mols);
+export function buildScene({ mols, place = {}, shared = [], turn = null, stack = false, tags = null }) {
+  const names = Object.keys(mols); if (stack) return stacked(mols, shared, turn, Boolean(tags));
   const graph = mergeGraphs(Object.fromEntries(names.map(n => [n, molecule(mols[n]).g])));
   const p = new Float64Array(graph.atoms.length * 3);
   const range = {}; let base = 0;
@@ -101,9 +107,23 @@ export function buildScene({ mols, place = {}, shared = [], turn = null }) {
   return dress(graph, p, shared);
 }
 
+/** Molecules one under another. Each is turned to its own best view first, so none is judged by what the others hide. */
+function stacked(mols, shared, turn, tagged) {
+  const names = Object.keys(mols); const graph = mergeGraphs(Object.fromEntries(names.map(n => [n, molecule(mols[n]).g]))); const p = new Float64Array(graph.atoms.length * 3);
+  let base = 0; let y = 0;
+  for (const n of names) {
+    const { g, p: q0 } = molecule(mols[n]); const q = Float64Array.from(q0); level(g, q, null, turn); const all = g.atoms.map((_, k) => at(q, k)); const mid = d => (Math.min(...all.map(v => v[d])) + Math.max(...all.map(v => v[d]))) / 2;
+    const top = Math.max(...all.map(v => v[1])); const low = Math.min(...all.map(v => v[1])); const [cx, cz] = [mid(0), mid(2)];
+    all.forEach((v, k) => p.set([v[0] - cx, v[1] - top + y, v[2] - cz], (base + k) * 3)); y -= top - low + (tagged ? 2.5 : 1.9); base += g.atoms.length;
+  }
+  const ys = graph.atoms.map((_, k) => p[k * 3 + 1]); const c = (Math.min(...ys) + Math.max(...ys)) / 2; for (let k = 0; k < ys.length; k++) p[k * 3 + 1] -= c;
+  return dress(graph, p, shared);
+}
+
 /**
  * Centre a scene and turn it to its opening view: the line of approach left to right, and of all the turns about it the one that hides the
- * least. What counts as hidden: an atom behind an atom, a lone pair behind anything, the two lines of a double bond seen edge on.
+ * least. What counts as hidden: an atom behind an atom, a lone pair behind anything, the lines of a double or triple bond seen edge on, and a
+ * bent angle that would look like a straight line (water end to end, methane as a flat cross).
  */
 function level(g, p, u, turn) {
   const N = p.length / 3; const c = [0, 0, 0];
@@ -113,12 +133,14 @@ function level(g, p, u, turn) {
   const flatP = new Float64Array(p.length); lined.forEach((v, i) => { for (let d = 0; d < 3; d++) flatP[i * 3 + d] = v[d]; });
   const dots = []; g.atoms.forEach((_, n) => { for (const d of loneDirs(g, flatP, n)) dots.push(add(lined[n], d, LONE_OUT)); });
   const doubles = g.bonds.filter(b => b.order === 2).map(b => { const f = faceOf(g, flatP, stericNumber(g, b.a) === 3 ? b.a : b.b); return unit(cross(f, sub(lined[b.b], lined[b.a]))); });
+  const bends = []; g.atoms.forEach((_, n) => { const nb = neighbours(g, n).map(k => unit(sub(lined[k], lined[n]))); for (let i = 0; i < nb.length; i++) for (let j = i + 1; j < nb.length; j++) if (dot(nb[i], nb[j]) > -0.8) bends.push([nb[i], nb[j]]); });
   const X = [1, 0, 0]; const Y = [0, 1, 0]; let best = { s: Infinity };
   for (const yaw of [0, 0.25, -0.25, 0.5, -0.5, 0.75, -0.75]) for (let k = 0; k < 24; k++) {
     const t = (k / 24) * 2 * Math.PI; const go = v => spin(spin(v, X, t), Y, yaw); const q = lined.map(go); let s = Math.abs(yaw) * 0.4;
     for (let i = 0; i < N; i++) for (let j = i + 1; j < N; j++) { const d = Math.hypot(q[i][0] - q[j][0], q[i][1] - q[j][1]); const heavy = (g.atoms[i].el !== 'H') + (g.atoms[j].el !== 'H'); if (d < 0.8) s += (0.8 - d) * (heavy === 2 ? 3 : heavy ? 1.2 : 0.7); }
     for (const l of dots) { const v = go(l); for (const a of q) { const d = Math.hypot(v[0] - a[0], v[1] - a[1]); if (d < 0.62) s += (0.62 - d) * 2.4; } }
     for (const o of doubles) { const v = go(o); s += (1 - Math.hypot(v[0], v[1])) * 2.6; }
+    for (const [u, w] of bends) { const a = go(u); const b = go(w); const L = Math.hypot(a[0], a[1]) * Math.hypot(b[0], b[1]); if (L > 0.05) s += Math.max(0, -(a[0] * b[0] + a[1] * b[1]) / L - 0.88) * 7; }
     if (s < best.s - 1e-6) best = { s, go };
   }
   lined.forEach((v, i) => {
@@ -158,6 +180,34 @@ export function loneDirs(g, p, n) {
 
 /** How far out from an atom's centre its lone pairs are drawn, in angstroms. */
 export const LONE_OUT = 0.78;
+
+export const HIDEABLE = ['hydrogens', 'pairs', 'charges', 'map'];
+/** Put a stage's extras on its built scene: what is left off the glass, the lines under its molecules, and the shapes of its pi bonds. */
+export function furnish(scene, { hide = [], tags = null, lobes = false } = {}) {
+  for (const h of hide) if (!HIDEABLE.includes(h)) throw new Error(`hide: "${h}" is not one of ${HIDEABLE.join(', ')}`);
+  for (const n of Object.keys(tags || {})) if (!scene.graph.atoms.some(A => A.mol === n)) throw new Error(`tags: no molecule "${n}"`);
+  const off = new Set(hide); const bare = n => off.has('hydrogens') && scene.graph.atoms[n].el === 'H';
+  const sites = scene.sites.filter(s => !bare(s.a) && !(s.kind === 'bond' && bare(s.b)) && !(s.kind === 'lp' && off.has('pairs')));
+  return { ...scene, sites, lone: off.has('pairs') ? [] : scene.lone, off, tags, lobes: lobes && !scene.drawing ? lobesOf(scene.graph, scene.p) : [] };
+}
+/** Is an atom left off the glass? */
+export const unseen = (scene, n) => Boolean(scene.off?.has('hydrogens') && scene.graph.atoms[n].el === 'H');
+
+/** How far a pi bond's electrons lie from the line between its atoms, and how thick they are drawn, in angstroms. */
+export const LOBE_OUT = 0.62; export const LOBE_R = 0.25;
+/** Each pi bond as the direction, square to its bond, that its electrons lie in. Two on one atom are square to each other. */
+export function lobesOf(g, p) {
+  const out = []; const used = g.atoms.map(() => []);
+  const bonds = g.bonds.filter(b => b.order > 1); const open = b => [b.a, b.b].find(n => stericNumber(g, n) === 3 && neighbours(g, n).length === 3);
+  for (const b of [...bonds].sort((x, y) => (open(x) === undefined) - (open(y) === undefined))) {
+    const u = unit(sub(at(p, b.b), at(p, b.a))); const n = open(b); const near = [...used[b.a], ...used[b.b]].find(d => Math.abs(dot(d, u)) < 0.3);
+    let d = n !== undefined ? faceOf(g, p, n) : near ? unit(cross(u, near)) : across(u); d = unit(add(d, u, -dot(d, u)));
+    for (const v of b.order === 3 ? [d, unit(cross(u, d))] : [d]) { out.push({ a: b.a, b: b.b, dir: v }); used[b.a].push(v); used[b.b].push(v); }
+  }
+  return out;
+}
+/** The two capsules of one pi bond at a frame: [{ from, to }]. */
+export function capsulesOf(p, l) { const a = at(p, l.a); const b = at(p, l.b); const m = add([0, 0, 0], add(a, b), 0.5); const h = add([0, 0, 0], sub(b, a), 0.3); return [1, -1].map(s => { const c = add(m, l.dir, LOBE_OUT * s); return { from: sub(c, h), to: add(c, h) }; }); }
 
 /** Everything a viewer draws and a student can touch, worked out from the graph and where its atoms are. */
 export function dress(graph, p, shared = []) {
@@ -204,18 +254,19 @@ export function between(from, to, k) {
 }
 export const ease = t => t * t * (3 - 2 * t);
 
-/** A skeletal drawing of one molecule: the same sites as the model, laid out flat, with wedges at its stereocenters. */
-export function buildDrawing({ mols, shared = [] }) {
-  const atoms = []; const bonds = []; const pos = []; const wedges = []; let left = 0;
+/** A skeletal drawing of one molecule: the same sites as the model, laid out flat, with wedges at its stereocenters. `{ smiles, tilt: 120 }` turns one on the page. */
+export function buildDrawing({ mols, shared = [], stack = false, tags = null }) {
+  const atoms = []; const bonds = []; const pos = []; const wedges = []; let left = 0; let down = 0;
   const graph = mergeGraphs(Object.fromEntries(Object.keys(mols).map(n => [n, molecule(mols[n]).g])));
   let base = 0;
   for (const name of Object.keys(mols)) {
-    const m = molecule(mols[name]); const F = flat(m.g);
-    const xs = F.at.map((_, i) => F.p[i * 3]); const lo = Math.min(...xs); const off = left - lo;
-    F.at.forEach((n, i) => { atoms.push(n + base); pos.push([F.p[i * 3] + off, F.p[i * 3 + 1]]); });
+    const m = molecule(mols[name]); const F = { ...flat(m.g) }; const t = (mols[name].tilt || 0) * Math.PI / 180;
+    if (t) F.p = F.p.map((v, i) => (i % 3 === 0 ? v * Math.cos(t) - F.p[i + 1] * Math.sin(t) : i % 3 === 1 ? F.p[i - 1] * Math.sin(t) + v * Math.cos(t) : v));
+    const xs = F.at.map((_, i) => F.p[i * 3]); const lo = Math.min(...xs); const ys = F.at.map((_, i) => F.p[i * 3 + 1]); const high = Math.max(...ys); const off = stack ? -(lo + Math.max(...xs)) / 2 : left - lo; const drop = stack ? down - high : 0;
+    F.at.forEach((n, i) => { atoms.push(n + base); pos.push([F.p[i * 3] + off, F.p[i * 3 + 1] + drop]); });
     for (const b of F.graph.bonds) bonds.push({ a: F.at[b.a] + base, b: F.at[b.b] + base, order: b.order });
     for (const w of wedgesOf(m.g, F)) wedges.push({ a: w.a + base, b: w.b + base, up: w.up });
-    left += Math.max(...xs) - lo + 1.9; base += m.g.atoms.length;
+    left += Math.max(...xs) - lo + 1.9; down -= high - Math.min(...ys) + (tags ? 2.1 : 1.6); base += m.g.atoms.length;
   }
   const mid = [0, 1].map(d => { const v = pos.map(q => q[d]); return (Math.min(...v) + Math.max(...v)) / 2; });
   const place = new Map(atoms.map((n, i) => [n, [pos[i][0] - mid[0], pos[i][1] - mid[1], 0]]));

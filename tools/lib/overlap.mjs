@@ -27,6 +27,7 @@
  */
 
 import * as THREE from 'three';
+import { OBB } from 'three/examples/jsm/math/OBB.js';
 
 const EXEMPT = new Set(['ground', 'ambient', 'decal']);
 
@@ -210,9 +211,22 @@ export function findBayIntrusions(root, frame, volumes, { skip = null, tolerance
   return hits;
 }
 
+/** Do two bodies touch when each is measured by the box it was built in, turned as it stands? (`tolerance` is taken off each.) */
+function turnedBoxesTouch(a, b, tolerance) {
+  const obb = m => {
+    m.updateMatrixWorld(true);
+    const o = new OBB().fromBox3(m.geometry.boundingBox).applyMatrix4(m.matrixWorld);
+    o.halfSize.subScalar(tolerance); o.halfSize.clampScalar(1e-4, Infinity);
+    return o;
+  };
+  return obb(a).intersectsOBB(obb(b));
+}
+
 /**
  * @param {THREE.Object3D} root the scene
- * @param {{tolerance?: number, minVolume?: number, label?: Function, frame?: THREE.Matrix4, skip?: Function}} opts as `collectBoxes` has them
+ * @param {{tolerance?: number, minVolume?: number, label?: Function, frame?: THREE.Matrix4, skip?: Function, turned?: boolean}} opts as
+ *        `collectBoxes` has them. `turned`: two unbaked bodies whose upright boxes meet are measured again by their own turned boxes, so
+ *        a long part lying across the axes is not taken for the block of air round it
  * @returns {Array<{a: string, b: string, depth: number, at: number[]}>}
  */
 export function findOverlaps(root, {
@@ -220,7 +234,8 @@ export function findOverlaps(root, {
   minVolume = 1e-5,
   label = null,
   frame = null,
-  skip = null
+  skip = null,
+  turned = false
 } = {}) {
   const boxes = collectBoxes(root, { tolerance, minVolume, label, frame, skip });
 
@@ -255,6 +270,7 @@ export function findOverlaps(root, {
         if (seen.has(pairKey)) continue;
         seen.add(pairKey);
         if (!A.box.intersectsBox(B.box)) continue;
+        if (turned && A.mesh && B.mesh && !A.mesh.isInstancedMesh && !B.mesh.isInstancedMesh && !turnedBoxesTouch(A.mesh, B.mesh, tolerance)) continue;
 
         const overlap = A.box.clone().intersect(B.box);
         const size = overlap.getSize(new THREE.Vector3());

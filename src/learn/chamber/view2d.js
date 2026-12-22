@@ -3,8 +3,8 @@
  * (a flat notation stays flat). Same places, same sizes and same colours as `view3d.js`, through the same `Eye`.
  */
 import { neighbours } from './chem.js';
-import { LONE_OUT, letterSide } from './scene.js';
-import { ballOf, STICK, PAIR, sticksOf, dotsOf, chargeCss } from './look.js';
+import { LONE_OUT, LOBE_R, letterSide, unseen, capsulesOf } from './scene.js';
+import { ballOf, STICK, PAIR, LOBE, LOBE_ALPHA, sticksOf, dotsOf, chargeCss } from './look.js';
 
 const TAU = Math.PI * 2;
 const mix = (hex, k) => { const n = parseInt(hex.slice(1), 16); const c = [n >> 16, (n >> 8) & 255, n & 255].map(v => Math.round(k > 0 ? v + (255 - v) * k : v * (1 + k))); return `rgb(${c.join(',')})`; };
@@ -15,7 +15,7 @@ export function paintModel(ctx, eye, scene, { frame = null, cloud = true } = {})
   const at = n => [p[n * 3], p[n * 3 + 1], p[n * 3 + 2]];
   const spots = g.atoms.map((_, n) => eye.project(at(n)));
   const fade = frame ? Math.max(0, 1 - frame.k * 6) : 1;
-  if (cloud && fade > 0) {
+  if (cloud && fade > 0 && !scene.off?.has('map')) {
     const order = spots.map((s, n) => n).sort((a, b) => spots[b].depth - spots[a].depth);
     for (const n of order) {
       const s = spots[n]; const R = (g.atoms[n].el === 'H' ? 1.0 : 1.45) * s.s; const G = ctx.createRadialGradient(s.x, s.y, R * 0.15, s.x, s.y, R);
@@ -24,7 +24,7 @@ export function paintModel(ctx, eye, scene, { frame = null, cloud = true } = {})
     }
   }
   const jobs = [];
-  for (const b of bonds) for (const k of sticksOf(g, p, b)) {
+  for (const b of bonds) if (frame || (!unseen(scene, b.a) && !unseen(scene, b.b))) for (const k of sticksOf(g, p, b)) {
     const a = eye.project(k.from); const c = eye.project(k.to);
     jobs.push([(a.depth + c.depth) / 2 + 0.05, () => {
       const w = k.r * 2 * (a.s + c.s) / 2; ctx.lineCap = 'butt';
@@ -32,6 +32,7 @@ export function paintModel(ctx, eye, scene, { frame = null, cloud = true } = {})
     }]);
   }
   g.atoms.forEach((A, n) => {
+    if (!frame && unseen(scene, n)) return;
     const s = spots[n]; const [hex, r] = ballOf(A.el); const R = r * s.s;
     jobs.push([s.depth, () => {
       const G = ctx.createRadialGradient(s.x - R * 0.35, s.y - R * 0.4, R * 0.1, s.x, s.y, R);
@@ -41,6 +42,9 @@ export function paintModel(ctx, eye, scene, { frame = null, cloud = true } = {})
   });
   if (!frame) for (const l of scene.lone) for (const v of dotsOf(p, l, LONE_OUT)) {
     const s = eye.project(v); jobs.push([s.depth, () => { ctx.fillStyle = PAIR; ctx.beginPath(); ctx.arc(s.x, s.y, 0.075 * s.s, 0, TAU); ctx.fill(); }]);
+  }
+  if (!frame) for (const l of scene.lobes || []) for (const c of capsulesOf(p, l)) {
+    const a = eye.project(c.from); const b = eye.project(c.to); jobs.push([(a.depth + b.depth) / 2, () => { ctx.globalAlpha = LOBE_ALPHA; ctx.lineCap = 'round'; ctx.strokeStyle = LOBE; ctx.lineWidth = LOBE_R * (a.s + b.s); ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); ctx.globalAlpha = 1; }]);
   }
   jobs.sort((x, y) => y[0] - x[0]).forEach(j => j[1]());
 }

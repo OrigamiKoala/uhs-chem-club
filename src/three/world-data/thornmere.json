@@ -3,7 +3,7 @@
   "name": "Thornmere",
   "sky": "thornmere-sky",
   "ambience": {
-    "fogColor": 9408647,
+    "fogColor": 11776938,
     "fogNear": 60,
     "fogFar": 420
   },
@@ -156,7 +156,7 @@
       "label": "Station 1 - Bonds",
       "structure": "tapped-stump",
       "mound": "M1",
-      "built": false,
+      "built": true,
       "flat": {
         "x": -38,
         "z": 30,
@@ -190,7 +190,7 @@
       "label": "Station 2 - Skeletons",
       "structure": "tar-still",
       "mound": "M2",
-      "built": false,
+      "built": true,
       "flat": {
         "x": 0,
         "z": 6,
@@ -224,7 +224,7 @@
       "label": "Station 3 - Shapes",
       "structure": "mirror-vault",
       "mound": "M3",
-      "built": false,
+      "built": true,
       "flat": {
         "x": 42,
         "z": 22,
@@ -258,7 +258,7 @@
       "label": "Station 4 - Polarity",
       "structure": "wood-acid-pit",
       "mound": "M4",
-      "built": false,
+      "built": true,
       "flat": {
         "x": -34,
         "z": -22,
@@ -292,7 +292,7 @@
       "label": "Station 5 - Resonance",
       "structure": "fallen-trunk",
       "mound": "M5",
-      "built": false,
+      "built": true,
       "flat": {
         "x": 4,
         "z": -44,
@@ -326,7 +326,7 @@
       "label": "Station 6 - Acids",
       "structure": "plate-works",
       "mound": "M6",
-      "built": false,
+      "built": true,
       "flat": {
         "x": -42,
         "z": -62,

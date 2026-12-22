@@ -21,7 +21,7 @@ export const POSTS = Object.freeze({
   'unsat-7': { pos: [5.25, 20.25], look: [0, 46] },
   'isomers-8': { pos: [20.25, 58.75], look: [0, 46] },
   'reactions-9': { pos: [46.75, -45.75], look: [44, -83] },
-  'polymers-10': { pos: [-19.75, -49.75], look: [0, 46] },
+  'polymers-10': { pos: [-19.75, -51.75], look: [0, 46] },
   'reactions-11': { pos: [62.75, -73.75], look: [44, -83] },
   'chains-12': { pos: [-11.25, 62.25], look: [0, 46] },
   'unsat-13': { pos: [-14.25, -4.25], look: [0, 46] },

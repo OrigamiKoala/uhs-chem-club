@@ -9,6 +9,11 @@ body.pixel-mode .ch-view { background: #0b0a0c; }
 
 .ch-hud .stage-header { align-items: center; }
 .ch-hud .banner-content { flex: 1; }
+/* The chamber has nothing under its card, so a long one may grow to the top bar. Its button row stays in sight while the rest scrolls. */
+.ch-hud .stage-prompt-card .stage-toolbar { position: sticky; bottom: -1.15rem; z-index: 1; margin: 0 -1.4rem -1.15rem; padding: 0.6rem 1.4rem 1.15rem; background: var(--bg-surface); }
+.ch-hud .stage-toolbar-right { margin-left: auto; }
+@media (min-width: 761px) and (min-height: 521px) { .ch-hud .stage-prompt-card { max-height: calc(100vh - var(--hud-h) - 6rem); } }
+@media (max-width: 760px) { .ch-hud .stage-prompt-card .stage-toolbar { margin: 0 -1rem -0.9rem; padding: 0.5rem 1rem 0.9rem; bottom: -0.9rem; } }
 .ch-hud .stage-error-banner .banner-title { color: var(--lamp-red); }
 .ch-hud .stage-error-banner.stage-success-banner .banner-title { color: var(--accent-green); }
 .ch-hud .stage-tip:empty { display: none; }
@@ -22,6 +27,26 @@ body.pixel-mode .ch-view { background: #0b0a0c; }
 
 .ch-options { display: flex; flex-direction: column; gap: 6px; margin-bottom: 0.8rem; }
 .ch-options .choice-option { width: 100%; font: inherit; font-size: var(--fs-body-sm); color: var(--text-primary); }
+/* A phone held sideways: the card takes the whole height left to it, its first lines stay clear of the buttons, and a boss's plate stands over
+   the molecule instead of the card. Only the main button is held in sight. */
+@media (max-height: 520px) {
+  .ch-hud { padding: 0.45rem 0.7rem 0.5rem; gap: 0.4rem; }
+  .ch-hud .stage-prompt-card { max-height: calc(100vh - var(--hud-h) - 3.6rem); padding: 0.5rem 0.8rem 0; }
+  .ch-hud .stage-header { margin-bottom: 0.35rem; padding-bottom: 0.3rem; }
+  .ch-hud .stage-instruction { margin-bottom: 0.4rem; }
+  .ch-hud .stage-tip { margin-bottom: 0.3rem; }
+  .ch-hud .ch-number, .ch-hud .ch-options { margin-bottom: 0.4rem; }
+  .ch-hud .stage-prompt-card .stage-toolbar { display: contents; }
+  .ch-hud .stage-toolbar-left { margin: 0.3rem 0; }
+  .ch-hud .stage-toolbar-right { position: sticky; bottom: 0; z-index: 1; justify-content: flex-end; margin: 0 -0.8rem; padding: 0.35rem 0.8rem 0.45rem; background: var(--bg-surface); }
+  .ch-hud .ch-options.is-drawn { grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); }
+  body:has(.ch-root) .boss-hud { top: calc(var(--hud-h, 56px) + 6px); left: auto; right: 0.7rem; transform: none; width: 46vw; padding: 4px 9px; }
+  body:has(.ch-root) .boss-hud.hit { animation: none; }
+  body:has(.ch-root):has(.boss-hud) .ch-hud .colormap-legend { display: none; }
+}
+
+/* Answered: the worded options not taken make room for the reason. Drawn ones stay, to compare. */
+.ch-root.is-done .ch-options:not(.is-drawn) .choice-option:not([aria-checked="true"]) { display: none; }
 .ch-options.is-drawn { display: grid; grid-template-columns: 1fr 1fr; }
 .ch-options.is-drawn .choice-option { padding: 4px; }
 .ch-options.is-drawn canvas { display: block; width: 100%; max-width: 168px; height: auto; margin: 0 auto; }

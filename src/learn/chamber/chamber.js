@@ -22,15 +22,19 @@ import { grade, stepsOf } from './grade.js';
 import { between } from './scene.js';
 import { KEY_BAR } from './look.js';
 import { paintThumbs, THUMB } from './thumb.js';
-import { stagesOf, openScene, hasScene, advance, adopt, runSteps, playOf } from './site.js';
+import { stagesOf, openScene, answeredScene, hasScene, advance, adopt, runSteps, playOf } from './site.js';
 
 const STEP_SECONDS = 2.4;
 const INTEGRITY = 3;
 const TIPS = {
   arrows: 'Drag from an electron pair (two dots, or a bond) to where it goes. Tap an arrow to remove it.',
   pick: 'Tap a place to mark it. Tap again to unmark it.',
-  rank: 'Tap the places in order, first to last.'
+  rank: 'Tap the places in order, first to last.',
+  molecule: 'Tap anywhere on a molecule to mark it. Tap again to unmark it.',
+  'rank-molecule': 'Tap the molecules in order, first to last.'
 };
+/** Which tip and which memory of it a stage goes by: marking a molecule is not marking an atom. */
+const wayOf = S => (S.touch?.includes('molecule') ? (S.kind === 'rank' ? 'rank-molecule' : 'molecule') : S.kind);
 /** Prose with `**word**` for a term met for the first time. */
 const rich = t => renderMath(t).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
 const calm = () => { try { return localStorage.getItem('avalon_motion_pref') === 'true' || window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
@@ -115,6 +119,7 @@ export function mountChamber(container, ctx, SITE) {
     const r = touch.canvas.getBoundingClientRect(); const W = r.width || window.innerWidth; const H = r.height || window.innerHeight; let l = 0; let t = 0; let R = W; let b = H;
     const seen = s => { const e = q(s); if (!e || e.classList.contains('hidden')) return null; const k = e.getBoundingClientRect(); return k.width > 1 && k.height > 1 ? { l: k.left - r.left, t: k.top - r.top, r: k.right - r.left, b: k.bottom - r.top, w: k.width } : null; };
     const top = seen('.quest-hud-top'); if (top) t = top.b;
+    if (boss?.hud.root?.isConnected) { const k = boss.hud.root.getBoundingClientRect(); if (k.height > 1 && k.top < H * 0.4) t = Math.max(t, k.bottom - r.top); }
     const c = seen('[data-card]') || seen('[data-dock]'); if (c) { if (c.w > W * 0.55) b = Math.min(b, c.t); else if (c.b - c.t > H * 0.2) l = Math.max(l, c.r); }
     const p = seen('[data-panel]'); if (p) { if (p.w > W * 0.7) t = Math.max(t, p.b); else R = Math.min(R, p.l); }
     if (R - l < 120) { l = 0; R = W; } if (b - t < 120) { t = Math.min(t, H * 0.2); b = Math.max(b, H * 0.6); }
@@ -134,7 +139,7 @@ export function mountChamber(container, ctx, SITE) {
   }
 
   function show(next, opts = {}) {
-    scene = next; el('key').classList.toggle('hidden', !scene || scene.drawing || opts.cloud === false);
+    scene = next; el('key').classList.toggle('hidden', !scene || scene.drawing || opts.cloud === false || Boolean(scene.off?.has('map')));
     touch.cloud = cloudOn && opts.cloud !== false; touch.set(scene, opts); touch.eye.fixed = Boolean(scene?.drawing);
     view?.setScene(scene, { cloud: opts.cloud !== false }); view?.setCloud(cloudOn);
   }
@@ -165,11 +170,11 @@ export function mountChamber(container, ctx, SITE) {
   function fill() {
     const S = all[at]; const m = mates(); panel?.dispose?.(); panel = null; math?.dispose(); math = null; el('answer').innerHTML = ''; el('panel').innerHTML = ''; el('panel').classList.add('hidden'); el('math').innerHTML = ''; say();
     el('count').innerHTML = `${esc(stripMath(chart[section()]?.title || SITE.title || ''))} <strong>${S.inSection + 1}</strong>/${m.length}`;
-    const free = !boss; el('dots').classList.toggle('hidden', m.length < 2);
+    const free = !boss; el('dots').classList.toggle('hidden', m.length < 2 || Boolean(boss)); // a boss's plate counts its own phases
     el('dots').innerHTML = m.map((s, k) => { const ok = free && k <= furthest(); return `<button type="button" class="stage-dot${cleared(s.n) ? ' completed' : ''}${s.n === at ? ' active' : ''}${ok ? ' clickable' : ''}" data-to="${s.n}" ${ok ? '' : 'disabled'} aria-label="Stage ${k + 1}"${s.n === at ? ' aria-current="step"' : ''}></button>`; }).join('');
     key('prev').disabled = !free || S.inSection === 0; key('next').disabled = !free || S.inSection >= furthest(); for (const k of ['prev', 'next']) key(k).classList.toggle('hidden', m.length < 2);
     if (phase === 'lead') { fillLead(); return; }
-    el('title').textContent = stripMath(S.title); el('text').innerHTML = renderMath(S.prompt); el('tip').textContent = TIPS[S.kind] && !learned(S.kind) ? TIPS[S.kind] : '';
+    el('title').textContent = stripMath(S.title); el('text').innerHTML = renderMath(S.prompt); el('tip').textContent = TIPS[wayOf(S)] && !learned(wayOf(S)) ? TIPS[wayOf(S)] : '';
     start = openScene(S); eye.home(); lastScenes = null; frameFor(S); show(start, optsOf(S)); touch.locked = false;
     const P = PANELS.get(S.kind); if (P) { const host = P.area === 'glass' ? el('panel') : el('answer'); if (P.area === 'glass') host.classList.remove('hidden'); panel = P.factory(host, S, () => say()); }
     touch.onChange = () => say(); tools(); hints(); label('Submit'); key('go').disabled = false; key('go2').disabled = false;
@@ -189,9 +194,10 @@ export function mountChamber(container, ctx, SITE) {
 
   function tools() {
     const S = all[at]; const has = glossaryFor(ctx.quest?.id)?.terms.length; const primer = needsFor(ctx.quest?.id, at + 1).length; const b = (d, t, x = '') => `<button type="button" class="btn-secondary quest-btn-sm" data-do="${d}"${x}>${t}</button>`;
+    q('.ch-root').classList.toggle('is-done', phase === 'done');
     el('tools').innerHTML = phase === 'done'
-      ? (lastScenes ? b('replay', 'Play again') : '')
-      : [S.hints?.length ? b('hint', '') : '', TOUCHED[S.kind] || panel ? b('clear', 'Clear') : '', lead().length ? b('lead', 'Lesson') : '', primer ? b('primer', 'Primer') : '', has ? b('terms', 'Glossary') : '', scene && !scene.drawing && S.cloud !== false ? b('cloud', 'Charge map', ` aria-pressed="${cloudOn}"`) : ''].join('');
+      ? (lastScenes?.steps.length ? b('replay', 'Play again') : '')
+      : [S.hints?.length ? b('hint', '') : '', TOUCHED[S.kind] || panel ? b('clear', 'Clear') : '', lead().length ? b('lead', 'Lesson') : '', primer ? b('primer', 'Primer') : '', has ? b('terms', 'Glossary') : '', scene && !scene.drawing && S.cloud !== false && !S.hide?.includes('map') ? b('cloud', 'Charge map', ` aria-pressed="${cloudOn}"`) : ''].join('');
     hints();
   }
   function hints() {
@@ -209,7 +215,7 @@ export function mountChamber(container, ctx, SITE) {
     const S = all[at]; const p = payload(); const v = grade(S, scene, p, step);
     if (v.notYet) { say('soft', '', v.msg); reopen(); return; }
     if (!v.ok) { miss(v.msg); return; }
-    say(); try { if (TOUCHED[S.kind]) sessionStorage.setItem(`avalon_chamber_${S.kind}`, '1'); } catch (e) { /* the tip shows again */ }
+    say(); try { if (TOUCHED[S.kind]) sessionStorage.setItem(`avalon_chamber_${wayOf(S)}`, '1'); } catch (e) { /* the tip shows again */ }
     phase = 'busy'; touch.locked = true; panel?.lock(true); key('go').disabled = key('go2').disabled = true;
     if (S.kind === 'arrows') {
       const mine = adopt(S, scene, p.arrows, step); if (mine.scene !== scene) { scene = mine.scene; touch.scene = scene; }
@@ -219,8 +225,10 @@ export function mountChamber(container, ctx, SITE) {
       });
     } else if (S.after) {
       const open = S.after.mols ? openScene(S.after) : scene; if (S.after.mols) frameFor(S.after, S.after.play || []); show(open, { cloud: S.cloud }); lastScenes = { scene: open, steps: S.after.play || [] }; run(lastScenes.steps, { cloud: S.cloud }, win);
-    } else win();
+    } else { bare(); win(); }
   }
+  /** What the stage held back comes on to the glass, with the student's marks still on it. */
+  function bare() { const S = all[at]; if (!hasScene(S) || !(S.hide?.length || S.tagsAfter)) return; const marks = [...touch.sites]; show(answeredScene(S), optsOf(S)); touch.sites = marks; touch.locked = true; }
   function miss(msg) {
     soundscape.playMissBuzzer?.(); touch.shake(); const c = el('card'); c.classList.remove('error-state'); void c.offsetWidth; c.classList.add('error-state'); reopen();
     if (!boss) { say('bad', 'Not yet', msg); return; }
@@ -280,8 +288,8 @@ export function mountChamber(container, ctx, SITE) {
   load(isBossAt(from) ? all.find(s => s.sectionIndex === all[from].sectionIndex).n : from);
   function isBossAt(n) { return Boolean(chart[all[n].sectionIndex]?.boss); }
   const loop = t => { if (dead) return; const dt = Math.min(0.05, clock ? (t - clock) / 1000 : 0.016); clock = t; if (!view) tick(dt); raf = requestAnimationFrame(loop); }; raf = requestAnimationFrame(loop);
-  // Development only: open any stage of the site (1-based).
-  if (typeof window !== 'undefined' && import.meta.env?.DEV) window.__lqStage = n => { if (!dead) load(n - 1, { skipLead: true }); };
+  // Development only: open any stage of the site (1-based), on its lead cards if asked, and reach the glass to answer it for a still.
+  if (typeof window !== 'undefined' && import.meta.env?.DEV) { window.__lqStage = (n, { lead = false } = {}) => { if (!dead) load(n - 1, { skipLead: !lead }); }; window.__chamber = { touch, eye, panel: () => panel, stage: () => all[at] }; }
 
   return {
     ready,

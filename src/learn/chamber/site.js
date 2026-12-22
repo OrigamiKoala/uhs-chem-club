@@ -5,15 +5,17 @@
  * SITE     { id, sections: [{ id, stages: [STAGE] }] }             sections in the order and sizes of the site's chart entry
  * SITE     also: ideas: { id: 'one plain sentence' }, names: ['a molecule name the site teaches']   (rules: `tools/lib/site-rules.mjs`)
  * STAGE    { idea, title, prompt, kind, answer, hints: [3], reward: { text, math? }, slips: [{ payload, step? }], ... }
- *   scene    mols: { name: 'SMILES' | { smiles, folds } }, place, shared, turn: [yaw, pitch], view: 'model' | 'drawing', cloud: false
+ *   scene    mols: { name: 'SMILES' | { smiles, folds, tilt } }, place, shared, turn: [yaw, pitch], view: 'model' | 'drawing', cloud: false
+ *            stack, hide, tags, lobes: `scene.js` `furnish`. What a stage hides comes back when it is answered; `tagsAfter` comes with it
  *   idea     the one of SITE.ideas this stage works on. Several stages share an idea; no two of them share a molecule
  *   answer   see `grade.js`; `misses`, `options`, `unit`, `touch: ['atom']` (which places answer a tap), `one: true`, `predict: true`
+ *            `touch: ['molecule']`: a tap anywhere on a molecule marks all of it, and the answer names it by its first atom ('a.C1')
  *   lead     [{ text, mols?, place?, view?, play? }]   what has to be known first, one card at a time, each over its own molecule;
  *            `play` is a list of steps (each a list of arrows) the card runs. Never this stage's own molecule and answer together.
- *   after    { mols?, place?, view?, play }            what the chamber shows once a stage that draws no arrows is answered
+ *   after    { mols?, place?, view?, lobes?, tags?, play? }   what the chamber shows once a stage that draws no arrows is answered
  */
 import { applyArrows, symmetryBetween, siteOf, siteId, pieces } from './chem.js';
-import { buildScene, buildDrawing, react, dress } from './scene.js';
+import { buildScene, buildDrawing, react, dress, furnish } from './scene.js';
 
 /** A site's stages in one run, each knowing its section. */
 export function stagesOf(SITE) {
@@ -26,8 +28,10 @@ export const hasScene = spec => Boolean(spec?.mols && Object.keys(spec.mols).len
 /** The scene a stage, a lead card or an `after` opens on. */
 export function openScene(spec) {
   if (!hasScene(spec)) return null;
-  return spec.view === 'drawing' ? buildDrawing(spec) : buildScene(spec);
+  return furnish(spec.view === 'drawing' ? buildDrawing(spec) : buildScene(spec), spec);
 }
+/** The scene a stage stands in once it is answered: nothing is left off any more. */
+export const answeredScene = stage => openScene({ ...stage, hide: [], tags: stage.tagsAfter || stage.tags });
 
 /** The scene after some arrows. A skeletal drawing keeps its layout and changes its lines, so the pieces of the molecule have to stay joined. */
 export function advance(scene, arrows) {

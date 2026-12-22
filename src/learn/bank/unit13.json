@@ -1,5 +1,310 @@
 {
   "world": "unit13",
   "end": [],
-  "bench": {}
+  "bench": {
+    "s1-basics": {
+      "problems": [
+        {
+          "id": "s1-basics#b1",
+          "quest": "s1-basics",
+          "question": "A carbon atom in a molecule has a double bond to one neighbor and a single bond to another. How many hydrogens does it hold?",
+          "options": [
+            {
+              "id": "a",
+              "label": "None"
+            },
+            {
+              "id": "b",
+              "label": "One"
+            },
+            {
+              "id": "c",
+              "label": "Two"
+            },
+            {
+              "id": "d",
+              "label": "Three"
+            }
+          ],
+          "answer": "b",
+          "explanation": "The double bond counts as two and the single bond as one, which makes three. Carbon makes four bonds, so one is left for hydrogen."
+        },
+        {
+          "id": "s1-basics#b2",
+          "quest": "s1-basics",
+          "question": "A nitrogen in an ion has two bonds and two lone pairs. Nitrogen has five outer electrons of its own. What is its formal charge?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$2-$"
+            },
+            {
+              "id": "b",
+              "label": "$1+$"
+            },
+            {
+              "id": "c",
+              "label": "$0$"
+            },
+            {
+              "id": "d",
+              "label": "$1-$"
+            }
+          ],
+          "answer": "d",
+          "explanation": "Two lone pairs hold four electrons, and the two bonds count one each. That makes six, and $5 - 6 = -1$."
+        },
+        {
+          "id": "s1-basics#b3",
+          "quest": "s1-basics",
+          "question": "How many hydrogens does this molecule have? $\\smiles{CC1CCCC1}$",
+          "options": [
+            {
+              "id": "a",
+              "label": "8"
+            },
+            {
+              "id": "b",
+              "label": "10"
+            },
+            {
+              "id": "c",
+              "label": "12"
+            },
+            {
+              "id": "d",
+              "label": "14"
+            }
+          ],
+          "answer": "c",
+          "explanation": "The four corners of the ring that have two lines hold two each, the corner with three lines holds one, and the free end holds three: $8 + 1 + 3 = 12$."
+        },
+        {
+          "id": "s1-basics#b4",
+          "quest": "s1-basics",
+          "question": "Which of these is an isomer of $\\smiles{CCCCO}$?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$\\smiles{CCOCC}$"
+            },
+            {
+              "id": "b",
+              "label": "$\\smiles{CCCO}$"
+            },
+            {
+              "id": "c",
+              "label": "$\\smiles{C1CCOC1}$"
+            },
+            {
+              "id": "d",
+              "label": "$\\smiles{CCC=O}$"
+            }
+          ],
+          "answer": "a",
+          "explanation": "Both have the formula $\\ce{C4H10O}$. In the isomer the oxygen sits between two carbons. The others have fewer carbons or fewer hydrogens."
+        },
+        {
+          "id": "s1-basics#b5",
+          "quest": "s1-basics",
+          "question": "What is the angle between the two single bonds at the carbon that holds the oxygen in $\\smiles{CCC(=O)CC}$, roughly?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$90^\\circ$"
+            },
+            {
+              "id": "b",
+              "label": "$109.5^\\circ$"
+            },
+            {
+              "id": "c",
+              "label": "$120^\\circ$"
+            },
+            {
+              "id": "d",
+              "label": "$180^\\circ$"
+            }
+          ],
+          "answer": "c",
+          "explanation": "That carbon has three groups, because a double bond joins only one neighbor. Three groups spread out flat, about $120^\\circ$ apart."
+        },
+        {
+          "id": "s1-basics#b6",
+          "quest": "s1-basics",
+          "question": "How many sigma bonds and pi bonds does this molecule have? $\\smiles{CC#C}$",
+          "options": [
+            {
+              "id": "a",
+              "label": "6 sigma and 2 pi"
+            },
+            {
+              "id": "b",
+              "label": "8 sigma and 0 pi"
+            },
+            {
+              "id": "c",
+              "label": "6 sigma and 3 pi"
+            },
+            {
+              "id": "d",
+              "label": "5 sigma and 2 pi"
+            }
+          ],
+          "answer": "a",
+          "explanation": "Four hydrogens are held by four sigma bonds, and three carbons are joined by two more. The triple bond adds two pi bonds."
+        },
+        {
+          "id": "s1-basics#b7",
+          "quest": "s1-basics",
+          "question": "Which carbon of this molecule is shortest of electrons? $\\smiles{CCCC(=O)N}$",
+          "options": [
+            {
+              "id": "a",
+              "label": "The free end on the left"
+            },
+            {
+              "id": "b",
+              "label": "The carbon beside the free end"
+            },
+            {
+              "id": "c",
+              "label": "The carbon next to the carbonyl carbon"
+            },
+            {
+              "id": "d",
+              "label": "The carbon bonded to oxygen and nitrogen"
+            }
+          ],
+          "answer": "d",
+          "explanation": "Oxygen and nitrogen both pull harder than carbon. This carbon shares two pairs with oxygen and one with nitrogen, and all three are pulled away from it."
+        },
+        {
+          "id": "s1-basics#b8",
+          "quest": "s1-basics",
+          "question": "These two are isomers: $\\smiles{CCCCO}$ and $\\smiles{CCOCC}$. The first boils at $118\\,^\\circ\\mathrm{C}$ and the second at $35\\,^\\circ\\mathrm{C}$. Why?",
+          "options": [
+            {
+              "id": "a",
+              "label": "The bonds inside the first molecule are stronger"
+            },
+            {
+              "id": "b",
+              "label": "The first forms hydrogen bonds with others of its kind"
+            },
+            {
+              "id": "c",
+              "label": "The first molecule is much heavier"
+            },
+            {
+              "id": "d",
+              "label": "The second has no lone pairs"
+            }
+          ],
+          "answer": "b",
+          "explanation": "The first has a hydrogen on oxygen, which is attracted to a lone pair on a neighbor. The second has hydrogens only on carbon. Boiling breaks no bond inside a molecule."
+        },
+        {
+          "id": "s1-basics#b9",
+          "quest": "s1-basics",
+          "question": "Which of these is a resonance structure of $\\smiles{CC(=O)[CH2-]}$?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$\\smiles{CC(O)=C}$"
+            },
+            {
+              "id": "b",
+              "label": "$\\smiles{[CH2-]CC=O}$"
+            },
+            {
+              "id": "c",
+              "label": "$\\smiles{CC([O-])=C}$"
+            },
+            {
+              "id": "d",
+              "label": "$\\smiles{C[CH-]C=O}$"
+            }
+          ],
+          "answer": "c",
+          "explanation": "The lone pair on carbon becomes a double bond, and a pair of the old double bond settles on oxygen. Every atom keeps its neighbors and its hydrogens."
+        },
+        {
+          "id": "s1-basics#b10",
+          "quest": "s1-basics",
+          "question": "Two resonance structures have the same charges, but in one a carbon has only six electrons round it. Which counts more?",
+          "options": [
+            {
+              "id": "a",
+              "label": "The one in which every atom has a full shell"
+            },
+            {
+              "id": "b",
+              "label": "The one with the six-electron carbon"
+            },
+            {
+              "id": "c",
+              "label": "Both count equally"
+            },
+            {
+              "id": "d",
+              "label": "Neither, because the molecule switches between them"
+            }
+          ],
+          "answer": "a",
+          "explanation": "Full shells are the first thing to compare. The real molecule does not switch. It is a mix, and it is more like the drawing that counts more."
+        },
+        {
+          "id": "s1-basics#b11",
+          "quest": "s1-basics",
+          "question": "Acid A has a pKa of 3 and acid B has a pKa of 9. Which statement is right?",
+          "options": [
+            {
+              "id": "a",
+              "label": "B is the stronger acid"
+            },
+            {
+              "id": "b",
+              "label": "A and B are about equally strong"
+            },
+            {
+              "id": "c",
+              "label": "The conjugate base of B holds its charge at lower energy"
+            },
+            {
+              "id": "d",
+              "label": "A gives up its proton more readily"
+            }
+          ],
+          "answer": "d",
+          "explanation": "A lower pKa means a stronger acid. A gives up its proton more readily because its conjugate base has the lower energy of the two."
+        },
+        {
+          "id": "s1-basics#b12",
+          "quest": "s1-basics",
+          "question": "The conjugate base of $\\smiles{CC(=O)O}$ meets $\\ce{HCl}$. The first acid has a pKa of 4.8 and $\\ce{HCl}$ has $-7$. Where are the protons once it settles?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Almost all still on chlorine"
+            },
+            {
+              "id": "b",
+              "label": "Almost all on oxygen"
+            },
+            {
+              "id": "c",
+              "label": "Half on each"
+            },
+            {
+              "id": "d",
+              "label": "On carbon"
+            }
+          ],
+          "answer": "b",
+          "explanation": "Protons collect in the weaker acid, the one with the higher pKa. That is the acid with 4.8, where the proton is on oxygen."
+        }
+      ]
+    }
+  }
 }

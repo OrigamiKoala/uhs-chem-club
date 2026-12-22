@@ -59,7 +59,8 @@ export function nameFaults(SITE, stages, texts, { terms = [], known = [], big = 
   const single = w => (mine.includes(w) || known.includes(w) ? w : w.replace(/s$/, ''));
   for (const s of stages) {
     const here = new Set();
-    for (const t of texts(s)) for (const w0 of namesIn(t)) {
+    // A term of several words (carboxylic acid) is one word that was taught, so it is taken out whole.
+    for (const t of texts(s)) for (const w0 of namesIn(terms.reduce((x, k) => x.replace(new RegExp(k.re.source, k.re.flags.includes('g') ? k.re.flags : `${k.re.flags}g`), ' '), t))) {
       const w = single(w0); if (terms.some(k => new RegExp(k.re.source, k.re.flags.replace('g', '')).test(w))) continue; here.add(w);
       if (!mine.includes(w) && !known.includes(w)) out.push(`${name(s)}: names a molecule or group the student was never taught, "${w}". Draw it, or say where it is`);
       else if (mine.includes(w) && !first.has(w)) { first.set(w, s); const card = (s.lead || []).some(c => c.mols && namesIn(c.text).map(single).includes(w)); if (!card) out.push(`${name(s)}: "${w}" is first used off a lead card with its drawing`); }

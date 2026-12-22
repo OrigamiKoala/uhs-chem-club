@@ -27,5 +27,5 @@ export const mount = (container, ctx) => mountChamber(container, ctx, SITE);
 /** What the chart entry of this site would say (a real site's is in `worlds/unit13-organic.js`). */
 export const CHART = {
   id: '_template', worldId: 'unit13', title: 'Template',
-  sections: [{ id: 'donors', title: 'Pairs That Move', stages: 8, station: 0 }, { id: 'boss', title: 'The Practice Boss', stages: 2, boss: true, station: 0 }]
+  sections: [{ id: 'donors', title: 'Pairs That Move', stages: 10, station: 0 }, { id: 'boss', title: 'The Practice Boss', stages: 2, boss: true, station: 0 }]
 };
