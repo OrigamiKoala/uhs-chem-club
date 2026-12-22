@@ -15,7 +15,7 @@
 
 import * as THREE from 'three';
 import { fbm2, buildRibbon, buildDisc } from '../ember/terrain.js';
-import { MOUNDS, RIDGES, TAR_LEVEL, LAKE_BED, EDGE_IN, RIDGE_HALF, PAD_R, PAD_RISE, HOST_PLAN, ROOM } from './site-plan.js';
+import { MOUNDS, RIDGES, TAR_LEVEL, LAKE_BED, EDGE_IN, RIDGE_HALF, PAD, PAD_R, PAD_RISE, HOST_PLAN, ROOM, YARDS, HALLS, routeTo } from './site-plan.js';
 import { groundHeight, landHeight, trackAt, TRACK_HALF, regionAt, REGIONS, REGION_HOSTS, TRACK_CLEAR, MAP_BOUND } from './map-plan.js';
 
 export { buildRibbon, buildDisc };
@@ -85,6 +85,42 @@ function contactShade(x, z) {
   return k;
 }
 
+/**
+ * WEAR, 0 (nobody goes there) to 1 (trodden or driven bare): how near a point is to the ways the plan sends people, to a track, the pad, a
+ * room's floor or door, a working yard. The ground's look (`ground-look.js`) and what grows on it (`undergrowth.js`) both read it.
+ */
+const WAYS = Object.keys(HOST_PLAN).map(routeTo);
+/** A point in a yard's own frame: x along its front, z out from it. */
+const inYard = (q, x, z) => { const dx = x - q.x, dz = z - q.z; return [-dx * q.out[1] + dz * q.out[0], -dx * q.out[0] - dz * q.out[1]]; };
+const toSegment = (x, z, [ax, az], [bx, bz]) => {
+  const ex = bx - ax, ez = bz - az, u = Math.max(0, Math.min(1, ((x - ax) * ex + (z - az) * ez) / (ex * ex + ez * ez || 1)));
+  return Math.hypot(x - ax - ex * u, z - az - ez * u);
+};
+export function wearAt(x, z, t = trackAt(x, z)) {
+  let k = 0;
+  const near = (d, a, b) => { k = Math.max(k, 1 - smooth(a, b, d)); };
+  if (t) near(t.d, 1.5, 4.2);
+  near(Math.hypot(x - PAD[0], z - PAD[1]), PAD_R + 0.5, PAD_R + 4);
+  for (const p of SHADED) {
+    const dx = x - p.centre[0], dz = z - p.centre[1], d = Math.hypot(dx, dz);
+    if (d > ROOM.r + 9) continue;
+    near(d, ROOM.r + 0.2, ROOM.r + 0.9);
+    const f = Math.max(0, Math.min(ROOM.r + 5, dx * p.face[0] + dz * p.face[1]));
+    near(Math.hypot(dx - p.face[0] * f, dz - p.face[1] * f), 1.6, 3.6);
+  }
+  if (swampside(x, z)) {
+    for (const w of WAYS) for (let i = 0; i < w.length - 1; i++) near(toSegment(x, z, w[i], w[i + 1]), 0.7, 2.3);
+    for (const q of YARDS) { const [lx, lz] = inYard(q, x, z); k = Math.max(k, 0.72 * (1 - smooth(-0.6, 1.2, Math.max(Math.abs(lx) - q.hw, Math.abs(lz) - q.hd)))); }
+  }
+  return k;
+}
+/** 1 where a roof keeps the rain off the floor (a room, a hall): no puddles there. */
+export function roofedAt(x, z) {
+  for (const p of SHADED) if (Math.hypot(x - p.centre[0], z - p.centre[1]) < ROOM.r + 0.8) return 1;
+  for (const q of YARDS) { const h = HALLS[q.id]; if (!h) continue; const [lx, lz] = inYard(q, x, z); if (lx > h[0] && lx < h[1] && lz > h[2] && lz < h[3]) return 1; }
+  return 0;
+}
+
 /** `slope` is how steep the ground is (rise over run), `t` the nearest track (or null). */
 function groundTint(x, z, y, slope, t) {
   if (y <= LAKE_BED + 0.05) return TINT.bed;
@@ -148,7 +184,7 @@ export function* groundSteps(piece, { step = 1, rows = 6 } = {}) {
   }
   const at = (i, j) => H[(j + 1) * W + i + 1];
   const ids = new Int32Array((ni + 1) * (nj + 1)).fill(-1);
-  const pos = [], nor = [], uvs = [], col = [], rut = [], idx = [];
+  const pos = [], nor = [], uvs = [], col = [], rut = [], wear = [], dry = [], idx = [];
   const TILE = 7;
   const vertex = (i, j) => {
     const k = j * (ni + 1) + i;
@@ -160,7 +196,10 @@ export function* groundSteps(piece, { step = 1, rows = 6 } = {}) {
     pos.push(x, y, z);
     nor.push(-sx / L, 1 / L, -sz / L);
     uvs.push(x / TILE, z / TILE);
-    col.push(...groundTint(x, z, y, Math.hypot(sx, sz), t && t.d < 8 ? t : null));
+    // What the ground is made of is the material's business (ground-look.js); the mesh only says how shaded it is by the walls on it.
+    const shade = contactShade(x, z);
+    col.push(shade, shade, shade);
+    wear.push(wearAt(x, z, t)); dry.push(roofedAt(x, z));
     // No ruts where a stream has been cut through the track's bed (a bridge carries it there), nor on the shoulder.
     rut.push(t && t.d < TRACK_CLEAR && Math.abs(y - t.y) < 0.12 ? t.d : 12);
     return (ids[k] = pos.length / 3 - 1);
@@ -182,6 +221,8 @@ export function* groundSteps(piece, { step = 1, rows = 6 } = {}) {
   geo.setAttribute('uv1', f32(uvs, 2));
   geo.setAttribute('color', f32(col, 3));
   geo.setAttribute('rut', f32(rut, 1));
+  geo.setAttribute('wear', f32(wear, 1));
+  geo.setAttribute('dry', f32(dry, 1));
   geo.setIndex(new THREE.BufferAttribute(new Uint32Array(idx), 1));
   geo.computeBoundingBox();
   geo.computeBoundingSphere();

@@ -1,0 +1,142 @@
+/**
+ * thornmere/ground-look.js — What Thornmere's ground is made of: wet peat-black mud, the litter that falls from the trees, and moss where
+ * nobody walks, with rain lying in the hollows.
+ *
+ * Three photographs (`public/textures/thornmere/real/`, CC0), each a colour picture and a picture holding its relief: the normal's x and y,
+ * and its height. They are laid by world position at their real size, never by a mesh's uvs, so every piece of ground meets the next.
+ *
+ *   WHERE EACH LIES   mud everywhere; litter in drifts; moss on level ground away from the ways people walk (`wear`, a vertex attribute worked
+ *                     out from the plan) and from the tar's edge.
+ *   HOW THEY MEET     by height: the litter lies in the mud's hollows and the mud's lumps stand through it, so there is no soft blur between.
+ *   NO REPEAT         each layer is read twice, at two turns and scales, and a slow noise picks between them.
+ *   RAIN              the ground is damp all over (darker, a little shiny). In the hollows, where the relief is below a level that drifts over
+ *                     metres, stands water: flat, dark, a mirror. None on a slope.
+ */
+
+import * as THREE from 'three';
+import {
+  float, vec2, vec3, vec4, texture, uniform, positionWorld, cameraViewMatrix, normalize, abs, max, mix, smoothstep, clamp, select
+} from 'three/tsl';
+import { addPatch } from '../gpu/patch.js';
+import { surfaceNormalWorld, noise127, optionalAttribute } from '../gpu/tsl-lib.js';
+import { loadImageTexture } from '../materials/image-texture.js';
+import { TAR_LEVEL } from './site-plan.js';
+
+const BASE = '/textures/thornmere/real';
+/** The layers and the size of one tile in metres. The photographs are 1.3, 2.35 and 1.3 m; mud and moss are laid a little larger, at eye height nobody can tell. */
+const LAYERS = { mud: 1.9, litter: 2.35, moss: 1.7 };
+const blank = (r, g, b) => {
+  const t = new THREE.DataTexture(new Uint8Array([r, g, b, 255]), 1, 1);
+  t.magFilter = t.minFilter = THREE.LinearFilter;
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.needsUpdate = true;
+  return t;
+};
+const TEX = {
+  mudC: texture(blank(70, 62, 52)), mudN: texture(blank(128, 128, 128)),
+  litterC: texture(blank(52, 42, 32)), litterN: texture(blank(128, 128, 128)),
+  mossC: texture(blank(62, 66, 40)), mossN: texture(blank(128, 128, 128))
+};
+let asked = null;
+/** Fetch the photographs once; each takes its place in every ground as it lands. Until then the ground is plain wet mud. */
+export function loadGround(onTexture = null, aniso = 8) {
+  if (asked || typeof document === 'undefined') return asked;
+  return (asked = Promise.all(Object.keys(LAYERS).flatMap(k => ['c', 'n'].map(p => new Promise(done => loadImageTexture(`${BASE}/${k}_${p}.jpg`, t => {
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    t.colorSpace = p === 'c' ? THREE.SRGBColorSpace : THREE.NoColorSpace;
+    t.anisotropy = aniso;
+    onTexture?.(t);
+    TEX[k + p.toUpperCase()].value = t;
+    done();
+  }, () => done()))))));
+}
+
+/** How wet the ground is all over (0 dry, 1 streaming) and how high the rain stands. */
+export const groundRain = { damp: uniform(0.62), water: uniform(1) };
+
+/** One layer at `p` (metres): colour, height, and the relief's slope. Two readings, `k` picking. */
+function layer(name, p, k) {
+  const s = 1 / LAYERS[name], ca = Math.cos(0.9), sa = Math.sin(0.9), S2 = 0.71;
+  const u1 = p.mul(s), u2 = vec2(p.x.mul(ca).sub(p.y.mul(sa)), p.x.mul(sa).add(p.y.mul(ca))).mul(s * S2).add(0.37);
+  const c1 = TEX[`${name}C`].sample(u1), c2 = TEX[`${name}C`].sample(u2), n1 = TEX[`${name}N`].sample(u1).toVar(), n2 = TEX[`${name}N`].sample(u2).toVar();
+  const g1 = n1.xy.mul(2).sub(1), g = n2.xy.mul(2).sub(1);
+  // The second reading's slope turned back to the first one's axes.
+  const g2 = vec2(g.x.mul(ca).add(g.y.mul(sa)), g.x.mul(-sa).add(g.y.mul(ca)));
+  return { c: mix(c1.rgb, c2.rgb, k).toVar(), h: mix(n1.b, n2.b, k).toVar(), g: mix(g1, g2, k).toVar() };
+}
+
+/**
+ * Put the ground's look on a material. `lift`: its vertex colour was made for a darker picture and is raised by this much; `moss`, `litter`:
+ * how much of each it may carry; `rain` false: no standing water (a cut face).
+ */
+export function groundLook(material, { lift = 1, moss = 1, litter = 1, rain = true } = {}) {
+  if (!material || material.userData.groundLook) return material;
+  material.userData.groundLook = true;
+  let made = null;
+  const look = () => made || (made = (() => {
+    const w = positionWorld, N = surfaceNormalWorld().toVar();
+    const up = N.y;
+    // Level ground is seen from above; a cut face is laid from the side it faces.
+    const side = select(abs(N.x).greaterThan(abs(N.z)), vec2(w.z, w.y), vec2(w.x, w.y));
+    const steep = float(1).sub(smoothstep(0.52, 0.72, up)).toVar();
+    const turned = smoothstep(0.45, 0.55, steep).toVar();
+    const p = mix(w.xz, side, turned).toVar();
+    const n0 = noise127(w.xz.mul(0.045)).toVar(), n1 = noise127(w.xz.mul(0.19).add(17)).toVar(), n2 = noise127(w.xz.mul(0.83).add(5)).toVar(), n3 = noise127(w.xz.mul(3.1)).toVar();
+    const k = smoothstep(0.4, 0.6, n1.mul(0.6).add(n2.mul(0.4)));
+    const wear = optionalAttribute('wear', 'float', float(0.35)).toVar();
+    const above = w.y.sub(TAR_LEVEL).toVar();
+    const M = layer('mud', p, k), L = layer('litter', p, k), G = layer('moss', p, k);
+    // How much of each would like to lie here.
+    const wantL = smoothstep(0.42, 0.66, n1.mul(0.55).add(n2.mul(0.45)).add(n0.mul(0.12)))
+      .mul(float(1).sub(wear.mul(0.75))).mul(smoothstep(0.25, 0.8, above)).mul(litter);
+    const wantG = smoothstep(0.36, 0.6, n0.mul(0.62).add(n2.mul(0.28)).add(n3.mul(0.1)))
+      .mul(float(1).sub(smoothstep(0.12, 0.55, wear.add(n2.sub(0.5).mul(0.3)))))
+      .mul(smoothstep(0.3, 1.0, above.add(n1.mul(0.4)))).mul(smoothstep(0.5, 0.75, up)).mul(moss);
+    const SHARP = 0.22;
+    const wM = M.h.mul(0.55).add(0.35).toVar(), wL = L.h.mul(0.35).add(wantL.mul(1.25)).sub(0.12).toVar(), wG = G.h.mul(0.45).add(wantG.mul(1.45)).sub(0.12).toVar();
+    const top = max(wM, max(wL, wG)).sub(SHARP).toVar();
+    const bM = max(wM.sub(top), 0).toVar(), bL = max(wL.sub(top), 0).toVar(), bG = max(wG.sub(top), 0).toVar(), sum = bM.add(bL).add(bG).toVar();
+    const kM = bM.div(sum).toVar(), kL = bL.div(sum).toVar(), kG = bG.div(sum).toVar();
+    const tone = n0.mul(0.3).add(n1.mul(0.24)).add(n2.mul(0.16)).add(0.65);
+    const col = M.c.mul(kM).add(L.c.mul(kL)).add(G.c.mul(kG)).mul(tone).toVar();
+    const h = M.h.mul(kM).add(L.h.mul(kL)).add(G.h.mul(kG)).add(kG.mul(0.25)).toVar();
+    const g = M.g.mul(kM.mul(1.15)).add(L.g.mul(kL)).add(G.g.mul(kG.mul(0.9))).toVar();
+    // Damp: water in the pores darkens and shines; the lumps have drained, the hollows have not; and it is wetter toward the tar.
+    const low = float(1).sub(smoothstep(0.2, 1.5, above));
+    const damp = clamp(groundRain.damp.add(low.mul(0.4)).add(float(0.5).sub(h).mul(0.5)).sub(kG.mul(0.35)), 0, 1).toVar();
+    // Standing water: where the relief lies below a level that drifts over metres; more where feet have trodden a hollow; none under a roof.
+    const flat = smoothstep(0.978, 0.996, up);
+    const basin = noise127(w.xz.mul(0.31).add(91)).mul(0.62).add(noise127(w.xz.mul(1.1).add(33)).mul(0.38));
+    const level = smoothstep(0.56, 0.78, basin.add(wear.mul(0.1)).sub(kG.mul(0.3)));
+    const pool = (rain
+      ? smoothstep(0.0, 0.13, level.mul(1.25).sub(h.mul(0.55)).sub(0.16)).mul(flat).mul(groundRain.water).mul(optionalAttribute('dry', 'float', float(0)).oneMinus())
+      : float(0)).toVar();
+    return { col, g, damp, pool, N, turned, kG, h };
+  })());
+  addPatch(material, {
+    key: 'groundlook',
+    share: `${lift}:${moss}:${litter}:${rain}`,
+    setup() { made = null; },
+    color: c => {
+      const k = look();
+      // Under water the ground is seen through a hand's depth of brown rain.
+      const wet = k.col.mul(mix(float(1), float(0.46), k.damp)).toVar();
+      return vec4(mix(wet, wet.mul(vec3(0.52, 0.47, 0.4)), k.pool).mul(lift), c.a);
+    },
+    roughness: () => {
+      const k = look();
+      return mix(mix(float(0.92), float(0.4), k.damp.mul(k.damp)).add(k.kG.mul(0.16)).add(k.h.mul(0.1)), float(0.035), k.pool);
+    },
+    metalness: () => float(0),
+    ao: () => { const k = look(); return mix(clamp(k.h.mul(0.75).add(0.55), 0, 1), float(1), k.pool); },
+    normal: () => {
+      const k = look(), g = k.g.mul(float(1.15).mul(float(1).sub(k.pool))).toVar();
+      const facesX = abs(k.N.x).greaterThan(abs(k.N.z));
+      const tilt = mix(vec3(g.x, 0, g.y), select(facesX, vec3(0, g.y, g.x), vec3(g.x, g.y, 0)), k.turned);
+      const n = normalize(mix(k.N, vec3(0, 1, 0), k.pool).add(tilt));
+      return normalize(cameraViewMatrix.mul(vec4(n, 0)).xyz);
+    }
+  });
+  material.needsUpdate = true;
+  return material;
+}

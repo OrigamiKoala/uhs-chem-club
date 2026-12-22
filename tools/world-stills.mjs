@@ -1,0 +1,79 @@
+/**
+ * world-stills.mjs — short headless stills of a walkable Learn world, from fixed eye-level views, with what each view costs to draw.
+ *
+ * Starts its own server (its own port and cache, closed at the end), so it never shares one with another session. Nothing is played: the
+ * camera is stood at each place in turn. The page is the real game at 3D On, so what is saved is what the player's screen gets.
+ *
+ *   node tools/world-stills.mjs <outdir> [view ...] [--size=1600x900] [--dpr=1] [--ms]      (views: names in VIEWS, or name:x,z,h,tx,tz,ty)
+ *   `h` is the eye's height over the ground, `@y` an absolute height. `--ms` also times the GPU over a run of frames at each view.
+ *   `--keep=url` loads extra query, e.g. --keep=gates=open
+ */
+import { createRequire } from 'node:module';
+import fs from 'node:fs';
+import { setPriority } from 'node:os';
+import { fileURLToPath } from 'node:url';
+import { createServer } from 'vite';
+import base from '../vite.config.js';
+const { chromium } = createRequire(import.meta.url)('playwright');
+try { setPriority(10); } catch { /* not allowed: run as is */ }
+
+/** Thornmere's views: x, z, eye height, then the point looked at (x, z, absolute height). */
+export const VIEWS = {
+  spawn: [0, 46, 1.6, -4, 0, 4], pad: [8, 60, 1.6, -30, 30, 3], shore: [-14, 50, 1.5, -60, 10, 1], ridge: [-20, 48, 1.6, -38, 30, 3],
+  mound: [-26, 36, 1.6, -38, 30, 3.5], ground: [4, 50, 1.6, 6, 45, -0.4], gate: [40, -46, 1.6, 44, -84, 10], still: [12, 16, 1.6, 0, 6, 5],
+  trunk: [16, -36, 1.6, 4, -46, 7], grove: [-48, -48, 1.6, -80, -90, 5], tar: [22, 48, 1.5, 60, 10, 0], over: [60, 92, '@34', 0, 0, 0],
+  room1: [-35, 33, 1.6, -40, 27, 3.4], room3: [38, 20, 1.6, 45, 23, 3], track: [-52, 74, 1.6, -90, 70, 1], channels: [-128, 128, 1.7, -160, 128, 1]
+};
+const args = process.argv.slice(2);
+const flag = (k, d) => { const a = args.find(s => s === `--${k}` || s.startsWith(`--${k}=`)); return a ? (a.includes('=') ? a.slice(a.indexOf('=') + 1) : true) : d; };
+const [out, ...names] = args.filter(a => !a.startsWith('--'));
+const [W, H] = String(flag('size', '1600x900')).split('x').map(Number);
+const views = (names.length ? names : Object.keys(VIEWS)).map(v => {
+  if (!v.includes(':')) return [v, VIEWS[v]];
+  const [n, r] = v.split(':'); return [n, r.split(',').map(s => (s.startsWith('@') ? s : Number(s)))];
+}).filter(([n, v]) => v || console.log('no such view', n));
+fs.mkdirSync(out, { recursive: true });
+const root = fileURLToPath(new URL('..', import.meta.url));
+const server = await createServer({ ...base, configFile: false, root, cacheDir: `${root}.claude/vite-cache`, logLevel: 'error', server: { port: 3024, hmr: false, watch: null, fs: { strict: false } } });
+await server.listen();
+const url = `http://localhost:${server.config.server.port}/`;
+const browser = await chromium.launch({ headless: true, args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist', '--enable-unsafe-webgpu', '--enable-dawn-features=allow_unsafe_apis'] });
+const done = async code => { await browser.close().catch(() => {}); await server.close().catch(() => {}); process.exit(code); };
+process.on('SIGINT', () => done(1)); process.on('SIGTERM', () => done(1));
+try {
+  const page = await (await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: Number(flag('dpr', 1)) })).newPage();
+  const seen = new Set(); const say = s => { if (!seen.has(s)) { seen.add(s); console.log(s); } };
+  page.on('pageerror', e => say(`pageerror ${String(e.stack || e).slice(0, 600)}`));
+  page.on('console', m => { if (['error', 'warning'].includes(m.type())) say(`${m.type()} ${m.text().slice(0, 700)}`); });
+  await page.goto(url + (flag('keep') ? `?${flag('keep')}` : '')); await page.waitForTimeout(1200);
+  await page.evaluate(async () => {
+    const { session } = await import('/src/session.js'); const { WORLDS } = await import('/src/learn/curriculum.js');
+    session.startGuest(); session.player = { ...(session.player || {}), team_id: 'T1', player_id: 'guest' }; session.setFlag?.('story_onboarding_completed', true); session.learn = session.learn || {};
+    for (const w of WORLDS) { for (const q of w.quests || []) session.learn[`${w.id}/${q.id}`] = { stages: [0], completedAt: Date.now() }; session.setFlag?.(`intro_${w.id}`, true); }
+    session.saveLearn?.(); session.saveSession?.(); (await import('/src/three/tier.js')).tierManager.choose3D(true); window.__skipVoyage = true;
+    window.location.hash = '#/learn/unit13';
+  });
+  const find = 'Object.values(window.__avalonStage || {}).find(v => v?.siteMarkers && v?.country)';
+  await page.waitForFunction(`!!(${find})`, null, { timeout: 90000 }).catch(() => console.log('no world'));
+  await page.waitForFunction(() => { const l = document.querySelector('.loading-screen'); return !l || !l.classList.contains('is-active') || getComputedStyle(l).opacity === '0'; }, null, { timeout: 90000 }).catch(() => console.log('still loading'));
+  await page.waitForFunction(`!(${find}).loading`, null, { timeout: 40000 }).catch(() => console.log('models still loading'));
+  await page.waitForTimeout(3500);
+  await page.addStyleTag({ content: 'body > *:not(canvas):not(:has(canvas)) { visibility: hidden !important; }' }).catch(() => {});
+  for (const [name, [x, z, h, tx, tz, ty]] of views) {
+    const info = await page.evaluate(async ({ x, z, h, tx, tz, ty, find, ms }) => {
+      const S = window.__avalonStage; const w = (0, eval)(find); const c = S.controls || Object.values(S).find(v => v?.basePosition);
+      const y = typeof h === 'string' ? Number(h.slice(1)) : w.getTerrainHeight(x, z) + h; const cam = S.camera;
+      if (c) { c.enabled = false; c.update = () => {}; }
+      if (Math.hypot(x, z) > 110) w.settle?.(x, z);
+      cam.position.set(x, y, z); cam.lookAt(tx, ty, tz); cam.updateMatrixWorld(); w.country.thinAt = null; c?.basePosition.copy(cam.position);
+      await new Promise(r => setTimeout(r, 1500));
+      const r = S.renderer?.info?.render || {}; const frames = [];
+      if (ms) { let t = performance.now(); for (let i = 0; i < 60; i++) { await new Promise(requestAnimationFrame); const n = performance.now(); frames.push(n - t); t = n; } }
+      frames.sort((a, b) => a - b);
+      return { draws: r.drawCalls, tris: r.triangles, ms: frames[30], p95: frames[57] };
+    }, { x, z, h, tx, tz, ty, find, ms: Boolean(flag('ms')) });
+    await page.screenshot({ path: `${out}/${name}.jpg`, type: 'jpeg', quality: 90 });
+    console.log(name.padEnd(10), 'draws', info.draws, 'k tris', Math.round((info.tris || 0) / 1000), info.ms ? `frame ${info.ms.toFixed(1)} ms, p95 ${info.p95.toFixed(1)}` : '');
+  }
+} catch (e) { console.log('failed', e.stack); await done(1); }
+await done(0);

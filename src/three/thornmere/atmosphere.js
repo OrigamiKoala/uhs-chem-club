@@ -1,136 +1,121 @@
 /**
- * thornmere/atmosphere.js — Thornmere's sky and light (unit13): grey daylight under a high overcast, a pale break low in the north, mist on the tar.
- * The sky shader is Lodestone's, re-tinted; the light is flatter and cooler so the rooms' own lamps are the warm thing in the picture.
+ * thornmere/atmosphere.js — Thornmere's sky and light (unit13): just after rain, a bright broken overcast with the sun soft behind it, mist on the tar.
+ *
+ * ONE PHOTOGRAPH LIGHTS EVERYTHING (2026-12-22). The sky is a photographed one (Poly Haven, CC0), and it is what the player sees, what every
+ * surface is lit by (the environment map is drawn from it), what wet ground and tar reflect, and what the mist fades to. The sun light stands
+ * where that picture is brightest. So the numbers follow from each other: the environment is at full strength, because it is the real light of
+ * that sky; the sun adds about as much again on a face turned to it; the hemisphere light is only what the ground gives back.
  */
 
 import * as THREE from 'three';
 import { skyMaterial, uniforms } from '../gpu/sky.js';
 import {
-  Fn, If, Loop, abs, dot, exp, float, floor, fract, int, mat2, max, mix, mul, pow, smoothstep, sub, vec2, vec3
+  Fn, abs, asin, atan, cameraPosition, clamp, exp, float, length, max, mix, normalize, output, positionWorld, select, smoothstep, texture,
+  vec2, vec3, vec4
 } from 'three/tsl';
+import { loadImageTexture } from '../materials/image-texture.js';
+import { outputTransform } from '../gpu/renderer.js';
+import { TAR_LEVEL } from './site-plan.js';
 import { SKY_RENDER_ORDER } from '../sky-order.js';
 export { followErShadow as followTmShadow, followCamera } from '../ember/atmosphere.js';
 
-export const THORNMERE_SUN = new THREE.Vector3(-0.3, 0.62, 0.72).normalize();
+/** The sun stands where the photographed sky is brightest: a soft break in the cloud, 25 degrees up. */
+export const THORNMERE_SUN = new THREE.Vector3(-0.35, 0.4226, 0.836).normalize();
+
+/** Elevation of the photograph's brightest point is 23 degrees at u 0.582; the picture is turned so that it lies on THORNMERE_SUN's bearing. */
+const SKY_TURN = 0.582 - (Math.atan2(THORNMERE_SUN.z, THORNMERE_SUN.x) / (2 * Math.PI) + 0.5);
+/** sky.jpg holds sqrt(L / SKY_MAX) (tools/scans/prep_images.py). */
+const SKY_MAX = 6;
+const SKY_URL = '/textures/thornmere/real/sky.jpg';
 
 export const TMSKY = {
-  zenith: new THREE.Color('#7e8485'),
-  upper: new THREE.Color('#a3a7a5'),
-  horizon: new THREE.Color('#cccabf'),
-  haze: new THREE.Color('#b3b3aa'),
-  ground: new THREE.Color('#45443f'),
-  sunGlow: new THREE.Color('#d8d2bc'),
-  veilLit: new THREE.Color('#c6c5bb'),
-  veilBody: new THREE.Color('#6f7472')
+  /** The haze along the horizon, for whatever needs a plain colour (the clear colour, three's own fog where the mist node is not used). */
+  horizon: new THREE.Color(0.66, 0.70, 0.78),
+  ground: new THREE.Color('#1d1b18')
+};
+export const tmSkyUniforms = uniforms({ uTmTime: 0, uTmMist: 1 });
+
+/* ------------------------------------------------------------------ the photographed sky */
+
+let skyTex = null, skyLoad = null;
+/** A plain sky, dark above and bright along the horizon, for the checks (no pictures there) and for a picture that did not come. */
+function plainSky() {
+  const n = 64, data = new Uint8Array(n * 4);
+  for (let i = 0; i < n; i++) {
+    const t = i / (n - 1), L = [0.72 + 0.7 * Math.sin(t * Math.PI) ** 2, 0.78 + 0.68 * Math.sin(t * Math.PI) ** 2, 0.9 + 0.66 * Math.sin(t * Math.PI) ** 2];
+    for (let k = 0; k < 3; k++) data[i * 4 + k] = 255 * Math.sqrt(L[k] / SKY_MAX);
+    data[i * 4 + 3] = 255;
+  }
+  const t = new THREE.DataTexture(data, 1, n, THREE.RGBAFormat);
+  t.magFilter = t.minFilter = THREE.LinearFilter;
+  t.needsUpdate = true;
+  return t;
+}
+const theSky = () => skyTex || (skyTex = plainSky());
+/**
+ * Fetch the sky before the world is built (`stage.loadWorld` waits for it): the environment every surface is lit by is drawn from it once,
+ * in the constructor. A picture that does not come within a few seconds leaves the plain sky.
+ */
+export function loadSky() {
+  if (typeof document === 'undefined' || typeof fetch !== 'function') return Promise.resolve();
+  if (!skyLoad) {
+    skyLoad = Promise.race([
+      new Promise(done => loadImageTexture(SKY_URL, t => {
+        t.colorSpace = THREE.NoColorSpace;
+        t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.ClampToEdgeWrapping;
+        t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter;
+        t.anisotropy = 1;
+        if (!skyTex) skyTex = t; else t.dispose();
+        done();
+      }, () => done())),
+      new Promise(done => setTimeout(done, 6000))
+    ]);
+  }
+  return skyLoad;
+}
+
+/** The sky's light along `d` (a unit vector node), linear; `level` picks a blurred copy (each step halves the picture). */
+export const skyLight = (d, level = 0) => {
+  const u = atan(d.z, d.x).div(2 * Math.PI).add(0.5 + SKY_TURN);
+  const v = asin(clamp(d.y, 0.0, 1.0)).div(Math.PI / 2);
+  const c = texture(theSky(), vec2(u, v.mul(0.996).add(0.002))).level(level).rgb;
+  return c.mul(c).mul(SKY_MAX);
 };
 
-export const tmSkyUniforms = uniforms({
-  uTmTime: 0,
-  uTmSun: THORNMERE_SUN,
-  uTmZenith: TMSKY.zenith,
-  uTmUpper: TMSKY.upper,
-  uTmHorizon: TMSKY.horizon,
-  uTmHaze: TMSKY.haze,
-  uTmGround: TMSKY.ground,
-  uTmSunGlow: TMSKY.sunGlow,
-  uTmVeilLit: TMSKY.veilLit,
-  uTmVeilBody: TMSKY.veilBody
+/* ------------------------------------------------------------------ the mist */
+
+/**
+ * MIST. Thin everywhere, thick over the tar: the air's density is `AIR` plus `LOW` at the tar, falling by e every `RISE` metres up. What lies
+ * between the eye and a surface is that density added up along the line, which has a closed form. It is the colour of the sky behind it low
+ * down in that direction, so the far country fades into the very sky it stands against, brighter toward the sun.
+ */
+const AIR = 0.0021, LOW = 0.0062, RISE = 4.2;
+const mistAmount = Fn(([p]) => {
+  const ray = p.sub(cameraPosition).toVar(), L = length(ray).toVar();
+  const y0 = cameraPosition.y.sub(TAR_LEVEL).max(0.0).div(RISE), y1 = p.y.sub(TAR_LEVEL).max(0.0).div(RISE);
+  const dy = y1.sub(y0).toVar();
+  const mean = select(abs(dy).greaterThan(0.01), exp(y0.negate()).sub(exp(y1.negate())).div(dy), exp(y0.negate()));
+  return float(1.0).sub(exp(L.mul(mean.mul(LOW).add(AIR)).mul(tmSkyUniforms.uTmMist).negate()));
 });
+/** The low sky in the direction of `d`, blurred. */
+const lowSky = d => { const h = normalize(vec3(d.x, max(d.y, 0.0).mul(0.5).add(0.05), d.z)); return skyLight(h, 5); };
+export const mistFog = () => Fn(() => {
+  const d = normalize(positionWorld.sub(cameraPosition));
+  return vec4(mix(output.rgb, outputTransform(lowSky(d)), mistAmount(positionWorld)), output.a);
+})();
 
-// The sky as TSL (transpiled from the GLSL it replaces, archived 2026-12-11; layouts kept only on pure functions).
-const { uTmTime, uTmSun, uTmZenith, uTmUpper, uTmHorizon, uTmHaze, uTmGround, uTmSunGlow, uTmVeilLit, uTmVeilBody } = tmSkyUniforms;
-const lsHash = Fn( ( [ p_immutable ] ) => {
+/* ------------------------------------------------------------------ dome, lights, environment */
 
-	const p = vec2( p_immutable ).toVar();
-	p.assign( fract( p.mul( vec2( 123.34, 456.21 ) ) ) );
-	p.addAssign( dot( p, p.add( 45.32 ) ) );
-
-	return fract( p.x.mul( p.y ) );
-
-} ).setLayout( {
-	name: 'lsHash',
-	type: 'float',
-	inputs: [
-		{ name: 'p', type: 'vec2' }
-	]
-} );
-
-const lsNoise = Fn( ( [ p_immutable ] ) => {
-
-	const p = vec2( p_immutable ).toVar();
-	const i = vec2( floor( p ) ).toVar(), f = vec2( fract( p ) ).toVar();
-	const u = vec2( f.mul( f ).mul( sub( 3.0, mul( 2.0, f ) ) ) ).toVar();
-
-	return mix( mix( lsHash( i ), lsHash( i.add( vec2( int( 1 ), int( 0 ) ) ) ), u.x ), mix( lsHash( i.add( vec2( int( 0 ), int( 1 ) ) ) ), lsHash( i.add( vec2( int( 1 ), int( 1 ) ) ) ), u.x ), u.y );
-
-} ).setLayout( {
-	name: 'lsNoise',
-	type: 'float',
-	inputs: [
-		{ name: 'p', type: 'vec2' }
-	]
-} );
-
-const lsFbm = Fn( ( [ p_immutable ] ) => {
-
-	const p = vec2( p_immutable ).toVar();
-	const s = float( 0.0 ).toVar(), a = float( 0.5 ).toVar();
-
-	Loop( { start: int( 0 ), end: int( 4 ) }, ( { i } ) => {
-
-		s.addAssign( a.mul( lsNoise( p ) ) );
-		p.assign( mat2( 1.6, 1.2, float( - 1.2 ), 1.6 ).mul( p ).add( 7.3 ) );
-		a.mulAssign( 0.5 );
-
-	} );
-
-	return s;
-
-} ).setLayout( {
-	name: 'lsFbm',
-	type: 'float',
-	inputs: [
-		{ name: 'p', type: 'vec2' }
-	]
-} );
-
-const lsAir = Fn( ( [ d_immutable ] ) => {
-
-	const d = vec3( d_immutable ).toVar();
-	const hp = float( max( d.y, 0.0 ) ).toVar();
-	const mu = float( max( dot( d, uTmSun ), 0.0 ) ).toVar();
-	const col = vec3( mix( uTmHorizon, uTmUpper, smoothstep( 0.0, 0.36, pow( hp, 0.75 ) ) ) ).toVar();
-	col.assign( mix( col, uTmZenith, smoothstep( 0.35, 1.0, hp ) ) );
-	col.assign( mix( col, uTmHaze, exp( abs( d.y ).negate().mul( 12.0 ) ).mul( 0.55 ) ) );
-	col.addAssign( uTmSunGlow.mul( pow( mu, 3.0 ).mul( 0.3 ).add( pow( mu, 22.0 ).mul( 0.25 ) ).add( pow( mu, 140.0 ).mul( 0.14 ) ) ) );
-
-	return col;
-
-} );
-
-const tmSky = Fn( ( [ d_immutable ] ) => {
-
-	const d = vec3( d_immutable ).toVar();
-	const col = vec3( lsAir( d ) ).toVar();
-
-	If( d.y.greaterThan( 0.0 ), () => {
-
-		const p = vec2( d.xz.div( d.y.add( 0.1 ).mul( 1.2 ) ).add( vec2( uTmTime.mul( 0.012 ), uTmTime.negate().mul( 0.005 ) ) ) ).toVar();
-		const cover = float( smoothstep( 0.28, 0.62, lsFbm( p ).mul( 0.8 ).add( lsFbm( p.mul( 2.6 ).add( 5.0 ) ).mul( 0.3 ) ) ) ).toVar();
-		cover.mulAssign( smoothstep( 0.0, 0.08, d.y ).mul( 0.8 ) );
-		const veil = vec3( mix( uTmVeilBody, uTmVeilLit, smoothstep( float( - 0.2 ), 0.9, dot( d, uTmSun ) ) ) ).toVar();
-		col.assign( mix( col, veil, cover.mul( 0.6 ) ) );
-		col.assign( mix( col, lsAir( d ), exp( d.y.negate().mul( 10.0 ) ).mul( 0.45 ) ) );
-
-	} );
-
-	return mix( col, uTmGround, sub( 1.0, smoothstep( float( - 0.1 ), 0.0, d.y ) ) );
-
-} );
+const tmSky = d => {
+  const up = skyLight(d), low = lowSky(d);
+  // The mist lies along the horizon in the sky as well, and below it there is nothing but mist (the tar's far edge).
+  return mix(low, up, smoothstep(0.0, 0.11, d.y));
+};
 
 export function createTmSkyDome(radius = 900) {
-  const mat = skyMaterial(d => tmSky(d), { name: 'thornmere-sky' });  const dome = new THREE.Mesh(new THREE.SphereGeometry(radius, 48, 32), mat);
-  dome.name = 'lodestone-sky';
+  const mat = skyMaterial(d => tmSky(d), { name: 'thornmere-sky' });
+  const dome = new THREE.Mesh(new THREE.SphereGeometry(radius, 48, 32), mat);
+  dome.name = 'thornmere-sky';
   dome.frustumCulled = false;
   dome.renderOrder = SKY_RENDER_ORDER;
   dome.userData.phys = 'ambient';
@@ -139,9 +124,8 @@ export function createTmSkyDome(radius = 900) {
 }
 
 export function createTmLights({ shadows }) {
-  // The realism pass: more of the light comes from the sun's side of the overcast and less from all round, so forms have a lit and
-  // a shaded side; the bounce is the dark brown of the pitch it comes off.
-  const key = new THREE.DirectionalLight(new THREE.Color('#ebe7dc'), 3.3);
+  // Through thin cloud: barely warm, its shadows soft.
+  const key = new THREE.DirectionalLight(new THREE.Color('#fff3e2'), 4.6);
   key.position.copy(THORNMERE_SUN).multiplyScalar(240);
   key.castShadow = Boolean(shadows);
   if (shadows) {
@@ -150,9 +134,9 @@ export function createTmLights({ shadows }) {
     key.shadow.camera.updateProjectionMatrix();
     key.shadow.bias = -0.0004;
     key.shadow.normalBias = 0.05;
-    key.shadow.radius = 2;
+    key.shadow.radius = 4;
   }
-  const hemi = new THREE.HemisphereLight(new THREE.Color('#c3c8c6'), new THREE.Color('#7a7064'), 2.7);
+  const hemi = new THREE.HemisphereLight(new THREE.Color('#c9d2dd'), new THREE.Color('#8a7a66'), 0.55);
   return { key, hemi };
 }
 
@@ -163,7 +147,7 @@ export function createTmEnvironment(renderer) {
   envScene.add(dome);
   const floor = new THREE.Mesh(
     new THREE.CircleGeometry(95, 32),
-    new THREE.MeshBasicMaterial({ color: new THREE.Color('#3a3630') })
+    new THREE.MeshBasicMaterial({ color: new THREE.Color(0.075, 0.07, 0.062) })
   );
   floor.rotation.x = -Math.PI / 2;
   floor.position.y = -2;

@@ -74,7 +74,7 @@ const BRINEWIRE_EXPOSURE = 0.9;
 const QUICKLIGHT_EXPOSURE = 1.12;
 const LODESTONE_EXPOSURE = 1.2;
 // Thornmere is dark pitch and bark under a bright overcast: full daylight, but the ground gives little of it back, so it takes more exposure.
-const THORNMERE_EXPOSURE = 1.2;
+const THORNMERE_EXPOSURE = 0.72;
 // Cinder Halo is black cinder under an ash dusk: dim ground and a low sun, so it sits near Lodestone.
 const CINDERHALO_EXPOSURE = 1.12;
 // Erebus is a bright desert under a low sun: its sky and sand are lit to real
@@ -109,7 +109,7 @@ const WORLD_MODULES = {
   brinewire: () => import("./brinewire.js").then(m => m.BrinewireWorld),
   quicklight: () => import("./quicklight.js").then(m => m.QuicklightWorld),
   lodestone: () => import("./lodestone.js").then(m => m.LodestoneWorld),
-  thornmere: () => import("./thornmere.js").then(m => m.ThornmereWorld),
+  thornmere: () => import("./thornmere.js").then(m => m.prepare().then(() => m.ThornmereWorld)),
   cinderhalo: () => import("./cinderhalo.js").then(m => m.CinderHaloWorld),
 };
 const worldClasses = {};

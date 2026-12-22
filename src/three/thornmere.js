@@ -26,8 +26,9 @@ import { depotConcrete, haulRoad } from './materials/lodestone-textures.js';
 import { crackedPitch, ribbedBark, tarSkin } from './materials/thornmere-textures.js';
 import { brickwork, ribbedSheet } from './materials/kettle-textures.js';
 import { tarLine } from './thornmere/grime.js';
+import { groundLook, loadGround } from './thornmere/ground-look.js';
 import {
-  createTmSkyDome, createTmLights, followTmShadow, createTmEnvironment, tmSkyUniforms, followCamera, TMSKY
+  createTmSkyDome, createTmLights, followTmShadow, createTmEnvironment, tmSkyUniforms, followCamera, TMSKY, loadSky, mistFog
 } from './thornmere/atmosphere.js';
 import { makeThornmereField, buildGround, mapGround } from './thornmere/terrain.js';
 import { coverBoxes, HOST_PLAN, routeTo as swampRoute } from './thornmere/site-plan.js';
@@ -41,6 +42,7 @@ import { yawPoint } from './ember/kit.js';
 import { HOST_BUILDERS } from './thornmere/stations.js';
 import { buildWorks, gatherWorks } from './thornmere/works/index.js';
 import { LampPool } from './lamp-pool.js';
+import { queueTextureUploads } from './gpu/renderer.js';
 import { paceShadow, holdShadowUntilAsked } from './shadow-pace.js';
 import { attachCrew } from './npc/attach.js';
 
@@ -60,6 +62,9 @@ function emberMap() {
 
 const SELF_TURNED = new Set(['lamp-post', 'landing-pad']);
 const SHADOW_FOLLOW_STEP = 2;
+
+/** What must be here before the world is built (`stage.loadWorld` waits for it). */
+export const prepare = () => loadSky();
 
 const BUILDERS = {
   'carapace-gate': buildCarapaceGate
@@ -280,7 +285,6 @@ export class ThornmereWorld {
     const sc = (photo, repeat) => (1 / photo) / repeat;
     const barkO = (rep, grey) => [{ scale: sc(2.15, rep), normalScale: 1.25, aoIntensity: 0.9 }, grey];
     const plan = {
-      ground: [this.groundMaterial, M.bank, M.pitchRock].map(m => [m, { scale: sc(2.0, 1 / 7), normalScale: 1.0, aoIntensity: 0.7 }, m === M.pitchRock ? 0x5a5044 : 0xffffff]),
       bark: [
         [M.bark, ...barkO(1 / 2.15, 0xe2d8cc)], [M.barkV, ...barkO(1 / 2.15, 0xe2d8cc)],
         [M.char, ...barkO(1 / 2.15, 0x2f2d2c)], [M.barkDark, ...barkO(1 / 2.15, 0xa69a8e)], [M.barkDarkV, ...barkO(1 / 2.15, 0xa69a8e)]
@@ -338,12 +342,13 @@ export class ThornmereWorld {
     holdShadowUntilAsked(this.scene, key);
     const amb = this.data.ambience || { fogColor: 0x8f9087, fogNear: 60, fogFar: 420 };
     this.scene.fog = new THREE.Fog(amb.fogColor, amb.fogNear, amb.fogFar);
+    if (this.renderer) this.scene.fogNode = mistFog();
     this.scene.background = TMSKY.horizon.clone();
     const env = createTmEnvironment(this.renderer);
     if (env) {
       this.envTarget = env;
       this.scene.environment = env.texture;
-      this.scene.environmentIntensity = 0.52;
+      this.scene.environmentIntensity = 1;
     }
   }
 
@@ -354,9 +359,13 @@ export class ThornmereWorld {
   initTerrain() {
     const aniso = this.renderer?.getMaxAnisotropy?.() || 8;
     const crust = crackedPitch({ size: texSize(512), seed: 23 });
-    const make = (coloured, scale) => {
-      const m = buildMaterial(crust, { repeat: 1, roughness: 1.0 });
+    // With a renderer the ground is the photographs (ground-look.js), laid by world position; the drawn crust is for the phone and the checks.
+    const real = Boolean(this.renderer) && this.t4;
+    if (real) loadGround(t => queueTextureUploads(this.renderer, [t]), aniso);
+    const make = (coloured, scale, look) => {
+      const m = real ? new THREE.MeshStandardMaterial({ roughness: 1, metalness: 0 }) : buildMaterial(crust, { repeat: 1, roughness: 1.0 });
       m.vertexColors = coloured;
+      if (real) { groundLook(m, look); this.cover.apply(m); return this.own(m); }
       m.normalScale.set(1.3, 1.3);
       m.envMapIntensity = 0.5;
       addWorldVariation(m, { scale, strength: 0.14, roughShift: 0.1, antiTile: 0.6 });
@@ -366,12 +375,12 @@ export class ThornmereWorld {
     };
     // The foot of every mound is wet black pitch where the lake meets it; the crust drifts in tone over the mound tops; the tracks are
     // rolled into it (ruts.js).
-    const pitch = this.groundMaterial = make(true, 9);
+    const pitch = this.groundMaterial = make(true, 9, {});
     tarLine(pitch, { reach: 0.55, dark: 0.55, gloss: 0.1 });
     trackRuts(pitch);
-    this.M.bank = make(true, 4);
-    this.M.pitchRock = make(false, 6);
-    this.M.pitchRock.color.setHex(0x5a5044);
+    this.M.bank = make(true, 4, { lift: 3, moss: 0.5, rain: false });
+    this.M.pitchRock = make(false, 6, { rain: false });
+    if (!real) this.M.pitchRock.color.setHex(0x5a5044);
 
     const geo = this.own(buildGround('swamp'));
     this.terrainMesh = new THREE.Mesh(geo, pitch);
@@ -381,7 +390,7 @@ export class ThornmereWorld {
     this.terrainMesh.receiveShadow = this.t4;
     this.scene.add(this.terrainMesh);
     this.scene.add(buildTar(this.ctx));
-    this.scene.add(buildPools(this.ctx));
+    if (!real) this.scene.add(buildPools(this.ctx));
   }
 
   /** The far country: merged once, apart from the pump beams, which nod. */
