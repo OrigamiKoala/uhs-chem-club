@@ -10,6 +10,7 @@
  */
 
 import * as THREE from 'three';
+import { listed, close } from './cull.js';
 import { rng, noise3 } from '../ember/kit.js';
 import { loadImageTexture } from '../materials/image-texture.js';
 import { TAR_LEVEL } from './site-plan.js';
@@ -19,7 +20,7 @@ import { leafMaterial } from './trees.js';
 import { woodLook } from './wood-look.js';
 
 const REAL = '/textures/thornmere/real';
-const CELL = 6, STEP = 2.5, CELLS_A_FRAME = 6;
+const CELL = 6, CELLS_A_FRAME = 6;
 const smooth = (a, b, t) => { const x = Math.max(0, Math.min(1, (t - a) / (b - a))); return x * x * (3 - 2 * x); };
 
 /**
@@ -28,23 +29,23 @@ const smooth = (a, b, t) => { const x = Math.max(0, Math.min(1, (t - a) / (b - a
  * `lie` 1 to lie on the slope, 0 to stand up; `cap` the most drawn at once of each piece; `near` where the finer copy gives way to the coarse one.
  */
 const KINDS = [
-  { id: 'grass', pieces: ['grass0', 'grass2', 'grass6', 'grass7', 'grass8', 'grass12', 'grass14', 'grass15'], per: 3.4, reach: 24, size: [1.1, 2.3], lie: 0.5, sink: 0.04, cap: 900,
+  { id: 'grass', pieces: ['grass0', 'grass2', 'grass7', 'grass12'], per: 3.0, reach: 22, size: [1.1, 2.3], lie: 0.5, sink: 0.04, cap: 900, near: 6,
     at: p => smooth(0.25, 0.8, p.moss) * (1 - smooth(0.2, 0.5, p.wear)) * (p.above > 0.35 ? 1 : 0) },
-  { id: 'reeds', pieces: ['grass3', 'grass4', 'grass5'], per: 2.6, reach: 42, size: [2.4, 4.4], lie: 0, sink: 0.05, cap: 1500,
+  { id: 'reeds', pieces: ['grass3', 'grass5'], per: 2.4, reach: 38, size: [2.4, 4.4], lie: 0, sink: 0.05, cap: 1500,
     at: p => smooth(0.05, 0.2, p.above) * (1 - smooth(0.6, 1.0, p.above)) * smooth(0.42, 0.6, p.patch) * (1 - smooth(0.1, 0.4, p.wear)) },
-  { id: 'tufts', pieces: ['grass3', 'grass4', 'grass5'], per: 0.5, reach: 34, size: [1.4, 2.6], lie: 0.3, sink: 0.04, cap: 500,
+  { id: 'tufts', pieces: ['grass4'], per: 0.5, reach: 32, size: [1.4, 2.6], lie: 0.3, sink: 0.04, cap: 500,
     at: p => smooth(0.4, 0.62, 1 - p.patch) * (1 - smooth(0.15, 0.45, p.wear)) * (p.above > 0.4 ? 0.8 : 0) },
-  { id: 'ferns', pieces: ['ferna', 'fernb', 'fernc', 'fernd'], per: 0.32, reach: 48, size: [0.9, 1.9], lie: 0.4, sink: 0.03, cap: 220, r: 0.3,
+  { id: 'ferns', pieces: ['ferna', 'fernc', 'fernd'], per: 0.3, reach: 42, size: [0.9, 1.9], lie: 0.4, sink: 0.03, cap: 220, r: 0.3,
     at: p => smooth(0.45, 0.62, p.patch * 0.6 + p.moss * 0.4) * (1 - smooth(0.05, 0.3, p.wear)) * (p.above > 0.45 ? 1 : 0) },
-  { id: 'sticks', pieces: ['sticka', 'stickb', 'stickc'], per: 0.16, reach: 30, size: [0.7, 1.3], lie: 1, sink: 0.12, cap: 220, near: 9, r: 0.3,
+  { id: 'sticks', pieces: ['sticka', 'stickc'], per: 0.16, reach: 30, size: [0.7, 1.3], lie: 1, sink: 0.12, cap: 220, near: 9, r: 0.3,
     at: p => 1 - smooth(0.5, 0.9, p.wear) },
-  { id: 'bark', pieces: ['chipa', 'chipb', 'chipc', 'chipd'], per: 0.5, reach: 16, size: [0.35, 0.85], lie: 1, sink: 0.15, cap: 220, near: 5, r: 0.1,
+  { id: 'bark', pieces: ['chipa', 'chipc'], per: 0.5, reach: 14, size: [0.35, 0.85], lie: 1, sink: 0.15, cap: 220, near: 5, r: 0.1,
     at: p => (0.25 + 0.75 * p.litter) * (1 - smooth(0.7, 1, p.wear) * 0.8) },
-  { id: 'rocks', pieces: ['rocka1', 'rocka2', 'rocka3', 'rocka4', 'rocka5', 'rocka6', 'rockb1', 'rockb2', 'rockb3', 'rockb4', 'rockb5', 'rockb6', 'rockb7'], per: 0.05, reach: 80, size: [0.12, 0.42], lie: 0.7, sink: 0.3, cap: 60, near: 14, r: 1.2, cast: true,
+  { id: 'rocks', pieces: ['rocka1', 'rocka4', 'rockb2', 'rockb5'], per: 0.05, reach: 60, size: [0.12, 0.42], lie: 0.7, sink: 0.3, cap: 60, near: 14, r: 1.2, cast: true,
     at: p => (1 - smooth(0.02, 0.2, p.wear)) * (0.2 + 0.8 * smooth(0.5, 0.62, p.patch)) * (p.above > 0.1 ? 1 : 0) },
-  { id: 'roots', pieces: ['rootsa', 'rootsb', 'rootsc'], per: 0.02, reach: 55, size: [0.9, 1.5], lie: 1, sink: 0.35, cap: 60, near: 14, r: 1,
+  { id: 'roots', pieces: ['rootsa', 'rootsc'], per: 0.02, reach: 55, size: [0.9, 1.5], lie: 1, sink: 0.35, cap: 60, near: 14, r: 1,
     at: p => (1 - smooth(0.05, 0.3, p.wear)) * (p.above > 0.4 ? 1 : 0) },
-  { id: 'logs', pieces: ['loga', 'logb', 'stumpa', 'stumpb'], per: 0.012, reach: 100, size: [0.75, 1.15], lie: 0.9, sink: 0.16, cap: 40, near: 18, r: 1.9, cast: true,
+  { id: 'logs', pieces: ['loga', 'logb', 'stumpa', 'stumpb'], per: 0.012, reach: 90, size: [0.75, 1.15], lie: 0.9, sink: 0.16, cap: 40, near: 18, r: 1.9, cast: true,
     at: p => (p.wear < 0.02 && p.above > 0.3 ? 1 : 0) }
 ];
 const LEAFY = { fern: 1, grass: 1 };
@@ -84,10 +85,10 @@ export class Undergrowth {
     for (const k of KINDS) k.pieces.forEach((name, i) => {
       const p = man[name], mat = skin(p.skin);
       const lods = p.lods.map((l, j) => {
-        const m = new THREE.InstancedMesh(geo(p, l), mat, k.cap);
-        m.count = 0; m.frustumCulled = false; m.castShadow = Boolean(k.cast) && this.world.t4; m.receiveShadow = true;
+        const m = listed(new THREE.InstancedMesh(geo(p, l), mat, k.cap));
+        m.castShadow = Boolean(k.cast) && this.world.t4; m.receiveShadow = true;
         Object.assign(m.userData, { phys: 'ambient', noMerge: true, noWeather: true, noBake: true });
-        m.name = `${k.id}-${name}-${j}`;
+        m.name = `${k.id}-${name}-${j}`; m.renderOrder = LEAFY[p.skin] ? 3 : 1;
         this.group.add(m);
         return m;
       });
@@ -140,31 +141,46 @@ export class Undergrowth {
     let made = 0; const first = !this.at;
     while (this.next < this.ring.l.length && made < (first ? 400 : CELLS_A_FRAME)) { const [i, j] = this.ring.l[this.next++], key = (cx + i + 512) * 2048 + cz + j + 512; if (!this.cells.has(key)) { this.cell(cx + i, cz + j); made++; } }
     if (made) this.stale = true;
-    const moved = !this.at || Math.hypot(eye.x - this.at.x, eye.z - this.at.z) > STEP;
-    if (moved || (this.stale && !made)) { this.fill(eye); this.at = { x: eye.x, z: eye.z }; this.stale = false; }
+    if (this.stale && !made) { this.stale = false; this.again = true; }
+    this.at ||= { x: eye.x, z: eye.z };
   }
 
-  fill(eye) {
-    const m = new THREE.Matrix4(), q = new THREE.Quaternion(), q2 = new THREE.Quaternion(), p = new THREE.Vector3(), S = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0), n = new THREE.Vector3();
-    const counts = new Map();
-    for (const set of this.sets) counts.set(set, set.lods.map(() => 0));
-    const byId = new Map(this.sets.map(s => [KINDS.indexOf(s.kind) * 32 + s.i, s]));
+  /** Before a frame: what stands in the squares the player could see. `turned` when the view has changed since the last time. */
+  look(sight, turned) {
+    if (!this.ready || !this.ring || !(turned || this.again)) return;
+    this.again = false; this.fill(sight.at, sight);
+  }
+
+  fill(eye, sight) {
+    const byId = this.byId ||= new Map(this.sets.map(s => [KINDS.indexOf(s.kind) * 32 + s.i, s]));
+    for (const set of this.sets) set.n = set.lods.map(() => 0);
     for (const [i, j] of this.ring.l) {
       const cell = this.cells.get((this.cx + i + 512) * 2048 + this.cz + j + 512); if (!cell?.size) continue;
-      const far = Math.hypot((this.cx + i + 0.5) * CELL - eye.x, (this.cz + j + 0.5) * CELL - eye.z) - CELL;
+      const mx = (this.cx + i + 0.5) * CELL, mz = (this.cz + j + 0.5) * CELL, off = Math.hypot(mx - eye.x, mz - eye.z);
+      cell.y ??= this.world.getTerrainHeight(mx, mz);
+      if (off > CELL * 1.5 && !sight.sees(mx, cell.y + 0.5, mz, CELL * 0.85)) continue;
       for (const [id, list] of cell) {
-        const set = byId.get(id), k = set.kind; if (far > k.reach) continue;
-        const c = counts.get(set);
-        for (let o = 0; o < list.length; o += 7) {
+        const set = byId.get(id), k = set.kind; if (off - CELL > k.reach) continue;
+        const placed = list.placed ||= this.place(set, list);
+        for (let o = 0, w = 0; o < list.length; o += 7, w += 16) {
           const d = Math.hypot(list[o] - eye.x, list[o + 2] - eye.z), fade = 1 - smooth(k.reach * 0.75, k.reach, d); if (fade < 0.05) continue;
-          const lod = set.lods.length > 1 && d > (k.near ?? 1e9) ? 1 : 0; if (c[lod] >= k.cap) continue;
-          const s = list[o + 3] * fade;
-          n.set(-list[o + 5] * k.lie, 1, -list[o + 6] * k.lie).normalize();
-          q.setFromUnitVectors(up, n).multiply(q2.setFromAxisAngle(up, list[o + 4]));
-          set.lods[lod].setMatrixAt(c[lod]++, m.compose(p.set(list[o], list[o + 1] - set.height * s * k.sink, list[o + 2]), q, S.setScalar(s)));
+          const lod = set.lods.length > 1 && d > (k.near ?? 1e9) ? 1 : 0; if (set.n[lod] >= k.cap) continue;
+          const to = set.lods[lod].instanceMatrix.array, at = set.n[lod]++ * 16;
+          for (let c = 0; c < 16; c++) to[at + c] = placed[w + c];
+          if (fade < 1) for (let c = 0; c < 11; c++) to[at + c] *= fade;
         }
       }
     }
-    for (const [set, c] of counts) set.lods.forEach((mesh, l) => { mesh.count = c[l]; mesh.visible = c[l] > 0; mesh.instanceMatrix.needsUpdate = true; });
+    for (const set of this.sets) set.lods.forEach((mesh, l) => close(mesh, set.n[l]));
+  }
+  /** Where each of a square's plants stands, worked out once. */
+  place(set, list) {
+    const k = set.kind, out = new Float32Array(list.length / 7 * 16), m = new THREE.Matrix4(), q = new THREE.Quaternion(), q2 = new THREE.Quaternion(), p = new THREE.Vector3(), S = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0), n = new THREE.Vector3();
+    for (let o = 0; o < list.length; o += 7) {
+      const s = list[o + 3]; n.set(-list[o + 5] * k.lie, 1, -list[o + 6] * k.lie).normalize();
+      q.setFromUnitVectors(up, n).multiply(q2.setFromAxisAngle(up, list[o + 4]));
+      m.compose(p.set(list[o], list[o + 1] - set.height * s * k.sink, list[o + 2]), q, S.setScalar(s)).toArray(out, o / 7 * 16);
+    }
+    return out;
   }
 }

@@ -68,8 +68,7 @@ for name, asset, g in (('mud', 'brown_mud_03', dict(sat=.55, mean=.30, contrast=
     lo, hi = np.percentile(h, [.5, 99.5]); n[..., 2] = np.clip((h - lo) / (hi - lo), 0, 1)
     save(n, f'{name}_n', 80)
 
-for name, asset, g in (('oak', 'jolcham_oak_bark_01', dict(sat=.6, mean=.27, contrast=1.05)), ('mossbark', 'bark_brown_02', dict(sat=.75, mean=.27)),
-                       ('ribbark', 'tree_bark_03', dict(sat=.55, mean=.33))):
+for name, asset, g in (('oak', 'jolcham_oak_bark_01', dict(sat=.6, mean=.27, contrast=1.05)), ('mossbark', 'bark_brown_02', dict(sat=.75, mean=.27))):
     im = Image.open(f'{DL}/{asset}/diff.jpg'); s = (1536, round(1536 * im.height / im.width / 4) * 4)
     save(grade(load(f'{asset}/diff.jpg', s), **g), f'{name}_diff', 80, 1); save(load(f'{asset}/nor.jpg', s), f'{name}_nor', 78)
     a = load(f'{asset}/arm.jpg', (s[0] // 2, s[1] // 2)); a[..., 2] = 0; save(a, f'{name}_arm', 76)
@@ -79,7 +78,7 @@ for name, asset, mid, g in (('rocka', 'rock_moss_set_01', '', dict(sat=.6, mean=
                             ('stumpa', 'tree_stump_01', '', dict(sat=.55, mean=.27)), ('stumpb', 'tree_stump_02', '', dict(sat=.45, mean=.24)),
                             ('loga', 'dead_tree_trunk', '', dict(sat=.6, mean=.30)), ('logb', 'dead_tree_trunk_02', '', dict(sat=.5, mean=.33)),
                             ('stick', 'dry_branches_medium_01', '', dict(sat=.6, mean=.27)), ('chip', 'bark_debris_01', '', dict(sat=.6, mean=.27)),
-                            ('rootsa', 'pine_roots', '_a', dict(sat=.7, mean=.23)), ('rootsb', 'pine_roots', '_b', dict(sat=.7, mean=.23)),
+                            ('rootsa', 'pine_roots', '_a', dict(sat=.7, mean=.23)),
                             ('rootsc', 'root_cluster_02', '', dict(sat=.3, mean=.24))):
     p = f'{asset}/textures/{asset}{mid}_%s_1k.jpg'
     save(grade(load(p % 'diff'), **g), f'{name}_diff', 82, 1); save(load(p % 'nor_gl'), f'{name}_nor', 80)
@@ -99,8 +98,8 @@ def leaves(name, diff, alpha, g, q=82):
 
 leaves('fern', 'fern_02/textures/fern_02_diff_1k.jpg', 'fern_02/Alpha.png', dict(sat=.7, mean=.24))
 leaves('grass', 'grass_medium_01/textures/grass_medium_01_diff_1k.jpg', 'grass_medium_01/Alpha.png', dict(sat=.65))
+# Only make_sprays.py reads this one: delete it once the sprays are made.
 leaves('frond', 'jacaranda_tree/leaves_diff.jpg', 'jacaranda_tree/leaves_alpha.png', dict(sat=.7))
-leaves('mosstip', 'moss_01/textures/moss_01_diff_1k.jpg', 'moss_01/Alpha.png', dict(sat=.8))
 
 
 def beard():

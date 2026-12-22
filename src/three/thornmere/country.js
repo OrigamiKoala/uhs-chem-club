@@ -315,7 +315,7 @@ export class Country {
     s.near.traverse(o => { if (o.isMesh) o.geometry.dispose(); });
     s.near.removeFromParent();
     s.shop.dispose();
-    s.farGround.visible = s.farBody.visible = true;
+    s.farGround.visible = s.farBody.visible = true; if (w.forest) w.forest.stale = true;
     w.cover.set(w.swampCover);
     Object.assign(s, { near: null, shop: null, grid: null, solids: null, hosts: [], animate: null, ground: null, ready: false, warming: false, waiting: null, shown: false });
   }
@@ -350,7 +350,7 @@ export class Country {
     } else if (show === s.near.visible) return;
     s.near.visible = show;
     if (show && this.instant) this.world.bake?.redraw?.();
-    s.farGround.visible = s.farBody.visible = !show;
+    s.farGround.visible = s.farBody.visible = !show; if (this.world.forest) this.world.forest.stale = true;
   }
 
   /* ---------------------------------------------------------------- each frame */

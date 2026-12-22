@@ -2,7 +2,7 @@
  * gpu/mirror.js — a level mirror: the scene as it is seen in a still, flat surface at one height (Thornmere's tar).
  *
  * The scene is drawn a second time from the eye's own mirror image under the surface, cut off at the surface (Lengyel's oblique near plane, as
- * three's ReflectorNode does it), into a smaller picture kept linear. A surface reads it at its own place on the screen, turned left to right:
+ * three's ReflectorNode does it), into a smaller picture kept linear. A surface reads it by its own place in the world:
  *
  *   const mirror = new LevelMirror({ y, scale, hide });
  *   scene.userData.beforeDraw = (renderer, camera) => mirror.draw(renderer, scene, camera);
@@ -13,18 +13,18 @@
  */
 
 import * as THREE from 'three';
-import { texture, screenUV, vec2 } from 'three/tsl';
+import { texture, uniform, positionWorld, cameraPosition, vec2, vec4 } from 'three/tsl';
 import { WebGPUCoordinateSystem } from 'three';
 import { CubeRenderTarget, PMREMGenerator } from 'three/webgpu';
 import { markPacedTarget, drawsSettled } from './renderer.js';
 
 const _size = new THREE.Vector2(), _q = new THREE.Vector4(), _clip = new THREE.Vector4(), _plane = new THREE.Plane(), _up = new THREE.Vector3(0, 1, 0);
-const _pos = new THREE.Vector3(), _dir = new THREE.Vector3(), _look = new THREE.Vector3(), _frustum = new THREE.Frustum(), _mat = new THREE.Matrix4();
+const _pos = new THREE.Vector3(), _dir = new THREE.Vector3(), _look = new THREE.Vector3(), _frustum = new THREE.Frustum(), _mat = new THREE.Matrix4(), _ball = new THREE.Sphere();
 
 export class LevelMirror {
   /** `y` the surface's height; `scale` the picture's size against the screen's; `hide()` the objects left out (always the surface itself); `within` a Box3 that must be in view for it to be drawn. */
-  constructor({ y = 0, scale = 0.5, hide = () => [], within = null } = {}) {
-    Object.assign(this, { y, scale, hide, within, every: 1, frame: 0 });
+  constructor({ y = 0, scale = 0.5, hide = () => [], within = null, every = 1, least = 0 } = {}) {
+    Object.assign(this, { y, scale, hide, within, every, least, frame: 0 });
     this.target = new THREE.RenderTarget(16, 16, { type: THREE.HalfFloatType, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, samples: 0 });
     this.target.texture.name = 'level-mirror';
     markPacedTarget(this.target);
@@ -32,10 +32,35 @@ export class LevelMirror {
     // What a surface reads while the mirror itself is being drawn (a puddle seen in the lake): a picture cannot be read and drawn into at once.
     this.dull = new THREE.DataTexture(new Uint8Array([150, 156, 166, 255]), 1, 1); this.dull.needsUpdate = true;
     this.node = texture(this.target.texture);
+    this.seenBy = uniform(new THREE.Matrix4()); // the view the picture was drawn from
+    this.level = uniform(y);
   }
 
+  /**
+   * The picture is read where the line of sight meets the surface, as the mirrored eye saw that spot when it was drawn: so one that is a frame
+   * old still lies still on the water while the player turns, and it need not be drawn again for every frame.
+   */
   light(offset = vec2(0), level = 0) {
-    return this.node.sample(vec2(screenUV.x.oneMinus(), screenUV.y).add(offset).clamp(0.002, 0.998)).level(level).rgb;
+    const ray = positionWorld.sub(cameraPosition), spot = cameraPosition.add(ray.mul(this.level.sub(cameraPosition.y).div(ray.y.min(-1e-4))));
+    const c = this.seenBy.mul(vec4(spot.x, this.level, spot.z, 1)), at = vec2(c.x.div(c.w).mul(0.5).add(0.5), c.y.div(c.w).mul(-0.5).add(0.5));
+    return this.node.sample(at.add(offset).clamp(0.002, 0.998)).level(level).rgb;
+  }
+
+  /** What would be a few dots in the picture: left out, looked for again now and then. */
+  specks(scene) {
+    if (this.dots && this.frame % 24) return this.dots;
+    this.dots = [];
+    const walk = o => {
+      if (!o.visible) return;
+      if (o.isMesh && !o.isInstancedMesh && o.geometry) {
+        if (!o.geometry.boundingSphere) o.geometry.computeBoundingSphere();
+        const s = _ball.copy(o.geometry.boundingSphere).applyMatrix4(o.matrixWorld);
+        if (s.radius < this.least * _pos.distanceTo(s.center)) this.dots.push(o);
+      }
+      for (const k of o.children) walk(k);
+    };
+    walk(scene);
+    return this.dots;
   }
 
   draw(renderer, scene, camera) {
@@ -73,7 +98,7 @@ export class LevelMirror {
     e[2] = _clip.x; e[6] = _clip.y; e[10] = renderer.coordinateSystem === WebGPUCoordinateSystem ? _clip.z : _clip.z + 1; e[14] = _clip.w;
     v.projectionMatrixInverse.copy(v.projectionMatrix).invert();
 
-    const hidden = this.hide().filter(o => o && o.visible);
+    const hidden = [...this.hide(), ...(this.least ? this.specks(scene) : [])].filter(o => o && o.visible);
     for (const o of hidden) o.visible = false;
     const rt = renderer.getRenderTarget(), mrt = renderer.getMRT(), ctx = renderer.contextNode, clear = renderer.autoClear;
     this.drawing = true;
@@ -84,6 +109,7 @@ export class LevelMirror {
       renderer.autoClear = true;
       renderer.setRenderTarget(this.target);
       renderer.render(scene, v);
+      this.seenBy.value.multiplyMatrices(v.projectionMatrix, v.matrixWorldInverse);
     } finally {
       this.node.value = this.target.texture;
       renderer.setRenderTarget(rt);

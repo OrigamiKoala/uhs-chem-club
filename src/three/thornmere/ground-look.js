@@ -15,12 +15,13 @@
 
 import * as THREE from 'three';
 import {
-  float, vec2, vec3, vec4, texture, uniform, positionWorld, cameraPosition, cameraViewMatrix, normalize, abs, max, mix, smoothstep, clamp, select
+  float, vec2, vec3, vec4, texture, uniform, positionWorld, cameraPosition, cameraViewMatrix, normalize, abs, max, mix, smoothstep, clamp, select, step, fract, dot, screenCoordinate
 } from 'three/tsl';
 import { addPatch } from '../gpu/patch.js';
 import { surfaceNormalWorld, noise127, optionalAttribute } from '../gpu/tsl-lib.js';
 import { loadImageTexture } from '../materials/image-texture.js';
 import { TAR_LEVEL } from './site-plan.js';
+import { leafNoise } from './trees.js';
 
 const BASE = '/textures/thornmere/real';
 /** The layers and the size of one tile in metres. The photographs are 1.3, 2.35 and 1.3 m; mud and moss are laid a little larger, at eye height nobody can tell. */
@@ -56,15 +57,18 @@ export function loadGround(onTexture = null, aniso = 8) {
 /** How wet the ground is all over (0 dry, 1 streaming) and how high the rain stands. */
 export const groundRain = { damp: uniform(0.62), water: uniform(1) };
 
-/** One layer at `p` (metres): colour, height, and the relief's slope. Two readings, `k` picking. */
+/**
+ * One layer at `p` (metres): colour, height, and the relief's slope. Read at one of two turns and scales (`k`, 0 or 1 at each pixel); where one gives
+ * way to the other the pixels are dealt out between them, afresh each frame, and TRAA averages them: half the readings of mixing the two.
+ */
 function layer(name, p, k) {
   const s = 1 / LAYERS[name], ca = Math.cos(0.9), sa = Math.sin(0.9), S2 = 0.71;
-  const u1 = p.mul(s), u2 = vec2(p.x.mul(ca).sub(p.y.mul(sa)), p.x.mul(sa).add(p.y.mul(ca))).mul(s * S2).add(0.37);
-  const c1 = TEX[`${name}C`].sample(u1), c2 = TEX[`${name}C`].sample(u2), n1 = TEX[`${name}N`].sample(u1).toVar(), n2 = TEX[`${name}N`].sample(u2).toVar();
-  const g1 = n1.xy.mul(2).sub(1), g = n2.xy.mul(2).sub(1);
+  const u1 = p.mul(s).toVar(), u2 = vec2(p.x.mul(ca).sub(p.y.mul(sa)), p.x.mul(sa).add(p.y.mul(ca))).mul(s * S2).add(0.37).toVar();
+  const u = mix(u1, u2, k), dx = mix(u1.dFdx(), u2.dFdx(), k), dy = mix(u1.dFdy(), u2.dFdy(), k);
+  const n = TEX[`${name}N`].sample(u).grad(dx, dy).toVar(), g = n.xy.mul(2).sub(1).toVar();
   // The second reading's slope turned back to the first one's axes.
   const g2 = vec2(g.x.mul(ca).add(g.y.mul(sa)), g.x.mul(-sa).add(g.y.mul(ca)));
-  return { c: mix(c1.rgb, c2.rgb, k).toVar(), h: mix(n1.b, n2.b, k).toVar(), g: mix(g1, g2, k).toVar() };
+  return { c: TEX[`${name}C`].sample(u).grad(dx, dy).rgb.toVar(), h: n.b, g: mix(g, g2, k).toVar() };
 }
 
 /**
@@ -85,7 +89,8 @@ export function groundLook(material, { lift = 1, moss = 1, litter = 1, rain = tr
     const turned = smoothstep(0.45, 0.55, steep).toVar();
     const p = mix(w.xz, side, turned).toVar();
     const n0 = noise127(w.xz.mul(0.045)).toVar(), n1 = noise127(w.xz.mul(0.19).add(17)).toVar(), n2 = noise127(w.xz.mul(0.83).add(5)).toVar(), n3 = noise127(w.xz.mul(3.1)).toVar();
-    const k = smoothstep(0.4, 0.6, n1.mul(0.6).add(n2.mul(0.4)));
+    const deal = fract(fract(dot(screenCoordinate.xy.add(leafNoise.mul(5.588238)), vec2(0.06711056, 0.00583715))).mul(52.9829189));
+    const k = step(deal, smoothstep(0.42, 0.58, n1.mul(0.6).add(n2.mul(0.4)))).toVar();
     const trod = optionalAttribute('wear', 'vec4', vec4(0.35, 0, smoothstep(0.4, 0.62, n0), smoothstep(0.42, 0.62, n1))).toVar(), wear = trod.x;
     const above = w.y.sub(TAR_LEVEL).toVar();
     const M = layer('mud', p, k), L = layer('litter', p, k), G = layer('moss', p, k);

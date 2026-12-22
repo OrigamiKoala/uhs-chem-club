@@ -5,7 +5,8 @@
  * camera is stood at each place in turn. The page is the real game at 3D On, so what is saved is what the player's screen gets.
  *
  *   node tools/world-stills.mjs <outdir> [view ...] [--size=1600x900] [--dpr=1] [--ms]      (views: names in VIEWS, or name:x,z,h,tx,tz,ty)
- *   `h` is the eye's height over the ground, `@y` an absolute height. `--ms` also times the GPU over a run of frames at each view.
+ *   `h` is the eye's height over the ground, `@y` an absolute height. `--ms` also times a run of frames at each view; `--passes` reads the GPU's own clock for each pass; `--cost`
+ *   draws frames back to back and waits for the GPU, so the time is what a frame costs, not what the screen's 60 a second allows.
  *   `--keep=url` loads extra query, e.g. --keep=gates=open
  */
 import { createRequire } from 'node:module';
@@ -87,11 +88,55 @@ try {
       { const { drawsSettled } = await import('/src/three/gpu/renderer.js'); const end = performance.now() + 30000, plate = () => document.querySelector('.loading-screen')?.classList.contains('is-active'); let calm = 0; while (calm < 12 && performance.now() < end) { await new Promise(requestAnimationFrame); calm = !plate() && drawsSettled(S.renderer) && (!w.vault || w.vault.done) && [...w.country.regions.values()].every(r => !r.region.built || Math.hypot(x - r.region.x, z - r.region.z) > 110 || r.shown && r.near.visible) ? calm + 1 : 0; } if (calm < 12) console.warn('shaders still building'); }
       const r = { drawCalls: 0, triangles: 0 }; const frames = [];
       for (let i = 0; i < 8; i++) { await new Promise(requestAnimationFrame); const n = S.renderer.info.render; if (n.drawCalls > r.drawCalls) { r.drawCalls = n.drawCalls; r.triangles = n.triangles; } }
-      if (ms) { let t = performance.now(); for (let i = 0; i < 60; i++) { await new Promise(requestAnimationFrame); const n = performance.now(); frames.push(n - t); t = n; } }
+      // --ms: the screen's own frames while the player turns once round where they stand, over six seconds.
+      if (ms) { const yaw = cam.rotation.clone(), at = new cam.position.constructor(); await new Promise(requestAnimationFrame); let t = performance.now(); const t0 = t; while (t - t0 < 6000) { const a = (t - t0) / 6000 * Math.PI * 2 + Math.atan2(tz - z, tx - x); at.set(x + Math.cos(a) * 10, y, z + Math.sin(a) * 10); cam.lookAt(at); await new Promise(requestAnimationFrame); const n = performance.now(); frames.push(n - t); t = n; } cam.rotation.copy(yaw); }
       frames.sort((a, b) => a - b);
-      return { remade: S.renderer.userData.smooth?.remade || 0, draws: r.drawCalls, tris: r.triangles, ms: frames[30], p95: frames[57] };
+      return { remade: S.renderer.userData.smooth?.remade || 0, draws: r.drawCalls, tris: r.triangles, ms: frames[frames.length >> 1], p95: frames[Math.floor(frames.length * 0.95)], worst: frames.at(-1), late: frames.filter(f => f > 25).length, frames: frames.length };
     }, { x, z, h, tx, tz, ty, find, ms: Boolean(flag('ms')) });
+    if (flag('cost')) console.log(name.padEnd(10), 'cost', await page.evaluate(async ({ find, tries }) => {
+      const S = window.__avalonStage, w = (0, eval)(find), r = S.renderer, q = r.backend.device?.queue, was = S.isPaused; if (!q) return 'no WebGPU';
+      // Two frames under way at a time, so that the GPU is never idle (idle, it slows itself down and the times mean nothing); the cost is the
+      // whole run's time over its frames, the best of three runs.
+      const run = async n => {
+        let c = 0; const line = [], t = performance.now();
+        for (let i = 0; i < n; i++) { const a = performance.now(); (r._nodes || r.nodes).nodeFrame.update(); S._drawFrame++; S.draw(w.scene, S.camera); c += performance.now() - a; line.push(q.onSubmittedWorkDone()); if (line.length > 2) await line.shift(); }
+        await Promise.all(line); return [(performance.now() - t) / n, c / n];
+      };
+      const time = async n => { await run(6); let best = [Infinity, 0]; for (let i = 0; i < 3; i++) { const x = await run(n); if (x[0] < best[0]) best = x; } return `${best[0].toFixed(1)} ms a frame, the script ${best[1].toFixed(1)}`; };
+      S.isPaused = true;
+      // Shaders go on being built by the system for a while after the picture is whole: wait until the time stops falling.
+      { let best = Infinity, still = 0; const end = performance.now() + 25000; while (still < 4 && performance.now() < end) { const t = parseFloat(await time(10)); if (t < best - 0.4) { best = t; still = 0; } else still++; } }
+      const out = [await time(30)];
+      // --tries=file.json  [[name, "statement that takes something away", "statement that puts it back"], ...]: the cost without each.
+      for (const [n, off, on] of tries) { new Function('w', 'S', off)(w, S); out.push(`  without ${n}: ${await time(20)}`); new Function('w', 'S', on)(w, S); }
+      S.isPaused = was; return out.join('\n');
+    }, { find, tries: flag('tries') ? JSON.parse(fs.readFileSync(flag('tries'), 'utf8')) : [] }).catch(e => `failed ${e.message.slice(0, 160)}`));
     // --eval=...  an expression of `w` (the world) and `S` (the stage), printed at each view.
+    // --passes: the GPU's own clock on every pass of a frame (the middle one of 40 frames, ms).
+    if (flag('passes')) console.log(name.padEnd(10), 'passes', await page.evaluate(async ({ find, tries }) => {
+      const S = window.__avalonStage, w = (0, eval)(find), r = S.renderer, b = r.backend, q = b.device?.queue; if (!q) return 'no WebGPU';
+      if (!b.hasFeature('timestamp-query')) return 'no GPU clock here';
+      const was = S.isPaused, begin = b.beginRender, seen = new Map(); let sums; S.isPaused = true; b.trackTimestamp = true;
+      b.beginRender = function (c) { begin.call(this, c); const t = c.textures?.[0], n = `${t?.name || (c.depthTexture && !t ? 'depth' : 'screen')} ${c.width}x${c.height}`; seen.set(this.getTimestampUID(c), n); };
+      const measure = async frames => { sums = new Map(); for (let f = 0; f < frames; f++) {
+        (r._nodes || r.nodes).nodeFrame.update(); S._drawFrame++; seen.clear(); S.draw(w.scene, S.camera); const names = new Map(seen);
+        // Passes overlap on this kind of GPU, so a pass's own share is from the end of the one before it to its own end.
+        const pool = b.timestampQueryPool.render, D = b.device, n2 = pool.currentQueryIndex, at = new Map(pool.queryOffsets), by = new Map(); pool.currentQueryIndex = 0; pool.queryOffsets.clear();
+        const A = D.createBuffer({ size: n2 * 8, usage: 0x200 | 0x4 }), B = D.createBuffer({ size: n2 * 8, usage: 0x8 | 0x1 }), e = D.createCommandEncoder();
+        e.resolveQuerySet(pool.querySet, 0, n2, A, 0); e.copyBufferToBuffer(A, 0, B, 0, n2 * 8); q.submit([e.finish()]); await B.mapAsync(1);
+        const T = [...new BigUint64Array(B.getMappedRange())].map(t => Number(t) / 1e6); B.destroy(); A.destroy();
+        let last = 0; for (const [uid, o] of [...at].sort((a, c) => T[a[1] + 1] - T[c[1] + 1])) { const n = names.get(uid) || uid, ms = Math.max(0, T[o + 1] - Math.max(last, T[o])); last = Math.max(last, T[o + 1]); by.set(n, (by.get(n) || 0) + ms); }
+        by.set('ALL', [...by.values()].reduce((a, c) => a + c, 0));
+        for (const [n, ms] of by) { if (!sums.has(n)) sums.set(n, []); sums.get(n).push(ms); }
+      } return [...sums].map(([n, l]) => [n, l.sort((a, c) => a - c)[l.length >> 1], l.length]).sort((a, c) => c[1] - a[1]); };
+      const say = (l, f) => l.map(([n, ms, k]) => `\n    ${ms.toFixed(2)}  ${n}${k < f ? `  (${k} frames in ${f})` : ''}`).join('');
+      await measure(10); let out = say(await measure(40), 40);
+      const brief = l => l.filter(([n]) => /^(ALL|output)/.test(n)).map(([n, ms]) => `${n.split(' ')[0]} ${ms.toFixed(2)}`).join(', ');
+      // With --tries: the same without each thing, and with nothing taken away before each, since the GPU's speed drifts.
+      for (const [n, off, on] of tries) { const all = brief(await measure(12)); new Function('w', 'S', off)(w, S); await measure(3); out += `\n  without ${n}: ${brief(await measure(12))}   (with it ${all})`; new Function('w', 'S', on)(w, S); }
+      b.beginRender = begin; b.trackTimestamp = false; S.isPaused = was;
+      return out;
+    }, { find, tries: flag('tries') ? JSON.parse(fs.readFileSync(flag('tries'), 'utf8')) : [] }).catch(e => `failed ${e.message.slice(0, 200)}`));
     if (flag('eval')) console.log(name, JSON.stringify(await page.evaluate(({ e, find }) => new Function('w', 'S', `return ${e}`)((0, eval)(find), window.__avalonStage), { e: flag('eval'), find }).catch(e => String(e.message).slice(0, 200))));
     // --pick=0.3,0.6;...  what stands at those places on the screen (0..1 from the left and the top): names, material, colour, distance.
     if (flag('pick')) console.log(await page.evaluate(async ({ pts, find }) => {
@@ -106,7 +151,7 @@ try {
       return out.join('\n');
     }, { pts: String(flag('pick')).split(';').map(p => p.split(',').map(Number)), find }).catch(e => `pick failed ${e.message.slice(0, 200)}`));
     await page.screenshot({ path: `${out}/${name}.jpg`, type: 'jpeg', quality: 90 });
-    console.log(name.padEnd(10), 'draws', info.draws, 'k tris', Math.round((info.tris || 0) / 1000), info.remade ? `built again ${info.remade}` : '', info.ms ? `frame ${info.ms.toFixed(1)} ms, p95 ${info.p95.toFixed(1)}` : '');
+    console.log(name.padEnd(10), 'draws', info.draws, 'k tris', Math.round((info.tris || 0) / 1000), info.remade ? `built again ${info.remade}` : '', info.ms ? `turning: ${info.frames} frames in 6 s, middle ${info.ms.toFixed(1)} ms, p95 ${info.p95.toFixed(1)}, worst ${info.worst.toFixed(0)}, over 25 ms: ${info.late}` : '');
   }
 } catch (e) { console.log('failed', e.stack); await done(1); }
 await done(0);

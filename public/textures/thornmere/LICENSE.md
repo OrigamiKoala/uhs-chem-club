@@ -27,6 +27,33 @@ Downloaded 2026-11-28 at 1K and re-encoded as JPEG (quality 70–80) by `tools/t
 
 Total: 2.5 MB (18 files), fetched only at 3D On (T4).
 
+## `real/`: the photographs and scans of the photoreal pass
+
+All from Poly Haven, **CC0 1.0**, fetched 2026-12-22. Packed by `tools/scans/prep_images.py`, `tools/scans/prep_models.mjs` and
+`tools/scans/make_sprays.py`, whose headers say how each file is laid out. Fetched only when Thornmere is entered at 3D On.
+
+| Files | Poly Haven asset | Author(s) |
+|---|---|---|
+| `sky` | [kloofendal_overcast_puresky](https://polyhaven.com/a/kloofendal_overcast_puresky) | Greg Zaal |
+| `mud_c`, `mud_n` | [brown_mud_03](https://polyhaven.com/a/brown_mud_03) | Rob Tuytel |
+| `litter_c`, `litter_n` | [mud_forest](https://polyhaven.com/a/mud_forest) | eye-candy.xyz |
+| `moss_c`, `moss_n` | [brown_mud_leaves_01](https://polyhaven.com/a/brown_mud_leaves_01) | Rob Tuytel |
+| `oak_*` | [jolcham_oak_bark_01](https://polyhaven.com/a/jolcham_oak_bark_01) | Charlotte Baglioni |
+| `mossbark_*` | [bark_brown_02](https://polyhaven.com/a/bark_brown_02) | Rob Tuytel |
+| `rocka_*`, `rockb_*` | [rock_moss_set_01](https://polyhaven.com/a/rock_moss_set_01), [rock_moss_set_02](https://polyhaven.com/a/rock_moss_set_02) | Kless Gyzen |
+| `stumpa_*`, `stumpb_*` | [tree_stump_01](https://polyhaven.com/a/tree_stump_01), [tree_stump_02](https://polyhaven.com/a/tree_stump_02) | Rob Tuytel |
+| `loga_*` | [dead_tree_trunk](https://polyhaven.com/a/dead_tree_trunk) | Rob Tuytel |
+| `logb_*` | [dead_tree_trunk_02](https://polyhaven.com/a/dead_tree_trunk_02) | Jenelle van Heerden, Rico Cilliers |
+| `stick_*` | [dry_branches_medium_01](https://polyhaven.com/a/dry_branches_medium_01) | Rico Cilliers |
+| `chip_*` | [bark_debris_01](https://polyhaven.com/a/bark_debris_01) | Greg Zaal, Jenelle van Heerden |
+| `rootsa_*` | [pine_roots](https://polyhaven.com/a/pine_roots) | Rob Tuytel |
+| `rootsc_*` | [root_cluster_02](https://polyhaven.com/a/root_cluster_02) | Jenelle van Heerden |
+| `fern` | [fern_02](https://polyhaven.com/a/fern_02) | Rob Tuytel, Rico Cilliers |
+| `grass` | [grass_medium_01](https://polyhaven.com/a/grass_medium_01) | Rob Tuytel, Rico Cilliers |
+| `spray` | made here from the leaves of [jacaranda_tree](https://polyhaven.com/a/jacaranda_tree) | Rob Tuytel, Rico Cilliers |
+| `beard`, `limbs` | drawn here by our own scripts | – |
+| `models.bin`, `models.json` | the shapes of the rocks, stumps, logs, sticks, bark, roots, ferns and grass above, cut down | as above |
+
 ## Borrowed from other worlds
 
 The tar works also uses packs that other worlds already ship, all CC0; sources and authors are in each folder's own file:

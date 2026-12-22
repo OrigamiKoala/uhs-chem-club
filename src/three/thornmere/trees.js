@@ -17,6 +17,7 @@ import { addPatch } from '../gpu/patch.js';
 import { noise127 } from '../gpu/tsl-lib.js';
 import { loadImageTexture } from '../materials/image-texture.js';
 import { THORNMERE_SUN } from './atmosphere.js';
+import { listed, close } from './cull.js';
 
 const UP = new THREE.Vector3(0, 1, 0);
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -183,11 +184,15 @@ export function loadLeaves() {
   }, () => done()))));
 }
 
+/** Metres: within `CASTS` a tree is drawn wherever the player looks (its shadow may fall into the view); beyond `FULL` its lighter copy stands for it. */
+const CASTS = 85, FULL = 105;
+
 export class Forest {
   /** `mats`: { wood } (the bark, vertex coloured); `own` keeps what is made for disposal; `cast` whether near ones throw shadows. */
-  constructor({ wood, own = x => x, cast = false, aniso = 4, onTexture = null }) {
-    this.own = own; this.cast = cast; this.grown = new Map();
-    this.mats = { wood, leaf: own(leafMaterial()), limbs: own(leafMaterial({ through: 0, rough: 0.9, tone: 0xb9ada0 })), beard: own(leafMaterial({ through: 0.16, tone: 0xe9ecdc, rough: 0.95 })) };
+  constructor({ wood, woodFar = wood, own = x => x, cast = false, aniso = 4, onTexture = null, full = FULL }) {
+    this.full = full;
+    this.own = own; this.cast = cast; this.grown = new Map(); this.trees = new Map(); this.stands = []; this.lists = null;
+    this.mats = { wood, woodFar, leaf: own(leafMaterial()), limbs: own(leafMaterial({ through: 0, rough: 0.9, tone: 0xb9ada0 })), beard: own(leafMaterial({ through: 0.16, tone: 0xe9ecdc, rough: 0.95 })) };
     this.waiting = { leaf: [], limbs: [], beard: [] };
     if (typeof document === 'undefined') return;
     const hang = () => {
@@ -199,6 +204,7 @@ export class Forest {
         for (const m of this.waiting[k]) m.visible = true;
         this.waiting[k] = null;
       }
+      this.stale = true;
     };
     hang();
     if (Object.values(this.waiting).some(Boolean)) loadLeaves().then(hang);
@@ -212,25 +218,69 @@ export class Forest {
     }
     return this.grown.get(key);
   }
-  /** Trees at `places` [{ kind, x, y, z, s = 1, turn, tall = 1, far, tilt }] as one group of instanced meshes; `tilt` [x, z] the metres its top leans for each metre up. */
+  /**
+   * Trees at `places` [{ kind, x, y, z, s = 1, turn, tall = 1, tilt }]; `tilt` [x, z] the metres its top leans for each metre up. Returns a group that
+   * stands for them: it draws nothing, and hiding it hides them. They are drawn by `update`, all the world's trees of one kind together.
+   */
   stand(places, name = 'forest') {
-    const g = new THREE.Group(); g.name = name; g.userData.phys = 'ambient';
-    const sets = new Map(), m = new THREE.Matrix4(), q = new THREE.Quaternion(), turned = new THREE.Quaternion();
-    for (const p of places) { const k = `${p.kind}:${Boolean(p.far)}`; if (!sets.has(k)) sets.set(k, []); sets.get(k).push(p); }
-    for (const list of sets.values()) {
-      const t = this.tree(list[0].kind, Boolean(list[0].far));
-      for (const [geo, mat, part] of [[t.wood, this.mats.wood, null], [t.leaf, t.alive ? this.mats.leaf : this.mats.limbs, t.alive ? 'leaf' : 'limbs'], [t.beard, this.mats.beard, 'beard']]) {
-        if (!geo) continue;
-        const mesh = new THREE.InstancedMesh(geo, mat, list.length);
-        list.forEach((p, i) => mesh.setMatrixAt(i, m.compose(V(p.x, p.y, p.z), p.tilt ? q.setFromUnitVectors(UP, V(p.tilt[0], 1, p.tilt[1]).normalize()).multiply(turned.setFromAxisAngle(UP, p.turn || 0)) : q.setFromAxisAngle(UP, p.turn || 0), V(p.s ?? 1, (p.s ?? 1) * (p.tall ?? 1), p.s ?? 1))));
-        mesh.computeBoundingSphere(); mesh.computeBoundingBox?.();
-        mesh.castShadow = this.cast && !list[0].far; mesh.receiveShadow = false;
-        mesh.userData.noMerge = true; mesh.userData.phys = 'ambient'; mesh.userData.noWeather = true;
-        if (part && this.waiting[part]) { mesh.visible = false; this.waiting[part].push(mesh); }
-        g.add(mesh);
-      }
+    const g = new THREE.Group(); g.name = name; Object.assign(g.userData, { phys: 'ambient', noMerge: true, noBake: true, noWeather: true });
+    const m = new THREE.Matrix4(), q = new THREE.Quaternion(), turned = new THREE.Quaternion();
+    for (const p of places) {
+      const s = p.s ?? 1, tall = p.tall ?? 1, h = KINDS[p.kind].h * s * tall, tilt = p.tilt || [0, 0];
+      m.compose(V(p.x, p.y, p.z), p.tilt ? q.setFromUnitVectors(UP, V(tilt[0], 1, tilt[1]).normalize()).multiply(turned.setFromAxisAngle(UP, p.turn || 0)) : q.setFromAxisAngle(UP, p.turn || 0), V(s, s * tall, s));
+      if (!this.trees.has(p.kind)) this.trees.set(p.kind, []);
+      this.trees.get(p.kind).push({ g, x: p.x + tilt[0] * h * 0.5, y: p.y + h * 0.55, z: p.z + tilt[1] * h * 0.5, r: h * 0.62, m: m.toArray() });
     }
+    this.stands.push(g);
     return g;
+  }
+  /** The meshes that draw them, made once every tree has its place. Returned as a group for the scene. */
+  plant() {
+    const all = new THREE.Group(); all.name = 'trees'; Object.assign(all.userData, { phys: 'ambient', noMerge: true, noBake: true, noWeather: true });
+    this.lists = [];
+    for (const [kind, trees] of this.trees) {
+      // A stand's group may itself be placed somewhere (an outline stands at its region): its trees are put into the world's frame once.
+      for (const t of trees) { t.g.updateWorldMatrix(true, false); const M = new THREE.Matrix4().multiplyMatrices(t.g.matrixWorld, new THREE.Matrix4().fromArray(t.m)), c = V(t.x, t.y, t.z).applyMatrix4(t.g.matrixWorld); t.m = M.toArray(); t.x = c.x; t.y = c.y; t.z = c.z; }
+      const lods = [false, true].map(far => {
+        if (far ? kind === 'giant' : this.full <= 0 && kind !== 'giant') return [];
+        const t = this.tree(kind, far), parts = [];
+        for (const [geo, mat, part] of [[t.wood, far ? this.mats.woodFar : this.mats.wood, null], [t.leaf, t.alive ? this.mats.leaf : this.mats.limbs, t.alive ? 'leaf' : 'limbs'], [t.beard, this.mats.beard, 'beard']]) {
+          if (!geo) continue;
+          const mesh = listed(new THREE.InstancedMesh(geo, mat, trees.length));
+          mesh.name = `${kind}-${part || 'wood'}${far ? '-far' : ''}`; mesh.castShadow = this.cast && !far; mesh.receiveShadow = false;
+          Object.assign(mesh.userData, { phys: 'ambient', noMerge: true, noWeather: true, noBake: true, part });
+          // Leaves last: a picture with holes in it hides nothing until it has been worked out, so what is solid goes first.
+          mesh.renderOrder = part ? 3 : 1;
+          parts.push(mesh); all.add(mesh);
+        }
+        return parts;
+      });
+      this.lists.push({ kind, trees, lods });
+    }
+    // Until a frame is drawn (and for whatever only reads the scene) every tree stands there, the light way.
+    this.update({ at: new THREE.Vector3(1e5, 0, 0), sees: () => true });
+    this.stale = true;
+    return all;
+  }
+  /** Before a frame: the trees the player could see, the near ones in full. Those that could throw a shadow into the view are kept wherever they stand. */
+  update(sight) {
+    if (!this.lists) return;
+    const { x, z } = sight.at;
+    const up = new Map(); for (const g of this.stands) { let on = true; for (let k = g; k; k = k.parent) if (!k.visible) on = false; up.set(g, on); }
+    for (const { trees, lods, kind } of this.lists) {
+      const n = [0, 0];
+      // Nearest first: what a near crown covers of a far one then costs nothing.
+      for (const t of trees) t.d = Math.hypot(t.x - x, t.z - z);
+      trees.sort((a, b) => a.d - b.d);
+      for (const t of trees) {
+        if (!up.get(t.g)) continue;
+        const d = t.d, far = kind !== 'giant' && d > this.full ? 1 : 0;
+        if (d > CASTS && !sight.sees(t.x, t.y, t.z, t.r)) continue;
+        for (const mesh of lods[far]) mesh.instanceMatrix.array.set(t.m, n[far] * 16);
+        n[far]++;
+      }
+      lods.forEach((parts, l) => { for (const mesh of parts) close(mesh, mesh.userData.part && !this.mats[mesh.userData.part].map ? 0 : n[l]); });
+    }
   }
   /** Hanks of moss hanging where the list says [{ x, y, z, L, w, turn }]: from a log, a beam, a bough of something that is not one of the trees. */
   hanks(list, name = 'hanging-moss') {

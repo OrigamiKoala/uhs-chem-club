@@ -20,7 +20,28 @@ for (const k of ['a', 'b', 'c', 'd']) P.push([`chip${k}`, 'bark_debris_01', `bar
 P.push(['rootsa', 'pine_roots', 'pine_roots_a', 'rootsa', [6500, 900]], ['rootsb', 'pine_roots', 'pine_roots_b', 'rootsb', [6500, 900]], ['rootsc', 'root_cluster_02', 'root_cluster_02_a', 'rootsc', [7000, 900]]);
 for (const k of ['a', 'b', 'c', 'd']) P.push([`fern${k}`, 'fern_02', `fern_02_${k}`, 'fern', [9999]]);
 const grass = JSON.parse(fs.readFileSync(`${dl}/grass_medium_01/grass_medium_01.gltf`)).nodes.map(n => n.name).filter(n => /LOD0$/.test(n));
-grass.forEach((n, i) => P.push([`grass${i}`, 'grass_medium_01', n, 'grass', [9999]]));
+grass.forEach((n, i) => P.push([`grass${i}`, 'grass_medium_01', n, 'grass', [9999, 260]]));
+/** Only what thornmere/undergrowth.js sets out is packed. */
+const USED = new Set(['rocka1', 'rocka4', 'rockb2', 'rockb5', 'stumpa', 'stumpb', 'loga', 'logb', 'sticka', 'stickc', 'chipa', 'chipc', 'rootsa', 'rootsc', 'ferna', 'fernc', 'fernd',
+  'grass0', 'grass2', 'grass3', 'grass4', 'grass5', 'grass7', 'grass12']);
+
+/** Grass seen from some way off: fewer of its blades (each an unjoined strip), every one that is kept made wider about its own middle. */
+function thin(m, target) {
+  const nv = m.pos.length / 3, up = Int32Array.from({ length: nv }, (_, i) => i), top = i => { while (up[i] !== i) i = up[i] = up[up[i]]; return i; };
+  const at = new Map(); for (let i = 0; i < nv; i++) { const k = [0, 1, 2].map(c => Math.round(m.pos[i * 3 + c] * 1e5)).join(); if (at.has(k)) up[top(i)] = top(at.get(k)); else at.set(k, i); }
+  for (let t = 0; t < m.idx.length; t += 3) { up[top(m.idx[t + 1])] = top(m.idx[t]); up[top(m.idx[t + 2])] = top(m.idx[t]); }
+  const blades = new Map(); for (let t = 0; t < m.idx.length; t += 3) { const b = top(m.idx[t]); if (!blades.has(b)) blades.set(b, []); blades.get(b).push(m.idx[t], m.idx[t + 1], m.idx[t + 2]); }
+  const all = [...blades.values()], keep = target / (m.idx.length / 3), wide = Math.min(2.2, 1 / Math.sqrt(keep)), pos = [], nor = [], uv = [], idx = [];
+  let due = 0;
+  for (const tris of all) {
+    due += keep; if (due < 1) continue; due -= 1;
+    const vs = [...new Set(tris)], c = [0, 2].map(k => vs.reduce((a, v) => a + m.pos[v * 3 + k], 0) / vs.length), now = new Map();
+    for (const v of vs) { now.set(v, pos.length / 3); pos.push(c[0] + (m.pos[v * 3] - c[0]) * wide, m.pos[v * 3 + 1], c[1] + (m.pos[v * 3 + 2] - c[1]) * wide); nor.push(...m.nor.slice(v * 3, v * 3 + 3)); uv.push(m.uv[v * 2], m.uv[v * 2 + 1]); }
+    for (const v of tris) idx.push(now.get(v));
+  }
+  console.log('  blades', all.length, 'widened', wide.toFixed(2));
+  return { pos: Float32Array.from(pos), nor: Float32Array.from(nor), uv: Float32Array.from(uv), idx: Uint32Array.from(idx) };
+}
 
 const files = new Map();
 function read(asset, node) {
@@ -34,10 +55,11 @@ function read(asset, node) {
 const chunks = []; let size = 0; const put = t => { const b = Buffer.from(t.buffer, t.byteOffset, t.byteLength), o = size; chunks.push(b); size += b.length; const pad = (4 - (size % 4)) % 4; if (pad) { chunks.push(Buffer.alloc(pad)); size += pad; } return o; };
 const man = {};
 for (const [name, asset, node, skin, budgets] of P) {
+  if (!USED.has(name)) continue;
   let m = read(asset, node); const lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9]; m.pos.forEach((v, i) => { lo[i % 3] = Math.min(lo[i % 3], v); hi[i % 3] = Math.max(hi[i % 3], v); });
   const mid = [(lo[0] + hi[0]) / 2, lo[1], (lo[2] + hi[2]) / 2], span = Math.max(...hi.map((v, i) => v - lo[i])); const lods = []; const was = m.idx.length / 3;
   for (const b of budgets) {
-    if (b < m.idx.length / 3) m = simplify(m, b);
+    if (b < m.idx.length / 3) m = skin === 'grass' ? thin(m, b) : simplify(m, b);
     const nv = m.pos.length / 3, q = new Int16Array(nv * 4), n8 = new Int8Array(nv * 4), u16 = new Uint16Array(nv * 2);
     for (let i = 0; i < nv; i++) { for (let k = 0; k < 3; k++) { q[i * 4 + k] = Math.round(((m.pos[i * 3 + k] - mid[k]) / span) * 32767); n8[i * 4 + k] = Math.round(m.nor[i * 3 + k] * 127); } for (let k = 0; k < 2; k++) u16[i * 2 + k] = Math.round((m.uv[i * 2 + k] - Math.floor(m.uv[i * 2 + k] - 1e-9)) * 65535); }
     lods.push({ v: nv, t: m.idx.length / 3, p: put(q), n: put(n8), u: put(u16), i: put(nv < 65536 ? new Uint16Array(m.idx) : new Uint32Array(m.idx)) });
