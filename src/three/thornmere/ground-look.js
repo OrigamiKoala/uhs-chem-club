@@ -15,7 +15,7 @@
 
 import * as THREE from 'three';
 import {
-  float, vec2, vec3, vec4, texture, uniform, positionWorld, cameraViewMatrix, normalize, abs, max, mix, smoothstep, clamp, select
+  float, vec2, vec3, vec4, texture, uniform, positionWorld, cameraPosition, cameraViewMatrix, normalize, abs, max, mix, smoothstep, clamp, select
 } from 'three/tsl';
 import { addPatch } from '../gpu/patch.js';
 import { surfaceNormalWorld, noise127, optionalAttribute } from '../gpu/tsl-lib.js';
@@ -37,6 +37,8 @@ const TEX = {
   litterC: texture(blank(52, 42, 32)), litterN: texture(blank(128, 128, 128)),
   mossC: texture(blank(62, 66, 40)), mossN: texture(blank(128, 128, 128))
 };
+/** The same pictures for whatever else shows them (leaves afloat on the tar). */
+export const groundTextures = TEX;
 let asked = null;
 /** Fetch the photographs once; each takes its place in every ground as it lands. Until then the ground is plain wet mud. */
 export function loadGround(onTexture = null, aniso = 8) {
@@ -67,9 +69,10 @@ function layer(name, p, k) {
 
 /**
  * Put the ground's look on a material. `lift`: its vertex colour was made for a darker picture and is raised by this much; `moss`, `litter`:
- * how much of each it may carry; `rain` false: no standing water (a cut face).
+ * how much of each it may carry; `rain` false: no standing water (a cut face); `mirror`: a LevelMirror the puddles show. It was drawn for
+ * the tar, a metre or so lower, which moves what stands far off by a hand: nobody sees it, and a puddle without the trees in it is a hole.
  */
-export function groundLook(material, { lift = 1, moss = 1, litter = 1, rain = true } = {}) {
+export function groundLook(material, { lift = 1, moss = 1, litter = 1, rain = true, mirror = null } = {}) {
   if (!material || material.userData.groundLook) return material;
   material.userData.groundLook = true;
   let made = null;
@@ -83,7 +86,7 @@ export function groundLook(material, { lift = 1, moss = 1, litter = 1, rain = tr
     const p = mix(w.xz, side, turned).toVar();
     const n0 = noise127(w.xz.mul(0.045)).toVar(), n1 = noise127(w.xz.mul(0.19).add(17)).toVar(), n2 = noise127(w.xz.mul(0.83).add(5)).toVar(), n3 = noise127(w.xz.mul(3.1)).toVar();
     const k = smoothstep(0.4, 0.6, n1.mul(0.6).add(n2.mul(0.4)));
-    const wear = optionalAttribute('wear', 'float', float(0.35)).toVar();
+    const trod = optionalAttribute('wear', 'vec2', vec2(0.35, 0)).toVar(), wear = trod.x;
     const above = w.y.sub(TAR_LEVEL).toVar();
     const M = layer('mud', p, k), L = layer('litter', p, k), G = layer('moss', p, k);
     // How much of each would like to lie here.
@@ -107,15 +110,15 @@ export function groundLook(material, { lift = 1, moss = 1, litter = 1, rain = tr
     // Standing water: where the relief lies below a level that drifts over metres; more where feet have trodden a hollow; none under a roof.
     const flat = smoothstep(0.978, 0.996, up);
     const basin = noise127(w.xz.mul(0.31).add(91)).mul(0.62).add(noise127(w.xz.mul(1.1).add(33)).mul(0.38));
-    const level = smoothstep(0.56, 0.78, basin.add(wear.mul(0.1)).sub(kG.mul(0.3)));
+    const level = smoothstep(0.58, 0.82, basin.add(wear.mul(0.05)).sub(kG.mul(0.3)));
     const pool = (rain
-      ? smoothstep(0.0, 0.13, level.mul(1.25).sub(h.mul(0.55)).sub(0.16)).mul(flat).mul(groundRain.water).mul(optionalAttribute('dry', 'float', float(0)).oneMinus())
+      ? smoothstep(0.0, 0.13, level.mul(1.25).sub(h.mul(0.55)).sub(0.16)).mul(flat).mul(groundRain.water).mul(trod.y.oneMinus())
       : float(0)).toVar();
     return { col, g, damp, pool, N, turned, kG, h };
   })());
   addPatch(material, {
     key: 'groundlook',
-    share: `${lift}:${moss}:${litter}:${rain}`,
+    share: `${lift}:${moss}:${litter}:${rain}:${Boolean(mirror)}`,
     setup() { made = null; },
     color: c => {
       const k = look();
@@ -128,6 +131,13 @@ export function groundLook(material, { lift = 1, moss = 1, litter = 1, rain = tr
       return mix(mix(float(0.92), float(0.4), k.damp.mul(k.damp)).add(k.kG.mul(0.16)).add(k.h.mul(0.1)), float(0.035), k.pool);
     },
     metalness: () => float(0),
+    ...(mirror && rain ? {
+      emissive: e => {
+        const k = look(), F = float(0.03).add(float(0.97).mul(float(1).sub(clamp(normalize(cameraPosition.sub(positionWorld)).y, 0, 1)).pow(5)));
+        return e.add(mirror.light(vec2(0), 0.5).mul(F).mul(k.pool));
+      },
+      indirect: () => ({ specular: look().pool.oneMinus() })
+    } : {}),
     ao: () => { const k = look(); return mix(clamp(k.h.mul(0.75).add(0.55), 0, 1), float(1), k.pool); },
     normal: () => {
       const k = look(), g = k.g.mul(float(1.15).mul(float(1).sub(k.pool))).toVar();

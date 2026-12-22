@@ -1933,6 +1933,8 @@ class Stage {
     // The sun maps' taps turn each frame only when TRAA is there to average them (bake/runtime.js).
     const post = Boolean(this.post?.enabled && !this.post.failed);
     setSunNoise(post, this._drawFrame);
+    // What a world draws before the frame itself (Thornmere's mirror); whether TRAA is there to average a moving pattern, and the frame's step.
+    scene.userData.beforeDraw?.(this.renderer, camera, post ? 1 + this._drawFrame % 32 : 0);
     if (!post || !this.post.render(scene, camera, this._drawFrame)) {
       setSunNoise(false, 0);
       this.renderer.render(scene, camera);

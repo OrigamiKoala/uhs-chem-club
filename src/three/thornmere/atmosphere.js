@@ -89,13 +89,14 @@ export const skyLight = (d, level = 0) => {
  * between the eye and a surface is that density added up along the line, which has a closed form. It is the colour of the sky behind it low
  * down in that direction, so the far country fades into the very sky it stands against, brighter toward the sun.
  */
-const AIR = 0.0021, LOW = 0.0062, RISE = 4.2;
+const AIR = 0.0014, LOW = 0.0042, RISE = 4.2;
 const mistAmount = Fn(([p]) => {
   const ray = p.sub(cameraPosition).toVar(), L = length(ray).toVar();
   const y0 = cameraPosition.y.sub(TAR_LEVEL).max(0.0).div(RISE), y1 = p.y.sub(TAR_LEVEL).max(0.0).div(RISE);
   const dy = y1.sub(y0).toVar();
   const mean = select(abs(dy).greaterThan(0.01), exp(y0.negate()).sub(exp(y1.negate())).div(dy), exp(y0.negate()));
-  return float(1.0).sub(exp(L.mul(mean.mul(LOW).add(AIR)).mul(tmSkyUniforms.uTmMist).negate()));
+  // The first steps are clear: mist gathers over a distance.
+  return float(1.0).sub(exp(L.mul(smoothstep(2.0, 60.0, L)).mul(mean.mul(LOW).add(AIR)).mul(tmSkyUniforms.uTmMist).negate()));
 });
 /** The low sky in the direction of `d`, blurred. */
 const lowSky = d => { const h = normalize(vec3(d.x, max(d.y, 0.0).mul(0.5).add(0.05), d.z)); return skyLight(h, 5); };

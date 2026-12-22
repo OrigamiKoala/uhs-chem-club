@@ -14,6 +14,7 @@ import { REGIONS, trackAt } from './map-plan.js';
 import { mergeStatic } from '../materials/pbr-kit.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { trunkGeometry } from './trunk.js';
+import { LIVING, DEAD } from './trees.js';
 import { alongGrain } from './grain.js';
 
 export { buildLampPost, buildLandingPad } from '../ember/plant.js';
@@ -171,22 +172,22 @@ export function buildVista(ctx) {
 
   // Is there open tar for `pad` metres round here: no region, no track?
   const open = (x, z, pad) => REGIONS.every(q => Math.hypot(x - q.x, z - q.z) > q.r + 12 + pad) && !trackAt(x, z);
-  // Snags. Tapered, leaning a little, a few with a broken limb: thick to the south, and a scatter beyond the ring all the way round.
-  for (let i = 0; i < 46; i++) {
-    let x = -260 + r() * 520, z = 130 + r() * 330;
-    if (i >= 30) { const a = r() * Math.PI * 2, d = 285 + r() * 90; x = Math.sin(a) * d; z = Math.cos(a) * d; }
-    if (!open(x, z, 8)) { r(); r(); continue; }
-    const h = 38 + r() * 34; const rb = 2.2 + r() * 2.4;
-    const t = tree(ctx, g, rb * 0.25, rb, h, r() < 0.5 ? M.barkV : M.barkDarkV, x, TAR_LEVEL + h / 2 - 1, z, { seed: 0x700 + i, broken: 2 + rb, flare: 0.5, cols: 12, rows: 8, depth: 0.3 }, false);
-    t.rotation.set((r() - 0.5) * 0.12, r() * 6, (r() - 0.5) * 0.12);
-    if (r() < 0.45) g.add(limb(ctx, [x, TAR_LEVEL + h * 0.55, z], [x + (r() - 0.5) * 16, TAR_LEVEL + h * 0.55 + 7 + r() * 5, z + (r() - 0.5) * 16], rb * 0.3, rb * 0.12, M.barkDarkV, { seed: 0x780 + i, broken: 0.8, cols: 8, rows: 4 }));
+  // THE FOREST (trees.js). Clumps on the open tar between the regions; a few by the walk, out of reach; and all the way round beyond the last
+  // region the forest closes in, rank behind rank, until the mist has it. A third of them are dead.
+  const trees = [];
+  const put = (x, z, far, k = 1) => trees.push({ kind: r() < 0.3 ? DEAD[Math.floor(r() * 2)] : LIVING[Math.floor(r() * 3)], x, y: TAR_LEVEL - 0.7, z, s: k * (0.75 + r() * 0.5), tall: 0.9 + r() * 0.3, turn: r() * 6.28, far });
+  for (let i = 0; i < 34; i++) {
+    const a = r() * 6.283, d = 100 + r() * 150, x = Math.sin(a) * d, z = Math.cos(a) * d;
+    for (let k = 0, n = 2 + Math.floor(r() * 4); k < n; k++) { const b = r() * 6.28, e = 4 + r() * 13, X = x + Math.cos(b) * e, Z = z + Math.sin(b) * e; if (open(X, Z, -6) && Math.max(Math.abs(X) / 88, Math.abs(Z) / 112) > 1) put(X, Z, d > 170); }
   }
-  // A few nearer snags either side of the walk, still out of reach.
-  for (const [x, z, h] of [[-34, 128, 30], [78, 104, 36], [-118, 44, 28], [118, 46, 33], [-100, -40, 31], [86, 78, 27], [126, -48, 30], [34, -146, 32], [-30, -156, 27]]) {
-    if (!open(x, z, 0)) continue;
-    const t = tree(ctx, g, 0.7, 2.6, h, M.barkV, x, TAR_LEVEL + h / 2 - 1, z, { seed: Math.round(x * 7 + z), broken: 3.5, flare: 0.55, cols: 18, rows: 12, depth: 0.25 }, false);
-    t.rotation.z = (r() - 0.5) * 0.1;
+  for (const [x, z, k] of [[-34, 128, 0.9], [78, 104, 1.05], [-118, 44, 0.85], [118, 46, 1], [-100, -40, 0.9], [86, 78, 0.8], [126, -48, 0.95], [34, -146, 1], [-30, -156, 0.85]]) if (open(x, z, 0)) put(x, z, false, k);
+  for (let i = 0; i < 520; i++) {
+    const a = i * 2.39996 + r() * 0.3, d = 268 + 200 * Math.pow(r(), 0.8), x = Math.sin(a) * d, z = Math.cos(a) * d;
+    // The gaps the far country is seen through: the giant to the north, the pumps to the east, the great log to the west.
+    if (Math.hypot(x - MOUNDS.M7.x - 30, z + 232) < 62 || (x > 270 && z > -170 && z < 130 && d < 330) || (x < -262 && x > -345 && z > -240 && z < 90)) continue;
+    if (open(x, z, -10)) put(x, z, true, 1.05);
   }
+  g.add(ctx.forest.stand(trees, 'forest'));
 
   // East: pump towers on stilts in a line, each with a walking beam.
   for (let i = 0; i < 6; i++) {
@@ -210,11 +211,7 @@ export function buildVista(ctx) {
   box(ctx, g, 58, 24, 26, M.barkDark, G.x, 11, -110, false);
   for (let i = 0; i < 4; i++) box(ctx, g, 13.4, 19, 1.2, i % 2 ? M.armour : M.armourDark, G.x - 21 + i * 14, 12.5, -96.2, false);
   for (const sx of [-31, 31]) tree(ctx, g, 6, 7.5, 34, M.barkV, G.x + sx, 16, -109, { seed: 0x7a0 + sx, broken: 4, flare: 0.25, cols: 32, rows: 10, depth: 0.4 }, false);
-  tree(ctx, g, 9, 16, 150, M.barkV, G.x + 30, 72, -232, { seed: 0x7b0, flare: 0.6, cols: 40, rows: 24, depth: 0.6 }, false);
-  for (let i = 0; i < 7; i++) {
-    const a = (i / 7) * Math.PI * 2;
-    g.add(limb(ctx, [G.x + 30, 120, -232], [G.x + 30 + Math.cos(a) * 70, 150 + (i % 3) * 12, -232 + Math.sin(a) * 70], 5, 2, M.barkDarkV, { seed: 0x7c0 + i, cols: 12, rows: 8, depth: 0.3 }));
-  }
+  g.add(ctx.forest.stand([{ kind: 'giant', x: G.x + 30, y: TAR_LEVEL - 2, z: -232 }], 'the-giant'));
 
   // West: a trunk fallen across two far mounds, and a cone of pitch with a seep.
   for (const z of [-30, 60]) { const m = part(ctx, new THREE.SphereGeometry(26, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), M.pitch, -318, TAR_LEVEL - 4, z); m.scale.y = 0.42; g.add(m); }

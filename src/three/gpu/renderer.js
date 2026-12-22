@@ -38,6 +38,9 @@ import { noteHitchCause } from '../hitch-log.js';
  */
 const displayTargets = new WeakSet();
 export function markDisplayTarget(rt) { displayTargets.add(rt); }
+/** Targets drawn again every frame (a mirror): linear like any other, but their shaders wait their turn as the screen's do. */
+const pacedTargets = new WeakSet();
+export function markPacedTarget(rt) { pacedTargets.add(rt); }
 /** Is the renderer drawing what the screen will show (the screen itself, or a display target)? */
 function toDisplay(r) {
   const rt = r.getRenderTarget();
@@ -425,7 +428,7 @@ export function installSmoothDraws(renderer, { touch = isTouchPrimary() } = {}) 
     const name = renderer.getRenderTarget()?.texture?.name;
     return name === 'ShadowMap' || name === 'PointShadowMap';
   };
-  const held = () => toDisplay(renderer) || liveShadow();
+  const held = () => toDisplay(renderer) || liveShadow() || pacedTargets.has(renderer.getRenderTarget() || renderer);
   const smooth = () => st.inFrame && renderer._compilationPromises === null && held();
   // Objects drawn at least once to this display target (screen vs post pass): never held back again for that target.
   // Keyed per render target so an object drawn plainly during voyage.render() is not treated as already compiled

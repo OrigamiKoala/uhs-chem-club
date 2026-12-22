@@ -107,7 +107,7 @@ TRACKS.forEach((t, k) => {
 
 /**
  * The track nearest (x, z), or null beyond `REACH` metres: `d` the distance to its middle line, `y` the causeway's height there (blended
- * where two tracks run together), `track`, `s` and the way along `tx, tz`.
+ * where two tracks run together), `left` the side of the line (1 or -1), `track`, `s` and the way along `tx, tz`.
  */
 export function trackAt(x, z) {
   const m = grid.get(cellKey(x, z));
@@ -115,20 +115,20 @@ export function trackAt(x, z) {
   let best = null, sum = 0, ys = 0;
   for (const [k, list] of m) {
     const line = TRACKS[k].line;
-    let d2 = Infinity, y = 0, s = 0, at = 0;
+    let d2 = Infinity, y = 0, s = 0, at = 0, left = 1;
     for (const i of list) {
       const a = line[i], b = line[i + 1];
       const dx = b.x - a.x, dz = b.z - a.z;
       const t = Math.max(0, Math.min(1, ((x - a.x) * dx + (z - a.z) * dz) / (dx * dx + dz * dz || 1)));
       const ex = x - a.x - dx * t, ez = z - a.z - dz * t;
       const e = ex * ex + ez * ez;
-      if (e < d2) { d2 = e; y = a.y + (b.y - a.y) * t; s = a.s + (b.s - a.s) * t; at = i; }
+      if (e < d2) { d2 = e; y = a.y + (b.y - a.y) * t; s = a.s + (b.s - a.s) * t; at = i; left = dx * ez - dz * ex < 0 ? -1 : 1; }
     }
     const d = Math.sqrt(d2);
     if (d > REACH) continue;
     const w = (1 - smooth(0, REACH, d)) ** 2 + 1e-9;
     sum += w; ys += w * y;
-    if (!best || d < best.d) best = { d, s, track: TRACKS[k], tx: line[at].tx, tz: line[at].tz, y };
+    if (!best || d < best.d) best = { d, left, s, track: TRACKS[k], tx: line[at].tx, tz: line[at].tz, y };
   }
   if (best) best.y = ys / sum;
   return best;

@@ -27,11 +27,15 @@ import { crackedPitch, ribbedBark, tarSkin } from './materials/thornmere-texture
 import { brickwork, ribbedSheet } from './materials/kettle-textures.js';
 import { tarLine } from './thornmere/grime.js';
 import { groundLook, loadGround } from './thornmere/ground-look.js';
+import { tarMaterial } from './thornmere/tar-look.js';
+import { woodLook, loadWood } from './thornmere/wood-look.js';
+import { Forest, leafNoise } from './thornmere/trees.js';
+import { LevelMirror } from './gpu/mirror.js';
 import {
   createTmSkyDome, createTmLights, followTmShadow, createTmEnvironment, tmSkyUniforms, followCamera, TMSKY, loadSky, mistFog
 } from './thornmere/atmosphere.js';
 import { makeThornmereField, buildGround, mapGround } from './thornmere/terrain.js';
-import { coverBoxes, HOST_PLAN, routeTo as swampRoute } from './thornmere/site-plan.js';
+import { TAR_LEVEL, coverBoxes, HOST_PLAN, routeTo as swampRoute } from './thornmere/site-plan.js';
 import { BOUNDS, shoreColliders, wayTo, regionAt } from './thornmere/map-plan.js';
 import { trackRuts } from './thornmere/ruts.js';
 import { Country } from './thornmere/country.js';
@@ -83,6 +87,8 @@ export class ThornmereWorld {
     this.siteColliders = [];
     this.landmarkNodes = [];
     this.animated = [];
+    /** What the tar's mirror leaves out: small things nobody would miss in it (undergrowth). */
+    this.unmirrored = [];
     this.elapsed = 0;
     this.benchesOpen = 0;
     this.hasFarTerrain = true;
@@ -129,7 +135,7 @@ export class ThornmereWorld {
   }
 
   get ctx() {
-    return { M: this.M, own: (...o) => this.own(...o), lamps: this.lamps, t4: this.t4, field: this.field };
+    return { M: this.M, own: (...o) => this.own(...o), lamps: this.lamps, t4: this.t4, field: this.field, forest: this.forest };
   }
 
   enableAmbientOcclusion() {
@@ -182,6 +188,8 @@ export class ThornmereWorld {
     M.barkDarkV = variant(M.barkDark, { vertexColors: true });
     M.rootV = variant(M.root, { vertexColors: true });
     M.barkShellV = variant(M.barkShell, { vertexColors: true });
+    // The bark of whole trees (trees.js): grey-brown, flaking, spotted with lichen.
+    M.treeBark = bark(['#1f1b17', '#5a5046', '#7c7264'], 37, 1); M.treeBark.vertexColors = true;
     // Timber (the pit's piles, deck and shelves): grey weathered wood, a 2 m tile; procedural ribs as the grain below 3D On.
     M.timber = bark(['#3a3128', '#6a5a46', '#7d6b55'], 23, 1 / 2);
     M.timberDark = bark(['#231d17', '#463b2f', '#5a4c3c'], 29, 1 / 2);
@@ -211,7 +219,7 @@ export class ThornmereWorld {
     M.sack = std({ color: 0x6f6149, roughness: 1, metalness: 0 });
     // The tar: near black, glossy in its folds and dulled where dust and skin lie on it (thornmere-textures `tarSkin`, a 24 m tile
     // over a disc 1800 m across).
-    const skin = tarSkin({ size: texSize(512), seed: 41 });
+    const skin = this.tarSkin = tarSkin({ size: texSize(512), seed: 41 });
     M.tar = buildMaterial(skin, { repeat: 1800 / 24, roughness: 1.0 });
     M.tar.normalScale.set(0.22, 0.22);
     // Pitch that has set: cast in moulds, skinned over in a pan, spilt.
@@ -244,8 +252,16 @@ export class ThornmereWorld {
     M.caseDark = std({ color: 0x262b33, roughness: 0.55, metalness: 0.4 });
     M.lantern = std({ color: 0x5c4a34, emissive: FILAMENT, emissiveIntensity: 1.4, roughness: 0.6 });
 
+    // YEARS OF RAIN (wood-look.js): moss on what faces up or away from the sun, a second bark, dark runs. Sawn timber carries less of it.
+    if (this.t4) {
+      loadWood(t => queueTextureUploads(this.renderer, [t]), this.renderer?.getMaxAnisotropy?.() || 8);
+      for (const m of [M.bark, M.barkV, M.barkDark, M.barkDarkV, M.root, M.rootV]) woodLook(m, { moss: 1, patch: 0.6, wet: 0.4 });
+      woodLook(M.treeBark, { moss: 0.9, patch: 0.4, wet: 0.35 });
+      for (const m of [M.barkShell, M.barkShellV]) woodLook(m, { moss: 0.35, patch: 0.3, wet: 0.5 });
+      for (const m of [M.timber, M.timberDark]) woodLook(m, { moss: 0.7, patch: 0, wet: 0.45 });
+    }
     // THE TAR LINE (thornmere/grime.js): whatever stands in the lake is black and glossy where the tar has crept up it.
-    for (const m of [M.bark, M.barkDark, M.barkV, M.barkDarkV]) tarLine(m, { reach: 1.1, dark: 0.75, gloss: 0.15 });
+    for (const m of [M.bark, M.barkDark, M.barkV, M.barkDarkV, M.treeBark]) tarLine(m, { reach: 1.1, dark: 0.75, gloss: 0.15 });
     // EVERY BIG SURFACE DRIFTS in tone and roughness (pbr-kit `addWorldVariation`), so no photographed tile reads twice. Bark and
     // plate take no anti-tile (its rotated second sample would cross their grain and seams); the tar does.
     for (const m of [M.bark, M.barkDark, M.barkV, M.barkDarkV, M.root, M.rootV, M.barkShell, M.barkShellV]) addWorldVariation(m, { scale: 6, strength: 0.14, roughShift: 0.08, antiTile: 0, streaks: 0.05 });
@@ -315,6 +331,7 @@ export class ThornmereWorld {
     const lent = {
       // The armour is cast: pale metal pitted all over with small spots of rust, no seam in it, so no two plates show the same mark.
       '/textures/lanternfall/plate': [[M.armour, { scale: sc(1.6, 1 / 2), normalScale: 1.1 }, 0x8f8f82], [M.armourDark, { scale: sc(1.6, 1 / 2), normalScale: 1.1 }, 0x5d5c55]],
+      '/textures/thornmere/real/oak': [[M.treeBark, { scale: [1, 0.5], normalScale: 1.4, aoIntensity: 0.9 }, 0xc9c0b4]],
       '/textures/verdigris/brick': [[M.brickwork, { scale: 1, normalScale: 1.2, aoIntensity: 0.9 }, 0xb9a89c]],
       '/textures/brinewire/roof': [[M.sheet, { scale: 1, normalScale: 1.1, aoIntensity: 0.9 }, 0x9d9a92]],
       '/textures/kettle/concrete': [[M.concrete, { scale: sc(3.0, 1 / 2.5), normalScale: 1.0, aoIntensity: 0.8 }, 0xb4aea4]]
@@ -361,6 +378,8 @@ export class ThornmereWorld {
     const crust = crackedPitch({ size: texSize(512), seed: 23 });
     // With a renderer the ground is the photographs (ground-look.js), laid by world position; the drawn crust is for the phone and the checks.
     const real = Boolean(this.renderer) && this.t4;
+    // The lake mirrors what stands round it: the scene drawn once more from under it, before each frame (stage.js `draw`).
+    if (real) this.mirror = new LevelMirror({ y: TAR_LEVEL, scale: 0.5 });
     if (real) loadGround(t => queueTextureUploads(this.renderer, [t]), aniso);
     const make = (coloured, scale, look) => {
       const m = real ? new THREE.MeshStandardMaterial({ roughness: 1, metalness: 0 }) : buildMaterial(crust, { repeat: 1, roughness: 1.0 });
@@ -375,7 +394,7 @@ export class ThornmereWorld {
     };
     // The foot of every mound is wet black pitch where the lake meets it; the crust drifts in tone over the mound tops; the tracks are
     // rolled into it (ruts.js).
-    const pitch = this.groundMaterial = make(true, 9, {});
+    const pitch = this.groundMaterial = make(true, 9, { mirror: this.mirror });
     tarLine(pitch, { reach: 0.55, dark: 0.55, gloss: 0.1 });
     trackRuts(pitch);
     this.M.bank = make(true, 4, { lift: 3, moss: 0.5, rain: false });
@@ -389,12 +408,20 @@ export class ThornmereWorld {
     this.terrainMesh.userData.noWeather = true;
     this.terrainMesh.receiveShadow = this.t4;
     this.scene.add(this.terrainMesh);
-    this.scene.add(buildTar(this.ctx));
+    const tar = buildTar(this.ctx);
+    if (real) {
+      this.mirror.hide = () => [tar, ...this.unmirrored];
+      tar.material = this.own(tarMaterial({ mirror: this.mirror, skin: this.tarSkin }));
+      this.scene.userData.beforeDraw = (renderer, camera, step = 0) => { leafNoise.value = 0; this.mirror.draw(renderer, this.scene, camera); leafNoise.value = step; };
+    }
+    this.scene.add(tar);
     if (!real) this.scene.add(buildPools(this.ctx));
   }
 
   /** The far country: merged once, apart from the pump beams, which nod. */
   initVista() {
+    // Every whole tree in Thornmere, near or far, is an instance of one of a few grown ones (trees.js).
+    this.forest = new Forest({ wood: this.M.treeBark, own: (...o) => this.own(...o), cast: this.t4, onTexture: this.renderer ? t => queueTextureUploads(this.renderer, [t]) : null });
     const { group, movers } = buildVista(this.ctx);
     mergeStatic(group, { keep: ['color'] });
     group.userData.noMerge = true;
@@ -620,6 +647,7 @@ export class ThornmereWorld {
 
   dispose() {
     this._disposed = true;
+    this.mirror?.dispose();
     this.vehicle.dispose();
     this.country.dispose();
     this.crew?.dispose();

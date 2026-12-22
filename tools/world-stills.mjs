@@ -43,7 +43,8 @@ process.on('SIGINT', () => done(1)); process.on('SIGTERM', () => done(1));
 try {
   const page = await (await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: Number(flag('dpr', 1)) })).newPage();
   const seen = new Set(); const say = s => { if (!seen.has(s)) { seen.add(s); console.log(s); } };
-  page.on('pageerror', e => say(`pageerror ${String(e.stack || e).slice(0, 600)}`));
+  let broke = null; const failed = new Promise(r => { broke = r; });
+  page.on('pageerror', e => { broke('error'); say(`pageerror ${String(e.stack || e).slice(0, 600)}`); });
   page.on('console', m => { if (['error', 'warning'].includes(m.type())) say(`${m.type()} ${m.text().slice(0, 700)}`); });
   await page.goto(url + (flag('keep') ? `?${flag('keep')}` : '')); await page.waitForTimeout(1200);
   await page.evaluate(async () => {
@@ -54,10 +55,12 @@ try {
     window.location.hash = '#/learn/unit13';
   });
   const find = 'Object.values(window.__avalonStage || {}).find(v => v?.siteMarkers && v?.country)';
-  await page.waitForFunction(`!!(${find})`, null, { timeout: 90000 }).catch(() => console.log('no world'));
+  // A world that throws while it is built will never come: stop at once.
+  const came = await Promise.race([page.waitForFunction(`!!(${find})`, null, { timeout: 60000 }).then(() => 'world', () => 'none'), failed]);
+  if (came !== 'world') { console.log('no world'); await done(1); }
   await page.waitForFunction(() => { const l = document.querySelector('.loading-screen'); return !l || !l.classList.contains('is-active') || getComputedStyle(l).opacity === '0'; }, null, { timeout: 90000 }).catch(() => console.log('still loading'));
   await page.waitForFunction(`!(${find}).loading`, null, { timeout: 40000 }).catch(() => console.log('models still loading'));
-  await page.waitForTimeout(3500);
+  await page.waitForTimeout(2500);
   await page.addStyleTag({ content: 'body > *:not(canvas):not(:has(canvas)) { visibility: hidden !important; }' }).catch(() => {});
   for (const [name, [x, z, h, tx, tz, ty]] of views) {
     const info = await page.evaluate(async ({ x, z, h, tx, tz, ty, find, ms }) => {
@@ -66,8 +69,9 @@ try {
       if (c) { c.enabled = false; c.update = () => {}; }
       if (Math.hypot(x, z) > 110) w.settle?.(x, z);
       cam.position.set(x, y, z); cam.lookAt(tx, ty, tz); cam.updateMatrixWorld(); w.country.thinAt = null; c?.basePosition.copy(cam.position);
-      await new Promise(r => setTimeout(r, 1500));
-      const r = S.renderer?.info?.render || {}; const frames = [];
+      await new Promise(r => setTimeout(r, 1000));
+      const r = { drawCalls: 0, triangles: 0 }; const frames = [];
+      for (let i = 0; i < 8; i++) { await new Promise(requestAnimationFrame); const n = S.renderer.info.render; if (n.drawCalls > r.drawCalls) { r.drawCalls = n.drawCalls; r.triangles = n.triangles; } }
       if (ms) { let t = performance.now(); for (let i = 0; i < 60; i++) { await new Promise(requestAnimationFrame); const n = performance.now(); frames.push(n - t); t = n; } }
       frames.sort((a, b) => a - b);
       return { draws: r.drawCalls, tris: r.triangles, ms: frames[30], p95: frames[57] };

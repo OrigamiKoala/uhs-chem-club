@@ -10,7 +10,8 @@
  * ONLY WHAT STANDS ABOVE THE TAR IS DRAWN. The tar is opaque, so the lake's bed under it is left out: a square of the grid is kept only if
  * one of its corners reaches the tar. The map is cut into pieces that share their edges exactly (`PIECES`): the swamp, the tracks beyond
  * it, and each region, near (1 m squares) and far (4 m). `groundSteps` builds a piece a few rows at a time, so a region can be laid
- * without a stall. Every vertex carries `rut`, its distance from the middle of the nearest track (`ruts.js` draws the wheel ruts from it).
+ * without a stall. Every vertex carries `rut`, its distance from the middle of the nearest track, plain and signed (`ruts.js` draws the wheel ruts from
+ * it), and `wear`: how trodden it is, and whether a roof keeps it dry (`ground-look.js`).
  */
 
 import * as THREE from 'three';
@@ -184,7 +185,7 @@ export function* groundSteps(piece, { step = 1, rows = 6 } = {}) {
   }
   const at = (i, j) => H[(j + 1) * W + i + 1];
   const ids = new Int32Array((ni + 1) * (nj + 1)).fill(-1);
-  const pos = [], nor = [], uvs = [], col = [], rut = [], wear = [], dry = [], idx = [];
+  const pos = [], nor = [], uvs = [], col = [], rut = [], wear = [], idx = [];
   const TILE = 7;
   const vertex = (i, j) => {
     const k = j * (ni + 1) + i;
@@ -199,9 +200,10 @@ export function* groundSteps(piece, { step = 1, rows = 6 } = {}) {
     // What the ground is made of is the material's business (ground-look.js); the mesh only says how shaded it is by the walls on it.
     const shade = contactShade(x, z);
     col.push(shade, shade, shade);
-    wear.push(wearAt(x, z, t)); dry.push(roofedAt(x, z));
+    wear.push(wearAt(x, z, t), roofedAt(x, z));
     // No ruts where a stream has been cut through the track's bed (a bridge carries it there), nor on the shoulder.
-    rut.push(t && t.d < TRACK_CLEAR && Math.abs(y - t.y) < 0.12 ? t.d : 12);
+    const on = t && t.d < TRACK_CLEAR && Math.abs(y - t.y) < 0.12;
+    rut.push(on ? t.d : 12, on ? t.d * t.left : 12);
     return (ids[k] = pos.length / 3 - 1);
   };
   for (let j = 0; j < nj; j++) {
@@ -220,9 +222,8 @@ export function* groundSteps(piece, { step = 1, rows = 6 } = {}) {
   geo.setAttribute('uv', f32(uvs, 2));
   geo.setAttribute('uv1', f32(uvs, 2));
   geo.setAttribute('color', f32(col, 3));
-  geo.setAttribute('rut', f32(rut, 1));
-  geo.setAttribute('wear', f32(wear, 1));
-  geo.setAttribute('dry', f32(dry, 1));
+  geo.setAttribute('rut', f32(rut, 2));
+  geo.setAttribute('wear', f32(wear, 2));
   geo.setIndex(new THREE.BufferAttribute(new Uint32Array(idx), 1));
   geo.computeBoundingBox();
   geo.computeBoundingSphere();

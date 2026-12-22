@@ -1595,6 +1595,7 @@ export class Voyage {
     renderer.clear();
     if (scene) {
       renderer.toneMappingExposure = this.exterior === 'world' ? this.extExposure : 1.2;
+      scene.userData.beforeDraw?.(renderer, ext);
       renderer.render(scene, ext);
     }
 

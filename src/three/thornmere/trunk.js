@@ -5,7 +5,7 @@
  *
  * WHAT REAL BARK DOES AT THIS SIZE. A trunk as wide as a house is not a cylinder: its bark is cut by furrows a hand deep running up
  * the stem, its foot spreads into buttresses where the roots leave it, and a broken top is ragged. Each shape here carries:
- *   - furrows: radial ridges and grooves round the stem, wandering a little as they rise, a few centimetres to ~15 cm deep;
+ *   - furrows: broad folds and narrower ridges up the stem, no two alike, a few centimetres to ~15 cm deep;
  *   - buttress flare: the radius grows toward the ground over the lowest metre or two, more where a root leaves;
  *   - a ragged top where the stem is broken, a level one where it was cut;
  *   - vertex colour, baked: the foot darker where pitch has soaked up into the wood, the furrows darker than the ridges, the inner
@@ -18,14 +18,18 @@ import { noise3 } from '../ember/kit.js';
 
 const smooth = (a, b, t) => { const x = Math.max(0, Math.min(1, (t - a) / (b - a))); return x * x * (3 - 2 * x); };
 
-/** Furrow depth at angle `a` (radians round the stem) and height `y`, 0 (groove) to 1 (ridge). Continuous in a and y. */
+/**
+ * Furrow depth at angle `a` (radians round the stem) and height `y`, 0 (groove) to 1 (ridge). Continuous in a and y. No two ridges are one
+ * width: the stem is fluted in broad folds, a metre or so across, where the roots' pull runs up it, and each fold carries narrower ridges that
+ * run up, lean, join and part. (A cosine round the stem, which this was, reads as corrugated iron.) The bark's own plates are the photograph's.
+ */
 function furrow(a, y, r, seed) {
-  // About one furrow every 28 cm of circumference, never fewer than 9 round a stem.
-  const n = Math.max(9, Math.round((Math.PI * 2 * r) / 0.28));
-  const wander = (noise3(Math.cos(a) * 1.3, y * 0.35, Math.sin(a) * 1.3, seed) - 0.5) * 2.2;
-  const rib = 0.5 + 0.5 * Math.cos(a * n + wander);
-  const plate = noise3(Math.cos(a) * r * 1.6, y * 0.9, Math.sin(a) * r * 1.6, seed ^ 0x5a);
-  return Math.pow(rib, 0.7) * 0.75 + plate * 0.25;
+  const c = Math.cos(a) * r, s = Math.sin(a) * r;
+  const lean = (noise3(c * 0.5, y * 0.22, s * 0.5, seed ^ 0x19) - 0.5) * 0.9;
+  const fold = noise3((c + lean) * 1.15 + 9, y * 0.06, (s - lean) * 1.15, seed);
+  const n = noise3((c + lean) * 3.4, y * 0.28, (s - lean) * 3.4 + 5, seed ^ 0x5a);
+  const ridge = 1 - Math.abs(2 * n - 1);
+  return Math.max(0, Math.min(1, smooth(0.2, 0.8, fold) * 0.6 + Math.pow(ridge, 0.8) * 0.4));
 }
 
 function finish(pos, uv, col, idx) {
