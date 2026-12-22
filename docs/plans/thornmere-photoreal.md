@@ -64,7 +64,6 @@ tar's reflection, and from the reflection whatever would be a few dots in it. Fi
 
 ## Open
 
-- `verify:thornmere` (cost) fails on the triangle limits: 806k in the swamp (limit 600k) and 501k in the Channels (limit 307k). Draws are within them. The owner decides:
-  raise the limits, or thin the forest. The limits in `tools/lib/thornmere/country-checks.mjs` were left alone.
+- Settled: the owner raised the triangle limits on 2026-12-22 to 850k in the swamp and 530k in a region (measured: 806k and 501k).
 - `verify:docs` and `verify:design` fail in this worktree for reasons outside it: `PRODUCT.md`'s counts (already corrected in the main copy), and files git does not track.
 - Not merged into `3d`: waits for the owner.

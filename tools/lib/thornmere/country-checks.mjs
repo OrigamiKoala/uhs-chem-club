@@ -5,10 +5,10 @@
 
 import { findOverlaps } from '../overlap.mjs';
 
-/** What the world may cost to draw from any one place, 15 percent over what the swamp alone cost before the regions (186 draws, 267k). */
-export const BUDGET = Object.freeze({ draws: 213, tris: 307000 });
-/** ... and from within the swamp, where the tar works of site 1 stands round the rooms (the owner raised it there only). */
-export const SWAMP_BUDGET = Object.freeze({ draws: 260, tris: 600000 });
+/** What the world may cost to draw from any one place in a region. The owner raised the triangles for the photoreal forest (2026-12-22; 501k measured). */
+export const BUDGET = Object.freeze({ draws: 213, tris: 530000 });
+/** ... and from within the swamp, where the tar works of site 1 stands round the rooms (raised for the forest too: 806k measured). */
+export const SWAMP_BUDGET = Object.freeze({ draws: 260, tris: 850000 });
 const STEP_MS = 8;
 
 const MAP = await import('../../../src/three/thornmere/map-plan.js');

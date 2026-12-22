@@ -525,7 +525,7 @@ Cards that do anything else on the bench (go in an instrument, get tested, compl
   two of them hold halls to walk into, `HALLS`), seven galleries over the ridges, and towers, tanks, a dredger, a cableway and pipe bridges out on the tar.
   `works/kit.js` is the builder: `Piece` holds a body (`g`), its small parts (`d`), what moves and its colliders, all discs. `gatherWorks` merges the
   bodies and the small parts into a north and a south half; `country.js` draws the small parts within 34 m, the beam engine within 45 m, and the whole as one
-  outline from beyond 140 m. The owner's limit is 260 draws and 600k triangles for the swamp and 213 and 307k for a region; the photoreal pass is over it (measured in its plan) and keeps the frame rate instead. Traps: textures are laid in metres, so
+  outline from beyond 140 m. The limit is 260 draws and 850k triangles for the swamp and 213 and 530k for a region (the owner raised the triangles for the photoreal forest). Traps: textures are laid in metres, so
   a ring or a ball needs its uvs scaled (`inMetres`) and horizontal timber its grain turned (`grain.js`); a hall needs its cover box turned with it
   (`cover.js` takes a yaw); a slanted leg needs a collider along its low part or a player stands under it; the overlap check needs
   `turned: true` for parts set at an angle, or their upright boxes clash. Four photo packs are borrowed from other worlds (listed in
