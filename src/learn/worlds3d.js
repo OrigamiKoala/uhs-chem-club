@@ -12,7 +12,7 @@
 
 import { tierAtLeast } from '../three/tier.js';
 import { getQuest, getWorld } from './curriculum.js';
-import { isQuestOpen } from './progress.js';
+// import { isQuestOpen } from './progress.js'; // restored when Thornmere gates re-lock
 import { benchFor } from './chamber/stations.js';
 import tallowData from '../three/world-data/tallow.json' with { type: 'json' };
 import ligarData from '../three/world-data/ligar.json' with { type: 'json' };
@@ -36,17 +36,15 @@ import cinderhaloData from '../three/world-data/cinderhalo.json' with { type: 'j
  *   siteForQuest(questId) — the site a quest is played at, or null
  */
 /**
- * Thornmere's gates: site id -> { open, line }. A region is open when its site is; a shut gate names the site to finish first. While the
- * sites are being built, `?gates=open` on the dev server lifts the gate of every region that stands.
+ * Thornmere's gates: site id -> { open, line }. For now every gate is open even before earlier sections are finished.
  */
 export function thornmereGates() {
   const world = getWorld('unit13');
-  const all = Boolean(import.meta.env?.DEV) && typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('gates') === 'open';
   const out = {};
   for (const quest of world?.quests || []) {
     const before = world.quests[quest.index - 1];
     if (!before) continue;
-    out[quest.id] = { open: all || isQuestOpen(world, quest), line: `${quest.title.toUpperCase()}: FINISH ${before.title.toUpperCase()} FIRST` };
+    out[quest.id] = { open: true, line: `${quest.title.toUpperCase()}: FINISH ${before.title.toUpperCase()} FIRST` };
   }
   return out;
 }
