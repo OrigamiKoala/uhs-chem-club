@@ -373,8 +373,8 @@ export class LigarWorld {
 
   /* ======================================================================
      LIGHT AND SKY
-     A low amber sun through dust, a dim warm sky fill, and almost nothing
-     thrown back by black stone. See ligar/atmosphere.js.
+     A low pale-gold sun through dust, and a cool grey sky fill that keeps
+     the shade readable. See ligar/atmosphere.js.
      ====================================================================== */
 
   initLighting() {
@@ -396,7 +396,7 @@ export class LigarWorld {
     if (env) {
       this.envTarget = env;
       this.scene.environment = env.texture;
-      this.scene.environmentIntensity = 0.45;
+      this.scene.environmentIntensity = 0.8;
     }
   }
 
@@ -1726,7 +1726,7 @@ export class LigarWorld {
     this.lamps.push(diffuser);
     const mark = new THREE.Object3D();
     mark.position.y = -0.3;
-    mark.userData.lamp = { color: 0xffc98a, intensity, distance, decay: 1.4 };
+    mark.userData.lamp = { color: 0xffdcb4, intensity, distance, decay: 1.4 };
     g.add(mark);
     this.lampMarks.push(mark);
     g.position.set(x, y, z);
