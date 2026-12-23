@@ -1,7 +1,7 @@
 /**
  * chamber/paper.js — A sheet of chart paper as it would look photographed on the chamber's dark set: warm fibrous stock, a printed grid, sprocket
- * holes along its long edges, a curl at the end where it was torn off, held under a satin steel bar and lit by the same key lamp as the
- * molecules (`gloss.js`). What is written on it (`spectrum.js`) is flat ink. Without a browser's canvas the sheet is plain color.
+ * holes along its long edges, a curl at the end where it was torn off, held under a satin steel bar and lit from above and to the left
+ * (`gloss.js`). What is written on it (`spectrum.js`) is flat ink. Without a browser's canvas the sheet is plain color.
  */
 import { rodPaint } from './gloss.js';
 

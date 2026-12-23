@@ -68,12 +68,10 @@ No person has played the site yet.
 | A drawn bridge of one carbon keeps a corner (`scene.js` `cornered`) | It settled in line with its neighbors, so the drawing showed a direct bond: another molecule. |
 | `stack: 2` | Five rings one under another are too small on a phone. Two columns. |
 
-## The photorealistic view
+## The molecules' look
 
-At 3D On (`view3d.js`) the model is glossy plastic balls with worn patches, satin steel rods, and a gel for the charge map, on a dark paper sweep. A small studio of four soft
-boxes is blurred once into an environment map, so each highlight is the shape of a lamp, and one key light throws the model's shadow. Phones and machines without shadows keep the
-reflections and lose the shadow and the lacquer. At 3D Off (`gloss.js`) the same four lamps are worked out pixel by pixel for one ball of each element, along a rod, and over
-the gel. Skeletal drawings and graphs stay flat.
+They are drawn plainly, as in site 1. A studio-lit version was built and taken out on the owner's word (2026-12-23); it is in `archive/2026-12-23/chamber-studio/`.
+Photorealism is asked of the world, not of the molecules.
 
 The old charge map was drawn thousands of times over in every frame: `MarchingCubes` keeps its number of points in `count`, which three's WebGPU renderer (and its WebGL fallback) reads as
 a number of copies. The chamber now copies the shape into a plain mesh, and `verify:chamber` checks it. `src/learn/table/kits/mo-3d.js` still has the same fault.

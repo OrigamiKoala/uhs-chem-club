@@ -28,7 +28,7 @@ Site 4 added: `energy` (`energy.js`, one graph with a start, two barriers and tw
 barriers), `twist` (turn one single bond; its energy curve is drawn once the stage is answered), `mirror` (a molecule and its image with the mirror between),
 `loose` and `turns` (each molecule turned by itself) and `aim` (the lowest group pointed away). `fitPanel()` fits a tall panel between the HUD and the card on a phone.
 Site 5 added: `ring.js` (holds a ring of six in the chair a stage asks for and measures which places are axial), `{ become }` steps in `play` (changes a shape without touching a
-bond, for a chair flip), `place: { with, under | clear }` (lays two molecules face to face), and studio lighting for the model (`view3d.js` at 3D On, `gloss.js` for the painter at 3D Off, from the same four soft boxes). Never give a mesh a `count`
+bond, for a chair flip), `place: { with, under | clear }` (lays two molecules face to face). Never give a mesh a `count`
 (or add a `MarchingCubes` to a scene): the renderer reads it as a number of copies to draw.
 Site 6 added: `spectrum` (`spectrum.js` on the chart paper of `paper.js`: mass, infrared, carbon and hydrogen sheets and range tables in tabs; a peak is marked or a line set). A stage gives measured numbers and
 the atoms each signal comes from; `spectra.js` works out masses, isotope pairs, matching atoms and line counts from the drawing, and `spectrumFaults` fails a sheet that does not fit its molecule. `panel: 'spectrum'` stands the sheets
