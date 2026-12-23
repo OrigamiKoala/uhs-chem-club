@@ -403,6 +403,12 @@ Cards that do anything else on the bench (go in an instrument, get tested, compl
   roughness drift, anti-tile second sample, optional run streaks) and `addWorldBoxUV` (box-projected world uvs for
   stock boxes). Tallow's ground shader takes contact occlusion as distance fields (`setTallowContacts`) and a
   photographed grain (`setTallowGrain`); salt drifts at hall feet are `phys: 'ground'` and stay within 0.5 m of the wall.
+  Its packs, crust and grain were retired by the pass below.
+- **Tallow photographed (2026-12-23, `docs/plans/tallow-photoreal.md`).** Every surface, the sky and the loose props are scans. `tallow/pictures.js`
+  holds one texture object a picture, filled in `prepare()` before the world is shown (`stage.js`); phones fetch `real/small/`. `tallow/skin.js`
+  (`userData.skin`, `skinMean`) lays them by world metres: a material's `color` is only a tint, so anything that wants its colour must
+  multiply by `skinMean` (the light bake and the pixel map do). A hall's `roofLights` in `hall-plan.js` move its roof sheets, its cover openings, its sun shafts
+  and the light on its floor together. `world.eye` scales the exposure of the world's own draw (halls 1.7, pit 2.1, more on the pooled lamp tier).
 - **Lanternfall realism pass (2026-11-27, `docs/archive/2026-12-09/plans/realism-lanternfall.md`).** Second user of `texture-pack.js`
   (six packs in `public/textures/lanternfall/`, 2.8 MB, T4 only, graded by `tools/textures/prep_lanternfall.py`).
   Lanternfall calls `loadTexturePack` + `dressFromPack` itself (not `dressWorld`) so a pack can be used for its relief

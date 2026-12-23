@@ -46,7 +46,7 @@ import { api } from "../api.js";
  * at the ship's exposure washes the crust out to white paper.
  */
 const SHIP_EXPOSURE = 1.28;
-const TALLOW_EXPOSURE = 0.98;   // realism pass 2026-11-26: the ambient is less flat, so the pan needs a little more
+const TALLOW_EXPOSURE = 0.78;   // photographed salt under a photographed sky (2026-12-23): white, with its relief and the cloud still in it
 // Ligar is black stone at dusk: almost nothing bounces off it and the sun is on
 // the horizon, so it takes MORE exposure than the salt pan rather than less.
 const LIGAR_EXPOSURE = 1.26;
@@ -97,7 +97,7 @@ const ORIENTATION_RETRY_MS = 3000;
  */
 const WORLD_MODULES = {
   erebus: () => import("./world.js").then(m => m.WorldScene),
-  tallow: () => import("./tallow.js").then(m => m.TallowWorld),
+  tallow: () => import("./tallow.js").then(m => m.prepare().then(() => m.TallowWorld)),
   ligar: () => import("./ligar.js").then(m => m.LigarWorld),
   lanternfall: () => import("./lanternfall.js").then(m => m.LanternfallWorld),
   bellows: () => import("./bellows.js").then(m => m.BellowsWorld),
@@ -1935,10 +1935,15 @@ class Stage {
     setSunNoise(post, this._drawFrame);
     // What a world draws before the frame itself (Thornmere's mirror); whether TRAA is there to average a moving pattern, and the frame's step.
     scene.userData.beforeDraw?.(this.renderer, camera, post ? 1 + this._drawFrame % 32 : 0);
+    // An eye that opens under a roof (Tallow's halls): the world's exposure times its own `eye`, for this draw only.
+    const exposure = this.renderer.toneMappingExposure;
+    const eye = this.activeWorld?.scene === scene ? this.activeWorld.eye ?? 1 : 1;
+    this.renderer.toneMappingExposure = exposure * eye;
     if (!post || !this.post.render(scene, camera, this._drawFrame)) {
       setSunNoise(false, 0);
       this.renderer.render(scene, camera);
     }
+    this.renderer.toneMappingExposure = exposure;
   }
 
   render(now) {

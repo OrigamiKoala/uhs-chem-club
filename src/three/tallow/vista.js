@@ -36,8 +36,9 @@
 
 import * as THREE from 'three';
 import * as BufferGeometryUtils from 'three/examples/jsm/utils/BufferGeometryUtils.js';
-import { buildMaterial, sedimentaryRock, texSize } from '../materials/pbr-kit.js';
-import { columnGeometry, boulderGeometry, createRockMaterial } from '../erebus/rocks.js';
+import { columnGeometry, boulderGeometry } from '../erebus/rocks.js';
+import { tallowRockMaterial } from './rock.js';
+import { wearSkin, SKIN_MEAN } from './skin.js';
 import { rng, lerp, fbm2, noise2, smoothstep } from '../erebus/noise.js';
 
 /** The islands: bearing (radians from +x toward +z), distance, size. */
@@ -65,9 +66,9 @@ function island(spec, { heightAt, rockMat, t4 }) {
   const bury = 6;
   const geo = columnGeometry(spec.seed, {
     height: spec.height, radius: spec.radius, baseY: low, taper: 0.34, cap: 0.03,
-    squash: [1, 0.62], bury, segs: t4 ? 64 : 36,
-    rings: Math.round((spec.height + bury) / (t4 ? 1.4 : 2.6)),
-    gully: 0.34, ledge: 0.06, notch: 0.05, plan: 0.3, talus: 0.5, talusSpread: 0.9
+    squash: [1, 0.62], bury, segs: t4 ? 112 : 48,
+    rings: Math.round((spec.height + bury) / (t4 ? 0.9 : 2.2)),
+    gully: 0.5, ledge: 0.09, notch: 0.07, plan: 0.36, talus: 0.5, talusSpread: 0.9
   });
   const body = new THREE.Mesh(geo, rockMat);
   body.position.set(x, low, z);
@@ -636,24 +637,15 @@ function stations(path, step) {
 /* =================================================================== build */
 
 /**
- * @param {object} ctx { heightAt, t4, own, M, strata, macro, saltMap }
+ * @param {object} ctx { heightAt, t4, own, strata }
  */
 export function buildTallowVista(ctx) {
-  const { heightAt, t4, own, strata, macro } = ctx;
+  const { heightAt, t4, own, strata } = ctx;
   const group = new THREE.Group();
   group.name = 'tallow-vista';
   group.userData.phys = 'ambient';
 
-  const detail = buildMaterial(
-    sedimentaryRock({ warm: '#a39a8c', cool: '#6d6a66', seed: 41, size: texSize(512) }),
-    { repeat: 1 }
-  );
-  for (const t of detail.userData.surfaceMaps) own(t);
-  own(detail);
-  const rockMat = own(createRockMaterial(
-    { detail, sand: ctx.saltMap || detail.map, macro, strata },
-    { sandCover: 0.85, varnish: 0.7, tint: new THREE.Color('#f2eee8') }
-  ));
+  const rockMat = own(tallowRockMaterial({ strata }));
   // Rock is not a prop standing on the pan; it does not take the salt creep.
   rockMat.userData.noSalt = true;
 
@@ -666,7 +658,11 @@ export function buildTallowVista(ctx) {
   // Everything built is painted steel and concrete: one material for all of
   // it, the colour in the vertices. Not salted (the salt shader's ground only
   // covers the walk) — the crust at every foot is painted in instead.
-  const works = own(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, metalness: 0.22 }));
+  const works = own(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 0.12 }));
+  // Stained concrete's own grain over the painted tones, laid large; the tint takes the picture's mean back out.
+  wearSkin(works, 'concrete', { scale: 5, bump: 0.8, mixing: 0, drift: 0.2, streaks: 0.35 });
+  works.color.set(SKIN_MEAN.concrete);
+  works.color.setRGB(0.68 / works.color.r, 0.67 / works.color.g, 0.65 / works.color.b);
   works.userData.noSalt = true;
   const plumes = [];
 

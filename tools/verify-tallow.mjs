@@ -497,11 +497,11 @@ console.log(`Tallow — ${world.name}, ${world.place}\n`);
   };
   const t = new THREE.Texture();
   const groundMat = createTallowTerrainMaterial({
-    crust: { map: t, normalMap: t, roughnessMap: t, aoMap: t }, grit: t, macro: t, strata: t,
+    macro: t, strata: t,
     tracks: world.tracks
   });
-  // Ruts, mirror flats and mirage (colour, roughness, normal), and the air with the flats' sky reflection (fog).
-  const lostG = missing(groundMat, { 'tallow-terrain-v3': ['color', 'roughness', 'normal', 'fog'] });
+  // Ruts, brine and mirage (colour, roughness, normal), and the air with the flats' sky reflection (fog).
+  const lostG = missing(groundMat, { 'tallow-terrain-v4': ['color', 'roughness', 'normal', 'fog'] });
   check(lostG.length === 0, 'the ground shader carries all its patches',
     `the ground shader lost patches: ${lostG.join(', ')}`);
 
@@ -654,13 +654,13 @@ console.log(`Tallow — ${world.name}, ${world.place}\n`);
     let points = 0;
     built.scene.traverse(o => { if (o.isPointLight) points++; });
     check(points === built.lampPool.lights.length && points <= 2, `${built.lamps.length} lamps are lit through ${points} pooled lights`, `the scene holds ${points} point lights, not the pool's ${built.lampPool.lights.length}`);
-    // Only lamps glow: the luminaires' diffusers and, before this rebuild, the mast's obstruction lamp. The
-    // buildings add no emissive surface.
+    // Only lamps glow (the luminaires' diffusers and the mast's obstruction lamp), and the translucent sheets in the
+    // roofs, which are the sky's light coming through.
     const glow = new Set();
     built.scene.traverse(o => {
       if (!o.isMesh) return;
       for (const m of [].concat(o.material)) {
-        if (!m?.emissive || !(m.emissiveIntensity > 0) || m.emissive.getHex() === 0 || m === built.lumMats?.diffuser) continue;
+        if (!m?.emissive || !(m.emissiveIntensity > 0) || m.emissive.getHex() === 0 || m === built.lumMats?.diffuser || m === built.roofLightMat) continue;
         glow.add(m);
       }
     });
