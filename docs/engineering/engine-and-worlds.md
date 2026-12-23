@@ -24,6 +24,9 @@ stands molecules against each other, `grade.js` compares answers through the mol
 A stage can leave out what it asks about (`hide: ['hydrogens', 'pairs', 'charges', 'map']`, shown again once it is answered), take whole molecules
 as picks (`touch: ['molecule']`), stand them one above another (`stack`), print a value beside each (`tags`, `tagsAfter`), draw pi bonds as lobes
 (`lobes`) and give a molecule its own opening view (`{ smiles, folds, tilt }`).
+Site 4 added: `energy` (one graph with a start, two barriers and two products, and a flask with a thermometer whose mix is worked out from the
+barriers), `twist` (turn one single bond; its energy curve is drawn once the stage is answered), `mirror` (a molecule and its image with the mirror between),
+`loose` and `turns` (each molecule turned by itself) and `aim` (the lowest group pointed away). `fitPanel()` fits a tall panel between the HUD and the card on a phone.
 `verify:chamber` plays every stage by touch; `verify:sites` opens, saves and reopens a site through the game's own pages.
 
 **API proxy (`api/[...route].js`):** scrypt derivation, rate limits, salt cache, 60 s public cache, and
@@ -521,11 +524,15 @@ Cards that do anything else on the bench (go in an instrument, get tested, compl
   its outline at 122 m, and frees it past 205 m. Traps: a region's group is `walkThrough`, because its own walk grid is read against its
   own ground and the world's grid would take that ground for a wall; a region's lamps go into slots the pool holds from the start, since
   the light count may not change. `thornmere/atv.js` is the ATV: `fps-controls.js` hands it the keys, sticks and camera while it is ridden.
+- **The Still Pools (2026-12-23, site 4's region).** `regions/pools-plan.js` cuts five pools below the lake's level, so the one tar surface and its one mirror fill them;
+  `tar-look.js` calms that surface there (`still`). `regions/pools.js` builds the rooms, each with a left and a right that mirror each other; `regions/parts.js` holds the
+  helpers both regions share (`bentBoard`, `bentBeam`, `mirrored`, `ropeGeometry`). A plan's `TREES` are stood by the forest from the start, not with the region, because
+  `Forest.plant()` runs once. A leaning tree needs extra solids on the side it leans to.
 - **The tar works (2026-12-22, `thornmere/works/`).** One plant built round the six rooms: six yards on shoulders of the mounds (`site-plan.js` `YARDS`;
   two of them hold halls to walk into, `HALLS`), seven galleries over the ridges, and towers, tanks, a dredger, a cableway and pipe bridges out on the tar.
   `works/kit.js` is the builder: `Piece` holds a body (`g`), its small parts (`d`), what moves and its colliders, all discs. `gatherWorks` merges the
   bodies and the small parts into a north and a south half; `country.js` draws the small parts within 34 m, the beam engine within 45 m, and the whole as one
-  outline from beyond 140 m. The limit is 260 draws and 850k triangles for the swamp and 213 and 530k for a region (the owner raised the triangles for the photoreal forest). Traps: textures are laid in metres, so
+  outline from beyond 122 m. The limit is 260 draws and 850k triangles for the swamp and 213 and 530k for a region (the owner raised the triangles for the photoreal forest). Traps: textures are laid in metres, so
   a ring or a ball needs its uvs scaled (`inMetres`) and horizontal timber its grain turned (`grain.js`); a hall needs its cover box turned with it
   (`cover.js` takes a yaw); a slanted leg needs a collider along its low part or a player stands under it; the overlap check needs
   `turned: true` for parts set at an angle, or their upright boxes clash. Four photo packs are borrowed from other worlds (listed in

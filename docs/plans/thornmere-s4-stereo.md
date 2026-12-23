@@ -18,7 +18,7 @@ Brief: `docs/prompts/thornmere-site.md`. Ideas and counts: `docs/plans/thornmere
 - [x] Terms, practice problems (15 terms, 12 problems)
 - [x] Every mirror form and E/Z form checked against RDKit, from the drawings and models the chamber makes
 - [x] Whole site read twice (as a beginner, as a chemist)
-- [ ] The Still Pools: plan, build, checks, light bake
+- [x] The Still Pools: plan, build, checks, light bake
 - [ ] Live, layout, pixel map, docs, full verify, stills looked at
 
 ## What the chamber needed that it did not have

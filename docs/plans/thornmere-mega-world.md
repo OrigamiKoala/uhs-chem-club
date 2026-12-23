@@ -10,7 +10,7 @@ a small boss at the end of each and the Carapace at the end of the world. Keep t
 | 0 | Archive the old Thornmere quests and the Erebus quest; build the chamber, the site list, stations, routes, saving and checks | Done 2026-12-21 |
 | 1 | The larger map and the ATV (`docs/prompts/thornmere-map-atv.md`): first `core`, with the Channels finished as the example; the owner drives it; then the other five regions, one session each | `core` built 2026-12-22, waiting for the owner's drive (`thornmere-map.md`) |
 | 2 | Site 1, The Basics (`docs/prompts/thornmere-site.md`, `{site}` = `s1-basics`). The owner plays it before any other site starts | Built 2026-12-22, with the tar works round its rooms; waiting for the owner to play it. Stage by stage: `thornmere-s1-basics.md` |
-| 3 | Sites 2 to 7, one fresh session each, in order | Not started |
+| 3 | Sites 2 to 7, one fresh session each, in order | Site 4 and its region, the Still Pools, built 2026-12-23; no one has played or driven it. Stage by stage: `thornmere-s4-stereo.md`. Sites 2, 3 and 5 are built in sessions of their own |
 | 4 | The finale: the Carapace, and a body in the chamber for each small boss | Not started |
 
 Site 1 is live, so the star map opens Thornmere. Sites 2 to 7 join it as they are built.
@@ -237,7 +237,8 @@ site together) and never trades practice for another new idea.
 
 ### Site 4, Stereochemistry and Regioselectivity (59)
 
-17 ideas, 59 stages.
+17 ideas, 59 stages. As built it differs in places from the list below: the third turn about a single bond is ethane-1,2-diol, where a hydrogen bond beats
+crowding, in place of the chain with two chlorines. The stage list as built is in `thornmere-s4-stereo.md`.
 
 **Kinetic and Thermodynamic Control** needs one new panel, `energy`: a flat graph with one start, two barriers and two products. A
 temperature control sets how many molecules can cross each barrier, forward and back, and the student watches the mix change with time. The

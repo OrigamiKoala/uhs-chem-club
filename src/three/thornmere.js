@@ -40,7 +40,7 @@ import {
 } from './thornmere/atmosphere.js';
 import { makeThornmereField, buildGround, mapGround } from './thornmere/terrain.js';
 import { TAR_LEVEL, coverBoxes, HOST_PLAN, ROOM, hostToWorld, routeTo as swampRoute } from './thornmere/site-plan.js';
-import { BOUNDS, shoreColliders, wayTo, regionAt } from './thornmere/map-plan.js';
+import { BOUNDS, shoreColliders, wayTo, regionAt, regionOf } from './thornmere/map-plan.js';
 import { trackRuts } from './thornmere/ruts.js';
 import { Country } from './thornmere/country.js';
 import { Atv } from './thornmere/atv.js';
@@ -280,6 +280,8 @@ export class ThornmereWorld {
     M.pool.envMapIntensity = 2.0;
     M.mirror = std({ color: 0xc4c8cc, roughness: 0.06, metalness: 1.0, envMapIntensity: 0.4 });
     M.amber = std({ color: 0xd98a2b, roughness: 0.45, metalness: 0.25 });
+    // Resin cast on still tar and set (regions/pools.js): deep amber, polished by what it lay on.
+    M.pane = std({ color: 0x4c2807, roughness: 0.12, metalness: 0, envMapIntensity: 1.0, emissive: 0x1c0d02, emissiveIntensity: 0.6 });
     M.glass = std({ color: 0xd5dfe8, roughness: 0.08, metalness: 0, transparent: true, opacity: 0.32, depthWrite: false });
     M.glassDark = std({ color: 0x0f1216, roughness: 0.18, metalness: 0.2 });
     M.case = wornLook(std({ color: 0xaeb0a8, roughness: 0.5, metalness: 0.15 }), { mud: 0.35, chips: 0.12, low: 0.2 });
@@ -447,7 +449,7 @@ export class ThornmereWorld {
     const tar = buildTar(this.ctx);
     if (rich) {
       this.mirror.hide = () => [tar, ...this.unmirrored];
-      tar.material = this.own(tarMaterial({ mirror: this.mirror, skin: this.tarSkin }));
+      tar.material = this.own(tarMaterial({ mirror: this.mirror, skin: this.tarSkin, still: regionOf('s4-stereo') }));
       this.scene.userData.beforeDraw = (renderer, camera, step = 0) => { leafNoise.value = 0; this.seen(camera); this.mirror.draw(renderer, this.scene, camera); this.lookInVault(renderer, camera); leafNoise.value = step; };
     }
     this.scene.add(tar);

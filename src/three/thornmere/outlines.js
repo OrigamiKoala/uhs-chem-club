@@ -28,6 +28,7 @@ const BODIES = {
   channels(ctx, g, r, at) {
     const { M } = ctx;
     for (const h of Object.values(REGION_HOSTS)) {
+      if (h.region !== 's2-nucleophiles') continue;
       const y = landHeight(h.centre[0], h.centre[1]), x = h.centre[0] - at.x, z = h.centre[1] - at.z;
       cyl(ctx, g, 7.4, 7.6, 5.4, M.timberDark, x, y + 2.5, z, 12, no); cyl(ctx, g, 1.2, 8.0, 1.6, M.timber, x, y + 5.9, z, 12, no);
     }
@@ -43,14 +44,21 @@ const BODIES = {
     g.add(ctx.forest.stand(trees, 'grove-trees'));
     for (let i = 0; i < 14; i++) { const a = i * 2.399, d = 9 + 9 * Math.sqrt(i); if (i % 3 === 0) cyl(ctx, g, 2.4, 2.5, 0.5, M.rusted, Math.cos(a) * d, 2.4, Math.sin(a) * d, 18, no); }
   },
-  pools(ctx, g, r) {
-    const trees = [];
-    // Each pair leans the same way by the same amount, one the other's twin across still tar.
-    for (let i = 0; i < 9; i++) {
-      const a = i * 2.399 + 0.4, d = 13 + 9.6 * Math.sqrt(i), x = Math.cos(a) * d, z = Math.sin(a) * d, h = 19 + r() * 10, lean = (5.5 + r() * 4) / h, turn = r() * 6.28, c = Math.cos(a + 1.57), s = Math.sin(a + 1.57);
-      for (const q of [-1, 1]) trees.push({ kind: DEAD[i % 2], x: x + c * q * 5.4, y: TAR_LEVEL - 1, z: z + s * q * 5.4, s: h / 27, turn: turn + (q > 0 ? Math.PI : 0), tilt: [-c * q * lean, -s * q * lean] });
+  pools(ctx, g, r, at) {
+    // Its leaning pairs stand always (`TREES` of its plan); from outside, the roofs by their shapes.
+    const { M } = ctx;
+    for (const h of Object.values(REGION_HOSTS)) {
+      if (h.region !== 's4-stereo') continue;
+      const [cx, cz] = h.centre, y = Math.max(h.top, landHeight(cx, cz)), x = cx - at.x, z = cz - at.z, yaw = Math.atan2(h.face[0], h.face[1]);
+      const turned = o => { o.rotation.y = yaw; return o; };
+      if (h.structure === 'split-trunk') for (const q of [-1, 1]) cyl(ctx, g, 2.6, 4.2, 11.4, M.barkDark, x + h.face[1] * 5.2 * q, y + 5.4, z - h.face[0] * 5.2 * q, 10, no);
+      else if (h.structure === 'cruck-store') turned(cyl(ctx, g, 0.6, 11, 9.8, M.timberDark, x, y + 4.8, z, 4, no)).rotation.y += Math.PI / 4;
+      else if (h.structure === 'swing-house') { cyl(ctx, g, 6.8, 9.2, 8.6, M.timberDark, x, y + 4.2, z, 8, no); cyl(ctx, g, 0.4, 7.4, 3.2, M.barkDark, x, y + 10.3, z, 14, no); }
+      else if (h.structure === 'hull-house') { turned(box(ctx, g, 16, 3.4, 16, M.timberDark, x, y + 1.6, z, no)); turned(box(ctx, g, 13, 4.2, 17, M.timberDark, x, y + 5.4, z, no)); }
+      else if (h.structure === 'bottle-kiln') { cyl(ctx, g, 8.7, 9.4, 5.4, M.barkDark, x, y + 2.6, z, 16, no); cyl(ctx, g, 3.4, 8.7, 8, M.barkDark, x, y + 9.3, z, 16, no); cyl(ctx, g, 2.7, 3.4, 5, M.barkDark, x, y + 15.7, z, 16, no); }
+      else { cyl(ctx, g, 9, 9, 5.4, M.timberDark, x, y + 2.7, z, 12, no); cyl(ctx, g, 1.2, 10.6, 4.6, M.barkDark, x, y + 7.6, z, 12, no); }
     }
-    g.add(ctx.forest.stand(trees, 'leaning-pairs'));
+    void r;
   },
   rings(ctx, g, r) {
     const { M } = ctx;

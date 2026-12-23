@@ -64,9 +64,9 @@ function grid(out, cols, rows, at, flip = false) {
  * `top(a)`. `flare` (a number, or a function of the angle) is how far the buttresses spread. `capStart`/`capEnd` close the wall's cut ends (the door's jambs). Neighbouring pieces built with the same `seed`, `r`
  * and `top` meet without a step.
  */
-export function stumpWall({ r, thick, a0, a1, y0 = -0.3, top, seed = 1, capStart = false, capEnd = false, flare = 0.7, flareH = 1.6 }) {
+export function stumpWall({ r, thick, a0, a1, y0 = -0.3, top, seed = 1, capStart = false, capEnd = false, flare = 0.7, flareH = 1.6, fine = 0.09 }) {
   const out = { pos: [], uv: [], col: [], idx: [] };
-  const cols = Math.max(4, Math.ceil(((a1 - a0) * r) / 0.09));
+  const cols = Math.max(4, Math.ceil(((a1 - a0) * r) / fine));
   const rows = 14;
   const ro = r + thick / 2, ri = r - thick / 2;
   const flareAt = typeof flare === 'function' ? flare : () => flare;

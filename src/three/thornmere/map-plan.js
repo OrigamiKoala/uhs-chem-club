@@ -14,6 +14,7 @@
 
 import { height as swampHeight, MOUNDS, TAR_LEVEL, LAKE_BED, SHORE_ABOVE, shoreColliders as swampShore, SPAWN, HOST_PLAN, ROOM, APPROACH, routeTo as swampRoute } from './site-plan.js';
 import * as CHANNELS from './regions/channels-plan.js';
+import * as POOLS from './regions/pools-plan.js';
 
 const smooth = (a, b, t) => { const x = Math.max(0, Math.min(1, (t - a) / (b - a))); return x * x * (3 - 2 * x); };
 const lerp = (a, b, k) => a + (b - a) * k;
@@ -27,7 +28,7 @@ export const REGION_R = 62;
 export const REGIONS = Object.freeze([
   { id: 's2-nucleophiles', key: 'channels', name: 'The Channels', x: -134, z: 134, plan: CHANNELS },
   { id: 's3-groups', key: 'grove', name: 'The Tapped Grove', x: -190, z: 0, plan: null },
-  { id: 's4-stereo', key: 'pools', name: 'The Still Pools', x: -134, z: -134, plan: null },
+  { id: 's4-stereo', key: 'pools', name: 'The Still Pools', x: -134, z: -134, plan: POOLS },
   { id: 's5-rings', key: 'rings', name: 'The Root Rings', x: 0, z: -190, plan: null },
   { id: 's6-spectra', key: 'snags', name: 'The High Snags', x: 134, z: -134, plan: null },
   { id: 's7-biochem', key: 'mire', name: 'The Green Mire', x: 190, z: 0, plan: null }
@@ -42,18 +43,19 @@ export const TRACK_CLEAR = 4.0;
 export const SHOULDER = 7.2;
 
 const C = CHANNELS.TRACK.map(([u, v, y]) => [u - 134, v + 134, y]);
+const inPools = pts => pts.map(([u, v, y]) => [u - 134, v - 134, y]);
 const hub = id => { const r = regionOf(id); return [r.x, r.z, 1.2]; };
 /** Each track as its control points [x, z, height]. A branch starts on a point of the track it leaves. */
 const TRACKS_RAW = [
   ['west', [[-17, 58, 0.5], [-25, 63.5, 0.5], [-31, 73, 0.6], [-42, 81, 0.9], [-55, 77, 0.8], [-65, 62, 0.6], [-70, 40, 0.9], [-72, 15, 0.7], [-73, -4, 0.9], [-74, -24, 0.7], [-75, -44, 0.9], [-73, -68, 0.7], [-62, -90, 1.0], [-44, -106, 0.8], [-22, -120, 0.7], [-6, -133, 0.9], [0, -160, 1.1], hub('s5-rings')]],
   ['to-channels', [[-42, 81, 0.9], [-57, 91, 1.0], [-71, 98, 1.2], ...C]],
   ['to-grove', [[-73, -4, 0.9], [-92, -7, 0.8], [-112, -3, 0.7], [-130, 0, 0.9], [-160, 1, 1.1], hub('s3-groups')]],
-  ['to-pools', [[-75, -44, 0.9], [-87, -58, 0.8], [-97, -73, 0.7], [-106, -86, 0.9], [-121, -110, 1.1], hub('s4-stereo')]],
+  ['to-pools', [[-75, -44, 0.9], [-87, -58, 0.8], [-97, -73, 0.7], ...inPools(POOLS.TRACK_IN)]],
   ['east', [[-17, 58, 0.5], [-7, 53.5, 0.5], [7, 51.5, 0.5], [22, 53, 0.5], [36, 58, 0.8], [50, 59, 0.9], [63, 51, 0.7], [73, 36, 0.8], [78, 18, 0.7], [79, 8, 0.9], [81, -8, 0.8], [84, -30, 0.7], [88, -54, 0.9], [94, -74, 0.8], [101, -87, 0.9], [118, -112, 1.1], hub('s6-spectra')]],
   ['to-mire', [[79, 8, 0.9], [95, 3, 0.8], [112, 0, 0.7], [130, 0, 0.9], [160, 1, 1.1], hub('s7-biochem')]],
   ['ring-2-3', [C[C.length - 1], [-164, 67, 0.9], [-170, 53, 0.9], [-180, 26, 1.1], hub('s3-groups')]],
-  ['ring-3-4', [hub('s3-groups'), [-180, -26, 1.1], [-169, -53, 0.9], [-162, -67, 0.8], [-156, -81, 0.9], [-145, -107, 1.1], hub('s4-stereo')]],
-  ['ring-4-5', [hub('s4-stereo'), [-107, -145, 1.1], [-81, -156, 0.9], [-67, -163, 0.8], [-53, -168, 0.9], [-26, -180, 1.1], hub('s5-rings')]],
+  ['ring-3-4', [hub('s3-groups'), [-180, -26, 1.1], [-169, -53, 0.9], [-162, -67, 0.8], ...inPools(POOLS.RING_IN)]],
+  ['ring-4-5', [...inPools(POOLS.RING_OUT), [-67, -163, 0.8], [-53, -168, 0.9], [-26, -180, 1.1], hub('s5-rings')]],
   ['ring-5-6', [hub('s5-rings'), [26, -180, 1.1], [53, -168, 0.9], [67, -163, 0.8], [81, -156, 0.9], [107, -145, 1.1], hub('s6-spectra')]],
   ['ring-6-7', [hub('s6-spectra'), [145, -107, 1.1], [156, -81, 0.9], [162, -67, 0.8], [169, -53, 0.9], [180, -26, 1.1], hub('s7-biochem')]]
 ];
@@ -263,7 +265,9 @@ export const FINGER_POSTS = Object.freeze([
 /** Everything solid beside the tracks, as discs: lamp posts, gate posts and the logs that close a gate's sides. */
 export const TRACK_SOLIDS = Object.freeze([
   ...TRACK_POSTS.map(p => ({ x: p.x, z: p.z, radius: 0.3 })),
-  ...GATES.flatMap(g => [-1, 1].flatMap(s => [GATE_POST, 5.2, 5.9, 6.6].map(o => ({ x: g.x - g.out[1] * o * s, z: g.z + g.out[0] * o * s, radius: 0.36 }))))
+  ...GATES.flatMap(g => [-1, 1].flatMap(s => [GATE_POST, 5.2, 5.9, 6.6].map(o => ({ x: g.x - g.out[1] * o * s, z: g.z + g.out[0] * o * s, radius: 0.36 })))),
+  // Behind each post hang the pole's bracket and the barrel that balances it.
+  ...GATES.flatMap(g => [-1, 1].map(s => ({ x: g.x - g.out[1] * 4.85 * s - g.out[0] * 0.75, z: g.z + g.out[0] * 4.85 * s - g.out[1] * 0.75, radius: 0.5 })))
 ]);
 
 /* ------------------------------------------------------------------ where a body may not be */

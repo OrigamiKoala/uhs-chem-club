@@ -536,6 +536,210 @@
         "z": 143,
         "r": 10
       }
+    },
+    {
+      "id": "s4-1",
+      "questId": "s4-stereo@1",
+      "stage": 1,
+      "pos": [
+        -130.1,
+        0,
+        -90.01
+      ],
+      "approachPos": [
+        -129.62,
+        1.6,
+        -94.58
+      ],
+      "exitPos": [
+        -129.62,
+        1.6,
+        -94.58
+      ],
+      "exitLookAt": [
+        -128.37,
+        1.6,
+        -106.51
+      ],
+      "label": "Station 1 - Mirror Images",
+      "structure": "split-trunk",
+      "region": "s4-stereo",
+      "built": true,
+      "flat": {
+        "x": -130,
+        "z": -91,
+        "r": 10
+      }
+    },
+    {
+      "id": "s4-2",
+      "questId": "s4-stereo@2",
+      "stage": 2,
+      "pos": [
+        -165.98,
+        0,
+        -107.19
+      ],
+      "approachPos": [
+        -161.46,
+        1.6,
+        -106.33
+      ],
+      "exitPos": [
+        -161.46,
+        1.6,
+        -106.33
+      ],
+      "exitLookAt": [
+        -149.68,
+        1.6,
+        -104.08
+      ],
+      "label": "Station 2 - Several Centers",
+      "structure": "cruck-store",
+      "region": "s4-stereo",
+      "built": true,
+      "flat": {
+        "x": -165,
+        "z": -107,
+        "r": 10
+      }
+    },
+    {
+      "id": "s4-3",
+      "questId": "s4-stereo@3",
+      "stage": 3,
+      "pos": [
+        -96.63,
+        0,
+        -109.5
+      ],
+      "approachPos": [
+        -100.63,
+        1.6,
+        -111.78
+      ],
+      "exitPos": [
+        -100.63,
+        1.6,
+        -111.78
+      ],
+      "exitLookAt": [
+        -111.05,
+        1.6,
+        -117.72
+      ],
+      "label": "Station 3 - Rotation",
+      "structure": "swing-house",
+      "region": "s4-stereo",
+      "built": true,
+      "flat": {
+        "x": -97.5,
+        "z": -110,
+        "r": 10
+      }
+    },
+    {
+      "id": "s4-4",
+      "questId": "s4-stereo@4",
+      "stage": 4,
+      "pos": [
+        -109.58,
+        0,
+        -172.91
+      ],
+      "approachPos": [
+        -111.53,
+        1.6,
+        -168.74
+      ],
+      "exitPos": [
+        -111.53,
+        1.6,
+        -168.74
+      ],
+      "exitLookAt": [
+        -116.62,
+        1.6,
+        -157.87
+      ],
+      "label": "Station 4 - Which End",
+      "structure": "hull-house",
+      "region": "s4-stereo",
+      "built": true,
+      "flat": {
+        "x": -110,
+        "z": -172,
+        "r": 10
+      }
+    },
+    {
+      "id": "s4-5",
+      "questId": "s4-stereo@5",
+      "stage": 5,
+      "pos": [
+        -149.53,
+        0,
+        -177.35
+      ],
+      "approachPos": [
+        -147.1,
+        1.6,
+        -173.44
+      ],
+      "exitPos": [
+        -147.1,
+        1.6,
+        -173.44
+      ],
+      "exitLookAt": [
+        -140.77,
+        1.6,
+        -163.25
+      ],
+      "label": "Station 5 - Two Products",
+      "structure": "bottle-kiln",
+      "region": "s4-stereo",
+      "built": true,
+      "flat": {
+        "x": -149,
+        "z": -176.5,
+        "r": 10
+      }
+    },
+    {
+      "id": "s4-6",
+      "questId": "s4-stereo@6",
+      "stage": 6,
+      "pos": [
+        -179.97,
+        0,
+        -146.23
+      ],
+      "approachPos": [
+        -175.5,
+        1.6,
+        -145.17
+      ],
+      "exitPos": [
+        -175.5,
+        1.6,
+        -145.17
+      ],
+      "exitLookAt": [
+        -163.82,
+        1.6,
+        -142.4
+      ],
+      "label": "Station 6 - Which Face",
+      "structure": "pile-house",
+      "region": "s4-stereo",
+      "built": true,
+      "flat": {
+        "x": -179,
+        "z": -146,
+        "r": 10
+      }
     }
   ],
   "landmarks": [

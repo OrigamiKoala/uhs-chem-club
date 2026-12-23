@@ -23,6 +23,7 @@ import { barrel } from '../trackside.js';
 import { trunkGeometry, rootGeometry, furrowCylinder } from '../trunk.js';
 import { rng, noise3 } from '../../ember/kit.js';
 import { mergeStatic } from '../../materials/pbr-kit.js';
+import { mesh, log, wall, fanRoof, segD } from './parts.js';
 
 const { cyl, box, tree, limb, between } = shapes;
 const R0 = regionOf('s2-nucleophiles');
@@ -31,17 +32,6 @@ const land = (u, v) => landHeight(R0.x + u, R0.z + v);
 const feet = (u, v) => groundHeight(R0.x + u, R0.z + v);
 const lerp = (a, b, k) => a + (b - a) * k;
 const smooth = (a, b, t) => { const x = Math.max(0, Math.min(1, (t - a) / (b - a))); return x * x * (3 - 2 * x); };
-
-/** A geometry from plain lists; normals worked out. */
-function mesh(pos, uv, idx, col = null) {
-  const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
-  if (col) g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
-  g.setIndex(idx);
-  g.computeVertexNormals();
-  return g;
-}
 
 /* ------------------------------------------------------------------ the streams */
 
@@ -237,36 +227,6 @@ function* buildBridge(ctx, b) {
 }
 
 /* ------------------------------------------------------------------ the rooms */
-
-/** A round log between two points of a room, bark on, cut ends showing. */
-const log = (k, g, a, b, r, mat, seed, cols = 12, rows = 8) => {
-  const va = new THREE.Vector3(...a), vb = new THREE.Vector3(...b);
-  const m = k.add(g, trunkGeometry(r * 0.92, r, va.distanceTo(vb), { seed, flare: 0, cols, rows, depth: 0.05, bottom: true }), mat, [0, 0, 0]);
-  m.position.copy(va).add(vb).multiplyScalar(0.5);
-  m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), vb.sub(va).normalize());
-  return m;
-};
-/** Colliders along a straight wall from `a` to `b` in the room's plan. */
-const wall = (h, [ax, az], [bx, bz], r = 0.45) => { const L = Math.hypot(bx - ax, bz - az), n = Math.max(1, Math.ceil(L / (r * 1.3))); for (let i = 0; i <= n; i++) h.colliders.push({ lx: ax + (bx - ax) * i / n, lz: az + (bz - az) * i / n, r }); };
-
-/**
- * A roof of `n` boards fanned round the room's middle: from radius `r0` at height `y0` down to `r1` at `y1`, each board a slab `t` thick, its
- * edges lapped over the next.
- */
-function fanRoof(k, g, { n, r0, r1, y0, y1, t = 0.12, mats, turn = 0 }) {
-  for (let i = 0; i < n; i++) {
-    const a = turn + (i / n) * Math.PI * 2, da = Math.PI / n * 1.04, lift = (i % 2) * 0.05;
-    const pos = [], uv = [], idx = [];
-    const P = (r, s, y) => { const q = a + s * da; const f = Math.cos(da); return [Math.sin(q) * r / f, y + lift, CZ + Math.cos(q) * r / f]; };
-    const top = [P(r0, -1, y0), P(r0, 1, y0), P(r1, 1, y1), P(r1, -1, y1)];
-    const bot = top.map(([x, y, z]) => [x, y - t, z]);
-    const L = Math.hypot(r1 - r0, y1 - y0);
-    const quad = (q, w, h) => { const b = pos.length / 3; for (const p of q) pos.push(...p); uv.push(0, 0, w, 0, w, h, 0, h); idx.push(b, b + 2, b + 1, b, b + 3, b + 2); };
-    quad(top, 2 * r1 * da, L); quad([bot[1], bot[0], bot[3], bot[2]], 2 * r1 * da, L);
-    quad([top[1], bot[1], bot[2], top[2]], t, L); quad([bot[0], top[0], top[3], bot[3]], t, L); quad([top[2], bot[2], bot[3], top[3]].map((p, j, q) => q[(j + 1) % 4]), t, 2 * r1 * da); quad([top[0], bot[0], bot[1], top[1]], t, 1);
-    k.add(g, mesh(pos, uv, idx), mats[i % mats.length], [0, 0, 0]);
-  }
-}
 
 /** The mill's gear in the wheelhouse's own frame: the angle round the room from the door, and how far out. */
 const MILL_GEAR = (() => {
@@ -550,7 +510,6 @@ function* buildMill(ctx, gearAt) {
 
 /* ------------------------------------------------------------------ what stands on the banks */
 
-const segD = (u, v, a, b) => { const du = b[0] - a[0], dv = b[1] - a[1], t = Math.max(0, Math.min(1, ((u - a[0]) * du + (v - a[1]) * dv) / (du * du + dv * dv || 1))); return Math.hypot(u - a[0] - du * t, v - a[1] - dv * t); };
 /** How much clear ground lies round (u, v): the least distance to a track, a walk, a room, a stream, a bridge, the rim or anything placed. */
 function roomAt(u, v, taken, high = 0) {
   let c = rimAt(u, v) - Math.hypot(u, v) - 6;

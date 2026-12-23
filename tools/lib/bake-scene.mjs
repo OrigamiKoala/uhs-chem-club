@@ -25,7 +25,8 @@ export const BAKE_WORLDS = {
   thornmere: ['../../src/three/thornmere.js', 'ThornmereWorld'],
   cinderhalo: ['../../src/three/cinderhalo.js', 'CinderHaloWorld'],
   // A region of Thornmere, laid as the game lays it and baked over its own square: one entry for each that is built.
-  'thornmere-channels': ['../../src/three/thornmere.js', 'ThornmereWorld', 's2-nucleophiles']
+  'thornmere-channels': ['../../src/three/thornmere.js', 'ThornmereWorld', 's2-nucleophiles'],
+  'thornmere-pools': ['../../src/three/thornmere.js', 'ThornmereWorld', 's4-stereo']
 };
 
 /** Bump when the bake's method or the manifest's meaning changes, so old bakes are reported stale. */

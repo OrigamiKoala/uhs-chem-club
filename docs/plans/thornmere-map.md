@@ -9,7 +9,7 @@ This file is the working record of phase 1. A session that is cut off resumes fr
 | --- | --- | --- |
 | `core` | Larger ground, tracks, gates, ATV, building regions as the player nears them, pixel map, and the Channels finished | Built 2026-12-22. The owner drives it before the next region starts |
 | `s3-groups` | The Tapped Grove | Not started |
-| `s4-stereo` | The Still Pools | Not started |
+| `s4-stereo` | The Still Pools | Built 2026-12-23. The owner has not driven it. Seen in stills on WebGL 2 only: the tar's reflections on a desktop WebGPU machine have not been looked at |
 | `s5-rings` | The Root Rings | Not started |
 | `s6-spectra` | The High Snags | Not started |
 | `s7-biochem` | The Green Mire | Not started |

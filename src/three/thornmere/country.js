@@ -18,14 +18,15 @@
 import * as THREE from 'three';
 import { mergeStatic, enableAO } from '../materials/pbr-kit.js';
 import { buildWalkGrid } from '../walk-grid.js';
-import { REGIONS, GATES, TRACK_SOLIDS, REGION_HOSTS, atGate, offGround, groundHeight, regionOf } from './map-plan.js';
-import { ROOM } from './site-plan.js';
+import { REGIONS, GATES, TRACK_SOLIDS, REGION_HOSTS, atGate, offGround, groundHeight, landHeight, regionOf } from './map-plan.js';
+import { ROOM, TAR_LEVEL } from './site-plan.js';
 import { groundSteps, buildGround, finishNow } from './terrain.js';
 import { buildTrackside, signMaterial } from './trackside.js';
 import { LAMPS_UP } from './atmosphere.js';
 import { buildOutline, buildSwampOutlines, buildWorksOutline } from './outlines.js';
 import { Shop, mergeSteps } from './region-kit.js';
 import { buildChannels } from './regions/channels.js';
+import { buildPools } from './regions/pools.js';
 import { DETAIL_FAR, ENGINE_FAR } from './works/index.js';
 
 export const NEAR = 150;
@@ -41,14 +42,14 @@ const AT = new THREE.Vector3();
 /** Where a lamp waits that no region uses: far below the map, each on its own. */
 const putAway = i => new THREE.Vector3(i * 40, -900, 0);
 const NEAR_CASE = 34;
-const FAR_SWAMP = 140;
+const FAR_SWAMP = 122;
 /** A room of the swamp, and a whole region in the haze. */
 const FAR_ROOM = 80;
 const FAR_HAZE = 330;
 /** Lamps held ready for a region, so the number of lights in the scene never changes. */
 const LAMP_SLOTS = 30;
 
-const BUILDERS = { channels: buildChannels };
+const BUILDERS = { channels: buildChannels, pools: buildPools };
 
 /** Discs in a grid, so asking about a point looks at the few near it. */
 class Discs {
@@ -112,6 +113,8 @@ export class Country {
       mergeStatic(body, { keep: ['color'] });
       far.add(ground, body);
       world.scene.add(far);
+      // A region's own trees belong to the forest, which draws near and far ones itself: they stand always.
+      if (region.plan.TREES) world.scene.add(world.forest.stand(region.plan.TREES.map(t => ({ ...t, x: region.x + t.u, z: region.z + t.v, y: Math.max(landHeight(region.x + t.u, region.z + t.v), TAR_LEVEL) - 0.7 })), `trees-${region.key}`));
       this.regions.set(region.id, { region, far, farGround: ground, farBody: body, near: null, steps: null, shop: null, grid: null, solids: null, hosts: [], ready: false });
     }
     if (world.vista) for (const o of [...world.vista.children]) if (o.isMesh && !o.userData.noMerge) always.add(o);
