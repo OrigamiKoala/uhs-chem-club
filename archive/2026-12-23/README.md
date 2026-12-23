@@ -8,3 +8,6 @@
 - `tallow-procedural/`: Tallow as it was before its scanned surfaces (`docs/plans/tallow-photoreal.md`). `surfaces.js`, `terrain.js`, `atmosphere.js`,
   `plant.js` and `tallow.js` hold the retired parts: `saltCrust`, `saltGrain`, the painted sky and its gradient, `castConcrete`, `plantKitMaterials`,
   `platedMetal` and the 1K packs in `textures/`. They are kept to read; their imports are not kept working.
+- `bellows-procedural/`: Bellows as it was before its scanned surfaces and rendered cloud (`docs/plans/bellows-photoreal.md`): `bellows.js` and its
+  `atmosphere.js` (the painted sky, the shader cloud sea), `decks.js`, `plant.js` (the polygon cloud heads, the painted landing pad), `vista.js`,
+  `stations.js`, `effects.js` (spindrift) and the six 1K packs with their script in `textures/`. Kept to read; their imports are not kept working.

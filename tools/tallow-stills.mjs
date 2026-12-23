@@ -16,13 +16,23 @@ import { createServer } from 'vite';
 import base from '../vite.config.js';
 const { chromium } = createRequire(import.meta.url)('playwright');
 
-export const VIEWS = {
+const TALLOW = {
   spawn: [0, 44, 1.7, 0, 0, 1.6], hall: [8, 24, 1.7, 30, -10, 3], evap: [-10, -14, 1.7, -16, -40, 4],
   in1: [23.5, 5.5, 1.7, 17, 4, 1.4], in2: [-2, -36.5, 1.7, -4, -43, '-4.2'], in3: [38, -12.5, 1.7, 36, -18, 1.4], in4: [33, -46.5, 1.7, 31, -52, 1.4],
   in5: [-7, 14.5, 1.7, -8.69, 9, 1.4], in6: [-18.5, 14.5, 1.7, -20.09, 9, 1.4],
   row: [-28, -20, 1.7, 32, -36, 3], tower: [-10, -52, 1.7, -28, -66, 8], pad: [30, 58, 1.7, 42, 50, 1], belt: [2, 22, 1.7, 6, 4, 4],
   horizon: [-30, 46, 1.7, -160, 160, 8], ground: [4, 40, 1.7, 4.5, 36.5, 0], hauler: [40, 20, 1.7, 20, 40, 2]
 };
+const BELLOWS = {
+  spawn: [-2, 60, 1.6, 0, 20, 4], deck: [2, 64, 1.6, 3, 56, 0], apron: [6, 34, 1.7, 0, -10, 9], stage: [16, 90, 1.7, -20, 40, 4], pad: [-14, 88, 1.7, 6, 76, 0],
+  west: [-20, 30, 1.7, -75, 25, 16], sphere: [-56, 38, 1.7, -75, 25, 18], tower: [16, -30, 1.7, 0, -10, 8], holder: [-8, -46, 1.7, -34, -55, 4],
+  moor: [46, 10, 1.7, 67, 25, 16], cold: [46, -34, 1.7, 57, -63, 26], cradle: [-46, 80, 1.7, -67, 69, 3], rail: [12, 38, 1.7, 40, 60, -8], sea: [23, 92, 1.7, 80, 160, -20],
+  over: [60, 120, '@60', -10, 0, 0], under: [-52, 86, '@-22', 0, 60, -4], sun: [22, 70, 1.7, -60, 48, 20], up: [-8, 36, 1.7, 0, -10, 22],
+  in1: [-69.2, 27.6, 1.7, -78.4, 24.4, 9.6], in2: [5.6, -15, 1.7, -3.4, -17.6, -2.4], in3: [-28.4, -53, 1.7, -37.4, -55.6, -6.4],
+  in4: [60, 27.4, 1.7, 72.4, 24.6, 5.8], in5: [-64.6, 74.6, 1.7, -67.4, 65.6, -3.2], in6: [59.4, -57.6, 1.7, 56.4, -66.4, 13.8]
+};
+const WORLD = process.env.STILLS_WORLD || 'tallow', UNIT = { tallow: 'unit01', bellows: 'unit04' }[WORLD];
+export const VIEWS = { tallow: TALLOW, bellows: BELLOWS }[WORLD];
 const args = process.argv.slice(2);
 const flag = (k, d) => { const a = args.find(s => s === `--${k}` || s.startsWith(`--${k}=`)); return a ? (a.includes('=') ? a.slice(a.indexOf('=') + 1) : true) : d; };
 const [out, ...names] = args.filter(a => !a.startsWith('--'));
@@ -61,14 +71,14 @@ try {
     Object.defineProperty(GPUAdapter.prototype, 'isFallbackAdapter', { get: () => false });
   }, { soft, webgl });
   await page.goto(`http://localhost:${port}/`); await page.waitForTimeout(1500);
-  await page.evaluate(async () => {
+  await page.evaluate(async UNIT => {
     const { session } = await import('/src/session.js'); const { WORLDS } = await import('/src/learn/curriculum.js');
     session.startGuest(); session.player = { ...(session.player || {}), team_id: 'T1', player_id: 'guest' }; session.setFlag?.('story_onboarding_completed', true); session.learn = session.learn || {};
     for (const w of WORLDS) { for (const q of w.quests || []) session.learn[`${w.id}/${q.id}`] = { stages: [0], completedAt: Date.now() }; session.setFlag?.(`intro_${w.id}`, true); }
     session.saveLearn?.(); session.saveSession?.(); (await import('/src/three/tier.js')).tierManager.choose3D(true); window.__skipVoyage = true;
-    window.location.hash = '#/learn/unit01';
-  });
-  const find = "Object.values(window.__avalonStage || {}).find(v => v?.scene?.name === 'tallow')";
+    window.location.hash = `#/learn/${UNIT}`;
+  }, UNIT);
+  const find = `Object.values(window.__avalonStage || {}).find(v => v?.scene?.name === '${WORLD}')`;
   const within = (p, ms) => Promise.race([p, lost, new Promise(r => setTimeout(() => r('late'), ms))]);
   const came = await within(page.waitForFunction(`!!(${find})`, null, { timeout: 90000 }), 90000);
   if (came === 'lost' || came === 'late') { at(`no world: ${came}`); await done(1); }
@@ -78,7 +88,7 @@ try {
   at('loaded');
   await page.addStyleTag({ content: 'body > *:not(canvas):not(:has(canvas)) { visibility: hidden !important; }' }).catch(() => {});
   for (const [name, [x, z, h, tx, tz, ty]] of views) {
-    const info = await page.evaluate(async ({ x, z, h, tx, tz, ty, find, frames, quick, W, H }) => {
+    const info = await page.evaluate(async ({ x, z, h, tx, tz, ty, find, frames, quick, W, H, world }) => {
       const S = window.__avalonStage; const w = (0, eval)(find); const c = S.controls || Object.values(S).find(v => v?.basePosition);
       const y = typeof h === 'string' ? Number(h.slice(1)) : w.getTerrainHeight(x, z) + h; const cam = S.camera, t = performance.now();
       if (c) { c.enabled = false; c.update = () => {}; }
@@ -90,7 +100,7 @@ try {
       if (quick) {
         // Software drawing: the loop is stopped and the frames are drawn by hand, whole (a shader not built yet is waited for), and the
         // picture is read in the same breath as the draw, before the browser takes the canvas away.
-        S.renderer.toneMappingExposure = S.exposureFor('tallow');
+        S.renderer.toneMappingExposure = S.exposureFor(world);
         for (let i = 0; i < frames; i++) { (S.renderer._nodes || S.renderer.nodes).nodeFrame.update(); S._drawFrame++; w.update(0.016, cam.position); cam.updateMatrixWorld(true); S.draw(w.scene, cam); note(); }
         const k = document.createElement('canvas'); k.width = W; k.height = H; k.getContext('2d').drawImage(S.renderer.domElement, 0, 0, W, H);
         r.jpg = k.toDataURL('image/jpeg', 0.92); r.s = (performance.now() - t) / 1000; return r;
@@ -101,7 +111,7 @@ try {
       if (calm < frames) console.warn('shaders still building');
       for (let i = 0; i < 3; i++) { await new Promise(requestAnimationFrame); note(); }
       return r;
-    }, { x, z, h, tx, tz, ty, find, frames: Number(flag('frames', soft ? 2 : 24)), quick: soft, W, H });
+    }, { x, z, h, tx, tz, ty, find, frames: Number(flag('frames', soft ? 2 : 24)), quick: soft, W, H, world: WORLD });
     if (flag('eval')) console.log(name, JSON.stringify(await page.evaluate(({ e, find }) => new Function('w', 'S', `return ${e}`)((0, eval)(find), window.__avalonStage), { e: flag('eval'), find }).catch(e => String(e.message).slice(0, 300))));
     if (flag('pick')) console.log(await page.evaluate(async ({ pts, find }) => {
       const THREE = await import('/node_modules/.vite/deps/three.js').catch(() => null) || await import('three'); const w = (0, eval)(find), cam = window.__avalonStage.camera, o2 = [];

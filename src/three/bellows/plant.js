@@ -1,286 +1,186 @@
 /**
- * bellows/plant.js — The working machines that stand in the open and the pieces kept from the first Bellows.
+ * bellows/plant.js — The Compressor on top of its plinth: a landmark here, and the boss the player fights on the apron in front of it.
  *
- * The Compressor on top of its plinth (a landmark here and the boss the player fights on the apron in
- * front of it), the pad the Avalon lands on, and the cumulus heads standing out of the cloud sea. Lifted
- * from the old `props.js` (archived in `archive/2026-11-18/site-bellows/`) unchanged.
+ * It is the same machine the boss engine draws (`engine/boss-compressor.js`): a sole plate, a tapering cast block with a cylinder on each
+ * diagonal, a housing and a crown over it with the piston rod standing out of the top, a flywheel on the face the player lands in front of,
+ * and an exhaust stack. Here it is built as such a machine is: castings bolted flange to flange, valve chests and jacket water on the
+ * cylinders, a suction ring and a delivery ring feeding all four, a railed walk round the block to reach them by.
  *
- * ONLY LAMPS ARE LIT. A moving part (the Compressor's rod and flywheel) is tagged `userData.mover` and held
- * out of the bake; with the cloud and the plumes it is all that moves.
+ * ONLY LAMPS ARE LIT. A moving part (the rod and the flywheel) is tagged `userData.mover` and held out of the bake.
  */
 
 import * as THREE from 'three';
-import { mergeGeometries, mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { PAD_R } from './works-plan.js';
+import { bucketer, flush, turned, geometry } from './parts.js';
 
-function rng(seed) {
-  let a = seed >>> 0;
-  return function () {
-    a |= 0; a = (a + 0x6D2B79F5) | 0;
-    let t = Math.imul(a ^ (a >>> 15), 1 | a);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
+const TAU = Math.PI * 2;
 
-const AX = new THREE.Vector3(0, 1, 0);
-
-/** A mesh with its geometry owned, positioned, shadowed at T4. */
-function part(ctx, geo, mat, x = 0, y = 0, z = 0, { cast = false } = {}) {
-  const m = new THREE.Mesh(ctx.own(geo), mat);
-  m.position.set(x, y, z);
-  if (cast) m.castShadow = m.receiveShadow = ctx.t4;
-  return m;
-}
-
-/** Add a mesh to a group, turned, and hand the MESH back (Object3D.add returns the parent). */
-function put(group, mesh, rx = 0, ry = 0, rz = 0) {
-  mesh.rotation.set(rx, ry, rz);
-  group.add(mesh);
-  return mesh;
-}
-
-/** A cylinder laid between two points. */
-function between(ctx, a, b, radius, mat) {
-  const from = new THREE.Vector3(...a); const to = new THREE.Vector3(...b);
-  const len = from.distanceTo(to);
-  const m = new THREE.Mesh(ctx.own(new THREE.CylinderGeometry(radius, radius, len, 6)), mat);
-  m.position.copy(from).lerp(to, 0.5);
-  m.quaternion.setFromUnitVectors(AX, to.clone().sub(from).normalize());
-  return m;
-}
-
-/* ------------------------------------------------------------ the Compressor */
-
-/**
- * Lay a round body's uvs in metres (`tile` m per repeat, a whole number of repeats round it, so the seam meets),
- * so a plate texture is the same size on the Compressor as on the decks rather than stretched round 44 m.
- * `v` follows height. Works for CylinderGeometry and LatheGeometry (both run u 0..1 round the axis).
- */
-function metricRoundUV(geo, r, tile = 3) {
-  const k = Math.max(1, Math.round((2 * Math.PI * r) / tile));
-  const uv = geo.attributes.uv, p = geo.attributes.position;
-  for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * k, p.getY(i) / tile);
-  uv.needsUpdate = true;
-  return geo;
-}
-
-/**
- * A turned body from a profile of `[r, y]` points (bottom to top). Each step of the profile is its own band, so a
- * flange's face, its edge and the body above it keep crisp corners instead of one smoothed bulge.
- */
-function turned(profile, seg) {
-  const bands = [];
-  for (let i = 0; i < profile.length - 1; i++) {
-    const [a, b] = [profile[i], profile[i + 1]];
-    bands.push(new THREE.LatheGeometry([new THREE.Vector2(a[0], a[1]), new THREE.Vector2(b[0], b[1])], seg));
+/** One of the flywheel's six arms: an oval casting, thick at the hub, waisted, thick again at the rim. */
+function arm(r0, r1, w) {
+  const seg = 14, n = 12, pos = [], idx = [], uv = [];
+  for (let i = 0; i <= n; i++) {
+    const t = i / n, r = r0 + (r1 - r0) * t, k = w * (1 - 0.42 * Math.sin(Math.PI * (0.15 + 0.7 * t)) + 0.5 * Math.max(0, t - 0.86) / 0.14 + 0.35 * Math.max(0, 0.12 - t) / 0.12);
+    for (let j = 0; j <= seg; j++) { const a = j / seg * TAU; pos.push(Math.cos(a) * k, r, Math.sin(a) * k * 0.55); uv.push(j / seg, r); }
   }
-  const g = mergeGeometries(bands, false);
-  for (const b of bands) b.dispose();
+  for (let i = 0; i < n; i++) for (let j = 0; j < seg; j++) { const a = i * (seg + 1) + j, b = a + seg + 1; idx.push(a, b, a + 1, a + 1, b, b + 1); }
+  const g = geometry(pos, new Array(pos.length).fill(0), uv, idx);
+  g.computeVertexNormals();
   return g;
 }
 
-/**
- * The machine at the middle of the deck: a plinth, a ribbed block, four cylinder
- * heads, a housing with a crown, a piston rod that strokes, a flywheel that turns
- * and an exhaust stack. It is a landmark here and a boss in `boss-compressor.js`;
- * what stands on the deck is the same machine the player will face in the well.
- * Footprint 12 m.
- */
 export function buildCompressorTower(ctx) {
   const g = new THREE.Group();
   g.userData.vents = [];
+  const B = bucketer();
+  const on = (r, a, y) => [Math.sin(a) * r, y, Math.cos(a) * r];
 
-  // The octagon's turn is baked into its vertices, so its box is the plinth's own and not the loose box of a turned one.
-  const plinthGeo = new THREE.CylinderGeometry(11.4, 11.8, 1.1, 8);
-  plinthGeo.rotateY(Math.PI / 8);
-  const plinth = part(ctx, plinthGeo, ctx.M.darkSteel, 0, 0.55, 0, { cast: true });
-  g.add(plinth);
-  // The block: a cast foot flange, the plated body tapering up, a cornice band at its head, a flat top.
-  const blockGeo = metricRoundUV(turned([
-    [0.01, -7], [7.85, -7], [7.85, -6.62], [7.6, -6.5], [7.0, 6.45], [7.28, 6.55], [7.28, 7], [0.01, 7]
-  ], 40), 7.3);
-  const block = part(ctx, blockGeo, ctx.M.steel, 0, 8.1, 0, { cast: true });
-  g.add(block);
-  for (const y of [3.5, 7.5, 11.5, 15.0]) {
-    put(g, part(ctx, new THREE.TorusGeometry(7.3, 0.28, 6, 36), ctx.M.darkSteel, 0, y + 1.1, 0), Math.PI / 2, 0, 0);
+  // The sole plate: grouted concrete, a machined steel plate on it, holding-down bolts round the block's foot.
+  B.geo('concrete', new THREE.CylinderGeometry(11.4, 11.6, 0.85, 8).toNonIndexed().rotateY(Math.PI / 8).translate(0, 0.425, 0));
+  B.geo('concrete', new THREE.CylinderGeometry(11.28, 11.4, 0.12, 8).toNonIndexed().rotateY(Math.PI / 8).translate(0, 0.91, 0));
+  B.turn('darkSteel', [[0.001, 0.97], [8.7, 0.97], [8.7, 1.1], [0.001, 1.1]], 0, 0, 0, { seg: 64 });
+  for (let k = 0; k < 28; k++) { const [x, , z] = on(8.25, k / 28 * TAU, 0); B.cyl('bolt', 0.09, 0.09, 0.16, 6, x, 1.2, z); B.cyl('bolt', 0.05, 0.05, 0.4, 8, x, 1.3, z); }
+
+  // The block: a bolted foot, a tapering casting ribbed up its face between bands, a cornice at its head.
+  const taper = y => 7.55 - (y - 1.6) * 0.045;
+  B.turn('machine', [[7.95, 1.1], [7.95, 1.42], [7.62, 1.52], [taper(1.7), 1.7], [taper(4.4), 4.4]], 0, 0, 0, { seg: 72, tile: 2.4 });
+  for (const [a, b] of [[4.6, 8.4], [8.6, 12.4], [12.6, 14.35]]) B.turn('machine', [[taper(a), a], [taper(b), b]], 0, 0, 0, { seg: 72, tile: 2.4 });
+  for (const y of [4.5, 8.5, 12.5]) {
+    const R = taper(y);
+    B.turn('machine', [[R, y - 0.1], [R + 0.3, y - 0.1], [R + 0.3, y - 0.008], [R + 0.285, y], [R + 0.3, y + 0.008], [R + 0.3, y + 0.1], [R, y + 0.1]], 0, 0, 0, { seg: 72, tile: 2.4 });
+    for (let k = 0; k < 56; k++) { const [x, , z] = on(R + 0.17, k / 56 * TAU, 0); B.cyl('bolt', 0.055, 0.055, 0.32, 6, x, y, z); }
   }
-  // Four cylinder heads on the diagonals: horizontal barrels with a cap and a rod stub.
-  for (let k = 0; k < 4; k++) {
-    const a = Math.PI / 4 + (k * Math.PI) / 2;
-    const cx = Math.sin(a), cz = Math.cos(a);
-    const barrel = part(ctx, metricRoundUV(new THREE.CylinderGeometry(2.1, 2.1, 4.2, 24), 2.1), ctx.M.steel, cx * 9.2, 8.6, cz * 9.2, { cast: true });
-    barrel.rotation.set(Math.PI / 2, 0, 0);
-    barrel.rotation.order = 'YXZ';
-    barrel.rotation.y = a;
-    g.add(barrel);
-    const cap = part(ctx, new THREE.CylinderGeometry(2.35, 2.35, 0.35, 18), ctx.M.darkSteel, cx * 11.4, 8.6, cz * 11.4);
-    cap.rotation.order = 'YXZ';
-    cap.rotation.set(Math.PI / 2, a, 0);
-    g.add(cap);
-    const finGeo = ctx.own(new THREE.TorusGeometry(2.18, 0.1, 5, 20));
-    for (const d of [-1.3, -0.4, 0.5, 1.4]) {
-      const fin = new THREE.Mesh(finGeo, ctx.M.darkSteel);
-      fin.position.set(cx * (9.2 + d), 8.6, cz * (9.2 + d));
-      fin.rotation.set(0, a, 0);
-      g.add(fin);
+  B.turn('machine', [[taper(14.35), 14.35], [7.25, 14.5], [7.25, 14.95], [7.1, 15.1], [0.001, 15.1]], 0, 0, 0, { seg: 72, tile: 2.4 });
+  for (let k = 0; k < 24; k++) {
+    // Cast ribs, clear of the cylinders and of the wheel.
+    const a = k / 24 * TAU, near = Math.min(...[1, 3, 5, 7].map(q => Math.abs(Math.atan2(Math.sin(a - q * Math.PI / 4), Math.cos(a - q * Math.PI / 4)))));
+    for (const [y0, y1] of [[1.75, 4.35], [4.65, 8.35], [8.65, 12.35]]) {
+      if (near < 0.36 && y1 > 6.2) continue;
+      const [x0, , z0] = on(taper(y0) + 0.06, a, 0), [x1, , z1] = on(taper(y1) + 0.06, a, 0);
+      B.beam('machineFlat', [x0, y0, z0], [x1, y1, z1], 0.16, 0.34);
     }
   }
-  // The housing and its crown.
-  // The housing: a bolted flange where it sits on the block, a band at mid-height, a lip under the crown.
-  const housingGeo = metricRoundUV(turned([
-    [0.01, -4.5], [4.55, -4.5], [4.55, -4.18], [4.3, -4.1], [3.98, 0], [4.12, 0.05], [4.12, 0.4], [3.94, 0.45],
-    [3.6, 4.3], [3.78, 4.35], [3.78, 4.5], [0.01, 4.5]
-  ], 32), 4);
-  const housing = part(ctx, housingGeo, ctx.M.steel, 0, 19.6, 0, { cast: true });
-  g.add(housing);
-  g.add(part(ctx, new THREE.SphereGeometry(3.6, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), ctx.M.darkSteel, 0, 24.1, 0));
-  // The piston rod: it strokes, so it is held out of any bake.
-  const rod = part(ctx, new THREE.CylinderGeometry(0.62, 0.62, 12, 12), ctx.M.brass, 0, 31, 0, { cast: true });
+  // Inspection covers round its foot.
+  for (let k = 0; k < 4; k++) {
+    const a = k * Math.PI / 2 + Math.PI / 24, [x, , z] = on(taper(3) + 0.1, a, 0), d = [Math.sin(a), 0, Math.cos(a)];
+    B.turn('machine', [[0.001, 0.12], [0.7, 0.1], [0.74, 0.04], [0.74, -0.1]].reverse(), 0, 0, 0, { seg: 28 }).applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), new THREE.Vector3(...d))).translate(x, 3, z);
+    B.bolts(Array.from({ length: 12 }, (_, i) => { const b = i / 12 * TAU, u = Math.cos(b) * 0.64, v = Math.sin(b) * 0.64; return [x + d[2] * u + d[0] * 0.12, 3 + v, z - d[0] * u + d[2] * 0.12]; }), d, 0.03, 0.05);
+  }
+
+  // The four cylinders on the diagonals: a bolted foot on the block, a barrel in its water jacket, a head with its nuts, valve chests over and
+  // under it, and the pipes that go to the rings.
+  const Q = new THREE.Quaternion(), UP = new THREE.Vector3(0, 1, 0), CY = 8.6;
+  for (let k = 0; k < 4; k++) {
+    const a = Math.PI / 4 + k * Math.PI / 2, d = new THREE.Vector3(Math.sin(a), 0, Math.cos(a)), side = new THREE.Vector3(Math.cos(a), 0, -Math.sin(a));
+    Q.setFromUnitVectors(UP, d);
+    const lie = (key, prof, at, seg = 40, tile = 2.4) => B.turn(key, prof, 0, 0, 0, { seg, tile }).applyQuaternion(Q).translate(d.x * at, CY, d.z * at);
+    const P = (out, up, sd = 0) => [d.x * out + side.x * sd, CY + up, d.z * out + side.z * sd];
+    lie('machine', [[1.75, 6.2], [2.5, 6.9], [2.5, 7.25], [2.05, 7.3], [2.05, 7.7], [2.2, 7.75], [2.2, 10.1], [2.05, 10.15], [2.05, 10.4], [2.42, 10.45], [2.42, 10.72]], 0);
+    lie('darkSteel', [[2.42, 10.74], [2.42, 11.0], [2.2, 11.08], [1.5, 11.12], [1.42, 11.3], [0.8, 11.36], [0.001, 11.36]], 0);
+    for (const [r, at, n, h] of [[2.32, 7.07, 24, 0.5], [2.24, 10.86, 22, 0.62], [1.05, 11.36, 10, 0.12]]) for (let i = 0; i < n; i++) { const b = (i + 0.5) / n * TAU; B.geo('bolt', new THREE.CylinderGeometry(0.06, 0.06, h, 6).applyQuaternion(Q).translate(...P(at, Math.sin(b) * r, Math.cos(b) * r))); }
+    for (const s of [1, -1]) {
+      // A valve chest, its cover studded, a flanged branch out of it.
+      const c = P(8.95, s * 2.42), box = new THREE.BoxGeometry(1.5, 0.75, 1.9).rotateY(a).translate(...c);
+      B.geo('machineFlat', box);
+      B.geo('darkSteel', new THREE.BoxGeometry(1.62, 0.1, 2.02).rotateY(a).translate(...P(8.95, s * 2.82)));
+      B.bolts([[-0.72, -0.85], [0, -0.92], [0.72, -0.85], [-0.72, 0], [0.72, 0], [-0.72, 0.85], [0, 0.92], [0.72, 0.85]].map(([u, v]) => P(8.95 + v, s * 2.89, u)), [0, s, 0], 0.045, 0.06);
+      const sd = 0.98;
+      B.pipe(s > 0 ? 'machine' : 'pipePaint', [P(8.95, s * 2.42, 0.6), P(8.95, s * 2.42, sd + 0.35), P(8.95, s > 0 ? 4.55 : -4.2, sd + 0.35), P(8.4, s > 0 ? 4.55 : -4.2, sd + 0.35)], 0.24, { bend: 1.8, seg: 16 });
+      B.flange('steel', P(8.95, s * 3.3, sd + 0.35), [0, 1, 0], 0.24, { bolts: 10 });
+    }
+    // Jacket water, in at the bottom and out at the top.
+    B.pipe('copper', [P(9.4, 1.95, -0.9), P(9.4, 2.35, -1.15), P(7.7, 2.35, -1.15), P(7.3, 3.3, -1.15)], 0.055, { bend: 3 });
+    B.pipe('copper', [P(9.4, -1.95, -0.9), P(9.4, -2.35, -1.15), P(7.9, -2.35, -1.15), P(7.9, -7.4, -1.15)], 0.055, { bend: 3 });
+    // The oiler, its brass box and drips.
+    B.box('brass', 0.34, 0.3, 0.34, ...P(10.0, 2.36, 0.1), 0, a, 0);
+    for (const o of [-0.1, 0.02, 0.14]) B.rod('copper', P(10.0 + o, 2.25, 0.1), P(9.9 + o * 2, 2.05, 0.1), 0.012, 5);
+  }
+  // The delivery ring over them and the suction ring under, on hangers.
+  for (const [y, r, key] of [[13.15, 0.3, 'machine'], [4.4, 0.34, 'pipePaint']]) {
+    B.ring(key, 8.42, r, 0, y, 0, { seg: 88, tubeSeg: 16 });
+    for (let k = 0; k < 16; k++) { const a = (k + 0.5) / 16 * TAU; B.beam('darkSteel', on(taper(y), a, y), on(8.5, a, y), 0.08, 0.16); }
+    for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4, [x, , z] = on(8.42, a, 0); B.flange('steel', [x, y, z], [Math.cos(a), 0, -Math.sin(a)], r, { bolts: 12 }); }
+  }
+
+  // The walk round the block's head, to the cylinders' upper valves: grating on knees, railed, a ladder down to the sole plate.
+  const W = 15.1;
+  B.turn('grating', [[7.0, W], [8.75, W], [8.75, W + 0.05], [7.0, W + 0.05]], 0, 0, 0, { seg: 72 });
+  for (const [h, r] of [[1.12, 0.024], [0.6, 0.019], [0.12, 0.03]]) B.ring('rail', 8.7, r, 0, W + h, 0, { seg: 72, tubeSeg: 6 });
+  for (let k = 0; k < 36; k++) { const a = k / 36 * TAU, [x, , z] = on(8.7, a, 0); B.rod('rail', [x, W, z], [x, W + 1.12, z], 0.022, 6); if (k % 3 === 0) B.beam('darkSteel', on(8.6, a, W - 0.06), on(7.1, a, W - 1.0), 0.06, 0.12); }
+
+  // The housing: bolted where it sits on the block, a joint at mid-height, louvred windows, the domed crown and its gland.
+  B.turn('machine', [[4.75, 15.1], [4.75, 15.4], [4.42, 15.5], [4.05, 19.5]], 0, 0, 0, { seg: 56, tile: 2.4 });
+  B.turn('machine', [[4.05, 19.5], [4.36, 19.5], [4.36, 19.71], [4.34, 19.72], [4.36, 19.73], [4.36, 19.94], [3.98, 19.94], [3.62, 23.85], [3.95, 23.9], [3.95, 24.2], [3.6, 24.22]], 0, 0, 0, { seg: 56, tile: 2.4 });
+  for (const [R, y, n, h] of [[4.6, 15.45, 30, 0.14], [4.22, 19.72, 28, 0.56], [3.8, 24.22, 24, 0.12]]) for (let k = 0; k < n; k++) { const [x, , z] = on(R, k / n * TAU, 0); B.cyl('bolt', 0.055, 0.055, h, 6, x, y, z); }
+  const dome = Array.from({ length: 12 }, (_, i) => { const t = i / 11 * 1.32; return [Math.cos(t) * 3.58, 24.2 + Math.sin(t) * 2.3]; });
+  B.turn('darkSteel', [...dome, [0.9, 26.44]], 0, 0, 0, { seg: 48 });
+  for (let k = 0; k < 8; k++) {
+    const a = (k + 0.5) / 8 * TAU, R = 4.27, [x, , z] = on(R, a, 0);
+    B.box('darkSteel', 1.1, 2.3, 0.12, x, 17.5, z, 0, a, 0);
+    for (let q = 0; q < 9; q++) B.geo('machineFlat', new THREE.BoxGeometry(0.94, 0.17, 0.03).rotateX(-0.6).translate(0, 16.62 + q * 0.22, R + 0.09).rotateY(a));
+  }
+  B.turn('steel', [[1.45, 26.2], [1.45, 26.5], [1.12, 26.55], [1.12, 27.15], [1.3, 27.2], [1.3, 27.42], [0.66, 27.42]], 0, 0, 0, { seg: 32 });
+  for (let k = 0; k < 10; k++) { const [x, , z] = on(1.2, k / 10 * TAU, 0); B.cyl('bolt', 0.05, 0.05, 0.3, 6, x, 27.45, z); }
+
+  // The flywheel's bearings: a pedestal each side of the hub, off the sole plate, and the shaft out of the block.
+  for (const z of [9.9]) {
+    B.hexa('machineFlat', [[-1.5, 1.1, z - 0.42], [-1.5, 1.1, z + 0.42], [1.5, 1.1, z + 0.42], [1.5, 1.1, z - 0.42]], [[-0.75, 8.5, z - 0.32], [-0.75, 8.5, z + 0.32], [0.75, 8.5, z + 0.32], [0.75, 8.5, z - 0.32]]);
+    B.turn('machine', [[0.9, -0.42], [0.9, 0.42]], 0, 9.2, z, { seg: 28, axis: 'z' });
+    B.turn('darkSteel', [[0.42, 0.42], [0.9, 0.42]].reverse(), 0, 9.2, z, { seg: 28, axis: 'z' });
+    B.bolts([[-0.62, 0.62], [0.62, 0.62], [-0.62, -0.62], [0.62, -0.62]].map(([x, y]) => [x, 9.2 + y, z + 0.44]), [0, 0, 1], 0.07, 0.1);
+    B.box('brass', 0.26, 0.3, 0.26, 0, 10.24, z);
+  }
+  B.turn('bright', [[0.38, 6.8], [0.38, 10.5], [0.34, 10.55], [0.001, 10.55]], 0, 9.2, 0, { seg: 24, axis: 'z' });
+
+  // The exhaust stack: a lagged uptake off the housing, banded, laddered, stayed to the crown, a cowl at its mouth.
+  const SX = 4.6, SZ = -3.2;
+  B.turn('darkSteel', [[1.75, 15.12], [1.75, 15.35], [1.42, 15.45], [1.28, 18]], SX, 0, SZ, { seg: 32 });
+  B.turn('lagUv', [[1.28, 18], [1.02, 30], [0.96, 36.5]], SX, 0, SZ, { seg: 32, tile: 2 });
+  for (let y = 18; y < 36; y += 2.25) { const r = 1.28 - (y - 18) * 0.0175; B.turn('darkSteel', [[r, y - 0.05], [r + 0.03, y - 0.05], [r + 0.03, y + 0.05], [r, y + 0.05]], SX, 0, SZ, { seg: 32 }); }
+  B.turn('darkSteel', [[0.96, 36.5], [1.18, 36.5], [1.18, 37.1], [1.1, 37.3], [0.86, 37.3], [0.86, 34]], SX, 0, SZ, { seg: 32 });
+  B.ladder([SX + 1.34, 15.15, SZ], 20.6, 'z', 1);
+  for (const [x, z] of [[1.2, -2.2], [2.6, -0.4]]) B.rod('rail', [x, 24.3, z], [SX - 0.8, 29.5, SZ + 0.4], 0.04, 6);
+  B.pipe('steel', [[2.6, 21.5, -2.2], [SX - 0.9, 21.5, SZ + 0.6]], 0.5, { seg: 20 });
+  g.userData.vents.push([SX, 37.6, SZ]);
+
+  flush(ctx, B.buckets, g, 'compressor', { phys: null, cell: 1e4 });
+  for (const m of g.children) delete m.userData.phys;
+
+  // The piston rod: ground steel, a collar and a crosshead's lifting eye on its end. It strokes, so it is held out of any bake.
+  const rod = new THREE.Mesh(ctx.own(turned([[0.001, -6], [0.6, -6], [0.6, 5.2], [0.74, 5.25], [0.74, 5.75], [0.6, 5.8], [0.5, 5.98], [0.001, 6]], 32)), ctx.M.bright);
+  rod.position.set(0, 31, 0);
+  rod.castShadow = rod.receiveShadow = ctx.t4;
   rod.userData.noMerge = true;
   rod.userData.mover = { kind: 'stroke', base: 31, amp: 1.6, rate: 1.9 };
   g.add(rod);
-  const guide = part(ctx, new THREE.CylinderGeometry(1.1, 1.1, 2.0, 14), ctx.M.darkSteel, 0, 25.6, 0);
-  g.add(guide);
-  // The flywheel: a vertical ring on the face the spawn looks at, turning slowly.
-  const wheel = new THREE.Group();
-  wheel.position.set(0, 9.2, 8.6);
+
+  // The flywheel: a rim of I section turned bright on its face, six oval arms, a split hub, turning slowly.
+  const wheel = new THREE.Group(), WB = bucketer();
+  wheel.position.set(0, 9.2, 8.95);
   wheel.userData.noMerge = true;
   wheel.userData.mover = { kind: 'spin', rate: 0.5 };
-  const rim = part(ctx, new THREE.TorusGeometry(6.6, 0.55, 8, 40), ctx.M.darkSteel, 0, 0, 0, { cast: true });
-  wheel.add(rim);
-  const spokeGeo = ctx.own(new THREE.BoxGeometry(13.0, 0.5, 0.5));
-  for (let i = 0; i < 4; i++) {
-    const s = new THREE.Mesh(spokeGeo, ctx.M.steel);
-    s.rotation.z = (i * Math.PI) / 4;
-    wheel.add(s);
-  }
-  put(wheel, part(ctx, new THREE.CylinderGeometry(1.2, 1.2, 1.4, 14), ctx.M.brass, 0, 0, 0), Math.PI / 2, 0, 0);
+  WB.turn('wheel', [[6.05, -0.42], [6.95, -0.42], [6.95, -0.4]], 0, 0, 0, { seg: 96, axis: 'z', tile: 2.4 });
+  WB.turn('bright', [[6.95, -0.4], [7.0, -0.36], [7.0, 0.36], [6.95, 0.4]], 0, 0, 0, { seg: 96, axis: 'z' });
+  WB.turn('wheel', [[6.95, 0.4], [6.95, 0.42], [6.05, 0.42], [6.05, 0.2], [5.9, 0.16], [5.9, -0.16], [6.05, -0.2], [6.05, -0.42]], 0, 0, 0, { seg: 96, axis: 'z', tile: 2.4 });
+  for (let i = 0; i < 6; i++) WB.geo('wheel', arm(0.7, 5.95, 0.46).rotateZ(i * TAU / 6));
+  WB.turn('wheel', [[0.4, -0.62], [1.12, -0.62], [1.2, -0.5], [1.2, 0.5], [1.12, 0.62], [0.4, 0.62]], 0, 0, 0, { seg: 40, axis: 'z', tile: 2.4 });
+  WB.bolts([[-0.86, 0.3], [0.86, 0.3], [-0.86, -0.3], [0.86, -0.3]].map(([x, y]) => [x, y, 0.62]), [0, 0, 1], 0.09, 0.14);
+  // Barring holes round the rim's face.
+  for (let i = 0; i < 24; i++) { const a = i / 24 * TAU; WB.geo('glassDark', new THREE.CylinderGeometry(0.075, 0.075, 0.012, 12).rotateX(Math.PI / 2).translate(Math.cos(a) * 6.5, Math.sin(a) * 6.5, 0.418)); }
+  flush(ctx, WB.buckets, wheel, 'flywheel', { phys: null, cell: 1e4 });
+  for (const m of wheel.children) delete m.userData.phys;
   g.add(wheel);
-  // The exhaust stack, with a plume at its mouth.
-  const stack = part(ctx, new THREE.CylinderGeometry(0.9, 1.4, 22, 12), ctx.M.darkSteel, 4.6, 26, -3.2, { cast: true });
-  g.add(stack);
-  g.add(part(ctx, new THREE.CylinderGeometry(1.15, 1.15, 0.6, 12), ctx.M.steel, 4.6, 37.2, -3.2));
-  g.userData.vents.push([4.6, 37.6, -3.2]);
   return g;
 }
 
-/* ---------------------------------------------------------------- the works */
-
-
-/** The pad the Avalon lands on: a painted octagon of plate, flush with the deck. */
+/** The pad the Avalon lands on: its rings are painted on the deck (`deck.jpg`); here are its tie-downs, a ring in a cup, flush. */
 export function buildLandingPad(ctx) {
-  const g = new THREE.Group();
-  const R = 8.4;
-  const c = document.createElement('canvas');
-  c.width = c.height = 512;
-  const x = c.getContext('2d');
-  x.fillStyle = '#3a4350';
-  x.fillRect(0, 0, 512, 512);
-  x.strokeStyle = '#b9c4cc';
-  x.lineWidth = 12;
-  x.beginPath(); x.arc(256, 256, 205, 0, Math.PI * 2); x.stroke();
-  x.lineWidth = 6;
-  x.beginPath(); x.arc(256, 256, 150, 0, Math.PI * 2); x.stroke();
-  x.fillStyle = '#c9a14a';
-  x.beginPath(); x.moveTo(256, 120); x.lineTo(320, 250); x.lineTo(256, 215); x.lineTo(192, 250); x.closePath(); x.fill();
-  const tex = new THREE.CanvasTexture(c);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  ctx.own(tex);
-  const mat = ctx.own(new THREE.MeshStandardMaterial({
-    map: tex, roughness: 0.7, metalness: 0.35,
-    polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2
-  }));
-  const geo = ctx.own(new THREE.CylinderGeometry(R, R + 0.15, 0.12, 8));
-  geo.rotateY(Math.PI / 8);
-  const pos = geo.attributes.position, uv = geo.attributes.uv;
-  for (let i = 0; i < pos.count; i++) uv.setXY(i, 0.5 + pos.getX(i) / (R * 2.2), 0.5 + pos.getZ(i) / (R * 2.2));
-  const plate = new THREE.Mesh(geo, mat);
-  plate.position.y = 0.06;
-  plate.receiveShadow = ctx.t4;
-  plate.userData.phys = 'ground';
-  g.add(plate);
-  // Tie-down rings, flush.
-  const ringGeo = ctx.own(new THREE.TorusGeometry(0.22, 0.04, 5, 12));
+  const g = new THREE.Group(), B = bucketer();
   for (let i = 0; i < 8; i++) {
-    const a = (i / 8) * Math.PI * 2 + Math.PI / 8;
-    const ring = new THREE.Mesh(ringGeo, ctx.M.darkSteel);
-    ring.position.set(Math.cos(a) * (R - 0.8), 0.13, Math.sin(a) * (R - 0.8));
-    ring.rotation.x = -Math.PI / 2;
-    ring.userData.phys = 'ground';
-    g.add(ring);
+    const a = i / 8 * TAU + Math.PI / 8, x = Math.cos(a) * (PAD_R - 0.95), z = Math.sin(a) * (PAD_R - 0.95);
+    B.turn('darkSteel', [[0.001, 0.006], [0.2, 0.006], [0.23, 0.02], [0.27, 0.02], [0.29, 0.004]].reverse(), x, 0.004, z, { seg: 24 });
+    B.geo('bright', new THREE.TorusGeometry(0.12, 0.018, 8, 24).rotateX(-Math.PI / 2 + 0.12).translate(x, 0.045, z));
+    B.bolts([0, 1, 2, 3].map(k => [x + Math.cos(k * TAU / 4 + 0.4) * 0.25, 0.03, z + Math.sin(k * TAU / 4 + 0.4) * 0.25]), [0, 1, 0], 0.016, 0.016);
   }
-  return g;
-}
-
-/* ------------------------------------------------------------------ vista */
-
-function h3(ix, iy, iz, seed) {
-  let h = Math.imul(ix, 374761393) ^ Math.imul(iy, 668265263) ^ Math.imul(iz, 2147483647) ^ Math.imul(seed, 2246822519);
-  h = Math.imul(h ^ (h >>> 13), 1274126177);
-  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
-}
-function n3(x, y, z, seed) {
-  const ix = Math.floor(x), iy = Math.floor(y), iz = Math.floor(z);
-  const fx = x - ix, fy = y - iy, fz = z - iz;
-  const u = fx * fx * (3 - 2 * fx), v = fy * fy * (3 - 2 * fy), w = fz * fz * (3 - 2 * fz);
-  const L = (a, b, t) => a + (b - a) * t;
-  const c = (dx, dy, dz) => h3(ix + dx, iy + dy, iz + dz, seed);
-  return L(L(L(c(0, 0, 0), c(1, 0, 0), u), L(c(0, 1, 0), c(1, 1, 0), u), v),
-    L(L(c(0, 0, 1), c(1, 0, 1), u), L(c(0, 1, 1), c(1, 1, 1), u), v), w);
-}
-
-/**
- * One puff of cumulus, unit size: a sphere pushed out into rounded billows at two scales, its underside pressed
- * flat (a cumulus has a flat base at its condensation level), smooth-shaded. `seed` makes each puff its own.
- */
-export function billowPuff(seed, detail = 4) {
-  let g = new THREE.IcosahedronGeometry(1, detail);
-  g.deleteAttribute('normal');
-  g.deleteAttribute('uv');
-  g = mergeVertices(g);
-  const p = g.attributes.position;
-  for (let i = 0; i < p.count; i++) {
-    const x = p.getX(i), y = p.getY(i), z = p.getZ(i);
-    const d = 1 + (n3(x * 2.1 + 7, y * 2.1, z * 2.1, seed) - 0.5) * 0.36 + (n3(x * 4.7, y * 4.7 + 3, z * 4.7, seed + 9) - 0.5) * 0.16;
-    let Y = y * d;
-    if (Y < -0.3) Y = -0.3 + (Y + 0.3) * 0.18;
-    p.setXYZ(i, x * d, Y, z * d);
-  }
-  g.computeVertexNormals();
-  g.userData.smooth = true;
-  return g;
-}
-
-/**
- * Cumulus heads standing out of the cloud sea beyond the rail: a few dozen
- * clusters of soft white spheres at 130 to 520 m. They give the eye the parallax a
- * flat sea cannot, and they are ambient: nothing collides with them and the
- * overlap check leaves them alone.
- */
-export function buildCloudHeads(ctx, seaLevel, count = 22) {
-  const g = new THREE.Group();
-  g.name = 'bellows-cloud-heads';
-  g.userData.phys = 'ambient';
-  const r = rng(0xc10dd);
-  const m4 = new THREE.Matrix4();
-  const q = new THREE.Quaternion();
-  for (let k = 0; k < count; k++) {
-    const a = r() * Math.PI * 2;
-    const d = 140 + r() * 400;
-    const cx = Math.sin(a) * d, cz = Math.cos(a) * d;
-    const size = 26 + r() * 56;
-    const puffs = 5 + Math.floor(r() * 5);
-    // One mesh per head, not per puff: a head is culled as a whole and its puffs never move apart.
-    const parts = [];
-    for (let i = 0; i < puffs; i++) {
-      const s = size * (0.45 + r() * 0.6);
-      const pos = new THREE.Vector3(cx + (r() - 0.5) * size * 1.5, seaLevel + s * 0.35 + r() * size * 0.5, cz + (r() - 0.5) * size * 1.5);
-      const scale = new THREE.Vector3(s, s * (0.55 + r() * 0.3), s);
-      const puff = billowPuff(k * 17 + i);
-      parts.push(puff.applyMatrix4(m4.compose(pos, q, scale)));
-    }
-    g.add(new THREE.Mesh(ctx.own(mergeGeometries(parts, false)), ctx.M.cloud));
-    for (const p of parts) p.dispose();
-  }
+  flush(ctx, B.buckets, g, 'pad', { cell: 1e4, shadow: false });
   return g;
 }

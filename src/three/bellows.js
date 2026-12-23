@@ -15,12 +15,14 @@
  *
  * WHERE EVERYTHING LIVES
  *   bellows/works-plan.js   the plan: levels, volumes, rooms, structures, the one height field (no THREE)
+ *   bellows/parts.js        the sections and fittings everything is put together from: beams, tube, flanges, handrail
+ *   bellows/skin.js         the photographed surfaces it is built in; pictures.js fetches them, props.js the scanned clutter
  *   bellows/decks.js        the decks, rails, legs, rooms, passages and structures
  *   bellows/stations.js     the six hosts in their rooms (host-plan.js is their footprints)
- *   bellows/plant.js        the Compressor, the pad, the cumulus heads
+ *   bellows/plant.js        the Compressor, the pad's tie-downs
  *   bellows/vista.js        what stands in the far country
  *   bellows/atmosphere.js   the sky, the cloud sea, the sun, the environment
- *   bellows/effects.js      spindrift and plumes
+ *   bellows/effects.js      torn cloud on the wind, and the plumes
  * laid out by `tools/gen-bellows-layout.mjs`.
  *
  * THE RULES IT KEEPS: nothing occupies the same space as anything else; only lamps are lit, from a pool of
@@ -31,29 +33,38 @@
 import * as THREE from 'three';
 import bellowsData from './world-data/bellows.json' with { type: 'json' };
 import { tierAtLeast } from './tier.js';
+import { mergeStatic, consolidateStatic } from './materials/pbr-kit.js';
 import {
-  platedMetal, treadPlate, buildMaterial, enableAO, texSize, mergeStatic, consolidateStatic, addWorldVariation
-} from './materials/pbr-kit.js';
-import { dressWorld, packsAvailable } from './materials/texture-pack.js';
-import { slabConcrete, ribbedSheet } from './materials/kettle-textures.js';
-import {
-  createBwSkyDome, createCloudSea, createBwLights, followBwShadow, createBwEnvironment,
+  createBwSkyDome, createCloudSea, createBwLights, followBwShadow, createBwEnvironment, applyBwAir,
   bwSkyUniforms, followCamera, BWSKY, SUN_DIR
 } from './bellows/atmosphere.js';
-import { makeWorksPlan, PLINTH, SEA } from './bellows/works-plan.js';
+import { fetchSkins, prepare } from './bellows/pictures.js';
+import { wearSkin, wearDeck } from './bellows/skin.js';
+import { buildClutter } from './bellows/props.js';
+import { makeWorksPlan, PLINTH } from './bellows/works-plan.js';
 import { buildWorks, buildWorksLamps, buildDeckPlate } from './bellows/decks.js';
-import { buildCompressorTower, buildLandingPad, buildCloudHeads } from './bellows/plant.js';
+import { buildCompressorTower, buildLandingPad } from './bellows/plant.js';
 import { buildVista } from './bellows/vista.js';
-import { HOST_BUILDERS } from './bellows/stations.js';
+import { HOST_BUILDERS, dialFace } from './bellows/stations.js';
 import { registerFieldPoint } from './field-points.js';
 import { createBellowsEffects } from './bellows/effects.js';
 import { LampPool } from './lamp-pool.js';
 import { makeCover } from './lib/cover.js';
+import { buildShaft } from './lib/shafts.js';
 import { paceShadow, holdShadowUntilAsked } from './shadow-pace.js';
 import { attachCrew } from './npc/attach.js';
 
-/** The amber filament every work lamp in the world burns. */
-const FILAMENT = 0xd99423;
+/** What the world must have in hand before it is built: its sky, its cloud, the shapes of its props (`stage.loadWorld`). */
+export { prepare };
+
+/** The filament every work lamp in the world burns, and the amber of a bench's one indicator. */
+const FILAMENT = 0xffb45e, INDICATOR = 0xd99423;
+
+/** How far off a room's machinery, and a cell of clutter, are still drawn (m). */
+const HOST_SEEN = 55, CLUTTER_SEEN = 60;
+
+/** How far the eye opens in a room (times the world's exposure). */
+const ROOM_EYE = 1.65;
 
 /** How far (m) the player walks before the sun's shadow box follows them. */
 const SHADOW_FOLLOW_STEP = 2;
@@ -90,14 +101,14 @@ export class BellowsWorld {
     this.initWorks();
     this.initLandmarks();
     this.initHosts();
+    this.initClutter();
     this.initEffects();
     this.initLampPool();
     this.initCover();
     this.bakeStatics();
     this.buildColliders();
     this.collectMovers();
-    this.enableAmbientOcclusion();
-    this.initPacks();
+    this.packsReady = fetchSkins(renderer);
     // The people who work here, walking their rounds (`npc/attach.js`, `src/npc/crews/bellows.js`).
     this.crew = attachCrew(this, 'bellows');
   }
@@ -113,140 +124,90 @@ export class BellowsWorld {
     return { M: this.M, own: (...o) => this.own(...o), lamps: this.lamps, t4: this.t4, field: this.plan, plan: this.plan };
   }
 
-  enableAmbientOcclusion() {
-    const done = new Set();
-    this.scene.traverse(o => {
-      if (!o.geometry || !o.material) return;
-      const mats = Array.isArray(o.material) ? o.material : [o.material];
-      if (!mats.some(m => m && m.aoMap)) return;
-      if (done.has(o.geometry)) return;
-      done.add(o.geometry);
-      if (o.geometry.attributes.uv1) return;
-      enableAO(o.geometry);
-    });
-  }
-
   /* ======================================================================
      MATERIALS
      ====================================================================== */
 
-  initMaterials() {
-    const M = {};
-    const std = o => new THREE.MeshStandardMaterial(o);
-    const metal = (paint, base, rust, seed, weather, panels = 2, size = 256) => {
-      const m = buildMaterial(platedMetal({ paint, metal: base, rust, panels, seed, weather, size: texSize(size) }), { repeat: 1, roughness: 1.0 });
-      m.normalScale.set(1.2, 1.2);
-      m.aoMapIntensity = 0.85;
-      return m;
-    };
-
-    // The deck: tread plate, cold and bright, scoured by thin air and sun more than by rain; worn per vertex.
-    M.deck = buildMaterial(treadPlate({ size: texSize(512), base: '#8e949c', seed: 7, weather: 0.35 }), { repeat: 1, roughness: 1.0 });
-    M.deck.normalScale.set(1.1, 1.1);
-    M.deck.envMapIntensity = 0.9;
-    M.deck.vertexColors = true;
-
-    M.steel = metal('#b9c3cf', '#8d98a5', '#8a7660', 61, 0.3, 2, 512);
-    M.darkSteel = metal('#3d4756', '#5a6574', '#6b5a48', 67, 0.38, 4);
-    M.cladding = metal('#d9dee6', '#9aa4b2', '#9a8266', 71, 0.22, 3, 512);
-    M.grating = metal('#4a525e', '#5d6672', '#6b5a48', 73, 0.5, 6);
-    M.concrete = buildMaterial(slabConcrete({ size: texSize(512), seed: 13 }), { repeat: 1, roughness: 1.0 });
-    M.concrete.color.set(0xb6b8bc);
-    M.ribbed = buildMaterial(ribbedSheet({ size: texSize(512), seed: 47, paint: '#c9cfd6', rust: '#8a7660', weather: 0.25 }), { repeat: 1, roughness: 1.0 });
-
-    M.brass = std({ color: 0xb08d4c, roughness: 0.4, metalness: 0.9 });
-    M.copper = std({ color: 0xb5714a, roughness: 0.42, metalness: 0.9 });
-    M.skin = std({ color: 0x3b3b41, roughness: 0.82, metalness: 0.05 });
-    M.canvas = std({ color: 0x5c5a55, roughness: 0.95, metalness: 0 });
-    M.insul = std({ color: 0xd8dbdc, roughness: 0.85, metalness: 0.05 });
-    M.crate = std({ color: 0x6a7684, roughness: 0.85, metalness: 0.2 });
-    // THE ONE CLEAN THING on a weathered plant: the cased instrument keeps its own bright paint and bare metal.
-    M.case = std({ color: 0xe6ebf1, roughness: 0.5, metalness: 0.25 });
-    M.caseDark = std({ color: 0x2d3744, roughness: 0.55, metalness: 0.4 });
-    M.rubber = std({ color: 0x1b1d21, roughness: 0.95, metalness: 0 });
-    M.cloud = std({ color: 0xf2f5fa, roughness: 1, metalness: 0 });
-    M.rime = std({ color: 0xdfe8f2, roughness: 0.6, metalness: 0 });
-    M.paintRed = std({ color: 0x8e2f22, roughness: 0.65, metalness: 0.1 });
-
-    // Hazed panes and dark glass. Transparent materials are decals to the overlap check and are left out of a bake.
-    M.glass = std({ color: 0xc4dcef, roughness: 0.08, metalness: 0, transparent: true, opacity: 0.3, depthWrite: false });
-    M.glassDark = std({ color: 0x0b1219, roughness: 0.2, metalness: 0.2 });
-    M.paint2 = std({ color: 0xe8eef6, roughness: 0.6, metalness: 0 });
-
-    // The one warm thing: an amber filament behind glass.
-    M.lantern = std({ color: 0x5a4a38, emissive: FILAMENT, emissiveIntensity: 1.4, roughness: 0.6 });
-
-    // The bench's plate: the same procedural steel, its own material, so the photographed plate (`initPacks`) and
-    // the world variation below never reach the surface a student works on.
-    M.benchTop = this.cloneBare(M.steel);
-    // The tower hall's floor: the deck's chequer plate laid indoors, without the deck's walked-line paint.
-    M.hallFloor = this.cloneBare(M.deck);
-    M.hallFloor.vertexColors = false;
-    M.hallFloor.color.setScalar(0.8);
-
-    // WEATHERING THAT FOLLOWS THE WORLD, not the tile: a slow tone and roughness drift over each big surface, a
-    // second rotated sample so a photographed surface never visibly repeats (not on plated panels, whose straight
-    // seams would show the turned copy as crosses), and runs under the laps.
-    // Patched now so the programs compiled in flight are the ones drawn.
-    addWorldVariation(M.cladding, { scale: 11, strength: 0.1, roughShift: 0.12, antiTile: 0, streaks: 0.16 });
-    addWorldVariation(M.steel, { scale: 9, strength: 0.12, roughShift: 0.12, antiTile: 0, streaks: 0.14 });
-    addWorldVariation(M.ribbed, { scale: 10, strength: 0.1, roughShift: 0.1, antiTile: 0, streaks: 0.2 });
-    addWorldVariation(M.concrete, { scale: 8, strength: 0.14, roughShift: 0.08, antiTile: 0.55, streaks: 0.12 });
-    addWorldVariation(M.deck, { scale: 7, strength: 0.1, roughShift: 0.16, antiTile: 0.35 });
-    addWorldVariation(M.grating, { scale: 7, strength: 0.1, roughShift: 0.1, antiTile: 0.4 });
-    addWorldVariation(M.skin, { scale: 14, strength: 0.08, roughShift: 0.1, antiTile: 0, streaks: 0.1 });
-
-    for (const m of Object.values(M)) {
-      this.own(m);
-      for (const t of m.userData?.surfaceMaps || []) this.own(t);
-    }
-    this.M = M;
-    this.lanternMat = M.lantern;
-  }
-
-  /** A copy of a material that shares its maps but not its bookkeeping (Material.clone would copy the map list). */
-  cloneBare(m) {
-    const ud = m.userData;
-    m.userData = {};
-    const c = m.clone();
-    m.userData = ud;
-    return c;
+  /** A stock material in a photographed skin (`skin.js`). Its colour is a tint over the picture. */
+  skinned(name, { color = 0xffffff, metalness = 0, roughness = 1, side = THREE.FrontSide, ...skin } = {}) {
+    return wearSkin(new THREE.MeshStandardMaterial({ color, metalness, roughness, side }), name, skin);
   }
 
   /**
-   * THE PHOTOGRAPHED SURFACES (`materials/texture-pack.js`, `public/textures/bellows/`, CC0, see LICENSE.md there).
-   * The world is complete with its procedural maps; at 3D On with a renderer the packs are fetched and put into the
-   * same map slots as they land, each sent to the GPU at once, during the flight. Nothing is fetched in Node or
-   * below T4, and a pack that fails leaves the procedural surface it would have replaced.
-   *
-   * Every merged piece of the works has its uvs laid at 3 m (`decks.js` `worldUV`) and the deck at 3 m too, so
-   * `scale` = 3 / the photo's real size (LICENSE.md).
+   * Every surface in the works. What is laid from the world needs no uvs; the `box: false` ones run on round the body they are on (its own uvs,
+   * in metres). A tint is all that tells one plate from another where the picture is the same.
    */
-  initPacks() {
-    if (!this.t4 || !packsAvailable(this.renderer)) return;
-    const M = this.M;
-    const live = () => !this._disposed;
-    this.packsReady = dressWorld([
-      {
-        name: 'tread', mats: [
-          [M.deck, { scale: 3 / 0.5, normalScale: 0.75, aoIntensity: 0.7 }],
-          [M.hallFloor, { scale: 3 / 0.5, normalScale: 0.6, aoIntensity: 0.7 }]
-        ]
-      },
-      { name: 'plate', mats: [[M.cladding, { scale: 3 / 2.5, normalScale: 0.7, aoIntensity: 0.6 }]] },
-      { name: 'rivet', mats: [[M.steel, { scale: 3 / 2.0, normalScale: 0.9, aoIntensity: 0.7 }]] },
-      { name: 'ribbed', mats: [[M.ribbed, { scale: 3 / 3.0, normalScale: 1.0, aoIntensity: 0.8 }]] },
-      { name: 'concrete', mats: [[M.concrete, { scale: 3 / 2.3, normalScale: 1.0, aoIntensity: 0.8 }]] },
-      {
-        name: 'paint', mats: [
-          [M.darkSteel, { scale: 3 / 1.0, normalScale: 0.8, aoIntensity: 0.6 }],
-          [M.grating, { scale: 3 / 1.0, normalScale: 0.8, aoIntensity: 0.6 }]
-        ]
-      }
-    ], {
-      base: '/textures/bellows', renderer: this.renderer, isLive: live,
-      own: (...t) => this.own(...t)
-    });
+  initMaterials() {
+    const S = (name, o) => this.skinned(name, { upright: ['paint', 'dark', 'clad', 'casing', 'concrete'].includes(name), ...o }), std = o => new THREE.MeshStandardMaterial(o), TWO = THREE.DoubleSide;
+    const M = {
+      // Tread plate, with the works' own dirt, wear and white lines over it.
+      deck: wearDeck(S('tread', { metalness: 0.35, mixing: 0.35, drift: 0.1 })),
+      hallFloor: S('floor', { metalness: 0.2, color: 0xe4e4e0, mixing: 0.6, drift: 0.2 }),
+      floor: S('floor', { metalness: 0.2, mixing: 0.6, drift: 0.2 }),
+      grating: S('dark', { color: 0x9aa0a6, metalness: 0.3, scale: 0.5 }),
+
+      // Structural steel: painted light on what is plate, dark on what is a section.
+      steel: S('paint', { color: 0xf2f4f5, metalness: 0.08, streaks: 0.14 }),
+      darkSteel: S('dark', { metalness: 0.08, drift: 0.16 }),
+      roofPlate: S('dark', { color: 0xc9cdd2, metalness: 0.08, drift: 0.2 }),
+      rail: S('bare', { color: 0xb4b8ba, metalness: 0.7, mixing: 0.3, rough: [1, 0.12] }),
+      bolt: S('bare', { color: 0x8d8b86, metalness: 0.6, mixing: 0, rough: [1, 0.2] }),
+      bright: S('bare', { color: 0xdedfe0, metalness: 1, mixing: 0, rough: [0.7, 0] }),
+      crane: S('paint', { color: 0xe0a93a, metalness: 0.06 }),
+      paintRed: S('paint', { color: 0xb0402c, metalness: 0.06 }),
+
+      // Plate with its seams: walls and bodies.
+      cladding: S('clad', { metalness: 0.06, streaks: 0.1 }),
+      plates: S('clad', { box: false, metalness: 0.06, streaks: 0.12, mixing: 0.3 }),
+      drum: S('rivet', { box: false, metalness: 0.08, streaks: 0.16, mixing: 0.25 }),
+      roofUv: S('rivet', { box: false, color: 0xc4c9cc, metalness: 0.08, mixing: 0.3 }),
+      casing: S('casing', { metalness: 0.45, streaks: 0.12, mixing: 0 }),
+      carSkin: S('clad', { color: 0xf4f5f3, metalness: 0.06, scale: 0.62, streaks: 0.08 }),
+      machine: S('paint', { box: false, color: 0xaec2ba, metalness: 0.1, streaks: 0.18, scale: 1.0 }),
+      machineFlat: S('paint', { color: 0xaec2ba, metalness: 0.1, streaks: 0.18 }),
+      wheel: S('paint', { box: false, color: 0xa5513d, metalness: 0.08, mixing: 0.4 }),
+      concrete: S('concrete', { drift: 0.16, streaks: 0.16, mixing: 0.4 }),
+
+      // Pipe: lagged in aluminium jacket, painted, copper, brass.
+      lag: S('lag', { box: false, metalness: 0.72, mixing: 0 }),
+      lagUv: S('lag', { box: false, metalness: 0.72, mixing: 0, streaks: 0.14 }),
+      insul: S('lag', { metalness: 0.7, mixing: 0.4 }),
+      pipePaint: S('paint', { box: false, color: 0xcdd6d8, metalness: 0.08, mixing: 0.5 }),
+      brass: S('bare', { color: 0xc79a52, metalness: 0.95, mixing: 0.4 }),
+      copper: S('bare', { color: 0xb8714a, metalness: 0.95, mixing: 0.4, rough: [1, 0.08] }),
+      cable: std({ color: 0x5a5d60, roughness: 0.55, metalness: 0.7 }),
+
+      // Cloth.
+      skin: S('bag', { box: false, metalness: 0.32, color: 0xf4f4f2, mixing: 0.25, streaks: 0.1 }),
+      strap: S('canvas', { box: false, color: 0xc9c2ae, side: TWO, mixing: 0 }),
+      canvas: S('canvas', { box: false, color: 0xd8d0be }),
+      curtain: S('canvas', { box: false, color: 0xe2d9c6, side: TWO, mixing: 0.4, drift: 0.2 }),
+      rubber: S('rubber'),
+      rime: S('frost', { roughness: 0.9 }),
+      props: S('props', { box: false, mixing: 0, metalness: 0.12, drift: 0.1 }),
+
+      // The bench: the plate a student works on, and the one clean thing on a weathered plant, the cased instrument.
+      benchTop: S('bare', { color: 0x9a9ea2, metalness: 0.45, mixing: 0.5, drift: 0.08, rough: [1, 0.16] }),
+      case: std({ color: 0xe4e5e2, roughness: 0.42, metalness: 0.04 }),
+      caseDark: std({ color: 0x23272c, roughness: 0.5, metalness: 0.35 }),
+      enamel: std({ color: 0x24443c, roughness: 0.32, metalness: 0.05 }),
+      glassShade: std({ color: 0xe9e6dc, roughness: 0.45, metalness: 0 }),
+
+      // Hazed panes and dark glass. Transparent materials are decals to the overlap check and are left out of a bake.
+      glass: std({ color: 0xc9d6d6, roughness: 0.06, metalness: 0, transparent: true, opacity: 0.16, depthWrite: false, envMapIntensity: 1.6 }),
+      glassDark: std({ color: 0x07090b, roughness: 0.07, metalness: 0, envMapIntensity: 1.4 }),
+      dial: std({ color: 0xffffff, map: this.own(dialFace()), roughness: 0.5, metalness: 0 }),
+      paint2: std({ color: 0x14171a, roughness: 0.6, metalness: 0 }),
+
+      // The one warm thing: a filament behind glass.
+      lantern: std({ color: 0x6a5a48, emissive: FILAMENT, emissiveIntensity: 5, roughness: 0.4 })
+    };
+    // What stands in the cloud goes down into it and is lost.
+    for (const [k, m] of Object.entries(M)) { m.name = `bw-${k}`; this.own(m); applyBwAir(m, { sink: ['darkSteel', 'lag', 'steel', 'concrete', 'pipePaint', 'copper'].includes(k) }); }
+    // The legs hang in the open under the decks: a mesh of their own, which casts no shadow (nothing below them takes one).
+    M.leg = M.darkSteel;
+    this.M = M;
+    this.lanternMat = M.lantern;
   }
 
   /* ======================================================================
@@ -262,18 +223,21 @@ export class BellowsWorld {
     const amb = this.data.ambience;
     this.scene.fog = new THREE.Fog(amb.fogColor, amb.fogNear, amb.fogFar);
     this.scene.background = BWSKY.horizon.clone();
-
-    const env = createBwEnvironment(this.renderer);
-    if (env) {
-      this.envTarget = env;
-      this.scene.environment = env.texture;
-      this.scene.environmentIntensity = 0.8;
-    }
   }
 
   initSky() {
     this.sky = createBwSkyDome(900);
     this.scene.add(this.sky);
+    // The cloud: the world's ground to the horizon, and the thing the voyage reads as terrain.
+    this.sea = createCloudSea();
+    this.terrainMesh = this.sea.far;
+    for (const m of [this.sea.far, this.sea.near, this.sea.heads]) { this.own(m.geometry, m.material); this.scene.add(m); }
+    const env = createBwEnvironment(this.renderer, this.sea);
+    if (env) {
+      this.envTarget = env;
+      this.scene.environment = env.texture;
+      this.scene.environmentIntensity = 1;
+    }
   }
 
   /* ======================================================================
@@ -286,9 +250,6 @@ export class BellowsWorld {
   }
 
   initWorks() {
-    const aniso = this.renderer?.getMaxAnisotropy?.() || 8;
-    for (const t of this.M.deck.userData.surfaceMaps || []) t.anisotropy = aniso;
-
     this.deckMesh = new THREE.Mesh(this.own(buildDeckPlate(this.plan)), this.M.deck);
     this.deckMesh.name = 'bellows-deck';
     this.deckMesh.frustumCulled = false;
@@ -302,14 +263,6 @@ export class BellowsWorld {
     this.scene.add(this.works);
     this.scene.add(buildWorksLamps(this.ctx, works.lamps));
 
-    // The cloud sea is the world's ground to the horizon, and the thing the voyage reads as terrain.
-    this.sea = createCloudSea({ radius: 1500, y: SEA });
-    this.own(this.sea.geometry, this.sea.material);
-    this.terrainMesh = this.sea;
-    this.scene.add(this.sea);
-
-    this.cloudHeads = buildCloudHeads(this.ctx, SEA);
-    this.scene.add(this.cloudHeads);
     this.vista = buildVista(this.ctx);
     this.scene.add(this.vista);
   }
@@ -339,6 +292,14 @@ export class BellowsWorld {
   /* ======================================================================
      THE SIX HOSTS
      ====================================================================== */
+
+  /** What people have left standing about the decks (`props.js`). */
+  initClutter() {
+    const { group, colliders } = buildClutter(this);
+    this.scene.add(group);
+    this.clutter = group;
+    this.clutterColliders = colliders;
+  }
 
   /** Which way a site faces: toward the floor a player walks in from (derived from `approachPos`). */
   siteFacing(site) {
@@ -430,7 +391,7 @@ export class BellowsWorld {
     const marker = this.siteMarkers.get(questId);
     if (!marker || !marker.indicator) return;
     marker.indicator.material.emissiveIntensity = complete ? 1.7 : 0;
-    marker.indicator.material.color.setHex(complete ? FILAMENT : 0x4a4038);
+    marker.indicator.material.color.setHex(complete ? INDICATOR : 0x4a4038);
   }
 
   /** The way on foot to a bench: deck by deck, along the catwalks and ramps, door by door (`lib/workings.js`). */
@@ -449,7 +410,6 @@ export class BellowsWorld {
   initEffects() {
     const vents = [...this.vents, ...this.hostVents, ...(this.data.vents || []).map(v => [v.x, v.y, v.z])];
     this.effects = createBellowsEffects({
-      heightAt: (x, z) => this.getTerrainHeight(x, z),
       t4: this.t4,
       vents,
       renderer: this.renderer
@@ -466,8 +426,36 @@ export class BellowsWorld {
   }
 
   initCover() {
-    this.cover = makeCover({ sun: SUN_DIR, ...this.plan.coverSpec() });
+    const { boxes, openings } = this.plan.coverSpec(SUN_DIR);
+    this.cover = makeCover({ sun: SUN_DIR, boxes, openings, soft: 0.06 });
     this.cover.applyTo(this.scene);
+    // The sun in a room's dust, a box of air a room.
+    this.roomAir = [...new Set(openings.map(o => o.reach))].map(reach => {
+      const mesh = buildShaft(openings.filter(o => o.reach === reach), SUN_DIR, this.keyLight.color, 0.016);
+      this.own(mesh.geometry, mesh.material);
+      this.scene.add(mesh);
+      return mesh;
+    });
+  }
+
+  /**
+   * WHAT IS TOO FAR OFF TO SEE. A room's machinery is behind its own walls from anywhere but its door, and a drum across the works is a few
+   * pixels: a host is drawn within `HOST_SEEN` metres of its bench, a cell of clutter within `CLUTTER_SEEN` of its middle.
+   */
+  cullFar(p) {
+    for (const { site, group } of this.siteMarkers.values()) group.visible = Math.hypot(p.x - site.pos[0], p.z - site.pos[2]) < HOST_SEEN;
+    for (const m of this.clutter.children) { const c = m.geometry.boundingSphere || (m.geometry.computeBoundingSphere(), m.geometry.boundingSphere); m.visible = c.center.distanceTo(p) - c.radius < CLUTTER_SEEN; }
+  }
+
+  /**
+   * THE EYE. A plated room is a tenth as bright as the deck outside it, and an eye (or a camera) opens to it: `eye` multiplies the world's
+   * exposure while the player is under a roof (stage.js `draw`), coming up over a second and closing faster going out.
+   */
+  adaptEye(delta, p) {
+    const cv = this.cover.at(p.x, p.y, p.z), wide = this.lampPool?.clustered ? 1 : 1.3;
+    const want = 1 + (ROOM_EYE * wide - 1) * Math.min(1, cv.sky / 0.6), jump = !this._eyeAt || this._eyeAt.distanceToSquared(p) > 9;
+    (this._eyeAt = this._eyeAt || new THREE.Vector3()).copy(p);
+    this.eye = jump ? want : this.eye + (want - this.eye) * (1 - Math.exp(-delta / (want > this.eye ? 0.8 : 0.4)));
   }
 
   /** WHAT NEVER MOVES IS BAKED. The cased instruments, the indicators and the Compressor's moving parts stay their own meshes. */
@@ -510,6 +498,7 @@ export class BellowsWorld {
     for (const c of this.plan.wallColliders()) this.colliders.push(c);
     for (const c of this.plan.extraColliders()) this.colliders.push(c);
     for (const c of this.siteColliders) this.colliders.push(c);
+    for (const c of this.clutterColliders) this.colliders.push(c);
   }
 
   /* ======================================================================
@@ -525,6 +514,13 @@ export class BellowsWorld {
       const moved = followBwShadow(this.keyLight, cameraPos, SHADOW_FOLLOW_STEP);
       // The Compressor moves, so its shadow is re-drawn a little more often than a still world's.
       paceShadow(this.keyLight, moved, { live: this.benchesOpen > 0 && this.benchMoving !== false, every: 6 });
+      this.adaptEye(delta, cameraPos);
+      this.cullFar(cameraPos);
+      // Through a doorway across the works the dust in a room is nothing.
+      for (const m of this.roomAir) {
+        const b = m.geometry.parameters, d = (v, c, h) => Math.max(0, Math.abs(v - c) - h / 2);
+        m.visible = d(cameraPos.x, m.position.x, b.width) + d(cameraPos.z, m.position.z, b.depth) < 8;
+      }
       this.effects?.update(delta, this.elapsed, cameraPos);
       this.lampPool?.update(cameraPos);
     }
@@ -534,7 +530,7 @@ export class BellowsWorld {
       else if (m.kind === 'spin') o.rotation.z += m.rate * delta;
     }
     // Work lamps are old, not alarming: a slow filament drift.
-    this.lanternMat.emissiveIntensity = 1.35 + Math.sin(this.elapsed * 1.3) * 0.1;
+    this.lanternMat.emissiveIntensity = 5 + Math.sin(this.elapsed * 1.3) * 0.25;
   }
 
   dispose() {
