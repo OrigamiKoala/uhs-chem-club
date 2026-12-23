@@ -11,7 +11,7 @@
  */
 import * as THREE from 'three';
 import { MeshPhysicalNodeMaterial } from 'three/webgpu';
-import { normalView, positionViewDirection, uniform, float } from 'three/tsl';
+import { normalViewGeometry, positionViewDirection, uniform, float } from 'three/tsl';
 import { MarchingCubes } from 'three/examples/jsm/objects/MarchingCubes.js';
 import { pieces } from './chem.js';
 import { LONE_OUT, LOBE_R, unseen, capsulesOf } from './scene.js';
@@ -77,7 +77,7 @@ export class View3D {
     this.stick = new THREE.MeshStandardMaterial({ color: this.room ? '#b9b4ab' : STICK, roughness: 0.36, roughnessMap: this.wear[1], metalness: this.room ? 1 : 0.1 });
     this.pair = new MeshPhysicalNodeMaterial({ color: PAIR, roughness: 0.22, emissive: new THREE.Color(PAIR), emissiveIntensity: 0.14, clearcoat: fine ? 1 : 0, clearcoatRoughness: 0.08 });
     // A gel: thin to look through, denser and shinier where it curves away from the eye.
-    this.fade = uniform(1); const gel = (more, thin, thick) => { const m = new MeshPhysicalNodeMaterial({ transparent: true, depthWrite: false, side: THREE.FrontSide, roughness: 0.2, clearcoat: fine ? 1 : 0, clearcoatRoughness: 0.1, ...more }); const edge = float(1).sub(normalView.dot(positionViewDirection).abs().clamp(0, 1)); m.opacityNode = edge.pow(2.2).mul(thick - thin).add(thin).mul(this.fade); return m; };
+    this.fade = uniform(1); const gel = (more, thin, thick) => { const m = new MeshPhysicalNodeMaterial({ transparent: true, depthWrite: false, side: THREE.FrontSide, roughness: 0.2, clearcoat: fine ? 1 : 0, clearcoatRoughness: 0.1, ...more }); const edge = float(1).sub(normalViewGeometry.dot(positionViewDirection).abs().clamp(0, 1)); m.opacityNode = edge.pow(2.2).mul(thick - thin).add(thin).mul(this.fade); return m; };
     this.skin = gel({ vertexColors: true }, 0.22, 0.8);
     this.lobe = gel({ color: LOBE }, LOBE_ALPHA * 0.75, 0.9); this.capsule = new THREE.CapsuleGeometry(LOBE_R, 1, 12, 28);
     this.set = new THREE.Mesh(sweep(), new THREE.MeshLambertMaterial({ color: '#565356', vertexColors: true })); this.set.receiveShadow = true; this.set.frustumCulled = false; this.set.visible = Boolean(this.room); this.scene.add(this.set);

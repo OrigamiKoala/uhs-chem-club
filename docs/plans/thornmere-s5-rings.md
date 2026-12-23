@@ -13,8 +13,21 @@ Brief: `docs/prompts/thornmere-site.md`. Ideas and counts: `docs/plans/thornmere
 
 This branch was cut before sites 2 to 4 were committed. When they arrive, go through these:
 
-1. **Energy panel.** Site 4's plan has it built in `src/learn/chamber/`. This site needed it too and made `chamber/energy.js` (kind `energy`, and `energy:` on any stage or
-   lead card). Keep one. If site 4's stays, the places to convert are the second lead card of `diels-alder` 8, and stages `diels-alder` 9 and `boss` 5.
+1. **Energy panel: two exist.** Site 4 (PR 17, pushed 2026-12-23) has its own `src/learn/chamber/energy.js`, with the same kind name `energy` and the same rate equation. This site's
+   is `energy.js` with `energy-panel.js`. Keep site 4's, which has a flask as well, and convert the three places here: the second lead card of `diels-alder` 8, and stages `diels-alder` 9
+   and `boss` 5.
+
+   | Here | Site 4 |
+   | --- | --- |
+   | `hold: 12` | `hours: 12` |
+   | `at: 5` (opening temperature) | `temp: 5` |
+   | `depth: 20` | `product: -20` |
+   | `label` on a path | a drawing under each level: `start: { mols }` and `mols` on each path |
+   | `answer: { most, temp, atLeast }` | `ask: 'set'`, `answer: { most, share, temp }` |
+   | payload `{ temp }` | payload `{ temp, ran: true }` |
+   | `energy:` on a card | `panel: 'energy'` and `energy:` on a card |
+
+   Then move `energy-panel.js` to `archive/`, take out `beside()` in `chamber.js` and the `.ch-energy*` styles that are no longer read, and run the engine checks of both sites on the one that stays.
 2. **Shared chamber files changed here:** `shape.js` (`embed` retries until a held chair matches, `turnAt`), `eye.js` (a strip at the right for names), `scene.js` (`with`/`under`/`clear`, columns in `stack`), `site.js`
    and `chamber.js` (`become` steps, `mark` on a card, `energy`), `touch.js` (names beside marked places and beside stacked molecules), `view3d.js` and `view2d.js` (photorealistic materials, light, room), `chamber.css`, `tools/verify-chamber.mjs`,
    `tools/lib/mini-dom.mjs` (cancelling one animation frame no longer cancels them all). New: `ring.js`, `energy.js`, `energy-panel.js`, `gloss.js`.
@@ -22,14 +35,18 @@ This branch was cut before sites 2 to 4 were committed. When they arrive, go thr
    the progress table of the mega-world plan.
 4. **Generated files:** take either side, then run `node tools/gen-thornmere-layout.mjs` and `node tools/gen-pixel-maps.mjs thornmere`.
 5. **Words used here as already taught.** Site 5 does not explain them, so check each is a term of an earlier site: nucleophile, electrophile, leaving group, carbocation (site 2); alkene,
-   ketone, aldehyde, ester, amide, acid chloride, enolate, aldol reaction, oxidation, reduction, hydride (site 3); stereocenter, E and Z, kinetic product, thermodynamic product, epoxide (site 4).
+   ketone, aldehyde, ester, amide, acid chloride, enolate, aldol reaction, oxidation, reduction, hydride (site 3); stereocenter, E and Z, kinetic product, thermodynamic product, epoxide (site 4: all five
+   are in PR 17, and none of its 15 terms is also taught here).
 6. **Twice-taught words.** The check allows one entry a word. If an earlier site already has `axial`, `diene` or another of the 13 below, drop it from `s5-rings/terms.js`.
 7. **Order.** A quest opens when the built one before it is done. While sites 2 to 4 are drafts here, site 5 opens straight after site 1; that ends when they are live.
-8. **The Root Rings region** is a separate brief (`docs/prompts/thornmere-map-atv.md`) and is not built. The site's stations are reached from the world's quest list.
+8. **What a trial merge of PR 17 into this branch reports** (nothing was merged). Conflicts: `bank/unit13.json`, `chamber/chamber.js`, `energy.js`, `eye.js`, `scene.js`, `site.js`, `touch.js`,
+   `glossary/thornmere.js`, `tools/lib/mini-dom.mjs`. In all but `energy.js` both sides add to the same place, so keep both. The phone layout of a glass panel is solved twice: `fitPanel` there, `--ch-top` here; keep one.
+   Site 4 does not touch `view3d.js`, so the photorealistic view and the charge map fix come over whole. Its panels and turned bonds have not been looked at in the new light.
+9. **The Root Rings region** is a separate brief (`docs/prompts/thornmere-map-atv.md`) and is not built. The site's stations are reached from the world's quest list.
 
 ## Progress
 
-- [x] Baseline `npm run verify`: all pass but `verify:thornmere` cost and `verify:docs` (it names previews that are not in git, so they are missing from a fresh clone)
+- [x] Baseline `npm run verify`: all pass but `verify:thornmere` cost, `verify:bake` (Thornmere's light bake is older than its scenery) and `verify:docs` (it names previews that are not in git, so they are missing from a fresh clone)
 - [x] Chamber: held chairs, two ends met at once, energy panel, chair flip
 - [x] Chamber: photorealistic view at 3D On and 3D Off, looked at in headless stills (laptop, phone upright, phone sideways)
 - [x] Sections, 57 stages
