@@ -58,7 +58,7 @@ const LANTERNFALL_EXPOSURE = 1.12;
 const BELLOWS_EXPOSURE = 0.86;
 // Ember Reach is pale sinter under a sulphur haze in the afternoon: brighter ground than
 // Ligar's basalt and a dimmer sky than the salt pan's, so it sits between the two.
-const EMBER_EXPOSURE = 0.98;
+const EMBER_EXPOSURE = 1.08;
 // Mirrowen is frost shingle and grey-green water under a high white haze: pale ground, a bright sky
 // and ice that throws light back, so it takes a little less exposure than Ember Reach.
 const MIRROWEN_EXPOSURE = 0.9;
@@ -101,7 +101,7 @@ const WORLD_MODULES = {
   ligar: () => import("./ligar.js").then(m => m.LigarWorld),
   lanternfall: () => import("./lanternfall.js").then(m => m.LanternfallWorld),
   bellows: () => import("./bellows.js").then(m => m.BellowsWorld),
-  ember: () => import("./ember.js").then(m => m.EmberReachWorld),
+  ember: () => import("./ember.js").then(m => m.prepare().then(() => m.EmberReachWorld)),
   mirrowen: () => import("./mirrowen.js").then(m => m.MirrowenWorld),
   kettle: () => import("./kettle.js").then(m => m.KettleWorld),
   teeter: () => import("./teeter.js").then(m => m.TeeterWorld),

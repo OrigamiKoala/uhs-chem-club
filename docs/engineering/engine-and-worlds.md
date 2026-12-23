@@ -412,6 +412,12 @@ Cards that do anything else on the bench (go in an instrument, get tested, compl
   (`userData.skin`, `skinMean`) lays them by world metres: a material's `color` is only a tint, so anything that wants its colour must
   multiply by `skinMean` (the light bake and the pixel map do). A hall's `roofLights` in `hall-plan.js` move its roof sheets, its cover openings, its sun shafts
   and the light on its floor together. `world.eye` scales the exposure of the world's own draw (halls 1.7, pit 2.1, more on the pooled lamp tier).
+- **Ember Reach photographed (2026-12-23, `docs/plans/ember-photoreal.md`).** Every surface, the sky, the rock and the loose props are scans. The parts
+  Tallow made first are now shared in `src/three/scan/`: `store.js` `pictureStore` (which pictures a world waits for, and phone sizes), `skin.js`
+  `wardrobe` (skins laid by world metres; `shift`, `panels` and `pitch` for sheet goods, whose second reading must be moved and never turned) and
+  `pieces.js` `pieceStore` (packed models). Ember's own: `land.js` (the ground, whose far country is weathered offline into `real/land.bin`), `ground-real.js`,
+  `scarps.js` (cliff scans along each road cut), `air.js`, `lake.js`, `door-light.js`. A change to the land in `caldera-plan.js` means remaking the
+  land files, `ember.json`, the lightmaps and the pixel map, in that order (the plan lists the commands).
 - **Lanternfall realism pass (2026-11-27, `docs/archive/2026-12-09/plans/realism-lanternfall.md`).** Second user of `texture-pack.js`
   (six packs in `public/textures/lanternfall/`, 2.8 MB, T4 only, graded by `tools/textures/prep_lanternfall.py`).
   Lanternfall calls `loadTexturePack` + `dressFromPack` itself (not `dressWorld`) so a pack can be used for its relief
@@ -434,9 +440,9 @@ Cards that do anything else on the bench (go in an instrument, get tested, compl
   its own uvs instead of `worldUV`: the sphere's plates laid in courses). `plant.js` `billowPuff` makes a cumulus
   puff (displaced, flat-based, smooth); `turned` builds a lathe body band by band so flanges keep crisp edges.
   Contact shade is baked into the deck plate's vertex colour (`contactShapes` / `contactShade`).
-- **Ember Reach realism pass (2026-11-27, `docs/archive/2026-12-09/plans/realism-ember.md`).** Fourth user of `texture-pack.js`, through
+- **Ember Reach realism pass (2026-11-27, `docs/archive/2026-12-09/plans/realism-ember.md`; its ground, packs and sky were replaced on 2026-12-23, see "Ember Reach photographed", and `ember/ground.js` now serves Cinderhalo).** Fourth user of `texture-pack.js`, through
   `loadTexturePack` + `dressFromPack` (`EmberReachWorld.initPacks`): five Poly Haven packs in `public/textures/ember/`
-  (2.7 MB, T4 only, graded by `tools/textures/prep_ember.py`). Reusable pieces, all in Ember's own files:
+  (2.7 MB, T4 only, graded by `prep_ember.py`; both now in `archive/2026-12-23/ember-procedural/`). Reusable pieces, all in Ember's own files:
   `ember/ground.js` `patchEmberGround` (a terrain material samples photographs in WORLD METRES: one pack projected
   from above for level ground, one triplanar for steep ground, blended by slope with a frayed edge, anti-tile and far
   samples, each divided by its own mean so the vertex paint still sets the colour; the patch compiles at build with
