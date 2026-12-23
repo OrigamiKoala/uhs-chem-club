@@ -27,6 +27,7 @@ import { buildOutline, buildSwampOutlines, buildWorksOutline } from './outlines.
 import { Shop, mergeSteps } from './region-kit.js';
 import { buildChannels } from './regions/channels.js';
 import { buildPools } from './regions/pools.js';
+import { buildSnags } from './regions/snags.js';
 import { DETAIL_FAR, ENGINE_FAR } from './works/index.js';
 
 export const NEAR = 150;
@@ -49,7 +50,7 @@ const FAR_HAZE = 330;
 /** Lamps held ready for a region, so the number of lights in the scene never changes. */
 const LAMP_SLOTS = 30;
 
-const BUILDERS = { channels: buildChannels, pools: buildPools };
+const BUILDERS = { channels: buildChannels, pools: buildPools, snags: buildSnags };
 
 /** Discs in a grid, so asking about a point looks at the few near it. */
 class Discs {

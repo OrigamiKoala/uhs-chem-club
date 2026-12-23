@@ -740,6 +740,210 @@
         "z": -146,
         "r": 10
       }
+    },
+    {
+      "id": "s6-1",
+      "questId": "s6-spectra@1",
+      "stage": 1,
+      "pos": [
+        93.23,
+        0,
+        -115.14
+      ],
+      "approachPos": [
+        96.77,
+        1.6,
+        -112.2
+      ],
+      "exitPos": [
+        96.77,
+        1.6,
+        -112.2
+      ],
+      "exitLookAt": [
+        105.98,
+        1.6,
+        -104.51
+      ],
+      "label": "Station 1 - Mass Spectra",
+      "structure": "blasted-bole",
+      "region": "s6-spectra",
+      "built": true,
+      "flat": {
+        "x": 94,
+        "z": -114.5,
+        "r": 10
+      }
+    },
+    {
+      "id": "s6-2",
+      "questId": "s6-spectra@2",
+      "stage": 2,
+      "pos": [
+        101.17,
+        0,
+        -170.48
+      ],
+      "approachPos": [
+        100.38,
+        1.6,
+        -165.95
+      ],
+      "exitPos": [
+        100.38,
+        1.6,
+        -165.95
+      ],
+      "exitLookAt": [
+        98.3,
+        1.6,
+        -154.14
+      ],
+      "label": "Station 2 - Infrared Spectra",
+      "structure": "dug-house",
+      "region": "s6-spectra",
+      "built": true,
+      "flat": {
+        "x": 101,
+        "z": -169.5,
+        "r": 10
+      }
+    },
+    {
+      "id": "s6-3",
+      "questId": "s6-spectra@3",
+      "stage": 3,
+      "pos": [
+        127.28,
+        0,
+        -178.97
+      ],
+      "approachPos": [
+        128.31,
+        1.6,
+        -174.49
+      ],
+      "exitPos": [
+        128.31,
+        1.6,
+        -174.49
+      ],
+      "exitLookAt": [
+        131,
+        1.6,
+        -162.8
+      ],
+      "label": "Station 3 - Carbon-13 NMR",
+      "structure": "pole-lodge",
+      "region": "s6-spectra",
+      "built": true,
+      "flat": {
+        "x": 127.5,
+        "z": -178,
+        "r": 10
+      }
+    },
+    {
+      "id": "s6-4",
+      "questId": "s6-spectra@4",
+      "stage": 4,
+      "pos": [
+        169.86,
+        0,
+        -170.5
+      ],
+      "approachPos": [
+        165.89,
+        1.6,
+        -168.19
+      ],
+      "exitPos": [
+        165.89,
+        1.6,
+        -168.19
+      ],
+      "exitLookAt": [
+        155.53,
+        1.6,
+        -162.14
+      ],
+      "label": "Station 4 - Proton NMR",
+      "structure": "horn-house",
+      "region": "s6-spectra",
+      "built": true,
+      "flat": {
+        "x": 169,
+        "z": -170,
+        "r": 10
+      }
+    },
+    {
+      "id": "s6-5",
+      "questId": "s6-spectra@5",
+      "stage": 5,
+      "pos": [
+        177.39,
+        0,
+        -134.34
+      ],
+      "approachPos": [
+        172.85,
+        1.6,
+        -135.09
+      ],
+      "exitPos": [
+        172.85,
+        1.6,
+        -135.09
+      ],
+      "exitLookAt": [
+        161.01,
+        1.6,
+        -137.06
+      ],
+      "label": "Station 5 - Splitting",
+      "structure": "harp-house",
+      "region": "s6-spectra",
+      "built": true,
+      "flat": {
+        "x": 176.4,
+        "z": -134.5,
+        "r": 10
+      }
+    },
+    {
+      "id": "s6-6",
+      "questId": "s6-spectra@6",
+      "stage": 6,
+      "pos": [
+        144.65,
+        0,
+        -148.76
+      ],
+      "approachPos": [
+        141.66,
+        1.6,
+        -145.27
+      ],
+      "exitPos": [
+        141.66,
+        1.6,
+        -145.27
+      ],
+      "exitLookAt": [
+        133.85,
+        1.6,
+        -136.16
+      ],
+      "label": "Station 6 - Combining Spectra",
+      "structure": "wire-loft",
+      "region": "s6-spectra",
+      "built": true,
+      "flat": {
+        "x": 144,
+        "z": -148,
+        "r": 10
+      }
     }
   ],
   "landmarks": [

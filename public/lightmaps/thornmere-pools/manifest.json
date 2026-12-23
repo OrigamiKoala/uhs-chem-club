@@ -22,16 +22,16 @@
     "softDeg": 1.55,
     "sunToSky": 11.923
   },
-  "hash": "669252:dc8ef98f:d298b395",
+  "hash": "670933:57d6d6aa:baa74781",
   "groundHash": "22594:fd8ee7f2:97f07284",
-  "occluderTriangles": 669252,
+  "occluderTriangles": 670933,
   "coverBoxes": 14,
   "mean": {
     "sun": 0.925,
     "sky": 0.944,
     "bounce": 0.065
   },
-  "bytes": 683147,
+  "bytes": 683129,
   "command": "node tools/bake-lightmaps.mjs thornmere-pools",
   "probes": {
     "version": 7,
@@ -54,7 +54,7 @@
     "hMin": -1.324,
     "hMax": 4.8,
     "rays": 192,
-    "hash": "669252:dc8ef98f:d298b395",
+    "hash": "670933:57d6d6aa:baa74781",
     "probes": {
       "traced": 184830,
       "solid": 607,
@@ -66,6 +66,6 @@
     },
     "mean": 0.965,
     "min": 0.2,
-    "bytes": 666668
+    "bytes": 666682
   }
 }

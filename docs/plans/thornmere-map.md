@@ -11,7 +11,7 @@ This file is the working record of phase 1. A session that is cut off resumes fr
 | `s3-groups` | The Tapped Grove | Not started |
 | `s4-stereo` | The Still Pools | Built 2026-12-23. The owner has not driven it. Seen in stills on WebGL 2 only: the tar's reflections on a desktop WebGPU machine have not been looked at |
 | `s5-rings` | The Root Rings | Not started |
-| `s6-spectra` | The High Snags | Not started |
+| `s6-spectra` | The High Snags | Built 2026-12-23. The owner has not driven it. Seen in stills on WebGL 2 only (software drawing, no TRAA, no undergrowth, no mirror in the tar) |
 | `s7-biochem` | The Green Mire | Not started |
 
 ## How `core` is built
@@ -62,6 +62,24 @@ On the way in, the swamp's near rooms and the whole region are both close enough
 - To hold the budget, the swamp turns into its outline at 122 m from its middle instead of 140 m, for every region.
 - The ATV check's driver now brakes for bends (it took a 123 degree corner flat out and swung onto the bank). Its limits are unchanged.
 - Every gate has a disc behind each post, under the pole's bracket and barrel. The swamp's fallen trunk has one more each side of its torn end.
+
+### The High Snags (2026-12-23)
+
+| What | Now | Limit |
+| --- | --- | --- |
+| Drawn in it, the most of 42 places along its tracks | 199, 528k | 213, 530k |
+| Longest step while it is built | 4.5 ms | 8 ms |
+| Steepest track | 0.19 | 0.3 |
+
+- **The ground** is a skin stretched between what has a height of its own (room floors, tracks, shore, knolls), worked out once on a 2 m grid
+  (about 50 ms, when the world loads), then broken into the steps of old flows where nobody drives. The top is at 11 m.
+- **A fourth track**, `snags-crown`, runs round the summit past stations 3, 4 and 5. It starts and ends on other tracks.
+- **A climb.** A track point with a fourth number, `1`, lets the height run on through it. Other tracks keep their level steps.
+- **Too steep to climb.** A plan may export `TOO_STEEP`: `offGround` stops a body at a face steeper than that. `greenAt(y)` says how much moss and grass is left at a height.
+- **Burned trunks** (`burnt.js`): two kinds in the forest, with their own wood. Thirteen stand always, so the place is known from the swamp.
+- **To hold the draws and triangles everywhere**, two bare kinds of tree borrow another's far shape (`FAR_AS` in `trees.js`), and three far doorways are drawn with
+  their trunk. The `snags` sight on the east track moved from 252 m to 196 m, since 252 m now lies in this region.
+- Long steps in the Still Pools (the pile house's walls, 10 ms) and the Channels (three rooms, up to 8 ms) are now split. What they build is unchanged.
 
 ## What a new region needs
 
