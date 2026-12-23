@@ -68,6 +68,11 @@ function driveAlong(world, c, way, { onFrame = null, stopAt = 5 } = {}) {
     const aim = pts[Math.min(pts.length - 1, leg + 2 + Math.round(Math.abs(v.speed) * 0.22))];
     const want = Math.atan2(aim[0] - v.x, aim[1] - v.z), off = Math.atan2(Math.sin(want - v.yaw), Math.cos(want - v.yaw));
     c.analogMove.x = -Math.max(-1, Math.min(1, off * 2.6)); c.analogMove.y = Math.abs(off) > 0.9 ? 0.25 : Math.abs(off) > 0.45 ? 0.6 : 1;
+    // It brakes for a bend, as a person does: the most the way turns in the stretch it needs to slow down in.
+    const head = i => Math.atan2(pts[i + 1][0] - pts[i][0], pts[i + 1][1] - pts[i][1]), ahead = Math.min(pts.length - 2, leg + 3 + Math.round(v.speed * v.speed / 14));
+    let bend = 0; for (let i = leg + 1; i <= ahead; i++) { const d = head(i) - head(Math.max(leg, i - 5)); bend = Math.max(bend, Math.abs(Math.atan2(Math.sin(d), Math.cos(d)))); }
+    const most = bend > 1.2 ? 3 : bend > 0.6 ? 5 : bend > 0.3 ? 8 : Infinity;
+    if (v.speed > most) c.analogMove.y = v.speed > most + 1 ? -1 : 0; else if (most < Infinity) c.analogMove.y = Math.min(c.analogMove.y, 0.5);
     v.drive(dt, c); t += dt; onFrame?.(v, c, t);
     still = Math.abs(v.speed) < 0.3 ? still + dt : 0;
     if (still > 3) return { ok: false, t, at: [v.x, v.z] };
@@ -206,7 +211,7 @@ export async function runCountryChecks({ THREE, World, data, check, SHAPE, only 
     const wheels = flood(solid, [ATV_PARK.x, ATV_PARK.z - 2.4], 0.85);
     // The ATV is driven there from the pad, by the same code the player drives it with.
     if (does('drive')) {
-      const c = handsOn(THREE, w, solid), v = w.vehicle; v.mount(); w.setBenchDeployed(stations[0].questId, false);
+      const c = handsOn(THREE, w, solid), v = w.vehicle; v.stand(1); v.mount(); w.setBenchDeployed(stations[0].questId, false);
       let under = 0, tilt = 0, fast = 0, jump = 0; const last = new THREE.Vector3().copy(c.camera.position); let seen = 0;
       const nearest = stations.map(q => ({ q, way: MAP.wayTo(q.id, [v.x, v.z]) }));
       const goal = nearest[Math.floor(nearest.length / 2)].way;
@@ -227,7 +232,7 @@ export async function runCountryChecks({ THREE, World, data, check, SHAPE, only 
         if (out < 1.2) stuck++;
       }
       check(stuck === 0 && tries > 100, `run into whatever is there ${tries} times, it always gets away again`, `the ATV stayed stuck ${stuck} times of ${tries}`);
-      v.riding = false; v.x = ATV_PARK.x; v.z = ATV_PARK.z; v.yaw = ATV_PARK.yaw; v.placeDiscs();
+      v.riding = false; v.x = ATV_PARK.x; v.z = ATV_PARK.z; v.yaw = ATV_PARK.yaw; v.stand(1); v.placeDiscs();
       const spot = MAP.parkNear(region.x, region.z, g => country.isOpen(g), 14);
       check(spot && wheels.near(spot.x, spot.z, 1) && Math.hypot(spot.x - region.x, spot.z - region.z) < 45, 'left behind, it is brought to a track in the region');
     }

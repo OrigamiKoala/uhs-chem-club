@@ -324,6 +324,8 @@ export function buildFallenTrunk(w) {
   for (let z = z0; z <= z1 + 0.01; z += 1.25) for (const s of [-1, 1]) h.colliders.push({ lx: s * (R - 0.1), lz: z, r: 0.8 });
   for (let x = -R + 1; x <= R - 1; x += 1.25) h.colliders.push({ lx: x, lz: z0 + 0.2, r: 0.8 });
   for (const s of [-1, 1]) for (const x of [3.4, 4.6, 5.8, 7.0, 8.1]) h.colliders.push({ lx: s * x, lz: z1 + 0.2, r: 0.75 });
+  // The torn edge hangs out low past them at either side.
+  for (const s of [-1, 1]) h.colliders.push({ lx: s * 8.1, lz: z1 + 1.6, r: 0.85 });
   // The mixing floor: two feed tanks, one pipe from each, into one vessel.
   const zb = CZ - 5.2;
   k.cyl(g, [0.9, 0.9, 2.6, 18], M.steel, [-3.4, 1.5, zb]);

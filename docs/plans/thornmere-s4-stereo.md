@@ -19,7 +19,8 @@ Brief: `docs/prompts/thornmere-site.md`. Ideas and counts: `docs/plans/thornmere
 - [x] Every mirror form and E/Z form checked against RDKit, from the drawings and models the chamber makes
 - [x] Whole site read twice (as a beginner, as a chemist)
 - [x] The Still Pools: plan, build, checks, light bake
-- [ ] Live, layout, pixel map, docs, full verify, stills looked at
+- [x] Live, layout, pixel map, docs, full verify, stills looked at (not seen as pictures: boss questions 4 and 5)
+- [ ] Played by a person; the Still Pools driven and seen on a desktop WebGPU machine (the tar's reflections)
 
 ## What the chamber needed that it did not have
 

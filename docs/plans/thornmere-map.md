@@ -52,6 +52,17 @@ This file is the working record of phase 1. A session that is cut off resumes fr
 
 On the way in, the swamp's near rooms and the whole region are both close enough to be drawn in full. The camera never faces both.
 
+### The Still Pools (2026-12-23)
+
+| What | Now | Limit |
+| --- | --- | --- |
+| Drawn in it, the most of 23 places along its tracks | 213, 529k | 213, 530k |
+| Longest step while it is built | 7.0 ms | 8 ms |
+
+- To hold the budget, the swamp turns into its outline at 122 m from its middle instead of 140 m, for every region.
+- The ATV check's driver now brakes for bends (it took a 123 degree corner flat out and swung onto the bank). Its limits are unchanged.
+- Every gate has a disc behind each post, under the pole's bracket and barrel. The swamp's fallen trunk has one more each side of its torn end.
+
 ## What a new region needs
 
 1. Its plan: `src/three/thornmere/regions/<key>-plan.js` (ground, stations, walks, bridges), named in `REGIONS` in `map-plan.js`. Setting `plan`
