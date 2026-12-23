@@ -1,174 +1,119 @@
 /**
  * lanternfall/atmosphere.js — The sky over Lanternfall, and the light it throws.
  *
- * Lanternfall is an ice field under a permanent aurora. The sun is below the
- * horizon and stays there: what lights the ice is a deep blue polar dusk, a
- * band of teal at the edge of the world and, over the top of it, curtains of
- * green and violet light that move all the time. The aurora is the first
- * emission spectrum the player ever sees, so it is drawn as one: a few exact
- * colours, not a smear.
+ * Lanternfall is an ice field under a permanent aurora. The sun is below the horizon and stays there: a band of twilight low in the south, a
+ * deep blue over it, the stars and the Milky Way as they were photographed (`real/stars.bin`, `milky.jpg`), and in front of them the aurora
+ * (`aurora.js`), whose colours are the lines oxygen and nitrogen give out: the first emission spectrum the player ever sees.
  *
- * ONE SKY FUNCTION. `lfSky` draws the dome, and the same shader is rendered
- * once into a cube to make the environment the ice and the metal reflect, so
- * the aurora is in the frozen lake and in every glossy plate in the world.
+ * ONE SKY FUNCTION. `lfSky` draws the dome, and the same function is rendered once into a cube to make the environment the ice and the metal
+ * reflect. The aurora on the dome comes from its picture (`AuroraMap`), drawn before the frame; in the cube it is worked out directly.
  *
- * THE FOG IS THE HORIZON'S COLOUR. Aerial perspective is three's own `Fog`, in
- * the colour the dome shows at the horizon, with `near` and `far` read by the
- * voyage when it closes a cloud deck over the world.
+ * THE FOG IS THE HORIZON'S COLOUR. Aerial perspective is three's own `Fog`, in the colour the dome shows low down, with `near` and `far` read
+ * by the voyage when it closes a cloud deck over the world.
  *
- * Aesthetic contract (CLAUDE.md §1): nothing blooms. The aurora is dim and
- * layered, and it is a SKY: it is never a lamp, and it lights the ground only
- * by the faint tint the directional and hemisphere lights carry.
+ * Aesthetic contract (CLAUDE.md): nothing blooms. The aurora is a SKY: never a lamp, it lights the ground through the key light and the cube.
  */
 
 import * as THREE from 'three';
+import { NodeMaterial } from 'three/webgpu';
+import { Fn, vec2, vec3, vec4, atan, asin, dot, exp, max, mix, pow, smoothstep, sin, fract, length, texture, clamp } from 'three/tsl';
 import { skyMaterial, uniforms } from '../gpu/sky.js';
-import {
-  Fn, Loop, add, asin, atan, clamp, cos, dot, exp, float, floor, fract, int, length, max, mix, mul, pow, sin, smoothstep, step, sub, vec2, vec3
-} from 'three/tsl';
+import { PointSprites, pointAttribute, pointClip, pointCoord } from '../gpu/points.js';
 import { SKY_RENDER_ORDER } from '../sky-order.js';
+import { AuroraMap, auroraLight } from './aurora.js';
+import { picture, numbers } from './pictures.js';
 
 export const LFSKY = {
-  zenith: new THREE.Color('#040716'),
-  mid: new THREE.Color('#0b1b3b'),
-  horizon: new THREE.Color('#1c4a5e'),
-  glow: new THREE.Color('#2f7f86'),
-  ground: new THREE.Color('#1c2b3d')
+  zenith: new THREE.Color(0.0042, 0.0074, 0.0190),
+  mid: new THREE.Color(0.0085, 0.0170, 0.0400),
+  horizon: new THREE.Color(0.0270, 0.0480, 0.0800),
+  blue: new THREE.Color(0.050, 0.115, 0.215),
+  warm: new THREE.Color(0.300, 0.135, 0.060),
+  ground: new THREE.Color(0.0270, 0.0400, 0.0600)
 };
 
-/** Where the aurora's brightest curtain stands, measured from due south round to the west. */
-export const AURORA_AZ = THREE.MathUtils.degToRad(190);
+/** Where the sun is under the horizon: a little west of south (from north, turning east). */
+export const TWILIGHT_AZ = THREE.MathUtils.degToRad(200);
 
-/** Shared by the dome and the environment cube: one clock for the aurora. */
-export const lfSkyUniforms = uniforms({
-  uLfTime: 0,
-  uLfZenith: LFSKY.zenith,
-  uLfMid: LFSKY.mid,
-  uLfHorizon: LFSKY.horizon,
-  uLfGlow: LFSKY.glow,
-  uLfGround: LFSKY.ground,
-  uLfAuroraAz: AURORA_AZ
+/** Shared by the dome, the aurora's picture and the environment cube: one clock. */
+export const lfSkyUniforms = uniforms({ uLfTime: 0 });
+const { uLfTime } = lfSkyUniforms;
+
+/** The sky's light along `d`. `aurora(d)` gives the aurora's. */
+const lfSky = aurora => Fn(([d]) => {
+  const h = max(d.y, 0.0).toVar();
+  const C = c => vec3(c.r, c.g, c.b);
+  const sun = vec2(Math.sin(TWILIGHT_AZ), -Math.cos(TWILIGHT_AZ));
+  const side = dot(d.xz.div(max(length(d.xz), 0.001)), sun).toVar();
+  const near = smoothstep(-0.9, 1.0, side).toVar();
+  // The night: darker with height as the air above thins.
+  const c = mix(C(LFSKY.mid), C(LFSKY.zenith), smoothstep(0.18, 0.95, h)).toVar();
+  c.addAssign(C(LFSKY.horizon).mul(exp(h.mul(-6.5))));
+  // What is left of the day: blue well up the sky on that side, and the red end of it where the light has come farthest through the air.
+  c.addAssign(C(LFSKY.blue).mul(exp(h.mul(-4.2))).mul(near.mul(near)));
+  c.addAssign(C(LFSKY.warm).mul(exp(h.mul(-15.0))).mul(pow(near, 5.0)));
+  c.addAssign(vec3(0.10, 0.085, 0.05).mul(exp(pow(h.sub(0.10).div(0.075), 2.0).negate())).mul(pow(near, 6.0)));
+  // The Milky Way.
+  const m = texture(picture('milky'), vec2(atan(d.x, d.z.negate()).div(Math.PI * 2), asin(clamp(d.y, 0.0, 1.0)).div(Math.PI / 2))).level(0).rgb;
+  c.addAssign(m.mul(m).mul(vec3(0.030, 0.031, 0.036)).mul(near.mul(0.6).oneMinus()));
+  c.addAssign(aurora(d));
+  return mix(C(LFSKY.ground), c, smoothstep(-0.02, 0.0, d.y));
 });
 
-// The sky as TSL (transpiled from the GLSL it replaces, archived 2026-12-11; layouts kept only on pure functions).
-const { uLfTime, uLfZenith, uLfMid, uLfHorizon, uLfGlow, uLfGround, uLfAuroraAz } = lfSkyUniforms;
-const lfHash = Fn( ( [ p_immutable ] ) => {
+/**
+ * The stars, each where it stood when it was photographed over Rogland: a point a pixel or two across whose light is spread as a lens spreads it.
+ * Those near the horizon flicker, as the air there is deep.
+ */
+function createStars(radius) {
+  const buf = numbers.stars, n = buf ? (buf.byteLength - 4) / 10 : 1;
+  const pos = new Float32Array(n * 3), light = new Float32Array(n * 4);
+  const dv = buf && new DataView(buf);
+  for (let i = 0; i < n; i++) {
+    if (!dv) { pos.set([0, radius, 0], 0); break; }
+    const o = 4 + i * 10;
+    for (let c = 0; c < 3; c++) { pos[i * 3 + c] = dv.getInt16(o + c * 2, true) / 32767 * radius; light[i * 4 + c] = Math.pow(dv.getUint8(o + 6 + c) / 255, 1.6); }
+    light[i * 4 + 3] = Math.pow(2, dv.getUint8(o + 9) / 235 * 9);
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  geo.setAttribute('light', new THREE.BufferAttribute(light, 4));
+  const m = new NodeMaterial();
+  Object.assign(m, { name: 'lanternfall-stars', transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, lights: false });
+  const P = pointAttribute('position', 'vec3'), L = pointAttribute('light', 'vec4');
+  const big = smoothstep(2.0, 200.0, L.w);
+  m.vertexNode = Fn(() => { const c = pointClip(P, big.mul(4.0).add(3.0)); return vec4(c.xy, c.w.mul(0.999998), c.w); })();
+  m.fragmentNode = Fn(() => {
+    const q = pointCoord().sub(0.5).mul(2.0), r2 = dot(q, q);
+    const up = P.y.div(radius);
+    const flick = sin(uLfTime.mul(fract(P.x.mul(7.13)).mul(6.0).add(5.0)).add(P.z)).mul(smoothstep(0.7, 0.1, up)).mul(0.35).add(1.0);
+    // Past a point more light only makes a star look bigger, not whiter: the bright ones are held back.
+    const e = pow(L.w, 0.62).mul(0.05).mul(flick).mul(smoothstep(0.05, 0.4, up));
+    return vec4(L.rgb.mul(e).mul(exp(r2.mul(-5.0)).sub(0.0067)).max(0.0), 1.0);
+  })();
+  const s = new PointSprites(geo, m);
+  s.name = 'lanternfall-stars';
+  s.frustumCulled = false;
+  s.renderOrder = SKY_RENDER_ORDER + 1;
+  Object.assign(s.userData, { phys: 'ambient', noWeather: true, noMerge: true });
+  return s;
+}
 
-	const p = vec2( p_immutable ).toVar();
-	p.assign( fract( p.mul( vec2( 123.34, 456.21 ) ) ) );
-	p.addAssign( dot( p, p.add( 45.32 ) ) );
-
-	return fract( p.x.mul( p.y ) );
-
-} ).setLayout( {
-	name: 'lfHash',
-	type: 'float',
-	inputs: [
-		{ name: 'p', type: 'vec2' }
-	]
-} );
-
-const lfNoise = Fn( ( [ p_immutable ] ) => {
-
-	const p = vec2( p_immutable ).toVar();
-	const i = vec2( floor( p ) ).toVar(), f = vec2( fract( p ) ).toVar();
-	const u = vec2( f.mul( f ).mul( sub( 3.0, mul( 2.0, f ) ) ) ).toVar();
-
-	return mix( mix( lfHash( i ), lfHash( i.add( vec2( int( 1 ), int( 0 ) ) ) ), u.x ), mix( lfHash( i.add( vec2( int( 0 ), int( 1 ) ) ) ), lfHash( i.add( vec2( int( 1 ), int( 1 ) ) ) ), u.x ), u.y );
-
-} ).setLayout( {
-	name: 'lfNoise',
-	type: 'float',
-	inputs: [
-		{ name: 'p', type: 'vec2' }
-	]
-} );
-
-const lfFbm = Fn( ( [ p_immutable ] ) => {
-
-	const p = vec2( p_immutable ).toVar();
-	const s = float( 0.0 ).toVar(), a = float( 0.5 ).toVar();
-
-	Loop( { start: int( 0 ), end: int( 4 ) }, ( { i } ) => {
-
-		s.addAssign( a.mul( lfNoise( p ) ) );
-		p.assign( p.mul( 2.03 ).add( 11.7 ) );
-		a.mulAssign( 0.5 );
-
-	} );
-
-	return s;
-
-} ).setLayout( {
-	name: 'lfFbm',
-	type: 'float',
-	inputs: [
-		{ name: 'p', type: 'vec2' }
-	]
-} );
-
-const lfCurtain = Fn( ( [ az_immutable, el_immutable, seed_immutable, baseEl_immutable, height_immutable, speed_immutable ] ) => {
-
-	const speed = float( speed_immutable ).toVar();
-	const height = float( height_immutable ).toVar();
-	const baseEl = float( baseEl_immutable ).toVar();
-	const seed = float( seed_immutable ).toVar();
-	const el = float( el_immutable ).toVar();
-	const az = float( az_immutable ).toVar();
-	const ripple = float( lfFbm( vec2( az.mul( 2.6 ).add( seed.mul( 7.0 ) ).add( uLfTime.mul( speed ) ), seed.mul( 3.1 ) ) ) ).toVar();
-	const fold = float( lfFbm( vec2( az.mul( 6.0 ).sub( uLfTime.mul( speed ).mul( 1.7 ) ), seed.add( 9.0 ) ) ) ).toVar();
-	const lower = float( baseEl.add( ripple.sub( 0.5 ).mul( 0.18 ) ) ).toVar();
-	const t = float( el.sub( lower ).div( height ) ).toVar();
-	const body = float( smoothstep( 0.0, 0.07, t ).mul( sub( 1.0, smoothstep( 0.35, 1.0, t ) ) ) ).toVar();
-	const ray = float( add( 0.55, mul( 0.45, lfNoise( vec2( az.mul( 38.0 ).add( seed.mul( 20.0 ) ), uLfTime.mul( 0.4 ) ) ) ) ) ).toVar();
-	const vis = float( smoothstep( 0.25, 0.8, fold.add( ripple.sub( 0.5 ).mul( 0.6 ) ) ) ).toVar();
-	const low = vec3( 0.12, 1.0, 0.52 ).toVar();
-	const high = vec3( 0.55, 0.22, 0.95 ).toVar();
-	const c = vec3( mix( low, high, smoothstep( 0.1, 0.95, t ) ) ).toVar();
-
-	return c.mul( body ).mul( ray ).mul( vis );
-
-} );
-
-const lfSky = Fn( ( [ d_immutable ] ) => {
-
-	const d = vec3( d_immutable ).toVar();
-	const h = float( d.y ).toVar();
-	const az = float( atan( d.x, d.z ) ).toVar();
-	const el = float( asin( clamp( h, float( - 1.0 ), 1.0 ) ) ).toVar();
-	const col = vec3( mix( uLfHorizon, uLfMid, smoothstep( 0.0, 0.32, h ) ) ).toVar();
-	col.assign( mix( col, uLfZenith, smoothstep( 0.28, 0.92, h ) ) );
-	const side = float( add( 0.5, mul( 0.5, cos( az.sub( uLfAuroraAz ) ) ) ) ).toVar();
-	col.addAssign( uLfGlow.mul( exp( pow( max( h, 0.0 ).mul( 5.5 ), 1.2 ).negate() ) ).mul( add( 0.35, mul( 0.65, side ) ) ) );
-	const sp = vec2( az.mul( 62.0 ), el.mul( 62.0 ) ).toVar();
-	const s = float( lfHash( floor( sp ) ) ).toVar();
-	const star = float( step( 0.9965, s ).mul( smoothstep( 0.1, 0.5, h ) ) ).toVar();
-	star.mulAssign( add( 0.55, mul( 0.45, sin( uLfTime.mul( add( 1.0, s.mul( 3.0 ) ) ).add( s.mul( 40.0 ) ) ) ) ) );
-	col.addAssign( vec3( 0.75, 0.85, 1.0 ).mul( star ).mul( sub( 1.0, smoothstep( 0.0, 0.9, length( fract( sp ).sub( 0.5 ) ).mul( 2.0 ) ) ) ) );
-	const aur = float( smoothstep( float( - 0.2 ), 0.9, cos( az.sub( uLfAuroraAz ) ) ).mul( 0.8 ).add( 0.2 ) ).toVar();
-	const a = vec3( lfCurtain( az, el, 1.0, 0.30, 0.55, 0.05 ).add( lfCurtain( az.add( 1.7 ), el, 2.0, 0.40, 0.50, 0.04 ).mul( 0.7 ) ).add( lfCurtain( az.sub( 2.3 ), el, 3.0, 0.22, 0.60, 0.06 ).mul( 0.5 ) ) ).toVar();
-	col.addAssign( a.mul( aur ).mul( 0.62 ).mul( smoothstep( 0.02, 0.2, el ) ) );
-	col.assign( mix( col, uLfGround, sub( 1.0, smoothstep( float( - 0.12 ), 0.0, h ) ) ) );
-
-	return col;
-
-} );
-
-export function createLfSkyDome(radius = 900) {
-  const mat = skyMaterial(d => lfSky(d), { name: 'lanternfall-sky' });  const dome = new THREE.Mesh(new THREE.SphereGeometry(radius, 48, 32), mat);
+/** The dome. `map` (an AuroraMap) gives the aurora; without one it is worked out at every pixel. */
+export function createLfSkyDome(radius = 900, map = null) {
+  const sky = lfSky(map ? d => map.light(d) : d => auroraLight(d, uLfTime));
+  const mat = skyMaterial(d => sky(d), { name: 'lanternfall-sky' });
+  const dome = new THREE.Mesh(new THREE.SphereGeometry(radius, 48, 32), mat);
   dome.name = 'lanternfall-sky';
   dome.frustumCulled = false;
-  // DRAWN LAST OF THE OPAQUES, NOT FIRST. The dome sits at the far plane and
-  // depth-tests, so drawn after the ground it is shaded only on the pixels
-  // nothing else covered; drawn first (it was -10) its whole shader ran under
-  // every pixel of terrain that then painted over it. Every opaque body in the
-  // world writes depth, so the picture is unchanged. The bodies in the sky are
-  // opaque and draw before it, which rejects it on their pixels the same way.
+  // Drawn last of the opaques: it stands at the far plane and is shaded only on the pixels nothing else covered (sky-order.js).
   dome.renderOrder = SKY_RENDER_ORDER;
   dome.userData.phys = 'ambient';
   dome.userData.noWeather = true;
+  if (map) { dome.stars = createStars(radius * 0.98); dome.add(dome.stars); }
   return dome;
 }
+
+export const createAuroraMap = o => new AuroraMap(uLfTime, o);
 
 /**
  * A dome that follows whatever camera draws it, so the sky never parallaxes.
@@ -181,12 +126,11 @@ export function followCamera(dome, eye) {
 }
 
 /**
- * The light on the ice. A cool directional light from high in the aurora's part
- * of the sky, tinted green by it, and a hemisphere fill that is the polar dusk
- * above and a pale blue bounce off the ice below. Nothing here is a sun.
+ * The light on the ice. The aurora fills the north-western sky, so what comes from it comes from one broad side: a key light with a wide soft
+ * edge to its shadows, a little green in it. The rest is the dusk overhead and what the snow gives back of it. Nothing here is a sun.
  */
 export function createLfLights({ shadows }) {
-  const key = new THREE.DirectionalLight(new THREE.Color('#8fe8c0'), 1.35);
+  const key = new THREE.DirectionalLight(new THREE.Color('#dcebe4'), LF_KEY);
   key.position.set(-40, 120, -90);
   key.castShadow = Boolean(shadows);
   if (shadows) {
@@ -196,13 +140,13 @@ export function createLfLights({ shadows }) {
     key.shadow.camera.updateProjectionMatrix();
     key.shadow.bias = -0.0004;
     key.shadow.normalBias = 0.05;
-    key.shadow.radius = 2;
+    key.shadow.radius = 5;
   }
-  // The bounce is the snow giving back the sky, so it is never brighter than the sky (it was, which lit every face
-  // from below as much as from above and flattened them): a dim grey-blue under a brighter dusk overhead.
-  const hemi = new THREE.HemisphereLight(new THREE.Color('#5d7fbf'), new THREE.Color('#5f7684'), 1.4);
+  const hemi = new THREE.HemisphereLight(new THREE.Color('#a3b8d8'), new THREE.Color('#8b97a4'), 0.55);
   return { key, hemi };
 }
+/** The key light's strength when the aurora is at its middle. */
+export const LF_KEY = 1.05;
 
 const _dir = new THREE.Vector3();
 const _snap = new THREE.Vector3();
@@ -238,7 +182,7 @@ export function createLfEnvironment(renderer) {
   envScene.add(dome);
   const floor = new THREE.Mesh(
     new THREE.CircleGeometry(95, 32),
-    new THREE.MeshBasicMaterial({ color: new THREE.Color('#7fa6bb').multiplyScalar(0.55) })
+    new THREE.MeshBasicMaterial({ color: new THREE.Color(0.085, 0.105, 0.130) })
   );
   floor.rotation.x = -Math.PI / 2;
   floor.position.y = -2;

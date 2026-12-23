@@ -1,0 +1,41 @@
+# Lanternfall's scanned props, in the order of the squares of props_c / props_n (8 x 4, left to right from the top).
+# name  asset[/the material taken]  triangles  [bare: only its shape is used, in one of the world's own skins]
+drum barrel_03 1400
+drumb Barrel_02 1400
+crate wooden_crate_01 1800
+box wooden_military_crate 2800
+case old_military_crate 2400
+toolbox metal_toolbox 1800
+generator portable_generator 5000
+radio vintage_radio_transceiver/vintage_radio_transceiver 3200
+shelves steel_frame_shelves_02 2400
+rack worn_metal_rack 2400
+drawers drawer_cabinet 3000
+desk metal_office_desk 3000
+microscope vintage_microscope 3000
+instrument vintage_spacecraft_instrument 3000
+meter retro_multimeter 2000
+binder binder_notebook 900
+books book_encyclopedia_set_01/book_encyclopedia_set_01_cover 2600
+gas propane_tank 1400
+stove barrel_stove 3400
+oillamp vintage_oil_lamp/vintage_oil_lamp 1800
+lantern Lantern_01/Lantern_01_brass 2600
+walllamp industrial_wall_lamp/industrial_wall_lamp 1400
+hanglamp hanging_industrial_lamp/hanging_industrial_lamp 2200
+spade rusted_spade_01 900
+pick picke_dirty_01 900
+stool folding_wooden_stool 1400
+cabinet utility_box_02 2200
+power power_box_01 1800
+can metal_jerrycan_green 1700
+thermos modified_thermos 1000
+table wooden_table_02 196
+clipboard clipboard 500
+erratic namaqualand_boulder_04 9000 bare
+bouldera boulder_01 2400 bare
+boulderb namaqualand_boulder_05 1400 bare
+boulderc namaqualand_boulder_03 2400 bare
+stonea rock_07 420 bare
+stoneb rock_09 300 bare
+stonec stone_01 360 bare

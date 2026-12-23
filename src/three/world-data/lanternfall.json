@@ -16,9 +16,9 @@
   "ambience": {
     "keyLight": 10479812,
     "fillLight": 3889807,
-    "fogColor": 1716037,
-    "fogNear": 40,
-    "fogFar": 520,
+    "fogColor": 3425623,
+    "fogNear": 110,
+    "fogFar": 2600,
     "dustDensity": 0.4
   },
   "lake": {

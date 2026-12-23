@@ -23,18 +23,19 @@
 import * as THREE from 'three';
 import lanternfallData from './world-data/lanternfall.json' with { type: 'json' };
 import { tierAtLeast } from './tier.js';
+import { platedMetal, buildMaterial, enableAO, texSize, mergeStatic, consolidateStatic } from './materials/pbr-kit.js';
 import {
-  platedMetal, buildMaterial, enableAO, texSize, mergeStatic, consolidateStatic, addWorldBoxUV, addWorldVariation
-} from './materials/pbr-kit.js';
-import { iceCrust, lakeIce, carvedIce, grainSurface } from './materials/lanternfall-textures.js';
-import { loadTexturePack, dressFromPack, packsAvailable } from './materials/texture-pack.js';
-import {
-  createLfSkyDome, createLfLights, followLfShadow, createLfEnvironment, lfSkyUniforms, followCamera, LFSKY
+  createLfSkyDome, createAuroraMap, createLfLights, followLfShadow, createLfEnvironment, lfSkyUniforms, followCamera, LFSKY, LF_KEY
 } from './lanternfall/atmosphere.js';
-import { makeGlacierPlan, YARD } from './lanternfall/glacier-plan.js';
+import { prepare } from './lanternfall/pictures.js';
+import { wearSkin, wearSnow, fetchSkins } from './lanternfall/skin.js';
+import { groundLook, lakeLook, iceLook, crevasseLook, vistaLook, padLook, lanternLook } from './lanternfall/surfaces.js';
+import { buildFarGeometry } from './lanternfall/vista.js';
+import { isWebGPUTier } from './gpu/renderer.js';
+import { LevelMirror } from './gpu/mirror.js';
+import { makeGlacierPlan, YARD, LAKE } from './lanternfall/glacier-plan.js';
 import {
-  buildTerrainGeometry, buildLakeGeometry, buildCutFaces, buildShoreRidges, buildSnout, buildCrevasses, buildVista,
-  bakeContactShade
+  buildTerrainGeometry, buildLakeGeometry, buildCutFaces, buildShoreRidges, buildSnout, buildCrevasses, buildDrifts, buildStones, buildTower, bakeContactShade
 } from './lanternfall/ground.js';
 import { buildAuroraMast, buildCommsMast, buildLanternPost, buildCamp, buildSled, buildLandingPad } from './lanternfall/props.js';
 import { HOST_BUILDERS } from './lanternfall/stations.js';
@@ -44,6 +45,9 @@ import { makeCover } from './lib/cover.js';
 import { paceShadow, holdShadowUntilAsked } from './shadow-pace.js';
 import { attachCrew } from './npc/attach.js';
 
+/** What the world must have in hand before it is built (`stage.loadWorld` waits for it). */
+export { prepare };
+
 /** The amber filament every lantern in the world burns. A lamp is a lamp. */
 const FILAMENT = 0xd99423;
 
@@ -52,6 +56,9 @@ export const LF_SUN = new THREE.Vector3(-40, 120, -90).normalize();
 
 /** How far (m) the player walks before the key light's shadow box follows them. */
 const SHADOW_FOLLOW_STEP = 2;
+
+/** The rooms cut in ice: a lamp goes further in them, and the eye opens less. */
+const WHITE_ROOMS = new Set(['room-1', 'room-3', 'room-6', 'room-9']);
 
 export class LanternfallWorld {
   constructor(renderer) {
@@ -91,7 +98,8 @@ export class LanternfallWorld {
     this.enableAmbientOcclusion();
     // The people who work here, walking their rounds (`npc/attach.js`, `src/npc/crews/lanternfall.js`).
     this.crew = attachCrew(this, 'lanternfall');
-    this.initPacks();
+    // The skins' pictures follow while the ship is in flight.
+    this.packsReady = fetchSkins(this.renderer);
   }
 
   own(...objs) {
@@ -120,73 +128,79 @@ export class LanternfallWorld {
      MATERIALS
      ====================================================================== */
 
+  /**
+   * THE SURFACES are scans (`lanternfall/skin.js`: rock, steel, sheet, timber, canvas) or shaders fed by scans (`lanternfall/surfaces.js`: snow and
+   * ice). Here each is only a tint, a gloss and a name; the looks go on in `initSurfaces`, once everything is built, so that the vertex-coloured
+   * twins the kit makes take them too (a clone does not carry a shader patch).
+   */
   initMaterials() {
     const M = {};
-    const std = o => new THREE.MeshStandardMaterial(o);
-    // Every procedural set here is the lower-tier look and the fallback; at 3D On the photographed sets in
-    // `public/textures/lanternfall/` take the same slots (`initPacks`). Neutral grains carry the colour in the
-    // material, graded to the same mean as the photo that replaces them, so the tone does not move when it lands.
-    const grain = (kind, seed, mean, contrast = 0.18) => buildMaterial(
-      grainSurface({ kind, seed, mean, contrast, size: texSize(256) }), { repeat: 1, roughness: 1.0, metalness: 0 });
-    M.carved = buildMaterial(carvedIce({ size: texSize(256), seed: 3 }), { repeat: 2, roughness: 0.9 });
-    M.carved.envMapIntensity = 1.4;
-    M.snow = grain('snow', 1, 0.86, 0.05);
-    M.snow.color = new THREE.Color(0xf1f6f9);
+    const std = o => new THREE.MeshStandardMaterial({ roughness: 1, metalness: 0, ...o });
+    const both = THREE.DoubleSide;
+    // Ice: `surfaces.js` iceLook. The land in section is painted per vertex, the plates of lake ice are clearer and greener.
+    M.faceIce = std({ side: both });
+    M.snoutIce = std({ side: both });
+    M.roomIce = std({ side: both });
+    M.slab = std({ color: 0xc3dbe0 });
+    M.roomSlab = std({ color: 0xc8dde0, side: both });
+    M.carved = std({ color: 0xb4d2da });
+    M.snow = std({ color: 0xe7ecef, side: both });
+    M.snowBridge = std({ color: 0xc9d6df, side: both });
+    // Rock.
+    M.faceTill = std({ side: both });
+    M.rockWall = std({ side: both }); M.rockWall.color.setRGB(1.2, 1.2, 1.22);
+    M.rockFloor = std({ color: 0xd2d2d4 });
+    M.boulder = std({ color: 0xe2ded8 });
+    M.stack = std({ side: both }); M.stack.color.setRGB(1.55, 1.52, 1.46);
+    M.stackOut = std({ side: both }); M.stackOut.color.copy(M.stack.color);
+    M.roomTill = std({ side: both });
+    M.cragWall = std({ side: both }); M.cragWall.color.setRGB(1.35, 1.35, 1.38);
+    M.boulderIn = std({ color: 0xe2ded8, side: both });
+    M.footing = std({ color: 0xc8ccd0 });
+    // Metal, timber, cloth.
+    M.steel = std({ color: 0xc3ccd2, metalness: 0.35 });
+    M.darkSteel = std({ color: 0x87929a, metalness: 0.4 });
+    M.mastSteel = std({ color: 0xaeb6ba, metalness: 0.45 });
+    M.clad = std({ color: 0xc9cdcc, metalness: 0.1 });
+    // The crawler's paint, faded; steel that stands outdoors; enamel.
+    M.hull = std({ color: 0xc65b38, metalness: 0.15 });
+    M.steelOut = std({ color: 0xb4bcc0, metalness: 0.4 });
+    M.enamel = std({ color: 0x3f5247, roughness: 0.32, metalness: 0.1, side: both });
+    M.propsOut = std({ color: 0xffffff, metalness: 0.1 });
+    M.panel = std({ color: 0xd4dadd, metalness: 0.15, side: both });
+    M.paintRed = std({ color: 0xb8432e, metalness: 0.15 });
+    M.timber = std({ color: 0xe0cbb0 });
+    M.canvas = std({ color: 0xc7b68e, side: both });
+    // Outdoors: the pyramid tents, faded, and the sled's ash.
+    M.tentOut = std({ color: 0xc98a4c, side: both });
+    M.tarpOut = std({ color: 0x7f8a78, side: both });
+    M.timberOut = std({ color: 0xcdbb9f });
+    M.cladOut = std({ color: 0xc9cdcc, metalness: 0.1 });
+    M.domeOut = std({ color: 0xd6dad6, metalness: 0.15 });
+    M.deck = std({ color: 0x9aa3a6, metalness: 0.25 });
+    M.tarp = std({ color: 0x7f8a78, side: both });
+    M.rubber = std({ color: 0xffffff });
+    M.props = std({ color: 0xffffff, metalness: 0.1 });
+    M.rope = std({ color: 0xb09a72, roughness: 0.95 });
 
-    const metal = (paint, base, rust, seed, weather, panels, size) => buildMaterial(
-      platedMetal({ paint, metal: base, rust, panels, seed, weather, size: texSize(size) }), { repeat: 2, roughness: 1.0 }
-    );
-    M.steel = metal('#9fb0b8', '#7f8f98', '#8a6f58', 41, 0.42, 2, 512);
-    M.darkSteel = metal('#38444f', '#55626c', '#6b5543', 47, 0.5, 4, 256);
-    M.clad = metal('#b7a46f', '#8f8a78', '#7d5f45', 49, 0.48, 3, 256);
-    for (const m of [M.steel, M.darkSteel, M.clad]) { m.normalScale.set(1.2, 1.2); m.aoMapIntensity = 0.85; }
-
-    M.frost = std({ color: 0xd7eaf2, roughness: 0.42, metalness: 0, transparent: true, opacity: 0.42, depthWrite: false, side: THREE.DoubleSide });
-    M.glass = std({ color: 0xbfe0ea, roughness: 0.08, metalness: 0, transparent: true, opacity: 0.32, depthWrite: false });
-    M.glassDark = std({ color: 0x0b1219, roughness: 0.2, metalness: 0.2 });
+    M.frost = std({ color: 0xd7eaf2, roughness: 0.42, transparent: true, opacity: 0.42, depthWrite: false, side: both });
+    M.glass = std({ color: 0xbfe0ea, roughness: 0.08, transparent: true, opacity: 0.32, depthWrite: false });
+    M.glassDark = std({ color: 0x0b1219, roughness: 0.16, metalness: 0.2 });
     M.lantern = std({ color: 0x5a4a38, emissive: FILAMENT, emissiveIntensity: 1.4, roughness: 0.6 });
-    M.timber = grain('boards', 2, 0.62, 0.2);
-    M.timber.color = new THREE.Color(0x917859);
-    M.canvas = std({ color: 0x8f9a8a, roughness: 0.95, metalness: 0, side: THREE.DoubleSide });
-    M.tarp = std({ color: 0x6d7d87, roughness: 0.96, metalness: 0 });
-    M.footing = grain('rock', 4, 0.62);
-    M.footing.color = new THREE.Color(0xadbcc6);
-    M.rubber = std({ color: 0x1c2127, roughness: 0.95, metalness: 0.1 });
-    M.paper = std({ color: 0xcfd3cc, roughness: 0.95, metalness: 0 });
-    M.case = std({ color: 0xc4d3da, roughness: 0.48, metalness: 0.55 });
-    M.caseDark = std({ color: 0x2d3a44, roughness: 0.5, metalness: 0.5 });
-    M.paintRed = std({ color: 0x7e3428, roughness: 0.7, metalness: 0.2 });
+    M.paper = std({ color: 0xcfd3cc, roughness: 0.95 });
+    M.case = std({ roughness: 0.8, metalness: 0.3 }); M.case.color.setRGB(1.05, 1.15, 1.18);
+    M.caseDark = std({ color: 0x74848c, roughness: 0.8, metalness: 0.3 });
     // Lake water seen down a hole: black and still, a mirror.
-    M.water = std({ color: 0x06121a, roughness: 0.04, metalness: 0, envMapIntensity: 1.6 });
+    M.water = std({ color: 0x03090c, roughness: 0.03, envMapIntensity: 1.4 });
+    M.crevasse = std({ color: 0xffffff });
+    // The 3D Off map is drawn by night, not by day: what snow and ice look like on it (`tools/gen-pixel-maps.mjs`).
+    for (const [k, c] of [['faceIce', 0x516674], ['snoutIce', 0x61747f], ['roomIce', 0xc6d8e2], ['roomSlab', 0x9dbccb], ['slab', 0x667f92], ['snow', 0x2b3b4c], ['crevasse', 0x4a6070]]) M[k].userData.onMap = c;
 
-    // The land in section and the rooms' shells (painted per vertex where the colour says what the material is).
-    M.faceIce = buildMaterial(carvedIce({ size: texSize(256), seed: 7 }), { repeat: 1, roughness: 0.9 });
-    M.faceIce.envMapIntensity = 1.2;
-    // Till and rock walls are painted per vertex; the grain's mean is lifted back out by the colour.
-    M.faceTill = grain('cobble', 5, 0.6, 0.2);
-    M.faceTill.color = new THREE.Color().setScalar(1 / 0.6);
-    M.slab = buildMaterial(carvedIce({ size: texSize(256), seed: 11 }), { repeat: 1, roughness: 0.85 });
-    M.slab.color = new THREE.Color(0xc9dde4);
-    M.slab.envMapIntensity = 1.3;
-    M.snowBridge = grain('snow', 6, 0.86, 0.05);
-    M.snowBridge.color = new THREE.Color(0xc8d9e3);
-    M.rockWall = grain('rock', 7, 0.62);
-    M.rockWall.color = new THREE.Color().setScalar(1 / 0.62);
-    M.rockFloor = grain('rock', 8, 0.62);
-    M.rockFloor.color = new THREE.Color(0x777c84);
-    M.stone = grain('rock', 9, 0.62);
-    M.stone.color = new THREE.Color(0xb3aea8);
-    M.granite = grain('rock', 10, 0.62);
-    M.granite.color = new THREE.Color(0xc9c1b8);
-    M.panel = std({ color: 0xc4ccd0, roughness: 0.7, metalness: 0.2, side: THREE.DoubleSide });
-    M.serac = std({ color: 0xbcd6e4, roughness: 0.6, metalness: 0 });
-    M.channel = std({ color: 0x8eb0c2, roughness: 0.15, metalness: 0 });
-    M.crevasse = std({ color: 0x8fb4cf, roughness: 0.45, metalness: 0, side: THREE.DoubleSide });
-    M.crevasseDeep = std({ color: 0x0b1a26, roughness: 0.6, metalness: 0, side: THREE.DoubleSide });
-
-    // The bench's plate keeps the procedural plated steel it has always had: the photographed plate goes on the rest
-    // of the steel (`initPacks`), never on the surface a student works on.
-    M.benchTop = this.cloneBare(M.steel);
+    // The bench's plate keeps the plated steel it has always had: the surface a student works on.
+    M.benchTop = buildMaterial(
+      platedMetal({ paint: '#9fb0b8', metal: '#7f8f98', rust: '#8a6f58', panels: 2, seed: 41, weather: 0.42, size: texSize(512) }), { repeat: 2, roughness: 1.0 });
+    M.benchTop.normalScale.set(1.2, 1.2);
+    M.benchTop.aoMapIntensity = 0.85;
 
     for (const m of Object.values(M)) {
       this.own(m);
@@ -196,55 +210,48 @@ export class LanternfallWorld {
     this.lanternMat = M.lantern;
   }
 
-  /** A copy of a material that shares its maps but not its bookkeeping (Material.clone would serialise the maps). */
-  cloneBare(m) {
-    const ud = m.userData;
-    m.userData = {};
-    const c = m.clone();
-    m.userData = ud;
-    return c;
-  }
-
   /** A material and its vertex-coloured twin (`kit.js` makes the twin the first time a painted piece needs it). */
   matsOf(key) {
     return [this.M[key], this.M[`${key}__vc`]].filter(Boolean);
   }
 
-  /* ======================================================================
-     SURFACES IN METRES
-     ====================================================================== */
-
-  /**
-   * The shells, faces and slabs are built as sheets and boxes whose uvs run 0..1 across each piece, so one tile of
-   * any map was stretched across a whole face (a 50 m cliff, a 3.6 m panel). Laid from the world instead
-   * (`addWorldBoxUV`), every tile is a fixed size everywhere; the large surfaces also drift in tone and roughness
-   * and break their repeat (`addWorldVariation`). Applied once everything is built, so the vertex-coloured twins the
-   * kit cloned are patched too (a clone does not carry a shader patch).
-   */
+  /** Dress every material, its vertex-coloured twin with it. */
   initSurfaces() {
-    // [key, metres per uv unit (one tile = metres / the material's repeat), world variation or null]
-    const SURF = [
-      ['carved', 6, null],
-      ['faceIce', 4, { scale: 6, strength: 0.1, roughShift: 0.08, antiTile: 0.5 }],
-      ['slab', 3, { scale: 4, strength: 0.08, roughShift: 0.08, antiTile: 0.4 }],
-      ['faceTill', 3, { scale: 5, strength: 0.12, roughShift: 0.06, antiTile: 0.6 }],
-      ['rockWall', 3, { scale: 5, strength: 0.1, roughShift: 0.06, antiTile: 0.5 }],
-      ['rockFloor', 3, { scale: 5, strength: 0.08, roughShift: 0.06, antiTile: 0.5 }],
-      ['stone', 3, null], ['granite', 3, null], ['footing', 3, null],
-      ['timber', 1.5, null],
-      ['snow', 5, { scale: 8, strength: 0.05, roughShift: 0.05, antiTile: 0.6 }],
-      ['snowBridge', 5, null],
-      ['clad', 4, { scale: 6, strength: 0.1, roughShift: 0.08, antiTile: 0.4, streaks: 0.16 }],
-      ['steel', 2, null], ['darkSteel', 2, null]
-    ];
-    for (const [key, metres, wv] of SURF) {
-      for (const m of this.matsOf(key)) {
-        addWorldBoxUV(m, { metres });
-        if (wv) addWorldVariation(m, wv);
-      }
-    }
-    // The ground: the crust breaks its eleven-metre tile with a slow drift (the vertex paint carries the rest).
-    addWorldVariation(this.terrainMesh.material, { scale: 14, strength: 0.06, roughShift: 0.08, antiTile: 0.6 });
+    const each = (keys, look) => { for (const k of keys.split(' ')) for (const m of this.matsOf(k)) look(m); };
+    each('faceIce', m => iceLook(m, { snow: 0.9, bump: 1.1 }));
+    each('snoutIce', m => iceLook(m, { metres: 7, snow: 0.95, bump: 1.2 }));
+    each('roomIce', m => iceLook(m, { metres: 4.2, clear: 0.55, gloss: 1.1 }));
+    each('slab', m => iceLook(m, { metres: 3.4, snow: 1, clear: 0.55, gloss: 0.7, bump: 0.45 }));
+    each('roomSlab', m => iceLook(m, { metres: 3.4, clear: 0.45, gloss: 1.0, bump: 0.5 }));
+    each('carved', m => iceLook(m, { metres: 2.2, clear: 0.6, gloss: 0.7, bump: 0.5 }));
+    each('snow snowBridge', m => iceLook(m, { metres: 6, snow: 1, clear: 0.12, gloss: 2.2, bump: 0.35 }));
+    each('faceTill', m => { wearSkin(m, 'till', { bump: 1.6, drift: 0.25 }); wearSnow(m, { snow: 1, rime: 0.6 }); });
+    each('roomTill', m => wearSkin(m, 'till', { bump: 1.5, drift: 0.25 }));
+    each('cragWall', m => { wearSkin(m, 'bedrock', { bump: 1.5, drift: 0.25 }); wearSnow(m, { snow: 1, rime: 0.45 }); });
+    each('boulderIn', m => wearSkin(m, 'boulder', { bump: 1.3, drift: 0.2 }));
+    each('hull steelOut domeOut', m => { wearSkin(m, 'plate', { bump: 0.9, mixing: 0, streaks: 0.25 }); wearSnow(m, { snow: 1, rime: 0.35 }); });
+    each('case caseDark enamel', m => wearSkin(m, 'plate', { bump: 0.35, mixing: 0, scale: 0.7 }));
+    each('propsOut', m => { wearSkin(m, 'props', { box: false, mixing: 0, drift: 0 }); wearSnow(m, { snow: 1, rime: 0.3 }); });
+    each('rockWall rockFloor', m => wearSkin(m, 'bedrock', { bump: 1.5, drift: 0.25 }));
+    each('boulder', m => { wearSkin(m, 'boulder', { bump: 1.3, drift: 0.2 }); wearSnow(m, { snow: 1, rime: 0.3 }); });
+    each('stack', m => wearSkin(m, 'stack', { bump: 1.5, mixing: 0 }));
+    each('stackOut', m => { wearSkin(m, 'stack', { bump: 1.5, mixing: 0 }); wearSnow(m, { snow: 0.9, rime: 0.4 }); });
+    each('footing', m => wearSkin(m, 'till', { bump: 0.8 }));
+    each('steel', m => wearSkin(m, 'plate', { bump: 0.8, mixing: 0 }));
+    each('darkSteel', m => wearSkin(m, 'plate', { bump: 0.8, mixing: 0 }));
+    each('mastSteel', m => { wearSkin(m, 'pipe', { bump: 0.8 }); wearSnow(m, { snow: 0.7, rime: 0.8 }); });
+    each('clad cladOut', m => { wearSkin(m, 'wall', { bump: 1.1, streaks: 0.2, mixing: 0 }); wearSnow(m, { snow: 1, rime: 0.12 }); });
+    each('panel', m => wearSkin(m, 'plate', { bump: 0.5, scale: 1.4, mixing: 0 }));
+    each('paintRed', m => wearSkin(m, 'plate', { bump: 0.8, mixing: 0 }));
+    each('timber', m => wearSkin(m, 'timber', { bump: 1.0, mixing: 0 }));
+    each('canvas tarp', m => wearSkin(m, 'sacking', { scale: 1.6, bump: 0.7, drift: 0.3, mixing: 0 }));
+    each('tentOut tarpOut', m => { wearSkin(m, 'sacking', { scale: 1.3, bump: 0.6, drift: 0.35, mixing: 0 }); wearSnow(m, { snow: 0.45, rime: 0.35 }); });
+    each('timberOut', m => { wearSkin(m, 'timber', { bump: 1.0, mixing: 0 }); wearSnow(m, { snow: 0.7, rime: 0.3 }); });
+    each('deck', m => padLook(wearSkin(m, 'tread', { bump: 0.9, mixing: 0, drift: 0.3 })));
+    lanternLook(this.M.lantern);
+    each('rubber', m => wearSkin(m, 'rubber', { bump: 1.0 }));
+    each('props', m => wearSkin(m, 'props', { box: false, mixing: 0, drift: 0 }));
+    crevasseLook(this.M.crevasse);
   }
 
   /**
@@ -264,46 +271,6 @@ export class LanternfallWorld {
     }
     bakeContactShade(this.terrainMesh.geometry, { faces: this.plan.cutFaces(), boxes, circles });
     bakeContactShade(this.lakeMesh.geometry, { boxes, strength: 0.3 });
-  }
-
-  /**
-   * THE PHOTOGRAPHED SURFACES (`materials/texture-pack.js`, `public/textures/lanternfall/`, CC0, see LICENSE.md
-   * there). The world is complete with its procedural maps; at 3D On with a renderer the photo packs are fetched and
-   * put into the same map slots as they land, each sent to the GPU at once, during the flight. Nothing is fetched in
-   * Node or below T4, and a pack that fails leaves the procedural surface it would have replaced.
-   *
-   * `scale` = metres one procedural tile covers / metres one photo tile covers (LICENSE.md lists the photo sizes).
-   * The ice faces take only the rock's relief: no photograph reads as glacier ice in section, so the ice keeps its
-   * own procedural colour, gloss and air.
-   */
-  initPacks() {
-    if (!this.t4 || !packsAvailable(this.renderer)) return;
-    const base = '/textures/lanternfall';
-    const live = () => !this._disposed;
-    const crust = this.terrainMesh.material;
-    const each = (keys, o) => keys.flatMap(k => this.matsOf(k).map(m => [m, o]));
-    // Metal tones: the procedural plated steel had its paint in the map; a graded photo is neutral, so the paint
-    // moves into the colour (sRGB paint / photo mean) when the photo lands.
-    const tint = (keys, rgb) => () => { for (const k of keys) for (const m of this.matsOf(k)) m.color.setRGB(...rgb, THREE.SRGBColorSpace); };
-    const plan = [
-      { name: 'snow', mats: [[crust, { scale: (1 / 0.09) / 2.5, normalScale: 0.7 }], ...each(['snow', 'snowBridge'], { scale: 5 / 2.5, normalScale: 0.7 })] },
-      { name: 'rock', mats: each(['rockWall', 'rockFloor', 'stone', 'granite', 'footing'], { scale: 3 / 2.7, normalScale: 1.0 }) },
-      { name: 'rock', relief: true, mats: [...each(['faceIce'], { scale: 4 / 2.7, normalScale: 0.4 }), ...each(['slab'], { scale: 3 / 2.7, normalScale: 0.22 }), ...each(['carved'], { scale: 3 / 2.7, normalScale: 0.3 })] },
-      { name: 'till', mats: each(['faceTill'], { scale: 3 / 1.8, normalScale: 1.0 }) },
-      { name: 'timber', mats: each(['timber'], { scale: 1.5 / 1.5, normalScale: 0.8 }) },
-      { name: 'sheet', mats: each(['clad'], { scale: 2 / 2, normalScale: 1.0, aoIntensity: 0.6 }), after: tint(['clad'], [1.0, 0.89, 0.62]) },
-      {
-        name: 'plate', mats: each(['steel', 'darkSteel'], { scale: 1, normalScale: 0.8, aoIntensity: 0.6 }),
-        after: () => { tint(['steel'], [0.94, 1.0, 1.0])(); tint(['darkSteel'], [0.34, 0.41, 0.47])(); }
-      }
-    ];
-    this.packsReady = Promise.all(plan.map(entry => loadTexturePack(base, entry.name).then(pack => {
-      if (!live() || !pack) return;
-      // Relief only: the photo's normal, none of its colour, gloss or occlusion.
-      const use = entry.relief ? { diff: null, nor: pack.nor, arm: null } : pack;
-      for (const [mat, o] of entry.mats) this.own(...dressFromPack(mat, use, { ...o, renderer: this.renderer, albedo: !entry.relief }));
-      entry.after?.();
-    })));
   }
 
   /** Materials made after `initMaterials` (the kit's vertex-coloured twins) are owned once building is done. */
@@ -328,13 +295,15 @@ export class LanternfallWorld {
     if (env) {
       this.envTarget = env;
       this.scene.environment = env.texture;
-      this.scene.environmentIntensity = 0.85;
+      this.scene.environmentIntensity = 1.0;
     }
   }
 
   initSky() {
-    this.sky = createLfSkyDome(900);
+    this.aurora = this.renderer ? createAuroraMap({ size: this.t4 ? 1024 : 512 }) : null;
+    this.sky = createLfSkyDome(900, this.aurora);
     this.scene.add(this.sky);
+    this.scene.userData.beforeDraw = (renderer, camera) => { this.aurora?.draw(renderer); this.mirror?.draw(renderer, this.scene, camera); };
   }
 
   /* ======================================================================
@@ -347,44 +316,51 @@ export class LanternfallWorld {
   }
 
   initTerrain() {
-    const aniso = this.renderer?.getMaxAnisotropy?.() || 8;
-    const crust = buildMaterial(iceCrust({ size: texSize(512), seed: 5 }), { repeat: 1, roughness: 1.0 });
-    // The ground is laid with its uvs at 0.09 per metre: one tile is 11.1 m (`initPacks` scales the photo from it).
-    crust.vertexColors = true;
-    crust.normalScale.set(1.3, 1.3);
-    crust.envMapIntensity = 0.9;
-    for (const t of crust.userData.surfaceMaps || []) { t.anisotropy = aniso; this.own(t); }
-    this.own(crust);
-    const geo = this.own(buildTerrainGeometry(this.plan));
-    this.terrainMesh = new THREE.Mesh(geo, crust);
-    this.terrainMesh.name = 'lanternfall-ground';
+    const std = () => this.own(new THREE.MeshStandardMaterial({ roughness: 1, metalness: 0, vertexColors: true }));
+    const lie = (geo, mat, name) => {
+      const m = new THREE.Mesh(this.own(geo), mat);
+      m.name = name;
+      Object.assign(m.userData, { phys: 'ground', noWeather: true });
+      m.receiveShadow = this.t4;
+      this.scene.add(m);
+      return m;
+    };
+    this.terrainMesh = lie(buildTerrainGeometry(this.plan, { step: this.t4 ? 1.5 : 3 }), groundLook(std(), { t4: this.t4 }), 'lanternfall-ground');
     this.terrainMesh.frustumCulled = false;
-    this.terrainMesh.userData.phys = 'ground';
-    this.terrainMesh.userData.noWeather = true;
-    this.terrainMesh.receiveShadow = this.t4;
-    this.scene.add(this.terrainMesh);
-
-    // The frozen lake: dark clear ice, nearly a mirror, so the aurora is in it.
-    const lakeMat = buildMaterial(lakeIce({ size: texSize(512), seed: 9 }), { repeat: 1, roughness: 1.0 });
-    lakeMat.vertexColors = true;   // the contact shade round the caves on the ice (`initContacts`)
-    lakeMat.envMapIntensity = 2.0;
-    lakeMat.normalScale.set(0.7, 0.7);
-    for (const t of lakeMat.userData.surfaceMaps || []) { t.anisotropy = aniso; this.own(t); }
-    this.own(lakeMat);
-    const lake = new THREE.Mesh(this.own(buildLakeGeometry(this.plan)), lakeMat);
-    lake.name = 'lanternfall-lake';
-    lake.userData.phys = 'ground';
-    lake.userData.noWeather = true;
-    lake.receiveShadow = this.t4;
-    this.scene.add(lake);
-    this.lakeMesh = lake;
+    // On the desktop WebGPU tier the lake shows what stands round it: the scene drawn once more from under the ice.
+    if (this.t4 && this.renderer && isWebGPUTier(this.renderer)) {
+      this.mirror = new LevelMirror({ y: LAKE.ice, scale: 0.5, least: 0.01, hide: () => [this.lakeMesh] });
+    }
+    this.lakeMesh = lie(buildLakeGeometry(this.plan), lakeLook(std(), { mirror: this.mirror || null, t4: this.t4 }), 'lanternfall-lake');
+    this.lakeMesh.material.userData.onMap = 0x1d2f3f;
+    this.lakeMesh.geometry.computeBoundingBox();
+    if (this.mirror) this.mirror.within = this.lakeMesh.geometry.boundingBox;
+    // The country beyond, as it was surveyed.
+    const far = std(); far.vertexColors = false; far.color.set(0xd8dde2);
+    const country = this.own(buildFarGeometry(this.plan, { every: this.t4 ? 2 : 4 }));
+    vistaLook(far);
+    this.vistaMesh = new THREE.Group();
+    this.vistaMesh.name = 'lanternfall-country';
+    this.vistaMesh.userData.box = country.boundingBox;
+    this.vistaMesh.userData.noMerge = true;
+    for (const geo of country.userData.sectors) {
+      const m = new THREE.Mesh(this.own(geo), far);
+      m.name = 'lanternfall-country';
+      Object.assign(m.userData, { phys: 'ambient', noBake: true, noWeather: true });
+      this.vistaMesh.add(m);
+    }
+    this.vistaMat = far;
+    this.scene.add(this.vistaMesh);
 
     const ctx = this.ctx;
     this.scene.add(buildCutFaces(ctx, this.plan));
     this.scene.add(buildShoreRidges(ctx, this.plan));
-    this.scene.add(buildSnout(ctx));
+    this.drifts = buildDrifts(ctx, this.plan);
+    this.scene.add(this.drifts.group);
+    this.scene.add(buildSnout(ctx, this.plan));
     this.scene.add(buildCrevasses(ctx, this.plan));
-    this.scene.add(buildVista(ctx, this.plan));
+    this.scene.add(buildStones(ctx, this.plan));
+    this.scene.add(buildTower(ctx, this.plan));
     this.ownMadeMaterials();
   }
 
@@ -431,6 +407,7 @@ export class LanternfallWorld {
 
   initHosts() {
     this.siteColliders = [];
+    this.interiors = [];
     for (const site of this.data.sites) {
       const build = HOST_BUILDERS[site.id];
       if (!build || !site.built) continue;
@@ -439,6 +416,7 @@ export class LanternfallWorld {
       g.position.set(site.pos[0], site.pos[1], site.pos[2]);
       g.rotation.y = this.siteFacing(site);
       this.scene.add(g);
+      this.interiors.push({ room: this.plan.byId.get(host.room), group: g, inside: host.inside, gear: [], on: 2 });
       this.siteMarkers.set(site.questId, { site, group: g, indicator: host.bench.indicator, shell: host.shell });
       this.registerBenchAnchor(site, g, host.bench, host.benchLocal);
 
@@ -523,6 +501,9 @@ export class LanternfallWorld {
   /** The cover mask: inside every room the key light and the sky are taken out; what is left is the lamps. */
   initCover() {
     this.cover = makeCover({ sun: LF_SUN, ...this.plan.coverSpec() });
+    // What is only ever outdoors has no use for it, and a headwall set back into its own thickness must not take it for indoors.
+    const outdoors = ['faceIce', 'snoutIce', 'slab', 'snow', 'faceTill', 'cragWall', 'boulder', 'stackOut', 'hull', 'steelOut', 'mastSteel', 'propsOut', 'crevasse', 'tentOut', 'tarpOut', 'timberOut', 'deck', 'domeOut', 'cladOut'].flatMap(k => this.matsOf(k));
+    for (const m of [...outdoors, this.terrainMesh.material, this.lakeMesh.material, this.vistaMat]) m.userData.worldCover = true;
     this.cover.applyTo(this.scene);
   }
 
@@ -544,6 +525,12 @@ export class LanternfallWorld {
       if (!node.isGroup || node.userData.partBoxes || node.userData.noMerge || node.userData.phys) continue;
       if (node === this.effects?.group) continue;
       bake(node);
+    }
+    // What is in a room stays in its room's own meshes, to be drawn or not with it.
+    for (const q of this.interiors) {
+      q.group.userData.noMerge = true;
+      q.gear = q.group.children.filter(o => o !== this.siteMarkers.get(q.room.room.questId)?.shell && !o.userData.noMerge);
+      for (const o of [...q.inside, ...q.gear]) o.traverse(m => { m.castShadow = false; });
     }
     this.staticMerge = this.renderer ? consolidateStatic(this.scene) : null;
     const owned = new Set(this.disposables);
@@ -576,6 +563,7 @@ export class LanternfallWorld {
         default: break;
       }
     }
+    for (const c of this.drifts.colliders) this.colliders.push(c);
     // 3. The hosts' machinery and benches.
     for (const c of this.siteColliders) this.colliders.push(c);
   }
@@ -594,14 +582,53 @@ export class LanternfallWorld {
       paceShadow(this.keyLight, moved, { live: this.benchesOpen > 0 && this.benchMoving !== false, every: 30 });
       this.effects?.update(delta, this.elapsed, cameraPos);
       this.lampPool?.update(cameraPos);
+      this.adaptEye(delta, cameraPos);
+      this.lookIn(cameraPos);
     }
     // The key light breathes with the aurora: a slow green drift, never a flash.
-    this.keyLight.intensity = 1.25 + Math.sin(this.elapsed * 0.21) * 0.12;
+    this.keyLight.intensity = LF_KEY * (1 + Math.sin(this.elapsed * 0.21) * 0.08);
     this.lanternMat.emissiveIntensity = 1.35 + Math.sin(this.elapsed * 1.3) * 0.1;
+  }
+
+  /**
+   * A room is drawn only while its inside could be seen: from in it, or from in front of its door, not too far to the side. (Through walls of rock
+   * and ice nothing shows, so nothing is ever seen to come or go.) Room 6 opens off room 5 and goes with it.
+   */
+  lookIn(p) {
+    const seen = q => {
+      const { rect: r, room: rm } = q.room, d = rm.door, k = d.side, out = k.startsWith('min') ? -1 : 1, alongX = k.endsWith('Z');
+      if (p.x > r.minX - 1.2 && p.x < r.maxX + 1.2 && p.z > r.minZ - 1.2 && p.z < r.maxZ + 1.2) return 2;
+      const front = ((alongX ? p.z : p.x) - r[k]) * out, aside = Math.max(d.lo - (alongX ? p.x : p.z), 0, (alongX ? p.x : p.z) - d.hi);
+      // 2 and 1: with what stands in it, or (too far off to make that out in the dark) only its walls.
+      return front > 0 && aside < 1 + front * 5 ? (front + aside < 45 ? 2 : 1) : 0;
+    };
+    const by = new Map(this.interiors.map(q => [q.room.id, seen(q)]));
+    const both = this.plan.volumeAt(p.x, p.z)?.room;
+    if ((both?.id || both) === 'room-6') by.set('room-5', 2); else by.set('room-6', by.get('room-5'));
+    for (const q of this.interiors) {
+      const on = by.get(q.room.id);
+      if (on === q.on) continue;
+      q.on = on;
+      for (const o of q.inside) o.visible = on > 0;
+      for (const o of q.gear) o.visible = on > 1;
+    }
+  }
+
+  /** An eye opens in a dark room: the world's exposure is multiplied by `eye` under a roof (stage.js `draw`). */
+  adaptEye(delta, p) {
+    const v = this.plan.volumeAt(p.x, p.z), want = v && (v.kind === 'room' || v.kind === 'door') ? (WHITE_ROOMS.has(v.room?.id || v.room) ? 1.35 : 1.9) : 1;
+    const jump = !this._eyeAt || this._eyeAt.distanceToSquared(p) > 9;
+    (this._eyeAt = this._eyeAt || new THREE.Vector3()).copy(p);
+    this.eye = jump ? want : this.eye + (want - this.eye) * (1 - Math.exp(-delta / (want > this.eye ? 0.9 : 0.4)));
   }
 
   dispose() {
     this._disposed = true;
+    this.aurora?.dispose();
+    this.mirror?.dispose();
+    this.sky.material.dispose();
+    this.sky.stars?.geometry.dispose();
+    this.sky.stars?.material.dispose();
     this.crew?.dispose();
     this.crew = null;
     this.effects?.dispose();

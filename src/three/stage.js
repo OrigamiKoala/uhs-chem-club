@@ -99,7 +99,7 @@ const WORLD_MODULES = {
   erebus: () => import("./world.js").then(m => m.WorldScene),
   tallow: () => import("./tallow.js").then(m => m.prepare().then(() => m.TallowWorld)),
   ligar: () => import("./ligar.js").then(m => m.LigarWorld),
-  lanternfall: () => import("./lanternfall.js").then(m => m.LanternfallWorld),
+  lanternfall: () => import("./lanternfall.js").then(m => m.prepare().then(() => m.LanternfallWorld)),
   bellows: () => import("./bellows.js").then(m => m.BellowsWorld),
   ember: () => import("./ember.js").then(m => m.EmberReachWorld),
   mirrowen: () => import("./mirrowen.js").then(m => m.MirrowenWorld),
