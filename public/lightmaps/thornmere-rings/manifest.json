@@ -22,9 +22,9 @@
     "softDeg": 1.55,
     "sunToSky": 11.923
   },
-  "hash": "631541:c5fa4a48:ef900f0d",
+  "hash": "631045:a34d5e7c:acfe708f",
   "groundHash": "23230:e4c36ad:54bd91e4",
-  "occluderTriangles": 631541,
+  "occluderTriangles": 631045,
   "coverBoxes": 14,
   "mean": {
     "sun": 0.84,
@@ -54,7 +54,7 @@
     "hMin": -1.427,
     "hMax": 2.416,
     "rays": 192,
-    "hash": "631541:c5fa4a48:ef900f0d",
+    "hash": "631045:a34d5e7c:acfe708f",
     "probes": {
       "traced": 181733,
       "solid": 2716,
@@ -66,6 +66,6 @@
     },
     "mean": 0.858,
     "min": 0.2,
-    "bytes": 776820
+    "bytes": 776754
   }
 }

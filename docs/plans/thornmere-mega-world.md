@@ -10,10 +10,10 @@ a small boss at the end of each and the Carapace at the end of the world. Keep t
 | 0 | Archive the old Thornmere quests and the Erebus quest; build the chamber, the site list, stations, routes, saving and checks | Done 2026-12-21 |
 | 1 | The larger map and the ATV (`docs/prompts/thornmere-map-atv.md`): first `core`, with the Channels finished as the example; the owner drives it; then the other five regions, one session each | `core` built 2026-12-22, waiting for the owner's drive (`thornmere-map.md`) |
 | 2 | Site 1, The Basics (`docs/prompts/thornmere-site.md`, `{site}` = `s1-basics`). The owner plays it before any other site starts | Built 2026-12-22, with the tar works round its rooms; waiting for the owner to play it. Stage by stage: `thornmere-s1-basics.md` |
-| 3 | Sites 2 to 7, one fresh session each, in order | Site 4 (and its region, the Still Pools), Site 5 (Rings, and its region, the Root Rings), and Site 6 (Spectroscopy, and its region, the High Snags) built and joined 2026-12-23. No one has played or driven them yet. Stage by stage: `thornmere-s4-stereo.md`, `thornmere-s5-rings.md`, `thornmere-s6-spectra.md`. Sites 2, 3 and 7 are still to come |
+| 3 | Sites 2 to 7, one fresh session each, in order | Site 4 (and its region, the Still Pools), Site 5 (Rings, and its region, the Root Rings), and Site 6 (Spectroscopy, and its region, the High Snags) built and joined 2026-12-23. Site 7 (Biochemistry, and its region, the Green Mire) built on top of them the same day. No one has played or driven them yet. Stage by stage: `thornmere-s4-stereo.md`, `thornmere-s5-rings.md`, `thornmere-s6-spectra.md`, `thornmere-s7-biochem.md`. Sites 2 and 3 are still to come |
 | 4 | The finale: the Carapace, and a body in the chamber for each small boss | Not started |
 
-Sites 1, 4, 5 and 6 are live, so the star map opens Thornmere. The others join them as they are built.
+Sites 1, 4, 5, 6 and 7 are live, so the star map opens Thornmere. The others join them as they are built.
 
 ## 1. What the owner decided
 
@@ -43,7 +43,7 @@ six more parts of the same swamp round it. Each part has its own shape of ground
 | 4 Stereochemistry | **The Still Pools** (built), north-west | Tar so flat that it reflects. Leaning trunks stand in pairs and meet their reflections | 59 | The Twin |
 | 5 Rings | **The Root Rings** (built), north | The largest trees rotted away and left their roots: round walls, one inside another, that the track winds through | 57 | The Knot |
 | 6 Spectroscopy | **The High Snags** (built), north-east | The highest ground, above the mist. Bare, lightning-burned trunks carry the Fifth's listening wires, and the whole swamp can be seen | 54 | The Static |
-| 7 Biochemistry | **The Green Mire**, east | The one part where things grow: moss, ferns and shelves of fungus over fallen trunks | 58 | The Weaver |
+| 7 Biochemistry | **The Green Mire** (built), east | The one part where things grow: moss, ferns and shelves of fungus over fallen trunks | 58 | The Weaver |
 
 **What every part shares**, so it is plainly one world:
 

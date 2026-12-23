@@ -28,7 +28,8 @@ export const BAKE_WORLDS = {
   'thornmere-channels': ['../../src/three/thornmere.js', 'ThornmereWorld', 's2-nucleophiles'],
   'thornmere-pools': ['../../src/three/thornmere.js', 'ThornmereWorld', 's4-stereo'],
   'thornmere-rings': ['../../src/three/thornmere.js', 'ThornmereWorld', 's5-rings'],
-  'thornmere-snags': ['../../src/three/thornmere.js', 'ThornmereWorld', 's6-spectra']
+  'thornmere-snags': ['../../src/three/thornmere.js', 'ThornmereWorld', 's6-spectra'],
+  'thornmere-mire': ['../../src/three/thornmere.js', 'ThornmereWorld', 's7-biochem']
 };
 
 /** Bump when the bake's method or the manifest's meaning changes, so old bakes are reported stale. */

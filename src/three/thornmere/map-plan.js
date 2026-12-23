@@ -17,6 +17,7 @@ import * as CHANNELS from './regions/channels-plan.js';
 import * as POOLS from './regions/pools-plan.js';
 import * as RINGS from './regions/rings-plan.js';
 import * as SNAGS from './regions/snags-plan.js';
+import * as MIRE from './regions/mire-plan.js';
 
 const smooth = (a, b, t) => { const x = Math.max(0, Math.min(1, (t - a) / (b - a))); return x * x * (3 - 2 * x); };
 const lerp = (a, b, k) => a + (b - a) * k;
@@ -33,7 +34,7 @@ export const REGIONS = Object.freeze([
   { id: 's4-stereo', key: 'pools', name: 'The Still Pools', x: -134, z: -134, plan: POOLS },
   { id: 's5-rings', key: 'rings', name: 'The Root Rings', x: 0, z: -190, plan: RINGS },
   { id: 's6-spectra', key: 'snags', name: 'The High Snags', x: 134, z: -134, plan: SNAGS },
-  { id: 's7-biochem', key: 'mire', name: 'The Green Mire', x: 190, z: 0, plan: null }
+  { id: 's7-biochem', key: 'mire', name: 'The Green Mire', x: 190, z: 0, plan: MIRE }
 ].map(r => Object.freeze({ ...r, r: REGION_R, built: Boolean(r.plan) })));
 export const regionOf = id => REGIONS.find(r => r.id === id) || null;
 
@@ -48,6 +49,7 @@ const C = CHANNELS.TRACK.map(([u, v, y]) => [u - 134, v + 134, y]);
 const inPools = pts => pts.map(([u, v, y]) => [u - 134, v - 134, y]);
 const inRings = pts => pts.map(([u, v, y]) => [u, v - 190, y]);
 const inSnags = pts => pts.map(([u, v, ...y]) => [u + 134, v - 134, ...y]);
+const inMire = pts => pts.map(([u, v, ...y]) => [u + 190, v, ...y]);
 const hub = id => { const r = regionOf(id); return [r.x, r.z, 1.2]; };
 /** Each track as its control points [x, z, height], or [x, z, height, 1] on a climb. A branch starts on a point of the track it leaves. */
 const TRACKS_RAW = [
@@ -56,12 +58,12 @@ const TRACKS_RAW = [
   ['to-grove', [[-73, -4, 0.9], [-92, -7, 0.8], [-112, -3, 0.7], [-130, 0, 0.9], [-160, 1, 1.1], hub('s3-groups')]],
   ['to-pools', [[-75, -44, 0.9], [-87, -58, 0.8], [-97, -73, 0.7], ...inPools(POOLS.TRACK_IN)]],
   ['east', [[-17, 58, 0.5], [-7, 53.5, 0.5], [7, 51.5, 0.5], [22, 53, 0.5], [36, 58, 0.8], [50, 59, 0.9], [63, 51, 0.7], [73, 36, 0.8], [78, 18, 0.7], [79, 8, 0.9], [81, -8, 0.8], [84, -30, 0.7], [88, -54, 0.9], ...inSnags(SNAGS.TRACK_IN)]],
-  ['to-mire', [[79, 8, 0.9], [95, 3, 0.8], [112, 0, 0.7], [130, 0, 0.9], [160, 1, 1.1], hub('s7-biochem')]],
+  ['to-mire', [[79, 8, 0.9], [95, 3, 0.8], [112, 0, 0.7], ...inMire(MIRE.TRACK_IN)]],
   ['ring-2-3', [C[C.length - 1], [-164, 67, 0.9], [-170, 53, 0.9], [-180, 26, 1.1], hub('s3-groups')]],
   ['ring-3-4', [hub('s3-groups'), [-180, -26, 1.1], [-169, -53, 0.9], [-162, -67, 0.8], ...inPools(POOLS.RING_IN)]],
   ['ring-4-5', [...inPools(POOLS.RING_OUT), [-67, -163, 0.8], ...inRings(RINGS.RING_IN)]],
   ['ring-5-6', [...inRings(RINGS.RING_OUT), ...inSnags(SNAGS.RING_IN)]],
-  ['ring-6-7', [...inSnags(SNAGS.RING_OUT), [169, -53, 0.9], [180, -26, 1.1], hub('s7-biochem')]],
+  ['ring-6-7', [...inSnags(SNAGS.RING_OUT), ...inMire(MIRE.RING_IN)]],
   ['snags-crown', inSnags(SNAGS.CROWN)]
 ];
 

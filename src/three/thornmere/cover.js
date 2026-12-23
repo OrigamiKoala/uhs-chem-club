@@ -13,7 +13,7 @@
 import * as THREE from 'three';
 import { addPatch } from '../gpu/patch.js';
 import {
-  Fn, If, Loop, float, vec3, uniform, uniformArray, positionWorld, max, length, smoothstep, cos, sin, min, dot, normalWorldGeometry
+  Fn, If, Loop, float, vec3, uniform, uniformArray, positionWorld, max, length, smoothstep, cos, sin, min, dot, normalWorldGeometry, faceDirection
 } from 'three/tsl';
 
 let coverCount = 0;
@@ -58,6 +58,12 @@ export function createCover(count = 8, fall = 1.4) {
         const far = length(out).max(1e-3).toVar(); const half = min(h.x.sub(l.x), h.z.sub(l.z)).mul(0.5);
         k.mulAssign(float(1.0).sub(smoothstep(half.mul(0.86), half.mul(0.95), far).mul(smoothstep(0.1, 0.35, dot(n, out).div(far)))));
       });
+      // A round room whose roof comes down inside the mask (`skin`): above that height, what looks out and away from the middle is the roof's
+      // outside and keeps the sun and the sky; what looks in stays covered.
+      If(l.w.greaterThan(0.0).and(h.w.greaterThan(0.0)).and(k.greaterThan(0.0)), () => {
+        const out = p.sub(vec3(l.x.add(h.x).mul(0.5), l.y, l.z.add(h.z).mul(0.5))).toVar(), up = l.y.add(h.w).toVar();
+        k.mulAssign(float(1.0).sub(smoothstep(up, up.add(0.8), p.y).mul(smoothstep(0.1, 0.4, dot(n, out).div(length(out).max(1e-3))))));
+      });
       c.assign(max(c, k));
     });
     return c;
@@ -67,20 +73,21 @@ export function createCover(count = 8, fall = 1.4) {
     uniforms,
     /**
      * Give the mask its boxes: `[{ min: [x, y, z], max: [x, y, z], round?: radius, yaw?: angle }, ...]`, at most `count`. A box with `round` masks
-     * only the upright cylinder of that radius about its middle (a round room); one with `yaw` is turned about its middle.
+     * only the upright cylinder of that radius about its middle (a round room), and with `skin` as well leaves out the roof's outside from that
+     * many metres up; one with `yaw` is turned about its middle.
      */
     set(boxes) {
       if (boxes.length > count) throw new Error(`cover: ${boxes.length} boxes, the mask holds ${count}`);
       uniforms.uCoverLo.value.forEach(v => v.set(1e6, 1e6, 1e6, 0));
       uniforms.uCoverHi.value.forEach(v => v.set(-1e6, -1e6, -1e6, 0));
-      boxes.forEach((b, i) => { uniforms.uCoverLo.value[i].set(...b.min, b.round || 0); uniforms.uCoverHi.value[i].set(...b.max, b.yaw || 0); });
+      boxes.forEach((b, i) => { uniforms.uCoverLo.value[i].set(...b.min, b.round || 0); uniforms.uCoverHi.value[i].set(...b.max, b.round ? b.skin || 0 : b.yaw || 0); });
     },
     /** Patch one lit material (MeshStandardMaterial and its kin). Stacks with any other patch; safe to call twice. */
     apply(mat) {
       if (!mat || mat.userData.covered || mat.isMeshBasicMaterial || !mat.isMaterial || mat.isNodeMaterial && !mat.isMeshStandardNodeMaterial) return;
       mat.userData.covered = true;
       let k = null;
-      const K = () => k || (k = coverAt(positionWorld, normalWorldGeometry).toVar('tmCoverK'));
+      const K = () => k || (k = coverAt(positionWorld, normalWorldGeometry.mul(faceDirection)).toVar('tmCoverK'));
       addPatch(mat, {
         key: `cover${count}`,
         share: coverId,

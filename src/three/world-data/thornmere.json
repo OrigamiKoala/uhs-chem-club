@@ -1148,6 +1148,210 @@
         "z": -148,
         "r": 10
       }
+    },
+    {
+      "id": "s7-1",
+      "questId": "s7-biochem@1",
+      "stage": 1,
+      "pos": [
+        158.01,
+        0,
+        -36.83
+      ],
+      "approachPos": [
+        162.55,
+        1.6,
+        -37.61
+      ],
+      "exitPos": [
+        162.55,
+        1.6,
+        -37.61
+      ],
+      "exitLookAt": [
+        174.38,
+        1.6,
+        -39.64
+      ],
+      "label": "Station 1 - Amino Acids",
+      "structure": "moss-dome",
+      "region": "s7-biochem",
+      "built": true,
+      "flat": {
+        "x": 159,
+        "z": -37,
+        "r": 10
+      }
+    },
+    {
+      "id": "s7-2",
+      "questId": "s7-biochem@2",
+      "stage": 2,
+      "pos": [
+        206.23,
+        0,
+        -43.47
+      ],
+      "approachPos": [
+        205.18,
+        1.6,
+        -39
+      ],
+      "exitPos": [
+        205.18,
+        1.6,
+        -39
+      ],
+      "exitLookAt": [
+        202.43,
+        1.6,
+        -27.31
+      ],
+      "label": "Station 2 - Peptides and Proteins",
+      "structure": "root-lean",
+      "region": "s7-biochem",
+      "built": true,
+      "flat": {
+        "x": 206,
+        "z": -42.5,
+        "r": 10
+      }
+    },
+    {
+      "id": "s7-3",
+      "questId": "s7-biochem@3",
+      "stage": 3,
+      "pos": [
+        238.45,
+        0,
+        -12.8
+      ],
+      "approachPos": [
+        234.07,
+        1.6,
+        -11.41
+      ],
+      "exitPos": [
+        234.07,
+        1.6,
+        -11.41
+      ],
+      "exitLookAt": [
+        222.63,
+        1.6,
+        -7.78
+      ],
+      "label": "Station 3 - Sugars",
+      "structure": "shelf-house",
+      "region": "s7-biochem",
+      "built": true,
+      "flat": {
+        "x": 237.5,
+        "z": -12.5,
+        "r": 10
+      }
+    },
+    {
+      "id": "s7-4",
+      "questId": "s7-biochem@4",
+      "stage": 4,
+      "pos": [
+        225.69,
+        0,
+        33.22
+      ],
+      "approachPos": [
+        222.5,
+        1.6,
+        29.91
+      ],
+      "exitPos": [
+        222.5,
+        1.6,
+        29.91
+      ],
+      "exitLookAt": [
+        214.16,
+        1.6,
+        21.28
+      ],
+      "label": "Station 4 - Fats and Membranes",
+      "structure": "log-hall",
+      "region": "s7-biochem",
+      "built": true,
+      "flat": {
+        "x": 225,
+        "z": 32.5,
+        "r": 10
+      }
+    },
+    {
+      "id": "s7-5",
+      "questId": "s7-biochem@5",
+      "stage": 5,
+      "pos": [
+        189.98,
+        0,
+        45.5
+      ],
+      "approachPos": [
+        190.08,
+        1.6,
+        40.9
+      ],
+      "exitPos": [
+        190.08,
+        1.6,
+        40.9
+      ],
+      "exitLookAt": [
+        190.33,
+        1.6,
+        28.9
+      ],
+      "label": "Station 5 - Enzyme Mechanisms",
+      "structure": "spawn-house",
+      "region": "s7-biochem",
+      "built": true,
+      "flat": {
+        "x": 190,
+        "z": 44.5,
+        "r": 10
+      }
+    },
+    {
+      "id": "s7-6",
+      "questId": "s7-biochem@6",
+      "stage": 6,
+      "pos": [
+        198.95,
+        0,
+        1.67
+      ],
+      "approachPos": [
+        194.6,
+        1.6,
+        3.18
+      ],
+      "exitPos": [
+        194.6,
+        1.6,
+        3.18
+      ],
+      "exitLookAt": [
+        183.26,
+        1.6,
+        7.09
+      ],
+      "label": "Station 6 - DNA and RNA",
+      "structure": "weaver-lodge",
+      "region": "s7-biochem",
+      "built": true,
+      "flat": {
+        "x": 198,
+        "z": 2,
+        "r": 10
+      }
     }
   ],
   "landmarks": [

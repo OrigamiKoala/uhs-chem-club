@@ -12,7 +12,7 @@ This file is the working record of phase 1. A session that is cut off resumes fr
 | `s4-stereo` | The Still Pools | Built 2026-12-23. The owner has not driven it. Seen in stills on WebGL 2 only: the tar's reflections on a desktop WebGPU machine have not been looked at |
 | `s5-rings` | The Root Rings | Built 2026-12-23. The owner has not driven it. Seen in stills on WebGL 2 only |
 | `s6-spectra` | The High Snags | Built 2026-12-23. The owner has not driven it. Seen in stills on WebGL 2 only (software drawing, no TRAA, no undergrowth, no mirror in the tar) |
-| `s7-biochem` | The Green Mire | Not started |
+| `s7-biochem` | The Green Mire | Built 2026-12-23. The owner has not driven it. Seen in stills on WebGL 2, and in part on software WebGPU (undergrowth, mirror in the tar) |
 
 ## How `core` is built
 
@@ -93,6 +93,23 @@ On the way in, the swamp's near rooms and the whole region are both close enough
 - **To hold the draws and triangles everywhere**, two bare kinds of tree borrow another's far shape (`FAR_AS` in `trees.js`), and three far doorways are drawn with
   their trunk. The `snags` sight on the east track moved from 252 m to 196 m, since 252 m now lies in this region.
 - Long steps in the Still Pools (the pile house's walls, 10 ms) and the Channels (three rooms, up to 8 ms) are now split. What they build is unchanged.
+
+### The Green Mire (2026-12-23)
+
+| What | Now | Limit |
+| --- | --- | --- |
+| Drawn in it, the most of 28 places along its tracks | 212, 528k | 213, 530k |
+| Longest step while it is built | 6.2 ms | 8 ms |
+
+- **The place.** Nine great trunks came down across one another, and moss, ferns, fungus and young trees grow on them. The track from the swamp goes under the greatest, whose roots still hold one end nine
+  metres up. Six rooms, each built another way: a dome of turf, a lean-to on a tree's roots, a round house roofed by one shelf of fungus, a hall between two trunks, a glasshouse and a weaver's lodge.
+- **One declaration.** `GIANTS` in `regions/mire-plan.js` is read by the ground, the builder, the outline, the plants on the trunks' backs (`perchedIn`) and the clearance of what stands in the yards.
+- **Small things by zone.** A group with `userData.detail = { zone, within }` is merged with the others of its zone and drawn only from close by (`country.js` `gather`, `thin`). Without this the
+  region was 260k triangles over the limit.
+- **Leaning trunks touch what they lie on.** `userData.joins` names that one trunk; every other pair must stay apart.
+- **The overlap check of a region now measures slanted parts by their own turned boxes**, as the swamp's does. An upright box round a trunk that lies across the axes is mostly air.
+- **Roofs that come down low** (`ROOF_SKIN`, `skin` in `cover.js`): the mask that keeps the sun out of a round room left a black patch on the outside of its roof. Above that height a face that looks outward is in the day.
+- **Looks** (`growth-look.js`): deep moss from the ground's own photograph, so it runs on from the ground up a wall, and the zones, streaks and pores of bracket fungus. No picture was downloaded.
 
 ## What a new region needs
 

@@ -104,14 +104,25 @@ const BODIES = {
     }
     void r;
   },
-  mire(ctx, g, r) {
-    const { M } = ctx, hanks = [];
-    for (let i = 0; i < 15; i++) {
-      const a = i * 2.399, d = 7 + 9.2 * Math.sqrt(i), x = Math.cos(a) * d, z = Math.sin(a) * d, t = r() * 3.14, L = 9 + r() * 8, rr = 1.4 + r() * 1.1, c = Math.cos(t), s = Math.sin(t);
-      g.add(limb(ctx, [x - c * L, rr * 0.5, z - s * L], [x + c * L, rr * (0.9 + r() * 2.4), z + s * L], rr, rr * 0.7, M.barkV, { seed: i * 13, cols: 11, rows: 5, broken: 1 }));
-      for (let k = 0; k < 9; k++) { const f = (r() - 0.5) * 1.7 * L, q = k % 2 ? 1 : -1; hanks.push({ x: x + c * f - s * rr * 0.8 * q, y: rr * (1.5 + r() * 0.6), z: z + s * f + c * rr * 0.8 * q, L: 1 + r() * 1.6, w: 0.9 + r() * 0.8, turn: r() * 6.28 }); }
-      // Shelves of fungus out of the trunk's side: half discs, thick at the wood and thin at the lip.
-      for (let k = 0; k < 4; k++) { const f = (k / 3 - 0.5) * L * 1.2; const m = part(ctx, new THREE.CylinderGeometry(1.1 + r() * 0.5, 0.5, 0.3, 10, 1, false, 0, Math.PI), M.fungus, x + c * f - s * rr * 0.86, rr * (1.0 + (k % 2) * 0.5), z + s * f + c * rr * 0.86); m.rotation.y = Math.PI / 2 - t + Math.PI; g.add(m); }
+  mire(ctx, g, r, at) {
+    // The trunks where they lie, with a few of their shelves (the trees along the greatest are of the forest); the roofs behind by their shapes.
+    const { M } = ctx, { GIANTS, along, STATIONS } = at.plan, B = M.barkDark, hanks = [];
+    // Plain drums: a stock cylinder's rounded ends cost four times as much, and nobody sees them from here.
+    const drum = (top, foot, tall, mat, x, y, z, n) => { const o = part(ctx, new THREE.CylinderGeometry(top, foot, tall, n), mat, x, y, z); g.add(o); return o; };
+    for (const G of GIANTS) {
+      const [a, b] = [along(G, 0), along(G, 1)], m = limb(ctx, [a[0], a[2], a[1]], [b[0], b[2], b[1]], a[3], b[3], M.barkV, { seed: G.seed, cols: 6, rows: 2 }); g.add(m);
+      for (let i = 0; i < (G.plate ? 3 : 0); i++) { const [x, z, y, R] = along(G, 0.2 + i * 0.28), s = i % 2 ? 1 : -1, nx = -(b[1] - a[1]) / G.L * s, nz = (b[0] - a[0]) / G.L * s, f = part(ctx, new THREE.CylinderGeometry(R * 0.6, R * 0.25, 0.3, 5, 1, false, 0, Math.PI), M.fungus, x + nx * R * 0.9, y + 0.3, z + nz * R * 0.9); f.rotation.y = Math.atan2(nx, nz) - Math.PI / 2; g.add(f); }
+      if (G.a[2] > 5) for (let i = 0; i < 5; i++) { const t = 0.1 + i * 0.17, [x, z, y, R] = along(G, t), s = i % 2 ? 1 : -1; hanks.push({ x: x + s * R * 0.8, y: y - R * 0.4, z, L: 1.6 + r() * 1.6, w: 1 + r() * 0.6, turn: r() * 3 }); }
+      if (G.plate) { const p = drum(G.plate, G.plate * 0.86, 1.6, B, a[0], a[2], a[1], 10); p.rotation.set(Math.PI / 2, 0, -Math.atan2(a[0] - b[0], a[1] - b[1])); }
+    }
+    for (const s of STATIONS) {
+      const [x, z] = s.at, y = s.top, yaw = Math.atan2(s.face[0], s.face[1]), back = d => [x - s.face[0] * d, z - s.face[1] * d];
+      if (s.structure === 'moss-dome') { drum(8.4, 9.8, 5, B, x, y + 2.2, z, 9); drum(1.8, 8.4, 5, B, x, y + 7.1, z, 9); }
+      else if (s.structure === 'root-lean') { const [u, v] = back(9), p = drum(9.4, 8, 1.6, B, u, y + 5.9, v, 9); p.rotation.set(Math.PI / 2, 0, -yaw); box(ctx, g, 17, 6, 15, B, x, y + 2.8, z, no).rotation.y = yaw; }
+      else if (s.structure === 'shelf-house') { const [u, v] = back(12.4); drum(9, 9.2, 5, B, x, y + 2.4, z, 10); drum(10, 9, 1.4, M.fungus, x, y + 5.9, z, 10); drum(1.4, 3, 22, M.barkDark, u, y + 10.6, v, 10); }
+      else if (s.structure === 'log-hall') { box(ctx, g, 23, 4.4, 22, B, x, y + 2, z, no).rotation.y = yaw; const p = drum(0.3, 14, 4.6, B, x, y + 6.6, z, 4); p.rotation.y = yaw + Math.PI / 4; }
+      else if (s.structure === 'spawn-house') { drum(9.6, 9.8, 5.2, M.glassDark, x, y + 2.5, z, 8); drum(2.2, 9.6, 3.6, M.glassDark, x, y + 6.9, z, 8); }
+      else { drum(0.7, 10.3, 14.6, B, x, y + 7, z, 9); drum(1.7, 0.3, 2.4, B, x, y + 15.3, z, 8); }
     }
     g.add(ctx.forest.hanks(hanks));
   }

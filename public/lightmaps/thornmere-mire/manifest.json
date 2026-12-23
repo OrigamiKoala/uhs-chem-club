@@ -1,0 +1,71 @@
+{
+  "version": 2,
+  "world": "thornmere-mire",
+  "square": {
+    "minX": 110,
+    "maxX": 270,
+    "minZ": -80,
+    "maxZ": 80
+  },
+  "size": 1024,
+  "channels": {
+    "r": "sun visibility",
+    "g": "sky visibility",
+    "b": "bounce, share of open sky"
+  },
+  "sun": {
+    "direction": [
+      -0.35,
+      0.4226,
+      0.83601
+    ],
+    "softDeg": 1.55,
+    "sunToSky": 11.923
+  },
+  "hash": "536999:d95df8f0:82d1449",
+  "groundHash": "23208:7d9ce588:3c1187ee",
+  "occluderTriangles": 536999,
+  "coverBoxes": 14,
+  "mean": {
+    "sun": 0.851,
+    "sky": 0.886,
+    "bounce": 0.098
+  },
+  "bytes": 790852,
+  "command": "node tools/bake-lightmaps.mjs thornmere-mire",
+  "probes": {
+    "version": 7,
+    "file": "probes.png",
+    "n": 147,
+    "layers": 9,
+    "cell": 1.088435,
+    "bias": 0.8,
+    "layerHeights": [
+      0.4,
+      1.12,
+      2.08,
+      3.28,
+      4.72,
+      6.4,
+      8.32,
+      10.48,
+      12.88
+    ],
+    "hMin": -1.472,
+    "hMax": 1.939,
+    "rays": 192,
+    "hash": "536999:d95df8f0:82d1449",
+    "probes": {
+      "traced": 182852,
+      "solid": 1888,
+      "cover": 8556,
+      "shutIn": 1185,
+      "shutInRind": 980,
+      "neutral": 0,
+      "facesBeyondSheets": 8480
+    },
+    "mean": 0.921,
+    "min": 0.2,
+    "bytes": 737723
+  }
+}

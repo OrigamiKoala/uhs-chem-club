@@ -23,11 +23,11 @@ export class Shop {
   dispose() { for (const d of this.disposables) d.dispose(); this.disposables = []; this.lamps = []; }
 }
 
-const isKept = (o, root) => { for (let n = o; n && n !== root; n = n.parent) if (n.userData.noMerge || n.userData.mover || !n.visible) return true; return false; };
+const isKept = (o, root) => { for (let n = o; n && n !== root; n = n.parent) if (n.userData.noMerge || n.userData.mover || n.userData.detail || !n.visible) return true; return false; };
 
 /**
  * Merge every still part under `root` into one mesh a material, in `root`'s frame, `verts` vertices a slice. Parts under a mover or
- * anything marked `noMerge` are left as they are. The parts' own geometry is freed as it is used.
+ * anything marked `noMerge` or `detail` are left as they are. The parts' own geometry is freed as it is used.
  */
 export function* mergeSteps(root, own, verts = 5000) {
   root.updateMatrixWorld(true);

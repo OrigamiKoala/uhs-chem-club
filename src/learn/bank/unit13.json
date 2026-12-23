@@ -1217,6 +1217,310 @@
           "explanation": "The dip is a carbonyl, which leaves out the ring. Both aldehydes would show a hydrogen of area 1 above 9 ppm, so the ketone is left."
         }
       ]
+    },
+    "s7-biochem": {
+      "problems": [
+        {
+          "id": "s7-biochem#b1",
+          "quest": "s7-biochem",
+          "question": "Which of these amino acids has a side chain that carries a positive charge at pH 7?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$\\smiles{N[C@@H](CO)C(=O)O}$"
+            },
+            {
+              "id": "b",
+              "label": "$\\smiles{N[C@@H](CCC(N)=O)C(=O)O}$"
+            },
+            {
+              "id": "c",
+              "label": "$\\smiles{N[C@@H](CC(C)C)C(=O)O}$"
+            },
+            {
+              "id": "d",
+              "label": "$\\smiles{N[C@@H](CCCCN)C(=O)O}$"
+            }
+          ],
+          "answer": "d",
+          "explanation": "The amine at the end of a chain is a base with a $\\mathrm{p}K_a$ near 10.5, so at pH 7 it holds an extra proton. The nitrogen of an amide shares its pair with the carbonyl and takes no proton."
+        },
+        {
+          "id": "s7-biochem#b2",
+          "quest": "s7-biochem",
+          "question": "The three $\\mathrm{p}K_a$ values of an amino acid are 1.8 for the acid, 6.0 for a nitrogen of its side chain and 9.2 for the amine. Both nitrogens are positive while they hold their proton. What is its isoelectric point?",
+          "options": [
+            {
+              "id": "a",
+              "label": "3.9"
+            },
+            {
+              "id": "b",
+              "label": "5.5"
+            },
+            {
+              "id": "c",
+              "label": "7.6"
+            },
+            {
+              "id": "d",
+              "label": "9.2"
+            }
+          ],
+          "answer": "c",
+          "explanation": "With the acid bare and one of the two nitrogens still positive, the net charge is zero. That form lies between 6.0 and 9.2, and halfway is 7.6."
+        },
+        {
+          "id": "s7-biochem#b3",
+          "quest": "s7-biochem",
+          "question": "Which single bond of this molecule hardly turns at room temperature? $\\smiles{CC(=O)NCC}$",
+          "options": [
+            {
+              "id": "a",
+              "label": "The one from the first $\\ce{CH3}$ to the carbonyl carbon"
+            },
+            {
+              "id": "b",
+              "label": "The one from the carbonyl carbon to nitrogen"
+            },
+            {
+              "id": "c",
+              "label": "The one from nitrogen to the $\\ce{CH2}$"
+            },
+            {
+              "id": "d",
+              "label": "The one from the $\\ce{CH2}$ to the last $\\ce{CH3}$"
+            }
+          ],
+          "answer": "b",
+          "explanation": "Nitrogen shares its lone pair with the carbonyl, so that bond is partly double."
+        },
+        {
+          "id": "s7-biochem#b4",
+          "quest": "s7-biochem",
+          "question": "A short chain holds five different amino acids, V, W, X, Y and Z. It is cut in two ways. One gives the pieces V–W–X and Y–Z, and the other gives X–Y among its pieces. What is the order of the chain?",
+          "options": [
+            {
+              "id": "a",
+              "label": "V–W–X–Y–Z"
+            },
+            {
+              "id": "b",
+              "label": "Y–Z–V–W–X"
+            },
+            {
+              "id": "c",
+              "label": "V–W–X–Z–Y"
+            },
+            {
+              "id": "d",
+              "label": "Z–Y–X–W–V"
+            }
+          ],
+          "answer": "a",
+          "explanation": "The piece X–Y runs across the first cut, so X at the end of one piece is joined to Y at the start of the other."
+        },
+        {
+          "id": "s7-biochem#b5",
+          "quest": "s7-biochem",
+          "question": "A sugar in its ring form reacts with $\\smiles{CO}$ and a little acid, and one $\\ce{OH}$ group is replaced by $\\ce{OCH3}$. Which one?",
+          "options": [
+            {
+              "id": "a",
+              "label": "The one on the carbon outside the ring"
+            },
+            {
+              "id": "b",
+              "label": "The one that is axial, wherever it stands"
+            },
+            {
+              "id": "c",
+              "label": "The one farthest from the ring oxygen"
+            },
+            {
+              "id": "d",
+              "label": "The one on the carbon that also holds the ring oxygen"
+            }
+          ],
+          "answer": "d",
+          "explanation": "When that $\\ce{OH}$ leaves as water, the ring oxygen shares a lone pair with the carbon and steadies the positive charge. No other carbon of the ring has this help."
+        },
+        {
+          "id": "s7-biochem#b6",
+          "quest": "s7-biochem",
+          "question": "One pure anomer of a sugar is dissolved in water. After a few hours both anomers are there. What happened?",
+          "options": [
+            {
+              "id": "a",
+              "label": "The $\\ce{OH}$ group left as hydroxide and came back"
+            },
+            {
+              "id": "b",
+              "label": "The ring opened to the aldehyde and closed again"
+            },
+            {
+              "id": "c",
+              "label": "The ring turned over into its other chair"
+            },
+            {
+              "id": "d",
+              "label": "Two rings joined and came apart again"
+            }
+          ],
+          "answer": "b",
+          "explanation": "Closing the ring can put the new $\\ce{OH}$ on either side. Turning the chair over breaks no bond, so it cannot change one anomer into the other."
+        },
+        {
+          "id": "s7-biochem#b7",
+          "quest": "s7-biochem",
+          "question": "Hydrogen is added to every double bond of a vegetable oil. What happens to its melting point?",
+          "options": [
+            {
+              "id": "a",
+              "label": "It rises, because straight chains lie closer together"
+            },
+            {
+              "id": "b",
+              "label": "It falls, because the chains become heavier"
+            },
+            {
+              "id": "c",
+              "label": "It falls, because the esters break"
+            },
+            {
+              "id": "d",
+              "label": "It stays the same, because the chains keep their length"
+            }
+          ],
+          "answer": "a",
+          "explanation": "The cis double bonds bent the chains and kept them apart. Without them the chains are straight and pack closely, and the oil becomes a solid fat."
+        },
+        {
+          "id": "s7-biochem#b8",
+          "quest": "s7-biochem",
+          "question": "Which of these can hold tiny drops of oil in water?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$\\smiles{CCCCCCCCCCCC}$"
+            },
+            {
+              "id": "b",
+              "label": "$\\smiles{C[N+](C)(C)C}$"
+            },
+            {
+              "id": "c",
+              "label": "$\\smiles{CCCCCCCCCCCC[N+](C)(C)C}$"
+            },
+            {
+              "id": "d",
+              "label": "$\\smiles{OCC(O)CO}$"
+            }
+          ],
+          "answer": "c",
+          "explanation": "It needs a long nonpolar chain that sits in the oil and a charged end that faces the water. Only one of the four has both."
+        },
+        {
+          "id": "s7-biochem#b9",
+          "quest": "s7-biochem",
+          "question": "An enzyme makes a reaction a million times faster. How does it change the amount of product at equilibrium?",
+          "options": [
+            {
+              "id": "a",
+              "label": "There is a million times more product"
+            },
+            {
+              "id": "b",
+              "label": "It does not change"
+            },
+            {
+              "id": "c",
+              "label": "There is slightly more product"
+            },
+            {
+              "id": "d",
+              "label": "There is less product, because some stays on the enzyme"
+            }
+          ],
+          "answer": "b",
+          "explanation": "The enzyme lowers the barrier for the way there and for the way back alike. Start and product keep their energies, and those set the equilibrium."
+        },
+        {
+          "id": "s7-biochem#b10",
+          "quest": "s7-biochem",
+          "question": "In an active site the ring nitrogen of $\\smiles{CC1=CN=CN1}$ takes a proton from an $\\ce{OH}$ group as its oxygen attacks. Its $\\mathrm{p}K_a$ is near 7. What happens at pH 4?",
+          "options": [
+            {
+              "id": "a",
+              "label": "The enzyme is faster, because acid protonates the $\\ce{OH}$ group"
+            },
+            {
+              "id": "b",
+              "label": "Nothing changes, because the $\\ce{OH}$ group attacks alone"
+            },
+            {
+              "id": "c",
+              "label": "The enzyme is slow, because that nitrogen already holds a proton"
+            },
+            {
+              "id": "d",
+              "label": "The enzyme is slow, because the $\\ce{OH}$ group has lost its proton"
+            }
+          ],
+          "answer": "c",
+          "explanation": "Well below its $\\mathrm{p}K_a$ the nitrogen has no free pair left. Nothing takes the proton from oxygen, so its attack is weak."
+        },
+        {
+          "id": "s7-biochem#b11",
+          "quest": "s7-biochem",
+          "question": "A short piece of DNA has 10 base pairs. Four of them have three hydrogen bonds and the others have two. How many hydrogen bonds hold the piece together?",
+          "options": [
+            {
+              "id": "a",
+              "label": "20"
+            },
+            {
+              "id": "b",
+              "label": "22"
+            },
+            {
+              "id": "c",
+              "label": "26"
+            },
+            {
+              "id": "d",
+              "label": "24"
+            }
+          ],
+          "answer": "d",
+          "explanation": "Four pairs with three make 12, and six pairs with two make 12 more."
+        },
+        {
+          "id": "s7-biochem#b12",
+          "quest": "s7-biochem",
+          "question": "Hydroxide cuts RNA within hours, and DNA lasts far longer in it. What does RNA have that DNA lacks?",
+          "options": [
+            {
+              "id": "a",
+              "label": "An oxygen on the sugar beside each phosphate, which can attack it"
+            },
+            {
+              "id": "b",
+              "label": "A second negative charge on every phosphate"
+            },
+            {
+              "id": "c",
+              "label": "Esters between the sugar and the base"
+            },
+            {
+              "id": "d",
+              "label": "Bases that hydroxide turns into leaving groups"
+            }
+          ],
+          "answer": "a",
+          "explanation": "Without its proton that oxygen attacks the phosphate next to it, and the rest of the chain leaves. In DNA only a hydroxide from outside can attack, and the charge of the phosphate keeps it away."
+        }
+      ]
     }
   }
 }

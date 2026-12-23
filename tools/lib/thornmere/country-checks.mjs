@@ -163,7 +163,7 @@ export async function runCountryChecks({ THREE, World, data, check, SHAPE, only 
       for (const o of nodes) { home.set(o, o.parent); }
       root.updateMatrixWorld(true); for (const o of nodes) root.attach(o);
       const joined = new Set(nodes.filter(o => o.userData.joins).map(o => [o.name, o.userData.joins].sort().join(' <-> ')));
-      const pairs = pairsOf(findOverlaps(root, { tolerance: 0.06, label: o => o.name || o.type })).filter(([k]) => !joined.has(k));
+      const pairs = pairsOf(findOverlaps(root, { tolerance: 0.06, turned: true, label: o => o.name || o.type })).filter(([k]) => !joined.has(k));
       check(pairs.length === 0, `no two of its ${nodes.length} things share space`, `things share space:\n${pairs.slice(0, 24).map(([k, h]) => `         ${h.depth.toFixed(2)} m  ${k}  at ${h.at.join(', ')} (${(h.at[0] - region.x).toFixed(1)}, ${(h.at[2] - region.z).toFixed(1)})`).join('\n')}`);
       const sunk = [];
       const box = new THREE.Box3();

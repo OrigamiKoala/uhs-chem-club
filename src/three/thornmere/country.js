@@ -29,6 +29,7 @@ import { buildChannels } from './regions/channels.js';
 import { buildPools } from './regions/pools.js';
 import { buildRings } from './regions/rings.js';
 import { buildSnags } from './regions/snags.js';
+import { buildMire } from './regions/mire.js';
 import { DETAIL_FAR, ENGINE_FAR } from './works/index.js';
 
 export const NEAR = 150;
@@ -51,7 +52,7 @@ const FAR_HAZE = 330;
 /** Lamps held ready for a region, so the number of lights in the scene never changes. */
 const LAMP_SLOTS = 30;
 
-const BUILDERS = { channels: buildChannels, pools: buildPools, rings: buildRings, snags: buildSnags };
+const BUILDERS = { channels: buildChannels, pools: buildPools, rings: buildRings, snags: buildSnags, mire: buildMire };
 
 /** Discs in a grid, so asking about a point looks at the few near it. */
 class Discs {
@@ -237,7 +238,8 @@ export class Country {
       }
     }
     const made = r.value;
-    if (!raw) yield* this.gather(near, shop);
+    s.details = [];
+    if (!raw) yield* this.gather(near, shop, s.details);
     s.animate = made.animate;
     for (const c of made.solids) s.solids.add({ x: c.x + region.x, z: c.z + region.z, radius: c.radius });
     near.updateMatrixWorld(true);
@@ -276,9 +278,23 @@ export class Country {
   }
 
   /** The finished things' meshes, brought together by material, near half and far half, so that a region is a few dozen draws. */
-  *gather(near, shop) {
+  *gather(near, shop, details) {
     near.updateMatrixWorld(true);
     const halves = new Map(), c = new THREE.Vector3(), take = [];
+    // Small things that are only worth drawing from close by, one group for each place they stand in (`userData.detail`; `thin` shows them).
+    const zones = new Map(), close = [];
+    for (const node of near.children) node.traverse(o => { if (o.userData.detail) close.push(o); });
+    for (const o of close) {
+      const { zone, within } = o.userData.detail;
+      if (!zones.has(zone)) { const q = new THREE.Group(); q.name = `things-${zone}`; q.userData.noMerge = true; q.userData.within = within; zones.set(zone, q); near.add(q); q.updateMatrixWorld(true); }
+      zones.get(zone).attach(o); delete o.userData.detail;
+    }
+    for (const q of zones.values()) {
+      yield* mergeSteps(q, g => shop.own(g));
+      const b = new THREE.Box3().setFromObject(q), m = b.getCenter(new THREE.Vector3());
+      details.push({ o: q, x: m.x, z: m.z, far: q.userData.within + Math.max(0, Math.hypot(b.max.x - b.min.x, b.max.z - b.min.z) / 2 - 9) });
+      yield;
+    }
     const walk = (o, phys, live) => {
       const p = phys || o.userData.phys || '';
       if (o.userData.noMerge || o.userData.mover || !o.visible || o.name === 'channels-tar' || o === near.children[0]) return;
@@ -304,7 +320,7 @@ export class Country {
     const w = this.world;
     const mine = Object.values(REGION_HOSTS).filter(h => h.region === regionId).map(h => {
       const y = groundHeight(...h.centre), R = ROOM.r;
-      return { min: [h.centre[0] - R, y - 0.5, h.centre[1] - R], max: [h.centre[0] + R, y + 6.4, h.centre[1] + R], round: 7.4 };
+      return { min: [h.centre[0] - R, y - 0.5, h.centre[1] - R], max: [h.centre[0] + R, y + 6.4, h.centre[1] + R], round: 7.4, skin: regionOf(regionId).plan.ROOF_SKIN || 0 };
     });
     return [...w.swampCover, ...mine];
   }
@@ -410,6 +426,7 @@ export class Country {
       for (const m of works.movers) { const show = Math.hypot(eye.x - m.x, eye.z - m.z) < ENGINE_FAR + (m.o.visible ? 5 : 0); if (m.o.visible !== show) m.o.visible = show; }
       for (const q of works.details) { const reach = DETAIL_FAR + (q.o.visible ? 5 : 0), show = !far && q.near.some(n => Math.hypot(eye.x - n.x, eye.z - n.z) - n.r < reach); if (q.o.visible !== show) q.o.visible = show; }
     }
+    for (const q of this.regions.values()) if (q.near) for (const d of q.details || []) { const show = Math.hypot(eye.x - d.x, eye.z - d.z) < d.far + (d.o.visible ? 4 : 0); if (d.o.visible !== show) d.o.visible = show; }
     for (const r of this.roomFar) { const d = Math.hypot(eye.x - r.x, eye.z - r.z); r.o.visible = d > (r.o.visible ? FAR_ROOM - 5 : FAR_ROOM); }
     for (const h of this.hazed) h.o.visible = Math.hypot(eye.x - h.x, eye.z - h.z) < (h.o.visible ? FAR_HAZE + 6 : FAR_HAZE);
     for (const p of this.props) {
