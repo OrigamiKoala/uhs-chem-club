@@ -5,6 +5,8 @@
  * all three, and an arrow drawn at 3D Off is the arrow that would have been drawn at 3D On.
  */
 
+import { moleculeAt } from './scene.js';
+
 const FOV = 34 * Math.PI / 180;
 const clamp = (x, lo, hi) => Math.max(lo, Math.min(hi, x));
 
@@ -25,7 +27,11 @@ export class Eye {
   /** What has to fit: every scene the stage will show. `fixed` is a flat drawing, which does not turn. */
   frame(scenes, { fixed = false } = {}) {
     const h = [0.8, 0.8, 0.8];
-    for (const s of scenes) for (const { at } of s.sites) for (let d = 0; d < 3; d++) h[d] = Math.max(h[d], Math.abs(at[d]));
+    for (const s of scenes) {
+      for (const { at } of s.sites) for (let d = 0; d < 3; d++) h[d] = Math.max(h[d], Math.abs(at[d]));
+      // A molecule that turns by itself may come to lie any way round.
+      if (s.loose) for (const mol of new Set(s.graph.atoms.map(A => A.mol))) { const { c, r } = moleculeAt(s, mol); for (let d = 0; d < 3; d++) h[d] = Math.max(h[d], Math.abs(c[d]) + r); }
+    }
     this.half = fixed ? [h[0] + 0.7, h[1] + 0.7, 0] : [h[0] + 1.3, h[1] + 1.3, h[2]];
     this.fixed = fixed;
   }

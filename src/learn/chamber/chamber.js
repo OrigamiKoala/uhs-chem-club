@@ -44,8 +44,9 @@ const TOUCHED = { arrows: ['atom', 'lp', 'bond'], pick: ['atom', 'lp', 'bond'], 
 
 const PANELS = new Map();
 /**
- * Controls for a kind of answer that is not given on the molecule: factory(host, stage, onChange) -> { payload(), clear(), lock(on), dispose?() }.
- * `area: 'glass'` gives it a panel beside the molecule instead of a place in the card.
+ * Controls for a kind of answer that is not given on the molecule: factory(host, stage, onChange, glass) -> { payload(), clear(), lock(on), dispose?() },
+ * and `set(payload)`, which `verify:chamber` answers it with. `glass` is what stands on the glass: { scene(), redraw() }.
+ * `area: 'glass'` gives it a panel beside the molecule instead of a place in the card. A lead card shows one with `panel: 'energy'` (its kind).
  */
 export function addPanel(kind, factory, { area = 'card' } = {}) { PANELS.set(kind, { factory, area }); }
 
@@ -176,9 +177,12 @@ export function mountChamber(container, ctx, SITE) {
     if (phase === 'lead') { fillLead(); return; }
     el('title').textContent = stripMath(S.title); el('text').innerHTML = renderMath(S.prompt); el('tip').textContent = TIPS[wayOf(S)] && !learned(wayOf(S)) ? TIPS[wayOf(S)] : '';
     start = openScene(S); eye.home(); lastScenes = null; frameFor(S); show(start, optsOf(S)); touch.locked = false;
-    const P = PANELS.get(S.kind); if (P) { const host = P.area === 'glass' ? el('panel') : el('answer'); if (P.area === 'glass') host.classList.remove('hidden'); panel = P.factory(host, S, () => say()); }
+    const P = PANELS.get(S.kind); if (P) { const host = P.area === 'glass' ? el('panel') : el('answer'); if (P.area === 'glass') host.classList.remove('hidden'); panel = P.factory(host, S, () => say(), glass); }
     touch.onChange = () => say(); tools(); hints(); label('Submit'); key('go').disabled = false; key('go2').disabled = false;
   }
+  /** For a panel that moves what is on the glass (`twist.js`): the scene, and drawing it again once it has been changed. */
+  const glass = { scene: () => scene, redraw() { touch.dirty = true; view?.setScene(scene, { cloud: scene && !scene.loose && all[at].cloud !== false }); } };
+  touch.onSpin = () => glass.redraw();
   const optsOf = S => ({ mode: TOUCHED[S.kind] ? S.kind : null, kinds: S.touch || TOUCHED[S.kind], one: S.one, cloud: S.cloud });
   /** Stand back far enough for every scene this stage will show, so nothing drifts off the glass when a molecule leaves. */
   function frameFor(spec, steps = playOf(spec)) { const first = openScene(spec); if (!first) return; const list = spec.after?.mols ? [first] : runSteps(first, steps); eye.frame(list.error ? [first] : list, { fixed: Boolean(first.drawing) }); touch.dirty = true; }
@@ -187,6 +191,7 @@ export function mountChamber(container, ctx, SITE) {
   function fillLead() {
     const c = lead()[card]; const S = all[at]; const spec = hasScene(c) ? c : null; el('title').textContent = stripMath(S.title); el('text').innerHTML = rich(c.text); el('tip').textContent = ''; el('hints').innerHTML = '';
     eye.home(); if (spec) { frameFor(spec, c.play || []); show(openScene(spec), { cloud: c.cloud }); } else show(null);
+    panel?.dispose?.(); panel = null; el('panel').innerHTML = ''; el('panel').classList.toggle('hidden', !c.panel); if (c.panel) { panel = PANELS.get(c.panel).factory(el('panel'), c, () => {}, glass); panel.lock(true); }
     touch.locked = true; label(card < lead().length - 1 ? 'Next' : 'Start'); key('go').disabled = key('go2').disabled = false;
     el('tools').innerHTML = `${card > 0 ? '<button type="button" class="btn-secondary quest-btn-sm" data-do="lead-back">Back</button>' : ''}${c.play ? '<button type="button" class="btn-secondary quest-btn-sm" data-do="lead-play">Play again</button>' : ''}`;
     if (c.play) run(c.play, { cloud: c.cloud });

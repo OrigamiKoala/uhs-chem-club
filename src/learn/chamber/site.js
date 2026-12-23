@@ -6,11 +6,12 @@
  * SITE     also: ideas: { id: 'one plain sentence' }, names: ['a molecule name the site teaches']   (rules: `tools/lib/site-rules.mjs`)
  * STAGE    { idea, title, prompt, kind, answer, hints: [3], reward: { text, math? }, slips: [{ payload, step? }], ... }
  *   scene    mols: { name: 'SMILES' | { smiles, folds, tilt } }, place, shared, turn: [yaw, pitch], view: 'model' | 'drawing', cloud: false
- *            stack, hide, tags, lobes: `scene.js` `furnish`. What a stage hides comes back when it is answered; `tagsAfter` comes with it
+ *            stack, hide, tags, lobes, mirror, loose, turns, aim: `scene.js` `furnish`. What a stage hides comes back when it is answered; `tagsAfter` comes with it
  *   idea     the one of SITE.ideas this stage works on. Several stages share an idea; no two of them share a molecule
  *   answer   see `grade.js`; `misses`, `options`, `unit`, `touch: ['atom']` (which places answer a tap), `one: true`, `predict: true`
  *            `touch: ['molecule']`: a tap anywhere on a molecule marks all of it, and the answer names it by its first atom ('a.C1')
- *   lead     [{ text, mols?, place?, view?, play? }]   what has to be known first, one card at a time, each over its own molecule;
+ *   kinds of their own: `energy` (`energy.js`: a graph of energies, a flask, a thermometer), `twist` (`twist.js`: turn a single bond)
+ *   lead     [{ text, mols?, place?, view?, play?, panel? }]   what has to be known first, one card at a time, each over its own molecule;
  *            `play` is a list of steps (each a list of arrows) the card runs. Never this stage's own molecule and answer together.
  *   after    { mols?, place?, view?, lobes?, tags?, play? }   what the chamber shows once a stage that draws no arrows is answered
  */

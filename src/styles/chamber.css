@@ -59,6 +59,36 @@ body.pixel-mode .ch-view { background: #0b0a0c; }
   .ch-panel { left: 0.5rem; right: 0.5rem; bottom: auto; width: auto; height: 34vh; }
 }
 
+/* Turning a single bond (chamber/twist.js). */
+.ch-twist { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.8rem; }
+.ch-twist input { flex: 1; min-width: 0; height: 32px; accent-color: var(--accent-amber); }
+.ch-twist output { min-width: 3.2em; text-align: right; font-variant-numeric: tabular-nums; }
+.ch-curve { display: block; width: 100%; height: 128px; margin-bottom: 0.8rem; }
+
+/* Two ways, two products and a thermometer (chamber/energy.js). */
+.ch-panel:has(.ch-energy) { bottom: auto; height: min(72vh, 620px); width: min(56vw, 860px); }
+.ch-energy { display: flex; flex-direction: column; height: 100%; padding: 0.9rem; gap: 0.5rem; }
+.ch-energy-graph { position: relative; flex: 1; min-height: 110px; overflow: hidden; }
+.ch-energy-graph canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ch-energy-spot { position: absolute; width: 44px; height: 44px; margin: -22px 0 0 -22px; background: transparent; border: 1px solid transparent; cursor: pointer; }
+.ch-energy-spot:hover:not(:disabled) { border-color: var(--border-strong); }
+.ch-energy-spot:focus-visible { outline: 1px solid var(--accent-amber); }
+/* Under the graph's levels: its left margin is 40 px, its right 12. */
+.ch-energy-row { display: grid; grid-template-columns: 1fr 1fr 1fr; margin: 0 12px 0 40px; }
+.ch-energy-mol { display: flex; flex-direction: column; align-items: center; text-align: center; font-size: var(--fs-body-sm); }
+.ch-energy-mol canvas { width: 100%; max-width: 160px; height: auto; }
+.ch-energy-mol strong { font-variant-numeric: tabular-nums; }
+.ch-energy-keys { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.9rem; }
+.ch-energy-keys label { display: flex; align-items: center; gap: 0.6rem; flex: 1 1 200px; }
+.ch-energy-keys input { flex: 1; min-width: 0; height: 32px; accent-color: var(--accent-amber); }
+.ch-energy-keys output { min-width: 4.4em; font-variant-numeric: tabular-nums; }
+@media (max-width: 760px) {
+  .ch-panel:has(.ch-energy) { width: auto; height: 50vh; }
+  .ch-energy { padding: 0.5rem; gap: 0.3rem; }
+  .ch-energy-mol canvas { max-width: 104px; }
+}
+@media (max-height: 520px) { .ch-panel:has(.ch-energy) { height: calc(100vh - var(--hud-h) - 70px); } .ch-energy-mol canvas { max-width: 84px; } }
+
 /* A site's stations, listed under its row on the world's quest list. */
 .learn-station-keys { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 0.5rem; }
 .learn-station-key { display: inline-flex; align-items: center; gap: 0.5em; padding: 0.3rem 0.6rem; border: 1px solid var(--border-durasteel); background: var(--plate-200); color: var(--text-primary); font-size: var(--fs-caption); text-decoration: none; }

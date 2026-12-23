@@ -14,6 +14,11 @@
  *   hide: [...HIDEABLE]         left off the glass until the stage is answered: a model that shows its dots has already said where they are
  *   tags: { a: 'text' }         a line under a molecule (LaTeX allowed); `tagsAfter` on a stage takes its place once it is answered
  *   lobes: true                 every pi bond drawn as it lies: electrons on both sides of the line between its atoms
+ *   mirror: 'b'                 the one molecule of the scene and, beside it, its reflection in a mirror drawn between them, named 'b'
+ *   loose: true                 each molecule is turned by itself, by a drag that starts on it (`spinMolecule`)
+ *   turns: { b: [yaw, pitch] }  in a stack, a turn of its own for one molecule, so two copies of one shape do not stand alike
+ *   aim: { down: [x, y], up: z, off: [yaw, pitch] }   look along the line from atom x to atom y, with z upright, then turned a little by
+ *                               `off` degrees: down a bond, or with a stereocenter's last group pointing away. In a stack, a list, one for each
  */
 import { parseSmiles, mergeGraphs, lonePairs, neighbours, partialCharges, siteOf, siteId, bondBetween, applyArrows, indexOf } from './chem.js';
 import { embed, settle, flat, stericNumber } from './shape.js';
@@ -57,8 +62,8 @@ function wayIn(g, p, id, rule) {
 }
 
 /** Compile a stage's `mols` and `place` into a scene. */
-export function buildScene({ mols, place = {}, shared = [], turn = null, stack = false, tags = null }) {
-  const names = Object.keys(mols); if (stack) return stacked(mols, shared, turn, Boolean(tags));
+export function buildScene({ mols, place = {}, shared = [], turn = null, stack = false, tags = null, mirror = null, loose = false, turns = null, aim = null }) {
+  const names = Object.keys(mols); if (mirror) return mirrored(mols, mirror, { shared, turn, aim, loose }); if (stack) return stacked(mols, shared, { turn, turns, aim, loose, tagged: Boolean(tags) });
   const graph = mergeGraphs(Object.fromEntries(names.map(n => [n, molecule(mols[n]).g])));
   const p = new Float64Array(graph.atoms.length * 3);
   const range = {}; let base = 0;
@@ -103,17 +108,31 @@ export function buildScene({ mols, place = {}, shared = [], turn = null, stack =
     placed.add(n);
     if (!axis) axis = { u: back, name: n };
   }
-  level(graph, p, axis?.u || null, turn);
+  level(graph, p, axis?.u || null, turn, aim);
   return dress(graph, p, shared);
 }
 
+const cut = id => String(id).split('.').pop();
+/** The `aim` meant for one molecule of a stack, its ids cut to the molecule's own. */
+const aimFor = (aim, n) => { const a = [aim].flat().find(k => k && String(k.down[0]).startsWith(`${n}.`)); return a ? { ...a, down: a.down.map(cut), up: a.up && cut(a.up) } : null; };
+
+/** One molecule and its reflection in an upright mirror between them. The image is the same atoms, reflected, so its stereocenters are the other form. */
+function mirrored(mols, name, { shared, turn, aim, loose }) {
+  const names = Object.keys(mols); if (names.length !== 1 || names[0] === name) throw new Error('mirror: the scene needs one molecule, and a new name for its image');
+  const { g, p } = molecule(mols[names[0]]); const N = g.atoms.length; const graph = mergeGraphs({ [names[0]]: g, [name]: { atoms: g.atoms.map(A => ({ ...A, chir: A.chir === '@' ? '@@' : A.chir === '@@' ? '@' : null })), bonds: g.bonds } });
+  const q = Float64Array.from(p); level(g, q, null, turn, aimFor(aim, names[0])); const pts = g.atoms.map((_, k) => at(q, k)); const far = loose ? Math.max(...pts.map(size)) : Math.max(...pts.map(v => v[0])); const x = far + 1.5; const out = new Float64Array(N * 6);
+  pts.forEach((v, k) => { out.set([v[0] - x, v[1], v[2]], k * 3); out.set([x - v[0], v[1], v[2]], (k + N) * 3); });
+  return { ...dress(graph, out, shared), mirror: { y: Math.max(...pts.map(v => Math.abs(v[1]))) + 0.9, z: Math.max(...pts.map(v => Math.abs(v[2]))) + 0.9 } };
+}
+
 /** Molecules one under another. Each is turned to its own best view first, so none is judged by what the others hide. */
-function stacked(mols, shared, turn, tagged) {
+function stacked(mols, shared, { turn, turns, aim, loose, tagged }) {
   const names = Object.keys(mols); const graph = mergeGraphs(Object.fromEntries(names.map(n => [n, molecule(mols[n]).g]))); const p = new Float64Array(graph.atoms.length * 3);
   let base = 0; let y = 0;
   for (const n of names) {
-    const { g, p: q0 } = molecule(mols[n]); const q = Float64Array.from(q0); level(g, q, null, turn); const all = g.atoms.map((_, k) => at(q, k)); const mid = d => (Math.min(...all.map(v => v[d])) + Math.max(...all.map(v => v[d]))) / 2;
-    const top = Math.max(...all.map(v => v[1])); const low = Math.min(...all.map(v => v[1])); const [cx, cz] = [mid(0), mid(2)];
+    const { g, p: q0 } = molecule(mols[n]); const q = Float64Array.from(q0); level(g, q, null, turns?.[n] || turn, aimFor(aim, n)); const all = g.atoms.map((_, k) => at(q, k)); const mid = d => (loose ? 0 : (Math.min(...all.map(v => v[d])) + Math.max(...all.map(v => v[d]))) / 2);
+    // A molecule that turns by itself needs the room it takes up at any turn.
+    const R = loose ? Math.max(...all.map(size)) : 0; const top = loose ? R : Math.max(...all.map(v => v[1])); const low = loose ? -R : Math.min(...all.map(v => v[1])); const [cx, cz] = [mid(0), mid(2)];
     all.forEach((v, k) => p.set([v[0] - cx, v[1] - top + y, v[2] - cz], (base + k) * 3)); y -= top - low + (tagged ? 2.5 : 1.9); base += g.atoms.length;
   }
   const ys = graph.atoms.map((_, k) => p[k * 3 + 1]); const c = (Math.min(...ys) + Math.max(...ys)) / 2; for (let k = 0; k < ys.length; k++) p[k * 3 + 1] -= c;
@@ -125,10 +144,15 @@ function stacked(mols, shared, turn, tagged) {
  * least. What counts as hidden: an atom behind an atom, a lone pair behind anything, the lines of a double or triple bond seen edge on, and a
  * bent angle that would look like a straight line (water end to end, methane as a flat cross).
  */
-function level(g, p, u, turn) {
+function level(g, p, u, turn, aim = null) {
   const N = p.length / 3; const c = [0, 0, 0];
   for (let i = 0; i < N; i++) for (let d = 0; d < 3; d++) c[d] += p[i * 3 + d] / N;
   const all = []; for (let i = 0; i < N; i++) all.push(sub(at(p, i), c));
+  if (aim) {
+    const n = id => { const k = indexOf(g, id); if (k < 0) throw new Error(`aim: no atom "${id}"`); return k; }; const [x, y] = aim.down.map(n); const line = unit(sub(all[y], all[x])); let q = all.map(v => carry(v, line, [0, 0, -1]));
+    if (aim.up) { const v = sub(q[n(aim.up)], q[x]); const t = Math.PI / 2 - Math.atan2(v[1], v[0]); q = q.map(w => spin(w, [0, 0, 1], t)); }
+    const [yaw, pitch] = (aim.off || [0, 0]).map(d => d * Math.PI / 180); q.forEach((v, i) => { const w = spin(spin(v, [0, 1, 0], yaw), [1, 0, 0], pitch); for (let d = 0; d < 3; d++) p[i * 3 + d] = w[d]; }); return;
+  }
   const lined = u ? all.map(v => carry(v, u, [1, 0, 0])) : all;
   const flatP = new Float64Array(p.length); lined.forEach((v, i) => { for (let d = 0; d < 3; d++) flatP[i * 3 + d] = v[d]; });
   const dots = []; g.atoms.forEach((_, n) => { for (const d of loneDirs(g, flatP, n)) dots.push(add(lined[n], d, LONE_OUT)); });
@@ -183,12 +207,33 @@ export const LONE_OUT = 0.78;
 
 export const HIDEABLE = ['hydrogens', 'pairs', 'charges', 'map'];
 /** Put a stage's extras on its built scene: what is left off the glass, the lines under its molecules, and the shapes of its pi bonds. */
-export function furnish(scene, { hide = [], tags = null, lobes = false } = {}) {
+export function furnish(scene, { hide = [], tags = null, lobes = false, loose = false } = {}) {
   for (const h of hide) if (!HIDEABLE.includes(h)) throw new Error(`hide: "${h}" is not one of ${HIDEABLE.join(', ')}`);
   for (const n of Object.keys(tags || {})) if (!scene.graph.atoms.some(A => A.mol === n)) throw new Error(`tags: no molecule "${n}"`);
   const off = new Set(hide); const bare = n => off.has('hydrogens') && scene.graph.atoms[n].el === 'H';
   const sites = scene.sites.filter(s => !bare(s.a) && !(s.kind === 'bond' && bare(s.b)) && !(s.kind === 'lp' && off.has('pairs')));
-  return { ...scene, sites, lone: off.has('pairs') ? [] : scene.lone, off, tags, lobes: lobes && !scene.drawing ? lobesOf(scene.graph, scene.p) : [] };
+  return { ...scene, sites, lone: off.has('pairs') ? [] : scene.lone, off, tags, lobes: lobes && !scene.drawing ? lobesOf(scene.graph, scene.p) : [], loose: loose && !scene.drawing };
+}
+/** Put moved atoms on a scene that is already on the glass, with everything it was told kept. */
+const moved = (scene, p) => Object.assign(scene, furnish({ ...dress(scene.graph, p, scene.shared), mirror: scene.mirror }, { hide: [...(scene.off || [])], tags: scene.tags, lobes: Boolean(scene.lobes?.length), loose: scene.loose }));
+/** The atoms of one molecule of a scene, their middle, and how far the farthest is from it. */
+export function moleculeAt(scene, mol) { const ks = scene.graph.atoms.map((A, k) => k).filter(k => scene.graph.atoms[k].mol === mol); const c = [0, 1, 2].map(d => ks.reduce((s, k) => s + scene.p[k * 3 + d], 0) / ks.length); return { ks, c, r: Math.max(...ks.map(k => size(sub(at(scene.p, k), c)))) }; }
+/** Turn one molecule of a scene about its own middle, `yaw` and `pitch` in radians as the glass sees them. The scene is changed where it stands. */
+export function spinMolecule(scene, mol, yaw, pitch, eye = null) {
+  const { ks, c } = moleculeAt(scene, mol); const back = v => (eye ? spin(spin(v, [1, 0, 0], -eye.pitch), [0, 1, 0], -eye.yaw) : v); const Y = back([0, 1, 0]); const X = back([1, 0, 0]); const p = Float64Array.from(scene.p);
+  for (const k of ks) p.set(add(c, spin(spin(sub(at(p, k), c), Y, yaw), X, pitch)), k * 3);
+  return moved(scene, p);
+}
+/** The turn of a single bond, 0 to 360 degrees: the angle between `ends[0]` and `ends[1]` seen along the bond. */
+export function twistOf(scene, { bond, ends }) {
+  const g = scene.graph; const [i, j, k, l] = [ends[0], bond[0], bond[1], ends[1]].map(id => { const n = indexOf(g, id); if (n < 0) throw new Error(`twist: no atom "${id}"`); return at(scene.p, n); });
+  const u = unit(sub(k, j)); const flatten = v => add(v, u, -dot(v, u)); const a = flatten(sub(i, j)); const b = flatten(sub(l, k)); return (Math.atan2(dot(cross(a, b), u), dot(a, b)) * 180 / Math.PI + 360) % 360;
+}
+/** Turn the far half of a molecule about a single bond until the angle is `deg`. The near half stays. */
+export function twistTo(scene, spec, deg) {
+  const g = scene.graph; const [a, b] = spec.bond.map(id => indexOf(g, id)); const side = new Set([b]); const todo = [b]; while (todo.length) for (const n of neighbours(g, todo.pop())) if (n !== a && !side.has(n)) { side.add(n); todo.push(n); }
+  const u = unit(sub(at(scene.p, b), at(scene.p, a))); const o = at(scene.p, b); const t = (deg - twistOf(scene, spec)) * Math.PI / 180; const p = Float64Array.from(scene.p); for (const n of side) p.set(add(o, spin(sub(at(p, n), o), u, t)), n * 3);
+  return moved(scene, p);
 }
 /** Is an atom left off the glass? */
 export const unseen = (scene, n) => Boolean(scene.off?.has('hydrogens') && scene.graph.atoms[n].el === 'H');

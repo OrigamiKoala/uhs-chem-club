@@ -36,6 +36,7 @@ const { practiceFaults, nameFaults, namesIn, moleculeKey } = await import('./lib
 const { TERMS, QUESTS, BANNED, BIG_NAMES } = await import('../src/learn/glossary/thornmere.js');
 const { getWorld } = await import('../src/learn/curriculum.js');
 const { isMathSpec, mathText } = await import('../src/ui/math-explainer.js');
+const { mixAt, endMix, crossings } = await import('../src/learn/chamber/energy.js'); await import('../src/learn/chamber/twist.js');
 const { View3D } = await import('../src/learn/chamber/view3d.js');
 const THREE = await import('three');
 const { tierManager } = await import('../src/three/tier.js');
@@ -69,7 +70,20 @@ const angle = (p, a, b, c) => { const u = sub(at(p, a), at(p, b)); const v = sub
     const spec = { mols: { a: 'CC=O' }, hide: ['hydrogens', 'pairs'] }; const s = site.openScene(spec); ok(!s.sites.some(k => k.kind === 'lp' || s.graph.atoms[k.a].el === 'H') && !s.lone.length, 'something hidden can still be touched'); const f = site.answeredScene(spec); ok(f.lone.length === 2 && f.sites.length > s.sites.length && f.p.every((v, k) => v === s.p[k]), 'an answered stage does not bring back what it hid, in the same place');
     for (const view of ['model', 'drawing']) for (const mols of [{ a: 'CCCCC', b: 'CCC(C)C', c: 'CC(C)(C)C' }, { a: 'CCCC', b: 'OCCO' }]) { const k = site.openScene({ mols, view, stack: true }); const eye = new Eye(); eye.setGlass(390, 844, { x: 10, y: 170, w: 370, h: 330 }); eye.frame([k], { fixed: Boolean(k.drawing) }); const b = Object.keys(mols).map(m => boxOf(k, eye, k.graph.atoms.find(A => A.mol === m).id)); for (let i = 1; i < b.length; i++) ok(b[i].t > b[i - 1].b, `stacked ${view}s overlap or are out of order`); ok(b.every(x => x.r - x.l > 40), `a stacked ${view} is under 40 px wide on a phone`); }
     for (const [smiles, n] of [['C=C', 1], ['C#C', 2], ['C=C=C', 2], ['O=C=O', 2], ['C=CC#N', 3], ['C1=CC=CC=C1', 3]]) { const k = site.openScene({ mols: { a: smiles }, lobes: true }); ok(k.lobes.length === n, `${smiles} shows ${k.lobes.length} pi bonds, not ${n}`); for (const l of k.lobes) { const u = sub(at(k.p, l.b), at(k.p, l.a)); ok(Math.abs(dot(u, l.dir)) < 0.02, `${smiles}: a pi bond leans along its bond`); } for (const x of k.lobes) for (const y of k.lobes) if (x !== y && [x.a, x.b].some(q => (q === y.a || q === y.b) && shape.stericNumber(k.graph, q) === 2)) ok(Math.abs(dot(x.dir, y.dir)) < 0.15, `${smiles}: two pi bonds on one atom lie in one plane`); }
+    { // A mirror's image is the same atoms in the other form, as far behind the glass as the molecule stands before it.
+      const k = site.openScene({ mols: { a: 'C[C@H](Cl)Br' }, mirror: 'b', loose: true }); const N = k.graph.atoms.length / 2; const c = k.graph.atoms.findIndex(A => A.id === 'a.C2'); const of = chem.neighbours(k.graph, c); ok(k.graph.atoms.slice(0, N).every((_, n) => Math.abs(k.p[n * 3] + k.p[(n + N) * 3]) < 1e-6 && Math.abs(k.p[n * 3 + 1] - k.p[(n + N) * 3 + 1]) < 1e-6), 'a mirror image is not the reflection in the drawn mirror');
+      ok(Math.sign(shape.volume(k.p, of)) === -Math.sign(shape.volume(k.p, of.map(n => n + N))), 'a mirror image has the hand of the molecule'); for (const A of k.graph.atoms) if (A.chir) ok((shape.volume(k.p, A.order) > 0) === (A.chir === '@'), `${A.id} is marked as the other form`);
+      const was = Float64Array.from(k.p); sc.spinMolecule(k, 'b', 1.1, 0.4); ok(k.p.slice(0, N * 3).every((v, i) => v === was[i]) && Math.abs(k.p[N * 3] - was[N * 3]) > 0.01, 'turning one molecule turns the other, or nothing'); ok(k.sites.every(s => s.kind !== 'atom' || Math.hypot(...sub(s.at, at(k.p, s.a))) < 1e-9), 'the places to touch stay behind when a molecule is turned'); }
+    { const T = { bond: ['a.C2', 'a.C3'], ends: ['a.C1', 'a.C4'] }; const k = site.openScene({ mols: { a: 'CCCC' }, aim: { down: T.bond, up: 'a.C1' } }); for (const d of [0, 60, 180, 300]) { sc.twistTo(k, T, d); const off = Math.abs(((sc.twistOf(k, T) - d) % 360 + 540) % 360 - 180); ok(off < 0.01, `a bond set to ${d} degrees stands at ${sc.twistOf(k, T).toFixed(1)}`); }
+      const n = x => chem.indexOf(k.graph, x); const u = sub(at(k.p, n('a.C3')), at(k.p, n('a.C2'))); ok(u[2] < 0 && Math.hypot(u[0], u[1]) < 1e-6, 'aim does not look along the bond'); }
     for (const [why, spec2] of [['hide', { mols: { a: 'C' }, hide: ['dots'] }], ['tags', { mols: { a: 'C' }, tags: { b: 'x' } }]]) { let threw = false; try { site.openScene(spec2); } catch (e) { threw = true; } ok(threw, `a mistake in ${why} is let through`); } }
+}
+
+{ // Two ways, two products: shares worked out here from the rates, not from the panel's own steps.
+  where = 'energy: '; const E = { paths: [{ id: 'A', barrier: 58, product: -28 }, { id: 'B', barrier: 64, product: -38 }] }; const RT = c => 8.314e-3 * (c + 273.15);
+  for (const c of [-80, -40, 0, 20, 40, 80]) for (const m of mixAt(E, c, 3600)) ok(Math.abs(m.start + m.A + m.B - 1) < 1e-9 && m.A >= 0 && m.B >= 0, `at ${c} degrees molecules are lost or made`);
+  { const m = endMix(E, -60); ok(Math.abs(m.A / m.B / Math.exp(6 / RT(-60)) - 1) < 0.05, 'kept cold, the shares do not follow the two barriers'); } { const m = endMix(E, 80); ok(Math.abs(m.B / m.A / Math.exp(10 / RT(80)) - 1) < 0.05, 'warm, the shares do not follow the two products'); }
+  ok(Math.abs(crossings(83, 25) / 0.0179 - 1) < 0.1, `a barrier of 83 kJ/mol at 25 degrees should be crossed about 0.018 times a second, not ${crossings(83, 25)}`); // k = (kB T / h) exp(-83 / RT) = 6.21e12 x 2.9e-15
 }
 
 /* ------------------------------------------------------------------ molecules drawn in a line of text */
