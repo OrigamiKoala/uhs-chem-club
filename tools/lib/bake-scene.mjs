@@ -41,6 +41,17 @@ export const OCCLUDER_MARGIN = 150;
 const lum = c => 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b;
 
 /**
+ * A material's own colour, linear. One in a scanned skin (`src/three/tallow/skin.js`) keeps only a tint in `color` and says the mean of its
+ * picture (`userData.skinMean`, sRGB hex); any other map is taken to darken its colour, as a painted texture's mean is well under it.
+ */
+function ownColour(mat) {
+  const c = mat?.color ? mat.color.clone() : new THREE.Color().setRGB(0.5, 0.5, 0.5);
+  if (mat?.userData?.skinMean !== undefined) c.multiply(new THREE.Color(mat.userData.skinMean));
+  return [c.r, c.g, c.b];
+}
+const darkening = mat => (mat?.map && mat.userData?.skinMean === undefined ? 0.6 : 1);
+
+/**
  * A static mesh's diffuse colour for the probes' bounce (linear RGB): the material's colour, times the mean of its
  * vertex colours, darker under a map (a painted texture's mean is well under its colour's; textures are drawn on a
  * canvas and cannot be read headlessly), each channel held to what real surfaces reflect. Ground (`ground`) is held
@@ -50,7 +61,7 @@ const lum = c => 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b;
 export const GROUND_FLOOR = 0.12;
 export function albedoRGB(mesh, ground = false) {
   const mat = Array.isArray(mesh.material) ? mesh.material[0] : mesh.material;
-  const c = mat?.color ? [mat.color.r, mat.color.g, mat.color.b] : [0.5, 0.5, 0.5];
+  const c = ownColour(mat);
   const vc = mat?.vertexColors && mesh.geometry.attributes.color;
   if (vc) {
     const s = [0, 0, 0];
@@ -59,7 +70,7 @@ export function albedoRGB(mesh, ground = false) {
     for (let i = 0; i < vc.count; i += step, k++) { s[0] += vc.getX(i); s[1] += vc.getY(i); s[2] += vc.getZ(i); }
     for (let j = 0; j < 3; j++) c[j] *= s[j] / Math.max(1, k);
   }
-  const m = mat?.map ? 0.6 : 1;
+  const m = darkening(mat);
   let out = c.map(v => Math.min(0.85, Math.max(0.03, v * m)));
   const l = lum({ r: out[0], g: out[1], b: out[2] });
   if (ground && l < GROUND_FLOOR) out = out.map(v => Math.min(0.85, v * GROUND_FLOOR / Math.max(1e-4, l)));
@@ -100,7 +111,7 @@ export async function bakeScene(name) {
     const t = worldTriangles([m], { square, margin: OCCLUDER_MARGIN });
     if (!t.length) continue;
     const mat = Array.isArray(m.material) ? m.material[0] : m.material;
-    const a = Math.min(0.85, Math.max(0.05, (mat.color ? lum(mat.color) : 0.5) * (mat.map ? 0.6 : 1)));
+    const a = Math.min(0.85, Math.max(0.05, lum(new THREE.Color(...ownColour(mat))) * darkening(mat)));
     parts.push(t);
     albedos.push(new Float32Array(t.length / 9).fill(a));
     colours.push(fillRGB(t.length / 9, albedoRGB(m, isGround(m))));

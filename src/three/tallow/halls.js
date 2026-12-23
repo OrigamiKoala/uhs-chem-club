@@ -24,7 +24,7 @@
 
 import * as THREE from 'three';
 import { iBeamGeometry, corrugatedGeometry } from './kit.js';
-import { wallPieces, wallLine, wallTop, openingsOf, roofAt, outerLocal } from './hall-plan.js';
+import { wallPieces, wallLine, wallTop, openingsOf, roofAt, outerLocal, roofPlanes, ridgeAlongX } from './hall-plan.js';
 
 const UP = new THREE.Vector3(0, 1, 0);
 const KERB = 0.45;          // the concrete kerb a clad wall stands on
@@ -126,7 +126,7 @@ function buildWalls(w, g, h, M) {
   for (const pc of pieces) {
     const line = wallLine(h, pc.wall);
     if (h.kind === 'block') {
-      g.add(strip(w, line, pc, t, 0, M.concrete, 0.45));
+      g.add(strip(w, line, pc, t, 0, M.block, 0.45));
       continue;
     }
     // Clad and plinth: masonry at the foot (a kerb or a plinth), the sheet over it on the outside face.
@@ -193,22 +193,45 @@ function buildFrame(w, g, h, M) {
   }
 }
 
-/** A roof plane from `p0` (one edge's middle) to `p1` (the other's), `width` across, the sheet's ribs down the slope. */
-function roofSheet(w, g, p0, p1, width, M, overhang = 0.3) {
+/**
+ * A roof plane from `p0` (one edge's middle) to `p1` (the other's), `width` across, the sheet's ribs down the slope. Where the hall has
+ * roof lights the plane is laid in runs: translucent sheets a metre wide the whole way down, and the one place a sheet has gone.
+ */
+function roofSheet(w, g, h, k, [p0, p1, width], M, overhang = 0.3) {
   const v0 = new THREE.Vector3(...p0), v1 = new THREE.Vector3(...p1);
   const down = v1.clone().sub(v0);
-  const len = down.length() + overhang;
+  const slope = down.length(), len = slope + overhang;
   down.normalize();
   const across = new THREE.Vector3().crossVectors(UP, down).normalize();
   const n = new THREE.Vector3().crossVectors(down, across).normalize();
-  const geo = w.own(corrugatedGeometry(width + overhang * 2, len, { pitch: 0.2, amp: 0.018, thick: 0.006 }));
-  const m = new THREE.Mesh(geo, M.roofSheet);
   const basis = new THREE.Matrix4().makeBasis(across, n, down);
-  m.quaternion.setFromRotationMatrix(basis);
-  m.position.copy(v0).addScaledVector(down, (len - overhang) / 2 + overhang / 2).addScaledVector(n, 0.03);
-  m.castShadow = m.receiveShadow = w.t4;
-  g.add(m);
-  return m;
+  /** A sheet from `a0` to `a1` across (from the plane's middle) and `d0` to `d1` down it. */
+  const lay = (a0, a1, d0, d1, mat) => {
+    if (a1 - a0 < 0.01 || d1 - d0 < 0.01) return;
+    const geo = w.own(corrugatedGeometry(a1 - a0, d1 - d0, { pitch: 0.2, amp: 0.018, thick: 0.006 }));
+    const uv = geo.attributes.uv;
+    for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) + (a0 + a1) / 4, uv.getY(i) + (d0 + d1) / 4);
+    const m = new THREE.Mesh(geo, mat);
+    m.quaternion.setFromRotationMatrix(basis);
+    m.position.copy(v0).addScaledVector(down, (d0 + d1) / 2).addScaledVector(across, (a0 + a1) / 2).addScaledVector(n, 0.03);
+    m.castShadow = m.receiveShadow = w.t4;
+    g.add(m);
+  };
+  const half = width / 2 + overhang;
+  const lights = h.roofLights || { strips: [] };
+  // The plan's places run along the ridge in the host frame; here along `across`, which may run the other way.
+  const along = ridgeAlongX(h) ? across.x : across.z, mid = ridgeAlongX(h) ? v0.x : v0.z;
+  const cells = lights.strips.map(c => ({ c: (c - mid) * along, kind: 'light' }));
+  if (lights.gone?.plane === k) cells.push({ c: (lights.gone.at - mid) * along, kind: 'gone', d0: lights.gone.from * slope, d1: lights.gone.to * slope });
+  cells.sort((p, q) => p.c - q.c);
+  let a = -half;
+  for (const s of cells) {
+    lay(a, s.c - 0.5, 0, len, M.roofSheet);
+    if (s.kind === 'light') lay(s.c - 0.5, s.c + 0.5, 0, len, M.roofLight);
+    else { lay(s.c - 0.5, s.c + 0.5, 0, s.d0, M.roofSheet); lay(s.c - 0.5, s.c + 0.5, s.d1, len, M.roofSheet); }
+    a = s.c + 0.5;
+  }
+  lay(a, half, 0, len, M.roofSheet);
 }
 
 function buildRoof(w, g, h, M) {
@@ -231,22 +254,7 @@ function buildRoof(w, g, h, M) {
   const rafter = { h: 0.26, w: 0.14 };
   const purlin = { h: 0.16, w: 0.08 };
   const xm = (r.x0 + r.x1) / 2, zm = (r.z0 + r.z1) / 2;
-  // The slope as a list of planes: [from edge middle, to edge middle, width across] at the roof's underside.
-  const planes = [];
-  if (type === 'gable-z') {
-    const k = (high - low) / ((r.x1 - r.x0) / 2);
-    for (const xe of [o.x0, o.x1]) planes.push([[xm, high, zm], [xe, high - k * Math.abs(xe - xm), zm], o.z1 - o.z0]);
-  } else if (type === 'gable-x') {
-    const k = (high - low) / ((r.z1 - r.z0) / 2);
-    for (const ze of [o.z0, o.z1]) planes.push([[xm, high, zm], [xm, high - k * Math.abs(ze - zm), ze], o.x1 - o.x0]);
-  } else if (type === 'mono-z') {
-    const k = (low - high) / (r.z1 - r.z0);
-    planes.push([[xm, high + k * (o.z0 - r.z0), o.z0], [xm, high + k * (o.z1 - r.z0), o.z1], o.x1 - o.x0]);
-  } else if (type === 'mono-x') {
-    const k = (high - low) / (r.x1 - r.x0);
-    planes.push([[o.x1, low + k * (o.x1 - r.x0), zm], [o.x0, low + k * (o.x0 - r.x0), zm], o.z1 - o.z0]);
-  }
-  for (const [p0, p1, width] of planes) roofSheet(w, g, p0, p1, width, M);
+  roofPlanes(h).forEach((plane, k) => roofSheet(w, g, h, k, plane, M));
 
   // Rafters over each pair of opposite columns, and purlins along the slope's length.
   if (type === 'gable-z' || type === 'mono-x') {
@@ -302,9 +310,21 @@ function buildFloor(w, g, h, M) {
 
 function buildLamps(w, g, h, M) {
   for (const [x, y, z] of h.lamps) {
-    g.add(w.buildLuminaire(x, y, z));
+    // A tall shed has high bays on stems; a low room its caged boxes.
+    g.add(roofAt(h, x, z) - y > 1.6 ? w.buildHighBay(x, y, z, { intensity: 8, distance: 17 }) : w.buildLuminaire(x, y, z, { light: { intensity: 8.5, distance: 15 } }));
     const top = h.roof.type === 'flat' ? h.roof.low : roofAt(h, x, z) - 0.1;
     rod(w, g, [x, y + 0.08, z], [x, top, z], 0.012, M.dark);
+  }
+  // The daylight that comes through the translucent sheets, and what the white pan throws in at the door.
+  const alongX = ridgeAlongX(h), r = h.room;
+  for (const c of h.roofLights?.strips || []) {
+    const p = alongX ? [c, (r.z0 + r.z1) / 2] : [(r.x0 + r.x1) / 2, c];
+    g.add(w.lampMark(p[0], roofAt(h, p[0], p[1]) - 1.3, p[1], { intensity: 13, distance: 19, color: 0xe9eef0, decay: 1.5 }));
+  }
+  for (const d of h.doors) {
+    const line = wallLine(h, d.wall), m = (d.a + d.b) / 2, at = line.at - line.out * 0.9;
+    const k = (d.b - d.a) * d.top;
+    g.add(w.lampMark(...(line.axis === 'x' ? [m, d.top * 0.45, at] : [at, d.top * 0.45, m]), { intensity: 0.6 * k, distance: 12, color: 0xf6efe2, decay: 1.5 }));
   }
 }
 
@@ -491,13 +511,15 @@ export function buildHallFoot(w, h, g, mat, groundAt, avoid = () => false) {
 /** Build hall `h` into host group `g`. */
 export function buildHall(w, h, g) {
   const M = {
-    sheet: w.sheetMat || w.plateMat,
-    // The same sheet with its profile drawn in (materials/sheet-profile.js): the walls' ribs and the roofs' corrugations.
-    wallSheet: w.wallSheetMat || w.sheetMat || w.plateMat,
-    roofSheet: w.roofSheetMat || w.sheetMat || w.plateMat,
+    sheet: w.sheetMat,
+    // The profiled sheet: its ribs, laps and screws are in its picture (skin.js `wall`), never built.
+    wallSheet: w.wallSheetMat,
+    roofSheet: w.roofSheetMat,
+    roofLight: w.roofLightMat,
     dark: w.darkSteelMat,
     concrete: w.concreteMaterial(),
-    floor: w.hallFloorMaterial ? w.hallFloorMaterial() : (w.hallFloorMat || (w.hallFloorMat = w.own(new THREE.MeshStandardMaterial({ color: 0x8a8173, roughness: 0.95, metalness: 0.0 })))),
+    floor: w.hallFloorMaterial(),
+    block: w.blockMaterial(),
     glass: w.glassMat
   };
   const hall = new THREE.Group();

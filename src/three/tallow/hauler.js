@@ -22,9 +22,8 @@
 
 import * as THREE from 'three';
 import {
-  buildMaterial, texSize, boltLine, boltRing, weldBead, cableRun, hazardStripe, placard, mergeStatic
+  boltLine, boltRing, weldBead, cableRun, hazardStripe, placard, mergeStatic
 } from '../materials/pbr-kit.js';
-import { hullPlate } from '../erebus/surfaces.js';
 import { loft } from '../erebus/lander.js';
 import { rng, fbm2, noise2, lerp, smoothstep } from '../erebus/noise.js';
 
@@ -91,7 +90,7 @@ function sheet(pos, uv, idx) {
 
 /** The derelict ore crawler. */
 export function buildHauler(ctx, lm) {
-  const { M, own, t4, heightAt } = ctx;
+  const { M, own, skinned, t4, heightAt } = ctx;
   const g = new THREE.Group();
   g.name = 'hauler';
   const r = rng(0x4a11);
@@ -113,30 +112,18 @@ export function buildHauler(ctx, lm) {
   };
 
   /* ---- materials ---- */
-  // Mining ochre, bleached nearly to bone and chipped to primer at every
-  // seam. Its own plate set: the shared Erebus hull materials are cached and
-  // Tallow patches every material it holds, which would leak salt onto Erebus.
-  const surf = hullPlate({
-    paint: '#b19c72', primer: '#5f564b', metal: '#8f897f', dust: '#d9d2c4',
-    rows: 3, cols: 2, wear: 0.95, seed: 23, size: texSize(512)
-  });
-  const paint = buildMaterial(surf, { repeat: 1, roughness: 1.0 });
-  paint.normalScale = new THREE.Vector2(0.9, 0.9);
-  paint.aoMapIntensity = 0.9;
-  // Forty years standing in brine: the crust climbs it further than a crate.
-  paint.userData.salt = { creep: 0.8, top: 0.55, tide: 0.4 };
-  own(paint, ...paint.userData.surfaceMaps);
+  // Mining ochre, bleached nearly to bone and gone to rust where it chipped. Forty years standing in brine: the crust climbs it further
+  // than a crate. Skins are laid from the world (skin.js): the wreck does not move.
+  const paint = skinned('drum', { color: 0xffe2a8, metalness: 0.05, scale: 1.4, drift: 0.2, streaks: 0.25, salt: { creep: 0.8, top: 0.55, tide: 0.4 } });
 
   const dark = M.dark, bed = M.plate, pipe = M.pipe;
   const glass = own(new THREE.MeshStandardMaterial({ color: 0x0f0e0d, roughness: 0.2, metalness: 0.35 }));
   const black = own(new THREE.MeshStandardMaterial({ color: 0x0b0a09, roughness: 1.0, metalness: 0.1 }));
-  const soot = own(new THREE.MeshStandardMaterial({ color: 0x25211d, roughness: 0.95, metalness: 0.3 }));
-  const rubber = own(new THREE.MeshStandardMaterial({ color: 0x1d1a17, roughness: 0.95, metalness: 0.0 }));
-  const oreMat = own(new THREE.MeshStandardMaterial({ color: 0x5b4d41, roughness: 1.0, metalness: 0.05 }));
-  const tarpMat = own(new THREE.MeshStandardMaterial({
-    color: 0x736a55, roughness: 1.0, metalness: 0.0, side: THREE.DoubleSide
-  }));
-  const saltMat = own(new THREE.MeshStandardMaterial({ color: 0xd8d1c3, roughness: 1.0, metalness: 0.0 }));
+  const soot = skinned('steel', { color: 0x4c4642 });
+  const rubber = skinned('rubber');
+  const oreMat = skinned('rock', { color: 0x8a7a70, scale: 0.6, bump: 1.4 });
+  const tarpMat = skinned('sacking', { color: 0x9a9484, side: THREE.DoubleSide, scale: 1.6, drift: 0.3 });
+  const saltMat = skinned('salt', { drift: 0.08 });
   // A lamp with nothing behind it: an amber lens, not a light.
   const deadLens = own(new THREE.MeshStandardMaterial({ color: 0x4a3a24, roughness: 0.3, metalness: 0.2 }));
 

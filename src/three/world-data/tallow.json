@@ -18,7 +18,7 @@
     "fillLight": 9274740,
     "fogColor": 14537923,
     "fogNear": 10,
-    "fogFar": 950,
+    "fogFar": 1300,
     "dustDensity": 0.2
   },
   "sublevel": {

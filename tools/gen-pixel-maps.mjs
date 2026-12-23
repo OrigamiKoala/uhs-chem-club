@@ -77,11 +77,16 @@ function materialRgb(m) {
   if (!m) return null;
   if (m.color && m.color.isColor) {
     // A material coloured in its shader says itself what it looks like from above (`userData.onMap`).
-    const c = (m.userData?.onMap !== undefined ? new THREE.Color(m.userData.onMap) : m.color.clone()).convertLinearToSRGB();
+    const c = m.userData?.onMap !== undefined ? new THREE.Color(m.userData.onMap) : m.color.clone();
+    // A scanned skin (src/three/tallow/skin.js) says its picture's mean; `color` is only a tint over it.
+    if (m.userData?.onMap === undefined && m.userData?.skinMean !== undefined) {
+      c.multiply(new THREE.Color(m.userData.skinMean));
+    }
+    c.convertLinearToSRGB();
     let rgb = [c.r * 255, c.g * 255, c.b * 255];
     const mean = textureMean(m.map);
     if (mean) rgb = rgb.map((v, i) => v * mean[i] / 255);
-    else if (m.map && Math.min(...rgb) > 225) {
+    else if (m.map && m.userData?.skinMean === undefined && Math.min(...rgb) > 225) {
       untextured.set(m.name || m.type, (untextured.get(m.name || m.type) || 0) + 1);
       // Painted by drawing calls the shim does not keep: a plain plate or concrete by how metallic it is.
       return (m.metalness ?? 0) > 0.5 ? [112, 116, 122] : [138, 132, 122];

@@ -68,17 +68,15 @@
 
 import * as THREE from 'three';
 import tallowData from './world-data/tallow.json' with { type: 'json' };
-import { tierAtLeast } from './tier.js';
+import { tierAtLeast, isTouchPrimary } from './tier.js';
 import { buildBayBench } from './bench-bay.js';
 import { registerFieldPoint } from './field-points.js';
 import {
-  platedMetal, treadPlate, sedimentaryRock,
-  buildMaterial, enableAO,
-  texSize, heightField, heightToNormal, asDataTexture, fbm,
+  enableAO,
+  texSize, heightField, asDataTexture, fbm,
   boltLine, weldBead, cableRun, pipeFlange, placard,
-  hazardStripe, mergeStatic, consolidateStatic, addWorldVariation, addWorldBoxUV
+  hazardStripe, mergeStatic, consolidateStatic
 } from './materials/pbr-kit.js';
-import { dressWorld, loadTexturePack, packsAvailable } from './materials/texture-pack.js';
 import { createSalvageCrateTexture } from './materials/tallow-textures.js';
 import { roundedSlab, boxUVs } from '../learn/engine/table-props.js';
 import {
@@ -86,30 +84,37 @@ import {
   createTallowEnvironment, applyTallowAir, tallowSkyUniforms, TSKY
 } from './tallow/atmosphere.js';
 import {
-  makeTallowField, buildTallowTerrainGeometry, createTallowTerrainMaterial, setTallowGrain, setTallowContacts
+  makeTallowField, buildTallowTerrainGeometry, createTallowTerrainMaterial, setTallowContacts
 } from './tallow/terrain.js';
 import {
-  saltCrust, saltGrain, createTallowStrataTexture, createGroundHeightTexture, applySaltWeather
+  createTallowStrataTexture, createGroundHeightTexture, applySaltWeather
 } from './tallow/surfaces.js';
+import { picture, prepare, fetchSkins } from './tallow/pictures.js';
+import { buildClutter, pieceGeometry } from './tallow/props.js';
+import { floodWithBrine } from './tallow/brine.js';
+import { buildShaft } from './tallow/shafts.js';
+import { wearSkin } from './tallow/skin.js';
 import { createTallowEffects } from './tallow/effects.js';
 import {
   buildEvaporator, buildCrackingTower, buildPipeBridge, buildConveyor, buildLoadoutScale,
-  buildCommsMast, buildDebrisField, buildStakeMarker, mulberry32, SUPPORT_POINTS, plantKitMaterials
+  buildCommsMast, buildDebrisField, buildStakeMarker, mulberry32, SUPPORT_POINTS
 } from './tallow/plant.js';
 import { HOST_BUILDERS, HOPPER } from './tallow/stations.js';
-import { HALLS, hallFor, hallRect, hallColliders, hallCoverBoxes, pitCoverBox, routeTo as hallRoute } from './tallow/hall-plan.js';
+import { HALLS, hallFor, hallRect, hallColliders, hallCoverBoxes, hallOpenings, placeOf, doorPoints, pitCoverBox, routeTo as hallRoute } from './tallow/hall-plan.js';
 import { buildHall, buildHallFoot } from './tallow/halls.js';
 import { makeCover } from './lib/cover.js';
 import { buildHauler } from './tallow/hauler.js';
 import { attachCrew } from './npc/attach.js';
 import { buildTallowVista } from './tallow/vista.js';
-import { iBeamGeometry } from './tallow/kit.js';
+import { iBeamGeometry, metreUvs } from './tallow/kit.js';
 import { LampPool } from './lamp-pool.js';
 import { paceShadow, holdShadowUntilAsked } from './shadow-pace.js';
-import { addSheetProfile, TRAPEZOID_RIB, corrugation } from './materials/sheet-profile.js';
 
 /** How far (m) the player walks before the sun's shadow box follows them. */
 const SHADOW_FOLLOW_STEP = 2;
+
+/** What must be in hand before the world is built (`stage.loadWorld` waits for it): the photographed sky and ground. */
+export { prepare };
 
 /** Sodium filament, from inside a thing. The one warm colour on the flat. */
 const SODIUM = 0xd99423;
@@ -150,6 +155,7 @@ export class TallowWorld {
     this.initHauler();
     this.initLandingPad();
     this.initHosts();
+    this.initClutter();
     this.initVista();
     this.initContacts();
     this.initEffects();
@@ -164,47 +170,19 @@ export class TallowWorld {
   }
 
   /**
-   * THE PHOTOGRAPHED SURFACES (`materials/texture-pack.js`, `public/textures/tallow/`, CC0, see LICENSE.md there).
-   * The world is complete with its procedural maps; at 3D On with a renderer the photo packs are fetched and put
-   * into the same map slots as they land, each sent to the GPU at once, during the flight. Nothing is fetched in
-   * Node or below T4, and a pack that fails leaves the procedural surface it would have replaced.
+   * THE SCANNED SURFACES. Every material the plant is built of wears a skin (`tallow/skin.js`: two pictures from CC0 scans, see
+   * public/textures/tallow/LICENSE.md). The world is complete with plain stand-ins in their place; the pictures are fetched here and land
+   * during the flight, each into the texture its shaders already hold. Nothing is fetched in Node.
    */
   initPacks() {
-    if (!this.t4 || !packsAvailable(this.renderer)) return;
-    const base = '/textures/tallow';
-    const live = () => !this._disposed;
-    const K = plantKitMaterials(this.drumMat);
-    // `scale` = metres the procedural tile covered / metres the photo covers (LICENSE.md lists the photo sizes).
-    const concrete = 2.22 / 2.71;
-    this.packsReady = dressWorld([
-      {
-        name: 'sheet', mats: [
-          [this.sheetMat, { scale: 1.0, normalScale: 0.9, aoIntensity: 0.7 }],
-          [this.wallSheetMat, { scale: 1.0, normalScale: 0.9, aoIntensity: 0.7 }],
-          [this.roofSheetMat, { scale: 1.0, normalScale: 0.9, aoIntensity: 0.7 }],
-          // The bench's plate and the instrument cabinet: the same painted steel, kept quiet under the pieces.
-          [this.benchTopMat, { scale: 1.0, normalScale: 0.5, aoIntensity: 0.5 }],
-          ...(this.caseMats ? [[this.caseMats.plate, { scale: 1.0, normalScale: 0.5, aoIntensity: 0.5 }]] : [])
-        ]
-      },
-      {
-        name: 'concrete', mats: [
-          [this.concreteMaterial(), { scale: concrete, normalScale: 1.0 }],
-          [this.hallFloorMaterial(), { scale: concrete, normalScale: 0.45, aoIntensity: 0.5 }],
-          ...(K ? [[K.concrete, { scale: 2.2 / 2.71, normalScale: 1.0 }]] : [])
-        ]
-      },
-      { name: 'drum', mats: [[this.drumMat, { scale: 2.4 / 2.0, normalScale: 1.0 }]] }
-    ], { base, renderer: this.renderer, own: (...t) => this.own(...t), isLive: live });
-    loadTexturePack(base, 'grain', { arm: false }).then(pack => {
-      if (!live() || !pack) return;
-      setTallowGrain(this.terrainMesh?.material, { alb: pack.diff, nor: pack.nor, tile: 1.23 });
-      for (const t of [pack.diff, pack.nor]) {
-        if (!t) continue;
-        t.anisotropy = this.renderer?.getMaxAnisotropy?.() || 8;
-        try { this.renderer.initTexture(t); } catch (e) { /* drawn later instead */ }
-      }
-    });
+    this.packsReady = fetchSkins(this.renderer);
+  }
+
+  /** A stock material in a skin: `color` tints the picture, `salt` is how the pan's salt takes to it (`applySaltWeather`). */
+  skinned(name, { color = 0xffffff, metalness = 0, roughness = 1, salt = null, side = THREE.FrontSide, ...skin } = {}) {
+    const m = this.own(new THREE.MeshStandardMaterial({ color, metalness, roughness, side }));
+    if (salt) m.userData.salt = salt;
+    return wearSkin(m, name, skin);
   }
 
   /**
@@ -228,28 +206,14 @@ export class TallowWorld {
     setTallowContacts(this.terrainMesh.material, { boxes, circles });
   }
 
-  /** A copy of a material that shares its maps but not its bookkeeping (Material.clone would serialise the maps). */
-  cloneBare(m) {
-    const ud = m.userData;
-    m.userData = {};
-    const c = m.clone();
-    m.userData = ud;
-    if (ud.salt) c.userData.salt = { ...ud.salt };
-    return c;
+  /** The hall floors: a power-floated slab, swept, oil in it where machines stood. Kept out of the salt (the slab is `noSalt`). */
+  hallFloorMaterial() {
+    return this._hallFloor || (this._hallFloor = this.skinned('floor', { drift: 0.16 }));
   }
 
-  /**
-   * The hall floors: power-floated concrete, the same pour as the kerbs but trowelled smooth and swept. Kept out of
-   * the salt (the slab is `noSalt`) and out of the world variation (it is seen from a metre, lit by sodium).
-   */
-  hallFloorMaterial() {
-    if (this._hallFloor) return this._hallFloor;
-    const m = this.cloneBare(this.concreteMaterial());
-    m.color.set(0xc9c0b0);
-    m.roughness = 0.88;
-    m.normalScale.set(0.5, 0.5);
-    this._hallFloor = this.own(m);
-    return m;
+  /** The control house's blockwork, painted once. */
+  blockMaterial() {
+    return this._block || (this._block = this.skinned('block', { salt: { creep: 0.9, top: 0.7, tide: 0.4 }, drift: 0.16, streaks: 0.18 }));
   }
 
   /**
@@ -303,8 +267,30 @@ export class TallowWorld {
     const boxes = [pitCoverBox()];
     for (const h of HALLS) boxes.push(...hallCoverBoxes(h, this.hallFloors.get(h.site)));
     this.coverBoxes = boxes;
-    this.cover = makeCover({ sun, boxes });
+    const openings = HALLS.flatMap(h => hallOpenings(h, this.hallFloors.get(h.site), sun));
+    this.cover = makeCover({ sun, boxes, openings, soft: 0.06 });
     this.cover.applyTo(this.scene);
+    // The sun in the dust, a box of air a hall.
+    for (const o of new Set(openings.map(p => p.reach))) {
+      const mesh = buildShaft(openings.filter(p => p.reach === o), sun, this.sunLight.color, 0.03);
+      this.own(mesh.geometry, mesh.material);
+      this.scene.add(mesh);
+      (this.hallAir = this.hallAir || []).push(mesh);
+    }
+  }
+
+  /**
+   * THE EYE. A room under a tin roof is a sixth as bright as the pan outside it, and an eye (or a camera) opens to it: `eye` multiplies the
+   * world's exposure while the player is under a roof (stage.js `draw`), coming up over a second and a half and closing faster going out.
+   */
+  adaptEye(delta, p) {
+    const at = placeOf(p.x, p.z);
+    // A tier that lights only the two nearest lamps is darker by the rest of them, and the eye opens further.
+    const wide = this.lampPool?.clustered ? 1 : 1.35;
+    const want = at === 'pit' ? (p.y < -0.6 ? 2.1 * (wide > 1 ? 1.7 : 1) : 1) : at && this.hallFloorAt(p.x, p.z) !== null ? 1.7 * wide : 1;
+    const jump = !this._eyeAt || this._eyeAt.distanceToSquared(p) > 9;
+    (this._eyeAt = this._eyeAt || new THREE.Vector3()).copy(p);
+    this.eye = jump ? want : this.eye + (want - this.eye) * (1 - Math.exp(-delta / (want > this.eye ? 0.9 : 0.4)));
   }
 
   /**
@@ -437,7 +423,7 @@ export class TallowWorld {
    * NOT weathered — it is the one thing on the flat somebody is using.
    */
   weatherTheWorld() {
-    this.groundTex = this.own(createGroundHeightTexture((x, z) => this.getTerrainHeight(x, z)));
+    this.groundTex = this.own(createGroundHeightTexture((x, z) => this.getTerrainHeight(x, z), { covered: (x, z) => this.coveredAt(x, z) }));
     const seen = new Set();
     this.scene.traverse(o => {
       if (!o.isMesh && !o.isInstancedMesh && !o.isPoints && !o.isPointSprites) return;
@@ -454,6 +440,16 @@ export class TallowWorld {
     });
   }
 
+  /** How far under a roof a point is: 0 on the pan, 0.25 in a hall's doorway to 0.85 three metres in, 1 in the pit (and its walls' own backs). */
+  coveredAt(x, z) {
+    const pit = this.sub.room;
+    if (x > pit.minX - 1.8 && x < pit.maxX + 1.8 && z > pit.minZ - 1.8 && z < pit.maxZ + 1.8) return 1;
+    const at = placeOf(x, z);
+    if (!at || at === 'pit') return 0;
+    const d = Math.min(...doorPoints(at).map(q => Math.hypot(x - (q.in[0] + q.out[0]) / 2, z - (q.in[1] + q.out[1]) / 2) - q.width / 2));
+    return Math.min(0.85, Math.max(0.25, d / 3.4));
+  }
+
   /** Track a texture/geometry/material so dispose() can actually free it. */
   own(...objs) {
     for (const o of objs) if (o && typeof o.dispose === 'function') this.disposables.push(o);
@@ -461,63 +457,30 @@ export class TallowWorld {
   }
 
   /**
-   * FOUR METALS, ONE GENERATOR, FOUR AMOUNTS OF WEATHER.
+   * THE METALS, each a scan (`tallow/skin.js`). Built first, because the lab below ground uses them too.
    *
-   * Every plate here comes out of `platedMetal`, which builds a plate the way
-   * the real object acquired it: rolled steel, a pressed panel grid, rivet
-   * lines, paint, paint worn off the high edges, and rust blooming out of the
-   * bare metal and streaking downward. They differ almost entirely in the
-   * `weather` number. Built first, because the lab below ground uses them too.
-   *
-   * RESOLUTION IS SPENT WHERE THE PLAYER'S FACE GOES: `pale` is the bench top
-   * and the host's sheet, read from half a metre, so it is drawn at full size; the
-   * drums, columns and pipe runs are read from ten metres and across repeats.
+   *   drum   white paint going back to rust: the vessels. Laid by the mesh's own uvs, in metres (it goes round them).
+   *   pipe   process pipe, freckled. Laid by the mesh's own uvs, in metres.
+   *   plate  painted plate and enclosures.      dark   structural steel: thin primer over brown rust.
+   *   wallSheet, roofSheet   the halls' profiled sheet with its ribs, laps, screws and bleeding cut ends, laid by the walls' uvs so the
+   *                          ribs run on across a wall's pieces.      sheet   its flashings and shutter boxes.
    */
   initMetals() {
-    const pale = platedMetal({
-      paint: '#9a9081', metal: '#6d6559', rust: '#7c4826',
-      panels: 2, seed: 31, weather: 0.78, size: texSize(512)
-    });
-    const drum = platedMetal({
-      paint: '#8e8371', metal: '#6a6153', rust: '#84492a',
-      panels: 1, seed: 47, weather: 0.92, grain: 1.1, size: texSize(512)
-    });
-    const dark = platedMetal({
-      paint: '#4e463c', metal: '#5c554b', rust: '#6d3f22',
-      panels: 4, seed: 59, weather: 0.62, size: texSize(256)
-    });
-    const pipe = platedMetal({
-      paint: '#7f7565', metal: '#776e61', rust: '#8a5029',
-      panels: 1, seed: 71, weather: 0.85, rivets: false, size: texSize(256)
-    });
-    this.drumMat = this.own(buildMaterial(drum, { repeat: [3, 1.6], roughness: 1.0 }));
-    this.plateMat = this.own(buildMaterial(pale, { repeat: 2, roughness: 1.0 }));
-    this.pipeMat = this.own(buildMaterial(pipe, { repeat: [4, 1], roughness: 1.0 }));
-    this.darkSteelMat = this.own(buildMaterial(dark, { repeat: 3, roughness: 1.0 }));
-    for (const m of [this.drumMat, this.plateMat, this.pipeMat, this.darkSteelMat]) {
-      m.normalScale.set(1.25, 1.25);
-      m.aoMapIntensity = 0.85;
-    }
-    // The halls' profiled sheet: the same plate until the photographed sheet lands (`initPacks`), then its own.
-    this.sheetMat = this.own(this.cloneBare(this.plateMat));
-    addWorldVariation(this.sheetMat, { scale: 7, strength: 0.15, roughShift: 0.1, antiTile: 0.55, streaks: 0.22 });
-    // The halls' wall sheet and roof sheet: the same steel, with the rib profile and the corrugations drawn into the
-    // shading (materials/sheet-profile.js) instead of built as relief that flickered from a few metres away.
-    this.wallSheetMat = this.own(this.cloneBare(this.plateMat));
-    this.roofSheetMat = this.own(this.cloneBare(this.plateMat));
-    for (const m of [this.wallSheetMat, this.roofSheetMat]) {
-      addWorldVariation(m, { scale: 7, strength: 0.15, roughShift: 0.1, antiTile: 0.55, streaks: 0.22 });
-    }
-    addSheetProfile(this.wallSheetMat, TRAPEZOID_RIB);
-    addSheetProfile(this.roofSheetMat, corrugation(0.2, 0.018));
-    addWorldVariation(this.drumMat, { scale: 6, strength: 0.08, roughShift: 0.08, antiTile: 0.35 });
+    this.drumMat = this.skinned('drum', { box: false, metalness: 0.05, streaks: 0.2 });
+    this.pipeMat = this.skinned('pipe', { box: false, metalness: 0.05 });
+    this.plateMat = this.skinned('plate', { metalness: 0.1, streaks: 0.15 });
+    this.darkSteelMat = this.skinned('steel', { metalness: 0.1 });
+    this.sheetMat = this.skinned('plate', { color: 0xf1ead9, metalness: 0.05, streaks: 0.2 });
+    const uvMetres = 2;   // as halls.js `strip` and kit.js `corrugatedGeometry` lay it
+    this.wallSheetMat = this.skinned('wall', { box: false, uvMetres, metalness: 0.05, drift: 0.1, streaks: 0.16 });
+    this.roofSheetMat = this.skinned('wall', { box: false, uvMetres, color: 0xb9bbb8, metalness: 0.15, drift: 0.14, streaks: 0.1 });
+    // A glass-fibre roof light, yellowed and dirty: the sky's light comes through it.
+    this.roofLightMat = this.skinned('wall', { box: false, uvMetres, color: 0xe6e8d2, roughness: 0.8, glow: true, drift: 0.2, streaks: 0.3 });
+    this.roofLightMat.emissive.set(0xe4ebe2);
+    this.roofLightMat.emissiveIntensity = 1.9;
     // The plate a student works on is wiped: the salt still crusts its foot and its frame, but does not settle in
     // white blooms on the working surface, where it read as blotches behind the table pieces.
-    this.benchTopMat = this.own(this.cloneBare(this.plateMat));
-    this.benchTopMat.userData.salt = { creep: 0.55, top: 0.05, tide: 0.3 };
-    // The shared bench lays 0..1 uvs per face, which stretched the plate's texture 2.4 m along and 0.65 m across;
-    // laid from the world instead, one tile is a metre square on every face (at the material's repeat of 2).
-    addWorldBoxUV(this.benchTopMat, { metres: 2 });
+    this.benchTopMat = this.skinned('plate', { color: 0xe6e0d2, metalness: 0.1, bump: 0.6, mixing: 0, drift: 0.05, salt: { creep: 0.55, top: 0.05, tide: 0.3 } });
   }
 
   /** What the plant builders are handed: the metals, disposal, and the tier. */
@@ -528,6 +491,7 @@ export class TallowWorld {
         dark: this.darkSteelMat, bulk: this.bulkMat
       },
       own: (...o) => this.own(...o),
+      skinned: (...o) => this.skinned(...o),
       t4: this.t4,
       heightAt: (x, z) => this.surfaceHeight(x, z),
       sky: TSKY
@@ -612,22 +576,7 @@ export class TallowWorld {
   }
 
   initTerrain() {
-    const aniso = this.renderer?.getMaxAnisotropy?.() || 8;
-    const crust = buildMaterial(saltCrust({ size: texSize(512), seed: 4 }), { repeat: 1 });
-    for (const t of [crust.map, crust.normalMap, crust.roughnessMap, crust.aoMap]) {
-      if (!t) continue;
-      t.anisotropy = aniso;
-      this.own(t);
-    }
-    this.own(crust);
-    this.crustMap = crust.map;
-
-    // Grit: the crystal at the player's feet, far below the crust's repeat.
-    const gritHeight = heightField(texSize(256), (u, v) =>
-      0.5 + (fbm(u * 34, v * 34, { octaves: 4, period: 34, seed: 0x9f1 }) - 0.5) * 0.9
-    );
-    const grit = this.own(asDataTexture(heightToNormal(gritHeight, 1.6), 1));
-    grit.anisotropy = aniso;
+    this.crustMap = picture('crust_c');
     const macro = this.own(asDataTexture(heightField(texSize(256), (u, v) =>
       fbm(u * 4, v * 4, { octaves: 5, period: 4, seed: 0x2ee })
     ), 1));
@@ -642,7 +591,7 @@ export class TallowWorld {
       tile: 6
     }));
     const mat = this.own(createTallowTerrainMaterial({
-      crust, grit, macro, strata: this.strataMap, tracks: this.data.tracks
+      macro, strata: this.strataMap, tracks: this.data.tracks, relief: !isTouchPrimary()
     }));
     for (const t of mat.userData.surfaceMaps) this.own(t);
     this.terrainMesh = new THREE.Mesh(geo, mat);
@@ -664,43 +613,18 @@ export class TallowWorld {
     const s = this.sub.stair;
     const fy = this.sub.floorY;
 
-    // The lab deck is walked on, so it is treadplate — raised durbar pattern,
-    // ground flat down the line people actually take. That worn stripe is the
-    // single most convincing thing about an industrial floor.
-    this.deckMat = this.own(buildMaterial(
-      // Repeated nine times across the deck, so 256 carries more detail per
-      // metre than 512 repeated twice would. Resolution is only ever worth what
-      // the repeat does not already give you.
-      treadPlate({ base: '#6a6254', seed: 13, weather: 0.85, size: texSize(256) }),
-      { repeat: 9, roughness: 1.0 }
-    ));
-    this.deckMat.normalScale.set(1.5, 1.5);
-
-    // Bulkheads below ground kept the colour the sun took off everything above.
-    // This is the one place on Tallow that still looks like the crucible plate.
-    this.bulkMat = this.own(buildMaterial(
-      platedMetal({
-        paint: '#5a4f42', metal: '#6a6055', rust: '#7d4726',
-        panels: 3, seed: 97, weather: 0.55, size: texSize(256)
-      }),
-      { repeat: 4, roughness: 1.0 }
-    ));
-    this.bulkMat.normalScale.set(1.35, 1.35);
-
-    // The raw cut face: hardpan in section, the strata the excavator went
-    // through, faulted so the bedding is not wallpaper.
-    this.cutMat = this.own(buildMaterial(
-      sedimentaryRock({ warm: '#9b8b73', cool: '#6e6453', seed: 23, size: texSize(256) }),
-      { repeat: [3, 1], roughness: 1.0, metalness: 0.0 }
-    ));
-    this.cutMat.normalScale.set(1.6, 1.6);
+    // The lab floor is the same worn concrete as the halls', oiled browner; the stair's treads are chequer plate. The bulkheads are the same painted plate as above ground, never
+    // bleached. The raw cut face is bedded rock in section, as the excavator left it.
+    this.deckMat = this.skinned('tread', { metalness: 0.15, mixing: 0, drift: 0.3 });
+    this.bulkMat = this.skinned('plate', { color: 0xb5a894, metalness: 0.1, drift: 0.2, streaks: 0.3 });
+    this.cutMat = this.skinned('cliff', { bump: 1.2, drift: 0.2 });
 
     const g = new THREE.Group();
 
     // --- Lab deck ---
     const floor = new THREE.Mesh(
       this.own(new THREE.BoxGeometry(r.maxX - r.minX, 0.35, r.maxZ - r.minZ)),
-      this.deckMat
+      this.skinned('floor', { color: 0xcfc4b4, drift: 0.22, bump: 1.2, rough: [0.85, 0] })
     );
     floor.position.set((r.minX + r.maxX) / 2, fy - 0.175, (r.minZ + r.maxZ) / 2);
     floor.receiveShadow = tierAtLeast('T4');
@@ -739,7 +663,7 @@ export class TallowWorld {
     this.roofThick = 0.55;
     const roof = new THREE.Mesh(
       this.own(new THREE.BoxGeometry(r.maxX - r.minX + 1.2, this.roofThick, r.maxZ - r.minZ + 0.6)),
-      this.own(new THREE.MeshStandardMaterial({ color: 0x554d42, roughness: 0.95, metalness: 0.3 }))
+      this.concreteMaterial()
     );
     roof.position.set((r.minX + r.maxX) / 2, this.sub.ceilingY + this.roofThick / 2, (r.minZ + r.maxZ) / 2 - 0.3);
     roof.castShadow = roof.receiveShadow = tierAtLeast('T4');
@@ -790,9 +714,7 @@ export class TallowWorld {
     // Treads bedded into the ramp. The ramp itself is what the player walks on
     // (getTerrainHeight lerps it); the treads are the thing that makes it read
     // as a stair rather than a slope.
-    const treadMat = this.own(new THREE.MeshStandardMaterial({
-      color: 0x6b6152, roughness: 0.92, metalness: 0.35
-    }));
+    const treadMat = this.deckMat;
     const steps = 14;
     for (let i = 0; i < steps; i++) {
       const t = (i + 0.5) / steps;
@@ -809,9 +731,7 @@ export class TallowWorld {
     }
 
     // Handrail down one side of the cut: stanchions plus a top rail.
-    const railMat = this.own(new THREE.MeshStandardMaterial({
-      color: 0x7d7364, roughness: 0.78, metalness: 0.55
-    }));
+    const railMat = this.skinned('pipe', { metalness: 0.1 });
     for (let i = 0; i <= 5; i++) {
       const t = i / 5;
       const z = THREE.MathUtils.lerp(s.maxZ, s.minZ, t);
@@ -832,9 +752,7 @@ export class TallowWorld {
 
     // The rim kerb around the open cut, so the edge is visible from the surface
     // before you are standing on it.
-    const kerbMat = this.own(new THREE.MeshStandardMaterial({
-      color: 0x6e6555, roughness: 0.94, metalness: 0.2
-    }));
+    const kerbMat = this.concreteMaterial();
     // Each kerb sits just clear of the wall face below it (walls are 0.3 thick,
     // so their outer face is 0.15 out); nothing is drawn inside anything else.
     const kerbs = [
@@ -871,7 +789,7 @@ export class TallowWorld {
     ];
     for (const grp of lampGroups) {
       for (const [lx, lz] of grp.fixtures) g.add(this.buildLuminaire(lx, this.sub.ceilingY - 0.42, lz, { light: null }));
-      g.add(this.lampMark(grp.mark[0], this.sub.ceilingY - 0.62, grp.mark[1], { intensity: 6.5, distance: 16 }));
+      g.add(this.lampMark(grp.mark[0], this.sub.ceilingY - 0.62, grp.mark[1], { intensity: 10, distance: 18 }));
     }
 
     /* ================= THE VESSELS' STEEL =================
@@ -921,7 +839,7 @@ export class TallowWorld {
       [r.maxX - 2.35, 0.2, this.plateMat]
     ]) {
       const run = new THREE.Mesh(
-        this.own(new THREE.CylinderGeometry(rad, rad, runZ1 - runZ0, 12)), mat
+        this.own(metreUvs(new THREE.CylinderGeometry(rad, rad, runZ1 - runZ0, 12), Math.PI * 2 * rad, runZ1 - runZ0)), mat
       );
       run.rotation.x = Math.PI / 2;
       run.position.set(px, ceil - 0.5, (runZ0 + runZ1) / 2);
@@ -1030,18 +948,21 @@ export class TallowWorld {
     this.scene.add(g);
   }
 
-  /** A caged sodium fixture: cast housing, warm diffuser, one small point light. */
-  buildLuminaire(x, y, z, { light = { intensity: 5.2, distance: 13 } } = {}) {
-    const g = new THREE.Group();
-    // One set of materials for every luminaire, so the lab's four bake into
-    // three meshes rather than twelve.
+  /** One set of materials for every luminaire, so the lab's four bake into three meshes rather than twelve. */
+  buildLuminaireMats() {
     this.lumMats = this.lumMats || {
       housing: this.own(new THREE.MeshStandardMaterial({ color: 0x3f3830, roughness: 0.9, metalness: 0.5 })),
       diffuser: this.own(new THREE.MeshStandardMaterial({
-        color: 0xffe0ae, emissive: 0xffd9a0, emissiveIntensity: 1.5, roughness: 0.6
+        color: 0xffe0ae, emissive: 0xffd9a0, emissiveIntensity: 2.6, roughness: 0.6
       })),
       cage: this.own(new THREE.MeshStandardMaterial({ color: 0x2e2923, roughness: 0.85, metalness: 0.6 }))
     };
+  }
+
+  /** A caged sodium fixture: cast housing, warm diffuser, one small point light. */
+  buildLuminaire(x, y, z, { light = { intensity: 5.2, distance: 13 } } = {}) {
+    const g = new THREE.Group();
+    this.buildLuminaireMats();
     const housing = new THREE.Mesh(
       this.own(new THREE.BoxGeometry(0.62, 0.16, 0.34)), this.lumMats.housing
     );
@@ -1076,10 +997,10 @@ export class TallowWorld {
    * that `initLampPool` reads once everything is placed, so the world's lamps
    * are lit through a pool of two real lights rather than one light each.
    */
-  lampMark(x, y, z, { intensity = 5.2, distance = 13 } = {}) {
+  lampMark(x, y, z, { intensity = 5.2, distance = 13, color = 0xffd9a0, decay = 1.6 } = {}) {
     const mark = new THREE.Object3D();
     mark.position.set(x, y, z);
-    mark.userData.lamp = { color: 0xffd9a0, intensity, distance, decay: 1.6 };
+    mark.userData.lamp = { color, intensity, distance, decay };
     this.lamps.push(mark);
     return mark;
   }
@@ -1250,12 +1171,8 @@ export class TallowWorld {
    * the rills can actually be drawn at.
    */
   initSaltHeaps() {
-    const grain = buildMaterial(saltGrain({ size: texSize(256), seed: 5 }), { repeat: 1 });
-    for (const t of grain.userData.surfaceMaps) this.own(t);
-    this.own(grain);
-    grain.roughness = 1.0;
-    grain.normalScale.set(1.2, 1.2);
     // A pile is salt: it does not grow a salt crust, it IS one.
+    const grain = this.skinned('salt', { drift: 0.08 });
     grain.userData.noSalt = true;
     this.saltGrainMat = grain;
 
@@ -1310,12 +1227,8 @@ export class TallowWorld {
    */
   initPanRims() {
     // Scraped crust is granular salt and mud: the heaps' grain, a shade greyer, salted over again where it stands.
-    const bundMat = this.own(this.saltGrainMat ? this.cloneBare(this.saltGrainMat) : new THREE.MeshStandardMaterial({
-      color: 0xb8ad98, roughness: 1.0, metalness: 0.0
-    }));
-    bundMat.color.set(0xd2c9b8);
-    bundMat.userData.salt = { creep: 1.4, top: 0.9, tide: 0.2 };
-    const tints = [0xb7a4a0, 0x9fae9f, 0xc9b996, 0xcfc9bd];
+    const bundMat = this.skinned('salt', { color: 0xe6dfd2, drift: 0.12, salt: { creep: 1.4, top: 0.9, tide: 0.2 } });
+    const tints = [0x9a6f6a, 0x5f8a80, 0x9a8a5c, 0x8fa3a0];
     let k = 0;
     for (const lm of this.data.landmarks) {
       if (lm.asset !== 'pan-rim') continue;
@@ -1369,43 +1282,21 @@ export class TallowWorld {
       bund.receiveShadow = bund.castShadow = this.t4;
       g.add(bund);
 
-      // The brine: a sheet a hand below the bund's crest, with a crystal
-      // margin where it has pulled back from the edge.
-      const pts = [];
-      for (let i = 0; i < 64; i++) {
-        const th = (i / 64) * Math.PI * 2;
-        const rr = plan(th) - 0.55 * s;
-        pts.push(new THREE.Vector2(Math.cos(th) * rr, -Math.sin(th) * rr));
+      // The brine and the salt it is drying to (`tallow/brine.js`): one sheet a hand below the bund's crest, its uv the way out to the bank.
+      const wg = this.own(new THREE.RingGeometry(0.02, 1, this.t4 ? 96 : 48, 6));
+      const wp = wg.attributes.position, wu = wg.attributes.uv;
+      for (let i = 0; i < wp.count; i++) {
+        const x = wp.getX(i), yy = wp.getY(i), t = Math.hypot(x, yy), th = Math.atan2(-yy, x), rr = (plan(th) - 0.4 * s) * t;
+        wp.setXY(i, Math.cos(th) * rr, -Math.sin(th) * rr);
+        wu.setXY(i, t, 0);
       }
-      const shape = new THREE.Shape(pts);
-      const wg = this.own(new THREE.ShapeGeometry(shape, 8));
       wg.rotateX(-Math.PI / 2);
-      const brine = this.own(new THREE.MeshStandardMaterial({
-        color: tints[k % tints.length], roughness: 0.06, metalness: 0.0,
-        envMapIntensity: 1.2
-      }));
-      const water = new THREE.Mesh(wg, brine);
+      wg.computeVertexNormals();
+      const water = new THREE.Mesh(wg, floodWithBrine(this.skinned('salt', { drift: 0.1 }), tints[k % tints.length]));
       water.position.y = 0.1 * s;
       water.userData.noSalt = true;
       water.receiveShadow = this.t4;
       g.add(water);
-
-      const shoreG = this.own(new THREE.RingGeometry(0.1, 1, 64, 1));
-      const sp = shoreG.attributes.position;
-      for (let i = 0; i < sp.count; i++) {
-        const x = sp.getX(i), yy = sp.getY(i);
-        const th = Math.atan2(-yy, x);
-        const outer = Math.hypot(x, yy) > 0.5;
-        const rr = plan(th) - (outer ? 0.45 : 1.3 + rand() * 0.5) * s;
-        sp.setXY(i, Math.cos(th) * rr, -Math.sin(th) * rr);
-      }
-      shoreG.rotateX(-Math.PI / 2);
-      const shore = new THREE.Mesh(shoreG, this.own(new THREE.MeshStandardMaterial({
-        color: 0xeee8dc, roughness: 0.95, transparent: true, opacity: 0.85,
-        polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2
-      })));
-      shore.position.y = 0.1 * s + 0.004;
-      g.add(shore);
 
       g.position.set(lm.pos[0], y, lm.pos[2]);
       g.userData.phys = 'ground';
@@ -1428,43 +1319,9 @@ export class TallowWorld {
     this.scene.add(g);
   }
 
-  /**
-   * Cast concrete, poured against board formwork forty years ago: the grain of
-   * the boards printed in it, blowholes, and the aggregate showing where the
-   * skin has weathered off. One set, shared by everything poured on the flat.
-   */
+  /** Cast concrete, shuttered and tied: kerbs, plinths, footings, the blast walls. */
   concreteMaterial() {
-    if (this._concrete) return this._concrete;
-    const S = texSize(512);
-    const height = heightField(S, (u, v) => {
-      const board = Math.abs(((v * 8) % 1) - 0.5) < 0.03 ? -0.12 : 0;
-      const grain = (fbm(u * 3, v * 40, { octaves: 3, period: 40, seed: 0x7c1 }) - 0.5) * 0.08;
-      const pits = Math.max(0, 0.06 - (fbm(u * 60, v * 60, { octaves: 2, period: 60, seed: 0x3b }) - 0.35)) * -1.2;
-      const agg = (fbm(u * 24, v * 24, { octaves: 4, period: 24, seed: 0x55 }) - 0.5) * 0.18;
-      return 0.6 + board + grain + agg + Math.max(-0.2, pits);
-    });
-    const alb = document.createElement('canvas');
-    alb.width = alb.height = S;
-    const actx = alb.getContext('2d');
-    const img = actx.createImageData(S, S);
-    const hd = heightField(S, (u, v) => fbm(u * 5, v * 5, { octaves: 5, period: 5, seed: 0x991 }));
-    const src = height.getContext('2d').getImageData(0, 0, S, S).data;
-    const mot = hd.getContext('2d').getImageData(0, 0, S, S).data;
-    for (let i = 0; i < S * S; i++) {
-      const h = src[i * 4] / 255, m = mot[i * 4] / 255;
-      const k = 0.78 + (h - 0.6) * 0.5 + (m - 0.5) * 0.22;
-      img.data[i * 4] = Math.min(255, 168 * k);
-      img.data[i * 4 + 1] = Math.min(255, 161 * k);
-      img.data[i * 4 + 2] = Math.min(255, 149 * k);
-      img.data[i * 4 + 3] = 255;
-    }
-    actx.putImageData(img, 0, 0);
-    const mat = buildMaterial({ albedo: alb, height, normalStrength: 1.8 }, { repeat: 1, roughness: 0.95 });
-    for (const t of mat.userData.surfaceMaps) this.own(t);
-    mat.userData.salt = { creep: 0.9, top: 0.7, tide: 0.4 };
-    addWorldVariation(mat, { scale: 7, strength: 0.1, roughShift: 0.06, antiTile: 0.4 });
-    this._concrete = this.own(mat);
-    return mat;
+    return this._concrete || (this._concrete = this.skinned('concrete', { salt: { creep: 0.9, top: 0.7, tide: 0.4 }, drift: 0.16, streaks: 0.15 }));
   }
 
   /** World-scaled box uvs, so a texture lies at one metre per 2 uv everywhere. */
@@ -1500,15 +1357,8 @@ export class TallowWorld {
     const R = 7.9;
     const TOP = 0.2;
 
-    const deckSet = buildMaterial(platedMetal({
-      paint: '#5d574d', metal: '#6a655c', rust: '#6f4428',
-      panels: 3, seed: 83, weather: 0.7, size: texSize(512)
-    }), { repeat: 3, roughness: 1.0 });
-    for (const t of deckSet.userData.surfaceMaps) this.own(t);
-    this.own(deckSet);
-    deckSet.normalScale.set(1.2, 1.2);
     // The crust creeps onto the plate's edge but not across a deck in use.
-    deckSet.userData.salt = { creep: 0.25, top: 0.25, tide: 0.0 };
+    const deckSet = this.skinned('steel', { color: 0xd8d4cc, metalness: 0.15, scale: 1.3, drift: 0.2, salt: { creep: 0.25, top: 0.25, tide: 0.0 } });
 
     // The deck, with the bevel as one lathed profile: crust to plate in 0.6 m.
     // Listed from the buried foot inward, so the lathe's faces point up and out.
@@ -1585,12 +1435,7 @@ export class TallowWorld {
 
     // Blast walls: precast segments on an arc, with gaps between them, on the
     // two sides the old spoil berms stood.
-    const wallMat = this.own(new THREE.MeshStandardMaterial({ color: 0x9a9384, roughness: 0.97, metalness: 0.0 }));
-    wallMat.map = this.concreteMap || (this.concreteMap = this.own(asDataTexture(heightField(texSize(256), (u, v) =>
-      0.72 + (fbm(u * 12, v * 12, { octaves: 5, period: 12, seed: 0x4c1 }) - 0.5) * 0.5
-    ), 1)));
-    wallMat.map.colorSpace = THREE.NoColorSpace;
-    wallMat.userData.salt = { creep: 0.9, top: 0.7, tide: 0.35 };
+    const wallMat = this.concreteMaterial();
     const wProf = new THREE.Shape([
       new THREE.Vector2(-0.8, 0), new THREE.Vector2(0.8, 0), new THREE.Vector2(0.62, 0.3),
       new THREE.Vector2(0.28, 1.45), new THREE.Vector2(-0.28, 1.45), new THREE.Vector2(-0.62, 0.3)
@@ -1772,8 +1617,8 @@ export class TallowWorld {
         // crept up all of it; the cabinet is the instrument somebody uses, so it keeps its own
         // metal, a little less rough, and the salt does not reach it.
         this.caseMats = this.caseMats || {
-          plate: this.own(addWorldBoxUV(Object.assign(this.cloneBare(this.plateMat), { roughness: 0.66 }), { metres: 2 })),
-          dark: this.own(Object.assign(this.darkSteelMat.clone(), { roughness: 0.66 }))
+          plate: this.skinned('plate', { color: 0xe6e0d2, metalness: 0.1, roughness: 0.8, bump: 0.6, mixing: 0 }),
+          dark: this.skinned('steel', { metalness: 0.1, roughness: 0.75 })
         };
         const housing = new THREE.Mesh(
           this.own(new THREE.BoxGeometry(1.15, 0.78, 0.52)),
@@ -2011,6 +1856,39 @@ export class TallowWorld {
      ground the player walks in from.
      ====================================================================== */
 
+  /** What people left lying about (`tallow/props.js`), and the scans the hosts and the halls use themselves. */
+  initClutter() { buildClutter(this); }
+
+  /** The walking surface under a thing being set down. */
+  floorUnder(x, z) { return this.getTerrainHeight(x, z); }
+
+  /** One scanned piece as a mesh of its own, for a host to place: `sack` in sacking, everything else in the sheet they share. */
+  piece(name, mat = this.propsMat) {
+    this._pieces = this._pieces || new Map();
+    if (!this._pieces.has(name)) this._pieces.set(name, this.own(pieceGeometry(name)));
+    const m = new THREE.Mesh(this._pieces.get(name), mat);
+    m.castShadow = m.receiveShadow = this.t4;
+    return m;
+  }
+
+  /** The scanned props' one material. */
+  get propsMat() {
+    return this._propsMat || (this._propsMat = this.skinned('props', { box: false, mixing: 0, drift: 0.14, metalness: 0.12, salt: { creep: 0.16, top: 0.45, tide: 0.2 } }));
+  }
+
+  /** An enamelled high-bay lamp on its stem, for a hall with the height for one: `y` is the lamp's mouth. */
+  buildHighBay(x, y, z, light) {
+    const g = new THREE.Group();
+    g.add(this.piece('lamp'));
+    this.buildLuminaireMats();
+    const face = new THREE.Mesh(this.own(new THREE.CircleGeometry(0.2, 20)), this.lumMats.diffuser);
+    face.rotation.x = Math.PI / 2;
+    face.position.y = 0.09;
+    g.add(face, this.lampMark(0, -0.15, 0, light));
+    g.position.set(x, y, z);
+    return g;
+  }
+
   initHosts() {
     this.hostColliders = [];
     for (const site of this.data.sites) {
@@ -2227,6 +2105,7 @@ export class TallowWorld {
     // them to the world's), the room its columns (`initSublevel`).
     for (const c of this.hostColliders || []) this.colliders.push(c);
     for (const c of this.labColliders || []) this.colliders.push(c);
+    for (const c of this.clutterColliders || []) this.colliders.push(c);
 
     // ONE FLOOR. Nothing the player can walk under is lower than 2.4 m: the belt's tail (its underside is under
     // 2.4 m for the six metres before the tail pulley, outside the evaporator hall and in it) and the pad's blast
@@ -2296,6 +2175,12 @@ export class TallowWorld {
     this.elapsed += delta;
     tallowSkyUniforms.uTTime.value = this.elapsed;
     if (cameraPos) {
+      this.adaptEye(delta, cameraPos);
+      // Through a doorway across the yard the dust in a room is nothing.
+      for (const m of this.hallAir || []) {
+        const b = m.geometry.parameters, d = (v, c, h) => Math.max(0, Math.abs(v - c) - h / 2);
+        m.visible = d(cameraPos.x, m.position.x, b.width) + d(cameraPos.z, m.position.z, b.depth) < 8;
+      }
       // A deployed instrument moves (jaws close, pieces fall), so its
       // shadow is drawn every frame; otherwise only when the box moves.
       const moved = followTallowShadow(this.sunLight, cameraPos, SHADOW_FOLLOW_STEP);

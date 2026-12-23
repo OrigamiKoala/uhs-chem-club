@@ -31,7 +31,7 @@
 
 import * as THREE from 'three';
 import { placard } from '../materials/pbr-kit.js';
-import { iBeamGeometry, corrugatedGeometry } from './kit.js';
+import { iBeamGeometry, corrugatedGeometry, metreUvs } from './kit.js';
 import { buildCrackingTower, CONVEYOR } from './plant.js';
 
 const Y = new THREE.Vector3(0, 1, 0);
@@ -57,7 +57,7 @@ function kitFor(w) {
   };
 
   const cyl = (g, [rt, rb, h, seg = 14], mat, [x, y, z], rot = null, shadow = false) => {
-    const m = new THREE.Mesh(own(new THREE.CylinderGeometry(rt, rb, h, seg)), mat);
+    const m = new THREE.Mesh(own(metreUvs(new THREE.CylinderGeometry(rt, rb, h, seg), Math.PI * 2 * Math.max(rt, rb), h)), mat);
     m.position.set(x, y, z);
     if (rot) m.rotation.set(rot[0], rot[1], rot[2]);
     if (shadow) shade(m);
@@ -81,7 +81,7 @@ function kitFor(w) {
   const strut = (g, a, b, r, mat, seg = 8) => {
     const va = new THREE.Vector3(...a), vb = new THREE.Vector3(...b);
     const len = va.distanceTo(vb);
-    const m = new THREE.Mesh(own(new THREE.CylinderGeometry(r, r, len, seg)), mat);
+    const m = new THREE.Mesh(own(metreUvs(new THREE.CylinderGeometry(r, r, len, seg), Math.PI * 2 * r, len)), mat);
     m.position.copy(va).add(vb).multiplyScalar(0.5);
     m.quaternion.setFromUnitVectors(Y, vb.clone().sub(va).normalize());
     g.add(m);
@@ -140,11 +140,11 @@ function kitFor(w) {
 /** The shared dress a host needs that the world has not made for itself. */
 function prepare(w) {
   if (!w.footingMat) {
-    w.footingMat = w.own(new THREE.MeshStandardMaterial({ color: 0x7a7164, roughness: 1.0, metalness: 0.0 }));
+    w.footingMat = w.concreteMaterial();
   }
   if (!w.sackMat) {
-    w.sackMat = w.own(new THREE.MeshStandardMaterial({ color: 0xb9ab8c, roughness: 1.0, metalness: 0.0 }));
-    w.timberMat = w.own(new THREE.MeshStandardMaterial({ color: 0x6f5d44, roughness: 1.0, metalness: 0.0 }));
+    w.sackMat = w.skinned('sacking', { color: 0xfff6e6, drift: 0.2 });
+    w.timberMat = w.skinned('timber');
     w.glassMat = w.own(new THREE.MeshStandardMaterial({ color: 0x14130f, roughness: 0.25, metalness: 0.15 }));
     w.paperMat = w.own(new THREE.MeshStandardMaterial({ color: 0xcdc2a3, roughness: 1.0, metalness: 0.0 }));
     w.paperDarkMat = w.own(new THREE.MeshStandardMaterial({ color: 0x9a8e70, roughness: 1.0, metalness: 0.0 }));
@@ -561,7 +561,7 @@ export function buildWeighHopper(w, site) {
   body.position.set(0, 2.95, -1.5);
   body.castShadow = body.receiveShadow = t4;
   gg.add(body);
-  const inner = new THREE.Mesh(binGeo, w.own(w.darkSteelMat.clone()));
+  const inner = new THREE.Mesh(binGeo, w.skinned('steel', { metalness: 0.1 }));
   inner.material.side = THREE.BackSide;
   inner.position.copy(body.position);
   gg.add(inner);
@@ -594,7 +594,7 @@ export function buildWeighHopper(w, site) {
     sleeve.castShadow = sleeve.receiveShadow = t4;
     g.add(sleeve);
     // Inner face, so the open sleeve is solid from inside.
-    const sleeveIn = new THREE.Mesh(sleeveGeo, w.own(w.darkSteelMat.clone()));
+    const sleeveIn = new THREE.Mesh(sleeveGeo, w.skinned('steel', { metalness: 0.1 }));
     sleeveIn.material.side = THREE.BackSide;
     sleeveIn.position.copy(sleeve.position);
     g.add(sleeveIn);
@@ -707,9 +707,10 @@ export function buildBaggingLine(w, site, { feedX = 9.7 } = {}) {
     k.box(g, [0.1, 1.15, 0.1], w.darkSteelMat, [bx - 0.95, 0.58, zL + 0.5]);
     k.cyl(g, [0.18, 0.18, 0.1, 18], w.plateMat, [bx - 0.95, 1.18, zL + 0.5], [Math.PI / 2, 0, 0]);
     // A sack on the scale, its mouth clamped.
-    const sack = new THREE.Mesh(w.own(new THREE.SphereGeometry(0.4, 14, 10)), w.sackMat);
-    sack.scale.set(1.0, 0.62, 0.7);
-    sack.position.set(bx, 0.95, zL);
+    const sack = w.piece('sack', w.sackMat);
+    sack.scale.set(1.1, 1.9, 1.0);
+    sack.rotation.x = -Math.PI / 2;
+    sack.position.set(bx, 1.0, zL + 0.17);
     g.add(sack);
     k.tag(g, 'BG-06', { w: 0.44, h: 0.17 }, [bx - 0.95, 1.5, zL + 0.56]);
   }
@@ -733,16 +734,29 @@ export function buildBaggingLine(w, site, { feedX = 9.7 } = {}) {
     k.box(g, [1.2, 0.12, 1.0], w.timberMat, [px, 0.06, zL]);
     for (let layer = 0; layer < 3; layer++) {
       for (let i = 0; i < 2; i++) for (let j = 0; j < 2; j++) {
-        const s = k.box(g, [0.58, 0.2, 0.42], w.sackMat, [px - 0.29 + i * 0.6, 0.22 + layer * 0.2, zL - 0.25 + j * 0.5 + (layer % 2) * 0.04]);
-        s.rotation.y = ((i + j + layer) % 3 - 1) * 0.05;
+        const s = w.piece('sack', w.sackMat);
+        s.scale.set(0.95, 1.12, 0.84);
+        s.position.set(px - 0.29 + i * 0.6, 0.12 + layer * 0.19, zL - 0.25 + j * 0.5 + (layer % 2) * 0.04);
+        s.rotation.y = Math.PI / 2 + ((i + j + layer) % 3 - 1) * 0.07;
+        g.add(s);
       }
     }
-    k.box(g, [0.55, 0.2, 0.4], w.sackMat, [px - 1.05, 0.1, zL + 0.2], [0, 0.3, 0]);
+    const loose = w.piece('sack', w.sackMat);
+    loose.position.set(px - 1.0, 0, zL + 0.2);
+    loose.rotation.y = Math.PI / 2 + 0.3;
+    loose.scale.setScalar(0.9);
+    g.add(loose);
   }
 
   // A baling-wire reel and a rack of empty sacks on the left (the lamps are the shed's).
   for (const sx of [-6.0]) {
-    k.box(g, [0.5, 0.5, 0.5], w.sackMat, [sx, 0.25, zL + 0.3]);
+    for (let i = 0; i < 3; i++) {
+      const s = w.piece('sack', w.sackMat);
+      s.position.set(sx, i * 0.16, zL + 0.3);
+      s.rotation.y = 0.05 * (i - 1);
+      s.scale.set(1.05, 1, 0.74);
+      g.add(s);
+    }
     k.cyl(g, [0.22, 0.22, 0.1, 16], w.darkSteelMat, [sx + 0.7, 0.3, zL + 0.2], [Math.PI / 2, 0, 0]);
   }
 

@@ -45,7 +45,7 @@ export const RATIO = Object.freeze({
   ligar: 1.5,        // the sun is 11 degrees up, dimmed by its long way through the dust, under a sky still bright
   mirrowen: 3.5,     // low morning sun through pale haze
   kettle: 3.5,
-  tallow: 3.0,       // the veil softens the sun
+  tallow: 4.2,       // the veil softens the sun
   verdigris: 3.0,    // damp sky
   lodestone: 3.0,    // low red sun near the horizon
   // Overcast: most of the light is the cloud itself.

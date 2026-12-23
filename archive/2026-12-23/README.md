@@ -5,3 +5,6 @@
   look back the same day. The part of `gloss.js` that draws a steel bar stays in use, for the chart paper of site 6.
 - `thornmere-rings-outline/`: the far shape that stood for site 5's region before it was built. `outlines.js` now draws it from the region's own plan.
 - `thornmere-mire-outline/`: the far shape that stood for site 7's region before it was built. `outlines.js` now draws it from the region's own plan.
+- `tallow-procedural/`: Tallow as it was before its scanned surfaces (`docs/plans/tallow-photoreal.md`). `surfaces.js`, `terrain.js`, `atmosphere.js`,
+  `plant.js` and `tallow.js` hold the retired parts: `saltCrust`, `saltGrain`, the painted sky and its gradient, `castConcrete`, `plantKitMaterials`,
+  `platedMetal` and the 1K packs in `textures/`. They are kept to read; their imports are not kept working.
