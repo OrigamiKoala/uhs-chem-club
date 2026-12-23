@@ -63,13 +63,23 @@ const BODIES = {
     }
     void r;
   },
-  rings(ctx, g, r) {
-    const { M } = ctx;
-    for (const [R, n, h] of [[12, 15, 7], [25, 28, 10], [40, 40, 12.5]]) for (let i = 0; i < n; i++) {
-      const a = i / n * 6.283; if ([0, 1].includes((i + Math.round(R)) % 9)) continue;
-      const k = h * (0.55 + 0.55 * r()), x = Math.cos(a), z = Math.sin(a), bow = 1.4 + r() * 1.6;
-      g.add(part(ctx, rootGeometry([[x * (R - 0.6), k, z * (R - 0.6)], [x * (R + bow * 0.7), k * 0.62, z * (R + bow * 0.7)], [x * (R + bow), k * 0.2, z * (R + bow)], [x * (R + 1.2 + bow), TAR_LEVEL - 0.6, z * (R + 1.2 + bow)]], 0.75, 1.35, { seed: i * 7 + R, seg: 6, steps: 5 }), i % 2 ? M.rootV : M.barkDarkV));
+  rings(ctx, g, r, at) {
+    // The walls where they stand, and the cage the tree is held up on (the tree itself is of the forest); the roofs behind them by their shapes.
+    const { M } = ctx, root = (pts, r0, r1, seed) => { const o = rootGeometry(pts, r0, r1, { seed, seg: 3, steps: 3 }); o.deleteAttribute('color'); g.add(part(ctx, o, M.barkDark)); };
+    for (const p of at.plan.WALLS) for (let n = Math.round((p.a1 - p.a0) * p.R / (p.ring === 1 ? 5.5 : 8)), i = 0; i < n; i++) {
+      const a = p.a0 + (p.a1 - p.a0) * (i + 0.5) / n, x = Math.cos(a), z = Math.sin(a), k = at.plan.wallTop(p, a) + 1.2, d = p.R + (i % 2 ? 1.4 : -1);
+      root([[x * p.R, k, z * p.R], [x * (p.R + d) / 2, k * 0.5, z * (p.R + d) / 2], [x * (d + (i % 2 ? 1 : -0.6)), TAR_LEVEL - 0.6, z * (d + (i % 2 ? 1 : -0.6))]], 0.75, 1.5, i * 7 + p.seed);
     }
+    for (let i = 0; i < 13; i++) { const a = 1.57 + 0.3 + i / 12 * 5.68, x = Math.cos(a), z = Math.sin(a), y = at.plan.STATIONS[5].top; root([[x * 1.6, y + 18, z * 1.6], [x * 5.2, y + 13.4, z * 5.2], [x * 9.4, y + 4.6, z * 9.4], [x * 12.4, y - 1, z * 12.4]], 0.9, 1.1, i + 40); }
+    for (const s of at.plan.STATIONS) {
+      const [x, z] = s.at, y = s.top, yaw = Math.atan2(s.face[0], s.face[1]);
+      if (s.structure === 'bent-house') { cyl(ctx, g, 7.6, 9.4, 5, M.barkDark, x, y + 2.2, z, 10, no); cyl(ctx, g, 1.5, 7.6, 3.6, M.barkDark, x, y + 6.5, z, 10, no); }
+      else if (s.structure === 'crib-house') for (const [r0, r1, h, c] of [[10, 10, 5.6, 2.6], [1.8, 10, 7.4, 9.1]]) cyl(ctx, g, r0, r1, h, M.barkDark, x, y + c, z, 6, no).rotation.y = yaw + Math.PI / 6;
+      else if (s.structure === 'root-hall') { cyl(ctx, g, 9.2, 10, 6, M.barkDark, x, y + 2.8, z, 10, no); cyl(ctx, g, 1.8, 8.8, 5, M.barkDark, x, y + 8.2, z, 10, no); }
+      else if (s.structure === 'wheel-house') { cyl(ctx, g, 9, 9, 5, M.barkDark, x, y + 2.4, z, 10, no); cyl(ctx, g, 0.5, 11.3, 7.6, M.barkDark, x, y + 8.6, z, 12, no); }
+      else if (s.structure === 'great-cask') { const m = cyl(ctx, g, 8.7, 8.7, 18, M.barkDark, x, y + 3.3, z, 12, no); m.rotation.set(Math.PI / 2, 0, -yaw); }
+    }
+    void r;
   },
   snags(ctx, g, r, at) {
     // Its hill is real ground and its burned trunks stand always (`TREES` of its plan); from outside, the roofs by their shapes and the wires.

@@ -327,7 +327,7 @@ export function mountChamber(container, ctx, SITE) {
   container.addEventListener('keydown', onKey); off.push(() => { container.removeEventListener('click', onClick); container.removeEventListener('keydown', onKey); });
 
   const from = Math.max(0, Math.min(all.length - 1, ctx.initialStage || 0));
-  const ready = (flat3 ? Promise.resolve() : import('./view3d.js').then(({ View3D }) => { if (dead) return; view = new View3D(eye, ctx.stage.renderer); view.onTick = tick; view.setScene(scene, { cloud: all[at].cloud !== false }); ctx.stage.setQuestScene(view); }));
+  const ready = (flat3 ? Promise.resolve() : import('./view3d.js').then(({ View3D }) => { if (dead) return; view = new View3D(eye); view.onTick = tick; view.setScene(scene, { cloud: all[at].cloud !== false }); ctx.stage.setQuestScene(view); }));
   load(isBossAt(from) ? all.find(s => s.sectionIndex === all[from].sectionIndex).n : from);
   function isBossAt(n) { return Boolean(chart[all[n].sectionIndex]?.boss); }
   const loop = t => { if (dead) return; const dt = Math.min(0.05, clock ? (t - clock) / 1000 : 0.016); clock = t; if (!view) tick(dt); raf = requestAnimationFrame(loop); }; raf = requestAnimationFrame(loop);

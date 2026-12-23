@@ -28,7 +28,7 @@ Site 4 added: `energy` (`energy.js`, one graph with a start, two barriers and tw
 barriers), `twist` (turn one single bond; its energy curve is drawn once the stage is answered), `mirror` (a molecule and its image with the mirror between),
 `loose` and `turns` (each molecule turned by itself) and `aim` (the lowest group pointed away). `fitPanel()` fits a tall panel between the HUD and the card on a phone.
 Site 5 added: `ring.js` (holds a ring of six in the chair a stage asks for and measures which places are axial), `{ become }` steps in `play` (changes a shape without touching a
-bond, for a chair flip), `place: { with, under | clear }` (lays two molecules face to face), and studio lighting for the model (`view3d.js` at 3D On, `gloss.js` for the painter at 3D Off, from the same four soft boxes). Never give a mesh a `count`
+bond, for a chair flip), `place: { with, under | clear }` (lays two molecules face to face). Never give a mesh a `count`
 (or add a `MarchingCubes` to a scene): the renderer reads it as a number of copies to draw.
 Site 6 added: `spectrum` (`spectrum.js` on the chart paper of `paper.js`: mass, infrared, carbon and hydrogen sheets and range tables in tabs; a peak is marked or a line set). A stage gives measured numbers and
 the atoms each signal comes from; `spectra.js` works out masses, isotope pairs, matching atoms and line counts from the drawing, and `spectrumFaults` fails a sheet that does not fit its molecule. `panel: 'spectrum'` stands the sheets
@@ -535,6 +535,10 @@ Cards that do anything else on the bench (go in an instrument, get tested, compl
   `tar-look.js` calms that surface there (`still`). `regions/pools.js` builds the rooms, each with a left and a right that mirror each other; `regions/parts.js` holds the
   helpers both regions share (`bentBoard`, `bentBeam`, `mirrored`, `ropeGeometry`). A plan's `TREES` are stood by the forest from the start, not with the region, because
   `Forest.plant()` runs once. A leaning tree needs extra solids on the side it leans to.
+- **The Root Rings (2026-12-23, site 5's region).** `regions/rings-plan.js` holds three broken walls of root, one inside another, as arcs (`WALLS`, cut by the lists
+  of gaps `GATES_MID` and `GATES_OUT`); ground, rooms, outline and checks read them. `regions/roots.js` has the shapes: `sinew` (a root that bends, blades and breaks), `sheet` (bark or a stave
+  bent to any curve), `hoop`. `regions/rings.js` builds the rooms and walls. A tree with its own `y` in `TREES` stands on what a room builds, not on the ground. Trap: each part of a round wall is turned
+  into a frame along its own radius (`put`), or its box is far larger than the part and the overlap check reports clashes that are not there.
 - **The High Snags (2026-12-23, site 6's region).** `regions/snags-plan.js` stretches the hill between the floors, tracks and shore, then breaks it into steps of old flows; `TOO_STEEP`
   there stops a body at a face nobody could climb, and a track point's fourth number marks a climb. `burnt.js` grows the lightning-killed trunks and paints burned wood: a `burn` vertex
   attribute, 0 bare to 1 char, broken up at the size of the bark's plates. `regions/snags.js` holds the rooms; the wires, bands and perch find a trunk by `stemOf`, the same line the forest

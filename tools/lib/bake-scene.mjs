@@ -27,6 +27,7 @@ export const BAKE_WORLDS = {
   // A region of Thornmere, laid as the game lays it and baked over its own square: one entry for each that is built.
   'thornmere-channels': ['../../src/three/thornmere.js', 'ThornmereWorld', 's2-nucleophiles'],
   'thornmere-pools': ['../../src/three/thornmere.js', 'ThornmereWorld', 's4-stereo'],
+  'thornmere-rings': ['../../src/three/thornmere.js', 'ThornmereWorld', 's5-rings'],
   'thornmere-snags': ['../../src/three/thornmere.js', 'ThornmereWorld', 's6-spectra']
 };
 

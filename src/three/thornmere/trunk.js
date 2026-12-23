@@ -23,7 +23,7 @@ const smooth = (a, b, t) => { const x = Math.max(0, Math.min(1, (t - a) / (b - a
  * width: the stem is fluted in broad folds, a metre or so across, where the roots' pull runs up it, and each fold carries narrower ridges that
  * run up, lean, join and part. (A cosine round the stem, which this was, reads as corrugated iron.) The bark's own plates are the photograph's.
  */
-function furrow(a, y, r, seed) {
+export function furrow(a, y, r, seed) {
   const c = Math.cos(a) * r, s = Math.sin(a) * r;
   const lean = (noise3(c * 0.5, y * 0.22, s * 0.5, seed ^ 0x19) - 0.5) * 0.9;
   const fold = noise3((c + lean) * 1.15 + 9, y * 0.06, (s - lean) * 1.15, seed);
@@ -61,13 +61,12 @@ function grid(out, cols, rows, at, flip = false) {
 /**
  * One piece of a hollow stump's wall: the bark between angles `a0` and `a1` (radians; 0 points along +z, as the stations' `ringAt`
  * measures from the door), in the frame of the room's centre. The wall is `thick` through, centred on `r`, standing from `y0` to
- * `top(a)`. `flare` (a number, or a function of the angle) is how far the buttresses spread. `capStart`/`capEnd` close the wall's cut ends (the door's jambs). Neighbouring pieces built with the same `seed`, `r`
+ * `top(a)`. `rows`: how finely it is cut up its height. `flare` (a number, or a function of the angle) is how far the buttresses spread. `capStart`/`capEnd` close the wall's cut ends (the door's jambs). Neighbouring pieces built with the same `seed`, `r`
  * and `top` meet without a step.
  */
-export function stumpWall({ r, thick, a0, a1, y0 = -0.3, top, seed = 1, capStart = false, capEnd = false, flare = 0.7, flareH = 1.6, fine = 0.09 }) {
+export function stumpWall({ r, thick, a0, a1, y0 = -0.3, top, seed = 1, capStart = false, capEnd = false, flare = 0.7, flareH = 1.6, fine = 0.09, rows = 14 }) {
   const out = { pos: [], uv: [], col: [], idx: [] };
   const cols = Math.max(4, Math.ceil(((a1 - a0) * r) / fine));
-  const rows = 14;
   const ro = r + thick / 2, ri = r - thick / 2;
   const flareAt = typeof flare === 'function' ? flare : () => flare;
   const A = i => a0 + ((a1 - a0) * i) / cols;
