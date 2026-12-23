@@ -305,6 +305,310 @@
           "explanation": "Protons collect in the weaker acid, the one with the higher pKa. That is the acid with 4.8, where the proton is on oxygen."
         }
       ]
+    },
+    "s4-stereo": {
+      "problems": [
+        {
+          "id": "s4-stereo#b1",
+          "quest": "s4-stereo",
+          "question": "Which of these molecules is chiral?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$\\smiles{CCC(O)CC}$"
+            },
+            {
+              "id": "b",
+              "label": "$\\smiles{CCC(C)O}$"
+            },
+            {
+              "id": "c",
+              "label": "$\\smiles{CC(C)O}$"
+            },
+            {
+              "id": "d",
+              "label": "$\\smiles{CC(C)(C)O}$"
+            }
+          ],
+          "answer": "b",
+          "explanation": "Only here does the carbon that holds oxygen have four different groups: $\\ce{H}$, $\\ce{OH}$, one carbon and two carbons. In the others, two groups on that carbon are alike."
+        },
+        {
+          "id": "s4-stereo#b2",
+          "quest": "s4-stereo",
+          "question": "A stereocenter holds these four groups: $\\ce{F}$, $\\ce{CH3}$, $\\ce{H}$ and $\\ce{OH}$. Which list runs from the highest rank to the lowest?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$\\ce{OH}$, $\\ce{F}$, $\\ce{CH3}$, $\\ce{H}$"
+            },
+            {
+              "id": "b",
+              "label": "$\\ce{CH3}$, $\\ce{OH}$, $\\ce{F}$, $\\ce{H}$"
+            },
+            {
+              "id": "c",
+              "label": "$\\ce{F}$, $\\ce{OH}$, $\\ce{CH3}$, $\\ce{H}$"
+            },
+            {
+              "id": "d",
+              "label": "$\\ce{F}$, $\\ce{CH3}$, $\\ce{OH}$, $\\ce{H}$"
+            }
+          ],
+          "answer": "c",
+          "explanation": "The atom joined to the stereocenter decides, by atomic number: fluorine 9, oxygen 8, carbon 6, hydrogen 1. The size of the whole group does not count."
+        },
+        {
+          "id": "s4-stereo#b3",
+          "quest": "s4-stereo",
+          "question": "One molecule is $R,R$ and another, with the same atoms joined in the same order, is $R,S$. The two stereocenters hold different groups. What are the two molecules to each other?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Enantiomers"
+            },
+            {
+              "id": "b",
+              "label": "Diastereomers"
+            },
+            {
+              "id": "c",
+              "label": "The same molecule"
+            },
+            {
+              "id": "d",
+              "label": "Isomers whose atoms are joined in a different order"
+            }
+          ],
+          "answer": "b",
+          "explanation": "Enantiomers differ at every stereocenter. These two agree at one and differ at the other, so they are diastereomers."
+        },
+        {
+          "id": "s4-stereo#b4",
+          "quest": "s4-stereo",
+          "question": "Which molecule has a meso form?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$\\smiles{CC(Br)C(Cl)C}$"
+            },
+            {
+              "id": "b",
+              "label": "$\\smiles{CCC(Br)C(Br)C}$"
+            },
+            {
+              "id": "c",
+              "label": "$\\smiles{CCC(Br)C(Br)CC}$"
+            },
+            {
+              "id": "d",
+              "label": "$\\smiles{CC(Br)CC}$"
+            }
+          ],
+          "answer": "c",
+          "explanation": "A meso compound needs two halves that match. Only here do both stereocenters hold the same four groups, so one half can be the reflection of the other."
+        },
+        {
+          "id": "s4-stereo#b5",
+          "quest": "s4-stereo",
+          "question": "Which alkene lies at the lowest energy?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$\\smiles{CC(C)=CCC}$"
+            },
+            {
+              "id": "b",
+              "label": "$\\smiles{C=CCCCC}$"
+            },
+            {
+              "id": "c",
+              "label": "$\\smiles{CC/C=C\\CC}$"
+            },
+            {
+              "id": "d",
+              "label": "$\\smiles{CC/C=C/CC}$"
+            }
+          ],
+          "answer": "a",
+          "explanation": "Its double bond holds three carbon groups. The others hold one or two."
+        },
+        {
+          "id": "s4-stereo#b6",
+          "quest": "s4-stereo",
+          "question": "Which of these can exist as an E form and a Z form?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$\\smiles{CC(C)=CC}$"
+            },
+            {
+              "id": "b",
+              "label": "$\\smiles{C=CCC}$"
+            },
+            {
+              "id": "c",
+              "label": "$\\smiles{CC(C)=C(C)C}$"
+            },
+            {
+              "id": "d",
+              "label": "$\\smiles{CCC(C)=CC}$"
+            }
+          ],
+          "answer": "d",
+          "explanation": "Each end of the double bond has to hold two different groups. In the other three, at least one end holds two groups that are alike."
+        },
+        {
+          "id": "s4-stereo#b7",
+          "quest": "s4-stereo",
+          "question": "Water adds to $\\smiles{CC=C(C)C}$ in acid. Which product forms most?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$\\smiles{CCC(C)(C)O}$"
+            },
+            {
+              "id": "b",
+              "label": "$\\smiles{CC(O)C(C)C}$"
+            },
+            {
+              "id": "c",
+              "label": "$\\smiles{OCCC(C)C}$"
+            },
+            {
+              "id": "d",
+              "label": "$\\smiles{CCC(C)CO}$"
+            }
+          ],
+          "answer": "a",
+          "explanation": "The proton joins the carbon with one carbon group. That leaves the charge on the carbon with three carbons beside it, and water joins there."
+        },
+        {
+          "id": "s4-stereo#b8",
+          "quest": "s4-stereo",
+          "question": "Which steps turn $\\smiles{CCC=C}$ into $\\smiles{CCCCO}$?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Water with acid"
+            },
+            {
+              "id": "b",
+              "label": "Bromine in water"
+            },
+            {
+              "id": "c",
+              "label": "Hydroboration, then peroxide and base"
+            },
+            {
+              "id": "d",
+              "label": "Hydrogen on a metal"
+            }
+          ],
+          "answer": "c",
+          "explanation": "Boron joins the end carbon, because it has more room, and $\\ce{OH}$ takes its place. Water with acid would put the $\\ce{OH}$ on the next carbon."
+        },
+        {
+          "id": "s4-stereo#b9",
+          "quest": "s4-stereo",
+          "question": "Two products form side by side. A has the lower barrier and B the lower energy. The flask is so cold that no product turns back. Which is there most of?",
+          "options": [
+            {
+              "id": "a",
+              "label": "B, because it lies lower"
+            },
+            {
+              "id": "b",
+              "label": "A, because it forms faster"
+            },
+            {
+              "id": "c",
+              "label": "Equal amounts, because both form from the same ion"
+            },
+            {
+              "id": "d",
+              "label": "Neither, because nothing reacts in the cold"
+            }
+          ],
+          "answer": "b",
+          "explanation": "If no step can run back, the product that forms fastest stays. B gathers only if molecules can climb back out of A."
+        },
+        {
+          "id": "s4-stereo#b10",
+          "quest": "s4-stereo",
+          "question": "Which conditions give most of the enolate $\\smiles{CCCC(=C)[O-]}$ from $\\smiles{CCCC(C)=O}$?",
+          "options": [
+            {
+              "id": "a",
+              "label": "A strong, crowded base at $-78\\,^\\circ\\text{C}$"
+            },
+            {
+              "id": "b",
+              "label": "A weaker base in its own alcohol, warm"
+            },
+            {
+              "id": "c",
+              "label": "Strong acid, warm"
+            },
+            {
+              "id": "d",
+              "label": "No base, at $-78\\,^\\circ\\text{C}$"
+            }
+          ],
+          "answer": "a",
+          "explanation": "This enolate comes from losing a proton on the less crowded side, which is the faster way. It stays only if no proton can be given back."
+        },
+        {
+          "id": "s4-stereo#b11",
+          "quest": "s4-stereo",
+          "question": "Bromine adds to $\\smiles{C1=CCCCC1}$. How do the two bromine atoms lie in the product?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Both on one carbon"
+            },
+            {
+              "id": "b",
+              "label": "On the same face of the ring"
+            },
+            {
+              "id": "c",
+              "label": "Half on the same face and half on opposite faces"
+            },
+            {
+              "id": "d",
+              "label": "On opposite faces of the ring"
+            }
+          ],
+          "answer": "d",
+          "explanation": "Bromine makes a bridge on one face, and bromide opens it from the other. The addition is anti."
+        },
+        {
+          "id": "s4-stereo#b12",
+          "quest": "s4-stereo",
+          "question": "$\\smiles{CC1(C)CO1}$ is opened by $\\ce{CH3OH}$ with a trace of strong acid. Which product forms?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$\\smiles{COCC(C)(C)O}$"
+            },
+            {
+              "id": "b",
+              "label": "$\\smiles{COC(C)(C)CO}$"
+            },
+            {
+              "id": "c",
+              "label": "$\\smiles{CC(C)(O)CO}$"
+            },
+            {
+              "id": "d",
+              "label": "$\\smiles{CC(C)C=O}$"
+            }
+          ],
+          "answer": "b",
+          "explanation": "In acid the oxygen of the ring is charged, and the more branched carbon holds more of that positive charge. The alcohol joins there."
+        }
+      ]
     }
   }
 }

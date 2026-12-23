@@ -72,7 +72,8 @@ export const UNIT_13 = {
         { id: 'faces', title: 'Which Face Reacts', stages: 9 },
         { id: 'boss', title: 'The Twin', stages: 5, boss: true, station: 5 }
       ]),
-      status: 'draft'
+      status: 'live',
+      module: () => import('../sites/s4-stereo/index.js')
     },
     {
       ...site('s5-rings', 'Rings', 'Find out why some rings strain, why others resist change, and how rings are made.', [

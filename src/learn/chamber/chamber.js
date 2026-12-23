@@ -126,10 +126,16 @@ export function mountChamber(container, ctx, SITE) {
     if (R - l < 120) { l = 0; R = W; } if (b - t < 120) { t = Math.min(t, H * 0.2); b = Math.max(b, H * 0.6); }
     return { W, H, box: { x: l + 10, y: t + 10, w: R - l - 20, h: b - t - 20 } };
   }
+  /** On a narrow screen a panel fills the strip between the buttons and the card, whatever their heights are; the style sheet places it elsewhere. */
+  function fitPanel() {
+    const p = q('[data-panel]'); if (!p) return; const narrow = !p.classList.contains('hidden') && window.innerWidth <= 760; let top = ''; let height = '';
+    if (narrow) { const a = q('.quest-hud-top')?.getBoundingClientRect(); const c = q('[data-card]'); const k = (c && !c.classList.contains('hidden') ? c : q('[data-dock]'))?.getBoundingClientRect(); const h = a && k ? k.top - a.bottom - 12 : 0; if (h > 40) { top = `${Math.round(a.bottom + 6)}px`; height = `${Math.round(Math.max(200, h))}px`; } }
+    if (p.style.top !== top) p.style.top = top; if (p.style.height !== height) p.style.height = height;
+  }
   let boxAge = 1;
   function tick(dt) {
     if (dead) return; boxAge += dt;
-    if (boxAge > 0.15) { boxAge = 0; const { W, H, box } = openBox(); touch.resize(W, H); const was = JSON.stringify([eye.W, eye.H, eye.want]); eye.setGlass(W, H, box); if (was !== JSON.stringify([W, H, box])) touch.dirty = true; }
+    if (boxAge > 0.15) { boxAge = 0; fitPanel(); const { W, H, box } = openBox(); touch.resize(W, H); const was = JSON.stringify([eye.W, eye.H, eye.want]); eye.setGlass(W, H, box); if (was !== JSON.stringify([W, H, box])) touch.dirty = true; }
     if (eye.step(dt)) touch.dirty = true;
     if (play) {
       play.t += dt / play.seconds; const t = Math.min(1, play.t); const f = scene.drawing ? { t, k: 0, p: null } : { ...between(play.from, play.to, t), t };
