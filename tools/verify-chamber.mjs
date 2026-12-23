@@ -5,13 +5,15 @@
  *   node tools/verify-chamber.mjs [site id]        one site, or every site with a module, the template and the demo
  *
  *   1. ENGINE   structures, shapes and arrows against values typed in here (bond angles, chairs and their flip, inversion, two molecules laid
- *               face to face, conserved charge, the energy graph's cold and hot ends)
+ *               face to face, conserved charge, the energy graph's cold and hot ends, masses and isotope patterns, which atoms match, line counts)
  *   2. CHART    a live site's sections and stage counts match its entry in `worlds/unit13-organic.js`
  *   3. WORDS    prompt, hints, reward and lead cards keep to the limits; no banned word (`glossary/thornmere.js`)
  *   3b. RULES   each idea is practiced on different molecules and comes back later, no stage is a copy, and molecule names are few
  *               (`lib/site-rules.mjs`)
  *   4. STAGES   the answer is accepted, each slip is refused with a reason of its own, every scene is a possible molecule with no two atoms
  *               in one place, and each place the answer needs can be touched on a laptop and on a phone
+ *   4b. SHEETS  every spectrum of every stage and card is one its molecule could give, each peak an answer needs can be tapped on a laptop and a
+ *               phone, and every molecule to be drawn can be built with the drawing's own tools (`chamber/spectra.js`, `sketch.js`)
  *   5. 3D ON    the model is built for every scene, and each place falls on the same spot of the glass as at 3D Off
  *   6. PLAY     the real chamber is mounted on a small document and every stage is worked with real touches and real key presses
  */
@@ -38,6 +40,7 @@ const { TERMS, QUESTS, BANNED, BIG_NAMES } = await import('../src/learn/glossary
 const { getWorld } = await import('../src/learn/curriculum.js');
 const { isMathSpec, mathText } = await import('../src/ui/math-explainer.js');
 const { mixAt, endMix, crossings } = await import('../src/learn/chamber/energy.js'); await import('../src/learn/chamber/twist.js');
+const spectra = await import('../src/learn/chamber/spectra.js'); const { spread, enlarged } = await import('../src/learn/chamber/spectrum.js'); const sketch = await import('../src/learn/chamber/sketch.js'); const { shaker } = await import('../src/learn/chamber/vibrate.js');
 const { View3D } = await import('../src/learn/chamber/view3d.js');
 const THREE = await import('three');
 const { tierManager } = await import('../src/three/tier.js');
@@ -106,6 +109,26 @@ const angle = (p, a, b, c) => { const u = sub(at(p, a), at(p, b)); const v = sub
   for (const c of [-80, -40, 0, 20, 40, 80]) for (const m of mixAt(E, c, 3600)) ok(Math.abs(m.start + m.A + m.B - 1) < 1e-9 && m.A >= 0 && m.B >= 0, `at ${c} degrees molecules are lost or made`);
   { const m = endMix(E, -60); ok(Math.abs(m.A / m.B / Math.exp(6 / RT(-60)) - 1) < 0.05, 'kept cold, the shares do not follow the two barriers'); } { const m = endMix(E, 80); ok(Math.abs(m.B / m.A / Math.exp(10 / RT(80)) - 1) < 0.05, 'warm, the shares do not follow the two products'); }
   ok(Math.abs(crossings(83, 25) / 0.0179 - 1) < 0.1, `a barrier of 83 kJ/mol at 25 degrees should be crossed about 0.018 times a second, not ${crossings(83, 25)}`); // k = (kB T / h) exp(-83 / RT) = 6.21e12 x 2.9e-15
+}
+
+{ // Spectra: masses, isotopes, matching atoms and line counts against values typed in here.
+  where = 'spectra: '; const P = chem.parseSmiles; const near = (a, b, t) => Math.abs(a - b) <= t;
+  for (const [s, m, x] of [['CCCCCC', 86, 86.1096], ['CNC(=O)NC', 88, 88.0637], ['CC(C)CCO', 88, 88.0888], ['CCOC(=O)C(C)Br', 180, 179.9786], ['ClC(Cl)Cl', 118, 117.9144]]) { const g = P(s); ok(spectra.nominalMass(g) === m && near(spectra.exactMass(g), x, 0.0002), `${s} weighs ${spectra.nominalMass(g)} and ${spectra.exactMass(g).toFixed(4)}, not ${m} and ${x}`); }
+  for (const [s, m, pct] of [['CCCBr', 124, 97.3], ['CC(C)Cl', 80, 32], ['ClCCl', 86, 64], ['ClCCl', 88, 10.2], ['C1=CC=CC=C1', 79, 6.5]]) { const got = spectra.isotopePattern(P(s)).find(p => p[0] === m)?.[1] || 0; ok(near(got, pct, 1), `${s}: the peak at ${m} is ${got.toFixed(1)}% of the molecular ion, not ${pct}%`); }
+  for (const [s, c, h] of [['CCCCCCC', 4, 4], ['CC1CCCCC1', 5, 5], ['COC1=CC=C(C)C=C1', 6, 4], ['CC1=CC(C)=CC=C1', 5, 4], ['CC1=C(C)C=CC=C1', 4, 3], ['CC1=CC=C(C)C=C1', 3, 2], ['CC1=CC(C)=CC(C)=C1', 3, 2], ['OCCC1=CC=CC=C1', 6, 6], ['CCOC(C)=O', 4, 3]]) { const g = P(s); ok(spectra.carbonSets(g).length === c && spectra.hydrogenSets(g).length === h, `${s} is given ${spectra.carbonSets(g).length} carbon and ${spectra.hydrogenSets(g).length} hydrogen signals, not ${c} and ${h}`); }
+  { const g = P('CCCOC(=O)C(C)C'); const n = id => spectra.splittersOf(g, chem.neighbours(g, chem.indexOf(g, id)).find(k => g.atoms[k].el === 'H')) + 1; ok([['C1', 3], ['C2', 6], ['C3', 3], ['C5', 7], ['C6', 2]].every(([id, k]) => n(id) === k), 'n + 1 comes out wrong for a chain'); ok(spectra.linesOf([[2, 7]]).map(l => l[1]).join() === '0.25,0.5,0.25' && spectra.linesOf([[1, 10], [1, 4]]).length === 4, 'the lines of a split signal have the wrong heights or number'); }
+  ok(spectra.alike(P('CC1=C(C)C=CC=C1'), P('CC1=CC=CC=C1C')) && !spectra.alike(P('CC1=CC(C)=CC=C1'), P('CC1=CC=CC=C1C')), 'the two ways to draw one benzene ring are two molecules, or two isomers are one');
+  const E = { of: 'CCOC(C)=O', mass: { peaks: '43:100 88:5' }, c13: [[14, 'C1'], [60, 'C2'], [171, 'C3'], [21, 'C4']], h1: [[4.1, 'C2'], [2, 'C4'], [1.3, 'C1']] }; ok(!spectra.spectrumFaults(E).length, `a sound spectrum is refused: ${spectra.spectrumFaults(E)}`);
+  for (const [what, S] of [['a molecular ion at the wrong mass', { ...E, mass: { peaks: '43:100 87:5' } }], ['a missing carbon', { ...E, c13: E.c13.slice(1) }], ['two carbons in one signal that do not match', { ...E, c13: [[14, 'C1 C4'], [60, 'C2'], [171, 'C3']] }], ['a hydrogen left out', { ...E, h1: E.h1.slice(1) }], ['a wrong number of neighbors', { ...E, h1: [[4.1, 'C2', { j: [[2, 7]] }], [2, 'C4'], [1.3, 'C1']] }], ['bromine with no partner peak', { of: 'CCCBr', mass: { peaks: '43:100 122:9' } }]]) ok(spectra.spectrumFaults(S).length > 0, `${what} is let through`);
+  for (const [s, re] of [['CCCCO', /mass of 74/], ['CCCC(=O)O', /4 hydrogen signals|areas|carbon signals/], ['CCC(=O)OC', /counts all fit/]]) ok(re.test(spectra.disagree(P(s), s === 'CCC(=O)OC' || s === 'CCCCO' ? E : { of: E.of, h1: E.h1 })), `${s} drawn for an ester is told "${spectra.disagree(P(s), E)}"`);
+  { const xs = spread([50, 51, 52, 200], 20, 0, 210); ok(xs.every((x, k) => x >= -0.01 && x <= 210.01 && (!k || xs[k] - xs[k - 1] > 19)), `labels are not spread apart: ${xs.map(x => x.toFixed(0))}`); }
+  { const r = spectra.readSpectrum({ of: 'CCOC(C)=O', h1: E.h1 }); const e = enlarged(r.h1, v => 300 - v * 40, 0, 300); const bs = [...e.boxes].sort((a, b) => a.l - b.l); ok(bs.every((b, k) => b.l >= -0.01 && b.l + b.w <= 300.01 && (!k || b.l >= bs[k - 1].l + bs[k - 1].w)), 'the enlarged signals lie over each other or off the sheet'); }
+  // A drawing: every tool does what it says, and nothing breaks an atom's limit of bonds.
+  let d = sketch.fresh(); const act = (t, on, from) => { const n = sketch.change(d, t, on, from); if (!n.error) d = n; return n.error; }; act('O', 1); ok(!act('C', 2) && /all the bonds/.test(act('C', 2) || ''), 'oxygen takes a third bond'); ok(sketch.smilesOf(d).smiles === 'COC', `the drawing reads ${sketch.smilesOf(d).smiles}, not COC`); act('erase', 2); ok(sketch.smilesOf(d).smiles === 'C', 'erasing the middle atom leaves two pieces');
+  d = sketch.fresh(); act('ring', 1); act('O', 5); ok(spectra.alike(P(sketch.smilesOf(d).smiles), P('CC1=CC=C(O)C=C1')), `a ring with a group across it reads ${sketch.smilesOf(d).smiles}`); ok(Boolean(act('join', 2, 3)), 'two atoms can be joined twice');
+  { const { columnsFor } = await import('../src/learn/chamber/scene.js'); const four = { mols: { a: 'CCC(C)=O', b: 'CCNCC', c: 'CCOCC', d: 'NCCCN' }, view: 'drawing' }; const [wide, tall] = [columnsFor(four, 900, 160), columnsFor(four, 300, 700)];
+    ok(wide === 4 && tall < 3 && 4 % tall === 0, `four molecules stand in ${wide} columns on a wide strip and ${tall} on a tall one`); }
+  { const k = site.openScene({ mols: { a: 'FCCl' } }); const was = Float64Array.from(k.p); const s = shaker(k, [{ bond: 'a.C1-a.F1', wave: 1500 }]); const n = x => chem.indexOf(k.graph, x) * 3; s.step(0.25); const far = x => Math.hypot(...[0, 1, 2].map(i => k.p[n(x) + i] - was[n(x) + i])); ok(far('a.C1') > far('a.F1') && far('a.F1') > 0.01 && far('a.Cl1') === 0, 'the lighter atom of a bond does not move farther'); s.step(1); ok(k.p.every((v, i) => Math.abs(v - was[i]) < 1e-9), 'a wavenumber of 1500 is not one swing a second'); }
 }
 
 /* ------------------------------------------------------------------ molecules drawn in a line of text */
@@ -231,7 +254,20 @@ for (const { mod, chart, template } of jobs) {
     }
     if (!stage.predict) { ok((stage.slips || []).length >= 2, 'needs two slips (likely wrong answers) or more'); for (const slip of stage.slips || []) { const v = grade(stage, scenes[slip.step || 0], slip.payload, slip.step || 0); ok(!v.ok && !v.notYet, `a slip is accepted or not graded: ${JSON.stringify(slip.payload)}`); ok(!v.generic, `a slip only gets the plain line; give it a miss of its own: ${JSON.stringify(slip.payload)}`); } }
   }
-  play(mod, chart);
+  sheets(stages, chart); play(mod, chart);
+}
+
+/* ------------------------------------------------------------------ 4b. sheets */
+
+function sheets(stages, chart) {
+  for (const s of stages) {
+    where = `${chart.id} ${s.sectionId} ${s.inSection + 1} (${s.title}): `;
+    for (const [k, S] of [s.spectrum, ...(s.lead || []).map(c => c.spectrum)].entries()) if (S?.of) { for (const f of spectra.spectrumFaults(S)) ok(false, `${k ? `lead card ${k}: ` : ''}spectrum: ${f}`); const r = spectra.readSpectrum(S); for (const id of [...(S.ring || []), ...Object.keys(S.notes || {})]) ok(spectra.peakOf(r, id), `it rings a peak that is not there, "${id}"`); count++; }
+    if (s.kind === 'spectrum' && s.answer.marks) { const r = spectra.readSpectrum(s.spectrum); for (const id of [...s.answer.marks, ...(s.slips || []).flatMap(x => x.payload.marks || [])]) ok(spectra.peakOf(r, id), `"${id}" is no peak of its spectrum`); }
+    if ((s.panel || s.panelAfter) && s.spectrum?.of && !s.mols) ok(['sketch', 'choice', 'number'].includes(s.kind), 'a spectrum with no molecule beside it');
+    if (s.kind === 'pick' && s.spectrum?.of && s.touch?.includes('molecule')) { const mol = s.answer.sites[0].split('.')[0]; ok(moleculeKey(s.mols[mol]) === moleculeKey(s.spectrum.of), 'its spectrum is not of the molecule that is the answer'); }
+    if (s.kind === 'sketch') try { ok(spectra.alike(chem.parseSmiles(s.answer.smiles), chem.parseSmiles(s.spectrum.of)), 'its spectrum is not of the molecule that is the answer'); const { end } = sketch.tapsFor(s.answer.smiles); ok(spectra.alike(chem.parseSmiles(sketch.smilesOf(end).smiles), chem.parseSmiles(s.answer.smiles)), 'its answer cannot be built with the tools'); } catch (e) { ok(false, e.message); }
+  }
 }
 
 /* ------------------------------------------------------------------ 6. play */
@@ -240,7 +276,7 @@ for (const { mod, chart, template } of jobs) {
 function play(mod, chart) {
   const S = mod.SITE; const stages = site.stagesOf(S); tierManager.currentTier = 'T1';
   for (const [name, W, H] of GLASS) {
-    setBox(W, H); const host = document.createElement('div'); document.body.appendChild(host); const reported = []; let complete = 0; let left = 0; const done = new Set();
+    setBox(W, H); const host = document.createElement('div'); document.body.appendChild(host); const reported = []; let complete = 0; let drawn = 0; let left = 0; const done = new Set();
     const ctx = { quest: chart, stage: null, done, initialStage: 0, reportStage: n => reported.push(n), reportComplete: () => { complete++; }, exit: () => { left++; }, finish: null };
     where = `${chart.id} played on a ${name}: `; let game = mod.mount(host, ctx); const say = () => host.querySelector('[data-say]').textContent; const press = d => { const k = host.querySelector(`[data-do="${d}"]`); if (!k) throw new Error(`no "${d}" key`); k.click(); };
     const settle = () => { for (let k = 0; k < 600 && (k < 4 || host.querySelector('[data-do="go"]').disabled); k++) frame(1 / 30); };
@@ -249,22 +285,31 @@ function play(mod, chart) {
         const stage = stages[n]; where = `${chart.id} played on a ${name}, ${stage.sectionId} ${stage.inSection + 1}: `; settle();
         for (let k = 0; k < (stage.lead || []).length; k++) { ok(host.querySelector('[data-text]').textContent.length > 5, 'an empty lead card'); press('go'); settle(); }
         for (let h = 0; h < 3; h++) press('hint'); ok(host.querySelectorAll('.hint-rung').length === 3, 'three hints do not show'); press('go'); ok(say().length > 5, 'Submit with nothing marked says nothing');
-        const enter = payload => { const g = game.test; const T = g.touch; if (payload.arrows) for (const a of payload.arrows) { T.armed = null; tap(T, a.from); tap(T, a.to); } else if (payload.sites) for (const s of payload.sites) tap(T, s); else if (payload.choice) host.querySelector(`[data-id="${payload.choice}"]`).click(); else if (payload.value !== undefined) { const i = host.querySelector('.ch-number input'); i.value = String(payload.value); i.fire('input'); } else g.panel()?.set?.(payload); };
+        const enter = payload => { const g = game.test; const T = g.touch; if (payload.arrows) for (const a of payload.arrows) { T.armed = null; tap(T, a.from); tap(T, a.to); } else if (payload.sites) for (const s of payload.sites) tap(T, s); else if (payload.choice) host.querySelector(`[data-id="${payload.choice}"]`).click(); else if (payload.value !== undefined) { const i = host.querySelector('.ch-number input'); i.value = String(payload.value); i.fire('input'); } else if (payload.smiles && stage.kind === 'sketch' && payload.smiles === stage.answer.smiles) build(host, g, payload.smiles); else if (payload.marks && g.panel()?.spot) for (const id of payload.marks) mark(host, g.panel(), id); else g.panel()?.set?.(payload); };
         // Three misses lose a boss, so only its first two phases are answered wrong here.
         const spare = !chart.sections[stage.sectionIndex].boss || stage.inSection < 2; const slip = spare && (stage.slips || []).find(s => !s.step); if (slip) { enter(slip.payload); press('go'); ok(/bad|Not yet|Integrity/.test(say()) || say().length > 10, 'a wrong answer gets no reason'); press('clear'); }
         for (let k = 0; k < stepsOf(stage); k++) { enter(solutionOf(stage, k)); press('go'); settle(); ok(host.querySelector('[data-say]').querySelector('.stage-success-banner'), `the right answer is not taken at step ${k + 1}: "${say()}"`); }
         if (!stage.after && stage.kind !== 'arrows' && site.hasScene(stage)) { const s = game.test.touch.scene; ok(!s.off?.size, 'what the stage hid is not shown once it is answered'); if (stage.tagsAfter) ok(s.tags === stage.tagsAfter, 'its tags do not change once it is answered'); if (stage.answer.sites) ok(game.test.touch.sites.length === stage.answer.sites.length, 'the marks are gone from the answered stage'); }
         if (stage.after?.play?.length || stage.kind === 'arrows') { press('replay'); settle(); } else ok(!host.querySelector('[data-do="replay"]'), 'offers to play again when nothing moved'); const last = stage.inSection === S.sections[stage.sectionIndex].stages.length - 1;
         if (last && n < stages.length - 1 && host.querySelector('[data-do="go"]').textContent === 'Leave station') { const was = left; press('go'); ok(left === was + 1, 'Leave station does not leave'); game.dispose(); game = mod.mount(host, { ...ctx, initialStage: n + 1 }); } else if (n < stages.length - 1) press('go');
-        played++;
+        played++; drawn = Math.max(drawn, host.querySelector('.ch-glass')?.ctx?.stats?.calls || 0);
       }
       where = `${chart.id} played on a ${name}: `; ok(done.size === stages.length && new Set(reported).size === stages.length, `${reported.length} of ${stages.length} stages were saved`); ok(complete >= 1, 'the finished site was not saved as complete');
       // A boss: three misses send it back to its first phase and save nothing.
       const b = chart.sections.findIndex(s => s.boss); if (b >= 0) { game.dispose(); done.clear(); reported.length = 0; const first = stages.find(s => s.sectionIndex === b); game = mod.mount(host, { ...ctx, initialStage: first.n }); settle(); if (!first.lead) { const g = game.test; for (let k = 0; k < 3; k++) { press('clear'); const p = first.slips[0].payload; if (p.arrows) p.arrows.forEach(a => { tap(g.touch, a.from); tap(g.touch, a.to); }); else if (p.sites) p.sites.forEach(s => tap(g.touch, s)); else break; press('go'); if (k === 2) ok(/Integrity lost/.test(say()), 'three misses do not end the trial'); } ok(reported.length === 0, 'a lost trial saved a phase'); } }
-      const c = host.querySelector('.ch-glass')?.ctx?.stats; ok(c?.calls > 40, `the chamber draws nothing (${c?.calls} calls)`); ok(!c?.nan, 'the chamber draws at a place that is not a number');
+      const c = host.querySelector('.ch-glass')?.ctx?.stats; ok(Math.max(drawn, c?.calls || 0) > 40, `the chamber draws nothing (${drawn} calls)`); ok(!c?.nan, 'the chamber draws at a place that is not a number');
     } catch (e) { ok(false, `${e.stack?.split('\n').slice(0, 3).join(' ')}`); }
     game.dispose(); host.remove(); ok(document.querySelectorAll('.boss-hud').length === 0, 'a boss plate is left behind');
   }
+}
+/** A finger on a peak of the sheet. Its place has to answer with this peak and no other. */
+function mark(host, panel, id) {
+  const s = panel.spot(id); if (!s) throw new Error(`no peak "${id}" on the sheet`); if (panel.hit(s.x, s.y) !== id) throw new Error(`a tap on peak "${id}" marks "${panel.hit(s.x, s.y)}"`);
+  const e = { clientX: s.x, clientY: s.y, pointerId: 1, pointerType: 'touch', button: 0 }; const c = host.querySelector('.ch-sheet canvas'); c.fire('pointerdown', e); c.fire('pointerup', e);
+}
+/** Draw a molecule as a student would: a tool from the card, then a tap on the glass, for every atom and bond. */
+function build(host, game, smiles) {
+  let held = null; for (const { tool, on, from } of sketch.tapsFor(smiles).taps) { if (tool !== held) { host.querySelector(`[data-tool="${tool}"]`).click(); held = tool; } if (from !== undefined && from !== null) tap(game.touch, game.panel().idOf(from)); tap(game.touch, game.panel().idOf(on)); }
 }
 /** A finger down and up on a place, turning the model first if the place is hidden from here. */
 function tap(T, id) {

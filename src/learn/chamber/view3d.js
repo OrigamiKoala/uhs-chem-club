@@ -110,6 +110,9 @@ export class View3D {
     this.hasCloud = cloud && !scene.off?.has('map'); if (this.hasCloud) this.wrap(scene);
   }
 
+  /** The same scene with its atoms moved a little (`vibrate.js`). */
+  moved(scene) { if (!scene || scene.drawing) return; this.pose(scene.graph, scene.p, scene.graph.bonds.filter(b => !unseen(scene, b.a) && !unseen(scene, b.b)), scene.lone); scene.graph.atoms.forEach((_, n) => { if (unseen(scene, n)) this.balls[n].visible = false; }); this.key.shadow.needsUpdate = true; }
+
   pose(graph, p, bonds, lone) {
     graph.atoms.forEach((A, n) => {
       const m = this.take(this.balls, n, this.ball, this.matFor(A.el)); m.position.set(p[n * 3], p[n * 3 + 1], p[n * 3 + 2]); m.scale.setScalar(ballOf(A.el)[1]);

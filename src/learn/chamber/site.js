@@ -10,7 +10,10 @@
  *   idea     the one of SITE.ideas this stage works on. Several stages share an idea; no two of them share a molecule
  *   answer   see `grade.js`; `misses`, `options`, `unit`, `touch: ['atom']` (which places answer a tap), `one: true`, `predict: true`
  *            `touch: ['molecule']`: a tap anywhere on a molecule marks all of it, and the answer names it by its first atom ('a.C1')
- *   kinds of their own: `energy` (`energy.js`: a graph of energies, a flask, a thermometer), `twist` (`twist.js`: turn a single bond)
+ *   kinds of their own: `energy` (`energy.js`: a graph of energies, a flask, a thermometer), `twist` (`twist.js`: turn a single bond),
+ *            `spectrum` (`spectrum.js`: mark a peak on a spectrum), `sketch` (`sketch.js`: draw the molecule)
+ *   panel    'spectrum', with `spectrum: {...}`: sheets to read beside a stage that is answered some other way; `panelAfter` for sheets that come once it is answered
+ *   vibrate  [{ bond, wave }]: bonds of the model that stretch, each at the rate of its wavenumber (`vibrate.js`). Also on a card and an `after`
  *   lead     [{ text, mols?, place?, view?, play?, panel?, mark? }]   what has to be known first, one card at a time, each over its own molecule;
  *            `play` is a list of steps the card runs, each a list of arrows, or `{ become: mols }` for the same molecules in another shape.
  *            `mark: [ids]` rings places on it, and `mark: { id: 'text' }` names each one too. Never this stage's own molecule and answer together.
