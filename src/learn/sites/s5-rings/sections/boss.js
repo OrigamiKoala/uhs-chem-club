@@ -62,7 +62,7 @@ export default {
       slips: [{ payload: { arrows: [{ from: 'm.O1:lp', to: 'm.C2-m.O1' }, { from: 'm.C1-m.C2', to: 'm.C9' }, { from: 'm.C9-m.O3', to: 'm.O3' }] } }, { payload: { arrows: [{ from: 'm.O1:lp', to: 'm.C5' }, { from: 'm.C5-m.O2', to: 'm.O2' }] } }]
     },
     {
-      idea: 'cold', title: 'Neither Too Cold nor Too Hot', kind: 'energy', stack: true, cloud: false,
+      idea: 'cold', title: 'Between Cold and Hot', kind: 'energy', stack: true, cloud: false,
       mols: { a: 'O=C1NC(=O)[C@H]2[C@@H]1[C@]1(C)O[C@H]2C=C1', b: 'O=C1NC(=O)[C@@H]2[C@H]1[C@]1(C)O[C@H]2C=C1' }, tags: { a: 'Product 1', b: 'Product 2' }, energy: KNOT,
       prompt: 'These two form from one diene and one dienophile. Set a temperature that leaves mostly the kinetic product after 12 hours.',
       answer: { most: 'one', temp: 42, atLeast: 0.8 },

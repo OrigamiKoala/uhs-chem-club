@@ -1,10 +1,11 @@
 /**
- * chamber/view2d.js — Painted onto the touch layer's own canvas: the ball-and-stick scene at 3D Off, and skeletal drawings at either setting
+ * chamber/view2d.js — Painted onto the touch layer's own canvas: the ball-and-stick scene at 3D Off (its surfaces lit by `gloss.js`), and skeletal drawings at either setting
  * (a flat notation stays flat). Same places, same sizes and same colours as `view3d.js`, through the same `Eye`.
  */
 import { neighbours } from './chem.js';
 import { LONE_OUT, LOBE_R, letterSide, unseen, capsulesOf } from './scene.js';
-import { ballOf, STICK, PAIR, LOBE, LOBE_ALPHA, sticksOf, dotsOf, chargeCss } from './look.js';
+import { ballStamp, rodPaint, gel, paintSet } from './gloss.js';
+import { ballOf, PAIR, LOBE, LOBE_ALPHA, sticksOf, dotsOf, chargeCss } from './look.js';
 
 const TAU = Math.PI * 2;
 const mix = (hex, k) => { const n = parseInt(hex.slice(1), 16); const c = [n >> 16, (n >> 8) & 255, n & 255].map(v => Math.round(k > 0 ? v + (255 - v) * k : v * (1 + k))); return `rgb(${c.join(',')})`; };
@@ -15,7 +16,9 @@ export function paintModel(ctx, eye, scene, { frame = null, cloud = true } = {})
   const at = n => [p[n * 3], p[n * 3 + 1], p[n * 3 + 2]];
   const spots = g.atoms.map((_, n) => eye.project(at(n)));
   const fade = frame ? Math.max(0, 1 - frame.k * 6) : 1;
-  if (cloud && fade > 0 && !scene.off?.has('map')) {
+  paintSet(ctx, eye, g, p, bonds, frame ? undefined : n => unseen(scene, n));
+  const wrapped = cloud && fade > 0 && !scene.off?.has('map'); const skin = wrapped && !frame ? gel(eye, scene) : null;
+  if (wrapped && !skin) {
     const order = spots.map((s, n) => n).sort((a, b) => spots[b].depth - spots[a].depth);
     for (const n of order) {
       const s = spots[n]; const R = (g.atoms[n].el === 'H' ? 1.0 : 1.45) * s.s; const G = ctx.createRadialGradient(s.x, s.y, R * 0.15, s.x, s.y, R);
@@ -28,13 +31,14 @@ export function paintModel(ctx, eye, scene, { frame = null, cloud = true } = {})
     const a = eye.project(k.from); const c = eye.project(k.to);
     jobs.push([(a.depth + c.depth) / 2 + 0.05, () => {
       const w = k.r * 2 * (a.s + c.s) / 2; ctx.lineCap = 'butt';
-      for (const [col, f] of [[mix(STICK, -0.45), 1.25], [STICK, 0.85], [mix(STICK, 0.35), 0.25]]) { ctx.strokeStyle = col; ctx.lineWidth = w * f; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(c.x, c.y); ctx.stroke(); }
+      ctx.strokeStyle = rodPaint(ctx, a, c, w); ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(c.x, c.y); ctx.stroke();
     }]);
   }
   g.atoms.forEach((A, n) => {
     if (!frame && unseen(scene, n)) return;
     const s = spots[n]; const [hex, r] = ballOf(A.el); const R = r * s.s;
     jobs.push([s.depth, () => {
+      const pic = ballStamp(A.el); if (pic) { ctx.drawImage(pic, s.x - R, s.y - R, R * 2, R * 2); return; }
       const G = ctx.createRadialGradient(s.x - R * 0.35, s.y - R * 0.4, R * 0.1, s.x, s.y, R);
       G.addColorStop(0, mix(hex, 0.42)); G.addColorStop(0.45, hex); G.addColorStop(1, mix(hex, -0.5));
       ctx.fillStyle = G; ctx.beginPath(); ctx.arc(s.x, s.y, R, 0, TAU); ctx.fill();
@@ -44,9 +48,13 @@ export function paintModel(ctx, eye, scene, { frame = null, cloud = true } = {})
     const s = eye.project(v); jobs.push([s.depth, () => { ctx.fillStyle = PAIR; ctx.beginPath(); ctx.arc(s.x, s.y, 0.075 * s.s, 0, TAU); ctx.fill(); }]);
   }
   if (!frame) for (const l of scene.lobes || []) for (const c of capsulesOf(p, l)) {
-    const a = eye.project(c.from); const b = eye.project(c.to); jobs.push([(a.depth + b.depth) / 2, () => { ctx.globalAlpha = LOBE_ALPHA; ctx.lineCap = 'round'; ctx.strokeStyle = LOBE; ctx.lineWidth = LOBE_R * (a.s + b.s); ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); ctx.globalAlpha = 1; }]);
+    const a = eye.project(c.from); const b = eye.project(c.to); jobs.push([(a.depth + b.depth) / 2, () => { const w = LOBE_R * (a.s + b.s); ctx.lineCap = 'round';
+      // A gel sausage: denser at its rim, clearer through the middle, with the large lamp caught along its upper left.
+      for (const [col, f, k, o] of [[mix(LOBE, -0.35), 1, LOBE_ALPHA, 0], [LOBE, 0.86, LOBE_ALPHA, 0], [mix(LOBE, 0.3), 0.5, 0.22, 0.1], ['#fff6e6', 0.12, 0.6, 0.24]]) { ctx.globalAlpha = k; ctx.strokeStyle = col; ctx.lineWidth = w * f; ctx.beginPath(); ctx.moveTo(a.x - w * o * 0.6, a.y - w * o); ctx.lineTo(b.x - w * o * 0.6, b.y - w * o); ctx.stroke(); }
+      ctx.globalAlpha = 1; }]);
   }
   jobs.sort((x, y) => y[0] - x[0]).forEach(j => j[1]());
+  if (skin) ctx.drawImage(skin.canvas, skin.x, skin.y, skin.w, skin.h);
 }
 
 /** A skeletal drawing: every corner and end is a carbon; other atoms are lettered with the hydrogens they hold. */

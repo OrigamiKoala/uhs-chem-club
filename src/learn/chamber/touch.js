@@ -160,7 +160,7 @@ export class Touch {
     const S = this.scene; const boxes = new Map(); for (const A of S.graph.atoms) if (!boxes.has(A.mol)) boxes.set(A.mol, boxOf(S, this.eye, A.id));
     const room = b => Math.min(...[...boxes.values()].filter(o => o !== b && o.t > b.t + 4 && o.l < b.r && o.r > b.l).map(o => o.t - b.b), Infinity);
     const beside = Object.keys(S.tags).some(m => room(boxes.get(m)) < 34);
-    for (const [mol, text] of Object.entries(S.tags)) { const b = boxes.get(mol); drawMathText(x, text, beside ? b.r + 14 : (b.l + b.r) / 2, beside ? (b.t + b.b) / 2 + 4 : b.b + 15, { size: 15, weight: 600, color: BONE, align: beside ? 'left' : 'center' }); }
+    for (const [mol, text] of Object.entries(S.tags)) { const b = boxes.get(mol); const wide = text.replace(/[\\${}]|ce/g, '').length * 9 + 14; const out = this.eye.box; const left = beside && out && b.r + wide > out.x + out.w && b.l - wide > out.x; drawMathText(x, text, left ? b.l - 14 : beside ? b.r + 14 : (b.l + b.r) / 2, beside ? (b.t + b.b) / 2 + 4 : b.b + 15, { size: 15, weight: 600, color: BONE, align: left ? 'right' : beside ? 'left' : 'center' }); }
   }
   number(x, id, k) { const q = this.spot(id); if (!q) return; const r = 10; const d = Math.max(14, 0.42 * q.s); const b = this.kinds?.includes('molecule') ? boxOf(this.scene, this.eye, id) : null; const X = b ? b.r : q.x + d * 0.75; const Y = b ? b.t : q.y - d * 0.75; x.beginPath(); x.arc(X, Y, r, 0, TAU); x.fillStyle = AMBER; x.fill(); x.fillStyle = DARK; x.font = '700 13px Quantico, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(String(k), X, Y + 1); }
 

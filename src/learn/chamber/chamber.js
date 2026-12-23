@@ -124,9 +124,10 @@ export function mountChamber(container, ctx, SITE) {
     const seen = s => { const e = q(s); if (!e || e.classList.contains('hidden')) return null; const k = e.getBoundingClientRect(); return k.width > 1 && k.height > 1 ? { l: k.left - r.left, t: k.top - r.top, r: k.right - r.left, b: k.bottom - r.top, w: k.width } : null; };
     const top = seen('.quest-hud-top'); if (top) t = top.b;
     if (boss?.hud.root?.isConnected) { const k = boss.hud.root.getBoundingClientRect(); if (k.height > 1 && k.top < H * 0.4) t = Math.max(t, k.bottom - r.top); }
+    el('panel').style.setProperty('--ch-top', `${Math.ceil(t)}px`);
     const c = seen('[data-card]') || seen('[data-dock]'); if (c) { if (c.w > W * 0.55) b = Math.min(b, c.t); else if (c.b - c.t > H * 0.2) l = Math.max(l, c.r); }
     const p = seen('[data-panel]'); if (p) { if (p.w > W * 0.7) t = Math.max(t, p.b); else R = Math.min(R, p.l); }
-    if (R - l < 120) { l = 0; R = W; } if (b - t < 120) { t = Math.min(t, H * 0.2); b = Math.max(b, H * 0.6); }
+    if (R - l < 120) { l = 0; R = W; } if (b - t < (p ? 70 : 120)) { t = Math.min(t, H * 0.2); b = Math.max(b, H * 0.6); }
     return { W, H, box: { x: l + 10, y: t + 10, w: R - l - 20, h: b - t - 20 } };
   }
   let boxAge = 1;
@@ -292,7 +293,7 @@ export function mountChamber(container, ctx, SITE) {
   container.addEventListener('keydown', onKey); off.push(() => { container.removeEventListener('click', onClick); container.removeEventListener('keydown', onKey); });
 
   const from = Math.max(0, Math.min(all.length - 1, ctx.initialStage || 0));
-  const ready = (flat3 ? Promise.resolve() : import('./view3d.js').then(({ View3D }) => { if (dead) return; view = new View3D(eye); view.onTick = tick; view.setScene(scene, { cloud: all[at].cloud !== false }); ctx.stage.setQuestScene(view); }));
+  const ready = (flat3 ? Promise.resolve() : import('./view3d.js').then(({ View3D }) => { if (dead) return; view = new View3D(eye, ctx.stage.renderer); view.onTick = tick; view.setScene(scene, { cloud: all[at].cloud !== false }); ctx.stage.setQuestScene(view); }));
   load(isBossAt(from) ? all.find(s => s.sectionIndex === all[from].sectionIndex).n : from);
   function isBossAt(n) { return Boolean(chart[all[n].sectionIndex]?.boss); }
   const loop = t => { if (dead) return; const dt = Math.min(0.05, clock ? (t - clock) / 1000 : 0.016); clock = t; if (!view) tick(dt); raf = requestAnimationFrame(loop); }; raf = requestAnimationFrame(loop);

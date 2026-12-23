@@ -11,7 +11,7 @@ const clamp = (x, lo, hi) => Math.max(lo, Math.min(hi, x));
 export class Eye {
   constructor() {
     this.W = 1; this.H = 1; this.box = null; this.want = null;
-    this.half = [3, 2, 2]; this.fixed = false;
+    this.half = [3, 2, 2]; this.fixed = false; this.strip = 0;
     this.home();
   }
 
@@ -26,6 +26,8 @@ export class Eye {
   frame(scenes, { fixed = false } = {}) {
     const h = [0.8, 0.8, 0.8];
     for (const s of scenes) for (const { at } of s.sites) for (let d = 0; d < 3; d++) h[d] = Math.max(h[d], Math.abs(at[d]));
+    // Molecules that carry names (`tags`) leave a strip of the glass at their right for them.
+    this.strip = scenes.some(s => s.tags && Object.keys(s.tags).length) ? 92 : 0;
     this.half = fixed ? [h[0] + 0.7, h[1] + 0.7, 0] : [h[0] + 1.3, h[1] + 1.3, h[2]];
     this.fixed = fixed;
   }
@@ -47,10 +49,10 @@ export class Eye {
   get focal() { return this.H / 2 / Math.tan(FOV / 2); }
   /** Far enough back for the whole scene to fit the open part of the glass. */
   get dist() {
-    const b = this.box || { w: this.W, h: this.H };
+    const o = this.box || { w: this.W, h: this.H }; const b = { w: Math.max(o.w - this.strip, o.w / 2), h: o.h };
     return (Math.max(this.half[0] / (b.w / 2), this.half[1] / (b.h / 2)) * this.focal + this.half[2] * 0.6) / this.zoom;
   }
-  get centre() { const b = this.box; return b ? [b.x + b.w / 2, b.y + b.h / 2] : [this.W / 2, this.H / 2]; }
+  get centre() { const b = this.box; return b ? [b.x + Math.max(b.w - this.strip, b.w / 2) / 2, b.y + b.h / 2] : [this.W / 2, this.H / 2]; }
 
   rotate(v) {
     const cy = Math.cos(this.yaw); const sy = Math.sin(this.yaw); const cp = Math.cos(this.pitch); const sp = Math.sin(this.pitch);
