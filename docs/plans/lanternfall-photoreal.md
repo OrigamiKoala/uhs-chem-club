@@ -34,7 +34,7 @@ Counts are from the desktop picture in a software renderer (WebGL 2). **No frame
 
 ## Checked
 
-Stills were looked at in the WebGL 2 build only (desktop and phone sizes). The desktop WebGPU picture (every lamp lit, TRAA, occlusion) **has not been seen**; all 139
+Stills were looked at in the WebGL 2 build only (desktop and phone sizes). The desktop WebGPU picture (every lamp lit, TRAA, occlusion) **has not been seen**; all 141
 of Lanternfall's distinct WGSL modules were compiled by Chromium without an error, after correcting one call that the headless check writes with a cube direction (it does
 so for every world, in the reading of its stand-in environment). If rooms look too bright there, `adaptEye` in `lanternfall.js` is the one number to turn.
 

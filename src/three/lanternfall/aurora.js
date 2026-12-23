@@ -17,13 +17,13 @@
 
 import * as THREE from 'three';
 import { NodeMaterial, QuadMesh } from 'three/webgpu';
-import { Fn, Loop, If, vec2, vec3, vec4, float, int, exp, max, min, abs, mix, smoothstep, pow, sqrt, dot, texture, uv, length } from 'three/tsl';
+import { Fn, Loop, If, vec2, vec3, vec4, float, int, exp, max, min, abs, mix, smoothstep, pow, sqrt, dot, texture, uv, length, sign } from 'three/tsl';
 import { weatherNoise } from '../gpu/tsl-lib.js';
 import { markPacedTarget } from '../gpu/renderer.js';
 
 /** Each sheet: where it stands (`v`), how bright, how wide its rays are. */
 const SHEETS = [[1.05, 1.0], [1.5, 0.8], [2.35, 0.75], [3.6, 0.6], [-0.35, 0.3]];
-const STEPS = 34, LOW = 0.93, HIGH = 2.9;
+const STEPS = 44, LOW = 0.93, HIGH = 2.9;
 /** The three lines as a camera records them (linear sRGB). */
 const GREEN = [0.16, 1.0, 0.33], RED = [1.0, 0.16, 0.36], VIOLET = [0.62, 0.26, 1.0];
 
@@ -35,12 +35,14 @@ export const auroraLight = Fn(([d, t]) => {
   const far = length(a).toVar();
   // Fine detail is let go where a pixel would hold many of it.
   const fine = smoothstep(9.0, 2.5, far).toVar();
+  // The smallest folds are narrower than a step where the line of sight runs flat: there they would only ripple with the steps.
+  const fold = smoothstep(3.4, 0.9, far).toVar();
   const at = h => {
     const p = a.mul(h);
     const w1 = weatherNoise(p.mul(0.42).add(vec2(t.mul(0.006), 3.7))).sub(0.5);
     const w2 = weatherNoise(vec2(p.x.mul(1.5).add(w1.mul(2.2)).sub(t.mul(0.012)), p.y.mul(0.9).add(11.0))).sub(0.5);
     const w3 = weatherNoise(vec2(p.x.mul(5.2).add(w2.mul(2.6)), p.y.mul(4.0).add(t.mul(0.03)))).sub(0.5);
-    return vec2(p.y.negate().add(w1.mul(1.5)).add(w2.mul(0.62)).add(w3.mul(0.12).mul(fine)), p.x.add(w1.mul(0.9)).add(w2.mul(0.35)));
+    return vec2(p.y.negate().add(w1.mul(1.5)).add(w2.mul(0.62)).add(w3.mul(0.12).mul(fold)), p.x.add(w1.mul(0.9)).add(w2.mul(0.35)));
   };
   const r = Math.pow(HIGH / LOW, 1 / STEPS);
   const h0 = float(LOW).toVar();
@@ -56,7 +58,10 @@ export const auroraLight = Fn(([d, t]) => {
       const g = e => e.div(w).div(sqrt(e.div(w).mul(e.div(w)).add(1.0)));
       const through = abs(g(e1).sub(g(e0)));
       If(min(abs(e0), abs(e1)).lessThan(w * 9).or(e0.mul(e1).lessThan(0.0)), () => {
-        const k = e0.div(e0.sub(e1).add(0.00001)).clamp(0.0, 1.0);
+        // Where in the step its light is centred: the middle of what it passes of the sheet, weighed by how thick the sheet is there.
+        const q = e => float(1.0).div(sqrt(e.div(w).mul(e.div(w)).add(1.0)));
+        const mid = q(e0).sub(q(e1)).div(max(through, 0.00001)).mul(sign(dv)).mul(w);
+        const k = mix(0.5, mid.sub(e0).div(slope.mul(sign(dv)).add(0.0000001)).clamp(0.0, 1.0), smoothstep(0.0002, 0.002, slope));
         const h = mix(h0, h1, k), along = mix(s0.y, s1.y, k).toVar();
         // Where along the sheet the electrons are coming down, and the rays they come down in.
         const on = smoothstep(0.34, 0.74, weatherNoise(vec2(along.mul(0.55).add(i * 7.3).add(t.mul(0.008)), t.mul(0.011).add(i * 3.1)))).toVar();

@@ -15,14 +15,24 @@ import { queueTextureUploads } from '../gpu/renderer.js';
 import { loadImageTexture } from './image-texture.js';
 import { isTouchPrimary } from '../tier.js';
 
-/** How long the world waits for a picture before it is built without it. */
+/** How long the world waits for a picture before it is built round its stand-in (the picture still lands when it comes). */
 const PATIENCE = 8000;
+/** How long it waits for what it cannot take in later: shapes and tables. */
+const SHAPE_PATIENCE = 30000;
 
 /** A stand-in: one flat texel, or a column of them (a sky's gradient). */
 export function plain(texels, srgb) {
-  const data = new Uint8Array(texels.length * 4);
+  const data = new Uint8ClampedArray(texels.length * 4);
   texels.forEach((c, i) => data.set([...c, 255], i * 4));
-  const t = new THREE.DataTexture(data, 1, texels.length, THREE.RGBAFormat);
+  let t;
+  if (inBrowser()) {
+    // On a canvas, so the picture that may still replace it is the same kind of texture.
+    const c = document.createElement('canvas');
+    c.width = 1; c.height = texels.length;
+    c.getContext('2d').putImageData(new ImageData(data, 1, texels.length), 0, 0);
+    t = new THREE.Texture(c);
+    t.flipY = false; t.generateMipmaps = false;
+  } else t = new THREE.DataTexture(new Uint8Array(data.buffer), 1, texels.length, THREE.RGBAFormat);
   t.magFilter = t.minFilter = THREE.LinearFilter;
   t.wrapS = t.wrapT = THREE.RepeatWrapping;
   if (srgb) t.colorSpace = THREE.SRGBColorSpace;
@@ -78,13 +88,14 @@ export function pictureSet({ real, early = {}, also = () => [], clamp = ['sky'] 
       loads.set(name, new Promise(done => loadImageTexture(`${folder()}/${name}.jpg`, t => {
         const stand = held.get(name);
         if (!stand) held.set(name, settle(t, name));
-        else if (!EARLY[name]) {
+        else {
           // Into the texture the shaders already hold.
           stand.dispose();
+          settle(stand, name);
           stand.image = t.image;
           stand.flipY = t.flipY;
           stand.needsUpdate = true;
-        } else t.dispose();   // too late: the world was built round the stand-in
+        }
         done();
       }, () => done())));
     }
@@ -101,10 +112,8 @@ export function pictureSet({ real, early = {}, also = () => [], clamp = ['sky'] 
   /** Everything the world must have in hand before it is built. */
   function prepare() {
     if (!inBrowser()) return Promise.resolve();
-    return Promise.race([
-      Promise.all([...Object.keys(EARLY).map(fetchPicture), ...also()]),
-      new Promise(done => setTimeout(done, PATIENCE))
-    ]);
+    const within = (all, ms) => Promise.race([Promise.all(all), new Promise(done => setTimeout(done, ms))]);
+    return Promise.all([within(Object.keys(EARLY).map(fetchPicture), PATIENCE), within(also(), SHAPE_PATIENCE)]);
   }
 
   return { picture, fetchSkins, prepare, folder };
