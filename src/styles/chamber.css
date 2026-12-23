@@ -51,7 +51,8 @@ body.pixel-mode .ch-view { background: #0b0a0c; }
 .ch-options.is-drawn .choice-option { padding: 4px; }
 .ch-options.is-drawn canvas { display: block; width: 100%; max-width: 168px; height: auto; margin: 0 auto; }
 .ch-number { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.8rem; }
-.ch-number input { width: 9rem; }
+.ch-number input { width: 9rem; min-width: 0; }
+.ch-number span { white-space: nowrap; }
 
 /* A site's own controls (a spectrum, say) beside the molecule. */
 .ch-panel { position: fixed; z-index: 12; top: calc(var(--hud-h) + 64px); right: 1.25rem; bottom: 1.25rem; width: min(46vw, 640px); background: var(--plate-200); border: 1px solid var(--border-durasteel); overflow: auto; }
@@ -88,6 +89,49 @@ body.pixel-mode .ch-view { background: #0b0a0c; }
   .ch-energy-mol canvas { max-width: 104px; }
 }
 @media (max-height: 520px) { .ch-panel:has(.ch-energy) { height: calc(100vh - var(--hud-h) - 70px); } .ch-energy-mol canvas { max-width: 84px; } }
+
+/* Spectra on chart paper (chamber/spectrum.js, paper.js). The sheet lies on the dark set itself, so the panel has no plate of its own; the
+   molecule stands under it. */
+.ch-panel.is-over { background: none; border: 0; overflow: visible; left: calc(440px + 3rem); right: 1.25rem; width: auto; bottom: auto; height: min(47vh, 460px); max-width: 1080px; }
+.ch-panel.is-over.is-alone { height: min(66vh, 620px); }
+.ch-spectrum { display: flex; flex-direction: column; height: 100%; gap: 4px; }
+.ch-sheet-keys { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 10px; min-height: 30px; padding: 0 12px; }
+.ch-sheet-tabs, .ch-sheet-step { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.ch-sheet-step output { min-width: 3.4em; text-align: center; font-variant-numeric: tabular-nums; }
+.ch-sheet-tabs .is-on, .ch-sketch .is-on { border-color: var(--accent-amber); color: var(--text-bright); }
+.ch-sheet { position: relative; flex: 1; min-height: 96px; }
+.ch-sheet canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; cursor: crosshair; }
+.ch-sheet-table { position: absolute; inset: 40px 34px 48px 44px; /* set again from the sheet's own size, `spectrum.js` */ overflow: auto; color: #1b2030; font-size: var(--fs-caption); columns: 260px 3; column-gap: 1.6rem; }
+.ch-sheet-table table { width: 100%; border-collapse: collapse; break-inside: avoid; margin-bottom: 0.7rem; }
+.ch-sheet-table caption { text-align: left; font-weight: 700; padding-bottom: 2px; }
+.ch-sheet-table td { padding: 2px 0; border-top: 1px solid rgba(124, 104, 66, 0.45); vertical-align: top; line-height: 1.35; }
+.ch-sheet-table td:last-child { padding-left: 0.8rem; text-align: right; white-space: nowrap; }
+.ch-sheet-table .katex { color: inherit; }
+.ch-sheet-table.is-short { columns: 1; font-size: var(--fs-detail); }
+.ch-sheet-table.is-short table { max-width: 34rem; margin-inline: auto; }
+.ch-sheet-table.is-short td { padding: 3px 0; }
+@media (max-width: 760px) {
+  .ch-panel.is-over { left: 0.25rem; right: 0.25rem; height: 24vh; }
+  .ch-sheet-keys { padding: 0 6px; }
+  .ch-sheet-table { columns: 1; }
+  .ch-sheet-nmr { display: none; }
+  .ch-sheet-tabs { flex-wrap: nowrap; }
+  .ch-sheet-table.is-short { font-size: var(--fs-caption); }
+  .ch-sheet-table.is-short td { padding: 0; line-height: 1.25; }
+}
+@media (max-height: 520px) and (min-width: 761px) {
+  .ch-panel.is-over, .ch-panel.is-over.is-alone { left: calc(440px + 0.9rem); right: 0.4rem; top: calc(var(--hud-h) + 46px); height: calc((100vh - var(--hud-h) - 52px) * 0.56); }
+  .ch-panel.is-over.is-alone { height: calc(100vh - var(--hud-h) - 54px); }
+  .ch-sheet-table.is-short { font-size: var(--fs-caption); }
+  .ch-sheet-table.is-short td { padding: 0; line-height: 1.25; }
+}
+
+/* Drawing a molecule (chamber/sketch.js): the drawing is on the glass, its tools are in the card. */
+.ch-sketch { margin-bottom: 0.7rem; }
+.ch-sketch-tools { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 0.4rem; }
+.ch-sketch-tools button { min-width: 40px; }
+.ch-sketch-line { display: flex; flex-wrap: wrap; gap: 0.2rem 1rem; align-items: baseline; font-size: var(--fs-body-sm); min-height: 1.6em; }
+.ch-sketch-say { color: var(--text-primary); }
 
 /* A site's stations, listed under its row on the world's quest list. */
 .learn-station-keys { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 0.5rem; }

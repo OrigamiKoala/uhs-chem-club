@@ -13,7 +13,7 @@
  *
  * What else a scene can be told, in a stage or a lead card (`furnish`):
  *   stack: true                 molecules one under another, the first on top, each at its own best view (three abreast are too small on a phone);
- *                               `stack: 2` sets them in two columns
+ *                               `stack: 2` sets them in two columns, `stack: 'fit'` in as many as shows them largest in the room there is
  *   hide: [...HIDEABLE]         left off the glass until the stage is answered: a model that shows its dots has already said where they are
  *   tags: { a: 'text' }         a line under a molecule (LaTeX allowed); `tagsAfter` on a stage takes its place once it is answered
  *   lobes: true                 every pi bond drawn as it lies: electrons on both sides of the line between its atoms
@@ -148,11 +148,17 @@ function faced(g, p, r, name, move) {
  * Where a stack's molecules go, from their sizes: one column, or `cols` of them. Returns [x, y] of the top middle of each.
  */
 function cells(sizes, cols, gap) {
-  const n = cols === true ? 1 : cols; const pitch = Math.max(...sizes.map(s => s[0])) + 2.2; const out = []; let y = 0;
+  const n = cols === true ? 1 : cols === 'fit' ? 2 : cols; const pitch = Math.max(...sizes.map(s => s[0])) + 2.2; const out = []; let y = 0;
   for (let r = 0; r < sizes.length; r += n) { const row = sizes.slice(r, r + n); row.forEach((_, k) => out.push([(k - (row.length - 1) / 2) * pitch, y])); y -= Math.max(...row.map(s => s[1])) + gap; }
   return out;
 }
 
+/** The number of columns in which a scene's molecules come out largest in a room `w` by `h`. */
+export function columnsFor(spec, w, h) {
+  let best = null; const k = Object.keys(spec.mols).length;
+  for (let n = 1; n <= k; n++) { if (k > 3 && k % n) continue; const s = (spec.view === 'drawing' ? buildDrawing : buildScene)({ ...spec, stack: n }); const pts = s.sites.map(x => x.at); const span = d => Math.max(...pts.map(v => v[d])) - Math.min(...pts.map(v => v[d])) + 2.4; const size = Math.min(w / span(0), h / span(1)); if (!best || size > best.size * 1.02) best = { n, size }; }
+  return best.n;
+}
 /** Molecules one under another (or in columns). Each is turned to its own best view first, so none is judged by what the others hide. */
 function stacked(mols, shared, { turn, turns, aim, loose, tagged, cols }) {
   const names = Object.keys(mols); const graph = mergeGraphs(Object.fromEntries(names.map(n => [n, molecule(mols[n]).g]))); const p = new Float64Array(graph.atoms.length * 3);

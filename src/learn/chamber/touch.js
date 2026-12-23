@@ -5,6 +5,7 @@
  *   arrows  drag from a pair to where it goes, or tap one then the other. Tap an arrow to take it away.
  *   pick    tap a place to mark it, tap again to unmark it.
  *   rank    tap places in order; tapping a marked one takes it out.
+ *   tap     a tap on a place is handed to `onTap` (a drawing the student builds, `sketch.js`).
  *   anywhere else: drag to turn the model, two fingers or the wheel to come closer. In a `loose` scene a drag that starts on a molecule turns
  *                  that one by itself, and the arrow keys turn the one turned last.
  */
@@ -21,7 +22,7 @@ export class Touch {
   constructor(host, eye, { flat }) {
     this.eye = eye; this.flat = flat; this.scene = null; this.mode = null; this.kinds = null; this.locked = true;
     this.arrows = []; this.sites = []; this.armed = null; this.over = null; this.drag = null; this.frame = null; this.cloud = true;
-    this.onChange = () => {}; this.onSpin = () => {}; this.held = null; this.dirty = true; this.fingers = new Map(); this.shakeT = 0;
+    this.onTap = () => {}; this.notes = null; this.onChange = () => {}; this.onSpin = () => {}; this.held = null; this.dirty = true; this.fingers = new Map(); this.shakeT = 0;
     const c = this.canvas = document.createElement('canvas'); c.className = 'ch-glass'; c.tabIndex = 0; c.setAttribute('role', 'application'); c.setAttribute('aria-label', 'Molecule view');
     host.appendChild(c); this.ctx = c.getContext('2d');
     const on = (el, ev, f, o) => { el.addEventListener(ev, f, o); (this.offs ||= []).push(() => el.removeEventListener(ev, f, o)); };
@@ -32,7 +33,7 @@ export class Touch {
   }
 
   /** `mode` is 'arrows' | 'pick' | 'rank' | null. `kinds`: which sites answer a touch. `one`: a pick replaces the one before. */
-  set(scene, { mode = null, kinds = null, one = false } = {}) { this.scene = scene; this.mode = mode; this.kinds = kinds; this.one = one; this.held = null; this.names = null; this.clear(true); this.frame = null; this.dirty = true; }
+  set(scene, { mode = null, kinds = null, one = false } = {}) { this.scene = scene; this.mode = mode; this.kinds = kinds; this.one = one; this.held = null; this.names = null; this.notes = null; this.clear(true); this.frame = null; this.dirty = true; }
   clear(quiet = false) { this.arrows = []; this.sites = []; this.armed = null; this.drag = null; this.dirty = true; if (!quiet) this.changed(); }
   changed() { this.dirty = true; this.onChange(this.payload()); }
   payload() { return this.mode === 'arrows' ? { arrows: this.arrows.map(a => ({ ...a })) } : { sites: [...this.sites] }; }
@@ -91,7 +92,7 @@ export class Touch {
       if (this.armed && g.from) { if (this.armed !== g.from) this.addArrow(this.armed, g.from); this.armed = null; return; }
       if (g.from) { this.armed = g.from; return; }
       this.armed = null; const k = this.arrowAt(pt); if (k >= 0) { this.arrows.splice(k, 1); this.changed(); }
-    } else if (g.from) {
+    } else if (this.mode === 'tap') { if (g.from) this.onTap(g.from); } else if (g.from) {
       const k = this.sites.findIndex(s => sameSite(this.scene.graph, s, g.from));
       if (k >= 0) this.sites.splice(k, 1); else if (this.one) this.sites = [g.from]; else this.sites.push(g.from);
       this.changed();
@@ -124,7 +125,7 @@ export class Touch {
     if (S.drawing) paintDrawing(x, E, S); else if (this.flat) paintModel(x, E, S, { frame: this.frame, cloud: this.cloud });
     if (!S.drawing) this.letters(x);
     const whole = this.kinds?.includes('molecule');
-    const ring = (id, col, w) => { if (whole) { frameRound(x, boxOf(S, E, id), col, w); return; } const q = this.spot(id); if (!q) return; const r = q.kind === 'atom' ? Math.max(11, (S.drawing ? 0.3 : ballOf(S.graph.atoms[q.a].el)[1] + 0.07) * q.s) : Math.max(9, 0.24 * q.s); x.strokeStyle = DARK; x.lineWidth = w + 2.5; x.beginPath(); x.arc(q.x, q.y, r, 0, TAU); x.stroke(); x.strokeStyle = col; x.lineWidth = w; x.stroke(); };
+    const ring = (id, col, w) => { if (whole) { const b = boxOf(S, E, id); const m = this.notes ? 13 : 0; frameRound(x, { l: b.l - m, t: b.t - m, r: b.r + m, b: b.b + m }, col, w); return; } const q = this.spot(id); if (!q) return; const r = q.kind === 'atom' ? Math.max(11, (S.drawing ? 0.3 : ballOf(S.graph.atoms[q.a].el)[1] + 0.07) * q.s) : Math.max(9, 0.24 * q.s); x.strokeStyle = DARK; x.lineWidth = w + 2.5; x.beginPath(); x.arc(q.x, q.y, r, 0, TAU); x.stroke(); x.strokeStyle = col; x.lineWidth = w; x.stroke(); };
     if (!this.frame) {
       if (this.over && !this.locked) ring(this.over, BONE, 1.5);
       if (this.armed) ring(this.armed, AMBER, 2.5);
@@ -132,11 +133,20 @@ export class Touch {
       this.sites.forEach((id, k) => { ring(id, AMBER, 2.5); if (this.mode === 'rank') this.number(x, id, k + 1); });
     }
     if (!this.frame && this.names) for (const [id, text] of Object.entries(this.names)) { const q = this.spot(id); if (!q) continue; const [cx, cy] = E.centre; const L = Math.hypot(q.x - cx, q.y - cy) || 1; const r = (S.drawing ? 0.3 : 0.45) * q.s + 10; const side = (q.x - cx) / L; drawMathText(x, text, q.x + (q.x - cx) / L * r + side * 6, q.y + (q.y - cy) / L * (r + 6) + 5, { size: 15, weight: 600, color: BONE, align: side > 0.3 ? 'left' : side < -0.3 ? 'right' : 'center' }); }
+    if (!this.frame && this.notes) for (const [id, text] of Object.entries(this.notes)) this.note(x, id, text);
     const fade = this.frame ? Math.max(0, 1 - this.frame.t * 1.6) : 1;
     for (const a of this.arrows) this.drawArrow(x, this.curve(a), fade);
     if (this.drag?.moved && !this.drag.turn) { const t = this.over && this.over !== this.drag.from ? this.spot(this.over) : { ...this.drag.at, s: 1 }; this.drawArrow(x, this.curve({ from: this.drag.from }, t), 0.75); }
     this.badges(x); if (!this.frame && S.tags) this.tags(x);
     if (this.frame) for (const a of this.arrows) { const c = this.curve(a); if (c) this.pairAt(x, c, ease(Math.min(1, this.frame.t / 0.6)), Math.min(1, (1 - this.frame.t) * 4)); }
+  }
+
+  /** A letter beside an atom, in the widest gap between its bonds. */
+  note(x, id, text) {
+    const S = this.scene; const q = this.spot(id); if (!q) return; const E = this.eye; const spot = n => (S.drawing ? E.project(S.place.get(n)) : E.project([0, 1, 2].map(d => S.p[n * 3 + d]))); const used = (S.drawing ? S.bonds : S.graph.bonds).filter(b => b.a === q.a || b.b === q.a).map(b => { const o = spot(b.a === q.a ? b.b : b.a); return Math.atan2(o.y - q.y, o.x - q.x); });
+    if (S.drawing) { const s = letterSide(S.graph, S.place, S.bonds, q.a); if (s) used.push(s > 0 ? 0 : Math.PI); } for (const s of S.sites) if (s.kind === 'lp' && s.a === q.a) { const o = E.project(s.at); used.push(Math.atan2(o.y - q.y, o.x - q.x)); } let best = { d: -1, t: 0 }; for (let k = 0; k < 48; k++) { const t = -Math.PI / 2 + k / 48 * TAU; const d = Math.min(9, ...used.map(u => Math.abs(Math.atan2(Math.sin(t - u), Math.cos(t - u))))); if (d > best.d + 1e-3) best = { d, t }; }
+    const lettered = S.drawing && S.graph.atoms[q.a].el !== 'C'; const ringed = !this.kinds?.includes('molecule') && this.sites.some(k => sameSite(S.graph, k, id)); const r = Math.max((S.drawing ? (lettered ? 0.38 : 0.26) : 0.52) * q.s + 7, ringed ? Math.max(11, 0.3 * q.s) + 11 : 0) + (S.graph.atoms[q.a].q ? 2.6 * Math.max(8, Math.min(13, 0.2 * q.s)) : 0); const wide = (text.length - 1) * 4 * Math.abs(Math.cos(best.t)); const X = q.x + Math.cos(best.t) * (r + wide); const Y = q.y + Math.sin(best.t) * r; const size = Math.max(13, Math.min(19, q.s * 0.36));
+    x.font = `italic 700 ${size}px Quantico, sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineWidth = 4; x.strokeStyle = DARK; x.strokeText(text, X, Y); x.fillStyle = AMBER; x.fillText(text, X, Y);
   }
 
   /** Two electrons on their way along an arrow. */

@@ -913,6 +913,310 @@
           "explanation": "When both can go back, molecules keep crossing the hills in both directions. After a long time most are where the energy is lowest."
         }
       ]
+    },
+    "s6-spectra": {
+      "problems": [
+        {
+          "id": "s6-spectra#b1",
+          "quest": "s6-spectra",
+          "question": "The mass spectrum of a molecule made of $\\ce{C}$, $\\ce{H}$, $\\ce{N}$ and $\\ce{O}$ has its molecular ion at 87. Which molecule could it be?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$\\smiles{CCCCCO}$"
+            },
+            {
+              "id": "b",
+              "label": "$\\smiles{CC(=O)CCC}$"
+            },
+            {
+              "id": "c",
+              "label": "$\\smiles{C1COCCN1}$"
+            },
+            {
+              "id": "d",
+              "label": "$\\smiles{CCOC(C)=O}$"
+            }
+          ],
+          "answer": "c",
+          "explanation": "An odd mass needs an odd number of nitrogens. This ring is $\\ce{C4H9NO}$, which weighs 87. The other three hold no nitrogen, so their masses are even."
+        },
+        {
+          "id": "s6-spectra#b2",
+          "quest": "s6-spectra",
+          "question": "An ion in a mass spectrum gives peaks at 171 and 173 of almost equal height. What does the ion hold?",
+          "options": [
+            {
+              "id": "a",
+              "label": "One bromine"
+            },
+            {
+              "id": "b",
+              "label": "One chlorine"
+            },
+            {
+              "id": "c",
+              "label": "Two chlorines"
+            },
+            {
+              "id": "d",
+              "label": "One $\\ce{^{13}C}$"
+            }
+          ],
+          "answer": "a",
+          "explanation": "The two isotopes of bromine, 79 and 81, are almost equally common. One chlorine would give a second peak a third as tall, and $\\ce{^{13}C}$ would give one a single unit higher."
+        },
+        {
+          "id": "s6-spectra#b3",
+          "quest": "s6-spectra",
+          "question": "Which of these molecules absorbs strongly near 1715 $\\text{cm}^{-1}$ and has no strong dip above 3100?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$\\smiles{CCC(=O)O}$"
+            },
+            {
+              "id": "b",
+              "label": "$\\smiles{CC(=O)C1=CC=CC=C1}$"
+            },
+            {
+              "id": "c",
+              "label": "$\\smiles{OCC1=CC=CC=C1}$"
+            },
+            {
+              "id": "d",
+              "label": "$\\smiles{CCC(C)=O}$"
+            }
+          ],
+          "answer": "d",
+          "explanation": "It needs a carbonyl near 1715 and no $\\ce{O-H}$. The acid has a broad $\\ce{O-H}$ dip, and the alcohol has no carbonyl. Joined to a ring, the carbonyl shares the ring's pi electrons and absorbs lower, near 1685."
+        },
+        {
+          "id": "s6-spectra#b4",
+          "quest": "s6-spectra",
+          "question": "A $\\ce{C-H}$ bond absorbs near 2950 $\\text{cm}^{-1}$. Why does a $\\ce{C-Br}$ bond absorb below 700?",
+          "options": [
+            {
+              "id": "a",
+              "label": "Bromine is more electronegative than hydrogen."
+            },
+            {
+              "id": "b",
+              "label": "Bromine is far heavier, and its bond to carbon is weaker."
+            },
+            {
+              "id": "c",
+              "label": "Bromine has more lone pairs."
+            },
+            {
+              "id": "d",
+              "label": "The $\\ce{C-Br}$ bond is shorter."
+            }
+          ],
+          "answer": "b",
+          "explanation": "A heavy atom on a weak spring vibrates slowly, and a slow vibration has a low wavenumber. Lone pairs do not set the rate, and the $\\ce{C-Br}$ bond is longer, not shorter."
+        },
+        {
+          "id": "s6-spectra#b5",
+          "quest": "s6-spectra",
+          "question": "How many signals does this molecule give in its $\\ce{^{13}C}$ spectrum? $\\smiles{CC(C)C(=O)C(C)C}$",
+          "options": [
+            {
+              "id": "a",
+              "label": "2"
+            },
+            {
+              "id": "b",
+              "label": "7"
+            },
+            {
+              "id": "c",
+              "label": "3"
+            },
+            {
+              "id": "d",
+              "label": "4"
+            }
+          ],
+          "answer": "c",
+          "explanation": "The two halves are mirror images. That leaves the four $\\ce{CH3}$ carbons, the two $\\ce{CH}$ carbons and the carbonyl carbon: three signals."
+        },
+        {
+          "id": "s6-spectra#b6",
+          "quest": "s6-spectra",
+          "question": "Which carbon of this molecule has the highest chemical shift? $\\smiles{COC(=O)CC}$",
+          "options": [
+            {
+              "id": "a",
+              "label": "The $\\ce{CH3}$ on oxygen"
+            },
+            {
+              "id": "b",
+              "label": "The $\\ce{CH2}$"
+            },
+            {
+              "id": "c",
+              "label": "The other $\\ce{CH3}$"
+            },
+            {
+              "id": "d",
+              "label": "The carbonyl carbon"
+            }
+          ],
+          "answer": "d",
+          "explanation": "The carbonyl carbon is joined to two oxygens and shares pi electrons with one, so few electrons shield it. It stands near 174. The $\\ce{CH3}$ on oxygen comes next, near 52."
+        },
+        {
+          "id": "s6-spectra#b7",
+          "quest": "s6-spectra",
+          "question": "A $\\ce{^{1}H}$ spectrum shows two signals whose steps are 12.0 and 18.0 high. Which molecule gives it?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$\\smiles{CCOCC}$"
+            },
+            {
+              "id": "b",
+              "label": "$\\smiles{CC(=O)OC}$"
+            },
+            {
+              "id": "c",
+              "label": "$\\smiles{CC(C)(C)Cl}$"
+            },
+            {
+              "id": "d",
+              "label": "$\\smiles{COC(C)(C)C}$"
+            }
+          ],
+          "answer": "a",
+          "explanation": "The steps are in the ratio $2 : 3$, and four and six hydrogens fit it. The ester gives $1 : 1$, the chloride one signal, and the last ether $1 : 3$."
+        },
+        {
+          "id": "s6-spectra#b8",
+          "quest": "s6-spectra",
+          "question": "In which molecule does a hydrogen on carbon stand above 9 ppm?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$\\smiles{CC(C)=O}$"
+            },
+            {
+              "id": "b",
+              "label": "$\\smiles{C1=CC=CC=C1}$"
+            },
+            {
+              "id": "c",
+              "label": "$\\smiles{CCC=O}$"
+            },
+            {
+              "id": "d",
+              "label": "$\\smiles{CCOC(C)=O}$"
+            }
+          ],
+          "answer": "c",
+          "explanation": "A hydrogen on a carbonyl carbon stands between 9.4 and 10. Ring hydrogens stand near 7, and hydrogens beside a carbonyl or an oxygen stand between 2 and 5."
+        },
+        {
+          "id": "s6-spectra#b9",
+          "quest": "s6-spectra",
+          "question": "Into how many lines is the signal of the $\\ce{CH2}$ group split? $\\smiles{CCC(=O)C(C)(C)C}$",
+          "options": [
+            {
+              "id": "a",
+              "label": "Three"
+            },
+            {
+              "id": "b",
+              "label": "Four"
+            },
+            {
+              "id": "c",
+              "label": "Two"
+            },
+            {
+              "id": "d",
+              "label": "Nine"
+            }
+          ],
+          "answer": "b",
+          "explanation": "Its only neighbors are the three hydrogens of the $\\ce{CH3}$ group, and $3 + 1 = 4$. The other nine hydrogens are on the far side of the carbonyl."
+        },
+        {
+          "id": "s6-spectra#b10",
+          "quest": "s6-spectra",
+          "question": "Two hydrogens on a double bond split each other by 16 Hz. What does that say?",
+          "options": [
+            {
+              "id": "a",
+              "label": "They are on the same carbon."
+            },
+            {
+              "id": "b",
+              "label": "They are on opposite sides of the double bond."
+            },
+            {
+              "id": "c",
+              "label": "They are on the same side of the double bond."
+            },
+            {
+              "id": "d",
+              "label": "They are on neighboring carbons of a benzene ring."
+            }
+          ],
+          "answer": "b",
+          "explanation": "The spacing across a double bond is 14 to 18 Hz on opposite sides and 6 to 13 Hz on the same side. On one carbon it is under 3 Hz, and in a benzene ring 7 to 9 Hz."
+        },
+        {
+          "id": "s6-spectra#b11",
+          "quest": "s6-spectra",
+          "question": "A molecule $\\ce{C3H6O2}$ gives two single lines of equal area in its $\\ce{^{1}H}$ spectrum, at 3.67 and 2.06. Which molecule is it?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$\\smiles{CCC(=O)O}$"
+            },
+            {
+              "id": "b",
+              "label": "$\\smiles{CCOC=O}$"
+            },
+            {
+              "id": "c",
+              "label": "$\\smiles{CC(=O)CO}$"
+            },
+            {
+              "id": "d",
+              "label": "$\\smiles{COC(C)=O}$"
+            }
+          ],
+          "answer": "d",
+          "explanation": "Two single lines of equal area are two $\\ce{CH3}$ groups with no neighbors. One is on oxygen, at 3.67, and one is beside the carbonyl, at 2.06."
+        },
+        {
+          "id": "s6-spectra#b12",
+          "quest": "s6-spectra",
+          "question": "A molecule $\\ce{C4H8O}$ gives a strong dip at 1715 $\\text{cm}^{-1}$, four carbon signals, and hydrogen signals of 3, 3 and 2. Which molecule is it?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$\\smiles{CCC(C)=O}$"
+            },
+            {
+              "id": "b",
+              "label": "$\\smiles{CCCC=O}$"
+            },
+            {
+              "id": "c",
+              "label": "$\\smiles{C1CCOC1}$"
+            },
+            {
+              "id": "d",
+              "label": "$\\smiles{CC(C)C=O}$"
+            }
+          ],
+          "answer": "a",
+          "explanation": "The dip is a carbonyl, which leaves out the ring. Both aldehydes would show a hydrogen of area 1 above 9 ppm, so the ketone is left."
+        }
+      ]
     }
   }
 }

@@ -30,6 +30,10 @@ barriers), `twist` (turn one single bond; its energy curve is drawn once the sta
 Site 5 added: `ring.js` (holds a ring of six in the chair a stage asks for and measures which places are axial), `{ become }` steps in `play` (changes a shape without touching a
 bond, for a chair flip), `place: { with, under | clear }` (lays two molecules face to face), and studio lighting for the model (`view3d.js` at 3D On, `gloss.js` for the painter at 3D Off, from the same four soft boxes). Never give a mesh a `count`
 (or add a `MarchingCubes` to a scene): the renderer reads it as a number of copies to draw.
+Site 6 added: `spectrum` (`spectrum.js` on the chart paper of `paper.js`: mass, infrared, carbon and hydrogen sheets and range tables in tabs; a peak is marked or a line set). A stage gives measured numbers and
+the atoms each signal comes from; `spectra.js` works out masses, isotope pairs, matching atoms and line counts from the drawing, and `spectrumFaults` fails a sheet that does not fit its molecule. `panel: 'spectrum'` stands the sheets
+beside another kind, `panelAfter` shows them once the stage is answered. `sketch` (`sketch.js`): the student draws the molecule, compared as a structure, and a wrong one is answered by `disagree`. `vibrate.js` moves bonds
+at rates worked out from mass and strength. `stack: 'fit'` picks the number of columns that keeps the molecules largest (`columnsFor`). `fitPanel()` now follows the card, so a panel also fits beside a card docked at the right.
 `verify:chamber` plays every stage by touch; `verify:sites` opens, saves and reopens a site through the game's own pages.
 
 **API proxy (`api/[...route].js`):** scrypt derivation, rate limits, salt cache, 60 s public cache, and

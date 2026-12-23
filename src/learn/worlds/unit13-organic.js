@@ -98,7 +98,8 @@ export const UNIT_13 = {
         { id: 'combined', title: 'Combining Spectra', stages: 8 },
         { id: 'boss', title: 'The Static', stages: 5, boss: true, station: 5 }
       ]),
-      status: 'draft'
+      status: 'live',
+      module: () => import('../sites/s6-spectra/index.js')
     },
     {
       ...site('s7-biochem', 'Biochemistry', 'Follow the same electron moves through proteins, sugars, fats, and enzymes.', [
