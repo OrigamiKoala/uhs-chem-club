@@ -76,7 +76,8 @@ function textureMean(tex) {
 function materialRgb(m) {
   if (!m) return null;
   if (m.color && m.color.isColor) {
-    const c = m.color.clone().convertLinearToSRGB();
+    // A material coloured in its shader says itself what it looks like from above (`userData.onMap`).
+    const c = (m.userData?.onMap !== undefined ? new THREE.Color(m.userData.onMap) : m.color.clone()).convertLinearToSRGB();
     let rgb = [c.r * 255, c.g * 255, c.b * 255];
     const mean = textureMean(m.map);
     if (mean) rgb = rgb.map((v, i) => v * mean[i] / 255);

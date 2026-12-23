@@ -128,6 +128,11 @@ export class Undergrowth {
         out.get(id).push(x, y, z, s, turn, sx, sz);
       }
     });
+    // What grows on something that lies there, where the region's plan says so (a fallen trunk's back).
+    for (const p of reg?.plan?.perchedIn?.(x0 - reg.x, z0 - reg.z, CELL) || []) {
+      const ki = KINDS.findIndex(k => k.id === p.kind), id = ki * 32 + Math.floor(p.turn * 7) % KINDS[ki].pieces.length; if (!out.has(id)) out.set(id, []);
+      out.get(id).push(reg.x + p.u, p.y, reg.z + p.v, p.s, p.turn, p.sx, p.sz); out.top = Math.max(out.top ?? -9, p.y);
+    }
     return out;
   }
   isShore(c) { return this.shoreSet ? this.shoreSet.has(c) : (this.shoreSet = new Set(this.world.shore || [])).has(c); }
@@ -158,7 +163,8 @@ export class Undergrowth {
       const cell = this.cells.get((this.cx + i + 512) * 2048 + this.cz + j + 512); if (!cell?.size) continue;
       const mx = (this.cx + i + 0.5) * CELL, mz = (this.cz + j + 0.5) * CELL, off = Math.hypot(mx - eye.x, mz - eye.z);
       cell.y ??= this.world.getTerrainHeight(mx, mz);
-      if (off > CELL * 1.5 && !sight.sees(mx, cell.y + 0.5, mz, CELL * 0.85)) continue;
+      const up = Math.max(0, (cell.top ?? cell.y) - cell.y) / 2;
+      if (off > CELL * 1.5 && !sight.sees(mx, cell.y + 0.5 + up, mz, CELL * 0.85 + up)) continue;
       for (const [id, list] of cell) {
         const set = byId.get(id), k = set.kind; if (off - CELL > k.reach) continue;
         const placed = list.placed ||= this.place(set, list);

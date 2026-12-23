@@ -123,6 +123,7 @@ export class Touch {
     if (this.shakeT > 0) x.translate(Math.sin(this.shakeT * 60) * 5 * this.shakeT / 0.4, 0);
     if (S.mirror) this.mirror(x, S.mirror);
     if (S.drawing) paintDrawing(x, E, S); else if (this.flat) paintModel(x, E, S, { frame: this.frame, cloud: this.cloud });
+    if (S.links?.length && !this.frame) this.holds(x);
     if (!S.drawing) this.letters(x);
     const whole = this.kinds?.includes('molecule');
     const ring = (id, col, w) => { if (whole) { const b = boxOf(S, E, id); const m = this.notes ? 13 : 0; frameRound(x, { l: b.l - m, t: b.t - m, r: b.r + m, b: b.b + m }, col, w); return; } const q = this.spot(id); if (!q) return; const r = q.kind === 'atom' ? Math.max(11, (S.drawing ? 0.3 : ballOf(S.graph.atoms[q.a].el)[1] + 0.07) * q.s) : Math.max(9, 0.24 * q.s); x.strokeStyle = DARK; x.lineWidth = w + 2.5; x.beginPath(); x.arc(q.x, q.y, r, 0, TAU); x.stroke(); x.strokeStyle = col; x.lineWidth = w; x.stroke(); };
@@ -168,6 +169,8 @@ export class Touch {
     const gone = n => !this.frame && unseen(this.scene, n);
     g.atoms.forEach((A, n) => { if (gone(n)) return; const s = q[n]; if (q.some((o, k) => k !== n && !gone(k) && o.depth < s.depth - 0.1 && Math.hypot(o.x - s.x, o.y - s.y) < o.r * o.s * 0.9)) return; const size = s.r * s.s * (A.el.length > 1 ? 0.95 : 1.12); if (size < 7) return; x.font = `700 ${size}px Quantico, sans-serif`; x.fillStyle = inkOn(A.el); x.fillText(A.el, s.x, s.y + size * 0.05); });
   }
+  /** Hydrogen bonds: a dashed line from each hydrogen to the atom it is attracted to. */
+  holds(x) { x.save(); x.lineCap = 'butt'; for (const [col, w] of [[DARK, 5], [BONE, 2.2]]) { x.strokeStyle = col; x.lineWidth = w; x.setLineDash([6, 5]); for (const [h, a] of this.scene.links) { const q = this.spot(h); const r = this.spot(a); if (!q || !r) continue; const L = Math.hypot(r.x - q.x, r.y - q.y) || 1; const [i, j] = [0.27 * q.s / L, 0.37 * r.s / L]; if (i + j > 0.95) continue; x.beginPath(); x.moveTo(q.x + (r.x - q.x) * i, q.y + (r.y - q.y) * i); x.lineTo(r.x + (q.x - r.x) * j, r.y + (q.y - r.y) * j); x.stroke(); } } x.restore(); }
   /** The mirror between a molecule and its image: a pane seen edge on, which opens as the view is turned. */
   mirror(x, { y, z }) { const c = [[y, z], [y, -z], [-y, -z], [-y, z]].map(([a, b]) => this.eye.project([0, a, b])); x.beginPath(); c.forEach((q, k) => (k ? x.lineTo(q.x, q.y) : x.moveTo(q.x, q.y))); x.closePath(); x.fillStyle = 'rgba(200, 206, 212, 0.10)'; x.fill(); x.strokeStyle = 'rgba(200, 206, 212, 0.75)'; x.lineWidth = 1.5; x.lineJoin = 'round'; x.stroke(); }
   badges(x) { if (!this.frame) paintCharges(x, this.eye, this.scene, this.spots); }

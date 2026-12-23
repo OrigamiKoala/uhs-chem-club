@@ -34,6 +34,9 @@ Site 6 added: `spectrum` (`spectrum.js` on the chart paper of `paper.js`: mass, 
 the atoms each signal comes from; `spectra.js` works out masses, isotope pairs, matching atoms and line counts from the drawing, and `spectrumFaults` fails a sheet that does not fit its molecule. `panel: 'spectrum'` stands the sheets
 beside another kind, `panelAfter` shows them once the stage is answered. `sketch` (`sketch.js`): the student draws the molecule, compared as a structure, and a wrong one is answered by `disagree`. `vibrate.js` moves bonds
 at rates worked out from mass and strength. `stack: 'fit'` picks the number of columns that keeps the molecules largest (`columnsFor`). `fitPanel()` now follows the card, so a panel also fits beside a card docked at the right.
+Site 7 added: `ph` (`ph.js`: the student sets the pH and the drawing loses or takes protons; shares are worked out from pKa values and shown as the check). `chain.js`: `{ smiles, wind }` winds a chain by its measured angles
+(`COIL`, `STRAND`), `holdsOf` finds which hydrogen meets which oxygen on it, `straight` stretches a carbon chain out. `place: { holds }` stands two molecules where two or three hydrogen bonds hold at once, `links` and
+`linksAfter` draw those bonds dashed, and `trim: true` leaves the hydrogens on carbon out.
 `verify:chamber` plays every stage by touch; `verify:sites` opens, saves and reopens a site through the game's own pages.
 
 **API proxy (`api/[...route].js`):** scrypt derivation, rate limits, salt cache, 60 s public cache, and
@@ -544,6 +547,10 @@ Cards that do anything else on the bench (go in an instrument, get tested, compl
   attribute, 0 bare to 1 char, broken up at the size of the bark's plates. `regions/snags.js` holds the rooms; the wires, bands and perch find a trunk by `stemOf`, the same line the forest
   puts it on. Traps: a stock cylinder with bevelled ends costs 120 triangles, so thin rods go through that file's `light` kit; anything wide and round in a turned room needs its box square to
   the world (`hoop`) or in pieces (`studWall`), or it clashes with what stands outside.
+- **The Green Mire (2026-12-23, site 7's region).** `regions/mire-plan.js` lists the fallen trunks (`GIANTS`, their middle line from `along`), and ground, rooms, outline and plants read them. `regions/moss.js` has the
+  shapes: `quilt` (moss on a surface; where `cover` runs out it sinks under it, so its edge is ragged), `turf` (a wall of cut sods), `bracket` (a shelf of fungus), `stick` (a thin rod, five sides). `growth-look.js` has the looks.
+  A plan may give `lushAt(u, v)` (more moss, less litter, `terrain.js`), `perchedIn(u, v, size)` (plants off the ground, `undergrowth.js`) and `ROOF_SKIN`. `userData.detail = { zone, within }` marks what is drawn only from close by.
+  Traps: a trunk is made where it lies and then put in a frame along itself, or its box covers the rooms beside it; a `quilt`'s `cover` must reach 0 at its own border, or it ends in a cut sheet.
 - **The tar works (2026-12-22, `thornmere/works/`).** One plant built round the six rooms: six yards on shoulders of the mounds (`site-plan.js` `YARDS`;
   two of them hold halls to walk into, `HALLS`), seven galleries over the ridges, and towers, tanks, a dredger, a cableway and pipe bridges out on the tar.
   `works/kit.js` is the builder: `Piece` holds a body (`g`), its small parts (`d`), what moves and its colliders, all discs. `gatherWorks` merges the

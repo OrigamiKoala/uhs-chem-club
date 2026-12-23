@@ -38,6 +38,7 @@ const TIPS = {
   'rank-molecule': 'Tap the molecules in order, first to last.',
   spectrum: 'Tap a peak to mark it. Tap it again to unmark it.',
   place: 'Tap the sheet to set a line on it. Drag to move the line.',
+  ph: 'Drag the pH and watch which form there is most of.',
   sketch: 'Choose an atom, then tap the atom it joins. Tap a bond to make it double.'
 };
 /** Which tip and which memory of it a stage goes by: marking a molecule is not marking an atom. */
@@ -215,7 +216,7 @@ export function mountChamber(container, ctx, SITE) {
   touch.onSpin = () => glass.redraw();
   const optsOf = S => ({ mode: TOUCHED[S.kind] ? S.kind : null, kinds: S.touch || TOUCHED[S.kind], one: S.one, cloud: S.cloud, vibrate: S.vibrate });
   /** Stand back far enough for every scene this stage will show, so nothing drifts off the glass when a molecule leaves. */
-  function frameFor(spec, steps = playOf(spec)) { const first = openScene(full(spec)); if (!first) return; const list = spec.after?.mols ? [first] : runSteps(first, steps); eye.frame(list.error ? [first] : list, { fixed: Boolean(first.drawing) }); touch.dirty = true; }
+  function frameFor(spec, steps = playOf(spec)) { const first = openScene(full(spec.tagsAfter && !spec.tags ? { ...spec, tags: spec.tagsAfter } : spec)); if (!first) return; const list = spec.after?.mols ? [first] : runSteps(first, steps); eye.frame(list.error ? [first] : list, { fixed: Boolean(first.drawing) }); touch.dirty = true; }
   const learned = k => { try { return sessionStorage.getItem(`avalon_chamber_${k}`) === '1'; } catch (e) { return false; } };
 
   function fillLead() {
@@ -264,7 +265,7 @@ export function mountChamber(container, ctx, SITE) {
     } else { bare(); win(); }
   }
   /** What the stage held back comes on to the glass, with the student's marks still on it. */
-  function bare() { const S = all[at]; if (!hasScene(S) || !(S.hide?.length || S.tagsAfter)) return; const marks = [...touch.sites]; show(answeredScene(full(S)), optsOf(S)); touch.sites = marks; touch.locked = true; }
+  function bare() { const S = all[at]; if (!hasScene(S) || !(S.hide?.length || S.tagsAfter || S.linksAfter)) return; const marks = [...touch.sites]; show(answeredScene(full(S)), optsOf(S)); touch.sites = marks; touch.locked = true; }
   function miss(msg) {
     soundscape.playMissBuzzer?.(); touch.shake(); const c = el('card'); c.classList.remove('error-state'); void c.offsetWidth; c.classList.add('error-state'); reopen();
     if (!boss) { say('bad', 'Not yet', msg); return; }

@@ -29,6 +29,7 @@ import { tarLine } from './thornmere/grime.js';
 import { groundLook, loadGround } from './thornmere/ground-look.js';
 import { tarMaterial } from './thornmere/tar-look.js';
 import { woodLook, loadWood } from './thornmere/wood-look.js';
+import { mossLook, bracketLook } from './thornmere/growth-look.js';
 import { burntLook, loadBare } from './thornmere/burnt.js';
 import { wornLook, wearAll, padLook } from './thornmere/worn-look.js';
 import { Sight } from './thornmere/cull.js';
@@ -279,6 +280,9 @@ export class ThornmereWorld {
     // Hanging moss and the shelves of fungus of the green side; the pitch as rock, cut or dug (the ground's own crust, without its ruts).
     M.moss = std({ color: 0x4a4b30, roughness: 1, metalness: 0, side: THREE.DoubleSide });
     M.fungus = std({ color: 0x9a7c52, roughness: 0.8, metalness: 0 });
+    // Moss as deep as a hand, and the great brackets (regions/moss.js, thornmere/growth-look.js).
+    M.turf = mossLook(std({ color: 0xffffff, roughness: 1, metalness: 0, vertexColors: true })); M.turf.userData.onMap = 0x7d8a45;
+    M.bracket = bracketLook(std({ color: 0xffffff, roughness: 0.6, metalness: 0, vertexColors: true }));
     // Rainwater lying in the hollows of the crust: dark, still, a mirror (thornmere/plant.js `buildPools`).
     // Its edge is feathered (vertex alpha), so the crust shows through the shallows.
     M.pool = std({ color: 0x1a1c1e, roughness: 0.03, metalness: 0.0, transparent: true, opacity: 0.8, vertexColors: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
@@ -443,6 +447,8 @@ export class ThornmereWorld {
     tarLine(pitch, { reach: 0.55, dark: 0.55, gloss: 0.1 });
     trackRuts(pitch);
     this.M.bank = make(true, 4, { lift: 3, moss: 0.5, rain: false });
+    // Earth the roots of a fallen tree lifted out: no leaves lie on its face.
+    this.M.earth = make(true, 4, { lift: 3, moss: 0.5, litter: 0, rain: false });
     this.M.pitchRock = make(false, 6, { rain: false });
     if (!real) this.M.pitchRock.color.setHex(0x5a5044);
 
