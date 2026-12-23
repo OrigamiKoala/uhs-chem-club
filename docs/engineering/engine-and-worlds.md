@@ -24,9 +24,12 @@ stands molecules against each other, `grade.js` compares answers through the mol
 A stage can leave out what it asks about (`hide: ['hydrogens', 'pairs', 'charges', 'map']`, shown again once it is answered), take whole molecules
 as picks (`touch: ['molecule']`), stand them one above another (`stack`), print a value beside each (`tags`, `tagsAfter`), draw pi bonds as lobes
 (`lobes`) and give a molecule its own opening view (`{ smiles, folds, tilt }`).
-Site 4 added: `energy` (one graph with a start, two barriers and two products, and a flask with a thermometer whose mix is worked out from the
+Site 4 added: `energy` (`energy.js`, one graph with a start, two barriers and two products, and a flask with a thermometer whose mix is worked out from the
 barriers), `twist` (turn one single bond; its energy curve is drawn once the stage is answered), `mirror` (a molecule and its image with the mirror between),
 `loose` and `turns` (each molecule turned by itself) and `aim` (the lowest group pointed away). `fitPanel()` fits a tall panel between the HUD and the card on a phone.
+Site 5 added: `ring.js` (holds a ring of six in the chair a stage asks for and measures which places are axial), `{ become }` steps in `play` (changes a shape without touching a
+bond, for a chair flip), `place: { with, under | clear }` (lays two molecules face to face), and studio lighting for the model (`view3d.js` at 3D On, `gloss.js` for the painter at 3D Off, from the same four soft boxes). Never give a mesh a `count`
+(or add a `MarchingCubes` to a scene): the renderer reads it as a number of copies to draw.
 `verify:chamber` plays every stage by touch; `verify:sites` opens, saves and reopens a site through the game's own pages.
 
 **API proxy (`api/[...route].js`):** scrypt derivation, rate limits, salt cache, 60 s public cache, and

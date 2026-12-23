@@ -32,7 +32,7 @@ export class Touch {
   }
 
   /** `mode` is 'arrows' | 'pick' | 'rank' | null. `kinds`: which sites answer a touch. `one`: a pick replaces the one before. */
-  set(scene, { mode = null, kinds = null, one = false } = {}) { this.scene = scene; this.mode = mode; this.kinds = kinds; this.one = one; this.held = null; this.clear(true); this.frame = null; this.dirty = true; }
+  set(scene, { mode = null, kinds = null, one = false } = {}) { this.scene = scene; this.mode = mode; this.kinds = kinds; this.one = one; this.held = null; this.names = null; this.clear(true); this.frame = null; this.dirty = true; }
   clear(quiet = false) { this.arrows = []; this.sites = []; this.armed = null; this.drag = null; this.dirty = true; if (!quiet) this.changed(); }
   changed() { this.dirty = true; this.onChange(this.payload()); }
   payload() { return this.mode === 'arrows' ? { arrows: this.arrows.map(a => ({ ...a })) } : { sites: [...this.sites] }; }
@@ -131,6 +131,7 @@ export class Touch {
       if (this.drag?.moved && !this.drag.turn) ring(this.drag.from, AMBER, 2.5);
       this.sites.forEach((id, k) => { ring(id, AMBER, 2.5); if (this.mode === 'rank') this.number(x, id, k + 1); });
     }
+    if (!this.frame && this.names) for (const [id, text] of Object.entries(this.names)) { const q = this.spot(id); if (!q) continue; const [cx, cy] = E.centre; const L = Math.hypot(q.x - cx, q.y - cy) || 1; const r = (S.drawing ? 0.3 : 0.45) * q.s + 10; const side = (q.x - cx) / L; drawMathText(x, text, q.x + (q.x - cx) / L * r + side * 6, q.y + (q.y - cy) / L * (r + 6) + 5, { size: 15, weight: 600, color: BONE, align: side > 0.3 ? 'left' : side < -0.3 ? 'right' : 'center' }); }
     const fade = this.frame ? Math.max(0, 1 - this.frame.t * 1.6) : 1;
     for (const a of this.arrows) this.drawArrow(x, this.curve(a), fade);
     if (this.drag?.moved && !this.drag.turn) { const t = this.over && this.over !== this.drag.from ? this.spot(this.over) : { ...this.drag.at, s: 1 }; this.drawArrow(x, this.curve({ from: this.drag.from }, t), 0.75); }
@@ -165,7 +166,7 @@ export class Touch {
     const S = this.scene; const boxes = new Map(); for (const A of S.graph.atoms) if (!boxes.has(A.mol)) boxes.set(A.mol, boxOf(S, this.eye, A.id));
     const room = b => Math.min(...[...boxes.values()].filter(o => o !== b && o.t > b.t + 4 && o.l < b.r && o.r > b.l).map(o => o.t - b.b), Infinity);
     const beside = Object.keys(S.tags).some(m => room(boxes.get(m)) < 34);
-    for (const [mol, text] of Object.entries(S.tags)) { const b = boxes.get(mol); drawMathText(x, text, beside ? b.r + 14 : (b.l + b.r) / 2, beside ? (b.t + b.b) / 2 + 4 : b.b + 15, { size: 15, weight: 600, color: BONE, align: beside ? 'left' : 'center' }); }
+    for (const [mol, text] of Object.entries(S.tags)) { const b = boxes.get(mol); const wide = text.replace(/[\\${}]|ce/g, '').length * 9 + 14; const out = this.eye.box; const left = beside && out && b.r + wide > out.x + out.w && b.l - wide > out.x; drawMathText(x, text, left ? b.l - 14 : beside ? b.r + 14 : (b.l + b.r) / 2, beside ? (b.t + b.b) / 2 + 4 : b.b + 15, { size: 15, weight: 600, color: BONE, align: left ? 'right' : beside ? 'left' : 'center' }); }
   }
   number(x, id, k) { const q = this.spot(id); if (!q) return; const r = 10; const d = Math.max(14, 0.42 * q.s); const b = this.kinds?.includes('molecule') ? boxOf(this.scene, this.eye, id) : null; const X = b ? b.r : q.x + d * 0.75; const Y = b ? b.t : q.y - d * 0.75; x.beginPath(); x.arc(X, Y, r, 0, TAU); x.fillStyle = AMBER; x.fill(); x.fillStyle = DARK; x.font = '700 13px Quantico, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(String(k), X, Y + 1); }
 

@@ -85,7 +85,8 @@ export const UNIT_13 = {
         { id: 'diels-alder', title: 'The Diels–Alder Reaction', stages: 10 },
         { id: 'boss', title: 'The Knot', stages: 5, boss: true, station: 5 }
       ]),
-      status: 'draft'
+      status: 'live',
+      module: () => import('../sites/s5-rings/index.js')
     },
     {
       ...site('s6-spectra', 'Spectroscopy', 'Work out an unknown molecule\'s structure from the signals it gives.', [

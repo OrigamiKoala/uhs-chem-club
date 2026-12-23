@@ -56,7 +56,7 @@ body.pixel-mode .ch-view { background: #0b0a0c; }
 /* A site's own controls (a spectrum, say) beside the molecule. */
 .ch-panel { position: fixed; z-index: 12; top: calc(var(--hud-h) + 64px); right: 1.25rem; bottom: 1.25rem; width: min(46vw, 640px); background: var(--plate-200); border: 1px solid var(--border-durasteel); overflow: auto; }
 @media (max-width: 760px) {
-  .ch-panel { left: 0.5rem; right: 0.5rem; bottom: auto; width: auto; height: 34vh; }
+  .ch-panel { top: calc(var(--ch-top, 120px) + 6px); left: 0.5rem; right: 0.5rem; bottom: auto; width: auto; height: 34vh; }
 }
 
 /* Turning a single bond (chamber/twist.js). */

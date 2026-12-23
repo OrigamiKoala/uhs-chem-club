@@ -11,12 +11,13 @@
  *   answer   see `grade.js`; `misses`, `options`, `unit`, `touch: ['atom']` (which places answer a tap), `one: true`, `predict: true`
  *            `touch: ['molecule']`: a tap anywhere on a molecule marks all of it, and the answer names it by its first atom ('a.C1')
  *   kinds of their own: `energy` (`energy.js`: a graph of energies, a flask, a thermometer), `twist` (`twist.js`: turn a single bond)
- *   lead     [{ text, mols?, place?, view?, play?, panel? }]   what has to be known first, one card at a time, each over its own molecule;
- *            `play` is a list of steps (each a list of arrows) the card runs. Never this stage's own molecule and answer together.
+ *   lead     [{ text, mols?, place?, view?, play?, panel?, mark? }]   what has to be known first, one card at a time, each over its own molecule;
+ *            `play` is a list of steps the card runs, each a list of arrows, or `{ become: mols }` for the same molecules in another shape.
+ *            `mark: [ids]` rings places on it, and `mark: { id: 'text' }` names each one too. Never this stage's own molecule and answer together.
  *   after    { mols?, place?, view?, lobes?, tags?, play? }   what the chamber shows once a stage that draws no arrows is answered
  */
 import { applyArrows, symmetryBetween, siteOf, siteId, pieces } from './chem.js';
-import { buildScene, buildDrawing, react, dress, furnish } from './scene.js';
+import { buildScene, buildDrawing, react, become, dress, furnish } from './scene.js';
 
 /** A site's stages in one run, each knowing its section. */
 export function stagesOf(SITE) {
@@ -36,6 +37,7 @@ export const answeredScene = stage => openScene({ ...stage, hide: [], tags: stag
 
 /** The scene after some arrows. A skeletal drawing keeps its layout and changes its lines, so the pieces of the molecule have to stay joined. */
 export function advance(scene, arrows) {
+  if (arrows.become) return scene.drawing ? { error: 'A drawing has no other shape to turn into.' } : become(scene, arrows.become);
   if (!scene.drawing) return react(scene, arrows);
   const out = applyArrows(scene.graph, arrows); if (out.error) return { error: out.error };
   if (pieces(out.graph).count !== pieces(scene.graph).count) return { error: 'A drawing cannot join or part molecules. Use the model view for this step.' };

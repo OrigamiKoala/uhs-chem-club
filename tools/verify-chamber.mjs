@@ -4,7 +4,8 @@
  *
  *   node tools/verify-chamber.mjs [site id]        one site, or every site with a module, the template and the demo
  *
- *   1. ENGINE   structures, shapes and arrows against values typed in here (bond angles, a chair, inversion, conserved charge)
+ *   1. ENGINE   structures, shapes and arrows against values typed in here (bond angles, chairs and their flip, inversion, two molecules laid
+ *               face to face, conserved charge, the energy graph's cold and hot ends)
  *   2. CHART    a live site's sections and stage counts match its entry in `worlds/unit13-organic.js`
  *   3. WORDS    prompt, hints, reward and lead cards keep to the limits; no banned word (`glossary/thornmere.js`)
  *   3b. RULES   each idea is practiced on different molecules and comes back later, no stage is a copy, and molecule names are few
@@ -28,7 +29,7 @@ const chem = await import('../src/learn/chamber/chem.js');
 const shape = await import('../src/learn/chamber/shape.js');
 const sc = await import('../src/learn/chamber/scene.js');
 const { grade, solutionOf, stepsOf, kindOf } = await import('../src/learn/chamber/grade.js');
-const site = await import('../src/learn/chamber/site.js');
+const site = await import('../src/learn/chamber/site.js'); const ring = await import('../src/learn/chamber/ring.js');
 const { Eye } = await import('../src/learn/chamber/eye.js');
 const { Touch, boxOf } = await import('../src/learn/chamber/touch.js');
 const { smilesIn, smilesSvg } = await import('../src/ui/molecule-text.js'); const { renderMath, stripMath } = await import('../src/ui/math.js');
@@ -65,6 +66,8 @@ const angle = (p, a, b, c) => { const u = sub(at(p, a), at(p, b)); const v = sub
     const spots = s => [...sc.buildDrawing({ mols: { m: s } }).place.values()]; const bend = (s, n) => { const q = spots(s).flat(); return angle(q, n - 1, n, n + 1); }; const ends = s => { const q = spots(s); return Math.hypot(q[0][0] - q[3][0], q[0][1] - q[3][1]); };
     for (const [s, n, want] of [['CC=O', 1, 120], ['CC=CC', 1, 120], ['C[CH+]C', 1, 120], ['CC=CC=C', 3, 120], ['CC#CC', 1, 180], ['C=C=C', 1, 180]]) ok(Math.abs(bend(s, n) - want) < 6, `${s} is drawn with a bend of ${bend(s, n).toFixed(0)} degrees, not ${want}`);
     ok(ends('C/C=C/C') - ends('C/C=C\\C') > 0.4, 'the two forms of a double bond are drawn alike'); }
+  for (const s of ['C1CC2CC1C=C2', 'COC(=O)C1CC2CC1C=C2', 'O=C1OC(=O)C2C1C1CC2C=C1']) { // The one-carbon bridge is a corner that can be seen.
+    const d = sc.buildDrawing({ mols: { m: s } }); const q = n => d.place.get(n); for (const n of d.place.keys()) { const k = d.bonds.filter(b => b.a === n || b.b === n).map(b => (b.a === n ? b.b : b.a)); if (k.length !== 2) continue; const t = angle([...q(k[0]), ...q(n), ...q(k[1])], 0, 1, 2); ok(t < 160, `${s} is drawn with ${d.graph.atoms[n].id} on a straight line (${t.toFixed(0)} degrees), so its corner cannot be seen`); } }
   { const d = sc.buildDrawing({ mols: { m: 'C[C@H](O)CC' } }); ok(d.wedges.length === 1, 'a stereocenter is drawn without a wedge'); }
   { // What a scene can be told: things left off, molecules one under another, tags, pi bonds as they lie.
     const spec = { mols: { a: 'CC=O' }, hide: ['hydrogens', 'pairs'] }; const s = site.openScene(spec); ok(!s.sites.some(k => k.kind === 'lp' || s.graph.atoms[k.a].el === 'H') && !s.lone.length, 'something hidden can still be touched'); const f = site.answeredScene(spec); ok(f.lone.length === 2 && f.sites.length > s.sites.length && f.p.every((v, k) => v === s.p[k]), 'an answered stage does not bring back what it hid, in the same place');
@@ -77,6 +80,25 @@ const angle = (p, a, b, c) => { const u = sub(at(p, a), at(p, b)); const v = sub
     { const T = { bond: ['a.C2', 'a.C3'], ends: ['a.C1', 'a.C4'] }; const k = site.openScene({ mols: { a: 'CCCC' }, aim: { down: T.bond, up: 'a.C1' } }); for (const d of [0, 60, 180, 300]) { sc.twistTo(k, T, d); const off = Math.abs(((sc.twistOf(k, T) - d) % 360 + 540) % 360 - 180); ok(off < 0.01, `a bond set to ${d} degrees stands at ${sc.twistOf(k, T).toFixed(1)}`); }
       const n = x => chem.indexOf(k.graph, x); const u = sub(at(k.p, n('a.C3')), at(k.p, n('a.C2'))); ok(u[2] < 0 && Math.hypot(u[0], u[1]) < 1e-6, 'aim does not look along the bond'); }
     for (const [why, spec2] of [['hide', { mols: { a: 'C' }, hide: ['dots'] }], ['tags', { mols: { a: 'C' }, tags: { b: 'x' } }]]) { let threw = false; try { site.openScene(spec2); } catch (e) { threw = true; } ok(threw, `a mistake in ${why} is let through`); } }
+  // Chairs: held as asked, flipped without breaking or swapping anything.
+  for (const [s, o, up] of [['ClC1CCCCC1', { axial: ['Cl1'] }, 'a.Cl1'], ['CC1CCCCC1', { equatorial: ['C1'] }, null], ['FC1(F)CCCCC1', { axial: ['F1'] }, 'a.F1'], ['C1CCOCC1', {}, null]]) {
+    const a = ring.chairOf(s, o); const is = ring.placesOf(a); const own = s.includes('O') ? 1 : 0;
+    ok(is.axial.length === 6 - own && is.equatorial.length === 6 - own, `${s}: a chair with ${is.axial.length} axial and ${is.equatorial.length} equatorial places`); if (up) ok(is.axial.includes(up), `${s}: ${up} was asked for axial and is not`); else if (o.equatorial) ok(is.equatorial.includes('a.C1'), `${s}: its group was asked for equatorial and is not`);
+    const from = site.openScene({ mols: { a } }); const to = sc.become(from, { a: ring.flipped(a) }); if (!ok(!to.error, `${s}: ${to.error}`)) continue;
+    const swap = [...is.axial].sort().join() === [...ring.placesOf(ring.flipped(a)).equatorial].sort().join(); ok(swap, `${s}: its axial places are not the equatorial ones after a flip`);
+    ok(from.graph.atoms.every((_, k) => { const n = chem.neighbours(from.graph, k); return n.length !== 4 || Math.sign(shape.volume(from.p, n)) === Math.sign(shape.volume(to.p, n)); }), `${s}: a flip swaps two groups on one carbon`);
+    for (const k of [0.25, 0.5, 0.75]) { const f = sc.between(from, to, k); const worst = Math.max(...from.graph.bonds.map(b => Math.abs(dist(f.p, b.a, b.b) / dist(from.p, b.a, b.b) - 1))); ok(worst < 0.16, `${s}: a bond changes length by ${(worst * 100).toFixed(0)}% on the way through a flip`); }
+  }
+  { let threw = false; try { ring.placesOf({ smiles: 'C1CCCCC1', folds: [['C1', 'C2', 'C3', 'C4', 0], ['C4', 'C5', 'C6', 'C1', 0]] }); } catch (e) { threw = true; } ok(threw, 'a ring that is not a chair is read as one'); const b = sc.buildScene({ mols: { a: ring.chairOf('CC1CCCCC1', { axial: ['C1'] }) } }); ok(Boolean(sc.become(b, { a: 'CCCCCCC' }).error), 'one molecule can become another by changing shape'); }
+  { // Two molecules laid face to face: where the group starts is where the product has it, and nothing says which.
+    const D = { smiles: 'C1=CCC=C1' }; const g = chem.parseSmiles(D.smiles); const ends = ['C1', 'C2', 'C4', 'C5'].map(x => chem.indexOf(g, x)); ok(ends.every(k => k >= 0), 'the diene has other names now');
+    const made = o => { const s = sc.buildScene({ mols: { d: D, p: 'C=CC#N' }, place: { p: { atom: 'p.C1', to: 'd.C2', with: ['p.C2', 'd.C4'], ...o } } }); const r = sc.react(s, [{ from: 'd.C1-d.C2', to: 'd.C1-d.C5' }, { from: 'd.C4-d.C5', to: 'p.C2', via: 'd.C4' }, { from: 'p.C1-p.C2', to: 'd.C2', via: 'p.C1' }]); if (!ok(!r.error, `face to face: ${r.error}`)) return null; const n = x => chem.indexOf(r.graph, x); return dist(r.p, n('p.C3'), n('d.C1')) + dist(r.p, n('p.C3'), n('d.C5')); };
+    const under = made({ under: 'p.C3' }); const clear = made({ clear: 'p.C3' }); ok(under < clear - 0.8, `a group folded in (${under?.toFixed(1)}) ends no nearer the new double bond than one pointing away (${clear?.toFixed(1)})`); }
+  { // The energy graph (12-hour hold): shares add to one, the cold and hot ends come out as the two hills and the two depths say.
+    const E = { hours: 12, paths: [{ id: 'fast', barrier: 86, product: -24 }, { id: 'low', barrier: 95, product: -34 }] }; const RT = t => 0.0083145 * (t + 273.15);
+    for (const t of [-60, -20, 20, 60, 120, 200]) { const m = endMix(E, t); ok(Math.abs(m.start + m.fast + m.low - 1) < 1e-9 && Math.min(m.start, m.fast, m.low) >= 0, `the shares at ${t} degrees do not add to one`); }
+    const cold = endMix(E, -20); ok(Math.abs(Math.log(cold.fast / cold.low) - 9 / RT(-20)) < 0.1, 'kept cold, the products are not in the ratio of their rates'); const hot = endMix(E, 200); ok(Math.abs(Math.log(hot.low / hot.fast) - 10 / RT(200)) < 0.05, 'kept hot, the products are not at equilibrium');
+    const k = crossings(86, -20) + crossings(95, -20); ok(Math.abs(cold.start - Math.exp(-k * 12 * 3600)) < 0.01, `kept cold, ${cold.start.toFixed(3)} is left, not ${Math.exp(-k * 12 * 3600).toFixed(3)}`); }
 }
 
 { // Two ways, two products: shares worked out here from the rates, not from the panel's own steps.
@@ -162,7 +184,7 @@ const eye3 = new Eye(); eye3.setGlass(...GLASS[0].slice(1)); const view3 = new V
 function builds(scene, name) {
   if (scene.drawing) return; eye3.home(); eye3.frame([scene]); eye3.yaw = 0.5; eye3.pitch = -0.4; view3.setScene(scene); view3.update(0); view3.scene.updateMatrixWorld(true); let off = 0;
   for (const s of scene.sites) { const v = new THREE.Vector3(...s.at).applyMatrix4(view3.root.matrixWorld).project(view3.camera); const q = eye3.project(s.at); off = Math.max(off, Math.hypot((v.x + 1) / 2 * eye3.W - q.x, (1 - v.y) / 2 * eye3.H - q.y)); }
-  ok(off < 1.5, `${name}: 3D On and 3D Off differ by ${off.toFixed(1)} px`); ok(scene.graph.atoms.every((_, k) => view3.balls[k].visible === !sc.unseen(scene, k)), `${name}: a hidden hydrogen is drawn, or a shown one is not`); ok(view3.lobes.filter(m => m.visible).length === (scene.lobes || []).length * 2, `${name}: its pi bonds are not all drawn`); if (scene.off?.has('map')) return; const n = chem.pieces(scene.graph).count; for (let k = 0; k < n; k++) { const c = view3.clouds[k]; ok(c.count > 200, `${name}: molecule ${k + 1} has no charge map`); ok(c.count < 23000 * 3, `${name}: the charge map of molecule ${k + 1} is cut off at its triangle limit`); const p = c.geometry.attributes.position.array; let far = 0; for (let i = 0; i < c.count * 3; i++) far = Math.max(far, Math.abs(p[i])); ok(far < 0.96, `${name}: the charge map of molecule ${k + 1} is cut by its box`); }
+  ok(off < 1.5, `${name}: 3D On and 3D Off differ by ${off.toFixed(1)} px`); ok(scene.graph.atoms.every((_, k) => view3.balls[k].visible === !sc.unseen(scene, k)), `${name}: a hidden hydrogen is drawn, or a shown one is not`); ok(view3.lobes.filter(m => m.visible).length === (scene.lobes || []).length * 2, `${name}: its pi bonds are not all drawn`); if (scene.off?.has('map')) return; const n = chem.pieces(scene.graph).count; for (let k = 0; k < n; k++) { const c = view3.clouds[k]; const N = c.geometry.attributes.position.count; ok(N > 200, `${name}: molecule ${k + 1} has no charge map`); ok(N < 59000 * 3, `${name}: the charge map of molecule ${k + 1} is cut off at its triangle limit`); ok((c.count ?? 1) === 1, `${name}: the charge map of molecule ${k + 1} has a "count", which the renderer takes for a number of copies to draw`); const p = c.geometry.attributes.position.array; let far = 0; for (let i = 0; i < N * 3; i++) far = Math.max(far, Math.abs(p[i])); ok(far < 0.96, `${name}: the charge map of molecule ${k + 1} is cut by its box`); }
 }
 
 /** Every string a stage prints. */

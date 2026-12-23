@@ -5,7 +5,8 @@
  * cause, the reward, a boss's Integrity, and what has been cleared. It pays no XP. `mountChamber(container, ctx, SITE)` is what a site's
  * `mount` returns; `ctx` comes from `screens/learn-quest.js`, or from any screen that wants one stage (`screens/demo.js`).
  *
- * A site's own kinds of answer register their grading with `addKind` (`grade.js`) and their controls with `addPanel` here.
+ * `energy: {...}` on a stage or a card stands the energy graph beside the molecule (`energy.js`). A site's own kinds of answer register their
+ * grading with `addKind` (`grade.js`) and their controls with `addPanel` here.
  */
 import { esc } from '../../ui/layout.js';
 import { renderMath, stripMath } from '../../ui/math.js';
@@ -123,7 +124,7 @@ export function mountChamber(container, ctx, SITE) {
     if (boss?.hud.root?.isConnected) { const k = boss.hud.root.getBoundingClientRect(); if (k.height > 1 && k.top < H * 0.4) t = Math.max(t, k.bottom - r.top); }
     const c = seen('[data-card]') || seen('[data-dock]'); if (c) { if (c.w > W * 0.55) b = Math.min(b, c.t); else if (c.b - c.t > H * 0.2) l = Math.max(l, c.r); }
     const p = seen('[data-panel]'); if (p) { if (p.w > W * 0.7) t = Math.max(t, p.b); else R = Math.min(R, p.l); }
-    if (R - l < 120) { l = 0; R = W; } if (b - t < 120) { t = Math.min(t, H * 0.2); b = Math.max(b, H * 0.6); }
+    if (R - l < 120) { l = 0; R = W; } if (b - t < (p ? 70 : 120)) { t = Math.min(t, H * 0.2); b = Math.max(b, H * 0.6); }
     return { W, H, box: { x: l + 10, y: t + 10, w: R - l - 20, h: b - t - 20 } };
   }
   /** On a narrow screen a panel fills the strip between the buttons and the card, whatever their heights are; the style sheet places it elsewhere. */
@@ -154,7 +155,7 @@ export function mountChamber(container, ctx, SITE) {
   function run(steps, opts, then) {
     if (!steps.length || !scene) { then?.(); return; }
     const [arrows, ...rest] = steps; const to = advance(scene, arrows); if (to.error) { console.error(`Chamber: ${to.error}`); then?.(); return; }
-    touch.locked = true; touch.arrows = arrows.map(a => ({ ...a })); touch.dirty = true;
+    touch.locked = true; touch.arrows = arrows.become ? [] : arrows.map(a => ({ ...a })); touch.dirty = true;
     play = { t: 0, seconds: calm() ? 0.05 : STEP_SECONDS, from: scene, to, end() { show(to, opts); touch.locked = true; soundscape.playBondSnap?.(); run(rest, opts, then); } };
   }
 
@@ -198,6 +199,7 @@ export function mountChamber(container, ctx, SITE) {
     const c = lead()[card]; const S = all[at]; const spec = hasScene(c) ? c : null; el('title').textContent = stripMath(S.title); el('text').innerHTML = rich(c.text); el('tip').textContent = ''; el('hints').innerHTML = '';
     eye.home(); if (spec) { frameFor(spec, c.play || []); show(openScene(spec), { cloud: c.cloud }); } else show(null);
     panel?.dispose?.(); panel = null; el('panel').innerHTML = ''; el('panel').classList.toggle('hidden', !c.panel); if (c.panel) { panel = PANELS.get(c.panel).factory(el('panel'), c, () => {}, glass); panel.lock(true); }
+    touch.sites = Array.isArray(c.mark) ? [...c.mark] : Object.keys(c.mark || {}); touch.names = Array.isArray(c.mark) ? null : c.mark || null;
     touch.locked = true; label(card < lead().length - 1 ? 'Next' : 'Start'); key('go').disabled = key('go2').disabled = false;
     el('tools').innerHTML = `${card > 0 ? '<button type="button" class="btn-secondary quest-btn-sm" data-do="lead-back">Back</button>' : ''}${c.play ? '<button type="button" class="btn-secondary quest-btn-sm" data-do="lead-play">Play again</button>' : ''}`;
     if (c.play) run(c.play, { cloud: c.cloud });
@@ -295,7 +297,7 @@ export function mountChamber(container, ctx, SITE) {
   container.addEventListener('keydown', onKey); off.push(() => { container.removeEventListener('click', onClick); container.removeEventListener('keydown', onKey); });
 
   const from = Math.max(0, Math.min(all.length - 1, ctx.initialStage || 0));
-  const ready = (flat3 ? Promise.resolve() : import('./view3d.js').then(({ View3D }) => { if (dead) return; view = new View3D(eye); view.onTick = tick; view.setScene(scene, { cloud: all[at].cloud !== false }); ctx.stage.setQuestScene(view); }));
+  const ready = (flat3 ? Promise.resolve() : import('./view3d.js').then(({ View3D }) => { if (dead) return; view = new View3D(eye, ctx.stage.renderer); view.onTick = tick; view.setScene(scene, { cloud: all[at].cloud !== false }); ctx.stage.setQuestScene(view); }));
   load(isBossAt(from) ? all.find(s => s.sectionIndex === all[from].sectionIndex).n : from);
   function isBossAt(n) { return Boolean(chart[all[n].sectionIndex]?.boss); }
   const loop = t => { if (dead) return; const dt = Math.min(0.05, clock ? (t - clock) / 1000 : 0.016); clock = t; if (!view) tick(dt); raf = requestAnimationFrame(loop); }; raf = requestAnimationFrame(loop);
