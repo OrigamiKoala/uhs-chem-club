@@ -86,7 +86,7 @@ export default {
       answer: { steps: [[{ from: 'r.C4-r.C5', to: 'h.O1h1', via: 'r.C5' }, { from: 'h.O1-h.O1h1', to: 'h.O1' }], [{ from: 'r.O3:lp', to: 'r.S1-r.O3' }, { from: 'r.C5-r.S1', to: 'r.C4-r.C5' }]] },
       misses: [
         { when: p => from(p, /r\.O3:lp/) && to(p, /h\.O1h/), msg: 'That oxygen can hold the proton, but this does not free the ring. The proton has to end up on a carbon.' },
-        { when: { step: 0, from: 'r.C2-r.C3' }, msg: 'That puts the proton on a carbon that keeps its hydrogen, or on the one that holds the chain. The sulfur is on another carbon.' },
+        { when: { step: 0, from: 'r.C2-r.C3' }, msg: 'Sulfur is not on that carbon, so a proton there cannot take its place.' },
         { when: { step: 1, from: 'r.C5-r.S1', to: 'r.S1' }, msg: 'Sulfur would keep the pair, and the ring would have a gap. The ring needs that pair back.' }
       ],
       hints: ['Look for the ring carbon that is joined to sulfur.', 'Compare this with a substitution in which a proton is what leaves.', 'The electrophile joins the same carbon that the old group leaves, and the old bond gives its pair to the ring.'],
@@ -122,7 +122,7 @@ export default {
         { when: { step: 1, to: 'x.C4' }, msg: 'That carbon holds the hydride now and has four bonds. The charge is on its neighbor.' }
       ],
       hints: ['Look at the carbon next to the one that holds chlorine.', 'Compare how many carbons surround the charge before and after the hydride moves.', 'The ring attacks whichever carbon carries the charge at the end of the first step.'],
-      reward: { text: 'The hydride moved with its pair, so the ring met a different carbon from the one that held chlorine. The chain on the product is branched.' },
+      reward: { text: 'The hydride moved with its pair, so the charge was no longer where chlorine had been. The ring is joined to the middle carbon of the chain.' },
       slips: [{ payload: { arrows: [{ from: 'x.C4-x.Cl1', to: 'x.Cl1' }] } }, { payload: { arrows: [{ from: 'x.C2-x.C1', to: 'x.C4' }, { from: 'x.C4-x.Cl1', to: 'x.Cl1' }] } }]
     },
     {

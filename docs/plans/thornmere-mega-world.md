@@ -10,10 +10,10 @@ a small boss at the end of each and the Carapace at the end of the world. Keep t
 | 0 | Archive the old Thornmere quests and the Erebus quest; build the chamber, the site list, stations, routes, saving and checks | Done 2026-12-21 |
 | 1 | The larger map and the ATV (`docs/prompts/thornmere-map-atv.md`): first `core`, with the Channels finished as the example; the owner drives it; then the other five regions, one session each | `core` built 2026-12-22, waiting for the owner's drive (`thornmere-map.md`) |
 | 2 | Site 1, The Basics (`docs/prompts/thornmere-site.md`, `{site}` = `s1-basics`). The owner plays it before any other site starts | Built 2026-12-22, with the tar works round its rooms; waiting for the owner to play it. Stage by stage: `thornmere-s1-basics.md` |
-| 3 | Sites 2 to 7, one fresh session each, in order | Not started |
+| 3 | Sites 2 to 7, one fresh session each, in order | Site 5, Rings, built 2026-12-23 ahead of its turn; not yet played by a person. Sites 2 to 4 are in other checkouts and have to be joined to it: `thornmere-s5-rings.md`, "To reconcile" |
 | 4 | The finale: the Carapace, and a body in the chamber for each small boss | Not started |
 
-Site 1 is live, so the star map opens Thornmere. Sites 2 to 7 join it as they are built.
+Sites 1 and 5 are live, so the star map opens Thornmere. The others join them as they are built.
 
 ## 1. What the owner decided
 

@@ -68,7 +68,7 @@ a.learn-station-key:focus-visible { outline: 1px solid var(--accent-amber); outl
 @media (max-width: 760px) { .learn-station-key { min-height: 40px; } }
 
 /* The energy graph (energy-panel.js): no taller than it needs, in the lower corner. */
-@media (min-width: 761px) { .ch-panel:has(.ch-energy) { top: auto; width: min(38vw, 440px); } }
+@media (min-width: 761px) { .ch-panel:has(.ch-energy) { top: auto; width: clamp(300px, 30vw, 440px); } }
 .ch-energy { padding: 0.8rem 1rem; display: grid; gap: 0.6rem; font-size: var(--fs-label); color: var(--text-primary); }
 .ch-energy svg { display: block; width: 100%; height: auto; }
 .ch-energy text { fill: var(--text-primary); font: 600 12px Quantico, "JetBrains Mono", monospace; }

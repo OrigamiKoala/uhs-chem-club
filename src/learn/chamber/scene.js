@@ -320,7 +320,7 @@ export function buildDrawing({ mols, shared = [], stack = false, tags = null }) 
   const atoms = []; const bonds = []; const pos = []; const wedges = []; let left = 0; const names = Object.keys(mols);
   const graph = mergeGraphs(Object.fromEntries(names.map(n => [n, molecule(mols[n]).g])));
   const each = names.map(name => {
-    const m = molecule(mols[name]); const F = { ...flat(m.g) }; const t = (mols[name].tilt || 0) * Math.PI / 180;
+    const m = molecule(mols[name]); const F = { ...flat(m.g) }; F.p = cornered(m.g, F); const t = (mols[name].tilt || 0) * Math.PI / 180;
     if (t) F.p = F.p.map((v, i) => (i % 3 === 0 ? v * Math.cos(t) - F.p[i + 1] * Math.sin(t) : i % 3 === 1 ? F.p[i - 1] * Math.sin(t) + v * Math.cos(t) : v));
     const xs = F.at.map((_, i) => F.p[i * 3]); const ys = F.at.map((_, i) => F.p[i * 3 + 1]); return { m, F, x: [Math.min(...xs), Math.max(...xs)], y: [Math.min(...ys), Math.max(...ys)] };
   });
@@ -335,6 +335,22 @@ export function buildDrawing({ mols, shared = [], stack = false, tags = null }) 
   const mid = [0, 1].map(d => { const v = pos.map(q => q[d]); return (Math.min(...v) + Math.max(...v)) / 2; });
   const place = new Map(atoms.map((n, i) => [n, [pos[i][0] - mid[0], pos[i][1] - mid[1], 0]]));
   return buildDrawing.from(graph, place, bonds, wedges, shared);
+}
+/**
+ * A bridge of one carbon settles exactly between its two neighbors, where a corner cannot be seen and the line reads as one bond. Any atom that
+ * is not straight in the molecule is moved off such a line, to the emptier side.
+ */
+function cornered(g, F) {
+  const p = Float64Array.from(F.p); const at = i => [p[i * 3], p[i * 3 + 1]];
+  F.at.forEach((n, i) => {
+    const mine = F.graph.bonds.filter(b => b.a === i || b.b === i); if (mine.length !== 2 || mine.some(b => b.order === 3) || mine.every(b => b.order === 2)) return;
+    const [a, b] = mine.map(k => at(k.a === i ? k.b : k.a)); const c = at(i); const u = [a[0] - c[0], a[1] - c[1]]; const v = [b[0] - c[0], b[1] - c[1]];
+    if ((u[0] * v[0] + u[1] * v[1]) / (Math.hypot(...u) * Math.hypot(...v)) > -0.94) return;
+    const L = Math.hypot(b[0] - a[0], b[1] - a[1]); const side = [-(b[1] - a[1]) / L, (b[0] - a[0]) / L];
+    const room = s => Math.min(...F.at.map((_, j) => (j === i ? Infinity : Math.hypot(at(j)[0] - c[0] - side[0] * s * 0.55, at(j)[1] - c[1] - side[1] * s * 0.55)))); const s = room(1) >= room(-1) ? 0.55 : -0.55;
+    p[i * 3] += side[0] * s; p[i * 3 + 1] += side[1] * s;
+  });
+  return p;
 }
 /** A drawing from its parts: what `advance` uses to redraw one after its electrons have moved. */
 buildDrawing.from = (graph, place, bonds, wedges, shared) => {

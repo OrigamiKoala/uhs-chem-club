@@ -305,6 +305,310 @@
           "explanation": "Protons collect in the weaker acid, the one with the higher pKa. That is the acid with 4.8, where the proton is on oxygen."
         }
       ]
+    },
+    "s5-rings": {
+      "problems": [
+        {
+          "id": "s5-rings#b1",
+          "quest": "s5-rings",
+          "question": "Which of these rings is opened most easily by a nucleophile that attacks a carbon beside the oxygen?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$\\smiles{C1CCOCC1}$"
+            },
+            {
+              "id": "b",
+              "label": "$\\smiles{C1CCCO1}$"
+            },
+            {
+              "id": "c",
+              "label": "$\\smiles{C1CO1}$"
+            },
+            {
+              "id": "d",
+              "label": "$\\smiles{C1CCCOCC1}$"
+            }
+          ],
+          "answer": "c",
+          "explanation": "A ring of three has its bonds held near $60^\\circ$, far below $109.5^\\circ$. Opening it releases that strain. The larger rings have little to release."
+        },
+        {
+          "id": "s5-rings#b2",
+          "quest": "s5-rings",
+          "question": "In the lowest-energy chair of this molecule, how many of the two $\\ce{CH3}$ groups are axial? $\\smiles{C[C@@H]1CCCC[C@H]1C}$",
+          "options": [
+            {
+              "id": "a",
+              "label": "None"
+            },
+            {
+              "id": "b",
+              "label": "One"
+            },
+            {
+              "id": "c",
+              "label": "Two"
+            },
+            {
+              "id": "d",
+              "label": "Two in one chair, one in the other"
+            }
+          ],
+          "answer": "a",
+          "explanation": "The two groups are on opposite sides of neighboring carbons. In one chair both are axial, and in the other both are equatorial, where they are crowded less."
+        },
+        {
+          "id": "s5-rings#b3",
+          "quest": "s5-rings",
+          "question": "How many pi electrons are spread round the ring in this molecule? $\\smiles{CN1C=CC=C1}$",
+          "options": [
+            {
+              "id": "a",
+              "label": "4"
+            },
+            {
+              "id": "b",
+              "label": "5"
+            },
+            {
+              "id": "c",
+              "label": "8"
+            },
+            {
+              "id": "d",
+              "label": "6"
+            }
+          ],
+          "answer": "d",
+          "explanation": "Two double bonds hold four. Nitrogen has only single bonds, so its lone pair lies above and below the ring and adds two."
+        },
+        {
+          "id": "s5-rings#b4",
+          "quest": "s5-rings",
+          "question": "Which of these molecules gives up a proton most easily?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$\\smiles{C1CCCC1}$"
+            },
+            {
+              "id": "b",
+              "label": "$\\smiles{C1=CCC=C1}$"
+            },
+            {
+              "id": "c",
+              "label": "$\\smiles{C1=CCC=CC1}$"
+            },
+            {
+              "id": "d",
+              "label": "$\\smiles{C1=CC=CCC=C1}$"
+            }
+          ],
+          "answer": "b",
+          "explanation": "Without the proton, the ring of five holds six pi electrons on five carbons and is aromatic. The ring of seven would hold eight."
+        },
+        {
+          "id": "s5-rings#b5",
+          "quest": "s5-rings",
+          "question": "An electrophile has just joined a benzene ring. What happens next in a substitution?",
+          "options": [
+            {
+              "id": "a",
+              "label": "The electrophile leaves again with a hydrogen"
+            },
+            {
+              "id": "b",
+              "label": "A nucleophile joins the carbon beside it"
+            },
+            {
+              "id": "c",
+              "label": "A base takes the proton from the carbon that was attacked"
+            },
+            {
+              "id": "d",
+              "label": "A hydride moves to the positive carbon"
+            }
+          ],
+          "answer": "c",
+          "explanation": "The pair of that bond to hydrogen goes back into the ring. The ring has six shared pi electrons again, so it is aromatic."
+        },
+        {
+          "id": "s5-rings#b6",
+          "quest": "s5-rings",
+          "question": "Benzene reacts once with $\\smiles{CCCCl}$ and $\\ce{AlCl3}$. Which product forms most?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$\\smiles{CC(C)C1=CC=CC=C1}$"
+            },
+            {
+              "id": "b",
+              "label": "$\\smiles{CCCC1=CC=CC=C1}$"
+            },
+            {
+              "id": "c",
+              "label": "$\\smiles{ClCCCC1=CC=CC=C1}$"
+            },
+            {
+              "id": "d",
+              "label": "$\\smiles{CCC(=O)C1=CC=CC=C1}$"
+            }
+          ],
+          "answer": "a",
+          "explanation": "As chlorine leaves, a hydride moves and the charge ends on the middle carbon, which has two carbons round it. The ring joins there."
+        },
+        {
+          "id": "s5-rings#b7",
+          "quest": "s5-rings",
+          "question": "Each of these rings meets the same electrophile. Which one reacts fastest?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$\\smiles{ClC1=CC=CC=C1}$"
+            },
+            {
+              "id": "b",
+              "label": "$\\smiles{C1=CC=CC=C1}$"
+            },
+            {
+              "id": "c",
+              "label": "$\\smiles{CC(=O)C1=CC=CC=C1}$"
+            },
+            {
+              "id": "d",
+              "label": "$\\smiles{COC1=CC=CC=C1}$"
+            }
+          ],
+          "answer": "d",
+          "explanation": "The oxygen beside the ring shares a lone pair with it. Chlorine and the carbonyl both draw electrons out of their rings."
+        },
+        {
+          "id": "s5-rings#b8",
+          "quest": "s5-rings",
+          "question": "An electrophile attacks this ring once. Where does the new group mostly go? $\\smiles{O=CC1=CC=CC=C1}$",
+          "options": [
+            {
+              "id": "a",
+              "label": "Ortho"
+            },
+            {
+              "id": "b",
+              "label": "Meta"
+            },
+            {
+              "id": "c",
+              "label": "Para"
+            },
+            {
+              "id": "d",
+              "label": "Ortho and para equally"
+            }
+          ],
+          "answer": "b",
+          "explanation": "The carbonyl carbon is electron-poor. After attack at ortho or para the charge can sit right beside it, and after attack at meta it cannot."
+        },
+        {
+          "id": "s5-rings#b9",
+          "quest": "s5-rings",
+          "question": "In acid, the $\\ce{OH}$ at one end of this molecule attacks the carbonyl carbon at the other. How many atoms are in the ring it makes? $\\smiles{OCCCCC(=O)O}$",
+          "options": [
+            {
+              "id": "a",
+              "label": "4"
+            },
+            {
+              "id": "b",
+              "label": "5"
+            },
+            {
+              "id": "c",
+              "label": "6"
+            },
+            {
+              "id": "d",
+              "label": "7"
+            }
+          ],
+          "answer": "c",
+          "explanation": "Count the oxygen that attacks and the five carbons up to and including the carbonyl carbon. A ring of six has little strain."
+        },
+        {
+          "id": "s5-rings#b10",
+          "quest": "s5-rings",
+          "question": "A base closes this molecule into a ring by an aldol reaction. How many atoms are in the ring that forms? $\\smiles{CC(=O)CCC(C)=O}$",
+          "options": [
+            {
+              "id": "a",
+              "label": "3"
+            },
+            {
+              "id": "b",
+              "label": "4"
+            },
+            {
+              "id": "c",
+              "label": "6"
+            },
+            {
+              "id": "d",
+              "label": "5"
+            }
+          ],
+          "answer": "d",
+          "explanation": "An enolate at an end carbon attacks the far carbonyl, and five carbons close. An enolate at a middle carbon would close a ring of three."
+        },
+        {
+          "id": "s5-rings#b11",
+          "quest": "s5-rings",
+          "question": "Which product forms from $\\smiles{C=CC=C}$ and $\\smiles{C=CC#N}$?",
+          "options": [
+            {
+              "id": "a",
+              "label": "$\\smiles{N#CC1CCC=CC1}$"
+            },
+            {
+              "id": "b",
+              "label": "$\\smiles{N#CC1CCCC=C1}$"
+            },
+            {
+              "id": "c",
+              "label": "$\\smiles{N#CC1=CCCCC1}$"
+            },
+            {
+              "id": "d",
+              "label": "$\\smiles{N#CC1=CC=CC=C1}$"
+            }
+          ],
+          "answer": "a",
+          "explanation": "The new double bond is in the middle of what was the diene. The two carbons of the dienophile end up across the ring from it."
+        },
+        {
+          "id": "s5-rings#b12",
+          "quest": "s5-rings",
+          "question": "Two products form from one mixture. It is held so hot that both of them can turn back into the start. Which one collects?",
+          "options": [
+            {
+              "id": "a",
+              "label": "The one that forms fastest"
+            },
+            {
+              "id": "b",
+              "label": "The one with the lower energy"
+            },
+            {
+              "id": "c",
+              "label": "Equal amounts of each"
+            },
+            {
+              "id": "d",
+              "label": "Neither, because both come apart"
+            }
+          ],
+          "answer": "b",
+          "explanation": "When both can go back, molecules keep crossing the hills in both directions. After a long time most are where the energy is lowest."
+        }
+      ]
     }
   }
 }
