@@ -17,14 +17,13 @@ import * as THREE from 'three';
 import { ROOM, TAR_LEVEL, hostToWorld } from '../site-plan.js';
 import { landHeight, groundHeight, trackAt, regionOf, REGION_HOSTS, TRACK_CLEAR } from '../map-plan.js';
 import { STATIONS, BRIDGES, HOUSE, TREES, onBridge, poolAway, rimAt } from './pools-plan.js';
-import { kitFor, start, finish, ring, jag } from '../stations.js';
+import { kitFor, finish, ring, jag } from '../stations.js';
 import { shapes, buildLampPost } from '../plant.js';
 import { barrel } from '../trackside.js';
-import { plankGeometry } from '../grain.js';
 import { stumpWall } from '../trunk.js';
 import { rng } from '../../ember/kit.js';
 import { mergeStatic } from '../../materials/pbr-kit.js';
-import { mesh, log, wall, fanRoof, segD, bentBoard, bentBeam, mirrored, ropeGeometry } from './parts.js';
+import { mesh, log, wall, fanRoof, segD, bentBoard, bentBeam, mirrored, ropeGeometry, board, boards, begin } from './parts.js';
 
 const { cyl, box, tree, limb } = shapes;
 const R0 = regionOf('s4-stereo');
@@ -33,20 +32,6 @@ const land = (u, v) => landHeight(R0.x + u, R0.z + v);
 const feet = (u, v) => groundHeight(R0.x + u, R0.z + v);
 const lerp = (a, b, k) => a + (b - a) * k;
 const smooth = (a, b, t) => { const x = Math.max(0, Math.min(1, (t - a) / (b - a))); return x * x * (3 - 2 * x); };
-
-/** A sawn board, worn and a little bent, as each real one is. */
-const board = (k, g, size, mat, at, seed, rot = null, warp = 0.6) => k.add(g, plankGeometry(size, { seed, warp, seg: warp > 0.4 ? 2 : 1 }), mat, at, rot);
-/** Upright boards from (x0, z0) to (x1, z1), from `foot` up to `top(t)`; `skip(t, x, z)` leaves one out. */
-function* boards(k, g, [x0, z0], [x1, z1], top, { foot = () => -0.35, wide = 0.42, skip = null, seed = 1 } = {}) {
-  const { M } = g.userData, L = Math.hypot(x1 - x0, z1 - z0), n = Math.max(1, Math.round(L / wide)), yaw = Math.atan2(-(z1 - z0), x1 - x0);
-  for (let i = 0; i < n; i++) {
-    const t = (i + 0.5) / n, x = lerp(x0, x1, t), z = lerp(z0, z1, t); if (skip?.(t, x, z)) continue;
-    const y0 = foot(t, x, z), y1 = top(t, x, z) - jag(i + seed * 7, 3) * 0.08; if (y1 - y0 < 0.2) continue;
-    const m = board(k, g, [L / n - 0.015 - jag(i, 6) * 0.03, y1 - y0, 0.07], jag(i + seed, 2) < 0.5 ? M.timber : M.timberDark, [x, (y0 + y1) / 2, z], seed * 31 + i, null, 0.35);
-    m.rotation.set(0, yaw, (jag(i + seed, 9) - 0.5) * 0.012);
-    if (i % 16 === 15) yield;
-  }
-}
 
 /* ------------------------------------------------------------------ the panes */
 
@@ -77,8 +62,6 @@ function paneFrame(k, g, M, w, h) {
 }
 
 /* ------------------------------------------------------------------ the rooms */
-
-const begin = (w, site) => { const h = start(w, site.id, site.structure); h.g.userData.M = h.M; return h; };
 
 /** The barge's shape: how wide and how high it stands `t` of the way from its bow, and its section by the length along it. */
 const HULL = (() => {
@@ -321,12 +304,14 @@ const ROOMS = {
       for (const s of [-1, 1]) k.box(q, [0.42, 1.5, 1.1], M.brickwork, [s * 0.62, 0.55, 0]); k.box(q, [1.7, 0.4, 1.1], M.brickwork, [0, 1.5, 0]); k.box(q, [0.86, 0.9, 0.2], i % 3 ? M.ember : M.pitch, [0, 0.4, -0.25], null, false);
       for (let b = 0; b < 4; b++) k.box(q, [0.05, 0.95, 0.05], M.rusted, [-0.3 + b * 0.2, 0.62, 0.3], null, false);
       h.colliders.push({ lx: Math.sin(a) * 9.9, lz: CZ + Math.cos(a) * 9.9, r: 0.95 });
+      if (i === 1) yield;
     }
     yield;
     // Inside: the damper under the chimney; on the left the slow side, panes laid down under sand; on the right the quick side, a hearth.
     k.cyl(g, [2.75, 2.75, 0.12, 28], M.darkSteel, [0, 12.6, CZ]); k.strut(g, [0, 5.2, CZ - 1.5], [0, 12.5, CZ - 1.5], 0.03, M.darkSteel, 6);
     for (let i = 0; i < 4; i++) { k.box(g, [1.7, 0.1, 4.2], M.concrete, [-6.62, 0.35 + i * 0.52, CZ + 0.2]); if (i < 3) for (const z of [-1.9, 0, 1.9]) k.box(g, [1.3, 0.42, 0.22], M.brickwork, [-6.62, 0.61 + i * 0.52, CZ + 0.2 + z]); for (const z of [-1, 1]) k.box(g, [1.3, 0.035, 1.6], M.pane, [-6.62, 0.43 + i * 0.52, CZ + 0.2 + z]); }
     for (const z of [-1.7, 0, 1.7]) k.box(g, [1.3, 0.3, 0.3], M.brickwork, [-6.62, 0.13, CZ + 0.2 + z]);
+    yield;
     k.box(g, [1.8, 1.0, 3.4], M.brickwork, [6.62, 0.45, CZ + 0.2]); k.box(g, [1.35, 0.16, 2.8], M.ember, [6.62, 0.98, CZ + 0.2], null, false);
     for (const s of [-1, 1]) k.box(g, [1.8, 0.5, 0.3], M.brickwork, [6.62, 1.2, CZ + 0.2 + s * 1.55]); for (let i = 0; i < 9; i++) k.box(g, [1.7, 0.05, 0.05], M.rusted, [6.62, 1.38, CZ - 1.1 + i * 0.32], null, false);
     h.colliders.push({ lx: -6.5, lz: CZ + 0.2, hw: 0.95, hd: 2.2 }, { lx: 6.55, lz: CZ + 0.2, hw: 0.95, hd: 1.8 });
@@ -354,6 +339,7 @@ const ROOMS = {
     // Walls: boards to the waist, a band open to the pools all round, boards again under the eaves. Behind the bench they are whole.
     h.colliders.push(...ring(N, R, 1, () => {}));
     for (let i = 0; i < N; i++) {
+      if (i % 3 === 2) yield;
       const a = Math.PI + i / N * Math.PI * 2, ca = Math.cos(a), sa = Math.sin(a), door = i === N / 2, whole = i === 0 || i === 1 || i === N - 1;
       const P = o => [sa * R + ca * o, CZ + ca * R - sa * o], b = a + Math.PI / N, c = R / Math.cos(Math.PI / N);
       k.box(g, [0.3, 5.5, 0.3], M.timberDark, [Math.sin(b) * c, 2.7, CZ + Math.cos(b) * c], [0, b, 0]);

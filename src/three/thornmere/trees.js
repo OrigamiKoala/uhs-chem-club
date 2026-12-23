@@ -18,6 +18,7 @@ import { noise127 } from '../gpu/tsl-lib.js';
 import { loadImageTexture } from '../materials/image-texture.js';
 import { THORNMERE_SUN } from './atmosphere.js';
 import { listed, close } from './cull.js';
+import { growSnag, SNAGS } from './burnt.js';
 
 const UP = new THREE.Vector3(0, 1, 0);
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -169,8 +170,13 @@ const KINDS = {
   oldA: { seed: 11, h: 34, rb: 1.25 }, oldB: { seed: 29, h: 29, rb: 1.0, moss: 0.75 }, oldC: { seed: 53, h: 38, rb: 1.5, moss: 0.35 },
   deadA: { seed: 71, h: 27, rb: 0.85, alive: false, moss: 0.35 }, deadB: { seed: 97, h: 32, rb: 1.0, alive: false, moss: 0.2 },
   // The giant beyond the gate: one tree, five times the rest.
-  giant: { seed: 131, h: 150, rb: 9.5, boughs: 40, subs: 9, spots: 4, card: 7.5, seg: 40, steps: 30, moss: 0.6 }
+  giant: { seed: 131, h: 150, rb: 9.5, boughs: 40, subs: 9, spots: 4, card: 7.5, seg: 40, steps: 30, moss: 0.6 },
+  // Struck by lightning and burned: bare wood and char, no twig and no moss (burnt.js).
+  ...Object.fromEntries(Object.entries(SNAGS).map(([k, v]) => [k, { ...v, burnt: true }]))
 };
+/** From far off one bare trunk is as good as another of its sort: these are drawn there as the kind named, stretched to size. */
+const FAR_AS = { snagB: 'snagA', deadB: 'deadA' };
+const FAR_SNAG = { seg: 7, steps: 7, sides: 3, spans: 2, subs: 0 };
 export const LIVING = ['oldA', 'oldB', 'oldC'], DEAD = ['deadA', 'deadB'];
 
 const LEAVES = { leaf: 'spray', limbs: 'limbs', beard: 'beard' };
@@ -189,11 +195,11 @@ export function loadLeaves() {
 const CASTS = 85, FULL = 105;
 
 export class Forest {
-  /** `mats`: { wood } (the bark, vertex coloured); `own` keeps what is made for disposal; `cast` whether near ones throw shadows. */
-  constructor({ wood, woodFar = wood, own = x => x, cast = false, aniso = 4, onTexture = null, full = FULL }) {
+  /** `mats`: { wood } (the bark, vertex coloured), `burnt` the wood of the struck ones; `own` keeps what is made for disposal; `cast` whether near ones throw shadows. */
+  constructor({ wood, woodFar = wood, burnt = wood, own = x => x, cast = false, aniso = 4, onTexture = null, full = FULL }) {
     this.full = full;
     this.own = own; this.cast = cast; this.grown = new Map(); this.trees = new Map(); this.stands = []; this.lists = null;
-    this.mats = { wood, woodFar, leaf: own(leafMaterial()), limbs: own(leafMaterial({ through: 0, rough: 0.9, tone: 0xb9ada0 })), beard: own(leafMaterial({ through: 0.16, tone: 0xe9ecdc, rough: 0.95 })) };
+    this.mats = { wood, woodFar, burnt, leaf: own(leafMaterial()), limbs: own(leafMaterial({ through: 0, rough: 0.9, tone: 0xb9ada0 })), beard: own(leafMaterial({ through: 0.16, tone: 0xe9ecdc, rough: 0.95 })) };
     this.waiting = { leaf: [], limbs: [], beard: [] };
     if (typeof document === 'undefined') return;
     const hang = () => {
@@ -213,7 +219,7 @@ export class Forest {
   tree(kind, far) {
     const key = `${kind}:${far}`;
     if (!this.grown.has(key)) {
-      const k = KINDS[kind], t = growTree({ ...(far ? FAR : NEAR), ...k, ...(far ? { card: k.h * 0.15 } : {}) });
+      const k = KINDS[kind], t = k.burnt ? growSnag({ ...k, ...(far ? FAR_SNAG : {}) }) : growTree({ ...(far ? FAR : NEAR), ...k, ...(far ? { card: k.h * 0.15, ...(k.alive === false ? { boughs: 9 } : {}) } : {}) });
       for (const g of [t.wood, t.leaf, t.beard]) if (g) this.own(g);
       this.grown.set(key, t);
     }
@@ -243,11 +249,12 @@ export class Forest {
       // A stand's group may itself be placed somewhere (an outline stands at its region): its trees are put into the world's frame once.
       for (const t of trees) { t.g.updateWorldMatrix(true, false); const M = new THREE.Matrix4().multiplyMatrices(t.g.matrixWorld, new THREE.Matrix4().fromArray(t.m)), c = V(t.x, t.y, t.z).applyMatrix4(t.g.matrixWorld); t.m = M.toArray(); t.x = c.x; t.y = c.y; t.z = c.z; }
       const lods = [false, true].map(far => {
+        if (far && this.trees.has(FAR_AS[kind])) return [];
         if (far ? kind === 'giant' : this.full <= 0 && kind !== 'giant') return [];
         const t = this.tree(kind, far), parts = [];
-        for (const [geo, mat, part] of [[t.wood, far ? this.mats.woodFar : this.mats.wood, null], [t.leaf, t.alive ? this.mats.leaf : this.mats.limbs, t.alive ? 'leaf' : 'limbs'], [t.beard, this.mats.beard, 'beard']]) {
+        for (const [geo, mat, part] of [[t.wood, KINDS[kind].burnt ? this.mats.burnt : far ? this.mats.woodFar : this.mats.wood, null], [t.leaf, t.alive ? this.mats.leaf : this.mats.limbs, t.alive ? 'leaf' : 'limbs'], [t.beard, this.mats.beard, 'beard']]) {
           if (!geo) continue;
-          const mesh = listed(new THREE.InstancedMesh(geo, mat, trees.length));
+          const mesh = listed(new THREE.InstancedMesh(geo, mat, far ? trees.length + Object.keys(FAR_AS).filter(k => FAR_AS[k] === kind).reduce((n, k) => n + (this.trees.get(k)?.length || 0), 0) : trees.length));
           mesh.name = `${kind}-${part || 'wood'}${far ? '-far' : ''}`; mesh.castShadow = this.cast && !far; mesh.receiveShadow = false;
           Object.assign(mesh.userData, { phys: 'ambient', noMerge: true, noWeather: true, noBake: true, part });
           // Leaves last: a picture with holes in it hides nothing until it has been worked out, so what is solid goes first.
@@ -257,6 +264,12 @@ export class Forest {
         return parts;
       });
       this.lists.push({ kind, trees, lods });
+    }
+    // One that borrows its far shape: its own list of places for it, and the count kept with the shape's.
+    for (const L of this.lists) {
+      const as = this.lists.find(q => q.kind === FAR_AS[L.kind]); if (!as) continue;
+      const a = KINDS[L.kind], b = KINDS[as.kind], fit = new THREE.Matrix4().makeScale(a.rb / b.rb, a.h / b.h, a.rb / b.rb);
+      as.guests = [...(as.guests || []), L]; for (const t of L.trees) t.far = new THREE.Matrix4().fromArray(t.m).multiply(fit).toArray();
     }
     // Until a frame is drawn (and for whatever only reads the scene) every tree stands there, the light way.
     this.update({ at: new THREE.Vector3(1e5, 0, 0), sees: () => true });
@@ -268,8 +281,10 @@ export class Forest {
     if (!this.lists) return;
     const { x, z } = sight.at;
     const up = new Map(); for (const g of this.stands) { let on = true; for (let k = g; k; k = k.parent) if (!k.visible) on = false; up.set(g, on); }
-    for (const { trees, lods, kind } of this.lists) {
-      const n = [0, 0];
+    const guest = new Map();
+    // Those with guests last: by then it is known which of the guests stand far off.
+    for (const L of [...this.lists].sort((a, b) => Boolean(a.guests) - Boolean(b.guests))) {
+      const { trees, lods, kind } = L, n = [0, 0], away = [];
       // Nearest first: what a near crown covers of a far one then costs nothing.
       for (const t of trees) t.d = Math.hypot(t.x - x, t.z - z);
       trees.sort((a, b) => a.d - b.d);
@@ -277,9 +292,12 @@ export class Forest {
         if (!up.get(t.g)) continue;
         const d = t.d, far = kind !== 'giant' && d > this.full ? 1 : 0;
         if (d > (this.cast ? CASTS : 0) && !sight.sees(t.x, t.y, t.z, t.r)) continue;
+        if (far && t.far) { away.push(t.far); continue; }
         for (const mesh of lods[far]) mesh.instanceMatrix.array.set(t.m, n[far] * 16);
         n[far]++;
       }
+      if (away.length) guest.set(L, away);
+      for (const G of L.guests || []) for (const m of guest.get(G) || []) { for (const mesh of lods[1]) mesh.instanceMatrix.array.set(m, n[1] * 16); n[1]++; }
       lods.forEach((parts, l) => { for (const mesh of parts) close(mesh, mesh.userData.part && !this.mats[mesh.userData.part].map ? 0 : n[l]); });
     }
   }

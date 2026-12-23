@@ -15,8 +15,7 @@ paper in a photograph: the paper, its light and the ink are real, and the graph 
 - [x] Looked at in headless stills: 1440 × 900, 390 × 844, 844 × 390, 667 × 375 at 3D Off, and the first stages at 3D On
 - [x] Live, layout, pixel map, docs, checks
 
-No person has played the site yet. The region, the High Snags, is a separate brief (`docs/prompts/thornmere-map-atv.md`) and is not built; the stations are
-reached from the world's quest list.
+No person has played the site yet. Its region, the High Snags, was built after it (`docs/plans/thornmere-map.md`); the six stations stand in its rooms.
 
 ## What the chamber gained
 

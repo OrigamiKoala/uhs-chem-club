@@ -5,7 +5,7 @@
  * They are the same trees, pitch and timber as everywhere else in Thornmere, placed so that each place can be told from its shape alone:
  *   channels  timber sluice frame over banked pitch, roofs          grove  whole trees, close together, their crowns joining
  *   pools     trunks leaning in pairs over flat tar                 rings  broken walls of root, one inside another
- *   snags     bare trunks on the highest ground, wires between      mire   fallen trunks heaped, shelved with fungus and hung with moss
+ *   snags     burned trunks on the highest ground, wires between     mire   fallen trunks heaped, shelved with fungus and hung with moss
  *   swamp     the middle's own rooms, for when the player is out in a region
  * Everything is told apart from the inside of the gate (some 20 m off at the nearest) to the far side of the map.
  */
@@ -18,10 +18,13 @@ import { TOWERS } from './works/lake.js';
 import { mergeStatic } from '../materials/pbr-kit.js';
 import { shapes } from './plant.js';
 import { rootGeometry } from './trunk.js';
-import { LIVING, DEAD } from './trees.js';
+import { ropeGeometry } from './regions/parts.js';
+import { LIVING } from './trees.js';
+import { SNAGS } from './burnt.js';
+import { TREES as SNAG_TREES, WIRES } from './regions/snags-plan.js';
 import { rng, part } from '../ember/kit.js';
 
-const { cyl, box, tree, limb, between } = shapes;
+const { cyl, box, tree, limb } = shapes;
 const no = false;
 
 const BODIES = {
@@ -68,20 +71,28 @@ const BODIES = {
       g.add(part(ctx, rootGeometry([[x * (R - 0.6), k, z * (R - 0.6)], [x * (R + bow * 0.7), k * 0.62, z * (R + bow * 0.7)], [x * (R + bow), k * 0.2, z * (R + bow)], [x * (R + 1.2 + bow), TAR_LEVEL - 0.6, z * (R + 1.2 + bow)]], 0.75, 1.35, { seed: i * 7 + R, seg: 6, steps: 5 }), i % 2 ? M.rootV : M.barkDarkV));
     }
   },
-  snags(ctx, g, r) {
-    const { M } = ctx, tops = [], trees = [];
-    // The hill: the region's ground is not finished, so its rise stands here as a heap of old flows.
-    const hill = new THREE.CylinderGeometry(7, 46, 12, 40, 7), p = hill.attributes.position, uv = hill.attributes.uv;
-    for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), a = Math.atan2(z, x), k = 1 + 0.12 * Math.sin(a * 3 + 1) + 0.07 * Math.sin(a * 8 + y); p.setXYZ(i, x * k, y + 0.5 * Math.sin(a * 5 + y * 1.7), z * k); uv.setXY(i, a * 4, y / 3); }
-    hill.computeVertexNormals();
-    g.add(part(ctx, hill, M.pitchRock, 0, TAR_LEVEL + 5.4, 0));
-    for (let i = 0; i < 15; i++) {
-      const a = i * 2.399, d = 4 + 9.4 * Math.sqrt(i), x = Math.cos(a) * d, z = Math.sin(a) * d, h = 24 + r() * 14, y = Math.max(TAR_LEVEL - 1, 11 - d * 0.31);
-      trees.push({ kind: DEAD[i % 2], x, y: y - 1, z, s: h / 30, turn: r() * 6.28 });
-      tops.push([x, y + h * 0.72, z]);
+  snags(ctx, g, r, at) {
+    // Its hill is real ground and its burned trunks stand always (`TREES` of its plan); from outside, the roofs by their shapes and the wires.
+    const { M } = ctx, B = M.barkDark, rooms = {};
+    for (const h of Object.values(REGION_HOSTS)) {
+      if (h.region !== 's6-spectra') continue;
+      const [cx, cz] = h.centre, y = Math.max(h.top, landHeight(cx, cz)), x = cx - at.x, z = cz - at.z;
+      rooms[h.id] = [x, y, z];
+      if (h.structure === 'blasted-bole') cyl(ctx, g, 8.6, 9.8, 6.8, B, x, y + 3.2, z, 14, no);
+      else if (h.structure === 'dug-house') { cyl(ctx, g, 8.8, 12.4, 3.4, B, x, y + 1.6, z, 14, no); cyl(ctx, g, 1.8, 10, 2.6, B, x, y + 4.7, z, 14, no); }
+      else if (h.structure === 'pole-lodge') { cyl(ctx, g, 0.5, 9.4, 12, B, x, y + 5.9, z, 14, no); cyl(ctx, g, 1.3, 0.3, 1.6, B, x, y + 12.6, z, 10, no); }
+      else if (h.structure === 'horn-house') { cyl(ctx, g, 9, 9, 5.6, B, x, y + 2.7, z, 16, no); cyl(ctx, g, 5.4, 8.9, 2.4, B, x, y + 6.7, z, 16, no); cyl(ctx, g, 0.6, 5.4, 1.4, B, x, y + 8.6, z, 16, no); }
+      else if (h.structure === 'harp-house') { cyl(ctx, g, 8.6, 9, 7.2, B, x, y + 3.5, z, 16, no); cyl(ctx, g, 0.3, 10.3, 3.9, B, x, y + 9, z, 16, no); }
+      else { cyl(ctx, g, 9, 9, 5, B, x, y + 2.4, z, 8, no); cyl(ctx, g, 2.4, 10.2, 3.2, B, x, y + 6.5, z, 8, no); box(ctx, g, 5, 5, 3.4, B, x, y + 10.4, z, no); }
     }
-    for (let i = 0; i + 1 < tops.length; i++) { const [a, b] = [tops[i], tops[i + 1]], m = a.map((v, k) => (v + b[k]) / 2 - (k === 1 ? 1.6 : 0)); g.add(between(ctx, a, m, 0.05, M.darkSteel, 6)); g.add(between(ctx, m, b, 0.05, M.darkSteel, 6)); }
-    g.add(ctx.forest.stand(trees, 'high-ground-trees'));
+    // The wires, thicker than they are, for the distance.
+    const trunk = Object.fromEntries(SNAG_TREES.filter(t => t.name).map(t => [t.name, t]));
+    const end = (n, t) => { const p = trunk[n], h = SNAGS[p.kind].h * p.s * t; return [p.u + p.tilt[0] * h, Math.max(landHeight(at.x + p.u, at.z + p.v), TAR_LEVEL) - 0.7 + h, p.v + p.tilt[1] * h]; };
+    for (const [from, t, to, t2] of WIRES) {
+      if (rooms[to]) continue;
+      g.add(part(ctx, ropeGeometry(end(from, t), end(to, t2), 0.05, 1.2, { steps: 4, seg: 3 }), B));
+    }
+    void r;
   },
   mire(ctx, g, r) {
     const { M } = ctx, hanks = [];
@@ -119,8 +130,10 @@ export function buildSwampOutlines(ctx) {
       if (h.structure === 'tapped-stump') tree(ctx, g, R + 0.2, R + 0.9, top + 0.4, M.barkV, x, y + top / 2 - 0.2, z, { seed: 9, flare: 0.2, broken: 1.2, cols: 28, rows: 7 }, no);
       else cyl(ctx, g, R + 0.3, R + 0.7, top, h.structure === 'plate-works' ? M.armourDark : M.barkDark, x, y + top / 2 - 0.2, z, 20, no);
     }
-    // The way in shows dark.
-    box(ctx, g, 3.6, 3.4, 0.3, M.pitch, x + fx * (R + 0.72), y + 1.7, z + fz * (R + 0.72), no).rotation.y = Math.atan2(fx, fz);
+    // The way in shows dark: pitch, or, on a body that bakes its own shade, a shade of that, which adds nothing to draw.
+    const own = { 'mirror-vault': M.barkV, 'tapped-stump': M.barkV, 'fallen-trunk': M.barkDarkV }[h.structure], door = box(ctx, g, 3.6, 3.4, 0.3, own || M.pitch, x + fx * (R + 0.72), y + 1.7, z + fz * (R + 0.72), no);
+    door.rotation.y = Math.atan2(fx, fz);
+    if (own) { const n = door.geometry.attributes.position.count; door.geometry.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(n * 3).fill(0.12), 3)); }
     return { o: g, x, z };
   });
 }

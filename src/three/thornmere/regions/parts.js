@@ -5,8 +5,11 @@
 import * as THREE from 'three';
 import { ROOM } from '../site-plan.js';
 import { trunkGeometry } from '../trunk.js';
+import { plankGeometry } from '../grain.js';
+import { start, jag } from '../stations.js';
 
 const CZ = ROOM.cz;
+const lerp = (a, b, k) => a + (b - a) * k;
 
 /** A geometry from plain lists; normals worked out. */
 export function mesh(pos, uv, idx, col = null) {
@@ -104,4 +107,66 @@ export function ropeGeometry(a, b, r, sag, { steps = 10, seg = 5 } = {}) {
   const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), pts = [];
   for (let i = 0; i <= steps; i++) { const t = i / steps, p = A.clone().lerp(B, t); p.y -= sag * 4 * t * (1 - t); pts.push(p); }
   return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), steps, r, seg);
+}
+
+/** A room begun: its group carries the materials, for `boards`. */
+export const begin = (w, site) => { const h = start(w, site.id, site.structure); h.g.userData.M = h.M; return h; };
+
+/** A sawn board, worn and a little bent, as each real one is. */
+export const board = (k, g, size, mat, at, seed, rot = null, warp = 0.6) => k.add(g, plankGeometry(size, { seed, warp, seg: warp > 0.4 ? 2 : 1 }), mat, at, rot);
+/** Upright boards from (x0, z0) to (x1, z1), from `foot` up to `top(t)`; `skip(t, x, z)` leaves one out. */
+export function* boards(k, g, [x0, z0], [x1, z1], top, { foot = () => -0.35, wide = 0.42, skip = null, seed = 1, M = g.userData.M } = {}) {
+  const L = Math.hypot(x1 - x0, z1 - z0), n = Math.max(1, Math.round(L / wide)), yaw = Math.atan2(-(z1 - z0), x1 - x0);
+  for (let i = 0; i < n; i++) {
+    const t = (i + 0.5) / n, x = lerp(x0, x1, t), z = lerp(z0, z1, t); if (skip?.(t, x, z)) continue;
+    const y0 = foot(t, x, z), y1 = top(t, x, z) - jag(i + seed * 7, 3) * 0.08; if (y1 - y0 < 0.2) continue;
+    const m = board(k, g, [L / n - 0.015 - jag(i, 6) * 0.03, y1 - y0, 0.07], jag(i + seed, 2) < 0.5 ? M.timber : M.timberDark, [x, (y0 + y1) / 2, z], seed * 31 + i, null, 0.35);
+    m.rotation.set(0, yaw, (jag(i + seed, 9) - 0.5) * 0.012);
+    if (i % 16 === 15) yield;
+  }
+}
+
+/**
+ * A sheet of something `t` thick (plate, bark, a slab of pitch) laid over the surface `P(a, b)` -> [x, y, z], a and b from 0 to 1, its face
+ * toward the way a runs crossed with the way b runs. `U` and `W` are its size in metres along a and b, for its uvs. `shade(a, b)` gives it a baked colour.
+ */
+export function sheet(P, na, nb, t, { U = 1, W = 1, off = [0, 0], shade = null } = {}) {
+  const pos = [], uv = [], idx = [], col = shade ? [] : null, E = 1e-3, v = (a, b) => new THREE.Vector3(...P(a, b));
+  const out = (a, b) => { const a0 = Math.max(0, a - E), a1 = Math.min(1, a + E), b0 = Math.max(0, b - E), b1 = Math.min(1, b + E); return v(a1, b).sub(v(a0, b)).cross(v(a, b1).sub(v(a, b0))).normalize(); };
+  const top = [], under = [];
+  for (let j = 0; j <= nb; j++) for (let i = 0; i <= na; i++) { const p = v(i / na, j / nb); top.push(p); under.push(p.clone().addScaledVector(out(i / na, j / nb), -t)); }
+  const put = (p, a, b, c = 1) => { pos.push(p.x, p.y, p.z); uv.push(a * U + off[0], b * W + off[1]); if (col) { const s = shade(a, b) * c; col.push(s, s, s); } };
+  const side = (pts, flip, c) => { const k = pos.length / 3; for (let j = 0; j <= nb; j++) for (let i = 0; i <= na; i++) put(pts[j * (na + 1) + i], i / na, j / nb, c); for (let j = 0; j < nb; j++) for (let i = 0; i < na; i++) { const q = k + j * (na + 1) + i, r = q + na + 1; if (flip) idx.push(q, r, q + 1, q + 1, r, r + 1); else idx.push(q, q + 1, r, q + 1, r + 1, r); } };
+  side(top, false, 1); side(under, true, 0.7);
+  const edge = (list, flip) => { const k = pos.length / 3; list.forEach(([i, j]) => { const q = j * (na + 1) + i; put(top[q], i / na, j / nb, 0.85); put(under[q], i / na, j / nb + t / W, 0.85); }); for (let i = 0; i + 1 < list.length; i++) { const q = k + i * 2; if (flip) idx.push(q, q + 2, q + 1, q + 1, q + 2, q + 3); else idx.push(q, q + 1, q + 2, q + 1, q + 3, q + 2); } };
+  const A = Array.from({ length: na + 1 }, (_, i) => i), B = Array.from({ length: nb + 1 }, (_, j) => j);
+  edge(A.map(i => [i, 0]), false); edge(A.map(i => [i, nb]), true); edge(B.map(j => [0, j]), true); edge(B.map(j => [na, j]), false);
+  return mesh(pos, uv, idx, col);
+}
+
+/** Rivet heads at `list` [[x, y, z, nx, ny, nz]]: five faces each, shaded round, one shape together. */
+export function rivets(list, r = 0.035) {
+  const pos = [], uv = [], idx = [], n = 5, N = new THREE.Vector3(), A = new THREE.Vector3(), B = new THREE.Vector3();
+  for (const [x, y, z, nx, ny, nz] of list) {
+    N.set(nx, ny, nz).normalize(); A.set(0, 1, 0); if (Math.abs(N.y) > 0.9) A.set(1, 0, 0); A.cross(N).normalize(); B.crossVectors(N, A);
+    const k = pos.length / 3;
+    for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2, c = Math.cos(a) * r, q = Math.sin(a) * r; pos.push(x + A.x * c + B.x * q - N.x * r * 0.1, y + A.y * c + B.y * q - N.y * r * 0.1, z + A.z * c + B.z * q - N.z * r * 0.1); uv.push(x + c, y + q); }
+    pos.push(x + N.x * r * 0.62, y + N.y * r * 0.62, z + N.z * r * 0.62); uv.push(x, y);
+    for (let i = 0; i < n; i++) idx.push(k + i, k + (i + 1) % n, k + n);
+  }
+  return mesh(pos, uv, idx);
+}
+
+/** A turned shape from its profile [[radius, height], ...], uvs in metres. */
+export function turned(profile, seg = 24, arc = Math.PI * 2) {
+  const g = new THREE.LatheGeometry(profile.map(p => new THREE.Vector2(...p)), seg, 0, arc), uv = g.attributes.uv, n = profile.length; let L = 0;
+  const run = profile.map((p, i) => (L += i ? Math.hypot(p[0] - profile[i - 1][0], p[1] - profile[i - 1][1]) : 0)), wide = Math.max(...profile.map(p => p[0])) * arc;
+  for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * wide, run[i % n]);
+  return g;
+}
+
+/** A coil spring hanging from its origin: `turns` of wire `w` thick, `r` round, `L` long. */
+export function coil(r, L, turns, w) {
+  const pts = [new THREE.Vector3(0, 0, 0)]; for (let i = 0; i <= turns * 7; i++) { const a = i / 7 * Math.PI * 2; pts.push(new THREE.Vector3(Math.cos(a) * r, -0.06 - (L - 0.12) * i / (turns * 7), Math.sin(a) * r)); } pts.push(new THREE.Vector3(0, -L, 0));
+  return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), Math.round(turns * 7), w, 3);
 }

@@ -535,6 +535,11 @@ Cards that do anything else on the bench (go in an instrument, get tested, compl
   `tar-look.js` calms that surface there (`still`). `regions/pools.js` builds the rooms, each with a left and a right that mirror each other; `regions/parts.js` holds the
   helpers both regions share (`bentBoard`, `bentBeam`, `mirrored`, `ropeGeometry`). A plan's `TREES` are stood by the forest from the start, not with the region, because
   `Forest.plant()` runs once. A leaning tree needs extra solids on the side it leans to.
+- **The High Snags (2026-12-23, site 6's region).** `regions/snags-plan.js` stretches the hill between the floors, tracks and shore, then breaks it into steps of old flows; `TOO_STEEP`
+  there stops a body at a face nobody could climb, and a track point's fourth number marks a climb. `burnt.js` grows the lightning-killed trunks and paints burned wood: a `burn` vertex
+  attribute, 0 bare to 1 char, broken up at the size of the bark's plates. `regions/snags.js` holds the rooms; the wires, bands and perch find a trunk by `stemOf`, the same line the forest
+  puts it on. Traps: a stock cylinder with bevelled ends costs 120 triangles, so thin rods go through that file's `light` kit; anything wide and round in a turned room needs its box square to
+  the world (`hoop`) or in pieces (`studWall`), or it clashes with what stands outside.
 - **The tar works (2026-12-22, `thornmere/works/`).** One plant built round the six rooms: six yards on shoulders of the mounds (`site-plan.js` `YARDS`;
   two of them hold halls to walk into, `HALLS`), seven galleries over the ridges, and towers, tanks, a dredger, a cableway and pipe bridges out on the tar.
   `works/kit.js` is the builder: `Piece` holds a body (`g`), its small parts (`d`), what moves and its colliders, all discs. `gatherWorks` merges the

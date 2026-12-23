@@ -119,7 +119,8 @@ export function wearAt(x, z, t = trackAt(x, z)) {
 /** What lies on the mud at (x, z): how much moss and how much litter, each 0 to 1, by drifts some metres across. Moss keeps off the ways and the tar. */
 export function groundCover(x, z, y, wear = wearAt(x, z)) {
   const above = y - TAR_LEVEL, a = noise3(x * 0.055, 0.5, z * 0.055, 71), b = noise3(x * 0.21, 0.5, z * 0.21, 73), c = noise3(x * 0.6, 0.5, z * 0.6, 79);
-  const moss = smooth(0.4, 0.6, a * 0.55 + b * 0.3 + c * 0.15) * (1 - smooth(0.1, 0.5, wear + (c - 0.5) * 0.3)) * smooth(0.3, 1.0, above + b * 0.4);
+  const reg = regionAt(x, z, 8), green = reg?.plan?.greenAt?.(y) ?? 1;
+  const moss = green * smooth(0.4, 0.6, a * 0.55 + b * 0.3 + c * 0.15) * (1 - smooth(0.1, 0.5, wear + (c - 0.5) * 0.3)) * smooth(0.3, 1.0, above + b * 0.4);
   const litter = smooth(0.42, 0.62, b * 0.55 + c * 0.45) * (1 - wear * 0.75) * smooth(0.25, 0.8, above);
   return [moss, litter];
 }
