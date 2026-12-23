@@ -64,6 +64,6 @@ export function installMiniDom() {
   globalThis.localStorage = bin(); globalThis.sessionStorage = bin(); globalThis.document = document;
   globalThis.window = { on, addEventListener: (t, f) => (on[t] ||= new Set()).add(f), removeEventListener: (t, f) => on[t]?.delete(f), matchMedia: () => ({ matches: false, addEventListener() {}, removeEventListener() {} }), location: { hash: '' }, devicePixelRatio: 1, get innerWidth() { return box.width; }, get innerHeight() { return box.height; } };
   Object.defineProperty(globalThis, 'navigator', { value: { userAgent: 'node' }, configurable: true });
-  globalThis.requestAnimationFrame = f => waiting.push(f); globalThis.cancelAnimationFrame = () => { waiting = []; };
-  return { document, frame(seconds = 1 / 60) { now += seconds * 1000; const run = waiting; waiting = []; run.forEach(f => f(now)); } };
+  let asked = 0; globalThis.requestAnimationFrame = f => { waiting.push({ f, id: ++asked }); return asked; }; globalThis.cancelAnimationFrame = id => { waiting = waiting.filter(w => w.id !== id); };
+  return { document, frame(seconds = 1 / 60) { now += seconds * 1000; const run = waiting; waiting = []; run.forEach(w => w.f(now)); } };
 }

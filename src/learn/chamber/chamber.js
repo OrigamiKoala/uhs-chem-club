@@ -5,7 +5,8 @@
  * cause, the reward, a boss's Integrity, and what has been cleared. It pays no XP. `mountChamber(container, ctx, SITE)` is what a site's
  * `mount` returns; `ctx` comes from `screens/learn-quest.js`, or from any screen that wants one stage (`screens/demo.js`).
  *
- * A site's own kinds of answer register their grading with `addKind` (`grade.js`) and their controls with `addPanel` here.
+ * `energy: {...}` on a stage or a card stands the energy graph beside the molecule (`energy.js`). A site's own kinds of answer register their
+ * grading with `addKind` (`grade.js`) and their controls with `addPanel` here.
  */
 import { esc } from '../../ui/layout.js';
 import { renderMath, stripMath } from '../../ui/math.js';
@@ -22,6 +23,7 @@ import { grade, stepsOf } from './grade.js';
 import { between } from './scene.js';
 import { KEY_BAR } from './look.js';
 import { paintThumbs, THUMB } from './thumb.js';
+import { energyPanel } from './energy-panel.js';
 import { stagesOf, openScene, answeredScene, hasScene, advance, adopt, runSteps, playOf } from './site.js';
 
 const STEP_SECONDS = 2.4;
@@ -64,6 +66,8 @@ addPanel('number', (host, stage, onChange) => {
   return { payload: () => { const t = box.value.trim().replace(/\u2212/g, '-').replace(/,/g, ''); return { value: t === '' ? NaN : Number(t) }; }, clear() { box.value = ''; }, lock(on) { box.disabled = on; } };
 });
 
+addPanel('energy', energyPanel, { area: 'glass' });
+
 /* ------------------------------------------------------------------ the chamber */
 
 /**
@@ -74,7 +78,7 @@ addPanel('number', (host, stage, onChange) => {
 export function mountChamber(container, ctx, SITE) {
   const all = stagesOf(SITE); const done = ctx.done || new Set(); const flat3 = !tierManager.is3D() || !ctx.stage; const off = [];
   const chart = ctx.quest?.sections || []; const rungs = new Map(); const eye = new Eye();
-  let at = null; let phase = 'work'; let card = 0; let step = 0; let scene = null; let start = null; let lastScenes = null; let panel = null; let play = null; let boss = null; let dead = false; let raf = 0; let view = null; let clock = 0; let cloudOn = true; let math = null;
+  let at = null; let phase = 'work'; let card = 0; let step = 0; let scene = null; let start = null; let lastScenes = null; let panel = null; let graph = null; let play = null; let boss = null; let dead = false; let raf = 0; let view = null; let clock = 0; let cloudOn = true; let math = null;
 
   container.innerHTML = `
     <div class="ch-root">
@@ -147,7 +151,7 @@ export function mountChamber(container, ctx, SITE) {
   function run(steps, opts, then) {
     if (!steps.length || !scene) { then?.(); return; }
     const [arrows, ...rest] = steps; const to = advance(scene, arrows); if (to.error) { console.error(`Chamber: ${to.error}`); then?.(); return; }
-    touch.locked = true; touch.arrows = arrows.map(a => ({ ...a })); touch.dirty = true;
+    touch.locked = true; touch.arrows = arrows.become ? [] : arrows.map(a => ({ ...a })); touch.dirty = true;
     play = { t: 0, seconds: calm() ? 0.05 : STEP_SECONDS, from: scene, to, end() { show(to, opts); touch.locked = true; soundscape.playBondSnap?.(); run(rest, opts, then); } };
   }
 
@@ -168,7 +172,7 @@ export function mountChamber(container, ctx, SITE) {
 
   /** Draw the card and the glass for where things stand. */
   function fill() {
-    const S = all[at]; const m = mates(); panel?.dispose?.(); panel = null; math?.dispose(); math = null; el('answer').innerHTML = ''; el('panel').innerHTML = ''; el('panel').classList.add('hidden'); el('math').innerHTML = ''; say();
+    const S = all[at]; const m = mates(); panel?.dispose?.(); panel = null; graph?.dispose(); graph = null; math?.dispose(); math = null; el('answer').innerHTML = ''; el('panel').innerHTML = ''; el('panel').classList.add('hidden'); el('math').innerHTML = ''; say();
     el('count').innerHTML = `${esc(stripMath(chart[section()]?.title || SITE.title || ''))} <strong>${S.inSection + 1}</strong>/${m.length}`;
     const free = !boss; el('dots').classList.toggle('hidden', m.length < 2 || Boolean(boss)); // a boss's plate counts its own phases
     el('dots').innerHTML = m.map((s, k) => { const ok = free && k <= furthest(); return `<button type="button" class="stage-dot${cleared(s.n) ? ' completed' : ''}${s.n === at ? ' active' : ''}${ok ? ' clickable' : ''}" data-to="${s.n}" ${ok ? '' : 'disabled'} aria-label="Stage ${k + 1}"${s.n === at ? ' aria-current="step"' : ''}></button>`; }).join('');
@@ -177,8 +181,11 @@ export function mountChamber(container, ctx, SITE) {
     el('title').textContent = stripMath(S.title); el('text').innerHTML = renderMath(S.prompt); el('tip').textContent = TIPS[wayOf(S)] && !learned(wayOf(S)) ? TIPS[wayOf(S)] : '';
     start = openScene(S); eye.home(); lastScenes = null; frameFor(S); show(start, optsOf(S)); touch.locked = false;
     const P = PANELS.get(S.kind); if (P) { const host = P.area === 'glass' ? el('panel') : el('answer'); if (P.area === 'glass') host.classList.remove('hidden'); panel = P.factory(host, S, () => say()); }
+    if (S.kind !== 'energy') beside(S);
     touch.onChange = () => say(); tools(); hints(); label('Submit'); key('go').disabled = false; key('go2').disabled = false;
   }
+  /** The energy graph, where it is something to look at and not the answer. */
+  function beside(spec) { graph?.dispose(); graph = null; if (!spec.energy) { if (phase === 'lead') el('panel').classList.add('hidden'); return; } el('panel').classList.remove('hidden'); graph = energyPanel(el('panel'), spec); }
   const optsOf = S => ({ mode: TOUCHED[S.kind] ? S.kind : null, kinds: S.touch || TOUCHED[S.kind], one: S.one, cloud: S.cloud });
   /** Stand back far enough for every scene this stage will show, so nothing drifts off the glass when a molecule leaves. */
   function frameFor(spec, steps = playOf(spec)) { const first = openScene(spec); if (!first) return; const list = spec.after?.mols ? [first] : runSteps(first, steps); eye.frame(list.error ? [first] : list, { fixed: Boolean(first.drawing) }); touch.dirty = true; }
@@ -187,6 +194,7 @@ export function mountChamber(container, ctx, SITE) {
   function fillLead() {
     const c = lead()[card]; const S = all[at]; const spec = hasScene(c) ? c : null; el('title').textContent = stripMath(S.title); el('text').innerHTML = rich(c.text); el('tip').textContent = ''; el('hints').innerHTML = '';
     eye.home(); if (spec) { frameFor(spec, c.play || []); show(openScene(spec), { cloud: c.cloud }); } else show(null);
+    beside(c); touch.sites = Array.isArray(c.mark) ? [...c.mark] : Object.keys(c.mark || {}); touch.names = Array.isArray(c.mark) ? null : c.mark || null;
     touch.locked = true; label(card < lead().length - 1 ? 'Next' : 'Start'); key('go').disabled = key('go2').disabled = false;
     el('tools').innerHTML = `${card > 0 ? '<button type="button" class="btn-secondary quest-btn-sm" data-do="lead-back">Back</button>' : ''}${c.play ? '<button type="button" class="btn-secondary quest-btn-sm" data-do="lead-play">Play again</button>' : ''}`;
     if (c.play) run(c.play, { cloud: c.cloud });
@@ -295,6 +303,6 @@ export function mountChamber(container, ctx, SITE) {
     ready,
     /** For `verify:chamber`, which works the stages by touch. */
     test: { touch, panel: () => panel },
-    dispose() { dead = true; cancelAnimationFrame(raf); off.forEach(f => f()); boss?.hud.dispose(); panel?.dispose?.(); math?.dispose(); touch.dispose(); container.innerHTML = ''; }
+    dispose() { dead = true; cancelAnimationFrame(raf); off.forEach(f => f()); boss?.hud.dispose(); panel?.dispose?.(); graph?.dispose(); math?.dispose(); touch.dispose(); container.innerHTML = ''; }
   };
 }

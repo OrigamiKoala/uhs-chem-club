@@ -216,7 +216,7 @@ function zigzag(g) {
   return p;
 }
 
-function best(g, S, { tries, steps, planar }) {
+function best(g, S, { tries, steps, planar, done = null }) {
   const N = g.atoms.length; let win = null;
   if (planar) { const p = zigzag(g); win = { E: relax(S, p, { steps, planar }), p }; }
   for (let t = 0; t < tries; t++) {
@@ -236,6 +236,7 @@ function best(g, S, { tries, steps, planar }) {
     }
     const E = relax(S, p, { steps, planar, jiggle: 0.12, rand });
     if (!win || E < win.E - (planar ? 0.02 : 1e-6)) win = { E, p };
+    if (done?.(p)) return { E, p };
   }
   return win;
 }
@@ -284,7 +285,16 @@ export function embed(g, folds = []) {
     S.pull = S.pull.filter(k => !(k[3] === 3 && ((ends[0].includes(k[0]) && ends[1].includes(k[1])) || (ends[1].includes(k[0]) && ends[0].includes(k[1])))));
     S.pull.push([ia, id, r, Math.abs(deg) < 30 ? 160 : 24]);
   }
-  return square(best(g, S, { tries: big ? 6 : 8, steps: big ? 500 : 420 }).p);
+  // A ring held in one chair (`ring.js`) can come out half folded, so it is tried again until every turn asked for is there.
+  const held = folds.length >= 6 ? folds.map(([a, b, c, d, deg]) => [[a, b, c, d].map(x => g.atoms.findIndex(A => A.id === x)), deg]) : null;
+  const kept = p => held.every(([q, deg]) => Math.abs(Math.abs(turnAt(p, ...q)) - Math.abs(deg)) < 15);
+  return square(best(g, S, { tries: held ? 40 : big ? 6 : 8, steps: held ? 700 : big ? 500 : 420, done: held && kept }).p);
+}
+
+/** The turn about the middle bond of four atoms in a row, in degrees from -180 to 180. */
+export function turnAt(p, a, b, c, d) {
+  const v = (m, n) => [0, 1, 2].map(k => p[m * 3 + k] - p[n * 3 + k]); const X = (u, w) => [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]]; const dot = (u, w) => u[0] * w[0] + u[1] * w[1] + u[2] * w[2];
+  const mid = v(c, b); const m = X(v(b, a), mid); const n = X(mid, v(d, c)); return Math.atan2(dot(X(m, n), mid) / Math.hypot(...mid), dot(m, n)) * 180 / Math.PI;
 }
 
 /** A skeletal drawing's places: heavy atoms only, bonds one unit long. Returns { graph, at: heavy index -> atom index, p }. */

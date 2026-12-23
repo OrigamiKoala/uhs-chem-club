@@ -31,7 +31,7 @@ export class Touch {
   }
 
   /** `mode` is 'arrows' | 'pick' | 'rank' | null. `kinds`: which sites answer a touch. `one`: a pick replaces the one before. */
-  set(scene, { mode = null, kinds = null, one = false } = {}) { this.scene = scene; this.mode = mode; this.kinds = kinds; this.one = one; this.clear(true); this.frame = null; this.dirty = true; }
+  set(scene, { mode = null, kinds = null, one = false } = {}) { this.scene = scene; this.mode = mode; this.kinds = kinds; this.one = one; this.names = null; this.clear(true); this.frame = null; this.dirty = true; }
   clear(quiet = false) { this.arrows = []; this.sites = []; this.armed = null; this.drag = null; this.dirty = true; if (!quiet) this.changed(); }
   changed() { this.dirty = true; this.onChange(this.payload()); }
   payload() { return this.mode === 'arrows' ? { arrows: this.arrows.map(a => ({ ...a })) } : { sites: [...this.sites] }; }
@@ -127,6 +127,7 @@ export class Touch {
       if (this.drag?.moved && !this.drag.turn) ring(this.drag.from, AMBER, 2.5);
       this.sites.forEach((id, k) => { ring(id, AMBER, 2.5); if (this.mode === 'rank') this.number(x, id, k + 1); });
     }
+    if (!this.frame && this.names) for (const [id, text] of Object.entries(this.names)) { const q = this.spot(id); if (!q) continue; const [cx, cy] = E.centre; const L = Math.hypot(q.x - cx, q.y - cy) || 1; const r = (S.drawing ? 0.3 : 0.45) * q.s + 10; const side = (q.x - cx) / L; drawMathText(x, text, q.x + (q.x - cx) / L * r + side * 6, q.y + (q.y - cy) / L * (r + 6) + 5, { size: 15, weight: 600, color: BONE, align: side > 0.3 ? 'left' : side < -0.3 ? 'right' : 'center' }); }
     const fade = this.frame ? Math.max(0, 1 - this.frame.t * 1.6) : 1;
     for (const a of this.arrows) this.drawArrow(x, this.curve(a), fade);
     if (this.drag?.moved && !this.drag.turn) { const t = this.over && this.over !== this.drag.from ? this.spot(this.over) : { ...this.drag.at, s: 1 }; this.drawArrow(x, this.curve({ from: this.drag.from }, t), 0.75); }
