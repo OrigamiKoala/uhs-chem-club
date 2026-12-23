@@ -10,7 +10,7 @@ This file is the working record of phase 1. A session that is cut off resumes fr
 | `core` | Larger ground, tracks, gates, ATV, building regions as the player nears them, pixel map, and the Channels finished | Built 2026-12-22. The owner drives it before the next region starts |
 | `s3-groups` | The Tapped Grove | Not started |
 | `s4-stereo` | The Still Pools | Built 2026-12-23. The owner has not driven it. Seen in stills on WebGL 2 only: the tar's reflections on a desktop WebGPU machine have not been looked at |
-| `s5-rings` | The Root Rings | Not started |
+| `s5-rings` | The Root Rings | Built 2026-12-23. The owner has not driven it. Seen in stills on WebGL 2 only |
 | `s6-spectra` | The High Snags | Not started |
 | `s7-biochem` | The Green Mire | Not started |
 
@@ -62,6 +62,19 @@ On the way in, the swamp's near rooms and the whole region are both close enough
 - To hold the budget, the swamp turns into its outline at 122 m from its middle instead of 140 m, for every region.
 - The ATV check's driver now brakes for bends (it took a 123 degree corner flat out and swung onto the bank). Its limits are unchanged.
 - Every gate has a disc behind each post, under the pole's bracket and barrel. The swamp's fallen trunk has one more each side of its torn end.
+
+### The Root Rings (2026-12-23)
+
+| What | Now | Limit |
+| --- | --- | --- |
+| Drawn in it, the most of 32 places along its tracks | 207, 530k | 213, 530k |
+| Longest step while it is built | 4.5 ms | 8 ms |
+
+- Its west gate is 110 m from the swamp's middle, nearer than any other gate, so `country.js` counts a metre north of the swamp's middle as 1.09: the swamp turns into its outline as the west gate is passed.
+- A built region's far shape is now left out past `FAR_HAZE`, as an unbuilt one's outline already was.
+- The Still Pools and the Root Rings are 145 m apart, so standing in the middle of one can lay both. The cost check takes the neighbour down before it counts what
+  is left behind, and the headroom check leaves out a region's far shape once the region is laid. No limit was changed.
+- The sunken trunks beside the west track moved from 290 to 266 m along it, clear of the outer wall.
 
 ## What a new region needs
 

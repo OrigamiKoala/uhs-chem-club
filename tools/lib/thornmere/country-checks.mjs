@@ -266,6 +266,8 @@ export async function runCountryChecks({ THREE, World, data, check, SHAPE, only 
           for (const [x, z] of spots) { at.thinAt = null; at.thin(new THREE.Vector3(x, 5, z)); const c = cost(); if (c.draws > left.draws) left.draws = c.draws; if (c.tris > left.tris) { left.tris = c.tris; left.at = [Math.round(x), Math.round(z)]; } }
         }
         made = []; freed = 0; state.near.traverse(o => { if (o.isMesh) { made.push(o.geometry); o.geometry.addEventListener('dispose', () => freed++); } });
+        // The middle of one region can be near enough to its neighbour for that to be laid too: it is taken down first, so what is counted is this one's.
+        for (const other of at.regions.values()) if (other !== state) at.drop(other);
         const shop = state.shop; at.drop(state); if (shop.disposables.length) made.push(null);
       }
       check(Math.max(...best) <= STEP_MS, `it is laid in ${best.length} steps, the longest ${Math.max(...best).toFixed(1)} ms (at most ${STEP_MS})`, `a step takes ${Math.max(...best).toFixed(1)} ms (step ${best.indexOf(Math.max(...best))} of ${best.length})`);

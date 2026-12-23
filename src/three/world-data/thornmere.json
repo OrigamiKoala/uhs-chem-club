@@ -740,6 +740,210 @@
         "z": -146,
         "r": 10
       }
+    },
+    {
+      "id": "s5-1",
+      "questId": "s5-rings@1",
+      "stage": 1,
+      "pos": [
+        -24.51,
+        0,
+        -152.26
+      ],
+      "approachPos": [
+        -22,
+        1.6,
+        -156.12
+      ],
+      "exitPos": [
+        -22,
+        1.6,
+        -156.12
+      ],
+      "exitLookAt": [
+        -15.47,
+        1.6,
+        -166.18
+      ],
+      "label": "Station 1 - Strain and Chairs",
+      "structure": "bent-house",
+      "region": "s5-rings",
+      "built": true,
+      "flat": {
+        "x": -23.96,
+        "z": -153.1,
+        "r": 10
+      }
+    },
+    {
+      "id": "s5-2",
+      "questId": "s5-rings@2",
+      "stage": 2,
+      "pos": [
+        24.51,
+        0,
+        -152.26
+      ],
+      "approachPos": [
+        22,
+        1.6,
+        -156.12
+      ],
+      "exitPos": [
+        22,
+        1.6,
+        -156.12
+      ],
+      "exitLookAt": [
+        15.47,
+        1.6,
+        -166.18
+      ],
+      "label": "Station 2 - Aromatic Rings",
+      "structure": "crib-house",
+      "region": "s5-rings",
+      "built": true,
+      "flat": {
+        "x": 23.96,
+        "z": -153.1,
+        "r": 10
+      }
+    },
+    {
+      "id": "s5-3",
+      "questId": "s5-rings@3",
+      "stage": 3,
+      "pos": [
+        40.78,
+        0,
+        -209.02
+      ],
+      "approachPos": [
+        36.61,
+        1.6,
+        -207.07
+      ],
+      "exitPos": [
+        36.61,
+        1.6,
+        -207.07
+      ],
+      "exitLookAt": [
+        25.74,
+        1.6,
+        -202
+      ],
+      "label": "Station 3 - Substitution",
+      "structure": "root-hall",
+      "region": "s5-rings",
+      "built": true,
+      "flat": {
+        "x": 39.88,
+        "z": -208.6,
+        "r": 10
+      }
+    },
+    {
+      "id": "s5-4",
+      "questId": "s5-rings@4",
+      "stage": 4,
+      "pos": [
+        0,
+        0,
+        -235
+      ],
+      "approachPos": [
+        0,
+        1.6,
+        -230.4
+      ],
+      "exitPos": [
+        0,
+        1.6,
+        -230.4
+      ],
+      "exitLookAt": [
+        0,
+        1.6,
+        -218.4
+      ],
+      "label": "Station 4 - Directing Groups",
+      "structure": "wheel-house",
+      "region": "s5-rings",
+      "built": true,
+      "flat": {
+        "x": 0,
+        "z": -234,
+        "r": 10
+      }
+    },
+    {
+      "id": "s5-5",
+      "questId": "s5-rings@5",
+      "stage": 5,
+      "pos": [
+        -40.78,
+        0,
+        -209.02
+      ],
+      "approachPos": [
+        -36.61,
+        1.6,
+        -207.07
+      ],
+      "exitPos": [
+        -36.61,
+        1.6,
+        -207.07
+      ],
+      "exitLookAt": [
+        -25.74,
+        1.6,
+        -202
+      ],
+      "label": "Station 5 - Closing a Ring",
+      "structure": "great-cask",
+      "region": "s5-rings",
+      "built": true,
+      "flat": {
+        "x": -39.88,
+        "z": -208.6,
+        "r": 10
+      }
+    },
+    {
+      "id": "s5-6",
+      "questId": "s5-rings@6",
+      "stage": 6,
+      "pos": [
+        0,
+        0,
+        -191
+      ],
+      "approachPos": [
+        0,
+        1.6,
+        -186.4
+      ],
+      "exitPos": [
+        0,
+        1.6,
+        -186.4
+      ],
+      "exitLookAt": [
+        0,
+        1.6,
+        -174.4
+      ],
+      "label": "Station 6 - Diels–Alder",
+      "structure": "heart",
+      "region": "s5-rings",
+      "built": true,
+      "flat": {
+        "x": 0,
+        "z": -190,
+        "r": 10
+      }
     }
   ],
   "landmarks": [

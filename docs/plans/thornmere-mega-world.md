@@ -10,7 +10,7 @@ a small boss at the end of each and the Carapace at the end of the world. Keep t
 | 0 | Archive the old Thornmere quests and the Erebus quest; build the chamber, the site list, stations, routes, saving and checks | Done 2026-12-21 |
 | 1 | The larger map and the ATV (`docs/prompts/thornmere-map-atv.md`): first `core`, with the Channels finished as the example; the owner drives it; then the other five regions, one session each | `core` built 2026-12-22, waiting for the owner's drive (`thornmere-map.md`) |
 | 2 | Site 1, The Basics (`docs/prompts/thornmere-site.md`, `{site}` = `s1-basics`). The owner plays it before any other site starts | Built 2026-12-22, with the tar works round its rooms; waiting for the owner to play it. Stage by stage: `thornmere-s1-basics.md` |
-| 3 | Sites 2 to 7, one fresh session each, in order | Site 4 (and its region, the Still Pools) and Site 5 (Rings) built and joined 2026-12-23; Site 6 (Spectroscopy) built 2026-12-23, without its region. No one has played or driven them yet. Stage by stage: `thornmere-s4-stereo.md`, `thornmere-s5-rings.md`, `thornmere-s6-spectra.md`. Sites 2, 3 and 7 are still to come |
+| 3 | Sites 2 to 7, one fresh session each, in order | Site 4 (and its region, the Still Pools) and Site 5 (Rings, and its region, the Root Rings) built and joined 2026-12-23; Site 6 (Spectroscopy) built 2026-12-23, without its region. No one has played or driven them yet. Stage by stage: `thornmere-s4-stereo.md`, `thornmere-s5-rings.md`, `thornmere-s6-spectra.md`. Sites 2, 3 and 7 are still to come |
 | 4 | The finale: the Carapace, and a body in the chamber for each small boss | Not started |
 
 Sites 1, 4, 5 and 6 are live, so the star map opens Thornmere. The others join them as they are built.
@@ -41,7 +41,7 @@ six more parts of the same swamp round it. Each part has its own shape of ground
 | 2 Nucleophilic Attacks | **The Channels** (built), south-west | The tar moves here: slow, narrow streams between high pitch banks, crossed by log bridges and held by timber sluices | 58 | The Flanker |
 | 3 Functional Groups | **The Tapped Grove**, west | The only place the giant trees are still whole, standing close together. Each trunk is collared and tapped, with spouts, buckets and sorted barrels at its foot | 60 | The Sorter |
 | 4 Stereochemistry | **The Still Pools** (built), north-west | Tar so flat that it reflects. Leaning trunks stand in pairs and meet their reflections | 59 | The Twin |
-| 5 Rings | **The Root Rings**, north | The largest trees rotted away and left their roots: round walls, one inside another, that the track winds through | 57 | The Knot |
+| 5 Rings | **The Root Rings** (built), north | The largest trees rotted away and left their roots: round walls, one inside another, that the track winds through | 57 | The Knot |
 | 6 Spectroscopy | **The High Snags**, north-east | The highest ground, above the mist. Bare, lightning-burned trunks carry the Fifth's listening wires, and the whole swamp can be seen | 54 | The Static |
 | 7 Biochemistry | **The Green Mire**, east | The one part where things grow: moss, ferns and shelves of fungus over fallen trunks | 58 | The Weaver |
 

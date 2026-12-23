@@ -15,6 +15,7 @@
 import { height as swampHeight, MOUNDS, TAR_LEVEL, LAKE_BED, SHORE_ABOVE, shoreColliders as swampShore, SPAWN, HOST_PLAN, ROOM, APPROACH, routeTo as swampRoute } from './site-plan.js';
 import * as CHANNELS from './regions/channels-plan.js';
 import * as POOLS from './regions/pools-plan.js';
+import * as RINGS from './regions/rings-plan.js';
 
 const smooth = (a, b, t) => { const x = Math.max(0, Math.min(1, (t - a) / (b - a))); return x * x * (3 - 2 * x); };
 const lerp = (a, b, k) => a + (b - a) * k;
@@ -29,7 +30,7 @@ export const REGIONS = Object.freeze([
   { id: 's2-nucleophiles', key: 'channels', name: 'The Channels', x: -134, z: 134, plan: CHANNELS },
   { id: 's3-groups', key: 'grove', name: 'The Tapped Grove', x: -190, z: 0, plan: null },
   { id: 's4-stereo', key: 'pools', name: 'The Still Pools', x: -134, z: -134, plan: POOLS },
-  { id: 's5-rings', key: 'rings', name: 'The Root Rings', x: 0, z: -190, plan: null },
+  { id: 's5-rings', key: 'rings', name: 'The Root Rings', x: 0, z: -190, plan: RINGS },
   { id: 's6-spectra', key: 'snags', name: 'The High Snags', x: 134, z: -134, plan: null },
   { id: 's7-biochem', key: 'mire', name: 'The Green Mire', x: 190, z: 0, plan: null }
 ].map(r => Object.freeze({ ...r, r: REGION_R, built: Boolean(r.plan) })));
@@ -44,10 +45,11 @@ export const SHOULDER = 7.2;
 
 const C = CHANNELS.TRACK.map(([u, v, y]) => [u - 134, v + 134, y]);
 const inPools = pts => pts.map(([u, v, y]) => [u - 134, v - 134, y]);
+const inRings = pts => pts.map(([u, v, y]) => [u, v - 190, y]);
 const hub = id => { const r = regionOf(id); return [r.x, r.z, 1.2]; };
 /** Each track as its control points [x, z, height]. A branch starts on a point of the track it leaves. */
 const TRACKS_RAW = [
-  ['west', [[-17, 58, 0.5], [-25, 63.5, 0.5], [-31, 73, 0.6], [-42, 81, 0.9], [-55, 77, 0.8], [-65, 62, 0.6], [-70, 40, 0.9], [-72, 15, 0.7], [-73, -4, 0.9], [-74, -24, 0.7], [-75, -44, 0.9], [-73, -68, 0.7], [-62, -90, 1.0], [-44, -106, 0.8], [-22, -120, 0.7], [-6, -133, 0.9], [0, -160, 1.1], hub('s5-rings')]],
+  ['west', [[-17, 58, 0.5], [-25, 63.5, 0.5], [-31, 73, 0.6], [-42, 81, 0.9], [-55, 77, 0.8], [-65, 62, 0.6], [-70, 40, 0.9], [-72, 15, 0.7], [-73, -4, 0.9], [-74, -24, 0.7], [-75, -44, 0.9], [-73, -68, 0.7], [-62, -90, 1.0], [-44, -106, 0.8], [-22, -120, 0.7], ...inRings(RINGS.TRACK_IN)]],
   ['to-channels', [[-42, 81, 0.9], [-57, 91, 1.0], [-71, 98, 1.2], ...C]],
   ['to-grove', [[-73, -4, 0.9], [-92, -7, 0.8], [-112, -3, 0.7], [-130, 0, 0.9], [-160, 1, 1.1], hub('s3-groups')]],
   ['to-pools', [[-75, -44, 0.9], [-87, -58, 0.8], [-97, -73, 0.7], ...inPools(POOLS.TRACK_IN)]],
@@ -55,8 +57,8 @@ const TRACKS_RAW = [
   ['to-mire', [[79, 8, 0.9], [95, 3, 0.8], [112, 0, 0.7], [130, 0, 0.9], [160, 1, 1.1], hub('s7-biochem')]],
   ['ring-2-3', [C[C.length - 1], [-164, 67, 0.9], [-170, 53, 0.9], [-180, 26, 1.1], hub('s3-groups')]],
   ['ring-3-4', [hub('s3-groups'), [-180, -26, 1.1], [-169, -53, 0.9], [-162, -67, 0.8], ...inPools(POOLS.RING_IN)]],
-  ['ring-4-5', [...inPools(POOLS.RING_OUT), [-67, -163, 0.8], [-53, -168, 0.9], [-26, -180, 1.1], hub('s5-rings')]],
-  ['ring-5-6', [hub('s5-rings'), [26, -180, 1.1], [53, -168, 0.9], [67, -163, 0.8], [81, -156, 0.9], [107, -145, 1.1], hub('s6-spectra')]],
+  ['ring-4-5', [...inPools(POOLS.RING_OUT), [-67, -163, 0.8], ...inRings(RINGS.RING_IN)]],
+  ['ring-5-6', [...inRings(RINGS.RING_OUT), [67, -163, 0.8], [81, -156, 0.9], [107, -145, 1.1], hub('s6-spectra')]],
   ['ring-6-7', [hub('s6-spectra'), [145, -107, 1.1], [156, -81, 0.9], [162, -67, 0.8], [169, -53, 0.9], [180, -26, 1.1], hub('s7-biochem')]]
 ];
 
@@ -236,7 +238,7 @@ export const TRACK_POSTS = Object.freeze(TRACKS.flatMap(t => {
  * An `arch` lies across the track overhead and stands on both sides of it.
  */
 export const SIGHTS = Object.freeze([
-  ['west', 62, 12, 'barge'], ['west', 104, 0, 'arch'], ['west', 148, 12, 'derrick'], ['west', 212, -13, 'stumps'], ['west', 238, -13, 'rootplate'], ['west', 290, -13, 'snags'],
+  ['west', 62, 12, 'barge'], ['west', 104, 0, 'arch'], ['west', 148, 12, 'derrick'], ['west', 212, -13, 'stumps'], ['west', 238, -13, 'rootplate'], ['west', 266, -13, 'snags'],
   ['to-channels', 20, -13, 'snags'],
   ['to-grove', 32, 13, 'logs'], ['to-pools', 32, -14, 'stumps'],
   ['east', 58, 13, 'pump'], ['east', 92, 12, 'logs'], ['east', 128, -13, 'rootplate'], ['east', 176, 0, 'arch'], ['east', 214, -12, 'barge'], ['east', 252, -13, 'snags'],

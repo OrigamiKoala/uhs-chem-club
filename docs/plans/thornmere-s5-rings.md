@@ -42,7 +42,7 @@ This branch was cut before sites 2 to 4 were committed. When they arrive, go thr
 8. **What a trial merge of PR 17 into this branch reports** (nothing was merged). Conflicts: `bank/unit13.json`, `chamber/chamber.js`, `energy.js`, `eye.js`, `scene.js`, `site.js`, `touch.js`,
    `glossary/thornmere.js`, `tools/lib/mini-dom.mjs`. In all but `energy.js` both sides add to the same place, so keep both. The phone layout of a glass panel is solved twice: `fitPanel` there, `--ch-top` here; keep one.
    Site 4 does not touch `view3d.js`, so the photorealistic view and the charge map fix come over whole. Its panels and turned bonds have not been looked at in the new light.
-9. **The Root Rings region** is a separate brief (`docs/prompts/thornmere-map-atv.md`) and is not built. The site's stations are reached from the world's quest list.
+9. **The Root Rings region** (`docs/prompts/thornmere-map-atv.md`) was built on 2026-12-23, after sites 4 to 6 were joined. Measurements: `docs/plans/thornmere-map.md`.
 
 ## Progress
 

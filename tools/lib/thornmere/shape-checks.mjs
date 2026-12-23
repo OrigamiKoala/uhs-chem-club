@@ -100,7 +100,8 @@ export function platesInView(THREE, world) {
  * machine's overhang is meant. `cells` are the reachable [x, z] points.
  */
 export function lowOverhead(THREE, world, cells, { low = 2.0, allow = () => false } = {}) {
-  const bodies = bodiesOf(world).filter(o => { for (let n = o; n; n = n.parent) if (n.userData?.phys === 'ground') return false; return true; });
+  // A region's far shape is taken off when the region itself is laid: nobody walks under it.
+  const bodies = bodiesOf(world).filter(o => { for (let n = o; n; n = n.parent) if (n.userData?.phys === 'ground' || (!n.visible && /^far-/.test(n.parent?.name || ''))) return false; return true; });
   // The bodies' triangles are sorted by the metre of floor they hang over, so a cell is asked only about those above it.
   const asked = cells.filter(([x, z]) => !allow(x, z)).map(([x, z]) => [x, z, world.getTerrainHeight(x, z) + 0.05]);
   const key = (i, j) => (i + 4096) * 8192 + j + 4096, over = new Map();

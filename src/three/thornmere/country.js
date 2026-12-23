@@ -27,6 +27,7 @@ import { buildOutline, buildSwampOutlines, buildWorksOutline } from './outlines.
 import { Shop, mergeSteps } from './region-kit.js';
 import { buildChannels } from './regions/channels.js';
 import { buildPools } from './regions/pools.js';
+import { buildRings } from './regions/rings.js';
 import { DETAIL_FAR, ENGINE_FAR } from './works/index.js';
 
 export const NEAR = 150;
@@ -49,7 +50,7 @@ const FAR_HAZE = 330;
 /** Lamps held ready for a region, so the number of lights in the scene never changes. */
 const LAMP_SLOTS = 30;
 
-const BUILDERS = { channels: buildChannels, pools: buildPools };
+const BUILDERS = { channels: buildChannels, pools: buildPools, rings: buildRings };
 
 /** Discs in a grid, so asking about a point looks at the few near it. */
 class Discs {
@@ -109,12 +110,13 @@ export class Country {
       }
       const far = new THREE.Group();
       far.name = `far-${region.key}`; far.userData.phys = 'ambient'; far.userData.noMerge = true;
+      this.hazed.push({ o: far, x: region.x, z: region.z });
       world.own(ground.geometry);
       mergeStatic(body, { keep: ['color'] });
       far.add(ground, body);
       world.scene.add(far);
       // A region's own trees belong to the forest, which draws near and far ones itself: they stand always.
-      if (region.plan.TREES) world.scene.add(world.forest.stand(region.plan.TREES.map(t => ({ ...t, x: region.x + t.u, z: region.z + t.v, y: Math.max(landHeight(region.x + t.u, region.z + t.v), TAR_LEVEL) - 0.7 })), `trees-${region.key}`));
+      if (region.plan.TREES) world.scene.add(world.forest.stand(region.plan.TREES.map(t => ({ ...t, x: region.x + t.u, z: region.z + t.v, y: t.y ?? Math.max(landHeight(region.x + t.u, region.z + t.v), TAR_LEVEL) - 0.7 })), `trees-${region.key}`));
       this.regions.set(region.id, { region, far, farGround: ground, farBody: body, near: null, steps: null, shop: null, grid: null, solids: null, hosts: [], ready: false });
     }
     if (world.vista) for (const o of [...world.vista.children]) if (o.isMesh && !o.userData.noMerge) always.add(o);
@@ -397,7 +399,8 @@ export class Country {
     if (this.thinAt && Math.hypot(eye.x - this.thinAt.x, eye.z - this.thinAt.z) < 4) return;
     this.thinAt = { x: eye.x, z: eye.z };
     if (!this.props) this.props = this.listProps();
-    const far = Math.hypot(eye.x - 2, eye.z + 16) > (this.swampIsFar ? FAR_SWAMP - 8 : FAR_SWAMP);
+    // The swamp is not as deep to the north as it is wide: from the west gate its nearest yard is as far off as from the others.
+    const far = Math.hypot(eye.x - 2, (eye.z + 16) * (eye.z < -16 ? 1.09 : 1)) > (this.swampIsFar ? FAR_SWAMP - 8 : FAR_SWAMP);
     if (far !== this.swampIsFar) { this.swampIsFar = far; this.swampFar.visible = far; w.terrainMesh.visible = !far; }
     const works = w.worksDrawn;
     if (works) {
