@@ -510,6 +510,12 @@ Cards that do anything else on the bench (go in an instrument, get tested, compl
   fence); far-land erosion in the drawn mesh only (`farRelief`). `grime.js`: foot grime on cloned concrete materials
   from a `ttFoot` attribute (as Teeter's, vertical faces only, the foot found from each body's base when not set) and
   `addSawnJoints`, world-space joints in the paving drawn crisp and faded before they shimmer.
+- **Verdigris photographed (2026-12-24, `docs/plans/verdigris-photoreal.md`).** Built as Tallow was: `verdigris/pictures.js` (`prepare()`, phones take
+  `real/small/`), `verdigris/skin.js` (`skinMean`), `world.eye`. The swamp is a `LevelMirror` (`verdigris/water.js`), drawn every other frame at half size and not
+  at all from a room or a stair; `skinDetail` is 0 while it is drawn. The reeds are cards and straps listed afresh as the eye turns (`Reeds.fill`, `thornmere/cull.js`
+  `Sight`). `VerdigrisWorld.showRooms` hides a host unless the eye is in its room, door or stair, or can see in from outside. Traps: a mirror's material must
+  switch off the sky's own reflection (`indirect`), or the two add up and the water goes pale; a cut-out's alpha is raised by the level it is read at (`keepThin`), or
+  reeds vanish with distance; `STATIC_MERGE` is what both the world and `verify:verdigris` merge by. The pass below built the masonry; its packs and `grime.js` are retired.
 - **Verdigris realism pass (2026-11-27, `docs/archive/2026-12-09/plans/realism-verdigris.md`).** A user of `texture-pack.js`
   (`VerdigrisWorld.initPacks`, four Poly Haven packs in `public/textures/verdigris/`, 1.9 MB, T4 only, graded by
   `tools/textures/prep_verdigris.py`, which can also turn a photo a quarter turn with its normals turned to match) and

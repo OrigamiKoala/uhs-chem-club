@@ -8,3 +8,6 @@
 - `tallow-procedural/`: Tallow as it was before its scanned surfaces (`docs/plans/tallow-photoreal.md`). `surfaces.js`, `terrain.js`, `atmosphere.js`,
   `plant.js` and `tallow.js` hold the retired parts: `saltCrust`, `saltGrain`, the painted sky and its gradient, `castConcrete`, `plantKitMaterials`,
   `platedMetal` and the 1K packs in `textures/`. They are kept to read; their imports are not kept working.
+- `verdigris-procedural/`: Verdigris as it was before its photographed surfaces (`docs/plans/verdigris-photoreal.md`): the world, its terrain, plant,
+  stations and painted sky under `src/`, with `grime.js` and `verdigris-textures.js`, and the 1K wall, dressed and planks packs in `textures/` (the brick
+  pack stays live, for Thornmere). They are kept to read; their imports are not kept working.

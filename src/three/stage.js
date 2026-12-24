@@ -105,7 +105,7 @@ const WORLD_MODULES = {
   mirrowen: () => import("./mirrowen.js").then(m => m.MirrowenWorld),
   kettle: () => import("./kettle.js").then(m => m.KettleWorld),
   teeter: () => import("./teeter.js").then(m => m.TeeterWorld),
-  verdigris: () => import("./verdigris.js").then(m => m.VerdigrisWorld),
+  verdigris: () => import("./verdigris.js").then(m => m.prepare().then(() => m.VerdigrisWorld)),
   brinewire: () => import("./brinewire.js").then(m => m.BrinewireWorld),
   quicklight: () => import("./quicklight.js").then(m => m.QuicklightWorld),
   lodestone: () => import("./lodestone.js").then(m => m.LodestoneWorld),

@@ -41,4 +41,4 @@ error. If the halls look too bright there, `adaptEye` in `tallow.js` is the one 
 ## Tools
 
 `python3 -I tools/scans/prep_tallow.py <downloads> public/textures/tallow/real [part…]` and `node tools/scans/prep_tallow_props.mjs <downloads>
-public/textures/tallow/real src/three/world-data/tallow-props.json` remake the files. `node tools/tallow-stills.mjs <outdir> <views>` takes stills.
+public/textures/tallow/real src/three/world-data/tallow-props.json` remake the files. `node tools/photo-stills.mjs <outdir> <views>` takes stills.
